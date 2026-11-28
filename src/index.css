@@ -6577,6 +6577,14 @@ html.is-mac .spin-panel-scroll {
 }
 .seo-prerender h1 { font-size: 26px; font-weight: 800; color: var(--text, #fff); margin: 0 0 12px; }
 .seo-prerender p  { font-size: 15px; line-height: 1.55; margin: 0; }
+/* the fuller /soccer and /baseball landings (scripts/seo/landing.mjs) */
+.seo-landing { max-width: 680px; padding: 72px 16px 48px; text-align: left; }
+.seo-landing h1 { font-size: 30px; }
+.seo-landing h2 { font-size: 19px; font-weight: 800; color: var(--text, #fff); margin: 26px 0 8px; }
+.seo-landing h3 { font-size: 15px; font-weight: 700; color: var(--text, #fff); margin: 16px 0 4px; }
+.seo-landing p + p { margin-top: 8px; }
+.seo-landing ol, .seo-landing ul { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+.seo-landing a { color: #62E29F; }
 
 .save-toast {
   position: fixed;
