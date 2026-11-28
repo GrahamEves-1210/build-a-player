@@ -823,8 +823,10 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
   const fbGroup = isBucket || isSoccer || isBaseball ? null : isK ? 'K' : isOL ? 'OL' : isDL ? 'DL' : isDB ? 'DB' : isLB ? 'LB' : isTE ? 'TE' : isWR ? 'WR' : isRB ? 'RB' : 'QB'
   const revealPos = selectedQB?.position ?? fbSpot ?? (selectedQB ? fbGroup : null)
   const revealPosColor = selectedQB?.position ? POS_COLORS[selectedQB.position] ?? selectedQB.color : POS_COLORS[fbGroup] ?? selectedQB?.color
+  // (baseball: a pitch he doesn't throw is null on his card, not his to give: never offered, never an F)
+  const gives = type => !isBaseball || selectedQB?.attrs?.[type] != null
   const hasAvailableChips = isDone && selectedQB && visibleCategories.some(cat =>
-    cat.types.some(type => types.includes(type) && !build[type])
+    cat.types.some(type => types.includes(type) && !build[type] && gives(type))
   )
 
   // Preload headshots + logo while QB reel is spinning so card appears instantly
@@ -988,13 +990,13 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
             hasAvailableChips ? (
               <>
                 {(isLite || types.length <= 4)
-                  ? types.filter(t => !build[t]).map(t => {
+                  ? types.filter(t => !build[t] && gives(t)).map(t => {
                       const meta = attrMap[t]
                       const val  = selectedQB.attrs[t]
                       return <Chip key={t} spin={chipSpin} sandbox={oneWheel} type={t} meta={meta} val={val} selectedQB={selectedQB} draggingType={draggingType} onChipTap={onChipTap} onDragStart={onDragStart} onDragEnd={onDragEnd} setDraggingType={setDraggingType} hideGrades={forceHide || hideGrades} headshotsMap={headshotsMap} headshotsDir={headshotsDir} isBucket={isBucket} isWR={isWR} headshotFallback={headshotFallback} />
                     })
                   : visibleCategories.map((cat, catIdx) => {
-                      const available = cat.types.filter(type => types.includes(type) && !build[type])
+                      const available = cat.types.filter(type => types.includes(type) && !build[type] && gives(type))
                       if (!available.length) return null
                       return (
                         <div key={cat.id} className="attr-category-section">

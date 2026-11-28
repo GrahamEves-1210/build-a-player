@@ -12,21 +12,21 @@ const { S, used, teams } = await load()
 console.log('data:', JSON.stringify(used))
 const BT = S.BAT_TRAITS, PT = S.PIT_TRAITS
 const mk = (keys, vals) => Object.fromEntries(keys.map((k, i) => [k, { type: k, val: vals[i] }]))
-//                     con pow eye avK gap spd br fld arm clu
+//                     con pow eye avK spd br fld arm clu
 const BAT = {
-  elite: mk(BT, [9, 10, 9, 7, 9, 7, 7, 7, 7, 8]),
-  good: mk(BT, [8, 8, 7, 6, 7, 6, 6, 6, 6, 6]),
-  average: mk(BT, [6, 6, 6, 6, 6, 6, 6, 6, 6, 6]),
-  poor: mk(BT, [4, 3, 4, 4, 3, 4, 4, 4, 4, 3]),
+  elite: mk(BT, [9, 10, 9, 7, 7, 7, 7, 7, 8]),
+  good: mk(BT, [8, 8, 7, 6, 6, 6, 6, 6, 6]),
+  average: mk(BT, [6, 6, 6, 6, 6, 6, 6, 6, 6]),
+  poor: mk(BT, [4, 3, 4, 4, 4, 4, 4, 4, 3]),
 }
-//                     vel mov brk chg ctl cmd sta gb cmp iq
+//                     vel fb  sl  cb  ch cut ctl sta cmp
 const PIT = {
-  elite: mk(PT, [10, 9, 9, 8, 9, 9, 9, 7, 9, 9]),
-  good: mk(PT, [8, 8, 8, 7, 8, 7, 8, 6, 7, 7]),
-  average: mk(PT, [6, 6, 6, 6, 6, 6, 6, 6, 6, 6]),
-  poor: mk(PT, [4, 4, 4, 4, 4, 4, 5, 4, 4, 4]),
+  elite: mk(PT, [10, 9, 9, 7, 8, 6, 9, 9, 9]),
+  good: mk(PT, [8, 8, 8, 6, 7, 5, 8, 8, 7]),
+  average: mk(PT, [6, 6, 6, 6, 6, 6, 6, 6, 6]),
+  poor: mk(PT, [4, 4, 4, 4, 4, 4, 4, 5, 4]),
 }
-const RP = { 'elite CL': mk(PT, [10, 10, 10, 6, 9, 9, 2, 8, 10, 9]), 'average RP': mk(PT, [6, 6, 6, 5, 6, 6, 2, 6, 6, 6]) }
+const RP = { 'elite CL': mk(PT, [10, 10, 10, 5, 6, 5, 9, 2, 10]), 'average RP': mk(PT, [6, 6, 6, 5, 5, 4, 6, 2, 6]) }
 const byStr = teams.slice().sort((a, b) => (b.off + b.def) - (a.off + a.def))
 const TOP = byStr[0], WEAK = byStr[byStr.length - 1]
 console.log(`clubs: top ${TOP.short} (off ${TOP.off}, def ${TOP.def}), weak ${WEAK.short} (off ${WEAK.off}, def ${WEAK.def})`)

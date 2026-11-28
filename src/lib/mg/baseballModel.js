@@ -14,7 +14,8 @@ const hashOf = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.ch
 
 // ── The pitch ───────────────────────────────────────────────────────────────
 // A pitcher's real stuff, from his grades (0-11, the data's attrs): the four-seamer's velocity and ride off Velocity
-// and Movement, the slider's sweep off Breaking Ball, the changeup's fade and its gap off the heater off Changeup.
+// and Fastball, the breaking ball's sweep off his best of Slider / Curveball / Cutter, the changeup's fade and its gap off
+// the heater off Changeup. A pitch he doesn't throw (null) is a show-me one here: the three pitches are the game's.
 // Real numbers: a B fastball sits about 95, an S one 99-100; a slider 8-10 under it with 5-15 inches of sweep; a
 // changeup 8-11 under with arm-side fade. throws 'R' or 'L' (arm side is the third-base side for a right-hander).
 export const PITCH_INFO = {
@@ -24,15 +25,18 @@ export const PITCH_INFO = {
 }
 export const PITCH_KEYS = ['FB', 'SL', 'CH']
 export function arsenalOf(attrs, v = 6, throws = 'R') {
-  const g = k => clamp((attrs?.[k] ?? v) / 11, 0, 1)
+  const g = k => (attrs?.[k] === null ? 0.15 : clamp((attrs?.[k] ?? v) / 11, 0, 1))
   const arm = throws === 'L' ? 1 : -1
   const fb = lerp(89.5, 99.5, g('velocity'))
+  const brk = Math.max(g('slider'), g('curveball'), g('cutter') - 0.09), chg = g('changeup')
+  // (the head for the game: the depth of his mix, his second and third pitch)
+  const mix = ['slider', 'curveball', 'changeup', 'cutter'].map(g).sort((a, b) => b - a)
   return {
     hand: throws === 'L' ? -1 : 1, throws,
-    FB: { mph: fb, M: { x: arm * lerp(0.05, 0.19, g('movement')), y: lerp(0, 0.12, g('movement')) }, A: 0.1, q: (g('velocity') * 0.6 + g('movement') * 0.4) },
-    SL: { mph: fb - lerp(10.5, 7.5, g('breaking')), M: { x: -arm * lerp(0.12, 0.38, g('breaking')), y: -lerp(0.06, 0.18, g('breaking')) }, A: 0.14, q: g('breaking') },
-    CH: { mph: fb - lerp(7, 11, g('changeup')), M: { x: arm * lerp(0.07, 0.21, g('changeup')), y: -lerp(0.14, 0.3, g('changeup')) }, A: 0.17, q: g('changeup') },
-    control: g('control'), command: g('command'), composure: g('composure'), iq: g('pitchIQ'), gb: g('groundball'),
+    FB: { mph: fb, M: { x: arm * lerp(0.05, 0.19, g('fastball')), y: lerp(0, 0.12, g('fastball')) }, A: 0.1, q: (g('velocity') * 0.6 + g('fastball') * 0.4) },
+    SL: { mph: fb - lerp(10.5, 7.5, brk), M: { x: -arm * lerp(0.12, 0.38, brk), y: -lerp(0.06, 0.18, brk) }, A: 0.14, q: brk },
+    CH: { mph: fb - lerp(7, 11, chg), M: { x: arm * lerp(0.07, 0.21, chg), y: -lerp(0.14, 0.3, chg) }, A: 0.17, q: chg },
+    control: g('control'), command: g('control'), composure: g('composure'), iq: (mix[1] + mix[2]) / 2, gb: 0.5 + 0.4 * (g('fastball') - 0.5),
   }
 }
 // the game clock runs the ball in at half its real pace (a 95 fastball is 0.39 s to the plate, here 0.78): the speeds

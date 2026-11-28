@@ -1,6 +1,7 @@
-// TEST FIXTURE ONLY. velocity movement breaking changeup control command stamina groundball composure pitchIQ
+// TEST FIXTURE ONLY. velocity fastball slider changeup control cutter stamina curveball composure (splitter, unused)
 import { fill } from './gen.js'
-const K = ['velocity', 'movement', 'breaking', 'changeup', 'control', 'command', 'stamina', 'groundball', 'composure', 'pitchIQ']
+// (the nine of 2026-11-28 on the made-up numbers, by position: a tenth, splitter, rides along unused like the real rows')
+const K = ['velocity', 'fastball', 'slider', 'changeup', 'control', 'cutter', 'stamina', 'curveball', 'composure', 'splitter']
 const P = (name, team, role, age, a, starter = false) => ({ name, team, role, age, starter, attrs: Object.fromEntries(K.map((k, i) => [k, a[i]])) })
 const NAMED = [
   P('Tarik Skubal', 'DET', 'SP', 29, [9, 9, 9, 11, 10, 10, 9, 6, 9, 10], true),

@@ -28,8 +28,8 @@ export const LADDER = {
     st: { fixed: ['size'], phys: [], tech: ['shotPower', 'heading', 'dribbling'], techAt: [30, 32] },
   },
   baseball: {
-    bat: { phys: [], tech: ['contact', 'power', 'gap', 'fielding'], techAt: [33, 35] },
-    pit: { phys: [], tech: ['movement', 'breaking', 'changeup', 'groundball'], techAt: [33, 35] },
+    bat: { phys: [], tech: ['contact', 'power', 'fielding'], techAt: [33, 35] },
+    pit: { phys: [], tech: ['fastball', 'slider', 'curveball', 'changeup', 'cutter'], techAt: [33, 35] },
   },
 }
 // a physical trait's last year, past trainUntil, at double the cost

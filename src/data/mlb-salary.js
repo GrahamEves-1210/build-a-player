@@ -6,6 +6,7 @@
 // Only the baseball screen's chunk and the worker import this file (it carries the rosters).
 import { MLB_BATTERS } from './mlb-batters'
 import { MLB_LEGEND_BATTERS } from './mlb-legend-batters'
+import { BAT_TYPES } from './mlb-attrs'
 import MLB_HEADSHOTS from './mlb-headshots.json'
 
 // ─── The pool ─────────────────────────────────────────────────────────────────
@@ -14,7 +15,7 @@ import MLB_HEADSHOTS from './mlb-headshots.json'
 // at the tier their ratings earn. A name on both lists (an active franchise great) keeps his 2026 card.
 // Same floor as soccer's and basketball's pools.
 const hasPhoto = p => p.espn != null && !!MLB_HEADSHOTS[String(p.espn)]
-const floor = p => { const v = Object.values(p.attrs ?? {}); return v.length && v.reduce((s, x) => s + x, 0) / v.length >= 3.0 }
+const floor = p => { const v = BAT_TYPES.map(t => p.attrs?.[t]).filter(x => x != null); return v.length && v.reduce((s, x) => s + x, 0) / v.length >= 3.0 }
 const NAMES = new Set(MLB_BATTERS.map(p => p.name))
 export const MLB_SAL_POOL = [
   ...MLB_BATTERS.map(p => ({ ...p, legend: false })),
@@ -23,12 +24,12 @@ export const MLB_SAL_POOL = [
   .filter(p => p.attrs && floor(p))
   .filter((p, i, a) => a.findIndex(q => q.name === p.name) === i)
 
-// ─── The five columns: each covers two of the batter's ten traits ──────────────
+// ─── The five columns: the batter's nine traits (Power is one alone since Gap Power went, 2026-11-28) ──
 // A pick's card is his real ratings on his column's traits; the five picks make the whole batter
 // (nothing averaged in, like soccer's striker).
 export const MLB_SAL_COLS = [
   { key: 'hit',      label: 'HIT TOOL',    types: ['contact', 'avoidK'] },
-  { key: 'power',    label: 'POWER',       types: ['power', 'gap'] },
+  { key: 'power',    label: 'POWER',       types: ['power'] },
   { key: 'approach', label: 'APPROACH',    types: ['eye', 'clutch'] },
   { key: 'legs',     label: 'SPEED',       types: ['speed', 'baserunning'] },
   { key: 'glove',    label: 'GLOVE & ARM', types: ['fielding', 'arm'] },

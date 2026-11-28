@@ -104,7 +104,8 @@ export default function RatingsTable({ initialQuery = '', initialPool = 'qb' }) 
   const types = era === 'legends' ? pool.legendTypes : pool.types
   const source = era === 'legends' ? pool.legends : pool.players
 
-  const avgOf = p => types.reduce((s, t) => s + (p.attrs[t] ?? 0), 0) / types.length
+  // (a baseball pitch he doesn't throw is null: his average is over the grades he has)
+  const avgOf = p => { const v = types.filter(t => p.attrs[t] !== null); return v.length ? v.reduce((s, t) => s + (p.attrs[t] ?? 0), 0) / v.length : 0 }
   const rows = useMemo(() => {
     const list = source.filter(p => p && p.attrs)
     const val = p => (sort.key === 'name' ? p.name : sort.key === 'avg' ? avgOf(p) : (p.attrs[sort.key] ?? -1))
@@ -164,7 +165,7 @@ export default function RatingsTable({ initialQuery = '', initialPool = 'qb' }) 
                   <span className="wk-rt-name">{p.name}</span>
                   <span className="wk-rt-team">{p.team}{p.number != null ? ` · #${p.number}` : ''}{p.role ? ` · ${p.role}` : p.position ? ` · ${p.position}` : pool.id === 'dl' ? ` · ${p.pos}` : ''}{p.years ? ` · ${p.years}` : ''}</span>
                 </th>
-                {types.map(t => { const v = p.attrs[t]; return <td key={t} className="wk-rt-cell"><span className="wk-grade" style={{ '--g': gradeColor(v ?? 0) }} title={`${long(pool.attr, t)}: ${v ?? 'not rated'}${v == null ? '' : ' of 11'}`}>{v == null ? '-' : valToGrade(v)}</span></td> })}
+                {types.map(t => { const v = p.attrs[t]; return <td key={t} className="wk-rt-cell"><span className="wk-grade" style={{ '--g': v == null ? 'rgba(128, 128, 128, 0.35)' : gradeColor(v) }} title={`${long(pool.attr, t)}: ${v ?? 'not rated'}${v == null ? '' : ' of 11'}`}>{v == null ? '-' : valToGrade(v)}</span></td> })}
                 <td className="wk-rt-cell wk-rt-avg">{avgOf(p).toFixed(1)}</td>
               </tr>
             ))}

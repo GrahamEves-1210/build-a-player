@@ -81,7 +81,7 @@ function MainPage({ go }) {
 function BaseballPage() {
   return (
     <>
-      <p className="wk-lead"><b>Baseball</b> builds a batter or a pitcher from real MLB players, ten ratings each, and plays him through a season.</p>
+      <p className="wk-lead"><b>Baseball</b> builds a batter or a pitcher from real MLB players, nine ratings each, and plays him through a season. A pitcher's pitches are graded only if he throws them, so a pitch spin only lands on a pitcher who has that pitch; Changeup covers his changeup or splitter, whichever is better.</p>
       <h2 id="ratings">The ratings</h2>
       <div className="wk-table-wrap">
         <table className="wikitable">

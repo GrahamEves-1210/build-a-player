@@ -2,9 +2,10 @@
 // Same row shape as data/nba-guards.js / soccer-strikers.js, attrs on the 0-11 grade scale (F=0, D=1, C-=2, C=3, C+=4,
 // B-=5, B=6, B+=7, A-=8, A=9, A+=10, S=11), integer attrs with exactly BAT_TYPES from data/mlb-attrs.js.
 //
-// WHO IS IN   About six per club, the lineup core: the club's six most valuable 2026 hitters (2026 WAR + 0.35 x 2025
-//   WAR + playing time, MLB Stats API sabermetrics), 90+ plate appearances. A star who lost most of 2026 to injury and
-//   is still the club's rides along as a seventh (2025 WAR 4+: Will Smith). team = the club he finished the 2026 season
+// WHO IS IN   Five to nine per club (the owner, 2026-11-28): the club's five most valuable 2026 hitters (2026 WAR + 0.35 x
+//   2025 WAR + playing time, MLB Stats API sabermetrics), then a sixth to ninth only if he really earned it: an everyday
+//   regular (400+ PA in 2026) worth 2.5+ WAR in 2026, or 3.5+ in 2025 and healthy in 2026. No bench or platoon bats, so
+//   a deep club carries six or seven and a thin one five (156 men, 2026-11-28). team = the club he finished the 2026 season
 //   with (free agents included at their 2026 club; a mid-season trade counts for his last club, from his game log).
 //   position 'bat' (the build position); role = his real 2026 position: the spot where he played the most innings,
 //   DH when he fielded in under 40% of his games. starter: true = the club's best hitter, one per club, the player a
@@ -44,6 +45,12 @@
 //               late and close (both regressed to his own OPS), 15% postseason WPA, small credit for postseason PA
 //   Grade cut (percentile of the pool): S top 1.5%, A+ next 3%, A next 5%, A- next 8%, B+ 11%, B 14%, B- 15%,
 //   C+ 14%, C 12%, C- 9%, D 5%, F the rest. A regular sits around C+ to B; the lineup cores here sit a little above.
+//   (gap: still on every row, unused while batters have nine traits.)
+//   Added 2026-11-28 (Ian Happ): the same inputs re-pulled (Savant custom leaderboard, sprint speed, arm strength; MLB
+//   Stats API season, sabermetrics, RISP and late-and-close splits), each trait's blend as above, his grade read off
+//   the file's own graded hitters nearest him on that blend (the median of the seven nearest), so no grade here moved.
+//   The blends track the file's grades at rank r 0.98-0.99 (fielding 0.92, arm 0.76; clutch 0.42: no WPA in the re-pull,
+//   so his clutch is the RISP and late-and-close part only).
 //   S is a handful per trait: power Judge, Ohtani, Schwarber, Murakami, Kurtz, Buxton; speed Witt, Turner, McCarthy,
 //   Bolte; fielding Witt, Crow-Armstrong, Rafaela, Winn, Bailey and Kirk (framing).
 // HAND CORRECTIONS (the only grades not straight from the data)
@@ -59,8 +66,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 5, power: 6, eye: 4, avoidK: 7, gap: 6, speed: 1, baserunning: 2, fielding: 6, arm: 6, clutch: 3 } },
   { name: 'Geraldo Perdomo', short: 'Perdomo', team: 'ARI', number: 2, height: 74, weight: 210, age: 27, bats: 'S', throws: 'R', skin: '#724635', espn: 41355, mlb: 672695, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 10, power: 3, eye: 10, avoidK: 10, gap: 4, speed: 4, baserunning: 6, fielding: 9, arm: 8, clutch: 7 } },
-  { name: 'Lars Nootbaar', short: 'Nootbaar', team: 'ARI', number: 21, height: 73, weight: 205, age: 29, bats: 'L', throws: 'R', skin: '#c28871', espn: 4448736, mlb: 663457, starter: false, position: 'bat', role: 'LF',
-    attrs: { contact: 6, power: 5, eye: 9, avoidK: 5, gap: 4, speed: 5, baserunning: 3, fielding: 4, arm: 5, clutch: 5 } },
   { name: 'Corbin Carroll', short: 'Carroll', team: 'ARI', number: 7, height: 70, weight: 180, age: 26, bats: 'L', throws: 'L', skin: '#bd7e71', espn: 42404, mlb: 682998, starter: false, position: 'bat', role: 'RF',
     attrs: { contact: 4, power: 9, eye: 6, avoidK: 5, gap: 11, speed: 10, baserunning: 11, fielding: 6, arm: 2, clutch: 9 } },
 
@@ -71,8 +76,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 6, power: 9, eye: 4, avoidK: 5, gap: 8, speed: 7, baserunning: 5, fielding: 4, arm: 9, clutch: 8 } },
   { name: 'Zack Gelof', short: 'Gelof', team: 'ATH', number: 20, height: 74, weight: 205, age: 27, bats: 'R', throws: 'R', skin: '#d19b7a', espn: 4414531, mlb: 680869, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 3, power: 8, eye: 5, avoidK: 3, gap: 5, speed: 8, baserunning: 9, fielding: 6, arm: 6, clutch: 5 } },
-  { name: 'Jacob Wilson', short: 'Wilson', team: 'ATH', number: 5, height: 74, weight: 190, age: 24, bats: 'R', throws: 'R', skin: '#cd987c', espn: 4719300, mlb: 805779, starter: false, position: 'bat', role: 'SS',
-    attrs: { contact: 10, power: 2, eye: 1, avoidK: 10, gap: 6, speed: 4, baserunning: 5, fielding: 8, arm: 9, clutch: 6 } },
   { name: 'Tyler Soderstrom', short: 'Soderstrom', team: 'ATH', number: 21, height: 74, weight: 200, age: 24, bats: 'L', throws: 'R', skin: '#cc9472', espn: 4686066, mlb: 691016, starter: false, position: 'bat', role: 'LF',
     attrs: { contact: 6, power: 7, eye: 7, avoidK: 5, gap: 10, speed: 4, baserunning: 4, fielding: 3, arm: 6, clutch: 6 } },
   { name: 'Henry Bolte', short: 'Bolte', team: 'ATH', number: 33, height: 75, weight: 195, age: 23, bats: 'R', throws: 'R', skin: '#cc907a', espn: 5080756, mlb: 703607, starter: false, position: 'bat', role: 'CF',
@@ -85,8 +88,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 8, power: 7, eye: 4, avoidK: 6, gap: 3, speed: 3, baserunning: 3, fielding: 5, arm: 4, clutch: 6 } },
   { name: 'Matt Olson', short: 'Olson', team: 'ATL', number: 28, height: 76, weight: 225, age: 32, bats: 'L', throws: 'R', skin: '#c1835f', espn: 32767, mlb: 621566, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 5, power: 9, eye: 7, avoidK: 4, gap: 9, speed: 1, baserunning: 4, fielding: 8, arm: 3, clutch: 7 } },
-  { name: 'Ozzie Albies', short: 'Albies', team: 'ATL', number: 1, height: 67, weight: 165, age: 29, bats: 'S', throws: 'R', skin: '#9b5f39', espn: 33783, mlb: 645277, starter: false, position: 'bat', role: '2B',
-    attrs: { contact: 5, power: 4, eye: 2, avoidK: 8, gap: 3, speed: 4, baserunning: 4, fielding: 4, arm: 2, clutch: 6 } },
   { name: 'Mauricio Dubón', short: 'Dubón', team: 'ATL', number: 14, height: 71, weight: 173, age: 32, bats: 'R', throws: 'R', skin: '#c37f56', espn: 35304, mlb: 643289, starter: false, position: 'bat', role: 'LF',
     attrs: { contact: 9, power: 2, eye: 2, avoidK: 10, gap: 6, speed: 4, baserunning: 5, fielding: 8, arm: 6, clutch: 5 } },
   { name: 'Michael Harris II', short: 'Harris II', team: 'ATL', number: 23, height: 71, weight: 195, age: 25, bats: 'L', throws: 'L', skin: '#814f30', espn: 42470, mlb: 671739, starter: false, position: 'bat', role: 'CF',
@@ -95,8 +96,6 @@ export const MLB_BATTERS = [
   // ─── BAL ────────────────────────────────────────────────────────────
   { name: 'Pete Alonso', short: 'Alonso', team: 'BAL', number: 25, height: 75, weight: 245, age: 31, bats: 'R', throws: 'R', skin: '#cc907a', espn: 37498, mlb: 624413, starter: true, position: 'bat', role: '1B',
     attrs: { contact: 7, power: 10, eye: 7, avoidK: 4, gap: 7, speed: 1, baserunning: 1, fielding: 2, arm: 1, clutch: 11 } },
-  { name: 'Jackson Holliday', short: 'Holliday', team: 'BAL', number: 7, height: 71, weight: 200, age: 22, bats: 'L', throws: 'R', skin: '#d19781', espn: 5080633, mlb: 702616, starter: false, position: 'bat', role: '2B',
-    attrs: { contact: 4, power: 3, eye: 6, avoidK: 5, gap: 2, speed: 8, baserunning: 4, fielding: 4, arm: 4, clutch: 4 } },
   { name: 'Blaze Alexander', short: 'Alexander', team: 'BAL', number: 23, height: 71, weight: 200, age: 27, bats: 'R', throws: 'R', skin: '#bb856a', espn: 41345, mlb: 677942, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 6, power: 4, eye: 4, avoidK: 4, gap: 5, speed: 7, baserunning: 6, fielding: 4, arm: 10, clutch: 5 } },
   { name: 'Coby Mayo', short: 'Mayo', team: 'BAL', number: 16, height: 77, weight: 225, age: 24, bats: 'R', throws: 'R', skin: '#c18c71', espn: 4683371, mlb: 691723, starter: false, position: 'bat', role: '3B',
@@ -133,6 +132,8 @@ export const MLB_BATTERS = [
     attrs: { contact: 2, power: 6, eye: 6, avoidK: 4, gap: 4, speed: 7, baserunning: 9, fielding: 9, arm: 6, clutch: 2 } },
   { name: 'Seiya Suzuki', short: 'Suzuki', team: 'CHC', number: 27, height: 71, weight: 182, age: 32, bats: 'R', throws: 'R', skin: '#c49378', espn: 4142424, mlb: 673548, starter: false, position: 'bat', role: 'RF',
     attrs: { contact: 6, power: 8, eye: 9, avoidK: 4, gap: 8, speed: 6, baserunning: 4, fielding: 7, arm: 8, clutch: 6 } },
+  { name: 'Ian Happ', short: 'Happ', team: 'CHC', number: 8, height: 70, weight: 205, age: 32, bats: 'S', throws: 'R', skin: '#c29289', espn: 34945, mlb: 664023, starter: false, position: 'bat', role: 'LF',
+    attrs: { contact: 2, power: 7, eye: 9, avoidK: 3, gap: 6, speed: 5, baserunning: 4, fielding: 7, arm: 6, clutch: 7 } },
 
   // ─── CHW ────────────────────────────────────────────────────────────
   { name: 'Munetaka Murakami', short: 'Murakami', team: 'CHW', number: 5, height: 74, weight: 213, age: 26, bats: 'L', throws: 'R', skin: '#c98f78', espn: 4872595, mlb: 808959, starter: true, position: 'bat', role: '1B',
@@ -143,8 +144,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 6, power: 8, eye: 10, avoidK: 7, gap: 7, speed: 7, baserunning: 8, fielding: 4, arm: 7, clutch: 8 } },
   { name: 'Colson Montgomery', short: 'Montgomery', team: 'CHW', number: 12, height: 75, weight: 230, age: 24, bats: 'L', throws: 'R', skin: '#ce9c87', espn: 4872685, mlb: 695657, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 0, power: 9, eye: 4, avoidK: 0, gap: 5, speed: 4, baserunning: 2, fielding: 10, arm: 6, clutch: 5 } },
-  { name: 'Sam Antonacci', short: 'Antonacci', team: 'CHW', number: 17, height: 71, weight: 193, age: 23, bats: 'L', throws: 'R', skin: '#cb9581', espn: 5207167, mlb: 803011, starter: false, position: 'bat', role: 'LF',
-    attrs: { contact: 10, power: 2, eye: 6, avoidK: 8, gap: 6, speed: 6, baserunning: 7, fielding: 2, arm: 4, clutch: 8 } },
   { name: 'Tristan Peters', short: 'Peters', team: 'CHW', number: 29, height: 72, weight: 180, age: 26, bats: 'L', throws: 'R', skin: '#b87d69', espn: 5085893, mlb: 671976, starter: false, position: 'bat', role: 'CF',
     attrs: { contact: 6, power: 4, eye: 4, avoidK: 6, gap: 10, speed: 8, baserunning: 6, fielding: 8, arm: 4, clutch: 8 } },
 
@@ -155,8 +154,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 4, power: 7, eye: 8, avoidK: 2, gap: 6, speed: 4, baserunning: 2, fielding: 3, arm: 3, clutch: 5 } },
   { name: 'Sal Stewart', short: 'Stewart', team: 'CIN', number: 27, height: 73, weight: 224, age: 22, bats: 'R', throws: 'R', skin: '#ac8067', espn: 5080771, mlb: 701398, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 5, power: 8, eye: 5, avoidK: 5, gap: 3, speed: 3, baserunning: 1, fielding: 3, arm: 2, clutch: 9 } },
-  { name: 'Spencer Steer', short: 'Steer', team: 'CIN', number: 7, height: 69, weight: 185, age: 28, bats: 'R', throws: 'R', skin: '#c29278', espn: 4722857, mlb: 668715, starter: false, position: 'bat', role: '1B',
-    attrs: { contact: 4, power: 7, eye: 6, avoidK: 5, gap: 4, speed: 7, baserunning: 6, fielding: 3, arm: 3, clutch: 6 } },
   { name: 'JJ Bleday', short: 'Bleday', team: 'CIN', number: 22, height: 74, weight: 205, age: 28, bats: 'L', throws: 'L', skin: '#c29278', espn: 42410, mlb: 668709, starter: false, position: 'bat', role: 'LF',
     attrs: { contact: 2, power: 7, eye: 9, avoidK: 4, gap: 4, speed: 5, baserunning: 3, fielding: 3, arm: 6, clutch: 1 } },
   { name: 'Eugenio Suárez', short: 'Suárez', team: 'CIN', number: 28, height: 71, weight: 213, age: 35, bats: 'R', throws: 'R', skin: '#ae8362', espn: 32367, mlb: 553993, starter: false, position: 'bat', role: 'DH',
@@ -165,8 +162,6 @@ export const MLB_BATTERS = [
   // ─── CLE ────────────────────────────────────────────────────────────
   { name: 'Chase DeLauter', short: 'DeLauter', team: 'CLE', number: 24, height: 75, weight: 235, age: 25, bats: 'L', throws: 'L', skin: '#c29289', espn: 4619649, mlb: 800050, starter: true, position: 'bat', role: 'RF',
     attrs: { contact: 10, power: 5, eye: 8, avoidK: 8, gap: 8, speed: 4, baserunning: 6, fielding: 6, arm: 5, clutch: 8 } },
-  { name: 'Patrick Bailey', short: 'Bailey', team: 'CLE', number: 16, height: 72, weight: 223, age: 27, bats: 'S', throws: 'R', skin: '#d0a38d', espn: 4345843, mlb: 672275, starter: false, position: 'bat', role: 'C',
-    attrs: { contact: 2, power: 3, eye: 4, avoidK: 2, gap: 2, speed: 2, baserunning: 3, fielding: 11, arm: 10, clutch: 3 } },
   { name: 'Travis Bazzana', short: 'Bazzana', team: 'CLE', number: 37, height: 71, weight: 199, age: 24, bats: 'L', throws: 'R', skin: '#c79287', espn: 5007707, mlb: 683953, starter: false, position: 'bat', role: '2B',
     attrs: { contact: 5, power: 4, eye: 7, avoidK: 5, gap: 6, speed: 7, baserunning: 8, fielding: 5, arm: 4, clutch: 6 } },
   { name: 'José Ramírez', short: 'Ramírez', team: 'CLE', number: 11, height: 68, weight: 190, age: 34, bats: 'S', throws: 'R', skin: '#a2735e', espn: 32801, mlb: 608070, starter: false, position: 'bat', role: '3B',
@@ -181,8 +176,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 10, power: 4, eye: 6, avoidK: 9, gap: 6, speed: 1, baserunning: 0, fielding: 5, arm: 0, clutch: 8 } },
   { name: 'Hunter Goodman', short: 'Goodman', team: 'COL', number: 15, height: 71, weight: 220, age: 27, bats: 'R', throws: 'R', skin: '#bf8c78', espn: 4416591, mlb: 696100, starter: false, position: 'bat', role: 'C',
     attrs: { contact: 3, power: 10, eye: 2, avoidK: 2, gap: 8, speed: 5, baserunning: 0, fielding: 6, arm: 5, clutch: 6 } },
-  { name: 'Willi Castro', short: 'Castro', team: 'COL', number: 3, height: 72, weight: 209, age: 29, bats: 'S', throws: 'R', skin: '#98664b', espn: 34230, mlb: 650489, starter: false, position: 'bat', role: '2B',
-    attrs: { contact: 4, power: 5, eye: 4, avoidK: 3, gap: 5, speed: 6, baserunning: 5, fielding: 3, arm: 8, clutch: 3 } },
   { name: 'Kyle Karros', short: 'Karros', team: 'COL', number: 12, height: 77, weight: 225, age: 24, bats: 'R', throws: 'R', skin: '#b98169', espn: 5203102, mlb: 691720, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 5, power: 4, eye: 8, avoidK: 5, gap: 5, speed: 4, baserunning: 6, fielding: 6, arm: 6, clutch: 5 } },
   { name: 'Jake McCarthy', short: 'McCarthy', team: 'COL', number: 31, height: 72, weight: 213, age: 29, bats: 'L', throws: 'L', skin: '#dfac9c', espn: 41197, mlb: 664983, starter: false, position: 'bat', role: 'LF',
@@ -197,8 +190,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 7, power: 7, eye: 2, avoidK: 5, gap: 6, speed: 5, baserunning: 5, fielding: 10, arm: 10, clutch: 6 } },
   { name: 'Spencer Torkelson', short: 'Torkelson', team: 'DET', number: 20, height: 73, weight: 220, age: 27, bats: 'R', throws: 'R', skin: '#d59d84', espn: 4424286, mlb: 679529, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 2, power: 8, eye: 9, avoidK: 1, gap: 6, speed: 3, baserunning: 3, fielding: 2, arm: 0, clutch: 8 } },
-  { name: 'Colt Keith', short: 'Keith', team: 'DET', number: 33, height: 74, weight: 211, age: 25, bats: 'L', throws: 'R', skin: '#ce9c87', espn: 4683384, mlb: 690993, starter: false, position: 'bat', role: '3B',
-    attrs: { contact: 7, power: 5, eye: 6, avoidK: 6, gap: 7, speed: 6, baserunning: 8, fielding: 4, arm: 6, clutch: 3 } },
   { name: 'Kevin McGonigle', short: 'McGonigle', team: 'DET', number: 7, height: 69, weight: 187, age: 22, bats: 'L', throws: 'R', skin: '#d3a58f', espn: 5149072, mlb: 805808, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 9, power: 4, eye: 10, avoidK: 9, gap: 5, speed: 6, baserunning: 7, fielding: 6, arm: 6, clutch: 8 } },
   { name: 'Zach McKinstry', short: 'McKinstry', team: 'DET', number: 39, height: 71, weight: 180, age: 31, bats: 'L', throws: 'R', skin: '#ce9c87', espn: 38420, mlb: 656716, starter: false, position: 'bat', role: 'RF',
@@ -209,8 +200,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 11, power: 10, eye: 9, avoidK: 7, gap: 8, speed: 2, baserunning: 1, fielding: 1, arm: 3, clutch: 11 } },
   { name: 'Christian Walker', short: 'Walker', team: 'HOU', number: 8, height: 71, weight: 208, age: 35, bats: 'R', throws: 'R', skin: '#b97f61', espn: 32758, mlb: 572233, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 3, power: 7, eye: 4, avoidK: 4, gap: 5, speed: 2, baserunning: 3, fielding: 6, arm: 1, clutch: 4 } },
-  { name: 'Jose Altuve', short: 'Altuve', team: 'HOU', number: 27, height: 66, weight: 167, age: 36, bats: 'R', throws: 'R', skin: '#b5765c', espn: 31662, mlb: 514888, starter: false, position: 'bat', role: '2B',
-    attrs: { contact: 6, power: 4, eye: 2, avoidK: 6, gap: 4, speed: 5, baserunning: 2, fielding: 2, arm: 2, clutch: 3 } },
   { name: 'Isaac Paredes', short: 'Paredes', team: 'HOU', number: 15, height: 71, weight: 213, age: 27, bats: 'R', throws: 'R', skin: '#b67452', espn: 39706, mlb: 670623, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 8, power: 6, eye: 7, avoidK: 8, gap: 5, speed: 1, baserunning: 1, fielding: 5, arm: 5, clutch: 6 } },
   { name: 'Jeremy Peña', short: 'Peña', team: 'HOU', number: 3, height: 72, weight: 202, age: 29, bats: 'R', throws: 'R', skin: '#ab6b47', espn: 41273, mlb: 665161, starter: false, position: 'bat', role: 'SS',
@@ -223,8 +212,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 9, power: 6, eye: 5, avoidK: 7, gap: 10, speed: 11, baserunning: 11, fielding: 11, arm: 9, clutch: 10 } },
   { name: 'Carter Jensen', short: 'Jensen', team: 'KC', number: 22, height: 72, weight: 210, age: 23, bats: 'L', throws: 'R', skin: '#b98c7c', espn: 4917812, mlb: 695600, starter: false, position: 'bat', role: 'C',
     attrs: { contact: 3, power: 9, eye: 8, avoidK: 2, gap: 10, speed: 5, baserunning: 4, fielding: 6, arm: 7, clutch: 7 } },
-  { name: 'Vinnie Pasquantino', short: 'Pasquantino', team: 'KC', number: 9, height: 75, weight: 245, age: 29, bats: 'L', throws: 'L', skin: '#c29289', espn: 4109109, mlb: 686469, starter: false, position: 'bat', role: '1B',
-    attrs: { contact: 8, power: 7, eye: 5, avoidK: 8, gap: 6, speed: 2, baserunning: 2, fielding: 3, arm: 0, clutch: 5 } },
   { name: 'Michael Massey', short: 'Massey', team: 'KC', number: 19, height: 72, weight: 195, age: 28, bats: 'L', throws: 'R', skin: '#c7927c', espn: 4109223, mlb: 686681, starter: false, position: 'bat', role: '2B',
     attrs: { contact: 7, power: 4, eye: 1, avoidK: 8, gap: 6, speed: 3, baserunning: 4, fielding: 8, arm: 4, clutch: 3 } },
   { name: 'Maikel Garcia', short: 'Garcia', team: 'KC', number: 11, height: 73, weight: 180, age: 26, bats: 'R', throws: 'R', skin: '#98664b', espn: 4905884, mlb: 672580, starter: false, position: 'bat', role: '3B',
@@ -237,8 +224,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 4, power: 8, eye: 11, avoidK: 2, gap: 3, speed: 7, baserunning: 5, fielding: 5, arm: 5, clutch: 6 } },
   { name: 'Nolan Schanuel', short: 'Schanuel', team: 'LAA', number: 18, height: 74, weight: 220, age: 24, bats: 'L', throws: 'R', skin: '#ce987c', espn: 4739755, mlb: 694384, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 9, power: 2, eye: 7, avoidK: 9, gap: 4, speed: 2, baserunning: 3, fielding: 5, arm: 2, clutch: 6 } },
-  { name: 'Vaughn Grissom', short: 'Grissom', team: 'LAA', number: 5, height: 74, weight: 210, age: 25, bats: 'R', throws: 'R', skin: '#c78a68', espn: 42503, mlb: 687093, starter: false, position: 'bat', role: '1B',
-    attrs: { contact: 6, power: 4, eye: 3, avoidK: 6, gap: 5, speed: 4, baserunning: 5, fielding: 2, arm: 5, clutch: 6 } },
   { name: 'Zach Neto', short: 'Neto', team: 'LAA', number: 9, height: 71, weight: 185, age: 25, bats: 'R', throws: 'R', skin: '#ce987c', espn: 4666100, mlb: 687263, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 3, power: 8, eye: 4, avoidK: 1, gap: 8, speed: 6, baserunning: 6, fielding: 5, arm: 9, clutch: 5 } },
   { name: 'Josh Lowe', short: 'Lowe', team: 'LAA', number: 3, height: 75, weight: 220, age: 28, bats: 'L', throws: 'R', skin: '#d09378', espn: 40557, mlb: 666139, starter: false, position: 'bat', role: 'LF',
@@ -249,8 +234,6 @@ export const MLB_BATTERS = [
   // ─── LAD ────────────────────────────────────────────────────────────
   { name: 'Shohei Ohtani', short: 'Ohtani', team: 'LAD', number: 17, height: 76, weight: 210, age: 32, bats: 'L', throws: 'R', skin: '#c58e72', espn: 39832, mlb: 660271, starter: true, position: 'bat', role: 'DH',
     attrs: { contact: 6, power: 11, eye: 8, avoidK: 3, gap: 8, speed: 6, baserunning: 7, fielding: 1, arm: 9, clutch: 11 } },
-  { name: 'Will Smith', short: 'Smith', team: 'LAD', number: 16, height: 70, weight: 195, age: 31, bats: 'R', throws: 'R', skin: '#cc9680', espn: 38309, mlb: 669257, starter: false, position: 'bat', role: 'C',
-    attrs: { contact: 8, power: 7, eye: 10, avoidK: 7, gap: 4, speed: 5, baserunning: 2, fielding: 4, arm: 5, clutch: 8 } },
   { name: 'Freddie Freeman', short: 'Freeman', team: 'LAD', number: 5, height: 76, weight: 220, age: 37, bats: 'L', throws: 'R', skin: '#bd836d', espn: 30193, mlb: 518692, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 8, power: 5, eye: 6, avoidK: 7, gap: 8, speed: 2, baserunning: 4, fielding: 5, arm: 2, clutch: 6 } },
   { name: 'Max Muncy', short: 'Muncy', team: 'LAD', number: 13, height: 70, weight: 215, age: 36, bats: 'L', throws: 'R', skin: '#bd8a78', espn: 33303, mlb: 571970, starter: false, position: 'bat', role: '3B',
@@ -271,8 +254,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 10, power: 3, eye: 2, avoidK: 11, gap: 11, speed: 7, baserunning: 5, fielding: 6, arm: 7, clutch: 7 } },
   { name: 'Otto Lopez', short: 'Lopez', team: 'MIA', number: 6, height: 70, weight: 185, age: 28, bats: 'R', throws: 'R', skin: '#8e5d48', espn: 41917, mlb: 672640, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 10, power: 3, eye: 3, avoidK: 9, gap: 6, speed: 7, baserunning: 9, fielding: 10, arm: 7, clutch: 7 } },
-  { name: 'Heriberto Hernández', short: 'Hernandez', team: 'MIA', number: 13, height: 71, weight: 195, age: 26, bats: 'R', throws: 'R', skin: '#b67b5e', espn: 42455, mlb: 681715, starter: false, position: 'bat', role: 'LF',
-    attrs: { contact: 2, power: 8, eye: 7, avoidK: 3, gap: 5, speed: 7, baserunning: 4, fielding: 5, arm: 5, clutch: 6 } },
   { name: 'Jakob Marsee', short: 'Marsee', team: 'MIA', number: 87, height: 72, weight: 180, age: 25, bats: 'L', throws: 'L', skin: '#af7d67', espn: 4866735, mlb: 805300, starter: false, position: 'bat', role: 'CF',
     attrs: { contact: 6, power: 3, eye: 9, avoidK: 6, gap: 5, speed: 6, baserunning: 6, fielding: 8, arm: 5, clutch: 5 } },
 
@@ -301,16 +282,12 @@ export const MLB_BATTERS = [
     attrs: { contact: 9, power: 2, eye: 7, avoidK: 9, gap: 6, speed: 8, baserunning: 8, fielding: 3, arm: 4, clutch: 7 } },
   { name: 'Brooks Lee', short: 'Lee', team: 'MIN', number: 22, height: 72, weight: 205, age: 25, bats: 'S', throws: 'R', skin: '#c78a68', espn: 4629081, mlb: 686797, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 6, power: 5, eye: 2, avoidK: 8, gap: 4, speed: 3, baserunning: 3, fielding: 5, arm: 6, clutch: 7 } },
-  { name: 'Trevor Larnach', short: 'Larnach', team: 'MIN', number: 9, height: 75, weight: 223, age: 29, bats: 'L', throws: 'R', skin: '#c1835f', espn: 41205, mlb: 663616, starter: false, position: 'bat', role: 'LF',
-    attrs: { contact: 6, power: 5, eye: 6, avoidK: 6, gap: 6, speed: 3, baserunning: 3, fielding: 3, arm: 4, clutch: 6 } },
 
   // ─── NYM ────────────────────────────────────────────────────────────
   { name: 'Juan Soto', short: 'Soto', team: 'NYM', number: 22, height: 73, weight: 224, age: 28, bats: 'L', throws: 'L', skin: '#a76b52', espn: 36969, mlb: 665742, starter: true, position: 'bat', role: 'LF',
     attrs: { contact: 8, power: 10, eye: 11, avoidK: 8, gap: 3, speed: 2, baserunning: 6, fielding: 2, arm: 3, clutch: 9 } },
   { name: 'Bo Bichette', short: 'Bichette', team: 'NYM', number: 19, height: 71, weight: 190, age: 28, bats: 'R', throws: 'R', skin: '#b87d69', espn: 38904, mlb: 666182, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 9, power: 4, eye: 2, avoidK: 8, gap: 6, speed: 3, baserunning: 1, fielding: 4, arm: 6, clutch: 7 } },
-  { name: 'Brett Baty', short: 'Baty', team: 'NYM', number: 7, height: 75, weight: 210, age: 26, bats: 'L', throws: 'R', skin: '#bd847f', espn: 42414, mlb: 683146, starter: false, position: 'bat', role: '3B',
-    attrs: { contact: 4, power: 6, eye: 5, avoidK: 3, gap: 5, speed: 4, baserunning: 6, fielding: 5, arm: 7, clutch: 3 } },
   { name: 'Francisco Lindor', short: 'Lindor', team: 'NYM', number: 12, height: 70, weight: 190, age: 32, bats: 'S', throws: 'R', skin: '#a7654a', espn: 32129, mlb: 596019, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 5, power: 7, eye: 6, avoidK: 6, gap: 5, speed: 4, baserunning: 6, fielding: 6, arm: 6, clutch: 5 } },
   { name: 'A.J. Ewing', short: 'Ewing', team: 'NYM', number: 9, height: 70, weight: 160, age: 22, bats: 'L', throws: 'R', skin: '#cb9581', espn: 5208019, mlb: 805999, starter: false, position: 'bat', role: 'CF',
@@ -321,8 +298,6 @@ export const MLB_BATTERS = [
   // ─── NYY ────────────────────────────────────────────────────────────
   { name: 'Aaron Judge', short: 'Judge', team: 'NYY', number: 99, height: 79, weight: 282, age: 34, bats: 'R', throws: 'R', skin: '#c89070', espn: 33192, mlb: 592450, starter: true, position: 'bat', role: 'RF',
     attrs: { contact: 6, power: 11, eye: 10, avoidK: 3, gap: 7, speed: 4, baserunning: 3, fielding: 5, arm: 7, clutch: 11 } },
-  { name: 'Austin Wells', short: 'Wells', team: 'NYY', number: 28, height: 73, weight: 220, age: 27, bats: 'L', throws: 'R', skin: '#bd8c72', espn: 4683349, mlb: 669224, starter: false, position: 'bat', role: 'C',
-    attrs: { contact: 1, power: 6, eye: 6, avoidK: 3, gap: 2, speed: 3, baserunning: 5, fielding: 10, arm: 3, clutch: 3 } },
   { name: 'Luis García Jr.', short: 'García Jr.', team: 'NYY', number: 26, height: 73, weight: 216, age: 26, bats: 'L', throws: 'R', skin: '#976152', espn: 40459, mlb: 671277, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 8, power: 8, eye: 1, avoidK: 7, gap: 9, speed: 3, baserunning: 2, fielding: 4, arm: 2, clutch: 8 } },
   { name: 'Jazz Chisholm Jr.', short: 'Chisholm Jr.', team: 'NYY', number: 13, height: 71, weight: 184, age: 28, bats: 'L', throws: 'R', skin: '#724635', espn: 41433, mlb: 665862, starter: false, position: 'bat', role: '2B',
@@ -343,8 +318,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 11, power: 1, eye: 2, avoidK: 11, gap: 7, speed: 3, baserunning: 6, fielding: 6, arm: 5, clutch: 4 } },
   { name: 'Trea Turner', short: 'Turner', team: 'PHI', number: 7, height: 73, weight: 185, age: 33, bats: 'R', throws: 'R', skin: '#c58e72', espn: 33710, mlb: 607208, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 6, power: 4, eye: 3, avoidK: 6, gap: 5, speed: 11, baserunning: 9, fielding: 5, arm: 6, clutch: 2 } },
-  { name: 'Brandon Marsh', short: 'Marsh', team: 'PHI', number: 16, height: 74, weight: 215, age: 28, bats: 'L', throws: 'R', skin: '#c68c74', espn: 40803, mlb: 669016, starter: false, position: 'bat', role: 'LF',
-    attrs: { contact: 7, power: 5, eye: 3, avoidK: 3, gap: 5, speed: 6, baserunning: 7, fielding: 3, arm: 5, clutch: 4 } },
 
   // ─── PIT ────────────────────────────────────────────────────────────
   { name: 'Brandon Lowe', short: 'Lowe', team: 'PIT', number: 5, height: 69, weight: 181, age: 32, bats: 'L', throws: 'R', skin: '#ca8d75', espn: 39961, mlb: 664040, starter: true, position: 'bat', role: '2B',
@@ -355,8 +328,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 8, power: 1, eye: 3, avoidK: 8, gap: 4, speed: 8, baserunning: 5, fielding: 3, arm: 6, clutch: 2 } },
   { name: 'Bryan Reynolds', short: 'Reynolds', team: 'PIT', number: 10, height: 74, weight: 210, age: 31, bats: 'S', throws: 'R', skin: '#ca8f75', espn: 38980, mlb: 668804, starter: false, position: 'bat', role: 'LF',
     attrs: { contact: 5, power: 5, eye: 8, avoidK: 4, gap: 9, speed: 6, baserunning: 7, fielding: 3, arm: 5, clutch: 6 } },
-  { name: 'Jake Mangum', short: 'Mangum', team: 'PIT', number: 28, height: 71, weight: 191, age: 30, bats: 'S', throws: 'L', skin: '#d6957b', espn: 42664, mlb: 663968, starter: false, position: 'bat', role: 'CF',
-    attrs: { contact: 7, power: 1, eye: 0, avoidK: 7, gap: 3, speed: 9, baserunning: 8, fielding: 6, arm: 5, clutch: 3 } },
   { name: 'Oneil Cruz', short: 'Cruz', team: 'PIT', number: 15, height: 79, weight: 248, age: 28, bats: 'L', throws: 'R', skin: '#7a4a32', espn: 39712, mlb: 665833, starter: false, position: 'bat', role: 'CF',
     attrs: { contact: 2, power: 9, eye: 7, avoidK: 0, gap: 4, speed: 8, baserunning: 10, fielding: 7, arm: 11, clutch: 6 } },
 
@@ -365,8 +336,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 8, power: 7, eye: 7, avoidK: 7, gap: 6, speed: 8, baserunning: 8, fielding: 7, arm: 10, clutch: 10 } },
   { name: 'Ty France', short: 'France', team: 'SD', number: 25, height: 70, weight: 215, age: 32, bats: 'R', throws: 'R', skin: '#b07962', espn: 35591, mlb: 664034, starter: false, position: 'bat', role: '1B',
     attrs: { contact: 7, power: 6, eye: 3, avoidK: 6, gap: 7, speed: 1, baserunning: 0, fielding: 7, arm: 1, clutch: 7 } },
-  { name: 'Jake Cronenworth', short: 'Cronenworth', team: 'SD', number: 9, height: 71, weight: 187, age: 32, bats: 'L', throws: 'R', skin: '#bc8f79', espn: 36364, mlb: 630105, starter: false, position: 'bat', role: '2B',
-    attrs: { contact: 5, power: 2, eye: 7, avoidK: 5, gap: 2, speed: 6, baserunning: 5, fielding: 5, arm: 3, clutch: 4 } },
   { name: 'Manny Machado', short: 'Machado', team: 'SD', number: 13, height: 74, weight: 218, age: 34, bats: 'R', throws: 'R', skin: '#b88565', espn: 31097, mlb: 592518, starter: false, position: 'bat', role: '3B',
     attrs: { contact: 4, power: 7, eye: 6, avoidK: 6, gap: 4, speed: 2, baserunning: 1, fielding: 7, arm: 7, clutch: 7 } },
   { name: 'Xander Bogaerts', short: 'Bogaerts', team: 'SD', number: 2, height: 74, weight: 218, age: 34, bats: 'R', throws: 'R', skin: '#9a6142', espn: 31606, mlb: 593428, starter: false, position: 'bat', role: 'SS',
@@ -379,8 +348,6 @@ export const MLB_BATTERS = [
     attrs: { contact: 5, power: 7, eye: 6, avoidK: 4, gap: 7, speed: 5, baserunning: 7, fielding: 2, arm: 1, clutch: 9 } },
   { name: 'Cal Raleigh', short: 'Raleigh', team: 'SEA', number: 29, height: 74, weight: 235, age: 29, bats: 'S', throws: 'R', skin: '#d59d84', espn: 41292, mlb: 663728, starter: false, position: 'bat', role: 'C',
     attrs: { contact: 1, power: 10, eye: 7, avoidK: 2, gap: 3, speed: 2, baserunning: 3, fielding: 5, arm: 3, clutch: 8 } },
-  { name: 'J.P. Crawford', short: 'Crawford', team: 'SEA', number: 3, height: 72, weight: 202, age: 31, bats: 'L', throws: 'R', skin: '#c18c71', espn: 33210, mlb: 641487, starter: false, position: 'bat', role: 'SS',
-    attrs: { contact: 6, power: 3, eye: 9, avoidK: 6, gap: 1, speed: 3, baserunning: 2, fielding: 3, arm: 5, clutch: 4 } },
   { name: 'Taylor Ward', short: 'Ward', team: 'SEA', number: 27, height: 72, weight: 205, age: 32, bats: 'R', throws: 'R', skin: '#bc8f79', espn: 34923, mlb: 621493, starter: false, position: 'bat', role: 'LF',
     attrs: { contact: 5, power: 4, eye: 11, avoidK: 5, gap: 3, speed: 5, baserunning: 1, fielding: 4, arm: 3, clutch: 4 } },
   { name: 'Julio Rodríguez', short: 'Rodríguez', team: 'SEA', number: 44, height: 76, weight: 228, age: 25, bats: 'R', throws: 'R', skin: '#ae7a5d', espn: 41044, mlb: 677594, starter: false, position: 'bat', role: 'CF',
@@ -399,14 +366,10 @@ export const MLB_BATTERS = [
     attrs: { contact: 7, power: 8, eye: 1, avoidK: 5, gap: 6, speed: 6, baserunning: 6, fielding: 4, arm: 4, clutch: 5 } },
   { name: 'Jung Hoo Lee', short: 'Lee', team: 'SF', number: 51, height: 72, weight: 196, age: 28, bats: 'L', throws: 'R', skin: '#c18c71', espn: 5134621, mlb: 808982, starter: false, position: 'bat', role: 'RF',
     attrs: { contact: 10, power: 2, eye: 4, avoidK: 10, gap: 9, speed: 5, baserunning: 7, fielding: 3, arm: 7, clutch: 6 } },
-  { name: 'Bryce Eldridge', short: 'Eldridge', team: 'SF', number: 8, height: 79, weight: 251, age: 22, bats: 'L', throws: 'R', skin: '#b68470', espn: 5149064, mlb: 805811, starter: false, position: 'bat', role: 'DH',
-    attrs: { contact: 5, power: 7, eye: 9, avoidK: 3, gap: 7, speed: 2, baserunning: 0, fielding: 1, arm: 1, clutch: 7 } },
 
   // ─── STL ────────────────────────────────────────────────────────────
   { name: 'Alec Burleson', short: 'Burleson', team: 'STL', number: 41, height: 72, weight: 225, age: 27, bats: 'L', throws: 'L', skin: '#ba816a', espn: 4345070, mlb: 676475, starter: true, position: 'bat', role: '1B',
     attrs: { contact: 9, power: 7, eye: 3, avoidK: 7, gap: 8, speed: 2, baserunning: 4, fielding: 5, arm: 2, clutch: 7 } },
-  { name: 'Pedro Pagés', short: 'Pagés', team: 'STL', number: 43, height: 71, weight: 245, age: 28, bats: 'R', throws: 'R', skin: '#b67856', espn: 42608, mlb: 686780, starter: false, position: 'bat', role: 'C',
-    attrs: { contact: 3, power: 3, eye: 2, avoidK: 3, gap: 2, speed: 2, baserunning: 4, fielding: 8, arm: 7, clutch: 3 } },
   { name: 'JJ Wetherholt', short: 'Wetherholt', team: 'STL', number: 26, height: 69, weight: 190, age: 24, bats: 'L', throws: 'R', skin: '#c1835f', espn: 4941056, mlb: 802139, starter: false, position: 'bat', role: '2B',
     attrs: { contact: 6, power: 4, eye: 8, avoidK: 7, gap: 0, speed: 5, baserunning: 8, fielding: 10, arm: 5, clutch: 8 } },
   { name: 'Masyn Winn', short: 'Winn', team: 'STL', number: 0, height: 69, weight: 185, age: 24, bats: 'R', throws: 'R', skin: '#bb7d5a', espn: 4683365, mlb: 691026, starter: false, position: 'bat', role: 'SS',
@@ -425,16 +388,12 @@ export const MLB_BATTERS = [
     attrs: { contact: 7, power: 6, eye: 6, avoidK: 4, gap: 5, speed: 2, baserunning: 0, fielding: 4, arm: 2, clutch: 9 } },
   { name: 'Chandler Simpson', short: 'Simpson', team: 'TB', number: 14, height: 71, weight: 170, age: 25, bats: 'L', throws: 'R', skin: '#ab6b47', espn: 4679983, mlb: 802415, starter: false, position: 'bat', role: 'LF',
     attrs: { contact: 11, power: 0, eye: 2, avoidK: 11, gap: 1, speed: 9, baserunning: 11, fielding: 4, arm: 2, clutch: 6 } },
-  { name: 'Jonny DeLuca', short: 'DeLuca', team: 'TB', number: 21, height: 70, weight: 195, age: 28, bats: 'R', throws: 'R', skin: '#d19b7a', espn: 5005912, mlb: 676356, starter: false, position: 'bat', role: 'RF',
-    attrs: { contact: 6, power: 4, eye: 2, avoidK: 5, gap: 10, speed: 9, baserunning: 8, fielding: 8, arm: 6, clutch: 6 } },
   { name: 'Yandy Díaz', short: 'Díaz', team: 'TB', number: 2, height: 72, weight: 235, age: 35, bats: 'R', throws: 'R', skin: '#a36948', espn: 33481, mlb: 650490, starter: false, position: 'bat', role: 'DH',
     attrs: { contact: 10, power: 5, eye: 5, avoidK: 9, gap: 4, speed: 3, baserunning: 2, fielding: 1, arm: 1, clutch: 8 } },
 
   // ─── TEX ────────────────────────────────────────────────────────────
   { name: 'Josh Jung', short: 'Jung', team: 'TEX', number: 6, height: 73, weight: 214, age: 28, bats: 'R', throws: 'R', skin: '#d19781', espn: 42437, mlb: 673962, starter: true, position: 'bat', role: '3B',
     attrs: { contact: 8, power: 5, eye: 4, avoidK: 6, gap: 8, speed: 2, baserunning: 1, fielding: 5, arm: 6, clutch: 6 } },
-  { name: 'Jake Burger', short: 'Burger', team: 'TEX', number: 21, height: 72, weight: 230, age: 30, bats: 'R', throws: 'R', skin: '#cb9581', espn: 39882, mlb: 669394, starter: false, position: 'bat', role: '1B',
-    attrs: { contact: 2, power: 8, eye: 3, avoidK: 3, gap: 4, speed: 5, baserunning: 4, fielding: 5, arm: 3, clutch: 8 } },
   { name: 'Corey Seager', short: 'Seager', team: 'TEX', number: 5, height: 76, weight: 215, age: 32, bats: 'L', throws: 'R', skin: '#da977b', espn: 32691, mlb: 608369, starter: false, position: 'bat', role: 'SS',
     attrs: { contact: 4, power: 9, eye: 7, avoidK: 5, gap: 5, speed: 1, baserunning: 4, fielding: 6, arm: 5, clutch: 4 } },
   { name: 'Ezequiel Duran', short: 'Duran', team: 'TEX', number: 20, height: 70, weight: 185, age: 27, bats: 'R', throws: 'R', skin: '#b37252', espn: 42457, mlb: 677649, starter: false, position: 'bat', role: 'SS',
@@ -469,6 +428,4 @@ export const MLB_BATTERS = [
     attrs: { contact: 7, power: 6, eye: 2, avoidK: 7, gap: 9, speed: 9, baserunning: 6, fielding: 4, arm: 3, clutch: 8 } },
   { name: 'Jacob Young', short: 'Young', team: 'WSH', number: 30, height: 71, weight: 192, age: 27, bats: 'R', throws: 'R', skin: '#b17767', espn: 4414210, mlb: 696285, starter: false, position: 'bat', role: 'CF',
     attrs: { contact: 7, power: 2, eye: 5, avoidK: 7, gap: 4, speed: 9, baserunning: 8, fielding: 10, arm: 5, clutch: 4 } },
-  { name: 'Dylan Crews', short: 'Crews', team: 'WSH', number: 3, height: 71, weight: 203, age: 24, bats: 'R', throws: 'R', skin: '#b08073', espn: 4719511, mlb: 686611, starter: false, position: 'bat', role: 'RF',
-    attrs: { contact: 3, power: 5, eye: 4, avoidK: 4, gap: 4, speed: 9, baserunning: 9, fielding: 6, arm: 5, clutch: 4 } },
 ]

@@ -32,6 +32,7 @@ import {
   BAT_TRAITS, PIT_TRAITS,
 } from '../utils/baseballSimulation'
 import { MLB_TEAMS } from '../data/mlb-teams'
+import { migrateBaseballArray } from '../data/mlb-attrs'
 import { MLB_BATTERS } from '../data/mlb-batters'
 import { MLB_PITCHERS } from '../data/mlb-pitchers'
 import { MLB_LEGEND_BATTERS } from '../data/mlb-legend-batters'
@@ -44,7 +45,9 @@ const PLAYERS = { current: { bat: MLB_BATTERS, pit: MLB_PITCHERS }, alltime: { b
 const poolOf = sq => (sq?.pool === 'alltime' ? 'alltime' : 'current')
 const r1 = v => Math.round((v ?? 0) * 10) / 10
 const avg = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0)
-const asBuild = (vals, keys) => Object.fromEntries(keys.map((k, i) => [k, { val: Array.isArray(vals) ? vals[i] ?? 5 : vals?.[k] ?? 5 }]))
+// (null stays null: a pitch a real pitcher doesn't throw is not in his arsenal)
+const valOr5 = v => (v === null ? null : v ?? 5)
+const asBuild = (vals, keys) => Object.fromEntries(keys.map((k, i) => [k, { val: valOr5(Array.isArray(vals) ? vals[i] : vals?.[k]) }]))
 export const BAT_SPOTS = BASEBALL_SPOTS.map((sp, i) => (sp.pos === 'bat' ? i : -1)).filter(i => i >= 0)
 export const PIT_SPOTS = BASEBALL_SPOTS.map((sp, i) => (sp.pos === 'pit' ? i : -1)).filter(i => i >= 0)
 const ROT_SPOTS = PIT_SPOTS.filter(i => BASEBALL_SPOTS[i].role === 'SP')
@@ -150,7 +153,7 @@ export function lineupOf(squad) {
   return { spots, benched, pen: toPen, order: battingOrder(spots), leaves, pool, real: club }
 }
 // today's way: a high on-base man with legs leads off, the best bat hits second, then the rest by the bat
-const batVal = a => 0.3 * a.contact + 0.3 * a.power + 0.2 * a.eye + 0.12 * a.gap + 0.08 * a.avoidK
+const batVal = a => 0.3 * a.contact + 0.38 * a.power + 0.2 * a.eye + 0.12 * a.avoidK
 const leadVal = a => 0.4 * a.eye + 0.35 * a.contact + 0.25 * a.speed
 const valsOf = x => {
   if (x.you) return Object.fromEntries(BAT_TRAITS.map(k => [k, x.you.build?.[k]?.val ?? 5]))
@@ -217,7 +220,7 @@ export function rosterOf(squad) {
       out.push({ k: `b:${x.you.id}`, s: x.you.id, n: nameOf(pos, b) ?? sp.name, o: ovrOf(pos, b, pos === 'pit' ? role : 'bat'), a: KEYS[pos].map(k => b?.[k]?.val ?? 5), ...(age != null && { age }), ...extra })
     } else {
       const p = x.real
-      out.push({ k: `${pos === 'pit' ? 'rp' : 'r'}:${p.name}`, n: p.name, o: ovrOf(pos, asBuild(p.attrs, KEYS[pos]), pos === 'pit' ? role : 'bat'), a: KEYS[pos].map(k => p.attrs?.[k] ?? 5), ...(p.age != null && { age: p.age }), ...(x.moved && { mv: p.role }), ...extra })
+      out.push({ k: `${pos === 'pit' ? 'rp' : 'r'}:${p.name}`, n: p.name, o: ovrOf(pos, asBuild(p.attrs, KEYS[pos]), pos === 'pit' ? role : 'bat'), a: KEYS[pos].map(k => valOr5(p.attrs?.[k])), ...(p.age != null && { age: p.age }), ...(x.moved && { mv: p.role }), ...extra })
     }
   }
   return out
@@ -331,7 +334,7 @@ function playClub({ team, mode, str, roster, seed, exclude }) {
   // the hitters: the builds first (their lines are drawn whole), then the regulars, in batting order
   const bats = roster.filter(p => p.pos === 'bat').sort((a, b) => ((!!b.s) - (!!a.s)) || (a.order - b.order))
   for (const p of bats) {
-    const res = runBaseballSimulation(asBuild(p.a, BAT_TRAITS), BAT_TRAITS, { ...tm(p), order: p.order, spent }, 'bat', mode, `${seed}|${p.k}`, 'classic', script)
+    const res = runBaseballSimulation(asBuild(migrateBaseballArray('bat', p.a), BAT_TRAITS), BAT_TRAITS, { ...tm(p), order: p.order, spent }, 'bat', mode, `${seed}|${p.k}`, 'classic', script)
     res.games.forEach((g, i) => { if (g.gp) { spent[i].r += g.r ?? 0; spent[i].rbi += g.rbi ?? 0 } })
     for (const g of seriesGames(res)) if (g.gp && spent[162 + g.g]) { spent[162 + g.g].r += g.r ?? 0; spent[162 + g.g].rbi += g.rbi ?? 0 }
     runs[p.k] = res
@@ -339,7 +342,7 @@ function playClub({ team, mode, str, roster, seed, exclude }) {
   shareRuns(bats, runs, script, seed, mode)
   // the staff: the starters on their days, then the closer inside what they left
   const pits = roster.filter(p => p.pos === 'pit').sort((a, b) => ((a.role === 'SP' ? 0 : 1) - (b.role === 'SP' ? 0 : 1)) || ((a.slot ?? 9) - (b.slot ?? 9)))
-  for (const p of pits) runs[p.k] = runBaseballSimulation(asBuild(p.a, PIT_TRAITS), PIT_TRAITS, { ...tm(p), ...(p.role === 'SP' && { slot: p.slot }) }, 'pit', mode, `${seed}|${p.k}`, 'classic', script)
+  for (const p of pits) runs[p.k] = runBaseballSimulation(asBuild(migrateBaseballArray('pit', p.a), PIT_TRAITS), PIT_TRAITS, { ...tm(p), ...(p.role === 'SP' && { slot: p.slot }) }, 'pit', mode, `${seed}|${p.k}`, 'classic', script)
   const sps = pits.filter(p => p.role === 'SP'), pen = pits.filter(p => p.role !== 'SP')
   if (pen.length) {
     const dirty = new Map()   // k → { reg, po }

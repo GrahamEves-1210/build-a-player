@@ -45,6 +45,7 @@ import NBA_HEADSHOTS from '../data/nba-headshots.json'
 import { NFL_TEAMS } from '../data/nfl-teams'
 import { NBA_TEAMS } from '../data/nba-teams'
 import { migrateSoccerKeys, hasOldSoccerKeys } from '../data/soccer-attrs'
+import { migrateBaseballKeys, hasOldBaseballKeys } from '../data/mlb-attrs'
 import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs'
 import { BUCKET_ATTR } from '../data/nba-attrs'
@@ -718,7 +719,8 @@ function healSeason(c) {
 const noLineFmvp = c => (c?.pos === 'ol' && Array.isArray(c.seasons) && c.seasons.some(s => s.fmvp) ? { ...c, seasons: c.seasons.map(s => (s.fmvp ? { ...s, fmvp: false } : s)) } : c)
 // (a soccer career saved before the nine ratings, 2026-11-16: its build, types and history read with the new keys,
 // data/soccer-attrs.js migrateSoccerKeys; the next save writes them)
-const ninesOf = c => (c?.sport === 'soccer' && hasOldSoccerKeys(c) ? migrateSoccerKeys(c) : c)
+const ninesOf = c => (c?.sport === 'soccer' && hasOldSoccerKeys(c) ? migrateSoccerKeys(c) : c?.sport === 'baseball' && hasOldBaseballKeys(c) ? migrateBaseballKeys(c) : c)
+// (baseball's the same, saved before its nine, 2026-11-28: data/mlb-attrs.js migrateBaseballKeys)
 // (a save from before specialties, 2026-11-20: the role its build fits now, written down so it never moves; no grade changes)
 const withSpecialty = c => { if (!c || c.specialty || !c.build) return c; const sp = specialtyFor(c.sport ?? 'nfl', c.pos, c.build); return sp ? { ...c, specialty: sp } : c }
 function opened(c00) {
@@ -4589,9 +4591,10 @@ export function compsFor(c, n = 5, prime = false) {
     // (an edge plays like edges, a tackle like tackles)
     if (c.pos === 'dl' && p.subpos !== dlSpot(c)) return
     if (c.pos === 'ol' && olGroup(p.pos ?? p.subpos) !== olGroup(olSpot(c))) return   // (a tackle like tackles, a guard like guards)
-    let d = 0, k = 0
-    for (const t of c.types) { const v = p.attrs[t]; if (v == null) continue; d += Math.abs(valOf(t) - v); k++ }
-    if (k < c.types.length - 1) return
+    // (null: a pitch a baseball pitcher doesn't throw, not a gap in the data: it doesn't count against him)
+    let d = 0, k = 0, none = 0
+    for (const t of c.types) { const v = p.attrs[t]; if (v === null) { none++; continue } if (v == null) continue; d += Math.abs(valOf(t) - v); k++ }
+    if (!k || k + none < c.types.length - 1) return
     const dist = d / k
     const prev = best.get(p.name)
     if (!prev || dist < prev.dist || (dist === prev.dist && era === 'current' && prev.era !== 'current')) best.set(p.name, { name: p.name, team: p.team, years: p.years ?? null, era, dist, attrs: p.attrs, photo: p.headshot ? nflHeadshot(p.headshot) : S.photo(p.name) })

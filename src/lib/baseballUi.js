@@ -9,24 +9,24 @@
 // backdrop: the build screen's picture behind the figure (the ballpark at night, public/baseballbackground.webp)
 export const BASEBALL_SILHOUETTE = { src: '/basketballsilhouette.png', headless: '/basketballsilhouetteheadless.png', placeholder: 'bucket', backdrop: '/baseballbackground.webp' }
 
-// The ten trait keys of each position, in the spec's order (data/mlb-attrs.js holds their labels and colours)
+// The nine trait keys of each position, in the spec's order (data/mlb-attrs.js holds their labels and colours)
 export const BASEBALL_KEYS = {
-  bat: ['contact', 'power', 'eye', 'avoidK', 'gap', 'speed', 'baserunning', 'fielding', 'arm', 'clutch'],
-  pit: ['velocity', 'movement', 'breaking', 'changeup', 'control', 'command', 'stamina', 'groundball', 'composure', 'pitchIQ'],
+  bat: ['contact', 'power', 'eye', 'avoidK', 'speed', 'baserunning', 'fielding', 'arm', 'clutch'],
+  pit: ['velocity', 'fastball', 'slider', 'curveball', 'changeup', 'cutter', 'control', 'stamina', 'composure'],
 }
 
 // The build screen's tabs (the spec's categories; data/mlb-attrs.js's own, when it exports them, win)
 export const BASEBALL_CATEGORIES = {
   bat: [
-    { id: 'hitting', label: 'Hitting', types: ['contact', 'power', 'eye', 'avoidK', 'gap'] },
+    { id: 'hitting', label: 'Hitting', types: ['contact', 'power', 'eye', 'avoidK'] },
     { id: 'athletic', label: 'Athletic', types: ['speed', 'fielding', 'arm'] },
     { id: 'mental', label: 'Mental', types: ['baserunning', 'clutch'] },
   ],
   pit: [
-    { id: 'stuff', label: 'Stuff', types: ['velocity', 'movement', 'breaking', 'changeup'] },
-    { id: 'command', label: 'Command', types: ['control', 'command', 'groundball'] },
-    { id: 'physical', label: 'Physical', types: ['stamina'] },
-    { id: 'mental', label: 'Mental', types: ['composure', 'pitchIQ'] },
+    { id: 'stuff', label: 'Stuff', types: ['velocity', 'fastball'] },
+    { id: 'pitches', label: 'Pitches', types: ['slider', 'curveball', 'changeup', 'cutter'] },
+    { id: 'command', label: 'Command', types: ['control'] },
+    { id: 'body', label: 'Body & Mind', types: ['stamina', 'composure'] },
   ],
 }
 
@@ -34,8 +34,8 @@ export const BASEBALL_CATEGORIES = {
 // the plate, a pitcher's head for the game. The chest (uniform, cap logo and number): Clutch / Composure. The
 // body (height, weight): Power / Stamina. The throwing hand and arm, the legs and the feet as they read.
 export const BASEBALL_AS_BUCKET = {
-  bat: { eye: 'basketballIQ', clutch: 'clutch', contact: 'handles', gap: 'finishing', avoidK: 'passing', arm: 'jumpShot', fielding: 'perimeterDefense', power: 'size', speed: 'speed', baserunning: 'bounce' },
-  pit: { pitchIQ: 'basketballIQ', composure: 'clutch', velocity: 'handles', breaking: 'finishing', movement: 'passing', changeup: 'jumpShot', control: 'perimeterDefense', command: 'speed', stamina: 'size', groundball: 'bounce' },
+  bat: { eye: 'basketballIQ', clutch: 'clutch', contact: 'handles', avoidK: 'passing', arm: 'jumpShot', fielding: 'perimeterDefense', power: 'size', speed: 'speed', baserunning: 'bounce' },
+  pit: { control: 'basketballIQ', composure: 'clutch', velocity: 'handles', slider: 'finishing', fastball: 'passing', changeup: 'jumpShot', curveball: 'perimeterDefense', cutter: 'speed', stamina: 'size' },
 }
 export const baseballAsBucketBuild = (build, pos) => {
   const m = BASEBALL_AS_BUCKET[pos === 'pit' ? 'pit' : 'bat']
@@ -44,7 +44,7 @@ export const baseballAsBucketBuild = (build, pos) => {
 // whose face the figure wears, whose uniform and number, whose height and weight, and which hands
 export const BASEBALL_SLOTS = {
   bat: { photo: 'eye', kit: 'clutch', size: 'power', bats: 'contact', throws: 'arm' },
-  pit: { photo: 'pitchIQ', kit: 'composure', size: 'stamina', bats: 'stamina', throws: 'velocity' },
+  pit: { photo: 'control', kit: 'composure', size: 'stamina', bats: 'stamina', throws: 'velocity' },
 }
 
 // ── Positions: the build is a batter or a pitcher; every player also has his real role ──
@@ -87,20 +87,20 @@ export function baseballArchetype(ovr, build, types, pos = 'bat') {
   const avg = vals.reduce((s, v) => s + v, 0) / vals.length
   let kind, tier
   if (pos === 'pit') {
-    const vel = g('velocity'), mov = g('movement'), brk = g('breaking'), chg = g('changeup'), ctl = g('control')
-    const cmd = g('command'), sta = g('stamina'), gb = g('groundball')
+    const vel = g('velocity'), fb = g('fastball'), brk = Math.max(g('slider'), g('curveball')), chg = g('changeup'), ctl = g('control')
+    const sta = g('stamina')
     if (spread <= 2 && avg >= 8) kind = 'Frontline Ace'
     else if (vel >= 10 && brk >= 7) kind = 'Strikeout Artist'
     else if (vel >= 9) kind = 'Power Arm'
-    else if (gb + mov >= 15 && gb >= 7) kind = 'Sinkerballer'
-    else if (ctl + cmd >= 15 && vel <= 6) kind = 'Finesse Pitcher'
-    else if (ctl + cmd >= 14) kind = 'Control Artist'
+    else if (fb >= 9 && vel <= 7) kind = 'Sinkerballer'
+    else if (ctl >= 8 && vel <= 6) kind = 'Finesse Pitcher'
+    else if (ctl >= 8) kind = 'Control Artist'
     else if (sta >= 8) kind = 'Workhorse'
     else if (chg >= 8) kind = 'Changeup Specialist'
     else kind = 'Swingman'
     tier = ovr >= 95 ? 'Hall of Fame' : ovr >= 90 ? 'Cy Young' : ovr >= 84 ? 'All-Star' : ovr >= 77 ? 'Big League' : ovr >= 70 ? 'Fringe' : 'Triple-A'
   } else {
-    const con = g('contact'), pow = g('power'), eye = g('eye'), ak = g('avoidK'), gap = g('gap')
+    const con = g('contact'), pow = g('power'), eye = g('eye'), ak = g('avoidK'), gap = pow   // (Gap Power is out: power carries the extra-base hits)
     const spd = g('speed'), br = g('baserunning'), fld = g('fielding'), arm = g('arm')
     if (spread <= 2 && avg >= 8) kind = 'Five-Tool Player'
     else if (pow >= 8 && eye >= 7 && ak <= 5) kind = 'Three True Outcomes'

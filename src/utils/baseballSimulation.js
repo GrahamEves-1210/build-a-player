@@ -6,7 +6,7 @@
 // `script` (scriptBaseballSeason) so Squad Builder can play one season for a whole squad.
 //
 // ── How a season is played ───────────────────────────────────────────────────
-// 1. The build's ten traits make a hitter's or a pitcher's profile (batProfile / pitProfile): his strikeout and
+// 1. The build's nine traits make a hitter's or a pitcher's profile (batProfile / pitProfile): his strikeout and
 //    walk rates, home runs per ball put in play, BABIP, his doubles and triples, his speed on the bases (steals,
 //    first to third, staying out of double plays); a pitcher's strikeouts, walks, home runs, contact quality,
 //    ground balls, how deep he goes (stamina is his pitch count) and how he holds up with men on (composure).
@@ -150,8 +150,20 @@ import * as PIT_DATA from '../data/mlb-pitchers'
 import * as LEG_BAT_DATA from '../data/mlb-legend-batters'
 import * as LEG_PIT_DATA from '../data/mlb-legend-pitchers'
 
-export const BAT_TRAITS = ['contact', 'power', 'eye', 'avoidK', 'gap', 'speed', 'baserunning', 'fielding', 'arm', 'clutch']
-export const PIT_TRAITS = ['velocity', 'movement', 'breaking', 'changeup', 'control', 'command', 'stamina', 'groundball', 'composure', 'pitchIQ']
+// (nine a position, data/mlb-attrs.js: a batter's `gap` and a pitcher's `splitter` stay on the rows, unused)
+export const BAT_TRAITS = ['contact', 'power', 'eye', 'avoidK', 'speed', 'baserunning', 'fielding', 'arm', 'clutch']
+export const PIT_TRAITS = ['velocity', 'fastball', 'slider', 'curveball', 'changeup', 'cutter', 'control', 'stamina', 'composure']
+// the pitches: a pitcher who doesn't throw one has null there, and it's simply not in his arsenal
+export const PITCH_TRAITS = ['slider', 'curveball', 'changeup', 'cutter']
+const PITCH_SET = new Set(PITCH_TRAITS)
+// his arsenal off any getter (trait -> grade | null): the pitches he throws, best first; p1-p3 his mix
+// (no second or third pitch: a C- / D in that spot, the way a two-pitch arm gets found out the third time through)
+const NO_PITCH = [2, 1.5, 1]
+function arsenalOf(get) {
+  const mix = PITCH_TRAITS.map(k => get(k)).filter(v => v != null && v !== '' && Number.isFinite(Number(v))).map(Number).sort((a, b) => b - a)
+  const at = i => (mix[i] ?? NO_PITCH[i])
+  return { mix, p1: at(0), p2: at(1), p3: at(2), n: mix.length }
+}
 
 // ─── Small helpers ───────────────────────────────────────────────────────────
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
@@ -206,15 +218,17 @@ const ipText = outs => `${Math.floor(outs / 3)}.${outs % 3}`
 
 // ─── OVR ─────────────────────────────────────────────────────────────────────
 // A position player's value is mostly his bat: on-base and power are what wOBA and WAR weigh (contact and power the
-// most, then the eye: FanGraphs' wRC+ is built on them), then strikeout avoidance and gap power, then the glove
-// (defence is about a sixth of a regular's WAR), speed and the rest. A starter's value is stuff and command over
-// innings: velocity, the breaking ball and movement drive strikeouts (Statcast's whiff rates), control and command
+// most, then the eye: FanGraphs' wRC+ is built on them), then strikeout avoidance, then the glove
+// (defence is about a sixth of a regular's WAR), speed and the rest. A starter's value is stuff and control over
+// innings: velocity, the fastball and his best pitches drive strikeouts (Statcast's whiff rates), control
 // the walks and the barrels, stamina the innings (an ace's WAR is half innings). A reliever's is nearly all stuff
 // and nerve: one inning, maximum effort. Same scale as the other sports (grades 0-11: A = 96, B+ = 86, B = 81,
 // B- = 77), so an elite player (mostly A and A+) lands 93-99, an average regular (B/B+) 78-84.
-export const BAT_OVR_WEIGHTS = { contact: 0.17, power: 0.17, eye: 0.13, avoidK: 0.10, gap: 0.09, fielding: 0.09, speed: 0.08, arm: 0.06, baserunning: 0.05, clutch: 0.06 }
-export const SP_OVR_WEIGHTS = { velocity: 0.13, breaking: 0.12, movement: 0.12, command: 0.12, stamina: 0.12, control: 0.11, changeup: 0.08, composure: 0.07, pitchIQ: 0.07, groundball: 0.06 }
-export const RP_OVR_WEIGHTS = { velocity: 0.17, breaking: 0.15, movement: 0.13, command: 0.11, composure: 0.11, control: 0.10, pitchIQ: 0.07, groundball: 0.07, changeup: 0.05, stamina: 0.04 }
+// (2026-11-28, nine a position: gap power's weight went to power, which now carries the extra-base hits; a pitcher's
+// pitches count as his mix, his best first (p1-p3), so a pitch he doesn't throw costs him nothing beyond a thin mix)
+export const BAT_OVR_WEIGHTS = { contact: 0.17, power: 0.26, eye: 0.13, avoidK: 0.10, fielding: 0.09, speed: 0.08, arm: 0.06, baserunning: 0.05, clutch: 0.06 }
+export const SP_OVR_WEIGHTS = { velocity: 0.13, fastball: 0.16, p1: 0.12, p2: 0.08, p3: 0.07, control: 0.23, stamina: 0.12, composure: 0.09 }
+export const RP_OVR_WEIGHTS = { velocity: 0.17, fastball: 0.18, p1: 0.15, p2: 0.08, p3: 0.05, control: 0.19, composure: 0.14, stamina: 0.04 }
 const PITCH_ROLES = new Set(['SP', 'RP', 'CL'])
 const posOf = (position, types) => {
   const p = String(position ?? '').toLowerCase()
@@ -234,6 +248,21 @@ export function calcBaseballOVR(build, types, position) {
   const role = PITCH_ROLES.has(forced) ? (forced === 'SP' ? 'SP' : 'RP') : baseballPitchRole(build)
   const W = pos === 'bat' ? BAT_OVR_WEIGHTS : role === 'SP' ? SP_OVR_WEIGHTS : RP_OVR_WEIGHTS
   let sum = 0, wt = 0
+  if (pos === 'pit') {
+    // the core traits as they are, the pitches as his mix (only once one is in: a half-built arm reads on what he has)
+    for (const k of t) {
+      if (PITCH_SET.has(k) || !build?.[k]) continue
+      const w = W[k] ?? 0
+      sum += (build[k].val ?? 0) * w; wt += w
+    }
+    const got = t.filter(k => PITCH_SET.has(k) && build?.[k])
+    if (got.length) {
+      const A = arsenalOf(k => (got.includes(k) ? build[k].val : null))
+      for (const [i, k] of ['p1', 'p2', 'p3'].entries()) if (i < Math.max(1, Math.min(3, got.length))) { sum += A[k] * W[k]; wt += W[k] }
+    }
+    if (!wt) return 0
+    return Math.min(99, Math.round(57 + ((sum / wt - 1) / 9) * 44))
+  }
   for (const k of t) {
     if (!build?.[k]) continue
     const v = build[k].val ?? 0
@@ -244,7 +273,7 @@ export function calcBaseballOVR(build, types, position) {
   if (!wt) return 0
   return Math.min(99, Math.round(57 + ((sum / wt - 1) / 9) * 44))
 }
-const buildOfAttrs = (attrs, keys) => Object.fromEntries(keys.map(k => [k, { val: attrs?.[k] ?? 5 }]))
+const buildOfAttrs = (attrs, keys) => Object.fromEntries(keys.map(k => [k, { val: attrs?.[k] === null ? null : attrs?.[k] ?? 5 }]))
 
 // ─── The data, read once ─────────────────────────────────────────────────────
 const arrOf = (mod, names, test) => {
@@ -328,13 +357,15 @@ for (const [k, b] of Object.entries(BASE_ENV)) {
 // ─── A hitter's profile from his traits ──────────────────────────────────────
 // (trait values on the 0-11 grade scale; 5.5 is a league-average hitter, B (6) a regular's level)
 // K%: avoid K first, then contact and the eye. BB%: the eye, and pitchers working around power. HR per ball in
-// play: power, a little contact and gap power. BABIP: contact (hard, square contact), speed (infield hits) and gap
-// power (line drives). Doubles: gap power. Triples: speed. Speed and baserunning: steals, first to third, scoring
-// from second, staying out of the double play.
+// play: power, a little contact. BABIP: contact (hard, square contact), speed (infield hits) and power (line
+// drives). Doubles: power and contact. Triples: speed. Speed and baserunning: steals, first to third, scoring from
+// second, staying out of the double play. (Gap Power is out, 2026-11-28: its share went to power and contact; a
+// row's old `gap` value is never read.)
 let PID = 0
 function batProfile(get, E, key) {
   const v = k => clamp(Number(get(k) ?? 5.5), -8, 18)
-  const con = v('contact'), pow = v('power'), eye = v('eye'), ak = v('avoidK'), gap = v('gap'), spd = v('speed'), br = v('baserunning'), clu = v('clutch')
+  const con = v('contact'), pow = v('power'), eye = v('eye'), ak = v('avoidK'), spd = v('speed'), br = v('baserunning'), clu = v('clutch')
+  const gap = 0.6 * pow + 0.4 * con   // (gap power, read off the bat: the doubles hitters are the hard-contact men)
   const kI = 0.65 * ak + 0.25 * con + 0.1 * eye - 5.5
   const K = clamp(E.K * Math.exp(-(kI > 0 ? 0.15 : 0.11) * kI), 0.03, 0.42)
   const bI = 0.75 * eye + 0.15 * pow + 0.1 * ak - 5.5
@@ -356,27 +387,42 @@ function batProfile(get, E, key) {
   }
 }
 // ─── A pitcher's profile from his traits ─────────────────────────────────────
-// K%: stuff (velocity, the breaking ball, movement, the changeup) and pitch IQ (sequencing). BB%: control, command,
-// composure. HR per ball in play: ground balls, movement, command (living on the edges). BABIP against: movement,
-// command, ground balls, pitch IQ. A reliever throws harder for an inning: about 10% more strikeouts than the same
-// arm starting (FanGraphs starter/reliever splits: relievers ~24%, starters ~22%). Stamina is his pitch count (a B ~89 pitches, an A ~100).
-function pitProfile(get, E, rel, key) {
+// K%: stuff (velocity, the fastball, his mix: the best pitch most, then the second and the third) and control
+// (getting ahead). BB%: control and composure. HR per ball in play: the fastball (life and sink keep it off the
+// barrel), control (living on the edges), velocity. BABIP against: the fastball, control, the depth of his mix. A
+// pitch he doesn't throw is simply not in his mix (arsenalOf); a thin mix shows the third time through the order.
+// A reliever throws harder for an inning: about 10% more strikeouts than the same arm starting (FanGraphs
+// starter/reliever splits: relievers ~24%, starters ~22%). Stamina is his pitch count (a B ~89 pitches, an A ~100).
+// (2026-11-28, nine traits: the K/BB/HR/BABIP indexes are set to the old ten-trait ones' spread over the real pitchers,
+// scripts/baseball/pitch-traits-check.mjs, so a season's ERA, K and BB come out where they did.)
+const PIT_CAL = { s: -0.1, c: -0.1, h: -0.3, b: 0.4 }
+export function pitIndexes(get) {
   const v = k => clamp(Number(get(k) ?? 5.5), -8, 18)
-  const vel = v('velocity'), mov = v('movement'), brk = v('breaking'), chg = v('changeup'), ctl = v('control'), cmd = v('command')
-  const sta = v('stamina'), gb = v('groundball'), cmp = v('composure'), iq = v('pitchIQ')
-  const sI = 0.3 * vel + 0.22 * brk + 0.18 * mov + 0.12 * chg + 0.1 * iq + 0.08 * cmd - 5.5
+  const A = arsenalOf(k => get(k))
+  const p = i => clamp(A[i], -8, 18)
+  const vel = v('velocity'), fb = v('fastball'), ctl = v('control'), cmp = v('composure'), sta = v('stamina')
+  const p1 = p('p1'), p2 = p('p2'), p3 = p('p3'), depth = (p2 + p3) / 2
+  return {
+    vel, fb, ctl, cmp, sta, p1, p2, p3, depth,
+    sI: 0.3 * vel + 0.2 * fb + 0.22 * p1 + 0.12 * p2 + 0.08 * p3 + 0.08 * ctl - 5.5 + PIT_CAL.s,
+    cI: 0.75 * ctl + 0.25 * cmp - 5.5 + PIT_CAL.c,
+    hI: 0.5 * fb + 0.3 * ctl + 0.2 * vel - 5.5 + PIT_CAL.h,
+    bI: 0.45 * fb + 0.3 * ctl + 0.25 * depth - 5.5 + PIT_CAL.b,
+  }
+}
+function pitProfile(get, E, rel, key) {
+  const X = pitIndexes(get)
+  const { sI, cI, hI, bI, ctl, sta, cmp, fb, depth } = X
+  const gb = 5.5 + 0.4 * (fb - 5.5)   // (no ground-ball trait now: a live, sinking fastball keeps a little more of it down)
   const K = clamp(E.K * Math.exp(0.085 * sI) * (rel ? 1.07 : 0.965), 0.08, 0.45)
-  const cI = 0.55 * ctl + 0.3 * cmd + 0.15 * cmp - 5.5
   const BB = clamp(E.BB * Math.exp(-0.13 * cI), 0.025, 0.18)
-  const hI = 0.35 * gb + 0.3 * mov + 0.25 * cmd + 0.1 * vel - 5.5
   const HRc = clamp(E.HRc * Math.exp(-0.12 * hI), 0.012, 0.1)
-  const bI = 0.35 * mov + 0.25 * cmd + 0.2 * gb + 0.2 * iq - 5.5
-  // pitches a plate appearance: strikeouts and walks take more of them, command fewer
-  const ppa = clamp(Math.exp(0.9 * (K - E.K) + 2.2 * (BB - E.BB) - 0.012 * (cmd - 5.5)), 0.85, 1.2)
+  // pitches a plate appearance: strikeouts and walks take more of them, control fewer
+  const ppa = clamp(Math.exp(0.9 * (K - E.K) + 2.2 * (BB - E.BB) - 0.012 * (ctl - 5.5)), 0.85, 1.2)
   return {
     id: ++PID, key, rel: !!rel, K, BB, HRc, babipD: clamp(-0.0042 * bI, -0.03, 0.03), xbh: Math.exp(-0.035 * (gb - 5.5)),
     gbS: clamp(E.gbOut + 0.025 * (gb - 5.5), 0.3, 0.64), lim: clamp(66 + 3.8 * sta, 45, 112), ppa,
-    tto: clamp(1 - 0.08 * (iq - 5.5), 0.5, 1.4), comp: clamp(cmp - 5.5, -6, 6), sta,
+    tto: clamp(1 - 0.08 * (depth - 5.5), 0.5, 1.4), comp: clamp(cmp - 5.5, -6, 6), sta,
   }
 }
 const allOf = g => () => g
@@ -1465,7 +1511,6 @@ export function getBaseballArchetype(ovr, build, types, position, role = null) {
       if (powerSpeed) return 'Power-Speed Threat'
       if (glove) return 'Defensive Wizard'
       if (speedster) return 'Speedster'
-      if (peak('gap')) return 'Gap-to-Gap Hitter'
       if (peak('arm')) return 'Cannon Arm'
       if (peak('eye')) return 'On-Base Machine'
       if (peak('clutch')) return 'Run Producer'
@@ -1478,7 +1523,7 @@ export function getBaseballArchetype(ovr, build, types, position, role = null) {
       if (speedster) return 'Speed-First Sparkplug'
       if (glove) return 'Glove-First Regular'
       if (peak('eye')) return 'Patient Hitter'
-      if (peak('gap')) return 'Spray Hitter'
+      if (peak('contact') && g('power') <= 6) return 'Spray Hitter'
       if (g('eye') <= 3 && g('avoidK') <= 4) return 'Free Swinger'
       if (spread <= 2) return 'Utility Regular'
       return 'Everyday Regular'
@@ -1494,11 +1539,12 @@ export function getBaseballArchetype(ovr, build, types, position, role = null) {
   }
   const job = String(role ?? '').toUpperCase()
   const pRole = PITCH_ROLES.has(job) ? job : baseballPitchRole(build)
-  const stuff = top3('velocity') && top3('breaking')
+  const brk = g('slider') >= g('curveball') ? 'slider' : 'curveball'   // (his breaking ball: the better of the two)
+  const stuff = top3('velocity') && top3(brk)
   const power = peak('velocity') || (top('velocity') && g('velocity') >= 9)
-  const control = top('control') && top3('command')
-  const sinker = top('groundball') && top3('movement')
-  const craft = top('pitchIQ') && (top3('command') || top3('changeup'))
+  const control = top('control') && (g('control') >= 8 || top3('composure'))
+  const sinker = top('fastball') && g('velocity') <= 7
+  const craft = top3('control') && (top3('changeup') || top3('cutter')) && g('velocity') <= 7
   const workhorse = top('stamina')
   const bulldog = top('composure')
   if (pRole === 'SP') {

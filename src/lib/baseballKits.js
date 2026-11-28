@@ -3,7 +3,7 @@
 // rosters and season sim stay out of the other sports' bundles: competeCore and verifyCore are in every app's.
 // The live worker imports it (live/src/compete.js, live/src/submit.js); the baseball app doesn't need it.
 //
-// The kits are BaseballApp.jsx's: a batter's or a pitcher's ten traits (BAT_TYPES / PIT_TYPES), the OVR the
+// The kits are BaseballApp.jsx's: a batter's or a pitcher's nine traits (BAT_TYPES / PIT_TYPES), the OVR the
 // build screen shows (calcBaseballOVR with the position), and the spins dealt from the same rosters and clubs
 // the spin screen gets: 'current' = the 2026 rosters, 'alltime' = the franchise legends, the 30 clubs for both.
 // Salary Cap's kit (batters only: 'baseball-bat') is the board's: data/mlb-salary.js.
@@ -37,7 +37,7 @@ addCompeteKit('baseball', (pos, mode) => kit(pos, mode))
 addSeasonKit('baseball', (pos, mode) => (mode == null || ['classic', 'all-time', 'current', 'alltime'].includes(mode) ? kit(pos, mode) : null))
 
 // Salary Cap (BaseballSalaryCap.jsx buildFromSel + calcStats): batters only, one board a day like basketball's.
-// Each column's two traits at the player's real ratings make the whole batter, scored with calcBaseballOVR; the stat
+// Each column's traits at the player's real ratings make the whole batter, scored with calcBaseballOVR; the stat
 // line (the boards' tiebreak) is each column's best card rating. There is no pitcher kit, so a 'pit' play is turned
 // away ('unknown sport'). (The tables have no position column: supabase/baseball_salary.sql.)
 addSalaryKit('baseball-bat', {
