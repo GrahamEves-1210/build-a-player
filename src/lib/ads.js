@@ -62,8 +62,10 @@ const keepRunning = units => units && units === lastPageUnits && Date.now() - la
 // right end and the game's own panel (on a phone it sat on half the bottom rail). The left
 // rail needs 1500: narrower, it covered the left of the page. The bottom rail always runs:
 // everything keeps clear of it (--web-rail, AppTabBar).
+// the narrowest window the left rail runs in: the page moves over for it (index.css --web-shift), never under it
+export const RAIL_MIN = 1280
 const wide = px => !!window.matchMedia?.(`(min-width: ${px}px)`).matches
-const forScreen = ads => ads.filter(a => (a.type === 'corner_ad_video' ? wide(1440) : a.type === 'left_rail' ? wide(1500) && !noLeft && !liveGame : a.type === 'bottom_rail' ? !liveGame : true))
+const forScreen = ads => ads.filter(a => (a.type === 'corner_ad_video' ? wide(1440) : a.type === 'left_rail' ? wide(RAIL_MIN) && !noLeft && !liveGame : a.type === 'bottom_rail' ? !liveGame : true))
 
 // ── No left rail on a spin screen ────────────────────────────────────────────────────────────────
 // Anything that draws the spin wheels (SpinScreen, the team spin) holds this while it's up: the left rail's slots are
@@ -278,7 +280,7 @@ export function minigameOpen({ url = true } = {}) {
     if (!root.classList.contains('ads-hidden')) { root.classList.add('ads-hidden'); hidHere = true }   // (the rail's room goes too)
     // (the left rail stays on in a mini game, desktop ≥1500 only, never for ad-free players: it sits beside the game,
     // owner 11-27. Everything else comes down)
-    const keepLeft = hidHere && wide(1500) && !noLeft && !liveGame
+    const keepLeft = hidHere && wide(RAIL_MIN) && !noLeft && !liveGame
     if (keepLeft) document.documentElement.classList.add('mg-left')
     Promise.resolve().then(() => serial(() => {
       const slots = Object.entries(window.ramp?.settings?.slots ?? {})

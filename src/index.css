@@ -17415,8 +17415,8 @@ html.ads-live-game [id^="pw-oop-bottom_rail"], html.ads-live-game [id^="pw-oop-l
 /* The left rail (lib/ads.js, 1500 wide and up, measured into --web-left by lib/railWatch.js): the page moves over just
    as far as it must for its centred column (1200 at most on the pages that run it: Home, Daily, Shop, Ranks, Profile,
    Depth Chart, Career) to clear it, and the full screens over the page (Home, Daily, Shop) start that far in */
-@media (min-width: 1500px) {
-  html.has-left-rail:not(.is-app) { --web-shift: max(0px, calc(var(--web-left, 0px) * 2 + 1200px - 100vw)); }
+@media (min-width: 1280px) {
+  html.has-left-rail:not(.is-app) { --web-shift: max(0px, min(var(--web-left, 0px), calc(var(--web-left, 0px) * 2 + 1200px - 100vw))); }
   html.has-left-rail:not(.is-app) body { padding-left: var(--web-shift); }
   html.has-left-rail:not(.is-app) .ag-home,
   html.has-left-rail:not(.is-app) .ag-screen { left: var(--web-shift); }
