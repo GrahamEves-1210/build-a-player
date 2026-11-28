@@ -199,7 +199,7 @@ function batterMoment(c, g) {
   }
   // lost by one: down a run late, the tying run on third
   if (m === -1) {
-    const fly = odds(c, 0.5, ['contact', 'power', 'clutch'], 0.04), gap = odds(c, 0.24, ['power', 'gap', 'clutch'])
+    const fly = odds(c, 0.5, ['contact', 'power', 'clutch'], 0.04), gap = odds(c, 0.24, ['power', 'contact', 'clutch'])
     const tieP = 0.48
     return { id: 'game-bb-down', title: `8th inning, down ${g.oppSc}-${g.mySc}`, body: `The ${opp} lead by one. Runners on the corners, one out, and ${c.name} up.`,
       options: [
@@ -227,7 +227,7 @@ function pitcherMoment(c, g) {
   const m = g.mySc - g.oppSc, opp = nickOf(g.opponent), us = c.nick
   // a starter through seven without a hit
   if (g.gs && (g.ha ?? 0) === 0 && (g.outs ?? 0) >= 21) {
-    const go = odds(c, 0.32, ['stamina', 'composure', 'command'])
+    const go = odds(c, 0.32, ['stamina', 'composure', 'control'])
     const add = { outs: Math.max(0, 27 - g.outs), w: g.w || !g.won ? 0 : 1 }
     const my = Math.max(g.mySc, 1)
     return { id: 'game-bb-nohit', title: 'Through seven, no hits', body: `${c.name} hasn’t allowed a hit to the ${opp}. 101 pitches, and the bullpen is warm. Nobody in the dugout will sit next to him.`,
@@ -241,7 +241,7 @@ function pitcherMoment(c, g) {
   }
   // a starter's lead late: two on, two out, their best hitter
   if (g.gs && g.won && m >= 1 && m <= 2 && (g.outs ?? 0) >= 18) {
-    const heat = odds(c, 0.58, ['velocity', 'movement', 'composure']), spin = odds(c, 0.58, ['breaking', 'changeup', 'pitchIQ']), gb = odds(c, 0.55, ['groundball', 'command', 'movement'])
+    const heat = odds(c, 0.58, ['velocity', 'fastball', 'composure']), spin = odds(c, 0.58, ['slider', 'curveball', 'composure']), gb = odds(c, 0.55, ['fastball', 'control', 'composure'])
     const tie = m <= 3
     const keep = (o0, line) => ({ p: o0, ...fin(g.mySc, g.oppSc, { k: 1 }, line, 'ESCAPED THE JAM', true) })
     const blow = p => ({ p, ...fin(g.mySc, g.oppSc + 3, { ha: 1, er: 3, hra: 1, w: g.w ? -1 : 0, l: 1 }, `A three-run homer to left. The lead is gone, and the ${us} lose ${g.mySc}-${g.oppSc + 3}.`, 'GAVE UP THE LEAD', false) })
@@ -255,7 +255,7 @@ function pitcherMoment(c, g) {
   }
   // the ninth: a save
   if (!g.gs && g.won && m >= 1 && m <= 2 && (g.sv || c.closer)) {
-    const k = odds(c, 0.7, ['velocity', 'breaking', 'composure'], 0.035), pts = odds(c, 0.68, ['command', 'control', 'composure'], 0.035)
+    const k = odds(c, 0.7, ['velocity', 'slider', 'composure'], 0.035), pts = odds(c, 0.68, ['control', 'fastball', 'composure'], 0.035)
     const save = (p0, line) => ({ p: p0, ...fin(g.mySc, g.oppSc, { sv: g.sv ? 0 : 1, k: 1 }, line, 'THE SAVE', true) })
     const blownW = p => ({ p, ...fin(g.mySc + 1, g.mySc, { ha: 1, er: m, sv: g.sv ? -1 : 0, bs: 1 }, `A two-out double ties it: a blown save. ${us} win it ${g.home ? 'in the bottom of the ninth' : 'in the 10th'}, ${g.mySc + 1}-${g.mySc}.`, 'BLOWN SAVE', false) })
     const blownL = p => ({ p, ...fin(g.mySc, g.mySc + 1, { ha: 2, er: m + 1, sv: g.sv ? -1 : 0, bs: 1, l: 1 }, g.home ? `A walk, then a home run. The ${opp} take the lead, and ${us} lose ${g.mySc}-${g.mySc + 1}.` : `A walk, then a home run. The ${opp} walk it off: ${us} lose ${g.mySc}-${g.mySc + 1}.`, 'BLOWN SAVE', false) })
@@ -277,21 +277,21 @@ function baseballMoment(c, g) {
 registerScenarios('baseball', {
   bank: { all: BB_ALL, bat: [], pit: [], playoffs: BB_PO },
   role: {
-    bat: { legs: ['speed', 'baserunning'], feel: ['contact', 'avoidK'], mind: ['eye'], nerve: ['clutch'], power: ['power', 'gap'], make: ['contact', 'gap'] },
-    pit: { legs: ['stamina'], feel: ['command', 'control'], mind: ['pitchIQ'], nerve: ['composure'], power: ['velocity', 'movement'], make: ['breaking', 'changeup'] },
+    bat: { legs: ['speed', 'baserunning'], feel: ['contact', 'avoidK'], mind: ['eye'], nerve: ['clutch'], power: ['power'], make: ['contact', 'power'] },
+    pit: { legs: ['stamina'], feel: ['control'], mind: ['changeup', 'cutter'], nerve: ['composure'], power: ['velocity', 'fastball'], make: ['slider', 'curveball'] },
   },
   injuries: {
     bat: [
       { name: 'Tight hamstring', hit: { speed: -3, baserunning: -2 }, out: 10, hurt: 18 },
       { name: 'Sore wrist', hit: { contact: -2, power: -3 }, out: 10, hurt: 20 },
-      { name: 'Jammed thumb', hit: { contact: -3, gap: -1 }, out: 7, hurt: 15 },
+      { name: 'Jammed thumb', hit: { contact: -3, power: -1 }, out: 7, hurt: 15 },
       { name: 'Sore throwing shoulder', hit: { arm: -3, power: -1 }, out: 10, hurt: 18 },
       { name: 'Bruised foot (fouled a ball off it)', hit: { speed: -2, baserunning: -2 }, out: 7, hurt: 12 },
     ],
     pit: [
-      { name: 'Elbow soreness', hit: { velocity: -2, breaking: -2 }, out: 15, hurt: 25 },
+      { name: 'Elbow soreness', hit: { velocity: -2, slider: -2 }, out: 15, hurt: 25 },
       { name: 'Shoulder fatigue', hit: { velocity: -3, stamina: -2 }, out: 15, hurt: 25 },
-      { name: 'Blister on his pitching hand', hit: { breaking: -3, command: -1 }, out: 10, hurt: 15 },
+      { name: 'Blister on his pitching hand', hit: { curveball: -3, control: -1 }, out: 10, hurt: 15 },
       { name: 'Tight lower back', hit: { stamina: -2, control: -2 }, out: 10, hurt: 20 },
     ],
   },

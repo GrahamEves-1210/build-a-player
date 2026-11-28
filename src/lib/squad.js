@@ -10,6 +10,7 @@ import { queueSquadSave, deleteCloudSquad, fetchCloudSquad, mergeSquads } from '
 import { LB_LIVE } from './lbLive'
 import { OL_LIVE } from './olLive'
 import { migrateSoccerKeys, hasOldSoccerKeys } from '../data/soccer-attrs'
+import { migrateBaseballKeys, hasOldBaseballKeys } from '../data/mlb-attrs'
 
 // How many of each position a squad can carry (never shown as text: the tile shakes)
 export const CAPS = {
@@ -116,7 +117,9 @@ export const afterBuilding = sq => (!sq.team ? 'team' : 'ready')
 const key = (sport, uid) => `bap_squad_${sport}_${uid || 'guest'}`
 const good = (sq, sport) => !!sq && sq.v === V && sq.sport === sport && Array.isArray(sq.slots)
 // (a soccer squad saved before the nine ratings, 2026-11-16: its builds read with the new keys)
-const nines = sq => (sq?.sport === 'soccer' && hasOldSoccerKeys(sq) ? migrateSoccerKeys(sq) : sq)
+// (baseball's the same, saved before its nine traits, 2026-11-28: data/mlb-attrs.js; a roster snapshot's old ten-number
+// ratings arrays are read in lib/squadBaseball.js)
+const nines = sq => (sq?.sport === 'soccer' && hasOldSoccerKeys(sq) ? migrateSoccerKeys(sq) : sq?.sport === 'baseball' && hasOldBaseballKeys(sq) ? migrateBaseballKeys(sq) : sq)
 export function loadSquad(sport, uid) {
   dropOldSaves()
   try { const sq = JSON.parse(localStorage.getItem(key(sport, uid))); return good(sq, sport) ? nines(sq) : null } catch { return null }

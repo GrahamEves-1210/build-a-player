@@ -249,7 +249,7 @@ const seasonLine = (c, f) => (c.pos === 'pit' ? pitLine(f.games ?? [], usageNumb
 // the showcase drills: the mini games' list when it's in (COMBINE_GAMES), else these; [id, label, the trait it tests]
 const SHOWCASE = {
   bat: [['sixty', '60-yard dash', 'speed'], ['exit-velo', 'Exit velocity', 'power'], ['arm-strength', 'Throw home from right', 'arm']],
-  pit: [['pitch-velo', 'Fastball velocity', 'velocity'], ['spin', 'Breaking ball spin', 'breaking'], ['bullpen', 'Bullpen session', 'command']],
+  pit: [['pitch-velo', 'Fastball velocity', 'velocity'], ['spin', 'Breaking ball spin', 'slider'], ['bullpen', 'Bullpen session', 'control']],
 }
 const LABEL = Object.fromEntries([...SHOWCASE.bat, ...SHOWCASE.pit].map(([id, label, trait]) => [id, [label, trait]]))
 const titleCase = s => String(s ?? '').toLowerCase().replace(/(^|\s|-)([a-z])/g, (m, a, b) => a + b.toUpperCase())
@@ -284,7 +284,8 @@ const BASEBALL = {
   groups: ['bat', 'pit'], starters: { bat: 9, pit: 5 }, keep: { bat: 13, pit: 13 }, slots: {},
   depthLabel: (pos, i) => (pos === 'pit' ? `P${i}` : `B${i}`),
   ovr: (pos, b) => ovrOfBuild(b, pos),
-  realOvr: (pos, p) => Math.round(p.ovr ?? ovrOfBuild(buildOf(pos === 'pit' ? PIT_TYPES : BAT_TYPES, p), pos)),
+  // (a pitch he doesn't throw stays null: the OVR reads his mix off the pitches he has)
+  realOvr: (pos, p) => Math.round(p.ovr ?? ovrOfBuild(Object.fromEntries((pos === 'pit' ? PIT_TYPES : BAT_TYPES).map(t => [t, { val: p.attrs?.[t] === null ? null : p.attrs?.[t] ?? 5 }])), pos)),
   photo: name => mlbPhoto(BY_NAME.get(name)),
   sim: pos => (b, t, seed) => careerRun(SIM.runBaseballSimulation(careerBuild(b, pos), pos === 'pit' ? PIT_TYPES : BAT_TYPES, t, pos, 'current', seed ?? null, 'career'), pos, t),
   // what the sim plays: his club on Career's 1-10 scale (the lineup around a batter, the staff around a pitcher),
@@ -313,8 +314,8 @@ const BASEBALL = {
   fitNote: (f, pos) => (pos === 'pit' ? (f.lineup >= 8 ? 'A lineup that scores. Run support turns his good starts into wins.' : f.lineup < 5 ? 'A lineup that can’t hit. He’ll lose some 2-1 games he pitched well enough to win.' : f.bullpen < 5 ? 'A shaky bullpen behind him. Leads he hands over don’t always hold.' : 'An honest lineup and an honest bullpen. The ball is in his hand.')
     : (f.lineup >= 8 ? 'Protection in the order: pitchers have to come after him, and the men in front of him get on.' : f.lineup < 5 ? 'Not much around him in the order. Pitchers will work around him.' : 'An honest lineup around him. The at-bats decide it.')),
   physical: { bat: ['speed', 'arm'], pit: ['velocity', 'stamina'] },
-  // the eye at the plate, clutch and the reads on the bases; a pitcher's command, his control, his head
-  ageless: ['eye', 'clutch', 'baserunning', 'command', 'control', 'pitchIQ', 'composure'],
+  // the eye at the plate, clutch and the reads on the bases; a pitcher's control and his head
+  ageless: ['eye', 'clutch', 'baserunning', 'control', 'composure'],
   finalsAward: 'WORLD SERIES MVP',
   ageShift: () => 0,
   trainUntil: () => 27, declineAt: () => 32,
@@ -359,9 +360,9 @@ const BASEBALL = {
   // salaries, $ millions a year (2026: the league minimum $780K; the top AAV $51M, Juan Soto; a pitcher's $43.3M, Max Scherzer and Justin Verlander)
   money: { bat: [0.78, 51], pit: [0.78, 43.3] },
   moneyOf: c => BASEBALL.money[c.pos] ?? [0.78, 45],
-  primeNote: pos => (pos === 'pit' ? 'Velocity and stamina can be trained until 28 (the last year at double the cost) and start to fade at 32; the pitches until 35; command, control, composure and pitch IQ for good. Command, control, composure and pitch IQ never fade. Tommy John is the risk on every arm, more on a fragile one.' : 'Speed and arm can be trained until 28 (the last year at double the cost) and start to fade at 32; contact, power and the glove until 35; the eye, avoiding strikeouts, baserunning and clutch for good. The eye, baserunning smarts and clutch never fade. Big injuries and a fragile body can cost a grade.'),
+  primeNote: pos => (pos === 'pit' ? 'Velocity and stamina can be trained until 28 (the last year at double the cost) and start to fade at 32; the pitches until 35; control and composure for good. Control and composure never fade. Tommy John is the risk on every arm, more on a fragile one.' : 'Speed and arm can be trained until 28 (the last year at double the cost) and start to fade at 32; contact, power and the glove until 35; the eye, avoiding strikeouts, baserunning and clutch for good. The eye, baserunning smarts and clutch never fade. Big injuries and a fragile body can cost a grade.'),
   // (the ages the real ones are gone by; shirt numbers; the trait that gives his face)
-  retireAt: { bat: 39, pit: 41 }, castNum: { bat: [1, 79], pit: [11, 99] }, face: { bat: 'eye', pit: 'pitchIQ' },
+  retireAt: { bat: 39, pit: 41 }, castNum: { bat: [1, 79], pit: [11, 99] }, face: { bat: 'eye', pit: 'control' },
   groupLabel: (g, p) => (g === 'pit' ? (isSP(roleOf(p, 'pit')) ? (p?.throws === 'L' ? 'LHP' : 'RHP') : 'RP') : roleOf(p, 'bat')),
 }
 const INJURIES = {
@@ -809,8 +810,8 @@ function bbAwards(c, s, f, st) {
       aw.svLeader = st.sv > 41 + 3.5 * lu('sv')
     }
     aw.roy = rookie && ip >= 60 && st.war > 3.3 + 0.9 * lu('roy')
-    // (a pitcher's Gold Glove, Greg Maddux won 18: his fielding off the mound, pitch IQ and the ground ball)
-    aw.gg = !rel && ip >= 150 && ((c.build?.pitchIQ?.val ?? 5) + (c.build?.groundball?.val ?? 5)) / 2 - 5.5 > 3.2 + 1.1 * lu('gg')
+    // (a pitcher's Gold Glove, Greg Maddux won 18: his fielding off the mound, the control and the sinking fastball)
+    aw.gg = !rel && ip >= 150 && ((c.build?.control?.val ?? 5) + (c.build?.fastball?.val ?? 5)) / 2 - 5.5 > 3.2 + 1.1 * lu('gg')
   }
   return aw
 }
@@ -1038,9 +1039,9 @@ function bbRetireAge(c) {
   return c.pos === 'pit' ? Math.min(pitRole(c) === 'SP' ? 42 : 41, (pitRole(c) === 'SP' ? 37 : 36) + lift) : 36 + lift
 }
 // Father Time, baseball's way: the bat slows in the mid-thirties (contact and power go after the legs and the arm),
-// and a pitcher's stuff goes with his fastball (the breaking ball and the movement), while command and the head stay.
+// and a pitcher's stuff goes with his fastball (the fastball's life and the pitches), while control and the head stay.
 // About two grades a year off the swing from 36 on: the real greats were part-timers or retired by 38-40.
-const AGES = { bat: ['contact', 'power', 'gap', 'avoidK'], pit: ['movement', 'breaking', 'changeup'] }
+const AGES = { bat: ['contact', 'power', 'avoidK'], pit: ['fastball', 'slider', 'curveball', 'changeup', 'cutter'] }
 function bbAge(c, age, move, r) {
   if (age < 33) return
   const list = AGES[c.pos] ?? []

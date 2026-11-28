@@ -103,6 +103,10 @@ try { if (IS_APP || localStorage.getItem('bap_subscribed') === '1' || localStora
 const TYPES_OF = { bat: MLB_ATTRS.BAT_TYPES ?? BASEBALL_KEYS.bat, pit: MLB_ATTRS.PIT_TYPES ?? BASEBALL_KEYS.pit }
 const CATS_OF = { bat: MLB_ATTRS.BAT_CATEGORIES ?? BASEBALL_CATEGORIES.bat, pit: MLB_ATTRS.PIT_CATEGORIES ?? BASEBALL_CATEGORIES.pit }
 const ATTR = MLB_ATTRS.MLB_ATTR ?? {}
+// a save from before the nine traits a position (2026-11-28) reads with today's keys (data/mlb-attrs.js migrateBaseballKeys)
+const { hasOldBaseballKeys, migrateBaseballKeys, hasTrait } = MLB_ATTRS
+const nines = x => (x && hasOldBaseballKeys(x) ? migrateBaseballKeys(x) : x)
+const readBbLive = () => { const v = readLive('baseball'); return v ? { ...v, build: nines(v.build) } : v }
 const TEAM_MAP = Object.fromEntries(MLB_TEAMS.map(t => [t.short, t]))
 const LOGO_DIR = '/logos/mlb/'
 const arrOf = (m, name) => m[name] ?? Object.values(m).find(v => Array.isArray(v)) ?? []
@@ -154,7 +158,7 @@ const FACE_PICKS = {
   bat: { current: ['Aaron Judge', 'Shohei Ohtani', 'Juan Soto', 'Bobby Witt Jr.', 'Mookie Betts', 'Cal Raleigh'], alltime: ['Ken Griffey Jr.', 'Derek Jeter', 'Albert Pujols', 'Miguel Cabrera', 'David Ortiz', 'Ichiro Suzuki'] },
   pit: { current: ['Tarik Skubal', 'Paul Skenes', 'Zack Wheeler', 'Garrett Crochet', 'Yoshinobu Yamamoto', 'Chris Sale'], alltime: ['Clayton Kershaw', 'Justin Verlander', 'Max Scherzer', 'Mariano Rivera', 'Felix Hernandez', 'Roy Halladay'] },
 }
-function avgAttr(p) { const v = Object.values(p.attrs ?? {}); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0 }
+function avgAttr(p) { const v = TYPES_OF[p.buildPos === 'pit' ? 'pit' : 'bat'].map(t => p.attrs?.[t]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0 }
 const HOME_FACES = Object.fromEntries(['bat', 'pit'].map(pos => [pos, Object.fromEntries(['current', 'alltime'].map(k => {
   const list = POOL_PLAYERS[pos][k]
   const named = FACE_PICKS[pos][k].map(n => list.find(p => p.name === n && p.headshot)).filter(Boolean)
@@ -325,7 +329,7 @@ function saveBaseballSeason(args) {
 // ─── BaseballApp ──────────────────────────────────────────────────────────────
 export default function BaseballApp() {
   // a season kept on the device (lib/seasonLive.js): after a reload its build, mode and season wait on CONTINUE
-  const [liveAt] = useState(() => (SHARED ? null : readLive('baseball')))
+  const [liveAt] = useState(() => (SHARED ? null : readBbLive()))
   const [page, setPage]               = useState(SHARED ? 'shared' : OPEN_AT ?? 'splash')
   const [gameMode, setGameMode]       = useState(() => liveAt?.mode ?? null)   // 'classic' (Current) | 'all-time' | 'salarycap'
   const [position, setPosition]       = useState(() => { if (liveAt?.pos) return liveAt.pos; try { return baseballPosOf(localStorage.getItem('baseballPosition')) } catch { return 'bat' } })
@@ -355,10 +359,17 @@ export default function BaseballApp() {
   const [simInitialScreen, setSimInitialScreen] = useState(0)
   const [salaryReturnDate, setSalaryReturnDate] = useState(null)   // Salary Cap reopens on the date just played
   const [savedSpinResult, setSavedSpinResult] = useState(() => {
-    try { const r = JSON.parse(localStorage.getItem('bbb_spin_result')); return r?.starters ? null : r } catch { return null }
+    // (a spin saved before the nine traits: the player is dealt again with his card as it is today)
+    try {
+      const r = JSON.parse(localStorage.getItem('bbb_spin_result'))
+      if (r?.starters) return null
+      const q = r?.selectedQB
+      if (q && hasOldBaseballKeys(q.attrs)) { const now = [...POOL_PLAYERS.bat.current, ...POOL_PLAYERS.bat.alltime, ...POOL_PLAYERS.pit.current, ...POOL_PLAYERS.pit.alltime].find(p => p.name === q.name && p.team === q.team && p.buildPos === q.buildPos); return now ? { ...r, selectedQB: { ...q, attrs: now.attrs } } : null }
+      return r
+    } catch { return null }
   })
   const [isCustomMode, setIsCustomMode] = useState(() => { try { return localStorage.getItem('bbb_custom_mode') === '1' } catch { return false } })
-  const [customRatings, setCustomRatings] = useState(() => { try { return JSON.parse(localStorage.getItem('bbb_baseball_custom_ratings') || '{}') } catch { return {} } })
+  const [customRatings, setCustomRatings] = useState(() => { try { return nines(JSON.parse(localStorage.getItem('bbb_baseball_custom_ratings') || '{}')) } catch { return {} } })
   const [showCustomModal, setShowCustomModal] = useState(false)
   const [startersPick, setStartersPick] = useState(false)
   const [squad, setSquad] = useState(null)
@@ -450,7 +461,7 @@ export default function BaseballApp() {
         else if (last === 'career' && careerRef.current) setPage('career')
         else if (last === 'career-build' && gameMode) setPage('career-build')
         // (a season played or in progress: straight back to it, as football's CONTINUE does: still playing, where it was)
-        else if (gameMode && gameMode !== 'salarycap' && simResult) { const v = readLive('baseball'); setSimInitialScreen(v ? 0 : 'final'); setPage('sim') }
+        else if (gameMode && gameMode !== 'salarycap' && simResult) { const v = readBbLive(); setSimInitialScreen(v ? 0 : 'final'); setPage('sim') }
         else if (gameMode) setPage(gameMode === 'salarycap' ? 'salarycap' : 'game')
         else handleStartRef.current?.('classic', positionRef.current)
       } else if (String(to).startsWith('mode:')) handleStartRef.current?.(String(to).slice(5), positionRef.current)
@@ -535,6 +546,15 @@ export default function BaseballApp() {
     if (!Object.keys(overrides).length) return base
     return base.map(p => { const o = overrides[`${p.name}|${p.team}`]; return o ? { ...p, attrs: { ...p.attrs, ...o } } : p })
   }, [position, pool, isCustomMode, customRatings, ratingsKey])
+  // the wheel: the players who can give one of the build's open traits (a pitch spin only lands on a pitcher who
+  // throws that pitch: one he doesn't throw is null on his card). Every card stays on it while he has an open trait
+  const openKey = activeTypes.filter(t => !build[t]).join(',')
+  const spinPool = useMemo(() => {
+    const open = openKey ? openKey.split(',') : []
+    if (!open.length) return currentPool
+    const can = currentPool.filter(p => open.some(t => hasTrait(p, t)))
+    return can.length ? can : currentPool
+  }, [currentPool, openKey])
 
   const handleStart = useCallback((mode, pos0 = positionRef.current) => {
     leaveLive('baseball', markPlayed)   // (a season left in progress: played, as a reload made it)
@@ -638,7 +658,7 @@ export default function BaseballApp() {
   useEffect(() => { if (buildPage || page === 'squad') import('./BaseballSimPage') }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── SALARY CAP (when BASEBALL_MODES.salary): components/BaseballSalaryCap.jsx calls this with its picks ──
-  // capBuild: the ten traits from the picks (saveData.pos: a batter's or a pitcher's board); the season plays
+  // capBuild: the nine traits from the picks (saveData.pos: a batter's or a pitcher's board); the season plays
   // at once (a club from the date, so View Results always shows the same season; Infinite: from the clock).
   // Like BucketApp: a fresh play earns season XP on the device and posts to the day's board.
   const handleSalaryCapConfirm = useCallback((capBuild, skipToEnd = false, dateStr = null, saveData = null) => {
@@ -722,7 +742,7 @@ export default function BaseballApp() {
 
   // a build that already played its season goes back to that season (Back to Build can't re-roll it)
   const replayOrSpin = useCallback(() => {
-    if ((IS_APP || APP_LOOK) && simResult && gameMode !== 'salarycap') { const v = readLive('baseball'); setSimInitialScreen(v && !v.booked && v.sig === buildSig(`${baseballModeOf(pool)}-${position}`, build, activeTypes) ? 0 : 'final'); setPage('sim'); window.scrollTo({ top: 0, behavior: 'instant' }); return }
+    if ((IS_APP || APP_LOOK) && simResult && gameMode !== 'salarycap') { const v = readBbLive(); setSimInitialScreen(v && !v.booked && v.sig === buildSig(`${baseballModeOf(pool)}-${position}`, build, activeTypes) ? 0 : 'final'); setPage('sim'); window.scrollTo({ top: 0, behavior: 'instant' }); return }
     setShowTeamSpin(true)
   }, [simResult, gameMode, build, activeTypes, pool, position])
 
@@ -731,7 +751,7 @@ export default function BaseballApp() {
   const bookSeason = useCallback(result => {
     // (the season as played: with the moments on, the director's booked season, so View Results reopens that one)
     if (IS_APP || APP_LOOK) setSimResult(result)
-    { const v = readLive('baseball'); if (v && !v.booked && v.sig === buildSig(`${baseballModeOf(pool)}-${position}`, build, activeTypes)) bookLive(v, result) }
+    { const v = readBbLive(); if (v && !v.booked && v.sig === buildSig(`${baseballModeOf(pool)}-${position}`, build, activeTypes)) bookLive(v, result) }
     // the save guard (lib/saveGuard.js): Sandbox in any form, or a build that already saved a season,
     // saves nothing and earns no XP or coins
     const saveMode = baseballModeOf(pool)
@@ -765,7 +785,7 @@ export default function BaseballApp() {
     const sig = buildSig(`${baseballModeOf(pool)}-${position}`, build, activeTypes)
     // this build's season is already under way (a reload, or Simulate again): pick it back up, never a second run
     if (kept) {
-      const v = readLive('baseball')
+      const v = readBbLive()
       if (v && !v.booked && v.sig === sig) {
         setSimResult(v.base); setSimInitialScreen(0); setShowTeamSpin(false); setPage('sim')
         window.scrollTo({ top: 0, behavior: 'instant' })
@@ -785,7 +805,7 @@ export default function BaseballApp() {
   // the kept season, for the sim page, when it's this build's (read as the page opens)
   const liveRec = useMemo(() => {
     if (page !== 'sim' || simInitialScreen !== 0 || !(IS_APP || APP_LOOK) || gameMode === 'salarycap') return null
-    const v = readLive('baseball')
+    const v = readBbLive()
     return v && v.sig === buildSig(`${baseballModeOf(pool)}-${position}`, build, activeTypes) ? v : null
   }, [page, simResult, simInitialScreen]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -827,10 +847,10 @@ export default function BaseballApp() {
       build={build} buildTypes={activeTypes}
       onClose={() => setShowCustomModal(false)}
       onSave={r => { setCustomRatings(r); try { localStorage.setItem('bbb_baseball_custom_ratings', JSON.stringify(r)) } catch {} }}
-      onAddToBuild={(p, o, slot) => { sandboxTainted.current = true; setBuild(prev => ({ ...prev, [slot]: chipOf(p, slot, o?.[slot] ?? p.attrs?.[slot] ?? 5, { sandbox: true }) })) }}
+      onAddToBuild={(p, o, slot) => { if (o?.[slot] == null && !hasTrait(p, slot)) return; sandboxTainted.current = true; setBuild(prev => ({ ...prev, [slot]: chipOf(p, slot, o?.[slot] ?? p.attrs?.[slot] ?? 5, { sandbox: true }) })) }}
       onAddAllToBuild={(p, o) => {
         sandboxTainted.current = true
-        setBuild(prev => { const next = { ...prev }; activeTypes.forEach(slot => { if (!prev[slot]) next[slot] = chipOf(p, slot, o?.[slot] ?? p.attrs?.[slot] ?? 5, { sandbox: true }) }); return next })
+        setBuild(prev => { const next = { ...prev }; activeTypes.forEach(slot => { if (!prev[slot] && (o?.[slot] != null || hasTrait(p, slot))) next[slot] = chipOf(p, slot, o?.[slot] ?? p.attrs?.[slot] ?? 5, { sandbox: true }) }); return next })
         setShowCustomModal(false)
       }}
     />
@@ -890,7 +910,7 @@ export default function BaseballApp() {
             resetKey={spinResetKey}
             onChipTap={handleChipTap}
             types={activeTypes}
-            qbPool={currentPool}
+            qbPool={spinPool}
             savedResult={savedSpinResult}
             onSaveResult={setSavedSpinResult}
             onPhaseChange={setSpinPhase}

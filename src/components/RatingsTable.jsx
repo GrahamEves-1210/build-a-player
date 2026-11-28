@@ -104,7 +104,8 @@ export default function RatingsTable({ initialQuery = '', initialPool = 'qb' }) 
   const types = era === 'legends' ? pool.legendTypes : pool.types
   const source = era === 'legends' ? pool.legends : pool.players
 
-  const avgOf = p => types.reduce((s, t) => s + (p.attrs[t] ?? 0), 0) / types.length
+  // (a baseball pitch he doesn't throw is null: his average is over the grades he has)
+  const avgOf = p => { const v = types.filter(t => p.attrs[t] !== null); return v.length ? v.reduce((s, t) => s + (p.attrs[t] ?? 0), 0) / v.length : 0 }
   const rows = useMemo(() => {
     const list = source.filter(p => p && p.attrs)
     const val = p => (sort.key === 'name' ? p.name : sort.key === 'avg' ? avgOf(p) : (p.attrs[sort.key] ?? -1))

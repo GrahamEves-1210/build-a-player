@@ -226,22 +226,23 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
                         the slider rows were tedious) */}
                     <div className="cr-grid">
                       {attrKeys.map(attr => {
-                        const baseVal = p.attrs?.[attr] ?? 5
+                        // (null: a baseball pitch he doesn't throw, shown as a dash, never an F; a grade set here gives him one)
+                        const baseVal = p.attrs?.[attr] === null ? null : p.attrs?.[attr] ?? 5
                         const currentVal = getVal(key, attr, baseVal)
                         const isOverridden = overrides[key]?.[attr] !== undefined
                         const his = !noPicks && build[attr]?.qbFull === p.name
                         return (
                           <button key={attr} className={`cr-tile${selAttr === attr ? ' is-sel' : ''}${isOverridden ? ' is-mod' : ''}${his ? ' is-his' : ''}`}
-                            style={{ '--g': spectrumColor(currentVal) }} onClick={() => setSelAttr(selAttr === attr ? null : attr)}>
+                            style={{ '--g': currentVal == null ? 'var(--muted, #888)' : spectrumColor(currentVal) }} onClick={() => setSelAttr(selAttr === attr ? null : attr)}>
                             <span className="cr-tile-lbl">{attrMeta[attr]?.label || attrMeta[attr]?.shortLabel || attr}</span>
-                            <span className="cr-tile-g">{valToGrade(currentVal)}</span>
+                            <span className="cr-tile-g">{currentVal == null ? '–' : valToGrade(currentVal)}</span>
                           </button>
                         )
                       })}
                     </div>
                     {selAttr && attrKeys.includes(selAttr) && (() => {
                       const attr = selAttr
-                      const baseVal = p.attrs?.[attr] ?? 5
+                      const baseVal = p.attrs?.[attr] === null ? null : p.attrs?.[attr] ?? 5
                       const currentVal = getVal(key, attr, baseVal)
                       const isOverridden = overrides[key]?.[attr] !== undefined
                       const label = attrMeta[attr]?.label || attrMeta[attr]?.shortLabel || attr
@@ -249,14 +250,14 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
                         <div className="cr-gp">
                           <div className="cr-gp-hd">
                             <span className="cr-gp-lbl">{label}</span>
-                            {isOverridden && <button className="cr-gp-undo" onClick={() => setOverrides(prev => { const n = { ...(prev[key] || {}) }; delete n[attr]; const all = { ...prev }; if (Object.keys(n).length) all[key] = n; else delete all[key]; return all })}>BACK TO {valToGrade(baseVal)}</button>}
+                            {isOverridden && <button className="cr-gp-undo" onClick={() => setOverrides(prev => { const n = { ...(prev[key] || {}) }; delete n[attr]; const all = { ...prev }; if (Object.keys(n).length) all[key] = n; else delete all[key]; return all })}>BACK TO {baseVal == null ? '–' : valToGrade(baseVal)}</button>}
                             {!noPicks && (build[attr]
                               ? <span className={`cr-attr-add is-in${build[attr].qbFull === p.name ? ' is-his' : ''}`}>{build[attr].qbFull === p.name ? 'IN BUILD' : 'SLOT FULL'}</span>
                               : <button className="cr-attr-add" onClick={() => onAddToBuild?.(p, overrides[key], attr)}>ADD TO BUILD</button>)}
                           </div>
                           <div className="cr-gp-grades">
                             {GRADES.map((g, v) => (
-                              <button key={g} className={`cr-gp-g${v === Math.round(currentVal) ? ' is-on' : ''}${v === Math.round(baseVal) ? ' is-base' : ''}`} style={{ '--g': spectrumColor(v) }}
+                              <button key={g} className={`cr-gp-g${currentVal != null && v === Math.round(currentVal) ? ' is-on' : ''}${baseVal != null && v === Math.round(baseVal) ? ' is-base' : ''}`} style={{ '--g': spectrumColor(v) }}
                                 onClick={() => setVal(key, attr, v)}>{g}</button>
                             ))}
                           </div>
@@ -267,13 +268,13 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
                       <button className="cr-quick-btn cr-quick-f" onClick={() => {
                         const cur = overrides[key] || {}
                         const next = {}
-                        attrKeys.forEach(a => { next[a] = Math.max(0, (cur[a] ?? p.attrs?.[a] ?? 5) - 1) })
+                        attrKeys.forEach(a => { if (cur[a] == null && p.attrs?.[a] === null) return; next[a] = Math.max(0, (cur[a] ?? p.attrs?.[a] ?? 5) - 1) })
                         setOverrides(prev => ({ ...prev, [key]: next }))
                       }}>−</button>
                       <button className="cr-quick-btn cr-quick-s" onClick={() => {
                         const cur = overrides[key] || {}
                         const next = {}
-                        attrKeys.forEach(a => { next[a] = Math.min(11, (cur[a] ?? p.attrs?.[a] ?? 5) + 1) })
+                        attrKeys.forEach(a => { if (cur[a] == null && p.attrs?.[a] === null) return; next[a] = Math.min(11, (cur[a] ?? p.attrs?.[a] ?? 5) + 1) })
                         setOverrides(prev => ({ ...prev, [key]: next }))
                       }}>+</button>
                       {isModified && (
@@ -328,7 +329,7 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
                     const k = `${p.name}|${p.team}`
                     const cur = prev[k] || {}
                     next[k] = {}
-                    attrKeys.forEach(a => { next[k][a] = Math.max(0, (cur[a] ?? p.attrs?.[a] ?? 5) - 1) })
+                    attrKeys.forEach(a => { if (cur[a] == null && p.attrs?.[a] === null) return; next[k][a] = Math.max(0, (cur[a] ?? p.attrs?.[a] ?? 5) - 1) })
                   })
                   return next
                 })
@@ -340,7 +341,7 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
                     const k = `${p.name}|${p.team}`
                     const cur = prev[k] || {}
                     next[k] = {}
-                    attrKeys.forEach(a => { next[k][a] = Math.min(11, (cur[a] ?? p.attrs?.[a] ?? 5) + 1) })
+                    attrKeys.forEach(a => { if (cur[a] == null && p.attrs?.[a] === null) return; next[k][a] = Math.min(11, (cur[a] ?? p.attrs?.[a] ?? 5) + 1) })
                   })
                   return next
                 })
