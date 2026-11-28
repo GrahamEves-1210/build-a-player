@@ -4,7 +4,7 @@
 // reps climb the taps a rep needs climb too, until the taps can't beat gravity any more: the bar
 // grinds, and that's the set. Faster thumbs get closer to the ceiling, never past it.
 import { clamp, lerp, outcome, rngOf, prog, easeOut, easeInOut, layer, circle, text, keyCap, particles, nudge, DISPLAY, LABEL, GOOD, BAD, GOLD } from './kit.js'
-import { curve, GEAR, GEAR_NBA, clockSlab, officialStrip, officialPunch, OFFICIAL_MS, calm, standAt, clipboard, SCOUT, FOLK_SKIN } from './dash.js'
+import { curve, GEAR, GEAR_NBA, clockSlab, officialStrip, officialPunch, OFFICIAL_MS, calm, standAt, FOLK_SKIN } from './dash.js'
 import { INK } from './rig.js'
 import { limb, limbShade, bareHead } from './art.js'
 import { benchCeil } from './combineNorms.js'
@@ -391,8 +391,6 @@ function lookOf(key, base, pose) {
   if (!o) { o = { ...base, ...(pose ? { pose } : null) }; LOOKS.set(id, o) }
   return o
 }
-// (made on first use: dash.js and this file load each other's neighbours, so its SCOUT isn't there yet at load)
-const counterOf = () => lookOf('counter', { ...SCOUT, skin: FOLK_SKIN[2], size: 1.3 }, null)
 const MATES = [276, 300, 324, 348], MATE_SKIN = [0, 3, 2, 4]
 
 export function draw(ctx, g, view) {
@@ -457,8 +455,7 @@ export function draw(ctx, g, view) {
   const big = hit && g.reps >= g.need + Math.max(2, Math.round((g.ceil - g.need) * 0.6))
   const loud = !g.done && g.reps >= g.need && ageRep < 520
   const sy = G.horizon + 6
-  standAt(ctx, 24, sy, counterOf())
-  clipboard(ctx, 24 - 7 * 1.3, sy - 19.5 * 1.3 + 4, 1.05)
+  // (no counter with a clipboard by the left wall: he read as a little guy too, owner 11-28)
   for (let i = 0; i < MATES.length; i++) {
     const pose = verdict ? (big ? 'arms-up' : hit ? (i % 2 ? 'catch-l' : null) : (i === 2 ? 'hips' : null)) : loud && (i + g.reps) % 2 === 0 ? 'catch-r' : null
     standAt(ctx, MATES[i], sy - (i % 2) * 3 * U, lookOf(`mate${court ? 'n' : 'f'}${i}`, { color: c.top, trim: c.trim, pants: c.shorts, skin: FOLK_SKIN[MATE_SKIN[i]], kit: 'plain', dir: 'down', size: 1.3 }, pose))
