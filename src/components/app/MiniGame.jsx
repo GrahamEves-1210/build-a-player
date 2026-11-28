@@ -8,7 +8,7 @@ import { valToGrade } from '../../utils/simulation'
 import { sfx } from '../../lib/juice'
 import { IS_APP } from '../../lib/platform'
 import WatchVideo from './WatchVideo'
-import { REWARDED_ON } from '../../lib/rewardedAd'
+import { REWARDED_ON, rewardedReady } from '../../lib/rewardedAd'
 import MgStage from './MgStage'
 import MgDemo from './MgDemo'
 
@@ -34,7 +34,7 @@ export default function MiniGame({ home = 'team', superBowl = null, game, build,
   // redo (the combine): one more run of any result, free, and the better of the two counts
   const [first, setFirst] = useState(null)
   const offerRedo = redo && !first && labV == null
-  const offerRetry = REWARDED_ON && retry && IS_APP && tries === 0 && !redo
+  const offerRetry = REWARDED_ON && rewardedReady() && retry && IS_APP && tries === 0 && !redo
   // hard (training camp): played as if the trait were a notch or two lower (70%), so a
   // maxed build still has to earn it. The header shows the real grade, never the handicap.
   const real = labV ?? traitValue(game, build)

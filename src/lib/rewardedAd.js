@@ -19,7 +19,7 @@ const AD_UNIT_APP = APP_PLATFORM === 'ios' ? import.meta.env.VITE_ADMOB_REWARDED
 
 // Rewarded videos are switched off everywhere (the respin, revive, retry, streak
 // and shop-coins offers) until the ad units are actually live; flip this back on then
-export const REWARDED_ON = false
+export const REWARDED_ON = true
 
 // Playwire's review before go-live: build-a-player.com/?rewarded-test opens the Shop with the video
 // offer on, for this browser tab only (lib/deepLinks.js sets it). Add #google_sample_tag=1 to force a

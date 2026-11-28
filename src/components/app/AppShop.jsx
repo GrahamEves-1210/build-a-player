@@ -488,7 +488,7 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
       ) : tab === 'coins' ? (
         <>
           {/* videos: AdMob in the app, Playwire's rewarded unit on the website (off until it's live, but for Playwire's review) */}
-          {rewardedOn() && (IS_APP || rewardedReady()) && <VideoCoins />}
+          {rewardedOn() && rewardedReady() && <VideoCoins />}
           {sells && <CoinPacks p={p} />}
         </>
       ) : tab === 'featured' ? (

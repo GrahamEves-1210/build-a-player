@@ -8,7 +8,7 @@ import { onsideP } from '../../lib/kicks'
 import { sfx, haptic } from '../../lib/juice'
 import { IS_APP } from '../../lib/platform'
 import WatchVideo from './WatchVideo'
-import { REWARDED_ON } from '../../lib/rewardedAd'
+import { REWARDED_ON, rewardedReady } from '../../lib/rewardedAd'
 import { IconCaret } from './icons'
 import './mg-simple.css'
 // (baseball's own, loaded only when one opens: nothing of it in anyone else's games)
@@ -202,7 +202,7 @@ export default function MiniGameSimple({ game, build, seed = 'x', onDone, autoSt
   // redo (the combine): one more run of any result, free, and the better of the two counts
   const [first, setFirst] = useState(null)
   const offerRedo = redo && !first && labV == null
-  const offerRetry = REWARDED_ON && retry && IS_APP && tries === 0 && !redo
+  const offerRetry = REWARDED_ON && rewardedReady() && retry && IS_APP && tries === 0 && !redo
   // hard (training camp): played as if the trait were a notch or two lower (70%), so a
   // maxed build still has to earn it. The header shows the real grade, never the handicap.
   // (Practice picks the grade: labV)

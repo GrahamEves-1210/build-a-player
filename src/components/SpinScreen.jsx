@@ -12,7 +12,7 @@ import { itemById } from '../lib/cosmetics'
 import { rampRail, rampSpinAd, rampNoLeftRail, SPIN_AD_ID } from '../lib/ads'
 import { IS_APP } from '../lib/platform'
 import { LOW_POWER, sampleFrames } from '../lib/lowPower'
-import { watchFor, REWARDED_ON } from '../lib/rewardedAd'
+import { watchFor, REWARDED_ON, rewardedReady } from '../lib/rewardedAd'
 import { spectrumColor } from '../lib/gradeColors'
 
 function fmtHeight(inches) {
@@ -698,7 +698,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
   // earns one more, once a build
   const [adBusy, setAdBusy] = useState(false)
   const [adNote, setAdNote] = useState('')
-  const canEarn = REWARDED_ON && IS_APP && !isVersusMode && !seedPlanProp && !oneWheel && qbRespinBonus === 0
+  const canEarn = REWARDED_ON && rewardedReady() && IS_APP && !isVersusMode && !seedPlanProp && !oneWheel && qbRespinBonus === 0
   const earnRespin = async () => {
     if (adBusy || oneWheelRef.current) return
     setAdBusy(true); setAdNote('')
