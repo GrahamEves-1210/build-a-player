@@ -120,6 +120,11 @@ export function rampNoLeftRail() {
   }
 }
 
+// A sport switch (lib/sportSwitch.js) is a new page load to Playwire, as the reload it replaced was: the new game's
+// first rampPage tears everything down and adds its units with one spaAds (countPageview), never the soft keep or the
+// same-units-in-the-gap keep an in-game page change gets
+export function rampFreshPage() { lastPageUnits = ''; lastPage = 0 }
+
 // ads: units to add after the destroy ([] = none)
 // soft: the same units already up stay up, however long ago they came (the dock's own pages, Home, Ranks and Profile: the rail
 // reloading there read as the ad refreshing for nothing, the owner 11-13)

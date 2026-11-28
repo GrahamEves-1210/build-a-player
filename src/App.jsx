@@ -81,6 +81,7 @@ import { FlipEdge, BuildComplete, useFlip, StackEdge, StackSeam, useDropMode, us
 import { loadSquad, saveSquad, clearSquad, syncSquadFromCloud, nextToBuild, fillSlot, afterBuilding } from './lib/squad'
 import { setSandboxGate, sandboxItemFor, sandboxLocked, clearSandboxHint } from './components/app/AppSandbox'
 import { routePage, pageAtLoad, onRoutePop, atRoot } from './lib/routes'
+import { rootGen, goSport } from './lib/sportSwitch'
 
 const _dd = arr => { const s = new Set(); return arr.filter(p => { const k = `${p.name}|${p.team}`; if (s.has(k)) return false; s.add(k); return true }) }
 const _bt = (a, b) => a.team.localeCompare(b.team) || a.name.localeCompare(b.name)
@@ -109,43 +110,6 @@ const CUSTOM_POOLS = {
   k: { current: _dd(KS).sort(_bt), legends: _dd(K_LEGENDS).sort(_bt) },
 }
 
-// Detect shared build at module load time — before any React rendering
-let _sharedData = null
-try {
-  const _enc = new URLSearchParams(window.location.search).get('b')
-  if (_enc) _sharedData = decodeBuild(_enc)
-} catch {}
-
-// the page the address names (lib/routes.js): /home, /ranks, /career… (the old /simulate, /leaderboard, /salary too)
-const _want = pageAtLoad('nfl')
-const _isPrivacy = _want === 'privacy'
-const _isTerms   = _want === 'terms'
-const _isProfile = !_sharedData && _want === 'profile'
-const _isAbout   = !_sharedData && _want === 'about'
-const _isDepthChart = !_sharedData && _want === 'depth-chart'
-const _isWiki     = !_sharedData && _want === 'wiki'   // /wiki and /wiki/<page>; the wiki routes its own pages
-// the other pages a refresh can open straight from the address (the build pages come back through lib/buildSave.js;
-// a season, a 1v1, Salary Cap's board need what the reload lost or start over: Salary Cap opens a fresh board below)
-const _openAt = !_sharedData && ['leaderboard', 'auction', 'career-intro', 'squad'].includes(_want) ? _want
-  : !_sharedData && _want === 'career' && APP_LOOK ? 'career'
-  : !_sharedData && _want === 'cfb' && CFB_LIVE ? 'cfb'
-  : !_sharedData && _want === 'franchise' && FRANCHISE_LIVE ? 'franchise' : null
-// the build the tab was on comes back on the bare address or its own (/build, /career/spin…); any other address opens
-// what it names, or Home
-const _resumeOk = atRoot('nfl') || ['game', 'squad-build', 'career-build', 'franchise-build'].includes(_want)
-
-// App: switching sport from Home lands on Home (the build in progress waits for PLAY)
-const _goHome = (() => { try { const v = sessionStorage.getItem('bap_go_home') === '1'; sessionStorage.removeItem('bap_go_home'); return v } catch { return false } })()
-
-const _saved = (() => {
-  if (_sharedData || _isPrivacy || _isAbout || _isProfile || _isDepthChart || _isWiki) return null
-  try {
-    const p = JSON.parse(localStorage.getItem('bap_progress'))
-    // OL is Coming Soon — don't drop anyone back into an in-progress OL build
-    return (p?.position === 'ol' && !OL_LIVE) || p?.tk === 'compete' ? null : p   // OL waits on OL_LIVE (lib/olLive.js)
-  } catch { return null }
-})()
-
 function hideVideoAds() {
   const sel = '[id*="floating_video"],[class*="floating_video"],[id^="pw-oop-video"],[id^="pw-oop-interstitial"],[id*="interstitial"],[class*="interstitial"]'
   document.querySelectorAll(sel).forEach(el => el.style.setProperty('display', 'none', 'important'))
@@ -161,6 +125,9 @@ const RAMP_FORCE_OFF = RAMP_AD_UNITS.map(unit => ({ unit, force: 'off' }))
 
 function enableAdFreeMode() {
   document.documentElement.classList.add('ads-hidden')
+  // (once a visit: each game's file asks for it as it loads, and a sport switch can bring in all four)
+  if (window.__bapAdFreeOn) return
+  window.__bapAdFreeOn = true
   window.ramp = window.ramp || {}
   window.ramp.forceUnits = RAMP_FORCE_OFF
   window.ramp.que = window.ramp.que || []
@@ -191,30 +158,76 @@ const startersSaved = () => {
 const SEASON_PENDING = 'bap_season_pending'
 // A season in progress kept on the device (lib/seasonLive.js): the saved build's own season picks back up after a
 // reload, on CONTINUE. One that isn't the saved build's any more was left behind: played, as a reload always made it
-const _live = (() => {
-  const v = readLive()
-  if (!v) return null
-  const mine = !!_saved && !_saved.tk && !v.tk && v.mode === _saved.gameMode && v.pos === (_saved.position ?? 'qb')
-    && Array.isArray(v.types) && buildSig(v.mode, _saved.build, v.types) === v.sig
-  if (mine) return v
-  if (!v.booked) markPlayed(v.sig)
-  clearLive()
-  return null
-})()
-// a season simulated but never booked: played (no second run at a season by reloading), unless it's the one that picks back up
-try { const s = localStorage.getItem(SEASON_PENDING); if (s && !(_live && !_live.booked && _live.sig === s)) { markPlayed(s); localStorage.removeItem(SEASON_PENDING) } } catch {}
 // the build page each kind of saved build is made on (bap_progress tk)
 const BUILD_PAGE_OF = { squad: 'squad-build', career: 'career-build', franchise: 'franchise-build' }
-// A reload (or iPhone Safari bringing back a tab it threw away) on the build page lands back on it, the build as it was
-// (lib/buildSave.js). Opening the site fresh still lands on Home, the build on its CONTINUE card
-const _resumeAt = (() => {
-  if (!_saved?.gameMode || _saved.gameMode === 'salarycap' || _goHome || _live) return null
-  const want = _saved.tk ? BUILD_PAGE_OF[_saved.tk] : 'game'
-  // (a Daily build only on its own day: an old one waits on Home as it always did)
-  return want && buildPageAtLoad('nfl') === want && (want !== 'franchise-build' || FRANCHISE_LIVE) && (!_saved.daily || _saved.daily.key === dailyState().key) ? want : null
-})()
+// What the address and the device say as the game opens: read when the page loads, and again whenever a sport switch
+// mounts this game afresh (lib/sportSwitch.js rootGen), as the reload it replaced would have
+let _sharedData, _want, _isPrivacy, _isTerms, _isProfile, _isAbout, _isDepthChart, _isWiki, _openAt, _resumeOk, _goHome, _saved, _live, _resumeAt
+let bootAt = -1
+function readBoot() {
+  if (bootAt === rootGen()) return
+  bootAt = rootGen()
+  // Detect shared build at module load time — before any React rendering
+  _sharedData = null
+  try {
+    const _enc = new URLSearchParams(window.location.search).get('b')
+    if (_enc) _sharedData = decodeBuild(_enc)
+  } catch {}
+
+  // the page the address names (lib/routes.js): /home, /ranks, /career… (the old /simulate, /leaderboard, /salary too)
+  _want = pageAtLoad('nfl')
+  _isPrivacy = _want === 'privacy'
+  _isTerms   = _want === 'terms'
+  _isProfile = !_sharedData && _want === 'profile'
+  _isAbout   = !_sharedData && _want === 'about'
+  _isDepthChart = !_sharedData && _want === 'depth-chart'
+  _isWiki     = !_sharedData && _want === 'wiki'   // /wiki and /wiki/<page>; the wiki routes its own pages
+  // the other pages a refresh can open straight from the address (the build pages come back through lib/buildSave.js;
+  // a season, a 1v1, Salary Cap's board need what the reload lost or start over: Salary Cap opens a fresh board below)
+  _openAt = !_sharedData && ['leaderboard', 'auction', 'career-intro', 'squad'].includes(_want) ? _want
+    : !_sharedData && _want === 'career' && APP_LOOK ? 'career'
+    : !_sharedData && _want === 'cfb' && CFB_LIVE ? 'cfb'
+    : !_sharedData && _want === 'franchise' && FRANCHISE_LIVE ? 'franchise' : null
+  // the build the tab was on comes back on the bare address or its own (/build, /career/spin…); any other address opens
+  // what it names, or Home
+  _resumeOk = atRoot('nfl') || ['game', 'squad-build', 'career-build', 'franchise-build'].includes(_want)
+
+  // App: switching sport from Home lands on Home (the build in progress waits for PLAY)
+  _goHome = (() => { try { const v = sessionStorage.getItem('bap_go_home') === '1'; sessionStorage.removeItem('bap_go_home'); return v } catch { return false } })()
+
+  _saved = (() => {
+    if (_sharedData || _isPrivacy || _isAbout || _isProfile || _isDepthChart || _isWiki) return null
+    try {
+      const p = JSON.parse(localStorage.getItem('bap_progress'))
+      // OL is Coming Soon — don't drop anyone back into an in-progress OL build
+      return (p?.position === 'ol' && !OL_LIVE) || p?.tk === 'compete' ? null : p   // OL waits on OL_LIVE (lib/olLive.js)
+    } catch { return null }
+  })()
+
+  _live = (() => {
+    const v = readLive()
+    if (!v) return null
+    const mine = !!_saved && !_saved.tk && !v.tk && v.mode === _saved.gameMode && v.pos === (_saved.position ?? 'qb')
+      && Array.isArray(v.types) && buildSig(v.mode, _saved.build, v.types) === v.sig
+    if (mine) return v
+    if (!v.booked) markPlayed(v.sig)
+    clearLive()
+    return null
+  })()
+  // a season simulated but never booked: played (no second run at a season by reloading), unless it's the one that picks back up
+  try { const s = localStorage.getItem(SEASON_PENDING); if (s && !(_live && !_live.booked && _live.sig === s)) { markPlayed(s); localStorage.removeItem(SEASON_PENDING) } } catch {}
+  // A reload (or iPhone Safari bringing back a tab it threw away) on the build page lands back on it, the build as it was
+  // (lib/buildSave.js). Opening the site fresh still lands on Home, the build on its CONTINUE card
+  _resumeAt = (() => {
+    if (!_saved?.gameMode || _saved.gameMode === 'salarycap' || _goHome || _live) return null
+    const want = _saved.tk ? BUILD_PAGE_OF[_saved.tk] : 'game'
+    // (a Daily build only on its own day: an old one waits on Home as it always did)
+    return want && buildPageAtLoad('nfl') === want && (want !== 'franchise-build' || FRANCHISE_LIVE) && (!_saved.daily || _saved.daily.key === dailyState().key) ? want : null
+  })()
+}
 
 export default function App() {
+  readBoot()
   const [page, setPage]               = useState(_sharedData ? 'shared' : _isPrivacy ? 'privacy' : _isTerms ? 'terms' : _isProfile ? 'profile' : _isAbout ? 'about' : _isDepthChart ? 'depth-chart' : _isWiki ? 'wiki' : _openAt ?? (!_resumeOk ? 'splash' : _resumeAt ?? (CFB_LIVE && !_sharedData && buildPageAtLoad('nfl') === 'cfb' ? 'cfb' : !_sharedData && (IS_APP || APP_LOOK) && buildPageAtLoad('nfl') === 'career' ? 'career' : 'splash')))   // opening the app lands on the menu; a saved build waits on its Resume card (a reload on the build page goes back to it)
   const [sharedBuild]                 = useState(_sharedData?.build ?? null)
   const [sharedTypes]                 = useState(_sharedData?.types ?? null)
@@ -819,7 +832,7 @@ export default function App() {
 
   const startDaily = useCallback(() => {
     const dc = dailyState()
-    if (dc.sport === 'bucket') { window.location.href = '/bucket?daily=1'; return }   // a basketball day
+    if (dc.sport === 'bucket') { goSport('bucket', { query: 'daily=1' }); return }   // a basketball day
     if (dc.done) { window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'daily' })); return }
     if (dailyRun?.key === dc.key && gameMode) { setPage(simResult ? 'sim' : 'game'); return }
     try { localStorage.setItem('lastPosition', dc.pos) } catch {}

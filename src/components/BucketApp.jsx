@@ -84,6 +84,7 @@ import { SOCCER_LIVE } from '../lib/soccerLive'
 import { BASEBALL_LIVE } from '../lib/baseballLive'
 
 import { pieceStyle } from './SplashScreen'   // (the figure's pieces: their shape, their fall, their pace)
+import { goSport, rootGen } from '../lib/sportSwitch'
 const VersusLobby        = lazy(() => import('./VersusLobby'))
 const BucketVersusResult = lazy(() => import('./BucketVersusResult'))
 const VsPvPLeaderboard   = lazy(() => import('./VsPvPLeaderboard'))
@@ -108,6 +109,9 @@ const RAMP_FORCE_OFF = RAMP_AD_UNITS.map(unit => ({ unit, force: 'off' }))
 
 function enableAdFreeMode() {
   document.documentElement.classList.add('ads-hidden')
+  // (once a visit: each game's file asks for it as it loads, and a sport switch can bring in all four)
+  if (window.__bapAdFreeOn) return
+  window.__bapAdFreeOn = true
   // Tell Ramp not to load these units at all (must be set before Ramp initializes)
   window.ramp = window.ramp || {}
   window.ramp.forceUnits = RAMP_FORCE_OFF
@@ -129,12 +133,8 @@ function enableAdFreeMode() {
 
 // Early call — fires before Ramp initializes so forceUnits takes effect
 // the page the address names (lib/routes.js): /bucket/home, /bucket/ranks… (the old /bucket/salary, /bucket/simulate too)
-const WANT = pageAtLoad('bucket')
-const START_ON_SALARY = WANT === 'salarycap'
-// the pages a refresh opens straight from the address (the build pages come back through lib/buildSave.js; a Blacktop
-// build or game opens its hub; a season, a 1v1, Salary Cap's board need what the reload lost or start over)
-const OPEN_AT = ['leaderboard', 'auction', 'career-intro', 'squad', 'profile', 'privacy', 'blacktop', 'pvp-leaderboard'].includes(WANT) ? WANT
-  : ['blacktop-build', 'blacktop-game', 'btlive', 'koth', 'btlive-play'].includes(WANT) ? 'blacktop' : null
+// (WANT, START_ON_SALARY, OPEN_AT: read as the game opens, readBoot)
+let WANT, START_ON_SALARY, OPEN_AT
 // The app has no web ads (Ramp does not serve in-app), so it always runs ad-free here.
 try { if (IS_APP || localStorage.getItem('bap_subscribed') === '1' || localStorage.getItem('bap_ads_off') === '1') enableAdFreeMode() } catch {}
 
@@ -353,7 +353,7 @@ function BucketSplash({ onStart, onVersus }) {
           <div className="splash-mg-sub splash-mg-sub--h2h">1v1</div>
         </button>
 
-        <button className="splash-minigame-btn splash-minigame-btn--player" onClick={() => { try { localStorage.removeItem('bap_progress') } catch {}; window.location.href = '/'; }}>
+        <button className="splash-minigame-btn splash-minigame-btn--player" onClick={() => { try { localStorage.removeItem('bap_progress') } catch {}; goSport('nfl') }}>
           <div className="splash-xlink-logo">
             BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--player">-<span className="splash-xlink-a">A</span>-</em>PLAYER
           </div>
@@ -361,7 +361,7 @@ function BucketSplash({ onStart, onVersus }) {
         </button>
 
         {SOCCER_LIVE && (
-          <button className="splash-minigame-btn splash-minigame-btn--soccer" onClick={() => { window.location.href = '/soccer' + (import.meta.env.DEV && /[?&]soccer=1\b/.test(window.location.search) ? '?soccer=1' : '') }}>
+          <button className="splash-minigame-btn splash-minigame-btn--soccer" onClick={() => { goSport('soccer') }}>
             <div className="splash-xlink-logo">
               BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--soccer">-<span className="splash-xlink-a">A</span>-</em>PLAYER
             </div>
@@ -370,7 +370,7 @@ function BucketSplash({ onStart, onVersus }) {
         )}
 
         {BASEBALL_LIVE && (
-          <button className="splash-minigame-btn splash-minigame-btn--baseball" onClick={() => { window.location.href = '/baseball' + (import.meta.env.DEV && /[?&]baseball=1\b/.test(window.location.search) ? '?baseball=1' : '') }}>
+          <button className="splash-minigame-btn splash-minigame-btn--baseball" onClick={() => { goSport('baseball') }}>
             <div className="splash-xlink-logo">
               BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--baseball">-<span className="splash-xlink-a">A</span>-</em>PLAYER
             </div>
@@ -437,7 +437,22 @@ const VERSUS_POS_TYPES = { guard: VERSUS_GUARD_TYPES, big: VERSUS_BIG_TYPES }
 const VERSUS_POS_CATS  = { guard: VERSUS_GUARD_CATEGORIES, big: VERSUS_BIG_CATEGORIES }
 
 // ─── BucketApp ────────────────────────────────────────────────────────────────
+// What the address says as the game opens: read when the page loads, and again whenever a sport switch mounts this
+// game afresh (lib/sportSwitch.js rootGen), as the reload it replaced would have
+let bootAt = -1
+function readBoot() {
+  if (bootAt === rootGen()) return
+  bootAt = rootGen()
+  WANT = pageAtLoad('bucket')
+  START_ON_SALARY = WANT === 'salarycap'
+  // the pages a refresh opens straight from the address (the build pages come back through lib/buildSave.js; a Blacktop
+  // build or game opens its hub; a season, a 1v1, Salary Cap's board need what the reload lost or start over)
+  OPEN_AT = ['leaderboard', 'auction', 'career-intro', 'squad', 'profile', 'privacy', 'blacktop', 'pvp-leaderboard'].includes(WANT) ? WANT
+    : ['blacktop-build', 'blacktop-game', 'btlive', 'koth', 'btlive-play'].includes(WANT) ? 'blacktop' : null
+}
+
 export default function BucketApp() {
+  readBoot()
   // a season kept on the device (lib/seasonLive.js): after a reload its build, mode and season wait on CONTINUE
   const [liveAt] = useState(() => readLive('bucket'))
   // a build in progress kept on the device (bab_progress above)
@@ -981,7 +996,7 @@ export default function BucketApp() {
   }, [dailyLive]) // eslint-disable-line react-hooks/exhaustive-deps
   const startDaily = useCallback(() => {
     const dc = dailyState()
-    if (dc.sport !== 'bucket') { window.location.href = '/?daily=1'; return }
+    if (dc.sport !== 'bucket') { goSport('nfl', { query: 'daily=1' }); return }
     if (dc.done) { window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'daily' })); return }
     if (dailyRun?.key === dc.key && gameMode === dc.mode && position === dc.pos) { setPage(simResult ? 'sim' : 'game'); return }
     try { localStorage.setItem('bucketPosition', dc.pos); localStorage.setItem('bab_custom_mode', '0') } catch {}

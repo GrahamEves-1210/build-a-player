@@ -10,6 +10,7 @@ import { itemById, RARITY } from '../../lib/cosmetics'
 import { getUsername } from '../../lib/discord'
 import { IconFlame, IconTarget, IconCheck, IconGift, IconLock, IconClose, IconCoin, IconArrow } from './icons'
 import EmptyState from './EmptyState'
+import { goSport } from '../../lib/sportSwitch'
 
 // Daily hub (dock → Daily): login streak + rewards, the Daily Challenge with
 // its leaderboard, and today's three missions.
@@ -105,7 +106,7 @@ function Challenge({ p, sport }) {
   const mine = board?.rows.findIndex(r => r.user_id === p.user?.id) ?? -1
   // the day's sport: the side that plays it (the other side sends the player over)
   const daySport = dc.sport === 'bucket' ? 'bucket' : 'nfl'
-  const play = () => { if (daySport === sport) nav('daily-challenge'); else window.location.href = daySport === 'bucket' ? '/bucket?daily=1' : '/?daily=1' }
+  const play = () => { if (daySport === sport) nav('daily-challenge'); else goSport(daySport, { query: 'daily=1' }) }
   const label = `${dc.pos.toUpperCase()} · ${dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
 
   return (

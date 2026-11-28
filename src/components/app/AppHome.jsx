@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { getUsername } from '../../lib/discord'
@@ -8,6 +8,7 @@ import { sfx } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
 import { IS_APP, CLEAN } from '../../lib/platform'
+import { goSport, prefetchSports, rootGen } from '../../lib/sportSwitch'
 import Disclaimer from '../Disclaimer'
 import { rampAdd } from '../../lib/ads'
 import { NameTag, AvatarBadge } from './NameTag'
@@ -141,51 +142,17 @@ function Hud({ user }) {
 // Switching sport: each sport is its own page (/, /bucket, /soccer), so the tap marks the new ball at once,
 // the stage clears, and the other game opens on its own Home; a build in progress here waits for PLAY.
 // (`--sport-to` and data-sport-to: the classic Home's switch slides to them while it goes)
-export function switchSport(to, { keyboard = false } = {}) {
-  try {
-    sessionStorage.setItem('bap_go_home', '1')
-    sessionStorage.setItem('bap_sport_switch', keyboard ? 'key' : '1')   // (the new Home: the figure just arrives, and a keyboard keeps its place on the sports)
-  } catch {}
+export function switchSport(to) {
+  try { sessionStorage.setItem('bap_go_home', '1') } catch {}   // (the new Home, not a build there: App.jsx _goHome; read when it mounts)
   document.documentElement.classList.add('ag-sport-leaving')
   document.documentElement.style.setProperty('--sport-to', String(Math.max(0, SPORTS.findIndex(s => s.id === to))))
   document.documentElement.dataset.sportTo = to
-  // (the dev server's ?soccer=1 rides along, so the switch keeps showing SOCCER: lib/soccerLive.js)
-  // (and ?baseball=1: lib/baseballLive.js)
-  const keep = import.meta.env.DEV ? [/[?&]soccer=1\b/.test(window.location.search) && 'soccer=1', /[?&]baseball=1\b/.test(window.location.search) && 'baseball=1'].filter(Boolean).join('&') : ''
-  setTimeout(() => { window.location.href = (to === 'bucket' ? '/bucket' : to === 'soccer' ? '/soccer' : to === 'baseball' ? '/baseball' : '/') + (keep ? `?${keep}` : '') }, 170)
+  // no reload: the other game's root swaps in under the wipe (lib/sportSwitch.js; the dev server's ?soccer=1 and
+  // ?baseball=1 ride along as sticky switches, lib/routes.js)
+  goSport(to)
 }
-// The sport bar's balls (owner 11-25), drawn from the ball's own construction, in the text's colour.
-// Football: the ball on its diagonal, its laces along the seam. Basketball: the ball with its four seams. Soccer: the
-// centre pentagon with the five seams running off it.
-// solid silhouettes (owner: no hollow shapes): each ball is one filled shape in the text's colour with its seams
-// cut out of it (an SVG mask; useId keeps each mask's id its own)
-const pent = (cx, cy, r, rot = -90) => Array.from({ length: 5 }, (_, i) => { const a = (rot + i * 72) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}` }).join(' ')
-const SOC_C = pent(12, 12, 3.9)
-const SOC_RIM = [0, 1, 2, 3, 4].map(i => { const a = (-90 + i * 72) * Math.PI / 180; return pent(12 + 10.6 * Math.cos(a), 12 + 10.6 * Math.sin(a), 3.3, -90 + i * 72 + 180) })
-const SOC_SPOKES = [0, 1, 2, 3, 4].map(i => { const a = (-90 + i * 72) * Math.PI / 180; return `M${(12 + 3.9 * Math.cos(a)).toFixed(2)} ${(12 + 3.9 * Math.sin(a)).toFixed(2)}L${(12 + 7.4 * Math.cos(a)).toFixed(2)} ${(12 + 7.4 * Math.sin(a)).toFixed(2)}` }).join('')
-const CUT = { fill: 'none', stroke: '#000', strokeLinecap: 'round', strokeLinejoin: 'round' }
-const Solid = ({ size, shape, cuts }) => {
-  const id = 'ball' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <defs><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">{shape('#fff')}{cuts}</mask></defs>
-      <rect width="24" height="24" fill="currentColor" mask={`url(#${id})`} />
-    </svg>
-  )
-}
-const FB = 'M3.6 20.4C2.4 14.3 5.1 8.3 9.6 5.7 12.9 3.9 16.7 3.2 20.4 3.6c1.2 6.1-1.5 12.1-6 14.7-3.3 1.8-7.1 2.5-10.8 2.1z'
-const BallFootball = ({ size = 20 }) => (
-  <Solid size={size} shape={f => <path d={FB} fill={f} />}
-    cuts={<g {...CUT}><path d="M8.4 15.6l7.2-7.2" strokeWidth="1.5" /><path d="M9.7 11.8l2.5 2.5M11.7 9.8l2.5 2.5" strokeWidth="1.4" /><path d="M4.6 16.3l3.1 3.1M16.3 4.6l3.1 3.1" strokeWidth="1.3" /></g>} />
-)
-const BallBasketball = ({ size = 20 }) => (
-  <Solid size={size} shape={f => <circle cx="12" cy="12" r="9.4" fill={f} />}
-    cuts={<path {...CUT} strokeWidth="1.4" d="M12 2.6v18.8M2.6 12h18.8M5.7 5.2c2.4 2 3.8 4.5 3.8 6.8s-1.4 4.8-3.8 6.8M18.3 5.2c-2.4 2-3.8 4.5-3.8 6.8s1.4 4.8 3.8 6.8" />} />
-)
-const BallSoccer = ({ size = 20 }) => (
-  <Solid size={size} shape={f => <circle cx="12" cy="12" r="9.4" fill={f} />}
-    cuts={<g {...CUT} strokeWidth="1.3"><polygon points={SOC_C} />{SOC_RIM.map((pts, i) => <polygon key={i} points={pts} />)}<path d={SOC_SPOKES} /></g>} />
-)
+// The sport bar's balls (owner 11-25): balls.jsx (the sport switch's wipe draws them too)
+import { BallFootball, BallBasketball, BallSoccer } from './balls'
 // the sports, in order (soccer only once it's switched on)
 export const SPORTS = [
   { id: 'nfl', label: 'FOOTBALL', Icon: BallFootball },
@@ -430,7 +397,7 @@ const PromosOnce = memo(function Promos() {
 })
 
 // Where the player was on home: a mode unmounts it, so this outlives the visit (a reload starts at the top)
-let homeScroll = 0
+let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens the other Home at the top, as a reload did)
 
 // `soon`: modes this sport shows locked as COMING SOON ({ career, salary, squad }: soccer's
 // SOCCER_MODES). `faces`: soccer's strikers on its two pool cards ({ current, alltime }, headshot ids)
@@ -441,12 +408,13 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onVersus
   const homeRef = useRef(null)
   useLayoutEffect(() => {
     const el = homeRef.current
-    const target = homeScroll
+    const target = homeScrollAt === rootGen() ? homeScroll : 0
     let settling = target > 0
     const put = () => { if (settling) el.scrollTop = target }
     const settle = () => { settling = false }
-    const save = () => { if (!settling) homeScroll = el.scrollTop }
+    const save = () => { if (!settling) { homeScroll = el.scrollTop; homeScrollAt = rootGen() } }
     put()
+    prefetchSports()   // (the other games' chunks, once Home is idle: a first switch is as quick as the rest)
     const grown = new ResizeObserver(put)
     if (settling) grown.observe(el.firstElementChild)
     const done = setTimeout(() => { settle(); grown.disconnect() }, 1500)

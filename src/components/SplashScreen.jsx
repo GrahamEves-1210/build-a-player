@@ -15,6 +15,7 @@ import { OL_LIVE } from '../lib/olLive'
 import { K_LIVE } from '../lib/kLive'
 import { SOCCER_LIVE } from '../lib/soccerLive'
 import { BASEBALL_LIVE } from '../lib/baseballLive'
+import { goSport } from '../lib/sportSwitch'
 
 // the figure's bands fall one after another at one steady pace, the first time and every switch after (owner 11-25)
 const BAND_STEP = 110   // (each piece lands before the next one starts: its fall lasts one step)
@@ -507,7 +508,7 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
           <div className="splash-mg-sub">MINI GAME</div>
         </button>
 
-        <button className="splash-minigame-btn splash-minigame-btn--bucket" onClick={() => window.location.href = '/bucket'}>
+        <button className="splash-minigame-btn splash-minigame-btn--bucket" onClick={() => goSport('bucket')}>
           <div className="splash-xlink-logo">
             BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--bucket">-<span className="splash-xlink-a">A</span>-</em>B<HoopU />CKET
           </div>
@@ -515,7 +516,7 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
         </button>
 
         {SOCCER_LIVE && (
-          <button className="splash-minigame-btn splash-minigame-btn--soccer" onClick={() => { window.location.href = '/soccer' + (import.meta.env.DEV && /[?&]soccer=1\b/.test(window.location.search) ? '?soccer=1' : '') }}>
+          <button className="splash-minigame-btn splash-minigame-btn--soccer" onClick={() => { goSport('soccer') }}>
             <div className="splash-xlink-logo">
               BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--soccer">-<span className="splash-xlink-a">A</span>-</em>PLAYER
             </div>
@@ -524,7 +525,7 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
         )}
 
         {BASEBALL_LIVE && (
-          <button className="splash-minigame-btn splash-minigame-btn--baseball" onClick={() => { window.location.href = '/baseball' + (import.meta.env.DEV && /[?&]baseball=1\b/.test(window.location.search) ? '?baseball=1' : '') }}>
+          <button className="splash-minigame-btn splash-minigame-btn--baseball" onClick={() => { goSport('baseball') }}>
             <div className="splash-xlink-logo">
               BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--baseball">-<span className="splash-xlink-a">A</span>-</em>PLAYER
             </div>

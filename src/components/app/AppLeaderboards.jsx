@@ -11,6 +11,7 @@ import { SPRING_LAYOUT } from '../../lib/motion'
 import { NameTag, AvatarBadge } from './NameTag'
 import { IconArrow, IconCoin } from './icons'
 import EmptyState from './EmptyState'
+import { goSport } from '../../lib/sportSwitch'
 
 // Ranks (the dock's tab). Three questions, one tab each: where do I stand online,
 // who's winning today, and who holds the records. Every board is the same list; the
@@ -57,10 +58,10 @@ function SubTabs({ items, value, onPick, label }) {
   )
 }
 
-// Go play it. The Daily Grid belongs to a sport: the other sport's is a page load away
+// Go play it. The Daily Grid belongs to a sport: the other sport's opens in its place (lib/sportSwitch.js)
 function goPlay(to, sport, boardSport) {
   const here = sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl'
-  if (to === 'salarycap' && boardSport !== here) window.location.href = boardSport === 'bucket' ? '/bucket/salary' : boardSport === 'soccer' ? '/soccer/salary' : '/salary'
+  if (to === 'salarycap' && boardSport !== here) goSport(boardSport === 'bucket' || boardSport === 'soccer' ? boardSport : 'nfl', { path: boardSport === 'bucket' ? '/bucket/salary' : boardSport === 'soccer' ? '/soccer/salary' : '/salary' })
   else nav(to)
 }
 

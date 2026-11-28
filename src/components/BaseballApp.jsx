@@ -54,6 +54,7 @@ import { encodeBaseballBuild, decodeBaseballBuild } from '../lib/baseballShare'
 import { switchSport } from './app/AppHome'
 
 import { pieceStyle } from './SplashScreen'   // (the figure's pieces: their shape, their fall, their pace)
+import { goSport, rootGen } from '../lib/sportSwitch'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BASEBALL: the fourth game, at /baseball (main.jsx mounts it while lib/baseballLive.js is on).
@@ -79,6 +80,9 @@ const RAMP_AD_UNITS = ['bottom_rail', 'corner_ad_video', 'left_rail', 'standard_
 const RAMP_FORCE_OFF = RAMP_AD_UNITS.map(unit => ({ unit, force: 'off' }))
 function enableAdFreeMode() {
   document.documentElement.classList.add('ads-hidden')
+  // (once a visit: each game's file asks for it as it loads, and a sport switch can bring in all four)
+  if (window.__bapAdFreeOn) return
+  window.__bapAdFreeOn = true
   window.ramp = window.ramp || {}
   window.ramp.forceUnits = RAMP_FORCE_OFF
   window.ramp.que = window.ramp.que || []
@@ -92,9 +96,8 @@ function enableAdFreeMode() {
   new MutationObserver(hide).observe(document.body, { childList: true, subtree: true })
 }
 // the page the address names (lib/routes.js): /baseball/home, /baseball/ranks… (the old /baseball/salary too)
-const WANT = pageAtLoad('baseball')
-const START_ON_SALARY = WANT === 'salarycap'
-const OPEN_AT = ['leaderboard', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
+// (WANT, START_ON_SALARY, OPEN_AT, SHARED: read as the game opens, readBoot)
+let WANT, START_ON_SALARY, OPEN_AT, SHARED
 try { if (IS_APP || localStorage.getItem('bap_subscribed') === '1' || localStorage.getItem('bap_ads_off') === '1') enableAdFreeMode() } catch {}
 
 // ── The rosters ──────────────────────────────────────────────────────────────
@@ -299,9 +302,7 @@ const baseballHead = (
 )
 
 // A shared baseball build (/baseball?b=…), read once at load
-const SHARED = (() => {
-  try { const b = new URLSearchParams(window.location.search).get('b'); return b ? decodeBaseballBuild(b, POOL_PLAYERS, (p, t, v) => chipOf(p, t, v)) : null } catch { return null }
-})()
+// (SHARED: readBoot, below the game's own code it needs)
 
 // ── The season's save ─────────────────────────────────────────────────────────
 // The row for the boards (lib/baseballAwards.js says which column holds what: game_mode 'baseball-classic' /
@@ -327,7 +328,22 @@ function saveBaseballSeason(args) {
 
 // (only the component is exported, so Fast Refresh keeps the game's state when the data or the sim changes)
 // ─── BaseballApp ──────────────────────────────────────────────────────────────
+// What the address says as the game opens: read when the page loads, and again whenever a sport switch mounts this
+// game afresh (lib/sportSwitch.js rootGen), as the reload it replaced would have
+let bootAt = -1
+function readBoot() {
+  if (bootAt === rootGen()) return
+  bootAt = rootGen()
+  WANT = pageAtLoad('baseball')
+  START_ON_SALARY = WANT === 'salarycap'
+  OPEN_AT = ['leaderboard', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
+  SHARED = (() => {
+    try { const b = new URLSearchParams(window.location.search).get('b'); return b ? decodeBaseballBuild(b, POOL_PLAYERS, (p, t, v) => chipOf(p, t, v)) : null } catch { return null }
+  })()
+}
+
 export default function BaseballApp() {
+  readBoot()
   // a season kept on the device (lib/seasonLive.js): after a reload its build, mode and season wait on CONTINUE
   const [liveAt] = useState(() => (SHARED ? null : readBbLive()))
   const [page, setPage]               = useState(SHARED ? 'shared' : OPEN_AT ?? 'splash')
@@ -473,7 +489,7 @@ export default function BaseballApp() {
       else if (to === 'about') window.location.href = '/?about'
       else if (to === 'wiki') window.location.href = '/wiki'
       // the Daily Challenge is a football or basketball day: it opens on its own side
-      else if (to === 'daily-challenge') window.location.href = dailyState().sport === 'bucket' ? '/bucket?daily=1' : '/?daily=1'
+      else if (to === 'daily-challenge') goSport(dailyState().sport === 'bucket' ? 'bucket' : 'nfl', { query: 'daily=1' })
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
     window.addEventListener('bap:nav', onNav)
