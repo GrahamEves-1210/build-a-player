@@ -520,6 +520,8 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
               <span className="sh-free-go">{!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'}</span>
             </button>
           </div>
+          {/* the video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
+          {rewardedOn() && rewardedReady() && <VideoCoins />}
           <div className="sh-section">
             <div className="sh-section-head"><span className="sh-section-title">TODAY'S DEALS</span><span className="sh-section-note">30% off · new deals in {fmtLeft(msToReset())}</span></div>
             {grid(deals.map(d => itemById(d.id)).filter(Boolean), ' sh-grid--3')}

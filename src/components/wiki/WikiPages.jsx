@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import RatingsTable, { POOLS, RATINGS_AS_OF, RATINGS_DATES, fmtDate, poolCounts, useLazyPools } from '../RatingsTable'
-import { CREATORS, CREATORS_AS_OF } from '../../data/creators'
+import { CREATORS } from '../../data/creators'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { BASEBALL_LIVE } from '../../lib/baseballLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
@@ -118,8 +118,6 @@ function RatingsPage({ query, pool }) {
 }
 
 // ── Creators ─────────────────────────────────────────────────────────────────
-const fmtViews = n => (n == null ? null : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M views` : n >= 1e3 ? `${Math.round(n / 1e3)}K views` : `${n} views`)
-const fmtShort = s => (s ? new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null)
 const PLAT = { youtube: 'YouTube', tiktok: 'TikTok', x: 'X' }
 function YouTubeEmbed({ item }) {
   const [on, setOn] = useState(false)
@@ -135,22 +133,17 @@ function YouTubeEmbed({ item }) {
     </div>
   )
 }
-// Creators appear exactly as listed in data/creators.js: no sorting, no filters
+// Creators appear exactly as listed in data/creators.js: no sorting, no filters. Kept short (owner 11-28: the long
+// intro and the "made a video?" pitch were too much): the creator, his videos, a one-line note at the foot
 function CreatorsPage() {
-  const list = CREATORS
-  const total = CREATORS.reduce((s, c) => s + c.items.length, 0)
   return (
     <>
-      <p className="wk-lead">Creators who have built quarterbacks, bigs and running backs on Build-A-Player and Build-A-Bucket on camera: {total} videos and posts from {CREATORS.length} creators, current as of {CREATORS_AS_OF}. Videos play through YouTube's own embedded player and everything links to the creator; nothing is re-hosted.</p>
-      <p className="wk-hat">Build-A-Player is not affiliated with any of these creators unless specified. Their videos, channels and opinions are their own.</p>
-      {list.map(c => (
+      <p className="wk-lead">Creators who have played Build-A-Player on camera.</p>
+      {CREATORS.map(c => (
         <article key={c.id} className="wk-cr">
           <div className="wk-cr-head">
             <span className="wk-cr-avatar" aria-hidden="true">{c.name.slice(0, 1)}</span>
-            <div>
-              <div className="wk-cr-name"><a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></div>
-              {c.blurb && <div className="wk-cr-sub">{c.blurb}</div>}
-            </div>
+            <div className="wk-cr-name"><a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></div>
             <div className="wk-cr-plats">{[...new Set(c.items.map(i => i.type))].map(p => <span key={p} className={`wk-plat wk-plat--${p}`}>{PLAT[p]}</span>)}</div>
           </div>
           {c.items.some(i => i.type === 'youtube') && (
@@ -159,7 +152,6 @@ function CreatorsPage() {
                 <div key={i.id} className="wk-cr-video">
                   <YouTubeEmbed item={i} />
                   <div className="wk-cr-title"><a href={`https://www.youtube.com/watch?v=${i.id}`} target="_blank" rel="noopener noreferrer">{i.title}</a></div>
-                  <div className="wk-cr-meta">{[i.short ? 'Short' : null, fmtShort(i.date), fmtViews(i.views)].filter(Boolean).join(' · ')}</div>
                 </div>
               ))}
             </div>
@@ -167,14 +159,13 @@ function CreatorsPage() {
           {c.items.some(i => i.type !== 'youtube') && (
             <div className="wk-cr-links">
               {c.items.filter(i => i.type !== 'youtube').map(i => (
-                <a key={i.url} className="wk-cr-link" href={i.url} target="_blank" rel="noopener noreferrer"><span className={`wk-plat wk-plat--${i.type}`}>{PLAT[i.type]}</span><span>{i.title}</span>{i.date && <small>{fmtShort(i.date)}</small>}</a>
+                <a key={i.url} className="wk-cr-link" href={i.url} target="_blank" rel="noopener noreferrer"><span className={`wk-plat wk-plat--${i.type}`}>{PLAT[i.type]}</span><span>{i.title}</span></a>
               ))}
             </div>
           )}
         </article>
       ))}
-      <h2 id="submit">Made a video?</h2>
-      <div className="wk-notice">If you have played Build-A-Player or Build-A-Bucket on YouTube, TikTok, Twitch or anywhere else, send the link to <a href="mailto:buildaplayer@outlook.com">buildaplayer@outlook.com</a> or tag <a href="https://x.com/Build_A_Player" target="_blank" rel="noopener noreferrer">@Build_A_Player</a> and it goes on this page.</div>
+      <p className="wk-hat">Not affiliated with these creators. Their videos and opinions are their own.</p>
     </>
   )
 }
@@ -209,8 +200,7 @@ export const PAGES = [
   { slug: 'leaderboards', title: 'Leaderboards', blurb: 'The Ranks tab: online, today\'s boards and records, and profiles.', description: 'The Ranks tab: online boards, today\'s boards, records by sport and position, and profiles.', Component: LeaderboardsPage, toc: LEADERBOARDS_TOC },
   { slug: 'ratings', title: 'Ratings', blurb: 'Every player in every pool, sortable and searchable.', description: 'Every player rating in the game, current and all-time, sortable and searchable, with the date each pool last changed.', Component: RatingsPage,
     toc: [['table', 'All ratings', 'players table search sort']] },
-  { slug: 'creators', title: 'Creators', blurb: 'YouTubers and podcasters who have played the game on camera.', description: 'YouTubers, podcasters and TikTok creators who have played Build-A-Player and Build-A-Bucket, with their videos.', Component: CreatorsPage,
-    toc: [['submit', 'Made a video?', 'submit creator youtube tiktok']] },
+  { slug: 'creators', title: 'Creators', blurb: 'Creators who have played the game on camera.', description: 'YouTubers, podcasters and TikTok creators who have played Build-A-Player and Build-A-Bucket, with their videos.', Component: CreatorsPage, toc: [] },
   { slug: 'behind-the-scenes', title: 'Behind the scenes', blurb: 'Where the ratings come from, how random the game is, what it runs on.', description: 'Where the ratings come from, how random the game is, and what Build-A-Player runs on.', Component: BehindPage,
     toc: [['ratings-from', 'Where the ratings come from', 'anchors Marino Brady'], ['random', 'How random the game is', 'seeded dice seed'], ['stack', 'What it runs on', 'React Vite Cloudflare Supabase']] },
 ]
