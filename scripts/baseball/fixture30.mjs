@@ -15,7 +15,7 @@ const CLUBS = [
 ]
 export const MLB_TEAMS = CLUBS.map(([short, name, league, division, color], i) => ({ short, name, league, division, color, color2: '#ffffff', espn: null, off: 4 + (i * 7) % 6, def: 4 + (i * 5) % 6, ovr: 5 }))
 const BAT = ['contact', 'power', 'eye', 'avoidK', 'gap', 'speed', 'baserunning', 'fielding', 'arm', 'clutch']
-const PIT = ['velocity', 'movement', 'breaking', 'changeup', 'control', 'command', 'stamina', 'groundball', 'composure', 'pitchIQ']
+const PIT = ['velocity', 'fastball', 'slider', 'curveball', 'changeup', 'cutter', 'control', 'stamina', 'composure']
 const grades = (keys, k) => Object.fromEntries(keys.map((t, j) => [t, 3 + ((k * 7 + j * 3) % 7)]))
 export const MLB_BATTERS = MLB_TEAMS.flatMap((t, k) => ['C', '1B', 'SS', '3B', 'CF', 'RF'].map((role, i) => ({ name: `${t.short} Hitter ${i + 1}`, short: `Hitter ${i + 1}`, team: t.short, number: 10 + i, height: 70 + i, weight: 190 + i * 8, age: 24 + i, bats: i % 3 === 1 ? 'L' : 'R', throws: 'R', skin: '#c58c63', espn: null, starter: i === 1, position: 'bat', role, attrs: grades(BAT, k + i) })))
 export const MLB_PITCHERS = MLB_TEAMS.flatMap((t, k) => ['SP', 'SP', 'SP', 'SP', 'RP', 'CL'].map((role, i) => ({ name: `${t.short} Arm ${i + 1}`, short: `Arm ${i + 1}`, team: t.short, number: 30 + i, height: 74 + (i % 3), weight: 205 + i * 5, age: 25 + i, bats: 'R', throws: i % 2 ? 'L' : 'R', skin: '#e0b088', espn: null, starter: i === 0, position: 'pit', role, attrs: grades(PIT, k + i * 2) })))

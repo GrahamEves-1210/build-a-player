@@ -165,7 +165,7 @@ export default function RatingsTable({ initialQuery = '', initialPool = 'qb' }) 
                   <span className="wk-rt-name">{p.name}</span>
                   <span className="wk-rt-team">{p.team}{p.number != null ? ` · #${p.number}` : ''}{p.role ? ` · ${p.role}` : p.position ? ` · ${p.position}` : pool.id === 'dl' ? ` · ${p.pos}` : ''}{p.years ? ` · ${p.years}` : ''}</span>
                 </th>
-                {types.map(t => { const v = p.attrs[t]; return <td key={t} className="wk-rt-cell"><span className="wk-grade" style={{ '--g': gradeColor(v ?? 0) }} title={`${long(pool.attr, t)}: ${v ?? 'not rated'}${v == null ? '' : ' of 11'}`}>{v == null ? '-' : valToGrade(v)}</span></td> })}
+                {types.map(t => { const v = p.attrs[t]; return <td key={t} className="wk-rt-cell"><span className="wk-grade" style={{ '--g': v == null ? 'rgba(128, 128, 128, 0.35)' : gradeColor(v) }} title={`${long(pool.attr, t)}: ${v ?? 'not rated'}${v == null ? '' : ' of 11'}`}>{v == null ? '-' : valToGrade(v)}</span></td> })}
                 <td className="wk-rt-cell wk-rt-avg">{avgOf(p).toFixed(1)}</td>
               </tr>
             ))}

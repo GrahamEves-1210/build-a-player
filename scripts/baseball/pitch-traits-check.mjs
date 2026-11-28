@@ -47,6 +47,28 @@ if (!OLD) {
     for (const p of POOLS.pit[pool]) { const v = p.attrs[t]; if (v == null) none++; else h[v]++ }
     console.log(`  ${pool.padEnd(7)} ${t.padEnd(9)} F..S ${h.join(' ')}  (no ${t}: ${none})`)
   }
+  // the pools' sizes (the owner, 2026-11-28): five to nine batters and three pitchers a club (a fourth: Ohtani, Crochet),
+  // one starter: true each; every man's club is a real club, and every ESPN id with a photo has its file
+  const { MLB_TEAMS } = await imp('mlb-teams.js')
+  const HS = (await imp('mlb-headshots.json').catch(() => null))?.default ?? JSON.parse((await import('fs')).readFileSync(join(ROOT, 'src/data/mlb-headshots.json'), 'utf8'))
+  const { existsSync } = await import('fs')
+  const counts = []
+  for (const t of MLB_TEAMS) {
+    const b = MLB_BATTERS.filter(p => p.team === t.short), q = MLB_PITCHERS.filter(p => p.team === t.short)
+    counts.push(`${t.short} ${b.length}/${q.length}`)
+    if (b.length < 5 || b.length > 9) bad(`${t.short}: ${b.length} batters`)
+    if (q.length < 3 || q.length > 4 || (q.length === 4 && !q.some(p => p.name === 'Shohei Ohtani' || p.name === 'Garrett Crochet'))) bad(`${t.short}: ${q.length} pitchers`)
+    if (b.filter(p => p.starter).length !== 1 || q.filter(p => p.starter).length !== 1) bad(`${t.short}: not one starter a side`)
+  }
+  const clubs = new Set(MLB_TEAMS.map(t => t.short))
+  for (const p of [...MLB_BATTERS, ...MLB_PITCHERS, ...MLB_LEGEND_BATTERS, ...MLB_LEGEND_PITCHERS]) {
+    if (!clubs.has(p.team)) bad(`${p.name}: no club ${p.team}`)
+    const f = p.espn != null ? HS[String(p.espn)] : null
+    if (f && !existsSync(join(ROOT, 'public/headshots', f))) bad(`${p.name}: headshot ${f} missing`)
+  }
+  const ids = new Set([...MLB_BATTERS, ...MLB_PITCHERS, ...MLB_LEGEND_BATTERS, ...MLB_LEGEND_PITCHERS].map(p => String(p.espn)))
+  for (const id of Object.keys(HS)) if (!ids.has(id)) bad(`headshot ${id}: no row uses it`)
+  console.log(`  clubs (batters/pitchers): ${counts.join(' · ')}`)
   console.log(`1. data: ${MLB_PITCHERS.length} + ${MLB_LEGEND_PITCHERS.length} pitchers, ${MLB_BATTERS.length} + ${MLB_LEGEND_BATTERS.length} batters`)
 
   // ── 2. the wheel ──
@@ -105,12 +127,15 @@ if (!OLD) {
 }
 
 // ── 3. the sim ──
-// the ten-trait engine's numbers for the same run (OLD=1 against the tree before the nine, N = 6): SP ERA 4.33, K/9 8.26,
-// BB/9 3.05, HR/9 1.22; RP 3.75, 9.67, 3.27, 1.03. The ranges: those, with slack
-const CAL = { SP: { era: [4.0, 4.65], k9: [7.8, 8.8], bb9: [2.75, 3.4], hr9: [1.05, 1.4] }, RP: { era: [3.35, 4.15], k9: [9.2, 10.2], bb9: [2.9, 3.65], hr9: [0.85, 1.2] } }
+// the ten-trait engine's numbers for the same men (OLD=1 IDS_FROM=src/data/mlb-pitchers.js against the tree before the
+// nine, 24 seasons each, 2026-11-28): SP ERA 4.09, K/9 8.47, BB/9 2.97, HR/9 1.15; RP 3.07, 10.55, 2.77, 0.88 (the nine:
+// 4.15, 8.48, 2.99, 1.16; 3.06, 10.52, 2.63, 0.85). The ranges: those, with room for a 6-season run's noise
+const CAL = { SP: { era: [3.8, 4.4], k9: [8.1, 8.85], bb9: [2.7, 3.25], hr9: [1.0, 1.3] }, RP: { era: [2.6, 3.6], k9: [9.8, 11.3], bb9: [2.3, 3.2], hr9: [0.6, 1.15] } }
 const T = PT
 const res = { SP: [], RP: [] }
-for (const p of MLB_PITCHERS) {
+// (OLD=1 IDS_FROM=<a mlb-pitchers.js>: the old engine on the men of today's file, so both runs play the same arms)
+const only = process.env.IDS_FROM ? new Set((await import(pathToFileURL(process.env.IDS_FROM).href)).MLB_PITCHERS.map(p => p.mlb)) : null
+for (const p of MLB_PITCHERS.filter(q => !only || only.has(q.mlb))) {
   const role = p.role === 'SP' ? 'SP' : 'RP'
   const build = Object.fromEntries(T.map(k => [k, { type: k, val: p.attrs[k] === null ? null : p.attrs[k] ?? 5 }]))
   for (let i = 0; i < N; i++) {

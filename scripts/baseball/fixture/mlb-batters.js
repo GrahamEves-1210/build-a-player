@@ -21,7 +21,6 @@ const NAMED = [
   P('Fernando Tatis Jr.', 'SD', 'RF', 27, [7, 9, 7, 5, 8, 8, 8, 8, 10, 7], true),
   P('Corbin Carroll', 'ARI', 'CF', 26, [7, 7, 7, 6, 8, 11, 10, 8, 6, 7], true),
   P('Kyle Tucker', 'CHC', 'RF', 29, [8, 8, 9, 8, 8, 6, 7, 7, 7, 7], true),
-  P('Jackson Holliday', 'BAL', '2B', 22, [6, 5, 7, 5, 6, 6, 6, 6, 6, 5], false, true),
   P('Ronald Acuna Jr.', 'ATL', 'RF', 28, [8, 9, 8, 6, 8, 10, 9, 6, 8, 7], true),
   P('Pete Alonso', 'NYM', '1B', 31, [6, 10, 6, 4, 7, 2, 3, 4, 4, 7]),
   P('Jackson Chourio', 'MIL', 'LF', 22, [7, 7, 5, 6, 7, 9, 8, 7, 7, 6], true),
