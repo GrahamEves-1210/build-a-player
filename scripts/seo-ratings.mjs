@@ -89,7 +89,7 @@ function card(sport, x, headline) {
   <div class="card-head"><h2>${esc(headline)}</h2><span>${esc(x.position.toUpperCase())}${x.row.number != null ? ` · #${x.row.number}` : ''}</span></div>
   ${note ? `<p class="note">${esc(note)}</p>` : ''}
   ${cats.map(c => `<div class="cat"><h3>${esc(c.label)}</h3>
-    ${c.types.map(t => { const g = x.row.attrs[t], k = gClass(g); return `<div class="trait"><span class="lab">${esc(sport.attr[t].label)}</span><span class="bar"><i class="b-${k}" style="width:${Math.round((g + 1) / 12 * 100)}%"></i></span><span class="g g-${k}">${letter(g)}</span></div>` }).join('\n    ')}
+    ${c.types.filter(t => x.row.attrs[t] != null).map(t => { const g = x.row.attrs[t], k = gClass(g); return `<div class="trait"><span class="lab">${esc(sport.attr[t].label)}</span><span class="bar"><i class="b-${k}" style="width:${Math.round((g + 1) / 12 * 100)}%"></i></span><span class="g g-${k}">${letter(g)}</span></div>` }).join('\n    ')}
   </div>`).join('\n  ')}
 </section>`
 }
@@ -132,7 +132,7 @@ function gradeTable(sport, rows, types) {
   return `<div class="tbl-wrap"><table>
 <thead><tr><th>PLAYER</th><th>POS</th>${types.map(t => `<th class="gc" title="${esc(sport.attr[t].label)}">${esc(sport.attr[t].shortLabel)}</th>`).join('')}</tr></thead>
 <tbody>
-${rows.map(r => `<tr><td class="nm"><a href="${playerPath(sport, r.person)}">${esc(r.row.name)}</a></td><td>${esc(r.posShort)}</td>${types.map(t => { const g = r.row.attrs[t]; return `<td class="gc g-${gClass(g)}">${letter(g)}</td>` }).join('')}</tr>`).join('\n')}
+${rows.map(r => `<tr><td class="nm"><a href="${playerPath(sport, r.person)}">${esc(r.row.name)}</a></td><td>${esc(r.posShort)}</td>${types.map(t => { const g = r.row.attrs[t]; return g == null ? '<td class="gc">&ndash;</td>' : `<td class="gc g-${gClass(g)}">${letter(g)}</td>` }).join('')}</tr>`).join('\n')}
 </tbody></table></div>
 <p class="tbl-note">${types.map(t => `${sport.attr[t].shortLabel} ${sport.attr[t].label}`).join(' · ')}</p>`
 }
@@ -177,7 +177,7 @@ ${sections.join('\n')}
 function hubPage(sport) {
   const groups = sport.teamGroups.map(g => [g, sport.teams.filter(t => t.group === g).sort((a, b) => a.name.localeCompare(b.name))]).filter(([, l]) => l.length)
   const allRows = sport.people.flatMap(p => p.rows)
-  const traits = Object.keys(sport.attr)
+  const traits = sport.traits ?? Object.keys(sport.attr)
   const leaders = traits.map(t => {
     const rows = allRows.filter(r => r.types.includes(t) && r.row.attrs[t] === 11)
     const uniq = [...new Map(rows.map(r => [r.person, r])).values()].sort((a, b) => avgOf(b) - avgOf(a))
@@ -193,7 +193,7 @@ function hubPage(sport) {
 <h1>${sport.label} player ratings</h1>
 <p class="lede">${isSoc
     ? `Every forward and midfielder on the Build-A-Player soccer wheel, graded on nine traits: ${traits.map(t => sport.attr[t].label).join(', ')}. The club grades come from the last two seasons of match data; the World Cup legends are graded at their peak.`
-    : `Every player on the Build-A-Player baseball wheel. Hitters are graded on ${['contact', 'power', 'eye', 'avoidK', 'gap', 'speed', 'baserunning', 'fielding', 'arm', 'clutch'].map(t => sport.attr[t].label).join(', ')}. Pitchers on ${['velocity', 'movement', 'breaking', 'changeup', 'control', 'command', 'stamina', 'groundball', 'composure', 'pitchIQ'].map(t => sport.attr[t].label).join(', ')}. Current players are graded on the 2025 and 2026 seasons; legends on their years with the club.`}</p>
+    : `Every player on the Build-A-Player baseball wheel. Hitters are graded on ${sport.bat.map(t => sport.attr[t].label).join(', ')}. Pitchers on ${sport.pit.map(t => sport.attr[t].label).join(', ')}. Current players are graded on the 2025 and 2026 seasons; legends on their years with the club.`}</p>
 <h2>The scale</h2>
 <ul class="scale">${GRADES.map((l, g) => `<li class="g-${gClass(g)}">${l}</li>`).join('')}</ul>
 <p>Grades are cut on percentiles of the pool. S is the top 1.5 percent in a trait, a handful of players each; an everyday regular sits around C+ to B.</p>

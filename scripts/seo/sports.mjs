@@ -141,7 +141,7 @@ export const MLB_ROLE = { C: 'Catcher', '1B': 'First Baseman', '2B': 'Second Bas
 const MLB_PHRASE = {
   contact: 'bat-to-ball skill', power: 'raw power', eye: 'plate discipline', avoidK: 'strikeout avoidance', gap: 'gap-to-gap pop',
   speed: 'speed', baserunning: 'baserunning', fielding: 'glove', arm: 'arm strength', clutch: 'production in big spots',
-  velocity: 'velocity', movement: 'fastball movement', breaking: 'breaking ball', changeup: 'changeup', control: 'control',
+  velocity: 'velocity', fastball: 'fastball', slider: 'slider', curveball: 'curveball', cutter: 'cutter', movement: 'fastball movement', breaking: 'breaking ball', changeup: 'changeup', control: 'control',
   command: 'command', stamina: 'stamina', groundball: 'ground-ball rate', composure: 'composure in high-leverage spots', pitchIQ: 'pitch mix and sequencing',
 }
 
@@ -183,7 +183,7 @@ export async function loadBaseball() {
   for (const lg of ['American', 'National']) for (const d of T.MLB_DIVISIONS) groups.push(`${lg} League ${d}`)
   return {
     id: 'baseball', label: 'Baseball', path: '/baseball', product: 'Build-A-Player Baseball', buildNoun: 'player',
-    attr: A.MLB_ATTR, catsOf: x => A.MLB_CATEGORIES[x.side], phrase: MLB_PHRASE, people, teams: [...teams.values()], teamGroups: groups,
+    attr: A.MLB_ATTR, traits: [...A.BAT_TYPES, ...A.PIT_TYPES], bat: A.BAT_TYPES, pit: A.PIT_TYPES, catsOf: x => A.MLB_CATEGORIES[x.side], phrase: MLB_PHRASE, people, teams: [...teams.values()], teamGroups: groups,
     bio: x => [
       x.row.age ? `Age ${x.row.age}` : null, ft(x.row.height), x.row.weight ? `${x.row.weight} lb` : null,
       x.row.bats && x.row.throws ? `Bats ${x.row.bats === 'S' ? 'switch' : x.row.bats}, throws ${x.row.throws}` : null,
@@ -194,7 +194,7 @@ export async function loadBaseball() {
 
 // ── The write-up: plain sentences from his grades, nothing else ─────────────
 const pick = (s, n) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % n }
-export function rated(x) { return x.types.map((t, i) => ({ t, g: x.row.attrs[t], i })) }
+export function rated(x) { return x.types.map((t, i) => ({ t, g: x.row.attrs[t], i })).filter(r => r.g != null) }   // (a pitch he doesn't throw has no grade)
 export function topOf(x) {
   const r = rated(x).sort((a, b) => b.g - a.g || a.i - b.i)
   return r
@@ -223,4 +223,4 @@ export function summary(sport, x, poolAvgRank) {
   else out.push(`Across all ${r.length} ratings he averages ${aOrAn(La2)} ${La2}.`)
   return out.join(' ')
 }
-export const avgOf = x => x.types.reduce((n, t) => n + x.row.attrs[t], 0) / x.types.length
+export const avgOf = x => { const g = x.types.map(t => x.row.attrs[t]).filter(v => v != null); return g.reduce((n, v) => n + v, 0) / Math.max(1, g.length) }

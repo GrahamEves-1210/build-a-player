@@ -63,10 +63,9 @@ export async function soccerLanding({ title, desc }) {
 export async function baseballLanding({ title, desc }) {
   const s = await loadBaseball()
   const lab = ks => ks.map(k => s.attr[k].label).join(', ')
-  const BAT = ['contact', 'power', 'eye', 'avoidK', 'gap', 'speed', 'baserunning', 'fielding', 'arm', 'clutch']
-  const PIT = ['velocity', 'movement', 'breaking', 'changeup', 'control', 'command', 'stamina', 'groundball', 'composure', 'pitchIQ']
+  const { BAT_TYPES: BAT, PIT_TYPES: PIT } = await import('../../src/data/mlb-attrs.js')
   const faq = [
-    ['What is Build-A-Player Baseball?', 'A free baseball player creator in the browser. Each spin of the wheel lands on a real major leaguer, and you keep one of his ten ratings. Fill all ten and your player gets an overall rating and a 162-game season.'],
+    ['What is Build-A-Player Baseball?', 'A free baseball player creator in the browser. Each spin of the wheel lands on a real major leaguer, and you keep one of his nine ratings. Fill all nine and your player gets an overall rating and a 162-game season.'],
     ['Can I build my own MLB player?', `Yes. Build a batter or a pitcher from ${s.people.length} real players: every club's 2026 lineup core and pitching staff, plus each franchise's legends.`],
     ['What are the batter ratings?', `${lab(BAT)}.`],
     ['What are the pitcher ratings?', `${lab(PIT)}.`],
@@ -81,8 +80,8 @@ export async function baseballLanding({ title, desc }) {
         <ol>
           <li>Pick a batter or a pitcher.</li>
           <li>The first wheel lands on a club, the second on one of its players.</li>
-          <li>Take one of his ten grades. Everything else about him is gone.</li>
-          <li>Fill all ten slots, then play the season game by game.</li>
+          <li>Take one of his nine grades. Everything else about him is gone.</li>
+          <li>Fill all nine slots, then play the season game by game.</li>
         </ol>
         <h2>Positions and ratings</h2>
         <p><strong>Batters</strong> (C, 1B, 2B, 3B, SS, LF, CF, RF, DH): ${esc(lab(BAT))}.</p>
