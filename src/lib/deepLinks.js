@@ -18,6 +18,7 @@
 import { IS_APP } from './platform'
 import { setRewardedTest } from './rewardedAd'
 import { parsePath } from './routes'
+import { goSport, sportAt, CAN_SWAP } from './sportSwitch'
 
 // a page's address → the screen 'bap:nav' opens (lib/routes.js)
 const NAV_OF = { splash: 'home', leaderboard: 'leaderboard', profile: 'profile', career: 'career', 'career-intro': 'career', squad: 'squad', auction: 'auction', blacktop: 'blacktop', salarycap: 'salarycap', 'depth-chart': 'depth-chart', wiki: 'wiki', about: 'about' }
@@ -45,10 +46,17 @@ function dispatchJoin(code) {
 }
 
 // Goes to a screen. sport: 'nfl' | 'bucket' | null (either). When the screen
-// lives in the other sport's page, the target is parked in sessionStorage and
-// the page switches; initDeepLinks() picks it up after the reload.
+// lives in the other sport's game, that game swaps in (lib/sportSwitch.js) and
+// gets the target once it's up; the classic look still reloads, the target
+// parked in sessionStorage for initDeepLinks() to pick up.
 export function goNav(to, { sport = null, join = null } = {}) {
   const wrongSide = (sport === 'bucket' && !isBucketPage()) || (sport === 'nfl' && isBucketPage())
+  if (wrongSide && CAN_SWAP) {
+    // the other game opens in this one's place (lib/sportSwitch.js), then hears the target once it's up
+    goSport(sport === 'bucket' ? 'bucket' : 'nfl')
+    whenReady(() => (join ? dispatchJoin(join) : dispatchNav(to)), 500)
+    return
+  }
   if (wrongSide) {
     try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ to, join, at: Date.now() })) } catch {}
     window.location.href = sport === 'bucket' ? '/bucket' : '/'
@@ -96,12 +104,12 @@ export function routeUrl(url) {
     const to = r.screen === 'daily' || r.screen === 'shop' ? r.screen : NAV_OF[r.page]
     if (to) { goNav(to, { sport: r.sport }); return true }
   }
-  if (path.startsWith('/bucket')) { if (!isBucketPage()) window.location.href = '/bucket'; return true }
+  if (path.startsWith('/bucket')) { if (!isBucketPage()) goSport('bucket'); return true }
   // soccer, once it's switched on (lib/soccerLive.js; main.jsx sends /soccer to football's Home until then)
-  if (path.startsWith('/soccer')) { if (!window.location.pathname.startsWith('/soccer')) window.location.href = '/soccer'; return true }
+  if (path.startsWith('/soccer')) { if (!window.location.pathname.startsWith('/soccer')) goSport(sportAt('/soccer')); return true }
   // baseball, the same way (lib/baseballLive.js)
-  if (path.startsWith('/baseball')) { if (!window.location.pathname.startsWith('/baseball')) window.location.href = '/baseball'; return true }
-  if (path === '/' || path === '') { if (isBucketPage() || window.location.pathname.startsWith('/soccer') || window.location.pathname.startsWith('/baseball')) window.location.href = '/'; return true }
+  if (path.startsWith('/baseball')) { if (!window.location.pathname.startsWith('/baseball')) goSport(sportAt('/baseball')); return true }
+  if (path === '/' || path === '') { if (isBucketPage() || window.location.pathname.startsWith('/soccer') || window.location.pathname.startsWith('/baseball')) goSport('nfl'); return true }
   return false
 }
 

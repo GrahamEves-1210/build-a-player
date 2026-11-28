@@ -53,6 +53,7 @@ import { StackedSilhouette } from './SplashScreen'
 import { BASEBALL_LIVE } from '../lib/baseballLive'
 import { SOCCER_LIVE } from '../lib/soccerLive'
 import SoccerComingSoon from './SoccerComingSoon'
+import { goSport, rootGen } from '../lib/sportSwitch'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SOCCER: the third game, at /soccer (main.jsx mounts it while lib/soccerLive.js is on).
@@ -82,6 +83,9 @@ const RAMP_AD_UNITS = ['bottom_rail', 'corner_ad_video', 'left_rail', 'standard_
 const RAMP_FORCE_OFF = RAMP_AD_UNITS.map(unit => ({ unit, force: 'off' }))
 function enableAdFreeMode() {
   document.documentElement.classList.add('ads-hidden')
+  // (once a visit: each game's file asks for it as it loads, and a sport switch can bring in all four)
+  if (window.__bapAdFreeOn) return
+  window.__bapAdFreeOn = true
   window.ramp = window.ramp || {}
   window.ramp.forceUnits = RAMP_FORCE_OFF
   window.ramp.que = window.ramp.que || []
@@ -95,11 +99,8 @@ function enableAdFreeMode() {
   new MutationObserver(hide).observe(document.body, { childList: true, subtree: true })
 }
 // the page the address names (lib/routes.js): /soccer/home, /soccer/ranks… (the old /soccer/salary too)
-const WANT = pageAtLoad('soccer')
-const START_ON_SALARY = WANT === 'salarycap'
-// the pages a refresh opens straight from the address (Career's hub opens on its saves; a build or a season needs
-// what the reload lost: Home)
-const OPEN_AT = ['leaderboard', 'auction', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
+// (WANT, START_ON_SALARY, OPEN_AT, SHARED: read as the game opens, readBoot)
+let WANT, START_ON_SALARY, OPEN_AT, SHARED
 try { if (IS_APP || localStorage.getItem('bap_subscribed') === '1' || localStorage.getItem('bap_ads_off') === '1') enableAdFreeMode() } catch {}
 
 // ── The rosters ──────────────────────────────────────────────────────────────
@@ -243,7 +244,7 @@ function SoccerSplash({ onStart }) {
             <div className="splash-mg-sub">FOOTBALL BUILDER</div>
           </button>
           {BASEBALL_LIVE && (
-            <button className="splash-minigame-btn splash-minigame-btn--baseball" onClick={() => { window.location.href = '/baseball' + (import.meta.env.DEV && /[?&]baseball=1\b/.test(window.location.search) ? '?baseball=1' : '') }}>
+            <button className="splash-minigame-btn splash-minigame-btn--baseball" onClick={() => { goSport('baseball') }}>
               <div className="splash-xlink-logo">BUIL<span className="splash-xlink-d">D</span><em className="splash-xlink-em splash-xlink-em--baseball">-<span className="splash-xlink-a">A</span>-</em>PLAYER</div>
               <div className="splash-mg-sub">BASEBALL BUILDER</div>
             </button>
@@ -286,7 +287,7 @@ const soccerHead = (
 )
 
 // A shared soccer build (/soccer?b=…), read once at load
-const SHARED = (() => { try { const b = new URLSearchParams(window.location.search).get('b'); return b ? decodeSoccerBuild(b, SHARE_POOLS, soccerPhoto) : null } catch { return null } })()
+// (SHARED: readBoot, below the game's own code it needs)
 
 // ── The season's save ─────────────────────────────────────────────────────────
 // The row for the boards (lib/soccerAwards.js says which column holds what: game_mode 'soccer-classic' /
@@ -311,7 +312,22 @@ function saveSoccerSeason(args) {
 }
 
 // ─── SoccerApp ────────────────────────────────────────────────────────────────
+// What the address says as the game opens: read when the page loads, and again whenever a sport switch mounts this
+// game afresh (lib/sportSwitch.js rootGen), as the reload it replaced would have
+let bootAt = -1
+function readBoot() {
+  if (bootAt === rootGen()) return
+  bootAt = rootGen()
+  WANT = pageAtLoad('soccer')
+  START_ON_SALARY = WANT === 'salarycap'
+  // the pages a refresh opens straight from the address (Career's hub opens on its saves; a build or a season needs
+  // what the reload lost: Home)
+  OPEN_AT = ['leaderboard', 'auction', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
+  SHARED = (() => { try { const b = new URLSearchParams(window.location.search).get('b'); return b ? decodeSoccerBuild(b, SHARE_POOLS, soccerPhoto) : null } catch { return null } })()
+}
+
 export default function SoccerApp() {
+  readBoot()
   // a season kept on the device (lib/seasonLive.js): after a reload its build, mode and season wait on CONTINUE
   // (a season saved before the nine ratings, 11-16: its build and types read with the new keys)
   const [liveAt] = useState(() => (SHARED ? null : migrateSoccerKeys(readLive('soccer'))))
@@ -452,7 +468,7 @@ export default function SoccerApp() {
       else if (to === 'about') window.location.href = '/?about'
       else if (to === 'wiki') window.location.href = '/wiki'
       // the Daily Challenge is a football or basketball day: it opens on its own side
-      else if (to === 'daily-challenge') window.location.href = dailyState().sport === 'bucket' ? '/bucket?daily=1' : '/?daily=1'
+      else if (to === 'daily-challenge') goSport(dailyState().sport === 'bucket' ? 'bucket' : 'nfl', { query: 'daily=1' })
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
     window.addEventListener('bap:nav', onNav)

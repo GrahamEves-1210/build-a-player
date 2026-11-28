@@ -89,7 +89,7 @@ let popped = false, first = true, timer = 0, lastAdPath = null
 // the query a page change keeps: the dev switches and Playwire's review flag (a shared build, ?daily, ?join… are
 // one-time); and the #google_sample_tag hash Ramp's review reads
 const STICKY = ['soccer', 'baseball', 'franchise', 'nbafranchise', 'btlive', 'koth', 'cfb', 'cbb', 'lb', 'ol', 'k', 'clean', 'appsim', 'passsale', 'rail', 'btlook', 'rewarded-test']
-function keptQuery() {
+export function keptQuery() {
   const q = new URLSearchParams(window.location.search)
   const out = new URLSearchParams()
   for (const [k, v] of q) if (STICKY.includes(k)) out.append(k, v)
@@ -120,10 +120,11 @@ function applyAds() {
 function sync() {
   timer = 0
   const target = currentPath()
+  if (!target) return                                     // (a shared build keeps its ?b= address; no game reporting yet
+                                                          // after a sport switch keeps the replace for its first page)
   const replace = popped || first || replaceNext
   popped = false
   replaceNext = false
-  if (!target) return                                     // (a shared build keeps its ?b= address)
   if (window.location.pathname === '/minigame') return    // (lib/ads.js puts the address back when the game closes)
   first = false
   if (window.location.pathname === target) return
@@ -170,6 +171,16 @@ export function holdLiveGame() {
     lastAdPath = null; replaceNext = true
     applyAds(); later()
   }
+}
+
+// The game root changed without a page load (lib/sportSwitch.js): nobody's page is known until the new game reports
+// its first, and that report replaces the address the switch pushed ('/bucket' → '/bucket/home'), as a load's first
+// report does. (A Back/Forward landing keeps its replace too: `popped`)
+export function routeRootChange() {
+  clearTimeout(timer); timer = 0
+  at.sport = null; at.page = null; at.screen = null
+  lastAdPath = null
+  replaceNext = true
 }
 
 // the screen a visit opens with (AppTabBar's first state)

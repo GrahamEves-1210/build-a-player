@@ -1,4 +1,4 @@
-import { StrictMode, lazy, Suspense } from 'react'
+import { StrictMode, lazy, Suspense, useEffect, useLayoutEffect, useState, startTransition } from 'react'
 
 // Adds touch class on first touch — CSS uses this to kill sticky :hover states
 document.addEventListener('touchstart', function() {
@@ -24,18 +24,24 @@ import { createRoot } from 'react-dom/client'
 import { AppMotion } from './lib/motion'
 import UsernamePrompt from './components/UsernamePrompt'
 import PasswordReset from './components/PasswordReset'
-import { HelmetProvider } from 'react-helmet-async'
+import { HelmetProvider, Helmet } from 'react-helmet-async'
 import './index.css'
 import './app-game.css'
-// Football and basketball are two games: a visit loads only the one it's on
-const App = lazy(() => import('./App.jsx'))
-const BucketApp = lazy(() => import('./components/BucketApp.jsx'))
-// Soccer, the third game (/soccer): only while it's switched on (lib/soccerLive.js)
-const SoccerApp = lazy(() => import('./components/SoccerApp.jsx'))
+// Football and basketball are two games: a visit loads only the one it's on (and, on Home, warms the others for a
+// switch: lib/sportSwitch.js)
+const LOAD = {
+  nfl: () => import('./App.jsx'),
+  bucket: () => import('./components/BucketApp.jsx'),
+  // Soccer, the third game (/soccer): only while it's switched on (lib/soccerLive.js)
+  soccer: () => import('./components/SoccerApp.jsx'),
+  // Baseball, the fourth game (/baseball): only while it's switched on (lib/baseballLive.js)
+  baseball: () => import('./components/BaseballApp.jsx'),
+}
+const GAME = { nfl: lazy(LOAD.nfl), bucket: lazy(LOAD.bucket), soccer: lazy(LOAD.soccer), baseball: lazy(LOAD.baseball) }
 import { SOCCER_LIVE, SOCCER_SOON } from './lib/soccerLive'
-// Baseball, the fourth game (/baseball): only while it's switched on (lib/baseballLive.js)
-const BaseballApp = lazy(() => import('./components/BaseballApp.jsx'))
 import { BASEBALL_LIVE } from './lib/baseballLive'
+import { sportAt, startSports, onSportSwap, setSportLoaders, rootGen } from './lib/sportSwitch'
+import SportWipe from './components/app/SportWipe'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { healAndReload } from './lib/chunkHeal'
 import { initAppInfra, AppInfra } from './lib/appInfra'; initAppInfra()   // error log, deep links, notifications, rating, version (lib/appInfra.js)
@@ -79,16 +85,37 @@ if ('serviceWorker' in navigator) {
 // 'default'").
 window.addEventListener('vite:preloadError', e => { healAndReload(e.payload) })
 
-const isBucket = window.location.pathname.startsWith('/bucket')
-if ((IS_APP || APP_LOOK) && isBucket) document.documentElement.classList.add('is-bucket')   // app theme: orange accent
 // /soccer while soccer is off: its Home under the COMING SOON board (SOCCER_SOON), or football's Home without it
-const isSoccer = window.location.pathname.startsWith('/soccer') && (SOCCER_LIVE || SOCCER_SOON)
-if (!isSoccer && window.location.pathname.startsWith('/soccer')) window.history.replaceState({}, '', '/')
-if ((IS_APP || APP_LOOK) && isSoccer) document.documentElement.classList.add('is-soccer')   // app theme: black and white
+if (!(SOCCER_LIVE || SOCCER_SOON) && window.location.pathname.startsWith('/soccer')) window.history.replaceState({}, '', '/')
 // /baseball while baseball is off is football's Home (nothing about baseball shows until BASEBALL_LIVE)
-const isBaseball = window.location.pathname.startsWith('/baseball') && BASEBALL_LIVE
 if (!BASEBALL_LIVE && window.location.pathname.startsWith('/baseball')) window.history.replaceState({}, '', '/')
-if ((IS_APP || APP_LOOK) && isBaseball) document.documentElement.classList.add('is-baseball')   // app theme: cream, red and navy
+// the game this address opens; its app theme on <html> (is-bucket orange, is-soccer black and white, is-baseball cream,
+// red and navy), kept right by every switch after (lib/sportSwitch.js)
+const firstSport = sportAt()
+// index.html's title, under every game's own: football's Home has none of its own, and react-helmet-async leaves the
+// last game's title up when that game unmounts (a switch from basketball kept Build-A-Bucket's)
+const BOOT_TITLE = document.title
+setSportLoaders(LOAD)
+startSports(firstSport)
+
+// The game on screen. A sport switch (or Back/Forward across sports) swaps it in place, no reload: the old game
+// unmounts, the new one mounts on the address just pushed (lib/sportSwitch.js). A transition keeps the old one up
+// until the new one's chunk is in (Home warms them), so nothing blanks the dock or the prompts meanwhile.
+function Game() {
+  const [on, setOn] = useState({ sport: firstSport, gen: rootGen() })
+  useEffect(() => onSportSwap(sport => startTransition(() => setOn({ sport, gen: rootGen() }))), [])
+  // the old Home's switch slid its thumb over while it went: the new Home stands on its own
+  useLayoutEffect(() => {
+    if (!on.gen) return
+    const html = document.documentElement
+    html.classList.remove('ag-sport-leaving')
+    html.style.removeProperty('--sport-to')
+    delete html.dataset.sportTo
+    window.dispatchEvent(new Event('bap:sport-shown'))   // (the wipe over it can go: SportWipe.jsx)
+  }, [on])
+  const G = GAME[on.sport] ?? GAME.nfl
+  return <><Helmet><title>{BOOT_TITLE}</title></Helmet><G key={on.gen} /></>
+}
 
 // the boot guard in index.html: the app's code is running
 window.__bapStarted = true
@@ -142,11 +169,12 @@ const start = () => createRoot(document.getElementById('root')).render(
         <AppMotion>
           {/* (one boundary: the game mounts before the dock, as it did when it wasn't lazy) */}
           <Suspense fallback={null}>
-            {isBaseball ? <BaseballApp /> : isSoccer ? <SoccerApp /> : isBucket ? <BucketApp /> : <App />}
+            <Game />
             <UsernamePrompt />
             <PasswordReset />
             {AppTabBar && <Suspense fallback={null}><AppTabBar /></Suspense>}
           </Suspense>
+          <SportWipe />
         </AppMotion>
       </HelmetProvider>
       <AppInfra />

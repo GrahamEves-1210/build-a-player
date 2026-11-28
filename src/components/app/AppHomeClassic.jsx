@@ -19,6 +19,7 @@ import { Form } from './OnlineRecord'
 import EmptyState from './EmptyState'
 import { RollingNumber, RollText } from './MotionText'
 import { HoopU, switchSport, SPORTS } from './AppHome'
+import { prefetchSports, rootGen } from '../../lib/sportSwitch'
 import { SOCCER_POOL } from '../../lib/soccerUi'
 import { BASEBALL_POS } from '../../lib/baseballUi'
 import './home-classic.css'
@@ -83,7 +84,7 @@ const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }
 // the figure's bands fall one by one once a page load, then just arrive
 let figureShown = false
 // Where the player was on home: a mode unmounts it, so this outlives the visit (a reload starts at the top)
-let homeScroll = 0
+let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens the other Home at the top, as a reload did)
 // the website on a desktop-width screen: the home ad is a pair of boxes
 const HOME_AD_PAIR = !IS_APP && typeof matchMedia === 'function' && matchMedia('(min-width: 769px)').matches
 const openMenu = () => window.dispatchEvent(new CustomEvent('bap:menu'))
@@ -302,12 +303,13 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
   const homeRef = useRef(null)
   useLayoutEffect(() => {
     const el = homeRef.current
-    const target = homeScroll
+    const target = homeScrollAt === rootGen() ? homeScroll : 0
     let settling = target > 0
     const put = () => { if (settling) el.scrollTop = target }
     const settle = () => { settling = false }
-    const save = () => { if (!settling) homeScroll = el.scrollTop }
+    const save = () => { if (!settling) { homeScroll = el.scrollTop; homeScrollAt = rootGen() } }
     put()
+    prefetchSports()
     const grown = new ResizeObserver(put)
     if (settling) grown.observe(el.firstElementChild)
     const done = setTimeout(() => { settle(); grown.disconnect() }, 1500)
