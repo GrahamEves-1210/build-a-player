@@ -185,7 +185,7 @@ export const NBA_BIG_PLAYERS = [
 
   // ─── MIN ───────────────────────────────────────────────────────
   { name: 'Joan Beringer', short: 'Beringer', team: 'MIN', starter: true, captain: false, number: 19, height: 83, weight: 225, wingspan: 89, skin: '#8a573b', position: 'C', faceCenter: [50, 46],
-    attrs: { jumpShot: 0, finishing: 4, rebounding: 6, playmaking: 2, interiorDefense: 5, speed: 6, bounce: 5, size: 10, basketballIQ: 3, clutch: 3 } },
+    attrs: { jumpShot: 0, finishing: 4, rebounding: 6, playmaking: 2, interiorDefense: 7, speed: 7, bounce: 5, size: 10, basketballIQ: 3, clutch: 3 } },
   { name: 'Trey Lyles', short: 'Lyles', team: 'MIN', starter: false, captain: false, number: 41, height: 81, weight: 234, skin: '#927166', position: 'PF', faceCenter: [50, 42],
     attrs: { jumpShot: 5, finishing: 4, rebounding: 4, playmaking: 3, interiorDefense: 3, speed: 4, bounce: 4, size: 5, basketballIQ: 4, clutch: 4 } },
   { name: 'Rudy Gobert', short: 'Gobert', team: 'MIN', starter: true, captain: false, number: 27, height: 85, weight: 258, wingspan: 93, skin: '#975f44', position: 'C', faceCenter: [50, 39],
