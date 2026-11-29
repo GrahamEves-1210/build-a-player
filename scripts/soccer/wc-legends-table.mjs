@@ -211,10 +211,6 @@ export const LEGENDS = [
   ['Erling Haaland', 'Haaland', 'NOR', 9, 'ST', '2019–2026', 2023, 2000, null, null, null, null, true, [11, 11, 10, 7, 6, 11, 10, 11], 'Erling Haaland'],
   ['Martin Ødegaard', 'Ødegaard', 'NOR', 10, 'AM', '2014–2026', 2023, 1998, null, null, null, null, false, [6, 8, 8, 9, 10, 7, 3, 9], 'Martin Ødegaard'],
   ['Ole Gunnar Solskjær', 'Solskjær', 'NOR', 11, 'ST', '1995–2007', 1999, 1973, 178, 70, 'right', L1, false, [7, 10, 7, 7, 7, 10, 6, 10]],
-  // ─── ECU ───
-  ['Enner Valencia', 'E. Valencia', 'ECU', 13, 'ST', '2012–2026', 2014, 1989, null, null, null, null, true, [9, 8, 8, 7, 6, 8, 7, 8], 'Enner Valencia'],
-  ['Moisés Caicedo', 'Caicedo', 'ECU', 23, 'DM', '2020–2026', 2025, 2001, null, null, null, null, false, [7, 5, 6, 8, 8, 5, 6, 8], 'Moisés Caicedo'],
-  ['Antonio Valencia', 'A. Valencia', 'ECU', 16, 'RW', '2005–2019', 2012, 1985, 180, 78, 'right', B2, false, [10, 6, 7, 7, 8, 6, 5, 7]],
   // ─── ALG ───
   ['Riyad Mahrez', 'Mahrez', 'ALG', 7, 'RW', '2014–2026', 2016, 1991, null, null, null, null, false, [8, 9, 8, 10, 9, 8, 3, 9], 'Riyad Mahrez'],
   ['Islam Slimani', 'Slimani', 'ALG', 13, 'ST', '2012–2026', 2016, 1988, 188, 79, 'right', L3, true, [7, 8, 7, 5, 5, 8, 10, 7]],
@@ -225,4 +221,9 @@ export const LEGENDS = [
   // ─── EGY ───
   ['Mohamed Salah', 'Salah', 'EGY', 10, 'RW', '2011–2026', 2018, 1992, null, null, null, null, false, [10, 10, 8, 9, 9, 10, 4, 10], 'Mohamed Salah'],
   ['Omar Marmoush', 'Marmoush', 'EGY', 22, 'ST', '2021–2026', 2025, 1999, null, null, null, null, true, [9, 8, 8, 8, 7, 8, 4, 7], 'Omar Marmoush'],
+  // ─── WAL ─── (in for Ecuador on names, the owner 2026-11-29)
+  ['Gareth Bale', 'Bale', 'WAL', 11, 'RW', '2006–2022', 2014, 1989, 185, 82, 'left', L1, true, [11, 9, 11, 9, 8, 8, 8, 9]],
+  ['Ryan Giggs', 'Giggs', 'WAL', 11, 'LW', '1991–2007', 1999, 1973, 179, 68, 'left', AS, false, [10, 7, 7, 10, 9, 6, 4, 9]],
+  ['Ian Rush', 'Rush', 'WAL', 9, 'ST', '1980–1996', 1984, 1961, 180, 75, 'right', L1, false, [9, 10, 7, 6, 6, 10, 7, 9]],
+  ['Aaron Ramsey', 'Ramsey', 'WAL', 10, 'CM', '2008–2024', 2016, 1990, 178, 76, 'right', L1, false, [7, 7, 7, 8, 9, 8, 6, 8]],
 ]

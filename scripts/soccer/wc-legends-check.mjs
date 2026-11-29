@@ -1,5 +1,5 @@
 // WORLD CUP mode's legends, checked (2026-11-16): node scripts/soccer/wc-legends-check.mjs [tournaments=600]
-//  - the 48 nations: 48 codes, each once, att / def / ovr / group (twelve groups of four), a flag in public/logos/nations
+//  - the 48 nations (Wales in for Ecuador on names, the owner 2026-11-29): 48 codes, each once, att / def / ovr / group (twelve groups of four), a flag in public/logos/nations
 //  - the legends: exactly the nine keys of data/soccer-attrs.js, each an integer 0-11; Size = soccerSizeGrade of his bio;
 //    2-6 a nation; one main striker a nation; attackers and midfielders only; a bio (height, foot, years, peak, age)
 //  - every card can be landed on a spin: every legend's nation is on the wheel (SoccerApp TEAMS_OF.alltime = WC_NATIONS)
@@ -103,9 +103,10 @@ for (let i = 0; i < N; i++) {
   champ[r.worldChampion] = (champ[r.worldChampion] ?? 0) + 1
   for (const s of [r.bracket?.final?.home, r.bracket?.final?.away]) if (s) finals[s] = (finals[s] ?? 0) + 1
 }
-// Career reads the 2026 lists (its national teams, call-ups and rivals) and plays its World Cups on the 2026 field
+// Career reads the real nations (CAREER_NATIONS: the 2026 World Cup's and the rest of FIFA's, since its 11-25 rebuild)
+// and the 2026 squads, never the legends (its later World Cups come from lib/soccerIntl.js)
 const CAREER = fs.readFileSync(join(ROOT, 'src', 'lib', 'careerSoccer.js'), 'utf8')
-if (!/import \{ WC2026_NATIONS as WC_NATIONS \}/.test(CAREER) || !/WC2026_STRIKERS as WC_STRIKERS/.test(CAREER) || !/short: c\.nation, wc: 2026/.test(CAREER)) err('Career is not wired to the 2026 nations')
+if (!/import \{ CAREER_NATIONS \}/.test(CAREER) || !/WC2026_STRIKERS as WC_STRIKERS/.test(CAREER) || /WC_LEGEND|soccer-legends|WC_NATIONS \}/.test(CAREER)) err('Career is not wired to the real nations')
 const FAV = ['BRA', 'GER', 'ARG', 'FRA', 'ITA', 'ESP']
 const favShare = FAV.reduce((s, k) => s + (champ[k] ?? 0), 0) / N
 if (favShare < 0.5 || favShare > 0.9) err(`the six favourites won ${(favShare * 100).toFixed(0)}% (want most, not all)`)

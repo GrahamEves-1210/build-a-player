@@ -31,22 +31,25 @@ const ranked = Object.entries(HIST.nations).map(([short, h]) => {
   return { short, score: Math.round((st + 0.1 * (3 * w + d)) * 10) / 10, W, F, SF, QF, apps: Object.keys(h.placings).length, pld, gf, ga }
 }).sort((a, b) => b.score - a.score)
 // the line: places 1-44 by score; the nations scoring 6.5-10 (under one quarter-final run apart) are too close to call,
-// and their four places go to the bigger names (the owner's rule)
+// and their four places go to the bigger names (the owner's rule). Wales took Ecuador's place on names (the owner,
+// 2026-11-29: Bale, Giggs, Rush and Ramsey are bigger names than Ecuador's), though its score sits under the band.
 const BAND = [6.5, 10]
-const BAND_PICKS = ['ECU', 'ALG', 'CIV', 'EGY']
+const BAND_PICKS = ['ALG', 'CIV', 'EGY']
+const NAME_PICKS = ['WAL']
 const top = ranked.filter(r => r.score > BAND[1])
 const band = ranked.filter(r => r.score >= BAND[0] && r.score <= BAND[1])
-if (top.length !== 44 || BAND_PICKS.some(s => !band.some(r => r.short === s))) throw new Error(`the line moved: ${top.length} above the band, band ${band.map(r => r.short)}`)
-const PICKED = [...top, ...band.filter(r => BAND_PICKS.includes(r.short))]
+if (top.length !== 44 || BAND_PICKS.some(s => !band.some(r => r.short === s)) || NAME_PICKS.some(s => !ranked.some(r => r.short === s))) throw new Error(`the line moved: ${top.length} above the band, band ${band.map(r => r.short)}`)
+// (Wales takes Ecuador's place, 45th, so the three after it keep their ranks)
+const PICKED = [...top, ...ranked.filter(r => NAME_PICKS.includes(r.short)), ...band.filter(r => BAND_PICKS.includes(r.short))]
 const RANK = new Map(PICKED.map((r, i) => [r.short, { ...r, rank: i + 1 }]))
 console.log('the 48:', PICKED.map((r, i) => `${i + 1} ${r.short} ${r.score}`).join(', '))
-console.log('the band:', band.map(r => `${r.short} ${r.score}${BAND_PICKS.includes(r.short) ? ' IN' : ' out'}`).join(', '))
+console.log('the band:', band.map(r => `${r.short} ${r.score}${BAND_PICKS.includes(r.short) ? ' IN' : ' out'}`).join(', '), '| on names:', NAME_PICKS.join(', '))
 console.log('next out:', ranked.filter(r => r.score < BAND[0]).slice(0, 5).map(r => `${r.short} ${r.score}`).join(', '))
 
 // nations not at the 2026 World Cup: name and home-kit colours (current FIFA code)
 const NEW = {
   ITA: ['Italy', '#0066CC', '#FFFFFF'], SRB: ['Serbia', '#C6363C', '#0C4076'], RUS: ['Russia', '#D52B1E', '#FFFFFF'], HUN: ['Hungary', '#CE2939', '#477050'],
-  POL: ['Poland', '#FFFFFF', '#DC143C'], CHI: ['Chile', '#D52B1E', '#0039A6'], ROU: ['Romania', '#FCD116', '#002B7F'], DEN: ['Denmark', '#C60C30', '#FFFFFF'],
+  POL: ['Poland', '#FFFFFF', '#DC143C'], WAL: ['Wales', '#C8102E', '#FFFFFF'], CHI: ['Chile', '#D52B1E', '#0039A6'], ROU: ['Romania', '#FCD116', '#002B7F'], DEN: ['Denmark', '#C60C30', '#FFFFFF'],
   CMR: ['Cameroon', '#007A5E', '#CE1126'], BUL: ['Bulgaria', '#FFFFFF', '#00966E'], CRC: ['Costa Rica', '#CE1126', '#002B7F'], PER: ['Peru', '#FFFFFF', '#D91023'],
   NGA: ['Nigeria', '#008751', '#FFFFFF'],
 }
@@ -110,9 +113,10 @@ const HEADER = `// WORLD CUP (pool key 'alltime', since 2026-11-16): the legends
 //   East Germany), Russia with the Soviet Union, Serbia with Yugoslavia, FR Yugoslavia and Serbia and Montenegro,
 //   Czechia with Czechoslovakia (Slovakia keeps only its own 2010), DR Congo with Zaire. Codes and colours are today's.
 //   Places 1-44 are the score's top 44. The line: the seven nations scoring 6.5-10 (${band.map(r => `${r.short} ${r.score}`).join(', ')})
-//   are less than one quarter-final run apart, too close to call, so the last four places went to the bigger names:
-//   Ecuador (Enner Valencia, Caicedo), Algeria (Mahrez), Ivory Coast (Drogba, Yaya Touré) and Egypt (Salah). Out:
-//   Ireland, Northern Ireland, South Africa. rank: the order here (the four from the band 45-48); titles: World Cups won.
+//   are less than one quarter-final run apart, too close to call, so three of the last four places went to the bigger
+//   names: Algeria (Mahrez), Ivory Coast (Drogba, Yaya Touré) and Egypt (Salah). The fourth is Wales (score
+//   ${ranked.find(r => r.short === 'WAL')?.score}, under the band), in for Ecuador on names (the owner, 2026-11-29: Bale, Giggs, Rush, Ramsey). Out: Ecuador,
+//   Ireland, Northern Ireland, South Africa. rank: the order here (the four picked on names 45-48, Wales in Ecuador's 45th); titles: World Cups won.
 //
 // WHO IS IN (2-6 a nation: 6 for the eight biggest, 5 for the next three, 2-4 for the rest; ${rows.length} in all)
 //   Outfield attacking players only (the build is a striker): strikers, wingers, attacking, central and defensive
@@ -148,7 +152,12 @@ const q = JSON.stringify
 const rowJs = p => `  { name: ${q(p.name)}, short: ${q(p.short)}, team: '${p.team}', nation: '${p.nation}', number: ${p.number}, height: ${p.height}, weight: ${p.weight}, age: ${p.age}, foot: '${p.foot}', skin: '${p.skin}', espn: ${p.espn}, starter: ${p.starter}, position: 'ST', role: '${p.role}', years: '${p.years}', peak: ${p.peak},\n    attrs: { ${NINE.map(k => `${k}: ${p.attrs[k]}`).join(', ')} } },`
 const natJs = n => `  { short: '${n.short}', name: ${q(n.name)}, color: '${n.color}', color2: '${n.color2}', att: ${n.att}, def: ${n.def}, ovr: ${n.ovr}, group: '${n.group}', rank: ${n.rank}, titles: ${n.titles} },`
 let out = `${HEADER}\nexport const WC_LEGEND_NATIONS = [\n${nations.map(natJs).join('\n')}\n]\n\nexport const WC_LEGENDS = [\n`
-for (const n of nations) out += `\n  // ─── ${n.short} ${'─'.repeat(68)}\n${rows.filter(p => p.team === n.short).map(rowJs).join('\n')}\n`
+// A share link names a legend by his place in this list (lib/soccerShare.js), so a change keeps everyone else's place:
+// Wales' first three sit in Ecuador's three places (an old link to an Ecuador legend opens a Welsh one), and the
+// legends added since go on the end.
+const LATE = new Set(['Aaron Ramsey'])
+for (const n of nations) out += `\n  // ─── ${n.short} ${'─'.repeat(68)}\n${rows.filter(p => p.team === n.short && !LATE.has(p.name)).map(rowJs).join('\n')}\n`
+out += `\n  // ─── added since (on the end: a share link is a place in this list) ${'─'.repeat(10)}\n${rows.filter(p => LATE.has(p.name)).map(rowJs).join('\n')}\n`
 out += ']\n'
-fs.writeFileSync(OUT, out.replace(/\n/g, '\r\n'))
+fs.writeFileSync(OUT, out)
 console.log(`${rows.length} legends, ${nations.length} nations -> ${path.relative(ROOT, OUT)}`)
