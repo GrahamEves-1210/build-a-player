@@ -49,20 +49,31 @@ create trigger career_ballons_keep_best before update on public.career_ballons
 create index if not exists career_ballons_board_idx
   on public.career_ballons (ballons desc, seasons, updated_at);
 
--- Fill it from the soccer careers already saved (signed-in players' cloud copies; sandbox careers left out)
+-- Fill it from the soccer careers already saved (signed-in players' cloud copies; sandbox careers left out).
+-- Each row is checked before its seasons are read (some rows hold other saves), and a career saved in two rows
+-- counts once, at its best
+with soc as (
+  select c.user_id, left(coalesce(c.data->>'seed', c.sport), 40) as career, c.updated_at,
+         case when jsonb_typeof(c.data->'seasons') = 'array' then c.data->'seasons' else '[]'::jsonb end as seasons
+  from public.careers c
+  where c.data->>'sport' = 'soccer'
+    and coalesce(c.data->>'sandbox', '') <> 'true'
+), counted as (
+  select user_id, career,
+         max(least(25, (select count(*) from jsonb_array_elements(seasons) s where jsonb_typeof(s) = 'object' and s->>'award' = 'true')))::smallint as ballons,
+         max(least(30, jsonb_array_length(seasons)))::smallint as seasons,
+         max(updated_at) as updated_at
+  from soc
+  group by user_id, career
+)
 insert into public.career_ballons (user_id, career, username, ballons, seasons, updated_at)
-select c.user_id,
-       left(coalesce(c.data->>'seed', c.sport), 40),
-       left(a.username, 60),
-       least(25, (select count(*) from jsonb_array_elements(c.data->'seasons') s where s->>'award' = 'true')),
-       least(30, jsonb_array_length(c.data->'seasons')),
-       c.updated_at
-from public.careers c
-left join public.accounts a on a.id = c.user_id
-where c.data->>'sport' = 'soccer'
-  and jsonb_typeof(c.data->'seasons') = 'array'
-  and c.data->>'sandbox' is distinct from 'true'
-  and (select count(*) from jsonb_array_elements(c.data->'seasons') s where s->>'award' = 'true') > 0
+select k.user_id, k.career, left(a.username, 60), k.ballons, k.seasons, k.updated_at
+from counted k
+left join public.accounts a on a.id = k.user_id
+where k.ballons > 0
 on conflict (user_id, career) do update
   set ballons = greatest(public.career_ballons.ballons, excluded.ballons),
       seasons = greatest(public.career_ballons.seasons, excluded.seasons);
+
+-- Have the API see the new table right away
+notify pgrst, 'reload schema';
