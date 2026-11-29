@@ -17,7 +17,7 @@ import { realSeasons, realTitles, SUPER_BOWLS, REAL_FROM, REAL_TO } from '../../
 // and the league's champions while he's run the team.
 const FIN_SHORT = { champ: 'WON SUPER BOWL', sb: 'LOST SUPER BOWL', conf: 'LOST CONF. TITLE', div: 'LOST DIVISIONAL', wc: 'LOST WILD CARD', out: 'MISSED PLAYOFFS' }
 const n = v => Math.round(v ?? 0).toLocaleString('en-US')
-const RECORDS = [['py', 'PASSING YARDS'], ['ptd', 'TOUCHDOWN PASSES'], ['ry', 'RUSHING YARDS'], ['ryd', 'RECEIVING YARDS'], ['rc', 'CATCHES'], ['sck', 'SACKS'], ['sck-dt', 'SACKS BY A DT'], ['sck-lb', 'SACKS BY A LB'], ['dint', 'INTERCEPTIONS'], ['dint-cb', 'INTERCEPTIONS BY A CB'], ['dint-s', 'INTERCEPTIONS BY A SAFETY'], ['tk', 'TACKLES'], ['fgm', 'FIELD GOALS']]
+const RECORDS = [['py', 'PASSING YARDS'], ['ptd', 'TOUCHDOWN PASSES'], ['ry', 'RUSHING YARDS'], ['ryd', 'RECEIVING YARDS'], ['rc', 'CATCHES'], ['sck', 'SACKS'], ['sck-dt', 'SACKS BY A DT'], ['sck-lb', 'SACKS BY A LB'], ['dint', 'INTERCEPTIONS'], ['dint-cb', 'PICKS BY A CB'], ['dint-s', 'PICKS BY A SAFETY'], ['tk', 'TACKLES'], ['fgm', 'FIELD GOALS']]
 
 export default function HistoryTab({ F, owner, act, onSlots, onDelete }) {
   const [sure, setSure] = useState(false)
