@@ -7,6 +7,7 @@
 // The local/cloud merge (newer `updatedAt` wins) lives in lib/career.js.
 
 import { supabase } from './supabase'
+import { getUsername } from './discord'
 
 const DEBOUNCE_MS = 3000
 const FETCH_TIMEOUT_MS = 2500
@@ -37,6 +38,29 @@ async function push(c) {
   try {
     const { error } = await supabase.from('careers').upsert(rowOf(c), { onConflict: 'user_id,sport' })
     if (error) console.warn('[career cloud] save failed:', error.code, error.message)
+  } catch {}
+  pushBallons(c)
+}
+
+// The Ballon d'Or board (Ranks → Soccer → CAREER, lib/boards.js): a soccer career's wins, one public row per career
+// (table career_ballons, supabase/career_ballons.sql; the careers row itself stays the owner's alone). Sent when the
+// count moves; the table keeps the higher count, so an older copy from another device never takes one away. Silent
+// like the rest: before the table is made, the save simply doesn't land.
+const sentBallons = new Map()   // `${uid}:${seed}` → the count last sent
+async function pushBallons(c) {
+  if (c.sport !== 'soccer' || !c.seed || !Array.isArray(c.seasons) || c.sandbox) return
+  const ballons = c.seasons.filter(s => s?.award).length
+  const k = `${c.uid}:${c.seed}`
+  if (!ballons || sentBallons.get(k) === ballons) return
+  try {
+    const { data } = await supabase.auth.getSession()
+    const user = data?.session?.user
+    if (!user || user.id !== c.uid) return
+    const { error } = await supabase.from('career_ballons').upsert({
+      user_id: c.uid, career: String(c.seed).slice(0, 40), username: (getUsername(user) || 'Player').slice(0, 60),
+      ballons: Math.min(ballons, 25), seasons: Math.min(c.seasons.length, 30), updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id,career' })
+    if (!error) sentBallons.set(k, ballons)
   } catch {}
 }
 

@@ -317,6 +317,17 @@ async function bestOvrBoard(ctx, mode) {
   const list = onePerPlayer((data ?? []).map(r => ({ uid: r.user_id, name: r.username, value: r.ovr, sub: r.wins == null ? null : `${r.wins}-${r.season_comp_pct ?? 0}-${r.losses ?? 0}` })))
   return { list, mine: mineInList(list, ctx.uid) }
 }
+// Soccer Career's Ballon d'Or wins: one row a career (career_ballons, written with the career's cloud save:
+// lib/careerCloud.js pushBallons; supabase/career_ballons.sql), each player's best career, fewest seasons first on a tie.
+// Before the table is made the board is empty, not an error (PGRST205 / 42P01: no such table)
+async function ballonBoard(ctx) {
+  const q = () => among(supabase.from('career_ballons').select('user_id,username,ballons,seasons').gt('ballons', 0), 'user_id', ctx)
+    .order('ballons', { ascending: false }).order('seasons', { ascending: true }).order('updated_at', { ascending: true }).limit(200)
+  let data
+  try { ({ data } = await read(q)) } catch (e) { if (e?.code === 'PGRST205' || e?.code === '42P01') return { list: [], mine: null }; throw e }
+  const list = onePerPlayer((data ?? []).map(r => ({ uid: r.user_id, name: r.username, value: r.ballons, sub: r.seasons ? plural(r.seasons, 'season') : null })))
+  return { list, mine: mineInList(list, ctx.uid) }
+}
 // ── Baseball's records ────────────────────────────────────────────────────────
 // Batters and pitchers save into the same two modes (position 'bat' / 'pit'), so leaderboard_user_stats (one
 // row a mode) can't split them: every record that belongs to a position is read from the seasons themselves,
@@ -438,6 +449,7 @@ const BOARDS = {
   ballons: { ok: isSoccer, scope: modeScope, load: ctx => soccerAwardBoard(ctx, SOCCER_MODES[0], 'poty') },
   bootsAll: { ok: isSoccer, scope: () => SOCCER_MODES[1], load: ctx => soccerAwardBoard(ctx, SOCCER_MODES[1], 'boot') },
   goldenBalls: { ok: isSoccer, scope: () => SOCCER_MODES[1], load: ctx => soccerAwardBoard(ctx, SOCCER_MODES[1], 'gball') },
+  ballonDor: { ok: isSoccer, scope: sportScope, load: ballonBoard },
 }
 
 function contextOf(opts) {
@@ -489,6 +501,7 @@ function soccerRecords() {
     { id: 'bestOvrAll', label: 'Best OVR', unit: 'OVR', group: WC },
     { id: 'bootsAll', label: 'Most Golden Boots', unit: 'BOOTS', group: WC },
     { id: 'goldenBalls', label: 'Most Golden Balls', unit: 'WINS', group: WC },
+    { id: 'ballonDor', label: "Most Ballon d'Or Wins", unit: 'WINS', group: 'CAREER', note: 'ONE CAREER' },
     { id: 'gridBest', label: 'Best Infinite Grid', unit: 'SCORE', group: 'MODES' },
   ]
 }
