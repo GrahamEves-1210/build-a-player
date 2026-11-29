@@ -5,7 +5,10 @@
 // (a guard's rebounding from his size, spring and height; a big's handle from his playmaking and speed).
 //
 //   prof(p)            { sh, fin, pas, hnd, perD, intD, reb, blk, stl, iq, clu, spd, bnc, size, ht, big, ft, off, def }
-//   ovrOf(p)           his overall, the game's one formula (utils/bucketSimulation calcBucketOVR) on his list
+//   ovrOf(p)           his overall at his listed spot: the game's one formula (utils/bucketSimulation calcBucketOVR)
+//                      on his list (baseOvrOf), moved by posAdj when the GM has listed him away from his own spot
+//   posAdj(p, to)      what a man's overall gains or loses listed at spot `to` instead of his natural spot (p.ns, else
+//                      p.p): each spot's own read of his skills (SPOT_W) and his height for it (SPOT_HT)
 //   groupOfPos(pos)    'guard' (PG, SG, SF) or 'big' (PF, C)
 //
 // What the court reads from a man (nba/STATE.md's Man): p.i id · p.a the grades · p.g 'guard'|'big' (or p.p, his
@@ -24,12 +27,49 @@ export const heightOf = p => p.ht ?? p.height ?? (groupOf(p) === 'big' ? 82 : 78
 const cl = (lo, hi, v) => Math.min(hi, Math.max(lo, v))
 const r1 = v => Math.round(v * 10) / 10
 
-// his overall: the grades of his own list (a man on both lists: his group's)
-export function ovrOf(p) {
+// his overall: the grades of his own list (a man on both lists: his group's), at his natural spot
+export function baseOvrOf(p) {
   const a = attrsOf(p), g = groupOf(p), types = g === 'big' ? BIG_TYPES : GUARD_TYPES
   const build = {}
   for (const t of types) build[t] = { val: a[t] ?? fill(a, t, g, heightOf(p)) }
   return calcBucketOVR(build, types, g)
+}
+
+// his overall at the spot he's listed at (a man the GM moved: p.ns his natural spot, p.p the new one)
+export const ovrOf = p => cl(40, 99, baseOvrOf(p) + posAdj(p))
+
+// ── Position changes (the GM's man listed at another spot, as in 2K) ───────────
+// Each spot reads a man's skills its own way: a point guard on his handle, passing and head, a shooting guard on his
+// shot, a wing on his shot, defense and size, a four on his finishing, size and the glass, a center on size, the glass
+// and the rim. A man listed away from his own spot keeps his overall there (baseOvrOf) and takes the difference
+// between how the two spots read him, a point for each spot he moves (a new position takes learning), and a cost for
+// the height he gives up at a bigger spot (or the feet a big body lacks at a guard spot). Most moves cost 1-6; a
+// gain is a point or two at most (a combo guard whose shot plays better off the ball).
+export const POS_SPOTS = ['PG', 'SG', 'SF', 'PF', 'C']
+export const SPOT_HT = { PG: 75, SG: 77, SF: 79, PF: 81, C: 83 }   // the league's typical height at each spot (inches)
+const SPOT_W = {
+  PG: { hnd: 0.22, pas: 0.22, sh: 0.16, spd: 0.14, iq: 0.14, perD: 0.07, fin: 0.05 },
+  SG: { sh: 0.27, fin: 0.17, hnd: 0.12, perD: 0.14, spd: 0.12, iq: 0.1, pas: 0.04, size: 0.04 },
+  SF: { sh: 0.17, fin: 0.16, perD: 0.16, size: 0.14, iq: 0.1, spd: 0.08, bnc: 0.07, reb: 0.07, hnd: 0.05 },
+  PF: { fin: 0.17, size: 0.17, reb: 0.17, intD: 0.14, sh: 0.1, bnc: 0.1, iq: 0.08, perD: 0.07 },
+  C: { size: 0.2, reb: 0.2, intD: 0.2, fin: 0.16, blk: 0.1, iq: 0.08, bnc: 0.06 },
+}
+export const natSpot = p => p.ns ?? posOf(p)
+export function spotFit(p, spot) {
+  const s = prof(p), w = SPOT_W[spot]
+  let v = 0
+  for (const k in w) v += w[k] * s[k]
+  const d = heightOf(p) - SPOT_HT[spot]
+  if (d < -1) v -= (-1 - d) * 0.45   // (too small for it: the length the spot needs)
+  if (d > 2) v -= (d - 2) * 0.25     // (too big for it: the feet)
+  return v
+}
+const OVR_PER_GRADE = 44 / 9
+export function posAdj(p, to = posOf(p)) {
+  const from = natSpot(p)
+  if (to === from || !SPOT_W[to] || !SPOT_W[from]) return 0
+  const steps = Math.abs(POS_SPOTS.indexOf(to) - POS_SPOTS.indexOf(from))
+  return Math.round(cl(-20, 2, (spotFit(p, to) - spotFit(p, from)) * OVR_PER_GRADE * 0.6 - steps))
 }
 
 // a grade his list doesn't carry, from the ones it does

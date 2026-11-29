@@ -35,7 +35,7 @@
 //   attrsFor(spot, o, R)        ten grades for a spot that come to this overall
 //   seedPotential(p, R)         a real man's ceiling when he has none (core's league.js sets pk at setup)
 import { rngOf, clamp } from '../rng'
-import { ovrOf, groupOfPos, GUARD_TYPES, BIG_TYPES } from './skills'
+import { ovrOf, baseOvrOf, posAdj, groupOfPos, GUARD_TYPES, BIG_TYPES } from './skills'
 import { coachDev } from './coach'
 import { realCareer, careerTotals, savedSeasons, predates } from './realCareers'
 
@@ -61,7 +61,8 @@ const OVR_PER_GRADE = 44 / 9
 
 export function ageMan(p, R, { mpg = null, coach = 0, cliff = true } = {}) {
   const ag = p.ag, g = p.g ?? groupOfPos(p.p), types = typesOf(g), a = p.a
-  const o0 = p.o ?? ovrOf(p)
+  // (his overall at his own spot: a man the GM listed elsewhere grows and ages on it, skills.js posAdj)
+  const was = p.o ?? ovrOf(p), o0 = was - posAdj(p)
   // the ceiling moves while he's young: a bust's sinks, a riser's climbs (now and then a big jump: the pick who pops)
   // (and now and then a young man stalls: the jumper never comes, the body breaks down, the ceiling drops)
   if (ag <= 24) {
@@ -112,13 +113,14 @@ export function ageMan(p, R, { mpg = null, coach = 0, cliff = true } = {}) {
     a[t] = Math.round(clamp(0, 11, (a[t] ?? 5) + d) * 100) / 100
   }
   p.o = ovrOf(p)
+  const on = baseOvrOf(p)
   // (his ceiling follows him up when he passes it; a bust's, under what he is, stays there until 27)
-  if (ag >= 27) p.pk = p.o
-  else if (p.o > (p.pk ?? 0) && (p.pk ?? 0) >= o0 - 2) p.pk = p.o
+  if (ag >= 27) p.pk = on
+  else if (on > (p.pk ?? 0) && (p.pk ?? 0) >= o0 - 2) p.pk = on
   p.pk = Math.round(p.pk)
   p.ag = ag + 1
   p.ys = (p.ys ?? 0) + 1
-  return p.o - o0
+  return p.o - was
 }
 
 // Retirement: his age, moved by how good he still is (a star plays years longer than a role player). A man under
@@ -240,7 +242,7 @@ export function ageBuild(p, R, { mpg = null } = {}) {
   }
   p.ag++
   p.ys = (p.ys ?? 0) + 1
-  p.pk = Math.max(p.pk ?? p.o, p.o)
+  p.pk = Math.max(p.pk ?? p.o, baseOvrOf(p))
   return p.o < was ? { i: p.i, n: p.n, from: was, to: p.o } : null
 }
 

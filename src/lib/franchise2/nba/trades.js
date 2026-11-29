@@ -73,6 +73,7 @@
 // value)] · p.txd (calDay he was traded) · p.osm ({ s, y }: the team whose offer sheet was matched, the league year) · team.tpe [{ $, n, until }]
 import { rngOf, clamp, r1 } from '../rng'
 import { fixNumbers } from './numbers'
+import { posAdj } from './skills'
 import { capOf, apron1Of, apron2Of, excOf, payroll, capPayroll, capYear, standardOf, twoWaysOf, hitOf, taxBill, taxOf, isRepeater, hardCapOf, minOf } from './cap'
 const minOfY = year => minOf(5, year)
 import { rankOf, rankAt, worthAt, situationOf, teamStrength, excFor, ROSTER_MAX, OFF_MAX, TWO_WAY_MAX, cutMan, cutCost, ownerCap } from './contracts'
@@ -323,7 +324,7 @@ export function protFor(F, s, k) {
 // a normal young man's next step, never the star he might become.
 const GROWS = ag => (ag <= 21 ? 2 : ag === 22 ? 1.5 : ag === 23 ? 1 : ag === 24 ? 0.5 : 0)
 function tradeRank(F, p) {
-  const ag = p.ag ?? 27, o = p.o ?? 60
+  const ag = p.ag ?? 27, o = (p.o ?? 60) - posAdj(p)
   if (ag > 24) return rankOf(F, p)
   return rankAt(F, o + clamp(0, GROWS(ag), ((p.pk ?? o) - o) * 0.3))
 }

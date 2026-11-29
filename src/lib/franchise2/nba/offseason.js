@@ -19,6 +19,7 @@ import { rngOf, clamp } from '../rng'
 import { numberAll } from './numbers'
 import * as MK from './market'
 import { holdOf, hardCapOf } from './cap'
+import { homePos } from './position'
 
 export const STEPS = ['awards', 'lottery', 'draft', 'resign', 'fa', 'camp']
 export const STEP_NAME = { awards: 'Awards', lottery: 'Lottery', draft: 'Draft', resign: 'Re-sign', fa: 'Free agency', camp: 'Camp' }
@@ -144,6 +145,7 @@ export function nextStep(F) {
   const o = F.off
   if (!o) return null
   const at = STEPS.indexOf(o.step)
+  homePos(F)
   leave(F, o.step)
   if (at === STEPS.length - 1) { newSeason(F); return 'season' }
   o.step = STEPS[at + 1]
