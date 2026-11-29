@@ -412,6 +412,21 @@
 .nb-mine-lbl { flex-basis: 100%; font-family: var(--fk-b); font-weight: 700; font-size: 13px; text-transform: uppercase; color: var(--fk-mute); }
 .nb-mine-min { display: inline-flex; align-items: center; gap: 8px; }
 .nb-mine-min small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
+.nb-mine-pos { display: grid; gap: 6px; }
+.nb-pos-now { display: inline-flex; align-items: baseline; gap: 8px; min-width: 44px; margin-right: 4px; }
+.nb-pos-now b { font-family: var(--fk-d); font-weight: 400; font-size: 24px; line-height: 1; color: #fff; }
+.nb-pos-now small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; text-transform: uppercase; color: var(--fk-mute); }
+.nb-pos-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.nb-pos-opt { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 8px 2px; border: 1px solid rgba(196,201,208,.3); background: var(--fk-g1); color: #fff; cursor: pointer; }
+.nb-pos-opt b { font-family: var(--fk-d); font-weight: 400; font-size: 24px; line-height: 1; }
+.nb-pos-opt small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nb-pos-opt i { font-style: normal; font-family: var(--fk-b); font-weight: 700; font-size: 13px; color: var(--fk-mute); }
+.nb-pos-opt i.is-dn { color: #ff8a8c; }
+.nb-pos-opt i.is-up { color: #62E29F; }
+.nb-pos-opt:disabled { opacity: .35; cursor: default; }
+.nb-pos-opt.is-now { border-color: rgba(196,201,208,.55); background: transparent; cursor: default; }
+.nb-pos-opt.is-on { background: var(--tc); color: var(--tct); border-color: var(--tc); box-shadow: inset 0 -3px 0 var(--tc2); }
+.nb-pos-opt.is-on i { color: inherit; }
 .nb-confirm { display: grid; gap: 8px; padding: 10px 12px; background: var(--fk-g2); border-left: 3px solid var(--fk-gold); }
 .nb-confirm p { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.35; }
 .nb-sec { display: grid; gap: 6px; min-width: 0; }

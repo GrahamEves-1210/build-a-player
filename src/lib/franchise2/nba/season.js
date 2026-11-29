@@ -9,6 +9,7 @@ import { scoutTick } from './draft'
 import * as X from './seams'
 import { prod } from './awards'
 import { rngOf } from '../rng'
+import { homePos } from './position'
 
 // ── Records ──────────────────────────────────────────────────────────────────
 const blank = () => ({ w: 0, l: 0, hw: 0, hl: 0, aw: 0, al: 0, cw: 0, cl: 0, dw: 0, dl: 0, pf: 0, pa: 0, g: 0, l10: [], st: 0 })
@@ -168,6 +169,7 @@ export function cutBlock(F, id) {
 export function playDay(F, { moments = false, wantMoment = null } = {}) {
   if (F.phase !== 'season') return null
   rosterFloor(F)
+  homePos(F)
   const d = F.day
   const tonight = F.sched.filter(g => g.d === d && g.hs == null)
   // (last night's teams: tonight's back-to-backs, without a pass over the schedule for every game)

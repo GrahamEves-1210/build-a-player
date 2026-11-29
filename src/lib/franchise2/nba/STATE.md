@@ -148,6 +148,9 @@ real 1 = his real contract from the data (contracts.js dealOnLoad)    rt  the te
 ext  league year he signed an extension          ud  the draft he went undrafted in (the street after closeDraft)
 nt   the team his number (num) is for (numbers.js fixNumbers: a man who joins keeps his number only if it's free there)
 qtw  1 = his qualifying offer is a two-way deal (a two-way man's RFA: contracts.js seasonEndDeals)
+ns   his natural spot, while the GM lists him at another (p.p): position.js movePos (2026-11-29). His OVR (o) is then
+     his own spot's (skills.js baseOvrOf) plus posAdj, the new spot's read of him; aging grows him on his own spot's;
+     the market and trades value him there (contracts.js scoreOf). A man off the GM's roster goes back (homePos)
 
 -- health (C) --
 inj { g: games out, k: 'sprained left ankle' }    rest 1 = sitting tonight (load management)

@@ -12,6 +12,7 @@ import { numberAll, needsNumbers } from './numbers'
 import { lightInit } from './light'
 import { ensureStaff, fixFive, styleOf } from './coach'
 import { fixRetired } from './realCareers'
+import { homePos } from './position'
 
 export * from './league'
 export * from './schedule'
@@ -22,6 +23,7 @@ export * from './news'
 export * from './moments'
 export * from './builds'
 export * from './light'
+export { posMoves, movePos, SPOT_NAME } from './position'
 export * as NC from './coach'
 export { X as CAP_SIM }
 
@@ -154,6 +156,7 @@ export function upgradeNba(F) {
   fixWire(F)   // (the wire's one style: news.js)
   fixRetired(F)   // (the retired list: a real man's real career on his row, realCareers.js)
   reseatBuilds(F)
+  homePos(F)   // (a man the GM moved who left his roster: his own spot, position.js)
   // (the GM's coach from before 2026-11-25: ROTATIONS is CULTURE BUILDING's line, PACE AND SPACE / DEFENSE FIRST are
   // MOTIVATOR / RECRUITER: coach.js fixFive, styleOf)
   if (F.coach) {

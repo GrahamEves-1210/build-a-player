@@ -12,6 +12,7 @@ import { addNews, POS_FULL, signText } from './news'
 import * as X from './seams'
 import { coachDev } from './coach'
 import { spotFive, dressed, spotOf } from './rotation'
+import { ovrOf, baseOvrOf } from './skills'
 
 // one at each spot, PG to C (the setup's PLAYERS step)
 export const BUILD_MAX = 5
@@ -163,8 +164,9 @@ export function growBuilds(F) {
       const open = T.filter(t => p.a[t] < 11).sort((x, y) => p.a[x] - p.a[y] + (R.u() - 0.5) * 3)
       if (open.length) p.a[open[0]]++
     }
-    p.o = ovrOfAttrs(p.g, p.a)
-    p.pk = Math.max(p.pk ?? p.o, p.o)
+    // (at his listed spot: a build the GM moved keeps the move, skills.js posAdj)
+    p.o = ovrOf(p)
+    p.pk = Math.max(p.pk ?? p.o, baseOvrOf(p))
     if (B) { B.age = p.ag; for (const t of T) if (B.build?.[t]) B.build[t] = { ...B.build[t], val: p.a[t] } }
     if (p.o !== was) out.push({ i: p.i, n: p.n, from: was, to: p.o })
   }

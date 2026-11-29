@@ -29,6 +29,7 @@ import { rngOf, clamp, r1 } from '../rng'
 import { fixNumbers } from './numbers'
 import { extensionText, teamWords } from './news'
 import { realDeal } from './league'
+import { posAdj } from './skills'
 import {
   capOf, taxOf, apron1Of, apron2Of, minOf, maxOf, maxPct, twoWayOf, rookieScale, excOf, excYears, indexed,
   payroll, capPayroll, capSheet, capYear, standardOf, twoWaysOf, holdOf, hitOf, hardCapOf, overOf, EXC_TEXT,
@@ -76,8 +77,9 @@ export const openSpots = (F, short) => (F.phase === 'off' ? Math.max(0, ROSTER_M
 // ── The market ───────────────────────────────────────────────────────────────
 // where he'll be next season, as a front office sees it (his OVR, the growth left in a young man, the slide in an
 // older one; a big man slides sooner)
+// (his OVR at his own spot: a man his GM lists elsewhere is valued for what he is, position.js)
 export function scoreOf(p) {
-  const o = p.o ?? 60, ag = p.ag ?? 27
+  const o = (p.o ?? 60) - posAdj(p), ag = p.ag ?? 27
   const up = ag <= 24 ? clamp(0, 6, ((p.pk ?? o) - o) * (ag <= 21 ? 0.4 : ag <= 23 ? 0.3 : 0.2)) : 0
   // (the market pays for what a man is now: a 34-year-old who's still a top-ten player gets paid like one, for fewer years)
   const old = ag >= 32 ? (ag - 31) * (p.g === 'big' ? 1.0 : 0.8) : 0

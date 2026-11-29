@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   TEAM, CONF_OF, SHORTS, CONF_DIVS, DIVS, records, recText, confOrder, coachOrder, teamOvr, myGames, nextMine, dateText, seasonText, CAP_SIM,
-  nick, addNews, manOf, teamOfMan, b2bOf, TYPES, cutBlock, careerView, retiredRow, FIRST_YEAR, photoOf } from '../../../lib/franchise2/nba'
+  nick, addNews, manOf, teamOfMan, b2bOf, TYPES, cutBlock, careerView, retiredRow, FIRST_YEAR, photoOf, posMoves, movePos, SPOT_NAME } from '../../../lib/franchise2/nba'
 import { realCareer, predates } from '../../../lib/franchise2/nba/realCareers'
 import { GUARD_CATEGORIES } from '../../../data/nba-guards'
 import { BIG_CATEGORIES } from '../../../data/nba-bigs'
@@ -346,6 +346,7 @@ function MineActs({ F, act, p, onClose }) {
           <span className="nb-mine-min"><small>Minutes</small><MinStep act={act} id={id} v={set ?? Math.round(min)} set={set != null} /></span>
         </div>
       )}
+      <PosChange F={F} act={act} p={p} />
       {ask && !ext && <div className="nb-sheet-acts"><button type="button" onClick={() => { setExt(true); sfx('tap') }}>Offer an extension</button></div>}
       {ask && ext && (
         <div className="nb-confirm" role="group" aria-label="Extension">
@@ -360,6 +361,56 @@ function MineActs({ F, act, p, onClose }) {
             {canStretch && <button type="button" className="is-danger" onClick={() => { act(X => { CAP_SIM.cutMan(X, X.team, id, { stretch: true }); addNews(X, { k: 'cut', tag: 'WAIVED', s: X.team, text: `The ${nick(X.team)} have waived and stretched ${p.n}` }) }); sfx('deny'); onClose() }}>Waive and stretch</button>}</>}
       </div>
     </>
+  )
+}
+
+// his position (as in 2K): the spots he can be listed at, each with his overall there; pick one, then confirm
+// (lib position.js: one spot over, two when his body fits it; a move back to his own spot undoes it)
+function PosChange({ F, act, p }) {
+  const [open, setOpen] = useState(false)
+  const [to, setTo] = useState(null)
+  const moves = posMoves(F, p.i)
+  if (!moves.length) return null
+  const nat = p.ns ?? p.p
+  const pick = moves.find(m => m.spot === to) ?? null
+  const close = () => { setOpen(false); setTo(null) }
+  const go = () => {
+    const r = act(X => movePos(X, p.i, pick.spot))
+    if (r?.ok !== false) sfx('claim'); else sfx('deny')
+    close()
+  }
+  return (
+    <div className="nb-mine-pos">
+      <div className="nb-sheet-acts">
+        <span className="nb-mine-lbl">Position</span>
+        <span className="nb-pos-now"><b>{p.p}</b>{p.ns && <small>Natural {p.ns}</small>}</span>
+        {!open && <button type="button" onClick={() => { setOpen(true); sfx('tap') }}>Change position</button>}
+      </div>
+      {open && (
+        <div className="nb-confirm" role="group" aria-label="Change position">
+          <div className="nb-pos-opts">
+            {['PG', 'SG', 'SF', 'PF', 'C'].map(sp => {
+              const m = moves.find(x => x.spot === sp)
+              if (sp === p.p) return <span key={sp} className="nb-pos-opt is-now"><b>{sp}</b><small>{p.o} OVR</small><i>NOW</i></span>
+              if (!m) return <button key={sp} type="button" className="nb-pos-opt" disabled aria-label={`${SPOT_NAME[sp]}: too far from his game`}><b>{sp}</b><small>-</small><i>{' '}</i></button>
+              return (
+                <button key={sp} type="button" className={`nb-pos-opt${to === sp ? ' is-on' : ''}`} aria-pressed={to === sp} onClick={() => { setTo(sp); sfx('tap') }}>
+                  <b>{sp}</b><small>{m.o} OVR</small><i className={m.o > p.o ? 'is-up' : m.o < p.o ? 'is-dn' : ''}>{m.o === p.o ? 'EVEN' : `${m.o > p.o ? '+' : ''}${m.o - p.o}`}</i>
+                </button>
+              )
+            })}
+          </div>
+          <p>{pick
+            ? (pick.back ? `${p.n} goes back to ${SPOT_NAME[pick.spot]}, his natural position: ${pick.o} OVR.`
+              : `${p.n} at ${SPOT_NAME[pick.spot]}: ${pick.o} OVR, ${pick.o < p.o ? `${p.o - pick.o} under` : pick.o > p.o ? `${pick.o - p.o} over` : 'even with'} his ${p.o} at ${p.p}. The rotation lists him at ${pick.spot} from tonight.`)
+            : `Pick a spot to see his rating there. His natural position is ${SPOT_NAME[nat]}.`}</p>
+          <div className="nb-sheet-acts">
+            {pick && <button type="button" className="is-go" onClick={go}>Move him to {pick.spot}</button>}
+            <button type="button" onClick={() => { close(); sfx('back') }}>Keep him at {p.p}</button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
