@@ -33,6 +33,17 @@ const DEFAULT_SKIN = '#c8956c'  // fallback if photo-extracted color missing
 // along it is: the head art behind the figure wears its own dark jersey, whose collar showed there as a black band
 const NECK_V_INNER = '438.5 25 439 34.5 441 40 444 46.5 446.5 51.5 451.5 57 456.5 62.5 462 66.5 468.5 71.5 473 75 477 72.5 486 65 492.5 59 498 52.5 502.5 45.5 506 40 507 35.5 507 25'
 const BACK_COLLAR_W = 16
+// The art's shorts are split up the middle to the crotch, which showed as a dark line down the front: closed to a
+// short notch at the hem, the way a pair of game shorts hangs, in the shorts' white a shade into the fold
+const SHORTS_SLIT = 'M472.5 409L471.5 410V417L470.5 424.5L469.5 434L468.5 441.5L467 453L465 466L464.5 480L464 483L473 476L483 481L482 478L481 469L479 457L477 445L476.5 437V424.5L476 420L475 414L474 410Z'
+const SHORTS_FOLD = '#e4e4e4'
+// the jersey and shorts are drawn with a hairline of their own white over the seams, where the black figure art
+// underneath showed through the screen blend as thin dark lines (jersey hem, waistband, the shorts' inside edges)
+const SEAM_W = '1.4'
+function addStroke(html, id, color) {
+  const eid = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return html.replace(new RegExp(`(id="${eid}")`, 'g'), `$1 stroke="${color}" stroke-width="${SEAM_W}" stroke-linejoin="round"`)
+}
 
 // a hex colour moved toward black (amt < 0) or white
 function shade(hex, amt) {
@@ -75,6 +86,9 @@ export function getBucketSVGMarkup(build, nickOf = null) {
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
   const has = (s) => !!build?.[s]
+  // the shorts' trim and side panels match the jersey (the clutch chip's team), as a real uniform does; the speed
+  // chip's team still has the belt logo
+  const sc  = (s) => (has('clutch') && tc('clutch') !== 'transparent' ? tc('clutch') : tc(s))
 
   let svg = PROCESSED_SVG
 
@@ -102,10 +116,10 @@ export function getBucketSVGMarkup(build, nickOf = null) {
     svg = setFill(svg, 'left sock',           'url(#bk-sock-tex)',      '0.97')
     svg = setFill(svg, 'right sock',          'url(#bk-sock-tex)',      '0.97')
     svg = setFill(svg, 'shorts',              'rgba(255,255,255,0.95)', '0.95')
-    svg = setFill(svg, 'left leg design',     tc2('speed'),             '0.90')
-    svg = setFill(svg, 'rigth leg design',    tc2('speed'),             '0.90')
-    svg = setFill(svg, 'left shorts stripe',  tc('speed'),              '0.90')
-    svg = setFill(svg, 'rigth shorts stripe', tc('speed'),              '0.90')
+    svg = setFill(svg, 'left leg design',     sc('speed'),              '0.90')
+    svg = setFill(svg, 'rigth leg design',    sc('speed'),              '0.90')
+    svg = setFill(svg, 'left shorts stripe',  sc('speed'),              '0.90')
+    svg = setFill(svg, 'rigth shorts stripe', sc('speed'),              '0.90')
   }
 
   if (has('bounce')) {
@@ -162,6 +176,9 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
   const has = (s) => !!build?.[s]
+  // the shorts' trim and side panels match the jersey (the clutch chip's team), as a real uniform does; the speed
+  // chip's team still has the belt logo
+  const sc  = (s) => (has('clutch') && tc('clutch') !== 'transparent' ? tc('clutch') : tc(s))
 
   let svg = PROCESSED_SVG
 
@@ -196,10 +213,10 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
     svg = setFill(svg, 'left sock',          'url(#bk-sock-tex)',   '0.97')
     svg = setFill(svg, 'right sock',         'url(#bk-sock-tex)',   '0.97')
     svg = setFill(svg, 'shorts',             'rgba(255,255,255,0.95)', '0.95')
-    svg = setFill(svg, 'left leg design',    tc2('speed'),            '0.90')
-    svg = setFill(svg, 'rigth leg design',   tc2('speed'),            '0.90')
-    svg = setFill(svg, 'left shorts stripe', tc('speed'),             '0.90')
-    svg = setFill(svg, 'rigth shorts stripe',tc('speed'),             '0.90')
+    svg = setFill(svg, 'left leg design',    sc('speed'),             '0.90')
+    svg = setFill(svg, 'rigth leg design',   sc('speed'),             '0.90')
+    svg = setFill(svg, 'left shorts stripe', sc('speed'),             '0.90')
+    svg = setFill(svg, 'rigth shorts stripe',sc('speed'),             '0.90')
   }
 
   // ── BOUNCE: shoes solid team color / secondary color
@@ -267,6 +284,8 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
     }
   }
 
+  if (has('speed')) svg = addStroke(svg, 'shorts', '#f2f2f2')
+
   const hlChip   = build?.['clutch']
   const teamNick = hlChip ? (nickOf?.(hlChip) ?? TEAM_NICKNAME[hlChip.team] ?? hlChip.jerseyWord ?? hlChip.team) : null
   const jerseyNum = hlChip?.number ?? null
@@ -286,7 +305,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
   }
 
   // Extract stripe paths for black outline overlays
-  const stripeIds = ['left stripe', 'right stripe', 'neck stripe']
+  const stripeIds = ['left stripe', 'right stripe', 'neck stripe', ...(has('speed') ? ['left shorts stripe', 'rigth shorts stripe', 'left leg design', 'rigth leg design'] : [])]
   const stripePathDs = stripeIds.map(id => {
     const m = svg.match(new RegExp(`id="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"([^/]*)\/?>"`))
     // fallback: try without closing quote
@@ -359,6 +378,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
           </defs>
           <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
             strokeLinejoin="round" clipPath="url(#bk-backcollar-clip)" />
+          {has('speed') && <path d={SHORTS_SLIT} fill={SHORTS_FOLD} stroke={SHORTS_FOLD} strokeWidth="1.6" strokeLinejoin="round" />}
           {tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
             <path key={i} d={d} fill="none" stroke={tc2('clutch')} strokeWidth="3" strokeLinejoin="round"
               clipPath={`url(#bk-trim-clip-${i})`} style={{ opacity: 0.85 }} />
