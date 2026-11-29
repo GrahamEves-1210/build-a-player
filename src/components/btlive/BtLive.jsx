@@ -278,6 +278,36 @@ function Online({ cfg, q, mine, pools, mode, name, stick }) {
   return <Game key={setup.seed} setup={setup} name={name} link={link.current} again={again} onMenu={() => { window.location.href = '/bucket?btlive=1' }} onRematch={() => { link.current?.net.send({ t: 'again' }); setAgain(a => a ?? { have: 1, need: 0 }) }} />
 }
 
+// ── the box score: every man's line, from the referee's own count (sim.js s.stats; online it comes with the
+// snapshots, proto.js). The Blacktop final's box (AppBlacktop .btg-box): a side's name on its colour, a row a man.
+// 2v2: a block a side, with assists; 1v1 and King of the Hill: one block, each man on his side's colour. FG counts
+// the ones and the twos; 2PT the shots from behind the arc. order: the sides top to bottom
+const BOX_COLS = [['PTS', x => <b>{x.pts}</b>], ['FG', x => `${x.fgm}-${x.fga}`], ['2PT', x => `${x.tpm}-${x.tpa}`], ['AST', x => x.ast, true],
+  ['REB', x => x.reb], ['STL', x => x.stl], ['BLK', x => x.blk], ['TO', x => x.tov]]
+export function BtBox({ setup, stats, order = null, title = 'BOX SCORE' }) {
+  const koth = setup.mode === 'koth', team = setup.size > 1 && !koth
+  const cols = BOX_COLS.filter(c => team || !c[2])
+  const men = setup.teams.flatMap((list, t) => list.map(() => t)).map((t, i) => ({ i, t, x: stats?.[i] }))
+  const sides = order ?? setup.teams.map((_, t) => t)
+  const blocks = team ? sides.map(t => ({ key: t, head: setup.names[t], t, rows: men.filter(m => m.t === t) }))
+    : [{ key: 'all', head: title, t: null, rows: sides.flatMap(t => men.filter(m => m.t === t)) }]
+  return (
+    <div className="btlv-box-wrap" style={{ '--n': cols.length }}>
+      {blocks.map(B => (
+        <div key={B.key} className={`btlv-box${B.t != null ? ` btlv-t${B.t}` : ' is-all'}`} role="table" aria-label={B.head}>
+          <div className="btlv-box-head" role="row"><span>{B.head}</span>{cols.map(([k]) => <span key={k}>{k}</span>)}</div>
+          {B.rows.map(m => (
+            <div key={m.i} className={`btlv-box-row btlv-t${m.t}${m.i === setup.me ? ' is-me' : ''}`} role="row">
+              <span className="btlv-box-name"><span>{setup.looks[m.i]?.label || 'Guest'}</span></span>
+              {cols.map(([k, f]) => <span key={k}>{m.x ? f(m.x) : '-'}</span>)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // (exported: King of the Hill online plays in it too, KothOnline.jsx; onFinal hears the final as it comes)
 export function Game({ setup, name, onMenu, onRematch, link = null, again = null, onFinal = null }) {
   const court = useCourt()
@@ -287,6 +317,11 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
   // while it's played: its own address and the corner video only, the rails would sit on the controls (lib/routes.js)
   useLayoutEffect(() => (final ? undefined : holdLiveGame()), [!!final])
   const [ask, setAsk] = useState(false)          // QUIT asks first
+  // the box score during the game (BOX in the scorebug): practice stops while it's up; online the game goes on and
+  // it keeps up with the referee's count
+  const [box, setBox] = useState(null)           // null: shut; else { stats } (stats null: not sent yet, online)
+  const engRef = useRef(null)
+  const read = eng => ({ stats: eng?.box() ?? null, score: eng ? [...eng.state.score] : null })
   const caps = useMemo(() => !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches, [])
   useEffect(() => {
     const r = refs.current
@@ -299,29 +334,42 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
       on: { final: res => { onFinal?.(res); setTimeout(() => { setAsk(false); setFinal(res) }, 900) } },
     })
     link?.attach(eng)
+    engRef.current = eng
     if (import.meta.env.DEV) window.__btlive = eng
     // the page doesn't scroll or select under a thumb while a game is up
     document.documentElement.classList.add('btlv-playing')
-    return () => { eng.destroy(); document.documentElement.classList.remove('btlv-playing'); if (import.meta.env.DEV && window.__btlive === eng) delete window.__btlive }
+    return () => { eng.destroy(); engRef.current = null; document.documentElement.classList.remove('btlv-playing'); if (import.meta.env.DEV && window.__btlive === eng) delete window.__btlive }
   }, [setup])
+  const boxOpen = !!box && !final
+  useEffect(() => {
+    const eng = engRef.current
+    if (!boxOpen || !eng) return undefined
+    if (!setup.online) { eng.pause(true); return () => eng.pause(false) }
+    const t = setInterval(() => setBox(read(eng)), 500)
+    return () => clearInterval(t)
+  }, [boxOpen, setup.online])
+  const openBox = () => { sfx('tap'); setBox(read(engRef.current)) }
   // Esc: QUIT's question, and away again
   useEffect(() => {
-    const k = e => { if (e.key === 'Escape' && !final) setAsk(v => !v) }
+    const k = e => { if (e.key === 'Escape' && !final) { if (box) setBox(null); else setAsk(v => !v) } }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  }, [final])
+  }, [final, box])
   const koth = setup.mode === 'koth' || final?.mode === 'koth' || (final?.score?.length ?? 0) > 2
-  const mine = final?.stats?.[setup.me]
-  const line = mine ? [['PTS', mine.pts], ['FG', `${mine.fgm}/${mine.fga}`], ['TWOS', `${mine.tpm}/${mine.tpa}`], ['AST', mine.ast], ['REB', mine.reb], ['STL', mine.stl], ['BLK', mine.blk]].filter(([k]) => (setup.size > 1 && !koth) || k !== 'AST') : []
   // King of the Hill's final: each man and his points, the winner first
   const men = final && koth ? setup.looks.map((l, i) => ({ i, label: l.label, pts: final.score?.[i] ?? final.stats?.[i]?.pts ?? 0 })).sort((x, y) => (x.i === final.winner ? -1 : y.i === final.winner ? 1 : y.pts - x.pts)) : null
   const winner = final ? (koth ? setup.looks[final.winner]?.label : setup.names[final.winner]) : ''
+  // the final's box: the winners first (King of the Hill: as the men are listed); during the game his own side first
+  const finOrder = final ? (men ? men.map(x => x.i) : [final.winner, 1 - final.winner]) : null
+  const myTeam = setup.teams.flatMap((list, t) => list.map(() => t))[setup.me] ?? 0
+  const liveOrder = koth ? null : [myTeam, 1 - myTeam]
   return (
     <div className={`btlv btlv-game${caps ? ' has-keys' : ''}${setup.size > 1 && !koth ? ' is-team' : ''}`} ref={set('root')}>
       <div className="btlv-bug">
         <button className="btlv-quit" onClick={() => { sfx('tap'); setAsk(true) }} aria-label="Leave the game">QUIT</button>
         <div className="btlv-bug-sides" ref={set('sides')} />
         <div className="btlv-bug-clock"><small>SHOT CLOCK</small><b ref={set('clock')} />{link && <i className="btlv-net" ref={set('net')} aria-label="Weak connection" />}</div>
+        <button className="btlv-quit btlv-boxbtn" onClick={openBox} aria-label="Box score">BOX</button>
         <p className="btlv-bug-note"><span ref={set('note')} /><span className="btlv-bug-goal">FIRST TO {RULES.goal} · WIN BY {RULES.winBy}</span></p>
       </div>
       <div className="btlv-stage">
@@ -361,6 +409,17 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
           <button className="btlv-btn btlv-btn-b" ref={set('b')}><span ref={set('lb')} /></button>
         </div>
       </div>
+      {boxOpen && (
+        <div className="btlv-confirm btlv-boxsheet" role="dialog" aria-label="Box score" onClick={e => { if (e.target === e.currentTarget) { sfx('back'); setBox(null) } }}>
+          <div className="btlv-final-card btlv-box-card">
+            <span className="btlv-tag">{setup.online ? 'IN PROGRESS' : 'PAUSED'}</span>
+            {/* (King of the Hill: each man's points are the box's PTS) */}
+            {box.score && !koth && <div className="btlv-final-score is-live"><b className="btlv-t0">{box.score[0]}</b><i>-</i><b className="btlv-t1">{box.score[1]}</b></div>}
+            {box.stats ? <BtBox setup={setup} stats={box.stats} order={liveOrder} /> : <p className="btlv-box-none">THE BOX SCORE COMES WITH THE FINAL IN THIS GAME</p>}
+            <div className="btlv-final-btns"><button className="btlv-play" onClick={() => { sfx('tap'); setBox(null) }}>{setup.online ? 'BACK TO THE GAME' : 'RESUME'}</button></div>
+          </div>
+        </div>
+      )}
       {ask && !final && (
         <div className="btlv-confirm" role="dialog" aria-label="Leave the game" onClick={e => { if (e.target === e.currentTarget) setAsk(false) }}>
           <div className="btlv-confirm-card">
@@ -383,7 +442,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
               <div className="btlv-final-score"><b className="btlv-t0">{final.score[0]}</b><i>-</i><b className="btlv-t1">{final.score[1]}</b></div>
             )}
             <p className="btlv-final-who">{winner} WINS</p>
-            <div className="btlv-final-line"><span className="btlv-final-name">{name}</span>{line.map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)}</div>
+            <BtBox setup={setup} stats={final.stats} order={finOrder} />
             <div className="btlv-final-btns">
               <button className="btlv-play" disabled={!!again} onClick={() => { sfx('lock'); onRematch() }}>{again ? (again.need ? `WAITING · ${again.have} OF ${again.need}` : 'WAITING') : 'REMATCH'}</button>
               <button className="btlv-ghost" onClick={() => { sfx('back'); onMenu() }}>MENU</button>

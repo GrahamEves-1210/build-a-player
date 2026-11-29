@@ -180,7 +180,7 @@ function setSpots(s, team, carrier) {
 
 function holdBall(s) {
   const b = s.ball, h = s.players[b.holder]
-  b.st = 'held'; b.x = h.x + h.fx * 1.1; b.y = h.y + h.fy * 1.1; b.z = 3; b.vx = b.vy = b.vz = 0; b.lastTeam = h.team
+  b.st = 'held'; b.x = h.x + h.fx * 1.1; b.y = h.y + h.fy * 1.1; b.z = 3; b.vx = b.vy = b.vz = 0; b.lastTeam = h.team; b.swat = false
 }
 
 // The possession is over: a basket, a turnover, a defensive board. next: who gets it, and who checks it
@@ -412,6 +412,7 @@ function swat(s, p, d) {
     b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.vz = big ? 4 * rnd(s) - 1 : -(2 + 10 * rnd(s))
   }
   b.reb = false; b.grabAt = s.tick + (tip ? 4 : T.swatGrab); b.lastTeam = d.team; b.t = 0
+  b.swat = true                              // (the box score: whoever comes up with a blocked shot has a rebound, as in the NBA)
 }
 
 function shotLands(s) {
@@ -1150,7 +1151,7 @@ function ballStep(s) {
   if (!cands) return
   const p = P[ref.judgeBoard(cands, cands.length > 1 ? rnd(s) : 0)]
   const off = p.team === s.poss
-  if (b.reb) { s.stats[p.i].reb++; if (off) s.stats[p.i].oreb++ }
+  if (b.reb || b.swat) { s.stats[p.i].reb++; if (off) s.stats[p.i].oreb++ }
   s.events.push({ e: 'board', pid: p.i, off, reb: b.reb, fought: cands.length > 1 })
   if (off) {
     b.holder = p.i; holdBall(s)

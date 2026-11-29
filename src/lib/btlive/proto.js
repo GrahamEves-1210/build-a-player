@@ -176,6 +176,9 @@ export function lerpAt(buf, k, out, ball, ahead = null) {
 //   s (v 2) { v: 2, k, bk?, ph, pT, po, pn, cl, sc, gp?, w?, nx?, call?, kg?, si?, mc?, gn?, p, b, e, a, st? }
 //           bk: the snapshot it's written against (none: p and b are whole). p: per player his row (snapOf's), or with
 //           bk the fields that changed as [field, value, ...]; b: the ball as one row (BALL_F), or what changed in it
+//           st: the box score, the referee's (s.stats, every man's line): with every whole snapshot, and with any
+//           written against one whose box score was different (2026-11-29, the box score during the game: before
+//           that only at the final. A device that doesn't read it mid-game just keeps it, as it did the final's)
 //   in (v 2) also { sk: the newest snapshot he has (-1: send a whole one), vk: the tick his screen draws the others at }
 export const WIRE = 2
 export const SEND_EVERY2 = 1
@@ -188,7 +191,7 @@ const patch = (base, d) => { const r = base.slice(); for (let j = 0; j + 1 < d.l
 // the referee: one tick's rows, kept to write the next ones against (q: the number of the last event by then)
 export function snapRows(s, q = 0) {
   const m = snapOf(s, [], null)
-  return { k: m.k, q, m, p: m.p, b: ballRow(m.b) }
+  return { k: m.k, q, m, p: m.p, b: ballRow(m.b), sj: JSON.stringify(s.stats) }
 }
 // the referee: this tick for one device. cur: snapRows(s) this tick; base: the rows of the snapshot he has (or null);
 // log: the events kept (each with its tick k); acks: as snapOf
@@ -209,7 +212,7 @@ export function snapOf2(s, cur, base, log, acks) {
     o.e = log.filter(e => e.sq > base.q)
   } else { o.p = cur.p; o.b = cur.b; o.e = log }
   o.a = acks
-  if (s.phase === 'over') o.st = s.stats
+  if (s.phase === 'over' || !base || (cur.sj != null && base.sj !== cur.sj)) o.st = s.stats
   return o
 }
 // the device: a snapshot as it comes (wire 1 or 2) into wire 1's shape (applySnap's), keeping its rows to read the
