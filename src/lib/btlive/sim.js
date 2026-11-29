@@ -319,6 +319,21 @@ export function shotWindow(s, p) {
   // his man bit on the fake: wide open (T.fakeOpen), past the usual most
   if (sh.open) sh.spec.win = Math.min(sh.spec.win * T.fakeOpen, (ref.jumpLike(sh.kind) || sh.kind === 'hook' ? T.winMax : T.winMaxL) * 1.5)
   sh.read = c < 0.2 ? 0 : c < 0.5 ? 1 : 2
+  // (the last few ticks' windows, for a release that comes in from a device: remoteQ)
+  ;(sh.wh ??= []).push(sh.spec.win); if (sh.wh.length > 12) sh.wh.shift()
+}
+// A release timed on his own device (online). His screen drew the defense a beat behind, so a closeout or a hand that
+// went up while he rose could be missing from the green he saw (owner 11-29: "it's hard to get stops online"). A green
+// is judged against the window halfway between his meter's and the referee's own as the shot went up (the referee's
+// a one-way trip back, when he let go: not a hand that only went up after the ball was gone). Old devices: his word.
+function remoteQ(s, p, inp) {
+  const q = clamp(inp.q, 0, 1), sh = p.shot
+  if (q < 1 || inp.qe == null || !inp.qw || !sh?.wh?.length) return q
+  const L = LAGS.get(s), back = L && L.rtt[p.i] > 0 ? Math.round(Math.min(150, L.rtt[p.i] / 2) * HZ / 1000) : 0
+  const refWin = sh.wh[Math.max(0, sh.wh.length - 1 - back)]
+  if (!(refWin < inp.qw)) return q
+  const win = (inp.qw + refWin) / 2
+  return inp.qe <= win ? 1 : Math.max(0, 1 - (inp.qe - win) / sh.spec.fall) * 0.98
 }
 // a shot straight off the check: 1 at the check, fading to 0 over T.checkRushS or at his first move
 const freshOf = (s, p) => (s.liveT == null || p.mvT > s.liveT ? 0 : clamp(1 - (s.tick - s.liveT) / rticks(T.checkRushS), 0, 1))
@@ -721,7 +736,7 @@ function act(s, p, inp) {
     if (inp.fake || inp.q === -1 || (!inp.pos && inp.q == null && !(now & B_SHOOT) && held < T.fakeMs)) { pumpFake(s, p); return }
     // a player on his own device: the shot goes when his device's quality arrives (it timed the meter); if it never
     // does, it goes late
-    if (inp.pos) { if (inp.q != null || held >= p.shot.spec.total + T.remoteWaitMs) release(s, p, inp.q != null ? clamp(inp.q, 0, 1) : meterQuality(p.shot.spec, held)); return }
+    if (inp.pos) { if (inp.q != null || held >= p.shot.spec.total + T.remoteWaitMs) release(s, p, inp.q != null ? remoteQ(s, p, inp) : meterQuality(p.shot.spec, held)); return }
     if (inp.q != null || !(now & B_SHOOT) || held >= p.shot.spec.total) release(s, p, inp.q != null ? clamp(inp.q, 0, 1) : meterQuality(p.shot.spec, held))
     return
   }

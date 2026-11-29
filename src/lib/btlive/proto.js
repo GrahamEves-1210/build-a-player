@@ -7,7 +7,7 @@
 //     hello  { v (3: wire 3, 2: wire 2, below; none: wire 1), vid, name, pos: 'guard'|'big', build, look: { photo, faceCenter }, mode: '1v1'|'2v2'|'koth', humans, cpus }
 //                                                              take a seat (or take it back). The first one in sets the
 //                                                              mode; humans (dev): start before every seat has a person
-//     in     { k, mx, my, x, y, vx, vy, h, n: [a, b, m, st, jp], d: [[x, y, sp?], ...], rel: { sn, q } | null, sk, vk }
+//     in     { k, mx, my, x, y, vx, vy, h, n: [a, b, m, st, jp], d: [[x, y, sp?], ...], rel: { sn, q, e?, w? } | null, sk, vk }
 //            (wire 2: d only while the flicks are fresh, rel only while there is one; sk, vk: see wire 2 below)
 //            (sp on a flick: the stick rolled round that way, the spin; q -1: SHOOT tapped, a pump fake)
 //            k: his own count of messages (old ones are dropped). mx/my: the stick. x..vy: where his device has him.
@@ -73,7 +73,7 @@ export function seatMsg(seat, m, now) {
     if (seat.d.length > MOVE_KEEP) seat.d.splice(0, seat.d.length - MOVE_KEEP)
   }
   // (q -1: SHOOT tapped, a pump fake)
-  if (m.rel && Number.isInteger(m.rel.sn) && m.rel.sn > seat.relDone) seat.rel = { sn: m.rel.sn, q: +m.rel.q === -1 ? -1 : num(m.rel.q, 0, 1) }
+  if (m.rel && Number.isInteger(m.rel.sn) && m.rel.sn > seat.relDone) seat.rel = { sn: m.rel.sn, q: +m.rel.q === -1 ? -1 : num(m.rel.q, 0, 1), e: Number.isFinite(+m.rel.e) && m.rel.e !== null ? num(m.rel.e, 0, 5000) : null, w: Number.isFinite(+m.rel.w) && m.rel.w !== null ? num(m.rel.w, 0, 1000) : null }
   return true
 }
 // The input for this tick. Every press makes its own edge (a press that came in while the button already showed as
@@ -103,7 +103,7 @@ export function seatInput(seat, s, i) {
   // his shot: the one that started with his latest A press goes with the quality his device timed
   if (p.act === 'gather') {
     if (seat.gatherSn == null) seat.gatherSn = seat.used[0]
-    if (seat.rel && seat.rel.sn === seat.gatherSn) { out.q = seat.rel.q; seat.relDone = seat.rel.sn; seat.rel = null }
+    if (seat.rel && seat.rel.sn === seat.gatherSn) { out.q = seat.rel.q; out.qe = seat.rel.e; out.qw = seat.rel.w; seat.relDone = seat.rel.sn; seat.rel = null }
     else if (seat.rel && seat.rel.sn < seat.gatherSn) seat.rel = null
   } else seat.gatherSn = null
   return out
@@ -267,5 +267,7 @@ export function cosApply(p, c, ticks = 0) {
 }
 
 // what a release looks like on the wire: just the quality (the meter ran on the device)
-export const relMsg = (sn, q) => ({ sn, q: Math.round(q * 1000) / 1000 })
+// (e, w: how far off the ideal he let go and the green window his meter had then, ms: the referee judges a green
+// against the hand that was in his face as it had it, too: sim.js remoteQ. Old devices send neither)
+export const relMsg = (sn, q, e = null, w = null) => ({ sn, q: Math.round(q * 1000) / 1000, ...(e != null && w != null ? { e: Math.round(e), w: Math.round(w) } : {}) })
 void T

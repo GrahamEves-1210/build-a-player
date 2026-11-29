@@ -300,7 +300,7 @@ export function createEngine({ setup, els, on, net = null }) {
     if (meter.gradeGood) { sfx('btgreen'); haptic('medium') } else { sfx('btrelease'); haptic('light') }
     if (online && NB.local?.act === 'gather') {
       // only the quality goes to the referee; he comes down here and now
-      NB.rel = relMsg(NB.local.sn, meter.q)
+      NB.rel = relMsg(NB.local.sn, meter.q, Math.abs(Math.max(T.minHoldMs, Math.min(meter.spec.total, held)) - meter.spec.ideal), meter.spec.win)
       NB.local = { act: 'follow', until: NB.lt + gticks(T.follow) }
       const p = s.players[me]; p.act = 'follow'; p.actT = 0; p.shot = null; meter.q = null
       sendNow()
@@ -338,7 +338,12 @@ export function createEngine({ setup, els, on, net = null }) {
       if (fl && !p.pick && !p.post) { moveInput(p, { x: fl[0], y: fl[1] }, NB.lt, fl[2] || 0); NB.lastMv = NB.lt }
       else moveQueued(p, NB.lt)
     }
-    if (NB.local?.act === 'gather') p.actT++
+    if (NB.local?.act === 'gather') {
+      p.actT++
+      // the green moves with the hand in his face as he rises (the referee and practice do the same: sim.js shotWindow);
+      // it was set once at the gather, so a closeout on him never shrank it online (owner 11-29)
+      if (p.shot === NB.local.shot && meter.on && !meter.grade) shotWindow(s, p)
+    }
     if (NB.local?.act === 'follow' && NB.lt >= NB.local.until) { NB.local = null; if (p.act === 'follow') p.act = 'free' }
     jmpApply(p)
     if (live && NB.wasLive) moveLocal(s, me, { mx: H.mx, my: H.my })
