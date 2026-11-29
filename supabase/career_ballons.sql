@@ -49,6 +49,7 @@ create trigger career_ballons_keep_best before update on public.career_ballons
 create index if not exists career_ballons_board_idx
   on public.career_ballons (ballons desc, seasons, updated_at);
 
+-- ── PART 2 (run on its own after part 1) ──
 -- Fill it from the soccer careers already saved (signed-in players' cloud copies; sandbox careers left out).
 -- Each row is checked before its seasons are read (some rows hold other saves), and a career saved in two rows
 -- counts once, at its best
@@ -56,7 +57,8 @@ with soc as (
   select c.user_id, left(coalesce(c.data->>'seed', c.sport), 40) as career, c.updated_at,
          case when jsonb_typeof(c.data->'seasons') = 'array' then c.data->'seasons' else '[]'::jsonb end as seasons
   from public.careers c
-  where c.data->>'sport' = 'soccer'
+  where c.sport in ('soccer', 'soccer#1', 'soccer#2')   -- the row key first: only soccer saves get opened
+    and c.data->>'sport' = 'soccer'
     and coalesce(c.data->>'sandbox', '') <> 'true'
 ), counted as (
   select user_id, career,
