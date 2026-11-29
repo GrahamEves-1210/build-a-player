@@ -18,7 +18,28 @@ const PROCESSED_SVG = (() => {
 })()
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
+
+// A chip's team colours: its own, else its team's (a build kept from before a chip carried them, or one put together
+// outside the spin, still dresses the figure in the team's colours instead of a blank white kit with black trim)
+const TEAM_COLORS = Object.fromEntries(NBA_TEAMS.map(t => [t.short, [t.color, t.color2]]))
+function kitColor(chip, n) {
+  if (!chip) return 'transparent'
+  const own = n === 1 ? chip.teamColor : chip.teamColor2
+  return own || TEAM_COLORS[chip.team]?.[n - 1] || 'transparent'
+}
 const DEFAULT_SKIN = '#c8956c'  // fallback if photo-extracted color missing
+
+// The neck stripe's inner edge in bucket-body.svg (the V the neck shows through) and how wide the back collar drawn
+// along it is: the head art behind the figure wears its own dark jersey, whose collar showed there as a black band
+const NECK_V_INNER = '438.5 25 439 34.5 441 40 444 46.5 446.5 51.5 451.5 57 456.5 62.5 462 66.5 468.5 71.5 473 75 477 72.5 486 65 492.5 59 498 52.5 502.5 45.5 506 40 507 35.5 507 25'
+const BACK_COLLAR_W = 16
+
+// a hex colour moved toward black (amt < 0) or white
+function shade(hex, amt) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return hex
+  const c = i => Math.min(255, Math.max(0, parseInt(hex.slice(i, i + 2), 16) + amt))
+  return `rgb(${c(1)},${c(3)},${c(5)})`
+}
 
 function lighten(hex, amt = 20) {
   if (!hex || hex === 'transparent') return 'transparent'
@@ -50,8 +71,8 @@ function setFill(html, id, fill, opacity = '') {
 
 // Exported for share card canvas rendering
 export function getBucketSVGMarkup(build, nickOf = null) {
-  const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
-  const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
+  const tc  = (s) => kitColor(build?.[s], 1)
+  const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
   const has = (s) => !!build?.[s]
 
@@ -137,8 +158,8 @@ export function getBucketSVGMarkup(build, nickOf = null) {
 }
 
 export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null }) {
-  const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
-  const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
+  const tc  = (s) => kitColor(build?.[s], 1)
+  const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
   const has = (s) => !!build?.[s]
 
@@ -321,6 +342,29 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
       )}
 
 
+
+      {/* Neck and armhole trim: the team-colour band edged in the second colour, the way a real NBA jersey's
+          binding is piped (the piping is a stroke clipped to the band, so only its inner edge shows). Inside the V,
+          the back of the collar in the band's colour, a shade darker, over the head art's own dark collar */}
+      {has('clutch') && tc('clutch') !== 'transparent' && (
+        <svg
+          viewBox={overlayViewBox}
+          preserveAspectRatio="xMidYMid meet"
+          style={{ ...overlayStyle, zIndex: 6 }}
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id="bk-backcollar-clip"><path d={`M${NECK_V_INNER}Z`} /></clipPath>
+            {stripePathDs.map((d, i) => d && <clipPath key={i} id={`bk-trim-clip-${i}`}><path d={d} /></clipPath>)}
+          </defs>
+          <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
+            strokeLinejoin="round" clipPath="url(#bk-backcollar-clip)" />
+          {tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
+            <path key={i} d={d} fill="none" stroke={tc2('clutch')} strokeWidth="3" strokeLinejoin="round"
+              clipPath={`url(#bk-trim-clip-${i})`} style={{ opacity: 0.85 }} />
+          ))}
+        </svg>
+      )}
 
       {/* Team name — outside screen-blend so team color shows on white jersey; kept below jersey number in z */}
       {has('clutch') && teamNick && (

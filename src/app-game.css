@@ -4676,7 +4676,9 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
    no longer gives up room to the ad rail: he stayed full size until the rail loaded, then the photo shrank mid-spin.
    The page under him already scrolls clear of the rail (game-page-scroll's padding) */
 html { --drop-chrome: 330px; }
-html.is-app { --drop-chrome: calc(352px + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+/* (the app's count runs to the bottom of Share Build: at 352 the scroll edge cut through the button on every phone,
+   which read as an empty orange outline on the big iPhones; the stage gives up those 16px instead) */
+html.is-app { --drop-chrome: calc(368px + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
 
 /* ── About, Privacy, Terms (components/LegalShell.jsx): an app screen that
    scrolls on its own, the sections as cards, jump links across the top ── */
@@ -4948,6 +4950,8 @@ html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-player-drop { gap: 5px; }
 /* Basketball build on the website: the stage keeps the app's height (the ad rail
    was squeezing it, and five cards a side piled up); the page scrolls a little more */
 [data-sport="bucket"] .game-layout.ag-drop .field-center, [data-sport="soccer"] .game-layout.ag-drop .field-center, [data-sport="baseball"] .game-layout.ag-drop .field-center { min-height: 500px !important; }
+/* in the app the stage follows the phone down to 460 (at 500 the 6.7"/6.9" iPhones' fold cut Share Build in half) */
+html.is-app:is([data-sport="bucket"], [data-sport="soccer"], [data-sport="baseball"]) .game-layout.ag-drop .field-center { min-height: 460px !important; }
 
 
 
