@@ -8705,20 +8705,13 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
 .crl-face > .cr-me-face img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ═══ SPORT WIPE: the sport switch (components/app/SportWipe.jsx) ═══════════
-   Subtle (owner 11-28): a 3px line in the new sport's colour draws along the top edge, the sport's ball (18px) riding
-   its tip, ~320ms, then the line fades. Transforms and opacity only; it never takes a tap or covers the page. */
-.sw { --sw-c: #62E29F; position: fixed; left: 0; right: 0; top: 0; height: 22px; z-index: 1044; pointer-events: none; overflow: hidden; contain: strict; }
+   Subtle (owner 11-28/29): a 3px line in the new sport's colour draws along the top edge, ~320ms, then fades (no ball). Transforms and opacity only; it never takes a tap or covers the page. */
+.sw { --sw-c: #62E29F; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 1044; pointer-events: none; overflow: hidden; contain: strict; }
 .sw--bucket { --sw-c: #f97316; }
 .sw--soccer { --sw-c: #e8e8e2; }
 .sw--baseball { --sw-c: #e03a4e; }
 .sw-line { position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: var(--sw-c); transform-origin: 0 50%; transform: scaleX(0);
   animation: sw-draw 320ms cubic-bezier(.3, .7, .3, 1) forwards, sw-fade 260ms ease-out 380ms forwards; }
-.sw-ball { position: absolute; left: 0; top: 2px; width: 18px; height: 18px; color: var(--sw-c); transform: translate3d(-24px, 0, 0);
-  animation: sw-ride 320ms cubic-bezier(.3, .7, .3, 1) forwards, sw-fade 200ms ease-out 320ms forwards; }
-.sw-ball-r { display: block; width: 100%; height: 100%; animation: sw-turn 320ms linear forwards; }
-.sw-ball svg { display: block; width: 100%; height: 100%; }
 @keyframes sw-draw { to { transform: scaleX(1); } }
-@keyframes sw-ride { to { transform: translate3d(calc(100vw - 18px), 0, 0); } }
-@keyframes sw-turn { to { transform: rotate(540deg); } }
 @keyframes sw-fade { to { opacity: 0; } }
 
