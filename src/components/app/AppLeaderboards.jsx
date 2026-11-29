@@ -23,7 +23,7 @@ const TIER_COLOR = { Rookie: '#9aa7a0', Starter: '#86ECBA', Pro: '#60a5fa', 'All
 // what gets a player onto a board they aren't on yet
 // the Cup's days left, today counted: it ends with Sunday
 const cupLeft = () => { const n = dayIndex(weekEnds()) - dayIndex(dayKey()) + 1; return n <= 1 ? 'LAST DAY' : `${n} DAYS LEFT` }
-const PLAY = { rating: ['PLAY ONLINE', 'online'], played: ['PLAY ONLINE', 'online'], bt: ['PLAY ONLINE', 'online'], bt1: ['PLAY ONLINE', 'online'], bt2: ['PLAY ONLINE', 'online'], bt3: ['PLAY ONLINE', 'online'], btk: ['PLAY ONLINE', 'online'], daily: ['PLAY DAILY PUZZLE', 'daily'], cup: ['PLAY DAILY PUZZLE', 'daily'], grid: ['PLAY DAILY GRID', 'salarycap'] }
+const PLAY = { rating: ['PLAY ONLINE', 'online'], played: ['PLAY ONLINE', 'online'], bt: ['PLAY ONLINE', 'online'], bt1: ['PLAY ONLINE', 'online'], bt2: ['PLAY ONLINE', 'online'], bt3: ['PLAY ONLINE', 'online'], btk: ['PLAY ONLINE', 'online'], daily: ['PLAY DAILY PUZZLE', 'daily'], cup: ['PLAY DAILY PUZZLE', 'daily'], grid: ['PLAY DAILY GRID', 'salarycap'], ballonDor: ['PLAY CAREER', 'career'] }
 // Football and Basketball, and Soccer once it's live (SOCCER_LIVE): the records' sports. The Daily Grid's are the ones with one
 const SPORTS = boardSports()
 const GRID_SPORTS = SPORTS.filter(s => hasGrid(s.id))
@@ -61,7 +61,8 @@ function SubTabs({ items, value, onPick, label }) {
 // Go play it. The Daily Grid belongs to a sport: the other sport's opens in its place (lib/sportSwitch.js)
 function goPlay(to, sport, boardSport) {
   const here = sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl'
-  if (to === 'salarycap' && boardSport !== here) goSport(boardSport === 'bucket' || boardSport === 'soccer' ? boardSport : 'nfl', { path: boardSport === 'bucket' ? '/bucket/salary' : boardSport === 'soccer' ? '/soccer/salary' : '/salary' })
+  if (to === 'career' && boardSport !== here) goSport(boardSport, { path: `/${boardSport}/career` })
+  else if (to === 'salarycap' && boardSport !== here) goSport(boardSport === 'bucket' || boardSport === 'soccer' ? boardSport : 'nfl', { path: boardSport === 'bucket' ? '/bucket/salary' : boardSport === 'soccer' ? '/soccer/salary' : '/salary' })
   else nav(to)
 }
 
