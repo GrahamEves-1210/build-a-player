@@ -1,6 +1,9 @@
 import svgRaw from '../assets/bucket-body.svg?raw'
 import { NBA_TEAMS } from '../data/nba-teams'
 import { APP_ART } from '../lib/platform'
+// ── KIT STYLE TRIAL (dev only, ?kit=a / ?kit=b): see lib/bucketKit.js + bucketKitStyles.jsx
+import { kitStyle as kitStyleFromUrl } from '../lib/bucketKit'
+import { BucketKitLayer, clearBaseTrim } from './bucketKitStyles'
 
 // (the app's jersey reads the city, the way a road jersey does: the nickname is the league's trademark, lib/appTerms.js)
 const TEAM_NICKNAME = Object.fromEntries(
@@ -171,7 +174,7 @@ export function getBucketSVGMarkup(build, nickOf = null) {
   return svg
 }
 
-export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null }) {
+export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null, kitStyle: kitStyleProp }) {
   const tc  = (s) => kitColor(build?.[s], 1)
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
@@ -284,7 +287,10 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
     }
   }
 
-  if (has('speed')) svg = addStroke(svg, 'shorts', '#f2f2f2')
+  // ── KIT STYLE TRIAL: the figure's own trim goes white; BucketKitLayer draws the trial trim + lettering
+  const kit = kitStyleProp !== undefined ? kitStyleProp : kitStyleFromUrl()
+  if (kit) svg = clearBaseTrim(svg, has('clutch'), has('speed'))
+  else if (has('speed')) svg = addStroke(svg, 'shorts', '#f2f2f2')
 
   const hlChip   = build?.['clutch']
   const teamNick = hlChip ? (nickOf?.(hlChip) ?? TEAM_NICKNAME[hlChip.team] ?? hlChip.jerseyWord ?? hlChip.team) : null
@@ -365,7 +371,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
       {/* Neck and armhole trim: the team-colour band edged in the second colour, the way a real NBA jersey's
           binding is piped (the piping is a stroke clipped to the band, so only its inner edge shows). Inside the V,
           the back of the collar in the band's colour, a shade darker, over the head art's own dark collar */}
-      {has('clutch') && tc('clutch') !== 'transparent' && (
+      {!kit && has('clutch') && tc('clutch') !== 'transparent' && (
         <svg
           viewBox={overlayViewBox}
           preserveAspectRatio="xMidYMid meet"
@@ -385,9 +391,11 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
           ))}
         </svg>
       )}
+      {/* KIT STYLE TRIAL */}
+      {kit ? <BucketKitLayer style={kit} build={build} teamNick={teamNick} jerseyNum={jerseyNum} nameSize={teamNameFontSize} nameSpacing={teamNameLetterSpacing} viewBox={overlayViewBox} /> : null}
 
       {/* Team name — outside screen-blend so team color shows on white jersey; kept below jersey number in z */}
-      {has('clutch') && teamNick && (
+      {!kit && has('clutch') && teamNick && (
         <svg
           viewBox={overlayViewBox}
           preserveAspectRatio="xMidYMid meet"
@@ -410,7 +418,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
       )}
 
       {/* Jersey number — outside screen-blend so team color shows on white jersey */}
-      {has('clutch') && jerseyNum != null && (
+      {!kit && has('clutch') && jerseyNum != null && (
         <svg
           viewBox={overlayViewBox}
           preserveAspectRatio="xMidYMid meet"
