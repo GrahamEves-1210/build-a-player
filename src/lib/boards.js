@@ -603,14 +603,23 @@ async function cupBoard(ctx) {
 
 // Blacktop, from the games the live server books (bots never count). Wins first, then fewest losses;
 // a forfeit is a loss. All of it is one read, sliced by mode.
-const blacktopRows = () => memo('raw-blacktop', async () => {
-  const { data } = await read(() => supabase.from('vs_results').select('user_id,username,result,match_type').in('match_type', ['1v1', '2v2', '3v3', 'koth']).limit(10000))
-  return data ?? []
+// (each mode read whole, a page at a time: one read of all of them stopped at 10,000 rows, the oldest, so King of the
+// Hill, the newest, never showed and the totals were short. Owner 11-29: "koth isn't being tracked in ranks")
+const BT_MODES = ['1v1', '2v2', '3v3', 'koth'], BT_PAGE = 10000
+const blacktopRows = mode => memo(`raw-blacktop|${mode}`, async () => {
+  const out = []
+  for (let from = 0; from < 500000; from += BT_PAGE) {
+    const { data } = await read(() => supabase.from('vs_results').select('user_id,username,result').eq('match_type', mode).order('id', { ascending: true }).range(from, from + BT_PAGE - 1))
+    out.push(...(data ?? []))
+    if (!data || data.length < BT_PAGE) break
+  }
+  return out
 })
 async function blacktopBoard(ctx, mode) {
   const by = new Map()
-  for (const r of await blacktopRows()) {
-    if (!r.user_id || (mode && r.match_type !== mode)) continue
+  const rows = (await Promise.all((mode ? [mode] : BT_MODES).map(blacktopRows))).flat()
+  for (const r of rows) {
+    if (!r.user_id) continue
     const o = by.get(r.user_id) ?? { uid: r.user_id, name: r.username, w: 0, l: 0 }
     if (r.result === 'win') o.w++; else o.l++
     by.set(r.user_id, o)
