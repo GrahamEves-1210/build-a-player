@@ -775,6 +775,8 @@ function onSeason(e) {
     if (tags.includes('boot')) st.soccerBoots = (st.soccerBoots ?? 0) + 1
     if (tags.includes('bdor') || tags.includes('gball')) st.soccerBallons = (st.soccerBallons ?? 0) + 1
     if (d.champion && d.mode === 'all-time') st.worldCups = (st.worldCups ?? 0) + 1
+    // (a Champions League title: the Trophy Case counts soccer's titles from here when the database holds fewer)
+    if (d.champion && d.mode === 'classic') st.soccerUcl = (st.soccerUcl ?? 0) + 1
   }
   // baseball's (BaseballApp sends its awards as tags, lib/baseballAwards.js; ref: the season itself): the achievements count these
   if (d.sport === 'baseball' && !d.sandbox) {
