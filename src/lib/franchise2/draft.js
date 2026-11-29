@@ -99,12 +99,22 @@ const NUM_RANGE = { qb: [[1, 19]], rb: [[0, 9], [20, 39]], wr: [[0, 19], [80, 89
 // a first round about a third SEC and a quarter Big Ten, a top ten almost never from a Group of Five school, while the
 // late rounds spread across the whole of FBS. g: 0 for a camp body, 1 for a top-ten talent.
 const BLUE_BLOODS = new Set(['ALA', 'UGA', 'OSU', 'TEX', 'LSU', 'MICH', 'USC', 'ORE', 'CLEM', 'NDAM', 'PSU', 'FSU', 'MIA', 'OKLA', 'TENN', 'TAMU', 'FLA', 'AUB'])
-const confW = (conf, g) => (conf === 'sec' ? 1.1 + 0.3 * g : conf === 'bigten' ? 1.05 + 0.3 * g : ['acc', 'big12', 'ind'].includes(conf) ? 1 : 1.15 * (1 - 0.86 * g))
+// (2026-11-29, player feedback "all the prospects are from LSU and Georgia": the late rounds now lean less on the
+// powers, so a class has a Group of Five school's share a real draft has (about one man in six, the FCS's men folded
+// in), and no school sends more than a real draft's most, about 13 of 257: a pick past that is drawn again)
+const confW = (conf, g) => (conf === 'sec' ? 1.1 + 0.3 * g : conf === 'bigten' ? 1.05 + 0.3 * g : ['acc', 'big12', 'ind'].includes(conf) ? 1 : 1.6 * (1 - 0.88 * g))
 const SCHOOL_W = Array.from({ length: 11 }, (_, k) => {
   const g = k / 10
-  return CFB_TEAMS.map(t => Math.pow(Math.max(1, t.ovr ?? 4) + (BLUE_BLOODS.has(t.short) ? 2.5 : 0), 1.1 + 2.2 * g) * confW(t.conf, g))
+  return CFB_TEAMS.map(t => Math.pow(Math.max(1, t.ovr ?? 4) + (BLUE_BLOODS.has(t.short) ? 2.5 : 0), 0.9 + 2.3 * g) * confW(t.conf, g))
 })
-const schoolFor = (R, pk) => CFB_TEAMS[R.wpick(SCHOOL_W[Math.round(clamp(0, 1, (pk - 70) / 15) * 10)])].short
+const SCHOOL_MAX = 13
+const schoolFor = (R, pk, cols) => {
+  const W = SCHOOL_W[Math.round(clamp(0, 1, (pk - 70) / 15) * 10)]
+  let c
+  for (let t = 0; t < 6; t++) { c = CFB_TEAMS[R.wpick(W)].short; if (!cols || (cols.get(c) ?? 0) < SCHOOL_MAX) break }
+  cols?.set(c, (cols.get(c) ?? 0) + 1)
+  return c
+}
 
 export function makeClass(F) {
   const R = rngOf(`${F.seed}-${F.year}-class`)
@@ -112,7 +122,7 @@ export function makeClass(F) {
   let id = 1
   const q = clamp(-2, 2, R.n())   // the class's strength at the top (some years are deep in stars, some thin)
   // (names: none twice in the class or already in the league, and the surnames spread: names.js)
-  const nm = { taken: new Set(SHORTS.flatMap(s => F.teams?.[s]?.r.map(p => p.n) ?? [])   /* (Career's class has no teams: F.teams?) */), surn: new Map() }
+  const nm = { taken: new Set(SHORTS.flatMap(s => F.teams?.[s]?.r.map(p => p.n) ?? [])   /* (Career's class has no teams: F.teams?) */), surn: new Map(), cols: new Map() }
   for (const [pos, n] of Object.entries(CLASS_MIX)) for (let k = 0; k < n; k++) out.push(makeProspect(F, R, pos, id++, q, nm))
   F.dc = out
   F.board = []
@@ -167,7 +177,7 @@ function makeProspect(F, R, pos, id, q = 0, nm = {}) {
   const ht = clamp(h0 - 5, h0 + 5, Math.round(h0 + (size - 5) * 0.35 + R.n() * 1.3))
   const ranges = NUM_RANGE[pos]
   const [lo, hi] = ranges[R.int(0, ranges.length - 1)]
-  const col = schoolFor(R, pk)   // (a hidden gem: his pk is still a backup's here, so is his school)
+  const col = schoolFor(R, pk, nm.cols)   // (a hidden gem: his pk is still a backup's here, so is his school)
   const cl = ag <= 20 ? 0 : ag === 21 ? (R.u() < 0.7 ? 1 : 2) : ag === 22 ? (R.u() < 0.6 ? 3 : 2) : 4   // RS-SO, JR, RS-JR, SR, RS-SR
   return { i: id, n: fakeName(R, s ?? pos, nm), p: pos, ...(s && { s }), ag, o, pk, col, ht, wt, nu: R.int(lo, hi), a: enc(a), k: '0'.repeat(T.length), kc: 0, ch, z, sv: 0, cl, ...(hb && { pk: pk + hb, hb }) }
 }
@@ -273,32 +283,42 @@ export function proDay(F, col) {
 }
 
 // ── Saturdays: the college slate ─────────────────────────────────────────────
-// Each week three college games worth a scout's trip (the schools with the most prospects, conference games in the
-// regular season); the playoffs' weeks have the Senior Bowl. One trip a week.
+// Each week three college games worth a scout's trip (conference games in the regular season, then rivalry week, the
+// title games, the bowls and the Playoff); the playoffs' weeks have the Senior Bowl. One trip a week.
+// (2026-11-29, player feedback: the slate was always the schools with the most prospects, so the same two powers were
+// on it every week. Now it follows the college season the way a scouting calendar does: the week's games are drawn
+// from every school with prospects, the more prospects in a game the likelier, a school on last week's slate isn't on
+// this one, and one that's been on a lot sits back for the others. A school's bye week stays.)
 const schoolsWith = F => { const m = new Map(); for (const x of F.dc) if (x.col && x.b == null) m.set(x.col, (m.get(x.col) ?? 0) + 1); return m }
 const byeOf = col => 2 + (Math.abs(strHash(col)) % 11)
 export const collegeWeek = F => (F.phase === 'season' ? F.wk + 1 : null)
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`)
-// one week's games worth the trip: the schools with the most prospects, each against a conference rival (anyone
-// strong after the conference title games) it hasn't played yet this season. Title week pairs the conference's two
-// best, a rematch or not, and a school plays one bowl (weeks 15 and 16).
-function weekPairs(F, counts, cw, met, bowled) {
-  const R = rngOf(`${F.seed}-${F.year}-slate-${cw}`)
-  const pool = [...counts.entries()].filter(([c, n]) => n >= 2 && (cw > 13 || byeOf(c) !== cw)).map(([c, n]) => ({ c, n: n + R.u() * 3, conf: CFB_TEAM_BY_SHORT[c]?.conf })).sort((a, b) => b.n - a.n)
+// one week's games worth the trip: schools drawn by how many prospects they have (and how often they've been on the
+// slate already), each against a conference rival (anyone after the title games) it hasn't played yet this season.
+// Title week pairs a conference's two best, a rematch or not; a school plays one bowl (weeks 15 and 16).
+// hist: school -> [the last week it was on the slate, how many weeks it has been]
+function weekPairs(F, counts, cw, met, bowled, hist) {
+  const R = rngOf(`${F.seed}-${F.year}-slate2-${cw}`)
+  const title = cw === 14, bowl = cw === 15 || cw === 16
+  const rested = c => !title && hist.get(c)?.[0] === cw - 1
+  const pool = [...counts.entries()].filter(([c, n]) => n >= 2 && (cw > 13 || byeOf(c) !== cw) && !rested(c) && !(bowl && bowled.has(c)))
+    .map(([c, n]) => ({ c, n, conf: CFB_TEAM_BY_SHORT[c]?.conf, w: Math.pow(n, 1.35) / (1 + 1.6 * (hist.get(c)?.[1] ?? 0)) }))
+    .filter(t => !title || (t.conf && t.conf !== 'ind'))   // (an independent has no title game)
   const out = [], used = new Set()
   const many = cw >= 15 ? 2 : 3
-  for (const t of pool) {
-    if (out.length >= many) break
-    if (used.has(t.c)) continue
-    const bowl = cw === 15 || cw === 16
-    if (bowl && bowled.has(t.c)) continue
-    const opp = pool.filter(o => !used.has(o.c) && o.c !== t.c && (cw === 14 || !met.has(pairKey(t.c, o.c))) && !(bowl && bowled.has(o.c)) && (cw > 14 || o.conf === t.conf))
-    const o = opp.length ? opp[cw === 14 ? 0 : Math.min(opp.length - 1, R.int(0, 2))] : null
-    if (!o) continue
+  for (let tries = 0; out.length < many && tries < 12; tries++) {
+    const left = pool.filter(t => !used.has(t.c) && !(title && out.some(([h]) => CFB_TEAM_BY_SHORT[h]?.conf === t.conf)))   // (one title game a conference)
+    if (!left.length) break
+    // title week: a conference's two best meet (the best still free first); otherwise a draw
+    const t = title ? left.sort((x, y) => y.n - x.n)[0] : left[R.wpick(left.map(x => x.w))]
+    const opp = left.filter(o => o.c !== t.c && (title || !met.has(pairKey(t.c, o.c))) && (cw > 14 || o.conf === t.conf))
+    if (!opp.length) { used.add(t.c); continue }
+    const o = title ? opp.sort((x, y) => y.n - x.n)[0] : opp[R.wpick(opp.map(x => x.w + 0.5))]
     used.add(t.c); used.add(o.c)
     if (bowl) { bowled.add(t.c); bowled.add(o.c) }
     out.push(R.u() < 0.5 ? [t.c, o.c] : [o.c, t.c])
   }
+  for (const g of out) for (const c of g) hist.set(c, [cw, (hist.get(c)?.[1] ?? 0) + 1])
   return out
 }
 export function slateOf(F) {
@@ -312,10 +332,10 @@ export function slateOf(F) {
   const label = cw <= 12 ? `WEEK ${cw}` : cw === 13 ? 'RIVALRY WEEK' : cw === 14 ? 'CONFERENCE TITLES' : cw <= 16 ? 'BOWL SEASON' : 'COLLEGE FOOTBALL PLAYOFF'
   const counts = schoolsWith(F)
   // two schools meet once a season: the weeks before this one are dealt again (same seeds) so their games are known
-  const met = new Set(), bowled = new Set()
+  const met = new Set(), bowled = new Set(), hist = new Map()
   let pairs = []
   for (let w = 1; w <= cw; w++) {
-    pairs = weekPairs(F, counts, w, met, bowled)
+    pairs = weekPairs(F, counts, w, met, bowled, hist)
     for (const [h, a] of pairs) met.add(pairKey(h, a))
   }
   const games = pairs.map(([h, a]) => ({ k: 'g', h, a, xs: F.dc.filter(x => x.col === h || x.col === a).map(x => x.i) }))
