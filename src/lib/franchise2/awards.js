@@ -37,6 +37,8 @@ export function statLine(p, t = {}) {
 }
 // the three numbers a career line keeps, by position
 export const CAREER_KEYS = { qb: ['py', 'ptd', 'int'], rb: ['ry', 'rtd', 'ryd'], wr: ['rc', 'ryd', 'rctd'], te: ['rc', 'ryd', 'rctd'], ol: ['sa', 'pnk', 'sn'], dl: ['sck', 'tfl', 'tk'], lb: ['tk', 'sck', 'dint'], db: ['dint', 'pbu', 'tk'], k: ['fgm', 'fga', 'lg'] }
+// the franchise's one-season records at a spot: key, stat, who counts (lib/franchise2 players: p.p the group, p.s the spot)
+export const SPOT_RECS = [['sck-dt', 'sck', p => p.p === 'dl' && p.s === 'dt'], ['sck-lb', 'sck', p => p.p === 'lb'], ['dint-cb', 'dint', p => p.p === 'db' && p.s !== 's'], ['dint-s', 'dint', p => p.p === 'db' && p.s === 's']]
 export const CAREER_LABEL = { py: 'YDS', ptd: 'TD', int: 'INT', ry: 'YDS', rtd: 'TD', ryd: 'REC YDS', rc: 'REC', rctd: 'TD', sa: 'SACKS ALLOWED', pnk: 'PANCAKES', sn: 'SNAPS', sck: 'SACKS', tfl: 'TFL', tk: 'TKL', dint: 'INT', pbu: 'PD', fgm: 'FG', fga: 'FGA', lg: 'LONG' }
 
 // ── The voting ───────────────────────────────────────────────────────────────
@@ -225,6 +227,13 @@ export function closeSeason(F) {
   F.frec = F.frec ?? {}
   for (const k of ['py', 'ptd', 'ry', 'ryd', 'rc', 'sck', 'dint', 'tk', 'fgm']) for (const p of t.r) {
     const v = tot[String(p.i)]?.[k] ?? 0
+    if (v > 0 && v > (F.frec[k]?.[0] ?? 0)) F.frec[k] = [v, p.n, F.year]
+  }
+  // and the defense's by spot, the way the record book keeps them (an edge rusher holds the sack mark, so a tackle and
+  // a linebacker have their own; a corner and a safety each have an interception mark)
+  for (const [k, stat, at] of SPOT_RECS) for (const p of t.r) {
+    if (!at(p)) continue
+    const v = tot[String(p.i)]?.[stat] ?? 0
     if (v > 0 && v > (F.frec[k]?.[0] ?? 0)) F.frec[k] = [v, p.n, F.year]
   }
   // each build's season on his career

@@ -9,7 +9,7 @@
 // Along the way it spots milestones and records and writes the headlines.
 
 import { seeded } from './rng'
-import { MILESTONES, RECORDS, headlineFor } from './seasonFacts'
+import { MILESTONES, RECORDS, headlineFor, recordsFor, recSpot } from './seasonFacts'
 import { pickScenario, INJURY_CARDS, hasLife } from './scenarios'
 import { kTotals } from './kicks'
 
@@ -455,8 +455,8 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
   // ── Milestones, records, headlines (called as games reveal) ───────────────
   const mdefs = [...(MILESTONES[sport]?.common ?? []), ...(MILESTONES[sport]?.[pos] ?? [])]
   // the record book: the league's marks, or a career's own where it already broke them
-  // (soccer's are by league: the Premier League's mark is the Premier League's)
-  const recs = (RECORDS[sport]?.[pos] ?? []).filter(rec => !rec.lg || rec.lg === team?.league).map(rec => (recordBook?.[rec.id] && recordBook[rec.id].value > rec.value ? { ...rec, value: recordBook[rec.id].value, holder: recordBook[rec.id].holder } : rec))
+  // (soccer's are by league: the Premier League's mark is the Premier League's; a defender's, by his spot as well)
+  const recs = recordsFor(sport, pos, recSpot(pos, build)).filter(rec => !rec.lg || rec.lg === team?.league).map(rec => (recordBook?.[rec.id] && recordBook[rec.id].value > rec.value ? { ...rec, value: recordBook[rec.id].value, holder: recordBook[rec.id].holder } : rec))
   D.observe = k => {
     const ctx = D.ctxAt(k)
     const fresh = []

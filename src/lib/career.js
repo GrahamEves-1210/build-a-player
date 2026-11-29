@@ -64,7 +64,7 @@ import { LB_LEGENDS } from '../data/lb-legends'
 import { NBA_ALLTIME_GUARD_PLAYERS } from '../data/nba-guard-legends'
 import { NBA_ALLTIME_BIG_PLAYERS } from '../data/nba-big-legends'
 import { RESUMES } from '../data/legacy-resumes'
-import { RECORDS } from './seasonFacts'
+import { RECORDS, recordsFor, recSpot } from './seasonFacts'
 import { seasonRaw } from './careerStats'
 import { HOOP_SPOTS, hoopSpotsOf, leanSpot } from './hoopSpot'
 
@@ -2621,15 +2621,26 @@ function lifeView(c, k, game = null) {
 // The career records at his position and where he stands against each: his total, the mark and who set it (the
 // Career's totals card lists them under the all-time list)
 export function careerRecordsFor(c) {
-  const recs = (RECORDS[c.sport]?.[c.pos] ?? []).filter(x => x.career)
+  const recs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.career)
   if (!recs.length) return []
   const t = careerTotals(c)
   return recs.map(x => { const mine = x.career(t) ?? 0; return { id: x.id, label: x.label, value: x.value, holder: x.holder, mine, broke: mine > x.value } })
 }
+// The season records at his position and spot (the ones a booked season can be read against: a defender's, the
+// `season` readers in seasonFacts.js RECORDS), each with his best year: a DT sees the league's sack mark and the
+// tackles' own, a safety the league's interceptions and the safeties'. One he has passed is his.
+export function seasonRecordsFor(c) {
+  const recs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.season)
+  if (!recs.length) return []
+  return recs.map(x => {
+    const best = (c.seasons ?? []).reduce((b, s) => { const v = x.season(s.stats ?? {}) ?? 0; return v > b.v ? { v, season: s.season } : b }, { v: 0, season: null })
+    return { id: x.id, label: x.label, value: x.value, holder: x.holder, mine: best.v, season: best.season, broke: best.v > x.value }
+  })
+}
 // The career records he hasn't passed yet (seasonFacts.js RECORDS, the `career` ones with a `live` reading), each
 // with his total coming into this season: the season director calls one the week he goes by it.
 function careerMarksFor(c) {
-  const recs = (RECORDS[c.sport]?.[c.pos] ?? []).filter(x => x.career && x.live)
+  const recs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.career && x.live)
   if (!recs.length) return null
   const t = careerTotals(c), held = new Set((c.seasons ?? []).flatMap(s => s.records ?? []))
   return recs.filter(x => !held.has(x.label)).map(x => ({ id: x.id, label: x.label, value: x.value, holder: x.holder, live: x.live, before: x.career(t) ?? 0 }))
@@ -3528,7 +3539,7 @@ export function bookSeason(c) {
   if (asw) s.asw = asw
   if (bw) s.bye = { wk: bw.wk, pick: bw.done?.pick ?? null, ...(bw.done?.gain ? { gain: bw.done.gain } : {}), ...(bw.done?.pick === 'rest' ? { dur: r10((bw.done.to ?? 0) - (bw.done.from ?? 0)) } : {}) }
   // the career records (a lineman's: Pro Bowls, All-Pros, starts): set the season he passes the mark
-  const careerRecs = (RECORDS[c.sport]?.[c.pos] ?? []).filter(x => x.career)
+  const careerRecs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.career)
   if (careerRecs.length) {
     const tt = careerTotals({ ...c, seasons: [...c.seasons, s] })
     for (const x of careerRecs) if ((x.career(tt) ?? 0) > x.value && !s.records.includes(x.label) && !c.seasons.some(p => (p.records ?? []).includes(x.label))) s.records = [...s.records, x.label]

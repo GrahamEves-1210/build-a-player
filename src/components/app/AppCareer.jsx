@@ -8,7 +8,7 @@ import {
   startSeason, resumeSeason, advanceWeek, chooseMoment, resolveInjury, hotHand, canHotHand, hotHandOn, hotGames, finishRegular, playoffRound, bookSeason, recordCombine, skipCombine, spendDev, demandTrade, TRADE_ODDS, nextSeason,
   OFF_STEPS, offStep, campDrill, CAMP_LEGACY, dbSpot, dlSpot, dlSpotLabel, olSpot, OL_SPOT_NAME, combinePos, lineup, depthChart, gradeOf, gradeOfOvr, ovrGradeVal, SPORT, sportOf,
   openTalks, ask, closeTalks, acceptTalks, ASKS, askOdds, leverageOf, canPushMoney,
-  retire, canRetire, mustRetire, careerTotals, legacyOf, ALL_TIME, STAT_LABEL, HEADLINE_STATS, EXTRA_STATS, AWARD_NAME, awardWord, careerRecordsFor, MAX_SEASONS, retireReason, goalsFor, stockText, pickText, loadSlots, maxedTrait, trainWindow, ladderNote, specialtyNote, specialtyOf, GOAL_POINT_AT, canUpgrade, upgradeCost, trainable, vetWork, bodyWork, canBodyWork, bodyCost, bodyMaxed, BODY_MAX, upgradeBlock, legacyExtras,
+  retire, canRetire, mustRetire, careerTotals, legacyOf, ALL_TIME, STAT_LABEL, HEADLINE_STATS, EXTRA_STATS, AWARD_NAME, awardWord, careerRecordsFor, seasonRecordsFor, MAX_SEASONS, retireReason, goalsFor, stockText, pickText, loadSlots, maxedTrait, trainWindow, ladderNote, specialtyNote, specialtyOf, GOAL_POINT_AT, canUpgrade, upgradeCost, trainable, vetWork, bodyWork, canBodyWork, bodyCost, bodyMaxed, BODY_MAX, upgradeBlock, legacyExtras,
   compsFor, seasonScore, unretire, canUnretire, comebackYear, COMEBACK_SEASONS, inTeamColors, captainOf, roundOdds, playoffGame, playoffPlan, cardOdds, gameCast,
   jerseyOf, numberRule, takenNumbers, numberClash, canChangeNumber, setNumber,
   GAMES_MODES, gamesMode, setGamesMode, legacyTiers, ensureSport, sportReady, careerBody, bodyText,
@@ -1811,23 +1811,34 @@ function RankList({ c, L }) {
     </div>
   )
 }
-// The career records at his position: his total against the mark and the man who set it. One he has passed is his.
+// The records at his position and spot: a defender's season marks first (his best year against the league's mark
+// and his spot's own: a DT's sacks, a safety's interceptions), then the career marks, his total against each. One he
+// has passed is his.
+const recRow = (x, label) => (
+  <span key={x.id} className={`cr-rank-row cr-rec-row${x.broke ? ' is-you' : ''}`}>
+    <b>{label}<small>{x.broke ? `Was ${x.holder.split(',')[0]}'s` : x.holder}</small></b>
+    <em>{fmt(x.mine)}</em>
+    <em className="cr-rec-mark">{fmt(x.value)}</em>
+  </span>
+)
 function RecordChase({ c }) {
-  const recs = careerRecordsFor(c)
-  if (!recs.length) return null
+  const recs = careerRecordsFor(c), seas = seasonRecordsFor(c)
+  if (!recs.length && !seas.length) return null
   return (
-    <div className="cr-rank cr-recs">
-      <div className="cr-rank-head"><span className="ag-eyebrow">CAREER RECORDS</span><small>{c.name.toUpperCase()} · THE RECORD</small></div>
-      <div className="cr-rank-list">
-        {recs.map(x => (
-          <span key={x.id} className={`cr-rank-row cr-rec-row${x.broke ? ' is-you' : ''}`}>
-            <b>{x.label.replace(/^Career /, '').replace(/^./, ch => ch.toUpperCase())}<small>{x.broke ? `Was ${x.holder.split(',')[0]}'s` : x.holder}</small></b>
-            <em>{fmt(x.mine)}</em>
-            <em className="cr-rec-mark">{fmt(x.value)}</em>
-          </span>
-        ))}
-      </div>
-    </div>
+    <>
+      {seas.length > 0 && (
+        <div className="cr-rank cr-recs">
+          <div className="cr-rank-head"><span className="ag-eyebrow">SEASON RECORDS</span><small>{c.name.toUpperCase()}'S BEST · THE RECORD</small></div>
+          <div className="cr-rank-list">{seas.map(x => recRow(x, x.label))}</div>
+        </div>
+      )}
+      {recs.length > 0 && (
+        <div className="cr-rank cr-recs">
+          <div className="cr-rank-head"><span className="ag-eyebrow">CAREER RECORDS</span><small>{c.name.toUpperCase()} · THE RECORD</small></div>
+          <div className="cr-rank-list">{recs.map(x => recRow(x, x.label.replace(/^Career /, '').replace(/^./, ch => ch.toUpperCase())))}</div>
+        </div>
+      )}
+    </>
   )
 }
 // Every season, one row each and the career under them, like a player page on ESPN
