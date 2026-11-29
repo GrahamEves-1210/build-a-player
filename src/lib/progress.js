@@ -1119,7 +1119,6 @@ export function initProgress() {
   watchCoinReturn()
   watchPassReturn()
   window.addEventListener('bap:season', onSeason)
-  window.addEventListener('bap:feedback-sent', () => claimFeedbackCoins())
   window.addEventListener('bap:spin', onSpin)
   window.addEventListener('bap:xp', onXp)
   window.addEventListener('bap:blacktop', onBlacktop)
@@ -1298,15 +1297,6 @@ export function claimAdCoins() {
   return AD_COINS
 }
 
-// Send feedback: one-time coins the first time a message goes through
-export const FEEDBACK_COINS = 150
-export function claimFeedbackCoins() {
-  if (S.feedbackPaid || !walletOpen()) return 0
-  S.feedbackPaid = true
-  earn(FEEDBACK_COINS, 'Thanks for the feedback')
-  emit()
-  return FEEDBACK_COINS
-}
 
 export function claimFreeCoins() {
   if (S.shopFree === dayKey() || !walletOpen()) return 0

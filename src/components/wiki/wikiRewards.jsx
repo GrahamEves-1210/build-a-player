@@ -1,7 +1,7 @@
 import { Link, useMod, Loading, andList, word, Word, n0, usd, third } from './wikiBits'
 import {
   XP, COINS, STREAK_REWARDS, LOGIN_XP, POTD_COINS, CUP_COINS, COMPETE_REWARDS, BOOSTS, RARITIES, FREEZE_PRICE, FREEZE_MAX,
-  SEASONS_FULL_XP, TITLE_LEVELS, setReward, DISCORD_COINS, FEEDBACK_COINS, AD_COINS, AD_MAX,
+  SEASONS_FULL_XP, TITLE_LEVELS, setReward, DISCORD_COINS, AD_COINS, AD_MAX,
 } from '../../lib/progress'
 import { TIER_XP, TIERS, PASS_PRICE, PASS_COINS, SEASONS as PASS_SEASONS, CLAIM_DAYS, passValue } from '../../lib/pass'
 import { SLOTS, RARITY, ITEMS, forSale } from '../../lib/cosmetics'
@@ -60,7 +60,7 @@ export function RewardsPage({ go }) {
       <ul>
         <li><b>Games.</b> Seasons (table above), Trait Auction places ({Object.entries(COMPETE_REWARDS).map(([p, [, c]]) => `${place(p - 1)} ${c}`).join(', ')}) and Blacktop.</li>
         <li><b>The free daily drop</b> in the Shop: {COINS.free} coins ({COINS.freePro} with BAP Pro).</li>
-        <li><b>Once only:</b> {n0(DISCORD_COINS)} for joining the Discord, {n0(FEEDBACK_COINS)} for sending feedback.</li>
+        <li><b>Once only:</b> {n0(DISCORD_COINS)} for joining the Discord.</li>
         {REWARDED_ON && <li><b>Videos</b> in the app: {AD_COINS} coins each, {word(AD_MAX)} a day.</li>}
         <li><b>Also:</b> card sets, achievements, the Builder Pass, Players of the Day and the Weekly Cup.</li>
         <li><b>Coin packs</b> can be bought with real money: {andList(COIN_PACKS.map(p => `${n0(p.coins)} for $${p.usd}`))}.</li>

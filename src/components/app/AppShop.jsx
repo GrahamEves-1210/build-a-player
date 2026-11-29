@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useProgress, buy, equip, owns, priceOf, lockReason, dealsFor, claimFreeCoins, msToReset, isPro, COINS, achStats, walletOpen, hasDiscord, claimDiscordCoins, DISCORD_COINS, FEEDBACK_COINS, AD_COINS, AD_MAX, adsLeft, claimAdCoins, BOOSTS, buyBoost, buyFreeze, startBoost, boostLeftMs, TIMED, FREEZE_PRICE, FREEZE_MAX } from '../../lib/progress'
+import { useProgress, buy, equip, owns, priceOf, lockReason, dealsFor, claimFreeCoins, msToReset, isPro, COINS, achStats, walletOpen, hasDiscord, claimDiscordCoins, DISCORD_COINS, AD_COINS, AD_MAX, adsLeft, claimAdCoins, BOOSTS, buyBoost, buyFreeze, startBoost, boostLeftMs, TIMED, FREEZE_PRICE, FREEZE_MAX } from '../../lib/progress'
 import { openCheckout } from '../../lib/webCheckout'
 import { sellsHere, onStorefront } from '../../lib/storefront'
 import { showRewarded, rewardedReady, rewardedOn, rewardedTest, openRewarded } from '../../lib/rewardedAd'
 import { IS_APP, PLAY_BILLING } from '../../lib/platform'
 import { useStorePrices } from '../../lib/iap'
-import FeedbackModal from '../FeedbackModal'
 import { COIN_PACKS } from '../../lib/coins'
 import { connectDiscord, discordError } from '../../lib/discord'
 import { SLOTS, RARITY, ITEMS, itemById, itemsFor, BLURB, DEFAULTS, SLOT_GROUPS } from '../../lib/cosmetics'
@@ -160,26 +159,6 @@ function CoinPacks({ p }) {
       </div>
       {note && <p className="cpk-note">{note}</p>}
       <p className="cpk-fine">{p.signedIn ? 'Paid on the web through Stripe. Coins land in your account when you come back.' : 'Sign in first: bought coins are saved to your account.'}</p>
-    </div>
-  )
-}
-
-// Send feedback: one-time coins the first time a message goes through
-function FeedbackCoins({ p }) {
-  const [open, setOpen] = useState(false)
-  if (p.feedbackPaid) return null
-  const isBucket = typeof document !== 'undefined' && document.documentElement.classList.contains('is-bucket')
-  return (
-    <div className="sh-section">
-      <button className="sh-free sh-feedback" onClick={() => { if (!walletOpen()) { signIn(); return } setOpen(true) }}>
-        <span className="sh-chest"><IconStar size={26} /></span>
-        <span>
-          <span className="sh-free-title">SEND FEEDBACK</span>
-          <span className="sh-free-sub">Tell us one thing to fix or add: {FEEDBACK_COINS} coins, first message only</span>
-        </span>
-        <span className="sh-free-go">{!walletOpen() ? 'SIGN IN' : `+${FEEDBACK_COINS}`}</span>
-      </button>
-      {open && <FeedbackModal user={p.user} isBucket={isBucket} onClose={() => setOpen(false)} />}
     </div>
   )
 }
@@ -509,7 +488,6 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
             <PassStrip />
           </div>
           <DiscordCoins p={p} />
-          <FeedbackCoins p={p} />
           <div className="sh-section">
             <button className={`sh-free${p.freeReady ? '' : ' is-claimed'}`} onClick={walletOpen() ? claim : signIn}>
               <span className="sh-chest"><IconGift size={28} /></span>
