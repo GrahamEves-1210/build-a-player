@@ -52,29 +52,37 @@ export const RECORDS = {
       { id: 'c-tetd',  label: 'Career receiving TDs by a TE',   career: t => t.stats?.tds,    live: t => t.seasonRecTDs, value: 116,   holder: 'Antonio Gates, 2003-2018', end: true },
       { id: 'c-terec', label: 'Career receptions by a TE',      career: t => t.stats?.recs,   live: t => t.seasonRecs,   value: 1325,  holder: 'Tony Gonzalez, 1997-2013', end: true },
     ],
+    // (`season` reads a booked season's line, for the Career's record book; `spot` keeps a mark to the men who play
+    // that spot, recSpot below: a safety chases the safeties' mark as well as the league's, a corner the corners')
     db: [
-      { id: 'ints', label: 'Interceptions', stat: 'seasonINTs', value: 14, holder: 'Dick "Night Train" Lane, 1952' },
-      { id: 'pick6', label: 'Pick-sixes',   stat: 'seasonPickSixes', value: 4, holder: 'Ken Houston, Jim Kearney & Eric Allen' },
+      { id: 'ints', label: 'Interceptions', stat: 'seasonINTs', season: s => s.ints, value: 14, holder: 'Dick "Night Train" Lane, 1952' },
+      // (no safety has had more than 12 in a season: Krause as a rookie, Reinfeldt leading the league)
+      { id: 's-ints', spot: 's', label: 'Interceptions by a safety', stat: 'seasonINTs', season: s => s.ints, value: 12, holder: 'Paul Krause, 1964 & Mike Reinfeldt, 1979' },
+      { id: 'pick6', label: 'Pick-sixes',   stat: 'seasonPickSixes', season: s => s.pickSixes, value: 4, holder: 'Ken Houston, Jim Kearney & Eric Allen' },
       // (the game's PD is the breakups, picks apart: Revis's 31 is the mark it chases)
-      { id: 'pd', label: 'Passes defended', stat: 'seasonPBUs', value: 31, holder: 'Darrelle Revis, 2009' },
+      { id: 'pd', label: 'Passes defended', stat: 'seasonPBUs', season: s => s.pbus, value: 31, holder: 'Darrelle Revis, 2009' },
       { id: 'g-ints', label: 'INTs in a game', game: 'ints', value: 4, holder: 'many' },
       { id: 'c-ints',  label: 'Career interceptions', career: t => t.stats?.ints,      live: t => t.seasonINTs,      value: 81, holder: 'Paul Krause, 1964-1979', end: true },
+      // (Rod Woodson's 71 take in his years at safety: Lane's 68 are the most by a man who only played corner)
+      { id: 'c-cbints', spot: 'cb', label: 'Career interceptions by a cornerback', career: t => t.stats?.ints, live: t => t.seasonINTs, value: 68, holder: 'Dick "Night Train" Lane, 1952-1965', end: true },
       { id: 'c-pick6', label: 'Career pick-sixes',    career: t => t.stats?.pickSixes, live: t => t.seasonPickSixes, value: 12, holder: 'Rod Woodson, 1987-2003', end: true },
     ],
     // Sacks official since 1982 (Al Baker's 23 in 1978 is unofficial). TFL since 1999,
     // forced fumbles unofficial but tracked since 1978.
     dl: [
-      { id: 'sacks', label: 'Sacks', stat: 'seasonSacks', value: 23, holder: 'Myles Garrett, 2025' },
-      { id: 'tfl',   label: 'Tackles for loss', stat: 'seasonTFL', value: 39, holder: 'J.J. Watt, 2012' },
-      { id: 'ff',    label: 'Forced fumbles',   stat: 'seasonFF',  value: 10, holder: 'Osi Umenyiora, 2010 & Charles Tillman, 2012' },
-      { id: 'dtsacks', label: 'Sacks by a DT', get: t => (t.spot === 'DT' ? t.seasonSacks : null), value: 20.5, holder: 'Aaron Donald, 2018', end: true },
+      // (the league's marks are an edge rusher's: Garrett's 23 and Bruce Smith's 200; a tackle has his own beside them)
+      { id: 'sacks', label: 'Sacks', stat: 'seasonSacks', season: s => s.sacks, value: 23, holder: 'Myles Garrett, 2025' },
+      { id: 'dtsacks', spot: 'dt', label: 'Sacks by a defensive tackle', stat: 'seasonSacks', season: s => s.sacks, value: 20.5, holder: 'Aaron Donald, 2018' },
+      { id: 'tfl',   label: 'Tackles for loss', stat: 'seasonTFL', season: s => s.tfl, value: 39, holder: 'J.J. Watt, 2012' },
+      { id: 'ff',    label: 'Forced fumbles',   stat: 'seasonFF',  season: s => s.ff, value: 10, holder: 'Osi Umenyiora, 2010 & Charles Tillman, 2012' },
       { id: 'g-sacks', label: 'Sacks in a game', game: 'sacks', value: 7, holder: 'Derrick Thomas, 1990' },
       { id: 'c-sacks', label: 'Career sacks', career: t => t.stats?.sacks, live: t => t.seasonSacks, value: 200, holder: 'Bruce Smith, 1985-2003', end: true },
+      { id: 'c-dtsacks', spot: 'dt', label: 'Career sacks by a defensive tackle', career: t => t.stats?.sacks, live: t => t.seasonSacks, value: 137.5, holder: 'John Randle, 1990-2003', end: true },
     ],
     // (tackles aren't an official NFL statistic: the season mark is the most on record since teams began keeping
     // combined tackles in 1987, the career mark Pro Football Reference's count)
     lb: [
-      { id: 'lbtkl', label: 'Tackles', stat: 'seasonTackles', value: 214, holder: 'Hardy Nickerson, 1993' },
+      { id: 'lbtkl', label: 'Tackles', stat: 'seasonTackles', season: s => s.tackles, value: 214, holder: 'Hardy Nickerson, 1993' },
       { id: 'c-lbtkl', label: 'Career tackles', career: t => t.stats?.tackles, live: t => t.seasonTackles, value: 2059, holder: 'Ray Lewis, 1996-2012', end: true },
       { id: 'c-lbint', label: 'Career interceptions by a linebacker', career: t => t.stats?.ints, live: t => t.seasonINTs, value: 37, holder: 'Don Shinnick, 1957-1969', end: true },
     ],
@@ -111,6 +119,12 @@ export const RECORDS = {
     team: [{ id: 'wins', label: 'Most wins in a season', statFn: r => r.wins >= 74, holder: '2016 Warriors (73-9)' }],
   },
 }
+
+// A defender's spot for the record book, from his build's Size chip (the same chip the depth chart reads): a lineman
+// an edge or a tackle, a DB a corner or a safety. Other positions have no spot marks.
+export const recSpot = (pos, build) => (pos === 'dl' ? (build?.size?.subpos === 'dt' ? 'dt' : 'edge') : pos === 'db' ? (build?.size?.subpos === 's' ? 's' : 'cb') : null)
+// the marks a man at this position and spot chases: the league's, and his spot's own
+export const recordsFor = (sport, pos, spot = null) => (RECORDS[sport]?.[pos] ?? []).filter(x => !x.spot || x.spot === spot)
 
 // ── Milestones (fire once as the season reveals) ─────────────────────────────
 // ctx: { games (revealed so far), totals, wins, losses, streak, last }
