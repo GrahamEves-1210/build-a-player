@@ -3671,7 +3671,7 @@ export const offStep = (c, step) => ({ ...c, off: { ...(c.off ?? {}), step } })
 export const CAMP_LEGACY = 1
 // a season's development point for playing well: two of its three goals met (football and basketball)
 export const GOAL_POINT_AT = 2
-export const goodYearPoint = (S, s) => (!S.isSoccer && !S.isBaseball && (s.goals ?? []).filter(g => g.met).length >= GOAL_POINT_AT ? 1 : 0)
+export const goodYearPoint = (S, s) => (!S.isBaseball && (s.goals ?? []).filter(g => g.met).length >= GOAL_POINT_AT ? 1 : 0)
 // hit: the drill's own verdict (MiniGame), the same one it showed the player
 export function campDrill(c, score, game, hit = score >= 0.75) {
   const won = !!hit

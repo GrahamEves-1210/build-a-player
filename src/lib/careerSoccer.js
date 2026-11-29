@@ -126,7 +126,9 @@ const SOCCER = {
   ageShift: () => 0,
   trainUntil: () => 26, declineAt: () => 30,
   // (two seasons more than basketball's draftees, so about the same development in all)
-  devYoung: () => 18, devPrime: () => 24,
+  // (1 a season through the prime, till the legs turn at 30, as football: it stopped at 24, and a 44-goal season at
+  // 24 earned nothing. A player report, owner 11-29)
+  devYoung: () => 18, devPrime: () => 30,
   durTrait: 'size',
   bigInjury: 8,
   draft: { rounds: 1, stock: () => [1, 1], rookie: () => ({ kind: 'rookie', years: 3, left: 3, perYear: 0.5 }), posList: ['ST'] },

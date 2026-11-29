@@ -1100,7 +1100,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {lead && preDepth}
             {lead && preGo}
             {c.aging?.length > 0 && <ul className="cr-bul">{c.aging.map((t, i) => <li key={i}>{/^(Still growing|A step forward|Experience)/.test(t) ? <IconFlame size={13} /> : /^(Offseason work|Body work|Hasn.t lost a step|The leg is still there)/.test(t) ? <IconShield size={13} /> : <IconArrow size={13} className="cr-down" />} {t.replace(/^A step slower/, 'Father Time')}</li>)}</ul>}
-            <div className="cr-goals"><span className="ag-eyebrow">THIS YEAR'S GOALS{S.isSoccer || S.isBaseball ? '' : ` · MEET ${GOAL_POINT_AT} FOR A DEV POINT`}</span>{goalsFor(c).map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
+            <div className="cr-goals"><span className="ag-eyebrow">THIS YEAR'S GOALS{S.isBaseball ? '' : ` · MEET ${GOAL_POINT_AT} FOR A DEV POINT`}</span>{goalsFor(c).map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
             {!lead && preDepth}
             <p className="cr-note">{c.loan ? `On loan from ${S.teamOf(c.loan.from).name} for the season. ` : ''}{c.contract.left} {c.contract.left === 1 ? 'year' : 'years'} left on the deal ({pay(c, c.contract.perYear)}{S.isSoccer && !c.loan && (c.contract.noTrade || dealClause(c) != null) ? `, release clause${dealClause(c) != null ? ` ${clauseText(dealClause(c), c.team)}` : ''}` : ''}). {c.contract.left === 1 && !c.loan ? (S.isSoccer ? 'The last year of the deal: play for the next one.' : 'Contract year: play for the next one.') : ''}</p>
             {S.isSoccer && soccerAhead(c).map((t, i) => <p key={i} className="cr-note">{t}</p>)}
