@@ -444,6 +444,7 @@ export function createEngine({ setup, els, on, net = null }) {
     // my own position is mine while the ball is live; between plays (and as one starts) it's the referee's
     const mine = m.ph === 'live' && NB.wasLive
     applySnap(s, m, mine ? me : -1)
+    if (m.st) NB.box = true
     NB.wasLive = m.ph === 'live'
     for (let i = 0; i < N; i++) if (i !== me) cosOn(i)
     const L = NB.local
@@ -1875,6 +1876,9 @@ export function createEngine({ setup, els, on, net = null }) {
   const api = {
     get state() { return s },
     me, online,
+    // the box score as it stands (every man's line, the referee's: online it comes with the snapshots), or null
+    // online before the referee has sent one (a live server from before 2026-11-29 sends it only at the final)
+    box() { return !online || NB.box ? s.stats.map(x => ({ ...x })) : null },
     // online: a message from the referee (BtLive routes them here)
     onNet(m) { if (m.t === 's') onSnap(m); else if (m.t === 'p') onPos(m) },
     // online: the line came back; take the referee's word for this player's spot (the CPU had him while he was gone)

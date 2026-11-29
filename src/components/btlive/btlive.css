@@ -74,9 +74,11 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
 /* ── the game: scorebug, court, pad ────────────────────────────────────────────────────────────── */
 .btlv-game { --bug: 48px; --note: 24px; touch-action: none; }
 /* the scorebug: QUIT | the sides (the one with the ball lit) | the shot clock; under it, whose ball and the game's length */
-.btlv-bug { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: var(--bug) var(--note); padding-top: var(--sat); background: var(--asphalt); border-bottom: 1px solid var(--line); position: relative; z-index: 3; }
+.btlv-bug { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: var(--bug) var(--note); padding-top: var(--sat); background: var(--asphalt); border-bottom: 1px solid var(--line); position: relative; z-index: 3; }
 .btlv .btlv-quit { grid-row: 1; padding: 0 12px; font-size: 15px; letter-spacing: 1.4px; color: var(--muted); border-right: 1px solid var(--line); }
 .btlv .btlv-quit:active { color: var(--text); background: var(--panel); }
+/* BOX: the box score during the game, at the scorebug's other end */
+.btlv .btlv-boxbtn { border-right: 0; border-left: 1px solid var(--line); }
 .btlv-bug-sides { grid-row: 1; display: flex; min-width: 0; }
 .btlv-bug-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 0 10px; position: relative; }
 .btlv-bug-side + .btlv-bug-side { border-left: 1px solid var(--line); }
@@ -232,6 +234,7 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
   .btlv-bug-clock b { font-size: 32px; }
   .btlv .btlv-bug-note { font-size: 15px; justify-content: center; gap: 28px; }
   .btlv .btlv-quit { font-size: 16px; padding: 0 20px; }
+  .btlv .btlv-boxbtn { grid-column: 4; justify-self: start; border-right: 1px solid var(--line); }
 }
 /* a phone on its side: the court as tall as the screen; the scorebug and the stick in the left margin, the right
    stick, SHOOT and PASS in the right one */
@@ -242,6 +245,7 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
   .btlv-bug { position: absolute; top: calc(var(--sat) + 6px); left: calc(var(--sal) + 6px); width: calc((100% - var(--cwl)) / 2 - var(--sal) - 12px);
     grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 0; background: rgba(12, 16, 22, .92); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .btlv .btlv-quit { grid-row: auto; height: 36px; text-align: left; border-right: 0; border-bottom: 1px solid var(--line); }
+  .btlv .btlv-boxbtn { grid-column: auto; height: 36px; text-align: left; border-left: 0; border-right: 0; border-bottom: 0; border-top: 1px solid var(--line); }
   .btlv-bug-sides, .btlv-bug-sides.is-many { grid-row: auto; flex-direction: column; }
   .btlv-bug-sides .btlv-bug-side, .btlv-bug-sides.is-two .btlv-bug-side:first-child, .btlv-bug-sides.is-two .btlv-bug-side:last-child, .btlv-bug-sides.is-many .btlv-bug-side {
     display: flex; flex: none; flex-direction: row; justify-content: flex-start; align-items: center; gap: 7px; height: 34px; padding: 0 10px; }
@@ -289,6 +293,29 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
 .btlv-final-line small { font-size: 13px; letter-spacing: 1.2px; color: var(--muted); }
 .btlv-final-line .btlv-final-name { flex: 0 0 100%; font-size: 15px; letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
 .btlv-final-btns { display: grid; gap: 8px; }
+/* the box score (BtBox): the Blacktop final's box (app/blacktop-game.css .btg-box), on this screen's panels. A side's
+   name on its colour over its men; 1v1 and King of the Hill one block, each man's row on his side's colour */
+.btlv-box-wrap { display: grid; gap: 8px; margin: 4px 0 14px; text-align: left; }
+.btlv-box { background: var(--asphalt); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.btlv-box-head, .btlv-box-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n), 34px); align-items: center; padding: 0 6px 0 0; font-variant-numeric: tabular-nums; text-align: center; }
+.btlv-box-head { height: 30px; background: var(--ink); font-size: 13px; letter-spacing: 1px; color: var(--faint); }
+.btlv-box-head > span:first-child { display: flex; align-items: center; gap: 8px; height: 100%; text-align: left; font-size: 14px; letter-spacing: 1.4px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+.btlv-box-head > span:first-child::before { content: ''; flex: none; align-self: stretch; width: 5px; background: var(--tc); }
+.btlv-box.is-all .btlv-box-head > span:first-child { padding-left: 11px; }
+.btlv-box.is-all .btlv-box-head > span:first-child::before { display: none; }
+.btlv-box-row { min-height: 36px; border-top: 1px solid var(--line); font-family: var(--cap); font-size: 16px; letter-spacing: .4px; color: var(--muted); }
+.btlv-box-row b { font-family: var(--num); font-weight: 400; font-size: 18px; line-height: 1; color: var(--text); }
+.btlv-box-name { display: flex; align-items: center; align-self: stretch; gap: 6px; min-width: 0; padding-left: 11px; position: relative; text-align: left; font-size: 15px; letter-spacing: 1px; color: var(--text); white-space: nowrap; overflow: hidden; text-transform: uppercase; }
+.btlv-box-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.btlv-box.is-all .btlv-box-name::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--tc); }
+.btlv-box-row.is-me { background: rgba(255, 255, 255, .05); }
+.btlv-box-none { margin: 10px 0 16px; font-size: 15px; letter-spacing: 1.2px; color: var(--muted); }
+.btlv-final-card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.btlv-final-card.btlv-box-card { max-width: 440px; }
+.btlv-box-card .btlv-final-score.is-live { font-size: 44px; margin: 4px 0 10px; }
+.btlv-box-card .btlv-final-men { margin: 6px 0 10px; }
+@media (min-width: 900px) { .btlv-final-card { max-width: 440px; } .btlv-box-head, .btlv-box-row { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 40px); } }
+@media (max-width: 360px) { .btlv-box-head, .btlv-box-row { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 30px); } .btlv-box-row { font-size: 15px; } }
 /* short screens (a phone on its side): the final's two buttons side by side */
 @media (max-height: 500px) {
   .btlv-final-card { padding: 12px 16px; }
