@@ -76,8 +76,6 @@ export const NBA_BIG_PLAYERS = [
     attrs: { jumpShot: 3, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 4, speed: 3, bounce: 3, size: 7, basketballIQ: 3, clutch: 3 } },
   { name: 'Dereck Lively II', short: 'Lively II', team: 'DAL', starter: false, captain: false, number: 2, height: 85, weight: 230, wingspan: 91, skin: '#7d5c4d', position: 'C', faceCenter: [50, 44],
     attrs: { jumpShot: 1, finishing: 6, rebounding: 8, playmaking: 2, interiorDefense: 7, speed: 1, bounce: 2, size: 8, basketballIQ: 5, clutch: 3 } },
-  { name: 'Dwight Powell', short: 'Powell', team: 'DAL', starter: false, captain: false, number: 7, height: 82, weight: 230, wingspan: 85, skin: '#a47b66', position: 'PF', faceCenter: [50, 41],
-    attrs: { jumpShot: 1, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 5, speed: 3, bounce: 3, size: 6, basketballIQ: 3, clutch: 3 } },
   { name: 'P.J. Washington', short: 'Washington', team: 'DAL', starter: true, captain: false, number: 25, height: 80, weight: 230, wingspan: 87, skin: '#8a5e47', position: 'PF', faceCenter: [50, 41],
     attrs: { jumpShot: 5, finishing: 6, rebounding: 6, playmaking: 5, interiorDefense: 6, speed: 4, bounce: 4, size: 6, basketballIQ: 5, clutch: 4 } },
 

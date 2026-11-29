@@ -9,6 +9,10 @@
 export const NBA_FRANCHISE_ADDS = [
   { name: 'Craig Porter Jr.', team: 'CLE', number: 9, height: 73, weight: 180, position: 'PG', born: 2000, group: 'guard',
     attrs: { jumpShot: 5, finishing: 4, passing: 6, handles: 4, perimeterDefense: 5, speed: 5, bounce: 5, size: 2, basketballIQ: 4, clutch: 3 } },
+  // Off the shared pool (no longer a Maverick, ratings editor 11-28): kept here so he still opens on the street
+  // (NBA_FRANCHISE_STREET), his ratings as they were in nba-bigs.js
+  { name: 'Dwight Powell', team: 'DAL', number: 7, height: 82, weight: 230, position: 'PF', born: 1991, group: 'big',
+    attrs: { jumpShot: 1, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 5, speed: 3, bounce: 3, size: 6, basketballIQ: 3, clutch: 3 } },
 ]
 
 // Real men on another team now (the shared pool still has them where they were): their Franchise team and number

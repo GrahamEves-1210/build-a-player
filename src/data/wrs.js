@@ -317,6 +317,8 @@ const _WRS = [
     attrs: { speed: 7, bodyControl: 6, vertical: 5, routeRunning: 5, release: 4, hands: 5, awareness: 4, size: 5, afterCatch: 6 } },
   { name: 'Stefon Diggs',          short: 'Diggs',        team: 'WAS', teamName: 'Washington Commanders', skin: '#5e3c22', height: 72, weight: 191, starter: true, number: 3,
     attrs: { speed: 5, bodyControl: 8, vertical: 5, routeRunning: 9, release: 8, hands: 8, awareness: 8, size: 6, afterCatch: 6 } },
+  { name: 'Brandon Aiyuk',         short: 'Aiyuk',        team: 'WAS', teamName: 'Washington Commanders', skin: '#5e3c22', height: 73, weight: 205, starter: false, number: 11,
+    attrs: { speed: 7, bodyControl: 9, vertical: 8, routeRunning: 10, release: 9, hands: 8, awareness: 8, size: 6, afterCatch: 7 } },
 ]
 
 export const WRS = _WRS.map(wr => ({ ...wr, ...TEAM_COLOR[wr.team], ovr: _wrOVR(wr.attrs) }))
