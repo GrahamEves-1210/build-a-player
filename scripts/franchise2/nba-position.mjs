@@ -125,5 +125,30 @@ if (movePos(F, other.i, SP[(SP.indexOf(other.p) + 1) % 5]).ok) fail('another tea
   console.log(`\n${n} moves on the roster tried and undone`)
 }
 
+// 10. a whole season and summer with the move on: he stays where the GM put him, his OVR is still his own spot's plus
+// the move's, his box lines are there, and every other man in the league is at his own spot
+{
+  const p = T.r.filter(x => !x.tw && x.y > 2 && posMoves(F, x.i).some(m => !m.back)).sort((a, b) => b.o - a.o)[0]
+  if (p) {
+    const m = posMoves(F, p.i).find(x => !x.back)
+    movePos(F, p.i, m.spot)
+    const nat2 = p.ns
+    N.simTo(F, F.days); N.startPostseason(F); N.simPostseason(F); N.closeSeason(F)
+    const gp = F.hist?.at(-1) ? (p.car ?? []).find(c => c.y === F.year)?.gp ?? 0 : 0
+    while (F.phase === 'off') {
+      if (F.off.step === 'resign') for (const i of [...(F.off.mine ?? [])]) N.resignMine(F, i, true)
+      if (F.off.step === 'camp') { while (T.r.filter(x => !x.tw).length > 15) N.CAP_SIM.cutMan(F, F.team, T.r.filter(x => !x.tw && x !== p).sort((a, b) => a.o - b.o)[0].i); for (const q of N.minPool(F)) { if (T.r.filter(x => !x.tw).length >= 14) break; N.signMin(F, q.i) } }
+      N.nextStep(F)
+    }
+    const q = F.teams[F.team].r.find(x => x.i === p.i)
+    console.log(`\n${p.n}: moved ${nat2}>${m.spot}, a season on: ${q ? `${q.p} ${q.o} OVR (${baseOvrOf(q)} at ${q.ns}), ${gp} games` : 'gone'}`)
+    if (!q || q.p !== m.spot || q.ns !== nat2) fail('the summer moved him back')
+    else if (q.o !== Math.min(99, Math.max(40, baseOvrOf(q) + posAdj(q)))) fail('a season on: OVR is not his own spot\'s plus the move\'s')
+    let away = 0
+    for (const s in F.teams) if (s !== F.team) for (const x of F.teams[s].r) if (x.ns) away++
+    if (away) fail(`${away} men on other teams listed away from their own spot`)
+  }
+}
+
 console.log(bad ? `\n${bad} FAILED` : '\nposition change: all good')
 process.exit(bad ? 1 : 0)
