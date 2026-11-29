@@ -67,7 +67,7 @@ export function CoinPill({ onClick, className = '' }) {
   )
 }
 
-// Watch a video: 100 coins, 3 times a day. The app plays AdMob's in one go. The website asks Playwire for the
+// Watch a short ad: 50 coins (AD_COINS), 3 times a day. The app plays AdMob's in one go. The website asks Playwire for the
 // video when this card comes on screen and lights the button only once one is ready (lib/rewardedAd.js
 // openRewarded); the coins go in when the player has watched enough. Playwire's review (rewardedTest) can
 // watch without an account: the video plays, nothing is paid.
@@ -107,8 +107,8 @@ function VideoCoins() {
       <button className={`sh-free sh-video${!can && walletOpen() ? ' is-claimed' : ''}`} onClick={watch} disabled={busy || waiting || none}>
         <span className="sh-chest"><IconPlay size={24} /></span>
         <span>
-          <span className="sh-free-title">WATCH A VIDEO</span>
-          <span className="sh-free-sub">{none ? 'No video right now. Check back later.' : left > 0 || test ? `A short video ad for ${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
+          <span className="sh-free-title">WATCH A SHORT AD</span>
+          <span className="sh-free-sub">{none ? 'No video right now. Check back later.' : left > 0 || test ? `${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
         </span>
         <span className="sh-free-go">{!walletOpen() && !test ? 'SIGN IN' : busy || waiting ? <span className="bt-dots bt-dots--btn" aria-label="Loading"><i /><i /><i /></span> : none ? 'NONE' : can ? `+${AD_COINS}` : 'DONE'}</span>
       </button>

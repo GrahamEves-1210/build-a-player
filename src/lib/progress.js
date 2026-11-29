@@ -1285,8 +1285,8 @@ export function watchCoinReturn() {
   setTimeout(tick, 1500)
 }
 
-// Watch a video: 100 coins, up to 3 times a day
-export const AD_COINS = 100, AD_MAX = 3
+// Watch a short ad: 50 coins, up to 3 times a day (owner 11-29: the videos are short; it was 100)
+export const AD_COINS = 50, AD_MAX = 3
 export const adsLeft = () => (S.adDay === dayKey() ? Math.max(0, AD_MAX - (S.adN || 0)) : AD_MAX)
 export function claimAdCoins() {
   if (!walletOpen() || adsLeft() <= 0) return 0
