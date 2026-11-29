@@ -2,8 +2,7 @@
 // styles drawn by components/bucketKitStyles.jsx. Stylized, never a replica: no logos, no fabric, only the trim
 // pattern, the colours and the lettering colours, so the figure reads as "that team's home whites" at a glance.
 //
-// Dev only: the live figure keeps its current trim (style 0) unless ?kit=a / ?kit=b is in the URL (remembered in
-// localStorage 'bap-kit-style'; ?kit=0 clears it). Nothing here ships until a style is picked.
+// Style A (faithful trim) is live for every team (owner 11-29); kitStyle() below has the dev-only switch.
 //
 // Spec fields (widths are in figure units; the chest is ~165 units across, so 3 units is ~2% of the chest):
 //   neck    'V' | 'crew'                        collar shape (the figure is cut as a V; crew is drawn over it)
@@ -131,20 +130,20 @@ export function bucketKit(team, color, color2) {
     word: [c, c2], num: [c, c2], main: c, accent: c2, src: 'card colours' }
 }
 
-// The trial style: 0 (the current trim), 'a' (faithful trim) or 'b' (bold simple). Dev only.
+// The style: 'a' (faithful trim), the owner's pick for every team (11-29). On the dev server only, ?kit=0 / ?kit=b
+// shows the old trim or bold simple to compare (remembered in localStorage 'bap-kit-style'; ?kit=a clears it).
 const KEY = 'bap-kit-style'
 let cached
 export function kitStyle() {
   if (cached !== undefined) return cached
-  let v = null
+  cached = 'a'
+  if (!import.meta.env?.DEV) return cached
   try {
     const q = new URLSearchParams(window.location.search).get('kit')
-    if (q != null) {
-      v = q.toLowerCase()
-      if (v === 'a' || v === 'b') localStorage.setItem(KEY, v)
-      else localStorage.removeItem(KEY)
-    } else v = localStorage.getItem(KEY)
+    let v = q != null ? q.toLowerCase() : localStorage.getItem(KEY)
+    if (q != null) { if (v === '0' || v === 'b') localStorage.setItem(KEY, v); else localStorage.removeItem(KEY) }
+    if (v === '0') cached = 0
+    else if (v === 'b') cached = 'b'
   } catch {}
-  cached = v === 'a' || v === 'b' ? v : 0
   return cached
 }
