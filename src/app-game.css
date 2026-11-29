@@ -8705,68 +8705,20 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
 .crl-face > .cr-me-face img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ═══ SPORT WIPE: the sport switch (components/app/SportWipe.jsx) ═══════════
-   A slab in the new sport's colour on the dock's slant (-14deg) covers the swap: in fast from the left (80ms), held
-   while the new Home goes in under it, off to the right (240ms). The sport's ball crosses it once. Transforms only;
-   it never takes a tap. Its layer: over Home (1000) and the dock's screens (1040), under the website's bottom rail
-   (1045, lib/railLayer.js) and the dock (1050), which stay put through a switch. */
-.sw {
-  --sw-c: #62E29F; --sw-ink: #07120a;
-  position: fixed; inset: 0; z-index: 1044;
-  overflow: hidden; pointer-events: none; contain: strict;
-}
-.sw--bucket { --sw-c: #f97316; --sw-ink: #1c0a02; }
-.sw--soccer { --sw-c: #f2f2ee; --sw-ink: #0b0c0e; }
-.sw--baseball { --sw-c: #c8102e; --sw-ink: #f6f1e6; }
-/* (wide enough that its slant clears both corners: 0.25 of the height each side) */
-.sw-slab {
-  position: absolute; top: 0; bottom: 0; left: calc(var(--sw-h, 100vh) * -.15); width: calc(100% + var(--sw-h, 100vh) * .3);
-  background: var(--sw-c); transform: translate3d(-101%, 0, 0) skewX(-14deg); will-change: transform;
-  animation: sw-in 80ms cubic-bezier(.2, .7, .3, 1) forwards;
-}
-/* the leading edge: a band in the sport's ink, the dock tab's hard edge */
-.sw-edge { position: absolute; top: 0; bottom: 0; right: 0; width: 10px; background: var(--sw-ink); opacity: .9; }
-.sw.is-out .sw-slab { transform: translate3d(0, 0, 0) skewX(-14deg); animation: sw-out 240ms cubic-bezier(.55, 0, .8, .4) forwards; }
-.sw.is-out .sw-edge { right: auto; left: 0; }
-@keyframes sw-in { from { transform: translate3d(-101%, 0, 0) skewX(-14deg); } to { transform: translate3d(0, 0, 0) skewX(-14deg); } }
-@keyframes sw-out { from { transform: translate3d(0, 0, 0) skewX(-14deg); } to { transform: translate3d(101%, 0, 0) skewX(-14deg); } }
-
-/* the ball: across (.sw-ball), up and down (.sw-ball-y), its own turn (.sw-ball-r) */
-.sw-ball {
-  position: absolute; left: 0; top: 50%; width: clamp(84px, 14vmin, 132px); height: clamp(84px, 14vmin, 132px); margin-top: calc(clamp(84px, 14vmin, 132px) / -2);
-  color: var(--sw-ink); transform: translate3d(-130%, 0, 0); will-change: transform;
-  animation: sw-across 400ms cubic-bezier(.25, .1, .45, 1) forwards;
-}
-.sw-ball-y, .sw-ball-r { display: block; width: 100%; height: 100%; will-change: transform; }
+   Subtle (owner 11-28): a 3px line in the new sport's colour draws along the top edge, the sport's ball (18px) riding
+   its tip, ~320ms, then the line fades. Transforms and opacity only; it never takes a tap or covers the page. */
+.sw { --sw-c: #62E29F; position: fixed; left: 0; right: 0; top: 0; height: 22px; z-index: 1044; pointer-events: none; overflow: hidden; contain: strict; }
+.sw--bucket { --sw-c: #f97316; }
+.sw--soccer { --sw-c: #e8e8e2; }
+.sw--baseball { --sw-c: #e03a4e; }
+.sw-line { position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: var(--sw-c); transform-origin: 0 50%; transform: scaleX(0);
+  animation: sw-draw 320ms cubic-bezier(.3, .7, .3, 1) forwards, sw-fade 260ms ease-out 380ms forwards; }
+.sw-ball { position: absolute; left: 0; top: 2px; width: 18px; height: 18px; color: var(--sw-c); transform: translate3d(-24px, 0, 0);
+  animation: sw-ride 320ms cubic-bezier(.3, .7, .3, 1) forwards, sw-fade 200ms ease-out 320ms forwards; }
+.sw-ball-r { display: block; width: 100%; height: 100%; animation: sw-turn 320ms linear forwards; }
 .sw-ball svg { display: block; width: 100%; height: 100%; }
-@keyframes sw-across { from { transform: translate3d(-130%, 0, 0); } to { transform: translate3d(calc(100vw + 30%), 0, 0); } }
-/* football: nose first on a tight spiral (the laces roll over), a little arc */
-.sw--nfl .sw-ball-y { animation: sw-arc 400ms ease-out forwards; }
-.sw--nfl .sw-ball-r { transform: rotate(45deg); animation: sw-spiral 400ms linear forwards; }
-@keyframes sw-arc { 0% { transform: translate3d(0, 18%, 0); } 50% { transform: translate3d(0, -22%, 0); } 100% { transform: translate3d(0, 6%, 0); } }
-@keyframes sw-spiral {
-  0% { transform: rotate(45deg) scale(1, 1); } 12.5% { transform: rotate(45deg) scale(1, .55); } 25% { transform: rotate(45deg) scale(1, 1); }
-  37.5% { transform: rotate(45deg) scale(1, .55); } 50% { transform: rotate(45deg) scale(1, 1); } 62.5% { transform: rotate(45deg) scale(1, .55); }
-  75% { transform: rotate(45deg) scale(1, 1); } 87.5% { transform: rotate(45deg) scale(1, .55); } 100% { transform: rotate(45deg) scale(1, 1); }
-}
-/* basketball: in high, two bounces off the slab's floor line, turning with the dribble */
-.sw--bucket .sw-ball-y { animation: sw-bounce 400ms linear forwards; }
-.sw--bucket .sw-ball-r { animation: sw-turn 400ms linear forwards; }
-@keyframes sw-bounce {
-  0% { transform: translate3d(0, -150%, 0); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
-  34% { transform: translate3d(0, 70%, 0) scale(1.06, .9); animation-timing-function: cubic-bezier(0, .45, .5, 1); }
-  58% { transform: translate3d(0, -40%, 0); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
-  80% { transform: translate3d(0, 70%, 0) scale(1.05, .92); animation-timing-function: cubic-bezier(0, .45, .5, 1); }
-  100% { transform: translate3d(0, 10%, 0); }
-}
-@keyframes sw-turn { from { transform: rotate(0deg); } to { transform: rotate(320deg); } }
-/* soccer: rolled along the ground, low on the slab */
-.sw--soccer .sw-ball-y { transform: translate3d(0, 90%, 0); }
-.sw--soccer .sw-ball-r { animation: sw-roll 400ms linear forwards; }
-@keyframes sw-roll { from { transform: rotate(0deg); } to { transform: rotate(600deg); } }
-/* baseball: a heater, straight and dropping a touch, the seams spinning */
-.sw--baseball .sw-ball-y { animation: sw-sink 400ms ease-in forwards; }
-.sw--baseball .sw-ball-r { animation: sw-seams 400ms linear forwards; }
-@keyframes sw-sink { from { transform: translate3d(0, -30%, 0) scale(.8); } to { transform: translate3d(0, 25%, 0) scale(1); } }
-@keyframes sw-seams { from { transform: rotate(0deg); } to { transform: rotate(-1080deg); } }
-html.bap-reduce-motion .sw { display: none; }
-@media (prefers-reduced-motion: reduce) { .sw { display: none; } }
+@keyframes sw-draw { to { transform: scaleX(1); } }
+@keyframes sw-ride { to { transform: translate3d(calc(100vw - 18px), 0, 0); } }
+@keyframes sw-turn { to { transform: rotate(540deg); } }
+@keyframes sw-fade { to { opacity: 0; } }
+
