@@ -82,7 +82,11 @@ export function threeField(c) {
     cands = pool().filter(p => p.attrs.jumpShot >= js && !gone.has(p.name) && p.name !== c.name && ageIn(p.name, c.season) <= age)
     if (cands.length >= 12) break
   }
-  const picks = draw(cands, THREE_FIELD - 1, p => (p.attrs.jumpShot - 7.5) ** 2, r, oneMate(c, M))
+  // (late in a long career the league's shooters have aged out and the rules widen: still only the best shooters left,
+  // never the centers. The weight climbs with the grade: it was (js - 7.5)², which made a Gobert as likely as a Curry
+  // once the field widened to everyone: owner 11-28, a big's contest full of centers)
+  cands = [...cands].sort((a, b) => b.attrs.jumpShot - a.attrs.jumpShot || a.name.localeCompare(b.name)).slice(0, Math.max(12, cands.filter(p => p.attrs.jumpShot >= 7).length))
+  const picks = draw(cands, THREE_FIELD - 1, p => Math.max(0.25, p.attrs.jumpShot - 5.5) ** 2, r, oneMate(c, M))
   const rows = picks.map(p => ({ name: p.name, team: teamOf(c, p), js: p.attrs.jumpShot, me: false }))
   const at = Math.floor(r() * THREE_FIELD)
   rows.splice(at, 0, meRow(c, { js: gradeVal(c, 'jumpShot') }))
