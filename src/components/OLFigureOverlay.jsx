@@ -16,6 +16,7 @@ const PROCESSED_SVG = svgRaw.replace(`<svg width="${FIG_W}" height="${FIG_H}"`,
 const pathD = id => svgRaw.match(new RegExp(`<path id="${id}"[^>]*? d="([^"]+)"`))?.[1] ?? ''
 const HELMET_CLIP_D = pathD('helmet')
 const JERSEY_CLIP_D = pathD('jersey')
+const LIP2_D = pathD('lip2')
 
 // The short sleeves: the art has no sleeve parts, so each is drawn from the figure's outline at the shoulder,
 // the bare arm's top edge and the jersey's side edge (all off the art's own paths and outline)
@@ -106,6 +107,8 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
   svg = setFill(svg, 'face2', faceSkin, `opacity:${SKIN_OPACITY};`)
   svg = setFill(svg, 'lip',   lip, 'opacity:0.2;filter:blur(1.5px);')   // (over the face on the screen blend: a light touch, or they glow)
   svg = setFill(svg, 'lip2',  lip, 'opacity:0.2;filter:blur(1.5px);')
+  // (the art cuts the left lip out of "face", so that spot read bare: skin goes under it, like the right lip's face2)
+  svg = svg.replace('<path id="lip2"', `<path d="${LIP2_D}" style="fill:${faceSkin};stroke:none;opacity:${SKIN_OPACITY};"/><path id="lip2"`)
   svg = setFill(svg, 'neck', faceSkin, `opacity:${SKIN_OPACITY};`)
 
   // ── SIZE: the jersey and its V collar
