@@ -8,6 +8,7 @@
 
 import { dashTarget, dashTypical, benchTypical, coneShift } from './mg/combineNorms.js'
 import { seeded } from './rng'
+import { nameFor } from './franchise2/names'
 import { traitValue, pickMomentGame, pickPlayoffGame, GAMES, momentsOf, simRate } from './minigames'
 import { momentSituation, finalScore, momentFacts } from './situations'
 import { planMoment, playMoment } from './inGame.js'
@@ -896,13 +897,19 @@ function realAges(c0) {
   // a group this save has never heard of (a career from before the line was in the game): the team's real one, years on
   const ro = c.team ? withGroups(c, c.roster, c.team) : { ...c.roster }
   for (const g of S.groups) if (Array.isArray(ro[g])) ro[g] = ro[g].map(p => (born(c.sport, p.name) && !p.rookie ? { ...p, age: ageOf(c.sport, p.name, yrs) } : p))
+  // a real man an older save has in two rooms (Banchero a guard and a big): only in his own (homeGroup); a starting spot
+  // that leaves empty is filled below
+  for (const g of S.groups) if (Array.isArray(ro[g]) && S.groups.length > 1) {
+    const other = new Set(S.groups.filter(x => x !== g).flatMap(x => (Array.isArray(ro[x]) ? ro[x] : []).map(p => p.name)))
+    if (ro[g].some(p => !p.rookie && other.has(p.name) && homeGroup(S, p.name, g) !== g)) ro[g] = ro[g].filter(p => p.rookie || !other.has(p.name) || homeGroup(S, p.name, g) === g)
+  }
   // a real player an older save still has past his position's cap (a deadline deal for a 50-year-old): a draft pick has his spot
   const r = seeded(`${c.seed}-fill-${c.year}`)
   let replaced = false
   for (const g of S.groups) {
     if (!Array.isArray(ro[g]) || !ro[g].some(p => born(c.sport, p.name) && !p.rookie && pastCap(c.sport, g, p.name, yrs))) continue
     replaced = true
-    const taken = new Set(ro[g].map(p => p.name))
+    const taken = new Set([...rosterNames(ro), c.name].filter(Boolean))
     ro[g] = ro[g].map(p => (born(c.sport, p.name) && !p.rookie && pastCap(c.sport, g, p.name, yrs) ? genPick(r, g, g === 'db' ? spotOf(p) : g === 'dl' ? dlSpotOf(p) : p.slot, taken) : p))
   }
   // a starting spot left empty by an older save (a veteran dropped too early): a rookie fills it
@@ -910,8 +917,8 @@ function realAges(c0) {
     const slots = S.slots[g]; if (!slots || !Array.isArray(ro[g])) continue
     const missing = slots.filter(sl => !ro[g].some(p => p.slot === sl))
     if (!missing.length) continue
-    const names = new Set(ro[g].map(p => p.name))
-    const add = missing.map(sl => ({ name: freshName(r, names), pos: g, ovr: clamp(Math.round(74 + (r() - 0.5) * 10), 64, 84), age: 22 + Math.floor(r() * 4), photo: null, slot: sl, rookie: true }))
+    const names = new Set([...rosterNames(ro), c.name].filter(Boolean))
+    const add = missing.map(sl => ({ name: freshName(r, names, g), pos: g, ovr: clamp(Math.round(74 + (r() - 0.5) * 10), 64, 84), age: 22 + Math.floor(r() * 4), photo: null, slot: sl, rookie: true }))
     const all = [...ro[g], ...add]
     ro[g] = slots.map(sl => all.find(p => p.slot === sl)).filter(Boolean).concat(all.filter(p => !slots.includes(p.slot))).slice(0, S.keep[g])
   }
@@ -942,8 +949,10 @@ const withBody = p => {
   return { ...p, height, weight, size: dlSizeGrade(height, weight, dt ? 'dt' : 'edge') }
 }
 // a made-up name no one on the roster already has (two picks could share one)
+// every name on a roster, all its rooms
+const rosterNames = ro => Object.values(ro ?? {}).filter(Array.isArray).flat().map(p => p?.name).filter(Boolean)
 function freshName(r, taken = null, g = null) {
-  const nameOf = NAMERS[g] ?? rookieName   // (a made-up footballer sounds like one: soccer's registers its own)
+  const nameOf = NAMERS[g] ?? (rr => rookieName(rr, g))   // (a made-up footballer sounds like one: soccer's registers its own)
   let n = nameOf(r)
   for (let i = 0; taken && taken.has(n) && i < 25; i++) n = nameOf(r)
   taken?.add(n)
@@ -1012,11 +1021,24 @@ export function makeRoster(short, sport = 'nfl', yrs = 0, gone = []) {
   const r = seeded(`${short}-${sport}-fill`)
   for (const g of S.groups) {
     // year one is today's league as it is (a 36-year-old guard still starts)
-    let list = placeGroup(S, g, S.pool[g].filter(p => p.team === short && !gone.includes(p.name)).map(p => man(S, g, p, 0)), r)
+    // (a man in two pools, Giannis and Banchero in the guards' and the bigs': on his team once, in his own room: homeGroup)
+    let list = placeGroup(S, g, S.pool[g].filter(p => p.team === short && !gone.includes(p.name) && homeGroup(S, p.name, g) === g).map(p => man(S, g, p, 0)), r)
     for (let y = 1; y <= yrs; y++) list = ageGroup(S, g, list, r)
     ro[g] = list
   }
   return ro
+}
+// The room a real man is in when the data lists him in more than one (the guards' and the bigs' pools both have a few
+// forwards for the build spins): a PF or a C in any of them is a big, anyone else stays in the first (owner rule:
+// PG/SG/SF guards, PF/C bigs). A man in one pool: that one. (owner 11-29: Banchero was on Orlando twice)
+const HOME = new Map()
+function homeGroup(S, name, g) {
+  const k = `${S.id}|${name}`
+  if (!HOME.has(k)) {
+    const ins = S.groups.filter(x => S.pool[x]?.some(p => p.name === name))
+    HOME.set(k, ins.length < 2 ? (ins[0] ?? g) : ins.includes('big') && ins.some(x => S.pool[x].some(p => p.name === name && /^(PF|C)$/.test(p.position ?? ''))) ? 'big' : ins[0])
+  }
+  return HOME.get(k)
 }
 // A team you played for, as you left it (c.kept[short] = { roster, yrs }), carried forward to now:
 // coming back years later finds the same people, older, not a roster made fresh
@@ -1607,9 +1629,10 @@ function driftLeague(c, r) {
   }
   return league
 }
-const FIRSTS = ['Jaylen', 'Marcus', 'Tre', 'Deon', 'Cole', 'Isaiah', 'Brock', 'Malik', 'Owen', 'Darius', 'Kade', 'Xavier', 'Jordan', 'Bryce', 'Quentin', 'Tyson', 'Elijah', 'Grant', 'Rashad', 'Mason']
-const LASTS = ['Whitfield', 'Okafor', 'Banks', 'Delaney', 'Price', 'Henley', 'Mayfield', 'Corbin', 'Osei', 'Tatum', 'Rhodes', 'Vickers', 'Lyle', 'Stroud', 'Barlow', 'Kemp', 'Navarro', 'Sutton', 'Fofana', 'Hale']
-const rookieName = r => `${FIRSTS[Math.floor(r() * FIRSTS.length)]} ${LASTS[Math.floor(r() * LASTS.length)]}`
+// a made-up man: Franchise's names (franchise2/names.js: thousands of them, fitted to the position's room, never a famous
+// one). It was 20 first names x 20 last names, and the same few kept coming back (a player report, 11-29: "every
+// rookie was the same name").
+const rookieName = (r, g = null) => nameFor({ u: r, pick: a => a[Math.floor(r() * a.length)] }, g === 'guard' || g === 'big' ? 'nba' : g ?? 'any')
 const nickOf = (S, short) => S.teamOf(short).nick ?? nick(S.teamOf(short).name)   // (a team's own nickname when it has one: the Red Sox, the Blue Jays)
 // The offseason on your team: everyone a year older, some better, some done;
 // players leave, retire, get signed and drafted. Returns the new roster and
@@ -1620,10 +1643,12 @@ function rosterMoves(c, r) {
   const ro = { team: old.team, sport: c.sport }
   const moves = []
   // (the line rolls its own dice and keeps its own names, so everyone else's moves come out as they did before it)
-  const taken0 = new Set(S.groups.filter(g => g !== 'dl' && g !== 'lb').flatMap(g => (old[g] ?? []).map(p => p.name)))
-  const takenDL = new Set((old.dl ?? []).map(p => p.name))
+  // (...but the names it stays clear of are the whole team's: a made-up end never shares a name with a made-up corner,
+  // or with him. A player report, 11-29: the same rookie name in two rooms. A clash only redraws, so the dice are kept)
+  const taken0 = new Set([...rosterNames(old), c.name].filter(Boolean))
+  const takenDL = taken0
   const rDL = seeded(`${c.seed}-off-dl-${c.year}`)
-  const takenLB = new Set((old.lb ?? []).map(p => p.name))
+  const takenLB = taken0
   const rLB = seeded(`${c.seed}-off-lb-${c.year}`)
   const r0 = r
   const gl = (g, p = null) => (S.groupLabel ? S.groupLabel(g, p) : S.isBucket ? (p ? hoopSpotOf(p) : g === 'guard' ? 'G' : 'F/C') : g === 'dl' && p ? dlSpotLabel(dlSpotOf(p)) : g.toUpperCase())
@@ -1686,7 +1711,7 @@ function rosterMoves(c, r) {
   if (r() < rivalOdds && !(oneJob && (ro[c.pos] ?? []).some(p => p.rookie && p.age <= 24 && (c.pos !== 'ol' || olSlotOf(p) === olSpot(c))))) {
     const rd = 1 + Math.floor(r() * 2)
     // (at your own spot: a safety's rival is a safety)
-    const p = withBody({ name: freshName(r, new Set((ro[c.pos] ?? []).map(x => x.name)), c.pos), pos: c.pos, ovr: clamp(Math.round(c.ovr - 6 + r() * 8), 64, 84), age: S.isSoccer ? 20 : 22, photo: null, rookie: true, ...(c.pos === 'db' ? { slot: dbSpot(c) } : c.pos === 'dl' ? { slot: dlSpot(c) } : c.pos === 'ol' ? { slot: olSpot(c) } : S.isBucket ? { slot: hoopSpot(c) } : {}) })
+    const p = withBody({ name: freshName(r, new Set([...rosterNames(ro), ...rosterNames(old), c.name].filter(Boolean)), c.pos), pos: c.pos, ovr: clamp(Math.round(c.ovr - 6 + r() * 8), 64, 84), age: S.isSoccer ? 20 : 22, photo: null, rookie: true, ...(c.pos === 'db' ? { slot: dbSpot(c) } : c.pos === 'dl' ? { slot: dlSpot(c) } : c.pos === 'ol' ? { slot: olSpot(c) } : S.isBucket ? { slot: hoopSpot(c) } : {}) })
     ro[c.pos] = c.pos === 'dl' ? keepLine([...ro.dl, p], S.keep.dl) : c.pos === 'ol' ? [...ro.ol, p] : [...(ro[c.pos] ?? []), p].sort(byOvr).slice(0, S.keep[c.pos])
     moves.push({ kind: 'rival', pos: c.pos, label: c.pos === 'ol' ? p.slot : gl(c.pos, p), text: S.isSoccer ? `${S.teamOf(ro.team).name} sign a young striker, ${p.name}. Competition for the shirt.` : `The ${nickOf(S, ro.team)} draft ${c.pos === 'dl' ? gl('dl', p) : c.pos === 'ol' || S.isBucket ? p.slot : S.groupLabel ? gl(c.pos, p) : S.label[c.pos]} ${p.name} in round ${rd}. Competition for ${c.name}'s ${S.snaps}.`, p })
   }
@@ -2080,7 +2105,7 @@ function makeGen(seed) {
     return F.dc.map(x => ({ name: x.n, g: x.p === 'ol' ? REAL_GROUP[x.s] ?? 'og' : x.p === 'dl' || x.p === 'db' ? x.s : x.p, school: DRAFT_X.school[x.col] ?? null, v: x.pk - (x.hb ?? 0) }))
   }
   const r = seeded(`${seed}-crclass`), out = []
-  for (const [p, n] of GEN_MIX) for (let i = 0; i < n; i++) out.push({ name: rookieName(r), g: p === 'ol' ? ['ot', 'og', 'c', 'og', 'ot'][i % 5] : p === 'dl' ? (i % 2 ? 'dt' : 'edge') : p === 'db' ? (i % 5 < 3 ? 'cb' : 's') : p, school: null, v: 98 - 30 * Math.pow(r(), 0.6) })
+  for (const [p, n] of GEN_MIX) for (let i = 0; i < n; i++) out.push({ name: rookieName(r, p), g: p === 'ol' ? ['ot', 'og', 'c', 'og', 'ot'][i % 5] : p === 'dl' ? (i % 2 ? 'dt' : 'edge') : p === 'db' ? (i % 5 < 3 ? 'cb' : 's') : p, school: null, v: 98 - 30 * Math.pow(r(), 0.6) })
   return out
 }
 // the made-up class ranked around the real one: the real men hold their real picks' ranks, the rest fill the gaps
