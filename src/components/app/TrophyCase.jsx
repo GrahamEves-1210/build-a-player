@@ -44,6 +44,9 @@ const fmt = v => n0(v).toLocaleString()
 // The online tier lights at Starter: every rating starts in Rookie
 const TIER_LIT = 900
 
+// (a soccer award the account counted with no saved season behind it)
+const SOCCER_OFF_FILE = 'Counted on your account. The season itself wasn\'t kept on file.'
+
 // The three shelves. Each trophy: its count (n), one line on how it's won, and the
 // stat rows behind it (facts: [label, value]; live ones show even before it's won).
 // Seasons and awards: lib/trophies.js. Live: this device's progress stats.
@@ -57,13 +60,20 @@ function shelves(h, st, ach) {
   const first = id => (ach?.[id] ? [['First', seasonDate(new Date(ach[id]).toISOString())]] : [])
   const bySport = a => [['Football', a.football], ['Basketball', a.bucket], ['Soccer', a.soccer], ['Baseball', a.baseball]].filter(([, v]) => v > 0).map(([k, v]) => [k, fmt(v)])
   const boot = h.boot || { total: 0, current: 0, alltime: 0 }, ballon = h.ballon || { total: 0, bdor: 0, gball: 0 }
+  // soccer's: the saved seasons, or the account's own count of them when it holds more (progress.js stats
+  // soccerBoots / soccerBallons follow the account; a season the database didn't take is still counted there)
+  const sBoot = Math.max(boot.total, n0(st.soccerBoots)), sBallon = Math.max(ballon.total, n0(st.soccerBallons))
+  const offFile = (n, ach1) => (n > 0 ? [['Not on file', fmt(n)], ...first(ach1)] : [])
+  // (soccer's titles the same way: World Cups since launch, Champions League titles since 11-28)
+  const sRingsOff = Math.max(0, n0(st.worldCups) + n0(st.soccerUcl) - n0(h.rings.soccer))
+  const rings = { ...h.rings, soccer: n0(h.rings.soccer) + sRingsOff, total: h.rings.total + sRingsOff }
   const bb = h.baseball || { ws: 0, wsAt: 0, mvp: 0, cy: 0, ss: 0, gg: 0 }
   const sports = ['football', 'basketball', ...(SOCCER_LIVE ? ['soccer'] : []), ...(BASEBALL_LIVE ? ['baseball'] : [])]
   const ringLine = `Win the title. ${sports.slice(0, -1).join(', ')} or ${sports[sports.length - 1]}.`.replace('. f', '. F')
   return [
     { id: 'seasons', label: 'SEASONS', items: [
-      { id: 'rings', art: 'rings', gem: ACCENT, label: 'RINGS', title: 'Rings', n: h.rings.total, rows: true,
-        line: ringLine, facts: bySport(h.rings) },
+      { id: 'rings', art: 'rings', gem: ACCENT, label: 'RINGS', title: 'Rings', n: rings.total, rows: true,
+        unlisted: sRingsOff, unlistedNote: SOCCER_OFF_FILE, line: ringLine, facts: bySport(rings) },
       { id: 'perfect', art: 'perfect', gem: ACCENT, label: 'PERFECT', title: 'Perfect Seasons', n: h.perfect, rows: true,
         line: 'Go unbeaten in the regular season.' },
       { id: 'ovr90', art: h.ovr95 > 0 ? 'ovr95' : 'ovr90', gem: ACCENT, label: '90+ CLUB', title: '90+ Club', n: h.ovr90, rows: true,
@@ -81,12 +91,14 @@ function shelves(h, st, ach) {
       ...(OL_LIVE || h.allpro > 0 ? [{ id: 'allpro', art: 'allpro', label: 'ALL-PRO', title: 'All-Pro', n: h.allpro, rows: true,
         line: K_LIVE ? 'Make First-Team All-Pro at OL or K.' : 'Make First-Team All-Pro at OL.' }] : []),
       // soccer's (SOCCER_LIVE: lib/soccerLive.js)
-      ...(SOCCER_LIVE || boot.total > 0 ? [{ id: 'boot', art: 'boot', label: 'GOLDEN BOOT', title: 'Golden Boot', n: boot.total, rows: true,
+      ...(SOCCER_LIVE || sBoot > 0 ? [{ id: 'boot', art: 'boot', label: 'GOLDEN BOOT', title: 'Golden Boot', n: sBoot, rows: true,
+        unlisted: sBoot - boot.total, unlistedNote: SOCCER_OFF_FILE,
         line: 'Finish as top scorer in your league, or at the World Cup.',
-        facts: [['Champions League', fmt(boot.current)], ['World Cup', fmt(boot.alltime)]].filter(([, v]) => v !== '0') }] : []),
-      ...(SOCCER_LIVE || ballon.total > 0 ? [{ id: 'ballon', art: 'ballon', label: 'BALLON D\'OR', title: 'Ballon d\'Or', n: ballon.total, rows: true,
+        facts: [...[['Champions League', fmt(boot.current)], ['World Cup', fmt(boot.alltime)]].filter(([, v]) => v !== '0'), ...offFile(sBoot - boot.total, 'boot1')] }] : []),
+      ...(SOCCER_LIVE || sBallon > 0 ? [{ id: 'ballon', art: 'ballon', label: 'BALLON D\'OR', title: 'Ballon d\'Or', n: sBallon, rows: true,
+        unlisted: sBallon - ballon.total, unlistedNote: SOCCER_OFF_FILE,
         line: 'Win the Ballon d\'Or with a club season, or the Golden Ball at the World Cup.',
-        facts: [['Ballon d\'Or', fmt(ballon.bdor)], ['Golden Ball', fmt(ballon.gball)]].filter(([, v]) => v !== '0') }] : []),
+        facts: [...[['Ballon d\'Or', fmt(ballon.bdor)], ['Golden Ball', fmt(ballon.gball)]].filter(([, v]) => v !== '0'), ...offFile(sBallon - ballon.total, 'ballon1')] }] : []),
     ] },
     // baseball's own shelf (BASEBALL_LIVE: lib/baseballLive.js; shown to anyone who has won one either way)
     ...(BASEBALL_LIVE || bb.ws + bb.mvp + bb.cy + bb.ss + bb.gg > 0 ? [{ id: 'baseball', label: 'BASEBALL', items: [
@@ -421,7 +433,7 @@ function TrophySheet({ uid, t, onClose }) {
             </div>
           )}
           {listed.length > 0 && <div className="tc-srows">{listed.map((r, i) => <SeasonRow key={i} row={r} />)}</div>}
-          {seasons && !listed.length && unlisted > 0 && <p className="tc-note">All-Time awards aren't kept by season.</p>}
+          {seasons && !listed.length && unlisted > 0 && <p className="tc-note">{t.unlistedNote || 'All-Time awards aren\'t kept by season.'}</p>}
         </>
       )}
     </Sheet>
