@@ -44,8 +44,10 @@
 .asw-head { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #1b1d20; border: 1px solid rgba(255,255,255,.12); }
 .asw-head img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .asw-head b { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; color: var(--ag-muted); }
-.asw-head.is-me { border-color: var(--ag-a1); }
-.asw-head.is-me .cr-me-face { width: 34px !important; height: 34px !important; border: 0; }
+/* his circle the same as everyone's (owner 11-28: it had his team colour behind it, an accent ring, and sat a pixel off
+   centre): the row's highlight already says it's him */
+.asw-head.is-me .cr-me-face { width: 100% !important; height: 100% !important; border: 0 !important; background: #1b1d20 !important; box-shadow: none !important; }
+.asw-head.is-me .cr-me-face img { object-position: center 20%; }
 
 /* ── the call: the latest from the floor, a lower third ── */
 .asw-call { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #0f1113; border: 1px solid rgba(255,255,255,.1); animation: asw-in .28s ease-out both; }
