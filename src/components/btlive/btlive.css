@@ -323,6 +323,12 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
   .btlv-final-who { margin-bottom: 8px; }
   .btlv-final-line { padding: 7px 0 8px; margin-bottom: 10px; }
   .btlv-final-btns { grid-template-columns: 1fr 1fr; }
+  /* (the box: 2v2's two sides next to each other, so the buttons stay on the screen) */
+  .btlv-final-card, .btlv-final-card.btlv-box-card { max-width: 780px; }
+  .btlv-box-wrap { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: 10px; }
+  .btlv-box-head, .btlv-box-row { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 32px); }
+  .btlv-box-row { min-height: 32px; }
+  .btlv-box-card .btlv-final-score.is-live { font-size: 36px; margin: 2px 0 6px; }
 }
 
 /* ── online, dev only: waiting for the room to fill ────────────────────────────────────────────── */
