@@ -83,6 +83,7 @@ export const BIRTH_NFL = {
   "Brady Cook": 2001,
   "Braelon Allen": 2004,
   "Brandin Cooks": 1994,
+  "Brandon Aiyuk": 1998,
   "Brandon Cisse": 2005,
   "Brandon Coleman": 2001,
   "Brandon Dorlus": 2001,

@@ -162,9 +162,7 @@ export const QBS = [
   { name: 'Tanner McKee',       short: 'McKee',       team: 'PHI', teamName: 'Philadelphia Eagles',   color: '#004C54', color2: '#A5ACAF', skin: '#f2c8a4', starter: false, number: 16,
     attrs: { 'arm': 5, 'legs': 3, 'size': 10, 'processing': 4, 'leadership': 3, 'vision': 4, 'playmaking': 2, 'accuracy': 4, 'pocket-presence': 3 } },
   // PIT
-  { name: 'Aaron Rodgers',      short: 'Rodgers',     team: 'PIT', teamName: 'Pittsburgh Steelers',   color: '#FFB612', color2: '#101820', skin: '#f0c0a0', starter: true,  captain: true,  number: 8,
-    attrs: { 'arm': 8, 'legs': 3, 'size': 6, 'processing': 9, 'leadership': 6, 'vision': 4, 'playmaking': 5, 'accuracy': 5, 'pocket-presence': 3 } },
-  { name: 'Mason Rudolph', short: 'Rudolph', team: 'PIT', teamName: 'Pittsburgh Steelers',   color: '#FFB612', color2: '#101820', skin: '#f0c4a0', starter: false, number: 2,
+  { name: 'Mason Rudolph', short: 'Rudolph', team: 'PIT', teamName: 'Pittsburgh Steelers',   color: '#FFB612', color2: '#101820', skin: '#f0c4a0', starter: true,  captain: true,  number: 2,
     attrs: { 'arm': 4, 'legs': 3, 'size': 10, 'processing': 4, 'leadership': 2, 'vision': 3, 'playmaking': 3, 'accuracy': 3, 'pocket-presence': 2 } },
   { name: 'Will Howard',        short: 'W. Howard',   team: 'PIT', teamName: 'Pittsburgh Steelers',   color: '#FFB612', color2: '#101820', skin: '#f0c4a0', starter: false, number: 18,
     attrs: { 'arm': 5, 'legs': 5, 'size': 8, 'processing': 3, 'leadership': 5, 'vision': 3, 'playmaking': 3, 'accuracy': 4, 'pocket-presence': 3 } },
