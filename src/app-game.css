@@ -6315,19 +6315,19 @@ html.app-look:not(.is-app):not(.ads-hidden) { --mg-rail: 72px; --mg-rail-gap: 16
 html.mg-live #root { visibility: hidden; }
 
 /* Practice (MiniGameLab.jsx) */
-.pr-wrap { padding: 0 var(--bap-gut); }   /* (the reading column: .ag-screen--read)
-.pr-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 10px 0 14px; }
-.pr-top .ag-h1 { }
+.pr-wrap { max-width: 560px; margin: 0 auto; padding: 8px 16px 0; }
+.pr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pr-top .ag-h1 { font-size: 40px; }
 .pr-grade { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
-.pr-grade span { margin-right: auto; font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--bap-text-3); }
-.pr-grade button { min-width: 40px; height: 36px; border: 0; border-left: 1px solid var(--bap-hair); border-radius: 0; background: none; color: var(--bap-text-2); font-family: var(--ag-font); font-size: 17px; cursor: pointer; }
-.pr-grade button.is-on { background: var(--bap-accent); color: var(--bap-on-accent); }
+.pr-grade span { margin-right: auto; font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--ag-muted); }
+.pr-grade button { min-width: 38px; height: 34px; border: 1px solid var(--ag-line); border-radius: 4px; background: none; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 17px; cursor: pointer; }
+.pr-grade button.is-on { border-color: var(--ag-a1); background: var(--ag-a1); color: #06110d; }
 .pr-sec { margin-top: 20px; }
 .pr-sec h2 { margin: 0 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--ag-line); font-family: var(--ag-font); font-weight: 400; font-size: 14px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--ag-a1); }
 .pr-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 2px; border: 0; border-bottom: 1px solid rgba(255,255,255,.06); background: none; color: #fff; text-align: left; cursor: pointer; }
 .pr-row b { font-family: var(--ag-display); font-weight: 400; font-size: 18px; letter-spacing: .3px; }
-.pr-row i { font-style: normal; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; color: var(--bap-text-3); }
-.pr-row span { margin-left: auto; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; }
+.pr-row i { font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-muted); }
+.pr-row span { margin-left: auto; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; }
 .pr-row span.is-hit { color: #3ddc84; } .pr-row span.is-miss { color: #ff7a66; }
 @media (hover: hover) { .pr-row:hover b { color: var(--ag-a1); } }
 .pr-after { display: grid; gap: 8px; margin-top: 12px; }
@@ -9010,12 +9010,6 @@ html:is(.is-app, .ag-page) .prf-page {
   --text: var(--bap-text-1); --text-2: var(--bap-text-2); --text-3: var(--bap-text-3); --text-4: var(--bap-text-4);
   --border: var(--bap-hair); --border-hi: var(--bap-line-hi);
 }
-/* Practice: the grade picker as a joined seg (one track, hairlines between, the picked one the accent block) */
-.pr-grade { gap: 0; }
-.pr-grade button { background: var(--bap-s3); }
-.pr-grade button:first-of-type { border-left: 0; border-radius: var(--bap-r-1, 5px) 0 0 var(--bap-r-1, 5px); }
-.pr-grade button:last-of-type { border-radius: 0 var(--bap-r-1, 5px) var(--bap-r-1, 5px) 0; }
-.pr-sec h2 { color: var(--bap-text-1); font-size: 15px; letter-spacing: 2.6px; border-bottom-color: var(--bap-hair); }
 
 
 
