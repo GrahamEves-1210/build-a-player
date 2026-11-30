@@ -12,9 +12,11 @@ const menu = async ctx => { await ctx.eval(`window.dispatchEvent(new CustomEvent
 const auth = async ctx => { await ctx.eval(`window.dispatchEvent(new CustomEvent('bap:auth'))`); await sleep(900) }
 
 // the season sim (football): which screen of it this is, by its progress dots and what is on it
-const SIM_MARKS = [['.simp-dot:nth-child(1).simp-dot-active', 'season start'], ['.simp-dot:nth-child(2).simp-dot-active', 'regular season'], ['.simp-dot:nth-child(3).simp-dot-active', 'playoffs'],
-  ['.simp-dot:nth-child(4).simp-dot-active', 'GOAT status'], ['.simp-dot:nth-child(5).simp-dot-active', 'final report'], ['.sm-moment', 'key moment'], ['.simp-cta--pin', 'pinned advance'], ['.mvp-overlay', 'award']]
-const SIM_PRI = ['.sm-option', '.mvp-overlay button', '.simp-cta', '.simp-next-btn', /^(continue|next|see |view |enter playoffs|season summary|final report|goat)/i]
+const SIM_MARKS = [['[data-sk-stage="start"]', 'season start'], ['[data-sk-stage="season"]', 'regular season'], ['[data-sk-stage="playoffs"]', 'playoffs'], ['[data-sk-stage="goat"]', 'GOAT status'], ['[data-sk-stage="final"]', 'final report'],
+  ['.simp-dot:nth-child(1).simp-dot-active', 'season start'], ['.simp-dot:nth-child(2).simp-dot-active', 'regular season'], ['.simp-dot:nth-child(3).simp-dot-active', 'playoffs'],
+  ['.simp-dot:nth-child(4).simp-dot-active', 'GOAT status'], ['.simp-dot:nth-child(5).simp-dot-active', 'final report'], ['.sk-moment, .sm-moment', 'key moment'], ['.sk-actbar, .simp-cta--pin', 'pinned advance'], ['.sk-award, .mvp-overlay', 'award'], ['.sk-cer', 'ceremony']]
+// (the sim kit's pages: components/sim; the older ones keep their simp-* classes until they move to it)
+const SIM_PRI = ['.sk-moment-opt:not([disabled])', '.sk-award .bap-btn', '.sk-cer .bap-btn', '.sk-actbar .bap-btn--primary', '.sm-option', '.mvp-overlay button', '.simp-cta', '.simp-next-btn', /^(continue|next|see |view |enter playoffs|season summary|final report|goat)/i]
 
 const homeOf = () => async ctx => {
   await ctx.audit('Home')
@@ -98,11 +100,11 @@ export const SCENARIOS = [
     await ctx.click('.ag-resume', 1500)
     await ctx.click('.sim-btn, .rcf-cta', 1200)
     await ctx.click(/^Pick$/, 600)
-    await ctx.click('.tpm-team-btn', 2500)
-    const end = await walk(ctx, 'Season (QB)', { pri: SIM_PRI, markers: SIM_MARKS, perName: 2, max: 70, patience: 60000, until: '.simp-dot:last-child.simp-dot-active' })
+    await ctx.click('.sk-pick-team, .tpm-team-btn', 2500)
+    const end = await walk(ctx, 'Season (QB)', { pri: SIM_PRI, markers: SIM_MARKS, perName: 2, max: 70, patience: 60000, until: '[data-sk-stage="final"], .simp-dot:last-child.simp-dot-active' })
     await sleep(1500)
     await ctx.audit('Season (QB): final report')
-    await crawl(ctx, 'Season (QB): final report', { enter: async () => {}, depth: 2, skip: /^(splash-site-footer|pp-banner|simp-back)/ })
+    await crawl(ctx, 'Season (QB): final report', { enter: async () => {}, depth: 2, skip: /^(splash-site-footer|pp-banner|simp-back|bap-iconbtn)/ })
     if (end !== 'until') ctx.miss('Season (QB): the whole season', `the walk ended early (${end})`)
   } },
   ...MODES,

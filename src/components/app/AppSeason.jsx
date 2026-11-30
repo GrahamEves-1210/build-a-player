@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { titleConfetti } from '../../lib/juice'
 import { XpIco } from './GainIcons'
-import { createPortal } from 'react-dom'
 import { useProgress, levelInfo, markLevelSeen, missionDef, careerRings, levelUnlocks } from '../../lib/progress'
 import { IconRing, IconTarget, IconCheck, IconArrow } from './icons'
 import { useCountUp as countUp } from '../../lib/useCountUp'
-import { RiseText } from './MotionText'
+import { Ceremony } from '../sim/SimKit'
 
 // App: the season reveal's extra beats, dropped into the existing sim pages —
 //   <WeekStrip>      the regular season as a strip of weeks lighting up W / L
@@ -64,22 +62,13 @@ export function Bracket({ rounds, gameIdx, status, hasBye }) {
 }
 
 // (art: a drawn trophy in place of the picture, baseball's Commissioner's Trophy from TrophyArt)
+// The sim kit's Ceremony (components/sim/SimKit.jsx): the team's colour as a flat band, the trophy, the title in gold,
+// the ring count, one gold key. The confetti plays once; nothing spins or floats.
 export function RingCeremony({ team, title, score, trophy = '/trophy.webp', art = null, onClose }) {
   const rings = useMemo(() => careerRings(), [])
-  useEffect(() => { titleConfetti([team?.color, team?.color2, '#ffffff']) }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  return createPortal(
-    <div className="ag-ring" style={{ '--tc': team?.color || 'var(--ag-a1)', '--tc2': team?.color2 || '#000' }} onClick={onClose}>
-      <div className="ag-ring-rays" />
-      <div className="ag-ring-inner" onClick={e => e.stopPropagation()}>
-        <span className="ag-eyebrow">{team?.name ?? 'Champions'}</span>
-        <h2 className="ag-ring-title is-rise"><RiseText text={title} delay={150} step={40} /></h2>
-        {art ?? <img src={trophy} alt="" className="ag-ring-trophy" draggable={false} />}
-        {score && <span className="ag-ring-score">{score}</span>}
-        <span className="ag-ring-count"><IconRing size={20} /> RING #{Math.max(1, rings)}</span>
-        <button className="ag-btn ag-btn--gold ag-ring-btn" onClick={onClose}>CONTINUE</button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Ceremony kind="ring" team={team} eyebrow={team?.name ?? 'Champions'} title={title} line={score} trophy={trophy} art={art}
+      tag={<><IconRing size={16} /> RING #{Math.max(1, rings)}</>} confetti={[team?.color, team?.color2, '#ffffff']} onClose={onClose} />
   )
 }
 

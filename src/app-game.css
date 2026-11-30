@@ -986,13 +986,15 @@ html.is-app .spin-panel-scroll { padding-bottom: 28px !important; }
 html.is-app .build-slots { padding-bottom: 28px !important; }
 html.is-app .right-panel-wrap { padding-bottom: 12px !important; }
 
-/* ═══ Sim screens (season / playoffs / awards / final) ═════════════════════ */
-html.is-app .simp-page { background: transparent !important; }
+/* ═══ Sim screens: the older season pages' app look ═════════════════════════
+   Football and basketball are on the sim kit (components/sim/simKit.css) and use none of this. What's left styles the
+   pages that haven't moved to the kit yet (College Football, College Basketball, soccer, baseball): wave 2 of the
+   redesign deletes each rule as its last page adopts the kit. No glows, no sweeps (the kit's primary key is flat). */
 html:is(.is-app, .app-look) .simp-cta {
   position: relative; overflow: hidden;
-  height: 58px !important;
+  height: 56px !important;
   border: 0 !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   color: var(--ag-on) !important;
   font-family: var(--ag-font) !important;
   font-size: 23px !important;
@@ -1000,16 +1002,8 @@ html:is(.is-app, .app-look) .simp-cta {
   letter-spacing: 3px !important;
   text-transform: uppercase;
   background: var(--ag-grad) !important;
-  box-shadow: 0 0 26px var(--ag-glow), 0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35) !important;
   transition: transform var(--press) !important;
-}
-html:is(.is-app, .app-look) .simp-cta::after {
-  content: '';
-  position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent);
-  transform: skewX(-20deg);
-  animation: ag-sweep 3.4s ease-in-out infinite;
-  pointer-events: none;
 }
 html:is(.is-app, .app-look) .simp-cta:not(:disabled):active { transform: scale(.96) !important; }
 html:is(.is-app, .app-look) .simp-back-btn {
@@ -1039,7 +1033,6 @@ html:is(.is-app, .app-look) .simp-ghost:not(:disabled):active { transform: scale
 html:is(.is-app, .app-look) .simp-eyebrow,
 html:is(.is-app, .app-look) .simp-section-lbl,
 html:is(.is-app, .app-look) .plf-round-lbl,
-html:is(.is-app, .app-look) .simp-record-sub,
 html:is(.is-app, .app-look) .simp-ovr-lbl {
   font-family: var(--ag-font) !important;
   font-weight: 400 !important;
@@ -1047,7 +1040,6 @@ html:is(.is-app, .app-look) .simp-ovr-lbl {
 }
 html:is(.is-app, .app-look) .simp-eyebrow { font-size: 20px !important; color: var(--ag-text-2) !important; }
 html:is(.is-app, .app-look) .plf-round-lbl { font-family: var(--ag-display, var(--ag-font)) !important; font-size: 26px !important; line-height: 1.05; letter-spacing: 1.5px !important; color: #fff !important; }
-html:is(.is-app, .app-look) .simp-record-sub { font-size: 18px !important; }
 html:is(.is-app, .app-look) .simp-miss-title,
 html:is(.is-app, .app-look) .simp-archetype,
 html:is(.is-app, .app-look) .simp-final-banner,
@@ -1066,45 +1058,15 @@ html:is(.is-app, .app-look) .plf-post-score {
   font-family: var(--ag-display) !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
-  text-shadow: 0 0 34px color-mix(in srgb, var(--ag-a1) 30%, transparent);
 }
 html:is(.is-app, .app-look) .simp-team-strip {
-  border: 1.5px solid color-mix(in srgb, var(--team-color, #444) 60%, #fff) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 22px color-mix(in srgb, var(--team-color, #444) 30%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--team-color, #444) 60%, #fff) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 18px rgba(0,0,0,.35) !important;
 }
 html:is(.is-app, .app-look) .sts-city,
 html:is(.is-app, .app-look) .sts-nickname { font-family: var(--ag-display) !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: .5px !important; }
 html:is(.is-app, .app-look) .sts-city { color: rgba(255,255,255,.6) !important; }
-html:is(.is-app, .app-look) .simp-games-list { border-radius: 12px !important; border: 1px solid var(--ag-line) !important; }
-html:is(.is-app, .app-look) .sgr-wk, html:is(.is-app, .app-look) .sgr-badge { font-family: var(--ag-font) !important; letter-spacing: 1.5px; }
-
-/* Award reveal */
-html:is(.is-app, .app-look) .mvp-card {
-  border: 1.5px solid rgba(212,175,55,.6) !important;
-  border-radius: 18px !important;
-  background:
-    radial-gradient(120% 55% at 50% 0%, rgba(212,175,55,.2), transparent 60%),
-    linear-gradient(180deg, #14130c, #070705) !important;
-  box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 50px rgba(212,175,55,.2) !important;
-}
-html:is(.is-app, .app-look) .mvp-title { font-family: var(--ag-display) !important; font-weight: 400 !important; letter-spacing: 1px !important; text-transform: uppercase; text-shadow: 0 0 26px rgba(212,175,55,.5) !important; }
-html:is(.is-app, .app-look) .mvp-eyebrow { font-family: var(--ag-font) !important; font-weight: 400 !important; letter-spacing: 3px !important; color: var(--ag-gold) !important; }
-html:is(.is-app, .app-look) .mvp-winner-name { font-family: var(--ag-display) !important; font-weight: 400 !important; font-size: 28px !important; text-transform: uppercase; }
-html:is(.is-app, .app-look) .mvp-continue {
-  position: relative; overflow: hidden;
-  height: 56px !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-  color: #1d1503 !important;
-  font-family: var(--ag-font) !important;
-  font-size: 21px !important;
-  font-weight: 400 !important;
-  letter-spacing: 3px !important;
-  background: linear-gradient(135deg, #f5dc8a, #d4af37) !important;
-  box-shadow: 0 0 24px rgba(212,175,55,.35), inset 0 1px 0 rgba(255,255,255,.5) !important;
-}
-html:is(.is-app, .app-look) .mvp-continue:not(:disabled):active { transform: scale(.96); }
 
 /* Toasts float above the dock */
 html.is-app .save-toast {
@@ -1120,22 +1082,6 @@ html.is-app .save-toast {
   white-space: nowrap;
 }
 
-/* Team picker */
-html:is(.is-app, .app-look) .tpm-heading { font-family: var(--ag-display) !important; font-weight: 400 !important; font-size: 28px !important; letter-spacing: .5px; text-transform: uppercase; }
-html:is(.is-app, .app-look) .tpm-eyebrow { font-family: var(--ag-font) !important; font-weight: 400 !important; letter-spacing: 3px !important; color: var(--ag-a1) !important; }
-html:is(.is-app, .app-look) .tpm-tab { font-family: var(--ag-font) !important; font-weight: 400 !important; font-size: 17px !important; letter-spacing: 2px; border-radius: 9px !important; }
-html:is(.is-app, .app-look) .tpm-tab-active { color: var(--ag-on) !important; background: var(--ag-grad) !important; box-shadow: 0 0 14px var(--ag-glow) !important; }
-html:is(.is-app, .app-look) .tpm-card {
-  border: 1.5px solid var(--ag-line-hi) !important;
-  border-radius: 18px !important;
-  background:
-    radial-gradient(110% 45% at 50% 0%, color-mix(in srgb, var(--ag-a1) 14%, transparent), transparent 60%),
-    #0a0e0c !important;
-  box-shadow: 0 20px 60px rgba(0,0,0,.6) !important;
-  animation: ag-zoom .35s cubic-bezier(.2,.9,.25,1) both;
-}
-html:is(.is-app, .app-look) .tpm-mode-tabs { border-radius: 11px !important; padding: 3px !important; background: rgba(0,0,0,.4) !important; border: 1px solid var(--ag-line) !important; }
-html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 
 /* ═══ App screens over the game (Daily, Cards, Shop, Ranks...): one page shell (design wave 1) ═══════════
    The page's flat colour (no glow), the system's gutter (14 on a phone, 28 on a computer) and one column on a
@@ -1603,15 +1549,15 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
 .ag-bk-link { position: absolute; right: -6px; top: 50%; width: 6px; height: 2px; background: rgba(255,255,255,.12); }
 .ag-bk.is-won { border-color: color-mix(in srgb, var(--ag-a1) 60%, transparent); background: color-mix(in srgb, var(--ag-a1) 13%, transparent); }
 .ag-bk.is-won .ag-bk-val { color: var(--ag-a1); }
-.ag-bk.is-won .ag-bk-link { background: var(--ag-a1); box-shadow: 0 0 6px var(--ag-a1); }
-.ag-bk.is-live { border-color: #fff; background: rgba(255,255,255,.08); animation: ag-live 1.2s ease-in-out infinite; }
+.ag-bk.is-won .ag-bk-link { background: var(--ag-a1); }
+.ag-bk.is-live { border-color: #fff; background: rgba(255,255,255,.08); }
 .ag-bk.is-live .ag-bk-val { color: #fff; }
 @keyframes ag-live { 50% { box-shadow: 0 0 16px rgba(255,255,255,.3); } }
 .ag-bk.is-lost { border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.1); }
 .ag-bk.is-lost .ag-bk-val { color: #f87171; }
 .ag-bk.is-bye .ag-bk-val { color: var(--ag-text-2); }
 .ag-bk.is-out { opacity: .35; }
-.ag-bk--sb.is-won { border-color: var(--ag-gold); background: rgba(212,175,55,.16); box-shadow: 0 0 18px rgba(212,175,55,.3); }
+.ag-bk--sb.is-won { border-color: var(--ag-gold); background: rgba(212,175,55,.16); }
 .ag-bk--sb.is-won .ag-bk-val { color: var(--ag-gold-hi); }
 
 /* Ring ceremony */
@@ -1630,7 +1576,6 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
   background: repeating-conic-gradient(from 0deg, rgba(242,214,117,.09) 0deg 5deg, transparent 5deg 15deg);
   -webkit-mask-image: radial-gradient(circle, #000 6%, transparent 40%);
   mask-image: radial-gradient(circle, #000 6%, transparent 40%);
-  animation: ag-spin 40s linear infinite;
 }
 .ag-ring-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .ag-ring-inner .ag-eyebrow { color: #fff; opacity: .8; font-size: 16px; letter-spacing: 4px; animation: ag-rise .5s ease .1s both; }
@@ -1643,7 +1588,7 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
   filter: drop-shadow(0 4px 24px rgba(212,175,55,.45));
   animation: ag-zoom .6s cubic-bezier(.2,1.2,.3,1) .15s both;
 }
-.ag-ring-trophy { width: 190px; height: auto; margin: 6px 0; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(242,214,117,.35)); animation: ag-trophy 1s cubic-bezier(.2,1,.3,1) .3s both, ag-float 3.2s ease-in-out 1.3s infinite; }
+.ag-ring-trophy { width: 190px; height: auto; margin: 6px 0; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(242,214,117,.35)); animation: ag-trophy 1s cubic-bezier(.2,1,.3,1) .3s both; }
 /* the champions' title rises in letter by letter (MotionText RiseText): each letter carries the
    gold itself (a gradient clipped to the title doesn't reach letters that move on their own) */
 .ag-ring-title.is-rise { background: none; animation: none; }
@@ -1662,15 +1607,12 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
 
 /* Season rewards */
 .ag-rewards {
-  width: 100%; margin-bottom: 14px;
+  width: 100%; margin-bottom: 14px; box-sizing: border-box;
   padding: 14px 14px 12px;
-  border-radius: 16px;
-  border: 1.5px solid color-mix(in srgb, var(--ag-a1) 35%, transparent);
-  background:
-    radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--ag-a1) 14%, transparent), transparent 60%),
-    rgba(8,12,10,.85);
+  border-radius: var(--bap-r-1, 5px);
+  border: 0; box-shadow: inset 0 0 0 1px var(--bap-hair, rgba(255,255,255,.1));
+  background: var(--bap-s1, #111816);
   text-align: left;
-  animation: ag-rise .5s cubic-bezier(.2,.9,.25,1) both;
 }
 .ag-rewards-head { display: flex; align-items: baseline; justify-content: space-between; }
 .ag-rewards-head .ag-eyebrow { color: var(--ag-a1); }
@@ -1699,7 +1641,7 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
 }
 .ag-rewards-up-n { font-family: var(--ag-display); font-size: 26px; line-height: 1; color: #fff; }
 .ag-rewards-up-t { font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--spot1); text-align: center; }
-.ag-rewards-note { margin-top: 10px; font-family: var(--ag-body); font-size: 12.5px; color: var(--ag-muted); }
+.ag-rewards-note { margin-top: 10px; font-family: var(--ag-body); font-size: 13.5px; color: var(--ag-muted); }
 .ag-rewards-note button { padding: 0; border: 0; background: none; color: var(--ag-a1); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .ag-rewards-missions { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.06); }
 .ag-rm { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-muted); }
@@ -2252,7 +2194,7 @@ html:is(.is-app, .app-look) .vmb-title { font-family: var(--ag-font) !important;
 .sm-pulse { width: 100%; height: 58px; margin: 2px 0 4px; }
 .sm-pulse-zero { stroke: rgba(255,255,255,.12); stroke-width: 1; }
 .sm-pulse-po { stroke: rgba(212,175,55,.5); stroke-width: 1; stroke-dasharray: 3 4; }
-.sm-pulse-line { fill: none; stroke: var(--ag-a1); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--ag-glow)); }
+.sm-pulse-line { fill: none; stroke: var(--ag-a1); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .sm-pulse-dot { fill: #fff; stroke: var(--ag-a1); stroke-width: 2; }
 
 .sm-wire {
@@ -5364,45 +5306,46 @@ html:is(.is-app, .app-look) .reels-wrap.rs-holo .reel-outer { border-width: 2px 
 /* ═══ Share Season: the button on the final report and its sheet ═══════════
    The sheet clears the website's bottom ad rail (--web-rail); a phone gets a
    bottom sheet, a desktop a centered card. */
-.ss-btn { width: 100%; height: 56px; font-size: 22px; letter-spacing: 3px; border-radius: 14px; }
+.ss-btn { width: 100%; }
 .ss-btn svg { flex: 0 0 auto; margin-top: -2px; }
 .ss-overlay {
   position: fixed; left: 0; right: 0; top: 0; bottom: var(--web-rail, 0px); z-index: 1300;
   display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  background: rgba(0,0,0,.78);
   animation: ag-fade .18s ease both;
 }
 .ss-sheet {
   width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
-  padding: 14px 16px calc(var(--safe-bottom, 0px) + 16px);
-  border-radius: 22px 22px 0 0; border-top: 1.5px solid var(--ag-line-hi);
-  background: radial-gradient(ellipse 90% 40% at 50% 0%, color-mix(in srgb, var(--ag-a1) 16%, transparent), transparent 70%), var(--ag-bg, #050705);
-  box-shadow: 0 -20px 60px rgba(0,0,0,.6);
+  padding: 16px 16px calc(var(--safe-bottom, 0px) + 16px);
+  border-radius: 10px 10px 0 0;
+  background: var(--bap-bg, var(--ag-bg, #050705));
+  box-shadow: inset 0 1px 0 var(--bap-rule, rgba(255,255,255,.14)), 0 -20px 44px rgba(0,0,0,.6);
   font-family: var(--ag-body); color: var(--ag-text);
   animation: ag-sheet-up .28s cubic-bezier(.2,1,.3,1) both;
 }
 @media (min-width: 769px) {
   .ss-overlay { align-items: center; padding: 16px; }
-  .ss-sheet { border-radius: 22px; border: 1.5px solid var(--ag-line-hi); padding-bottom: 18px; }
+  .ss-sheet { border-radius: 10px; box-shadow: inset 0 0 0 1px var(--bap-rule, rgba(255,255,255,.14)), 0 22px 44px -14px rgba(0,0,0,.8); padding-bottom: 18px; }
 }
 .ss-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.ss-title { margin: 0; font-family: var(--ag-font); font-weight: 400; font-size: 25px; letter-spacing: 3px; line-height: 1; color: var(--ag-text); }
+.ss-title { margin: 0; font-family: var(--ag-display); font-weight: 400; font-size: 30px; letter-spacing: .5px; line-height: .95; text-transform: uppercase; color: var(--ag-text); }
 .ss-close {
-  flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
-  border-radius: 12px; border: 1px solid var(--ag-line-hi); background: var(--ag-panel); color: var(--ag-text);
+  flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border-radius: var(--bap-r-1, 5px); border: 0; background: var(--bap-s2, var(--ag-panel)); box-shadow: inset 0 0 0 1px var(--bap-hair, rgba(255,255,255,.1)); color: var(--ag-text);
   cursor: pointer; transition: transform var(--press);
 }
 .ss-seg {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px;
-  border-radius: 13px; border: 1px solid var(--ag-line); background: rgba(255,255,255,.03);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; margin-bottom: 12px; height: 44px; overflow: hidden;
+  border-radius: var(--bap-r-1, 5px); border: 0; background: var(--bap-s3, rgba(255,255,255,.03)); box-shadow: inset 0 0 0 1px var(--bap-hair, rgba(255,255,255,.1));
 }
 .ss-seg button {
-  height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px;
-  border: 0; border-radius: 10px; background: transparent; cursor: pointer;
-  font-family: var(--ag-font); font-size: 18px; letter-spacing: 2.5px; line-height: 1; color: var(--ag-muted);
+  height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 0; background: transparent; cursor: pointer;
+  font-family: var(--ag-font); font-size: 18px; letter-spacing: 2px; line-height: 1; color: #eef3f0;
   transition: transform var(--press), background-color .15s, color .15s;
 }
-.ss-seg button.is-on { color: var(--ag-on); background: var(--ag-grad); box-shadow: 0 0 14px var(--ag-glow); }
+.ss-seg button + button { border-left: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+.ss-seg button.is-on { color: var(--bap-on-accent, var(--ag-on)); background: var(--bap-accent, var(--ag-a1)); box-shadow: none; }
 .ss-seg-shape { display: inline-block; border: 2px solid currentColor; border-radius: 3px; }
 .ss-seg-shape--story { width: 10px; height: 16px; }
 .ss-seg-shape--square { width: 14px; height: 14px; }
@@ -5413,7 +5356,7 @@ html:is(.is-app, .app-look) .reels-wrap.rs-holo .reel-outer { border-width: 2px 
 }
 .ss-preview { height: min(54dvh, 480px); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
 .ss-img {
-  display: block; flex: 0 1 auto; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; border-radius: 14px;
+  display: block; flex: 0 1 auto; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; border-radius: 10px;
   box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08);
   animation: ss-in .25s ease-out both;
 }
@@ -5427,7 +5370,7 @@ html:is(.is-app, .app-look) .reels-wrap.rs-holo .reel-outer { border-width: 2px 
 @keyframes ss-in { from { opacity: 0; transform: scale(.98); } }
 @keyframes ss-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .ss-actions { display: flex; gap: 8px; }
-.ss-go { flex: 1; height: 54px; font-size: 21px; letter-spacing: 2.5px; border-radius: 14px; }
+.ss-go { flex: 1; }
 .ss-note { min-height: 18px; margin: 8px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--ag-muted); }
 @media (prefers-reduced-motion: reduce) {
   .ss-overlay, .ss-sheet, .ss-img, .ss-skel { animation: none; }

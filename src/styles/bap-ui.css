@@ -200,6 +200,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 /* the small one, inside a panel or between lists (Blacktop's RECENT GAMES) */
 .bap-sechead--sm { gap: 10px; margin: 0; font-size: 15px; letter-spacing: 2.6px; }
 .bap-sechead--sm::after { height: 1px; background: var(--bap-hair); }
+.bap-sechead--sm > :is(b, .bap-sechead-n) { font-size: 14px; }   /* (.74em of 15px fell under the 13px floor) */
 @media (min-width: 1024px) { .bap-sechead:not(.bap-sechead--sm) { margin: 14px 0 16px; font-size: 28px; } }
 
 /* ═══ PANEL: a flat surface. Level 1 by default; raised for one on top of another; accent for the picked one ═══ */
