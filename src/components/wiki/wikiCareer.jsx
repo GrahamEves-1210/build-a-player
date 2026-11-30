@@ -133,8 +133,9 @@ export function CareerPage({ go }) {
 
 football awards: MVP and DPOY ${awards.top.join(', ')}, then ${awards.top[awards.top.length - 1]} each
                  OPOY${OL_LIVE ? ' and Protector of the Year' : ''} ${awards.skill.join(', ')}, then ${awards.skill[awards.skill.length - 1]} each
-basketball MVP:  ${C.LEGACY_W.awards}, then ${C.LEGACY_W.awards + (nba.awardRepeat ?? C.AWARD_REPEAT)} each`}</pre>
-      <p>An award is worth more each time it is won again. The same formula scores the real greats from their real careers, so a finished career slots into the all-time list for its position (one top 25 for basketball). Records count once each. Legacy tiers: {andList(C.LEGACY_TIERS.map(([at, n]) => (at ? `${n} (${at})` : n)))}.{OL_LIVE && ` An offensive lineman's First-Team All-Pros carry ${C.OL_FIRST_BONUS} more each, since Protector of the Year did not exist before 2025.`}</p>
+basketball MVP:  ${nba.awardBase ?? C.LEGACY_W.awards}, then ${(nba.awardBase ?? C.LEGACY_W.awards) + (nba.awardRepeat ?? C.AWARD_REPEAT)} each
+basketball peak: Finals MVP ${nba.legacyPeak?.('guard', { fmvps: 1 }) ?? 0}, scoring title ${nba.legacyPeak?.('guard', { scoring: 1 }) ?? 0}${nba.firstsKnee ? `, All-NBA half after the ${nba.firstsKnee}th` : ''}`}</pre>
+      <p>An award is worth more each time it is won again. An award vote that ends level on points is shared, and a shared award counts in full. The same formula scores the real greats from their real careers, so a finished career slots into the all-time list for its position (one top 25 for basketball). Records count once each. Legacy tiers: {andList(C.LEGACY_TIERS.map(([at, n]) => (at ? `${n} (${at})` : n)))}.{OL_LIVE && ` An offensive lineman's First-Team All-Pros carry ${C.OL_FIRST_BONUS} more each, since Protector of the Year did not exist before 2025.`}</p>
       <p>At retirement the Hall of Fame vote is held: 80% of the vote gets him in, and 93% makes him a first-ballot pick.{K_LIVE && ' Voters are harder on kickers.'} Each career keeps its own record book too: break an all-time record and his number becomes the new bar.</p>
 
       {SOCCER_LIVE && (

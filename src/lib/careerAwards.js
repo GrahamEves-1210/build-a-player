@@ -164,43 +164,72 @@ export function racesAt(seasons, me, k, opts = {}) {
   return out
 }
 // The vote, at the end of the regular season: 50 ballots, each man's case through each voter's own eyes, 10-5-4-3-1.
-// Returns { [award]: { rows: [{ name, team, g, line, pts, first, me }] (the top ten), place (his), pts } }
+// Returns { [award]: { rows: [{ name, team, g, line, pts, first, me, co }] (the top ten), place (his), pts, co } }
+// A tie on points is shared, the way the AP's has been (co-MVPs Manning and McNair, 2003; Sanders and Favre shared
+// it in 1997): every man level with the top has place 1 and co: true, and each has won it.
 export function seasonVote(seasons, me, seed) {
   const R = racesAt(seasons, me, 17)
   const r = seeded(`vote-${seed}`)
   const out = {}
   for (const A of RACE_AWARDS) {
-    const list = R[A].slice(0, 14)
-    const pts = list.map(() => 0), first = list.map(() => 0)
-    const spread = A === 'MVP' ? 0.07 : 0.09
-    for (let v = 0; v < 50; v++) {
-      const ballot = list.map((x, i) => [i, x.v + spread * gauss(r)]).sort((a, b) => b[1] - a[1]).slice(0, 5)
-      ballot.forEach(([i], j) => { pts[i] += [10, 5, 4, 3, 1][j]; if (j === 0) first[i]++ })
-    }
-    let rows = list.map((x, i) => ({ name: x.name, team: x.team, g: x.g, line: x.line, pts: pts[i], first: first[i], me: !!x.me, v: x.v }))
-    rows.sort((a, b) => b.pts - a.pts || b.v - a.v)
-    // (the owner's rules hold on the ballot too: a season short of the bar isn't first, a locked one is)
+    const rows = tally(R[A], r, A === 'MVP' ? 0.07 : 0.09)
+    // (the owner's rules hold on the ballot too: a season short of the bar isn't first, not even level; a locked one
+    // is first alone)
     if (me) {
       const i = rows.findIndex(x => x.me)
-      if (i === 0 && me.gate?.[A] === false && rows.length > 1) { const a = rows[0], b = rows[1]; rows[0] = { ...b, pts: Math.max(a.pts, b.pts), first: Math.max(a.first, b.first) }; rows[1] = { ...a, pts: Math.min(a.pts, b.pts), first: Math.min(a.first, b.first) } }
-      if (i > 0 && me.lock?.[A]) { const m = rows.splice(i, 1)[0], top = rows[0]; rows.unshift({ ...m, pts: Math.max(m.pts, top.pts + 3), first: Math.max(m.first, top.first + 1) }) }
+      if (i >= 0 && me.gate?.[A] === false && rows.length > 1 && rows[i].pts >= rows[i === 0 ? 1 : 0].pts) {
+        const m = rows.splice(i, 1)[0], top = rows[0]
+        rows[0] = { ...top, pts: Math.max(m.pts, top.pts), first: Math.max(m.first, top.first) }
+        rows.splice(1, 0, { ...m, pts: Math.min(m.pts, top.pts) - (m.pts === top.pts ? 1 : 0), first: Math.min(m.first, top.first) })
+      }
+      const top = rows.find(x => !x.me)
+      if (i >= 0 && me.lock?.[A] && top && rows[i].pts <= top.pts) { const m = rows.splice(i, 1)[0]; rows.unshift({ ...m, pts: Math.max(m.pts, top.pts + 3), first: Math.max(m.first, top.first + 1) }) }
     }
-    const place = rows.findIndex(x => x.me) + 1
-    out[A] = { rows: rows.slice(0, 10).map(({ v, ...x }) => { void v; return x }), place: place || null, pts: place ? rows[place - 1].pts : 0 }
+    out[A] = finish(rows)
   }
-  // (one man, two awards: the MVP winner is rarely the OPOY too. Only a season far past the field's keeps both)
+  // (one man, two awards: the MVP winner is rarely the OPOY too. Only a season far past the field's keeps both;
+  // an OPOY he shares stays shared)
   const m = out.MVP.rows[0], o = out.OPOY.rows[0]
-  if (m && o && m.name === o.name && m.team === o.team && out.OPOY.rows[1]) {
+  if (m && o && m.name === o.name && m.team === o.team && out.OPOY.rows[1] && out.OPOY.rows[1].pts < o.pts) {
     const gap = (R.OPOY[0]?.v ?? 0) - (R.OPOY[1]?.v ?? 0)
     if (gap < 0.35 && !(o.me && me?.lock?.OPOY)) {
       const [a, b] = out.OPOY.rows
-      out.OPOY.rows[0] = { ...b, pts: a.pts, first: a.first }; out.OPOY.rows[1] = { ...a, pts: b.pts, first: b.first }
-      const at = out.OPOY.rows.findIndex(x => x.me)
-      if (at >= 0) { out.OPOY.place = at + 1; out.OPOY.pts = out.OPOY.rows[at].pts }
+      out.OPOY = finish([{ ...b, pts: a.pts, first: a.first }, { ...a, pts: b.pts, first: b.first }, ...out.OPOY.rows.slice(2)], out.OPOY)
     }
   }
   return out
 }
+// The ballots: 50 voters, 10-5-4-3-1, each reading every case with his own spread. The totals are what the voters
+// give on average (VOTE_SAMPLE ballots, scaled to 50), so the vote finishes in the order the race ends in (racesAt
+// at k = 17, the board the season screen shows) and only a dead heat comes out level. (Until 2026-11-30 it was 50 single
+// draws: about one race leader in seventy lost the vote, now and then by 100 points or more, on a case 0.01 ahead.)
+// Returns the rows by points (ties by case), each with v kept for the rules above.
+export const VOTERS = 50, VOTE_SAMPLE = 2000, DEAD_HEAT = 0.001
+function tally(list0, r, spread) {
+  const list = list0.slice(0, 14), n = list.length, k = VOTERS / VOTE_SAMPLE
+  const pts = new Array(n).fill(0), first = new Array(n).fill(0)
+  for (let v = 0; v < VOTE_SAMPLE; v++) list.map((x, i) => [i, x.v + spread * gauss(r)]).sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([i], j) => { pts[i] += [10, 5, 4, 3, 1][j]; if (j === 0) first[i]++ })
+  // (two cases the voters can't tell apart, within DEAD_HEAT of each other, get the same votes: a dead heat is a tie)
+  for (let i = 0; i < n; i++) {
+    const same = list.map((x, j) => j).filter(j => Math.abs(list[j].v - list[i].v) < DEAD_HEAT)
+    if (same.length > 1 && same[0] === i) { const p = same.reduce((a, j) => a + pts[j], 0) / same.length, f = same.reduce((a, j) => a + first[j], 0) / same.length; for (const j of same) { pts[j] = p; first[j] = f } }
+  }
+  // (first-place votes: 50 in all, by largest remainder)
+  const raw = first.map(f => f * k), fl = raw.map(Math.floor)
+  let left = VOTERS - fl.reduce((a, b) => a + b, 0)
+  for (const i of raw.map((x, i) => [i, x - fl[i]]).sort((a, b) => b[1] - a[1]).map(([i]) => i)) { if (left <= 0) break; fl[i]++; left-- }
+  return list.map((x, i) => ({ name: x.name, team: x.team, g: x.g, line: x.line, pts: Math.round(pts[i] * k), first: fl[i], me: !!x.me, v: x.v })).sort((a, b) => b.pts - a.pts || b.v - a.v)
+}
+// the ballot as kept: the top ten, the co-winners marked, his place (level on points, level in place) and points
+// (prev: the ballot before a reorder, for his row when he's outside its top ten)
+function finish(rows, prev = null, keep = 10) {
+  const top = rows[0]?.pts ?? 0, co = rows.filter(x => x.pts === top).length > 1
+  const mine = rows.find(x => x.me)
+  const place = mine ? 1 + rows.filter(y => y.pts > mine.pts).length : prev?.place ?? null
+  return { rows: rows.slice(0, keep).map(({ v, ...x }) => { void v; return co && x.pts === top ? { ...x, co: true } : x }), place, pts: mine ? mine.pts : prev?.pts ?? 0, co: !!(co && mine && mine.pts === top) }
+}
+// a ballot's winners: one, or the men who shared it
+export const voteWinners = v => (v?.rows ?? []).filter((x, i) => i === 0 || (x.co && x.pts === v.rows[0].pts))
 
 // ── Comeback Player of the Year (football) ──
 // The owner (2026-11-16): a great year after a year that injuries took most of, never a bad one and never a comeback from
@@ -218,14 +247,9 @@ export function comebackVote(seasons, me, seed) {
   list.sort((a, b) => b.v - a.v)
   return ballot(list, seed, 0.06, 5)
 }
-// 50 ballots, 10-5-4-3-1, each voter with his own read of the cases (spread)
+// 50 ballots, 10-5-4-3-1, each voter with his own read of the cases (spread): tally, a tie shared (finish)
 function ballot(list0, seed, spread, keep = 10) {
-  const r = seeded(`vote-${seed}`), list = list0.slice(0, 14)
-  const pts = list.map(() => 0), first = list.map(() => 0)
-  for (let v = 0; v < 50; v++) list.map((x, i) => [i, x.v + spread * gauss(r)]).sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([i], j) => { pts[i] += [10, 5, 4, 3, 1][j]; if (j === 0) first[i]++ })
-  const rows = list.map((x, i) => ({ name: x.name, team: x.team, g: x.g, line: x.line, pts: pts[i], first: first[i], me: !!x.me, v: x.v })).sort((a, b) => b.pts - a.pts || b.v - a.v)
-  const place = rows.findIndex(x => x.me) + 1
-  return { rows: rows.slice(0, keep).map(({ v, ...x }) => { void v; return x }), place: place || null, pts: place ? rows[place - 1].pts : 0 }
+  return finish(tally(list0, seeded(`vote-${seed}`), spread), null, keep)
 }
 
 // ── Sixth Man of the Year (basketball) ──

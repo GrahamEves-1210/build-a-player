@@ -587,9 +587,24 @@ export const SPORT = {
       return f.wins >= 48 && s.ppg >= 20 && score > rival
     },
     seasonScore: (pos, s) => { const st = s.stats; return pos === 'guard' ? st.ppg / 30 * .45 + st.apg / 10 * .25 + s.wins / 60 * .3 : st.ppg / 28 * .45 + st.rpg / 13 * .25 + s.wins / 60 * .3 },
-    legacyProd: (pos, st) => (st.pts ?? 0) / 600 + ((st.reb ?? 0) + (st.ast ?? 0)) / 700,
-    // (an MVP after the first is worth less extra here than a DPOY is in football: longevity still counts, and LeBron stays first)
-    awardRepeat: 4,
+    // Basketball's legacy weighs the peak (owner, 2026-11-30: "MVPs, averages, etc. should have a larger factor"; a 7-MVP
+    // career wasn't first). The greats' real resumes come out Jordan, Kareem, LeBron, Russell at the top, the way the
+    // game's historians rank them: an MVP is 32 (12 more for each after the first), a Finals MVP 18, a scoring title 8,
+    // All-NBA teams past the tenth count half, and the counting stats a little less than before (they were LeBron's
+    // edge: 600 points a legacy point, now 800). (Until 2026-11-30: MVP 18 + 4, no Finals MVP or scoring title, All-NBA
+    // flat, 600 / 700: LeBron 674, Kareem 670, Russell 622, Jordan 542.) Checked: scripts/moments/legacy-check.mjs
+    legacyProd: (pos, st) => (st.pts ?? 0) / 800 + ((st.reb ?? 0) + (st.ast ?? 0)) / 900,
+    awardBase: 32, awardRepeat: 12, firstsKnee: 10,
+    legacyPeak: (pos, r) => (r.fmvps ?? 0) * 18 + (r.scoring ?? 0) * 8,
+    // The scoring title: his average against the league's leader, a seeded field (the engine's stars top out near 30 a
+    // night, so a 30-point season wins it about four years in five, a 27 now and then), 58 games at least (the NBA's
+    // minimum for a stat title)
+    scoringTitle: (c, s) => {
+      const gp = s?.stats?.gp ?? 0, ppg = s?.stats?.ppg ?? 0
+      if (gp < 58 || ppg < 24) return false
+      const u = clamp(seeded(`${c.seed}-scoring-${s.year}`)(), 0.001, 0.999)
+      return ppg > 28.5 + Math.log(u / (1 - u))
+    },
     // in the bracket (a top-10 seed) on a near-.500 record (40-42 and up): no 30-win team gets in
     made: f => (f.playoffRounds?.length ?? 0) > 0 && (f.wins ?? 0) >= 40,
     rounds: ['First Round', 'Conference Semifinals', 'Conference Finals', 'NBA Finals'], final: 'NBA Finals', series: true,
@@ -622,6 +637,8 @@ export const AWARD_NAME = { ...SPORT.nfl.awardName, ...SPORT.bucket.awardName }
 // the award by its full name, and as a counted line ("3 MVPS", "2 PROTECTOR OF THE YEAR": that one takes no plural)
 export const AWARD_FULL = { MVP: 'Most Valuable Player', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', PROTECTOR: 'Protector of the Year' }
 export const awardWord = (pos, n = 1) => (AWARD_NAME[pos] === 'PROTECTOR' ? 'PROTECTOR OF THE YEAR' : n === 1 ? AWARD_NAME[pos] : `${AWARD_NAME[pos]}S`)
+// a season's award as its badge reads: CO- on one he shared (s.shared, bookSeason), "MVP + CO-DPOY"
+export const awardTitle = s => (s?.shared?.length ? String(s.awardName ?? '').split(' + ').map(n => (s.shared.includes(n) ? `CO-${n}` : n)).join(' + ') : s?.awardName ?? '')
 export const STARTERS = { ...SPORT.nfl.starters, ...SPORT.bucket.starters }
 export const PO_ROUNDS = SPORT.nfl.rounds
 // a build dressed in its team's colours (the model on Career and on home's Career card), and in his own number
@@ -3450,13 +3467,16 @@ function raceMe(c, st, k, wins, share, final = false) {
   if (c.pos === 'te') lock.OPOY = (st.recYds ?? 0) * m > 1416 && (st.recTDs ?? st.tds ?? 0) * m > 18 && w >= 10
   return { name: c.name, team: c.team, g: raceGroup(c), ovr: c.ovr, t, k, w, share, gate, lock }
 }
+// the share of his case the voters count: all of it while he can still play twelve of the seventeen games, and 60% of
+// his share once he can't. The race and the vote read it the same way, so the board in week 18 is the ballot's order
+const ballotShare = (played, k) => (played + Math.max(0, 17 - k) >= 12 ? 1 : (played / Math.max(1, k)) * 0.6)
 // The races now (the season screen): { award (his), k, races: { MVP: [rows], ... } }; null for a lineman or a kicker
 export function raceNow(c, games) {
   if (!racePos(c) || !c?.active) return null
   const k = games.length
   if (!k) return null
   const mineG = games.filter(g => !g.sat)
-  const me = raceMe(c, sumGames(c.pos, mineG), Math.max(1, k), games.filter(g => g.won).length, mineG.length / Math.max(1, k) >= 12 / 17 || k < 6 ? 1 : mineG.length / k)
+  const me = raceMe(c, sumGames(c.pos, mineG), Math.max(1, k), games.filter(g => g.won).length, ballotShare(mineG.length, k))
   return { award: raceAward(c), k, races: racesAt(raceSeasons(c), me, k) }
 }
 // Comeback Player of the Year: he missed most of last season through injury (nine games or more, on his injury
@@ -3471,7 +3491,7 @@ export function comebackFrom(c) {
 }
 // The vote (bookSeason): { MVP: { rows (the top ten), place, pts }, OPOY, DPOY, CPOY (null: nobody on that ballot) }
 function raceVote(c, stats, wins, share) {
-  const me = { ...raceMe(c, stats, 17, wins, share >= 12 / 17 ? 1 : share * 0.6, true), back: comebackFrom(c) }
+  const me = { ...raceMe(c, stats, 17, wins, ballotShare(Math.round(share * 17), 17), true), back: comebackFrom(c) }
   const seasons = raceSeasons(c)
   return { ...seasonVote(seasons, me, `${c.seed}-${c.year}`), CPOY: comebackVote(seasons, me, `${c.seed}-${c.year}-cpoy`) }
 }
@@ -3494,11 +3514,11 @@ function sixthMan(c, stats, wins, starts) {
   return sixthVote(reserveSeasons(sixthField(c), `${c.seed}-${c.year}`), me, `${c.seed}-${c.year}-smoy`)
 }
 // the vote as a season keeps it: his own award's top ten and the MVP's, and his place in each
-const keptVote = (v, c, back = false) => Object.fromEntries([...RACE_AWARDS.filter(A => A === 'MVP' || A === raceAward(c)), ...(back && v.CPOY ? ['CPOY'] : [])].map(A => [A, { place: v[A].place, pts: v[A].pts, rows: v[A].rows }]))
+const keptVote = (v, c, back = false) => Object.fromEntries([...RACE_AWARDS.filter(A => A === 'MVP' || A === raceAward(c)), ...(back && v.CPOY ? ['CPOY'] : [])].map(A => [A, { place: v[A].place, pts: v[A].pts, rows: v[A].rows, ...(v[A].co ? { co: true } : {}) }]))
 // (the checks: scripts/moments/awards-check.mjs)
 export const __race = { field: raceField, vote: raceVote, sixth: sixthMan, sixthField }
 // (an older season keeps the winner and his place: the rows are for the recap)
-const shortVote = race => (race ? Object.fromEntries(Object.entries(race).map(([A, x]) => [A, { place: x.place, pts: x.pts, rows: (x.rows ?? []).slice(0, 1) }])) : race)
+const shortVote = race => (race ? Object.fromEntries(Object.entries(race).map(([A, x]) => [A, { place: x.place, pts: x.pts, ...(x.co ? { co: true } : {}), rows: (x.rows ?? []).filter((y, i) => i === 0 || y.co) }])) : race)
 export function bookSeason(c) {
   const S = sportOf(c)
   const f = c.active.final, po = c.active.po
@@ -3527,6 +3547,9 @@ export function bookSeason(c) {
   const cpoy = !!(back && can('award') && vote.CPOY?.place === 1)
   const sixth = S.isBucket ? sixthMan(c, stats, myW, Math.max(0, (stats.gp ?? 0) - Math.min(stats.gp ?? 0, benched))) : null
   const smoy = !!(sixth && sixth.place === 1)
+  // (an award he shared: the voters had him level with another man, and both have it. The trophy case, the totals and
+  // the legacy count it the same as one won alone; the recap and the history say co-)
+  const shared = [...(own && vote[raceAward(c)].co ? [S.awardName[c.pos]] : []), ...(mvpToo && vote.MVP.co ? ['MVP'] : []), ...(cpoy && vote.CPOY.co ? ['CPOY'] : []), ...(smoy && sixth.co ? ['SMOY'] : [])]
   const allPro = can('first') && S.allPro[c.pos](stats, c)
   const missed = (f.story?.sat ?? 0)
   const rounds = (po?.line ?? []).map(x => ({ round: x.name, opponent: x.oppName, won: x.won, mySc: x.mySc, oppSc: x.oppSc, series: !!x.series }))
@@ -3535,7 +3558,7 @@ export function bookSeason(c) {
     year: c.year + 1, season: c.season, age: c.age, team: c.team, teamName: c.fit.name, ovr: c.ovr, role: c.role, ...(c.pos === 'dl' ? { spot: dlSpot(c) } : c.pos === 'ol' ? { spot: olSpot(c) } : c.sport === 'bucket' ? { spot: hoopSpot(c) } : {}),
     wins: myW, losses: myL, playoffs: S.made(f) && !(po?.line?.[0]?.name === 'Play-In' && !po.line[0].won), champion: !!po?.won, rounds, sb: fin ? { won: fin.won, mySc: fin.mySc, oppSc: fin.oppSc, series: fin.series } : null,
     ...(dl ? { from: { team: dl.from, teamName: dl.fromName, games: dl.k, wins: dl.there?.wins ?? 0, losses: dl.there?.losses ?? 0, teamWins: f.wins, teamLosses: f.losses } } : {}),
-    stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(sixth ? { race: { SMOY: sixth }, ...(smoy ? { smoy: true } : {}) } : {}), proBowl: (can('honor') && S.proBowl[c.pos](stats, c)) || award || allPro, allPro: allPro || (award && S.allProNear[c.pos](stats, c)),
+    stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(sixth ? { race: { SMOY: sixth }, ...(smoy ? { smoy: true } : {}) } : {}), proBowl: (can('honor') && S.proBowl[c.pos](stats, c)) || award || allPro, allPro: allPro || (award && S.allProNear[c.pos](stats, c)),
     missed, benched, records: (f.story?.records ?? []).map(x => x.label ?? x.id), milestones: (f.story?.milestones ?? []).filter(m => m.big).map(m => m.label),
     goals: started.length || c.role !== 'Backup' ? c.goals.map(g => ({ ...g, met: goalMet(g, { stats, wins: myW, starts: started.length, startWins: started.filter(x => x.won).length }) })) : [], xp: f.story?.xp ?? 0, bestGame: f.bestGame ?? null,
     poStats: po && po.line.some(x => !x.sat) ? po.line.filter(x => !x.sat).reduce((acc, x) => { for (const k of S.lineKeys) if (x[k] != null) acc[k] = (acc[k] ?? 0) + x[k]; return acc }, { games: po.line.filter(x => !x.sat).length }) : null,
@@ -3546,6 +3569,8 @@ export function bookSeason(c) {
   // All-Star Saturday, as it went (basketball: the 3-Point and Slam Dunk Contests he was in; lib/allStar.js)
   const asw = allStarSeason(c)
   if (asw) s.asw = asw
+  // the scoring title (basketball: SPORT.bucket.scoringTitle)
+  if (S.scoringTitle) s.scoring = !!S.scoringTitle(c, s)
   if (bw) s.bye = { wk: bw.wk, pick: bw.done?.pick ?? null, ...(bw.done?.gain ? { gain: bw.done.gain } : {}), ...(bw.done?.pick === 'rest' ? { dur: r10((bw.done.to ?? 0) - (bw.done.from ?? 0)) } : {}) }
   // the career records (a lineman's: Pro Bowls, All-Pros, starts): set the season he passes the mark
   const careerRecs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.career)
@@ -4530,6 +4555,8 @@ export function careerTotals(c) {
     playoffs: Ss.filter(s => s.playoffs).length, rings: Ss.filter(s => s.champion).length, awards: Ss.filter(s => s.award).length, fmvps: c.pos === 'ol' ? 0 : Ss.filter(s => s.fmvp).length, roy: Ss.some(s => s.roy), cpoys: Ss.filter(s => s.cpoy).length, smoys: Ss.filter(s => s.smoy).length,
     // records: the all-time records he holds (one each, however many times he raised his own)
     proBowls: Ss.filter(s => s.proBowl).length, allPros: Ss.filter(s => s.allPro).length, records: new Set(Ss.flatMap(s => s.records ?? [])).size,
+    // (basketball: the scoring titles, booked on the season, or read off it for a save from before they were: SPORT.bucket.scoringTitle)
+    ...(S.scoringTitle ? { scoring: Ss.filter(s => s.scoring ?? S.scoringTitle(c, s)).length } : {}),
     // (All-Star Saturday's titles: on the resume, and a legacy point each, ASW_LEGACY: the owner, 2026-11-24)
     threeTitles: Ss.filter(s => s.asw?.three?.won).length, dunkTitles: Ss.filter(s => s.asw?.dunk?.won).length,
     teams: [...new Set(Ss.map(s => s.team))], stats, earnings: c.earnings,
@@ -4552,7 +4579,7 @@ export const HONOR_KNEE = 8, AWARD_REPEAT = 10
 export const countedHonors = n => Math.min(n, HONOR_KNEE) + Math.max(0, n - HONOR_KNEE) / 2
 export function awardPoints(S, pos, n = 0) {
   const steps = S.awardSteps?.[pos]
-  if (!steps) return n * LEGACY_W.awards + Math.max(0, n - 1) * (S.awardRepeat ?? AWARD_REPEAT)
+  if (!steps) return n * (S.awardBase ?? LEGACY_W.awards) + Math.max(0, n - 1) * (S.awardRepeat ?? AWARD_REPEAT)
   let t = 0
   for (let i = 0; i < n; i++) t += steps[Math.min(i, steps.length - 1)]
   return t
@@ -4560,9 +4587,9 @@ export function awardPoints(S, pos, n = 0) {
 export function legacyScore(S, pos, r) {
   if (S.x?.legacy) return S.x.legacy(r)
   // (a kicker's seasons, playoff years, rings and records are weighed for a kicker: careerKicker.js K_LEGACY)
-  const k = { ...r, honors: countedHonors(r.honors ?? 0), ...(pos === 'k' ? { records: Math.min(r.records ?? 0, K_LEGACY.recordsMax) } : {}) }
+  const k = { ...r, honors: countedHonors(r.honors ?? 0), ...(S.firstsKnee ? { firsts: Math.min(r.firsts ?? 0, S.firstsKnee) + Math.max(0, (r.firsts ?? 0) - S.firstsKnee) / 2 } : {}), ...(pos === 'k' ? { records: Math.min(r.records ?? 0, K_LEGACY.recordsMax) } : {}) }
   const wOf = (key, w) => (pos === 'k' ? K_LEGACY[key] ?? w : w)
-  return Math.round(Object.entries(LEGACY_W).reduce((sum, [key, w]) => sum + (key === 'awards' ? 0 : (k[key] ?? 0) * wOf(key, w)), 0) + awardPoints(S, pos, r.awards ?? 0) + S.legacyProd(pos, r.stats ?? {}) + (pos === 'ol' ? Math.max(0, (r.firsts ?? 0) - (r.awards ?? 0)) * OL_FIRST_BONUS : 0) + (r.bonus ?? 0))
+  return Math.round(Object.entries(LEGACY_W).reduce((sum, [key, w]) => sum + (key === 'awards' ? 0 : (k[key] ?? 0) * wOf(key, w)), 0) + awardPoints(S, pos, r.awards ?? 0) + S.legacyProd(pos, r.stats ?? {}) + (S.legacyPeak?.(pos, r) ?? 0) + (pos === 'ol' ? Math.max(0, (r.firsts ?? 0) - (r.awards ?? 0)) * OL_FIRST_BONUS : 0) + (r.bonus ?? 0))
 }
 // Money earned is worth a little legacy too: a point every $25M of career
 // earnings (contracts and shoe money), never more than 5
@@ -4582,7 +4609,7 @@ export const legacyExtras = c => ({ camp: c.legacyCamp ?? 0, shoe: (c.legacyBonu
 export function resumeOf(c) {
   const t = careerTotals(c)
   if (sportOf(c).x?.resume) return sportOf(c).x.resume(c, t)
-  return { seasons: t.seasons, honors: t.proBowls, firsts: t.allPros, awards: t.awards, rings: t.rings, playoffs: t.playoffs, records: t.records, stats: t.stats, bonus: (c.legacyBonus ?? 0) + earnLegacy(c) + aswLegacy(c, t) }
+  return { seasons: t.seasons, honors: t.proBowls, firsts: t.allPros, awards: t.awards, rings: t.rings, playoffs: t.playoffs, records: t.records, stats: t.stats, fmvps: t.fmvps, scoring: t.scoring ?? 0, bonus: (c.legacyBonus ?? 0) + earnLegacy(c) + aswLegacy(c, t) }
 }
 export const LEGACY_TIERS = [[0, 'Starter'], [80, 'Star'], [170, 'Superstar'], [280, 'All-Time Great']]
 export function legacyOf(c) {
