@@ -338,6 +338,7 @@ export function useProgress() {
 // Toasts raised before the toast layer mounts (the login streak on launch) wait here
 const toastQueue = []
 const toast = detail => { toastQueue.push(detail); window.dispatchEvent(new CustomEvent('bap:toast')) }
+export const toastNow = toast
 export const takeToasts = () => toastQueue.splice(0)
 
 // ── Day roll: streak + missions ──────────────────────────────────────────────
@@ -1106,6 +1107,8 @@ function switchUser(u) {
   // coins bought on the website land after the wallet is pulled (so a newer remote wallet can't overwrite them)
   const pulled = pullWallet(id)
   pulled.then(() => { claimCoinPurchases(); payPlayersOfDay(); payWeeklyCup(); loadPassOwners(id); syncRating(id) })
+  // an invite link this new account came in on, and a friend's reward waiting on a first season (lib/referral.js)
+  if (id) pulled.then(() => import('./referral').then(m => m.onSignedIn(u))).catch(() => {})
   Promise.allSettled([synced, pulled]).then(() => settle())
   if (IS_APP) import('./iap').then(m => m.iapUser(id)).catch(() => {})
   readyFns.splice(0).forEach(fn => setTimeout(fn, 0))
@@ -1268,7 +1271,16 @@ export async function claimCoinPurchases() {
   try {
     const { data, error } = await supabase.rpc('claim_coin_purchases')
     const n = !error && typeof data === 'number' ? data : 0
-    if (n > 0) { grantCoins(n, 'Coins purchased'); window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } })) }
+    if (n > 0) {
+      // what just came in: invite rewards (lib/referral.js) come this way too, and say so
+      let invite = false
+      try {
+        const r = await supabase.from('coin_purchases').select('source').gte('claimed_at', new Date(Date.now() - 120000).toISOString()).limit(20)
+        invite = !r.error && !!r.data?.length && r.data.every(x => x.source === 'referral')
+      } catch {}
+      grantCoins(n, invite ? 'Invite reward' : 'Coins purchased')
+      if (!invite) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
+    }
     return n
   } catch { return 0 } finally { claiming = false }
 }

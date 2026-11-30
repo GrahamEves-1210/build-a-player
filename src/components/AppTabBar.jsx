@@ -13,7 +13,6 @@ import { slideIn } from '../lib/juice'
 import { startPresence } from '../lib/presence'
 import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../lib/motion'
-import { takeRewardedOpen } from '../lib/rewardedAd'
 import { routeScreen, screenAtLoad, parsePath } from '../lib/routes'
 
 const AppDaily = lazy(() => import('./app/AppDaily'))
@@ -151,8 +150,6 @@ export default function AppTabBar() {
     window.addEventListener('bap:nav', onNav)
     const onPlayer = e => { if (e.detail?.id) setPlayer(e.detail) }
     if (new URLSearchParams(window.location.search).has('mg')) setScreen('mglab')
-    // (Playwire's review of the rewarded video, lib/rewardedAd.js: straight to the Shop's coins)
-    if (takeRewardedOpen()) { setShopTab('coins'); setScreen('shop') }
     window.addEventListener('bap:player', onPlayer)
     return () => {
       window.removeEventListener('bap:player', onPlayer)

@@ -22,7 +22,7 @@ import { RewardsPage, REWARDS_TOC, LeaderboardsPage, LEADERBOARDS_TOC } from './
 //
 // The switches it reads: a mode's page or section appears when its switch is on, and nothing about a mode that's
 // off shows anywhere, search included. LB_LIVE, OL_LIVE, K_LIVE, SOCCER_LIVE, CFB_LIVE, CBB_LIVE, FRANCHISE_LIVE,
-// BASEBALL_LIVE (lib/*Live.js); REWARDED_ON (lib/rewardedAd.js) for the video rewards; CFB_CLOUD / CBB_CLOUD
+// BASEBALL_LIVE (lib/*Live.js); CFB_CLOUD / CBB_CLOUD
 // (components/cfb/cfbShared.js, cbb/cbbShared.js) for whether college seasons are saved to the account.
 
 const sportName = sport => (sport === 'nfl' ? 'Football' : sport === 'soccer' ? 'Soccer' : sport === 'baseball' ? 'Baseball' : 'Basketball')

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useProgress, buy, equip, owns, priceOf, lockReason, dealsFor, claimFreeCoins, msToReset, isPro, COINS, achStats, walletOpen, hasDiscord, claimDiscordCoins, DISCORD_COINS, AD_COINS, AD_MAX, adsLeft, claimAdCoins, BOOSTS, buyBoost, buyFreeze, startBoost, boostLeftMs, TIMED, FREEZE_PRICE, FREEZE_MAX } from '../../lib/progress'
 import { openCheckout } from '../../lib/webCheckout'
 import { sellsHere, onStorefront } from '../../lib/storefront'
-import { showRewarded, rewardedReady, rewardedOn, rewardedTest, openRewarded } from '../../lib/rewardedAd'
+import { showRewarded, rewardedReady, rewardedOn } from '../../lib/rewardedAd'
 import { IS_APP, PLAY_BILLING } from '../../lib/platform'
 import { useStorePrices } from '../../lib/iap'
 import { COIN_PACKS } from '../../lib/coins'
@@ -22,6 +22,7 @@ import { SPRING_LAYOUT } from '../../lib/motion'
 import { motionReduced } from '../../lib/settings'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
 import { SectionHead } from '../ui/Bap'
+import InviteCoins from './InviteCoins'
 
 // The shop (app): coins buy avatars, name colors and effects, nameplates and
 // victory effects/sounds. BAP Pro includes the Pro Vault. Opened from Home (the
@@ -68,50 +69,32 @@ export function CoinPill({ onClick, className = '' }) {
   )
 }
 
-// Watch a short ad: 50 coins (AD_COINS), 3 times a day. The app plays AdMob's in one go. The website asks Playwire for the
-// video when this card comes on screen and lights the button only once one is ready (lib/rewardedAd.js
-// openRewarded); the coins go in when the player has watched enough. Playwire's review (rewardedTest) can
-// watch without an account: the video plays, nothing is paid.
+// Watch a short ad: 50 coins (AD_COINS), 3 times a day. The app only (AdMob, lib/rewardedAd.js): the website's
+// videos were dropped for invites (owner 11-30)
 function VideoCoins() {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
-  const [fill, setFill] = useState(IS_APP ? 'ready' : 'loading')
-  const ad = useRef(null)
-  const test = rewardedTest()
   const left = adsLeft()
-  const can = test || (walletOpen() && left > 0)
-  useEffect(() => {
-    if (IS_APP || !can) return
-    const a = openRewarded(setFill)
-    ad.current = a
-    return () => { a.close(); ad.current = null }
-  }, [can])
+  const can = walletOpen() && left > 0
   const watch = async () => {
-    if (!walletOpen() && !test) { signIn(); return }
+    if (!walletOpen()) { signIn(); return }
     if (busy || !can) return
-    if (!IS_APP && fill !== 'ready') return
     setBusy(true); setNote('')
-    const r = IS_APP ? await showRewarded() : await (ad.current?.watch() ?? Promise.resolve('unavailable'))
+    const r = await showRewarded()
     setBusy(false)
-    if (r === 'rewarded') {
-      const paid = walletOpen() && adsLeft() > 0 ? claimAdCoins() : 0
-      if (paid) haptic('success')
-      else if (test) setNote(`Watched. A signed-in player would get ${AD_COINS} coins here.`)
-    }
+    if (r === 'rewarded') { if (walletOpen() && adsLeft() > 0 && claimAdCoins()) haptic('success') }
     else if (r === 'closed') setNote('Watch to the end to get the coins.')
     else setNote('No video right now. Try again in a bit.')
   }
-  const waiting = !IS_APP && can && fill === 'loading'
-  const none = !IS_APP && can && fill === 'none'
   return (
     <div className="sh-section">
-      <button className={`sh-free sh-video${!can && walletOpen() ? ' is-claimed' : ''}`} onClick={watch} disabled={busy || waiting || none}>
+      <button className={`sh-free sh-video${!can && walletOpen() ? ' is-claimed' : ''}`} onClick={watch} disabled={busy}>
         <span className="sh-chest"><IconPlay size={22} /></span>
         <span>
           <span className="sh-free-title">WATCH A SHORT AD</span>
-          <span className="sh-free-sub">{none ? 'No video right now. Check back later.' : left > 0 || test ? `${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
+          <span className="sh-free-sub">{left > 0 ? `${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
         </span>
-        <span className={`sh-free-go${!walletOpen() && !test ? ' is-quiet' : ''}`}>{!walletOpen() && !test ? 'SIGN IN' : busy || waiting ? <span className="bt-dots bt-dots--btn" aria-label="Loading"><i /><i /><i /></span> : none ? 'NONE' : can ? `+${AD_COINS}` : 'DONE'}</span>
+        <span className={`sh-free-go${!walletOpen() ? ' is-quiet' : ''}`}>{!walletOpen() ? 'SIGN IN' : busy ? <span className="bt-dots bt-dots--btn" aria-label="Loading"><i /><i /><i /></span> : can ? `+${AD_COINS}` : 'DONE'}</span>
       </button>
       {note && <p className="cpk-note">{note}</p>}
     </div>
@@ -467,7 +450,7 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
         <Boosts p={p} onNeedCoins={() => setTab(sells ? 'coins' : 'featured')} />
       ) : tab === 'coins' ? (
         <>
-          {/* videos: AdMob in the app, Playwire's rewarded unit on the website (off until it's live, but for Playwire's review) */}
+          {/* videos: the app's AdMob only (the website's were dropped 11-30) */}
           {rewardedOn() && rewardedReady() && <VideoCoins />}
           {sells && <CoinPacks p={p} />}
         </>
@@ -499,7 +482,8 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
                 </button>
               </div>
               <DiscordCoins p={p} />
-              {/* the video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
+              <InviteCoins name={name} />
+              {/* the app's video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
               {rewardedOn() && rewardedReady() && <VideoCoins />}
             </div>
           </div>

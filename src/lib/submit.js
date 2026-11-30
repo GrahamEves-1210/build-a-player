@@ -31,8 +31,10 @@ const asInsert = r => ({ error: r.ok ? null : r.code === '23505' ? { code: '2350
 
 export async function saveSeason(sport, pos, mode, row) {
   const r = await viaServer('season', { sport, pos, mode, row })
-  if (r) return asInsert(r)
-  return supabase.from('simulations').insert(row)
+  const res = r ? asInsert(r) : await supabase.from('simulations').insert(row)
+  // a season on the boards: an invited friend's first one pays the invite (lib/referral.js; no call unless one waits)
+  if (!res?.error) import('./referral').then(m => m.settleReferral()).catch(() => {})
+  return res
 }
 
 // Salary Cap: the server checks the picks against the day's board (or an Infinite board's
