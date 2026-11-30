@@ -43,6 +43,15 @@ jobs:
         run: npm ci
       - name: Build the web app and copy it into the native projects
         run: npm run build:app
+      # the Swift packages (Capacitor and its plugins) fetched on their own step, three tries: a fetch that fails on
+      # GitHub's machine used to surface as "Failed to show build settings" (exit 74) in the .ipa step with no reason
+      - name: Swift packages
+        run: |
+          for i in 1 2 3; do
+            xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App && exit 0
+            echo "::warning::Swift package fetch failed (try $i of 3)"; sleep 20
+          done
+          exit 1
       - name: Codemagic CLI tools
         run: pipx install codemagic-cli-tools
       - name: Apply App Store signing
