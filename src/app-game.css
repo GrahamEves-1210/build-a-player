@@ -4004,7 +4004,7 @@ html.app-look .navbar .nav-sound-btn.is-off, .ag-sound-btn { opacity: 1 !importa
 .sx-row:not(.is-on) .ag-sound-switch { background: rgba(255,255,255,.12); }
 .sx-row:not(.is-on) .ag-sound-knob { left: 3px; }
 .sx-row.is-on .ag-sound-switch { background: var(--ag-grad); }
-.sx-faq .sx-txt b { font-size: 16px; letter-spacing: 1px; text-transform: none; font-family: var(--ag-body); font-weight: 700; }
+.sx-faq .sx-txt b { font-size: 15px; letter-spacing: 0; line-height: 1.3; text-transform: none; font-family: var(--ag-body); font-weight: 700; }
 .sx-chev { font-family: var(--ag-font); font-size: 22px; color: var(--ag-muted); width: 18px; text-align: center; }
 .sx-answer { margin: 4px 4px 6px; font-family: var(--ag-body); font-size: 13.5px; line-height: 1.5; color: var(--ag-text-2); }
 .sx-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -9041,15 +9041,15 @@ html:is(.is-app, .app-look) .fb-count { font-size: 13px; color: var(--bap-text-3
 .sx-group > :last-child { border-radius: 0 0 var(--bap-r-1, 5px) var(--bap-r-1, 5px); box-shadow: inset 0 -1px 0 var(--bap-hair), inset 1px 0 0 var(--bap-hair), inset -1px 0 0 var(--bap-hair); }
 .sx-group > .ag-eyebrow + :last-child { border-radius: var(--bap-r-1, 5px); box-shadow: inset 0 0 0 1px var(--bap-hair); }
 .sx-group > * + :not(.ag-eyebrow + *) { border-top: 1px solid var(--bap-hair); }
-.sx-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin: 0; padding: 10px 12px; border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--ag-text); text-align: left; cursor: pointer; }
-.sx-row:active { background: var(--bap-s3) !important; }
+.sx-group .sx-row, .sx-contact .sx-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin: 0; padding: 10px 12px; border: 0; border-radius: 0; background: none; color: var(--ag-text); text-align: left; cursor: pointer; }
+.sx-group .sx-row:active { background: var(--bap-s3); transform: none; }
 .sx-row > svg { flex: none; color: var(--bap-text-2); }
 .sx-txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sx-txt b { font-family: var(--bap-display); font-weight: 400; font-size: 16px; letter-spacing: .3px; line-height: 1.1; text-transform: uppercase; color: #fff; }
 .sx-txt small { font-family: var(--bap-body); font-size: 13.5px; font-weight: 500; line-height: 1.35; color: var(--bap-text-3); }
 .sx-chev { flex: none; font-family: var(--bap-label); font-size: 18px; letter-spacing: 1.4px; color: var(--bap-text-3); }
 .sx-contact { display: flex; flex-direction: column; }
-.sx-contact > .sx-row + .sx-row { border-top: 1px solid var(--bap-hair) !important; }
+.sx-contact > .sx-row + .sx-row { border-top: 1px solid var(--bap-hair); }
 .sx-answer { margin: 0; padding: 0 12px 12px; font-family: var(--bap-body); font-size: 14px; line-height: 1.5; color: var(--bap-text-2); }
 .sx-delete { padding: 10px 12px; }
 .sx-email-form input { border-radius: var(--bap-r-1, 5px) !important; }
@@ -9059,3 +9059,25 @@ html:is(.is-app, .app-look) .fb-count { font-size: 13px; color: var(--bap-text-3
 .ag-row-head > .bap-sechead { flex: 1; margin: 0; }
 .ea-title { font-size: 19px; letter-spacing: 2px; text-transform: uppercase; }
 .ea-text { font-size: 14px; color: var(--bap-text-3); }
+.sx-group .sx-faq .sx-txt b { font-family: var(--bap-body); font-size: 15px; font-weight: 700; letter-spacing: 0; line-height: 1.3; text-transform: none; }
+/* Online: NEXT UP as the list's own head */
+.ag-screen.ol .ol-goals > .ag-eyebrow { display: block; padding: 13px 12px 11px; font-size: 15px; letter-spacing: 2.6px; color: var(--bap-text-1); border-bottom: 1px solid var(--bap-hair); }
+.ag-screen.ol .ol-goals > .ag-eyebrow + .ol-goal { border-top: 0; }
+/* sign-in: the fields' type white, the hint grey */
+html:is(.is-app, .app-look) .auth-input { color: #fff !important; }
+html:is(.is-app, .app-look) .auth-input::placeholder { color: var(--bap-text-3) !important; }
+html:is(.is-app, .app-look) .fb-public { font-size: 13px; color: var(--bap-text-3); }
+/* Profile: three keys across a phone */
+.ag-career-act { font-size: 16px; letter-spacing: 1.4px; gap: 7px; padding: 0 6px; white-space: nowrap; }
+@media (max-width: 440px) { .ag-career-act svg { display: none; } }
+
+/* ═══ One green on the dock's screens: the site's older names (index.css --accent #95D5B2, the mint --text-2/3 and
+   hairlines) read the system's inside them, so a legacy piece placed there (Profile's career cards, the sheets)
+   comes out in the same green and greys (design wave 1) ═══ */
+html:is(.is-app, .app-look) :is(.ag-screen, .ag-menu, .share-modal),
+html:is(.is-app, .ag-page) .prf-page {
+  --accent: var(--bap-accent-ink); --accent-hi: var(--bap-accent-ink); --accent-dk: var(--bap-accent);
+  --accent-lo: color-mix(in srgb, var(--bap-accent) 10%, transparent);
+  --text: var(--bap-text-1); --text-2: var(--bap-text-2); --text-3: var(--bap-text-3); --text-4: var(--bap-text-4);
+  --border: var(--bap-hair); --border-hi: var(--bap-line-hi);
+}
