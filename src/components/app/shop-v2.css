@@ -1,0 +1,277 @@
+/* ═══ SHOP v2: a store you browse (owner 11-30) ═══════════════════════════════════════════════════════════════
+   A sticky top bar (title, Locker, coins) over underlined section tabs; Featured opens on today's deals (one big,
+   two beside it), the free coins as one grouped list, the pass, then shelves that swipe sideways. Profile and In
+   Game are one shelf per slot. Flat colour, hairlines, rarity as a solid bar; no glows or gradients.
+   AppShop.jsx. The item sheet (.sh-sheet) keeps app-shop.css, flattened here under .s2-sheet. */
+
+.s2 {
+  --s2-gold: #f2c94c;
+  padding-top: 0;
+  background: var(--bap-bg);
+  font-family: var(--bap-body);
+}
+.s2-top, .s2-body { --s2-gut: var(--bap-gut); }
+
+/* ── top bar ── */
+.s2-top {
+  position: sticky; top: 0; z-index: 6;
+  padding-top: calc(var(--safe-top) + 6px);
+  background: var(--bap-bg);
+  border-bottom: 1px solid var(--bap-hair);
+}
+.s2-bar, .s2-tabs, .s2-sub, .s2-body > * { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; }
+.s2-bar { display: flex; align-items: center; gap: 10px; padding: 6px var(--s2-gut) 4px; }
+.s2-title { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-1); line-height: 1; letter-spacing: var(--bap-track-d); text-transform: uppercase; color: var(--bap-text-1); }
+.s2-bar-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.s2-locker {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: var(--bap-fill);
+  color: var(--bap-text-1); font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); cursor: pointer;
+}
+.s2-locker b { font-family: var(--bap-display); font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--bap-accent-ink); }
+
+/* section tabs: an underline that slides */
+.s2-tabs { display: flex; gap: 22px; padding: 4px var(--s2-gut) 0; overflow-x: auto; scrollbar-width: none; }
+.s2-tabs::-webkit-scrollbar { display: none; }
+.s2-tabs button {
+  position: relative; flex: 0 0 auto; padding: 8px 0 11px; border: 0; background: none; cursor: pointer;
+  font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); color: var(--bap-text-3);
+  transition: color var(--bap-fast); white-space: nowrap;
+}
+.s2-tabs button.is-on { color: var(--bap-text-1); }
+.s2-tabs button:hover { color: var(--bap-text-1); }
+.s2-tab-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent); }
+
+/* a section's own chips (Coins / Boosts, or the slots: jump to a shelf) */
+.s2-sub { display: flex; gap: 6px; padding: 10px var(--s2-gut); overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--bap-hair); }
+.s2-sub::-webkit-scrollbar { display: none; }
+.s2-sub button {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: transparent; cursor: pointer; white-space: nowrap;
+  font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-text-2);
+}
+.s2-sub button b { font-family: var(--bap-body); font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--bap-text-3); }
+.s2-sub button.is-on { background: var(--bap-accent); border-color: var(--bap-accent); color: var(--bap-on-accent); }
+.s2-sub button.is-on b { color: var(--bap-on-accent); opacity: .75; }
+
+/* ── page ── */
+.s2-body { display: flex; flex-direction: column; gap: 26px; padding: 16px 0 8px; }
+.s2-body > * { padding-inline: var(--s2-gut); }
+.s2-block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.s2-head { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.s2-head h2, .s2-shelf-head h2 { margin: 0; font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-2); letter-spacing: var(--bap-track-l); line-height: 1; color: var(--bap-text-1); }
+.s2-head-end { margin-left: auto; font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); white-space: nowrap; }
+.s2-link { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; cursor: pointer; font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); }
+.s2-note { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: var(--bap-loss); }
+.s2-fine { margin: 0; font-size: 13px; line-height: 1.45; color: var(--bap-text-3); }
+
+/* keys */
+.s2-key {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 76px; height: 38px; padding: 0 12px;
+  border: 0; border-radius: var(--bap-r-btn); cursor: pointer; white-space: nowrap;
+  font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-on-gold); background: var(--s2-gold);
+  box-shadow: var(--bap-key); transition: transform var(--bap-press);
+}
+.s2-key--accent { color: #06120d; background: linear-gradient(180deg, #86ECBA, #2FCB7E); }
+.s2-key:not(:disabled):active { transform: scale(.96); }
+.s2-key:disabled { color: var(--bap-text-3); background: var(--bap-fill-hi); box-shadow: none; cursor: default; }
+
+/* sign in, signed out */
+.s2-signin {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--bap-accent) 45%, transparent); border-radius: var(--bap-r-2); background: var(--bap-s1); color: var(--bap-text-1);
+}
+.s2-signin > span:first-child { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.s2-signin b { font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); }
+.s2-signin small { font-size: 13px; color: var(--bap-text-3); }
+
+/* ── today's deals: one big, two beside it ── */
+.s2-deals-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+.s2-deals-side { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-width: 0; }
+.s2-deals-side .s2-tile { width: auto; }
+.s2-deals-side .s2-tile-stage { height: auto; flex: 1; min-height: 78px; }
+.s2-feature {
+  position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; text-align: left; cursor: pointer; overflow: hidden;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s2); color: var(--bap-text-1);
+  box-shadow: var(--bap-edge); transition: transform var(--bap-press), border-color var(--bap-fast);
+}
+.s2-feature:active { transform: scale(.985); }
+.s2-feature:hover { border-color: var(--bap-line-hi); }
+.s2-feature-stage {
+  position: relative; flex: 1; min-height: 168px; display: grid; place-items: center; padding: 14px; overflow: hidden;
+  background: color-mix(in srgb, var(--rar) 13%, var(--bap-s1)); border-bottom: 3px solid var(--rar);
+}
+.s2-feature-stage .ip-name { font-size: 26px; }
+.s2-feature-stage .ip-plate { font-size: 21px; }
+.s2-feature-stage .ip-court { max-width: 100%; box-shadow: none; }
+.s2-feature-stage .ip-fx, .s2-feature-stage .ip-fx-ico { width: 92px; height: 92px; border-radius: 20px; }
+.s2-feature-info { display: grid; gap: 4px; padding: 11px 12px 12px; }
+.s2-feature-rar { font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--rar); }
+.s2-feature-name { font-family: var(--bap-display); font-size: var(--bap-d-3); line-height: 1.05; text-transform: uppercase; letter-spacing: var(--bap-track-d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s2-feature-buy { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-family: var(--bap-display); font-size: 21px; color: var(--bap-gold-hi); font-variant-numeric: tabular-nums; }
+.s2-feature-buy s { font-family: var(--bap-body); font-size: 13px; font-weight: 600; color: var(--bap-text-3); }
+
+/* ── product tile ── */
+.s2-tile {
+  position: relative; flex: 0 0 auto; width: 148px; display: flex; flex-direction: column; min-width: 0; padding: 0 0 9px; text-align: left; cursor: pointer; overflow: hidden;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s2); color: var(--bap-text-1);
+  box-shadow: var(--bap-edge); transition: transform var(--bap-press), border-color var(--bap-fast);
+  scroll-snap-align: start;
+}
+.s2-tile:active { transform: scale(.97); }
+.s2-tile:hover { border-color: var(--bap-line-hi); }
+.s2-tile.is-equipped { border-color: var(--bap-accent); box-shadow: inset 0 0 0 1px var(--bap-accent); }
+.s2-tile-stage {
+  position: relative; height: 96px; display: grid; place-items: center; padding: 8px; overflow: hidden;
+  background: color-mix(in srgb, var(--rar) 11%, var(--bap-s1)); border-bottom: 3px solid var(--rar);
+}
+.s2-tile.is-locked .s2-tile-stage > *:not(.s2-flag) { filter: saturate(.45) brightness(.72); }
+.s2-tile-stage .ip-name { font-size: 19px; }
+.s2-tile-stage .ip-plate { font-size: 15px; }
+.s2-tile--court .s2-tile-stage { padding: 0; }
+.s2-tile--court .ip-court { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.s2-tile-name { padding: 8px 10px 0; font-family: var(--bap-display); font-size: 16px; line-height: 1.1; letter-spacing: var(--bap-track-d); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s2-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 10px 0; min-width: 0; }
+.s2-rar { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--rar); white-space: nowrap; }
+.s2-price { display: inline-flex; align-items: center; gap: 4px; font-family: var(--bap-display); font-size: 15px; color: var(--bap-gold-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s2-price s { display: none; }
+.s2-own { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-2); white-space: nowrap; }
+.s2-own.is-on { color: var(--bap-accent-ink); }
+.s2-earnby { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); white-space: nowrap; }
+.s2-earnby.is-gold { color: var(--bap-gold-hi); }
+.s2-flag {
+  position: absolute; top: 6px; left: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 2px;
+  border-radius: var(--bap-r-chip); font-family: var(--bap-label); font-size: 13px; line-height: 1; letter-spacing: .1em;
+  color: var(--bap-text-1); background: rgba(0,0,0,.72); border: 1px solid var(--bap-rule);
+}
+.s2-flag--deal { left: auto; right: 6px; color: #fff; background: var(--bap-alert); border-color: transparent; }
+.s2-flag--pro { color: var(--bap-gold-hi); background: #000; border-color: var(--bap-gold-lo); }
+
+/* ── shelves ── */
+.s2-shelf { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-inline: 0 !important; }
+.s2-shelf-head { display: flex; align-items: baseline; gap: 10px; padding-inline: var(--s2-gut); }
+.s2-shelf-head > b { font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.s2-shelf-keys { margin-left: auto; display: none; gap: 6px; align-self: center; }
+.s2-shelf-keys button {
+  width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--bap-r-pill); cursor: pointer;
+  border: 1px solid var(--bap-rule); background: var(--bap-fill); color: var(--bap-text-1);
+}
+.s2-shelf-keys button:hover:not(:disabled) { background: var(--bap-fill-hi); }
+.s2-shelf-keys button:disabled { color: var(--bap-text-4); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .s2-shelf-keys { display: inline-flex; } }
+.s2-shelf-row {
+  display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 0 var(--s2-gut) 2px; scroll-padding-inline: var(--s2-gut);
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y;
+}
+.s2-shelf-row::-webkit-scrollbar { display: none; }
+.s2-shelf-row.is-2 { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 148px; }
+.s2-shelf-row.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.s2-shelf-row.is-dragging * { pointer-events: none; }
+.s2-shelf-row::after { content: ''; flex: 0 0 1px; }
+
+/* ── grouped lists (free coins, boosts) ── */
+.s2-list { display: flex; flex-direction: column; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); overflow: hidden; }
+.s2-list > * + *, .s2-list > .sh-section { border-top: 1px solid var(--bap-hair); }
+.s2-list > :first-child { border-top: 0; }
+.s2-list > .s2-note { padding: 0 14px 10px 66px; border-top: 0; }
+.s2-earn {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left;
+  border: 0; background: transparent; color: var(--bap-text-1); cursor: pointer;
+}
+.s2-earn:hover { background: var(--bap-fill); }
+.s2-earn-art { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--bap-on-gold); background: var(--s2-gold); }
+.s2-earn--accent .s2-earn-art { color: #06120d; background: var(--bap-accent); }
+.s2-earn--discord .s2-earn-art { color: #fff; background: #5865F2; }
+.s2-earn-txt { display: grid; gap: 2px; min-width: 0; }
+.s2-earn-txt b { font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); line-height: 1.05; }
+.s2-earn-txt small { font-size: 13px; line-height: 1.35; color: var(--bap-text-3); }
+.s2-earn-go {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 36px; padding: 0 12px; border-radius: var(--bap-r-btn);
+  font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-on-gold); background: var(--s2-gold); box-shadow: var(--bap-key);
+}
+.s2-earn--accent .s2-earn-go { color: #06120d; background: linear-gradient(180deg, #86ECBA, #2FCB7E); }
+.s2-earn--discord .s2-earn-go { color: #fff; background: #5865F2; }
+.s2-earn.is-done { cursor: default; }
+.s2-earn.is-done .s2-earn-art { color: var(--bap-text-3); background: var(--bap-fill-hi); }
+.s2-earn.is-done .s2-earn-go { color: var(--bap-text-3); background: transparent; box-shadow: none; border: 1px solid var(--bap-rule); }
+.s2-earn:disabled { cursor: progress; }
+/* the invite row (InviteCoins.jsx, shared with the Profile) sits in the list like the rest */
+.s2-list .sh-section { padding: 0; }
+.s2-list .sh-free {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 12px 14px; margin: 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: left;
+}
+.s2-list .sh-chest { width: 40px; height: 40px; border-radius: 50%; animation: none; box-shadow: none; background: var(--bap-accent); color: #06120d; }
+.s2-list .sh-free-title { font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); }
+.s2-list .sh-free-sub { font-size: 13px; color: var(--bap-text-3); }
+.s2-list .sh-free-go { min-width: 78px; text-align: center; font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); border-radius: var(--bap-r-btn); padding: 10px 12px 8px; }
+.s2-list .sh-invite-line { padding: 0 14px 12px 66px; }
+
+/* boosts */
+.s2-boost { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; transition: background var(--bap-fast); }
+.s2-boost.is-got { background: color-mix(in srgb, var(--bap-accent) 10%, transparent); }
+.s2-boost-txt { display: grid; gap: 2px; min-width: 0; }
+.s2-boost-txt b { font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); line-height: 1.05; }
+.s2-boost-txt small { font-size: 13px; line-height: 1.4; color: var(--bap-text-3); text-wrap: pretty; }
+.s2-boost-txt em { font-style: normal; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-2); }
+.s2-boost-txt em.is-on { color: var(--bap-accent-ink); }
+
+/* coin packs: a price ladder, the art grows down it */
+.s2-packs { display: flex; flex-direction: column; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); overflow: hidden; }
+.s2-pack {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; text-align: left;
+  border: 0; border-top: 1px solid var(--bap-hair); background: transparent; color: var(--bap-text-1); cursor: pointer;
+}
+.s2-pack:first-child { border-top: 0; }
+.s2-pack:hover { background: var(--bap-fill); }
+.s2-pack:disabled { cursor: progress; }
+.s2-pack.is-tagged { background: color-mix(in srgb, var(--s2-gold) 7%, transparent); box-shadow: inset 3px 0 0 var(--s2-gold); }
+.s2-pack-art { width: 64px; height: 56px; display: grid; place-items: center; }
+.s2-pack-art img { max-width: calc(36px + var(--i) * 9px); max-height: 56px; object-fit: contain; }
+.s2-pack-n { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.s2-pack-n > span:first-child { display: flex; align-items: baseline; gap: 6px; }
+.s2-pack-n b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-3); color: var(--bap-gold-hi); font-variant-numeric: tabular-nums; }
+.s2-pack-n small { font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.s2-pack-tag { padding: 3px 7px 2px; border-radius: var(--bap-r-chip); font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; color: var(--bap-on-gold); background: var(--bap-tag-gold); white-space: nowrap; }
+.s2-pack-price {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 82px; height: 38px; padding: 0 12px; border-radius: var(--bap-r-btn);
+  font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: .06em; color: #06120d; background: linear-gradient(180deg, #86ECBA, #2FCB7E); box-shadow: var(--bap-key);
+}
+
+/* the pass strip: its own panel, as on Home */
+.s2-pass { margin: 0; }
+
+/* the Pro Vault: a gold-edged band with its own shelf */
+.s2-vault { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 14px !important; margin-inline: auto; border-block: 1px solid color-mix(in srgb, var(--s2-gold) 45%, transparent); background: #0c0a05; }
+.s2-vault-head { display: flex; align-items: baseline; gap: 10px; padding-inline: var(--s2-gut); }
+.s2-vault-head h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-3); letter-spacing: var(--bap-track-d); color: var(--bap-gold-hi); }
+.s2-vault-head span { margin-left: auto; font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: color-mix(in srgb, var(--bap-gold-hi) 70%, transparent); white-space: nowrap; }
+.s2-vault > .pro-card-wrap { padding-inline: var(--s2-gut); }
+.s2-shelf--vault .s2-shelf-head h2 { font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+
+/* what pays coins: a strip of figures */
+.s2-pay { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--bap-rule); border-radius: var(--bap-r-1); background: var(--bap-s1); }
+.s2-pay span { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; }
+.s2-pay span + span { border-left: 1px solid var(--bap-hair); }
+.s2-pay b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-4); color: var(--bap-gold-hi); }
+.s2-pay small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+
+/* the item sheet: flat stage */
+.s2-sheet .sh-sheet-stage { background: color-mix(in srgb, var(--rar) 12%, var(--bap-s1)); border: 1px solid var(--bap-rule); border-bottom: 3px solid var(--rar); border-radius: var(--bap-r-2); }
+
+/* computer: wider tiles, deals in one row */
+@media (min-width: 760px) {
+  .s2-tile { width: 168px; }
+  .s2-shelf-row.is-2 { grid-auto-columns: 168px; }
+  .s2-tile-stage { height: 110px; }
+  .s2-deals-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .s2-feature-stage { min-height: 210px; }
+  .s2-feature-stage .ip-name { font-size: 34px; }
+  .s2-feature-stage .ip-plate { font-size: 28px; }
+  .s2-vault { max-width: var(--bap-max); border: 1px solid color-mix(in srgb, var(--s2-gold) 45%, transparent); border-radius: var(--bap-r-2); }
+}
+@media (min-width: 1024px) {
+  .s2-shelf { max-width: var(--bap-max); }
+  .s2-shelf-row { padding-inline: var(--s2-gut); }
+}
+/* (the bottom padding is .ag-screen own: --app-bottom already clears the dock and the website rail) */

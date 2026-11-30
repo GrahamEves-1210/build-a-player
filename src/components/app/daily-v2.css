@@ -1,0 +1,77 @@
+/* ═══ DAILY v2: a daily hub (owner 11-30) ═══════════════════════════════════════════════════════════════════
+   A sticky bar (title, the reset clock), the streak up top in its warm look (owner's call: app-game.css .ag-streak
+   is kept as is), then TODAY: the Challenge and Salary Cap side by side (a row that swipes on a phone), the missions
+   as one checklist, and the standings (today / Weekly Cup) behind a switch. On a computer the standings sit in a
+   column beside the day. AppDaily.jsx. */
+
+.dv2 { padding-top: 0; background: var(--bap-bg); font-family: var(--bap-body); --dv2-gut: var(--bap-gut); }
+
+/* ── bar ── */
+.dv2-top { position: sticky; top: 0; z-index: 6; padding-top: calc(var(--safe-top) + 6px); background: var(--bap-bg); border-bottom: 1px solid var(--bap-hair); }
+.dv2-bar { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 6px var(--dv2-gut) 10px; }
+.dv2-title { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-1); line-height: 1; letter-spacing: var(--bap-track-d); text-transform: uppercase; color: var(--bap-text-1); }
+.dv2-reset { margin-left: auto; display: grid; justify-items: end; gap: 1px; line-height: 1; }
+.dv2-reset small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.dv2-reset b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-4); color: var(--bap-accent-ink); font-variant-numeric: tabular-nums; }
+
+/* ── page ── */
+.dv2-body { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; display: flex; flex-direction: column; gap: 26px; padding: 14px var(--dv2-gut) 8px; }
+.dv2-main, .dv2-side { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.dv2-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.dv2-head h2 { margin: 0; font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-2); letter-spacing: var(--bap-track-l); line-height: 1; color: var(--bap-text-1); }
+.dv2-head-end { margin-left: auto; font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); white-space: nowrap; }
+.dv2-panel { border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); overflow: hidden; }
+
+/* the streak: its own warm look, no float loop on the flame */
+.dv2 .ag-streak { margin: 0; }
+.dv2 .ag-streak-flame { animation: none; }
+
+/* ── today: the Challenge and Salary Cap ── */
+.dv2-events {
+  display: grid; grid-template-columns: 82% 62%; gap: 8px;
+  margin-inline: calc(var(--dv2-gut) * -1); padding-inline: var(--dv2-gut); scroll-padding-inline: var(--dv2-gut);
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.dv2-events::-webkit-scrollbar { display: none; }
+.dv2-events > * { scroll-snap-align: start; min-width: 0; }
+.dv2-challenge { margin: 0; border: 1px solid color-mix(in srgb, var(--bap-accent) 40%, transparent); border-radius: var(--bap-r-2); overflow: hidden; background: var(--bap-s1); }
+.dv2-challenge .ag-challenge-hero { height: 100%; box-sizing: border-box; padding: 16px 14px 16px; gap: 7px; }
+.dv2-challenge .ag-challenge-sub { font-size: 13px; }
+.dv2-challenge .ag-challenge-go { margin-top: auto; }
+.dv2-challenge .ag-challenge-note { font-size: 13px; }
+.dv2-sal { min-height: 0; height: 100%; }
+.dv2-sal .ag-mc-head b { font-size: 26px; }
+.dv2-sal .ag-mc-shot { top: 74px; }
+
+/* ── missions: one checklist ── */
+.dv2-missions .dv2-panel { padding: 4px 14px; }
+.dv2 .ag-mission { padding: 12px 0; border-top: 1px solid var(--bap-hair); }
+.dv2 .ag-mission:first-child { border-top: 0; padding-top: 12px; }
+.dv2 .ag-mission-icon { border-radius: 50%; }
+.dv2 .ag-mission-claim { animation: none; }
+.dv2 .ag-mission-xp { font-size: 13px; }
+
+/* ── standings ── */
+.dv2-seg { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--bap-hair); }
+.dv2-seg button {
+  position: relative; height: 44px; border: 0; background: none; cursor: pointer;
+  font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-text-3);
+}
+.dv2-seg button + button { border-left: 1px solid var(--bap-hair); }
+.dv2-seg button.is-on { color: var(--bap-text-1); background: var(--bap-s2); box-shadow: inset 0 -3px 0 var(--bap-accent); }
+.dv2-seg button:hover { color: var(--bap-text-1); }
+.dv2-boards .ag-board { padding: 4px 14px 12px; }
+.dv2-boards .ag-board-head { border-bottom-color: var(--bap-hair); }
+.dv2-boards .ag-board-row.is-me { margin: 0 -6px; border-radius: var(--bap-r-1); }
+.dv2-cup { padding-top: 14px; background: none; border: 0; }
+.dv2-cup .ag-cup-head, .dv2-cup .ag-cup-prizes, .dv2-cup .ag-cup-won { margin-inline: 14px; }
+.dv2-cup .ag-cup-titles small { font-size: 13px; }
+.dv2-cup .ag-cup-days { font-size: 13px; }
+
+/* ── a computer: the day on the left, the standings beside it ── */
+@media (min-width: 900px) {
+  .dv2-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 28px; }
+  .dv2-side { position: sticky; top: calc(var(--safe-top) + 74px); }
+  .dv2-events { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .dv2-sal { min-height: 220px; }
+}

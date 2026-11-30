@@ -20,9 +20,9 @@ import { RollingNumber } from './MotionText'
 import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { motionReduced } from '../../lib/settings'
-import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
-import { SectionHead } from '../ui/Bap'
 import InviteCoins from './InviteCoins'
+import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
+import './shop-v2.css'
 
 // The shop (app): coins buy avatars, name colors and effects, nameplates and
 // victory effects/sounds. BAP Pro includes the Pro Vault. Opened from Home (the
@@ -69,6 +69,58 @@ export function CoinPill({ onClick, className = '' }) {
   )
 }
 
+
+// A shelf: a row of product tiles that swipes on touch, scrolls with a trackpad, drags with a mouse, and has
+// back/next keys on a computer. rows=2 stacks two tiles a column (a long slot).
+function Shelf({ title, count, end, rows = 1, slot, children, className = '' }) {
+  const ref = useRef(null)
+  const drag = useRef(null)
+  const [edge, setEdge] = useState({ l: false, r: false })
+  const upd = () => { const el = ref.current; if (el) setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }) }
+  useEffect(() => {
+    upd()
+    if (typeof ResizeObserver === 'undefined' || !ref.current) return
+    const ro = new ResizeObserver(upd); ro.observe(ref.current); return () => ro.disconnect()
+  }, [])
+  const step = d => { const el = ref.current; if (el) el.scrollBy({ left: d * Math.max(160, el.clientWidth * 0.8), behavior: motionReduced() ? 'auto' : 'smooth' }) }
+  // a mouse drags the row (touch and trackpads scroll it natively); a drag doesn't open the tile under it
+  const down = e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false } }
+  const move = e => {
+    const d = drag.current; if (!d) return
+    const dx = e.clientX - d.x
+    if (Math.abs(dx) > 5) { d.moved = true; ref.current.classList.add('is-dragging') }
+    if (d.moved) ref.current.scrollLeft = d.left - dx
+  }
+  const up = () => { const d = drag.current; drag.current = null; ref.current?.classList.remove('is-dragging'); if (d?.moved) { const kill = ev => { ev.stopPropagation(); ev.preventDefault() }; window.addEventListener('click', kill, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', kill, { capture: true }), 0) } }
+  return (
+    <section className={`s2-shelf ${className}`} data-slot={slot}>
+      <header className="s2-shelf-head">
+        <h2>{title}</h2>
+        {count != null && <b>{count}</b>}
+        {end}
+        <span className="s2-shelf-keys">
+          <button type="button" aria-label="Scroll back" disabled={!edge.l} onClick={() => step(-1)}><IconArrow size={14} style={{ transform: 'scaleX(-1)' }} /></button>
+          <button type="button" aria-label="Scroll on" disabled={!edge.r} onClick={() => step(1)}><IconArrow size={14} /></button>
+        </span>
+      </header>
+      <div className={`s2-shelf-row${rows === 2 ? ' is-2' : ''}`} ref={ref} onScroll={upd} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+// One row of the FREE COINS list: art, name, the line under it, and its key
+function EarnRow({ art, title, sub, go, onClick, disabled, done, tone = '', busy }) {
+  return (
+    <button className={`s2-earn${done ? ' is-done' : ''}${tone ? ` s2-earn--${tone}` : ''}`} onClick={onClick} disabled={disabled}>
+      <span className="s2-earn-art">{art}</span>
+      <span className="s2-earn-txt"><b>{title}</b><small>{sub}</small></span>
+      <span className="s2-earn-go">{busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : go}</span>
+    </button>
+  )
+}
+
 // Watch a short ad: 50 coins (AD_COINS), 3 times a day. The app only (AdMob, lib/rewardedAd.js): the website's
 // videos were dropped for invites (owner 11-30)
 function VideoCoins() {
@@ -87,17 +139,12 @@ function VideoCoins() {
     else setNote('No video right now. Try again in a bit.')
   }
   return (
-    <div className="sh-section">
-      <button className={`sh-free sh-video${!can && walletOpen() ? ' is-claimed' : ''}`} onClick={watch} disabled={busy}>
-        <span className="sh-chest"><IconPlay size={22} /></span>
-        <span>
-          <span className="sh-free-title">WATCH A SHORT AD</span>
-          <span className="sh-free-sub">{left > 0 ? `${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
-        </span>
-        <span className={`sh-free-go${!walletOpen() ? ' is-quiet' : ''}`}>{!walletOpen() ? 'SIGN IN' : busy ? <span className="bt-dots bt-dots--btn" aria-label="Loading"><i /><i /><i /></span> : can ? `+${AD_COINS}` : 'DONE'}</span>
-      </button>
-      {note && <p className="cpk-note">{note}</p>}
-    </div>
+    <>
+      <EarnRow art={<IconPlay size={20} />} title="WATCH A SHORT AD" tone="accent"
+        sub={left > 0 ? `${AD_COINS} coins · ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}
+        go={!walletOpen() ? 'SIGN IN' : can ? `+${AD_COINS}` : 'DONE'} done={!can && walletOpen()} busy={busy} disabled={busy} onClick={watch} />
+      {note && <p className="s2-note">{note}</p>}
+    </>
   )
 }
 
@@ -127,23 +174,20 @@ function CoinPacks({ p }) {
     } finally { setBusy(null) }
   }
   return (
-    <div className="sh-section">
-      <SectionHead end={<small className="sh-sechead-note">{PLAY_BILLING ? 'GOOGLE PLAY' : 'SECURE CHECKOUT'}</small>}>Buy coins</SectionHead>
-      <div className="cpk-grid">
+    <section className="s2-block">
+      <header className="s2-head"><h2>COIN PACKS</h2><span className="s2-head-end">{PLAY_BILLING ? 'GOOGLE PLAY' : 'SECURE CHECKOUT'}</span></header>
+      <div className="s2-packs">
         {COIN_PACKS.map((pack, i) => (
-          <button key={pack.id} className={`cpk${pack.tag ? ' is-tagged' : ''}`} onClick={() => buyIt(pack)} disabled={!!busy}>
-            {pack.tag && <span className="cpk-tag">{pack.tag}</span>}
-            {/* the pile grows with the pack: one coin, a short stack, a tall stack, a burst */}
-            <span className="cpk-art" aria-hidden="true"><img src={PACK_ART[i] ?? PACK_ART.at(-1)} alt="" draggable={false} /></span>
-            <b className="cpk-n">{pack.coins.toLocaleString()}</b>
-            <span className="cpk-lbl">COINS</span>
-            <span className="cpk-price">{busy === pack.id ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : store[pack.id] ?? `$${pack.usd.toFixed(2)}`}</span>
+          <button key={pack.id} className={`s2-pack${pack.tag ? ' is-tagged' : ''}`} style={{ '--i': i }} onClick={() => buyIt(pack)} disabled={!!busy}>
+            <span className="s2-pack-art" aria-hidden="true"><img src={PACK_ART[i] ?? PACK_ART.at(-1)} alt="" draggable={false} /></span>
+            <span className="s2-pack-n"><span><b>{pack.coins.toLocaleString()}</b><small>COINS</small></span>{pack.tag && <span className="s2-pack-tag">{pack.tag}</span>}</span>
+            <span className="s2-pack-price">{busy === pack.id ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : store[pack.id] ?? `$${pack.usd.toFixed(2)}`}</span>
           </button>
         ))}
       </div>
-      {note && <p className="cpk-note">{note}</p>}
-      <p className="cpk-fine">{p.signedIn ? 'Paid on the web through Stripe. Coins land in your account when you come back.' : 'Sign in first: bought coins are saved to your account.'}</p>
-    </div>
+      {note && <p className="s2-note">{note}</p>}
+      <p className="s2-fine">{p.signedIn ? 'Paid on the web through Stripe. Coins land in your account when you come back.' : 'Sign in first: bought coins are saved to your account.'}</p>
+    </section>
   )
 }
 
@@ -159,17 +203,12 @@ function DiscordCoins({ p }) {
     if (claimDiscordCoins()) { sfx('coins'); haptic('success') }   // the payout is quiet: the coin drop here
   }
   return (
-    <div className="sh-section">
-      <button className="sh-free sh-discord" onClick={act} disabled={busy}>
-        <span className="sh-chest"><IconDiscord size={24} /></span>
-        <span>
-          <span className="sh-free-title">JOIN THE DISCORD</span>
-          <span className="sh-free-sub">{linked ? `You're in — claim your ${DISCORD_COINS} coins` : `Connect Discord, join the server, get ${DISCORD_COINS} coins`}</span>
-        </span>
-        <span className={`sh-free-go${!p.signedIn ? ' is-quiet' : ''}`}>{!p.signedIn ? 'SIGN IN' : linked ? 'CLAIM' : busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : 'JOIN'}</span>
-      </button>
-      {err && <p className="cpk-note">{err}</p>}
-    </div>
+    <>
+      <EarnRow art={<IconDiscord size={22} />} tone="discord" title="JOIN THE DISCORD"
+        sub={linked ? `Linked · claim ${DISCORD_COINS} coins` : `Link Discord and join the server · ${DISCORD_COINS} coins`}
+        go={!p.signedIn ? 'SIGN IN' : linked ? 'CLAIM' : 'JOIN'} busy={busy && !linked} disabled={busy} onClick={act} />
+      {err && <p className="s2-note">{err}</p>}
+    </>
   )
 }
 
@@ -183,6 +222,7 @@ const BOOST_ART = {
 }
 // a slot's items in the shop: vaulted ones (kept for future rewards) only once owned
 const shown = slot => itemsFor(slot).filter(i => !i.vault || owns(i.id))
+const slotOrder = (a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup) - !!(b.ach || b.streak || b.cup)) || (a.rarity - b.rarity) || (a.price - b.price)
 
 function Boosts({ p, onNeedCoins }) {
   const [msg, setMsg] = useState('')
@@ -194,7 +234,7 @@ function Boosts({ p, onNeedCoins }) {
   const holding = r => (r.k === 'rush' ? `${r.have} Coin Rush${r.have === 1 ? '' : 'es'}` : r.k === 'xp' ? `${r.have} hour${r.have === 1 ? '' : 's'} of 2x XP` : r.have === 1 ? r.unit : `${r.unit}s`)
   const rows = [
     ...Object.entries(BOOSTS).map(([k, b]) => ({ k, name: b.per > 1 ? `${b.name} · ${b.per} ${b.unit}s` : b.name, desc: b.desc, price: b.price, passOnly: b.passOnly, have: p.boosts?.[k] ?? 0, unit: b.unit })),
-    { k: 'freeze', name: 'Streak Freeze', desc: `Covers one missed day of your login streak. Hold up to ${FREEZE_MAX}.`, price: FREEZE_PRICE, have: p.streak?.freezes ?? 0, unit: 'freeze', full: (p.streak?.freezes ?? 0) >= FREEZE_MAX },
+    { k: 'freeze', name: 'Streak Freeze', desc: `Covers one missed day of the login streak. Hold up to ${FREEZE_MAX}.`, price: FREEZE_PRICE, have: p.streak?.freezes ?? 0, unit: 'freeze', full: (p.streak?.freezes ?? 0) >= FREEZE_MAX },
   ]
   const buyIt = k => {
     if (!walletOpen()) { signIn(); return }
@@ -204,59 +244,68 @@ function Boosts({ p, onNeedCoins }) {
     else { sfx('deny'); setMsg(r.reason) }
   }
   return (
-    <div className="sh-section">
-      <SectionHead>Boosts</SectionHead>
-      <div className="bst-list">
-        {rows.map((r, i) => (
-          <div key={r.k} className={`bst-row ag-pop${got === r.k ? ' is-got' : ''}`} style={{ '--d': `${i * 40}ms` }}>
+    <section className="s2-block">
+      <header className="s2-head"><h2>BOOSTS</h2><span className="s2-head-end">USED UP AS YOU PLAY</span></header>
+      <div className="s2-list">
+        {rows.map(r => (
+          <div key={r.k} className={`s2-boost${got === r.k ? ' is-got' : ''}`}>
             {BOOST_ART[r.k]}
-            <span className="bst-txt">
+            <span className="s2-boost-txt">
               <b>{r.name}</b>
               <small>{r.desc}</small>
-              {leftMs(r.k) > 0 && <em className="bst-on">ON · {fmtLeft(leftMs(r.k))} left</em>}
-              {p.signedIn && !(leftMs(r.k) > 0 && !r.have) && <em>{r.have > 0 ? `You have ${holding(r)}` : 'None yet'}</em>}
+              {leftMs(r.k) > 0 && <em className="is-on">ON · {fmtLeft(leftMs(r.k))} left</em>}
+              {p.signedIn && !(leftMs(r.k) > 0 && !r.have) && <em>{r.have > 0 ? `Holding ${holding(r)}` : 'None yet'}</em>}
             </span>
             {TIMED[r.k] && r.have > 0
-              ? <button className="bst-buy is-use" onClick={() => useIt(r.k)}>{leftMs(r.k) > 0 ? (r.k === 'rush' ? '+3 HRS' : '+1 HR') : 'USE'}</button>
+              ? <button className="s2-key s2-key--accent" onClick={() => useIt(r.k)}>{leftMs(r.k) > 0 ? (r.k === 'rush' ? '+3 HRS' : '+1 HR') : 'USE'}</button>
               : r.passOnly
-              ? <button className="bst-buy is-pass" onClick={() => nav('pass')}>PASS</button>
-              : <button className="bst-buy" onClick={() => buyIt(r.k)} disabled={r.full}>{r.full ? 'FULL' : <><span className="coin-ico coin-ico--sm" />{r.price.toLocaleString()}</>}</button>}
+              ? <button className="s2-key s2-key--accent" onClick={() => nav('pass')}>PASS</button>
+              : <button className="s2-key" onClick={() => buyIt(r.k)} disabled={r.full}>{r.full ? 'FULL' : <><span className="coin-ico coin-ico--sm" />{r.price.toLocaleString()}</>}</button>}
           </div>
         ))}
       </div>
-      {msg && <p className="cpk-note">{msg}</p>}
-    </div>
+      {msg && <p className="s2-note">{msg}</p>}
+    </section>
   )
 }
 
-function ItemCard({ item, deal, equipped, onOpen, delay = 0, name }) {
+// What a tile says under the name: owned, how it's earned, or its price
+function TileState({ item, deal, equipped }) {
+  const mine = owns(item.id)
+  if (mine) return <span className={`s2-own${equipped ? ' is-on' : ''}`}>{equipped ? 'EQUIPPED' : 'OWNED'}</span>
+  if (item.ach) return <span className="s2-earnby">EARN IT</span>
+  if (item.pass) return <span className="s2-earnby">TIER {item.pass.tier}</span>
+  if (item.streak) return <span className="s2-earnby">DAY {item.streak}</span>
+  if (item.cup) return <span className="s2-earnby">TOP 10</span>
+  if (item.pro) return <span className="s2-earnby is-gold">WITH PRO</span>
+  return <span className="s2-price"><span className="coin-ico coin-ico--sm" />{(deal ?? item.price).toLocaleString()}{deal != null && <s>{item.price.toLocaleString()}</s>}</span>
+}
+function Flags({ item, deal }) {
+  const mine = owns(item.id)
+  return (
+    <>
+      {item.pro && <span className="s2-flag s2-flag--pro"><IconCrown size={11} /> PRO</span>}
+      {item.pass && !mine && <span className="s2-flag"><IconStar size={10} /> PASS</span>}
+      {item.streak && !mine && <span className="s2-flag"><IconFlame size={10} /> STREAK</span>}
+      {item.cup && !mine && <span className="s2-flag"><IconStar size={10} /> CUP</span>}
+      {!item.pro && item.ach && !mine && <span className="s2-flag"><IconStar size={10} /> REWARD</span>}
+      {deal != null && !mine && <span className="s2-flag s2-flag--deal">-30%</span>}
+    </>
+  )
+}
+
+// A product tile on a shelf
+function ItemCard({ item, deal, equipped, onOpen, name }) {
   const mine = owns(item.id)
   const lock = mine ? null : lockReason(item.id)
-  const price = deal ?? item.price
   return (
-    <button className={`sh-card${mine ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}${lock ? ' is-locked' : ''}`} style={{ '--rar': RARITY[item.rarity].color, '--d': `${delay}ms` }} onClick={() => onOpen(item.id)}>
-      <span className="sh-card-stage">
-        {item.pro && <span className="sh-flag sh-flag--pro"><IconCrown size={11} /> PRO</span>}
-        {item.pass && !mine && <span className="sh-flag sh-flag--pass"><IconStar size={10} /> PASS</span>}
-        {item.streak && !mine && <span className="sh-flag sh-flag--ach"><IconFlame size={10} /> STREAK</span>}
-        {item.cup && !mine && <span className="sh-flag sh-flag--ach"><IconStar size={10} /> CUP</span>}
-        {!item.pro && item.ach && !mine && <span className="sh-flag sh-flag--ach"><IconStar size={10} /> REWARD</span>}
-        {deal != null && !mine && <span className="sh-flag sh-flag--deal">-30%</span>}
+    <button className={`s2-tile s2-tile--${item.slot}${mine ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}${lock ? ' is-locked' : ''}`} style={{ '--rar': RARITY[item.rarity].color }} onClick={() => onOpen(item.id)}>
+      <span className="s2-tile-stage">
+        <Flags item={item} deal={deal} />
         <ItemPreview item={item} name={name} />
       </span>
-      <span className="sh-card-body">
-        <span className="sh-card-name">{item.name}</span>
-        <span className="sh-card-meta">
-          <span className="sh-rar">{RARITY[item.rarity].name}</span>
-          {mine ? <span className="sh-owned">{equipped ? 'EQUIPPED' : 'OWNED'}</span>
-            : item.ach ? <span className="sh-owned" style={{ color: 'var(--ag-muted)' }}>EARN IT</span>
-            : item.pass ? <span className="sh-owned" style={{ color: 'var(--ag-muted)' }}>TIER {item.pass.tier}</span>
-            : item.streak ? <span className="sh-owned" style={{ color: 'var(--ag-muted)' }}>DAY {item.streak}</span>
-            : item.cup ? <span className="sh-owned" style={{ color: 'var(--ag-muted)' }}>TOP 10</span>
-            : item.pro ? <span className="sh-owned" style={{ color: 'var(--ag-gold-hi)' }}>WITH PRO</span>
-            : <span className="sh-price"><span className="coin-ico coin-ico--sm" />{price.toLocaleString()}{deal != null && <s>{item.price.toLocaleString()}</s>}</span>}
-        </span>
-      </span>
+      <span className="s2-tile-name">{item.name}</span>
+      <span className="s2-tile-foot"><span className="s2-rar">{RARITY[item.rarity].name}</span><TileState item={item} deal={deal} equipped={equipped} /></span>
     </button>
   )
 }
@@ -264,12 +313,41 @@ function ItemCard({ item, deal, equipped, onOpen, delay = 0, name }) {
 function DefaultCard({ slot, equipped, onPick, name }) {
   const label = slot === 'avatar' ? 'Initial' : 'None'
   return (
-    <button className={`sh-card is-owned${equipped ? ' is-equipped' : ''}`} style={{ '--rar': '#6ee7b7' }} onClick={onPick}>
-      <span className="sh-card-stage">
+    <button className={`s2-tile s2-tile--${slot} is-owned${equipped ? ' is-equipped' : ''}`} style={{ '--rar': '#9fb3a8' }} onClick={onPick}>
+      <span className="s2-tile-stage">
         {slot === 'reel' || slot === 'entrance' ? <ItemPreview item={{ slot, id: null }} name={name} /> : slot === 'avatar' ? <AvatarBadge name={name} size={58} cos={{}} /> : slot === 'plate' ? <NameTag name={name} cos={{}} className="ip-name" /> : <span className="ip-name"><NameTag name={name} cos={{}} /></span>}
       </span>
-      <span className="sh-card-body"><span className="sh-card-name">{label}</span><span className="sh-card-meta"><span className="sh-rar">Default</span><span className="sh-owned">{equipped ? 'EQUIPPED' : 'FREE'}</span></span></span>
+      <span className="s2-tile-name">{label}</span>
+      <span className="s2-tile-foot"><span className="s2-rar">Default</span><span className={`s2-own${equipped ? ' is-on' : ''}`}>{equipped ? 'EQUIPPED' : 'FREE'}</span></span>
     </button>
+  )
+}
+
+// Today's deals: the first one big, the other two beside it
+function DealsHero({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
+  if (!items.length) return null
+  const [hero, ...rest] = items
+  const mine = owns(hero.id)
+  return (
+    <section className="s2-block s2-deals">
+      <header className="s2-head"><h2>TODAY'S DEALS</h2><span className="s2-head-end">NEW IN {resetIn}</span></header>
+      <div className="s2-deals-grid">
+        <button className={`s2-feature s2-tile--${hero.slot}${mine ? ' is-owned' : ''}`} style={{ '--rar': RARITY[hero.rarity].color }} onClick={() => onOpen(hero.id)}>
+          <span className="s2-feature-stage">
+            <Flags item={hero} deal={dealPrice(hero.id)} />
+            {hero.slot === 'avatar' ? <AvatarBadge cos={{ avatar: hero.id }} name={name} size={92} /> : <ItemPreview item={hero} name={name} big={hero.slot !== 'court'} />}
+          </span>
+          <span className="s2-feature-info">
+            <span className="s2-feature-rar">{RARITY[hero.rarity].name.toUpperCase()} · {SLOTS.find(s => s.id === hero.slot)?.short}</span>
+            <span className="s2-feature-name">{hero.name}</span>
+            <span className="s2-feature-buy">{mine ? <span className={`s2-own${equipOf(hero) ? ' is-on' : ''}`}>{equipOf(hero) ? 'EQUIPPED' : 'OWNED'}</span> : <><span className="coin-ico" />{(dealPrice(hero.id) ?? hero.price).toLocaleString()}<s>{hero.price.toLocaleString()}</s></>}</span>
+          </span>
+        </button>
+        <div className="s2-deals-side">
+          {rest.map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={onOpen} name={name} />)}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -305,7 +383,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
   const achNow = ach ? Math.min(ach.goal, achStats()[ach.metric] ?? 0) : 0
   return createPortal(
     <motion.div className="sh-sheet-overlay" {...overlayMotion} onClick={e => e.target === e.currentTarget && onClose()}>
-      <motion.div className="sh-sheet" style={{ '--rar': RARITY[item.rarity].color }} role="dialog" aria-label={item.name} {...sheetMotion('bottom')} {...dragProps}>
+      <motion.div className="sh-sheet s2-sheet" style={{ '--rar': RARITY[item.rarity].color }} role="dialog" aria-label={item.name} {...sheetMotion('bottom')} {...dragProps}>
         <div className="sh-grab" onClick={tap(onClose)} onPointerDown={startDrag} />
         <div className={`sh-sheet-stage${justEquipped ? ' is-flash' : ''}`} onClick={isFx ? preview : undefined}>
           {isFx
@@ -329,7 +407,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
           <>
             <div className="sh-lock"><IconLock size={14} /> {lock.toUpperCase()}</div>
             {ach && <div className="sh-hint">{ach.desc} · {achNow.toLocaleString()}/{ach.goal.toLocaleString()} <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('achievements') }}>VIEW</button></div>}
-            {item.pro && <div className="sh-hint">Included with <b>BAP Pro</b>: every Pro Vault look is yours while you're Pro. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pro') }}>SEE PRO</button></div>}
+            {item.pro && <div className="sh-hint">Included with <b>BAP Pro</b>: every Pro Vault look is yours while Pro is on. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pro') }}>SEE PRO</button></div>}
             {item.cup && <div className="sh-hint">Finish a week of Daily Challenges in the Weekly Cup's top 10. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.streak && <div className="sh-hint">Log in {item.streak} days in a row, then claim it on the Daily tab. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.pass && <div className="sh-hint">On the Builder Pass {item.pass.track === 'premium' ? 'premium track' : 'free track'}, tier {item.pass.tier}. Not sold for coins. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pass') }}>OPEN THE PASS</button></div>}
@@ -341,7 +419,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
               <button ref={buyRef} className={`sh-buy${short ? ' is-short' : ''}`} onClick={doBuy}>BUY · <span className="coin-ico" />{price.toLocaleString()}</button>
             </div>
             {msg ? <div className="sh-hint">{msg}. Seasons, missions, achievements and the daily drop all pay <b>coins</b>.</div>
-              : <div className="sh-hint">You have <b>{(p.coins ?? 0).toLocaleString()}</b> coins.</div>}
+              : <div className="sh-hint">{name} has <b>{(p.coins ?? 0).toLocaleString()}</b> coins.</div>}
           </>
         )}
       </motion.div>
@@ -365,17 +443,18 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
   const p = useProgress()
   // shop:vault opens Featured scrolled down to the Pro Vault (once the screen has slid in)
   const [tab, setTab] = useState(initialTab === 'vault' ? 'featured' : initialTab)
+  const rootRef = useRef(null)
   const vaultRef = useRef(null)
+  // clear the sticky top bar when jumping to a block
+  const jumpTo = (el, smooth = true) => {
+    if (!el) return
+    const top = rootRef.current?.querySelector('.s2-top')
+    el.style.scrollMarginTop = `${(top ? top.offsetHeight : 0) + 8}px`
+    el.scrollIntoView({ behavior: smooth && !motionReduced() ? 'smooth' : 'auto', block: 'start' })
+  }
   useEffect(() => {
     if (initialTab !== 'vault') return
-    const t = setTimeout(() => {
-      const el = vaultRef.current
-      if (!el) return
-      // clear the sticky section chips (.sh-nav)
-      const navEl = el.closest('.sh')?.querySelector('.sh-nav')
-      el.style.scrollMarginTop = `${(navEl ? (parseFloat(getComputedStyle(navEl).top) || 0) + navEl.offsetHeight : 0) + 8}px`
-      el.scrollIntoView({ behavior: motionReduced() ? 'auto' : 'smooth', block: 'start' })
-    }, 350)
+    const t = setTimeout(() => jumpTo(vaultRef.current), 350)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const lastIn = useRef({})   // each section reopens on the chip it was left on
@@ -387,151 +466,129 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
   const sells = useSells()
   const groups = GROUPS.map(g => ({ ...g, tabs: g.tabs.filter(t => sells || t !== 'coins') }))
   const group = groups.find(g => g.tabs.includes(tab)) ?? groups[0]
+  const isShelves = SLOT_GROUPS.some(g => g.id === group.id)
   lastIn.current[group.id] = tab
-  const openGroup = g => { if (g.id === group.id) return; setTab(lastIn.current[g.id] ?? g.tabs[0]); sfx('tap') }
+  const openGroup = g => { if (g.id === group.id) return; setTab(lastIn.current[g.id] ?? g.tabs[0]); sfx('tap'); rootRef.current?.scrollTo({ top: 0 }) }
   const ownedCount = ITEMS.filter(i => owns(i.id) && !i.free).length
-  const reach = useMemo(() => ITEMS.filter(i => !i.unlock && !owns(i.id) && !lockReason(i.id) && i.price && !i.ach && !i.vault && priceOf(i.id) <= Math.max(300, (p.coins ?? 0))).sort((a, b) => b.price - a.price).slice(0, 4), [p.coins, p.owned]) // eslint-disable-line react-hooks/exhaustive-deps
+  const reach = useMemo(() => ITEMS.filter(i => !i.unlock && !owns(i.id) && !lockReason(i.id) && i.price && !i.ach && !i.vault && priceOf(i.id) <= Math.max(300, (p.coins ?? 0))).sort((a, b) => b.price - a.price).slice(0, 8), [p.coins, p.owned]) // eslint-disable-line react-hooks/exhaustive-deps
   const claim = () => {
     if (!p.freeReady) return
     const n = claimFreeCoins()
     if (n) { sfx('coins'); haptic('success') }
   }
   const pickDefault = slot => { equip(slot, null); sfx('tap') }
-  const grid = (list, cls = '') => (
-    <div className={`sh-grid${cls}`}>
-      {list.filter(i => sells || !i.pro || owns(i.id)).map((i, k) => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={p.equip?.[i.slot] === i.id} onOpen={setOpen} delay={k * 30} name={name} />)}
-    </div>
-  )
+  const equipOf = i => p.equip?.[i.slot] === i.id
+  const sellable = list => list.filter(i => sells || !i.pro || owns(i.id))
+  const tiles = list => sellable(list).map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={setOpen} name={name} />)
+  // a deep link to a slot (shop:court) lands on its shelf
+  useEffect(() => {
+    if (!isShelves || !SLOTS.some(s => s.id === tab) || tab === group.tabs[0]) return
+    const t = setTimeout(() => jumpTo(rootRef.current?.querySelector(`.s2-shelf[data-slot="${tab}"]`), false), 60)
+    return () => clearTimeout(t)
+  }, [group.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the lit chip stays in view in its row (a deep link to a slot far along it)
+  useEffect(() => {
+    const row = rootRef.current?.querySelector('.s2-sub'), on = row?.querySelector('.is-on')
+    if (row && on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = on.offsetLeft - 16
+  }, [tab])
+  const [resetMs, setResetMs] = useState(msToReset)
+  useEffect(() => { const t = setInterval(() => setResetMs(msToReset()), 30000); return () => clearInterval(t) }, [])
+  const resetIn = fmtLeft(resetMs).toUpperCase()
 
   return (
-    <div className="ag-screen sh">
-      <div className="ag-screen-head">
-        <div>
-          <span className="ag-eyebrow" style={{ whiteSpace: 'nowrap' }}>SPEND YOUR COINS</span>
-          <h1 className="ag-h1">Shop</h1>
+    <div className="ag-screen sh s2" ref={rootRef}>
+      <header className="s2-top">
+        <div className="s2-bar">
+          <h1 className="s2-title">Shop</h1>
+          <div className="s2-bar-end">
+            <button className="s2-locker" onClick={() => nav('locker')}>LOCKER<b>{ownedCount}</b></button>
+            <CoinPill onClick={() => { if (sells) { setTab('coins'); sfx('tap') } else setTab('featured') }} />
+            <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button className="sh-locker-btn" onClick={() => nav('locker')}>LOCKER</button>
-          <CoinPill onClick={() => setTab('featured')} />
-          <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
-        </div>
-      </div>
-
-      <div className="sh-hero ag-pop">
-        <AvatarBadge self name={name} size={58} level={p.signedIn ? p.lvl.level : null} />
-        <span style={{ minWidth: 0 }}>
-          <NameTag self name={name} className="sh-hero-name" />
-          <span className="sh-hero-sub">{ownedCount} owned · {!p.signedIn ? 'Sign in to level up' : `${p.lvl.title} · ${pro ? 'BAP Pro: Vault open' : 'Level ' + p.lvl.level}`}</span>
-        </span>
-      </div>
-
-      <div className="sh-nav">
-        <div className="ag-seg sh-groups" role="tablist" aria-label="Shop sections" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
+        <nav className="s2-tabs" role="tablist" aria-label="Shop sections">
           {groups.map(g => (
             <button key={g.id} role="tab" aria-selected={g.id === group.id} className={g.id === group.id ? 'is-on' : ''} onClick={() => openGroup(g)}>
-              {g.id === group.id && <motion.span layoutId="shop-group" className="ag-seg-pill" transition={SPRING_LAYOUT} />}
               {g.label}
+              {g.id === group.id && <motion.span layoutId="s2-tab-line" className="s2-tab-line" transition={SPRING_LAYOUT} />}
             </button>
           ))}
-        </div>
+        </nav>
         {group.tabs.length > 1 && (
-          <div className="sh-tabs" role="tablist" aria-label={group.label}>
+          <div className="s2-sub" role="tablist" aria-label={group.label}>
             {group.tabs.map(id => (
-              <button key={id} role="tab" aria-selected={tab === id} className={`sh-tab${tab === id ? ' is-on' : ''}`} onClick={() => { setTab(id); sfx('tap') }}>
-                {tab === id && <motion.span layoutId={`shop-tab-${group.id}`} className="sh-tab-pill" transition={SPRING_LAYOUT} />}
+              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''}
+                onClick={() => { setTab(id); sfx('tap'); if (isShelves) jumpTo(rootRef.current?.querySelector(`.s2-shelf[data-slot="${id}"]`)) }}>
                 {LABEL[id]}{SLOTS.some(s => s.id === id) && <b>{shown(id).filter(i => owns(i.id)).length}/{shown(id).length}</b>}
               </button>
             ))}
           </div>
         )}
-      </div>
+      </header>
 
-      {tab === 'boosts' ? (
-        <Boosts p={p} onNeedCoins={() => setTab(sells ? 'coins' : 'featured')} />
-      ) : tab === 'coins' ? (
-        <>
-          {/* videos: the app's AdMob only (the website's were dropped 11-30) */}
-          {rewardedOn() && rewardedReady() && <VideoCoins />}
-          {sells && <CoinPacks p={p} />}
-        </>
-      ) : tab === 'featured' ? (
-        <>
-          <div className="sh-section sh-earn-wrap">
-            <SectionHead>Get coins</SectionHead>
-            <div className="sh-earn">
-              {!walletOpen() && (
-                <div className="sh-section">
-                  <button className="sh-free sh-signin" onClick={signIn}>
-                    <span className="sh-chest"><IconStar size={24} /></span>
-                    <span>
-                      <span className="sh-free-title">SIGN IN TO EARN COINS</span>
-                      <span className="sh-free-sub">Coins and cards are saved to your account</span>
-                    </span>
-                    <span className="sh-free-go">SIGN IN</span>
-                  </button>
-                </div>
-              )}
-              <div className="sh-section">
-                <button className={`sh-free${p.freeReady ? '' : ' is-claimed'}`} onClick={walletOpen() ? claim : signIn}>
-                  <span className="sh-chest"><IconGift size={24} /></span>
-                  <span>
-                    <span className="sh-free-title">DAILY DROP</span>
-                    <span className="sh-free-sub">{p.freeReady ? `${pro ? COINS.freePro : COINS.free} free coins today${pro ? ' (Pro doubles it)' : ''}` : `Next drop in ${fmtLeft(msToReset())}`}</span>
-                  </span>
-                  <span className={`sh-free-go${!walletOpen() ? ' is-quiet' : ''}`}>{!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'}</span>
-                </button>
+      <div className="s2-body">
+        {tab === 'boosts' ? (
+          <Boosts p={p} onNeedCoins={() => setTab(sells ? 'coins' : 'featured')} />
+        ) : tab === 'coins' ? (
+          <>
+            {/* videos: AdMob in the app, the app's AdMob only (the website's were dropped 11-30) */}
+            {rewardedOn() && rewardedReady() && <section className="s2-block"><header className="s2-head"><h2>FREE COINS</h2></header><div className="s2-list"><VideoCoins /></div></section>}
+            {sells && <CoinPacks p={p} />}
+          </>
+        ) : tab === 'featured' ? (
+          <>
+            {!walletOpen() && (
+              <button className="s2-signin" onClick={signIn}>
+                <span><b>SIGN IN TO EARN COINS</b><small>Coins and cards are saved to the account</small></span>
+                <span className="s2-key s2-key--accent">SIGN IN</span>
+              </button>
+            )}
+            <DealsHero items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
+            <section className="s2-block">
+              <header className="s2-head"><h2>FREE COINS</h2></header>
+              <div className="s2-list">
+                <EarnRow art={<IconGift size={22} />} tone="gold" title="DAILY DROP" done={!p.freeReady}
+                  sub={p.freeReady ? `${pro ? COINS.freePro : COINS.free} free coins today${pro ? ' (Pro doubles it)' : ''}` : `Next drop in ${fmtLeft(msToReset())}`}
+                  go={!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'} onClick={walletOpen() ? claim : signIn} />
+                {/* the video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
+                {rewardedOn() && rewardedReady() && <VideoCoins />}
+                <DiscordCoins p={p} />
+                <InviteCoins name={name} />
               </div>
-              <DiscordCoins p={p} />
-              <InviteCoins name={name} />
-              {/* the app's video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
-              {rewardedOn() && rewardedReady() && <VideoCoins />}
-            </div>
-          </div>
-          <div className="sh-section ag-promos" style={{ marginTop: 0 }}>
-            <PassStrip />
-          </div>
-          <div className="sh-section">
-            <SectionHead end={<small className="sh-sechead-note">30% OFF · NEW IN {fmtLeft(msToReset()).toUpperCase()}</small>}>Today's deals</SectionHead>
-            {grid(deals.map(d => itemById(d.id)).filter(Boolean), ' sh-grid--3')}
-          </div>
-          {reach.length > 0 && (
-            <div className="sh-section">
-              <SectionHead>Within reach</SectionHead>
-              {grid(reach)}
-            </div>
-          )}
-          {(sells || pro) && <div className="sh-section" ref={vaultRef}>
-            <div className="sh-vault">
-              <div className="sh-vault-head">
-                <span>
-                  <span className="sh-vault-title"><IconCrown size={18} /> Pro Vault</span>
-                  <span className="sh-vault-sub" style={{ display: 'block' }}>{pro ? 'Included with your BAP Pro: they\'re all yours.' : 'Included with BAP Pro: all four, while you\'re a member.'}</span>
-                </span>
+            </section>
+            <div className="s2-block s2-pass ag-promos"><PassStrip /></div>
+            {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
+            {(sells || pro) && (
+              <section className="s2-vault" ref={vaultRef}>
+                <header className="s2-vault-head"><h2><IconCrown size={18} /> PRO VAULT</h2><span>{pro ? 'ALL YOURS WITH PRO' : 'INCLUDED WITH BAP PRO'}</span></header>
+                {!pro && <ProCard />}
+                <Shelf title="THE VAULT" count={`${ITEMS.filter(i => i.pro).length} LOOKS`} className="s2-shelf--vault">{tiles(ITEMS.filter(i => i.pro))}</Shelf>
+              </section>
+            )}
+            <section className="s2-block">
+              <header className="s2-head"><h2>EARNING COINS</h2><button className="s2-link" onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button></header>
+              <div className="s2-pay">
+                <span><b>{COINS.season}+</b><small>A SEASON</small></span>
+                <span><b>+{COINS.playoffs}</b><small>PLAYOFFS</small></span>
+                <span><b>+{COINS.ring}</b><small>TITLE</small></span>
+                <span><b>+{COINS.award}</b><small>AWARD</small></span>
               </div>
-              {!pro && <div style={{ marginBottom: 10 }}><ProCard /></div>}
-              {grid(ITEMS.filter(i => i.pro))}
-            </div>
-          </div>}
-          <div className="sh-section">
-            <SectionHead>Earning coins</SectionHead>
-            <div className="sh-earning">
-              <p>Every season pays {COINS.season}+ coins, more for wins, playoffs (+{COINS.playoffs}), titles (+{COINS.ring}) and awards (+{COINS.award}).
-              Missions, login streaks, new cards, Blacktop games, achievements and the Builder Pass pay too.</p>
-              <button className="ag-chip" onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className="sh-section">
-          <SectionHead count={`${shown(tab).filter(i => owns(i.id)).length}/${shown(tab).length}`}>{SLOTS.find(s => s.id === tab)?.label}</SectionHead>
-          <div className="sh-grid">
-            {DEFAULTS[tab] === null && <DefaultCard slot={tab} equipped={!p.equip?.[tab]} onPick={() => pickDefault(tab)} name={name} />}
-            {shown(tab).sort((a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup) - !!(b.ach || b.streak || b.cup)) || (a.rarity - b.rarity) || (a.price - b.price)).map((i, k) => (
-              <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={p.equip?.[i.slot] === i.id} onOpen={setOpen} delay={k * 25} name={name} />
-            ))}
-          </div>
-        </div>
-      )}
+              <p className="s2-fine">Missions, login streaks, new cards, Blacktop games, achievements and the Builder Pass pay too.</p>
+            </section>
+          </>
+        ) : (
+          group.tabs.map(slot => {
+            const list = sellable(shown(slot).sort(slotOrder))
+            const n = list.length + (DEFAULTS[slot] === null ? 1 : 0)
+            return (
+              <Shelf key={slot} slot={slot} title={SLOTS.find(s => s.id === slot)?.label.toUpperCase()} count={`${shown(slot).filter(i => owns(i.id)).length}/${shown(slot).length}`} rows={n > 8 ? 2 : 1}>
+                {DEFAULTS[slot] === null && <DefaultCard slot={slot} equipped={!p.equip?.[slot]} onPick={() => pickDefault(slot)} name={name} />}
+                {list.map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={setOpen} name={name} />)}
+              </Shelf>
+            )
+          })
+        )}
+      </div>
       <AnimatePresence>{open && <ItemSheet key={open} id={open} name={name} onClose={() => setOpen(null)} onNeedCoins={() => setTab(sells ? 'coins' : 'featured')} />}</AnimatePresence>
     </div>
   )
