@@ -473,6 +473,14 @@
 .sh-signin .sh-chest { color: var(--bap-accent-ink); background: none; box-shadow: none; }
 .sh-signin .sh-free-go { background: var(--bap-accent); color: var(--bap-on-accent); }
 .coin-pill--signin { font-size: 15px; letter-spacing: 2px; }
+/* Invite a friend (InviteCoins.jsx): the link under the row, and how the friends are doing */
+.sh-invite .sh-chest { color: var(--bap-accent-ink); }
+.sh-invite:not(.is-claimed) .sh-free-go { background: var(--bap-accent); color: var(--bap-on-accent); }
+.sh-invite-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; padding: 0 12px 12px 56px; font-family: var(--ag-body); font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--bap-text-3); }
+.sh-invite-url { font-family: var(--ag-body); font-size: 13.5px; font-weight: 700; letter-spacing: .2px; color: var(--bap-text-2); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+/* Profile: the same row in its own panel (ProfilePage) */
+.prf-invite { margin: 0; }
+
 /* Watch a video for coins */
 .sh-video { }
 .sh-video .sh-chest { color: var(--bap-accent-ink); background: none; box-shadow: none; }

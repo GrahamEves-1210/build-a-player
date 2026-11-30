@@ -7,7 +7,8 @@ import { rampRewardedAdd, rampRewardedDestroy } from './ads'
 //   app     → AdMob through @capacitor-community/admob's native plugin. Until
 //             that plugin is installed (and VITE_ADMOB_REWARDED_IOS /
 //             _ANDROID are set) the call just reports 'unavailable'.
-//   website → Playwire's rewarded unit (rewarded_ad_video) through Ramp, the way
+//   website → (dropped 11-30: REWARDED_ON is the app's only; kept for reference)
+//             Playwire's rewarded unit (rewarded_ad_video) through Ramp, the way
 //             Playwire asks: the unit is asked for when the offer comes on screen
 //             (openRewarded), the watch button lights up only once it has filled
 //             (rewardedAdVideoRewardReady; nothing within NO_FILL_MS is a no-fill),
@@ -17,20 +18,10 @@ import { rampRewardedAdd, rampRewardedDestroy } from './ads'
 //             its listeners go when the offer closes.
 const AD_UNIT_APP = APP_PLATFORM === 'ios' ? import.meta.env.VITE_ADMOB_REWARDED_IOS : import.meta.env.VITE_ADMOB_REWARDED_ANDROID
 
-// Rewarded videos are switched off everywhere (the respin, revive, retry, streak
-// and shop-coins offers) until the ad units are actually live; flip this back on then
-export const REWARDED_ON = true
-
-// Playwire's review before go-live: build-a-player.com/?rewarded-test opens the Shop with the video
-// offer on, for this browser tab only (lib/deepLinks.js sets it). Add #google_sample_tag=1 to force a
-// fill, #google_sample_tag=blank; to force a no-fill.
-const TEST_KEY = 'bap_rewarded_test'
-export const rewardedTest = () => { try { return !IS_APP && sessionStorage.getItem(TEST_KEY) === '1' } catch { return false } }
-// (the address is tidied back to / as the page loads: the dock asks once whether to open the Shop)
-let openShop = false
-export const setRewardedTest = () => { openShop = true; try { sessionStorage.setItem(TEST_KEY, '1') } catch {} }
-export const takeRewardedOpen = () => { const o = openShop; openShop = false; return o }
-export const rewardedOn = () => REWARDED_ON || rewardedTest()
+// Rewarded videos: the app only (AdMob, once its units are set). The website's were dropped (owner 11-30:
+// invites instead); its Playwire code below stays for reference but nothing on the website asks for it.
+export const REWARDED_ON = IS_APP
+export const rewardedOn = () => REWARDED_ON
 
 export const rewardedReady = () => (IS_APP ? !!AD_UNIT_APP : typeof window !== 'undefined' && !!document.querySelector('script[src*="intergient.com"]'))
 

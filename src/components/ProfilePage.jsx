@@ -107,6 +107,7 @@ import { OL_ATTR } from '../data/ols'
 import { CAN_SELL_PLUS, IS_APP, APP_LOOK } from '../lib/platform'
 import AppCareerCard from './app/AppCareerCard'
 import FriendsSection from './app/FriendsSection'
+import InviteCoins from './app/InviteCoins'
 import PassStrip from './app/PassStrip'
 import { contactEmailOf, saveContactEmail } from '../lib/contactEmail'
 import TrophyCase from './app/TrophyCase'
@@ -937,6 +938,8 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
         {/* App look: friends (tap one for their profile) */}
         {(IS_APP || APP_LOOK) && <FriendsSection user={user} isBucket={isBucket} />}
+        {/* App look: the invite link (lib/referral.js; hidden until supabase/referrals.sql is run) */}
+        {(IS_APP || APP_LOOK) && <InviteCoins name={getUsername(user) || 'Guest'} panel />}
 
         {/* ── Hero header ── */}
         <div className={`prf-hero ${show ? 'prf-hero-in' : ''}`}>
