@@ -10,6 +10,7 @@ import { PRO_PRICE, perMonth } from '../../lib/webCheckout'
 import { ACHIEVEMENTS, ACH_GROUPS } from '../../lib/achievements'
 import { REWARDED_ON } from '../../lib/rewardedAd'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
+import { IS_APP } from '../../lib/platform'   // (the website's wiki never mentions the app)
 
 // Rewards: XP and levels, the Daily tab, coins, the Shop, boosts, the Builder Pass, BAP Pro, cards and achievements.
 // Leaderboards: the Ranks tab. Every number is read from the modules the game pays and prices from.
@@ -61,7 +62,7 @@ export function RewardsPage({ go }) {
         <li><b>Games.</b> Seasons (table above), Trait Auction places ({Object.entries(COMPETE_REWARDS).map(([p, [, c]]) => `${place(p - 1)} ${c}`).join(', ')}) and Blacktop.</li>
         <li><b>The free daily drop</b> in the Shop: {COINS.free} coins ({COINS.freePro} with BAP Pro).</li>
         <li><b>Once only:</b> {n0(DISCORD_COINS)} for joining the Discord.</li>
-        {REWARDED_ON && <li><b>Videos</b> in the app: {AD_COINS} coins each, {word(AD_MAX)} a day.</li>}
+        {REWARDED_ON && IS_APP && <li><b>Videos</b> in the app: {AD_COINS} coins each, {word(AD_MAX)} a day.</li>}
         <li><b>Also:</b> card sets, achievements, the Builder Pass, Players of the Day and the Weekly Cup.</li>
         <li><b>Coin packs</b> can be bought with real money: {andList(COIN_PACKS.map(p => `${n0(p.coins)} for $${p.usd}`))}.</li>
       </ul>

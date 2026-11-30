@@ -10,6 +10,7 @@
 // To look at them before a sport goes live: SEO_FORCE=soccer,baseball npm run build (or SEO_FORCE=all).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync } from 'fs'
 import { isClean } from './clean-flag.mjs'
+import { AI_REF_JS } from './seo/head.mjs'
 import { SITE, GRADES, letter, esc, sportLive, loadSoccer, loadBaseball, summary, avgOf, topOf } from './seo/sports.mjs'
 
 if (isClean()) { console.log('seo-ratings: off in the clean build'); process.exit(0) }
@@ -59,6 +60,7 @@ ${crumbsLd(crumbs)}
 ${extraLd}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZVFT1H73NW"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-ZVFT1H73NW');</script>
+<script>${AI_REF_JS}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">

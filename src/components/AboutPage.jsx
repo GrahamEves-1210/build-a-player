@@ -1,23 +1,19 @@
+import { Helmet } from 'react-helmet-async'
 import LegalShell, { Sec, P, Mail, Ext } from './LegalShell'
 import { SOCCER_LIVE } from '../lib/soccerLive'
+import { SITE_SUMMARY, SITE_DESC, MODES } from '../lib/siteCopy'
 
-// What the game is, where to learn more, and the fine print
-const MODES = [
-  ['Seasons', 'Build a player, then play a season: current rosters or the all-time greats.'],
-  ['Career', SOCCER_LIVE ? 'One player from the combine and draft to the Hall of Fame, or in soccer from the academy to the Ballon d\'Or.' : 'One player from the combine and draft to the Hall of Fame.'],
-  ['Squad Builder', 'Build a few players, put them on a real team and play a season together.'],
-  ['Daily Challenge', 'The same spins for everyone, one run a day.'],
-  ['Trait Auction', 'Bid against real players for real players\' traits, then the best overall wins.'],
-  ['Blacktop', 'Live 1v1, 2v2 and 3v3 basketball against real players.'],
-]
+// What the game is, where to learn more, and the fine print. The intro and the modes are the site's one description
+// of the game (lib/siteCopy.js)
 
 export default function AboutPage({ onBack }) {
   return (
     <LegalShell eyebrow="ABOUT" title="Build-A-Player" onBack={onBack} wide>
+      <Helmet><title>About Build-A-Player</title><meta name="description" content={SITE_DESC} /></Helmet>
       <Sec id="a-what">
         <div className="lg-about-hero">
           <img src="/bap-mark.webp" alt="Build-A-Player" className="lg-about-mark" />
-          <P>Build one {SOCCER_LIVE ? 'football, basketball or soccer' : 'football or basketball'} player out of pieces of many real ones. Spin for a team and a player, keep one part of his game, and repeat until your player is complete. Then find out what you made.</P>
+          <P>{SITE_SUMMARY}</P>
         </div>
       </Sec>
 

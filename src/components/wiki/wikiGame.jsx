@@ -15,6 +15,7 @@ import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { FRANCHISE_LIVE } from '../../lib/franchiseLive'
 import { REWARDED_ON } from '../../lib/rewardedAd'
+import { IS_APP } from '../../lib/platform'   // (the website's wiki never mentions the app)
 
 // Gameplay (Home, the spin, the scale, the positions and the overall) and Seasons (how a season is simulated).
 // The positions, their ratings, the weights and every example overall are read from the game's own modules.
@@ -55,7 +56,7 @@ export function GameplayPage({ go }) {
         <li><b>Two wheels.</b> The first wheel stops on a team; the second stops on one of that team's players at the position.{SOCCER_LIVE && ' In soccer the first wheel is a club or a nation.'}{(CFB_LIVE || CBB_LIVE) && ' In the college modes it is a conference, then one of its starters.'} A team can come up more than once in the same build.</li>
         <li><b>Chips.</b> The player's ratings show as chips, one per rating. Tap a chip (or drag it onto the figure) to lock that rating into its slot. The chip keeps the player's name, number and team colours.</li>
         <li><b>One rating per spin.</b> Everything else about that player is gone once a chip is picked. Most football positions have <b>nine</b> slots{K_LIVE ? ', the kicker three' : ''}; basketball builds have <b>ten</b>{SOCCER_LIVE ? ' and soccer builds nine' : ''}.</li>
-        <li><b>Respins.</b> A build gets one team respin and one player respin. A respin never lands on what it is replacing; on a team with two quarterbacks, the player respin gives the other one.{REWARDED_ON && ' In the app, a short video can add one more player respin per build.'}</li>
+        <li><b>Respins.</b> A build gets one team respin and one player respin. A respin never lands on what it is replacing; on a team with two quarterbacks, the player respin gives the other one.{REWARDED_ON && IS_APP && ' In the app, a short video can add one more player respin per build.'}</li>
         <li><b>Backups spin too.</b> Bench players are in the pool with their real ratings.</li>
         <li><b>Hide grades</b> turns the letters off so the picks are made on the names alone.</li>
       </ul>

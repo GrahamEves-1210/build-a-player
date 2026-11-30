@@ -1,4 +1,5 @@
 ﻿import { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo, lazy, Suspense } from 'react'
+import { BUCKET_DESC } from '../lib/siteCopy'
 import { Helmet } from 'react-helmet-async'
 import Navbar from './Navbar'
 import SpinScreen from './SpinScreen'
@@ -396,7 +397,7 @@ function BucketSplash({ onStart, onVersus }) {
 // generic title and no canonical. scripts/prerender-bucket.mjs bakes the same
 // title/description into the static bucket.html — keep the two in sync.
 const BUCKET_TITLE = 'Build-A-Bucket: Build a Basketball Player (NBA) — Player Creator & Simulator'
-const BUCKET_DESC  = 'Build a basketball player — spin the wheel to create your ultimate NBA player, simulate a full season, and compete on the all-time GOAT leaderboard. Free basketball player creator.'
+// (the description is the site's one description of the game, basketball's line: lib/siteCopy.js)
 const bucketHead = (
   <Helmet>
     <title>{BUCKET_TITLE}</title>
