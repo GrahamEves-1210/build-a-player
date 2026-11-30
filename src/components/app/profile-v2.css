@@ -1,0 +1,87 @@
+/* ═══ PROFILE v2: a player card, then the sections behind tabs (owner 11-30) ═════════════════════════════════════
+   The app look only (html.is-app / html.ag-page). The card (AppCareerCard.jsx): avatar and name, the level and its
+   XP, a strip of figures, the Locker / Shop / Achievements keys, the cards. Under it a sticky tab bar (ProfilePage
+   pfTab): SHOWCASE (the trophy case), CAREER, PASS, FRIENDS, ACCOUNT. On a computer the card holds the left
+   column and the sections fill the right. Flat colour and hairlines; no glows. */
+
+.pf2-card {
+  display: flex; flex-direction: column; gap: 14px; padding: 16px;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1);
+  box-shadow: inset 0 3px 0 var(--bap-accent);
+  font-family: var(--bap-body); color: var(--bap-text-1);
+}
+.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.pf2-who { display: grid; gap: 5px; min-width: 0; }
+.pf2-name { font-family: var(--bap-display); font-size: 27px; line-height: 1; letter-spacing: var(--bap-track-d); min-width: 0; overflow: hidden; }
+.pf2-name .ntag { display: flex; width: 100%; }
+.pf2-name .ntag .nt { flex: 0 1 auto; min-width: 0; max-width: calc(100% + 1em); }
+.pf2-title { display: inline-flex; align-items: center; gap: 8px; font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); text-transform: uppercase; }
+.pf2-coins { align-self: start; }
+
+/* level + XP */
+.pf2-xp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center; }
+.pf2-lvl { grid-row: 1 / span 2; display: grid; justify-items: center; align-content: center; width: 54px; height: 54px; border: 1px solid var(--bap-line-hi); border-radius: var(--bap-r-1); background: var(--bap-s3); line-height: 1; }
+.pf2-lvl small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.pf2-lvl b { font-family: var(--bap-display); font-weight: 400; font-size: 26px; color: var(--bap-text-1); }
+.pf2-xp-bar { display: block; height: 8px; border-radius: 2px; background: var(--bap-fill-hi); overflow: hidden; }
+.pf2-xp-bar > span { display: block; height: 100%; background: var(--bap-accent); }
+.pf2-xp-txt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); }
+.pf2-xp-txt b { font-weight: 400; color: var(--bap-text-1); }
+.pf2-xp-txt em { font-style: normal; color: var(--bap-text-3); }
+
+/* figures */
+.pf2-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--bap-hair); }
+.pf2-strip > * { display: grid; justify-items: center; gap: 3px; padding: 10px 2px; border: 0; background: none; color: inherit; font: inherit; }
+.pf2-strip > * + * { border-left: 1px solid var(--bap-hair); }
+.pf2-strip button { cursor: pointer; }
+.pf2-strip button:hover { background: var(--bap-fill); }
+.pf2-strip b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-3); line-height: 1; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
+.pf2-strip b.is-streak { color: #ffb27a; }
+.pf2-strip small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+
+/* keys */
+.pf2-keys { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; }
+.pf2-key {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 8px;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-btn); background: var(--bap-fill); color: var(--bap-text-1); cursor: pointer;
+  font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); white-space: nowrap;
+  transition: transform var(--bap-press), background var(--bap-fast);
+}
+.pf2-key:hover { background: var(--bap-fill-hi); }
+.pf2-key:active { transform: scale(.97); }
+.pf2-key.is-hot { color: #06120d; border-color: transparent; background: linear-gradient(180deg, #86ECBA, #2FCB7E); box-shadow: var(--bap-key); }
+.pf2-key .ag-tab-badge { position: absolute; top: -7px; right: -5px; left: auto; width: auto; min-width: 18px; }
+.pf2-card .ag-cards-tile { margin-top: 0; border-radius: var(--bap-r-1); border-color: var(--bap-rule); background: var(--bap-s2); }
+.pf2-online { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+
+/* ── the tab bar ── */
+.pf2-tabs {
+  position: sticky; top: var(--safe-top, 0px); z-index: 8;
+  display: flex; justify-content: space-between; gap: 12px; padding: 0 2px; margin: -8px 0 -6px;
+  overflow-x: auto; scrollbar-width: none;
+  background: var(--bap-bg); border-bottom: 1px solid var(--bap-hair);
+}
+.pf2-tabs::-webkit-scrollbar { display: none; }
+.pf2-tabs button {
+  position: relative; flex: 0 0 auto; padding: 12px 0 11px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font-family: var(--bap-label); font-size: 17px; letter-spacing: .08em; color: var(--bap-text-3);
+}
+@media (min-width: 420px) { .pf2-tabs button { font-size: var(--bap-l-3); letter-spacing: .1em; } }
+.pf2-tabs button:hover { color: var(--bap-text-1); }
+.pf2-tabs button.is-on { color: var(--bap-text-1); box-shadow: inset 0 -3px 0 var(--bap-accent); }
+
+/* the page: flat, the sections' own panels flattened to the system */
+html:is(.is-app, .ag-page) .prf-page { background: var(--bap-bg) !important; }
+html:is(.is-app, .ag-page) .prf-actions { display: flex; flex-direction: column; gap: 0; padding: 4px 14px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); }
+html:is(.is-app, .ag-page) .prf-actions > * + * { margin-top: 10px; }
+html:is(.is-app, .ag-page) .prf-actions { padding-block: 14px; }
+
+/* a computer: the card on the left, the sections on the right */
+@media (min-width: 1024px) {
+  html:is(.is-app, .ag-page) .prf-col {
+    max-width: var(--bap-max); display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: start;
+  }
+  html:is(.is-app, .ag-page) .prf-col > * { grid-column: 2; margin-bottom: 20px; min-width: 0; }
+  html:is(.is-app, .ag-page) .prf-col > .pf2-card { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 16px; }
+  html:is(.is-app, .ag-page) .prf-col > .pf2-tabs { top: 0; margin-bottom: 14px; }
+}

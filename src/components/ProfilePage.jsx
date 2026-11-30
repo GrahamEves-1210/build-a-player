@@ -111,6 +111,7 @@ import InviteCoins from './app/InviteCoins'
 import PassStrip from './app/PassStrip'
 import { contactEmailOf, saveContactEmail } from '../lib/contactEmail'
 import TrophyCase from './app/TrophyCase'
+import './app/profile-v2.css'
 import DeleteAccount from './DeleteAccount'
 import ConnectDiscord from './ConnectDiscord'
 import { getUsername } from '../lib/discord'
@@ -256,6 +257,11 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
     try { return localStorage.getItem('bap_profile_icon') || null } catch { return null }
   })
   const [plusOpen, setPlusOpen] = useState(false)
+  // app look: the page's sections behind a tab bar under the player card (profile-v2.css)
+  const [pfTab, setPfTabRaw] = useState(() => { try { return sessionStorage.getItem('bap_pf_tab') || 'showcase' } catch { return 'showcase' } })
+  const setPfTab = t => { setPfTabRaw(t); try { sessionStorage.setItem('bap_pf_tab', t) } catch {} }
+  const V2 = IS_APP || APP_LOOK
+  const part = k => !V2 || pfTab === k   // the website's old look shows every part, in order
   const plusRef = useRef(null)
   const [showPwForm, setShowPwForm] = useState(false)
   const [newPw, setNewPw] = useState('')
@@ -919,15 +925,24 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         {/* App look: player card with level, XP and spotlights (replaces the hero below) */}
         {(IS_APP || APP_LOOK) && <AppCareerCard user={user} />}
 
+        {/* App look: the sections, a tab each (a real game's profile: the card up top, then tabs) */}
+        {V2 && (
+          <nav className="pf2-tabs" role="tablist" aria-label="Profile sections">
+            {[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']].map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={pfTab === id} className={pfTab === id ? 'is-on' : ''} onClick={() => setPfTab(id)}>{label}</button>
+            ))}
+          </nav>
+        )}
+
         {/* App look: the Builder Pass, a strip of tiers to scroll through */}
-        {(IS_APP || APP_LOOK) && <PassStrip />}
+        {V2 && part('pass') && <PassStrip />}
         {/* App look: trophy case (hardware won, best build at each position) */}
-        {(IS_APP || APP_LOOK) && <TrophyCase user={user} />}
+        {V2 && part('showcase') && <TrophyCase user={user} />}
 
         {/* App look: friends (tap one for their profile) */}
-        {(IS_APP || APP_LOOK) && <FriendsSection user={user} isBucket={isBucket} />}
+        {V2 && part('friends') && <FriendsSection user={user} isBucket={isBucket} />}
         {/* App look: the invite link (lib/referral.js; hidden until supabase/referrals.sql is run) */}
-        {(IS_APP || APP_LOOK) && <InviteCoins name={getUsername(user) || 'Guest'} panel />}
+        {V2 && part('friends') && <InviteCoins name={getUsername(user) || 'Guest'} panel />}
 
         {/* ── Hero header ── */}
         <div className={`prf-hero ${show ? 'prf-hero-in' : ''}`}>
@@ -944,7 +959,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         </div>
 
         {/* ── BAP Pro: what it gives, and Manage Subscription (billing is Stripe's portal) ── */}
-        {isPlus && (
+        {isPlus && part('pass') && (
           <div className={`prf-card ag-pro-card ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.1s' }}>
             <div className="ag-pro-card-top">
               <span className="ag-pro-crown"><IconCrown size={24} /></span>
@@ -958,7 +973,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
           </div>
         )}
         {/* a renewal that didn't go through: Pro is paused, the subscription is still there to fix or cancel */}
-        {!isPlus && billingDue && (
+        {!isPlus && billingDue && part('pass') && (
           <div className={`prf-card ag-pro-card ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.1s' }}>
             <div className="ag-pro-card-top">
               <span className="ag-pro-crown"><IconCrown size={24} /></span>
@@ -972,7 +987,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         )}
 
         {/* ── Career ── */}
-        {(() => {
+        {part('career') && (() => {
           const allReady = !careerLoad && !rbCareerLoad && !wrCareerLoad && !teCareerLoad && !dbCareerLoad && !dlCareerLoad && !olCareerLoad && !rbLegendCareerLoad && !wrLegendCareerLoad && !teLegendCareerLoad && !dbLegendCareerLoad && !dlLegendCareerLoad && !bucketCareerLoad && !bucketAlltimeCareerLoad && !legendCareerLoad && !salaryCareerLoad
           const hasNFL    = career || rbCareer || wrCareer || teCareer || dbCareer || dlCareer || olCareer || legendCareer || rbLegendCareer || wrLegendCareer || teLegendCareer || dbLegendCareer || dlLegendCareer
           const hasBucket = !!bucketCareer || !!bucketAlltimeCareer
@@ -1631,7 +1646,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         })()}
 
         {/* ── Actions ── */}
-        <div className={`prf-actions ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.5s' }}>
+        {part('account') && <div className={`prf-actions ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.5s' }}>
           {!showEmailForm ? (
             <>
               {!emailOnFile && (
@@ -1698,7 +1713,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
           <ConnectDiscord user={user} />
           <button className="prf-signout-btn" onClick={handleSignOut}>Sign Out</button>
           <DeleteAccount onDeleted={() => onSignOut?.()} />
-        </div>
+        </div>}
 
       </div>
 

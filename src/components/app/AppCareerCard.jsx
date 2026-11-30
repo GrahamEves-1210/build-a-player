@@ -1,59 +1,61 @@
 import { lazy, Suspense } from 'react'
 import { useProgress, careerRings, careerSeasons, TITLE_LEVELS } from '../../lib/progress'
 import { getUsername } from '../../lib/discord'
-import { IconFlame, IconRing, IconStar, IconBag, IconMedal, IconCrown, IconPodium, IconArrow } from './icons'
-import { TierChip, Form } from './OnlineRecord'
+import { IconBag, IconMedal, IconCrown, IconArrow } from './icons'
 import { NameTag, AvatarBadge } from './NameTag'
 import { CoinPill } from './AppShop'
+import './profile-v2.css'
 
 const CardsStrip = lazy(() => import('./AppCards').then(m => ({ default: m.CardsStrip })))
 
-// App: the top of the Profile page: the player card (level, title, XP) and the cards.
+// App: the top of the Profile page, a player card: the avatar and name with the level beside them, the XP to the
+// next level, a strip of figures (seasons, rings, streak, online rating), the Locker / Shop / Achievements keys,
+// and the cards. The page's sections sit in tabs under it (ProfilePage). profile-v2.css.
 
 const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }))
 
 export default function AppCareerCard({ user }) {
   const p = useProgress()
-  const name = getUsername(user) || 'Player'
+  const name = getUsername(user) || 'Guest'
   const next = TITLE_LEVELS.find(t => t.level > p.lvl.level)
   const seasons = careerSeasons()
+  const rating = p.stats?.online?.rating ?? 800
   return (
-    <section className="ag-career">
-      <div className="ag-career-top">
-        <AvatarBadge self name={name} size={60} level={p.lvl.level} />
-        <span className="ag-career-id">
-          <span className="ag-career-name"><NameTag self name={name} /></span>
-          <span className="ag-career-title">{p.lvl.title}{p.pro ? <i className="ag-pro-tag">PRO</i> : null}</span>
+    <section className="pf2-card">
+      <div className="pf2-id">
+        <AvatarBadge self name={name} size={76} />
+        <span className="pf2-who">
+          <span className="pf2-name"><NameTag self name={name} /></span>
+          <span className="pf2-title">{p.lvl.title}{p.pro ? <i className="ag-pro-tag">PRO</i> : null}</span>
         </span>
-        <CoinPill />
+        <span className="pf2-coins"><CoinPill /></span>
       </div>
-      <div className="ag-career-actions">
-        <button className="ag-career-act ag-career-act--shop" onClick={() => nav('shop')}><IconBag size={18} /> SHOP</button>
-        <button className="ag-career-act" onClick={() => nav('locker')}><IconCrown size={18} /> LOCKER</button>
-        <button className={`ag-career-act ag-career-act--wide${p.claimable ? ' ag-career-act--shop' : ''}`} onClick={() => nav('achievements')}><IconMedal size={18} /> ACHIEVEMENTS{p.claimable ? <span className="ag-tab-badge">{p.claimable}</span> : null}</button>
-      </div>
-      <div className="ag-career-xp">
-        <span className="ag-xpbar ag-xpbar--big"><span style={{ width: `${Math.max(2, p.lvl.pct * 100)}%` }} /></span>
-        <span className="ag-career-xpn">
-          <b>LVL {p.lvl.level}</b> · {p.lvl.max ? 'MAX for this season' : `${p.lvl.into.toLocaleString()} / ${p.lvl.need.toLocaleString()} XP`}
-          {next && <em> · {next.name} at {next.level}</em>}
-          {p.bp && <em> · starts over next season</em>}
+      <div className="pf2-xp">
+        <span className="pf2-lvl" aria-label={`Level ${p.lvl.level}`}><small>LVL</small><b>{p.lvl.level}</b></span>
+        <span className="pf2-xp-bar"><span style={{ width: `${Math.max(2, p.lvl.pct * 100)}%` }} /></span>
+        <span className="pf2-xp-txt">
+          <b>{p.lvl.max ? 'MAX FOR THIS SEASON' : `${p.lvl.into.toLocaleString()} / ${p.lvl.need.toLocaleString()} XP`}</b>
+          {next && <em>{next.name.toUpperCase()} AT {next.level}</em>}
+          {p.bp && <em>RESETS NEXT SEASON</em>}
         </span>
       </div>
-      <div className="ag-career-stats">
-        <span><IconStar size={15} /><b>{seasons.toLocaleString()}</b>SEASONS</span>
-        <span><IconRing size={15} /><b>{careerRings().toLocaleString()}</b>RINGS</span>
-        <button onClick={() => nav('daily')}><IconFlame size={15} /><b>{p.streak.count}</b>STREAK</button>
+      <div className="pf2-strip">
+        <span><b>{seasons.toLocaleString()}</b><small>SEASONS</small></span>
+        <span><b>{careerRings().toLocaleString()}</b><small>RINGS</small></span>
+        <button onClick={() => nav('daily')}><b className="is-streak">{p.streak.count}</b><small>STREAK</small></button>
+        <button onClick={() => nav('online')} aria-label={`Online rating ${rating}`}><b>{rating}</b><small>ONLINE</small></button>
       </div>
-      <button className="ag-career-online" onClick={() => nav('online')}>
-        <span className="ag-career-online-ico"><IconPodium size={16} /></span>
-        <span className="ag-career-online-txt">
-          <span><b>{p.stats?.online?.rating ?? 800}</b> ONLINE RATING <TierChip rating={p.stats?.online?.rating ?? 800} /></span>
-          <small>{(p.stats?.online?.played ?? 0) ? `${p.stats.online.played} online games · best ${p.stats.online.best}` : 'The Trait Auction, Blacktop and 1v1 move it'}</small>
-        </span>
-        <IconArrow size={14} />
-      </button>
+      <div className="pf2-keys">
+        <button className="pf2-key" onClick={() => nav('locker')}><IconCrown size={16} /> LOCKER</button>
+        <button className="pf2-key" onClick={() => nav('shop')}><IconBag size={16} /> SHOP</button>
+        <button className={`pf2-key${p.claimable ? ' is-hot' : ''}`} onClick={() => nav('achievements')}><IconMedal size={16} /> ACHIEVEMENTS{p.claimable ? <span className="ag-tab-badge">{p.claimable}</span> : null}</button>
+      </div>
       <Suspense fallback={<div className="ag-cards-tile" />}><CardsStrip /></Suspense>
+      {(p.stats?.online?.played ?? 0) > 0 && (
+        <button className="pf2-online" onClick={() => nav('online')}>
+          <span>{p.stats.online.played} ONLINE GAMES · BEST {p.stats.online.best}</span><IconArrow size={13} />
+        </button>
+      )}
     </section>
   )
 }
