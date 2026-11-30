@@ -15,6 +15,7 @@ import { useCountUp } from '../../lib/useCountUp'
 import { useTapGuard } from '../../lib/tapGuard'
 import { userScrolling } from '../../lib/userScroll'
 import { useRailOn } from '../../lib/ads'
+import { CLEAN } from '../../lib/platform'
 import { sfx } from '../../lib/juice'
 import CutTheNet from './CutTheNet'
 import { cbbLogo, cbbLogoDark, logoKey, CBB_POS, pickOf, projText, finishOf, cbbTimeline } from './cbbShared'
@@ -1069,7 +1070,7 @@ export default function CBBSimPage({ result: r, pos, userName, teams, archetype,
                   <span className="sts-nickname">{school}</span>
                 </div>
                 {who && <span className="cfbp-role">{who}</span>}
-                {team.arena && page === 'pre' && <span className="cfbp-role cbbp-arena">{team.arena}{team.city ? ` · ${team.city}` : ''}</span>}
+                {team.arena && page === 'pre' && <span className="cfbp-role cbbp-arena">{CLEAN ? team.city : <>{team.arena}{team.city ? ` · ${team.city}` : ''}</>}</span>}
               </div>
               {(team.off != null || team.def != null) && (
                 <div className="sts-grades">
