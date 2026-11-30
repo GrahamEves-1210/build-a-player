@@ -1,5 +1,6 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react'
 import { teamHint } from '../lib/teamHint'
+import { noPhoto } from '../lib/noPhoto'
 import { SkRows } from './app/Skeleton'
 import { NameTag } from './app/NameTag'
 import { NBA_GUARD_PLAYERS } from '../data/nba-guards'
@@ -273,8 +274,8 @@ function PlayerCard({ player, isSelected, colHasSelection, onClick, viewOnly, sh
       <div className="sc-card-visual" data-team={player.team}>
         <img src={`/logos/nba/${player.team}.png`} alt="" aria-hidden="true" className="sc-card-logo-bg"
           onError={e => { e.currentTarget.style.display = 'none' }} />
-        {player.photo
-          ? <img src={player.photo} alt={player.name} className="sc-card-headshot" />
+        {player.photo || noPhoto(player, 'nba')
+          ? <img src={player.photo || noPhoto(player, 'nba')} alt={player.name} className="sc-card-headshot" />
           : <div className="sc-card-no-photo">
               <img src={`/logos/nba/${player.team}.png`} alt={player.team} style={{ width: '55%', opacity: 0.7 }} />
             </div>
@@ -389,8 +390,8 @@ function InfiniteLeaderboard({ onClose }) {
               <div className="sc-lb-picks">
                 {r.picks.map((p, pi) => (
                   <div key={pi} className="sc-lb-pick" title={p.name} style={{ '--tc': p.teamColor || '#444' }}>
-                    {p.photo
-                      ? <img src={p.photo} alt={p.name} />
+                    {p.photo || noPhoto(p, 'nba')
+                      ? <img src={p.photo || noPhoto(p, 'nba')} alt={p.name} />
                       : <img src={`/logos/nba/${p.team}.png`} alt={p.team} style={{ padding: '4px', opacity: 0.7 }} />
                     }
                   </div>
@@ -461,8 +462,8 @@ function SalaryLeaderboard({ dateStr, dateLabel, onClose }) {
                     title={p.name}
                     style={{ '--tc': p.teamColor || '#444' }}
                   >
-                    {p.photo
-                      ? <img src={p.photo} alt={p.name} />
+                    {p.photo || noPhoto(p, 'nba')
+                      ? <img src={p.photo || noPhoto(p, 'nba')} alt={p.name} />
                       : <img src={`/logos/nba/${p.team}.png`} alt={p.team} style={{ padding: '4px', opacity: 0.7 }} />
                     }
                   </div>

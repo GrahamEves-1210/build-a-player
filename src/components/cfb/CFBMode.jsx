@@ -654,7 +654,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   }
 
   const spinEl = (
-    <SpinScreen
+    <SpinScreen artLeague="cfb"
       build={build}
       activeDrag={activeDrag}
       onDragStart={setActiveDrag}

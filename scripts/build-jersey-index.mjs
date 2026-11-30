@@ -75,6 +75,7 @@ function poolRanks(list) {
 const NUM_FIX = { 'Josh McCown': 15, 'Teddy Bridgewater': 5, 'Ryan Fitzpatrick': 14, 'Jimmy Garoppolo': 10, 'Darius Slayton': 86 }
 const withNum = (v, num) => { const a = v.split('|'); a[2] = num; return a.join('|') }
 const byName = {}   // name → entry, for headshot maps keyed by a name no roster row carries
+const noPhoto = {}   // lg|name and lg|name|TEAM → entry, for the men with no photo
 const seen = new Set()
 function addRow(p, f, lg, hint, rank) {
   if (!p || typeof p !== 'object' || typeof p.name !== 'string' || !p.team || typeof p.team !== 'string') return
@@ -89,6 +90,15 @@ function addRow(p, f, lg, hint, rank) {
   if (k && (!players[k] || (k.startsWith('nba/') && lg === 'nba' && !players[k].startsWith('nba|')))) players[k] = v
   // (a pool without numbers loaded first doesn't leave him blank: the first row that has his number fills it in)
   else if (k && num !== '' && players[k].split('|')[2] === '') players[k] = withNum(players[k], num)
+  if (!k) {
+    // a man with no photo, by name (lib/noPhoto.js: a screen that has only his name), and by name and team (a name
+    // two men share): his team, number, position, and his record's colours where the league's table doesn't know the
+    // team (x/ keys in lib/appArt.js)
+    const c = !teams[tl]?.[team] && /^#[0-9a-f]{6}$/i.test(p.color ?? '') ? `|${p.color.slice(1).toLowerCase()}-${(/^#[0-9a-f]{6}$/i.test(p.color2 ?? '') ? p.color2.slice(1) : 'ffffff').toLowerCase()}` : ''
+    for (const nk of [lg + '|' + p.name, lg + '|' + p.name + '|' + team.replace(/^c[fb]b\//, '')]) {
+      if (!noPhoto[nk] || (num !== '' && noPhoto[nk].split('|')[2] === '')) noPhoto[nk] = v + c
+    }
+  }
   if (!byName[lg + '|' + p.name]) byName[lg + '|' + p.name] = v
   else if (num !== '' && byName[lg + '|' + p.name].split('|')[2] === '') byName[lg + '|' + p.name] = withNum(byName[lg + '|' + p.name], num)
 }
@@ -121,9 +131,12 @@ for (const c of [...(coaches.NFL_COACHES ?? []), ...(coaches.COACH_FREE_AGENTS ?
 for (const [name, f] of Object.entries(COACH_HS)) { const k = strip(f); if (!players[k]) players[k] = 'nfl|||HC' }
 
 for (const k of Object.keys(players)) if (rankOf[k]) players[k] += '|' + rankOf[k]
-const out = { teams, p: players }
+// (x: the men with no photo, by league and name (and team); a college row's team is its school, cfb/ or cbb/ stripped)
+const x = {}
+for (const [k, v] of Object.entries(noPhoto)) if (/^(nfl|nba|cfb|cbb)\|/.test(k)) x[k] = v.replace(/^(\w+)\|c[fb]b\//, '$1|')
+const out = { teams, p: players, x }
 writeFileSync('src/data/jersey-index.json', JSON.stringify(out))
 const total = { nfl: 0, nba: 0, cfb: 0, cbb: 0, mlb: 0, soc: 0, nat: 0 }
 for (const v of Object.values(players)) total[v.split('|')[0]]++
-console.log('jersey-index:', Object.keys(players).length, 'players', JSON.stringify(total), Object.fromEntries(Object.entries(teams).map(([k, v]) => [k, Object.keys(v).length])))
+console.log('jersey-index:', Object.keys(players).length, 'players,', Object.keys(x).length, 'with no photo',  JSON.stringify(total), Object.fromEntries(Object.entries(teams).map(([k, v]) => [k, Object.keys(v).length])))
 await server.close()

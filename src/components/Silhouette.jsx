@@ -265,7 +265,7 @@ function useFigureBounds(ref, figW, figH) {
   return bounds
 }
 
-function CZCard({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invisible, isMobile, attrMap = ATTR, logoDir = '/logos/' }) {
+function CZCard({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invisible, isMobile, attrMap = ATTR, logoDir = '/logos/', league = 'nfl' }) {
   const meta  = attrMap[zone.type]
   const data  = build[zone.type]
   const filled = !!data
@@ -286,6 +286,8 @@ function CZCard({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invi
           <QBAvatar
             photo={data.photo}
             team={data.team}
+            who={league ? data : null}
+            league={league}
             size={isMobile ? 26 : 53}
             logoDir={logoDir}
           />
@@ -1187,6 +1189,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
                   isMobile={isMobile}
                   attrMap={attrMap}
                   logoDir={logoDirProp ?? (isBucket ? '/logos/nba/' : '/logos/')}
+                  league={isSoccer || isBaseball ? null : isBucket ? 'nba' : 'nfl'}
                 />
               </div>
             )

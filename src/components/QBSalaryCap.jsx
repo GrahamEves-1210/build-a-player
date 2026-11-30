@@ -10,8 +10,9 @@ import { salaryKit } from '../lib/salaryCore'
 import { supabase } from '../lib/supabase'
 import { valToGrade, nflHeadshot } from '../utils/simulation'
 import { APP_ART } from '../lib/platform'
-// no photo: the website shows his team's logo, the app his team's jersey with his number (lib/appArt.js, x/ keys)
-const noPhoto = p => (APP_ART ? `/headshots/x/nfl/${p.team}/${p.number ?? ''}.webp` : `/logos/${p.team}.png`)
+import { noPhoto as jerseyOf } from '../lib/noPhoto'
+// no photo: the website shows his team's logo, the app his team's jersey with his number (lib/noPhoto.js)
+const noPhoto = p => jerseyOf(p, 'nfl') ?? `/logos/${p.team}.png`
 import { getUsername } from '../lib/discord'
 
 /*

@@ -546,7 +546,7 @@ export default function DepthChart({ onBack, user }) {
                     </svg>
                   )}
                 </div>
-                <QBAvatar photo={teamHint(photo, player.team)} team={player.team} color={color} size={52} />
+                <QBAvatar photo={teamHint(photo, player.team)} team={player.team} color={color} size={52} who={player} />
                 <div className="dc-card-info">
                   <div className="dc-card-name">{player.name}</div>
                   <div className="dc-card-team" style={{ color }}>{player.team}</div>

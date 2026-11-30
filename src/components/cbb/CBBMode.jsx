@@ -654,7 +654,7 @@ export default function CBBMode({ user, onHome, onCareer }) {
   }
 
   const spinEl = (
-    <SpinScreen
+    <SpinScreen artLeague="cbb"
       build={build}
       activeDrag={activeDrag}
       onDragStart={setActiveDrag}

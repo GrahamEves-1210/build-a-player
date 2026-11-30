@@ -19,6 +19,7 @@
 // use are lib/auctionCore.js.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { noPhoto } from './noPhoto'
 import { myVid, myDevice, claimLive, releaseLive, markEntered, clearEntered, takeEntered } from './live'
 import { liveSocket } from './blacktopServer'
 import { getUsername } from './discord'
@@ -27,7 +28,6 @@ import { SPORT } from './career'
 import { auctionCoreKit, AUCTION_FILL_SECS, AUCTION_POS, AUCTION_ANY, posOk } from './auctionCore'
 import { nflHeadshot } from '../utils/simulation'
 import { teamHint } from './teamHint'
-import { APP_ART } from './platform'
 
 export * from './auctionCore'
 
@@ -63,7 +63,7 @@ export function auctionKit(sport, pos) {
     const p = byName.get(name)
     const src = S.photo(name) ?? (p?.headshot ? nflHeadshot(p.headshot) : null)
     if (src) return teamHint(src, team ?? p?.team)
-    return APP_ART && p ? `/headshots/x/${lg}/${team ?? p.team}/${p.number ?? ''}.webp` : null
+    return p ? noPhoto({ ...p, team: team ?? p.team }, lg) : null
   }
   return { ...k, label: S.label[k.pos], photo, logo: S.logo, teamColor: team => tint[team] ?? '#3a2a22', attrLabel: fullLabel(k.attrLabel) }
 }

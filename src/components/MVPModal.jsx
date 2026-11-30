@@ -25,7 +25,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
             className={`mvp-allpro-row${p.isUser ? ' mvp-allpro-row--you' : ''}${!p.isUser && p.spot === userSpot ? ' mvp-allpro-row--beat' : ''}`}
           >
             <span className="mvp-allpro-spot">{p.spot}</span>
-            <QBAvatar photo={p.isUser ? userPhoto : nflHeadshot(HEADSHOTS[p.name])} team={p.team} color={p.color} size={34} />
+            <QBAvatar photo={p.isUser ? userPhoto : nflHeadshot(HEADSHOTS[p.name])} team={p.team} color={p.color} size={34} who={p.isUser ? null : p} />
             <div className="mvp-allpro-info">
               <span className="mvp-allpro-name">{p.isUser ? <NameTag name={userName} self /> : p.name}</span>
               <span className="mvp-allpro-stats">{p.team} · {sacksAllowed(p.stats.sacks)} · {p.stats.pancakes} pancakes</span>
@@ -58,7 +58,7 @@ function KAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
         {line.map(p => (
           <div key={p.spot} className={`mvp-allpro-row${p.isUser ? ' mvp-allpro-row--you' : ''}`}>
             <span className="mvp-allpro-spot">{p.spot}</span>
-            <QBAvatar photo={p.isUser ? userPhoto : nflHeadshot(HEADSHOTS[p.name])} team={p.team} color={p.color} size={34} />
+            <QBAvatar photo={p.isUser ? userPhoto : nflHeadshot(HEADSHOTS[p.name])} team={p.team} color={p.color} size={34} who={p.isUser ? null : p} />
             <div className="mvp-allpro-info">
               <span className="mvp-allpro-name">{p.isUser ? <NameTag name={userName} self /> : p.name}</span>
               <span className="mvp-allpro-stats">{p.team} · {kLine(p.stats)}</span>
@@ -477,7 +477,7 @@ export default function MVPModal({ result, mvpResult, onDismiss, toSuperBowl = f
             ) : (
               <>
                 <div className="mvp-avatar-wrap">
-                  <QBAvatar photo={winnerHeadshot} team={winner.team} color={winner.color} size={96} />
+                  <QBAvatar photo={winnerHeadshot} team={winner.team} color={winner.color} size={96} who={winner.isUser ? null : winner} />
                 </div>
                 <div className="mvp-winner-name">{winner.name}</div>
                 <div className="mvp-winner-sub">

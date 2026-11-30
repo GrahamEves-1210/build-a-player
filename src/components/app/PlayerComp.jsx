@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { noPhotoName } from '../../lib/noPhoto'
 import { compsFor, POS_ATTR } from '../../lib/career'
 import { valToGrade, nflHeadshot } from '../../utils/simulation'
 import { spectrumColor } from '../../lib/gradeColors'
@@ -20,6 +21,8 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   const comps = useMemo(() => compsFor(c, 5), [c.build, c.pos, c.sport, c.types]) // eslint-disable-line react-hooks/exhaustive-deps
   const top = comps[0]
   if (!top) return null
+  // (in the app a man with no photo wears his jersey, by name: lib/noPhoto.js)
+  const topPic = photoSrc(top.photo) ?? (c.sport === 'bucket' || c.sport === 'nfl' ? noPhotoName(top.name, c.sport === 'bucket' ? 'nba' : 'nfl', top.team) : null)
   const era = x => (x.era === 'current' ? `TODAY · ${x.team}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
   const mine = col ?? lastName(who).toUpperCase()
   const his = lastName(top.name).toUpperCase()
@@ -30,7 +33,7 @@ export default function PlayerComp({ c, who, col = null, list = false, className
     <div className={`ag-card cr-comp ag-pop${className ? ` ${className}` : ''}`}>
       <div className="ag-card-head"><span className="ag-eyebrow">PLAYER COMP{who ? <> · <span className="un-keep">{who}</span></> : null}</span><span className="cr-comp-pct">{top.match}% MATCH</span></div>
       <div className="cr-comp-top">
-        <span className="crl-face">{top.photo ? <img src={photoSrc(top.photo)} alt="" loading="lazy" /> : <span className="crl-init">{initials(top.name)}</span>}</span>
+        <span className="crl-face">{topPic ? <img src={topPic} alt="" loading="lazy" /> : <span className="crl-init">{initials(top.name)}</span>}</span>
         <span className="cr-comp-name"><b>{top.name}</b><small>{era(top)}</small></span>
       </div>
       <div className={`cr-comp-grid${oneCol ? ' is-list' : ''}${wide ? ' is-wide' : ''}`}>

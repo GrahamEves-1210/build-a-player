@@ -1,5 +1,6 @@
 import { Component, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { noPhotoName } from '../../lib/noPhoto'
 import { POS_LABEL, POS_NAME } from '../../lib/squad'
 import {
   teamOf, logoOf, isTeamResult, seasonBox, seasonBoxReady, seasonBoxSoon, scheduleOf, roleOf, photoFor, fbMore, bkMore, teamGrade, soccerMatch, soccerOrdinal,
@@ -27,6 +28,8 @@ export const lastName = n => {
   if (w.length === 2 && /^[A-Z][a-z]+-[a-z]+$/.test(w[1]) && w[0].length <= 5) return w[0]
   return w.length > 2 && /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w[w.length - 1]) ? w.slice(-2).join(' ') : w[w.length - 1]
 }
+// (in the app a real teammate with no photo wears his jersey, found by name: lib/noPhoto.js; football and basketball)
+const mateJersey = (sport, p) => (p && !p.s && (sport === 'bucket' || sport === 'nfl') ? noPhotoName(p.n, sport === 'bucket' ? 'nba' : 'nfl') : null)
 // a face: the ESPN headshot, or the initial when there's none
 export const Face = ({ src, name, mine = false, size = 44 }) => (
   <span className={`tk-hs sq-face${mine ? ' is-mine' : ''}`} style={{ width: size, height: size }}>{src ? <img src={src} alt="" loading="lazy" draggable={false} /> : (name || '?').slice(0, 1)}</span>
@@ -213,7 +216,7 @@ const Leaders = memo(function Leaders({ r, sport, owner, faces }) {
         return (
           <div key={x.key} className={`sq-lead${mine ? ' is-mine' : ''}`}>
             <span className="sq-lead-lbl">{x.label}</span>
-            <Face src={photoFor(sport, p, faces)} name={p?.n} mine={mine} size={28} />
+            <Face src={photoFor(sport, p, faces) ?? mateJersey(sport, p)} name={p?.n} mine={mine} size={28} />
             <span className="sq-lead-who"><b>{mine ? p.n : lastName(p?.n)}</b><small>{roleOf(p, r.roster)}{mine ? ` · ${owner}` : ''}</small></span>
             <span className="sq-lead-val"><b>{fmt(x.val)}</b><small>{x.unit}</small></span>
           </div>
@@ -244,7 +247,7 @@ const Teammates = memo(function Teammates({ r, sport }) {
   if (!real.length) return null
   const row = p => (
     <div key={p.k} className="sq-mate">
-      <Face src={photoFor(sport, p)} name={p.n} size={26} />
+      <Face src={photoFor(sport, p) ?? mateJersey(sport, p)} name={p.n} size={26} />
       <span className="sq-mate-who"><b>{lastName(p.n)}</b><small>{roleOf(p, r.roster)} · {p.o}{r.honors?.[p.k] ? ` · ${HONOR_NAME[r.honors[p.k]]}` : ''}</small></span>
       <span className="sq-mate-line">{sport === 'bucket' ? bkSummary(r.tot[p.k]) : fbSummary(p.pos, r.tot[p.k])}</span>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { LegacyIco, withLegacy } from './GainIcons'
+import { noPhotoName, photoOr } from '../../lib/noPhoto'
 import { seeded } from '../../lib/rng'
 import { playoffWeather } from '../../utils/simulation'
 import { createPortal } from 'react-dom'
@@ -96,6 +97,9 @@ const clauseText = (fee, short) => (fee >= 1000 ? `${soccerCur(short)}${r1(fee /
 const RUN_DATE = { month: 'short', day: 'numeric' }
 // a roster photo: a full URL (or, in a football career saved before, the headshot id)
 const photoSrc = p => (p ? (String(p).includes('/') ? p : nflHeadshot(p)) : null)
+// (in the app a man with no photo wears his jersey, found by his name: lib/noPhoto.js; football and basketball)
+const artLg = c => (c?.sport === 'bucket' ? 'nba' : c?.sport === 'nfl' || !c?.sport ? 'nfl' : null)
+const picOf = (c, p, team = null) => photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false ? null : team ?? p.team ?? c?.team) : null)
 const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#86ECBA', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
 export const legacyColor = c => LEGACY_COLOR[legacyOf(c).tier] ?? '#b9c4bd'
 // his own drawn face (lib/careerFace.js), in his club's colour: never the account's avatar, never a real man's photo
@@ -434,7 +438,7 @@ function Model({ c, devPick }) {
     const winTag = work ? <em className={`cr-trait-win${work.kind === 'hold' ? ' is-last' : ''}`}>{work.kind === 'hold' ? 'DROPS THIS YEAR' : 'WIN BACK'}</em> : heldNow ? <em className="cr-trait-win">HELD THIS YEAR</em> : !w ? null : !w.open ? <em className="cr-trait-win is-closed">CLOSED</em> : w.left <= 1 ? <em className="cr-trait-win is-last">LAST YEAR</em> : w.late ? <em className="cr-trait-win">2× COST</em> : <em className="cr-trait-win">TRAIN TO AGE {w.until}</em>
     return (
       <div className={`cr-trait${canUp ? ' can-up' : ''}`} onClick={canUp ? () => devPick(t) : () => tellWhy(t)} role="button">
-        <span className="cr-trait-av">{ch?.photo ? <img src={ch.photo} alt="" /> : null}</span>
+        <span className="cr-trait-av">{ch?.photo || (ch && artLg(c)) ? <img src={photoOr(ch.photo, ch, artLg(c))} alt="" /> : null}</span>
         <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span>
         <span className="cr-trait-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}{price ? ` · ${cost} PTS` : ''}</span>
       </div>
@@ -753,7 +757,7 @@ function Lineup({ c }) {
   const Man = ({ p, slot }) => { if (!p) return <span className="crl-man is-empty" />; const age = p.you ? c.age : p.age; return (
     <span className={`crl-man${p.you ? ' is-you' : ''}`}>
       <span className="crl-face">
-        {p.you ? <CareerFace c={c} size={S.isBucket || S.isSoccer ? 48 : 34} /> : p.photo ? <img src={photoSrc(p.photo)} alt="" loading="lazy" /> : <span className="crl-init">{initials(p.name)}</span>}
+        {p.you ? <CareerFace c={c} size={S.isBucket || S.isSoccer ? 48 : 34} /> : picOf(c, p) ? <img src={picOf(c, p)} alt="" loading="lazy" /> : <span className="crl-init">{initials(p.name)}</span>}
         <i style={{ background: gradeColor(ovrGradeVal(p.ovr)) }}>{p.ovr}</i>
       </span>
       {p.you ? <b className="cr-me-name" style={{ color: legacyColor(c) }}>{c.name}</b> : <b>{S.isBucket || S.isSoccer ? shortName(p.name) : nick(p.name)}</b>}
@@ -1701,7 +1705,7 @@ function Moves({ c, setCareer, forced }) {
           <span className="ag-eyebrow">{c.sport === 'soccer' ? 'COMINGS AND GOINGS' : 'ROSTER MOVES'}</span>
           {moves.map((m, i) => (
             <div key={i} className={`cr-move is-${m.kind}`}>
-              <span className="crl-face crl-face--sm">{m.p?.photo ? <img src={photoSrc(m.p.photo)} alt="" loading="lazy" /> : <span className="crl-init">{initials(m.p?.name)}</span>}</span>
+              <span className="crl-face crl-face--sm">{picOf(c, m.p) ? <img src={picOf(c, m.p)} alt="" loading="lazy" /> : <span className="crl-init">{initials(m.p?.name)}</span>}</span>
               <span className="cr-move-txt"><b>{m.text}</b><small>{m.pos === 'dl' || m.pos === 'ol' || c.sport === 'baseball' || c.sport === 'bucket' ? m.label : m.pos.toUpperCase()} · {m.p?.ovr ?? 70} OVR · age {m.p?.age}</small></span>
               <span className="cr-move-tag">{c.sport === 'soccer' ? ({ draft: 'ACADEMY', leave: 'SOLD' })[m.kind] ?? MOVE_TAG[m.kind] : MOVE_TAG[m.kind]}</span>
             </div>
@@ -2215,13 +2219,13 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
             {rows.map(x => x.me ? (
               <span key="me" className="cl-row is-me"><i>{L.ranked ? L.rank : '—'}</i><span className="cl-face"><CareerFace c={c} size={34} /></span><b>{c.name}</b><em>{L.score}</em></span>
             ) : (
-              <span key={x.name} className="cl-row"><i>{x.rank}</i><span className="cl-face">{S.photo(x.name) ? <img src={S.photo(x.name)} alt="" loading="lazy" /> : <span className="crl-init">{initials(x.name)}</span>}</span><b>{x.name}</b><em>{x.score}</em></span>
+              <span key={x.name} className="cl-row"><i>{x.rank}</i><span className="cl-face">{picOf(c, { name: x.name, photo: S.photo(x.name) }, false) ? <img src={picOf(c, { name: x.name, photo: S.photo(x.name) }, false)} alt="" loading="lazy" /> : <span className="crl-init">{initials(x.name)}</span>}</span><b>{x.name}</b><em>{x.score}</em></span>
             ))}
           </div>
           <p className="cl-note">{L.ranked ? (L.above ? `${L.above.score - L.score + 1} legacy points from passing ${L.above.name}.` : 'Ahead of every real career at the position.') : `${L.above.score - L.score + 1} legacy points short of the list.`} The greats are scored from their real careers with the same formula.</p>
           {comp && (
             <div className="cl-comp">
-              <span className="cl-face">{comp.photo ? <img src={photoSrc(comp.photo)} alt="" loading="lazy" /> : <span className="crl-init">{initials(comp.name)}</span>}</span>
+              <span className="cl-face">{picOf(c, comp, comp.team ?? false) ? <img src={picOf(c, comp, comp.team ?? false)} alt="" loading="lazy" /> : <span className="crl-init">{initials(comp.name)}</span>}</span>
               <span><small>BUILT LIKE</small><b>{comp.name}</b></span>
               <em>{comp.match}%<small>MATCH</small></em>
             </div>

@@ -799,7 +799,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, adsDisabled = fals
           const displayVal = t === 'size' ? Math.min(11, data.val + 1) : data.val
           return (
             <div key={t} className={`simp-attr-row${i < rowsVisible ? ' simp-row-visible' : ''}`}>
-              <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={46} logoDir="/logos/nba/" faceCenter={data.faceCenter} />
+              <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={46} logoDir="/logos/nba/" faceCenter={data.faceCenter} />
               <div className="simp-attr-info">
                 <span className="simp-attr-name">{meta.label}</span>
                 <span className="simp-attr-qb">{data.qbFull}</span>
@@ -1193,6 +1193,7 @@ function GoatAvatar({ entry, isPlayer, playerTeam, playerTeamColor, size = 56 })
       color={color}
       size={size}
       logoDir="/logos/nba/"
+      who={isPlayer ? null : entry}
     />
   )
 }
@@ -2545,7 +2546,7 @@ function ScreenFinal({ result, awards, build, types, attrMap, onReset, onBack, a
               const data = build[t]
               return (
                 <div key={t} className="simp-attr-row simp-row-visible">
-                  <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={36} logoDir="/logos/nba/" faceCenter={data.faceCenter} />
+                  <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={36} logoDir="/logos/nba/" faceCenter={data.faceCenter} />
                   <div className="simp-attr-info">
                     <span className="simp-attr-name">{meta.label}</span>
                     <span className="simp-attr-qb">{data.qbFull}</span>
@@ -2727,7 +2728,7 @@ function TeamStarters({ teamShort, teamColor, isBig, iqPhoto, isAllTime = false,
         const photo = isMe ? iqPhoto : (hid ? `${HEADSHOT_BASE}/nba/${hid}.webp` : null)
         return (
           <div key={isMe ? 'you' : p.name} className={`sts-starter${isMe ? ' sts-starter--you' : ''}`}>
-            <QBAvatar photo={photo} team={isMe ? teamShort : p.team} color={isMe ? teamColor : teamColor + '99'} size={42} logoDir="/logos/nba/" />
+            <QBAvatar photo={photo} team={isMe ? teamShort : p.team} color={isMe ? teamColor : teamColor + '99'} size={42} logoDir="/logos/nba/" who={isMe ? null : p} />
             <span className="sts-starter-name" style={isMe ? { color: meColor, fontWeight: 700 } : undefined}>
               {isMe ? userName : p.label}
             </span>

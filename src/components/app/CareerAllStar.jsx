@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { noPhotoName } from '../../lib/noPhoto'
 import {
   threePlan, dunkPlan, answerAllStar, withdrawAllStar, recordThree, simThreeFor, recordAttempt, simDunkFor, markLive, settleLive, finishAllStar, aswHurt,
   unlockAllStar, threeLine, dunkLine, threeV, dunkV, tierOf, dunkById, shortNamer, RACKS, DUNK_TRIES,
@@ -28,7 +29,7 @@ const initials = n => String(n ?? '?').split(' ').map(w => w[0]).slice(0, 2).joi
 // a man on the board: his ESPN headshot (or his initials), his own drawn face for the player
 function Head({ row, face }) {
   if (row.me) return <span className="asw-head is-me">{face}</span>
-  const src = photoOf(row.name)
+  const src = photoOf(row.name) ?? noPhotoName(row.name, 'nba', row.team ?? null)
   return <span className="asw-head">{src ? <img src={src} alt="" loading="lazy" /> : <b>{initials(row.name)}</b>}</span>
 }
 
