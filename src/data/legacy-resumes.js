@@ -323,3 +323,17 @@ export const RESUMES = {
     R('John Kasay', 20, 1, 0, 0, 0, 5, { points: 1970, fgm: 461 }),
   ],
 }
+
+// NBA: the peak a resume's counts don't show (owner, 2026-11-30: MVPs, averages and the like weigh more). [Finals MVPs,
+// scoring titles]. Finals MVP from 1969 (the ABA's playoff MVP counts: Erving's two); the scoring title the league's
+// leader (total points until 1969, a night's average since; the ABA's count: Erving's three). Anyone not listed has
+// none. Read by career.js legacyScore through SPORT.bucket.legacyPeak.
+const NBA_PEAK = {
+  'LeBron James': [4, 1], 'Michael Jordan': [6, 10], 'Kobe Bryant': [2, 2], 'Julius Erving': [2, 3], 'Magic Johnson': [3, 0],
+  'Stephen Curry': [1, 2], 'Larry Bird': [2, 0], 'Kevin Durant': [2, 4], 'Jerry West': [1, 1], 'Dwyane Wade': [1, 1],
+  'James Harden': [0, 3], 'Russell Westbrook': [0, 2], 'Isiah Thomas': [1, 0], 'Allen Iverson': [0, 4], 'Kawhi Leonard': [2, 0],
+  'Luka Doncic': [0, 1], 'Kareem Abdul-Jabbar': [2, 2], 'Tim Duncan': [3, 0], "Shaquille O'Neal": [3, 2], 'Wilt Chamberlain': [1, 7],
+  'Dirk Nowitzki': [1, 0], 'Hakeem Olajuwon': [2, 0], 'Moses Malone': [1, 0], 'Bob Pettit': [0, 2], 'David Robinson': [0, 1],
+  'Giannis Antetokounmpo': [1, 0], 'Nikola Jokic': [1, 0], 'Joel Embiid': [0, 2],
+}
+for (const pos of ['guard', 'big']) for (const r of RESUMES[pos]) { const [fmvps, scoring] = NBA_PEAK[r.name] ?? [0, 0]; r.fmvps = fmvps; r.scoring = scoring }
