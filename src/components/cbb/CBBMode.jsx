@@ -17,6 +17,7 @@ import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
 import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
 import { IconChevron } from '../Navbar'
+import { collegeArch } from '../../lib/collegeArch'
 // (the reload's build page is gone back to once a page load: lib/buildSave.js)
 const resumedAtLoad = {}
 import SoundToggle from '../app/SoundToggle'
@@ -54,8 +55,8 @@ import Wordmark from '../Wordmark'
 // today's schools, the portal and the draft are the same, and the seasons it plays are tagged All-Time
 const ovrOf = pos => (b, t) => collegeOVR(calcBucketOVR(b, t, pos))
 const POS = {
-  guard: { types: GUARD_TYPES, attr: BUCKET_ATTR, cats: GUARD_CATEGORIES, ovr: ovrOf('guard'), arch: getBucketGuardArchetype },
-  big: { types: BIG_TYPES, attr: BUCKET_ATTR, cats: BIG_CATEGORIES, ovr: ovrOf('big'), arch: getBucketBigArchetype },
+  guard: { types: GUARD_TYPES, attr: BUCKET_ATTR, cats: GUARD_CATEGORIES, ovr: ovrOf('guard'), arch: collegeArch(getBucketGuardArchetype) },
+  big: { types: BIG_TYPES, attr: BUCKET_ATTR, cats: BIG_CATEGORIES, ovr: ovrOf('big'), arch: collegeArch(getBucketBigArchetype) },
 }
 const emptyBuild = pos => Object.fromEntries(POS[pos].types.map(t => [t, null]))
 const newSeed = () => ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1

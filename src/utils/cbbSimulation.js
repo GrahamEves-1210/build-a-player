@@ -72,6 +72,7 @@
 //   and a senior with the same season are a lottery pick and a late first-rounder.
 // ══════════════════════════════════════════════════════════════════════════════
 import { calcBucketOVR, getBucketGuardArchetype, getBucketBigArchetype } from './bucketSimulation'
+import { collegeArchetype } from '../lib/collegeArch'
 import { collegeOVR } from './cfbOvr'
 import { CBB_CONFERENCES, CBB_OTHER_CONFERENCES } from '../data/cbb-conferences'
 import { CBB_TEAMS, CBB_OTHER_TEAMS } from '../data/cbb-teams'
@@ -992,7 +993,7 @@ export function runCBBSimulation(build, types = null, team = null, position = 'g
   const gsc = g => g.pts + 0.45 * g.reb + 0.55 * g.ast + 1.1 * (g.stl + g.blk) - 0.5 * (g.tov ?? 0)
   const bestGame = role === 'bench' ? null : reg.reduce((b, g) => (!b || gsc(g) > gsc(b) ? g : b), null)
   const t = totals.regular
-  const arch = (pos === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(ovr, build, ts)
+  const arch = collegeArchetype((pos === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(ovr, build, ts))
   return {
     sport: 'cbb', position: pos, gameMode, seed, team: { ...T }, ovr, archetype: arch, wins: w, losses: l, role, starterName: role === 'bench' ? bar?.name ?? null : null, year: season,
     games: reg, bestGame, ppg: t.ppg, rpg: t.rpg, apg: t.apg, spg: t.spg, bpg: t.bpg, tov: t.topg, fgPct: t.fgPct, threePct: t.tpPct, ftPct: t.ftPct,

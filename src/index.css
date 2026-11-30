@@ -10190,7 +10190,6 @@ html.is-x-browser .mobile-tab-bar {
   object-fit: contain;
   margin: 0 auto 12px;
   animation: trophy-drop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
-  filter: sepia(0.65) saturate(1.8) hue-rotate(5deg) brightness(1.04);
 }
 
 @keyframes trophy-drop {

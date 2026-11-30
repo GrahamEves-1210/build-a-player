@@ -148,6 +148,7 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 import { calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB } from './simulation'
+import { collegeArchetype } from '../lib/collegeArch'
 import { collegeOVR } from './cfbOvr'
 import { TYPES } from '../data/qbs'
 import { RB_TYPES } from '../data/rbs'
@@ -2151,7 +2152,7 @@ export function runCFBSimulation(build, types = null, team = null, position = 'q
   const defBest = g => (g.sck ?? 0) * 5 + (g.int ?? 0) * 5 + (g.td ?? 0) * 7 + (g.ff ?? 0) * 3.5 + (g.fr ?? 0) * 2 + (g.tfl ?? 0) * 1.2 + (g.qbh ?? 0) * 0.6 + Math.max(0, (g.pd ?? 0) - (g.int ?? 0)) * 1.2 + (g.tk ?? 0) * 0.3
   const BEST = { qb: g => g.passYds * 0.15 + g.tds * 12 + (g.ints === 0 ? 4 : 0) + (g.rating ?? 0) * 0.1 + Math.max(0, g.rushYds) * 0.1, rb: g => g.rushYds * 0.14 + (g.rushTDs + g.recTDs) * 15 + g.recYds * 0.08 - g.fumbles * 8, wr: g => g.recYds * 0.16 + g.recTDs * 14 + g.rec * 1.5, te: g => g.recYds * 0.16 + g.recTDs * 14 + g.rec * 1.5, dl: defBest, db: defBest }
   const bestGame = [...games].sort((a, b) => BEST[pos](b) - BEST[pos](a))[0]
-  const arch = pos === 'qb' ? getArchetype(ovr, build, types) : pos === 'rb' ? getArchetypeRB(ovr, build, types) : pos === 'te' ? getArchetypeTE(ovr, build, types) : pos === 'dl' ? getArchetypeDL(ovr, build, types) : pos === 'db' ? getArchetypeDB(ovr, build, types) : getArchetypeWR(ovr, build, types)
+  const arch = collegeArchetype(pos === 'qb' ? getArchetype(ovr, build, types) : pos === 'rb' ? getArchetypeRB(ovr, build, types) : pos === 'te' ? getArchetypeTE(ovr, build, types) : pos === 'dl' ? getArchetypeDL(ovr, build, types) : pos === 'db' ? getArchetypeDB(ovr, build, types) : getArchetypeWR(ovr, build, types))
   const conf = { id: base.confId, short: base.confShort, name: base.confName }
   const standings = R.standings.map(st => ({
     id: st.id, short: st.short, name: st.name, champion: st.champion, title: st.title,

@@ -598,12 +598,16 @@ function useMatchDriver({ director, total, live = null, onFinal = null, start = 
       if (live) savePos(live, { k: next })
     }
   }
-  const played = () => { const next = Math.min(total, k + 1); step(next); setK(next) }
+  // (a moment still open when the match is left, its match skipped to full time past the minute it was due: it goes
+  // with that match, or the next match picks it up and holds at its minute under the wrong fixture)
+  const passed = at => { if (moment) { setMoment(null); keep(at, null) } }
+  const played = () => { const next = Math.min(total, k + 1); step(next); passed(next); setK(next) }
   // straight on: to the next moment (the moments still stop it), or to the end
   const simOn = () => {
     let to = total
     if (director) { const s = director.stops[stopIdx.current]; if (s && s.at > k) to = Math.min(total, s.at) }
     for (let i = k + 1; i <= to; i++) step(i)
+    passed(to)
     setK(to)
   }
   const choose = option => { const out = director.choose(moment, option); keep(k, null); return out }

@@ -19,6 +19,7 @@ import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
 import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
 import { IconChevron } from '../Navbar'
+import { collegeArch } from '../../lib/collegeArch'
 // (the reload's build page is gone back to once a page load: lib/buildSave.js)
 const resumedAtLoad = {}
 import SoundToggle from '../app/SoundToggle'
@@ -54,14 +55,14 @@ import Wordmark from '../Wordmark'
 // (data/cfb-legends.js) in place of this season's rosters. Only the wheels change: the offers, the season against
 // today's schools, the portal and the draft are the same, and the seasons it plays are tagged All-Time
 const POS = {
-  qb: { types: TYPES, attr: ATTR, cats: CATEGORIES, flags: {}, ovr: (b, t) => collegeOVR(calcOVR(b, t)), arch: getArchetype },
-  wr: { types: WR_TYPES, attr: WR_ATTR, cats: WR_CATEGORIES, flags: { isWR: true }, ovr: (b, t) => collegeOVR(calcOVRWR(b, t)), arch: getArchetypeWR },
-  rb: { types: RB_TYPES, attr: RB_ATTR, cats: undefined, flags: { isRB: true }, ovr: (b, t) => collegeOVR(calcOVRRB(b, t)), arch: getArchetypeRB },
-  te: { types: TE_TYPES, attr: TE_ATTR, cats: TE_CATEGORIES, flags: { isTE: true }, ovr: (b, t) => collegeOVR(calcOVRTE(b, t)), arch: getArchetypeTE },
+  qb: { types: TYPES, attr: ATTR, cats: CATEGORIES, flags: {}, ovr: (b, t) => collegeOVR(calcOVR(b, t)), arch: collegeArch(getArchetype) },
+  wr: { types: WR_TYPES, attr: WR_ATTR, cats: WR_CATEGORIES, flags: { isWR: true }, ovr: (b, t) => collegeOVR(calcOVRWR(b, t)), arch: collegeArch(getArchetypeWR) },
+  rb: { types: RB_TYPES, attr: RB_ATTR, cats: undefined, flags: { isRB: true }, ovr: (b, t) => collegeOVR(calcOVRRB(b, t)), arch: collegeArch(getArchetypeRB) },
+  te: { types: TE_TYPES, attr: TE_ATTR, cats: TE_CATEGORIES, flags: { isTE: true }, ovr: (b, t) => collegeOVR(calcOVRTE(b, t)), arch: collegeArch(getArchetypeTE) },
   // (defenders: the NFL builders' traits, figure and names. His spot, edge or tackle, corner or safety, is his Size
   // chip's man's, as the NFL build reads it)
-  dl: { types: DL_TYPES, attr: DL_ATTR, cats: DL_CATEGORIES, flags: { isDL: true }, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: getArchetypeDL },
-  db: { types: DB_TYPES, attr: DB_ATTR, cats: DB_CATEGORIES, flags: { isDB: true }, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: getArchetypeDB },
+  dl: { types: DL_TYPES, attr: DL_ATTR, cats: DL_CATEGORIES, flags: { isDL: true }, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: collegeArch(getArchetypeDL) },
+  db: { types: DB_TYPES, attr: DB_ATTR, cats: DB_CATEGORIES, flags: { isDB: true }, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: collegeArch(getArchetypeDB) },
 }
 const emptyBuild = pos => Object.fromEntries(POS[pos].types.map(t => [t, null]))
 const newSeed = () => ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1
