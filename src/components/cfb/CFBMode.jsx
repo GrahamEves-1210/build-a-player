@@ -730,10 +730,10 @@ export default function CFBMode({ user, onHome, onCareer }) {
             />
           </div>
         </main>
-        <div className="build-footer-section">
+        {!IS_APP && <div className="build-footer-section">
           <SiteFeatures sport="nfl" className="build-site-features" />
           <SiteFooter sport="nfl" />
-        </div>
+        </div>}
       </div>
       {IS_APP && <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={P.types} attrMap={P.attr} />}
       {showCustom && sandboxOn && (

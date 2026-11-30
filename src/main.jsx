@@ -28,6 +28,7 @@ import { HelmetProvider, Helmet } from 'react-helmet-async'
 import './index.css'
 import './app-game.css'
 import './styles/bap-ui.css'   // the design system: --bap-* tokens and .bap-* primitives (DESIGN-SYSTEM.md)
+import './styles/native-app.css'   // the phone app only (html.is-app): safe corners, no web tells
 // Football and basketball are two games: a visit loads only the one it's on (and, on Home, warms the others for a
 // switch: lib/sportSwitch.js)
 const LOAD = {
@@ -53,6 +54,8 @@ const AppTabBar = (IS_APP || APP_LOOK) ? lazy(() => import('./components/AppTabB
 
 if (IS_APP) {
   document.documentElement.classList.add('is-app')
+  // no sticky hover after a tap, the scrollbar only while scrolling (lib/nativeApp.js)
+  import('./lib/nativeApp').then(m => m.initNativeApp()).catch(() => {})
   // Android's WebView is far slower at live blur and big animated layers than iOS (app-game.css)
   if (APP_PLATFORM === 'android') document.documentElement.classList.add('is-android')
   // No pinch/auto zoom in the app: iOS zooms into any focused field under 16px

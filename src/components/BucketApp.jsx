@@ -1985,10 +1985,10 @@ export default function BucketApp() {
           />
         </div>
       </main>
-      <div className="build-footer-section">
+      {!IS_APP && <div className="build-footer-section">
         <SiteFeatures sport="bucket" className="build-site-features" />
         <SiteFooter sport="bucket" />
-      </div>
+      </div>}
       </div>
 
       {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build') && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcBucketOVR(build, activeTypes, position) : 0} name={buildComplete ? (position === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(calcBucketOVR(build, activeTypes, position), build, activeTypes) : null} build={build} types={activeTypes} attrMap={BUCKET_ATTR} />}

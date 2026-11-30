@@ -1,0 +1,40 @@
+/* ═══ The phone app only (html.is-app, set in main.jsx when IS_APP) ═══════════════════════════════════
+   Things that gave the app away as a web page. The website never matches these selectors. The JS half
+   (sticky hover after a tap, the scrollbar showing only while something scrolls) is lib/nativeApp.js */
+
+/* The dock clears the screen's rounded corners (owner 11-30: the bar was cut off at the corners on iPhone).
+   On a phone with a home bar the outer panels' slanted corners sat 20px up and 10px in, outside the curve of
+   a 55-62pt display corner. Up 8px and in up to 7px puts them inside it with room to spare; content clears it
+   on its own (--app-bottom adds the gap). Phones without a home bar (no inset) keep 8px and 10px. */
+html.is-app {
+  --ag-dock-gap: max(8px, calc(var(--safe-bottom) - 6px));
+  --na-dock-side: max(10px, min(17px, calc(var(--safe-bottom) / 2)));
+}
+html.is-app body .ag-dock { left: var(--na-dock-side); right: var(--na-dock-side); }
+
+/* No long-press callouts (save image, open link, link previews) and no drag ghosts on images and links.
+   Typing fields keep the phone's own menus */
+html.is-app { -webkit-touch-callout: none; touch-action: manipulation; }   /* (manipulation: no double-tap zoom) */
+html.is-app :is(img, a, svg, canvas) { -webkit-user-drag: none; }
+html.is-app :is(input, textarea, [contenteditable="true"]) { -webkit-touch-callout: default; }
+
+/* The browser's focus ring on a tapped field (Android's WebView rings it). Zero-weight, so any field that
+   styles its own focus keeps it */
+:where(html.is-app) :where(input, textarea, select):focus-visible { outline: none; }
+
+/* Scrollbar (owner 11-30): a slim rounded bar in the sport's colour on a faint track, shown only while
+   that thing is scrolling (lib/nativeApp.js puts .na-scrolling on it and takes it off after a moment).
+   This styles Android's WebView. iPhone's WebView draws its own scroll indicator and ignores these, so it
+   stays as iOS draws it. (scrollbar-color/width would switch these styles off in Chrome, so they're only
+   for engines without ::-webkit-scrollbar) */
+html.is-app ::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+html.is-app ::-webkit-scrollbar-track { background: transparent; }
+html.is-app ::-webkit-scrollbar-corner { background: transparent; }
+html.is-app ::-webkit-scrollbar-thumb { border: 1px solid transparent; border-radius: 6px; background: transparent; }
+html.is-app ::-webkit-scrollbar-thumb:hover { background: transparent; }
+html.is-app.na-scrolling::-webkit-scrollbar-track, html.is-app .na-scrolling::-webkit-scrollbar-track { background: rgba(255, 255, 255, .06) padding-box; border: 1px solid transparent; border-radius: 6px; }
+html.is-app.na-scrolling::-webkit-scrollbar-thumb, html.is-app .na-scrolling::-webkit-scrollbar-thumb { background: var(--ag-a1, #62E29F) padding-box; }
+@supports not selector(::-webkit-scrollbar) {
+  html.is-app, html.is-app * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  html.is-app.na-scrolling, html.is-app .na-scrolling { scrollbar-color: var(--ag-a1, #62E29F) rgba(255, 255, 255, .06); }
+}

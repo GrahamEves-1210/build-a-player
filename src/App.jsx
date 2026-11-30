@@ -1614,10 +1614,10 @@ export default function App() {
           )
         })()}
       </main>
-      <div className="build-footer-section">
+      {!IS_APP && <div className="build-footer-section">
         <SiteFeatures sport="nfl" className="build-site-features" />
         <SiteFooter sport="nfl" />
-      </div>
+      </div>}
       </div>
 
 
@@ -1787,7 +1787,7 @@ export default function App() {
         <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')}
           onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
           onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()} · ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
-          footer={<><SiteFeatures sport="nfl" /><SiteFooter sport="nfl" home onWiki={openWiki} /></>} />
+          footer={IS_APP ? null : <><SiteFeatures sport="nfl" /><SiteFooter sport="nfl" home onWiki={openWiki} /></>} />
       ) : (
       <SplashScreen
         onStart={handleStart}
