@@ -60,7 +60,8 @@ export function startTutorial() {
   window.dispatchEvent(new CustomEvent(TUTORIAL_EVENT))
 }
 
-if (typeof window !== 'undefined') window.addEventListener(TUTORIAL_EVENT, openTour)
+// (the app's replay is the full-screen onboarding, then the guided game; the website keeps the spotlight tour)
+if (typeof window !== 'undefined') window.addEventListener(TUTORIAL_EVENT, () => (IS_APP ? openOnboarding({ onStart: startGuided }) : openTour()))
 
 function finish() {
   if (!isDone()) track('tutorial_done')

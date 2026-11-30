@@ -22,7 +22,7 @@ const devForce = () => {
 export function wantsOnboarding() {
   if (devForce()) return true
   if (!IS_APP) return false
-  try { return localStorage.getItem(ONBOARD_KEY) !== '1' && localStorage.getItem(TUTORIAL_KEY) !== '1' } catch { return false }
+  try { return localStorage.getItem(ONBOARD_KEY) !== '1' } catch { return false }   // (once for everyone, the old tour's players included: owner 11-30)
 }
 
 export function markOnboarded() {
