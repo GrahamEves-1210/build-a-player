@@ -1093,7 +1093,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         <div className="ag-seg cr-tabs" role="tablist">
           <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['season', 'player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
           {[['season', c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'], ['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={`${tab === id ? 'is-on' : ''}${id === 'season' ? ' cr-tab-season' : ''}`} onClick={() => { setTab(id); sfx('tap') }}>{id === 'season' && <i className="cr-tab-live" aria-hidden="true" />}{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
+            <button key={id} role="tab" aria-selected={tab === id} className={`${tab === id ? 'is-on' : ''}${id === 'season' ? ' cr-tab-season' : ''}`} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
           ))}
         </div>
         {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { setTab('player'); sfx('tap') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on his traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
