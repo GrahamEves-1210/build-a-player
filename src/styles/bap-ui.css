@@ -502,3 +502,13 @@ html.bd-black :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-imag
 .bd-toggle span { padding: 0 6px; font-size: 13px; letter-spacing: 1.6px; color: rgba(255,255,255,.55); }
 .bd-toggle button { border: 0; border-radius: 4px; padding: 5px 8px; background: rgba(255,255,255,.07); color: #fff; font-family: inherit; font-size: 13px; letter-spacing: 1.2px; cursor: pointer; }
 .bd-toggle button.is-on { background: var(--bap-accent); color: var(--bap-on-accent); }
+/* the shades (dev only: html.sh-<name>), across every sport; panels step up from each page colour */
+html.sh-charcoal { --bap-bg: #151515; --bap-s1: #1d1d1d; --bap-s2: #222222; --bap-s3: #292929; }
+html.sh-graphite { --bap-bg: #131518; --bap-s1: #1b1e22; --bap-s2: #202327; --bap-s3: #272b30; }
+html.sh-slate    { --bap-bg: #12161c; --bap-s1: #1a2028; --bap-s2: #1f262f; --bap-s3: #262e38; }
+html.sh-gunmetal { --bap-bg: #1a1c1f; --bap-s1: #222529; --bap-s2: #272a2f; --bap-s3: #2e3237; }
+html.sh-espresso { --bap-bg: #16120f; --bap-s1: #201a16; --bap-s2: #251f1a; --bap-s3: #2c2520; }
+html.sh-midnight { --bap-bg: #0c111b; --bap-s1: #141b28; --bap-s2: #19212f; --bap-s3: #1f2838; }
+html.sh-pitch    { --bap-bg: #0b0b0b; --bap-s1: #151515; --bap-s2: #1a1a1a; --bap-s3: #202020; }
+.bd-toggle { flex-direction: column; align-items: stretch; }
+.bd-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
