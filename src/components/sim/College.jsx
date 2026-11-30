@@ -358,6 +358,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
   const [sec, setSec] = useState(0)
   const [sc, setSc] = useState([0, 0])
   const [brk, setBrk] = useState(false)
+  const [lastMake, setLastMake] = useState(null)
   const S = useRef({ s: 0, k: 0, my: 0, opp: 0, hold: 0, b: 0, iv: null, end: null, over: false })
   const doneRef = useRef(onDone); doneRef.current = onDone
   const breaks = useRef([1200, ...Array.from({ length: g.ot ?? 0 }, (_, i) => 2400 + i * 300)]).current
@@ -376,7 +377,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
     if (e && e.at <= L.s) {   // one make a tick; the clock waits while the line is busy
       if (e.team === 'me') L.my += e.pts; else L.opp += e.pts
       L.k++
-      setSc([L.my, L.opp])
+      setSc([L.my, L.opp]); setLastMake(e)
       const nx = events[L.k]
       if (nx && nx.at <= e.at) L.hold = LIVE_FT
       return
@@ -408,7 +409,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
         away={homeOpp ? theirs : mine} home={homeOpp ? mine : theirs} sym={g.neutral ? 'vs' : '@'}
         phase={phase} clock={phase === 'live' ? (brk ? (half === 0 ? 'Halftime' : 'End of regulation') : `${period} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`) : phase === 'post' ? `Final${g.ot ? ` · ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}` : null}
         progress={phase === 'post' ? 1 : sec / Math.max(1, tl.len - 1)}
-        evt={phase === 'live' ? `${mine.short} ${sc[0]} · ${theirs.short} ${sc[1]}` : null}
+        evt={phase === 'live' && lastMake ? `${lastMake.pts >= 3 ? '3PT' : lastMake.pts >= 2 ? '2PT' : 'FT'} · ${lastMake.team === 'me' ? mine.short : theirs.short}` : null}
         result={`${g.won ? 'Won' : 'Lost'} · ${g.mySc}–${g.oppSc}${g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}`} win={!!g.won} />
       {phase !== 'post' && <SpeedControl steps={HOOPS_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={() => { sfx('tap'); finish() }} skipLabel={['Skip', 'to final']} />}
     </>

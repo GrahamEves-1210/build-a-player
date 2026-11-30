@@ -249,3 +249,6 @@
 .col-end .cfbs-btn small { font-family: var(--bap-body); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .85; }
 .col-end .cfbs-note { margin: 0; font-family: var(--bap-body); font-size: 14px; font-weight: 500; color: var(--bap-text-2); text-align: center; }
 .col-trophy { width: 96px; height: auto; }
+/* the draft numbers: a long label (GUARDS AND WINGS · OF 48) wraps under its number instead of running into the next */
+.col-draft .bap-stat > small { white-space: normal; line-height: 1.15; }
+.col-line .bap-stat > small { white-space: normal; line-height: 1.15; }
