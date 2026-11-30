@@ -3814,8 +3814,11 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .cr-why { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; line-height: 1.35; color: #e6ecea; background: rgba(255,255,255,.06); border: 1px solid var(--ag-line-hi); }
 .cr-devnote { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; color: #f5dc8a; background: rgba(245,220,138,.08); border: 1px solid rgba(245,220,138,.3); }
 /* the hub's sections: the system's tabs (.bap-tabs), four across, right under the header (design wave 2) */
-.cr-tabs.bap-tabs { gap: 0; flex: none; }
-.cr-tabs.bap-tabs > button { flex: 1 1 0; min-width: 0; height: 46px; text-align: center; }
+.cr-tabs { position: relative; isolation: isolate; height: 46px; }
+.cr-tabs-pill { inset: 0 auto 0 0 !important; width: 25%; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .22s cubic-bezier(.3, .8, .3, 1); }
+html.bap-reduce-motion .cr-tabs-pill { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cr-tabs-pill { transition: none; } }
+.cr-tabs > button { min-width: 0; font-size: 16px; letter-spacing: 1.6px; }
 .cr-sec { display: flex; flex-direction: column; gap: 10px; }
 .cr-note { margin: 0; font-family: var(--ag-body); font-size: 13px; line-height: 1.45; color: var(--ag-text-2); }
 .cr-bul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; font-family: var(--ag-body); font-size: 13px; color: var(--ag-text-2); }
@@ -9229,3 +9232,44 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-face-box { border-radius: var(--bap-r-2) var(--bap-r-2) 0 0; background: var(--bap-bg); box-shadow: inset 0 1px 0 var(--bap-rule), var(--bap-drop-lg); }
 .cr-face-box .ffp { --ffp-bg: var(--bap-bg); }
 .cr-face-done { box-shadow: 0 10px 0 var(--bap-bg), 0 -10px 0 var(--bap-bg); }
+
+/* Home: "PICK YOUR SPORT" hovers like "PICK YOUR POSITION" (owner 11-30): the label takes the sport's accent and a
+   faint block sits behind it, the same .08 white as the position tiles', slanted to the switch's own cut */
+.ag-home .ag-sport-btn { position: relative; }
+.ag-home .ag-sport-btn > *:not(.ag-sport-tag) { position: relative; z-index: 1; }
+.ag-home .ag-sport-btn::after { content: ''; position: absolute; inset: 0; z-index: 0; transform: skewX(-14deg); border-radius: 0; background: transparent; transition: background .15s ease; pointer-events: none; }   /* (the thumb's own shape: full height, the same slant) */
+@media (hover: hover) {
+  .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover { color: var(--hm-a); }
+  .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { background: rgba(255,255,255,.08); }
+}
+/* (the end buttons: the slanted block runs past the switch's edge, which clips it, so the hover reaches the corner
+   the way the thumb does: no bare triangle at the football button's left side) */
+.ag-home .ag-sport-btn:first-of-type::after { left: -24px; }
+.ag-home .ag-sport-btn:last-of-type::after { right: -24px; }
+
+/* Daily: Home's Salary Cap card at the page's width: the board keeps Home's size at the right, not stretched */
+.ag-daily-sal { width: 100%; }
+@media (min-width: 600px) { .ag-daily-sal .ag-mc-shot { left: auto; width: min(520px, 62%); } }
+
+/* Phones: Home's side gutter is the system's (owner 11-30: 16px, was 14), so Home and every other page line up */
+@media (max-width: 1023px) {
+  .ag-home .ag-hud { padding-left: var(--bap-gut) !important; padding-right: var(--bap-gut) !important; }
+  .ag-home .ag-sport-wrap > .ag-sport, .ag-home .ag-sport, .ag-home .ag-stage, .ag-home .ag-resume--top, .ag-home .ag-start { margin-left: var(--bap-gut) !important; margin-right: var(--bap-gut) !important; }
+  .ag-home :is(.ag-modes, .ag-ways, .ag-promos, .ag-extras, .ag-brand) { padding-left: var(--bap-gut) !important; padding-right: var(--bap-gut) !important; }
+  .ag-home .ag-promos::before { left: var(--bap-gut) !important; right: var(--bap-gut) !important; }
+}
+
+/* Career: the SEASON tab is the main one, so it's set apart (owner 11-30): the sport's accent in its name and a live
+   dot while another tab is open; lit like the others when it's on */
+.cr-tabs > button.cr-tab-season { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--bap-accent-ink); }
+.cr-tab-live { width: 7px; height: 7px; border-radius: 50%; background: var(--bap-accent); flex: none; }
+.cr-tabs > button.cr-tab-season.is-on .cr-tab-live { background: var(--bap-on-accent); }
+/* Career PLAYER tab on a computer: the figure card is one size for every sport (owner 11-30: the DB ran huge with a
+   long trait list, the basketball T-pose sat tiny): a fixed height that stays in view, not stretched to the column,
+   and the wide T-pose scaled up to stand as tall as the football figures */
+@media (min-width: 900px) {
+  .cr-model-wrap { align-items: start !important; }
+  .cr-model-wrap > .cr-model { height: 540px !important; min-height: 0 !important; position: sticky; top: 12px; }
+  .cr-model-wrap > .cr-model.cr-model--bucket .sil-wrap { transform: scale(.94); transform-origin: 50% 46%; }
+}

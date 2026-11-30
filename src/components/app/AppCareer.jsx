@@ -1105,8 +1105,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           <GamesSwitch c={c} setCareer={setCareer} />
         </>}
         {canChangeNumber(c) && numberClash(c) && <NumberClash c={c} setCareer={setCareer} />}
-        {/* the screen's sections: the system's tabs (words, the lit one over an accent bar) */}
-        <div className="bap-tabs cr-tabs" role="tablist">
+        {/* the screen's sections: the sliding pill (owner 11-30: back from wave 2's word tabs), Home's flat seg */}
+        <div className="ag-seg cr-tabs" role="tablist">
+          <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['season', 'player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
           {[['season', c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'], ['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={`${tab === id ? 'is-on' : ''}${id === 'season' ? ' cr-tab-season' : ''}`} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
           ))}
