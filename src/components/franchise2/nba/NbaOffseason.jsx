@@ -284,8 +284,8 @@ export function AwardTeams({ F, y, title, teams, names, k = 'ALL', me = F.team }
 // ── 2. THE LOTTERY ───────────────────────────────────────────────────────────
 // the odds first (the order the records gave, each team's chance at No. 1 and who owns the pick); then the drawing
 // read out the way the league does it, from the last lottery spot to No. 1, slower once it reaches the drawn picks.
-// Every label reads F.lot: its teams, its balls (the 3-2-1 system from 2027: 16 teams, 37 balls, all 16 picks
-// drawn; the 2019 system before it: 14 teams, 1,000 combinations, the top four drawn), each team's odds.
+// Every label reads F.lot: its teams, its combinations (the NBA's 2019 system: 14 teams, 1,000 combinations, the top
+// four drawn; a save drawn under the old 3-2-1 code shows its 16 teams and 37 balls), each team's odds.
 const is321 = L => L?.sys === '321'
 const drawnOf = L => Math.min(L?.lottery?.length ?? 0, L?.drawn ?? (is321(L) ? L.lottery.length : 4))
 function Lottery({ F, go, done = false }) {
@@ -347,7 +347,7 @@ function Lottery({ F, go, done = false }) {
                   front={(
                     <span className={`nb-lot-face${o === F.team ? ' is-me' : ''}`} style={fkVars(x.s)}>
                       <i>{x.to}</i><KLogo s={x.s} size={30} />
-                      <span className="nbo-lot-who"><b>{TEAM[x.s].nick}</b>{o !== x.s && <small>{`PICK OWNED BY ${TEAM[o].short}`}</small>}</span>
+                      <span className="nbo-lot-who"><b>{TEAM[x.s].nick}</b>{o !== x.s && <small>{`OWNED BY ${TEAM[o].short}`}</small>}</span>
                       <small className="nbo-lot-move"><span>{x.to < x.from ? `UP FROM ${x.from}` : x.to > x.from ? `DOWN FROM ${x.from}` : `STAYS AT ${x.from}`}</span><span>{`${x.odds.toFixed(1)}%`}</span></small>
                     </span>
                   )} />

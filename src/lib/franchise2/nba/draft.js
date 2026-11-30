@@ -170,20 +170,14 @@ export const scoutSpring = F => { F.sp = Math.min(SCOUT_MAX, (F.sp ?? 0) + 3) }
 export const starProspect = (F, id) => { F.board = (F.board ?? []).includes(id) ? F.board.filter(x => x !== id) : [...(F.board ?? []), id] }
 
 // ── The lottery ──────────────────────────────────────────────────────────────
-// The 2019 system (through the 2026 draft): the 14 teams out of the playoffs, 1,000 combinations from 140 down to 5,
-// four picks drawn, the rest by record. A tie in the standings is broken by a drawing, and the tied teams split
+// The NBA's lottery (the 2019 rules, every draft): the 14 teams out of the playoffs (the play-in's losers with them),
+// 1,000 combinations from 140 down to 5, four picks drawn, the other ten in reverse order of record (so a team falls
+// four spots at most; the worst record no lower than No. 5), picks 15 to 30 by record. A tie in the standings is broken by a drawing, and the tied teams split
 // their combinations evenly (the drawing's winner takes the odd one).
 export const ODDS = [140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10, 5]
-// The 3-2-1 lottery (the Board of Governors, May 28, 2026; the 2027, 2028 and 2029 drafts, and here every draft
-// after until the league says otherwise): 16 teams and 37 balls. The ten teams that missed the play-in get three
-// balls each, except the three worst records, "draft relegated" to two; the No. 9 and No. 10 play-in seeds two
-// each; the losers of the 7-8 games one each (even the one who then wins the No. 8 seed). All 16 picks are drawn;
-// a relegated team falls no further than No. 12. No team's own pick goes first in two straight drafts, or top five
-// in three straight. A tie at the relegation line is broken by a drawing.
-export const LOT321_FROM = 2027
-export const BALLS = { out: 3, rel: 2, pi910: 2, pi78: 1 }
-// the draft order for F.year + 1: { y, sys, order: [team for slot 1..30], lottery: [{ s, from, to, odds, balls?, rel? }], r2: [...],
-//   balls (the 3-2-1's balls in the drum; the 2019 system's 1,000 combinations), drawn (the picks drawn: 16 or 4) }
+// the draft order for F.year + 1: { y, sys: '2019', order: [team for slot 1..30], lottery: [{ s, from, to, odds }], r2: [...],
+//   balls: 1,000 (the combinations), drawn: 4 }
+// (a save drawn under the old 3-2-1 code keeps sys '321', its balls and rel: the lottery screen still reads it)
 export function runLottery(F) {
   const R = records(F)
   const y = F.year + 1
@@ -192,63 +186,30 @@ export function runLottery(F) {
   const flip = Object.fromEntries(SHORTS.map(s => [s, Ro.u()]))
   const worst = SHORTS.slice().sort((a, b) => pct(R[a]) - pct(R[b]) || flip[a] - flip[b])
   const hist = (F.lotH ??= {})
-  const last = (s, k) => (hist[s] ?? []).filter(([yy]) => yy >= y - k && yy < y)
-  let order, lottery
-  if (y >= LOT321_FROM && F.po?.pi && F.po?.seeds) {
-    const P = F.po, ball = {}, rel = new Set()
-    const top6 = new Set(['E', 'W'].flatMap(c => P.seeds[c].slice(0, 6)))
-    const w78 = new Set(['E', 'W'].map(c => P.pi[c]?.w78))
-    const pi910 = new Set(['E', 'W'].flatMap(c => P.seeds[c].slice(8, 10)))
-    const l78 = new Set(['E', 'W'].map(c => P.pi[c]?.l78))
-    const out = worst.filter(s => !top6.has(s) && !w78.has(s) && !pi910.has(s) && !l78.has(s))
-    for (const s of out) ball[s] = BALLS.out
-    for (const s of out.slice(0, 3)) { ball[s] = BALLS.rel; rel.add(s) }
-    for (const s of pi910) ball[s] = BALLS.pi910
-    for (const s of l78) ball[s] = BALLS.pi78
-    const lot = worst.filter(s => ball[s] != null)
-    const total = lot.reduce((a, s) => a + ball[s], 0)
-    // the draw: one pick at a time from the balls left; a relegated team still out when the picks to 12 run short
-    // of them is drawn among themselves; a team barred from a pick (two straight No. 1s, three straight top fives)
-    // sits that draw out
-    const left = lot.slice(), won = []
-    const barred = (s, n) => (n === 1 && last(s, 1).some(([, k]) => k === 1)) || (n <= 5 && last(s, 2).filter(([, k]) => k <= 5).length >= 2)
-    for (let n = 1; n <= lot.length; n++) {
-      const relLeft = left.filter(s => rel.has(s))
-      let pool = n <= 12 && relLeft.length >= 13 - n ? relLeft : left
-      const ok = pool.filter(s => !barred(s, n))
-      if (ok.length) pool = ok
-      const j = Ro.wpick(pool.map(s => ball[s]))
-      const s = pool[j]
-      won.push(s); left.splice(left.indexOf(s), 1)
+  const playoff = new Set(Object.values(F.po?.final ?? {}).flat())
+  const lot = worst.filter(s => !playoff.has(s)).slice(0, 14)
+  const inLot = new Set(lot)
+  // tied records split their slots' combinations evenly; the drawing's winner (flip order) takes the odd one
+  const odds = lot.map((s, k) => ODDS[k])
+  for (let k = 0; k < lot.length;) {
+    let j = k
+    while (j + 1 < lot.length && pct(R[lot[j + 1]]) === pct(R[lot[k]])) j++
+    if (j > k) {
+      const sum = odds.slice(k, j + 1).reduce((a, b) => a + b, 0), n = j - k + 1, each = Math.floor(sum / n)
+      for (let m = k; m <= j; m++) odds[m] = each + (m - k < sum - each * n ? 1 : 0)
     }
-    const rest = worst.filter(s => ball[s] == null)
-    order = [...won, ...rest]
-    lottery = won.map((s, k) => ({ s, from: lot.indexOf(s) + 1, to: k + 1, odds: Math.round(ball[s] / total * 1000) / 10, balls: ball[s], ...(rel.has(s) && { rel: 1 }) }))
-    F.lot = { y, sys: '321', order, r2: worst.slice(), lottery, balls: total, drawn: lottery.length }
-  } else {
-    const playoff = new Set(Object.values(F.po?.final ?? {}).flat())
-    const lot = worst.filter(s => !playoff.has(s)).slice(0, 14)
-    // tied records split their slots' combinations evenly; the drawing's winner (flip order) takes the odd one
-    const odds = lot.map((s, k) => ODDS[k])
-    for (let k = 0; k < lot.length;) {
-      let j = k
-      while (j + 1 < lot.length && pct(R[lot[j + 1]]) === pct(R[lot[k]])) j++
-      if (j > k) {
-        const sum = odds.slice(k, j + 1).reduce((a, b) => a + b, 0), n = j - k + 1, each = Math.floor(sum / n)
-        for (let m = k; m <= j; m++) odds[m] = each + (m - k < sum - each * n ? 1 : 0)
-      }
-      k = j + 1
-    }
-    const left = lot.slice(), won = []
-    for (let k = 0; k < 4; k++) {
-      const j = Ro.wpick(left.map(s => odds[lot.indexOf(s)]))
-      won.push(left[j]); left.splice(j, 1)
-    }
-    const top14 = [...won, ...left]
-    order = [...top14, ...worst.filter(s => playoff.has(s))]
-    lottery = top14.map((s, k) => ({ s, from: lot.indexOf(s) + 1, to: k + 1, odds: odds[lot.indexOf(s)] / 10 }))
-    F.lot = { y, sys: '2019', order, r2: worst.slice(), lottery, balls: 1000, drawn: 4 }
+    k = j + 1
   }
+  const left = lot.slice(), won = []
+  for (let k = 0; k < 4; k++) {
+    const j = Ro.wpick(left.map(s => odds[lot.indexOf(s)]))
+    won.push(left[j]); left.splice(j, 1)
+  }
+  const top14 = [...won, ...left]
+  // picks 15 to 30: everyone else, worst record first
+  const order = [...top14, ...worst.filter(s => !inLot.has(s))]
+  const lottery = top14.map((s, k) => ({ s, from: lot.indexOf(s) + 1, to: k + 1, odds: odds[lot.indexOf(s)] / 10 }))
+  F.lot = { y, sys: '2019', order, r2: worst.slice(), lottery, balls: 1000, drawn: 4 }
   const r2 = F.lot.r2
   // each team's own pick's slot, for the rules on straight top picks (the last three drafts)
   for (const x of lottery) hist[x.s] = [...(hist[x.s] ?? []).filter(([yy]) => yy > y - 3), [y, x.to]]
@@ -357,6 +318,10 @@ export function closeDraft(F) {
   for (const m of made) {
     const p = F.dc.find(x => x.i === m.i)
     if (!p) continue
+    // (a save from before used picks came off the market: a pick traded after it was made carries its man's rights
+    // to the team that holds it now, so the GM who dealt for it gets the player, not nothing)
+    const hold = F.picks.find(k => k.y === F.year + 1 && k.n === m.n)
+    if (hold && hold.t !== m.t && F.teams[hold.t]) { m.t = hold.t; p.dt = hold.t; if (p.dr) p.dr[3] = hold.t }
     const t = F.teams[m.t]
     const keep = rookieOf(p)
     t.r.push(keep)

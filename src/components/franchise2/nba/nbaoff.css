@@ -66,9 +66,11 @@
 .nbo-lot-slot { display: grid; gap: 4px; }
 .nbo-lot-top { margin: 10px 0 2px; font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .4px; color: var(--fk-gold); }
 .nb-lot .nb-lot-card, .nb-lot .nb-lot-back, .nb-lot .nb-lot-face { height: 52px; }
-.nbo-lot-who { display: grid; gap: 1px; min-width: 0; }
-.nbo-lot-who small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; opacity: .9; }
-.nb-lot-face .nbo-lot-move { display: grid; justify-items: end; gap: 1px; margin-left: auto; font-family: var(--fk-b); font-weight: 700; font-size: 13px; line-height: 1.15; }
+.nbo-lot-who { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.nb-lot-face > i, .nb-lot-face > :nth-child(2) { flex: none; }
+.nb-lot-face .nbo-lot-who b, .nb-lot-face .nbo-lot-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; }
+.nb-lot-face .nbo-lot-who small { margin-left: 0; font-family: var(--fk-b); font-weight: 700; font-size: 13px; opacity: .9; }
+.nb-lot-face .nbo-lot-move { display: grid; justify-items: end; gap: 1px; flex: none; margin-left: auto; font-family: var(--fk-b); font-weight: 700; font-size: 13px; line-height: 1.15; white-space: nowrap; }
 
 /* the draft */
 .nbo-pick { display: grid; gap: 8px; padding: 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tca, #fff); }
