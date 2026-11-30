@@ -6,6 +6,7 @@ import { saveStop, savePos } from '../../lib/seasonLive'
 import { leaderBoard } from '../../lib/seasonFacts'
 import { sfx, haptic, victory, titleConfetti } from '../../lib/juice'
 import { IconArrow, IconStar, IconFlame, IconTrophy } from './icons'
+import { Ceremony } from '../sim/SimKit'
 import { NameTag } from './NameTag'
 
 // Season reveal, the app version: the moment card the season pauses on, the
@@ -85,7 +86,7 @@ export { Pulse } from '../simFlow'
 export function Wire({ items }) {
   const [i, setI] = useState(0)
   useEffect(() => { setI(items.length - 1) }, [items.length])
-  // (the latest headline stays up: no endless rotation through the old ones)
+  useEffect(() => { if (items.length < 2) return; const t = setInterval(() => setI(x => (x + 1) % items.length), 4200); return () => clearInterval(t) }, [items.length])
   if (!items.length) return null
   const it = items[Math.max(0, Math.min(i, items.length - 1))]
   return (
@@ -106,43 +107,20 @@ export function Milestones({ items }) {
   )
 }
 
-// A record falls: a full-screen beat
+// A record falls: a full-screen beat (the kit's Ceremony: the number, the record, whose it was; it goes on its own)
 export function RecordOverlay({ record, name, onClose }) {
-  useEffect(() => { victory({ big: true }); const t = setTimeout(onClose, 5200); return () => clearTimeout(t) }, []) // eslint-disable-line
-  return createPortal(
-    <div className="ag-ring sm-record" onClick={onClose}>
-      <div className="ag-ring-rays" />
-      <div className="ag-ring-inner">
-        <span className="ag-eyebrow">ALL-TIME RECORD</span>
-        <h2 className="ag-ring-title">{record.label}</h2>
-        <span className="sm-record-num">{record.got}</span>
-        <span className="ag-ring-score">was {record.value} · {record.holder}</span>
-        <span className="ag-ring-count"><IconStar size={18} /> <NameTag name={name} self /></span>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Ceremony kind="record" eyebrow="All-time record" big={record.got} title={record.label} line={`Was ${record.value} · ${record.holder}`}
+      tag={<><IconStar size={16} /> <NameTag name={name} self /></>} sound auto={5200} onClose={onClose} />
   )
 }
 
 // An award or a title: the full-screen beat (the confetti says why)
 export function HonorOverlay({ honor, name, onClose }) {
-  useEffect(() => {
-    victory({ big: true })
-    if (honor.colors) titleConfetti(honor.colors)   // a title: paper in the team's colours
-    const t = setTimeout(onClose, 6500); return () => clearTimeout(t)
-  }, []) // eslint-disable-line
-  return createPortal(
-    <div className="ag-ring sm-record sm-honor" onClick={onClose}>
-      <div className="ag-ring-rays" />
-      <div className="ag-ring-inner">
-        <span className="ag-eyebrow">{honor.season} SEASON · {honor.team}</span>
-        <h2 className="ag-ring-title">{honor.title}</h2>
-        {honor.sub && <span className="ag-ring-score">{honor.sub}</span>}
-        <span className="sm-honor-line">{honor.line}</span>
-        <span className="ag-ring-count"><IconTrophy size={18} /> <NameTag name={name} self /></span>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Ceremony kind="honor" team={honor.colors ? { color: honor.colors[0], color2: honor.colors[1] } : null} eyebrow={`${honor.season} season · ${honor.team}`}
+      title={honor.title} line={honor.sub} sub={honor.line} tag={<><IconTrophy size={16} /> <NameTag name={name} self /></>}
+      sound confetti={honor.colors ?? null} auto={6500} onClose={onClose} />
   )
 }
 
