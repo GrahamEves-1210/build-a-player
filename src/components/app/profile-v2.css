@@ -10,13 +10,13 @@
   box-shadow: inset 0 3px 0 var(--bap-accent);
   font-family: var(--bap-body); color: var(--bap-text-1);
 }
-.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
 .pf2-who { display: grid; gap: 5px; min-width: 0; }
 .pf2-name { font-family: var(--bap-display); font-size: 27px; line-height: 1; letter-spacing: var(--bap-track-d); min-width: 0; overflow: hidden; }
 .pf2-name .ntag { display: flex; width: 100%; }
 .pf2-name .ntag .nt { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf2-title { display: inline-flex; align-items: center; gap: 8px; font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); text-transform: uppercase; }
-.pf2-coins { align-self: start; }
+.pf2-coins { justify-self: start; margin-top: 4px; }
 
 /* level + XP */
 .pf2-xp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center; }
@@ -40,7 +40,10 @@
 .pf2-strip small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
 
 /* keys */
-.pf2-keys { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; }
+.pf2-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* (ACHIEVEMENTS, the one that lights up, gets the full row: three across ran past the card's edge, owner 11-30) */
+.pf2-keys > :last-child { grid-column: 1 / -1; }
+.pf2-keys > * { min-width: 0; }
 .pf2-key {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 8px;
   border: 1px solid var(--bap-rule); border-radius: var(--bap-r-btn); background: var(--bap-fill); color: var(--bap-text-1); cursor: pointer;
@@ -76,15 +79,22 @@ html:is(.is-app, .ag-page) .prf-actions { display: flex; flex-direction: column;
 html:is(.is-app, .ag-page) .prf-actions > * + * { margin-top: 10px; }
 html:is(.is-app, .ag-page) .prf-actions { padding-block: 14px; }
 
-/* a computer: the card on the left, the sections on the right */
+/* a computer: the card and the section menu as a side column that stays in view, the sections on the right */
+.pf2-sidenav { display: none; }
 @media (min-width: 1024px) {
   html:is(.is-app, .ag-page) .prf-col {
-    max-width: var(--bap-max); display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: start;
+    max-width: var(--bap-max); display: grid; grid-template-columns: 340px minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: start;
   }
   html:is(.is-app, .ag-page) .prf-col > * { grid-column: 2; margin-bottom: 20px; min-width: 0; }
-  /* (the card runs the full height of the sections beside it, owner 11-30: it sat far shorter; the cards strip and
-     the online line drop to its foot) */
-  html:is(.is-app, .ag-page) .prf-col > .pf2-card { grid-column: 1; grid-row: 1 / span 40; align-self: stretch; margin-bottom: 20px; }
-  html:is(.is-app, .ag-page) .prf-col > .pf2-card > .pf2-keys + * { margin-top: auto; }
-  html:is(.is-app, .ag-page) .prf-col > .pf2-tabs { top: 0; margin-bottom: 14px; }
+  html:is(.is-app, .ag-page) .prf-col > .pf2-side { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  html:is(.is-app, .ag-page) .prf-col > .pf2-tabs { display: none; }
+  html:is(.is-app, .ag-page) .pf2-sidenav { display: flex; flex-direction: column; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); overflow: hidden; }
+  .pf2-sidenav button { display: grid; gap: 3px; padding: 12px 16px; text-align: left; border: 0; border-top: 1px solid var(--bap-hair); background: none; color: var(--bap-text-2); cursor: pointer; box-shadow: inset 3px 0 0 transparent; transition: background .12s, color .12s; }
+  .pf2-sidenav button:first-child { border-top: 0; }
+  .pf2-sidenav button b { font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .1em; }
+  .pf2-sidenav button small { font-family: var(--bap-body); font-size: 13px; color: var(--bap-text-3); }
+  .pf2-sidenav button:hover { background: var(--bap-s2); color: var(--bap-text-1); }
+  .pf2-sidenav button.is-on { background: var(--bap-s2); color: var(--bap-text-1); box-shadow: inset 3px 0 0 var(--bap-accent); }
 }
+/* the best builds rail reads as one that scrolls: it fades at the right edge instead of cutting a card in half */
+html:is(.is-app, .ag-page) .tc-rail { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-right: 40px; }

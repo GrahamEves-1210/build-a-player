@@ -288,3 +288,5 @@
 .s2-sub button.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--bap-accent); }
 .s2-sub button b, .s2-sub button.is-on b { color: var(--bap-text-3); opacity: 1; font-family: var(--bap-label); letter-spacing: .06em; }
 .s2-sub button.is-on b { color: var(--bap-accent-ink); }
+/* the Builder Pass shelf lines up with the rest of the column (Home's .ag-promos grid rules had pulled it out) */
+.s2-body > .s2-block.s2-pass.ag-promos { display: block; width: 100%; max-width: var(--bap-max); margin: 0 auto; padding-inline: var(--s2-gut); grid-template-columns: none; }

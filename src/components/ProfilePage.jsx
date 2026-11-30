@@ -935,7 +935,20 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
             </button>
           </header>
         )}
-        {(IS_APP || APP_LOOK) && <AppCareerCard user={user} />}
+        {/* the card, and on a computer the sections as a side menu under it (owner 11-30: the card alone left the
+            column far shorter than the sections beside it) */}
+        {(IS_APP || APP_LOOK) && (
+          <aside className="pf2-side">
+            <AppCareerCard user={user} />
+            {V2 && (
+              <nav className="pf2-sidenav" aria-label="Profile sections">
+                {[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']].map(([id, label]) => (
+                  <button key={id} aria-current={pfTab === id ? 'page' : undefined} className={pfTab === id ? 'is-on' : ''} onClick={() => setPfTab(id)}><b>{label}</b></button>
+                ))}
+              </nav>
+            )}
+          </aside>
+        )}
 
         {/* App look: the sections, a tab each (a real game's profile: the card up top, then tabs) */}
         {V2 && (
