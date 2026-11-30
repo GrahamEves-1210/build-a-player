@@ -78,7 +78,7 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 .btl-onair { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--bt-cap); font-size: 15px; letter-spacing: 2.2px; line-height: 1; color: var(--bt-text); }
 .btl-onair b { font-family: var(--bt-num); font-weight: 400; font-size: 22px; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
 .btl-rating { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-left: auto; padding: 0 12px 0 14px; border: 0; border-radius: var(--bt-r); cursor: pointer; color: var(--bt-text); background: var(--bt-panel); box-shadow: var(--bt-edge), var(--bt-drop); clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
-.btl-rating small { font-family: var(--bt-cap); font-size: 13px; letter-spacing: 2px; color: var(--bt-muted); }
+.btl-rating small { font-family: var(--bt-cap); font-size: 12px; letter-spacing: 2px; color: var(--bt-muted); }
 .btl-rating b { font-family: var(--bt-num); font-weight: 400; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
 .btl-rating svg { color: var(--bt-faint); }
 @media (max-width: 379px) { .btl-rating small { display: none; } }
@@ -94,7 +94,7 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 /* a notice from the last game: a flag on the fence, tap it down */
 .btl-notice { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: 100%; padding: 12px 14px 12px 18px; border: 0; border-radius: var(--bt-r); text-align: left; cursor: pointer; color: var(--bt-text); background: var(--bt-panel); box-shadow: var(--bt-edge), var(--bt-drop); font-family: var(--bt-body); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 .btl-notice::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: var(--bt-r) 0 0 var(--bt-r); background: #ff4d5e; }
-.btl-notice small { grid-column: 1; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.8px; color: var(--bt-faint); }
+.btl-notice small { grid-column: 1; font-family: var(--bt-cap); font-size: 11.5px; letter-spacing: 1.8px; color: var(--bt-faint); }
 .btl-notice svg { grid-column: 2; grid-row: 1 / 3; color: var(--bt-muted); }
 
 /* the games: a list you read, the one you're running is lit */
@@ -138,7 +138,7 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 .btl-game-side > b { min-width: 22px; font-family: var(--bt-num); font-weight: 400; font-size: 24px; line-height: 1; text-align: right; color: var(--bt-faint); font-variant-numeric: tabular-nums; }
 .btl-game-side.is-lead > b { color: var(--bt-text); }
 .btl-game-meta { display: grid; grid-template-rows: 28px minmax(44px, 1fr); border-left: 1px solid var(--bt-line); background: var(--bt-asphalt); }
-.btl-game-info { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--bt-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btl-game-info { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--bt-cap); font-size: 12.5px; letter-spacing: 1.2px; line-height: 1; color: var(--bt-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .btl-game-info b { font-weight: 400; color: var(--bt-text); }
 .btl-game-eyes { display: inline-flex; align-items: center; gap: 3px; }
 .btl-watch { display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-top: 1px solid var(--bt-line); background: var(--bt-panel-hi); cursor: pointer; font-family: var(--bt-cap); font-size: 16px; letter-spacing: 2px; color: var(--bt-cool); transition: background var(--bt-fast), color var(--bt-fast); }
@@ -178,7 +178,7 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 .btl-court img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--bt-r); box-shadow: 0 0 0 1px var(--bt-line), var(--bt-drop); transition: transform var(--bt-fast) var(--bt-out); }
 .btl-court:active img { transform: scale(.97); }
 .btl-court-name { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--bt-cap); font-size: 14px; letter-spacing: 1.6px; line-height: 1; white-space: nowrap; }
-.btl-court-name i { font-style: normal; font-size: 13px; letter-spacing: 1.4px; padding: 2px 5px 1px; border-radius: 3px; color: #160a02; background: var(--bt-cool); }
+.btl-court-name i { font-style: normal; font-size: 11px; letter-spacing: 1.4px; padding: 2px 5px 1px; border-radius: 3px; color: #160a02; background: var(--bt-cool); }
 .btl-court.is-on { color: var(--bt-text); }
 .btl-court.is-on img { box-shadow: 0 0 0 2px var(--bt-ink), 0 0 0 4px var(--bt-cool), var(--bt-drop); }
 
@@ -210,7 +210,7 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 .btl-pips i.is-gap { flex: 0 0 6px; background: none; }
 .btl-board-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 .btl-timer { font-family: var(--bt-num); font-size: 20px; line-height: 1; letter-spacing: .5px; color: var(--bt-muted); font-variant-numeric: tabular-nums; }
-.btl .ol-link { padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.8px; color: var(--bt-muted); }
+.btl .ol-link { padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--bt-cap); font-size: 12px; letter-spacing: 1.8px; color: var(--bt-muted); }
 .btl .ol-link.is-live { color: #35d07f; }
 .btl .ol-link i { animation: none; }
 .btl .ol-link button { min-height: 44px; margin-left: 8px; padding: 0 10px; border: 0; border-radius: 4px; cursor: pointer; background: var(--bt-panel-hi); box-shadow: var(--bt-edge); font: inherit; color: var(--bt-text); }
@@ -231,7 +231,7 @@ button.btl-seat:active { transform: scale(.975); }
 .btl-seat-name, .btl-seat-role { max-width: 100%; }
 .btl-seat-name { font-family: var(--bt-cap); font-size: 16px; letter-spacing: 1.2px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btl-seat-name .ntag { font-size: 15px; max-width: 100%; }
-.btl-seat-role { font-family: var(--bt-body); font-size: 13px; font-weight: 800; letter-spacing: .9px; line-height: 1.1; color: var(--bt-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btl-seat-role { font-family: var(--bt-body); font-size: 10.5px; font-weight: 800; letter-spacing: .9px; line-height: 1.1; color: var(--bt-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btl-seat-role em { display: block; margin-top: 3px; font-style: normal; color: var(--tc); }
 .btl-seat .bt-avb, .btl-seat .bt-av { box-shadow: 0 0 0 2px rgba(0, 0, 0, .45); }
 /* in: a tick on the corner of the picture, in the side's colour */
@@ -353,7 +353,7 @@ html:is(.is-app, .app-look) .bt-sheet-overlay.btl-overlay {
 .btl-sq-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .btl-sq-txt b { font-family: var(--bt-cap); font-weight: 400; font-size: 13.5px; letter-spacing: 1px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btl-sq-txt b .ntag { font: inherit; }
-.btl-sq-txt small { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--bt-faint); white-space: nowrap; }
+.btl-sq-txt small { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-family: var(--bt-cap); font-size: 11.5px; letter-spacing: 1.2px; line-height: 1; color: var(--bt-faint); white-space: nowrap; }
 .btl-sq-ovr { font-style: normal; color: var(--bt-text); font-variant-numeric: tabular-nums; }
 .btl-sq.is-me .btl-sq-ovr { color: var(--bt-cool); }
 .btl-chat-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; margin: 0 -14px; padding: 4px 14px 10px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--bt-line); background: var(--bt-ink); box-shadow: inset 0 6px 8px -6px rgba(0, 0, 0, .8); }
@@ -362,14 +362,14 @@ html:is(.is-app, .app-look) .bt-sheet-overlay.btl-overlay {
 .btl-msg.is-grouped { margin-top: 0; border-radius: var(--bt-r) var(--bt-r-lg) var(--bt-r-lg) var(--bt-r); }
 .btl-msg.is-me { align-self: flex-end; border-radius: var(--bt-r-lg) 2px var(--bt-r-lg) var(--bt-r-lg); color: #160a02; background: var(--bt-cool); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
 .btl-msg.is-me.is-grouped { border-radius: var(--bt-r-lg) var(--bt-r) var(--bt-r) var(--bt-r-lg); }
-.btl-msg-name { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: -5px 0; padding: 5px 10px 5px 0; cursor: pointer; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.4px; line-height: 1.1; color: var(--bt-muted); }
-.btl-msg-name .ntag { font-size: 13px; }
+.btl-msg-name { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: -5px 0; padding: 5px 10px 5px 0; cursor: pointer; font-family: var(--bt-cap); font-size: 12.5px; letter-spacing: 1.4px; line-height: 1.1; color: var(--bt-muted); }
+.btl-msg-name .ntag { font-size: 12.5px; }
 .btl-msg-name i { font-style: normal; color: var(--bt-faint); }
 .btl-msg-text { font-family: var(--bt-body); font-size: 14.5px; font-weight: 500; line-height: 1.3; word-break: break-word; }
 .btl-msg.is-me .btl-msg-text { font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { html:not(.bap-reduce-motion) .btl-msg { animation: btl-msg-in var(--bt-med) var(--bt-out) both; } }
 @keyframes btl-msg-in { from { opacity: 0; transform: translateY(8px); } }
-.btl-typing { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: var(--bt-body); font-size: 13px; font-weight: 600; color: var(--bt-faint); }
+.btl-typing { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: var(--bt-body); font-size: 12px; font-weight: 600; color: var(--bt-faint); }
 .btl-chat-note { flex: 0 0 auto; margin-top: 8px; padding: 9px 12px; border-radius: var(--bt-r); font-family: var(--bt-body); font-size: 13px; font-weight: 600; color: var(--bt-text); background: var(--bt-panel); box-shadow: inset 3px 0 0 var(--bt-cool); }
 .btl-msg-menu { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 6px 6px 12px; border-radius: var(--bt-r); background: var(--bt-panel); box-shadow: var(--bt-edge); font-family: var(--bt-cap); font-size: 14px; letter-spacing: 1.4px; }
 .btl-msg-menu > span { flex: 1; min-width: 0; overflow: hidden; }
@@ -390,7 +390,7 @@ html:is(.is-app, .app-look) .bt-sheet-overlay.btl-overlay {
 .btl-chatrules > b { font-family: var(--bt-cap); font-weight: 400; font-size: 18px; letter-spacing: 2.2px; line-height: 1; }
 .btl-chatrules ul { margin: 0; padding: 0; list-style: none; font-family: var(--bt-body); font-size: 13px; line-height: 1.4; color: var(--bt-muted); }
 .btl-chatrules li { padding: 7px 0; border-top: 1px solid var(--bt-line); }
-.btl-chatrules p { margin: 0; font-family: var(--bt-body); font-size: 13px; line-height: 1.4; color: var(--bt-faint); }
+.btl-chatrules p { margin: 0; font-family: var(--bt-body); font-size: 12px; line-height: 1.4; color: var(--bt-faint); }
 .btl-chatrules p a, .btl-chatrules p button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; color: var(--bt-cool); }
 
 /* ── the 1v1 face-off ───────────────────────────────────────────────────────────────────────── */
@@ -404,7 +404,7 @@ html:is(.is-app, .app-look) .bt-sheet-overlay.btl-overlay {
 .btl-face-name { max-width: 100%; font-family: var(--bt-cap); font-size: 21px; letter-spacing: 1.2px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btl-face-name .ntag { font-size: 20px; max-width: 100%; }
 .btl-face-sub { font-family: var(--bt-num); font-size: 17px; line-height: 1; letter-spacing: .5px; color: var(--bt-text); font-variant-numeric: tabular-nums; }
-.btl-face-sub small { display: block; margin-top: 4px; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.8px; color: var(--bt-muted); }
+.btl-face-sub small { display: block; margin-top: 4px; font-family: var(--bt-cap); font-size: 12px; letter-spacing: 1.8px; color: var(--bt-muted); }
 .btl-faceoff-vs { position: absolute; left: 50%; top: 50%; z-index: 2; width: 54px; height: 54px; margin: -27px 0 0 -27px; display: grid; place-items: center; border-radius: var(--bt-r); font-family: var(--bt-num); font-size: 25px; line-height: 1; letter-spacing: .5px; color: #05070a; background: var(--bt-flood); box-shadow: 0 0 0 4px var(--bt-ink), var(--bt-drop-lg); }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.bap-reduce-motion) .btl-face.bt-t0 { animation: btl-face-l var(--bt-slow) var(--bt-out) both; }
@@ -427,7 +427,7 @@ html:is(.is-app, .app-look) .bt-sheet-overlay.btl-overlay {
 .btl-over-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 10px 14px; background: var(--bt-asphalt); box-shadow: inset 4px 0 0 var(--tc); }
 .btl-over-row .ntag { font-size: 18px; max-width: 100%; }
 .btl-over-who { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-family: var(--bt-cap); font-size: 18px; letter-spacing: 1.2px; }
-.btl-over-who small { font-family: var(--bt-cap); font-size: 13px; letter-spacing: 2px; line-height: 1; color: var(--bt-muted); }
+.btl-over-who small { font-family: var(--bt-cap); font-size: 12.5px; letter-spacing: 2px; line-height: 1; color: var(--bt-muted); }
 .btl-over-row.is-gone .bt-avb { opacity: .5; }
 .btl-over-row.is-w { background: var(--bt-panel-hi); }
 .btl-over-w { width: 46px; height: 46px; display: grid; place-items: center; border-radius: var(--bt-r); font-family: var(--bt-num); font-size: 30px; line-height: 1; color: #05070a; background: var(--bt-flood); }
@@ -468,7 +468,7 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
   .btl-team.bt-t1 .btl-seat-in { right: 46px; }
   .btl-seat-name { font-size: 19px; }
   .btl-seat-name .ntag { font-size: 18px; }
-  .btl-seat-role { font-size: 13px; }
+  .btl-seat-role { font-size: 11.5px; }
   .btl-team-name { height: 30px; line-height: 31px; font-size: 17px; }
   .btl-vs { top: 15px; width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 16px; }
   .btl-count { font-size: 60px; }
@@ -538,18 +538,3 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
 .btr-sheet-meta b { font-family: var(--bt-num); font-weight: 400; font-size: 18px; letter-spacing: .4px; color: var(--bt-text); }
 .btr-sheet .btlv-box-wrap { margin-bottom: 4px; }
 @media (max-width: 379px) { .btr-line { gap: 2px 8px; } .btr-bar { gap: 0 9px; } }
-
-/* ── Design wave 2: the hub on the system's tokens (DESIGN-SYSTEM.md §6: --bt-panel → --bap-s1, --bt-line → --bap-hair,
-   --bt-muted → --bap-text-3, --bt-r → --bap-r-1). Scoped to the lobby's screens and sheets: the live game keeps its
-   own asphalt (blacktop-game.css). Faint words (.38) read at the system's caption grey; one column the width of Home's */
-:is(.ag-screen.btl, .btl-sheet) {
-  --bt-ink: var(--bap-bg); --bt-panel: var(--bap-s1); --bt-panel-hi: var(--bap-s2);
-  --bt-line: var(--bap-hair); --bt-line-hi: var(--bap-line-hi);
-  --bt-text: var(--bap-text-1); --bt-muted: var(--bap-text-3); --bt-faint: var(--bap-text-3);
-  --bt-r: var(--bap-r-1); --bt-r-lg: var(--bap-r-2);
-}
-.btl-top, .btl-body { max-width: var(--bap-page, 1200px); }
-.btl-top { padding-left: var(--bap-gut); padding-right: var(--bap-gut); }
-.btl-body { padding-left: var(--bap-gut); padding-right: var(--bap-gut); }
-/* the close key: the system's (level 2, a hairline, no drop) */
-.btl .ag-round-btn.btl-x, .btl-sheet .ag-round-btn.btl-x { background: var(--bap-s2); box-shadow: inset 0 0 0 1px var(--bap-hair); }

@@ -10,7 +10,7 @@
 .asw-sim { font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); }
 
 /* ── the board: the round as it stands ── */
-.asw-board { border-radius: var(--bap-r-1); border: 1px solid var(--ag-line); background: rgba(0,0,0,.28); padding: 4px 10px 2px; }
+.asw-board { border-radius: 12px; border: 1px solid var(--ag-line); background: rgba(0,0,0,.28); padding: 4px 10px 2px; }
 .asw-board-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 4px; }
 .asw-board-head .ag-eyebrow { color: var(--ag-muted); }
 .asw-row { display: grid; grid-template-columns: 18px 34px 1fr auto; align-items: center; gap: 9px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); transition: background .3s; }
@@ -50,9 +50,9 @@
 .asw-head.is-me .cr-me-face img { object-position: center 20%; }
 
 /* ── the call: the latest from the floor, a lower third ── */
-.asw-call { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--bap-r-1); background: #0f1113; border: 1px solid rgba(255,255,255,.1); animation: asw-in .28s ease-out both; }
+.asw-call { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #0f1113; border: 1px solid rgba(255,255,255,.1); animation: asw-in .28s ease-out both; }
 .asw-call p { margin: 0; font-family: var(--ag-body); font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ag-text); }
-.asw-call-pts { flex: none; min-width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--bap-r-1); background: #fff; color: #0b0d0e; font-family: var(--ag-display); font-size: 30px; line-height: 1; }
+.asw-call-pts { flex: none; min-width: 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; background: #fff; color: #0b0d0e; font-family: var(--ag-display); font-size: 30px; line-height: 1; }
 .asw-call-pts.is-gold { background: var(--ag-gold); color: #1a1405; }
 .asw-call.is-me { border-color: var(--ag-a1); }
 .asw-call.is-me .asw-call-pts { background: var(--ag-a1); color: var(--ag-on); }
@@ -69,7 +69,7 @@
 .asw-arc { position: relative; height: 178px; width: calc(100% - 12px); max-width: 520px; margin: 4px auto 0; }
 .asw-arc svg { position: absolute; inset: 6px 0 0; width: 100%; height: calc(100% - 6px); fill: none; stroke: rgba(255,255,255,.22); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .asw-arc svg path, .asw-arc svg rect { vector-effect: non-scaling-stroke; }
-.asw-rack { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 4px; border-radius: var(--bap-r-1); border: 1px solid rgba(255,255,255,.16); background: #121416; color: var(--ag-text); cursor: pointer; transition: transform var(--press), border-color .2s; }
+.asw-rack { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 4px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.16); background: #121416; color: var(--ag-text); cursor: pointer; transition: transform var(--press), border-color .2s; }
 .asw-rack:active { transform: translate(-50%, -50%) scale(.95); }
 .asw-rack i { display: flex; gap: 2px; }
 .asw-rack em { width: 9px; height: 9px; border-radius: 50%; background: #d9772b; }
@@ -79,13 +79,13 @@
 .asw-rack.is-on small { color: #fff; }
 
 /* ── a dunk: who, the dunk, the tries, the judges ── */
-.asw-dunk { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px 12px; border-radius: var(--bap-r-1); background: #0f1113; border: 1px solid rgba(255,255,255,.1); animation: asw-in .28s ease-out both; }
+.asw-dunk { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px 12px; border-radius: 12px; background: #0f1113; border: 1px solid rgba(255,255,255,.1); animation: asw-in .28s ease-out both; }
 .asw-dunk.is-me { border-color: var(--ag-a1); }
 .asw-dunk-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .asw-dunk-who { font-family: var(--ag-font); font-size: 19px; letter-spacing: 1.5px; color: #fff; }
 .asw-dunk-name { font-family: var(--ag-display); font-weight: 400; font-size: 24px; line-height: 1; text-transform: uppercase; color: #fff; }
 .asw-dunk-line { margin: 2px 0 0; font-family: var(--ag-body); font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ag-text); }
-.asw-tier { padding: 2px 7px 1px; border-radius: 5px; border: 1px solid currentColor; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.5px; line-height: 1.2; }
+.asw-tier { padding: 2px 7px 1px; border-radius: 5px; border: 1.5px solid currentColor; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.5px; line-height: 1.2; }
 .asw-tier.is-easy { color: #4ade80; }
 .asw-tier.is-medium { color: #fbbf24; }
 .asw-tier.is-hard { color: #f87171; }
@@ -94,7 +94,7 @@
 .asw-tries i.is-land { background: #16a34a; color: #fff; }
 .asw-tries i.is-miss { background: rgba(239,68,68,.22); color: #fca5a5; }
 .asw-judges { display: grid; grid-template-columns: repeat(5, 1fr) 1.25fr; gap: 6px; margin-top: 4px; }
-.asw-judge, .asw-judge-total { height: 54px; display: grid; place-items: center; border-radius: var(--bap-r-1); background: #1a1c1f; border: 1px solid rgba(255,255,255,.08); font-family: var(--ag-display); font-size: 30px; line-height: 1; color: #0b0d0e; transition: transform .2s cubic-bezier(.3,1.5,.5,1), background .15s; transform: scaleY(.9); }
+.asw-judge, .asw-judge-total { height: 54px; display: grid; place-items: center; border-radius: 8px; background: #1a1c1f; border: 1px solid rgba(255,255,255,.08); font-family: var(--ag-display); font-size: 30px; line-height: 1; color: #0b0d0e; transition: transform .2s cubic-bezier(.3,1.5,.5,1), background .15s; transform: scaleY(.9); }
 .asw-judge.is-up { background: #f4f2ec; transform: none; }
 .asw-judge.is-ten { color: #b91c1c; }
 .asw-judge-total { color: #fff; }

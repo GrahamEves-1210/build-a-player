@@ -988,8 +988,6 @@ export default function BucketSalaryCap({ onConfirm, onBack, user, initialDateSt
   return (
     <div className="sc-screen">
       <div className="sc-header">
-        {/* the way back, at the top like every screen (the app look; the classic site keeps its Back at the bottom) */}
-        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg></button>
         <div className="sc-title">BUILD<span style={{ color: '#a855f7' }}>-A-</span>PLAYER <span style={{ color: '#a855f7' }}>SALARY</span></div>
         <div className="sc-footer-icons">
           {(effectiveShufflesLeft > 0 || effectiveScoutsLeft > 0) && (mode === 'infinite' || !alreadyPlayed) && (

@@ -112,19 +112,6 @@ function CareerFace({ c, size = 34 }) {
     </span>
   )
 }
-// a trait's player: his photo (the chip's, else the league's headshot by his name), in the app his jersey; with none,
-// or one that won't load, his initials (an empty circle read as broken: design wave 2)
-function TraitFace({ c, ch }) {
-  const [bad, setBad] = useState(false)
-  if (!ch) return <span className="cr-trait-av" aria-hidden="true" />
-  let src = null
-  try { src = photoOr(ch.photo || sportOf(c)?.photo?.(ch.qbFull ?? ch.qb) || null, ch, artLg(c)) || null } catch { src = null }
-  return (
-    <span className="cr-trait-av" aria-hidden="true">
-      {src && !bad ? <img src={src} alt="" loading="lazy" onError={() => setBad(true)} /> : <span className="cr-trait-init">{initials(ch.qbFull ?? ch.qb ?? '')}</span>}
-    </span>
-  )
-}
 // his face's editor: the creator in a sheet, his face saved when he's done
 function FaceSheet({ c, onDone, onClose, setCareer = null }) {
   const [face, setFace] = useState(() => careerFace(c))
@@ -452,7 +439,7 @@ function Model({ c, devPick }) {
     const winTag = work ? <em className={`cr-trait-win${work.kind === 'hold' ? ' is-last' : ''}`}>{work.kind === 'hold' ? 'DROPS THIS YEAR' : 'WIN BACK'}</em> : heldNow ? <em className="cr-trait-win">HELD THIS YEAR</em> : !w ? null : !w.open ? <em className="cr-trait-win is-closed">CLOSED</em> : w.left <= 1 ? <em className="cr-trait-win is-last">LAST YEAR</em> : w.late ? <em className="cr-trait-win">2× COST</em> : <em className="cr-trait-win">TRAIN TO AGE {w.until}</em>
     return (
       <div className={`cr-trait${canUp ? ' can-up' : ''}`} onClick={canUp ? () => devPick(t) : () => tellWhy(t)} role="button">
-        <TraitFace c={c} ch={ch} />
+        <span className="cr-trait-av">{ch?.photo || (ch && artLg(c)) ? <img src={photoOr(ch.photo, ch, artLg(c))} alt="" /> : null}</span>
         <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span>
         <span className="cr-trait-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}{price ? ` · ${cost} PTS` : ''}</span>
       </div>
@@ -1058,10 +1045,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
     : press ? <PressCard c={c} q={press} onAnswer={(k, a) => { setCareer(answerPress(c, k)); sfx(!a ? 'tap' : a.tone === 'brash' ? 'deny' : a.tone === 'bold' ? 'tap' : 'claim'); haptic('light') }} />
     : move ? <SpotMove c={c} m={move} onAnswer={yes => { setCareer(answerSpotMove(c, yes)); sfx(yes ? 'claim' : 'tap'); haptic(yes ? 'success' : 'light') }} />
     : <>{said && <div className="cr-howto cr-press-said ag-pop"><span className="ag-eyebrow">{said.tag}</span><p>"{said.t}" {said.line}</p></div>}<button className="ag-btn ag-btn--gold tk-intro-go" onClick={begin}>START THE SEASON <IconArrow size={16} /></button></>
-  // every sport's hub leads with the season: the tabs and the primary action first (START THE SEASON, ADVANCE WEEK
-  // above the fold on a phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab (soccer
-  // first; football and basketball too since design wave 2: ADVANCE sat about 1,600px down a phone)
-  const lead = true
+  // soccer's hub leads with the season: the tabs and the primary action first (START THE SEASON above the fold on a
+  // phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab
+  const lead = !!S.isSoccer
   const canSpend = c.phase !== 'season' && c.dev.points > 0
   const model = <>
     <Model c={c} devPick={canSpend ? t => { setCareer(t === '__body' ? bodyWork(c) : spendDev(c, t)); sfx('claim'); haptic('success') } : null} />
@@ -1102,8 +1088,10 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           <GamesSwitch c={c} setCareer={setCareer} />
         </>}
         {canChangeNumber(c) && numberClash(c) && <NumberClash c={c} setCareer={setCareer} />}
-        {/* the screen's sections: the system's tabs (words, the lit one over an accent bar) */}
-        <div className="bap-tabs cr-tabs" role="tablist">
+        {/* the lit pill is one element that only ever moves sideways (cr-tabs-pill): a shared-layout pill measured
+            its old spot before the page below changed height and scrolled, and flew in from the bottom of the screen */}
+        <div className="ag-seg cr-tabs" role="tablist">
+          <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['season', 'player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
           {[['season', c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'], ['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
           ))}

@@ -21,17 +21,15 @@ export default function LegalShell({ eyebrow, title, updated, onBack, wide = fal
     )
   }
   return (
-    // (design wave 2: the system's title bar on the reading column, the same column as the text under it, so the
-    // header and the body line up at every width; the sections flat, each under the label-and-rule section head)
-    <div className={`ag-screen ag-screen--read lg${wide ? ' lg--wide' : ''}`}>
-      <header className="bap-titlebar lg-head">
-        <button type="button" className="bap-iconbtn lg-back" onClick={onBack} aria-label="Back"><IconArrow size={18} style={{ transform: 'rotate(180deg)' }} /></button>
-        <div className="bap-titlebar-txt lg-head-txt">
-          {eyebrow && <span className="bap-eyebrow">{eyebrow}</span>}
-          <h1 className="bap-title">{title}</h1>
+    <div className={`ag-screen lg${wide ? ' lg--wide' : ''}`}>
+      <div className="lg-head">
+        <button className="lg-back" onClick={onBack} aria-label="Back"><IconArrow size={18} style={{ transform: 'rotate(180deg)' }} /></button>
+        <div className="lg-head-txt">
+          {eyebrow && <span className="ag-eyebrow">{eyebrow}</span>}
+          <h1 className="ag-h1">{title}</h1>
           {updated && <small className="lg-updated">{updated}</small>}
         </div>
-      </header>
+      </div>
       <div className="lg-body">{children}</div>
     </div>
   )
