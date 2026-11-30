@@ -9087,8 +9087,8 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 /* Home: "PICK YOUR SPORT" hovers like "PICK YOUR POSITION" (owner 11-30): the label takes the sport's accent and a
    faint block sits behind it, the same .08 white as the position tiles', slanted to the switch's own cut */
 .ag-home .ag-sport-btn { position: relative; }
-.ag-home .ag-sport-btn > * { position: relative; z-index: 1; }
-.ag-home .ag-sport-btn::after { content: ''; position: absolute; inset: 3px 4px; z-index: 0; transform: skewX(-14deg); border-radius: 4px; background: transparent; transition: background .15s ease; pointer-events: none; }
+.ag-home .ag-sport-btn > *:not(.ag-sport-tag) { position: relative; z-index: 1; }
+.ag-home .ag-sport-btn::after { content: ''; position: absolute; inset: 0; z-index: 0; transform: skewX(-14deg); border-radius: 0; background: transparent; transition: background .15s ease; pointer-events: none; }   /* (the thumb's own shape: full height, the same slant) */
 @media (hover: hover) {
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover { color: var(--hm-a); }
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { background: rgba(255,255,255,.08); }
