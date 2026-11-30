@@ -57,6 +57,13 @@ async function ask() {
   } catch (e) { console.warn('[rate] review sheet failed', e) }
 }
 
+// The review screen's RATE key (lib/reviewAsk.js) showed the sheet: it counts as an ask here
+export function noteAsked() {
+  const s = load()
+  save({ ...s, asks: s.asks + 1, lastAskAt: Date.now() })
+  askedThisSession = true
+}
+
 // A big moment just happened (or is on screen now)
 export function bigMoment() {
   if (!IS_APP || !eligible()) return
