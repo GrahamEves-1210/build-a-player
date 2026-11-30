@@ -8902,3 +8902,6 @@ html:is(.is-app, .ag-page) .prf-page {
 .pr-grade button:first-of-type { border-left: 0; border-radius: var(--bap-r-1, 5px) 0 0 var(--bap-r-1, 5px); }
 .pr-grade button:last-of-type { border-radius: 0 var(--bap-r-1, 5px) var(--bap-r-1, 5px) 0; }
 .pr-sec h2 { color: var(--bap-text-1); font-size: 15px; letter-spacing: 2.6px; border-bottom-color: var(--bap-hair); }
+.lbd-screen .lb-plus-badge { font-size: 13px; padding: 3px 5px 1px; border-radius: var(--bap-r-chip, 2px); letter-spacing: 1.2px; }
+.sx-group > .sx-row + .sx-row, .sx-group > * + .sx-faq, .sx-group > * + .sx-email, .sx-group > * + .sx-contact, .sx-group > * + .sx-delete, .sx-group > .sx-faq + .sx-row { border-top: 1px solid var(--bap-hair); }
+html:is(.is-app, .app-look) .auth-logo { color: #fff !important; }
