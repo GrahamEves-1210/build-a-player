@@ -501,3 +501,40 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
 }
 @keyframes btl-found-n { from { opacity: 0; transform: scale(1.4); } }
 .btl-found .btl-seat { min-height: 58px; margin-bottom: 0; }
+
+/* ── RECENT GAMES (BlacktopRecent.jsx): a match history, a bar a game. The result on its colour at the left edge,
+   the game and who it was against, his line under it, the score at the right; a tap opens the box score ────────── */
+.btl-hub .btr { order: 4; }
+.btr { --w: #62e29f; --l: #ff5c66; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.btr-list { display: flex; flex-direction: column; border-radius: var(--bt-r); background: var(--bt-panel); box-shadow: var(--bt-edge), var(--bt-drop); overflow: hidden; }
+.btr-bar { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 14px; align-items: center; gap: 0 12px; width: 100%; min-height: 64px; padding: 9px 10px 9px 0; border: 0; border-top: 1px solid var(--bt-line); background: none; text-align: left; cursor: pointer; color: var(--bt-text); transition: background var(--bt-fast); }
+.btr-bar:first-child { border-top: 0; }
+.btr-bar:active { background: var(--bt-panel-hi); }
+@media (hover: hover) { .btr-bar:hover { background: var(--bt-panel-hi); } }
+.btr-res { align-self: stretch; display: grid; place-items: center; margin: -9px 0; font-family: var(--bt-num); font-weight: 400; font-size: 26px; line-height: 1; color: var(--c); background: rgba(0, 0, 0, .22); box-shadow: inset 4px 0 0 var(--c); }
+.btr-bar.is-w { --c: var(--w); }
+.btr-bar.is-l { --c: var(--l); }
+.btr-mid { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.btr-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.btr-mode { flex: none; font-family: var(--bt-num); font-weight: 400; font-size: 17px; line-height: 1; letter-spacing: .4px; }
+.btr-kind { flex: none; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.4px; line-height: 1; color: var(--bt-faint); }
+.btr-kind.is-online { color: var(--bt-cool); }
+.btr-vs { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--bt-muted); }
+.btr-line { display: flex; flex-wrap: wrap; gap: 2px 11px; font-variant-numeric: tabular-nums; }
+.btr-line > span { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.btr-line b { font-family: var(--bt-num); font-weight: 400; font-size: 16px; line-height: 1; color: var(--bt-text); }
+.btr-line small { font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1px; line-height: 1; color: var(--bt-faint); }
+.btr-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.btr-score { display: flex; align-items: baseline; font-family: var(--bt-num); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btr-score b { font-weight: 400; color: var(--bt-muted); }
+.btr-score b.is-me { color: var(--bt-text); }
+.btr-score i { margin: 0 4px; font-style: normal; font-size: 18px; color: var(--bt-faint); }
+.btr-end small { font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1px; line-height: 1; color: var(--bt-faint); white-space: nowrap; }
+.btr-go { color: var(--bt-faint); }
+.btr-empty { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 16px 14px; border-radius: var(--bt-r); background: var(--bt-panel); box-shadow: var(--bt-edge), var(--bt-drop); }
+.btr-empty b { font-family: var(--bt-cap); font-weight: 400; font-size: 17px; letter-spacing: 2px; line-height: 1; color: var(--bt-text); }
+.btr-empty span { font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1.4px; line-height: 1; color: var(--bt-faint); }
+.btr-sheet-meta { display: flex; align-items: baseline; gap: 10px; margin: -4px 0 12px; font-family: var(--bt-cap); font-size: 14px; letter-spacing: 1.4px; color: var(--bt-muted); }
+.btr-sheet-meta b { font-family: var(--bt-num); font-weight: 400; font-size: 18px; letter-spacing: .4px; color: var(--bt-text); }
+.btr-sheet .btlv-box-wrap { margin-bottom: 4px; }
+@media (max-width: 379px) { .btr-line { gap: 2px 8px; } .btr-bar { gap: 0 9px; } }
