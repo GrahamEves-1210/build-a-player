@@ -50,7 +50,7 @@ import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip } from './sim/SimKit'
 import { nflSeasonCard } from '../utils/seasonCard'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave, useTimerBar } from './simFlow'
@@ -387,10 +387,12 @@ function ScreenBuild({ result, build, types, kind, onNext, isSalaryMode = false,
 // his line in a schedule row
 const lineFor = (g, kind) => g.sat ? 'Did not play' : (kind === 'k' ? `${g.fgm}/${g.fga} FG · ${g.xpm}/${g.xpa} XP` : kind === 'ol' ? `${g.pancakes} pnk · ${g.sacks} sck allowed` : kind === 'lb' ? `${g.tackles} tkl · ${g.sacks} sck` : kind === 'dl' ? `${g.sacks} sck · ${g.tackles} tkl` : kind === 'db' ? `${g.tackles} tkl · ${g.ints} int` : (kind === 'wr' || kind === 'te') ? `${g.rec} rec · ${g.recYds} yds` : kind === 'rb' ? `${g.rushYds} rush · ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds · ${g.tds} td`)
 const TEAM_OF = Object.fromEntries(TEAMS.map(t => [t.name, t]))
+// an opponent the way the broadcast says it in a schedule: the nickname (New York Giants: Giants)
+const nickOf = name => (name ?? '').split(' ').slice(-1)[0]
 const scheduleRows = (games, total, kind) => Array.from({ length: total }, (_, i) => {
   const g = games[i]
   if (!g) return { key: `up-${i}`, when: `WK ${i + 1}`, opp: 'Upcoming', vs: '', result: null, upcoming: '' }
-  return { key: g.wk, when: `WK ${g.wk}`, logo: TEAM_OF[g.opponent]?.logo, vs: g.home ? 'vs' : '@', opp: g.opponent, result: g.won ? 'W' : 'L', score: `${g.mySc}–${g.oppSc}`, line: lineFor(g, kind), tag: g.tags?.[0] ?? null }
+  return { key: g.wk, when: `WK ${g.wk}`, logo: TEAM_OF[g.opponent]?.logo, vs: g.home ? 'vs' : '@', opp: nickOf(g.opponent), result: g.won ? 'W' : 'L', score: `${g.mySc}–${g.oppSc}`, line: lineFor(g, kind), tag: g.tags?.[0] ?? null }
 })
 
 // The season board: the record and its line, then the week strip and the schedule
@@ -507,7 +509,7 @@ function pathSteps(rounds, gameIdx, status, hasBye) {
 // the run, round by round, as schedule rows
 const playoffRows = rounds => rounds.map((r, i) => ({
   key: i, when: r.round === 'Super Bowl' ? 'SB' : r.round.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase(),
-  logo: TEAM_OF[r.opponent]?.logo, vs: r.home || /^super bowl/i.test(r.round) ? 'vs' : '@', opp: r.opponent,
+  logo: TEAM_OF[r.opponent]?.logo, vs: r.home || /^super bowl/i.test(r.round) ? 'vs' : '@', opp: nickOf(r.opponent),
   result: r.won ? 'W' : 'L', score: `${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''}`, line: poLine(r),
 }))
 
@@ -719,7 +721,7 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
     <SimGrid rail={cta}>
       {head}
       <div className="bap-panel bap-panel--raised sk-goat-hero">
-        <span className={cx('sk-goat-rank', !qualified && 'bap-muted')}>{qualified ? `#${playerRank}` : '—'}</span>
+        <span className={cx('sk-goat-rank', !qualified && 'bap-muted')}>{qualified ? `#${playerRank}` : 'NR'}</span>
         <span className="sk-goat-txt">
           <span className="bap-eyebrow">Top {GOAT_N} {GOAT_POS[kind] ?? ''} of all time</span>
           <span className="sk-goat-name"><NameTag name={userName} self /></span>
@@ -792,6 +794,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
   const goat = build ? nflGoatRank(kind, result, kind === 'ol' ? protWon : mvpWon) : null
   const changed = startOvr != null && startOvr !== ovr
   return (
+    <>
     <SimGrid rail={<>
       <section className="sk-sec">
         <SectionHead small>Where he ranks</SectionHead>
@@ -833,18 +836,14 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       </section>
       {playoffs && <GameList title="Playoff run" rows={playoffRows(result.playoffRounds)} />}
       {bestGame && (
-        <GameList title="Best game" rows={[{ key: 'best', when: `WK ${bestGame.wk}`, logo: TEAM_OF[bestGame.opponent]?.logo, vs: bestGame.home === false ? '@' : 'vs', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: bestLine(kind, bestGame), upcoming: '' }]} />
+        <GameList title="Best game" rows={[{ key: 'best', when: `WK ${bestGame.wk}`, logo: TEAM_OF[bestGame.opponent]?.logo, vs: bestGame.home === false ? '@' : 'vs', opp: nickOf(bestGame.opponent), result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: bestLine(kind, bestGame), upcoming: '' }]} />
       )}
       {result.story && <StoryList story={result.story} sport="nfl" />}
-      {/* the 32-0 cross-promo stays on the website, not in the app */}
-      {!IS_APP && (
-        <p className="sk-promo">
-          <span>Enjoying Build-A-Player? Check out my college basketball game, <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0game.com</a></span>
-          <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer"><img src="/32-0logocutout.png" alt="32-0" /></a>
-        </p>
-      )}
       {sharing && shareCard && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
     </SimGrid>
+    {/* the 32-0 cross-promo stays on the website, not in the app */}
+    {!IS_APP && <Promo32 />}
+    </>
   )
 }
 

@@ -141,7 +141,8 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-stage-fig { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; }
 .sk-stage-fig .simp-team-model { margin: 0 auto; }
 .sk-stage-floor { position: absolute; left: 50%; bottom: 10px; width: 62%; max-width: 300px; height: 18px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: 0 0 0 1px var(--bap-hair); }
-.sk-stage .simp-team-model--bucket { max-width: 420px; transform: none; margin: 0 auto; }
+.sk-stage .simp-team-model--bucket { max-width: 300px; transform: none; margin: 0 auto; }
+@media (min-width: 1024px) { .sk-stage .simp-team-model--bucket { max-width: 460px; } }
 
 .sk-build { }
 .sk-build-row { --cols: 44px minmax(0, 1fr) auto; min-height: 60px; transition: opacity .2s ease, transform .2s ease; }
@@ -334,14 +335,15 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-bug-team b { font-family: var(--bap-label); font-weight: 400; font-size: 20px; letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-1); }
 .sk-bug-team small { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1px; color: var(--bap-text-3); }
 .sk-bug-score { font-family: var(--bap-display); font-weight: 400; font-size: 76px; line-height: .86; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
-.sk-bug-score.is-tick { animation: sk-knock .3s cubic-bezier(.2, 1.4, .4, 1) both; }
+.sk-bug-score.is-tick { animation: sk-pop .28s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes sk-pop { from { transform: scale(1.08); } }
 .sk-bug-side:not(.is-me) .sk-bug-score { color: var(--bap-text-2); }
 .sk-bug-mid { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 8px; }
 .sk-bug-mid i { font-style: normal; font-family: var(--bap-display); font-size: 22px; line-height: 1; color: var(--bap-text-4); }
 .sk-bug-clock { font-family: var(--bap-display); font-size: 19px; line-height: 1; color: var(--bap-text-1); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sk-bug-meter > i { background: var(--bap-text-1); transition: width .1s linear; }
 .sk-bug-foot { min-height: 22px; display: flex; align-items: center; }
-.sk-bug-evt { font-family: var(--bap-label); font-size: 18px; letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-1); text-transform: uppercase; animation: sk-in .25s ease-out both; }
+.sk-bug-evt { font-family: var(--bap-label); font-size: 18px; letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-1); text-transform: uppercase; }
 .sk-bug-evt.is-quiet { color: var(--bap-text-3); }
 .sk-bug-result { font-family: var(--bap-label); font-size: 20px; letter-spacing: 1.8px; line-height: 1; text-transform: uppercase; color: var(--bap-text-1); }
 .sk-bug-result.is-w { color: var(--bap-win); }
@@ -351,7 +353,9 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-speed { height: 48px; }
 .sk-speed > button { font-size: 17px; letter-spacing: 1.4px; }
 .sk-speed-pause svg { width: 11px; height: 13px; }
-.sk-speed > .sk-speed-skip { background: var(--bap-s2); color: var(--bap-text-1); }
+.sk-speed > .sk-speed-skip { background: var(--bap-s2); color: var(--bap-text-1); line-height: .95; font-size: 16px; }
+.sk-speed > .sk-speed-skip small { font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.2px; opacity: .75; text-transform: uppercase; }
+@media (max-width: 380px) { .sk-speed > button { font-size: 15px; letter-spacing: 1px; } }
 
 .sk-pbp-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
 .sk-pbp-list > li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-top: 1px solid var(--bap-hair); animation: sk-in .25s ease-out both; }
@@ -597,3 +601,24 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-award-
 .sk-allpro-stats { text-transform: none; letter-spacing: .4px; }
 .sk-allpro-row.is-me .sk-allpro-spot { color: var(--bap-accent-ink); }
 .sk-allpro-row.is-beat { --c: var(--bap-loss); }
+
+/* basketball: a stretch of games, the tip-off, the playoff game log */
+.sk-stretch { display: flex; flex-direction: column; gap: 10px; }
+.sk-tip { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.sk-tip-seed { font-family: var(--bap-display); font-size: 56px; line-height: .9; color: var(--bap-text-1); text-transform: uppercase; }
+.sk-tip-team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sk-tip-team img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.sk-tip-team b { font-family: var(--bap-label); font-weight: 400; font-size: 20px; letter-spacing: 1.6px; color: var(--bap-text-2); text-transform: uppercase; }
+.sk-logbtn { align-self: flex-start; }
+.sk-log-row { display: grid; grid-template-columns: 34px 30px repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-top: 1px solid var(--bap-hair); font-family: var(--bap-display); font-size: 17px; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
+.sk-log-row > :nth-child(n+3) { text-align: right; }
+.sk-log-head { display: flex; justify-content: space-between; border-top: 0; font-family: var(--bap-label); font-size: 16px; letter-spacing: 1.6px; color: var(--bap-text-1); text-transform: uppercase; }
+.sk-log-avg { color: var(--bap-text-3); font-size: 14px; }
+.sk-log-cols { min-height: 32px; font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.6px; color: var(--bap-text-3); }
+.sk-log-game > b { font-weight: 400; color: var(--c); }
+.sk-log-game.is-w { --c: var(--bap-win); box-shadow: inset 3px 0 0 var(--bap-win); }
+.sk-log-game.is-l { --c: var(--bap-loss); box-shadow: inset 3px 0 0 var(--bap-loss); }
+.sk-endcard--adv { box-shadow: inset 0 3px 0 var(--bap-win), inset 0 0 0 1px var(--bap-rule); }
+.sk-endcard--adv .bap-eyebrow { color: var(--bap-win); }
+.sk-endcard--adv .sk-endcard-title { color: var(--bap-text-1); font-size: 30px; }
+.sk-rail .brk2-logo { display: none; }

@@ -460,7 +460,7 @@ export function ScoreBug({ label, sub = null, info = null, away, home, phase, cl
       </div>
       <span className="bap-meter sk-bug-meter" style={{ '--h': '3px' }}><i style={{ '--v': Math.round(progress * 100) }} /></span>
       <div className="sk-bug-foot" aria-live="polite">
-        {phase === 'post' ? <span className={cx('sk-bug-result', win == null ? '' : win ? 'is-w' : 'is-l')}>{result}</span> : evt ? <span key={evt} className="sk-bug-evt">{evt}</span> : <span className="sk-bug-evt is-quiet">{phase === 'pre' ? 'Kickoff' : ' '}</span>}
+        {phase === 'post' ? <span className={cx('sk-bug-result', win == null ? '' : win ? 'is-w' : 'is-l')}>{result}</span> : evt ? <span className="sk-bug-evt">{evt}</span> : <span className="sk-bug-evt is-quiet">{phase === 'pre' ? 'Pregame' : ' '}</span>}
       </div>
     </div>
   )
@@ -474,7 +474,7 @@ export function SpeedControl({ speed, paused, onSpeed, onPause, onSkip, skipLabe
       {steps.map(x => (x === 'pause'
         ? <button key="pause" type="button" aria-label="Pause" aria-pressed={!!paused} onClick={onPause} className="sk-speed-pause">{Ico.pause}</button>
         : <button key={x[0]} type="button" aria-pressed={!paused && speed === x[0]} onClick={() => onSpeed(x[0])}>{x[1]}</button>))}
-      <button type="button" className="sk-speed-skip" onClick={onSkip}>{skipLabel}</button>
+      <button type="button" className="sk-speed-skip" onClick={onSkip}>{Array.isArray(skipLabel) ? <>{skipLabel[0]}<small>{skipLabel[1]}</small></> : skipLabel}</button>
     </div>
   )
 }
@@ -656,7 +656,7 @@ export function StoryList({ story, sport = 'nfl' }) {
         {moments.map((m, i) => (
           <div key={`m${i}`} className="bap-row sk-story-row">
             <span className="sk-story-at">{m.stop.kind === 'playoffs' ? 'PLAYOFFS' : sport === 'bucket' ? `GM ${m.stop.at}` : `WK ${m.stop.at}`}</span>
-            <span className="sk-story-txt"><b>{m.moment.title}</b> {m.option.label}</span>
+            <span className="sk-story-txt"><b>{m.moment.title}</b><br />{m.option.label}</span>
             {m.outcome ? <span className={cx('bap-chip', m.outcome.hit ? 'bap-chip--w' : 'bap-chip--l')}>{m.outcome.hit ? 'PAID OFF' : 'BACKFIRED'}</span> : <span />}
           </div>
         ))}
@@ -700,6 +700,16 @@ export function SheetShell({ eyebrow = null, title, onClose = null, children, cl
         {children}
       </div>
     </div>
+  )
+}
+
+// the 32-0 cross-promo under a final report (the website only: the page decides)
+export function Promo32() {
+  return (
+    <p className="sk-promo">
+      <span>Enjoying Build-A-Player? Check out my college basketball game, <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0game.com</a></span>
+      <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer"><img src="/32-0logocutout.png" alt="32-0" /></a>
+    </p>
   )
 }
 

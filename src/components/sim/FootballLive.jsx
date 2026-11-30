@@ -102,7 +102,7 @@ export default function FootballLive({ round, opponent, home, weather = null, my
         evt={last ? `${last.label} · ${last.team === 'me' ? me.short : them.short}` : null}
         result={`${post} · ${mySc}–${oppSc}${overtime ? ' OT' : ''}`} win={won}
       />
-      {phase !== 'post' && <SpeedControl steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={finish} skipLabel="To final" />}
+      {phase !== 'post' && <SpeedControl steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={finish} skipLabel={['Skip', 'to final']} />}
       <PlayByPlay rows={rows} title="Scoring plays" empty={phase === 'pre' ? 'Kickoff' : 'No score yet'} />
     </>
   )
