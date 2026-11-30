@@ -468,13 +468,8 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-empty > .bap-btn { margin-top: 4px; }
 .bap-empty--center { align-items: center; text-align: center; padding: 28px 16px; }
 
-/* ═══ TEXTURED SLATE PAGE (owner 11-30: a dark textured backdrop instead of black; slate, a shade darker) ══════════════════════════════
-   The page is a dark slate with a fine static grain; the panels step up with it so they
-   still sit above the page. One block: delete it to go back to black. */
-:root {
-  --bap-tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .075 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
-  --bap-bg: #0f1318; --bap-s1: #171c23; --bap-s2: #1b2129; --bap-s3: #222831;
-}
-/* the page shade: slate, one step darker than the trial's (owner 11-30), every sport (college keeps its navy) */
-.bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #0f1318; --bap-s1: #171c23; --bap-s2: #1b2129; --bap-s3: #222831; }
-:is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-image: var(--bap-tex) !important; background-size: 180px 180px !important; }
+/* ═══ SLATE PAGE (owner 11-30: a dark blue slate instead of black, flat, no grain) ══════════════════════════════
+   The panels step up from it so they still sit above the page. Delete this block to go back to black. */
+:root { --bap-bg: #0a0f18; --bap-s1: #121925; --bap-s2: #16202d; --bap-s3: #1c2737; }
+/* every sport (college keeps its navy) */
+.bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #0a0f18; --bap-s1: #121925; --bap-s2: #16202d; --bap-s3: #1c2737; }
