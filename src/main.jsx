@@ -28,6 +28,7 @@ import { HelmetProvider, Helmet } from 'react-helmet-async'
 import './index.css'
 import './app-game.css'
 import './styles/bap-ui.css'   // the design system: --bap-* tokens and .bap-* primitives (DESIGN-SYSTEM.md)
+import './styles/sim-v2.css'   // Simulate Season (every sport) on the design system, the original structure kept
 import './styles/native-app.css'   // the phone app only (html.is-app): safe corners, no web tells
 // Football and basketball are two games: a visit loads only the one it's on (and, on Home, warms the others for a
 // switch: lib/sportSwitch.js)

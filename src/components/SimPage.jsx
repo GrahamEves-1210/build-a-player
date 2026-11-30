@@ -726,16 +726,10 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
     const r = playoffRounds[gameIdx]
     if (!r.won) { setStatus('eliminated'); return }
     if (gameIdx === playoffRounds.length - 1) { setStatus('champion'); return }
+    // a win: the player tapped "Next up" on the final, so straight on to the next game (owner: nothing auto-advances)
     const nextIsSB = playoffRounds[gameIdx + 1]?.round === 'Super Bowl'
-    setStatus('between')
-    if (nextIsSB && onPreSuperBowl) {
-      setTimeout(() => onPreSuperBowl(advanceToSB), 2500)
-    } else {
-      setTimeout(() => {
-        setGameIdx(i => i + 1)
-        setStatus('playing')
-      }, 2500)
-    }
+    if (nextIsSB && onPreSuperBowl) { setStatus('between'); onPreSuperBowl(advanceToSB) }
+    else advanceToSB()
   }
 
   const teamColor = team?.color || '#86ECBA'
@@ -821,6 +815,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
             isFinal={gameIdx === playoffRounds.length - 1}
             isAllTime={!!team?.isAllTime}
             titleGame={current.round === 'Super Bowl' ? SUPER_BOWL : null}
+            nextLabel={playoffRounds[gameIdx + 1]?.round ?? null}
             onDone={handleGameDone}
           />
         )}
@@ -1065,9 +1060,7 @@ function ScreenFinal({ result, build, types, onReset, onBack, adsDisabled = fals
 
   return (
     <div className="simp-screen">
-      {APP_SIM && <SeasonRewards result={result} />}
-      {APP_SIM && result.story && <SeasonStory story={result.story} pos={isK ? 'k' : isOL ? 'ol' : isDL ? 'dl' : isLB ? 'lb' : isDB ? 'db' : isTE ? 'te' : isWR ? 'wr' : isRB ? 'rb' : 'qb'} sport="nfl" name={userName} />}
-      <div className={`simp-final-banner ${champion ? 'sfb-champ' : playoffs ? 'sfb-elim' : 'sfb-miss'}`}>
+      <div className={`simp-final-banner sv2-result ${champion ? 'sfb-champ' : playoffs ? 'sfb-elim' : 'sfb-miss'}`}>
         {champion && <img src="/trophy.webp" alt="Super Bowl Trophy" className="sfb-trophy" />}
         <div className="sfb-outcome">
           {champion ? 'Super Bowl Champions' : playoffs ? (sbResult?.round === 'Super Bowl' ? 'Lost Super Bowl' : `Eliminated — ${sbResult?.round}`) : 'Missed the Playoffs'}
@@ -1075,6 +1068,9 @@ function ScreenFinal({ result, build, types, onReset, onBack, adsDisabled = fals
         <div className="sfb-sub">{wins}–{losses} Season · OVR {ovr}</div>
       </div>
       <ShareSeasonButton card={shareCard} />
+      {/* the result first (the banner over the share key), then what the season earned and how it went */}
+      {APP_SIM && <SeasonRewards result={result} />}
+      {APP_SIM && result.story && <SeasonStory story={result.story} pos={isK ? 'k' : isOL ? 'ol' : isDL ? 'dl' : isLB ? 'lb' : isDB ? 'db' : isTE ? 'te' : isWR ? 'wr' : isRB ? 'rb' : 'qb'} sport="nfl" name={userName} />}
       {playoffs && <PlayoffLog rounds={result.playoffRounds} />}
 
       {champion && (

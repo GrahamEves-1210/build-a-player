@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TEAMS } from '../data/nfl-teams'
 import { readableTextColor } from '../utils/simulation'
 import { buildScoreTimeline } from '../lib/scoreTimeline'
+import { SpeedSeg } from './simFlow'
 
 // The live playoff game: a scoreboard that plays the final score out over ten seconds, the clock, the
 // quarters, each score as it lands. Football's season page (SimPage) and College Football's (CFBSimPage).
@@ -20,7 +21,17 @@ const TEAM_BY_NAME = Object.fromEntries(TEAMS.map(t => [t.name, t]))
 
 const WEATHER_EMOJI = { clear: '☀️', rain: '🌧️', snow: '❄️', dome: '🏟️' }
 
-export function PlayoffGame({ round, opponent, home, weather, mySc, oppSc, won, overtime, teamColor, teamAbbr, teamLogo, isFinal, isAllTime, onDone, oppLogo: oppLogoIn = null, oppAbbr: oppAbbrIn = null, finalWord = 'Super Bowl', champWord = '✓ Champions!', winWord = '✓ Advancing', lossWord = '✗ Eliminated', textColor = null, titleGame = null }) {
+// Speed: Slowest / Slow / pause / Fast (Fast is the ten-second game) and Skip (the game goes final at once). The speed
+// carries from one playoff game to the next. Nothing moves on by itself: the final holds until the player taps on
+// (owner 11-30). nextLabel: the round a win leads to (the key reads "Next up: <round>"), null on the last game or a loss.
+const FOOTBALL_SPEEDS = [[4, 'Slowest'], [2, 'Slow'], 'pause', [1, 'Fast']]
+let lastSpeed = 1
+const playWord = e => (e.label === 'TD + 2PT' ? 'Touchdown, two-point try good' : e.label === 'TD' ? (e.pts === 6 ? 'Touchdown, extra point no good' : 'Touchdown') : e.label === 'FG' ? 'Field goal' : e.label === 'SAFETY' ? 'Safety' : e.label || (e.pts >= 6 ? 'Touchdown' : 'Field goal'))
+
+export function PlayoffGame({ round, opponent, home, weather, mySc, oppSc, won, overtime, teamColor, teamAbbr, teamLogo, isFinal, isAllTime, onDone, oppLogo: oppLogoIn = null, oppAbbr: oppAbbrIn = null, finalWord = 'Super Bowl', champWord = '✓ Champions!', winWord = '✓ Advancing', lossWord = '✗ Eliminated', textColor = null, titleGame = null, nextLabel = null, doneLabel = 'Continue' }) {
+  const [speed, setSpeed] = useState(lastSpeed)
+  const [paused, setPaused] = useState(false)
+  const [landed, setLanded] = useState(0)   // how many scoring plays have landed
   const myText = textColor ?? readableTextColor(teamColor)
   const [phase,    setPhase]    = useState('pre')
   const [gameSec,  setGameSec]  = useState(0)
@@ -41,56 +52,55 @@ export function PlayoffGame({ round, opponent, home, weather, mySc, oppSc, won, 
   const otPauseRef   = useRef(false)   // true while OT break is in progress
   const otTriggered  = useRef(false)   // have we fired the OT pause yet
 
+  const finish = () => {
+    if (doneRef.current) return
+    doneRef.current = true
+    clearInterval(ivRef.current)
+    otPauseRef.current = false
+    setShowOTBanner(false)
+    setNoAnim(true)
+    setMyScore(mySc); setOppScore(oppSc)
+    myScoreRef.current = mySc; oppScoreRef.current = oppSc
+    evtIdxRef.current = events.length
+    setLanded(events.length)
+    setGameSec(totalGameSecs - 1)
+    setPhase('post')
+  }
+  const stepRef = useRef(null)
+  stepRef.current = () => {
+    if (otPauseRef.current || doneRef.current) return   // frozen during the OT break
+    tickRef.current++
+    const tick = tickRef.current
+    const gs = Math.min(totalGameSecs - 1, Math.round((tick / TOTAL_TICK) * totalGameSecs))
+    setGameSec(gs)
+    // Pause at end of regulation before OT starts
+    if (overtime && !otTriggered.current && gs >= GAME_SECS) {
+      otTriggered.current = true
+      otPauseRef.current  = true
+      setShowOTBanner(true)
+      setTimeout(() => { otPauseRef.current = false; setShowOTBanner(false) }, 1600)
+    }
+    while (evtIdxRef.current < events.length && events[evtIdxRef.current].gameSec <= gs) {
+      const e = events[evtIdxRef.current]
+      if (e.team === 'me') { myScoreRef.current += e.pts; setMyScore(myScoreRef.current) }
+      else { oppScoreRef.current += e.pts; setOppScore(oppScoreRef.current) }
+      setVisEvt(e)
+      setEvtKey(k => k + 1)
+      evtIdxRef.current++
+      setLanded(evtIdxRef.current)
+    }
+    if (tick >= TOTAL_TICK) finish()
+  }
   useEffect(() => {
-    const pre = setTimeout(() => {
-      setPhase('live')
-      ivRef.current = setInterval(() => {
-        if (otPauseRef.current) return   // frozen during OT break
-
-        tickRef.current++
-        const tick = tickRef.current
-        const gs = Math.min(totalGameSecs - 1, Math.round((tick / TOTAL_TICK) * totalGameSecs))
-        setGameSec(gs)
-
-        // Pause at end of regulation before OT starts
-        if (overtime && !otTriggered.current && gs >= GAME_SECS) {
-          otTriggered.current = true
-          otPauseRef.current  = true
-          setShowOTBanner(true)
-          setTimeout(() => {
-            otPauseRef.current = false
-            setShowOTBanner(false)
-          }, 1600)
-        }
-
-        while (evtIdxRef.current < events.length && events[evtIdxRef.current].gameSec <= gs) {
-          const e = events[evtIdxRef.current]
-          if (e.team === 'me') {
-            myScoreRef.current += e.pts
-            setMyScore(myScoreRef.current)
-          } else {
-            oppScoreRef.current += e.pts
-            setOppScore(oppScoreRef.current)
-          }
-          setVisEvt(e)
-          setEvtKey(k => k + 1)
-          evtIdxRef.current++
-        }
-
-        if (tick >= TOTAL_TICK && !doneRef.current) {
-          clearInterval(ivRef.current)
-          setNoAnim(true)
-          if (myScoreRef.current !== mySc)   setMyScore(mySc)
-          if (oppScoreRef.current !== oppSc) setOppScore(oppSc)
-          setGameSec(totalGameSecs - 1)
-          setPhase('post')
-          doneRef.current = true
-          setTimeout(onDone, 2400)
-        }
-      }, TICK_MS)
-    }, 700)
+    const pre = setTimeout(() => setPhase('live'), 700)
     return () => { clearTimeout(pre); clearInterval(ivRef.current) }
   }, [])
+  useEffect(() => {
+    if (phase !== 'live') return undefined
+    clearInterval(ivRef.current)
+    if (!paused && !doneRef.current) ivRef.current = setInterval(() => stepRef.current(), TICK_MS * speed)
+    return () => clearInterval(ivRef.current)
+  }, [phase, speed, paused])
 
   const isOTPhase = overtime && gameSec >= GAME_SECS
   const q         = isOTPhase ? 4 : Math.min(3, Math.floor(gameSec / 900))
@@ -104,6 +114,7 @@ export function PlayoffGame({ round, opponent, home, weather, mySc, oppSc, won, 
   const postMsg  = won ? (isFinal ? champWord : winWord) : lossWord
 
   return (
+    <>
     <div className={`plf-game${titleGame ? ' plf-game--title' : ''}${phase === 'post' ? (won ? ' plf-game-won' : ' plf-game-lost') : ''}`}>
       <div className="plf-round-row">
         {/* titleGame: { name, venue } — the title game's card (index.css .plf-game--title) */}
@@ -137,7 +148,7 @@ export function PlayoffGame({ round, opponent, home, weather, mySc, oppSc, won, 
         </div>
 
         <div className="plf-score-mid">
-          <span className="plf-at-sym">@</span>
+          <span className="plf-at-sym">{round === finalWord ? 'vs' : '@'}</span>
           {showOTBanner ? (
             <div className="plf-ot-banner">OT</div>
           ) : phase === 'live' ? (
@@ -206,5 +217,36 @@ export function PlayoffGame({ round, opponent, home, weather, mySc, oppSc, won, 
         </div>
       )}
     </div>
+    {phase !== 'post'
+      ? <SpeedSeg className="sv2-speed" steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} skipLabel={['Skip to', 'final']}
+          onSpeed={v => { lastSpeed = v; setSpeed(v); setPaused(false) }} onPause={() => setPaused(true)} onSkip={finish} />
+      : <button type="button" className="simp-cta sv2-next" onClick={onDone}>{won && nextLabel ? `Next up: ${nextLabel}` : doneLabel}</button>}
+    {landed > 0 && (
+      <section className="sv2-plays" aria-live="polite">
+        <div className="sv2-head">Scoring plays</div>
+        <ol>
+          {(() => {
+            let a = 0, b = 0
+            const rows = events.slice(0, landed).map((e, i) => {
+              if (e.team === 'me') a += e.pts; else b += e.pts
+              const ot = overtime && e.gameSec >= GAME_SECS
+              const qq = ot ? 'OT' : `Q${Math.min(3, Math.floor(e.gameSec / 900)) + 1}`
+              const left = ot ? Math.max(0, OT_EXTRA - (e.gameSec - GAME_SECS)) : 900 - (e.gameSec % 900)
+              const me = e.team === 'me'
+              // the running score reads away–home, the board's order
+              return { i, me, at: `${qq} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, who: me ? teamAbbr : oppShort, what: playWord(e), score: home ? `${b}–${a}` : `${a}–${b}` }
+            })
+            return rows.reverse().map(r => (
+              <li key={r.i} className={r.me ? 'is-me' : ''}>
+                <span className="sv2-plays-at">{r.at}</span>
+                <span className="sv2-plays-what"><b>{r.who}</b> {r.what}</span>
+                <span className="sv2-plays-score">{r.score}</span>
+              </li>
+            ))
+          })()}
+        </ol>
+      </section>
+    )}
+    </>
   )
 }
