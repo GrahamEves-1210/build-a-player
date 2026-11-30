@@ -4,8 +4,57 @@
 const LEAGUE_SPORT = { NFL: 'football', NBA: 'basketball', MLB: 'baseball' }
 const BOWL_CITY = { Orange: 'Miami', Sugar: 'Crescent City', Fiesta: 'Glendale', Cotton: 'Arlington', Peach: 'Atlanta', Citrus: 'Orlando',
   ReliaQuest: 'Tampa', 'Pop-Tarts': 'Central Florida', "Duke's Mayo": 'Charlotte', Xbox: 'North Texas', 'GameAbove Sports': 'Detroit',
-  '68 Ventures': 'Mobile', 'Famous Idaho Potato': 'Boise', Pinstripe: 'Bronx', Fenway: 'Boston' }
+  '68 Ventures': 'Mobile', 'Famous Idaho Potato': 'Boise', Pinstripe: 'Bronx', Fenway: 'Boston',
+  // (the bowls' own names are their marks too: the ones that aren't just a place go by their cities; owner 11-30)
+  Alamo: 'San Antonio', Gator: 'Jacksonville', Holiday: 'San Diego', 'Music City': 'Nashville', Liberty: 'Memphis', Sun: 'El Paso',
+  Military: 'Annapolis', 'Armed Forces': 'Fort Worth', Independence: 'Shreveport', 'First Responder': 'Dallas', Cure: 'Florida',
+  Camellia: 'Montgomery' }
 const FLIGHT = { 'Premier League': 'English', Bundesliga: 'German', 'Serie A': 'Italian', 'Ligue 1': 'French', 'La Liga': 'Spanish' }
+// the domestic cups and the continental championships by what they are (the federations' marks; owner 11-30)
+const CUP = { 'FA Cup': 'English Cup', 'Copa del Rey': 'Spanish Cup', 'Coppa Italia': 'Italian Cup', 'DFB-Pokal': 'German Cup',
+  'Coupe de France': 'French Cup', 'Intertoto Cup': 'Continental summer cup', 'Copa América': 'South American Championship',
+  'Africa Cup of Nations': 'African Championship', AFCON: 'African Championship', 'Asian Cup': 'Asian Championship',
+  'Gold Cup': 'North American Championship', Euros: 'European Championship', 'Serie B': 'Italian second division',
+  'Ligue 2': 'French second division', Eredivisie: 'Dutch top flight' }
+const CUP_THE = new Set(['Serie B', 'Ligue 2', 'Eredivisie', 'AFCON'])
+const CUP_RE = Object.keys(CUP).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+// The awards named for a man (the foundations' and the clubs' marks): what each one is for. College football's and
+// college basketball's; Heisman, Naismith and Wooden have their own rules below.
+const AWARD = {
+  "Davey O'Brien": 'Quarterback of the Year', 'Doak Walker': 'Running Back of the Year', 'Fred Biletnikoff': 'Receiver of the Year',
+  Biletnikoff: 'Receiver of the Year', 'John Mackey': 'Tight End of the Year', Mackey: 'Tight End of the Year',
+  Maxwell: 'Outstanding Player of the Year', 'Walter Camp': "Coaches' Player of the Year",
+  'Chuck Bednarik': 'Defensive Player of the Year', Bednarik: 'Defensive Player of the Year',
+  'Bronko Nagurski': "Writers' Defensive Player of the Year", Nagurski: "Writers' Defensive Player of the Year",
+  Outland: 'Interior Lineman of the Year', Lombardi: 'Lineman of the Year',
+  'Ted Hendricks': 'Defensive End of the Year', Hendricks: 'Defensive End of the Year',
+  'Paycom Jim Thorpe': 'Defensive Back of the Year', 'Jim Thorpe': 'Defensive Back of the Year', Thorpe: 'Defensive Back of the Year',
+  'Dick Butkus': 'Linebacker of the Year', Butkus: 'Linebacker of the Year', 'Lott IMPACT': 'Defensive Impact Player of the Year',
+  'Ronnie Lott': 'Defensive Impact Player of the Year', Lott: 'Defensive Impact Player of the Year', 'Paul Hornung': 'Most Versatile Player', Hornung: 'Most Versatile Player',
+  'William V. Campbell': 'Scholar-Athlete of the Year', Campbell: 'Scholar-Athlete of the Year', Morris: 'Conference Lineman of the Year',
+  'Lou Groza': 'Kicker of the Year', 'Ray Guy': 'Punter of the Year', 'Dave Rimington': 'Center of the Year', Rimington: 'Center of the Year',
+  'Johnny Unitas Golden Arm': 'Senior Quarterback of the Year',
+  'Bob Cousy': 'Point Guard of the Year', 'Jerry West': 'Shooting Guard of the Year', 'Julius Erving': 'Small Forward of the Year',
+  'Karl Malone': 'Power Forward of the Year', 'Kareem Abdul-Jabbar': 'Center of the Year', 'Wayman Tisdale': 'Freshman of the Year',
+}
+// (said bare after "the", as the voters and the beat writers do: "the Bednarik, Thorpe and Nagurski", "the Outland")
+const AWARD_BARE = new Set(["Davey O'Brien", 'Doak Walker', 'Biletnikoff', 'Mackey', 'John Mackey', 'Maxwell', 'Walter Camp', 'Bednarik',
+  'Chuck Bednarik', 'Nagurski', 'Bronko Nagurski', 'Outland', 'Ted Hendricks', 'Hendricks', 'Thorpe', 'Jim Thorpe', 'Butkus'])
+const AWARD_UP = Object.fromEntries(Object.entries(AWARD).map(([k, v]) => [k.toUpperCase(), v.toUpperCase()]))
+const AWARD_BARE_UP = new Set([...AWARD_BARE].map(k => k.toUpperCase()))
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// one name, or a list of them ("Bednarik and Lombardi Awards"), with Award / Trophy after it or "the" (or a bracket) before it
+const awardRule = (names, bare, the, sep, suffix) => {
+  const alt = Object.keys(names).sort((a, b) => b.length - a.length).map(esc).join('|'), one = new RegExp(alt, 'g')
+  return [new RegExp(`(${the}|\\()?\\b(${alt})((?:${sep}(?:${alt}))*)( (?:${suffix}))?\\b(?! [Tt]eams?\\b| TEAMS?\\b)`, 'g'),
+    (m, lead, first, rest, suffix, at, str) => {
+      // (bare, only a name the voters say bare, and not a club's or a team's name: "the Maxwell Club" stays)
+      if (!suffix && !(lead && !/^ [A-Z]/.test(str.slice(at + m.length)) && [first, ...rest.split(new RegExp(sep)).filter(Boolean)].every(n => bare.has(n)))) return m
+      // (the Lombardi Trophy is the pro champions': the rule for it is below)
+      if (/LOMBARDI/i.test(first + rest) && !/^ award/i.test(suffix ?? '')) return m
+      return (lead ?? '') + (first + rest).replace(one, n => names[n])
+    }, CLEAN_ONLY]
+}
 
 // (a disclaimer names the leagues to say who we're not: it keeps every name)
 export const DISCLAIMER = /affiliated|endorsed|trademark|licensed|n't connected to|not connected to|commercial relationship/i
@@ -45,12 +94,66 @@ export const TERM_MAP = [
   [/\bKOPA TROPHY\b/g, 'YOUNG PLAYER OF THE YEAR', CLEAN_ONLY],
   [/\bUEFA\b/g, 'European', CLEAN_ONLY],
   [/\bFIFA\b/g, (m, i, s) => (/[a-z]/.test(s) ? 'world' : 'WORLD'), CLEAN_ONLY],
+  // the cups, the second divisions and the other confederations' championships: "the 1987 FA Cup final" → "the 1987
+  // English Cup final", "the Euros, the Copa América or AFCON" → "the European Championship, the South American ..."
+  // (a league goes with "the": "went down to Serie B" → "went down to the Italian second division"; a title alone takes capitals)
+  // ("won three FA Cups" → "won three English Cups")
+  [new RegExp(`\\b(${CUP_RE})(s?)(?![\\w-])`, 'g'), (m, c, pl, at, str) => (str === m && CUP_THE.has(c) ? CUP[c].replace(/\b[a-z]/g, x => x.toUpperCase())
+    : (CUP_THE.has(c) && !/\b(?:the|a|an|The|A|An) $/.test(str.slice(0, at)) ? 'the ' : '') + CUP[c] + (pl && /Cup$/.test(CUP[c]) ? 's' : pl)), CLEAN_ONLY],
+  [new RegExp(`\\b(${CUP_RE.toUpperCase()})(?![\\w-])`, 'g'), (m, c) => CUP[Object.keys(CUP).find(k => k.toUpperCase() === c)].toUpperCase(), CLEAN_ONLY],
+  // the scoring titles named for a man or a paper's trophy (Marca's Pichichi and Zarra, kicker's cannon, the ESM's Golden
+  // Shoe): "the Pichichi" → "the scoring title", a card's title → "Top Scorer"
+  [/\bPichichi trophies\b/g, 'scoring titles', CLEAN_ONLY],
+  [/\b(?:([Tt]he) )?(?:Pichichi(?: Trophy)?|Torjägerkanone)\b/g, (m, the) => (the ? `${the} scoring title` : 'Top Scorer'), CLEAN_ONLY],
+  [/\b(?:PICHICHI|TORJÄGERKANONE)\b/g, 'TOP SCORER', CLEAN_ONLY],
+  [/\bZarra Trophy\b/g, "Spanish scorers' trophy", CLEAN_ONLY],
+  [/\b(?:European )?Golden Shoe\b/g, 'European scoring title', CLEAN_ONLY],
+  [/\b(?:EUROPEAN )?GOLDEN SHOE\b/g, 'EUROPEAN SCORING TITLE', CLEAN_ONLY],
+  // (the World Cup's best player: FIFA's award; the Golden Boot is the game's own word for any scoring title and stays)
+  [/\bGolden Balls?\b/g, m => (m.endsWith('s') ? 'Players of the Tournament' : 'Player of the Tournament'), CLEAN_ONLY],
+  [/\bGOLDEN BALLS?\b/g, m => (m.endsWith('S') ? 'PLAYERS OF THE TOURNAMENT' : 'PLAYER OF THE TOURNAMENT'), CLEAN_ONLY],
   // college football and basketball's marks
+  // the awards named for a man: "Bednarik and Lombardi Awards 2004" → "Defensive Player of the Year and Lineman of the
+  // Year 2004", "the Bednarik, Thorpe and Nagurski" → "the Defensive Player of the Year, Defensive Back of the Year and ..."
+  // (before the pro trophy's rule: the college Lombardi Award is a lineman's)
+  awardRule(AWARD, AWARD_BARE, '[Tt]he ', '(?:, (?:and )?|,? and )', '[Aa]wards?|[Tt]roph(?:y|ies)'),
+  awardRule(AWARD_UP, AWARD_BARE_UP, 'THE ', '(?:, (?:AND )?|,? AND )', 'AWARDS?|TROPH(?:Y|IES)'),
+  // the NCAA's tournament marks: Selection Sunday, the First Four, the NIT
+  [/\bNCAA Tournament\b/g, 'National Tournament', CLEAN_ONLY],
+  [/\bNCAA TOURNAMENT\b/g, 'NATIONAL TOURNAMENT', CLEAN_ONLY],
+  [/\bSelection Sunday\b/g, 'Selection Day', CLEAN_ONLY],
+  [/\bSELECTION SUNDAY\b/g, 'SELECTION DAY', CLEAN_ONLY],
+  [/\bFirst Four\b/g, 'Opening Round', CLEAN_ONLY],
+  [/\bFIRST (?:FOUR|4)\b(?![\w-])/g, m => (/4$/.test(m) ? 'OPENING RD' : 'OPENING ROUND'), CLEAN_ONLY],
+  [/\bFINAL 4\b(?![\w-])/g, 'SEMIFINAL', CLEAN_ONLY],
+  [/\bNIT \(National Invitation Tournament\)/g, 'Invitational', CLEAN_ONLY],
+  [/\bNational Invitation Tournament\b/g, 'postseason Invitational', CLEAN_ONLY],
+  [/\bNIT\b/g, (m, i, s) => (/[a-z]/.test(s) || s === 'NIT' ? 'Invitational' : 'INVITATIONAL'), CLEAN_ONLY],
+  // the early-season events that carry a sponsor's, a resort's or a charity's name
+  [/\bBattle 4 Atlantis\b/g, 'Bahamas Invitational', CLEAN_ONLY],
+  [/\bJimmy V Classic\b/g, 'New York Classic', CLEAN_ONLY],
+  [/\bCBS Sports Classic\b/g, 'Holiday Classic', CLEAN_ONLY],
+  [/\bPlayers Era Festival\b/g, 'Las Vegas Invitational', CLEAN_ONLY],
+  // the Senior Bowl (its own mark), the old conferences by their abbreviations as the others are
+  [/\bSenior Bowl\b/g, 'senior all-star game', CLEAN_ONLY],
+  [/\bPac-8\/10\b/g, 'P8/P10', CLEAN_ONLY],
+  [/\bPac-(8|10)\b|\bPAC-(8|10)\b/g, (m, a, b) => `P${a ?? b}`, CLEAN_ONLY],
+  [/\bBig (?:8|Eight)\b(?![\w-])|\bBIG (?:8|EIGHT)\b(?![\w-])/g, 'B8', CLEAN_ONLY],
+  // the pro teams' own marks: an era's trademarked nickname, the Packers' Lambeau Leap, a creator's game
+  [/ they called the Legion of Boom/g, '', CLEAN_ONLY],
+  [/\bin the Legion of Boom\b/g, "in Seattle's secondary", CLEAN_ONLY],
+  [/\bthe Legion of Boom\b/g, 'the Seattle secondary', CLEAN_ONLY],
+  [/, the Greatest Show on Turf,/g, '', CLEAN_ONLY],
+  [/\bthe Greatest Show on Turf\b/g, 'the record-setting offense', CLEAN_ONLY],
+  [/\bthe Lambeau Leap\b/g, 'the leap into the end-zone stands', CLEAN_ONLY],
+  [/\bLambeau Leap\b/g, 'end-zone leap', CLEAN_ONLY],
+  [/\bthe Sixers\b/g, 'Philadelphia', CLEAN_ONLY],
+  [/\bMadden creator\b/g, 'Football game creator', CLEAN_ONLY],
   [/\b(?:the )?College Football Playoff\b/g, m => (m.startsWith('the') ? 'the Playoff' : 'Playoff'), CLEAN_ONLY],
   [/\bCOLLEGE FOOTBALL PLAYOFF\b/g, 'PLAYOFF', CLEAN_ONLY],
   [/\bCFP\b/g, (m, i, s) => (/[a-z]/.test(s) ? 'Playoff' : 'PLAYOFF'), CLEAN_ONLY],
-  [/\bSweet (?:16|Sixteen)\b/g, 'regional semifinals', CLEAN_ONLY],
-  [/\bSWEET (?:16|SIXTEEN)\b/g, 'REGIONAL SEMIS', CLEAN_ONLY],
+  [/\bSweet (?:16|Sixteen)\b(?![\w-])/g, 'regional semifinals', CLEAN_ONLY],
+  [/\bSWEET (?:16|SIXTEEN)\b(?![\w-])/g, 'REGIONAL SEMIS', CLEAN_ONLY],
   [/\bElite (?:Eight|8)\b/g, 'regional final', CLEAN_ONLY],
   [/\bELITE (?:EIGHT|8)\b/g, 'REGIONAL FINAL', CLEAN_ONLY],
   // (an award named for him with its own title after it: "Naismith Defensive Player of the Year" keeps only the title)
@@ -61,7 +164,7 @@ export const TERM_MAP = [
   [/\bRose Bowl\b/g, "New Year's Day bowl", CLEAN_ONLY],
   // the other playoff bowls and the sponsors' bowls go by their cities; the sponsors' stadiums leave only the city
   // ("State Farm Stadium, Glendale, Ariz." → "Glendale, Ariz.")
-  [/\b(Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Duke['’]s Mayo|Xbox|GameAbove Sports|68 Ventures|Famous Idaho Potato|Pinstripe|Fenway) Bowl\b/g, (m, b) => BOWL_CITY[b.replace('’', "'")] + ' Bowl', CLEAN_ONLY],
+  [new RegExp(`\\b(${Object.keys(BOWL_CITY).sort((a, b) => b.length - a.length).map(b => esc(b).replace("'", "['’]")).join('|')}) Bowl\\b`, 'g'), (m, b) => BOWL_CITY[b.replace('’', "'")] + ' Bowl', CLEAN_ONLY],
   [/\b(?:State Farm Stadium|AT&T Stadium|Mercedes-Benz Stadium|Hard Rock Stadium|Caesars Superdome|Allegiant Stadium), /g, '', CLEAN_ONLY],
   // (the college arenas the rule below can't read: odd names, a city or state inside)
   [/(?:The Sandy and John Black Pavilion at Ole Miss|Memorial Gymnasium \(TN\)|The Barn by Blue Cross and Blue Shield of Minnesota|KFC Yum! Center|Moody Coliseum \(Dallas\)|CHI Health Center Omaha|Arena\-Auditorium|Michael J\. Hagan ['’]85 Arena|Credit Union 1 Arena), /g, '', CLEAN_ONLY],
@@ -124,7 +227,8 @@ export const TERM_MAP = [
   [/\bHeisman(?: Trophy)?(?: winners?)?\b/g, m => (/winners$/.test(m) ? 'Players of the Year' : 'Player of the Year')],
   [/\bHEISMAN(?: TROPHY)?\b/g, 'PLAYER OF THE YEAR'],
   [/\bLombardi Gold\b/g, 'Trophy Gold'],
-  [/\b(?:Vince )?Lombardi(?: Trophy)?\b/g, 'championship trophy'],
+  // (the trophy, not a man named Lombardi or the college lineman's award)
+  [/(?:\bVince |(?<![A-Z][a-z]+ )\b)Lombardi(?: Trophy)?\b(?! Awards?\b)/g, 'championship trophy'],
   [/\bLarry O'Brien(?: Trophy)?\b/g, 'championship trophy'],
   [/\bWorld Series\b/g, 'Championship Series'],
   [/\b(?:the )?(NFL|NBA|MLB) Draft\b/g, m => (m.startsWith('the') ? 'the Draft' : 'Draft')],

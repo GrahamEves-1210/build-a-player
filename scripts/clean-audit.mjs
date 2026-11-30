@@ -15,7 +15,8 @@
 //     lib/appTerms.js runs on every piece of text the page shows) would leave standing; any league mark or team name
 //     in the built HTML, manifest, sitemap or robots; a photo host (ESPN, FotMob, the leagues' own sites) in a URL.
 // Kept on purpose: the disclaimers ("not affiliated with ... the NFL, the NBA ..."), which termMap.js's DISCLAIMER
-// keeps whole, and the conferences' abbreviations (SEC, ACC: the owner, 11-25). Data keys the page never shows
+// keeps whole, and the conferences' abbreviations (SEC, ACC: the owner, 11-25; AFC and NFC the same way). The Golden Boot,
+// the European Cup and the Cup Winners' Cup are generic or historic names and stay. Data keys the page never shows
 // (espn ids, 'nfl' / 'nba' sport keys) are lower case or not words of their own and aren't checked.
 import { readdirSync, readFileSync, statSync, existsSync } from 'fs'
 import { join, relative } from 'path'
@@ -60,7 +61,7 @@ const PICTURE = /\.(png|webp|jpe?g|gif|svg|avif|ico|mp4|webm|mov)$/i
 
 // ── 3. words ───────────────────────────────────────────────────────────────────────────────────────────────
 // (SEC and ACC stay: the conferences go by their abbreviations in the clean build)
-export const MARK = /\b(NFL|NBA|NCAA|MLB|MLS|NHL|WNBA|FIFA|UEFA|NFLPA|NBPA|MLBPA|FIFPRO|National Football League|National Basketball Association|Major League Baseball|Premier League|Champions League|Europa League|World Cups?|Super Bowls?|Pro Bowl\w*|Heisman|March Madness|Final Four|Lombardi|Larry O'Brien|ESPN|Ballon d['’]Or|Bundesliga|La Liga|Serie A|Ligue 1|College Football Playoff|CFP|Sweet (?:16|Sixteen)|Elite Eight|Naismith|Rose Bowl|Big Ten|Pac-12|Big 12|Big East|Kopa Trophy|World Series|(?:Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Xbox) Bowl)\b/
+export const MARK = /\b(NFL|NBA|NCAA|MLB|MLS|NHL|WNBA|FIFA|UEFA|NFLPA|NBPA|MLBPA|FIFPRO|National Football League|National Basketball Association|Major League Baseball|Premier League|Champions League|Europa League|World Cups?|Super Bowls?|Pro Bowl\w*|Heisman|March Madness|Final Four|Lombardi|Larry O'Brien|ESPN|Ballon d['’]Or|Bundesliga|La Liga|Serie A|Ligue 1|College Football Playoff|CFP|Sweet (?:16|Sixteen)|Elite Eight|Naismith|Rose Bowl|Big Ten|Pac-12|Big 12|Big East|Kopa Trophy|World Series|(?:Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Xbox|Alamo|Gator|Holiday|Music City|Liberty|Senior) Bowl|SoFi|Gainbridge|State Farm Stadium|Mercedes-Benz Stadium|Caesars Superdome|(?:Outland|Nagurski|Bednarik|Thorpe|Biletnikoff|Doak Walker|Davey O'Brien|Mackey|Butkus|Hendricks|Maxwell|Walter Camp|Lott IMPACT|Cousy|Jerry West|Julius Erving|Karl Malone|Abdul-Jabbar|Wayman Tisdale) (?:Award|Trophy)|Selection Sunday|First Four|NIT|National Invitation Tournament|Battle 4 Atlantis|Jimmy V Classic|CBS Sports|Madden|Pac-(?:8|10)|FA Cup|Copa del Rey|Coppa Italia|DFB-Pokal|Coupe de France|Copa Am[eé]rica|AFCON|Africa Cup of Nations|Asian Cup|Gold Cup|Golden Ball|Golden Shoe|Pichichi|Zarra Trophy|Serie B|Ligue 2|Eredivisie|Legion of Boom|Lambeau Leap)\b/
 const PHOTO_HOST = /https?:\/\/[a-z0-9.-]*\b(espncdn\.com|espn\.com|fotmob\.com|nfl\.com|nba\.com|ncaa\.com|mlb\.com|mlbstatic\.com|cbssports\.com|sports-reference\.com|wikimedia\.org|wikipedia\.org)/i
 const LITERAL = /"((?:[^"\\\n]|\\.){2,20000})"|'((?:[^'\\\n]|\\.){2,20000})'|`((?:[^`\\]|\\.){2,20000})`/g
 const near = (s, i, n = 0) => s.slice(Math.max(0, i - 60), i + n + 60).replace(/\s+/g, ' ')
@@ -102,6 +103,8 @@ export function auditDist(dist = 'dist', { strict = false, quiet = false } = {})
       for (const m of src.matchAll(LITERAL)) {
         const s = m[1] ?? m[2] ?? m[3]
         if (!MARK.test(s) || DISCLAIMER.test(s)) continue
+        // (not a string: the code between two quotes, termMap.js's own rules among it)
+        if (/\[\/\\b|\/g,/.test(s)) continue
         const left = cleanTerms(s)
         const hit = left.match(MARK)
         if (!hit) continue
