@@ -4528,7 +4528,7 @@ html.is-android .ag-glass { background: color-mix(in srgb, var(--ag-panel) 70%, 
 html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 /* Career, basketball: the model keeps the build screen's sizing (so the jersey and
    the face stay on the figure); on narrow screens the whole stack shrinks together */
-@media (max-width: 899px) { .cr-model--bucket { height: 340px; } .cr-model--bucket .sil-wrap { transform: scale(.76); transform-origin: 50% 36%; } }
+.cr-model--bucket { height: 340px; } .cr-model--bucket .sil-wrap { transform: scale(.76); transform-origin: 50% 36%; }
 
 /* Combine: QB accuracy, throwing to receivers on routes (positions in cqw of the field) */
 
@@ -9065,12 +9065,6 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-pl-col .cr-devnote { min-height: 44px; padding: 8px 14px; line-height: 1.35; }
 .cr-pl-col .cr-devnote > svg { flex: none; }
 .cr-pl-col .cr-why { margin: 0; }
-@media (min-width: 900px) {
-  .cr-model-wrap { grid-template-columns: 340px minmax(0, 1fr); align-items: stretch; }
-  .cr-model-wrap > .cr-model { grid-column: 1; grid-row: 1; height: auto; min-height: 440px; }
-  .cr-model-wrap > .cr-pl-col { grid-column: 2; grid-row: 1; }
-  .cr-model-wrap > .cr-model .cr-model-ovr { top: 14px; bottom: auto; left: 16px; }   /* (in sight beside the points and the first traits) */
-}
 /* intro (the save list): the steps as one numbered list, not four cards */
 .cr-intro-hero { border: 0; background: var(--bap-s1); box-shadow: inset 3px 0 0 var(--bap-gold), inset 0 0 0 1px var(--bap-hair); }
 .cr-intro-kicker { color: var(--bap-gold); }
@@ -9137,11 +9131,3 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--bap-accent-ink); }
 .cr-tab-live { width: 7px; height: 7px; border-radius: 50%; background: var(--bap-accent); flex: none; }
 .cr-tabs > button.cr-tab-season.is-on .cr-tab-live { background: var(--bap-on-accent); }
-/* Career PLAYER tab on a computer: the figure card is one size for every sport (owner 11-30: the DB ran huge with a
-   long trait list, the basketball T-pose sat tiny): a fixed height that stays in view, not stretched to the column,
-   and the wide T-pose scaled up to stand as tall as the football figures */
-@media (min-width: 900px) {
-  .cr-model-wrap { align-items: start !important; }
-  .cr-model-wrap > .cr-model { height: 540px !important; min-height: 0 !important; position: sticky; top: 12px; }
-  .cr-model-wrap > .cr-model.cr-model--bucket .sil-wrap { transform: scale(.94); transform-origin: 50% 46%; }
-}
