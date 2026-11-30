@@ -24,7 +24,7 @@ export function ShareSeasonButton({ card, className = '', what = 'season' }) {
   if (!card) return null
   return (
     <>
-      <button type="button" className={`ag-btn ss-btn ${className}`} onClick={() => { sfx('tap'); haptic('light'); setOpen(true) }}>
+      <button type="button" className={`bap-btn bap-btn--primary bap-btn--lg ss-btn ${className}`} onClick={() => { sfx('tap'); haptic('light'); setOpen(true) }}>
         <ShareIco /> SHARE {what.toUpperCase()}
       </button>
       {open && <SeasonShareSheet card={card} what={what} onClose={() => setOpen(false)} />}
@@ -95,13 +95,13 @@ export function SeasonShareSheet({ card, onClose, what = 'season' }) {
         </div>
         <div className="ss-actions">
           {canShare && (
-            <button type="button" className="ag-btn ss-go" onClick={() => go(false)} disabled={!img || busy}>
+            <button type="button" className="bap-btn bap-btn--primary bap-btn--lg ss-go" onClick={() => go(false)} disabled={!img || busy}>
               <ShareIco /> {busy ? 'OPENING…' : 'SHARE'}
             </button>
           )}
           {/* the app's share sheet has Save Image; the website downloads it */}
           {!IS_APP && (
-            <button type="button" className={`ag-btn ${canShare ? 'ag-btn--ghost' : ''} ss-go`} onClick={() => go(true)} disabled={!img || busy}>
+            <button type="button" className={`bap-btn bap-btn--lg ${canShare ? '' : 'bap-btn--primary'} ss-go`} onClick={() => go(true)} disabled={!img || busy}>
               SAVE IMAGE
             </button>
           )}

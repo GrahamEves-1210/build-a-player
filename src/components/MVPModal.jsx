@@ -165,7 +165,7 @@ export default function MVPModal({ result, mvpResult, onDismiss, toSuperBowl = f
             <OLAllProReveal mvpResult={mvpResult} userPhoto={userPhoto} userName={userName} />
           ) : userWins ? (
             <>
-              <div className="sk-award-win">
+              <div className="sk-award-win is-his">
                 <img src="/mvp.png" alt="" className="sk-award-trophy" draggable={false} />
                 <div className="sk-award-winner">
                   <span className="sk-award-sub">{unanimous ? unanimousLbl : regularLbl}</span>

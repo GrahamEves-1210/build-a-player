@@ -691,7 +691,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
   return (
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
-      <ActionBar><PrimaryButton onClick={onNext}>Tip off the season</PrimaryButton></ActionBar>
+      <ActionBar><PrimaryButton onClick={onNext} data-whistle>Tip off the season</PrimaryButton></ActionBar>
       {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
     </>}>
       <div className="sk-phone">{plate}</div>
