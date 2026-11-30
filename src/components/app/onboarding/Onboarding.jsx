@@ -43,7 +43,7 @@ const BEATS = [
     body: "Today's rosters and the all-time greats, rated trait by trait." },
   { id: 'spin', bg: 'SPIN', eyebrow: 'STEP 1 · THE SPIN', lines: [['SPIN', 'FOR'], [{ t: 'A', a: 1 }, { t: 'STAR', a: 1 }]],
     body: 'First a team, then a player off its roster. Some spins land Mahomes. Some land the backup.' },
-  { id: 'draft', bg: 'DRAFT', eyebrow: 'STEP 2 · THE DRAFT', lines: [['TAKE', 'HIS'], [{ t: 'BEST', a: 1 }, { t: 'TRAIT', a: 1 }]],
+  { id: 'draft', bg: 'DRAFT', eyebrow: 'STEP 2 · THE DRAFT', lines: [['TAKE', 'THE'], [{ t: 'BEST', a: 1 }, { t: 'TRAIT', a: 1 }]],
     body: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
   { id: 'play', bg: 'PLAY', eyebrow: 'STEP 3 · THE SEASON', lines: [['PLAY', 'IT'], [{ t: 'OUT', a: 1 }]],
     body: 'The ratings play the games. Win the title, or go back and build a better one.' },

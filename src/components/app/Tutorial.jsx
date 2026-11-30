@@ -277,11 +277,11 @@ function tourSteps(sport) {
   return [
     // the first page: no spotlight yet, just the game in a sentence
     { id: 'welcome', sel: [], center: true, title: 'Welcome to Build-A-Player',
-      text: `Real ${SOCCER_LIVE ? 'football, basketball and soccer' : 'football and basketball'} stars, one trait from each, one player built from all of them. Then the season decides how good he is.` },
+      text: `Real ${SOCCER_LIVE ? 'football, basketball and soccer' : 'football and basketball'} stars, one trait from each, one player built from all of them. Then the season decides how good the build is.` },
     { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'The sports', text: 'Each sport has its own modes, leaderboards and records. Switch here any time.' },
     { id: 'pos', sel: ['.ag-positions'], title: 'The position', text: nba ? 'Guard (PG, SG, SF) or Big (PF, C), each with its own traits.' : 'QB, RB, WR, TE or DB, each with its own traits and its own leaderboard.' },
-    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a team, then a player off its roster, and take one trait from him. Fill every slot, then play a season. Current is today's rosters; All-Time is the legends.` },
-    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One player from the combine and the draft through his contracts, season after season, to his legacy.' },
+    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a team, then a player off its roster, and take one trait. Fill every slot, then play a season. Current is today's rosters; All-Time is the legends.` },
+    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One player from the combine and the draft through contracts and seasons, all the way to a legacy.' },
     { id: 'auction', sel: ['.ag-way--auction'], title: 'Trait Auction', text: 'Two or three players online, $20 each. Bid on traits one slot at a time; the best build takes the room.' },
     { id: 'blacktop', sel: ['.ag-way--blacktop'], title: 'Blacktop', text: 'Live games online: 1v1, 2v2 or 3v3.' },
     { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A few builds on one real team, a season together, then run it back.' },
@@ -295,11 +295,11 @@ function tourSteps(sport) {
 function soccerTour() {
   return [
     { id: 'welcome', sel: [], center: true, title: 'Welcome to Build-A-Player',
-      text: `Real strikers, one trait from each, one No. 9 built from all of them. Then the season decides how good he is.` },
+      text: `Real strikers, one trait from each, one No. 9 built from all of them. Then the season decides how good the build is.` },
     { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'The sports', text: 'Each sport has its own modes, leaderboards and records. Switch here any time.' },
     { id: 'pos', sel: ['.ag-positions'], title: 'The striker', text: 'Every build is a No. 9: pace, finishing, shot power, dribbling, passing, positioning, heading, size and composure.' },
-    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a club, then a player off its squad, and take one trait from him. Fill every slot, then play. Current is today's Champions League clubs; All-Time is the World Cup's legends.` },
-    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One striker from the academy through his first contract, loans and transfers, season after season, to his legacy.' },
+    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a club, then a player off its squad, and take one trait. Fill every slot, then play. Current is today's Champions League clubs; All-Time is the World Cup's legends.` },
+    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One striker from the academy through a first contract, loans and transfers, all the way to a legacy.' },
     { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A front line in one real club or nation, a season together, then run it back.' },
     { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: 'Salary Cap: a daily puzzle, the best striker the budget can buy.' },
     { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
@@ -406,11 +406,11 @@ const COPY = sport => {
   const fc = sport === 'soccer'
   return {
     spin: { n: 1, title: 'Spin', text: fc ? 'A club first, then a player off its squad.' : 'A team first, then a player off its roster.', dim: true },
-    pick: { n: 2, title: 'Take one trait', text: 'He fills one slot. Take the trait the build needs most.', dim: true },
+    pick: { n: 2, title: 'Take one trait', text: 'Each player fills one slot. Take the trait the build needs most.', dim: true },
     more: { n: 2, title: 'Next slot', text: 'Spin again and keep drafting until every slot is filled.' },
-    sim: { n: 3, title: 'Build complete', text: 'Take him into a full season.', dim: true },
-    team: { n: 3, title: fc ? 'Pick a club' : 'Pick a team', text: fc ? 'Spin for one or choose it. He plays the Champions League there.' : 'Spin for one or choose it. He plays the season there.', above: true },
-    season: { n: 4, title: 'The season', text: fc ? 'His grades set the overall, and the overall plays the matches. Tap through the league phase, the knockouts and the awards, then build a better one.' : 'His grades set the overall, and the overall plays the games. Tap through the record, the playoffs and the awards, then build a better one.', end: true },
+    sim: { n: 3, title: 'Build complete', text: 'Take the build into a full season.', dim: true },
+    team: { n: 3, title: fc ? 'Pick a club' : 'Pick a team', text: fc ? 'Spin for one or choose it. The build plays the Champions League there.' : 'Spin for one or choose it. The build plays the season there.', above: true },
+    season: { n: 4, title: 'The season', text: fc ? 'The grades set the overall, and the overall plays the matches. Tap through the league phase, the knockouts and the awards, then build a better one.' : 'The grades set the overall, and the overall plays the games. Tap through the record, the playoffs and the awards, then build a better one.', end: true },
   }
 }
 
