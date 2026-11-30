@@ -86,20 +86,31 @@
 .ob-next:focus-visible, .ob-skip:focus-visible, .ob-sport:focus-visible, .ob-reels:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ── 1. cold open ────────────────────────────────────────────────────────────────────────────────────────────── */
-.ob-open { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; padding-top: 4%; }
+.ob-open { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; padding-top: 2%; }
 .ob-mark { position: relative; width: min(66vw, 300px); aspect-ratio: 800 / 345; }
+.ob-mark-in { position: absolute; inset: 0; display: block; z-index: 1; will-change: transform; }
 .ob-mark-half { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; will-change: transform; }
 .ob-mark-half--l { clip-path: inset(0 51.25% 0 0); }
 .ob-mark-half--r { clip-path: inset(0 0 0 48.75%); }
 .ob-mark-rule { position: absolute; left: 6%; right: 6%; bottom: -12px; height: 3px; background: var(--ob-accent); transform-origin: center; transform: skewX(-20deg); }
+/* the broadcast wipe: a flat accent slab, skewed, crossing once behind the mark (clipped to a band across it) */
+.ob-wipe-clip { position: absolute; left: -40vw; right: -40vw; top: 14%; bottom: 14%; overflow: hidden; pointer-events: none; z-index: 0; }
+.ob-wipe { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; background: var(--ob-accent); transform: skewX(-24deg); will-change: transform; }
+.ob-wipe::after { content: ''; position: absolute; top: 0; bottom: 0; right: -22%; width: 9%; background: var(--ob-accent); opacity: .5; }
 .ob-wordmark { width: min(78vw, 340px); height: auto; margin-top: 8px; }
-.ob-hand { display: flex; justify-content: center; align-items: flex-start; margin-top: 14px; padding: 0 10px; }
-.ob-hand-card { position: relative; display: flex; flex-direction: column; align-items: center; width: 66px; margin: 0 -1px; transform-origin: 50% 120%; will-change: transform; }
-.ob-hand-card img { width: 78px; height: 78px; object-fit: contain; }
-.ob-hand-card b { font-family: var(--ob-label); font-weight: 400; font-size: 13px; letter-spacing: 1.6px; color: var(--ob-t3); white-space: nowrap; margin-top: -2px; }
-.ob-hand-card.is-mid { z-index: 1; width: 84px; }
-.ob-hand-card.is-mid img { width: 94px; height: 94px; }
-.ob-hand-card.is-mid b { color: #fff; }
+/* the hand: Mahomes in front, the inner pair a step back, the outer pair in the dark */
+.ob-hand { display: flex; justify-content: center; align-items: flex-start; margin-top: 10px; padding: 0 6px; }
+.ob-hand-card { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0 -6px; transform-origin: 50% 130%; will-change: transform; }
+.ob-hand-card img { object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.ob-hand-card b { font-family: var(--ob-label); font-weight: 400; font-size: 13px; letter-spacing: 1.6px; color: var(--ob-t3); white-space: nowrap; margin-top: -4px; }
+.ob-hand-card--d0 { width: 118px; }
+.ob-hand-card--d0 img { width: 132px; height: 132px; }
+.ob-hand-card--d0 b { color: #fff; font-size: 16px; letter-spacing: 2px; border-bottom: 3px solid var(--ob-accent); padding-bottom: 1px; }
+.ob-hand-card--d1 { width: 84px; }
+.ob-hand-card--d1 img { width: 96px; height: 96px; filter: brightness(.82) drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.ob-hand-card--d2 { width: 70px; }
+.ob-hand-card--d2 img { width: 80px; height: 80px; filter: brightness(.62) drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+.ob-hand-card--d2 b { color: rgba(255,255,255,.42); }
 
 /* ── 2. spin ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 .ob-spin { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; padding: 0 16px; }
@@ -118,12 +129,14 @@
 .ob-reel-pay { position: absolute; left: 6px; right: 6px; top: 50%; height: 132px; transform: translateY(-50%); border: 2px solid var(--ob-line-hi); border-radius: 8px; pointer-events: none; transition: border-color .25s; }
 .ob-reel::before, .ob-reel::after { content: ''; position: absolute; left: 0; right: 0; height: calc(50% - 66px); background: rgba(7,11,10,.62); z-index: 1; pointer-events: none; }
 .ob-reel::before { top: 0; } .ob-reel::after { bottom: 0; }
-.ob-reel.is-landed .ob-reel-pay { border-color: var(--ob-accent); }
-.ob-landed { min-height: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.ob-landed-in { display: flex; flex-direction: column; align-items: center; }
-.ob-landed-meta { font-family: var(--ob-label); font-size: 15px; letter-spacing: 2.4px; color: var(--ob-accent); }
-.ob-landed-name { font-family: var(--ob-display); font-size: 38px; line-height: 1.02; letter-spacing: .5px; }
-.ob-landed-hint { font-family: var(--ob-label); font-size: 13px; letter-spacing: 2.4px; color: var(--ob-t3); }
+.ob-reel.is-landed .ob-reel-pay { border-color: var(--ob-accent); border-width: 3px; animation: ob-hit .38s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes ob-hit { from { transform: translateY(-50%) scale(1.07); } to { transform: translateY(-50%) scale(1); } }
+/* his name on a lower third: the accent tag, then the name on a flat plate with an accent edge */
+.ob-landed { min-height: 104px; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ob-third { display: flex; flex-direction: column; align-items: flex-start; }
+.ob-third-tag { position: relative; z-index: 1; font-family: var(--ob-label); font-size: 15px; letter-spacing: 2.4px; line-height: 1; padding: 5px 10px 4px; background: var(--ob-accent); color: var(--ob-on); margin-left: 10px; }
+.ob-third-name { display: block; font-family: var(--ob-display); font-size: 36px; line-height: 1; letter-spacing: .5px; padding: 8px 16px 7px 14px; background: #fff; color: #0a0f0d; border-left: 6px solid var(--ob-accent); white-space: nowrap; }
+.ob-landed-hint { font-family: var(--ob-label); font-size: 13px; letter-spacing: 2.4px; color: var(--ob-t3); padding-left: 2px; }
 
 /* ── 3. draft ────────────────────────────────────────────────────────────────────────────────────────────────── */
 .ob-draft { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 4px 16px 10px; gap: 8px; }
@@ -152,6 +165,8 @@
 .ob-plate-num span { font-family: var(--ob-display); font-size: 32px; line-height: .95; font-variant-numeric: tabular-nums; }
 .ob-plate-num small { font-family: var(--ob-label); font-size: 13px; letter-spacing: 2.2px; color: var(--ob-t3); line-height: 1; margin-top: 2px; }
 .ob-plate.is-done .ob-plate-num span { color: #fbbf24; }
+.ob-plate { transition: border-color .3s ease; }
+.ob-plate.is-done { border-color: rgba(251,191,36,.6); }
 .ob-plate-id { display: flex; flex-direction: column; min-width: 0; padding-left: 14px; border-left: 1px solid var(--ob-rule); }
 .ob-plate-eyebrow { font-family: var(--ob-label); font-size: 14px; letter-spacing: 2.6px; color: var(--ob-t3); }
 .ob-plate-title { font-family: var(--ob-display); font-size: 24px; line-height: 1.05; letter-spacing: .4px; white-space: nowrap; }
@@ -162,7 +177,8 @@
 /* ── 4. play ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 .ob-play { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 6px 16px 10px; }
 .ob-deck { display: flex; flex-direction: column; gap: 7px; transition: transform .55s cubic-bezier(.16, 1, .3, 1), opacity .55s; transform-origin: top center; }
-.ob-play--p2 .ob-deck, .ob-play--p3 .ob-deck { opacity: .7; transform: scale(.97); }
+.ob-play--p2 .ob-deck { opacity: .7; transform: scale(.97); }
+.ob-play--p3 .ob-deck { opacity: .38; transform: scale(.94) translateY(-6px); }
 .ob-mode {
   position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px;
   min-height: 64px; padding: 9px 16px 8px 22px; border-radius: 5px; overflow: hidden;
@@ -181,8 +197,9 @@
   position: relative; display: flex; align-items: center; gap: 14px;
   padding: 12px 16px 12px 8px; border-radius: 5px; background: var(--ob-s1); border: 1px solid var(--ob-rule);
 }
-.ob-play--p3 .ob-result { border-color: rgba(247,207,85,.55); }
-.ob-trophy { width: 84px; height: 112px; object-fit: contain; flex: 0 0 auto; }
+.ob-result { transition: border-color .3s ease, transform .45s cubic-bezier(.16, 1, .3, 1); }
+.ob-play--p3 .ob-result { border-color: rgba(247,207,85,.7); transform: scale(1.03); }
+.ob-trophy { width: 100px; height: 136px; margin: -26px 0 -6px; object-fit: contain; flex: 0 0 auto; filter: drop-shadow(0 10px 12px rgba(0,0,0,.55)); }
 .ob-result-copy { display: flex; flex-direction: column; min-width: 0; }
 .ob-result-lbl { font-family: var(--ob-label); font-size: 14px; letter-spacing: 2.6px; color: var(--ob-t3); }
 .ob-record { font-family: var(--ob-display); font-size: 52px; line-height: .95; font-variant-numeric: tabular-nums; display: flex; gap: 4px; }
@@ -215,6 +232,16 @@
 .ob-sport--soccer { --ob-sp: #f2f2ee; --ob-sp-on: #0b0c0e; }
 .ob-sport.is-on { background: var(--ob-sp); border-color: var(--ob-sp); color: var(--ob-sp-on) !important; }
 .ob-sport.is-on .ob-sport-txt small { color: var(--ob-sp-on); opacity: .75; }
+/* ── the finish: the sport's colour wipes up over everything, the player's name on it ─────────────────────── */
+.ob-finish { position: absolute; inset: -6% 0; z-index: 10; background: var(--ob-accent); color: var(--ob-on); display: flex; align-items: center; justify-content: center; transform-origin: center; will-change: transform; }
+.ob-finish::before { content: ''; position: absolute; left: 0; right: 0; top: -40px; height: 80px; background: var(--ob-accent); transform: skewY(-6deg); }
+.ob-finish-in { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; max-width: 560px; padding: 0 24px; }
+.ob-finish-ball { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ob-on); color: var(--ob-accent); margin-bottom: 12px; }
+.ob-finish-in::after { content: ''; display: block; width: 72px; height: 6px; margin-top: 14px; background: var(--ob-on); transform: skewX(-20deg); }
+.ob-finish-mask { display: block; overflow: hidden; padding-bottom: .04em; }
+.ob-finish-name { display: block; font-family: var(--ob-display); font-weight: 400; font-size: clamp(30px, 9vw, 40px); line-height: 1; letter-spacing: .5px; }
+.ob-finish-line { display: block; font-family: var(--ob-display); font-weight: 400; font-size: clamp(46px, 14.5vw, 66px); line-height: .98; letter-spacing: .5px; }
+
 /* shorter phones: everything a size down so the beat, the line and the key all fit */
 @media (max-height: 740px) {
   .ob-h1 { font-size: clamp(34px, 10.4vw, 44px); }
@@ -227,7 +254,11 @@
   .ob-trophy { width: 66px; height: 88px; }
   .ob-record { font-size: 44px; }
   .ob-next { min-height: 54px; }
-  .ob-hand-card img { width: 62px; height: 62px; }
-  .ob-hand-card.is-mid img { width: 76px; height: 76px; }
+  .ob-hand-card--d0 img { width: 104px; height: 104px; }
+  .ob-hand-card--d1 img { width: 78px; height: 78px; }
+  .ob-hand-card--d2 img { width: 64px; height: 64px; }
+  .ob-hand-card--d0 { width: 96px; } .ob-hand-card--d1 { width: 70px; } .ob-hand-card--d2 { width: 58px; }
+  .ob-third-name { font-size: 30px; }
+  .ob-trophy { margin-top: -14px; }
   .ob-mark { width: min(56vw, 250px); }
 }

@@ -6,38 +6,49 @@ import { sfx, haptic } from '../../../lib/juice'
 import { track } from '../../../lib/track'
 import { playerArt, teamArt } from '../../../lib/appArt'
 import { currentSport } from '../../../lib/sportSwitch'
+import { supabase } from '../../../lib/supabase'
+import { getUsername } from '../../../lib/discord'
 import { SPORTS, switchSport } from '../AppHome'
 import { BallFootball, BallBasketball, BallSoccer } from '../balls'
+import QuitConfirm from '../QuitConfirm'
 import { ONBOARD_STEP_KEY, markOnboarded } from './gate'
 import './onboarding.css'
 
 // The app's first-launch onboarding (owner 11-30: "full-screen onboarding for the first time visiting"; gate.jsx
 // decides who sees it). Five beats, one screen each, NEXT or a swipe between them, SKIP at any point:
-//   1. Cold open: the BAP mark's two halves meet on the split A, the wordmark wipes on, the line.
-//   2. Spin: a team reel and a QB reel land on a real player (his jersey, as the app shows every player).
-//   3. Draft: three of his traits fly onto the build figure's slot cards; the OVR ring fills and counts up.
-//   4. Play: the ways to play come in as a deck, the season record counts up, the title, one burst of paper.
-//   5. Sport: football / basketball / soccer; START YOUR FIRST BUILD switches to it and starts the guided game.
-// Motion: transforms and opacity only, one-shot (everything settles; no loops), small moving areas, no full-screen
-// spin, zoom or shake. Reduce Motion: the beats fade, every number and reel shows where it lands.
+//   1. Cold open: the BAP mark's two halves meet on the split A behind a broadcast wipe, the wordmark wipes on, and
+//      a hand of stars is dealt in, the middle one in front.
+//   2. Spin: a team reel and a QB reel land on a real player (his jersey, as the app shows every player); his name
+//      comes up on a lower third.
+//   3. Draft: three of his traits fly onto the build figure's slot cards; the OVR ring fills and counts up; the
+//      build's plate carries the player's name (username, or Guest).
+//   4. Play: the ways to play come in as a deck, the season record counts up, the trophy, one burst of paper.
+//   5. Sport: football / basketball / soccer; START YOUR FIRST BUILD wipes the screen in the sport's colour with the
+//      player's name ON THE CLOCK, switches to that sport and starts the guided game underneath.
+// SKIP, Escape, and Back on the first beat ask first (QuitConfirm); Back on a later beat goes back a beat. A closed
+// app comes back on the beat it was on (ONBOARD_STEP_KEY).
+// Motion: transforms, opacity and clip only, one-shot (everything settles; no loops), no full-screen spin, zoom or
+// shake. Reduce Motion: the beats fade, every number and reel shows where it lands, no wipes.
 
 const SAFE_MARK = '/bap-mark.webp'
 const WORDMARK = '/wordmark/nfl-m.webp'
 const FIGURE = '/qb-silhouette.webp'
 const SUITED = '/modes/clean/fig-qb.webp'   // the same figure in a uniform with no team marks (Home's clean-build art)
-const TROPHY = '/trophy.webp'
+const TROPHY = '/trophy.webp'               // (the clean build draws its own cup in its place: lib/appArt.js)
 
+// each beat says one new thing: what the game is, the spin, the draft, the season, the sport
+// (the cold open's eyebrow is the live sports, filled in by the screen)
 const BEATS = [
-  { id: 'open', bg: 'BUILD', eyebrow: 'WELCOME', lines: [['BUILD', 'A', 'PLAYER'], ['FROM', { t: 'REAL', a: 1 }, { t: 'STARS', a: 1 }]],
-    body: 'Every spin lands on a real star. Take his best trait and build a player nobody else has.' },
-  { id: 'spin', bg: 'SPIN', eyebrow: 'STEP 1 · SPIN', lines: [['SPIN', 'A'], [{ t: 'REAL', a: 1 }, { t: 'STAR', a: 1 }]],
-    body: 'A real team, then a real player off its roster. Every spin is a new draw.' },
-  { id: 'draft', bg: 'DRAFT', eyebrow: 'STEP 2 · DRAFT', lines: [['TAKE', 'ONE'], [{ t: 'TRAIT', a: 1 }]],
-    body: "Mahomes' arm, Lamar's legs, Allen's frame. Fill every slot and the overall comes in." },
-  { id: 'play', bg: 'PLAY', eyebrow: 'STEP 3 · PLAY', lines: [['PLAY', 'IT'], [{ t: 'OUT', a: 1 }]],
-    body: 'Simulate a season, run a career from draft day, take Blacktop online or run a franchise.' },
-  { id: 'sport', bg: 'SPORT', eyebrow: 'LAST STEP', lines: [['PICK', 'YOUR'], [{ t: 'SPORT', a: 1 }]],
-    body: 'Switch any time from the top of Home.' },
+  { id: 'open', bg: 'BUILD', eyebrow: null, lines: [['REAL', 'STARS.'], [{ t: 'ONE', a: 1 }, { t: 'PLAYER.', a: 1 }]],
+    body: "Today's rosters and the all-time greats, rated trait by trait." },
+  { id: 'spin', bg: 'SPIN', eyebrow: 'STEP 1 · THE SPIN', lines: [['SPIN', 'FOR'], [{ t: 'A', a: 1 }, { t: 'STAR', a: 1 }]],
+    body: 'First a team, then a player off its roster. Some spins land Mahomes. Some land the backup.' },
+  { id: 'draft', bg: 'DRAFT', eyebrow: 'STEP 2 · THE DRAFT', lines: [['TAKE', 'HIS'], [{ t: 'BEST', a: 1 }, { t: 'TRAIT', a: 1 }]],
+    body: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
+  { id: 'play', bg: 'PLAY', eyebrow: 'STEP 3 · THE SEASON', lines: [['PLAY', 'IT'], [{ t: 'OUT', a: 1 }]],
+    body: 'The ratings play the games. Win the title, or go back and build a better one.' },
+  { id: 'sport', bg: 'SPORT', eyebrow: 'LAST STEP', lines: [['PICK', 'A'], [{ t: 'SPORT', a: 1 }]],
+    body: 'Each sport has its own rosters, modes and leaderboards. Switch any time from Home.' },
 ]
 
 // ── players (ids are the game's own headshot keys; the app draws each as his jersey: lib/appArt.js) ──────────────
@@ -57,17 +68,20 @@ const SPORT_STARS = {
 }
 const SPORT_LINE = { nfl: 'QB · RB · WR · TE · OL · DEF', bucket: 'GUARDS · BIGS', soccer: 'STRIKERS · THE NO. 9' }
 const SPORT_BALL = { nfl: BallFootball, bucket: BallBasketball, soccer: BallSoccer }
+// the finish card's line: the draft's for football and basketball, the whistle's for soccer
+const FINISH_LINE = { nfl: 'IS ON THE CLOCK', bucket: 'IS ON THE CLOCK', soccer: 'TAKES THE KICKOFF' }
 
 const art = (key, variant = 'bare') => { try { return playerArt(key, key.split('/')[0], variant) } catch { return '' } }
 const badge = team => { try { return teamArt('', team) } catch { return '' } }
-// the cold open's hand of stars (soccer's only while soccer is live)
+// the cold open's hand of stars (soccer's only while soccer is live; Edwards keeps the hand at five without him)
 const STARS = [
   { key: 'nba/3975', n: 'CURRY' },
   { key: 'espn_4262921', n: 'JEFFERSON' },
   { key: '4046', n: 'MAHOMES', mid: 1 },
-  { key: 'nba/5104157', n: 'WEMBANYAMA' },
+  { key: 'nba/3945274', n: 'DONCIC' },
   { key: 'soccer/fmr-737066', n: 'HAALAND', soccer: 1 },
 ]
+const STAR_NO_SOCCER = { key: 'nba/4594268', n: 'EDWARDS' }
 
 const readStep = () => { try { const n = +localStorage.getItem(ONBOARD_STEP_KEY); return n > 0 && n < BEATS.length ? n : 0 } catch { return 0 } }
 const saveStep = i => { try { localStorage.setItem(ONBOARD_STEP_KEY, String(i)) } catch {} }
@@ -119,11 +133,11 @@ function Headline({ lines, delay = 0, reduce }) {
   )
 }
 
-function Copy({ beat, delay, reduce }) {
+function Copy({ beat, eyebrow, delay, reduce }) {
   return (
     <div className="ob-copy">
       <motion.div className="ob-eyebrow" initial={{ opacity: 0, x: reduce ? 0 : -14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, delay, ease: EASE_OUT }}>
-        <i aria-hidden="true" />{beat.eyebrow}
+        <i aria-hidden="true" />{eyebrow ?? beat.eyebrow}
       </motion.div>
       <Headline lines={beat.lines} delay={delay + 0.05} reduce={reduce} />
       <motion.p className="ob-body" initial={{ opacity: 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: delay + 0.32, ease: EASE_OUT }}>
@@ -136,31 +150,44 @@ function Copy({ beat, delay, reduce }) {
 // ── 1. Cold open ─────────────────────────────────────────────────────────────────────────────────────────────────
 function ColdOpen({ ready, reduce, stars }) {
   const [locked, setLocked] = useState(reduce)
-  useTimeline(ready && !reduce, () => [[760, () => { setLocked(true); sfx('lock'); haptic('heavy') }]])
+  useTimeline(ready && !reduce, () => [
+    [760, () => { setLocked(true); sfx('lock'); haptic('heavy') }],
+    [1150, () => sfx('flip')],
+  ])
   const half = (side) => (
     <motion.img src={SAFE_MARK} alt="" draggable={false} className={`ob-mark-half ob-mark-half--${side}`}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, x: side === 'l' ? -84 : 84 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, x: side === 'l' ? -110 : 110 }}
       animate={ready ? { opacity: 1, x: 0 } : undefined}
-      transition={{ duration: reduce ? 0.4 : 0.62, delay: 0.14, ease: [0.2, 0.9, 0.25, 1] }} />
+      transition={{ duration: reduce ? 0.4 : 0.62, delay: 0.14, ease: [0.7, 0, 0.2, 1], opacity: { duration: 0.25, delay: 0.14 } }} />
   )
   return (
     <div className="ob-open">
-      <div className={`ob-mark${locked ? ' is-locked' : ''}`} role="img" aria-label="Build-A-Player">
-        {half('l')}{half('r')}
+      <div className="ob-mark" role="img" aria-label="Build-A-Player">
+        {/* the broadcast wipe: one skewed slab crosses behind the mark as its halves lock */}
+        {!reduce && (
+          <span className="ob-wipe-clip" aria-hidden="true">
+            <motion.i className="ob-wipe" initial={{ x: '-120%' }} animate={locked ? { x: '260%' } : undefined} transition={{ duration: 0.62, ease: [0.65, 0, 0.35, 1] }} />
+          </span>
+        )}
+        <motion.span className="ob-mark-in" initial={false} animate={locked && !reduce ? { scale: [1.08, 1] } : undefined} transition={{ duration: 0.42, ease: EASE_OUT }}>
+          {half('l')}{half('r')}
+        </motion.span>
         <motion.i className="ob-mark-rule" aria-hidden="true" initial={{ scaleX: 0, opacity: reduce ? 0 : 1 }} animate={ready ? { scaleX: 1, opacity: 1 } : undefined}
           transition={{ duration: reduce ? 0.3 : 0.5, delay: reduce ? 0.2 : 0.78, ease: EASE_OUT }} />
       </div>
       <motion.img src={WORDMARK} alt="" draggable={false} className="ob-wordmark"
         initial={reduce ? { opacity: 0 } : { clipPath: 'inset(0 100% 0 0)' }} animate={ready ? (reduce ? { opacity: 1 } : { clipPath: 'inset(0 0% 0 0)' }) : undefined}
         transition={{ duration: reduce ? 0.4 : 0.55, delay: reduce ? 0.25 : 0.9, ease: [0.65, 0, 0.35, 1] }} />
+      {/* the hand: dealt in from below, the middle star in front and the rest stepping back */}
       <div className="ob-hand" aria-hidden="true">
         {stars.map((p, k) => {
-          const mid = (stars.length - 1) / 2, off = k - mid
+          const mid = (stars.length - 1) / 2, off = k - mid, d = Math.round(Math.abs(off))
+          const at = 1.1 + (2 - d) * 0.08
           return (
-            <motion.span key={p.key} className={`ob-hand-card${p.mid ? ' is-mid' : ''}`}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 70, rotate: 0 }}
-              animate={ready ? { opacity: 1, y: Math.abs(off) * 7, rotate: off * 5 } : undefined}
-              transition={{ duration: reduce ? 0.4 : 0.7, delay: reduce ? 0.3 : 1.15 + Math.abs(off) * 0.08, ease: [0.2, 0.9, 0.25, 1] }}>
+            <motion.span key={p.key} className={`ob-hand-card ob-hand-card--d${Math.min(2, d)}`} style={{ zIndex: 5 - d }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 160, x: -off * 30, rotate: 0 }}
+              animate={ready ? { opacity: 1, y: d * d * 7, x: 0, rotate: off * 7 } : undefined}
+              transition={reduce ? { duration: 0.4, delay: 0.3 } : { type: 'spring', stiffness: 240, damping: 21, mass: 0.9, delay: at, opacity: { duration: 0.18, delay: at } }}>
               <img src={art(p.key)} alt="" draggable={false} />
               <b>{p.n}</b>
             </motion.span>
@@ -183,7 +210,7 @@ function Reel({ kind, items, spin, ms, reduce, onLand, win }) {
     <div className={`ob-reel ob-reel--${kind}${landed ? ' is-landed' : ''}`} style={{ height: win }}>
       <motion.div key={spin} className="ob-reel-strip"
         initial={{ y: reduce ? end : off }}
-        animate={{ y: reduce ? end : [off, end - 12, end] }}
+        animate={{ y: reduce ? end : [off, end - 14, end] }}
         transition={reduce ? { duration: 0 } : { duration: ms / 1000, times: [0, 0.88, 1], ease: [[0.3, 0.05, 0.2, 1], [0.4, 0, 0.6, 1]], delay: 0.05 }}
         onAnimationComplete={() => { if (!reduce) { setLanded(true); onLand?.() } }}>
         {items.map((it, i) => (
@@ -194,7 +221,7 @@ function Reel({ kind, items, spin, ms, reduce, onLand, win }) {
           </div>
         ))}
       </motion.div>
-      <i className="ob-reel-pay" aria-hidden="true" />
+      <i key={`p${spin}${landed}`} className="ob-reel-pay" aria-hidden="true" />
     </div>
   )
 }
@@ -222,7 +249,7 @@ function SpinBeat({ active, reduce }) {
       <button type="button" className="ob-reels" onClick={again} aria-label="Spin again">
         <div className="ob-reel-col ob-reel-col--team">
           <span className="ob-reel-lbl">TEAM</span>
-          {go ? <Reel kind="team" items={strips.teams} spin={spin} ms={1250} reduce={reduce} win={win} onLand={() => { sfx('lock'); haptic('heavy') }} />
+          {go ? <Reel kind="team" items={strips.teams} spin={spin} ms={1250} reduce={reduce} win={win} onLand={() => { sfx('lock'); haptic('medium') }} />
             : <div className="ob-reel ob-reel--team" style={{ height: win }}><i className="ob-reel-pay" /></div>}
         </div>
         <div className="ob-reel-col ob-reel-col--qb">
@@ -231,17 +258,22 @@ function SpinBeat({ active, reduce }) {
             : <div className="ob-reel ob-reel--qb" style={{ height: win }}><i className="ob-reel-pay" /></div>}
         </div>
       </button>
+      {/* his name on a lower third, as a broadcast puts it up */}
       <div className="ob-landed" aria-live="polite">
         <AnimatePresence mode="wait">
           {lit && (
-            <motion.div key={qb.key} className="ob-landed-in" initial={{ opacity: 0, y: reduce ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}
-              transition={{ duration: 0.42, ease: EASE_OUT }}>
-              <span className="ob-landed-meta">{qb.city.toUpperCase()} · QB · #{qb.no}</span>
-              <span className="ob-landed-name">{qb.name.toUpperCase()}</span>
+            <motion.div key={qb.key} className="ob-third" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+              <motion.span className="ob-third-tag" initial={reduce ? { opacity: 0 } : { x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.32, ease: EASE_OUT }}>
+                {qb.city.toUpperCase()} · QB · #{qb.no}
+              </motion.span>
+              <motion.span className="ob-third-name" initial={reduce ? { opacity: 0 } : { clipPath: 'inset(0 100% 0 0)' }} animate={reduce ? { opacity: 1 } : { clipPath: 'inset(0 0% 0 0)' }}
+                transition={{ duration: 0.42, delay: reduce ? 0 : 0.08, ease: [0.65, 0, 0.35, 1] }}>
+                {qb.name.toUpperCase()}
+              </motion.span>
             </motion.div>
           )}
         </AnimatePresence>
-        {lit && <motion.span className="ob-landed-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.4 }}>TAP THE REELS TO SPIN AGAIN</motion.span>}
+        {lit && <motion.span className="ob-landed-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.4 }}>TAP THE REELS TO SPIN AGAIN</motion.span>}
       </div>
     </div>
   )
@@ -299,7 +331,7 @@ function useCountFrom(from, to, run, ms) {
   return v
 }
 
-function DraftBeat({ active, reduce }) {
+function DraftBeat({ active, reduce, name }) {
   const [figRef, box] = useBox()
   const [landed, setLanded] = useState(reduce ? 3 : 0)
   const [lit, setLit] = useState(reduce ? SLOTS : 0)
@@ -308,7 +340,7 @@ function DraftBeat({ active, reduce }) {
   const ovr = useCountFrom(70 + SLOTS, OVR, full, 950)
   useTimeline(active && !reduce, () => [
     ...TRAITS.map((_, i) => [380 + i * 420 + 470, () => { setLanded(i + 1); setLit(i + 1); sfx('slot'); haptic('medium') }]),
-    ...Array.from({ length: SLOTS - 3 }, (_, k) => [2200 + k * 70, () => setLit(4 + k)]),
+    ...Array.from({ length: SLOTS - 3 }, (_, k) => [2200 + k * 70, () => { setLit(4 + k); if (k % 2 === 0) haptic('light') }]),
     [2200 + 6 * 70 + 120, () => { setFull(true); haptic('light') }],
     [2200 + 6 * 70 + 120 + 820, () => { setDone(true); sfx('complete'); haptic('success') }],
   ])
@@ -342,14 +374,14 @@ function DraftBeat({ active, reduce }) {
           )}
           {w > 0 && TRAITS.map((t, i) => {
             const p = place(t)
-            // each card is drafted in from below the stage, centre, and swings out to its slot
-            const from = { x: w / 2 - p.x, y: h * 0.95 - p.y + 40, rotate: t.side === 'l' ? -8 : 8, scale: 0.86, opacity: 0 }
+            // each card is drafted in from below the stage, centre, and swings out to its slot, snapping in
+            const from = { x: w / 2 - p.x, y: h * 0.95 - p.y + 40, rotate: t.side === 'l' ? -10 : 10, scale: 0.8, opacity: 0 }
             return (
               <motion.div key={t.slot} className={`ob-slot ob-slot--${t.side}${i < landed ? ' is-in' : ''}`}
                 style={{ left: p.x - CARD_W / 2, top: p.y - CARD_H / 2, width: CARD_W }}
                 initial={reduce ? { opacity: 0 } : from}
                 animate={reduce ? { opacity: 1 } : { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }}
-                transition={reduce ? { duration: 0.3 } : { delay: 0.38 + i * 0.42, duration: 0.5, ease: [0.2, 0.85, 0.3, 1], opacity: { delay: 0.38 + i * 0.42, duration: 0.15 } }}>
+                transition={reduce ? { duration: 0.3 } : { delay: 0.38 + i * 0.42, type: 'spring', stiffness: 330, damping: 24, mass: 0.8, opacity: { delay: 0.38 + i * 0.42, duration: 0.15 } }}>
                 <span className="ob-slot-tag">{t.slot}<em className="ob-slot-grade">{t.g}</em></span>
                 <span className="ob-slot-body">
                   <img src={art(t.key)} alt="" draggable={false} />
@@ -360,7 +392,7 @@ function DraftBeat({ active, reduce }) {
           })}
         </div>
       </div>
-      <div className={`ob-plate${done ? ' is-done' : ''}`}>
+      <motion.div className={`ob-plate${done ? ' is-done' : ''}`} animate={done && !reduce ? { scale: [1.045, 1] } : undefined} transition={{ duration: 0.38, ease: EASE_OUT }}>
         <div className="ob-plate-ovr">
           <Ring lit={lit} full={full} reduce={reduce} />
           <div className="ob-plate-num">
@@ -369,25 +401,26 @@ function DraftBeat({ active, reduce }) {
           </div>
         </div>
         <div className="ob-plate-id">
-          <span className="ob-plate-eyebrow">QUARTERBACK</span>
+          {/* the build is labelled by its player: the username, or Guest */}
+          <span className="ob-plate-eyebrow">{name.toUpperCase()} · QB</span>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={done ? 'a' : 'b'} className="ob-plate-title" initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-              {done ? 'ELITE DUAL THREAT' : 'BUILD IN PROGRESS'}
+              {done ? 'ELITE DUAL THREAT' : 'DRAFT IN PROGRESS'}
             </motion.span>
           </AnimatePresence>
           <span className="ob-plate-stats"><b>6'5"</b><small>HT</small><b>237</b><small>WT</small><b>{Math.min(lit, SLOTS)}/{SLOTS}</b><small>TRAITS</small></span>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }
 
 // ── 4. Play it out: the modes as a deck, then the season and the title ──────────────────────────────────────────
 const MODES = [
-  { id: 'season', t: 'SIMULATE SEASON', s: '17 GAMES · THE PLAYOFFS' },
+  { id: 'season', t: 'SIMULATE SEASON', s: '17 GAMES AND THE PLAYOFFS' },
   { id: 'career', t: 'CAREER', s: 'DRAFT DAY TO THE HALL OF FAME' },
-  { id: 'blacktop', t: 'BLACKTOP', s: '1V1 · 2V2 · 3V3 AGAINST REAL PLAYERS', live: true },
-  { id: 'franchise', t: 'FRANCHISE', s: 'BE THE GM' },
+  { id: 'blacktop', t: 'BLACKTOP', s: '1V1 · 2V2 · 3V3 LIVE ONLINE', live: true },
+  { id: 'franchise', t: 'FRANCHISE', s: 'RUN THE FRONT OFFICE' },
 ]
 
 // one burst of paper from a point, in the game's colours; about two seconds, then gone
@@ -398,8 +431,8 @@ function burst(canvas, x0, y0, accent) {
   canvas.width = W * dpr; canvas.height = H * dpr
   const g = canvas.getContext('2d')
   const cols = [accent, '#f7cf55', '#ffffff', accent, '#f7cf55']
-  const parts = Array.from({ length: 90 }, (_, i) => ({
-    x: x0 + (Math.random() - 0.5) * 30, y: y0, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 11 - 4,
+  const parts = Array.from({ length: 110 }, (_, i) => ({
+    x: x0 + (Math.random() - 0.5) * 30, y: y0, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4,
     w: 5 + Math.random() * 5, h: 8 + Math.random() * 6, r: Math.random() * 3, vr: (Math.random() - 0.5) * 0.3, c: cols[i % cols.length],
   }))
   const t0 = performance.now(), T = 2200
@@ -431,6 +464,9 @@ function PlayBeat({ active, reduce }) {
     [1500, () => { setPhase(2); haptic('light') }],
     [2750, () => {
       setPhase(3); sfx('champion'); haptic('success')
+    }],
+    // (the paper once the trophy has landed, from where it stands)
+    [2750 + 260, () => {
       const c = paper.current, tr = trophy.current
       if (c && tr) { const a = tr.getBoundingClientRect(), b = c.getBoundingClientRect(); burst(c, a.left - b.left + a.width / 2, a.top - b.top + a.height * 0.3, getComputedStyle(c).getPropertyValue('--ob-accent').trim() || '#62E29F') }
     }],
@@ -440,7 +476,7 @@ function PlayBeat({ active, reduce }) {
       <div className="ob-deck">
         {MODES.map((m, i) => (
           <motion.div key={m.id} className={`ob-mode ob-mode--${m.id}`}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, x: 120 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, x: 140 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, x: 0 }}
             transition={{ delay: reduce ? 0 : 0.18 + i * 0.23, duration: reduce ? 0.3 : 0.5, ease: [0.2, 0.9, 0.25, 1] }}>
             <span className="ob-mode-t">{m.t}</span>
@@ -451,14 +487,14 @@ function PlayBeat({ active, reduce }) {
       <motion.div className="ob-result" initial={{ opacity: 0, y: reduce ? 0 : 60 }} animate={phase >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: reduce ? 0 : 60 }}
         transition={{ duration: reduce ? 0.3 : 0.55, ease: EASE_OUT }}>
         <motion.img ref={trophy} src={TROPHY} alt="" draggable={false} className="ob-trophy"
-          initial={{ opacity: 0, y: reduce ? 0 : 40, scale: reduce ? 1 : 0.9 }} animate={phase >= 3 ? { opacity: 1, y: 0, scale: 1 } : undefined}
-          transition={{ duration: reduce ? 0.3 : 0.6, ease: [0.2, 0.9, 0.25, 1.15] }} />
+          initial={{ opacity: 0, y: reduce ? 0 : -70, scale: reduce ? 1 : 1.25, rotate: reduce ? 0 : -6 }} animate={phase >= 3 ? { opacity: 1, y: 0, scale: 1, rotate: 0 } : undefined}
+          transition={reduce ? { duration: 0.3 } : { type: 'spring', stiffness: 300, damping: 17, mass: 0.9, opacity: { duration: 0.15 } }} />
         <div className="ob-result-copy">
           <span className="ob-result-lbl">REGULAR SEASON</span>
           <span className="ob-record"><b>{wins}</b><i>-</i><b>{losses}</b></span>
           <motion.span className="ob-result-meta" initial={{ opacity: 0 }} animate={phase >= 3 ? { opacity: 1 } : undefined} transition={{ duration: 0.3, delay: reduce ? 0 : 0.15 }}>NO. 1 SEED · PLAYOFFS 3-0</motion.span>
-          <motion.span className="ob-champ" initial={{ opacity: 0, scale: reduce ? 1 : 1.35 }} animate={phase >= 3 ? { opacity: 1, scale: 1 } : undefined}
-            transition={{ duration: reduce ? 0.3 : 0.32, ease: [0.3, 0, 0.2, 1] }}>CHAMPIONS</motion.span>
+          <motion.span className="ob-champ" initial={{ opacity: 0, scale: reduce ? 1 : 1.6 }} animate={phase >= 3 ? { opacity: 1, scale: 1 } : undefined}
+            transition={{ duration: reduce ? 0.3 : 0.3, delay: reduce ? 0 : 0.12, ease: [0.3, 0, 0.2, 1] }}>CHAMPIONS</motion.span>
         </div>
       </motion.div>
       <canvas ref={paper} className="ob-paper" aria-hidden="true" />
@@ -475,13 +511,17 @@ function SportBeat({ sports, pick, setPick, reduce }) {
         const on = pick === s.id
         return (
           <motion.button key={s.id} type="button" role="radio" aria-checked={on} className={`ob-sport ob-sport--${s.id}${on ? ' is-on' : ''}`}
-            onClick={() => { if (!on) { setPick(s.id); haptic('light') } }}
+            onClick={() => { if (!on) { setPick(s.id); sfx('swap'); haptic('light') } }}
             initial={reduce ? { opacity: 0 } : { opacity: 0, x: 90 }} animate={{ opacity: 1, x: 0 }}
             transition={{ delay: reduce ? 0 : 0.12 + i * 0.09, duration: reduce ? 0.3 : 0.5, ease: [0.2, 0.9, 0.25, 1] }}>
             <span className="ob-sport-ball"><Ball size={34} /></span>
             <span className="ob-sport-txt"><b>{s.label}</b><small>{SPORT_LINE[s.id] ?? ''}</small></span>
             <span className="ob-sport-fan" aria-hidden="true">
-              {(SPORT_STARS[s.id] ?? []).map(k => <img key={k} src={art(k)} alt="" draggable={false} />)}
+              {(SPORT_STARS[s.id] ?? []).map((k, j) => (
+                <motion.img key={k} src={art(k)} alt="" draggable={false} initial={false}
+                  animate={on && !reduce ? { y: [14, 0], scale: [0.9, 1] } : { y: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 18, delay: j * 0.05 }} />
+              ))}
             </span>
           </motion.button>
         )
@@ -490,15 +530,41 @@ function SportBeat({ sports, pick, setPick, reduce }) {
   )
 }
 
+// ── the finish: a wipe in the sport's colour, the player's name ON THE CLOCK, then the build ─────────────────────
+function Finish({ name, sport, reduce }) {
+  const Ball = SPORT_BALL[sport] ?? BallFootball
+  return (
+    <motion.div className="ob-finish" aria-hidden="true"
+      initial={reduce ? { opacity: 0 } : { y: '112%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }}
+      transition={{ duration: reduce ? 0.2 : 0.46, ease: [0.7, 0, 0.2, 1] }}>
+      <div className="ob-finish-in">
+        <motion.span className="ob-finish-ball" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, rotate: -40 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 320, damping: 16, delay: 0.34 }}><Ball size={46} /></motion.span>
+        <span className="ob-finish-mask">
+          <motion.b className="ob-finish-name" initial={reduce ? { opacity: 0 } : { y: '105%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }} transition={{ duration: 0.5, delay: reduce ? 0 : 0.3, ease: EASE_OUT }}>{name.toUpperCase()}</motion.b>
+        </span>
+        <span className="ob-finish-mask">
+          <motion.b className="ob-finish-line" initial={reduce ? { opacity: 0 } : { y: '105%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }} transition={{ duration: 0.5, delay: reduce ? 0 : 0.38, ease: EASE_OUT }}>{FINISH_LINE[sport] ?? FINISH_LINE.nfl}</motion.b>
+        </span>
+      </div>
+    </motion.div>
+  )
+}
+
 // ── The screen ───────────────────────────────────────────────────────────────────────────────────────────────────
 function Onboarding({ onStart, onClose }) {
   const reduce = useReducedMotionApp()
   const sports = useMemo(() => SPORTS.filter(s => !s.soon && SPORT_BALL[s.id]), [])
-  const stars = useMemo(() => STARS.filter(p => !p.soccer || sports.some(s => s.id === 'soccer')), [sports])
+  const soccer = sports.some(s => s.id === 'soccer')
+  const stars = useMemo(() => STARS.map(p => (p.soccer && !soccer ? STAR_NO_SOCCER : p)), [soccer])
+  const sportsLine = sports.map(s => s.label).join(' · ')
   const [i, setI] = useState(readStep)
   const [dir, setDir] = useState(1)
-  const [ready, setReady] = useState(false)       // the loading screen is gone: the cold open can play
+  const [ready, setReady] = useState(false)       // the loading screen is gone: the beat can play
   const [leaving, setLeaving] = useState(false)
+  const [finishing, setFinishing] = useState(false)
+  const [asking, setAsking] = useState(false)     // "Skip the tutorial?" is up
+  const [name, setName] = useState('Guest')       // the player's username, or Guest
   const [pick, setPick] = useState(() => { const s = currentSport(); return sports.some(x => x.id === s) ? s : 'nfl' })
   const beat = BEATS[i]
   const last = i === BEATS.length - 1
@@ -506,7 +572,7 @@ function Onboarding({ onStart, onClose }) {
   const bgX = useTransform(dragX, v => v * 0.25)
   const fgX = useTransform(dragX, v => v * 0.6)
 
-  // the loading screen (index.html) first: the open plays once it has gone
+  // the loading screen (index.html) first: the open (or the beat a closed app comes back to) plays once it has gone
   useEffect(() => {
     let n = 0
     const t = setInterval(() => {
@@ -519,54 +585,86 @@ function Onboarding({ onStart, onClose }) {
   useEffect(() => {
     for (const src of [FIGURE, SUITED, TROPHY]) { const im = new Image(); im.src = src }
   }, [])
+  // who's playing (a signed-in player's username; Guest otherwise)
+  useEffect(() => {
+    let live = true
+    supabase?.auth?.getSession?.()?.then(({ data }) => { const n = getUsername(data?.session?.user); if (live && n) setName(n) }).catch(() => {})
+    return () => { live = false }
+  }, [])
   // the step it's on (a closed app comes back to it), and the count
   useEffect(() => {
     saveStep(i)
     track('onboarding_step', { app: pick, meta: { step: i + 1, id: beat.id } })
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // (one beat at a time: a double tap on NEXT doesn't skip a beat or catch the change half way)
+  const turning = useRef(0)
   const go = d => {
     const n = Math.max(0, Math.min(BEATS.length - 1, i + d))
-    if (n === i || leaving) return
+    if (n === i || leaving || performance.now() < turning.current) return
+    turning.current = performance.now() + (reduce ? 240 : 420)
+    sfx(d > 0 ? 'flip' : 'back'); haptic('light')
     setDir(d); setI(n)
   }
 
-  const leave = then => {
+  const leave = (then, ms) => {
     if (leaving) return
     setLeaving(true)
     markOnboarded()
     then?.()
-    setTimeout(onClose, reduce ? 200 : 420)
+    setTimeout(onClose, ms ?? (reduce ? 200 : 420))
   }
   const skip = () => {
+    setAsking(false)
     track('onboarding_skip', { app: pick, meta: { step: i + 1, id: beat.id } })
     leave()
   }
+  const askSkip = () => { if (!leaving) setAsking(true) }
   const start = () => {
+    if (leaving || finishing) return
     track('onboarding_done', { app: pick, meta: { sport: pick } })
-    haptic('medium')
-    leave(() => {
+    haptic('heavy'); sfx('swap')
+    setFinishing(true)
+    // the wipe covers the screen, then the sport switches and the guided game starts underneath it; then it lifts
+    setTimeout(() => { sfx('stamp'); haptic('medium') }, reduce ? 0 : 420)
+    setTimeout(() => leave(() => {
       const switching = pick !== currentSport()
       if (switching) switchSport(pick)
       onStart?.(switching)
-    })
+    }, reduce ? 260 : 560), reduce ? 250 : 1250)
   }
   const next = () => (last ? start() : go(1))
 
   // keys (a keyboard on a tablet; the dev server)
   useEffect(() => {
     const onKey = e => {
+      if (asking || finishing) return
       if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next() }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
-      else if (e.key === 'Escape') { e.preventDefault(); skip() }
+      else if (e.key === 'Escape') { e.preventDefault(); askSkip() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+  // Back (Android's back gesture and key, a browser's back): a beat back, or on the first beat the skip question;
+  // with the question up, Back puts it away
+  const back = useRef(null)
+  back.current = () => {
+    if (leaving || finishing) return
+    if (asking) setAsking(false)
+    else if (i > 0) go(-1)
+    else setAsking(true)
+  }
+  useEffect(() => {
+    window.history.pushState({ onboarding: true }, '', window.location.href)
+    const onPop = () => { window.history.pushState({ onboarding: true }, '', window.location.href); back.current?.() }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   // swipes: the beat follows the finger a little (the background less: depth), then goes or springs back
   const drag = useRef(null)
-  const onDown = e => { drag.current = { x: e.clientX, y: e.clientY, t: performance.now(), on: false, id: e.pointerId } }
+  const onDown = e => { if (finishing) return; drag.current = { x: e.clientX, y: e.clientY, t: performance.now(), on: false, id: e.pointerId } }
   const onMove = e => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
@@ -600,22 +698,23 @@ function Onboarding({ onStart, onClose }) {
   const exit = reduce ? { opacity: 0 } : { opacity: 0, x: dir * -50 }
   const stageFor = () => {
     if (beat.id === 'open') return <ColdOpen ready={ready} reduce={reduce} stars={stars} />
-    if (beat.id === 'spin') return <SpinBeat active reduce={reduce} />
-    if (beat.id === 'draft') return <DraftBeat active reduce={reduce} />
-    if (beat.id === 'play') return <PlayBeat active reduce={reduce} />
+    if (beat.id === 'spin') return <SpinBeat active={ready} reduce={reduce} />
+    if (beat.id === 'draft') return <DraftBeat active={ready} reduce={reduce} name={name} />
+    if (beat.id === 'play') return <PlayBeat active={ready} reduce={reduce} />
     return <SportBeat sports={sports} pick={pick} setPick={setPick} reduce={reduce} />
   }
-  const copyDelay = beat.id === 'open' ? (ready ? 1.05 : 99) : 0.12
+  // (the copy waits for the loading screen too: a closed app coming back mid-way lands on a beat that plays)
+  const copyDelay = !ready ? 99 : beat.id === 'open' ? 1.05 : 0.12
 
   return (
     <motion.div className={`ob ob--${last ? pick : 'nfl'}`} role="dialog" aria-modal="true" aria-label="Welcome to Build-A-Player"
-      initial={{ opacity: 1 }} animate={{ opacity: leaving ? 0 : 1 }} transition={{ duration: reduce ? 0.18 : 0.36, ease: 'easeOut' }}
+      initial={{ opacity: 1 }} animate={{ opacity: leaving ? 0 : 1 }} transition={{ duration: reduce ? 0.18 : 0.4, ease: 'easeOut' }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the depth: the beat's word in outline, behind everything, moving less than the beat does */}
       <motion.div className="ob-bg" aria-hidden="true" style={{ x: bgX }}>
         <AnimatePresence initial={false} custom={dir}>
           <motion.span key={beat.bg} className="ob-bg-word"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 40 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -30 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 60 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -40 }}
             transition={{ duration: reduce ? 0.3 : 0.9, ease: EASE_OUT }}>{beat.bg}</motion.span>
         </AnimatePresence>
       </motion.div>
@@ -625,7 +724,7 @@ function Onboarding({ onStart, onClose }) {
           {BEATS.map((b, k) => <i key={b.id} className={k < i ? 'is-done' : k === i ? 'is-on' : ''} />)}
         </div>
         <span className="ob-count">{String(i + 1).padStart(2, '0')}<small>/{String(BEATS.length).padStart(2, '0')}</small></span>
-        <button type="button" className="ob-skip" onClick={skip}>SKIP</button>
+        <button type="button" className="ob-skip" onClick={askSkip}>SKIP</button>
       </header>
 
       <motion.main className="ob-main" style={{ x: fgX }}>
@@ -633,7 +732,7 @@ function Onboarding({ onStart, onClose }) {
           <motion.section key={beat.id} className={`ob-beat ob-beat--${beat.id}`} initial={enter} animate={{ opacity: 1, x: 0 }} exit={exit}
             transition={{ duration: reduce ? 0.2 : 0.3, ease: EASE_OUT }}>
             <div className="ob-stage">{stageFor()}</div>
-            <Copy key={ready ? 'r' : 'w'} beat={beat} delay={copyDelay} reduce={reduce} />
+            <Copy key={ready ? 'r' : 'w'} beat={beat} eyebrow={beat.id === 'open' ? sportsLine : null} delay={copyDelay} reduce={reduce} />
           </motion.section>
         </AnimatePresence>
       </motion.main>
@@ -642,13 +741,19 @@ function Onboarding({ onStart, onClose }) {
         <motion.button type="button" className={`ob-next${last ? ' is-start' : ''}`} onClick={next}
           initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.45, delay: i === 0 && !reduce ? 1.5 : 0, ease: EASE_OUT }}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.span key={last ? 'start' : 'next'} initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -8 }} transition={{ duration: 0.18 }}>
-              {last ? 'START YOUR FIRST BUILD' : i === 0 ? "LET'S GO" : 'NEXT'}
+            <motion.span key={last ? 'start' : i === 0 ? 'first' : 'next'} initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -8 }} transition={{ duration: 0.18 }}>
+              {last ? 'START YOUR FIRST BUILD' : i === 0 ? 'GET STARTED' : 'NEXT'}
             </motion.span>
           </AnimatePresence>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </motion.button>
       </footer>
+
+      {finishing && <Finish name={name} sport={pick} reduce={reduce} />}
+
+      <QuitConfirm open={asking} title="Skip the tutorial?"
+        body={<>It's always in <b>Settings → Replay the tutorial</b>.</>}
+        stay="KEEP GOING" leave="SKIP" onStay={() => setAsking(false)} onLeave={skip} />
     </motion.div>
   )
 }

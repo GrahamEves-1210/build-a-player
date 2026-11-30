@@ -6,7 +6,8 @@
 //   guardLeave(go)                          run `go` now, or (locked) ask first:
 //                                           confirming forfeits, then goes
 // A mode with its own leave sheet passes { ask: go => … } instead, and
-// { ownBack: true } when it already traps the back button.
+// { ownBack: true } when it already traps the back button. { soft: true }: nothing to forfeit (the guided game,
+// Tutorial.jsx), so a reload doesn't ask.
 
 let lock = null
 const subs = new Set()
