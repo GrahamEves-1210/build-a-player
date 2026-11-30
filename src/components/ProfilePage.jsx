@@ -1050,31 +1050,21 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
             <>
               {/* Top-level game switch */}
               {/* new look: the home screen's FOOTBALL / BASKETBALL switch */}
-              {showToggle && (IS_APP || APP_LOOK) && (
-                <div className={`ag-sport ag-sport--${sportIds.includes(section) ? section : 'nfl'} prf-sport${sportIds.length === 3 ? ' ag-sport--three' : sportIds.length === 4 ? ' ag-sport--four' : ''}`} style={sportIds.length > 2 ? { '--si': Math.max(0, sportIds.indexOf(section)) } : undefined} role="tablist" aria-label="Sport">
-                  <span className="ag-sport-thumb" aria-hidden="true" />
-                  <button role="tab" aria-selected={section === 'nfl'} className={`ag-sport-btn ag-sport-btn--nfl${section === 'nfl' ? ' is-on' : ''}`} onClick={() => setGameSection('nfl')}>
-                    <span className="ag-sport-ico"><IconFootball size={17} /></span>
-                    <span className="ag-sport-txt"><b>FOOTBALL</b></span>
-                  </button>
-                  <button role="tab" aria-selected={section === 'bucket'} className={`ag-sport-btn ag-sport-btn--bucket${section === 'bucket' ? ' is-on' : ''}`} onClick={() => setGameSection('bucket')}>
-                    <span className="ag-sport-ico"><IconBasketball size={17} /></span>
-                    <span className="ag-sport-txt"><b>BASKETBALL</b></span>
-                  </button>
-                  {SOCCER_LIVE && (
-                    <button role="tab" aria-selected={section === 'soccer'} className={`ag-sport-btn ag-sport-btn--soccer${section === 'soccer' ? ' is-on' : ''}`} onClick={() => setGameSection('soccer')}>
-                      <span className="ag-sport-ico"><IconSoccer size={17} /></span>
-                      <span className="ag-sport-txt"><b>SOCCER</b></span>
-                    </button>
-                  )}
-                  {BASEBALL_LIVE && (
-                    <button role="tab" aria-selected={section === 'baseball'} className={`ag-sport-btn ag-sport-btn--baseball${section === 'baseball' ? ' is-on' : ''}`} onClick={() => setGameSection('baseball')}>
-                      <span className="ag-sport-ico"><IconBaseball size={17} /></span>
-                      <span className="ag-sport-txt"><b>BASEBALL</b></span>
-                    </button>
-                  )}
-                </div>
-              )}
+              {showToggle && (IS_APP || APP_LOOK) && (() => {
+                // the sport switch (owner 11-30: remade): the sliding pill, one key a sport
+                const tabs = [['nfl', 'FOOTBALL', IconFootball], ['bucket', 'BASKETBALL', IconBasketball], ...(SOCCER_LIVE ? [['soccer', 'SOCCER', IconSoccer]] : []), ...(BASEBALL_LIVE ? [['baseball', 'BASEBALL', IconBaseball]] : [])]
+                const at = Math.max(0, tabs.findIndex(t => t[0] === section))
+                return (
+                  <div className="ag-seg prf-sw" role="tablist" aria-label="Sport" style={{ '--n': tabs.length, '--i': at }}>
+                    <span className="ag-seg-pill prf-sw-pill" aria-hidden="true" />
+                    {tabs.map(([id, label, Ico]) => (
+                      <button key={id} role="tab" aria-selected={section === id} className={section === id ? 'is-on' : ''} onClick={() => setGameSection(id)}>
+                        <Ico size={16} /><span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )
+              })()}
               {showToggle && !(IS_APP || APP_LOOK) && (
                 <div className={`prf-game-switch ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.2s' }}>
                   <button className={`prf-game-switch-btn${section === 'nfl' ? ' active' : ''}`} onClick={() => setGameSection('nfl')}>
