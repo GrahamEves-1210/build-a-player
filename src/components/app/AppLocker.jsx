@@ -1,3 +1,4 @@
+import { SectionHead } from '../ui/Bap'
 import { useProgress, equip, owns, myVictory } from '../../lib/progress'
 import { SLOTS, SLOT_GROUPS, RARITY, ITEMS, itemById, DEFAULTS } from '../../lib/cosmetics'
 import { getUsername } from '../../lib/discord'
@@ -53,7 +54,7 @@ export default function AppLocker({ onClose }) {
 
       {SLOT_GROUPS.map(g => (
         <div key={g.id} className="lk-group">
-          <div className="lk-group-head"><span className="ag-eyebrow">{g.label.toUpperCase()}</span><small>{g.note}</small></div>
+          <div className="lk-group-head"><SectionHead>{g.label}</SectionHead></div>
       {g.slots.map(id => SLOTS.find(s => s.id === id)).map(sl => {
         const mine = ITEMS.filter(i => i.slot === sl.id && owns(i.id)).sort((a, b) => (sl.id === 'court' ? 0 : b.rarity - a.rarity))
         const cur = p.equip?.[sl.id] ?? DEFAULTS[sl.id]
