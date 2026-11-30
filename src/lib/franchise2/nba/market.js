@@ -36,7 +36,7 @@ import { isRepeater } from './cap'
 import { capOf, minOf, maxOf, twoWayOf, payroll, capPayroll, capYear, standardOf, twoWaysOf, holdOf, excOf, hardCapOf, floorOf, apron1Of, apron2Of, indexed } from './cap'
 import {
   marketValue, worthOf, rankOf, termOf, canSign, signMan, rightsOf, resignOffer, renounce, situationOf,
-  spendLines, strengthRank, teamStrength, BIG_MARKET, mleFor, excFor, cutMan, cutCost, extensionAsk, extendMan,
+  spendLines, strengthRank, teamStrength, BIG_MARKET, mleFor, excFor, cutMan, cutCost, extensionAsk, extendMan, extensionOk, talksOf, extYears, extOwnerWhy, EXT_TRIES, EXT_UP,
   ROSTER_MAX, ROSTER_MIN, TWO_WAY_MAX, OFF_MAX, raiseMax, schedOf, legalRoster, outsideBest, sheetOf, superMaxOk,
 } from './contracts'
 import { sellDown, shedTo, summerTrades, doTrade, matchLimit, teamSide, whyNot, manValue } from './trades'
@@ -998,6 +998,59 @@ export function cpuExtensions(F, s) {
     if (r.ok && (p.o ?? 0) >= 78) news.push({ k: 'ext', tag: 'EXTENSION', s, text: r.text })
   }
   return news
+}
+// ── The GM's extension offer ────────────────────────────────────────────────
+// Free agency's read of an offer (offerScore: the money against his ask, the years he wants), on his own team: what
+// he asks (extensionAsk), and how much under it he'd still sign. The room under his ask: a rookie-scale man most (he's
+// restricted when it runs out: little leverage, and the security of the first big deal), a veteran less, a star least
+// (he can get his money on the open market); more for a man who wants to stay (loyalty to his team, his Bird years, a
+// winner, his role, the head coach's culture), less for one who doesn't. At his ask (the money and the years) he signs.
+// The chance falls the further under it the offer goes, to nothing at the bottom of that room. The league's rules come
+// first: his minimum for his years of service, his max for an extension, the years an extension can add, and the
+// payroll ownership will run to. { ok, why, pct, ask, min, max, ymax, start, rookie, tries, n, closed? }
+export function extensionLook(F, s, p, d) {
+  const e = extensionOk(F, s, p)
+  if (!e.ok) return { ok: false, why: e.why }
+  const t = talksOf(F, p)
+  const ask = extensionAsk(F, s, p)
+  const min = minOf((p.ys ?? 0) + p.y, e.start), max = e.max, ymax = extYears(p, e)
+  const base = { ask, min, max, ymax, start: e.start, rookie: !!e.rookie, tries: t.left, n: t.n }
+  if (!t.left) return { ...base, ok: false, closed: true, pct: 0, why: `He has turned down ${EXT_TRIES} offers and won't talk about an extension again this league year` }
+  if (!d) return { ...base, ok: true, pct: 100 }
+  const $ = r1(d.$), y = Math.round(d.y)
+  if ($ < min - 0.01) return { ...base, ok: false, pct: 0, why: `Under the league minimum for his years of service (${money(min)})` }
+  if ($ > max + 0.01) return { ...base, ok: false, pct: 0, why: `Over his max for an extension (${money(max)})` }
+  if (y < 1 || y > ymax) return { ...base, ok: false, pct: 0, why: `An extension can add ${ymax} ${ymax === 1 ? 'season' : 'seasons'} at most` }
+  const sec = (p.ag ?? 27) >= 30 ? 0.06 : 0.025
+  const yf = 1 + sec * (Math.min(y, ask.y) - ask.y) + 0.01 * Math.max(0, y - ask.y)
+  const u = ($ / Math.max(0.1, ask.$)) * yf
+  const S = shortsOf(F)
+  const mean = S.reduce((a, x) => a + teamStrength(F, x), 0) / Math.max(1, S.length)
+  const W = wantsOf(p)
+  const win = clamp(-1, 1, (teamStrength(F, s) - mean) / 6)
+  const stay = clamp(-0.06, 0.08, W.home + Math.min(0.03, Math.max(0, (p.bird ?? 0) - 2) * 0.01) + W.win * win + W.role * (roleOn(F, s, p) - 0.5) * 2 + coachPull(F, s, true))
+  const room = clamp(0.03, 0.24, (e.rookie ? 0.16 : rankOf(F, p) <= 40 ? 0.08 : 0.12) + stay)
+  const gap = 1 - u
+  const pct = gap <= 0.0005 ? 100 : gap >= room ? 0 : Math.round(100 * Math.pow(1 - gap / room, 1.5))
+  const ow = extOwnerWhy(F, s, p, e, $)
+  return { ...base, ok: !ow, why: ow, pct, u: Math.round(u * 1000) / 1000, room }
+}
+// make it: he signs or turns it down (seeded by the save, the league year, the man and the offer's number: the same
+// save answers the same way). A turn-down raises his price 5% and uses one of his three chances this league year.
+// { ok, yes, pct, text?, why?, left?, ask? }
+export function offerExtension(F, s, p, d) {
+  const L = extensionLook(F, s, p, d)
+  if (!L.ok) return { ok: false, why: L.why }
+  const yr = capYear(F)
+  const roll = rngOf(`${F.seed}-${yr}-exo-${p.i}-${L.n}`).u() * 100
+  if (roll < L.pct) {
+    const r = extendMan(F, s, p, { $: r1(d.$), y: Math.round(d.y), r: L.ask.r ?? 0.08 })
+    return r.ok ? { ...r, yes: true, pct: L.pct } : r
+  }
+  const was = talksOf(F, p)
+  p.exo = { yr, n: was.n + 1, up: Math.round((was.up + EXT_UP) * 100) / 100 }
+  const left = Math.max(0, EXT_TRIES - p.exo.n)
+  return { ok: true, yes: false, pct: L.pct, left, ask: left ? extensionAsk(F, s, p) : null }
 }
 // in the season, a league team under 14 signs the best man on the street to a minimum deal (a 10-day's spirit)
 export function cpuFill(F, { make = null } = {}) {
