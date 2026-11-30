@@ -273,4 +273,20 @@ export function cosApply(p, c, ticks = 0) {
 // (e, w: how far off the ideal he let go and the green window his meter had then, ms: the referee judges a green
 // against the hand that was in his face as it had it, too: sim.js remoteQ. Old devices send neither)
 export const relMsg = (sn, q, e = null, w = null) => ({ sn, q: Math.round(q * 1000) / 1000, ...(e != null && w != null ? { e: Math.round(e), w: Math.round(w) } : {}) })
+
+// The device (engine.js onlineTick): does his shot go up on this tick? 'start': his device starts it now (the ball in
+// his hands, free, past the catch, a SHOOT press with his side on the ball not used yet, inside T.shootBuffer: fresh);
+// 'adopt': the referee has already started it (a press made on the catch, or a beat before the ball got there,
+// reached the referee before this device's snapshots had him past the catch: the referee's step started it from
+// T.shootBuffer the tick the catch was done) and this device takes that shot as its own, so its meter's release goes
+// out. Without 'adopt' that meter's release was never sent and the referee let it go late, a miss every time (the
+// player report 11-29: "if you catch and shoot immediately you miss no matter what"). null: nothing.
+//   d: { has, act (his act as the device has it), noAct, local (the device's own shot or follow-through), unused (a
+//        press with his side on the ball that hasn't started a shot), fresh (...and inside the buffer) }
+export function deviceShot(d) {
+  if (d.local) return null
+  if (d.act === 'gather') return d.unused ? 'adopt' : null
+  if (d.has && d.fresh && d.unused && d.act === 'free' && d.noAct <= 0) return 'start'
+  return null
+}
 void T
