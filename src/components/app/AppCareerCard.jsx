@@ -28,9 +28,9 @@ export default function AppCareerCard({ user }) {
         <CoinPill />
       </div>
       <div className="ag-career-actions">
-        <button className="ag-career-act" onClick={() => nav('shop')}><IconBag size={18} /> SHOP</button>
+        <button className="ag-career-act ag-career-act--shop" onClick={() => nav('shop')}><IconBag size={18} /> SHOP</button>
         <button className="ag-career-act" onClick={() => nav('locker')}><IconCrown size={18} /> LOCKER</button>
-        <button className={`ag-career-act${p.claimable ? ' ag-career-act--shop' : ''}`} onClick={() => nav('achievements')}><IconMedal size={18} /> ACHIEVEMENTS{p.claimable ? <span className="ag-tab-badge">{p.claimable}</span> : null}</button>
+        <button className={`ag-career-act ag-career-act--wide${p.claimable ? ' ag-career-act--shop' : ''}`} onClick={() => nav('achievements')}><IconMedal size={18} /> ACHIEVEMENTS{p.claimable ? <span className="ag-tab-badge">{p.claimable}</span> : null}</button>
       </div>
       <div className="ag-career-xp">
         <span className="ag-xpbar ag-xpbar--big"><span style={{ width: `${Math.max(2, p.lvl.pct * 100)}%` }} /></span>

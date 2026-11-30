@@ -917,18 +917,6 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         </div>
 
         {/* App look: player card with level, XP and spotlights (replaces the hero below) */}
-        {/* the page's title bar (the dock's other screens' look): the eyebrow, the title, close to Home */}
-        {(IS_APP || APP_LOOK) && (
-          <header className="ag-screen-head prf-head">
-            <div>
-              <span className="ag-eyebrow">PLAYER CARD</span>
-              <h1 className="ag-h1">Profile</h1>
-            </div>
-            <button className="ag-round-btn" onClick={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'home' }))} aria-label="Close">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-            </button>
-          </header>
-        )}
         {(IS_APP || APP_LOOK) && <AppCareerCard user={user} />}
 
         {/* App look: the Builder Pass, a strip of tiers to scroll through */}

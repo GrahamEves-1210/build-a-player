@@ -10,6 +10,7 @@ import { SPRING_LAYOUT } from '../../lib/motion'
 import { NameTag, AvatarBadge } from './NameTag'
 import { IconArrow, IconCoin, IconClose } from './icons'
 import { Empty } from '../ui/Bap'
+import EmptyState from './EmptyState'
 import { goSport } from '../../lib/sportSwitch'
 
 // Ranks (the dock's tab). Three questions, one tab each: where do I stand online,
@@ -304,23 +305,15 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
   return (
     <div className="ag-screen lbd-screen">
       <div className="lbd-wrap">
-        {/* the page's title bar, the dock's other screens' (eyebrow, title, close to Home) */}
-        <header className="ag-screen-head lbd-top">
-          <div>
-            <span className="ag-eyebrow">LEADERBOARDS</span>
-            <h1 className="ag-h1">Ranks</h1>
-          </div>
-          <button className="ag-round-btn" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
+        <header className="lbd-top">
+          <h1 className="ag-h1">Ranks</h1>
+          {!!uid && (
+            <div className="lbd-scope" role="group" aria-label="Whose scores">
+              <button className={friendsOn ? '' : 'is-on'} aria-pressed={!friendsOn} onClick={() => setFriendsPick(false)}>EVERYONE</button>
+              <button className={friendsOn ? 'is-on' : ''} aria-pressed={friendsOn} onClick={() => setFriendsPick(true)}>FRIENDS</button>
+            </div>
+          )}
         </header>
-
-        <div className="lbd-cols">
-        <div className="lbd-side">
-        {!!uid && (
-          <div className="lbd-scope" role="group" aria-label="Whose scores">
-            <button className={friendsOn ? '' : 'is-on'} aria-pressed={!friendsOn} onClick={() => setFriendsPick(false)}>EVERYONE</button>
-            <button className={friendsOn ? 'is-on' : ''} aria-pressed={friendsOn} onClick={() => setFriendsPick(true)}>FRIENDS</button>
-          </div>
-        )}
 
         <div className="ag-seg lbd-tabs" role="tablist" aria-label="Ranks">
           {TABS.map(([id, label]) => (
@@ -348,8 +341,6 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
           ? <div className="lbd-champ"><span>LAST WEEK'S CHAMPION</span><b><NameTag name={champ.name} uid={champ.uid} /></b><em>{champ.display}</em></div>
           : champ === undefined && <div className="lbd-champ" aria-hidden="true"><span>LAST WEEK'S CHAMPION</span><b><i className="lbd-sk lbd-sk-champ" /></b><em><i className="lbd-sk lbd-sk-champ-val" /></em></div>)}
 
-        </div>
-
         <div className="lbd-list">
           {overview
             ? groups.flatMap((g, gi) => [
@@ -358,7 +349,6 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
               ])
             : <BoardList boardId={current.id} board={board} busy={busy} failed={failed} retry={retry} unit={current.unit} me={uid} friends={friendsOn} onEveryone={() => setFriendsPick(false)} />}
           {!adsDisabled && <div id={AD_ID} className="ad-cntr1-mobile lb-list-ad" style={{ order: overview ? 1000 : AD_AFTER }} />}
-        </div>
         </div>
       </div>
     </div>
