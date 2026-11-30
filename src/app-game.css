@@ -290,6 +290,11 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 .ag-mlist .bap-row { --cols: 28px minmax(0, 1fr) auto; min-height: 50px; }
 .ag-mrow-ico { display: grid; place-items: center; color: var(--bap-text-2); }
 .ag-mrow--gold .ag-mrow-ico, .ag-mrow--gold .bap-row-title { color: var(--bap-gold); }
+/* the More sheet's icons keep their colours (owner 11-30): the glyph itself, no tinted tile */
+.ag-mrow--mint .ag-mrow-ico { color: #86ECBA; }
+.ag-mrow--purple .ag-mrow-ico { color: #a855f7; }
+.ag-mrow--discord .ag-mrow-ico { color: #7984ff; }
+.ag-mrow--ink .ag-mrow-ico { color: #e9ecef; }
 .ag-mrow-end { display: inline-flex; align-items: center; gap: 10px; color: var(--bap-text-3); }
 .ag-mrow-end small { font-family: var(--bap-label); font-size: var(--bap-l-6, 13px); letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-3); white-space: nowrap; }
 .ag-mrow-end svg { color: var(--bap-text-3); }
