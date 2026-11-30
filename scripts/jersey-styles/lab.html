@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Jersey icon styles</title>
+<!-- Dev-only comparison of the app's jersey icons: current (0) vs A (faithful trim) vs B (bold simple).
+     http://localhost:5211/scripts/jersey-styles/lab.html?part=compare&teams=nfl:KC,nba:NYK   (render.mjs shoots it)
+     ?part=all : every NFL and NBA team at slot-card size, all three styles -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #0b0f0e; color: #e8efe9; font-family: 'Bebas Neue', Impact, sans-serif; }
+  .sheet { display: inline-block; padding: 12px; }
+  .row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .lab { width: 70px; font-size: 26px; letter-spacing: 2px; text-align: center; }
+  .grp { display: flex; align-items: center; gap: 10px; padding: 8px; background: #121816; border-radius: 10px; }
+  /* the build screen's slot card, as the app draws it: a white card, its red tag, the jersey and the name */
+  .slot { width: 132px; background: #fff; border-radius: 9px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  .slot .tag { background: #e3162d; color: #fff; font: 800 11px/1 system-ui, sans-serif; letter-spacing: .06em; text-align: center; padding: 6px 0 5px; }
+  .slot .body { display: flex; align-items: center; gap: 6px; padding: 6px 6px; }
+  .slot img { width: 40px; height: 40px; flex: 0 0 40px; }
+  .slot .nm { color: #e3162d; font: 800 13px/1.1 system-ui, sans-serif; text-transform: uppercase; }
+  .tile { width: 40px; height: 40px; }
+  .big { width: 400px; height: 400px; }
+  .card { height: 200px; }
+  .all .cell { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; color: #9aa59f; }
+  .all .grid { display: flex; flex-wrap: wrap; gap: 8px; width: 1180px; padding: 10px; background: #fff; border-radius: 10px; }
+  .all .grid.dark { background: #121816; }
+  .all h2 { font-size: 30px; letter-spacing: 3px; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { jerseySvg as appJersey, svgUri } from '/src/lib/jerseyArt.js'
+import { jerseySvg as classicJersey } from '/src/lib/jerseyArtClassic.js'
+import { numberFor } from '/src/lib/jerseyNumber.js'
+import INDEX from '/src/data/jersey-index.json'
+
+const q = new URLSearchParams(location.search)
+const part = q.get('part') || 'compare'
+const STYLES = (q.get('styles') || '0,a,b').split(',').map(s => (s === '0' ? 0 : s))
+const NUM = { KC: 15, CIN: 9, GB: 10, LV: 4, DAL: 4, MIA: 1, PIT: 14, SEA: 14, NYK: 11, LAL: 23, BOS: 0, SAS: 1, MIA_: 13, PHX: 1, BKN: 33, MIL: 34 }
+const NAME = { KC: 'Mahomes', CIN: 'Burrow', GB: 'Love', LV: 'Bowers', DAL: 'Prescott', MIA: 'Waddle', PIT: 'Rodgers', SEA: 'Darnold', NYK: 'Brunson', LAL: 'James', BOS: 'Tatum', SAS: 'Wembanyama', 'nba:MIA': 'Adebayo', PHX: 'Booker', BKN: 'Claxton', MIL: 'Antetokounmpo' }
+const NUMS = { 'nfl:KC': 15, 'nfl:CIN': 9, 'nfl:GB': 10, 'nfl:LV': 89, 'nfl:DAL': 4, 'nfl:MIA': 17, 'nfl:PIT': 8, 'nfl:SEA': 14,
+  'nba:NYK': 11, 'nba:LAL': 23, 'nba:BOS': 0, 'nba:SAS': 1, 'nba:MIA': 13, 'nba:PHX': 1, 'nba:BKN': 33, 'nba:MIL': 34 }
+const img = (svg, cls) => `<img class="${cls}" src="${svgUri(svg)}">`
+const root = document.getElementById('root')
+
+if (part === 'compare') {
+  // one team: for each style, the slot card, the 40px tile, and the large jersey (each its own .cell to shoot)
+  const teams = (q.get('teams') || 'nfl:KC').split(',')
+  let h = '<div class="sheet">'
+  for (const id of teams) {
+    const [lg, t] = id.split(':')
+    const colors = INDEX.teams[lg][t], n = NUMS[id] ?? 7
+    h += `<div class="row">`
+    for (const s of STYLES) {
+      const slot = classicJersey({ league: lg, team: t, colors, number: n, pos: lg === 'nba' ? 'G' : 'QB', style: s })
+      const big = appJersey({ league: lg, team: t, colors, number: n, variant: 'bare', size: 400, style: s })
+      h += `<div class="cell" data-id="${lg}-${t}" data-style="${s}" data-kind="slot"><div class="slot"><div class="tag">${lg === 'nba' ? 'SCORING' : 'PRE-SNAP'}</div><div class="body">${img(slot, '')}<span class="nm">${(NAME[lg === 'nba' && t === 'MIA' ? 'nba:MIA' : t] ?? t)}</span></div></div></div>`
+      h += `<div class="cell" data-id="${lg}-${t}" data-style="${s}" data-kind="big">${img(big, 'big')}</div>`
+    }
+    h += '</div>'
+  }
+  root.innerHTML = h + '</div>'
+}
+
+if (part === 'all') {
+  // every team at slot-card size (40px), on the white slot card and on the app's dark tile
+  let h = '<div class="sheet all">'
+  for (const lg of ['nfl', 'nba']) for (const s of STYLES) {
+    h += `<h2>${lg.toUpperCase()} · ${s === 0 ? 'CURRENT' : s === 'a' ? 'A · FAITHFUL TRIM' : 'B · BOLD SIMPLE'}</h2>`
+    for (const dark of [false, true]) {
+      h += `<div class="grid${dark ? ' dark' : ''}">`
+      for (const [t, colors] of Object.entries(INDEX.teams[lg])) {
+        const n = [9, 4, 14, 87, 24, 99, 1, 33, 11, 0, 23, 8][t.charCodeAt(0) % 12]
+        const svg = dark ? appJersey({ league: lg, team: t, colors, number: n, variant: 'small', size: 40, style: s }) : classicJersey({ league: lg, team: t, colors, number: n, style: s })
+        h += `<div class="cell">${img(svg, 'tile')}<span>${t}</span></div>`
+      }
+      h += '</div>'
+    }
+  }
+  root.innerHTML = h + '</div>'
+}
+</script>
+</body>
+</html>

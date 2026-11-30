@@ -11,6 +11,7 @@
 // One picture fills every slot a photo used to: drawn 64px or smaller (avatars, list rows) a media query inside the
 // SVG swaps the card for a close, head-on crop of the jersey and its number on the rarity colour.
 import { NFL_KITS } from './kitData'
+import { jerseyIcon, jerseyStyle, iconCovers } from './jerseyIcon.js'
 
 const hex = c => {
   let s = String(c || '').trim().replace('#', '')
@@ -258,6 +259,9 @@ const TANKF = {
   num: [100, 128, 62, 104],
 }
 function jerseyF(kit, number, tank, u) {
+  // a trial icon style (lib/jerseyIcon.js, dev only): its flat jersey, the small-size number swapped in by the same
+  // media query as this one's
+  if (kit.icon) return jerseyIcon({ ...kit.icon, number, u, nb: true })
   const S = tank ? TANKF : TEEF
   const dark = lum(kit.body) < 0.035, pale = lum(kit.body) > 0.6
   const edge = dark ? '#59616d' : shade(kit.body, 0.5)
@@ -401,10 +405,11 @@ const STYLE = '<style>.sq,.sm,.nb{display:none}@media (max-aspect-ratio:6/5){.bi
 
 // A player. { league: 'nfl'|'nba'|'cfb'|'cbb'|'mlb'|'soc'|'nat', team: 'CIN', colors: [c1, c2], number: 9, pos: 'QB',
 //   rank: 0-3 (Common, Rare, Epic, Legend), size (height in px), variant: 'auto' | 'card' | 'square' | 'small' }
-export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto' } = {}) {
+export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto', style = jerseyStyle() } = {}) {
   const u = 'j' + (++seq).toString(36)
   const tank = league === 'nba' || league === 'cbb'
   const kit = kitFor(league, team, colors)
+  if (style && iconCovers(league)) kit.icon = { league, team, colors, style }
   const T = TIERS[Math.max(0, Math.min(3, rank | 0))]
   const w = Math.round(size * CW / CH)
   const svg = (cls, vb, body, fit = 'meet') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid ${fit}">${body}</svg>`
