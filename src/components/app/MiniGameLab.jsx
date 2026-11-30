@@ -138,7 +138,7 @@ export default function MiniGameLab({ onClose }) {
 
   if (game === 'dunk-contest') return <DunkLab v={v} go={go} cast={cast} run={run} q={q} back={back} again={again} onDone={r => setLog(l => ({ ...l, [`${game}-${run}`]: r, [game]: r }))} res={res} />
   if (game && mode === 'simple' && SIMPLE_GAMES[game]) return (
-    <div className="ag-screen pr-screen">
+    <div className="ag-screen ag-screen--read pr-screen">
       <div className="pr-wrap">
         <div className="pr-stagebar pr-stagebar--simple"><button onClick={back}>EXIT</button><button onClick={again}>AGAIN</button></div>
         <MiniGameSimple key={`${game}-${v}-${run}`} game={game} pos={role} build={null} labV={v} seed={`lab-${run}`} autoStart={auto}
@@ -151,7 +151,7 @@ export default function MiniGameLab({ onClose }) {
     </div>
   )
   if (game) return (
-    <div className="ag-screen pr-screen">
+    <div className="ag-screen ag-screen--read pr-screen">
       <div className="pr-wrap">
         <MiniGame home={go.home} superBowl={import.meta.env.DEV && q.has('sb') ? romanOf(61) : null} key={`${game}-${v}-${run}-${cast ? 1 : 0}${socGo ? 's' : ''}${bbGo ? 'b' : ''}`} cast={cast ?? go.cast} game={game} build={null} labV={v} seed={`practice-${game}-${run}`} autoStart={auto} team={team} opp={opp} pos={role ?? (import.meta.env.DEV ? q.get('pos') : null)}
           onDone={r => setLog(l => ({ ...l, [`${game}-${run}`]: r, [game]: r }))}>
@@ -176,7 +176,7 @@ export default function MiniGameLab({ onClose }) {
     )
   }
   return (
-    <div className="ag-screen pr-screen">
+    <div className="ag-screen ag-screen--read pr-screen">
       <div className="pr-wrap">
         <header className="pr-top">
           <h1 className="ag-h1">Practice</h1>
@@ -219,7 +219,7 @@ function DunkLab({ v, go, cast, run, q, back, again, onDone, res }) {
   const label = String(getUsername(getProgress().user) || 'Guest').toUpperCase()
   const def = { ...DUNK_DEF, dunk: last.current, attempt: Number(q.get('attempt')) || 1, tries: Number(q.get('tries')) || 3, label, onPick: id => { last.current = id } }
   return (
-    <div className="ag-screen pr-screen">
+    <div className="ag-screen ag-screen--read pr-screen">
       <div className="pr-wrap">
         <MgStage key={`${v}-${run}`} game="dunk-contest" def={def} v={v} seed={`practice-dunk-${run}`} sport="bucket" team={go.team} opp={go.opp} home={go.home} cast={cast ?? go.cast} onDone={onDone}>
           <div className="pr-stagebar"><button onClick={back}>EXIT</button><button onClick={again}>AGAIN</button></div>
