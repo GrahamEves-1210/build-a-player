@@ -1,6 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
-import BackdropToggle from '../dev/BackdropToggle'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { getUsername } from '../../lib/discord'
 import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, POTD_COINS } from '../../lib/progress'
@@ -664,7 +663,6 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onVersus
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
         <HudOnce user={user} />
-        <BackdropToggle />
         <div className="ag-brand" ref={brandRef}>
           <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />
           {/* (the app: no text wordmark on Home, the mark in the bar is enough: owner 11-27) */}

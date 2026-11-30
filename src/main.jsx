@@ -22,8 +22,6 @@ if (/iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navig
 }
 import { createRoot } from 'react-dom/client'
 import { AppMotion } from './lib/motion'
-import { initBackdrop } from './components/dev/BackdropToggle'
-initBackdrop()   // (dev only: the backdrop trial picked on Home, components/dev/BackdropToggle.jsx)
 import UsernamePrompt from './components/UsernamePrompt'
 import PasswordReset from './components/PasswordReset'
 import { HelmetProvider, Helmet } from 'react-helmet-async'
