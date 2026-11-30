@@ -43,7 +43,7 @@
 
   /* ── space (4px base; the gutter is Home's) ── */
   --bap-s-1: 4px; --bap-s-2: 8px; --bap-s-3: 12px; --bap-s-4: 16px; --bap-s-5: 20px; --bap-s-6: 24px; --bap-s-7: 32px;
-  --bap-gut: 14px;          /* the page's side gutter (Home's cards); 28px on a computer */
+  --bap-gut: 16px;          /* the page's side gutter (owner 11-30: 16 on a phone, was 14); 28px on a computer */
   --bap-gap: 8px;           /* between sibling cards / tiles (Home's grid) */
   --bap-stack: 12px;        /* between blocks down a page (Home's column) */
   --bap-max: 980px;         /* a screen's content column on a computer (.ag-screen) */
