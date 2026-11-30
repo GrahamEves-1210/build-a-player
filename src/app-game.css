@@ -3724,8 +3724,11 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .cr-why { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; line-height: 1.35; color: #e6ecea; background: rgba(255,255,255,.06); border: 1px solid var(--ag-line-hi); }
 .cr-devnote { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; color: #f5dc8a; background: rgba(245,220,138,.08); border: 1px solid rgba(245,220,138,.3); }
 /* the hub's sections: the system's tabs (.bap-tabs), four across, right under the header (design wave 2) */
-.cr-tabs.bap-tabs { gap: 0; flex: none; }
-.cr-tabs.bap-tabs > button { flex: 1 1 0; min-width: 0; height: 46px; text-align: center; }
+.cr-tabs { position: relative; isolation: isolate; height: 46px; }
+.cr-tabs-pill { inset: 0 auto 0 0 !important; width: 25%; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .22s cubic-bezier(.3, .8, .3, 1); }
+html.bap-reduce-motion .cr-tabs-pill { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cr-tabs-pill { transition: none; } }
+.cr-tabs > button { min-width: 0; font-size: 16px; letter-spacing: 1.6px; }
 .cr-sec { display: flex; flex-direction: column; gap: 10px; }
 .cr-note { margin: 0; font-family: var(--ag-body); font-size: 13px; line-height: 1.45; color: var(--ag-text-2); }
 .cr-bul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; font-family: var(--ag-body); font-size: 13px; color: var(--ag-text-2); }
@@ -9126,4 +9129,19 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
   .ag-home .ag-sport-wrap > .ag-sport, .ag-home .ag-sport, .ag-home .ag-stage, .ag-home .ag-resume--top, .ag-home .ag-start { margin-left: var(--bap-gut) !important; margin-right: var(--bap-gut) !important; }
   .ag-home :is(.ag-modes, .ag-ways, .ag-promos, .ag-extras, .ag-brand) { padding-left: var(--bap-gut) !important; padding-right: var(--bap-gut) !important; }
   .ag-home .ag-promos::before { left: var(--bap-gut) !important; right: var(--bap-gut) !important; }
+}
+
+/* Career: the SEASON tab is the main one, so it's set apart (owner 11-30): the sport's accent in its name and a live
+   dot while another tab is open; lit like the others when it's on */
+.cr-tabs > button.cr-tab-season { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--bap-accent-ink); }
+.cr-tab-live { width: 7px; height: 7px; border-radius: 50%; background: var(--bap-accent); flex: none; }
+.cr-tabs > button.cr-tab-season.is-on .cr-tab-live { background: var(--bap-on-accent); }
+/* Career PLAYER tab on a computer: the figure card is one size for every sport (owner 11-30: the DB ran huge with a
+   long trait list, the basketball T-pose sat tiny): a fixed height that stays in view, not stretched to the column,
+   and the wide T-pose scaled up to stand as tall as the football figures */
+@media (min-width: 900px) {
+  .cr-model-wrap { align-items: start !important; }
+  .cr-model-wrap > .cr-model { height: 540px !important; min-height: 0 !important; position: sticky; top: 12px; }
+  .cr-model-wrap > .cr-model.cr-model--bucket .sil-wrap { transform: scale(.94); transform-origin: 50% 46%; }
 }
