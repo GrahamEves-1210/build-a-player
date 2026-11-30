@@ -8989,19 +8989,6 @@ html:is(.is-app, .ag-page) .prf-page {
 .sx-group > .sx-row + .sx-row, .sx-group > * + .sx-faq, .sx-group > * + .sx-email, .sx-group > * + .sx-contact, .sx-group > * + .sx-delete, .sx-group > .sx-faq + .sx-row { border-top: 1px solid var(--bap-hair); }
 html:is(.is-app, .app-look) .auth-logo { color: #fff !important; }
 
-/* ── The Daily streak keeps its old look (owner 11-30: "keep the old streak's red glow design"): the warm card, the
-   glowing flame, the separate milestone tiles with the ready one glowing. The rest of Daily stays on the system ── */
-@keyframes ag-streakglow { 50% { box-shadow: 0 0 26px rgba(255,120,40,.45); } }
-.ag-streak { background: linear-gradient(120deg, rgba(255,120,40,.16), transparent 60%), var(--ag-panel) !important; border: 1px solid rgba(255,140,60,.28) !important; }
-.ag-streak-flame { color: #ff8a3d; filter: drop-shadow(0 0 12px rgba(255,120,40,.6)); animation: ag-float 2.4s ease-in-out infinite; }
-.ag-streak-num { font-size: 40px; }
-.ag-streak-lbl { color: #ffb27a; letter-spacing: 3px; }
-.ag-streak-next b { color: #ffb27a; }
-.ag-streak-track { gap: 6px !important; margin-top: 12px; overflow: visible !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
-.ag-streak-track .ag-milestone { border-radius: 12px !important; border: 1px solid var(--bap-rule) !important; background: rgba(0,0,0,.25) !important; }
-.ag-streak-track .ag-milestone.is-reached { color: #ffd0a8; border-color: rgba(255,140,60,.55) !important; background: rgba(255,120,40,.12) !important; }
-.ag-streak-track .ag-milestone.is-reached:not(.is-claimed) { box-shadow: 0 0 18px rgba(255,120,40,.25); animation: ag-streakglow 1.8s ease-in-out infinite; }
-html.bap-reduce-motion .ag-streak-flame, html.bap-reduce-motion .ag-streak-track .ag-milestone { animation: none; }
 
 /* ═══ CAREER on the system (design wave 2) ═════════════════════════════════════════════════════════════════════
    Every sport's hub leads with its tabs and its one primary (AppCareer lead). The header: his face beside his name (the
