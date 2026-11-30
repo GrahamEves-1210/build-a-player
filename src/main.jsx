@@ -94,8 +94,9 @@ if (!BASEBALL_LIVE && window.location.pathname.startsWith('/baseball')) window.h
 // red and navy), kept right by every switch after (lib/sportSwitch.js)
 const firstSport = sportAt()
 // index.html's title, under every game's own: football's Home has none of its own, and react-helmet-async leaves the
-// last game's title up when that game unmounts (a switch from basketball kept Build-A-Bucket's)
-const BOOT_TITLE = document.title
+// last game's title up when that game unmounts (a switch from basketball kept Build-A-Bucket's). A prerendered page
+// (the wiki, About: scripts/prerender-pages.mjs) carries its own title, and the site's on <html data-site-title>
+const BOOT_TITLE = document.documentElement.dataset.siteTitle || document.title
 setSportLoaders(LOAD)
 startSports(firstSport)
 

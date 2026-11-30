@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync } from 'fs'
 import { sportLive, esc } from './seo/sports.mjs'
 import { soccerLanding } from './seo/landing.mjs'
+import { SOCCER_DESC } from '../src/lib/siteCopy.js'
 
 if (!sportLive('soccer')) {
   console.log('prerender-soccer: soccer is off (lib/soccerLive.js), no soccer.html')
@@ -18,7 +19,7 @@ if (!sportLive('soccer')) {
 
 const SITE  = 'https://build-a-player.com'
 const TITLE_TXT = 'Build-A-Player Soccer: Build a Striker — Soccer Player Creator & Simulator'
-const DESC_TXT  = "Build a soccer player — spin the wheel to make your own striker from real players at Europe's top clubs or World Cup legends, then play a full season, chase the Golden Boot and the Ballon d'Or. Free soccer player creator."
+const DESC_TXT  = SOCCER_DESC   // (src/lib/siteCopy.js: the site's one description, soccer's line)
 const TITLE = esc(TITLE_TXT), DESC = esc(DESC_TXT)
 
 const { body: BODY, head: HEAD } = await soccerLanding({ title: TITLE_TXT, desc: DESC_TXT })

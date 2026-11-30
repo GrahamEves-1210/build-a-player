@@ -37,6 +37,9 @@ export function Weights({ title, weights, attr }) {
 // useMod('career', () => import('../../lib/career')) → the module, or null while it loads. Loaded once per visit.
 const mods = new Map()
 export function useMod(key, load) {
+  // the build's prerender (scripts/prerender-pages.mjs) renders on the server, where effects never run: start the load
+  // here, and it renders again once ssrModsReady() is in. (import.meta.env.SSR is false in the site's own bundle)
+  if (import.meta.env.SSR && !mods.has(key)) { const e = { v: null }; e.p = load().then(v => { e.v = v; return v }); mods.set(key, e) }
   const [m, setM] = useState(() => mods.get(key)?.v ?? null)
   useEffect(() => {
     if (m) return undefined
@@ -48,6 +51,7 @@ export function useMod(key, load) {
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return m
 }
+export const ssrModsReady = () => Promise.all([...mods.values()].map(e => e.p))
 // several at once: null until every one is in
 export function useMods(list) {
   const got = list.map(([k, l]) => useMod(k, l)) // eslint-disable-line react-hooks/rules-of-hooks

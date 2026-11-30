@@ -52,7 +52,7 @@ export function ModesPage({ go }) {
       </ul>
 
       <h2 id="live">Leaving a live game</h2>
-      <p>The Trait Auction and Blacktop lock you in while the game is live. Leaving (or closing the app) is a forfeit: last place, no rewards, and {signed(FORFEIT_RATING)} rating. One live game per device at a time.</p>
+      <p>The Trait Auction and Blacktop lock you in while the game is live. Leaving (or closing the game) is a forfeit: last place, no rewards, and {signed(FORFEIT_RATING)} rating. One live game per device at a time.</p>
 
       <h2 id="salary-cap">Salary Cap <span className="wk-tag">DAILY</span></h2>
       <p>A board of five columns and five price tiers ({SAL_TIERS.map(usd).join(', ')}), priced strictly by rating, with the grades hidden. Pick one player per column without going over the day's budget ({usd(BUDGET_OPTIONS[0])} to {usd(BUDGET_OPTIONS[BUDGET_OPTIONS.length - 1])}, set by the date). One <b>Shuffle</b> re-deals a row or a column and one <b>Scout</b> shows a hidden grade. Everyone plays the same board each day, and the day's board ranks by overall, then budget used. Football's board is quarterbacks; basketball's guards and bigs{SOCCER_LIVE ? '; soccer\'s strikers' : ''}. <b>Infinite</b> mode deals new boards for practice; the first {word(INFINITE_PAID)} Infinite plays a day pay XP and coins.</p>

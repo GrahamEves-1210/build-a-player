@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo, lazy, Suspense } from 'react'
+import { SOCCER_DESC } from '../lib/siteCopy'
 import { Helmet } from 'react-helmet-async'
 import Navbar from './Navbar'
 import SpinScreen from './SpinScreen'
@@ -275,7 +276,7 @@ function SoccerSoon({ title, onBack }) {
 
 // /soccer's search and link-preview tags (scripts/prerender-soccer.mjs bakes the same into soccer.html)
 const SOCCER_TITLE = 'Build-A-Player Soccer: Build a Striker — Soccer Player Creator & Simulator'
-const SOCCER_DESC = 'Build a soccer player — spin the wheel to make your own striker from real players at Europe\'s top clubs or World Cup legends, then play a full season, chase the Golden Boot and the Ballon d\'Or. Free soccer player creator.'
+// (the description is the site's one description of the game, soccer's line: lib/siteCopy.js)
 const soccerHead = (
   <Helmet>
     <title>{SOCCER_TITLE}</title>
