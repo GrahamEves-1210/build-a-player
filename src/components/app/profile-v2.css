@@ -10,13 +10,13 @@
   box-shadow: inset 0 3px 0 var(--bap-accent);
   font-family: var(--bap-body); color: var(--bap-text-1);
 }
-.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
 .pf2-who { display: grid; gap: 5px; min-width: 0; }
 .pf2-name { font-family: var(--bap-display); font-size: 27px; line-height: 1; letter-spacing: var(--bap-track-d); min-width: 0; overflow: hidden; }
 .pf2-name .ntag { display: flex; width: 100%; }
-.pf2-name .ntag .nt { flex: 0 1 auto; min-width: 0; max-width: calc(100% + 1em); }
+.pf2-name .ntag .nt { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf2-title { display: inline-flex; align-items: center; gap: 8px; font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); text-transform: uppercase; }
-.pf2-coins { align-self: start; }
+.pf2-coins { justify-self: start; margin-top: 4px; }
 
 /* level + XP */
 .pf2-xp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center; }
@@ -77,11 +77,16 @@ html:is(.is-app, .ag-page) .prf-actions > * + * { margin-top: 10px; }
 html:is(.is-app, .ag-page) .prf-actions { padding-block: 14px; }
 
 /* a computer: the card on the left, the sections on the right */
+/* a computer: the card is a wide banner over the sections (owner 11-30: a left column ran far shorter than the
+   sections beside it): who he is and the level on the left, the numbers and the keys on the right */
 @media (min-width: 1024px) {
-  html:is(.is-app, .ag-page) .prf-col {
-    max-width: var(--bap-max); display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: start;
+  html:is(.is-app, .ag-page) .prf-col > .pf2-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "id strip" "xp keys"; column-gap: 32px; row-gap: 16px; align-items: center;
   }
-  html:is(.is-app, .ag-page) .prf-col > * { grid-column: 2; margin-bottom: 20px; min-width: 0; }
-  html:is(.is-app, .ag-page) .prf-col > .pf2-card { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 16px; }
-  html:is(.is-app, .ag-page) .prf-col > .pf2-tabs { top: 0; margin-bottom: 14px; }
+  html:is(.is-app, .ag-page) .pf2-card > .pf2-id { grid-area: id; }
+  html:is(.is-app, .ag-page) .pf2-card > .pf2-xp { grid-area: xp; }
+  html:is(.is-app, .ag-page) .pf2-card > .pf2-strip { grid-area: strip; }
+  html:is(.is-app, .ag-page) .pf2-card > .pf2-keys { grid-area: keys; }
+  html:is(.is-app, .ag-page) .pf2-card > :not(.pf2-id):not(.pf2-xp):not(.pf2-strip):not(.pf2-keys) { grid-column: 1 / -1; }
+  html:is(.is-app, .ag-page) .prf-col > .pf2-tabs { margin-bottom: 14px; }
 }

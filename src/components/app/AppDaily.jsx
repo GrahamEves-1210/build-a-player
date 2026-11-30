@@ -168,7 +168,7 @@ function BoardRows({ p, board, total = false }) {
 function DailyBoard({ p, board }) {
   return (
     <div className="ag-board">
-      <div className="ag-board-head"><span>TODAY'S TOP BUILDS</span><span>OVR</span></div>
+      <div className="ag-board-head"><span>TODAY'S DAILY CHALLENGE · TOP BUILDS</span><span>OVR</span></div>
       {board == null && <SkRows n={8} label="Loading the board" />}
       {board?.error && <div className="ag-board-empty">The board opens soon — the score is kept on this device.</div>}
       {board && !board.error && board.rows.length === 0 && <EmptyState kind="podium" title="No scores yet">The first Daily finished today takes #1.</EmptyState>}
@@ -218,10 +218,10 @@ function Standings({ p, board }) {
   const [which, setWhich] = useState('today')
   return (
     <section className="dv2-boards" aria-label="Standings">
-      <header className="dv2-head"><h2>STANDINGS</h2></header>
+      <header className="dv2-head"><h2>LEADERBOARDS</h2></header>
       <div className="dv2-panel">
         <div className="dv2-seg" role="tablist" aria-label="Board">
-          {[['today', 'TODAY'], ['cup', 'WEEKLY CUP']].map(([id, label]) => (
+          {[['today', 'DAILY CHALLENGE'], ['cup', 'WEEKLY CUP']].map(([id, label]) => (
             <button key={id} role="tab" aria-selected={which === id} className={which === id ? 'is-on' : ''} onClick={() => { if (which !== id) { setWhich(id); sfx('tap') } }}>{label}</button>
           ))}
         </div>
