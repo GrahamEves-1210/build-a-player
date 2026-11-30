@@ -9,6 +9,8 @@ import { coachUrl, coachFaceUrl } from '../../lib/franchise2/faces'
 import { TEAM } from '../../lib/franchise2'
 import { teamKit } from '../../lib/franchise2/kits'
 import { CAP_LOGOS } from '../../lib/franchise2/capLogos'
+import { APP_ART } from '../../lib/platform'
+import { teamBadgeSvg } from '../../lib/teamBadge.js'
 
 // (the file may not be there yet: the glob finds it when it is)
 const FILES = import.meta.glob('../../data/coach-headshots.json', { eager: true, import: 'default' })
@@ -56,6 +58,8 @@ export function teamMark(team) {
     const a = rgbOf(avg), b = rgbOf(cloth)
     const o = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 50 ? (lumOf(cloth) > 150 ? '#14161b' : '#ffffff') : null
     m = { id: team, src, w, h, o }
+    // the app and the clean build: the game's own badge for the team's logo (lib/teamBadge.js; no team's mark)
+    if (APP_ART) m = { id: team, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(teamBadgeSvg({ league: 'nfl', team, size: 100 })), w: 100, h: 100, o: null }
   }
   MARKS.set(team, m)
   return m

@@ -56,6 +56,86 @@ const awardRule = (names, bare, the, sep, suffix) => {
     }, CLEAN_ONLY]
 }
 
+// The pro football conferences by the names the league itself used in 1950-52 (owner 11-30): "AFC East" → "American
+// East", "the NFC Championship Game" → "the National Conference Championship Game", a tag that says "AFC" → "American"
+const CONF_WORD = { AFC: 'American', NFC: 'National' }
+const confCase = (w, s) => (/[a-z]/.test(s) ? w : w.toUpperCase())
+
+// The clubs by their places, as the nickname rules name a pro team by its city (owner 11-30): the name the clean build
+// shows for every club whose name is more than its town. A club named for its town or district already (Liverpool,
+// Barcelona, Chelsea, Everton, Lazio, Torino) keeps it; London's clubs go by their districts, the way the city's own
+// papers set them apart. Where two clubs would come out as one city, each takes its colours, the way a broadcaster
+// says "the red half of Manchester": Manchester (Red) and (Blue), Madrid (White) and (Red), Milan (Red) and (Blue).
+// Also the European basketball clubs a Franchise draft prospect comes from (lib/franchise2/nba/draft.js).
+export const CLUB = {
+  // England
+  Arsenal: 'Islington', 'Aston Villa': 'Aston', 'Coventry City': 'Coventry', 'Hull City': 'Hull', 'Ipswich Town': 'Ipswich',
+  'Leeds United': 'Leeds', 'Manchester City': 'Manchester (Blue)', 'Man City': 'Manchester (Blue)', 'Manchester United': 'Manchester (Red)',
+  'Man United': 'Manchester (Red)', 'Man Utd': 'Manchester (Red)', 'Newcastle United': 'Newcastle', 'Nottingham Forest': 'Nottingham',
+  'Tottenham Hotspur': 'Tottenham', 'Birmingham City': 'Birmingham', 'Blackburn Rovers': 'Blackburn', 'Bolton Wanderers': 'Bolton',
+  'Bristol City': 'Bristol', 'Cardiff City': 'Cardiff', 'Charlton Athletic': 'Charlton', 'Derby County': 'Derby', 'Lincoln City': 'Lincoln',
+  'Norwich City': 'Norwich', 'Preston North End': 'Preston', 'Queens Park Rangers': "Shepherd's Bush", 'Sheffield United': 'Sheffield',
+  'Stoke City': 'Stoke', 'Swansea City': 'Swansea', 'West Bromwich Albion': 'West Bromwich', 'West Ham United': 'West Ham',
+  'Wolverhampton Wanderers': 'Wolverhampton', 'Huddersfield Town': 'Huddersfield', 'Leyton Orient': 'Leyton', 'Peterborough United': 'Peterborough',
+  'Plymouth Argyle': 'Plymouth', 'Luton Town': 'Luton', 'Stockport County': 'Stockport', 'Bradford City': 'Bradford',
+  // Spain
+  'Athletic Club': 'Bilbao', 'Athletic Bilbao': 'Bilbao', 'Atlético Madrid': 'Madrid (Red)', 'Atlético de Madrid': 'Madrid (Red)', Atlético: 'Madrid (Red)',
+  'Real Madrid': 'Madrid (White)', 'Celta Vigo': 'Vigo', 'Celta Fortuna': 'Vigo B', Celta: 'Vigo', 'Deportivo La Coruña': 'A Coruña', Alavés: 'Vitoria',
+  Espanyol: 'Cornellà', Osasuna: 'Pamplona', 'Racing Santander': 'Santander', 'Rayo Vallecano': 'Vallecas', 'Real Betis': 'Seville (Green)',
+  Betis: 'Seville (Green)', 'Real Sociedad B': 'San Sebastián B', 'Real Sociedad': 'San Sebastián', 'Real Oviedo': 'Oviedo', 'Sporting Gijón': 'Gijón',
+  'Real Valladolid': 'Valladolid', 'Real Zaragoza': 'Zaragoza', 'Real Murcia': 'Murcia', 'Racing Ferrol': 'Ferrol', 'Cultural Leonesa': 'León',
+  Mirandés: 'Miranda', Eldense: 'Elda', Hércules: 'Alicante', Ponferradina: 'Ponferrada',
+  // Italy
+  'AC Milan': 'Milan (Red)', 'Inter Milan': 'Milan (Blue)', Internazionale: 'Milan (Blue)', 'Inter Miami': 'Miami', Inter: 'Milan (Blue)', Juventus: 'Turin (Black)', Juve: 'Turin (Black)',
+  Atalanta: 'Bergamo', Fiorentina: 'Florence', Udinese: 'Udine', 'Hellas Verona': 'Verona', 'Juve Stabia': 'Castellammare', 'Virtus Entella': 'Chiavari',
+  Sampdoria: 'Genoa (Blue)', Cremonese: 'Cremona', Carrarese: 'Carrara', Salernitana: 'Salerno', Reggiana: 'Reggio Emilia', Triestina: 'Trieste', Ternana: 'Terni',
+  // Germany
+  'Union Berlin': 'Berlin (Red)', 'Hertha BSC': 'Berlin (Blue)', Hertha: 'Berlin (Blue)', 'Bayer Leverkusen': 'Leverkusen', 'Bayern Munich': 'Munich (Red)',
+  'Bayern München': 'Munich (Red)', Bayern: 'Munich (Red)', '1860 Munich': 'Munich (Blue)', 'Borussia Dortmund': 'Dortmund', "Borussia M'gladbach": 'Mönchengladbach',
+  'Borussia Mönchengladbach': 'Mönchengladbach', Gladbach: 'Mönchengladbach', 'Eintracht Frankfurt': 'Frankfurt', 'FC Augsburg': 'Augsburg', 'FC Köln': 'Köln',
+  'Hamburger SV': 'Hamburg', 'Mainz 05': 'Mainz', 'RB Leipzig': 'Leipzig', 'SC Freiburg': 'Freiburg', 'SC Paderborn': 'Paderborn', 'SV Elversberg': 'Elversberg',
+  'Schalke 04': 'Gelsenkirchen', Schalke: 'Gelsenkirchen', 'VfB Stuttgart': 'Stuttgart', 'Werder Bremen': 'Bremen', Werder: 'Bremen',
+  'Arminia Bielefeld': 'Bielefeld', 'VfL Bochum': 'Bochum', 'Eintracht Braunschweig': 'Braunschweig', 'Energie Cottbus': 'Cottbus', 'Darmstadt 98': 'Darmstadt',
+  'Dynamo Dresden': 'Dresden', 'Greuther Fürth': 'Fürth', 'Hannover 96': 'Hannover', '1. FC Heidenheim': 'Heidenheim', 'FC Heidenheim': 'Heidenheim',
+  '1. FC Kaiserslautern': 'Kaiserslautern', 'Karlsruher SC': 'Karlsruhe', 'Holstein Kiel': 'Kiel', '1. FC Magdeburg': 'Magdeburg', '1. FC Nürnberg': 'Nuremberg',
+  'VfL Osnabrück': 'Osnabrück', 'FC St. Pauli': 'St. Pauli', 'VfL Wolfsburg': 'Wolfsburg', 'Hansa Rostock': 'Rostock', 'Preußen Münster': 'Münster',
+  'Alemannia Aachen': 'Aachen', 'Rot-Weiss Essen': 'Essen', 'MSV Duisburg': 'Duisburg', 'Waldhof Mannheim': 'Mannheim', 'Erzgebirge Aue': 'Aue',
+  // France
+  'Paris Saint-Germain': 'Paris', 'Olympique de Marseille': 'Marseille', 'Olympique Lyonnais': 'Lyon', 'Red Star': 'Saint-Ouen', 'Quevilly-Rouen': 'Rouen',
+  // the rest of Europe
+  Benfica: 'Lisbon (Red)', 'Sporting CP': 'Lisbon (Green)', 'Vitória Guimarães': 'Guimarães', 'PSV Eindhoven': 'Eindhoven', Ajax: 'Amsterdam',
+  'AZ Alkmaar': 'Alkmaar', 'FC Twente': 'Enschede', 'Go Ahead Eagles': 'Deventer', 'Sparta Rotterdam': 'Rotterdam', 'Club Brugge': 'Bruges (Blue)',
+  'Cercle Brugge': 'Bruges (Green)', 'Union Saint-Gilloise': 'Saint-Gilles', Galatasaray: 'Istanbul (Red)', Fenerbahçe: 'Istanbul (Yellow)', Fenerbahce: 'Istanbul (Yellow)',
+  Beşiktaş: 'Istanbul (Black)', Besiktas: 'Istanbul (Black)', 'İstanbul Başakşehir': 'Başakşehir', 'Anadolu Efes': 'Istanbul (Blue)', Samsunspor: 'Samsun',
+  Celtic: 'Glasgow (Green)', Rangers: 'Glasgow (Blue)', Hearts: 'Edinburgh', Olympiacos: 'Piraeus', Panathinaikos: 'Athens (Green)', 'AEK Athens': 'Athens (Yellow)',
+  PAOK: 'Thessaloniki', APOEL: 'Nicosia (Blue)', Omonia: 'Nicosia (Green)', 'AEK Larnaca': 'Larnaca', 'Bodø/Glimt': 'Bodø', 'Red Bull Salzburg': 'Salzburg',
+  'Sturm Graz': 'Graz', 'Rapid Wien': 'Vienna', LASK: 'Linz', 'Slavia Prague': 'Prague (Red)', 'Sparta Prague': 'Prague (Maroon)', 'Viktoria Plzeň': 'Plzeň',
+  'Sigma Olomouc': 'Olomouc', 'Slovan Bratislava': 'Bratislava', 'Red Star Belgrade': 'Belgrade (Red)', 'Crvena zvezda': 'Belgrade (Red)', Partizan: 'Belgrade (Black)',
+  'Dinamo Zagreb': 'Zagreb', 'Hajduk Split': 'Split', 'Shakhtar Donetsk': 'Donetsk', 'Dynamo Kyiv': 'Kyiv', 'Dynamo Kiev': 'Kyiv', 'Kairat Almaty': 'Almaty',
+  'Young Boys': 'Bern', 'Lausanne-Sport': 'Lausanne', 'Lech Poznań': 'Poznań', 'Legia Warsaw': 'Warsaw', 'Jagiellonia Białystok': 'Białystok',
+  'Raków Częstochowa': 'Częstochowa', FCSB: 'Bucharest', 'CFR Cluj': 'Cluj', 'Universitatea Craiova': 'Craiova', Ludogorets: 'Razgrad', 'Maccabi Tel Aviv': 'Tel Aviv (Yellow)',
+  'Hapoel Tel Aviv': 'Tel Aviv (Red)', 'HJK Helsinki': 'Helsinki', KuPS: 'Kuopio', Häcken: 'Gothenburg', 'Víkingur Reykjavík': 'Reykjavík', Breiðablik: 'Kópavogur',
+  'Zrinjski Mostar': 'Mostar', Shkëndija: 'Tetovo', 'The New Saints': 'Oswestry', 'Lincoln Red Imps': 'Gibraltar', 'Hamrun Spartans': 'Ħamrun',
+  'Olimpija Ljubljana': 'Ljubljana', 'Cedevita Olimpija': 'Ljubljana', 'Shamrock Rovers': 'Dublin (Green)', Shelbourne: 'Dublin (Red)',
+  // European and Australian basketball (the NBA Franchise draft)
+  'Paris Basketball': 'Paris', ASVEL: 'Villeurbanne', 'JL Bourg': 'Bourg-en-Bresse', 'Joventut Badalona': 'Badalona', 'Valencia Basket': 'Valencia', Baskonia: 'Vitoria',
+  'Mega Basket': 'New Belgrade', 'Ratiopharm Ulm': 'Ulm', 'Alba Berlin': 'Berlin', Zalgiris: 'Kaunas', 'Rytas Vilnius': 'Vilnius', 'Olimpia Milano': 'Milan',
+  'Virtus Bologna': 'Bologna', Cibona: 'Zagreb', 'VEF Riga': 'Riga', 'Perth Wildcats': 'Perth', 'Illawarra Hawks': 'Illawarra', 'Sydney Kings': 'Sydney',
+  'Adelaide 36ers': 'Adelaide', 'Brisbane Bullets': 'Brisbane', 'Melbourne United': 'Melbourne', 'New Zealand Breakers': 'Auckland',
+}
+// (one word that's someone's name or another sport's team too: never right after a capitalised word, "Texas Rangers",
+// "Ian Celtic"; and never after "a" or "an", where "a Celtic" is Boston's)
+const CLUB_GUARD = new Set(['Rangers', 'Celtic', 'Inter', 'Hearts', 'Juve', 'Celta', 'Werder', 'Hertha', 'Schalke', 'Bayern', 'Betis', 'Atlético'])
+const CLUB_KEYS = Object.keys(CLUB).sort((a, b) => b.length - a.length)
+const CLUB_UP = Object.fromEntries(Object.entries(CLUB).map(([k, v]) => [k.toUpperCase(), v.toUpperCase()]))
+const clubAlt = keys => keys.map(k => (CLUB_GUARD.has(k) || CLUB_GUARD.has(CLUB_KEYS.find(x => x.toUpperCase() === k)) ? `(?<!\\p{Lu}[\\p{L}.'’]*\\s|\\b(?:[Aa]n?|AN?)\\s)` : '') + esc(k).replace(/'/g, "['’]")).join('|')
+const CLUB_RE = new RegExp(`(?<![\\p{L}\\d-])(?:${clubAlt(CLUB_KEYS)})(?![\\p{L}\\d-])`, 'gu')
+const CLUB_RE_UP = new RegExp(`(?<![\\p{L}\\d-])(?:${clubAlt(CLUB_KEYS.map(k => k.toUpperCase()).filter(k => /\p{Lu}/u.test(k)))})(?![\\p{L}\\d-])`, 'gu')
+// (the leak check's: scripts/clean-audit.mjs)
+export const CLUB_MARK = new RegExp(CLUB_RE.source, 'u')
+// a club's name in the clean build's words (the badges' city: lib/teamBadge.js)
+export const clubPlace = name => CLUB[String(name ?? '').replace('’', "'")] ?? null
+
 // (a disclaimer names the leagues to say who we're not: it keeps every name)
 export const DISCLAIMER = /affiliated|endorsed|trademark|licensed|n't connected to|not connected to|commercial relationship/i
 
@@ -66,6 +146,9 @@ export const CLEAN_ONLY = 'clean'
 // ── league marks ─────────────────────────────────────────────────────────────────────────────────────────────
 // order matters: the longer phrase first
 export const TERM_MAP = [
+  // the clubs by their places (CLUB above): "Manchester United" → "Manchester (Red)", "Arsenal's" → "Islington's"
+  [CLUB_RE, m => CLUB[m.replace('’', "'")] ?? m, CLEAN_ONLY],
+  [CLUB_RE_UP, m => CLUB_UP[m.replace('’', "'")] ?? m, CLEAN_ONLY],
   // soccer's competitions and awards (the longer phrase first)
   [/\b(?:FIFA |the FIFA )?World Cups\b/g, 'World Championships', CLEAN_ONLY],
   [/\b(?:FIFA )?World Cup\b/g, 'World Championship', CLEAN_ONLY],
@@ -148,6 +231,11 @@ export const TERM_MAP = [
   [/\bthe Lambeau Leap\b/g, 'the leap into the end-zone stands', CLEAN_ONLY],
   [/\bLambeau Leap\b/g, 'end-zone leap', CLEAN_ONLY],
   [/\bthe Sixers\b/g, 'Philadelphia', CLEAN_ONLY],
+  // the conferences (CONF_WORD above): a division, then the conference before a noun or after "the", then a tag alone
+  [/\b(AFC|NFC) (East|West|North|South|EAST|WEST|NORTH|SOUTH)\b/g, (m, c, d) => confCase(CONF_WORD[c], d) + ' ' + d, CLEAN_ONLY],
+  [/\b(AFC|NFC)(?=['’]s\b| (?:[Cc]hampionships?|CHAMPIONSHIPS?|[Tt]itles?|TITLES?|[Pp]layers?|PLAYERS?|[Ss]eeds?|SEEDS?|[Cc]hampions?|CHAMPIONS?|[Pp]layoffs?|PLAYOFFS?|[Ff]inals?|FINALS?|[Ss]tandings|STANDINGS|[Rr]ace|RACE|[Tt]eams?|TEAMS?|[Ww]ild|WILD|[Ss]ide|[Rr]ecord|[Ll]eaders?|LEADERS?|[Bb]erth|[Gg]ame|GAME|[Rr]ival|[Dd]ivision|DIVISION|[Ff]avorites?|[Rr]oster|[Ss]chedule)\b)/g, (m, c, i, s) => confCase(CONF_WORD[c] + ' Conference', s), CLEAN_ONLY],
+  [/\b([Tt]he|THE) (AFC|NFC)\b(?![\w-])/g, (m, the, c, i, s) => `${the} ${confCase(CONF_WORD[c] + ' Conference', s)}`, CLEAN_ONLY],
+  [/\b(AFC|NFC)\b(?![\w-])/g, (m, c, i, s) => confCase(CONF_WORD[c], s), CLEAN_ONLY],
   [/\bMadden creator\b/g, 'Football game creator', CLEAN_ONLY],
   [/\b(?:the )?College Football Playoff\b/g, m => (m.startsWith('the') ? 'the Playoff' : 'Playoff'), CLEAN_ONLY],
   [/\bCOLLEGE FOOTBALL PLAYOFF\b/g, 'PLAYOFF', CLEAN_ONLY],
