@@ -5,11 +5,19 @@ import { RATINGS_PATCH } from '../../data/ratings-patch'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
+import { CLEAN } from '../../lib/platform'
 
 // Patch notes (opens once after an update; the menu has it too). The words: lib/whatsNew.js.
 // The Ratings tab: data/ratings-patch.js, generated from scripts/ratings, by team.
 const TABS = [['notes', 'PATCH NOTES'], ['ratings', 'RATINGS UPDATE']]
-const SPORTS = [['nfl', 'NFL', '2026-27 season · through Week 8'], ['nba', 'NBA', '2026-27 season · through November 2']]
+// (the clean build names the sports: its filter would read both leagues' names as "PRO")
+const SPORTS = [['nfl', CLEAN ? 'FOOTBALL' : 'NFL', '2026-27 season · through Week 8'], ['nba', CLEAN ? 'BASKETBALL' : 'NBA', '2026-27 season · through November 2']]
+// the clean build (lib/platform.js CLEAN) leaves out the screenshots that show real players' photos or a team's marks
+const CLEAN_SHOTS = /world-cup-build|bomb-it/
+const shotOk = img => !!img && !(CLEAN && CLEAN_SHOTS.test(img.src))
+// (a note can name a basketball team on football's screens: the clean build's filter, lib/appTerms.js, reads it as
+// basketball first, then as the screen's sport)
+const bothSports = t => (CLEAN && typeof globalThis.__appSafe === 'function' ? globalThis.__appSafe(t, 'basketball') : t)
 const logoOf = (sport, team) => (sport === 'nba' ? `/logos/nba/${team}.png` : `/logos/${team}.png`)
 
 function Ratings() {
@@ -73,8 +81,8 @@ export default function AppWhatsNew({ onClose }) {
         {view === 'notes' ? N.sections.map(s => (
           <section key={`${N.id}-${s.name}`} className="wn-sec">
             <h2>{s.name}</h2>
-            {s.image && <img className="wn-shot" src={s.image.src} alt={s.image.alt} width={s.image.w ?? 240} height={s.image.h ?? 409} style={s.image.w > 240 ? { width: s.image.w } : undefined} loading="lazy" />}
-            <ul>{s.items.map(text => <li key={text}>{text}</li>)}</ul>
+            {shotOk(s.image) && <img className="wn-shot" src={s.image.src} alt={s.image.alt} width={s.image.w ?? 240} height={s.image.h ?? 409} style={s.image.w > 240 ? { width: s.image.w } : undefined} loading="lazy" />}
+            <ul>{s.items.map(text => <li key={text}>{bothSports(text)}</li>)}</ul>
           </section>
         )) : <Ratings />}
       </div>

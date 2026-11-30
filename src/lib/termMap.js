@@ -2,6 +2,9 @@
 // No imports: lib/appTerms.js runs these on every piece of text on the page, and scripts/clean-dist.mjs on the
 // built HTML (titles, descriptions, the prerendered pages) when the clean build is on (scripts/clean-flag.mjs).
 const LEAGUE_SPORT = { NFL: 'football', NBA: 'basketball', MLB: 'baseball' }
+const BOWL_CITY = { Orange: 'Miami', Sugar: 'Crescent City', Fiesta: 'Glendale', Cotton: 'Arlington', Peach: 'Atlanta', Citrus: 'Orlando',
+  ReliaQuest: 'Tampa', 'Pop-Tarts': 'Central Florida', "Duke's Mayo": 'Charlotte', Xbox: 'North Texas', 'GameAbove Sports': 'Detroit',
+  '68 Ventures': 'Mobile', 'Famous Idaho Potato': 'Boise', Pinstripe: 'Bronx', Fenway: 'Boston' }
 const FLIGHT = { 'Premier League': 'English', Bundesliga: 'German', 'Serie A': 'Italian', 'Ligue 1': 'French', 'La Liga': 'Spanish' }
 
 // (a disclaimer names the leagues to say who we're not: it keeps every name)
@@ -48,7 +51,12 @@ export const TERM_MAP = [
   [/\b(?:Naismith|Wooden) (?=(?:Defensive|Coach|Men's|Women's|College|Prep|Legends)\b)/g, '', CLEAN_ONLY],
   [/\b(?:John R\. )?(?:Naismith|Wooden)(?: Award| Trophy)?(?: winners?)?\b/g, m => (/winners$/.test(m) ? 'Players of the Year' : 'Player of the Year'), CLEAN_ONLY],
   [/\b(?:JOHN R\. )?(?:NAISMITH|WOODEN)(?: AWARD| TROPHY)?\b/g, 'PLAYER OF THE YEAR', CLEAN_ONLY],
+  [/\bRose Bowl, (?=Pasadena)/g, '', CLEAN_ONLY],   // (the stadium: "Rose Bowl, Pasadena, Calif." → "Pasadena, Calif.")
   [/\bRose Bowl\b/g, "New Year's Day bowl", CLEAN_ONLY],
+  // the other playoff bowls and the sponsors' bowls go by their cities; the sponsors' stadiums leave only the city
+  // ("State Farm Stadium, Glendale, Ariz." → "Glendale, Ariz.")
+  [/\b(Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Duke['’]s Mayo|Xbox|GameAbove Sports|68 Ventures|Famous Idaho Potato|Pinstripe|Fenway) Bowl\b/g, (m, b) => BOWL_CITY[b.replace('’', "'")] + ' Bowl', CLEAN_ONLY],
+  [/\b(?:State Farm Stadium|AT&T Stadium|Mercedes-Benz Stadium|Hard Rock Stadium|Caesars Superdome|Allegiant Stadium), /g, '', CLEAN_ONLY],
   // the conferences by their abbreviations only (owner 11-25), the full name first
   [/\b(?:the )?Southeastern Conference\b/gi, 'SEC', CLEAN_ONLY],
   [/\b(?:the )?Atlantic Coast Conference\b/gi, 'ACC', CLEAN_ONLY],
@@ -69,6 +77,9 @@ export const TERM_MAP = [
   [/\bMissouri Valley Conference\b|\bMISSOURI VALLEY CONFERENCE\b/g, 'MVC', CLEAN_ONLY],
   // no FBS (owner 11-25): "All FBS schools" → "All top-division schools"
   [/\bFBS\b/g, (m, i, s) => (/[a-z]/.test(s) ? 'top-division' : 'TOP-DIVISION'), CLEAN_ONLY],
+  // the network's name (its headshots, its power index): "ESPN's power index" → "the power index", "their ESPN headshots" → "their headshots"
+  [/\b(?:[Tt]he )?ESPN['’]s\b/g, m => (m[0] === 'T' ? 'The' : 'the'), CLEAN_ONLY],
+  [/\bESPN\s?/g, '', CLEAN_ONLY],
   [/\bAll-(NBA|NFL)\b/g, 'All-League', CLEAN_ONLY],
   [/\bALL-(NBA|NFL)\b/g, 'ALL-LEAGUE', CLEAN_ONLY],
   // (the word after it in any case, and past its number: "Super Bowl Champions", "SUPER BOWL LXII CHAMPIONS" → "Champions",

@@ -148,7 +148,10 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
     stops = [...stops, ...life.map(at => ({ at, kind: 'season', total, life: true }))].sort((a, b) => a.at - b.at).map((x, i) => ({ ...x, i }))
   }
   stops.push({ i: stops.length, at: total, kind: 'playoffs', total })
-  const teamNick = (X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Your team'
+  // (the clean build, lib/appTerms.js, names teams by their place: it gets the full name, which it can always read,
+  // where a nickname alone may be one two schools share, like Tigers)
+  const fullNames = globalThis.__appClean === true && !isSoccer
+  const teamNick = (fullNames && team?.name ? team.name : X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Your team'
   const r = seeded(`director-${seed}`)
   // Injury cards are rare in a one-off season: decided up front, one at most, so they aren't simply
   // whichever card is left at a stop. (Career: injuryOdds, from the player's durability; without them, as before)
@@ -498,7 +501,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       }
     }
     // headlines for the game just revealed
-    const opp = oppName && g ? oppName(g) : isSoccer ? (g?.oppName ?? g?.opponent ?? '') : g?.opponent?.split?.(' ').slice(-1)[0] ?? g?.opponent ?? ''
+    const opp = oppName && g ? oppName(g) : isSoccer ? (g?.oppName ?? g?.opponent ?? '') : (fullNames && g?.opponent) || (g?.opponent?.split?.(' ').slice(-1)[0] ?? g?.opponent ?? '')
     if (g && !g.sat) {
       // (a run that just ended takes its headlines from the last few games with it: a Career shows games in blocks, and
       // '5 winless' under a block that ended in a win read wrong)

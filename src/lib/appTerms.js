@@ -120,6 +120,7 @@ export function installAppTerms() {
   // fillText, strokeText and the measureText that sizes it. Code that draws a word a letter at a time asks
   // globalThis.__appSafe for the whole word first (utils/seasonCard.js, lib/mg/kit.js).
   globalThis.__appSafe = appSafe
+  globalThis.__appClean = CLEAN   // (code that names a team by a nickname two schools share asks it: lib/seasonDirector.js)
   for (const C of [globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D]) {
     if (!C) continue
     for (const m of ['fillText', 'strokeText', 'measureText']) {
@@ -127,4 +128,23 @@ export function installAppTerms() {
       if (fn) C.prototype[m] = function (text, ...rest) { return fn.call(this, typeof text === 'string' ? appSafe(text) : text, ...rest) }
     }
   }
+  // The clean build only: words that leave the page (the share sheet's title and text, and the text a share link
+  // carries to X, Facebook or Reddit) go through it too. The app's native share sheet: lib/platform.js shareNative
+  if (!CLEAN) return
+  const safe = v => (typeof v === 'string' ? appSafe(v) : v)
+  if (typeof navigator !== 'undefined' && navigator.share) {
+    const share = navigator.share.bind(navigator)
+    try { navigator.share = data => share(data && typeof data === 'object' ? { ...data, title: safe(data.title), text: safe(data.text) } : data) } catch {}
+  }
+  const open = window.open
+  const cleanUrl = u => {
+    try {
+      const x = new URL(String(u), location.href)
+      if (x.origin === location.origin) return u
+      let changed = false
+      for (const k of ['text', 'quote', 'title']) { const v = x.searchParams.get(k); if (v && appSafe(v) !== v) { x.searchParams.set(k, appSafe(v)); changed = true } }
+      return changed ? x.toString() : u
+    } catch { return u }
+  }
+  window.open = function (u, ...rest) { return open.call(this, typeof u === 'string' ? cleanUrl(u) : u, ...rest) }
 }
