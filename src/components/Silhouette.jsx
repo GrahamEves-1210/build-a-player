@@ -42,6 +42,7 @@ import DLFigureOverlay from './DLFigureOverlay'
 import LBFigureOverlay from './LBFigureOverlay'
 import KFigureOverlay from './KFigureOverlay'
 import { useFigureFace, usesDrawnHead } from '../lib/useFigureFace'
+import { FillerHead, fitsFiller, FIG_NECK } from '../lib/fillerHead'
 import BucketFigureOverlay from './BucketFigureOverlay'
 import { SOCCER_SILHOUETTE, SOCCER_AS_BUCKET, soccerAsBucketBuild } from '../lib/soccerUi'
 import StrikerFigureOverlay, { ST_FIG_W, ST_FIG_H, strikerArtMask } from './StrikerFigureOverlay'
@@ -1015,10 +1016,16 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           // the overlay's viewBox is cropped for the website's 1.1× figure; match the app's scale
           // (zIndex 5: the scale makes this its own layer, which would otherwise sit under
           // the silhouette png (z 4) and hide the jersey colours)
-          ? <div style={{ position: 'absolute', inset: 0, zIndex: 5, transform: `scale(${bucketScale / BUCKET_FIGURE_SCALE})`, transformOrigin: 'center center' }}><BucketFigureOverlay build={kitBuild} logoDir={logoDirProp} nickOf={kitNick} /></div>
-          : <BucketFigureOverlay build={kitBuild} logoDir={logoDirProp} nickOf={kitNick} />)}
+          ? <div style={{ position: 'absolute', inset: 0, zIndex: 5, transform: `scale(${bucketScale / BUCKET_FIGURE_SCALE})`, transformOrigin: 'center center' }}><BucketFigureOverlay build={kitBuild} logoDir={logoDirProp} nickOf={kitNick} backCollar={!fitsFiller(bucketPhoto)} /></div>
+          : <BucketFigureOverlay build={kitBuild} logoDir={logoDirProp} nickOf={kitNick} backCollar={!fitsFiller(bucketPhoto)} />)}
         {isBucket && bucketPhoto && bounds && (() => {
           const { W, H, fx, fy, scale } = bounds
+          // (the clean build's filler head: placed by its neck, flush in the V-neck, lib/fillerHead.jsx)
+          if (fitsFiller(bucketPhoto)) return (
+            <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * bucketScale}
+              left={`${50 + ((fx + FIG_NECK.x * scale) / W * 100 - 50) * bucketScale}%`}
+              top={`${50 + ((fy + FIG_NECK.y * scale) / H * 100 - 50) * bucketScale}%`} />
+          )
           const hxRaw    = (fx + BUCKET_HEAD.ax    * scale) / W * 100
           const collarYRaw = (fy + BUCKET_COLLAR_AY * scale) / H * 100
           const hx       = 50 + (hxRaw     - 50) * bucketScale
