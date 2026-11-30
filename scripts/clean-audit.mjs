@@ -15,13 +15,14 @@
 //     lib/appTerms.js runs on every piece of text the page shows) would leave standing; any league mark or team name
 //     in the built HTML, manifest, sitemap or robots; a photo host (ESPN, FotMob, the leagues' own sites) in a URL.
 // Kept on purpose: the disclaimers ("not affiliated with ... the NFL, the NBA ..."), which termMap.js's DISCLAIMER
-// keeps whole, and the conferences' abbreviations (SEC, ACC: the owner, 11-25; AFC and NFC the same way). The Golden Boot,
+// keeps whole, and the college conferences' abbreviations (SEC, ACC: the owner, 11-25). AFC and NFC go (American and
+// National, owner 11-30), and so do the soccer clubs' names (termMap.js CLUB: a club by its town). The Golden Boot,
 // the European Cup and the Cup Winners' Cup are generic or historic names and stay. Data keys the page never shows
 // (espn ids, 'nfl' / 'nba' sport keys) are lower case or not words of their own and aren't checked.
 import { readdirSync, readFileSync, statSync, existsSync } from 'fs'
 import { join, relative } from 'path'
 import { fileURLToPath } from 'url'
-import { cleanTerms, DISCLAIMER } from '../src/lib/termMap.js'
+import { cleanTerms, DISCLAIMER, CLUB_MARK } from '../src/lib/termMap.js'
 
 // ── 1. files that must never be in the clean dist ──────────────────────────────────────────────────────────
 const BANNED = [
@@ -61,9 +62,11 @@ const PICTURE = /\.(png|webp|jpe?g|gif|svg|avif|ico|mp4|webm|mov)$/i
 
 // ── 3. words ───────────────────────────────────────────────────────────────────────────────────────────────
 // (SEC and ACC stay: the conferences go by their abbreviations in the clean build)
-export const MARK = /\b(NFL|NBA|NCAA|MLB|MLS|NHL|WNBA|FIFA|UEFA|NFLPA|NBPA|MLBPA|FIFPRO|National Football League|National Basketball Association|Major League Baseball|Premier League|Champions League|Europa League|World Cups?|Super Bowls?|Pro Bowl\w*|Heisman|March Madness|Final Four|Lombardi|Larry O'Brien|ESPN|Ballon d['’]Or|Bundesliga|La Liga|Serie A|Ligue 1|College Football Playoff|CFP|Sweet (?:16|Sixteen)|Elite Eight|Naismith|Rose Bowl|Big Ten|Pac-12|Big 12|Big East|Kopa Trophy|World Series|(?:Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Xbox|Alamo|Gator|Holiday|Music City|Liberty|Senior) Bowl|SoFi|Gainbridge|State Farm Stadium|Mercedes-Benz Stadium|Caesars Superdome|(?:Outland|Nagurski|Bednarik|Thorpe|Biletnikoff|Doak Walker|Davey O'Brien|Mackey|Butkus|Hendricks|Maxwell|Walter Camp|Lott IMPACT|Cousy|Jerry West|Julius Erving|Karl Malone|Abdul-Jabbar|Wayman Tisdale) (?:Award|Trophy)|Selection Sunday|First Four|NIT|National Invitation Tournament|Battle 4 Atlantis|Jimmy V Classic|CBS Sports|Madden|Pac-(?:8|10)|FA Cup|Copa del Rey|Coppa Italia|DFB-Pokal|Coupe de France|Copa Am[eé]rica|AFCON|Africa Cup of Nations|Asian Cup|Gold Cup|Golden Ball|Golden Shoe|Pichichi|Zarra Trophy|Serie B|Ligue 2|Eredivisie|Legion of Boom|Lambeau Leap)\b/
+export const MARK = /\b(AFC|NFC|NFL|NBA|NCAA|MLB|MLS|NHL|WNBA|FIFA|UEFA|NFLPA|NBPA|MLBPA|FIFPRO|National Football League|National Basketball Association|Major League Baseball|Premier League|Champions League|Europa League|World Cups?|Super Bowls?|Pro Bowl\w*|Heisman|March Madness|Final Four|Lombardi|Larry O'Brien|ESPN|Ballon d['’]Or|Bundesliga|La Liga|Serie A|Ligue 1|College Football Playoff|CFP|Sweet (?:16|Sixteen)|Elite Eight|Naismith|Rose Bowl|Big Ten|Pac-12|Big 12|Big East|Kopa Trophy|World Series|(?:Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Xbox|Alamo|Gator|Holiday|Music City|Liberty|Senior) Bowl|SoFi|Gainbridge|State Farm Stadium|Mercedes-Benz Stadium|Caesars Superdome|(?:Outland|Nagurski|Bednarik|Thorpe|Biletnikoff|Doak Walker|Davey O'Brien|Mackey|Butkus|Hendricks|Maxwell|Walter Camp|Lott IMPACT|Cousy|Jerry West|Julius Erving|Karl Malone|Abdul-Jabbar|Wayman Tisdale) (?:Award|Trophy)|Selection Sunday|First Four|NIT|National Invitation Tournament|Battle 4 Atlantis|Jimmy V Classic|CBS Sports|Madden|Pac-(?:8|10)|FA Cup|Copa del Rey|Coppa Italia|DFB-Pokal|Coupe de France|Copa Am[eé]rica|AFCON|Africa Cup of Nations|Asian Cup|Gold Cup|Golden Ball|Golden Shoe|Pichichi|Zarra Trophy|Serie B|Ligue 2|Eredivisie|Legion of Boom|Lambeau Leap)\b/
 const PHOTO_HOST = /https?:\/\/[a-z0-9.-]*\b(espncdn\.com|espn\.com|fotmob\.com|nfl\.com|nba\.com|ncaa\.com|mlb\.com|mlbstatic\.com|cbssports\.com|sports-reference\.com|wikimedia\.org|wikipedia\.org)/i
 const LITERAL = /"((?:[^"\\\n]|\\.){2,20000})"|'((?:[^'\\\n]|\\.){2,20000})'|`((?:[^`\\]|\\.){2,20000})`/g
+// (the Inter typeface is no club: a font's name in a stylesheet or a fonts address)
+const FONT = /family=[^"'&>]*|font-family:[^;}"]*/g
 const near = (s, i, n = 0) => s.slice(Math.max(0, i - 60), i + n + 60).replace(/\s+/g, ' ')
 
 // the pro teams' full names and nicknames (src/data/jersey-index.json), for the HTML: the page's own words never go
@@ -102,11 +105,11 @@ export function auditDist(dist = 'dist', { strict = false, quiet = false } = {})
       const seen = new Set()
       for (const m of src.matchAll(LITERAL)) {
         const s = m[1] ?? m[2] ?? m[3]
-        if (!MARK.test(s) || DISCLAIMER.test(s)) continue
+        if (!(MARK.test(s) || CLUB_MARK.test(s)) || DISCLAIMER.test(s)) continue
         // (not a string: the code between two quotes, termMap.js's own rules among it)
         if (/\[\/\\b|\/g,/.test(s)) continue
         const left = cleanTerms(s)
-        const hit = left.match(MARK)
+        const hit = left.match(MARK) ?? left.match(CLUB_MARK)
         if (!hit) continue
         const k = hit[0] + '|' + near(left, hit.index, hit[0].length)
         if (seen.has(k)) continue
@@ -119,7 +122,7 @@ export function auditDist(dist = 'dist', { strict = false, quiet = false } = {})
       // each sentence on its own, so a disclaimer is judged by itself
       for (const part of src.split(/(?<=[.!?])\s+|[<>]|"\s*,\s*"/)) {
         if (DISCLAIMER.test(part)) continue
-        const hit = part.match(MARK) || (TEAM && /\.html?$/.test(f) && part.match(TEAM))
+        const hit = part.match(MARK) || (!/\.css$/.test(f) && part.replace(FONT, ' ').match(CLUB_MARK)) || (TEAM && /\.html?$/.test(f) && part.match(TEAM))
         if (hit) fails.push(`text  ${f}: "${hit[0]}": …${near(part, hit.index, hit[0].length)}…`)
         const host = part.match(PHOTO_HOST)
         if (host) fails.push(`url   ${f}: ${host[0]}`)

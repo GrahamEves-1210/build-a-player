@@ -19,7 +19,7 @@ import BucketFigureOverlay from './BucketFigureOverlay'
 import { ShareSeasonButton } from './app/SeasonShare'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import SiteFooter from './SiteFooter'
-import { IS_APP, APP_LOOK } from '../lib/platform'
+import { IS_APP, APP_LOOK, APP_ART } from '../lib/platform'
 // The app's season screen runs on the website too (site ads and promo stay)
 const APP_SIM = IS_APP || APP_LOOK
 import { RingCeremony, SeasonRewards } from './app/AppSeason'
@@ -217,7 +217,7 @@ const CENTER       = 2
 const IDLE_MS_REEL = 1200
 
 // target: the team the spin was dealt when it started (lib/teamSpin.js): the wheel comes to rest on it
-function SlotReel({ label, items, spinning, idle, locked, getDisplay, getSub, onStop, target = null }) {
+function SlotReel({ label, items, spinning, idle, locked, getDisplay, getSub, getImg = null, onStop, target = null }) {
   const COPIES = useMemo(() => {
     const loopH  = items.length * ITEM_H
     const needed = Math.ceil(14000 / Math.max(loopH, 1))
@@ -336,7 +336,8 @@ function SlotReel({ label, items, spinning, idle, locked, getDisplay, getSub, on
         <div className="reel-selector" />
         <div ref={trackRef} className="reel-track" style={{ willChange: 'transform' }}>
           {allItems.map((item, i) => (
-            <div key={i} className="reel-row" style={{ height: ITEM_H }}>
+            <div key={i} className={`reel-row${getImg ? ' has-img' : ''}`} style={{ height: ITEM_H }}>
+              {getImg && <img className="reel-logo" src={getImg(item)} alt="" width="22" height="22" decoding="async" draggable={false} />}
               <div className="reel-primary">{getDisplay(item)}</div>
               {getSub && <div className="reel-secondary">{getSub(item)}</div>}
             </div>
@@ -609,6 +610,7 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
                   spinning={phase === 'spinning'}
                   idle={phase === 'idle'}
                   locked={phase === 'done'}
+                  getImg={APP_ART ? (t => `/logos/nba/${t.short}.png`) : null}
                   getDisplay={t => t.short}
                   getSub={t => t.name.split(' ').slice(-1)[0]}
                   target={target}
