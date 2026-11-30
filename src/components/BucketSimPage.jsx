@@ -2264,7 +2264,6 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
 
   const stageKey = screens[screen]?.key
   // the moments switch: by the season's title, while there's a season to steer
-  const momentsPill = team && director && !isSalaryMode && screen <= 1 ? <MomentsToggle className="sk-moments" /> : null
   const canBack = screen > 0 && !(director && screen <= 2) && !(baseResult?.story && initialScreen !== 0 || baseResult?.story && !director && screen >= 4)
   return (
     <SimFrame sport="bucket" team={team} stage={['start', 'season', 'playoffs', 'goat', 'final'][screen]} onClickCapture={tapGuard.onClickCapture}>
