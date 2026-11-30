@@ -373,7 +373,7 @@ function readStep(m) {
     return { step: 'wait' }
   }
   m.seen = true
-  const sim = firstShown('.sim-btn:not(.sim-btn-locked):not([disabled])')
+  const sim = firstShown('.sim-btn:not(.sim-btn-locked):not([disabled]), .rcf-cta:not(.is-locked)')
   if (sim) return { step: 'sim', a: sim }
   // the app's spin lives in a sheet: while it's closed, the bar's SPIN / PICK button is the one to tap
   const sheet = document.querySelector('.drop-sheet')
