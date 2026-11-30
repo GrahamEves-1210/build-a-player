@@ -479,3 +479,26 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 html.is-bucket, [data-sport="bucket"], .bap-sport--bucket { --bap-bg: #161310; --bap-s1: #211c17; --bap-s2: #25201a; --bap-s3: #2c261f; }
 html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #141517; --bap-s1: #1c1d20; --bap-s2: #202124; --bap-s3: #27282b; }
 :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-image: var(--bap-tex) !important; background-size: 180px 180px !important; }
+
+/* ═══ BACKDROP TRIALS (dev only: components/dev/BackdropToggle.jsx puts html.bd-<name>) ═══════════════════════════
+   Each swaps the page texture (and, for Black, the page colour). Subtle on purpose: content stays the star. */
+html.bd-black { --bap-tex: none; --bap-bg: #070b0a; --bap-s1: #111816; --bap-s2: #141b19; --bap-s3: #182220; }
+html.bd-black.is-bucket { --bap-bg: #0b0806; --bap-s1: #1a1410; --bap-s2: #1d1612; --bap-s3: #241c16; }
+html.bd-carbon { --bap-tex: repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 2px, transparent 2px 6px), repeating-linear-gradient(-45deg, rgba(0,0,0,.22) 0 2px, transparent 2px 6px); }
+html.bd-blueprint { --bap-tex: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px); }
+html.bd-halftone { --bap-tex: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.6px), linear-gradient(180deg, transparent 0%, var(--bap-bg) 70%); }
+html.bd-hardwood { --bap-tex: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 64px), repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 22px, transparent 22px 64px), linear-gradient(180deg, rgba(255,200,140,.025), transparent 60%); }
+html.bd-turf { --bap-tex: repeating-linear-gradient(180deg, rgba(255,255,255,.022) 0 90px, transparent 90px 180px); }
+html.bd-concrete { --bap-tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .11 0'/></filter><rect width='220' height='220' filter='url(%23c)'/></svg>"); }
+/* the trials' tile sizes (the grain's 180px stays the default) */
+html.bd-carbon :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-size: auto !important; }
+html.bd-blueprint :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px !important; }
+html.bd-halftone :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-size: 9px 9px, 100% 100% !important; }
+html.bd-hardwood :is(.ag-home, .ag-screen, .bap-page, .simp-page), html.bd-turf :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-size: auto !important; }
+html.bd-concrete :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-size: 220px 220px !important; }
+html.bd-black :is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-image: none !important; }
+/* the dev switch */
+.bd-toggle { position: fixed; z-index: 60; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; max-width: calc(100vw - 20px); padding: 5px 6px; border-radius: 6px; background: rgba(0,0,0,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font-family: var(--bap-label); }
+.bd-toggle span { padding: 0 6px; font-size: 13px; letter-spacing: 1.6px; color: rgba(255,255,255,.55); }
+.bd-toggle button { border: 0; border-radius: 4px; padding: 5px 8px; background: rgba(255,255,255,.07); color: #fff; font-family: inherit; font-size: 13px; letter-spacing: 1.2px; cursor: pointer; }
+.bd-toggle button.is-on { background: var(--bap-accent); color: var(--bap-on-accent); }
