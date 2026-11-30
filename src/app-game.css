@@ -5111,7 +5111,7 @@ html.ag-fan-open .ag-dock { z-index: 1170; }
   font-family: system-ui, -apple-system, sans-serif; font-size: 8.5px; font-weight: 600; letter-spacing: 1.6px; line-height: 1.2; color: rgba(255,255,255,.55);
 }
 /* the website on a phone: an ad above the Sandbox card (gone when empty, on desktop, ad-free) */
-.rc-sandbox-ad { margin: 0 0 10px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.rc-sandbox-ad { margin: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
 .rc-sandbox-ad:empty, html.ads-hidden .rc-sandbox-ad { display: none; }
 @media (min-width: 769px) { .rc-sandbox-ad { display: none !important; } }
 /* No dashed outlines anywhere in the new look (the app and the new website): empty slots, open
