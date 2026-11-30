@@ -11,7 +11,7 @@
 // lost; Back/Forward call each game's own resolver (onRoutePop), which does the same.
 
 import { IS_APP, APP_LOOK } from './platform'
-import { rampPage, rampLiveGame, DOCK_UNITS, RAIL_UNITS } from './ads'
+import { rampPage, rampLiveGame, DOCK_UNITS, RAIL_UNITS, RAIL_ONLY, RAIL_ONLY_PATH } from './ads'
 
 export const PREFIX = { nfl: '', bucket: '/bucket', soccer: '/soccer', baseball: '/baseball' }
 export const sportOfPath = p => (/^\/bucket(\/|$)/.test(p) ? 'bucket' : /^\/soccer(\/|$)/.test(p) ? 'soccer' : /^\/baseball(\/|$)/.test(p) ? 'baseball' : 'nfl')
@@ -114,6 +114,9 @@ function applyAds() {
   if (at.live) { rampPage({ ads: RAIL_UNITS, path }); return }   // (the rails are held off: the corner video only, lib/ads.js)
   const left = at.screen ? LEFT_SCREENS.has(at.screen) : LEFT_RAIL.has(at.page)
   const soft = at.screen ? LEFT_SCREENS.has(at.screen) : SOFT.has(at.page)
+  // (the Simulate Season, Salary Cap and Depth Chart pages run the bottom rail alone: their corner video, left rail and
+  // in-page units earned about 2% between them, owner 11-30: less clutter where players spend time)
+  if (RAIL_ONLY_PATH.test(path)) { rampPage({ ads: RAIL_ONLY, path }); return }
   rampPage({ ads: left ? DOCK_UNITS : RAIL_UNITS, path, soft })
 }
 
