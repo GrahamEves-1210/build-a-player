@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from 'react'
 import { useFigureFace, usesDrawnHead } from '../lib/useFigureFace'
 import { FillerHead, fitsFiller, FIG_NECK } from '../lib/fillerHead'
+import { PhotoHead, photoId, FIG_NECK as NECK_FIT_PT } from '../lib/neckFit'
 import { NameTag } from './app/NameTag'
 import { createPortal } from 'react-dom'
 import { useTapGuard } from '../lib/tapGuard'
@@ -734,7 +735,7 @@ export function BucketModelFigure({ build, team, className = '', style = {}, hea
         const isGeneric = bucketPhoto === '/genericdark.webp' || bucketPhoto === '/genericlight.webp'
         const isGenericLight = bucketPhoto === '/genericlight.webp'
         const genericYAdj = isGenericLight ? 2.5 : isGeneric ? 4.5 : 0
-        return (
+        const legacy = (
         <div style={{
           position: 'absolute',
           left: `${hx}%`, top: `${collarY}%`,
@@ -754,6 +755,14 @@ export function BucketModelFigure({ build, team, className = '', style = {}, hea
             }}
           />
         </div>
+        )
+        // a real NBA headshot: placed by its measured neck, flush in the V-neck (lib/neckFit.jsx); the framing above
+        // is its fallback
+        if (!photoId(bucketPhoto)) return legacy
+        return (
+          <PhotoHead key={bucketPhoto} src={bucketPhoto} chip={build[photoKey]} unit={scale * BUCKET_FIGURE_SCALE} fallback={legacy} nudge={false}
+            left={`${50 + (NECK_FIT_PT.x / BUCKET_FIG_W * 100 - 50) * BUCKET_FIGURE_SCALE}%`}
+            top={`${50 + (NECK_FIT_PT.y / BUCKET_FIG_H * 100 - 50) * BUCKET_FIGURE_SCALE}%`} />
         )
       })()}
     </div>
