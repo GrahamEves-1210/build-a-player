@@ -11,6 +11,8 @@ export const QBS = [
     attrs: { 'arm': 3, 'legs': 3, 'size': 4, 'processing': 5, 'leadership': 5, 'vision': 6, 'playmaking': 5, 'accuracy': 7, 'pocket-presence': 4 } },
   { name: 'Andy Dalton', short: 'Dalton', team: 'ATL', teamName: 'Atlanta Falcons',       color: '#A71930', color2: '#000000', skin: '#f0c4a0', starter: false, number: 14,
     attrs: { 'arm': 4, 'legs': 1, 'size': 6, 'processing': 5, 'leadership': 4, 'vision': 3, 'playmaking': 1, 'accuracy': 3, 'pocket-presence': 2 } },
+  { name: 'Daniel Jones',       short: 'D. Jones',    team: 'ATL', teamName: 'Atlanta Falcons',       color: '#A71930', color2: '#000000', skin: '#f2c8a4', starter: false, number: 17,
+    attrs: { 'arm': 6, 'legs': 7, 'size': 7, 'processing': 4, 'leadership': 4, 'vision': 1, 'playmaking': 4, 'accuracy': 2, 'pocket-presence': 1 } },
   // BAL
   { name: 'Lamar Jackson',      short: 'Jackson',     team: 'BAL', teamName: 'Baltimore Ravens',      color: '#241773', color2: '#9E7C0C', skin: '#5e3c22', starter: true,  captain: true,  number: 8,
     attrs: { 'arm': 8, 'legs': 11, 'size': 5, 'processing': 6, 'leadership': 7, 'vision': 10, 'playmaking': 10, 'accuracy': 10, 'pocket-presence': 9 } },
@@ -79,9 +81,7 @@ export const QBS = [
   { name: 'Davis Mills',        short: 'Mills',       team: 'HOU', teamName: 'Houston Texans',        color: '#002244', color2: '#A71930', skin: '#f2c8a4', starter: false, number: 10,
     attrs: { 'arm': 4, 'legs': 1, 'size': 8, 'processing': 5, 'leadership': 3, 'vision': 3, 'playmaking': 1, 'accuracy': 4, 'pocket-presence': 4 } },
   // IND
-  { name: 'Daniel Jones',       short: 'D. Jones',    team: 'IND', teamName: 'Indianapolis Colts',    color: '#002C5F', color2: '#A2AAAD', skin: '#f2c8a4', starter: true,  captain: true,  number: 17,
-    attrs: { 'arm': 6, 'legs': 7, 'size': 7, 'processing': 4, 'leadership': 4, 'vision': 1, 'playmaking': 4, 'accuracy': 2, 'pocket-presence': 1 } },
-  { name: 'Anthony Richardson', short: 'Richardson',  team: 'IND', teamName: 'Indianapolis Colts',    color: '#002C5F', color2: '#A2AAAD', skin: '#7a5030', starter: false, number: 5,
+  { name: 'Anthony Richardson', short: 'Richardson',  team: 'IND', teamName: 'Indianapolis Colts',    color: '#002C5F', color2: '#A2AAAD', skin: '#7a5030', starter: true,  captain: true, number: 5,
     attrs: { 'arm': 9, 'legs': 9, 'size': 10, 'processing': 0, 'leadership': 6, 'vision': 2, 'playmaking': 4, 'accuracy': 0, 'pocket-presence': 2 } },
   { name: 'Riley Leonard',      short: 'Leonard',     team: 'IND', teamName: 'Indianapolis Colts',    color: '#002C5F', color2: '#A2AAAD', skin: '#f0c4a0', starter: false, number: 15,
     attrs: { 'arm': 3, 'legs': 6, 'size': 6, 'processing': 3, 'leadership': 5, 'vision': 3, 'playmaking': 5, 'accuracy': 3, 'pocket-presence': 2 } },

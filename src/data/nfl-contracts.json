@@ -415,7 +415,7 @@
     "wadewoodaz|HOU": {"name":"Wade Woodaz","team":"HOU","pos":"LB","capHit":1.2,"yearsLeft":4,"total":5.5,"apy":1.4,"rookie":true,"through":2029,"proratedBonus":0.3,"draft":[2026,4,123]},
     "marvinharrisonjr|HOU": {"name":"Marvin Harrison Jr.","team":"HOU","pos":"WR","capHit":1.1,"yearsLeft":2,"total":35.4,"apy":8.8,"rookie":true,"through":2027,"proratedBonus":0,"draft":[2024,1,4],"note":"joined in-season: OTC carries the prorated $0.8M; this is the full-year figure"},
     "charvariusward|IND": {"name":"Charvarius Ward","team":"IND","pos":"CB","capHit":19.9,"yearsLeft":2,"total":54,"apy":18,"rookie":false,"through":2027,"proratedBonus":6.7},
-    "danieljones|IND": {"name":"Daniel Jones","team":"IND","pos":"QB","capHit":19.2,"yearsLeft":2,"total":88,"apy":44,"rookie":false,"through":2027,"proratedBonus":8.8},
+    "danieljones|ATL": {"name":"Daniel Jones","team":"ATL","pos":"QB","capHit":19.2,"yearsLeft":2,"total":88,"apy":44,"rookie":false,"through":2027,"proratedBonus":8.8},
     "jonathantaylor|IND": {"name":"Jonathan Taylor","team":"IND","pos":"RB","capHit":16.2,"yearsLeft":3,"total":44,"apy":22,"rookie":false,"through":2028,"proratedBonus":7.6},
     "camrynbynum|IND": {"name":"Camryn Bynum","team":"IND","pos":"S","capHit":15,"yearsLeft":3,"total":60,"apy":15,"rookie":false,"through":2028,"proratedBonus":4.5,"draft":[2021,4,125]},
     "groverstewart|IND": {"name":"Grover Stewart","team":"IND","pos":"DT","capHit":14.3,"yearsLeft":1,"total":39,"apy":13,"rookie":false,"through":2026,"proratedBonus":2},

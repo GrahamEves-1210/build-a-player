@@ -53,6 +53,7 @@ by last name + first initial on the same team (Matthew/Matt Stafford, Pat/Patric
 - Estimated (13): Jake Moody ATL (signed off BAL's practice squad Nov 10, terms not public), Xavier Woods CHI (OTC shows
   his Aug 2026 CHI deal terminated; game still has him on CHI), practice-squad kickers Zane Gonzalez MIA and Charlie
   Smyth NO, Zach Ertz PHI and Dillon Bell MIN (practice squad), and seven IR/NFI rookies and minimum guys.
+- 2026-11-30 (owner): Daniel Jones traded IND to ATL, his deal moves with him (row now ATL); Anthony Richardson IND's starter.
 - 2026-11-28 (ratings editor): Aaron Rodgers is off PIT's pool, so his PIT row is gone; Brandon Aiyuk (released by SF
   Nov 23, WAS practice squad Nov 26) added on WAS, estimated at the 2026 minimum for 6 years ($1.2M, `est`).
 - Ryan Neuzil (game: ATL) was traded to BAL on Nov 10; OTC had not posted him yet. Figures from Spotrac (2026 cap
