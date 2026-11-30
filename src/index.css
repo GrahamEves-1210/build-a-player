@@ -10077,7 +10077,7 @@ html.is-x-browser .mobile-tab-bar {
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 8px;
   color: var(--text-3);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -10104,7 +10104,7 @@ html.is-x-browser .mobile-tab-bar {
   letter-spacing: -0.3px;
 }
 .po-log-avg {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-4);
   font-variant-numeric: tabular-nums;
@@ -10119,7 +10119,7 @@ html.is-x-browser .mobile-tab-bar {
   text-align: center;
 }
 .po-log-head {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -10129,7 +10129,7 @@ html.is-x-browser .mobile-tab-bar {
   margin-bottom: 2px;
 }
 .po-log-row {
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--text-2);
@@ -10552,7 +10552,7 @@ html.is-x-browser .mobile-tab-bar {
   margin: 0 auto;
 }
 .sstat-section-hdr {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.8px;
   text-transform: uppercase;
@@ -10597,7 +10597,7 @@ html.is-x-browser .mobile-tab-bar {
   line-height: 1;
 }
 .sstat-tile-lbl {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -10614,7 +10614,7 @@ html.is-x-browser .mobile-tab-bar {
   border-top: 2px solid #e8a820;
 }
 .sstat-per-lbl {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -14385,8 +14385,8 @@ button.cr-attr-add:active { transform: scale(.96); }
   .sstat-card { max-width: 500px; }
   .sstat-tile-val { font-size: 28px; }
   .sstat-tile--primary .sstat-tile-val { font-size: 34px; }
-  .sstat-tile-lbl { font-size: 10px; }
-  .sstat-section-hdr { font-size: 10px; }
+  .sstat-tile-lbl { font-size: 13px; }
+  .sstat-section-hdr { font-size: 13px; }
   .sstat-tile { padding: 16px 8px 14px; }
   .bsim-standings { zoom: 1.4; }
   .brk2-col.brk2-col-finals-center {
@@ -14669,11 +14669,11 @@ button.cr-attr-add:active { transform: scale(.96); }
   margin-bottom: 14px;
 }
 .nba-game-round {
-  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
   text-transform: uppercase; color: var(--text-4);
 }
 .nba-game-num {
-  font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.35);
+  font-family: var(--mono); font-size: 13px; color: rgba(255,255,255,0.35);
 }
 
 .nba-scoreboard {
@@ -14749,7 +14749,7 @@ button.cr-attr-add:active { transform: scale(.96); }
   color: #fff;
 }
 .tipoff-sub {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(255,255,255,0.4);
   margin-bottom: 4px;
 }
@@ -14934,7 +14934,7 @@ button.cr-attr-add:active { transform: scale(.96); }
   min-width: 0;
 }
 .brk2-conf-label {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -14956,7 +14956,7 @@ button.cr-attr-add:active { transform: scale(.96); }
   min-width: 68px;
 }
 .brk2-col-lbl {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
@@ -15035,14 +15035,14 @@ button.cr-attr-add:active { transform: scale(.96); }
   flex-shrink: 0;
 }
 .brk2-seed {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   color: rgba(255,255,255,0.3);
   min-width: 10px;
   flex-shrink: 0;
 }
 .brk2-abbr {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: rgba(255,255,255,0.85);
   letter-spacing: 0.2px;
@@ -15081,19 +15081,19 @@ button.cr-attr-add:active { transform: scale(.96); }
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   color: rgba(255,255,255,0.7);
   text-align: center;
 }
 .brk2-finals-logo { width: 18px; height: 18px; object-fit: contain; }
 .brk2-finals-vs {
-  font-size: 7px;
+  font-size: 13px;
   color: rgba(255,255,255,0.25);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
-.brk2-finals-tbd { color: rgba(255,255,255,0.2); font-size: 8px; }
+.brk2-finals-tbd { color: rgba(255,255,255,0.2); font-size: 13px; }
 
 @media (min-width: 769px) {
   .brk2-logo { width: 26px; height: 26px; }

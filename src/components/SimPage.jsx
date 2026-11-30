@@ -407,7 +407,7 @@ function buildRows(build, types, meta, salaryQB) {
 function ScreenBuild({ result, build, types, onNext, isRB, isWR, isTE, isDB, isDL, isLB = false, isOL, isK = false, isSalaryMode = false }) {
   const { ovr } = result
   const archetype = isK ? getArchetypeK(ovr, build, types) : isOL ? getArchetypeOL(ovr, build, types) : isDL ? getArchetypeDL(ovr, build, types) : isLB ? getArchetypeLB(ovr, build, types) : isDB ? getArchetypeDB(ovr, build, types) : isTE ? getArchetypeTE(ovr, build, types) : isWR ? getArchetypeWR(ovr, build, types) : isRB ? getArchetypeRB(ovr, build, types) : getArchetype(ovr, build, types)
-  const ovrDisplay = useCountUp(ovr, 900)
+  const ovrDisplay = ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const [rowsVisible, setRowsVisible] = useState(0)
   const filled = buildRows(build, types, isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : ATTR, isSalaryMode && !isRB && !isWR && !isTE && !isDB && !isDL && !isLB && !isOL)
 
