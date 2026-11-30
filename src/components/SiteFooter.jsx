@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import FeedbackModal from './FeedbackModal'
 import { track } from '../lib/track'
 import { SOCCER_LIVE } from '../lib/soccerLive'
+import { CLEAN } from '../lib/platform'
 
 // ── PrizePicks (partner): our own placement at the top of the footer, built after their 16x9 offer art
 // (Product/NFL/iPhone Explainer/Player Picks - 16x9): the logo, New Users, the offer in their wide heavy
@@ -33,7 +34,8 @@ function PartnerBanner({ sport, low = false }) {
           <span className="pp-claim">Claim Offer</span>
           <span className="pp-code"><span>or use code <b>BUILD</b></span> <span>when you sign up</span></span>
         </span>
-        <img className="pp-phone" src="/sponsors/prizepicks-phone.webp" alt="" width="560" height="1159" loading="lazy" decoding="async" draggable={false} />
+        {/* (not in the clean build: their phone mockup shows real teams' jerseys and the leagues' names) */}
+        {!CLEAN && <img className="pp-phone" src="/sponsors/prizepicks-phone.webp" alt="" width="560" height="1159" loading="lazy" decoding="async" draggable={false} />}
       </a>
       <p className="pp-legal">$50 provided as Lineups only for PlayerPicks. 18+ in eligible areas; restrictions apply. Void where prohibited. See prizepicks.com/newuseroffer for details. Build-A-Player may earn a commission.</p>
       {/* the help line stands on its own, under the fine print, larger and brighter than it (their words, pulled out of the legal line) */}

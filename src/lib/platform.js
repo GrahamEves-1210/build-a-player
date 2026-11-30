@@ -77,7 +77,9 @@ export async function shareNative({ title, text, url, blob, filename }) {
     files.push(uri)
   }
   try {
-    await Share.share({ title, text, url, ...(files.length ? { files } : {}) })
+    // (the clean build: the share sheet's words without the leagues' marks, lib/appTerms.js)
+    const safe = s => (CLEAN && typeof s === 'string' && globalThis.__appSafe ? globalThis.__appSafe(s) : s)
+    await Share.share({ title: safe(title), text: safe(text), url, ...(files.length ? { files } : {}) })
     return 'shared'
   } catch {
     return 'aborted'
