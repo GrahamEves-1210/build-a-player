@@ -641,7 +641,7 @@ html.bap-reduce-motion .ent::before, html.bap-reduce-motion .ent::after { displa
 /* Locker: the same two groups, each under its own heading */
 .lk-group { padding-top: 6px; }
 .lk-group-head { padding: 0 var(--bap-gut); }
-.lk-group-head .bap-sechead { margin-top: 8px; }
+.lk-group-head .bap-sechead { margin: 8px 0 14px; }
 .lk-group-head small { display: none; }
 
 /* ═══ Shop, design wave 1: the earn lines as one list, the section heads' facts, the earning note ═══ */
@@ -662,3 +662,4 @@ html.bap-reduce-motion .ent::before, html.bap-reduce-motion .ent::after { displa
   .sh-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sh-grid .sh-card-stage { height: 110px; }
 }
+.sh-free .sh-free-go.is-quiet { color: var(--ag-text); background: var(--bap-fill); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }   /* a guest: one sign-in key leads, the others wait quietly */

@@ -111,7 +111,7 @@ function VideoCoins() {
           <span className="sh-free-title">WATCH A SHORT AD</span>
           <span className="sh-free-sub">{none ? 'No video right now. Check back later.' : left > 0 || test ? `${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
         </span>
-        <span className="sh-free-go">{!walletOpen() && !test ? 'SIGN IN' : busy || waiting ? <span className="bt-dots bt-dots--btn" aria-label="Loading"><i /><i /><i /></span> : none ? 'NONE' : can ? `+${AD_COINS}` : 'DONE'}</span>
+        <span className={`sh-free-go${!walletOpen() && !test ? ' is-quiet' : ''}`}>{!walletOpen() && !test ? 'SIGN IN' : busy || waiting ? <span className="bt-dots bt-dots--btn" aria-label="Loading"><i /><i /><i /></span> : none ? 'NONE' : can ? `+${AD_COINS}` : 'DONE'}</span>
       </button>
       {note && <p className="cpk-note">{note}</p>}
     </div>
@@ -183,7 +183,7 @@ function DiscordCoins({ p }) {
           <span className="sh-free-title">JOIN THE DISCORD</span>
           <span className="sh-free-sub">{linked ? `You're in — claim your ${DISCORD_COINS} coins` : `Connect Discord, join the server, get ${DISCORD_COINS} coins`}</span>
         </span>
-        <span className="sh-free-go">{!p.signedIn ? 'SIGN IN' : linked ? 'CLAIM' : busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : 'JOIN'}</span>
+        <span className={`sh-free-go${!p.signedIn ? ' is-quiet' : ''}`}>{!p.signedIn ? 'SIGN IN' : linked ? 'CLAIM' : busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : 'JOIN'}</span>
       </button>
       {err && <p className="cpk-note">{err}</p>}
     </div>
@@ -495,7 +495,7 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
                     <span className="sh-free-title">DAILY DROP</span>
                     <span className="sh-free-sub">{p.freeReady ? `${pro ? COINS.freePro : COINS.free} free coins today${pro ? ' (Pro doubles it)' : ''}` : `Next drop in ${fmtLeft(msToReset())}`}</span>
                   </span>
-                  <span className="sh-free-go">{!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'}</span>
+                  <span className={`sh-free-go${!walletOpen() ? ' is-quiet' : ''}`}>{!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'}</span>
                 </button>
               </div>
               <DiscordCoins p={p} />
