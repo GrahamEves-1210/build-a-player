@@ -264,8 +264,6 @@ export const NBA_GUARD_PLAYERS = [
     attrs: { jumpShot: 8, finishing: 7, passing: 3, handles: 4, perimeterDefense: 6, speed: 7, bounce: 6, size: 7, basketballIQ: 4, clutch: 3 } },
   { name: 'Bronny James', short: 'James', team: 'LAL', starter: false, captain: false, number: 9, height: 74, weight: 210, wingspan: 79, skin: '#835238', position: 'SG', faceCenter: [50, 44],
     attrs: { jumpShot: 5, finishing: 4, passing: 4, handles: 4, perimeterDefense: 5, speed: 8, bounce: 7, size: 6, basketballIQ: 4, clutch: 3 } },
-  { name: 'Dalton Knecht', short: 'Knecht', team: 'LAL', starter: false, captain: false, number: 4, height: 78, weight: 215, wingspan: 81, skin: '#dcab9a', position: 'SF', faceCenter: [50, 41],
-    attrs: { jumpShot: 6, finishing: 4, passing: 3, handles: 5, perimeterDefense: 4, speed: 6, bounce: 5, size: 6, basketballIQ: 3, clutch: 3 } },
   { name: 'Jake LaRavia', short: 'LaRavia', team: 'LAL', starter: false, captain: false, number: 12, height: 80, weight: 235, wingspan: 82, skin: '#d6a993', position: 'SF', faceCenter: [50, 44],
     attrs: { jumpShot: 6, finishing: 3, passing: 3, handles: 1, perimeterDefense: 6, speed: 3, bounce: 4, size: 7, basketballIQ: 3, clutch: 3 } },
   { name: 'Austin Reaves', short: 'Reaves', team: 'LAL', starter: true, captain: false, number: 15, height: 77, weight: 210, wingspan: 79, skin: '#d3ab94', position: 'SG', faceCenter: [50, 45],
