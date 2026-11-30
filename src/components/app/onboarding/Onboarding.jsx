@@ -69,7 +69,8 @@ const SPORT_STARS = {
 const SPORT_LINE = { nfl: 'QB · RB · WR · TE · OL · DEF', bucket: 'GUARDS · BIGS', soccer: 'STRIKERS · THE NO. 9' }
 const SPORT_BALL = { nfl: BallFootball, bucket: BallBasketball, soccer: BallSoccer }
 // the finish card's line: the draft's for football and basketball, the whistle's for soccer
-const FINISH_LINE = { nfl: 'IS ON THE CLOCK', bucket: 'IS ON THE CLOCK', soccer: 'TAKES THE KICKOFF' }
+// (owner 11-30: the finish speaks to the player: YOU'RE ON THE CLOCK)
+const FINISH_LINE = { nfl: 'ON THE CLOCK', bucket: 'ON THE CLOCK', soccer: 'IN THE SQUAD' }
 
 const art = (key, variant = 'bare') => { try { return playerArt(key, key.split('/')[0], variant) } catch { return '' } }
 const badge = team => { try { return teamArt('', team) } catch { return '' } }
@@ -541,7 +542,7 @@ function Finish({ name, sport, reduce }) {
         <motion.span className="ob-finish-ball" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, rotate: -40 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 320, damping: 16, delay: 0.34 }}><Ball size={46} /></motion.span>
         <span className="ob-finish-mask">
-          <motion.b className="ob-finish-name" initial={reduce ? { opacity: 0 } : { y: '105%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }} transition={{ duration: 0.5, delay: reduce ? 0 : 0.3, ease: EASE_OUT }}>{name.toUpperCase()}</motion.b>
+          <motion.b className="ob-finish-name" initial={reduce ? { opacity: 0 } : { y: '105%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }} transition={{ duration: 0.5, delay: reduce ? 0 : 0.3, ease: EASE_OUT }}>YOU'RE</motion.b>
         </span>
         <span className="ob-finish-mask">
           <motion.b className="ob-finish-line" initial={reduce ? { opacity: 0 } : { y: '105%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }} transition={{ duration: 0.5, delay: reduce ? 0 : 0.38, ease: EASE_OUT }}>{FINISH_LINE[sport] ?? FINISH_LINE.nfl}</motion.b>
