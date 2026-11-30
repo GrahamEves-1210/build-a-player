@@ -2,51 +2,47 @@
    Build-A-Player's app look: dark translucent cards, the mint-teal gradient
    (orange on Build-A-Bucket via the same --ag-* tokens), Anton/Bebas type. */
 
-.fr-section {
+.fr-section {   /* the system's panel */
   position: relative; overflow: hidden;
-  margin: 0 0 14px; padding: 14px 14px 12px;
-  border-radius: 18px;
-  border: 1.5px solid var(--ag-line-hi, rgba(149,213,178,.3));
-  background:
-    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--ag-a1, #86ECBA) 14%, transparent), transparent 60%),
-    var(--ag-panel, rgba(12,17,15,.78));
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: 0 14px 34px rgba(0,0,0,.4);
+  margin: 0; padding: 14px;
+  border-radius: var(--bap-r-1, 5px);
+  border: 0;
+  background: var(--bap-s1);
+  box-shadow: inset 0 0 0 1px var(--bap-hair);
   text-align: left;
   color: var(--ag-text, #EEF8F1);
   font-family: var(--ag-body, system-ui, sans-serif);
-  animation: ag-rise .3s ease both;
 }
 .fr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .fr-title {
   display: inline-flex; align-items: center; gap: 9px; margin: 0;
-  font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: .5px;
+  font-family: var(--ag-font); font-weight: 400; font-size: var(--bap-l-2, 23px); line-height: 1; letter-spacing: 2.5px; text-transform: uppercase;
   color: #fff;
 }
 .fr-count {
-  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 8px;
+  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 2px 6px 0; border-radius: var(--bap-r-chip, 2px);
   font-family: var(--ag-font, sans-serif); font-size: 15px; letter-spacing: 1px;
-  color: var(--ag-on, #07120a); background: var(--ag-grad, linear-gradient(135deg, #86ECBA, #2FCB7E));
+  color: var(--bap-on-accent); background: var(--bap-accent);
 }
 .fr-badge {
-  padding: 4px 8px 3px; border-radius: 8px;
-  font-family: var(--ag-font, sans-serif); font-size: 13px; letter-spacing: 1.8px;
-  color: #fff; background: var(--ag-red, #ef4444);
+  padding: 4px 6px 2px; border-radius: var(--bap-r-chip, 2px);
+  font-family: var(--ag-font, sans-serif); font-size: 13px; letter-spacing: 1.6px;
+  color: #fff; background: var(--bap-alert);
 }
 .fr-sub-head { margin: 12px 0 7px; }
 
 /* Search */
 .fr-search { display: flex; gap: 8px; }
 .fr-input {
-  flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 12px;
-  border-radius: 12px; border: 1px solid var(--ag-line-hi, rgba(149,213,178,.3));
-  background: rgba(0,0,0,.35); color: #fff;
+  flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 12px;
+  border-radius: var(--bap-r-1, 5px); border: 1px solid var(--bap-rule);
+  background: var(--bap-bg); color: #fff;
   font-family: var(--ag-body, system-ui, sans-serif); font-size: 16px; font-weight: 600;   /* 16px: no iOS zoom */
   outline: none;
 }
-.fr-input::placeholder { color: var(--ag-muted, rgba(216,243,220,.55)); font-weight: 500; }
-.fr-input:focus { border-color: var(--ag-a1, #86ECBA); box-shadow: 0 0 0 3px var(--ag-glow, rgba(134,236,186,.3)); }
-.ag-btn.fr-find { min-height: 42px; padding: 0 16px; font-size: 18px; letter-spacing: 2px; flex: 0 0 auto; }
+.fr-input::placeholder { color: var(--bap-text-3); font-weight: 500; }
+.fr-input:focus { border-color: var(--bap-accent-ink); box-shadow: none; }
+.ag-btn.fr-find { min-height: 44px; padding: 0 16px; font-size: 18px; letter-spacing: 2px; flex: 0 0 auto; }
 
 .fr-note { margin: 8px 2px 0; font-size: 12.5px; font-weight: 600; color: var(--ag-muted, rgba(216,243,220,.55)); }
 .fr-note--err { color: #ff8a8a; }
