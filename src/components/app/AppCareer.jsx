@@ -448,7 +448,7 @@ function Model({ c, devPick }) {
   return (
     <div className="cr-model-wrap ag-pop">
       <div className={`cr-model${c.sport === 'bucket' || c.sport === 'soccer' || c.sport === 'baseball' ? ' cr-model--bucket' : ''}`}>
-        <Silhouette build={shown} types={c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} modelOnly />
+        <Silhouette build={shown} types={c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} {...(c.sport === 'bucket' ? { headUrl: careerFaceUrl(c) } : {})} modelOnly />
         <span className="cr-model-ovr"><b>{c.ovr}</b><small>OVR</small></span>
       </div>
       <div className={`cr-traits${c.types.length % 2 ? ' is-list' : ''}`}>
@@ -1093,7 +1093,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         <div className="ag-seg cr-tabs" role="tablist">
           <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['season', 'player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
           {[['season', c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'], ['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
+            <button key={id} role="tab" aria-selected={tab === id} className={`${tab === id ? 'is-on' : ''}${id === 'season' ? ' cr-tab-season' : ''}`} onClick={() => { setTab(id); sfx('tap') }}>{id === 'season' && <i className="cr-tab-live" aria-hidden="true" />}{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
           ))}
         </div>
         {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { setTab('player'); sfx('tap') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on his traits</span><em>PLAYER <IconArrow size={12} /></em></button>}

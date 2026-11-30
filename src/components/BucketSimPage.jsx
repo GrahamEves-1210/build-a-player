@@ -776,7 +776,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, adsDisabled = fals
   const archetype  = position === 'big'
     ? getBucketBigArchetype(ovr, build, types)
     : getBucketGuardArchetype(ovr, build, types)
-  const ovrDisplay = useCountUp(ovr, 900)
+  const ovrDisplay = ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const [rowsVisible, setRowsVisible] = useState(0)
   const filled = types.filter(t => build[t])
 
@@ -2529,7 +2529,7 @@ function ScreenFinal({ result, awards, build, types, attrMap, onReset, onBack, a
         borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, margin: '6px 0',
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 10, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>GOAT Status</div>
+          <div style={{ fontSize: 13, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>GOAT Status</div>
           {goatRank ? (
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <span style={{ fontSize: 26, fontWeight: 900, color: '#a855f7', lineHeight: 1 }}>#{goatRank}</span>
@@ -2540,7 +2540,7 @@ function ScreenFinal({ result, awards, build, types, attrMap, onReset, onBack, a
           )}
         </div>
         {goatRank && (
-          <div style={{ fontSize: 11, color: 'rgba(168,85,247,0.7)', fontWeight: 700, letterSpacing: '0.05em', textAlign: 'right', flexShrink: 0 }}>
+          <div style={{ fontSize: 13, color: 'rgba(168,85,247,0.7)', fontWeight: 700, letterSpacing: '0.05em', textAlign: 'right', flexShrink: 0 }}>
             {goatRank <= 5 ? 'LEGEND' : goatRank <= 15 ? 'ELITE' : goatRank <= 35 ? 'GREAT' : 'QUALIFIED'}
           </div>
         )}

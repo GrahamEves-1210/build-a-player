@@ -539,7 +539,7 @@ function BuildRows({ rows, small = false, visible = rows.length }) {
 
 // ── PRE-SEASON ──────────────────────────────────────────────────────────────
 function PrePage({ r, pos, build, types, attrMap, archetype, team, onNext }) {
-  const ovr = useCountUp(r.ovr, { run: !!r.ovr, ms: 900 })
+  const ovr = r.ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const rows = rowsOf(build, types, attrMap)
   const [vis, setVis] = useState(0)
   useEffect(() => {

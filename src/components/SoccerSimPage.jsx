@@ -361,7 +361,7 @@ function Award({ title, won, tag, children }) {
 // ─── Screens ─────────────────────────────────────────────────────────────────
 // (basketball's order and buttons: the build · the season · the knockouts · the legacy · the final report)
 function ScreenBuild({ result, build, types, onNext, pool, arch, team, play = 'live', setPlay = null }) {
-  const ovr = useCountUp(result?.ovr ?? 0, { ms: 900 })
+  const ovr = result?.ovr ?? 0   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const [rows, setRows] = useState(0)
   const filled = types.filter(t => build[t])
   useEffect(() => {
