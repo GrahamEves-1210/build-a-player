@@ -7401,8 +7401,8 @@ html body .ag-dock.ag-dock .ag-tab--home:not(.ag-tab--on)::before { box-shadow: 
 }
 
 /* the spin screen's 320x50: half the space round its ADVERTISEMENT label (owner 11-13); Playwire's own wrapper adds none */
-#ramp-cntr1-spin-mob-1:has(iframe)::before { margin: 0 0 1.5px; line-height: 1; }
-#ramp-cntr1-spin-mob-1 > *, #ramp-cntr1-spin-mob-1 iframe { margin-top: 0 !important; margin-bottom: 0 !important; }
+#ramp-cntr1-spin-mob-1:has(iframe)::before, #ramp-cntr1-spin-mob-2:has(iframe)::before { margin: 0 0 1.5px; line-height: 1; }
+#ramp-cntr1-spin-mob-1 > *, #ramp-cntr1-spin-mob-1 iframe, #ramp-cntr1-spin-mob-2 > *, #ramp-cntr1-spin-mob-2 iframe { margin-top: 0 !important; margin-bottom: 0 !important; }
 html.app-look:not(.is-app):not(.ads-hidden) .spin-ad-slot { min-height: 60px; }
 
 /* the ADVERTISEMENT label once per ad: Playwire's own boxes inside our slot can carry an id that starts the same way
@@ -7491,7 +7491,7 @@ button.cr-team:active { transform: scale(.96); background: rgba(255,255,255,.12)
 .cr-team-back b { font-weight: 400; font-size: 17px; letter-spacing: 1px; }
 
 /* Playwire labels these units itself (Simulate Season's two, Home's): ours would be a second ADVERTISEMENT (owner 11-13) */
-:is([id^="ramp-cntr1"], [id^="ramp-season"]):not(#ramp-cntr1-spin-mob-1)::before { content: none !important; display: none !important; }   /* (every standard unit: Playwire labels them; only the spin's 320x50 keeps ours) */
+:is([id^="ramp-cntr1"], [id^="ramp-season"]):not(#ramp-cntr1-spin-mob-1):not(#ramp-cntr1-spin-mob-2)::before { content: none !important; display: none !important; }   /* (every standard unit: Playwire labels them; only the spin's 320x50 keeps ours) */
 
 /* The trait chips as they were before the 11-13 redesign (owner, 11-14), with two things kept: desktop two across in each
    category, phones every chip the same size (each row as tall as the tallest chip) */

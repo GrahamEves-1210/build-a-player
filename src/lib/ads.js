@@ -199,6 +199,9 @@ export const rampRewardedDestroy = () => rampDestroyType(REWARDED_UNIT)
 // RAIL_GAP_MS while one is showing; its old slot is removed first so two never stack
 export const SPIN_AD_ID = 'ramp-cntr1-spin-mob-1'
 const SPIN_AD_TYPE = '320x50'
+// the build screen's second 320x50 (mobile leaderboard), above the Starters Only / Sandbox card (owner 11-30)
+export const SANDBOX_AD_ID = 'ramp-cntr1-spin-mob-2'
+export const SANDBOX_AD_TYPE = SPIN_AD_TYPE
 let lastSpinAd = 0
 export function rampSpinAd() {
   if (inGame || IS_APP) return
@@ -208,7 +211,9 @@ export function rampSpinAd() {
   if (Date.now() - lastSpinAd < RAIL_GAP_MS && el.childElementCount) return
   lastSpinAd = Date.now()
   Promise.resolve().then(() => serial(() => {
-    const slots = Object.entries(window.ramp?.settings?.slots ?? {}).filter(([, s]) => s?.type === SPIN_AD_TYPE).map(([name]) => name)
+    // (only the spin's own: the build screen's second 320x50, SANDBOX_AD_ID, stays up)
+    const mine = s => String(s?.selectorId ?? s?.element?.id ?? s?.el?.id ?? '') !== SANDBOX_AD_ID
+    const slots = Object.entries(window.ramp?.settings?.slots ?? {}).filter(([, s]) => s?.type === SPIN_AD_TYPE && mine(s)).map(([name]) => name)
     let gone
     try { gone = slots.length ? window.ramp.destroyUnits(slots) : null } catch { gone = null }
     return Promise.resolve(gone).catch(() => {}).then(() => {

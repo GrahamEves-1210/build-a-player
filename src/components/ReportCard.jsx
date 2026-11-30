@@ -26,7 +26,7 @@ import QBAvatar from './QBAvatar'
 import { IS_APP, APP_LOOK, shareNative } from '../lib/platform'
 import AppSandbox from './app/AppSandbox'
 import PlayerComp from './app/PlayerComp'
-import { rampAdd } from '../lib/ads'
+import { rampAdd, SANDBOX_AD_ID, SANDBOX_AD_TYPE } from '../lib/ads'
 import { compsFor } from '../lib/career'
 import { useProgress } from '../lib/progress'
 import { getUsername } from '../lib/discord'
@@ -326,12 +326,12 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
   const [view, setView] = useState('card')   // desktop: 'card' (the trait list) or 'comp'
   useEffect(() => { if (!comp) setView('card') }, [comp])
   // (no in-page ad above the Sandbox card any more: a phone's build screen runs the spin drop-down's 320x50 and the bottom rail only, the owner 11-13)
-  // the website on a phone: the in-page 320x50 back above the Starters Only / Sandbox card, flush (owner 11-30;
-  // never in the app or ad-free)
+  // the website on a phone: a second mobile leaderboard (320x50, the spin's unit) above the Starters Only / Sandbox
+  // card, flush (owner 11-30; never in the app or ad-free)
   const sandboxAd = !IS_APP && APP_LOOK && !isVersusMode && !!onSandboxToggle
   useEffect(() => {
     if (!sandboxAd || window.innerWidth > 768 || document.documentElement.classList.contains('ads-hidden')) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-sandbox' }])
+    rampAdd([{ type: SANDBOX_AD_TYPE, selectorId: SANDBOX_AD_ID }])
   }, [sandboxAd])
   const [showChevron, setShowChevron] = useState(true)
   const [showShare, setShowShare]     = useState(false)
@@ -412,7 +412,7 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
         ) : !isVersusMode && !!onSandboxToggle && APP_LOOK ? (
           // website: the card on a phone (full width); on desktop Silhouette shows the compact one in its corner
           <div className="rc-sandbox-outer rc-sandbox-outer--app">
-            {sandboxAd && <div id="ramp-cntr1-sandbox" className="rc-sandbox-ad" />}
+            {sandboxAd && <div id={SANDBOX_AD_ID} className="rc-sandbox-ad" />}
             <AppSandbox on={!!isCustomMode} onToggle={v => onSandboxToggle?.(v)} onCustomize={onOpenCustomModal} starters={sandboxStarters} />
           </div>
         ) : !isVersusMode && !!onSandboxToggle ? (
