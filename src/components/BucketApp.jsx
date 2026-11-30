@@ -65,6 +65,9 @@ const AppTraitAuction = lazy(() => import('./app/AppTraitAuction'))
 // DEV only: Blacktop's game screens on a made-up game (?btlook=live|final|watch|hud: app/BlacktopLook.jsx)
 const BT_LOOK = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('btlook') : null
 const BlacktopLook = import.meta.env.DEV ? lazy(() => import('./app/BlacktopLook')) : null
+// DEV only: the headshot neck-fit contact sheet (?neckfitsheet=1&ids=...: NeckFitSheet.jsx, lib/neckFit.jsx)
+const NECKFIT_SHEET = import.meta.env.DEV && new URLSearchParams(window.location.search).has('neckfitsheet')
+const NeckFitSheet = import.meta.env.DEV ? lazy(() => import('./NeckFitSheet')) : null
 // Blacktop's PRACTICE: Blacktop Live against CPUs (/bucket?btlive=1: lib/btLive.js, components/btlive; owner 11-26)
 import { BT_LIVE_OPEN } from '../lib/btLive'
 const BtLive = lazy(() => import('./btlive/BtLive'))
@@ -2194,6 +2197,7 @@ export default function BucketApp() {
 
   if (KOTH_OPEN) { window.location.replace('/bucket?bthub=1'); return null }
   if (BT_LIVE_OPEN) return <Suspense fallback={null}><BtLive pools={LIVE_POOLS} user={user} /></Suspense>
+  if (import.meta.env.DEV && NECKFIT_SHEET) return <Suspense fallback={null}><NeckFitSheet /></Suspense>
   if (import.meta.env.DEV && BT_LOOK) return <Suspense fallback={null}><BlacktopLook look={BT_LOOK} pools={LIVE_POOLS} types={LIVE_TYPES} photoFor={p => livePhoto(p.build?.basketballIQ ? { name: p.build.basketballIQ.qbFull, photo: p.build.basketballIQ.photo } : null)} /></Suspense>
   if (page === 'splash') {
     return withGame(

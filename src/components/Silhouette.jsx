@@ -43,6 +43,7 @@ import LBFigureOverlay from './LBFigureOverlay'
 import KFigureOverlay from './KFigureOverlay'
 import { useFigureFace, usesDrawnHead } from '../lib/useFigureFace'
 import { FillerHead, fitsFiller, FIG_NECK } from '../lib/fillerHead'
+import { PhotoHead, photoId, NECKFIT_DEV, FIG_NECK as NECK_FIT_PT } from '../lib/neckFit'
 import BucketFigureOverlay from './BucketFigureOverlay'
 import { SOCCER_SILHOUETTE, SOCCER_AS_BUCKET, soccerAsBucketBuild } from '../lib/soccerUi'
 import StrikerFigureOverlay, { ST_FIG_W, ST_FIG_H, strikerArtMask } from './StrikerFigureOverlay'
@@ -1054,7 +1055,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           // the px nudges were tuned on the website build screen (a ~131px head); a model
           // is drawn smaller, so scale them with it or the head sinks into the collar
           const k = modelOnly ? hpx / 131 : 1
-          return (
+          const legacy = (
             <div
               key={bucketPhoto}
               style={{
@@ -1090,6 +1091,15 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
                 }}
               />
             </div>
+          )
+          // a real NBA headshot: placed by its measured neck, flush in the V-neck (lib/neckFit.jsx); the framing above
+          // is its fallback (a flagged photo, or one marked as a manual override)
+          if (!photoId(bucketPhoto)) return legacy
+          return (
+            <PhotoHead key={bucketPhoto} src={bucketPhoto} chip={faceChip} unit={scale * bucketScale} fallback={legacy}
+              nudge={NECKFIT_DEV && !modelOnly}
+              left={`${50 + ((fx + NECK_FIT_PT.x * scale) / W * 100 - 50) * bucketScale}%`}
+              top={`${50 + ((fy + NECK_FIT_PT.y * scale) / H * 100 - 50) * bucketScale}%`} />
           )
         })()}
         </div>
