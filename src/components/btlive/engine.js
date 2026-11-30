@@ -4,7 +4,7 @@
 // React state per frame: it draws on a canvas and writes the few bits of the HUD that change straight to the DOM.
 import { paintCourt, drawHoop, drawHoopShadow, VIEW_LIFT, HOOP_LIFT, RIM_DRAW } from './court.js'
 import { createGame, step, cpuInput, passTarget, meterQuality, meterGrade, meterSpec, moveLocal, moveInput, moveQueued, shotKindAt, shotWindow, referee as ref, HZ, COURT, T, MOVES, MOVE_KEYS, gticks, createGesture, createTaps } from '../../lib/btlive/index.js'
-import { applySnap, lerpAt, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE } from '../../lib/btlive/proto.js'
+import { applySnap, lerpAt, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot } from '../../lib/btlive/proto.js'
 import { DT } from '../../lib/btlive/tune.js'
 import { drawFigure, drawHands, drawShadow, pointAt, lookOf, ballHz } from './figure.js'
 import { createPoser } from './pose.js'
@@ -320,8 +320,18 @@ export function createEngine({ setup, els, on, net = null }) {
     const has = live && b.st === 'held' && b.holder === me
     // a shot and a move start here, now; the referee's word follows. A shot goes from a SHOOT press made with his side
     // on the ball in the last half second that hasn't started one yet, held or not (the step's rule: T.shootBuffer)
-    const aBuf = NB.aOff && NB.aUsed !== NB.n[0] && clockNow - H.aT0 <= T.shootBuffer * 1000
-    if (has && aBuf && p.act === 'free' && p.noAct <= 0 && !NB.local) {
+    const unused = NB.aOff && NB.aUsed !== NB.n[0]
+    const go = live ? deviceShot({ has, act: p.act, noAct: p.noAct, local: NB.local, unused, fresh: clockNow - H.aT0 <= T.shootBuffer * 1000 }) : null
+    // a SHOOT pressed on the catch can reach the referee before this device's snapshots have him past it: the
+    // referee's step starts the shot first and its snapshot already has him going up. That shot is this one: his meter
+    // times it and its release goes out (it was never sent before, so the referee let it go late: a miss every time)
+    if (go === 'adopt' && p.shot) {
+      NB.aUsed = NB.n[0]
+      p.shot = { ...p.shot, spec: { ...p.shot.spec } }
+      shotWindow(s, p)
+      NB.local = { act: 'gather', shot: p.shot, sn: NB.n[0] }
+    }
+    if (go === 'start') {
       NB.aUsed = NB.n[0]
       const kind = shotKindAt(s, me), d = ref.rimDist(p)
       const c0 = ref.contestOf(p, s.players.filter(o => o.team !== p.team && !o.out), kind).c
