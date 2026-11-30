@@ -9093,3 +9093,7 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover { color: var(--hm-a); }
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { background: rgba(255,255,255,.08); }
 }
+/* (the end buttons: the slanted block runs past the switch's edge, which clips it, so the hover reaches the corner
+   the way the thumb does: no bare triangle at the football button's left side) */
+.ag-home .ag-sport-btn:first-of-type::after { left: -24px; }
+.ag-home .ag-sport-btn:last-of-type::after { right: -24px; }
