@@ -78,7 +78,7 @@ export function CareerPage({ go }) {
       </ul>
 
       <h2 id="development">Development points and trait costs</h2>
-      <p>Development points raise his traits. In football he earns 2 a year while young (to {nfl.devYoung()}), then 1 a year through his prime and none after. In basketball it follows his NBA seasons: 2 a season for his first two, 1 for the next four, then none, whether he came out of college or straight to the draft. Either way he gets 1 more for an award (MVP, OPOY, DPOY or Rookie of the Year), 1 for an All-Pro or All-NBA team, 1 for a season that meets {word(C.GOAL_POINT_AT)} of its three goals, and 1 for winning the camp drill. The bye week's drill can add a grade on its own.</p>
+      <p>Development points raise his traits. In football he earns 2 a year while young (to {nfl.devYoung()}), then 1 a year through his prime and none after. In basketball it follows his NBA seasons: 2 a season for his first two, 1 for the next four, then none, whether he came out of college or straight to the draft. Either way he gets 1 more for an award (MVP, OPOY, DPOY or Rookie of the Year; in basketball, Defensive Player of the Year too), 1 for an All-Pro or All-NBA team, 1 for a season that meets {word(C.GOAL_POINT_AT)} of its three goals, and 1 for winning the camp drill. The bye week's drill can add a grade on its own.</p>
       <div className="wk-table-wrap">
         <table className="wikitable">
           <thead><tr><th>One grade up</th><th className="num">Points</th></tr></thead>
@@ -129,13 +129,16 @@ export function CareerPage({ go }) {
        + All-Pro/All-NBA × ${C.LEGACY_W.firsts} + awards (below) + rings × ${C.LEGACY_W.rings}
        + playoff years × ${C.LEGACY_W.playoffs} + records × ${C.LEGACY_W.records} + career stats
        + small camp, shoe deal and earnings bonuses (earnings: 1 a $${C.EARN_LEGACY.per}M, ${C.EARN_LEGACY.max} at most)
-       + basketball: ${C.ASW_LEGACY} for each 3-Point Contest or Slam Dunk Contest title
+       + basketball: ${C.ASW_LEGACY} for each 3-Point Contest or Slam Dunk Contest title, and the smaller awards:
+         Most Improved ${C.HOOP_LEGACY.mips}, Clutch Player of the Year ${C.HOOP_LEGACY.clutches}, Conference Finals MVP ${C.HOOP_LEGACY.cfmvps},
+         All-Defensive team ${C.HOOP_LEGACY.allDef1}, All-Star Game MVP ${C.HOOP_LEGACY.asgMvps}, the league's best record ${C.HOOP_LEGACY.bestRecords}
 
 football awards: MVP and DPOY ${awards.top.join(', ')}, then ${awards.top[awards.top.length - 1]} each
                  OPOY${OL_LIVE ? ' and Protector of the Year' : ''} ${awards.skill.join(', ')}, then ${awards.skill[awards.skill.length - 1]} each
 basketball MVP:  ${nba.awardBase ?? C.LEGACY_W.awards}, then ${(nba.awardBase ?? C.LEGACY_W.awards) + (nba.awardRepeat ?? C.AWARD_REPEAT)} each
-basketball peak: Finals MVP ${nba.legacyPeak?.('guard', { fmvps: 1 }) ?? 0}, scoring title ${nba.legacyPeak?.('guard', { scoring: 1 }) ?? 0}${nba.firstsKnee ? `, All-NBA half after the ${nba.firstsKnee}th` : ''}`}</pre>
+basketball peak: Finals MVP ${nba.legacyPeak?.('guard', { fmvps: 1 }) ?? 0}, scoring title ${nba.legacyPeak?.('guard', { scoring: 1 }) ?? 0}, Defensive Player of the Year ${nba.legacyPeak?.('guard', { dpoys: 1 }) ?? 0}${nba.firstsKnee ? `, All-NBA half after the ${nba.firstsKnee}th` : ''}`}</pre>
       <p>An award is worth more each time it is won again. An award vote that ends level on points is shared, and a shared award counts in full. The same formula scores the real greats from their real careers, so a finished career slots into the all-time list for its position (one top 25 for basketball). Records count once each. Legacy tiers: {andList(C.LEGACY_TIERS.map(([at, n]) => (at ? `${n} (${at})` : n)))}.{OL_LIVE && ` An offensive lineman's First-Team All-Pros carry ${C.OL_FIRST_BONUS} more each, since Protector of the Year did not exist before 2025.`}</p>
+      <p>Basketball's awards follow the NBA's: MVP, Finals MVP, Conference Finals MVP, Defensive Player of the Year, Rookie of the Year, Sixth Man, Most Improved, Clutch Player of the Year, the scoring title, All-NBA First, Second and Third Teams, All-Defensive First and Second Teams, All-Star selections, the All-Star Game MVP and the two All-Star Saturday contests. The voted awards are a ballot against the league's real players, and they and the All-NBA and All-Defensive teams need 65 games (Rookie of the Year doesn't). The trophy case also keeps the seasons his team had the league's best record, and its 60- and 70-win seasons.</p>
       <p>At retirement the Hall of Fame vote is held: 80% of the vote gets him in, and 93% makes him a first-ballot pick.{K_LIVE && ' Voters are harder on kickers.'} Each career keeps its own record book too: break an all-time record and his number becomes the new bar.</p>
 
       {SOCCER_LIVE && (

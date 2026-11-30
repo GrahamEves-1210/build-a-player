@@ -320,7 +320,19 @@ export async function seasonShareCanvas(c, s, { username } = {}) {
     // (soccer: his country's summer, the World Cup or the continental championship won)
     S.isSoccer && s.wc?.champion && { v: 'WORLD CUP', k: 'WINNERS', icon: 'trophy', gold: true },
     S.isSoccer && s.cont?.champion && { v: String(s.cont.short ?? s.cont.name).toUpperCase(), k: 'WINNERS', icon: 'trophy', gold: true },
-    s.allPro && { v: S.first.toUpperCase(), k: S.isSoccer ? 'WINNER' : 'FIRST TEAM', icon: 'medal', gold: true },
+    // (basketball's other hardware, the biggest first: the card has room for a few)
+    ...(S.isBucket ? [
+      s.fmvp && { v: 'FINALS MVP', k: 'WINNER', icon: 'trophy', gold: true },
+      s.dpoy && { v: 'DPOY', k: s.shared?.includes('DPOY') ? 'CO-WINNER' : 'WINNER', icon: 'trophy', gold: true },
+      s.scoring && { v: 'SCORING TITLE', k: 'WINNER', icon: 'crown', gold: true },
+      s.cfmvp && { v: 'CONF. FINALS MVP', k: 'WINNER', icon: 'trophy', gold: true },
+      s.smoy && { v: 'SIXTH MAN', k: s.shared?.includes('SMOY') ? 'CO-WINNER' : 'WINNER', icon: 'trophy', gold: true },
+      s.mip && { v: 'MOST IMPROVED', k: s.shared?.includes('MIP') ? 'CO-WINNER' : 'WINNER', icon: 'trophy', gold: true },
+      s.clutch && { v: 'CLUTCH POY', k: s.shared?.includes('CLUTCH') ? 'CO-WINNER' : 'WINNER', icon: 'trophy', gold: true },
+      s.roy && { v: 'ROOKIE OF THE YEAR', k: 'WINNER', icon: 'star', gold: true },
+    ].filter(Boolean) : []),
+    s.allPro && { v: S.first.toUpperCase(), k: S.isSoccer ? 'WINNER' : S.isBucket ? (s.allNbaTier ? `${['FIRST', 'SECOND', 'THIRD'][s.allNbaTier - 1]} TEAM` : 'SELECTED') : 'FIRST TEAM', icon: 'medal', gold: true },
+    S.isBucket && s.allDef && { v: 'ALL-DEFENSIVE', k: s.allDef === 1 ? 'FIRST TEAM' : 'SECOND TEAM', icon: 'medal', gold: s.allDef === 1 },
     s.proBowl && !s.allPro && { v: S.honor.toUpperCase(), k: 'SELECTED', icon: 'star' },
     (s.records?.length ?? 0) > 0 && { v: String(s.records.length), k: s.records.length === 1 ? 'RECORD SET' : 'RECORDS SET', icon: 'star', gold: true },
   ].filter(Boolean)

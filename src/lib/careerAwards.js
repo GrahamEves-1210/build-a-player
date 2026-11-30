@@ -277,3 +277,92 @@ export function sixthVote(seasons, me, seed) {
   const list = [...seasons.filter(ok).map(x => ({ ...x, starts: 0 })), ...(me && ok(me) ? [{ ...me, me: true }] : [])].map(x => ({ ...x, line: benchLine(x), v: smoyScore(x) })).sort((a, b) => b.v - a.v)
   return list.length ? ballot(list, seed, 0.9, 10) : null
 }
+
+// ── Basketball: the rest of the league's awards ──
+// The league's starters, every team's three best guards and two best bigs (lib/career.js hoopField), each with a season
+// drawn from how good he is, his own ratings (a defender's steals and blocks come off his perimeter or interior defense,
+// his size and his bounce, the way the season sim reads a build) and his team (seeded, the same all season). Then the
+// ballots the NBA really holds, each on the same 50-voter tally as the Sixth Man's (a dead heat is shared):
+//   DPOY    the anchor of a good defense: about three winners in four are bigs (Gobert, Jackson Jr., Wembanyama,
+//           Mobley), the rest wings and stoppers (Smart, Leonard). 65 games.
+//   MIP     the biggest jump from last season (points first, then the rest of the line), never a man who was already
+//           All-NBA. 65 games.
+//   CLUTCH  Clutch Player of the Year (since 2023: Fox, Curry, Gilgeous-Alexander): a star who closes, on a winner.
+//           65 games.
+// And the teams, ranked straight off the cases (positionless since 2024, five a team): All-NBA First, Second and Third
+// (the All-Star / All-NBA vote's own read, lib/career.js hoopVote: fifteen men), All-Defensive First and Second (ten),
+// 65 games for both.
+export const HOOP_RACES = ['DPOY', 'MIP', 'CLUTCH']
+export const HOOP_NAME = { DPOY: 'DEFENSIVE PLAYER OF THE YEAR', MIP: 'MOST IMPROVED PLAYER', CLUTCH: 'CLUTCH PLAYER OF THE YEAR' }
+// the season sim's own reads of a build (utils/bucketSimulation.js): steals and blocks; and the defender he is, on the
+// 1-11 scale of his ratings (a big's interior defense and length, a guard's perimeter defense)
+const hoopRaw = (big, a) => {
+  const v = k => a?.[k] ?? 5
+  return {
+    stl: big ? v('perimeterDefense') * 0.35 + v('basketballIQ') * 0.35 + v('speed') * 0.3 : v('perimeterDefense') * 0.55 + v('basketballIQ') * 0.35 + v('speed') * 0.1,
+    blk: big ? v('size') * 0.55 + v('interiorDefense') * 0.28 + v('bounce') * 0.1 + v('basketballIQ') * 0.07 : v('size') * 0.45 + v('perimeterDefense') * 0.35 + v('bounce') * 0.12 + v('basketballIQ') * 0.08,
+    d: big ? v('interiorDefense') * 0.55 + v('size') * 0.25 + v('bounce') * 0.1 + v('basketballIQ') * 0.1 : v('perimeterDefense') * 0.65 + v('basketballIQ') * 0.2 + v('size') * 0.15,
+  }
+}
+export const hoopDefOf = (big, attrs) => hoopRaw(big, attrs).d
+// each ballot's case (higher is better)
+const GUARD_DEF = 2.1
+export const hoopCase = {
+  // (a stopper on the perimeter is read on his own scale: his steals and the man he guards, not the blocks a big gets)
+  DPOY: x => x.d + 1.15 * (x.spg ?? 0) + 1.5 * (x.bpg ?? 0) + (x.g === 'big' ? 0.08 * (x.rpg ?? 0) : GUARD_DEF + 0.9 * (x.spg ?? 0)) + ((x.w ?? 41) - 41) * 0.035,
+  // (the voters want a jump into a real role: a man now scoring 20 beats one now scoring 10 on the same jump)
+  MIP: x => (x.prev ? (x.ppg - x.prev.ppg) + 0.45 * ((x.rpg ?? 0) - (x.prev.rpg ?? 0)) + 0.6 * ((x.apg ?? 0) - (x.prev.apg ?? 0)) + 0.1 * (x.ppg - 15) + ((x.w ?? 41) - 41) * 0.02 : null),
+  // (the ball's in a guard's hands at the end: every winner so far has been one)
+  CLUTCH: x => 0.42 * (x.ppg ?? 0) + 0.55 * (x.clutch ?? 5) + 0.12 * (x.apg ?? 0) + 0.45 * (x.close ?? 0) + ((x.w ?? 41) - 41) * 0.09 + (x.g === 'guard' ? 1.4 : 0),
+}
+// the All-NBA case: the All-Star / All-NBA vote's own read (lib/career.js hoopVote: points, assists and boards, the wins)
+export const hoopAllNba = x => (x.ppg ?? 0) + (x.g === 'guard' ? (x.apg ?? 0) + 0.7 * (x.rpg ?? 0) : 0.8 * (x.rpg ?? 0) + 0.8 * (x.apg ?? 0)) + 0.15 * ((x.w ?? 41) - 41)
+export const hoopLine = x => `${x.ppg} PPG · ${x.rpg} RPG · ${x.apg} APG`
+const hoopDefLine = x => `${x.spg} SPG · ${x.bpg} BPG · ${x.rpg} RPG`
+const r1 = v => Math.round(v * 10) / 10
+// field: [{ name, team, g ('guard' | 'big'), ovr, attrs, lead (his rank on his team: 0 its best man), str (team off + def),
+// w (his own team only: its real wins) }]
+export function hoopSeasons(field, seed) {
+  const r = seeded(`hoops-${seed}`)
+  const n = () => gauss(r)
+  const winsOf = {}
+  for (const x of field) if (winsOf[x.team] == null) winsOf[x.team] = x.w ?? clamp(Math.round(41 + (x.str - 11) * 4.5 + 7 * n()), 15, 67)
+  return field.map(x => {
+    const big = x.g === 'big', z = (x.ovr - (big ? 82 : 84)) / 4, lead = x.lead === 0 ? 1 : x.lead === 1 ? 0.35 : 0
+    const raw = hoopRaw(big, x.attrs)
+    const ppg = clamp(13.5 + 3.4 * z + 5.2 * lead + 2.6 * n(), 4, 36), apg = clamp((big ? 2.4 : 4.4) + (big ? 0.6 : 1.3) * z + 1.4 * lead + 1.3 * n(), 0.6, 12)
+    const rpg = clamp((big ? 8.6 : 4.4) + (big ? 1.2 : 0.5) * z + 0.8 * lead + 1.3 * n(), 1.5, 15)
+    const spg = Math.max(0.3, raw.stl * 0.19 + 0.18 * n()), bpg = Math.max(big ? 0.3 : 0, (big ? 0.2 : 0) + raw.blk * (big ? 0.24 : 0.09) + 0.22 * n())
+    const gp = r() < 0.24 ? 82 - (6 + Math.floor(r() * 34)) : 76 + Math.floor(r() * 7)
+    // last season: most men about where they are now, give or take; one in eight a step behind (a breakout year now)
+    const jump = r() < 0.12 ? 3.5 + 5 * r() : 1.6 * n()
+    const w = winsOf[x.team]
+    const prev = { ppg: r1(Math.max(2, ppg - jump)), rpg: r1(Math.max(1, rpg - jump * 0.15 + 0.6 * n())), apg: r1(Math.max(0.3, apg - jump * 0.15 + 0.5 * n())) }
+    // close games: his team's record in the ones decided late (wins less losses)
+    const close = r1((w - 41) * 0.12 + 2 * n())
+    return { name: x.name, team: x.team, g: x.g, ovr: x.ovr, ppg: r1(ppg), rpg: r1(rpg), apg: r1(apg), spg: r1(spg), bpg: r1(bpg), gp, w, d: raw.d, clutch: x.attrs?.clutch ?? 5, close, prev: { ...prev, allNba: hoopAllNba({ ...prev, g: x.g, w }) >= 37 } }
+  })
+}
+// The season's basketball awards. me: { name, team, g, ppg, rpg, apg, spg, bpg, w, gp, d, clutch, close, prev (his last
+// season: ppg, rpg, apg, allNba; or null), ok (the voters' 65 games) }. Returns { DPOY, MIP, CLUTCH: ballots as the Sixth
+// Man's (null: nobody on it), allNba: { tier (1-3, 0 not on it), rows (the fifteen) }, allDef: { tier (1-2 or 0), rows } }
+export function hoopVotes(seasons, me, seed) {
+  const pool = [...seasons.filter(x => (x.gp ?? 0) >= 65), ...(me && me.ok ? [{ ...me, me: true }] : [])]
+  const out = {}
+  for (const A of HOOP_RACES) {
+    // (most improved: a real jump, three points a night or more, and never a man who was already a star (All-NBA, or 23 a night, the year before))
+    const list = pool.filter(x => A !== 'MIP' || (x.prev && !x.prev.allNba && x.prev.ppg < 23 && x.ppg - x.prev.ppg >= 3))
+      .map(x => ({ ...x, line: A === 'DPOY' ? hoopDefLine(x) : A === 'MIP' ? `+${r1(x.ppg - x.prev.ppg)} PPG · ${hoopLine(x)}` : hoopLine(x), v: hoopCase[A](x) }))
+      .filter(x => x.v != null).sort((a, b) => b.v - a.v)
+    out[A] = list.length ? ballot(list, `${seed}-${A}`, A === 'DPOY' ? 0.45 : A === 'MIP' ? 0.9 : 0.7, 10) : null
+  }
+  // the teams: each man's case through the voters' eyes (one seeded read a man), five to a team
+  const r = seeded(`hoop-teams-${seed}`)
+  const team = (val, spread, size) => pool.map(x => ({ ...x, v: val(x) + spread * gauss(r) })).sort((a, b) => b.v - a.v).slice(0, size)
+  const nba = team(hoopAllNba, 1.2, 15), def = team(hoopCase.DPOY, 0.35, 10)
+  const tierOf = rows => { const i = rows.findIndex(x => x.me); return i < 0 ? 0 : 1 + Math.floor(i / 5) }
+  const keep = (rows, line) => rows.map(x => ({ name: x.name, team: x.team, g: x.g, line: line(x), ...(x.me ? { me: true } : {}) }))
+  out.allNba = { tier: tierOf(nba), rows: keep(nba, hoopLine) }
+  out.allDef = { tier: tierOf(def), rows: keep(def, hoopDefLine) }
+  return out
+}

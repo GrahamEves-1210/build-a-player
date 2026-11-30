@@ -336,4 +336,7 @@ const NBA_PEAK = {
   'Dirk Nowitzki': [1, 0], 'Hakeem Olajuwon': [2, 0], 'Moses Malone': [1, 0], 'Bob Pettit': [0, 2], 'David Robinson': [0, 1],
   'Giannis Antetokounmpo': [1, 0], 'Nikola Jokic': [1, 0], 'Joel Embiid': [0, 2],
 }
-for (const pos of ['guard', 'big']) for (const r of RESUMES[pos]) { const [fmvps, scoring] = NBA_PEAK[r.name] ?? [0, 0]; r.fmvps = fmvps; r.scoring = scoring }
+// Defensive Player of the Year (since 1983): Mutombo 4, Howard 3, Hakeem, Rodman and Leonard 2, Jordan, Robinson, Garnett
+// and Giannis 1
+const NBA_DPOY = { 'Dikembe Mutombo': 4, 'Dwight Howard': 3, 'Hakeem Olajuwon': 2, 'Dennis Rodman': 2, 'Kawhi Leonard': 2, 'Michael Jordan': 1, 'David Robinson': 1, 'Kevin Garnett': 1, 'Giannis Antetokounmpo': 1 }
+for (const pos of ['guard', 'big']) for (const r of RESUMES[pos]) { const [fmvps, scoring] = NBA_PEAK[r.name] ?? [0, 0]; r.fmvps = fmvps; r.scoring = scoring; r.dpoys = NBA_DPOY[r.name] ?? 0 }
