@@ -8864,4 +8864,5 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
 
 /* Career: the SEASON tab is the main one, so it's set apart (owner 11-30): the sport's accent in its name while another
    tab is open; lit like the others when it's on */
-.cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--ag-accent); }
+.cr-tabs > button.cr-tab-season { border-radius: 9px; box-shadow: inset 0 0 0 2px var(--ag-accent); }
+.cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--ag-accent); background: color-mix(in srgb, var(--ag-accent) 12%, transparent); }
