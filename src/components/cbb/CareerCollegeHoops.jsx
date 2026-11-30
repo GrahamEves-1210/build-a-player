@@ -18,6 +18,7 @@ import { SPORT, hoopSpot } from '../../lib/career'
 import { HOOP_SPOT_NAME } from '../../lib/hoopSpot'
 import '../cfb/cfb.css'
 import './cbb.css'
+import { collegeArch } from '../../lib/collegeArch'
 
 // ── Career: START IN COLLEGE (basketball) ────────────────────────────────────
 // A basketball Career (guard or big) that starts in college before the draft: football's Start in College
@@ -41,8 +42,8 @@ import './cbb.css'
 // it's played again on the way back in. This file and the CBB data load only for a career in college (AppCareer.jsx: lazy).
 const ovrOf = pos => (b, t) => collegeOVR(calcBucketOVR(b, t, pos))
 const POS = {
-  guard: { types: GUARD_TYPES, attr: BUCKET_ATTR, ovr: ovrOf('guard'), arch: getBucketGuardArchetype },
-  big: { types: BIG_TYPES, attr: BUCKET_ATTR, ovr: ovrOf('big'), arch: getBucketBigArchetype },
+  guard: { types: GUARD_TYPES, attr: BUCKET_ATTR, ovr: ovrOf('guard'), arch: collegeArch(getBucketGuardArchetype) },
+  big: { types: BIG_TYPES, attr: BUCKET_ATTR, ovr: ovrOf('big'), arch: collegeArch(getBucketBigArchetype) },
 }
 const clamp = (a, b, x) => Math.max(a, Math.min(b, x))
 // (a career in college before class years, `legacy`: its two seasons' labels, and what the engine was told)

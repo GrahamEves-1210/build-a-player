@@ -18,6 +18,7 @@ import { CLASSES, CLASS_NAME, classAt, seasonsFrom, canDeclare, canComeBack, isU
 import CFBOffseason from './CFBOffseason'
 import { SPORT } from '../../lib/career'
 import './cfb.css'
+import { collegeArch } from '../../lib/collegeArch'
 
 // ── Career: START IN COLLEGE ─────────────────────────────────────────────────
 // A football Career (QB, WR, RB, TE, DL or DB) that starts with a college season or two before the draft. He's built
@@ -43,13 +44,13 @@ import './cfb.css'
 // deterministic, so it's played again on the way back in (a save stays small, cloud copy included).
 // This file and the CFB data load only for a career in college (AppCareer.jsx: lazy).
 const POS = {
-  qb: { types: TYPES, attr: ATTR, ovr: (b, t) => collegeOVR(calcOVR(b, t)), arch: getArchetype },
-  wr: { types: WR_TYPES, attr: WR_ATTR, ovr: (b, t) => collegeOVR(calcOVRWR(b, t)), arch: getArchetypeWR },
-  rb: { types: RB_TYPES, attr: RB_ATTR, ovr: (b, t) => collegeOVR(calcOVRRB(b, t)), arch: getArchetypeRB },
-  te: { types: TE_TYPES, attr: TE_ATTR, ovr: (b, t) => collegeOVR(calcOVRTE(b, t)), arch: getArchetypeTE },
+  qb: { types: TYPES, attr: ATTR, ovr: (b, t) => collegeOVR(calcOVR(b, t)), arch: collegeArch(getArchetype) },
+  wr: { types: WR_TYPES, attr: WR_ATTR, ovr: (b, t) => collegeOVR(calcOVRWR(b, t)), arch: collegeArch(getArchetypeWR) },
+  rb: { types: RB_TYPES, attr: RB_ATTR, ovr: (b, t) => collegeOVR(calcOVRRB(b, t)), arch: collegeArch(getArchetypeRB) },
+  te: { types: TE_TYPES, attr: TE_ATTR, ovr: (b, t) => collegeOVR(calcOVRTE(b, t)), arch: collegeArch(getArchetypeTE) },
   // (a defender's spot, edge or tackle, corner or safety, is his Size chip's man's: the NFL build's own, kept as it is)
-  dl: { types: DL_TYPES, attr: DL_ATTR, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: getArchetypeDL },
-  db: { types: DB_TYPES, attr: DB_ATTR, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: getArchetypeDB },
+  dl: { types: DL_TYPES, attr: DL_ATTR, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: collegeArch(getArchetypeDL) },
+  db: { types: DB_TYPES, attr: DB_ATTR, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: collegeArch(getArchetypeDB) },
 }
 const clamp = (a, b, x) => Math.max(a, Math.min(b, x))
 // (a career in college before class years, `legacy`: its two seasons' labels, and what the engine was told)

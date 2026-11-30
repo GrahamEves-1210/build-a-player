@@ -83,7 +83,7 @@ export async function launch({ width = 390, height = 844, mobile = true, dpr = 1
     await send('Emulation.setTouchEmulationEnabled', { enabled: !!mob, maxTouchPoints: mob ? 5 : 1 })
   }
   await metrics(width, height)
-  if (mobile) await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' })
+  if (mobile) await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', platform: 'iPhone' })
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
   await send('Network.setBlockedURLs', { urls: BLOCKED })
   if (preload) await send('Page.addScriptToEvaluateOnNewDocument', { source: preload })
