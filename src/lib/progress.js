@@ -824,8 +824,9 @@ function onXp(e) {
   const { xp, label, coins } = e.detail || {}
   if (!xp && !coins) return
   S.bonusXp += xped(xp) || 0; tally(xped(xp))
-  if (coins) earn(rushed(coins), null, true)
-  const t = rewardText(xped(xp), rushed(coins))
+  const pay = coins ? Math.round(coins * PLAY_PAY) : coins
+  if (pay) earn(rushed(pay), null, true)
+  const t = rewardText(xped(xp), rushed(pay))
   if (t) toast({ kind: 'xp', title: t, sub: label || '' })
   emit()
 }
@@ -900,7 +901,7 @@ function onCompete(e) {
   // real opponents move the rating; a pool of bots counts half
   const delta = rateOnline(competeDelta({ place, humans }), 'compete', { place, pbOvr, streak: c.streak })
   const [baseXp, base] = COMPETE_REWARDS[place] ?? COMPETE_REWARDS[5]
-  const xp = xped(baseXp), coins = rushed(base)
+  const xp = xped(baseXp), coins = rushed(Math.round(base * PLAY_PAY))
   S.bonusXp += xp; tally(xp, 1)
   earn(coins, null, true)
   bumpMissions('compete', { place })
@@ -1154,6 +1155,8 @@ export function initProgress() {
 // or two, rares within a week, epics in one to two weeks, legendaries (~5,500–
 // 13,000) in two to four.
 // (baseball's 162 games: 0.1 a win, so a 100-win season pays about what a 17-0 football one does)
+// every mode's pay, 5% up (owner 11-30); the daily drop, missions and the shop's free coins aren't play and stay
+export const PLAY_PAY = 1.05
 export const COINS = { season: 10, winNfl: 1, winNba: 0.25, winSoccer: 0.45, winUcl: 2, winBaseball: 0.1, playoffs: 10, ring: 40, award: 25, daily: 20, free: 25, freePro: 50 }
 export function seasonCoins(d) {
   if (d.sandbox) return 0
@@ -1162,7 +1165,7 @@ export function seasonCoins(d) {
   if (d.champion) c += COINS.ring
   if (d.award) c += COINS.award
   if (d.daily) c += COINS.daily
-  return c
+  return Math.round(c * PLAY_PAY)
 }
 // Website: coins and cards need an account (the app keeps a guest's on the phone)
 // Coins (and XP) are for accounts only; a guest earns neither, anywhere
