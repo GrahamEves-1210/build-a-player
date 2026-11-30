@@ -178,7 +178,10 @@ const aggText = (F, p) => `${p.n} was acquired in a trade on ${calDate(F, p.txd)
 // { swap: year } (the right to swap firsts that year, from the team giving it)
 const pIdx = e => (typeof e === 'number' ? e : e?.i ?? null)
 export const nextDraft = F => (F.phase === 'off' && (F.drd === F.year + 1 || F.drafts?.[F.year + 1]) ? F.year + 2 : F.year + 1)
-export const picksOf = (F, s) => (F.picks ?? []).map((k, i) => ({ ...k, i })).filter(k => k.t === s && k.y >= nextDraft(F))
+// a pick already made on draft night: its man is taken, so it's off the market (a player's report 11-30: he traded for a
+// pick that had been used and got nothing for what he gave). A pick still to come on draft night trades as normal.
+export const usedPick = (F, k) => !!k && k.n != null && k.y === F.year + 1 && !!F.dn?.made?.some(m => m.n === k.n)
+export const picksOf = (F, s) => (F.picks ?? []).map((k, i) => ({ ...k, i })).filter(k => k.t === s && k.y >= nextDraft(F) && !usedPick(F, k))
 // a team's first in a draft, for the Stepien rule (an unprotected first it owns, its own or another's)
 const hasFirst = (picks, s, y) => picks.some(k => k.y === y && k.r === 1 && k.t === s && !k.pr)
 function stepienAs(F, s, picks) {
@@ -662,6 +665,7 @@ export function checkTrade(F, deal) {
       }
       const i = pIdx(e), k = F.picks?.[i]
       if (!k || k.t !== s || k.y < nextDraft(F)) return { ok: false, why: 'A pick in the deal has changed hands', k: 'pick' }
+      if (usedPick(F, k)) return { ok: false, why: `The No. ${k.n} pick has already been made`, k: 'pick' }
       if (seen.has(i)) return { ok: false, why: 'A pick is in the deal twice', k: 'pick' }
       seen.add(i)
       if (e?.top != null && (!canProtect(F, s, k) || e.top < 1 || e.top > 29)) return { ok: false, why: k.n ? `The ${k.y} draft order is set: that pick can't be protected now` : 'A protection goes on a team\'s own unprotected first-round pick', k: 'pick' }

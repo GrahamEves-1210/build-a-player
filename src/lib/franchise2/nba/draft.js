@@ -245,7 +245,8 @@ export function runLottery(F) {
       won.push(left[j]); left.splice(j, 1)
     }
     const top14 = [...won, ...left]
-    order = [...top14, ...worst.filter(s => playoff.has(s))]
+    // (picks 15 to 30: everyone else, worst record first)
+    order = [...top14, ...worst.filter(s => !lot.includes(s))]
     lottery = top14.map((s, k) => ({ s, from: lot.indexOf(s) + 1, to: k + 1, odds: odds[lot.indexOf(s)] / 10 }))
     F.lot = { y, sys: '2019', order, r2: worst.slice(), lottery, balls: 1000, drawn: 4 }
   }
@@ -357,6 +358,10 @@ export function closeDraft(F) {
   for (const m of made) {
     const p = F.dc.find(x => x.i === m.i)
     if (!p) continue
+    // (a save from before used picks came off the market: a pick traded after it was made carries its man's rights
+    // to the team that holds it now, so the GM who dealt for it gets the player, not nothing)
+    const hold = F.picks.find(k => k.y === F.year + 1 && k.n === m.n)
+    if (hold && hold.t !== m.t && F.teams[hold.t]) { m.t = hold.t; p.dt = hold.t; if (p.dr) p.dr[3] = hold.t }
     const t = F.teams[m.t]
     const keep = rookieOf(p)
     t.r.push(keep)
