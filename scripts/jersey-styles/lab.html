@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Jersey icon styles</title>
-<!-- Dev-only comparison of the app's jersey icons: current (0) vs A (faithful trim) vs B (bold simple).
-     http://localhost:5211/scripts/jersey-styles/lab.html?part=compare&teams=nfl:KC,nba:NYK   (render.mjs shoots it)
-     ?part=all : every NFL and NBA team at slot-card size, all three styles -->
+<!-- Dev-only comparison of the app's jersey icons: before the 11-29 colour pass (old) vs now (new).
+     http://localhost:5213/scripts/jersey-styles/lab.html?part=compare&teams=nfl:KC,nba:NYK   (render.mjs shoots it)
+     ?part=all : every NFL and NBA team at slot-card size, both -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; background: #0b0f0e; color: #e8efe9; font-family: 'Bebas Neue', Impact, sans-serif; }
@@ -31,14 +31,18 @@
 <body>
 <div id="root"></div>
 <script type="module">
-import { jerseySvg as appJersey, svgUri } from '/src/lib/jerseyArt.js'
-import { jerseySvg as classicJersey } from '/src/lib/jerseyArtClassic.js'
+import { jerseySvg as newApp, svgUri } from '/src/lib/jerseyArt.js'
+import { jerseySvg as newClassic } from '/src/lib/jerseyArtClassic.js'
+// 'old': a copy of the art before the 11-29 colour pass (before/, not committed; git show 5d442eb6:src/lib/<file>)
+const OLD = await Promise.all(['/scripts/jersey-styles/before/jerseyArt.js', '/scripts/jersey-styles/before/jerseyArtClassic.js'].map(f => import(f).catch(() => null)))
+const art = s => s === 'old' && OLD[0] ? { app: OLD[0].jerseySvg, classic: OLD[1].jerseySvg } : { app: newApp, classic: newClassic }
+const appJersey = o => art(o.style).app(o), classicJersey = o => art(o.style).classic(o)
 import { numberFor } from '/src/lib/jerseyNumber.js'
 import INDEX from '/src/data/jersey-index.json'
 
 const q = new URLSearchParams(location.search)
 const part = q.get('part') || 'compare'
-const STYLES = (q.get('styles') || '0,a,b').split(',').map(s => (s === '0' ? 0 : s))
+const STYLES = (q.get('styles') || 'old,new').split(',')
 const NUM = { KC: 15, CIN: 9, GB: 10, LV: 4, DAL: 4, MIA: 1, PIT: 14, SEA: 14, NYK: 11, LAL: 23, BOS: 0, SAS: 1, MIA_: 13, PHX: 1, BKN: 33, MIL: 34 }
 const NAME = { KC: 'Mahomes', CIN: 'Burrow', GB: 'Love', LV: 'Bowers', DAL: 'Prescott', MIA: 'Waddle', PIT: 'Rodgers', SEA: 'Darnold', NYK: 'Brunson', LAL: 'James', BOS: 'Tatum', SAS: 'Wembanyama', 'nba:MIA': 'Adebayo', PHX: 'Booker', BKN: 'Claxton', MIL: 'Antetokounmpo' }
 const NUMS = { 'nfl:KC': 15, 'nfl:CIN': 9, 'nfl:GB': 10, 'nfl:LV': 89, 'nfl:DAL': 4, 'nfl:MIA': 17, 'nfl:PIT': 8, 'nfl:SEA': 14,
@@ -69,7 +73,7 @@ if (part === 'all') {
   // every team at slot-card size (40px), on the white slot card and on the app's dark tile
   let h = '<div class="sheet all">'
   for (const lg of ['nfl', 'nba']) for (const s of STYLES) {
-    h += `<h2>${lg.toUpperCase()} · ${s === 0 ? 'CURRENT' : s === 'a' ? 'A · FAITHFUL TRIM' : 'B · BOLD SIMPLE'}</h2>`
+    h += `<h2>${lg.toUpperCase()} · ${s === 'old' ? 'BEFORE' : 'NEW'}</h2>`
     for (const dark of [false, true]) {
       h += `<div class="grid${dark ? ' dark' : ''}">`
       for (const [t, colors] of Object.entries(INDEX.teams[lg])) {

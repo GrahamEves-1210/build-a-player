@@ -10,11 +10,10 @@
 //
 // One picture fills every slot a photo used to: media queries inside the SVG pick the card, the square card or the
 // small tile by the slot's own size.
-import { NFL_KITS } from './kitData.js'
+import { NFL_KITS, nbaKit } from './kitData.js'
 import { NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { word } from './artType.js'
 import { badgeBody } from './teamBadge.js'
-import { jerseyIcon, jerseyStyle, iconCovers } from './jerseyIcon.js'
 
 const hex = c => {
   let s = String(c || '').trim().replace('#', '')
@@ -108,10 +107,7 @@ function kitFor(league, team, colors) {
   }
   // the NBA's from the same hand-set colours as its badges (lib/teamLooks.js): the body, the number, its outline,
   // the neck and armhole trim
-  if (league === 'nba' && NBA_LOOKS[team]) {
-    const k = NBA_LOOKS[team]
-    return { body: k.f, num: k.i, line: k.l, collar: k.r, sleeve: ['none'], badge: [k.f, k.i], neck: k.n }
-  }
+  if (league === 'nba' && NBA_LOOKS[team]) return nbaKit(team)
   if (!colors || !colors[0]) return { body: '#5d6573', num: '#ffffff', line: null, collar: '#c4cad3', sleeve: ['stripes', '#c4cad3'], badge: null }
   const c = kitColors(colors[0], colors[1])
   const line = c.num === '#ffffff' && c.trim !== '#ffffff' && contrast(c.trim, c.body) >= 1.6 ? c.trim : null
@@ -255,10 +251,6 @@ const seam = (d, dark, stitch) => `<path d="${d}" fill="none" stroke="#000" stro
 // u: this picture's id prefix; cut: 'tee' | 'tank' | 'soc'; small: drawn 44px or under (flat light, no knit, no
 // folds, no stitches, a bigger number)
 function jersey(kit, number, cut, u, { small = false } = {}) {
-  // a trial icon style (lib/jerseyIcon.js, dev only): its flat jersey in place of this one, on the same shadow
-  if (kit.icon) return `<defs><filter id="${u}sh" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5"/></filter></defs>` +
-    `<ellipse cx="100" cy="190" rx="${cut === 'tank' ? 70 : 62}" ry="6" fill="#000" opacity=".4" filter="url(#${u}sh)"/>` +
-    `<g transform="translate(100 101) scale(.93) translate(-100 -100)">${jerseyIcon({ ...kit.icon, number, u, small })}</g>`
   const S = CUTS[cut] ?? TEE
   const round = cut === 'tank' && kit.neck === 'round'
   const bodyD = round ? S.bodyRound : S.body
@@ -304,7 +296,7 @@ function jersey(kit, number, cut, u, { small = false } = {}) {
   // the number, sewn on: a collegiate block (a club's rounder face), outlined in the trim, lit from above
   if (n) out.push(word(kit.face ?? 'num', n, nx, ny + (small ? 3 : 0), small ? nh * 1.25 : nh * 1.06, small ? nw * 1.2 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
-      lw: small || kit.pat ? 5 : 3.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0 : 0.28, bevel: !small, id: u + 'n' }))
+      lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0 : 0.28, bevel: !small, id: u + 'n' }))
   if (!small && cut === 'tank') out.push(`<rect width="200" height="200" fill="url(#${u}kn)"/>`)
   // the form, over everything sewn on, so the number follows the cloth
   out.push(
@@ -397,12 +389,11 @@ const STYLE = '<style>.sq,.sm,.xs{display:none}@media (max-aspect-ratio:6/5){.bi
 
 // A player. { league: 'nfl'|'nba'|'cfb'|'cbb'|'mlb'|'soc'|'nat', team: 'CIN', colors: [c1, c2], number: 9, pos: 'QB',
 //   rank: 0-3 (Common, Rare, Epic, Legend), size (height in px), variant: 'auto' | 'card' | 'square' | 'small' }
-export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto', style = jerseyStyle() } = {}) {
+export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto' } = {}) {
   const u = 'j' + (++seq).toString(36) + '_'
   // the cut: a slim tank for basketball, a club shirt for football clubs and nations, else a football jersey
   const tank = league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee'
   const kit = kitFor(league, team, colors)
-  if (style && iconCovers(league)) kit.icon = { league, team, colors, style }
   if (league === 'soc' || league === 'nat') kit.face = 'soc'
   if (league === 'soc' && SOC_KITS[team]) kit.pat = SOC_KITS[team]
   // the team's badge in the card's corner (lib/teamBadge.js), where the team has colours to draw it in

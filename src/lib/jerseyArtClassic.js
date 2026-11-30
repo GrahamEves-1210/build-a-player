@@ -10,8 +10,7 @@
 //
 // One picture fills every slot a photo used to: drawn 64px or smaller (avatars, list rows) a media query inside the
 // SVG swaps the card for a close, head-on crop of the jersey and its number on the rarity colour.
-import { NFL_KITS } from './kitData'
-import { jerseyIcon, jerseyStyle, iconCovers } from './jerseyIcon.js'
+import { NFL_KITS, nbaKit } from './kitData'
 
 const hex = c => {
   let s = String(c || '').trim().replace('#', '')
@@ -52,7 +51,7 @@ const STEM = 2.3
 
 // a word in block letters, centred on (cx, cy), h tall, squeezed to fit maxW: { fill, line (outline colour),
 // lw (outline width in cell units), drop (a soft shadow under it) }
-function block(text, cx, cy, h, maxW, { fill, line = null, lw = 0.55, drop = 0, wide = 1 }) {
+function block(text, cx, cy, h, maxW, { fill, line = null, lw = 0.55, line2 = null, lw2 = 0, drop = 0, wide = 1 }) {
   const chars = [...String(text ?? '').toUpperCase()]
   let x = 0
   const d = []
@@ -74,7 +73,8 @@ function block(text, cx, cy, h, maxW, { fill, line = null, lw = 0.55, drop = 0, 
   const tf = `translate(${f1(cx - (W * sx) / 2)} ${f1(cy - h / 2)}) scale(${sx.toFixed(3)} ${s.toFixed(3)})`
   const st = w => `fill="none" stroke-width="${f1(w * 100) / 100}" stroke-linejoin="bevel" stroke-linecap="square"`
   return `<g transform="${tf}">` +
-    (drop ? `<path d="${path}" ${st(STEM + 2 * (line ? lw : 0) + 0.4)} stroke="#000" opacity="${drop}" transform="translate(0.35 0.5)"/>` : '') +
+    (drop ? `<path d="${path}" ${st(STEM + 2 * (line ? lw : 0) + 2 * (line2 ? lw2 : 0) + 0.4)} stroke="#000" opacity="${drop}" transform="translate(0.35 0.5)"/>` : '') +
+    (line && line2 ? `<path d="${path}" ${st(STEM + 2 * (lw + lw2))} stroke="${line2}"/>` : '') +
     (line ? `<path d="${path}" ${st(STEM + 2 * lw)} stroke="${line}"/>` : '') +
     `<path d="${path}" ${st(STEM)} stroke="${fill}"/></g>`
 }
@@ -96,6 +96,8 @@ function kitFor(league, team, colors) {
     const k = NFL_KITS[team]
     return { ...k, badge: k.badge ?? [k.body, contrast(k.num, k.body) >= 2 ? k.num : '#ffffff'] }
   }
+  // the NBA's from the same colours as the big jersey's (lib/kitData.js nbaKit)
+  if (league === 'nba' && nbaKit(team)) return nbaKit(team)
   if (!colors || !colors[0]) return { body: '#5d6573', num: '#ffffff', line: null, collar: '#c4cad3', sleeve: ['stripes', '#c4cad3'], badge: null }
   const c = kitColors(colors[0], colors[1])
   const line = c.num === '#ffffff' && c.trim !== '#ffffff' && contrast(c.trim, c.body) >= 1.6 ? c.trim : null
@@ -210,7 +212,7 @@ function jersey3(kit, number, tank, u) {
     `<g clip-path="url(#${u}b)">`,
   ]
   if (S.sleeve) out.push(`<g clip-path="url(#${u}s)">${sleeveTrim(kit, S.cuff, true)}<path d="${S.sleeve}" fill="url(#${u}sl)"/></g>`)
-  if (n) out.push(block(n, nx, ny, nh, nw, { fill: kit.num, line: kit.line, lw: 0.3, drop: 0.16 }))
+  if (n) out.push(block(n, nx, ny, nh, nw, { fill: kit.num, line: kit.line, lw: 0.3, line2: kit.line2, lw2: 0.22, drop: 0.16 }))
   out.push(
     `<rect x="100" y="30" width="60" height="190" fill="url(#${u}sd)"/>`,
     `<rect x="80" y="20" width="140" height="200" fill="url(#${u}ch)"/>`,
@@ -259,9 +261,6 @@ const TANKF = {
   num: [100, 128, 62, 104],
 }
 function jerseyF(kit, number, tank, u) {
-  // a trial icon style (lib/jerseyIcon.js, dev only): its flat jersey, the small-size number swapped in by the same
-  // media query as this one's
-  if (kit.icon) return jerseyIcon({ ...kit.icon, number, u, nb: true })
   const S = tank ? TANKF : TEEF
   const dark = lum(kit.body) < 0.035, pale = lum(kit.body) > 0.6
   const edge = dark ? '#59616d' : shade(kit.body, 0.5)
@@ -290,8 +289,8 @@ function jerseyF(kit, number, tank, u) {
   })
   // the number, sewn on the chest (under the fabric's light and folds)
   // (drawn small, the number is the one thing to read: a bigger one takes its place, and the folds and seams go)
-  if (n) out.push(`<g class="nm">${block(n, nx, ny, nh, nw, { fill: kit.num, line: kit.line, lw: 0.32, drop: 0.18, wide: 1.08 })}</g>`,
-    `<g class="nb" display="none">${block(n, nx, ny + 4, nh * 1.22, nw * 1.18, { fill: kit.num, line: kit.line, lw: 0.42, wide: 1.12 })}</g>`)
+  if (n) out.push(`<g class="nm">${block(n, nx, ny, nh, nw, { fill: kit.num, line: kit.line, lw: 0.32, line2: kit.line2, lw2: 0.24, drop: 0.18, wide: 1.08 })}</g>`,
+    `<g class="nb" display="none">${block(n, nx, ny + 4, nh * 1.22, nw * 1.18, { fill: kit.num, line: kit.line, lw: 0.42, line2: kit.line2, lw2: 0.3, wide: 1.12 })}</g>`)
   out.push(
     `<rect x="-10" y="0" width="220" height="210" fill="url(#${u}sd)"/>`,
     `<rect x="-10" y="0" width="220" height="210" fill="url(#${u}ch)"/>`,
@@ -405,11 +404,10 @@ const STYLE = '<style>.sq,.sm,.nb{display:none}@media (max-aspect-ratio:6/5){.bi
 
 // A player. { league: 'nfl'|'nba'|'cfb'|'cbb'|'mlb'|'soc'|'nat', team: 'CIN', colors: [c1, c2], number: 9, pos: 'QB',
 //   rank: 0-3 (Common, Rare, Epic, Legend), size (height in px), variant: 'auto' | 'card' | 'square' | 'small' }
-export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto', style = jerseyStyle() } = {}) {
+export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto' } = {}) {
   const u = 'j' + (++seq).toString(36)
   const tank = league === 'nba' || league === 'cbb'
   const kit = kitFor(league, team, colors)
-  if (style && iconCovers(league)) kit.icon = { league, team, colors, style }
   const T = TIERS[Math.max(0, Math.min(3, rank | 0))]
   const w = Math.round(size * CW / CH)
   const svg = (cls, vb, body, fit = 'meet') => `<svg ${cls ? `class="${cls}" ` : ''}viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid ${fit}">${body}</svg>`
