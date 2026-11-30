@@ -653,6 +653,22 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
   const total = director ? director.total : games0.length
   const drv = useMatchDriver({ director, total, live: kept, onFinal, start: seen ? games0.length : 0 })
   const k = drv.k
+  // the league phase / the group goes by at once, like every other sport's regular season (owner 11-30): straight on to
+  // the next key moment or to the end; the knockouts are the ones played live
+  const drvRef = useRef(drv); drvRef.current = drv
+  useEffect(() => {
+    if (seen) return
+    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total && d.k === k) d.simOn() }, 0)
+    return () => clearTimeout(t)
+  }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (a decision answered, the run goes straight on; a moment inside a match plays that match live first)
+  const lastMo = useRef(null)
+  useEffect(() => {
+    const was = lastMo.current; lastMo.current = drv.moment
+    if (seen || !was || was.inGame || drv.moment) return
+    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total) d.simOn() }, 0)
+    return () => clearTimeout(t)
+  }, [drv.moment]) // eslint-disable-line react-hooks/exhaustive-deps
   const games = director ? director.games : games0
   const [held, setHeld] = useState(false)
   const [outcome, setOutcome] = useState(null)
@@ -1140,7 +1156,7 @@ export default function SoccerSimPage({ result, build, types, pool = 'current', 
   // the season as played: the result, or the director's booked season once the moments have changed it
   const [live, setLive] = useState(result)
   // how the matches play (every one live, or the results only), the clock's speed, the pause: kept across the screens
-  const [play, setPlay] = useState(readPlay)
+  const play = 'live'   // (no MATCH DAY switch, owner 11-30: the league phase sims at once, the knockouts play live)
   const [speed, setSpeed] = useState(readSpeed)
   const [paused, setPaused] = useState(false)
   const r = live ?? result
@@ -1202,7 +1218,7 @@ export default function SoccerSimPage({ result, build, types, pool = 'current', 
   const matchDay = isWc || isUcl
   const live1 = { play, speed, setSpeed, paused, setPaused }
   const screens = [
-    <ScreenBuild key="build" result={result} build={build} types={types} onNext={next} pool={pool} arch={arch} team={team} play={play} setPlay={setPlay} />,
+    <ScreenBuild key="build" result={result} build={build} types={types} onNext={next} pool={pool} arch={arch} team={team} />,
     matchDay
       ? (director && M && !seen.season
         ? <ScreenMatchDay key="season-dr" r={r} pool={pool} onNext={next} userName={userName} seen={false} director={director} M={M} kept={kept && !keptDone ? kept : null} onFinal={handleFinal} {...live1} />
