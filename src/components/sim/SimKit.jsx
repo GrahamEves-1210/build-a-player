@@ -16,7 +16,7 @@
 //               ResultHero + the report's action pair, RankList (GOAT), StoryList
 //   Sheets      SheetShell (bottom sheet on a phone, a centred sheet on a computer, always a close button)
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './simKit.css'
 import { TierRing, SectionHead, Stat, StatStrip } from '../ui/Bap'
@@ -712,7 +712,3 @@ export function Promo32() {
     </p>
   )
 }
-
-// a count that runs up once (the report's numbers)
-export const useOnce = () => { const r = useRef(false); const first = !r.current; r.current = true; return first }
-export const useMemoOnce = (f) => useMemo(f, []) // eslint-disable-line react-hooks/exhaustive-deps

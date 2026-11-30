@@ -8,7 +8,7 @@
 /* ═══ PAGE ═══ the scroller keeps .simp-page's size and scroll (index.css / app-game.css); its look is this */
 .simp-page.sk-page {
   display: block;
-  padding: 0 0 28px;
+  padding: 0 0 calc(28px + var(--web-rail, 0px));   /* the end of the page scrolls clear of the website's ad rail */
   background: var(--bap-bg);
   color: var(--bap-text-1);
   font-family: var(--bap-body);
