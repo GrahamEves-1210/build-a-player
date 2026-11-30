@@ -31,6 +31,8 @@ import { compsFor } from '../lib/career'
 import { useProgress } from '../lib/progress'
 import { getUsername } from '../lib/discord'
 import { spectrumColor } from '../lib/gradeColors'
+import { OVR_LOOK } from '../lib/ovrLook'
+import BuildFooter from './BuildFooter'
 
 function fmtHeight(inches) { return `${Math.floor(inches / 12)}'${inches % 12}"` }
 
@@ -398,59 +400,8 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
     weightLbs = bodyPhys ? bodyPhys.weight : null
   }
 
-  return (
-    <aside className={`panel-right${comp && view === 'comp' ? ' rc-view--comp' : ''}`} ref={panelRef}>
-      {/* solo: no Simulate button beside the ring (Blacktop, Versus); a phone sets height and weight either side of it */}
-      <div className={`ovr-block${isVersusMode ? ' ovr-block--solo' : ''}`}>
-        <div className="ovr-ring-row">
-          <div className="ovr-hw-mobile">
-            <div className="ohm-stat">
-              <span className="ohm-val">{heightStr ?? '--'}</span>
-              <span className="ohm-lbl">HT</span>
-            </div>
-            <div className="ohm-stat">
-              <span className="ohm-val">{weightLbs ?? '--'}</span>
-              <span className="ohm-lbl">WT</span>
-            </div>
-            {/* baseball: bats / throws, off the build's hand traits (lib/baseballUi.js baseballHands) */}
-            {isBaseball && (
-              <div className="ohm-stat ohm-stat--hands">
-                <span className="ohm-val">{hands ?? '--'}</span>
-                <span className="ohm-lbl">B/T</span>
-              </div>
-            )}
-          </div>
-          <div className="ovr-ring-wrap">
-            <OvrRing ovr={filled.length === 0 ? 0 : ovr} />
-            <div className="ovr-ring-inner">
-              <div className="ovr-ring-label">OVR</div>
-              <div className={`ovr-number ${filled.length > 0 && ovr ? 'lit' : ''}`} style={filled.length > 0 && ovr ? { color: ovrColor(ovr), textShadow: `0 0 32px ${ovrColor(ovr)}55` } : undefined}>
-                {filled.length === 0 ? '–' : (ovr ?? '--')}
-              </div>
-            </div>
-          </div>
-          {showChevron && (
-            <div className="scroll-chevron" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </div>
-          )}
-        </div>
-
-        <div className="ovr-arch-row">
-          {/* until the build is done the archetype is just "N attributes remaining": the slots box says it already */}
-          {!/remaining$/.test(arch || '') && <div className={`ovr-arch${!filled.length ? ' ovr-arch-idle' : ''}`}>{arch}</div>}
-          {isBaseball && hands && <div className="ovr-arch-hands">BATS/THROWS {hands}</div>}
-        </div>
-
-        {complete && !isVersusMode && (
-          <button className="share-build-btn" onClick={() => setShowShare(true)}>
-            Share Build
-          </button>
-        )}
-
-        {!isVersusMode && !!onSandboxToggle && IS_APP ? (
+  const sandbox = (
+    !isVersusMode && !!onSandboxToggle && IS_APP ? (
           <AppSandbox on={!!isCustomMode} onToggle={v => onSandboxToggle?.(v)} onCustomize={onOpenCustomModal} starters={sandboxStarters} />
         ) : !isVersusMode && !!onSandboxToggle && APP_LOOK ? (
           // website: the card on a phone (full width); on desktop Silhouette shows the compact one in its corner
@@ -503,7 +454,74 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
               </button>
             )}
           </div>
-        ) : null}
+        ) : null
+  )
+  const POS_LONG = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', ol: 'Offensive Line', dl: 'Defensive Line', lb: 'Linebacker', db: 'Defensive Back', k: 'Kicker', guard: 'Guard', big: 'Big', st: 'Striker', bat: 'Batter', pit: 'Pitcher' }
+  const POS_SHORT = { guard: 'GUARD', big: 'BIG', st: 'ST', bat: 'BAT', pit: 'P' }
+
+  return (
+    <aside className={`panel-right${comp && view === 'comp' ? ' rc-view--comp' : ''}`} ref={panelRef}>
+      {OVR_LOOK ? (
+        <BuildFooter look={OVR_LOOK} ovr={ovr} filled={filled.length} total={types.length} arch={complete && !/remaining$/.test(arch || '') ? arch : null}
+          heightStr={heightStr} weightLbs={weightLbs} hands={isBaseball ? (hands ?? '--') : null}
+          posShort={POS_SHORT[compPos] ?? compPos.toUpperCase()} posLong={POS_LONG[compPos] ?? compPos} who={who}
+          ctaLabel={hasResult ? 'View Results' : (simLabel ?? 'Simulate Season')} onSimulate={onSimulate} onShare={() => setShowShare(true)}
+          solo={isVersusMode}>
+          {sandbox}
+        </BuildFooter>
+      ) : (<>
+      {/* solo: no Simulate button beside the ring (Blacktop, Versus); a phone sets height and weight either side of it */}
+      <div className={`ovr-block${isVersusMode ? ' ovr-block--solo' : ''}`}>
+        <div className="ovr-ring-row">
+          <div className="ovr-hw-mobile">
+            <div className="ohm-stat">
+              <span className="ohm-val">{heightStr ?? '--'}</span>
+              <span className="ohm-lbl">HT</span>
+            </div>
+            <div className="ohm-stat">
+              <span className="ohm-val">{weightLbs ?? '--'}</span>
+              <span className="ohm-lbl">WT</span>
+            </div>
+            {/* baseball: bats / throws, off the build's hand traits (lib/baseballUi.js baseballHands) */}
+            {isBaseball && (
+              <div className="ohm-stat ohm-stat--hands">
+                <span className="ohm-val">{hands ?? '--'}</span>
+                <span className="ohm-lbl">B/T</span>
+              </div>
+            )}
+          </div>
+          <div className="ovr-ring-wrap">
+            <OvrRing ovr={filled.length === 0 ? 0 : ovr} />
+            <div className="ovr-ring-inner">
+              <div className="ovr-ring-label">OVR</div>
+              <div className={`ovr-number ${filled.length > 0 && ovr ? 'lit' : ''}`} style={filled.length > 0 && ovr ? { color: ovrColor(ovr), textShadow: `0 0 32px ${ovrColor(ovr)}55` } : undefined}>
+                {filled.length === 0 ? '–' : (ovr ?? '--')}
+              </div>
+            </div>
+          </div>
+          {showChevron && (
+            <div className="scroll-chevron" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+          )}
+        </div>
+
+        <div className="ovr-arch-row">
+          {/* until the build is done the archetype is just "N attributes remaining": the slots box says it already */}
+          {!/remaining$/.test(arch || '') && <div className={`ovr-arch${!filled.length ? ' ovr-arch-idle' : ''}`}>{arch}</div>}
+          {isBaseball && hands && <div className="ovr-arch-hands">BATS/THROWS {hands}</div>}
+        </div>
+
+        {complete && !isVersusMode && (
+          <button className="share-build-btn" onClick={() => setShowShare(true)}>
+            Share Build
+          </button>
+        )}
+
+
+        {sandbox}
 
         {!isVersusMode && (
           <button
@@ -515,6 +533,8 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
           </button>
         )}
       </div>
+
+      </>)}
 
       {comp && (
         <div className="rc-comp-switch" role="tablist" aria-label="Report card or player comp">
