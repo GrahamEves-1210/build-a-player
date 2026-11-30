@@ -56,7 +56,7 @@ export default function AppWhatsNew({ onClose }) {
   const tabs = N.ratings ? TABS : TABS.slice(0, 1)
   const view = N.ratings ? tab : 'notes'
   return (
-    <div className="ag-screen wn-screen">
+    <div className="ag-screen ag-screen--read wn-screen">
       <div className="wn-wrap">
         <header className="wn-top">
           <div>
