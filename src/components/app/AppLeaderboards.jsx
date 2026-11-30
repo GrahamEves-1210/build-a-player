@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SkRows } from './Skeleton'
 import { motion } from 'motion/react'
 import { useProgress, tierFor, nextTier, dayKey, dayIndex, weekEnds } from '../../lib/progress'
-import { onlineBoards, todayBoards, recordBoards, blacktopModes, positionsFor, positionLabel, boardSports, hasGrid, loadBoard, peekBoard, lastWeekChampion } from '../../lib/boards'
+import { onlineBoards, todayBoards, recordBoards, blacktopModes, positionsFor, positionLabel, boardSports, hasGrid, loadBoard, peekBoard, peekStale, prefetchBoards, lastWeekChampion } from '../../lib/boards'
 import { loadFriends, useFriendsOnly } from '../../lib/friends'
 import { getUsername } from '../../lib/discord'
 import { rampAdd } from '../../lib/ads'
@@ -10,7 +9,7 @@ import { sfx } from '../../lib/juice'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { NameTag, AvatarBadge } from './NameTag'
 import { IconArrow, IconCoin, IconClose } from './icons'
-import EmptyState from './EmptyState'
+import { Empty } from '../ui/Bap'
 import { goSport } from '../../lib/sportSwitch'
 
 // Ranks (the dock's tab). Three questions, one tab each: where do I stand online,
@@ -35,17 +34,35 @@ const AD_ID = 'ramp-cntr1-lbd-mob-1'
 // kept for the visit, so going back to a tab picks up where it was
 let friendIdsOf = { uid: null, ids: null }
 
-function useBoard(id, opts) {
-  const key = `${id}|${opts.sport}|${opts.position ?? ''}|${opts.uid ?? ''}|${opts.friendIds ? opts.friendIds.join() : ''}`
-  const [res, setRes] = useState(() => (id ? peekBoard(id, opts) : null))
+// A board, stale-while-revalidate: a board seen before paints at once from what it last held (busy while it asks
+// again: the list's head says UPDATING); one never seen is null (the skeleton) until it lands. A failed refresh keeps
+// the old rows (failed: the head offers a retry); a failed first load is { error } (the board's own retry).
+// `wait`: what the read needs isn't known yet (the friends list), so it's loading, not empty.
+const boardKey = (id, opts, wait) => `${id}|${opts.sport}|${opts.position ?? ''}|${opts.uid ?? ''}|${opts.friendIds ? opts.friendIds.join() : ''}|${wait ? 'w' : ''}`
+const boardState = (id, opts, wait, key) => {
+  if (!id || wait) return { key, res: null, busy: !!id, failed: false }
+  const fresh = peekBoard(id, opts)
+  return { key, res: fresh ?? peekStale(id, opts), busy: !fresh, failed: false }
+}
+function useBoard(id, opts, wait = false) {
+  const key = boardKey(id, opts, wait)
+  const [st, setSt] = useState(() => boardState(id, opts, wait, key))
+  const [tries, setTries] = useState(0)
+  // (a new board is worked out in the render that asks for it, never a frame of the last board's rows under its tab)
+  let cur = st
+  if (st.key !== key) { cur = boardState(id, opts, wait, key); setSt(cur) }
   useEffect(() => {
-    if (!id) return
+    if (!id || wait || !cur.busy) return
     let live = true
-    setRes(peekBoard(id, opts))
-    loadBoard(id, opts).then(r => { if (live) setRes(r) })
+    const had = cur.res
+    loadBoard(id, opts).then(r => {
+      if (!live) return
+      setSt(r.error && had && !had.error ? { key, res: had, busy: false, failed: true } : { key, res: r, busy: false, failed: false })
+    })
     return () => { live = false }
-  }, [key])
-  return res
+  }, [key, tries])
+  const retry = () => { setSt({ key, res: cur.res?.error ? null : cur.res, busy: true, failed: false }); setTries(n => n + 1); sfx('tap') }
+  return { ...cur, retry }
 }
 
 function SubTabs({ items, value, onPick, label }) {
@@ -67,26 +84,37 @@ function goPlay(to, sport, boardSport) {
 }
 
 // The player's own line: the one thing on the page that's about them
+// (the strip is always there and always one height, loading or not, so the board under it never moves)
 function Standing({ boardId, board, unit, p, sport, boardSport }) {
   const name = p.signedIn ? getUsername(p.user) || 'Player' : 'Guest'
   const play = PLAY[boardId]
-  if (!board || board.error) return null
-  const mine = board.mine
   if (!p.signedIn) return (
     <section className="lbd-me lbd-me--out">
       <span className="lbd-me-who"><AvatarBadge name={name} size={40} /><span className="lbd-me-name">{name}</span></span>
       <button className="ag-btn lbd-me-go" onClick={() => nav('profile')}>SIGN IN TO RANK</button>
     </section>
   )
-  if (!mine) {
-    if (!play) return null
-    return (
-      <section className="lbd-me lbd-me--out">
-        <span className="lbd-me-who"><AvatarBadge self name={name} size={40} /><NameTag name={name} self /></span>
-        <button className="ag-btn lbd-me-go" onClick={() => goPlay(play[1], sport, boardSport)}>{play[0]} <IconArrow size={16} /></button>
-      </section>
-    )
-  }
+  // loading: the player's own name and the board's unit, the rank and the number held as blocks
+  if (!board) return (
+    <section className="lbd-me lbd-me--sk" aria-hidden="true">
+      <i className="lbd-sk lbd-sk-me-rank" />
+      <span className="lbd-me-mid">
+        <span className="lbd-me-who"><AvatarBadge self name={name} size={26} /><NameTag name={name} self link={false} /></span>
+        <i className="lbd-sk lbd-sk-chase" />
+      </span>
+      <span className="lbd-me-val"><i className="lbd-sk lbd-sk-me-val" /><i>{unit}</i></span>
+    </section>
+  )
+  // (a board that didn't load keeps the strip: the player's name and the way onto it, nothing it would have to make up)
+  const mine = board.error ? null : board.mine
+  if (!mine) return (
+    <section className="lbd-me lbd-me--out">
+      <span className="lbd-me-who"><AvatarBadge self name={name} size={40} /><NameTag name={name} self /></span>
+      {play
+        ? <button className="ag-btn lbd-me-go" onClick={() => goPlay(play[1], sport, boardSport)}>{play[0]} <IconArrow size={16} /></button>
+        : !board.error && <span className="lbd-me-off">NOT RANKED</span>}
+    </section>
+  )
   // the next thing to chase: the next tier online, the player ahead everywhere else
   const ahead = mine.rank > 1 ? board.rows[mine.rank - 2] : null
   const tier = boardId === 'rating' ? tierFor(mine.value)[1] : null
@@ -131,33 +159,75 @@ function Row({ r, i, me, style, tierSub, prizes }) {
 
 // A board: a list with one ad slot that never remounts (it stays put in the DOM; rows take
 // their places around it with `order`), so switching boards doesn't throw the ad away
-function BoardList({ boardId, board, unit, me, friends }) {
-  if (board == null) return <SkRows n={10} label="Loading the board" />
-  if (board.error) return <div className="ag-board-empty">This board isn't available right now.</div>
-  if (!board.rows.length) return (
-    <EmptyState kind="podium" title={friends ? 'No friends here yet' : 'Nobody here yet'}>{friends ? 'Add friends from any name on a board.' : 'The first score takes #1.'}</EmptyState>
-  )
+// The board while it loads: the real head, the real rows' plates and heights (the top three's too), the rank numbers
+// themselves, and blocks where the face, the name and the number go. One soft sweep runs over it a few times, then it
+// rests (Ranks CSS: lbd-skel); it's gone the moment the rows land, which take exactly its place.
+const SK_W = [58, 46, 66, 52, 40, 62, 49, 56, 44, 60]
+function BoardSkeleton({ unit, prizes }) {
   return (
     <>
       <div className="lbd-head" style={{ order: -1 }}><span>PLAYER</span><span>{unit}</span></div>
-      {board.rows.map((r, i) => <Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={me} tierSub={boardId === 'rating' || boardId === 'played'} prizes={boardId === 'potd' || boardId === 'cup'} style={{ order: i < AD_AFTER ? i : i + 2 }} />)}
+      <div className="lbd-skel" role="status" aria-label="Loading the board" style={{ order: 0 }}>
+        {SK_W.map((w, i) => (
+          <div key={i} className={`lbd-row lbd-row--${Math.min(i + 1, 4)}`} aria-hidden="true">
+            <span className="lbd-rank">{i + 1}</span>
+            <i className="lbd-sk lbd-sk-av" />
+            <span className="lbd-name"><i className="lbd-sk lbd-sk-name" style={{ width: `${w}%` }} /></span>
+            <span>{prizes && <i className="lbd-sk lbd-sk-sub" />}</span>
+            <span className="lbd-val"><i className="lbd-sk lbd-sk-val" /></span>
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
+
+function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onEveryone }) {
+  const prizes = boardId === 'potd' || boardId === 'cup'
+  if (board == null) return <BoardSkeleton unit={unit} prizes={prizes} />
+  if (board.error) return (
+    <Empty center className="lbd-empty" title="Board didn't load" line="Check your connection, then try again.">
+      <button className="bap-btn bap-btn--sm" onClick={retry}>TRY AGAIN</button>
+    </Empty>
+  )
+  // (a refresh: a small word in the head, never the skeleton over rows already read)
+  const head = (
+    <div className="lbd-head" style={{ order: -1 }}>
+      <span>PLAYER{busy && <em className="lbd-upd" role="status">UPDATING</em>}{failed && <button className="lbd-upd is-err" onClick={retry}>NOT UPDATED · RETRY</button>}</span>
+      <span>{unit}</span>
+    </div>
+  )
+  if (!board.rows.length) return (
+    <>
+      {head}
+      <Empty center className="lbd-empty" title={friends ? 'No friends on this board' : 'Nobody on this board yet'} line={friends ? 'Add friends from any name on a board.' : 'The first score takes #1.'}>
+        {friends && <button className="bap-btn bap-btn--sm" onClick={onEveryone}>SHOW EVERYONE</button>}
+      </Empty>
+    </>
+  )
+  return (
+    <>
+      {head}
+      {board.rows.map((r, i) => <Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={me} tierSub={boardId === 'rating' || boardId === 'played'} prizes={prizes} style={{ order: i < AD_AFTER ? i : i + 2 }} />)}
     </>
   )
 }
 
 // One record: its holder and the number. Opens the full board.
-function RecordRow({ b, opts, onOpen, style }) {
-  const board = useBoard(b.id, opts)
+// (loading: blocks the holder's and the number's size, the unit already in place, so the row keeps its height;
+// a record that didn't load still opens, to its board's retry)
+function RecordRow({ b, opts, wait, onOpen, style }) {
+  const { res: board } = useBoard(b.id, opts, wait)
   const top = board?.rows?.[0]
   return (
-    <button className="lbd-rec" style={style} onClick={() => { onOpen(b); sfx('tap') }} disabled={board?.error}>
+    <button className={`lbd-rec${board == null ? ' is-loading' : ''}`} style={style} onClick={() => { onOpen(b); sfx('tap') }}>
       <span className="lbd-rec-label">{b.label}</span>
       <span className="lbd-rec-holder">
-        {board == null ? <span className="lbd-rec-wait" />
+        {board == null ? <><i className="lbd-sk lbd-sk-rec-av" /><i className="lbd-sk lbd-sk-rec-name" /></>
           : top ? <><AvatarBadge name={top.name} uid={top.uid} size={22} /><NameTag name={top.name || 'Player'} uid={top.uid} link={false} />{top.pro && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}</>
-          : <span className="lbd-rec-none">{board.error ? 'Unavailable' : 'Open'}</span>}
+          : <span className="lbd-rec-none">{board.error ? "Didn't load · tap to retry" : 'Open'}</span>}
       </span>
-      <span className="lbd-rec-val">{top ? top.display : ''}<i>{top ? b.unit : ''}</i></span>
+      <span className="lbd-rec-val">{board == null ? <i className="lbd-sk lbd-sk-rec-val" /> : top ? top.display : <b className="lbd-rec-dash">–</b>}<i>{b.unit}</i></span>
     </button>
   )
 }
@@ -208,13 +278,19 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
   const opts = { sport: dataSport, position, uid, friendIds: friendsOn ? friendIds ?? [] : undefined }
   const isBlacktop = picked?.id === 'bt'
   const current = isBlacktop ? { ...picked, id: btMode } : picked
-  const board = useBoard(current?.id, opts)
+  // (Friends on before the friends list is in: loading, not an empty board)
+  const waitFriends = friendsOn && friendIds == null
+  const { res: board, busy, failed, retry } = useBoard(current?.id, opts, waitFriends)
+  // the board on screen first; then, when the browser is idle, the boards beside it, so a tap on one paints at once
+  const siblings = boards && !board?.error && board && !busy ? shown.map(b => b.id).filter(id => id !== current.id).join() : ''
+  useEffect(() => { if (siblings && !waitFriends) prefetchBoards(siblings.split(','), opts) }, [siblings, opts.sport, opts.position, uid, friendsOn && friendIds ? friendIds.join() : ''])
 
   const records = useMemo(() => recordBoards(boardSport, position), [boardSport, position])
   const groups = useMemo(() => [...new Set(records.map(r => r.group))], [records])
 
-  const [champ, setChamp] = useState(null)
-  useEffect(() => { if (tab === 'today' && current?.id === 'cup') lastWeekChampion().then(setChamp, () => {}) }, [tab, current?.id])
+  // (undefined while it loads: its line holds its place)
+  const [champ, setChamp] = useState(undefined)
+  useEffect(() => { if (tab === 'today' && current?.id === 'cup') lastWeekChampion().then(setChamp, () => setChamp(null)) }, [tab, current?.id])
 
   // the mobile in-feed ad: one slot, asked for once
   useEffect(() => {
@@ -268,9 +344,9 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
 
         {tab === 'today' && current?.id === 'cup' && <div className="lbd-left">{cupLeft()}</div>}
         {current && <Standing boardId={current.id} board={board} unit={current.unit} p={p} sport={sport} boardSport={dataSport} />}
-        {tab === 'today' && current?.id === 'cup' && champ && (
-          <div className="lbd-champ"><span>LAST WEEK'S CHAMPION</span><b><NameTag name={champ.name} uid={champ.uid} /></b><em>{champ.display}</em></div>
-        )}
+        {tab === 'today' && current?.id === 'cup' && (champ
+          ? <div className="lbd-champ"><span>LAST WEEK'S CHAMPION</span><b><NameTag name={champ.name} uid={champ.uid} /></b><em>{champ.display}</em></div>
+          : champ === undefined && <div className="lbd-champ" aria-hidden="true"><span>LAST WEEK'S CHAMPION</span><b><i className="lbd-sk lbd-sk-champ" /></b><em><i className="lbd-sk lbd-sk-champ-val" /></em></div>)}
 
         </div>
 
@@ -278,9 +354,9 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
           {overview
             ? groups.flatMap((g, gi) => [
                 <div key={g} className="lbd-group" style={{ order: gi * 40 }}>{g}</div>,
-                ...records.filter(r => r.group === g).map((r, i) => <RecordRow key={`${r.id}${position}`} b={r} opts={opts} onOpen={setOpen} style={{ order: gi * 40 + i + 1 }} />),
+                ...records.filter(r => r.group === g).map((r, i) => <RecordRow key={`${r.id}${position}`} b={r} opts={opts} wait={waitFriends} onOpen={setOpen} style={{ order: gi * 40 + i + 1 }} />),
               ])
-            : <BoardList boardId={current.id} board={board} unit={current.unit} me={uid} friends={friendsOn} />}
+            : <BoardList boardId={current.id} board={board} busy={busy} failed={failed} retry={retry} unit={current.unit} me={uid} friends={friendsOn} onEveryone={() => setFriendsPick(false)} />}
           {!adsDisabled && <div id={AD_ID} className="ad-cntr1-mobile lb-list-ad" style={{ order: overview ? 1000 : AD_AFTER }} />}
         </div>
         </div>
