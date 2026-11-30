@@ -50,7 +50,7 @@ import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip } from './sim/SimKit'
 import { nflSeasonCard } from '../utils/seasonCard'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave, useTimerBar } from './simFlow'
@@ -409,7 +409,7 @@ function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill
   )
 }
 
-function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null, director = null, onFinal = null, pool = null, userName = 'Guest', live = null, depth = null, momentsPill = null }) {
+function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null, director = null, onFinal = null, pool = null, userName = 'Guest', live = null, depth = null, momentsPill = null, plate = null }) {
   const { games, playoffs, hasBye } = result
   // App: the director reveals the season and pauses on its moments
   const dr = useDirectedReveal({ director, pace: 240, onFinal, live: live && !live.booked ? live : null })
@@ -450,6 +450,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
   return (
     <SimGrid rail={<>
       {final && <ActionBar><PrimaryButton onClick={onNext}>{(final.playoffs ?? playoffs) ? 'Enter the playoffs' : 'Season summary'}</PrimaryButton></ActionBar>}
+      {plate && !final && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
       {final && (
         <section className="sk-sec">
           <SectionHead small>Production</SectionHead>
@@ -521,6 +522,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
   const [ringOpen, setRingOpen] = useState(APP_SIM)   // app: the title moment, once the Super Bowl is won
   const [speed, setSpeed] = useState(1)
   const [paused, setPaused] = useState(false)
+  const [plays, setPlays] = useState(null)   // the live game's scoring plays, shown in the rail
   const betweenPct = useTimerBar(status === 'between' && !paused, 2500, () => {})
 
   useEffect(() => {
@@ -597,6 +599,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
         titleGame={current.round === 'Super Bowl' ? SUPER_BOWL : null}
         speed={speed} paused={paused} onSpeed={v => { setSpeed(v); setPaused(false) }} onPause={() => setPaused(p => !p)}
         words={{ champ: 'Champions', win: 'Advancing', loss: 'Eliminated' }}
+        playsInto={setPlays}
         onDone={handleGameDone}
       />
     )
@@ -604,6 +607,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
 
   return (
     <SimGrid rail={<>
+      {plays && status !== 'champion' && status !== 'eliminated' && <PlayByPlay rows={plays.rows} title={`Scoring plays · ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
       {logRounds.length > 0 && <GameList title="Playoff run" rows={playoffRows(logRounds)} />}
       {/* the playoffs' ad stays put through every game, the between-games and the end (owner 11-14) */}
       {!adsDisabled && <div id="ramp-cntr1-plf" className="plf-banner-ad" style={{ minHeight: 0 }} />}
@@ -783,9 +787,10 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
   const values = kind === 'qb' ? { yds: v.yds, td: v.td, rushYds: v.rushYds, sck: v.sck } : kind === 'rb' ? { rushYds: v.rushYds, recYds: v.recYds }
     : (kind === 'wr' || kind === 'te') ? { recYds: v.recYds } : kind === 'db' ? { tkl: v.tkl } : kind === 'lb' ? { tkl: v.tkl, sck: v.sck } : kind === 'dl' ? { tkl: v.tkl, sck: v.sck } : kind === 'ol' ? { pnk: v.pnk } : { pts: v.pts }
 
-  const sbLost = playoffs && sbResult?.round === 'Super Bowl' && !champion
+  const lastPo = playoffs ? result.playoffRounds?.[result.playoffRounds.length - 1] ?? null : null
+  const sbLost = playoffs && (lastPo?.round ?? sbResult?.round) === 'Super Bowl' && !champion
   const tone = champion ? 'champ' : playoffs ? 'out' : 'miss'
-  const title = champion ? 'Super Bowl champions' : playoffs ? (sbLost ? 'Lost the Super Bowl' : `Out in the ${sbResult?.round ?? 'playoffs'}`) : 'Missed the playoffs'
+  const title = champion ? 'Super Bowl champions' : playoffs ? (sbLost ? 'Lost the Super Bowl' : `Out in the ${lastPo?.round ?? sbResult?.round ?? 'playoffs'}`) : 'Missed the playoffs'
   const awardName = (kind === 'ol' || kind === 'k') ? 'First-Team All-Pro' : (kind === 'db' || kind === 'dl' || kind === 'lb') ? 'Defensive Player of the Year' : (kind === 'wr' || kind === 'te' || kind === 'rb') ? 'Offensive Player of the Year' : 'Most Valuable Player'
   const awards = [
     ...(kind === 'ol' && protWon ? [{ key: 'prot', award: 'Protector of the Year', his: true, name: <NameTag name={userName} self />, line: 'NFL award winner', avatar: <img src="/mvp.png" alt="" /> }] : []),
@@ -817,7 +822,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       )}
     </>}>
       <ResultHero tone={tone} eyebrow={`${team?.name ?? ''} · ${wins}–${losses}`} title={title}
-        line={champion ? `${sbResult.mySc}–${sbResult.oppSc}${sbResult.overtime ? ' OT' : ''} vs ${sbResult.opponent}` : playoffs && sbResult ? `${sbResult.mySc}–${sbResult.oppSc} vs ${sbResult.opponent}` : null}
+        line={lastPo ? `${lastPo.won ? 'W' : 'L'} ${lastPo.mySc}–${lastPo.oppSc}${lastPo.overtime ? ' OT' : ''} ${lastPo.home || /^super bowl/i.test(lastPo.round) ? 'vs' : 'at'} ${lastPo.opponent}` : null}
         record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophy.webp' : null}>
         <div className="sk-result-bottom">
           <div className="bap-actions">
@@ -963,7 +968,8 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
 
   const screens = [
     <ScreenBuild    key="build"    result={result} build={build} types={types} kind={position} onNext={next} isSalaryMode={isSalaryMode} depth={depth} body={body} momentsPill={momentsPill} />,
-    <ScreenSeason   key="season"   result={result} onNext={next} kind={position} adsDisabled={adsDisabled} build={build} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} depth={depth} momentsPill={momentsPill} />,
+    <ScreenSeason   key="season"   result={result} onNext={next} kind={position} adsDisabled={adsDisabled} build={build} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} depth={depth} momentsPill={momentsPill}
+      plate={build ? <OvrPlate ovr={baseResult.ovr} pos={POS_LONG[position]} title={archOf(position, baseResult.ovr, build, types)} stats={[[body.heightStr, 'HT'], [body.weightLbs, 'WT']]} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={next} onPreSuperBowl={handlePreSuperBowl} adsDisabled={adsDisabled} nextLabel="GOAT status" />,
     // where the season ranks among the all-time top 25 at the position
     <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} />,

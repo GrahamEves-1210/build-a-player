@@ -22,7 +22,8 @@ const clockOf = (gs, ot) => {
 }
 const playWord = e => (e.label === 'TD + 2PT' ? 'touchdown, two-point try good' : e.label === 'TD' ? (e.pts === 6 ? 'touchdown, extra point no good' : 'touchdown') : e.label === 'FG' ? 'field goal' : e.label === 'SAFETY' ? 'safety' : 'score')
 
-export default function FootballLive({ round, opponent, home, weather = null, mySc, oppSc, won, overtime, team, opp = null, isFinal, titleGame = null, onDone, speed = 1, paused = false, onSpeed, onPause, words = {}, neutral = null }) {
+// playsInto: the page shows the scoring plays itself (the side rail on a computer): it's handed { rows, phase, label }
+export default function FootballLive({ round, opponent, home, weather = null, mySc, oppSc, won, overtime, team, opp = null, isFinal, titleGame = null, onDone, speed = 1, paused = false, onSpeed, onPause, words = {}, neutral = null, playsInto = null }) {
   const W = { final: 'Super Bowl', champ: 'Champions', win: 'Advancing', loss: 'Eliminated', ...words }
   const oppTeam = TEAM_BY_NAME[opponent]
   const O = { name: opponent, short: opp?.short ?? oppTeam?.short ?? opponent.split(' ').slice(-1)[0].slice(0, 4).toUpperCase(), logo: opp?.logo ?? oppTeam?.logo ?? null, color: opp?.color ?? oppTeam?.color ?? '#888' }
@@ -89,9 +90,10 @@ export default function FootballLive({ round, opponent, home, weather = null, my
   const rows = shown.map((e, i) => {
     if (e.team === 'me') runMy += e.pts; else runOpp += e.pts
     const c = clockOf(e.gameSec, overtime)
-    return { key: i, at: c.label, team: e.team === 'me' ? me.short : them.short, what: playWord(e), score: `${runMy}–${runOpp}`, me: e.team === 'me' }
+    return { key: i, at: c.label, team: e.team === 'me' ? me.short : them.short, what: playWord(e), score: home ? `${runOpp}–${runMy}` : `${runMy}–${runOpp}`, me: e.team === 'me' }   // (away–home, the board's order)
   }).reverse()
   const post = won ? (isFinal ? W.champ : W.win) : W.loss
+  useEffect(() => { playsInto?.({ rows, phase, label: titleGame?.name ?? round }) }, [shown.length, phase]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ScoreBug
@@ -103,7 +105,7 @@ export default function FootballLive({ round, opponent, home, weather = null, my
         result={`${post} · ${mySc}–${oppSc}${overtime ? ' OT' : ''}`} win={won}
       />
       {phase !== 'post' && <SpeedControl steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={finish} skipLabel={['Skip', 'to final']} />}
-      <PlayByPlay rows={rows} title="Scoring plays" empty={phase === 'pre' ? 'Kickoff' : 'No score yet'} />
+      {!playsInto && <PlayByPlay rows={rows} title="Scoring plays" empty={phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
     </>
   )
 }

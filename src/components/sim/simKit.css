@@ -70,6 +70,7 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-steps > li.is-on { color: var(--bap-text-1); }
 .sk-steps > li.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--bap-accent); }
 @media (max-width: 380px) { .sk-steps { gap: 14px; } .sk-steps > li { font-size: 14px; letter-spacing: 1.4px; } }
+@media (min-width: 1024px) { .sk-steps { gap: 28px; } .sk-steps > li { font-size: 18px; letter-spacing: 2.2px; padding: 10px 0 12px; } .sk-head .bap-eyebrow { font-size: 15px; } .sk-grade small { font-size: 14px; } .sk-grade b { font-size: 26px; } }
 
 /* basketball's starting five, under the bar */
 .sk-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 0 2px; }
@@ -142,6 +143,7 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-stage-fig .simp-team-model { margin: 0 auto; }
 .sk-stage-floor { position: absolute; left: 50%; bottom: 10px; width: 62%; max-width: 300px; height: 18px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: 0 0 0 1px var(--bap-hair); }
 .sk-stage .simp-team-model--bucket { max-width: 300px; transform: none; margin: 0 auto; }
+@media (min-width: 1024px) { .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket) { zoom: 1.35; } }
 @media (min-width: 1024px) { .sk-stage .simp-team-model--bucket { max-width: 460px; } }
 
 .sk-build { }
@@ -496,10 +498,12 @@ html.is-app .sk-award-card { padding-bottom: calc(var(--app-bottom) + 8px); }
   .sk-result { padding: 28px 28px 24px; }
   .sk-result-title { font-size: 60px; }
   .sk-result-trophy { width: 140px; }
-  .sk-result-bottom { display: flex; align-items: center; gap: 16px; }
-  .sk-result-bottom .bap-actions { flex: 1; max-width: 520px; }
 }
-.sk-result-bottom { display: flex; flex-direction: column; gap: 6px; }
+.sk-result-bottom { display: grid; gap: 6px; }
+.sk-result-bottom .sk-textbtn { justify-self: center; }
+@media (min-width: 1024px) {
+  .sk-result-bottom { grid-template-columns: minmax(0, 460px) auto; align-items: center; justify-content: start; gap: 22px; }
+}
 
 .sk-promo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 0; padding: 12px 14px; border-radius: var(--bap-r-1); box-shadow: inset 0 0 0 1px var(--bap-hair); font-family: var(--bap-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-3); text-align: left; }
 .sk-promo a { color: var(--bap-text-2); }
@@ -517,7 +521,7 @@ html.is-app .sk-award-card { padding-bottom: calc(var(--app-bottom) + 8px); }
 .sk-goat-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sk-goat-name { font-family: var(--bap-display); font-size: 28px; line-height: 1; color: var(--bap-text-1); overflow-wrap: anywhere; }
 .sk-goat-sub { font-family: var(--bap-label); font-size: 16px; letter-spacing: 1.6px; line-height: 1.1; color: var(--bap-text-3); text-transform: uppercase; }
-.sk-goat-tick { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 16px; cursor: pointer; text-align: center; }
+.sk-goat-tick { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 22px 16px; margin: 0; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: center; }
 .sk-goat-tick .sk-goat-rank { font-size: 64px; }
 
 .sk-story-row { --cols: 76px minmax(0, 1fr) auto; min-height: 50px; }

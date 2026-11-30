@@ -354,7 +354,7 @@ const NBA_GAME_SECS  = 2880
 // Home court by game: true = higher seed (lower number) is home
 const NBA_HOME_PATTERN = [true, true, false, false, true, false, true]
 
-function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFinal, oppFinal, won, isHome = false, speedMult = 1, paused = false, mySeed = null, oppSeed = null, onDone, showPlays = true }) {
+function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFinal, oppFinal, won, isHome = false, speedMult = 1, paused = false, mySeed = null, oppSeed = null, onDone, playsInto = null }) {
   const TOTAL_TICK = 50  // constant: GAME_MS/TICK_MS = (2500*sm)/(50*sm) = 50
 
   const [phase,    setPhase]    = useState('pre')
@@ -438,8 +438,9 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
   let rm = 0, ro = 0
   const rows = landed.map((e, i) => {
     if (e.team === 'me') rm += e.pts; else ro += e.pts
-    return { key: i, at: clock(e.gameSec), team: e.team === 'me' ? myShort : oppShort, what: e.pts >= 3 ? 'three-pointer' : e.pts === 2 ? 'basket' : 'free throw', score: `${rm}–${ro}`, me: e.team === 'me' }
+    return { key: i, at: clock(e.gameSec), team: e.team === 'me' ? myShort : oppShort, what: e.pts >= 3 ? 'three-pointer' : e.pts === 2 ? 'basket' : 'free throw', score: isHome ? `${ro}–${rm}` : `${rm}–${ro}`, me: e.team === 'me' }   // (away–home, the board's order)
   }).reverse().slice(0, 12)
+  useEffect(() => { playsInto?.({ rows, phase, label: `${seriesName} · Game ${gameNum}` }) }, [landed.length, phase]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ScoreBug label={`${seriesName} · Game ${gameNum}`} info={isHome ? `Home · ${myShort}` : `Away · at ${oppShort}`} title={seriesName === 'NBA Finals'}
@@ -448,7 +449,7 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
         progress={phase === 'post' ? 1 : progress}
         evt={visEvt ? `${visEvt.pts >= 3 ? '3PT' : visEvt.pts >= 2 ? '2PT' : 'FT'} · ${visEvt.team === 'me' ? myShort : oppShort}` : null}
         result={`${won ? 'Won' : 'Lost'} · ${myFinal}–${oppFinal}`} win={won} />
-      {showPlays && <PlayByPlay rows={rows} title="Scoring" empty={phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
+      {!playsInto && <PlayByPlay rows={rows} title="Scoring" empty={phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
     </>
   )
 }
@@ -764,7 +765,7 @@ const awardRow = (key, award, x, line) => x && ({
   avatar: <img src={`/logos/nba/${x.team}.png`} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />,
 })
 
-function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime = false, director = null, onFinal = null, pool = null, userName = 'Guest', live = null, momentsPill = null }) {
+function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime = false, director = null, onFinal = null, pool = null, userName = 'Guest', live = null, momentsPill = null, plate = null }) {
   const { games = [], madePlayoffs, seed: rawSeed, playoffRounds = [], conference, ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, standings, team } = result
   const dr = useDirectedReveal({ director, pace: 70, onFinal, live: live && !live.booked ? live : null })
   const playinRound = playoffRounds.find(r => r.type === 'playin' && r.advanced)
@@ -818,6 +819,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   return (
     <SimGrid rail={<>
       {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>Enter the playoffs</PrimaryButton></ActionBar>}
+      {plate && !allDone && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
       {allDone && <section className="sk-sec"><SectionHead small>His season</SectionHead><StatCard ppg={ppg} rpg={rpg} apg={apg} spg={spg} bpg={bpg} tov={tov} fgPct={fgPct} threePct={threePct} ftPct={ftPct} per={per} /></section>}
       {allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
       {allDone && director && pool && <HoopsLeaders pos={result.position} pool={pool} seed={director.seed} name={userName} team={team} value={ppg} league={isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null} />}
@@ -1374,6 +1376,11 @@ function FullBracket({ myConf, confBracket, otherBracket, myShort, mySeed, teamC
   )
 }
 
+// The bracket redrawn only when what it shows changes: its parts are made inside it, so every redraw built the whole
+// tree again, and the live game's scoring (shown beside it) redraws the screen at every basket
+const sameBracket = (a, b) => Object.keys(a).every(k => (Array.isArray(a[k]) && Array.isArray(b[k]) && k === 'activeGames' ? a[k].join() === b[k].join() : a[k] === b[k]))
+const MemoBracket = React.memo(FullBracket, sameBracket)
+
 // ─── Screen 3: NBA Playoffs ───────────────────────────────────────────────────
 function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, adsDisabled = false }) {
   const { playoffRounds = [], madePlayoffs, team, standings = [], seed: rawSeed } = result
@@ -1397,6 +1404,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const [timerPct,         setTimerPct]         = useState(0)
   const [playoffGameLog,   setPlayoffGameLog]   = useState([])
   const [showStatsLog,     setShowStatsLog]     = useState(false)
+  const [plays,            setPlays]            = useState(null)   // the live game's scoring, shown in the rail
   const [parallelSeriesMap,  setParallelSeriesMap]  = useState({})
   const [ringOpen,           setRingOpen]           = useState(false)   // app: the title moment, once the Finals are won
   useEffect(() => {
@@ -1846,7 +1854,8 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   return (
     <SimGrid rail={<>
       {(status === 'champion' || status === 'eliminated') && <ActionBar><PrimaryButton onClick={onNext}>GOAT status</PrimaryButton></ActionBar>}
-      <section className="sk-sec"><SectionHead small>Bracket</SectionHead><FullBracket {...bracketProps} /></section>
+      {plays && status !== 'champion' && status !== 'eliminated' && !isBetween && <PlayByPlay rows={plays.rows} title={`Scoring · ${plays.label}`} empty={plays.phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
+      <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section>
       {(status === 'champion' || status === 'eliminated' || showStatsLog) && <PlayoffStatsLog log={playoffGameLog} />}
       {showStatsLog && !adsDisabled && status !== 'champion' && status !== 'eliminated' && <div id="ramp-cntr1-plf-log" className="plf-banner-ad" />}
     </>}>
@@ -1891,7 +1900,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
               mySeed={seed}
               oppSeed={currentRound.opponent?.seed}
               onDone={handleGameDone}
-              showPlays={false}
+              playsInto={setPlays}
             />
           )}
           {speed}
@@ -2236,7 +2245,8 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
   const isAllTime  = gameMode === 'all-time'
   const screens = [
     <ScreenBuild    key="build"    result={result} build={build} types={simTypes} attrMap={simAttrMap} onNext={advancePage} isSalaryMode={isSalaryMode} momentsPill={momentsPillFor(0)} />,
-    <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} momentsPill={momentsPillFor(1)} />,
+    <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} momentsPill={momentsPillFor(1)}
+      plate={baseResult?.team ? <OvrPlate ovr={baseResult.ovr} pos={baseResult.position === 'big' ? 'Big' : 'Guard'} title={(() => { try { return baseResult.position === 'big' ? getBucketBigArchetype(baseResult.ovr, build, simTypes) : getBucketGuardArchetype(baseResult.ovr, build, simTypes) } catch { return null } })()} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={advancePage} isAllTime={isAllTime} adsDisabled={adsDisabled} />,
     <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} />,
     <ScreenFinal    key="final"    result={result} startOvr={baseResult?.ovr ?? null} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} />,
