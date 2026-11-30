@@ -13,8 +13,8 @@
 .pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
 .pf2-who { display: grid; gap: 5px; min-width: 0; }
 .pf2-name { font-family: var(--bap-display); font-size: 27px; line-height: 1; letter-spacing: var(--bap-track-d); min-width: 0; overflow: hidden; }
-.pf2-name .ntag { display: flex; width: 100%; }
-.pf2-name .ntag .nt { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf2-name .ntag { display: inline-flex; width: auto; max-width: 100%; vertical-align: top; }   /* (the plate hugs the name, owner 11-30: it ran the full width of the card) */
+.pf2-name .ntag .nt { flex: 0 1 auto; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf2-title { display: inline-flex; align-items: center; gap: 8px; font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); text-transform: uppercase; }
 .pf2-coins { justify-self: start; margin-top: 4px; }
 
