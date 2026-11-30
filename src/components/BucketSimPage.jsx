@@ -1814,7 +1814,6 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const [ballFired,  setBallFired]  = useState(false)  // jump animation playing
   const [speedMult,  setSpeedMult]  = useState(1)      // 1=fast 4=slow
   const [paused,     setPaused]     = useState(false)
-  const [timerPct,         setTimerPct]         = useState(0)
   const [playoffGameLog,   setPlayoffGameLog]   = useState([])
   const [showStatsLog,     setShowStatsLog]     = useState(false)
   const [parallelSeriesMap,  setParallelSeriesMap]  = useState({})
@@ -1846,45 +1845,15 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
     ]
   }, []) // eslint-disable-line
 
-  const BETWEEN_DURATION = 2500 // always fixed — only the live game respects speedMult
+  // Between rounds: the series result holds until the player taps on (owner: nothing auto-advances)
+  const nextSeries = () => { setRoundIdx(r => r + 1); setGameIdx(0); setStatus('playing') }
 
-  // Auto-advance between rounds with progress meter
-  useEffect(() => {
-    if (status !== 'between-rounds') return
-    setTimerPct(0)
-    const TICK = 40
-    let elapsed = 0
-    const iv = setInterval(() => {
-      elapsed += TICK
-      setTimerPct(Math.min(100, (elapsed / BETWEEN_DURATION) * 100))
-      if (elapsed >= BETWEEN_DURATION) {
-        clearInterval(iv)
-        setRoundIdx(r => r + 1); setGameIdx(0); setStatus('playing')
-      }
-    }, TICK)
-    return () => clearInterval(iv)
-  }, [status, speedMult]) // eslint-disable-line
-
-  // Auto-advance play-in after timer (not needed in autoSkip mode — handleSkip covers it)
-  useEffect(() => {
-    if (!tipOff) return
-    if (autoSkip) return
+  // the play-in's result holds until the player taps on (owner: nothing auto-advances)
+  const afterPlayIn = () => {
     const cur = playoffRounds[roundIdx]
-    if (!cur || cur.type !== 'playin') return
-    const TICK = 40
-    let elapsed = 0
-    setTimerPct(0)
-    const iv = setInterval(() => {
-      elapsed += TICK
-      setTimerPct(Math.min(100, (elapsed / BETWEEN_DURATION) * 100))
-      if (elapsed >= BETWEEN_DURATION) {
-        clearInterval(iv)
-        if (cur.advanced) { setRoundIdx(r => r + 1); setGameIdx(0); setTipOff(false); setBallFired(false) }
-        else onNext()
-      }
-    }, TICK)
-    return () => clearInterval(iv)
-  }, [roundIdx, tipOff]) // eslint-disable-line
+    if (cur?.advanced) { setRoundIdx(r => r + 1); setGameIdx(0); setTipOff(false); setBallFired(false) }
+    else onNext()
+  }
 
   // autoSkip + play-in bug fix: when salary cap mode passes autoSkip=true and the team starts
   // at a play-in round, the component early-returns before handleSkipRef.current is assigned,
@@ -1999,7 +1968,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
             </div>
           )}
         </div>
-        <div className="plf-series-timer"><div className="plf-series-timer-fill" style={{ width: `${timerPct}%` }} /></div>
+        <button type="button" className="simp-cta sv2-next" onClick={afterPlayIn}>{currentRound.advanced ? 'Tip off the playoffs' : 'See Summary'}</button>
       </div>
     )
   }
@@ -2377,14 +2346,12 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
                   <span className="plf-bw-w">W</span>
                   <span className="plf-bw-score">Series {prevW}–{prevL}</span>
                 </div>
-                <div className="plf-bw-adv">Advancing…</div>
+                <div className="plf-bw-adv">Advancing</div>
                 {nextRound && (
                   <div className="plf-bw-next">Next up · {nextRound.name}{nextRound.opponent?.short ? ` vs ${nextRound.opponent.short}` : ''}</div>
                 )}
               </div>
-              <div className="plf-live-area" style={{ visibility: 'hidden' }} />
-              <div className="plf-post-line plf-pl-won" style={{ visibility: 'hidden' }} />
-              <div className="plf-series-timer"><div className="plf-series-timer-fill" style={{ width: `${timerPct}%` }} /></div>
+              <button type="button" className="simp-cta sv2-next" onClick={nextSeries}>{nextRound ? `Tip off the ${nextRound.name}` : 'Continue'}</button>
             </div>
           ) : (
             <NBAPlayoffGame
@@ -2475,14 +2442,15 @@ function ScreenFinal({ result, awards, build, types, attrMap, onReset, onBack, a
 
   return (
     <div className="simp-screen">
-      {APP_SIM && <SeasonRewards result={result} />}
-      {APP_SIM && result.story && <SeasonStory story={result.story} pos={result.position} sport="bucket" name={userName} />}
-      <div className={`simp-final-banner ${champion ? 'sfb-champ' : madePlayoffs ? 'sfb-elim' : 'sfb-miss'}`}>
+      <div className={`simp-final-banner sv2-result ${champion ? 'sfb-champ' : madePlayoffs ? 'sfb-elim' : 'sfb-miss'}`}>
         {champion && <img src="/trophybasketball.webp" alt="NBA Trophy" className="sfb-trophy" />}
         <div className="sfb-outcome">{playoffSummary}</div>
         <div className="sfb-sub">{wins}–{losses} Season · OVR {ovr}</div>
       </div>
       <ShareSeasonButton card={shareCard} />
+      {/* the result first, then what the season earned and how it went */}
+      {APP_SIM && <SeasonRewards result={result} />}
+      {APP_SIM && result.story && <SeasonStory story={result.story} pos={result.position} sport="bucket" name={userName} />}
 
       {team && <BucketModelFigure build={build} team={team} className="simp-team-model--final" />}
 

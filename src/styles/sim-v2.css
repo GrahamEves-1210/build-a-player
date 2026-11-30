@@ -595,3 +595,9 @@ html:is(.is-app, .app-look) .simp-page .simp-cta.sv2-next { font-size: var(--bap
 html:is(.is-app, .app-look) .simp-page .plf-game { width: 100%; max-width: none; box-sizing: border-box; }
 /* GOAT rows: the team and years in the muted ink (a team's dark colour vanished on the slate) */
 html:is(.is-app, .app-look) .simp-page .goat-card-team { color: var(--bap-text-3) !important; }
+/* the OVR and the record clear the team strip above them */
+html:is(.is-app, .app-look) .simp-page .simp-team-strip + :is(.simp-screen, div) .simp-ovr-hero:first-child,
+html:is(.is-app, .app-look) .simp-page .simp-ovr-hero { margin-top: 10px; }
+/* the live board's numbers and team letters always read on the slate (a navy team's colour disappeared) */
+html:is(.is-app, .app-look) .simp-page :is(.plf-score-num, .plf-team-abbr)[style] { color: var(--bap-text-1) !important; }
+html:is(.is-app, .app-look) .simp-page .plf-team-seed { color: var(--bap-text-3) !important; font-family: var(--bap-label); letter-spacing: .08em; }
