@@ -4,15 +4,9 @@
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
 import './buildFooter.css'
 
-// the ring's colour: the game's OVR tiers (the old ring's colours), flat
-export function ovrTierColor(ovr) {
-  if (ovr >= 96) return '#fbbf24'
-  if (ovr >= 90) return '#ef4444'
-  if (ovr >= 85) return '#60a5fa'
-  if (ovr >= 75) return '#95D5B2'
-  if (ovr >= 65) return '#fb923c'
-  return '#f87171'
-}
+// the ring's colour: the game's OVR tiers (the old ring's colours), flat (lib/gradeColors.js, shared with the design system)
+import { ovrTierColor } from '../lib/gradeColors'
+export { ovrTierColor }
 
 const R = 44, SW = 6, BOX = 2 * R + SW, C = 2 * Math.PI * R
 

@@ -5682,7 +5682,7 @@ html.app-look:not(.is-app) .reels-wrap.rs-on .reel-outer { animation: none !impo
    One flat accent per sport, small corners, hairlines instead of boxes, and the
    player photos and the type carrying the page. No gradients, glows or entrance
    animations here. On a phone the block runs edge to edge. */
-.ag-home { --hm-r: 5px; --hm-on: #06120d; --hm-a: #62E29F; background: #070b0a; }
+.ag-home { --hm-r: var(--bap-r-1, 5px); --hm-on: #06120d; --hm-a: #62E29F; background: #070b0a; }
 .ag-home--bucket { --hm-on: #1c0a02; --hm-a: #f97316; background: #0b0806; }
 
 /* the top bar: no boxes */

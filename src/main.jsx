@@ -27,6 +27,7 @@ import PasswordReset from './components/PasswordReset'
 import { HelmetProvider, Helmet } from 'react-helmet-async'
 import './index.css'
 import './app-game.css'
+import './styles/bap-ui.css'   // the design system: --bap-* tokens and .bap-* primitives (DESIGN-SYSTEM.md)
 // Football and basketball are two games: a visit loads only the one it's on (and, on Home, warms the others for a
 // switch: lib/sportSwitch.js)
 const LOAD = {
