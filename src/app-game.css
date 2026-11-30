@@ -9198,3 +9198,8 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .sq-row.is-todo { border: 0; border-top: 1px dashed var(--bap-line-hi); }
 .sq-face.is-mine { box-shadow: 0 0 0 2px var(--bap-accent); }
 .sq-row-txt small { font-size: 13px; }
+/* (Career, wave 2) the landing card and the career's final score: flat panels, the team or gold as a tint and an edge */
+.cr-land { background: color-mix(in srgb, var(--tc, #fff) 12%, var(--bap-s1)); border: 0; box-shadow: inset 3px 0 0 var(--tc, var(--bap-rule)), inset 0 0 0 1px var(--bap-hair); }
+.cr-final { background: color-mix(in srgb, var(--bap-gold) 7%, var(--bap-s1)); border: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
+.cr-final.is-hof { box-shadow: inset 0 0 0 2px var(--bap-gold); }
+.cr-wrap-stats span, .cr-kv > span { background: var(--bap-s2); }

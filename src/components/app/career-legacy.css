@@ -295,3 +295,10 @@ button.cr-devnote--go { width: 100%; min-height: 44px; text-align: left; cursor:
 /* a national team's knockout tie: the flags, cut to a flag's shape (SoccerNights, r.intl) */
 .cr-po-match img.cr-po-flag { width: 46px; height: 31px; object-fit: cover; border-radius: 3px; }
 .cr-po-side img.cr-po-flag { width: 72px; height: 48px; object-fit: cover; border-radius: 4px; filter: none; margin: 12px 0; }
+
+/* design wave 2: the legacy screen's panels flat (a tint of their colour, no washes or halos); the numbers stay the
+   strongest stat strip on the site */
+.cl-hero { background: color-mix(in srgb, var(--ag-gold-hi) 7%, var(--bap-s1)); box-shadow: inset 3px 0 0 var(--bap-gold); }
+.cl-hero.is-hof { box-shadow: inset 3px 0 0 var(--bap-gold), inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 55%, transparent); }
+.cl-best { background: color-mix(in srgb, var(--yc, var(--bap-accent)) 8%, var(--bap-s1)); }
+.cl-back { background: color-mix(in srgb, var(--ag-gold-hi) 6%, var(--bap-s1)); }
