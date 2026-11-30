@@ -293,6 +293,10 @@ export function make({ v, seed, def }) {
     // (the last step's tap lifting off isn't letting go of this one; a finger kept down through it is a hold)
     if (g.downK !== g.k && g.t - g.downAt < HOLD_MIN) return
     if (g.t < s.T - 3 * s.W) return          // let go long before it: he wasn't into it yet
+    // a press from the step before (the takeoff's tap, a little long) let go before this ring's window isn't a grip
+    // on this move: no "early" off it. He grips again, or taps on the ring (a player's report 11-29: an early on the
+    // rock right after takeoff with nothing pressed)
+    if (g.downK !== g.k && g.t < s.T - s.W) return
     judge(s, g.t)
   }
   const qOf = (e, w) => 1 - 0.75 * Math.min(1, Math.abs(e) / w) ** 1.4
