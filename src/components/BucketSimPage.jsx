@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from 'react'
 import { useFigureFace, usesDrawnHead } from '../lib/useFigureFace'
+import { FillerHead, fitsFiller, FIG_NECK } from '../lib/fillerHead'
 import { NameTag } from './app/NameTag'
 import { createPortal } from 'react-dom'
 import { useTapGuard } from '../lib/tapGuard'
@@ -722,8 +723,14 @@ export function BucketModelFigure({ build, team, className = '', style = {}, hea
         alt="" className="simp-sil-ghost" draggable={false}
         style={{ transform: 'scale(1.10)', transformOrigin: 'center center', zIndex: 4 }}
       />
-      <BucketFigureOverlay build={monoTeamBuild} />
-      {bucketPhoto && modelW > 0 && (() => {
+      <BucketFigureOverlay build={monoTeamBuild} backCollar={!fitsFiller(bucketPhoto)} />
+      {/* (the clean build's filler head: placed by its neck, flush in the V-neck, lib/fillerHead.jsx) */}
+      {fitsFiller(bucketPhoto) && modelW > 0 && (
+        <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * BUCKET_FIGURE_SCALE}
+          left={`${50 + (FIG_NECK.x / BUCKET_FIG_W * 100 - 50) * BUCKET_FIGURE_SCALE}%`}
+          top={`${50 + (FIG_NECK.y / BUCKET_FIG_H * 100 - 50) * BUCKET_FIGURE_SCALE}%`} />
+      )}
+      {bucketPhoto && !fitsFiller(bucketPhoto) && modelW > 0 && (() => {
         const isGeneric = bucketPhoto === '/genericdark.webp' || bucketPhoto === '/genericlight.webp'
         const isGenericLight = bucketPhoto === '/genericlight.webp'
         const genericYAdj = isGenericLight ? 2.5 : isGeneric ? 4.5 : 0

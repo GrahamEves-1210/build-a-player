@@ -174,7 +174,8 @@ export function getBucketSVGMarkup(build, nickOf = null) {
   return svg
 }
 
-export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null, kitStyle: kitStyleProp }) {
+// backCollar: false where the head art's neck fills the V by itself (the clean build's filler head, lib/fillerHead.jsx)
+export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null, kitStyle: kitStyleProp, backCollar = true }) {
   const tc  = (s) => kitColor(build?.[s], 1)
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
@@ -382,8 +383,8 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
             <clipPath id="bk-backcollar-clip"><path d={`M${NECK_V_INNER}Z`} /></clipPath>
             {stripePathDs.map((d, i) => d && <clipPath key={i} id={`bk-trim-clip-${i}`}><path d={d} /></clipPath>)}
           </defs>
-          <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
-            strokeLinejoin="round" clipPath="url(#bk-backcollar-clip)" />
+          {backCollar && <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
+            strokeLinejoin="round" clipPath="url(#bk-backcollar-clip)" />}
           {has('speed') && <path d={SHORTS_SLIT} fill={SHORTS_FOLD} stroke={SHORTS_FOLD} strokeWidth="1.6" strokeLinejoin="round" />}
           {!kit && tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
             <path key={i} d={d} fill="none" stroke={tc2('clutch')} strokeWidth="3" strokeLinejoin="round"

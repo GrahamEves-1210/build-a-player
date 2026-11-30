@@ -129,7 +129,8 @@ export function BucketKitLayer({ style, build, teamNick, jerseyNum, nameSize, na
 
         {jk && <>
           <g fill={GARMENT}>{JERSEY.map((d, i) => <path key={i} d={d} />)}</g>
-          {crew && <path d={E.crewFill} fill={GARMENT} stroke={GARMENT} strokeWidth="1.5" strokeLinejoin="round" />}
+          {/* (its seam stroke kept to the shirt: past the scoop it showed as a white line between the collar and the neck) */}
+          {crew && <path d={E.crewFill} fill={GARMENT} stroke={GARMENT} strokeWidth="1.5" strokeLinejoin="round" clipPath={`url(#${jClip})`} />}
           {jk.pin && <g clipPath={`url(#${jClip})`} opacity="0.85">
             {Array.from({ length: 22 }, (_, i) => <rect key={i} x={378 + i * PIN_STEP} y={20} width={0.9} height={250} fill={jk.pin} />)}
           </g>}
