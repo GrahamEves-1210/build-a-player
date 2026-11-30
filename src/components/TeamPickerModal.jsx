@@ -1,5 +1,4 @@
 import { rampNoLeftRail } from '../lib/ads'
-import { APP_ART } from '../lib/platform'
 import { useRef, useEffect, useLayoutEffect, useMemo, useCallback, useState } from 'react'
 import { NFL_TEAMS } from '../data/nfl-teams'
 import { useTapGuard } from '../lib/tapGuard'
@@ -159,8 +158,7 @@ function SlotReel({ items, spinning, idle, onStop, target = null }) {
         <div className="reel-selector" />
         <div ref={trackRef} className="reel-track" style={{ willChange: 'transform' }}>
           {allItems.map((team, i) => (
-            <div key={i} className={`reel-row${APP_ART && team.logo ? ' has-img' : ''}`} style={{ height: ITEM_H }}>
-              {APP_ART && team.logo && <img className="reel-logo" src={team.logo} alt="" width="22" height="22" decoding="async" draggable={false} />}
+            <div key={i} className="reel-row" style={{ height: ITEM_H }}>
               <div className="reel-primary">{team.short}</div>
               <div className="reel-secondary">{team.name.split(' ').slice(-1)[0]}</div>
             </div>
