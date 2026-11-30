@@ -429,6 +429,19 @@
 .nb-pos-opt.is-on i { color: inherit; }
 .nb-confirm { display: grid; gap: 8px; padding: 10px 12px; background: var(--fk-g2); border-left: 3px solid var(--fk-gold); }
 .nb-confirm p { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.35; }
+/* the extension offer: free agency's steppers, the chance he signs read live */
+.nb-xo .nb-xo-note { color: var(--fk-gold); }
+.nb-xo-odds { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 10px; }
+.nb-xo-odds small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: var(--fk-mute); }
+.nb-xo-odds b { font-family: var(--fk-d); font-weight: 400; font-size: 30px; line-height: 1; color: #fff; }
+.nb-xo-odds i { grid-column: 1 / -1; display: block; height: 6px; background: rgba(196,201,208,.18); }
+.nb-xo-odds em { display: block; height: 100%; background: var(--fk-l); transition: width .15s; }
+.nb-xo-odds.is-mid em { background: var(--fk-gold); }
+.nb-xo-odds.is-hi em { background: var(--fk-w); }
+.nb-xo-odds.is-hi b { color: var(--fk-w); }
+.nb-xo .nb-xo-line { color: var(--fk-mute); }
+.nb-xo .nb-xo-line.is-no { color: #ff8a8c; font-weight: 700; }
+.nb-xo-off { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-mute); }
 .nb-sec { display: grid; gap: 6px; min-width: 0; }
 .nb-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 8px 0 0; padding-bottom: 6px; border-bottom: 1px solid rgba(196,201,208,.2); font-family: var(--fk-d); font-weight: 400; font-size: 19px; letter-spacing: .3px; text-transform: uppercase; color: #fff; }
 .nb-sec-h span { font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--fk-mute); }

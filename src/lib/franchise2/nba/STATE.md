@@ -334,6 +334,10 @@ entries at `seasonEndDeals`.
 - Options: `optionsDue(F, F.team)` before the `resign` stop; set `man.optd = 1 | 0` for each team option the GM
   decides (the AI decides any left; player options are the player's call).
 - Renounce a cap hold: `renounce(F, F.team, id)`. Extensions: `extensionOk` / `extensionAsk` / `extendMan`.
+  The GM's own offer: `extensionLook(F, s, p, d)` (rules, then `pct`, the chance he signs) / `offerExtension` (seeded
+  yes/no; a turn-down sets `p.exo = { yr, n, up }`: his ask +5% each, three a league year, then no talks until the
+  next). Rookie-scale extensions close on opening night (`extOpen`); a man whose deal ends this summer is the re-sign
+  stop's. League teams' asks never read `exo`. Check: `nba-extoffer.mjs`.
 - Cuts: `cutCost(F, man, { stretch })` before `cutMan(F, s, id, { stretch: true })`.
 - Trades: `proposeTrade(F, deal)` (counts the GM's turned-down calls and offers a counter), `gauge(F, deal)` for the
   value meter, `whyNot(F, s, man)` for a man who can't be traded now, `tradeWindow(F)`. A deal's picks may carry a

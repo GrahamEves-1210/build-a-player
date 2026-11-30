@@ -13,6 +13,8 @@ import { sfx } from '../../../lib/juice'
 import { fkVars, KLogo, LowerThird, Chyron, BackBar, Tag, TeamSlab, Fact } from '../kit'
 import { rotOrder, swapRot, moveRot, benchDnp, dnpStarter } from './rotOrder'
 import { NbaBoxSheet } from './NbaGameDay'
+import OfferSteppers from './OfferSteppers'
+import { teamWords } from '../../../lib/franchise2/nba/news'
 
 // THE ROSTERS: the GM's rotation (the order, the starters, the minutes he wants for a man), any team's roster, a
 // man's page (his ratings, his contract year by year, his career) and the GM's schedule, the whole season of it.
@@ -316,7 +318,6 @@ function RetiredSheet({ F, r, owner, onClose }) {
 // the GM's own man: where he plays (up, down, his minutes), an extension (asked, then confirmed), waive
 function MineActs({ F, act, p, onClose }) {
   const [sure, setSure] = useState(false)
-  const [ext, setExt] = useState(false)
   const id = p.i
   const opts = { playoff: isPo(F) }
   const order = rotOrder(F, opts)
@@ -327,15 +328,6 @@ function MineActs({ F, act, p, onClose }) {
   const cost = CAP_SIM.cutCost(F, p), costS = CAP_SIM.cutCost(F, p, { stretch: true })
   const dead = cost?.total ?? cost?.$ ?? (typeof cost === 'number' ? cost : 0)
   const canStretch = costS && (costS.per ?? costS.$) != null && (costS.years ?? costS.y ?? 0) > (cost?.years ?? cost?.y ?? 0)
-  const eo = CAP_SIM.extensionOk(F, F.team, p)
-  const ask = eo?.ok ? CAP_SIM.extensionAsk(F, F.team, p) : null
-  const yrs = ask ? Math.min(ask.y, eo.y ?? ask.y, eo.rookie ? 9 : 5 - (p.y ?? 0)) : 0
-  const tot = ask ? Array.from({ length: yrs }, (_, j) => ask.$ * (1 + Math.min(ask.r ?? 0.08, 0.08) * j)).reduce((a, v) => a + v, 0) : 0
-  const sign = () => {
-    const r = act(X => CAP_SIM.extendMan(X, X.team, X.teams[X.team].r.find(x => x.i === id), ask))
-    if (r?.ok !== false) { act(X => addNews(X, { k: 'ext', tag: 'EXTENSION', s: X.team, i: id, text: r?.text ?? `${p.n} agrees to an extension with the ${nick(X.team)}: ${yrs} years, ${money(tot)}` })); sfx('claim') } else sfx('deny')
-    setExt(false)
-  }
   return (
     <>
       {!p.tw && !p.inj?.g && (
@@ -347,19 +339,77 @@ function MineActs({ F, act, p, onClose }) {
         </div>
       )}
       <PosChange F={F} act={act} p={p} />
-      {ask && !ext && <div className="nb-sheet-acts"><button type="button" onClick={() => { setExt(true); sfx('tap') }}>Offer an extension</button></div>}
-      {ask && ext && (
-        <div className="nb-confirm" role="group" aria-label="Extension">
-          <p>{p.n} would sign a {yrs}-year extension: {money(tot)} in all, from {money(ask.$)} in {seasonText(eo.start)}{yrs > 1 ? ` rising to ${money(ask.$ * (1 + Math.min(ask.r ?? 0.08, 0.08) * (yrs - 1)))}` : ''}. It starts when his current deal ends.</p>
-          <div className="nb-sheet-acts"><button type="button" className="is-go" onClick={sign}>Sign the extension</button><button type="button" onClick={() => { setExt(false); sfx('back') }}>Not now</button></div>
-        </div>
-      )}
+      <ExtOffer F={F} act={act} p={p} />
       <div className="nb-sheet-acts">
         {cutBlock(F, id) ? <span className="nb-sure">{cutBlock(F, id)}</span> : !sure ? <button type="button" className="is-danger" onClick={() => setSure(true)}>Waive him</button>
           : <><span className="nb-sure">{dead > 0 ? `${money(dead)} stays on the books` : 'Waive him?'}</span><button type="button" onClick={() => setSure(false)}>Keep</button>
             <button type="button" className="is-danger" onClick={() => { act(X => { CAP_SIM.cutMan(X, X.team, id); addNews(X, { k: 'cut', tag: 'WAIVED', s: X.team, text: `The ${nick(X.team)} have waived ${p.n}` }) }); sfx('deny'); onClose() }}>Waive</button>
             {canStretch && <button type="button" className="is-danger" onClick={() => { act(X => { CAP_SIM.cutMan(X, X.team, id, { stretch: true }); addNews(X, { k: 'cut', tag: 'WAIVED', s: X.team, text: `The ${nick(X.team)} have waived and stretched ${p.n}` }) }); sfx('deny'); onClose() }}>Waive and stretch</button>}</>}
       </div>
+    </>
+  )
+}
+
+// AN EXTENSION, the GM's own man in his window: his ask (the quick way: sign it), or the GM's own offer on free
+// agency's steppers, the money a season and the years, with the chance he signs it read live (market.js
+// extensionLook: his ask, the room under it he'd still sign for, the league's rules). A turn-down raises his price
+// and uses one of his three chances this league year.
+function ExtOffer({ F, act, p }) {
+  const [open, setOpen] = useState(false)
+  const [res, setRes] = useState(null)   // { yes, text } the last offer's answer
+  const id = p.i
+  const L = CAP_SIM.extensionLook(F, F.team, p)
+  const ask = L.ok || L.closed ? L.ask : null
+  const [amt, setAmt] = useState(ask?.$ ?? 0)
+  const [y, setY] = useState(ask ? Math.min(ask.y, L.ymax) : 1)
+  const done = res && <p className={res.yes ? 'nb-ok' : 'nb-why'} role="status">{res.text}</p>
+  if (!ask) return done || null
+  const gm = F.owner || 'Guest'
+  const deal = { $: Math.round(amt * 10) / 10, y }
+  const look = CAP_SIM.extensionLook(F, F.team, p, deal)
+  const sched = d => Array.from({ length: d.y }, (_, j) => d.$ * (1 + Math.min(ask.r ?? 0.08, 0.08) * j))
+  const total = d => sched(d).reduce((a, v) => a + v, 0)
+  const askD = { $: ask.$, y: Math.min(ask.y, L.ymax) }
+  const book = (r, d) => {
+    const text = teamWords(r?.text ?? `${p.n} agrees to an extension with the ${F.team}: ${d.y} years, ${money(total(d))}`)
+    act(X => addNews(X, { k: 'ext', tag: 'EXTENSION', s: X.team, i: id, text }))
+    setRes({ yes: true, text: `Signed. ${text}.` }); setOpen(false); sfx('claim')
+  }
+  const atAsk = () => {
+    const r = act(X => CAP_SIM.extendMan(X, X.team, X.teams[X.team].r.find(x => x.i === id), ask))
+    if (r?.ok !== false) book(r, askD); else { setRes({ yes: false, text: `${String(r.why).replace(/\.$/, '')}.` }); sfx('deny') }
+  }
+  const offer = () => {
+    const r = act(X => CAP_SIM.offerExtension(X, X.team, X.teams[X.team].r.find(x => x.i === id), deal))
+    if (!r?.ok) { setRes({ yes: false, text: `${String(r?.why ?? 'That offer can’t be made').replace(/\.$/, '')}.` }); sfx('deny'); return }
+    if (r.yes) { book(r, deal); return }
+    sfx('deny')
+    setRes({ yes: false, text: r.left ? `${p.n} turns down ${money(deal.$)} a season. His camp is asking ${money(r.ask?.$)} now.` : `${p.n} turns down ${money(deal.$)} a season and ends the talks until next summer.` })
+  }
+  const pct = look.pct ?? 0
+  const under = deal.$ < ask.$ - 0.05 || y < askD.y
+  return (
+    <>
+      {done}
+      {L.closed && !res && <p className="nb-xo-off">{`${p.n} has turned down ${CAP_SIM.EXT_TRIES} extension offers. He won't talk about one again until next summer.`}</p>}
+      {!open && !L.closed &&<div className="nb-sheet-acts"><button type="button" onClick={() => { setOpen(true); setRes(null); setAmt(ask.$); setY(askD.y); sfx('tap') }}>Offer an extension</button></div>}
+      {open && !L.closed && (
+        <div className="nb-confirm nb-xo" role="group" aria-label="Extension">
+          <p>{`${p.n} is asking ${money(ask.$)} a season for ${askD.y} ${askD.y === 1 ? 'year' : 'years'}, ${money(total(askD))} in all, from ${seasonText(L.start)}. It starts when his current deal ends.`}</p>
+          {L.n > 0 && <p className="nb-xo-note">{`He has turned down ${L.n === 1 ? 'one offer' : `${L.n} offers`} this league year. ${L.tries === 1 ? 'One more turn-down' : 'Two more'} and he stops talking until next summer.`}</p>}
+          <OfferSteppers amt={amt} setAmt={setAmt} y={y} setY={setY} mn={L.min} mx={L.max} ymax={L.ymax} />
+          <div className={`nb-xo-odds${pct >= 70 ? ' is-hi' : pct >= 35 ? ' is-mid' : ' is-lo'}`} aria-live="polite">
+            <small>Chance he signs</small><b>{`${pct}%`}</b>
+            <i aria-hidden="true"><em style={{ width: `${pct}%` }} /></i>
+          </div>
+          <p className={look.ok ? 'nb-xo-line' : 'nb-xo-line is-no'}>{!look.ok ? `${String(look.why ?? 'That offer can’t be made').replace(/\.$/, '')}.` : !under ? 'At his ask: he signs.' : `${money(total(deal))} over ${y} ${y === 1 ? 'year' : 'years'}. If he turns it down, his price goes up 5%.`}</p>
+          <div className="nb-sheet-acts">
+            <button type="button" className="is-go" disabled={!look.ok} onClick={offer}>{`${gm}'s offer: ${money(deal.$)} × ${y}`}</button>
+            <button type="button" onClick={atAsk}>{`Sign at his ask: ${money(ask.$)} × ${askD.y}`}</button>
+            <button type="button" onClick={() => { setOpen(false); sfx('back') }}>Not now</button>
+          </div>
+        </div>
+      )}
     </>
   )
 }

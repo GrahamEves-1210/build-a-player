@@ -749,12 +749,19 @@ export const lineOf = (k, year) => (k === 'cap' ? capOf(year) : k === 'tax' ? ta
 // a rookie-scale man after his third season (one year left): up to 5 seasons at 25% (30% for an All-NBA man, the
 // Rose rule); a veteran two years after he signed, with two years or less left: up to 4 new seasons, the first up to
 // 140% of his salary now. Returns { ok, why, max, y }
+// THE WINDOWS: the league year's deals (capYear: in the summer, the new one once the deals have ticked). A man whose
+// deal ends this summer (the summer's first stops, before the deals tick) is the re-sign stop's, not an extension's.
+// A rookie-scale extension closes the day before opening night (the October deadline); a veteran's stays open all
+// season. One extension a league year.
+export const extOpen = F => F.phase === 'off' || (F.phase === 'season' && (F.day ?? 0) === 0 && !(F.sched ?? []).some(g => g.hs != null))
 export function extensionOk(F, s, p) {
   if (!p || p.tw || (p.y ?? 0) < 1 || p.ext === capYear(F)) return { ok: false, why: 'Not eligible' }
-  const year = F.year + (F.phase === 'off' ? 1 : 0)
+  const year = capYear(F)
+  if (F.phase === 'off' && F.sed !== F.year && p.y === 1) return { ok: false, why: 'His deal is up this summer: he is for the re-sign stop' }
   const start = year + p.y
   if (p.rs) {
     if (p.y !== 1) return { ok: false, why: 'Rookie-scale extensions come after his third season' }
+    if (!extOpen(F)) return { ok: false, why: 'Rookie-scale extensions closed on opening night: he heads for restricted free agency' }
     const pct = roseOk(p) ? 0.3 : 0.25
     return { ok: true, max: r1(capOf(start) * pct), y: 5, start, rookie: true }
   }
@@ -780,8 +787,30 @@ export function extensionAsk(F, s, p) {
   // tier signs just under it, and a good young starter for 15-22% of the cap, the real league's $25-35M extensions:
   // he gives up some of his price for the security a year early)
   const rookie$ = rk <= 20 || roseOk(p) ? e.max : Math.min(e.max * 0.94, ladder(LADDER, rk) * capOf(e.start) * (rk <= 35 ? 0.86 : 0.8))
-  const $ = r1(Math.min(e.max, Math.max(minOf(ys, e.start), e.rookie ? rookie$ : mv * 1.02)))
+  let $ = r1(Math.min(e.max, Math.max(minOf(ys, e.start), e.rookie ? rookie$ : mv * 1.02)))
+  // (the GM's offers he turned down this league year raise his price: extensionTalks)
+  const t = s === F.team ? talksOf(F, p) : null
+  if (t?.up) $ = r1(Math.min(e.max, $ * (1 + t.up)))
   return { $, y: Math.min(e.y, e.rookie ? (rk <= 120 ? 5 : 4) : termFor(then, rk)), r: 0.08 }
+}
+// THE GM'S EXTENSION TALKS (p.exo = { yr, n, up }): the offers he turned down this league year (n) and what each did to
+// his price (up, a share: 5% a turn-down). Three turn-downs and he's done talking until the next league year. An old
+// save has none: no offers made.
+export const EXT_TRIES = 3, EXT_UP = 0.05
+export function talksOf(F, p) {
+  const o = p?.exo
+  if (!o || o.yr !== capYear(F)) return { n: 0, up: 0, left: EXT_TRIES }
+  return { n: o.n ?? 0, up: o.up ?? 0, left: Math.max(0, EXT_TRIES - (o.n ?? 0)) }
+}
+// the years an extension can add: a rookie-scale man up to five; a veteran's deal runs five seasons at most from the
+// extension (the ones he has left in it) and adds four at most
+export const extYears = (p, e) => (e.rookie ? e.y : Math.max(0, Math.min(e.y, 5 - (p.y ?? 0))))
+// ownership's ceiling on the payroll the new deal starts on (the GM's team): the reason it can't, or null
+export function extOwnerWhy(F, s, p, e, $) {
+  if (s !== F.team || F.noCap || $ <= minOf((p.ys ?? 0) + p.y, e.start) + 0.01) return null
+  const o = ownerCap(F, e.start)
+  const at = payroll(F, s, e.start) + $
+  return at > o.$ + 0.01 ? teamWords(`${o.why.replace(' this league year', '')} in ${e.start}-${String((e.start + 1) % 100).padStart(2, '0')}`) : null
 }
 // sign it: the new seasons go on after the ones he has
 export function extendMan(F, s, p, d) {
@@ -789,18 +818,16 @@ export function extendMan(F, s, p, d) {
   if (!e.ok) return e
   if (d.$ > e.max + 0.01) return { ok: false, why: `Over his max for an extension ($${e.max}M)` }
   // (a veteran's deal runs five seasons at most from the extension, the ones he has left in it)
-  const yrs = e.rookie ? Math.min(d.y, e.y) : Math.min(d.y, e.y, 5 - p.y)
+  const yrs = Math.min(d.y, extYears(p, e))
   if (yrs < 1) return { ok: false, why: 'No seasons left to add' }
   const add = schedOf({ $: d.$, y: yrs, r: Math.min(d.r ?? 0.08, 0.08) })
   // (the GM's owner: the payroll the new deal starts on can't pass his ceiling)
-  if (s === F.team && !F.noCap && d.$ > minOf((p.ys ?? 0) + p.y, e.start) + 0.01) {
-    const o = ownerCap(F, e.start)
-    const at = payroll(F, s, e.start) + d.$
-    if (at > o.$ + 0.01) return { ok: false, why: teamWords(`${o.why.replace(' this league year', '')} in ${e.start}-${String((e.start + 1) % 100).padStart(2, '0')}`), k: 'owner' }
-  }
+  const ow = extOwnerWhy(F, s, p, e, d.$)
+  if (ow) return { ok: false, why: ow, k: 'owner' }
   p.sc = [...(p.sc ?? []), ...add]
   p.y += add.length
   p.ext = capYear(F)
+  delete p.exo
   // (the rookie-scale man's option years are behind him; the new deal is a veteran's)
   if (p.rs) { delete p.rs; delete p.opt; delete p.rfa }
   if (p.opt && p.opt.yr < e.start) delete p.opt

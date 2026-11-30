@@ -12,6 +12,7 @@ import { fkVars, KLogo, Chyron, LowerThird, Go, Flip, ActionBar, BackBar, Fold, 
 import { CapBar, dealText } from './NbaTeam'
 import { money } from './NbaHub'
 import { PlayerSheet, canOpenMan } from './NbaRoster'
+import OfferSteppers from './OfferSteppers'
 import { per, f1, seasonOf, statLine } from './awardLine'
 import './nbaoff.css'
 
@@ -774,7 +775,6 @@ function OfferPanel({ F, p, ask, c, bids, pend, rfa, onSign, onOffer, onPull }) 
   const [y, setY] = useState(pend?.y ?? ask.y)
   const deal = { $: Math.round(amt * 10) / 10, y, r: ask.r ?? 0 }
   const cc = bids ? CAP_SIM.canSign(F, F.team, p, deal) : c
-  const step = amt >= 20 ? 1 : 0.5
   const under = deal.$ < ask.$ - 0.05
   const was = p.was ?? p.fr
   return (
@@ -782,10 +782,7 @@ function OfferPanel({ F, p, ask, c, bids, pend, rfa, onSign, onOffer, onPull }) 
       <p>{`He is asking ${money(ask.$)} a season for ${ask.y} ${ask.y === 1 ? 'year' : 'years'}, ${money(ask.$ * ask.y)} in all.${was && TEAM[was] ? ` Last season with the ${TEAM[was].nick}${p.$l ? ` at ${money(p.$l)}` : ''}.` : ''}`}</p>
       {rfa && <p>{`Restricted: an offer to him is an offer sheet. The ${TEAM[p.fr].nick} get a day to match it and keep him on those terms.`}</p>}
       {bids && (
-        <div className="nbo-steppers">
-          <span className="nbo-stp"><small>A season</small><button type="button" aria-label="Less" disabled={amt - step < mn - 0.01} onClick={() => setAmt(v => Math.max(mn, Math.round((v - step) * 10) / 10))}>−</button><b>{money(deal.$)}</b><button type="button" aria-label="More" disabled={amt + step > mx + 0.01} onClick={() => setAmt(v => Math.min(mx, Math.round((v + step) * 10) / 10))}>+</button></span>
-          <span className="nbo-stp"><small>Years</small><button type="button" aria-label="Fewer years" disabled={y <= 1} onClick={() => setY(v => v - 1)}>−</button><b>{y}</b><button type="button" aria-label="More years" disabled={y >= 4} onClick={() => setY(v => v + 1)}>+</button></span>
-        </div>
+        <OfferSteppers amt={amt} setAmt={setAmt} y={y} setY={setY} mn={mn} mx={mx} />
       )}
       <p className={cc.ok ? 'nbo-fitok' : 'nbo-fitno'}>{cc.ok ? `Fits: ${VIA[cc.via] ?? 'yes'}.` : `${String(cc.why ?? 'It doesn’t fit').replace(/\.$/, '')}.`}{bids && under && cc.ok ? ' Under his ask: he takes it only if nothing better comes.' : ''}</p>
       <span className="nb-fa-acts">
