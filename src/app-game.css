@@ -7570,10 +7570,12 @@ html.app-art:not(#_) .fk-slab > .fk-slab-logo[data-art] { display: none; }
 html.app-art img[data-art-bare] { filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
 /* the spin card: his jersey where his photo sat, beside his name, upright and whole, a touch bigger than a headshot,
    with nothing round it but its own soft contact shadow */
-html.app-art:not(#_):not(#_) .qb-reveal-hero:has(img[data-art-bare]), html.app-art:not(#_):not(#_) .qb-reveal-hero:has(img[data-art-bare]) .qb-avatar { position: relative !important; width: 52px !important; height: 52px !important; min-width: 52px !important; flex: none !important; margin: -2px 0 !important; top: 0 !important; transform: none !important; background: none !important; overflow: visible !important; }
-html.app-art:not(#_):not(#_) .qb-reveal-hero img[data-art-bare] { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; filter: none; }
+html.app-art:not(#_):not(#_) .qb-reveal-hero:has(img:is([data-art-bare], [data-art-duo])), html.app-art:not(#_):not(#_) .qb-reveal-hero:has(img:is([data-art-bare], [data-art-duo])) .qb-avatar { position: relative !important; width: 52px !important; height: 52px !important; min-width: 52px !important; flex: none !important; margin: -2px 0 !important; top: 0 !important; transform: none !important; background: none !important; overflow: visible !important; }
+html.app-art:not(#_):not(#_) .qb-reveal-hero img:is([data-art-bare], [data-art-duo]) { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; filter: none; }
+/* (his badge and jersey: the badge up behind sits clear of the card's top edge) */
+html.app-art:not(#_):not(#_):not(#_) .qb-reveal-hero:has(img[data-art-duo]) { margin: 2px 0 -4px !important; }
 /* rows: upright, one size down the list, centred in the row and inside it */
-html.app-art:not(#_):not(#_) .simp-attr-row .qb-avatar:has(img[data-art-bare]) { width: 44px !important; height: 44px !important; margin: 0 !important; transform: none !important; align-self: center; }
+html.app-art:not(#_):not(#_) .simp-attr-row .qb-avatar:has(img:is([data-art-bare], [data-art-duo])) { width: 44px !important; height: 44px !important; margin: 0 !important; transform: none !important; align-self: center; }
 html.app-art:not(#_):not(#_) .cr-trait-av:has(img[data-art-bare]) { width: 36px; height: 36px; margin: 0; transform: none; align-self: center; }
 html.app-art:not(#_) :is(.simp-attr-row, .cr-trait) img[data-art-bare] { filter: none; }
 /* Home's pool cards: three kits fanned, the middle one forward, hung off the card's foot */

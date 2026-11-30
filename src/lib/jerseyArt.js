@@ -14,6 +14,7 @@ import { NFL_KITS, nbaKit } from './kitData.js'
 import { NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { word } from './artType.js'
 import { badgeBody } from './teamBadge.js'
+import { dieCutJersey, dieCutBoth } from './jerseyStyles.js'
 
 const hex = c => {
   let s = String(c || '').trim().replace('#', '')
@@ -251,6 +252,9 @@ const seam = (d, dark, stitch) => `<path d="${d}" fill="none" stroke="#000" stro
 // u: this picture's id prefix; cut: 'tee' | 'tank' | 'soc'; small: drawn 44px or under (flat light, no knit, no
 // folds, no stitches, a bigger number)
 function jersey(kit, number, cut, u, { small = false } = {}) {
+  // a football jersey or a tank is the die-cut sticker now (lib/jerseyStyles.js 'diecut-clean', owner 11-29: "I like
+  // A"); a club shirt keeps the product shot below
+  if (cut !== 'soc') return dieCutJersey(kit, number, cut === 'tank', u, small)
   const S = CUTS[cut] ?? TEE
   const round = cut === 'tank' && kit.neck === 'round'
   const bodyD = round ? S.bodyRound : S.body
@@ -378,6 +382,24 @@ function cardSmall(kit, number, tank, u, small) {
     `<g transform="${small ? 'translate(7 6) scale(.93)' : 'translate(14 12) scale(.86)'}">${jersey(kit, number, tank, u + 'j', { small })}</g>`
 }
 
+// ── Badge and jersey ─────────────────────────────────────────────────────────────────────────────────────────────
+// The website's headshot over the team's logo, in the game's own art: the team's badge (lib/teamBadge.js) up behind,
+// the die-cut jersey in front of it, low and over to the right, so the badge's monogram still shows over his
+// shoulder. 60px or under (a slot card, a list row) both take their small drawings. A team with no badge colours
+// gets the jersey alone.
+export const DUO = { badge: [0, 0, 1.12], jersey: [56, 54, 0.73] }
+function duo(league, team, colors, kit, number, tank, u, size) {
+  const hasBadge = team && (colors?.[0] || (league === 'nfl' && NFL_KITS[team]) || (league === 'nba' && NBA_LOOKS[team]))
+  const one = small => {
+    const [bx, by, bk] = DUO.badge, [jx, jy, jk] = DUO.jersey
+    return (hasBadge ? `<g transform="translate(${bx} ${by}) scale(${bk})">${badgeBody({ league, team, colors, small })}</g>` : '') +
+      `<g transform="translate(${hasBadge ? jx : 0} ${hasBadge ? jy : 0}) scale(${hasBadge ? jk : 1})">${dieCutJersey(kit, number, tank, u + (small ? 'ds' : 'dl'), small)}</g>`
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
+    `<style>.${u}S{display:none}@media (max-width:60px),(max-height:60px){.${u}L{display:none}.${u}S{display:inline}}</style>` +
+    `<g class="${u}L">${one(false)}</g><g class="${u}S">${one(true)}</g></svg>`
+}
+
 // ── Public ──────────────────────────────────────────────────────────────────────────────────────────────────────
 let seq = 0
 // One picture for every slot a photo used to fill, chosen by the slot's own size (lib/appArt.js draws it to the
@@ -402,6 +424,10 @@ export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos 
   const w = Math.round(size * 276 / 200)
   const svg = (cls, vb, body) => `<svg class="${cls}" viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${body}</svg>`
   // the jersey on its own, no tile, for the screens that set it loose (simplified drawn 44px or under)
+  // his team's badge with his jersey over it, where the website stands his photo in front of his team's logo
+  if (variant === 'duo' && tank !== 'soc') return duo(league, team, colors, kit, number, tank === 'tank', u, size)
+  // (the die-cut switches to its slot-card drawing at 60px or under by itself)
+  if (variant === 'bare' && tank !== 'soc') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">${dieCutBoth(kit, number, tank === 'tank', u)}</svg>`
   if (variant === 'bare') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
     '<style>.xs{display:none}@media (max-width:44px){.fu{display:none}.xs{display:inline}}</style>' +
     `<g class="fu">${jersey(kit, number, tank, u + 'f')}</g><g class="xs">${jersey(kit, number, tank, u + 'x', { small: true })}</g></svg>`

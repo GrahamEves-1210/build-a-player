@@ -1,5 +1,5 @@
-// Three candidate looks for the clean app's jersey icon (owner 11-29: "create 3 new styles again"). Trial only: the
-// app still draws lib/jerseyArtClassic.js / jerseyArt.js; the winner drops in by swapping jerseySvg for this one.
+// Candidate looks for the clean app's jersey icon (owner 11-29: "create 3 new styles again"). The app now draws
+// 'diecut-clean' (owner 11-29: "I like A"): lib/jerseyArt.js sets it in every player picture through dieCutJersey.
 //
 //   sticker  DIE-CUT   the jersey as a vinyl sticker: flat colour, one flat shade, a thick white die-cut border with a
 //                      hard offset shadow, set at a slight tilt
@@ -254,8 +254,10 @@ const DC = {
     nearPanel: 'M49 89C50 121 50 160 50 187L63 189C63 160 62 124 59 93Z',
     nearSide: 'M59 29C52 48 49 67 49 89L59 93C62 124 63 160 63 192H-10V0H59Z',
     panelSeams: ['M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
+    // the outline the die-cut follows: the cloth with the neck's back closing the top, so the rim runs round it
+    sil: 'M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21Q100 11 79 21Z',
     back: 'M79 21Q100 11 121 21L100 49Z', collar: 'M78 20L100 50L122 20', backCollar: 'M80 20Q100 12 120 20',
-    box: [9, 15, 191, 192], collarW: [6, 8],
+    box: [9, 14, 191, 192], collarW: [6, 8],
     num: [100, 122, 50, 84], small: [100, 126, 66, 100],
   },
   tank: {
@@ -266,10 +268,11 @@ const DC = {
     nearPanel: 'M42 98C47 100 52 102 56 105L58 188L46 186Z',
     nearSide: 'M64 14C63 52 56 86 42 98L50 101L56 105L58 194H-10V0H64Z',
     panelSeams: ['M56 105L58 188', 'M144 105L142 188'],
+    sil: 'M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14Q100 6 82 14Z',
     back: 'M82 14Q100 6 118 14L100 52Z', backRound: 'M82 14Q100 6 118 14Q100 46 82 14Z',
     collar: 'M81 13L100 53L119 13', collarRound: 'M81 13Q100 48 119 13', backCollar: 'M83 13Q100 7 117 13',
     arms: ['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98'],
-    box: [42, 13, 158, 192], collarW: [5.5, 7.5],
+    box: [42, 9, 158, 192], collarW: [5.5, 7.5],
     num: [100, 120, 46, 74], small: [100, 124, 62, 92],
   },
 }
@@ -290,10 +293,11 @@ const widen = (d, f) => d.replace(/([MLCQHVZ])([^MLCQHVZ]*)/g, (m, c, a) => {
 const WIDE = 1.3
 DC.tankS = Object.fromEntries(Object.entries(DC.tank).map(([k, v]) => [k,
   typeof v === 'string' ? widen(v, WIDE) : Array.isArray(v) && typeof v[0] === 'string' ? v.map(d => widen(d, WIDE)) : v]))
-DC.tankS.box = [100 - 58 * WIDE, 13, 100 + 58 * WIDE, 192]
+DC.tankS.box = [100 - 58 * WIDE, 9, 100 + 58 * WIDE, 192]
 DC.tankS.small = [100, 126, 70, 112]
 DC.tee.small = [100, 127, 70, 108]
-function dieCut(kit, n, tank, u, V) {
+// (only: 'L' or 'S' draws that one size alone, no size switch)
+function dieCut(kit, n, tank, u, V, only = '') {
   const round = tank && kit.neck === 'round'
   const pale = lum(kit.body) > 0.6, dark = lum(kit.body) < 0.03
   const o = numberOpts(kit)
@@ -308,7 +312,7 @@ function dieCut(kit, n, tank, u, V) {
     const w = x1 - x0 + 2 * b + Math.abs(sh[0]), h = y1 - y0 + 2 * b + drop
     const k = Math.min(198 / w, 198 / h)
     const tx = 100 - k * ((x0 + x1) / 2 + sh[0] / 2), ty = 100 - k * ((y0 + y1) / 2 + drop / 2)
-    const cut = (sw, fill, extra = '') => `<path d="${bodyD}" fill="${fill}" stroke="${fill}" stroke-width="${f1(sw)}" stroke-linejoin="round"${extra}/>`
+    const cut = (sw, fill, extra = '') => `<path d="${S.sil}" fill="${fill}" stroke="${fill}" stroke-width="${f1(sw)}" stroke-linejoin="round"${extra}/>`
     const out = [`<defs><clipPath id="${id}b"><path d="${bodyD}"/></clipPath>` + (tank ? '' : S.sleeves.map((sl, i) => `<clipPath id="${id}c${i}"><path d="${sl}"/></clipPath>`).join('')) + '</defs>', `<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${k.toFixed(4)})">`]
     // the die-cut: its hard shadow, the vinyl's thickness under the rim (bold), the grey cut edge, the white rim
     out.push(cut(2 * b, '#000', ` opacity="${shO}" transform="translate(${sh[0]} ${sh[1]})"`))
@@ -341,13 +345,18 @@ function dieCut(kit, n, tank, u, V) {
       `<path d="${col}" fill="none" stroke="${kit.collar}" stroke-width="${cw}" stroke-linejoin="round"/>`)
     // the print's keyline where the cloth meets the rim (a white kit always gets one, so it holds off its own border)
     const kw = V.ink ? (small ? 5 : 3.4) : pale ? (small ? 4.5 : 2.6) : small ? 0 : 1.6
-    if (kw) out.push(`<path d="${bodyD}" fill="none" stroke="${keyline}" stroke-width="${kw}" stroke-linejoin="round"${V.ink || pale ? '' : ' opacity=".7"'}/>`)
+    if (kw) out.push(`<path d="${S.sil}" fill="none" stroke="${keyline}" stroke-width="${kw}" stroke-linejoin="round"${V.ink || pale ? '' : ' opacity=".7"'}/>`)
     out.push('</g>')
     return out.join('')
   }
-  const body = `<g class="${u}L">${draw(V.L, false)}</g><g class="${u}S">${draw(V.S, true)}</g>`
+  const body = only ? draw(V[only], only === 'S') : `<g class="${u}L">${draw(V.L, false)}</g><g class="${u}S">${draw(V.S, true)}</g>`
   return (V.tilt ? `<g transform="rotate(${V.tilt} 100 100)">${body}</g>` : body)
 }
+// The app's jersey (owner 11-29: "I like A"): die-cut A at one size in a 200 × 200 box, for lib/jerseyArt.js to set
+// in its tiles and loose. kit from kitOf; small: the slot card's drawing (heavier rim, bigger number, no fine detail)
+export const dieCutJersey = (kit, number, tank, u, small = false) => dieCut(kit, String(number ?? '').slice(0, 2), tank, u, DCV.clean, small ? 'S' : 'L')
+// the same with both sizes, the small one drawn at 60px or under (the size switch rides in the picture)
+export const dieCutBoth = (kit, number, tank, u) => sizeStyle(u) + dieCut(kit, String(number ?? '').slice(0, 2), tank, u, DCV.clean)
 
 // ── Public ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const DRAW = { sticker, pro, folded, 'diecut-clean': (k, n, t, u) => dieCut(k, n, t, u, DCV.clean), 'diecut-bold': (k, n, t, u) => dieCut(k, n, t, u, DCV.bold) }

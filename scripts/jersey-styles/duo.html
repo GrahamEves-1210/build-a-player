@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Badge and jersey</title>
+<!-- Dev-only: the app's badge-and-jersey picture (lib/jerseyArt.js variant 'duo') for every NFL and NBA team, at the
+     slot card's 26px and 40px, a row's 46px and large, on white and on the app's dark.
+     http://localhost:5216/scripts/jersey-styles/duo.html  (?lg=nfl|nba, ?big=120, ?layout=bx,by,bk,jx,jy,jk) -->
+<style>
+  html, body { margin: 0; background: #0b0f0e; color: #e8efe9; font: 600 12px system-ui, sans-serif; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; }
+  .t { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .w { background: #fff; padding: 4px; border-radius: 6px; display: flex; gap: 6px; align-items: center; } .d { background: #161b1a; padding: 4px; border-radius: 6px; display: flex; gap: 6px; align-items: center; }
+  img { display: block; }
+</style>
+</head>
+<body>
+<div class="grid" id="root"></div>
+<script type="module">
+import { jerseySvg, svgUri, DUO } from '/src/lib/jerseyArt.js'
+import INDEX from '/src/data/jersey-index.json'
+const q = new URLSearchParams(location.search)
+const big = +(q.get('big') || 120)
+if (q.get('layout')) { const v = q.get('layout').split(',').map(Number); DUO.badge = v.slice(0, 3); DUO.jersey = v.slice(3, 6) }
+const lgs = q.get('lg') ? [q.get('lg')] : ['nfl', 'nba']
+let h = ''
+for (const lg of lgs) for (const [t, colors] of Object.entries(INDEX.teams[lg])) {
+  const n = (t.charCodeAt(0) * 7 + t.charCodeAt(1)) % 99
+  const s = sz => `<img src="${svgUri(jerseySvg({ variant: 'duo', league: lg, team: t, colors, number: n, size: sz }))}" width="${sz}" height="${sz}">`
+  h += `<div class="t"><div class="row"><div class="w">${s(26)}${s(40)}</div><div class="d">${s(26)}${s(46)}</div></div>${s(big)}<div>${lg} ${t}</div></div>`
+}
+document.getElementById('root').innerHTML = h
+</script>
+</body>
+</html>

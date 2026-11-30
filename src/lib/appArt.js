@@ -10,7 +10,6 @@
 // Drawn faces (Franchise's generated players, the generic silhouettes) aren't photos and are left alone.
 import INDEX from '../data/jersey-index.json'
 import { jerseySvg, svgUri, kitOf } from './jerseyArt'
-import { jerseySvg as classicJersey } from './jerseyArtClassic'
 import { teamBadgeSvg, confTagSvg } from './teamBadge.js'
 import { numberFor } from './jerseyNumber'
 import { CLEAN } from './platform'
@@ -52,14 +51,10 @@ export function appTile(src) {
 // its abbreviation as the monogram; owner 11-27). A coach's carries HC on a plate.
 const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, team, colors, chip: badge })
 
-// the build figure's red attribute cards keep the art from before the redesign (owner 11-19: he likes it there)
+// the build figure's red attribute cards: the die-cut jersey on its own (owner 11-29: "I like A"; before, the art from
+// before the redesign, lib/jerseyArtClassic.js), its slot-card drawing at the card's 40px
 const CLASSIC = '.cz-card'
-const classicArt = key => {
-  const row = INDEX.p[key]
-  if (!row) { const lg = /^nba\/|^cbb_/.test(key) ? 'nba' : 'nfl'; return svgUri(classicJersey({ league: lg, number: numberFor(key, '', '', lg) })) }
-  const [lg, team, number, pos, rank] = row.split('|')
-  return svgUri(classicJersey({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, rank: +rank || 0 }))
-}
+const classicArt = key => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare'))
 // where the jersey breaks out of its box (owner 11-19: "these don't need to be bound to anything"): drawn bare, no
 // tile, and the screen's own CSS (app-game.css, App art) sets it loose: angled behind the spin card's name, over a
 // row's edge, fanned on Home's pool cards, cut off by a Franchise slab, standing on the depth chart's field
@@ -165,6 +160,10 @@ const FRAME_CSS = [
   // the team's logo a photo stood in front of
   'html.app-art:not(#_) [data-art-frame]:has(img[data-art=p]) img[data-art=t]{display:none!important}',
   'html.app-art:not(#_) .qb-avatar:has(img[data-art=p]) .qb-avatar-logo{display:none}',
+  // (where his picture is the badge and his jersey, the logo it stood on goes: the badge is in his picture)
+  'html.app-art:not(#_) img[data-art-under]{display:none!important}',
+  // (the badge and jersey are drawn square: a slot cropped for a face shows them whole)
+  'html.app-art:not(#_) img[data-art-duo]{object-fit:contain!important;object-position:50% 50%!important}',
   // where the jersey goes bare, a player's picture waits, unseen, until its bare art is set: never the tile
   `html.app-art:not(#_) :is(${BARE}) img[data-art=p]:not([data-art-set]),html.app-art:not(#_) img:is(${BARE})[data-art=p]:not([data-art-set]){visibility:hidden!important}`,
 ].join('')
@@ -175,11 +174,47 @@ const FRAME_CSS = [
 // second on each toggle while the tile stood in for the bare jersey); fitSlot tries again for a picture placed later
 function swapAlt(img) {
   if (!img.__artKey || img.__classic || !nativeSet || !img.isConnected) return
-  const alt = img.closest(CLASSIC) ? classicArt : img.closest(BARE) ? bareArt : null
-  const out = alt?.(img.__artKey)
+  // (a photo standing in front of his team's logo first: the badge with his jersey over it, owner 11-29)
+  const under = logoUnder(img), duo = under && duoArt(img.__artKey, img.__artTeam)
+  const alt = duo ? null : img.closest(CLASSIC) ? classicArt : img.closest(BARE) ? bareArt : null
+  const out = duo || alt?.(img.__artKey)
   img.__classic = true
+  if (duo) { nativeSet.call(under, 'data-art-under', ''); nativeSet.call(img, 'data-art-duo', '') }
   if (out) { nativeSet.call(img, 'src', out); if (alt === bareArt) nativeSet.call(img, 'data-art-bare', '') }
   nativeSet.call(img, 'data-art-set', '')
+}
+
+// ── Badge and jersey (owner 11-29: "the game asset's logo with the player jersey over top of it") ──────────────
+// Wherever the website stands a player's photo in front of his team's logo (the build's slot cards, the spin card,
+// the sim's rows, Salary Cap's and the auction's cards, the leaderboards: QBAvatar and the like), the app draws one
+// picture: the team's badge up behind, his die-cut jersey over it (lib/jerseyArt.js 'duo'). The logo the photo stood
+// on is that backdrop: a team picture beside his, laid over the same spot (or, not laid out yet, placed absolutely
+// in the same box, about its size: a backdrop, not a team mark in a corner or further along a row). It is hidden;
+// the badge is in his picture.
+function logoUnder(img) {
+  const box = img.parentElement
+  if (!box) return null
+  const r = img.getBoundingClientRect()
+  for (const k of box.children) {
+    if (k === img || k.tagName !== 'IMG' || k.getAttribute('data-art') !== 't') continue
+    const q = k.getBoundingClientRect()
+    if (r.width > 1 && q.width > 1) {
+      const ix = Math.min(r.right, q.right) - Math.max(r.left, q.left), iy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)
+      if (q.width >= 0.6 * r.width && ix > 0 && iy > 0 && ix * iy >= 0.3 * Math.min(r.width * r.height, q.width * q.height)) return k
+    } else if (getComputedStyle(k).position === 'absolute') return k
+  }
+  return null
+}
+const duoArt = (key, teamAs) => {
+  // (a man with no photo, x/<league>/<TEAM>/<number>: his team's jersey with his number)
+  const nm = /^x\/(nfl|nba)\/([A-Za-z0-9]{2,4})\/(\d{0,2})$/.exec(key)
+  if (nm) { const [, lg, t, num] = nm, team = t.toUpperCase(); return colorsOf(lg, team) ? svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, '', num, lg), variant: 'duo' })) : null }
+  const row = INDEX.p[key]
+  if (!row) return null
+  const [lg, team0, number, pos] = row.split('|')
+  if (pos === 'HC' || (lg !== 'nfl' && lg !== 'nba' && lg !== 'cfb' && lg !== 'cbb')) return null
+  const team = teamAs && colorsOf(lg, teamAs) ? teamAs : team0
+  return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, variant: 'duo' }))
 }
 
 const pending = new Set()
@@ -257,6 +292,8 @@ export function installAppArt() {
     img.__classic = false
     if (img.hasAttribute('data-art-bare')) img.removeAttribute('data-art-bare')
     const hm = k === 'p' && HEADSHOT.exec(src); img.__artKey = hm ? hm[1].replace(/^.*?public\/headshots\//, '') : null
+    img.__artTeam = hm ? /[?#&]team=([A-Za-z]{2,4})\b/.exec(src)?.[1]?.toUpperCase() ?? null : null
+    if (img.hasAttribute('data-art-duo')) img.removeAttribute('data-art-duo')
     // (a picture with no headshot key keeps the art it has: it counts as set at once)
     if (img.__artKey) { if (img.hasAttribute('data-art-set')) img.removeAttribute('data-art-set') } else if (k === 'p') setAttr.call(img, 'data-art-set', '')
     if (k) { setAttr.call(img, 'data-art', k); fitLater(img); if (img.__artKey) queueMicrotask(() => swapAlt(img)) } else if (img.hasAttribute('data-art')) img.removeAttribute('data-art')
