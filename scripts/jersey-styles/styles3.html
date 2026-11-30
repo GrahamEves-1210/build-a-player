@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Jersey styles 3</title>
+<!-- Dev-only: the current jersey icon vs the three trial styles in lib/jerseyStyles.js (styles3.mjs shoots it).
+     http://localhost:5214/scripts/jersey-styles/styles3.html   (?teams=nfl:DAL:4,nba:SAS:1 for others) -->
+<style>
+  html, body { margin: 0; background: #0b0f0e; color: #e8efe9; font-family: system-ui, sans-serif; }
+  .sheet { display: inline-block; padding: 12px; }
+  .row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .slot { width: 132px; background: #fff; border-radius: 9px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  .slot .tag { background: #e3162d; color: #fff; font: 800 11px/1 system-ui, sans-serif; letter-spacing: .06em; text-align: center; padding: 6px 0 5px; }
+  .slot .body { display: flex; align-items: center; gap: 6px; padding: 6px 6px; }
+  .slot img { width: 40px; height: 40px; flex: 0 0 40px; }
+  .slot .nm { color: #e3162d; font: 800 13px/1.1 system-ui, sans-serif; text-transform: uppercase; }
+  .big { width: 300px; height: 300px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { jerseySvg as appJersey, svgUri } from '/src/lib/jerseyArt.js'
+import { jerseySvg as classicJersey } from '/src/lib/jerseyArtClassic.js'
+import { jerseyStyleSvg, JERSEY_STYLES } from '/src/lib/jerseyStyles.js'
+import INDEX from '/src/data/jersey-index.json'
+
+let TEAMS = [['nfl', 'KC', 15, 'Mahomes'], ['nfl', 'PIT', 8, 'Rodgers'], ['nba', 'LAL', 23, 'James'], ['nba', 'BOS', 0, 'Tatum']]
+const extra = new URLSearchParams(location.search).get('teams')
+if (extra) TEAMS = extra.split(',').map(s => { const [lg, t, n] = s.split(':'); return [lg, t, +n, t] })
+const img = (svg, cls) => `<img class="${cls}" src="${svgUri(svg)}">`
+let h = '<div class="sheet">'
+for (const [lg, t, n, name] of TEAMS) {
+  const colors = INDEX.teams[lg][t]
+  h += '<div class="row">'
+  for (const s of ['current', ...JERSEY_STYLES.map(x => x.id)]) {
+    const slot = s === 'current' ? classicJersey({ league: lg, team: t, colors, number: n, pos: 'QB' }) : jerseyStyleSvg({ style: s, league: lg, team: t, colors, number: n, size: 40 })
+    const big = s === 'current' ? appJersey({ league: lg, team: t, colors, number: n, variant: 'bare', size: 300 }) : jerseyStyleSvg({ style: s, league: lg, team: t, colors, number: n, size: 300 })
+    h += `<div class="cell" data-id="${lg}-${t}" data-style="${s}" data-kind="slot"><div class="slot"><div class="tag">${lg === 'nba' ? 'SCORING' : 'PRE-SNAP'}</div><div class="body">${img(slot, '')}<span class="nm">${name}</span></div></div></div>`
+    h += `<div class="cell" data-id="${lg}-${t}" data-style="${s}" data-kind="big">${img(big, 'big')}</div>`
+  }
+  h += '</div>'
+}
+document.getElementById('root').innerHTML = h + '</div>'
+</script>
+</body>
+</html>
