@@ -3,8 +3,6 @@ import { useRef, useEffect, useLayoutEffect, useMemo, useCallback, useState } fr
 import { NFL_TEAMS } from '../data/nfl-teams'
 import { useTapGuard } from '../lib/tapGuard'
 import { teamSpinSig, readTeamSpin, dealTeamSpin } from '../lib/teamSpin'
-import { readableTextColor } from '../utils/simulation'
-import { SheetShell } from './sim/SimKit'
 
 const ITEM_H  = 44
 const CENTER  = 2
@@ -228,63 +226,98 @@ export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, 
     )
   }, [search, pickPool])
 
-  const busy = phase === 'spinning' || phase === 'done' || !!result
+  const cardStyle = result
+    ? { '--tpm-color': result.color, borderColor: result.color + '55', boxShadow: `0 0 32px ${result.color}22, 0 32px 80px rgba(0,0,0,0.55)` }
+    : undefined
+
   return (
-    <div onClickCapture={tapGuard.onClickCapture}>
-      <SheetShell eyebrow={eyebrow} title={mode === 'pick' ? 'Pick a team' : 'Spin a team'} onClose={onCancel && !busy ? onCancel : null} className="sk-pick">
-        <div className="bap-seg" role="tablist" aria-label="Spin or pick" style={{ '--n': 2 }}>
-          <button type="button" role="tab" aria-selected={mode === 'spin'} className={mode === 'spin' ? 'is-on' : ''}
-            onClick={() => { if (locked) return; setMode('spin'); setResult(null); setSearch('') }}>Spin</button>
-          <button type="button" role="tab" aria-selected={mode === 'pick'} className={mode === 'pick' ? 'is-on' : ''}
-            onClick={() => { if (locked) return; setMode('pick'); setResult(null); setPhase('idle') }} disabled={locked}>Pick</button>
+    <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
+      <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={cardStyle}>
+        <div className="tpm-eyebrow">{eyebrow}</div>
+        <div className="tpm-heading">{mode === 'pick' ? 'Pick a Team' : 'Spin a Team'}</div>
+
+        <div className="tpm-mode-tabs">
+          <button
+            className={`tpm-tab${mode === 'spin' ? ' tpm-tab-active' : ''}`}
+            onClick={() => { if (locked) return; setMode('spin'); setResult(null); setSearch('') }}
+          >Spin</button>
+          <button
+            className={`tpm-tab${mode === 'pick' ? ' tpm-tab-active' : ''}`}
+            onClick={() => { if (locked) return; setMode('pick'); setResult(null); setPhase('idle') }}
+            disabled={locked}
+          >Pick</button>
         </div>
+
         {mode === 'spin' ? (
           <>
-            <div className="sk-pick-reel">
-              <div className="reels-wrap tpm-reels">
-                <div className="reel-tri reel-tri-l" />
-                <div className="reels-row">
-                  <SlotReel items={items} spinning={phase === 'spinning'} idle={phase === 'idle'} target={target} onStop={handleStop} />
-                </div>
-                <div className="reel-tri reel-tri-r" />
+            <div className="reels-wrap tpm-reels">
+              <div className="reel-tri reel-tri-l" />
+              <div className="reels-row">
+                <SlotReel
+                  items={items}
+                  spinning={phase === 'spinning'}
+                  idle={phase === 'idle'}
+                  target={target}
+                  onStop={handleStop}
+                />
               </div>
+              <div className="reel-tri reel-tri-r" />
             </div>
-            {result ? <PickedTeam team={result} /> : (
+
+            {result && (
+              <div className="tpm-result" style={{ '--tpm-color': result.color }}>
+                <div className="tpm-result-bg" />
+                <img src={result.logo} alt={result.name} className="tpm-result-logo" />
+                <div className="tpm-result-name">{result.name}</div>
+                <div className="tpm-result-abbr">{result.short}</div>
+              </div>
+            )}
+
+            <button
+              className="spin-btn"
+              onClick={handleSpin}
+              disabled={phase === 'spinning' || phase === 'done'}
+            >
+              SPIN
+            </button>
+          </>
+        ) : (
+          <div className="tpm-pick-wrap">
+            {result ? (
+              <div className="tpm-result" style={{ '--tpm-color': result.color }}>
+                <div className="tpm-result-bg" />
+                <img src={result.logo} alt={result.name} className="tpm-result-logo" />
+                <div className="tpm-result-name">{result.name}</div>
+                <div className="tpm-result-abbr">{result.short}</div>
+              </div>
+            ) : (
               <>
-                <p className="sk-pick-note">{spun ? 'This build already spun its team.' : `A team from ${isPlus || anyTeam ? 'the whole league' : 'the build'}, at random.`}</p>
-                <button type="button" className="bap-btn bap-btn--primary bap-btn--lg bap-btn--block" onClick={handleSpin} disabled={phase === 'spinning' || phase === 'done'}>Spin</button>
+                <input
+                  className="tpm-pick-search"
+                  placeholder="Search teams…"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  autoComplete="off"
+                />
+                <div className="tpm-team-grid">
+                  {filteredTeams.map(team => (
+                    <button
+                      key={team.short}
+                      className="tpm-team-btn"
+                      style={{ '--t-color': team.color }}
+                      onClick={() => handlePickTeam(team)}
+                    >
+                      <img src={team.logo} alt={team.short} className="tpm-team-logo" />
+                      <span className="tpm-team-abbr">{team.short}</span>
+                    </button>
+                  ))}
+                </div>
               </>
             )}
-          </>
-        ) : result ? <PickedTeam team={result} /> : (
-          <>
-            <input className="sk-pick-search" placeholder="Search teams" value={search} onChange={e => setSearch(e.target.value)} autoComplete="off" aria-label="Search teams" />
-            <div className="bap-list sk-pick-list">
-              {filteredTeams.map(team => (
-                <button key={team.short} type="button" className="bap-row sk-pick-team" style={{ '--c': team.color }} onClick={() => handlePickTeam(team)}>
-                  <i className="sk-swatch" aria-hidden="true" />
-                  <img src={team.logo} alt="" loading="lazy" />
-                  <span className="sk-pick-team-name">{team.name}</span>
-                  <span className="sk-pick-team-abbr">{team.short}</span>
-                </button>
-              ))}
-              {!filteredTeams.length && <div className="sk-pick-empty">No team by that name in this build.</div>}
-            </div>
-          </>
+          </div>
         )}
-      </SheetShell>
+        {onCancel && !result && phase === 'idle' && <button type="button" className="tpm-cancel" onClick={onCancel}>Cancel</button>}
+      </div>
     </div>
   )
 }
-
-// the team the spin or the pick landed on: its colour, its logo, its name
-function PickedTeam({ team, logo = null }) {
-  const ink = readableTextColor(team.color)
-  return (
-    <div className="sk-pick-result" style={{ '--team': team.color, '--team-on': ink }}>
-      <img src={logo ?? team.logo} alt="" />
-      <span className="sk-pick-result-txt"><small>The team</small><b>{team.name}</b></span>
-    </div>
-  )
-}
-

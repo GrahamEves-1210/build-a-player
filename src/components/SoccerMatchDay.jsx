@@ -1,20 +1,19 @@
 import { useState, useEffect, useRef } from 'react'
-import { readable, reducedMotion, GamesSwitch } from './simFlow'
-import { ScoreBug, SpeedControl } from './sim/SimKit'
+import { LiveBoard, SpeedSeg, TimerBar, readable, reducedMotion, GamesSwitch } from './simFlow'
 import { BoxSheet } from './app/SquadSeason'
 import { matchStory, extendStory } from '../lib/soccerMatch'
 import { sfx } from '../lib/juice'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Soccer's match day (SoccerSimPage): every match he plays, played in front of him, one at a time, the way football's
-// and basketball's live games are (the sim kit's ScoreBug and SpeedControl, components/sim; the box score is SquadSeason.jsx's
+// and basketball's live games are (simFlow.jsx LiveBoard, SpeedSeg, TimerBar; the box score is SquadSeason.jsx's
 // BoxSheet). The match is the engine's (utils/soccerSimulation.js); lib/soccerMatch.js tells it minute by minute.
 //   MatchCentre: one match: the line-up note before it, the clock 0'-90' (+ stoppage, extra time, the shootout kick by
 //   kick), the score as the goals go in, his line, the commentary; at full time his line, the box score, what the
 //   page puts under it (the table, the other results) and the button to the next one.
 //   PlaySwitch: how the matches play (every match live, or the results only).
 // The striker is the username (userName), never "You".
-// Styling: components/sim/soccer.css (smd-*), the kit's score bug (simKit.css).
+// Styling: app-game.css (smd-*), the scoreboard's plf-* (index.css).
 // ═════════════════════════════════════════════════════════════════════════════
 
 // Slow / Normal / pause / Fast: the clock's beat (one a minute) in ms is BEAT × the speed; a goal holds the clock
@@ -30,7 +29,7 @@ const keepPlay = v => { try { localStorage.setItem(PLAY_KEY, v) } catch {} }
 export function PlaySwitch({ mode, onPick, what = 'match' }) {
   return (
     <GamesSwitch mode={mode} modes={[['live', `EVERY ${what.toUpperCase()} LIVE`], ['quick', 'RESULTS ONLY']]} onPick={m => { keepPlay(m); onPick(m) }}
-      title="MATCH DAY" cls={{ root: 'bap-switch', top: 'bap-switch-top', group: 'bap-seg' }} />
+      title="MATCH DAY" cls={{ root: 'smd-switch', top: 'smd-switch-top', group: 'smd-switch-seg' }} />
   )
 }
 
@@ -147,16 +146,17 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
   const inPens = !ft && clock.phase === 'pens'
   // the scoreboard (home on the right; a neutral ground puts his side on the left)
   const res = m.shootout ? (m.shootout.won ? 'W' : 'L') : m.result
-  const sideOf = (t, score, mine = false) => ({ short: t.short, color: readable(t.color, t.color2, '#e4e4e7'), logo: ctx.logo?.(t.short) ?? null, score, me: mine })
-  const me = sideOf(us, my, true), they = sideOf(them, op)
+  const sideOf = (t, score, extra = false) => ({ short: t.short, color: readable(t.color, t.color2, '#e4e4e7'), logo: crest(t.short, 52, 'plf-team-logo-img', extra), score })
+  const me = sideOf(us, my), they = sideOf(them, op, !!m.oppExtra)
   const homeMe = !!m.home && !m.neutral
-  const [away, home] = homeMe ? [they, me] : [me, they]
+  const [away, home] = homeMe ? [they, me] : [me, { ...they, neutral: !!m.neutral }]
   const pensLine = story.shootout ? `${story.shootout.my}–${story.shootout.opp} on penalties` : ''
   // the line under the score: FT and the score as the board reads it (left side first), extra time and penalties after
   const post = m.shootout ? `FT · ${pensLine}` : m.et ? 'FT · after extra time' : 'FT'
   const ftScore = homeMe ? `${m.oppSc}–${m.mySc}` : `${m.mySc}–${m.oppSc}`
   const live = stage === 'live' && !ft
   const statusTxt = inPens ? 'PENALTIES' : clock.phase === 'pre' ? 'KICK-OFF' : period === 1 ? '1ST HALF' : period === 2 ? '2ND HALF' : 'EXTRA TIME'
+  const nP = story.len > 90 ? 4 : 2
   // his line so far
   const his = evs.filter(e => e.his || e.byHim)
   const hg = his.filter(e => e.kind === 'goal' && e.his).length, ha = his.filter(e => e.byHim).length
@@ -183,7 +183,7 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
         </div>
         {item.beforeLine && <span className="smd-pre-agg">{item.beforeLine}</span>}
         <span className="smd-pre-note">{dnp ? `${N} misses out: ${why}.` : m.start ? `${N} starts up front.` : `${N} starts on the bench.`}{m.neutral ? '' : m.home ? ' At home.' : ' Away from home.'}</span>
-        <button type="button" className="bap-btn bap-btn--primary bap-btn--lg bap-btn--block smd-pre-go" onClick={() => setStage('live')}>Kick off</button>
+        <button type="button" className="smd-pre-go" onClick={() => setStage('live')}>KICK OFF</button>
       </div>
     )
   }
@@ -191,12 +191,19 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
   return (
     <div className={`smd${item.final ? ' is-final' : ''}${ft ? ' is-ft' : ''}`}>
       <div className="smd-main">
-      <ScoreBug sym="v" label={item.label} info={item.kicker} title={!!item.final}
-        away={away} home={home} phase={ft ? 'post' : 'live'}
-        clock={ft ? post : inPens ? `Penalties · ${lastKick ? `${lastKick.my}–${lastKick.opp}` : '0–0'}` : `${statusTxt} · ${clock.phase === 'pre' ? "0'" : beat?.lbl ?? ''}`}
-        progress={inPens || ft ? 1 : Math.max(0, i) / Math.max(1, story.beats.length - 1)}
-        evt={live ? (inPens ? lastKick?.text ?? 'The shootout' : lastGoal ? `${story.beats[lastGoal.b]?.lbl} goal · ${lastGoal.his ? N : lastGoal.who ?? (lastGoal.side === 'me' ? us.name : them.name)}` : null) : null}
-        result={`${post} · ${ftScore}`} win={res === 'D' ? null : res === 'W'} />
+      <LiveBoard sym="v" className="smd-board"
+        label={item.label} away={away} home={home} phase={ft ? 'post' : 'live'}
+        badge={res} badgeWin={res === 'W'}
+        status={(
+          <div className="plf-status-row">
+            <div className="plf-qtr-dots">{Array.from({ length: nP }, (_, k) => <div key={k} className={`plf-qtr-dot${k < period - 1 || inPens ? ' plf-qd-done' : k === period - 1 ? ' plf-qd-active' : ''}`} />)}</div>
+            <div className="plf-clock-box"><span className="plf-qtr-lbl">{statusTxt}</span><span className="plf-clk-sep">·</span><span className="plf-clock-time">{inPens ? `${lastKick ? `${lastKick.my}–${lastKick.opp}` : '0–0'}` : clock.phase === 'pre' ? "0'" : beat?.lbl}</span></div>
+          </div>
+        )}
+        progress={inPens ? 1 : Math.max(0, i) / Math.max(1, story.beats.length - 1)}
+        evt={live ? (inPens ? lastKick?.text ?? 'The shootout' : lastGoal ? `${story.beats[lastGoal.b]?.lbl} GOAL · ${lastGoal.his ? N : lastGoal.who ?? (lastGoal.side === 'me' ? us.name : them.name)}` : null) : null}
+        post={post} postWin={res === 'D' ? null : res === 'W'} postScore={ftScore}
+      />
       {story.shootout && (inPens || ft) && (
         <div className="smd-pens" aria-label="Penalty shootout">
           <span className="smd-pens-h">PENALTIES</span>
@@ -229,7 +236,7 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
       </div>
       {!ft && (
         <div className="smd-ctrl">
-          <SpeedControl speed={speed} paused={paused} steps={SOCCER_SPEEDS} onSpeed={v => { keepSpeed(v); onSpeed(v) }} onPause={onPause} onSkip={() => setSkip(x => x + 1)} skipLabel={['Skip to', 'full time']} />
+          <SpeedSeg speed={speed} paused={paused} steps={SOCCER_SPEEDS} onSpeed={v => { keepSpeed(v); onSpeed(v) }} onPause={onPause} onSkip={() => setSkip(x => x + 1)} skipLabel={['Skip to', 'Full time']} />
         </div>
       )}
       {moment}
@@ -239,10 +246,10 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
       </div>
       <div className="smd-side">
       {ft && after}
-      <section className="sk-sec smd-feed-sec">
-        <h3 className="bap-sechead bap-sechead--sm smd-h">{ft ? 'The match' : 'Live'}</h3>
+      <section className="smd-feed-sec">
+        <h3 className="smd-h">{ft ? 'THE MATCH' : 'LIVE'}</h3>
         <ol className="smd-feed">{feedShown.filter(e => e.text).map((e, k) => <FeedRow key={`${e.b}-${e.kind}-${k}`} e={e} beats={story.beats} themHome={!m0.home && !m0.neutral} />)}</ol>
-        {!ft && feed.length > 7 && <button type="button" className="sk-textbtn smd-more" onClick={() => setAllFeed(a => !a)}>{allFeed ? 'Latest only' : `All ${feed.length} entries`}</button>}
+        {!ft && feed.length > 7 && <button type="button" className="smd-more" onClick={() => setAllFeed(a => !a)}>{allFeed ? 'Latest only' : `All ${feed.length} entries`}</button>}
       </section>
       </div>
       {box && <MatchBox m={m} story={story} item={item} us={us} them={them} N={N} logo={ctx.logo} onClose={() => setBox(false)} />}
@@ -259,10 +266,10 @@ function FullTime({ m, item, N, onBox, onNext, nextLabel, paused, autoNext, quic
       {item.tieLine && <p className="smd-ft-tie">{item.tieLine}</p>}
       {m.app ? <p className="smd-ft-line"><b>{N}</b>: {line || 'no goal'}{m.rating != null ? `, rated ${(Math.round(m.rating * 10) / 10).toFixed(1)}` : ''}{m.motm ? '. Player of the Match.' : '.'}</p> : null}
       <div className="smd-ft-btns">
-        <button type="button" className="bap-btn bap-btn--primary bap-btn--lg smd-next" onClick={onNext}>{nextLabel}</button>
-        <button type="button" className="bap-btn bap-btn--lg smd-ghost" onClick={onBox}>Box score</button>
+        <button type="button" className="simp-cta smd-next" onClick={onNext}>{nextLabel}</button>
+        <button type="button" className="smd-ghost" onClick={onBox}>Box score</button>
       </div>
-      {autoNext && <span className="bap-meter smd-timer" style={{ '--h': '4px' }} aria-hidden="true"><i style={{ '--v': Math.round(pct) }} /></span>}
+      {autoNext && <TimerBar pct={pct} />}
       {simAll}
     </div>
   )

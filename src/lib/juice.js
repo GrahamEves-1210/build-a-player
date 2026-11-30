@@ -851,7 +851,7 @@ export function victory({ big = false, of = null } = {}) {
 }
 
 // ── Wiring ───────────────────────────────────────────────────────────────────
-const TAP = '.dc-submit-btn, .dc-back-btn, .dc-lb-btn, .ag-btn, .ag-start, .ag-way, .ag-resume, .ag-online-btn, .ag-sport-btn, .sp-tab, .cp-seat, .ag-tab, .ag-play, .ag-pos, .ag-mode, .ag-mini, .ag-tile, .ag-chip, .ag-seg button, .ag-set, .ag-edge, .ag-icon-btn, .ag-row-btn, .ag-daily-banner, .ag-milestone, .ag-player-chip, .ag-round-btn, .spin-btn, .spin-respin-half, .spin-reset-circle, .attr-chip, .mtab, .cat-pill, .sim-btn, .rcf-cta, .rcf-share, .simp-cta, .simp-ghost, .mvp-continue, .tpm-tab, .bap-btn, .bap-iconbtn, .bap-seg > button, .auth-submit, .lb-main-seg-btn, .lb-tab, .lb-view-tab, .lb-metric-tab, .lb-pos-btn'
+const TAP = '.dc-submit-btn, .dc-back-btn, .dc-lb-btn, .ag-btn, .ag-start, .ag-way, .ag-resume, .ag-online-btn, .ag-sport-btn, .sp-tab, .cp-seat, .ag-tab, .ag-play, .ag-pos, .ag-mode, .ag-mini, .ag-tile, .ag-chip, .ag-seg button, .ag-set, .ag-edge, .ag-icon-btn, .ag-row-btn, .ag-daily-banner, .ag-milestone, .ag-player-chip, .ag-round-btn, .spin-btn, .spin-respin-half, .spin-reset-circle, .attr-chip, .mtab, .cat-pill, .sim-btn, .rcf-cta, .rcf-share, .simp-cta, .simp-ghost, .mvp-continue, .tpm-tab, .auth-submit, .lb-main-seg-btn, .lb-tab, .lb-view-tab, .lb-metric-tab, .lb-pos-btn'
 
 let ticking = null
 function startTicks() {
@@ -914,8 +914,7 @@ export function initJuice() {
     if (el.matches('.ag-btn, .sh-buy, .bst-buy, .bp-buy-btn, .ag-pro-cta')) { sfx('tap'); haptic('medium'); return }
     if (el.matches('.ag-edge')) { sfx('flip'); haptic('light'); return }
     // "Simulate Season" — the referee starts the game
-    // (the sim kit's start key says what it starts: Kick off / Tip off the season, marked data-whistle)
-    if ((el.matches('.simp-cta') && /simulate season/i.test(el.textContent)) || el.matches('[data-whistle]')) { sfx('whistle'); haptic('medium'); warmVictory(); return }
+    if (el.matches('.simp-cta') && /simulate season/i.test(el.textContent)) { sfx('whistle'); haptic('medium'); warmVictory(); return }
     sfx('tap'); haptic('light')
   }, { capture: true, passive: true })
 
@@ -937,14 +936,12 @@ export function initJuice() {
       }
       for (const n of m.addedNodes) {
         if (n.nodeType !== 1) continue
-        const YOU = '.mvp-winner-tag--you, .sk-award-win.is-his, .sk-award-tag.is-his'
-        const you = n.matches?.(YOU) ? n : n.querySelector?.(YOU)
+        const you = n.matches?.('.mvp-winner-tag--you') ? n : n.querySelector?.('.mvp-winner-tag--you')
         if (you && !seen.has(you)) { seen.add(you); setTimeout(() => celebrate(false), 150) }
-        const CHAMP = '.plf-champ-label, .sk-endcard.is-champ'
-        const champ = n.matches?.(CHAMP) ? n : n.querySelector?.(CHAMP)
+        const champ = n.matches?.('.plf-champ-label') ? n : n.querySelector?.('.plf-champ-label')
         if (champ && !seen.has(champ)) { seen.add(champ); setTimeout(() => celebrate(true), 250) }
         // the whoosh is for sheets sliding up; screens (and tabs inside them, like the Hall's) just tick
-        if (n.matches?.('.auth-overlay, .tpm-overlay, .sk-sheet-wrap, .bt-sheet-overlay, .cr-overlay')) sfx('pop')
+        if (n.matches?.('.auth-overlay, .tpm-overlay, .bt-sheet-overlay, .cr-overlay')) sfx('pop')
       }
     }
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true })
