@@ -7328,8 +7328,8 @@ html .ag-dock .ag-tab-icon.has-art .avb-lvl { right: -9px; bottom: -5px; min-wid
 html body .ag-dock { grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr !important; gap: 5px; padding: 7px 12px !important; background: #070a09 !important; }
 html body .ag-dock .ag-tab, html body .ag-dock .ag-play { height: 100%; min-width: 0; border-radius: 4px; background: #151b19; transform: skewX(-12deg); transition: background .15s ease; }
 html body .ag-dock .ag-tab > *, html body .ag-dock .ag-play > * { transform: skewX(12deg); }
-html body .ag-dock .ag-tab { gap: 2px; color: rgba(255,255,255,.55); }
-html body .ag-dock .ag-tab:not(.ag-tab--on) .ag-tab-icon { color: #fff; opacity: .55; }
+html body .ag-dock .ag-tab { gap: 2px; color: rgba(255,255,255,.72); }   /* (.55 read too faint: design wave 1, readability)
+html body .ag-dock .ag-tab:not(.ag-tab--on) .ag-tab-icon { color: #fff; opacity: .72; }
 html body .ag-dock .ag-tab-icon { height: 20px; }
 html body .ag-dock .ag-tab-icon svg { width: 19px; height: 19px; }
 html body .ag-dock .ag-tab-label { font-size: 14px; letter-spacing: 1.4px; }
