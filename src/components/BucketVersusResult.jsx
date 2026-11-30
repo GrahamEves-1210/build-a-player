@@ -55,6 +55,7 @@ function BuildCompact({ build, types, position = 'guard' }) {
             <QBAvatar
               photo={data?.photo ?? null}
               team={data?.team ?? null}
+              who={data ?? null}
               color={data?.teamColor ?? null}
               size={36}
               logoDir="/logos/nba/"
@@ -740,7 +741,7 @@ function CourtVisual({ play, myColor, oppColor, myName, oppName, possession, dis
                 ? `0 0 0 4px ${myColor}, 0 0 20px ${myColor}aa, 0 0 6px ${myColor}`
                 : `0 0 0 1px ${myColor}33`,
             }}>
-              <QBAvatar photo={mySlot?.photo ?? null} team={mySlot?.team ?? null}
+              <QBAvatar who={mySlot ?? null} photo={mySlot?.photo ?? null} team={mySlot?.team ?? null}
                 color={null} size={48} logoDir="/logos/nba/" faceCenter={mySlot?.faceCenter} />
             </div>
             <span className="bvr-pa-label" style={{ color: myColor }}>{(myName || 'ME').substring(0, 10)}</span>
@@ -754,7 +755,7 @@ function CourtVisual({ play, myColor, oppColor, myName, oppName, possession, dis
                 ? `0 0 0 4px ${oppColor}, 0 0 20px ${oppColor}aa, 0 0 6px ${oppColor}`
                 : `0 0 0 1px ${oppColor}33`,
             }}>
-              <QBAvatar photo={oppSlot?.photo ?? null} team={oppSlot?.team ?? null}
+              <QBAvatar who={oppSlot ?? null} photo={oppSlot?.photo ?? null} team={oppSlot?.team ?? null}
                 color={null} size={48} logoDir="/logos/nba/" faceCenter={oppSlot?.faceCenter} />
             </div>
             <span className="bvr-pa-label" style={{ color: oppColor }}>{(oppName || 'OPP').substring(0, 10)}</span>
@@ -1312,7 +1313,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
 
           <div className="bvr-board-team bvr-board-team--me">
             <div className="bvr-board-player">
-              <QBAvatar photo={myBestSlot?.photo ?? null} team={myBestSlot?.team ?? null}
+              <QBAvatar who={myBestSlot ?? null} photo={myBestSlot?.photo ?? null} team={myBestSlot?.team ?? null}
                 color={null} size={30} logoDir="/logos/nba/" faceCenter={myBestSlot?.faceCenter} />
               <span className="bvr-board-name" style={{ color: myColor }}>{myName}</span>
             </div>
@@ -1328,7 +1329,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
           <div className="bvr-board-team bvr-board-team--opp">
             <div className="bvr-board-player bvr-board-player--opp">
               <span className="bvr-board-name" style={{ color: oppColor }}>{oppName}</span>
-              <QBAvatar photo={oppBestSlot?.photo ?? null} team={oppBestSlot?.team ?? null}
+              <QBAvatar who={oppBestSlot ?? null} photo={oppBestSlot?.photo ?? null} team={oppBestSlot?.team ?? null}
                 color={null} size={30} logoDir="/logos/nba/" faceCenter={oppBestSlot?.faceCenter} />
             </div>
             <ScoreDigit
@@ -1401,6 +1402,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
                 {p.who && (
                   <QBAvatar
                     photo={p.who === 'me' ? myBestSlot?.photo ?? null : oppBestSlot?.photo ?? null}
+                    who={(p.who === 'me' ? myBestSlot : oppBestSlot) ?? null}
                     team={p.who === 'me' ? myBestSlot?.team ?? null  : oppBestSlot?.team ?? null}
                     color={null} size={24} logoDir="/logos/nba/"
                     faceCenter={p.who === 'me' ? myBestSlot?.faceCenter : oppBestSlot?.faceCenter}

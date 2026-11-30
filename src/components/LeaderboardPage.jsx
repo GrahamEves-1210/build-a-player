@@ -225,7 +225,7 @@ function BuildExpand({ build, types = TYPES, attrMap = ATTR }) {
         const teamColor = TEAM_COLOR[data.team]
         return (
           <div key={k} className="simp-attr-row simp-row-visible">
-            <QBAvatar photo={QB_PHOTO(data.qb)} team={data.team} color={teamColor} size={42} />
+            <QBAvatar photo={QB_PHOTO(data.qb)} team={data.team} color={teamColor} size={42} who={data} />
             <div className="simp-attr-info">
               <span className="simp-attr-name">{meta?.label || k}</span>
               <span className="simp-attr-qb">{data.qb}</span>

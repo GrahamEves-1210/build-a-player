@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { photoOr } from '../../lib/noPhoto'
 import { valToGrade } from '../../utils/simulation'
 import { gradeColor } from '../RatingsTable'
 import { IconClose } from '../app/icons'
@@ -58,7 +59,7 @@ export default function CFBOffseason({ career: c, onCareer, who, pos, school, cl
               const cost = M ? M.upgradeCost(ch.val, c, t) : 1
               return (
                 <button type="button" key={t} className={`cr-trait${can ? ' can-up' : ''}`} onClick={() => tap(t)} aria-label={`${attr?.[t]?.label ?? t}, ${valToGrade(val(t))}${can ? ', raise it' : ''}`}>
-                  <span className="cr-trait-av">{ch.photo ? <img src={ch.photo} alt="" /> : null}</span>
+                  <span className="cr-trait-av">{photoOr(ch.photo, ch, 'cfb') ? <img src={photoOr(ch.photo, ch, 'cfb')} alt="" /> : null}</span>
                   <span className="cr-trait-txt"><b>{(attr?.[t]?.label ?? t).replace('/', '/​')}</b><small>{nick(ch.qbFull) || '—'}{ch.upgraded ? ` +${ch.upgraded}` : ''}</small>{maxed ? <em className="cr-trait-max">MAXED</em> : null}</span>
                   <span className="cr-trait-g" style={{ background: gradeColor(val(t)) }}>{valToGrade(val(t))}{can && cost > 1 ? ` · ${cost} PTS` : ''}</span>
                 </button>

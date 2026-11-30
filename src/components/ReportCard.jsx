@@ -98,7 +98,7 @@ function BuildSlot({ type, data, attrMap = ATTR, logoDir = '/logos/' }) {
 
   return (
     <div className={`simp-attr-row simp-row-visible sl-${type}`}>
-      <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir={logoDir} />
+      <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir={logoDir} />
       <div className="simp-attr-info">
         <span className="simp-attr-name">{meta.label}</span>
         <span className="simp-attr-qb">{data.qbFull}{data.role ? <small className="simp-attr-role"> · {data.role}</small> : null}</span>

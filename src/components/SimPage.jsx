@@ -74,7 +74,7 @@ function WRDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       name: w.name, ovr: w.ovr, isUser: false,
       photo: nflHeadshot(HEADSHOTS[w.name]),
       teamColor: TEAMS.find(t => t.short === w.team)?.color,
-      teamShort: w.team,
+      teamShort: w.team, number: w.number,
     })),
     { name: userName, ovr: userOVR, isUser: true, photo: build['awareness']?.photo ?? null, teamColor: team.color, teamShort: team.short },
   ].sort((a, b) => b.ovr - a.ovr || (a.isUser ? 1 : -1))
@@ -88,7 +88,7 @@ function WRDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{labels[i]}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -111,7 +111,7 @@ function TEDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       name: te.name, ovr: te.ovr, isUser: false,
       photo: nflHeadshot(HEADSHOTS[te.name]),
       teamColor: TEAMS.find(t => t.short === te.team)?.color,
-      teamShort: te.team,
+      teamShort: te.team, number: te.number,
     })),
     { name: userName, ovr: userOVR, isUser: true, photo: build['awareness']?.photo ?? null, teamColor: team.color, teamShort: team.short },
   ].sort((a, b) => b.ovr - a.ovr || (a.isUser ? 1 : -1))
@@ -125,7 +125,7 @@ function TEDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{labels[i]}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -149,7 +149,7 @@ function RBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       name: rb.name, ovr: rb.ovr, isUser: false,
       photo: nflHeadshot(HEADSHOTS[rb.name]),
       teamColor: TEAMS.find(t => t.short === rb.team)?.color ?? team.color,
-      teamShort: rb.team,
+      teamShort: rb.team, number: rb.number,
     })),
     { name: userName, ovr: userOVR, isUser: true, photo: null, teamColor: team.color, teamShort: team.short },
   ].sort((a, b) => b.ovr - a.ovr || (a.isUser ? 1 : -1))
@@ -163,7 +163,7 @@ function RBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{labels[i]}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -191,7 +191,7 @@ function DBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
     name: d.name, ovr: d.ovr, isUser: false,
     photo: nflHeadshot(HEADSHOTS[d.name]),
     teamColor: TEAMS.find(t => t.short === d.team)?.color ?? team.color,
-    teamShort: d.team,
+    teamShort: d.team, number: d.number,
   })
   const userRow = { name: userName, ovr: userOVR, isUser: true, photo: userPhoto, teamColor: team.color, teamShort: team.short }
 
@@ -218,7 +218,7 @@ function DBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{row.label}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -241,7 +241,7 @@ function DLDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
     name: d.name, ovr: d.ovr, isUser: false,
     photo: nflHeadshot(d.headshot ?? HEADSHOTS[d.name]),
     teamColor: TEAMS.find(t => t.short === d.team)?.color ?? team.color,
-    teamShort: d.team,
+    teamShort: d.team, number: d.number,
   })
   const pool = isAllTime ? DL_LEGENDS : DLS
   const group = (subpos, labels) => {
@@ -259,7 +259,7 @@ function DLDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{row.label}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -279,7 +279,7 @@ function LBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       name: d.name, ovr: d.ovr, isUser: false,
       photo: nflHeadshot(d.headshot ?? HEADSHOTS[d.name]),
       teamColor: TEAMS.find(t => t.short === d.team)?.color ?? team.color,
-      teamShort: d.team,
+      teamShort: d.team, number: d.number,
     }))
   const labels = ['MIKE', 'WILL', 'SAM']
   const rows = [...real, userRow].sort((x, y) => y.ovr - x.ovr || (x.isUser ? 1 : -1)).map((row, i) => ({ ...row, label: labels[i] }))
@@ -289,7 +289,7 @@ function LBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{row.label}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -302,7 +302,7 @@ function LBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
 function KDepthChart({ team, build, types, isAllTime = false, userName = 'Guest' }) {
   const userPhoto = types.map(t => build[t]?.photo).find(p => p) ?? null
   const real = (isAllTime ? K_LEGENDS : KS).filter(d => d.team === team.short).sort((x, y) => y.ovr - x.ovr).slice(0, 1)
-    .map(d => ({ name: d.name, ovr: d.ovr, isUser: false, photo: nflHeadshot(d.headshot ?? HEADSHOTS[d.name]), teamColor: team.color, teamShort: d.team }))
+    .map(d => ({ name: d.name, ovr: d.ovr, isUser: false, photo: nflHeadshot(d.headshot ?? HEADSHOTS[d.name]), teamColor: team.color, teamShort: d.team, number: d.number }))
   const rows = [{ name: userName, ovr: calcOVRK(build, types), isUser: true, photo: userPhoto, teamColor: team.color, teamShort: team.short }, ...real].map((row, i) => ({ ...row, label: `K${i + 1}` }))
   return (
     <div className="wr-depth-chart">
@@ -310,7 +310,7 @@ function KDepthChart({ team, build, types, isAllTime = false, userName = 'Guest'
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{row.label}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -360,7 +360,7 @@ function OLDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       label: spot, name: o.name, ovr: o.ovr, isUser: false,
       photo: nflHeadshot(o.headshot ?? HEADSHOTS[o.name]),
       teamColor: o.color ?? team.color,
-      teamShort: o.team,
+      teamShort: o.team, number: o.number,
     } : null
   }).filter(Boolean)
 
@@ -370,7 +370,7 @@ function OLDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
       {rows.map((row, i) => (
         <div key={i} className={`wr-dc-row${row.isUser ? ' wr-dc-row--you' : ''}`}>
           <span className="wr-dc-pos">{row.label}</span>
-          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} />
+          <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={28} who={row.isUser ? null : row} />
           <span className="wr-dc-name">{row.name}</span>
           <span className="wr-dc-ovr">{row.ovr}</span>
         </div>
@@ -504,7 +504,7 @@ function ScreenBuild({ result, build, types, onNext, isRB, isWR, isTE, isDB, isD
               key={key}
               className={`simp-attr-row${i < rowsVisible ? ' simp-row-visible' : ''}`}
             >
-              <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={46} />
+              <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={46} />
               <div className="simp-attr-info">
                 <span className="simp-attr-name">{label}</span>
                 <span className="simp-attr-qb">{data.qbFull}</span>
@@ -891,7 +891,7 @@ function NflGoatCard({ rank, entry, isPlayer, team, userName }) {
     <div className={`goat-card${isPlayer ? ' goat-card--you' : ''}${isGoat ? ' goat-card--rank1' : ''}`} style={{ '--accent': isPlayer ? '#e8a820' : (color ?? 'rgba(255,255,255,0.15)') }}>
       {isGoat && <span className="goat-card-watermark" aria-hidden="true">G.O.A.T.</span>}
       <span className="goat-card-rank">{rank}</span>
-      <QBAvatar photo={photo} team={short} color={color} size={isPlayer ? 56 : 44} />
+      <QBAvatar photo={photo} team={short} color={color} size={isPlayer ? 56 : 44} who={isPlayer ? null : entry} />
       <div className="goat-card-info">
         <span className="goat-card-name">{isPlayer ? userName : (entry?.name ?? '—')}</span>
         {short && <span className="goat-card-team">{short}{!isPlayer && entry?.years ? ` · ${entry.years}` : ''}</span>}
@@ -958,7 +958,7 @@ function ScreenGOAT({ kind, result, wonAward, onNext, adsDisabled = false, userN
       {phase === 'ticker' && (
         <div className="goat-ticker" onClick={() => { setPhase('revealed'); setListIn(true) }}>
           <div className="goat-ticker-rank">#{Math.min(tick, GOAT_N)}</div>
-          <QBAvatar photo={tickEntry ? nflHeadshot(tickEntry.headshot ?? HEADSHOTS[tickEntry.name]) : null} team={tickEntry?.team} color={NFL_TEAM[tickEntry?.team]?.color} size={120} />
+          <QBAvatar photo={tickEntry ? nflHeadshot(tickEntry.headshot ?? HEADSHOTS[tickEntry.name]) : null} team={tickEntry?.team} color={NFL_TEAM[tickEntry?.team]?.color} size={120} who={tickEntry} />
           <div className="goat-ticker-name">{tickEntry?.name ?? '…'}</div>
           <div className="goat-ticker-team">{tickEntry?.team ?? ''}</div>
         </div>
@@ -1321,7 +1321,7 @@ function ScreenFinal({ result, build, types, onReset, onBack, adsDisabled = fals
             {buildRows(build, types, isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : ATTR, isSalaryMode && !isRB && !isWR && !isTE && !isDB && !isDL && !isLB && !isOL).map(({ key, label, data, val }) => {
               return (
                 <div key={key} className="simp-attr-row simp-row-visible">
-                  <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={36} />
+                  <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={36} />
                   <div className="simp-attr-info">
                     <span className="simp-attr-name">{label}</span>
                     <span className="simp-attr-qb">{data.qbFull}</span>

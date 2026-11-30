@@ -23,11 +23,33 @@ const LOGO = /\/logos\/(?:(nba|cfb|cbb|mlb|soccer)\/)?(?:dark\/|light\/|sm\/)?(c
 const LOGO_LEAGUES = { '': ['nfl'], nba: ['nba'], cfb: ['cfb', 'cbb'], cbb: ['cbb', 'cfb'], mlb: ['mlb'], soccer: ['soc', 'nat'], nations: ['nat', 'soc'] }
 
 const colorsOf = (lg, team) => INDEX.teams[lg]?.[team] ?? null
+// a man with no photo (lib/noPhoto.js): his league, team, number, position and his record's colours, from the key
+const XKEY = /^x\/(nfl|nba|cfb|cbb)\/([A-Za-z0-9]{1,6})\/(\d{0,2})(?:\/([A-Z]{0,4}))?(?:\/([0-9a-f]{6})-([0-9a-f]{6}))?$/i
+// (or by his name, x/<league>/@/<name>, where the screen has only that: data/jersey-index.json's x, the men with no
+// photo by league and name, from scripts/build-jersey-index.mjs; a name it doesn't know gets a plain jersey)
+const XNAME = /^x\/(nfl|nba|cfb|cbb)\/@\/(.+)$/i
+export function xRow(key, teamAs = null) {
+  let m = XKEY.exec(String(key ?? ''))
+  const nm = !m && XNAME.exec(String(key ?? ''))
+  if (nm) {
+    let name = nm[2]
+    try { name = decodeURIComponent(name) } catch {}
+    const lg = nm[1].toLowerCase(), row = (teamAs && INDEX.x?.[lg + '|' + name + '|' + teamAs]) || INDEX.x?.[lg + '|' + name]
+    const [, t = '', num = '', pos = '', cc = ''] = row ? row.split('|') : []
+    m = [null, lg, teamAs && colorsOf(lg, teamAs) ? teamAs : t || teamAs || 'FA', num, pos, ...(cc ? cc.split('-') : [])]
+  }
+  if (!m) return null
+  const [, lg0, t, num, pos = '', c1, c2] = m, lg = lg0.toLowerCase()
+  // (the league's own kit table first; a college the table lacks wears his record's colours)
+  const team = colorsOf(lg, t) ? t : colorsOf(lg, t.toUpperCase()) ? t.toUpperCase() : t
+  const colors = colorsOf(lg, team) ?? (c1 ? ['#' + c1, '#' + c2] : null)
+  return { league: lg, team: colors ? team : '', colors, number: numberFor(key, pos, num, lg), pos }
+}
 
 export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
-  // a man with no photo (a legend the board shows by his team): x/<league>/<TEAM>/<number>, his team's jersey
-  const nm = /^x\/(nfl|nba)\/([A-Za-z0-9]{2,4})\/(\d{0,2})$/.exec(key)
-  if (nm) { const [, lg, team, num] = nm; return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team.toUpperCase()), number: numberFor(key, '', num, lg), variant })) }
+  // a man with no photo (lib/noPhoto.js): x/<league>/<TEAM>/<number>[/<POS>][/<c1>-<c2>], his team's jersey
+  const x = xRow(key, teamAs)
+  if (x) return svgUri(jerseySvg({ ...x, variant }))
   const row = INDEX.p[key]
   if (!row) { const lg = folderHint === 'nba' || /^cbb_/.test(key) ? 'nba' : 'nfl'; return svgUri(jerseySvg({ league: lg, number: numberFor(key, '', '', lg), variant })) }
   const [lg, team0, number, pos, rank] = row.split('|')
@@ -42,7 +64,8 @@ export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
 export function appTile(src) {
   const m = HEADSHOT.exec(String(src ?? ''))
   if (!m) return null
-  const key = m[1].replace(/^.*?public\/headshots\//, ''), row = INDEX.p[key]
+  const key = m[1].replace(/^.*?public\/headshots\//, ''), row = INDEX.p[key], x = xRow(key)
+  if (x) { const kit = kitOf(x.league, x.team, x.colors); return { bg: kit.body, fg: kit.num, line: kit.line ?? null, text: x.number } }
   const [lg, team, number, pos] = row ? row.split('|') : [key.split('/')[0] === 'nba' || /^cbb_/.test(key) ? 'nba' : 'nfl', '', '', '']
   const kit = kitOf(lg, team, colorsOf(lg, team))
   return { bg: kit.body, fg: kit.num, line: kit.line ?? null, text: numberFor(key, pos, number, lg) }
@@ -54,12 +77,12 @@ const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, tea
 // the build figure's red attribute cards: the die-cut jersey on its own (owner 11-29: "I like A"; before, the art from
 // before the redesign, lib/jerseyArtClassic.js), its slot-card drawing at the card's 40px
 const CLASSIC = '.cz-card'
-const classicArt = key => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare'))
+const classicArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') ? teamAs : null))
 // where the jersey breaks out of its box (owner 11-19: "these don't need to be bound to anything"): drawn bare, no
 // tile, and the screen's own CSS (app-game.css, App art) sets it loose: angled behind the spin card's name, over a
 // row's edge, fanned on Home's pool cards, cut off by a Franchise slab, standing on the depth chart's field
 const BARE = '.sc-card .sc-card-headshot, .qb-reveal-hero, .simp-attr-row .qb-avatar, .cr-trait-av, .crl-man .crl-face, .ag-mode-faces, .fk-l3-slab, .crl-face--sm'
-const bareArt = key => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare'))   // (a coach stays his team's mark)
+const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') ? teamAs : null))   // (a coach stays his team's mark)
 let nativeSet = null
 
 export function teamArt(folder, team) {
@@ -177,7 +200,7 @@ function swapAlt(img) {
   // (a photo standing in front of his team's logo first: the badge with his jersey over it, owner 11-29)
   const under = logoUnder(img), duo = under && duoArt(img.__artKey, img.__artTeam)
   const alt = duo ? null : img.closest(CLASSIC) ? classicArt : img.closest(BARE) ? bareArt : null
-  const out = duo || alt?.(img.__artKey)
+  const out = duo || alt?.(img.__artKey, img.__artTeam)
   img.__classic = true
   if (duo) { nativeSet.call(under, 'data-art-under', ''); nativeSet.call(img, 'data-art-duo', '') }
   if (out) { nativeSet.call(img, 'src', out); if (alt === bareArt) nativeSet.call(img, 'data-art-bare', '') }
@@ -206,9 +229,9 @@ function logoUnder(img) {
   return null
 }
 const duoArt = (key, teamAs) => {
-  // (a man with no photo, x/<league>/<TEAM>/<number>: his team's jersey with his number)
-  const nm = /^x\/(nfl|nba)\/([A-Za-z0-9]{2,4})\/(\d{0,2})$/.exec(key)
-  if (nm) { const [, lg, t, num] = nm, team = t.toUpperCase(); return colorsOf(lg, team) ? svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, '', num, lg), variant: 'duo' })) : null }
+  // (a man with no photo, x/<league>/<TEAM>/<number>…: his team's jersey with his number)
+  const x = xRow(key, teamAs)
+  if (x) return x.colors ? svgUri(jerseySvg({ ...x, variant: 'duo' })) : null
   const row = INDEX.p[key]
   if (!row) return null
   const [lg, team0, number, pos] = row.split('|')

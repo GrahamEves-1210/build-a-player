@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { noPhotoName } from '../../lib/noPhoto'
 import { IconClose } from '../app/icons'
 import { NameTag } from '../app/NameTag'
 import { SeasonRewards } from '../app/AppSeason'
@@ -475,7 +476,7 @@ function BuildRows({ rows, small = false, visible = rows.length }) {
     <div className={`simp-attr-table${small ? ' simp-attr-table-sm' : ''}`}>
       {rows.map(({ key, label, data, val }, i) => (
         <div key={key} className={`simp-attr-row${i < visible ? ' simp-row-visible' : ''}`}>
-          <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={small ? 36 : 46} />
+          <QBAvatar who={data} league="nba" photo={data.photo} team={data.team} color={data.teamColor} size={small ? 36 : 46} />
           <div className="simp-attr-info"><span className="simp-attr-name">{label}</span><span className="simp-attr-qb">{data.qbFull}</span></div>
           <span className="simp-grade-circle" style={{ background: gradeColor(val), color: '#07120a' }}>{valToGrade(val)}</span>
         </div>
@@ -763,7 +764,7 @@ function Wooden({ h, v, userName, userYear, photoOf, live, onDone }) {
         {rows.map((f, i) => (
           <li key={`${f.name}|${f.team}`} className={`${f.isUser ? 'is-me' : ''}${phase === 2 && isWinner(f) ? ' is-win' : ''}`}>
             {phase === 2 && <span className="cfbh-place">{i + 1}</span>}
-            <Face short={f.team} photo={f.isUser ? null : photoOf?.(f.name, f.team)} color={v.T(f.team).color} />
+            <Face short={f.team} photo={f.isUser ? null : photoOf?.(f.name, f.team) ?? noPhotoName(f.name, 'cbb', f.team)} color={v.T(f.team).color} />
             <span className="cfbh-who">
               <b>{f.isUser ? <NameTag name={userName} self /> : f.name}</b>
               <small><Logo short={f.team} size={16} />{f.pos} · {v.school(f.team)}{cls(f) ? ` · ${cls(f)}` : ''}</small>

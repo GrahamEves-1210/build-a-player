@@ -14,6 +14,7 @@ import { IS_APP } from '../lib/platform'
 import { LOW_POWER, sampleFrames } from '../lib/lowPower'
 import { watchFor, REWARDED_ON, rewardedReady } from '../lib/rewardedAd'
 import { spectrumColor } from '../lib/gradeColors'
+import { photoOr } from '../lib/noPhoto'
 
 function fmtHeight(inches) {
   return `${Math.floor(inches / 12)}'${inches % 12}"`
@@ -394,9 +395,11 @@ export function SlotReel({ label, items, spinning, idle, locked, getDisplay, get
 }
 
 // ─── Chip ────────────────────────────────────────────────────────────────────
-function Chip({ type, spin = null, sandbox = false, meta, val, selectedQB, draggingType, onChipTap, onDragStart, onDragEnd, setDraggingType, hideGrades, headshotsMap, headshotsDir, isBucket, isWR, headshotFallback = () => null }) {
+function Chip({ type, spin = null, sandbox = false, meta, val, selectedQB, draggingType, onChipTap, onDragStart, onDragEnd, setDraggingType, hideGrades, headshotsMap, headshotsDir, isBucket, isWR, headshotFallback = () => null, artLeague = 'nfl' }) {
   const hsKey = selectedQB.headshot ?? headshotsMap[selectedQB.name]   // (a player whose name's key is somebody else's carries his own)
   const photo = hsKey ? `${headshotsDir}${hsKey}.webp` : headshotFallback(selectedQB.skin)
+  // (the picture drawn: in the app a man with no photo wears his jersey, lib/noPhoto.js; the build keeps photo)
+  const pic = photoOr(photo, selectedQB, artLeague)
   const chipData = {
     type, val,
     qb: selectedQB.short, qbFull: selectedQB.name,
@@ -449,7 +452,7 @@ function Chip({ type, spin = null, sandbox = false, meta, val, selectedQB, dragg
         e.dataTransfer.setData('text/plain', type)
         const ghost = document.createElement('div')
         ghost.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:150px;border-radius:5px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,0.55);pointer-events:none;font-family:Outfit,sans-serif;'
-        ghost.innerHTML = `<div style="display:flex;align-items:stretch;background:#fff;">${photo ? `<img src="${photo}" style="width:42px;height:42px;object-fit:cover;object-position:top center;flex-shrink:0;display:block;" />` : ''}<span style="font-size:11px;font-weight:900;color:#e8192c;text-transform:uppercase;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;display:flex;align-items:center;padding:0 7px;line-height:1.2;">${selectedQB.name}</span></div>`
+        ghost.innerHTML = `<div style="display:flex;align-items:stretch;background:#fff;">${pic ? `<img src="${pic}" style="width:42px;height:42px;object-fit:cover;object-position:top center;flex-shrink:0;display:block;" />` : ''}<span style="font-size:11px;font-weight:900;color:#e8192c;text-transform:uppercase;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;display:flex;align-items:center;padding:0 7px;line-height:1.2;">${selectedQB.name}</span></div>`
         // (the photo goes in through setAttribute, so the app's jersey art can take its place: lib/appArt.js)
         ghost.querySelectorAll('img').forEach(im => im.setAttribute('src', im.getAttribute('src')))
         document.body.appendChild(ghost)
@@ -459,7 +462,7 @@ function Chip({ type, spin = null, sandbox = false, meta, val, selectedQB, dragg
       }}
       onDragEnd={onDragEnd}
     >
-      {photo && <img src={photo} alt="" className="chip-photo" />}
+      {pic && <img src={pic} alt="" className="chip-photo" />}
       <div className="chip-text">
         <span ref={nameRef} className={`chip-name${meta.label.length > 14 ? ' is-long' : ''}`}>{meta.label.replace('/', '/​')}</span>
         <span className="chip-qb">{selectedQB.name}</span>
@@ -493,11 +496,13 @@ export function setGradesHidden(v) {
   window.dispatchEvent(new CustomEvent('bap:grades', { detail: !!v }))
 }
 // ─── SpinScreen ──────────────────────────────────────────────────────────────
-export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, activeCategory, resetKey, onChipTap, types = TYPES, isLite = false, qbPool = QBS, savedResult = null, onSaveResult, onPhaseChange, gameKey, onReset, adsDisabled = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isAllTime = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', getPlayerSub = null, teamLabel = 'TEAM', getTeamSub = null, getTeamDisplay = null, isVersusMode = false, attrMap = ATTR, categoriesData = CATEGORIES, teamsPool = TEAMS, logoDir = '/logos/', playerLabel, headshotsMap = HEADSHOTS, headshotsDir = `${HEADSHOT_BASE}/`, hideTeamResult = false, headshotFallback = () => null, seedPlan: seedPlanProp = null, cardMeta = null, paused = false, gradesHidden = false, startersOnly = false, oneTeam = false, group = null }) {
+export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, activeCategory, resetKey, onChipTap, types = TYPES, isLite = false, qbPool = QBS, savedResult = null, onSaveResult, onPhaseChange, gameKey, onReset, adsDisabled = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isAllTime = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', getPlayerSub = null, teamLabel = 'TEAM', getTeamSub = null, getTeamDisplay = null, isVersusMode = false, attrMap = ATTR, categoriesData = CATEGORIES, teamsPool = TEAMS, logoDir = '/logos/', playerLabel, headshotsMap = HEADSHOTS, headshotsDir = `${HEADSHOT_BASE}/`, hideTeamResult = false, headshotFallback = () => null, seedPlan: seedPlanProp = null, cardMeta = null, paused = false, gradesHidden = false, startersOnly = false, oneTeam = false, group = null, artLeague: artLeagueProp = null }) {
   // group (College Football): the first wheel deals a group of teams, not a team ({ key: the player's
   // field it matches, display: a row's look, logo: its logo, respin: the respin button's word }).
   // Without it the first wheel is teams, as always
   const teamOf = q => (group ? q[group.key] : q.team)
+  // the league whose jersey the app draws for a man with no photo (lib/noPhoto.js)
+  const artLeague = artLeagueProp ?? (isBucket ? 'nba' : 'nfl')
   // Sandbox's Starters Only: one wheel of the pool's starters, no team spin, no respins. Never on a
   // seeded plan (the Daily, a Compete pool, Blacktop) or a live game, whatever the page hands in
   const oneWheel = startersOnly && !seedPlanProp && !isVersusMode
@@ -963,7 +968,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
             <div className="qb-reveal-card" style={{ '--qb-color': selectedQB.color, '--qb-color2': SPORT_LINE[isBucket ? 'bucket' : isSoccer ? 'soccer' : isBaseball ? 'baseball' : 'nfl'], '--qb-bg': SPORT_PANEL[isBucket ? 'bucket' : isSoccer ? 'soccer' : isBaseball ? 'baseball' : 'nfl'] }}>
               <div className="qb-reveal-hero">
                 <QBAvatar
-                  photo={(selectedQB.headshot ?? headshotsMap[selectedQB.name]) ? `${headshotsDir}${selectedQB.headshot ?? headshotsMap[selectedQB.name]}.webp` : headshotFallback(selectedQB.skin)}
+                  photo={photoOr((selectedQB.headshot ?? headshotsMap[selectedQB.name]) ? `${headshotsDir}${selectedQB.headshot ?? headshotsMap[selectedQB.name]}.webp` : headshotFallback(selectedQB.skin), selectedQB, artLeague)}
                   team={selectedQB.team}
                   color={selectedQB.color}
                   size={56}
@@ -993,7 +998,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
                   ? types.filter(t => !build[t] && gives(t)).map(t => {
                       const meta = attrMap[t]
                       const val  = selectedQB.attrs[t]
-                      return <Chip key={t} spin={chipSpin} sandbox={oneWheel} type={t} meta={meta} val={val} selectedQB={selectedQB} draggingType={draggingType} onChipTap={onChipTap} onDragStart={onDragStart} onDragEnd={onDragEnd} setDraggingType={setDraggingType} hideGrades={forceHide || hideGrades} headshotsMap={headshotsMap} headshotsDir={headshotsDir} isBucket={isBucket} isWR={isWR} headshotFallback={headshotFallback} />
+                      return <Chip artLeague={artLeague} key={t} spin={chipSpin} sandbox={oneWheel} type={t} meta={meta} val={val} selectedQB={selectedQB} draggingType={draggingType} onChipTap={onChipTap} onDragStart={onDragStart} onDragEnd={onDragEnd} setDraggingType={setDraggingType} hideGrades={forceHide || hideGrades} headshotsMap={headshotsMap} headshotsDir={headshotsDir} isBucket={isBucket} isWR={isWR} headshotFallback={headshotFallback} />
                     })
                   : visibleCategories.map((cat, catIdx) => {
                       const available = cat.types.filter(type => types.includes(type) && !build[type] && gives(type))
@@ -1008,7 +1013,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
                           {available.map(type => {
                             const meta = attrMap[type]
                             const val  = selectedQB.attrs[type]
-                            return <Chip key={type} spin={chipSpin} sandbox={oneWheel} type={type} meta={meta} val={val} selectedQB={selectedQB} draggingType={draggingType} onChipTap={onChipTap} onDragStart={onDragStart} onDragEnd={onDragEnd} setDraggingType={setDraggingType} hideGrades={forceHide || hideGrades} headshotsMap={headshotsMap} headshotsDir={headshotsDir} isBucket={isBucket} isWR={isWR} headshotFallback={headshotFallback} />
+                            return <Chip artLeague={artLeague} key={type} spin={chipSpin} sandbox={oneWheel} type={type} meta={meta} val={val} selectedQB={selectedQB} draggingType={draggingType} onChipTap={onChipTap} onDragStart={onDragStart} onDragEnd={onDragEnd} setDraggingType={setDraggingType} hideGrades={forceHide || hideGrades} headshotsMap={headshotsMap} headshotsDir={headshotsDir} isBucket={isBucket} isWR={isWR} headshotFallback={headshotFallback} />
                           })}
                         </div>
                       )

@@ -76,7 +76,7 @@ export default function SharedBuildPage({ build, types, onPlay, attrMap = null, 
                 key={t}
                 className={`simp-attr-row${i < rowsVisible ? ' simp-row-visible' : ''}`}
               >
-                <QBAvatar photo={data.photo} team={data.team} color={data.teamColor} size={46} logoDir={logoDir} />
+                <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={46} logoDir={logoDir} />
                 <div className="simp-attr-info">
                   <span className="simp-attr-name">{meta.label}</span>
                   <span className="simp-attr-qb">{data.qbFull}</span>

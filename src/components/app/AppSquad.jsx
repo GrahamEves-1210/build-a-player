@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { noPhotoName } from '../../lib/noPhoto'
 import { SkRows } from './Skeleton'
 import { createPortal } from 'react-dom'
 import { POSITIONS, POS_LABEL, POS_NAME, SPOTS, SOCCER_SHAPES, spotsFor, bySpot, countOf, canAdd, spotsOf, nextToBuild, newSquad, addSlots, dropSlot, isFull, fullSize, afterBuilding } from '../../lib/squad'
@@ -221,7 +222,7 @@ function DepthChart({ squad, owner }) {
                 const s = p.s ? squad.slots.find(x => x.id === p.s) : null
                 return s
                   ? <span key={p.k} className="sq-chip is-mine"><Face src={faceOf(s.build)} name={POS_LABEL[pos]} mine size={30} /><b>{nameOf(pos, s.build)}</b><small>{roleOf(p, roster)} · {p.o} · {owner}</small></span>
-                  : <span key={p.k} className="sq-chip"><Face src={photo[p.n]} name={p.n} size={30} /><b>{lastName(p.n)}</b><small>{roleOf(p, roster)} · {p.o}</small></span>
+                  : <span key={p.k} className="sq-chip"><Face src={photo[p.n] ?? noPhotoName(p.n, 'nfl')} name={p.n} size={30} /><b>{lastName(p.n)}</b><small>{roleOf(p, roster)} · {p.o}</small></span>
               })}
               {backs.length > 0 && <span className="sq-depth-sub">{backs.map(p => `${lastName(p.n)} ${roleOf(p, roster)}`).join(' · ')}</span>}
               {sits.length > 0 && <span className="sq-bench">To the bench: {sits.map(p => lastName(p.name)).join(', ')}</span>}
@@ -309,7 +310,7 @@ function LineupBoard({ squad, setSquad, owner }) {
                 <button className="sq-spot-me" onDragStart={e => e.preventDefault()} onPointerDown={e => down(e, s, i)} onPointerMove={over} onPointerUp={up} onPointerCancel={() => setDrag(null)} aria-label={`Move ${nameOf(s.pos, s.build)}`}>
                   <Face src={faceOf(s.build)} name={POS_LABEL[s.pos]} mine size={52} />
                 </button>
-              ) : <Face src={x?.real?.photo} name={x?.real?.name} size={52} />}
+              ) : <Face src={x?.real ? x.real.photo ?? noPhotoName(x.real.name, 'nba') : null} name={x?.real?.name} size={52} />}
               <span className="sq-spot-lbl">{sp.label}</span>
               <b className="sq-spot-name">{mine ? nameOf(s.pos, s.build) : x?.real ? lastName(x.real.name) : 'Open'}</b>
               <small className="sq-spot-ovr">{mine ? `${ovrOf(s.pos, s.build)} · ${owner}` : x?.real ? `${x.real.ovr} · ${mins[x.real.key ?? `r:${x.real.name}`] ?? 0} MIN` : ''}</small>
@@ -326,7 +327,7 @@ function LineupBoard({ squad, setSquad, owner }) {
         <div className="sq-depth-grp sq-benchrow">
           <span className="sq-depth-pos">BN</span>
           <div className="sq-depth-list">
-            {bench.map((p, i) => <span key={p.key ?? p.name} className="sq-chip"><Face src={p.photo} name={p.name} size={30} /><b>{lastName(p.name)}</b><small>BN{i + 1} · {p.ovr} · {mins[p.key ?? `r:${p.name}`] ?? 0} MIN</small></span>)}
+            {bench.map((p, i) => <span key={p.key ?? p.name} className="sq-chip"><Face src={p.photo ?? noPhotoName(p.name, 'nba')} name={p.name} size={30} /><b>{lastName(p.name)}</b><small>BN{i + 1} · {p.ovr} · {mins[p.key ?? `r:${p.name}`] ?? 0} MIN</small></span>)}
           </div>
         </div>
       )}

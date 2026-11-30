@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { noPhoto } from '../../lib/noPhoto'
 import { XpIco } from './GainIcons'
 import { useProgress, getProgress, cardKey, rarityRank, RARITIES, claimSet, setReward, noteSetsReady } from '../../lib/progress'
 import { HEADSHOT_BASE, nflHeadshot } from '../../utils/simulation'
@@ -175,7 +176,8 @@ function buildSets(cards, data, sport) {
 
 function Card({ c, data, color, i, small = false }) {
   const { player, rank, owned, count, pos, mode } = c
-  const photo = data.photo(player.name, player) ?? generic(player.skin)
+  // (no photo: the app draws his jersey, lib/noPhoto.js; the website the generic head)
+  const photo = data.photo(player.name, player) ?? (c.sport === 'nfl' || c.sport === 'bucket' ? noPhoto(player, c.sport === 'bucket' ? 'nba' : 'nfl') : null) ?? generic(player.skin)
   // his own card: his team's colors, its logo, his number behind him
   const team = (data.teamBy ??= new Map(data.teams.map(t => [t.short, t]))).get(player.team)
   const c1 = player.color || team?.color || color || '#2a3038', c2 = player.color2 || team?.color2 || '#000000'
