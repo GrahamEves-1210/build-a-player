@@ -39,7 +39,7 @@ export const DOCK_UNITS = [OOP('corner_ad_video'), OOP('left_rail'), OOP('bottom
 export const HOME_UNITS = DOCK_UNITS
 // pages that run the bottom rail alone (owner 11-30): the season sims, Salary Cap, Depth Chart
 export const RAIL_ONLY = [OOP('bottom_rail')]
-export const RAIL_ONLY_PATH = /\/(simulate|salary|depth-chart)(\/|$)/
+export const RAIL_ONLY_PATH = /\/(simulate|salary(-cap)?|depth-chart)(\/|$)/
 const railOnlyNow = () => { try { return RAIL_ONLY_PATH.test(window.location.pathname) } catch { return false } }
 
 // The bottom rail's slots, by name. A rail the player closed isn't always
