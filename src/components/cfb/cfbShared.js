@@ -156,13 +156,18 @@ export function photoLookup(pools, base) {
 // ── A later season's rosters (College Football mode and Career's Start in College: the second season on) ──────
 // The country moves on a year with him, the way a roster really turns over:
 //  · every senior (SR, RS-SR, GR) is gone, out of eligibility; a junior with a Day 2 grade or better (EARLY_OUT)
-//    declares for the draft; everyone else moves up a class (FR → SO, RS-SO → RS-JR …) and is a year better: one
-//    step on his two weakest traits (not his size), his overall moved by what that is worth.
-//  · each school then fills the spots it lost. The data has no incoming classes, so the next man up is a made-up
-//    player (gen: true, a name off lib/playerNames.js, no photo): modeled on the man he replaces, a step down on
-//    about two traits in three, so a program stays the program it is and a new starter is a little greener than the
-//    one who left. He's a freshman, a redshirt freshman, a sophomore or a junior out of the portal.
-//  · each school's depth chart is rebuilt from who's there, best first.
+//    declares for the draft; everyone else moves up a class (FR → SO, RS-SO → RS-JR …) and gets better: a step on
+//    his three weakest traits after his freshman or sophomore year, two after that (not his size), his overall moved
+//    by what that is worth. That growth is what keeps a program strong: its returning players develop.
+//  · the depth chart is rebuilt best first, so when a starter leaves, the returning backup usually takes the job.
+//  · each school signs a freshman for every spot it lost, and fills each room to one man past its starters (QB, RB,
+//    TE: two; WR: four; EDGE three, DT two, CB three, S two). The data has no incoming classes, so a signee is a
+//    made-up player (gen: true, a name off lib/playerNames.js, no photo), rated like a real freshman: modeled on
+//    the man whose spot he fills, one to three steps down on every trait but his size, so a blue-chip signee at a
+//    big program is a high-upside reserve who usually sits behind the returning starter. He starts only when the
+//    room has nobody better. He's always a true freshman or a redshirt freshman, never a sophomore, junior or
+//    senior out of thin air (a made-up upperclassman exists only in the first season's world), and he moves up a
+//    class a year from there with his name.
 // Every season is made from the one before it, with the same seeds for everybody: season three's rosters are the
 // same country whoever plays it. seasonData(data, k): season k (0 = the first), the shared data untouched
 const NEXT_CLASS = { FR: 'SO', SO: 'JR', JR: 'SR' }
@@ -170,40 +175,79 @@ const OUT_AFTER = new Set(['SR', 'GR', '5TH'])
 const EARLY_OUT = { qb: 91, rb: 89, wr: 91, te: 92, dl: 91, db: 91 }   // a junior this good goes pro (about the draft board's Day 2 line)
 // (a defender's depth is inside his spot: two edges and a tackle, two corners and a safety start)
 const DEF_SPOTS = { dl: { edge: ['EDGE', 2], dt: ['DT', 1] }, db: { cb: ['CB', 2], s: ['S', 1] } }
-const NEW_CLASS = ['FR', 'FR', 'RS-FR', 'RS-FR', 'SO', 'RS-SO', 'JR']
+const STARTS_AT = { qb: 1, rb: 1, te: 1, wr: 3 }   // (the starters the season sim plays at each offensive spot)
+const NEW_CLASS = ['FR', 'FR', 'RS-FR']
+// (the traits a player steps up after each class year: a signee came in green and grows fastest, a real player a step on his weakest two or three)
+const GREEN = { FR: 1, 'RS-FR': 0 }
+const GROW = { gen: { FR: 7, SO: 5, JR: 3 }, real: { FR: 3, SO: 3, JR: 2 } }
+// (a signee's ceiling: the man whose spot he took, trait for trait, so a program's players grow into what
+// that program has, and a mid-major doesn't turn out a 97 every year)
+const ceilOf = model => ({ ...model.attrs })
 const toChips = attrs => Object.fromEntries(Object.entries(attrs ?? {}).map(([t, v]) => [t, { type: t, val: v }]))
 function nextYear(pools, k, sim) {
   const ovrOf = (pos, attrs) => sim?.calcCFBOVR?.(toChips(attrs), Object.keys(attrs ?? {}), pos) ?? null
   // (a player's listed overall moves by what the change in his traits is worth on the build's own formula)
   const reOvr = (pos, p, attrs) => { const a = ovrOf(pos, p.attrs), b = ovrOf(pos, attrs); return a == null || b == null ? p.ovr : Math.max(40, Math.min(99, (p.ovr ?? b) + (b - a))) }
+  // (the numbers each school already wears, so a signee who isn't taking a departed man's number gets a free one)
+  const worn = {}
+  for (const list of Object.values(pools)) for (const p of list) if (p.number != null) (worn[p.team] ??= new Set()).add(p.number)
   return Object.fromEntries(Object.entries(pools).map(([pos, list]) => {
     const names = new Set(list.map(p => p.name))
     const by = {}
     for (const p of list) (by[p.team] ??= []).push(p)
     const out = []
+    const subOf = p => (DEF_SPOTS[pos] ? p.subpos ?? (pos === 'dl' ? 'edge' : 'cb') : pos)
     for (const [team, was] of Object.entries(by)) {
-      const r = seeded(`cfb-roster-${k}-${pos}-${team}`)
+      const r = seeded(`cfb-roster-${k}-${pos}-${team}`), redshirt = seeded(`cfb-redshirt-${k}-${pos}-${team}`)
       const room = []
       const gone = []
       for (const p of was) {
         const cur = String(p.year ?? 'SO').toUpperCase(), rs = cur.startsWith('RS-'), base = cur.replace(/^RS-/, '')
         if (OUT_AFTER.has(base) || !NEXT_CLASS[base] || (base === 'JR' && (p.ovr ?? 0) >= EARLY_OUT[pos])) { gone.push(p); continue }
-        const weak = Object.keys(p.attrs ?? {}).filter(t => t !== 'size' && p.attrs[t] < 11).sort((a, b) => p.attrs[a] - p.attrs[b]).slice(0, 2)
+        const weak = Object.keys(p.attrs ?? {}).filter(t => t !== 'size' && p.attrs[t] < (p.ceil?.[t] ?? 11)).sort((a, b) => p.attrs[a] - p.attrs[b]).slice(0, GROW[p.gen ? 'gen' : 'real'][base])
         const attrs = { ...p.attrs, ...Object.fromEntries(weak.map(t => [t, p.attrs[t] + 1])) }
-        room.push({ ...p, year: `${rs ? 'RS-' : ''}${NEXT_CLASS[base]}`, attrs, ovr: reOvr(pos, p, attrs) })
+        // (a made-up true freshman who didn't start often took a redshirt: he's a redshirt freshman next year, a year
+        // of eligibility kept. That's what spreads a room's classes, so a whole room never graduates at once)
+        const sat = p.gen && cur === 'FR' && (p.depth ?? 1) > (DEF_SPOTS[pos] ? DEF_SPOTS[pos][subOf(p)]?.[1] ?? 1 : STARTS_AT[pos] ?? 1) && redshirt() < 0.5
+        room.push({ ...p, year: sat ? 'RS-FR' : `${rs ? 'RS-' : ''}${NEXT_CLASS[base]}`, attrs, ovr: reOvr(pos, p, attrs) })
       }
-      for (const old of gone) {
-        const attrs = Object.fromEntries(Object.entries(old.attrs ?? {}).map(([t, v]) => { const x = r(); return [t, t === 'size' ? v : Math.max(1, v - (x < 0.4 ? 0 : x < 0.9 ? 1 : 2))] }))
+      // a signee: a freshman modeled on the man whose spot he fills, a step or three down on every trait
+      const sign = (model, ownNumber) => {
+        const attrs = Object.fromEntries(Object.entries(model.attrs ?? {}).map(([t, v]) => { const x = r(); return [t, t === 'size' ? v : Math.max(1, v - (x < 0.3 ? 1 : x < 0.8 ? 2 : 3) - (v >= 9 ? 1 : 0))] }))
         let name
         for (let i = 0; i < 12 && (!name || names.has(name)); i++) name = `${pickName(FIRST_NAMES, r)} ${pickName(LAST_NAMES, r)}`
         names.add(name)
-        const { espn, headshot, s26, s25, captain, ...rest } = old   // (the man who left: his school, colors, number and frame stay with the spot)
-        room.push({ ...rest, name, short: name.split(' ').pop(), year: NEW_CLASS[Math.floor(r() * NEW_CLASS.length)], attrs, ovr: reOvr(pos, old, attrs), gen: true })
+        const { espn, headshot, s26, s25, captain, number, slot, ...rest } = model   // (his school, colors and frame stay with the spot)
+        let num = ownNumber ? number : null
+        if (num == null) { const w = (worn[team] ??= new Set()); for (let i = 0; i < 40 && (num == null || w.has(num)); i++) num = Math.floor(r() * 100); w.add(num) }
+        const p = { ...rest, number: num, name, short: name.split(' ').pop(), year: NEW_CLASS[Math.floor(r() * NEW_CLASS.length)], attrs, ovr: reOvr(pos, model, attrs), gen: true, ceil: ceilOf(model) }
+        room.push(p)
+        return p
       }
-      room.sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0) || (a.depth ?? 9) - (b.depth ?? 9))
+      // (a class every year at every spot: a signee for each man who left, at least one, and the room filled to its
+      // size, so there's always a backup a year or two along. A room over its size loses its lowest made-up reserve
+      // to the transfer portal, never a starter and never this year's signee)
+      const spots = DEF_SPOTS[pos] ? Object.entries(DEF_SPOTS[pos]).map(([sub, [, n]]) => [sub, n]) : [[pos, STARTS_AT[pos] ?? 1]]
+      for (const [sub, n] of spots) {
+        const left = gone.filter(p => subOf(p) === sub)
+        const model = [...left, ...was.filter(p => subOf(p) === sub)].sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0))[0]
+        if (!model) continue
+        const size = n + (DEF_SPOTS[pos] ? 1 : 2)
+        const here = () => room.filter(p => subOf(p) === sub)
+        const signed = new Set()
+        for (let i = 0; i < Math.max(1, left.length) || here().length < size; i++) signed.add(sign(left[i] ?? model, !!left[i]))
+        for (let extra = here().length - size; extra > 0; extra--) {
+          const out = here().sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0)).slice(n).filter(p => p.gen && !signed.has(p)).pop()
+          if (!out) break
+          room.splice(room.indexOf(out), 1)
+        }
+      }
+      // (the depth chart, best first, with a coach's lean to the veteran: a true freshman has to be clearly better to start)
+      const rank = p => (p.ovr ?? 0) - (GREEN[String(p.year).toUpperCase()] ?? 0)
+      room.sort((a, b) => rank(b) - rank(a) || (a.depth ?? 9) - (b.depth ?? 9))
       if (DEF_SPOTS[pos]) {
         // (each spot's own depth chart: EDGE1 and EDGE2, DT1; CB1 and CB2, S1)
-        for (const [sub, [tag, n]] of Object.entries(DEF_SPOTS[pos])) room.filter(p => (p.subpos ?? (pos === 'dl' ? 'edge' : 'cb')) === sub).forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i < n, slot: i < n ? `${tag}${i + 1}` : null }))
+        for (const [sub, [tag, n]] of Object.entries(DEF_SPOTS[pos])) room.filter(p => subOf(p) === sub).forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i < n, slot: i < n ? `${tag}${i + 1}` : null }))
       } else room.forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i === 0 }))
     }
     return [pos, out]

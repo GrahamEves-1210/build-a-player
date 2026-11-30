@@ -144,16 +144,25 @@ export function photoLookup(pools, base) {
 // The country moves on a year with him, the way a college basketball roster turns over:
 //  · every senior is gone; anyone good enough to be a first-round pick declares, whatever his class (EARLY_OUT: a
 //    freshman goes one-and-done at a lower bar than a junior, the way the draft pays for youth); everyone else moves
-//    up a class and is a year better: one step on his two weakest traits (not his size).
-//  · each school fills the spots it lost with a made-up player (gen: true, a name off lib/playerNames.js, no
-//    photo): modeled on the man he replaces, a step down on about two traits in three, so a program stays the
-//    program it is. He's a freshman, a sophomore or a junior out of the portal.
-//  · each school's guards and bigs are put back in order, best first; the starters keep their count.
+//    up a class and gets better (GROW: a step on his weakest traits, most after his freshman year). That growth is
+//    what keeps a program strong: its returning players develop.
+//  · each school fills the spots it lost with a signee (gen: true, a name off lib/playerNames.js, no photo), rated
+//    like a real freshman: modeled on the man he replaces, one to three steps down on every trait but his size and
+//    a step more on an elite one, so he starts only when he's better than the returning players. He's always an
+//    incoming freshman, never a sophomore or junior out of thin air (a made-up upperclassman exists only in the
+//    first season's world); he moves up a class a year, name unchanged.
+//  · each school's guards and bigs are put back in order, best first with a lean to the veteran (GREEN); the
+//    starters keep their count.
 // Every season is made from the one before it, with the same seeds for everybody. seasonData(data, k): season k
 // (0 = the first), the shared data untouched
 const NEXT_CLASS = { FR: 'SO', SO: 'JR', JR: 'SR' }
 const EARLY_OUT = { FR: 89, SO: 91, JR: 93 }
-const NEW_CLASS = ['FR', 'FR', 'FR', 'SO', 'SO', 'JR']
+const GREEN = { FR: 1 }
+// (the traits a player steps up after each class year: a signee came in green and grows fastest, a real player a step on his weakest two)
+const GROW = { gen: { FR: 8, SO: 6, JR: 4 }, real: { FR: 3, SO: 3, JR: 2 } }
+// (a signee's ceiling: the man whose spot he took, trait for trait, so a program's players grow into what
+// that program has, and a mid-major doesn't turn out a 97 every year)
+const ceilOf = model => ({ ...model.attrs })
 const toChips = attrs => Object.fromEntries(Object.entries(attrs ?? {}).map(([t, v]) => [t, { type: t, val: v }]))
 function nextYear(pools, k, sim) {
   const ovrOf = (pos, attrs) => sim?.calcCBBOVR?.(toChips(attrs), Object.keys(attrs ?? {}), pos) ?? null
@@ -171,19 +180,22 @@ function nextYear(pools, k, sim) {
       for (const p of was) {
         const cls = String(p.year ?? 'SO').toUpperCase()
         if (!NEXT_CLASS[cls] || (p.ovr ?? 0) >= EARLY_OUT[cls]) { gone.push(p); continue }
-        const weak = Object.keys(p.attrs ?? {}).filter(t => t !== 'size' && p.attrs[t] < 11).sort((a, b) => p.attrs[a] - p.attrs[b]).slice(0, 2)
+        const weak = Object.keys(p.attrs ?? {}).filter(t => t !== 'size' && p.attrs[t] < (p.ceil?.[t] ?? 11)).sort((a, b) => p.attrs[a] - p.attrs[b]).slice(0, GROW[p.gen ? 'gen' : 'real'][cls])
         const attrs = { ...p.attrs, ...Object.fromEntries(weak.map(t => [t, p.attrs[t] + 1])) }
         room.push({ ...p, year: NEXT_CLASS[cls], attrs, ovr: reOvr(pos, p, attrs) })
       }
       for (const old of gone) {
-        const attrs = Object.fromEntries(Object.entries(old.attrs ?? {}).map(([t, v]) => { const x = r(); return [t, t === 'size' ? v : Math.max(1, v - (x < 0.4 ? 0 : x < 0.9 ? 1 : 2))] }))
+        const attrs = Object.fromEntries(Object.entries(old.attrs ?? {}).map(([t, v]) => { const x = r(); return [t, t === 'size' ? v : Math.max(1, v - (x < 0.3 ? 1 : x < 0.8 ? 2 : 3) - (v >= 9 ? 1 : 0))] }))
         let name
         for (let i = 0; i < 12 && (!name || names.has(name)); i++) name = `${pickName(FIRST_NAMES, r)} ${pickName(LAST_NAMES, r)}`
         names.add(name)
+        r()   // (the old class draw, kept so every made-up name in a running save stays the same)
         const { espn, headshot, s27, s26, recruit, captain, ...rest } = old   // (the man who left: his school, colors, number and frame stay with the spot)
-        room.push({ ...rest, name, short: name.split(' ').pop(), year: NEW_CLASS[Math.floor(r() * NEW_CLASS.length)], attrs, ovr: reOvr(pos, old, attrs), gen: true })
+        room.push({ ...rest, name, short: name.split(' ').pop(), year: 'FR', attrs, ovr: reOvr(pos, old, attrs), gen: true, ceil: ceilOf(old) })
       }
-      room.sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0) || (a.depth ?? 9) - (b.depth ?? 9))
+      // (the depth chart, best first, with a coach's lean to the veteran: a freshman has to be a little better to start)
+      const rank = p => (p.ovr ?? 0) - (GREEN[String(p.year).toUpperCase()] ?? 0)
+      room.sort((a, b) => rank(b) - rank(a) || (a.depth ?? 9) - (b.depth ?? 9))
       room.forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i < starters }))
     }
     return [pos, out]
