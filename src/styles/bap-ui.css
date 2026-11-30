@@ -467,3 +467,15 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-empty > span, .bap-empty > p { margin: 0; font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 500; line-height: 1.4; color: var(--bap-text-3); }
 .bap-empty > .bap-btn { margin-top: 4px; }
 .bap-empty--center { align-items: center; text-align: center; padding: 28px 16px; }
+
+/* ═══ TEXTURED GREY PAGE (owner 11-30: "a dark textured grey instead of just black") ══════════════════════════════
+   The page lifts from near-black to a dark charcoal with a fine static grain; the panels step up with it so they
+   still sit above the page. One block: delete it to go back to black. */
+:root {
+  --bap-tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .075 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --bap-bg: #131615; --bap-s1: #1b201e; --bap-s2: #1f2522; --bap-s3: #262d2a;
+}
+.bap-sport--nfl { --bap-bg: #131615; --bap-s1: #1b201e; --bap-s2: #1f2522; --bap-s3: #262d2a; }
+html.is-bucket, [data-sport="bucket"], .bap-sport--bucket { --bap-bg: #161310; --bap-s1: #211c17; --bap-s2: #25201a; --bap-s3: #2c261f; }
+html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #141517; --bap-s1: #1c1d20; --bap-s2: #202124; --bap-s3: #27282b; }
+:is(.ag-home, .ag-screen, .bap-page, .simp-page) { background-image: var(--bap-tex) !important; background-size: 180px 180px !important; }
