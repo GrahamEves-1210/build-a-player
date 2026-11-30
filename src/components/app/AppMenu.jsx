@@ -240,17 +240,17 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
             <div className="bap-list ag-mlist">
               {/* website: the dock isn't on the game pages, so Home lives here too (Sign in and
                   BAP Pro are on Home's player card and the profile, not here: too many buttons) */}
-              {!IS_APP && <Row Icon={IconHome} title="Home" onClick={go(() => nav('home'))} />}
-              <Row Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
-              <Row Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
+              {!IS_APP && <Row tone="mint" Icon={IconHome} title="Home" onClick={go(() => nav('home'))} />}
+              <Row tone="mint" Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
+              <Row tone="mint" Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
               {(isPro() || sellsHere()) && <Row tone="gold" Icon={IconCrown} title="BAP Pro" end={isPro() ? 'ACTIVE' : '+50% COINS'} onClick={() => setView('pro')} />}
             </div>
             <SectionHead small>Community</SectionHead>
             <div className="bap-list ag-mlist">
-              <Row Icon={IconFlame} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
-              <Row Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
-              <Row Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
-              <Row Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
+              <Row tone="purple" Icon={IconFlame} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
+              <Row tone="purple" Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
+              <Row tone="ink" Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
+              <Row tone="discord" Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
             </div>
             <SectionHead small>Settings</SectionHead>
             <div className="bap-list ag-mlist">

@@ -11,6 +11,9 @@
 // the window's own resizes) and once a second as a backstop: an ad's inside changes without telling anyone.
 const NAMED = '[id^="pw-oop-bottom_rail"], .st-adunit-ad'
 const CAP = 320           // never more room than this, whatever an ad does
+// (a phone: a 320x50 or 320x100 rail and its close tab stand ~130px at most. A short ad once carried a tall hidden
+// part and the dock rode up to mid-screen (owner 11-30): on a phone the room is capped near the real rail)
+const capNow = () => (window.innerWidth <= 768 ? 150 : 230)
 const shown = el => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.01 }
 const fixedBox = el => { for (let e = el; e && e !== document.body && e.nodeType === 1; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return e; return null }
 
@@ -40,6 +43,7 @@ function reach(el) {
   for (const c of el.querySelectorAll('iframe, div, button, span, a, img')) {
     const b = c.getBoundingClientRect()
     if (b.height <= 0 || b.width <= 0 || b.bottom <= vh * 0.4) continue
+    if (b.top < top && !shown(c)) continue   // (an invisible part of the ad doesn't push the room up)
     top = Math.min(top, b.top)
     // (its sides are the sides of what it shows: the ad and its close tab, not the full-width box they sit in)
     if (c.matches('iframe, img, button, a')) { l = Math.min(l, b.left); right = Math.max(right, b.right) }
@@ -63,7 +67,7 @@ export function startRailWatch() {
     let h = 0, box = 0, l = window.innerWidth, r = 0
     const rails = root.classList.contains('ads-hidden') ? [] : findRails()
     for (const el of rails) { const x = reach(el); if (!x) continue; h = Math.max(h, x.h); box = Math.max(box, x.box); l = Math.min(l, x.l); r = Math.max(r, x.r) }
-    h = Math.ceil(Math.min(CAP, Math.max(0, h)))
+    h = Math.ceil(Math.min(CAP, capNow(), Math.max(0, h)))
     box = Math.floor(Math.min(h, Math.max(0, box)))
     if (!h || l >= r) { l = 0; r = window.innerWidth }
     // each rail and the ad inside it is watched for its own changes of size

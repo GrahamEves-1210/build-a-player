@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import FeedbackModal from './FeedbackModal'
 import { track } from '../lib/track'
 import { SOCCER_LIVE } from '../lib/soccerLive'
+import { IS_APP } from '../lib/platform'
 
 // ── PrizePicks (partner): our own placement at the top of the footer, built after their 16x9 offer art
 // (Product/NFL/iPhone Explainer/Player Picks - 16x9): the logo, New Users, the offer in their wide heavy
@@ -14,7 +15,8 @@ import { SOCCER_LIVE } from '../lib/soccerLive'
 const PP_LINK = 'https://link.prizepicks.com/LME0/BUILD'
 // Off until PrizePicks gives the green light on this placement (the owner, 2026-11-10; their agreement wants written
 // approval for anything we build ourselves). Flip to true to show it: nothing else to change
-const PP_LIVE = true
+// (website only, owner 11-30: never in the app or app-clean, the offer, its art and its fine print)
+const PP_LIVE = !IS_APP
 function PartnerBanner({ sport, low = false }) {
   return (
     <div className={`pp-wrap${low ? ' pp-wrap--low' : ''}`}>

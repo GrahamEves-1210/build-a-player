@@ -91,58 +91,41 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Build-A-Player" />
-    <title>Build-A-Player | Build-A-Bucket</title>
-    <meta name="description" content="Build a player or build a bucket — spin the wheel to create your Frankenstein NFL quarterback or build a basketball player (NBA), simulate a full season, and climb the all-time leaderboard." />
+    <!-- Title, description, Open Graph, X and the JSON-LD come from the site's one description of the game
+         (src/lib/siteCopy.js), filled in by vite.config.js (scripts/seo/head.mjs fillIndexHead) -->
+    <title>__BAP_TITLE__</title>
+    <meta name="description" content="__BAP_DESC__" />
 
     <!-- Open Graph (Discord, Slack, iMessage, etc.) -->
-    <meta property="og:title" content="Build-A-Player | Build-A-Bucket" />
-    <meta property="og:description" content="Spin the wheel to create your Frankenstein NFL quarterback or build a basketball player (NBA), simulate a full season, and climb the all-time leaderboard." />
+    <meta property="og:site_name" content="Build-A-Player" />
+    <meta property="og:title" content="__BAP_TITLE__" />
+    <meta property="og:description" content="__BAP_DESC__" />
     <meta property="og:image" content="https://build-a-player.com/logo-v2.png" />
     <meta property="og:url" content="https://build-a-player.com/" />
     <meta property="og:type" content="website" />
 
     <!-- Twitter / X card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Build-A-Player | Build-A-Bucket" />
-    <meta name="twitter:description" content="Spin the wheel to create your Frankenstein NFL quarterback or build a basketball player (NBA), simulate a full season, and climb the all-time leaderboard." />
+    <meta name="twitter:site" content="@Build_A_Player" />
+    <meta name="twitter:title" content="__BAP_TITLE__" />
+    <meta name="twitter:description" content="__BAP_DESC__" />
     <meta name="twitter:image" content="https://build-a-player.com/logo-v2.png" />
 
     <!-- No static canonical tag here on purpose — this index.html is the SPA
          fallback for every route without its own file, so a hardcoded canonical
          pointing at "/" would mark those routes as duplicates of the homepage.
          App.jsx sets "/"'s canonical via Helmet; /bucket is served from its own
-         pre-built bucket.html (scripts/prerender-bucket.mjs). -->
+         pre-built bucket.html (scripts/prerender-bucket.mjs), the wiki, About,
+         Privacy and Terms from theirs (scripts/prerender-pages.mjs). -->
     <!-- The site's real address is build-a-player.com — www redirects (301) to it,
          so every absolute URL here, in Helmet tags and in sitemap.xml uses it. -->
 
-    <!-- Structured data: helps Google associate "Build-A-Bucket" with this domain -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebApplication",
-          "name": "Build-A-Player",
-          "alternateName": "Build A Player",
-          "url": "https://build-a-player.com/",
-          "description": "Spin the wheel to build a Frankenstein NFL quarterback, simulate a full season, and compare to all-time greats.",
-          "applicationCategory": "GameApplication",
-          "genre": "Sports Game",
-          "operatingSystem": "Web"
-        },
-        {
-          "@type": "WebApplication",
-          "name": "Build-A-Bucket",
-          "alternateName": ["Build A Bucket", "BuildABucket", "Build a Basketball Player", "NBA Player Builder", "NBA Player Creator", "Create a Basketball Player"],
-          "url": "https://build-a-player.com/bucket",
-          "description": "Build a basketball player — spin the wheel to create your Frankenstein NBA player, simulate a full season, and climb the all-time GOAT leaderboard.",
-          "applicationCategory": "GameApplication",
-          "genre": "Sports Game",
-          "operatingSystem": "Web"
-        }
-      ]
-    }
-    </script>
+    <!-- Structured data: the site and the game (WebSite, VideoGame), and Build-A-Bucket -->
+    <!--bap:ld-->
+    <!-- The static text baked into #root for crawlers that don't run JavaScript (scripts/prerender-pages.mjs and
+         the prerender-* scripts): a browser running the app never shows it, React replaces it on mount -->
+    <script>document.documentElement.classList.add('bap-js')</script>
+    <style>.bap-js .seo-prerender{display:none}</style>
     <link rel="preconnect" href="https://byjazrdwrvsduplxkacr.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,6 +147,8 @@
       gtag('js', new Date());
       gtag('config', 'G-ZVFT1H73NW');
     </script>
+    <!-- visits from AI assistants (ChatGPT, Perplexity, Claude, Gemini, Copilot, You.com): GA4 event ai_referral, once a session -->
+    <!--bap:ai-ref-->
   </head>
   <body>
     <!-- The loading screen: the BAP logo filling up (public/loading.json, a Lottie

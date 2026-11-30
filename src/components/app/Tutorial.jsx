@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { IS_APP, APP_LOOK } from '../../lib/platform'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { IconArrow } from './icons'
+import { wantsOnboarding, openOnboarding } from './onboarding/gate'
 import './tutorial.css'
 
 // First-run tutorial for the new UI (app + APP_LOOK website).
@@ -67,6 +68,22 @@ function finish() {
   setState({ phase: 'idle' })
 }
 
+// After the app's first-launch onboarding (onboarding/gate.jsx): straight into the guided game, on the sport it
+// picked. `fresh`: it switched sport, so the guided game waits for the new sport's Home (not the one going away)
+export function startGuided(fresh = false) {
+  if (!NEW_UI) return
+  ensureHost()
+  const stale = fresh ? homeLink : null
+  setState({ phase: 'coach', sport: sportNow(), run: state.run + 1 })
+  let n = 0
+  const go = () => {
+    if (homeLink && homeLink !== stale) { setState({ sport: sportNow() }); homeLink(); return }
+    if (++n > 60) { finish(); return }
+    setTimeout(go, 100)
+  }
+  go()
+}
+
 function launchGuided() {
   setState({ phase: 'coach' })
   if (homeLink) { homeLink(); return }
@@ -91,7 +108,10 @@ export default function Tutorial({ onGuided }) {
   // browser data, and it would come back every time): it has a How to play
   // button on Home instead
   useEffect(() => {
-    if (!IS_APP || autoShown || isDone() || state.phase !== 'idle') return
+    if (autoShown || state.phase !== 'idle') return
+    // the app's first launch: the full-screen onboarding in place of the tour (app only, once: onboarding/gate.jsx)
+    if (wantsOnboarding()) { autoShown = true; openOnboarding({ onStart: startGuided }); return }
+    if (!IS_APP || isDone()) return
     const t = setTimeout(() => {
       if (autoShown || isDone() || state.phase !== 'idle') return
       autoShown = true

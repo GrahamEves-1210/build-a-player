@@ -17,4 +17,6 @@ function sweep(dir) {
 if (existsSync(ROOT)) sweep(ROOT)
 // Salary Cap's Home art is a screenshot full of real photos: the app draws its own board (lib/appArt.js)
 for (const f of ['nfl', 'bucket', 'soccer', 'baseball']) { const p = `dist/modes/${f}-salary.webp`; if (existsSync(p)) { rmSync(p); removed++ } }
+// the PrizePicks partner offer is website only (owner 11-30): its art never ships in the app
+if (existsSync('dist/sponsors')) { rmSync('dist/sponsors', { recursive: true, force: true }); removed++ }
 console.log(`strip-dist-app-art: removed ${removed} logo and photo files; kept ${kept.length}${kept.length ? ': ' + kept.join(', ') : ''}`)

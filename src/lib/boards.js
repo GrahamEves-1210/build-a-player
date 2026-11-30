@@ -1,6 +1,8 @@
 // The Leaderboards page's data: which boards exist, and one board's rows.
 //   loadBoard(id, { sport, position, friendIds, uid }) → { rows, error, mine }, never throws
 //   peekBoard(id, opts)  the same result if it's in the cache, so a repeat visit paints at once
+//   peekStale(id, opts)  the last result this visit got, however old: shown while loadBoard refreshes it
+//   prefetchBoards(ids, opts)  loads boards in the background, one at a time, when the browser is idle
 // Each board is one short read of an indexed or small table, cached here for 2 minutes and
 // shared while in flight. Names, Pro badges and avatars come from one batched read of
 // accounts (session cache, chunks of 150), shared by the boards loading at the same time.
@@ -42,6 +44,8 @@ async function headCount(table, ctx, idCol, filter) {
 
 // ── Cache ─────────────────────────────────────────────────────────────────────
 const cache = new Map()   // key → { at, promise, value, done }
+// every board's last good result, kept past the TTL: what the page shows while it asks again
+const last = new Map()
 function memo(key, fn) {
   const now = Date.now()
   const hit = cache.get(key)
@@ -576,7 +580,12 @@ export async function loadBoard(id, opts) {
       const { list, mine } = await def.load(ctx)
       const top = list.filter(r => r.value != null).slice(0, MAX_ROWS)
       await hydrate(top.map(r => r.uid))
-      return { rows: top.map(finish), error: false, mine }
+      const out = { rows: top.map(finish), error: false, mine }
+      const k = keyOf(id, ctx)
+      last.delete(k)
+      if (last.size >= 300) last.delete(last.keys().next().value)
+      last.set(k, out)
+      return out
     })
   } catch {
     return { rows: [], error: true, mine: null }
@@ -586,6 +595,17 @@ export async function loadBoard(id, opts) {
 export function peekBoard(id, opts) {
   const e = cache.get(keyOf(id, contextOf(opts)))
   return e && e.done && Date.now() - e.at < TTL ? e.value : null
+}
+export function peekStale(id, opts) {
+  return peekBoard(id, opts) ?? last.get(keyOf(id, contextOf(opts))) ?? null
+}
+// (the boards next to the one on screen, so a tap on one paints at once; one read at a time, after the visible
+// board, and never Blacktop's: its pages are the slowest read on the page)
+export function prefetchBoards(ids, opts) {
+  const idle = typeof requestIdleCallback === 'function' ? f => requestIdleCallback(f, { timeout: 2000 }) : f => setTimeout(f, 300)
+  const queue = ids.filter(id => !/^bt/.test(id) && !peekBoard(id, opts))
+  const next = () => { const id = queue.shift(); if (id) idle(() => loadBoard(id, opts).then(next)) }
+  next()
 }
 
 // Last week's Weekly Cup winner: only the first entry of its cache row

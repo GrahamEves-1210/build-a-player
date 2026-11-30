@@ -250,15 +250,11 @@ export default function AppDaily({ sport, onClose }) {
         <Streak p={p} />
         <Challenge p={p} sport={sport} />
         <WeeklyCup p={p} />
-        {(
-          <section className="ag-extras ag-daily-extras ag-pop" style={{ '--d': '120ms', padding: 0 }}>
-            <button className="ag-mini ag-mini--purple" style={{ gridColumn: '1 / -1' }} onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'salarycap' })) }}>
-              <span className="ag-mini-flag">DAILY</span>
-              <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
-              <span className="ag-mini-sub">Today's budget build{isBucket ? '' : ' · QB'}</span>
-            </button>
-          </section>
-        )}
+        {/* Salary Cap: Home's own Salary Cap card (owner 11-30), the same button, here at the page's width */}
+        <button className="ag-way ag-mc ag-mc--salary ag-way--quick ag-daily-sal ag-pop" style={{ '--d': '120ms' }} onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'salarycap' })) }}>
+          <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
+          <span className="ag-mc-shot" aria-hidden="true"><img src={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+        </button>
         <Missions p={p} />
       </div>
     </div>

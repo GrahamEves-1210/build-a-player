@@ -10,6 +10,7 @@ import { PRO_PRICE, perMonth } from '../../lib/webCheckout'
 import { ACHIEVEMENTS, ACH_GROUPS } from '../../lib/achievements'
 import { REFERRAL_COINS, REFERRAL_CAP } from '../../lib/referral'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
+import { IS_APP } from '../../lib/platform'   // (the website's wiki never mentions the app)
 
 // Rewards: XP and levels, the Daily tab, coins, the Shop, boosts, the Builder Pass, BAP Pro, cards and achievements.
 // Leaderboards: the Ranks tab. Every number is read from the modules the game pays and prices from.

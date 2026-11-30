@@ -43,7 +43,7 @@
 
   /* ── space (4px base; the gutter is Home's) ── */
   --bap-s-1: 4px; --bap-s-2: 8px; --bap-s-3: 12px; --bap-s-4: 16px; --bap-s-5: 20px; --bap-s-6: 24px; --bap-s-7: 32px;
-  --bap-gut: 14px;          /* the page's side gutter (Home's cards); 28px on a computer */
+  --bap-gut: 16px;          /* the page's side gutter (owner 11-30: 16 on a phone, was 14); 28px on a computer */
   --bap-gap: 8px;           /* between sibling cards / tiles (Home's grid) */
   --bap-stack: 12px;        /* between blocks down a page (Home's column) */
   --bap-max: 980px;         /* a screen's content column on a computer (.ag-screen) */
@@ -467,3 +467,9 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-empty > span, .bap-empty > p { margin: 0; font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 500; line-height: 1.4; color: var(--bap-text-3); }
 .bap-empty > .bap-btn { margin-top: 4px; }
 .bap-empty--center { align-items: center; text-align: center; padding: 28px 16px; }
+
+/* ═══ SLATE PAGE (owner 11-30: a dark blue slate instead of black, flat, no grain) ══════════════════════════════
+   The panels step up from it so they still sit above the page. Delete this block to go back to black. */
+:root { --bap-bg: #070b12; --bap-s1: #0f151f; --bap-s2: #131a26; --bap-s3: #18212f; }
+/* every sport (college keeps its navy) */
+.bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #070b12; --bap-s1: #0f151f; --bap-s2: #131a26; --bap-s3: #18212f; }

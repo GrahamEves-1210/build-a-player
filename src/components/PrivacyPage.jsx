@@ -1,9 +1,11 @@
+import { Helmet } from 'react-helmet-async'
 import LegalShell, { Sec, P, L, Mail, Ext } from './LegalShell'
 
 
 export default function PrivacyPage({ onBack }) {
   return (
     <LegalShell eyebrow="BUILD-A-PLAYER" title="Privacy Policy" updated="Last updated October 25, 2026" onBack={onBack}>
+      <Helmet><title>Privacy Policy - Build-A-Player</title><meta name="description" content="How Build-A-Player collects, uses and protects your information, and how to delete your account." /></Helmet>
       <Sec id="p-summary" title="The short version">
         <L items={[
           'We collect what the game needs to save your progress, run leaderboards and online games, and fix bugs.',

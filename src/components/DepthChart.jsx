@@ -448,6 +448,7 @@ export default function DepthChart({ onBack, user }) {
         </button>
 
         <div className="dc-title-block">
+          <span className="dc-eyebrow">MINI GAME</span>
           <div className="dc-title">THE DEPTH CHART</div>
         </div>
 
@@ -476,8 +477,9 @@ export default function DepthChart({ onBack, user }) {
 
       <div className="dc-sort-box">
         <span className="dc-sort-by">SORT BY</span>
-        <span key={isReady ? 'empty' : displayStat} className={`dc-sort-val${sortSpinning ? ' dc-sort-val--spin' : ''}${isReady ? ' dc-sort-val--empty' : ''}`} style={{ color: isReady ? 'transparent' : STAT_COLORS[displayStat] }}>
-          {STAT_LABELS[displayStat]}
+        <span key={isReady ? 'empty' : displayStat} className={`dc-sort-val${sortSpinning ? ' dc-sort-val--spin' : ''}${isReady ? ' dc-sort-val--empty' : ''}`} style={isReady ? undefined : { color: STAT_COLORS[displayStat] }}>
+          {/* (before a round: what starts it, never an empty grey box) */}
+          {isReady ? 'PRESS START' : STAT_LABELS[displayStat]}
         </span>
       </div>
 

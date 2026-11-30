@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { isClean } from './scripts/clean-flag.mjs'
 import { cleanHtml } from './scripts/clean-html.mjs'
+import { fillIndexHead } from './scripts/seo/head.mjs'
 
 // When each ratings pool last changed, read from git at build time, so the
 // Wiki's "ratings as of" dates follow the data files without anyone editing a
@@ -71,6 +72,8 @@ return {
   },
   plugins: [
     react(),
+    // index.html's title, description, social tags and JSON-LD: the site's one description (src/lib/siteCopy.js)
+    { name: 'bap-site-head', transformIndexHtml: { order: 'pre', handler: fillIndexHead } },
     // The iOS/Android build (npm run build:app) ships without Ramp's web ad
     // script — web ad units don't serve inside an app. In-app ads come from
     // Playwire's app SDK instead.

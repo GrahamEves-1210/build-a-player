@@ -15,6 +15,8 @@ import { CollegePage, COLLEGE_TOC } from './wikiCollege'
 import { SoccerPage, SOCCER_TOC } from './wikiSoccer'
 import { ModesPage, MODES_TOC } from './wikiModes'
 import { RewardsPage, REWARDS_TOC, LeaderboardsPage, LEADERBOARDS_TOC } from './wikiRewards'
+import { FaqPage, FAQ_TOC } from './wikiFaq'
+import { SITE_SUMMARY } from '../../lib/siteCopy'
 
 // The wiki's pages. Each is a component plus a table of contents the shell uses for the sidebar and search. Every
 // page is written from the game's own code and reads its numbers from the modules the game runs on, so a change to
@@ -46,12 +48,12 @@ function MainPage({ go }) {
           <tr><th>Positions</th><td>{fbPos.join(', ')}<br />Guard, Big{SOCCER_LIVE && <><br />Striker</>}{BASEBALL_LIVE && <><br />Batter, Pitcher</>}</td></tr>
           <tr><th>Modes</th><td>{modes.join(', ')}</td></tr>
           <tr><th>Developer</th><td>Playmaker Games (independent)</td></tr>
-          <tr><th>Platform</th><td>Web browser, iOS, Android</td></tr>
+          <tr><th>Platform</th><td>Web browser</td></tr>
           <tr><th>Ratings as of</th><td>{fmtDate(RATINGS_AS_OF)}</td></tr>
           <tr><th>Website</th><td><a href="/">build-a-player.com</a></td></tr>
         </tbody>
       </table>
-      <p className="wk-lead"><b>Build-A-Player</b> is a fan-made game about building one {SOCCER_LIVE ? 'football, basketball or soccer' : 'football or basketball'} player out of pieces of many real ones. Spin for a team, spin for a player, keep one of his ratings, and repeat until every slot is full. Then play a season and see what the build can do.</p>
+      <p className="wk-lead">{SITE_SUMMARY}</p>
       <p>This wiki explains how every part of the game works, written from the game's own code: the spin, the 0–11 scale, the overall formulas, the seasons, every mode, the rewards, and every player's ratings. The numbers on these pages are read from the game itself, so they change when the game does.</p>
 
       <h2 id="start">Start here</h2>
@@ -188,6 +190,7 @@ function BehindPage({ go }) {
 export const PAGES = [
   { slug: 'main', title: 'Main Page', heading: 'Build-A-Player Wiki', description: `How Build-A-Player works: spins, ratings, overall formulas, seasons, Career${FRANCHISE_LIVE ? ', Franchise' : ''}${COLLEGE_ON ? ', the college modes' : ''}${SOCCER_LIVE ? ', soccer' : ''}, every mode, rewards and every player rating.`, Component: MainPage,
     toc: [['start', 'Start here'], ['sports', 'The sports'], ['numbers', 'By the numbers']] },
+  { slug: 'faq', title: 'Questions', heading: 'Questions about Build-A-Player', blurb: 'Short answers: what the game is, the ratings, the best players, Career, Franchise, playing online.', description: 'Short answers about Build-A-Player: what it is, whether it is free, how the ratings work, the best quarterbacks and NBA players in the game, Career, Franchise and the online modes.', Component: FaqPage, toc: FAQ_TOC },
   { slug: 'gameplay', title: 'Gameplay', blurb: 'Home, spinning, the 0–11 scale, positions and how the overall is worked out.', description: 'Home and the sport picker, spins and respins, the 0–11 rating scale, every position\'s ratings, and the overall formulas and weights.', Component: GameplayPage, toc: GAMEPLAY_TOC },
   { slug: 'seasons', title: 'Seasons', blurb: SOCCER_LIVE ? 'How an NFL, NBA or soccer season is simulated, through the playoffs, the knockouts and the awards.' : 'How an NFL or NBA season is simulated, through the playoffs and the awards.', description: 'How a season is simulated: team grades, schedules, win chances, stats, playoffs and awards.', Component: SeasonsPage, toc: SEASONS_TOC },
   { slug: 'career', title: 'Career', blurb: 'One player from the draft to the Hall of Fame: seasons, trades, contracts, development, legacy.', description: 'Career mode: the face creator, the combine and draft, seasons, trade demands and the deadline, contracts, development points and trait costs, aging, legacy and the Hall of Fame.', Component: CareerPage, toc: CAREER_TOC },

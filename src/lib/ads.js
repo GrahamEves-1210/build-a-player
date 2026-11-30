@@ -37,6 +37,12 @@ const OOP = type => ({ type })
 export const RAIL_UNITS = [OOP('corner_ad_video'), OOP('bottom_rail')]
 export const DOCK_UNITS = [OOP('corner_ad_video'), OOP('left_rail'), OOP('bottom_rail')]
 export const HOME_UNITS = DOCK_UNITS
+// The pruned pages (owner 11-30: their smallest units cut for less clutter). Salary Cap and Depth Chart run the bottom
+// rail alone; the season sims keep the corner video and the bottom rail (no left rail, no in-page unit)
+export const RAIL_ONLY = [OOP('bottom_rail')]
+export const RAIL_ONLY_PATH = /\/(salary(-cap)?|depth-chart)(\/|$)/
+export const SIM_PATH = /\/simulate(\/|$)/
+const railOnlyNow = () => { try { return RAIL_ONLY_PATH.test(window.location.pathname) || SIM_PATH.test(window.location.pathname) } catch { return false } }
 
 // The bottom rail's slots, by name. A rail the player closed isn't always
 // cleared by destroyUnits('all'), and then it's never requested again: it's
@@ -166,6 +172,9 @@ export function rampPage({ ads: wanted = [], path, soft = false } = {}) {
 
 // In-page units (e.g. { type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-sim' })
 export function rampAdd(ads) {
+  // (no in-page units on the rail-only pages)
+  if (railOnlyNow()) ads = ads.filter(a => !/^standard_iab/.test(a.type))
+  if (!ads.length) return
   inPage.push(...ads)
   if (inGame) return
   // read `ready` after the current render's effects, so a page change in the
