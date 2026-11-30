@@ -1086,7 +1086,6 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
   const bestOpp = best ? (teamOf(best.opponent, pool)?.name ?? best.oppName ?? best.opponent) : null
   return (
     <div className="simp-screen ssp-screen ssp-final">
-      {APP_SIM && <SeasonRewards result={r} what={isWc ? 'tournament' : 'season'} />}
       <div className={`ssp-hero is-final${r.champion ? ' is-champ' : ''}`}>
         <span className="ssp-eyebrow">{userName} · ST · {isWc ? wcName(r.season) : isUcl ? `${r.team?.name} · Champions League ${r.season}` : `${r.team?.name} ${r.season}`}</span>
         <h2 className="ssp-head">{head}</h2>
@@ -1094,6 +1093,8 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
         {ribbons.length > 0 && <div className="ssp-ribbons">{ribbons.map(x => <span key={x}>{x}</span>)}</div>}
       </div>
       {APP_SIM && <ShareSeasonButton card={card} className="ssp-share" what={isWc ? 'tournament' : 'season'} />}
+      {/* the result first, then what the season earned and how it went */}
+      {APP_SIM && <SeasonRewards result={r} what={isWc ? 'tournament' : 'season'} />}
       <Tiles items={[[r.goals ?? 0, `${isWc || isUcl ? '' : 'LEAGUE '}${r.goals === 1 ? 'GOAL' : 'GOALS'}`, true], [r.assists ?? 0, r.assists === 1 ? 'ASSIST' : 'ASSISTS', true], isWc || isUcl ? [r.apps ?? 0, 'APPS'] : [r.allComps?.goals ?? r.goals ?? 0, 'ALL COMPS'], [one(r.xg), 'xG'], [one(r.avgRating), 'AVG RATING']]} small={3} />
       {best && (
         <div className="simp-best-game">

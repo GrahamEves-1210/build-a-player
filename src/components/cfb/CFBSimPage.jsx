@@ -458,7 +458,7 @@ function CfpStrip({ rounds, gameIdx, status, hasBye }) {
 const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? ''); if (!m) return 0.5; const x = parseInt(m[1], 16); return (0.2126 * (x >> 16) + 0.7152 * ((x >> 8) & 255) + 0.0722 * (x & 255)) / 255 }
 // a school colour that shows on the dark scoreboard (Notre Dame's navy doesn't: its gold does)
 const onDark = t => { const a = t.color ?? '#0a3d91', b = t.color2; return lum(a) < 0.22 && b && lum(b) > lum(a) && lum(b) < 0.95 ? b : lum(a) < 0.22 ? '#4f8fe8' : a }
-function LiveGame({ v, g, onDone }) {
+function LiveGame({ v, g, onDone, next = null }) {
   const ccg = g.round === 'Conference Championship'
   const round = roundName(g, v)
   const bowl = g.bowl ?? g.label ?? 'Bowl'
@@ -472,7 +472,7 @@ function LiveGame({ v, g, onDone }) {
       teamColor={onDark(v.team)} textColor="#ffffff" teamAbbr={v.team.short} teamLogo={cfbLogo(v.team.short)}
       oppLogo={cfbLogo(g.oppShort)} oppAbbr={g.oppShort}
       finalWord={g.neutral || ccg || g.round === 'National Championship' ? round : null}
-      isFinal={fin} champWord={champ} lossWord={lost} isAllTime={false} onDone={onDone}
+      isFinal={fin} champWord={champ} lossWord={lost} isAllTime={false} onDone={onDone} nextLabel={next ? roundName(next, v).replace(/^CFP /, '') : null}
       titleGame={g.round === 'National Championship' ? { name: round, venue: [g.site ?? 'Allegiant Stadium, Las Vegas', g.date ?? 'Jan 25, 2027'].join(' · ') } : null}
     />
   )
@@ -760,8 +760,8 @@ function PostPage({ v, live, onNext }) {
     const g = games[gameIdx]
     if (!g.won) { setStatus('eliminated'); return }
     if (gameIdx === lastI) { setStatus('champion'); return }
-    setStatus('between')
-    timer.current = setTimeout(() => { setGameIdx(i => i + 1); setStatus('playing') }, 2500)
+    // the player tapped "Next up" on the final: straight on (owner: nothing auto-advances)
+    setGameIdx(i => i + 1); setStatus('playing')
   }
   const cur = games[gameIdx]
   const bowlName = g => g.bowl ?? g.label ?? 'Bowl'
@@ -799,7 +799,7 @@ function PostPage({ v, live, onNext }) {
     inner = (
       <>
         <div className="simp-eyebrow">{cfp ? 'College Football Playoff' : bowlName(cur)}</div>
-        {!started ? <SimLoading label={cfp ? 'Entering the Playoff…' : 'Bowl season…'} /> : <LiveGame key={gameIdx} v={v} g={cur} onDone={done} />}
+        {!started ? <SimLoading label={cfp ? 'Entering the Playoff…' : 'Bowl season…'} /> : <LiveGame key={gameIdx} v={v} g={cur} onDone={done} next={cur?.won && gameIdx < games.length - 1 ? games[gameIdx + 1] : null} />}
       </>
     )
   }
@@ -1188,14 +1188,15 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
   const school = v.school(v.team.short)
   return (
     <div className="simp-screen">
-      {rewards && <SeasonRewards result={r} />}
-      {story && <SeasonStory story={story} pos={pos} sport="nfl" name={userName} />}
-      <div className={`simp-final-banner ${tier}`}>
+      <div className={`simp-final-banner sv2-result ${tier}`}>
         <div className="sfb-outcome">{v.headline}</div>
         <div className="sfb-sub">{subBits.join(' · ')}</div>
         {seasonNote && <div className="sfb-sub cfbp-banner-note">{seasonNote}</div>}
       </div>
       <ShareSeasonButton card={shareCard} />
+      {/* the result first, then what the season earned and how it went */}
+      {rewards && <SeasonRewards result={r} />}
+      {story && <SeasonStory story={story} pos={pos} sport="nfl" name={userName} />}
       <SeasonLine totals={full} pos={pos} sub={`${userName} · ${v.post.length ? 'WITH THE POSTSEASON' : 'FULL SEASON'}`} />
       {v.post.length > 0 && <PlayoffLog title="Postseason Game Log" rounds={logRows(v.post, v)} />}
       <Figure pos={pos} build={build} team={v.team} />

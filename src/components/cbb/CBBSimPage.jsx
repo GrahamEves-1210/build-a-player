@@ -348,7 +348,7 @@ function ScoreSide({ x, right, post }) {
   )
 }
 const IconFF = () => <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 1.5v11L10 7zM11 1.5v11L20 7z" fill="currentColor" /><rect x="20" y="1.5" width="1.8" height="11" fill="currentColor" /></svg>
-function LiveGame({ v, g, onDone }) {
+function LiveGame({ v, g, onDone, next = null }) {
   const [phase, setPhase] = useState('pre')
   const [sec, setSec] = useState(0)
   const [sc, setSc] = useState([0, 0])
@@ -362,7 +362,7 @@ function LiveGame({ v, g, onDone }) {
     let s = 0, k = 0, my = 0, opp = 0, hold = 0, b = 0, iv = null, end = null, over = false
     const done = () => {
       if (over) return
-      over = true; clearTimeout(pre); clearInterval(iv); setBrk(false); setSc([g.mySc, g.oppSc]); setSec(len - 1); setPhase('post'); end = setTimeout(onDone, 1600)
+      over = true; clearTimeout(pre); clearInterval(iv); setBrk(false); setSc([g.mySc, g.oppSc]); setSec(len - 1); setPhase('post')   // the final holds until the player taps on (owner: nothing auto-advances)
     }
     finish.current = done
     const pre = setTimeout(() => {
@@ -420,7 +420,9 @@ function LiveGame({ v, g, onDone }) {
         <span>{g.won ? '✓ Won' : '✗ Lost'}{g.ot ? ` in ${g.ot > 1 ? `${g.ot} overtimes` : 'overtime'}` : ''}</span>
         <span className="plf-post-score">{g.mySc} – {g.oppSc}</span>
       </div>
-      <button type="button" className="cbbs-skip" aria-label="Final score" disabled={post} style={{ visibility: post ? 'hidden' : 'visible' }} onClick={() => { sfx('tap'); finish.current?.() }}><IconFF /><span>SKIP</span></button>
+      {post
+        ? <button type="button" className="simp-cta sv2-next cbbs-next" onClick={onDone}>{g.won && next ? `Next up: ${next.round}` : 'Continue'}</button>
+        : <button type="button" className="cbbs-skip" aria-label="Final score" onClick={() => { sfx('tap'); finish.current?.() }}><IconFF /><span>SKIP</span></button>}
     </div>
   )
 }
@@ -450,8 +452,7 @@ function useRun(games, live) {
     const g = games[gameIdx]
     if (!g.won) { setStatus('out'); return }
     if (gameIdx === lastI) { setStatus('won'); return }
-    setStatus('between')
-    timer.current = setTimeout(() => { setGameIdx(i => i + 1); setStatus('playing') }, 2200)
+    setGameIdx(i => i + 1); setStatus('playing')   // the player tapped "Next up" on the final
   }
   return { gameIdx, status, started, cur: games[gameIdx], done, ended: status === 'out' || status === 'won' || status === 'none', shown: games.slice(0, status === 'playing' ? gameIdx : gameIdx + 1) }
 }
@@ -574,7 +575,7 @@ function ConfPage({ v, live, onNext }) {
   } else if (run.status === 'out') {
     inner = <Center><div className="simp-eyebrow">{title}</div><div className="plf-elim-title">Out in the {run.cur.round === 'Championship' ? 'title game' : String(run.cur.round).toLowerCase()}</div><div className="plf-elim-score">{run.cur.mySc} – {run.cur.oppSc}{run.cur.ot ? ' OT' : ''} · vs {run.cur.opponent}</div></Center>
   } else if (run.status === 'between') inner = <Between cur={run.cur} next={games[run.gameIdx + 1]} />
-  else inner = <><div className="simp-eyebrow">{title}{t?.seed ? ` · No. ${t.seed} seed` : ''}</div>{!run.started ? <SimLoading label="Championship week…" /> : <LiveGame key={run.gameIdx} v={v} g={run.cur} onDone={run.done} />}</>
+  else inner = <><div className="simp-eyebrow">{title}{t?.seed ? ` · No. ${t.seed} seed` : ''}</div>{!run.started ? <SimLoading label="Championship week…" /> : <LiveGame key={run.gameIdx} v={v} g={run.cur} onDone={run.done} next={games[run.gameIdx + 1]} />}</>
   return (
     <div className="simp-screen">
       {inner}
@@ -701,7 +702,7 @@ function PostPage({ v, live, onNext }) {
   if (run.status === 'won') inner = <Center><div className="simp-eyebrow">{inField ? 'National Championship' : 'NIT'}</div><div className="plf-champ-label">{inField ? 'National Champions' : 'NIT Champions'}</div><div className="plf-champ-sub">{cur.mySc}–{cur.oppSc}{cur.ot ? ' OT' : ''} vs {cur.opponent}</div>{inField && <CutTheNet team={v.team} color={onDark(v.team)} who={v.userName} live={live} />}<button className="simp-cta simp-cta-in" onClick={onNext}>The Wooden Award</button></Center>
   else if (run.status === 'out') inner = <Center><div className="simp-eyebrow">Season Over</div><div className="plf-elim-title">{inField ? (cur.round === 'National Championship' ? 'Lost the Title Game' : `Out in the ${cur.round}`) : 'Out of the NIT'}</div><div className="plf-elim-score">{cur.mySc} – {cur.oppSc}{cur.ot ? ' OT' : ''} · vs {cur.oppSeed ? `No. ${cur.oppSeed} ` : ''}{cur.opponent}</div><button className="simp-cta" onClick={onNext}>The Wooden Award</button></Center>
   else if (run.status === 'between') inner = <Between cur={cur} next={games[run.gameIdx + 1]} />
-  else inner = <><div className="simp-eyebrow">{inField ? `NCAA Tournament · No. ${p.seed} seed · ${p.region}` : `NIT · No. ${v.c.nit?.seed} seed${v.c.nit?.region ? ` · ${v.c.nit.region}` : ''}`}</div>{!run.started ? <SimLoading label={inField ? 'The Tournament tips off…' : 'The NIT…'} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} />}</>
+  else inner = <><div className="simp-eyebrow">{inField ? `NCAA Tournament · No. ${p.seed} seed · ${p.region}` : `NIT · No. ${v.c.nit?.seed} seed${v.c.nit?.region ? ` · ${v.c.nit.region}` : ''}`}</div>{!run.started ? <SimLoading label={inField ? 'The Tournament tips off…' : 'The NIT…'} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1]} />}</>
   const ri = NCAA_ROUNDS.indexOf(cur?.round)
   return (
     <div className="simp-screen">
@@ -966,13 +967,14 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
   const school = v.school(v.team.short)
   return (
     <div className="simp-screen">
-      {rewards && <SeasonRewards result={r} />}
-      <div className={`simp-final-banner ${tier}`}>
+      <div className={`simp-final-banner sv2-result ${tier}`}>
         <div className="sfb-outcome">{v.headline}</div>
         <div className="sfb-sub">{subBits.join(' · ')}</div>
         {seasonNote && <div className="sfb-sub cfbp-banner-note">{seasonNote}</div>}
       </div>
       <ShareSeasonButton card={shareCard} />
+      {/* the result first, then what the season earned and how it went */}
+      {rewards && <SeasonRewards result={r} />}
       <SeasonLine totals={full} sub={`${userName} · ${v.post.length ? 'WITH THE POSTSEASON' : 'FULL SEASON'}`} />
       <PostLog title="Postseason" games={v.post} />
       <Figure build={build} team={v.team} />
