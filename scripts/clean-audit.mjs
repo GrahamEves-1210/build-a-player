@@ -30,7 +30,6 @@ const BANNED = [
   [/^modes\/(nfl|bucket|soccer|baseball)-salary\.webp$/, 'a Salary Cap screenshot full of real photos'],
   [/^trophy(basketball)?\.webp$/, "a render of a league's trophy"],
   [/^patch\/(world-cup-build|bomb-it)\.webp$/, "a patch notes screenshot with real photos or a team's name"],
-  [/^sponsors\/prizepicks-phone\.webp$/, "PrizePicks' phone mockup (real teams' jerseys, league names)"],
 ]
 // ── 2. every picture in the clean dist, looked at by eye (2026-11-29): no logo, photo or league mark on any ─────
 const REVIEWED_DIRS = [/^courts\//, /^logos\/nations\//, /^shop\/coins-\d\.webp$/, /^fx\//, /^wordmark\//, /^favicon_io \(1\)\//]
@@ -38,7 +37,7 @@ const REVIEWED = new Set([
   // the game's own marks and icons
   '32-0logocutout.png', 'Build-A-Player-3 1.png', 'Transparent_Image-01.png', 'Transparent_Image-02.png', 'android-chrome-192x192.png',
   'android-chrome-512x512.png', 'apple-touch-icon.png', 'bap-mark.webp', 'boot-logo.webp', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon.ico',
-  'logo-v2.png', 'logo-v3.png', 'playmaker-games.png', 'sportsdeck-logo.png', 'bbicon.png', 'badges/app-store.svg', 'sponsors/prizepicks-logo.svg',
+  'logo-v2.png', 'logo-v3.png', 'playmaker-games.png', 'sportsdeck-logo.png', 'bbicon.png', 'badges/app-store.svg', 'sponsors/prizepicks-logo.svg', 'sponsors/prizepicks-phone.webp',
   'logos/Capimages-removebg-preview.png',
   // backgrounds (stadiums and arenas with nothing legible), silhouettes and plain figures
   'baseballbackground.webp', 'bucketbackground.webp', 'court-blacktop1.webp', 'footballbackground.webp', 'footballbackground-blur.webp',

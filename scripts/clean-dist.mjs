@@ -34,13 +34,9 @@ console.log(`clean-dist: removed ${cups} trophy pictures of the leagues' trophie
 // pictures the clean build never shows (each is left out where it would be): patch notes' screenshots with real
 // players' photos or a team's name in an end zone (AppWhatsNew), PrizePicks' phone mockup of real teams' jerseys (SiteFooter)
 let shots = 0
-for (const f of ['patch/world-cup-build.webp', 'patch/bomb-it.webp', 'sponsors/prizepicks-phone.webp']) { const p = `dist/${f}`; if (existsSync(p)) { rmSync(p); shots++ } }
+for (const f of ['patch/world-cup-build.webp', 'patch/bomb-it.webp']) { const p = `dist/${f}`; if (existsSync(p)) { rmSync(p); shots++ } }
 console.log(`clean-dist: removed ${shots} screenshots with real photos or marks`)
-// the wiki's Creators page isn't in the clean build (its videos show the website's photos and logos)
-if (existsSync('dist/sitemap.xml')) {
-  const xml = readFileSync('dist/sitemap.xml', 'utf8'), out = xml.replace(/\s*<url>\s*<loc>[^<]*\/wiki\/creators<\/loc>[\s\S]*?<\/url>/g, '')
-  if (out !== xml) writeFileSync('dist/sitemap.xml', out)
-}
+// (the PrizePicks mockup and the wiki's Creators page stay in the clean build: owner 11-29)
 // and the check of all of it: any league mark, logo, photo or unreviewed picture left in dist fails the build
 const { auditDist } = await import('./clean-audit.mjs')
 if (!auditDist('dist').ok) process.exit(1)

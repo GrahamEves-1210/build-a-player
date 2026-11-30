@@ -6,7 +6,6 @@ import { BASEBALL_LIVE } from '../../lib/baseballLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { FRANCHISE_LIVE } from '../../lib/franchiseLive'
-import { CLEAN } from '../../lib/platform'
 import { BAT_TYPES, PIT_TYPES, MLB_ATTR } from '../../data/mlb-attrs'
 import { Link, andList } from './wikiBits'
 import { GameplayPage, GAMEPLAY_TOC, SeasonsPage, SEASONS_TOC } from './wikiGame'
@@ -201,8 +200,7 @@ export const PAGES = [
   { slug: 'leaderboards', title: 'Leaderboards', blurb: 'The Ranks tab: online, today\'s boards and records, and profiles.', description: 'The Ranks tab: online boards, today\'s boards, records by sport and position, and profiles.', Component: LeaderboardsPage, toc: LEADERBOARDS_TOC },
   { slug: 'ratings', title: 'Ratings', blurb: 'Every player in every pool, sortable and searchable.', description: 'Every player rating in the game, current and all-time, sortable and searchable, with the date each pool last changed.', Component: RatingsPage,
     toc: [['table', 'All ratings', 'players table search sort']] },
-  // (not in the clean build: the creators' videos show the website's photos and logos)
-  ...(CLEAN ? [] : [{ slug: 'creators', title: 'Creators', blurb: 'Creators who have played the game on camera.', description: 'YouTubers, podcasters and TikTok creators who have played Build-A-Player and Build-A-Bucket, with their videos.', Component: CreatorsPage, toc: [] }]),
+  { slug: 'creators', title: 'Creators', blurb: 'Creators who have played the game on camera.', description: 'YouTubers, podcasters and TikTok creators who have played Build-A-Player and Build-A-Bucket, with their videos.', Component: CreatorsPage, toc: [] },
   { slug: 'behind-the-scenes', title: 'Behind the scenes', blurb: 'Where the ratings come from, how random the game is, what it runs on.', description: 'Where the ratings come from, how random the game is, and what Build-A-Player runs on.', Component: BehindPage,
     toc: [['ratings-from', 'Where the ratings come from', 'anchors Marino Brady'], ['random', 'How random the game is', 'seeded dice seed'], ['stack', 'What it runs on', 'React Vite Cloudflare Supabase']] },
 ]
