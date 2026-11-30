@@ -406,6 +406,29 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onVersus
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
   // spot is put back as the page grows, for a moment, until the player moves it themselves.
   const homeRef = useRef(null)
+  // Desktop stacks the BAP mark over the wordmark: the wordmark slides so its split -A- (green | orange) sits right
+  // under the mark's split A (owner 11-30). Measured live (both are pictures, scaled by CSS), so it holds at every size;
+  // the split's place in each picture: bap-mark.webp 388.5 / 800, wordmark/*-m.webp ~1051 / 2400 (bucket 1041)
+  const brandRef = useRef(null), wmRef = useRef(null)
+  useLayoutEffect(() => {
+    const brand = brandRef.current, wm = wmRef.current
+    if (!brand || !wm) return
+    const fit = () => {
+      wm.style.transform = ''
+      const mark = brand.querySelector('.ag-brand-mark'), img = [...wm.querySelectorAll('img')].find(i => i.offsetParent)
+      if (!mark || !img || !mark.complete || !img.complete) return
+      const m = mark.getBoundingClientRect(), w = img.getBoundingClientRect()
+      if (!m.width || !w.width || w.top < m.bottom - 4) return   // (side by side on a phone: nothing to line up)
+      const wf = /bucket/.test(img.src) ? 1041 / 2400 : 1051 / 2400
+      const dx = (m.left + m.width * (388.5 / 800)) - (w.left + w.width * wf)
+      wm.style.transform = `translateX(${dx.toFixed(1)}px)`
+    }
+    fit()
+    const imgs = brand.querySelectorAll('img'); imgs.forEach(i => i.addEventListener('load', fit))
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
+    ro?.observe(brand)
+    return () => { imgs.forEach(i => i.removeEventListener('load', fit)); ro?.disconnect() }
+  }, [sport])
   useLayoutEffect(() => {
     const el = homeRef.current
     const target = homeScrollAt === rootGen() ? homeScroll : 0
@@ -640,11 +663,11 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onVersus
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
         <HudOnce user={user} />
-        <div className="ag-brand">
+        <div className="ag-brand" ref={brandRef}>
           <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />
           {/* (the app: no text wordmark on Home, the mark in the bar is enough: owner 11-27) */}
           {!IS_APP && (
-            <div className="ag-wordmark">
+            <div className="ag-wordmark" ref={wmRef}>
               <Wordmark tail={isBucket ? <><i className="wm-cb">B</i><HoopU />CKET</> : null} />
             </div>
           )}
