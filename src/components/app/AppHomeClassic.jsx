@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { APP_STORE_URL } from '../../lib/storeLinks'
+import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, AvatarTrio, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { getUsername } from '../../lib/discord'
 import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, POTD_COINS, tierFor } from '../../lib/progress'
