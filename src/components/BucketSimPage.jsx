@@ -18,7 +18,7 @@ import BucketFigureOverlay from './BucketFigureOverlay'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatGroups, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, PlayByPlay, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatGroups, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, PlayByPlay, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatTitle, GoatTicker, GoatReveal } from './sim/SimKit'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import SiteFooter from './SiteFooter'
 import { IS_APP, APP_LOOK } from '../lib/platform'
@@ -903,7 +903,7 @@ function GoatAvatar({ entry, isPlayer, playerTeam, playerTeamColor, size = 56, p
   return <QBAvatar photo={photo} team={teamShort} color={color} size={size} logoDir="/logos/nba/" who={isPlayer ? null : entry} />
 }
 
-function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null }) {
+function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null, figure = null }) {
   const { ovr, team } = result
   const playerRank   = computeGoatRank(result, awards)
   const qualified    = playerRank !== null
@@ -935,18 +935,14 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
 
   // Ticker uses shifted list so rank never spoils your position
   const tickerEntry = tickerRank > playerRank ? GOAT_MAP[tickerRank - 1] : GOAT_MAP[tickerRank]
-  const head = <SectionHead end={<span className="bap-eyebrow">All-time top 75</span>}>GOAT status</SectionHead>
+  const head = <GoatTitle n={75} what="Players" />
   if (phase === 'checking') return <SimGrid>{head}<Working label="Checking the credentials" ms={2100} /></SimGrid>
   if (phase === 'ticker') {
     return (
       <SimGrid>
         {head}
-        <button type="button" className="bap-panel sk-goat-tick" onClick={() => setPhase('revealed')} aria-label="Skip to his rank">
-          <span className="sk-goat-rank">#{tickerRank}</span>
-          <GoatAvatar entry={tickerEntry ?? {}} isPlayer={false} size={96} />
-          <span className="sk-goat-name">{tickerEntry?.name ?? '…'}</span>
-          <span className="sk-goat-sub">{tickerEntry?.team ?? ''}</span>
-        </button>
+        <GoatTicker rank={tickerRank} onSkip={() => setPhase('revealed')} name={tickerEntry?.name ?? '…'} sub={tickerEntry?.team ?? ''}
+          avatar={<GoatAvatar entry={tickerEntry ?? {}} isPlayer={false} size={120} />} />
       </SimGrid>
     )
   }
@@ -964,15 +960,8 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
   return (
     <SimGrid rail={<ActionBar><PrimaryButton onClick={onNext}>Final report</PrimaryButton></ActionBar>}>
       {head}
-      <div className="bap-panel bap-panel--raised sk-goat-hero">
-        <span className={`sk-goat-rank${qualified ? '' : ' bap-muted'}`}>{qualified ? `#${playerRank}` : 'NR'}</span>
-        <span className="sk-goat-txt">
-          <span className="bap-eyebrow">Top 75 players of all time</span>
-          <span className="sk-goat-name"><NameTag name={userName} self /></span>
-          <span className="sk-goat-sub">{qualified ? `Ranked #${playerRank} all time` : `Missed the cut · OVR ${ovr}`}</span>
-        </span>
-      </div>
-      <RankList rows={rows} listRef={listRef} />
+      <GoatReveal rank={qualified ? playerRank : null} name={<NameTag name={userName} self />} ovr={ovr} n={75} figure={figure} />
+      <RankList rows={rows.reverse()} listRef={listRef} />
     </SimGrid>
   )
 }
@@ -2248,7 +2237,7 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
     <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} momentsPill={momentsPillFor(1)}
       plate={baseResult?.team ? <OvrPlate ovr={baseResult.ovr} pos={baseResult.position === 'big' ? 'Big' : 'Guard'} title={(() => { try { return baseResult.position === 'big' ? getBucketBigArchetype(baseResult.ovr, build, simTypes) : getBucketGuardArchetype(baseResult.ovr, build, simTypes) } catch { return null } })()} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={advancePage} isAllTime={isAllTime} adsDisabled={adsDisabled} />,
-    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} />,
+    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} figure={result?.team && build ? <BucketModelFigure build={build} team={result.team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} /> : null} />,
     <ScreenFinal    key="final"    result={result} startOvr={baseResult?.ovr ?? null} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} />,
   ]
 

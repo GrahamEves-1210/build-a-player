@@ -443,20 +443,20 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 
 /* the award's sheet */
 .sk-scrim { position: fixed; left: 0; right: 0; top: 0; bottom: var(--web-rail, 0px); z-index: 1300; background: rgba(0,0,0,.78); animation: sk-in .2s ease-out both; }
-.sk-award { display: flex; align-items: flex-end; justify-content: center; }
+/* a centred dialog on a phone and on a computer (owner 11-30: a bottom sheet sat under the website's ad rail and the
+   app's dock). The scrim ends at the top of the rail; the card fits the room above it and scrolls inside */
+.sk-award { display: flex; align-items: center; justify-content: center; padding: calc(var(--safe-top, 0px) + 12px) 12px calc(var(--safe-bottom, 0px) + 12px); box-sizing: border-box; }
+html.is-app .sk-scrim { bottom: 0; padding-bottom: calc(var(--app-bottom, 0px) + 8px); }
 .sk-award-card {
   position: relative; width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 12px;
-  padding: 20px 18px calc(var(--safe-bottom, 0px) + 18px);
-  border-radius: var(--bap-r-2) var(--bap-r-2) 0 0;
-  background: var(--bap-s1); box-shadow: inset 0 3px 0 var(--bap-gold), var(--bap-drop-lg);
-  animation: sk-up .32s cubic-bezier(.2, 1, .3, 1) both;
+  padding: 20px 18px 18px;
+  border-radius: var(--bap-r-2);
+  background: var(--bap-s1); box-shadow: inset 0 3px 0 var(--bap-gold), inset 0 0 0 1px var(--bap-rule), var(--bap-drop-lg);
+  animation: sk-pop-in .22s cubic-bezier(.2, 1, .3, 1) both;
 }
-@media (min-width: 769px) {
-  .sk-award { align-items: center; padding: 20px; }
-  .sk-award-card { border-radius: var(--bap-r-2); padding-bottom: 20px; }
-
-}
+@media (min-width: 769px) { .sk-award { padding: 20px; } .sk-award-card { padding: 22px 20px 20px; } }
+@keyframes sk-pop-in { from { opacity: 0; transform: scale(.97); } }
 .sk-award-eyebrow { color: var(--bap-gold); }
 .sk-award-title { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: 34px; line-height: .95; letter-spacing: .5px; text-transform: uppercase; color: var(--bap-text-1); }
 .sk-award-vote { display: flex; flex-direction: column; gap: 12px; padding: 6px 0 2px; }
@@ -513,35 +513,60 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15.5px; font-weight: 700; color: var(--bap-text-1); }
 .sk-rank.is-me .sk-rank-name { color: var(--bap-accent-ink); }
 .sk-rank.is-me { min-height: 72px; }
-.sk-goat-hero { display: flex; align-items: center; gap: 16px; padding: 18px; }
-.sk-goat-rank { font-family: var(--bap-display); font-size: 84px; line-height: .86; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
-.sk-goat-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* GOAT status: the big gold title, the countdown, his place beside his figure */
+.sk-goat-title { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0 4px; text-align: center; }
+.sk-goat-title h2 { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: 58px; line-height: .9; letter-spacing: .5px; text-transform: uppercase; color: var(--bap-gold); }
+.sk-goat-what { font-family: var(--bap-label); font-size: 22px; letter-spacing: 2.4px; line-height: 1.1; color: var(--bap-text-1); text-transform: uppercase; }
+.sk-goat-what i { font-style: normal; color: var(--bap-text-3); }
+@media (min-width: 1024px) { .sk-goat-title h2 { font-size: 84px; } .sk-goat-what { font-size: 26px; } }
+.sk-goat-ghost {
+  position: absolute; z-index: 0; pointer-events: none; white-space: nowrap;
+  font-family: var(--bap-display); font-weight: 400; line-height: .8; letter-spacing: -2px; font-variant-numeric: tabular-nums;
+  color: rgba(255,255,255,.07);
+}
+.sk-goat-tick {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: 100%; min-height: 330px; padding: 26px 16px 18px; margin: 0; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: center;
+}
+.sk-goat-tick .sk-goat-ghost { left: 50%; top: 50%; transform: translate(-50%, -54%); font-size: 230px; }
+.sk-goat-tick-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: sk-in .12s ease-out both; }
+.sk-goat-tick-rank { font-family: var(--bap-display); font-size: 54px; line-height: .9; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
+.sk-goat-skip { position: relative; z-index: 1; margin-top: auto; font-family: var(--bap-label); font-size: 14px; letter-spacing: 2px; color: var(--bap-text-3); text-transform: uppercase; }
 .sk-goat-name { font-family: var(--bap-display); font-size: 28px; line-height: 1; color: var(--bap-text-1); overflow-wrap: anywhere; }
-.sk-goat-sub { font-family: var(--bap-label); font-size: 16px; letter-spacing: 1.6px; line-height: 1.1; color: var(--bap-text-3); text-transform: uppercase; }
-.sk-goat-tick { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 22px 16px; margin: 0; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: center; }
-.sk-goat-tick .sk-goat-rank { font-size: 64px; }
-
+.sk-goat-sub { font-family: var(--bap-label); font-size: 17px; letter-spacing: 1.8px; line-height: 1.1; color: var(--bap-text-3); text-transform: uppercase; }
+.sk-goat-reveal { position: relative; overflow: hidden; display: flex; align-items: stretch; justify-content: space-between; gap: 8px; min-height: 262px; padding: 22px 0 0 20px; }
+.sk-goat-reveal.is-in { box-shadow: inset 0 3px 0 var(--bap-gold), inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 35%, transparent); }
+.sk-goat-reveal .sk-goat-ghost { right: -10px; bottom: -14px; font-size: 250px; }
+.sk-goat-reveal-txt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-bottom: 22px; align-self: center; }
+.sk-goat-reveal-txt .bap-eyebrow { font-size: 17px; color: var(--bap-text-1); }
+.sk-goat-big { font-family: var(--bap-display); font-weight: 400; font-size: 120px; line-height: .82; color: var(--bap-gold); font-variant-numeric: tabular-nums; animation: sk-knock .45s cubic-bezier(.2, 1.4, .4, 1) .1s both; }
+.sk-goat-big small { display: block; font-size: 26px; line-height: 1; color: var(--bap-text-3); margin-bottom: 4px; }
+.sk-goat-reveal.is-out .sk-goat-big { font-size: 92px; color: var(--bap-text-1); }
+.sk-goat-fig { position: relative; z-index: 1; flex: none; width: 46%; max-width: 230px; height: 250px; overflow: hidden; align-self: flex-end; }
+.sk-goat-fig > * { position: absolute !important; left: 50%; top: 10px; transform: translateX(-50%) scale(.72); transform-origin: 50% 0; margin: 0 !important; }
+@media (min-width: 1024px) {
+  .sk-goat-reveal { min-height: 320px; padding-left: 32px; }
+  .sk-goat-big { font-size: 160px; }
+  .sk-goat-fig { height: 320px; max-width: 300px; }
+  .sk-goat-fig > * { transform: translateX(-50%) scale(.92); }
+}
 .sk-story-row { --cols: 76px minmax(0, 1fr) auto; min-height: 50px; }
 .sk-story-at { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; color: var(--bap-text-3); }
 .sk-story-txt { min-width: 0; font-family: var(--bap-body); font-size: 14.5px; font-weight: 500; line-height: 1.35; color: var(--bap-text-2); }
 .sk-story-txt b { color: var(--bap-text-1); font-weight: 700; }
 
 /* ═══ SHEETS ═══ */
-.sk-sheet-wrap { display: flex; align-items: flex-end; justify-content: center; }
+.sk-sheet-wrap { display: flex; align-items: center; justify-content: center; padding: calc(var(--safe-top, 0px) + 12px) 12px calc(var(--safe-bottom, 0px) + 12px); box-sizing: border-box; }
 .sk-sheet {
   width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 14px;
-  padding: 16px 16px calc(var(--safe-bottom, 0px) + 18px);
-  border-radius: var(--bap-r-2) var(--bap-r-2) 0 0;
-  background: var(--bap-bg); box-shadow: inset 0 1px 0 var(--bap-rule), var(--bap-drop-lg);
+  padding: 16px;
+  border-radius: var(--bap-r-2);
+  background: var(--bap-bg); box-shadow: inset 0 0 0 1px var(--bap-rule), var(--bap-drop-lg);
   color: var(--bap-text-1); font-family: var(--bap-body);
-  animation: sk-up .28s cubic-bezier(.2, 1, .3, 1) both;
+  animation: sk-pop-in .22s cubic-bezier(.2, 1, .3, 1) both;
 }
-@media (min-width: 769px) {
-  .sk-sheet-wrap { align-items: center; padding: 20px; }
-  .sk-sheet { border-radius: var(--bap-r-2); box-shadow: inset 0 0 0 1px var(--bap-rule), var(--bap-drop-lg); padding-bottom: 20px; }
-
-}
+@media (min-width: 769px) { .sk-sheet-wrap { padding: 20px; } .sk-sheet { padding: 18px 18px 20px; } }
 .sk-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sk-sheet-titles { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .sk-sheet-title { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: 30px; line-height: .95; letter-spacing: .5px; text-transform: uppercase; color: var(--bap-text-1); }
@@ -563,7 +588,7 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 }
 .sk-pick-search::placeholder { color: var(--bap-text-3); }
 .sk-pick-search:focus { box-shadow: inset 0 0 0 1.5px var(--bap-accent-ink); }
-.sk-pick-list { max-height: min(52dvh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.sk-pick-list { max-height: max(180px, min(calc(100dvh - var(--web-rail, 0px) - 320px), 460px)); overflow-y: auto; overscroll-behavior: contain; }
 .sk-pick-team { --cols: 36px minmax(0, 1fr) auto; min-height: 54px; }
 .sk-pick-team img { width: 32px; height: 32px; object-fit: contain; }
 .sk-pick-team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15.5px; font-weight: 600; color: var(--bap-text-1); }
@@ -623,3 +648,7 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-award-
 .sk-endcard--adv .sk-endcard-title { color: var(--bap-text-1); font-size: 30px; }
 .sk-rail .brk2-logo { display: none; }
 .sk-pick .reel-secondary { font-size: 13px; }
+/* basketball's figure stands arms out: a wider frame, the model at its own width */
+.sk-goat-fig:has(.simp-team-model--bucket) { width: 54%; max-width: 300px; }
+.sk-goat-fig > .simp-team-model--bucket { width: 230px; max-width: none; top: 22px; transform: translateX(-50%); }
+@media (min-width: 1024px) { .sk-goat-fig > .simp-team-model--bucket { width: 290px; } }

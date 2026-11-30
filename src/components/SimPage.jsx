@@ -50,7 +50,7 @@ import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatTitle, GoatTicker, GoatReveal } from './sim/SimKit'
 import { nflSeasonCard } from '../utils/seasonCard'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave, useTimerBar } from './simFlow'
@@ -675,7 +675,7 @@ function goatRows({ withYou, rank, byRank, team, userName, buildPhoto }) {
   })
 }
 
-function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildPhoto = null }) {
+function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildPhoto = null, figure = null }) {
   const byRank = useMemo(() => Object.fromEntries((NFL_GOAT[kind] ?? []).map(g => [g.rank, g])), [kind])
   const playerRank = useMemo(() => nflGoatRank(kind, result, wonAward), [kind, result, wonAward])
   const qualified = playerRank != null
@@ -704,34 +704,24 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
   }, [phase, tick, playerRank])
 
   const tickEntry = tick > GOAT_N ? null : tick > playerRank ? byRank[tick - 1] : byRank[tick]
-  const head = <SectionHead end={<span className="bap-eyebrow">All-time top {GOAT_N}</span>}>GOAT status</SectionHead>
+  const head = <GoatTitle n={GOAT_N} what={GOAT_POS[kind] ?? ''} />
   const cta = <ActionBar><PrimaryButton onClick={onNext}>Final report</PrimaryButton></ActionBar>
   if (phase === 'checking') return <SimGrid>{head}<Working label="Checking the résumé" ms={1900} /></SimGrid>
   if (phase === 'ticker') {
     return (
       <SimGrid>
         {head}
-        <button type="button" className="bap-panel sk-goat-tick" onClick={() => setPhase('revealed')} aria-label="Skip to his rank">
-          <span className="sk-goat-rank">#{Math.min(tick, GOAT_N)}</span>
-          <QBAvatar photo={tickEntry ? nflHeadshot(tickEntry.headshot ?? HEADSHOTS[tickEntry.name]) : null} team={tickEntry?.team} color={NFL_TEAM[tickEntry?.team]?.color} size={96} who={tickEntry} />
-          <span className="sk-goat-name">{tickEntry?.name ?? '…'}</span>
-          <span className="sk-goat-sub">{tickEntry?.team ?? ''}</span>
-        </button>
+        <GoatTicker rank={Math.min(tick, GOAT_N)} onSkip={() => setPhase('revealed')} name={tickEntry?.name ?? '…'} sub={[tickEntry?.team, tickEntry?.years].filter(Boolean).join(' · ')}
+          avatar={<QBAvatar photo={tickEntry ? nflHeadshot(tickEntry.headshot ?? HEADSHOTS[tickEntry.name]) : null} team={tickEntry?.team} color={NFL_TEAM[tickEntry?.team]?.color} size={120} who={tickEntry} />} />
       </SimGrid>
     )
   }
-  const rows = goatRows({ withYou: qualified, rank: playerRank, byRank, team, userName, buildPhoto })
+  // the list as it always ran: from the bottom of the top 25 up to No. 1, his row lit where he lands
+  const rows = goatRows({ withYou: qualified, rank: playerRank, byRank, team, userName, buildPhoto }).reverse()
   return (
     <SimGrid rail={cta}>
       {head}
-      <div className="bap-panel bap-panel--raised sk-goat-hero">
-        <span className={cx('sk-goat-rank', !qualified && 'bap-muted')}>{qualified ? `#${playerRank}` : 'NR'}</span>
-        <span className="sk-goat-txt">
-          <span className="bap-eyebrow">Top {GOAT_N} {GOAT_POS[kind] ?? ''} of all time</span>
-          <span className="sk-goat-name"><NameTag name={userName} self /></span>
-          <span className="sk-goat-sub">{qualified ? `Ranked #${playerRank} all time` : `Missed the cut · OVR ${result.ovr}`}</span>
-        </span>
-      </div>
+      <GoatReveal rank={qualified ? playerRank : null} name={<NameTag name={userName} self />} ovr={result.ovr} n={GOAT_N} figure={figure} />
       <RankList rows={rows} listRef={listRef} />
     </SimGrid>
   )
@@ -972,7 +962,7 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
       plate={build ? <OvrPlate ovr={baseResult.ovr} pos={POS_LONG[position]} title={archOf(position, baseResult.ovr, build, types)} stats={[[body.heightStr, 'HT'], [body.weightLbs, 'WT']]} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={next} onPreSuperBowl={handlePreSuperBowl} adsDisabled={adsDisabled} nextLabel="GOAT status" />,
     // where the season ranks among the all-time top 25 at the position
-    <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} />,
+    <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} figure={team && build ? <TeamFigure kind={position} team={team} build={build} /> : null} />,
     <ScreenFinal    key="final"    result={result} startOvr={baseResult.ovr} build={build} types={types} kind={position} onReset={handleReset} onBack={handleBack} mvpWon={mvpWon} protWon={protWon || !!result.award?.protector?.userWins} userName={userName} isSalaryMode={isSalaryMode} />,
   ]
   // a steered season can't be backed out of: going back would replay the year and its decisions

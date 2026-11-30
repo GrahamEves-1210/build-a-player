@@ -636,6 +636,49 @@ export function RankList({ rows, listRef = null }) {
   )
 }
 
+// GOAT status, the way it always read (owner 11-30: "a little more like before"): the big gold title over "Top 25 QBs
+// of all time", the count down the list with a huge rank behind the face, then his rank, huge, beside his figure.
+// Flat, one knock on the number, nothing loops.
+export function GoatTitle({ what, n }) {
+  return (
+    <div className="sk-goat-title">
+      <span className="bap-eyebrow">Legacy</span>
+      <h2>GOAT status</h2>
+      <span className="sk-goat-what">Top {n} {what} <i>of all time</i></span>
+    </div>
+  )
+}
+// the countdown: the place being read out, huge and faded, the face in front of it (a tap jumps to his place)
+export function GoatTicker({ rank, avatar, name, sub, onSkip }) {
+  return (
+    <button type="button" className="bap-panel sk-goat-tick" onClick={onSkip} aria-label="Skip to his rank">
+      <span className="sk-goat-ghost" aria-hidden="true">#{rank}</span>
+      <span key={rank} className="sk-goat-tick-in">
+        <span className="sk-goat-tick-rank">#{rank}</span>
+        {avatar}
+        <span className="sk-goat-name">{name}</span>
+        <span className="sk-goat-sub">{sub}</span>
+      </span>
+      <span className="sk-goat-skip">Tap to skip</span>
+    </button>
+  )
+}
+// his place: the number huge (gold once he's on the list), his figure beside it. rank null: missed the cut (his OVR)
+export function GoatReveal({ rank, name, ovr, figure = null, n }) {
+  const on = rank != null
+  return (
+    <div className={cx('bap-panel bap-panel--raised sk-goat-reveal', on ? 'is-in' : 'is-out')}>
+      <span className="sk-goat-ghost" aria-hidden="true">{on ? `#${rank}` : 'NR'}</span>
+      <div className="sk-goat-reveal-txt">
+        <span className="bap-eyebrow">{on ? <>{name} is ranked</> : 'Missed the cut'}</span>
+        <span className="sk-goat-big">{on ? `#${rank}` : <><small>OVR</small>{ovr}</>}</span>
+        <span className="sk-goat-sub">{on ? `In the all-time top ${n}` : `Outside the all-time top ${n}`}</span>
+      </div>
+      {figure && <div className="sk-goat-fig" aria-hidden="true">{figure}</div>}
+    </div>
+  )
+}
+
 // The season's story on the report: the moments as a timeline, the milestones, the wire's last lines
 export function StoryList({ story, sport = 'nfl' }) {
   if (!story) return null
