@@ -6180,8 +6180,8 @@ html:is(.is-app, .app-look) .spin-panel-scroll { scrollbar-color: auto; scrollba
 
 /* a prize, and a value with its detail under it */
 .lbd-coins { display: inline-flex; align-items: center; gap: 4px; font-family: var(--ag-display); font-size: 16px; color: var(--bap-gold); font-variant-numeric: tabular-nums; }
-.lbd-stack { display: grid; justify-items: end; line-height: 1.05; }
-.lbd-stack small { font-family: var(--ag-font); font-size: 13px; letter-spacing: .8px; color: var(--bap-text-3); white-space: nowrap; }
+.lbd-stack { display: grid; justify-items: end; line-height: 1; }
+.lbd-stack small { font-family: var(--ag-font); font-size: 13px; line-height: 1; letter-spacing: .8px; color: var(--bap-text-3); white-space: nowrap; }
 /* avatars on the boards: flat, square-cornered, no gray rim around the plain ones (rarities keep theirs) */
 .lbd-screen .avb { border-radius: var(--bap-r-1, 5px); box-shadow: none; }
 .lbd-screen .avp-none .avb-ring { display: none; }
@@ -6201,6 +6201,50 @@ html:is(.is-app, .app-look) .spin-panel-scroll { scrollbar-color: auto; scrollba
 .lbd-rec-val { grid-area: val; display: grid; justify-items: end; font-family: var(--ag-display); font-size: 30px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 .lbd-rec-val i { font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; margin-top: 4px; color: var(--bap-text-3); }
 @media (hover: hover) { .lbd-rec:not(:disabled):hover .lbd-rec-label { color: var(--ag-a1); } }
+
+/* Loading (AppLeaderboards.jsx BoardSkeleton): the real rows, heads and strip with blocks where the data goes, so
+   nothing moves when it lands. Blocks are the system's fill; one soft sweep crosses them four times (about 10 s),
+   then they rest, still (no endless loop). Reduce Motion: still from the start. */
+.lbd-me { min-height: 71px; }   /* (the strip is one height whatever it holds: ranked, not ranked, loading) */
+.lbd-me-off { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.6px; color: var(--bap-text-3); white-space: nowrap; }
+.lbd-screen .lbd-sk { display: block; flex: none; margin: 0; border-radius: 3px; background: var(--bap-fill-hi); }
+.lbd-sk-av { width: 32px; height: 32px; border-radius: var(--bap-r-1, 5px) !important; }
+.lbd-sk-name { min-width: 64px; max-width: 170px; height: 13px; }
+.lbd-sk-sub { width: 46px; height: 13px; }
+.lbd-screen .lbd-sk-val { width: 48px; height: 17px; margin-left: auto; }
+.lbd-row--1 .lbd-sk-val { width: 60px; height: 23px; }
+.lbd-row--2 .lbd-sk-val, .lbd-row--3 .lbd-sk-val { height: 19px; }
+.lbd-skel { position: relative; display: flex; flex-direction: column; margin-inline: -12px; padding-inline: 12px; overflow: hidden; }
+.lbd-skel > .lbd-row:last-child { border-bottom: 1px solid var(--bap-hair); }
+.lbd-skel .lbd-rank { opacity: .5; }
+.lbd-me--sk { position: relative; overflow: hidden; }
+.lbd-sk-me-rank { width: 58px; height: 40px; }
+.lbd-sk-chase { width: 150px; max-width: 100%; height: 12px; }
+.lbd-screen .lbd-sk-me-val { width: 64px; height: 30px; }
+.lbd-sk-champ { width: 130px; height: 13px; }
+.lbd-sk-champ-val { width: 46px; height: 18px; }
+.lbd-sk-rec-av { width: 22px; height: 22px; border-radius: var(--bap-r-1, 5px) !important; }
+.lbd-sk-rec-name { width: 112px; height: 12px; }
+.lbd-screen .lbd-sk-rec-val { width: 44px; height: 28px; margin-bottom: 2px; }
+.lbd-rec.is-loading { position: relative; overflow: hidden; }
+.lbd-rec-dash { font-weight: 400; color: var(--bap-text-4); }
+/* the sweep: a faint band, moved by transform only (no repaint), four passes and done */
+.lbd-skel::after, .lbd-me--sk::after, .lbd-rec.is-loading::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 28%, rgba(255,255,255,.065) 50%, transparent 72%);
+  transform: translateX(-100%); animation: lbd-sweep 2.4s cubic-bezier(.45, 0, .25, 1) .2s 4 both;
+}
+@keyframes lbd-sweep { 0% { transform: translateX(-100%); } 62%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .lbd-skel::after, .lbd-me--sk::after, .lbd-rec.is-loading::after { display: none; } }
+html.bap-reduce-motion :is(.lbd-skel, .lbd-me--sk, .lbd-rec.is-loading)::after { display: none; }
+/* a board being refreshed under its old rows: one small word in the head; a refresh that failed: a retry */
+.lbd-head { line-height: 18px; }
+.lbd-upd { display: inline; margin-left: 12px; font-style: normal; font-size: 13px; line-height: 18px; letter-spacing: 1.6px; color: var(--bap-text-3); }
+.lbd-upd::before { content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 6px 2px 0; vertical-align: middle; border-radius: 50%; background: var(--bap-accent); }
+button.lbd-upd { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; color: var(--bap-text-2); }
+button.lbd-upd::before { background: var(--bap-loss); }
+/* nobody on it, or it didn't load: said plainly inside the board's panel */
+.lbd-list .lbd-empty { background: none; box-shadow: none; padding: 40px 16px 44px; }
 
 /* ── The skill games' stage (MgStage.jsx): the whole screen, one canvas ── */
 /* the website's bottom ad rail: the stage ends above it, with room reserved before the rail has
