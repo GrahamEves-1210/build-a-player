@@ -258,7 +258,9 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
 }
 
 // full time: the result in a line, his line, the box score, the next match
-function FullTime({ m, item, N, onBox, onNext, nextLabel, paused, autoNext, quick, simAll }) {
+function FullTime({ m, item, N, onBox, onNext, nextLabel, paused, autoNext: _auto, quick, simAll }) {
+  // (never moves on by itself, owner 11-30: the next match waits for the tap)
+  const autoNext = false
   const pct = useTimerBar(!paused && autoNext, quick ? 1600 : 6500, onNext)
   const line = [m.goals ? `${m.goals} ${m.goals === 1 ? 'goal' : 'goals'}` : null, m.assists ? `${m.assists} ${m.assists === 1 ? 'assist' : 'assists'}` : null].filter(Boolean).join(', ')
   return (
