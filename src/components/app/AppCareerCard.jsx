@@ -27,8 +27,8 @@ export default function AppCareerCard({ user }) {
         <span className="pf2-who">
           <span className="pf2-name"><NameTag self name={name} /></span>
           <span className="pf2-title">{p.lvl.title}{p.pro ? <i className="ag-pro-tag">PRO</i> : null}</span>
-          <span className="pf2-coins"><CoinPill /></span>
         </span>
+        <span className="pf2-coins"><CoinPill /></span>
       </div>
       <div className="pf2-xp">
         <span className="pf2-lvl" aria-label={`Level ${p.lvl.level}`}><small>LVL</small><b>{p.lvl.level}</b></span>
