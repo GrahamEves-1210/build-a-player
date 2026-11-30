@@ -78,10 +78,10 @@ Fields the 2026-11 fix round added to F (all optional: an older save loads with 
   rfq: [{ i, s, d }],               // offer sheets the GM's restricted free agents signed with team s: his to match (matchSheet)
   thin: { [short]: day },           // a league team under 14 men, and the day it fell under (season.js; deleted when empty)
   lot: { y, sys: '2019'|'321', order, r2, lottery: [{ s, from, to, odds, balls?, rel? }], balls, drawn }
-                                    //   the draft order (draft.js runLottery): always '2019' (the NBA's lottery: 14 teams,
-                                    //   balls 1000 = combinations, drawn 4, nobody falls more than 4; owner 11-30). '321'
-                                    //   only on a save drawn before then (the screen still reads its balls and rel)
-  lotH: { [short]: [[draftYear, slot]] }, // each team's own pick's slot, the last three drafts (kept; the 3-2-1's repeat rules are gone)
+                                    //   the draft order (draft.js runLottery): sys '321' from the 2027 draft (16 teams,
+                                    //   37 balls, all 16 drawn, rel = "draft relegated", no lower than 12); '2019' before
+                                    //   (14 teams, balls 1000 = combinations, drawn 4)
+  lotH: { [short]: [[draftYear, slot]] }, // each team's own pick's slot, the last three drafts (the 3-2-1's repeat rules)
   as: { E: { st, res }, W, g?: { E, W, mvp, s } } | null, // the All-Star teams (5 starters, 7 reserves) and the game
   asDone: 0..3,                     // All-Star progress: 1 starters named, 2 reserves named, 3 the game played
   off.dev: { y, m, up, dn, rt },    // the summer's development report (NbaOffseason devOf): rows [id, OVR before, after]

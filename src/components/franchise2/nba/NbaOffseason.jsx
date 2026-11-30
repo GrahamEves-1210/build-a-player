@@ -284,8 +284,9 @@ export function AwardTeams({ F, y, title, teams, names, k = 'ALL', me = F.team }
 // ── 2. THE LOTTERY ───────────────────────────────────────────────────────────
 // the odds first (the order the records gave, each team's chance at No. 1 and who owns the pick); then the drawing
 // read out the way the league does it, from the last lottery spot to No. 1, slower once it reaches the drawn picks.
-// Every label reads F.lot: its teams, its combinations (the NBA's 2019 system: 14 teams, 1,000 combinations, the top
-// four drawn; a save drawn under the old 3-2-1 code shows its 16 teams and 37 balls), each team's odds.
+// Every label reads F.lot: its teams, its balls (the 3-2-1 system from 2027: 16 teams, 37 balls, all 16 picks
+// drawn; the 2019 system before it: 14 teams, 1,000 combinations, the top four drawn), each team's odds.
+// (the 3-2-1's rule in a line under the title, so a worst record falling reads as the rule, not a glitch)
 const is321 = L => L?.sys === '321'
 const drawnOf = L => Math.min(L?.lottery?.length ?? 0, L?.drawn ?? (is321(L) ? L.lottery.length : 4))
 function Lottery({ F, go, done = false }) {
@@ -319,6 +320,7 @@ function Lottery({ F, go, done = false }) {
   return (
     <section className="nb-lot">
       <Chyron team={F.team} title={`${L.y} Draft Lottery`} sub={sub} />
+      {is321(L) && <p className="nbo-lot-rule">3-2-1 LOTTERY · THE THREE WORST RECORDS HOLD TWO BALLS</p>}
       {(k < 0 || done) && (
         <>
           <Chyron tone="ink" size="s" title="The odds" sub={`${n} TEAMS · ${is321(L) ? `${L.balls ?? L.lottery.reduce((a, x) => a + (x.balls ?? 0), 0)} BALLS` : `${(L.balls ?? 1000).toLocaleString('en-US')} COMBINATIONS`} · ${all ? `ALL ${n} PICKS DRAWN` : `THE TOP ${drawn} PICKS DRAWN`}`} />
@@ -328,7 +330,7 @@ function Lottery({ F, go, done = false }) {
             {pre.map(x => (
               <li key={x.s} className={owner(x.s) === F.team ? 'is-me' : ''} style={fkVars(x.s)}>
                 <i>{x.from}</i>
-                <span><KLogo s={x.s} size={22} /><span><b>{TEAM[x.s].nick}</b><small>{[recText(R[x.s]), x.balls != null && is321(L) ? `${x.balls} ${x.balls === 1 ? 'BALL' : 'BALLS'}` : null, ownTag(x)].filter(Boolean).join(' · ')}</small></span></span>
+                <span><KLogo s={x.s} size={22} /><span><b>{TEAM[x.s].nick}</b><small>{[recText(R[x.s]), x.balls != null && is321(L) ? `${x.balls} ${x.balls === 1 ? 'BALL' : 'BALLS'}` : null].filter(Boolean).join(' · ')}</small>{ownTag(x) && <small>{ownTag(x)}</small>}</span></span>
                 <em>{`${x.odds.toFixed(1)}%`}</em>
               </li>
             ))}

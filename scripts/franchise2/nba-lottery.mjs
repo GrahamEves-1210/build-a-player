@@ -1,11 +1,13 @@
-// NBA Franchise: the draft lottery is the NBA's (the 2019 rules) and a pick already made on draft night is off the
-// trade market (two players' reports, 11-30: a No. 1 seed fell to 12th; "you trade for a pick that is already
-// picked and just lose all you gave up").
+// NBA Franchise: the draft lottery is the league's (the 2019 system through the 2026 draft, the 3-2-1 from 2027) and a
+// pick already made on draft night is off the trade market (a player's report 11-30: "you trade for a pick that is
+// already picked and just lose all you gave up").
 //   FR_TMP=<tmp> bash scripts/franchise2/run.sh scripts/franchise2/nba-lottery.mjs [trials]
-// 1. the seeding: the 14 teams out of the playoffs (the play-in's losers with them), worst record first; picks 15-30
-//    by record; the odds table 140/140/140/125/105/90/75/60/45/30/20/15/10/5 (a tie splits its seeds' combinations)
-// 2. 20,000 drawings: each seed's No. 1 odds within half a point, no team down more than four spots, the top four
-//    drawn and the rest in seed order, every pick numbered by its original team's slot (traded picks included)
+// 1. the 2019 system (the 2026 draft): the 14 teams out of the playoffs (the play-in's losers with them), worst record
+//    first, picks 15-30 by record, the odds 140/140/140/125/105/90/75/60/45/30/20/15/10/5 (a tie splits its seeds'
+//    combinations); 20,000 drawings: each seed's No. 1 odds within half a point, nobody down more than four spots
+// 2. the 3-2-1 (the 2027 draft): 16 teams, 37 balls (the three worst records 2, the other seven out of the play-in 3,
+//    the 9-10 seeds 2, the 7-8 losers 1), every pick drawn; 20,000 drawings: each team's No. 1 odds its balls / 37
+//    within half a point, a relegated team no lower than 12. Both: every pick numbered by its original team's slot
 // 3. the trade market on draft night: a made pick isn't offered, can't be traded, drops a standing offer; a pick still
 //    to come trades as normal; an old save's made-and-traded pick hands its man to the team holding it
 import * as N from '../../src/lib/franchise2/nba/index'
@@ -20,39 +22,16 @@ const clone = F => N.unpackNba(N.packNba(F))
 const F0 = N.createNbaFranchise({ seed: 'lot-check', team: 'BOS', owner: 'G' })
 N.simTo(F0, F0.days); N.startPostseason(F0); N.simPostseason(F0); N.closeSeason(F0)
 const R = N.records(F0), pct = N.pct
+const playoffOf = F => new Set(Object.values(F.po.final).flat())
 
-// ── 1. the seeding ──
-{
-  const F = clone(F0)
-  N.nextStep(F)   // the awards to the lottery
-  const Lt = F.lot
-  ok(F.off.step === 'lottery' && Lt?.sys === '2019', `the lottery is drawn under the 2019 rules (sys ${Lt?.sys})`)
-  const playoff = new Set(Object.values(F.po.final).flat())
-  const pi = ['E', 'W'].flatMap(c => F.po.seeds[c].slice(6, 10)).filter(s => !playoff.has(s))
-  const lot = Lt.lottery.slice().sort((a, b) => a.from - b.from)
-  ok(lot.length === 14 && playoff.size === 16, `14 lottery teams, 16 playoff teams (${lot.length}, ${playoff.size})`)
-  ok(lot.every(x => !playoff.has(x.s)), 'no playoff team in the lottery')
-  ok(pi.every(s => lot.some(x => x.s === s)), `the play-in's losers are in it (${pi.join(', ')})`)
-  ok(lot.every((x, k) => k === 0 || pct(R[lot[k - 1].s]) <= pct(R[x.s])), 'seeded worst record first')
-  const tied = new Set()
-  lot.forEach((x, k) => { if (lot.some((y, j) => j !== k && pct(R[y.s]) === pct(R[x.s]))) tied.add(k) })
-  ok(lot.every((x, k) => tied.has(k) || Math.abs(x.odds - N.ODDS[k] / 10) < 1e-9), `the odds table: ${lot.map(x => x.odds.toFixed(1)).join(' / ')}${tied.size ? ` (seeds ${[...tied].map(k => k + 1).join(', ')} tied)` : ''}`)
-  ok(Math.abs(lot.reduce((a, x) => a + x.odds, 0) - 100) < 1e-6, 'the odds add up to 100%')
-  const rest = Lt.order.slice(14)
-  ok(rest.length === 16 && rest.every(s => playoff.has(s)) && rest.every((s, k) => k === 0 || pct(R[rest[k - 1]]) <= pct(R[s])), 'picks 15-30: the playoff teams, worst record first')
-  ok(new Set(Lt.order).size === 30, 'all 30 teams in the order once')
-  L(`   ${Lt.y} lottery: ${lot.map(x => `${x.from}.${x.s} ${x.odds.toFixed(1)}%→${x.to}`).join('  ')}`)
-}
-
-// ── 2. 20,000 drawings ──
-// (twice: the season's own records, ties and all, against the odds each drawing showed; then the same league with
-// its lottery teams' records pulled apart, against the NBA's table itself)
-function drawings(F, label, table) {
+// TRIALS drawings of one league's lottery; each(Lt) sees every drawing. The No. 1 odds are checked per team against
+// the odds the screen showed for it
+function drawings(F, label, each) {
   const y = F.year + 1
   const picks0 = JSON.stringify(F.picks), lotH0 = JSON.stringify(F.lotH ?? {}), news0 = F.news
   const R1 = N.records(F), worst0 = N.SHORTS.slice().sort((a, b) => pct(R1[a]) - pct(R1[b]))[0]
-  const hits = Array(14).fill(0), exp = Array(14).fill(0)
-  let maxDrop = 0, seedOrder = true, numbered = true, top4 = true
+  const hits = {}, exp = {}
+  let numbered = true, all30 = true, first = null
   for (let t = 0; t < TRIALS; t++) {
     F.seed = `lot-${t}`
     F.picks = JSON.parse(picks0); F.lotH = JSON.parse(lotH0); F.news = news0
@@ -60,42 +39,77 @@ function drawings(F, label, table) {
     const traded = F.picks.find(p => p.y === y && p.r === 1 && p.o === worst0)
     if (traded) traded.t = traded.o === 'BOS' ? 'NYK' : 'BOS'
     const Lt = N.runLottery(F)
-    for (const x of Lt.lottery) {
-      exp[x.from - 1] += x.odds
-      if (x.to === 1) hits[x.from - 1]++
-      maxDrop = Math.max(maxDrop, x.to - x.from)
-    }
-    const after = Lt.lottery.filter(x => x.to > 4).sort((a, b) => a.to - b.to)
-    if (!after.every((x, k) => k === 0 || after[k - 1].from < x.from)) seedOrder = false
-    if (Lt.lottery.filter(x => x.to <= 4).length !== 4 || Lt.lottery.some(x => x.to > 4 && x.to < x.from)) top4 = false
+    first ??= Lt
+    for (const x of Lt.lottery) { exp[x.s] = (exp[x.s] ?? 0) + x.odds; if (x.to === 1) hits[x.s] = (hits[x.s] ?? 0) + 1 }
+    each(Lt)
+    if (new Set(Lt.order).size !== 30) all30 = false
     for (const p of F.picks.filter(p => p.y === y)) {
       const want = p.r === 1 ? Lt.order.indexOf(p.o) + 1 : 30 + Lt.r2.indexOf(p.o) + 1
       if (p.n !== want) numbered = false
     }
   }
-  L(`   ${label}: ${TRIALS} drawings, No. 1 by seed (drawn vs the odds):`)
-  for (let k = 0; k < 14; k++) {
-    const got = hits[k] / TRIALS * 100, want = table ? table[k] / 10 : exp[k] / TRIALS
-    if (table) ok(Math.abs(exp[k] / TRIALS - want) < 1e-9, `${label} seed ${k + 1}: the screen shows ${(exp[k] / TRIALS).toFixed(1)}%`)
-    ok(Math.abs(got - want) <= 0.5, `${label} seed ${k + 1}: ${got.toFixed(2)}% (odds ${want.toFixed(2)}%)`)
-  }
-  ok(maxDrop <= 4, `${label}: no team falls more than four spots (most: ${maxDrop})`)
-  ok(top4, `${label}: only the top four picks are drawn: nobody below 4 moves up`)
-  ok(seedOrder, `${label}: picks 5-14 in seed order`)
+  ok(all30, `${label}: all 30 teams in every order`)
   ok(numbered, `${label}: every pick numbered by its original team's slot (a traded pick too)`)
+  L(`   ${label}: ${TRIALS} drawings, No. 1 by team (drawn vs the odds):`)
+  for (const x of first.lottery.slice().sort((a, b) => a.from - b.from)) {
+    const got = (hits[x.s] ?? 0) / TRIALS * 100, want = exp[x.s] / TRIALS
+    ok(Math.abs(got - want) <= 0.5, `${label} ${x.from}. ${x.s}${x.balls ? ` (${x.balls} ${x.balls === 1 ? 'ball' : 'balls'}${x.rel ? ', relegated' : ''})` : ''}: ${got.toFixed(2)}% (odds ${want.toFixed(2)}%)`)
+  }
+  return first
 }
-drawings(clone(F0), 'the season\'s records')
+
+// ── 1. the 2019 system: the 2026 draft (the same league a year earlier, its picks moved back a year) ──
 {
-  // the lottery teams' records pulled apart (made-up games against a playoff team, so no two lottery teams tie)
   const F = clone(F0)
-  const playoff = new Set(Object.values(F.po.final).flat()), opp = [...playoff][0]
-  const lot = N.SHORTS.slice().filter(s => !playoff.has(s)).sort((a, b) => pct(R[a]) - pct(R[b])).slice(0, 14)
-  lot.forEach((s, k) => {
-    const r = R[s], w = 60 + 5 * k, l = 240 - 5 * k
-    for (let j = 0; j < w - r.w; j++) F.sched.push({ h: s, a: opp, hs: 100, as: 90 })
-    for (let j = 0; j < l - r.l; j++) F.sched.push({ h: s, a: opp, hs: 90, as: 100 })
+  F.year -= 1
+  for (const p of F.picks) p.y -= 1
+  const playoff = playoffOf(F)
+  const pi = ['E', 'W'].flatMap(c => F.po.seeds[c].slice(6, 10)).filter(s => !playoff.has(s))
+  let maxDrop = 0, seedOrder = true, top4 = true
+  const Lt = drawings(F, '2019', Lt => {
+    for (const x of Lt.lottery) maxDrop = Math.max(maxDrop, x.to - x.from)
+    const after = Lt.lottery.filter(x => x.to > 4).sort((a, b) => a.to - b.to)
+    if (!after.every((x, k) => k === 0 || after[k - 1].from < x.from)) seedOrder = false
+    if (Lt.lottery.filter(x => x.to <= 4).length !== 4 || Lt.lottery.some(x => x.to > 4 && x.to < x.from)) top4 = false
   })
-  drawings(F, 'no ties', N.ODDS)
+  const lot = Lt.lottery.slice().sort((a, b) => a.from - b.from)
+  ok(Lt.sys === '2019' && Lt.y === 2026, `the 2026 draft is the 2019 system (${Lt.y} ${Lt.sys})`)
+  ok(lot.length === 14 && lot.every(x => !playoff.has(x.s)), '14 lottery teams, none of them in the playoffs')
+  ok(pi.every(s => lot.some(x => x.s === s)), `the play-in's losers are in it (${pi.join(', ')})`)
+  ok(lot.every((x, k) => k === 0 || pct(R[lot[k - 1].s]) <= pct(R[x.s])), 'seeded worst record first')
+  const tied = new Set()
+  lot.forEach((x, k) => { if (lot.some((y, j) => j !== k && pct(R[y.s]) === pct(R[x.s]))) tied.add(k) })
+  ok(lot.every((x, k) => tied.has(k) || Math.abs(x.odds - N.ODDS[k] / 10) < 1e-9), `the odds table: ${lot.map(x => x.odds.toFixed(1)).join(' / ')}${tied.size ? ` (seeds ${[...tied].map(k => k + 1).join(', ')} tied: they split)` : ''}`)
+  ok(Math.abs(lot.reduce((a, x) => a + x.odds, 0) - 100) < 1e-6, 'the odds add up to 100%')
+  const rest = Lt.order.slice(14)
+  ok(rest.every(s => playoff.has(s)) && rest.every((s, k) => k === 0 || pct(R[rest[k - 1]]) <= pct(R[s])), 'picks 15-30: the playoff teams, worst record first')
+  ok(maxDrop <= 4, `no team falls more than four spots (most: ${maxDrop})`)
+  ok(top4, 'only the top four picks are drawn: nobody below 4 moves up')
+  ok(seedOrder, 'picks 5-14 in seed order')
+}
+
+// ── 2. the 3-2-1: the 2027 draft ──
+{
+  const F = clone(F0)
+  const P = F.po
+  const top6 = new Set(['E', 'W'].flatMap(c => P.seeds[c].slice(0, 6)))
+  const w78 = new Set(['E', 'W'].map(c => P.pi[c].w78)), l78 = new Set(['E', 'W'].map(c => P.pi[c].l78))
+  const pi910 = new Set(['E', 'W'].flatMap(c => P.seeds[c].slice(8, 10)))
+  const out = N.SHORTS.filter(s => !top6.has(s) && !w78.has(s) && !l78.has(s) && !pi910.has(s)).sort((a, b) => pct(R[a]) - pct(R[b]))
+  let relLow = 0
+  const Lt = drawings(F, '3-2-1', Lt => { for (const x of Lt.lottery) if (x.rel) relLow = Math.max(relLow, x.to) })
+  const lot = Lt.lottery.slice().sort((a, b) => a.from - b.from)
+  ok(Lt.sys === '321' && Lt.y === 2027, `the 2027 draft is the 3-2-1 (${Lt.y} ${Lt.sys})`)
+  ok(lot.length === 16 && Lt.balls === 37 && lot.reduce((a, x) => a + x.balls, 0) === 37, `16 teams, 37 balls (${lot.length}, ${Lt.balls})`)
+  ok(Lt.drawn === 16 && Lt.order.slice(16).every(s => top6.has(s) || w78.has(s)), 'all 16 picks drawn; 17-30 the playoff teams')
+  const rel = lot.filter(x => x.rel)
+  ok(rel.length === 3 && rel.every(x => x.balls === 2 && pct(R[x.s]) <= pct(R[out[2]])), `the three worst records relegated to 2 balls (${rel.map(x => x.s).join(', ')})`)
+  const rest = lot.filter(x => out.includes(x.s) && !x.rel)
+  ok(rest.length === 7 && rest.every(x => x.balls === 3), 'the other seven out of the play-in: 3 balls each (8.1%)')
+  ok([...pi910].every(s => lot.find(x => x.s === s)?.balls === 2), `the 9-10 seeds: 2 balls each (${[...pi910].join(', ')})`)
+  ok([...l78].every(s => lot.find(x => x.s === s)?.balls === 1), `the 7-8 losers: 1 ball each (${[...l78].join(', ')})`)
+  ok(lot.every(x => Math.abs(x.odds - Math.round(x.balls / 37 * 1000) / 10) < 1e-9), `the screen's odds are balls / 37: ${lot.map(x => `${x.s} ${x.odds.toFixed(1)}`).join(' ')}`)
+  ok(relLow <= 12, `a relegated team falls no lower than No. 12 (lowest: ${relLow})`)
 }
 
 // ── 3. draft night and the trade market ──
