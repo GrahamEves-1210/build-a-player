@@ -13,6 +13,10 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs'
 import { execSync } from 'child_process'
 import { escAttr, ldScript } from './seo/head.mjs'
+import { isClean } from './clean-flag.mjs'
+
+// the clean build (app-clean) has no league words, so no search pages (llms.txt, the FAQ, the wiki text)
+if (isClean()) { console.log('prerender-pages: off in the clean build'); process.exit(0) }
 
 process.env.NODE_ENV = 'production'
 const { createServer } = await import('vite')
