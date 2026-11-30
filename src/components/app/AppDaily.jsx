@@ -250,15 +250,19 @@ export default function AppDaily({ sport, onClose }) {
         <Streak p={p} />
         <Challenge p={p} sport={sport} />
         <WeeklyCup p={p} />
-        {(
-          <section className="ag-extras ag-daily-extras ag-pop" style={{ '--d': '120ms', padding: 0 }}>
-            <button className="ag-mini ag-mini--purple" style={{ gridColumn: '1 / -1' }} onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'salarycap' })) }}>
-              <span className="ag-mini-flag">DAILY</span>
-              <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
-              <span className="ag-mini-sub">Today's budget build{isBucket ? '' : ' · QB'}</span>
+        {/* Salary Cap: a card like the Daily Challenge's (owner 11-30: the old purple banner looked off): its words and
+            key on the left, today's board on the right */}
+        <section className="ag-card ag-dsal ag-pop" style={{ '--d': '120ms' }}>
+          <div className="ag-dsal-txt">
+            <span className="ag-eyebrow">SALARY CAP · {isBucket ? 'BASKETBALL' : 'FOOTBALL'}</span>
+            <span className="ag-dsal-title">Today's budget build</span>
+            <span className="ag-dsal-sub">One cap, five rows, a price on every player. The same board for everyone today.</span>
+            <button className="ag-btn ag-dsal-go" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'salarycap' })) }}>
+              PLAY SALARY CAP <IconArrow size={18} />
             </button>
-          </section>
-        )}
+          </div>
+          <img className="ag-dsal-art" src={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} alt="" loading="lazy" decoding="async" draggable={false} />
+        </section>
         <Missions p={p} />
       </div>
     </div>

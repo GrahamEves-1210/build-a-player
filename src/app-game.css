@@ -9097,3 +9097,20 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
    the way the thumb does: no bare triangle at the football button's left side) */
 .ag-home .ag-sport-btn:first-of-type::after { left: -24px; }
 .ag-home .ag-sport-btn:last-of-type::after { right: -24px; }
+
+/* Daily: the Salary Cap card (owner 11-30), the Daily Challenge card's build: words and key on the left, today's
+   board leaning in on the right, the mode's purple as its only colour */
+.ag-dsal { position: relative; display: flex; align-items: stretch; min-height: 188px; padding: 0 !important; overflow: hidden; box-shadow: inset 3px 0 0 #a855f7, inset 0 0 0 1px var(--bap-hair) !important; }
+.ag-dsal-txt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 14px 16px 18px; flex: 1 1 auto; min-width: 0; max-width: 62%; }
+.ag-dsal .ag-eyebrow { color: #c084fc; }
+.ag-dsal-title { font-family: var(--ag-display); font-size: var(--bap-d-2, 29px); line-height: .95; text-transform: uppercase; }
+.ag-dsal-sub { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-2); max-width: 34ch; }
+.ag-dsal-go { --ag-btn-bg: #a855f7; --ag-btn-on: #fff; margin-top: 6px; height: 50px; padding: 0 18px; font-size: 20px; }
+.ag-dsal-art { position: absolute; right: -6%; top: 50%; width: 46%; max-width: 300px; transform: translateY(-50%) rotate(-4deg); border-radius: var(--bap-r-1, 5px); opacity: .9; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%); }
+@media (max-width: 520px) { .ag-dsal-txt { max-width: 70%; } .ag-dsal-art { width: 52%; right: -16%; } .ag-dsal-sub { font-size: 13.5px; } }
+.ag-dsal-go { white-space: nowrap; }
+@media (max-width: 520px) {
+  .ag-dsal-txt { max-width: none; padding-right: 14px; }
+  .ag-dsal-art { width: 46%; right: -18%; opacity: .55; }
+  .ag-dsal-go { font-size: 18px; padding: 0 16px; }
+}
