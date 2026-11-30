@@ -9203,3 +9203,11 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-final { background: color-mix(in srgb, var(--bap-gold) 7%, var(--bap-s1)); border: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
 .cr-final.is-hof { box-shadow: inset 0 0 0 2px var(--bap-gold); }
 .cr-wrap-stats span, .cr-kv > span { background: var(--bap-s2); }
+/* (Career, wave 2) its sheets on the system's sheet: the one scrim, the page colour, 10px corners on the open side, a
+   hairline edge, no halo (the retire / transfer / comeback asks, the number, his face, his nationality) */
+.ll-overlay:has(#cr-ask-title, #cr-num-title, #cr-trade-title), .cr-face-sheet { background: rgba(0,0,0,.66); }
+.ll-sheet:has(#cr-ask-title, #cr-num-title, #cr-trade-title) { border: 0; border-radius: var(--bap-r-2) var(--bap-r-2) 0 0; background: var(--bap-bg); box-shadow: inset 0 1px 0 var(--bap-rule), var(--bap-drop-lg); }
+.ll-sheet:has(#cr-ask-title, #cr-num-title, #cr-trade-title) .ll-head .ag-eyebrow { color: var(--bap-text-3); }
+.cr-face-box { border-radius: var(--bap-r-2) var(--bap-r-2) 0 0; background: var(--bap-bg); box-shadow: inset 0 1px 0 var(--bap-rule), var(--bap-drop-lg); }
+.cr-face-box .ffp { --ffp-bg: var(--bap-bg); }
+.cr-face-done { box-shadow: 0 10px 0 var(--bap-bg), 0 -10px 0 var(--bap-bg); }
