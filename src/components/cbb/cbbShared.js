@@ -147,13 +147,13 @@ export function photoLookup(pools, base) {
 //    up a class and is a year better: one step on his two weakest traits (not his size).
 //  · each school fills the spots it lost with a made-up player (gen: true, a name off lib/playerNames.js, no
 //    photo): modeled on the man he replaces, a step down on about two traits in three, so a program stays the
-//    program it is. He's a freshman, a sophomore or a junior out of the portal.
+//    program it is. He's always an incoming freshman, never a sophomore or junior out of thin air (a made-up
+//    upperclassman exists only in the first season's world); he moves up a class a year, name unchanged.
 //  · each school's guards and bigs are put back in order, best first; the starters keep their count.
 // Every season is made from the one before it, with the same seeds for everybody. seasonData(data, k): season k
 // (0 = the first), the shared data untouched
 const NEXT_CLASS = { FR: 'SO', SO: 'JR', JR: 'SR' }
 const EARLY_OUT = { FR: 89, SO: 91, JR: 93 }
-const NEW_CLASS = ['FR', 'FR', 'FR', 'SO', 'SO', 'JR']
 const toChips = attrs => Object.fromEntries(Object.entries(attrs ?? {}).map(([t, v]) => [t, { type: t, val: v }]))
 function nextYear(pools, k, sim) {
   const ovrOf = (pos, attrs) => sim?.calcCBBOVR?.(toChips(attrs), Object.keys(attrs ?? {}), pos) ?? null
@@ -180,8 +180,9 @@ function nextYear(pools, k, sim) {
         let name
         for (let i = 0; i < 12 && (!name || names.has(name)); i++) name = `${pickName(FIRST_NAMES, r)} ${pickName(LAST_NAMES, r)}`
         names.add(name)
+        r()   // (the old class draw, kept so every made-up name in a running save stays the same)
         const { espn, headshot, s27, s26, recruit, captain, ...rest } = old   // (the man who left: his school, colors, number and frame stay with the spot)
-        room.push({ ...rest, name, short: name.split(' ').pop(), year: NEW_CLASS[Math.floor(r() * NEW_CLASS.length)], attrs, ovr: reOvr(pos, old, attrs), gen: true })
+        room.push({ ...rest, name, short: name.split(' ').pop(), year: 'FR', attrs, ovr: reOvr(pos, old, attrs), gen: true })
       }
       room.sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0) || (a.depth ?? 9) - (b.depth ?? 9))
       room.forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i < starters }))

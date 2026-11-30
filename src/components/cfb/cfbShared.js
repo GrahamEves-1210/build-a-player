@@ -161,7 +161,9 @@ export function photoLookup(pools, base) {
 //  · each school then fills the spots it lost. The data has no incoming classes, so the next man up is a made-up
 //    player (gen: true, a name off lib/playerNames.js, no photo): modeled on the man he replaces, a step down on
 //    about two traits in three, so a program stays the program it is and a new starter is a little greener than the
-//    one who left. He's a freshman, a redshirt freshman, a sophomore or a junior out of the portal.
+//    one who left. He's always a newcomer: a true freshman or a redshirt freshman off the scout team, never a
+//    sophomore, junior or senior out of thin air (a made-up player can be an upperclassman only in the first
+//    season's world; from then on he arrives as a freshman and moves up a class a year, name unchanged).
 //  · each school's depth chart is rebuilt from who's there, best first.
 // Every season is made from the one before it, with the same seeds for everybody: season three's rosters are the
 // same country whoever plays it. seasonData(data, k): season k (0 = the first), the shared data untouched
@@ -170,7 +172,7 @@ const OUT_AFTER = new Set(['SR', 'GR', '5TH'])
 const EARLY_OUT = { qb: 91, rb: 89, wr: 91, te: 92, dl: 91, db: 91 }   // a junior this good goes pro (about the draft board's Day 2 line)
 // (a defender's depth is inside his spot: two edges and a tackle, two corners and a safety start)
 const DEF_SPOTS = { dl: { edge: ['EDGE', 2], dt: ['DT', 1] }, db: { cb: ['CB', 2], s: ['S', 1] } }
-const NEW_CLASS = ['FR', 'FR', 'RS-FR', 'RS-FR', 'SO', 'RS-SO', 'JR']
+const NEW_CLASS = ['FR', 'FR', 'RS-FR']
 const toChips = attrs => Object.fromEntries(Object.entries(attrs ?? {}).map(([t, v]) => [t, { type: t, val: v }]))
 function nextYear(pools, k, sim) {
   const ovrOf = (pos, attrs) => sim?.calcCFBOVR?.(toChips(attrs), Object.keys(attrs ?? {}), pos) ?? null
