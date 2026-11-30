@@ -31,7 +31,7 @@ import { compsFor } from '../lib/career'
 import { useProgress } from '../lib/progress'
 import { getUsername } from '../lib/discord'
 import { spectrumColor } from '../lib/gradeColors'
-import { OVR_LOOK } from '../lib/ovrLook'
+import { OLD_OVR_PANEL } from '../lib/ovrLook'
 import BuildFooter from './BuildFooter'
 
 function fmtHeight(inches) { return `${Math.floor(inches / 12)}'${inches % 12}"` }
@@ -457,14 +457,13 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
         ) : null
   )
   const POS_LONG = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', ol: 'Offensive Line', dl: 'Defensive Line', lb: 'Linebacker', db: 'Defensive Back', k: 'Kicker', guard: 'Guard', big: 'Big', st: 'Striker', bat: 'Batter', pit: 'Pitcher' }
-  const POS_SHORT = { guard: 'GUARD', big: 'BIG', st: 'ST', bat: 'BAT', pit: 'P' }
 
   return (
     <aside className={`panel-right${comp && view === 'comp' ? ' rc-view--comp' : ''}`} ref={panelRef}>
-      {OVR_LOOK ? (
-        <BuildFooter look={OVR_LOOK} ovr={ovr} filled={filled.length} total={types.length} arch={complete && !/remaining$/.test(arch || '') ? arch : null}
+      {!OLD_OVR_PANEL ? (
+        <BuildFooter ovr={ovr} filled={filled.length} total={types.length} arch={complete && !/remaining$/.test(arch || '') ? arch : null}
           heightStr={heightStr} weightLbs={weightLbs} hands={isBaseball ? (hands ?? '--') : null}
-          posShort={POS_SHORT[compPos] ?? compPos.toUpperCase()} posLong={POS_LONG[compPos] ?? compPos} who={who}
+          posLong={POS_LONG[compPos] ?? compPos}
           ctaLabel={hasResult ? 'View Results' : (simLabel ?? 'Simulate Season')} onSimulate={onSimulate} onShare={() => setShowShare(true)}
           solo={isVersusMode}>
           {sandbox}

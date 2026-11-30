@@ -68,8 +68,8 @@ export const SCENARIOS = [
     await sheet(ctx, 'Build > Sandbox', '.ag-sandbox-main', { back: ['.cr-close', /^(cancel|close|back)$/i, 'esc'] })
     if (await playBuild(ctx)) {
       await ctx.audit('Build (complete)')
-      await sheet(ctx, 'Build > Share', '.share-build-btn', { back: ['.share-close', /^close$/i, 'esc'], wait: 1500 })
-      await sheet(ctx, 'Build > Simulate > Team picker (spin)', '.sim-btn', { wait: 1200, also: async () => { if (await ctx.click(/^Pick$/, 700)) await ctx.audit('Build > Simulate > Team picker (pick)') } })
+      await sheet(ctx, 'Build > Share', '.share-build-btn, .rcf-share', { back: ['.share-close', /^close$/i, 'esc'], wait: 1500 })
+      await sheet(ctx, 'Build > Simulate > Team picker (spin)', '.sim-btn, .rcf-cta', { wait: 1200, also: async () => { if (await ctx.click(/^Pick$/, 700)) await ctx.audit('Build > Simulate > Team picker (pick)') } })
     } else ctx.miss('Build (complete)', 'the build could not be finished by spinning')
   } },
   { group: 'build', name: 'football: the other positions\' build screens', path: '/', run: async ctx => {
@@ -89,14 +89,14 @@ export const SCENARIOS = [
     if (await ctx.click('.drop-bar:not(.is-open)', 900)) await ctx.audit('Build (basketball) > Spin sheet open')
     if (await playBuild(ctx, { onFirst: async () => { await sleep(500); await ctx.audit('Build (basketball) > Spin result') } })) {
       await ctx.audit('Build (basketball, complete)')
-      await sheet(ctx, 'Build (basketball) > Simulate > Team picker', '.sim-btn', { wait: 1200 })
+      await sheet(ctx, 'Build (basketball) > Simulate > Team picker', '.sim-btn, .rcf-cta', { wait: 1200 })
     } else ctx.miss('Build (basketball, complete)', 'the build could not be finished by spinning')
   } },
   { group: 'sim', name: 'football season, start to finish (QB): every advance, key moments, playoffs, the award, GOAT status, the final report', path: '/', run: async ctx => {
     await seed(ctx, `build('qb')`)
     await ctx.open('/')
     await ctx.click('.ag-resume', 1500)
-    await ctx.click('.sim-btn', 1200)
+    await ctx.click('.sim-btn, .rcf-cta', 1200)
     await ctx.click(/^Pick$/, 600)
     await ctx.click('.tpm-team-btn', 2500)
     const end = await walk(ctx, 'Season (QB)', { pri: SIM_PRI, markers: SIM_MARKS, perName: 2, max: 70, patience: 60000, until: '.simp-dot:last-child.simp-dot-active' })

@@ -100,7 +100,7 @@ export async function screen(ctx, name, go, opts = {}) {
 export async function playBuild(ctx, { max = 14, onFirst = null } = {}) {
   const CHIP = '.attr-chip, [class*="attr-chip"]'
   for (let i = 0; i < max; i++) {
-    if (await ctx.has('.sim-btn:not(.sim-btn-locked)')) return true
+    if (await ctx.has('.sim-btn:not(.sim-btn-locked), .rcf-cta:not(.is-locked)')) return true
     if (!await ctx.has('.spin-btn') && await ctx.has('.drop-bar:not(.is-open)')) await ctx.click('.drop-bar', 700)
     if (!await ctx.has('.spin-btn')) await ctx.click('.mobile-tab-bar .mtab:first-child', 600)   // (the classic look: SPIN is a tab)
     if (!await ctx.click('.spin-btn', 400)) { await sleep(600); continue }
@@ -108,6 +108,6 @@ export async function playBuild(ctx, { max = 14, onFirst = null } = {}) {
     if (i === 0 && onFirst) await onFirst()
     await ctx.click(CHIP, 700)
   }
-  return ctx.has('.sim-btn:not(.sim-btn-locked)')
+  return ctx.has('.sim-btn:not(.sim-btn-locked), .rcf-cta:not(.is-locked)')
 }
 export { sleep }

@@ -40,7 +40,7 @@ export const MODES = [
       await crawl(ctx, 'Career: new career form', { enter: async () => { await ctx.open('/'); await ctx.click('.ag-mc--career', 1800); await ctx.click('.cr-slot--empty', 1000) }, skip: SKIP, depth: 1, perClass: 3 })
       // on to the build screen it sends you to
       if (await ctx.click('.ag-screen .ag-btn--gold:not(:disabled)', 1500)) await ctx.audit('Career: new career > next step')
-      if (await ctx.has('.sim-btn')) { if (await playBuild(ctx)) { await ctx.audit('Career: build complete (GO TO THE COMBINE)'); if (await ctx.click('.sim-btn', 2000)) await ctx.audit('Career: after the build') } }
+      if (await ctx.has('.sim-btn, .rcf-cta')) { if (await playBuild(ctx)) { await ctx.audit('Career: build complete (GO TO THE COMBINE)'); if (await ctx.click('.sim-btn, .rcf-cta', 2000)) await ctx.audit('Career: after the build') } }
     } else ctx.miss('Career: new career form', 'no NEW CAREER button')
   } },
   { group: 'career', name: 'football Career (QB): combine, draft, a decision card, an injury, the bye', path: '/', run: careers('nfl', 'qb', ['combine', 'drafted', 'moment', 'injury', 'bye']) },
@@ -63,11 +63,11 @@ export const MODES = [
     await ctx.click('.sq-tile-add', 700)
     await ctx.audit(`Squad Builder (${sport}): one position picked`)
     await ctx.click('.tk-intro-go:not(:disabled)', 1500)
-    if (await ctx.has('.sim-btn')) {
+    if (await ctx.has('.sim-btn, .rcf-cta')) {
       await ctx.audit(`Squad Builder (${sport}): a player's build`)
       if (await playBuild(ctx)) {
         await ctx.audit(`Squad Builder (${sport}): build complete`)
-        if (await ctx.click('.sim-btn', 2000)) await walk(ctx, `Squad Builder (${sport}) after the build`, { pri: ['.tpm-team-btn', '.nba-tpk-team', '.sm-option', '.ag-screen .ag-btn--gold:not(:disabled)', '.ag-screen .ag-btn:not(.ag-btn--ghost):not(:disabled)'], markers: [['.tpm-overlay', 'team picker'], ['.sm-moment', 'decision card'], ['@struct', '.ag-screen-body']], max: 14, patience: 9000 })
+        if (await ctx.click('.sim-btn, .rcf-cta', 2000)) await walk(ctx, `Squad Builder (${sport}) after the build`, { pri: ['.tpm-team-btn', '.nba-tpk-team', '.sm-option', '.ag-screen .ag-btn--gold:not(:disabled)', '.ag-screen .ag-btn:not(.ag-btn--ghost):not(:disabled)'], markers: [['.tpm-overlay', 'team picker'], ['.sm-moment', 'decision card'], ['@struct', '.ag-screen-body']], max: 14, patience: 9000 })
       }
     } else ctx.miss(`Squad Builder (${sport}): a player's build`, 'the walk did not reach a build screen')
   } })),
@@ -124,7 +124,7 @@ export const MODES = [
     await ctx.audit('College Football: build (empty)')
     if (!await playBuild(ctx, { onFirst: async () => { await sleep(500); await ctx.audit('College Football: spin result') } })) { ctx.miss('College Football: the season', 'the build could not be finished by spinning'); return }
     await ctx.audit('College Football: build (complete)')
-    await ctx.click('.sim-btn', 2000)
+    await ctx.click('.sim-btn, .rcf-cta', 2000)
     await ctx.audit('College Football: scholarship offers')
     if (await ctx.click('button.cfbr-board-row', 800)) await ctx.audit('College Football: offers, a school picked (commit bar)')
     await ctx.click('button.cfbr-commit:not(:disabled), button.cfbs-next:not(:disabled)', 2500)
@@ -143,7 +143,7 @@ export const MODES = [
   { group: 'sim', name: 'basketball season, start to finish (guard)', path: '/bucket', run: async ctx => {
     await ctx.click('.ag-start', 1500)
     if (!await playBuild(ctx)) { ctx.miss('Season (basketball)', 'the build could not be finished by spinning'); return }
-    await ctx.click('.sim-btn', 1200)
+    await ctx.click('.sim-btn, .rcf-cta', 1200)
     await ctx.click(/^Pick$/, 600)
     await ctx.click('.tpm-team-btn, .nba-tpk-team, [class*="tpk"] button', 2500)
     await walk(ctx, 'Season (basketball)', { pri: ['.sm-option', '.mvp-overlay button', '.bsim-cta', '.simp-cta', '.bsim-next', /^(sim|simulate|continue|next|see |view |enter playoffs|season summary|final report|goat)/i],
@@ -155,7 +155,7 @@ export const MODES = [
     await ctx.open('/')
     if (!await ctx.click('.ag-resume', 1500)) { ctx.miss(`Season (${pos})`, 'the seeded build did not come back on Home'); return }
     await ctx.audit(`Build ${pos.toUpperCase()} (complete)`)
-    await ctx.click('.sim-btn', 1200)
+    await ctx.click('.sim-btn, .rcf-cta', 1200)
     await ctx.click(/^Pick$/, 600)
     await ctx.click('.tpm-team-btn', 2500)
     await walk(ctx, `Season (${pos})`, { pri: ['.sm-option', '.mvp-overlay button', '.simp-cta'], markers: [['.simp-dot:nth-child(1).simp-dot-active', 'season start'], ['.simp-dot:nth-child(2).simp-dot-active', 'regular season'], ['.simp-dot:nth-child(3).simp-dot-active', 'playoffs'], ['.sm-moment', 'key moment'], ['.simp-cta--pin', 'pinned advance'], ['.mvp-overlay', 'award']], perName: 1, max: 14, patience: 45000, until: '.simp-dot:nth-child(3).simp-dot-active' })
@@ -195,7 +195,7 @@ export const MODES = [
     if (await ctx.click('.splash-mode-classic, .splash-play-btn, [class*="splash-mode"]', 1500) || await ctx.click(/^(play|classic|current)/i, 1500)) {
       await ctx.audit('Classic build (empty)')
       for (const tab of ['.mobile-tab-bar button:nth-child(1)', '.mobile-tab-bar button:nth-child(2)']) if (await ctx.click(tab, 700)) await ctx.audit(`Classic build: tab ${tab.slice(-2, -1)}`)
-      if (await playBuild(ctx)) { await ctx.audit('Classic build (complete)'); await ctx.click('.sim-btn', 1200); await ctx.click(/^Pick$/, 600); await ctx.click('.tpm-team-btn', 2500); await walk(ctx, 'Classic season', { pri: ['.sm-option', '.mvp-overlay button', '.simp-cta'], markers: [['.simp-dot:nth-child(1).simp-dot-active', 'season start'], ['.simp-dot:nth-child(2).simp-dot-active', 'regular season'], ['.simp-dot:nth-child(3).simp-dot-active', 'playoffs'], ['.simp-dot:nth-child(4).simp-dot-active', 'GOAT status'], ['.simp-dot:nth-child(5).simp-dot-active', 'final report'], ['.mvp-overlay', 'award']], max: 30, patience: 60000, until: '.simp-dot:last-child.simp-dot-active' }); await sleep(1200); await ctx.audit('Classic season: final report') }
+      if (await playBuild(ctx)) { await ctx.audit('Classic build (complete)'); await ctx.click('.sim-btn, .rcf-cta', 1200); await ctx.click(/^Pick$/, 600); await ctx.click('.tpm-team-btn', 2500); await walk(ctx, 'Classic season', { pri: ['.sm-option', '.mvp-overlay button', '.simp-cta'], markers: [['.simp-dot:nth-child(1).simp-dot-active', 'season start'], ['.simp-dot:nth-child(2).simp-dot-active', 'regular season'], ['.simp-dot:nth-child(3).simp-dot-active', 'playoffs'], ['.simp-dot:nth-child(4).simp-dot-active', 'GOAT status'], ['.simp-dot:nth-child(5).simp-dot-active', 'final report'], ['.mvp-overlay', 'award']], max: 30, patience: 60000, until: '.simp-dot:last-child.simp-dot-active' }); await sleep(1200); await ctx.audit('Classic season: final report') }
       else ctx.miss('Classic build (complete)', 'the build could not be finished by spinning')
     } else ctx.miss('Classic build', 'no way into the build from the classic Home')
     await ctx.fresh('/bucket', ctx.storage)

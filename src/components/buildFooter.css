@@ -1,37 +1,62 @@
-/* The build screen's OVR panel, trial looks A and B (BuildFooter.jsx, lib/ovrLook.js).
-   One number, one title, compact stats on a grid, one primary button; no ring, no glow.
+/* The build screen's OVR panel, the nameplate (BuildFooter.jsx): the OVR in its ring, a rule, the position,
+   the archetype as the title, height / weight; one primary button with a square Share. Flat: no glow.
    The sport's colours come in through --btn-start / --btn-end / --btn-txt / --accent. */
 .rcf {
   --rcf-display: var(--ag-display, 'BAP Anton', 'Anton', Impact, sans-serif);
   --rcf-label: var(--ag-font, 'BAP Bebas', 'Bebas Neue', Impact, sans-serif);
-  --rcf-body: var(--ag-body, 'Outfit', system-ui, sans-serif);
   --rcf-muted: rgba(255,255,255,.58);
-  --rcf-faint: rgba(255,255,255,.22);
+  --rcf-faint: rgba(255,255,255,.24);
   --rcf-rule: rgba(255,255,255,.13);
-  display: flex; flex-direction: column; gap: 14px;
+  --rcf-ring: 104px;
+  display: flex; flex-direction: column; gap: 16px;
   padding: 18px 16px 10px;
   flex-shrink: 0;
   text-align: left;
   color: #fff;
 }
-.rcf .rc-sandbox-outer--app { margin-top: 6px; }
+.rcf .rc-sandbox-outer--app { margin-top: 4px; }
 .rcf .rc-sandbox-outer--app .ag-sandbox { margin: 0; }
 
-/* the shared parts */
+.rcf-plate { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
+
+/* the OVR in its ring */
+.rcf-ovr { position: relative; flex: none; width: var(--rcf-ring); height: var(--rcf-ring); margin-right: 16px; }
+.rcf-ovr::after { content: ''; position: absolute; top: 4px; bottom: 4px; right: -17px; width: 1px; background: var(--rcf-rule); }
+.rcf-ring { display: block; width: 100%; height: 100%; }
+.rcf-ring circle { fill: none; stroke-width: 6; }
+.rcf-ring-track { stroke: rgba(255,255,255,.1); }
+.rcf-ring-fill { stroke-linecap: round; transition: stroke-dashoffset .7s cubic-bezier(.22, 1, .36, 1), stroke .3s ease; }
+.rcf-ring-seg { stroke: rgba(255,255,255,.1); transition: stroke .25s ease; }
+.rcf-ring-seg.on { stroke: var(--ag-a1, var(--btn-start, #86ECBA)); }
+.rcf-ovr-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-top: 4px; }
+.rcf-ovr-num { font-family: var(--rcf-display); font-weight: 400; font-size: 46px; line-height: .9; color: #fff; font-variant-numeric: tabular-nums; }
+.rcf-ovr-lbl { font-family: var(--rcf-label); font-size: 13px; letter-spacing: 2.6px; line-height: 1; padding-left: 2.6px; color: var(--rcf-muted); }
+.rcf-ovr.is-empty .rcf-ovr-num { color: var(--rcf-faint); }
+
+/* the number lands with a small knock when it changes */
+@keyframes rcf-knock { from { transform: scale(1.14); opacity: .5; } }
+.rcf-ovr-num { display: inline-block; animation: rcf-knock .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+@media (prefers-reduced-motion: reduce) { .rcf-ovr-num { animation: none; } .rcf-ring-fill { transition: none; } }
+
+/* the nameplate */
+.rcf-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .rcf-eyebrow { font-family: var(--rcf-label); font-size: 14px; letter-spacing: 2.4px; line-height: 1; color: var(--rcf-muted); text-transform: uppercase; }
 .rcf-title {
   font-family: var(--rcf-label); font-size: 28px; line-height: .95; letter-spacing: .6px; text-transform: uppercase; color: #fff;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .rcf-title.is-idle { color: var(--rcf-muted); }
-.rcf-meter { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
-.rcf-meter i { height: 4px; border-radius: 1px; background: rgba(255,255,255,.1); transition: background .25s ease; }
-.rcf-meter i.on { background: var(--accent, #95D5B2); }
+.rcf-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
+.rcf-stat { display: inline-flex; align-items: baseline; gap: 5px; }
+.rcf-stat b { font-family: var(--rcf-display); font-weight: 400; font-size: 20px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.rcf-stat small { font-family: var(--rcf-label); font-size: 14px; letter-spacing: 1.8px; color: var(--rcf-muted); }
 
+/* SIMULATE, and Share beside it */
+.rcf-actions { display: flex; gap: 8px; }
 .rcf-cta {
   flex: 1 1 auto; width: 100%; height: 56px; padding: 0 14px;
   border: 0; border-radius: 12px; cursor: pointer;
-  font-family: var(--rcf-label); font-size: 25px; letter-spacing: 2.6px; line-height: 1; text-transform: uppercase;
+  font-family: var(--rcf-label); font-size: 25px; letter-spacing: 2.6px; line-height: 1; text-transform: uppercase; white-space: nowrap;
   color: var(--btn-txt, #07120a);
   background: linear-gradient(135deg, var(--btn-start, #86ECBA) 0%, var(--btn-end, #2FCB7E) 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35);
@@ -40,105 +65,43 @@
 }
 @media (hover: hover) { .rcf-cta:not(:disabled):hover { filter: brightness(1.06); } }
 .rcf-cta:not(:disabled):active { transform: scale(.97); }
-.rcf-cta:focus-visible, .rcf-share-a:focus-visible, .rcf-share-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rcf-cta:focus-visible, .rcf-share:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rcf-cta.is-locked {
   cursor: default; font-size: 19px; letter-spacing: 2.2px;
   color: var(--rcf-muted); background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px var(--rcf-rule);
 }
-
-/* the number lands with a small knock when it changes */
-@keyframes rcf-knock { from { transform: scale(1.14); opacity: .5; } }
-.rcf-ovr-num, .rcf-badge-num { display: inline-block; animation: rcf-knock .32s cubic-bezier(.2, 1.4, .4, 1) both; }
-@media (prefers-reduced-motion: reduce) { .rcf-ovr-num, .rcf-badge-num { animation: none; } }
-
-/* ── A: the nameplate ── */
-.rcf-plate { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
-.rcf-ovr { display: flex; flex-direction: column; align-items: flex-start; min-width: 86px; padding-right: 16px; border-right: 1px solid var(--rcf-rule); }
-.rcf-ovr-lbl { font-family: var(--rcf-label); font-size: 15px; letter-spacing: 3px; line-height: 1; color: var(--accent, #95D5B2); }
-.rcf-ovr-num { margin-top: 2px; font-family: var(--rcf-display); font-weight: 400; font-size: 72px; line-height: .9; letter-spacing: -.5px; color: #fff; font-variant-numeric: tabular-nums; }
-.rcf-ovr.is-empty .rcf-ovr-num { color: var(--rcf-faint); }
-.rcf--a .rcf-id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.rcf-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
-.rcf-stat { display: inline-flex; align-items: baseline; gap: 5px; }
-.rcf-stat b { font-family: var(--rcf-display); font-weight: 400; font-size: 20px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
-.rcf-stat small { font-family: var(--rcf-label); font-size: 14px; letter-spacing: 1.8px; color: var(--rcf-muted); }
-.rcf-actions { display: flex; gap: 8px; }
-.rcf-share-a {
+.rcf-share {
   flex: 0 0 64px; height: 56px; padding: 0; border-radius: 12px; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: #fff; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.16);
   font-family: var(--rcf-label); font-size: 13px; letter-spacing: 1.6px; line-height: 1;
   transition: background .15s ease, transform var(--press, .2s ease);
 }
-@media (hover: hover) { .rcf-share-a:hover { background: rgba(255,255,255,.1); } }
-.rcf-share-a:active { transform: scale(.95); }
+@media (hover: hover) { .rcf-share:hover { background: rgba(255,255,255,.1); } }
+.rcf-share:active { transform: scale(.95); }
 
-/* ── B: the rating card ── */
-.rcf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
-.rcf-badge {
-  width: 76px; height: 86px; border-radius: 10px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: #16130b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.16);
+/* a narrow phone: a size smaller so the title keeps its room */
+@media (max-width: 360px) {
+  .rcf { --rcf-ring: 92px; }
+  .rcf-ovr-num { font-size: 40px; }
+  .rcf-title { font-size: 25px; }
 }
-.rcf-badge--gold   { background: #E4BD55; }
-.rcf-badge--silver { background: #C9D0D8; }
-.rcf-badge--bronze { background: #C08757; }
-.rcf-badge--none   { background: rgba(255,255,255,.035); color: var(--rcf-faint); box-shadow: inset 0 0 0 1px var(--rcf-rule); }
-.rcf-badge-num { font-family: var(--rcf-display); font-weight: 400; font-size: 46px; line-height: .9; font-variant-numeric: tabular-nums; }
-.rcf-badge-lbl { font-family: var(--rcf-label); font-size: 14px; letter-spacing: 2.6px; line-height: 1; opacity: .78; }
-.rcf-badge--none .rcf-badge-lbl { color: var(--rcf-muted); }
-.rcf--b .rcf-id { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.rcf--b .rcf-eyebrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rcf-dot { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--accent, #95D5B2); }
-.rcf-who { font-family: var(--rcf-body); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--rcf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rcf-share-b {
-  align-self: start; height: 34px; padding: 0 10px; border-radius: 8px; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
-  color: #fff; background: rgba(255,255,255,.06); border: 0;
-  font-family: var(--rcf-label); font-size: 15px; letter-spacing: 1.6px; line-height: 1;
-  transition: background .15s ease, transform var(--press, .2s ease);
-}
-.rcf-share-b svg { width: 16px; height: 16px; }
-@media (hover: hover) { .rcf-share-b:hover { background: rgba(255,255,255,.12); } }
-.rcf-share-b:active { transform: scale(.95); }
-.rcf-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--rcf-rule); border-bottom: 1px solid var(--rcf-rule); }
-.rcf-cell { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; min-width: 0; }
-.rcf-cell:first-child { padding-left: 0; }
-.rcf-cell + .rcf-cell { border-left: 1px solid var(--rcf-rule); }
-.rcf-cell-lbl { font-family: var(--rcf-label); font-size: 13px; letter-spacing: 1.8px; line-height: 1; color: var(--rcf-muted); text-transform: uppercase; }
-.rcf-cell-val { font-family: var(--rcf-display); font-weight: 400; font-size: 22px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
-.rcf-cell-val small { font-size: 15px; color: var(--rcf-muted); }
-.rcf-cell--traits .rcf-meter { margin-top: 2px; }
-.rcf-cell--traits .rcf-meter i { height: 3px; }
-.rcf.is-solo .rcf-strip { border-bottom: 0; }
-.rcf--b.is-complete .rcf-cell--traits .rcf-meter { display: none; }
 
 /* ── a desktop: the narrow report card column. Height and weight are on the stage there
    (the HT / WT box over the figure), so the panel keeps to the OVR, the title and the button ── */
 @media (min-width: 769px) {
-  .rcf { padding: 16px 14px 14px; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.14); }
-  .rcf-stat--size, .rcf-cell--size { display: none; }
-  .rcf-title { font-size: 23px; }
-  .rcf-cta { height: 52px; font-size: 21px; letter-spacing: 1.8px; white-space: nowrap; }
-  .rcf--a .rcf-cta { font-size: 19px; letter-spacing: 1.4px; padding: 0 8px; }
-  .rcf-cta.is-locked { font-size: 17px; letter-spacing: 1.8px; }
-
-  .rcf-ovr { min-width: 70px; padding-right: 14px; }
+  .rcf { --rcf-ring: 86px; padding: 16px 14px 14px; gap: 14px; border-bottom: 1px solid rgba(255,255,255,.14); }
   .rcf-plate { column-gap: 14px; }
-  .rcf-ovr-num { font-size: 62px; }
-  .rcf--a.is-complete .rcf-stats { display: none; }
-  .rcf-share-a { flex-basis: 52px; height: 52px; }
-  .rcf-share-a span { display: none; }
-  .rcf-share-a svg { width: 20px; height: 20px; }
-
-  .rcf-head { column-gap: 12px; }
-  .rcf-badge { width: 64px; height: 74px; }
-  .rcf-badge-num { font-size: 40px; }
-  .rcf-badge-lbl { font-size: 13px; }
-  .rcf-share-b { width: 34px; padding: 0; justify-content: center; }
-  .rcf-share-b span { display: none; }
-  .rcf-cell + .rcf-cell { border-left: 0; }
-  .rcf--b.is-complete .rcf-strip { display: none; }
-  .rcf-cell { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; padding: 9px 0; }
-  .rcf-cell--traits .rcf-meter { flex: 1 0 100%; margin-top: 4px; }
+  .rcf-ovr { margin-right: 14px; }
+  .rcf-ovr::after { right: -15px; }
+  .rcf-ovr-num { font-size: 38px; }
+  .rcf-ring circle { stroke-width: 7; }
+  .rcf-stat--size { display: none; }
+  .rcf.is-complete .rcf-stats { display: none; }
+  .rcf-title { font-size: 23px; }
+  .rcf-cta { height: 52px; font-size: 19px; letter-spacing: 1.4px; padding: 0 8px; }
+  .rcf-cta.is-locked { font-size: 17px; letter-spacing: 1.8px; }
+  .rcf-share { flex-basis: 52px; height: 52px; }
+  .rcf-share span { display: none; }
+  .rcf-share svg { width: 20px; height: 20px; }
 }

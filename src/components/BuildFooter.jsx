@@ -1,14 +1,49 @@
-// The build screen's OVR panel in its two trial looks (lib/ovrLook.js: ?ovr=a / ?ovr=b on the dev server).
+// The build screen's OVR panel, the nameplate: the OVR inside its ring on the left, a rule, then the
+// position, the archetype as the title and the height / weight; SIMULATE with a square SHARE beside it.
 // ReportCard works out the numbers and hands them in; this only lays them out. Every sport and position
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
 import './buildFooter.css'
 
-// a rating card's tier, the way the card games colour them
-function tier(ovr) {
-  if (!ovr) return 'none'
-  if (ovr >= 90) return 'gold'
-  if (ovr >= 80) return 'silver'
-  return 'bronze'
+// the ring's colour: the game's OVR tiers (the old ring's colours), flat
+export function ovrTierColor(ovr) {
+  if (ovr >= 96) return '#fbbf24'
+  if (ovr >= 90) return '#ef4444'
+  if (ovr >= 85) return '#60a5fa'
+  if (ovr >= 75) return '#95D5B2'
+  if (ovr >= 65) return '#fb923c'
+  return '#f87171'
+}
+
+const R = 44, SW = 6, BOX = 2 * R + SW, C = 2 * Math.PI * R
+
+// While the build fills, the ring is one segment a trait slot, lit as they land; once it's complete the
+// ring fills to the OVR (out of 99) in the tier's colour, the way 2K rings an overall.
+function OvrRing({ ovr, filled, total }) {
+  const complete = filled === total
+  const segs = []
+  if (!complete) {
+    const step = C / total, gap = total > 1 ? Math.min(5, step * 0.22) : 0
+    for (let i = 0; i < total; i++) {
+      segs.push(
+        <circle key={i} cx={BOX / 2} cy={BOX / 2} r={R} className={`rcf-ring-seg${i < filled ? ' on' : ''}`}
+          strokeDasharray={`${step - gap} ${C}`} strokeDashoffset={-(i * step + gap / 2)} />
+      )
+    }
+  }
+  const pct = Math.min(99, ovr || 0) / 99
+  return (
+    <svg className="rcf-ring" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
+      <g transform={`rotate(-90 ${BOX / 2} ${BOX / 2})`}>
+        {complete ? (
+          <>
+            <circle cx={BOX / 2} cy={BOX / 2} r={R} className="rcf-ring-track" />
+            <circle cx={BOX / 2} cy={BOX / 2} r={R} className="rcf-ring-fill" stroke={ovrTierColor(ovr)}
+              strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
+          </>
+        ) : segs}
+      </g>
+    </svg>
+  )
 }
 
 function ShareIcon() {
@@ -19,93 +54,44 @@ function ShareIcon() {
   )
 }
 
-// one bar a trait slot, lit as they're placed
-function Meter({ filled, total }) {
-  return (
-    <div className="rcf-meter" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => <i key={i} className={i < filled ? 'on' : ''} />)}
-    </div>
-  )
-}
-
-export default function BuildFooter({ look, ovr, filled, total, arch, heightStr, weightLbs, hands, posShort, posLong, who, ctaLabel, onSimulate, onShare, solo = false, children }) {
+export default function BuildFooter({ ovr, filled, total, arch, heightStr, weightLbs, hands, posLong, ctaLabel, onSimulate, onShare, solo = false, children }) {
   const complete = filled === total
   const shown = filled > 0 && ovr ? ovr : null
   const left = total - filled
   const title = arch || (filled === 0 ? 'Spin to start' : 'Build in progress')
   const stats = [
-    ['HT', 'Height', heightStr],
-    ['WT', 'Weight', weightLbs],
-    ...(hands !== undefined && hands !== null ? [['B/T', 'Bats/Throws', hands]] : []),
+    ['HT', heightStr],
+    ['WT', weightLbs],
+    ...(hands !== undefined && hands !== null ? [['B/T', hands]] : []),
   ]
-  const cta = !solo && (
-    <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
-      {complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
-    </button>
-  )
-
-  if (look === 'b') {
-    return (
-      <div className={`rcf rcf--b${solo ? ' is-solo' : ''}${complete ? ' is-complete' : ''}`}>
-        <div className="rcf-head">
-          <div className={`rcf-badge rcf-badge--${tier(shown)}`}>
-            <span key={shown ?? 'none'} className="rcf-badge-num">{shown ?? '--'}</span>
-            <span className="rcf-badge-lbl">OVR</span>
-          </div>
-          <div className="rcf-id">
-            <div className="rcf-eyebrow">
-              <span>{posShort}</span><span className="rcf-dot" aria-hidden="true" /><span className="rcf-who">{who}</span>
-            </div>
-            <div className={`rcf-title${arch ? '' : ' is-idle'}`}>{title}</div>
-          </div>
-          {complete && !solo && (
-            <button type="button" className="rcf-share-b" onClick={onShare} aria-label="Share Build"><ShareIcon /><span>Share</span></button>
-          )}
-        </div>
-        <div className="rcf-strip">
-          {stats.map(([k, long, v]) => (
-            <div key={k} className="rcf-cell rcf-cell--size">
-              <span className="rcf-cell-lbl">{long}</span>
-              <span className="rcf-cell-val">{v ?? '--'}</span>
-            </div>
-          ))}
-          <div className="rcf-cell rcf-cell--traits">
-            <span className="rcf-cell-lbl">Traits</span>
-            <span className="rcf-cell-val">{filled}<small>/{total}</small></span>
-            <Meter filled={filled} total={total} />
-          </div>
-        </div>
-        {cta}
-        {children}
-      </div>
-    )
-  }
-
-  // A: the nameplate
   return (
-    <div className={`rcf rcf--a${solo ? ' is-solo' : ''}${complete ? ' is-complete' : ''}`}>
+    <div className={`rcf${solo ? ' is-solo' : ''}${complete ? ' is-complete' : ''}`}>
       <div className="rcf-plate">
         <div className={`rcf-ovr${shown ? '' : ' is-empty'}`}>
-          <span className="rcf-ovr-lbl">OVR</span>
-          <span key={shown ?? 'none'} className="rcf-ovr-num">{shown ?? '--'}</span>
+          <OvrRing ovr={ovr} filled={filled} total={total} />
+          <div className="rcf-ovr-in">
+            <span key={shown ?? 'none'} className="rcf-ovr-num">{shown ?? '--'}</span>
+            <span className="rcf-ovr-lbl">OVR</span>
+          </div>
         </div>
         <div className="rcf-id">
           <div className="rcf-eyebrow">{posLong}</div>
           <div className={`rcf-title${arch ? '' : ' is-idle'}`}>{title}</div>
           <div className="rcf-stats">
-            {stats.map(([k, , v]) => (
+            {stats.map(([k, v]) => (
               <span key={k} className="rcf-stat rcf-stat--size"><b>{v ?? '--'}</b><small>{k}</small></span>
             ))}
             {!complete && <span className="rcf-stat rcf-stat--traits"><b>{filled}/{total}</b><small>Traits</small></span>}
           </div>
         </div>
       </div>
-      {!complete && <Meter filled={filled} total={total} />}
       {!solo && (
         <div className="rcf-actions">
-          {cta}
+          <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
+            {complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
+          </button>
           {complete && (
-            <button type="button" className="rcf-share-a" onClick={onShare} aria-label="Share Build"><ShareIcon /><span>Share</span></button>
+            <button type="button" className="rcf-share" onClick={onShare} aria-label="Share Build"><ShareIcon /><span>Share</span></button>
           )}
         </div>
       )}
