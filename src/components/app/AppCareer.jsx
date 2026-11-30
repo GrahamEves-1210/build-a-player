@@ -41,6 +41,7 @@ import { CBB_LIVE } from '../../lib/cbbLive'
 import { aswOpen } from '../../lib/allStarBreak'
 // ALL-STAR SATURDAY (basketball): the 3-Point and Slam Dunk Contests at the break, their own screens and their engines
 const AllStarSaturday = lazy(() => import('./CareerAllStar'))
+const HoopShelf = lazy(() => import('./CareerTrophies').then(m => ({ default: m.HoopShelf })))   // (basketball's trophy shelf)
 const AllStarResult = lazy(() => import('./CareerAllStar').then(m => ({ default: m.AllStarResult })))
 // START IN COLLEGE: the college phase and College Football's data load only for a career that's in it
 const CareerCollege = lazy(() => import('../cfb/CareerCollege'))
@@ -478,7 +479,7 @@ function Model({ c, devPick }) {
 function Extras({ c }) {
   const x = legacyExtras(c)
   const fc = c.sport === 'soccer'
-  const rows = [[fc ? 'Pre-season' : 'Camp', x.camp], [fc ? 'Boot deals' : 'Shoe deals', x.shoe], ['All-Star Saturday', x.allStar], ['Earnings', x.earnings]].filter(([, n]) => n > 0)
+  const rows = [[fc ? 'Pre-season' : 'Camp', x.camp], [fc ? 'Boot deals' : 'Shoe deals', x.shoe], ['All-Star Saturday', x.allStar], ['Other awards', x.awards], ['Earnings', x.earnings]].filter(([, n]) => n > 0)
   if (!rows.length) return null
   return <p className="cr-legacy-extras">{rows.map(([k, n]) => <span key={k} className="gain">{k} +{n} <LegacyIco /></span>)}</p>
 }
@@ -499,7 +500,7 @@ function LegacyMeter({ c, slim = false, onOpen = null }) {
       <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY TIER · {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> LEGACY PTS</small></b></div>
       <div className="cr-legacy-bar"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
       <div className="cr-legacy-foot"><span>{L.next ? `${L.next.at - L.score} more points to reach the ${L.next.name} tier` : 'The top tier'}</span><span>{c.sport === 'soccer' ? (L.ranked ? `No. ${L.rank} attacker\u2019s career ever` : `Outside the top ${L.of} attackers ever`) : L.ranked ? `No. ${L.rank} ${POS_LABEL[c.pos]} career ever` : `Outside the top ${L.of} ${POS_LABEL[c.pos]} careers`}</span></div>
-      {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? 'Finals MVPs, scoring titles, ' : ''}`}rings, playoff runs, records and the career's numbers: the same formula that scores the all-time greats' real careers.</p>}
+      {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? 'Finals MVPs, Defensive Player of the Year awards, scoring titles, ' : ''}`}rings, playoff runs, records and the career's numbers: the same formula that scores the all-time greats' real careers.</p>}
       <Extras c={c} />
     </div>
   )
@@ -1461,7 +1462,7 @@ function AnalyticsByYear({ c }) {
 // ── The award races (football): his award's race and the MVP's, the top ten on the pace each man is on, then the vote
 // (lib/careerAwards.js). The College Football season page's leaders board (simFlow.jsx LeadersBoard), the same rows
 // the Heisman's: the place, the man, his school or team and his line. ──
-const RACE_TAB = { MVP: 'MVP', OPOY: 'OPOY', DPOY: 'DPOY', CPOY: 'COMEBACK', SMOY: 'SIXTH MAN' }
+const RACE_TAB = { MVP: 'MVP', OPOY: 'OPOY', DPOY: 'DPOY', CPOY: 'COMEBACK', SMOY: 'SIXTH MAN', MIP: 'MOST IMPROVED', CLUTCH: 'CLUTCH' }
 function RaceTabs({ keys, on, onPick }) {
   if (keys.length < 2) return null
   return <div className="cr-race-tabs" role="tablist">{keys.map(k => <button key={k} role="tab" aria-selected={k === on} className={k === on ? 'is-on' : ''} onClick={() => { onPick(k); sfx('tap') }}>{RACE_TAB[k]}</button>)}</div>
@@ -1500,7 +1501,7 @@ function AwardRace({ c, games }) {
 }
 function RaceVote({ c, s }) {
   // (his own award's ballot first, then the MVP's, then the Comeback's when he was on it; basketball's Sixth Man)
-  const keys = ['OPOY', 'DPOY', 'SMOY', 'MVP', 'CPOY'].filter(k => s.race[k]?.rows?.length)
+  const keys = ['OPOY', 'DPOY', 'SMOY', 'MVP', 'CPOY', 'MIP', 'CLUTCH'].filter(k => s.race[k]?.rows?.length)
   const [pick, setPick] = useState(null)
   const A = keys.includes(pick) ? pick : keys[0]
   const v = s.race[A]
@@ -1539,7 +1540,8 @@ function Recap({ c, last, user }) {
         {last.roy && <span className="cr-badge is-gold"><IconStar size={12} /> ROOKIE OF THE YEAR</span>}
         {last.cpoy && <span className="cr-badge is-gold"><IconTrophy size={12} /> {last.shared?.includes('CPOY') ? 'CO-' : ''}COMEBACK PLAYER OF THE YEAR</span>}
         {last.smoy && <span className="cr-badge is-gold"><IconTrophy size={12} /> {last.shared?.includes('SMOY') ? 'CO-' : ''}SIXTH MAN OF THE YEAR</span>}
-        {last.allPro && <span className="cr-badge is-gold"><IconMedal size={12} /> {S.first.toUpperCase()}</span>}
+        <HoopBadges s={last} />
+        {last.allPro && <span className="cr-badge is-gold"><IconMedal size={12} /> {firstWord(last, S)}</span>}
         {last.proBowl && !last.allPro && <span className="cr-badge"><IconStar size={12} /> {S.honor.toUpperCase()}</span>}
         {last.asw?.three?.won && <span className="cr-badge"><IconTrophy size={12} /> 3-POINT CONTEST CHAMPION</span>}
         {last.asw?.dunk?.won && <span className="cr-badge"><IconTrophy size={12} /> SLAM DUNK CHAMPION</span>}
@@ -1867,6 +1869,22 @@ const gamesIn = s => s.stats.gp ?? (s.wins + s.losses - (s.missed ?? 0))
 // All-Star Saturday, a season's line (lib/allStar.js finishAllStar)
 const placeWord = n => (n === 1 ? 'champion' : n === 2 ? 'runner-up' : `${ordinalOf(n)}`)
 const aswText = a => [a.three && `3-Point Contest, ${placeWord(a.three.place)} (${a.three.final != null ? `${a.three.final} in the final` : `${a.three.r1} in the first round`})`, a.dunk && `Slam Dunk Contest, ${placeWord(a.dunk.place)}${a.dunk.best ? ` (best dunk ${a.dunk.best.total})` : ''}`].filter(Boolean).join(' · ')
+// basketball's other hardware, a season's (lib/career.js bookSeason): [words, icon, gold]
+const TEAM_WORD = { 1: 'First', 2: 'Second', 3: 'Third' }
+const hoopHonors = s => [
+  s.cfmvp && ['Conference Finals MVP', IconTrophy, true],
+  s.dpoy && [`${s.shared?.includes('DPOY') ? 'Co-' : ''}Defensive Player of the Year`, IconShield, true],
+  s.mip && [`${s.shared?.includes('MIP') ? 'Co-' : ''}Most Improved Player`, IconTrophy, true],
+  s.clutch && [`${s.shared?.includes('CLUTCH') ? 'Co-' : ''}Clutch Player of the Year`, IconTrophy, true],
+  s.allDef && [`All-Defensive ${TEAM_WORD[s.allDef]} Team`, IconShield, s.allDef === 1],
+  s.asgMvp && ['All-Star Game MVP', IconStar, true],
+  s.bestRecord && ["The league's best record", IconCrown, false],
+].filter(Boolean)
+function HoopBadges({ s }) {
+  return hoopHonors(s).map(([w, Ico, gold]) => <span key={w} className={`cr-badge${gold ? ' is-gold' : ''}`}><Ico size={12} /> {w.toUpperCase()}</span>)
+}
+// the All-NBA badge: the team he made (an older season's, before the tiers: just All-NBA)
+const firstWord = (s, S) => (S.isBucket && s.allNbaTier ? `ALL-NBA ${TEAM_WORD[s.allNbaTier].toUpperCase()} TEAM` : S.first.toUpperCase())
 // a season's hardware, in words
 export const honorsOf = (s, S, pos) => (S.honorsOf ? S.honorsOf(s, pos) : S.isSoccer ? [
   ...(s.trophies ?? []),
@@ -1888,9 +1906,10 @@ export const honorsOf = (s, S, pos) => (S.honorsOf ? S.honorsOf(s, pos) : S.isSo
   s.roy && 'Rookie of the Year',
   s.cpoy && `${s.shared?.includes('CPOY') ? 'Co-' : ''}Comeback Player of the Year`,
   s.smoy && `${s.shared?.includes('SMOY') ? 'Co-' : ''}Sixth Man of the Year`,
+  ...hoopHonors(s).map(([w]) => w),
   // (both, when he made both: an MVP season showed only "All-Pro" and read as no Pro Bowl. The owner, 2026-11-12)
   (s.proBowl || s.award || s.allPro) && (S.isBucket ? 'All-Star' : 'Pro Bowl'),
-  s.allPro && (S.isBucket ? 'All-NBA' : 'All-Pro'),
+  s.allPro && (S.isBucket ? (s.allNbaTier ? `All-NBA ${TEAM_WORD[s.allNbaTier]} Team` : 'All-NBA') : 'All-Pro'),
   s.asw?.three?.won && '3-Point Contest champion',
   s.asw?.dunk?.won && 'Slam Dunk champion',
 ].filter(Boolean))
@@ -1929,7 +1948,7 @@ function SeasonTable({ c, t }) {
                 <tr key={`${s.year}-more`} className="cr-seasons-more">
                   <td colSpan={cols.length + 5}>
                     <div className="cr-seasons-detail">
-                      {honorsOf(s, S, c.pos).length > 0 && <p className="cr-seasons-honors">{honorsOf(s, S, c.pos).join(' · ')}</p>}
+                      {honorsOf(s, S, c.pos).length > 0 && <p className="cr-seasons-honors" style={{ whiteSpace: 'normal' }}>{honorsOf(s, S, c.pos).join(' · ')}</p>}
                       <Analytics c={c} s={s} />
                     </div>
                   </td>
@@ -1964,6 +1983,7 @@ function CareerTab({ c, L, onDelete }) {
         </div>
         <RecordChase c={c} />
       </div>
+      {S.isBucket && c.seasons.length > 0 && <TrophyCard t={t} />}
       <AnalyticsByYear c={c} />
       {(c.decisions.length > 0 || c.events.length > 0) && (
         <div className="ag-card cr-log ag-pop" style={{ '--d': '90ms' }}>
@@ -1981,6 +2001,17 @@ function CareerTab({ c, L, onDelete }) {
   )
 }
 
+// basketball's trophy shelf on the Career tab (CareerTrophies.jsx), once there's something on it
+function TrophyCard({ t }) {
+  const any = t.rings || t.awards || t.proBowls || t.fmvps || t.roy || t.smoys || t.scoring || t.dpoys || t.mips || t.clutches || t.allDef1 || t.allDef2 || t.asgMvps || t.cfmvps || t.threeTitles || t.dunkTitles || t.bestRecords || t.wins60
+  if (!any) return null
+  return (
+    <div className="ag-card ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">TROPHY CASE</span></div>
+      <Suspense fallback={null}><HoopShelf t={t} /></Suspense>
+    </div>
+  )
+}
 // ── Share cards (lib/careerShare.js): make the image, then the share sheet ──
 function useCardShare() {
   const [img, setImg] = useState(null)
@@ -2030,7 +2061,7 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
       <div className="cl-big cl-big--sm">{keys.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>
       {rest.length > 0 && <div className="cl-small cl-small--season">{rest.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>}
       {(S.isSoccer || S.isBaseball) && honorsOf(s, S, c.pos).length > 0 && <div className="cr-badges">{honorsOf(s, S, c.pos).map(h => <span key={h} className="cr-badge is-gold"><IconTrophy size={12} /> {h.toUpperCase()}</span>)}</div>}
-      {!S.isSoccer && !S.isBaseball && (s.award || s.allPro || s.proBowl || s.champion || s.cpoy || s.smoy || s.scoring || s.asw?.three?.won || s.asw?.dunk?.won) && (
+      {!S.isSoccer && !S.isBaseball && (s.award || s.allPro || s.proBowl || s.champion || s.cpoy || s.smoy || s.scoring || s.roy || s.fmvp || hoopHonors(s).length > 0 || s.asw?.three?.won || s.asw?.dunk?.won) && (
         <div className="cr-badges">
           {s.champion && <span className="cr-badge is-gold"><IconRing size={12} /> CHAMPIONS</span>}
           {s.award && <span className="cr-badge is-gold"><IconTrophy size={12} /> {s.awardName === 'PROTECTOR' ? 'PROTECTOR OF THE YEAR' : awardTitle(s)}</span>}
@@ -2039,7 +2070,8 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
           {s.roy && <span className="cr-badge is-gold"><IconStar size={12} /> ROOKIE OF THE YEAR</span>}
           {s.cpoy && <span className="cr-badge is-gold"><IconTrophy size={12} /> {s.shared?.includes('CPOY') ? 'CO-' : ''}COMEBACK PLAYER OF THE YEAR</span>}
           {s.smoy && <span className="cr-badge is-gold"><IconTrophy size={12} /> {s.shared?.includes('SMOY') ? 'CO-' : ''}SIXTH MAN OF THE YEAR</span>}
-          {s.allPro && <span className="cr-badge is-gold"><IconMedal size={12} /> {S.first.toUpperCase()}</span>}
+          <HoopBadges s={s} />
+          {s.allPro && <span className="cr-badge is-gold"><IconMedal size={12} /> {firstWord(s, S)}</span>}
           {s.proBowl && !s.allPro && <span className="cr-badge"><IconStar size={12} /> {S.honor.toUpperCase()}</span>}
           {s.asw?.three?.won && <span className="cr-badge"><IconTrophy size={12} /> 3-POINT CONTEST</span>}
           {s.asw?.dunk?.won && <span className="cr-badge"><IconTrophy size={12} /> SLAM DUNK CONTEST</span>}
@@ -2182,7 +2214,13 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
             <Suspense fallback={null}><AwardBanners c={c} /></Suspense>
           </section>
         )}
-        {hardware.length > 0 && (
+        {S.isBucket && !S.hardware ? (
+          <section className="ag-card cl-in" style={st()}>
+            <span className="ag-eyebrow cl-label">THE TROPHY CASE</span>
+            <Suspense fallback={null}><HoopShelf t={t} /></Suspense>
+            {t.records > 0 && <div className="cl-case ct-after"><span className="cl-trophy"><IconFlame size={18} /><b>{t.records}</b><small>{t.records === 1 ? 'RECORD' : 'RECORDS'}</small></span></div>}
+          </section>
+        ) : hardware.length > 0 && (
           <section className="ag-card cl-in" style={st()}>
             <span className="ag-eyebrow cl-label">THE TROPHY CASE</span>
             <div className="cl-case">{hardware.map(([v, k, Ico, gold]) => <span key={k} className={`cl-trophy${gold ? ' is-gold' : ''}`}><Ico size={18} /><b>{v}</b><small>{k}</small></span>)}</div>

@@ -29,6 +29,13 @@ export function TrophyDefs() {
         <linearGradient id="tcg-silver-d" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#5f6872" /><stop offset="1" stopColor="#c4ccd5" />
         </linearGradient>
+        <linearGradient id="tcg-bronze" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#4a2a12" /><stop offset=".2" stopColor="#9a5f2c" /><stop offset=".42" stopColor="#e3a56a" />
+          <stop offset=".56" stopColor="#c7824a" /><stop offset=".8" stopColor="#87522a" /><stop offset="1" stopColor="#40250f" />
+        </linearGradient>
+        <linearGradient id="tcg-bronze-d" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5c3416" /><stop offset="1" stopColor="#b8784a" />
+        </linearGradient>
         <linearGradient id="tcg-stone" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#343b38" /><stop offset="1" stopColor="#0f1211" />
         </linearGradient>
@@ -98,6 +105,76 @@ const WS_FLAGS = (() => {
 })()
 // a bat standing up, barrel on top, centred on x 32 (the MVP's crossed pair turns it)
 const BAT_D = 'M29.6 8.6c0-2 1-3.2 2.4-3.2s2.4 1.2 2.4 3.2v9c0 7.6-1.3 12.4-1.3 19.6v13.6h-2.2V37.2c0-7.2-1.3-12-1.3-19.6zM29.8 50.2h4.4v1.4h-4.4z'
+
+// a basketball's seams on a ball of radius rad at (cx, cy)
+const Seams = ({ cx = 32, cy, rad, w = 1 }) => {
+  const k = rad / 13.5
+  return (
+    <g fill="none" stroke="#6e4f0c" strokeWidth={w} strokeLinecap="round" opacity=".8">
+      <path d={`M${cx} ${cy - rad}v${rad * 2}M${cx - rad} ${cy}h${rad * 2}M${cx - 9 * k} ${cy - 10.2 * k}c${4.6 * k} ${5.6 * k} ${4.6 * k} ${14.8 * k} 0 ${20.4 * k}M${cx + 9 * k} ${cy - 10.2 * k}c${-4.6 * k} ${5.6 * k} ${-4.6 * k} ${14.8 * k} 0 ${20.4 * k}`} />
+    </g>
+  )
+}
+// a five-point star around (cx, cy)
+const starPts = (cx, cy, ro, ri) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? ri : ro; return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}` }).join(' ')
+// the three metals of a basketball team (All-NBA First, Second, Third): the metal, its dark, its face, the ink
+const TIER_METAL = { 1: [G, GD, GV, '#6e4f0c'], 2: [S, SD, 'url(#tcg-silver-d)', '#4d5660'], 3: ['url(#tcg-bronze)', 'url(#tcg-bronze-d)', 'url(#tcg-bronze-d)', '#40250f'] }
+// All-NBA: a medallion on a post, the team's numeral on its face
+function teamMedal(n) {
+  const [M, MD, MV, ink] = TIER_METAL[n]
+  return {
+    metal: (
+      <>
+        <path d="M29.5 48h5v16h-5z" fill={M} />
+        <rect x="26" y="47" width="12" height="3" rx="1" fill={MV} />
+        <circle cx="32" cy="28" r="19" fill={M} />
+        <circle cx="32" cy="28" r="15.4" fill={MD} />
+        <circle cx="32" cy="28" r="13.8" fill={MV} />
+      </>
+    ),
+    under: <Plinth />,
+    over: (
+      <>
+        <text x="32" y="36.4" textAnchor="middle" className="tc-art-num" fontSize="22" fill="#fff" opacity=".35">{n}</text>
+        <text x="32" y="35.6" textAnchor="middle" className="tc-art-num" fontSize="22" fill={ink}>{n}</text>
+      </>
+    ),
+  }
+}
+// All-Defensive: a shield on a post, the team's numeral on it
+function teamShield(n) {
+  const [M, MD, MV] = TIER_METAL[n]
+  return {
+    metal: (
+      <>
+        <path d="M29 51h6v13h-6z" fill={M} />
+        <rect x="25.5" y="49.5" width="13" height="3" rx="1" fill={MV} />
+        <path d="M32 10l16 5.6V30c0 9.6-7 15.6-16 19-9-3.4-16-9.4-16-19V15.6z" fill={M} />
+        <path d="M32 14.2l12.2 4.3V30c0 7.4-5.4 12.2-12.2 15-6.8-2.8-12.2-7.6-12.2-15V18.5z" fill={MD} />
+      </>
+    ),
+    under: <Plinth />,
+    over: (
+      <>
+        <text x="32" y="38" textAnchor="middle" className="tc-art-num" fontSize="19" fill="#000" opacity=".3">{n}</text>
+        <text x="32" y="37.3" textAnchor="middle" className="tc-art-num" fontSize="19" fill={n === 1 ? '#f4d77c' : '#e8edf2'}>{n}</text>
+      </>
+    ),
+  }
+}
+// a season's win total: the laurel, the number inside it
+function winsLaurel(n) {
+  return {
+    metal: (
+      <>
+        {LEAVES.map((l, i) => <ellipse key={i} cx={l.x} cy={l.y} rx="4.6" ry="2.1" transform={`rotate(${l.rot} ${l.x} ${l.y})`} fill={i % 4 < 2 ? G : GV} />)}
+        <path d="M30.6 52h2.8v12h-2.8z" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: <text x="32" y="38" textAnchor="middle" className="tc-art-num" fontSize="14" fill="#f2d675">{n}</text>,
+  }
+}
 
 // The metal of each trophy (what the light catches), and what isn't metal
 const ART = {
@@ -397,6 +474,187 @@ const ART = {
       </>
     ),
   },
+  // ── Basketball Career's hardware ──
+  // Finals MVP: a tall cup with the ball on top
+  fmvp: {
+    metal: (
+      <>
+        <path d="M19.5 27h25c0 11.5-5 18.4-12.5 20.4-7.5-2-12.5-8.9-12.5-20.4z" fill={G} />
+        <ellipse cx="32" cy="27" rx="12.5" ry="2.4" fill={GV} />
+        <path d="M29.5 46h5v11h-5z" fill={G} />
+        <path d="M24 64l3-7h10l3 7z" fill={G} />
+        <circle cx="32" cy="15.5" r="9" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: <><Seams cy={15.5} rad={9} w={0.9} /><path d="M21.5 33c6 2.4 15 2.4 21 0" fill="none" stroke="#6e4f0c" strokeWidth=".8" opacity=".55" /></>,
+  },
+  // Conference Finals MVP: the ball held in a gold cradle on a silver column
+  cfmvp: {
+    metal: (
+      <>
+        <path d="M28.6 64l1.6-21h3.6l1.6 21z" fill={S} />
+        <rect x="25.5" y="41" width="13" height="3" rx="1" fill={G} />
+        <path d="M18.5 26a13.5 13.5 0 0 0 27 0h-3.4a10.1 10.1 0 0 1-20.2 0z" fill={G} />
+        <path d="M29 38.6h6l-1 2.6h-4z" fill={G} />
+        <circle cx="32" cy="24" r="10.5" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: <Seams cy={24} rad={10.5} w={0.9} />,
+  },
+  // Rookie of the Year: a rosette, its ribbons in the game's colour
+  roy: {
+    metal: (
+      <>
+        {Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return <circle key={i} cx={(32 + 14.5 * Math.cos(a)).toFixed(2)} cy={(26 + 14.5 * Math.sin(a)).toFixed(2)} r="4.4" fill={i % 2 ? GV : G} /> })}
+        <circle cx="32" cy="26" r="13" fill={G} />
+        <circle cx="32" cy="26" r="10.4" fill={GD} />
+      </>
+    ),
+    under: (
+      <>
+        <path d="M24 34l-6 28 5-2.4 3.4 4.4 5.4-28z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #4fd6b7))' }} />
+        <path d="M40 34l6 28-5-2.4-3.4 4.4-5.4-28z" style={{ fill: 'color-mix(in srgb, var(--tc-gem, var(--ag-a1, #4fd6b7)) 72%, #000)' }} />
+      </>
+    ),
+    over: <polygon points={starPts(32, 26.6, 7.6, 3.2)} fill={GV} />,
+  },
+  // Sixth Man of the Year: an upright plaque with the 6 on it
+  smoy: {
+    metal: (
+      <>
+        <rect x="29" y="52" width="6" height="12" fill={G} />
+        <rect x="17" y="8" width="30" height="46" rx="3" fill={G} />
+        <rect x="20.4" y="11.4" width="23.2" height="39.2" rx="1.6" fill={GD} />
+      </>
+    ),
+    under: <Plinth />,
+    over: <text x="32" y="42.6" textAnchor="middle" className="tc-art-num" fontSize="32" fill="#f4d77c">6</text>,
+  },
+  // Most Improved Player: an arrow climbing off three steps
+  mip: {
+    metal: (
+      <>
+        <rect x="15" y="50" width="9" height="14" fill={GD} />
+        <rect x="27.5" y="40" width="9" height="24" fill={G} />
+        <rect x="40" y="30" width="9" height="34" fill={GV} />
+        <path d="M14.4 40.6l15.6-14 6 5.4 9.2-9.4-3.6-3.4h11.2v11.2l-3.4-3.6-13.4 13.6-6-5.4-12 10.8z" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+  },
+  // Clutch Player of the Year: the game clock on a post, a second left
+  clutch: {
+    metal: (
+      <>
+        <path d="M29.5 46h5v18h-5z" fill={G} />
+        <rect x="26" y="45" width="12" height="3" rx="1" fill={GV} />
+        <rect x="28.6" y="7" width="6.8" height="4" rx="1.2" fill={GV} />
+        <rect x="30.6" y="10.6" width="2.8" height="3.4" fill={G} />
+        <path d="M44.8 13.4l3.2 3.2-2.2 2.2-3.2-3.2z" fill={G} />
+        <circle cx="32" cy="29" r="16" fill={G} />
+        <circle cx="32" cy="29" r="12.6" fill={GD} />
+        <circle cx="32" cy="29" r="11.4" fill={GV} />
+      </>
+    ),
+    under: <Plinth />,
+    over: (
+      <g stroke="#6e4f0c" strokeLinecap="round">
+        {Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6, x = Math.cos(a), y = Math.sin(a); return <path key={i} d={`M${(32 + 9.4 * x).toFixed(2)} ${(29 + 9.4 * y).toFixed(2)}L${(32 + 10.8 * x).toFixed(2)} ${(29 + 10.8 * y).toFixed(2)}`} strokeWidth=".9" /> })}
+        <path d="M32 29V20.4" strokeWidth="1.6" />
+        <circle cx="32" cy="29" r="1.3" fill="#6e4f0c" />
+      </g>
+    ),
+  },
+  // The scoring title: the ball wearing a crown, on a column
+  scoring: {
+    metal: (
+      <>
+        <path d="M28 64l1.5-15h5l1.5 15z" fill={G} />
+        <rect x="25.5" y="47" width="13" height="3" rx="1" fill={GV} />
+        <circle cx="32" cy="34" r="12" fill={G} />
+        <path d="M19.5 21l3.6-12.6 5.4 7.4L32 6.4l3.5 9.4 5.4-7.4L44.5 21z" fill={GV} />
+        <rect x="19.5" y="19.4" width="25" height="3" rx=".8" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: <><Seams cy={34} rad={12} w={0.9} />{[[23.1, 8.4], [32, 6.4], [40.9, 8.4]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.1" style={{ fill: 'var(--tc-gem, var(--ag-a1, #4fd6b7))' }} />)}</>,
+  },
+  // All-Star: a star standing on its post
+  allstar: {
+    metal: (
+      <>
+        <path d="M29.5 44h5v20h-5z" fill={G} />
+        <polygon points={starPts(32, 27, 20, 8.4)} fill={G} />
+        <polygon points={starPts(32, 27.6, 13.2, 5.6)} fill={GD} />
+      </>
+    ),
+    under: <Plinth />,
+  },
+  // The All-Star Game's MVP: the star with the ball at its heart
+  asgmvp: {
+    metal: (
+      <>
+        <path d="M29.5 44h5v20h-5z" fill={G} />
+        <polygon points={starPts(32, 27, 20, 8.4)} fill={GV} />
+        <circle cx="32" cy="28" r="8.4" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: <Seams cy={28} rad={8.4} w={0.8} />,
+  },
+  // The 3-Point Contest: a rack of balls
+  three: {
+    metal: (
+      <>
+        <rect x="16" y="47" width="3" height="17" fill={G} />
+        <rect x="45" y="47" width="3" height="17" fill={G} />
+        <rect x="13" y="44" width="38" height="3.4" rx="1" fill={GV} />
+        <rect x="13" y="56" width="38" height="2.4" rx=".8" fill={G} />
+        {[20.5, 32, 43.5].map((x, i) => <circle key={x} cx={x} cy="37.4" r="6.4" fill={i === 1 ? GV : G} />)}
+      </>
+    ),
+    under: <Plinth />,
+    over: <>{[20.5, 32, 43.5].map(x => <Seams key={x} cx={x} cy={37.4} rad={6.4} w={0.7} />)}</>,
+  },
+  // The Slam Dunk Contest: the backboard, the rim and the net
+  dunk: {
+    metal: (
+      <>
+        <rect x="30.5" y="26" width="3" height="38" fill={G} />
+        <rect x="14" y="7" width="36" height="21" rx="1.6" fill={S} />
+        <rect x="21" y="31" width="22" height="2.6" rx="1.3" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: (
+      <>
+        <rect x="25" y="15" width="14" height="10" fill="none" stroke="#4d5660" strokeWidth="1.2" />
+        <path d="M22 33.6l3 12h14l3-12M26 33.6l1.4 12M32 33.6v12M38 33.6l-1.4 12M23.2 38.4h17.6M24.4 43h15.2" fill="none" stroke="#e8edf2" strokeWidth=".8" opacity=".85" />
+      </>
+    ),
+  },
+  // The league's best record: the banner on its pole, the 1 on it
+  best: {
+    metal: (
+      <>
+        <rect x="21.6" y="8" width="2.8" height="56.5" rx="1" fill={G} />
+        <circle cx="23" cy="7" r="2.8" fill={GV} />
+        <path d="M24.4 11c8.6-3 14.6 3 25.6 0v24c-11 3-17-3-25.6 0z" fill={G} />
+      </>
+    ),
+    under: <Plinth />,
+    over: (
+      <>
+        <path d="M37.5 12.3c3.6 1 7 .9 12.5-1.3v24c-5.5 2.2-8.9 2.3-12.5 1.3z" fill="#000" opacity=".14" />
+        <text x="37.2" y="30.6" textAnchor="middle" className="tc-art-num" fontSize="17" fill="#6e4f0c">1</text>
+      </>
+    ),
+  },
+  allnba1: teamMedal(1), allnba2: teamMedal(2), allnba3: teamMedal(3),
+  alldef1: teamShield(1), alldef2: teamShield(2),
+  wins60: winsLaurel(60), wins70: winsLaurel(70),
   // Blacktop wins: a gold ball on a column
   blacktop: {
     metal: (
