@@ -5,8 +5,9 @@ import { IS_APP, APP_LOOK } from '../lib/platform'
 import AppMenu from './app/AppMenu'
 import AuthModal from './AuthModal'
 import AppToasts, { LevelUp } from './app/AppToasts'
-import { useProgress, STREAK_REWARDS, missionDef, cardsOpen } from '../lib/progress'
-import { whatsNewSeen, markWhatsNewSeen } from '../lib/whatsNew'
+import { useProgress, getProgress, STREAK_REWARDS, missionDef, cardsOpen } from '../lib/progress'
+import { whatsNewSeen, markWhatsNewSeen, WHATS_NEW } from '../lib/whatsNew'
+import { REVIEW_ON, initReviewAsk, majorReviewDue, firstReviewDue, markShown } from '../lib/reviewAsk'
 import { IconBag, IconProfile, IconCalendar, IconPodium, IconBagLine, IconProfileLine, IconCalendarLine, IconPodiumLine, IconHome } from './app/icons'
 import { slideIn } from '../lib/juice'
 import { startPresence } from '../lib/presence'
@@ -19,6 +20,7 @@ const AppDaily = lazy(() => import('./app/AppDaily'))
 const AppCards = lazy(() => import('./app/AppCards'))
 const MiniGameLab = lazy(() => import('./app/MiniGameLab'))
 const AppWhatsNew = lazy(() => import('./app/AppWhatsNew'))
+const AppReview = lazy(() => import('./app/AppReview'))
 const AppAchievements = lazy(() => import('./app/AppAchievements'))
 const AppShop = lazy(() => import('./app/AppShop'))
 const AppLocker = lazy(() => import('./app/AppLocker'))
@@ -100,7 +102,27 @@ export default function AppTabBar() {
   const playedBefore = (progress.stats?.seasons ?? 0) > 0
   useEffect(() => {
     if (state.page !== 'splash' || !playedBefore || whatsNewSeen() || new URLSearchParams(window.location.search).has('mg')) return
-    const t = setTimeout(() => { markWhatsNewSeen(); setScreen(s => s ?? 'whatsnew') }, 1200)
+    const t = setTimeout(() => { markWhatsNewSeen(); if (!screenRef.current) { autoWhatsNew.current = true; setScreen('whatsnew') } }, 1200)
+    return () => clearTimeout(t)
+  }, [state.page, playedBefore])
+  // The review screen (app only, rules in lib/reviewAsk.js), only ever on Home: right after the auto-opened What's
+  // New of a major update, or on the first visit Home after the player's first finished season
+  const screenRef = useRef(screen)
+  screenRef.current = screen
+  const autoWhatsNew = useRef(false)
+  useEffect(() => { initReviewAsk(getProgress().stats?.seasons ?? 0) }, [])
+  const openReview = kind => { markShown(kind, WHATS_NEW); setScreen('review') }
+  const closeWhatsNew = () => {
+    const auto = autoWhatsNew.current
+    autoWhatsNew.current = false
+    const kind = !auto || !REVIEW_ON || state.page !== 'splash' ? null : firstReviewDue() ? 'first' : majorReviewDue(WHATS_NEW) ? 'major' : null
+    if (kind) openReview(kind)
+    else setScreen(null)
+  }
+  useEffect(() => {
+    // (What's New about to open on Home chains it instead)
+    if (!REVIEW_ON || state.page !== 'splash' || !firstReviewDue() || (playedBefore && !whatsNewSeen())) return
+    const t = setTimeout(() => { if (!screenRef.current && firstReviewDue()) openReview('first') }, 1200)
     return () => clearTimeout(t)
   }, [state.page, playedBefore])
   const activeRef = useRef('play')   // the lit tab, for the nav listener (set every render)
@@ -175,7 +197,8 @@ export default function AppTabBar() {
             : screen === 'soundlab' ? <AppSoundLab onClose={() => setScreen(null)} />
             : screen === 'online' ? <AppOnline sport={state.sport} onClose={() => setScreen(null)} />
             : screen === 'mglab' ? <MiniGameLab onClose={() => setScreen(null)} />
-            : screen === 'whatsnew' ? <AppWhatsNew onClose={() => setScreen(null)} />
+            : screen === 'whatsnew' ? <AppWhatsNew onClose={closeWhatsNew} />
+            : screen === 'review' ? <AppReview onClose={() => setScreen(null)} />
             : screen === 'cards' ? <AppCards sport={state.sport} onClose={() => setScreen(null)} />
             : screen === 'achievements' ? <AppAchievements onClose={() => setScreen(null)} />
             : screen === 'pass' ? <AppPass onClose={() => setScreen(null)} />

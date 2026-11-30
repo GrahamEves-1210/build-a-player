@@ -6322,6 +6322,71 @@ html.mg-live #root { visibility: hidden; }
 .wn-change small { font-size: 13px; color: var(--bap-text-3); }
 .wn-up { color: #3ddc84; }
 .wn-down { color: #ff7a66; }
+
+/* ── Review screen (AppReview.jsx), after the owner's reference: laurels and stars, the title, one line, the players,
+   their reviews, then the feedback link and one white key on a flat wash of the sport's colour ── */
+.rv-screen { display: flex; background: #000; padding-bottom: 0; }
+.rv-nw { white-space: nowrap; }
+.rv-wrap {
+  box-sizing: border-box; width: 100%; max-width: 480px; margin-inline: auto; padding: 0 20px;
+  min-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.rv-wrap > * { flex-shrink: 0; }
+.rv-top { align-self: stretch; display: flex; justify-content: flex-end; padding: 8px 0 0; }
+.rv-crest { margin-top: clamp(8px, 4vh, 48px); display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--bap-text-1); }
+.rv-laurel { width: 54px; height: 94px; color: var(--bap-text-2); flex: none; }
+.rv-stars { display: flex; gap: 3px; margin-top: -10px; }
+.rv-stars svg { width: 30px; height: 30px; color: #fff; }
+.rv-title {
+  margin: 22px 0 0; font-family: var(--bap-display); font-weight: 400; font-size: 46px; line-height: .95; letter-spacing: var(--bap-track-d);
+  text-transform: uppercase; color: var(--bap-text-1);
+}
+.rv-line { margin: 12px 0 0; max-width: 300px; font-family: var(--bap-body); font-size: var(--bap-b-1); font-weight: 500; line-height: 1.4; color: var(--bap-text-3); }
+.rv-join { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.rv-faces { display: flex; }
+.rv-faces .avb { border-radius: 50%; box-shadow: 0 0 0 3px #000; }
+.rv-faces .avb + .avb { margin-left: -10px; }
+.rv-faces .avb-ring { display: none; }
+.rv-join-txt { font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); text-transform: uppercase; color: var(--bap-text-2); }
+.rv-join-txt b { font-weight: 400; color: var(--bap-text-1); }
+/* the reviews: cards across, swiped (full bleed: the row runs to the screen's edges) */
+.rv-cards {
+  align-self: stretch; margin: 30px -20px 0; padding: 0 20px 4px; display: flex; gap: 10px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; text-align: left;
+}
+.rv-cards::-webkit-scrollbar { display: none; }
+.rv-card {
+  flex: 0 0 78%; max-width: 320px; margin: 0; scroll-snap-align: center; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--bap-r-2);
+  background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-rule);
+}
+.rv-card-stars { display: flex; gap: 2px; }
+.rv-card-stars svg { width: 16px; height: 16px; color: var(--bap-gold); }
+.rv-card-title { font-family: var(--bap-body); font-size: var(--bap-b-1); font-weight: 700; color: var(--bap-text-1); }
+.rv-card blockquote {
+  margin: 0; font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 500; line-height: 1.45; color: var(--bap-text-2);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.rv-card figcaption { font-family: var(--bap-label); font-size: var(--bap-l-6); letter-spacing: var(--bap-track-s); text-transform: uppercase; color: var(--bap-text-3); }
+/* the bottom: a flat wash of the sport's colour behind the link and the key */
+.rv-actions {
+  align-self: stretch; margin: auto -20px 0; padding: 22px 20px calc(var(--app-bottom) + 14px);
+  position: sticky; bottom: 0; z-index: 1;   /* the key stays on screen when the reviews make it scroll */
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  background: color-mix(in srgb, var(--bap-accent) 9%, #000); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--bap-accent) 22%, transparent);
+  border-radius: 18px 18px 0 0;
+}
+/* (the last block before it keeps 36px off it when the screen is short) */
+.rv-line, .rv-join, .rv-cards { margin-bottom: 0; }
+.rv-wrap > :nth-last-child(2) { margin-bottom: 36px; }
+.rv-feedback {
+  align-self: center; min-height: 40px; padding: 0 14px; border: 0; background: none; cursor: pointer;
+  font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 500; color: var(--bap-text-3);
+}
+.rv-feedback u { text-underline-offset: 3px; color: var(--bap-text-2); }
+.rv-feedback:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rv-cta.rv-cta { border: 0; border-radius: 999px; background: #fff; color: #06120d; box-shadow: var(--bap-key); }
+@media (hover: hover) { .rv-cta.rv-cta:not(:disabled):hover { background: #fff; filter: brightness(.94); } }
 .cr-pick-trade { display: block; font-family: var(--ag-font); font-size: 12px; letter-spacing: 1px; color: #f5dc8a; }
 .cr-gamesw { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 12px; border: 1px solid var(--ag-line); border-radius: 10px; background: rgba(0,0,0,.25); color: inherit; text-align: left; cursor: pointer; }
 .cr-gamesw b { display: block; font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 1px; color: #fff; }

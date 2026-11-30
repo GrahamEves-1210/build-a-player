@@ -1,8 +1,11 @@
 // The patch notes (components/app/AppWhatsNew.jsx), newest first. A new update: add one at the top, with a new
 // `id`, and it opens once for every returning player; the date menu goes back through the older ones.
+// major: true on the big ones (a new sport or mode, a few times a year): in the app, the review screen
+// (components/app/AppReview.jsx, rules in lib/reviewAsk.js) follows when its What's New closes. What's New itself opens the same either way.
 // Only what's new against the live site. ratings: the Ratings tab (data/ratings-patch.js) belongs to that one
 const NOV_26 = {
   id: '2026-11-26',
+  major: true,
   date: 'NOV 26',
   fullDate: 'NOV 26, 2026',
   sections: [
