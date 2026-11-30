@@ -21,6 +21,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { motionReduced } from '../../lib/settings'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
+import { SectionHead } from '../ui/Bap'
 
 // The shop (app): coins buy avatars, name colors and effects, nameplates and
 // victory effects/sounds. BAP Pro includes the Pro Vault. Opened from Home (the
@@ -105,7 +106,7 @@ function VideoCoins() {
   return (
     <div className="sh-section">
       <button className={`sh-free sh-video${!can && walletOpen() ? ' is-claimed' : ''}`} onClick={watch} disabled={busy || waiting || none}>
-        <span className="sh-chest"><IconPlay size={24} /></span>
+        <span className="sh-chest"><IconPlay size={22} /></span>
         <span>
           <span className="sh-free-title">WATCH A SHORT AD</span>
           <span className="sh-free-sub">{none ? 'No video right now. Check back later.' : left > 0 || test ? `${AD_COINS} coins \u00b7 ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}</span>
@@ -144,7 +145,7 @@ function CoinPacks({ p }) {
   }
   return (
     <div className="sh-section">
-      <div className="sh-section-head"><span className="sh-section-title">BUY COINS</span><span className="sh-section-note">{PLAY_BILLING ? 'Paid through Google Play' : 'Secure checkout on build-a-player.com'}</span></div>
+      <SectionHead end={<small className="sh-sechead-note">{PLAY_BILLING ? 'GOOGLE PLAY' : 'SECURE CHECKOUT'}</small>}>Buy coins</SectionHead>
       <div className="cpk-grid">
         {COIN_PACKS.map((pack, i) => (
           <button key={pack.id} className={`cpk${pack.tag ? ' is-tagged' : ''}`} onClick={() => buyIt(pack)} disabled={!!busy}>
@@ -177,7 +178,7 @@ function DiscordCoins({ p }) {
   return (
     <div className="sh-section">
       <button className="sh-free sh-discord" onClick={act} disabled={busy}>
-        <span className="sh-chest"><IconDiscord size={26} /></span>
+        <span className="sh-chest"><IconDiscord size={24} /></span>
         <span>
           <span className="sh-free-title">JOIN THE DISCORD</span>
           <span className="sh-free-sub">{linked ? `You're in — claim your ${DISCORD_COINS} coins` : `Connect Discord, join the server, get ${DISCORD_COINS} coins`}</span>
@@ -221,7 +222,7 @@ function Boosts({ p, onNeedCoins }) {
   }
   return (
     <div className="sh-section">
-      <div className="sh-section-head"><span className="sh-section-title">BOOSTS</span><span className="sh-section-note">Used up as you play</span></div>
+      <SectionHead>Boosts</SectionHead>
       <div className="bst-list">
         {rows.map((r, i) => (
           <div key={r.k} className={`bst-row ag-pop${got === r.k ? ' is-got' : ''}`} style={{ '--d': `${i * 40}ms` }}>
@@ -472,41 +473,46 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
         </>
       ) : tab === 'featured' ? (
         <>
-          {!walletOpen() && (
-            <div className="sh-section">
-              <button className="sh-free sh-signin" onClick={signIn}>
-                <span className="sh-chest"><IconStar size={26} /></span>
-                <span>
-                  <span className="sh-free-title">SIGN IN TO EARN COINS</span>
-                  <span className="sh-free-sub">Coins and cards are saved to your account</span>
-                </span>
-                <span className="sh-free-go">SIGN IN</span>
-              </button>
+          <div className="sh-section sh-earn-wrap">
+            <SectionHead>Get coins</SectionHead>
+            <div className="sh-earn">
+              {!walletOpen() && (
+                <div className="sh-section">
+                  <button className="sh-free sh-signin" onClick={signIn}>
+                    <span className="sh-chest"><IconStar size={24} /></span>
+                    <span>
+                      <span className="sh-free-title">SIGN IN TO EARN COINS</span>
+                      <span className="sh-free-sub">Coins and cards are saved to your account</span>
+                    </span>
+                    <span className="sh-free-go">SIGN IN</span>
+                  </button>
+                </div>
+              )}
+              <div className="sh-section">
+                <button className={`sh-free${p.freeReady ? '' : ' is-claimed'}`} onClick={walletOpen() ? claim : signIn}>
+                  <span className="sh-chest"><IconGift size={24} /></span>
+                  <span>
+                    <span className="sh-free-title">DAILY DROP</span>
+                    <span className="sh-free-sub">{p.freeReady ? `${pro ? COINS.freePro : COINS.free} free coins today${pro ? ' (Pro doubles it)' : ''}` : `Next drop in ${fmtLeft(msToReset())}`}</span>
+                  </span>
+                  <span className="sh-free-go">{!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'}</span>
+                </button>
+              </div>
+              <DiscordCoins p={p} />
+              {/* the video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
+              {rewardedOn() && rewardedReady() && <VideoCoins />}
             </div>
-          )}
+          </div>
           <div className="sh-section ag-promos" style={{ marginTop: 0 }}>
             <PassStrip />
           </div>
-          <DiscordCoins p={p} />
           <div className="sh-section">
-            <button className={`sh-free${p.freeReady ? '' : ' is-claimed'}`} onClick={walletOpen() ? claim : signIn}>
-              <span className="sh-chest"><IconGift size={28} /></span>
-              <span>
-                <span className="sh-free-title">DAILY DROP</span>
-                <span className="sh-free-sub">{p.freeReady ? `${pro ? COINS.freePro : COINS.free} free coins today${pro ? ' (Pro doubles it)' : ''}` : `Next drop in ${fmtLeft(msToReset())}`}</span>
-              </span>
-              <span className="sh-free-go">{!walletOpen() ? 'SIGN IN' : p.freeReady ? 'CLAIM' : 'CLAIMED'}</span>
-            </button>
-          </div>
-          {/* the video offer under the daily drop too (owner 11-28), the same one the Coins tab has */}
-          {rewardedOn() && rewardedReady() && <VideoCoins />}
-          <div className="sh-section">
-            <div className="sh-section-head"><span className="sh-section-title">TODAY'S DEALS</span><span className="sh-section-note">30% off · new deals in {fmtLeft(msToReset())}</span></div>
+            <SectionHead end={<small className="sh-sechead-note">30% OFF · NEW IN {fmtLeft(msToReset()).toUpperCase()}</small>}>Today's deals</SectionHead>
             {grid(deals.map(d => itemById(d.id)).filter(Boolean), ' sh-grid--3')}
           </div>
           {reach.length > 0 && (
             <div className="sh-section">
-              <div className="sh-section-head"><span className="sh-section-title">WITHIN REACH</span><span className="sh-section-note">What your coins can buy now</span></div>
+              <SectionHead>Within reach</SectionHead>
               {grid(reach)}
             </div>
           )}
@@ -523,17 +529,17 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
             </div>
           </div>}
           <div className="sh-section">
-            <div className="sh-section-head"><span className="sh-section-title">EARNING COINS</span></div>
-            <div className="ag-card" style={{ padding: 12, fontFamily: 'var(--ag-body)', fontSize: 13, lineHeight: 1.6, color: 'var(--ag-text-2)' }}>
-              Every season pays {COINS.season}+ coins, more for wins, playoffs (+{COINS.playoffs}), titles (+{COINS.ring}) and awards (+{COINS.award}).
-              Missions, login streaks, new cards, Blacktop games, achievements and the Builder Pass pay too.
-              <button className="ag-chip" style={{ marginTop: 8, display: 'flex' }} onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button>
+            <SectionHead>Earning coins</SectionHead>
+            <div className="sh-earning">
+              <p>Every season pays {COINS.season}+ coins, more for wins, playoffs (+{COINS.playoffs}), titles (+{COINS.ring}) and awards (+{COINS.award}).
+              Missions, login streaks, new cards, Blacktop games, achievements and the Builder Pass pay too.</p>
+              <button className="ag-chip" onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button>
             </div>
           </div>
         </>
       ) : (
         <div className="sh-section">
-          <div className="sh-section-head"><span className="sh-section-title">{SLOTS.find(s => s.id === tab)?.label.toUpperCase()}</span><span className="sh-section-note">{BLURB[tab]}</span></div>
+          <SectionHead count={`${shown(tab).filter(i => owns(i.id)).length}/${shown(tab).length}`}>{SLOTS.find(s => s.id === tab)?.label}</SectionHead>
           <div className="sh-grid">
             {DEFAULTS[tab] === null && <DefaultCard slot={tab} equipped={!p.equip?.[tab]} onPick={() => pickDefault(tab)} name={name} />}
             {shown(tab).sort((a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup) - !!(b.ach || b.streak || b.cup)) || (a.rarity - b.rarity) || (a.price - b.price)).map((i, k) => (

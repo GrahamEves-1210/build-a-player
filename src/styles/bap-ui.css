@@ -44,6 +44,8 @@
   --bap-gap: 8px;           /* between sibling cards / tiles (Home's grid) */
   --bap-stack: 12px;        /* between blocks down a page (Home's column) */
   --bap-max: 980px;         /* a screen's content column on a computer (.ag-screen) */
+  --bap-page: 1200px;       /* a hub's column on a computer, gutters included: Home's (the dock's screens share it) */
+  --bap-read: 816px;        /* a reading page's column (patch notes), gutters included */
 
   /* ── shape ── */
   --bap-r-1: 5px;           /* blocks: panels, lists, segs, PLAY, tiles (Home --hm-r) */
