@@ -109,7 +109,9 @@ export function BucketKitLayer({ style, build, teamNick, jerseyNum, nameSize, na
   const jc = build?.clutch, sc = build?.speed
   if (!jc && !sc) return null
   const jk0 = jc ? bucketKit(jc.team, jc.teamColor, jc.teamColor2) : null
-  const sk0 = sc ? bucketKit(sc.team, sc.teamColor, sc.teamColor2) : null
+  // (the shorts match the jersey, as a real uniform does: the clutch chip's team; the speed chip's team only until
+  // the jersey is filled)
+  const sk0 = jk0 ?? (sc ? bucketKit(sc.team, sc.teamColor, sc.teamColor2) : null)
   const jk = jk0 && (style === 'b' ? boldOf(jk0) : jk0)
   const sk = sk0 && (style === 'b' ? boldOf(sk0) : sk0)
   const crew = jk?.neck === 'crew'
@@ -138,7 +140,7 @@ export function BucketKitLayer({ style, build, teamNick, jerseyNum, nameSize, na
           <Rings scale={k} uid={uid} name="nk" edge={crew ? E.neckCrew : E.neckV} rings={jk.collar} clip={jClip} region={R.top} />
         </>}
 
-        {sk && <>
+        {sc && sk && <>
           <g fill={GARMENT}>{SHORTS.map((d, i) => <path key={i} d={d} />)}</g>
           {sk.pin && <g clipPath={`url(#${sClip})`} opacity="0.85">
             {Array.from({ length: 22 }, (_, i) => <rect key={i} x={378 + i * PIN_STEP} y={270} width={0.9} height={240} fill={sk.pin} />)}
