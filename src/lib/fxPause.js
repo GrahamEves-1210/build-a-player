@@ -6,7 +6,7 @@
 // back into view or tapping it plays it again. The shop's item sheet, where you look at
 // an item, loops as long as it's open.
 // (entrances play once and stop on their own: not here)
-const SEL = '.nt, .avb, .ntag, .ip-reel, .ip-fx'
+const SEL = '.nt, .avb, .ntag, .ip-reel, .ip-fx, .ag-streak-flame, .ag-streak-track .ag-milestone'   // (the Daily streak's flame and ready tile glow, owner 11-30)
 const LOOP = '.sh-sheet'
 const REST_MS = 5000
 
