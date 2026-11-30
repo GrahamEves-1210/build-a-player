@@ -234,12 +234,129 @@ function folded(kit, n, tank, u) {
   return `<g transform="translate(100 106) scale(1.06) translate(-100 -106)">${out.join('')}</g>`
 }
 
+// ── 1b · DIE-CUT, refined (owner 11-29: "die cut has some potential if you improve it a little") ──────────────────
+// The current icon's own silhouette (lib/jerseyArt.js: the padded tee, the slim tank), flat, inside a white die-cut
+// border. The border is set per size: drawn at 60px or under (the slot card) it is thicker in the drawing so it
+// still reads as a clean 2-3px rim, and the fine detail goes; large, it is a thinner, sticker-like rim. A grey cut
+// edge and a hard grey offset shadow hold the white border on a white card.
+//   clean  straight, a thin rim, a soft grey edge and a short drop shadow, one flat shade on the far side panel
+//   bold   a heavier rim with the vinyl's thickness showing under it, an ink keyline round the cloth, the whole far
+//          side in one flat shade, a hard drop under the number, set at a slight, constant tilt
+const DC = {
+  tee: {
+    body: 'M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21L100 49Z',
+    sleeves: ['M43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C49 67 52 48 59 29Z', 'M157 33C170 39 178 49 184 63L191 95C181 101 170 104 159 105L151 89C151 67 148 48 141 29Z'],
+    seams: ['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89'],
+    cuffs: [[[9, 95], [41, 105]], [[159, 105], [191, 95]]],
+    // the far side: the side panel only (clean), or the sleeve and the side from the seam out (bold)
+    farPanel: 'M151 89C150 121 150 160 150 187L137 189C137 160 138 124 141 93Z',
+    farSide: 'M141 29C148 48 151 67 151 89L141 93C138 124 137 160 137 192H210V0H141Z',
+    nearPanel: 'M49 89C50 121 50 160 50 187L63 189C63 160 62 124 59 93Z',
+    nearSide: 'M59 29C52 48 49 67 49 89L59 93C62 124 63 160 63 192H-10V0H59Z',
+    panelSeams: ['M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
+    back: 'M79 21Q100 11 121 21L100 49Z', collar: 'M78 20L100 50L122 20', backCollar: 'M80 20Q100 12 120 20',
+    box: [9, 15, 191, 192], collarW: [6, 8],
+    num: [100, 122, 50, 84], small: [100, 126, 66, 100],
+  },
+  tank: {
+    body: 'M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14L100 52Z',
+    bodyRound: 'M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14Q100 46 82 14Z',
+    farPanel: 'M158 98C153 100 148 102 144 105L142 188L154 186Z',
+    farSide: 'M136 14C137 52 144 86 158 98L150 101L144 105L142 194H210V0H136Z',
+    nearPanel: 'M42 98C47 100 52 102 56 105L58 188L46 186Z',
+    nearSide: 'M64 14C63 52 56 86 42 98L50 101L56 105L58 194H-10V0H64Z',
+    panelSeams: ['M56 105L58 188', 'M144 105L142 188'],
+    back: 'M82 14Q100 6 118 14L100 52Z', backRound: 'M82 14Q100 6 118 14Q100 46 82 14Z',
+    collar: 'M81 13L100 53L119 13', collarRound: 'M81 13Q100 48 119 13', backCollar: 'M83 13Q100 7 117 13',
+    arms: ['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98'],
+    box: [42, 13, 158, 192], collarW: [5.5, 7.5],
+    num: [100, 120, 46, 74], small: [100, 124, 62, 92],
+  },
+}
+// per variant, the large drawing and the small one: border (each side), cut edge, the lip (vinyl thickness) and
+// the shadow's drop, all in drawing units (200 to the picture)
+const DCV = {
+  clean: { L: { b: 6, edge: 1.3, lip: 0, sh: [0, 5], shO: 0.16 }, S: { b: 10, edge: 2.4, lip: 0, sh: [0, 6], shO: 0.2 }, tilt: 0, ink: false, far: 'panel' },
+  bold: { L: { b: 8.5, edge: 1.2, lip: 4, sh: [3, 9], shO: 0.2 }, S: { b: 11.5, edge: 2, lip: 4.5, sh: [2, 9], shO: 0.22 }, tilt: -3, ink: true, far: 'side' },
+}
+// the tank drawn small is cut stockier (widened out from the middle), so at 40px it fills the slot the way the tee
+// does instead of standing in it as a sliver; the paths are widened, not the drawing, so the strokes stay even
+const widen = (d, f) => d.replace(/([MLCQHVZ])([^MLCQHVZ]*)/g, (m, c, a) => {
+  const v = a.match(/-?\d*\.?\d+/g)?.map(Number) ?? []
+  if (c === 'H') return 'H' + f1(100 + (v[0] - 100) * f)
+  if (c === 'V' || c === 'Z') return m
+  return c + v.map((x, i) => f1(i % 2 ? x : 100 + (x - 100) * f)).join(' ')
+})
+const WIDE = 1.3
+DC.tankS = Object.fromEntries(Object.entries(DC.tank).map(([k, v]) => [k,
+  typeof v === 'string' ? widen(v, WIDE) : Array.isArray(v) && typeof v[0] === 'string' ? v.map(d => widen(d, WIDE)) : v]))
+DC.tankS.box = [100 - 58 * WIDE, 13, 100 + 58 * WIDE, 192]
+DC.tankS.small = [100, 126, 70, 112]
+DC.tee.small = [100, 127, 70, 108]
+function dieCut(kit, n, tank, u, V) {
+  const round = tank && kit.neck === 'round'
+  const pale = lum(kit.body) > 0.6, dark = lum(kit.body) < 0.03
+  const o = numberOpts(kit)
+  const keyline = V.ink ? ink(kit.body) : pale ? shade(kit.body, 0.7) : shade(kit.body, 0.78)
+  const draw = (Z, small) => {
+    const S = tank ? (small ? DC.tankS : DC.tank) : DC.tee, bodyD = round ? S.bodyRound : S.body
+    const id = u + (small ? 's' : 'l')
+    const { b, edge, lip, sh, shO } = Z
+    const [x0, y0, x1, y1] = S.box
+    // fit the sticker (border, lip and shadow) in the picture, centred
+    const drop = Math.max(lip, sh[1])
+    const w = x1 - x0 + 2 * b + Math.abs(sh[0]), h = y1 - y0 + 2 * b + drop
+    const k = Math.min(198 / w, 198 / h)
+    const tx = 100 - k * ((x0 + x1) / 2 + sh[0] / 2), ty = 100 - k * ((y0 + y1) / 2 + drop / 2)
+    const cut = (sw, fill, extra = '') => `<path d="${bodyD}" fill="${fill}" stroke="${fill}" stroke-width="${f1(sw)}" stroke-linejoin="round"${extra}/>`
+    const out = [`<defs><clipPath id="${id}b"><path d="${bodyD}"/></clipPath>` + (tank ? '' : S.sleeves.map((sl, i) => `<clipPath id="${id}c${i}"><path d="${sl}"/></clipPath>`).join('')) + '</defs>', `<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${k.toFixed(4)})">`]
+    // the die-cut: its hard shadow, the vinyl's thickness under the rim (bold), the grey cut edge, the white rim
+    out.push(cut(2 * b, '#000', ` opacity="${shO}" transform="translate(${sh[0]} ${sh[1]})"`))
+    if (lip) out.push(cut(2 * b + 2 * edge, '#b9c2bd', ` transform="translate(0 ${lip})"`))
+    out.push(cut(2 * b + 2 * edge, lip ? '#c9d1cd' : '#d3d9d6'), cut(2 * b, '#ffffff'))
+    // the cloth, flat
+    out.push(`<path d="${bodyD}" fill="${kit.body}"/>`, `<g clip-path="url(#${id}b)">`)
+    if (!tank) S.sleeves.forEach((sl, i) => out.push(`<g clip-path="url(#${id}c${i})">${sleeveBands(kit, S.cuffs[i], small ? 1.25 : 1.05, small ? 5 : 5.5)}</g>`))
+    // the far side in one flat shade (a black kit is lit on the near side instead, so the shade still shows)
+    const side = V.far === 'side'
+    if (dark) out.push(`<path d="${side ? S.nearSide : S.nearPanel}" fill="#fff" opacity=".08"/>`)
+    else out.push(`<path d="${side ? S.farSide : S.farPanel}" fill="#000" opacity="${pale ? 0.06 : side ? 0.13 : 0.12}"/>`)
+    // the side piping and seams, large only
+    if (!small) {
+      if (tank) S.panelSeams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="2.4"/>`))
+      else if (V.ink) S.seams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${keyline}" stroke-width="2" opacity=".45"/>`))
+    }
+    // the number: the sewn twill, flat (bold: a hard drop under it)
+    if (n) {
+      const [cx, cy, nh, nw] = small ? S.small : S.num
+      out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: V.ink ? 0.22 : 0, id: u + (small ? 'ns' : 'nl') }))
+    }
+    if (tank) S.arms.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${small ? 8 : 5.5}"/>`))
+    out.push('</g>')
+    // the neck: the inside of the back, the back band, the collar
+    const cw = S.collarW[small ? 1 : 0], col = round ? S.collarRound : S.collar
+    out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#000000' : pale ? shade(kit.collar, 0.6) : shade(kit.body, 0.36)}"/>`,
+      small ? '' : `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.66)}" stroke-width="3.2" stroke-linecap="round"/>`,
+      V.ink ? `<path d="${col}" fill="none" stroke="${keyline}" stroke-width="${f1(cw + 3)}" stroke-linejoin="round"/>` : '',
+      `<path d="${col}" fill="none" stroke="${kit.collar}" stroke-width="${cw}" stroke-linejoin="round"/>`)
+    // the print's keyline where the cloth meets the rim (a white kit always gets one, so it holds off its own border)
+    const kw = V.ink ? (small ? 5 : 3.4) : pale ? (small ? 4.5 : 2.6) : small ? 0 : 1.6
+    if (kw) out.push(`<path d="${bodyD}" fill="none" stroke="${keyline}" stroke-width="${kw}" stroke-linejoin="round"${V.ink || pale ? '' : ' opacity=".7"'}/>`)
+    out.push('</g>')
+    return out.join('')
+  }
+  const body = `<g class="${u}L">${draw(V.L, false)}</g><g class="${u}S">${draw(V.S, true)}</g>`
+  return (V.tilt ? `<g transform="rotate(${V.tilt} 100 100)">${body}</g>` : body)
+}
+
 // ── Public ──────────────────────────────────────────────────────────────────────────────────────────────────────
-const DRAW = { sticker, pro, folded }
+const DRAW = { sticker, pro, folded, 'diecut-clean': (k, n, t, u) => dieCut(k, n, t, u, DCV.clean), 'diecut-bold': (k, n, t, u) => dieCut(k, n, t, u, DCV.bold) }
 export const JERSEY_STYLES = [
   { id: 'sticker', label: 'DIE-CUT' },
   { id: 'pro', label: 'PRO CUT' },
   { id: 'folded', label: 'FOLDED' },
+  { id: 'diecut-clean', label: 'DIE-CUT CLEAN' },
+  { id: 'diecut-bold', label: 'DIE-CUT BOLD' },
 ]
 let seq = 0
 // A player's jersey in one of the styles: { style, league: 'nfl'|'nba'|…, team, colors: [c1, c2], number, size }

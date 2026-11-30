@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Jersey die-cut</title>
+<!-- Dev-only: the current jersey icon vs the original DIE-CUT and its two refinements in lib/jerseyStyles.js
+     (diecut.mjs shoots it). http://localhost:5215/scripts/jersey-styles/diecut.html -->
+<style>
+  html, body { margin: 0; background: #0b0f0e; color: #e8efe9; font-family: system-ui, sans-serif; }
+  .sheet { display: inline-block; padding: 12px; }
+  .row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 10px; }
+  .slot { width: 132px; background: #fff; border-radius: 9px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  .slot .tag { background: #e3162d; color: #fff; font: 800 11px/1 system-ui, sans-serif; letter-spacing: .06em; text-align: center; padding: 6px 0 5px; }
+  .slot .body { display: flex; align-items: center; gap: 6px; padding: 6px 6px; }
+  .slot img { width: 40px; height: 40px; flex: 0 0 40px; }
+  .slot .nm { color: #e3162d; font: 800 13px/1.1 system-ui, sans-serif; text-transform: uppercase; }
+  .big { width: 300px; height: 300px; }
+  .cell { display: inline-block; vertical-align: top; }
+  .cell.stack { display: inline-flex; flex-direction: column; gap: 6px; padding: 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { jerseySvg as appJersey, svgUri } from '/src/lib/jerseyArt.js'
+import { jerseySvg as classicJersey } from '/src/lib/jerseyArtClassic.js'
+import { jerseyStyleSvg } from '/src/lib/jerseyStyles.js'
+import INDEX from '/src/data/jersey-index.json'
+
+const STYLES = ['current', 'sticker', 'diecut-clean', 'diecut-bold']
+const TEAMS = [['nfl', 'KC', 15, 'Mahomes', 'PRE-SNAP'], ['nfl', 'PIT', 8, 'Rodgers', 'PRE-SNAP'], ['nfl', 'DAL', 88, 'Lamb', 'ROUTES'],
+  ['nba', 'LAL', 23, 'James', 'SCORING'], ['nba', 'BOS', 0, 'Tatum', 'SCORING'], ['nba', 'SAS', 4, 'Fox', 'SCORING']]
+const STACKS = {
+  nfl: [['KC', 15, 'Mahomes', 'ARM'], ['PIT', 8, 'Rodgers', 'PRE-SNAP'], ['DAL', 88, 'Lamb', 'ACCURACY'], ['BUF', 17, 'Allen', 'MOBILITY'], ['GB', 12, 'Rodgers', 'POCKET']],
+  nba: [['LAL', 23, 'James', 'SCORING'], ['BOS', 0, 'Tatum', 'PLAYMAKING'], ['SAS', 4, 'Fox', 'DEFENSE'], ['GSW', 30, 'Curry', 'SHOOTING'], ['MIA', 22, 'Butler', 'ATHLETICISM']],
+}
+const img = (svg, cls) => `<img class="${cls}" src="${svgUri(svg)}">`
+const icon = (s, lg, t, n) => {
+  const colors = INDEX.teams[lg][t]
+  return s === 'current' ? classicJersey({ league: lg, team: t, colors, number: n, pos: 'QB' }) : jerseyStyleSvg({ style: s, league: lg, team: t, colors, number: n, size: 40 })
+}
+const slot = (s, lg, t, n, name, tag) => `<div class="slot"><div class="tag">${tag}</div><div class="body">${img(icon(s, lg, t, n), '')}<span class="nm">${name}</span></div></div>`
+let h = '<div class="sheet">'
+for (const [lg, t, n, name, tag] of TEAMS) {
+  const colors = INDEX.teams[lg][t]
+  for (const s of STYLES) {
+    const big = s === 'current' ? appJersey({ league: lg, team: t, colors, number: n, variant: 'bare', size: 300 }) : jerseyStyleSvg({ style: s, league: lg, team: t, colors, number: n, size: 300 })
+    h += `<div class="cell" data-id="${lg}-${t}" data-style="${s}" data-kind="slot">${slot(s, lg, t, n, name, tag)}</div>`
+    h += `<div class="cell" data-id="${lg}-${t}" data-style="${s}" data-kind="big">${img(big, 'big')}</div>`
+  }
+}
+for (const lg of ['nfl', 'nba']) for (const s of STYLES)
+  h += `<div class="cell stack" data-id="stack-${lg}" data-style="${s}" data-kind="stack">${STACKS[lg].map(([t, n, name, tag]) => slot(s, lg, t, n, name, tag)).join('')}</div>`
+document.getElementById('root').innerHTML = h + '</div>'
+</script>
+</body>
+</html>
