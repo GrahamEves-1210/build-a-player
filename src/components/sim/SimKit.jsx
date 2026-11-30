@@ -307,7 +307,7 @@ export function MilestoneList({ items, show = 3, title = 'Milestones' }) {
 // tieWord: what a tie is called (soccer's draw: D)
 export function WeekStrip({ games, revealed = games.length, total = games.length, per = 0, label = null, tieWord = 'T' }) {
   const long = total > 24
-  const cols = long ? (per || 41) : Math.ceil(total / 2)
+  const cols = long ? (per || 41) : total <= 8 ? total : Math.ceil(total / 2)
   return (
     <div className={cx('sk-weeks', long && 'is-long')} style={{ '--cols': cols }} aria-label={label ?? `${revealed} of ${total} games played`}>
       {Array.from({ length: total }, (_, i) => {
