@@ -24,6 +24,12 @@ export const TERM_MAP = [
   [/\b(?:UEFA )?Champions League\b/g, 'Continental Cup', CLEAN_ONLY],
   [/\b(?:UEFA )?CHAMPIONS LEAGUE\b/g, 'CONTINENTAL CUP', CLEAN_ONLY],
   [/\b(?:UEFA )?Europa League\b/g, 'Continental Trophy', CLEAN_ONLY],
+  [/\b(?:UEFA )?(?:Europa )?Conference League\b/g, 'Continental Shield', CLEAN_ONLY],
+  [/\b(?:UEFA )?(?:EUROPA )?CONFERENCE LEAGUE\b/g, 'CONTINENTAL SHIELD', CLEAN_ONLY],
+  // UEFA's abbreviations (owner 11-30: the clean build names no competition's marks)
+  [/\bUECL\b/g, 'CS', CLEAN_ONLY],
+  [/\bUCL\b/g, 'CC', CLEAN_ONLY],
+  [/\bUEL\b/g, 'CT', CLEAN_ONLY],
   [/\b(?:UEFA )?EUROPA LEAGUE\b/g, 'CONTINENTAL TROPHY', CLEAN_ONLY],
   [/\bBallon d['’]Ors?\b/g, m => (m.endsWith('s') ? 'Player of the Year awards' : 'Player of the Year'), CLEAN_ONLY],
   [/\bBALLON D['’]ORS?\b/g, m => (m.endsWith('S') ? 'POY AWARDS' : 'PLAYER OF THE YEAR'), CLEAN_ONLY],
@@ -57,6 +63,11 @@ export const TERM_MAP = [
   // ("State Farm Stadium, Glendale, Ariz." → "Glendale, Ariz.")
   [/\b(Orange|Sugar|Fiesta|Cotton|Peach|Citrus|ReliaQuest|Pop-Tarts|Duke['’]s Mayo|Xbox|GameAbove Sports|68 Ventures|Famous Idaho Potato|Pinstripe|Fenway) Bowl\b/g, (m, b) => BOWL_CITY[b.replace('’', "'")] + ' Bowl', CLEAN_ONLY],
   [/\b(?:State Farm Stadium|AT&T Stadium|Mercedes-Benz Stadium|Hard Rock Stadium|Caesars Superdome|Allegiant Stadium), /g, '', CLEAN_ONLY],
+  // (the college arenas the rule below can't read: odd names, a city or state inside)
+  [/(?:The Sandy and John Black Pavilion at Ole Miss|Memorial Gymnasium \(TN\)|The Barn by Blue Cross and Blue Shield of Minnesota|KFC Yum! Center|Moody Coliseum \(Dallas\)|CHI Health Center Omaha|Arena\-Auditorium|Michael J\. Hagan ['’]85 Arena|Credit Union 1 Arena), /g, '', CLEAN_ONLY],
+  // every named stadium or arena (sponsors' names: SoFi, Ford, Gainbridge, T-Mobile...; owner 11-30) leaves its city:
+  // "SoFi Stadium · Inglewood, Calif." → "Inglewood, Calif.", "Ford Field, Detroit" → "Detroit"
+  [/\b(?:(?:[A-Z][\w&'’.-]*|&)\s){1,5}(?:Stadium|Arena(?:-Auditorium)?|Center|Centre|Field|Fieldhouse|Garden|Superdome|Dome|Coliseum|Pavilion|Forum|Pit|Spectrum|Hall|Gymnasium|Gym)(?:, | · )|\bFedExForum(?:, | · )(?=[A-Z])/g, '', CLEAN_ONLY],
   // the conferences by their abbreviations only (owner 11-25), the full name first
   [/\b(?:the )?Southeastern Conference\b/gi, 'SEC', CLEAN_ONLY],
   [/\b(?:the )?Atlantic Coast Conference\b/gi, 'ACC', CLEAN_ONLY],
