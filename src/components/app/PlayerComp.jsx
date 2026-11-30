@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { noPhotoName } from '../../lib/noPhoto'
+import { noPhoto, noPhotoName } from '../../lib/noPhoto'
+import { APP_ART } from '../../lib/platform'
 import { compsFor, POS_ATTR } from '../../lib/career'
 import { valToGrade, nflHeadshot } from '../../utils/simulation'
 import { spectrumColor } from '../../lib/gradeColors'
@@ -22,7 +23,9 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   const top = comps[0]
   if (!top) return null
   // (in the app a man with no photo wears his jersey, by name: lib/noPhoto.js)
-  const topPic = photoSrc(top.photo) ?? (c.sport === 'bucket' || c.sport === 'nfl' ? noPhotoName(top.name, c.sport === 'bucket' ? 'nba' : 'nfl', top.team) : null)
+  // (the app draws the jersey of the version he's compared to: 2010-14 LeBron is Miami's 6, not the photo's team today)
+  const lg = c.sport === 'bucket' ? 'nba' : 'nfl'
+  const topPic = (APP_ART && top.number != null && (c.sport === 'bucket' || c.sport === 'nfl') ? noPhoto({ name: top.name, team: top.team, number: top.number }, lg) : null) ?? photoSrc(top.photo) ?? (c.sport === 'bucket' || c.sport === 'nfl' ? noPhotoName(top.name, c.sport === 'bucket' ? 'nba' : 'nfl', top.team) : null)
   const era = x => (x.era === 'current' ? `TODAY · ${x.team}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
   const mine = col ?? lastName(who).toUpperCase()
   const his = lastName(top.name).toUpperCase()

@@ -3772,7 +3772,9 @@ export function specialtyNote(c) {
   const id = sportOf(c).id ?? 'nfl', one = sp.traits.length === 1
   const names = andList(sp.traits.map(t => lowLabel(traitName(c, t))))
   const trains = sp.traits.some(t => trainWindow({ ...c, age: 0 }, t)), fades = sp.traits.some(t => fadeOf(id, c.pos, t))
-  const v = (s, p) => (one ? s : p)
+  // (one trait whose name is a plural noun reads as one: "his handles are", "his hands are", not "his handles is")
+  const pluralNoun = one && /^(handles|hands|legs|routes|reads|feet|moves|instincts)$/.test(names)
+  const v = (s, p) => (one && !pluralNoun ? s : p)
   const how = trains && fades ? `${v('It trains', 'They train')} two years longer than the rest of his game and ${v('starts', 'start')} to slip about two years later, and more slowly.`
     : trains ? `${v('It', 'They')} can be trained two years longer than the rest of his game.`
       : `${v('It starts', 'They start')} to slip about two years later than the rest of his game, and more slowly.`
@@ -4642,7 +4644,7 @@ export function compsFor(c, n = 5, prime = false) {
     if (!k || k + none < c.types.length - 1) return
     const dist = d / k
     const prev = best.get(p.name)
-    if (!prev || dist < prev.dist || (dist === prev.dist && era === 'current' && prev.era !== 'current')) best.set(p.name, { name: p.name, team: p.team, years: p.years ?? null, era, dist, attrs: p.attrs, photo: p.headshot ? nflHeadshot(p.headshot) : S.photo(p.name) })
+    if (!prev || dist < prev.dist || (dist === prev.dist && era === 'current' && prev.era !== 'current')) best.set(p.name, { name: p.name, team: p.team, number: p.number ?? null, years: p.years ?? null, era, dist, attrs: p.attrs, photo: p.headshot ? nflHeadshot(p.headshot) : S.photo(p.name) })
   }
   // (soccer: a man in both pools is shown at his club, not his country: Saibari 'TODAY · MAR' read as Marseille)
   for (const p of (S.x?.compPool ?? S.pool[c.pos]) ?? []) consider(p, 'current')
