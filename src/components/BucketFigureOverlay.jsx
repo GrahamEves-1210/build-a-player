@@ -371,7 +371,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
       {/* Neck and armhole trim: the team-colour band edged in the second colour, the way a real NBA jersey's
           binding is piped (the piping is a stroke clipped to the band, so only its inner edge shows). Inside the V,
           the back of the collar in the band's colour, a shade darker, over the head art's own dark collar */}
-      {!kit && has('clutch') && tc('clutch') !== 'transparent' && (
+      {has('clutch') && tc('clutch') !== 'transparent' && (
         <svg
           viewBox={overlayViewBox}
           preserveAspectRatio="xMidYMid meet"
@@ -385,7 +385,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
           <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
             strokeLinejoin="round" clipPath="url(#bk-backcollar-clip)" />
           {has('speed') && <path d={SHORTS_SLIT} fill={SHORTS_FOLD} stroke={SHORTS_FOLD} strokeWidth="1.6" strokeLinejoin="round" />}
-          {tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
+          {!kit && tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
             <path key={i} d={d} fill="none" stroke={tc2('clutch')} strokeWidth="3" strokeLinejoin="round"
               clipPath={`url(#bk-trim-clip-${i})`} style={{ opacity: 0.85 }} />
           ))}
