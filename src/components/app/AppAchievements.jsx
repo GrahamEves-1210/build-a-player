@@ -64,7 +64,6 @@ export default function AppAchievements({ onClose }) {
           <span className="ach-claimall-go">{p.signedIn ? 'CLAIM ALL' : 'SIGN IN'}</span>
         </button>
       )}
-      <div className="ach-groups">
       {ACH_GROUPS.map(g => (
         <div key={g} className="ach-group">
           <div className="ach-group-title">{g.toUpperCase()}</div>
@@ -90,7 +89,6 @@ export default function AppAchievements({ onClose }) {
           })}
         </div>
       ))}
-      </div>
     </div>
   )
 }
