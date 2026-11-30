@@ -25,6 +25,7 @@ import { RollingNumber } from './MotionText'
 import { motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import BlacktopSheet from './BlacktopSheet'
+import BlacktopRecent from './BlacktopRecent'
 import './blacktop-theme.css'
 import './blacktop-lobby.css'
 import { spectrumColor } from '../../lib/gradeColors'
@@ -184,6 +185,7 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
             {mode.key === '1v1' && <OneOnOneOptions onPickup={go ? undefined : onPickup} onFriend={onFriend} onJoinCode={onJoinCode} />}
           </div>
           <div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div>
+          <BlacktopRecent />
         </div>
         <div className="btl-hub-side">
           <LiveGames live={live} onWatch={onWatch} />

@@ -25,7 +25,11 @@ import { BUCKET_ATTR } from '../../data/nba-attrs'
 import { GUARD_KEYS, BIG_KEYS, LEVELS, RULES, MODES, MODE_KEYS, modeKey } from '../../lib/btlive/index.js'
 import { createEngine } from './engine'
 import { openNet, netFromUrl } from './net'
+import { BtBox } from './BtBox'
+import { saveBtGame } from '../../lib/btHistory'
 import './btlive.css'
+
+export { BtBox }
 
 // the practice builds: real players' ratings, a spread of games to try (a shooter, a slasher, a stopper, bigs)
 // (more players, owner 11-26: a name the pool doesn't have is just left out)
@@ -278,36 +282,6 @@ function Online({ cfg, q, mine, pools, mode, name, stick }) {
   return <Game key={setup.seed} setup={setup} name={name} link={link.current} again={again} onMenu={() => { window.location.href = '/bucket?btlive=1' }} onRematch={() => { link.current?.net.send({ t: 'again' }); setAgain(a => a ?? { have: 1, need: 0 }) }} />
 }
 
-// ── the box score: every man's line, from the referee's own count (sim.js s.stats; online it comes with the
-// snapshots, proto.js). The Blacktop final's box (AppBlacktop .btg-box): a side's name on its colour, a row a man.
-// 2v2: a block a side, with assists; 1v1 and King of the Hill: one block, each man on his side's colour. FG counts
-// the ones and the twos; 2PT the shots from behind the arc. order: the sides top to bottom
-const BOX_COLS = [['PTS', x => <b>{x.pts}</b>], ['FG', x => `${x.fgm}-${x.fga}`], ['2PT', x => `${x.tpm}-${x.tpa}`], ['AST', x => x.ast, true],
-  ['REB', x => x.reb], ['STL', x => x.stl], ['BLK', x => x.blk], ['TO', x => x.tov]]
-export function BtBox({ setup, stats, order = null, title = 'BOX SCORE' }) {
-  const koth = setup.mode === 'koth', team = setup.size > 1 && !koth
-  const cols = BOX_COLS.filter(c => team || !c[2])
-  const men = setup.teams.flatMap((list, t) => list.map(() => t)).map((t, i) => ({ i, t, x: stats?.[i] }))
-  const sides = order ?? setup.teams.map((_, t) => t)
-  const blocks = team ? sides.map(t => ({ key: t, head: setup.names[t], t, rows: men.filter(m => m.t === t) }))
-    : [{ key: 'all', head: title, t: null, rows: sides.flatMap(t => men.filter(m => m.t === t)) }]
-  return (
-    <div className="btlv-box-wrap" style={{ '--n': cols.length }}>
-      {blocks.map(B => (
-        <div key={B.key} className={`btlv-box${B.t != null ? ` btlv-t${B.t}` : ' is-all'}`} role="table" aria-label={B.head}>
-          <div className="btlv-box-head" role="row"><span>{B.head}</span>{cols.map(([k]) => <span key={k}>{k}</span>)}</div>
-          {B.rows.map(m => (
-            <div key={m.i} className={`btlv-box-row btlv-t${m.t}${m.i === setup.me ? ' is-me' : ''}`} role="row">
-              <span className="btlv-box-name"><span>{setup.looks[m.i]?.label || 'Guest'}</span></span>
-              {cols.map(([k, f]) => <span key={k}>{m.x ? f(m.x) : '-'}</span>)}
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
 // (exported: King of the Hill online plays in it too, KothOnline.jsx; onFinal hears the final as it comes)
 export function Game({ setup, name, onMenu, onRematch, link = null, again = null, onFinal = null }) {
   const court = useCourt()
@@ -321,6 +295,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
   // it keeps up with the referee's count
   const [box, setBox] = useState(null)           // null: shut; else { stats } (stats null: not sent yet, online)
   const engRef = useRef(null)
+  const saved = useRef(false)      // the final goes on his RECENT GAMES once (lib/btHistory.js)
   const read = eng => ({ stats: eng?.box() ?? null, score: eng ? [...eng.state.score] : null })
   const caps = useMemo(() => !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches, [])
   useEffect(() => {
@@ -331,7 +306,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
         steal: r.stl, net: r.net, btn: { a: r.a, b: r.b }, lab: { a: r.la, b: r.lb, sa: r.sa },
         keys: { pass: r.kpass, passRow: r.kpassRow, shoot: r.kshoot, shootRow: r.kshootRow, shootSub: r.ksub, title: r.ktitle, box: r.kbox, stealRow: r.kstealRow, spinRow: r.kspinRow,
           arrows: ARROWS.map((_, i) => r[`ka${i}`]), subs: ARROWS.map((_, i) => r[`ks${i}`]), rows: ARROWS.map((_, i) => r[`kr${i}`]) } },
-      on: { final: res => { onFinal?.(res); setTimeout(() => { setAsk(false); setFinal(res) }, 900) } },
+      on: { final: res => { if (!saved.current) { saved.current = true; saveBtGame(setup, res) } onFinal?.(res); setTimeout(() => { setAsk(false); setFinal(res) }, 900) } },
     })
     link?.attach(eng)
     engRef.current = eng
