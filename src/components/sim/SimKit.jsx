@@ -304,7 +304,8 @@ export function MilestoneList({ items, show = 3, title = 'Milestones' }) {
 
 // The season as a strip: a cell a game. Short seasons (17 weeks) number every cell; long ones (82) are thin bars
 // that fill in rows of `per`. games: [{ won, wk|g }] · revealed: how many have been played · total
-export function WeekStrip({ games, revealed = games.length, total = games.length, per = 0, label = null }) {
+// tieWord: what a tie is called (soccer's draw: D)
+export function WeekStrip({ games, revealed = games.length, total = games.length, per = 0, label = null, tieWord = 'T' }) {
   const long = total > 24
   const cols = long ? (per || 41) : Math.ceil(total / 2)
   return (
@@ -313,7 +314,7 @@ export function WeekStrip({ games, revealed = games.length, total = games.length
         const g = games[i], on = g && i < revealed
         return (
           <span key={i} className={cx('sk-wk', on && (g.won ? 'is-w' : g.tie ? 'is-t' : 'is-l'), on && i === revealed - 1 && 'is-now')}>
-            {!long && <><small>{g?.wk ?? i + 1}</small><b>{on ? (g.won ? 'W' : g.tie ? 'T' : 'L') : ''}</b></>}
+            {!long && <><small>{g?.wk ?? i + 1}</small><b>{on ? (g.won ? 'W' : g.tie ? tieWord : 'L') : ''}</b></>}
           </span>
         )
       })}
@@ -697,15 +698,16 @@ export function GoatTicker({ rank, avatar, name, sub, onSkip }) {
   )
 }
 // his place: the number huge (gold once he's on the list), his figure beside it. rank null: missed the cut (his OVR)
-export function GoatReveal({ rank, name, ovr, figure = null, n }) {
+// kicker / line: the words over and under the number (the Ballon d'Or's), miss: the big line when he isn't on the list
+export function GoatReveal({ rank, name, ovr, figure = null, n, kicker = null, line = null, miss = null }) {
   const on = rank != null
   return (
     <div className={cx('bap-panel bap-panel--raised sk-goat-reveal', on ? 'is-in' : 'is-out')}>
       <span className="sk-goat-ghost" aria-hidden="true">{on ? `#${rank}` : 'NR'}</span>
       <div className="sk-goat-reveal-txt">
-        <span className="bap-eyebrow">{on ? <>{name} is ranked</> : 'Missed the cut'}</span>
-        <span className="sk-goat-big">{on ? `#${rank}` : <><small>OVR</small>{ovr}</>}</span>
-        <span className="sk-goat-sub">{on ? `In the all-time top ${n}` : `Outside the all-time top ${n}`}</span>
+        <span className="bap-eyebrow">{kicker ?? (on ? <>{name} is ranked</> : 'Missed the cut')}</span>
+        <span className="sk-goat-big">{on ? `#${rank}` : miss ?? <><small>OVR</small>{ovr}</>}</span>
+        <span className="sk-goat-sub">{line ?? (on ? `In the all-time top ${n}` : `Outside the all-time top ${n}`)}</span>
       </div>
       {figure && <div className="sk-goat-fig" aria-hidden="true">{figure}</div>}
     </div>
