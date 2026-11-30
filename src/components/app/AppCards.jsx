@@ -1,4 +1,3 @@
-import { SectionHead } from '../ui/Bap'
 import { useEffect, useMemo, useState } from 'react'
 import { noPhoto } from '../../lib/noPhoto'
 import { XpIco } from './GainIcons'
@@ -345,7 +344,7 @@ export default function AppCards({ sport: startSport, onClose }) {
 
         {data && !openSet && recent.length > 0 && (
           <section className="ag-pop" style={{ '--d': '40ms' }}>
-            <div className="ag-row-head"><SectionHead>Recent pulls</SectionHead></div>
+            <div className="ag-row-head"><span className="ag-eyebrow">RECENT PULLS</span></div>
             <div className="ag-recent">
               {recent.map((c, i) => <Card key={c.key} c={c} data={data[c.sport]} i={i} small />)}
             </div>

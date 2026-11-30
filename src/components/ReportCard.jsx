@@ -223,7 +223,7 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
           </svg>
         </button>
 
-        <div className="share-modal-title">Share the Build</div>
+        <div className="share-modal-title">Share Your Build</div>
 
         {/* Card preview, auto-generated (both sports) */}
         {(
