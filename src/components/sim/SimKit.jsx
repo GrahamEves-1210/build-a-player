@@ -56,10 +56,13 @@ export function SimFrame({ sport = 'nfl', team = null, stage, children, classNam
 // words (START · SEASON · PLAYOFFS · LEGACY · REPORT), the one he's on lit in the sport's colour.
 //   grades: [['OFF', 'B+'], ['DEF', 'A-']] · tag: a chip by the name (ALL-TIME) · onBack: a square back key · end: a key at
 //   the right of the bar · below: a row under the bar (basketball's starting five)
-export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null, onBack = null, end = null, below = null }) {
+//   eyebrow / name: the line over the name and the name itself, when the team's name doesn't split into a city and a
+//   nickname (a school: the conference and the poll over Alabama; a club: the competition over Real Madrid)
+//   logoFallback: the logo to try when the first one doesn't load
+export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null, onBack = null, end = null, below = null, eyebrow = null, name = null, logoFallback = null }) {
   const words = (team?.name ?? '').split(' ')
-  const nick = words.length > 1 ? words.slice(-1)[0] : team?.name ?? ''
-  const city = words.length > 1 ? words.slice(0, -1).join(' ') : ''
+  const nick = name ?? (words.length > 1 ? words.slice(-1)[0] : team?.name ?? '')
+  const city = eyebrow ?? (words.length > 1 ? words.slice(0, -1).join(' ') : '')
   const stepRef = useRef(null)
   // (a phone that can't show every stage keeps the one he's on in view)
   useEffect(() => { const el = stepRef.current?.querySelector('.is-on'); el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [at])
@@ -67,10 +70,12 @@ export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null,
     <header className="sk-head">
       <div className="sk-head-bar">
         {onBack && <button type="button" className="bap-iconbtn sk-head-back" onClick={onBack} aria-label="Back">{Ico.back}</button>}
-        {logo && <img className="sk-head-logo" src={logo} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden' }} />}
+        {logo && (typeof logo === 'string'
+          ? <img className="sk-head-logo" src={logo} alt="" draggable={false} onError={e => { if (logoFallback && !e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = logoFallback } else e.currentTarget.style.visibility = 'hidden' }} />
+          : <span className="sk-head-logo">{logo}</span>)}
         <div className="sk-head-id">
           <span className="bap-eyebrow">{city}{tag ? <b className="sk-head-tag">{tag}</b> : null}</span>
-          <h1 className="sk-head-name">{nick}</h1>
+          <h1 className={cx('sk-head-name', name && String(name).length > 14 && 'is-long')}>{nick}</h1>
         </div>
         {grades.length > 0 && (
           <div className="sk-head-grades">
@@ -90,11 +95,32 @@ export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null,
 }
 
 // The main column and the side rail. A computer: two columns, the rail sticky. A phone: the rail under the main.
+// The rail is sticky, but never taller than the room: a rail longer than the window (the scoring plays, the standings,
+// the leaders) used to pin at the top with its lower part out of reach, so the wheel over it seemed to do nothing
+// (owner 11-30). It now sticks by its bottom edge: it scrolls with the page until its end is in view, then holds.
 export function SimGrid({ rail = null, children, className = '' }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const fit = () => {
+      const railH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--web-rail')) || 0
+      // (the room is the page scroller's own box, down to the website's ad rail)
+      const box = (el.closest('.simp-page') ?? document.documentElement).getBoundingClientRect()
+      const room = Math.min(box.bottom, window.innerHeight - railH) - Math.max(0, box.top) - 14
+      const top = el.offsetHeight + 14 > room ? Math.round(room - el.offsetHeight) : 14
+      el.style.setProperty('--rail-top', `${top}px`)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    window.addEventListener('resize', fit)
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit) }
+  }, [!!rail]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={cx('sk-grid', !rail && 'sk-grid--solo', className)}>
       <div className="sk-main">{children}</div>
-      {rail && <aside className="sk-rail">{rail}</aside>}
+      {rail && <aside className="sk-rail" ref={ref}>{rail}</aside>}
     </div>
   )
 }
@@ -188,14 +214,21 @@ export function DepthList({ title, rows }) {
 
 // ═══ THE SEASON ═══════════════════════════════════════════════════════════════════════════════════════════════
 // The record, big, and what it means under it. t: ties / draws (soccer)
-export function RecordHero({ w, l, t = null, label = 'Record', sub = null, tone = null, children }) {
+// draws: soccer's record, won–drawn–lost
+export function RecordHero({ w, l, t = null, draws = null, label = 'Record', sub = null, tone = null, children }) {
   return (
     <div className="sk-record">
       <div className="sk-record-main">
         <span className="bap-eyebrow">{label}</span>
+        {draws != null ? (
+          <span className="sk-record-num" aria-label={`${w} won, ${draws} drawn, ${l} lost`}>
+            <b>{w}</b><i>–</i><b className="is-d">{draws}</b><i>–</i><b className="is-l">{l}</b>
+          </span>
+        ) : (
         <span className="sk-record-num" aria-label={`${w} wins, ${l} losses`}>
           <b>{w}</b><i>–</i><b className="is-l">{l}</b>{t != null ? <><i>–</i><b className="is-l">{t}</b></> : null}
         </span>
+        )}
         {sub && <span className={cx('sk-record-sub', tone && `is-${tone}`)}>{sub}</span>}
       </div>
       {children && <div className="sk-record-side">{children}</div>}
@@ -291,10 +324,10 @@ export function WeekStrip({ games, revealed = games.length, total = games.length
 // The schedule: a row a game (week, the opponent's logo and name, the result and score, his line under). Games
 // still to come wait as plain rows. rows: [{ key, when, logo, opp, vs ('vs' | '@'), result ('W' | 'L' | null), score,
 // line, tag }] · onRow: a tap on a played game
-export function GameList({ rows, title = null, count = null, onRow = null }) {
+export function GameList({ rows, title = null, count = null, onRow = null, end = null }) {
   return (
     <section className="sk-sec">
-      {title && <SectionHead small count={count}>{title}</SectionHead>}
+      {title && <SectionHead small count={count} end={end}>{title}</SectionHead>}
       <div className="bap-list sk-games">
         {rows.map(r => {
           const El = onRow && r.result ? 'button' : 'div'

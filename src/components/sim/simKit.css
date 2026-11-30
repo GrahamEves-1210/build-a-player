@@ -55,6 +55,10 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-grade b { font-family: var(--bap-display); font-weight: 400; font-size: 22px; line-height: 1; color: var(--bap-text-1); }
 .sk-head-end { flex: none; display: flex; align-items: center; gap: 8px; }
 .sk-head-back { width: 40px; height: 40px; }
+span.sk-head-logo { display: grid; place-items: center; }
+span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
+.sk-head-name.is-long { font-size: 26px; }
+@media (min-width: 1024px) { .sk-head-name.is-long { font-size: 36px; } }
 
 .sk-steps {
   display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; min-width: 0;
@@ -96,7 +100,7 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
   .sk-head-bar { gap: 16px; }
   .sk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
   .sk-grid--solo { grid-template-columns: minmax(0, 1fr); max-width: 860px; width: 100%; margin: 0 auto; }
-  .sk-rail { position: sticky; top: 14px; }
+  .sk-rail { position: sticky; top: var(--rail-top, 14px); }
   .sk-main, .sk-rail { gap: 18px; }
 }
 
@@ -173,6 +177,7 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 .sk-record-num { display: flex; align-items: baseline; font-family: var(--bap-display); font-weight: 400; font-size: 84px; line-height: .86; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .sk-record-num b { font-weight: 400; color: var(--bap-text-1); }
 .sk-record-num b.is-l { color: var(--bap-text-3); }
+.sk-record-num b.is-d { color: var(--bap-text-2); }
 .sk-record-num i { font-style: normal; margin: 0 .08em; color: var(--bap-text-4); font-size: .8em; }
 .sk-record-sub { font-family: var(--bap-label); font-size: 18px; letter-spacing: 2px; line-height: 1; text-transform: uppercase; color: var(--bap-text-2); }
 .sk-record-sub.is-w { color: var(--bap-accent-ink); }

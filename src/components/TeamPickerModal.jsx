@@ -283,7 +283,7 @@ function PickedTeam({ team, logo = null }) {
   return (
     <div className="sk-pick-result" style={{ '--team': team.color, '--team-on': ink }}>
       <img src={logo ?? team.logo} alt="" />
-      <span className="sk-pick-result-txt"><small>Your team</small><b>{team.name}</b></span>
+      <span className="sk-pick-result-txt"><small>The team</small><b>{team.name}</b></span>
     </div>
   )
 }
