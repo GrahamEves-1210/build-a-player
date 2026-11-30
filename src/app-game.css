@@ -6099,9 +6099,16 @@ html:is(.is-app, .app-look) .sc-budget-label { font-family: var(--ag-display); f
 html:is(.is-app, .app-look) .sc-budget-track { border-radius: 0; height: 5px; }
 
 html:is(.is-app, .app-look) .dc-screen { --dc-a: #e0303d; background: #070b0a !important; }
-html:is(.is-app, .app-look) .dc-title { font-size: 34px !important; color: #fff !important; }
+/* the header (design wave 2): the system's title bar. Back key, the eyebrow over the title on the left, the flame key at the right */
+html:is(.is-app, .app-look) .dc-screen { background: var(--bap-bg) !important; }
+html:is(.is-app, .app-look) .dc-title-block { position: static; flex: 1; min-width: 0; align-items: flex-start; gap: 7px; }
+html:is(.is-app, .app-look) .dc-eyebrow { font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: 2.4px; line-height: 1; color: var(--bap-text-3); }
+html:is(.is-app, .app-look) .dc-title { font-family: var(--bap-display) !important; font-weight: 400 !important; font-size: var(--bap-d-1) !important; letter-spacing: .5px !important; line-height: .95 !important; color: #fff !important; }
 html:is(.is-app, .app-look) .dc-back-btn,
-html:is(.is-app, .app-look) .dc-lb-btn { border-radius: 5px !important; border-color: rgba(255,255,255,.16) !important; background: #111816 !important; }
+html:is(.is-app, .app-look) .dc-lb-btn { width: 44px !important; height: 44px !important; border: 0 !important; border-radius: var(--bap-r-1) !important; background: var(--bap-s2) !important; box-shadow: inset 0 0 0 1px var(--bap-hair) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:is(.is-app, .app-look) :is(.dc-back-btn, .dc-lb-btn) svg { width: 20px; height: 20px; }
+.dc-eyebrow { display: none; }
+html:is(.is-app, .app-look) .dc-eyebrow { display: block; }
 /* streak and best: a plain strip */
 html:is(.is-app, .app-look) .dc-streak-bar { border-radius: 5px !important; border-color: rgba(255,255,255,.12) !important; background: #111816 !important; }
 html:is(.is-app, .app-look) .dc-streak-label { font-size: 14px !important; letter-spacing: 1.5px !important; color: rgba(255,255,255,.75); }
@@ -6110,7 +6117,7 @@ html:is(.is-app, .app-look) .dc-streak-val { font-size: 34px !important; color: 
 html:is(.is-app, .app-look) .dc-sort-by { font-size: 15px !important; letter-spacing: 1.5px !important; color: rgba(255,255,255,.75); }
 html:is(.is-app, .app-look) .dc-sort-val { border: 0 !important; border-radius: 5px !important; background: var(--dc-a) !important; color: #fff; font-size: 26px; letter-spacing: .5px; }
 html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { color: #fff !important; }   /* its stat colour fought the red */
-html:is(.is-app, .app-look) .dc-sort-val.dc-sort-val--empty { background: #111816 !important; }   /* before the round: nothing to show yet */
+html:is(.is-app, .app-look) .dc-sort-val.dc-sort-val--empty { background: var(--bap-s1) !important; box-shadow: inset 0 0 0 1px var(--bap-hair); color: var(--bap-text-3) !important; font-family: var(--bap-label); font-size: 19px; letter-spacing: 2.4px; }   /* before the round: what starts it */
 html:is(.is-app, .app-look) .dc-instruction { font-family: var(--ag-body) !important; font-size: 13px !important; font-weight: 600; letter-spacing: 0 !important; color: rgba(255,255,255,.75); }
 /* the three cards: flat, ranked in the home card's gold, silver and bronze */
 html:is(.is-app, .app-look) .dc-card { border-radius: 5px !important; border-color: rgba(255,255,255,.12) !important; background: #111816 !important; border-left: 4px solid var(--dc-rank, #f7cf55) !important; transition: opacity .22s ease, transform .22s ease, border-color .15s, background-color .15s; }
@@ -6374,7 +6381,7 @@ html.app-look:not(.is-app):not(.ads-hidden) { --mg-rail: 72px; --mg-rail-gap: 16
 html.mg-live #root { visibility: hidden; }
 
 /* Practice (MiniGameLab.jsx) */
-.pr-wrap { padding: 0 var(--bap-gut); }   /* (the reading column: .ag-screen--read)
+.pr-wrap { padding: 0 var(--bap-gut); }   /* (the reading column: .ag-screen--read) */
 .pr-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 10px 0 14px; }
 .pr-top .ag-h1 { }
 .pr-grade { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
@@ -9174,3 +9181,20 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 /* intro (the save list): the steps as one numbered list, not four cards */
 .cr-intro-hero { border: 0; background: var(--bap-s1); box-shadow: inset 3px 0 0 var(--bap-gold), inset 0 0 0 1px var(--bap-hair); }
 .cr-intro-kicker { color: var(--bap-gold); }
+
+/* ═══ SQUAD BUILDER on the system (design wave 2): the positions as one board (hairlines between, no card a position,
+   no tinted "+" square), a pick lit in the accent; the past squads and how-it-works lists share Career's flat rows ═══ */
+.sq-tiles { gap: 1px; padding: 1px; border-radius: var(--bap-r-1); background: var(--bap-hair); overflow: hidden; }
+.sq-tile-add { min-height: 60px; border: 0; border-radius: 0; background: var(--bap-s1); box-shadow: none; }
+.sq-tile.is-on .sq-tile-add { background: color-mix(in srgb, var(--bap-accent) 12%, var(--bap-s1)); box-shadow: inset 3px 0 0 var(--bap-accent); }
+.sq-tile.is-max .sq-tile-add { border: 0; background: color-mix(in srgb, var(--bap-loss) 14%, var(--bap-s1)); box-shadow: inset 3px 0 0 var(--bap-loss); }
+.sq-tile-name { font-size: 13px; color: var(--bap-text-3); }
+.sq-tile-n { min-width: 30px; height: auto; padding: 0; border-radius: 0; background: none; font-size: 22px; color: var(--bap-text-3); }
+.sq-tile.is-on .sq-tile-n { color: var(--bap-accent-ink); background: none; }
+.sq-tile-minus { top: 6px; right: 6px; width: 28px; height: 28px; border-radius: var(--bap-r-1); border: 0; background: var(--bap-s3); box-shadow: inset 0 0 0 1px var(--bap-rule); z-index: 1; }
+.sq-tile.is-on .sq-tile-n { margin-right: 30px; }
+.sq-edit { border-radius: var(--bap-r-1); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
+.sq-row { border-radius: 0; background: none; border-top: 1px solid var(--bap-hair); }
+.sq-row.is-todo { border: 0; border-top: 1px dashed var(--bap-line-hi); }
+.sq-face.is-mine { box-shadow: 0 0 0 2px var(--bap-accent); }
+.sq-row-txt small { font-size: 13px; }
