@@ -215,7 +215,6 @@
 .ob-sport--soccer { --ob-sp: #f2f2ee; --ob-sp-on: #0b0c0e; }
 .ob-sport.is-on { background: var(--ob-sp); border-color: var(--ob-sp); color: var(--ob-sp-on) !important; }
 .ob-sport.is-on .ob-sport-txt small { color: var(--ob-sp-on); opacity: .75; }
-.ob-sport.is-on 
 /* shorter phones: everything a size down so the beat, the line and the key all fit */
 @media (max-height: 740px) {
   .ob-h1 { font-size: clamp(34px, 10.4vw, 44px); }
