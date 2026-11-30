@@ -17,6 +17,7 @@
 
 import { valToGrade } from '../utils/simulation'
 import { NBA_TEAMS } from '../data/nba-teams'
+import { fitsShare } from './scoreShare'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 export const pc = p => `${Math.round(p * 100)}%`
@@ -572,14 +573,18 @@ const NBA = {
 function nbaBlowout(c, g, ahead) {
   const m = Math.abs(g.mySc - g.oppSc)
   const add = { pts: rr(c, 6, 11), reb: rr(c, 1, 3), ast: rr(c, 0, 2) }
+  // (his garbage-time points are on the board too, and his night still fits the final, lib/scoreShare.js: up or down
+  // 16 or more, it stays the result it was. What doesn't fit comes off the extra, points first, then assists)
+  while ((add.pts > 0 || add.ast > 0) && !fitsShare((g.pts ?? 0) + add.pts, (g.ast ?? 0) + add.ast, g.mySc + add.pts)) { if (add.pts > 0) add.pts--; else add.ast-- }
+  const my = g.mySc + add.pts
   return {
     title: ahead ? `Up ${m} in the 4th` : `Down ${m} in the 4th`,
     body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nbaName(g.opponent)}. The starters are coming out. Does ${c.name} stay in and keep the numbers coming, or sit?`
                 : `${score(g.mySc, g.oppSc)}, the ${nbaName(g.opponent)} are cruising. The bench is warming up.`,
     options: [
       { id: 'stay', label: 'Stay in, keep cooking',
-        effect: { outcomes: [{ p: 0.92, good: true, line: `Another ${add.pts} points, ${add.reb} boards, ${add.ast} assists on his line.`, tag: 'GARBAGE TIME', game: { add } },
-          { p: 0.08, good: false, line: `${add.pts} more points, then he landed wrong on a meaningless rebound. Out the next three.`, tag: 'HURT IN GARBAGE TIME', game: { add }, sit: 3, sitTag: 'INJURED' }] },
+        effect: { outcomes: [{ p: 0.92, good: true, line: `Another ${add.pts} points, ${add.reb} boards, ${add.ast} assists on his line.`, tag: 'GARBAGE TIME', game: { add, my } },
+          { p: 0.08, good: false, line: `${add.pts} more points, then he landed wrong on a meaningless rebound. Out the next three.`, tag: 'HURT IN GARBAGE TIME', game: { add, my }, sit: 3, sitTag: 'INJURED' }] },
         sub: `+${add.pts} pts, ${add.reb} reb, ${add.ast} ast tonight. 8% chance he gets hurt and misses three games.` },
       { id: 'rest', label: 'Sit, save the legs',
         effect: { outcomes: [{ p: 1, good: true, line: 'Towel on the shoulders, healthy.', tag: 'RESTED', game: { add: {} } }] },

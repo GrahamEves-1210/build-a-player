@@ -1,4 +1,5 @@
 // ─── NBA Simulation Engine ────────────────────────────────────────────────────
+import { fitShare } from '../lib/scoreShare'
 
 const EAST = new Set(['ATL','BOS','BKN','CHA','CHI','CLE','DET','IND','MIA','MIL','NYK','ORL','PHI','TOR','WAS'])
 const WEST = new Set(['DAL','DEN','GSW','HOU','LAC','LAL','MEM','MIN','NOP','OKC','PHX','POR','SAC','SAS','UTA'])
@@ -551,15 +552,19 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
 
     const loserBase = 94 + Math.floor(rand() * 22)
     const margin    = 3  + Math.floor(rand() * 17)
-    const mySc  = sg ? sg.mySc : w ? loserBase + margin : loserBase
+    let mySc  = sg ? sg.mySc : w ? loserBase + margin : loserBase
     const oppSc = sg ? sg.oppSc : w ? loserBase : loserBase + margin
     // (a season that already has its schedule, Career's: lib/leagueSchedule.js. The draw is still made, so the rest of the season's numbers come out the same)
     const fx = !sg ? team?.schedule?.[i] : null
     const oppShort = sg ? sg.opponent : fx ? (rand(), fx.opponent) : allOpps[Math.floor(rand() * allOpps.length)]
 
-    const gamePts = Math.max(0, Math.round(nightPts(ppg, rand)))
+    let gamePts = Math.max(0, Math.round(nightPts(ppg, rand)))
     const gameReb = Math.max(0, Math.round(rpg + rn(-3, 3, rand)))
-    const gameAst = Math.max(0, Math.round(apg + rn(-2, 2.5, rand)))
+    let gameAst = Math.max(0, Math.round(apg + rn(-2, 2.5, rand)))
+    // his line fits the final (lib/scoreShare.js): a huge night lifts his team's score with him, the result kept (it was
+    // decided first); what still doesn't fit comes off his line. A scripted season's scores are its own: only the line fits
+    const fit = fitShare({ pts: gamePts, ast: gameAst, usual: ppg, my: mySc, opp: oppSc, canWin: false, lift: !sg })
+    mySc = fit.team; gamePts = fit.pts; gameAst = fit.ast
 
     const game = { g: i + 1, won: w, home: sg ? sg.home : fx ? (rand(), fx.home) : rand() < 0.5, opponent: oppShort, mySc, oppSc, pts: gamePts, reb: gameReb, ast: gameAst }
     games.push(game)

@@ -23,6 +23,7 @@ import {
   calcMVPResult, calcOPOYResult, calcWROPOYResult, calcTEOPOYResult, calcDBDpoyResult, calcDLDpoyResult, calcLBDpoyResult, valToGrade, nflHeadshot, HEADSHOT_BASE, snapNFL,
 } from '../utils/simulation'
 import { runBucketSimulation, calcBucketOVR, TEAM_RATINGS as NBA_RATINGS } from '../utils/bucketSimulation'
+import { fitShare } from './scoreShare'
 import { TYPES, ATTR, QBS, QB_PHYSICALS } from '../data/qbs'
 import { RB_TYPES, RB_ATTR, RBS } from '../data/rbs'
 import { WR_TYPES, WR_ATTR, WRS } from '../data/wrs'
@@ -3325,6 +3326,11 @@ export function playoffRound(c, score, game = null, hit = score >= 0.5, pts = nu
     if (!rd.series) line = { pts: Math.round(line.pts), reb: Math.round(line.reb), ast: Math.round(line.ast) }
     // (the Play-In is one game: he scored at least what the moment showed, and took the boards it showed)
     if (res && !rd.series) { if (res.got > 0) line.pts = Math.max(line.pts, res.got); if (F.reb > 0) line.reb = Math.max(line.reb, F.reb) }
+    // (and it fits the final: his share of his team's points, lib/scoreShare.js; the result stands)
+    if (!rd.series) {
+      const fit = fitShare({ pts: line.pts, ast: line.ast, usual: Math.max(st0.ppg, res?.got ?? 0), my: mySc, opp: oppSc, canWin: false, lift: !res })
+      line.pts = Math.max(fit.pts, res?.got ?? 0); line.ast = fit.ast; mySc = fit.team
+    }
   } else {
     const g = f.wins + f.losses || 17
     const n = (sum, mult = 1) => Math.max(0, Math.round(((sum ?? 0) / g) * k * mult))
@@ -3368,6 +3374,9 @@ export function playoffRound(c, score, game = null, hit = score >= 0.5, pts = nu
   // (a football final with no moment behind it is a real football score: field goals and touchdowns, the result kept)
   if (auto && !S.isBucket && !rd.series) {
     mySc = snapNFL(mySc); oppSc = snapNFL(oppSc)
+    // (his touchdowns are on the board, the way a season's are: seven for each, the result kept)
+    const tds = (line.tds ?? 0) + (line.rushTDs ?? 0) + (line.recTDs ?? 0) + (line.retTDs ?? 0) + (line.pickSixes ?? 0)
+    if (6 * tds > mySc) mySc = snapNFL(7 * tds)
     if (won && mySc <= oppSc) mySc = snapNFL(oppSc + 3)
     if (!won && oppSc <= mySc) oppSc = snapNFL(mySc + 3)
   }
