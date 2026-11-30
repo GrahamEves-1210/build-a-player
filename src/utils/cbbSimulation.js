@@ -63,6 +63,9 @@
 //   out before the NCAA Tournament).
 // • Player lines (per game, 30-34 minutes): an average starter 10-13 points; all-conference 15-18; an All-American
 //   18-22; the national scoring leader 23-26. Rebounding leaders 11-13 a game, assist leaders 7-9, blocks 2.5-3.5.
+//   His line fits his team's final (lib/scoreShare.js): never more than 60% of its points, his points and assists
+//   (2.3 points each) never more than 72%. A huge night lifts the team's score with him; what still doesn't fit comes
+//   off his line (2026-11-29, a player: 53 points in a 64-48 loss).
 // • The Wooden and Naismith go to the best player on a winning team (every winner since 2010 played for a top-four
 //   seed or better, most for a 1 or 2). All-America: three teams of five.
 // • The NBA draft: 60 picks, two rounds; a player may declare after any season. Youth is worth picks: a freshman
@@ -74,6 +77,7 @@ import { CBB_CONFERENCES, CBB_OTHER_CONFERENCES } from '../data/cbb-conferences'
 import { CBB_TEAMS, CBB_OTHER_TEAMS } from '../data/cbb-teams'
 import { CBB_GUARDS, CBB_BIGS, CBB_GUARD_TYPES, CBB_BIG_TYPES } from '../data/cbb-players'
 import { seeded } from '../lib/rng'
+import { fitShare } from '../lib/scoreShare'
 
 export const CBB_TYPES_BY_POS = { guard: CBB_GUARD_TYPES, big: CBB_BIG_TYPES }
 export const CBB_RESEARCH = { ppgTeam: 72.5, homeEdge: 3.2, marginSD: 11.6, bids: { auto: 32, atLarge: 36 }, draftPicks: 60 }
@@ -139,6 +143,21 @@ function gameLine(r, L, oppD, mg) {
     min: Math.round(clamp(4, 45, L.mins * mg + gauss(r) * 2)), pts: 2 * fgm2 + 3 * tpm + ftm, reb: poisson(r, L.rpg * mg), ast: poisson(r, L.apg * mg * (0.6 + 0.4 * f)),
     stl: poisson(r, L.spg * mg), blk: poisson(r, L.bpg * mg), tov: poisson(r, L.tov * mg), fgm: fgm2 + tpm, fga, tpm, tpa, ftm, fta,
   }
+}
+// his line fitted to his team's final (lib/scoreShare.js): the points that come off are shots he didn't take (the
+// make and its attempt: a three, a two, then a free throw), the assists a teammate's basket on his own
+function fitGameLine(g, fit) {
+  let over = g.pts - fit.pts
+  while (over > 0) {
+    if (over >= 3 && g.tpm > 0) { g.tpm--; g.tpa--; g.fgm--; g.fga--; g.pts -= 3; over -= 3 }
+    else if (over >= 2 && g.fgm > g.tpm) { g.fgm--; g.fga--; g.pts -= 2; over -= 2 }
+    else if (g.ftm > 0) { g.ftm--; g.fta--; g.pts--; over-- }
+    else if (g.fgm > g.tpm) { g.fgm--; g.fga--; g.pts -= 2; over -= 2 }
+    else if (g.tpm > 0) { g.tpm--; g.tpa--; g.fgm--; g.fga--; g.pts -= 3; over -= 3 }
+    else break
+  }
+  g.ast = Math.min(g.ast, fit.ast)
+  return g
 }
 export function cbbSeasonTotals(games) {
   const gs = games.filter(g => g.min != null)
@@ -353,6 +372,17 @@ function simulate(L, { seed, user, season }) {
     sa = Math.max(38, sa); sb = Math.max(38, sb)
     let ot = 0
     while (sa === sb) { ot++; sa += Math.max(2, Math.round(8 + gauss(r) * 3)); sb += Math.max(2, Math.round(8 + gauss(r) * 3)) }
+    // his game: his line drawn, then fitted to the final (lib/scoreShare.js). A huge night lifts his team's score with
+    // him (he's why they scored it, and it can be why they won); what still doesn't fit comes off his line
+    let myLine = null
+    if (user && (a === user.idx || b === user.idx)) {
+      const me = a === user.idx, my = me ? sa : sb, op = me ? sb : sa
+      const mg = (my - op >= 22 ? 0.86 : 1) * (1 + ot * 0.1)
+      myLine = gameLine(user.r, user.line, T[me ? b : a].d + adj[me ? b : a].d, mg)
+      const fit = fitShare({ pts: myLine.pts, ast: myLine.ast, usual: user.line.ppg * mg, my, opp: op })
+      fitGameLine(myLine, fit)
+      if (me) sa = fit.team; else sb = fit.team
+    }
     const aw = sa > sb
     // wins above bubble, for the committee and the voters
     const pa = phi((BUBBLE - rate(b) + hfa) / 11.6)
@@ -365,10 +395,9 @@ function simulate(L, { seed, user, season }) {
     if (meta.conf) { if (aw) { S[a].cw++; S[b].cl++ } else { S[b].cw++; S[a].cl++ } }
     if (user && (a === user.idx || b === user.idx)) {
       const me = a === user.idx, opp = me ? b : a, mySc = me ? sa : sb, oppSc = me ? sb : sa, won = mySc > oppSc
-      const mg = (won && mySc - oppSc >= 22 ? 0.86 : 1) * (1 + ot * 0.1)
       const row = {
         opponent: T[opp].school, oppShort: T[opp].short, home: (me && site === 'a') || (!me && site === 'b'), neutral: site === 'n', confGame: !!meta.conf, won, mySc, oppSc, ot,
-        ...gameLine(user.r, user.line, T[opp].d + adj[opp].d, mg),
+        ...myLine,
         meta: { date: dateOf(meta.day ?? 0, season), day: meta.day ?? 0, myRank: rank[user.idx] ?? null, oppRank: rank[opp] ?? null, oppRec: `${S[opp].w - (won ? 0 : 1)}-${S[opp].l - (won ? 1 : 0)}`, oppConf: T[opp].confShort, event: meta.event ?? null },
         ...(meta.round ? { round: meta.round, event: meta.event, region: meta.region ?? null, mySeed: meta.seeds?.[user.idx] ?? null, oppSeed: meta.seeds?.[opp] ?? null, site: meta.siteName ?? null } : {}),
       }
