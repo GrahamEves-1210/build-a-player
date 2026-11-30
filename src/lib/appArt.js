@@ -22,6 +22,8 @@ const LOGO = /\/logos\/(?:(nba|cfb|cbb|mlb|soccer)\/)?(?:dark\/|light\/|sm\/)?(c
 // which tables a logo folder's abbreviation is looked up in, first match wins
 const LOGO_LEAGUES = { '': ['nfl'], nba: ['nba'], cfb: ['cfb', 'cbb'], cbb: ['cbb', 'cfb'], mlb: ['mlb'], soccer: ['soc', 'nat'], nations: ['nat', 'soc'] }
 
+// a photo the index doesn't know: its league from its folder (a soccer face gets a soccer shirt, not a football jersey)
+const folderOf = (key, hint) => (hint === 'nba' || /^cbb_/.test(key) ? 'nba' : hint === 'soccer' || /^soccer\//.test(key) ? 'soc' : hint === 'mlb' || /^mlb\//.test(key) ? 'mlb' : 'nfl')
 const colorsOf = (lg, team) => INDEX.teams[lg]?.[team] ?? null
 
 export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
@@ -29,7 +31,7 @@ export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
   const nm = /^x\/(nfl|nba)\/([A-Za-z0-9]{2,4})\/(\d{0,2})$/.exec(key)
   if (nm) { const [, lg, team, num] = nm; return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team.toUpperCase()), number: numberFor(key, '', num, lg), variant })) }
   const row = INDEX.p[key]
-  if (!row) { const lg = folderHint === 'nba' || /^cbb_/.test(key) ? 'nba' : 'nfl'; return svgUri(jerseySvg({ league: lg, number: numberFor(key, '', '', lg), variant })) }
+  if (!row) { const lg = folderOf(key, folderHint); return svgUri(jerseySvg({ league: lg, number: numberFor(key, '', '', lg), variant })) }
   const [lg, team0, number, pos, rank] = row.split('|')
   // (a screen showing him under another team: lib/teamHint.js. That team's jersey, if the league knows it)
   const team = teamAs && colorsOf(lg, teamAs) ? teamAs : team0
@@ -43,7 +45,7 @@ export function appTile(src) {
   const m = HEADSHOT.exec(String(src ?? ''))
   if (!m) return null
   const key = m[1].replace(/^.*?public\/headshots\//, ''), row = INDEX.p[key]
-  const [lg, team, number, pos] = row ? row.split('|') : [key.split('/')[0] === 'nba' || /^cbb_/.test(key) ? 'nba' : 'nfl', '', '', '']
+  const [lg, team, number, pos] = row ? row.split('|') : [folderOf(key, key.split('/')[0]), '', '', '']
   const kit = kitOf(lg, team, colorsOf(lg, team))
   return { bg: kit.body, fg: kit.num, line: kit.line ?? null, text: numberFor(key, pos, number, lg) }
 }

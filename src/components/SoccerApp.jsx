@@ -34,7 +34,7 @@ import { blockReason, buildSig, markPlayed } from '../lib/saveGuard'
 import { readLive, startLive, bookLive, leaveLive } from '../lib/seasonLive'
 import { saveSeason, saveSalary } from '../lib/submit'
 import { soccerModeOf, soccerRowStats, soccerAwardTags, soccerAwardName } from '../lib/soccerAwards'
-import { IS_APP, APP_LOOK, setClassicLook } from '../lib/platform'
+import { IS_APP, APP_LOOK, APP_ART, setClassicLook } from '../lib/platform'
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
 import { BuildComplete, useFlip, StackEdge, StackSeam, useDropMode, useDropSheet, DropBar, DropSheet } from './app/AppBuildTray'
@@ -157,7 +157,9 @@ const FACE_PICKS = {
 }
 const HOME_FACES = Object.fromEntries(['current', 'alltime'].map(k => [k, FACE_PICKS[k].map(([n, id]) => {
   const p = POOL_PLAYERS[k].find(p => p.name === n)
-  return { id: id ?? p?.headshot, color: p?.color ?? '#888888' }
+  // (the app draws his shirt from the photo's key in data/jersey-index.json, which knows his own photo, not the
+  // hand-picked cutouts above: with those it fell back to a football jersey)
+  return { id: APP_ART ? (p?.headshot ?? id) : (id ?? p?.headshot), color: p?.color ?? '#888888' }
 }).filter(f => f.id)]))
 
 // Squad Builder's header: the spot of the slot being built (a copy of lib/squad.js SOCCER_SHAPES' labels, so Home
