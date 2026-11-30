@@ -10,7 +10,7 @@ import { seededShuffle, useProgress } from '../lib/progress'
 import { dealTeam, dealPlayer } from '../lib/seatSpin'
 import { itemById } from '../lib/cosmetics'
 import { rampRail, rampSpinAd, rampNoLeftRail, SPIN_AD_ID } from '../lib/ads'
-import { IS_APP } from '../lib/platform'
+import { IS_APP, APP_ART } from '../lib/platform'
 import { LOW_POWER, sampleFrames } from '../lib/lowPower'
 import { watchFor, REWARDED_ON, rewardedReady } from '../lib/rewardedAd'
 import { spectrumColor } from '../lib/gradeColors'
@@ -883,6 +883,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
                 blurred={hideTeamResult && !!selectedTeam}
                 getDisplay={group?.display ?? getTeamDisplay ?? (t => t.short)}
                 getSub={getTeamSub ?? (t => t.name.split(' ').slice(-1)[0])}
+                getImg={APP_ART ? (t => (group?.logo ? group.logo(t) : `${logoDir}${t.short}.png`)) : null}   // (the app: each team's own drawn badge beside its letters, lib/appArt.js; owner 11-30)
                 onStop={handleTeamStop}
                 durationMs={kOne ? 40 : 800}
                 jitterMs={kOne ? 0 : 1000}

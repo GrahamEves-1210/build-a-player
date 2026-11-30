@@ -55,12 +55,12 @@ const shapeEl = (kind, attrs) => (isRound(kind) ? `<circle cx="50" cy="50" r="41
 const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' : league === 'soc' || league === 'nat' ? 'club' : 'shield')
 
 // the field's pattern, clipped to the field
-function pattern(kind, look, u) {
+function pattern(kind, look, u, rib = false) {
   const out = []
   if (kind === 'pro' && look.b?.length) {
-    // the sleeve stripes, across the crest below the letters
-    const n = look.b.length, w = n >= 3 ? 4.2 : 5.2, gap = n >= 3 ? 0 : 2.4
-    let y = 69 - (n * w + (n - 1) * gap) / 2
+    // the sleeve stripes, across the crest below the letters (below the place's ribbon, where it has one)
+    const n = look.b.length, w = n >= 3 ? (rib ? 3.2 : 4.2) : (rib ? 4 : 5.2), gap = n >= 3 ? 0 : (rib ? 1.8 : 2.4)
+    let y = (rib ? 83 : 69) - (n * w + (n - 1) * gap) / 2
     for (const c of look.b) { out.push(`<rect x="0" y="${f1(y)}" width="100" height="${f1(w)}" fill="${c}"/>`); y += w + gap }
   }
   if (kind === 'round') {
@@ -95,7 +95,40 @@ function pattern(kind, look, u) {
 
 // ── Drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────
 let seq = 0
-function badge(kind, look, t, u, small) {
+// The place on a ribbon across the badge's lower half (owner 11-30: "use our logos ... instead of just MIN, to add
+// context"): the team's city, school or club town in the badges' face on a band in its second colour, its tails
+// folded back behind the shield. Only where the badge is drawn big enough to read it (teamBadgeSvg).
+const placeText = p => String(p ?? '').replace(/\s*\(.*?\)\s*/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').replace(/ø/gi, 'O').replace(/ł/gi, 'L').replace(/ı/g, 'I')
+  .toUpperCase().replace(/[-/]/g, ' ').replace(/[^A-Z0-9& ]/g, '').replace(/\s+/g, ' ').trim()
+// (a long school's name the way a scoreboard shortens it: "SE MISSOURI ST", "N CAROLINA CENTRAL")
+const fitPlace = t => {
+  if (t.length <= 14) return t
+  t = t.replace(/ UNIVERSITY$/, '').replace(/ STATE\b/g, ' ST').replace(/\bINTERNATIONAL\b/, 'INTL')
+  if (t.length > 14) t = t.replace(/\b(NORTH|SOUTH|EAST|WEST)(?:ERN)?(?= )/g, w => w[0]).replace(/\bSOUTHEAST\b/, 'SE').replace(/\bSOUTHWEST\b/, 'SW').replace(/\bNORTHEAST\b/, 'NE').replace(/\bNORTHWEST\b/, 'NW')
+  return t
+}
+function ribbon(look, place, u) {
+  const t = fitPlace(placeText(place))
+  if (!t) return ''
+  const y = 59, h = 17, tl = y + 4, th = h
+  // the band in the rim's colour (the team's second), unless that's too close to the field to show: then a dark one
+  const band = dist(look.r, look.f) < 60 ? shade(look.f, 0.45) : look.r
+  const tail = shade(band, 0.62), fold = shade(band, 0.4)
+  const ink = readOn(band, [look.f, look.i, '#ffffff', '#16181b'], 3.2)
+  const out = [
+    // the tails behind, a notch in each, and the fold where they meet the band
+    `<path d="M1 ${tl}H12V${tl + th}H1L5 ${f1(tl + th / 2)}Z" fill="${tail}" stroke="#0a0c0f" stroke-width="1.4" stroke-linejoin="round"/>`,
+    `<path d="M99 ${tl}H88V${tl + th}H99L95 ${f1(tl + th / 2)}Z" fill="${tail}" stroke="#0a0c0f" stroke-width="1.4" stroke-linejoin="round"/>`,
+    `<path d="M8 ${y + h}L12 ${tl + th}V${y + h}Z" fill="${fold}"/><path d="M92 ${y + h}L88 ${tl + th}V${y + h}Z" fill="${fold}"/>`,
+    `<linearGradient id="${u}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(band, '#ffffff', 0.22)}"/><stop offset=".5" stop-color="${band}"/><stop offset="1" stop-color="${shade(band, 0.78)}"/></linearGradient>`,
+    `<rect x="8" y="${y}" width="84" height="${h}" fill="url(#${u}rb)" stroke="#0a0c0f" stroke-width="1.4"/>`,
+    `<path d="M9 ${y + 1.6}H91" stroke="#fff" stroke-width=".7" opacity=".45"/>`,
+    word('mono', t, 50, y + h / 2 + 0.3, 10.5, 76, { fill: ink, bold: 0.8, track: t.length > 10 ? 2 : 5, id: u + 'p' }),
+  ]
+  return out.join('')
+}
+
+function badge(kind, look, t, u, small, place = '') {
   const rimW = small ? 7 : 6, key = small ? 2.2 : 1.6
   const rimHi = mix(look.r, '#ffffff', lum(look.r) > 0.6 ? 0.5 : 0.35), rimLo = shade(look.r, lum(look.r) > 0.6 ? 0.72 : 0.6)
   const fHi = mix(look.f, '#ffffff', lum(look.f) < 0.03 ? 0.14 : 0.12), fLo = shade(look.f, 0.72)
@@ -103,8 +136,12 @@ function badge(kind, look, t, u, small) {
   // a club whose shirt has a pattern: the pattern below a rule, the letters on the plain field above it
   const banner = kind === 'club' && look.k && !small
   const n = t.length
+  // with the place's ribbon across the lower half, the monogram moves up above it
+  // (not where the place is the monogram already: Duke)
+  const rib = !small && !!placeText(place) && placeText(place) !== t
   // the monogram: as big as the shape allows, smaller for three letters
-  const [cy, h, maxW] = kind === 'round' ? [50, n >= 3 ? 30 : 36, 60] : kind === 'club' ? (banner ? [35, n >= 3 ? 24 : 28, 58] : [46, n >= 3 ? 30 : 36, 62])
+  const [cy, h, maxW] = rib ? (kind === 'round' ? [37, n >= 3 ? 25 : 29, 58] : kind === 'club' ? [35, n >= 3 ? 24 : 28, 60] : [36, n >= 3 ? 26 : 30, 62])
+    : kind === 'round' ? [50, n >= 3 ? 30 : 36, 60] : kind === 'club' ? (banner ? [35, n >= 3 ? 24 : 28, 58] : [46, n >= 3 ? 30 : 36, 62])
     : kind === 'pro' ? [small ? 44 : 41, n >= 3 ? (small ? 34 : 29) : (small ? 38 : 34), small ? 70 : 64] : [small ? 44 : 40, n >= 3 ? (small ? 32 : 29) : (small ? 38 : 34), small ? 70 : 64]
   // the letters: a collegiate block on the football crests and the college shields, the app's condensed face on
   // the roundel and the club crest, and on every badge drawn small (it holds up best at 20px)
@@ -118,7 +155,7 @@ function badge(kind, look, t, u, small) {
     shapeEl(kind, `fill="#0a0c0f" stroke="#0a0c0f" stroke-width="${rimW + 2 * key}" stroke-linejoin="round"`),
     shapeEl(kind, `fill="url(#${u}f)"`),
     `<g clip-path="url(#${u}c)">`,
-    small && kind !== 'pro' ? '' : pattern(kind, look, u),
+    small && kind !== 'pro' ? '' : pattern(kind, look, u, rib),
     look.p && !small ? shapeEl(kind, `fill="none" stroke="${look.p}" stroke-width="${rimW + 4.4}"`) : '',
     '</g>',
     shapeEl(kind, `fill="none" stroke="url(#${u}r)" stroke-width="${rimW}" stroke-linejoin="round"`),
@@ -130,6 +167,7 @@ function badge(kind, look, t, u, small) {
     // the rim's lit edge
     out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".7" opacity=".4" transform="translate(50 50) scale(1.04) translate(-50 -50)"`))
   }
+  if (rib) out.push(ribbon(look, place, u))
   return out.join('')
 }
 
@@ -145,10 +183,14 @@ export function badgeBody({ league = 'nfl', team = '', colors, small = false } =
   return badge(kind, look, t, 'c' + (++seq).toString(36) + '_', small)
 }
 
-export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200 } = {}) {
+// place: the team's city, school or club town (lib/appArt.js, from data/jersey-index.json), on a ribbon where the
+// badge is drawn over 60px; 41-60px the badge without it, 40px or under the small drawing
+export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
-  const both = (body, bodySm) => `<style>.s{display:none}@media (max-width:40px){.l{display:none}.s{display:inline}}</style><g class="l">${body}</g><g class="s">${bodySm}</g>`
+  const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
+    ? `<style>.s,.m{display:none}@media (max-width:60px){.l{display:none}.m{display:inline}}@media (max-width:40px){.m{display:none}.s{display:inline}}</style><g class="l">${badge(kind, look, t, u + 'p', false, place)}</g><g class="m">${body}</g><g class="s">${bodySm}</g>`
+    : `<style>.s{display:none}@media (max-width:40px){.l{display:none}.s{display:inline}}</style><g class="l">${body}</g><g class="s">${bodySm}</g>`)
   if (chip) {
     // a coach: the badge a little smaller, his title on a dark plate across its foot
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"><g transform="translate(12 2) scale(.76)">${badge(kind, look, t, u, false)}</g>` +

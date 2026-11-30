@@ -29,7 +29,9 @@ const split = t => {
   const m = TWO_WORD.exec(name) ?? /\s(\S+)$/.exec(name)
   return m ? [name.slice(0, m.index), m[1]] : [name, '']
 }
-const addTeams = (lg, list) => { for (const t of list ?? []) if (t?.short && t.color && !teams[lg][t.short]) teams[lg][t.short] = [t.color, t.color2 || '#ffffff', ...(['nfl', 'nba', 'cfb', 'cbb', 'mlb'].includes(lg) ? split(t) : [])] }
+// … and a club its town, in the clean build's words (lib/termMap.js CLUB: "Manchester (Red)"), for its badge's ribbon
+const { clubPlace } = await server.ssrLoadModule('/src/lib/termMap.js')
+const addTeams = (lg, list) => { for (const t of list ?? []) if (t?.short && t.color && !teams[lg][t.short]) teams[lg][t.short] = [t.color, t.color2 || '#ffffff', ...(['nfl', 'nba', 'cfb', 'cbb', 'mlb'].includes(lg) ? split(t) : lg === 'soc' && t.name ? [clubPlace(t.name) ?? t.name] : [])] }
 addTeams('nfl', (await load('nfl-teams.js')).TEAMS)
 addTeams('nba', (await load('nba-teams.js')).NBA_TEAMS)
 addTeams('cfb', (await load('cfb-teams.js')).CFB_TEAMS)
