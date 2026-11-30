@@ -37,7 +37,7 @@
   position: fixed; pointer-events: auto;
   padding: 12px 14px 12px; border-radius: 16px;
   border: 1.5px solid color-mix(in srgb, var(--ag-a1, #4fd6b7) 60%, transparent);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--ag-a1, #4fd6b7) 14%, transparent), transparent 60%), rgb(8, 13, 11);
+  background: rgb(10, 16, 14);
   box-shadow: 0 14px 40px rgba(0,0,0,.55);
   color: var(--ag-text, #EEF8F1);
   animation: tut-pop .2s ease-out both;
@@ -50,11 +50,11 @@
 html.is-app .tut-bubble--dock { bottom: calc(var(--app-bottom, 90px) + 8px); }
 .tut-bubble-arrow {
   position: absolute; width: 14px; height: 14px; margin-left: -7px;
-  background: rgb(14,24,20); transform: rotate(45deg);
+  background: rgb(10,16,14); transform: rotate(45deg);
   border: 1.5px solid color-mix(in srgb, var(--ag-a1, #4fd6b7) 60%, transparent);
 }
 .tut-bubble--below .tut-bubble-arrow { top: -8px; border-right: 0; border-bottom: 0; }
-.tut-bubble--above .tut-bubble-arrow { bottom: -8px; border-left: 0; border-top: 0; background: rgb(8,13,11); }
+.tut-bubble--above .tut-bubble-arrow { bottom: -8px; border-left: 0; border-top: 0; background: rgb(10,16,14); }
 .tut-bubble-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tut-bubble-step { font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 13px; letter-spacing: 2.4px; color: var(--ag-a1, #4fd6b7); }
 .tut-skip--sm { font-size: 12px; }
@@ -80,9 +80,9 @@ html.is-app .tut-bubble--dock { bottom: calc(var(--app-bottom, 90px) + 8px); }
 html.is-app .tut-skip--pill { bottom: calc(var(--app-bottom, 90px) + 6px); }
 
 /* basketball: the orange accent comes through --ag-a1 already; warm the panels */
-html.is-bucket .tut-bubble { background: linear-gradient(160deg, color-mix(in srgb, var(--ag-a1, #f97316) 14%, transparent), transparent 60%), rgb(16,10,6); }
-html.is-bucket .tut-bubble-arrow { background: rgb(24,16,10); }
-html.is-bucket .tut-bubble--above .tut-bubble-arrow { background: rgb(16,10,6); }
+html.is-bucket .tut-bubble { background: rgb(18,12,8); }
+html.is-bucket .tut-bubble-arrow { background: rgb(18,12,8); }
+html.is-bucket .tut-bubble--above .tut-bubble-arrow { background: rgb(18,12,8); }
 
 @keyframes tut-fade { from { opacity: 0; } }
 @keyframes tut-pop  { from { opacity: 0; transform: translateY(6px); } }
@@ -102,3 +102,22 @@ html.is-bucket .tut-bubble--above .tut-bubble-arrow { background: rgb(16,10,6); 
 .tut-welcome-text { font-size: 15px; margin-top: 8px; }
 .tut-bubble--center .tut-bubble-actions { justify-content: stretch; }
 .tut-welcome-go { width: 100%; justify-content: center; min-height: 48px; font-size: 19px; }
+
+/* ── "Quit the tutorial?" (QuitConfirm.jsx): the live leave sheet's layout, the game's accent, flat ───────── */
+.qc-overlay { z-index: 2147482000; animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(2,4,3,.72); font-family: var(--ag-body, 'Outfit', system-ui, sans-serif); }
+.qc-sheet {
+  position: relative; animation: none; padding-top: 10px;
+  background: #0c1210; border-top: 1.5px solid var(--ag-a1, #62E29F); box-shadow: 0 -12px 40px rgba(0,0,0,.55);
+  touch-action: none;
+}
+.qc-grab { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); margin-bottom: 2px; cursor: grab; }
+.qc-sheet .ll-head .ag-eyebrow { color: var(--ag-a1, #62E29F); font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 15px; letter-spacing: 2.6px; }
+.qc-sheet .ll-title { font-family: var(--ag-display, 'Anton', Impact, sans-serif); text-transform: uppercase; font-size: 34px; letter-spacing: .4px; }
+.qc-sheet .ll-body { color: rgba(238,248,241,.74); font-family: var(--ag-body, 'Outfit', system-ui, sans-serif); }
+.qc-sheet .ll-body b { color: #fff; font-weight: 700; }
+.qc-sheet .ag-cta { margin-top: 2px; background: linear-gradient(135deg, #86ECBA, #2FCB7E); color: #06120d; font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); }
+.qc-leave { border-color: rgba(255,255,255,.18); background: transparent; color: #fff; font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); }
+.qc-leave:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html.is-bucket .qc-sheet { background: #120d09; border-top-color: var(--ag-a1, #f97316); }
+html.is-bucket .qc-sheet .ag-cta { background: linear-gradient(135deg, #fdba74, #ea580c); color: #1c0a02; }
+@media (min-width: 700px) { .qc-sheet { border: 1.5px solid var(--ag-a1, #62E29F); } }

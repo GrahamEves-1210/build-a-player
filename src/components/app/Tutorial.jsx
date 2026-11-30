@@ -5,6 +5,9 @@ import { IS_APP, APP_LOOK } from '../../lib/platform'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { IconArrow } from './icons'
 import { wantsOnboarding, openOnboarding } from './onboarding/gate'
+import { liveLock, setLiveLock } from '../../lib/liveLock'
+import { sfx, haptic } from '../../lib/juice'
+import QuitConfirm from './QuitConfirm'
 import './tutorial.css'
 
 // First-run tutorial for the new UI (app + APP_LOOK website).
@@ -27,8 +30,9 @@ const markDone = () => { try { localStorage.setItem(TUTORIAL_KEY, '1') } catch {
 const sportNow = () => (document.documentElement.classList.contains('is-soccer') || window.location.pathname.startsWith('/soccer') ? 'soccer'
   : document.documentElement.classList.contains('is-bucket') || window.location.pathname.startsWith('/bucket') ? 'bucket' : 'nfl')
 
-// ── tiny store: { phase: 'idle' | 'tour' | 'coach', sport, run } ───────────────
-let state = { phase: 'idle', sport: 'nfl', run: 0 }
+// ── tiny store: { phase: 'idle' | 'tour' | 'coach', sport, run, ask } ──────────
+// ask: the "Quit the tutorial?" sheet is up ({ go }: where the player was heading when it asked, if anywhere)
+let state = { phase: 'idle', sport: 'nfl', run: 0, ask: null }
 const subs = new Set()
 const setState = patch => { state = { ...state, ...patch }; subs.forEach(f => f()) }
 const subscribe = f => { subs.add(f); return () => subs.delete(f) }
@@ -66,8 +70,29 @@ if (typeof window !== 'undefined') window.addEventListener(TUTORIAL_EVENT, () =>
 function finish() {
   if (!isDone()) track('tutorial_done')
   markDone()
-  setState({ phase: 'idle' })
+  if (liveLock()?.tutorial) setLiveLock(null)
+  setState({ phase: 'idle', ask: null })
 }
+// every way out of the tutorial asks first: Skip, the close key, the dock, More, Back
+const askQuit = (go = null) => { if (state.phase !== 'idle') setState({ ask: { go } }) }
+const keepGoing = () => setState({ ask: null })
+function quit() {
+  const go = state.ask?.go
+  finish()
+  go?.()
+}
+// Back (Android's back gesture too) during the guided game: caught before the game's own Back handling (this listener
+// is added when the module loads, ahead of the games' own, which are added as they mount), the step undone with a step
+// forward (swallowed as well), then the question. backTrap is set by the guided game while it guards
+let backTrap = null, undo = false, undoT = 0
+if (typeof window !== 'undefined') window.addEventListener('popstate', e => {
+  if (undo) { undo = false; clearTimeout(undoT); e.stopImmediatePropagation(); return }
+  if (!backTrap) return
+  e.stopImmediatePropagation()
+  undo = true; undoT = setTimeout(() => { undo = false }, 800)
+  window.history.go(1)
+  backTrap()
+})
 
 // After the app's first-launch onboarding (onboarding/gate.jsx): straight into the guided game, on the sport it
 // picked. `fresh`: it switched sport, so the guided game waits for the new sport's Home (not the one going away)
@@ -125,9 +150,15 @@ export default function Tutorial({ onGuided }) {
 
 function TutorialHost() {
   const s = useSyncExternalStore(subscribe, getState)
-  if (s.phase === 'tour') return <Tour key={s.run} sport={s.sport} />
-  if (s.phase === 'coach') return <Coach key={s.run} sport={s.sport} />
-  return null
+  return (
+    <>
+      {s.phase === 'tour' && <Tour key={s.run} sport={s.sport} />}
+      {s.phase === 'coach' && <Coach key={s.run} sport={s.sport} />}
+      <QuitConfirm open={!!s.ask && s.phase !== 'idle'} title="Quit the tutorial?"
+        body={<>The build in progress stays where it is. Run it again any time from <b>Settings → Replay the tutorial</b>.</>}
+        onStay={keepGoing} onLeave={quit} />
+    </>
+  )
 }
 
 // ── Finding things on the page ────────────────────────────────────────────────
@@ -246,17 +277,17 @@ function tourSteps(sport) {
   return [
     // the first page: no spotlight yet, just the game in a sentence
     { id: 'welcome', sel: [], center: true, title: 'Welcome to Build-A-Player',
-      text: `Spin real ${SOCCER_LIVE ? 'football, basketball and soccer' : 'football and basketball'} players, take the best trait from each one, and build a player nobody else has. Then play a season and see how far it goes. Here's a quick look around.` },
-    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'Pick your sport', text: 'Tap a sport at the top of the stage to switch any time. Each one has its own modes, leaderboards and records.' },
-    { id: 'pos', sel: ['.ag-positions'], title: 'Pick a position', text: nba ? 'Guard (PG · SG · SF) or Big (PF · C). Each one has its own traits.' : 'QB, RB, WR, TE or DB. Each position has its own traits and its own leaderboard.' },
-    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a team, then a real player from it, and tap the trait you want from him. Fill every slot, then play a season. Current uses today's rosters, All-Time the legends.` },
-    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One player, a whole career: the combine, the draft, season after season, contracts and a legacy.' },
-    { id: 'auction', sel: ['.ag-way--auction'], title: 'Trait Auction', text: 'Two or three real players, $20 each. Bid on real players\' traits, one slot at a time, and the best build wins the room.' },
-    { id: 'blacktop', sel: ['.ag-way--blacktop'], title: 'Blacktop', text: 'Live games against real players: 1v1, 2v2 or 3v3.' },
-    { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'Build a few players, drop them on a real team and play a season together. Then run it back.' },
-    { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: nba ? 'Salary Cap: a new puzzle every day. The best player you can build on a budget.' : 'Salary Cap is a daily puzzle: the best QB you can build on a budget. The Depth Chart: sort the stars by one stat.' },
-    { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins, and Daily missions pay more. The Shop turns coins into name colors, effects and avatars everyone sees.' },
-    { id: 'go', sel: ['.ag-start'], title: 'Let\'s play one', text: 'A guided Current game: spin, draft, play the season. About two minutes.', last: true },
+      text: `Real ${SOCCER_LIVE ? 'football, basketball and soccer' : 'football and basketball'} stars, one trait from each, one player built from all of them. Then the season decides how good he is.` },
+    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'The sports', text: 'Each sport has its own modes, leaderboards and records. Switch here any time.' },
+    { id: 'pos', sel: ['.ag-positions'], title: 'The position', text: nba ? 'Guard (PG, SG, SF) or Big (PF, C), each with its own traits.' : 'QB, RB, WR, TE or DB, each with its own traits and its own leaderboard.' },
+    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a team, then a player off its roster, and take one trait from him. Fill every slot, then play a season. Current is today's rosters; All-Time is the legends.` },
+    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One player from the combine and the draft through his contracts, season after season, to his legacy.' },
+    { id: 'auction', sel: ['.ag-way--auction'], title: 'Trait Auction', text: 'Two or three players online, $20 each. Bid on traits one slot at a time; the best build takes the room.' },
+    { id: 'blacktop', sel: ['.ag-way--blacktop'], title: 'Blacktop', text: 'Live games online: 1v1, 2v2 or 3v3.' },
+    { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A few builds on one real team, a season together, then run it back.' },
+    { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: nba ? 'Salary Cap: a new puzzle every day. The best player the budget can buy.' : 'Salary Cap: a daily puzzle, the best QB the budget can buy. The Depth Chart: rank the stars by one stat.' },
+    { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
+    { id: 'go', sel: ['.ag-start'], title: 'Play one', text: 'A guided Current game: spin, draft, play the season. About two minutes.', last: true },
   ]
 }
 
@@ -264,15 +295,15 @@ function tourSteps(sport) {
 function soccerTour() {
   return [
     { id: 'welcome', sel: [], center: true, title: 'Welcome to Build-A-Player',
-      text: `Spin real strikers, take the best trait from each one, and build a No. 9 nobody else has. Then play a season and see how far he goes. Here's a quick look around.` },
-    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'Pick your sport', text: 'Tap a sport at the top of the stage to switch any time. Each one has its own modes, leaderboards and records.' },
+      text: `Real strikers, one trait from each, one No. 9 built from all of them. Then the season decides how good he is.` },
+    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'The sports', text: 'Each sport has its own modes, leaderboards and records. Switch here any time.' },
     { id: 'pos', sel: ['.ag-positions'], title: 'The striker', text: 'Every build is a No. 9: pace, finishing, shot power, dribbling, passing, positioning, heading, size and composure.' },
-    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a club, then a real player from it, and take the trait you want from him. Fill every slot, then play. Current is today's Champions League clubs; All-Time is the World Cup's legends.` },
-    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One striker, a whole career: from the academy to a first contract, loans and transfers, season after season, and a legacy.' },
-    { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'Build a front line, put it in a real club or nation and play a season together. Then run it back.' },
-    { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: 'Salary Cap is a daily puzzle: the best striker you can build on a budget.' },
-    { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins, and Daily missions pay more. The Shop turns coins into name colors, effects and avatars everyone sees.' },
-    { id: 'go', sel: ['.ag-start'], title: 'Let\'s play one', text: 'A guided Current game: spin, draft, play the Champions League. About two minutes.', last: true },
+    { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a club, then a player off its squad, and take one trait from him. Fill every slot, then play. Current is today's Champions League clubs; All-Time is the World Cup's legends.` },
+    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One striker from the academy through his first contract, loans and transfers, season after season, to his legacy.' },
+    { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A front line in one real club or nation, a season together, then run it back.' },
+    { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: 'Salary Cap: a daily puzzle, the best striker the budget can buy.' },
+    { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
+    { id: 'go', sel: ['.ag-start'], title: 'Play one', text: 'A guided Current game: spin, draft, play the Champions League. About two minutes.', last: true },
   ]
 }
 
@@ -310,7 +341,8 @@ function Tour({ sport }) {
   const back = () => setI(k => Math.max(0, k - 1))
   useEffect(() => {
     const onKey = e => {
-      if (e.key === 'Escape') { e.preventDefault(); finish() }
+      if (state.ask) return
+      if (e.key === 'Escape') { e.preventDefault(); askQuit() }
       else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next() }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); back() }
     }
@@ -327,13 +359,13 @@ function Tour({ sport }) {
         <div className="tut-bubble tut-bubble--center" key={step.id}>
           <div className="tut-bubble-head">
             <span className="tut-bubble-step">{i + 1} / {steps.length}</span>
-            <button type="button" className="tut-skip tut-skip--sm" onClick={finish}>Skip tutorial</button>
+            <button type="button" className="tut-skip tut-skip--sm" onClick={() => askQuit()}>Quit tutorial</button>
           </div>
           <img className="tut-welcome-logo" src="/bap-mark.webp" alt="" />
           <div className="tut-bubble-title tut-welcome-title" id="tut-welcome-title">{step.title}</div>
           <p className="tut-bubble-text tut-welcome-text">{step.text}</p>
           <div className="tut-bubble-actions">
-            <button type="button" className="ag-btn tut-bubble-btn tut-welcome-go" onClick={next} autoFocus>SHOW ME AROUND <IconArrow size={15} /></button>
+            <button type="button" className="ag-btn tut-bubble-btn tut-welcome-go" onClick={next} autoFocus>TAKE THE TOUR <IconArrow size={15} /></button>
           </div>
         </div>
       </div>
@@ -356,13 +388,13 @@ function Tour({ sport }) {
         {p && <span className="tut-bubble-arrow" style={{ left: p.arrow }} aria-hidden="true" />}
         <div className="tut-bubble-head">
           <span className="tut-bubble-step" aria-live="polite">{i + 1} / {steps.length}</span>
-          <button type="button" className="tut-skip tut-skip--sm" onClick={finish}>Skip tutorial</button>
+          <button type="button" className="tut-skip tut-skip--sm" onClick={() => askQuit()}>Quit tutorial</button>
         </div>
         <div className="tut-bubble-title">{step.title}</div>
         <p className="tut-bubble-text">{step.text}</p>
         <div className="tut-bubble-actions">
           {i > 0 && <button type="button" className="tut-bubble-ok tut-bubble-back" onClick={back}>BACK</button>}
-          <button type="button" className="ag-btn tut-bubble-btn" onClick={next} autoFocus>{step.last ? 'PLAY A GUIDED GAME' : 'NEXT'} <IconArrow size={15} /></button>
+          <button type="button" className="ag-btn tut-bubble-btn" onClick={next} autoFocus>{step.last ? 'PLAY ONE' : 'NEXT'} <IconArrow size={15} /></button>
         </div>
       </div>
     </div>
@@ -373,12 +405,12 @@ function Tour({ sport }) {
 const COPY = sport => {
   const fc = sport === 'soccer'
   return {
-    spin: { n: 1, title: 'Spin', text: fc ? 'Spin for a random club, then a random player from it.' : 'Spin for a random team, then a random player from it.', dim: true },
-    pick: { n: 2, title: 'Take a trait', text: 'Tap the trait you want from this player. Each player fills one slot, so take his best.', dim: true },
-    more: { n: 2, title: 'Keep going', text: 'Spin again for the next slot. Spin, pick, repeat until every slot is filled.' },
-    sim: { n: 3, title: 'Play the season', text: 'Build complete. Tap this to play a full season.', dim: true },
-    team: { n: 3, title: fc ? 'Pick your club' : 'Pick your team', text: fc ? 'Spin for a club or choose your own. That\'s who he plays the Champions League for.' : 'Spin for a team or choose your own. That\'s who you play the season for.', above: true },
-    season: { n: 4, title: 'The season', text: fc ? 'His grades make his OVR, and his OVR runs the season. Tap through for the league phase, the knockouts and the awards, then build again and beat it.' : 'Your grades make your OVR, and your OVR runs the season. Tap through for the record, playoffs and awards, then build again and beat it.', end: true },
+    spin: { n: 1, title: 'Spin', text: fc ? 'A club first, then a player off its squad.' : 'A team first, then a player off its roster.', dim: true },
+    pick: { n: 2, title: 'Take one trait', text: 'He fills one slot. Take the trait the build needs most.', dim: true },
+    more: { n: 2, title: 'Next slot', text: 'Spin again and keep drafting until every slot is filled.' },
+    sim: { n: 3, title: 'Build complete', text: 'Take him into a full season.', dim: true },
+    team: { n: 3, title: fc ? 'Pick a club' : 'Pick a team', text: fc ? 'Spin for one or choose it. He plays the Champions League there.' : 'Spin for one or choose it. He plays the season there.', above: true },
+    season: { n: 4, title: 'The season', text: fc ? 'His grades set the overall, and the overall plays the matches. Tap through the league phase, the knockouts and the awards, then build a better one.' : 'His grades set the overall, and the overall plays the games. Tap through the record, the playoffs and the awards, then build a better one.', end: true },
   }
 }
 
@@ -436,11 +468,25 @@ function Coach({ sport }) {
     return { key: step, hit: a }
   }, [])
   useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape') finish() }
+    const onKey = e => { if (e.key === 'Escape' && !state.ask) askQuit() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   const step = view.key
+  // the dock, More and anything else that leaves the game ask first (lib/liveLock.js, the live games' guard, with
+  // nothing to forfeit); Back too. Off once the season is on screen: the tutorial has done its job by then
+  const guarded = step !== 'season' && step !== 'gone'
+  useEffect(() => {
+    if (!guarded || (liveLock() && !liveLock().tutorial)) return
+    setLiveLock({ tutorial: true, soft: true, ownBack: true, ask: go => askQuit(go) })
+    // Back asks too (backTrap, above); with the question up, Back puts it away
+    const trap = () => {
+      if (state.ask) keepGoing()
+      else askQuit(() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'home' })))
+    }
+    backTrap = trap
+    return () => { if (backTrap === trap) backTrap = null; if (liveLock()?.tutorial) setLiveLock(null) }
+  }, [guarded])
   const c = copy[step]
   const showBubble = c && !hidden[step]
   const r = view.r
@@ -461,18 +507,18 @@ function Coach({ sport }) {
           {p && p.arrow != null && <span className="tut-bubble-arrow" style={{ left: p.arrow }} aria-hidden="true" />}
           <div className="tut-bubble-head">
             <span className="tut-bubble-step">STEP {c.n} OF 4</span>
-            <button type="button" className="tut-skip tut-skip--sm" onClick={finish}>Skip tutorial</button>
+            <button type="button" className="tut-skip tut-skip--sm" onClick={() => askQuit()}>Quit tutorial</button>
           </div>
           <div className="tut-bubble-title">{c.title}</div>
           <p className="tut-bubble-text">{c.text}</p>
           <div className="tut-bubble-actions">
             {c.end
-              ? <button type="button" className="ag-btn tut-bubble-btn" onClick={finish}>FINISH</button>
-              : <button type="button" className="tut-bubble-ok" onClick={() => setHidden(h => ({ ...h, [step]: true }))} aria-label="Got it, hide this tip">Got it</button>}
+              ? <button type="button" className="ag-btn tut-bubble-btn" onClick={() => { sfx('chime'); haptic('success'); finish() }}>FINISH</button>
+              : <button type="button" className="tut-bubble-ok" onClick={() => { sfx('tap'); haptic('light'); setHidden(h => ({ ...h, [step]: true })) }} aria-label="Got it, hide this tip">GOT IT</button>}
           </div>
         </div>
       ) : step !== 'gone' && (
-        <button type="button" className="tut-skip tut-skip--pill" onClick={finish}>Guided game · Skip tutorial</button>
+        <button type="button" className="tut-skip tut-skip--pill" onClick={() => askQuit()}>Guided game · Quit tutorial</button>
       )}
     </div>
   )

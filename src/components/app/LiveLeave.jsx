@@ -26,6 +26,7 @@ export default function LiveLeave() {
   // Back button: stay on the page, ask instead. Reload / close: the browser asks.
   useEffect(() => {
     if (!lock) { setAsk(null); return }
+    if (lock.soft) return   // (the tutorial's: it asks with its own sheet and traps Back itself; a reload costs nothing)
     const onUnload = e => { e.preventDefault(); e.returnValue = '' }
     window.addEventListener('beforeunload', onUnload)
     if (lock.ownBack) return () => window.removeEventListener('beforeunload', onUnload)   // the mode traps Back itself
