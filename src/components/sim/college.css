@@ -244,8 +244,8 @@
 .col-end { display: flex; flex-direction: column; gap: 8px; }
 .col-end > .sk-share { align-self: flex-start; }
 .col-end .cfbs-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-.col-end .cfbs-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 52px; width: 100%; padding: 10px 14px; border: 0; border-radius: var(--bap-r-btn); background: var(--bap-fill); color: var(--bap-text-1); box-shadow: inset 0 0 0 1px var(--bap-rule); font-family: var(--bap-label); font-size: 20px; letter-spacing: 2px; line-height: 1; cursor: pointer; }
-.col-end .cfbs-btn.is-main { background: var(--bap-btn-fill); color: var(--bap-on-accent); box-shadow: var(--bap-key); }
+.col-page .col-end .cfbs-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 52px; width: 100%; padding: 10px 14px; border: 0; border-radius: var(--bap-r-btn); background: var(--bap-fill); color: var(--bap-text-1); box-shadow: inset 0 0 0 1px var(--bap-rule); font-family: var(--bap-label); font-size: 20px; letter-spacing: 2px; line-height: 1; cursor: pointer; }
+.col-page .col-end .cfbs-btn.is-main { background: var(--bap-btn-fill); color: var(--bap-on-accent); box-shadow: var(--bap-key); }
 .col-end .cfbs-btn small { font-family: var(--bap-body); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .85; }
 .col-end .cfbs-note { margin: 0; font-family: var(--bap-body); font-size: 14px; font-weight: 500; color: var(--bap-text-2); text-align: center; }
 .col-trophy { width: 96px; height: auto; }

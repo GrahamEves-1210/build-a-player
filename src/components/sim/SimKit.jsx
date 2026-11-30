@@ -1,7 +1,8 @@
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // THE SIM KIT: every Simulate Season screen's pieces, on the design system (styles/bap-ui.css, ui/Bap.jsx).
-// Football (SimPage) and basketball (BucketSimPage) are built from it; College Football, College Basketball and
-// soccer adopt it next (wave 2). Styles: ./simKit.css (sk-*). The look is Home's and the build screen's: flat
+// Football (SimPage), basketball (BucketSimPage), soccer (SoccerSimPage, SoccerMatchDay) and the college seasons
+// (cfb/CFBSimPage, cbb/CBBSimPage, on the college pieces in ./College.jsx) are built from it. Styles: ./simKit.css
+// (sk-*), ./college.css (col-*), ./soccer.css (so-*, smd-*). The look is Home's and the build screen's: flat
 // colour, hairlines, small corners, Anton numbers, Bebas caps labels, Outfit sentences. No glows, sweeps or
 // loops; a celebration plays once and ends.
 //
