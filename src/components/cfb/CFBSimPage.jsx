@@ -539,7 +539,7 @@ function BuildRows({ rows, small = false, visible = rows.length }) {
 
 // ── PRE-SEASON ──────────────────────────────────────────────────────────────
 function PrePage({ r, pos, build, types, attrMap, archetype, team, onNext }) {
-  const ovr = useCountUp(r.ovr, { run: !!r.ovr, ms: 900 })
+  const ovr = r.ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const rows = rowsOf(build, types, attrMap)
   const [vis, setVis] = useState(0)
   useEffect(() => {
@@ -1209,7 +1209,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
       <BoxLog games={[...v.reg, ...v.post]} v={v} pos={pos} totals={full} userName={userName} sub={`${userName} · EVERY GAME`} />
       {rows.length > 0 && (
         <div className="simp-stat-section">
-          <div className="simp-stat-group-lbl"><NameTag name={userName} self />'s Build</div>
+          <div className="simp-stat-group-lbl"><NameTag name={userName} self /><span className="un-keep">'s</span> Build</div>
           <BuildRows rows={rows} small />
         </div>
       )}

@@ -299,64 +299,6 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
 
 // ── ReportCard ────────────────────────────────────────────────────────────────
 
-// The nameplate's height and weight (the build screen's and the season start's: one lookup). Exported for
-// SimPage / BucketSimPage, so the season opens on the same nameplate the build screen just showed.
-export function buildBody(build, { isSoccer = false, isBaseball = false, sizeSlot = 'strength', isOL = false, isBucket = false, isK = false, isDL = false, isLB = false, isDB = false, isTE = false, isWR = false, isRB = false } = {}) {
-  let heightStr = null, weightLbs = null
-  if (build['size']?.cfb) {
-    // College Football: off the chip itself (a college player isn't in the NFL lookups, and a name can be in both)
-    heightStr = build['size'].height ? fmtHeight(build['size'].height) : null
-    weightLbs = build['size'].weight ?? null
-  } else if (isSoccer || isBaseball) {
-    // a striker's height and weight come off one trait's player (Strength); baseball's off Power / Stamina
-    const chip = build[sizeSlot]
-    heightStr = chip?.height ? fmtHeight(chip.height) : null
-    weightLbs = chip?.weight ?? null
-  } else if (isOL) {
-    const olChip = build['size']
-    const olPhys = olChip ? OL_PHYSICALS[olChip.qbFull] : null
-    heightStr = olPhys ? fmtHeight(olPhys.height) : (olChip?.height ? fmtHeight(olChip.height) : null)
-    weightLbs = olPhys ? olPhys.weight : (olChip?.weight ?? null)
-  } else if (isBucket) {
-    const slot = build['size'] || build['heightLength']
-    heightStr = slot?.height ? fmtHeight(slot.height) : null
-    weightLbs = slot?.weight ?? null
-  } else if (isK) {
-    // a kicker has no Size rating: the frame is the leg's (the Power chip)
-    const kChip = build['power']
-    heightStr = kChip?.height ? fmtHeight(kChip.height) : null
-    weightLbs = kChip?.weight ?? null
-  } else if (isDL || isLB) {
-    // off the chip itself: the same name can be on two teams at two sizes
-    const dlChip = build['size']
-    heightStr = dlChip?.height ? fmtHeight(dlChip.height) : null
-    weightLbs = dlChip?.weight ?? null
-  } else if (isDB) {
-    const dbChip = build['size']
-    const dbPhys = dbChip ? DB_PHYS[dbChip.qbFull] : null
-    heightStr = dbPhys ? fmtHeight(dbPhys.height) : (dbChip?.height ? fmtHeight(dbChip.height) : null)
-    weightLbs = dbPhys ? dbPhys.weight : (dbChip?.weight ?? null)
-  } else if (isTE) {
-    const tePhys = build['size'] ? ALL_TE_PHYS[build['size'].qbFull] : null
-    heightStr = tePhys ? fmtHeight(tePhys.height) : null
-    weightLbs = tePhys ? tePhys.weight : null
-  } else if (isWR) {
-    const wrPhys = build['size'] ? ALL_WR_PHYS[build['size'].qbFull] : null
-    heightStr = wrPhys ? fmtHeight(wrPhys.height) : null
-    weightLbs = wrPhys ? wrPhys.weight : null
-  } else if (isRB) {
-    const rbPhys = build['size'] ? ALL_RB_PHYS[build['size'].qbFull] : null
-    heightStr = rbPhys ? fmtHeight(rbPhys.height) : null
-    weightLbs = rbPhys ? rbPhys.weight : null
-  } else {
-    const bodyPhys = build['size'] ? ALL_QB_PHYS[build['size'].qbFull] : null
-    heightStr = bodyPhys ? fmtHeight(bodyPhys.height) : null
-    weightLbs = bodyPhys ? bodyPhys.weight : null
-  }
-
-  return { heightStr, weightLbs }
-}
-
 // Soccer: `isSoccer` with its own `calcOvr` / `calcArch` (the soccer app hands them in, so this file
 // never loads the soccer sim), `sizeSlot` (whose height and weight) and `shareLink`
 export default function ReportCard({ build, onSimulate, onReset, types = TYPES, hasResult = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', hands = null, calcOvr = null, calcArch = null, sizeSlot = 'strength', shareLink = null, bucketPosition = 'guard', isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, logoDir = '/logos/', captureFigure, isSalaryMode = false, isVersusMode = false, oppPosition = null, oppFilledCount = 0, oppTotal = null, simLabel = null }) {
@@ -415,7 +357,57 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
     return () => el.removeEventListener('scroll', hide)
   }, [])
 
-  const { heightStr, weightLbs } = buildBody(build, { isSoccer, isBaseball, sizeSlot, isOL, isBucket, isK, isDL, isLB, isDB, isTE, isWR, isRB })
+  let heightStr, weightLbs
+  if (build['size']?.cfb) {
+    // College Football: off the chip itself (a college player isn't in the NFL lookups, and a name can be in both)
+    heightStr = build['size'].height ? fmtHeight(build['size'].height) : null
+    weightLbs = build['size'].weight ?? null
+  } else if (isSoccer || isBaseball) {
+    // a striker's height and weight come off one trait's player (Strength); baseball's off Power / Stamina
+    const chip = build[sizeSlot]
+    heightStr = chip?.height ? fmtHeight(chip.height) : null
+    weightLbs = chip?.weight ?? null
+  } else if (isOL) {
+    const olChip = build['size']
+    const olPhys = olChip ? OL_PHYSICALS[olChip.qbFull] : null
+    heightStr = olPhys ? fmtHeight(olPhys.height) : (olChip?.height ? fmtHeight(olChip.height) : null)
+    weightLbs = olPhys ? olPhys.weight : (olChip?.weight ?? null)
+  } else if (isBucket) {
+    const slot = build['size'] || build['heightLength']
+    heightStr = slot?.height ? fmtHeight(slot.height) : null
+    weightLbs = slot?.weight ?? null
+  } else if (isK) {
+    // a kicker has no Size rating: the frame is the leg's (the Power chip)
+    const kChip = build['power']
+    heightStr = kChip?.height ? fmtHeight(kChip.height) : null
+    weightLbs = kChip?.weight ?? null
+  } else if (isDL || isLB) {
+    // off the chip itself: the same name can be on two teams at two sizes
+    const dlChip = build['size']
+    heightStr = dlChip?.height ? fmtHeight(dlChip.height) : null
+    weightLbs = dlChip?.weight ?? null
+  } else if (isDB) {
+    const dbChip = build['size']
+    const dbPhys = dbChip ? DB_PHYS[dbChip.qbFull] : null
+    heightStr = dbPhys ? fmtHeight(dbPhys.height) : (dbChip?.height ? fmtHeight(dbChip.height) : null)
+    weightLbs = dbPhys ? dbPhys.weight : (dbChip?.weight ?? null)
+  } else if (isTE) {
+    const tePhys = build['size'] ? ALL_TE_PHYS[build['size'].qbFull] : null
+    heightStr = tePhys ? fmtHeight(tePhys.height) : null
+    weightLbs = tePhys ? tePhys.weight : null
+  } else if (isWR) {
+    const wrPhys = build['size'] ? ALL_WR_PHYS[build['size'].qbFull] : null
+    heightStr = wrPhys ? fmtHeight(wrPhys.height) : null
+    weightLbs = wrPhys ? wrPhys.weight : null
+  } else if (isRB) {
+    const rbPhys = build['size'] ? ALL_RB_PHYS[build['size'].qbFull] : null
+    heightStr = rbPhys ? fmtHeight(rbPhys.height) : null
+    weightLbs = rbPhys ? rbPhys.weight : null
+  } else {
+    const bodyPhys = build['size'] ? ALL_QB_PHYS[build['size'].qbFull] : null
+    heightStr = bodyPhys ? fmtHeight(bodyPhys.height) : null
+    weightLbs = bodyPhys ? bodyPhys.weight : null
+  }
 
   const sandbox = (
     !isVersusMode && !!onSandboxToggle && IS_APP ? (

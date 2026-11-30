@@ -11,15 +11,12 @@ import { BUCKET_ATTR } from '../data/nba-attrs'
 import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs'
 import NBA_HEADSHOTS from '../data/nba-headshots.json'
-import { valToGrade, HEADSHOT_BASE, readableTextColor } from '../utils/simulation'
+import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import { getBucketGuardArchetype, getBucketBigArchetype, TEAM_RATINGS, ALLTIME_TEAM_RATINGS, calcBucketOVR } from '../utils/bucketSimulation'
 import { SAL_REP_TYPES, SAL_ATTR_MAP } from './BucketSalaryCap'
 import QBAvatar from './QBAvatar'
 import BucketFigureOverlay from './BucketFigureOverlay'
-import { SeasonShareSheet } from './app/SeasonShare'
-import { buildBody } from './ReportCard'
-import { leaderBoard } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatGroups, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, PlayByPlay, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell } from './sim/SimKit'
+import { ShareSeasonButton } from './app/SeasonShare'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import SiteFooter from './SiteFooter'
 import { IS_APP, APP_LOOK } from '../lib/platform'
@@ -27,9 +24,10 @@ import { IS_APP, APP_LOOK } from '../lib/platform'
 const APP_SIM = IS_APP || APP_LOOK
 import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { createDirector } from '../lib/seasonDirector'
-import { Pulse, RecordOverlay, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
+import { MomentCard, Pulse, Wire, Milestones, RecordOverlay, Leaders, SeasonStory, StretchCard, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
 import { savePos } from '../lib/seasonLive'
 import { rampAdd, useRailOn, rampNoLeftRail } from '../lib/ads'
+import { IconBall } from './app/icons'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave } from './simFlow'
 import { spectrumColor } from '../lib/gradeColors'
@@ -355,7 +353,7 @@ const NBA_GAME_SECS  = 2880
 // Home court by game: true = higher seed (lower number) is home
 const NBA_HOME_PATTERN = [true, true, false, false, true, false, true]
 
-function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFinal, oppFinal, won, isHome = false, speedMult = 1, paused = false, mySeed = null, oppSeed = null, onDone, playsInto = null }) {
+function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFinal, oppFinal, won, isHome = false, speedMult = 1, paused = false, mySeed = null, oppSeed = null, onDone }) {
   const TOTAL_TICK = 50  // constant: GAME_MS/TICK_MS = (2500*sm)/(50*sm) = 50
 
   const [phase,    setPhase]    = useState('pre')
@@ -430,28 +428,95 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
   const q        = Math.min(3, Math.floor(gameSec / 720))
   const qSec     = 720 - (gameSec % 720)
   const progress = gameSec / (NBA_GAME_SECS - 1)
+  const evtLabel = pts => pts >= 3 ? '▲ 3PT' : pts >= 2 ? '▲ 2PT' : '▲ FT'
   const oppColor = TEAM_MAP[oppShort]?.color ?? '#888'
-  const clock = s2 => `Q${Math.min(3, Math.floor(s2 / 720)) + 1} · ${Math.floor((720 - (s2 % 720)) / 60)}:${String((720 - (s2 % 720)) % 60).padStart(2, '0')}`
-  const me = { short: myShort, logo: `/logos/nba/${myShort}.png`, color: myColor, seed: mySeed ? `#${mySeed}` : null, score: myScore, me: true }
-  const them = { short: oppShort, logo: `/logos/nba/${oppShort}.png`, color: oppColor, seed: oppSeed ? `#${oppSeed}` : null, score: oppScore }
-  // the scoring as it lands (the last dozen)
-  const landed = events.slice(0, phase === 'post' ? events.length : evtIdxRef.current)
-  let rm = 0, ro = 0
-  const rows = landed.map((e, i) => {
-    if (e.team === 'me') rm += e.pts; else ro += e.pts
-    return { key: i, at: clock(e.gameSec), team: e.team === 'me' ? myShort : oppShort, what: e.pts >= 3 ? 'three-pointer' : e.pts === 2 ? 'basket' : 'free throw', score: isHome ? `${ro}–${rm}` : `${rm}–${ro}`, me: e.team === 'me' }   // (away–home, the board's order)
-  }).reverse().slice(0, 12)
-  useEffect(() => { playsInto?.({ rows, phase, label: `${seriesName} · Game ${gameNum}` }) }, [landed.length, phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  const postMsg  = won ? '✓ Won' : '✗ Lost'
+
   return (
-    <>
-      <ScoreBug label={`${seriesName} · Game ${gameNum}`} info={isHome ? `Home · ${myShort}` : `Away · at ${oppShort}`} title={seriesName === 'NBA Finals'}
-        away={isHome ? them : me} home={isHome ? me : them}
-        phase={phase} clock={phase === 'live' ? `Q${q + 1} · ${Math.floor(qSec / 60)}:${String(qSec % 60).padStart(2, '0')}` : phase === 'post' ? 'Final' : null}
-        progress={phase === 'post' ? 1 : progress}
-        evt={visEvt ? `${visEvt.pts >= 3 ? '3PT' : visEvt.pts >= 2 ? '2PT' : 'FT'} · ${visEvt.team === 'me' ? myShort : oppShort}` : null}
-        result={`${won ? 'Won' : 'Lost'} · ${myFinal}–${oppFinal}`} win={won} />
-      {!playsInto && <PlayByPlay rows={rows} title="Scoring" empty={phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
-    </>
+    <div className={`plf-game${seriesName === 'NBA Finals' ? ' plf-game--title' : ''}${phase === 'post' ? (won ? ' plf-game-won' : ' plf-game-lost') : ''}`}>
+      <div className="plf-round-row">
+        <div className="plf-round-lbl">{seriesName} · Game {gameNum}</div>
+      </div>
+      <div className="plf-scoreboard">
+        {/* Away team (left) */}
+        <div className="plf-score-side">
+          <img
+            src={`/logos/nba/${isHome ? oppShort : myShort}.png`}
+            alt={isHome ? oppShort : myShort}
+            className="plf-team-logo-img"
+          />
+          <div className="plf-team-abbr" style={{ color: isHome ? oppColor : myColor }}>
+            {isHome ? oppShort : myShort}
+          </div>
+          {(isHome ? oppSeed : mySeed) && (
+            <div className="plf-team-seed">#{isHome ? oppSeed : mySeed}</div>
+          )}
+          <div className="plf-score-num" style={{ color: isHome ? oppColor : myColor }}>
+            <span key={noAnim ? 'l-f' : (isHome ? oppScore : myScore)} className={noAnim ? '' : 'plf-num-pop'}>
+              {isHome ? oppScore : myScore}
+            </span>
+          </div>
+        </div>
+
+        <div className="plf-score-mid">
+          <span className="plf-at-sym">@</span>
+          {phase === 'live' ? (
+            <div className="plf-live-pill"><span className="plf-live-dot" />LIVE</div>
+          ) : phase === 'post' ? (
+            <div className={`plf-result-badge ${won ? 'plf-rb-win' : 'plf-rb-loss'}`}>{won ? 'W' : 'L'}</div>
+          ) : null}
+        </div>
+
+        {/* Home team (right) */}
+        <div className="plf-score-side plf-score-opp">
+          <img
+            src={`/logos/nba/${isHome ? myShort : oppShort}.png`}
+            alt={isHome ? myShort : oppShort}
+            className="plf-team-logo-img"
+          />
+          <div className="plf-team-abbr" style={{ color: isHome ? myColor : oppColor }}>
+            {isHome ? myShort : oppShort}
+          </div>
+          {(isHome ? mySeed : oppSeed) && (
+            <div className="plf-team-seed">#{isHome ? mySeed : oppSeed}</div>
+          )}
+          <div className="plf-score-num" style={{ color: isHome ? myColor : oppColor }}>
+            <span key={noAnim ? 'r-f' : (isHome ? myScore : oppScore)} className={noAnim ? '' : 'plf-num-pop'}>
+              {isHome ? myScore : oppScore}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="plf-live-area" style={{ visibility: phase === 'live' ? 'visible' : 'hidden' }}>
+        <div className="plf-status-row">
+          <div className="plf-qtr-dots">
+            {[0, 1, 2, 3].map(i => (
+              <div
+                key={i}
+                className={`plf-qtr-dot${i < q ? ' plf-qd-done' : i === q ? ' plf-qd-active' : ''}`}
+              />
+            ))}
+          </div>
+          <div className="plf-clock-box">
+            <span className="plf-qtr-lbl">Q{q + 1}</span>
+            <span className="plf-clk-sep">·</span>
+            <span className="plf-clock-time">
+              {Math.floor(qSec / 60)}:{String(qSec % 60).padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+        <div className="plf-progress">
+          <div className="plf-progress-fill" style={{ width: `${progress * 100}%` }} />
+        </div>
+      </div>
+
+      <div className={`plf-post-line ${won ? 'plf-pl-won' : 'plf-pl-lost'}`}
+           style={{ visibility: phase === 'post' ? 'visible' : 'hidden' }}>
+        <span>{postMsg}</span>
+        <span className="plf-post-score">{myFinal} – {oppFinal}</span>
+      </div>
+    </div>
   )
 }
 
@@ -511,65 +576,94 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
     )
   }, [search, pickPool])
 
-  const busy = phase === 'spinning' || phase === 'done' || !!result
-  const logoOf = t => `/logos/nba/${t.short}.png`
+  const cardStyle = result
+    ? { '--tpm-color': result.color, borderColor: result.color + '55', boxShadow: `0 0 32px ${result.color}22, 0 32px 80px rgba(0,0,0,0.55)` }
+    : undefined
+
   return (
-    <div onClickCapture={tapGuard.onClickCapture}>
-      <SheetShell eyebrow={eyebrow} title={mode === 'pick' ? 'Pick a team' : 'Spin a team'} onClose={onCancel && !busy ? onCancel : null} className="sk-pick">
-        <div className="bap-seg" role="tablist" aria-label="Spin or pick" style={{ '--n': 2 }}>
-          <button type="button" role="tab" aria-selected={mode === 'spin'} className={mode === 'spin' ? 'is-on' : ''}
-            onClick={() => { if (locked) return; setMode('spin'); setResult(null); setSearch(''); setPhase('idle') }}>Spin</button>
-          <button type="button" role="tab" aria-selected={mode === 'pick'} className={mode === 'pick' ? 'is-on' : ''}
-            onClick={() => { if (locked) return; setMode('pick'); setResult(null); setPhase('idle') }} disabled={locked}>Pick</button>
+    <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
+      <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={cardStyle}>
+        <div className="tpm-eyebrow">{eyebrow}</div>
+        <div className="tpm-heading">{mode === 'pick' ? 'Pick a Team' : 'Spin a Team'}</div>
+
+        <div className="tpm-mode-tabs">
+          <button
+            className={`tpm-tab${mode === 'spin' ? ' tpm-tab-active' : ''}`}
+            onClick={() => { if (locked) return; setMode('spin'); setResult(null); setSearch(''); setPhase('idle') }}
+          >Spin</button>
+          <button
+            className={`tpm-tab${mode === 'pick' ? ' tpm-tab-active' : ''}`}
+            onClick={() => { if (locked) return; setMode('pick'); setResult(null); setPhase('idle') }}
+            disabled={locked}
+          >Pick</button>
         </div>
+
         {mode === 'spin' ? (
           <>
-            <div className="sk-pick-reel">
-              <div className="reels-wrap tpm-reels">
-                <div className="reel-tri reel-tri-l" />
-                <div className="reels-row">
-                  <SlotReel label="TEAM" items={items} spinning={phase === 'spinning'} idle={phase === 'idle'} locked={phase === 'done'}
-                    getDisplay={t => t.short} getSub={t => t.name.split(' ').slice(-1)[0]} target={target} onStop={handleStop} />
-                </div>
-                <div className="reel-tri reel-tri-r" />
+            <div className="reels-wrap tpm-reels">
+              <div className="reel-tri reel-tri-l" />
+              <div className="reels-row">
+                <SlotReel
+                  label="TEAM"
+                  items={items}
+                  spinning={phase === 'spinning'}
+                  idle={phase === 'idle'}
+                  locked={phase === 'done'}
+                  getDisplay={t => t.short}
+                  getSub={t => t.name.split(' ').slice(-1)[0]}
+                  target={target}
+                  onStop={handleStop}
+                />
               </div>
+              <div className="reel-tri reel-tri-r" />
             </div>
-            {result ? <PickedTeam team={result} logo={logoOf(result)} /> : (
+
+            <button
+              className="spin-btn"
+              onClick={handleSpin}
+              disabled={phase === 'spinning' || phase === 'done'}
+            >
+              SPIN
+            </button>
+          </>
+        ) : (
+          <div className="tpm-pick-wrap">
+            {result ? (
+              <div className="tpm-result" style={{ '--tpm-color': result.color }}>
+                <div className="tpm-result-bg" />
+                <img src={`/logos/nba/${result.short}.png`} alt={result.name} className="tpm-result-logo" />
+                <div className="tpm-result-name">{result.name}</div>
+                <div className="tpm-result-abbr">{result.short}</div>
+              </div>
+            ) : (
               <>
-                <p className="sk-pick-note">{spun ? 'This build already spun its team.' : `A team from ${isCustomMode || anyTeam ? 'the whole league' : 'the build'}, at random.`}</p>
-                <button type="button" className="bap-btn bap-btn--primary bap-btn--lg bap-btn--block" onClick={handleSpin} disabled={phase === 'spinning' || phase === 'done'}>Spin</button>
+                <div className="tpm-subheading">{subheading}</div>
+                <input
+                  className="tpm-pick-search"
+                  placeholder="Search teams…"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  autoComplete="off"
+                />
+                <div className="tpm-team-grid">
+                  {filteredTeams.map(team => (
+                    <button
+                      key={team.short}
+                      className="tpm-team-btn"
+                      style={{ '--t-color': team.color }}
+                      onClick={() => handlePickTeam(team)}
+                    >
+                      <img src={`/logos/nba/${team.short}.png`} alt={team.short} className="tpm-team-logo" />
+                      <span className="tpm-team-abbr">{team.short}</span>
+                    </button>
+                  ))}
+                </div>
               </>
             )}
-          </>
-        ) : result ? <PickedTeam team={result} logo={logoOf(result)} /> : (
-          <>
-            <span className="bap-eyebrow">{subheading}</span>
-            <input className="sk-pick-search" placeholder="Search teams" value={search} onChange={e => setSearch(e.target.value)} autoComplete="off" aria-label="Search teams" />
-            <div className="bap-list sk-pick-list">
-              {filteredTeams.map(team => (
-                <button key={team.short} type="button" className="bap-row sk-pick-team" style={{ '--c': team.color }} onClick={() => handlePickTeam(team)}>
-                  <i className="sk-swatch" aria-hidden="true" />
-                  <img src={logoOf(team)} alt="" loading="lazy" />
-                  <span className="sk-pick-team-name">{team.name}</span>
-                  <span className="sk-pick-team-abbr">{team.short}</span>
-                </button>
-              ))}
-              {!filteredTeams.length && <div className="sk-pick-empty">No team by that name in this build.</div>}
-            </div>
-          </>
+          </div>
         )}
-      </SheetShell>
-    </div>
-  )
-}
-
-// the team the spin or the pick landed on: its colour, its logo, its name
-function PickedTeam({ team, logo }) {
-  const ink = readableTextColor(team.color)
-  return (
-    <div className="sk-pick-result" style={{ '--team': team.color, '--team-on': ink }}>
-      <img src={logo} alt="" />
-      <span className="sk-pick-result-txt"><small>Your team</small><b>{team.name}</b></span>
+        {onCancel && <button className="ag-btn ag-btn--ghost tpm-cancel" onClick={onCancel}>CANCEL</button>}
+      </div>
     </div>
   )
 }
@@ -624,6 +718,7 @@ export function BucketModelFigure({ build, team, className = '', style = {}, hea
 
   return (
     <div ref={modelRef} className={`simp-team-model simp-team-model--bucket ${className}`} style={style}>
+      {team && <div className="simp-team-model-glow" style={{ background: `radial-gradient(circle, ${team.color}66 0%, ${team.color}22 50%, transparent 80%)` }} />}
       <img
         src="/basketballsilhouetteheadless.png"
         alt="" className="simp-sil-ghost" draggable={false}
@@ -676,111 +771,174 @@ export function BucketModelFigure({ build, team, className = '', style = {}, hea
 
 // ─── Screen 0: Build Overview ─────────────────────────────────────────────────
 
-function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = false, momentsPill = null }) {
+function ScreenBuild({ result, build, types, attrMap, onNext, adsDisabled = false, isSalaryMode = false }) {
   const { ovr, position, team } = result
   const archetype  = position === 'big'
     ? getBucketBigArchetype(ovr, build, types)
     : getBucketGuardArchetype(ovr, build, types)
-  const ovrDisplay = useCountUp(ovr, 900)
+  const ovrDisplay = ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const [rowsVisible, setRowsVisible] = useState(0)
   const filled = types.filter(t => build[t])
-  const body = useMemo(() => buildBody(build, { isBucket: true }), [build])
 
   useEffect(() => {
-    let i = 0, t
+    let i = 0
     const tick = () => {
       if (i >= filled.length) return
       i++; setRowsVisible(i)
-      t = setTimeout(tick, 80)
+      setTimeout(tick, 80)
     }
-    t = setTimeout(tick, 600)
+    const t = setTimeout(tick, 600)
     return () => clearTimeout(t)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
-  const plate = <OvrPlate ovr={filled.length ? (ovrDisplay || ovr) : null} pos={position === 'big' ? 'Big' : 'Guard'} title={archetype} stats={[[body.heightStr, 'HT'], [body.weightLbs, 'WT']]} />
   return (
-    <SimGrid rail={<>
-      <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
-      <ActionBar><PrimaryButton onClick={onNext} data-whistle>Tip off the season</PrimaryButton></ActionBar>
-      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
-    </>}>
-      <div className="sk-phone">{plate}</div>
-      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
-      {team && <FigureStage><BucketModelFigure build={build} team={team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} /></FigureStage>}
-      <section className="sk-sec">
-        <SectionHead small count={`${filled.length}`}>The build</SectionHead>
-        <BuildRows reveal={rowsVisible} rows={filled.map(t => {
+    <div className="simp-screen">
+      <div className="simp-ovr-hero">
+        <div className="simp-ovr-num">{filled.length === 0 ? '–' : (ovrDisplay || '–')}</div>
+        <div className="simp-ovr-lbl">OVR</div>
+      </div>
+      <div className="simp-archetype">{archetype}</div>
+      <button className="simp-cta" onClick={onNext}>Simulate Season</button>
+      {team && <BucketModelFigure build={build} team={team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} />}
+
+      <div className="simp-attr-table">
+        {filled.map((t, i) => {
           const meta = attrMap[t] ?? { label: t, hex: '#888' }
           const data = build[t]
           const displayVal = t === 'size' ? Math.min(11, data.val + 1) : data.val
-          return { key: t, label: meta.label, name: data.qbFull, val: displayVal, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
-        })} />
-      </section>
-    </SimGrid>
+          return (
+            <div key={t} className={`simp-attr-row${i < rowsVisible ? ' simp-row-visible' : ''}`}>
+              <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={46} logoDir="/logos/nba/" faceCenter={data.faceCenter} />
+              <div className="simp-attr-info">
+                <span className="simp-attr-name">{meta.label}</span>
+                <span className="simp-attr-qb">{data.qbFull}</span>
+              </div>
+              <span className="simp-grade-circle" style={{ background: gradeColor(displayVal), color: '#07120a' }}>
+                {valToGrade(displayVal)}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
 // ─── Season Stat Components ───────────────────────────────────────────────────
 function StatCard({ ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per }) {
-  const pct = v => (v != null ? `${v}%` : null)
   return (
-    <StatGroups groups={[
-      { label: 'Per game', items: [[ppg, 'PPG'], [rpg, 'RPG'], [apg, 'APG']] },
-      { label: 'Defense · ball control', items: [[spg, 'SPG'], [bpg, 'BPG'], [tov, 'TOV', 'l']] },
-      { label: 'Shooting', items: [[pct(fgPct), 'FG%'], [pct(threePct), '3P%'], [pct(ftPct), 'FT%']] },
-      { label: 'Efficiency', items: [[per, 'PER (est.)', 'gold'], ['15.0', 'League avg']] },
-    ]} />
+    <div className="sstat-card">
+      <div className="sstat-section-hdr">PER GAME</div>
+      <div className="sstat-tile-row">
+        <div className="sstat-tile sstat-tile--primary">
+          <span className="sstat-tile-val">{ppg ?? '—'}</span>
+          <span className="sstat-tile-lbl">PPG</span>
+        </div>
+        <div className="sstat-tile sstat-tile--primary">
+          <span className="sstat-tile-val">{rpg ?? '—'}</span>
+          <span className="sstat-tile-lbl">RPG</span>
+        </div>
+        <div className="sstat-tile sstat-tile--primary">
+          <span className="sstat-tile-val">{apg ?? '—'}</span>
+          <span className="sstat-tile-lbl">APG</span>
+        </div>
+      </div>
+
+      <div className="sstat-divider-line" />
+      <div className="sstat-section-hdr">DEFENSE / BALL CONTROL</div>
+      <div className="sstat-tile-row">
+        <div className="sstat-tile">
+          <span className="sstat-tile-val">{spg ?? '—'}</span>
+          <span className="sstat-tile-lbl">SPG</span>
+        </div>
+        <div className="sstat-tile">
+          <span className="sstat-tile-val">{bpg ?? '—'}</span>
+          <span className="sstat-tile-lbl">BPG</span>
+        </div>
+        <div className="sstat-tile sstat-tile--neg">
+          <span className="sstat-tile-val">{tov ?? '—'}</span>
+          <span className="sstat-tile-lbl">TOV</span>
+        </div>
+      </div>
+
+      <div className="sstat-divider-line" />
+      <div className="sstat-section-hdr">SHOOTING</div>
+      <div className="sstat-tile-row">
+        <div className="sstat-tile">
+          <span className="sstat-tile-val">{fgPct != null ? `${fgPct}%` : '—'}</span>
+          <span className="sstat-tile-lbl">FG%</span>
+        </div>
+        <div className="sstat-tile">
+          <span className="sstat-tile-val">{threePct != null ? `${threePct}%` : '—'}</span>
+          <span className="sstat-tile-lbl">3P%</span>
+        </div>
+        <div className="sstat-tile">
+          <span className="sstat-tile-val">{ftPct != null ? `${ftPct}%` : '—'}</span>
+          <span className="sstat-tile-lbl">FT%</span>
+        </div>
+      </div>
+
+      <div className="sstat-divider-line" />
+      <div className="sstat-per-banner">
+        <span className="sstat-per-lbl">PER (EST.) · LEAGUE AVERAGE 15</span>
+        <span className="sstat-per-val">{per ?? '—'}</span>
+      </div>
+    </div>
   )
 }
 
 // ─── Screen 1: Regular Season ─────────────────────────────────────────────────
 const CONF_LABEL = { east: 'Eastern', west: 'Western' }
 
-function ConferenceStandings({ standings, myShort, conf }) {
+function ConferenceStandings({ standings, myShort, teamColor, conf }) {
   if (!standings?.length) return null
   const topWins = standings[0].wins
   const topLosses = standings[0].losses ?? 82 - topWins
-  const rows = standings.map((row, i) => ({
-    short: row.short, logo: `/logos/nba/${row.short}.png`, w: row.wins, l: row.losses ?? 82 - row.wins, me: row.short === myShort,
-    // games behind: half of (the wins gap + the losses gap), as the NBA counts it
-    gb: i === 0 ? '-' : (((topWins - row.wins) + ((row.losses ?? 82 - row.wins) - topLosses)) / 2).toFixed(1).replace('.0', ''),
-  }))
-  return <StandingsTable title={`${CONF_LABEL[conf] ?? ''} Conference`} rows={rows} lines={{ 6: 'Play-in', 10: 'Out' }} />
-}
-
-// a stretch of the season (the last ten games): the record and his averages
-function Stretch({ games, from, to }) {
-  const slice = games.slice(from, to)
-  if (!slice.length) return null
-  const w = slice.filter(g => g.won).length
-  const avg = k => (slice.reduce((s, g) => s + (g[k] ?? 0), 0) / slice.length).toFixed(1)
   return (
-    <div className="bap-panel sk-stretch">
-      <span className="bap-eyebrow">Games {from + 1}–{to}</span>
-      <StatStrip items={[[`${w}–${slice.length - w}`, 'Record', w >= slice.length - w ? 'w' : 'l'], [avg('pts'), 'PPG'], [avg('reb'), 'RPG'], [avg('ast'), 'APG']]} size={26} />
+    <div className="bsim-standings">
+      <div className="bsim-std-header">
+        <span>{CONF_LABEL[conf] ?? ''} Conference Standings</span>
+        <span className="bsim-std-col-labels">
+          <span className="bsim-std-col-record">W–L</span>
+          <span className="bsim-std-col-gb">GB</span>
+        </span>
+      </div>
+      {standings.map((row, i) => {
+        // games behind: half of (the wins gap + the losses gap), as the NBA counts it
+        const gb = i === 0 ? '-' : (((topWins - row.wins) + ((row.losses ?? 82 - row.wins) - topLosses)) / 2).toFixed(1).replace('.0', '')
+        const isMe = row.short === myShort
+        const isPlayoffLine = i === 6
+        const isPlayinLine = i === 10
+        return (
+          <div key={row.short}>
+            {isPlayoffLine && <div className="bsim-std-divider"><span>Play-In</span></div>}
+            {isPlayinLine  && <div className="bsim-std-divider bsim-std-divider--playin"><span>Out</span></div>}
+            <div
+              className={`bsim-std-row${isMe ? ' bsim-std-row--me' : ''}`}
+              style={isMe ? { background: `${teamColor}22`, borderLeft: `3px solid ${teamColor}` } : {}}
+            >
+              <span className="bsim-std-rank">{i + 1}</span>
+              <img src={`/logos/nba/${row.short}.png`} alt={row.short} className="bsim-std-logo" />
+              <span className="bsim-std-abbr">{row.short}</span>
+              <span className="bsim-std-record">{row.wins}–{row.losses ?? 82 - row.wins}</span>
+              <span className="bsim-std-gb">{gb}</span>
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }
 
-// the league's leaders at his position, with his place (worked out once)
-function HoopsLeaders({ pos, pool, seed, name, team, value, league }) {
-  const board = useMemo(() => leaderBoard({ sport: 'bucket', pos, pool, seed, you: { name, team: team?.short, value }, league }), [pos, pool, seed, value]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <LeadersList name={name} board={board} />
-}
-
-const awardRow = (key, award, x, line) => x && ({
-  key, award, his: !!x.isPlayer, line,
-  name: x.isPlayer ? <NameTag name={x.name} self /> : x.name,
-  avatar: <img src={`/logos/nba/${x.team}.png`} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />,
-})
-
-function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime = false, director = null, onFinal = null, pool = null, userName = 'Guest', live = null, momentsPill = null, plate = null }) {
-  const { games = [], madePlayoffs, seed: rawSeed, playoffRounds = [], conference, ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, standings, team } = result
+function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime = false, director = null, onFinal = null, pool = null, userName = 'Guest', live = null }) {
+  const { games = [], madePlayoffs, seed: rawSeed, playoffRounds = [], conference, ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, ovr = 0, standings, team } = result
   const dr = useDirectedReveal({ director, pace: 70, onFinal, live: live && !live.booked ? live : null })
   const playinRound = playoffRounds.find(r => r.type === 'playin' && r.advanced)
   const seed = playinRound?.newSeed ?? rawSeed
   const [phase,       setPhase]       = useState('loading')
   const [revealed,    setRevealed]    = useState(0)
+  const [liveWins,    setLiveWins]    = useState(0)
+  const [liveLosses,  setLiveLosses]  = useState(0)
   const [awardsPhase, setAwardsPhase] = useState(0)
   const allDone = director ? dr.done : revealed === games.length
 
@@ -790,67 +948,194 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   }, [allDone]) // eslint-disable-line
 
   useEffect(() => {
+    if (!allDone) return
+  }, [allDone])
+
+  useEffect(() => {
     if (director) { const t = setTimeout(() => setPhase('playing'), 600); return () => clearTimeout(t) }
-    let t
     const loadTimer = setTimeout(() => {
       setPhase('playing')
-      let i = 0
+      let i = 0, w = 0, l = 0
       const revealNext = () => {
         if (i >= games.length) { setPhase('done'); return }
-        setRevealed(i + 1)
+        if (games[i].won) w++; else l++
+        setRevealed(i + 1); setLiveWins(w); setLiveLosses(l)
         i++
-        t = setTimeout(revealNext, 45)
+        setTimeout(revealNext, 45)
       }
       revealNext()
     }, 900)
-    return () => { clearTimeout(loadTimer); clearTimeout(t) }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    return () => clearTimeout(loadTimer)
+  }, [])
 
-  // the awards land one after another once the season's in
+  // Start awards animation after season dots finish
   useEffect(() => {
-    if (!allDone) return undefined
+    if (!allDone) return
     const base = 900
-    const ts = [1800, 2150, 2900, 3200, 3800].map((ms, i) => setTimeout(() => setAwardsPhase(i + 1), base + ms))
-    return () => ts.forEach(clearTimeout)
+    const t1 = setTimeout(() => setAwardsPhase(1), base + 1800)
+    const t2 = setTimeout(() => setAwardsPhase(2), base + 2150)
+    const t3 = setTimeout(() => setAwardsPhase(3), base + 2900)
+    const t4 = setTimeout(() => setAwardsPhase(4), base + 3200)
+    const t5 = setTimeout(() => setAwardsPhase(5), base + 3800)
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5) }
   }, [allDone])
 
-  if (phase === 'loading') return <Working label="Simulating season" />
-  const shown = director ? dr.games : games.slice(0, revealed)
-  const total = director ? dr.total : games.length
-  const w = shown.filter(g => g.won).length
-  const seedLabel = !allDone ? null : madePlayoffs ? (playinRound ? `Through the play-in · #${seed} seed` : `#${seed} seed · ${CONF_LABEL[conference] ?? ''}`) : rawSeed <= 10 ? `Play-in · #${rawSeed}` : 'Missed the playoffs'
+  const seedLabel = seed <= 6 ? `#${seed} Seed` : seed <= 8 ? `#${seed} Seed` : rawSeed <= 10 ? `Play-In #${rawSeed}` : 'Missed Playoffs'
   const mvp  = awards?.mvp
   const dpoy = awards?.dpoy
-  const awardRows = [
-    awardsPhase >= 2 && awardRow('mvp', 'Most Valuable Player', mvp, mvp && `${mvp.ppg} PPG · ${mvp.rpg} RPG · ${mvp.apg} APG`),
-    awardsPhase >= 4 && awardRow('dpoy', 'Defensive Player of the Year', dpoy, dpoy && `${dpoy.spg} SPG · ${dpoy.bpg} BPG`),
-  ].filter(Boolean)
+
   return (
-    <SimGrid rail={<>
-      {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>Enter the playoffs</PrimaryButton></ActionBar>}
-      {plate && !allDone && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
-      {allDone && <section className="sk-sec"><SectionHead small>His season</SectionHead><StatCard ppg={ppg} rpg={rpg} apg={apg} spg={spg} bpg={bpg} tov={tov} fgPct={fgPct} threePct={threePct} ftPct={ftPct} per={per} /></section>}
-      {allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
-      {allDone && director && pool && <HoopsLeaders pos={result.position} pool={pool} seed={director.seed} name={userName} team={team} value={ppg} league={isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null} />}
-      {allDone && !adsDisabled && <div id="ramp-cntr1-square" className="simp-season-ad" />}
-    </>}>
-      <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
-      <RecordHero w={w} l={shown.length - w} label={allDone ? `Final · ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
-      {director && <PulseFrame><Pulse games={dr.games} total={dr.total} playoffWins={44} /></PulseFrame>}
-      {director && <Ticker items={dr.headlines} />}
-      {/* only the moments get a card: a card per game flashed by too fast to read */}
-      {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
-      {director && <MilestoneList items={dr.fresh} />}
-      {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
-      <section className="sk-sec">
-        <SectionHead small count={`${shown.length}/${total}`}>The season</SectionHead>
-        <WeekStrip games={director ? director.games : games} revealed={shown.length} total={total} />
-      </section>
-      {director && dr.k >= 10 && !dr.moment && (
-        <Stretch games={director.games} from={Math.floor((dr.k - 1) / 10) * 10} to={Math.min(dr.k, Math.floor((dr.k - 1) / 10) * 10 + 10)} />
+    <div className="simp-screen">
+      {phase === 'loading' && (
+        <div className="simp-loading">
+          <div className="simp-loading-dot" /><div className="simp-loading-dot" /><div className="simp-loading-dot" />
+          <div className="simp-loading-lbl">Simulating season…</div>
+        </div>
       )}
-      {allDone && <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} />}
-    </SimGrid>
+      {phase !== 'loading' && (
+        <>
+          <div className="simp-eyebrow">{isAllTime ? 'All-Time Regular Season' : 'Regular Season'}</div>
+          <div className="simp-live-record">
+            <span className="slr-w">{director ? dr.games.filter(g => g.won).length : liveWins}</span>
+            <span className="slr-sep">–</span>
+            <span className="slr-l">{director ? dr.games.filter(g => !g.won).length : liveLosses}</span>
+          </div>
+          {director && <Pulse games={dr.games} total={dr.total} playoffWins={44} />}
+          {director && <Wire items={dr.headlines} />}
+          {/* only the moments get a card: a card per game flashed by too fast to read */}
+          {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
+          {director && <Milestones items={dr.fresh} />}
+          {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
+          <div className="bsim-season-dots">
+            {(director ? dr.games : games.slice(0, revealed)).map((g, i) => (
+              <span key={i} className={`bsim-sdot bsim-sdot--${g.won ? 'w' : 'l'}`} />
+            ))}
+          </div>
+          {director && dr.k >= 10 && !dr.moment && (
+            <StretchCard games={director.games} from={Math.floor((dr.k - 1) / 10) * 10} to={Math.min(dr.k, Math.floor((dr.k - 1) / 10) * 10 + 10)} pos={result.position} />
+          )}
+          {allDone && (
+            <ConferenceStandings standings={standings} myShort={team?.short} teamColor={team?.color} conf={conference} />
+          )}
+          {allDone && !adsDisabled && (
+            <div id="ramp-cntr1-square" className="simp-season-ad" />
+          )}
+          {allDone && (
+            <StatCard ppg={ppg} rpg={rpg} apg={apg} spg={spg} bpg={bpg} tov={tov} fgPct={fgPct} threePct={threePct} ftPct={ftPct} per={per} />
+          )}
+          {allDone && director && pool && <Leaders sport="bucket" pos={result.position} pool={pool} league={isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null} seed={director.seed} you={{ name: userName, team: team?.short, value: ppg }} />}
+
+          {allDone && awards && (
+            <>
+              <div className="sawd-title">Season Awards</div>
+
+              {awardsPhase === 0 && (
+                <div className="sawd-tallying">
+                  <div className="sawd-tally-dots">
+                    <span className="sawd-dot" /><span className="sawd-dot" /><span className="sawd-dot" />
+                  </div>
+                  <div className="sawd-tally-lbl">Tallying votes…</div>
+                </div>
+              )}
+
+              {awardsPhase >= 2 && mvp && (
+                <div className="sawd-award-card sawd-award-card--mvp">
+                  <div className="sawd-award-label">Most Valuable Player</div>
+                  <div className="sawd-award-winner">
+                    <img src={`/logos/nba/${mvp.team}.png`} alt={mvp.team} className="sawd-winner-logo" />
+                    <div className="sawd-winner-info">
+                      <div className="sawd-winner-name">{mvp.name}</div>
+                      <div className="sawd-winner-stats">{mvp.ppg} PPG · {mvp.rpg} RPG · {mvp.apg} APG</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {awardsPhase >= 4 && dpoy && (
+                <div className="sawd-award-card sawd-award-card--def">
+                  <div className="sawd-award-label sawd-award-label--def">Defensive Player of the Year</div>
+                  <div className="sawd-award-winner">
+                    <img src={`/logos/nba/${dpoy.team}.png`} alt={dpoy.team} className="sawd-winner-logo" />
+                    <div className="sawd-winner-info">
+                      <div className="sawd-winner-name">{dpoy.name}</div>
+                      <div className="sawd-winner-stats">{dpoy.spg} SPG · {dpoy.bpg} BPG</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {awardsPhase >= 5 && (
+            <button className="simp-cta simp-cta-in simp-cta--pin" onClick={onNext}>Enter Playoffs</button>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+// ─── Screen 2: Season Awards ─────────────────────────────────────────────────
+function ScreenAwards({ awards, onNext }) {
+  const [phase, setPhase] = useState(0)
+  // 0=tallying  1=mvp-flash  2=mvp-card  3=dpoy-flash  4=dpoy-card  5=continue
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase(1), 1800)
+    const t2 = setTimeout(() => setPhase(2), 2150)
+    const t3 = setTimeout(() => setPhase(3), 2900)
+    const t4 = setTimeout(() => setPhase(4), 3200)
+    const t5 = setTimeout(() => setPhase(5), 3800)
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5) }
+  }, [])
+
+  if (!awards) return null
+  const { mvp, dpoy } = awards
+
+  return (
+    <div className="simp-screen">
+
+      <div className="sawd-title">Season Awards</div>
+
+      {phase === 0 && (
+        <div className="sawd-tallying">
+          <div className="sawd-tally-dots">
+            <span className="sawd-dot" /><span className="sawd-dot" /><span className="sawd-dot" />
+          </div>
+          <div className="sawd-tally-lbl">Tallying votes…</div>
+        </div>
+      )}
+
+      {phase >= 2 && (
+        <div className="sawd-award-card sawd-award-card--mvp" key="mvp-card">
+          <div className="sawd-award-label">Most Valuable Player</div>
+          <div className="sawd-award-winner">
+            <img src={`/logos/nba/${mvp.team}.png`} alt={mvp.team} className="sawd-winner-logo" />
+            <div className="sawd-winner-info">
+              <div className="sawd-winner-name">{mvp.name}</div>
+              <div className="sawd-winner-stats">{mvp.ppg} PPG · {mvp.rpg} RPG · {mvp.apg} APG</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {phase >= 4 && (
+        <div className="sawd-award-card sawd-award-card--def" key="dpoy-card">
+          <div className="sawd-award-label sawd-award-label--def">Defensive Player of the Year</div>
+          <div className="sawd-award-winner">
+            <img src={`/logos/nba/${dpoy.team}.png`} alt={dpoy.team} className="sawd-winner-logo" />
+            <div className="sawd-winner-info">
+              <div className="sawd-winner-name">{dpoy.name}</div>
+              <div className="sawd-winner-stats">{dpoy.spg} SPG · {dpoy.bpg} BPG</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {phase >= 5 && (
+        <button className="simp-cta simp-cta-in simp-cta--pin" onClick={onNext}>Enter Playoffs</button>
+      )}
+    </div>
   )
 }
 
@@ -903,39 +1188,91 @@ function getEffectiveEntry(displayRank, playerRank) {
   return GOAT_MAP[displayRank - 1] ?? null
 }
 
-function GoatAvatar({ entry, isPlayer, playerTeam, playerTeamColor, size = 56, photo: own = null }) {
+
+function GoatAvatar({ entry, isPlayer, playerTeam, playerTeamColor, size = 56 }) {
   const teamShort  = isPlayer ? playerTeam : entry?.team
   const teamObj    = TEAM_MAP[teamShort]
   const color      = isPlayer ? playerTeamColor : teamObj?.color
   const headshotId = !isPlayer ? NBA_HEADSHOTS[entry?.name] : null
-  const photo      = isPlayer ? own : headshotId ? `${HEADSHOT_BASE}/nba/${headshotId}.webp` : null
-  return <QBAvatar photo={photo} team={teamShort} color={color} size={size} logoDir="/logos/nba/" who={isPlayer ? null : entry} />
+  const photo      = headshotId ? `${HEADSHOT_BASE}/nba/${headshotId}.webp` : null
+  return (
+    <QBAvatar
+      photo={photo}
+      team={teamShort}
+      color={color}
+      size={size}
+      logoDir="/logos/nba/"
+      who={isPlayer ? null : entry}
+    />
+  )
 }
 
-function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null }) {
+function GoatCard({ rank, entry, isPlayer, playerTeam, playerTeamColor, userName = 'Guest' }) {
+  const displayName = isPlayer ? userName : (entry?.name ?? '—')
+  const teamShort   = isPlayer ? playerTeam : entry?.team
+  const teamObj     = TEAM_MAP[teamShort]
+  const accentColor = isPlayer ? '#e8a820' : (teamObj?.color ?? 'rgba(255,255,255,0.15)')
+  const rings       = isPlayer ? 0 : (entry?.rings ?? 0)
+  const isGoat = !isPlayer && rank === 1
+  return (
+    <div
+      className={`goat-card${isPlayer ? ' goat-card--you' : ''}${isGoat ? ' goat-card--rank1' : ''}`}
+      style={{ '--accent': accentColor }}
+    >
+      {isGoat && <span className="goat-card-watermark" aria-hidden="true">G.O.A.T.</span>}
+      <span className="goat-card-rank">{rank}</span>
+      <GoatAvatar
+        entry={entry ?? {}}
+        isPlayer={isPlayer}
+        playerTeam={playerTeam}
+        playerTeamColor={playerTeamColor}
+        size={isPlayer ? 56 : 44}
+      />
+      <div className="goat-card-info">
+        <span className="goat-card-name">{displayName}</span>
+        {teamShort && <span className="goat-card-team">{teamShort}</span>}
+      </div>
+
+    </div>
+  )
+}
+
+function ScreenGOAT({ result, awards, onNext, onReset, onBack, adsDisabled = false, userName = 'Guest' }) {
   const { ovr, team } = result
   const playerRank   = computeGoatRank(result, awards)
   const qualified    = playerRank !== null
+
   const [phase,       setPhase]      = useState('checking')
   const [tickerRank,  setTickerRank] = useState(76)
+  const [listVisible, setListVisible] = useState(false)
   const listRef = useRef(null)
 
+
   useEffect(() => {
-    const t = setTimeout(() => setPhase(qualified ? 'ticker' : 'miss'), 2200)
+    const t = setTimeout(() => { setPhase(qualified ? 'ticker' : 'miss'); if (!qualified) setListVisible(true) }, 2200)
     return () => clearTimeout(t)
   }, [qualified])
 
   useEffect(() => {
-    if (phase !== 'ticker') return undefined
-    if (tickerRank === 76) { setTickerRank(75); return undefined }
+    if (phase !== 'ticker') return
+    if (tickerRank === 76) { setTickerRank(75); return }
     if (tickerRank === playerRank) {
       const t = setTimeout(() => {
         setPhase('revealed')
-        setTimeout(() => listRef.current?.querySelector('[data-me]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 1100)
+        setTimeout(() => {
+          setListVisible(true)
+          // scroll player row into center after list paints
+          setTimeout(() => {
+            if (listRef.current) {
+              const youRow = listRef.current.querySelector('.goat-card--you')
+              if (youRow) youRow.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            }
+          }, 500)
+        }, 600)
       }, 1100)
       return () => clearTimeout(t)
     }
-    if (tickerRank < playerRank) { setPhase('revealed'); return undefined }
+    if (tickerRank < playerRank) { setPhase('revealed'); setListVisible(true); return }
     const dist  = tickerRank - playerRank
     const delay = dist > 20 ? 50 : dist > 10 ? 90 : dist > 5 ? 170 : 290
     const t = setTimeout(() => setTickerRank(r => r - 1), delay)
@@ -944,45 +1281,90 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
 
   // Ticker uses shifted list so rank never spoils your position
   const tickerEntry = tickerRank > playerRank ? GOAT_MAP[tickerRank - 1] : GOAT_MAP[tickerRank]
-  const head = <SectionHead end={<span className="bap-eyebrow">All-time top 75</span>}>GOAT status</SectionHead>
-  if (phase === 'checking') return <SimGrid>{head}<Working label="Checking the credentials" ms={2100} /></SimGrid>
-  if (phase === 'ticker') {
-    return (
-      <SimGrid>
-        {head}
-        <button type="button" className="bap-panel sk-goat-tick" onClick={() => setPhase('revealed')} aria-label="Skip to his rank">
-          <span className="sk-goat-rank">#{tickerRank}</span>
-          <GoatAvatar entry={tickerEntry ?? {}} isPlayer={false} size={96} />
-          <span className="sk-goat-name">{tickerEntry?.name ?? '…'}</span>
-          <span className="sk-goat-sub">{tickerEntry?.team ?? ''}</span>
-        </button>
-      </SimGrid>
-    )
-  }
-  const rows = Array.from({ length: 75 }, (_, i) => i + 1).map(r => {
-    const me = qualified && r === playerRank
-    const e = me ? null : qualified ? getEffectiveEntry(r, playerRank) : GOAT_MAP[r]
-    const short = me ? team?.short : e?.team
-    return {
-      rank: r, me, goat: !me && r === 1, color: TEAM_MAP[short]?.color,
-      avatar: <GoatAvatar entry={e ?? {}} isPlayer={me} playerTeam={team?.short} playerTeamColor={team?.color} size={me ? 48 : 40} photo={iqPhoto} />,
-      name: me ? <NameTag name={userName} self /> : (e?.name ?? '—'),
-      meta: me ? `${short ?? ''} · this season` : [short, e?.rings ? `${e.rings} ${e.rings === 1 ? 'ring' : 'rings'}` : null].filter(Boolean).join(' · '),
+
+  // Full 75-rank list with player inserted
+  const fullList = []
+  if (qualified) {
+    for (let r = 75; r >= 1; r--) {
+      fullList.push(r)
     }
-  })
+  }
+
+  const skip = () => { setPhase('revealed'); setListVisible(true) }
+
   return (
-    <SimGrid rail={<ActionBar><PrimaryButton onClick={onNext}>Final report</PrimaryButton></ActionBar>}>
-      {head}
-      <div className="bap-panel bap-panel--raised sk-goat-hero">
-        <span className={`sk-goat-rank${qualified ? '' : ' bap-muted'}`}>{qualified ? `#${playerRank}` : 'NR'}</span>
-        <span className="sk-goat-txt">
-          <span className="bap-eyebrow">Top 75 players of all time</span>
-          <span className="sk-goat-name"><NameTag name={userName} self /></span>
-          <span className="sk-goat-sub">{qualified ? `Ranked #${playerRank} all time` : `Missed the cut · OVR ${ovr}`}</span>
-        </span>
-      </div>
-      <RankList rows={rows} listRef={listRef} />
-    </SimGrid>
+    <div className="simp-screen goat-screen">
+      <div className="goat-screen-title">GOAT STATUS</div>
+      <div className="goat-page-title">Top 75 Players</div>
+      <div className="goat-eyebrow">OF ALL TIME</div>
+
+      {phase === 'checking' && (
+        <div className="goat-checking">
+          <div className="goat-check-ring" />
+          <div className="goat-check-lbl">Checking the credentials…</div>
+        </div>
+      )}
+
+      {phase === 'miss' && (
+        <>
+          <div className="goat-miss-card">
+            <div className="goat-miss-title">Missed the Cut</div>
+            <div className="goat-miss-ovr">OVR {ovr}</div>
+          </div>
+          <button className="simp-cta simp-cta-in" onClick={onNext} style={{ marginBottom: 8 }}>Final Report →</button>
+          <div ref={listRef} className={`goat-full-list${listVisible ? ' goat-list-in' : ''}`}>
+            {Array.from({ length: 75 }, (_, i) => 75 - i).map(r => (
+              <React.Fragment key={r}>
+                <GoatCard rank={r} entry={GOAT_MAP[r]} isPlayer={false} playerTeam={team?.short} playerTeamColor={team?.color} />
+              </React.Fragment>
+            ))}
+          </div>
+          <button className="simp-cta simp-cta-in" onClick={onNext} style={{ marginTop: 12 }}>Final Report →</button>
+        </>
+      )}
+
+      {phase === 'ticker' && (
+        <div className="goat-ticker" onClick={skip}>
+          <div className="goat-ticker-rank">#{tickerRank}</div>
+          <GoatAvatar entry={tickerEntry ?? {}} isPlayer={false} playerTeam={null} playerTeamColor={null} size={120} />
+          <div className="goat-ticker-name">{tickerEntry?.name ?? '…'}</div>
+          <div className="goat-ticker-team">{tickerEntry?.team ?? ''}</div>
+        </div>
+      )}
+
+      {phase === 'revealed' && (
+        <>
+          <div className="goat-reveal-banner">
+            <div className="goat-reveal-you">{userName} is ranked</div>
+            <div className="goat-reveal-rank">#{playerRank}</div>
+          </div>
+
+          <button className="simp-cta simp-cta-in" onClick={onNext} style={{ marginBottom: 8 }}>Final Report →</button>
+          <div
+            ref={listRef}
+            className={`goat-full-list${listVisible ? ' goat-list-in' : ''}`}
+          >
+            {fullList.map(r => {
+              const isMe = r === playerRank
+              const eff  = isMe ? null : getEffectiveEntry(r, playerRank)
+              return (
+                <React.Fragment key={r}>
+                  <GoatCard
+                    userName={userName}
+                    rank={r}
+                    entry={eff}
+                    isPlayer={isMe}
+                    playerTeam={team?.short}
+                    playerTeamColor={team?.color}
+                  />
+                </React.Fragment>
+              )
+            })}
+          </div>
+          <button className="simp-cta simp-cta-in" onClick={onNext} style={{ marginTop: 12 }}>Final Report →</button>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -1014,37 +1396,64 @@ function genPlayoffGameStats(baseStats, won) {
 }
 
 // ─── Playoff Stats Log ────────────────────────────────────────────────────────
-function PlayoffStatsLog({ log }) {
+function PlayoffStatsLog({ log, playoffRounds }) {
   // log: [{ roundIdx, roundName, oppShort, gameNum, won, pts, reb, ast, blk, stl }]
   const [selRound, setSelRound] = useState(null)
+
   if (!log.length) return null
+
+  // Group by roundIdx
   const byRound = {}
   for (const entry of log) {
     if (!byRound[entry.roundIdx]) byRound[entry.roundIdx] = { name: entry.roundName, opp: entry.oppShort, games: [] }
     byRound[entry.roundIdx].games.push(entry)
   }
   const roundKeys = Object.keys(byRound).map(Number).sort((a, b) => a - b)
+
   const displayRound = selRound !== null ? selRound : roundKeys[roundKeys.length - 1]
   const roundData = byRound[displayRound]
-  const seriesAvg = key => (roundData.games.reduce((s, g) => s + g[key], 0) / roundData.games.length).toFixed(1)
+
+  const seriesAvg = (key) => {
+    const vals = roundData.games.map(g => g[key])
+    return (vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(1) // avg can have .5
+  }
+
   return (
-    <section className="sk-sec">
-      <SectionHead small>Playoff game log</SectionHead>
-      <div className="bap-tabs" role="tablist" aria-label="Round">
-        {roundKeys.map(rk => <button key={rk} type="button" role="tab" aria-selected={displayRound === rk} onClick={() => setSelRound(rk)}>{byRound[rk].name.replace('Conference ', 'Conf ')}</button>)}
+    <div className="po-log">
+      <div className="po-log-tabs">
+        {roundKeys.map(rk => (
+          <button
+            key={rk}
+            className={`po-log-tab${displayRound === rk ? ' po-log-tab--active' : ''}`}
+            onClick={() => setSelRound(rk)}
+          >{byRound[rk].name.replace('Conference ', 'Conf ')}</button>
+        ))}
       </div>
       {roundData && (
-        <div className="bap-list sk-log">
-          <div className="sk-log-row sk-log-head"><span>vs {roundData.opp}</span><span className="sk-log-avg">{seriesAvg('pts')} / {seriesAvg('reb')} / {seriesAvg('ast')} avg</span></div>
-          <div className="sk-log-row sk-log-cols"><span>G</span><span></span><span>PTS</span><span>REB</span><span>AST</span><span>BLK</span><span>STL</span></div>
-          {roundData.games.map((g, i) => (
-            <div key={i} className={`sk-log-row sk-log-game ${g.won ? 'is-w' : 'is-l'}`}>
-              <span>{g.gameNum}</span><b>{g.won ? 'W' : 'L'}</b><span>{g.pts}</span><span>{g.reb}</span><span>{g.ast}</span><span>{g.blk}</span><span>{g.stl}</span>
+        <>
+          <div className="po-log-series-hdr">
+            <span className="po-log-opp">vs {roundData.opp}</span>
+            <span className="po-log-avg">{seriesAvg('pts')} / {seriesAvg('reb')} / {seriesAvg('ast')} avg</span>
+          </div>
+          <div className="po-log-table">
+            <div className="po-log-head">
+              <span>G</span><span>RES</span><span>PTS</span><span>REB</span><span>AST</span><span>BLK</span><span>STL</span>
             </div>
-          ))}
-        </div>
+            {roundData.games.map((g, i) => (
+              <div key={i} className={`po-log-row${g.won ? ' po-log-row-w' : ' po-log-row-l'}`}>
+                <span>{g.gameNum}</span>
+                <span className={g.won ? 'po-log-w' : 'po-log-l'}>{g.won ? 'W' : 'L'}</span>
+                <span>{g.pts}</span>
+                <span>{g.reb}</span>
+                <span>{g.ast}</span>
+                <span>{g.blk}</span>
+                <span>{g.stl}</span>
+              </div>
+            ))}
+          </div>
+        </>
       )}
-    </section>
+    </div>
   )
 }
 
@@ -1385,11 +1794,6 @@ function FullBracket({ myConf, confBracket, otherBracket, myShort, mySeed, teamC
   )
 }
 
-// The bracket redrawn only when what it shows changes: its parts are made inside it, so every redraw built the whole
-// tree again, and the live game's scoring (shown beside it) redraws the screen at every basket
-const sameBracket = (a, b) => Object.keys(a).every(k => (Array.isArray(a[k]) && Array.isArray(b[k]) && k === 'activeGames' ? a[k].join() === b[k].join() : a[k] === b[k]))
-const MemoBracket = React.memo(FullBracket, sameBracket)
-
 // ─── Screen 3: NBA Playoffs ───────────────────────────────────────────────────
 function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, adsDisabled = false }) {
   const { playoffRounds = [], madePlayoffs, team, standings = [], seed: rawSeed } = result
@@ -1413,14 +1817,14 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const [timerPct,         setTimerPct]         = useState(0)
   const [playoffGameLog,   setPlayoffGameLog]   = useState([])
   const [showStatsLog,     setShowStatsLog]     = useState(false)
-  const [plays,            setPlays]            = useState(null)   // the live game's scoring, shown in the rail
   const [parallelSeriesMap,  setParallelSeriesMap]  = useState({})
-  const [ringOpen,           setRingOpen]           = useState(false)   // app: the title moment, once the Finals are won
+  const [champPopped,        setChampPopped]        = useState(false)
+  const [ringOpen,           setRingOpen]           = useState(false)   // app: title moment after the bottle pops
   useEffect(() => {
-    if (!APP_SIM || status !== 'champion') return undefined
-    const t = setTimeout(() => setRingOpen(true), 900)
+    if (!APP_SIM || !champPopped) return
+    const t = setTimeout(() => setRingOpen(true), 1300)
     return () => clearTimeout(t)
-  }, [status])
+  }, [champPopped])
 
   // Ref so autoSkip effect can call handleSkip even though it's defined after early returns
   const handleSkipRef = useRef(null)
@@ -1509,21 +1913,34 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
 
   if (!madePlayoffs && !playinEliminatedRound) {
     return (
-      <SimGrid>
-        <SectionHead>Postseason</SectionHead>
-        <EndCard tone="miss" eyebrow={`${result.wins}–${result.losses} season`} title="Missed the playoffs" line="No postseason this year" />
-        <ActionBar><PrimaryButton onClick={onNext}>See the summary</PrimaryButton></ActionBar>
-      </SimGrid>
+      <div className="simp-screen simp-screen-center">
+        <div className="simp-eyebrow">Postseason</div>
+        <div className="simp-miss-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="24" cy="24" r="19"/><path d="M16 16l16 16M32 16L16 32"/>
+          </svg>
+        </div>
+        <div className="simp-miss-title">Missed the Playoffs</div>
+        <button className="simp-cta" onClick={onNext}>See Summary</button>
+      </div>
     )
   }
 
   if (playinEliminatedRound) {
     return (
-      <SimGrid>
-        <SectionHead>Play-in tournament</SectionHead>
-        <EndCard tone="out" eyebrow="Season over" title="Out in the play-in" line={playinEliminatedRound.opponent?.short ? `Lost to ${playinEliminatedRound.opponent.short}` : 'Better luck next season'} />
-        <ActionBar><PrimaryButton onClick={onNext}>See the summary</PrimaryButton></ActionBar>
-      </SimGrid>
+      <div className="simp-screen simp-screen-center">
+        <div className="simp-eyebrow">Play-In Tournament</div>
+        <div className="simp-miss-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="24" cy="24" r="19"/><path d="M16 16l16 16M32 16L16 32"/>
+          </svg>
+        </div>
+        <div className="simp-miss-title">Eliminated in Play-In</div>
+        <div className="simp-miss-sub" style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13, marginTop: 6 }}>
+          {playinEliminatedRound.opponent?.short ? `Lost to ${playinEliminatedRound.opponent.short}` : 'Better luck next season'}
+        </div>
+        <button className="simp-cta" onClick={onNext}>See Summary</button>
+      </div>
     )
   }
 
@@ -1538,15 +1955,28 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   // ── Tip-off screen ──
   if (!tipOff) {
     return (
-      <SimGrid rail={<FullBracket myConf={conf} confBracket={confBracket} otherBracket={otherBracket} myShort={teamShort} mySeed={seed} teamColor={teamColor} activeRoundIdx={-1} activeGames={[]} />}>
-        <SectionHead>{isAllTime ? 'All-Time playoffs' : 'Playoffs'}</SectionHead>
-        <div className="bap-panel bap-panel--raised sk-tip">
-          <span className="bap-eyebrow">{CONF_LABEL[conf] ?? ''} Conference · First round</span>
-          <span className="sk-tip-seed">#{seed} seed</span>
-          <span className="sk-tip-team"><img src={`/logos/nba/${teamShort}.png`} alt="" /><b>{team?.name ?? teamShort}</b></span>
+      <div className="simp-screen">
+        <div className="simp-eyebrow" style={{ textAlign: 'center' }}>{isAllTime ? 'All-Time Playoffs' : 'Playoffs'}</div>
+        <div className="tipoff-header">
+          <div className="tipoff-arena">
+            <span className={`tipoff-ball${ballFired ? ' tipoff-ball--fired' : ''}`}><IconBall size="1em" className="ico-inline" /></span>
+          </div>
+          <div className="tipoff-sub">#{seed} Seed · {teamShort}</div>
+          <button className="tipoff-spin-btn" onClick={handleTipOff} disabled={ballFired}>
+            {ballFired ? 'STARTING…' : 'TIP OFF'}
+          </button>
         </div>
-        <ActionBar><PrimaryButton onClick={handleTipOff} disabled={ballFired}>{ballFired ? 'Starting…' : 'Tip off the playoffs'}</PrimaryButton></ActionBar>
-      </SimGrid>
+        <FullBracket
+          myConf={conf}
+          confBracket={confBracket}
+          otherBracket={otherBracket}
+          myShort={teamShort}
+          mySeed={seed}
+          teamColor={teamColor}
+          activeRoundIdx={-1}
+          activeGames={[]}
+        />
+      </div>
     )
   }
 
@@ -1556,15 +1986,21 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   // Play-in
   if (currentRound.type === 'playin') {
     return (
-      <SimGrid>
-        <SectionHead>Play-in tournament</SectionHead>
-        <div className={`sk-endcard ${currentRound.advanced ? 'is-champ sk-endcard--adv' : 'is-out'}`}>
-          <span className="bap-eyebrow">{currentRound.advanced ? 'Through to the playoffs' : 'Eliminated'}</span>
-          <h2 className="sk-endcard-title">{currentRound.label}</h2>
-          {currentRound.games && <SeriesPips games={currentRound.games} of={currentRound.games.length} />}
-          <span className="bap-meter" style={{ '--h': '4px', width: 'min(260px, 80%)' }}><i style={{ '--v': timerPct, transition: 'none' }} /></span>
+      <div className="simp-screen">
+        <div className="simp-eyebrow">Play-In Tournament</div>
+        <div className={`bsim-playin-card${currentRound.advanced ? ' bsim-playin-card--adv' : ' bsim-playin-card--elim'}`}>
+          <div className="bsim-playin-result">{currentRound.advanced ? '✓ Advanced' : '✗ Eliminated'}</div>
+          <div className="bsim-playin-label">{currentRound.label}</div>
+          {currentRound.games && (
+            <div className="bsim-dots" style={{ marginTop: 8 }}>
+              {currentRound.games.map((g, i) => (
+                <span key={i} className={`bsim-dot bsim-dot--${g === 'W' ? 'w' : 'l'}`}>{g}</span>
+              ))}
+            </div>
+          )}
         </div>
-      </SimGrid>
+        <div className="plf-series-timer"><div className="plf-series-timer-fill" style={{ width: `${timerPct}%` }} /></div>
+      </div>
     )
   }
 
@@ -1856,42 +2292,100 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const playerHigherSeed = seed <= (currentRound.opponent?.seed ?? 9)
   const isHome = higherSeedHome ? playerHigherSeed : !playerHigherSeed
 
-  const lastOpp = currentRound.name === 'NBA Finals' ? (otherBracket?.confChamp?.short ?? currentRound.opponent?.short) : currentRound.opponent?.short
-  const speed = (
-    <SpeedControl speed={speedMult} paused={paused} onSpeed={v => { setSpeedMult(v); setPaused(false) }} onPause={() => setPaused(p => !p)} onSkip={handleSkip} skipLabel={['Skip', 'playoffs']} />
-  )
   return (
-    <SimGrid rail={<>
-      {(status === 'champion' || status === 'eliminated') && <ActionBar><PrimaryButton onClick={onNext}>GOAT status</PrimaryButton></ActionBar>}
-      {plays && status !== 'champion' && status !== 'eliminated' && !isBetween && <PlayByPlay rows={plays.rows} title={`Scoring · ${plays.label}`} empty={plays.phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
-      <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section>
-      {(status === 'champion' || status === 'eliminated' || showStatsLog) && <PlayoffStatsLog log={playoffGameLog} />}
-      {showStatsLog && !adsDisabled && status !== 'champion' && status !== 'eliminated' && <div id="ramp-cntr1-plf-log" className="plf-banner-ad" />}
-    </>}>
-      <SectionHead>{isAllTime ? 'All-Time playoffs' : 'Playoffs'}</SectionHead>
+    <div className="simp-screen">
+
+      {/* Champion */}
       {status === 'champion' && endScore && (
-        <EndCard tone="champ" trophy="/trophybasketball.webp" eyebrow={currentRound.name} title="NBA champions" line={`${endScore.myW}–${endScore.oppW} vs ${otherBracket?.confChamp?.short ?? currentRound.opponent?.short}`} />
+        <>
+          <div className="simp-eyebrow-row"><div className="simp-eyebrow">Playoffs</div></div>
+          <div className="plf-end-card plf-end-card--champ">
+            {champPopped && (
+              <div className="plf-champ-bubbles" aria-hidden="true">
+                {Array.from({length: 18}).map((_,i) => (
+                  <span key={i} className="plf-bubble" style={{
+                    '--bx': `${Math.round((Math.random()-0.5)*180)}px`,
+                    '--by': `${-Math.round(60 + Math.random()*120)}px`,
+                    '--bs': `${0.5 + Math.random()*1.1}`,
+                    animationDelay: `${(i * 0.045).toFixed(2)}s`,
+                  }}>✦</span>
+                ))}
+              </div>
+            )}
+            {champPopped
+              ? <img src="/trophybasketball.webp" alt="" className="sfb-trophy plf-trophy-reveal" />
+              : <button className="plf-champ-bottle" onClick={() => setChampPopped(true)} aria-label="Pop champagne">🍾</button>
+            }
+            <div className="plf-champ-label">NBA Champions!</div>
+            <div className="plf-champ-sub">{endScore.myW}–{endScore.oppW} vs {otherBracket?.confChamp?.short ?? currentRound.opponent?.short} · {currentRound.name}</div>
+            {/* The way on is always there. It used to appear only once the bottle was tapped, and a champion who didn't
+                know the bottle was a button was left on this screen with no GOAT Status and no Final Report (a loss
+                showed the button at once). The bottle is still there to pop: the trophy and the ring come with it. */}
+            {!champPopped && <div className="plf-champ-tap-hint">tap the bottle</div>}
+            <button key={champPopped ? 'popped' : 'ready'} className={`simp-cta${champPopped ? ' simp-cta-in plf-report-reveal' : ''}`} onClick={onNext}>GOAT Status →</button>
+          </div>
+          <PlayoffStatsLog log={playoffGameLog} playoffRounds={playoffRounds} />
+          {ringOpen && (
+            <RingCeremony team={{ name: team?.name ?? teamShort, color: teamColor, color2: team?.color2 }} title="NBA Champions"
+              score={`${endScore.myW}–${endScore.oppW} in the ${currentRound.name}`} trophy="/trophybasketball.webp"
+              onClose={() => setRingOpen(false)} />
+          )}
+        </>
       )}
-      {status === 'champion' && endScore && ringOpen && (
-        <RingCeremony team={{ name: team?.name ?? teamShort, color: teamColor, color2: team?.color2 }} title="NBA Champions"
-          score={`${endScore.myW}–${endScore.oppW} in the ${currentRound.name}`} trophy="/trophybasketball.webp"
-          onClose={() => setRingOpen(false)} />
-      )}
+
+      {/* Eliminated */}
       {status === 'eliminated' && endScore && (
-        <EndCard tone="out" eyebrow="Season over" title={currentRound.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${currentRound.name}`} line={`Lost the series ${endScore.myW}–${endScore.oppW} vs ${lastOpp}`} />
+        <>
+          <div className="simp-eyebrow-row"><div className="simp-eyebrow">Playoffs</div></div>
+          <div className="plf-end-card">
+            <div className="simp-eyebrow">Season Over</div>
+            <div className="plf-elim-title">{currentRound.name === 'NBA Finals' ? 'Lost the Finals' : 'Eliminated'}</div>
+            <div className="plf-elim-round">{currentRound.name === 'NBA Finals' ? '' : currentRound.name}</div>
+            <div className="plf-elim-score">Lost series {endScore.myW}–{endScore.oppW} vs {currentRound.name === 'NBA Finals' ? (otherBracket?.confChamp?.short ?? currentRound.opponent?.short) : currentRound.opponent?.short}</div>
+            <button className="simp-cta" onClick={onNext}>GOAT Status →</button>
+          </div>
+          <PlayoffStatsLog log={playoffGameLog} playoffRounds={playoffRounds} />
+        </>
       )}
+
+      {/* Playing / between-rounds */}
       {status !== 'champion' && status !== 'eliminated' && (currentScore || isBetween) && (
         <>
-          <div className="sk-seriesbar">
-            <span className="sk-seriesbar-txt">
-              <span className="sk-seriesbar-round">{currentRound.name}</span>
-              <span className="sk-seriesbar-opp">vs {oppShort}{currentRound.opponent?.seed ? ` · #${currentRound.opponent.seed} seed` : ''}</span>
-            </span>
-            <span style={{ display: 'flex', alignItems: 'center' }}><SeriesPips games={currentRound.games.slice(0, gameIdx)} /><span className="sk-seriesbar-score">{prevW}–{prevL}</span></span>
+          <div className="simp-eyebrow-row">
+            <div className="simp-eyebrow">Playoffs</div>
+          </div>
+          <div className="bsim-series-header">
+            <span className="bsim-sh-round">{currentRound.name}</span>
+            <span className="bsim-sh-opp">vs {oppShort}{currentRound.opponent?.seed ? ` · #${currentRound.opponent.seed}` : ''}</span>
+          </div>
+          <div className="bsim-mini-series">
+            {currentRound.games.slice(0, gameIdx).map((g, i) => (
+              <span key={i} className={`bsim-ms-dot bsim-ms-dot--${g === 'W' ? 'w' : 'l'}`}>{g}</span>
+            ))}
+            {Array.from({ length: Math.max(0, 7 - gameIdx) }).map((_, i) => (
+              <span key={`e${i}`} className="bsim-ms-dot bsim-ms-dot--empty" />
+            ))}
+            <span className="bsim-ms-score">{prevW}–{prevL}</span>
           </div>
           {isBetween ? (
-            <Between eyebrow={`${currentRound.name} · Series final`} result={`W ${prevW}–${prevL}`} line="Advancing"
-              next={nextRound ? `Next up · ${nextRound.name}${nextRound.opponent?.short ? ` vs ${nextRound.opponent.short}` : ''}` : null} pct={timerPct} />
+            <div className="plf-game plf-game-won">
+              <div className="plf-round-row">
+                <div className="plf-round-lbl">{currentRound.name} · Series Complete</div>
+              </div>
+              <div className="plf-bw-inner">
+                <div className="plf-bw-result">
+                  <span className="plf-bw-w">W</span>
+                  <span className="plf-bw-score">Series {prevW}–{prevL}</span>
+                </div>
+                <div className="plf-bw-adv">Advancing…</div>
+                {nextRound && (
+                  <div className="plf-bw-next">Next up · {nextRound.name}{nextRound.opponent?.short ? ` vs ${nextRound.opponent.short}` : ''}</div>
+                )}
+              </div>
+              <div className="plf-live-area" style={{ visibility: 'hidden' }} />
+              <div className="plf-post-line plf-pl-won" style={{ visibility: 'hidden' }} />
+              <div className="plf-series-timer"><div className="plf-series-timer-fill" style={{ width: `${timerPct}%` }} /></div>
+            </div>
           ) : (
             <NBAPlayoffGame
               key={`${roundIdx}-${gameIdx}`}
@@ -1909,40 +2403,57 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
               mySeed={seed}
               oppSeed={currentRound.opponent?.seed}
               onDone={handleGameDone}
-              playsInto={setPlays}
             />
           )}
-          {speed}
-          {playoffGameLog.length > 0 && (
-            <button type="button" className="bap-btn bap-btn--sm sk-logbtn" onClick={() => setShowStatsLog(s => !s)} aria-expanded={showStatsLog}>
-              {showStatsLog ? 'Hide' : 'Show'} the game log
-            </button>
+          <div className="po-log-toggle-row">
+            <div className="plf-seg">
+              <button className={`plf-seg-btn${!paused && speedMult === 10 ? ' plf-seg-btn--active' : ''}`} onClick={() => { setSpeedMult(10); setPaused(false) }}>Slowest</button>
+              <button className={`plf-seg-btn${!paused && speedMult === 4 ? ' plf-seg-btn--active' : ''}`} onClick={() => { setSpeedMult(4); setPaused(false) }}>Slow</button>
+              <button className={`plf-seg-btn plf-seg-btn-pause-icon${paused ? ' plf-seg-btn--pause' : ''}`} onClick={() => setPaused(true)}>
+                <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><rect x="0" y="0" width="3.5" height="12" rx="1"/><rect x="6.5" y="0" width="3.5" height="12" rx="1"/></svg>
+              </button>
+              <button className={`plf-seg-btn${!paused && speedMult === 1 ? ' plf-seg-btn--active' : ''}`} onClick={() => { setSpeedMult(1); setPaused(false) }}>Fast</button>
+              <button className="plf-seg-btn plf-seg-btn-skip" onClick={handleSkip}>Skip<br/>Playoff</button>
+            </div>
+            {playoffGameLog.length > 0 ? (
+              <button className="po-log-toggle-btn" onClick={() => setShowStatsLog(s => !s)}>
+                {showStatsLog ? 'Hide' : 'View'} Game Log
+              </button>
+            ) : <div />}
+          </div>
+          {showStatsLog && <PlayoffStatsLog log={playoffGameLog} playoffRounds={playoffRounds} />}
+          {showStatsLog && !adsDisabled && (
+            <div id="ramp-cntr1-plf-log" className="plf-banner-ad" />
           )}
         </>
       )}
-    </SimGrid>
+
+      <FullBracket {...bracketProps} />
+    </div>
   )
 }
 
 // ─── Screen 3: Final Report ───────────────────────────────────────────────────
-function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, onReset, onBack, isSalaryMode = false, isAllTime = false, userName = 'Guest' }) {
+function ScreenFinal({ result, awards, build, types, attrMap, onReset, onBack, adsDisabled = false, isSalaryMode = false, isAllTime = false, userName = 'Guest' }) {
   const {
     ovr, wins, losses, champion, madePlayoffs, playoffRounds = [],
     ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, bestGame, team,
   } = result
   const goatRank = computeGoatRank(result, awards)
   const [show, setShow] = useState(false)
-  const [sharing, setSharing] = useState(false)
 
-  // the season as a share card (Share Season); the awards as this report shows them. The report's nameplate and the
-  // card's are one: the same OVR, the same archetype
-  const arch = useMemo(() => { try { return result.position === 'big' ? getBucketBigArchetype(ovr, build, types) : getBucketGuardArchetype(ovr, build, types) } catch { return null } }, [result, ovr, build, types])
-  const shareCard = useMemo(() => bucketSeasonCard({
-    result, build, types, attrMap, name: userName, arch, allTime: isAllTime, salary: isSalaryMode,
-    mvp: awards ? !!awards.mvp?.isPlayer : !!result.mvp,
-    dpoy: awards ? !!awards.dpoy?.isPlayer : !!result.dpoy,
-  }), [result, awards, build, types, attrMap, arch, userName, isAllTime, isSalaryMode])
+  // the season as a share card (Share Season); the awards as this report shows them
+  const shareCard = useMemo(() => {
+    let arch = null
+    try { arch = result.position === 'big' ? getBucketBigArchetype(ovr, build, types) : getBucketGuardArchetype(ovr, build, types) } catch {}
+    return bucketSeasonCard({
+      result, build, types, attrMap, name: userName, arch, allTime: isAllTime, salary: isSalaryMode,
+      mvp: awards ? !!awards.mvp?.isPlayer : !!result.mvp,
+      dpoy: awards ? !!awards.dpoy?.isPlayer : !!result.dpoy,
+    })
+  }, [result, awards, build, types, attrMap, ovr, userName, isAllTime, isSalaryMode])
   useEffect(() => { const t = setTimeout(() => setShow(true), 200); return () => clearTimeout(t) }, [])
+
 
   const fgAnim    = useCountUp(fgPct,    900, show)
   const threeAnim = useCountUp(threePct, 900, show)
@@ -1950,76 +2461,148 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
 
   const seriesRounds  = playoffRounds.filter(r => r.type === 'series')
   const lastSeries    = seriesRounds[seriesRounds.length - 1]
-  const playinOut = playoffRounds.some(r => r.type === 'playin' && !r.advanced)
-  const tone = champion ? 'champ' : madePlayoffs || playinOut ? 'out' : 'miss'
-  const title = !madePlayoffs
-    ? (playinOut ? 'Out in the play-in' : 'Missed the playoffs')
-    : champion ? 'NBA champions' : lastSeries ? (lastSeries.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${lastSeries.name}`) : 'Season over'
+  const playoffSummary = !madePlayoffs
+    ? 'Missed the Playoffs'
+    : champion
+      ? 'NBA Champions!'
+      : lastSeries
+        ? `Eliminated · ${lastSeries.name}`
+        : playoffRounds.some(r => r.type === 'playin' && !r.advanced)
+          ? 'Eliminated in Play-In'
+          : 'Season Ended'
+
   const filled = types.filter(t => build[t])
-  const awardRows = awards ? [
-    awardRow('mvp', 'Most Valuable Player', awards.mvp, awards.mvp && `${awards.mvp.ppg} PPG · ${awards.mvp.rpg} RPG · ${awards.mvp.apg} APG`),
-    awardRow('dpoy', 'Defensive Player of the Year', awards.dpoy, awards.dpoy && `${awards.dpoy.spg} SPG · ${awards.dpoy.bpg} BPG`),
-  ].filter(Boolean) : []
-  const seriesRows = seriesRounds.map((r, i) => {
-    const w = r.games.filter(g => g === 'W').length, l = r.games.filter(g => g === 'L').length
-    return { key: i, when: r.name === 'NBA Finals' ? 'FIN' : r.name.split(' ').map(x => x[0]).join('').slice(0, 3).toUpperCase(), logo: r.opponent?.short ? `/logos/nba/${r.opponent.short}.png` : null, vs: 'vs', opp: r.opponent?.short ?? '—', result: w > l ? 'W' : 'L', score: `${w}–${l}`, line: r.name }
-  })
-  const changed = startOvr != null && startOvr !== ovr
+
   return (
-    <>
-    <SimGrid rail={<>
-      <section className="sk-sec">
-        <SectionHead small>Where he ranks</SectionHead>
-        <div className="bap-list">
-          <div className={`bap-row bap-row--stripe sk-lead${goatRank ? ' is-gold' : ''}`}>
-            <span className="bap-row-rank">{goatRank ? `#${goatRank}` : '—'}</span>
-            <span className="bap-row-main"><span className="sk-lead-name">{goatRank ? 'Top 75 players of all time' : 'Outside the all-time top 75'}</span><span className="bap-row-sub">GOAT status{goatRank ? ` · ${goatRank <= 5 ? 'Legend' : goatRank <= 15 ? 'Elite' : goatRank <= 35 ? 'Great' : 'Qualified'}` : ''}</span></span>
-            <span />
-          </div>
-        </div>
-      </section>
-      <AwardRows title="Season awards" rows={awardRows} />
+    <div className="simp-screen">
       {APP_SIM && <SeasonRewards result={result} />}
-      {filled.length > 0 && (
-        <section className="sk-sec">
-          <SectionHead small>The build</SectionHead>
-          <OvrPlate size="md" ovr={ovr} pos={result.position === 'big' ? 'Big' : 'Guard'} title={arch} note={changed ? `Started the season at ${startOvr} OVR: the key moments moved him to ${ovr}.` : null} />
-          <BuildRows rows={filled.map(t => {
-            const meta = attrMap[t] ?? { label: t, hex: '#888' }
-            const data = build[t]
-            return { key: t, label: meta.label, name: data.qbFull, val: data.val, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
-          })} />
-        </section>
-      )}
-    </>}>
-      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''} · ${wins}–${losses}`} title={title}
-        line={champion && lastSeries ? `${lastSeries.wins}–${lastSeries.losses} vs ${lastSeries.opponent?.short ?? ''} in the Finals` : lastSeries ? `${lastSeries.wins ?? lastSeries.games.filter(g => g === 'W').length}–${lastSeries.losses ?? lastSeries.games.filter(g => g === 'L').length} vs ${lastSeries.opponent?.short ?? ''}` : null}
-        record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophybasketball.webp' : null}>
-        <div className="sk-result-bottom">
-          <div className="bap-actions">
-            {isSalaryMode
-              ? <PrimaryButton onClick={onBack}>Back to Salary Cap</PrimaryButton>
-              : <PrimaryButton onClick={onReset}>New build</PrimaryButton>}
-            <ShareSquare onClick={() => setSharing(true)} />
+      {APP_SIM && result.story && <SeasonStory story={result.story} pos={result.position} sport="bucket" name={userName} />}
+      <div className={`simp-final-banner ${champion ? 'sfb-champ' : madePlayoffs ? 'sfb-elim' : 'sfb-miss'}`}>
+        {champion && <img src="/trophybasketball.webp" alt="NBA Trophy" className="sfb-trophy" />}
+        <div className="sfb-outcome">{playoffSummary}</div>
+        <div className="sfb-sub">{wins}–{losses} Season · OVR {ovr}</div>
+      </div>
+      <ShareSeasonButton card={shareCard} />
+
+      {team && <BucketModelFigure build={build} team={team} className="simp-team-model--final" />}
+
+      {champion && lastSeries && (
+        <div className="sfr-finals-card">
+          <div className="sfr-finals-lbl">NBA Finals</div>
+          <div className="sfr-finals-matchup">
+            <div className="sfr-finals-side">
+              <img src={`/logos/nba/${result.team?.short}.png`} alt={result.team?.short} className="sfr-finals-logo" onError={e => e.target.style.display='none'} />
+              <span className="sfr-finals-abbr" style={{ color: result.team?.color ?? '#fb923c' }}>{result.team?.short}</span>
+            </div>
+            <div className="sfr-finals-score">{lastSeries.wins}–{lastSeries.losses}</div>
+            <div className="sfr-finals-side">
+              <img src={`/logos/nba/${lastSeries.opponent?.short}.png`} alt={lastSeries.opponent?.short} className="sfr-finals-logo" onError={e => e.target.style.display='none'} />
+              <span className="sfr-finals-abbr">{lastSeries.opponent?.short}</span>
+            </div>
           </div>
-          {!isSalaryMode && <button type="button" className="sk-textbtn" onClick={onBack}>Back to the build</button>}
         </div>
-      </ResultHero>
-      <section className="sk-sec">
-        <SectionHead small>His season</SectionHead>
-        <StatCard ppg={show ? ppg : null} rpg={show ? rpg : null} apg={show ? apg : null} spg={show ? spg : null} bpg={show ? bpg : null} tov={show ? tov : null}
-          fgPct={show ? fgAnim : null} threePct={show ? threeAnim : null} ftPct={show ? ftAnim : null} per={show ? per : null} />
-      </section>
-      {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}
-      {bestGame && (
-        <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts · ${bestGame.reb} reb · ${bestGame.ast} ast`, upcoming: '' }]} />
       )}
-      {result.story && <StoryList story={result.story} sport="bucket" />}
-      {sharing && shareCard && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
-    </SimGrid>
-    {/* the 32-0 cross-promo stays on the website, not in the app */}
-    {!IS_APP && <Promo32 />}
-    </>
+
+      <div className="simp-stat-section">
+        <StatCard
+          ppg={show ? ppg : null} rpg={show ? rpg : null} apg={show ? apg : null}
+          spg={show ? spg : null} bpg={show ? bpg : null} tov={show ? tov : null}
+          fgPct={show ? fgAnim : null} threePct={show ? threeAnim : null} ftPct={show ? ftAnim : null}
+          per={show ? per : null}
+        />
+      </div>
+
+      {bestGame && (
+        <div className="simp-best-game">
+          <div className="simp-section-lbl">Best Game</div>
+          <div className="simp-best-body">
+            <span className="sbg-week">G {bestGame.g}</span>
+            <span className="sbg-opp">{bestGame.home ? 'vs' : '@'} {bestGame.opponent}</span>
+            <span className="sbg-line">{bestGame.pts} pts · {bestGame.reb} reb · {bestGame.ast} ast</span>
+          </div>
+        </div>
+      )}
+
+      <div style={{
+        border: `1px solid ${goatRank ? 'rgba(168,85,247,0.45)' : 'rgba(255,255,255,0.07)'}`,
+        background: goatRank ? 'linear-gradient(135deg,rgba(168,85,247,0.13) 0%,rgba(59,130,246,0.06) 100%)' : 'rgba(255,255,255,0.02)',
+        borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, margin: '6px 0',
+      }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 13, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>GOAT Status</div>
+          {goatRank ? (
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+              <span style={{ fontSize: 26, fontWeight: 900, color: '#a855f7', lineHeight: 1 }}>#{goatRank}</span>
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>All-Time Top 75</span>
+            </div>
+          ) : (
+            <div style={{ fontSize: 15, color: 'rgba(255,255,255,0.28)', fontWeight: 500 }}>Did Not Qualify</div>
+          )}
+        </div>
+        {goatRank && (
+          <div style={{ fontSize: 13, color: 'rgba(168,85,247,0.7)', fontWeight: 700, letterSpacing: '0.05em', textAlign: 'right', flexShrink: 0 }}>
+            {goatRank <= 5 ? 'LEGEND' : goatRank <= 15 ? 'ELITE' : goatRank <= 35 ? 'GREAT' : 'QUALIFIED'}
+          </div>
+        )}
+      </div>
+
+      {filled.length > 0 && (
+        <div className="simp-stat-section">
+          <div className="simp-stat-group-lbl"><NameTag name={userName} self /><span className="un-keep">'s</span> Build</div>
+          <div className="simp-attr-table simp-attr-table-sm">
+            {filled.map(t => {
+              const meta = attrMap[t] ?? { label: t, hex: '#888' }
+              const data = build[t]
+              return (
+                <div key={t} className="simp-attr-row simp-row-visible">
+                  <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={36} logoDir="/logos/nba/" faceCenter={data.faceCenter} />
+                  <div className="simp-attr-info">
+                    <span className="simp-attr-name">{meta.label}</span>
+                    <span className="simp-attr-qb">{data.qbFull}</span>
+                  </div>
+                  <span className="simp-grade-circle" style={{ background: meta.hex, color: '#07120a' }}>
+                    {valToGrade(data.val)}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+
+      <div className="simp-final-actions">
+        {isSalaryMode
+          ? <button className="simp-cta" onClick={onBack}>← Back to Salary</button>
+          : <>
+              <button className="simp-cta" onClick={onReset}>New Build</button>
+              <button className="simp-ghost" onClick={onBack}>Back to Build</button>
+            </>
+        }
+      </div>
+
+      {/* the 32-0 cross-promo stays on the website, not in the app */}
+      {!IS_APP && <div style={{ textAlign: 'center', marginTop: '12px', fontSize: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+        <span style={{ color: 'rgba(255,255,255,0.6)' }}>
+          If you are enjoying Build-A-Player, check out my college basketball game —{' '}
+          <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>32-0game.com</a>
+        </span>
+        <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          <img src="/32-0logocutout.png" alt="32-0" style={{ height: '32px', width: 'auto', background: 'white', borderRadius: '5px', padding: '2px 6px', display: 'block' }} />
+        </a>
+      </div>}
+    </div>
+  )
+}
+
+// ─── Progress Dots ────────────────────────────────────────────────────────────
+function ProgressDots({ screen, total }) {
+  return (
+    <div className="simp-dots">
+      {Array.from({ length: total }).map((_, i) => (
+        <div key={i} className={`simp-dot ${i === screen ? 'simp-dot-active' : i < screen ? 'simp-dot-done' : ''}`} />
+      ))}
+    </div>
   )
 }
 
@@ -2143,17 +2726,22 @@ function TeamStarters({ teamShort, teamColor, isBig, iqPhoto, isAllTime = false,
     const worst = mine.reduce((w, k) => (playerOvr(starters[k]) < playerOvr(starters[w]) ? k : w), mine[0])
     five = withYou(starters.map(p => ({ name: p.name, label: starterDisplayName(p), team: p.team })), worst, isBig, spot)
   }
+  // the team's color for my name, unless it's too dark to read on the dark card (Pacers navy)
+  const lum = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 1; const n = parseInt(m[1], 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 }
+  const meColor = lum(teamColor) < 0.32 ? '#f1f5f9' : teamColor
   return (
-    <div className="sk-five" aria-label="Starting five">
+    <div className="sts-starters">
       {five.map((p, k) => {
         const isMe  = !!p.you
         const hid   = !isMe && NBA_HEADSHOTS[p.name]
         const photo = isMe ? iqPhoto : (hid ? `${HEADSHOT_BASE}/nba/${hid}.webp` : null)
         return (
-          <div key={isMe ? 'you' : p.name} className={`sk-five-p${isMe ? ' is-me' : ''}`}>
-            <QBAvatar photo={photo} team={isMe ? teamShort : p.team} color={teamColor} size={42} logoDir="/logos/nba/" who={isMe ? null : p} />
-            <span className="sk-five-name">{isMe ? <NameTag name={userName} self /> : p.label}</span>
-            <span className="sk-five-spot">{SPOT_LABELS[k]}</span>
+          <div key={isMe ? 'you' : p.name} className={`sts-starter${isMe ? ' sts-starter--you' : ''}`}>
+            <QBAvatar photo={photo} team={isMe ? teamShort : p.team} color={isMe ? teamColor : teamColor + '99'} size={42} logoDir="/logos/nba/" who={isMe ? null : p} />
+            <span className="sts-starter-name" style={isMe ? { color: meColor, fontWeight: 700 } : undefined}>
+              {isMe ? userName : p.label}
+            </span>
+            <span className="sts-starter-pos" style={isMe ? { color: meColor } : undefined}>{SPOT_LABELS[k]}</span>
           </div>
         )
       })}
@@ -2248,17 +2836,15 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
   const handleBack     = () => { setScreen(0); onBack()  }
   const handleGoatBack = () => setScreen(s => s - 1)
 
-  const momentsPillFor = at => (result?.team && director && !isSalaryMode && screen === at ? <MomentsToggle className="sk-moments" /> : null)
   const simTypes   = isSalaryMode ? SAL_REP_TYPES : types
   const simAttrMap = isSalaryMode ? SAL_ATTR_MAP  : BUCKET_ATTR
   const isAllTime  = gameMode === 'all-time'
   const screens = [
-    <ScreenBuild    key="build"    result={result} build={build} types={simTypes} attrMap={simAttrMap} onNext={advancePage} isSalaryMode={isSalaryMode} momentsPill={momentsPillFor(0)} />,
-    <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} momentsPill={momentsPillFor(1)}
-      plate={baseResult?.team ? <OvrPlate ovr={baseResult.ovr} pos={baseResult.position === 'big' ? 'Big' : 'Guard'} title={(() => { try { return baseResult.position === 'big' ? getBucketBigArchetype(baseResult.ovr, build, simTypes) : getBucketGuardArchetype(baseResult.ovr, build, simTypes) } catch { return null } })()} /> : null} />,
+    <ScreenBuild    key="build"    result={result} build={build} types={simTypes} attrMap={simAttrMap} onNext={advancePage} adsDisabled={adsDisabled} isSalaryMode={isSalaryMode} userName={userName} />,
+    <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={advancePage} isAllTime={isAllTime} adsDisabled={adsDisabled} />,
-    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} />,
-    <ScreenFinal    key="final"    result={result} startOvr={baseResult?.ovr ?? null} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} />,
+    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} onReset={handleReset} onBack={handleGoatBack} adsDisabled={adsDisabled} userName={userName} />,
+    <ScreenFinal    key="final"    result={result} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} adsDisabled={adsDisabled} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} />,
   ]
 
   const team      = result?.team
@@ -2271,22 +2857,57 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
   const myIsBig  = result?.position === 'big'
   const myIQPhoto = build?.basketballIQ?.photo ?? null
 
-  const stageKey = screens[screen]?.key
-  // the moments switch: by the season's title, while there's a season to steer
-  const canBack = screen > 0 && !(director && screen <= 2) && !(baseResult?.story && initialScreen !== 0 || baseResult?.story && !director && screen >= 4)
   return (
-    <SimFrame sport="bucket" team={team} stage={['start', 'season', 'playoffs', 'goat', 'final'][screen]} onClickCapture={tapGuard.onClickCapture}>
-      {team && (
-        <SimHeader team={team} logo={`/logos/nba/${team.short}.png`} stages={['Start', 'Season', 'Playoffs', 'Legacy', 'Report']} at={screen}
-          tag={isAllTime ? 'All-Time era' : null}
-          // (a steered season can't be backed out of: going back would replay the year and its decisions; a season
-          // reopened on its final report, already booked, stays there)
-          onBack={canBack ? () => setScreen(s => s - 1) : null}
-          grades={tr ? [['OFF', offDefGrade(tr.off)], ['DEF', offDefGrade(tr.def)]] : []}
-          below={(stageKey === 'build' || stageKey === 'season') ? <TeamStarters teamShort={team.short} teamColor={team.color} isBig={myIsBig} iqPhoto={myIQPhoto} isAllTime={isAllTime} userName={userName} build={build} /> : null} />
-      )}
-      {screens[screen]}
-      <SiteFooter sport="bucket" />
-    </SimFrame>
+    <div className="simp-page" style={teamStyle} onClickCapture={tapGuard.onClickCapture}>
+      <div className="simp-col">
+        <div className="simp-top-bar">
+          {/* a steered season can't be backed out of: going back would replay the year and its decisions */}
+          {/* (and a season reopened on its final report, already booked, stays there: no stepping back into it) */}
+          {screen > 0 && !(director && screen <= 2) && !(baseResult?.story && initialScreen !== 0 || baseResult?.story && !director && screen >= 4) && (
+            <button className="simp-back-btn" onClick={() => setScreen(s => s - 1)}>← Back</button>
+          )}
+          <ProgressDots screen={screen} total={screens.length} />
+        </div>
+
+        {/* the moments switch sits above the team card, not on it */}
+        {team && director && !isSalaryMode && screens[screen]?.key !== 'goat' && <div className="sts-moments-row"><MomentsToggle /></div>}
+        {team && screens[screen]?.key !== 'goat' && (
+          <div className="simp-team-strip">
+            <div className="sts-top-row">
+              <img src={`/logos/nba/${team.short}.png`} alt={team.short} className="sts-logo" />
+              <div className="sts-info">
+                <div className="sts-name-wrap">
+                  <span className="sts-city">{team.name.split(' ').slice(0, -1).join(' ')}</span>
+                  <span className="sts-nickname">{team.name.split(' ').slice(-1)[0]}</span>
+                  {isAllTime && <span className="sts-alltime-badge">ALL-TIME ERA</span>}
+                </div>
+              </div>
+              {tr && (
+                <div className="sts-grades">
+                  <div className="sts-grade-item">
+                    <span className="sts-grade-key">OFF</span>
+                    <div className="sts-grade-track">
+                      <div className="sts-grade-fill" style={{ width: `${offDefMeterPct(tr.off)}%` }} />
+                    </div>
+                    <span className="sts-grade-badge">{offDefGrade(tr.off)}</span>
+                  </div>
+                  <div className="sts-grade-item">
+                    <span className="sts-grade-key">DEF</span>
+                    <div className="sts-grade-track">
+                      <div className="sts-grade-fill" style={{ width: `${offDefMeterPct(tr.def)}%` }} />
+                    </div>
+                    <span className="sts-grade-badge">{offDefGrade(tr.def)}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+            <TeamStarters teamShort={team.short} teamColor={team.color} isBig={myIsBig} iqPhoto={myIQPhoto} isAllTime={isAllTime} userName={userName} build={build} />
+          </div>
+        )}
+
+        {screens[screen]}
+        <SiteFooter sport="bucket" />
+      </div>
+    </div>
   )
 }

@@ -2075,7 +2075,6 @@ export default function BucketApp() {
           isCustomMode={isBucketCustomMode}
           onTeamSelected={handleTeamPicked}
           build={build}
-          onCancel={() => setShowTeamSpin(false)}
         />
         </Suspense>
       )}
