@@ -4646,36 +4646,37 @@ html.is-app { --drop-chrome: calc(368px + env(safe-area-inset-top) + env(safe-ar
 
 /* ── About, Privacy, Terms (components/LegalShell.jsx): an app screen that
    scrolls on its own, the sections as cards, jump links across the top ── */
+/* (design wave 2) one header on the reading column: the system's title bar over the text, both on .ag-screen--read's
+   column, so they line up at every width (it ran 166 vs 274 at 1280). Sections are flat: Home's label and rule over
+   the text, a hairline between, no cards; the ways to play a list, not a grid of boxes */
 .ag-screen.lg { padding-top: 0; }
-.lg-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(var(--safe-top) + 10px) 16px 14px; background: linear-gradient(180deg, #0a0f0d 78%, rgba(10,15,13,0)); }
-.lg-back { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; border: 1.5px solid var(--ag-line); background: rgba(255,255,255,.05); color: var(--ag-text); cursor: pointer; }
-.lg-back:not(:disabled):active { transform: scale(.96); }
-.lg-head-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lg-head-txt .ag-eyebrow { font-size: 12px; }
-.lg-head-txt .ag-h1 { font-size: 32px; line-height: 1; margin: 0; }
-.lg-updated { font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); }
-.lg-toc { display: flex; gap: 6px; overflow-x: auto; padding: 2px 14px 12px; scrollbar-width: none; }
+.ag-screen .lg-head { position: sticky; top: 0; z-index: 2; padding: calc(var(--safe-top) + 10px) var(--bap-gut) 14px; background: var(--bap-bg); box-shadow: 0 1px 0 var(--bap-hair); }
+.lg-head-txt { gap: 7px; }
+.lg-updated { font-family: var(--ag-body); font-size: 13px; font-weight: 500; color: var(--bap-text-3); }
+.lg-toc { display: flex; gap: 6px; overflow-x: auto; padding: 2px var(--bap-gut) 12px; scrollbar-width: none; }
 .lg-toc::-webkit-scrollbar { display: none; }
-.lg-toc a { flex: none; padding: 7px 12px 6px; border-radius: 999px; border: 1px solid var(--ag-line); background: rgba(255,255,255,.04); color: var(--ag-text-2); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; text-decoration: none; white-space: nowrap; }
-.lg-toc a:active { background: rgba(255,255,255,.1); }
-.lg-body { display: flex; flex-direction: column; gap: 10px; padding: 0 14px; max-width: 760px; margin: 0 auto; }
-.lg .lg-sec { margin: 0 !important; padding: 16px 16px 6px; border: 1.5px solid var(--ag-line); border-radius: 16px; background: rgba(255,255,255,.03); scroll-margin-top: calc(var(--safe-top) + 80px); }
-.lg .about-section-title { margin: 0 0 10px !important; font-family: var(--ag-font) !important; font-size: 18px !important; letter-spacing: 1.4px !important; color: var(--ag-a1) !important; text-transform: uppercase; }
-.lg .about-body, .lg .about-list li, .lg .about-disclaimer { font-family: var(--ag-body) !important; font-size: 15.5px !important; line-height: 1.6 !important; color: var(--ag-text) !important; opacity: .92; }
+.lg-toc a { flex: none; padding: 7px 12px 6px; border-radius: 999px; border: 1.5px solid var(--bap-line-hi); background: none; color: var(--bap-text-2); font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.6px; text-decoration: none; white-space: nowrap; }
+.lg-toc a:active { background: var(--bap-fill-hi); }
+.lg-body { display: flex; flex-direction: column; gap: 0; padding: 4px var(--bap-gut) 0; }
+.lg .lg-sec { margin: 0 !important; padding: 18px 0 8px; border: 0; border-radius: 0; background: none; scroll-margin-top: calc(var(--safe-top) + 90px); }
+html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-items: center; gap: 14px; margin: 0 0 12px !important; font-family: var(--bap-label) !important; font-weight: 400 !important; font-size: var(--bap-l-2) !important; line-height: 1; letter-spacing: 2.5px !important; color: var(--bap-text-1) !important; text-transform: uppercase; white-space: nowrap; }
+.lg .about-section-title::after { content: ''; flex: 1; min-width: 16px; height: 2px; background: var(--bap-line-hi); }
+@media (min-width: 1024px) { html:is(.is-app, .app-look) .lg .about-section-title { font-size: 28px !important; } }
+.lg .about-body, .lg .about-list li, .lg .about-disclaimer { font-family: var(--ag-body) !important; font-size: 15.5px !important; line-height: 1.6 !important; color: var(--bap-text-2) !important; opacity: 1; }
 .lg .about-body { margin: 0 0 10px !important; }
 .lg .about-list { margin: 0 0 10px !important; padding-left: 20px !important; display: flex; flex-direction: column; gap: 6px; }
-.lg .about-disclaimer { font-size: 14px !important; color: var(--ag-text-2) !important; margin: 0 0 10px !important; }
-.lg .about-link { color: var(--ag-a1) !important; text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+.lg .about-disclaimer { font-size: 14px !important; color: var(--bap-text-3) !important; margin: 0 0 10px !important; }
+.lg .about-link { color: var(--bap-accent-ink) !important; text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
 .lg strong { color: #fff; }
-.lg-about-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.lg-about-mark { width: min(260px, 70%); height: auto; }
-.lg-modes { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
-@media (min-width: 560px) { .lg-modes { grid-template-columns: 1fr 1fr; } }
-.lg-mode { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--ag-line); }
-.lg-mode b { font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 1px; color: #fff; }
-.lg-mode span { font-family: var(--ag-body); font-size: 14px; line-height: 1.45; color: var(--ag-text-2); }
+.lg-about-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 6px; text-align: center; }
+.lg-about-mark { width: min(240px, 64%); height: auto; }
+.lg-modes { display: flex; flex-direction: column; margin-bottom: 10px; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
+.lg-mode { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; border-top: 1px solid var(--bap-hair); }
+.lg-mode:first-child { border-top: 0; }
+.lg-mode b { font-family: var(--bap-display); font-weight: 400; font-size: 18px; line-height: 1; letter-spacing: .4px; text-transform: uppercase; color: #fff; }
+.lg-mode span { font-family: var(--ag-body); font-size: 14px; line-height: 1.45; color: var(--bap-text-3); }
 .lg-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 8px !important; }
-.lg-links .about-text-link { font-family: var(--ag-font); font-size: 15px; letter-spacing: 1px; color: var(--ag-a1); }
+.lg-links .about-text-link { font-family: var(--ag-font); font-size: 15px; letter-spacing: 1px; color: var(--bap-accent-ink); }
 /* the drop panel, tightened: one-row player card, shorter buttons and trait boxes */
 .game-layout.ag-drop .qb-reveal-text { padding: 0 !important; }
 .game-layout.ag-drop .grade-toggle-btn { height: 32px !important; min-width: 180px !important; font-size: 14px !important; }
