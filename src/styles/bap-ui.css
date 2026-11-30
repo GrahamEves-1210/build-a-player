@@ -1,0 +1,458 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+   BAP UI: the one design system (tokens + primitives). Spec: DESIGN-SYSTEM.md (owner's Desktop/BAP-Design-Audit).
+   Taken from the two screens the owner set as the baseline: Home (app-game.css "HOME: a game's main menu",
+   .ag-home) and the build screen's nameplate (buildFooter.css, .rcf). Flat colour, small corners, hairlines,
+   Anton for numbers and names, Bebas for caps labels, Outfit for sentences. No glows, no glass, no sweeps,
+   no entrance animations.
+
+   - Tokens are --bap-*. Every sport sets the same names (football is the default), so a screen built on them
+     re-themes itself: html.is-bucket / [data-sport] / html.is-cfb, or .bap-sport--<id> on any element.
+   - Primitives are .bap-* classes. Nothing on the site uses them until a screen opts in, so adding this file
+     changes nothing. Thin React helpers for the ones with logic: src/components/ui/Bap.jsx.
+   - Older token sets map onto these (see the spec): --ag-* (app chrome), --hm-* (Home), --rcf-* (nameplate),
+     --bt-* (Blacktop), --fk-* (Franchise kit). New work uses --bap-*.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── type ── */
+  --bap-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* numbers, names, titles */
+  --bap-label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;          /* caps labels, buttons, tabs */
+  --bap-body: 'Outfit', system-ui, -apple-system, sans-serif;                       /* sentences only */
+  /* display (Anton, uppercase, tracking .5px) */
+  --bap-d-hero: 46px;   /* the OVR in its ring, a final score */
+  --bap-d-1: 36px;      /* page title, PLAY */
+  --bap-d-2: 29px;      /* card title (Home's mode cards) */
+  --bap-d-3: 22px;      /* panel title, a row's big number */
+  --bap-d-4: 18px;      /* row title, stat value in a strip */
+  /* label (Bebas, uppercase, always tracked) */
+  --bap-l-1: 25px;      /* the main button (SIMULATE) */
+  --bap-l-2: 23px;      /* section head (MORE WAYS TO PLAY) */
+  --bap-l-3: 19px;      /* buttons, tabs */
+  --bap-l-4: 16px;      /* small buttons, pills, seg labels */
+  --bap-l-5: 14px;      /* eyebrow, stat label, chip */
+  --bap-l-6: 13px;      /* the floor: nothing smaller, ever */
+  /* tracking: Bebas is narrow and needs air; the smaller the label, the more (in em, so it scales) */
+  --bap-track-d: .02em;    /* Anton */
+  --bap-track-l: .11em;    /* Bebas 19px and up */
+  --bap-track-s: .17em;    /* Bebas 13-16px */
+  /* body (Outfit) */
+  --bap-b-1: 16px; --bap-b-2: 14.5px; --bap-b-3: 13px;
+
+  /* ── space (4px base; the gutter is Home's) ── */
+  --bap-s-1: 4px; --bap-s-2: 8px; --bap-s-3: 12px; --bap-s-4: 16px; --bap-s-5: 20px; --bap-s-6: 24px; --bap-s-7: 32px;
+  --bap-gut: 14px;          /* the page's side gutter (Home's cards); 28px on a computer */
+  --bap-gap: 8px;           /* between sibling cards / tiles (Home's grid) */
+  --bap-stack: 12px;        /* between blocks down a page (Home's column) */
+  --bap-max: 980px;         /* a screen's content column on a computer (.ag-screen) */
+
+  /* ── shape ── */
+  --bap-r-1: 5px;           /* blocks: panels, lists, segs, PLAY, tiles (Home --hm-r) */
+  --bap-r-2: 10px;          /* art cards (Home's mode cards) */
+  --bap-r-btn: 12px;        /* keys: SIMULATE, Share, secondary buttons (BuildFooter) */
+  --bap-r-chip: 2px;        /* tags (Home's POPULAR) */
+  --bap-r-pill: 999px;      /* pills only */
+
+  /* ── text on dark ── */
+  --bap-text-1: #ffffff;
+  --bap-text-2: rgba(255,255,255,.78);   /* secondary lines */
+  --bap-text-3: rgba(255,255,255,.58);   /* labels, captions (the nameplate's muted) */
+  --bap-text-4: rgba(255,255,255,.24);   /* empty values ("--") and disabled only, never for words to read */
+
+  /* ── lines ── */
+  --bap-hair: rgba(255,255,255,.10);     /* between rows, between seg buttons */
+  --bap-rule: rgba(255,255,255,.14);     /* a card's edge, a divider in a strip */
+  --bap-line-hi: rgba(255,255,255,.28);  /* the section head's rule, outlined pills */
+  --bap-fill: rgba(255,255,255,.05);     /* a secondary key's face */
+  --bap-fill-hi: rgba(255,255,255,.10);  /* its hover; a ring's track */
+
+  /* ── depth: weight, never light ── */
+  --bap-edge: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.45);   /* a lit top edge (Blacktop) */
+  --bap-drop: 0 8px 18px rgba(0,0,0,.35);                                           /* a card on the page (Home) */
+  --bap-drop-lg: 0 2px 0 rgba(0,0,0,.6), 0 22px 44px -14px rgba(0,0,0,.8);          /* a sheet over the page */
+  --bap-key: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35);          /* the primary key (SIMULATE) */
+
+  /* ── results and state (one meaning each, every sport) ── */
+  --bap-win: #62e29f;  --bap-on-win: #04130a;
+  --bap-loss: #ff5c66; --bap-on-loss: #1a0003;
+  --bap-tie: #9aa3ad;
+  --bap-live: #22c55e;                   /* the live dot (players online, a live game) */
+  --bap-alert: #ef4444;                  /* the badge count on the dock */
+
+  /* ── gold: trophies, all-time, first place. Nothing else ── */
+  --bap-gold: #f7cf55; --bap-gold-hi: #fbe28c; --bap-gold-lo: #c8920f; --bap-on-gold: #1d1503;
+  --bap-tag-gold: #f5dc8a;               /* Home's POPULAR tag */
+  --bap-silver: #e8edf0; --bap-on-silver: #1d2428;
+  --bap-bronze: #d29a6a; --bap-on-bronze: #2a1407;
+
+  /* ── OVR tiers (BuildFooter ovrTierColor, lib/gradeColors.js OVR_TIERS) ── */
+  --bap-tier-96: #fbbf24;   /* 96+  */
+  --bap-tier-90: #ef4444;   /* 90-95 */
+  --bap-tier-85: #60a5fa;   /* 85-89 */
+  --bap-tier-75: #95D5B2;   /* 75-84 */
+  --bap-tier-65: #fb923c;   /* 65-74 */
+  --bap-tier-0:  #f87171;   /* under 65 */
+  /* ── letter grades (lib/gradeColors.js GRADE_SPECTRUM: the letter picks the colour, not the +/-) ── */
+  --bap-grade-f: #ef4444; --bap-grade-d: #f97316; --bap-grade-c: #eab308;
+  --bap-grade-b: #22c55e; --bap-grade-a: #3584f2; --bap-grade-s: #a855f7;
+
+  /* ── motion ── */
+  --bap-press: .32s cubic-bezier(.3, 1.5, .5, 1);   /* = --press: every key's give */
+  --bap-fast: .12s ease-out;                        /* a block's give, a colour change */
+
+  /* ── the sport (football by default: Home's football values) ── */
+  --bap-accent: #62E29F;        /* fills: the picked block, the lit tab, a meter */
+  --bap-on-accent: #06120d;     /* type on an accent fill */
+  --bap-accent-ink: #62E29F;    /* the accent as type or a line on the dark page (readable on --bap-bg) */
+  --bap-bg: #070b0a;            /* the page */
+  --bap-s1: #111816;            /* level 1: panels, lists (Home's sport switch) */
+  --bap-s2: #141b19;            /* level 2: tiles, keys, a raised panel (Home's pool cards) */
+  --bap-s3: #182220;            /* level 3: a seg's track, a pressed row (Home's positions row) */
+}
+
+/* basketball: Home's orange */
+html.is-bucket, [data-sport="bucket"], .bap-sport--bucket {
+  --bap-accent: #f97316; --bap-on-accent: #1c0a02; --bap-accent-ink: #fb923c;
+  --bap-bg: #0b0806; --bap-s1: #1a1410; --bap-s2: #1d1612; --bap-s3: #241c16;
+}
+/* soccer: chalk on ink */
+html.is-soccer, [data-sport="soccer"], .bap-sport--soccer {
+  --bap-accent: #f2f2ee; --bap-on-accent: #0b0c0e; --bap-accent-ink: #f2f2ee;
+  --bap-bg: #08090b; --bap-s1: #131416; --bap-s2: #141518; --bap-s3: #1a1b1e;
+}
+/* baseball (hidden while BASEBALL_LIVE is off): red on night navy */
+html.is-baseball, [data-sport="baseball"], .bap-sport--baseball {
+  --bap-accent: #c8102e; --bap-on-accent: #fbf7ee; --bap-accent-ink: #ff5a6e;
+  --bap-bg: #090d16; --bap-s1: #10151f; --bap-s2: #121825; --bap-s3: #141a27;
+}
+/* college football: NCAA blue on navy, gold for trophies (cfb.css). Off while a dock screen is over the mode */
+html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
+  --bap-accent: #1a5fd1; --bap-on-accent: #ffffff; --bap-accent-ink: #9fc1ff;
+  --bap-bg: #061634; --bap-s1: #0b2350; --bap-s2: #102c63; --bap-s3: #16367a;
+  --bap-text-3: rgba(214,226,255,.72); --bap-gold: #e8c766;
+}
+/* the football default, to force it inside another sport's page (the reference sheet, a mixed screen) */
+.bap-sport--nfl {
+  --bap-accent: #62E29F; --bap-on-accent: #06120d; --bap-accent-ink: #62E29F;
+  --bap-bg: #070b0a; --bap-s1: #111816; --bap-s2: #141b19; --bap-s3: #182220;
+}
+@media (min-width: 1024px) { :root { --bap-gut: 28px; } }
+
+/* ═══ PAGE ═══════════════════════════════════════════════════════════════════════════════════════════════════
+   A full screen: the sport's page colour, the gutter, room for the dock (and the website's ad rail, which
+   --app-bottom already includes). Put the content in .bap-wrap so it holds a column on a computer. */
+.bap-page {
+  min-height: 100%;
+  padding: 0 var(--bap-gut) var(--app-bottom, 24px);
+  background: var(--bap-bg); color: var(--bap-text-1);
+  font-family: var(--bap-body);
+}
+.bap-wrap { width: 100%; max-width: var(--bap-max); margin-inline: auto; display: flex; flex-direction: column; gap: var(--bap-stack); }
+.bap-stack { display: flex; flex-direction: column; gap: var(--gap, var(--bap-stack)); min-width: 0; }
+.bap-row-of { display: flex; align-items: center; gap: var(--gap, var(--bap-gap)); min-width: 0; }
+
+/* ═══ TYPE ═══════════════════════════════════════════════════════════════════════════════════════════════════ */
+.bap-eyebrow {   /* the line over a title: POSITION, WEEK 9, SEASON 2 (the nameplate's) */
+  display: block; margin: 0;
+  font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-5); line-height: 1; letter-spacing: 2.4px;
+  text-transform: uppercase; color: var(--bap-text-3);
+}
+.bap-eyebrow--accent { color: var(--bap-accent-ink); }
+.bap-title {     /* the page's name */
+  margin: 0; min-width: 0;
+  font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-1); line-height: .95; letter-spacing: .5px;
+  text-transform: uppercase; color: var(--bap-text-1);
+  overflow-wrap: anywhere;
+}
+.bap-title--2 { font-size: var(--bap-d-2); line-height: 1; }
+.bap-title--3 { font-size: var(--bap-d-3); line-height: 1; }
+.bap-label { font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-4); line-height: 1; letter-spacing: var(--bap-track-s); text-transform: uppercase; }
+.bap-num { font-family: var(--bap-display); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.bap-text { margin: 0; font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 500; line-height: 1.45; color: var(--bap-text-2); }
+.bap-text--sm { font-size: var(--bap-b-3); }
+.bap-muted { color: var(--bap-text-3); }
+@media (min-width: 1024px) { .bap-title { font-size: 42px; } }
+
+/* ═══ TITLE BAR: the top of a screen. A square back key, the eyebrow over the title, one thing at the right ═══ */
+.bap-titlebar { display: flex; align-items: flex-end; gap: 12px; padding: 10px 0 14px; min-width: 0; }
+.bap-titlebar > .bap-iconbtn { align-self: center; }
+.bap-titlebar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.bap-titlebar-end { flex: none; align-self: center; display: flex; align-items: center; gap: 8px; }
+
+/* ═══ SECTION HEAD: "MORE WAYS TO PLAY ———". The name, its rule out to the edge, a count or a link after it ═══ */
+.bap-sechead {
+  display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; min-width: 0;
+  font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-2); line-height: 1; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--bap-text-1); white-space: nowrap;
+}
+.bap-sechead::after { content: ''; order: 2; flex: 1; min-width: 16px; height: 2px; background: var(--bap-line-hi); }
+.bap-sechead > :is(b, .bap-sechead-n) { order: 3; font-family: var(--bap-display); font-weight: 400; font-size: .74em; letter-spacing: 0; color: var(--bap-text-3); font-variant-numeric: tabular-nums; }
+.bap-sechead > :is(a, button, .bap-sechead-end) { order: 3; }
+/* the small one, inside a panel or between lists (Blacktop's RECENT GAMES) */
+.bap-sechead--sm { gap: 10px; margin: 0; font-size: 15px; letter-spacing: 2.6px; }
+.bap-sechead--sm::after { height: 1px; background: var(--bap-hair); }
+@media (min-width: 1024px) { .bap-sechead:not(.bap-sechead--sm) { margin: 14px 0 16px; font-size: 28px; } }
+
+/* ═══ PANEL: a flat surface. Level 1 by default; raised for one on top of another; accent for the picked one ═══ */
+.bap-panel {
+  position: relative; min-width: 0;
+  padding: 14px;
+  border-radius: var(--bap-r-1);
+  background: var(--bap-s1); color: var(--bap-text-1);
+  box-shadow: inset 0 0 0 1px var(--bap-hair);
+}
+.bap-panel--raised { background: var(--bap-s2); box-shadow: inset 0 0 0 1px var(--bap-rule), var(--bap-drop); }
+.bap-panel--accent { background: var(--bap-accent); color: var(--bap-on-accent); box-shadow: none; }
+.bap-panel--team { background: var(--team, var(--bap-s2)); color: var(--team-on, #fff); box-shadow: inset 0 0 0 1px var(--bap-rule); }   /* a team's own colour, flat */
+.bap-panel--gold { background: var(--bap-tag-gold); color: var(--bap-on-gold); box-shadow: none; }
+/* type on a coloured panel takes the panel's ink */
+:is(.bap-panel--accent, .bap-panel--team, .bap-panel--gold) :is(.bap-title, .bap-eyebrow, .bap-stat > b, .bap-stat > small) { color: inherit; }
+.bap-panel--line { background: none; box-shadow: inset 0 0 0 1px var(--bap-rule); }
+.bap-panel--card { border-radius: var(--bap-r-2); box-shadow: inset 0 0 0 1px var(--bap-rule), var(--bap-drop); }   /* an art card, Home's mode card */
+.bap-panel--flush { padding: 0; overflow: hidden; }
+.bap-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+
+/* ═══ LIST + ROW: a match history, a leaderboard, a roster. One surface, rows split by hairlines ═══════════════
+   Columns: --cols (default: a lead cell, the middle, an end cell). Stripe: the result's colour at the left edge */
+.bap-list { display: flex; flex-direction: column; min-width: 0; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
+.bap-row {
+  --c: transparent;
+  position: relative; box-sizing: border-box;
+  display: grid; grid-template-columns: var(--cols, auto minmax(0, 1fr) auto); align-items: center; gap: 0 12px;
+  width: 100%; min-height: 56px; margin: 0; padding: 8px 12px;
+  border: 0; border-top: 1px solid var(--bap-hair); border-radius: 0;
+  background: none; color: var(--bap-text-1); text-align: left; font: inherit;
+  transition: background var(--bap-fast);
+}
+.bap-row:first-child { border-top: 0; }
+:is(button, a).bap-row { cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+:is(button, a).bap-row:active { background: var(--bap-s3); }
+@media (hover: hover) { :is(button, a).bap-row:hover { background: rgba(255,255,255,.04); } }
+.bap-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.bap-row--tall { min-height: 64px; }
+.bap-row--stripe { padding-left: 16px; box-shadow: inset 4px 0 0 var(--c); }
+.bap-row.is-w { --c: var(--bap-win); }
+.bap-row.is-l { --c: var(--bap-loss); }
+.bap-row.is-t { --c: var(--bap-tie); }
+.bap-row.is-me { --c: var(--bap-accent); background: color-mix(in srgb, var(--bap-accent) 10%, transparent); }
+.bap-row.is-gold { --c: var(--bap-gold); }
+.bap-row-res { min-width: 24px; text-align: center; font-family: var(--bap-display); font-size: 24px; line-height: 1; color: var(--c); }   /* W / L */
+.bap-row-rank { min-width: 22px; text-align: center; font-family: var(--bap-display); font-size: 20px; line-height: 1; color: var(--bap-text-3); font-variant-numeric: tabular-nums; }
+.bap-row-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.bap-row-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-display); font-weight: 400; font-size: 17px; line-height: 1; letter-spacing: .4px; text-transform: uppercase; }
+.bap-row-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-label); font-size: var(--bap-l-6); line-height: 1; letter-spacing: 1.3px; text-transform: uppercase; color: var(--bap-text-3); }
+.bap-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; white-space: nowrap; }
+.bap-row-go { color: var(--bap-text-4); }
+
+/* rank plates: first, second, third */
+.bap-place { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: var(--bap-r-1); font-family: var(--bap-display); font-size: 17px; line-height: 1; background: var(--bap-fill-hi); color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
+.bap-place.is-1 { background: var(--bap-gold); color: var(--bap-on-gold); }
+.bap-place.is-2 { background: var(--bap-silver); color: var(--bap-on-silver); }
+.bap-place.is-3 { background: var(--bap-bronze); color: var(--bap-on-bronze); }
+
+/* ═══ STAT: a value and its caps label (the nameplate's HT / WT). Strip: several, split by rules ═══════════════ */
+.bap-stat { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; }
+.bap-stat > b { font-family: var(--bap-display); font-weight: 400; font-size: var(--s, 20px); line-height: 1; color: var(--bap-text-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bap-stat > small { font-family: var(--bap-label); font-size: var(--bap-l-5); line-height: 1; letter-spacing: 1.8px; text-transform: uppercase; color: var(--bap-text-3); white-space: nowrap; }
+.bap-stat--stack { flex-direction: column; align-items: flex-start; gap: 6px; }
+.bap-stat--stack > b { font-size: var(--s, 34px); }
+.bap-stat--stack > small { font-size: var(--bap-l-6); }
+.bap-stat.is-w > b { color: var(--bap-win); }
+.bap-stat.is-l > b { color: var(--bap-loss); }
+.bap-stat.is-accent > b { color: var(--bap-accent-ink); }
+.bap-stat.is-gold > b { color: var(--bap-gold); }
+.bap-stat.is-empty > b { color: var(--bap-text-4); }
+.bap-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.bap-strip { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); min-width: 0; }
+.bap-strip > * { min-width: 0; padding: 4px 12px; border-left: 1px solid var(--bap-rule); }
+.bap-strip > :first-child { padding-left: 0; border-left: 0; }
+
+/* the score: his number bright, theirs muted, a thin dash */
+.bap-score { display: inline-flex; align-items: baseline; font-family: var(--bap-display); font-size: var(--s, 24px); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bap-score > b { font-weight: 400; color: var(--bap-text-3); }
+.bap-score > b.is-me, .bap-score > b.is-win { color: var(--bap-text-1); }
+.bap-score > i { margin: 0 .2em; font-style: normal; font-size: .75em; color: var(--bap-text-4); }
+
+/* a meter: flat, square-ended (Home's banner meter, a season's progress) */
+.bap-meter { display: block; height: var(--h, 6px); border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
+.bap-meter > i { display: block; height: 100%; width: calc(var(--v, 0) * 1%); background: var(--c, var(--bap-accent)); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+
+/* ═══ BUTTONS ════════════════════════════════════════════════════════════════════════════════════════════════
+   One primary per screen. Primary = SIMULATE (the sport's button colours, --btn-start → --btn-end, so the Plus
+   themes, college's flat blue and soccer's chalk come along). Play = Home's white PLAY, for the hero action on
+   a hub. Secondary = Share's square key. Ghost = a word in the accent. */
+.bap-btn {
+  position: relative; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 18px; margin: 0;
+  border: 1px solid rgba(255,255,255,.16); border-radius: var(--bap-r-btn);
+  background: var(--bap-fill); color: var(--bap-text-1);
+  font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); line-height: 1; letter-spacing: 2px;
+  text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--bap-press), filter .15s ease, background .15s ease;
+}
+.bap-btn:not(:disabled):active { transform: scale(.97); }
+.bap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .bap-btn:not(:disabled):hover { background: var(--bap-fill-hi); } }
+.bap-btn--primary {
+  border: 0;
+  color: var(--btn-txt, #07120a);
+  background: linear-gradient(135deg, var(--btn-start, #86ECBA) 0%, var(--btn-end, #2FCB7E) 100%);
+  box-shadow: var(--bap-key);
+}
+@media (hover: hover) { .bap-btn--primary:not(:disabled):hover { background: linear-gradient(135deg, var(--btn-start, #86ECBA) 0%, var(--btn-end, #2FCB7E) 100%); filter: brightness(1.06); } }
+.bap-btn--lg { height: 56px; font-size: var(--bap-l-1); letter-spacing: 2.6px; }
+.bap-btn--sm { height: 40px; padding: 0 14px; border-radius: 10px; font-size: var(--bap-l-4); letter-spacing: 1.8px; }
+.bap-btn--block { display: flex; width: 100%; }
+.bap-btn--square { flex: 0 0 auto; width: 64px; padding: 0; flex-direction: column; gap: 3px; font-size: var(--bap-l-6); letter-spacing: 1.6px; }   /* Share beside SIMULATE */
+.bap-btn--ghost { border-color: transparent; background: none; color: var(--bap-accent-ink); padding: 0 10px; }
+@media (hover: hover) { .bap-btn--ghost:not(:disabled):hover { background: var(--bap-fill); } }
+.bap-btn--danger { color: var(--bap-loss); }
+.bap-btn--gold { border: 0; color: var(--bap-on-gold); background: var(--bap-gold); box-shadow: var(--bap-key); }
+@media (hover: hover) { .bap-btn--gold:not(:disabled):hover { background: var(--bap-gold-hi); } }
+/* locked / not yet: "9 SLOTS REMAINING" */
+.bap-btn:disabled, .bap-btn.is-locked {
+  cursor: default; filter: none; transform: none;
+  color: var(--bap-text-3); background: rgba(255,255,255,.035); border: 0; box-shadow: inset 0 0 0 1px var(--bap-rule);
+}
+/* Home's PLAY: the one big solid thing on a hub. White, Anton, the line of what it starts at the right */
+.bap-play {
+  box-sizing: border-box; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  width: 100%; margin: 0; padding: 13px 16px 11px;
+  border: 0; border-radius: var(--bap-r-1);
+  background: #fff; color: #07100c; text-align: left; cursor: pointer;
+  transition: transform .1s ease-out;
+}
+.bap-play > b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-1); line-height: 1; letter-spacing: 1px; text-transform: uppercase; }
+.bap-play > small { font-family: var(--bap-body); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.bap-play:active { transform: scale(.985); }
+.bap-play:focus-visible { outline: 3px solid var(--bap-accent); outline-offset: 2px; }
+@media (hover: hover) { .bap-play:hover { background: var(--bap-accent); color: var(--bap-on-accent); } }
+/* a square key with an icon: back, close, settings (44px, a block not a bubble) */
+.bap-iconbtn {
+  flex: none; box-sizing: border-box; display: inline-grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 0; border-radius: var(--bap-r-1);
+  background: var(--bap-s2); color: var(--bap-text-1); box-shadow: inset 0 0 0 1px var(--bap-hair);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--bap-press), background .15s ease;
+}
+.bap-iconbtn:active { transform: scale(.95); }
+.bap-iconbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .bap-iconbtn:hover { background: var(--bap-s3); } }
+.bap-iconbtn > svg { width: 20px; height: 20px; }
+.bap-actions { display: flex; gap: 8px; min-width: 0; }
+.bap-actions > .bap-btn:not(.bap-btn--square) { flex: 1 1 auto; }
+
+/* ═══ SEG: a choice of 2-5 (Home's position row). A dark track, hairlines between, the picked one a solid accent
+   block. Takes .is-on, aria-checked or aria-pressed, so GamesSwitch can wear it (cls={{ group: 'bap-seg' }}) ══ */
+.bap-seg {
+  --n: 2;
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  height: 44px; min-width: 0; overflow: hidden;
+  border-radius: var(--bap-r-1); background: var(--bap-s3);
+  box-shadow: inset 0 0 0 1px var(--bap-hair);
+}
+.bap-seg > button {
+  position: relative; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 0 6px; margin: 0;
+  border: 0; border-left: 1px solid var(--bap-hair); border-radius: 0;
+  background: none; color: #eef3f0;
+  font-family: var(--bap-label); font-weight: 400; font-size: 18px; line-height: 1; letter-spacing: 1.2px; text-transform: uppercase;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color .1s, background .12s ease-out;
+}
+.bap-seg > button:first-child { border-left: 0; }
+.bap-seg > button:is(.is-on, [aria-checked="true"], [aria-pressed="true"]) { background: var(--bap-accent); color: var(--bap-on-accent); border-left-color: transparent; }
+.bap-seg > button:is(.is-on, [aria-checked="true"], [aria-pressed="true"]) + button { border-left-color: transparent; }
+.bap-seg > button:not(:disabled):active { opacity: .7; }
+@media (hover: hover) { .bap-seg > button:not(.is-on):not([aria-checked="true"]):not([aria-pressed="true"]):hover { color: var(--bap-accent-ink); } }
+.bap-seg > button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.bap-seg > button > small { font-family: var(--bap-body); font-size: var(--bap-b-3); font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .8; }
+.bap-seg--lg { height: 52px; }
+.bap-seg--lg > button { font-size: 25px; letter-spacing: 1px; }
+.bap-seg--lg > button:has(small) { font-size: 21px; }
+/* GamesSwitch's frame in this look: its title as a small section head over the seg */
+.bap-switch { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bap-switch-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bap-switch-top > span { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.bap-switch-top b { font-family: var(--bap-label); font-weight: 400; font-size: 15px; line-height: 1; letter-spacing: 2.6px; color: var(--bap-text-1); }
+.bap-switch-top small { font-family: var(--bap-label); font-size: var(--bap-l-6); letter-spacing: 1.3px; color: var(--bap-text-3); }
+
+/* ═══ TABS: a page's sections (Season / Stats / Awards). Words, the lit one white over an accent bar ══════════ */
+.bap-tabs { display: flex; gap: 22px; min-width: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--bap-hair); }
+.bap-tabs::-webkit-scrollbar { display: none; }
+.bap-tabs > button {
+  position: relative; flex: none; height: 42px; padding: 0; margin: 0;
+  border: 0; background: none; color: var(--bap-text-3);
+  font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); line-height: 1; letter-spacing: 2px; text-transform: uppercase;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .12s;
+}
+.bap-tabs > button:is(.is-on, [aria-selected="true"]) { color: var(--bap-text-1); }
+.bap-tabs > button:is(.is-on, [aria-selected="true"])::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--bap-accent); }
+@media (hover: hover) { .bap-tabs > button:hover { color: var(--bap-text-1); } }
+.bap-tabs > button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ═══ CHIP: a tag on a card or a row (POPULAR, NEW, LIVE, W). PILL: a toggle or filter you press ══════════════ */
+.bap-chip {
+  display: inline-flex; align-items: center; gap: 5px; flex: none; width: fit-content;
+  padding: 3px 6px 1px; border-radius: var(--bap-r-chip);
+  font-family: var(--bap-label); font-style: normal; font-weight: 400; font-size: var(--bap-l-5); line-height: 1; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap;
+  background: var(--bap-fill-hi); color: var(--bap-text-1);
+}
+.bap-chip--accent { background: var(--bap-accent); color: var(--bap-on-accent); }
+.bap-chip--gold { background: var(--bap-tag-gold); color: var(--bap-on-gold); }
+.bap-chip--outline { background: none; color: var(--bap-accent-ink); box-shadow: inset 0 0 0 1.5px currentColor; padding: 3px 5px 1px; }
+.bap-chip--w { background: var(--bap-win); color: var(--bap-on-win); }
+.bap-chip--l { background: var(--bap-loss); color: var(--bap-on-loss); }
+.bap-chip--live { background: none; padding-left: 0; padding-right: 0; }
+.bap-chip--live::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: -2px; border-radius: 50%; background: var(--bap-live); }
+.bap-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+  height: 34px; padding: 0 14px; margin: 0;
+  border: 1.5px solid var(--bap-line-hi); border-radius: var(--bap-r-pill);
+  background: none; color: var(--bap-text-2);
+  font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-4); line-height: 1; letter-spacing: 1.8px; text-transform: uppercase; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .12s, border-color .12s;
+}
+.bap-pill:is(.is-on, [aria-pressed="true"]) { border-color: var(--bap-accent-ink); color: var(--bap-accent-ink); }
+.bap-pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .bap-pill:hover { color: var(--bap-text-1); } }
+
+/* ═══ BADGES: the OVR in its tier ring (the nameplate's, any size: <TierRing>), and a letter grade ════════════ */
+.bap-ring { --ring: 72px; position: relative; flex: none; width: var(--ring); height: var(--ring); }
+.bap-ring > svg { display: block; width: 100%; height: 100%; }
+.bap-ring circle { fill: none; }
+.bap-ring-track { stroke: var(--bap-fill-hi); }
+.bap-ring-fill { stroke-linecap: round; transition: stroke-dashoffset .7s cubic-bezier(.22, 1, .36, 1), stroke .3s ease; }
+.bap-ring-seg { stroke: var(--bap-fill-hi); transition: stroke .25s ease; }
+.bap-ring-seg.on { stroke: var(--bap-accent); }
+.bap-ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-top: calc(var(--ring) * .04); }
+.bap-ring-num { font-family: var(--bap-display); font-weight: 400; font-size: calc(var(--ring) * .44); line-height: .9; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
+.bap-ring-lbl { font-family: var(--bap-label); font-size: var(--bap-l-6); letter-spacing: 2.6px; padding-left: 2.6px; line-height: 1; color: var(--bap-text-3); }
+.bap-ring.is-empty .bap-ring-num { color: var(--bap-text-4); }
+.bap-ring--lg { --ring: 104px; }
+.bap-ring--sm { --ring: 48px; }
+.bap-ring--sm .bap-ring-lbl { display: none; }
+.bap-ring--sm .bap-ring-in { padding-top: 0; }
+/* a letter grade: the letter in its colour on a tint of it (--c from letterColor(), <GradeBadge>) */
+.bap-grade {
+  display: inline-grid; place-items: center; flex: none;
+  min-width: var(--gs, 34px); height: var(--gs, 34px); padding: 0 4px; border-radius: var(--bap-r-1);
+  font-family: var(--bap-display); font-weight: 400; font-size: calc(var(--gs, 34px) * .56); line-height: 1; letter-spacing: 0;
+  color: var(--c, var(--bap-text-1)); background: color-mix(in srgb, var(--c, #fff) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #fff) 40%, transparent);
+}
+.bap-grade--solid { color: #0b0c0e; background: var(--c); box-shadow: none; }
+
+/* ═══ EMPTY STATE: nothing here yet, said plainly, with the way to fill it ════════════════════════════════════ */
+.bap-empty {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 16px 14px; border-radius: var(--bap-r-1);
+  background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair);
+}
+.bap-empty > b { font-family: var(--bap-label); font-weight: 400; font-size: 19px; line-height: 1; letter-spacing: 2px; text-transform: uppercase; color: var(--bap-text-1); }
+.bap-empty > span, .bap-empty > p { margin: 0; font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 500; line-height: 1.4; color: var(--bap-text-3); }
+.bap-empty > .bap-btn { margin-top: 4px; }
+.bap-empty--center { align-items: center; text-align: center; padding: 28px 16px; }

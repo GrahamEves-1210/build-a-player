@@ -20,3 +20,15 @@ export const spectrumColor = v0 => GRADE_SPECTRUM[Math.max(0, Math.min(11, Math.
 // a letter's colour, read off the letter (a coach's grades step D-, D, C-...: the letter, not the number, picks it)
 const LETTER_AT = { F: 0, D: 1, C: 3, B: 6, A: 9, S: 11 }
 export const letterColor = l => (typeof l === 'string' && l[0] in LETTER_AT ? GRADE_SPECTRUM[LETTER_AT[l[0]]] : undefined)
+
+// The OVR's tier colours (the build screen's ring, BuildFooter; the design system's --bap-tier-* in styles/bap-ui.css):
+// [floor, colour], highest first. Flat, one colour a tier.
+export const OVR_TIERS = [
+  [96, '#fbbf24'],
+  [90, '#ef4444'],
+  [85, '#60a5fa'],
+  [75, '#95D5B2'],
+  [65, '#fb923c'],
+  [0, '#f87171'],
+]
+export const ovrTierColor = ovr => OVR_TIERS.find(([min]) => ovr >= min)?.[1] ?? OVR_TIERS[OVR_TIERS.length - 1][1]
