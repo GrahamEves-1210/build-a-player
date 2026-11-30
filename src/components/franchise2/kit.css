@@ -390,7 +390,7 @@ html.bap-reduce-motion .fk-fold-h i { transition: none; }
    buttons eased down about a tenth. Display type only: sentences and labels keep their 13 px and up. Scoped to the
    mode's root so it wins over each screen's own sheet without touching a desktop. */
 @media (max-width: 560px) {
-  .fk, .fk-root { --fk-gut: clamp(26px, 8vw, 34px); }   /* (owner 11-25: more room at the sides; kept through design wave 2) */
+  .fk, .fk-root { --fk-gut: var(--bap-gut, 14px); }   /* (owner 11-25 asked for more room at the sides: the mode stays a step smaller on a phone, below; the gutter itself is the system's since design wave 2, as on Home) */
   /* the hub's frame: the top bar, the tabs, the gaps between sections */
   :is(.fk-root, .fk) .fh-top { height: 52px; gap: 10px; }
   :is(.fk-root, .fk) .fh-top-logo { width: 38px; height: 38px; }
@@ -398,7 +398,7 @@ html.bap-reduce-motion .fk-fold-h i { transition: none; }
   :is(.fk-root, .fk) .fh-top-txt b { font-size: 19px; }
   :is(.fk-root, .fk) .fh-top-txt small { font-size: 13px; }
   /* (the bars line up with the page: backgrounds full width, their content inside the gutter) */
-  :is(.fk-root, .fk) .fh-top { padding: 0 var(--fk-gut); }
+  :is(.fk-root, .fk) .fh-top { padding: 0 var(--fk-gut); }   /* (the gutter is the system's 14px since design wave 2; it was 26-34) */
   :is(.fk-root, .fk) .fh-x { padding: 0 0 0 14px; font-size: 14px; }
   .fk-root.fh { --fk-stick: 44px; }
   :is(.fk-root, .fk) .fh-tabs-in { padding: 0 var(--fk-gut); }
@@ -510,7 +510,7 @@ html.bap-reduce-motion .fk-fold-h i { transition: none; }
 /* phones, after the wider side gutter (owner 11-25): what wrapped, crowded or ran past the gutter */
 @media (max-width: 560px) {
   /* the sheets that come up over a screen: the same gutter as the page under them (some are portalled outside the mode) */
-  body :is(.fd-sheet, .gd-msheet, .nb-sheet, .fg-in) { padding-left: var(--fk-gut, clamp(26px, 8vw, 34px)); padding-right: var(--fk-gut, clamp(26px, 8vw, 34px)); }
+  body :is(.fd-sheet, .gd-msheet, .nb-sheet, .fg-in) { padding-left: var(--fk-gut, 14px); padding-right: var(--fk-gut, 14px); }
   /* the Season tab's trade offer: the headline in two even lines when it can't fit one */
   :is(.fk-root, .fk) .tr-notice { gap: 10px; padding: 10px 12px; }
   :is(.fk-root, .fk) .tr-notice b { font-size: 17px; text-wrap: balance; }
