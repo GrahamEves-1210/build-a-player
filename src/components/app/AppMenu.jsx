@@ -14,7 +14,6 @@ import { openCheckout, openBillingPortal, billingDue, restorePro, PRO_PRICE, per
 import { sellsHere } from '../../lib/storefront'
 import { isPro } from '../../lib/progress'
 import { IconQuestion, IconInfo, IconChat, IconDiscord, IconX, IconClose, IconShield, IconDoc, IconPodium, IconPlay, IconCrown, IconHome, IconGear, IconStar, IconFlame, IconTarget } from './icons'
-import { SectionHead } from '../ui/Bap'
 import { WHATS_NEW } from '../../lib/whatsNew'
 import { useProgress } from '../../lib/progress'
 import AppSettings from './AppSettings'
@@ -139,14 +138,12 @@ const STEPS = [
   { title: 'SIMULATE', body: 'Play the season. Make the playoffs, win the award, chase the ring.' },
 ]
 
-// a line on the More sheet: the glyph, the name, what's there at the right (a date, a handle), the chevron.
-// One list (the Ranks row), no tinted tiles, no sentence under the name (design wave 1)
-function Row({ Icon, title, end, onClick, tone = '' }) {
+function Tile({ tone, Icon, title, sub, onClick, delay, wide = false }) {
   return (
-    <button className={`bap-row ag-mrow${tone ? ` ag-mrow--${tone}` : ''}`} onClick={onClick}>
-      <span className="ag-mrow-ico" aria-hidden="true"><Icon size={20} /></span>
-      <span className="bap-row-title">{title}</span>
-      <span className="ag-mrow-end">{end && <small>{end}</small>}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19" /></svg></span>
+    <button className={`ag-tile ag-tile--${tone} ag-pop`} style={{ '--d': delay, ...(wide ? { gridColumn: '1 / -1' } : null) }} onClick={onClick}>
+      <span className="ag-tile-icon"><Icon size={26} /></span>
+      <span className="ag-tile-title">{title}</span>
+      {sub && <span className="ag-tile-sub">{sub}</span>}
     </button>
   )
 }
@@ -202,17 +199,12 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
         animate={{ y: 0, ...(height != null ? { height } : null), transition: { y: sheetMotion(from).animate.transition, height: reduce ? { duration: 0 } : SPRING_PANEL } }}>
         <div ref={innerRef}>
         {from === 'bottom' && grab}
-        <div className="ag-menu-head bap-titlebar" onPointerDown={startDrag}>
-          {view !== 'menu' && !(view === 'pro' && initialView === 'pro') && (
-            <button className="bap-iconbtn" onClick={() => setView('menu')} aria-label="Back">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
-            </button>
-          )}
-          <div className="bap-titlebar-txt">
-            <span className="bap-eyebrow">{view === 'menu' ? 'BUILD-A-PLAYER' : 'MORE'}</span>
-            <h2 className="bap-title ag-menu-title">{view === 'howto' ? 'How to play' : view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}</h2>
-          </div>
-          <button className="bap-iconbtn" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>
+        <div className="ag-menu-head" onPointerDown={startDrag}>
+          {view !== 'menu' && !(view === 'pro' && initialView === 'pro')
+            ? <button className="ag-menu-back" onClick={() => setView('menu')}>‹ BACK</button>
+            : <span />}
+          <h2 className="ag-menu-title">{view === 'howto' ? 'How to play' : view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}</h2>
+          <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
@@ -236,24 +228,18 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
           </div>
         ) : (
           <>
-            <SectionHead small>Play</SectionHead>
-            <div className="bap-list ag-mlist">
+            <div className="ag-tiles">
               {/* website: the dock isn't on the game pages, so Home lives here too (Sign in and
                   BAP Pro are on Home's player card and the profile, not here: too many buttons) */}
-              {!IS_APP && <Row tone="mint" Icon={IconHome} title="Home" onClick={go(() => nav('home'))} />}
-              <Row tone="mint" Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
-              <Row tone="mint" Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
-              {(isPro() || sellsHere()) && <Row tone="gold" Icon={IconCrown} title="BAP Pro" end={isPro() ? 'ACTIVE' : '+50% COINS'} onClick={() => setView('pro')} />}
+              {!IS_APP && <Tile tone="mint" Icon={IconHome} title="HOME" sub="Modes and more" onClick={go(() => nav('home'))} delay="0ms" />}
+              <Tile tone="purple" Icon={IconFlame} title="PATCH NOTES" sub={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} delay="15ms" />
+              <Tile tone="mint" Icon={IconTarget} title="PRACTICE" sub="Mini games" onClick={go(() => nav('mglab'))} delay="20ms" />
+              <Tile tone="purple" Icon={IconChat} title="FEEDBACK" sub="Ideas & bugs" onClick={openFeedback} delay="60ms" />
+              <Tile tone="ink" Icon={IconX} title="FOLLOW" sub="@Build_A_Player" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} delay="90ms" />
+              <Tile tone="discord" Icon={IconDiscord} title="DISCORD" sub="Join the community" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} delay="120ms" />
+              <Tile tone="mint" Icon={IconStar} title="BUILDER PASS" sub="This season's rewards" onClick={go(() => nav('pass'))} delay="150ms" />
+              {(isPro() || sellsHere()) && <Tile tone="gold" Icon={IconCrown} title="BAP PRO" sub={isPro() ? 'Active' : '+50% coins · Pro Vault'} onClick={() => setView('pro')} delay="180ms" />}
             </div>
-            <SectionHead small>Community</SectionHead>
-            <div className="bap-list ag-mlist">
-              <Row tone="purple" Icon={IconFlame} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
-              <Row tone="purple" Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
-              <Row tone="ink" Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
-              <Row tone="discord" Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
-            </div>
-            <SectionHead small>Settings</SectionHead>
-            <div className="bap-list ag-mlist">
             <button className={`ag-row-btn${muted ? ' ag-sound--off' : ''}`} onClick={() => { setMuted(!muted); setMutedState(!muted) }}>
               <span className="ag-sound-lbl">SOUND</span>
               <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
@@ -283,7 +269,6 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
                 <IconDoc size={19} /><span className="ag-sound-lbl">PLAYER WIKI</span>
               </button>
             )}
-            </div>
             <div className="ag-menu-links">
               <button onClick={go(() => { window.location.href = '/privacy' })}><IconShield size={15} /> Privacy</button>
               <button onClick={go(() => { window.location.href = '/terms' })}><IconDoc size={15} /> Terms</button>
