@@ -1,5 +1,6 @@
 // The website's "what is this" strip under the home menu and the build screens: four parts,
-// one per part of the game (the app hides it: app-game.css)
+// one per part of the game (never in the app)
+import { IS_APP } from '../lib/platform'
 const I = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
 
 const IconSpin = () => (
@@ -43,6 +44,7 @@ const FEATURES = {
 }
 
 export default function SiteFeatures({ sport = 'nfl', className = '' }) {
+  if (IS_APP) return null   // the website's strip, never in the app (owner 11-30)
   const list = FEATURES[sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl']
   return (
     <section className={`splash-features${sport === 'bucket' ? ' splash-features--bucket' : sport === 'soccer' ? ' splash-features--soccer' : sport === 'baseball' ? ' splash-features--baseball' : ''} ${className}`} aria-label="How it plays">

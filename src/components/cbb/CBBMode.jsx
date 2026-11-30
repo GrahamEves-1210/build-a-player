@@ -734,10 +734,10 @@ export default function CBBMode({ user, onHome, onCareer }) {
             />
           </div>
         </main>
-        <div className="build-footer-section">
+        {!IS_APP && <div className="build-footer-section">
           <SiteFeatures sport="bucket" className="build-site-features" />
           <SiteFooter sport="cbb" />
-        </div>
+        </div>}
       </div>
       {IS_APP && <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={P.types} attrMap={P.attr} />}
       {showCustom && sandboxOn && (

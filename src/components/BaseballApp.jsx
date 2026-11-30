@@ -993,10 +993,10 @@ export default function BaseballApp() {
             />
           </div>
         </main>
-        <div className="build-footer-section">
+        {!IS_APP && <div className="build-footer-section">
           <SiteFeatures sport="baseball" className="build-site-features" />
           <SiteFooter sport="baseball" />
-        </div>
+        </div>}
       </div>
 
       {!parked && IS_APP && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={ATTR} />}

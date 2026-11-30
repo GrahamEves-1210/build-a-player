@@ -66,6 +66,8 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
     const { data } = supabase ? await supabase.auth.getSession() : { data: null }
     setFeedbackUser(data?.session?.user ?? false)
   }
+  // the app has no website footer (owner 11-30): its links live in More / Settings, the maker's mark on Home
+  if (IS_APP) return null
 
   return (
     <footer className="splash-site-footer">
