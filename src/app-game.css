@@ -3712,6 +3712,8 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .cr-trait-txt small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--bap-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cr-trait-g { min-width: 34px; height: 30px; padding: 0 7px; border-radius: var(--bap-r-1); display: grid; place-items: center; font-family: var(--bap-display); font-size: 15px; letter-spacing: .3px; color: #0b0c0e; white-space: nowrap; }
 @media (min-width: 900px) {
+  .cr-model-wrap { grid-template-columns: 1fr 300px 1fr; align-items: stretch; }
+  .cr-model { height: auto; min-height: 360px; }
   .cr-traits { grid-template-columns: 1fr; align-content: center; }
 }
 .cr-legacy { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--bap-r-1); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
@@ -4332,6 +4334,11 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 
 /* Blacktop menu: the court picker */
 
+/* Career: the traits in one group under the model (beside it on wide screens) */
+@media (min-width: 900px) {
+  .cr-model-wrap { grid-template-columns: 300px 1fr; }
+  .cr-model-wrap .cr-traits { grid-template-columns: repeat(2, 1fr); align-content: center; }
+}
 /* Career: the starting offense in a real formation */
 /* offense: 10 columns, the tight end a column off the right tackle */
 .crl-field--nfl.crl-field--off { grid-template-columns: repeat(10, minmax(0, 1fr)); background: repeating-linear-gradient(90deg, rgba(34,197,94,.10) 0 10%, rgba(34,197,94,.06) 10% 20%); }
@@ -6554,6 +6561,8 @@ html:is(.is-app, .app-look) .sfb-sub { font-family: var(--ag-font); font-weight:
 .mg-demo-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .mg-demo-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 12px; background: rgba(6,10,12,.82); color: #fff; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.8px; line-height: 1; cursor: pointer; }
 
+/* Career: body work (durability) under the traits, the full width of the player panel */
+.cr-model-wrap .cr-traits.cr-body { grid-column: 1 / -1; grid-template-columns: 1fr; }
 .cr-body .cr-trait-av { display: grid; place-items: center; color: var(--ag-muted); }
 
 /* ═══ SOCCER (/soccer: html.is-soccer, data-sport="soccer") ══════════════════
@@ -7672,7 +7681,6 @@ html.app-art:not(#_):not(#_) .qb-reveal-hero img:is([data-art-bare], [data-art-d
 html.app-art:not(#_):not(#_):not(#_) .qb-reveal-hero:has(img[data-art-duo]) { margin: 2px 0 -4px !important; }
 /* rows: upright, one size down the list, centred in the row and inside it */
 html.app-art:not(#_):not(#_) .simp-attr-row .qb-avatar:has(img:is([data-art-bare], [data-art-duo])) { width: 44px !important; height: 44px !important; margin: 0 !important; transform: none !important; align-self: center; }
-html.app-art:not(#_):not(#_) .cr-pl-col .cr-trait-av:has(img[data-art-bare]) { width: 40px; height: 40px; }
 html.app-art:not(#_):not(#_) .cr-trait-av:has(img[data-art-bare]) { width: 36px; height: 36px; margin: 0; transform: none; align-self: center; }
 html.app-art:not(#_) :is(.simp-attr-row, .cr-trait) img[data-art-bare] { filter: none; }
 /* Home's pool cards: three kits fanned, the middle one forward, hung off the card's foot */
@@ -9024,36 +9032,10 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-train-note { margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--bap-hair); }
 /* the model on the PLAYER tab: a flat stage */
 .cr-model-ovr b { text-shadow: none; }
-/* the PLAYER tab's grid (owner 11-30: the model card and the trait cards line up): one column system for the model
-   and its column partner (.cr-pl-col: the points, the traits, body work, the why). A phone stacks them on the page's
-   gutter with the system's 8px gap; from 900px the model sits left and the attributes right, top and bottom edges
-   shared. Every trait row is the same height: the face, the trait over his player and its tag on one line, the grade
-   a fixed badge with its price under it, so faces, labels and grades each read down one column */
-.cr-model-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--bap-gap, 8px); align-items: start; }
-.cr-pl-col { display: flex; flex-direction: column; gap: var(--bap-gap, 8px); min-width: 0; }
-.cr-pl-col > .cr-traits { grid-template-columns: minmax(0, 1fr); }
-.cr-pl-col .cr-trait { grid-template-columns: 40px minmax(0, 1fr) 48px; column-gap: 12px; min-height: 64px; padding: 8px 12px 8px 14px; }
-.cr-pl-col .cr-trait-av { width: 40px; height: 40px; align-self: center; }
-.cr-pl-col .cr-trait-init { font-size: 15px; }
-.cr-pl-col .cr-trait-txt { justify-content: center; gap: 3px; }
-.cr-pl-col .cr-trait-txt b { font-family: var(--bap-label); font-size: 15px; line-height: 1.1; letter-spacing: 1.4px; white-space: normal; overflow: visible; }
-.cr-trait-sub { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cr-trait-sub small { flex: 0 1 auto; min-width: 0; font-family: var(--bap-body); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--bap-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-trait-sub > .cr-trait-win, .cr-trait-sub > .cr-trait-max { flex: none; align-self: center; margin: 0; padding: 0 5px; border-radius: var(--bap-r-chip, 2px); line-height: 18px; white-space: nowrap; }
-.cr-body .cr-trait-sub small { white-space: normal; line-height: 1.2; }
-.cr-pl-col .cr-body .cr-trait { padding-block: 6px; }
-.cr-trait-gc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.cr-pl-col .cr-trait-g { width: 40px; min-width: 0; height: 30px; padding: 0; font-size: 16px; }
-.cr-trait-cost { font-family: var(--bap-label); font-size: 13px; line-height: 1; letter-spacing: 1px; color: var(--bap-gold); white-space: nowrap; }
-.cr-pl-col .cr-train-note { padding: 10px 14px; color: var(--bap-text-2); }
-.cr-pl-col .cr-devnote { min-height: 44px; padding: 8px 14px; line-height: 1.35; }
-.cr-pl-col .cr-devnote > svg { flex: none; }
-.cr-pl-col .cr-why { margin: 0; }
 @media (min-width: 900px) {
-  .cr-model-wrap { grid-template-columns: 340px minmax(0, 1fr); align-items: stretch; }
-  .cr-model-wrap > .cr-model { grid-column: 1; grid-row: 1; height: auto; min-height: 440px; }
-  .cr-model-wrap > .cr-pl-col { grid-column: 2; grid-row: 1; }
-  .cr-model-wrap > .cr-model .cr-model-ovr { top: 14px; bottom: auto; left: 16px; }   /* (in sight beside the points and the first traits) */
+  .cr-model-wrap { grid-template-columns: 1fr 320px; }
+  .cr-model-wrap > .cr-model { grid-column: 2; grid-row: 1 / span 3; }
+  .cr-model-wrap > .cr-traits { grid-column: 1; }
 }
 /* intro (the save list): the steps as one numbered list, not four cards */
 .cr-intro-hero { border: 0; background: var(--bap-s1); box-shadow: inset 3px 0 0 var(--bap-gold), inset 0 0 0 1px var(--bap-hair); }

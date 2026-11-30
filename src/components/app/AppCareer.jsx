@@ -453,8 +453,8 @@ function Model({ c, devPick }) {
     return (
       <div className={`cr-trait${canUp ? ' can-up' : ''}`} onClick={canUp ? () => devPick(t) : () => tellWhy(t)} role="button">
         <TraitFace c={c} ch={ch} />
-        <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><span className="cr-trait-sub"><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span></span>
-        <span className="cr-trait-gc"><span className="cr-trait-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}</span>{price && <span className="cr-trait-cost">{cost} PTS</span>}</span>
+        <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span>
+        <span className="cr-trait-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}{price ? ` · ${cost} PTS` : ''}</span>
       </div>
     )
   }
@@ -464,10 +464,7 @@ function Model({ c, devPick }) {
         <Silhouette build={shown} types={c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} modelOnly />
         <span className="cr-model-ovr"><b>{c.ovr}</b><small>OVR</small></span>
       </div>
-      {/* the model's column partner: the points to spend, the traits, body work and the why, one column with one gap */}
-      <div className="cr-pl-col">
-      {devPick && <div className="cr-devnote"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: tap a trait to raise it. Grades above A cost more.</span></div>}
-      <div className="cr-traits is-list">
+      <div className={`cr-traits${c.types.length % 2 ? ' is-list' : ''}`}>
         {devPick && (() => {
           const n = ladderNote(c)
           return n && <p className={`cr-train-note${n.last ? ' is-last' : ''}`}>{n.text}</p>
@@ -481,14 +478,13 @@ function Model({ c, devPick }) {
           <div className="cr-traits is-list cr-body">
             <div className={`cr-trait${can ? ' can-up' : ''}`} onClick={can ? () => devPick('__body') : () => tellWhy('__body')} role="button">
               <span className="cr-trait-av" aria-hidden="true"><IconShield size={16} /></span>
-              <span className="cr-trait-txt"><b>DURABILITY</b><span className="cr-trait-sub"><small>Body work: fewer injuries, a longer career{c.bodyWork ? ` +${c.bodyWork}` : ''}</small>{maxed && <em className="cr-trait-max">MAXED</em>}</span></span>
-              <span className="cr-trait-gc"><span className="cr-trait-g" style={{ background: gradeColor((c.durability ?? 5) * 1.1) }}>{gradeOf((c.durability ?? 5) * 1.1)}</span>{can && cost > 1 && <span className="cr-trait-cost">{cost} PTS</span>}</span>
+              <span className="cr-trait-txt"><b>DURABILITY</b><small>Body work: fewer injuries, a longer career{c.bodyWork ? ` +${c.bodyWork}` : ''}</small>{maxed && <em className="cr-trait-max">MAXED</em>}</span>
+              <span className="cr-trait-g" style={{ background: gradeColor((c.durability ?? 5) * 1.1) }}>{gradeOf((c.durability ?? 5) * 1.1)}{can && cost > 1 ? ` · ${cost} PTS` : ''}</span>
             </div>
           </div>
         )
       })()}
-      {why && <p key={why.k} className="cr-why" role="status">{why.text}</p>}
-      </div>
+      {why && <p key={why.k} className="cr-why ag-pop" role="status">{why.text}</p>}
     </div>
   )
 }
@@ -1069,6 +1065,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const canSpend = c.phase !== 'season' && c.dev.points > 0
   const model = <>
     <Model c={c} devPick={canSpend ? t => { setCareer(t === '__body' ? bodyWork(c) : spendDev(c, t)); sfx('claim'); haptic('success') } : null} />
+    {canSpend && <div className="cr-devnote ag-pop"><IconStar size={14} /> <b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: tap a trait to raise it. Grades above A cost more.</div>}
   </>
 
   return (
