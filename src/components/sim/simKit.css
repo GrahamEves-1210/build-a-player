@@ -107,8 +107,8 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
 @media (max-width: 1023px) {
   .sk-actbar {
     position: fixed; left: 0; right: 0; z-index: 60;
-    bottom: var(--web-rail, 0px);
-    padding: 10px var(--bap-gut) calc(var(--safe-bottom, 0px) + 12px);
+    bottom: 0;   /* (its ground runs down behind the website's ad rail: the keys stay above it, nothing shows round the ad) */
+    padding: 10px var(--bap-gut) calc(var(--web-rail, 0px) + var(--safe-bottom, 0px) + 12px);
     background: var(--bap-bg);
     box-shadow: inset 0 1px 0 var(--bap-rule), 0 -16px 24px -8px rgba(0,0,0,.65);
   }
