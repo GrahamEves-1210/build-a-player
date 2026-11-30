@@ -129,8 +129,10 @@ function SlotReel({ items, spinning, idle, onStop, target = null }) {
     } else if (idle) {
       const VEL     = ITEM_H / IDLE_MS
       let lastFrame = performance.now()
+      const idleEnd = lastFrame + 5000   // (the idle drift plays for five seconds, then rests: no endless loop, lib/fxPause.js's rule)
 
       const frame = (now) => {
+        if (now > idleEnd) return
         const dt  = Math.min(now - lastFrame, 50)
         lastFrame = now
         posRef.current += VEL * dt

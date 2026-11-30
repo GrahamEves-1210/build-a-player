@@ -150,7 +150,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-stats > div { display: grid; justify-items: center; gap: 2px; padding: 12px 4px 10px; border-left: 1px solid var(--cfb-line); }
 .cfbs-stats > div:first-child { border-left: 0; }
 .cfbs-stats b { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .3px; }
-.cfbs-stats small { font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.4px; color: var(--cfb-muted); white-space: nowrap; }
+.cfbs-stats small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--cfb-muted); white-space: nowrap; }
 
 /* the schedule */
 .cfbs-sched { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cfb-line); }
@@ -158,21 +158,21 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-game-wk { grid-area: wk; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1.05; color: var(--cfb-muted); }
 .cfbs-game.is-post .cfbs-game-wk { color: #fff; }
 .cfbs-game-opp { grid-area: opp; display: flex; align-items: center; gap: 7px; min-width: 0; }
-.cfbs-game-opp small { width: 18px; font-family: var(--ag-font); font-size: 12px; letter-spacing: 1px; color: var(--cfb-faint); flex: none; }
+.cfbs-game-opp small { width: 18px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-faint); flex: none; }
 .cfbs-game-opp b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--ag-body); font-weight: 700; font-size: 15px; }
-.cfbs-game-opp b em { margin-right: 4px; font-style: normal; font-weight: 600; font-size: 12px; color: var(--cfb-muted); }
+.cfbs-game-opp b em { margin-right: 4px; font-style: normal; font-weight: 600; font-size: 13px; color: var(--cfb-muted); }
 /* a conference game, said in words (a blue dot was read as a home game: the owner, 2026-11-12) */
-.cfbs-game-conf { flex: none; font-family: var(--ag-font); font-style: normal; font-size: 10px; letter-spacing: 1.2px; line-height: 1; color: var(--cfb-muted); }
+.cfbs-game-conf { flex: none; font-family: var(--ag-font); font-style: normal; font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--cfb-muted); }
 .cfbs-game-sc { grid-area: sc; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 92px; font-family: var(--ag-display); font-weight: 400; font-size: 19px; letter-spacing: .3px; white-space: nowrap; text-align: right; }
 .cfbs-game-sc > span { min-width: 58px; }
 .cfbs-game-sc b { display: inline-block; min-width: 22px; padding: 2px 0 1px; border-radius: 3px; text-align: center; font-weight: 400; font-size: 15px; background: var(--cfb-blue-hi); }
 .cfbs-game.is-l .cfbs-game-sc { color: var(--cfb-muted); }
 .cfbs-game.is-l .cfbs-game-sc b { background: transparent; box-shadow: inset 0 0 0 1px var(--cfb-line-hi); color: var(--cfb-muted); }
-.cfbs-game-line { grid-area: line; padding-left: 25px; font-family: var(--ag-body); font-size: 12.5px; color: var(--cfb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfbs-game-line { grid-area: line; padding-left: 25px; font-family: var(--ag-body); font-size: 13px; color: var(--cfb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* the conference */
 .cfbs-table { width: 100%; border-collapse: collapse; font-family: var(--ag-body); font-size: 14px; }
-.cfbs-table th { padding: 0 6px 6px; font-family: var(--ag-font); font-weight: 400; font-size: 12px; letter-spacing: 1.4px; color: var(--cfb-muted); text-align: right; }
+.cfbs-table th { padding: 0 6px 6px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.4px; color: var(--cfb-muted); text-align: right; }
 .cfbs-table td { padding: 6px; border-top: 1px solid var(--cfb-line); text-align: right; font-variant-numeric: tabular-nums; }
 .cfbs-table .is-team { text-align: left; }
 /* (the team cell stays a table cell, its row line level with the others; the logo, name and tag line up inside it.
@@ -184,7 +184,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-match, .cfbs-title { margin-top: 12px; border-radius: 4px; overflow: hidden; background: var(--cfb-navy-2); }
 .cfbs-match-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 10px 5px; border-bottom: 1px solid var(--cfb-line); }
 .cfbs-match-hd b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1.8px; }
-.cfbs-match-hd small { font-family: var(--ag-body); font-size: 12px; color: var(--cfb-muted); }
+.cfbs-match-hd small { font-family: var(--ag-body); font-size: 13px; color: var(--cfb-muted); }
 .cfbs-mrow { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: var(--cfb-muted); }
 .cfbs-mrow em { min-width: 14px; font-family: var(--ag-font); font-style: normal; font-size: 13px; color: var(--cfb-faint); text-align: right; }
 .cfbs-mrow span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--ag-body); font-weight: 600; font-size: 14px; }
@@ -200,7 +200,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-round h3 { margin: 0 0 8px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.8px; color: var(--cfb-muted); }
 .cfbs-round-games { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
 .cfbs-bgame { border-radius: 4px; background: var(--cfb-navy-2); overflow: hidden; }
-.cfbs-bgame small { display: block; padding: 4px 8px 0; font-family: var(--ag-font); font-size: 11px; letter-spacing: 1.2px; color: var(--cfb-faint); }
+.cfbs-bgame small { display: block; padding: 4px 8px 0; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--cfb-faint); }
 .cfbs-bgame .cfbs-mrow { padding: 4px 8px; gap: 6px; }
 .cfbs-bgame .cfbs-mrow span { font-size: 13px; }
 .cfbs-bgame .cfbs-mrow b { font-size: 16px; }
@@ -224,7 +224,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-draft-top b { display: block; margin-top: 3px; font-family: var(--ag-display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .5px; }
 .cfbs-draft-top em { display: block; margin-top: 5px; font-family: var(--ag-body); font-style: normal; font-size: 14px; color: var(--cfb-muted); }
 .cfbs-draft-board { list-style: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; }
-.cfbs-draft-board li { display: grid; place-items: center; height: 30px; border-radius: 3px; background: var(--cfb-navy-2); font-family: var(--ag-font); font-size: 12px; letter-spacing: 1px; color: var(--cfb-faint); }
+.cfbs-draft-board li { display: grid; place-items: center; height: 30px; border-radius: 3px; background: var(--cfb-navy-2); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-faint); }
 .cfbs-draft-board li.is-on { background: #fff; color: var(--cfb-navy); }
 
 .cfbs-actions { display: grid; gap: 8px; padding: 4px 0 8px; }
@@ -243,12 +243,12 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 /* the conference logos: four of them are black (Big 12, Pac-12, C-USA, Independents) and ESPN has no
    dark version, so every one sits on a light plate on the navy */
 .cfb-conf-plate { box-sizing: border-box; padding: 3px; border-radius: 4px; background: #f3f6fc; }
-.cfbs-game-wk small { display: block; margin-top: 2px; font-size: 11px; letter-spacing: .8px; color: var(--cfb-faint); }
-.cfbs-game-sc small { font-family: var(--ag-font); font-size: 12px; letter-spacing: 1px; color: var(--cfb-muted); }
-.cfbs-tc em { margin-right: 5px; font-style: normal; font-weight: 600; font-size: 11px; color: var(--cfb-muted); }
+.cfbs-game-wk small { display: block; margin-top: 2px; font-size: 13px; letter-spacing: .8px; color: var(--cfb-faint); }
+.cfbs-game-sc small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-muted); }
+.cfbs-tc em { margin-right: 5px; font-style: normal; font-weight: 600; font-size: 13px; color: var(--cfb-muted); }
 .cfbs-tc > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.cfbs-champ { margin-left: auto; padding: 2px 5px 1px; border-radius: 3px; background: #fff; color: var(--cfb-navy); font-family: var(--ag-font); font-style: normal; font-size: 11px; letter-spacing: 1px; }
-.cfbs-awards li span small { display: block; margin-top: 2px; font-weight: 400; font-size: 12.5px; color: var(--cfb-muted); }
+.cfbs-champ { margin-left: auto; padding: 2px 5px 1px; border-radius: 3px; background: #fff; color: var(--cfb-navy); font-family: var(--ag-font); font-style: normal; font-size: 13px; letter-spacing: 1px; }
+.cfbs-awards li span small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--cfb-muted); }
 
 /* ═══ Round 2: the entry's extras, the staged season, the draft confirm ═════════════════════ */
 .cfb-conf-chip small { margin-left: auto; padding-right: 6px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-faint); }
@@ -268,12 +268,12 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 /* the poll, week by week */
 .cfbs-moves { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 1px; margin: 10px 0 0; padding: 0; background: var(--cfb-line); border: 1px solid var(--cfb-line); }
 .cfbs-moves li { display: grid; justify-items: center; gap: 1px; padding: 6px 2px 5px; background: var(--cfb-navy); }
-.cfbs-moves small { font-family: var(--ag-font); font-size: 11px; letter-spacing: 1px; color: var(--cfb-faint); }
+.cfbs-moves small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-faint); }
 .cfbs-moves b { font-family: var(--ag-display); font-weight: 400; font-size: 18px; line-height: 1; }
-.cfbs-moves em { font-family: var(--ag-font); font-style: normal; font-size: 12px; letter-spacing: .6px; color: var(--cfb-muted); }
+.cfbs-moves em { font-family: var(--ag-font); font-style: normal; font-size: 13px; letter-spacing: .6px; color: var(--cfb-muted); }
 .cfbs-moves li.is-up em { color: #7fd99a; }
 .cfbs-moves li.is-down em { color: #f2a0a0; }
-.cfbs-moves i { font-family: var(--ag-body); font-style: normal; font-size: 10.5px; color: var(--cfb-faint); }
+.cfbs-moves i { font-family: var(--ag-body); font-style: normal; font-size: 13px; color: var(--cfb-faint); }
 
 /* key games */
 .cfbs-keys { display: grid; gap: 8px; }
@@ -289,7 +289,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 /* his game log */
 .cfbs-log-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .cfbs-log { width: 100%; min-width: 440px; border-collapse: collapse; font-family: var(--ag-body); font-size: 13px; font-variant-numeric: tabular-nums; }
-.cfbs-log th { padding: 0 6px 6px; font-family: var(--ag-font); font-weight: 400; font-size: 12px; letter-spacing: 1.2px; color: var(--cfb-muted); text-align: right; white-space: nowrap; }
+.cfbs-log th { padding: 0 6px 6px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.2px; color: var(--cfb-muted); text-align: right; white-space: nowrap; }
 .cfbs-log td { padding: 6px; border-top: 1px solid var(--cfb-line); text-align: right; white-space: nowrap; }
 .cfbs-log .is-l { text-align: left; }
 .cfbs-log tr.is-l td { color: var(--cfb-muted); }
@@ -302,18 +302,18 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-field em { width: 18px; font-family: var(--ag-display); font-style: normal; font-size: 17px; text-align: right; }
 .cfbs-field span { flex: 1; min-width: 0; }
 .cfbs-field span b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--ag-body); font-weight: 700; font-size: 14.5px; }
-.cfbs-field span small { font-family: var(--ag-body); font-size: 12px; color: var(--cfb-muted); }
-.cfbs-field i { font-family: var(--ag-font); font-style: normal; font-size: 12px; letter-spacing: 1.2px; color: var(--cfb-muted); }
+.cfbs-field span small { font-family: var(--ag-body); font-size: 13px; color: var(--cfb-muted); }
+.cfbs-field i { font-family: var(--ag-font); font-style: normal; font-size: 13px; letter-spacing: 1.2px; color: var(--cfb-muted); }
 .cfbs-field i.is-auto { color: #fff; }
 .cfbs-top25 { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 0; padding: 0; }
 .cfbs-top25 li { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--cfb-line); font-family: var(--ag-body); font-size: 13px; min-width: 0; }
 .cfbs-top25 li.is-me { color: #fff; font-weight: 800; box-shadow: inset 3px 0 0 var(--cfb-blue-hi); padding-left: 6px; }
 .cfbs-top25 em { width: 18px; font-style: normal; font-family: var(--ag-font); font-size: 13px; color: var(--cfb-faint); text-align: right; }
 .cfbs-top25 span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.cfbs-top25 small { font-size: 11.5px; color: var(--cfb-faint); }
+.cfbs-top25 small { font-size: 13px; color: var(--cfb-faint); }
 
 /* the finish: ENTER THE NFL DRAFT first */
-.cfbs-btn small { display: block; margin-top: 2px; font-family: var(--ag-body); font-size: 12px; letter-spacing: 0; font-weight: 600; opacity: .85; }
+.cfbs-btn small { display: block; margin-top: 2px; font-family: var(--ag-body); font-size: 13px; letter-spacing: 0; font-weight: 600; opacity: .85; }
 .cfbs-btn.is-draft { padding: 8px 12px; }
 
 /* the draft confirm */
@@ -434,7 +434,7 @@ html.is-cfb .simp-page.cfbp {
 .cfbp .cfbs-field { margin-top: 0; }
 /* a Career's college season: the season's name and the way home over the pager, his role on the team card */
 .cfbp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--safe-top, 0px) + 2px) 0 8px; }
-.cfbp-role { display: block; margin-top: 3px; font-family: var(--ag-body); font-size: 12px; line-height: 1.25; color: var(--cfb-muted); }
+.cfbp-role { display: block; margin-top: 3px; font-family: var(--ag-body); font-size: 13px; line-height: 1.25; color: var(--cfb-muted); }
 .cfbp .cfbs-actions { width: 100%; }
 
 /* a section of a season page: the blue label, then its content, full width */
@@ -456,7 +456,7 @@ html.is-cfb .simp-page.cfbp {
 .cfbh-hd b { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .5px; }
 .cfbh-hd small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.8px; color: var(--cfb-blue); white-space: nowrap; }
 .cfbh-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 12px 5px; background: var(--cfb-blue); font-family: var(--ag-font); font-size: 16px; letter-spacing: 2.2px; line-height: 1; }
-.cfbh-bar small { font-size: 12px; letter-spacing: 1.4px; color: rgba(255,255,255,.78); white-space: nowrap; }
+.cfbh-bar small { font-size: 13px; letter-spacing: 1.4px; color: rgba(255,255,255,.78); white-space: nowrap; }
 .cfbh-call { margin: 0; padding: 10px 12px 9px; font-family: var(--ag-body); font-size: 15px; line-height: 1.35; color: var(--cfb-muted); }
 .cfbh-call b { color: #fff; }
 .cfbh-list { list-style: none; margin: 0; padding: 0; }
@@ -475,10 +475,10 @@ html.is-cfb .simp-page.cfbp {
 .cfbh-line { grid-area: line; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--ag-body); font-size: 13px; color: var(--cfb-muted); }
 .cfbh-pts { grid-area: pts; display: grid; justify-items: end; min-width: 54px; font-variant-numeric: tabular-nums; }
 .cfbh-pts b { font-family: var(--ag-display); font-weight: 400; font-size: 25px; line-height: 1; }
-.cfbh-pts small { font-family: var(--ag-font); font-size: 11px; letter-spacing: 1.2px; color: var(--cfb-muted); }
+.cfbh-pts small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--cfb-muted); }
 .cfbh-meter { grid-area: meter; height: 4px; margin-top: 5px; background: rgba(255,255,255,.1); }
 .cfbh-meter i { display: block; height: 100%; background: #fff; }
-.cfbh-votes { grid-area: votes; margin-top: 3px; font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.2px; color: var(--cfb-faint); }
+.cfbh-votes { grid-area: votes; margin-top: 3px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--cfb-faint); }
 .cfbh-list li.is-me:not(.is-win) { box-shadow: inset 3px 0 0 var(--cfb-blue-hi); }
 .cfbh-list li.is-win { background: var(--cfb-gold); color: #1d1503; }
 .cfbh-list li.is-win :is(.cfbh-who small, .cfbh-line, .cfbh-pts small, .cfbh-votes, .cfbh-place) { color: rgba(29,21,3,.74); }
@@ -496,16 +496,16 @@ html.is-cfb .simp-page.cfbp {
 .cfbp-notes b { font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.6px; color: var(--cfb-muted); }
 .cfbp-notes span { font-family: var(--ag-body); font-weight: 600; font-size: 15px; line-height: 1.3; color: #fff; }
 .cfbp-board { width: 100%; border-collapse: collapse; font-family: var(--ag-body); font-size: 13px; font-variant-numeric: tabular-nums; }
-.cfbp-board th { padding: 0 6px 6px; font-family: var(--ag-font); font-weight: 400; font-size: 12px; letter-spacing: 1.4px; color: var(--cfb-muted); text-align: right; white-space: nowrap; }
+.cfbp-board th { padding: 0 6px 6px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.4px; color: var(--cfb-muted); text-align: right; white-space: nowrap; }
 .cfbp-board td { padding: 6px; border-top: 1px solid var(--cfb-line); text-align: right; white-space: nowrap; }
 .cfbp-board .is-who { text-align: left; }
 .cfbp-board td.is-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .cfbp-board td.is-who span { min-width: 0; }
 .cfbp-board td.is-who b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; font-size: 14px; }
-.cfbp-board td.is-who small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11.5px; color: var(--cfb-faint); }
+.cfbp-board td.is-who small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--cfb-faint); }
 .cfbp-board th:first-child, .cfbp-board td.is-n { width: 22px; padding-left: 2px; text-align: left; }
 .cfbp-board td.is-n { font-family: var(--ag-font); color: var(--cfb-faint); }
-.cfbp-board td.is-proj { font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.2px; color: var(--cfb-muted); }
+.cfbp-board td.is-proj { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--cfb-muted); }
 .cfbp-board tr.is-me td { background: var(--cfb-blue); color: #fff; }
 .cfbp-board tr.is-me :is(td.is-proj, td.is-n, small) { color: rgba(255,255,255,.86); }
 .cfbp-board tr.is-gap td { padding: 2px; text-align: center; letter-spacing: 4px; color: var(--cfb-faint); }

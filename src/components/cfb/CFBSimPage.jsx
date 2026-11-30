@@ -1209,7 +1209,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
       <BoxLog games={[...v.reg, ...v.post]} v={v} pos={pos} totals={full} userName={userName} sub={`${userName} · EVERY GAME`} />
       {rows.length > 0 && (
         <div className="simp-stat-section">
-          <div className="simp-stat-group-lbl"><NameTag name={userName} self />'s Build</div>
+          <div className="simp-stat-group-lbl"><NameTag name={userName} self /><span className="un-keep">'s</span> Build</div>
           <BuildRows rows={rows} small />
         </div>
       )}

@@ -85,7 +85,7 @@ export { Pulse } from '../simFlow'
 export function Wire({ items }) {
   const [i, setI] = useState(0)
   useEffect(() => { setI(items.length - 1) }, [items.length])
-  useEffect(() => { if (items.length < 2) return; const t = setInterval(() => setI(x => (x + 1) % items.length), 4200); return () => clearInterval(t) }, [items.length])
+  // (the latest headline stays up: no endless rotation through the old ones)
   if (!items.length) return null
   const it = items[Math.max(0, Math.min(i, items.length - 1))]
   return (

@@ -36,7 +36,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
       {!userWins && (
         <div className="mvp-allpro-note">
           <div>{userSpot} ballot: {ballot.join(', ')} and {userName}</div>
-          <div>Your season: {sacksAllowed(userStats.sacks)} · {userStats.pressures} pressures allowed · {userStats.pancakes} pancakes</div>
+          <div>{userName}: {sacksAllowed(userStats.sacks)} · {userStats.pressures} pressures allowed · {userStats.pancakes} pancakes</div>
         </div>
       )}
     </>
@@ -276,7 +276,7 @@ export default function MVPModal({ result, mvpResult, onDismiss, toSuperBowl = f
               <OLAllProReveal mvpResult={mvpResult} userPhoto={userPhoto} userName={userName} />
             ) : userWins ? (
               <>
-                <div className="mvp-winner-tag mvp-winner-tag--you"><NameTag name={userName} self /> Wins {isOL ? 'Protector of the Year' : isDPOY ? 'DPOY' : isOPOY ? 'OPOY' : 'MVP'}</div>
+                <div className="mvp-winner-tag mvp-winner-tag--you"><NameTag name={userName} self /><span className="un-keep"> wins </span>{isOL ? 'Protector of the Year' : isDPOY ? 'DPOY' : isOPOY ? 'OPOY' : 'MVP'}</div>
                 <img src="/mvp.png" alt="Trophy" className="mvp-trophy-img" draggable={false} />
                 <div className="mvp-winner-name">{unanimous ? unanimousLbl : regularLbl}</div>
                 <div className="mvp-season-stats">

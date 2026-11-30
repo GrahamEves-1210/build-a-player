@@ -1316,7 +1316,7 @@ function ScreenFinal({ result, build, types, onReset, onBack, adsDisabled = fals
 
       {build && types && (
         <div className="simp-stat-section">
-          <div className="simp-stat-group-lbl"><NameTag name={userName} self />'s Build</div>
+          <div className="simp-stat-group-lbl"><NameTag name={userName} self /><span className="un-keep">'s</span> Build</div>
           <div className="simp-attr-table simp-attr-table-sm">
             {buildRows(build, types, isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : ATTR, isSalaryMode && !isRB && !isWR && !isTE && !isDB && !isDL && !isLB && !isOL).map(({ key, label, data, val }) => {
               return (
