@@ -218,7 +218,10 @@ export function rampSpinAd() {
     try { gone = slots.length ? window.ramp.destroyUnits(slots) : null } catch { gone = null }
     return Promise.resolve(gone).catch(() => {}).then(() => {
       if (!document.getElementById(SPIN_AD_ID)) return
-      return window.ramp.spaAddAds([{ type: SPIN_AD_TYPE, selectorId: SPIN_AD_ID }])
+      // (the build screen's second 320x50 comes back with it: a destroy by type can take it down too, and it
+      // showed for a second, then went, owner 11-30)
+      const sb = document.getElementById(SANDBOX_AD_ID)
+      return window.ramp.spaAddAds([{ type: SPIN_AD_TYPE, selectorId: SPIN_AD_ID }, ...(sb && sb.offsetParent ? [{ type: SPIN_AD_TYPE, selectorId: SANDBOX_AD_ID }] : [])])
     })
   }))
 }

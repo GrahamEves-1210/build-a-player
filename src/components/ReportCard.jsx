@@ -331,7 +331,10 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
   const sandboxAd = !IS_APP && APP_LOOK && !isVersusMode && !!onSandboxToggle
   useEffect(() => {
     if (!sandboxAd || window.innerWidth > 768 || document.documentElement.classList.contains('ads-hidden')) return
-    rampAdd([{ type: SANDBOX_AD_TYPE, selectorId: SANDBOX_AD_ID }])
+    // (the spin panel's 320x50 refresh, 2.5 s in, brings this one with it, lib/ads.js rampSpinAd: asked for here only
+    // if that didn't, so the two never knock each other down)
+    const t = setTimeout(() => { const el = document.getElementById(SANDBOX_AD_ID); if (el && !el.childElementCount) rampAdd([{ type: SANDBOX_AD_TYPE, selectorId: SANDBOX_AD_ID }]) }, 4000)
+    return () => clearTimeout(t)
   }, [sandboxAd])
   const [showChevron, setShowChevron] = useState(true)
   const [showShare, setShowShare]     = useState(false)
