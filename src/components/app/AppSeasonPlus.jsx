@@ -173,7 +173,7 @@ export function StretchCard({ games, from, to, pos }) {
   const best = [...slice].sort((a, b) => b.pts - a.pts)[0]
   return (
     <div className={`sm-stretch${w >= slice.length - w ? ' is-w' : ' is-l'} ag-pop`}>
-      <span className="ag-eyebrow">GAMES {from + 1}–{to}</span>
+      <span className="ag-eyebrow">{slice.length >= 10 ? 'LAST 10 GAMES' : `FIRST ${slice.length} ${slice.length === 1 ? 'GAME' : 'GAMES'}`} · {from + 1}–{to}</span>
       <div className="sm-stretch-row">
         <span className="sm-stretch-rec"><b>{w}</b>–<b>{slice.length - w}</b></span>
         <span className="sm-stretch-stat"><b>{avg('pts')}</b><small>PPG</small></span>
