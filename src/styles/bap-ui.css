@@ -15,6 +15,9 @@
 
 :root {
   /* ── type ── */
+  /* the primary button's fill: football keeps the identity gradient (CLAUDE.md, owner 11-25: #86ECBA to #2FCB7E);
+     the other sports' accents fill flat */
+  --bap-btn-fill: linear-gradient(135deg, #86ECBA 0%, #2FCB7E 100%);
   --bap-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* numbers, names, titles */
   --bap-label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;          /* caps labels, buttons, tabs */
   --bap-body: 'Outfit', system-ui, -apple-system, sans-serif;                       /* sentences only */
@@ -113,27 +116,32 @@
 
 /* basketball: Home's orange */
 html.is-bucket, [data-sport="bucket"], .bap-sport--bucket {
+  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #f97316; --bap-on-accent: #1c0a02; --bap-accent-ink: #fb923c;
   --bap-bg: #0b0806; --bap-s1: #1a1410; --bap-s2: #1d1612; --bap-s3: #241c16;
 }
 /* soccer: chalk on ink */
 html.is-soccer, [data-sport="soccer"], .bap-sport--soccer {
+  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #f2f2ee; --bap-on-accent: #0b0c0e; --bap-accent-ink: #f2f2ee;
   --bap-bg: #08090b; --bap-s1: #131416; --bap-s2: #141518; --bap-s3: #1a1b1e;
 }
 /* baseball (hidden while BASEBALL_LIVE is off): red on night navy */
 html.is-baseball, [data-sport="baseball"], .bap-sport--baseball {
+  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #c8102e; --bap-on-accent: #fbf7ee; --bap-accent-ink: #ff5a6e;
   --bap-bg: #090d16; --bap-s1: #10151f; --bap-s2: #121825; --bap-s3: #141a27;
 }
 /* college football: NCAA blue on navy, gold for trophies (cfb.css). Off while a dock screen is over the mode */
 html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
+  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #1a5fd1; --bap-on-accent: #ffffff; --bap-accent-ink: #9fc1ff;
   --bap-bg: #061634; --bap-s1: #0b2350; --bap-s2: #102c63; --bap-s3: #16367a;
   --bap-text-3: rgba(214,226,255,.72); --bap-gold: #e8c766;
 }
 /* the football default, to force it inside another sport's page (the reference sheet, a mixed screen) */
 .bap-sport--nfl {
+  --bap-btn-fill: linear-gradient(135deg, #86ECBA 0%, #2FCB7E 100%);
   --bap-accent: #62E29F; --bap-on-accent: #06120d; --bap-accent-ink: #62E29F;
   --bap-bg: #070b0a; --bap-s1: #111816; --bap-s2: #141b19; --bap-s3: #182220;
 }
@@ -299,10 +307,10 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-btn--primary {
   border: 0;
   color: var(--btn-txt, #07120a);
-  background: linear-gradient(135deg, var(--btn-start, #86ECBA) 0%, var(--btn-end, #2FCB7E) 100%);
+  background: var(--bap-btn-fill);
   box-shadow: var(--bap-key);
 }
-@media (hover: hover) { .bap-btn--primary:not(:disabled):hover { background: linear-gradient(135deg, var(--btn-start, #86ECBA) 0%, var(--btn-end, #2FCB7E) 100%); filter: brightness(1.06); } }
+@media (hover: hover) { .bap-btn--primary:not(:disabled):hover { background: var(--bap-btn-fill); filter: brightness(1.06); } }
 .bap-btn--lg { height: 56px; font-size: var(--bap-l-1); letter-spacing: 2.6px; }
 .bap-btn--sm { height: 40px; padding: 0 14px; border-radius: 10px; font-size: var(--bap-l-4); letter-spacing: 1.8px; }
 .bap-btn--block { display: flex; width: 100%; }

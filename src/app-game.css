@@ -96,7 +96,7 @@ html.is-app .splash-features { display: none !important; }
 }
 
 /* Primary: one shape everywhere (design wave 1). A flat 5px block in the sport's accent, Bebas caps, the key's
-   weight under it; no gradient, no glow, no light sweep. A mode sets its own colour through --ag-btn-bg/--ag-btn-on */
+   weight under it; no glow, no light sweep. Football's fill is the identity gradient (--bap-btn-fill). A mode sets its own colour through --ag-btn-bg/--ag-btn-on */
 .ag-btn {
   position: relative;
   isolation: isolate;
@@ -109,7 +109,7 @@ html.is-app .splash-features { display: none !important; }
   font-size: var(--bap-l-3, 19px); letter-spacing: 2px; line-height: 1;
   /* a real size by default: a button without its own height rule was collapsing to its text (20px) */
   min-height: 46px; padding: 0 18px;
-  background: var(--ag-btn-bg, var(--ag-a1));
+  background: var(--ag-btn-bg, var(--bap-btn-fill, var(--ag-a1)));
   box-shadow: var(--bap-key);
   transition: transform var(--press), filter .15s, background-color .15s;
   cursor: pointer;
