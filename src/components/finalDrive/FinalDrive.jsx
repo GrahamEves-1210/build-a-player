@@ -245,6 +245,11 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName }) {
   return (
     <div className="fd-dock">
       {head}{read}
+      {(() => {
+        const p = men.find(m => m.id === target)
+        if (p) { const t = throwFor(p); return <button className="fd-snap" disabled={busy} onClick={() => off(callOfThrow(t), { route: t, to: p.name })}>SNAP · TO {p.name.toUpperCase()}</button> }
+        return <button className="fd-snap" disabled={busy} onClick={() => { const r = rngOf(hashStr(String(s.snaps) + drive.id)); const m = openMan(s, men, s.def, q, r); const t = throwFor(m); off(callOfThrow(t), { route: t, to: m.name }) }}>SNAP · OPEN MAN</button>
+      })()}
       <div className="fd-chips">
         <button className={`fd-chip${pa ? ' is-on' : ''}`} aria-pressed={pa} onClick={() => { setPa(v => !v); setRoll(false) }}>PLAY-ACTION</button>
         <button className={`fd-chip${roll ? ' is-on' : ''}`} aria-pressed={roll} onClick={() => { setRoll(v => !v); setPa(false) }}>BOOTLEG</button>
@@ -272,11 +277,6 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName }) {
           ? <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('hail_mary')}><b>HAIL MARY</b><small>Everybody to the end zone</small></button>
           : <button className="fd-key fd-key--sp" disabled={busy} onClick={() => { const p = men.find(m => ROUTES[m.route].cls === 'quick') ?? men[0]; const t = { cls: 'quick', loc: p.side === 'strong' ? 'right' : 'left', pa: false, roll: false }; off(callOfThrow(t), { route: t, to: p.name }) }}><b>QUICK GAME</b><small>Ball out fast</small></button>}
       </div>
-      {(() => {
-        const p = men.find(m => m.id === target)
-        if (p) { const t = throwFor(p); return <button className="fd-snap" disabled={busy} onClick={() => off(callOfThrow(t), { route: t, to: p.name })}>SNAP · TO {p.name.toUpperCase()}</button> }
-        return <button className="fd-snap" disabled={busy} onClick={() => { const r = rngOf(hashStr(String(s.snaps) + drive.id)); const m = openMan(s, men, s.def, q, r); const t = throwFor(m); off(callOfThrow(t), { route: t, to: m.name }) }}>SNAP · OPEN MAN</button>
-      })()}
     </div>
   )
 }
@@ -537,7 +537,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <div className="fd-strip" aria-label="Every call's grade">{end.decs.map((x, i) => <i key={i} className={`is-${markOf(x.cost)}`} title={x.chosenLabel}>{GLYPH[markOf(x.cost)]}</i>)}</div>
         </section>
         <section className="fd-scorecard">
-          <b className="fd-score">{end.score}</b>
+          <b className={`fd-score is-${end.score >= 70 ? "g" : end.score >= 40 ? "y" : "r"}`}>{end.score}</b>
           <div><div className="fd-eyebrow">THE CALLS AND THE RESULT</div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{run.mode === 'daily' && !run.scored && <small>Practice: today's first run is the one that counts.</small>}</div>
         </section>
         <section className="fd-vs">
@@ -556,7 +556,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
         {end.worst && end.worst.cost > 0 && (
           <section className="fd-worst">
             <div className="fd-eyebrow">WHAT COST THE MOST</div>
-            <p>{clockText(end.worst.t)} {end.worst.per === 4 ? 'Q4' : 'OT'}{end.worst.phase === 'play' && end.worst.pos === 0 ? `, ${ordinal(end.worst.down)} & ${end.worst.ytg}` : ''}: {end.worst.chosenLabel}. {end.worst.bestLabel} was the call, {(end.worst.gap * 100).toFixed(1)} points of win chance better.</p>
+            <p>{clockText(end.worst.t)} {end.worst.per === 4 ? 'Q4' : 'OT'}{end.worst.phase === 'play' && end.worst.pos === 0 ? `, ${ordinal(end.worst.down)} & ${end.worst.ytg >= end.worst.yl ? "goal" : end.worst.ytg}` : ''}: {end.worst.chosenLabel}. {end.worst.bestLabel} was the call, {(end.worst.gap * 100).toFixed(1)} points of win chance better.</p>
           </section>
         )}
         {end.paid && user && <div className="fd-paid">+{end.paid.xp} XP · +{end.paid.coins} COINS</div>}

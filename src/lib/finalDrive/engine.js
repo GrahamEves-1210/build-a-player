@@ -192,12 +192,12 @@ const DEF_TILT = {
   run: { blitz: [0.18, 1.5], load: [0.06, -1.6], soft: [0.03, 0.7] },          // [extra tackle-for-loss chance, yards shift]
   comp: {
     quick: { blitz: -0.04, load: 0.03, soft: 0.04 }, screen: { blitz: 0.05, load: 0.01, soft: -0.03 }, mid: { blitz: 0.02, load: 0.02, soft: -0.04 },
-    deep: { blitz: 0.08, load: 0.05, soft: -0.11 }, hail: { blitz: 0.02, load: 0.02, soft: -0.02 },
+    deep: { blitz: 0.08, load: 0.05, soft: -0.09 }, hail: { blitz: 0.02, load: 0.02, soft: -0.02 },
   },
   yds: { quick: { blitz: 1.2, load: 0.5, soft: -0.6 }, screen: { blitz: 3, load: 0, soft: -1 }, mid: { blitz: 1, load: 1.2, soft: -1 }, deep: { blitz: 3, load: 1, soft: -3 }, hail: { blitz: 0, load: 0, soft: 0 } },
   sack: { blitz: 1.7, load: 1.0, soft: 0.68 },
   scr: { blitz: 0.85, load: 1.0, soft: 1.45 },
-  int: { blitz: 1.0, load: 0.9, soft: 1.35 },
+  int: { blitz: 1.0, load: 0.9, soft: 1.2 },
 }
 const CLS_SACK = { quick: 0.5, screen: 0.35, mid: 1.15, deep: 1.55, hail: 1.3 }
 const CLS_SCR = { quick: 0.45, screen: 0.3, mid: 1.1, deep: 1.25, hail: 1.4 }

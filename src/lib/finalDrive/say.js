@@ -64,7 +64,7 @@ export function playLine(e, ctx, k = 0) {
     if (e.fumble) return `${who} is hit and fumbles. The defense recovers.`
     if (e.safety) return `${who} is dropped in the end zone. Safety.`
     const how = e.call === 'qb_sneak' ? 'on the sneak' : e.call === 'qb_run' ? 'on the keeper' : e.call === 'trick_reverse' ? 'on the end-around' : e.call === 'trick_direct' ? 'on the direct snap' : c?.cls === 'outside' ? 'around the edge' : c?.cls === 'tackle' ? 'off tackle' : c?.cls === 'middle' ? 'up the middle' : 'inside'
-    if (e.rpo === 'run') return `${ctx.qb} reads it and hands off. ${rb} runs ${e.y > 0 ? `for ${yds(e.y)}${first}` : e.y < 0 ? `into traffic, a loss of ${Math.abs(e.y)}` : 'into a crowd, no gain'}${oob}.${td}`
+    if (e.rpo === "run") return `${off ? ctx.qb : T} reads it and hands off. ${rb} runs ${e.y > 0 ? `for ${yds(e.y)}${first}` : e.y < 0 ? `into traffic, a loss of ${Math.abs(e.y)}` : 'into a crowd, no gain'}${oob}.${td}`
     if (e.y > 0) {
       if (e.call === 'qb_sneak') return `${who} pushes ahead on the sneak for ${yds(e.y)}${first}.${td}`
       if (e.call === 'qb_run') return `${who} keeps it and runs for ${yds(e.y)}${first}${oob}.${td}`
