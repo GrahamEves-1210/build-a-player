@@ -239,8 +239,8 @@ export default function QBFigureOverlay({ build, className }) {
           {/* Captain's patch (Career): upper right chest, the viewer's left */}
           <CaptainPatch cap={captainIn(build)} color={tc('size')} color2={build?.['size']?.teamColor2} transform={CAPTAIN_AT} />
 
-          {/* Team logo — right shoulder pad (arm-strength team) */}
-          {has('arm') && build['arm'].team && (
+          {/* Team logo — right shoulder pad (arm-strength team); none with the app's art (owner 12-01: no team text on his shoulder) */}
+          {has('arm') && build['arm'].team && !APP_ART && (
             <g transform="rotate(-10, 409, 136)" style={{ pointerEvents: 'none' }}>
               <image
                 href={`/logos/${build['arm'].team}.png`}

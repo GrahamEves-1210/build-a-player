@@ -18,7 +18,7 @@ const C = Object.fromEntries(TEAMS.map(t => [t.short, [t.color, t.color2]]))
 // [team, number, skin, captain] per trait: the builds the website's art was drawn from
 const FIGS = {
   // (Career's card: a new combo, owner 12-01)
-  'fig-qb': { pos: 'qb', b: { arm: ['MIA', 7], legs: ['DAL', 7], size: ['SF', 7], processing: ['GB', 7, '#8d5a3b'], leadership: ['SF', 7], vision: ['SF', 7], playmaking: ['SF', 7], accuracy: ['SF', 7, '#8d5a3b'], 'pocket-presence': ['SF', 7] } },
+  'fig-qb': { pos: 'qb', b: { arm: ['MIA', 7], legs: ['DAL', 7], size: ['SF', 7], processing: ['NYJ', 7, '#8d5a3b'], leadership: ['SF', 7], vision: ['SF', 7], playmaking: ['SF', 7], accuracy: ['SF', 7, '#8d5a3b'], 'pocket-presence': ['SF', 7] } },
   'fig-qb2': { pos: 'qb', b: { arm: ['BAL', 4], legs: ['SEA', 4], size: ['DEN', 4], processing: ['ATL', 4, '#6b4428'], leadership: ['DEN', 4, null, true], vision: ['DEN', 4], playmaking: ['DEN', 4], accuracy: ['DEN', 4, '#6b4428'], 'pocket-presence': ['DEN', 4] } },
   'fig-wr': { pos: 'wr', b: { speed: ['BUF', 18], bodyControl: ['MIA', 18], vertical: ['MIA', 18], routeRunning: ['NYG', 18], release: ['MIA', 18], hands: ['KC', 18], awareness: ['KC', 18, '#5a3a26'], size: ['MIA', 18], afterCatch: ['MIA', 18] } },
 }
