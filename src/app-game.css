@@ -8809,3 +8809,61 @@ html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
    never shows the page beneath (owner 12-01) */
 .ag-screen-floor { position: fixed; inset: 0; z-index: 1039; background: var(--bap-bg); pointer-events: none; }
 html.has-left-rail:not(.is-app) .ag-screen-floor { left: var(--web-shift); }
+
+/* ── How to play, as the game's own pieces (SiteFeatures.jsx, owner 12-01: the numbered paragraphs read vibe-coded):
+   one strip, four steps left to right with a chevron between, each a small real piece of the game over a short
+   Anton caption. No boxes round the steps. */
+html:not(.is-app) .splash-features.hp { display: block; max-width: 1120px; margin: 0 auto; padding: 40px 28px 34px; background: none !important; box-shadow: none; grid-template-columns: none; }
+.splash-features.hp .splash-features-head { display: block; margin: 0 0 18px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, #62E29F); }
+.hp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hp-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1.3fr 1fr 1.05fr; align-items: end; }
+.hp-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0 26px; min-width: 0; }
+.hp-step:first-child { padding-left: 0; }
+.hp-step + .hp-step::before { content: ''; position: absolute; left: -7px; top: 44px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,.22); border-right: 2px solid rgba(255,255,255,.22); transform: rotate(45deg); }
+.hp-cap { margin-top: 14px; font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: #fff; }
+.hp-step > small { margin-top: 6px; font-size: 13px; color: var(--bap-muted, #8b93a1); }
+.hp-step > div { height: 100px; width: 100%; }
+/* 1: the reel, three tags stacked, the middle one landed */
+.hp-reel { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 170px; overflow: hidden; border-radius: 10px; background: var(--bap-s1, #10161f); border: 1px solid rgba(255,255,255,.08); padding: 0 10px; }
+.hp-reel span { display: flex; align-items: center; gap: 10px; height: 26px; opacity: .35; }
+.hp-reel span.is-hit { opacity: 1; height: 34px; margin: 0 -6px; padding: 0 6px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+.hp-reel img { width: 26px; height: 26px; object-fit: contain; }
+.hp-reel span.is-hit img { width: 30px; height: 30px; }
+.hp-reel b { font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .08em; color: #fff; }
+/* 2: the player and two of his traits, the best one taken */
+.hp-pick { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto 1fr; gap: 8px; align-content: center; }
+.hp-pick-who { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
+.hp-pick-who b { font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 24px; line-height: 1; color: #fff; }
+.hp-pick-who small { font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; color: var(--bap-muted, #8b93a1); }
+.hp-trait { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 92px; height: 54px; padding: 0 12px; border-radius: 10px; background: var(--bap-s2, #141b27); border: 1px solid rgba(255,255,255,.08); }
+.hp-trait small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .12em; color: var(--bap-muted, #8b93a1); }
+.hp-trait b { font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 24px; line-height: 1; color: #fff; }
+.hp-trait.is-on { background: var(--bap-accent, #62E29F); border-color: transparent; }
+.hp-trait.is-on small, .hp-trait.is-on b { color: #08130d; }
+/* 3: the final */
+.hp-final { display: flex; flex-direction: column; justify-content: center; gap: 5px; max-width: 190px; padding: 0 12px; border-radius: 10px; background: var(--bap-s1, #10161f); border: 1px solid rgba(255,255,255,.08); }
+.hp-final-tag { font-family: var(--bap-label); font-size: 13px; letter-spacing: .16em; color: var(--bap-muted, #8b93a1); }
+.hp-final-row { display: flex; align-items: center; gap: 8px; }
+.hp-final-row img { width: 22px; height: 22px; object-fit: contain; }
+.hp-final-row b { flex: 1; font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .08em; color: rgba(255,255,255,.6); }
+.hp-final-row i { font-style: normal; font-family: var(--bap-display, 'Anton', sans-serif); font-size: 24px; line-height: 1; color: rgba(255,255,255,.55); }
+.hp-final-row.is-win b, .hp-final-row.is-win i { color: #fff; }
+.hp-final-row.is-win b::after { content: ' W'; color: var(--bap-accent, #62E29F); }
+/* 4: the board, the player on top */
+.hp-board { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 210px; }
+.hp-board-row { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; height: 27px; padding: 0 10px; border-radius: 7px; background: var(--bap-s1, #10161f); }
+.hp-board-row i { font-style: normal; font-family: var(--bap-display, 'Anton', sans-serif); font-size: 16px; color: var(--bap-muted, #8b93a1); }
+.hp-board-row b { font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .08em; color: rgba(255,255,255,.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-board-row em { font-style: normal; font-family: var(--bap-display, 'Anton', sans-serif); font-size: 17px; color: rgba(255,255,255,.7); }
+.hp-board-row.is-you { background: rgba(98,226,159,.14); box-shadow: inset 3px 0 0 var(--bap-accent, #62E29F); }
+.hp-board-row.is-you i, .hp-board-row.is-you b, .hp-board-row.is-you em { color: #fff; }
+/* each sport's own accent */
+.hp--bucket .hp-trait.is-on, .hp--bucket .hp-reel span.is-hit { --bap-accent: #fb923c; }
+.hp--bucket .hp-trait.is-on { background: #fb923c; }
+.hp--bucket .hp-board-row.is-you { background: rgba(251,146,60,.14); box-shadow: inset 3px 0 0 #fb923c; }
+.hp--bucket .hp-final-row.is-win b::after { color: #fb923c; }
+@media (max-width: 899px) {
+  .hp-row { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .hp-step:nth-child(3) { padding-left: 0; }
+  .hp-step:nth-child(3)::before { display: none; }
+}

@@ -1,6 +1,7 @@
 // The website's "what is this" strip under the home menu and the build screens: four parts,
 // one per part of the game (never in the app)
 import { IS_APP } from '../lib/platform'
+import { teamArt } from '../lib/appArt'
 const I = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
 
 const IconSpin = () => (
@@ -44,19 +45,61 @@ const FEATURES = {
   ],
 }
 
+// How it plays, as the game's own pieces (owner 12-01: the numbered paragraphs read vibe-coded): a reel landing on a
+// team, a player's best trait taken, a final, a place on the board. The words above stay for search (FEATURES:
+// the step titles' long text is the section's description). Our team tags, never a logo (lib/appArt.js teamArt).
+const LOOK = {
+  nfl: { lg: '', reel: ['BUF', 'KC', 'PHI'], who: 'P. MAHOMES', pos: 'QB', trait: 'ARM', val: 99, alt: ['LEGS', 84], score: [31, 24], opp: 'DAL', unit: 'OVR' },
+  bucket: { lg: 'nba', reel: ['BOS', 'GSW', 'DEN'], who: 'S. CURRY', pos: 'PG', trait: 'SHOOTING', val: 99, alt: ['SIZE', 71], score: [118, 109], opp: 'LAL', unit: 'OVR' },
+  soccer: { lg: 'soccer', reel: ['ARS', 'MCI', 'RMA'], who: 'E. HAALAND', pos: 'ST', trait: 'FINISHING', val: 98, alt: ['PACE', 89], score: [3, 1], opp: 'BAR', unit: 'OVR' },
+  baseball: { lg: 'mlb', reel: ['LAD', 'NYY', 'HOU'], who: 'A. JUDGE', pos: 'RF', trait: 'POWER', val: 99, alt: ['SPEED', 72], score: [6, 3], opp: 'BOS', unit: 'OVR' },
+}
+const tag = (lg, t) => { try { return teamArt(lg, t) } catch { return '' } }
+
 export default function SiteFeatures({ sport = 'nfl', className = '' }) {
   if (IS_APP) return null   // the website's strip, never in the app (owner 11-30)
-  const list = FEATURES[sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl']
+  const key = sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl'
+  const list = FEATURES[key], L = LOOK[key]
   return (
-    <section className={`splash-features${sport === 'bucket' ? ' splash-features--bucket' : sport === 'soccer' ? ' splash-features--soccer' : sport === 'baseball' ? ' splash-features--baseball' : ''} ${className}`} aria-label="How it plays">
+    <section className={`splash-features hp hp--${key} ${className}`} aria-label="How it plays" aria-describedby={`hp-txt-${key}`}>
       <h2 className="splash-features-head">How to play</h2>
-      {list.map(({ Icon, title, text }, i) => (
-        <div key={title} className="splash-feature" style={{ '--i': i }}>
-          <span className="splash-feature-icon"><Icon /></span>
-          <div className="splash-feature-title">{title}</div>
-          <p className="splash-feature-desc">{text}</p>
-        </div>
-      ))}
+      <p id={`hp-txt-${key}`} className="hp-sr">{list.map(f => `${f.title}. ${f.text}`).join(' ')}</p>
+      <ol className="hp-row">
+        <li className="hp-step hp-step--spin">
+          <div className="hp-reel" aria-hidden="true">
+            {L.reel.map((t, i) => <span key={t} className={i === 1 ? 'is-hit' : ''}><img src={tag(L.lg, t)} alt="" draggable={false} /><b>{t}</b></span>)}
+          </div>
+          <b className="hp-cap">Spin a team</b>
+          <small>Then a player off its roster</small>
+        </li>
+        <li className="hp-step hp-step--pick">
+          <div className="hp-pick" aria-hidden="true">
+            <div className="hp-pick-who"><b>{L.who}</b><small>{L.pos}</small></div>
+            <span className="hp-trait is-on"><small>{L.trait}</small><b>{L.val}</b></span>
+            <span className="hp-trait"><small>{L.alt[0]}</small><b>{L.alt[1]}</b></span>
+          </div>
+          <b className="hp-cap">Take one trait</b>
+          <small>The best thing each player does</small>
+        </li>
+        <li className="hp-step hp-step--play">
+          <div className="hp-final" aria-hidden="true">
+            <span className="hp-final-tag">FINAL</span>
+            <span className="hp-final-row is-win"><b>BUILD</b><i>{L.score[0]}</i></span>
+            <span className="hp-final-row"><img src={tag(L.lg, L.opp)} alt="" draggable={false} /><b>{L.opp}</b><i>{L.score[1]}</i></span>
+          </div>
+          <b className="hp-cap">Play it out</b>
+          <small>The ratings play the games</small>
+        </li>
+        <li className="hp-step hp-step--climb">
+          <div className="hp-board" aria-hidden="true">
+            <span className="hp-board-row is-you"><i>1</i><b>GUEST</b><em>97</em></span>
+            <span className="hp-board-row"><i>2</i><b>TWOMINUTE</b><em>95</em></span>
+            <span className="hp-board-row"><i>3</i><b>REDZONE</b><em>94</em></span>
+          </div>
+          <b className="hp-cap">Climb the board</b>
+          <small>Best builds of the day</small>
+        </li>
+      </ol>
     </section>
   )
 }
