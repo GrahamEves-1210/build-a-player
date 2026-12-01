@@ -3707,15 +3707,13 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 @media (min-width: 900px) {
   .cr-traits { grid-template-columns: 1fr; align-content: center; }
 }
-.cr-legacy { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--bap-r-1); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
+.cr-legacy { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(245,220,138,.35); background: var(--ag-panel); }
 .cr-legacy-top { display: flex; justify-content: space-between; align-items: baseline; }
 .cr-legacy-top .ag-eyebrow { color: #f5dc8a; }
 .cr-legacy-top b { font-family: var(--ag-display); font-size: 26px; font-weight: 400; line-height: 1; }
-.cr-legacy-bar { height: 6px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }   /* (the system's meter) */
-.cr-legacy-bar span { display: block; height: 100%; border-radius: 0; background: var(--bap-gold); transition: width .5s ease; }
-.cr-legacy-foot { display: flex; justify-content: space-between; gap: 14px; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-muted); }
-.cr-legacy-foot > :last-child:not(:first-child) { text-align: right; }
-.cr-why { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; line-height: 1.35; color: #e6ecea; background: rgba(255,255,255,.06); border: 1px solid var(--ag-line-hi); }
+.cr-legacy-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.cr-legacy-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #d4af37, #f5dc8a); transition: width .5s ease; }
+.cr-legacy-foot { display: flex; justify-content: space-between; gap: 12px; font-family: var(--ag-body); font-size: 11.5px; font-weight: 600; color: var(--ag-muted); }.cr-why { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; line-height: 1.35; color: #e6ecea; background: rgba(255,255,255,.06); border: 1px solid var(--ag-line-hi); }
 .cr-devnote { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; color: #f5dc8a; background: rgba(245,220,138,.08); border: 1px solid rgba(245,220,138,.3); }
 /* the hub's sections: SEASON its own key (.cr-tab-season, below), then PLAYER, TEAM and CAREER as the sliding pill */
 .cr-tabbar { display: flex; gap: 8px; }
@@ -3936,21 +3934,15 @@ html.bap-reduce-motion :is(.ag-card, .ag-sheet, .ag-menu, .ag-dock, .ag-tabbar, 
 /* Blacktop chat: the rules, agreed to once */
 
 /* ═══ Career: the team's colors, the lineup, the offseason ═════════════════ */
-/* the page flat (no team glow: design wave 2); the team shows as a flat band of its colour behind the header, edge to
-   edge, with its second colour as the rule under it (a nameplate; Home's flat team cards) */
-.ag-screen.cr--team { background: var(--bap-bg); }
-.ag-screen.cr--team > .ag-screen-head {
-  --band: color-mix(in srgb, var(--tc, var(--bap-accent)) 30%, var(--bap-bg));
-  position: relative; z-index: 0;
-  margin-top: calc(-1 * (var(--safe-top) + 6px)); padding-top: calc(var(--safe-top) + 16px);
-  margin-bottom: 4px;
-  background: var(--band);
-  box-shadow: 0 0 0 100vmax var(--band);
-  clip-path: inset(-100vmax -100vmax 0 -100vmax);
+.ag-screen.cr--team {
+  background:
+    radial-gradient(ellipse 140% 60% at 50% -8%, color-mix(in srgb, var(--tc, var(--ag-a1)) 58%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 100% 45% at 100% 105%, color-mix(in srgb, var(--tc2, var(--ag-a1)) 26%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tc, var(--ag-a1)) 16%, var(--ag-bg)) 0%, var(--ag-bg) 55%);
 }
 .cr-trait-txt b { white-space: normal; overflow: visible; font-size: 15px; line-height: 1.05; letter-spacing: 1.4px; }
-.cr-legacy-top b small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; color: var(--ag-muted); }
-.cr-legacy-how { margin: 4px 0 0; font-family: var(--ag-body); font-size: 13px; line-height: 1.4; color: var(--ag-muted); }
+.cr-legacy-top b small { font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.5px; color: var(--ag-muted); }
+.cr-legacy-how { margin: 4px 0 0; font-family: var(--ag-body); font-size: 11.5px; line-height: 1.4; color: var(--ag-muted); }
 /* the all-time list: the number is legacy points, big */
 .cr-rank-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 10px; }
 .cr-rank-head small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; color: var(--ag-muted); }
@@ -4894,7 +4886,7 @@ html.is-app:is([data-sport="bucket"], [data-sport="soccer"], [data-sport="baseba
 /* a reward: its mark and its number side by side, centred, a little apart (everywhere) */
 .gain { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
 .gain > :is(.xp-ico, .lg-ico, .coin-ico) { vertical-align: 0; }
-.cr-legacy-extras { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: 13px; color: var(--ag-muted); }
+.cr-legacy-extras { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: 12px; color: var(--ag-muted); }
 
 /* The spin drop-down on the website: the build page has no bottom bar there, so the
    panel can hang down to just above the ad rail instead of scrolling inside */
@@ -8632,11 +8624,13 @@ html.bap-reduce-motion .ag-streak-flame, html.bap-reduce-motion .ag-streak-track
    Every sport's hub leads with its tabs and its one primary (AppCareer lead). The header: his face beside his name (the
    title bar's row), the team as a flat band. Choices are the system's joined seg; the primary is the sport's key, not
    gold (gold is for trophies and rewards); panels flat with hairlines. */
-.ag-screen-head > div.cr-head:first-child { flex-direction: row; align-items: center; gap: 14px; }
-.cr-head-face .cr-me-face { width: 60px !important; height: 60px !important; }
-.cr-head-face .cr-head-logo { top: 36px; }
-.cr .cr-head-name { font-size: clamp(26px, 8.6vw, 36px) !important; }
-@media (min-width: 1024px) { .cr .cr-head-name { font-size: 42px !important; } }
+.ag-screen-head > div.cr-head:first-child { flex-direction: row; align-items: flex-start; gap: 10px; }
+/* the Career hub's top as on the live site (owner 11-30: "make the top more like the live site's UI"): the header on the
+   team's colour wash (no band), the round close key, the legacy panel in its gold edge */
+.cr-hub > .ag-screen-head { padding: 10px 16px 12px; }
+@media (min-width: 1024px) { .cr-hub > .ag-screen-head { padding-inline: 30px; } }   /* (the face and the close key on the legacy panel's edges) */
+.cr-hub > .ag-screen-head .cr-head-txt > .ag-eyebrow { margin-bottom: 6px; }
+.cr-hub > .ag-screen-head > .ag-round-btn { align-self: auto; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--ag-line-hi); box-shadow: none; color: var(--ag-text); background: var(--ag-panel-2); }
 /* the one primary on every Career step (ADVANCE, START THE SEASON, INTO THE PLAYOFFS, SIGN, the draft's go): the
    sport's key. (.ag-btn--gold stays the class: the flows and the checks find the step's go by it) */
 .ag-screen.cr .ag-btn--gold { --ag-btn-bg: var(--bap-btn-fill); --ag-btn-on: var(--btn-txt, var(--bap-on-accent)); }
@@ -8656,8 +8650,6 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-gamesw-top > span > b { font-family: var(--bap-label); font-size: 15px; letter-spacing: 2.6px; color: var(--bap-text-1); }
 .cr-gamesw-practice { font-size: 15px; letter-spacing: 1.8px; color: var(--bap-accent-ink); }
 /* the slim legacy line on the hub: the label in gold type, the meter flat */
-.cr-legacy--slim { background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
-.cr-legacy-top .ag-eyebrow { color: var(--bap-gold); }
 /* goals: flat tags */
 .cr-goal { border-radius: var(--bap-r-1); background: var(--bap-fill); border: 1px solid var(--bap-hair); }
 /* the development note on the season tab: a row that sends him to PLAYER */
