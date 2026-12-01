@@ -142,6 +142,9 @@ export const DISCLAIMER = /affiliated|endorsed|trademark|licensed|n't connected 
 // The rules marked CLEAN_ONLY came with the clean build (soccer's and college's marks, lists of leagues): the app
 // (lib/appTerms.js) uses them only when it's the clean build, so the app's own copy stays as it was.
 export const CLEAN_ONLY = 'clean'
+// The leagues' own names (NFL, NBA, MLB, NCAA, AFC/NFC) used to say what something is: kept on the website, which may
+// name the leagues for information (owner 12-01), and changed only in the app (lib/appTerms.js, IS_APP)
+export const LEAGUE_NAME = 'league'
 
 // ── league marks ─────────────────────────────────────────────────────────────────────────────────────────────
 // order matters: the longer phrase first
@@ -202,8 +205,8 @@ export const TERM_MAP = [
   awardRule(AWARD, AWARD_BARE, '[Tt]he ', '(?:, (?:and )?|,? and )', '[Aa]wards?|[Tt]roph(?:y|ies)'),
   awardRule(AWARD_UP, AWARD_BARE_UP, 'THE ', '(?:, (?:AND )?|,? AND )', 'AWARDS?|TROPH(?:Y|IES)'),
   // the NCAA's tournament marks: Selection Sunday, the First Four, the NIT
-  [/\bNCAA Tournament\b/g, 'National Tournament', CLEAN_ONLY],
-  [/\bNCAA TOURNAMENT\b/g, 'NATIONAL TOURNAMENT', CLEAN_ONLY],
+  [/\bNCAA Tournament\b/g, 'National Tournament', LEAGUE_NAME],
+  [/\bNCAA TOURNAMENT\b/g, 'NATIONAL TOURNAMENT', LEAGUE_NAME],
   [/\bSelection Sunday\b/g, 'Selection Day', CLEAN_ONLY],
   [/\bSELECTION SUNDAY\b/g, 'SELECTION DAY', CLEAN_ONLY],
   [/\bFirst Four\b/g, 'Opening Round', CLEAN_ONLY],
@@ -232,10 +235,10 @@ export const TERM_MAP = [
   [/\bLambeau Leap\b/g, 'end-zone leap', CLEAN_ONLY],
   [/\bthe Sixers\b/g, 'Philadelphia', CLEAN_ONLY],
   // the conferences (CONF_WORD above): a division, then the conference before a noun or after "the", then a tag alone
-  [/\b(AFC|NFC) (East|West|North|South|EAST|WEST|NORTH|SOUTH)\b/g, (m, c, d) => confCase(CONF_WORD[c], d) + ' ' + d, CLEAN_ONLY],
-  [/\b(AFC|NFC)(?=['’]s\b| (?:[Cc]hampionships?|CHAMPIONSHIPS?|[Tt]itles?|TITLES?|[Pp]layers?|PLAYERS?|[Ss]eeds?|SEEDS?|[Cc]hampions?|CHAMPIONS?|[Pp]layoffs?|PLAYOFFS?|[Ff]inals?|FINALS?|[Ss]tandings|STANDINGS|[Rr]ace|RACE|[Tt]eams?|TEAMS?|[Ww]ild|WILD|[Ss]ide|[Rr]ecord|[Ll]eaders?|LEADERS?|[Bb]erth|[Gg]ame|GAME|[Rr]ival|[Dd]ivision|DIVISION|[Ff]avorites?|[Rr]oster|[Ss]chedule)\b)/g, (m, c, i, s) => confCase(CONF_WORD[c] + ' Conference', s), CLEAN_ONLY],
-  [/\b([Tt]he|THE) (AFC|NFC)\b(?![\w-])/g, (m, the, c, i, s) => `${the} ${confCase(CONF_WORD[c] + ' Conference', s)}`, CLEAN_ONLY],
-  [/\b(AFC|NFC)\b(?![\w-])/g, (m, c, i, s) => confCase(CONF_WORD[c], s), CLEAN_ONLY],
+  [/\b(AFC|NFC) (East|West|North|South|EAST|WEST|NORTH|SOUTH)\b/g, (m, c, d) => confCase(CONF_WORD[c], d) + ' ' + d, LEAGUE_NAME],
+  [/\b(AFC|NFC)(?=['’]s\b| (?:[Cc]hampionships?|CHAMPIONSHIPS?|[Tt]itles?|TITLES?|[Pp]layers?|PLAYERS?|[Ss]eeds?|SEEDS?|[Cc]hampions?|CHAMPIONS?|[Pp]layoffs?|PLAYOFFS?|[Ff]inals?|FINALS?|[Ss]tandings|STANDINGS|[Rr]ace|RACE|[Tt]eams?|TEAMS?|[Ww]ild|WILD|[Ss]ide|[Rr]ecord|[Ll]eaders?|LEADERS?|[Bb]erth|[Gg]ame|GAME|[Rr]ival|[Dd]ivision|DIVISION|[Ff]avorites?|[Rr]oster|[Ss]chedule)\b)/g, (m, c, i, s) => confCase(CONF_WORD[c] + ' Conference', s), LEAGUE_NAME],
+  [/\b([Tt]he|THE) (AFC|NFC)\b(?![\w-])/g, (m, the, c, i, s) => `${the} ${confCase(CONF_WORD[c] + ' Conference', s)}`, LEAGUE_NAME],
+  [/\b(AFC|NFC)\b(?![\w-])/g, (m, c, i, s) => confCase(CONF_WORD[c], s), LEAGUE_NAME],
   [/\bMadden creator\b/g, 'Football game creator', CLEAN_ONLY],
   [/\b(?:the )?College Football Playoff\b/g, m => (m.startsWith('the') ? 'the Playoff' : 'Playoff'), CLEAN_ONLY],
   [/\bCOLLEGE FOOTBALL PLAYOFF\b/g, 'PLAYOFF', CLEAN_ONLY],
@@ -282,8 +285,8 @@ export const TERM_MAP = [
   // the network's name (its headshots, its power index): "ESPN's power index" → "the power index", "their ESPN headshots" → "their headshots"
   [/\b(?:[Tt]he )?ESPN['’]s\b/g, m => (m[0] === 'T' ? 'The' : 'the'), CLEAN_ONLY],
   [/\bESPN\s?/g, '', CLEAN_ONLY],
-  [/\bAll-(NBA|NFL)\b/g, 'All-League', CLEAN_ONLY],
-  [/\bALL-(NBA|NFL)\b/g, 'ALL-LEAGUE', CLEAN_ONLY],
+  [/\bAll-(NBA|NFL)\b/g, 'All-League', LEAGUE_NAME],
+  [/\bALL-(NBA|NFL)\b/g, 'ALL-LEAGUE', LEAGUE_NAME],
   // (the word after it in any case, and past its number: "Super Bowl Champions", "SUPER BOWL LXII CHAMPIONS" → "Champions",
   // never "Championship Champions")
   [/\bSuper Bowl (?:[IVXLC]+ )?([Cc]hampions?|[Cc]hamps?|[Ww]inners?|[Tt]itles?|[Rr]ings?|MVPs?)\b/g, (m, w) => {
@@ -293,8 +296,8 @@ export const TERM_MAP = [
   [/\bSUPER BOWL (?:[IVXLC]+ )?(CHAMPIONS?|CHAMPS?|WINNERS?|TITLES?|RINGS?|MVPS?)\b/g, (m, w) => (/^MVP/.test(w) ? `CHAMPIONSHIP ${w}` : /^TITLE/.test(w) ? w.replace('TITLE', 'CHAMPIONSHIP') : /^RING/.test(w) ? `CHAMPIONSHIP ${w}` : w)],
   [/\b(?:Super Bowl|NFL|NBA) Trophy\b/g, 'Championship Trophy'],
   // a league's champions are the league's: "NBA Champions" → "League Champions" (not "Pro Champions")
-  [/\b(?:NFL|NBA|MLB) ([Cc]hampions?|[Cc]hamps?)\b/g, (m, w) => (/^C/.test(w) ? 'League ' : 'league ') + w],
-  [/\b(?:NFL|NBA|MLB) (CHAMPIONS?|CHAMPS?)\b/g, 'LEAGUE $1'],
+  [/\b(?:NFL|NBA|MLB) ([Cc]hampions?|[Cc]hamps?)\b/g, (m, w) => (/^C/.test(w) ? 'League ' : 'league ') + w, LEAGUE_NAME],
+  [/\b(?:NFL|NBA|MLB) (CHAMPIONS?|CHAMPS?)\b/g, 'LEAGUE $1', LEAGUE_NAME],
   [/\bSuper Bowls\b/g, 'Championships'],
   [/\bSuper Bowl\b/g, 'Championship'],
   [/\bSUPER BOWLS?\b/g, m => (m.endsWith('S') ? 'CHAMPIONSHIPS' : 'CHAMPIONSHIP')],
@@ -304,8 +307,8 @@ export const TERM_MAP = [
   [/\bPro Bowl\b/g, 'All-Star'],
   [/\bPRO BOWLS\b/g, 'ALL-STAR SELECTIONS'],
   [/\bPRO BOWL\b/g, 'ALL-STAR'],
-  [/\b(?:the )?NBA Finals\b/g, m => (m.startsWith('the') ? 'the Finals' : 'Finals')],
-  [/\bNBA FINALS\b/g, 'FINALS'],
+  [/\b(?:the )?NBA Finals\b/g, m => (m.startsWith('the') ? 'the Finals' : 'Finals'), LEAGUE_NAME],
+  [/\bNBA FINALS\b/g, 'FINALS', LEAGUE_NAME],
   [/\bMarch Madness\b/g, 'the tournament'],
   [/\bMARCH MADNESS\b/g, 'THE TOURNAMENT'],
   [/\bFinal Four Most Outstanding Player\b/g, 'Tournament Most Outstanding Player'],
@@ -319,25 +322,26 @@ export const TERM_MAP = [
   [/(?:\bVince |(?<![A-Z][a-z]+ )\b)Lombardi(?: Trophy)?\b(?! Awards?\b)/g, 'championship trophy'],
   [/\bLarry O'Brien(?: Trophy)?\b/g, 'championship trophy'],
   [/\bWorld Series\b/g, 'Championship Series'],
-  [/\b(?:the )?(NFL|NBA|MLB) Draft\b/g, m => (m.startsWith('the') ? 'the Draft' : 'Draft')],
-  [/\b(NFL|NBA|MLB) DRAFT\b/g, 'DRAFT'],
+  [/\b(?:the )?(NFL|NBA|MLB) Draft\b/g, m => (m.startsWith('the') ? 'the Draft' : 'Draft'), LEAGUE_NAME],
+  [/\b(NFL|NBA|MLB) DRAFT\b/g, 'DRAFT', LEAGUE_NAME],
   // the leagues' own names
   // a list of them names the sports instead: "an NFL, NBA or soccer season" → "a pro football, pro basketball or soccer season"
-  [/\b(?:(an?|An?) )?((?:NFL|NBA|MLB)(?:,? (?:or |and )?(?:NFL|NBA|MLB)\b)+)/g, (m, a, list) => (a ? a[0] + ' ' : '') + list.replace(/NFL|NBA|MLB/g, l => `pro ${LEAGUE_SPORT[l]}`), CLEAN_ONLY],
-  [/\b(?:the|The) (NFL|NBA|MLB|NCAA)\b/g, m => (m[0] === 'T' ? 'The league' : 'the league')],
-  [/\bTHE (NFL|NBA|MLB|NCAA)\b/g, 'THE LEAGUE'],
-  [/\b(?:an|An) (NFL|NBA|MLB)\b/g, m => (m[0] === 'A' ? 'A pro' : 'a pro')],
-  [/\b(NFL|NBA|MLB)(?=['’]s\b)/g, 'the league'],
-  [/\bNCAA\b/g, 'college'],
-  [/ \((NFL|NBA|MLB)\)/g, '', CLEAN_ONLY],
-  [/\b(NFL|NBA|MLB)\b(?= [A-Z][a-z])/g, 'Pro', CLEAN_ONLY],
-  [/\b(NFL|NBA|MLB)\b/g, (m, x, i, s) => (/[a-z]/.test(s) ? 'pro' : 'PRO')],
+  [/\b(?:(an?|An?) )?((?:NFL|NBA|MLB)(?:,? (?:or |and )?(?:NFL|NBA|MLB)\b)+)/g, (m, a, list) => (a ? a[0] + ' ' : '') + list.replace(/NFL|NBA|MLB/g, l => `pro ${LEAGUE_SPORT[l]}`), LEAGUE_NAME],
+  [/\b(?:the|The) (NFL|NBA|MLB|NCAA)\b/g, m => (m[0] === 'T' ? 'The league' : 'the league'), LEAGUE_NAME],
+  [/\bTHE (NFL|NBA|MLB|NCAA)\b/g, 'THE LEAGUE', LEAGUE_NAME],
+  [/\b(?:an|An) (NFL|NBA|MLB)\b/g, m => (m[0] === 'A' ? 'A pro' : 'a pro'), LEAGUE_NAME],
+  [/\b(NFL|NBA|MLB)(?=['’]s\b)/g, 'the league', LEAGUE_NAME],
+  [/\bNCAA\b/g, 'college', LEAGUE_NAME],
+  [/ \((NFL|NBA|MLB)\)/g, '', LEAGUE_NAME],
+  [/\b(NFL|NBA|MLB)\b(?= [A-Z][a-z])/g, 'Pro', LEAGUE_NAME],
+  [/\b(NFL|NBA|MLB)\b/g, (m, x, i, s) => (/[a-z]/.test(s) ? 'pro' : 'PRO'), LEAGUE_NAME],
 ]
 
 // the marks out of one piece of text (no team nicknames: those need the jersey index, lib/appTerms.js)
-export function cleanTerms(text) {
+// (the website's HTML: the leagues' names stay, LEAGUE_NAME; the app's own words go through lib/appTerms.js)
+export function cleanTerms(text, { leagues = false } = {}) {
   if (typeof text !== 'string' || text.length < 2 || DISCLAIMER.test(text)) return text
   let s = text
-  for (const [re, to] of TERM_MAP) s = s.replace(re, to)
+  for (const [re, to, tag] of TERM_MAP) if (leagues || tag !== LEAGUE_NAME) s = s.replace(re, to)
   return s
 }

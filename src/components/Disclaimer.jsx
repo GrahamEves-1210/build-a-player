@@ -12,8 +12,8 @@ export default function Disclaimer({ sport = 'nfl', className = '' }) {
         : sport === 'soccer'
         ? 'Fan-made soccer player builder by Playmaker Games, an independent studio. Not affiliated with FIFA, UEFA, any league or club, FIFPRO, or any players.'
         : sport === 'bucket'
-        ? 'Fan-made basketball player builder by Playmaker Games, an independent studio. Not affiliated with the NBA, the NBPA, or any of their teams or players.'
-        : 'Fan-made football player builder by Playmaker Games, an independent studio. Not affiliated with the NFL, the NFLPA, or any of their teams or players.'}
+        ? 'Fan-made NBA player builder by Playmaker Games, an independent studio. Not affiliated with the NBA, the NBPA, or any of their teams or players.'
+        : 'Fan-made NFL player builder by Playmaker Games, an independent studio. Not affiliated with the NFL, the NFLPA, or any of their teams or players.'}
     </p>
   )
 }

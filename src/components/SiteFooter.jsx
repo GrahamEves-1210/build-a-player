@@ -67,8 +67,8 @@ const BLURB = {
   baseball: 'Fan-made baseball player builder. Not affiliated with Major League Baseball, the MLBPA, or any of their teams or players.',
   soccer: 'Fan-made soccer player builder. Not affiliated with FIFA, UEFA, any league or club, or FIFPRO.',
   cbb: 'Fan-made college basketball player builder. Not affiliated with the NCAA, any college conference or university, or the NBA.',
-  bucket: 'Fan-made basketball player builder. Not affiliated with the NBA, the NBPA, or any of their members.',
-  nfl: 'Fan-made football player builder. Not affiliated with the NFL, the NFLPA, the NCAA, any college conference or university, or any of their members.',
+  bucket: 'Fan-made NBA player builder. Not affiliated with the NBA, the NBPA, or any of their members.',
+  nfl: 'Fan-made NFL and college football player builder. Not affiliated with the NFL, the NFLPA, the NCAA, any college conference or university, or any of their members.',
 }
 const X_URL = 'https://x.com/Build_A_Player'
 const DISCORD_URL = 'https://discord.gg/zdZBu2VjUD'

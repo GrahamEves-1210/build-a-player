@@ -5,6 +5,12 @@
 // Nothing here is emitted unless the sport is live (src/lib/soccerLive.js / baseballLive.js). To check the pages
 // before then: SEO_FORCE=soccer,baseball npm run build (or SEO_FORCE=all). Never set it on Cloudflare.
 import { readFileSync, existsSync } from 'fs'
+import { isClean } from '../clean-flag.mjs'
+import { cleanTerms } from '../../src/lib/termMap.js'
+// a club's address in the clean build (every build since 11-30) says the club the way its page does, "Manchester
+// (Blue)" → /soccer/ratings/manchester-blue: no club's mark in a URL (owner 12-01: break the old links)
+const CLEAN_SLUGS = isClean()
+const clubSlug = name => slugify(CLEAN_SLUGS ? cleanTerms(name) : name)
 
 export const SITE = 'https://build-a-player.com'
 // where the app's own photos are served from in production (src/utils/simulation.js HEADSHOT_BASE)
@@ -91,7 +97,7 @@ export async function loadSoccer() {
   for (const r of [...S.UCL_STRIKERS, ...S.SOCCER_STRIKERS]) {
     const k = `${r.name}|${r.team}`; if (seen.has(k)) continue; seen.add(k)
     const club = clubOf.get(r.team)
-    rows.push({ row: r, kind: 'club', teamKey: r.team, teamName: club.name, teamSlug: slugify(club.name),
+    rows.push({ row: r, kind: 'club', teamKey: r.team, teamName: club.name, teamSlug: clubSlug(club.name),
       context: ucl.has(r.team) ? 'Champions League' : leagueName.get(club.league) ?? 'Club' })
   }
   for (const r of L.WC_LEGENDS) {

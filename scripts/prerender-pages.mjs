@@ -92,7 +92,7 @@ for (const [slug, title, desc, src, prio] of LEGAL) {
 const hasRatings = s => existsSync(`dist/${s}/ratings.html`)
 const wikiLinks = wiki.filter(w => w.slug !== 'main').map(w => `<li><a href="${w.path}">${esc(w.title.replace(/ - Build-A-Player Wiki$/, ''))}</a>: ${esc(w.description)}</li>`).join('\n          ')
 const faq = wiki.find(w => w.faq)?.faq ?? []
-const homeBody = `        <h1>Build-A-Player: Build a Player from Real Football, Basketball &amp; Soccer Stars</h1>
+const homeBody = `        <h1>Build-A-Player: Build a Player from Real NFL, NBA &amp; Soccer Stars</h1>
         <p>${esc(SITE_SUMMARY)}</p>
         <h2>How it works</h2>
         <ol>

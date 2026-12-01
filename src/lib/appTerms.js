@@ -10,10 +10,11 @@
 import INDEX from '../data/jersey-index.json'
 
 // ── league marks: lib/termMap.js (shared with the clean build's HTML, scripts/clean-dist.mjs)
-import { TERM_MAP as ALL_TERMS, DISCLAIMER } from './termMap'
-import { CLEAN } from './platform'
-// (the clean build's extra rules only in the clean build: the app's own copy stays as it was)
-export const TERM_MAP = CLEAN ? ALL_TERMS : ALL_TERMS.filter(r => !r[2])
+import { TERM_MAP as ALL_TERMS, DISCLAIMER, LEAGUE_NAME } from './termMap'
+import { CLEAN, IS_APP } from './platform'
+// (the clean build's extra rules only in the clean build: the app's own copy stays as it was; the leagues' names
+// themselves only change in the app: the website may name the NFL and the NBA for information, owner 12-01)
+export const TERM_MAP = (CLEAN ? ALL_TERMS : ALL_TERMS.filter(r => !r[2])).filter(r => IS_APP || r[2] !== LEAGUE_NAME)
 
 const PLAIN = new Set(['green', 'white', 'red', 'blue', 'black', 'gold', 'orange', 'brown', 'gray', 'grey', 'wave', 'tide', 'storm', 'state', 'big', 'young', 'king', 'hill', 'wood', 'woods', 'rice', 'love', 'hunter', 'price', 'bell'])
 // ── team nicknames ──────────────────────────────────────────────────────────────────────────────────────────

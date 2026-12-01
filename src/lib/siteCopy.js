@@ -7,7 +7,7 @@
 export const SITE = 'https://build-a-player.com'
 export const SITE_NAME = 'Build-A-Player'
 
-export const SITE_TITLE = 'Build-A-Player: Build a Player from Real Football, Basketball & Soccer Stars'
+export const SITE_TITLE = 'Build-A-Player: Build a Player from Real NFL, NBA & Soccer Stars'
 // (meta description length: about 160 characters)
 export const SITE_DESC = 'Build one player from real NFL, NBA and soccer stars, one trait at a time, then play a season, a Career or a Franchise. Free to play, with daily and live online modes.'
 
