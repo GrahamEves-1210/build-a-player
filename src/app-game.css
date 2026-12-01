@@ -8797,3 +8797,10 @@ html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
 :is(.ag-round-btn, .ag-card, .ag-milestone, .ag-freeze-buy, .ag-btn, .lbd-me, .lbd-list, .coin-pill, .pf2-lvl, .pf2-key, .ag-cards-tile, .tc, .tc-cab, .ag-seg, .bap-btn) { border-radius: 10px !important; }
 :is(.avb, .avb-ring) { border-radius: 10px !important; }
 .ag-streak-track .ag-milestone, .ag-streak-track .ag-milestone.is-reached { border-radius: 10px !important; }
+
+/* Phone Home a size smaller (owner 12-01: "look too zoomed in ... scaled down almost universally"): the whole Home
+   and the dock scaled as one, so every piece keeps its proportions */
+@media (max-width: 600px) {
+  .ag-home .ag-home-inner { zoom: .8; }
+  .ag-dock { zoom: .88; }
+}
