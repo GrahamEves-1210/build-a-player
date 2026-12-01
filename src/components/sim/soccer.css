@@ -19,8 +19,6 @@
 .so-model { position: relative; width: 100%; max-width: 330px; height: 340px; margin: 0 auto; border: 0 !important; background: none !important; box-shadow: none !important; }
 .so-model .sil-wrap { transform: scale(.8); transform-origin: 50% 40%; }
 @media (min-width: 1024px) { .so-model { max-width: 420px; height: 440px; } .so-model .sil-wrap { transform: scale(.98); } }
-.so-play .bap-switch { width: 100%; }
-.sk-optrow.so-play { display: block; }
 
 
 /* his numbers */
@@ -150,10 +148,8 @@
 .smd-ft-tie { margin: 0; font-family: var(--bap-label); font-size: 18px; letter-spacing: 1.4px; line-height: 1.2; color: var(--bap-text-1); text-transform: uppercase; }
 .smd-ft-line { margin: 0; font-family: var(--bap-body); font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--bap-text-2); }
 .smd-ft-line b { color: var(--bap-text-1); }
-.smd-ft-btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.smd-ft-btns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; scroll-margin-bottom: calc(var(--web-rail, 0px) + var(--app-bottom, 0px) + 24px); }
 .smd-ghost { padding: 0 18px; }
-.smd-timer { width: 100%; }
-.smd-timer > i { transition: none; }
 .smd-ft > .sk-textbtn { align-self: flex-start; }
 /* the feed */
 .smd-feed-sec { gap: 8px; }

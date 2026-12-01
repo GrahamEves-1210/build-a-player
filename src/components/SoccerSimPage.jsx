@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import Silhouette from './Silhouette'
 import QBAvatar from './QBAvatar'
 import SiteFooter from './SiteFooter'
-import { useCountUp } from '../lib/useCountUp'
 import { useTapGuard } from '../lib/tapGuard'
 import { useRailOn } from '../lib/ads'
 import { IS_APP, APP_LOOK } from '../lib/platform'
@@ -18,7 +17,7 @@ import { NameTag } from './app/NameTag'
 import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { TrophyArt, TrophyDefs } from './app/TrophyArt'
 import { useOnLeave, momentsOn, MomentsToggle, Pulse, useSeasonReveal, useStaged } from './simFlow'
-import { MatchCentre, PlaySwitch, readSpeed, readPlay } from './SoccerMatchDay'
+import { MatchCentre, readSpeed } from './SoccerMatchDay'
 import { wcTableAt, wcOtherGame, uclMatchdays, uclTableAt, uclRoundOf } from '../lib/soccerMatch'
 import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows as KitBuildRows, SectionHead, StatStrip, RecordHero, PulseFrame, Ticker, WeekStrip, GameList, EndCard, ResultHero, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner, Promo32 } from './sim/SimKit'
 import { Bracket as ColBracket } from './sim/College'
@@ -250,7 +249,7 @@ function StrikerLine({ r, title = 'The season', comps = true }) {
       {(r.hatTricks > 0 || r.braces > 0 || r.pens > 0 || r.headers > 0) && (
         <p className="so-notes">
           {[r.hatTricks > 0 && `${r.hatTricks} ${r.hatTricks === 1 ? 'hat-trick' : 'hat-tricks'}`, r.braces > 0 && `${r.braces} ${r.braces === 1 ? 'brace' : 'braces'}`,
-            r.headers > 0 && `${r.headers} with his head`, r.outside > 0 && `${r.outside} from outside the box`, r.pensTaken > 0 && `${r.pens}/${r.pensTaken} penalties`].filter(Boolean).join(' · ')}
+            r.headers > 0 && `${r.headers} headed`, r.outside > 0 && `${r.outside} from outside the box`, r.pensTaken > 0 && `${r.pens}/${r.pensTaken} penalties`].filter(Boolean).join(' · ')}
         </p>
       )}
     </Section>
@@ -353,8 +352,8 @@ function Award({ title, won, tag, children }) {
 
 // ─── Screens ─────────────────────────────────────────────────────────────────
 // (basketball's order and buttons: the build · the season · the knockouts · the legacy · the final report)
-function ScreenBuild({ result, build, types, onNext, pool, arch, team, play = 'live', setPlay = null, momentsPill = null }) {
-  const ovr = useCountUp(result?.ovr ?? 0, { ms: 900 })
+function ScreenBuild({ result, build, types, onNext, pool, arch, team, momentsPill = null }) {
+  const ovr = result?.ovr ?? 0   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   const [rows, setRows] = useState(0)
   const filled = types.filter(t => build[t])
   useEffect(() => {
@@ -370,16 +369,15 @@ function ScreenBuild({ result, build, types, onNext, pool, arch, team, play = 'l
   const sz = build?.[SOCCER_SIZE_SLOT]
   const plate = <OvrPlate ovr={ovr || result?.ovr} pos={`Striker · ${pool === 'alltime' ? 'All-Time World Cup' : `Champions League ${result?.season ?? ''}`}`} title={arch}
     stats={[[sz?.height ? `${Math.round(sz.height * 2.54)}` : null, 'CM'], [sz?.weight ? `${Math.round(sz.weight * 0.45359)}` : null, 'KG']]} />
-  const sw = setPlay && <div className="sk-optrow so-play"><PlaySwitch mode={play} onPick={setPlay} /></div>
   const mom = momentsPill && <div className="sk-optrow"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>
   return (
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext}>{pool === 'alltime' ? 'Simulate World Cup' : 'Simulate season'}</PrimaryButton></ActionBar>
-      <div className="sk-desk sk-sec">{sw}{mom}</div>
+      {mom && <div className="sk-desk sk-sec">{mom}</div>}
     </>}>
       <div className="sk-phone">{plate}</div>
-      <div className="sk-phone sk-sec">{sw}{mom}</div>
+      {mom && <div className="sk-phone sk-sec">{mom}</div>}
       <FigureStage className="so-stage">
         <div className="cr-model cr-model--bucket so-model">
           <Silhouette isSoccer modelOnly build={mono} types={types} attrMap={SOCCER_ATTR} categoriesData={SOCCER_CATEGORIES} logoDir={LOGO[pool]} kitNick={kitNick} />
@@ -642,6 +640,22 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
   const total = director ? director.total : games0.length
   const drv = useMatchDriver({ director, total, live: kept, onFinal, start: seen ? games0.length : 0 })
   const k = drv.k
+  // the league phase / the group goes by at once, like every other sport's regular season (owner 11-30): straight on to
+  // the next key moment or to the end; the knockouts are the ones played live
+  const drvRef = useRef(drv); drvRef.current = drv
+  useEffect(() => {
+    if (seen) return undefined
+    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total && d.k === k) d.simOn() }, 0)
+    return () => clearTimeout(t)
+  }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (a decision answered, the run goes straight on; a moment inside a match plays that match live first)
+  const lastMo = useRef(null)
+  useEffect(() => {
+    const was = lastMo.current; lastMo.current = drv.moment
+    if (seen || !was || was.inGame || drv.moment) return undefined
+    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total) d.simOn() }, 0)
+    return () => clearTimeout(t)
+  }, [drv.moment]) // eslint-disable-line react-hooks/exhaustive-deps
   const games = director ? director.games : games0
   const [held, setHeld] = useState(false)
   const [outcome, setOutcome] = useState(null)
@@ -841,7 +855,7 @@ function ScreenKnockouts({ r, pool, onNext, userName, adsDisabled, seen, onSeen,
       <MatchCentre key={j} item={{ m, label, kicker: final ? `${isWc ? wcName(r.season, true) : compName(t)}` : compName(t), before, final, beforeLine, tieLine: outLine }}
         ctx={ctx} play={final ? 'live' : play} speed={speed} paused={paused} onSpeed={v => { setSpeed(v); setPaused(false) }} onPause={() => setPaused(p => !p)}
         onNext={() => setJ(x => x + 1)} nextLabel={j + 1 >= legs.length ? (champ ? 'The trophy' : isWc ? 'Tournament over' : 'Season over') : lastLeg ? 'Next round' : 'Second leg'}
-        autoNext={j + 1 < legs.length} after={<>{after}{bracket}</>}
+        after={<>{after}{bracket}</>}
         simAll={j + 1 < legs.length ? <button type="button" className="sk-textbtn" onClick={() => setJ(legs.length)}>Sim to the end</button> : null} />
     </div>
   )
@@ -987,7 +1001,6 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
             <div className="bap-list">{ribbons.map(x => <div key={x} className="bap-row bap-row--stripe is-gold so-honour"><span className="so-honour-name">{x}</span><span className="bap-chip bap-chip--gold">Won</span></div>)}</div>
           </section>
         )}
-        {APP_SIM && <SeasonRewards result={r} what={isWc ? 'tournament' : 'season'} />}
         <section className="sk-sec">
           <SectionHead small>The build</SectionHead>
           <OvrPlate size="md" ovr={r.ovr} pos="Striker" title={arch} />
@@ -1006,7 +1019,9 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
             {!isSalaryMode && <button type="button" className="sk-textbtn" onClick={onBack}>Back to the build</button>}
           </div>
         </ResultHero>
-        <Section title={isWc ? 'His tournament' : 'His season'}>
+        {/* the result first, then what the season earned */}
+        {APP_SIM && <SeasonRewards result={r} what={isWc ? 'tournament' : 'season'} />}
+        <Section title={isWc ? 'The tournament' : 'Season stats'}>
           <Tiles items={[[r.goals ?? 0, `${isWc || isUcl ? '' : 'League '}${r.goals === 1 ? 'goal' : 'goals'}`, true], [r.assists ?? 0, r.assists === 1 ? 'Assist' : 'Assists', true], isWc || isUcl ? [r.apps ?? 0, 'Apps'] : [r.allComps?.goals ?? r.goals ?? 0, 'All comps'], [one(r.xg), 'xG'], [one(r.avgRating), 'Avg rating']]} small={3} />
         </Section>
         {best && (
@@ -1042,7 +1057,7 @@ export default function SoccerSimPage({ result, build, types, pool = 'current', 
   // the season as played: the result, or the director's booked season once the moments have changed it
   const [live, setLive] = useState(result)
   // how the matches play (every one live, or the results only), the clock's speed, the pause: kept across the screens
-  const [play, setPlay] = useState(readPlay)
+  const play = 'live'   // (no MATCH DAY switch, owner 11-30: the league phase sims at once, the knockouts play live)
   const [speed, setSpeed] = useState(readSpeed)
   const [paused, setPaused] = useState(false)
   const r = live ?? result
@@ -1106,7 +1121,7 @@ export default function SoccerSimPage({ result, build, types, pool = 'current', 
   const matchDay = isWc || isUcl
   const live1 = { play, speed, setSpeed, paused, setPaused }
   const screens = [
-    <ScreenBuild key="build" result={result} build={build} types={types} onNext={next} pool={pool} arch={arch} team={team} play={play} setPlay={setPlay} momentsPill={momentsPill} />,
+    <ScreenBuild key="build" result={result} build={build} types={types} onNext={next} pool={pool} arch={arch} team={team} momentsPill={momentsPill} />,
     matchDay
       ? (director && M && !seen.season
         ? <ScreenMatchDay key="season-dr" r={r} pool={pool} onNext={next} userName={userName} seen={false} director={director} M={M} kept={kept && !keptDone ? kept : null} onFinal={handleFinal} {...live1} />

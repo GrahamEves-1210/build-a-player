@@ -4,6 +4,7 @@ import { ScoreBug, SpeedControl } from './sim/SimKit'
 import { BoxSheet } from './app/SquadSeason'
 import { matchStory, extendStory } from '../lib/soccerMatch'
 import { sfx } from '../lib/juice'
+import { whenStill } from '../lib/userScroll'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Soccer's match day (SoccerSimPage): every match he plays, played in front of him, one at a time, the way football's
@@ -105,7 +106,7 @@ function FeedRow({ e, beats, themHome = false }) {
 // item: { m (the engine's match), label ("MATCHDAY 3"), kicker (the competition line), before ([his, theirs] first leg),
 // final (the final: an occasion), tieLine (two legs: the aggregate line under the result) }
 // ctx: { userName, pool, us, them (team objects: short, name, color, color2, att, def), crest (short, size) => node, key }
-export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, onNext, nextLabel = 'Next match', after = null, moment = null, outcome = null, onHeld = null, simAll = null, autoNext = true, onFullTime = null }) {
+export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, onNext, nextLabel = 'Next match', after = null, moment = null, outcome = null, onHeld = null, simAll = null, onFullTime = null }) {
   // (the match as it kicked off: a moment rewrites it part way, outcome.to, and the story carries on from there)
   const m0 = useRef(item.m).current
   const m = outcome?.to ?? m0
@@ -234,7 +235,7 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
       )}
       {moment}
       {ft && (
-        <FullTime m={m} item={item} us={us} them={them} N={N} onBox={() => { setBox(true); sfx('tap') }} onNext={onNext} nextLabel={nextLabel} paused={paused || box} autoNext={autoNext} quick={quick} simAll={simAll} />
+        <FullTime m={m} item={item} us={us} them={them} N={N} onBox={() => { setBox(true); sfx('tap') }} onNext={onNext} nextLabel={nextLabel} simAll={simAll} />
       )}
       </div>
       <div className="smd-side">
@@ -250,42 +251,23 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
   )
 }
 
-// full time: the result in a line, his line, the box score, the next match
-function FullTime({ m, item, N, onBox, onNext, nextLabel, paused, autoNext: _auto, quick, simAll }) {
-  // (never moves on by itself, owner 11-30: the next match waits for the tap)
-  const autoNext = false
-  const pct = useTimerBar(!paused && autoNext, quick ? 1600 : 6500, onNext)
+// full time: the result in a line, the player's line, the box score, the next match. It never moves on by itself
+// (owner 11-30): the next match waits for the tap, and the key comes into view clear of the dock and the ad rail
+function FullTime({ m, item, N, onBox, onNext, nextLabel, simAll }) {
+  const ref = useRef(null)
+  useEffect(() => whenStill(() => ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })), [])
   const line = [m.goals ? `${m.goals} ${m.goals === 1 ? 'goal' : 'goals'}` : null, m.assists ? `${m.assists} ${m.assists === 1 ? 'assist' : 'assists'}` : null].filter(Boolean).join(', ')
   return (
     <div className="smd-ft">
       {item.tieLine && <p className="smd-ft-tie">{item.tieLine}</p>}
       {m.app ? <p className="smd-ft-line"><b>{N}</b>: {line || 'no goal'}{m.rating != null ? `, rated ${(Math.round(m.rating * 10) / 10).toFixed(1)}` : ''}{m.motm ? '. Player of the Match.' : '.'}</p> : null}
-      <div className="smd-ft-btns">
+      <div className="smd-ft-btns" ref={ref}>
         <button type="button" className="bap-btn bap-btn--primary bap-btn--lg smd-next" onClick={onNext}>{nextLabel}</button>
         <button type="button" className="bap-btn bap-btn--lg smd-ghost" onClick={onBox}>Box score</button>
       </div>
-      {autoNext && <span className="bap-meter smd-timer" style={{ '--h': '4px' }} aria-hidden="true"><i style={{ '--v': Math.round(pct) }} /></span>}
       {simAll}
     </div>
   )
-}
-// (simFlow's timer bar, held while paused or the box score is open)
-function useTimerBar(active, ms, onDone) {
-  const [pct, setPct] = useState(0)
-  const done = useRef(onDone); done.current = onDone
-  const acc = useRef(0)
-  useEffect(() => {
-    if (!active) return undefined
-    let t0 = Date.now()
-    const iv = setInterval(() => {
-      const now = Date.now(); acc.current += now - t0; t0 = now
-      const p = Math.min(100, (acc.current / ms) * 100)
-      setPct(p)
-      if (p >= 100) { clearInterval(iv); done.current?.() }
-    }, 50)
-    return () => clearInterval(iv)
-  }, [active, ms])
-  return pct
 }
 
 // The box score: SquadSeason's sheet, with the match's team stats and both sides' men
