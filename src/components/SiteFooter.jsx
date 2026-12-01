@@ -124,7 +124,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
           </div>
           <div className="sft-col">
             <div className="sft-head">Contact</div>
-            <a className="sft-link" href="mailto:buildaplayer@outlook.com">buildaplayer@outlook.com</a>
+            <a className="sft-link" href="mailto:buildaplayer@outlook.com">buildaplayer@<wbr />outlook.com</a>
             <button type="button" className="sft-link sft-link--btn" onClick={openFeedback}>Send Feedback</button>
             <a className="sft-link" href={DISCORD_URL} {...EXT}>Discord</a>
           </div>

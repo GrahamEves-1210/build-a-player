@@ -15408,3 +15408,13 @@ html.ads-hidden.mg-left [id^="pw-oop-left_rail"] * { display: block !important; 
 .pp-wrap.pp-wrap--low { margin: 14px auto 0; }
 .sft-base { margin-top: 18px; padding-top: 14px; }
 .splash-site-footer { border-top: 0; }   /* (no rule between how-to-play and the footer, owner 11-30) */
+
+/* a phone: Other Games, Learn, Contact and Follow on one line, a size down (owner 12-01) */
+@container ppfoot (max-width: 559px) {
+  .sft-cols { grid-template-columns: minmax(0, 1.05fr) minmax(0, .85fr) minmax(0, 1.25fr) auto; column-gap: 12px; row-gap: 0; }
+  .sft .sft-head { margin-bottom: 8px; font-size: 12px; letter-spacing: .12em; white-space: nowrap; }
+  .sft .sft-link, .sft .sft-link.sft-link--btn { padding: 5px 0 !important; font-size: 12px !important; line-height: 1.25 !important; }
+  .sft .sft-head + .sft-link { padding-top: 0 !important; }
+  .sft-follow--grid .sft-keys { flex-direction: column; gap: 8px; }
+  .sft-follow--grid .sft-key { width: 34px; height: 34px; }
+}
