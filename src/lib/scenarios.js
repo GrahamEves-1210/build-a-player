@@ -74,18 +74,19 @@ const NFL_LINE = OLS.map(p => ({ ...p, group: 'ol', role: 'lineman', ovr: Math.r
 // the pass rushers have no overall: usually one past the elite tier, an elite one only rarely (6%)
 const nflTarget = (r, list, mine, elite, top) => {
   const pool = list.filter(p => p.team !== mine)
-  const from = r() < 0.06 ? pool.slice(0, elite) : pool.slice(elite, top)
+  const from = r() < 0.15 ? pool.slice(0, elite) : pool.slice(elite, top)
   return from[Math.floor(r() * from.length)] ?? null
 }
-// Who's on the table: a good player (80-89) most of the time; a superstar (90+)
-// only 1 call in 20 (stars rarely move at the deadline). In a Career, `ok` keeps
+// Who's on the table: a good player (84-89) most of the time; a superstar (90+)
+// 1 call in 7 (stars rarely move at the deadline). In a Career, `ok` keeps
 // out anyone who can't come (already here, retired, no upgrade, or he'd take the job).
 const STAR = 90
-function dealTarget(r, list, mine, { lo = 80, ok = null, not = null } = {}) {
+function dealTarget(r, list, mine, { lo = 84, ok = null, not = null } = {}) {
   const pool = list.filter(p => p.team !== mine && p.name !== not && (!ok || ok(p, p.group)))
   const stars = pool.filter(p => p.ovr >= STAR), good = pool.filter(p => p.ovr >= lo && p.ovr < STAR)
   // (no good player who'd help: no call, rather than a star by default)
-  const from = r() < 0.05 && stars.length ? stars : good
+  // (owner 12-01: a notch better than before, 84+ and a star 1 call in 7; a short list of good players falls back to 80+)
+  const from = r() < 0.15 && stars.length ? stars : good.length >= 2 ? good : pool.filter(p => p.ovr >= 80 && p.ovr < STAR)
   return from[Math.floor(r() * from.length)] ?? null
 }
 // A deal's effect. Career: the player joins the roster and the team is graded again
@@ -377,7 +378,7 @@ const NFL_ALL = [
       const d = c.deals?.()
       if (d) return careerDeadline(c, d)
       // two real players on the table: an edge rusher and a weapon, from other teams
-      const rush = nflTarget(c.r, NFL_RUSHERS, c.team, 10, 36)
+      const rush = nflTarget(c.r, NFL_RUSHERS, c.team, 10, 26)
       const gun = dealTarget(c.r, NFL_WEAPONS, c.team)
       if (!rush || !gun) return null
       return { kicker: 'TRADE DEADLINE', title: 'The GM has one pick to spend',
