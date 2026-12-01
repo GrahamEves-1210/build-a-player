@@ -77,7 +77,8 @@ export function Stats({ streak, best, played }) {
   )
 }
 
-// the build against a league-average QB: a bar each way from the middle
+// the build against a league-average QB (owner 11-30: the signs and colours read backwards): a bar right of the middle
+// is better than average and green, left is worse and red, whatever the stat; the number says MORE or FEWER in words
 export function EffectBars({ eff }) {
   return (
     <div className="fdh-bars">
@@ -88,8 +89,8 @@ export function EffectBars({ eff }) {
         return (
           <div key={k} className={`fdh-bar ${shown < 2 ? 'is-flat' : good ? 'is-good' : 'is-bad'}`}>
             <span className="fdh-bar-l">{k.toUpperCase()}</span>
-            <span className="fdh-bar-t"><i style={v >= 0 ? { left: '50%', width: `${w}%` } : { right: '50%', width: `${w}%` }} /></span>
-            <b>{shown < 2 ? 'AVG' : `${v >= 0 ? '+' : '−'}${shown}%`}</b>
+            <span className="fdh-bar-t"><i style={good ? { left: '50%', width: `${w}%` } : { right: '50%', width: `${w}%` }} /></span>
+            <b>{shown < 2 ? 'AVERAGE' : `${shown}% ${v >= 0 ? 'MORE' : 'FEWER'}`}</b>
           </div>
         )
       })}

@@ -198,8 +198,6 @@ const _WRS = [
     attrs: { speed: 4,  bodyControl: 3,  vertical: 4,  routeRunning: 4,  release: 3,  hands: 4,  awareness: 5,  size: 8,  afterCatch: 3  } },
   { name: 'Jalen Nailor',        short: 'Nailor',      team: 'LV',  teamName: 'Las Vegas Raiders',     skin: '#5e3c22', height: 72, weight: 195, starter: false, number: 9,
     attrs: { speed: 6,  bodyControl: 5,  vertical: 4,  routeRunning: 3,  release: 4,  hands: 3,  awareness: 4,  size: 6,  afterCatch: 4  } },
-  { name: 'Cody White',          short: 'C. White',    team: 'LV', teamName: 'Las Vegas Raiders',      skin: '#5e3c22', height: 76, weight: 220, starter: true, number: 82,
-    attrs: { speed: 1,  bodyControl: 3,  vertical: 4,  routeRunning: 3,  release: 3,  hands: 4,  awareness: 4,  size: 10, afterCatch: 3  } },
   // MIA
   { name: 'Caleb Douglas',         short: 'C. Douglas',   team: 'MIA', teamName: 'Miami Dolphins', skin: '#5e3c22', height: 76, weight: 205, starter: true, captain: true, number: 7,
     attrs: { speed: 7, bodyControl: 5, vertical: 6, routeRunning: 4, release: 4, hands: 4, awareness: 4, size: 9, afterCatch: 4 } },
@@ -216,8 +214,8 @@ const _WRS = [
     attrs: { speed: 8,  bodyControl: 8,  vertical: 7,  routeRunning: 7,  release: 7,  hands: 6,  awareness: 6,  size: 4,  afterCatch: 6  } },
   { name: 'Dillon Bell',         short: 'D. Bell',     team: 'MIN', teamName: 'Minnesota Vikings',     skin: '#3a2010', height: 71, weight: 202, starter: false, number: 89,
     attrs: { speed: 2,  bodyControl: 5,  vertical: 5,  routeRunning: 3,  release: 4,  hands: 4,  awareness: 3,  size: 5,  afterCatch: 4  } },
-  { name: 'Jauan Jennings',      short: 'Jennings',    team: 'MIN', teamName: 'Minnesota Vikings',     skin: '#5e3c22', height: 75, weight: 218, starter: false, number: 14,
-    attrs: { speed: 5,  bodyControl: 6,  vertical: 8,  routeRunning: 4,  release: 5,  hands: 7,  awareness: 8,  size: 9,  afterCatch: 6  } },
+  { name: 'Cody White',          short: 'C. White',    team: 'MIN', teamName: 'Minnesota Vikings',      skin: '#5e3c22', height: 76, weight: 220, starter: false, number: 82,
+    attrs: { speed: 1,  bodyControl: 3,  vertical: 4,  routeRunning: 3,  release: 3,  hands: 4,  awareness: 4,  size: 10, afterCatch: 3  } },
   // NE
   { name: 'A.J. Brown',          short: 'AJ Brown',    team: 'NE',  teamName: 'New England Patriots',  skin: '#3a2010', height: 73, weight: 226, starter: true,  captain: true,  number: 1,
     attrs: { speed: 8,  bodyControl: 8,  vertical: 9, routeRunning: 7,  release: 9,  hands: 7,  awareness: 8,  size: 8,  afterCatch: 9  } },

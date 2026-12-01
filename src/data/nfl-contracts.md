@@ -70,3 +70,4 @@ by last name + first initial on the same team (Matthew/Matt Stafford, Pat/Patric
 ## Re-gathering
 `scripts/franchise2/contracts-check.mjs` prints coverage, team totals and outliers
 (`bash scripts/franchise2/run.sh scripts/franchise2/contracts-check.mjs`).
+- 2026-11-30 (owner, Dom): AJ Dillon waived (CAR) and Jauan Jennings released (MIN): both out of the pools, rows gone. Cody White LV to MIN (row now MIN, a backup there).

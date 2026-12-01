@@ -98,6 +98,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
 
   return (
     <footer className="splash-site-footer sft">
+      {PP_LIVE && home && <PartnerBanner sport={sport} />}
       <div className="sft-main">
         <div className="sft-brand">
           <a className="sft-lockup" href={isBucket ? '/bucket' : sport === 'soccer' ? '/soccer' : '/'} aria-label={isBucket ? 'Build-A-Bucket' : 'Build-A-Player'}>
@@ -130,8 +131,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
           <Follow where="grid" />
         </nav>
       </div>
-      {/* the partner offer under the link columns on every page, Home too (owner 11-30) */}
-      {PP_LIVE && <PartnerBanner sport={sport} low />}
+      {PP_LIVE && !home && <PartnerBanner sport={sport} low />}
       <div className="sft-base">
         <img className="sft-maker" src="/playmaker-games.png" alt="A Playmaker Games game" width="168" height="56" loading="lazy" draggable={false} />
         <p className="sft-legal">{`© ${new Date().getFullYear()} Playmaker Games LLC. An independent fan project. Not affiliated with or endorsed by any professional sports league, team or players' association${SOCCER_LIVE ? ', by FIFA or UEFA,' : ','} or by the NCAA, any college conference or any university.`}</p>

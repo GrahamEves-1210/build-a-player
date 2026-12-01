@@ -45,7 +45,6 @@ const _RBS = [
   // CAR
   { name: 'Chuba Hubbard',          short: 'Hubbard',      team: 'CAR', teamName: 'Carolina Panthers', skin: '#5e3c22', height: 72, weight: 210, starter: true,  captain: true,  number: 30, attrs: { speed: 8, burst: 7, strength: 7, size: 6, balance: 7, hands: 5, vision: 9, elusiveness: 6,  carrying: 7 } },
   { name: 'Jonathon Brooks',        short: 'Brooks',       team: 'CAR', teamName: 'Carolina Panthers', skin: '#5e3c22', height: 72, weight: 215, starter: false, number: 25, attrs: { speed: 7, burst: 7, strength: 5, size: 7, balance: 7, hands: 5, vision: 6, elusiveness: 6,  carrying: 6 } },
-  { name: 'AJ Dillon',              short: 'Dillon',       team: 'CAR', teamName: 'Carolina Panthers', skin: '#5e3c22', height: 72, weight: 247, starter: false, number: 28, attrs: { speed: 4, burst: 2, strength: 10, size: 11, balance: 7, hands: 4, vision: 1, elusiveness: 0,  carrying: 8 } },
   // CHI
   { name: "D'Andre Swift",          short: 'Swift',        team: 'CHI', teamName: 'Chicago Bears', skin: '#5e3c22', height: 68, weight: 212, starter: true,  captain: true,  number: 4,  attrs: { speed: 8, burst: 8, strength: 3, size: 4, balance: 5, hands: 8, vision: 7, elusiveness: 8,  carrying: 4 } },
   { name: 'Kyle Monangai',          short: 'Monangai',     team: 'CHI', teamName: 'Chicago Bears', skin: '#5e3c22', height: 68, weight: 207, starter: false, number: 25, attrs: { speed: 4, burst: 7, strength: 8, size: 6, balance: 7, hands: 5, vision: 7, elusiveness: 4,  carrying: 8 } },

@@ -15401,3 +15401,10 @@ html.ads-live-game [id^="pw-oop-bottom_rail"], html.ads-live-game [id^="pw-oop-l
 /* a mini game keeps the left rail on wide desktops (lib/ads.js minigameOpen adds .mg-left; owner 11-27): every other unit stays hidden */
 html.ads-hidden.mg-left [id^="pw-oop-left_rail"],
 html.ads-hidden.mg-left [id^="pw-oop-left_rail"] * { display: block !important; }
+
+/* the footer, tighter (owner 11-30: the margins around it ran too big) */
+.splash-site-footer { padding-top: 26px; padding-bottom: calc(18px + var(--ad-h)); }
+.sft-brand { gap: 12px; }
+.pp-wrap.pp-wrap--low { margin: 14px auto 0; }
+.sft-base { margin-top: 18px; padding-top: 14px; }
+.splash-site-footer { border-top: 0; }   /* (no rule between how-to-play and the footer, owner 11-30) */

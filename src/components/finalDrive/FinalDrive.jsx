@@ -528,7 +528,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   if (view === 'intro') {
     // what the build does to the snaps against a league-average QB (the engine's own multipliers): [label, change, more is good]
     const Q = run.q
-    const eff = [['Completions', Q.comp - 1, true], ['Sacks', Q.sack - 1, false], ['Picks', Q.int - 1, false], ['Scrambles', Q.scr - 1, true], ['Deep ball', Q.deep - 1, true]]
+    const eff = [['Completions', Q.comp - 1, true], ['Sacks taken', Q.sack - 1, false], ['Interceptions', Q.int - 1, false], ['Scrambles', Q.scr - 1, true], ['Deep shots', Q.deep - 1, true]]
     return (
       <div className="fd fd--intro">
         <div className="fd-top">
