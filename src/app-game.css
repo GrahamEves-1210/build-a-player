@@ -8951,7 +8951,7 @@ html.app-art:not(#_):not(#_) .cr-me-face > img.cr-me-team { inset: 14% !importan
 .ag-drive-field { display: none; }
 
 /* the spin keys round like the wheels' frame (.reel-outer, 14px) (owner 12-01) */
-html:root :is(.spin-btn, .spin-reset-circle, .spin-panel .ag-btn:not(.spin-respin-btn):not(.respin-btn), .spin-panel-static button:not(.grade-toggle-btn):not(.spin-respin-btn):not(.respin-btn)) { border-radius: 14px !important; }   /* (the respin keys keep their own flat inside corners, owner 12-01) */
+html:root :is(.spin-btn, .spin-reset-circle, .spin-panel .ag-btn:not(.spin-respin-btn):not(.respin-btn):not(.spin-respin-half), .spin-panel-static button:not(.grade-toggle-btn):not(.spin-respin-btn):not(.respin-btn):not(.spin-respin-half)) { border-radius: 14px !important; }   /* (the respin keys keep their own flat inside corners, owner 12-01) */
 
 /* basketball's build screen on a computer: no height / weight box top left (owner 12-01) */
 @media (min-width: 769px) { html .hw-tracker-pills.is-bucket { display: none !important; } }

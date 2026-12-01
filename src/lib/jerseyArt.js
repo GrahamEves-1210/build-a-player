@@ -773,7 +773,7 @@ export function figureMarks({ league = 'nfl', team = '', colors, number = '', pl
     // (cleaner than the card's at the figure's size, owner 12-01 "kinda looks cartoonish": thin outline, no extra weight)
     if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: null, stem: 1.7, min: 0 })
     if (n) marks += word(kit.face ?? 'num', n, nx, ny + 1 + wl, nh * (wl ? 0.98 : 1.06), nw * 1.04,
-      { fill: kit.num, bold: 0, line: numLine, lw: kit.pat ? 3 : 2.2, track: 1.5, id: u + 'n' })
+      { fill: kit.num, bold: 0, line: numLine, lw: kit.pat ? 3 : 2.2, track: -4, id: u + 'n' })   // (the digits closer than the card's, owner 12-01: "jersey nums too far apart")
   }
   const R = FIG_REF[cut], neck = cut === 'tank' && (kit.tank?.neck ?? kit.neck) === 'round' ? R.neckR : R.neck
   const s = chestW / R.w
