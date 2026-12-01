@@ -32,3 +32,18 @@ export const OVR_TIERS = [
   [0, '#f87171'],
 ]
 export const ovrTierColor = ovr => OVR_TIERS.find(([min]) => ovr >= min)?.[1] ?? OVR_TIERS[OVR_TIERS.length - 1][1]
+
+// COLORBLIND MODE (Settings / More: lib/settings.js CB_KEY 'bap_cb'; owner 12-01: "color blind mode does nothing"):
+// the grades and the OVR tiers on a palette that holds apart for red-green colour blindness (Okabe-Ito: no green
+// against red, every step a different lightness too), and win/loss blue/orange (styles/bap-ui.css html.cb). Swapped
+// in place, so every screen that reads these tables follows.
+const NORMAL = { spectrum: [...GRADE_SPECTRUM], tiers: OVR_TIERS.map(t => [...t]) }
+const CB_SPECTRUM = ['#d55e00', '#e69f00', '#f0e442', '#f0e442', '#f0e442', '#56b4e9', '#56b4e9', '#56b4e9', '#0072b2', '#0072b2', '#0072b2', '#cc79a7']
+const CB_TIERS = [[96, '#f0e442'], [90, '#cc79a7'], [85, '#0072b2'], [75, '#56b4e9'], [65, '#e69f00'], [0, '#d55e00']]
+export function applyColorblind(on) {
+  const sp = on ? CB_SPECTRUM : NORMAL.spectrum, tiers = on ? CB_TIERS : NORMAL.tiers
+  sp.forEach((c, i) => { GRADE_SPECTRUM[i] = c })
+  tiers.forEach((t, i) => { OVR_TIERS[i] = [...t] })
+  try { document.documentElement.classList.toggle('cb', !!on) } catch { /* */ }
+}
+try { if (localStorage.getItem('bap_cb') === '1') applyColorblind(true) } catch { /* */ }

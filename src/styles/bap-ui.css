@@ -474,3 +474,10 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
 /* a head on its own, no rule and no count (owner 12-01: the sim's "The build ———— 9") */
 .bap-sechead.is-bare::after { display: none; }
+
+/* Colorblind mode (lib/gradeColors.js applyColorblind): win/loss and the good/bad accents blue against orange */
+html.cb {
+  --bap-win: #56b4e9; --bap-on-win: #04111a;
+  --bap-loss: #e69f00; --bap-on-loss: #1a1000;
+  --bap-tier-96: #f0e442; --bap-tier-90: #cc79a7; --bap-tier-85: #0072b2;
+}

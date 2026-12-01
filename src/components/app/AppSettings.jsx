@@ -90,7 +90,7 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
         <Toggle label="Sound" on={sound} onFlip={v => { setMuted(!v); setSound(v); window.dispatchEvent(new CustomEvent('bap:sound')) }} />
         {IS_APP && <Toggle label="Haptics" sub="Taps and buzzes on the phone" on={haptics} onFlip={v => { setHapticsOff(!v); setHaptics(v); if (v) haptic('medium') }} />}
         <Toggle label="Retro mini games" sub="Pixels and scanlines in the mini games" on={retro} onFlip={flipRetro} />
-        <Toggle label="Colorblind-friendly colors" sub="The two teams in the mini games: one light, one dark" on={cb} onFlip={flipCb} />
+        <Toggle label="Colorblind-friendly colors" sub="Grades, wins and losses in colors that hold apart, and the mini games' two teams one light, one dark" on={cb} onFlip={flipCb} />
         {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" sub="The Home from before the Nov 5 update" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
         <button className="sx-row" onClick={replay}>
           <span className="sx-txt"><b>Replay the tutorial</b><small>The basics and every mode, then a guided game</small></span>

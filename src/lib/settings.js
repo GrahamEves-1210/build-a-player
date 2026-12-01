@@ -1,5 +1,6 @@
 // Player settings that change the whole page (applied on load)
 import { DEVICE_LOW } from './lowPower'
+import { applyColorblind } from './gradeColors'
 const MOTION_KEY = 'bap_reduce_motion'
 export const reduceMotion = () => { try { return localStorage.getItem(MOTION_KEY) === '1' } catch { return false } }
 // the phone's own Reduce Motion setting does everything the in-app switch does (and follows it live)
@@ -26,4 +27,4 @@ try { localStorage.removeItem('bap_hide_dock') } catch {}
 // (components/app/MgStage.jsx cbFix)
 export const CB_KEY = 'bap_cb'
 export const cbSafe = () => { try { return localStorage.getItem(CB_KEY) === '1' } catch { return false } }
-export function setCbSafe(on) { try { if (on) localStorage.setItem(CB_KEY, '1'); else localStorage.removeItem(CB_KEY) } catch { /* */ } }
+export function setCbSafe(on) { try { if (on) localStorage.setItem(CB_KEY, '1'); else localStorage.removeItem(CB_KEY) } catch { /* */ } applyColorblind(!!on) }
