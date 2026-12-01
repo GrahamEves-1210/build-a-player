@@ -120,6 +120,7 @@ export default function AuthModal({ onClose, onAuth }) {
       setError('Username can only contain letters, numbers, underscores, and hyphens.')
       return
     }
+    if (tab === 'signup' && username.trim().length > 20) { setError('Usernames are 20 characters at most.'); return }
     if (tab === 'signup' && nameFlagged(username.trim())) { setError('Pick a different username.'); return }
     if (tab === 'signup' && !EMAIL_RE.test(contactEmail.trim())) {
       setError('Please enter a valid email address.')
