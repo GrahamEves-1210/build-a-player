@@ -382,6 +382,9 @@ export function StatSheet({ title = 'Season stats', name, meta = null, cols, row
   // (a last table of one or two columns joins the one before it)
   if (chunks.length > 1 && chunks[chunks.length - 1].length <= 2) { const l = chunks.pop(); chunks[chunks.length - 1] = [...chunks[chunks.length - 1], ...l] }
   const show = v => (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v)) ? '–' : v)
+  // (every table the same number of columns, so the second row's line up under the first's: owner 12-01)
+  const widest = Math.max(...chunks.map(c => c.length))
+  for (const c of chunks) while (c.length < widest) c.push({ key: `__pad${c.length}`, label: '', pad: true })
   return (
     <section className="sk-ss" style={color ? { '--team': color } : undefined} aria-label={title}>
       <div className="sk-ss-head">
@@ -390,12 +393,12 @@ export function StatSheet({ title = 'Season stats', name, meta = null, cols, row
       </div>
       {chunks.map((cc, ci) => (
         <table key={ci} className={cx('sk-ss-table', cc.length >= 6 && 'is-wide')}>
-          <thead><tr>{rows.length > 1 && <th scope="col" className="sk-ss-rowlbl"><span className="sk-sr">Line</span></th>}{cc.map(c => <th key={c.key} scope="col" className={c.key === lead ? 'is-lead' : undefined}>{c.label}</th>)}</tr></thead>
+          <thead><tr>{rows.length > 1 && <th scope="col" className="sk-ss-rowlbl"><span className="sk-sr">Line</span></th>}{cc.map(c => <th key={c.key} scope="col" className={c.key === lead ? 'is-lead' : c.pad ? 'is-pad' : undefined}>{c.label}</th>)}</tr></thead>
           <tbody>
             {rows.map(r => (
               <tr key={r.label}>
                 {rows.length > 1 && <th scope="row" className="sk-ss-rowlbl">{r.label}</th>}
-                {cc.map(c => <td key={c.key} className={c.key === lead ? 'is-lead' : undefined}>{show(r.cells[c.key])}</td>)}
+                {cc.map(c => <td key={c.key} className={c.key === lead ? 'is-lead' : c.pad ? 'is-pad' : undefined}>{c.pad ? '' : show(r.cells[c.key])}</td>)}
               </tr>
             ))}
           </tbody>

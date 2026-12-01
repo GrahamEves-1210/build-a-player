@@ -647,3 +647,7 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
 .sk-ss-table + .sk-ss-table { border-top: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
 .sk-ss-table :is(th, td) { padding-left: 6px; padding-right: 6px; }
 .sk-ss-table :is(th, td) { text-align: center !important; }
+/* (owner 12-01: "still messy": the numbers sized to their cells, the same padding both sides, the columns lined up) */
+html body .sk-ss-table :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; overflow: hidden; text-overflow: clip; }
+html body .sk-ss-table tbody td { font-size: clamp(18px, 5.2vw, 26px) !important; letter-spacing: -.01em; }
+html body .sk-ss-table :is(th, td).is-pad { border-left-color: transparent; }
