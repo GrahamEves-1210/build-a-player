@@ -44,8 +44,12 @@ SOC_FOLDS = [('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
         body='M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
-        back='M76 21Q100 10 124 21L108 39Q100 50 92 39Z',
-        collar='M75 20L92.8 40Q100 51 107.2 40L125 20', collarW=8.0, backW=4.8, collarFlush=True, clipNeck=True, backCollar='M77 20Q100 10 123 20',
+        # (the back of the neck one even arc from neck point to neck point, its ends at the front band's outer corners,
+        # the back band laid along it 2.8 in, and the front band reaching up to it: owner 12-01, "make sure the back of
+        # neck part of jersey matches the right curvature". lib/jerseyArt.js TEE back3 / backTop3 / collar3)
+        back='M72 22C78 17.5 88 12.5 100 12.5C112 12.5 122 17.5 128 22L108 39Q100 50 92 39Z',
+        collar='M73.5 18.3L92.8 40Q100 51 107.2 40L126.5 18.3', collarW=8.0, backW=5.6, collarFlush=True, clipNeck=True,
+        backCollar='M72.9 22.6L75.9 21.1L79.1 19.6L82.8 18.2L86.7 17.0L90.9 16.1L95.3 15.5L100.0 15.3L104.7 15.5L109.1 16.1L113.3 17.0L117.2 18.2L120.9 19.6L124.1 21.1L127.1 22.6',
         seams=['M59 29C52 48 49 69 49 92', 'M141 29C148 48 151 69 151 92'],
         panelSeams=['M59 96C62 126 63 160 63 189', 'M141 96C138 126 137 160 137 189'],
         yoke='M58 30Q100 50 142 30',
@@ -60,7 +64,11 @@ CUTS = {
     'tankv': dict(
         body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
         back='M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
-        collar='M78.4 9L96 34Q100 41 104 34L121.6 9', collarW=TANK_NECK, clipNeck=True, backCollar='M80 10Q100 17.5 120 10',
+        collar='M77.3 9L96 34Q100 41 104 34L122.7 9', collarW=TANK_NECK, clipNeck=True,
+        # (the neck band meets the armhole band at the strap tops; the back band along the back's top curve, 2.5 in:
+        # owner 12-01, "basketball jersey neck and sleeve lines still not perfect". lib/jerseyArt.js TANK collar3 /
+        # collarRound3 / backTop3)
+        backCollar='M78.1 12.3L81.7 13.6L85.4 14.6L89.0 15.5L92.7 16.0L96.3 16.4L100.0 16.5L103.7 16.4L107.3 16.0L111.0 15.5L114.6 14.6L118.3 13.6L121.9 12.3', backW=5.0,
         seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
         hem='M41 186Q100 192 159 186',
         pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
@@ -68,7 +76,8 @@ CUTS = {
     'tankr': dict(
         body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
         back='M79 10Q100 18 121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
-        collar='M78.4 9C80.6 34.5 90 43.5 100 43.5C110 43.5 119.4 34.5 121.6 9', collarW=TANK_NECK, clipNeck=True, backCollar='M80 10Q100 17.5 120 10',
+        collar='M77.2 9C79.4 34.5 90 43.5 100 43.5C110 43.5 120.6 34.5 122.8 9', collarW=TANK_NECK, clipNeck=True,
+        backCollar='M78.1 12.3L81.7 13.6L85.4 14.6L89.0 15.5L92.7 16.0L96.3 16.4L100.0 16.5L103.7 16.4L107.3 16.0L111.0 15.5L114.6 14.6L118.3 13.6L121.9 12.3', backW=5.0,
         seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
         hem='M41 186Q100 192 159 186',
         pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
@@ -494,11 +503,12 @@ def build(cut):
             if inside(P, neck)[0]: kill.append(f)
         bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(me); bm.free()
     add_mods(fr, 2); add_mods(bk, 1)
-    # (flat, sewn flush: a raised tube shaded into stripes. A football jersey's rib knit lies flatter still, barely
-    # proud of the body, owner 12-01: "football jerseys collars are too popped should be closer to flush")
+    # (flat, sewn flush: a raised tube shaded into stripes. A football jersey's rib knit lies flatter, a slight rib
+    # still proud of the body: halfway between v9's raised collar and v10's flush one, owner 12-01: "football jerseys
+    # collars are too popped", then "you make the popped color completely unpopped when i said just reduce it")
     flush = C.get('collarFlush', False)
-    col = ribbon(surf, C['collar'], C['collarW'], 0.03 if flush else 0.15, 0.05 if flush else 0.25, 'collar', clip=C.get('clipNeck', False))
-    add_mods(col, 2, solid=0.004 if flush else 0.012)
+    col = ribbon(surf, C['collar'], C['collarW'], 0.09 if flush else 0.15, 0.15 if flush else 0.25, 'collar', clip=C.get('clipNeck', False))
+    add_mods(col, 2, solid=0.008 if flush else 0.012)
     bcol = ribbon(surf, C['backCollar'], C.get('backW', 3.4), 0.3, 0, 'bcollar', front=False, clip=C.get('clipNeck', False))
     add_mods(bcol, 1, solid=0.01)
     arms = []
@@ -515,12 +525,14 @@ def build(cut):
         bg.inputs['Strength'].default_value = 0.25 if mode == 'ao' else 1.0
         body_m = cloth('cloth-' + mode, mode, 190, KNIT_AMT)
         rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.06)
-        # (a flush collar's sheen no brighter than the body's: a lit top edge read as a raised lip)
-        col_m = cloth('col-' + mode, mode, rib=True, mesh_amt=0.04, spec=0.6) if flush else rib_m
-        for ob in (fr, bk):
-            ob.data.materials.clear(); ob.data.materials.append(body_m)
+        # (a low collar's sheen a touch under the rib's: a bright lit top edge read as a raised lip)
+        col_m = cloth('col-' + mode, mode, rib=True, mesh_amt=0.05, spec=0.8) if flush else rib_m
+        fr.data.materials.clear(); fr.data.materials.append(body_m)
+        # (a football jersey's back, seen inside the neck, dull: the right rim caught its top edge as a pale streak)
+        bk.data.materials.clear(); bk.data.materials.append(cloth('bkb-' + mode, mode, 190, KNIT_AMT, spec=0.15) if flush else body_m)
         col.data.materials.clear(); col.data.materials.append(col_m)
-        bcol.data.materials.clear(); bcol.data.materials.append(rib_m)
+        # (the inside of a football back band in the rims' light: a dull one, or its end catches a pale streak)
+        bcol.data.materials.clear(); bcol.data.materials.append(cloth('bk-' + mode, mode, rib=True, mesh_amt=0.06, spec=0.3) if flush else rib_m)
         # (the armhole bands sit where the cloth turns away, in the rims' light: a duller sheen, or the trim's colour
         # washes out to a pale line, owner 12-01)
         arm_m = cloth('arm-' + mode, mode, rib=True, mesh_amt=0.06, spec=0.3)

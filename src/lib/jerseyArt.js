@@ -251,9 +251,15 @@ const TEE = {
   // the 3D jersey's number (owner 12-01: taller, and up where a real one sits, its top a hand under the collar)
   num3: [100, 106, 55, 86],
   collarW: 8,
-  // (the back band lower, the front clipped to the outline: the collar sits near flush, owner 12-01: "football
-  // jerseys collars are too popped")
-  backW: 4.8,
+  // the 3D jersey's neck (owner 12-01: "make sure the back of neck part of jersey matches the right curvature"): the
+  // back of the collar one even arc from neck point to neck point, its ends at the front band's outer corners on the
+  // shoulder line, so the front band's top is cut along the same arc and runs on into the back band with no step.
+  // The front band reaches up to it (collar3). scripts/jerseys-3d/jersey.py builds the same back and bands.
+  back3: 'M72 22C78 17.5 88 12.5 100 12.5C112 12.5 122 17.5 128 22L108 39Q100 50 92 39Z',
+  backTop3: 'M72 22C78 17.5 88 12.5 100 12.5C112 12.5 122 17.5 128 22',
+  collar3: 'M73.5 18.3L92.8 40Q100 51 107.2 40L126.5 18.3',
+  // (the back band between v9's 6.5 and v10's 4.8: the collar reduced, not flat, owner 12-01)
+  backW: 5.6,
 }
 // a modern basketball tank: narrow straps, deep armholes, a slim body that tapers a little to the hem
 const TANK = {
@@ -269,6 +275,14 @@ const TANK = {
   collar: 'M78.4 9L96 34Q100 41 104 34L121.6 9',
   collarRound: 'M78.4 9C80.6 34.5 90 43.5 100 43.5C110 43.5 119.4 34.5 121.6 9',
   backCollar: 'M80 10Q100 17.5 120 10',
+  // the 3D tank's neck (owner 12-01: "basketball jersey neck and sleeve lines still not perfect"): the neck band set out
+  // a hair at the strap tops so it meets the armhole band there with no sliver of body between, and the back band laid
+  // along the back's own top curve, so the front band's inner end is cut on that curve and runs on into the back band
+  // (scripts/jerseys-3d/jersey.py builds the same bands)
+  collar3: 'M77.3 9L96 34Q100 41 104 34L122.7 9',
+  collarRound3: 'M77.2 9C79.4 34.5 90 43.5 100 43.5C110 43.5 120.6 34.5 122.8 9',
+  backTop3: 'M79 10Q100 18 121 10',
+  backW: 5,
   arms: ['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'],
   hem: 'M41 186Q100 192 159 186',
   vol: [[100, 100, 56], [74, 22, 12], [126, 22, 12]],
@@ -454,6 +468,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   const S = CUTS[cut]
   const round = cut === 'tank' && kit.neck === 'round'
   const bodyD = round ? S.bodyRound : S.body
+  const backD = round ? S.backRound : S.back3 ?? S.back
   const dark = lum(kit.body) < 0.03
   const n = String(number ?? '').slice(0, 2)
   const [nx, ny, nh, nw] = S.num3 ?? S.num
@@ -461,12 +476,13 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
   const numLine = kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
   // (the city over the number, large only: the number steps down a little under it)
-  const num = (small, cls = '') => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small ? '' : chestOn(kit, cut, { fill: kit.num, line: null, stem: 2.1 }, CHEST3[cut])) + (!n ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
+  // (part: 'city' the wordmark alone, 'num' the number alone, else both)
+  const num = (small, cls = '', part) => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small || part === 'num' ? '' : chestOn(kit, cut, { fill: kit.num, line: null, stem: 2.1 }, CHEST3[cut])) + (!n || part === 'city' ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
       lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
     mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:40px),(max-height:40px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
-    `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><clipPath id="${u}nk"><path d="${bodyD}"/><path d="${round ? S.backRound : S.back}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
+    `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><clipPath id="${u}nk"><path d="${bodyD}"/><path d="${backD}"/></clipPath><clipPath id="${u}bk"><path d="${backD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
     // its shadow, soft, a little below
     `<path d="${bodyD}" fill="#000" opacity=".4" filter="url(#${u}sh)" transform="translate(0 5)"/>`,
     `<path d="${bodyD}" fill="${kit.body}"/>`,
@@ -475,22 +491,32 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i], 3.6)}</g>`))
   // the side panels, a shade deeper (a different knit), set in under the arms
   ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.045 : 0.07}"/>`))
-  // (a tank's armhole binding: the stroke clipped to the body, so its inner half is the band)
-  ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`))
   // the sewing, large only (haze under 150px)
   if (mode !== 'S') out.push(stitching(kit, S, u))
-  out.push(mode === 'both' ? num(false, u + 'L') + num(true, u + 'S') : num(mode === 'S'), '</g>')
+  // (a football jersey's number sits over the render's shade, in its true colours: owner 12-01, "make number immune
+  // to the shadow on fb jerseys"; the city stays in the cloth)
+  const numUp = cut === 'tee'
+  const nums = (up) => mode === 'both' ? num(false, u + 'L', up) + num(true, u + 'S', up) : num(mode === 'S', '', up)
+  out.push(numUp ? nums('city') : nums(), '</g>')
   // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one;
   // drawn before the neck so the collar covers it there (no line through the collar)
   out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
+  // (a tank's armhole binding: the stroke clipped to the body, so its inner half is the band; over the edge line, so
+  // the band runs right out to the jersey's outline with no line or gap outside it, owner 12-01)
+  if (S.arms?.length) out.push(`<g clip-path="url(#${u}b)">`, ...S.arms.map(d => `<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`), '</g>')
   // the neck: the inside of the back, its band, the collar (the bands kept inside the jersey's outline: a tank's thick
   // neck band ran off the straps' tops, and a football collar's corners stood up off the shoulders, owner 12-01;
   // scripts/jerseys-3d/jersey.py clips its bands the same way)
-  out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
-    `<g${cut !== 'soc' ? ` clip-path="url(#${u}nk)"` : ''}><path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`,
-    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/></g>`)
-  // the light: the render's shade and sheen over everything sewn on
-  out.push(useLayer(key, 's'), useLayer(key, 'l'))
+  // (a football back band: the back's top arc stroked twice its width, kept to the back, so it lies along the arc)
+  out.push(`<path d="${backD}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
+    `<g${cut !== 'soc' ? ` clip-path="url(#${u}nk)"` : ''}>` + (S.backTop3
+      ? `<path d="${S.backTop3}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${2 * S.backW}" clip-path="url(#${u}bk)"/>`
+      : `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`),
+    `<path d="${round ? S.collarRound3 ?? S.collarRound : S.collar3 ?? S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/></g>`)
+  // the light: the render's shade and sheen over everything sewn on (a football number over the shade, under the sheen)
+  out.push(useLayer(key, 's'))
+  if (numUp) out.push(`<g clip-path="url(#${u}b)">`, nums('num'), '</g>')
+  out.push(useLayer(key, 'l'))
   return out.join('')
 }
 
