@@ -27,7 +27,7 @@ const read16 = async f => {
   return { a, w: info.width, h: info.height }
 }
 // the light's strength: how far the shade can darken, how strong the sheen is
-const SHADE_GAMMA = 0.62, GLOSS = 1.1, OVER = 0.3, GLOSS_FLOOR = 0.025
+const SHADE_GAMMA = 0.62, GLOSS = 0.5, OVER = 0.2, GLOSS_FLOOR = 0.03
 
 async function layers(cut) {
   const D = await read16(join(dir, `${cut}-diffuse.png`)), G = await read16(join(dir, `${cut}-gloss.png`))
