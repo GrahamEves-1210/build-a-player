@@ -409,6 +409,9 @@ let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens t
 
 // `soon`: modes this sport shows locked as COMING SOON ({ career, salary, squad }: soccer's
 // SOCCER_MODES). `faces`: soccer's strikers on its two pool cards ({ current, alltime }, headshot ids)
+// 2 Minute Drill on Home (owner 11-30: hidden for now, Depth Chart back in its spot; /2-minute-drill still opens it)
+const DRILL_LIVE = false
+
 export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
   const prog = useProgress()
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
@@ -640,7 +643,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </ModeArt>
         )}
         {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
-        {!isBucket && (onFinalDrive
+        {!isBucket && (onFinalDrive && DRILL_LIVE
           ? <ModeArt small kind="quick" tone="drive" title="2 MINUTE DRILL" tag="NEW" line="Today's drive · Daily" onClick={onFinalDrive}><DriveArt /></ModeArt>
           : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
