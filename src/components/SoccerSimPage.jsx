@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, cloneElement } from 'react'
 import Silhouette from './Silhouette'
 import QBAvatar from './QBAvatar'
 import SiteFooter from './SiteFooter'
@@ -472,10 +472,12 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
     </>}>
       <SectionHead end={momentsPill}>{isWc ? `Group ${r.conference}` : isUcl ? 'League phase' : lg.name ?? 'The league'}</SectionHead>
       <RecordHero w={W} draws={D} l={L} label={`${W * 3 + D} pts · ${total - shown.length > 0 ? `${total - shown.length} ${isWc ? 'to play' : 'matches left'}` : isWc ? 'the group is done' : isUcl ? 'the league phase is done' : 'full time on the season'}`} />
-      {!isWc && <PulseFrame><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
+      {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
       <Ticker items={wire} />
-      {dr && M && <M.MomentsLayer dr={dr} userName={userName} />}
+      {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="moment" />}
       <WeekStrip tieWord="D" games={stripOf(games)} revealed={shown.length} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
+      {/* (the milestones under the W-D-L strip, owner 11-30) */}
+      {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="milestones" />}
       {rv.done && (
         <>
           <StageEnd r={r} isWc={isWc} isUcl={isUcl} compLine={compLine} />
@@ -631,22 +633,19 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
   const total = director ? director.total : games0.length
   const drv = useMatchDriver({ director, total, live: kept, onFinal, start: seen ? games0.length : 0 })
   const k = drv.k
-  // the league phase / the group goes by at once, like every other sport's regular season (owner 11-30): straight on to
-  // the next key moment or to the end; the knockouts are the ones played live
+  // the league phase / the group plays out like every other sport's regular season (owner 11-30): no MATCH DAY switch,
+  // the matches tick in one after another with the record climbing (the kit's season board: the record, the points
+  // pace, the wire, the milestones, the W-D-L strip), stopping only for a key moment; a moment inside a match plays
+  // that match live (it holds for the tap at full time), and the knockouts are the ones played live
   const drvRef = useRef(drv); drvRef.current = drv
+  const [liveK, setLiveK] = useState(-1)
+  useEffect(() => { if (drv.moment?.inGame) setLiveK(k) }, [drv.moment]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pace = isWc ? 900 : 650
   useEffect(() => {
-    if (seen) return undefined
-    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total && d.k === k) d.simOn() }, 0)
+    if (seen || drv.moment || k >= total || liveK === k) return undefined
+    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k === k && d.k < total) d.played() }, k === 0 ? 500 : pace)
     return () => clearTimeout(t)
-  }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
-  // (a decision answered, the run goes straight on; a moment inside a match plays that match live first)
-  const lastMo = useRef(null)
-  useEffect(() => {
-    const was = lastMo.current; lastMo.current = drv.moment
-    if (seen || !was || was.inGame || drv.moment) return undefined
-    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total) d.simOn() }, 0)
-    return () => clearTimeout(t)
-  }, [drv.moment]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k, drv.moment, liveK]) // eslint-disable-line react-hooks/exhaustive-deps
   const games = director ? director.games : games0
   const [held, setHeld] = useState(false)
   const [outcome, setOutcome] = useState(null)
@@ -688,10 +687,11 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
         <ActionBar><PrimaryButton onClick={onNext}>{r.madePlayoffs ? 'Enter the knockouts' : 'The knockouts'}</PrimaryButton></ActionBar>
         <GroupLine ms={games} title={isWc ? 'The group stage' : 'The league phase'} />
       </> : null}>
-        {momentsLayer}
+        {momentsLayer && cloneElement(momentsLayer, { part: 'moment' })}
         {!waiting && (
           <>
             {top}
+            {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
             <StageEnd r={r} isWc={isWc} isUcl={!isWc} compLine={compLine} />
             {isWc
               ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
@@ -703,7 +703,23 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
     )
   }
 
-  // ── a match ──
+  // ── the run of matches ticking in (everything but a match with a moment inside it) ──
+  if (liveK !== k && !drv.moment?.inGame) {
+    const wire = wireOf(games, counted, { userName, team, isWc, isUcl: !isWc })
+    return (
+      <SimGrid rail={counted > 0 ? <section className="sk-sec"><SectionHead small count={`${counted}/${total}`}>{isWc ? 'The group games' : 'Match by match'}</SectionHead><Fixtures list={shown} pool={pool} initial={8} /></section> : null}>
+        <SectionHead>{isWc ? `Group ${r.conference}` : 'League phase'}</SectionHead>
+        <RecordHero w={W} draws={D} l={L} label={`${W * 3 + D} pts · ${total - counted > 0 ? `${total - counted} ${isWc ? 'to play' : 'matches left'}` : isWc ? 'the group is done' : 'the league phase is done'}`} />
+        {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
+        <Ticker items={wire} />
+        {momentsLayer && cloneElement(momentsLayer, { part: 'moment' })}
+        <WeekStrip tieWord="D" games={stripOf(games.slice(0, total))} revealed={counted} total={total} />
+        {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
+      </SimGrid>
+    )
+  }
+
+  // ── a match with a moment inside it, played live ──
   const m = games[k]
   const label = isWc ? `Group ${r.conference} · Matchday ${k + 1}` : `League phase · Matchday ${m.md ?? k + 1}`
   const inGame = drv.moment?.inGame

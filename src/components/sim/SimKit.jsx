@@ -244,11 +244,12 @@ export function RecordHero({ w, l, t = null, draws = null, label = 'Record', sub
 }
 
 // The season's line (simFlow's Pulse), with its two lines said: .500 and the playoff pace
-export function PulseFrame({ children }) {
+// keys: the two lines' names (soccer's knockout pace and level)
+export function PulseFrame({ children, keys = ['Playoff pace', '.500'] }) {
   return (
     <div className="sk-pulse">
       {children}
-      <span className="sk-pulse-key"><i className="is-po" />PLAYOFF PACE<i className="is-zero" />.500</span>
+      <span className="sk-pulse-key"><i className="is-po" />{keys[0].toUpperCase()}<i className="is-zero" />{keys[1].toUpperCase()}</span>
     </div>
   )
 }
