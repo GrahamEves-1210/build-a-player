@@ -249,3 +249,9 @@
 .col-trophy { width: 96px; height: auto; }
 /* the draft numbers: a long label (GUARDS AND WINGS · OF 48) wraps under its number instead of running into the next */
 .col-draft .bap-stat > small { white-space: normal; line-height: 1.15; }
+
+/* the report's keys: never wider than their key (a long verb wraps; the school sits small under RETURN) */
+.col-ways .bap-btn { min-width: 0; max-width: 100%; overflow: hidden; }
+.col-way--sub { flex-direction: column; justify-content: center; gap: 3px; line-height: 1; }
+.col-way-l { display: block; }
+.col-way-sub { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .8; }

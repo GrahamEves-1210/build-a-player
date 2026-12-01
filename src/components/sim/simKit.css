@@ -115,7 +115,7 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-grid { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .sk-main, .sk-rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 @media (min-width: 1024px) {
-  .sk-wrap { gap: 18px; padding-top: 14px; }
+  .sk-wrap { gap: 18px; padding: 14px max(var(--bap-gut), 40px) 0; }   /* (a proper gutter on a computer, owner 11-30) */
   .sk-head-logo { width: 60px; height: 60px; }
   .sk-head-name { font-size: 40px; }
   .sk-head-bar { gap: 16px; }
@@ -355,6 +355,12 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-bug-foot { min-height: 22px; display: flex; align-items: center; }
 .sk-bug-evt { font-family: var(--bap-label); font-size: 18px; letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-1); text-transform: uppercase; }
 .sk-bug-evt.is-quiet { color: var(--bap-text-3); }
+/* the score that just landed (the old board's popup): green for the player's team, red for the opponent, under the
+   side that scored, popping in once on each score */
+.sk-bug-pop { display: inline-flex; padding: 6px 12px 5px; border-radius: 8px; font-family: var(--bap-label); font-size: 15px; letter-spacing: 1.4px; line-height: 1; text-transform: uppercase; animation: sk-pop-in .22s cubic-bezier(.22, 1, .36, 1) both; }
+.sk-bug-pop.is-me { background: rgba(74,222,128,.16); color: #4ade80; box-shadow: inset 0 0 0 1px rgba(74,222,128,.35); }
+.sk-bug-pop.is-opp { background: rgba(248,113,113,.13); color: #f87171; box-shadow: inset 0 0 0 1px rgba(248,113,113,.3); }
+.sk-bug-pop.is-right { margin-left: auto; }
 .sk-bug-result { font-family: var(--bap-label); font-size: 20px; letter-spacing: 1.8px; line-height: 1; text-transform: uppercase; color: var(--bap-text-1); }
 .sk-bug-result.is-w { color: var(--bap-win); }
 .sk-bug-result.is-l { color: var(--bap-loss); }
@@ -622,3 +628,13 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
   .sk-ss-rowlbl { width: 66px; }
 }
 @media (min-width: 1024px) { .sk-ss-table tbody td { font-size: 26px; } .sk-ss-table.is-wide tbody td { font-size: 22px; } }
+
+/* a computer: wider gutters on a wide window; the rail's build list condensed (the corner video sits over the rail's
+   foot from 1440 wide: SimGrid keeps the rail's end above it) */
+@media (min-width: 1440px) { .sk-wrap { padding-left: 56px; padding-right: 56px; } }
+@media (min-width: 1024px) {
+  .sk-rail .sk-build-row { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+  .sk-rail .sk-build-av { width: 34px; height: 34px; }
+  .sk-rail .sk-build-av .qb-avatar { width: 34px !important; height: 34px !important; }
+  .sk-rail .sk-disc { width: 30px; height: 30px; font-size: 14px; }
+}

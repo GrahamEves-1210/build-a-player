@@ -19,7 +19,7 @@ import BucketFigureOverlay from './BucketFigureOverlay'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, PlayByPlay, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import SiteFooter from './SiteFooter'
 import { IS_APP, APP_LOOK } from '../lib/platform'
@@ -355,7 +355,7 @@ const NBA_GAME_SECS  = 2880
 // Home court by game: true = higher seed (lower number) is home
 const NBA_HOME_PATTERN = [true, true, false, false, true, false, true]
 
-function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFinal, oppFinal, won, isHome = false, speedMult = 1, paused = false, mySeed = null, oppSeed = null, onDone, playsInto = null }) {
+function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFinal, oppFinal, won, isHome = false, speedMult = 1, paused = false, mySeed = null, oppSeed = null, onDone }) {
   const TOTAL_TICK = 50  // constant: GAME_MS/TICK_MS = (2500*sm)/(50*sm) = 50
 
   const [phase,    setPhase]    = useState('pre')
@@ -431,17 +431,9 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
   const qSec     = 720 - (gameSec % 720)
   const progress = gameSec / (NBA_GAME_SECS - 1)
   const oppColor = TEAM_MAP[oppShort]?.color ?? '#888'
-  const clock = s2 => `Q${Math.min(3, Math.floor(s2 / 720)) + 1} · ${Math.floor((720 - (s2 % 720)) / 60)}:${String((720 - (s2 % 720)) % 60).padStart(2, '0')}`
+  // (no scoring list: a basketball game has too many baskets for one, owner 11-30)
   const me = { short: myShort, logo: `/logos/nba/${myShort}.png`, color: myColor, seed: mySeed ? `#${mySeed}` : null, score: myScore, me: true }
   const them = { short: oppShort, logo: `/logos/nba/${oppShort}.png`, color: oppColor, seed: oppSeed ? `#${oppSeed}` : null, score: oppScore }
-  // the scoring as it lands (the last dozen)
-  const landed = events.slice(0, phase === 'post' ? events.length : evtIdxRef.current)
-  let rm = 0, ro = 0
-  const rows = landed.map((e, i) => {
-    if (e.team === 'me') rm += e.pts; else ro += e.pts
-    return { key: i, at: clock(e.gameSec), team: e.team === 'me' ? myShort : oppShort, what: e.pts >= 3 ? 'three-pointer' : e.pts === 2 ? 'basket' : 'free throw', score: isHome ? `${ro}–${rm}` : `${rm}–${ro}`, me: e.team === 'me' }   // (away–home, the board's order)
-  }).reverse().slice(0, 12)
-  useEffect(() => { playsInto?.({ rows, phase, label: `${seriesName} · Game ${gameNum}` }) }, [landed.length, phase]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <ScoreBug label={`${seriesName} · Game ${gameNum}`} info={isHome ? `Home · ${myShort}` : `Away · at ${oppShort}`} title={seriesName === 'NBA Finals'}
@@ -450,7 +442,6 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
         progress={phase === 'post' ? 1 : progress}
         evt={visEvt ? `${visEvt.pts >= 3 ? '3PT' : visEvt.pts >= 2 ? '2PT' : 'FT'} · ${visEvt.team === 'me' ? myShort : oppShort}` : null}
         result={`${won ? 'Won' : 'Lost'} · ${myFinal}–${oppFinal}`} win={won} />
-      {!playsInto && <PlayByPlay rows={rows} title="Scoring" empty={phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
     </>
   )
 }
@@ -1430,7 +1421,6 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const [paused,     setPaused]     = useState(false)
   const [playoffGameLog,   setPlayoffGameLog]   = useState([])
   const [showStatsLog,     setShowStatsLog]     = useState(false)
-  const [plays,            setPlays]            = useState(null)   // the live game's scoring, shown in the rail
   const [parallelSeriesMap,  setParallelSeriesMap]  = useState({})
   const [ringOpen,           setRingOpen]           = useState(false)   // app: the title moment, once the Finals are won
   useEffect(() => {
@@ -1849,7 +1839,6 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   return (
     <SimGrid rail={<>
       {(status === 'champion' || status === 'eliminated') && <ActionBar><PrimaryButton onClick={onNext}>GOAT status</PrimaryButton></ActionBar>}
-      {plays && status !== 'champion' && status !== 'eliminated' && !isBetween && <PlayByPlay rows={plays.rows} title={`Scoring · ${plays.label}`} empty={plays.phase === 'pre' ? 'Tip-off' : 'No score yet'} />}
       <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section>
       {(status === 'champion' || status === 'eliminated' || showStatsLog) && <PlayoffStatsLog log={playoffGameLog} />}
       {showStatsLog && !adsDisabled && status !== 'champion' && status !== 'eliminated' && <div id="ramp-cntr1-plf-log" className="plf-banner-ad" />}
@@ -1895,7 +1884,6 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
               mySeed={seed}
               oppSeed={currentRound.opponent?.seed}
               onDone={handleGameDone}
-              playsInto={setPlays}
             />
           )}
           {isBetween ? <ActionBar><PrimaryButton onClick={nextSeries}>{nextRound ? `Tip off the ${nextRound.name === 'Conference Semifinals' ? 'conference semis' : nextRound.name}` : 'Continue'}</PrimaryButton></ActionBar> : speed}

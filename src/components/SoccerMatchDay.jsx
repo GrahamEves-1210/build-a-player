@@ -196,7 +196,10 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
         away={away} home={home} phase={ft ? 'post' : 'live'}
         clock={ft ? post : inPens ? `Penalties · ${lastKick ? `${lastKick.my}–${lastKick.opp}` : '0–0'}` : `${statusTxt} · ${clock.phase === 'pre' ? "0'" : beat?.lbl ?? ''}`}
         progress={inPens || ft ? 1 : Math.max(0, i) / Math.max(1, story.beats.length - 1)}
-        evt={live ? (inPens ? lastKick?.text ?? 'The shootout' : lastGoal ? `${story.beats[lastGoal.b]?.lbl} goal · ${lastGoal.his ? N : lastGoal.who ?? (lastGoal.side === 'me' ? us.name : them.name)}` : null) : null}
+        evt={live && inPens && !lastKick ? 'The shootout' : null}
+        pop={!live ? null : inPens
+          ? (lastKick ? { key: `k${pk}`, me: lastKick.side === 'me', right: (lastKick.side === 'me') === homeMe, text: `${lastKick.scored ? '▲ PEN' : '✗ PEN'} · ${lastKick.his ? N : lastKick.who ?? (lastKick.side === 'me' ? us.short : them.short)}` } : null)
+          : (lastGoal ? { key: `g${evs.indexOf(lastGoal)}`, me: lastGoal.side === 'me', right: (lastGoal.side === 'me') === homeMe, text: `▲ GOAL · ${lastGoal.his ? N : lastGoal.who ?? (lastGoal.side === 'me' ? us.short : them.short)} ${story.beats[lastGoal.b]?.lbl ?? ''}`.trim() } : null)}
         result={`${post} · ${ftScore}`} win={res === 'D' ? null : res === 'W'} />
       {story.shootout && (inPens || ft) && (
         <div className="smd-pens" aria-label="Penalty shootout">

@@ -101,7 +101,7 @@ export default function FootballLive({ round, opponent, home, weather = null, my
         away={home ? them : me} home={home ? me : them} sym={isNeutral ? 'vs' : '@'}
         phase={phase} clock={phase === 'live' ? (otBreak ? 'End of regulation' : ck.label) : phase === 'post' ? `Final${overtime ? ' · OT' : ''}` : null}
         progress={phase === 'post' ? 1 : progress}
-        evt={last ? `${last.label} · ${last.team === 'me' ? me.short : them.short}` : null}
+        pop={phase === 'live' && last ? { key: shown.length, me: last.team === 'me', right: (last.team === 'me') === !!home, text: `▲ ${last.label || (last.pts === 8 ? 'TD + 2PT' : last.pts >= 6 ? 'TD' : 'FG')} · ${last.team === 'me' ? me.short : them.short}` } : null}
         result={`${post} · ${mySc}–${oppSc}${overtime ? ' OT' : ''}`} win={won}
       />
       <LiveControls phase={phase} won={won} nextLabel={nextLabel} doneLabel={doneLabel} onDone={() => done.current?.()}>

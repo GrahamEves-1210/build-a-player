@@ -607,6 +607,9 @@ export function DraftStock({ v, title, who, headline, proj, track, nums, notes, 
 // The result first (the headline, the record, the OVR, the trophy), the way on under it (one primary, the share key,
 // the other ways as secondary keys), then the season; the rail: honours, rewards, the build.
 // ways: [{ key, label, onClick, main }] (the first main is the primary) · endActions: a Career's own (in their place)
+// a report key's words: the verb, with the school on a small second line (RETURN / Florida International), so no
+// school's name ever runs off its key
+const wayLabel = w => (w.sub ? <><span className="col-way-l">{w.label}</span><small className="col-way-sub">{w.sub}</small></> : w.label)
 export function CollegeFinal({ tone, eyebrow, title, line, record, ovr, trophy = null, note = null, ways = [], endActions = null, onShare = null, rail, children, promo = true }) {
   const main = ways.find(w => w.main) ?? null
   const rest = ways.filter(w => w !== main)
@@ -618,12 +621,12 @@ export function CollegeFinal({ tone, eyebrow, title, line, record, ovr, trophy =
           {endActions ? <div className="col-end">{endActions}{onShare && <ShareSquare onClick={onShare} />}</div> : (
             <div className="col-ways">
               <div className="bap-actions">
-                {main && <PrimaryButton onClick={main.onClick}>{main.label}</PrimaryButton>}
+                {main && <PrimaryButton onClick={main.onClick} className={main.sub ? 'col-way--sub' : ''}>{wayLabel(main)}</PrimaryButton>}
                 {onShare && <ShareSquare onClick={onShare} />}
               </div>
               {rest.length > 0 && (
                 <div className="col-ways-more">
-                  {rest.map(w => <button key={w.key} type="button" className="bap-btn bap-btn--block" onClick={w.onClick}>{w.label}</button>)}
+                  {rest.map(w => <button key={w.key} type="button" className={cx('bap-btn bap-btn--block', w.sub && 'col-way--sub')} onClick={w.onClick}>{wayLabel(w)}</button>)}
                 </div>
               )}
             </div>
