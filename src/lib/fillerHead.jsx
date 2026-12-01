@@ -80,14 +80,7 @@ export function paintHead(src, kind, skin) {
         g.beginPath(); g.moveTo(cx - 17.5, mouth - 0.6); g.bezierCurveTo(cx - 8, mouth + 0.9, cx + 8, mouth + 0.9, cx + 17.5, mouth - 0.6); g.stroke()   // (the corners level or a touch up: not a frown)
         g.strokeStyle = css(t, 0.7, 0.4); g.lineWidth = 1.8
         g.beginPath(); g.moveTo(cx - 7, mouth + 13); g.quadraticCurveTo(cx, mouth + 14.5, cx + 7, mouth + 13); g.stroke()
-        // then a shadow cast from above (owner 12-01: "a top down casted shadow"): darkest across the top of the face
-        // under the hairline, falling off down to the mouth, laid only on the head's own pixels
-        g.globalCompositeOperation = 'source-atop'
-        const top = 0, bot = mouth + 22   // (from the top of the head: owner 12-01, stronger)
-        const sh = g.createLinearGradient(0, top, 0, bot)
-        sh.addColorStop(0, 'rgba(6,4,2,.96)'); sh.addColorStop(0.62, 'rgba(6,4,2,.93)'); sh.addColorStop(0.86, 'rgba(6,4,2,.66)'); sh.addColorStop(1, 'rgba(6,4,2,0)')
-        g.fillStyle = sh; g.fillRect(0, top, W, bot - top)
-        g.globalCompositeOperation = 'source-over'
+        // (no cast shadow: owner 12-01 "remove shadow")
         res(cv.toDataURL('image/png'))
       } catch { res(null) }
     }
