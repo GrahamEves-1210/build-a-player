@@ -1012,7 +1012,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
             ))}
           </div>
           {director && dr.k >= 10 && !dr.moment && (
-            <StretchCard games={director.games} from={Math.floor((dr.k - 1) / 10) * 10} to={Math.min(dr.k, Math.floor((dr.k - 1) / 10) * 10 + 10)} pos={result.position} />
+            <StretchCard games={director.games} from={Math.max(0, dr.k - 10)} to={dr.k} pos={result.position} />
           )}
           {allDone && (
             <ConferenceStandings standings={standings} myShort={team?.short} teamColor={team?.color} conf={conference} />
