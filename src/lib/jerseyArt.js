@@ -129,7 +129,7 @@ export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 6
 // the 3D jersey's (owner 12-01: up with the number, clear of the collar)
 // (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
 // (PrizePicks' way, owner 12-01: a small straight line of plain letters just under the collar, a gap, then the number)
-export const CHEST3 = { tee: [100, 66, 8.25, 53, 0, 6], tank: [100, 58, 7.7, 46, 0, 5], soc: [100, 60, 7.7, 48, 0, 6] }   // (lower and 10% bigger, owner 12-01)
+export const CHEST3 = { tee: [100, 68, 9.1, 58, 0, 3], tank: [100, 60, 8.5, 50, 0, 2], soc: [100, 62, 8.5, 53, 0, 3] }   // (lower and bigger, the number a touch higher, owner 12-01)
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
