@@ -291,7 +291,7 @@ function draw(ctx, W, H, P, t, S) {
       const pts = raw.map(p => ({ x: X(p.x), y: Y(p.y) }))
       const on = P.target === m.id
       const dim = P.target != null && !on
-      const col = on ? '#62E29F' : dim ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.8)'
+      const col = on ? '#FFD23F' : dim ? 'rgba(255,210,63,.42)' : 'rgba(255,210,63,.85)'   // (yellow routes, owner 12-01)
       const lw = on ? Math.max(3, k * 0.4) : Math.max(1.8, k * 0.22)
       ctx.lineCap = 'round'; ctx.lineJoin = 'round'
       // (a dark keyline under it so it reads on the turf's light and dark bands)
@@ -320,7 +320,7 @@ function draw(ctx, W, H, P, t, S) {
       // the break: a small diamond where the stem turns
       if (pts.length >= 3) {
         const bp = pts[1], d = Math.max(3.2, k * (on ? 0.5 : 0.38))
-        ctx.fillStyle = on ? '#62E29F' : dim ? 'rgba(255,255,255,.45)' : '#fff'
+        ctx.fillStyle = on ? '#FFD23F' : dim ? 'rgba(255,210,63,.45)' : '#FFD23F'
         ctx.strokeStyle = 'rgba(4,14,8,.6)'; ctx.lineWidth = 1.2
         ctx.beginPath(); ctx.moveTo(bp.x, bp.y - d); ctx.lineTo(bp.x + d, bp.y); ctx.lineTo(bp.x, bp.y + d); ctx.lineTo(bp.x - d, bp.y); ctx.closePath(); ctx.fill(); ctx.stroke()
       }
@@ -330,7 +330,7 @@ function draw(ctx, W, H, P, t, S) {
         ctx.font = `${Math.round(Math.max(13, k * 1.2))}px ${LABEL}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
         const w = ctx.measureText(word).width + 12, hh = Math.max(18, k * 1.6)
         const lx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, e.x + ux * k * 1.6)), ly = Math.max(hh, e.y + uy * k * 1.6 - hh * 0.9)
-        ctx.fillStyle = '#62E29F'; ctx.beginPath(); ctx.roundRect(lx - w / 2, ly - hh / 2, w, hh, 4); ctx.fill()
+        ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.roundRect(lx - w / 2, ly - hh / 2, w, hh, 4); ctx.fill()
         ctx.fillStyle = '#04130a'; ctx.fillText(word, lx, ly + 1)
       }
     }

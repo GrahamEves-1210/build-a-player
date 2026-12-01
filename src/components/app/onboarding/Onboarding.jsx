@@ -46,7 +46,7 @@ const BEATS = [
   { id: 'draft', bg: 'DRAFT', eyebrow: 'STEP 2 · THE DRAFT', lines: [['TAKE', 'THE'], [{ t: 'BEST', a: 1 }, { t: 'TRAIT', a: 1 }]],
     body: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
   { id: 'play', bg: 'PLAY', eyebrow: 'STEP 3 · THE SEASON', lines: [['PLAY', 'IT'], [{ t: 'OUT', a: 1 }]],
-    body: 'The ratings play the games. Win the title, or go back and build a better one.' },
+    body: 'Sim a full season with your build. Win the title, or go back and build a better one.' },
   { id: 'sport', bg: 'SPORT', eyebrow: 'LAST STEP', lines: [['PICK', 'A'], [{ t: 'SPORT', a: 1 }]],
     body: 'Each sport has its own rosters, modes and leaderboards. Switch any time from Home.' },
 ]
