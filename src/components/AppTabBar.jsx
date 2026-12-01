@@ -125,12 +125,16 @@ export default function AppTabBar() {
     return () => clearTimeout(t)
   }, [state.page, playedBefore])
   const activeRef = useRef('play')   // the lit tab, for the nav listener (set every render)
+  // the tab just tapped, lit at once until its page arrives (owner 11-30: leaving Shop for Ranks lit HOME for a
+  // moment in between, the screen closing before the page came, and the highlight flicked back and forth)
+  const [pendingTab, setPendingTab] = useState(null)
+  useEffect(() => { if (!pendingTab) return undefined; const t = setTimeout(() => setPendingTab(null), 1500); return () => clearTimeout(t) }, [pendingTab])
   const slideTo = to => slideIn(DOCK_TABS.has(to) || to === 'profile' || to === 'play' || to === 'home'
     ? Math.sign((TAB_ORDER[to === 'home' ? 'play' : to] ?? 2) - (TAB_ORDER[activeRef.current] ?? 2))
     : 1)
 
   useEffect(() => {
-    const onPage = e => { setState(e.detail); setScreen(null) }
+    const onPage = e => { setState(e.detail); setScreen(null); setPendingTab(null) }
     const onAuth = () => { setMenuOpen(false); setAuthOpen(true) }
     const onMenu = () => setMenuOpen(true)
     const onNav = e => {
@@ -171,12 +175,12 @@ export default function AppTabBar() {
 
   if (!IS_APP && !APP_LOOK) return null
   const hidden = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
-  const active = screen ?? (state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
+  const active = screen ?? pendingTab ?? (state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
   // Home itself, with nothing over it: only then does the Home button sit dimmed
   const atHome = state.page === 'splash' && !screen && !menuOpen && !authOpen && !player
   activeRef.current = active
   // in a live game every tab is a way out: it asks first (lib/liveLock.js)
-  const go = to => () => guardLeave(() => { setMenuOpen(false); setScreen(null); slideTo(to); nav(to) })
+  const go = to => () => guardLeave(() => { setMenuOpen(false); setPendingTab(to === 'home' ? 'play' : to); setScreen(null); slideTo(to); nav(to) })
   // a tab for the screen that's already open does nothing (it used to close it and
   // drop you on whatever page was underneath, often the profile)
   const open = which => () => { if (screen === which) return; guardLeave(() => { setMenuOpen(false); slideTo(which); setScreen(which) }) }
