@@ -241,16 +241,16 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
               {/* website: the dock isn't on the game pages, so Home lives here too (Sign in and
                   BAP Pro are on Home's player card and the profile, not here: too many buttons) */}
               {!IS_APP && <Row tone="mint" Icon={IconHome} title="Home" onClick={go(() => nav('home'))} />}
-              <Row tone="mint" Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
+              <Row tone="sky" Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
               {/* Depth Chart left Home for Final Drive (owner 11-30): the app has no website footer, so it's here */}
-              {sport === 'nfl' && <Row tone="mint" Icon={IconClipboard} title="Depth Chart" end="MINI GAME" onClick={go(() => nav('depth-chart'))} />}
-              <Row tone="mint" Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
+              {sport === 'nfl' && <Row tone="red" Icon={IconClipboard} title="Depth Chart" end="MINI GAME" onClick={go(() => nav('depth-chart'))} />}
+              <Row tone="violet" Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
               {(isPro() || sellsHere()) && <Row tone="gold" Icon={IconCrown} title="BAP Pro" end={isPro() ? 'ACTIVE' : '+50% COINS'} onClick={() => setView('pro')} />}
             </div>
             <SectionHead small>Community</SectionHead>
             <div className="bap-list ag-mlist">
-              <Row tone="purple" Icon={IconFlame} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
-              <Row tone="purple" Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
+              <Row tone="orange" Icon={IconFlame} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
+              <Row tone="pink" Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
               <Row tone="ink" Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
               <Row tone="discord" Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
             </div>

@@ -286,6 +286,12 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 .ag-mrow--purple .ag-mrow-ico { color: #a855f7; }
 .ag-mrow--discord .ag-mrow-ico { color: #7984ff; }
 .ag-mrow--ink .ag-mrow-ico { color: #e9ecef; }
+/* (owner 11-30: each row its own colour, so no two icons read alike) */
+.ag-mrow--sky .ag-mrow-ico { color: #38bdf8; }
+.ag-mrow--red .ag-mrow-ico { color: #f87171; }
+.ag-mrow--violet .ag-mrow-ico { color: #a78bfa; }
+.ag-mrow--orange .ag-mrow-ico { color: #fb923c; }
+.ag-mrow--pink .ag-mrow-ico { color: #f472b6; }
 
 .ag-round-btn:not(:disabled):active { transform: scale(.96); }
 .ag-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
