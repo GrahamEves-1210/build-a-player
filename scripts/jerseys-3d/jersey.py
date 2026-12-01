@@ -24,18 +24,18 @@ os.makedirs(OUT, exist_ok=True)
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
 CUTS = {
     'tee': dict(
-        body='M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21C119 40 111 46 100 46C89 46 81 40 79 21Z',
-        back='M79 21Q100 11 121 21C119 40 111 46 100 46C89 46 81 40 79 21Z',
-        collar='M78 20C80 42 89 47.5 100 47.5C111 47.5 120 42 122 20', collarW=5.6, backCollar='M80 20Q100 12 120 20',
+        body='M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21L106 41Q100 49 94 41Z',
+        back='M79 21Q100 11 121 21L106 41Q100 49 94 41Z',
+        collar='M78 20L94.1 42Q100 50 105.9 42L122 20', collarW=5.6, backCollar='M80 20Q100 12 120 20',
         seams=['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89', 'M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
         yoke='M58 30Q100 50 142 30',
         cuffs=[((9, 95), (41, 105)), ((159, 105), (191, 95))],
         hem='M50 187C80 193 120 193 150 187',
         pads=[(66, 44, 30, 7.0), (134, 44, 30, 7.0)], depth=0.6, arms=[]),
     'tankv': dict(
-        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14C116 37 109 47 100 47C91 47 84 37 82 14Z',
-        back='M82 14Q100 6 118 14C116 37 109 47 100 47C91 47 84 37 82 14Z',
-        collar='M81 13C83 39 91 48.5 100 48.5C109 48.5 117 39 119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
+        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14L104.7 42Q100 52 95.3 42Z',
+        back='M82 14Q100 6 118 14L104.7 42Q100 52 95.3 42Z',
+        collar='M81 13L95.3 43Q100 53 104.7 43L119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
         seams=['M56 105L58 188', 'M144 105L142 188'], yoke=None, cuffs=[],
         hem='M46 186Q100 194 154 186',
         pads=[(74, 34, 16, 2.0), (126, 34, 16, 2.0)], depth=0.5,
@@ -327,10 +327,10 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
         p.inputs['Specular IOR Level'].default_value = 0.0
     else:
         p.inputs['Base Color'].default_value = (0, 0, 0, 1)
-        p.inputs['Roughness'].default_value = 0.58
-        p.inputs['Specular IOR Level'].default_value = 0.3
-        p.inputs['Sheen Weight'].default_value = 0.45
-        p.inputs['Sheen Roughness'].default_value = 0.5
+        p.inputs['Roughness'].default_value = 0.44
+        p.inputs['Specular IOR Level'].default_value = 0.42
+        p.inputs['Sheen Weight'].default_value = 0.35
+        p.inputs['Sheen Roughness'].default_value = 0.42
     return m
 
 # ── scene ───────────────────────────────────────────────────────────────────────────────────────────────────────
