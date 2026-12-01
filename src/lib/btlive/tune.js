@@ -198,7 +198,7 @@ export const T = {
   contestRangeL: 6.5, contestNearL: 3.3,   // ...at a layup or a dunk (bodies touch at 3.1: a man on him is all the way in it)
   contestCurve: 1.3,                 // in between it bends (1 = a straight line)
   contestStand: 0.52,                // feet on the floor, no hand up
-  contestJump: 0.96, contestJumpBnc: 0.2,    // a hand up (BLOCK: he goes up at it): this + Bounce (an 80 about 1.1)
+  contestJump: 1.15, contestJumpBnc: 0.25,   // (owner 12-01: a hand up in his face hits the meter harder)    // a hand up (BLOCK: he goes up at it): this + Bounce (an 80 about 1.1)
   contestSet: 0.75,                  // ...set in front of a layup, not moving: walls up, but he can be finished on
   lateShare: 0.6,                    // a man who closes out after the shot went up gets this much less of his contest at most
   lateShareL: 0.25,                  // ...on a layup or a dunk (it goes up slower, and he flies at it)
@@ -210,8 +210,8 @@ export const T = {
   contestRate: 0.34, contestRateDef: 0.50, contestRateIq: 0.20,   // x (0.30 + 0.5 * his defense + 0.2 * his IQ): Perimeter D on jumpers, Interior D in the paint and at the rim
   contestSize: 0.30,                 // x (1 + this * (his Size n - the shooter's Size n)): shoot over small men, not over big ones
   contestSecond: 0.28,               // a second man in it adds this share of his own contest (help at the rim, two on the king)
-  contestMaxJ: 0.88,                 // a perfect contest takes this share off a jumper
-  jsThrough: 0.33,                   // Jump Shot 11 shoots over this share of a jumper's contest (Jump Shot 1 none of it)
+  contestMaxJ: 0.93,                 // a perfect contest takes this share off a jumper
+  jsThrough: 0.25,                   // Jump Shot 11 shoots over this share of a jumper's contest (Jump Shot 1 none of it)
   contestMaxL: 0.86,                 // ...off a layup
   contestMaxD: 0.55,                 // ...off a dunk...
   dunkThrough: 0.35,                 // ...less this share at Bounce 11
@@ -298,10 +298,10 @@ export const T = {
   // the legs for it (the owner, 11-25: "slight stamina when dribbling ... so you can't spam them"): 1 full. The owner,
   // 11-26: "drains too quick and should recover each possession": a third and more off every cost (3-4 moves strung
   // together before he's low), and every new possession everyone starts full (sim.js endPossession, stop)
-  staMove: 0.125, staChain: 0.075,      // a move costs this, one chained straight off the last this much more...
-  staSpin: 0.065,                     // ...a spin rolled out of a move this
-  staBack: 0.13,                     // back this much a second once he's off his moves (empty to full in about 8 s; owner 11-26: it came back too fast)
-  staFloor: 0.55,                    // at empty a move has this share of its burst and of its chance to freeze his man
+  staMove: 0.17, staChain: 0.12,   // (owner 12-01: harsher, spin spam had no cost)      // a move costs this, one chained straight off the last this much more...
+  staSpin: 0.14,                     // ...a spin rolled out of a move this
+  staBack: 0.10,                     // back this much a second once he's off his moves (empty to full in about 8 s; owner 11-26: it came back too fast)
+  staFloor: 0.4,                    // at empty a move has this share of its burst and of its chance to freeze his man
   staLoose: 0.8,                     // ...and a swipe at the ball in it has up to this much more chance
   ankleBase: 0.02,                   // of the frozen ones, this share (x Handles and the lean) sit down: the ankle-breaker
   ankleDown: 1.25,                   // on the floor this long
@@ -429,7 +429,7 @@ export const T = {
 export const MOVES = {
   cross: { n: 1, time: 0.30, speed: 1.75, swap: true, boost: true },
   hesi: { n: 2, time: 0.38, speed: 1.9, stall: 0.12, stallSpeed: 0.2, boost: true },
-  back: { n: 3, time: 0.28, speed: 1.45, set: 0.2 },
+  back: { n: 3, time: 0.28, speed: 1.3, set: 0.2 },   // (owner 12-01: a step-back covers a little less ground)
   btb: { n: 4, time: 0.32, speed: 1.65, swap: true, steal: 0.6 },
   spin: { n: 5, time: 0.36, speed: 1.65 },
   inout: { n: 6, time: 0.34, speed: 1.75, stall: 0.11, stallSpeed: 0.4, fake: true, boost: true },
