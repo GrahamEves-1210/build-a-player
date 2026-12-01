@@ -131,7 +131,7 @@ export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 6
 // (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
 // (PrizePicks' way, owner 12-01: a small straight line of plain letters just under the collar, a gap, then the number)
 // (a tank's, owner 12-01: the NBA's own way, the city big across the chest and arched over the number)
-export const CHEST3 = { tee: [100, 70, 10, 64, 0, 3], tank: [100, 59, 13, 76, 95, 6], soc: [100, 64, 9.35, 58, 0, 3] }   // (lower and bigger, the number a touch higher, owner 12-01)
+export const CHEST3 = { tee: [100, 70, 10, 64, 0, 3], tank: [100, 59, 13, 76, 95, 6], soc: [100, 65, 11.7, 70, 0, 4] }   // (lower and bigger, the number a touch higher, owner 12-01)
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
@@ -235,10 +235,10 @@ function shirtPattern(pat) {
 // ('soc'). 200 × 200, the shadow included.
 const TEE = {
   // (owner 12-01: the sleeves a little bigger, still set over the pads)
-  body: 'M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
-  sleeves: ['M43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C49 69 52 48 59 29Z', 'M157 33C171 39 180 50 186 65L194 100C183 106 171 110 160 111L151 92C151 69 148 48 141 29Z'],
+  body: 'M76 21C68 23 56 27 43 33C29 39 20 50 14 65L4 108C16 114 28 118 40 119L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 119C172 118 184 114 196 108L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
+  sleeves: ['M43 33C29 39 20 50 14 65L4 108C16 114 28 118 40 119L49 92C49 69 52 48 59 29Z', 'M157 33C171 39 180 50 186 65L196 108C184 114 172 118 160 119L151 92C151 69 148 48 141 29Z'],
   seams: ['M59 29C52 48 49 69 49 92', 'M141 29C148 48 151 69 151 92'],
-  cuffs: [[[6, 100], [40, 111]], [[160, 111], [194, 100]]],
+  cuffs: [[[4, 108], [40, 119]], [[160, 119], [196, 108]]],
   panels: ['M49 92C50 123 50 160 50 187L63 189C63 160 62 126 59 96Z', 'M151 92C150 123 150 160 150 187L137 189C137 160 138 126 141 96Z'],
   panelSeams: ['M59 96C62 126 63 160 63 189', 'M141 96C138 126 137 160 137 189'],
   yoke: 'M58 30Q100 50 142 30',
@@ -469,7 +469,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   // (part: 'city' the wordmark alone, 'num' the number alone, else both)
   const num = (small, cls = '', part) => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small || part === 'num' ? '' : chestOn(kit, cut, { fill: kit.num, line: null, stem: 2.1 }, CHEST3[cut])) + (!n || part === 'city' ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
-      lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
+      lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 1.5 : 1.5, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
     mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:40px),(max-height:40px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
     `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><clipPath id="${u}nk"><path d="${bodyD}"/><path d="${backD}"/></clipPath><clipPath id="${u}bk"><path d="${backD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,

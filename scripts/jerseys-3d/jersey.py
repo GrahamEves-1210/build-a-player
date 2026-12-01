@@ -61,7 +61,7 @@ TANK_NECK, TANK_ARM = 3.0, 3.0
 SOC_FOLDS = [('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
-        body='M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
+        body='M76 21C68 23 56 27 43 33C29 39 20 50 14 65L4 108C16 114 28 118 40 119L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 119C172 118 184 114 196 108L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
         # (the back of the neck one even arc from neck point to neck point, its ends at the front band's outer corners,
         # the back band laid along it 2.8 in, and the front band reaching up to it: owner 12-01, "make sure the back of
         # neck part of jersey matches the right curvature". lib/jerseyArt.js TEE back3 / backTop3 / collar3)
@@ -71,7 +71,7 @@ CUTS = {
         seams=['M59 29C52 48 49 69 49 92', 'M141 29C148 48 151 69 151 92'],
         panelSeams=['M59 96C62 126 63 160 63 189', 'M141 96C138 126 137 160 137 189'],
         yoke='M58 30Q100 50 142 30',
-        cuffs=[((6, 100), (40, 111)), ((160, 111), (194, 100))],
+        cuffs=[((4, 108), (40, 119)), ((160, 119), (196, 108))],
         hem='M50 187C80 193 120 193 150 187',
         pads=[(66, 44, 30, 3.0), (134, 44, 30, 3.0)], depth=DEPTH, arms=[], trunk=(49, 151),
         # the shoulder pads under the cloth: a broad cap over each shoulder with a firm front edge the cloth drapes off
