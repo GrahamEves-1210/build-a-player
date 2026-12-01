@@ -8763,4 +8763,4 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 }
 
 /* the spin screens' Physical / Mental / Skill buttons hidden: every trait card shows (owner 11-30) */
-.category-pills--none > .cat-pill { display: none !important; }
+.category-pills--none > .cat-pill { visibility: hidden !important; pointer-events: none !important; }   /* (they keep their room: the gap stays where they were) */
