@@ -641,7 +641,7 @@ export default function CBBMode({ user, onHome, onCareer }) {
           onAgain={() => { setPickEra(era); setPhase('pick'); window.scrollTo(0, 0) }}
           onDraft={canDeclare(cls) ? () => setDrafting(true) : null}
           onReturn={canReturn ? () => openOff('return') : null}
-          nextNote={canReturn ? (canDeclare(cls) ? null : `${CLASS_NAME[classAt(cls0, history.length + 1)]} year is next. He can enter the NBA Draft after any season.`) : 'Out of eligibility: the NBA Draft is next.'}
+          nextNote={canReturn ? (canDeclare(cls) ? null : `${CLASS_NAME[classAt(cls0, history.length + 1)]} year is next. Draft-eligible after any season.`) : 'Out of eligibility: the NBA Draft is next.'}
           onTransfer={canReturn ? () => openOff('transfer') : null}
           onHome={close} />
         {drafting && (

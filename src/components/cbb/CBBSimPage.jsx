@@ -517,7 +517,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
   const tone = v.champs || c.nit?.won ? 'champ' : c.ncaa?.seed || c.nit ? 'out' : 'miss'
   const ways = endActions ? [] : [
     onDraft && { key: 'draft', label: 'Enter the NBA Draft', onClick: () => { sfx('tap'); onDraft() }, main: true },
-    onReturn && { key: 'return', label: `Return to ${school}`, onClick: () => { sfx('tap'); onReturn() }, main: !onDraft },
+    onReturn && { key: 'return', label: 'Return', sub: school, onClick: () => { sfx('tap'); onReturn() }, main: !onDraft },
     onTransfer && { key: 'transfer', label: 'Transfer', onClick: () => { sfx('tap'); onTransfer() } },
     { key: 'again', label: 'New build', onClick: () => { sfx('tap'); onAgain?.() }, main: !onDraft && !onReturn },
   ].filter(Boolean)
