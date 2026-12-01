@@ -453,7 +453,7 @@ function Model({ c, devPick }) {
     return (
       <div className={`cr-trait${canUp ? ' can-up' : ''}`} onClick={canUp ? () => devPick(t) : () => tellWhy(t)} role="button">
         <TraitFace c={c} ch={ch} />
-        <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><span className="cr-trait-sub"><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span></span>
+        <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span>
         <span className="cr-trait-gc"><span className="cr-trait-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}</span>{price && <span className="cr-trait-cost">{cost} PTS</span>}</span>
       </div>
     )
@@ -464,10 +464,7 @@ function Model({ c, devPick }) {
         <Silhouette build={shown} types={c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} {...(c.sport === 'bucket' ? { headUrl: careerFaceUrl(c) } : {})} modelOnly />
         <span className="cr-model-ovr"><b>{c.ovr}</b><small>OVR</small></span>
       </div>
-      {/* the model's column partner: the points to spend, the traits, body work and the why, one column with one gap */}
-      <div className="cr-pl-col">
-      {devPick && <div className="cr-devnote"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: tap a trait to raise it. Grades above A cost more.</span></div>}
-      <div className="cr-traits is-list">
+      <div className={`cr-traits${c.types.length % 2 ? ' is-list' : ''}`}>
         {devPick && (() => {
           const n = ladderNote(c)
           return n && <p className={`cr-train-note${n.last ? ' is-last' : ''}`}>{n.text}</p>
@@ -481,14 +478,13 @@ function Model({ c, devPick }) {
           <div className="cr-traits is-list cr-body">
             <div className={`cr-trait${can ? ' can-up' : ''}`} onClick={can ? () => devPick('__body') : () => tellWhy('__body')} role="button">
               <span className="cr-trait-av" aria-hidden="true"><IconShield size={16} /></span>
-              <span className="cr-trait-txt"><b>DURABILITY</b><span className="cr-trait-sub"><small>Body work: fewer injuries, a longer career{c.bodyWork ? ` +${c.bodyWork}` : ''}</small>{maxed && <em className="cr-trait-max">MAXED</em>}</span></span>
+              <span className="cr-trait-txt"><b>DURABILITY</b><small>Body work: fewer injuries, a longer career{c.bodyWork ? ` +${c.bodyWork}` : ''}</small>{maxed && <em className="cr-trait-max">MAXED</em>}</span>
               <span className="cr-trait-gc"><span className="cr-trait-g" style={{ background: gradeColor((c.durability ?? 5) * 1.1) }}>{gradeOf((c.durability ?? 5) * 1.1)}</span>{can && cost > 1 && <span className="cr-trait-cost">{cost} PTS</span>}</span>
             </div>
           </div>
         )
       })()}
       {why && <p key={why.k} className="cr-why" role="status">{why.text}</p>}
-      </div>
     </div>
   )
 }
@@ -1062,13 +1058,14 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
     : press ? <PressCard c={c} q={press} onAnswer={(k, a) => { setCareer(answerPress(c, k)); sfx(!a ? 'tap' : a.tone === 'brash' ? 'deny' : a.tone === 'bold' ? 'tap' : 'claim'); haptic('light') }} />
     : move ? <SpotMove c={c} m={move} onAnswer={yes => { setCareer(answerSpotMove(c, yes)); sfx(yes ? 'claim' : 'tap'); haptic(yes ? 'success' : 'light') }} />
     : <>{said && <div className="cr-howto cr-press-said ag-pop"><span className="ag-eyebrow">{said.tag}</span><p>"{said.t}" {said.line}</p></div>}<button className="ag-btn ag-btn--gold tk-intro-go" onClick={begin}>START THE SEASON <IconArrow size={16} /></button></>
-  // every sport's hub leads with the season: the tabs and the primary action first (START THE SEASON, ADVANCE WEEK
-  // above the fold on a phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab (soccer
-  // first; football and basketball too since design wave 2: ADVANCE sat about 1,600px down a phone)
-  const lead = true
+  // soccer's hub leads with the season: the tabs and the primary action first (START THE SEASON above the fold on a
+  // phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab. Football and basketball keep
+  // the original order (owner 11-30: back from design wave 2): the legacy, the model and the traits, key moments, then the tabs
+  const lead = !!S.isSoccer
   const canSpend = c.phase !== 'season' && c.dev.points > 0
   const model = <>
     <Model c={c} devPick={canSpend ? t => { setCareer(t === '__body' ? bodyWork(c) : spendDev(c, t)); sfx('claim'); haptic('success') } : null} />
+    {canSpend && <div className="cr-devnote"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: tap a trait to raise it. Grades above A cost more.</span></div>}
   </>
 
   return (
@@ -1105,14 +1102,18 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           <GamesSwitch c={c} setCareer={setCareer} />
         </>}
         {canChangeNumber(c) && numberClash(c) && <NumberClash c={c} setCareer={setCareer} />}
-        {/* the screen's sections: the sliding pill (owner 11-30: back from wave 2's word tabs), Home's flat seg */}
-        <div className="ag-seg cr-tabs" role="tablist">
-          <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['season', 'player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
-          {[['season', c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'], ['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={`${tab === id ? 'is-on' : ''}${id === 'season' ? ' cr-tab-season' : ''}`} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
-          ))}
+        {/* the screen's sections: SEASON is its own key, set apart from the other three (owner 11-30: "season button
+            different, just the button"); PLAYER, TEAM and CAREER stay the sliding-pill tab row */}
+        <div className="cr-tabbar" role="tablist">
+          <button role="tab" aria-selected={tab === 'season'} className={`cr-tab-season${tab === 'season' ? ' is-on' : ''}`} onClick={() => { setTab('season'); sfx('tap') }}>{c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'}</button>
+          <div className={`ag-seg cr-tabs${tab === 'season' ? ' is-off' : ''}`} role="presentation">
+            <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
+            {[['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
+            ))}
+          </div>
         </div>
-        {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { setTab('player'); sfx('tap') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on his traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
+        {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { setTab('player'); sfx('tap') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
 
         {tab === 'season' && c.phase === 'preseason' && (
           <section className="ag-card cr-sec ag-pop">

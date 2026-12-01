@@ -3684,14 +3684,14 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .cr-model-ovr { position: absolute; left: 12px; bottom: 10px; display: flex; align-items: baseline; gap: 5px; }
 .cr-model-ovr b { font-family: var(--ag-display); font-weight: 400; font-size: 52px; line-height: .9; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
 .cr-model-ovr small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 3px; color: var(--ag-muted); }
-/* the traits: one list, rows split by hairlines (the build screen's report card), never a card a trait (design wave 2) */
-.cr-traits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
-.cr-trait { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 0; border-top: 1px solid var(--bap-hair); border-radius: 0; background: none; min-width: 0; }
+/* the traits: the original grid (owner 11-30: back from wave 2's one list): a card a trait, two across on a phone (one
+   list when the count is odd), each card flat on the system (slate, a hairline, the small corner) */
+.cr-traits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cr-trait { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 54px; padding: 7px 9px; border: 0; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); min-width: 0; }
 /* one that can go up: a gold edge, still (its endless glow is retired: design wave 2) */
-.cr-traits > .cr-trait:first-child, .cr-traits > .cr-train-note + .cr-trait { border-top: 0; }
-.cr-trait.can-up { cursor: pointer; box-shadow: inset 3px 0 0 var(--bap-gold); background: color-mix(in srgb, var(--bap-gold) 7%, transparent); }
+.cr-trait.can-up { cursor: pointer; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 55%, transparent); background: color-mix(in srgb, var(--bap-gold) 7%, var(--bap-s1)); }
 .cr-trait.can-up:active { background: var(--bap-s3); }
-.cr-trait-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--bap-s3); box-shadow: inset 0 0 0 1px var(--bap-hair); flex: none; display: grid; place-items: center; }
+.cr-trait-av { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: var(--bap-s3); box-shadow: inset 0 0 0 1px var(--bap-hair); flex: none; display: grid; place-items: center; }
 .cr-trait-init { font-family: var(--bap-display); font-size: 14px; line-height: 1; letter-spacing: .5px; color: var(--bap-text-2); }
 .cr-trait-av img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .cr-trait-txt { display: flex; flex-direction: column; min-width: 0; }
@@ -3707,12 +3707,15 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .cr-legacy-top b { font-family: var(--ag-display); font-size: 26px; font-weight: 400; line-height: 1; }
 .cr-legacy-bar { height: 6px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }   /* (the system's meter) */
 .cr-legacy-bar span { display: block; height: 100%; border-radius: 0; background: var(--bap-gold); transition: width .5s ease; }
-.cr-legacy-foot { display: flex; justify-content: space-between; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-muted); }
+.cr-legacy-foot { display: flex; justify-content: space-between; gap: 14px; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-muted); }
+.cr-legacy-foot > :last-child:not(:first-child) { text-align: right; }
 .cr-why { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; line-height: 1.35; color: #e6ecea; background: rgba(255,255,255,.06); border: 1px solid var(--ag-line-hi); }
 .cr-devnote { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--bap-r-1); font-family: var(--ag-body); font-size: 13px; color: #f5dc8a; background: rgba(245,220,138,.08); border: 1px solid rgba(245,220,138,.3); }
-/* the hub's sections: the system's tabs (.bap-tabs), four across, right under the header (design wave 2) */
-.cr-tabs { position: relative; isolation: isolate; height: 46px; }
-.cr-tabs-pill { inset: 0 auto 0 0 !important; width: 25%; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .22s cubic-bezier(.3, .8, .3, 1); }
+/* the hub's sections: SEASON its own key (.cr-tab-season, below), then PLAYER, TEAM and CAREER as the sliding pill */
+.cr-tabbar { display: flex; gap: 8px; }
+.cr-tabs { position: relative; isolation: isolate; height: 46px; flex: 1 1 0; min-width: 0; }
+.cr-tabs.is-off > .cr-tabs-pill { opacity: 0; transition: none; }
+.cr-tabs-pill { inset: 0 auto 0 0 !important; width: calc(100% / 3); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .22s cubic-bezier(.3, .8, .3, 1); }
 html.bap-reduce-motion .cr-tabs-pill { transition: none; }
 @media (prefers-reduced-motion: reduce) { .cr-tabs-pill { transition: none; } }
 .cr-tabs > button { min-width: 0; font-size: 16px; letter-spacing: 1.6px; }
@@ -4482,7 +4485,7 @@ html.is-android .ag-glass { background: color-mix(in srgb, var(--ag-panel) 70%, 
 html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 /* Career, basketball: the model keeps the build screen's sizing (so the jersey and
    the face stay on the figure); on narrow screens the whole stack shrinks together */
-.cr-model--bucket { height: 340px; } .cr-model--bucket .sil-wrap { transform: scale(.76); transform-origin: 50% 36%; }
+@media (max-width: 899px) { .cr-model--bucket { height: 340px; } .cr-model--bucket .sil-wrap { transform: scale(.76); transform-origin: 50% 36%; } }
 
 /* Combine: QB accuracy, throwing to receivers on routes (positions in cqw of the field) */
 
@@ -7431,8 +7434,7 @@ html.app-art:not(#_):not(#_) .qb-reveal-hero img:is([data-art-bare], [data-art-d
 html.app-art:not(#_):not(#_):not(#_) .qb-reveal-hero:has(img[data-art-duo]) { margin: 2px 0 -4px !important; }
 /* rows: upright, one size down the list, centred in the row and inside it */
 html.app-art:not(#_):not(#_) .simp-attr-row .qb-avatar:has(img:is([data-art-bare], [data-art-duo])) { width: 44px !important; height: 44px !important; margin: 0 !important; transform: none !important; align-self: center; }
-html.app-art:not(#_):not(#_) .cr-pl-col .cr-trait-av:has(img[data-art-bare]) { width: 40px; height: 40px; }
-html.app-art:not(#_):not(#_) .cr-trait-av:has(img[data-art-bare]) { width: 36px; height: 36px; margin: 0; transform: none; align-self: center; }
+html.app-art:not(#_):not(#_) .cr-trait-av:has(img[data-art-bare]) { width: 34px; height: 34px; margin: 0; transform: none; align-self: center; }
 html.app-art:not(#_) :is(.simp-attr-row, .cr-trait) img[data-art-bare] { filter: none; }
 /* Home's pool cards: three kits fanned, the middle one forward, hung off the card's foot */
 html.app-art:not(#_) .ag-mode-faces:has(img[data-art-bare]) { align-items: flex-end; gap: 0; bottom: -10px; }
@@ -8425,10 +8427,6 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
   .ag-home .ag-promos::before { left: var(--bap-gut) !important; right: var(--bap-gut) !important; }
 }
 
-/* Career: the SEASON tab is the main one, so it's set apart (owner 11-30): the sport's accent in its name while another
-   tab is open; lit like the others when it's on */
-.cr-tabs > button.cr-tab-season { border-radius: 9px; box-shadow: inset 0 0 0 2px var(--ag-accent); }
-.cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--ag-accent); background: color-mix(in srgb, var(--ag-accent) 12%, transparent); }
 
 /* Profile's sport switch (owner 11-30: remade): the sliding pill like Career's tabs, one key a sport */
 .prf-sw { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); position: relative; isolation: isolate; margin: 0 0 14px; }
@@ -8653,34 +8651,33 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-goal { border-radius: var(--bap-r-1); background: var(--bap-fill); border: 1px solid var(--bap-hair); }
 /* the development note on the season tab: a row that sends him to PLAYER */
 .cr-devnote { color: var(--bap-gold); background: color-mix(in srgb, var(--bap-gold) 8%, transparent); border: 0; box-shadow: inset 3px 0 0 var(--bap-gold); }
-.cr-train-note { margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--bap-hair); }
+.cr-train-note { border: 0; box-shadow: inset 3px 0 0 var(--bap-accent); }
 /* the model on the PLAYER tab: a flat stage */
 .cr-model-ovr b { text-shadow: none; }
-/* the PLAYER tab's grid (owner 11-30: the model card and the trait cards line up): one column system for the model
-   and its column partner (.cr-pl-col: the points, the traits, body work, the why). A phone stacks them on the page's
-   gutter with the system's 8px gap; from 900px the model sits left and the attributes right, top and bottom edges
-   shared. Every trait row is the same height: the face, the trait over his player and its tag on one line, the grade
-   a fixed badge with its price under it, so faces, labels and grades each read down one column */
-.cr-model-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--bap-gap, 8px); align-items: start; }
-.cr-pl-col { display: flex; flex-direction: column; gap: var(--bap-gap, 8px); min-width: 0; }
-.cr-pl-col > .cr-traits { grid-template-columns: minmax(0, 1fr); }
-.cr-pl-col .cr-trait { grid-template-columns: 40px minmax(0, 1fr) 48px; column-gap: 12px; min-height: 64px; padding: 8px 12px 8px 14px; }
-.cr-pl-col .cr-trait-av { width: 40px; height: 40px; align-self: center; }
-.cr-pl-col .cr-trait-init { font-size: 15px; }
-.cr-pl-col .cr-trait-txt { justify-content: center; gap: 3px; }
-.cr-pl-col .cr-trait-txt b { font-family: var(--bap-label); font-size: 15px; line-height: 1.1; letter-spacing: 1.4px; white-space: normal; overflow: visible; }
-.cr-trait-sub { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cr-trait-sub small { flex: 0 1 auto; min-width: 0; font-family: var(--bap-body); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--bap-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-trait-sub > .cr-trait-win, .cr-trait-sub > .cr-trait-max { flex: none; align-self: center; margin: 0; padding: 0 5px; border-radius: var(--bap-r-chip, 2px); line-height: 18px; white-space: nowrap; }
-.cr-body .cr-trait-sub small { white-space: normal; line-height: 1.2; }
-.cr-pl-col .cr-body .cr-trait { padding-block: 6px; }
+/* the model and the traits keep the original layout (owner 11-30: back from wave 2's PLAYER grid): stacked on a
+   phone; from 900px the model at 300px beside the traits, as tall as they run */
+@media (min-width: 900px) {
+  .cr-model-wrap { grid-template-columns: 300px minmax(0, 1fr); }
+  .cr-model-wrap > .cr-model { height: auto; min-height: 360px; }
+  .cr-model-wrap .cr-traits { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; }
+  .cr-model-wrap .cr-traits.is-list { grid-template-columns: minmax(0, 1fr); }
+  .cr-model-wrap .cr-traits.cr-body { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .cr-model-wrap > .cr-why { grid-column: 1 / -1; }
+}
+/* a trait card: the face, the trait over its player, the grade a fixed badge with its price under it; a tag (SPECIALTY,
+   TRAIN TO AGE 26, DROPS THIS YEAR...) on its own line under them, out to the card's edge, so two cards fit across a
+   phone without the name squeezed to a few letters */
+.cr-trait { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "av b g" "av s g" ". t t"; column-gap: 8px; row-gap: 0; }
+.cr-trait > .cr-trait-av { grid-area: av; }
+.cr-trait > .cr-trait-txt { display: contents; }
+.cr-trait-txt > b { grid-area: b; align-self: end; font-size: 14px; line-height: 1.1; }
+.cr-trait-txt > small { grid-area: s; align-self: start; line-height: 1.35; }
+.cr-trait-txt > :is(.cr-trait-win, .cr-trait-max) { grid-area: t; justify-self: start; align-self: start; max-width: 100%; margin: 5px 0 0 !important; padding: 1px 5px 0; border-radius: var(--bap-r-chip, 2px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.cr-trait > .cr-trait-gc { grid-area: g; }
 .cr-trait-gc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.cr-pl-col .cr-trait-g { width: 40px; min-width: 0; height: 30px; padding: 0; font-size: 16px; }
+.cr-trait-gc > .cr-trait-g { min-width: 36px; padding: 0 6px; }
 .cr-trait-cost { font-family: var(--bap-label); font-size: 13px; line-height: 1; letter-spacing: 1px; color: var(--bap-gold); white-space: nowrap; }
-.cr-pl-col .cr-train-note { padding: 10px 14px; color: var(--bap-text-2); }
-.cr-pl-col .cr-devnote { min-height: 44px; padding: 8px 14px; line-height: 1.35; }
-.cr-pl-col .cr-devnote > svg { flex: none; }
-.cr-pl-col .cr-why { margin: 0; }
+.cr-body .cr-trait-txt > small { white-space: normal; }
 /* intro (the save list): the steps as one numbered list, not four cards */
 .cr-intro-hero { border: 0; background: var(--bap-s1); box-shadow: inset 3px 0 0 var(--bap-gold), inset 0 0 0 1px var(--bap-hair); }
 .cr-intro-kicker { color: var(--bap-gold); }
@@ -8741,9 +8738,10 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
   .ag-home .ag-promos::before { left: var(--bap-gut) !important; right: var(--bap-gut) !important; }
 }
 
-/* Career: the SEASON tab is the main one, so it's set apart (owner 11-30): the sport's accent in its name and a live
-   dot while another tab is open; lit like the others when it's on */
-.cr-tabs > button.cr-tab-season { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-.cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--bap-accent-ink); }
-.cr-tab-live { width: 7px; height: 7px; border-radius: 50%; background: var(--bap-accent); flex: none; }
-.cr-tabs > button.cr-tab-season.is-on .cr-tab-live { background: var(--bap-on-accent); }
+/* Career: the SEASON key (owner 11-30: "season button different, just the button"): its own key at the head of the
+   row, apart from the PLAYER / TEAM / CAREER tabs: an accent outline and accent name while another tab is open, the
+   solid accent key when it's on */
+.cr-tabbar > .cr-tab-season { flex: 0 0 auto; min-width: 116px; height: 46px; padding: 0 16px; border: 0; border-radius: var(--bap-r-1, 5px); background: color-mix(in srgb, var(--bap-accent) 10%, var(--bap-s1)); box-shadow: inset 0 0 0 2px var(--bap-accent); color: var(--bap-accent-ink); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.6px; line-height: 1; cursor: pointer; transition: background .12s ease-out, color .12s ease-out; }
+.cr-tabbar > .cr-tab-season.is-on { background: var(--bap-accent); box-shadow: none; color: var(--bap-on-accent); }
+.cr-tabbar > .cr-tab-season:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: color-mix(in srgb, var(--bap-accent) 18%, var(--bap-s1)); } }
