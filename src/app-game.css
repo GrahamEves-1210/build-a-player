@@ -8802,7 +8802,9 @@ html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
    and the dock scaled as one, so every piece keeps its proportions */
 @media (max-width: 600px) {
   .ag-home .ag-home-inner { zoom: .8; }
-  .ag-dock { zoom: .88; }
+  /* (owner 12-01: the position picker, CURRENT / ALL-TIME, PLAY and the dock at the live site's size: the page's
+     earlier .88, 1.1 inside the .8; the dock unscaled) */
+  .ag-home .ag-home-inner :is(.ag-positions, .ag-modes, .ag-start) { zoom: 1.1; }
 }
 
 /* under a screen that replaced another (AppTabBar: Daily ↔ Shop), the page's own dark, so the incoming screen's fade
