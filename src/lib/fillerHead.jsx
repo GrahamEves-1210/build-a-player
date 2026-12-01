@@ -9,6 +9,7 @@
 //   light 577x433: neck 236-343 at y 195-245, widens from y 250, its V's tip at y 349
 // and the figure (basketballsilhouetteheadless.png, 936x897): neck 445-500, the V's top at y 104 (440-504 wide),
 // its tip at (472, 151).
+import { useEffect, useState } from 'react'
 import { CLEAN } from './platform'
 
 export const FILLER = /\/generic(dark|light)\.webp$/
@@ -27,18 +28,125 @@ export const FIG_NECK = { x: 472, y: 104 }
 // legends without a photo included)
 export const fitsFiller = src => CLEAN && FILLER.test(String(src ?? ''))
 
+// ── The head in the player's skin, with a face (owner 12-01: "draw a face on the current black and white player heads
+// we already have and color the heads like the arms"). The art's skin is scaled channel by channel from its own tone
+// (FACE.ref) to the arms' colour, so its shading, hair and ears keep their light and dark; then a flat drawn face,
+// serious, in the figure's flat style: brows, eyes, the nose's shadow and nostrils, the lips closed. FACE: each art's
+// eye line, nose foot, mouth line and the gap between the eyes (art px), measured off the files (ears, hairline, jaw).
+const FACE = {
+  // (owner 12-01: "too far down, not spread vertically enough": the eyes up, the mouth where it was)
+  light: { ref: [232, 171, 124], cx: 289.5, eye: 152, gap: 26, nose: 190, mouth: 213 },
+  dark:  { ref: [133, 78, 40],   cx: 289.5, eye: 128, gap: 26, nose: 166, mouth: 189 },
+}
+const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
+const css = (r, k = 1, a = 1) => `rgba(${r.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`
+const cache = new Map()
+export function paintHead(src, kind, skin, look = 'face') {
+  const key = `${src}|${skin}|${look}`
+  if (cache.has(key)) return cache.get(key)
+  const p = new Promise(res => {
+    const img = new Image()
+    img.onload = () => {
+      try {
+        const F = FACE[kind], W = img.naturalWidth, H = img.naturalHeight
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H
+        const g = cv.getContext('2d'); g.drawImage(img, 0, 0)
+        // the colour the arms show on screen: their skin at 0.82 over the figure's dark arm art (about 26 grey) under
+        // the screen blend (BucketFigureOverlay), so the head matches the arm beside it (owner 12-01)
+        const t = rgbOf(skin).map(v => 26 + 0.736 * v), k = t.map((v, i) => v / F.ref[i])
+        const d = g.getImageData(0, 0, W, H), px = d.data
+        for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
+        g.putImageData(d, 0, 0)
+        if (look === 'soft' || look === 'planes') { sculpt(g, F, t, look); res(cv.toDataURL('image/png')); return }
+        // the face, abstract (owner 12-01: no eyes): a faint brow line, the shade under the nose, a short level mouth,
+        // in the skin's own darker tone
+        const { cx, eye, gap, nose, mouth } = F
+        g.lineCap = 'round'
+        for (const sd of [-1, 1]) {
+          const ex = cx + sd * gap
+          g.strokeStyle = css(t, 0.55, 0.8); g.lineWidth = 4.2
+          g.beginPath(); g.moveTo(ex - sd * 14, eye - 9); g.quadraticCurveTo(ex, eye - 13, ex + sd * 15, eye - 9.5); g.stroke()
+        }
+        g.strokeStyle = css(t, 0.5, 0.85); g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 4, nose + 1.5); g.quadraticCurveTo(cx, nose + 3.2, cx + 4, nose + 1.5); g.stroke()
+        // (a little more detail, owner 12-01: the wings either side curling in, a faint line down the bridge)
+        g.lineWidth = 2.6
+        g.beginPath(); g.moveTo(cx - 8, nose - 6); g.quadraticCurveTo(cx - 11, nose + 0.5, cx - 6, nose + 1.5); g.stroke()
+        g.beginPath(); g.moveTo(cx + 8, nose - 6); g.quadraticCurveTo(cx + 11, nose + 0.5, cx + 6, nose + 1.5); g.stroke()
+        g.strokeStyle = css(t, 0.62, 0.45); g.lineWidth = 2.2
+        g.beginPath(); g.moveTo(cx - 3, eye + 2); g.quadraticCurveTo(cx - 4.5, nose - 14, cx - 6.5, nose - 7); g.stroke()
+        // the mouth, simple again (owner 12-01): a short level line
+        g.strokeStyle = css(t, 0.5, 0.88); g.lineWidth = 3.4; g.lineCap = 'round'
+        g.beginPath(); g.moveTo(cx - 15, mouth); g.quadraticCurveTo(cx, mouth + 0.8, cx + 15, mouth); g.stroke()
+        // (no cast shadow: owner 12-01 "remove shadow")
+        res(cv.toDataURL('image/png'))
+      } catch { res(null) }
+    }
+    img.onerror = () => res(null)
+    img.src = src
+  })
+  cache.set(key, p)
+  return p
+}
+// Sculpted faces, no features (owner 12-01 "try 2 more of the abstract sculpt"): only light and shade, like an
+// unpainted statue. soft: blended highlights and hollows; planes: flat cut facets
+function sculpt(g, F, t, look) {
+  const { cx, eye, nose, mouth } = F
+  g.save(); g.globalCompositeOperation = 'source-atop'
+  const lit = a => css(t.map(v => v + (255 - v) * 0.35), 1, a), dk = a => css(t, 0.55, a)
+  if (look === 'soft') {
+    const blob = (x, y, rx, ry, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry)); gr.addColorStop(0, col(a)); gr.addColorStop(1, col(0)); g.save(); g.translate(x, y); g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, Math.max(rx, ry), 0, Math.PI * 2); g.fill(); g.restore() }
+    blob(cx - 26, eye + 2, 18, 11, dk, 0.55); blob(cx + 26, eye + 2, 18, 11, dk, 0.55)          // the eye hollows
+    blob(cx, eye - 16, 46, 10, lit, 0.35)                                                     // the brow ridge catching light
+    blob(cx, (eye + nose) / 2, 6, 22, lit, 0.5)                                               // the bridge of the nose
+    blob(cx - 9, nose - 6, 5, 14, dk, 0.35); blob(cx + 9, nose - 6, 5, 14, dk, 0.35)          // its sides
+    blob(cx, nose + 3, 10, 4, dk, 0.55)                                                       // under the nose
+    blob(cx - 36, nose - 2, 14, 10, lit, 0.4); blob(cx + 36, nose - 2, 14, 10, lit, 0.4)      // the cheekbones
+    blob(cx - 40, mouth + 8, 12, 16, dk, 0.35); blob(cx + 40, mouth + 8, 12, 16, dk, 0.35)    // under them
+    blob(cx, mouth, 15, 4, dk, 0.45); blob(cx, mouth + 6, 10, 4, lit, 0.35)                   // the lips as form
+    blob(cx, mouth + 14, 9, 4, dk, 0.4)                                                       // under the lower lip
+  } else {
+    const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill() }
+    for (const sd of [-1, 1]) {
+      const X = d => cx + sd * d
+      poly([[X(6), eye - 12], [X(44), eye - 14], [X(46), eye + 4], [X(10), eye + 6]], dk(0.42))          // brow-to-cheek hollow
+      poly([[X(10), eye + 6], [X(46), eye + 4], [X(50), nose + 4], [X(14), nose - 2]], lit(0.3))          // cheekbone plane
+      poly([[X(14), nose - 2], [X(50), nose + 4], [X(42), mouth + 22], [X(14), mouth + 10]], dk(0.3))     // the cheek turning away
+      poly([[X(2), eye], [X(9), nose - 2], [X(2), nose + 2]], dk(0.35))                                   // the nose's side
+    }
+    poly([[cx - 2, eye - 4], [cx + 2, eye - 4], [cx + 3, nose - 2], [cx - 3, nose - 2]], lit(0.5))       // the bridge
+    poly([[cx - 11, nose + 1], [cx + 11, nose + 1], [cx + 6, nose + 6], [cx - 6, nose + 6]], dk(0.5))     // under the nose
+    poly([[cx - 16, mouth - 2], [cx + 16, mouth - 2], [cx + 12, mouth + 2], [cx - 12, mouth + 2]], dk(0.5))
+    poly([[cx - 12, mouth + 2], [cx + 12, mouth + 2], [cx + 8, mouth + 9], [cx - 8, mouth + 9]], lit(0.3))
+    poly([[cx - 9, mouth + 11], [cx + 9, mouth + 11], [cx + 6, mouth + 16], [cx - 6, mouth + 16]], dk(0.4))
+  }
+  g.restore()
+}
+function usePainted(src, kind, skin) {
+  const [url, setUrl] = useState(null)
+  useEffect(() => {
+    if (!skin) { setUrl(null); return }
+    let live = true
+    paintHead(src, kind, skin).then(u => { if (live) setUrl(u) })
+    return () => { live = false }
+  }, [src, kind, skin])
+  return url
+}
+
 // left/top: the figure's neck point (FIG_NECK) in the box, as CSS lengths; unit: screen px per figure px
-export function FillerHead({ src, left, top, unit, zIndex = 1 }) {
-  const a = ART[FILLER.exec(src)?.[1] ?? 'dark']
+// skin: the arms' colour (BucketFigureOverlay warmSkin(skin, -40)): the head painted to match, with a face
+export function FillerHead({ src, left, top, unit, zIndex = 1, skin = null }) {
+  const kind = FILLER.exec(src)?.[1] ?? 'dark'
+  const a = ART[kind]
   const s = a.k * unit
+  const painted = usePainted(src, kind, skin)
   return (
     <div style={{ position: 'absolute', left, top, width: 0, height: 0, zIndex, pointerEvents: 'none' }}>
       <img
-        src={src} alt="" draggable={false}
+        src={painted ?? src} alt="" draggable={false}
         onError={e => { e.currentTarget.style.display = 'none' }}
         style={{
           position: 'absolute', left: `${-a.ax * s}px`, top: `${-a.ay * s}px`, width: `${a.w * s}px`, height: 'auto',
-          maxWidth: 'none', filter: 'saturate(0.75) contrast(1.05)',
+          maxWidth: 'none', filter: painted ? 'none' : 'saturate(0.75) contrast(1.05)', visibility: skin && !painted ? 'hidden' : 'visible',
           clipPath: `inset(0 ${(a.w - COL[1]) / a.w * 100}% ${(a.h - a.tip - 18) / a.h * 100}% ${COL[0] / a.w * 100}%)`,
         }}
       />

@@ -14,6 +14,13 @@ const DISCORD_API = 'https://discord.com/api/v10'
 
 // Discord display name → our username rules (letters, numbers, _ and -, max 20)
 const cleanName = s => (s || '').normalize('NFKD').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20)
+// the sign-up form's blocked words (src/lib/chat.js BAD, kept in step): a Discord name with one in it isn't used
+// (owner 12-01: every username goes through the filter)
+const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'asshole', 'bastard', 'slut', 'whore', 'fag', 'nigg', 'retard', 'kys', 'killyourself', 'rape', 'nazi', 'porn', 'sex']
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' }
+const ALLOW = ['dickerson', 'dickens', 'dickinson', 'dickey', 'essex', 'sussex', 'sexton', 'grape', 'drape', 'scrape', 'therapist', 'skyscraper', 'shiitake', 'fagan', 'pushit']
+const rude = s => { let n = String(s).toLowerCase().replace(/[013457]/g, c => LEET[c] ?? c).replace(/[^a-z]/g, ''); for (const a of ALLOW) n = n.split(a).join('_'); return BAD.some(b => n.includes(b)) }
+const okName = s => { const n = cleanName(s); return n && !rude(n) ? n : '' }
 
 export async function onRequestPost({ request, env }) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
@@ -60,7 +67,7 @@ export async function onRequestPost({ request, env }) {
   let username = user.user_metadata?.username ?? null
   if (!username) {
     const d = identity.identity_data ?? {}
-    const base = cleanName(d.custom_claims?.global_name) || cleanName(d.full_name) || cleanName(d.name) || 'player'
+    const base = okName(d.custom_claims?.global_name) || okName(d.full_name) || okName(d.name) || 'player'
     const taken = async name => {
       // case-insensitive exact match; `_` is a LIKE wildcard, so escape it
       const { data } = await supabase.from('accounts').select('id').ilike('username', name.replace(/[\\%_]/g, '\\$&')).neq('id', user.id).limit(1)
