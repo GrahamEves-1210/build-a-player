@@ -41,8 +41,8 @@ const FACE = {
 const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
 const css = (r, k = 1, a = 1) => `rgba(${r.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`
 const cache = new Map()
-export function paintHead(src, kind, skin) {
-  const key = `${src}|${skin}`
+export function paintHead(src, kind, skin, look = 'face') {
+  const key = `${src}|${skin}|${look}`
   if (cache.has(key)) return cache.get(key)
   const p = new Promise(res => {
     const img = new Image()
@@ -57,6 +57,7 @@ export function paintHead(src, kind, skin) {
         const d = g.getImageData(0, 0, W, H), px = d.data
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
         g.putImageData(d, 0, 0)
+        if (look === 'soft' || look === 'planes') { sculpt(g, F, t, look); res(cv.toDataURL('image/png')); return }
         // the face, abstract (owner 12-01: no eyes): a faint brow line, the shade under the nose, a short level mouth,
         // in the skin's own darker tone
         const { cx, eye, gap, nose, mouth } = F
@@ -89,6 +90,40 @@ export function paintHead(src, kind, skin) {
   })
   cache.set(key, p)
   return p
+}
+// Sculpted faces, no features (owner 12-01 "try 2 more of the abstract sculpt"): only light and shade, like an
+// unpainted statue. soft: blended highlights and hollows; planes: flat cut facets
+function sculpt(g, F, t, look) {
+  const { cx, eye, nose, mouth } = F
+  g.save(); g.globalCompositeOperation = 'source-atop'
+  const lit = a => css(t.map(v => v + (255 - v) * 0.35), 1, a), dk = a => css(t, 0.55, a)
+  if (look === 'soft') {
+    const blob = (x, y, rx, ry, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry)); gr.addColorStop(0, col(a)); gr.addColorStop(1, col(0)); g.save(); g.translate(x, y); g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, Math.max(rx, ry), 0, Math.PI * 2); g.fill(); g.restore() }
+    blob(cx - 26, eye + 2, 18, 11, dk, 0.55); blob(cx + 26, eye + 2, 18, 11, dk, 0.55)          // the eye hollows
+    blob(cx, eye - 16, 46, 10, lit, 0.35)                                                     // the brow ridge catching light
+    blob(cx, (eye + nose) / 2, 6, 22, lit, 0.5)                                               // the bridge of the nose
+    blob(cx - 9, nose - 6, 5, 14, dk, 0.35); blob(cx + 9, nose - 6, 5, 14, dk, 0.35)          // its sides
+    blob(cx, nose + 3, 10, 4, dk, 0.55)                                                       // under the nose
+    blob(cx - 36, nose - 2, 14, 10, lit, 0.4); blob(cx + 36, nose - 2, 14, 10, lit, 0.4)      // the cheekbones
+    blob(cx - 40, mouth + 8, 12, 16, dk, 0.35); blob(cx + 40, mouth + 8, 12, 16, dk, 0.35)    // under them
+    blob(cx, mouth, 15, 4, dk, 0.45); blob(cx, mouth + 6, 10, 4, lit, 0.35)                   // the lips as form
+    blob(cx, mouth + 14, 9, 4, dk, 0.4)                                                       // under the lower lip
+  } else {
+    const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill() }
+    for (const sd of [-1, 1]) {
+      const X = d => cx + sd * d
+      poly([[X(6), eye - 12], [X(44), eye - 14], [X(46), eye + 4], [X(10), eye + 6]], dk(0.42))          // brow-to-cheek hollow
+      poly([[X(10), eye + 6], [X(46), eye + 4], [X(50), nose + 4], [X(14), nose - 2]], lit(0.3))          // cheekbone plane
+      poly([[X(14), nose - 2], [X(50), nose + 4], [X(42), mouth + 22], [X(14), mouth + 10]], dk(0.3))     // the cheek turning away
+      poly([[X(2), eye], [X(9), nose - 2], [X(2), nose + 2]], dk(0.35))                                   // the nose's side
+    }
+    poly([[cx - 2, eye - 4], [cx + 2, eye - 4], [cx + 3, nose - 2], [cx - 3, nose - 2]], lit(0.5))       // the bridge
+    poly([[cx - 11, nose + 1], [cx + 11, nose + 1], [cx + 6, nose + 6], [cx - 6, nose + 6]], dk(0.5))     // under the nose
+    poly([[cx - 16, mouth - 2], [cx + 16, mouth - 2], [cx + 12, mouth + 2], [cx - 12, mouth + 2]], dk(0.5))
+    poly([[cx - 12, mouth + 2], [cx + 12, mouth + 2], [cx + 8, mouth + 9], [cx - 8, mouth + 9]], lit(0.3))
+    poly([[cx - 9, mouth + 11], [cx + 9, mouth + 11], [cx + 6, mouth + 16], [cx - 6, mouth + 16]], dk(0.4))
+  }
+  g.restore()
 }
 function usePainted(src, kind, skin) {
   const [url, setUrl] = useState(null)
