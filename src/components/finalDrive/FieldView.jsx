@@ -96,6 +96,8 @@ function draw(ctx, W, H, P, t, S) {
   const X = x => (x + margin) * k
   const Y = y => H / 2 - (y - cam) * ky
   S.view = { at: (x, y) => ({ x: X(x), y: Y(y) }) }
+  // (dev: where the eligible men are on the canvas, for the play-through scripts that tap them)
+  if (import.meta.env.DEV && form && !play) window.__fdTokens = form.list.filter(m => m.side === 'o' && m.route).map(m => ({ id: m.id, name: m.name, x: X(m.x0), y: Y(m.y0) }))
 
   // ── the field ──
   ctx.fillStyle = '#0f3b22'; ctx.fillRect(0, 0, W, H)
@@ -217,7 +219,7 @@ function draw(ctx, W, H, P, t, S) {
     // the ball in his hands
     if (ballNow && ballNow.held === i) drawBall(ctx, cx + R * 0.95, cy - R * 0.2, k, 0.5, 0.78)
     // names: everyone's before the snap, the ball carrier's during and after it
-    const showName = m.name && m.role !== 'ol' && m.role !== 'dl' && (!play ? true : (play.carrier === i || (after && play.tackler === i)))
+    const showName = m.name && m.role !== 'ol' && m.role !== 'dl' && (!play ? true : (ballNow?.held === i || (after && (play.carrier === i || play.tackler === i))))
     if (showName) labels.push({ cx, cy, name: m.name, below: m.side === 'o' ? dir > 0 : dir < 0, prio: play && play.carrier === i ? 0 : m.mine ? 1 : m.side === 'o' ? 2 : 3 })
   }
   // the names, where they fit: the ball carrier's first, then the offense's, then the defense's; one that would sit on
