@@ -764,14 +764,16 @@ export function figureMarks({ league = 'nfl', team = '', colors, number = '', pl
     const round = (kit.tank?.neck ?? kit.neck) === 'round'
     const p = kit.place ? chestPlace(kit.place) : ''
     const wy = round ? 69 : 75, ny = p ? wy + 41 : 100
-    if (p) marks += archWord('mono', p, 100, wy, 22, 80, 100, { fill: kit.num, line: numLine, lw: 5, track: 7, sx: 1.12 })
-    if (n) marks += word('mono', n, 100, ny, p ? 41 : 46, 70, { fill: kit.num, line: numLine, lw: 4.5, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + 'n' })
+    // (cleaner than the card's at the figure's size, owner 12-01 "kinda looks cartoonish": thin outlines, no second ring)
+    if (p) marks += archWord('mono', p, 100, wy, 22, 80, 100, { fill: kit.num, line: numLine, lw: 2.2, track: 7, sx: 1.12 })
+    if (n) marks += word('mono', n, 100, ny, p ? 41 : 46, 70, { fill: kit.num, line: numLine, lw: 2.4, track: 5, stretch: 1.2, id: u + 'n' })
   } else {
     const S = CUTS[cut], [nx, ny, nh, nw] = S.num3 ?? S.num
     const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
-    if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: null, stem: 2.1, min: 0 })
+    // (cleaner than the card's at the figure's size, owner 12-01 "kinda looks cartoonish": thin outline, no extra weight)
+    if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: null, stem: 1.7, min: 0 })
     if (n) marks += word(kit.face ?? 'num', n, nx, ny + 1 + wl, nh * (wl ? 0.98 : 1.06), nw * 1.04,
-      { fill: kit.num, bold: kit.face === 'soc' ? 1 : 2.2, line: numLine, lw: kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: 2.6, track: 1.5, id: u + 'n' })
+      { fill: kit.num, bold: 0, line: numLine, lw: kit.pat ? 3 : 2.2, track: 1.5, id: u + 'n' })
   }
   const R = FIG_REF[cut], neck = cut === 'tank' && (kit.tank?.neck ?? kit.neck) === 'round' ? R.neckR : R.neck
   const s = chestW / R.w

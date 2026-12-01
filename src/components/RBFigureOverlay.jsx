@@ -108,7 +108,7 @@ export default function RBFigureOverlay({ build }) {
   // ── SIZE: jersey; shoulder always black; neck stripe always black
   svg = setFill(svg, 'jersey',      kb('size'))
   svg = setFill(svg, 'shoulder',    has('size') ? '#111111' : 'transparent')
-  svg = setFill(svg, 'neck stripe', has('size') ? kc('size') : 'transparent')
+  svg = setFill(svg, 'neck stripe', 'transparent')   // (the art's neck stripe takes in the neck: none, owner 12-01)
 
   // ── FIXED WHITE (size area)
   svg = setFill(svg, 'jersey stripe', has('size') ? tc2('size') : 'transparent')
@@ -162,7 +162,7 @@ export default function RBFigureOverlay({ build }) {
       <svg viewBox="0 0 574 865" preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
         {/* Chest number */}
-        <FigureChestMarks chip={build?.['size']} place={''} x={285} y={355} size={140} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
+        <FigureChestMarks chip={build?.['size']} place={''} x={285} y={350} size={112} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
 
         {/* Left shoulder number */}
         <g transform="translate(133, 159) scale(1.586, 0.317) rotate(59)"

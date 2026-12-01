@@ -2,7 +2,7 @@ import svgRaw from '../assets/wr-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
-import FigureChestMarks from './FigureChestMarks'
+import FigureChestMarks, { shapesOf } from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
 import { APP_ART } from '../lib/platform'
 
@@ -88,8 +88,8 @@ export default function WRFigureOverlay({ build, isTE = false }) {
   svg = setFill(svg, 'jersey',        kb('size'),  'opacity:0.75;')
   svg = setFill(svg, 'jersey2',       kb('size'),  'opacity:0.75;')
   svg = setFill(svg, 'arm stripe',    has('size') ? '#111111' : 'transparent')
-  svg = setFill(svg, 'neck stripe',   has('size') ? kc('size') : 'transparent')
-  svg = setFill(svg, 'neck stripe 2', has('size') ? kc('size') : 'transparent')
+  svg = setFill(svg, 'neck stripe',   has('size') ? '#111111' : 'transparent')
+  svg = setFill(svg, 'neck stripe 2', has('size') ? '#111111' : 'transparent')
 
   // ── AFTER CATCH / STRENGTH (TE): arms (skin color lightened for screen blend)
   const armKey  = isTE ? 'strength' : 'afterCatch'
@@ -141,6 +141,20 @@ export default function WRFigureOverlay({ build, isTE = false }) {
     <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
       <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
 
+      {/* The collar band (owner 12-01: "can you really not see the neck stripe"): the art has no band of its own, so one is
+          drawn round the V, a thin strip in the card's collar colour on the jersey just outside the dark neck pieces,
+          the arms kept in front of it */}
+      {has('size') && (
+        <svg viewBox="0 0 568 975" preserveAspectRatio="xMidYMid meet" style={SVG_STYLE} aria-hidden="true">
+          <defs><mask id="wr-collar-m" maskUnits="userSpaceOnUse" x="0" y="0" width="568" height="975">
+            <g fill="#fff" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['jersey', 'jersey2']) }} />
+            <g fill="#000" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['neck stripe', 'neck stripe 2', 'right arm', 'left arm', 'rigth glove', 'left glove']) }} />
+          </mask></defs>
+          <g mask="url(#wr-collar-m)" fill="none" stroke={kc('size')} strokeWidth="9" strokeLinejoin="round"
+             dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['neck stripe', 'neck stripe 2']) }} />
+        </svg>
+      )}
+
       {/* Jersey number + team name + logos */}
       <svg viewBox="0 0 568 975" preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
@@ -150,7 +164,7 @@ export default function WRFigureOverlay({ build, isTE = false }) {
           {/* (the city: drawn with the number, FigureChestMarks) */}
 
           {/* Chest number */}
-          <FigureChestMarks chip={build?.['size']} place={teamNickname} x={224} y={422} size={128} transform="rotate(3, 224, 422)" id="wrf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
+          <FigureChestMarks chip={build?.['size']} place={teamNickname} x={224} y={422} size={128} transform="rotate(3, 224, 422)" id="wrf" cover={shapesOf(PROCESSED_SVG, ['right arm', 'left arm', 'rigth glove', 'left glove', 'ball'])} style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
         </g>
 
         {/* Captain's patch (Career): upper right chest, the viewer's left */}
