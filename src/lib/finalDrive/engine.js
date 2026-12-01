@@ -286,6 +286,11 @@ function rollPass(cls, loc, s, def, q, r, oob, opt = {}) {
   return { kind: 'pass', comp: false, y: 0, oob: false, fum: false, dur: between(r, 4, 6.5), cls, loc: L, away: r() < 0.18 }
 }
 
+// a defense that has already seen a trick play is waiting for the next one (counted at the snap, this one included)
+export function trickDef(callId, s, def) {
+  if (CALL[callId]?.fam !== 'trick' || !((s.mem?.trick ?? 0) > 1 && s.pos === 0)) return def
+  return callId === 'trick_reverse' || callId === 'trick_direct' ? 'load' : 'soft'
+}
 // the play for a call: which roll it is, with the call's own shading
 export function rollPlay(callId, s, def, q, r, oob = false, route = null) {
   const c = CALL[callId]
@@ -304,8 +309,7 @@ export function rollPlay(callId, s, def, q, r, oob = false, route = null) {
     return { ...rollPass(route?.cls ?? c.cls, route?.loc ?? c.loc, s, def, q, r, oob, { pa: !!(route ? route.pa : c.pa), roll: !!(route ? route.roll : c.roll) }), call: callId }
   }
   // trick plays: big swings both ways, and a defense that has already seen one is waiting for the next
-  const seen = (s.mem?.trick ?? 0) > 1 && s.pos === 0   // (counted at the snap, this one included)
-  if (seen) def = callId === 'trick_reverse' || callId === 'trick_direct' ? 'load' : 'soft'
+  def = trickDef(callId, s, def)
   if (callId === 'trick_flea') return { ...rollPass('deep', r() < 0.5 ? 'left' : 'right', s, def, q, r, false, { comp: def === 'soft' ? -0.08 : 0.06, sack: 1.8, int: 1.3 }), call: callId, dur: between(r, 7, 9) }
   if (callId === 'trick_pass') return { ...rollPass('deep', 'side', s, def, AVG_QB, r, false, { comp: -0.12, sack: 0.6, int: 1.8 }), call: callId, trick: true }
   if (callId === 'trick_reverse') {
@@ -394,10 +398,11 @@ function periodOver(s, ev) {
 // ── a whole snap from team `s.pos`: the offense's action and the defense's call → the next state and its events
 // act: { tempo, call, oob }  (call is a call id or 'fg' | 'punt' | 'kneel' | 'spike')
 // def: the defense's call; defTimeout: the defense stops the clock before the snap
-export function snap(s, act, def, r, qOff, ev = null) {
+// live: the snap played out by all 22 (live22.js) in place of the roll, (act, s, def, q) → the same result shape
+export function snap(s, act, def, r, qOff, ev = null, live = null) {
   const off = s.pos
   s.snaps++
-  if (s.phase === 'try2') return tryPlay(s, act, def, r, qOff, ev)
+  if (s.phase === 'try2') return tryPlay(s, act, def, r, qOff, ev, live)
   // before the snap
   const pre = act.call === 'spike' ? 'spike' : act.call === 'fg' && act.tempo !== 'rundown' && act.tempo !== 'timeout' ? 'fgrush' : act.tempo || (s.run ? (needTime(s, off) ? 'hurry' : 'milk') : null)
   if (act.tempo === 'rundown' && s.run && s.to[off] > 0) {
@@ -420,9 +425,9 @@ export function snap(s, act, def, r, qOff, ev = null) {
   if (act.call === 'fg') return fieldGoal(s, t0, r, ev)
   if (act.call === 'punt') return punt(s, t0, r, ev)
   if (off === 0) { const c = CALL[act.call]; if (c?.fam === 'trick') s.mem.trick = (s.mem.trick || 0) + 1; if (c) { s.mem.n++; if (c.fam === 'run' || (c.fam === 'trick' && act.call !== 'trick_flea' && act.call !== 'trick_pass')) s.mem.run++; else s.mem.pass++ } }
-  const p = rollPlay(act.call, s, def, qOff, r, !!act.oob, act.route || null)
+  const p = live ? live(act, s, trickDef(act.call, s, def), qOff) : rollPlay(act.call, s, def, qOff, r, !!act.oob, act.route || null)
   s.t = Math.max(0, s.t - (p.dur ?? 5))
-  const info = { ...p, team: off, def, to: act.to || null, rt: act.route?.name ?? null }
+  const info = { ...p, team: off, def, to: p.to !== undefined ? p.to : act.to || null, rt: p.rt !== undefined ? p.rt : act.route?.name ?? null }
   if (p.kind === 'int') {
     // the pick: from where it was caught, the return the other way
     const caughtAt = s.yl - Math.max(0, p.air)
@@ -548,14 +553,14 @@ export function doTry(s, choice, r, ev) {
   s.phase = 'try2'; s.pos = team; s.yl = 2; s.down = 1; s.ytg = 2
   return s
 }
-function tryPlay(s, act, def, r, q, ev) {
+function tryPlay(s, act, def, r, q, ev, live = null) {
   const team = s.pos
   let good = false
   if (act.call === 'kneel' || act.call === 'spike') good = false
   else {
-    const p = rollPlay(act.call || 'quick_middle', s, def, q, r, false)
+    const p = live ? live({ ...act, call: act.call || 'quick_middle' }, s, def, q) : rollPlay(act.call || 'quick_middle', s, def, q, r, false)
     good = (p.kind === 'pass' && p.comp && p.y >= 2) || ((p.kind === 'run' || p.kind === 'scramble') && p.y >= 2 && !p.fum)
-    if (!good && q?.two > 0 && p.kind !== "int" && r() < q.two) good = true
+    if (!live && !good && q?.two > 0 && p.kind !== "int" && r() < q.two) good = true
     ev && ev.push({ ev: 'play', ...p, team, y: good ? 2 : Math.min(1, p.y || 0), two: true, good })
   }
   ev && ev.push({ ev: 'two', team, good })
