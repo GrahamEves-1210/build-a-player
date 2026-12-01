@@ -30,7 +30,7 @@ export const ALL = DRIVES.map(driveOf)
 
 // the Daily: the same drive for everyone on a day (New York's), mostly two-minute drills, now and then a lead to
 // protect or a tie. A fixed shuffle, walked a day at a time, so no drive comes back for a long while.
-const LAUNCH = '2026-11-30'
+const LAUNCH = '2026-12-01'   // (drive no. 1 today: owner 12-01)
 const dayNum = key => Math.round((Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10)) - Date.UTC(+LAUNCH.slice(0, 4), +LAUNCH.slice(5, 7) - 1, +LAUNCH.slice(8, 10))) / 86400000)
 const ORDER = (() => {
   // (a drive with a real chance: the yards it needs against the time and timeouts it has)
