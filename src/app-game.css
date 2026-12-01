@@ -8779,3 +8779,8 @@ html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 5px 0
 html:is(.is-app, .app-look) .spin-respin-half:last-child { border-radius: 0 5px 5px 0 !important; }
 html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-radius: 5px !important; }
 html body .ag-dock, html .ag-dock { border-radius: var(--bap-r-2, 10px) !important; }
+
+/* soccer on the same slate page as the other sports (owner 11-30; its white accents stay) */
+html.is-soccer { --ag-bg: var(--bap-bg); --sc-ink: var(--bap-bg); }
+html.is-soccer body, .ag-home--soccer, .ag-home--soccer .ag-home-site, [data-sport="soccer"] .build-footer-section, [data-sport="soccer"] .splash-site-footer { background: var(--bap-bg) !important; }
+.ag-home--soccer { --wm-bg: var(--bap-bg); }
