@@ -404,7 +404,7 @@ export default function App() {
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', page === 'splash' ? '#0f1612' : page === 'depth-chart' ? '#111318' : page === 'wiki' ? '#ffffff' : '#090a0d')
+    if (meta) meta.setAttribute('content', page === 'splash' ? '#080c14' : page === 'depth-chart' ? '#080c14' : page === 'wiki' ? '#ffffff' : '#080c14')
   }, [page])
 
   // iOS/Android app: report the page to the bottom tab bar (AppTabBar) and

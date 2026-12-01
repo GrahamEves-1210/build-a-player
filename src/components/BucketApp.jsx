@@ -644,7 +644,7 @@ export default function BucketApp() {
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', page === 'splash' ? '#1b140c' : '#090a0d')
+    if (meta) meta.setAttribute('content', page === 'splash' ? '#080c14' : '#080c14')
   }, [page])
 
   // iOS/Android app: report the page to the bottom tab bar (AppTabBar) and

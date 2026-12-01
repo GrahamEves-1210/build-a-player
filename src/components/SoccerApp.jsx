@@ -433,7 +433,7 @@ export default function SoccerApp() {
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', page === 'splash' ? '#0a0a0a' : '#090a0d')
+    if (meta) meta.setAttribute('content', page === 'splash' ? '#080c14' : '#080c14')
   }, [page])
 
   // the dock (AppTabBar): which page this is, and its taps
