@@ -67,8 +67,17 @@ export function paintHead(src, kind, skin) {
           g.beginPath(); g.moveTo(ex - sd * 11, eye - 9); g.quadraticCurveTo(ex, eye - 12, ex + sd * 12, eye - 9.5); g.stroke()
         }
         g.fillStyle = css(t, 0.8, 0.4); g.beginPath(); g.ellipse(cx, nose, 8, 3, 0, 0, Math.PI * 2); g.fill()
-        g.strokeStyle = css(t, 0.6, 0.6); g.lineWidth = 2.6
-        g.beginPath(); g.moveTo(cx - 11, mouth); g.quadraticCurveTo(cx, mouth + 1, cx + 11, mouth); g.stroke()
+        // the mouth (owner 12-01: "more realistic"): closed lips, the upper a shade darker with a soft cupid's bow, the
+        // lower fuller and lighter, the line between them darkest at the corners, a little shade under the lower lip
+        g.fillStyle = css(t, 0.72, 0.75)
+        g.beginPath(); g.moveTo(cx - 13, mouth); g.bezierCurveTo(cx - 8, mouth - 4, cx - 3, mouth - 4.5, cx, mouth - 3); g.bezierCurveTo(cx + 3, mouth - 4.5, cx + 8, mouth - 4, cx + 13, mouth); g.closePath(); g.fill()
+        g.fillStyle = css(t, 0.84, 0.7)
+        g.beginPath(); g.moveTo(cx - 12, mouth); g.bezierCurveTo(cx - 7, mouth + 6.5, cx + 7, mouth + 6.5, cx + 12, mouth); g.closePath(); g.fill()
+        g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.ellipse(cx, mouth + 3, 5, 1.4, 0, 0, Math.PI * 2); g.fill()
+        g.strokeStyle = css(t, 0.45, 0.85); g.lineWidth = 1.6; g.lineCap = 'round'
+        g.beginPath(); g.moveTo(cx - 13.5, mouth + 0.6); g.bezierCurveTo(cx - 6, mouth - 0.6, cx + 6, mouth - 0.6, cx + 13.5, mouth + 0.6); g.stroke()
+        g.strokeStyle = css(t, 0.7, 0.4); g.lineWidth = 1.8
+        g.beginPath(); g.moveTo(cx - 6, mouth + 10); g.quadraticCurveTo(cx, mouth + 11.5, cx + 6, mouth + 10); g.stroke()
         // then a shadow cast from above (owner 12-01: "a top down casted shadow"): darkest across the top of the face
         // under the hairline, falling off down to the mouth, laid only on the head's own pixels
         g.globalCompositeOperation = 'source-atop'
