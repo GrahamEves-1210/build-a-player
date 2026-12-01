@@ -298,7 +298,8 @@ export default function QBFigureOverlay({ build, className }) {
       </div>
 
       {/* Captain badge — outside screen-blend div so it renders at full opacity */}
-      {has('leadership') && build['leadership'].captain === true && (
+      {/* (owner 12-01: no captain badges) */}
+      {false && has('leadership') && build['leadership'].captain === true && (
         <svg viewBox="0 0 622 844" preserveAspectRatio="xMidYMid meet"
              style={{ ...SVG_STYLE, zIndex: 4 }} aria-hidden="true">
           <image
