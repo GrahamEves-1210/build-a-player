@@ -41,7 +41,7 @@ function kitColor(chip, n) {
 // armholes, in the figure's units (bucket-body.svg: neck stripe bottom y 86, armhole stripes' inner edges x 423-523)
 const CHEST = { cx: 474, neckY: 100, w: 108 }   // (a little lower and bigger than the measured V: the figure's V is narrower than the card's, and the city ran into it)
 const kitOfChip = chip => (chip ? figureKit('nba', chip.team, [kitColor(chip, 1), kitColor(chip, 2)]) : null)
-const DEFAULT_SKIN = '#c8956c'  // fallback if photo-extracted color missing
+export const DEFAULT_SKIN = '#c8956c'  // fallback if photo-extracted color missing
 
 // The neck stripe's inner edge in bucket-body.svg (the V the neck shows through) and how wide the back collar drawn
 // along it is: the head art behind the figure wears its own dark jersey, whose collar showed there as a black band
@@ -74,7 +74,7 @@ function lighten(hex, amt = 20) {
   return `rgb(${r},${g},${b})`
 }
 
-function warmSkin(hex, amt = 0) {
+export function warmSkin(hex, amt = 0) {
   if (!hex || hex === 'transparent') return 'transparent'
   const r = Math.min(255, Math.max(0, parseInt(hex.slice(1, 3), 16) + amt + 12))
   const g = Math.min(255, Math.max(0, parseInt(hex.slice(3, 5), 16) + amt))

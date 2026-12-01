@@ -44,7 +44,7 @@ import KFigureOverlay from './KFigureOverlay'
 import { useFigureFace, usesDrawnHead } from '../lib/useFigureFace'
 import { FillerHead, fitsFiller, FIG_NECK } from '../lib/fillerHead'
 import { PhotoHead, photoId, NECKFIT_DEV, FIG_NECK as NECK_FIT_PT } from '../lib/neckFit'
-import BucketFigureOverlay from './BucketFigureOverlay'
+import BucketFigureOverlay, { warmSkin, DEFAULT_SKIN } from './BucketFigureOverlay'
 import { SOCCER_SILHOUETTE, SOCCER_AS_BUCKET, soccerAsBucketBuild } from '../lib/soccerUi'
 import StrikerFigureOverlay, { ST_FIG_W, ST_FIG_H, strikerArtMask } from './StrikerFigureOverlay'
 import { BASEBALL_SILHOUETTE, BASEBALL_AS_BUCKET } from '../lib/baseballUi'
@@ -1027,7 +1027,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           const { W, H, fx, fy, scale } = bounds
           // (the clean build's filler head: placed by its neck, flush in the V-neck, lib/fillerHead.jsx)
           if (fitsFiller(bucketPhoto)) return (
-            <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * bucketScale}
+            <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * bucketScale} skin={warmSkin(build['basketballIQ']?.skinColor || DEFAULT_SKIN, -40)}
               left={`${50 + ((fx + FIG_NECK.x * scale) / W * 100 - 50) * bucketScale}%`}
               top={`${50 + ((fy + FIG_NECK.y * scale) / H * 100 - 50) * bucketScale}%`} />
           )

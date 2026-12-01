@@ -15,7 +15,7 @@ import { valToGrade, HEADSHOT_BASE, readableTextColor } from '../utils/simulatio
 import { getBucketGuardArchetype, getBucketBigArchetype, TEAM_RATINGS, ALLTIME_TEAM_RATINGS, calcBucketOVR } from '../utils/bucketSimulation'
 import { SAL_REP_TYPES, SAL_ATTR_MAP } from './BucketSalaryCap'
 import QBAvatar from './QBAvatar'
-import BucketFigureOverlay from './BucketFigureOverlay'
+import BucketFigureOverlay, { warmSkin, DEFAULT_SKIN } from './BucketFigureOverlay'
 import { teamHint } from '../lib/teamHint'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
@@ -653,7 +653,7 @@ export function BucketModelFigure({ build, team, className = '', style = {}, hea
       <BucketFigureOverlay build={monoTeamBuild} backCollar={!fitsFiller(bucketPhoto)} />
       {/* (the clean build's filler head: placed by its neck, flush in the V-neck, lib/fillerHead.jsx) */}
       {fitsFiller(bucketPhoto) && modelW > 0 && (
-        <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * BUCKET_FIGURE_SCALE}
+        <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * BUCKET_FIGURE_SCALE} skin={warmSkin(build[photoKey]?.skinColor || DEFAULT_SKIN, -40)}
           left={`${50 + (FIG_NECK.x / BUCKET_FIG_W * 100 - 50) * BUCKET_FIGURE_SCALE}%`}
           top={`${50 + (FIG_NECK.y / BUCKET_FIG_H * 100 - 50) * BUCKET_FIGURE_SCALE}%`} />
       )}
