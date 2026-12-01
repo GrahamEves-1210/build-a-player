@@ -8937,7 +8937,7 @@ html.app-art:not(#_):not(#_) .crl-man.is-you .crl-face { width: 44px; height: 44
 /* a phone's build screen: half the room above the player (owner 12-01: "too much space above the player models,
    universally"): the figure and its trait cards move up together */
 @media (max-width: 768px) {
-  .mobile-build .field-center > .sil-wrap { transform: translateY(-56px); }
-  .mobile-build .field-center { margin-bottom: -56px !important; }
+  .mobile-build .field-center > .sil-wrap { transform: translateY(-30px); }
+  .mobile-build .field-center { margin-bottom: -30px !important; }
   .mobile-build .field-center + * { position: relative; z-index: 2; }
 }

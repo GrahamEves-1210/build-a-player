@@ -841,8 +841,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
             : <div style={{ position: 'absolute', inset: '-20px', backgroundImage: "url('/footballbackground.webp')", backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(4px) brightness(0.7)' }} />}
         </div>
       )}
-      {/* (the Physical / Mental / Skill buttons hidden: every card shows, owner 11-30; HT/WT stays) */}
-      {!modelOnly && <div className="category-pills category-pills--none">
+      {!modelOnly && <div className="category-pills">
         <HWTracker build={build} isRB={isRB} isWR={isWR} isTE={isTE} isDB={isDB} isOL={isOL} isK={isK} isDL={isDLPos} isLB={isLB} isBucket={isBucket} />
         {cats.map(cat => (
           <button
@@ -1151,7 +1150,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           aria-hidden="true"
         >
           {zones.filter(z => types.includes(z.type) && !z.noDot).map(zone => {
-            const hidden = false   // (every card shows, as if all three groups were on: owner 11-30)
+            const hidden = !(isLite || isK) && !complete && (!activeCategory || !categoryTypes?.includes(zone.type))
             const p = zonePosMap[zone.type]
             if (!p) return null
             const cardTopY = p.cardY - p.cardHalfH
@@ -1178,7 +1177,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         {/* Dots + cards */}
         {!modelOnly && <div className="cz-layer" style={{ zIndex: 10 }}>
           {zones.filter(z => types.includes(z.type)).map(zone => {
-            const hiddenFromTab = false
+            const hiddenFromTab = !(isLite || isK) && !complete && (!activeCategory || !categoryTypes?.includes(zone.type))
             const p = zonePosMap[zone.type]
             return (
               <div key={zone.type}>
