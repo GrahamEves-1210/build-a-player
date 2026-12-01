@@ -8764,3 +8764,8 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 
 /* the spin screens' Physical / Mental / Skill buttons hidden: every trait card shows (owner 11-30) */
 .category-pills--none > .cat-pill { visibility: hidden !important; pointer-events: none !important; }   /* (they keep their room: the gap stays where they were) */
+/* (owner 11-30: SEASON stands out over the other tabs: always the solid sport key in Bebas, a size up; lit, it takes a
+   white ring so it still reads as the open tab) */
+.cr-tabbar > .cr-tab-season, .cr-tabbar > .cr-tab-season:not(.is-on) { background: var(--bap-accent); color: var(--bap-on-accent); box-shadow: 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); font-size: 17px; letter-spacing: .12em; min-width: 124px; }
+.cr-tabbar > .cr-tab-season.is-on { box-shadow: inset 0 0 0 2px #fff, 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); }
+@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: color-mix(in srgb, var(--bap-accent) 88%, #fff); } }
