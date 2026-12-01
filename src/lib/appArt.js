@@ -25,6 +25,16 @@ const LOGO_LEAGUES = { '': ['nfl'], nba: ['nba'], cfb: ['cfb', 'cbb'], cbb: ['cb
 // a photo the index doesn't know: its league from its folder (a soccer face gets a soccer shirt, not a football jersey)
 const folderOf = (key, hint) => (hint === 'nba' || /^cbb_/.test(key) ? 'nba' : hint === 'soccer' || /^soccer\//.test(key) ? 'soc' : hint === 'mlb' || /^mlb\//.test(key) ? 'mlb' : 'nfl')
 const colorsOf = (lg, team) => INDEX.teams[lg]?.[team] ?? null
+// a screen's team for him (lib/teamHint.js) in his row's league, or in its pro/college twin (a college legend's photo
+// shown on his NFL team in Depth Chart: the Raiders' jersey, not Fresno State's): [league, team]
+const TWIN = { nfl: 'cfb', cfb: 'nfl', nba: 'cbb', cbb: 'nba' }
+// (only the pro modes hint, Depth Chart, Salary Cap, Trait Auction: so the pro league first, CIN is the Bengals, not the Bearcats)
+const PRO = { nfl: 'nfl', cfb: 'nfl', nba: 'nba', cbb: 'nba' }
+const hinted = (lg, team0, teamAs) => {
+  if (!teamAs) return [lg, team0]
+  for (const l of [PRO[lg], lg, TWIN[lg]]) if (l && colorsOf(l, teamAs)) return [l, teamAs]
+  return [lg, team0]
+}
 // a man with no photo (lib/noPhoto.js): his league, team, number, position and his record's colours, from the key
 const XKEY = /^x\/(nfl|nba|cfb|cbb)\/([A-Za-z0-9]{1,6})\/(\d{0,2})(?:\/([A-Z]{0,4}))?(?:\/([0-9a-f]{6})-([0-9a-f]{6}))?$/i
 // (or by his name, x/<league>/@/<name>, where the screen has only that: data/jersey-index.json's x, the men with no
@@ -60,9 +70,9 @@ export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
     return svgUri(teamMark({ league: lg, team: t || 'HC', colors: t ? colorsOf(lg, t) : null, badge: t ? 'HC' : '' }))
   }
   if (!row) { const lg = folderOf(key, folderHint); return svgUri(jerseySvg({ league: lg, number: numberFor(key, '', '', lg), variant })) }
-  const [lg, team0, number, pos, rank] = row.split('|')
-  // (a screen showing him under another team: lib/teamHint.js. That team's jersey, if the league knows it)
-  const team = teamAs && colorsOf(lg, teamAs) ? teamAs : team0
+  const [lg0, team0, number, pos, rank] = row.split('|')
+  // (a screen showing him under another team: lib/teamHint.js. That team's jersey, if the league or its twin knows it)
+  const [lg, team] = pos === 'HC' ? [lg0, teamAs && colorsOf(lg0, teamAs) ? teamAs : team0] : hinted(lg0, team0, teamAs)
   if (pos === 'HC') return svgUri(teamMark({ league: lg, team: team || 'HC', colors: colorsOf(lg, team), badge: team ? 'HC' : '' }))
   // (every jersey carries a number: lib/jerseyNumber.js picks one for his position when the index has none)
   return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, rank: +rank || 0, variant }))
@@ -243,9 +253,9 @@ const duoArt = (key, teamAs) => {
   if (x) return x.colors ? svgUri(jerseySvg({ ...x, variant: 'duo' })) : null
   const row = INDEX.p[key]
   if (!row) return null
-  const [lg, team0, number, pos] = row.split('|')
-  if (pos === 'HC' || (lg !== 'nfl' && lg !== 'nba' && lg !== 'cfb' && lg !== 'cbb')) return null
-  const team = teamAs && colorsOf(lg, teamAs) ? teamAs : team0
+  const [lg0, team0, number, pos] = row.split('|')
+  if (pos === 'HC' || (lg0 !== 'nfl' && lg0 !== 'nba' && lg0 !== 'cfb' && lg0 !== 'cbb')) return null
+  const [lg, team] = hinted(lg0, team0, teamAs)
   return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, variant: 'duo' }))
 }
 

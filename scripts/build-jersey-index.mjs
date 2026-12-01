@@ -88,8 +88,9 @@ function addRow(p, f, lg, hint, rank) {
   const v = `${tl}|${team}|${num}|${pos}`
   const k = keyOf(p, lg)
   if (k && rank != null) rankOf[k] = Math.max(rankOf[k] ?? 0, rank)
-  // a photo in headshots/nba/ is an NBA photo: an NBA row beats a college row that borrows it
-  if (k && (!players[k] || (k.startsWith('nba/') && lg === 'nba' && !players[k].startsWith('nba|')))) players[k] = v
+  // a photo in headshots/nba/ is an NBA photo: an NBA row beats a college row that borrows it; and a pro row beats a
+  // college legend's (owner 11-30: Derek Carr wore Fresno State in Depth Chart)
+  if (k && (!players[k] || (k.startsWith('nba/') && lg === 'nba' && !players[k].startsWith('nba|')) || ((lg === 'nfl' || lg === 'nba') && /^c[fb]b\|/.test(players[k])))) players[k] = v
   // (a pool without numbers loaded first doesn't leave him blank: the first row that has his number fills it in)
   else if (k && num !== '' && players[k].split('|')[2] === '') players[k] = withNum(players[k], num)
   if (!k) {
