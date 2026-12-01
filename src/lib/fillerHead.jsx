@@ -40,7 +40,7 @@ const FACE = {
 const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
 const css = (r, k = 1, a = 1) => `rgba(${r.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`
 const cache = new Map()
-function paintHead(src, kind, skin) {
+export function paintHead(src, kind, skin) {
   const key = `${src}|${skin}`
   if (cache.has(key)) return cache.get(key)
   const p = new Promise(res => {
@@ -50,7 +50,9 @@ function paintHead(src, kind, skin) {
         const F = FACE[kind], W = img.naturalWidth, H = img.naturalHeight
         const cv = document.createElement('canvas'); cv.width = W; cv.height = H
         const g = cv.getContext('2d'); g.drawImage(img, 0, 0)
-        const t = rgbOf(skin), k = t.map((v, i) => v / F.ref[i])
+        // the colour the arms show on screen: their skin at 0.82 over the figure's dark arm art (about 26 grey) under
+        // the screen blend (BucketFigureOverlay), so the head matches the arm beside it (owner 12-01)
+        const t = rgbOf(skin).map(v => 26 + 0.736 * v), k = t.map((v, i) => v / F.ref[i])
         const d = g.getImageData(0, 0, W, H), px = d.data
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
         g.putImageData(d, 0, 0)
@@ -75,8 +77,9 @@ function paintHead(src, kind, skin) {
           g.beginPath(); g.moveTo(ex - 8, eye + 4.5); g.quadraticCurveTo(ex, eye + 6.5, ex + 8, eye + 4.5); g.stroke()
         }
         // nose: a soft shadow down one side, the nostrils and the wings
-        g.strokeStyle = shade; g.lineWidth = 2.2
-        g.beginPath(); g.moveTo(cx - 4, eye + 6); g.quadraticCurveTo(cx - 6, nose - 12, cx - 9, nose - 3); g.stroke()
+        // (no shadow line down one side: it turned the head, owner 12-01 "the faces are off center"; a soft shade under the
+        // tip, centred, instead)
+        g.fillStyle = css(t, 0.8, 0.35); g.beginPath(); g.ellipse(cx, nose + 1.5, 7, 2.6, 0, 0, Math.PI * 2); g.fill()
         g.strokeStyle = dark; g.lineWidth = 2.4
         g.beginPath(); g.moveTo(cx - 11, nose - 4); g.quadraticCurveTo(cx - 9, nose + 1.5, cx - 4, nose); g.stroke()
         g.beginPath(); g.moveTo(cx + 11, nose - 4); g.quadraticCurveTo(cx + 9, nose + 1.5, cx + 4, nose); g.stroke()
