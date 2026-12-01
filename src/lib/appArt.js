@@ -102,12 +102,12 @@ const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, tea
 // (a coach's photo with no row in the index keeps the team the screen named: his team's mark, not a grey one)
 const COACH_KEY = /^(nba-)?coaches\//
 const CLASSIC = '.cz-card'
-const classicArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') || COACH_KEY.test(key) ? teamAs : null))
+const classicArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs))
 // where the jersey breaks out of its box (owner 11-19: "these don't need to be bound to anything"): drawn bare, no
 // tile, and the screen's own CSS (app-game.css, App art) sets it loose: angled behind the spin card's name, over a
 // row's edge, fanned on Home's pool cards, cut off by a Franchise slab, standing on the depth chart's field
 const BARE = '.sc-card .sc-card-headshot, .qb-reveal-hero, .simp-attr-row .qb-avatar, .cr-trait-av, .crl-man .crl-face, .ag-mode-faces, .fk-l3-slab, .crl-face--sm'
-const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') || COACH_KEY.test(key) ? teamAs : null))   // (a coach stays his team's mark)
+const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs))   // (a coach stays his team's mark)
 let nativeSet = null
 
 // A team's decal on drawn gear (a helmet's side, a shoulder pad, a belt): our badge's small drawing (the crest in the

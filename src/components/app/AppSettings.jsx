@@ -1,4 +1,5 @@
 import { cbSafe, setCbSafe } from '../../lib/settings'
+import { SIMPLE_JERSEYS_KEY } from '../../lib/jerseyArt'
 import { useState } from 'react'
 import { IS_APP } from '../../lib/platform'
 import { isMuted, setMuted, hapticsOff, setHapticsOff, haptic } from '../../lib/juice'
@@ -77,6 +78,9 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
   // Colorblind-friendly colors: the two teams in the mini games always differ in lightness (MgStage.jsx cbFix)
   const [cb, setCb] = useState(cbSafe)
   const flipCb = v => { setCbSafe(v); setCb(v) }
+  // Simple jerseys: the flat 2D drawing (lib/jerseyArt.js SIMPLE_JERSEYS_KEY); every picture is drawn again, so it reloads
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })
+  const flipSimple = v => { try { if (v) localStorage.setItem(SIMPLE_JERSEYS_KEY, '1'); else localStorage.removeItem(SIMPLE_JERSEYS_KEY) } catch { /* */ } setSimple(v); setTimeout(() => window.location.reload(), 250) }
   const [notifs, setNotifs] = useState(notifPrefs)
   const [faq, setFaq] = useState(null)
 
@@ -91,6 +95,7 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
         {IS_APP && <Toggle label="Haptics" sub="Taps and buzzes on the phone" on={haptics} onFlip={v => { setHapticsOff(!v); setHaptics(v); if (v) haptic('medium') }} />}
         <Toggle label="Retro mini games" sub="Pixels and scanlines in the mini games" on={retro} onFlip={flipRetro} />
         <Toggle label="Colorblind-friendly colors" sub="Grades, wins and losses in colors that hold apart, and the mini games' two teams one light, one dark" on={cb} onFlip={flipCb} />
+        <Toggle label="Simple jerseys" sub="Flat 2D jerseys instead of the 3D ones" on={simple} onFlip={flipSimple} />
         {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" sub="The Home from before the Nov 5 update" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
         <button className="sx-row" onClick={replay}>
           <span className="sx-txt"><b>Replay the tutorial</b><small>The basics and every mode, then a guided game</small></span>

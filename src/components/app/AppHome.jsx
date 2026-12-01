@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
+import { teamHint } from '../../lib/teamHint'
 import { getUsername } from '../../lib/discord'
 import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, POTD_COINS } from '../../lib/progress'
 import { IconProfile, IconGear, IconBaseball, IconPlay, IconCrown, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret } from './icons'
@@ -61,9 +62,10 @@ const PLURAL = { bat: 'Hitters', pit: 'Pitchers', qb: 'QBs', rb: 'RBs', wr: 'WRs
 const NFL_NAMES = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', db: 'Defensive Back', dl: 'Defensive Line', lb: 'Linebacker', ol: 'Offensive Line', k: 'Kicker' }
 // Who's on the Current and All-Time buttons, for the position picked (football's current
 // faces are POS_OPTIONS.players). Every one of them is in that pool.
-const face = (id, color) => ({ id, color })
+// (team: the jersey he's drawn in where the index has him on another team, lib/teamHint.js; owner 12-01: Brady a Patriot)
+const face = (id, color, team = null) => ({ id, color, team })
 const GREATS = {
-  qb: [face('167', '#002244'), face('294', '#003b7b'), face('289', '#9f8958')],                  // Brady, P. Manning, Brees
+  qb: [face('167', '#002244', 'NE'), face('294', '#003b7b'), face('289', '#9f8958')],                  // Brady, P. Manning, Brees
   rb: [face('2553', '#0080c6'), face('184', '#4f2683'), face('10456', '#69be28')],               // Tomlinson, A. Peterson, Lynch
   wr: [face('espn_1433', '#4f2683'), face('espn_1056', '#aa0000'), face('223', '#97233f')],      // Moss, Owens, Fitzgerald
   te: [face('espn_13229', '#002244'), face('espn_1231', '#e31837'), face('espn_5362', '#0080c6')], // Gronkowski, Gonzalez, Gates
@@ -187,7 +189,7 @@ function ModeCard({ gold = false, ucl = false, title, line, faces, on, onClick }
       <span className="ag-mode-title">{title}</span>
       <span className="ag-mode-line">{line}</span>
       <span className="ag-mode-faces" aria-hidden="true">
-        {faces?.map(f => <img key={f.id} src={hsUrl(f.id)} alt="" width="96" height="70" decoding="async" draggable={false} />)}
+        {faces?.map(f => <img key={f.id} src={f.team ? teamHint(hsUrl(f.id), f.team) : hsUrl(f.id)} alt="" width="96" height="70" decoding="async" draggable={false} />)}
       </span>
     </button>
   )

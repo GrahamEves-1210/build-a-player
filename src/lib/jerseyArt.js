@@ -427,7 +427,7 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
 // (24px or under), the flat drawing stands in.
 let LAYERS = null
 export const setJersey3d = layers => { LAYERS = layers }
-export const has3d = () => !!LAYERS
+export const has3d = () => !!LAYERS && !SIMPLE
 // the layers a picture uses, put once in its outermost <defs> (jerseySvg), whatever nests them
 let NEED = null
 const LAYER_ID = (key, part) => `j3${key}${part}`
@@ -465,8 +465,11 @@ function stitching(kit, S, u) {
 }
 
 // mode: 'L' (the sewn number), 'S' (a heavier, bigger one: drawn 40px or under; owner 12-01: phones get the same drawing as desktop), 'both' (picked by the picture's size)
+// Settings → Simple jerseys (owner 12-01): the earlier flat 2D drawing, no render over it (read once: the setting reloads)
+export const SIMPLE_JERSEYS_KEY = 'bap_simple_jerseys'
+const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })()
 function jersey3d(kit, number, cut, u, mode = 'L') {
-  if (!LAYERS) return null
+  if (!LAYERS || SIMPLE) return null
   const key = cut === 'tank' ? (kit.neck === 'round' ? 'tankr' : 'tankv') : cut
   if (!LAYERS[key]) return null
   const S = CUTS[cut]
