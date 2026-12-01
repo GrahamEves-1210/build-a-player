@@ -274,6 +274,10 @@ const TANK = {
   num: [100, 118, 44, 70],
   num3: [100, 98, 52, 80],
   collarW: 5,
+  // the 3D tank's bindings (owner 12-01: "NBA ones need thicker neck and sleeve strpes"): the neck band, and the
+  // armholes' band inside the outline (scripts/jerseys-3d/jersey.py TANK_NECK, TANK_ARM)
+  collarW3: 8.5,
+  armW3: 4.6,
 }
 // a football club's shirt: no pads, the sleeves set in and angled down, a crew collar
 const SOC = {
@@ -436,7 +440,7 @@ function stitching(kit, S, u) {
     const ln = k => `M${f1(ax + nx * k - dx * 0.15)} ${f1(ay + ny * k - dy * 0.15)}L${f1(bx + nx * k + dx * 0.15)} ${f1(by + ny * k + dy * 0.15)}`
     o += st(ln(2.6)) + st(ln(3.8))
   })
-  ;(S.arms ?? []).forEach((d, i) => { o += st(d, i ? -2.8 : 2.8, 0) })
+  ;(S.arms ?? []).forEach((d, i) => { const k = (S.armW3 ?? 2.1) + 0.9; o += st(d, (i ? -k : k) * 0.8, k * 0.6) })
   return `<g class="${u}st"><style>@media (max-width:150px),(max-height:150px){.${u}st{display:none}}</style>${o}</g>`
 }
 
@@ -469,7 +473,8 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i], 3.6)}</g>`))
   // the side panels, a shade deeper (a different knit), set in under the arms
   ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.045 : 0.07}"/>`))
-  ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="4.2"/>`))
+  // (a tank's armhole binding: the stroke clipped to the body, so its inner half is the band)
+  ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`))
   // the sewing, large only (haze under 150px)
   if (mode !== 'S') out.push(stitching(kit, S, u))
   out.push(mode === 'both' ? num(false, u + 'L') + num(true, u + 'S') : num(mode === 'S'), '</g>')
@@ -479,7 +484,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   // the neck: the inside of the back, its band, the collar
   out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
     `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`,
-    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW}" stroke-linejoin="round"/>`)
+    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/>`)
   // the light: the render's shade and sheen over everything sewn on
   out.push(useLayer(key, 's'), useLayer(key, 'l'))
   return out.join('')
