@@ -61,7 +61,8 @@ export function startRailWatch() {
   if (started || typeof document === 'undefined') return
   started = true
   const root = document.documentElement
-  let last = -1, lastLeft = -1, lastBox = '', watched = new Set(), queued = 0
+  let last = -1, lastLeft = -1, lastBox = '', watched = new Set(), queued = 0, dropAt = 0, dropTimer = 0
+  const DROP_HOLD = 1500
   const ro = window.ResizeObserver ? new ResizeObserver(() => measure()) : null
   const measure = () => {
     let h = 0, box = 0, l = window.innerWidth, r = 0
@@ -77,6 +78,13 @@ export function startRailWatch() {
       for (const el of now) if (!watched.has(el)) ro.observe(el)
       watched = now
     }
+    // (owner 11-30: the dock twitched on a tab switch: the rail comes down and back up as the next page's ads load.
+    // A taller rail is taken at once; a shorter one, or none, only once it has held for a moment)
+    if (h < last && last > 0) {
+      if (!dropAt) dropAt = Date.now()
+      if (Date.now() - dropAt < DROP_HOLD) { if (!dropTimer) dropTimer = setTimeout(() => { dropTimer = 0; measure() }, DROP_HOLD); return }
+    }
+    dropAt = 0
     // --web-rail-box: the ad's own box, without the close tab above it (the dock's floor runs down to it).
     // --web-rail-l / --web-rail-r: the ad's left and right sides, so an overlay can leave exactly the ad uncovered
     // and still dim the page beside it (a 728 ad in a 1280 window)
