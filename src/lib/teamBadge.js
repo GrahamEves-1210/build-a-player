@@ -5,7 +5,8 @@
 //
 //   NFL     a pro crest: chamfered top, a point at the foot, the sleeve stripes across it
 //   NBA     a roundel: rim, pin line, the ball's seams pressed faintly into the field
-//   college a varsity shield with a chevron in the school's second colour (conferences: the same, in graphite)
+//   college a letterman's felt patch: a stitched border, chenille letters on an arch, the school on a bowed banner
+//   (a conference drawn as a badge keeps the varsity shield with a chevron, in graphite)
 //   soccer  a club crest: the abbreviation on the field, the shirt's pattern (stripes, hoops, halves, a sash) below a rule
 //
 // Enamel and metal: a lit rim, a dark keyline that keeps a navy badge off a dark screen, a soft sheen across the top.
@@ -14,6 +15,7 @@
 import { NFL_LOOKS, NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { norm, lum, contrast, dist, shade, mix, readOn } from './artColor.js'
 import { word } from './artType.js'
+import GLYPHS from './artGlyphs.js'
 
 const f1 = n => (Math.round(n * 10) / 10).toString()
 
@@ -52,7 +54,7 @@ const SHAPE = {
 }
 const isRound = kind => kind === 'round'
 const shapeEl = (kind, attrs) => (isRound(kind) ? `<circle cx="50" cy="50" r="41.5" ${attrs}/>` : `<path d="${SHAPE[kind]}" ${attrs}/>`)
-const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' : league === 'soc' || league === 'nat' ? 'club' : 'shield')
+const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' : league === 'soc' || league === 'nat' ? 'club' : league === 'cfb' || league === 'cbb' ? 'patch' : 'shield')
 
 // the field's pattern, clipped to the field
 function pattern(kind, look, u, rib = false) {
@@ -128,7 +130,106 @@ function ribbon(look, place, u) {
   return out.join('')
 }
 
+// ── College: a letterman's patch ────────────────────────────────────────────────────────────────────────────────
+// (owner 12-01: "make the college logos better, look a little collegiate") A sewn felt patch, not an enamel pin:
+// a crest with scooped top corners, its felt border in the school's second colour with a running stitch through it
+// and a second stitch just inside, the abbreviation in chenille block letters set on a gentle arch, and the school's
+// name on a banner that bows the other way below it. Drawn 22px or under: the patch, its border and straight letters.
+const PATCH = 'M10 23Q21.5 22 22.5 10H77.5Q78.5 22 90 23V53C90 73 72 84 50 93C28 84 10 73 10 53Z'
+const patchEl = (attrs, tf = '') => `<path d="${PATCH}"${tf ? ` transform="${tf}"` : ''} ${attrs}/>`
+// a word along a circle: arch (the centre below, the letters fanned like a varsity arch) or bow (the centre above,
+// the letters riding a banner that dips). cy is the word's centre at the middle of the arc. Same layers as word().
+function arcWord(set, text, cx, cy, h, maxW, R, o = {}) {
+  const { fill = '#fff', bold = 0, line = null, lw = 0, line2 = null, lw2 = 0, shadow = 0, track = 0, bow = false, id } = o
+  const S = GLYPHS[set], at = []
+  let x = 0, first = null, right = 0
+  for (const c of String(text ?? '').toUpperCase()) {
+    const g = S.g[c]
+    if (!g) { x += 22 + track; continue }
+    const [adv, l, r, d] = g
+    if (first == null) first = l
+    at.push({ m: x + (l + r) / 2 - first, c: (l + r) / 2, d }); right = x + r - first; x += adv + track
+  }
+  if (!at.length) return ''
+  const pad = bold + (line ? lw : 0) + (line2 ? lw2 : 0)
+  const k = Math.min(h / (S.cap + 2 * pad), maxW / (right + 2 * pad))
+  const oy = bow ? cy - R : cy + R
+  const parts = at.map(g => {
+    const th = ((g.m - right / 2) * k) / R
+    const px = cx + R * Math.sin(th), py = oy + (bow ? 1 : -1) * R * Math.cos(th)
+    return `<path d="${g.d}" transform="translate(${f1(px)} ${f1(py)}) rotate(${((bow ? -th : th) * 180 / Math.PI).toFixed(2)}) scale(${k.toFixed(4)}) translate(${f1(-g.c)} ${f1(S.cap / 2)})"/>`
+  }).join('')
+  const sw = w => `stroke-width="${f1(w)}" stroke-linejoin="miter" stroke-miterlimit="3"`
+  const use = attrs => `<use href="#${id}" ${attrs}/>`
+  let out = `<defs><g id="${id}">${parts}</g></defs>`
+  if (shadow) out += use(`fill="#000" stroke="#000" ${sw(2 * pad + 3)} opacity="${shadow}" transform="translate(.5 1.3)"`)
+  if (line2) out += use(`fill="${line2}" stroke="${line2}" ${sw(2 * (bold + lw + lw2))}`)
+  if (line) out += use(`fill="${line}" stroke="${line}" ${sw(2 * (bold + lw))}`)
+  return out + use(`fill="${fill}"${bold ? ` stroke="${fill}" ${sw(2 * bold)}` : ''}`)
+}
+// the school's name on a banner bowed under the letters, its tails folded back behind the patch
+function patchBanner(look, place, u) {
+  const t = fitPlace(placeText(place))
+  if (!t) return ''
+  const cx = 50, cy = 71, R = 92, hh = 8.2, half = 40, oy = cy - R
+  const band = dist(look.r, look.f) < 60 ? shade(look.f, 0.45) : look.r
+  const tail = shade(band, 0.62), fold = shade(band, 0.38)
+  const ink = readOn(band, [look.f, look.i, '#ffffff', '#16181b'], 3.2)
+  const a = half / R, P = (th, r) => `${f1(cx + r * Math.sin(th))} ${f1(oy + r * Math.cos(th))}`
+  const deg = a * 180 / Math.PI
+  // a tail in the end's own frame (x along the banner, outward; y down), folded back and dropped a little
+  const tailAt = side => {
+    const [ex, ey] = P(side * a, R).split(' ')
+    return `<g transform="translate(${ex} ${ey}) rotate(${f1(-side * deg)}) scale(${side} 1)">` +
+      `<path d="M-5 ${f1(-hh + 4)}H11L7.5 4L11 ${f1(hh + 4)}H0L-5 ${f1(hh)}Z" fill="${tail}" stroke="#0a0c0f" stroke-width="1.3" stroke-linejoin="round"/>` +
+      `<path d="M-5 ${f1(hh)}L0 ${f1(hh)}V${f1(hh + 4)}Z" fill="${fold}"/></g>`
+  }
+  return tailAt(-1) + tailAt(1) +
+    `<linearGradient id="${u}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(band, '#ffffff', 0.18)}"/><stop offset=".5" stop-color="${band}"/><stop offset="1" stop-color="${shade(band, 0.8)}"/></linearGradient>` +
+    `<path d="M${P(-a, R - hh)}A${R - hh} ${R - hh} 0 0 0 ${P(a, R - hh)}L${P(a, R + hh)}A${R + hh} ${R + hh} 0 0 1 ${P(-a, R + hh)}Z" fill="url(#${u}rb)" stroke="#0a0c0f" stroke-width="1.3" stroke-linejoin="round"/>` +
+    // the banner's own stitching, just inside its edges
+    `<g fill="none" stroke="${ink}" stroke-width=".55" stroke-dasharray="1.6 1.3" opacity=".5"><path d="M${P(-a + 0.02, R - hh + 1.9)}A${R - hh + 1.9} ${R - hh + 1.9} 0 0 0 ${P(a - 0.02, R - hh + 1.9)}"/><path d="M${P(-a + 0.02, R + hh - 1.9)}A${R + hh - 1.9} ${R + hh - 1.9} 0 0 0 ${P(a - 0.02, R + hh - 1.9)}"/></g>` +
+    arcWord('mono', t, cx, cy + 0.2, 9.6, 2 * half - 8, R, { fill: ink, bold: 0.8, track: t.length > 10 ? 2 : 5, bow: true, id: u + 'p' })
+}
+function patchBadge(look, t, u, small, place = '') {
+  const rib = !small && !!placeText(place) && placeText(place) !== t
+  const n = t.length
+  // the felt border: the second colour, flat (felt, not metal), lit only faintly from the top
+  const rimW = small ? 9 : 7.5
+  // (a black border lifted a little, so its edge still shows on the app's dark screens)
+  const felt = lum(look.r) < 0.012 ? mix(look.r, '#ffffff', 0.16) : look.r
+  const thread = readOn(felt, [look.f, look.i, '#ffffff', '#16181b'], 2.2)
+  const fLo = shade(look.f, 0.82), fHi = mix(look.f, '#ffffff', 0.06)
+  // the chenille: the letters' face looped, a faint darker knot on a grid
+  const knot = lum(look.i) > 0.5 ? shade(look.i, 0.8) : mix(look.i, '#ffffff', 0.18)
+  const out = [
+    `<defs><clipPath id="${u}c">${patchEl('')}</clipPath>` +
+    `<linearGradient id="${u}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(felt, '#ffffff', 0.12)}"/><stop offset="1" stop-color="${shade(felt, 0.84)}"/></linearGradient>` +
+    `<linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fHi}"/><stop offset="1" stop-color="${fLo}"/></linearGradient>` +
+    (small ? '' : `<pattern id="${u}k" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="${look.i}"/><circle cx="1.8" cy="1.8" r="1.5" fill="${knot}" opacity=".4"/><circle cx="5.3" cy="5.3" r="1.5" fill="${knot}" opacity=".4"/></pattern>`) + '</defs>',
+    patchEl(`fill="#0a0c0f" stroke="#0a0c0f" stroke-width="${rimW + (small ? 4.4 : 3.2)}" stroke-linejoin="round"`),
+    patchEl(`fill="url(#${u}f)"`),
+    patchEl(`fill="none" stroke="url(#${u}r)" stroke-width="${rimW}" stroke-linejoin="round"`),
+  ]
+  if (!small) {
+    // the running stitch through the border, and a second one sewn just inside it on the field
+    out.push(patchEl(`fill="none" stroke="${thread}" stroke-width="1.05" stroke-dasharray="2.6 1.9" stroke-linecap="round" opacity=".9"`))
+    out.push(patchEl(`fill="none" stroke="${look.r}" stroke-width=".9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity=".7"`, 'translate(50 52) scale(.84) translate(-50 -52)'))
+  }
+  // the letters: chenille block on felt, the inner felt outline and a dark keyline; arched over the banner
+  if (small) out.push(word('mono', t, 50, 46, n >= 3 ? 36 : 40, 72, { fill: look.i, line: look.l, lw: 4, line2: '#0a0c0f', lw2: 2, bold: 0.8, track: 5, id: u + 'm' }))
+  else {
+    const [cy, h, maxW, R] = rib ? [38, n >= 4 ? 22 : n >= 3 ? 25 : 28, 56, 92] : [47, n >= 4 ? 26 : n >= 3 ? 29 : 33, 62, 100]
+    out.push(arcWord('varsity', t, 50, cy, h, maxW, R, { fill: `url(#${u}k)`, line: look.l, lw: 4, line2: '#0a0c0f', lw2: 1.8, bold: 3, track: 3, shadow: 0.3, id: u + 'm' }))
+    // a soft light across the top of the felt, and the border's lit edge
+    out.push(`<g clip-path="url(#${u}c)"><path d="M-5 -5H105V16L-5 44Z" fill="#fff" opacity="${lum(look.f) > 0.5 ? 0.1 : 0.05}"/></g>`)
+  }
+  if (rib) out.push(patchBanner(look, place, u))
+  return out.join('')
+}
+
 function badge(kind, look, t, u, small, place = '') {
+  if (kind === 'patch') return patchBadge(look, t, u, small, place)
   const rimW = small ? 7 : 6, key = small ? 2.2 : 1.6
   const rimHi = mix(look.r, '#ffffff', lum(look.r) > 0.6 ? 0.5 : 0.35), rimLo = shade(look.r, lum(look.r) > 0.6 ? 0.72 : 0.6)
   const fHi = mix(look.f, '#ffffff', lum(look.f) < 0.03 ? 0.14 : 0.12), fLo = shade(look.f, 0.72)
@@ -187,7 +288,7 @@ export function badgeBody({ league = 'nfl', team = '', colors, small = false } =
 // jerseys and helmets"): the monogram in the badge's face and colours, centred in a 100 x 100 box
 export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
   const [kind, look, t] = prep(league, team, colors)
-  const varsity = kind === 'pro' || kind === 'shield'
+  const varsity = kind === 'pro' || kind === 'shield' || kind === 'patch'
   return word(varsity ? 'varsity' : 'mono', t, 50, 50, t.length >= 3 ? 44 : 54, 96, { fill: look.i, line: look.l, lw: 3.2, line2: '#0a0c0f', lw2: 1.6, bold: varsity ? 3 : 0.8, track: varsity ? 3 : 5, id: 'gl' + (++seq).toString(36) })
 }
 
