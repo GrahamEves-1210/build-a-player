@@ -16,6 +16,7 @@ import { getBucketGuardArchetype, getBucketBigArchetype, TEAM_RATINGS, ALLTIME_T
 import { SAL_REP_TYPES, SAL_ATTR_MAP } from './BucketSalaryCap'
 import QBAvatar from './QBAvatar'
 import BucketFigureOverlay from './BucketFigureOverlay'
+import { teamHint } from '../lib/teamHint'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard } from '../lib/seasonFacts'
@@ -2114,7 +2115,7 @@ function TeamStarters({ teamShort, teamColor, isBig, iqPhoto, isAllTime = false,
       {five.map((p, k) => {
         const isMe  = !!p.you
         const hid   = !isMe && NBA_HEADSHOTS[p.name]
-        const photo = isMe ? iqPhoto : (hid ? `${HEADSHOT_BASE}/nba/${hid}.webp` : null)
+        const photo = isMe ? teamHint(iqPhoto, teamShort) : (hid ? `${HEADSHOT_BASE}/nba/${hid}.webp` : null)
         return (
           <div key={isMe ? 'you' : p.name} className={`sk-five-p${isMe ? ' is-me' : ''}`}>
             <QBAvatar photo={photo} team={isMe ? teamShort : p.team} color={teamColor} size={42} logoDir="/logos/nba/" who={isMe ? null : p} />
