@@ -35,7 +35,71 @@ const env = (k, v) => +(process.env[k] ?? v)
 const SHADE_GAMMA0 = env('SG', 0.55), SHADE_MAX0 = env('SMAX', 0.74), AO = env('AO', 1.0), GLOSS0 = env('GL', 0.95), OVER0 = env('OV', 0.3), GLOSS_FLOOR = 0.02, REF = env('REF', 0.8)
 // (the NBA tanks are near-flat cloth now, owner 12-01: "the jersey doesnt need to be inflated to look 3D": a soft
 // shade at the sides, a faint sheen, the team's colour kept true over the chest)
-const FLAT = { tankv: { SMAX: 0.3, GL: 0.16, OV: 0.02 }, tankr: { SMAX: 0.3, GL: 0.16, OV: 0.02 } }
+// (owner 12-01, then: "keep this basketball silhouette but make it 3D like football jersey, this doesnt mean it has to
+// look inflated": the tanks are lit at the tee's strength again, over the flat kit's outline; FLAT=1 for the v14 look)
+const FLAT = process.env.FLAT === '1' ? { tankv: { SMAX: 0.3, GL: 0.16, OV: 0.02 }, tankr: { SMAX: 0.3, GL: 0.16, OV: 0.02 } } : {}
+// a tank's bands lie flat (lib/jerseyArt.js tank3d: the neck and armhole bindings, the side piping): across each band's
+// width the light is held at what it is just inside the band, so the shading never curves it into a tube; along the
+// band it still changes (the armpit's hollow, the side falling into shade). (path, width in design units)
+const TANK_ARMS = ['M36 81.6L42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19L49 12', 'M164 81.6L158 81C150 79 146 72 146 64L146 50C146 38 148 26 149 19L151 12']
+const TANK_SIDES = ['M42 200L42 80', 'M158 200L158 80']
+const BANDS = {
+  tankv: [['M73.6 4L74 10Q84 32 100 48Q116 32 126 10L126.4 4', 7], ...TANK_ARMS.map(d => [d, 7]), ...TANK_SIDES.map(d => [d, 8])],
+  tankr: [['M73.6 4L74 10C76 30 86 40.5 100 40.5C114 40.5 124 30 126 10L126.4 4', 7], ...TANK_ARMS.map(d => [d, 7]), ...TANK_SIDES.map(d => [d, 8])],
+}
+// (M L C Q only, absolute)
+function polyline(d) {
+  const t = d.match(/[MLCQ]|-?[\d.]+/g), pts = []
+  let i = 0, cmd, x = 0, y = 0
+  const n = () => +t[i++]
+  while (i < t.length) {
+    if (/[MLCQ]/.test(t[i])) cmd = t[i++]
+    if (cmd === 'M' || cmd === 'L') { x = n(); y = n(); pts.push([x, y]) }
+    else if (cmd === 'Q') { const [ax, ay, bx, by] = [n(), n(), n(), n()]; for (let k = 1; k <= 24; k++) { const u = k / 24, v = 1 - u; pts.push([v * v * x + 2 * v * u * ax + u * u * bx, v * v * y + 2 * v * u * ay + u * u * by]) } x = bx; y = by }
+    else if (cmd === 'C') { const [ax, ay, bx, by, cx, cy] = [n(), n(), n(), n(), n(), n()]; for (let k = 1; k <= 24; k++) { const u = k / 24, v = 1 - u; pts.push([v ** 3 * x + 3 * v * v * u * ax + 3 * v * u * u * bx + u ** 3 * cx, v ** 3 * y + 3 * v * v * u * ay + 3 * v * u * u * by + u ** 3 * cy]) } x = cx; y = cy }
+  }
+  return pts
+}
+function flattenBands(cut, layers, w, h) {
+  const bands = BANDS[cut]
+  if (!bands) return
+  const k = w / 200
+  const segs = []
+  for (const [d, bw] of bands) {
+    const P = polyline(d)
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [ax, ay] = P[i], [bx, by] = P[i + 1], len = Math.hypot(bx - ax, by - ay)
+      if (len < 1e-6) continue
+      let nx = -(by - ay) / len, ny = (bx - ax) / len
+      // (the normal toward the body: the chest's middle)
+      if (nx * (100 - ax) + ny * (110 - ay) < 0) { nx = -nx; ny = -ny }
+      segs.push([ax, ay, bx, by, len, nx, ny, bw])
+    }
+  }
+  const src = layers.map(L => Float32Array.from(L))
+  const samp = (F, x, y) => {
+    x = Math.max(0, Math.min(w - 1.001, x)); y = Math.max(0, Math.min(h - 1.001, y))
+    const x0 = Math.floor(x), y0 = Math.floor(y), tx = x - x0, ty = y - y0, i = y0 * w + x0
+    return F[i] * (1 - tx) * (1 - ty) + F[i + 1] * tx * (1 - ty) + F[i + w] * (1 - tx) * ty + F[i + w + 1] * tx * ty
+  }
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const X = (px + 0.5) / k, Y = (py + 0.5) / k
+    let best = null, bd = 1e9
+    for (const s of segs) {
+      const [ax, ay, bx, by, len, nx, ny, bw] = s
+      const u = Math.max(0, Math.min(1, ((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / (len * len)))
+      const dx = X - (ax + u * (bx - ax)), dy = Y - (ay + u * (by - ay)), dd = Math.hypot(dx, dy)
+      if (dd < bd) { bd = dd; best = s }
+    }
+    if (!best || bd >= best[7]) continue
+    const [, , , , , nx, ny, bw] = best
+    const t = (X - best[0]) * nx + (Y - best[1]) * ny
+    if (t < -1 || t >= bw) continue
+    const m = bw - Math.max(0, t), sx = (X + nx * m) * k - 0.5, sy = (Y + ny * m) * k - 0.5
+    const i = py * w + px
+    layers.forEach((L, j) => { L[i] = samp(src[j], sx, sy) })
+  }
+}
 
 async function layers(cut) {
   const F = FLAT[cut] ?? {}, pick = (k, v) => (process.env[k] != null ? v : F[k] ?? v)
@@ -60,13 +124,18 @@ async function layers(cut) {
   vals.sort((x, y) => x - y)
   const ref = vals[Math.floor(vals.length * REF)]
   const shade = Buffer.alloc(n * 4), light = Buffer.alloc(n * 4)
+  const S1 = new Float32Array(n), S2 = new Float32Array(n)
   for (let i = 0; i < n; i++) {
     const s = lumD[i] / ref, o = Math.min(1, lumO[i] / oref) ** AO
-    const a1 = Math.min(SHADE_MAX, 1 - Math.min(1, s * o) ** SHADE_GAMMA) * A[i]
+    S1[i] = Math.min(SHADE_MAX, 1 - Math.min(1, s * o) ** SHADE_GAMMA)
     const L = Math.max(0, (lumG[i] - GLOSS_FLOOR) * GLOSS + Math.max(0, s - 1) * OVER)
-    const a2 = Math.min(1, L) ** (1 / 2.2) * A[i]
-    shade[i * 4 + 3] = Math.round(a1 * 255)
-    light.fill(255, i * 4, i * 4 + 3); light[i * 4 + 3] = Math.round(a2 * 255)
+    S2[i] = Math.min(1, L) ** (1 / 2.2)
+  }
+  // (before the outline's alpha: the band's light taken from the cloth just inside it)
+  if (!FLAT[cut]) flattenBands(cut, [S1, S2], D.w, D.h)
+  for (let i = 0; i < n; i++) {
+    shade[i * 4 + 3] = Math.round(S1[i] * A[i] * 255)
+    light.fill(255, i * 4, i * 4 + 3); light[i * 4 + 3] = Math.round(S2[i] * A[i] * 255)
   }
   const mk = buf => sharp(buf, { raw: { width: D.w, height: D.h, channels: 4 } })
   const sizes = {}
