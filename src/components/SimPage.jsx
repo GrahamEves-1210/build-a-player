@@ -50,9 +50,8 @@ import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatTable, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import { nflSeasonCard } from '../utils/seasonCard'
-import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave } from './simFlow'
 import { offDefGrade, statCols, poLine } from './simParts'
 
@@ -61,8 +60,6 @@ const cx = (...a) => a.filter(Boolean).join(' ')
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 
-// the shared count-up (lib/useCountUp.js); runs once there's a number to count to
-const useCountUp = (target, duration = 900, enabled = true) => countUp(target, { run: enabled && !!target, ms: duration })
 
 // a depth chart in the kit's list: the spot, the face, the name, the OVR, his row lit
 function DepthView({ title, rows }) {
@@ -450,12 +447,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
     <SimGrid rail={<>
       {final && <ActionBar><PrimaryButton onClick={onNext}>{(final.playoffs ?? playoffs) ? 'Enter the playoffs' : 'Season summary'}</PrimaryButton></ActionBar>}
       {plate && !final && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
-      {final && (
-        <section className="sk-sec">
-          <SectionHead small>Production</SectionHead>
-          <StatTable cols={statCols(kind, final)} name={userName} meta={`${final.team?.short ?? '—'} · ${statPos(kind, final, build)}`} />
-        </section>
-      )}
+      {final && <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} />}
       {final && director && pool && <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} />}
       {depth && <div className="sk-desk">{depth}</div>}
       {!adsDisabled && <div id="ramp-cntr1-season" className="plf-banner-ad" style={{ minHeight: 0 }} />}
@@ -470,6 +462,14 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
     </SimGrid>
   )
+}
+// the season's stat block (the kit's StatSheet): the season line and per game, the headline stat in the team's
+// colour, the league rank as a tag when the season has a league to rank in
+const SHEET_LEAD = { qb: 'yds', rb: 'rushYds', wr: 'recYds', te: 'recYds', db: 'int', dl: 'sck', lb: 'tkl', ol: 'pnk', k: 'pts' }
+function NflSheet({ kind, r, build, userName, director = null, pool = null }) {
+  const cols = statCols(kind, r)
+  const board = useMemo(() => (director && pool ? leaderBoard({ sport: 'nfl', pos: kind, pool, seed: director.seed, you: { name: userName, team: r.team?.short, value: leaderValue(r, kind) }, league: r.team?.isAllTime ? LEAGUE[kind] : null }) : null), [r]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'} · ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
 }
 // the league's leaders at his position, with his place (worked out once)
 function NflLeaders({ pos, pool, seed, name, team, value }) {
@@ -744,9 +744,7 @@ const bestLine = (kind, b) => kind === 'k' ? `${b.fgm}/${b.fga} FG${b.long ? ` �
 function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mvpWon = false, protWon = false, userName = 'Guest', isSalaryMode = false }) {
   const { ovr, wins, losses, playoffs, sbResult, bestGame, team } = result
   const champion = sbResult?.won
-  const [show, setShow] = useState(false)
   const [sharing, setSharing] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setShow(true), 200); return () => clearTimeout(t) }, [])
 
   // the season as a share card (Share Season): the report's nameplate and the card's are one (same OVR, same archetype)
   const arch = build && types ? archOf(kind, ovr, build, types) : null
@@ -758,18 +756,6 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       rows: buildRows(build, types, META[kind], isSalaryMode && kind === 'qb'),
     })
   }, [result, build, types, kind, arch, userName, isSalaryMode, mvpWon, protWon])
-
-  // the season's numbers count up once
-  const v = {
-    yds: useCountUp(result.seasonPassYds, 1200, show && kind === 'qb'), td: useCountUp(result.seasonTDs, 900, show && kind === 'qb'),
-    rushYds: useCountUp(kind === 'rb' ? result.seasonRushYds : result.seasonRushYds, 1000, show && (kind === 'qb' || kind === 'rb')),
-    recYds: useCountUp(result.seasonRecYds, 1200, show && (kind === 'wr' || kind === 'te' || kind === 'rb')),
-    tkl: useCountUp(result.seasonTackles, 1000, show && (kind === 'db' || kind === 'lb' || kind === 'dl')),
-    sck: useCountUp(result.seasonSacks, 900, show && (kind === 'dl' || kind === 'lb' || kind === 'qb')),
-    pnk: useCountUp(result.seasonPancakes, 1000, show && kind === 'ol'), pts: useCountUp(result.seasonPoints, 1000, show && kind === 'k'),
-  }
-  const values = kind === 'qb' ? { yds: v.yds, td: v.td, rushYds: v.rushYds, sck: v.sck } : kind === 'rb' ? { rushYds: v.rushYds, recYds: v.recYds }
-    : (kind === 'wr' || kind === 'te') ? { recYds: v.recYds } : kind === 'db' ? { tkl: v.tkl } : kind === 'lb' ? { tkl: v.tkl, sck: v.sck } : kind === 'dl' ? { tkl: v.tkl, sck: v.sck } : kind === 'ol' ? { pnk: v.pnk } : { pts: v.pts }
 
   const lastPo = playoffs ? result.playoffRounds?.[result.playoffRounds.length - 1] ?? null : null
   const sbLost = playoffs && (lastPo?.round ?? sbResult?.round) === 'Super Bowl' && !champion
@@ -820,8 +806,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       {/* the result first, then what the season earned */}
       {APP_SIM && <SeasonRewards result={result} />}
       <section className="sk-sec">
-        <SectionHead small>Season stats</SectionHead>
-        <StatTable cols={statCols(kind, result)} name={userName} meta={`${team?.short ?? '—'} · ${statPos(kind, result, build)}`} values={values} ready={show} />
+        <NflSheet kind={kind} r={result} build={build} userName={userName} />
         {champion && <div className="bap-panel"><span className="bap-eyebrow sk-sb-lbl">Super Bowl</span><StatStrip items={sbItems(kind, sbResult)} size={26} /></div>}
       </section>
       {playoffs && <GameList title="Playoff run" rows={playoffRows(result.playoffRounds)} />}

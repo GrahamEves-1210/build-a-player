@@ -44,8 +44,6 @@
 .col-moves li.is-down em { color: var(--bap-loss); }
 
 /* the season line */
-.col-line { display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 12px; }
-.col-line .bap-strip + .bap-strip { padding-top: 12px; border-top: 1px solid var(--bap-hair); }
 
 /* schedule rows: the ranking at kickoff before the school, OT after the score */
 .sk-game-name em, .col-key-opp em, .col-std-team em, .col-top25-row span em { margin-right: 5px; font-style: normal; font-family: var(--bap-display); font-size: .92em; color: var(--bap-text-3); }
@@ -251,4 +249,3 @@
 .col-trophy { width: 96px; height: auto; }
 /* the draft numbers: a long label (GUARDS AND WINGS · OF 48) wraps under its number instead of running into the next */
 .col-draft .bap-stat > small { white-space: normal; line-height: 1.15; }
-.col-line .bap-stat > small { white-space: normal; line-height: 1.15; }

@@ -145,13 +145,15 @@ const upRow = (g, v, i) => ({
 })
 
 // ── his season, as the graphic puts it up: five numbers ──
+// the season line in the stat block's caps headers (GP first, then the position's numbers, the headline stat first)
 function statLine(t, pos) {
   if (!t) return []
-  if (pos === 'qb') return [['Pass yds', n(t.seasonPassYds)], ['TD', n(t.seasonTDs)], ['INT', n(t.seasonINTs)], ['Cmp%', f1(t.seasonCompPct)], ['Rush yds', n(t.seasonRushYds)]]
-  if (pos === 'rb') return [['Rush yds', n(t.seasonRushYds)], ['TD', n((t.seasonRushTDs ?? 0) + (t.seasonRecTDs ?? 0))], ['YPC', f1(t.seasonYPC)], ['Rec', n(t.seasonRecs)], ['Rec yds', n(t.seasonRecYds)]]
-  if (pos === 'dl') return [['Sacks', h(t.seasonSacks)], ['TFL', h(t.seasonTFL)], ['Tackles', n(t.seasonTackles)], ['QB hurries', n(t.seasonQBHits)], ['FF', n(t.seasonFF)]]
-  if (pos === 'db') return [['INT', n(t.seasonINTs)], ['PD', n(t.seasonPD)], ['Tackles', n(t.seasonTackles)], ['TFL', h(t.seasonTFL)], ['FF', n(t.seasonFF)]]
-  return [['Rec', n(t.seasonRecs)], ['Yds', n(t.seasonRecYds)], ['TD', n(t.seasonRecTDs)], ['YPR', f1(t.seasonYPR)], ['Long', n(t.seasonLong)]]
+  const gp = ['GP', n(t.games?.length ?? t.gp)]
+  if (pos === 'qb') return [gp, ['YDS', n(t.seasonPassYds)], ['TD', n(t.seasonTDs)], ['INT', n(t.seasonINTs)], ['CMP%', f1(t.seasonCompPct)], ['RUSH', n(t.seasonRushYds)]]
+  if (pos === 'rb') return [gp, ['YDS', n(t.seasonRushYds)], ['TD', n((t.seasonRushTDs ?? 0) + (t.seasonRecTDs ?? 0))], ['YPC', f1(t.seasonYPC)], ['REC', n(t.seasonRecs)], ['REC YDS', n(t.seasonRecYds)]]
+  if (pos === 'dl') return [gp, ['SCK', h(t.seasonSacks)], ['TFL', h(t.seasonTFL)], ['TKL', n(t.seasonTackles)], ['HURR', n(t.seasonQBHits)], ['FF', n(t.seasonFF)]]
+  if (pos === 'db') return [gp, ['INT', n(t.seasonINTs)], ['PD', n(t.seasonPD)], ['TKL', n(t.seasonTackles)], ['TFL', h(t.seasonTFL)], ['FF', n(t.seasonFF)]]
+  return [gp, ['REC', n(t.seasonRecs)], ['YDS', n(t.seasonRecYds)], ['TD', n(t.seasonRecTDs)], ['YPR', f1(t.seasonYPR)], ['LNG', n(t.seasonLong)]]
 }
 
 // ── the games that made the regular season: the biggest win, the one that got away, his best day ──
@@ -299,7 +301,7 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
   const total = v.reg.length
   const bowlEligible = w >= 6
   const sub = done ? (bowlEligible ? 'Bowl eligible' : 'Six wins makes a team bowl eligible') : null
-  const line = <SeasonLine sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular ?? r, pos)} />
+  const line = <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular ?? r, pos)} />
   const leaders = (L?.boards ?? (L ? [L] : [])).filter(B => B.rows?.length > 0).map(B => (
     <LeadersList key={B.key ?? B.label} title="FBS Leaders" name={userName}
       board={{ label: B.label, rank: B.rank, rows: B.rows.slice(0, 6).map((x, i) => ({ rank: i + 1, me: x.isUser, name: x.isUser ? userName : x.name, team: x.team, value: h(x.value) })) }} />
@@ -724,7 +726,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
         </>}>
         {/* the result first, then what the season earned */}
         {rewards && <SeasonRewards result={r} />}
-        <SeasonLine sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full, pos)} />
+        <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full, pos)} />
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, pos, i))} />}
         <PollChart ranks={v.ranks} final moves short={pollShort} />
         <BoxLog games={[...v.reg, ...v.post]} v={v} pos={pos} totals={full} sub={`${userName} · Every game`} />

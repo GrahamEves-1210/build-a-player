@@ -19,7 +19,7 @@ import BucketFigureOverlay from './BucketFigureOverlay'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatGroups, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, PlayByPlay, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, PlayByPlay, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import SiteFooter from './SiteFooter'
 import { IS_APP, APP_LOOK } from '../lib/platform'
@@ -749,16 +749,20 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
 }
 
 // ─── Season Stat Components ───────────────────────────────────────────────────
-function StatCard({ ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per }) {
+// The season's stat block (the kit's StatSheet): per game first, the NBA's own way, then the season's totals; points
+// in the team's colour, the scoring rank as a tag when there's a league to rank in
+function StatCard({ r, name, board = null }) {
+  const gp = r.games?.length ?? 82
+  const n = v => (v == null ? null : Number(v))
+  const tot = v => (v == null ? null : Math.round(Number(v) * gp).toLocaleString())
   const pct = v => (v != null ? `${v}%` : null)
-  return (
-    <StatGroups groups={[
-      { label: 'Per game', items: [[ppg, 'PPG'], [rpg, 'RPG'], [apg, 'APG']] },
-      { label: 'Defense · ball control', items: [[spg, 'SPG'], [bpg, 'BPG'], [tov, 'TOV', 'l']] },
-      { label: 'Shooting', items: [[pct(fgPct), 'FG%'], [pct(threePct), '3P%'], [pct(ftPct), 'FT%']] },
-      { label: 'Efficiency', items: [[per, 'PER (est.)', 'gold'], ['15.0', 'League avg']] },
-    ]} />
-  )
+  const cols = [['gp', 'GP'], ['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK'], ['tov', 'TOV'], ['fg', 'FG%'], ['tp', '3P%'], ['ft', 'FT%'], ['per', 'PER']].map(([key, label]) => ({ key, label }))
+  const rows = [
+    { label: 'Per game', cells: { pts: n(r.ppg)?.toFixed(1), reb: n(r.rpg)?.toFixed(1), ast: n(r.apg)?.toFixed(1), stl: n(r.spg)?.toFixed(1), blk: n(r.bpg)?.toFixed(1), tov: n(r.tov)?.toFixed(1), fg: pct(r.fgPct), tp: pct(r.threePct), ft: pct(r.ftPct), per: r.per } },
+    { label: 'Season', cells: { gp, pts: tot(r.ppg), reb: tot(r.rpg), ast: tot(r.apg), stl: tot(r.spg), blk: tot(r.bpg), tov: tot(r.tov) } },
+  ]
+  const tag = board?.rank ? { text: board.rank === 1 ? 'Leads the league in scoring' : `No. ${board.rank} in the league in scoring`, top: board.rank === 1 } : null
+  return <StatSheet name={name} meta={`${r.team?.short ?? '—'} · ${r.position === 'big' ? 'Big' : 'Guard'}`} cols={cols} rows={rows} lead="pts" per={6} tags={tag ? [tag] : []} color={r.team?.color} />
 }
 
 // ─── Screen 1: Regular Season ─────────────────────────────────────────────────
@@ -790,11 +794,6 @@ function Stretch({ games, from, to }) {
   )
 }
 
-// the league's leaders at his position, with his place (worked out once)
-function HoopsLeaders({ pos, pool, seed, name, team, value, league }) {
-  const board = useMemo(() => leaderBoard({ sport: 'bucket', pos, pool, seed, you: { name, team: team?.short, value }, league }), [pos, pool, seed, value]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <LeadersList name={name} board={board} />
-}
 
 const awardRow = (key, award, x, line) => x && ({
   key, award, his: !!x.isPlayer, line,
@@ -811,6 +810,8 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   const [revealed,    setRevealed]    = useState(0)
   const [awardsPhase, setAwardsPhase] = useState(0)
   const allDone = director ? dr.done : revealed === games.length
+  // the scoring leaders, worked out once the season is in (the stat block's rank tag and the leaders list)
+  const board = useMemo(() => (allDone && director && pool ? leaderBoard({ sport: 'bucket', pos: result.position, pool, seed: director.seed, you: { name: userName, team: team?.short, value: ppg }, league: isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null }) : null), [allDone]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!allDone || adsDisabled || window.innerWidth > 768) return
@@ -857,9 +858,9 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
     <SimGrid rail={<>
       {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>Enter the playoffs</PrimaryButton></ActionBar>}
       {plate && !allDone && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
-      {allDone && <section className="sk-sec"><SectionHead small>Season stats</SectionHead><StatCard ppg={ppg} rpg={rpg} apg={apg} spg={spg} bpg={bpg} tov={tov} fgPct={fgPct} threePct={threePct} ftPct={ftPct} per={per} /></section>}
+      {allDone && <StatCard r={result} name={userName} board={board} />}
       {allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
-      {allDone && director && pool && <HoopsLeaders pos={result.position} pool={pool} seed={director.seed} name={userName} team={team} value={ppg} league={isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null} />}
+      {allDone && board && <LeadersList name={userName} board={board} />}
       {allDone && !adsDisabled && <div id="ramp-cntr1-square" className="simp-season-ad" />}
     </>}>
       <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
@@ -1915,7 +1916,6 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
     ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, bestGame, team,
   } = result
   const goatRank = computeGoatRank(result, awards)
-  const [show, setShow] = useState(false)
   const [sharing, setSharing] = useState(false)
 
   // the season as a share card (Share Season); the awards as this report shows them. The report's nameplate and the
@@ -1926,11 +1926,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
     mvp: awards ? !!awards.mvp?.isPlayer : !!result.mvp,
     dpoy: awards ? !!awards.dpoy?.isPlayer : !!result.dpoy,
   }), [result, awards, build, types, attrMap, arch, userName, isAllTime, isSalaryMode])
-  useEffect(() => { const t = setTimeout(() => setShow(true), 200); return () => clearTimeout(t) }, [])
 
-  const fgAnim    = useCountUp(fgPct,    900, show)
-  const threeAnim = useCountUp(threePct, 900, show)
-  const ftAnim    = useCountUp(ftPct,    900, show)
 
   const seriesRounds  = playoffRounds.filter(r => r.type === 'series')
   const lastSeries    = seriesRounds[seriesRounds.length - 1]
@@ -1990,11 +1986,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
       </ResultHero>
       {/* the result first, then what the season earned */}
       {APP_SIM && <SeasonRewards result={result} />}
-      <section className="sk-sec">
-        <SectionHead small>Season stats</SectionHead>
-        <StatCard ppg={show ? ppg : null} rpg={show ? rpg : null} apg={show ? apg : null} spg={show ? spg : null} bpg={show ? bpg : null} tov={show ? tov : null}
-          fgPct={show ? fgAnim : null} threePct={show ? threeAnim : null} ftPct={show ? ftAnim : null} per={show ? per : null} />
-      </section>
+      <StatCard r={result} name={userName} />
       {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}
       {bestGame && (
         <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts · ${bestGame.reb} reb · ${bestGame.ast} ast`, upcoming: '' }]} />
