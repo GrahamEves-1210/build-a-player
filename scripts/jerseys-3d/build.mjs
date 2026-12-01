@@ -1,7 +1,8 @@
 // Turns the Blender passes (scripts/jerseys-3d/jersey.py) into the two layers the app lays over its flat jersey
 // (lib/jersey3d.js): the shade (black, its alpha how much the light darkens the team's colour there: the folds, the
 // sides turning away, the inside of the neck) and the light (white, its alpha the satin sheen). Compositing them in
-// sRGB over any colour gives that colour lit as the white cloth was, so one render serves every team.
+// sRGB over any colour gives that colour lit as the white cloth was, so one render serves every team. The ao pass
+// (<cut>-ao.png) deepens the shade in the hollows: the armpits, under the collar, inside the neck.
 //
 //   node scripts/jerseys-3d/build.mjs <render dir> [--preview <outdir>]
 //
@@ -26,30 +27,37 @@ const read16 = async f => {
   for (let i = 0; i < a.length; i++) a[i] = u[i] / 65535
   return { a, w: info.width, h: info.height }
 }
-// the light's strength: how far the shade can darken (SHADE_GAMMA, and SHADE_MAX, its deepest), how strong the sheen
-// is (owner 12-01: "make them a bit brighter so they are easier to see": less murk in the shade, a touch more sheen)
+// the light's strength (owner 12-01: "bring back the extra 3d thing and lighting and depth"): how far the shade can
+// darken (SHADE_GAMMA, held under SHADE_MAX so a far side never goes flat black; a touch under the product shot's 0.8,
+// since he asked for them brighter too), how much the hollows add (AO), how strong the sheen is, how much the key's hot
+// spot lifts the cloth over the lit chest (OVER, above the REF percentile's light)
 const env = (k, v) => +(process.env[k] ?? v)
-const SHADE_GAMMA = env('SG', 0.5), SHADE_MAX = env('SMAX', 0.72), GLOSS = env('GL', 0.9), OVER = env('OV', 0.3), GLOSS_FLOOR = 0.03
+const SHADE_GAMMA = env('SG', 0.55), SHADE_MAX = env('SMAX', 0.74), AO = env('AO', 1.0), GLOSS = env('GL', 0.95), OVER = env('OV', 0.3), GLOSS_FLOOR = 0.02, REF = env('REF', 0.8)
 
 async function layers(cut) {
-  const D = await read16(join(dir, `${cut}-diffuse.png`)), G = await read16(join(dir, `${cut}-gloss.png`))
+  const D = await read16(join(dir, `${cut}-diffuse.png`)), G = await read16(join(dir, `${cut}-gloss.png`)), O = await read16(join(dir, `${cut}-ao.png`))
   const n = D.w * D.h
   // (film is transparent: colour is premultiplied by Blender? Raw PNG stores straight alpha)
-  const lumD = new Float32Array(n), lumG = new Float32Array(n), A = new Float32Array(n)
+  const lumD = new Float32Array(n), lumG = new Float32Array(n), lumO = new Float32Array(n), A = new Float32Array(n)
   const vals = []
   for (let i = 0; i < n; i++) {
     const a = D.a[i * 4 + 3]
     A[i] = a
     lumD[i] = (0.2126 * D.a[i * 4] + 0.7152 * D.a[i * 4 + 1] + 0.0722 * D.a[i * 4 + 2]) / 0.8
     lumG[i] = 0.2126 * G.a[i * 4] + 0.7152 * G.a[i * 4 + 1] + 0.0722 * G.a[i * 4 + 2]
+    lumO[i] = O.a[i * 4 + 1]
     if (a > 0.99) vals.push(lumD[i])
   }
+  // (the ao pass's open cloth reads 1)
+  const ov = []; for (let i = 0; i < n; i++) if (A[i] > 0.99) ov.push(lumO[i])
+  ov.sort((x, y) => x - y)
+  const oref = ov[Math.floor(ov.length * 0.6)]
   vals.sort((x, y) => x - y)
-  const ref = vals[Math.floor(vals.length * 0.85)]
+  const ref = vals[Math.floor(vals.length * REF)]
   const shade = Buffer.alloc(n * 4), light = Buffer.alloc(n * 4)
   for (let i = 0; i < n; i++) {
-    const s = lumD[i] / ref
-    const a1 = SHADE_MAX * (1 - Math.min(1, s) ** SHADE_GAMMA) * A[i]
+    const s = lumD[i] / ref, o = Math.min(1, lumO[i] / oref) ** AO
+    const a1 = Math.min(SHADE_MAX, 1 - Math.min(1, s * o) ** SHADE_GAMMA) * A[i]
     const L = Math.max(0, (lumG[i] - GLOSS_FLOOR) * GLOSS + Math.max(0, s - 1) * OVER)
     const a2 = Math.min(1, L) ** (1 / 2.2) * A[i]
     shade[i * 4 + 3] = Math.round(a1 * 255)
