@@ -173,6 +173,10 @@ export default function AppTabBar() {
   // Website: the app-look pages (home, profile) take the app's page styling
   useEffect(() => { if (!IS_APP) document.documentElement.classList.toggle('ag-page', WEB_DOCK_ON.has(state.page)) }, [state.page])
 
+  // (a screen opened over another screen, not over a page)
+  const lastScreen = useRef(null), swapRef = useRef(false)
+  if (screen !== lastScreen.current) { swapRef.current = !!screen && !!lastScreen.current; lastScreen.current = screen }
+  const swapped = swapRef.current
   if (!IS_APP && !APP_LOOK) return null
   const hidden = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
   const active = screen ?? pendingTab ?? (state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
@@ -180,7 +184,15 @@ export default function AppTabBar() {
   const atHome = state.page === 'splash' && !screen && !menuOpen && !authOpen && !player
   activeRef.current = active
   // in a live game every tab is a way out: it asks first (lib/liveLock.js)
-  const go = to => () => guardLeave(() => { setMenuOpen(false); setPendingTab(to === 'home' ? 'play' : to); setScreen(null); slideTo(to); nav(to) })
+  // (an open screen stays up until the tab's page has arrived, bap:page closes it: closing it first showed whatever
+  // page was under it for a moment, owner 12-01; a tab whose page is already the one underneath closes it at once)
+  const go = to => () => guardLeave(() => {
+    const tab = to === 'home' ? 'play' : to
+    setMenuOpen(false); setPendingTab(tab); slideTo(to)
+    if (!screen || TAB_FOR_PAGE[state.page] === tab) setScreen(null)
+    else setTimeout(() => setScreen(null), 1500)
+    nav(to)
+  })
   // a tab for the screen that's already open does nothing (it used to close it and
   // drop you on whatever page was underneath, often the profile)
   const open = which => () => { if (screen === which) return; guardLeave(() => { setMenuOpen(false); slideTo(which); setScreen(which) }) }
@@ -190,6 +202,9 @@ export default function AppTabBar() {
 
   return (
     <>
+      {/* one screen swapped for another (Daily ↔ Shop): a solid floor under the incoming one while it slides in, so the
+          page underneath never shows through its fade (owner 12-01: it flashed another screen) */}
+      {screen && swapped && <div className="ag-screen-floor" aria-hidden="true" />}
       {screen && (
         <Suspense fallback={<div className="ag-screen ag-screen--wait" />}>
           {screen === 'daily' ? <AppDaily sport={state.sport} onClose={closeHome} />

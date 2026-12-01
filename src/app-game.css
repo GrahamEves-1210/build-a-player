@@ -8804,3 +8804,8 @@ html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
   .ag-home .ag-home-inner { zoom: .8; }
   .ag-dock { zoom: .88; }
 }
+
+/* under a screen that replaced another (AppTabBar: Daily ↔ Shop), the page's own dark, so the incoming screen's fade
+   never shows the page beneath (owner 12-01) */
+.ag-screen-floor { position: fixed; inset: 0; z-index: 1039; background: var(--bap-bg); pointer-events: none; }
+html.has-left-rail:not(.is-app) .ag-screen-floor { left: var(--web-shift); }
