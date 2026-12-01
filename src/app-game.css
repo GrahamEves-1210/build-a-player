@@ -8965,3 +8965,5 @@ html:root :is(.spin-btn, .spin-reset-circle, .spin-panel .ag-btn:not(.spin-respi
 html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 14px 0 0 14px !important; }
 html:is(.is-app, .app-look) .spin-respin-half:last-child { border-radius: 0 14px 14px 0 !important; }
 html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-radius: 14px !important; }
+/* Franchise team pick: the full city under each badge, small enough to fit (owner 12-01) */
+.fsu-tm .fsu-tm-city { font-size: 11px; line-height: 1.1; letter-spacing: .02em; text-align: center; white-space: normal; max-width: 100%; }

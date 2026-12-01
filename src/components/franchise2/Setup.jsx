@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { NFL_CHEST_PLACE } from '../../lib/teamPlace'
 import { LeagueRules } from './Rules'
 import { TEAM, buildTeams, calibrate, strength, lineup, replacedBy, sideGrade, POS, POS_LABEL, DIVISIONS, DIV_OF, realHC, coachGrade, newCoachBuild, linesDone } from '../../lib/franchise2'
 import { coachPhoto } from './coachFace'
@@ -123,7 +124,7 @@ function TeamWall({ pick, onPick }) {
             {d.teams.map(s => (
               <button key={s} type="button" className={`fsu-tm${pick === s ? ' is-on' : ''}`} style={fkVars(s)} onClick={() => onPick(s)} aria-label={TEAM[s].name}>
                 <KLogo s={s} size={44} />
-                <small>{s}</small>
+                <small className="fsu-tm-city">{NFL_CHEST_PLACE[s] ?? s}</small>   {/* (the full city, owner 12-01) */}
               </button>
             ))}
           </div>
