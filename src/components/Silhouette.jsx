@@ -82,7 +82,7 @@ const ZONES = [
   { type: 'arm',             ax: 171, ay: 175, side: 'left',  cy: 0.504 },
   { type: 'playmaking',      ax: 350, ay: 240, side: 'right', cy: 0.464 },
   { type: 'accuracy',        ax: 110, ay: 216, side: 'left',  cy: 0.322 },
-  { type: 'size',            ax: 380, ay: 250, side: 'right', cy: 0.651 },
+  { type: 'size',            ax: 380, ay: 293, side: 'right', cy: 0.651 },   // (30px lower on screen, owner 11-30)
   { type: 'legs',            ax: 207, ay: 525, side: 'left',  cy: 0.686 },
   { type: 'pocket-presence', ax: 465, ay: 520, side: 'right', cy: 0.838 },
 ]
