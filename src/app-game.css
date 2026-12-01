@@ -8784,3 +8784,10 @@ html body .ag-dock, html .ag-dock { border-radius: var(--bap-r-2, 10px) !importa
 html.is-soccer { --ag-bg: var(--bap-bg); --sc-ink: var(--bap-bg); }
 html.is-soccer body, .ag-home--soccer, .ag-home--soccer .ag-home-site, [data-sport="soccer"] .build-footer-section, [data-sport="soccer"] .splash-site-footer { background: var(--bap-bg) !important; }
 .ag-home--soccer { --wm-bg: var(--bap-bg); }
+/* (owner 11-30: more of the 10px corner: blocks, keys and switches on Home's own 10px (.ag-home --hm-r), a lit pill
+   inside a switch 7px; tags stay small) */
+:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
+.ag-seg-pill, .cr-tabs-pill { border-radius: 7px !important; }
+html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 10px 0 0 10px !important; }
+html:is(.is-app, .app-look) .spin-respin-half:last-child { border-radius: 0 10px 10px 0 !important; }
+html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-radius: 10px !important; }
