@@ -53,6 +53,12 @@ export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
   const x = xRow(key, teamAs)
   if (x) return svgUri(jerseySvg({ ...x, variant }))
   const row = INDEX.p[key]
+  // a coach's photo the index doesn't list (the NBA's coaches, any in the coaches folders): his team's mark with HC on
+  // the plate, never a jersey (owner 11-30: coaches don't wear one)
+  if (!row && /^(nba-)?coaches\//.test(key)) {
+    const lg = key.startsWith('nba-') ? 'nba' : 'nfl', t = teamAs && colorsOf(lg, teamAs) ? teamAs : ''
+    return svgUri(teamMark({ league: lg, team: t || 'HC', colors: t ? colorsOf(lg, t) : null, badge: t ? 'HC' : '' }))
+  }
   if (!row) { const lg = folderOf(key, folderHint); return svgUri(jerseySvg({ league: lg, number: numberFor(key, '', '', lg), variant })) }
   const [lg, team0, number, pos, rank] = row.split('|')
   // (a screen showing him under another team: lib/teamHint.js. That team's jersey, if the league knows it)

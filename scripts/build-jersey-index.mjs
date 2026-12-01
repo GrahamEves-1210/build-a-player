@@ -131,6 +131,9 @@ for (const c of [...(coaches.NFL_COACHES ?? []), ...(coaches.COACH_FREE_AGENTS ?
   const k = strip(f); if (!players[k]) players[k] = `nfl|${c.team ?? ''}||HC`
 }
 for (const [name, f] of Object.entries(COACH_HS)) { const k = strip(f); if (!players[k]) players[k] = 'nfl|||HC' }
+// the NBA's coaches (public/headshots/nba-coaches/<espn>): their team's mark with HC, never a jersey (owner 11-30)
+const nbaC = await load('nba-coaches.js')
+for (const c of [...(nbaC.NBA_COACHES ?? []), ...(nbaC.NBA_COACH_FREE_AGENTS ?? [])]) if (c.espn) { const k = 'nba-coaches/' + c.espn; if (!players[k]) players[k] = `nba|${c.team ?? ''}||HC` }
 
 for (const k of Object.keys(players)) if (rankOf[k]) players[k] += '|' + rankOf[k]
 // (x: the men with no photo, by league and name (and team); a college row's team is its school, cfb/ or cbb/ stripped)

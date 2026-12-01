@@ -70,7 +70,7 @@ const SPORT_LINE = { nfl: 'QB · RB · WR · TE · OL · DEF', bucket: 'GUARDS �
 const SPORT_BALL = { nfl: BallFootball, bucket: BallBasketball, soccer: BallSoccer }
 // the finish card's line: the draft's for football and basketball, the whistle's for soccer
 // (owner 11-30: the finish speaks to the player: YOU'RE ON THE CLOCK)
-const FINISH_LINE = { nfl: 'ON THE CLOCK', bucket: 'ON THE CLOCK', soccer: 'IN THE SQUAD' }
+const FINISH_LINE = { nfl: 'UP.', bucket: 'UP.', soccer: 'UP.' }   // (YOU'RE UP. owner 11-30: ON THE CLOCK made no sense before a spin)
 
 const art = (key, variant = 'bare') => { try { return playerArt(key, key.split('/')[0], variant) } catch { return '' } }
 const badge = team => { try { return teamArt('', team) } catch { return '' } }

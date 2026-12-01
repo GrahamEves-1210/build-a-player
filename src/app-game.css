@@ -884,11 +884,10 @@ html:is(.is-app, .app-look) .spin-reset-circle-lbl { font-family: var(--ag-font)
 html.is-app .spin-btn-wrap {
   flex-direction: row !important;
   align-items: center !important;
+  justify-content: center !important;
   gap: 10px;
-  width: 100%;
-  padding: 0 2px;
 }
-html.is-app .spin-btn-wrap .spin-btn,
+/* (the SPIN key keeps the website's own width, owner 11-30: stretched across the row it looked like a different button) */
 html.is-app .spin-btn-wrap .spin-respin-split { flex: 1 1 auto; width: auto !important; align-self: auto !important; }
 html.is-app .spin-reset-circle { position: relative !important; top: auto !important; right: auto !important; transform: none; flex: 0 0 auto; }
 html.is-app .spin-respin-half { padding: 0 8px !important; white-space: nowrap; }
