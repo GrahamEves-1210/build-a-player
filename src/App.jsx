@@ -238,6 +238,7 @@ export default function App() {
   const [position, setPosition]         = useState(_saved?.position ?? 'qb')
   const [build, setBuild]               = useState(_saved?.build ?? {})
   const [activeDrag, setActiveDrag]     = useState(null)
+  const [activeCategory, setActiveCategory] = useState('physical')
   const [simResult, setSimResult]       = useState(_live ? (_live.booked ? _live.final : _live.base) : null)
   const [simReplaying, setSimReplaying] = useState(false)
   const [spinResetKey, setSpinResetKey] = useState(0)
@@ -637,6 +638,7 @@ export default function App() {
     const types = isKMode ? (mode === 'lite' ? K_LITE_TYPES : K_TYPES) : isOLMode ? (mode === 'lite' ? OL_LITE_TYPES : OL_TYPES) : isDLMode ? (mode === 'lite' ? DL_LITE_TYPES : DL_TYPES) : isLBMode ? (mode === 'lite' ? LB_LITE_TYPES : LB_TYPES) : isDBMode ? (mode === 'lite' ? DB_LITE_TYPES : DB_TYPES) : isTEMode ? (mode === 'lite' ? TE_LITE_TYPES : TE_TYPES) : isWRMode ? (mode === 'lite' ? WR_LITE_TYPES : WR_TYPES) : mode === 'lite' ? (isRBMode ? RB_LITE_TYPES : LITE_TYPES) : (isRBMode ? RB_TYPES : TYPES)
     setGameMode(mode)
     setBuild(Object.fromEntries(types.map(t => [t, null])))
+    setActiveCategory('physical')
     setSavedSpinResult(null)
     setDailyRun(null)
     if (IS_APP || APP_LOOK) {   // a finished game is kept around (Home → resume), so clear it
@@ -1339,6 +1341,7 @@ export default function App() {
     setOppQB(null)
     setVsFinalResult(null)
     setBuild(Object.fromEntries(activeTypes.map(t => [t, null])))
+    setActiveCategory('physical')
     setSavedSpinResult(null)
     setSimResult(null)
     setMobileView('spin')
@@ -1554,6 +1557,7 @@ export default function App() {
           activeDrag={activeDrag}
           onDragStart={setActiveDrag}
           onDragEnd={() => setActiveDrag(null)}
+          activeCategory={activeCategory}
           resetKey={spinResetKey}
           onChipTap={handleChipTap}
           types={activeTypes}
@@ -1587,6 +1591,8 @@ export default function App() {
           build={build}
           activeDrag={activeDrag}
           onDrop={handleDrop}
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
           types={activeTypes}
           isLite={gameMode === 'lite'}
           onReset={dailyLocked || page === 'versus-game' ? undefined : handleReset}
@@ -1597,6 +1603,7 @@ export default function App() {
           isDL={isDL}
           isLB={isLB}
           isOL={isOL} isK={isK}
+          categoriesData={isK ? K_CATEGORIES : isOL ? OL_CATEGORIES : isDL ? DL_CATEGORIES : isLB ? LB_CATEGORIES : isDB ? DB_CATEGORIES : isTE ? TE_CATEGORIES : isWR ? WR_CATEGORIES : undefined}
           attrMap={isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : undefined}
           isPlus={isPlus}
           isCustomMode={isCustomMode}

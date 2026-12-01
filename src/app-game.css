@@ -5085,7 +5085,8 @@ html:is(.is-app, .app-look) [data-sport="bucket"] .cz-drop-hint { border-color: 
 .ag-h1 { text-wrap: balance; }
 /* Salary Cap: the confirm button's label on one line (LOCK IN BUILD → wrapped the arrow) */
 html:is(.is-app, .app-look) .sc-confirm-btn { white-space: nowrap; padding-left: 12px !important; padding-right: 12px !important; font-size: clamp(13px, 4vw, 17px) !important; letter-spacing: 1.2px !important; }
-@media (min-width: 769px) and (max-width: 1499px) {
+@media (min-width: 769px) and (max-width: 1499px) {   /* (to 1499: at 1280 it still sat over the MENTAL tab) */
+  html.app-look .sil-sandbox-outer--app { top: 62px !important; }   /* under the tabs, not over SKILL */
   /* soccer's figure has its SIZE card in the top-right corner: the Sandbox card goes bottom-left, where nothing is */
   html.app-look.is-soccer .sil-sandbox-outer--app { top: auto !important; bottom: 14px !important; left: 14px !important; right: auto !important; }
 }
@@ -7470,12 +7471,6 @@ html.app-art:not(#_):not(#_) .crl-man .crl-face:has(img[data-art-bare]) { width:
 .sil-wrap.sil-wrap--st .cz-card.cz-right { right: auto !important; transform-origin: 0 50%; }
 .sil-wrap.sil-wrap--st .cz-card.cz-left:is(.cz-hidden, .cz-invisible) { transform: translateY(-50%) translateX(-10px) scale(var(--st-k, 1)) !important; }
 .sil-wrap.sil-wrap--st .cz-card.cz-right:is(.cz-hidden, .cz-invisible) { transform: translateY(-50%) translateX(10px) scale(var(--st-k, 1)) !important; }
-/* ═══ Desktop: every trait card at once, in two columns at the stage's edges (Silhouette.jsx `cols`) ═══
-   Each card is placed in px from its outer edge and takes the one scale the columns fit (--cz-k, set on the
-   wrap) about that edge, so the edge on the stage's side stays put. */
-.sil-wrap.sil-wrap--cols .cz-card.cz-card { transform: translateY(-50%) scale(var(--cz-k, 1)) !important; }
-.sil-wrap.sil-wrap--cols .cz-card.cz-left { transform-origin: 0 50%; }
-.sil-wrap.sil-wrap--cols .cz-card.cz-right { transform-origin: 100% 50%; }
 @media (min-width: 769px) {
   /* the website from a tablet up: the stage between the tabs and the ad rail, the full width of the field (the
      field's 90px side padding is the basketball figure's) */

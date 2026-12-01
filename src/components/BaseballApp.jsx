@@ -353,6 +353,7 @@ export default function BaseballApp() {
   const [build, setBuild]             = useState(() => liveAt?.build ?? {})
   const figureRef = useRef(null)
   const [activeDrag, setActiveDrag]   = useState(null)
+  const [activeCategory, setActiveCategory] = useState(() => CATS_OF.bat[0].id)
   const [spinResetKey, setSpinResetKey] = useState(0)
   const [gameKey, setGameKey]         = useState(0)
   const [mobileView, setMobileView]   = useState('spin')
@@ -580,6 +581,7 @@ export default function BaseballApp() {
     setPosition(pos)
     try { localStorage.setItem('baseballPosition', pos) } catch {}
     setBuild(Object.fromEntries(TYPES_OF[pos].map(t => [t, null])))
+    setActiveCategory(CATS_OF[pos][0].id)
     sandboxTainted.current = isCustomMode
     setStartersPick(false)
     try { localStorage.setItem('baseballPool', mode === 'all-time' ? 'all-time' : 'classic') } catch {}
@@ -738,6 +740,7 @@ export default function BaseballApp() {
     setSpinResetKey(k => k + 1)
     setGameKey(k => k + 1)
     setMobileView('spin')
+    setActiveCategory(activeCategories[0].id)
     setSimResult(null)
     setSavedSpinResult(null)
     setShowTeamSpin(false)
@@ -919,6 +922,7 @@ export default function BaseballApp() {
             activeDrag={activeDrag}
             onDragStart={setActiveDrag}
             onDragEnd={() => setActiveDrag(null)}
+            activeCategory={activeCategory}
             resetKey={spinResetKey}
             onChipTap={handleChipTap}
             types={activeTypes}
@@ -955,6 +959,8 @@ export default function BaseballApp() {
             build={build}
             activeDrag={activeDrag}
             onDrop={handleDrop}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
             types={activeTypes}
             onReset={handleReset}
             isPlus={isSubscribed}
@@ -963,6 +969,7 @@ export default function BaseballApp() {
             onSandboxToggle={sandboxProp}
             sandboxStarters={startersProp}
             attrMap={ATTR}
+            categoriesData={activeCategories}
             figureRef={figureRef}
             logoDir={LOGO_DIR}
             kitNick={kitNick}

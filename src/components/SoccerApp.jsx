@@ -342,6 +342,7 @@ export default function SoccerApp() {
   const [build, setBuild]             = useState(() => liveAt?.build ?? {})
   const figureRef = useRef(null)
   const [activeDrag, setActiveDrag]   = useState(null)
+  const [activeCategory, setActiveCategory] = useState('skills')
   const [spinResetKey, setSpinResetKey] = useState(0)
   const [gameKey, setGameKey]         = useState(0)
   const [mobileView, setMobileView]   = useState('spin')
@@ -550,6 +551,7 @@ export default function SoccerApp() {
     if (IS_APP || APP_LOOK) { setSimResult(null); setSavedSpinResult(null); setMobileView('spin'); setSpinResetKey(k => k + 1); setGameKey(k => k + 1) }
     setGameMode(mode)
     setBuild(Object.fromEntries(activeTypes.map(t => [t, null])))
+    setActiveCategory(activeCategories[0].id)
     sandboxTainted.current = isCustomMode
     setStartersPick(false)
     try { localStorage.setItem('soccerPool', mode === 'all-time' ? 'all-time' : 'classic') } catch {}
@@ -720,6 +722,7 @@ export default function SoccerApp() {
     setSpinResetKey(k => k + 1)
     setGameKey(k => k + 1)
     setMobileView('spin')
+    setActiveCategory(activeCategories[0].id)
     setSimResult(null)
     setSavedSpinResult(null)
     setShowTeamSpin(false)
@@ -894,6 +897,7 @@ export default function SoccerApp() {
             activeDrag={activeDrag}
             onDragStart={setActiveDrag}
             onDragEnd={() => setActiveDrag(null)}
+            activeCategory={activeCategory}
             resetKey={spinResetKey}
             onChipTap={handleChipTap}
             types={activeTypes}
@@ -928,6 +932,8 @@ export default function SoccerApp() {
             build={build}
             activeDrag={activeDrag}
             onDrop={handleDrop}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
             types={activeTypes}
             onReset={handleReset}
             isPlus={isSubscribed}
@@ -936,6 +942,7 @@ export default function SoccerApp() {
             onSandboxToggle={sandboxProp}
             sandboxStarters={startersProp}
             attrMap={SOCCER_ATTR}
+            categoriesData={activeCategories}
             figureRef={figureRef}
             logoDir={logoDir}
             kitNick={kitNick}
