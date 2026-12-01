@@ -1,4 +1,4 @@
-// 2 Minute Drill's kickoffs on the field, all 22: the 2025 setup (the kicking team's ten at the other side's 40, the
+// 2min Drill's kickoffs on the field, all 22: the 2025 setup (the kicking team's ten at the other side's 40, the
 // receiving team's front at its 30 to 35, two men deep; nobody moves until the ball comes down), the kick's flight,
 // then the coverage and the blocks. The result is the engine's, exactly: a touchback, a return to its spot with the
 // tackle there, a return all the way, or an onside kick and the side that comes up with it.

@@ -10,7 +10,7 @@ const PL = await server.ssrLoadModule('/src/lib/finalDrive/plays.js')
 const SIM = await server.ssrLoadModule('/src/lib/finalDrive/sim22.js')
 const KICK = await server.ssrLoadModule('/src/lib/finalDrive/kick22.js')
 const N = +(process.argv[2] ?? 1500)
-let bad = 0; const kinds = {}, acts = {}, same = { n: 0 }
+let bad = 0; const kinds = {}, acts = {}, same = { n: 0 }, seen = {}
 const fail = (...m) => { if (bad++ < 30) console.log('FAIL', ...m) }
 const pick = (a, r) => a[Math.floor(r() * a.length)]
 for (let g = 0; g < N; g++) {
@@ -49,12 +49,20 @@ for (let g = 0; g < N; g++) {
     if (!P || s0.phase === 'try' || s0.phase === 'kick') continue
     const kind = P.ev === 'fg' ? 'fg' : P.ev === 'punt' ? 'punt' : 'normal'
     const losY = s0.pos === 0 ? 100 - s0.yl : s0.yl
-    const F = SIM.formation({ offTeam: s0.pos, losY, ballX: 26.67, drive: d, men, qbName: 'Guest', look: s0.look || 'light', kind, under: P.kind === 'kneel' || P.kind === 'spike', seed: g * 7 + k })
+    // (half the snaps from a hash with the concept the pass game would open with, thrown to one of its men)
+    const conc = s0.pos === 0 && g % 2 === 1, ballX = conc ? [23.58, 26.67, 29.75][(g + k) % 3] : 26.67
+    const menK = conc ? PL.withConcept(men, s0, { ballX, seed: g * 31 + k }) : men
+    if (conc) {
+      const key = menK[0].conceptKey; seen[key] = (seen[key] || 0) + 1
+      if (key === 'flood') { const rb = menK.find(m => m.id === 'rb'), go = menK.find(m => m.id !== 'rb' && m.route === 'go'); if (go && rb.side !== go.side) fail('flood: the back\'s flat away from the flood', rb.side, go.side) }
+    }
+    const tgt = conc && ['pass', 'int'].includes(P.kind) && P.call !== 'hail_mary' && P.call !== 'screen' ? menK[(g + k) % menK.length] : null
+    const F = SIM.formation({ offTeam: s0.pos, losY, ballX, drive: d, men: menK, qbName: 'Guest', look: s0.look || 'light', kind, under: P.kind === 'kneel' || P.kind === 'spike', seed: g * 7 + k })
     if (F.list.length !== 22) fail('not 22', F.list.length, d.id)
     if (F.list.filter(m => m.side === 'o').length !== 11) fail('offense not 11', d.id, kind)
     // (a quarter of the dropbacks thrown as a bootleg chosen with the man, whatever the call is graded as)
     const act = g % 4 === 1 && ['pass', 'sack', 'scramble', 'int'].includes(P.kind) ? { action: 'boot', actionLoc: g % 8 === 1 ? 'left' : 'right' } : {}
-    const c = SIM.choreograph(F, ev, { seed: g * 13 + k, ...act })
+    const c = SIM.choreograph(F, ev, { seed: g * 13 + k, ...act, ...(tgt ? { target: tgt.name, routeOf: Object.fromEntries(menK.map(m => [m.id, m.route])) } : {}) })
     kinds[P.kind ?? P.ev] = (kinds[P.kind ?? P.ev] || 0) + 1
     const dir = F.dir
     // speeds
@@ -96,6 +104,18 @@ for (let g = 0; g < N; g++) {
     for (const b of c.ball) if (!(Number.isFinite(b.x) && Number.isFinite(b.y))) { fail('ball NaN', P.kind); break }
   }
 }
+// the default pass call isn't one concept a situation: each down-and-distance has a few, all of them used
+{
+  const r = E.rngOf(5), byKey = {}
+  for (let g = 0; g < 600; g++) {
+    const d = D.ALL[g % D.ALL.length], s = E.startState(d); s.down = 1 + (g % 3); s.ytg = [10, 6, 2, 15][g % 4]; s.look = ['light', 'shell', 'blitz', 'load'][(g >> 2) % 4]
+    const k = `${s.down}&${s.ytg}`, c = PL.pickConcept(s, { ballX: [23.58, 26.67, 29.75][g % 3], seed: g * 7 + 1 })
+    ;(byKey[k] ??= new Set()).add(c.key)
+  }
+  for (const [k, v] of Object.entries(byKey)) if (v.size < 2) fail('one concept only on', k)
+  console.log('concepts by down & distance', Object.entries(byKey).map(([k, v]) => `${k}: ${[...v].join('/')}`).join(' | '))
+}
+console.log('concepts called', JSON.stringify(seen))
 console.log('snaps by kind', JSON.stringify(kinds), 'fakes', JSON.stringify(acts), 'variety checked', same.n)
 console.log(bad ? `${bad} FAILURES` : 'all good')
 await server.close()

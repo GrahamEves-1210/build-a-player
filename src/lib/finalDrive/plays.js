@@ -1,4 +1,4 @@
-// Final Drive's pass game: who's out there, the route each one runs, and which call that throw is.
+// 2min Drill's pass game: who's out there, the route each one runs, and which call that throw is.
 // A throw is a depth (quick / intermediate / deep) to a side; the call it grades as is the nearest of the 27.
 import { rngOf, rollPlay, defPosterior, drawDef } from './engine'
 
@@ -15,53 +15,109 @@ export const ROUTES = {
   out: { cls: 'quick', at: 'side', label: 'Quick out' },
   slant: { cls: 'quick', at: 'middle', label: 'Slant' },
   hitch: { cls: 'quick', at: 'side', label: 'Hitch' },
+  stick: { cls: 'quick', at: 'side', label: 'Stick' },
+  drag: { cls: 'quick', at: 'middle', label: 'Drag' },
   flat: { cls: 'quick', at: 'side', label: 'Flat' },
   angle: { cls: 'quick', at: 'middle', label: 'Angle' },
 }
-const TREE = { WR: ['go', 'post', 'dig', 'comeback', 'out', 'slant', 'hitch'], TE: ['seam', 'dig', 'cross', 'out', 'flat', 'corner'], RB: ['flat', 'angle', 'wheel'] }
-const START = [['go', 'dig', 'hitch'], ['slant', 'comeback', 'post'], ['dig', 'seam', 'flat'], ['hitch', 'cross', 'out'], ['flat', 'angle', 'wheel']]
+const TREE = {
+  WR: ['go', 'post', 'corner', 'seam', 'dig', 'comeback', 'out', 'slant', 'hitch', 'drag'],
+  TE: ['seam', 'corner', 'dig', 'cross', 'stick', 'drag', 'out', 'flat'],
+  RB: ['flat', 'angle', 'wheel'],
+}
+const BASE_SIDE = ['strong', 'weak', 'strong', 'weak', 'weak']
 
 // the five eligible men for team 0 from the real game: two outside receivers, the tight end or slot, a fourth, the back
 export function lineup(drive) {
   const rec = drive.rec.slice(0, 4)
-  const out = rec.map((p, i) => ({ id: `r${i}`, name: p.name, pos: p.pos === 'TE' ? 'TE' : 'WR', side: i === 0 ? 'strong' : i === 1 ? 'weak' : i === 2 ? 'strong' : 'weak' }))
+  const out = rec.map((p, i) => ({ id: `r${i}`, name: p.name, pos: p.pos === 'TE' ? 'TE' : 'WR', side: BASE_SIDE[i] }))
   out.push({ id: 'rb', name: drive.rb || 'The back', pos: 'RB', side: 'weak' })
-  return out.map((p, i) => ({ ...p, route: (TREE[p.pos].includes(START[i]?.[0]) ? START[i][0] : TREE[p.pos][0]) }))
+  return out.map(p => ({ ...p, route: TREE[p.pos][0] }))
 }
-// the concept the pass game opens with on this snap, as a coordinator would dial it up for the down, the distance,
-// the spot and the clock (slots: outside strong, outside weak, inside strong, inside weak, the back). Each man gets the
-// first route of his slot that is in his tree; the player can still tap any route to change it.
+
+// ── the concept the pass game opens with on a snap ───────────────────────────────────────────────────────────────
+// The way a coordinator dials it up: for each situation a short menu of what real play-callers use there (3rd & 6:
+// mesh, stick, smash, spacing), weighted by the defense's look (a blitz look: the ball out fast; a two-deep shell:
+// the zone beaters; a loaded box: the shots behind it), run to a side (flood, sideline, smash, stick and spacing go
+// to the field, away from the hash) and now and then from trips. Each concept gives a route per man: the play
+// side's outside and inside men, the away side's, the third man in trips, and the back with the side he releases to
+// (a flood's flat goes to the flooded side). Seeded by the drive and the snap: the same snap opens the same way, the
+// next one (or the same down on another drive) can open with another sensible call. Any route can still be tapped.
+const C = (name, play, away, back, trips = null) => ({ name, play, away, back, trips })
 const CONCEPTS = {
-  quick: { name: 'Quick game', slots: [['slant', 'hitch'], ['hitch', 'slant'], ['out', 'flat'], ['slant', 'out', 'flat'], ['flat', 'angle']] },
-  redzone: { name: 'Fade-slant', slots: [['go', 'corner'], ['slant', 'out'], ['flat', 'out'], ['slant', 'cross'], ['angle', 'flat']] },
-  verts: { name: 'Four verticals', slots: [['go', 'seam'], ['go', 'seam'], ['seam', 'post', 'go'], ['seam', 'post', 'go'], ['angle', 'flat']] },
-  sideline: { name: 'Sideline', slots: [['comeback', 'out'], ['out', 'comeback'], ['corner', 'out', 'comeback'], ['out', 'flat'], ['flat', 'wheel']] },
-  dagger: { name: 'Dagger', slots: [['dig', 'post'], ['go', 'post'], ['seam', 'post'], ['dig', 'cross'], ['angle', 'flat']] },
-  levels: { name: 'Levels', slots: [['dig', 'comeback'], ['slant', 'hitch'], ['dig', 'cross'], ['hitch', 'out', 'flat'], ['flat', 'angle']] },
-  flood: { name: 'Flood', slots: [['go', 'seam'], ['dig', 'post'], ['comeback', 'corner'], ['hitch', 'out'], ['flat', 'wheel']] },
+  slantflat: C('Slant-flat', [['slant'], ['flat', 'out', 'drag']], [['slant', 'hitch'], ['stick', 'hitch', 'drag']], { r: ['angle', 'flat'], to: 'away' }),
+  stick: C('Stick', [['go'], ['stick', 'hitch']], [['slant', 'hitch'], ['drag', 'slant']], { r: ['flat'], to: 'play' }, ['flat', 'out']),
+  mesh: C('Mesh', [['corner', 'go'], ['drag', 'cross']], [['go', 'corner'], ['drag', 'cross']], { r: ['flat'], to: 'play' }),
+  smash: C('Smash', [['hitch'], ['corner']], [['hitch'], ['corner']], { r: ['angle', 'flat'], to: 'away' }),
+  spacing: C('Spacing', [['hitch'], ['stick', 'hitch']], [['hitch'], ['out', 'flat']], { r: ['flat'], to: 'play' }, ['flat', 'out']),
+  fadeslant: C('Fade-slant', [['go'], ['slant']], [['go'], ['slant', 'flat']], { r: ['flat'], to: 'away' }),
+  drive: C('Drive', [['dig'], ['drag', 'cross']], [['go'], ['seam', 'dig']], { r: ['flat'], to: 'away' }),
+  dagger: C('Dagger', [['dig'], ['seam']], [['post', 'go'], ['drag', 'cross']], { r: ['angle', 'flat'], to: 'away' }),
+  levels: C('Levels', [['dig', 'comeback'], ['drag', 'slant']], [['slant', 'hitch'], ['hitch', 'out', 'flat']], { r: ['flat', 'angle'], to: 'away' }),
+  flood: C('Flood', [['go'], ['comeback', 'corner', 'out']], [['post', 'dig'], ['drag', 'cross', 'hitch']], { r: ['flat'], to: 'play' }, ['out', 'flat']),
+  verts: C('Four verticals', [['go'], ['seam', 'go']], [['go'], ['seam', 'go']], { r: ['angle', 'flat'], to: 'away' }, ['seam', 'go']),
+  mills: C('Post-dig', [['post'], ['dig']], [['go'], ['seam']], { r: ['angle'], to: 'away' }),
+  sideline: C('Sideline', [['comeback', 'out'], ['out', 'corner']], [['out', 'comeback'], ['out', 'flat']], { r: ['flat', 'wheel'], to: 'play' }),
 }
-export function conceptOf(s) {
+// [concept, weight] a situation at a time
+function menuOf(s) {
   const behind = s.score[0] - s.score[1] <= 0
-  if (s.ytg <= 2 || (s.down >= 3 && s.ytg <= 3)) return 'quick'
-  if (s.yl <= 12) return 'redzone'
-  if (s.ytg >= 15 || (behind && s.t <= 35 && s.yl > 45)) return 'verts'
-  if (behind && s.t <= 75 && s.to[0] === 0) return 'sideline'
-  if (s.down === 1) return 'dagger'
-  if (s.ytg <= 7) return 'levels'
-  return 'flood'
+  if (s.yl <= 5) return [['fadeslant', 3], ['slantflat', 2], ['stick', 2], ['mesh', 1]]
+  if (s.ytg <= 2 || (s.down >= 3 && s.ytg <= 3)) return [['slantflat', 3], ['stick', 3], ['mesh', 2], ['spacing', 2]]
+  if (s.yl <= 14) return [['fadeslant', 2], ['smash', 3], ['stick', 2], ['mesh', 2]]
+  if (s.ytg >= 15 || (behind && s.t <= 35 && s.yl > 45)) return [['verts', 3], ['mills', 2], ['dagger', 2], ['flood', 1]]
+  if (behind && s.t <= 75 && s.to[0] === 0) return [['sideline', 4], ['smash', 2], ['flood', 2]]
+  if (s.down === 1) return [['dagger', 2], ['levels', 2], ['drive', 2], ['flood', 2], ['smash', 1]]
+  if (s.ytg <= 7) return s.down >= 3 ? [['mesh', 3], ['stick', 3], ['smash', 2], ['spacing', 2]] : [['levels', 2], ['drive', 2], ['smash', 2], ['stick', 2]]
+  return [['flood', 3], ['dagger', 2], ['levels', 2], ['drive', 2]]
 }
-export const conceptName = s => CONCEPTS[conceptOf(s)].name
-export function withConcept(men, s) {
-  const c = CONCEPTS[conceptOf(s)]
-  return men.map((p, i) => { const t = TREE[p.pos], want = c.slots[Math.min(i, 4)]; return { ...p, route: want.find(r => t.includes(r)) ?? t[0] } })
+const LOOK_W = {
+  blitz: { slantflat: 2.2, mesh: 1.8, stick: 1.6, fadeslant: 1.4, verts: 0.6, mills: 0.6, flood: 0.6 },
+  shell: { flood: 1.7, smash: 1.8, dagger: 1.5, levels: 1.4, verts: 0.7 },
+  load: { mills: 1.8, dagger: 1.5, verts: 1.4, drive: 1.3, spacing: 0.7 },
 }
+const TO_FIELD = new Set(['flood', 'sideline', 'smash', 'stick', 'spacing'])
+const MID = 53.33 / 2
+export function pickConcept(s, { ballX = MID, seed = 1 } = {}) {
+  const r = rngOf(seed)
+  const menu = menuOf(s).map(([k, w]) => [k, w * (LOOK_W[s.look]?.[k] ?? 1)])
+  let u = r() * menu.reduce((a, [, w]) => a + w, 0), key = menu[0][0]
+  for (const [k, w] of menu) { u -= w; if (u <= 0) { key = k; break } }
+  const c = CONCEPTS[key]
+  // team 0's strong side is the screen's right: a ball on the left hash has the field to the right
+  const field = ballX < MID - 1 ? 'strong' : ballX > MID + 1 ? 'weak' : (r() < 0.5 ? 'strong' : 'weak')
+  const other = x => (x === 'strong' ? 'weak' : 'strong')
+  const play = TO_FIELD.has(key) ? (r() < 0.8 ? field : other(field)) : (r() < 0.5 ? 'strong' : 'weak')
+  const trips = !!c.trips && r() < 0.45
+  return { key, name: c.name, play, trips }
+}
+export const conceptMenu = s => menuOf(s).map(([k]) => CONCEPTS[k].name)
+// the men with the concept's routes and sides (team 0's five: outside strong, outside weak, inside strong, inside
+// weak, the back)
+export function withConcept(men, s, opt = {}) {
+  const pk = pickConcept(s, opt)
+  const c = CONCEPTS[pk.key]
+  const other = pk.play === 'strong' ? 'weak' : 'strong'
+  const fit = (p, want) => want.find(r => TREE[p.pos].includes(r)) ?? TREE[p.pos][0]
+  return men.map((p0, i) => {
+    const p = { ...p0, side: BASE_SIDE[Math.min(i, 3)], concept: pk.name, conceptKey: pk.key }
+    if (p0.id === 'rb') { p.side = c.back.to === 'play' ? pk.play : other; return { ...p, route: fit(p, c.back.r) } }
+    const outside = i < 2
+    const onPlay = p.side === pk.play
+    // trips: the away side's inside man comes over as the third man to the play side
+    if (pk.trips && !outside && !onPlay) { p.side = pk.play; p.third = true; return { ...p, route: fit(p, c.trips) } }
+    const want = (onPlay ? c.play : c.away)[outside ? 0 : 1]
+    return { ...p, third: false, route: fit(p, want) }
+  })
+}
+export const conceptName = men => men?.[0]?.concept ?? 'Pass game'
 export const nextRoute = p => { const t = TREE[p.pos]; return t[(t.indexOf(p.route) + 1) % t.length] }
 
 // the throw to this man on this route, with play-action or a bootleg
 export function throwOf(p, { pa = false, roll = false } = {}) {
-  const R = ROUTES[p.route]
+  const R = ROUTES[p.route] ?? ROUTES.hitch
   const loc = R.at === 'middle' ? 'middle' : p.side === 'strong' ? 'right' : 'left'
-  return { cls: R.cls, loc, pa, roll }
+  return { cls: R.cls, loc, pa, roll, name: p.route }
 }
 // the nearest of the 27 calls (what the throw is graded as)
 export function callOfThrow(t, side) {
@@ -93,7 +149,7 @@ export function throwOdds(s, call, route, q, n = 360, seed = 77) {
 // often (q.read). Returns the man.
 export function openMan(s, men, def, q, r) {
   const want = def === 'blitz' ? ['quick'] : def === 'soft' ? ['quick', 'mid'] : ['mid', 'deep', 'quick']
-  const good = men.filter(p => want.includes(ROUTES[p.route].cls))
+  const good = men.filter(p => want.includes((ROUTES[p.route] ?? ROUTES.hitch).cls))
   if (good.length && r() < q.read) return good[Math.floor(r() * good.length)]
   return men[Math.floor(r() * men.length)]
 }

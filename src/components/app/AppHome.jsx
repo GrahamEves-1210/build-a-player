@@ -644,7 +644,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         )}
         {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
         {!isBucket && (onFinalDrive && DRILL_LIVE
-          ? <ModeArt small kind="quick" tone="drive" title="2 MINUTE DRILL" tag="NEW" line="Today's drive · Daily" onClick={onFinalDrive}><DriveArt /></ModeArt>
+          ? <ModeArt small kind="quick" tone="drive" title="2MIN DRILL" tag="NEW" line="Today's drive · Daily" onClick={onFinalDrive}><DriveArt /></ModeArt>
           : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
     </section>

@@ -20,6 +20,7 @@ export function spotText(yl, posAb, otherAb) {
 }
 export const downText = s => (s.phase === 'try2' ? 'Two-point try' : `${ordinal(s.down)} & ${s.ytg >= s.yl ? 'goal' : s.ytg}`)
 
+const ROUTE_AT = { go: 'down the sideline', post: 'on the post', corner: 'on the corner route', seam: 'up the seam', wheel: 'on the wheel route', dig: 'on the dig', cross: 'on the crosser', comeback: 'on the comeback', out: 'on the quick out', slant: 'on the slant', hitch: 'on the hitch', stick: 'on the stick route', drag: 'on the drag', flat: 'in the flat', angle: 'on the angle route' }
 const pickOne = (arr, k) => arr[Math.abs(k) % arr.length]
 const yds = n => `${Math.abs(n)} yard${Math.abs(n) === 1 ? '' : 's'}`
 
@@ -50,11 +51,12 @@ export function playLine(e, ctx, k = 0) {
     if (!e.comp) {
       if (e.call === 'hail_mary') return `${qb} heaves it into the end zone. Batted down.`
       if (e.away) return `${qb} is under pressure and throws it away.`
-      return off ? pickOne([`${qb} throws for ${target}: incomplete.`, `${qb} looks for ${target}. The pass is broken up.`, `${qb}'s pass sails over ${target}. Incomplete.`], k) : pickOne([`${T}'s pass falls incomplete.`, `${T} throws deep: incomplete.`, `Pass broken up. Incomplete.`], k)
+      return off ? pickOne([`${qb} throws for ${target}: incomplete.`, `${qb} looks for ${target}. The pass is broken up.`, `${qb} goes to ${target}. Knocked away.`], k) : pickOne([`${T}'s pass falls incomplete.`, `${T} throws deep: incomplete.`, `Pass broken up. Incomplete.`], k)
     }
     if (e.call === 'hail_mary') return `${qb} heaves it into the end zone... and ${target ?? 'a receiver'} comes down with it.${td}`
     if (e.fumble) return `${off ? `${qb} hits ${target}` : `${T} completes it`}, but the ball comes out after the catch. The defense recovers.`
-    const where = e.cls === 'screen' ? 'on the screen' : e.cls === 'deep' ? (e.loc === 'middle' ? 'down the middle' : `down the ${e.loc === 'left' ? 'left' : 'right'} side`) : e.loc === 'middle' ? 'over the middle' : 'at the sideline'
+    // where the booth puts it: the route he ran when there was one, the call's depth and side when not
+    const where = (off && ROUTE_AT[e.rt]) || (e.cls === 'screen' ? 'on the screen' : e.cls === 'deep' ? (e.loc === 'middle' ? 'down the middle' : `down the ${e.loc === 'left' ? 'left' : 'right'} side`) : e.loc === 'middle' ? 'over the middle' : 'at the sideline')
     if (!off) return `${T} completes a pass ${where} for ${e.y >= 0 ? yds(e.y) : `a loss of ${Math.abs(e.y)}`}${first}${oob}.${td}`
     return e.y >= 0 ? `${qb} hits ${target} ${where} for ${yds(e.y)}${first}${oob}.${td}` : `${qb} dumps it to ${target}, dropped for a loss of ${Math.abs(e.y)}.`
   }
@@ -88,7 +90,7 @@ export function eventLines(evs, ctx) {
     else if (e.ev === 'timeout') out.push({ kind: 'note', text: `Timeout, ${teamName(e.team === 0 ? ctx.me : ctx.opp)}.` })
     else if (e.ev === 'warning') out.push({ kind: 'note', text: 'Two-minute warning.' })
     else if (e.ev === 'downs') out.push({ kind: 'note', text: `Turnover on downs.` })
-    else if (e.ev === 'fg') out.push({ kind: 'play', text: `${teamName(e.team === 0 ? ctx.me : ctx.opp)}'s ${e.dist}-yard field goal is ${e.good ? 'good' : pickOne(['no good, wide right', 'no good, wide left', 'short'], e.dist)}.`, e })
+    else if (e.ev === 'fg') out.push({ kind: 'play', text: `${teamName(e.team === 0 ? ctx.me : ctx.opp)}'s ${e.dist}-yard field goal is ${e.good ? 'good' : e.miss === 'short' ? 'short' : `no good, ${e.miss ?? 'wide right'}`}.`, e })
     else if (e.ev === 'xp') out.push({ kind: 'note', text: `The extra point is ${e.good ? 'good' : 'no good'}.` })
     else if (e.ev === 'two' && !evs.some(x => x.ev === 'play' && x.two)) out.push({ kind: 'note', text: `The two-point try is ${e.good ? 'good' : 'no good'}.` })
     else if (e.ev === 'punt') out.push({ kind: 'play', text: `${teamName(e.team === 0 ? ctx.me : ctx.opp)} punts${e.tb ? ' into the end zone. Touchback' : `, a net of ${e.net}`}.`, e })
