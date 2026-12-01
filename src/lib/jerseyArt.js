@@ -128,7 +128,8 @@ export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150
 export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5] }
 // the 3D jersey's (owner 12-01: up with the number, clear of the collar)
 // (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
-export const CHEST3 = { tee: [100, 69, 14, 84, 150, 7], tank: [100, 62, 12.5, 66, 120, 7], soc: [100, 63, 12, 70, 160, 7] }
+// (PrizePicks' way, owner 12-01: a small straight line of plain letters just under the collar, a gap, then the number)
+export const CHEST3 = { tee: [100, 60, 7.5, 48, 0, 4], tank: [100, 52, 7, 42, 0, 3], soc: [100, 54, 7, 44, 0, 4] }
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
@@ -454,7 +455,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
   const numLine = kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
   // (the city over the number, large only: the number steps down a little under it)
-  const num = (small, cls = '') => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small ? '' : chestOn(kit, cut, { fill: kit.num, line: numLine }, CHEST3[cut])) + (!n ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
+  const num = (small, cls = '') => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small ? '' : chestOn(kit, cut, { fill: kit.num, line: null, stem: 2.1 }, CHEST3[cut])) + (!n ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
       lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
