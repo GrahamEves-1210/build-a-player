@@ -315,7 +315,7 @@ export function headlineFor(ev, r = Math.random) {
     case 'streak': if (ev.soccer) return pick(r, [`${team} make it ${n} wins in a row`, `${n} straight wins for ${team}`, `${name} has ${team} flying: ${n} on the bounce`])
       return pick(r, [`${team} make it ${n} straight`, `${n} in a row — ${team} are rolling`, `${name} has ${team} on a ${n}-game heater`])
     case 'skid': if (ev.soccer) return pick(r, [`${team} without a win in ${n}`, `Pressure on the manager: ${n} without a win for ${team}`, `${team} searching for answers after ${n} winless`])
-      return pick(r, [`${team} drop ${n} straight`, `Pressure mounts: ${n}-game skid in ${team.split(' ').slice(-1)[0]} land`, `${team} searching for answers after ${n} losses`])
+      return pick(r, [`${team} drop ${n} straight`, (globalThis.__appSafe ? `Pressure mounts: ${n}-game skid for ${team}` : `Pressure mounts: ${n}-game skid in ${team.split(' ').slice(-1)[0]} land`), `${team} searching for answers after ${n} losses`])
     case 'big': if (ev.soccer || ev.pos === 'st') return pick(r, [`${name} stars against ${opp}: ${label}`, `${opp} have no answer to ${name} (${label})`, `${label[0].toUpperCase()}${label.slice(1)} for ${name} against ${opp}`])
       if (ev.pos === 'k') return ev.gw ? pick(r, [`${name} beats ${opp} at the gun: ${label}`, `Walk-off: ${name} wins it for ${team}`, `${team} survive ${opp} on ${name}'s leg (${label})`]) : pick(r, [`${name} perfect against ${opp}: ${label}`, `${label} for ${name} as ${team} handle ${opp}`])
       return pick(r, [`${name} torches ${opp}: ${label}`, `${label} — ${name} takes over vs ${opp}`, `${opp} had no answer for ${name} (${label})`])

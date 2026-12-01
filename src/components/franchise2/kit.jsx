@@ -7,6 +7,7 @@ import { sfx, haptic } from '../../lib/juice'
 import { photoOf, chipCls, outlineCls } from './bits'
 import './kit.css'
 import { teamKit } from '../../lib/franchise2/kits'
+import { APP_ART } from '../../lib/platform'
 
 // THE KIT: Franchise's "Sunday broadcast" look (F:\bap-agents\franchise2\TEAM.md, THE LOOK). Every Franchise
 // screen is made of these: a chyron for a section's header, a scorebug, a league ticker, a player's lower-third,
@@ -326,8 +327,9 @@ export function TeamSlab({ s, rec, sub, side = 'l', size = 'm', name, onClick, c
     <Tag className={`fk-slab fk-slab--${side} fk-slab--${size} ${className}`} style={fkVars(s)} onClick={onClick} type={onClick ? 'button' : undefined}>
       <img className={`fk-slab-logo${outlineCls(s)}`} src={t.logo} alt="" draggable={false} />
       <span className="fk-slab-txt">
-        <small>{name ?? t.name.replace(` ${t.nick}`, '').toUpperCase()}</small>
-        <b>{t.nick.toUpperCase()}</b>
+        {/* (the app and the clean build name a team by its place, lib/appTerms.js: the city once, big, not twice) */}
+        {(name || !APP_ART) && <small>{name ?? t.name.replace(` ${t.nick}`, '').toUpperCase()}</small>}
+        <b>{(APP_ART && !name ? t.name.replace(` ${t.nick}`, '') || t.nick : t.nick).toUpperCase()}</b>
         {r}
         {sub && <em>{sub}</em>}
       </span>

@@ -99,13 +99,15 @@ const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, tea
 
 // the build figure's red attribute cards: the die-cut jersey on its own (owner 11-29: "I like A"; before, the art from
 // before the redesign, lib/jerseyArtClassic.js), its slot-card drawing at the card's 40px
+// (a coach's photo with no row in the index keeps the team the screen named: his team's mark, not a grey one)
+const COACH_KEY = /^(nba-)?coaches\//
 const CLASSIC = '.cz-card'
-const classicArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') ? teamAs : null))
+const classicArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') || COACH_KEY.test(key) ? teamAs : null))
 // where the jersey breaks out of its box (owner 11-19: "these don't need to be bound to anything"): drawn bare, no
 // tile, and the screen's own CSS (app-game.css, App art) sets it loose: angled behind the spin card's name, over a
 // row's edge, fanned on Home's pool cards, cut off by a Franchise slab, standing on the depth chart's field
 const BARE = '.sc-card .sc-card-headshot, .qb-reveal-hero, .simp-attr-row .qb-avatar, .cr-trait-av, .crl-man .crl-face, .ag-mode-faces, .fk-l3-slab, .crl-face--sm'
-const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') ? teamAs : null))   // (a coach stays his team's mark)
+const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') || COACH_KEY.test(key) ? teamAs : null))   // (a coach stays his team's mark)
 let nativeSet = null
 
 // A team's decal on drawn gear (a helmet's side, a shoulder pad, a belt): our badge's small drawing (the crest in the
@@ -350,6 +352,9 @@ export function installAppArt() {
   // a team's jersey with a given number, for a canvas (the share card's backdrop)
   globalThis.__appTeamJersey = (league, team, number) => svgUri(jerseySvg({ league, team, colors: colorsOf(league, team), number: String(number ?? ''), variant: 'bare', size: 800 }))
   globalThis.__appTile = appTile
+  // (a team's logo as the game's own badge, for gear drawn where the website wears the league's logo: the basketball
+  // figure's belt, BucketFigureOverlay.jsx)
+  globalThis.__appImage = appImage
   globalThis.__appArtVariant = (src, variant) => { const m = HEADSHOT.exec(String(src)); if (!m) return null; const key = m[1].replace(/^.*?public\/headshots\//, ''); return playerArt(key, key.split('/')[0], variant) }
   const st = document.createElement('style')
   st.textContent = FRAME_CSS

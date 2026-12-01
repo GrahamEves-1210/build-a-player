@@ -6,12 +6,14 @@
 import { TEAM, FIRST_YEAR, NC } from '../../../lib/franchise2/nba'
 import { coachLook, coachFaceUrl, coachUrl } from '../../../lib/franchise2/faces'
 import { coachName } from '../../../lib/franchise2/coachNames'
+import { APP_ART } from '../../../lib/platform'
 
 const colorOf = team => TEAM[team]?.color ?? '#3a4048'
 export function nbaCoachPhoto(c, team, small = false) {
   if (!c) return null
   if (c.mine || c.face) return c.face ? coachFaceUrl(c.face, colorOf(team), c.ag ?? null, small, null) : null
-  if (c.real) return NC.coachShot(c)
+  // (the clean build and the app: no photo of him, his team's mark with HC on it, lib/appArt.js; ?team= names the team)
+  if (c.real) { const s = NC.coachShot(c); return s && APP_ART && team ? `${s}?team=${team}` : s }
   return coachUrl(c.n ?? c.name ?? 'Coach', { g: c.g ?? 'w', ag: c.ag ?? null, color: colorOf(team), small })
 }
 // the GM's coach's faces: a strip of eight drawn coaches, 34 to 61, as NBA benches look (about two in five Black)

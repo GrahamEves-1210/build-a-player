@@ -10,6 +10,10 @@ const TEAM_NICKNAME = Object.fromEntries(
   NBA_TEAMS.map(t => [t.short, (APP_ART ? (t.name.replace(/\s+(Trail Blazers|\S+)$/, '') || t.short) : t.name.split(' ').slice(-1)[0]).toUpperCase()])
 )
 
+// the belt's logo: in the app and the clean build, the game's own badge for the team (lib/teamBadge.js via
+// lib/appArt.js) where the league's logo would be (owner 11-30: "our logos on helmets and shit in place")
+const beltLogo = src => (APP_ART ? globalThis.__appImage?.(src) ?? src : src)
+
 const PROCESSED_SVG = (() => {
   let html = svgRaw
   html = html.replace(
@@ -356,7 +360,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
           <path d={beltPathD} fill="rgba(0,0,0,0.03)" />
           {has('speed') && (
             <image
-              href={`${logoDir ?? '/logos/nba/'}${build['speed'].team}.png`}
+              href={beltLogo(`${logoDir ?? '/logos/nba/'}${build['speed'].team}.png`)}
               x="455.6" y="262.6"
               width="28.8" height="28.8"
               preserveAspectRatio="xMidYMid meet"
