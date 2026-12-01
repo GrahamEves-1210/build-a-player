@@ -82,3 +82,22 @@
   .fdm-side .fdh-steps b { font-size: 18px; text-align: left; }
   .fdm-side .fdh-step-arrow { display: none; }
 }
+/* (owner 12-01, "still messy": the room between the side ad rails is ~850px, so not two thin columns: today's drive full
+   width and big on top, the numbers and how it plays side by side under it) */
+@media (min-width: 900px) {
+  .fdm-grid { grid-template-columns: 1fr; gap: 16px; }
+  .fdm-grid .fdh-hero { padding: 28px 32px 26px; gap: 18px; }
+  .fdm-grid .fdh-team b { font-size: 92px; }
+  .fdm-grid .fdh-badge.is-big { width: 92px; height: 92px; }
+  .fdm-grid .fdh-clock b { font-size: 54px; }
+  .fdm-grid .fdh-clock small { font-size: 16px; }
+  .fdm-grid .fdh-sit { font-size: 40px; }
+  .fdm-grid .fdh-field { height: 96px; }
+  .fdm-grid .fdh-tags { font-size: 17px; gap: 8px 22px; }
+  .fd .fdm-grid .fdh-play { height: 72px; font-size: 32px; }
+  .fdm-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0; padding: 18px 0; }
+  .fdm-side .fdh-stats { padding: 0 18px; border-bottom: 0; }
+  .fdm-side .fdh-steps { padding: 0 26px; border-left: 1px solid var(--fd-hair); }
+}
+@media (min-width: 900px) { .fd.fd--menu { width: 100%; max-width: 1000px; } }
+@media (min-width: 900px) { .fdm-grid .fdh-board { grid-template-columns: auto auto auto; justify-content: center; column-gap: 44px; } }
