@@ -110,6 +110,41 @@ const BARE = '.sc-card .sc-card-headshot, .qb-reveal-hero, .simp-attr-row .qb-av
 const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs))   // (a coach stays his team's mark)
 let nativeSet = null
 
+// A 3D jersey as a small WebP (owner 12-01: "render jerseys in a webp or smaller type format to make loading easier"):
+// the SVG carries the render's two layers as data inside every copy (40-60 KB each, decoded per picture), so once a
+// jersey is on screen at a card's size it's drawn once into a canvas and swapped for a WebP of it, cached by drawing
+// and size. Slots under 48px keep the SVG (its small drawing switches in by size), and where the browser can't (an
+// SVG canvas it won't export, no WebP) the SVG stays.
+const RASTER = new Map()   // svg uri + size → blob URL | Promise
+const rasterSize = w => Math.min(512, Math.max(128, Math.ceil(w * Math.min(3, window.devicePixelRatio || 1) / 64) * 64))
+function rasterJersey(img, out) {
+  if (typeof out !== 'string' || !out.startsWith('data:image/svg') || !out.includes('j3')) return
+  const run = () => {
+    if (!img.isConnected || img.getAttribute('src') !== out) return
+    const w = img.getBoundingClientRect().width
+    if (w < 48) return
+    const px = rasterSize(w), key = out.length + ':' + px + ':' + out.slice(-180)
+    const done = url => { if (url && img.getAttribute('src') === out) nativeSet.call(img, 'src', url) }
+    const hit = RASTER.get(key)
+    if (typeof hit === 'string') return done(hit)
+    if (hit) return void hit.then(done)
+    const p = new Promise(resolve => {
+      const im = new Image()
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = px
+          c.getContext('2d').drawImage(im, 0, 0, px, px)
+          c.toBlob(b => { const url = b && b.type === 'image/webp' ? URL.createObjectURL(b) : null; RASTER.set(key, url); resolve(url) }, 'image/webp', 0.86)
+        } catch { RASTER.set(key, null); resolve(null) }
+      }
+      im.onerror = () => { RASTER.set(key, null); resolve(null) }
+      im.src = out
+    })
+    RASTER.set(key, p); p.then(done)
+  }
+  ;(window.requestIdleCallback ?? (f => setTimeout(f, 60)))(run, { timeout: 600 })
+}
+
 // A team's decal on drawn gear (a helmet's side, a shoulder pad, a belt): our badge's small drawing (the crest in the
 // team's colours and its letters, no ribbon, no sheen), which reads at 20px. null for a conference or an unknown mark.
 const decals = new Map()
@@ -248,7 +283,7 @@ function swapAlt(img) {
   const out = duo || alt?.(img.__artKey, img.__artTeam)
   img.__classic = true
   if (duo) { nativeSet.call(under, 'data-art-under', ''); nativeSet.call(img, 'data-art-duo', '') }
-  if (out) { nativeSet.call(img, 'src', out); if (alt === bareArt) nativeSet.call(img, 'data-art-bare', '') }
+  if (out) { nativeSet.call(img, 'src', out); if (alt === bareArt) nativeSet.call(img, 'data-art-bare', ''); rasterJersey(img, out) }
   nativeSet.call(img, 'data-art-set', '')
 }
 
@@ -379,10 +414,12 @@ export function installAppArt() {
     if (name !== 'src' && name !== 'srcset') return setAttr.call(this, name, value)
     const v = String(value), out = appImage(v)
     if (name === 'src') mark(this, v, out)
-    return setAttr.call(this, name, out)
+    const r = setAttr.call(this, name, out)
+    if (name === 'src') rasterJersey(this, out)
+    return r
   }
   const srcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
-  if (srcDesc?.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { ...srcDesc, set(v) { const s = String(v), out = appImage(s); mark(this, s, out); srcDesc.set.call(this, out) } })
+  if (srcDesc?.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { ...srcDesc, set(v) { const s = String(v), out = appImage(s); mark(this, s, out); srcDesc.set.call(this, out); if (this.isConnected) rasterJersey(this, out) } })
   // SVG <image href>: a team's logo there is a decal on a helmet, a shoulder or a belt: our badge's small drawing
   // takes its place (owner 11-30: "try using our logos on helmets"), the crest and letters that read at a decal's
   // size; a conference's mark goes plain; anything else (a photo) is swapped as usual
