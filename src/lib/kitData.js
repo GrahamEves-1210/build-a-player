@@ -57,5 +57,31 @@ export function nbaKit(team) {
   const k = NBA_LOOKS[team]
   if (!k) return null
   const body = NBA_BODY[team] ?? k.f
-  return { body, num: k.i, line: k.l, collar: k.r, sleeve: ['none'], badge: [body, k.i], neck: k.n }
+  return { body, num: k.i, line: k.l, collar: k.r, sleeve: ['none'], badge: [body, k.i], neck: k.n, tank: nbaTank(team, k, body) }
+}
+
+// The 3D tank's trim (lib/jerseyArt.js tank3d), the way the league's own flat kit art draws it (owner 12-01, his
+// reference sheet): thin crisp bindings at the neck and armholes, some two-tone (a contrast stripe inside the band),
+// piping down the side panels where the real jersey has it. In our kit colours: r the trim, p the second colour, b the
+// body. band / pipe: the stripes from the jersey's edge in, [colour, width in drawing units]. neck: the neckline where
+// it differs from the badge data's (the Hawks', Bulls' and Cavaliers' Icon tanks are scoop necks).
+const NBA_TANK = {
+  ATL: { neck: 'round', band: [['r', 1.4], ['p', 2.2]], pipe: [['r', 1.4], ['p', 2.2], ['#FFFFFF', 1.4]] },
+  BOS: { band: [['r', 1.8], ['b', 1.4], ['r', 1.8]] },
+  BKN: { band: [['r', 2.4]], pipe: [['r', 1.6]] },
+  CHA: { band: [['r', 2.6]], pin: true },
+  CHI: { neck: 'round', band: [['r', 1.5], ['p', 1.5], ['r', 1.5]] },
+  CLE: { neck: 'round', band: [['r', 2.2]] },
+  DAL: { band: [['r', 1.6], ['p', 3.2]], pipe: [['p', 5.5], ['r', 1.2]] },
+  DEN: { band: [['r', 2.6]] },
+  DET: { band: [['r', 2.4]], pipe: [['r', 4.2]] },
+}
+const hexDist = (a, b) => { const p = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), q = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) }
+function nbaTank(team, k, body) {
+  const t = NBA_TANK[team]
+  const col = c => (c === 'r' ? k.r : c === 'p' ? k.p : c === 'b' ? body : c)
+  const res = s => s?.map(([c, w]) => [col(c), w])
+  // (the rest: the trim band, with the second colour as a stripe inside it where it stands out from both)
+  const band = t?.band ?? (k.p && hexDist(k.p, body) > 70 && hexDist(k.p, k.r) > 70 ? [['r', 1.8], ['p', 1.6]] : [['r', 2.6]])
+  return { neck: t?.neck ?? k.n, band: res(band), pipe: res(t?.pipe) ?? null, pin: !!(t?.pin || k.k === 'pin') }
 }

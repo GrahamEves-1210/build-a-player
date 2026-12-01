@@ -13,6 +13,7 @@
 import { NFL_KITS, nbaKit } from './kitData.js'
 import { NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { word } from './artType.js'
+import GLYPHS from './artGlyphs.js'
 import { badgeBody } from './teamBadge.js'
 import { dieCutJersey, dieCutBoth } from './jerseyStyles.js'
 
@@ -262,43 +263,23 @@ const TEE = {
   // (the back band between v9's 6.5 and v10's 4.8: the collar reduced, not flat, owner 12-01)
   backW: 5.6,
 }
-// a modern basketball tank: narrow straps, deep armholes, a slim body that tapers a little to the hem
+// a basketball tank, drawn the way the league's own flat kit art draws it (owner 12-01, his reference sheet of NBA
+// tanks, measured off it): wide straps with a sloped shoulder, the armhole a short scoop off the strap's near-straight
+// outer edge, a wide body with straight sides, a hem rounded up into the sides. The V or round neck is open (no back
+// showing through it). scripts/jerseys-3d/jersey.py renders the same outline.
+const TANK_NECK_V = 'Q84 32 100 48Q116 32 126 10', TANK_NECK_R = 'C76 30 86 40.5 100 40.5C114 40.5 124 30 126 10'
+const TANK_SIDE = 'L130 10C140 11 147 15 149 19C148 26 146 38 146 50L146 64C146 72 150 79 158 81L158 174C158 184 126 190 100 190C74 190 42 184 42 174L42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19C53 15 60 11 70 10Z'
 const TANK = {
-  // (owner 12-01: the NBA City Edition product shots' silhouette: tall and narrow, about 1 : 1.45; narrow straps rising
-  // straight to a high neck; deep armholes scooping down to 40% of the height; straight sides, a long flat hem)
-  body: 'M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
-  bodyRound: 'M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
+  body: 'M74 10' + TANK_NECK_V + TANK_SIDE,
+  bodyRound: 'M74 10' + TANK_NECK_R + TANK_SIDE,
+  // the edges the bindings run along (each carried a little past the jersey, the band clipped to it): the neckline,
+  // the armholes up over the strap tops, and the side seams for the piping
+  neckEdge: 'M73.6 4L74 10' + TANK_NECK_V + 'L126.4 4',
+  neckEdgeRound: 'M73.6 4L74 10' + TANK_NECK_R + 'L126.4 4',
+  arms: ['M36 81.6L42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19L49 12', 'M164 81.6L158 81C150 79 146 72 146 64L146 50C146 38 148 26 149 19L151 12'],
+  pipes: ['M42 196L42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19L49 12', 'M158 196L158 81C150 79 146 72 146 64L146 50C146 38 148 26 149 19L151 12'],
+  hem: 'M42 174C42 184 74 190 100 190C126 190 158 184 158 174',
   sleeves: [],
-  panels: ['M39 82C45 84 50 86 54 89L56 188L41 186Z', 'M161 82C155 84 150 86 146 89L144 188L159 186Z'],
-  panelSeams: ['M54 89L56 188', 'M146 89L144 188'],
-  back: 'M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
-  backRound: 'M79 10Q100 18 121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
-  collar: 'M78.4 9L96 34Q100 41 104 34L121.6 9',
-  collarRound: 'M78.4 9C80.6 34.5 90 43.5 100 43.5C110 43.5 119.4 34.5 121.6 9',
-  backCollar: 'M80 10Q100 17.5 120 10',
-  // the 3D tank's neck (owner 12-01: "basketball jersey neck and sleeve lines still not perfect"): the neck band set out
-  // a hair at the strap tops so it meets the armhole band there with no sliver of body between, and the back band laid
-  // along the back's own top curve, so the front band's inner end is cut on that curve and runs on into the back band
-  // (scripts/jerseys-3d/jersey.py builds the same bands)
-  collar3: 'M77.3 9L96 34Q100 41 104 34L122.7 9',
-  collarRound3: 'M77.2 9C79.4 34.5 90 43.5 100 43.5C110 43.5 120.6 34.5 122.8 9',
-  backTop3: 'M79 10Q100 18 121 10',
-  backW: 5,
-  arms: ['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'],
-  hem: 'M41 186Q100 192 159 186',
-  vol: [[100, 100, 56], [74, 22, 12], [126, 22, 12]],
-  sides: [39, 161],
-  num: [100, 118, 44, 70],
-  num3: [100, 98, 52, 80],
-  collarW: 5,
-  // the 3D tank's bindings (owner 12-01: "NBA ones need thicker neck and sleeve strpes"): the neck band, and the
-  // armholes' band inside the outline (scripts/jerseys-3d/jersey.py TANK_NECK, TANK_ARM)
-  collarW3: 8.5,
-  armW3: 4.6,
-  // (the armhole band carried a little further in at the strap tops, under the neck band, so the two meet as one
-  // binding: a hairline of the body between them read as a faint line there, owner 12-01; jersey.py grows its arm
-  // band the same)
-  armTop3: ['M73.2 7V10.7Q72 19 70.5 27.8H70.8Q74.5 18 75.7 11.1V7Z', 'M126.8 7V10.7Q128 19 129.5 27.8H129.2Q125.5 18 124.3 11.1V7Z'],
 }
 // a football club's shirt: no pads, the sleeves set in and angled down, a crew collar
 const SOC = {
@@ -471,6 +452,7 @@ export const SIMPLE_JERSEYS_KEY = 'bap_simple_jerseys'
 const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })()
 function jersey3d(kit, number, cut, u, mode = 'L') {
   if (!LAYERS || SIMPLE) return null
+  if (cut === 'tank') return tank3d(kit, number, u, mode)
   const key = cut === 'tank' ? (kit.neck === 'round' ? 'tankr' : 'tankv') : cut
   if (!LAYERS[key]) return null
   const S = CUTS[cut]
@@ -532,6 +514,85 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   if (numUp) out.push(`<g clip-path="url(#${u}b)">`, nums('num'), '</g>')
   out.push(useLayer(key, 'l'))
   return out.join('')
+}
+
+// A word in one of the drawn type's glyph sets (lib/artGlyphs.js) laid letter by letter along an arch: cx, cy the
+// middle letter's centre, h the cap height (made smaller, never squeezed, to fit maxW), arc the arch's radius
+function archWord(set, text, cx, cy, h, maxW, arc, { fill, line = null, lw = 0, track = 6, sx = 1 }) {
+  const G = GLYPHS[set], chars = [...text]
+  const gl = chars.map(ch => G.g[ch] ?? null)
+  const adv = gl.map(g => (g ? g[2] - g[1] : 22))
+  const W = (adv.reduce((a, b) => a + b, 0) + track * (chars.length - 1)) * sx
+  const pad = line ? lw : 0
+  const k = Math.min(h / (G.cap + 2 * pad), maxW / (W + 2 * pad))
+  if (k * G.cap < h * 0.55) return ''
+  let x = -W / 2, under = '', face = ''
+  chars.forEach((ch, i) => {
+    const g = gl[i], mid = x + adv[i] * sx / 2
+    x += (adv[i] + track) * sx
+    if (!g) return
+    const s = mid * k, th = arc ? s / arc : 0
+    const px = cx + (arc ? arc * Math.sin(th) : s), py = cy + (arc ? arc * (1 - Math.cos(th)) : 0)
+    const tf = `translate(${f1(px)} ${f1(py)}) rotate(${f1(th * 180 / Math.PI)}) scale(${(k * sx).toFixed(4)} ${k.toFixed(4)}) translate(${f1(-(g[1] + g[2]) / 2)} ${f1(G.cap / 2)})`
+    if (line) under += `<path transform="${tf}" d="${g[3]}" fill="${line}" stroke="${line}" stroke-width="${f1(2 * lw)}" stroke-linejoin="round"/>`
+    face += `<path transform="${tf}" d="${g[3]}" fill="${fill}"/>`
+  })
+  return under + face
+}
+
+// The 3D NBA tank (owner 12-01: "not close to the reference i sent you"): drawn like the league's own flat kit art,
+// measured off his reference sheet. A near-flat cloth (the render's soft side shade and centre light over it), thin
+// crisp bindings (two-tone where the team's are), side piping where the real tank has it, pinstripes where it's
+// pinstriped, the city huge and strongly arched across the chest under the neck, outlined, the number under it in the
+// same condensed block, and a crisp dark outline round the whole jersey. The trim comes from lib/kitData.js nbaKit.
+function tank3d(kit, number, u, mode) {
+  const T = kit.tank ?? { neck: kit.neck, band: [[kit.collar, 2.6]], pipe: null, pin: false }
+  const round = T.neck === 'round'
+  const key = round ? 'tankr' : 'tankv'
+  if (!LAYERS[key]) return null
+  const S = TANK, bodyD = round ? S.bodyRound : S.body
+  const n = String(number ?? '').slice(0, 2)
+  const trim = kit.line ?? (contrast(kit.collar, kit.body) > 1.4 ? kit.collar : null)
+  const numLine = trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
+  const place = kit.place ? chestPlace(kit.place) : ''
+  // (the city's middle under the neck, the number under it; a tank with no city carries the number up the chest)
+  const wy = round ? 69 : 75, ny = place ? wy + 41 : 100
+  const min = kit.wordMin ?? 48
+  // the bands: stripes from the edge in, each a stroke centred on the edge and clipped to the jersey (so its inner
+  // half shows), the widest first; the first starts under the outline
+  const OL = 1.2
+  const stripes = (ds, spec) => {
+    let o = ''
+    for (let i = spec.length - 1; i >= 0; i--) {
+      const w = OL + spec.slice(0, i + 1).reduce((a, s) => a + s[1], 0)
+      for (const d of ds) o += `<path d="${d}" fill="none" stroke="${spec[i][0]}" stroke-width="${f1(2 * w)}" stroke-linejoin="round"/>`
+    }
+    return o
+  }
+  const city = place ? archWord('mono', place, 100, wy, 22, 80, 100, { fill: kit.num, line: numLine, lw: 5, track: 7, sx: 1.12 }) : ''
+  const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
+  // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
+  const big = numW(round ? 58 : 54, round ? 104 : 108, 100, 6, 'nb')
+  const chest = mode === 'S' ? big
+    : `<style>.${u}N{display:none}@media (max-width:${min}px),(max-height:${min}px){.${u}W{display:none}.${u}N{display:inline}}</style>` +
+      `<g class="${u}W">${city}${numW(place ? 41 : 46, ny, 70, 4.5, 'nl')}</g><g class="${u}N">${big}</g>`
+  const dark = lum(kit.body) < 0.04
+  const edge = dark ? mix(kit.body, '#ffffff', 0.3) : mix(shade(kit.body, 0.3), '#000000', 0.55)
+  return [
+    `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
+    // its shadow, soft, a little below
+    `<path d="${bodyD}" fill="#000" opacity=".3" filter="url(#${u}sh)" transform="translate(0 4)"/>`,
+    `<path d="${bodyD}" fill="${kit.body}"/>`,
+    `<g clip-path="url(#${u}b)">`,
+    T.pin ? `<path d="${[...Array(9)].map((_, i) => `M${55 + i * 11.25} 0V200`).join('')}" stroke="${mix(kit.body, '#ffffff', 0.22)}" stroke-width="1.1"/>` : '',
+    T.pipe ? stripes(['M42 196L42 80', 'M158 196L158 80'], T.pipe) : '',
+    stripes([round ? S.neckEdgeRound : S.neckEdge, ...S.arms], T.band),
+    chest,
+    // the light: the render's soft side shade and centre sheen, kept to the jersey (no back shows in the open neck)
+    useLayer(key, 's'), useLayer(key, 'l'), '</g>',
+    // the outline over it all, crisp, the way the flat kit art draws it
+    `<path d="${bodyD}" fill="none" stroke="${edge}" stroke-width="${2 * OL + 0.4}" stroke-linejoin="round"/>`,
+  ].join('')
 }
 
 // ── Tiles ────────────────────────────────────────────────────────────────────────────────────────────────────────

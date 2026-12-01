@@ -49,15 +49,15 @@ TANK_FOLDS = [('M42 86Q50 104 55 134', 0.8, 5), ('M158 86Q150 104 145 134', 0.8,
 # down the straps ease back; rollArm / rollHem: the turned edge's radius (unused while flat); hemFall / hemBack: the hem
 # falling back
 TANK_FLAT = os.environ.get('J3D_TFLAT', '1') == '1'
-TANK_TORSO = dict(chestW=float(os.environ.get('J3D_TW', 63)), hemW=63, waistIn=0.0, round=float(os.environ.get('J3D_TR', 2.0)),
+TANK_TORSO = dict(chestW=float(os.environ.get('J3D_TW', 58)), hemW=float(os.environ.get('J3D_TW', 58)), waistIn=0.0, round=float(os.environ.get('J3D_TR', 2.0)),
                   depth=float(os.environ.get('J3D_TD', 13)), chest=float(os.environ.get('J3D_TC', 0.0)), waist=float(os.environ.get('J3D_TWA', 0.0)),
                   shoulder=float(os.environ.get('J3D_TS', 30)), top=float(os.environ.get('J3D_TT', 0.8)),
                   rollArm=float(os.environ.get('J3D_RA', 10)), rollHem=float(os.environ.get('J3D_RH', 7)),
                   hemFall=float(os.environ.get('J3D_HF', 32)), hemBack=float(os.environ.get('J3D_HB', 0.0)), flat=TANK_FLAT)
 if TANK_FLAT: TANK_FOLDS = []
-# a tank's bindings (owner 12-01: "NBA ones need thicker neck and sleeve stripes"): the neck band's width, and the
-# armholes' (all of it inside the outline); lib/jerseyArt.js TANK collarW / armW match
-TANK_NECK, TANK_ARM = 8.5, 4.6
+# a tank's bindings: thin and printed flat (owner 12-01, his reference: thin crisp trim); the drawing gives them
+# their stripes and colours (lib/jerseyArt.js tank3d), the render only the cloth's light under them
+TANK_NECK, TANK_ARM = 3.0, 3.0
 SOC_FOLDS = [('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
@@ -79,27 +79,27 @@ CUTS = {
         # (path, height, width): + a ridge, - a valley. The give in the sleeves only: the body hangs smooth, no creases
         # from the armpits or at the waist (owner 12-01)
         folds=[('M16 74Q26 84 34 104', 0.7, 4.5), ('M184 74Q174 84 166 104', 0.7, 4.5), ('M24 60Q32 74 44 90', -0.5, 4), ('M176 60Q168 74 156 90', -0.5, 4)]),
+    # (owner 12-01, his reference sheet of the league's own flat kit art, measured off it: wide straps with a sloped
+    # shoulder, a short armhole scoop, a wide straight body, the hem rounded up into the sides, the neck open.
+    # lib/jerseyArt.js TANK body / bodyRound / arms)
     'tankv': dict(
-        body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
-        back='M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
-        collar='M77.3 9L96 34Q100 41 104 34L122.7 9', collarW=TANK_NECK, clipNeck=True,
-        # (the neck band meets the armhole band at the strap tops; the back band along the back's top curve, 2.5 in:
-        # owner 12-01, "basketball jersey neck and sleeve lines still not perfect". lib/jerseyArt.js TANK collar3 /
-        # collarRound3 / backTop3)
-        backCollar='M78.1 12.3L81.7 13.6L85.4 14.6L89.0 15.5L92.7 16.0L96.3 16.4L100.0 16.5L103.7 16.4L107.3 16.0L111.0 15.5L114.6 14.6L118.3 13.6L121.9 12.3', backW=5.0,
-        seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
-        hem='M41 186Q100 192 159 186',
-        pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
-        arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS, torso=TANK_TORSO),
+        body='M74 10Q84 32 100 48Q116 32 126 10L130 10C140 11 147 15 149 19C148 26 146 38 146 50L146 64C146 72 150 79 158 81L158 174C158 184 126 190 100 190C74 190 42 184 42 174L42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19C53 15 60 11 70 10Z',
+        back='M74 10Q100 16 126 10Q116 32 100 48Q84 32 74 10Z',
+        collar='M74 10Q84 32 100 48Q116 32 126 10', collarW=TANK_NECK, clipNeck=True,
+        backCollar='M76 11.2L88 13.4L100 14.1L112 13.4L124 11.2', backW=2.0,
+        seams=[], panelSeams=[], yoke=None, cuffs=[],
+        hem='M42 174C42 184 74 190 100 190C126 190 158 184 158 174',
+        pads=[(66, 22, 11, 1.5), (134, 22, 11, 1.5)], depth=DEPTH,
+        arms=['M42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19', 'M158 81C150 79 146 72 146 64L146 50C146 38 148 26 149 19'], caps=[], folds=TANK_FOLDS, torso=TANK_TORSO),
     'tankr': dict(
-        body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
-        back='M79 10Q100 18 121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
-        collar='M77.2 9C79.4 34.5 90 43.5 100 43.5C110 43.5 120.6 34.5 122.8 9', collarW=TANK_NECK, clipNeck=True,
-        backCollar='M78.1 12.3L81.7 13.6L85.4 14.6L89.0 15.5L92.7 16.0L96.3 16.4L100.0 16.5L103.7 16.4L107.3 16.0L111.0 15.5L114.6 14.6L118.3 13.6L121.9 12.3', backW=5.0,
-        seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
-        hem='M41 186Q100 192 159 186',
-        pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
-        arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS, torso=TANK_TORSO),
+        body='M74 10C76 30 86 40.5 100 40.5C114 40.5 124 30 126 10L130 10C140 11 147 15 149 19C148 26 146 38 146 50L146 64C146 72 150 79 158 81L158 174C158 184 126 190 100 190C74 190 42 184 42 174L42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19C53 15 60 11 70 10Z',
+        back='M74 10Q100 16 126 10C124 30 114 40.5 100 40.5C86 40.5 76 30 74 10Z',
+        collar='M74 10C76 30 86 40.5 100 40.5C114 40.5 124 30 126 10', collarW=TANK_NECK, clipNeck=True,
+        backCollar='M76 11.2L88 13.4L100 14.1L112 13.4L124 11.2', backW=2.0,
+        seams=[], panelSeams=[], yoke=None, cuffs=[],
+        hem='M42 174C42 184 74 190 100 190C126 190 158 184 158 174',
+        pads=[(66, 22, 11, 1.5), (134, 22, 11, 1.5)], depth=DEPTH,
+        arms=['M42 81C50 79 54 72 54 64L54 50C54 38 52 26 51 19', 'M158 81C150 79 146 72 146 64L146 50C146 38 148 26 149 19'], caps=[], folds=TANK_FOLDS, torso=TANK_TORSO),
     'soc': dict(
         body='M80 20Q100 14 120 20L148 28C160 32 170 40 178 52L190 78C182 84 172 88 162 90L152 74C151 110 151 150 152 186Q100 193 48 186C49 150 49 110 48 74L38 90C28 88 18 84 10 78L22 52C30 40 40 32 52 28Z',
         # (a crew neck: the front's neckline is the collar's curve, cut out of the body below the back's)

@@ -35,7 +35,7 @@ const env = (k, v) => +(process.env[k] ?? v)
 const SHADE_GAMMA0 = env('SG', 0.55), SHADE_MAX0 = env('SMAX', 0.74), AO = env('AO', 1.0), GLOSS0 = env('GL', 0.95), OVER0 = env('OV', 0.3), GLOSS_FLOOR = 0.02, REF = env('REF', 0.8)
 // (the NBA tanks are near-flat cloth now, owner 12-01: "the jersey doesnt need to be inflated to look 3D": a soft
 // shade at the sides, a faint sheen, the team's colour kept true over the chest)
-const FLAT = { tankv: { SMAX: 0.55, GL: 0.4, OV: 0.04 }, tankr: { SMAX: 0.55, GL: 0.4, OV: 0.04 } }
+const FLAT = { tankv: { SMAX: 0.3, GL: 0.16, OV: 0.02 }, tankr: { SMAX: 0.3, GL: 0.16, OV: 0.02 } }
 
 async function layers(cut) {
   const F = FLAT[cut] ?? {}, pick = (k, v) => (process.env[k] != null ? v : F[k] ?? v)
