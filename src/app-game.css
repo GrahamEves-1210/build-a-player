@@ -5863,8 +5863,8 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
   html.app-look .ag-mc-head b { font-size: 36px; }
   html.app-look .ag-mc-shot { top: 96px; left: 26px; right: 26px; }
   /* basketball's Salary Cap in the short bottom row (beside Compete): the board beside the title, its cards showing */
-  html.app-look .ag-more .ag-mc--salary .ag-mc-shot { top: 14px; left: 40%; right: 18px; }
-  html.app-look .ag-more .ag-mc--salary .ag-mc-shot img { margin-top: -16%; }
+  html.app-look .ag-more .ag-mc--salary .ag-mc-shot { top: 16px; left: 50%; right: 40px; }
+  html.app-look .ag-more .ag-mc--salary .ag-mc-shot img { margin-top: 0; }   /* (zoomed out a step, the top line in view, owner 11-30) */
   html.app-look .ag-more { gap: 12px; }
   /* the wide second row: the art beside the words */
   html.app-look .ag-mc.is-small .ag-team { left: 34%; right: 8px; height: 104%; bottom: -16%; justify-content: flex-end; }
@@ -8757,3 +8757,9 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 .cr-tabbar > .cr-tab-season.is-on { background: var(--bap-accent); box-shadow: none; color: var(--bap-on-accent); }
 .cr-tabbar > .cr-tab-season:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: color-mix(in srgb, var(--bap-accent) 18%, var(--bap-s1)); } }
+
+/* Salary Cap's small card on a phone: the whole board, zoomed out to the card, its header row in view (owner 11-30) */
+@media (max-width: 1023px) {
+  .ag-home .ag-more .ag-mc--salary.is-small .ag-mc-shot { top: 70px; left: 14px; right: 26px; }
+  .ag-home .ag-more .ag-mc--salary.is-small .ag-mc-shot img { margin-top: 0; }
+}
