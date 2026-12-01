@@ -8747,3 +8747,13 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-tabs > button.cr-tab-season:not(.is-on) { color: var(--bap-accent-ink); }
 .cr-tab-live { width: 7px; height: 7px; border-radius: 50%; background: var(--bap-accent); flex: none; }
 .cr-tabs > button.cr-tab-season.is-on .cr-tab-live { background: var(--bap-on-accent); }
+
+/* the "how it plays" strip over the footer, in the footer's own look (owner 11-30): the page's flat slate (no green
+   wash), the footer's column, the four parts numbered 01-04 in the accent over a hairline, Bebas heads */
+html.app-look:not(.is-app) .splash-features { counter-reset: sf; max-width: 1120px; margin: 0 auto; padding: 40px 28px 8px; gap: 0 56px; background: none !important; box-shadow: none; }
+html.app-look:not(.is-app) .ag-home-site, html.app-look:not(.is-app) :has(> .splash-features) { background: var(--bap-bg) !important; }
+html.app-look:not(.is-app) .splash-feature { counter-increment: sf; position: relative; padding: 18px 0 22px 52px; border-top: 1px solid var(--bap-hair); }
+html.app-look:not(.is-app) .splash-feature::after { content: counter(sf, decimal-leading-zero); position: absolute; left: 0; top: 20px; font-family: var(--bap-label); font-size: 22px; letter-spacing: .06em; line-height: 1; color: var(--bap-accent-ink, #62E29F); }
+html.app-look:not(.is-app) .splash-feature-title { font-family: var(--bap-label); font-size: 26px; letter-spacing: .08em; margin-bottom: 8px; }
+html.app-look:not(.is-app) .splash-feature-desc { font-family: var(--bap-body); font-size: 14px; line-height: 1.5; color: var(--bap-text-3); max-width: 48ch; }
+@media (max-width: 899px) { html.app-look:not(.is-app) .splash-features { grid-template-columns: 1fr; padding: 28px 16px 0; } }

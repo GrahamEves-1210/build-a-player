@@ -18,28 +18,28 @@ const IconClimb = () => (
 
 const FEATURES = {
   nfl: [
-    { Icon: IconSpin, title: 'Build a player', text: "Spin a team, land on a real player and take one trait from him. Josh Allen's arm, Saquon's legs, whatever the wheel gives you. Keep going until every slot is full." },
-    { Icon: IconTrophy, title: 'Play the season', text: 'He plays 17 games and the playoffs, and you find out if he wins MVP or a Super Bowl. Or start a Career and play him from draft day until he retires.' },
-    { Icon: IconLive, title: 'Beat real people', text: 'The Trait Auction puts two or three people in a room with $20 each to bid on real players\' traits, slot by slot. The best overall wins.' },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Games earn XP and coins toward your level and the Builder Pass. Your best builds stay on your profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Build a player', text: "Spin a team, land on a real player, take one trait. Josh Allen's arm, Saquon's legs, whatever the wheel gives. Fill every slot." },
+    { Icon: IconTrophy, title: 'Play the season', text: 'Seventeen games and the playoffs decide it: an MVP, a Super Bowl or an early exit. Or start a Career and run it from draft day to retirement.' },
+    { Icon: IconLive, title: 'Beat real people', text: 'The Trait Auction puts two or three players in a room with $20 each to bid on real players\' traits, slot by slot. The best overall wins.' },
+    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
   ],
   bucket: [
-    { Icon: IconSpin, title: 'Build a player', text: "Spin a team, land on a real player and take one trait from him. Steph's jumper, Kyrie's handles, whatever the wheel gives you. Keep going until every slot is full." },
-    { Icon: IconTrophy, title: 'Play the season', text: 'He plays 82 games and the playoffs, and you find out if he wins MVP or a ring. Or start a Career and play him from draft day until he retires.' },
+    { Icon: IconSpin, title: 'Build a player', text: "Spin a team, land on a real player, take one trait. Steph's jumper, Kyrie's handles, whatever the wheel gives. Fill every slot." },
+    { Icon: IconTrophy, title: 'Play the season', text: 'Eighty-two games and the playoffs decide it: an MVP, a ring or an early exit. Or start a Career and run it from draft day to retirement.' },
     { Icon: IconLive, title: 'Beat real people', text: 'Blacktop is live 1v1, 2v2 and 3v3, played to 11. The Trait Auction puts two or three people in a room with $20 each to bid on real players\' traits.' },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Games earn XP and coins toward your level and the Builder Pass. Your best builds stay on your profile, and the top ones go on the leaderboards.' },
+    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
   ],
   soccer: [
-    { Icon: IconSpin, title: 'Build a striker', text: "Spin a club, land on one of its real players and take one trait from him. Haaland's finishing, Mbappé's pace, whatever the wheel gives you. Keep going until every slot is full." },
-    { Icon: IconTrophy, title: 'Play the season', text: "He plays a Champions League season for his club, the league phase and the knockouts, and you find out if he lifts the trophy and wins the top scorer award. Or start a Career and take him from the academy to the Ballon d'Or." },
-    { Icon: IconLive, title: 'Play the World Cup', text: "Spin the All-Time pool instead and build him from the World Cup's legends, 48 nations across history. Then take a nation through the group and the knockouts." },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Games earn XP and coins toward your level and the Builder Pass. Your best builds stay on your profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Build a striker', text: "Spin a club, land on one of its real players, take one trait. Haaland's finishing, Mbappé's pace, whatever the wheel gives. Fill every slot." },
+    { Icon: IconTrophy, title: 'Play the season', text: "A Champions League season for the club: the league phase, the knockouts, the trophy and the top scorer award on the line. Or start a Career and run it from the academy to the Ballon d'Or." },
+    { Icon: IconLive, title: 'Play the World Cup', text: "Spin the All-Time pool for the World Cup's legends, 48 nations across history, then take a nation through the group and the knockouts." },
+    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
   ],
   baseball: [
-    { Icon: IconSpin, title: 'Build a player', text: "Spin an MLB team, land on one of its hitters or pitchers and take one trait from him. Judge's power, Skenes's fastball, whatever the wheel gives you. Keep going until every slot is full." },
-    { Icon: IconTrophy, title: 'Play the season', text: 'He plays 162 games and the postseason, and you find out if he wins the MVP, the Cy Young or the World Series.' },
-    { Icon: IconLive, title: 'Draft the legends', text: 'Spin the All-Time pool instead and build him from the franchise greats. Then play the season with any of the 30 clubs.' },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Games earn XP and coins toward your level and the Builder Pass. Your best builds stay on your profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Build a player', text: "Spin an MLB team, land on one of its hitters or pitchers, take one trait. Judge's power, Skenes's fastball, whatever the wheel gives. Fill every slot." },
+    { Icon: IconTrophy, title: 'Play the season', text: '162 games and the postseason decide it: the MVP, the Cy Young, the World Series.' },
+    { Icon: IconLive, title: 'Draft the legends', text: 'Spin the All-Time pool for the franchise greats, then play the season with any of the 30 clubs.' },
+    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
   ],
 }
 

@@ -110,8 +110,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
         </div>
         <nav className="sft-cols" aria-label="Site">
           <div className="sft-col">
-            <div className="sft-head">Games</div>
-            <a className="sft-link" href="/">Build-A-Player</a>
+            <div className="sft-head">Other Games</div>
             <a className="sft-link" href="https://32-0game.com" {...EXT}>32-0</a>
             <a className="sft-link" href="https://whosthatprospect.com" {...EXT}>Who's That Prospect</a>
             {/* Depth Chart left Home for Final Drive (owner 11-30): it lives here, under Who's That Prospect */}
@@ -121,13 +120,12 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
             <div className="sft-head">Learn</div>
             <a className="sft-link" href="/wiki" onClick={onWiki ? e => { e.preventDefault(); onWiki() } : undefined}>Wiki</a>
             <a className="sft-link" href="/wiki/ratings">Player Ratings</a>
-            <a className="sft-link" href="/wiki/creators">Creators</a>
             <a className="sft-link" href="/?about">About</a>
           </div>
           <div className="sft-col">
-            <div className="sft-head">Support</div>
+            <div className="sft-head">Contact</div>
+            <a className="sft-link" href="mailto:buildaplayer@outlook.com">buildaplayer@outlook.com</a>
             <button type="button" className="sft-link sft-link--btn" onClick={openFeedback}>Send Feedback</button>
-            <a className="sft-link" href="mailto:buildaplayer@outlook.com">Contact</a>
             <a className="sft-link" href={DISCORD_URL} {...EXT}>Discord</a>
           </div>
           <Follow where="grid" />
