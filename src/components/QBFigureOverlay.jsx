@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import { figureKit, figureMarks } from '../lib/jerseyArt'
+import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The figure is 330 KB: its own file, fetched the first time a QB figure shows
 const scopeSvg = svgRaw => {
@@ -25,6 +27,11 @@ const HELMET_SHELL = 'M244.5 120.156L256 128.656L276 134.656L287 130.156C284.333
 // the captain's patch (Career): upper right chest, the viewer's left; CaptainPatch's units, 24x32
 const CAPTAIN_AT = 'translate(228 215) rotate(-3) scale(1)'
 
+// The jersey is the cards' (owner 12-01: "closer to the new jersey assets"): each chip's team in its card kit's colours
+// (lib/kitData.js NFL_KITS via figureKit), the city over the number in the cards' lettering (figureMarks), laid onto
+// this chest: the bottom of the neck (the undershirt's foot, y 184) and the width between the shoulder caps (207-384)
+const CHEST = { cx: 296, neckY: 184, w: 177 }
+const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 // Teams whose helmet color differs from their primary team color
@@ -63,6 +70,7 @@ export default function QBFigureOverlay({ build, className }) {
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => warmSkin(build?.[s]?.skinColor  ?? 'transparent')
   const has = (s) => !!build?.[s]
+  const kb = (s) => kitOf(build?.[s])?.body ?? tc(s)
 
   const css = `
     /* Decision Making (football-iq): chin = skin darkened + blur, neck = skin */
@@ -95,7 +103,7 @@ export default function QBFigureOverlay({ build, className }) {
       transition: fill .5s ease; filter: url(#jersey-tex) brightness(0.92);
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
-      fill: ${tc('arm')} !important; stroke: none !important;
+      fill: ${kb('arm')} !important; stroke: none !important;
       transition: fill .5s ease; filter: url(#jersey-tex);
     }
 
@@ -164,8 +172,8 @@ export default function QBFigureOverlay({ build, className }) {
 
           {/* Torso gradient — team color full opacity at top, slightly transparent at bottom (darkens via screen blend) */}
           <linearGradient id="chest-grad" x1="0" y1="150" x2="0" y2="415" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={tc('size')} stopOpacity="1" />
-            <stop offset="100%" stopColor={tc('size')} stopOpacity="0.72" />
+            <stop offset="0%" stopColor={kb('size')} stopOpacity="1" />
+            <stop offset="100%" stopColor={kb('size')} stopOpacity="0.72" />
           </linearGradient>
 
           {/* Shoe gradient — dark charcoal at top, team color at sole */}
@@ -185,24 +193,12 @@ export default function QBFigureOverlay({ build, className }) {
             it, a number appearing inside the blended figure costs 200+ ms of repaint */}
         <svg viewBox="0 0 622 844" preserveAspectRatio="xMidYMid meet"
              style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
-          {/* Chest number */}
-          <text
-            x="298" y="343"
-            textAnchor="middle"
-            transform="rotate(-3, 298, 340)"
-            fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-            fontSize="117"
-            fill="white"
-            stroke="black"
-            strokeWidth="8"
-            paintOrder="stroke"
-            style={{
-              opacity: has('size') ? 1 : 0,
-              transition: 'opacity 0.5s ease',
-              userSelect: 'none',
-              pointerEvents: 'none',
-            }}
-          >{build?.['size']?.number ?? ''}</text>
+          {/* The number in the cards' lettering (lib/jerseyArt.js figureMarks), turned with the chest */}
+          {has('size') && (() => {
+            const chip = build['size']
+            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: CHEST.cx, neckY: CHEST.neckY, chestW: CHEST.w, id: 'qbf', city: false })   // (no city: the throwing arm crosses the top of the chest)
+            return m.svg ? <g transform="rotate(-3, 298, 300)" style={{ userSelect: 'none', pointerEvents: 'none' }} dangerouslySetInnerHTML={{ __html: m.svg }} /> : null
+          })()}
 
           {/* Left shoulder number (viewer left, QB right arm) */}
           <g transform="translate(181, 148) scale(1.6, 0.32) rotate(84)"
@@ -212,8 +208,8 @@ export default function QBFigureOverlay({ build, className }) {
               textAnchor="middle"
               fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
               fontSize="37"
-              fill="white"
-              stroke="black"
+              fill={kitOf(build?.['size'])?.num ?? 'white'}
+              stroke={kitOf(build?.['size'])?.line ?? 'black'}
               strokeWidth="3"
               paintOrder="stroke"
               style={{ userSelect: 'none', pointerEvents: 'none' }}
@@ -228,8 +224,8 @@ export default function QBFigureOverlay({ build, className }) {
               textAnchor="middle"
               fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
               fontSize="37"
-              fill="white"
-              stroke="black"
+              fill={kitOf(build?.['size'])?.num ?? 'white'}
+              stroke={kitOf(build?.['size'])?.line ?? 'black'}
               strokeWidth="3"
               paintOrder="stroke"
               style={{ userSelect: 'none', pointerEvents: 'none' }}
