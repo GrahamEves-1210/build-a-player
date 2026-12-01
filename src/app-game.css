@@ -8835,14 +8835,14 @@ html:not(.is-app) .splash-features.hp { display: block; max-width: 1120px; margi
 .hp.hp .hp-spin .reels-row { gap: 5px; }
 .hp.hp .hp-spin .reel-outer { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden !important; transition: none; animation: none !important; }
 .hp.hp .hp-spin .reel-outer::after { display: none !important; }
-.hp.hp .hp-spin .reel-label { position: absolute !important; top: 5px; left: 8px; z-index: 4; margin: 0 !important; }
-.hp.hp .hp-spin .reel-window { height: 148px; border-radius: 10px 10px 12px 12px !important; box-shadow: inset 0 18px 18px -6px rgba(0,0,0,.85), inset 0 -18px 18px -6px rgba(0,0,0,.85) !important; }
-.hp.hp .hp-spin .reel-selector { top: 52px; height: 44px; }
+.hp.hp .hp-spin .reel-label { position: static !important; display: inline-flex; margin: 0 0 6px !important; }   /* (over the window, not on its top row) */
+.hp.hp .hp-spin .reel-window { height: 118px; border-radius: 10px 10px 12px 12px !important; box-shadow: inset 0 18px 18px -6px rgba(0,0,0,.85), inset 0 -18px 18px -6px rgba(0,0,0,.85) !important; }
+.hp.hp .hp-spin .reel-selector { top: 37px; height: 44px; }
 .hp.hp .hp-spin .reel-track { will-change: auto; }
 .hp.hp .hp-spin .reel-row { padding: 0 3px; }
 .hp.hp .hp-spin .reel-primary { font-family: 'Inter', system-ui, sans-serif !important; font-size: 16px !important; font-weight: 700 !important; letter-spacing: -.4px; text-transform: none; }
 .hp.hp .hp-spin .reel-secondary { font-family: 'Inter', system-ui, sans-serif !important; font-size: 13px; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.hp.hp .hp-spin .reel-tri { top: 75px; z-index: 6; }
+.hp.hp .hp-spin .reel-tri { top: 91px; z-index: 6; }
 .hp.hp .hp-spin .reel-tri-l { left: -10px !important; }
 .hp.hp .hp-spin .reel-tri-r { right: -10px !important; }
 

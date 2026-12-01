@@ -86,7 +86,7 @@ LOOK.baseball = LOOK.nfl   // (baseball is hidden: its Home keeps football's pie
 const tag = (lg, t) => { try { return teamArt(lg, t) } catch { return '' } }
 
 // SlotReel's drum (SpinScreen.jsx): each row turned away from the window's middle, worked out for the still wheel
-const ROW = 44, WIN = 150, TOP = (WIN - ROW) / 2 - 2 * ROW
+const ROW = 44, WIN = 120, TOP = (WIN - ROW) / 2 - 2 * ROW
 const drum = i => {
   const d = (TOP + i * ROW + ROW / 2 - WIN / 2) / (WIN / 2), dy = -d * WIN / 2
   return `translateY(${dy.toFixed(1)}px) perspective(300px) translateY(${(-dy).toFixed(1)}px) rotateX(${(-Math.sign(d) * Math.pow(Math.abs(d), 1.5) * 32).toFixed(2)}deg)`
