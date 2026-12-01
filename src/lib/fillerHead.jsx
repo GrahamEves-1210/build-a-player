@@ -77,7 +77,7 @@ export function paintHead(src, kind, skin) {
         g.beginPath(); g.moveTo(cx - 16, mouth); g.bezierCurveTo(cx - 9, mouth + 9.5, cx + 9, mouth + 9.5, cx + 16, mouth); g.closePath(); g.fill()
         g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.ellipse(cx, mouth + 4, 6.5, 1.8, 0, 0, Math.PI * 2); g.fill()
         g.strokeStyle = css(t, 0.42, 0.85); g.lineWidth = 1.8; g.lineCap = 'round'
-        g.beginPath(); g.moveTo(cx - 17.5, mouth + 0.6); g.bezierCurveTo(cx - 8, mouth - 0.8, cx + 8, mouth - 0.8, cx + 17.5, mouth + 0.6); g.stroke()
+        g.beginPath(); g.moveTo(cx - 17.5, mouth - 0.6); g.bezierCurveTo(cx - 8, mouth + 0.9, cx + 8, mouth + 0.9, cx + 17.5, mouth - 0.6); g.stroke()   // (the corners level or a touch up: not a frown)
         g.strokeStyle = css(t, 0.7, 0.4); g.lineWidth = 1.8
         g.beginPath(); g.moveTo(cx - 7, mouth + 13); g.quadraticCurveTo(cx, mouth + 14.5, cx + 7, mouth + 13); g.stroke()
         // then a shadow cast from above (owner 12-01: "a top down casted shadow"): darkest across the top of the face
@@ -85,7 +85,7 @@ export function paintHead(src, kind, skin) {
         g.globalCompositeOperation = 'source-atop'
         const top = 0, bot = mouth + 22   // (from the top of the head: owner 12-01, stronger)
         const sh = g.createLinearGradient(0, top, 0, bot)
-        sh.addColorStop(0, 'rgba(6,4,2,.9)'); sh.addColorStop(0.6, 'rgba(6,4,2,.85)'); sh.addColorStop(0.85, 'rgba(6,4,2,.5)'); sh.addColorStop(1, 'rgba(6,4,2,0)')
+        sh.addColorStop(0, 'rgba(6,4,2,.96)'); sh.addColorStop(0.62, 'rgba(6,4,2,.93)'); sh.addColorStop(0.86, 'rgba(6,4,2,.66)'); sh.addColorStop(1, 'rgba(6,4,2,0)')
         g.fillStyle = sh; g.fillRect(0, top, W, bot - top)
         g.globalCompositeOperation = 'source-over'
         res(cv.toDataURL('image/png'))
