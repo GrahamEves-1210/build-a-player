@@ -294,6 +294,10 @@ const TANK = {
   // armholes' band inside the outline (scripts/jerseys-3d/jersey.py TANK_NECK, TANK_ARM)
   collarW3: 8.5,
   armW3: 4.6,
+  // (the armhole band carried a little further in at the strap tops, under the neck band, so the two meet as one
+  // binding: a hairline of the body between them read as a faint line there, owner 12-01; jersey.py grows its arm
+  // band the same)
+  armTop3: ['M73.2 7V10.7Q72 19 70.5 27.8H70.8Q74.5 18 75.7 11.1V7Z', 'M126.8 7V10.7Q128 19 129.5 27.8H129.2Q125.5 18 124.3 11.1V7Z'],
 }
 // a football club's shirt: no pads, the sleeves set in and angled down, a crew collar
 const SOC = {
@@ -503,7 +507,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
   // (a tank's armhole binding: the stroke clipped to the body, so its inner half is the band; over the edge line, so
   // the band runs right out to the jersey's outline with no line or gap outside it, owner 12-01)
-  if (S.arms?.length) out.push(`<g clip-path="url(#${u}b)">`, ...S.arms.map(d => `<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`), '</g>')
+  if (S.arms?.length) out.push(`<g clip-path="url(#${u}b)">`, ...S.arms.map(d => `<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`), ...(S.armTop3 ?? []).map(d => `<path d="${d}" fill="${kit.collar}"/>`), '</g>')
   // the neck: the inside of the back, its band, the collar (the bands kept inside the jersey's outline: a tank's thick
   // neck band ran off the straps' tops, and a football collar's corners stood up off the shoulders, owner 12-01;
   // scripts/jerseys-3d/jersey.py clips its bands the same way)

@@ -35,8 +35,19 @@ KNIT_AMT, KNIT_DEPTH = float(os.environ.get('J3D_KAMT', 0.45)), float(os.environ
 os.makedirs(OUT, exist_ok=True)
 
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
-# a tank hangs smooth: no folds (owner 12-01: "remove those like creases around the waist"); its form is the torso's
-TANK_FOLDS = []
+# a tank's drape (owner 12-01: "nba jeryses dont look as formed and fitted as the NFl jerseys"): soft folds falling from
+# under each armhole, gone above the waist (no creases at the waist: owner 12-01, "remove those like creases around the
+# waist"). (path, height, width): + a ridge, - a valley
+TANK_FOLDS = [('M42 86Q50 104 55 134', 0.8, 5), ('M158 86Q150 104 145 134', 0.8, 5),
+              ('M49 84Q58 100 63 130', -0.45, 5), ('M151 84Q142 100 137 130', -0.45, 5)]
+# the body under a tank (Surface.z_torso): the torso's half-width at the chest and at the hem, how far in it comes at the
+# waist, its section's power (1: a circle; lower: a fuller front), its depth, how much fuller the chest stands and how
+# far in the waist, how far down the shoulders turn (and how far back the strap tops go: top), the edges' roll radius
+TANK_TORSO = dict(chestW=float(os.environ.get('J3D_TW', 58)), hemW=59.5, waistIn=0.0, round=float(os.environ.get('J3D_TR', 1.8)),
+                  depth=float(os.environ.get('J3D_TD', 46)), chest=float(os.environ.get('J3D_TC', 0.2)), waist=float(os.environ.get('J3D_TWA', 0.1)),
+                  shoulder=float(os.environ.get('J3D_TS', 44)), top=float(os.environ.get('J3D_TT', 0.3)),
+                  rollArm=float(os.environ.get('J3D_RA', 10)), rollHem=float(os.environ.get('J3D_RH', 7)),
+                  hemFall=float(os.environ.get('J3D_HF', 32)), hemBack=float(os.environ.get('J3D_HB', 0.2)))
 # a tank's bindings (owner 12-01: "NBA ones need thicker neck and sleeve stripes"): the neck band's width, and the
 # armholes' (all of it inside the outline); lib/jerseyArt.js TANK collarW / armW match
 TANK_NECK, TANK_ARM = 8.5, 4.6
@@ -72,7 +83,7 @@ CUTS = {
         seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
         hem='M41 186Q100 192 159 186',
         pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
-        arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS),
+        arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS, torso=TANK_TORSO),
     'tankr': dict(
         body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
         back='M79 10Q100 18 121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
@@ -81,7 +92,7 @@ CUTS = {
         seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
         hem='M41 186Q100 192 159 186',
         pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
-        arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS),
+        arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS, torso=TANK_TORSO),
     'soc': dict(
         body='M80 20Q100 14 120 20L148 28C160 32 170 40 178 52L190 78C182 84 172 88 162 90L152 74C151 110 151 150 152 186Q100 193 48 186C49 150 49 110 48 74L38 90C28 88 18 84 10 78L22 52C30 40 40 32 52 28Z',
         # (a crew neck: the front's neckline is the collar's curve, cut out of the body below the back's)
@@ -228,8 +239,13 @@ class Surface:
         tx = np.clip(fx - x0, 0, 1); ty = np.clip(fy - y0, 0, 1)
         return (F[y0, x0] * (1 - tx) * (1 - ty) + F[y0, x0 + 1] * tx * (1 - ty) + F[y0 + 1, x0] * (1 - tx) * ty + F[y0 + 1, x0 + 1] * tx * ty)
 
+    def edge_dist(self, P):
+        # the distance to the jersey's silhouette (the body's and the back's outline, not the front's neckline)
+        return seg_dist(P, surf_outline(self))
+
     def z(self, P, front=True, onEdge=None):
         C = self.C
+        if C.get('torso'): return self.z_torso(P, front, onEdge)
         h = np.maximum(self.sample(self.h, P), 0)
         if onEdge is not None: h[onEdge] = 0
         # (a torso, not a pillow: the inflated circle's section raised to a power under 1, so the front stays full and
@@ -279,6 +295,55 @@ class Surface:
             f += 0.4 * (1 - smoothstep(3.6, 5.0, dc)) * sl
             f -= 0.8 * np.exp(-((dc - 5.2) / 0.9) ** 2) * sl
         return z + 2.6 * f * edge
+
+    def z_torso(self, P, front, onEdge):
+        # A tank on a torso (owner 12-01: "nba jerseys dont look as formed and fitted as the NFL jerseys"): not the
+        # inflated outline, which left the chest between the deep armholes flat and the wide hem the fullest part, but a
+        # body under the cloth. Each row is a section of a torso cylinder, fullest down the middle and rolling away into
+        # the side seams; the chest stands out most, the shoulders fall away over the top so the straps curve back over
+        # them, the waist pulls in a little and the hem eases out again. Every edge of the silhouette (the armholes, the
+        # strap tops, the hem) rolls round over a short radius, so the bindings sit on a turned edge, not a cut one.
+        C = self.C; T = C['torso']
+        x, y = P[:, 0], P[:, 1]
+        d = self.edge_dist(P)
+        if onEdge is not None: d[onEdge] = 0
+        # the torso's half-width: the chest's above the armpits, the side seams' below (a touch in at the waist)
+        W = np.where(y < 82, T['chestW'], T['chestW'] + (T['hemW'] - T['chestW']) * np.clip((y - 82) / 104, 0, 1))
+        W = W - T['waistIn'] * np.exp(-((y - 150) / 30) ** 2)
+        u = np.clip(np.abs(x - 100) / W, 0, 1)
+        sect = (1 - u * u) ** (0.5 * T['round'])
+        # the height: over the shoulders (a quarter round from the strap tops down to the chest), fullest at the chest,
+        # in a little at the waist
+        t = np.clip((y - 6) / T['shoulder'], 0, 1)
+        top = T['top'] + (1 - T['top']) * np.sqrt(1 - (1 - t) ** 2)
+        chest = 1 + T['chest'] * np.exp(-((y - 70) / 34) ** 2) - T['waist'] * np.exp(-((y - 150) / 26) ** 2)
+        # (below the waist the cloth falls back to the hem, a quarter round, so the hem isn't a wall)
+        b = np.clip((y - (186 - T['hemFall'])) / T['hemFall'], 0, 1)
+        low = 1 - T['hemBack'] * (1 - np.sqrt(1 - b * b))
+        z0 = T['depth'] * top * chest * low * sect
+        # the turned edge: a quarter round of the roll's radius, the armholes' rounder than the hem's
+        R = np.where(y < 84, T['rollArm'], T['rollHem'])
+        e = np.sqrt(1 - (1 - np.clip(d / R, 0, 1)) ** 2)
+        # (where the torso has already turned away, the sides, the edge has little left to roll)
+        z = z0 * e
+        if not front: return z * 0.9
+        for (cx, cy, r, a) in C['pads']:
+            z += a * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)) * smoothstep(0, 4, d)
+        f = np.zeros(len(P))
+        # soft drape below the armholes, gone well above the waist
+        for (dd, amp, w) in C.get('folds', []): f += amp * line_field(P, dd, w)
+        f *= 1 - smoothstep(96, 124, y)
+        f += (1 - smoothstep(100, 135, y)) * (0.08 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3))
+        for sd in C.get('panelSeams', []):
+            top0 = flatten(sd)[0][0]
+            ease = smoothstep(0, 10, np.hypot(x - top0[0], y - top0[1]))
+            f -= 0.8 * line_field(P, sd, 1.0) * ease
+            f += 0.35 * line_field(P, sd, 3.2) * ease
+        # the hem turned up: a band along the bottom, a groove where it's stitched
+        dh = seg_dist(P, [flatten(C['hem'])[0]])
+        f += 0.45 * (1 - smoothstep(4.0, 5.4, dh))
+        f -= 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
+        return z + 2.6 * f * smoothstep(0, 3, d)
 
 # ── mesh ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 S = 0.01   # design unit → metres; design (x, y) → Blender (x - 100, -, 100 - y) * S, depth toward the camera is -Y
@@ -339,7 +404,7 @@ def sheet(surf, polys, front, step=1.0, name='sheet'):
     ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
     return ob
 
-def ribbon(surf, d, w, lift, thick, name, front=True, closed=False, inside_only=False, clip=False):
+def ribbon(surf, d, w, lift, thick, name, front=True, closed=False, inside_only=False, clip=False, flat_top=None, grow=None):
     # a band sewn on along a path: a strip w wide centred on it, standing off the surface (inside_only: the whole strip
     # on the cloth's side of the path, its outer edge on it: a tank's armhole binding)
     pts = np.concatenate([densify(p, 0.7) for p in flatten(d)])
@@ -349,6 +414,12 @@ def ribbon(surf, d, w, lift, thick, name, front=True, closed=False, inside_only=
         if inside(pts[len(pts) // 2:len(pts) // 2 + 1] + nrm[len(pts) // 2] * 2, surf.body).sum() == 0: nrm = -nrm
         pts = pts + nrm * (w / 2)
     rows = [pts + nrm * o for o in np.linspace(-w / 2, w / 2, 5)]
+    if grow:
+        # (grow: (units, y0, y1), the band's inner edge carried that much further in above y0, easing out by y1: a tank's
+        # armhole band tucked under the neck band at the strap top, so the two read as one binding with no line between)
+        g, y0, y1 = grow
+        k = g * (1 - smoothstep(y0, y1, pts[:, 1]))
+        rows = [pts + nrm * (o + (o + w / 2) / w * k)[:, None] for o in np.linspace(-w / 2, w / 2, 5)]
     if clip:
         # (clip: every point that falls off the jersey pulled back onto its outline, so the band's edge runs along the
         # straps' tops and the back's neckline: a tank's thick neck band ran off the jersey there, owner 12-01;
@@ -360,7 +431,10 @@ def ribbon(surf, d, w, lift, thick, name, front=True, closed=False, inside_only=
         z = surf.z(row, front)
         # (round the band's section: higher in its middle)
         o = abs(r - 2) / 2
-        zz = (z + lift + thick * (1 - o * o)) if front else (z - lift)
+        # (flat_top: the section flat across the strap tops, above that y, where a tank's neck band meets its armhole
+        # band: two rounded edges side by side left a faint dark line between them, owner 12-01)
+        m = 1 if flat_top is None else smoothstep(flat_top, flat_top + 10, row[:, 1])
+        zz = (z + lift + thick * (1 - o * o * m)) if front else (z - lift)
         for (px, py), zv in zip(row, zz): V.append(((px - 100) * S, -zv * S if front else zv * S, (100 - py) * S))
     for r in range(4):
         for k in range(n - 1):
@@ -507,14 +581,15 @@ def build(cut):
     # still proud of the body: halfway between v9's raised collar and v10's flush one, owner 12-01: "football jerseys
     # collars are too popped", then "you make the popped color completely unpopped when i said just reduce it")
     flush = C.get('collarFlush', False)
-    col = ribbon(surf, C['collar'], C['collarW'], 0.09 if flush else 0.15, 0.15 if flush else 0.25, 'collar', clip=C.get('clipNeck', False))
+    tank = bool(C.get('torso'))
+    col = ribbon(surf, C['collar'], C['collarW'], 0.09 if flush else 0.15, 0.15 if flush else 0.25, 'collar', clip=C.get('clipNeck', False), flat_top=14 if tank else None)
     add_mods(col, 2, solid=0.008 if flush else 0.012)
     bcol = ribbon(surf, C['backCollar'], C.get('backW', 3.4), 0.3, 0, 'bcollar', front=False, clip=C.get('clipNeck', False))
     add_mods(bcol, 1, solid=0.01)
     arms = []
     for i, a in enumerate(C['arms']):
         # (flat, sewn flush, like the neck)
-        o = ribbon(surf, a, TANK_ARM, 0.15, 0.25, f'arm{i}', inside_only=True); add_mods(o, 2, solid=0.01); arms.append(o)
+        o = ribbon(surf, a, TANK_ARM, 0.13, 0.25, f'arm{i}', inside_only=True, flat_top=14 if tank else None, grow=(2.2, 16, 26) if tank else None); add_mods(o, 2, solid=0.01); arms.append(o)
     lights = [o for o in sc.objects if o.type == 'LIGHT']
     bg = sc.world.node_tree.nodes['Background']
     for mode in ('diffuse', 'gloss', 'ao'):
