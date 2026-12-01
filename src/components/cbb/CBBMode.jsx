@@ -318,7 +318,6 @@ export default function CBBMode({ user, onHome, onCareer }) {
   const [anyMove, setAnyMove] = useState(false)   // Sandbox: the transfer's any-school picker
   const [offering, setOffering] = useState(false)   // the first school: the scholarship offers
   const [activeDrag, setActiveDrag] = useState(null)
-  const [activeCategory, setActiveCategory] = useState('skills')
   const [spinResetKey, setSpinResetKey] = useState(0)
   const [gameKey, setGameKey] = useState(0)
   const [spinPhase, setSpinPhase] = useState('idle')
@@ -452,7 +451,7 @@ export default function CBBMode({ user, onHome, onCareer }) {
 
   const freshBuild = useCallback(p => {
     setPos(p); setBuild(emptyBuild(p)); setSpin(null); setResult(null); setStage('pre'); setStory(null); setHistory([]); setPlayerName(''); setBank(0); setOff(null); setActiveDrag(null)
-    setActiveCategory('skills'); setSpinResetKey(k => k + 1); setGameKey(k => k + 1); setStartersPick(false)
+    setSpinResetKey(k => k + 1); setGameKey(k => k + 1); setStartersPick(false)
     tainted.current = sandboxOn
   }, [sandboxOn])
   // (a new build from the first screen takes its switch; Reset and a new build off the season page stay in the pool they're in)
@@ -660,7 +659,6 @@ export default function CBBMode({ user, onHome, onCareer }) {
       activeDrag={activeDrag}
       onDragStart={setActiveDrag}
       onDragEnd={() => setActiveDrag(null)}
-      activeCategory={activeCategory}
       resetKey={spinResetKey}
       onChipTap={handleChipTap}
       types={P.types}
@@ -702,12 +700,9 @@ export default function CBBMode({ user, onHome, onCareer }) {
             build={build}
             activeDrag={activeDrag}
             onDrop={handleDrop}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
             types={P.types}
             onReset={reset}
             isBucket
-            categoriesData={P.cats}
             attrMap={P.attr}
             isCustomMode={sandboxOn}
             onOpenCustomModal={() => setShowCustom(true)}

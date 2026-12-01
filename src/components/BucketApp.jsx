@@ -484,7 +484,6 @@ export default function BucketApp() {
     } catch { return null }
   }, [])
   const [activeDrag, setActiveDrag]   = useState(null)
-  const [activeCategory, setActiveCategory] = useState('skills')
   const [spinResetKey, setSpinResetKey] = useState(0)
   const [gameKey, setGameKey]         = useState(0)
   const [mobileView, setMobileView]   = useState('spin')
@@ -865,7 +864,6 @@ export default function BucketApp() {
     setPosition(pos)
     const types = POS_TYPES[pos] ?? GUARD_TYPES
     setBuild(Object.fromEntries(types.map(t => [t, null])))
-    setActiveCategory((POS_CATS[pos] ?? GUARD_CATEGORIES)[0].id)
     sandboxTainted.current = isBucketCustomMode
     setStartersPick(false)   // a new build starts without it
     setOneTeamPick(null)
@@ -910,7 +908,6 @@ export default function BucketApp() {
   const resetLiveBuild = useCallback(() => {
     const types = VERSUS_POS_TYPES[position] ?? VERSUS_GUARD_TYPES
     setBuild(Object.fromEntries(types.map(t => [t, null])))
-    setActiveCategory((VERSUS_POS_CATS[position] ?? VERSUS_GUARD_CATEGORIES)[0].id)
     setSavedSpinResult(null); setSimResult(null); setActiveDrag(null)
     setMobileView('spin'); setSpinResetKey(k => k + 1); setGameKey(k => k + 1)
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1013,7 +1010,6 @@ export default function BucketApp() {
       setGameMode(dc.mode)
       setPosition(dc.pos)
       setBuild(Object.fromEntries(types.map(t => [t, kept?.[t] ?? null])))
-      setActiveCategory((POS_CATS[dc.pos] ?? GUARD_CATEGORIES)[0].id)
       sandboxTainted.current = false
       setPage('game')
       window.scrollTo(0, 0)
@@ -1242,7 +1238,6 @@ export default function BucketApp() {
     setPosition(pos)
     const types = POS_TYPES[pos] ?? GUARD_TYPES
     setBuild(Object.fromEntries(types.map(t => [t, null])))
-    setActiveCategory((POS_CATS[pos] ?? GUARD_CATEGORIES)[0].id)
     setActiveDrag(null)
     setSpinResetKey(k => k + 1)
     setGameKey(k => k + 1)
@@ -1273,7 +1268,6 @@ export default function BucketApp() {
     setSpinResetKey(k => k + 1)
     setGameKey(k => k + 1)
     setMobileView('spin')
-    setActiveCategory((POS_CATS[position] ?? GUARD_CATEGORIES)[0].id)
     setSimResult(null)
     setSavedSpinResult(null)
     setShowTeamSpin(false)
@@ -1608,7 +1602,6 @@ export default function BucketApp() {
     oppPosRef.current = null
     setOppRecord(null)
     setBuild(Object.fromEntries(activeTypes.map(t => [t, null])))
-    setActiveCategory((POS_CATS[position] ?? GUARD_CATEGORIES)[0].id)
     setSavedSpinResult(null)
     setSimResult(null)
     setMobileView('spin')
@@ -1869,7 +1862,6 @@ export default function BucketApp() {
     setPosition(pos)
     const types = VERSUS_POS_TYPES[pos] ?? VERSUS_GUARD_TYPES
     setBuild(Object.fromEntries(types.map(t => [t, null])))
-    setActiveCategory((VERSUS_POS_CATS[pos] ?? VERSUS_GUARD_CATEGORIES)[0].id)
     versusRoom?.channel?.send({ type: 'broadcast', event: 'bab_position', payload: { position: pos } }).catch?.(() => {})
     setShowVsPrompt(false)
   }
@@ -1905,7 +1897,6 @@ export default function BucketApp() {
           activeDrag={activeDrag}
           onDragStart={setActiveDrag}
           onDragEnd={() => setActiveDrag(null)}
-          activeCategory={activeCategory}
           resetKey={spinResetKey}
           onChipTap={handleChipTap}
           types={activeTypes}
@@ -1940,8 +1931,6 @@ export default function BucketApp() {
           build={build}
           activeDrag={activeDrag}
           onDrop={handleDrop}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
           types={activeTypes}
           isLite={gameMode === 'lite'}
           onReset={liveBuild || dailyLocked || page === 'versus-game' ? undefined : handleReset}
@@ -1954,7 +1943,6 @@ export default function BucketApp() {
           onSandboxToggle={!isVersusMode && !dailyRun && (page === 'game' || page === 'career-build' || page === 'squad-build') && (gameMode === 'classic' || gameMode === 'all-time') ? sandboxSwitch : undefined}
           sandboxStarters={startersProp}
           attrMap={BUCKET_ATTR}
-          categoriesData={activeCategories}
           figureRef={figureRef}
         />
 

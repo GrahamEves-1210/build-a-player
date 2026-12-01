@@ -3134,7 +3134,7 @@ a:focus-visible {
 
 .cz-type-playmaking .cz-tag { font-size: 9px !important; letter-spacing: 0.4px; }
 :is([data-sport="bucket"], [data-sport="soccer"], [data-sport="baseball"]) .cz-type-size { transform: translateY(calc(-50% - 7px)) translateX(7px) scale(0.88); }
-.mobile-build .cz-type-playmaking .cz-tag { font-size: 5.5px !important; letter-spacing: 0.1px; }
+@media (max-width: 768px) { .mobile-build .cz-type-playmaking .cz-tag { font-size: 5.5px !important; letter-spacing: 0.1px; } }   /* (phone only: a finished desktop build wears .mobile-build too) */
 @media (min-width: 769px) {
   .cz-type-playmaking .cz-tag { font-size: 13px !important; letter-spacing: 0.5px; }
 
