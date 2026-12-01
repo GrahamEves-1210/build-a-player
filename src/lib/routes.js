@@ -20,7 +20,7 @@ export const sportOfPath = p => (/^\/bucket(\/|$)/.test(p) ? 'bucket' : /^\/socc
 const SLUG = {
   splash: 'home', leaderboard: 'home', profile: 'profile',   // (Home, Daily, Shop and Ranks are all /home: owner 11-27)
   game: 'build', sim: 'simulate', salarycap: 'salary-cap', 'soon-salary': 'salary-cap', 'depth-chart': 'depth-chart',
-  'final-drive': 'final-drive', 'drive-build': 'final-drive/spin',
+  'final-drive': '2-minute-drill', 'drive-build': '2-minute-drill/spin',
   squad: 'squad', 'squad-build': 'squad/spin',
   career: 'career', 'career-intro': 'career', 'career-build': 'career/spin',   // (the save slots are /career too: owner 11-27)
   franchise: 'franchise', 'franchise-build': 'franchise/spin', nbafranchise: 'franchise', 'nbafranchise-build': 'franchise/spin',
@@ -39,7 +39,7 @@ const SPORT_PAGE = {
   nfl: { college: 'cfb' },
 }
 // the addresses from before (and the plain ones people type)
-const ALIAS = { 'career/saves': 'career-intro', '': 'splash', ranks: 'leaderboard', leaderboard: 'leaderboard', simulate: 'sim', salary: 'salarycap', 'squad-build': 'squad-build', 'career-build': 'career-build' }
+const ALIAS = { 'final-drive': 'final-drive', 'career/saves': 'career-intro', '': 'splash', ranks: 'leaderboard', leaderboard: 'leaderboard', simulate: 'sim', salary: 'salarycap', 'squad-build': 'squad-build', 'career-build': 'career-build' }
 
 // The five dock pages, Depth Chart and Career (its hub and saves, not its spin: the rail would sit on the spin) run
 // the left rail (lib/ads.js DOCK_UNITS); every other page runs the corner video and the bottom rail

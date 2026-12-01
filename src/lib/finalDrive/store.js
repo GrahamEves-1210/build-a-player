@@ -10,12 +10,12 @@ export function update(fn) { const st = load(); fn(st); save(st); return st }
 export function payDaily(score, won) {
   const xp = 15 + Math.round(score * 0.35) + (won ? 15 : 0)
   const coins = 8 + Math.round(score * 0.12) + (won ? 8 : 0)
-  window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label: `Final Drive · Daily · ${score}` } }))
+  window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label: `2 Minute Drill · Daily · ${score}` } }))
   return { xp, coins }
 }
 export function paySurvivor(won, streak) {
   const xp = won ? 20 + Math.min(20, streak * 2) : 8
   const coins = won ? 9 + Math.min(9, streak) : 3
-  window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label: won ? `Final Drive · Survivor · ${streak} in a row` : 'Final Drive · Survivor' } }))
+  window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label: won ? `2 Minute Drill · Survivor · ${streak} in a row` : '2 Minute Drill · Survivor' } }))
   return { xp, coins }
 }

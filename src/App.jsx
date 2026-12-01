@@ -1509,7 +1509,7 @@ export default function App() {
   }
 
   // Home's CONTINUE card: which build it is (a Career or Franchise build is that mode's, not a plain Current one)
-  const resumeKind = tkRef.current === 'career' ? 'Career' : tkRef.current === 'franchise' ? 'Franchise' : tkRef.current === 'drive' ? 'Final Drive' : tkRef.current === 'squad' ? 'Squad' : dailyRun ? 'Daily' : gameMode === 'all-time' ? 'All-Time' : gameMode === 'classic' ? 'Current' : gameMode
+  const resumeKind = tkRef.current === 'career' ? 'Career' : tkRef.current === 'franchise' ? 'Franchise' : tkRef.current === 'drive' ? '2 Minute Drill' : tkRef.current === 'squad' ? 'Squad' : dailyRun ? 'Daily' : gameMode === 'all-time' ? 'All-Time' : gameMode === 'classic' ? 'Current' : gameMode
 
   const renderGame = parked => (
     <>
@@ -1522,7 +1522,7 @@ export default function App() {
       {/* Franchise: which of the new franchise's players this is, and the way back to its setup */}
       {page === 'franchise-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>FRANCHISE · {String(position).toUpperCase()}{frJob.current?.id === 'prospect' ? ' · DRAFT PROSPECT' : frJob.current?.of ? ` · PLAYER ${frJob.current.n} OF ${frJob.current.of}` : ''}</small></span><span className="cp-hud-dots">{Array.from({ length: frJob.current?.id === 'prospect' ? 0 : frJob.current?.of ?? 0 }, (_, i) => <i key={i} className={i < (frJob.current?.n ?? 1) - 1 ? 'is-in' : ''} />)}</span><button className="fr-hud-back" onClick={franchiseBack}>BACK</button></div>}
       {/* Final Drive: the QB this drive is built for, and the way back to the mode */}
-      {page === 'drive-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>FINAL DRIVE · {fdJob.current?.mode === 'survivor' ? `SURVIVOR · GAME ${(fdJob.current?.wins ?? 0) + 1}` : 'DAILY'} · BUILD THE QB</small></span><button className="fr-hud-back" onClick={driveBack}>BACK</button></div>}
+      {page === 'drive-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>2 MINUTE DRILL · {fdJob.current?.mode === 'survivor' ? `SURVIVOR · GAME ${(fdJob.current?.wins ?? 0) + 1}` : 'DAILY'} · BUILD THE QB</small></span><button className="fr-hud-back" onClick={driveBack}>BACK</button></div>}
       {dailyLive && page === 'game' && <div className="cp-hud dc-hud" role="status"><span><small>DAILY CHALLENGE · {String(dailyRun.pos).toUpperCase()} · ONE RUN</small></span><LiveLeaveButton /></div>}
       {IS_APP && !drop && (
         <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={currentAttrMap} onFlip={flip}

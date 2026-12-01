@@ -449,7 +449,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--menu">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
-          <h1 className="fd-title">FINAL DRIVE</h1>
+          <h1 className="fd-title">2 MINUTE DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className="fd-today">
