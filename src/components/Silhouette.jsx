@@ -1,7 +1,7 @@
 ﻿import { useState, useRef, useLayoutEffect, useEffect, useCallback, useMemo } from 'react'
-import { ATTR, TYPES, CATEGORIES, QB_PHYSICALS } from '../data/qbs'
-import { RB_CATEGORIES, RB_PHYSICALS } from '../data/rbs'
-import { WR_CATEGORIES, WR_PHYSICALS } from '../data/wrs'
+import { ATTR, TYPES, QB_PHYSICALS } from '../data/qbs'
+import { RB_PHYSICALS } from '../data/rbs'
+import { WR_PHYSICALS } from '../data/wrs'
 import { TE_PHYSICALS } from '../data/tes'
 import { TE_LEGENDS } from '../data/te-legends'
 import { DBS } from '../data/dbs'
@@ -488,16 +488,15 @@ function getDominantPlayer(build) {
 // Career model). Nothing else changes when it's off.
 // SOCCER: the striker has his own art, overlay and card layout (STRIKER_ZONES / strikerFit above), but the build
 // screen's plumbing was built on the basketball figure's keys: each striker trait is handed in under one of them
-// (SOCCER_AS_BUCKET), with the build, the traits, the labels, the tabs and the drag.
+// (SOCCER_AS_BUCKET), with the build, the traits, the labels and the drag.
 const toBkt = t => SOCCER_AS_BUCKET[t] ?? t
 export default function Silhouette(props) {
-  const { isSoccer = false, build, types = TYPES, attrMap = ATTR, categoriesData = CATEGORIES, activeDrag } = props
+  const { isSoccer = false, build, types = TYPES, attrMap = ATTR, activeDrag } = props
   const mapped = useMemo(() => (isSoccer ? {
     build: soccerAsBucketBuild(build),
     types: types.map(toBkt),
     attrMap: Object.fromEntries(Object.entries(attrMap).map(([t, m]) => [toBkt(t), m])),
-    categoriesData: categoriesData.map(c => ({ ...c, types: c.types.map(toBkt) })),
-  } : null), [isSoccer, build, types, attrMap, categoriesData])
+  } : null), [isSoccer, build, types, attrMap])
   if (props.isBaseball) return <BaseballSilhouette {...props} />
   if (!isSoccer) return <SilhouetteFigure {...props} />
   return <SilhouetteFigure {...props} {...mapped} isBucket activeDrag={activeDrag ? { ...activeDrag, type: toBkt(activeDrag.type) } : activeDrag} />
@@ -505,19 +504,18 @@ export default function Silhouette(props) {
 // BASEBALL PLACEHOLDER: a batter or a pitcher on the basketball figure (BASEBALL_SILHOUETTE in lib/baseballUi.js),
 // the same way: each trait on one basketball spot (BASEBALL_AS_BUCKET, per position), only the position's ten
 function BaseballSilhouette(props) {
-  const { baseballPos = 'bat', build, types = TYPES, attrMap = ATTR, categoriesData = CATEGORIES, activeDrag } = props
+  const { baseballPos = 'bat', build, types = TYPES, attrMap = ATTR, activeDrag } = props
   const m = BASEBALL_AS_BUCKET[baseballPos === 'pit' ? 'pit' : 'bat']
   const to = t => m[t] ?? t
   const mapped = useMemo(() => ({
     build: Object.fromEntries(Object.entries(build ?? {}).map(([t, c]) => [to(t), c])),
     types: types.map(to),
     attrMap: Object.fromEntries(types.map(t => [to(t), attrMap[t]])),
-    categoriesData: categoriesData.map(c => ({ ...c, types: c.types.map(to) })),
-  }), [baseballPos, build, types, attrMap, categoriesData]) // eslint-disable-line react-hooks/exhaustive-deps
+  }), [baseballPos, build, types, attrMap]) // eslint-disable-line react-hooks/exhaustive-deps
   return <SilhouetteFigure {...props} {...mapped} isBucket activeDrag={activeDrag ? { ...activeDrag, type: to(activeDrag.type) } : activeDrag} />
 }
 
-function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategoryChange, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, categoriesData = CATEGORIES, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
+function SilhouetteFigure({ build, activeDrag, onDrop, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
   // LB is drawn on the DL figure for now (LB PLACEHOLDER above): everything figure-related follows DL
   const isDL = isDLPos || isLB
   const isStriker = isSoccer && !isBaseball   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
@@ -544,6 +542,96 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   useLayoutEffect(() => { activeDragRef.current = activeDrag }, [activeDrag])
   useLayoutEffect(() => { onDropRef.current = onDrop }, [onDrop])
   useLayoutEffect(() => { zonesRef.current = zones }, [zones])
+
+  // ── Desktop: every trait card shows at once (no category tabs, owner 11-30), so the cards stand in two columns
+  // at the stage's outer edges, the figure between them. Each column runs from under the corner widgets in its way
+  // (RESET, the HT / WT box, Sandbox) to the stage's foot, its cards spaced evenly down it in their old top-to-bottom
+  // order, all one size: as large as the shorter column allows, up to the old 1.15 (1 for basketball). The striker
+  // keeps his own fit (strikerFit), the phone its own layout.
+  const deskCols = !isMobile && !isStriker && !modelOnly
+  const [stage, setStage] = useState(null)
+  useLayoutEffect(() => {
+    const wrap = silRef.current
+    const field = wrap?.closest('.field-center')
+    if (!deskCols || !wrap || !field) { setStage(null); return }
+    let raf = 0
+    const measure = () => {
+      const w = wrap.getBoundingClientRect(), f = field.getBoundingClientRect()
+      if (!w.width || !w.height || !f.width) return
+      // (in the wrap's own px: the wrap can be drawn scaled, the cards are placed inside it)
+      const sx = wrap.offsetWidth / w.width, sy = wrap.offsetHeight / w.height
+      const rel = r => ({ l: Math.round((r.left - w.left) * sx), r: Math.round((r.right - w.left) * sx), t: Math.round((r.top - w.top) * sy), b: Math.round((r.bottom - w.top) * sy) })
+      // (the spin panel's RESET tab hangs over the stage's top left corner)
+      const obs = [...field.querySelectorAll('.hw-tracker-pills, .sil-reset-btn, .sil-sandbox-outer'), ...document.querySelectorAll('.spin-panel-reset-tab')]
+        .filter(e => getComputedStyle(e).visibility !== 'hidden')   // (a zero box, display none, drops out below)
+        .map(e => e.getBoundingClientRect())
+        .filter(r => r.width && r.height && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom)
+        .map(rel)
+      // (each card's own unscaled size: an empty one is taller than a filled one)
+      const hs = {}
+      let cw = 0, ch = 0
+      wrap.querySelectorAll('.cz-card').forEach(c => {
+        const t = [...c.classList].find(x => x.startsWith('cz-type-'))?.slice(8)
+        if (t) hs[t] = c.offsetHeight
+        cw = Math.max(cw, c.offsetWidth); ch = Math.max(ch, c.offsetHeight)
+      })
+      const next = { ...rel(f), obs, cw: cw || CARD_W, ch: ch || 88, hs, ws: Math.round(w.width / wrap.offsetWidth * 1000) / 1000 }
+      setStage(old => (JSON.stringify(old) === JSON.stringify(next) ? old : next))
+    }
+    const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure) }
+    measure()
+    const ro = new ResizeObserver(kick)
+    ro.observe(wrap); ro.observe(field)
+    field.querySelectorAll('.hw-tracker-pills, .sil-sandbox-outer').forEach(e => ro.observe(e))
+    window.addEventListener('resize', kick)
+    // (the fonts and the Sandbox card can settle a moment after the first paint)
+    const late = setTimeout(kick, 600)
+    return () => { cancelAnimationFrame(raf); clearTimeout(late); ro.disconnect(); window.removeEventListener('resize', kick) }
+  }, [deskCols, build, types, isBucket, isCustomMode])
+  const cols = useMemo(() => {
+    if (!deskCols || !stage || !bounds) return null
+    const PAD_X = 10, PAD_Y = 10, GAP = 8
+    const { cw, ch } = stage
+    const sides = ['left', 'right'].map(side => zones.filter(z => z.side === side && types.includes(z.type)).sort((a, b) => a.cy - b.cy))
+    const mid = (stage.t + stage.b) / 2
+    // a column's run: the stage's height, less any corner widget its cards would sit on
+    const run = (side, k) => {
+      const outer = side === 'left' ? stage.l + PAD_X : stage.r - PAD_X
+      const x0 = side === 'left' ? outer : outer - cw * k, x1 = x0 + cw * k
+      let top = stage.t + PAD_Y, bot = stage.b - PAD_Y
+      for (const o of stage.obs) {
+        if (o.r <= x0 - 4 || o.l >= x1 + 4) continue
+        if ((o.t + o.b) / 2 < mid) top = Math.max(top, o.b + GAP)
+        else bot = Math.min(bot, o.t - GAP)
+      }
+      return { outer, top, bot }
+    }
+    // the cards' scale: each column's cards fit its run with a gap between them, the two columns leave him the middle
+    // (up to a card drawn about 1:1 on screen, the old football size: the basketball wrap is drawn smaller than the football one)
+    const kMax = 1.01 / (stage.ws || 1)
+    let k = Math.min(kMax, (stage.r - stage.l) * 0.31 / cw)
+    for (let i = 0; i < 3; i++) {
+      let kk = Math.min(kMax, (stage.r - stage.l) * 0.31 / cw)
+      sides.forEach((list, si) => {
+        if (!list.length) return
+        const r = run(si ? 'right' : 'left', k)
+        kk = Math.min(kk, (r.bot - r.top - (list.length - 1) * GAP) / (list.length * ch))
+      })
+      k = Math.max(0.55, kk)
+    }
+    const out = { k }
+    sides.forEach((list, si) => {
+      const side = si ? 'right' : 'left'
+      const { outer, top, bot } = run(side, k)
+      const h = ch * k, n = list.length
+      list.forEach((z, i) => {
+        // (a lone card stands at the top of its column, by the head)
+        const cy = n > 1 ? top + h / 2 + (bot - top - h) * i / (n - 1) : top + h / 2
+        out[z.type] = { side, outer, inner: side === 'left' ? outer + cw * k : outer - cw * k, cy, h: (stage.hs[z.type] || ch) * k }
+      })
+    })
+    return out
+  }, [deskCols, stage, bounds, zones, types])
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)')
@@ -582,10 +670,6 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
     }
   }, [])
 
-  const cats = isTE ? categoriesData : isWR ? WR_CATEGORIES : isRB ? RB_CATEGORIES : categoriesData
-  const categoryTypes = activeCategory
-    ? (cats.find(c => c.id === activeCategory)?.types ?? [])
-    : null
   const complete = types.every(t => build[t])
 
   // Headshot only from basketballIQ slot for bucket builds
@@ -776,6 +860,31 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         dotY += nudge.y / H * 100
       }
     }
+    const col = cols?.[zone.type]
+    if (col) {
+      const left = col.side === 'left'
+      const cardStyle = left ? { left: `${col.outer}px`, right: 'auto' } : { right: `${W - col.outer}px`, left: 'auto' }
+      const cardY = col.cy / H * 100
+      if (zone.noDot) return { cardY, cardStyle }
+      const dx = dotX / 100 * W, dy = dotY / 100 * H
+      const pc = (x, y) => `${(x / W * 100).toFixed(3)} ${(y / H * 100).toFixed(3)}`
+      const cwk = Math.abs(col.inner - col.outer)
+      // a dot behind the column (an arm reaching under it), well above or below the card: the line runs from the
+      // card's top or bottom edge; otherwise it leaves the card's inner edge level, then runs to the dot. The level
+      // stretch stops short of the dot, so it never folds back.
+      const off = Math.abs(dy - col.cy) > col.h / 2 + 10 ? 0.14 * cwk : -4
+      const within = left ? dx < col.inner + off : dx > col.inner - off
+      let d
+      if (within) {
+        const x0 = left ? Math.max(col.outer + 10, Math.min(dx, col.inner - 14)) : Math.min(col.outer - 10, Math.max(dx, col.inner + 14))
+        d = `M ${pc(x0, col.cy + (dy > col.cy ? col.h / 2 : -col.h / 2))} L ${pc(dx, dy)}`
+      } else {
+        const reach = Math.abs(dx - col.inner)
+        const stub = Math.min(reach * 0.4, 40, Math.max(0, reach - 6))
+        d = `M ${pc(col.inner, col.cy)} L ${pc(left ? col.inner + stub : col.inner - stub, col.cy)} L ${pc(dx, dy)}`
+      }
+      return { dotX, dotY, cardY, cardStyle, d }
+    }
     const zoneCardYNudgePx = (!isMobile && isBucket)
       ? (zone.type === 'passing' || zone.type === 'rebounding' ? -15 : zone.type === 'speed' ? 25 : zone.type === 'size' ? -100 : zone.type === 'handles' || zone.type === 'playmaking' ? -10 : 0)
       : 0
@@ -822,7 +931,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
     const map = {}
     zones.forEach(z => { map[z.type] = pos(z) })
     return map
-  }, [bounds, isMobile, isBucket, isRB, isWR, isTE, isDB, isOL, isDL, zones, appRows, stFit, isStriker && build])
+  }, [bounds, isMobile, isBucket, isRB, isWR, isTE, isDB, isOL, isDL, zones, appRows, stFit, isStriker && build, cols])
 
   return (
     <section className="field-center" style={isBucket ? { backgroundColor: '#090a0d' } : undefined}>
@@ -841,18 +950,9 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
             : <div style={{ position: 'absolute', inset: '-20px', backgroundImage: "url('/footballbackground.webp')", backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(4px) brightness(0.7)' }} />}
         </div>
       )}
-      {!modelOnly && <div className="category-pills">
+      {/* every trait card shows at once (no Skills / Mentals / Physicals tabs, owner 11-30): the bar keeps the HT / WT read-out */}
+      {!modelOnly && <div className="category-pills category-pills--hw">
         <HWTracker build={build} isRB={isRB} isWR={isWR} isTE={isTE} isDB={isDB} isOL={isOL} isK={isK} isDL={isDLPos} isLB={isLB} isBucket={isBucket} />
-        {cats.map(cat => (
-          <button
-            key={cat.id}
-            className={`cat-pill ${(complete || activeCategory === cat.id) ? 'active' : ''}`}
-            style={(isLite || isK) ? { visibility: 'hidden', pointerEvents: 'none' } : undefined}
-            onClick={() => !complete && activeCategory !== cat.id && onCategoryChange(cat.id)}
-          >
-            {cat.label}
-          </button>
-        ))}
       </div>}
       {/* app-look website, desktop: the compact Sandbox card in the corner (the phone gets the full card in the report card) */}
       {!!onSandboxToggle && !IS_APP && APP_LOOK && !modelOnly && (
@@ -901,7 +1001,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         </div>
       )}
 
-      <div className={`sil-wrap${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
+      <div className={`sil-wrap${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}${cols ? ' sil-wrap--cols' : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : cols ? { '--cz-k': cols.k } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && (
           <div style={{
             position: 'absolute',
@@ -1150,7 +1250,6 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           aria-hidden="true"
         >
           {zones.filter(z => types.includes(z.type) && !z.noDot).map(zone => {
-            const hidden = !(isLite || isK) && !complete && (!activeCategory || !categoryTypes?.includes(zone.type))
             const p = zonePosMap[zone.type]
             if (!p) return null
             const cardTopY = p.cardY - p.cardHalfH
@@ -1168,7 +1267,6 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
                 stroke={isBaseball ? '#c8102e' : isSoccer ? '#f4f4f5' : isBucket ? '#f97316' : '#e8192c'}
                 strokeWidth="0.3"
                 fill="none"
-                style={{ opacity: hidden ? 0 : 1 }}
               />
             )
           })}
@@ -1177,17 +1275,16 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         {/* Dots + cards */}
         {!modelOnly && <div className="cz-layer" style={{ zIndex: 10 }}>
           {zones.filter(z => types.includes(z.type)).map(zone => {
-            const hiddenFromTab = !(isLite || isK) && !complete && (!activeCategory || !categoryTypes?.includes(zone.type))
             const p = zonePosMap[zone.type]
             return (
               <div key={zone.type}>
                 {p && !zone.noDot && (
                   <div
-                    className={['cz-dot', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
+                    className="cz-dot"
                     style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }}
                   />
                 )}
-                {p && !zone.noDot && !hiddenFromTab && activeDrag?.type === zone.type && !build[zone.type] && (
+                {p && !zone.noDot && activeDrag?.type === zone.type && !build[zone.type] && (
                   <div className="cz-drop-zone" style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }} />
                 )}
                 <CZCard
@@ -1197,7 +1294,6 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
                   build={build}
                   activeDrag={activeDrag}
                   hidden={!p}
-                  invisible={hiddenFromTab && !!p}
                   isMobile={isMobile}
                   attrMap={attrMap}
                   logoDir={logoDirProp ?? (isBucket ? '/logos/nba/' : '/logos/')}
