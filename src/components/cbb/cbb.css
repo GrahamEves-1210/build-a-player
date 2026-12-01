@@ -13,70 +13,9 @@ html.is-cbb:not(.ag-screen-open) .cfb-screen .ag-screen-head { background: var(-
 .cbb-pos-faces img { flex: 0 1 auto; width: auto; height: 78%; min-width: 0; margin: 0 -22px; object-fit: contain; object-position: bottom; }
 .cbb-pos-faces img:nth-child(2) { height: 100%; z-index: 1; }
 
-
-/* region tabs (Selection Sunday's field, the bracket): his region carries a dot */
-.cbbs-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 8px 0 10px; border: 1.5px solid var(--cfb-line); border-radius: 6px; overflow: hidden; background: var(--cfb-navy-2); }
-.cbbs-tabs button { position: relative; padding: 10px 2px 8px; border: 0; border-left: 1px solid var(--cfb-line); background: transparent; color: var(--cfb-muted); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; white-space: nowrap; cursor: pointer; }
-.cbbs-tabs button:first-child { border-left: 0; }
-.cbbs-tabs button.is-on { background: var(--cfb-blue-hi); color: #fff; }
-.cbbs-tabs button i { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--cfb-gold); }
-@media (max-width: 420px) { .cbbs-tabs button { font-size: 11.5px; letter-spacing: .8px; } }
-
-/* a region is four rounds of 8, 4, 2 and 1: narrower columns than the Playoff's so two show on a phone */
-.cbbs-bracket { grid-template-columns: repeat(var(--rounds), 158px); }
-.cbbs-bracket .cfbs-round-games { gap: 6px; }
-.cbbs-ff { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 10px; }
-.cbbs-ff > small { grid-column: 1 / -1; font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.6px; color: var(--cfb-muted); }
-
-/* the season line's second row: smaller numbers */
-.cbbs-stats2 { border-top: 0; }
-.cbbs-stats2 b { font-size: 19px; }
-
-/* the round strip: six rounds across */
-.cbbs-strip .ag-bk-lbl { font-size: 10px; letter-spacing: .6px; }
-
-/* All-America: three teams of five */
-.cbbs-aa { margin-top: 10px; }
-.cbbs-aa > small { display: block; margin-bottom: 4px; font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.8px; color: var(--cfb-muted); }
-.cbbs-aa ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cfb-line); }
-.cbbs-aa li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--cfb-line); }
-.cbbs-aa li b { font-family: var(--ag-display); font-weight: 400; font-size: 17px; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cbbs-aa li span { grid-column: 2; font-family: var(--ag-body); font-size: 12.5px; color: var(--cfb-muted); }
-.cbbs-aa li i { grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-family: var(--ag-body); font-size: 12.5px; color: var(--cfb-muted); text-align: right; }
-.cbbs-aa li.is-me b { color: var(--cfb-gold); }
-@media (max-width: 420px) { .cbbs-aa li i { grid-column: 2; grid-row: auto; text-align: left; } }
-
-/* the draft track: five stops, not football's eight rounds */
-.cbbs-draft-track { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-
 /* the figure on the season page stands on the navy */
 /* (the NBA page's spacing: a 6px top margin put the figure's head up into the Simulate Season button. The owner, 2026-11-13) */
-/* .cbbp-figure: no margin of its own, the NBA rule's (and its desktop scale) apply */
-.cbbp-arena { opacity: .75; }
-
-/* six rounds on one row (the game's strip is laid out for four) */
-.ag-bracket.cbbs-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.cbbs-strip .ag-bk-val { font-size: 15px; }
-/* a wide page shows a region's four rounds at once */
-@media (min-width: 700px) { .cbbs-bracket { grid-template-columns: repeat(var(--rounds), minmax(132px, 1fr)); } }
-
-/* the live game card: the numbers hold their place (tabular figures, a fixed box for the clock), a make pops only
-   its own number and gently; the red bar along the card's foot goes straight to the final */
-.cbbs-live .cbbs-score-num { font-variant-numeric: tabular-nums; min-width: 1.15em; }
-.cbbs-live .plf-score-opp .cbbs-score-num { text-align: right; }
-.cbbs-live .plf-num-pop { animation: cbbs-num-pop .22s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes cbbs-num-pop { 0% { transform: scale(1.1); opacity: .7; } 100% { transform: none; opacity: 1; } }
-.cbbs-live .plf-clock-time { display: inline-block; min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
-.cbbs-live .plf-qtr-lbl { display: inline-block; min-width: 5.6em; text-align: right; }
-.cbbs-skip {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  margin: 0 -20px -18px; height: 42px; border: 0; border-radius: 0 0 23px 23px;
-  background: #c8102e; color: #fff; cursor: pointer;
-  font-family: var(--ag-font); font-size: 15px; letter-spacing: 2.4px;
-  -webkit-tap-highlight-color: transparent;
-}
-.cbbs-skip:active { background: #a50d26; }
-.cbbs-skip:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
 /* cutting down the net after the national championship (CutTheNet.jsx: 32-0's moment). The net hangs under the
    backboard's foot on an orange rim; each cut sways it (32-0's net-sway) and works the scissors across the rim; the

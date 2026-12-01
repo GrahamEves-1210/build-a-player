@@ -4,7 +4,7 @@
 // Moments:
 //   - a title or a season award: 'bap:season' { champion | award } arms it and
 //     the prompt waits for the result to be on screen (.plf-champ-label /
-//     .mvp-winner-tag--you, the same nodes juice.js celebrates); Career seasons
+//     .mvp-winner-tag--you, the sim kit's .sk-endcard.is-champ / .sk-award-win.is-his: the same nodes juice.js celebrates); Career seasons
 //     are booked as they're shown, so those go straight away
 //   - 'bap:victory' { big: true }, for anything that announces a big win
 //   - a level-up, once its level-up screen has been seen (seenLevel catches up)
@@ -76,7 +76,7 @@ let watcher = null
 function armForReveal() {
   if (!eligible()) return
   watcher?.stop()
-  const sel = '.plf-champ-label, .mvp-winner-tag--you'
+  const sel = '.plf-champ-label, .mvp-winner-tag--you, .sk-endcard.is-champ, .sk-award-win.is-his, .sk-award-tag.is-his'
   if (document.querySelector(sel)) { bigMoment(); return }
   const mo = new MutationObserver(() => { if (document.querySelector(sel)) { stop(); bigMoment() } })
   const t = setTimeout(() => stop(), 180000)

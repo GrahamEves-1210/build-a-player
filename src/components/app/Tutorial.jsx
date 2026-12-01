@@ -417,7 +417,7 @@ const COPY = sport => {
 function readStep(m) {
   // the app's BUILD COMPLETE splash and the award reveal play out untouched
   if (firstShown('.ag-bc, .mvp-overlay')) return { step: 'quiet' }
-  if (document.querySelector('.simp-page')) { m.seen = true; return { step: 'season', a: firstShown('.simp-page .simp-cta') } }
+  if (document.querySelector('.simp-page')) { m.seen = true; return { step: 'season', a: firstShown('.simp-page .simp-cta, .simp-page .bap-btn--primary') } }
   const tpm = firstShown('.tpm-card')
   if (tpm) { m.seen = true; return { step: 'team', a: firstShown('.tpm-mode-tabs') ?? tpm } }
   // Home (the app keeps a parked game mounted under it) or some other page
