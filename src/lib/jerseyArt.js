@@ -585,6 +585,10 @@ function tank3d(kit, number, u, mode) {
     `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
     // its shadow, soft, a little below
     `<path d="${bodyD}" fill="#000" opacity=".3" filter="url(#${u}sh)" transform="translate(0 4)"/>`,
+    // the inside of the back through the neck, and the back's collar band across it (owner 12-01: the tank is 3D, you
+    // should see the back of it): drawn under the front, so only the neck opening shows it
+    `<path d="M74 10Q100 ${round ? 24 : 26} 126 10L126 70L74 70Z" fill="${dark ? '#0b0b0d' : shade(kit.body, 0.42)}"/>`,
+    `<path d="M74 10Q100 ${round ? 24 : 26} 126 10" fill="none" stroke="${shade((T.band?.[0]?.[0]) ?? kit.collar, 0.72)}" stroke-width="5.5" stroke-linecap="round"/>`,
     `<path d="${bodyD}" fill="${kit.body}"/>`,
     `<g clip-path="url(#${u}b)">`,
     T.pin ? `<path d="${[...Array(9)].map((_, i) => `M${55 + i * 11.25} 0V200`).join('')}" stroke="${mix(kit.body, '#ffffff', 0.22)}" stroke-width="1.1"/>` : '',
