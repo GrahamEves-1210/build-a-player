@@ -130,7 +130,7 @@ export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 6
 // (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
 // (PrizePicks' way, owner 12-01: a small straight line of plain letters just under the collar, a gap, then the number)
 // (a tank's, owner 12-01: the NBA's own way, the city big across the chest and arched over the number)
-export const CHEST3 = { tee: [100, 70, 10, 64, 0, 3], tank: [100, 59, 13, 76, 95, 6], soc: [100, 64, 9.35, 58, 0, 3] }   // (lower and bigger, the number a touch higher, owner 12-01)
+export const CHEST3 = { tee: [100, 70, 10, 64, 0, 3], tank: [100, 59, 13, 76, 95, 6], soc: [100, 65, 11.7, 70, 0, 4] }   // (lower and bigger, the number a touch higher, owner 12-01)
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
