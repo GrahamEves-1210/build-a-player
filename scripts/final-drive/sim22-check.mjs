@@ -37,12 +37,20 @@ for (let g = 0; g < N; g++) {
       kinds['kick:' + (KE.ev === 'onside' ? (KE.got ? 'onside-got' : 'onside-lost') : KE.ret === 'td' ? 'return-td' : KE.yl === 65 && !KE.safety ? 'touchback' : 'return')] = (kinds['kick:' + (KE.ev === 'onside' ? (KE.got ? 'onside-got' : 'onside-lost') : KE.ret === 'td' ? 'return-td' : KE.yl === 65 && !KE.safety ? 'touchback' : 'return')] || 0) + 1
       for (let f = 1; f < kc.frames.length; f++) for (let i = 0; i < 22; i++) { const a = kc.frames[f - 1][i], b = kc.frames[f][i]; const v = Math.hypot(b.x - a.x, b.y - a.y) / SIM.DT; if (v > 13) { fail('kick: too fast', KF.list[i].role, v.toFixed(1), 'frame', f); f = 1e9; break } }
       const ke = kc.frames[Math.min(kc.frames.length - 1, Math.round(kc.T / SIM.DT))]
-      const recvY = KE.team === 0 ? 100 - KE.yl : KE.yl
-      if (KE.ev === 'kickoff' && KE.ret !== 'td' && (KE.yl !== 65 || KE.safety)) {
-        if (Math.abs(ke[kc.carrier].y - recvY) > 1.4) fail('kick: return spot', ke[kc.carrier].y.toFixed(1), recvY)
+      // the field as the drive's snaps draw it: team 0 at 100 - yl, team 1 at yl (the receiving team is 1 - kicker)
+      const fieldY = (team, yl) => (team === 0 ? 100 - yl : yl)
+      const recvY = fieldY(1 - KE.team, KE.yl)
+      const TB = KE.ev === 'kickoff' && KE.tb
+      if (KE.ev === 'kickoff' && KE.ret !== 'td' && !TB) {
+        if (Math.abs(ke[kc.carrier].y - recvY) > 0.05) fail('kick: return spot', ke[kc.carrier].y.toFixed(1), recvY)
+        if (Math.abs(kc.ball[Math.round(kc.T / SIM.DT)].y - recvY) > 0.05) fail('kick: ball not at the spot', recvY)
+        // he runs back toward the kicking team's goal: down short of where he caught it
+        if ((kc.ball[Math.round(kc.tBall / SIM.DT)].y - recvY) * KF.dir < 0) fail('kick: return ran the wrong way')
         const dd = Math.hypot(ke[kc.tackler].x - ke[kc.carrier].x, ke[kc.tackler].y - ke[kc.carrier].y); if (dd > 3.7) fail('kick: tackler not on him', dd.toFixed(1))
       }
-      if (KE.ev === 'kickoff' && KE.yl === 65 && !KE.safety && KE.ret !== 'td') { const y = ke[kc.carrier].y; if (KE.team === 0 ? y < 100 : y > 0) fail('kick: touchback outside the end zone', y.toFixed(1)) }
+      if (KE.ev === 'kickoff' && KE.ret === 'td') { const y = ke[kc.carrier].y; if (KE.team === 0 ? y > 0 : y < 100) fail('kick: return TD in the wrong end zone', y.toFixed(1)) }
+      if (KE.ev === 'onside' && Math.abs(ke[kc.carrier].y - fieldY(KE.got ? KE.team : 1 - KE.team, KE.yl)) > 0.05) fail('kick: onside spot', ke[kc.carrier].y.toFixed(1))
+      if (TB) { const y = ke[kc.carrier].y; if (KE.team === 0 ? y < 100 : y > 0) fail('kick: touchback outside the end zone', y.toFixed(1)) }
       if (KE.ev === 'onside') { const side = KF.list[kc.carrier].side; if ((side === 'o') !== !!KE.got) fail('kick: onside to the wrong side') }
     }
     const P = ev.find(e => e.ev === 'play' || e.ev === 'fg' || e.ev === 'punt')

@@ -56,12 +56,18 @@ function kickPlay(F, e, { seed = 1, tackler: forced = null } = {}) {
   fix(kicker, [[0, pos0[kicker].x, pos0[kicker].y], [tKick, MID - 0.4, kickY - dir * 0.6], [tKick + 0.9, MID + 0.6, kickY + dir * 4]])
   const keys = [{ t: 0, x: MID, y: kickY, h: 0 }, { t: tKick, x: MID, y: kickY, h: 0.1, kick: true }]
   let T, tag, carrier = -1, tackle = null, tLand, landing = null, live = false
-  // where the receiving team takes over, on the field
-  const recvAt = yl => (k === 0 ? 100 - yl : yl)
+  // the field's yard lines: team 0 defends y=0 and goes toward 100, team 1 the other way, as the drive's snaps do
+  // (the engine's yl is the yards the team with the ball needs to score). The receiving team is 1 - k.
+  const fieldY = (team, yl) => (team === 0 ? 100 - yl : yl)
+  const recvAt = yl => fieldY(1 - k, yl)
   const goalRecv = k === 0 ? 100 : 0                  // the receiving team's goal line
+  // a touchback: the engine says so (old events: a 65 that isn't a safety kick)
+  const touchback = e.ev === 'kickoff' && e.ret !== 'td' && !e.safety && (e.tb ?? e.yl === 65)
   if (e.ev === 'onside') {
     // a short hop off the turf, and a scramble for it: the side the engine says comes up with it
-    const land = { x: clip(MID + (r() < 0.5 ? -1 : 1) * (8 + r() * 6), 4, FIELD_W - 4), y: kickY + dir * 11 }
+    // (it's downed where the engine spots the next snap: the kicking team's ball, or the receiving team's)
+    const spotY = e.yl != null ? fieldY(e.got ? k : 1 - k, e.yl) : kickY + dir * 11
+    const land = { x: clip(MID + (r() < 0.5 ? -1 : 1) * (8 + r() * 6), 4, FIELD_W - 4), y: spotY }
     tLand = tKick + 1.0
     keys.push({ t: tLand, x: land.x, y: land.y, h: 0.3, arc: 1.5 })
     const pool = e.got ? COV : BLK
@@ -71,18 +77,23 @@ function kickPlay(F, e, { seed = 1, tackler: forced = null } = {}) {
     keys.push({ t: tGet, holder: who })
     carrier = who; T = tGet + 0.9; landing = land; live = true
     tag = e.got ? 'RECOVERED' : 'NOT THIS TIME'
-  } else if (e.ret === 'td' || e.safety || (e.yl != null && e.yl !== 65)) {
-    // it comes down to a man deep, and he brings it back
+  } else if (!touchback) {
+    // it comes down to a man deep, and he brings it back toward the kicking team's goal, down at the engine's spot
     const ret = rets[r() < 0.5 ? 0 : 1]
-    const catchY = e.safety ? kickY + dir * (36 + r() * 8) : goalRecv - dir * (2 + r() * 6)
+    const td = e.ret === 'td'
+    const spotY = td ? null : recvAt(e.yl)
+    // the catch is always behind where he goes down (a free kick after a safety comes down shorter)
+    let catchY = goalRecv - dir * (e.safety ? 18 + r() * 10 : 2 + r() * 6)
+    if (!td && (spotY - catchY) * dir > -6) catchY = clip(spotY + dir * (8 + r() * 6), Math.min(goalRecv, 100 - goalRecv) + 1, Math.max(goalRecv, 100 - goalRecv) - 1)
     const land = { x: clip(pos0[ret].x + (r() - 0.5) * 4, 4, FIELD_W - 4), y: catchY }
     tLand = tKick + 2.6
     keys.push({ t: tLand, x: land.x, y: land.y, h: 1.6, arc: 14 })
-    const td = e.ret === 'td'
-    const end = { x: clip(land.x + (r() - 0.5) * 18, 4, FIELD_W - 4), y: td ? (k === 0 ? -2 : 102) : recvAt(e.yl) + dir * 0.5 }
+    const end = { x: clip(land.x + (r() - 0.5) * 18, 4, FIELD_W - 4), y: td ? (k === 0 ? -2 : 102) : spotY }
     const mid = { x: clip(lerp(land.x, end.x, 0.4) + (r() - 0.5) * 6, 3, FIELD_W - 3), y: lerp(land.y, end.y, 0.45) }
-    const runT = (dist(land, mid) + dist(mid, end)) / 7.6
-    T = tLand + 0.2 + runT
+    // he's down when the coverage can get there (they leave when the ball comes down), on a frame, so he stops on the spot
+    const reach = td ? 0 : Math.min(...COV.map(i => dist(pos0[i], end) / 9.2)) - 0.35
+    const runT = Math.max((dist(land, mid) + dist(mid, end)) / 7.6, reach)
+    T = Math.ceil((tLand + 0.2 + runT) / DT) * DT
     fix(ret, [[0, pos0[ret].x, pos0[ret].y], [tLand - 0.6, land.x, land.y - dir * 0.6], [tLand, land.x, land.y], [tLand + 0.2 + runT * 0.45, mid.x, mid.y], [T, end.x, end.y], [T + 0.8, end.x, end.y]])
     keys.push({ t: tLand, holder: ret })
     carrier = ret; live = true

@@ -590,24 +590,24 @@ function kick(s, choice, r, ev) {
   if (choice === 'onside' && canOnside(s, k) && !s.safetyKick) {
     const got = r() < 0.08
     s.t = Math.max(0, s.t - (s.t > 0 ? between(r, 2, 4) : 0))
-    ev && ev.push({ ev: 'onside', team: k, got })
     s.phase = 'play'; s.run = false; s.down = 1
     if (got) { s.pos = k; s.yl = 54; s.ytg = 10 }
     else { s.pos = recv; s.yl = 45; s.ytg = 10 }
+    ev && ev.push({ ev: 'onside', team: k, got, yl: s.yl })
     if (s.t <= 0) { s.t = 0; periodOver(s, ev) }
     return s
   }
   // deep kick
-  let yl, secs = 0
+  let yl, secs = 0, tb = false
   if (s.safetyKick) { yl = Math.round(between(r, 52, 66)); secs = between(r, 5, 7) }
-  else if (r() < 0.55) { yl = 65 }
+  else if (r() < 0.55) { yl = 65; tb = true }
   else {
     const u = r()
     if (u < 0.004) { s.t = Math.max(0, s.t - between(r, 9, 12)); s.pos = recv; ev && ev.push({ ev: 'kickoff', team: k, ret: 'td' }); score(s, recv, 6, ev, 'kickoff return'); s.phase = 'try'; s.scorer = recv; return s }
     yl = clip(Math.round(100 - between(r, 22, 38) - (u > 0.97 ? between(r, 15, 35) : 0)), 40, 92); secs = between(r, 4, 7)
   }
   s.t = Math.max(0, s.t - (s.t > 0 ? secs : 0))
-  ev && ev.push({ ev: 'kickoff', team: k, yl, safety: !!s.safetyKick })
+  ev && ev.push({ ev: 'kickoff', team: k, yl, tb, safety: !!s.safetyKick })
   s.pos = recv; s.yl = yl; s.down = 1; s.ytg = 10; s.phase = 'play'; s.run = false; s.safetyKick = false
   if (s.t <= 0) { s.t = 0; periodOver(s, ev) }
   return s
