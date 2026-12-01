@@ -34,6 +34,8 @@ function kits(drive) {
 // ── the turf: lib/mg/art.js paintGrass (Third & Long), laid out on a real field's 120 yards ───────────────────────
 const TURF = { base: '#17532d', a: '#1f6b3a', b: '#267a44', apron: '#123f23', line: 'rgba(245,247,243,.86)', side: '#f4f6f2' }
 const INK = 'rgba(8,12,16,.82)'
+const SIT = new Set(['hitch', 'stick', 'comeback', 'screen'])
+const ROUTE_WORD = { cross: 'crosser' }
 const FIELD_TOP = 112, FIELD_BOT = -12
 let FC = null
 function fieldCanvas(W, k, ky, margin, drive) {
@@ -277,35 +279,60 @@ function draw(ctx, W, H, P, t, S) {
   }
   if (!form) return
 
-  // the routes of the pass call, before the snap (owner 12-01: "make it our own"): a trail of dots for each eligible man's
-  // route and a ring where the ball would meet him, not a playbook's dashed line and arrowhead; the target's route a
-  // solid line in the accent ending on a filled catch spot
+  // the routes of the pass call, before the snap (owner 12-01: "routes look bad", make it our own): each route one
+  // clean line that follows its real shape, the corners rounded the way a man rounds them; a small diamond where he
+  // makes his break; a route that sits down ends on a short bar, one that runs on fades out past its last step. The
+  // man being thrown to wears the accent, a heavier line and his route's name at the end of it.
   if (!play && P.preview) {
-    for (const m of form.list) {
-      if (m.side !== 'o' || !m.route || !P.preview[m.id]) continue
-      const pts = routePts(P.preview[m.id], m.x0, m.y0, dir, inwardOf(m, form.ballX), null, m.jit).map(p => ({ x: X(p.x), y: Y(p.y) }))
+    const order = form.list.filter(m => m.side === 'o' && m.route && P.preview[m.id]).sort((a, b) => (a.id === P.target) - (b.id === P.target))
+    for (const m of order) {
+      const name = P.preview[m.id]
+      const raw = routePts(name, m.x0, m.y0, dir, inwardOf(m, form.ballX), null, m.jit)
+      const pts = raw.map(p => ({ x: X(p.x), y: Y(p.y) }))
       const on = P.target === m.id
-      const col = on ? '#62E29F' : 'rgba(255,255,255,.8)'
-      if (on) {
-        ctx.strokeStyle = col; ctx.lineWidth = Math.max(2.5, k * 0.34); ctx.lineJoin = 'round'; ctx.lineCap = 'round'
-        ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke()
-      } else {
-        // dots every so far along the route, the first a step off the man
-        const gap = Math.max(6, k * 0.85), r = Math.max(1.3, k * 0.13)
-        ctx.fillStyle = col
-        let carry = gap * 0.8
-        for (let i = 1; i < pts.length; i++) {
-          const p = pts[i - 1], q = pts[i], len = Math.hypot(q.x - p.x, q.y - p.y)
-          let d = carry
-          for (; d < len; d += gap) { ctx.beginPath(); ctx.arc(p.x + (q.x - p.x) * d / len, p.y + (q.y - p.y) * d / len, r, 0, Math.PI * 2); ctx.fill() }
-          carry = d - len
-        }
+      const dim = P.target != null && !on
+      const col = on ? '#62E29F' : dim ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.8)'
+      const lw = on ? Math.max(3, k * 0.4) : Math.max(1.8, k * 0.22)
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+      // (a dark keyline under it so it reads on the turf's light and dark bands)
+      for (const pass of [0, 1]) {
+        ctx.strokeStyle = pass ? col : 'rgba(4,14,8,.45)'; ctx.lineWidth = pass ? lw : lw + Math.max(2, k * 0.14)
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y)
+        const rr = k * 1.1
+        for (let i = 1; i < pts.length - 1; i++) ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, rr)
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y)
+        ctx.stroke()
       }
-      // the catch spot
-      const e = pts[pts.length - 1], rr = Math.max(4, k * 0.55)
-      ctx.lineWidth = Math.max(1.5, k * 0.18); ctx.strokeStyle = col
-      ctx.beginPath(); ctx.arc(e.x, e.y, rr, 0, Math.PI * 2); ctx.stroke()
-      if (on) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(e.x, e.y, rr * 0.45, 0, Math.PI * 2); ctx.fill() }
+      const e = pts[pts.length - 1], q = pts[pts.length - 2]
+      const L = Math.hypot(e.x - q.x, e.y - q.y) || 1, ux = (e.x - q.x) / L, uy = (e.y - q.y) / L
+      if (SIT.has(name)) {
+        // he sits down here: a short bar across the end
+        const h = Math.max(5, k * 0.7)
+        ctx.strokeStyle = col; ctx.lineWidth = lw
+        ctx.beginPath(); ctx.moveTo(e.x - uy * h, e.y + ux * h); ctx.lineTo(e.x + uy * h, e.y - ux * h); ctx.stroke()
+      } else {
+        // he keeps running: the line goes on and fades out
+        const run = k * 3.2, g = ctx.createLinearGradient(e.x, e.y, e.x + ux * run, e.y + uy * run)
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)')
+        ctx.strokeStyle = g; ctx.lineWidth = lw
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + ux * run, e.y + uy * run); ctx.stroke()
+      }
+      // the break: a small diamond where the stem turns
+      if (pts.length >= 3) {
+        const bp = pts[1], d = Math.max(3.2, k * (on ? 0.5 : 0.38))
+        ctx.fillStyle = on ? '#62E29F' : dim ? 'rgba(255,255,255,.45)' : '#fff'
+        ctx.strokeStyle = 'rgba(4,14,8,.6)'; ctx.lineWidth = 1.2
+        ctx.beginPath(); ctx.moveTo(bp.x, bp.y - d); ctx.lineTo(bp.x + d, bp.y); ctx.lineTo(bp.x, bp.y + d); ctx.lineTo(bp.x - d, bp.y); ctx.closePath(); ctx.fill(); ctx.stroke()
+      }
+      // the target's route by name, at the end of it
+      if (on) {
+        const word = (ROUTE_WORD[name] ?? name).toUpperCase()
+        ctx.font = `${Math.round(Math.max(13, k * 1.2))}px ${LABEL}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+        const w = ctx.measureText(word).width + 12, hh = Math.max(18, k * 1.6)
+        const lx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, e.x + ux * k * 1.6)), ly = Math.max(hh, e.y + uy * k * 1.6 - hh * 0.9)
+        ctx.fillStyle = '#62E29F'; ctx.beginPath(); ctx.roundRect(lx - w / 2, ly - hh / 2, w, hh, 4); ctx.fill()
+        ctx.fillStyle = '#04130a'; ctx.fillText(word, lx, ly + 1)
+      }
     }
   }
 
