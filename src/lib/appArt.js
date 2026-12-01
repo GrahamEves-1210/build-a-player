@@ -81,7 +81,8 @@ export function appTile(src) {
 // a team's mark: its badge (lib/teamBadge.js: an original crest per league in the team's colours and uniform stripes,
 // its abbreviation as the monogram; owner 11-27). A coach's carries HC on a plate.
 // Over 60px it carries its place on a ribbon (owner 11-30: more than "MIN"): the city, the school, the club's town.
-const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, team, colors, chip: badge, place: colors?.[2] ?? '' })
+// (owner 11-30: the small badge everywhere, no place ribbon)
+const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, team, colors, chip: badge, place: '' })
 
 // the build figure's red attribute cards: the die-cut jersey on its own (owner 11-29: "I like A"; before, the art from
 // before the redesign, lib/jerseyArtClassic.js), its slot-card drawing at the card's 40px

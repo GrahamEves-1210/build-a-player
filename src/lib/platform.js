@@ -30,7 +30,8 @@ const cleanSim = () => {
   } catch { return false }
 }
 export const CLEAN = BUILT_CLEAN || cleanSim()
-export const APP_ART = IS_APP || appSim() || CLEAN
+// (owner 11-30: the website too draws every player as his jersey and every team as our badge, like the app)
+export const APP_ART = true
 
 // The website uses the app's look for its home and profile screens: the app's
 // home menu, profile card, shop, achievements, locker and the More sheet.

@@ -48,7 +48,7 @@ import SportWipe from './components/app/SportWipe'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { healAndReload } from './lib/chunkHeal'
 import { initAppInfra, AppInfra } from './lib/appInfra'; initAppInfra()   // error log, deep links, notifications, rating, version (lib/appInfra.js)
-import { IS_APP, APP_LOOK, APP_PLATFORM, APP_ART } from './lib/platform'
+import { IS_APP, APP_LOOK, APP_PLATFORM, APP_ART, CLEAN } from './lib/platform'
 // App shell (dock, Daily, Cards, shop, toasts). The website loads it too for
 // the app-look home and profile screens (APP_LOOK in lib/platform.js).
 const AppTabBar = (IS_APP || APP_LOOK) ? lazy(() => import('./components/AppTabBar.jsx')) : null
@@ -188,7 +188,8 @@ const start = () => createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 // and the leagues' trademarks out of its copy (lib/appTerms.js; after appArt, whose <img> hook it keeps)
-if (APP_ART) import('./lib/appArt').then(m => m.installAppArt()).then(() => import('./lib/appTerms')).then(m => m.installAppTerms()).catch(() => {}).finally(start)
+// (the website takes the art only: its copy keeps the leagues' names; the app and the clean build take both)
+if (APP_ART) import('./lib/appArt').then(m => m.installAppArt()).then(() => (IS_APP || CLEAN ? import('./lib/appTerms').then(m => m.installAppTerms()) : null)).catch(() => {}).finally(start)
 else start()
 // the native splash waits for the loading screen (capacitor.config.json); index.html
 // lets it go as soon as it paints, and this is the backup once the app's code runs
