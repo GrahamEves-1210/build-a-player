@@ -699,7 +699,6 @@ function Draft({ c, setCareer }) {
           ))}
           {!landed && <div className="cr-pick is-wait"><span className="bt-dots"><i /><i /><i /></span> {picks[shown] ? `The ${nick(teamName(picks[shown].team))} are on the clock…` : ''}</div>}
         </div>
-        {!landed && picks.length > 1 && <button className="ag-btn ag-btn--ghost" onClick={() => { setShown(picks.length); sfx('claim') }}>{mine?.udfa ? 'SKIP TO THE END' : 'SKIP TO HIS PICK'}</button>}
         {landed && draftCall(c) && <p className="cr-call ag-pop">{draftCall(c)}</p>}
         {landed && mine && c.fit && (
           <>
