@@ -57,9 +57,8 @@ export function paintHead(src, kind, skin) {
         const d = g.getImageData(0, 0, W, H), px = d.data
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
         g.putImageData(d, 0, 0)
-        // the face, abstract (owner 12-01: "a more abstract style face since it's not meant to resemble anyone, like no
-        // eyes"): only soft shading in the skin's own darker tone (no eyes or sockets), a faint brow line, the shade under the nose and a short,
-        // level mouth, so it reads as a face without being anyone
+        // the face, abstract (owner 12-01: no eyes): a faint brow line, the shade under the nose, a short level mouth,
+        // in the skin's own darker tone
         const { cx, eye, gap, nose, mouth } = F
         g.lineCap = 'round'
         for (const sd of [-1, 1]) {
@@ -70,6 +69,14 @@ export function paintHead(src, kind, skin) {
         g.fillStyle = css(t, 0.8, 0.4); g.beginPath(); g.ellipse(cx, nose, 8, 3, 0, 0, Math.PI * 2); g.fill()
         g.strokeStyle = css(t, 0.6, 0.6); g.lineWidth = 2.6
         g.beginPath(); g.moveTo(cx - 11, mouth); g.quadraticCurveTo(cx, mouth + 1, cx + 11, mouth); g.stroke()
+        // then a shadow cast from above (owner 12-01: "a top down casted shadow"): darkest across the top of the face
+        // under the hairline, falling off down to the mouth, laid only on the head's own pixels
+        g.globalCompositeOperation = 'source-atop'
+        const top = eye - 74, bot = mouth + 6   // (from just inside the hair, the edge faded so no line shows)
+        const sh = g.createLinearGradient(0, top, 0, bot)
+        sh.addColorStop(0, 'rgba(8,5,3,0)'); sh.addColorStop(0.12, 'rgba(8,5,3,.6)'); sh.addColorStop(0.45, 'rgba(8,5,3,.5)'); sh.addColorStop(0.8, 'rgba(8,5,3,.18)'); sh.addColorStop(1, 'rgba(8,5,3,0)')
+        g.fillStyle = sh; g.fillRect(0, top, W, bot - top)
+        g.globalCompositeOperation = 'source-over'
         res(cv.toDataURL('image/png'))
       } catch { res(null) }
     }
