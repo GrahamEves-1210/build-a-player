@@ -101,3 +101,7 @@
 }
 @media (min-width: 900px) { .fd.fd--menu { width: 100%; max-width: 1000px; } }
 @media (min-width: 900px) { .fdm-grid .fdh-board { grid-template-columns: auto auto auto; justify-content: center; column-gap: 44px; } }
+/* (owner 12-01 "you never fixed the 2min drill home UI": the column painted its own black over the app's backdrop, a
+   dark box in the middle of the screen with the backdrop's stripes cut off at its edges; the menu and the build screen
+   sit on the backdrop like every other screen) */
+.fd.fd--menu, .fd.fd--intro { background: transparent; }
