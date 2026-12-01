@@ -31,6 +31,22 @@ const CAPTAIN_AT = 'translate(228 215) rotate(-3) scale(1)'
 // (lib/kitData.js NFL_KITS via figureKit), the city over the number in the cards' lettering (figureMarks), laid onto
 // this chest: the bottom of the neck (the undershirt's foot, y 184) and the width between the shoulder caps (207-384)
 const CHEST = { cx: 296, neckY: 184, w: 177 }
+// the hands, the forearm and the sleeve cut out of the number, so they stay in front of it, coloured in or not (owner
+// 12-01: "hand svg needs to be above number on Z, before and after colored in")
+const HAND_IDS = ['Left hand', 'Right hand', 'forearm', 'left sleeve']
+const handsOf = svg => {
+  if (!svg) return ''
+  let out = ''
+  for (const id of HAND_IDS) {
+    const i = svg.indexOf(`id="${id}"`)
+    if (i < 0) continue
+    const st = svg.lastIndexOf('<', i), tag = /^<(\w+)/.exec(svg.slice(st))?.[1]
+    const en = tag === 'g' ? svg.indexOf('</g>', i) + 4 : svg.indexOf('>', i) + 1
+    out += svg.slice(st, en)
+  }
+  // (no ids or classes in the mask: the figure's own styles don't reach it, every shape comes out black)
+  return out.replace(/\s(id|class|style)="[^"]*"/g, '').replace(/\sfill="[^"]*"/g, '')
+}
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -197,7 +213,12 @@ export default function QBFigureOverlay({ build, className }) {
           {has('size') && (() => {
             const chip = build['size']
             const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: CHEST.cx, neckY: CHEST.neckY, chestW: CHEST.w, id: 'qbf', city: false })   // (no city: the throwing arm crosses the top of the chest)
-            return m.svg ? <g transform="rotate(-3, 298, 300)" style={{ userSelect: 'none', pointerEvents: 'none' }} dangerouslySetInnerHTML={{ __html: m.svg }} /> : null
+            return m.svg ? <>
+              <defs><mask id="qb-num-hands" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
+                <rect width="622" height="844" fill="#fff" /><g fill="#000" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
+              </mask></defs>
+              <g mask="url(#qb-num-hands)"><g transform="rotate(-3, 298, 300)" style={{ userSelect: 'none', pointerEvents: 'none' }} dangerouslySetInnerHTML={{ __html: m.svg }} /></g>
+            </> : null
           })()}
 
           {/* Left shoulder number (viewer left, QB right arm) */}

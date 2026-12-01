@@ -2,6 +2,8 @@ import svgRaw from '../assets/wr-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import { APP_ART } from '../lib/platform'
 
 const PROCESSED_SVG = (() => {
@@ -46,6 +48,10 @@ function darkenColor(hex, factor = 0.6) {
 
 export default function WRFigureOverlay({ build, isTE = false }) {
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
 
@@ -79,11 +85,11 @@ export default function WRFigureOverlay({ build, isTE = false }) {
   }
 
   // ── SIZE: jersey team color; stripes black
-  svg = setFill(svg, 'jersey',        tc('size'),  'opacity:0.75;')
-  svg = setFill(svg, 'jersey2',       tc('size'),  'opacity:0.75;')
+  svg = setFill(svg, 'jersey',        kb('size'),  'opacity:0.75;')
+  svg = setFill(svg, 'jersey2',       kb('size'),  'opacity:0.75;')
   svg = setFill(svg, 'arm stripe',    has('size') ? '#111111' : 'transparent')
-  svg = setFill(svg, 'neck stripe',   has('size') ? '#111111' : 'transparent')
-  svg = setFill(svg, 'neck stripe 2', has('size') ? '#111111' : 'transparent')
+  svg = setFill(svg, 'neck stripe',   has('size') ? kc('size') : 'transparent')
+  svg = setFill(svg, 'neck stripe 2', has('size') ? kc('size') : 'transparent')
 
   // ── AFTER CATCH / STRENGTH (TE): arms (skin color lightened for screen blend)
   const armKey  = isTE ? 'strength' : 'afterCatch'
@@ -141,43 +147,10 @@ export default function WRFigureOverlay({ build, isTE = false }) {
 
         <g>
           {/* Team nickname above number */}
-          <text
-            x="224" y="321"
-            textAnchor="middle"
-            transform="rotate(3, 224, 422)"
-            fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-            fontSize={teamNickname.length > 10 ? Math.max(11, Math.round(210 / teamNickname.length)) : 21}
-            letterSpacing="1"
-            fill="white"
-            stroke="black"
-            strokeWidth="2"
-            paintOrder="stroke"
-            style={{
-              opacity: has('size') ? 0.82 : 0,
-              transition: 'opacity 0.5s ease',
-              userSelect: 'none',
-              pointerEvents: 'none',
-            }}
-          >{teamNickname}</text>
+          {/* (the city: drawn with the number, FigureChestMarks) */}
 
           {/* Chest number */}
-          <text
-            x="224" y="422"
-            textAnchor="middle"
-            transform="rotate(3, 224, 422)"
-            fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-            fontSize="128"
-            fill="white"
-            stroke="black"
-            strokeWidth="7"
-            paintOrder="stroke"
-            style={{
-              opacity: has('size') ? 0.9 : 0,
-              transition: 'opacity 0.5s ease',
-              userSelect: 'none',
-              pointerEvents: 'none',
-            }}
-          >{build?.['size']?.number ?? ''}</text>
+          <FigureChestMarks chip={build?.['size']} place={teamNickname} x={224} y={422} size={128} transform="rotate(3, 224, 422)" id="wrf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
         </g>
 
         {/* Captain's patch (Career): upper right chest, the viewer's left */}

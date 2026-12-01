@@ -1,5 +1,7 @@
 import svgRaw from '../assets/rb-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 
 const PROCESSED_SVG = (() => {
@@ -61,6 +63,10 @@ function reddenSkin(hex) {
 
 export default function RBFigureOverlay({ build }) {
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
@@ -100,9 +106,9 @@ export default function RBFigureOverlay({ build }) {
   svg = setFillTransform(svg, 'lip2', reddenSkin(faceSkin), 'translate(240,146) scale(0.7) translate(-240,-146)', 'opacity:0.28;')
 
   // ── SIZE: jersey; shoulder always black; neck stripe always black
-  svg = setFill(svg, 'jersey',      tc('size'))
+  svg = setFill(svg, 'jersey',      kb('size'))
   svg = setFill(svg, 'shoulder',    has('size') ? '#111111' : 'transparent')
-  svg = setFill(svg, 'neck stripe', 'transparent')
+  svg = setFill(svg, 'neck stripe', has('size') ? kc('size') : 'transparent')
 
   // ── FIXED WHITE (size area)
   svg = setFill(svg, 'jersey stripe', has('size') ? tc2('size') : 'transparent')
@@ -156,23 +162,7 @@ export default function RBFigureOverlay({ build }) {
       <svg viewBox="0 0 574 865" preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
         {/* Chest number */}
-        <text
-          x="285" y="355"
-          textAnchor="middle"
-          transform="rotate(-6, 285, 355)"
-          fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-          fontSize="140"
-          fill="white"
-          stroke="black"
-          strokeWidth="7"
-          paintOrder="stroke"
-          style={{
-            opacity: has('size') ? 0.9 : 0,
-            transition: 'opacity 0.5s ease',
-            userSelect: 'none',
-            pointerEvents: 'none',
-          }}
-        >{build?.['size']?.number ?? ''}</text>
+        <FigureChestMarks chip={build?.['size']} place={''} x={285} y={355} size={140} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
 
         {/* Left shoulder number */}
         <g transform="translate(133, 159) scale(1.586, 0.317) rotate(59)"

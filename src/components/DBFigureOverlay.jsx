@@ -2,6 +2,8 @@ import svgRaw from '../assets/db-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 const PROCESSED_SVG = (() => {
@@ -128,6 +130,10 @@ const DB_PARTS = {
 // way on every screen. (Still accepted, so Silhouette and OLFigureOverlay needn't change.)
 export default function DBFigureOverlay({ build, numberNudgePx = null, parts = null }) { // eslint-disable-line no-unused-vars
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
@@ -155,7 +161,7 @@ export default function DBFigureOverlay({ build, numberNudgePx = null, parts = n
     svg = setFill(svg, 'face4',    skinLight,  'opacity:0.50;')
     // Neck should read the same as the arms — same skin treatment, same opacity.
     svg = setFill(svg, 'neck',     skinColor, `opacity:${SKIN_OPACITY};`)
-    svg = setFill(svg, 'neckline', '#000000', 'opacity:0.55;')
+    svg = setFill(svg, 'neckline', kc(P.jersey), 'opacity:0.9;')
     svg = setFill(svg, 'lip',      lipColor,  'opacity:0.62;')
     svg = setFill(svg, 'lip2',     lipColor,  'opacity:0.62;')
   } else {
@@ -171,7 +177,7 @@ export default function DBFigureOverlay({ build, numberNudgePx = null, parts = n
 
   // ── SIZE: jersey team color; shoulders black (pads showing through, not
   // team-colored); undershirt black; stripe1/3 secondary color, stripe2 white
-  svg = setFill(svg, 'jersey', tc(P.jersey), 'opacity:0.66;')
+  svg = setFill(svg, 'jersey', kb(P.jersey), 'opacity:0.66;')
   const shoulderFill = has(P.jersey) ? '#0d0d0d' : 'transparent'
   svg = setFill(svg, 'left shoulder', shoulderFill, 'opacity:0.85;')
   svg = setGroupChildFill(svg, 'right shoulder', 1, shoulderFill, 'opacity:0.85;')
@@ -241,33 +247,8 @@ export default function DBFigureOverlay({ build, numberNudgePx = null, parts = n
             space so neither can bleed past the jersey's own silhouette. */}
         <g clipPath="url(#db-jersey-clip)"
            style={{ opacity: has(P.jersey) ? 1 : 0, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}>
-          <g transform={`translate(${nickX} ${nickY}) rotate(${CHEST_NUM.tilt})`}>
-            <text
-              x="0" y={capMid(CHEST_NICK.size)}
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize={CHEST_NICK.size}
-              letterSpacing="1"
-              fill="white"
-              stroke="black"
-              strokeWidth="2"
-              paintOrder="stroke"
-              opacity="0.85"
-            >{teamNickname}</text>
-          </g>
           <g transform={`translate(${CHEST_NUM.x} ${CHEST_NUM.y}) rotate(${CHEST_NUM.tilt}) scale(1 ${CHEST_NUM.squash})`}>
-            <text
-              x="0" y={capMid(CHEST_NUM.size)}
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize={CHEST_NUM.size}
-              letterSpacing="-5"
-              fill="white"
-              stroke="black"
-              strokeWidth="5"
-              paintOrder="stroke"
-              opacity="0.92"
-            >{sizeChip?.number ?? ''}</text>
+            <FigureChestMarks chip={sizeChip} place={teamNickname} x={0} y={capMid(CHEST_NUM.size)} size={CHEST_NUM.size} id="dbf" />
           </g>
           {/* Captain's patch (Career): upper right chest, the viewer's left */}
           <CaptainPatch cap={captainIn(build)} color={tc(P.jersey)} color2={build?.[P.jersey]?.teamColor2} transform={CAPTAIN_AT} />

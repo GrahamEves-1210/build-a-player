@@ -2,6 +2,8 @@ import svgRaw from '../assets/k-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The kicker's figure (public/k-silhouette.webp), through the ball on a field goal: the team colors laid over
@@ -56,6 +58,10 @@ const SKIN_OPACITY = 0.58
 //   accuracy  shins (socks, team color) and shoes (second color): where the ball is struck
 export default function KFigureOverlay({ build }) {
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
@@ -73,8 +79,8 @@ export default function KFigureOverlay({ build }) {
 
   // ── POWER: the jersey and its V collar, the long sleeves under it, the hands, and the pants
   const J = 'power'
-  svg = setFill(svg, 'jersey', tc(J), 'opacity:0.76;')
-  svg = setFill(svg, 'collar', tc2(J), 'opacity:0.82;')
+  svg = setFill(svg, 'jersey', kb(J), 'opacity:0.76;')
+  svg = setFill(svg, 'collar', kc(J), 'opacity:0.9;')
   svg = setFill(svg, 'left sleeve',  tc2(J), 'opacity:0.74;')
   svg = setFill(svg, 'right sleeve', tc2(J), 'opacity:0.74;')
   const handSkin = has(J) ? warmSkin(sk(J)) : 'transparent'
@@ -115,30 +121,8 @@ export default function KFigureOverlay({ build }) {
             kick (the right of the picture is higher), so both lean with them */}
         <g clipPath="url(#k-jersey-clip)">
           <g transform="rotate(-6 604 440)">
-            <text
-              x="612" y="372"
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize="27"
-              letterSpacing="2.5"
-              fill="white"
-              stroke="black"
-              strokeWidth="3"
-              paintOrder="stroke"
-              style={{ opacity: show * 0.85, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}
-            >{teamNickname}</text>
-            <text
-              x="604" y="520"
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize="158"
-              letterSpacing="-3"
-              fill="white"
-              stroke="black"
-              strokeWidth="6"
-              paintOrder="stroke"
-              style={{ opacity: show * 0.92, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}
-            >{num}</text>
+            {/* (the city: drawn with the number, FigureChestMarks) */}
+            <FigureChestMarks chip={jerseyChip} place={teamNickname} x={604} y={520} size={158} id="kf" />
             {/* Captain's patch (Career): upper right chest, the viewer's left */}
             <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
           </g>
@@ -151,7 +135,7 @@ export default function KFigureOverlay({ build }) {
             <g transform="translate(522, 88) rotate(10) scale(.36, .78)">
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
-            <g transform="translate(668, 88) rotate(-10) scale(-.36, .78)">
+            <g transform={`translate(668, 88) rotate(-10) ${APP_ART ? 'scale(.36, .78)' : 'scale(-.36, .78)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>

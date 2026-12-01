@@ -3,6 +3,8 @@ import svgRaw from '../assets/dl-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The torso leans: collar to belt runs about 9 degrees off plumb, so what's printed on it does too
@@ -92,6 +94,10 @@ export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge
   const nudgeX = (numberNudgePx?.x ?? 0) * unitsPerPx
   const nudgeY = (numberNudgePx?.y ?? 0) * unitsPerPx
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
@@ -125,10 +131,10 @@ export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge
 
   // ── SIZE: the jersey
   const J = 'size'
-  svg = setFill(svg, 'jersey', tc(J), 'opacity:0.76;')
-  svg = setFill(svg, 'left shoulder', tc(J), `opacity:0.76;stroke:${tc(J)};stroke-width:1;stroke-opacity:.5;`)
-  svg = setFill(svg, 'right shoulder', tc(J), `opacity:0.76;stroke:${tc(J)};stroke-width:1;stroke-opacity:.5;`)
-  svg = setFill(svg, 'collar', tc2(J), 'opacity:0.82;')
+  svg = setFill(svg, 'jersey', kb(J), 'opacity:0.76;')
+  svg = setFill(svg, 'left shoulder', kb(J), `opacity:0.76;stroke:${kb(J)};stroke-width:1;stroke-opacity:.5;`)
+  svg = setFill(svg, 'right shoulder', kb(J), `opacity:0.76;stroke:${kb(J)};stroke-width:1;stroke-opacity:.5;`)
+  svg = setFill(svg, 'collar', kc(J), 'opacity:0.9;')
 
   // ── STRENGTH: bare arms
   const armSkin = has('strength') ? warmSkin(sk('strength')) : 'transparent'
@@ -193,30 +199,8 @@ export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge
         <g clipPath="url(#dl-jersey-clip)">
           <g mask="url(#dl-number-mask)">
             <g transform={`translate(${nudgeX}, ${nudgeY}) rotate(${BODY_ANGLE}, 500, 530) skewX(7)`}>
-              <text
-                x={435 + (nameNudge?.x ?? 0)} y={452 + (nameNudge?.y ?? 0)}
-                textAnchor="middle"
-                fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-                fontSize="32"
-                letterSpacing="2.5"
-                fill="white"
-                stroke="black"
-                strokeWidth="3"
-                paintOrder="stroke"
-                style={{ opacity: has(J) ? 0.85 : 0, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none', ...NAME_PLANE }}
-              >{teamNickname}</text>
-              <text
-                x="438" y="592"
-                textAnchor="middle"
-                fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-                fontSize="158"
-                letterSpacing="-3"
-                fill="white"
-                stroke="black"
-                strokeWidth="7"
-                paintOrder="stroke"
-                style={{ opacity: has(J) ? 0.92 : 0, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none', ...CHEST_PLANE }}
-              >{num}</text>
+              {/* (the city: drawn with the number, FigureChestMarks) */}
+              <FigureChestMarks chip={jerseyChip} place={teamNickname} x={438} y={592} size={158} id="dlf" />
               {/* Captain's patch (Career): upper right chest, the viewer's left */}
               <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
             </g>
@@ -239,7 +223,7 @@ export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge
             <g transform="translate(428, 70) rotate(-10) scale(.6, 1)">
               <image href={`/logos/${helmetTeam}.png`} x="-57" y="-57" width="114" height="114" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
-            <g transform="translate(650, 66) rotate(10) scale(-.6, 1)">
+            <g transform={`translate(650, 66) rotate(10) ${APP_ART ? 'scale(.6, 1)' : 'scale(-.6, 1)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
               <image href={`/logos/${helmetTeam}.png`} x="-57" y="-57" width="114" height="114" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>

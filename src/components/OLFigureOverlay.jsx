@@ -3,6 +3,8 @@ import svgRaw from '../assets/ol-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The lineman's figure (public/ol-silhouette.webp), set in a wide two-point pass set: the team colors laid over
@@ -93,6 +95,10 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
   const nudgeX = (numberNudgePx?.x ?? 0) * unitsPerPx
   const nudgeY = (numberNudgePx?.y ?? 0) * unitsPerPx
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
@@ -117,8 +123,8 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
 
   // ── SIZE: the jersey and its V collar
   const J = 'size'
-  svg = setFill(svg, 'jersey', tc(J), 'opacity:0.76;')
-  svg = setFill(svg, 'neck line', tc2(J), 'opacity:0.82;')
+  svg = setFill(svg, 'jersey', kb(J), 'opacity:0.76;')
+  svg = setFill(svg, 'neck line', kc(J), 'opacity:0.9;')
 
   // ── LENGTH: bare arms
   const armSkin = has('length') ? warmSkin(sk('length')) : 'transparent'
@@ -170,36 +176,14 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
         </defs>
 
         {/* The short sleeves, the jersey's color */}
-        <path d={SLEEVE_L} style={{ fill: tc(J), opacity: 0.76 }} />
-        <path d={SLEEVE_R} style={{ fill: tc(J), opacity: 0.76 }} />
+        <path d={SLEEVE_L} style={{ fill: kb(J), opacity: 0.76 }} />
+        <path d={SLEEVE_R} style={{ fill: kb(J), opacity: 0.76 }} />
 
         {/* The chest: the nickname under the V collar, the number below it, between his arms; he's square to the camera */}
         <g clipPath="url(#ol-jersey-clip)">
           <g transform={`translate(${nudgeX}, ${nudgeY})`}>
-            <text
-              x={406 + (nameNudge?.x ?? 0)} y={410 + (nameNudge?.y ?? 0)}
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize="32"
-              letterSpacing="2.5"
-              fill="white"
-              stroke="black"
-              strokeWidth="3"
-              paintOrder="stroke"
-              style={{ opacity: show * 0.85, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}
-            >{teamNickname}</text>
-            <text
-              x="402" y="592"
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize="214"
-              letterSpacing="-3"
-              fill="white"
-              stroke="black"
-              strokeWidth="7"
-              paintOrder="stroke"
-              style={{ opacity: show * 0.92, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}
-            >{num}</text>
+            {/* (the city: drawn with the number, FigureChestMarks) */}
+            <FigureChestMarks chip={jerseyChip} place={teamNickname} x={402} y={592} size={214} id="olf" />
             {/* Captain's patch (Career): upper right chest, the viewer's left */}
             <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
           </g>

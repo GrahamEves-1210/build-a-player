@@ -3,6 +3,8 @@ import svgRaw from '../assets/lb-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import FigureChestMarks from './FigureChestMarks'
+import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The linebacker's figure (public/lb-silhouette.webp), squared up in his stance: the team colors laid over
@@ -86,6 +88,10 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
   const nudgeX = (numberNudgePx?.x ?? 0) * unitsPerPx
   const nudgeY = (numberNudgePx?.y ?? 0) * unitsPerPx
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
+  // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
+  const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
+  // the collar in its card kit's collar colour (owner 12-01: "collars aren't matching jersey assets")
+  const kc  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).collar }
   const tc2 = (s) => build?.[s]?.teamColor2 ?? 'transparent'
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
@@ -107,10 +113,10 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
 
   // ── SIZE: the jersey
   const J = 'size'
-  svg = setFill(svg, 'jersey', tc(J), 'opacity:0.76;')
-  svg = setFill(svg, 'shoulder', tc(J), `opacity:0.76;stroke:${tc(J)};stroke-width:1;stroke-opacity:.5;`)
-  svg = setFill(svg, 'r shoulder', tc(J), `opacity:0.76;stroke:${tc(J)};stroke-width:1;stroke-opacity:.5;`)
-  svg = setFill(svg, 'neck line', tc2(J), 'opacity:0.82;')
+  svg = setFill(svg, 'jersey', kb(J), 'opacity:0.76;')
+  svg = setFill(svg, 'shoulder', kb(J), `opacity:0.76;stroke:${kb(J)};stroke-width:1;stroke-opacity:.5;`)
+  svg = setFill(svg, 'r shoulder', kb(J), `opacity:0.76;stroke:${kb(J)};stroke-width:1;stroke-opacity:.5;`)
+  svg = setFill(svg, 'neck line', kc(J), 'opacity:0.9;')
 
   // ── POWER: bare arms
   const armSkin = has('power') ? warmSkin(sk('power')) : 'transparent'
@@ -159,30 +165,8 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
         {/* The chest: the nickname under the collar, the number below it; he's square to the camera */}
         <g clipPath="url(#lb-jersey-clip)">
           <g transform={`translate(${nudgeX}, ${nudgeY})`}>
-            <text
-              x={562 + (nameNudge?.x ?? 0)} y={398 + (nameNudge?.y ?? 0)}
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize="34"
-              letterSpacing="2.5"
-              fill="white"
-              stroke="black"
-              strokeWidth="3"
-              paintOrder="stroke"
-              style={{ opacity: show * 0.85, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}
-            >{teamNickname}</text>
-            <text
-              x="562" y="560"
-              textAnchor="middle"
-              fontFamily="'Bebas Neue', Impact, Arial, sans-serif"
-              fontSize="168"
-              letterSpacing="-3"
-              fill="white"
-              stroke="black"
-              strokeWidth="7"
-              paintOrder="stroke"
-              style={{ opacity: show * 0.92, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}
-            >{num}</text>
+            {/* (the city: drawn with the number, FigureChestMarks) */}
+            <FigureChestMarks chip={jerseyChip} place={teamNickname} x={562} y={560} size={168} id="lbf" />
             {/* Captain's patch (Career): upper right chest, the viewer's left */}
             <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
           </g>
@@ -204,7 +188,7 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
             <g transform="translate(479, 58) rotate(12) scale(.42, .9)">
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
-            <g transform="translate(645, 58) rotate(8) scale(-.42, .9)">
+            <g transform={`translate(645, 58) rotate(8) ${APP_ART ? 'scale(.42, .9)' : 'scale(-.42, .9)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>
