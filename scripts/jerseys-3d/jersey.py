@@ -4,12 +4,13 @@
 # the app draws line up with the render exactly. Only the light is rendered: the cloth is white, and two passes are
 # saved, the diffuse light (what darkens the team's colour: folds, sides, the inside of the neck) and the gloss (the
 # satin sheen on top). scripts/jerseys-3d/build.mjs turns them into the shade and light layers the app lays over its
-# flat jersey (lib/jersey3d.js). No logos, no marks, no type: cloth and light only.
+# flat jersey (lib/jersey3d.js). A third pass, the ao (no lamps, an even sky), deepens the hollows in the shade. No
+# logos, no marks, no type: cloth and light only.
 #
 #   ~/Applications/Blender.app/Contents/MacOS/Blender -b -P scripts/jerseys-3d/jersey.py -- <outdir> [cut ...] [samples]
 #   cuts: tee (football over pads), tankv / tankr (basketball, V or round neck), soc (football club shirt)
 #
-# Writes <outdir>/<cut>-diffuse.png and <cut>-gloss.png: 16-bit, linear, 2 px per design unit (400 x 400).
+# Writes <outdir>/<cut>-diffuse.png, <cut>-gloss.png and <cut>-ao.png: 16-bit, linear, 2 px per design unit (400 x 400).
 import bpy, bmesh, math, sys, os, re
 import numpy as np
 
@@ -19,12 +20,19 @@ CUTS_ARG = [a for a in argv[1:] if not a.isdigit()] or ['tee', 'tankv', 'tankr',
 SAMPLES = next((int(a) for a in argv[1:] if a.isdigit()), 192)
 RES = 400
 EXPOSURE = -2.0   # (Raw keeps it linear; the build normalises, this only keeps the brightest cloth under 1)
+# the cloth's form (owner 12-01: "they both dont look 3d enough"): how deep it stands off its outline, the section's
+# power (1: a circle; lower: a fuller front, harder sides), the membrane's vertical stiffness against its horizontal
+DEPTH = float(os.environ.get('J3D_DEPTH', 0.75))
+ROUND = float(os.environ.get('J3D_ROUND', 0.85))
+ANISO = float(os.environ.get('J3D_ANISO', 0.2))
+# the lamps' power: a strong soft key over a low fill, rims from behind, a near-black studio
+KEY, FILL, RIM, WORLD = (float(os.environ.get(k, v)) for k, v in (('J3D_KEY', 640), ('J3D_FILL', 70), ('J3D_RIM', 200), ('J3D_WORLD', 0.02)))
 os.makedirs(OUT, exist_ok=True)
 
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
-# a tank hangs flat: long soft vertical folds only (the waist drape is added for every cut)
-TANK_FOLDS = [('M70 92Q69 140 70 186', 0.5, 7), ('M130 92Q131 140 130 186', 0.45, 7), ('M48 96Q49 140 48 184', 0.35, 4), ('M152 96Q151 140 152 184', 0.3, 4)]
-SOC_FOLDS = [('M50 80Q64 96 80 116', 1.2, 5), ('M150 80Q136 96 120 116', 1.1, 5), ('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
+# a tank hangs smooth: no folds (owner 12-01: "remove those like creases around the waist"); its form is the torso's
+TANK_FOLDS = []
+SOC_FOLDS = [('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
         body='M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
@@ -35,22 +43,19 @@ CUTS = {
         yoke='M58 30Q100 50 142 30',
         cuffs=[((6, 100), (40, 111)), ((160, 111), (194, 100))],
         hem='M50 187C80 193 120 193 150 187',
-        pads=[(66, 44, 30, 3.0), (134, 44, 30, 3.0)], depth=0.5, arms=[],
+        pads=[(66, 44, 30, 3.0), (134, 44, 30, 3.0)], depth=DEPTH, arms=[],
         # the shoulder pads under the cloth: a broad cap over each shoulder with a firm front edge the cloth drapes off
         caps=[(66, 40, 26, 19, 3.8, -0.3), (134, 40, 26, 19, 3.8, 0.3)],
-        # (path, height, width): + a ridge, - a valley. Tension from the pads' edges and the armpits, the drape at the
-        # waist, the give under the arms
-        folds=[('M50 96Q62 104 76 112', 1.0, 4.5), ('M52 104Q63 116 72 132', 0.8, 4.5), ('M56 98Q68 108 80 120', -0.8, 3.5),
-               ('M150 96Q138 104 124 112', 0.95, 4.5), ('M148 104Q137 116 128 132', 0.75, 4.5), ('M144 98Q132 108 120 120', -0.7, 3.5),
-               ('M54 130Q55 150 54 172', 0.6, 4), ('M146 130Q145 150 146 172', 0.6, 4),
-               ('M16 74Q26 84 34 104', 0.7, 4.5), ('M184 74Q174 84 166 104', 0.7, 4.5), ('M24 60Q32 74 44 90', -0.5, 4), ('M176 60Q168 74 156 90', -0.5, 4)]),
+        # (path, height, width): + a ridge, - a valley. The give in the sleeves only: the body hangs smooth, no creases
+        # from the armpits or at the waist (owner 12-01)
+        folds=[('M16 74Q26 84 34 104', 0.7, 4.5), ('M184 74Q174 84 166 104', 0.7, 4.5), ('M24 60Q32 74 44 90', -0.5, 4), ('M176 60Q168 74 156 90', -0.5, 4)]),
     'tankv': dict(
         body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
         back='M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
         collar='M78.4 9L96 34Q100 41 104 34L121.6 9', collarW=5.0, backCollar='M80 10Q100 17.5 120 10',
         seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
         hem='M41 186Q100 192 159 186',
-        pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=0.5,
+        pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
         arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS),
     'tankr': dict(
         body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
@@ -58,7 +63,7 @@ CUTS = {
         collar='M78.4 9C80.6 34.5 90 43.5 100 43.5C110 43.5 119.4 34.5 121.6 9', collarW=5.0, backCollar='M80 10Q100 17.5 120 10',
         seams=[], panelSeams=['M54 89L56 188', 'M146 89L144 188'], yoke=None, cuffs=[],
         hem='M41 186Q100 192 159 186',
-        pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=0.5,
+        pads=[(72, 24, 11, 1.5), (128, 24, 11, 1.5)], depth=DEPTH,
         arms=['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'], caps=[], folds=TANK_FOLDS),
     'soc': dict(
         body='M80 20Q100 14 120 20L148 28C160 32 170 40 178 52L190 78C182 84 172 88 162 90L152 74C151 110 151 150 152 186Q100 193 48 186C49 150 49 110 48 74L38 90C28 88 18 84 10 78L22 52C30 40 40 32 52 28Z',
@@ -69,7 +74,7 @@ CUTS = {
         seams=['M58 27C50 42 47 58 48 74', 'M142 27C150 42 153 58 152 74'], panelSeams=['M56 80C58 112 58 150 58 187', 'M144 80C142 112 142 150 142 187'],
         yoke=None, cuffs=[((10, 78), (38, 90)), ((162, 90), (190, 78))],
         hem='M48 186Q100 193 152 186',
-        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=0.55, arms=[], caps=[], folds=SOC_FOLDS),
+        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[], folds=SOC_FOLDS),
 }
 
 # ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────
@@ -155,6 +160,8 @@ class Surface:
     # The cloth's depth is an inflated membrane: solve the Poisson equation (laplacian h = -1, h = 0 on the outline)
     # over the silhouette, the way a sketch is blown up into a soft solid, and take z ~ sqrt(2h): a circle where it's a
     # strip (a sleeve, a strap), an ellipse across the body, rounding smoothly into the side seams with no creases.
+    # The vertical pull is weak (ANISO), so the body comes up as a cylinder round a torso, each row an ellipse from
+    # side seam to side seam, not a pillow domed toward its middle.
     def __init__(self, C):
         self.C = C
         self.body = flatten(C['body'])
@@ -182,7 +189,7 @@ class Surface:
             yy, xx = np.indices(m.shape); red = (yy + xx) % 2 == 0
             for it in range(400 if k == 8 else 250):
                 for c in (red, ~red):
-                    nb = (np.roll(hk, 1, 0) + np.roll(hk, -1, 0) + np.roll(hk, 1, 1) + np.roll(hk, -1, 1) + src) / 4
+                    nb = (ANISO * (np.roll(hk, 1, 0) + np.roll(hk, -1, 0)) + np.roll(hk, 1, 1) + np.roll(hk, -1, 1) + src) / (2 + 2 * ANISO)
                     hk = np.where(m & c, hk + 1.85 * (nb - hk), np.where(m, hk, 0))
             self._prev = hk
         self.h = self._prev
@@ -198,7 +205,10 @@ class Surface:
         C = self.C
         h = np.maximum(self.sample(self.h, P), 0)
         if onEdge is not None: h[onEdge] = 0
-        z = C['depth'] * np.sqrt(2 * h)
+        # (a torso, not a pillow: the inflated circle's section raised to a power under 1, so the front stays full and
+        # the sides roll away hard into the seams; the sleeves and straps, thin, come up rounder with it)
+        R = math.sqrt(2 * self.h.max())
+        z = C['depth'] * R * (np.sqrt(2 * h) / R) ** ROUND
         if not front: return z * 0.9
         x, y = P[:, 0], P[:, 1]
         edge = smoothstep(0, 60, h)
@@ -213,11 +223,9 @@ class Surface:
             z += a * (1 - smoothstep(0.5, 1.12, r)) * (1 - 0.35 * r * r) * smoothstep(0, 18, h)
         f = np.zeros(len(P))
         for (d, amp, w) in C.get('folds', []): f += amp * line_field(P, d, w)
-        # the drape at the waist: long soft vertical folds, nothing at the chest, deepest just above the hem
-        xc = x - 100
-        f += smoothstep(138, 186, y) * (0.6 * np.sin(xc * 0.15 + 0.5) + 0.25 * np.sin(xc * 0.27 + 1.9))
-        # a little low wrinkle all over, so no part of the cloth is perfectly smooth
-        f += 0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1)
+        # (no drape at the waist, owner 12-01: the lower body hangs smooth, its form the torso's roundness)
+        # a little low wrinkle over the chest, so the cloth isn't perfectly smooth there; gone by the waist
+        f += (1 - smoothstep(100, 135, y)) * (0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1))
         # seams pull the cloth in a little: the sleeves' a single join, the side panels' a twin-needle row each side
         for sd in C['seams']: f -= 0.75 * line_field(P, sd, 1.1)
         for sd in C.get('panelSeams', []):
@@ -345,17 +353,18 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
     L.new(po, mx.inputs[0]); mx.inputs[1].default_value = 1.0
     nk = N.new('ShaderNodeMath'); nk.operation = 'MULTIPLY'; nk.inputs[1].default_value = 0.35
     L.new(noise.outputs['Fac'], nk.inputs[0]); L.new(nk.outputs[0], mx.inputs[2])
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt; bump.inputs['Distance'].default_value = 0.002 if rib else 0.006
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt * (0.35 if mode == 'gloss' else 1)  # (a smooth satin sheen, not a mottled one)
+    bump.inputs['Distance'].default_value = 0.002 if rib else 0.006
     L.new(mx.outputs[0], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
-    if mode == 'diffuse':
+    if mode in ('diffuse', 'ao'):
         p.inputs['Base Color'].default_value = (0.8, 0.8, 0.8, 1)
         p.inputs['Roughness'].default_value = 1.0
         p.inputs['Specular IOR Level'].default_value = 0.0
     else:
         p.inputs['Base Color'].default_value = (0, 0, 0, 1)
-        p.inputs['Roughness'].default_value = 0.5
-        p.inputs['Specular IOR Level'].default_value = 0.42
-        p.inputs['Sheen Weight'].default_value = 0.35
+        p.inputs['Roughness'].default_value = 0.52
+        p.inputs['Specular IOR Level'].default_value = 0.55
+        p.inputs['Sheen Weight'].default_value = 0.5
         p.inputs['Sheen Roughness'].default_value = 0.42
     return m
 
@@ -381,7 +390,7 @@ def setup():
     sc.render.image_settings.color_depth = '16'
     sc.render.image_settings.color_mode = 'RGBA'
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.05, 0.05, 0.055, 1)
+    w.node_tree.nodes['Background'].inputs['Color'].default_value = (WORLD, WORLD, WORLD * 1.1, 1)
     w.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
     # straight on, orthographic: design (x, y) lands at (2x, 2y) in the 400 px picture
     cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 200 * S
@@ -399,11 +408,13 @@ def setup():
         from mathutils import Vector
         o.rotation_euler = (Vector((0, 0, 0.1)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         return o
-    area('key', (-2.6, -3.2, 2.6), 420, 3.2)
-    area('fill', (3.0, -3.0, 0.6), 130, 3.5)
-    area('rimL', (-2.6, 2.0, 1.2), 260, 1.6)
-    area('rimR', (2.6, 2.0, 1.4), 220, 1.6)
-    area('top', (0, -0.8, 4.0), 140, 3.0)
+    # (a product shot: the key soft but strong, about 4:1 over the fill, so the chest is lit and the far side falls
+    # into shade; the rims only catch the very edges, where the cloth turns away)
+    area('key', (-2.8, -3.0, 2.8), KEY, 2.6)
+    area('fill', (3.2, -2.6, 0.2), FILL, 3.5)
+    area('rimL', (-2.6, 2.2, 1.6), RIM, 1.2)
+    area('rimR', (2.6, 2.2, 1.8), RIM * 0.7, 1.2)
+    area('top', (0, -0.6, 4.0), 60, 2.4)
     return sc
 
 def build(cut):
@@ -437,7 +448,14 @@ def build(cut):
     arms = []
     for i, a in enumerate(C['arms']):
         o = ribbon(surf, a, 4.2, 0.2, 1.4, f'arm{i}'); add_mods(o, 2, solid=0.01); arms.append(o)
-    for mode in ('diffuse', 'gloss'):
+    lights = [o for o in sc.objects if o.type == 'LIGHT']
+    bg = sc.world.node_tree.nodes['Background']
+    for mode in ('diffuse', 'gloss', 'ao'):
+        # (the ao pass: no lamps, an even white sky, so only the cloth's own hollows darken: the armpits, under the
+        # collar, inside the neck, the folds)
+        for o in lights: o.hide_render = mode == 'ao'
+        bg.inputs['Color'].default_value = (1, 1, 1, 1) if mode == 'ao' else (WORLD, WORLD, WORLD * 1.1, 1)
+        bg.inputs['Strength'].default_value = 0.25 if mode == 'ao' else 1.0
         body_m = cloth('cloth-' + mode, mode, 190, 0.16)
         rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.06)
         for ob in (fr, bk):

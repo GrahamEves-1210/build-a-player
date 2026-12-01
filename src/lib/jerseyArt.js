@@ -333,7 +333,6 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
     `<linearGradient id="${u}cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${collarHi}"/><stop offset=".5" stop-color="${kit.collar}"/><stop offset="1" stop-color="${collarLo}"/></linearGradient>`,
   ]
   if (!small) defs.push(
-    `<filter id="${u}sf" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>`,
     // a tank's mesh, faint (a football or club shirt is left smooth: the knit dulled the colour, owner 11-27)
     cut === 'tank' ? `<pattern id="${u}kn" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".5" fill="#fff" opacity="${dark ? 0.06 : 0.07}"/></pattern>` : '',
   )
@@ -365,9 +364,7 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
     `<rect width="200" height="200" fill="url(#${u}ao)"/>`,
   )
   if (!small) {
-    // soft folds: from the armpits, and where it gathers at the waist
-    const ax = cut === 'tank' ? 12 : 0
-    out.push(`<g filter="url(#${u}sf)" fill="#000"><path d="M${50 + ax} 96Q${72 + ax / 2} 110 80 134L74 136Q${66 + ax / 2} 116 ${49 + ax} 104Z" opacity=".1"/><path d="M${150 - ax} 96Q${128 - ax / 2} 110 120 134L126 136Q${134 - ax / 2} 116 ${151 - ax} 104Z" opacity=".14"/></g>`)
+    // (no folds from the armpits to the waist, owner 12-01: the body hangs smooth)
     ;(S.panelSeams ?? []).forEach(d => out.push(seam(d, dark, true)))
     ;(S.seams ?? []).forEach(d => out.push(seam(d, dark, true)))
     if (S.yoke) out.push(`<path d="${S.yoke}" fill="none" stroke="#000" stroke-width="1" opacity="${dark ? 0.4 : 0.14}"/>`)
