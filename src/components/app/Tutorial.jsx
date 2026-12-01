@@ -96,6 +96,9 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', e => {
 
 // After the app's first-launch onboarding (onboarding/gate.jsx): straight into the guided game, on the sport it
 // picked. `fresh`: it switched sport, so the guided game waits for the new sport's Home (not the one going away)
+// the guided game is on (owner 12-01: its spins land on good players, SpinScreen.jsx)
+export const isGuided = () => state.phase === 'coach'
+
 export function startGuided(fresh = false) {
   if (!NEW_UI) return
   ensureHost()

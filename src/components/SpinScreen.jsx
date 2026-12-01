@@ -1,4 +1,5 @@
 ﻿import { useRef, useEffect, useLayoutEffect, useMemo, useCallback, useState } from 'react'
+import { isGuided } from './app/Tutorial'
 import { QBS, ATTR, TYPES, CATEGORIES, QB_PHYSICALS, LITE_TYPES } from '../data/qbs'
 import { TEAMS } from '../data/nfl-teams'
 import { RB_CATEGORIES } from '../data/rbs'
@@ -786,7 +787,14 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
     if (!selectedTeam) return qbPool.slice(0, 3)
     const base = oneTeamRoster(selectedTeam)
     // (a respin on a team of two keeps both in: taking one out would just hand over the other)
-    const arr = excludedQB && base.length > 2 ? base.filter(q => q !== excludedQB) : [...base]
+    let arr = excludedQB && base.length > 2 ? base.filter(q => q !== excludedQB) : [...base]
+    // the guided first game (owner 12-01): its spins land on good to elite players, not just the best: the team's
+    // better half by their average rating (at least two to land on)
+    if (isGuided() && arr.length > 2) {
+      const avg = q => { const v = Object.values(q.attrs ?? {}).filter(x => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 }
+      const ranked = [...arr].sort((a, b) => avg(b) - avg(a))
+      arr = ranked.slice(0, Math.max(2, Math.ceil(ranked.length / 2)))
+    }
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
       ;[arr[i], arr[j]] = [arr[j], arr[i]]
