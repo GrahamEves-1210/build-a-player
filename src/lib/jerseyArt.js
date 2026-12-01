@@ -129,7 +129,8 @@ export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 6
 // the 3D jersey's (owner 12-01: up with the number, clear of the collar)
 // (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
 // (PrizePicks' way, owner 12-01: a small straight line of plain letters just under the collar, a gap, then the number)
-export const CHEST3 = { tee: [100, 70, 10, 64, 0, 3], tank: [100, 62, 9.35, 55, 0, 2], soc: [100, 64, 9.35, 58, 0, 3] }   // (lower and bigger, the number a touch higher, owner 12-01)
+// (a tank's, owner 12-01: the NBA's own way, the city big across the chest and arched over the number)
+export const CHEST3 = { tee: [100, 70, 10, 64, 0, 3], tank: [100, 59, 13, 76, 95, 6], soc: [100, 64, 9.35, 58, 0, 3] }   // (lower and bigger, the number a touch higher, owner 12-01)
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
@@ -510,7 +511,13 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
   // (a tank's armhole binding: the stroke clipped to the body, so its inner half is the band; over the edge line, so
   // the band runs right out to the jersey's outline with no line or gap outside it, owner 12-01)
-  if (S.arms?.length) out.push(`<g clip-path="url(#${u}b)">`, ...S.arms.map(d => `<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`), ...(S.armTop3 ?? []).map(d => `<path d="${d}" fill="${kit.collar}"/>`), '</g>')
+  // (a tank's bands lie flat, the NBA's own flat kit art, owner 12-01: an even band with a thin darker line along its
+  // inner edge, where it's sewn to the body)
+  const seamLine = cut === 'tank' ? (lum(kit.body) < 0.04 ? shade(kit.collar, 0.5) : shade(kit.body, 0.55)) : null
+  // (the neck band's line first, so the armhole band covers it where the two meet at the strap tops)
+  if (seamLine) out.push(`<path d="${round ? S.collarRound3 : S.collar3}" fill="none" stroke="${seamLine}" stroke-width="${S.collarW3 + 1.6}" stroke-linejoin="round" clip-path="url(#${u}b)"/>`)
+  if (S.arms?.length) out.push(`<g clip-path="url(#${u}b)">`, ...(seamLine ? S.arms.map(d => `<path d="${d}" fill="none" stroke="${seamLine}" stroke-width="${2 * (S.armW3 ?? 2.1) + 1.6}"/>`) : []),
+    ...S.arms.map(d => `<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`), ...(S.armTop3 ?? []).map(d => `<path d="${d}" fill="${kit.collar}"/>`), '</g>')
   // the neck: the inside of the back, its band, the collar (the bands kept inside the jersey's outline: a tank's thick
   // neck band ran off the straps' tops, and a football collar's corners stood up off the shoulders, owner 12-01;
   // scripts/jerseys-3d/jersey.py clips its bands the same way)

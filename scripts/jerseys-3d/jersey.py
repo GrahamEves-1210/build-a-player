@@ -40,14 +40,21 @@ os.makedirs(OUT, exist_ok=True)
 # waist"). (path, height, width): + a ridge, - a valley
 TANK_FOLDS = [('M42 86Q50 104 55 134', 0.8, 5), ('M158 86Q150 104 145 134', 0.8, 5),
               ('M49 84Q58 100 63 130', -0.45, 5), ('M151 84Q142 100 137 130', -0.45, 5)]
-# the body under a tank (Surface.z_torso): the torso's half-width at the chest and at the hem, how far in it comes at the
-# waist, its section's power (1: a circle; lower: a fuller front), its depth, how much fuller the chest stands and how
-# far in the waist, how far down the shoulders turn (and how far back the strap tops go: top), the edges' roll radius
-TANK_TORSO = dict(chestW=float(os.environ.get('J3D_TW', 58)), hemW=59.5, waistIn=0.0, round=float(os.environ.get('J3D_TR', 1.8)),
-                  depth=float(os.environ.get('J3D_TD', 46)), chest=float(os.environ.get('J3D_TC', 0.2)), waist=float(os.environ.get('J3D_TWA', 0.1)),
-                  shoulder=float(os.environ.get('J3D_TS', 44)), top=float(os.environ.get('J3D_TT', 0.3)),
+# the body under a tank (Surface.z_torso). (owner 12-01: "nba collars are still awkwardly bent. go for more of this
+# style the jersey doesnt need to be inflated to look 3D": the NBA's own flat kit illustrations.) A near-flat cloth: each
+# row a low, shallow arch from side seam to side seam (section (1 - u^2)^(round / 2): 2 a plain parabola, its sides
+# meeting the seams at a gentle slope, so they darken a little, never roll away), no balloon over the chest, no turned
+# edge (flat: the cloth just ends at its outline, so the bindings lie flat), no folds, no knit.
+# chestW / hemW: the arch's half-width; depth: how high it stands; chest / waist: fuller or in; shoulder / top: how far
+# down the straps ease back; rollArm / rollHem: the turned edge's radius (unused while flat); hemFall / hemBack: the hem
+# falling back
+TANK_FLAT = os.environ.get('J3D_TFLAT', '1') == '1'
+TANK_TORSO = dict(chestW=float(os.environ.get('J3D_TW', 63)), hemW=63, waistIn=0.0, round=float(os.environ.get('J3D_TR', 2.0)),
+                  depth=float(os.environ.get('J3D_TD', 13)), chest=float(os.environ.get('J3D_TC', 0.0)), waist=float(os.environ.get('J3D_TWA', 0.0)),
+                  shoulder=float(os.environ.get('J3D_TS', 30)), top=float(os.environ.get('J3D_TT', 0.8)),
                   rollArm=float(os.environ.get('J3D_RA', 10)), rollHem=float(os.environ.get('J3D_RH', 7)),
-                  hemFall=float(os.environ.get('J3D_HF', 32)), hemBack=float(os.environ.get('J3D_HB', 0.2)))
+                  hemFall=float(os.environ.get('J3D_HF', 32)), hemBack=float(os.environ.get('J3D_HB', 0.0)), flat=TANK_FLAT)
+if TANK_FLAT: TANK_FOLDS = []
 # a tank's bindings (owner 12-01: "NBA ones need thicker neck and sleeve stripes"): the neck band's width, and the
 # armholes' (all of it inside the outline); lib/jerseyArt.js TANK collarW / armW match
 TANK_NECK, TANK_ARM = 8.5, 4.6
@@ -325,10 +332,12 @@ class Surface:
         R = np.where(y < 84, T['rollArm'], T['rollHem'])
         # (but not the neck: its band lies flat on the chest, owner 12-01: "why is the new nba collar folded like that")
         R = np.where((np.abs(x - 100) < 30) & (y < 58), 1.2, R)
-        e = np.sqrt(1 - (1 - np.clip(d / R, 0, 1)) ** 2)
+        e = 1.0 if T.get('flat') else np.sqrt(1 - (1 - np.clip(d / R, 0, 1)) ** 2)
         # (where the torso has already turned away, the sides, the edge has little left to roll)
         z = z0 * e
         if not front: return z * 0.9
+        # (flat: the cloth alone, no pads, drape, seams or turned hem in the light; lib/jerseyArt.js draws the stitching)
+        if T.get('flat'): return z
         for (cx, cy, r, a) in C['pads']:
             z += a * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)) * smoothstep(0, 4, d)
         f = np.zeros(len(P))
@@ -507,6 +516,7 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False, spec=1.0):
     return m
 
 # ── scene ───────────────────────────────────────────────────────────────────────────────────────────────────────
+KEY_AT = (-2.8, -3.0, 2.8)
 def setup():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -548,7 +558,9 @@ def setup():
         return o
     # (a product shot: the key soft but strong, about 4:1 over the fill, so the chest is lit and the far side falls
     # into shade; the rims only catch the very edges, where the cloth turns away)
-    area('key', (-2.8, -3.0, 2.8), KEY, 2.6)
+    # (a flat tank lit nearly from the front, a little from the left and above: even across the chest, a sheen down
+    # its middle, the sides only a little darker; owner 12-01, the NBA's flat kit illustrations)
+    area('key', KEY_AT, KEY, 2.6)
     area('fill', (3.2, -2.6, 0.2), FILL, 3.5)
     area('rimL', (-2.6, 2.2, 1.6), RIM, 1.2)
     area('rimR', (2.6, 2.2, 1.8), RIM * 0.7, 1.2)
@@ -556,7 +568,12 @@ def setup():
     return sc
 
 def build(cut):
+    global KEY_AT, FILL, RIM
     C = CUTS[cut]
+    # (a flat tank: the key nearly in front, a fuller fill and faint rims, so both sides fall off alike and only a little)
+    ft = C.get('torso', {}).get('flat')
+    KEY_AT = tuple(float(v) for v in os.environ.get('J3D_KEYAT', '-0.4,-3.8,2.0').split(',')) if ft else (-2.8, -3.0, 2.8)
+    FILL = float(os.environ.get('J3D_FILL', 110 if ft else 70)); RIM = float(os.environ.get('J3D_RIM', 60 if ft else 200))
     sc = setup()
     surf = Surface(C)
     front_polys = flatten(C['body'])
@@ -584,14 +601,17 @@ def build(cut):
     # collars are too popped", then "you make the popped color completely unpopped when i said just reduce it")
     flush = C.get('collarFlush', False)
     tank = bool(C.get('torso'))
-    col = ribbon(surf, C['collar'], C['collarW'], 0.09 if flush else 0.15, 0.15 if flush else 0.25, 'collar', clip=C.get('clipNeck', False), flat_top=14 if tank else None)
-    add_mods(col, 2, solid=0.008 if flush else 0.012)
+    # (a flat tank's bands, owner 12-01 "nba collars are still awkwardly bent": printed on the cloth, the cloth's own
+    # height and light, no section, no thickness, so the light never bends them; the drawing gives them their crisp edge)
+    flatTank = tank and C['torso'].get('flat')
+    col = ribbon(surf, C['collar'], C['collarW'], 0.04 if flatTank else 0.09 if flush else 0.15, 0 if flatTank else 0.15 if flush else 0.25, 'collar', clip=C.get('clipNeck', False), flat_top=14 if tank else None)
+    add_mods(col, 2, solid=0 if flatTank else 0.008 if flush else 0.012)
     bcol = ribbon(surf, C['backCollar'], C.get('backW', 3.4), 0.3, 0, 'bcollar', front=False, clip=C.get('clipNeck', False))
     add_mods(bcol, 1, solid=0.01)
     arms = []
     for i, a in enumerate(C['arms']):
         # (flat, sewn flush, like the neck)
-        o = ribbon(surf, a, TANK_ARM, 0.13, 0.25, f'arm{i}', inside_only=True, flat_top=14 if tank else None, grow=(2.2, 16, 26) if tank else None); add_mods(o, 2, solid=0.01); arms.append(o)
+        o = ribbon(surf, a, TANK_ARM, 0.04 if flatTank else 0.13, 0 if flatTank else 0.25, f'arm{i}', inside_only=True, flat_top=14 if tank else None, grow=(2.2, 16, 26) if tank else None); add_mods(o, 2, solid=0 if flatTank else 0.01); arms.append(o)
     lights = [o for o in sc.objects if o.type == 'LIGHT']
     bg = sc.world.node_tree.nodes['Background']
     for mode in ('diffuse', 'gloss', 'ao'):
@@ -601,6 +621,17 @@ def build(cut):
         bg.inputs['Color'].default_value = (1, 1, 1, 1) if mode == 'ao' else (WORLD, WORLD, WORLD * 1.1, 1)
         bg.inputs['Strength'].default_value = 0.25 if mode == 'ao' else 1.0
         body_m = cloth('cloth-' + mode, mode, 190, KNIT_AMT)
+        if flatTank:
+            # (a flat tank: one smooth cloth, the bands the same cloth, no knit: it fought the flat look)
+            body_m = cloth('cloth-' + mode, mode, 190, float(os.environ.get('J3D_FKNIT', 0.0)))
+            fr.data.materials.clear(); fr.data.materials.append(body_m)
+            # (the inside of the back, seen through the neck, dull: no sheen there, it reads as the shade inside)
+            bk.data.materials.clear(); bk.data.materials.append(cloth('bkf-' + mode, mode, 190, 0.0, spec=0.0))
+            for ob in [col, bcol] + arms: ob.data.materials.clear(); ob.data.materials.append(body_m)
+            sc.render.filepath = os.path.join(OUT, f'{cut}-{mode}.png')
+            bpy.ops.render.render(write_still=True)
+            print('wrote', sc.render.filepath)
+            continue
         rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.06)
         # (a low collar's sheen a touch under the rib's: a bright lit top edge read as a raised lip)
         col_m = cloth('col-' + mode, mode, rib=True, mesh_amt=0.05, spec=0.8) if flush else rib_m
