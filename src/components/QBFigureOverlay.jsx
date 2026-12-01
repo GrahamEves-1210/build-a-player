@@ -109,9 +109,7 @@ export default function QBFigureOverlay({ build, className }) {
       opacity: 1; filter: url(#jersey-tex);
     }
     #qb-fg [id="shirt"] {
-      fill: ${has('size') ? '#111111' : 'transparent'} !important;
-      /* (the collar: a thin band in the card kit's collar colour round the neck opening, owner 12-01) */
-      stroke: ${has('size') ? kitOf(build['size'])?.collar ?? 'none' : 'none'} !important; stroke-width: 4px !important; stroke-linejoin: round;
+      fill: ${has('size') ? '#111111' : 'transparent'} !important; stroke: none !important;
       transition: fill .5s ease; filter: url(#jersey-tex);
     }
 
