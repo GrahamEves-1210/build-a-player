@@ -28,6 +28,33 @@ export function lineup(drive) {
   out.push({ id: 'rb', name: drive.rb || 'The back', pos: 'RB', side: 'weak' })
   return out.map((p, i) => ({ ...p, route: (TREE[p.pos].includes(START[i]?.[0]) ? START[i][0] : TREE[p.pos][0]) }))
 }
+// the concept the pass game opens with on this snap, as a coordinator would dial it up for the down, the distance,
+// the spot and the clock (slots: outside strong, outside weak, inside strong, inside weak, the back). Each man gets the
+// first route of his slot that is in his tree; the player can still tap any route to change it.
+const CONCEPTS = {
+  quick: { name: 'Quick game', slots: [['slant', 'hitch'], ['hitch', 'slant'], ['out', 'flat'], ['slant', 'out', 'flat'], ['flat', 'angle']] },
+  redzone: { name: 'Fade-slant', slots: [['go', 'corner'], ['slant', 'out'], ['flat', 'out'], ['slant', 'cross'], ['angle', 'flat']] },
+  verts: { name: 'Four verticals', slots: [['go', 'seam'], ['go', 'seam'], ['seam', 'post', 'go'], ['seam', 'post', 'go'], ['angle', 'flat']] },
+  sideline: { name: 'Sideline', slots: [['comeback', 'out'], ['out', 'comeback'], ['corner', 'out', 'comeback'], ['out', 'flat'], ['flat', 'wheel']] },
+  dagger: { name: 'Dagger', slots: [['dig', 'post'], ['go', 'post'], ['seam', 'post'], ['dig', 'cross'], ['angle', 'flat']] },
+  levels: { name: 'Levels', slots: [['dig', 'comeback'], ['slant', 'hitch'], ['dig', 'cross'], ['hitch', 'out', 'flat'], ['flat', 'angle']] },
+  flood: { name: 'Flood', slots: [['go', 'seam'], ['dig', 'post'], ['comeback', 'corner'], ['hitch', 'out'], ['flat', 'wheel']] },
+}
+export function conceptOf(s) {
+  const behind = s.score[0] - s.score[1] <= 0
+  if (s.ytg <= 2 || (s.down >= 3 && s.ytg <= 3)) return 'quick'
+  if (s.yl <= 12) return 'redzone'
+  if (s.ytg >= 15 || (behind && s.t <= 35 && s.yl > 45)) return 'verts'
+  if (behind && s.t <= 75 && s.to[0] === 0) return 'sideline'
+  if (s.down === 1) return 'dagger'
+  if (s.ytg <= 7) return 'levels'
+  return 'flood'
+}
+export const conceptName = s => CONCEPTS[conceptOf(s)].name
+export function withConcept(men, s) {
+  const c = CONCEPTS[conceptOf(s)]
+  return men.map((p, i) => { const t = TREE[p.pos], want = c.slots[Math.min(i, 4)]; return { ...p, route: want.find(r => t.includes(r)) ?? t[0] } })
+}
 export const nextRoute = p => { const t = TREE[p.pos]; return t[(t.indexOf(p.route) + 1) % t.length] }
 
 // the throw to this man on this route, with play-action or a bootleg

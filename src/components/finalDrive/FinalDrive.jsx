@@ -16,7 +16,7 @@ import {
 import { setupSnap, applyDecision, optionsOf } from '../../lib/finalDrive/game'
 import { specsFor, evaluate, decisionOf, winChance, percentile, scoreOf, coachMatch, whyLine, markOf, GLYPH, GRADE } from '../../lib/finalDrive/grade'
 import { dailyDrive } from '../../lib/finalDrive/drives'
-import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
+import { lineup, nextRoute, withConcept, conceptName, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
 import FieldView, { badgeSrc } from './FieldView'
 import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
@@ -100,6 +100,8 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
   const [roll, setRoll] = useState(false)
   const [defTo, setDefTo] = useState(false)
   useEffect(() => { setPanel('family'); setTempo(null); setTarget(null); setPa(false); setRoll(false); setDefTo(false) }, [s.snaps, s.phase, s.pos]) // eslint-disable-line react-hooks/exhaustive-deps
+  // each new snap opens the pass game with the concept for this down, distance, spot and clock
+  useEffect(() => { if (s.pos === 0 && s.phase === 'play') setMen(ms => withConcept(ms, s)) }, [s.snaps, s.phase, s.pos, s.down, s.ytg]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onPanel?.(panel) }, [panel]) // eslint-disable-line react-hooks/exhaustive-deps
   const hurryDefault = o.tempo?.length ? (s.score[0] <= s.score[1] ? 'hurry' : 'milk') : null
   const tmp = tempo ?? hurryDefault
@@ -257,7 +259,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
         <button className={`fd-chip${roll ? ' is-on' : ''}`} aria-pressed={roll} onClick={() => { setRoll(v => !v); setPa(false) }}>BOOTLEG</button>
         <button className={`fd-chip${oob ? ' is-on' : ''}`} aria-pressed={oob} onClick={() => setOob(v => !v)}>GET OUT OF BOUNDS</button>
       </div>
-      <p className="fd-note">Tap a man to throw to him. Tap his route to change it.</p>
+      <p className="fd-note"><b className="fd-concept">{conceptName(s).toUpperCase()}</b> Tap a man to throw to him. Tap his route to change it.</p>
       <div className="fd-men">
         {men.map(p => {
           const t = throwFor(p), call = callOfThrow(t), odds = throwOdds(s, call, t, q, 240, hashStr(p.id + p.route + s.snaps))
