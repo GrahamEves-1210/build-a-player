@@ -57,8 +57,8 @@ function view(r, teams) {
   const champs = !!r.champion
   const x = c.ncaa?.exit
   const headline = champs ? 'National Champions'
-    : c.ncaa?.seed ? (x === 'National Championship' ? 'Lost the National Championship' : x === 'Final Four' ? 'Final Four' : `NCAA Tournament — ${x === 'First Four' ? 'First Four' : x === 'First Round' ? 'First Round' : x}`)
-    : c.nit ? (c.nit.won ? 'NIT Champions' : 'NIT')
+    : c.ncaa?.seed ? (x === 'National Championship' ? 'Lost the National Championship' : x === 'Final Four' ? 'Lost in the Final Four' : `Out in the ${x ?? 'First Round'}`)
+    : c.nit ? (c.nit.won ? 'NIT Champions' : 'Out in the NIT')
     : 'No Postseason'
   return { c, team, T, school, conf: c.conf ?? null, reg, post, confGames, ncaaGames, nitGames, ranks, finalRank, champs, headline, record: c.record?.final ?? `${r.wins}-${r.losses}`, logo: cbbLogoDark, logoLight: cbbLogo }
 }
@@ -157,7 +157,7 @@ function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause, next = null }
   const [tl] = useState(() => cbbTimeline(g.mySc, g.oppSc, g.ot ?? 0, `${g.event}|${g.round}|${g.oppShort}|${g.meta?.day ?? ''}`))
   const title = isNcaa(g) && g.round === 'National Championship'   // the title game: the gold title-game bug
   return (
-    <HoopsLive g={g} tl={tl} title={title} onDone={onDone} nextLabel={next ? roundName(next) : null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
+    <HoopsLive g={g} tl={tl} title={title} onDone={onDone} nextLabel={next ? next.round : null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
       label={title ? 'National Championship' : roundName(g)} sub={title ? [g.site ?? 'Ford Field, Detroit', 'Apr 5'].join(' · ') : g.site ?? null}
       info={g.neutral ? 'Neutral site' : g.home ? 'Home' : 'Away'}
       me={{ short: v.team.short, logo: v.logo(v.team.short), color: onDark(v.team), seed: g.mySeed ?? null }}
