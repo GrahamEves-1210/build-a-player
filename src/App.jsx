@@ -58,6 +58,7 @@ import { FORFEIT_RATING } from './lib/progress'
 import { LEGENDS, LEGEND_TYPES } from './data/qb-legends'
 import { RB_LEGENDS } from './data/rb-legends'
 import HEADSHOTS from './data/headshots.json'
+import { isTester } from './lib/mimic'
 import { runSimulation, getArchetype, calcOVR, runRBSimulation, calcOVRRB, getArchetypeRB, runWRSimulation, calcOVRWR, getArchetypeWR, runTESimulation, calcOVRTE, getArchetypeTE, runDBSimulation, calcOVRDB, getArchetypeDB, runDLSimulation, calcOVRDL, getArchetypeDL, runLBSimulation, calcOVRLB, getArchetypeLB, runOLSimulation, calcOVROL, getArchetypeOL, runKSimulation, calcOVRK, getArchetypeK, calcKAllProResult, HEADSHOT_BASE, nflHeadshot, calcMVPResult, calcOPOYResult, calcWROPOYResult, calcTEOPOYResult, calcDBDpoyResult, calcDLDpoyResult, calcLBDpoyResult, calcOLAllProResult } from './utils/simulation'
 import { supabase, rtSupabase, apiHeaders, accountId } from './lib/supabase'
 import { track } from './lib/track'
@@ -653,6 +654,26 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [isCustomMode])
 
+  // 2 Minute Drill's test FILL (owner 11-30): every empty slot filled at once from today's QBs, for testing the drive
+  // fast. Testers only (dev, the demo account) or ?fill on the address
+  const showDriveFill = isTester(user) || (typeof window !== 'undefined' && /[?&]fill\b/.test(window.location.search))
+  const driveFill = useCallback(() => {
+    const pool = QBS.filter(q => q.attrs)
+    setBuild(prev => {
+      const next = { ...prev }
+      for (const type of activeTypes) {
+        if (next[type]) continue
+        const q = pool[Math.floor(Math.random() * pool.length)]
+        const hsKey = q.headshot ?? HEADSHOTS[q.name]
+        next[type] = {
+          type, val: q.attrs[type] ?? 5, qb: q.short, qbFull: q.name, teamColor: q.color, teamColor2: q.color2,
+          skinColor: q.skin, number: q.number, team: q.team, captain: q.captain ?? false,
+          photo: hsKey ? `${HEADSHOT_BASE}/${hsKey}.webp` : null, height: q.height ?? null, weight: q.weight ?? null, attrs: q.attrs,
+        }
+      }
+      return next
+    })
+  }, [activeTypes])
   const handleDrop = useCallback((type) => {
     const drag = activeDragRef.current
     if (!drag) return
@@ -1522,7 +1543,7 @@ export default function App() {
       {/* Franchise: which of the new franchise's players this is, and the way back to its setup */}
       {page === 'franchise-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>FRANCHISE · {String(position).toUpperCase()}{frJob.current?.id === 'prospect' ? ' · DRAFT PROSPECT' : frJob.current?.of ? ` · PLAYER ${frJob.current.n} OF ${frJob.current.of}` : ''}</small></span><span className="cp-hud-dots">{Array.from({ length: frJob.current?.id === 'prospect' ? 0 : frJob.current?.of ?? 0 }, (_, i) => <i key={i} className={i < (frJob.current?.n ?? 1) - 1 ? 'is-in' : ''} />)}</span><button className="fr-hud-back" onClick={franchiseBack}>BACK</button></div>}
       {/* Final Drive: the QB this drive is built for, and the way back to the mode */}
-      {page === 'drive-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>2 MINUTE DRILL · DAILY · BUILD THE QB</small></span><button className="fr-hud-back" onClick={driveBack}>BACK</button></div>}
+      {page === 'drive-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>2 MINUTE DRILL · DAILY · BUILD THE QB</small></span>{showDriveFill && <button className="fr-hud-back" onClick={driveFill}>FILL</button>}<button className="fr-hud-back" onClick={driveBack}>BACK</button></div>}
       {dailyLive && page === 'game' && <div className="cp-hud dc-hud" role="status"><span><small>DAILY CHALLENGE · {String(dailyRun.pos).toUpperCase()} · ONE RUN</small></span><LiveLeaveButton /></div>}
       {IS_APP && !drop && (
         <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={currentAttrMap} onFlip={flip}
