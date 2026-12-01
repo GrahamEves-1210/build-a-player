@@ -469,6 +469,6 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 
 /* ═══ SLATE PAGE (owner 11-30: a dark blue slate instead of black, flat, no grain) ══════════════════════════════
    The panels step up from it so they still sit above the page. Delete this block to go back to black. */
-:root { --bap-bg: #0a0f18; --bap-s1: #111824; --bap-s2: #151d2a; --bap-s3: #1a2433; }
+:root { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
 /* every sport (college keeps its navy) */
-.bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #0a0f18; --bap-s1: #111824; --bap-s2: #151d2a; --bap-s3: #1a2433; }
+.bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
