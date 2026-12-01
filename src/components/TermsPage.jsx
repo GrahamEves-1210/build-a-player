@@ -11,7 +11,7 @@ export default function TermsPage({ onBack }) {
         <L items={[
           SOCCER_LIVE ? 'Build-A-Player is a free fan-made game. It isn\'t connected to the NFL, the NBA, FIFA, UEFA, their teams, clubs or players.' : 'Build-A-Player is a free fan-made game. It isn\'t connected to the NFL, the NBA, their teams or players.',
           'Everything in it is a simulation for fun: no gambling, and coins and ratings have no cash value.',
-          'Play fair: no bots, no tampering, one account. Be decent in chat.',
+          'Play fair: no bots, no tampering, one account. Be decent to other players.',
           'You must be 13 or older. You can delete your account at any time.',
         ]} />
         <P>The rest of this page is the full agreement. Build-A-Player is an independent fan project made by Playmaker Games LLC ("we", "us"). By using the website (build-a-player.com) or the iOS or Android app (together, the "Service") you agree to it.</P>
@@ -81,8 +81,8 @@ export default function TermsPage({ onBack }) {
         <P>We may remove results and leaderboard entries, reset ratings, coins or items, and suspend or close accounts that break these rules, with or without notice.</P>
       </Sec>
 
-      <Sec id="t-chat" title="9. Chat and conduct">
-        <P>Blacktop has team chat for signed-in players. Messages are filtered, and links, email addresses and phone numbers are stripped out. Don't harass anyone, post hateful, sexual or threatening content, or try to get personal information. You can block any player and report a message; reports are reviewed, and we may mute or suspend players who break these rules.</P>
+      <Sec id="t-chat" title="9. Conduct">
+        <P>Be decent to other players. Don't harass anyone, use hateful, sexual or threatening usernames, or try to get anyone's personal information. You can block any player and report a username; reports are reviewed, and we may change usernames and suspend players who break these rules.</P>
       </Sec>
 
       <Sec id="t-ads" title="10. Advertising">

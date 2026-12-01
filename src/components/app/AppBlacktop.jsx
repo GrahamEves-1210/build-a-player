@@ -29,6 +29,8 @@ import BlacktopRecent from './BlacktopRecent'
 import './blacktop-theme.css'
 import './blacktop-lobby.css'
 import { spectrumColor } from '../../lib/gradeColors'
+// Blacktop's chat is off (owner 12-01: "remove chat from blacktop, no one uses it"); the worker still carries it
+const CHAT_ON = false
 
 // BLACKTOP screens. The match itself lives in lib/blacktop.js (useBlacktop);
 // these only draw it: the lobby (pick a spot on a squad), the slim HUD over the
@@ -468,11 +470,11 @@ export function BlacktopQueue({ bt, user, onBack }) {
           )
         })}
 
-        <button className="btl-chatbar" onClick={() => { setChatOpen(true); setSeenChat(bt.chat.length) }}>
+        {CHAT_ON && <button className="btl-chatbar" onClick={() => { setChatOpen(true); setSeenChat(bt.chat.length) }}>
           <IconChat size={18} />
           <span className="btl-chatbar-txt">{last ? <><b><NameTag name={last.name} self={last.from === bt.me.vid} cos={last.cos || null} plate={false} />:</b> {last.text}</> : 'LOBBY CHAT'}</span>
           {unread > 0 ? <span className="ag-tab-badge">{unread}</span> : <span className="btl-chatbar-open">OPEN</span>}
-        </button>
+        </button>}
 
         <OnlineRecord modes={[koth ? 'btk' : size === 1 ? 'bt1' : size === 2 ? 'bt2' : 'bt']} title={koth ? 'KING OF THE HILL RECORD' : `${size}V${size} RECORD`} />
 
@@ -504,7 +506,7 @@ export function BlacktopHud({ bt, onOpenChat, unread, devOpen = false }) {
         </span>
         <span className={`bt-hud-caret${open ? ' is-open' : ''}`}>▾</span>
       </button>
-      <button className="bt-hud-chat" onClick={onOpenChat} aria-label="Team chat"><IconChat size={18} />{unread > 0 && <span className="ag-tab-badge">{unread}</span>}</button>
+      {CHAT_ON && onOpenChat && <button className="bt-hud-chat" onClick={onOpenChat} aria-label="Team chat"><IconChat size={18} />{unread > 0 && <span className="ag-tab-badge">{unread}</span>}</button>}
       <LiveLeaveButton />
       {open && (
         <div className="bt-hud-panel">
@@ -976,7 +978,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
         </div>
       </div>
       {/* team chat: rides the bottom of the screen as the page scrolls (above the dock and the ad rail) */}
-      {onOpenChat && <div className="btg-chat-dock"><button className="btg-chat" onClick={onOpenChat} aria-label="Team chat"><IconChat size={18} />{unread > 0 && <span className="ag-tab-badge">{unread}</span>}</button></div>}
+      {CHAT_ON && onOpenChat && <div className="btg-chat-dock"><button className="btg-chat" onClick={onOpenChat} aria-label="Team chat"><IconChat size={18} />{unread > 0 && <span className="ag-tab-badge">{unread}</span>}</button></div>}
     </div>
   )
 }
