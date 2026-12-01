@@ -124,7 +124,7 @@ export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150
 // number steps down under it]
 export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5] }
 // the 3D jersey's (owner 12-01: up with the number, clear of the collar)
-export const CHEST3 = { tee: [100, 70, 11, 74, 150, 5], tank: [100, 72, 10, 58, 120, 5], soc: [100, 64, 9.5, 62, 160, 5] }
+export const CHEST3 = { tee: [100, 70, 11, 74, 150, 5], tank: [100, 63, 10, 60, 120, 5], soc: [100, 64, 9.5, 62, 160, 5] }
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 110 }) : '')
 
@@ -250,23 +250,24 @@ const TEE = {
 }
 // a modern basketball tank: narrow straps, deep armholes, a slim body that tapers a little to the hem
 const TANK = {
-  // (owner 12-01: a slight taper from the armholes to the hem)
-  body: 'M82 14L64 15C63 52 56 86 42 98C44 128 47 160 48 186Q100 194 152 186C153 160 156 128 158 98C144 86 137 52 136 15L118 14L104.7 42Q100 52 95.3 42Z',
-  bodyRound: 'M82 14L64 15C63 52 56 86 42 98C44 128 47 160 48 186Q100 194 152 186C153 160 156 128 158 98C144 86 137 52 136 15L118 14Q100 46 82 14Z',
+  // (owner 12-01: the NBA City Edition product shots' silhouette: tall and narrow, about 1 : 1.45; narrow straps rising
+  // straight to a high neck; deep armholes scooping down to 40% of the height; straight sides, a long flat hem)
+  body: 'M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
+  bodyRound: 'M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
   sleeves: [],
-  panels: ['M42 98C47 100 52 102 56 105C57 132 58 160 59 188L48 186C47 160 44 128 42 98Z', 'M158 98C153 100 148 102 144 105C143 132 142 160 141 188L152 186C153 160 156 128 158 98Z'],
-  panelSeams: ['M56 105C57 132 58 160 59 188', 'M144 105C143 132 142 160 141 188'],
-  back: 'M82 14Q100 6 118 14L104.7 42Q100 52 95.3 42Z',
-  backRound: 'M82 14Q100 6 118 14Q100 46 82 14Z',
-  collar: 'M81 13L95.3 43Q100 53 104.7 43L119 13',
-  collarRound: 'M81 13Q100 48 119 13',
-  backCollar: 'M83 13Q100 7 117 13',
-  arms: ['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98'],
-  hem: 'M48 186Q100 194 152 186',
-  vol: [[100, 96, 54], [72, 30, 16], [128, 30, 16]],
-  sides: [42, 158],
+  panels: ['M39 82C45 84 50 86 54 89L56 188L41 186Z', 'M161 82C155 84 150 86 146 89L144 188L159 186Z'],
+  panelSeams: ['M54 89L56 188', 'M146 89L144 188'],
+  back: 'M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
+  backRound: 'M79 10Q100 18 121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
+  collar: 'M78.4 9L96 34Q100 41 104 34L121.6 9',
+  collarRound: 'M78.4 9C80.6 34.5 90 43.5 100 43.5C110 43.5 119.4 34.5 121.6 9',
+  backCollar: 'M80 10Q100 17.5 120 10',
+  arms: ['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'],
+  hem: 'M41 186Q100 192 159 186',
+  vol: [[100, 100, 56], [74, 22, 12], [126, 22, 12]],
+  sides: [39, 161],
   num: [100, 118, 44, 70],
-  num3: [100, 104, 50, 76],
+  num3: [100, 98, 52, 80],
   collarW: 5,
 }
 // a football club's shirt: no pads, the sleeves set in and angled down, a crew collar
