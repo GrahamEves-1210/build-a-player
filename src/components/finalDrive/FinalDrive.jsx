@@ -1,5 +1,6 @@
 // FINAL DRIVE (working name): build a QB, then call the end of a real NFL game with that QB under center.
-// Daily: one real late-game drive a day, the same for everyone. Survivor: real fourth quarters back to back, one
+// A daily game: one real late-game drive a day, the same for everyone; tomorrow, the next one. (Survivor, back-to-back
+// fourth quarters, came out: owner 11-30, "clarify 2min drill is daily, remove survivor".) One
 // loss ends the run. Every call is graded against the best one (lib/finalDrive/grade.js), the day ends with a score
 // against NFL play-callers and the head coach whose calls these look like. Mechanics: docs/final-drive-notes.md.
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
@@ -14,10 +15,12 @@ import {
 } from '../../lib/finalDrive/engine'
 import { setupSnap, applyDecision, optionsOf } from '../../lib/finalDrive/game'
 import { specsFor, evaluate, decisionOf, winChance, percentile, scoreOf, coachMatch, whyLine, markOf, GLYPH, GRADE } from '../../lib/finalDrive/grade'
-import { dailyDrive, survivorDrive } from '../../lib/finalDrive/drives'
+import { dailyDrive } from '../../lib/finalDrive/drives'
 import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
-import { load as loadStore, update as updateStore, payDaily, paySurvivor } from '../../lib/finalDrive/store'
+import FieldView from './FieldView'
+import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
+import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
 const KIND = { drill: 'TWO-MINUTE DRILL', tied: 'ALL TIED UP', protect: 'PROTECT THE LEAD' }
@@ -36,26 +39,16 @@ function gameLabel(d) {
   const r = ROUND[d.round]
   return `${d.season}${r ? ` · ${r}` : ` · Week ${d.week}`} · ${teamName(d.away)} at ${teamName(d.home)}`
 }
-const quarterOf = s => (s.per === 4 ? 'Q4' : s.per === 5 ? 'OT' : `${s.per - 4}OT`)
-
-// ── the field: a broadcast strip, team 0 going left to right ─────────────────────────────────────────────────
-function Field({ s, drive, flash }) {
-  const x = s.phase === "try" ? (s.scorer === 0 ? 98 : 2) : s.phase === "kick" ? (s.kicker === 0 ? 35 : 65) : s.pos === 0 ? 100 - s.yl : s.yl
-  const to = s.phase === 'play' || s.phase === 'try2' ? (s.pos === 0 ? Math.min(100, x + s.ytg) : Math.max(0, x - s.ytg)) : null
-  const goal = s.ytg >= s.yl
-  return (
-    <div className={`fd-field${flash ? ` is-${flash}` : ''}`} aria-hidden="true">
-      <div className="fd-ez fd-ez--l" style={{ background: teamColor(drive.me) }}><span>{teamName(drive.me).toUpperCase()}</span></div>
-      <div className="fd-grass">
-        {[10, 20, 30, 40, 50, 60, 70, 80, 90].map(y => <i key={y} className="fd-yd" style={{ left: `${y}%` }}><b>{y > 50 ? 100 - y : y}</b></i>)}
-        {to != null && !goal && <i className="fd-chain" style={{ left: `${to}%` }} />}
-        <i className="fd-los" style={{ left: `${x}%` }} />
-        <i className={`fd-ball${s.pos === 1 ? ' is-them' : ''}`} style={{ left: `${x}%` }} />
-      </div>
-      <div className="fd-ez fd-ez--r" style={{ background: teamColor(drive.opp) }}><span>{teamName(drive.opp).toUpperCase()}</span></div>
-    </div>
-  )
+// "MON NOV 30": the Daily's day, New York's
+const dayLabel = key => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(/,/g, '').toUpperCase()
+// the time to the next drive, ticking
+function Countdown() {
+  const [, tick] = useState(0)
+  useEffect(() => { const id = setInterval(() => tick(n => n + 1), 1000); return () => clearInterval(id) }, [])
+  const ms = msToReset(), h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), sec = Math.floor((ms % 60000) / 1000)
+  return <b className="fd-count">{h}:{String(m).padStart(2, '0')}:{String(sec).padStart(2, '0')}</b>
 }
+const quarterOf = s => (s.per === 4 ? 'Q4' : s.per === 5 ? 'OT' : `${s.per - 4}OT`)
 
 function Scoreboard({ s, drive }) {
   const tos = n => <span className="fd-tos">{[0, 1, 2].map(i => <i key={i} className={i < n ? 'is-on' : ''} />)}</span>
@@ -92,16 +85,16 @@ function GradeLine({ x }) {
 }
 
 // ── the dock: what team 0 calls ───────────────────────────────────────────────────────────────────────────────
-function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName }) {
+function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTarget, onPanel }) {
   const o = optionsOf(s)
   const [panel, setPanel] = useState('family')
   const [tempo, setTempo] = useState(null)
   const [oob, setOob] = useState(false)
   const [pa, setPa] = useState(false)
   const [roll, setRoll] = useState(false)
-  const [target, setTarget] = useState(null)
   const [defTo, setDefTo] = useState(false)
-  useEffect(() => { setPanel('family'); setTempo(null); setTarget(null); setPa(false); setRoll(false); setDefTo(false) }, [s.snaps, s.phase, s.pos])
+  useEffect(() => { setPanel('family'); setTempo(null); setTarget(null); setPa(false); setRoll(false); setDefTo(false) }, [s.snaps, s.phase, s.pos]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onPanel?.(panel) }, [panel]) // eslint-disable-line react-hooks/exhaustive-deps
   const hurryDefault = o.tempo?.length ? (s.score[0] <= s.score[1] ? 'hurry' : 'milk') : null
   const tmp = tempo ?? hurryDefault
   const go = dec => { sfx('tap'); haptic('light'); onCommit(dec) }
@@ -293,7 +286,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const [store, setStore] = useState(loadStore)
   const daily = useMemo(() => dailyDrive(today), [today])
   const [view, setView] = useState('menu')
-  const [run, setRun] = useState(null)          // { mode, drive, no, ovr, arch, q, wins }
+  const [run, setRun] = useState(null)          // { mode: 'daily', drive, no, ovr, arch, q }
   const sRef = useRef(null), rRef = useRef(null), runRef = useRef(null)
   const [, bump] = useState(0)
   const rerender = () => bump(n => n + 1)
@@ -308,6 +301,39 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const [flash, setFlash] = useState(null)
   const [pbpOpen, setPbpOpen] = useState(false)
   const skipRef = useRef(null)
+  // the field: the play being shown, the spot across the field, the pass call's target and its panel
+  const [play, setPlay] = useState(null)
+  const animDone = useRef(null)
+  const ballXRef = useRef(FIELD_W / 2)
+  const [target, setTarget] = useState(null)
+  const [panelUp, setPanelUp] = useState('family')
+  // the 22 lined up for a state (null: nobody set, a kickoff or the final whistle)
+  const formFor = (st, kind = 'normal', under = false) => {
+    const R = runRef.current
+    if (!st || !R || st.over || st.phase === 'kick') return null
+    let offTeam = st.pos, losY = st.pos === 0 ? 100 - st.yl : st.yl, k = kind
+    if (st.phase === 'try') { offTeam = st.scorer ?? st.pos; losY = offTeam === 0 ? 85 : 15; k = 'fg' }
+    const F = formation({ offTeam, losY, ballX: ballXRef.current, drive: R.drive, men, qbName, look: offTeam === 0 ? (st.look || 'light') : 'light', kind: k, under })
+    F.toGo = (st.phase === 'play' || st.phase === 'try2') && st.ytg < st.yl ? st.ytg : null
+    return F
+  }
+  // what the field plays for a snap: the snap itself (a run, a throw, a kick), from the lineup before it
+  const playKey = useRef(0)
+  const animOf = (s0, ev, dec) => {
+    let evs = ev
+    const xp = ev.find(e => e.ev === 'xp')
+    if (xp && !ev.some(e => e.ev === 'play' || e.ev === 'fg')) evs = [{ ev: 'fg', team: xp.team, good: xp.good }, ...ev]
+    const P = evs.find(e => e.ev === 'play' || e.ev === 'fg' || e.ev === 'punt')
+    if (!P) return null
+    const kind = P.ev === 'fg' ? 'fg' : P.ev === 'punt' ? 'punt' : 'normal'
+    const under = P.kind === 'spike' || P.kind === 'kneel' || P.call === 'qb_sneak'
+    const F = formFor(s0, kind, under)
+    if (!F) return null
+    const routeOf = Object.fromEntries(men.map(m => [m.id, m.route]))
+    const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf })
+    const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)
+    return { ...c, F, s0, key: ++playKey.current, celebrate: td }
+  }
   runRef.current = run
 
   // a game in progress survives a reload (the dice start fresh; everything on the board is as it was)
@@ -323,13 +349,11 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   // a build came back from the build page: that's the QB for the run
   useEffect(() => {
     if (!built) return
-    const job = built.job || { mode: 'daily' }
     const build = built.build || {}
     const ovr = calcOVR(build, TYPES) ?? 70
     const arch = getArchetype(ovr, build, TYPES)
     const q = qbMods(build)
-    const drive = job.mode === 'daily' ? daily.drive : survivorDrive(job.played || [], Date.now())
-    setRun({ mode: job.mode, drive, no: daily.no, ovr, arch, q, build, wins: job.wins || 0, played: [...(job.played || []), drive.id] })
+    setRun({ mode: 'daily', drive: daily.drive, no: daily.no, ovr, arch, q, build })
     setView('intro')
     onBuiltTaken?.()
   }, [built]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -362,18 +386,11 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const st = updateStore(st => {
       st.games++; if (won) st.wins++
       if (R.mode === 'daily' && R.scored) { st.daily = { key: today, score, result: s.result, final: s.score.slice(), id: R.drive.id }; pay = 'daily' }
-      if (R.mode === 'survivor') {
-        const wins = won ? R.wins + 1 : R.wins
-        st.surv.cur = won ? { wins, played: R.played } : null
-        if (!won) st.surv.runs++
-        st.surv.best = Math.max(st.surv.best || 0, wins)
-        pay = 'surv'
-      }
       st.bestScore = Math.max(st.bestScore || 0, score)
     })
     setStore(st)
-    const paid = pay === 'daily' ? payDaily(score, won) : pay === 'surv' ? paySurvivor(won, won ? R.wins + 1 : R.wins) : null
-    if (won) { if (R.mode === 'survivor') R.wins += 1; setTimeout(() => victory({ big: false }), 350) }
+    const paid = pay === 'daily' ? payDaily(score, won) : null
+    if (won) setTimeout(() => victory({ big: false }), 350)
     else { sfx('deny'); haptic('heavy') }
     setEnd({ won, tie: s.result === 'T', score, coach, worst, paid, final: s.score.slice(), decs: allDecs })
     setTimeout(() => { setView('end'); window.scrollTo({ top: 0, behavior: 'instant' }) }, 1200 * SPEED[speed])
@@ -391,13 +408,23 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const specs = specsFor(s0, dec)
     const stop = { stop: false }
     const grading = Promise.all(specs.map((sp, i) => evaluate(s0, sp.options, R.q, { seed: hashStr(`${R.drive.id}|${snapNo}|${i}`), signal: stop }).then(v => (v ? decisionOf(sp, v, ctx) : null))))
+    const posBefore = s0.pos
     const ev = applyDecision(s, dec, r, R.q)
     setupSnap(s, r)
-    // the snap: a beat on the field, skippable
+    // the snap: all 22 play out what the engine rolled; tap the field (or Space) to skip to the end of it
     setResult({ snapping: true })
+    const anim = animOf(s0, ev, dec)
+    if (anim) {
+      const done = new Promise(res => { animDone.current = res })
+      setPlay(anim)
+      await Promise.race([done, wait((anim.T + 4) * 1000)])
+      animDone.current = null
+      // the spot: the next snap goes off the hash nearest where he went down (a new possession, the middle)
+      ballXRef.current = s.pos === posBefore && s.phase === 'play' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2
+      await wait(650 * SPEED[speed])
+      setPlay(null)
+    } else await wait(300)
     rerender()
-    await Promise.race([wait(900 * SPEED[speed]), new Promise(res => { skipRef.current = res })])
-    skipRef.current = null
     const lines = eventLines(ev, { qb: qbName, rb: R.drive.rb, rec: R.drive.rec, me: R.drive.me, opp: R.drive.opp })
     const ban = banner(ev)
     const graded = (await grading).filter(Boolean)
@@ -426,7 +453,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return () => window.removeEventListener('keydown', k)
   }, [])
 
-  // leaving a game asks once; a Survivor run ends with it (a game walked out of is a game lost)
+  // leaving a game asks once (today's scored run, left half played, scores nothing)
   const [leaving, setLeaving] = useState(false)
   useEffect(() => { if (!leaving) return; const t = setTimeout(() => setLeaving(false), 2500); return () => clearTimeout(t) }, [leaving])
   const leave = () => {
@@ -434,17 +461,15 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     if (!leaving) { setLeaving(true); return }
     setLeaving(false)
     saveLive(null)
-    if (runRef.current?.mode === 'survivor') setStore(updateStore(st => { if (st.surv.cur || runRef.current.wins) { st.surv.runs++; st.surv.best = Math.max(st.surv.best || 0, runRef.current.wins) } st.surv.cur = null }))
     setView('menu')
   }
   const setSpd = v => { setSpeed(v); try { localStorage.setItem('bap_fd_speed', String(v)) } catch {} }
-  const toBuild = (mode, extra = {}) => { sfx('tap'); onBuild?.({ mode, ...extra }) }
+  const toBuild = () => { sfx('tap'); onBuild?.({ mode: 'daily' }) }
   const dailyDone = store.daily?.key === today
 
   // ── menu ──
   if (view === 'menu' || !run) {
     const d = daily.drive
-    const surv = store.surv
     return (
       <div className="fd fd--menu">
         <div className="fd-top">
@@ -452,8 +477,9 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <h1 className="fd-title">2 MINUTE DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
+        <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
         <section className="fd-today">
-          <div className="fd-eyebrow">TODAY'S DRIVE · NO. {daily.no}</div>
+          <div className="fd-eyebrow">TODAY'S DRIVE · THE SAME FOR EVERYONE</div>
           <div className="fd-today-kind">{KIND[d.kind]}</div>
           <div className="fd-today-big">{marginLine(d)} · {clockText(d.clock)} LEFT</div>
           <div className="fd-today-game">{gameLabel(d)}</div>
@@ -462,21 +488,15 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
             <span>Timeouts {d.toMine}–{d.toOpp} · the real call: {d.coach}</span>
           </div>
           {dailyDone
-            ? <div className="fd-today-done"><span>TODAY</span><b>{store.daily.score ?? '–'}</b><small>{store.daily.score == null ? 'Left before the final whistle' : `${store.daily.result === 'W' ? 'Won' : store.daily.result === 'T' ? 'Tied' : 'Lost'} ${store.daily.final?.join('–')}`} · next drive in {Math.ceil(msToReset() / 3600000)}h</small></div>
+            ? <div className="fd-today-done"><span>TODAY</span><b>{store.daily.score ?? '–'}</b><small>{store.daily.score == null ? 'Left before the final whistle' : `${store.daily.result === 'W' ? 'Won' : store.daily.result === 'T' ? 'Tied' : 'Lost'} ${store.daily.final?.join('–')}`} · the next drive in <Countdown /></small></div>
             : null}
-          <button className="fd-cta" onClick={() => toBuild('daily')}>{dailyDone ? 'PLAY IT AGAIN (NO SCORE)' : 'BUILD YOUR QB'}</button>
-        </section>
-        <section className="fd-surv">
-          <div className="fd-surv-l">
-            <div className="fd-eyebrow">SURVIVOR</div>
-            <div className="fd-surv-big">{surv.cur ? `${surv.cur.wins} IN A ROW` : 'HOW MANY IN A ROW?'}</div>
-            <small>Real fourth quarters back to back. One loss ends the run.{surv.best ? ` Best: ${surv.best}.` : ''}</small>
-          </div>
-          <button className="fd-cta fd-cta--2" onClick={() => toBuild('survivor', surv.cur ? { wins: surv.cur.wins, played: surv.cur.played } : {})}>{surv.cur ? 'NEXT GAME' : 'START A RUN'}</button>
+          <button className="fd-cta" onClick={toBuild}>{dailyDone ? "REPLAY TODAY'S DRIVE" : 'BUILD YOUR QB'}</button>
+          {dailyDone && <p className="fd-replay-note">A replay is practice: today's score stays {store.daily.score ?? 'as it is'}, and it pays nothing.</p>}
         </section>
         <section className="fd-how">
           <div className="fd-eyebrow">HOW IT PLAYS</div>
           <ol>
+            <li><b>One drive a day.</b> A real end of an NFL game, the same for everyone; a new one at midnight Eastern.</li>
             <li><b>Spin a QB.</b> Arm, accuracy, legs, pocket presence: the build decides sacks, scrambles, completions and picks.</li>
             <li><b>Call every snap.</b> Run, pass, RPO or a trick play, the tempo, the timeouts, the kicks, and the defense when they have it.</li>
             <li><b>Every call is graded</b> against the best one, from thousands of simulated finishes.</li>
@@ -503,7 +523,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--intro">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>BACK</button>
-          <h1 className="fd-title fd-title--sm">{run.mode === 'daily' ? `DRIVE NO. ${run.no}` : `SURVIVOR · GAME ${run.wins + 1}`}</h1>
+          <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className="fd-qb">
@@ -537,23 +557,21 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const realWon = d.realFinal[0] > d.realFinal[1], realTie = d.realFinal[0] === d.realFinal[1]
     const same = end.won === realWon && !end.tie && !realTie
     const vs = end.won && !realWon ? `BEAT ${d.coach.split(' ').slice(-1)[0].toUpperCase()}` : !end.won && realWon ? `${d.coach.split(' ').slice(-1)[0].toUpperCase()} DID BETTER` : same ? `SAME AS ${d.coach.split(' ').slice(-1)[0].toUpperCase()}` : 'A DIFFERENT ENDING'
-    const surv = run.mode === 'survivor'
     return (
       <div className="fd fd--end">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>MENU</button>
-          <h1 className="fd-title fd-title--sm">{surv ? `SURVIVOR · GAME ${end.won ? run.wins : run.wins + 1}` : `DRIVE NO. ${run.no}`}</h1>
+          <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className={`fd-final is-${end.won ? 'win' : end.tie ? 'tie' : 'loss'}`}>
           <div className="fd-final-head">{end.won ? `${teamName(d.me).toUpperCase()} WINS IT` : end.tie ? 'IT ENDS IN A TIE' : `${teamName(d.me).toUpperCase()} FALLS SHORT`}</div>
           <div className="fd-final-score"><span>{d.me}</span><b>{end.final[0]}</b><i>–</i><b>{end.final[1]}</b><span>{d.opp}</span></div>
-          {surv && <div className={`fd-final-run${end.won ? '' : ' is-over'}`}>{end.won ? `${run.wins} IN A ROW · STILL ALIVE` : `RUN OVER · ${run.wins} ${run.wins === 1 ? 'WIN' : 'WINS'} · BEST ${store.surv.best}`}</div>}
           <div className="fd-strip" aria-label="Every call's grade">{end.decs.map((x, i) => <i key={i} className={`is-${markOf(x.cost)}`} title={x.chosenLabel}>{GLYPH[markOf(x.cost)]}</i>)}</div>
         </section>
         <section className="fd-scorecard">
           <b className={`fd-score is-${end.score >= 70 ? "g" : end.score >= 40 ? "y" : "r"}`}>{end.score}</b>
-          <div><div className="fd-eyebrow">THE CALLS AND THE RESULT</div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{run.mode === 'daily' && !run.scored && <small>Practice: today's first run is the one that counts.</small>}</div>
+          <div><div className="fd-eyebrow">THE CALLS AND THE RESULT</div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{!run.scored && <small>A replay: today's score stays {store.daily?.score ?? 'as it was'}. Only the first run counts.</small>}</div>
         </section>
         <section className="fd-vs">
           <div className="fd-eyebrow">{qbName.toUpperCase()} VS {d.coach.toUpperCase()}</div>
@@ -580,11 +598,9 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <ol>{end.decs.map((x, i) => <li key={i} className={`is-${markOf(x.cost)}`}><span>{GLYPH[markOf(x.cost)]}</span><b>{clockText(x.t)}</b> {x.chosenLabel}{x.cost ? <small> · {x.bestLabel} +{(x.gap * 100).toFixed(1)}</small> : null}</li>)}</ol>
         </details>
         <div className="fd-endbtns">
-          {surv && end.won && <button className="fd-cta" onClick={() => toBuild('survivor', { wins: run.wins, played: run.played })}>NEXT GAME · NEW QB</button>}
-          {surv && end.won && <button className="fd-cta fd-cta--2" onClick={() => { const nd = survivorDrive(run.played, Date.now()); setRun(R => ({ ...R, drive: nd, played: [...R.played, nd.id] })); setView('intro') }}>NEXT GAME · SAME QB</button>}
-          {surv && !end.won && <button className="fd-cta" onClick={() => toBuild('survivor')}>NEW RUN</button>}
-          {!surv && <button className="fd-cta" onClick={() => toBuild('survivor', store.surv.cur ? { wins: store.surv.cur.wins, played: store.surv.cur.played } : {})}>PLAY SURVIVOR</button>}
-          <button className="fd-cta fd-cta--2" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
+          <div className="fd-tomorrow"><b>COME BACK TOMORROW FOR THE NEXT DRIVE</b><span>The next one in <Countdown /></span></div>
+          <button className="fd-cta" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
+          <button className="fd-cta fd-cta--2" onClick={toBuild}>REPLAY TODAY&apos;S DRIVE (PRACTICE)</button>
         </div>
       </div>
     )
@@ -594,20 +610,27 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const s = sRef.current
   if (!s) return null
   const R = result
+  const formNow = formFor(s)
+  // while a snap plays out, the board shows the game as it was at the snap
+  const shown = play?.s0 ?? s
   return (
     <div className="fd fd--game">
       <div className="fd-top">
-        <button className={`fd-topbtn${leaving ? ' is-warn' : ''}`} onClick={leave}>{leaving ? (run.mode === 'survivor' ? 'END THE RUN?' : 'LEAVE?') : 'LEAVE'}</button>
-        <h1 className="fd-title fd-title--sm">{run.mode === 'daily' ? `DRIVE NO. ${run.no}` : `SURVIVOR · GAME ${run.wins + 1}`}</h1>
+        <button className={`fd-topbtn${leaving ? ' is-warn' : ''}`} onClick={leave}>{leaving ? 'LEAVE?' : 'LEAVE'}</button>
+        <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
         <div className="fd-speed" role="radiogroup" aria-label="Speed">
           {[1, 2].map(v => <button key={v} role="radio" aria-checked={speed === v} className={speed === v ? 'is-on' : ''} onClick={() => setSpd(v)}>{v}×</button>)}
         </div>
       </div>
       <div className="fd-play">
         <div className="fd-main">
-          <Scoreboard s={s} drive={d} />
-          <div className="fd-sit">{s.over ? 'FINAL' : s.phase === 'kick' ? 'KICKOFF' : s.phase === 'try' ? 'THE TRY' : `${downText(s)} · ${spotText(s.yl, s.pos === 0 ? d.me : d.opp, s.pos === 0 ? d.opp : d.me)} · ${s.run ? 'clock running' : 'clock stopped'}`}</div>
-          <div onClick={() => skipRef.current?.()} role="presentation"><Field s={s} drive={d} flash={flash} /></div>
+          <Scoreboard s={shown} drive={d} />
+          <div className="fd-sit">{shown.over ? 'FINAL' : shown.phase === 'kick' ? 'KICKOFF' : shown.phase === 'try' ? 'THE TRY' : `${downText(shown)} · ${spotText(shown.yl, shown.pos === 0 ? d.me : d.opp, shown.pos === 0 ? d.opp : d.me)} · ${play ? 'the snap' : shown.run ? 'clock running' : 'clock stopped'}`}</div>
+          <div className="fd-fieldwrap">
+            <FieldView s={s} drive={d} form={play ? play.F : formNow} play={play} playKey={play?.key} speed={speed} skipRef={skipRef} onDone={() => animDone.current?.()}
+              preview={!play && panelUp === 'pass' && s.pos === 0 ? Object.fromEntries(men.map(m => [m.id, m.route])) : null} target={target} celebrate={!!play?.celebrate}
+              onTapMan={panelUp === 'pass' ? id => { sfx('tap'); if (target === id) setMen(ms => ms.map(m => (m.id === id ? { ...m, route: nextRoute(m) } : m))); else setTarget(id) } : null} />
+          </div>
           <div className={`fd-result${R?.snapping ? ' is-snap' : ''}`} aria-live="polite">
             {!R ? <p className="fd-result-idle">{teamName(d.me)} ball. {qbName} is under center.</p>
               : R.snapping ? <p className="fd-result-idle">Snap... <small>tap the field to skip</small></p>
@@ -620,7 +643,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
                   </>
                 )}
           </div>
-          {!s.over && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy} qbName={qbName} />}
+          {!s.over && !play && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy || !!play} qbName={qbName} target={target} setTarget={setTarget} onPanel={setPanelUp} />}
         </div>
         <aside className={`fd-pbp${pbpOpen ? ' is-open' : ''}`}>
           <button className="fd-pbp-head" onClick={() => setPbpOpen(v => !v)} aria-expanded={pbpOpen}>

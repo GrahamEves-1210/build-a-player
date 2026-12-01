@@ -232,7 +232,7 @@ function rollPass(cls, loc, s, def, q, r, oob, opt = {}) {
   let scrP = D.scr * DEF_TILT.scr[def] * CLS_SCR[cls] * q.scr * (opt.roll ? 1.6 : 1)
   const u = r()
   if (u < sackP) {
-    let y = Math.round(fromQ(D.sackY, r()))
+    let y = Math.max(-16, Math.round(fromQ(D.sackY, r())))
     const fum = r() < D.sackFum * q.fum
     return { kind: 'sack', y, fum, dur: between(r, 4.5, 7), oob: false }
   }

@@ -24,7 +24,7 @@ function parseLine(s) {
 const PLAYERS = new Map()
 {
   const lines = readFileSync(`${D}/players.csv`, 'utf8').split('\n'); const h = parseLine(lines[0]); const ix = Object.fromEntries(h.map((k, i) => [k, i]))
-  for (const l of lines.slice(1)) { if (!l) continue; const r = parseLine(l); PLAYERS.set(r[ix.gsis_id], { pos: r[ix.position], name: r[ix.display_name] }) }
+  for (const l of lines.slice(1)) { if (!l) continue; const r = parseLine(l); PLAYERS.set(r[ix.gsis_id], { pos: r[ix.position], name: r[ix.display_name], num: r[ix.jersey_number] || '' }) }
 }
 const num = v => (v === '' || v === 'NA' ? null : +v)
 const quant = (arr, k = 24) => { if (!arr.length) return []; const a = arr.slice().sort((x, y) => x - y); return Array.from({ length: k + 1 }, (_, i) => a[Math.min(a.length - 1, Math.round(i / k * (a.length - 1)))]) }
@@ -68,6 +68,30 @@ function doGame(rows, ix, y) {
     const t = get(r, 'posteam'); const id = get(r, 'receiver_player_id'); const rid = get(r, 'rusher_player_id')
     if (id && id !== 'NA') { const o = bump(bump(tgt, t, () => ({})), id, () => ({ n: 0, ru: 0, name: get(r, 'receiver_player_name') })); o.n++ }
     if (rid && rid !== 'NA') { const o = bump(bump(tgt, t, () => ({})), rid, () => ({ n: 0, ru: 0, name: get(r, 'rusher_player_name') })); o.ru++ }
+  }
+  // the defense that played: everyone the stat crew credited, by team
+  const dfn = {}, pas = {}
+  const DCOLS = ['solo_tackle_1_player_id', 'solo_tackle_2_player_id', 'assist_tackle_1_player_id', 'assist_tackle_2_player_id', 'pass_defense_1_player_id', 'sack_player_id', 'half_sack_1_player_id', 'qb_hit_1_player_id', 'interception_player_id', 'tackle_for_loss_1_player_id']
+  for (const r of plays) {
+    const dt = get(r, 'defteam'), pt = get(r, 'posteam')
+    for (const c of DCOLS) { const id = ix[c] != null ? r[ix[c]] : null; if (id && id !== 'NA') { const o = bump(bump(dfn, dt, () => ({})), id, () => ({ n: 0 })); o.n++ } }
+    const qid = get(r, 'passer_player_id'); if (qid && qid !== 'NA') { const o = bump(bump(pas, pt, () => ({})), qid, () => ({ n: 0 })); o.n++ }
+  }
+  const kitOf = team => {
+    const P = id => PLAYERS.get(id) || { pos: '', name: '', num: '' }
+    const nm = id => short(P(id).name.replace(/^(\S)\S*\s+/, '$1.'))
+    const qbId = Object.entries(pas[team] || {}).sort((a, b) => b[1].n - a[1].n)[0]?.[0]
+    const off = Object.entries(tgt[team] || {}).map(([id, o]) => ({ id, ...o, pos: P(id).pos }))
+    const rbId = off.filter(p => p.pos === 'RB' || p.pos === 'FB').sort((a, b) => (b.ru + b.n) - (a.ru + a.n))[0]?.id
+    const recs = off.filter(p => ['WR', 'TE'].includes(p.pos)).sort((a, b) => b.n - a.n).slice(0, 4).map(p => [nm(p.id), p.pos, P(p.id).num])
+    const ds = Object.entries(dfn[team] || {}).map(([id, o]) => ({ id, n: o.n, pos: P(id).pos })).sort((a, b) => b.n - a.n)
+    const grp = { dl: ['DE', 'DT', 'NT', 'DL'], lb: ['OLB', 'ILB', 'MLB', 'LB'], cb: ['CB', 'DB'], s: ['SS', 'FS', 'S', 'SAF'] }
+    const want = { dl: 4, lb: 3, cb: 3, s: 2 }, def = []
+    for (const g of ['dl', 'lb', 'cb', 's']) {
+      const got = ds.filter(d => grp[g].includes(d.pos)).slice(0, want[g])
+      for (let i = 0; i < want[g]; i++) def.push(got[i] ? [nm(got[i].id), g, P(got[i].id).num] : null)
+    }
+    return { qb: qbId ? [nm(qbId), P(qbId).num] : null, rb: rbId ? [nm(rbId), P(rbId).num] : null, rec: recs, def }
   }
   const qbs = new Set(plays.map(r => get(r, 'passer_player_id')).filter(x => x && x !== 'NA' && PLAYERS.get(x)?.pos === 'QB'))
   for (let i = 0; i < plays.length; i++) {
@@ -192,6 +216,7 @@ function doGame(rows, ix, y) {
       result: get(r, 'fixed_drive_result'), final: [N(r, 'home_score'), N(r, 'away_score')], spread: N(r, 'spread_line'), roof: get(r, 'roof'),
       firstCall, qb: passer || null, rb: rb ? short(rb.name) : null, rec: rec.map(p => [short(p.name), p.pos]),
       div: get(r, 'div_game') === '1',
+      kit: [kitOf(pos), kitOf(get(r, 'defteam'))],
     })
   }
 }

@@ -1,7 +1,7 @@
 # Final Drive: notes on the reference game
 
 Study of 2mindrills.com ("Two-Minute Drill"), played in headless Chrome at 390x844 and 1280x800 on 2026-11-30
-(Daily No. 50, Carolina at Tampa Bay, and Survivor runs), plus a read of its public `game.json`, `engine_data.json`
+(Daily No. 50, Carolina at Tampa Bay, and their Survivor), plus a read of its public `game.json`, `engine_data.json`
 and `engine.js` for the rule constants. Only the mechanics are matched in our mode; name, look, wording and layout
 are our own.
 
@@ -92,7 +92,7 @@ are our own.
 - Blitz ("send extra rushers"), Load the box ("stop the run"), Play it soft ("drop seven into coverage"); also a
   timeout for the defense. The opponent's offense is a real-tendency play-caller.
 
-## Survivor
+## Survivor (theirs; ours is Daily only, owner 11-30)
 - Random real fourth quarters back to back ("Win to stay alive"); one loss ends the run; the count of wins is the
   score, with your best kept. A spot isn't repeated until the pool runs out. (Their Pro version sells an extra life.)
 
@@ -122,3 +122,24 @@ are our own.
 ## Not done
 - No leaderboard yet: lib/boards.js reads Supabase tables, so a Final Drive board needs a results table (owner-run
   SQL) and a submit path. The day's rank among players needs the same table. Scores are kept on the device for now.
+
+## Their play view (frame captures in ~/Desktop/BAP-Design-Audit/2md-reference/, m-* phone, d-* computer)
+- Top-down, vertical, the whole width of the field, the offense going up the screen; about 45 yards in view (the
+  length is stretched against the width so the men have room). Yard lines every 5, numbers on both sides, hashes.
+- All 22 as round tokens with the number, a pointed rim showing the way each man faces; names under the offense,
+  over the defense, none on the linemen. Blue line of scrimmage, yellow line to gain.
+- Before the snap: the real formation (5 OL, TE on the line, QB in the gun or under center, RB beside him, receivers
+  split, the defense aligned to the look: four down, backers, corners on the wideouts, safeties deep). On a pass
+  call the routes are drawn from each man, the target's highlighted; tap a man to throw to him, again for his route.
+- The snap (~3-5 s at 1x): the line engages, routes run, coverage turns and runs with them, the throw arcs to the
+  catch point, the catch or the breakup, the runner after the catch, pursuit from everyone, the tackle, a word by the
+  spot ("TACKLED"). The camera follows the ball. Names come off during the play. Tap or Space skips.
+
+## Ours (FieldView.jsx + lib/finalDrive/sim22.js)
+- The same view and information in our look: team-colour tokens with our numbers and names from that day's rosters
+  (nflverse), the build's QB under the player's name with the accent ring, our field paint.
+- The play is choreographed from the engine's event, never the other way: the carrier is scripted to the yardage
+  spot, the tackler picked as the defender who can get there first and steered to arrive on time, the ball held or
+  in flight between two spots, everyone else on human speeds with acceleration and no overlapping.
+  `node scripts/final-drive/sim22-check.mjs` checks spots, speeds, tackles and 22-man formations over thousands of snaps.
+- Daily only (owner 11-30): no Survivor.
