@@ -613,3 +613,7 @@ html:is(.is-app, .app-look) .simp-page .plf-game:has(> .sv2-next) { min-height: 
 html:is(.is-app, .app-look) .simp-page .plf-game:has(> .sv2-next) .plf-bw-inner { min-height: 0 !important; padding: 18px 0 6px !important; }
 html:is(.is-app, .app-look) .simp-page .plf-game { margin-left: 0 !important; margin-right: 0 !important; }
 html:is(.is-app, .app-look) .simp-page .sv2-result { margin-top: 8px; }
+/* College Basketball's skip bar: a plain key like every other sport's Skip, not a red alarm */
+html:is(.is-app, .app-look) .simp-page .cbbs-skip { background: var(--bap-fill-hi) !important; color: var(--bap-text-1) !important; font-family: var(--bap-label) !important; }
+/* the last two under the floor in a season (the week strip's number, the rewards note) */
+html:is(.is-app, .app-look) .simp-page :is(.ag-week-n, .ag-rewards-note, .ag-rewards-note *) { font-size: 13px !important; }
