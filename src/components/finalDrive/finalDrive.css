@@ -291,3 +291,30 @@
 .fd .fd-final.is-win .fd-final-head { box-shadow: inset 6px 0 0 var(--fd-g); } .fd .fd-final.is-loss .fd-final-head { box-shadow: inset 6px 0 0 var(--fd-r); }
 .fd .fd-final-score { justify-content: flex-start; padding: 10px 16px 4px; }
 .fd .fd-final .fd-strip { justify-content: flex-start; padding: 0 16px 14px; }
+
+/* ── owner 12-01: "keep the field, move the controls below it, mix up the controls": the call deck under the field ──
+   a computer: the field the full width on top, under it the result on the left and the call on the right; the
+   receivers a row of cards (position, name, his catch chance big, his route as the card's foot), not a list */
+@media (min-width: 1000px) {
+  .fd--game .fd-main { flex-direction: column; gap: 12px; align-items: stretch; }
+  .fd--game .fd-left { width: 100%; }
+  .fd--game .fd-canvas { height: clamp(380px, calc(100vh - 430px), 560px); }
+  .fd--game .fd-side { flex: none; width: 100%; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 12px; }
+  .fd--game .fd-side > .fd-dock { grid-column: 2; grid-row: 1 / span 2; }
+}
+/* the receivers as cards (every size): side by side, a phone scrolls them sideways */
+.fd--game .fd-men { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr); gap: 8px; background: none; box-shadow: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
+.fd--game .fd-men::-webkit-scrollbar { display: none; }
+.fd--game .fd-man { grid-template-columns: 1fr; grid-template-rows: 1fr auto; border: 0; border-radius: 4px; background: var(--fd-s2); box-shadow: inset 0 0 0 1px var(--fd-rule); overflow: hidden; }
+.fd--game .fd-man:first-child { border-top: 0; }
+.fd--game .fd-man.is-on { box-shadow: inset 0 0 0 2px var(--fd-acc); }
+.fd--game .fd-man-main { grid-template-columns: 1fr auto; grid-template-rows: auto auto; padding: 10px 10px 8px; row-gap: 2px; }
+.fd--game .fd-man-pos { grid-row: 1; grid-column: 2; width: auto; height: auto; padding: 1px 6px; border-radius: 3px; font-size: 13px; }
+.fd--game .fd-man-name { grid-row: 1; grid-column: 1; font-size: 17px; }
+.fd--game .fd-man-odds { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; }
+.fd--game .fd-route { margin: 0; width: 100%; min-width: 0; height: 34px; border-radius: 0; box-shadow: inset 0 1px 0 var(--fd-rule); background: var(--fd-s3); }
+.fd--game .fd-man.is-on .fd-route { background: var(--fd-acc); color: var(--fd-on-acc) !important; box-shadow: none; }
+/* the play families: a tab strip across the deck, not four boxes */
+.fd--game .fd-keys--4 { grid-template-columns: repeat(4, 1fr) !important; gap: 0; border: 1px solid var(--fd-rule); border-radius: 4px; overflow: hidden; }
+.fd--game .fd-keys--4 > .fd-key { border-radius: 0 !important; box-shadow: inset -1px 0 0 var(--fd-rule) !important; min-height: 64px; }
+.fd--game .fd-keys--4 > .fd-key:last-child { box-shadow: none !important; }
