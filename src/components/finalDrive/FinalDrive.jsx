@@ -19,7 +19,9 @@ import { dailyDrive } from '../../lib/finalDrive/drives'
 import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
 import FieldView from './FieldView'
+import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
+import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
@@ -31,10 +33,6 @@ const LIVE = 'bap_fd_live'
 const loadLive = () => { try { return JSON.parse(localStorage.getItem(LIVE)) } catch { return null } }
 const saveLive = v => { try { if (v) localStorage.setItem(LIVE, JSON.stringify(v)); else localStorage.removeItem(LIVE) } catch {} }
 
-function marginLine(d) {
-  const m = d.myScore - d.oppScore
-  return m < 0 ? `DOWN ${-m}` : m > 0 ? `UP ${m}` : 'TIED'
-}
 function gameLabel(d) {
   const r = ROUND[d.round]
   return `${d.season}${r ? ` · ${r}` : ` · Week ${d.week}`} · ${teamName(d.away)} at ${teamName(d.home)}`
@@ -47,6 +45,14 @@ function Countdown() {
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 1000); return () => clearInterval(id) }, [])
   const ms = msToReset(), h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), sec = Math.floor((ms % 60000) / 1000)
   return <b className="fd-count">{h}:{String(m).padStart(2, '0')}:{String(sec).padStart(2, '0')}</b>
+}
+// days in a row with a scored drive, up to today (yesterday still counts until today's is played)
+const streakOf = st => {
+  const days = st.days || {}
+  let n = 0, k = dayKey()
+  if (days[k] == null) k = dayKey(-1)
+  for (let i = 0; i < 400 && days[k] != null; i++) { n++; k = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) - 86400000).toISOString().slice(0, 10) }
+  return n
 }
 const quarterOf = s => (s.per === 4 ? 'Q4' : s.per === 5 ? 'OT' : `${s.per - 4}OT`)
 
@@ -310,7 +316,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   // the 22 lined up for a state (null: nobody set, a kickoff or the final whistle)
   const formFor = (st, kind = 'normal', under = false) => {
     const R = runRef.current
-    if (!st || !R || st.over || st.phase === 'kick') return null
+    if (!st || !R || st.over) return null
+    if (st.phase === 'kick') return kickFormation({ k: st.kicker, drive: R.drive, safety: !!st.safetyKick })
     let offTeam = st.pos, losY = st.pos === 0 ? 100 - st.yl : st.yl, k = kind
     if (st.phase === 'try') { offTeam = st.scorer ?? st.pos; losY = offTeam === 0 ? 85 : 15; k = 'fg' }
     const F = formation({ offTeam, losY, ballX: ballXRef.current, drive: R.drive, men, qbName, look: offTeam === 0 ? (st.look || 'light') : 'light', kind: k, under })
@@ -333,6 +340,21 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf })
     const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)
     return { ...c, F, s0, key: ++playKey.current, celebrate: td }
+  }
+  // everything the field plays for one decision: the snap, then the kickoff that follows a score (or the kick itself)
+  const animsOf = (s0, ev, dec, sAfter) => {
+    const out = []
+    const main = animOf(s0, ev, dec)
+    if (main) out.push(main)
+    const ke = ev.find(e => e.ev === 'kickoff' || e.ev === 'onside')
+    if (ke) {
+      const F = kickFormation({ k: ke.team, drive: runRef.current.drive, safety: !!ke.safety, onside: ke.ev === 'onside' })
+      const c = kickChoreograph(F, ke, { seed: hashStr(`${runRef.current.drive.id}|k|${s0.snaps}|${s0.t}`) })
+      // (the board during the kick: the score after whatever came before it)
+      const sb = { ...clone(sAfter), phase: 'kick', over: false }
+      out.push({ ...c, F, s0: sb, key: ++playKey.current, celebrate: c.td && ke.team === 1, kickoff: true })
+    }
+    return out
   }
   runRef.current = run
 
@@ -385,7 +407,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     let pay = null
     const st = updateStore(st => {
       st.games++; if (won) st.wins++
-      if (R.mode === 'daily' && R.scored) { st.daily = { key: today, score, result: s.result, final: s.score.slice(), id: R.drive.id }; pay = 'daily' }
+      if (R.mode === 'daily' && R.scored) { st.daily = { key: today, score, result: s.result, final: s.score.slice(), id: R.drive.id }; st.days = { ...(st.days || {}), [today]: score }; pay = 'daily' }
       st.bestScore = Math.max(st.bestScore || 0, score)
     })
     setStore(st)
@@ -413,17 +435,19 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     setupSnap(s, r)
     // the snap: all 22 play out what the engine rolled; tap the field (or Space) to skip to the end of it
     setResult({ snapping: true })
-    const anim = animOf(s0, ev, dec)
-    if (anim) {
+    const anims = animsOf(s0, ev, dec, s)
+    for (const anim of anims) {
       const done = new Promise(res => { animDone.current = res })
       setPlay(anim)
       await Promise.race([done, wait((anim.T + 4) * 1000)])
       animDone.current = null
-      // the spot: the next snap goes off the hash nearest where he went down (a new possession, the middle)
-      ballXRef.current = s.pos === posBefore && s.phase === 'play' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2
+      // the spot: the next snap goes off the hash nearest where he went down (a new possession or a kickoff, the middle)
+      ballXRef.current = anim.kickoff ? (anim.tag === 'TACKLED' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2) : s.pos === posBefore && s.phase === 'play' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2
       await wait(650 * SPEED[speed])
       setPlay(null)
-    } else await wait(300)
+      if (anims.length > 1) await wait(120)
+    }
+    if (!anims.length) await wait(300)
     rerender()
     const lines = eventLines(ev, { qb: qbName, rb: R.drive.rb, rec: R.drive.rec, me: R.drive.me, opp: R.drive.opp })
     const ban = banner(ev)
@@ -467,9 +491,10 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const toBuild = () => { sfx('tap'); onBuild?.({ mode: 'daily' }) }
   const dailyDone = store.daily?.key === today
 
-  // ── menu ──
+  // ── menu: today's drive as the picture, one key ──
   if (view === 'menu' || !run) {
     const d = daily.drive
+    const done = dailyDone && store.daily.score != null
     return (
       <div className="fd fd--menu">
         <div className="fd-top">
@@ -478,47 +503,30 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
-        <section className="fd-today">
-          <div className="fd-eyebrow">TODAY'S DRIVE · THE SAME FOR EVERYONE</div>
-          <div className="fd-today-kind">{KIND[d.kind]}</div>
-          <div className="fd-today-big">{marginLine(d)} · {clockText(d.clock)} LEFT</div>
-          <div className="fd-today-game">{gameLabel(d)}</div>
-          <div className="fd-today-spot">
-            <span><b>{teamName(d.me)}</b> ball, 1st &amp; 10 at the {spotText(d.yl, d.me, d.opp)}</span>
-            <span>Timeouts {d.toMine}–{d.toOpp} · the real call: {d.coach}</span>
-          </div>
-          {dailyDone
-            ? <div className="fd-today-done"><span>TODAY</span><b>{store.daily.score ?? '–'}</b><small>{store.daily.score == null ? 'Left before the final whistle' : `${store.daily.result === 'W' ? 'Won' : store.daily.result === 'T' ? 'Tied' : 'Lost'} ${store.daily.final?.join('–')}`} · the next drive in <Countdown /></small></div>
-            : null}
-          <button className="fd-cta" onClick={toBuild}>{dailyDone ? "REPLAY TODAY'S DRIVE" : 'BUILD YOUR QB'}</button>
-          {dailyDone && <p className="fd-replay-note">A replay is practice: today's score stays {store.daily.score ?? 'as it is'}, and it pays nothing.</p>}
-        </section>
-        <section className="fd-how">
-          <div className="fd-eyebrow">HOW IT PLAYS</div>
-          <ol>
-            <li><b>One drive a day.</b> A real end of an NFL game, the same for everyone; a new one at midnight Eastern.</li>
-            <li><b>Spin a QB.</b> Arm, accuracy, legs, pocket presence: the build decides sacks, scrambles, completions and picks.</li>
-            <li><b>Call every snap.</b> Run, pass, RPO or a trick play, the tempo, the timeouts, the kicks, and the defense when they have it.</li>
-            <li><b>Every call is graded</b> against the best one, from thousands of simulated finishes.</li>
-          </ol>
-        </section>
-        <p className="fd-fine">Drives from nflverse play-by-play. Fan-made; not affiliated with the NFL or its teams.</p>
+        <DriveHero d={d} kind={KIND[d.kind]}>
+          {done && (
+            <div className="fdh-done">
+              <b className={`fd-score is-${store.daily.score >= 70 ? 'g' : store.daily.score >= 40 ? 'y' : 'r'}`}>{store.daily.score}</b>
+              <span><small>TODAY</small><em>{store.daily.result === 'W' ? 'WON' : store.daily.result === 'T' ? 'TIED' : 'LOST'} {store.daily.final?.join('–')}</em></span>
+              <span><small>NEXT DRIVE</small><Countdown /></span>
+            </div>
+          )}
+          {!dailyDone
+            ? <button className="fd-cta fdh-play" onClick={toBuild}>PLAY TODAY&apos;S DRIVE</button>
+            : <button className="fd-cta fd-cta--2" onClick={toBuild}>REPLAY · PRACTICE</button>}
+        </DriveHero>
+        <Stats streak={streakOf(store)} best={store.bestScore} played={store.games} />
+        <Steps />
       </div>
     )
   }
 
   const d = run.drive
-  // ── intro: the build and the spot ──
+  // ── intro: the build, as bars, and the drive ──
   if (view === 'intro') {
     // what the build does to the snaps against a league-average QB (the engine's own multipliers): [label, change, more is good]
     const Q = run.q
-    const eff = [
-      ['Completions', Q.comp - 1, true],
-      ['Sacks', Q.sack - 1, false],
-      ['Picks', Q.int - 1, false],
-      ['Scrambles', Q.scr - 1, true],
-      ['Deep ball', Q.deep - 1, true],
-    ]
+    const eff = [['Completions', Q.comp - 1, true], ['Sacks', Q.sack - 1, false], ['Picks', Q.int - 1, false], ['Scrambles', Q.scr - 1, true], ['Deep ball', Q.deep - 1, true]]
     return (
       <div className="fd fd--intro">
         <div className="fd-top">
@@ -534,20 +542,10 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
             <div className="fd-qb-arch">{run.arch}</div>
           </div>
         </section>
-        <div className="fd-effects">
-          {eff.map(([k, v, up]) => {
-            const shown = Math.round(Math.abs(v) * 100)
-            const good = up ? v >= 0 : v <= 0
-            return <div key={k} className={`fd-eff ${shown < 2 ? 'is-flat' : good ? 'is-up' : 'is-down'}`}><span>{k}</span><b>{shown < 2 ? 'AVERAGE' : `${v >= 0 ? "+" : "−"}${shown}%`}</b></div>
-          })}
-        </div>
-        <section className="fd-spot">
-          <div className="fd-eyebrow">{gameLabel(d)}</div>
-          <div className="fd-spot-big">{teamName(d.me).toUpperCase()} {d.myScore} · {teamName(d.opp).toUpperCase()} {d.oppScore}</div>
-          <div className="fd-spot-line">{clockText(d.clock)} left in the fourth · 1st &amp; 10 at the {spotText(d.yl, d.me, d.opp)} · timeouts {d.toMine}–{d.toOpp}</div>
-          <div className="fd-spot-line">{qbName} is calling it for {teamName(d.me)}. In the real game it was {d.coach}.</div>
-        </section>
-        <button className="fd-cta" onClick={start}>TAKE THE FIELD</button>
+        <EffectBars eff={eff} />
+        <DriveHero d={d} kind={KIND[d.kind]}>
+          <button className="fd-cta fdh-play" onClick={start}>TAKE THE FIELD</button>
+        </DriveHero>
       </div>
     )
   }
@@ -632,7 +630,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
               onTapMan={panelUp === 'pass' ? id => { sfx('tap'); if (target === id) setMen(ms => ms.map(m => (m.id === id ? { ...m, route: nextRoute(m) } : m))); else setTarget(id) } : null} />
           </div>
           <div className={`fd-result${R?.snapping ? ' is-snap' : ''}`} aria-live="polite">
-            {!R ? <p className="fd-result-idle">{teamName(d.me)} ball. {qbName} is under center.</p>
+            {!R ? <p className="fd-result-idle">{s.phase === 'kick' ? `${teamName(s.kicker === 0 ? d.me : d.opp)} kicks off.` : `${teamName(d.me)} ball. ${qbName} is under center.`}</p>
               : R.snapping ? <p className="fd-result-idle">Snap... <small>tap the field to skip</small></p>
                 : (
                   <>

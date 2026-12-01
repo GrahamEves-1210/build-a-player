@@ -219,7 +219,7 @@ function rollRun(cls, s, def, q, r, oob, side) {
     y = r() < conv ? Math.max(Math.ceil(Math.min(s.ytg, 2)), Math.round(fromQ(T.y, 0.55 + 0.45 * r()))) : Math.round(between(r, -1, 0.9))
   }
   y = Math.round(y)
-  let isOob = r() < (oob && (cls === 'outside' || cls === 'qb') ? 0.62 : oob ? 0.12 : T.oob)
+  let isOob = cls !== 'sneak' && r() < (oob && (cls === 'outside' || cls === 'qb') ? 0.62 : oob ? 0.12 : T.oob)   // (a sneak goes into the pile, never to the sideline)
   if (oob && isOob && y > 4) y = Math.round(y * 0.85)
   const fum = r() < T.fum * (cls === 'qb' || cls === 'sneak' ? q.fum : 1)
   return { kind: 'run', y, oob: isOob, fum, dur: between(r, 4, 6.5) + (y > 15 ? 2 : 0), cls }
@@ -599,7 +599,7 @@ function kick(s, choice, r, ev) {
     yl = clip(Math.round(100 - between(r, 22, 38) - (u > 0.97 ? between(r, 15, 35) : 0)), 40, 92); secs = between(r, 4, 7)
   }
   s.t = Math.max(0, s.t - (s.t > 0 ? secs : 0))
-  ev && ev.push({ ev: 'kickoff', team: k, yl })
+  ev && ev.push({ ev: 'kickoff', team: k, yl, safety: !!s.safetyKick })
   s.pos = recv; s.yl = yl; s.down = 1; s.ytg = 10; s.phase = 'play'; s.run = false; s.safetyKick = false
   if (s.t <= 0) { s.t = 0; periodOver(s, ev) }
   return s
