@@ -38,7 +38,7 @@ function run(s, dec, q0, seeds, post) {
 }
 const seedsOf = (base, from, n) => Array.from({ length: n }, (_, i) => ((base + (from + i) * 7919) ^ 0x5bd1e995) >>> 0)
 // two passes: every option on a few hundred games, the best four again on more; yields to the page between options
-export async function evaluate(s, options, q0, { seed = 1, n1 = 180, n2 = 700, yieldEvery = 1, signal } = {}) {
+export async function evaluate(s, options, q0, { seed = 1, n1 = 300, n2 = 1500, yieldEvery = 1, signal } = {}) {
   const post = needs(s) === 'offense' && s.look ? defPosterior(s, s.look) : null
   const out = {}
   const first = seedsOf(seed, 0, n1)
@@ -160,7 +160,7 @@ export function decisionOf(spec, vals, ctx) {
 }
 
 // ── the day's score: how many NFL play-callers the calls and the result beat ─────────────────────────────────
-const RESULT_W = 0.12
+const RESULT_W = 0.2
 export function percentile(decs, startWp, won, seed = 7) {
   const r = rngOf(seed)
   const my = RESULT_W * (won ? 1 : 0) - decs.reduce((a, x) => a + x.cost, 0)

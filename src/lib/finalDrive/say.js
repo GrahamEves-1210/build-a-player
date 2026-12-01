@@ -32,8 +32,8 @@ export function playLine(e, ctx, k = 0) {
   const target = off ? (e.to || pickOne(ctx.rec.map(r => r.name), k)) : null
   const c = CALL[e.call]
   const td = e.td ? ' Touchdown.' : ''
-  const first = e.first && !e.td ? ', first down' : ''
-  const oob = e.oob ? ' and gets out of bounds' : ''
+  const first = e.first && !e.td ? ' and a first down' : ''
+  const oob = e.oob && !e.td ? ', out of bounds' : ''
   if (e.kind === 'spike') return `${off ? ctx.qb : T} spikes it to stop the clock.`
   if (e.kind === 'kneel') return `${off ? ctx.qb : T} takes a knee.`
   if (e.kind === 'sack') return `${qb} is sacked for a loss of ${Math.abs(e.y || 0)}${e.fumble ? '. The ball is out, and the defense has it' : ''}.${e.safety ? ' Safety.' : ''}`

@@ -189,7 +189,7 @@ export function memoLine(s) {
 
 // ── one snap ─────────────────────────────────────────────────────────────────────────────────────────────────
 const DEF_TILT = {
-  run: { blitz: [0.18, 1.5], load: [0.06, -1.6], soft: [0.03, 1.1] },          // [extra tackle-for-loss chance, yards shift]
+  run: { blitz: [0.18, 1.5], load: [0.06, -1.6], soft: [0.03, 0.7] },          // [extra tackle-for-loss chance, yards shift]
   comp: {
     quick: { blitz: -0.04, load: 0.03, soft: 0.04 }, screen: { blitz: 0.05, load: 0.01, soft: -0.03 }, mid: { blitz: 0.02, load: 0.02, soft: -0.04 },
     deep: { blitz: 0.08, load: 0.05, soft: -0.11 }, hail: { blitz: 0.02, load: 0.02, soft: -0.02 },
@@ -199,7 +199,7 @@ const DEF_TILT = {
   scr: { blitz: 0.85, load: 1.0, soft: 1.45 },
   int: { blitz: 1.0, load: 0.9, soft: 1.35 },
 }
-const CLS_SACK = { quick: 0.5, screen: 0.35, mid: 1.05, deep: 1.55, hail: 1.3 }
+const CLS_SACK = { quick: 0.5, screen: 0.35, mid: 1.15, deep: 1.55, hail: 1.3 }
 const CLS_SCR = { quick: 0.45, screen: 0.3, mid: 1.1, deep: 1.25, hail: 1.4 }
 
 // a run of a class (outside, tackle, inside, middle, qb, sneak)
@@ -209,7 +209,7 @@ function rollRun(cls, s, def, q, r, oob, side) {
   const [tfl, shift] = DEF_TILT.run[def]
   if (r() < tfl) y = -Math.round(between(r, 1, 4))
   else y += shift
-  if (side === 'strong' && def !== 'load') y += 0.4
+  if (side === 'strong' && def !== 'load' && cls !== 'outside') y += 0.25
   if (side === 'weak' && def === 'load') y += 0.6
   if (cls === 'qb') y = y * q.qbRun + (q === AVG_QB ? 0 : 0.6 * q.raw.legs)
   if (cls === 'sneak') {
@@ -226,7 +226,7 @@ function rollRun(cls, s, def, q, r, oob, side) {
 // a dropback: sack, scramble, throw (complete / incomplete / picked)
 function rollPass(cls, loc, s, def, q, r, oob, opt = {}) {
   const D = CALIB.drop
-  let sackP = D.sack * DEF_TILT.sack[def] * CLS_SACK[cls] * q.sack * (opt.roll ? 0.62 : 1) * (opt.pa ? 1.2 : 1) * (opt.sack ?? 1)
+  let sackP = D.sack * DEF_TILT.sack[def] * CLS_SACK[cls] * q.sack * (opt.roll ? 0.75 : 1) * (opt.pa ? 1.2 : 1) * (opt.sack ?? 1)
   let scrP = D.scr * DEF_TILT.scr[def] * CLS_SCR[cls] * q.scr * (opt.roll ? 1.6 : 1)
   const u = r()
   if (u < sackP) {
@@ -252,7 +252,7 @@ function rollPass(cls, loc, s, def, q, r, oob, opt = {}) {
   const L = loc === 'side' ? (r() < 0.5 ? 'left' : 'right') : loc
   const T = CALIB.pass[`${cls}:${L}`] || CALIB.pass[`${cls}:right`]
   const deepish = cls === 'deep'
-  let comp = (T.comp + DEF_TILT.comp[cls][def] + (opt.pa ? (def === 'load' ? 0.05 : def === 'soft' ? -0.04 : 0.01) : 0) + (opt.roll ? 0.03 : 0) + (opt.comp ?? 0)) * q.comp * (deepish ? q.deep : 1)
+  let comp = (T.comp + DEF_TILT.comp[cls][def] + (opt.pa ? (def === 'load' ? 0.05 : def === 'soft' ? -0.04 : 0.01) : 0) + (opt.roll ? (def === 'blitz' ? -0.06 : 0.01) : 0) + (opt.comp ?? 0)) * q.comp * (deepish ? q.deep : 1)
   // near the goal line the field shrinks: a throw as deep as the end zone (or past its back line) is a tight
   // window, and one that's caught there is a touchdown
   const AIR = { screen: -1, quick: 6, mid: 14, deep: 26 }
@@ -265,6 +265,7 @@ function rollPass(cls, loc, s, def, q, r, oob, opt = {}) {
   if (v < comp) {
     let y = fromQ(T.y, r()) + DEF_TILT.yds[cls][def] + (opt.pa && def === 'load' ? 2 : 0)
     if (deepish) y *= q.deepY
+    if (opt.roll) y *= 0.8   // (a half-field read on the move: shorter throws)
     y = ez ? s.yl : Math.round(y)
     const side = L !== 'middle'
     let isOob = r() < (oob && side ? 0.58 : oob ? 0.1 : T.oob)
@@ -680,7 +681,17 @@ export function offensePolicy(s, r) {
     if (s.to[team] > 0 && (s.t <= 60 || (ld <= -9 && s.t <= 150))) tempo = 'timeout'
     else if (s.to[team] === 0 && s.t <= 35 && s.down <= 3 && s.t > 3) return { call: 'spike' }
   }
-  const call = sampleCall(s, r)
+  // the end of a game with a touchdown needed: throws to the end zone and the sideline, no runs that keep the clock going
+  const needTD = s.per === 4 && (ld < -3 || (ld < 0 && fgProb(fgDist(s)) < 0.3))
+  if (needTD && s.t <= 45) {
+    const side = r() < 0.5 ? 'strong' : 'weak'
+    if (s.yl > 45 && s.t <= 8) return { tempo, call: 'hail_mary' }
+    if (s.yl <= 25) return { tempo, call: r() < 0.45 ? (r() < 0.5 ? 'deep_middle' : 'deep_' + side) : r() < 0.6 ? 'quick_' + side : 'pa_short', oob: true }
+    return { tempo, call: r() < 0.5 ? 'deep_' + side : r() < 0.6 ? 'quick_' + side : (r() < 0.5 ? 'roll_strong' : 'roll_weak'), oob: true }
+  }
+  let call = sampleCall(s, r)
+  // behind late with no timeouts: a run that stays in bounds is time it never gets back
+  if (ld < 0 && s.per === 4 && s.t <= 75 && s.to[team] === 0 && CALL[call]?.fam === 'run') call = r() < 0.5 ? 'quick_strong' : 'quick_weak'
   return { tempo, call, oob: hurry && s.t <= 150 && ld <= 0 }
 }
 
