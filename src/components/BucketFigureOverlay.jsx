@@ -12,7 +12,7 @@ const TEAM_NICKNAME = Object.fromEntries(
 
 // the belt's logo: in the app and the clean build, the game's own badge for the team (lib/teamBadge.js via
 // lib/appArt.js) where the league's logo would be (owner 11-30: "our logos on helmets and shit in place")
-const beltLogo = src => (APP_ART ? globalThis.__appImage?.(src) ?? src : src)
+const beltLogo = src => (APP_ART ? globalThis.__appGear?.(src) ?? globalThis.__appImage?.(src) ?? src : src)
 
 const PROCESSED_SVG = (() => {
   let html = svgRaw

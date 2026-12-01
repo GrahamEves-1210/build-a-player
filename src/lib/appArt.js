@@ -9,8 +9,8 @@
 //
 // Drawn faces (Franchise's generated players, the generic silhouettes) aren't photos and are left alone.
 import INDEX from '../data/jersey-index.json'
-import { jerseySvg, svgUri, kitOf, setJersey3d, blockWord, kitColors } from './jerseyArt'
-import { teamBadgeSvg, confTagSvg, badgeBody } from './teamBadge.js'
+import { jerseySvg, svgUri, kitOf, setJersey3d } from './jerseyArt'
+import { teamBadgeSvg, confTagSvg, badgeLetters } from './teamBadge.js'
 import { numberFor } from './jerseyNumber'
 import { CLEAN } from './platform'
 import { trophySvg } from './trophyArt'
@@ -121,12 +121,8 @@ export function gearDecal(src) {
   let out = null
   for (const lg of LOGO_LEAGUES[(m[1] ?? '').toLowerCase()] ?? ['nfl']) {
     const c = colorsOf(lg, m[3].toUpperCase())
-    // (just the team's letters in the jersey's block type, the number's colours, no badge: owner 12-01)
-    if (c) {
-      const k = kitColors(c[0], c[1]), t = m[3].toUpperCase()
-      out = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${blockWord(t, 50, 50, t.length > 2 ? 40 : 48, 94, { fill: k.num, line: k.trim !== k.num ? k.trim : k.body, lw: 0.8, stem: 2.5 })}</svg>`)
-      break
-    }
+    // (just the team's own badge letters, its face and colours, no shape: owner 12-01)
+    if (c) { out = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${badgeLetters({ league: lg, team: m[3].toUpperCase(), colors: c })}</svg>`); break }
   }
   decals.set(key, out)
   return out
@@ -355,6 +351,7 @@ export function installAppArt() {
   // (a team's logo as the game's own badge, for gear drawn where the website wears the league's logo: the basketball
   // figure's belt, BucketFigureOverlay.jsx)
   globalThis.__appImage = appImage
+  globalThis.__appGear = gearDecal   // (a logo worn on drawn gear: the team's badge letters alone)
   globalThis.__appArtVariant = (src, variant) => { const m = HEADSHOT.exec(String(src)); if (!m) return null; const key = m[1].replace(/^.*?public\/headshots\//, ''); return playerArt(key, key.split('/')[0], variant) }
   const st = document.createElement('style')
   st.textContent = FRAME_CSS

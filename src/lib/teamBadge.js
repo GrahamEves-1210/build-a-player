@@ -183,6 +183,14 @@ export function badgeBody({ league = 'nfl', team = '', colors, small = false } =
   return badge(kind, look, t, 'c' + (++seq).toString(36) + '_', small)
 }
 
+// the badge's own letters alone, no shape (owner 12-01: "use the same 3 letters that are on that team's logo for the
+// jerseys and helmets"): the monogram in the badge's face and colours, centred in a 100 x 100 box
+export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
+  const [kind, look, t] = prep(league, team, colors)
+  const varsity = kind === 'pro' || kind === 'shield'
+  return word(varsity ? 'varsity' : 'mono', t, 50, 50, t.length >= 3 ? 44 : 54, 96, { fill: look.i, line: look.l, lw: 3.2, line2: '#0a0c0f', lw2: 1.6, bold: varsity ? 3 : 0.8, track: varsity ? 3 : 5, id: 'gl' + (++seq).toString(36) })
+}
+
 // place: the team's city, school or club town (lib/appArt.js, from data/jersey-index.json), on a ribbon where the
 // badge is drawn over 60px; 41-60px the badge without it, 40px or under the small drawing
 export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
