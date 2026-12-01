@@ -83,7 +83,7 @@ function draw(ctx, W, H, P, t, S) {
   const dir = form?.dir ?? 1
   const los = form?.losY ?? 50
   // the camera: ahead of the ball before the snap, on the ball during the play
-  let want = los + dir * visible * 0.18
+  let want = los + dir * (form?.kick ? Math.min(visible * 0.36, 20) : visible * 0.18)
   const fi = play ? Math.min(play.frames.length - 1, Math.max(0, Math.round(t / DT))) : -1
   if (play) {
     const b = play.ball[fi]

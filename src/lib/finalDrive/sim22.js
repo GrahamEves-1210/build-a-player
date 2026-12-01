@@ -78,7 +78,7 @@ function offenseCast({ team, drive, men, qbName }) {
   elig.push({ id: 'orb', name: kit?.rb?.name ?? null, pos: 'RB', side: 'weak', route: 'flat', num: num(kit?.rb, 'RB', `${drive.opp}rb`) })
   return { qb: { name: kit?.qb?.name ?? null, num: num(kit?.qb, 'QB', `${drive.opp}qb`) }, elig }
 }
-function defenseCast(team, drive) {
+export function defenseCast(team, drive) {
   const kit = drive.kits?.[team]
   const d = kit?.def ?? []
   const pick = (g, i) => { const m = d.filter(x => x.g === g)[i]; return { name: m?.name ?? null, num: m?.num != null ? String(m.num) : numberFor(`${team ? drive.opp : drive.me}${g}${i}`, g === 'dl' ? 'DL' : g === 'lb' ? 'LB' : g === 'cb' ? 'CB' : 'S') } }
@@ -471,8 +471,8 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
   if (!tag && P) tag = P.td ? 'TOUCHDOWN' : P.safety ? 'SAFETY' : P.oob ? 'OUT OF BOUNDS' : (P.kind === 'run' || P.comp || P.kind === 'scramble') ? 'TACKLED' : null
   return { frames, ball, T, tag, endX, carrier, tackler, dir, list, td: !!P?.td, tackleT: tackle && !tackle.picker ? tackle.t : null, byRule: !!(tackle?.rusher || tackle?.picker), tBall, free: DEF.filter(i => script[i] == null && i !== sacker && (run || list[i].role !== 'dl')) }
 }
-function pack(p, i) { return { x: p.x, y: p.y, vx: p.vx, vy: p.vy, i } }
-function steer(p, tx, ty, vmax, acc) {
+export function pack(p, i) { return { x: p.x, y: p.y, vx: p.vx, vy: p.vy, i } }
+export function steer(p, tx, ty, vmax, acc) {
   const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy)
   const want = d < 0.05 ? 0 : Math.min(vmax, d / DT * 0.5, d * 4 + 0.5)
   const wx = d ? (dx / d) * want : 0, wy = d ? (dy / d) * want : 0
@@ -482,7 +482,7 @@ function steer(p, tx, ty, vmax, acc) {
   if (v > vmax) { p.vx *= vmax / v; p.vy *= vmax / v }
   p.x = clip(p.x + p.vx * DT, -1, FIELD_W + 1); p.y += p.vy * DT
 }
-function separate(frame, script, engaged, tackler, carrier) {
+export function separate(frame, script, engaged, tackler, carrier) {
   const lockedD = new Set(engaged.values()), lockedO = new Set(engaged.keys())
   for (let a = 0; a < frame.length; a++) for (let b = a + 1; b < frame.length; b++) {
     const A = frame[a], B = frame[b]
@@ -512,7 +512,7 @@ function nearestDef(pos, list, at, pool) {
 function nearestRec(pos, recs, at) { let b = -1, bd = Infinity; for (const i of recs) { const d = Math.hypot(pos[i].x - at.x, (pos[i].y - at.y) * 0.5); if (d < bd) { bd = d; b = i } } return b }
 function nearestRecNow(pos, recs, at, within) { let b = -1, bd = within; for (const i of recs) { const d = Math.hypot(pos[i].x - at.x, pos[i].y - at.y); if (d < bd) { bd = d; b = i } } return b }
 // the ball: in someone's hands, or in the air between two spots (h: height in yards, for the arc and the shadow)
-function ballAt(keys, t, pos, frame) {
+export function ballAt(keys, t, pos, frame) {
   let cur = keys[0]
   for (let k = 1; k < keys.length; k++) {
     const K = keys[k]

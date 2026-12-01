@@ -20,6 +20,7 @@ import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } f
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
 import FieldView from './FieldView'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
+import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
@@ -310,7 +311,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   // the 22 lined up for a state (null: nobody set, a kickoff or the final whistle)
   const formFor = (st, kind = 'normal', under = false) => {
     const R = runRef.current
-    if (!st || !R || st.over || st.phase === 'kick') return null
+    if (!st || !R || st.over) return null
+    if (st.phase === 'kick') return kickFormation({ k: st.kicker, drive: R.drive, safety: !!st.safetyKick })
     let offTeam = st.pos, losY = st.pos === 0 ? 100 - st.yl : st.yl, k = kind
     if (st.phase === 'try') { offTeam = st.scorer ?? st.pos; losY = offTeam === 0 ? 85 : 15; k = 'fg' }
     const F = formation({ offTeam, losY, ballX: ballXRef.current, drive: R.drive, men, qbName, look: offTeam === 0 ? (st.look || 'light') : 'light', kind: k, under })
@@ -333,6 +335,21 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf })
     const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)
     return { ...c, F, s0, key: ++playKey.current, celebrate: td }
+  }
+  // everything the field plays for one decision: the snap, then the kickoff that follows a score (or the kick itself)
+  const animsOf = (s0, ev, dec, sAfter) => {
+    const out = []
+    const main = animOf(s0, ev, dec)
+    if (main) out.push(main)
+    const ke = ev.find(e => e.ev === 'kickoff' || e.ev === 'onside')
+    if (ke) {
+      const F = kickFormation({ k: ke.team, drive: runRef.current.drive, safety: !!ke.safety, onside: ke.ev === 'onside' })
+      const c = kickChoreograph(F, ke, { seed: hashStr(`${runRef.current.drive.id}|k|${s0.snaps}|${s0.t}`) })
+      // (the board during the kick: the score after whatever came before it)
+      const sb = { ...clone(sAfter), phase: 'kick', over: false }
+      out.push({ ...c, F, s0: sb, key: ++playKey.current, celebrate: c.td && ke.team === 1, kickoff: true })
+    }
+    return out
   }
   runRef.current = run
 
@@ -413,17 +430,19 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     setupSnap(s, r)
     // the snap: all 22 play out what the engine rolled; tap the field (or Space) to skip to the end of it
     setResult({ snapping: true })
-    const anim = animOf(s0, ev, dec)
-    if (anim) {
+    const anims = animsOf(s0, ev, dec, s)
+    for (const anim of anims) {
       const done = new Promise(res => { animDone.current = res })
       setPlay(anim)
       await Promise.race([done, wait((anim.T + 4) * 1000)])
       animDone.current = null
-      // the spot: the next snap goes off the hash nearest where he went down (a new possession, the middle)
-      ballXRef.current = s.pos === posBefore && s.phase === 'play' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2
+      // the spot: the next snap goes off the hash nearest where he went down (a new possession or a kickoff, the middle)
+      ballXRef.current = anim.kickoff ? (anim.tag === 'TACKLED' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2) : s.pos === posBefore && s.phase === 'play' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2
       await wait(650 * SPEED[speed])
       setPlay(null)
-    } else await wait(300)
+      if (anims.length > 1) await wait(120)
+    }
+    if (!anims.length) await wait(300)
     rerender()
     const lines = eventLines(ev, { qb: qbName, rb: R.drive.rb, rec: R.drive.rec, me: R.drive.me, opp: R.drive.opp })
     const ban = banner(ev)
@@ -632,7 +651,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
               onTapMan={panelUp === 'pass' ? id => { sfx('tap'); if (target === id) setMen(ms => ms.map(m => (m.id === id ? { ...m, route: nextRoute(m) } : m))); else setTarget(id) } : null} />
           </div>
           <div className={`fd-result${R?.snapping ? ' is-snap' : ''}`} aria-live="polite">
-            {!R ? <p className="fd-result-idle">{teamName(d.me)} ball. {qbName} is under center.</p>
+            {!R ? <p className="fd-result-idle">{s.phase === 'kick' ? `${teamName(s.kicker === 0 ? d.me : d.opp)} kicks off.` : `${teamName(d.me)} ball. ${qbName} is under center.`}</p>
               : R.snapping ? <p className="fd-result-idle">Snap... <small>tap the field to skip</small></p>
                 : (
                   <>
