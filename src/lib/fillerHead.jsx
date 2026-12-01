@@ -68,19 +68,9 @@ export function paintHead(src, kind, skin, look = 'face') {
           g.beginPath(); g.moveTo(ex - sd * 11, eye - 9); g.quadraticCurveTo(ex, eye - 12, ex + sd * 12, eye - 9.5); g.stroke()
         }
         g.fillStyle = css(t, 0.8, 0.4); g.beginPath(); g.ellipse(cx, nose, 8, 3, 0, 0, Math.PI * 2); g.fill()
-        // the mouth (owner 12-01: "more realistic"): closed lips, the upper a shade darker with a soft cupid's bow, the
-        // lower fuller and lighter, the line between them darkest at the corners, a little shade under the lower lip
-        // (owner 12-01: bigger, with a little colour: the skin drawn toward a rose tone)
-        const lip = (kk, a) => css(t.map((v, i) => v * kk * 0.7 + [150, 62, 62][i] * 0.3), 1, a)
-        g.fillStyle = lip(0.74, 0.85)
-        g.beginPath(); g.moveTo(cx - 17, mouth); g.bezierCurveTo(cx - 10, mouth - 6, cx - 4, mouth - 6.5, cx, mouth - 4.2); g.bezierCurveTo(cx + 4, mouth - 6.5, cx + 10, mouth - 6, cx + 17, mouth); g.closePath(); g.fill()
-        g.fillStyle = lip(0.86, 0.8)
-        g.beginPath(); g.moveTo(cx - 16, mouth); g.bezierCurveTo(cx - 9, mouth + 9.5, cx + 9, mouth + 9.5, cx + 16, mouth); g.closePath(); g.fill()
-        g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.ellipse(cx, mouth + 4, 6.5, 1.8, 0, 0, Math.PI * 2); g.fill()
-        g.strokeStyle = css(t, 0.42, 0.85); g.lineWidth = 1.8; g.lineCap = 'round'
-        g.beginPath(); g.moveTo(cx - 17.5, mouth - 0.6); g.bezierCurveTo(cx - 8, mouth + 0.9, cx + 8, mouth + 0.9, cx + 17.5, mouth - 0.6); g.stroke()   // (the corners level or a touch up: not a frown)
-        g.strokeStyle = css(t, 0.7, 0.4); g.lineWidth = 1.8
-        g.beginPath(); g.moveTo(cx - 7, mouth + 13); g.quadraticCurveTo(cx, mouth + 14.5, cx + 7, mouth + 13); g.stroke()
+        // the mouth, simple again (owner 12-01): a short level line
+        g.strokeStyle = css(t, 0.6, 0.6); g.lineWidth = 2.6; g.lineCap = 'round'
+        g.beginPath(); g.moveTo(cx - 11, mouth); g.quadraticCurveTo(cx, mouth + 0.6, cx + 11, mouth); g.stroke()
         // (no cast shadow: owner 12-01 "remove shadow")
         res(cv.toDataURL('image/png'))
       } catch { res(null) }
