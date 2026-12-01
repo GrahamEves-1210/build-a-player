@@ -84,8 +84,9 @@ const upRow = (g, v, i) => ({
 })
 
 // ── his season, as the graphic puts it up ──
-const statLine = t => (!t ? [] : [['PPG', f1(t.ppg)], ['RPG', f1(t.rpg)], ['APG', f1(t.apg)], ['FG%', f1(t.fgPct)], ['3P%', f1(t.tpPct)]])
-const statMore = t => (!t ? [] : [['GP', n(t.gp)], ['SPG', f1(t.spg)], ['BPG', f1(t.bpg)], ['FT%', f1(t.ftPct)], ['High', n(t.high)]])
+// the season per game in the stat block's caps headers (GP first, points the headline)
+const statLine = t => (!t ? [] : [['GP', n(t.gp)], ['PTS', f1(t.ppg)], ['REB', f1(t.rpg)], ['AST', f1(t.apg)], ['STL', f1(t.spg)], ['BLK', f1(t.bpg)]])
+const statMore = t => (!t ? [] : [['FG%', f1(t.fgPct)], ['3P%', f1(t.tpPct)], ['FT%', f1(t.ftPct)], ['HIGH', n(t.high)]])
 
 // ── the games that made the regular season ──
 function keyCards(games) {
@@ -209,7 +210,7 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
   const wire = (v.c.wire ?? []).filter(x => x.at <= k), miles = (v.c.milestones ?? []).filter(x => x.at <= k).map((m, i) => ({ id: m.id ?? `${m.at}-${i}`, ...m }))
   const L = v.c.leaders
   if (loading) return <Working label="Simulating season" ms={600} />
-  const line = <SeasonLine sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular)} more={statMore(v.c.totals?.regular)} />
+  const line = <SeasonLine color={onDark(v.team)} lead={1} rowLabel="Per game" per={6} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular)} more={statMore(v.c.totals?.regular)} />
   const leaders = L?.rows?.length > 0 ? <LeadersList title="National leaders" name={userName} board={{ label: L.label, rank: L.rank, rows: L.rows.slice(0, 6).map((x, i) => ({ rank: i + 1, me: x.isUser, name: x.isUser ? userName : x.name, team: x.team, value: f1(x.value) })) }} /> : null
   const table = <ConfTable v={v} title={`${v.conf?.short ?? 'Conference'} standings`} sub="Regular season" rows={confRows(v)} />
   return (
@@ -222,8 +223,8 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
       <RecordHero w={w} l={l} label={k < total ? `Game ${k} of ${total}` : `Final · ${total} games`} />
       <PulseFrame><Pulse games={shown} total={total} playoffWins={20} /></PulseFrame>
       {run && <Ticker items={wire} />}
-      <MilestoneList items={miles} />
       <WeekStrip games={v.reg.map(g => ({ won: g.won }))} revealed={k} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
+      <MilestoneList items={miles} />
       <CollegeSchedule rows={v.reg.map((g, i) => (i < k ? gameRow(g, v, i) : upRow(g, v, i)))} shown={k} total={total} max={10} live={!done} />
       <PollChart ranks={polls} every={4} short={pollShort} />
       {done && <div className="sk-phone sk-sec">{line}{leaders}{table}</div>}
@@ -538,7 +539,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
         </>}>
         {/* the result first, then what the season earned */}
         {rewards && <SeasonRewards result={r} />}
-        <SeasonLine sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full)} more={statMore(full)} />
+        <SeasonLine color={onDark(v.team)} lead={1} rowLabel="Per game" per={6} sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full)} more={statMore(full)} />
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, i))} />}
         <PollChart ranks={v.ranks} final every={4} short={pollShort} />
         <BoxLog games={[...v.reg, ...v.post]} totals={full} sub={`${userName} · Every game`} />

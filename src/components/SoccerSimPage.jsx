@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, cloneElement } from 'react'
 import Silhouette from './Silhouette'
 import QBAvatar from './QBAvatar'
 import SiteFooter from './SiteFooter'
@@ -19,7 +19,7 @@ import { TrophyArt, TrophyDefs } from './app/TrophyArt'
 import { useOnLeave, momentsOn, MomentsToggle, Pulse, useSeasonReveal, useStaged } from './simFlow'
 import { MatchCentre, readSpeed } from './SoccerMatchDay'
 import { wcTableAt, wcOtherGame, uclMatchdays, uclTableAt, uclRoundOf } from '../lib/soccerMatch'
-import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows as KitBuildRows, SectionHead, StatStrip, RecordHero, PulseFrame, Ticker, WeekStrip, GameList, EndCard, ResultHero, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner, Promo32 } from './sim/SimKit'
+import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows as KitBuildRows, SectionHead, StatSheet, RecordHero, PulseFrame, Ticker, WeekStrip, GameList, EndCard, ResultHero, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner, Promo32 } from './sim/SimKit'
 import { Bracket as ColBracket } from './sim/College'
 import './sim/soccer.css'
 // (lib/seasonDirector.js setMomentsOff, without loading the director)
@@ -59,7 +59,6 @@ const inLeague = name => (/^(la liga|serie a|ligue 1)$/i.test(String(name ?? '')
 const DNP_WHY = { inj: 'INJURED', knock: 'KNOCK', bench: 'UNUSED SUB', rest: 'RESTED' }
 const ordinal = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}` }
 const one = v => (v == null || Number.isNaN(+v) ? '–' : (Math.round(v * 10) / 10).toFixed(1))
-const pct = v => (v == null ? '–' : `${Math.round(v)}%`)
 // a side's 0–100 rating as a grade, against its own pool: the top five leagues' clubs run about 80–100
 // (Opta's power rankings), the World Cup's nations about 67–100 (data/soccer-clubs.js, soccer-nations.js)
 const SCALE = { current: [78, 100], alltime: [65, 100] }
@@ -223,36 +222,19 @@ function Section({ title, aside = null, children, className = '' }) {
   )
 }
 // his numbers as ruled strips: the two big ones first, then the rest in rows of `small`
-function Tiles({ items, small = 4 }) {
-  const list = items.filter(Boolean)
-  const big = list.filter(x => x[2]), rest = list.filter(x => !x[2])
-  const rows = []
-  for (let i = 0; i < rest.length; i += small) rows.push(rest.slice(i, i + small))
-  return (
-    <div className="bap-panel so-tiles">
-      {big.length > 0 && <StatStrip items={big.map(([v, k]) => [v, k])} size={40} />}
-      {rows.map((r, i) => <StatStrip key={i} items={r.map(([v, k]) => [v, k])} size={24} />)}
-    </div>
-  )
-}
 // his season, as the broadcast graphic reads it
 function StrikerLine({ r, title = 'The season', comps = true }) {
   const all = r.allComps ?? {}
   return (
-    <Section title={title} aside={comps && all.goals != null && all.goals !== r.goals ? `${all.goals} in all competitions` : null}>
-      <Tiles small={3} items={[
-        [r.goals ?? 0, r.goals === 1 ? 'Goal' : 'Goals', true], [r.assists ?? 0, r.assists === 1 ? 'Assist' : 'Assists', true],
-        [`${r.apps ?? 0}`, r.starts != null ? `Apps · ${r.starts} starts` : 'Apps'],
-        [one(r.xg), 'xG'], [r.shots ?? '–', 'Shots'], [pct(r.conversion), 'Conversion'],
-        [one(r.avgRating), 'Avg rating'], [r.motm ?? 0, 'Player of the Match'],
-      ]} />
+    <section className="sk-sec">
+      <StrikerSheet s={r} title={title} meta={[r.starts != null ? `${r.starts} starts` : null, comps && all.goals != null && all.goals !== r.goals ? `${all.goals} in all comps` : null, r.motm ? `${r.motm} POTM` : null].filter(Boolean).join(' · ') || null} />
       {(r.hatTricks > 0 || r.braces > 0 || r.pens > 0 || r.headers > 0) && (
         <p className="so-notes">
           {[r.hatTricks > 0 && `${r.hatTricks} ${r.hatTricks === 1 ? 'hat-trick' : 'hat-tricks'}`, r.braces > 0 && `${r.braces} ${r.braces === 1 ? 'brace' : 'braces'}`,
             r.headers > 0 && `${r.headers} headed`, r.outside > 0 && `${r.outside} from outside the box`, r.pensTaken > 0 && `${r.pens}/${r.pensTaken} penalties`].filter(Boolean).join(' · ')}
         </p>
       )}
-    </Section>
+    </section>
   )
 }
 // the league table, his club's row lit; Europe and the drop marked down the side
@@ -490,10 +472,12 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
     </>}>
       <SectionHead end={momentsPill}>{isWc ? `Group ${r.conference}` : isUcl ? 'League phase' : lg.name ?? 'The league'}</SectionHead>
       <RecordHero w={W} draws={D} l={L} label={`${W * 3 + D} pts · ${total - shown.length > 0 ? `${total - shown.length} ${isWc ? 'to play' : 'matches left'}` : isWc ? 'the group is done' : isUcl ? 'the league phase is done' : 'full time on the season'}`} />
-      {!isWc && <PulseFrame><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
+      {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
       <Ticker items={wire} />
-      {dr && M && <M.MomentsLayer dr={dr} userName={userName} />}
+      {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="moment" />}
       <WeekStrip tieWord="D" games={stripOf(games)} revealed={shown.length} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
+      {/* (the milestones under the W-D-L strip, owner 11-30) */}
+      {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="milestones" />}
       {rv.done && (
         <>
           <StageEnd r={r} isWc={isWc} isUcl={isUcl} compLine={compLine} />
@@ -530,12 +514,21 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
     </SimGrid>
   )
 }
+// a striker's stat block (the kit's StatSheet): apps, goals and assists, the expected goals, the shots, the rating;
+// the season line and per match, goals in the club's colour
+function StrikerSheet({ s, title, name, meta = null, color = null }) {
+  const apps = s.apps ?? 0
+  const pm = v => (apps > 0 && v != null ? (v / apps).toFixed(2) : null)
+  const cols = [['apps', 'APPS'], ['g', 'G'], ['a', 'A'], ['xg', 'xG'], ['sh', 'SH'], ['rtg', 'RTG']].map(([key, label]) => ({ key, label }))
+  return <StatSheet title={title} name={name} meta={meta} cols={cols} per={6} lead="g" color={color} rows={[
+    { label: 'Season', cells: { apps, g: s.goals ?? 0, a: s.assists ?? 0, xg: one(s.xg), sh: s.shots ?? null, rtg: one(s.avgRating) } },
+    { label: 'Per match', cells: { g: pm(s.goals ?? 0), a: pm(s.assists ?? 0), xg: pm(s.xg), sh: pm(s.shots) } },
+  ]} />
+}
 function GroupLine({ ms, title = 'The group stage' }) {
   const s = lineOf(ms)
   return (
-    <Section title={title}>
-      <Tiles small={4} items={[[s.goals, s.goals === 1 ? 'Goal' : 'Goals', true], [s.assists, s.assists === 1 ? 'Assist' : 'Assists', true], [s.apps, 'Apps'], [s.shots, 'Shots'], [one(s.xg), 'xG'], [one(s.avgRating), 'Rating']]} />
-    </Section>
+    <section className="sk-sec"><StrikerSheet s={s} title={title} meta={s.motm ? `${s.motm} POTM` : null} /></section>
   )
 }
 
@@ -640,22 +633,19 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
   const total = director ? director.total : games0.length
   const drv = useMatchDriver({ director, total, live: kept, onFinal, start: seen ? games0.length : 0 })
   const k = drv.k
-  // the league phase / the group goes by at once, like every other sport's regular season (owner 11-30): straight on to
-  // the next key moment or to the end; the knockouts are the ones played live
+  // the league phase / the group plays out like every other sport's regular season (owner 11-30): no MATCH DAY switch,
+  // the matches tick in one after another with the record climbing (the kit's season board: the record, the points
+  // pace, the wire, the milestones, the W-D-L strip), stopping only for a key moment; a moment inside a match plays
+  // that match live (it holds for the tap at full time), and the knockouts are the ones played live
   const drvRef = useRef(drv); drvRef.current = drv
+  const [liveK, setLiveK] = useState(-1)
+  useEffect(() => { if (drv.moment?.inGame) setLiveK(k) }, [drv.moment]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pace = isWc ? 900 : 650
   useEffect(() => {
-    if (seen) return undefined
-    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total && d.k === k) d.simOn() }, 0)
+    if (seen || drv.moment || k >= total || liveK === k) return undefined
+    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k === k && d.k < total) d.played() }, k === 0 ? 500 : pace)
     return () => clearTimeout(t)
-  }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
-  // (a decision answered, the run goes straight on; a moment inside a match plays that match live first)
-  const lastMo = useRef(null)
-  useEffect(() => {
-    const was = lastMo.current; lastMo.current = drv.moment
-    if (seen || !was || was.inGame || drv.moment) return undefined
-    const t = setTimeout(() => { const d = drvRef.current; if (!d.moment && d.k < total) d.simOn() }, 0)
-    return () => clearTimeout(t)
-  }, [drv.moment]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k, drv.moment, liveK]) // eslint-disable-line react-hooks/exhaustive-deps
   const games = director ? director.games : games0
   const [held, setHeld] = useState(false)
   const [outcome, setOutcome] = useState(null)
@@ -697,10 +687,11 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
         <ActionBar><PrimaryButton onClick={onNext}>{r.madePlayoffs ? 'Enter the knockouts' : 'The knockouts'}</PrimaryButton></ActionBar>
         <GroupLine ms={games} title={isWc ? 'The group stage' : 'The league phase'} />
       </> : null}>
-        {momentsLayer}
+        {momentsLayer && cloneElement(momentsLayer, { part: 'moment' })}
         {!waiting && (
           <>
             {top}
+            {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
             <StageEnd r={r} isWc={isWc} isUcl={!isWc} compLine={compLine} />
             {isWc
               ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
@@ -712,7 +703,23 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
     )
   }
 
-  // ── a match ──
+  // ── the run of matches ticking in (everything but a match with a moment inside it) ──
+  if (liveK !== k && !drv.moment?.inGame) {
+    const wire = wireOf(games, counted, { userName, team, isWc, isUcl: !isWc })
+    return (
+      <SimGrid rail={counted > 0 ? <section className="sk-sec"><SectionHead small count={`${counted}/${total}`}>{isWc ? 'The group games' : 'Match by match'}</SectionHead><Fixtures list={shown} pool={pool} initial={8} /></section> : null}>
+        <SectionHead>{isWc ? `Group ${r.conference}` : 'League phase'}</SectionHead>
+        <RecordHero w={W} draws={D} l={L} label={`${W * 3 + D} pts · ${total - counted > 0 ? `${total - counted} ${isWc ? 'to play' : 'matches left'}` : isWc ? 'the group is done' : 'the league phase is done'}`} />
+        {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
+        <Ticker items={wire} />
+        {momentsLayer && cloneElement(momentsLayer, { part: 'moment' })}
+        <WeekStrip tieWord="D" games={stripOf(games.slice(0, total))} revealed={counted} total={total} />
+        {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
+      </SimGrid>
+    )
+  }
+
+  // ── a match with a moment inside it, played live ──
   const m = games[k]
   const label = isWc ? `Group ${r.conference} · Matchday ${k + 1}` : `League phase · Matchday ${m.md ?? k + 1}`
   const inGame = drv.moment?.inGame
@@ -1024,9 +1031,8 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
         </ResultHero>
         {/* the result first, then what the season earned */}
         {APP_SIM && <SeasonRewards result={r} what={isWc ? 'tournament' : 'season'} />}
-        <Section title={isWc ? 'The tournament' : 'Season stats'}>
-          <Tiles items={[[r.goals ?? 0, `${isWc || isUcl ? '' : 'League '}${r.goals === 1 ? 'goal' : 'goals'}`, true], [r.assists ?? 0, r.assists === 1 ? 'Assist' : 'Assists', true], isWc || isUcl ? [r.apps ?? 0, 'Apps'] : [r.allComps?.goals ?? r.goals ?? 0, 'All comps'], [one(r.xg), 'xG'], [one(r.avgRating), 'Avg rating']]} small={3} />
-        </Section>
+        <section className="sk-sec"><StrikerSheet s={r} title={isWc ? 'The tournament' : 'Season stats'} name={userName} color={r.team?.color}
+          meta={!isWc && !isUcl && r.allComps?.goals != null && r.allComps.goals !== r.goals ? `${r.allComps.goals} in all comps` : null} /></section>
         {best && (
           <GameList title="Best match" rows={[{ key: 'best', when: isWc ? (STAGE_TAG[best.stage] ?? 'WC') : fxTag(best) ?? `MW ${best.wk ?? best.g ?? ''}`, logo: teamOf(best.opponent, pool) ? `${LOGO[pool]}${best.opponent}.png` : null, vs: best.home || best.neutral ? 'v' : 'at', opp: bestOpp,
             result: resultOf(best), score: scoreOf(best), line: `${best.goals ?? 0} ${best.goals === 1 ? 'goal' : 'goals'}${best.assists ? `, ${best.assists} ${best.assists === 1 ? 'assist' : 'assists'}` : ''}${best.rating != null ? ` · rated ${one(best.rating)}` : ''}` }]} />

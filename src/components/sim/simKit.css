@@ -295,23 +295,7 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-game-up { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; color: var(--bap-text-3); }
 
 /* his line */
-.sk-table { position: relative; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
-.sk-table-scroll { overflow-x: auto; scrollbar-width: none; }
-.sk-table-scroll::-webkit-scrollbar { display: none; }
-.sk-table table { border-collapse: collapse; width: 100%; min-width: max-content; }
-.sk-table th, .sk-table td { padding: 10px 11px; text-align: right; white-space: nowrap; }
-.sk-table thead th { font-family: var(--bap-label); font-weight: 400; font-size: 14px; letter-spacing: 1.4px; line-height: 1; color: var(--bap-text-3); border-bottom: 1px solid var(--bap-hair); }
-.sk-table td { font-family: var(--bap-display); font-weight: 400; font-size: 21px; line-height: 1; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
-.sk-table td.is-dim { color: var(--bap-text-3); }
-.sk-table .sk-table-name { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--bap-s1); box-shadow: 1px 0 0 var(--bap-hair); }
-.sk-table tbody .sk-table-name { display: flex; flex-direction: column; gap: 4px; }
-.sk-table-who { max-width: 120px; overflow: hidden; text-overflow: ellipsis; font-family: var(--bap-body); font-size: 15px; font-weight: 700; color: var(--bap-text-1); }
-.sk-table tbody .sk-table-name small { font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.4px; color: var(--bap-text-3); }
-.sk-table.has-more::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--bap-s1)); }
 
-.sk-statgroups { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
-.sk-statgroup { display: flex; flex-direction: column; gap: 10px; }
-.sk-statgroup + .sk-statgroup { padding-top: 14px; border-top: 1px solid var(--bap-hair); }
 
 .sk-lead { --cols: 32px minmax(0, 1fr) auto; min-height: 52px; }
 .sk-lead-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15px; font-weight: 600; color: var(--bap-text-1); }
@@ -607,3 +591,34 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
 .sk-live-ctl { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 90px; scroll-margin-bottom: calc(var(--web-rail, 0px) + var(--app-bottom, 0px) + 24px); }
 /* a small head's count reads at 13px and up */
 .sk-page .bap-sechead--sm > b { font-size: 13px; }
+
+/* ═══ THE STAT BLOCK: a broadcast / ESPN season line ═══ */
+.sk-ss { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 3px 0 var(--team, var(--bap-accent)), inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
+.sk-ss-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 14px 10px; border-bottom: 1px solid var(--bap-rule); }
+.sk-ss-title { font-family: var(--bap-label); font-size: 15px; letter-spacing: 2px; line-height: 1; color: var(--bap-text-1); text-transform: uppercase; }
+.sk-ss-who { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.sk-ss-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 14px; font-weight: 700; color: var(--bap-text-2); }
+.sk-ss-who small { flex: none; font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.4px; color: var(--bap-text-3); text-transform: uppercase; }
+.sk-ss-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sk-ss-table + .sk-ss-table { border-top: 1px solid var(--bap-rule); }
+.sk-ss-table col, .sk-ss-table th, .sk-ss-table td { padding: 0; }
+.sk-ss-table thead th { height: 30px; padding: 0 8px; vertical-align: bottom; padding-bottom: 6px; font-family: var(--bap-label); font-weight: 400; font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-align: right; text-transform: uppercase; white-space: nowrap; border-bottom: 1px solid var(--bap-hair); }
+.sk-ss-table thead th.is-lead { color: var(--bap-text-1); box-shadow: inset 0 -2px 0 var(--team, var(--bap-accent)); }
+.sk-ss-rowlbl { width: 74px; text-align: left !important; padding-left: 14px !important; }
+.sk-ss-table tbody th.sk-ss-rowlbl { font-family: var(--bap-label); font-weight: 400; font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-transform: uppercase; white-space: nowrap; }
+.sk-ss-table tbody td { height: 44px; padding: 0 8px; font-family: var(--bap-display); font-weight: 400; font-size: 24px; line-height: 1; color: var(--bap-text-1); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sk-ss-table tbody tr + tr td, .sk-ss-table tbody tr + tr th { border-top: 1px solid var(--bap-hair); }
+.sk-ss-table tbody tr + tr td { font-size: 19px; color: var(--bap-text-2); }
+.sk-ss-table tbody td.is-lead { color: var(--bap-text-1); }
+.sk-ss-table td:last-child, .sk-ss-table th:last-child { padding-right: 14px; }
+.sk-ss-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--bap-rule); }
+.sk-ss-tag { padding: 5px 8px 4px; border-radius: var(--bap-r-chip); box-shadow: inset 0 0 0 1px var(--bap-rule); font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--bap-text-2); text-transform: uppercase; }
+.sk-ss-tag.is-top { background: var(--bap-tag-gold, var(--bap-gold)); box-shadow: none; color: var(--bap-on-gold, #1a1200); }
+.sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 640px) {
+  .sk-ss-table.is-wide tbody td { padding: 0 5px; font-size: 20px; }
+  .sk-ss-table.is-wide tbody tr + tr td { font-size: 17px; }
+  .sk-ss-table.is-wide thead th { padding-left: 5px; padding-right: 5px; }
+  .sk-ss-rowlbl { width: 66px; }
+}
+@media (min-width: 1024px) { .sk-ss-table tbody td { font-size: 26px; } .sk-ss-table.is-wide tbody td { font-size: 22px; } }

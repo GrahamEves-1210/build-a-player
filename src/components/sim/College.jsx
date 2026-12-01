@@ -16,7 +16,7 @@ import SiteFooter from '../SiteFooter'
 import { sfx } from '../../lib/juice'
 import { userScrolling } from '../../lib/userScroll'
 import { reducedMotion } from '../simFlow'
-import { Ico, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, OvrPlate, FigureStage, BuildRows, GameList, SectionHead, StatStrip, ScoreBug, SpeedControl, LiveControls, ResultHero, Promo32 } from './SimKit'
+import { Ico, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, OvrPlate, FigureStage, BuildRows, GameList, SectionHead, StatStrip, ScoreBug, SpeedControl, LiveControls, ResultHero, StatSheet, Promo32 } from './SimKit'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
 export const reduced = reducedMotion
@@ -139,16 +139,13 @@ export function PollChart({ ranks, final = false, moves = false, every = 3, shor
 }
 
 // his line, as the graphic puts it up: a ruled strip (a second, smaller one under it: basketball's)
-export function SeasonLine({ title = 'Season line', sub, line, more = null }) {
-  return (
-    <section className="sk-sec">
-      <SectionHead small end={sub ? <span className="col-sub">{sub}</span> : null}>{title}</SectionHead>
-      <div className="bap-panel col-line">
-        <StatStrip items={line.map(([k, val]) => [val, k])} size={28} />
-        {more?.length > 0 && <StatStrip items={more.map(([k, val]) => [val, k])} size={20} />}
-      </div>
-    </section>
-  )
+// The season's stat block (the kit's StatSheet): the line in caps headers over big numbers, the school's colour on top
+export function SeasonLine({ title = 'Season stats', sub, line, more = null, color = null, lead = 0, rowLabel = 'Season', per = 6 }) {
+  const all = [...line, ...(more ?? [])]
+  const cols = all.map(([k], i) => ({ key: `c${i}`, label: k }))
+  const cells = Object.fromEntries(all.map(([, v], i) => [`c${i}`, v]))
+  const [who, ...rest] = String(sub ?? '').split(' · ')
+  return <StatSheet title={title} name={who} meta={rest.join(' · ') || null} cols={cols} rows={[{ label: rowLabel, cells }]} lead={`c${lead}`} per={per} color={color} />
 }
 
 // The schedule: the kit's game rows. rows: GameList rows (the page builds them). A long one (basketball's 31) shows

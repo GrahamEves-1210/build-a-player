@@ -21,10 +21,6 @@
 @media (min-width: 1024px) { .so-model { max-width: 420px; height: 440px; } .so-model .sil-wrap { transform: scale(.98); } }
 
 
-/* his numbers */
-.so-tiles { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
-.so-tiles .bap-strip + .bap-strip { padding-top: 12px; border-top: 1px solid var(--bap-hair); }
-.so-tiles .bap-stat > small { white-space: normal; line-height: 1.15; }
 
 /* the table */
 .so-table-wrap { border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }

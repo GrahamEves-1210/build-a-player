@@ -11,7 +11,7 @@
 //               docked over the dock / ad rail on a phone, at the top of the rail on a computer)
 //   The build   OvrPlate (the build screen's nameplate), Figure stage, BuildRows (the report card's rows), DepthList
 //   The season  RecordHero, Pulse (simFlow's, labelled), Ticker, MomentCard, MilestoneList, WeekStrip, GameList,
-//               StatTable, StatGroups, LeadersList, StandingsTable, AwardRows
+//               StatSheet (the season stat block), LeadersList, StandingsTable, AwardRows
 //   Live games  ScoreBug, SpeedControl, PlayByPlay, SeriesPips, PlayoffPath, Between
 //   The end     EndCard (champions / out / missed), Ceremony (rings, records, honours),
 //               ResultHero + the report's action pair, GOAT status (GoatScreen, GoatHead, GoatChecking, GoatTicker,
@@ -244,11 +244,12 @@ export function RecordHero({ w, l, t = null, draws = null, label = 'Record', sub
 }
 
 // The season's line (simFlow's Pulse), with its two lines said: .500 and the playoff pace
-export function PulseFrame({ children }) {
+// keys: the two lines' names (soccer's knockout pace and level)
+export function PulseFrame({ children, keys = ['Playoff pace', '.500'] }) {
   return (
     <div className="sk-pulse">
       {children}
-      <span className="sk-pulse-key"><i className="is-po" />PLAYOFF PACE<i className="is-zero" />.500</span>
+      <span className="sk-pulse-key"><i className="is-po" />{keys[0].toUpperCase()}<i className="is-zero" />{keys[1].toUpperCase()}</span>
     </div>
   )
 }
@@ -362,52 +363,55 @@ export function GameList({ rows, title = null, count = null, onRow = null, end =
   )
 }
 
-// His season line, ESPN style: a header row of abbreviations over his numbers. The first column (his name) stays put
-// while the rest scroll on a phone; an edge fade says there's more. cols: simParts statCols(kind, result)
-export function StatTable({ cols, name, meta, values = {}, ready = true }) {
-  const ref = useRef(null)
-  const [more, setMore] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const f = () => setMore(el.scrollWidth - el.scrollLeft - el.clientWidth > 4)
-    f(); el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f)
-    return () => { el.removeEventListener('scroll', f); window.removeEventListener('resize', f) }
-  }, [cols.length])
+// The season's stat block, the way a broadcast or ESPN shows it: a team-colour rule, the player and his team, then a
+// tight table (caps headers over big tabular numbers, thin rules between the rows: the season line, then per game),
+// split into tables of `per` columns so it reads in the rail and on a phone without a sideways scroll; league ranks
+// as tags under it (the one he leads in gold).
+//   cols: [{ key, label }] · rows: [{ label, cells: { [key]: value } }] · lead: the headline column's key (team colour)
+//   tags: [{ text, top }] · color: the team's colour · ready: false shows dashes (the report's count-in)
+export function StatSheet({ title = 'Season stats', name, meta = null, cols, rows, lead = null, tags = [], color = null, per = 5 }) {
+  const chunks = []
+  for (let i = 0; i < cols.length; i += per) chunks.push(cols.slice(i, i + per))
+  // (a last table of one or two columns joins the one before it)
+  if (chunks.length > 1 && chunks[chunks.length - 1].length <= 2) { const l = chunks.pop(); chunks[chunks.length - 1] = [...chunks[chunks.length - 1], ...l] }
+  const show = v => (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v)) ? '–' : v)
   return (
-    <div className={cx('sk-table', more && 'has-more')}>
-      <div className="sk-table-scroll" ref={ref}>
-        <table>
-          <thead><tr><th scope="col" className="sk-table-name">Player</th>{cols.map(c => <th key={c.key} scope="col">{c.label}</th>)}</tr></thead>
+    <section className="sk-ss" style={color ? { '--team': color } : undefined} aria-label={title}>
+      <div className="sk-ss-head">
+        <span className="sk-ss-title">{title}</span>
+        <span className="sk-ss-who"><b>{name}</b>{meta && <small>{meta}</small>}</span>
+      </div>
+      {chunks.map((cc, ci) => (
+        <table key={ci} className={cx('sk-ss-table', cc.length >= 6 && 'is-wide')}>
+          <thead><tr><th scope="col" className="sk-ss-rowlbl"><span className="sk-sr">Line</span></th>{cc.map(c => <th key={c.key} scope="col" className={c.key === lead ? 'is-lead' : undefined}>{c.label}</th>)}</tr></thead>
           <tbody>
-            <tr>
-              <th scope="row" className="sk-table-name"><span className="sk-table-who">{name}</span><small>{meta}</small></th>
-              {cols.map(c => {
-                const raw = values[c.key] ?? c.val
-                const shown = raw == null ? '–' : (c.fmt ? c.fmt(raw) : raw)
-                return <td key={c.key} className={c.dim ? 'is-dim' : undefined}>{ready ? shown : '–'}</td>
-              })}
-            </tr>
+            {rows.map(r => (
+              <tr key={r.label}>
+                <th scope="row" className="sk-ss-rowlbl">{r.label}</th>
+                {cc.map(c => <td key={c.key} className={c.key === lead ? 'is-lead' : undefined}>{show(r.cells[c.key])}</td>)}
+              </tr>
+            ))}
           </tbody>
         </table>
-      </div>
-    </div>
-  )
-}
-
-// Groups of stats as ruled strips (basketball's PER GAME / DEFENSE / SHOOTING). groups: [{ label, items: [[v, k, tone]] }]
-export function StatGroups({ groups, size = 30 }) {
-  return (
-    <div className="bap-panel sk-statgroups">
-      {groups.map(g => (
-        <div key={g.label} className="sk-statgroup">
-          <span className="bap-eyebrow">{g.label}</span>
-          <StatStrip items={g.items} size={size} />
-        </div>
       ))}
-    </div>
+      {tags.length > 0 && <div className="sk-ss-tags">{tags.map(t => <span key={t.text} className={cx('sk-ss-tag', t.top && 'is-top')}>{t.text}</span>)}</div>}
+    </section>
   )
 }
+// a stat block's rows from season totals: the season line, and per game where a stat adds up (not a %, a rating, a
+// long or an x/y); cols: simParts statCols() shape ({ key, label, val, fmt }) · gp: games played
+const AVG_SKIP = /^(gp|pct|fgp|cmp%|rtg|rate|rating|lng|long|grd|grade|pbwr|rbwr|fg|xp|avg|ypc|ypr|ypa)$/i
+export function sheetRows(cols, gp) {
+  const season = {}, pg = {}
+  for (const c of cols) {
+    const v = c.val
+    season[c.key] = v == null ? null : c.fmt ? c.fmt(v) : (typeof v === 'number' ? v.toLocaleString() : v)
+    pg[c.key] = c.key === 'gp' ? null : (typeof v === 'number' && gp > 0 && !AVG_SKIP.test(c.key) && !(c.fmt && String(c.fmt(v)).includes('%')) ? (v / gp).toFixed(1) : null)
+  }
+  return [{ label: 'Season', cells: season }, { label: 'Per game', cells: pg }]
+}
+// a league-rank tag from a leaders board (lib/seasonFacts leaderBoard)
+export const rankTag = board => (board?.rank ? { text: board.rank === 1 ? `Leads the league · ${board.label}` : `No. ${board.rank} in the league · ${board.label}`, top: board.rank === 1 } : null)
 
 // League leaders, with his place. board: lib/seasonFacts leaderBoard() ({ label, rank, rows: [{ name, team, value, me, rank }] })
 export function LeadersList({ board, name = 'Guest', title = 'League Leaders' }) {
