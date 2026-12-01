@@ -393,14 +393,15 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i])}</g>`))
   ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="4.2"/>`))
   out.push(mode === 'both' ? num(false, u + 'L') + num(true, u + 'S') : num(mode === 'S'), '</g>')
+  // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one;
+  // drawn before the neck so the collar covers it there (no line through the collar)
+  out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
   // the neck: the inside of the back, its band, the collar
   out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
     `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`,
     `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW}" stroke-linejoin="round"/>`)
   // the light: the render's shade and sheen over everything sewn on
   out.push(useLayer(key, 's'), useLayer(key, 'l'))
-  // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one
-  out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
   return out.join('')
 }
 

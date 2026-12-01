@@ -404,7 +404,7 @@ def build(cut):
             if inside(P, neck)[0]: kill.append(f)
         bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(me); bm.free()
     add_mods(fr, 2); add_mods(bk, 1)
-    col = ribbon(surf, C['collar'], C['collarW'], 0.3, 1.6, 'collar')
+    col = ribbon(surf, C['collar'], C['collarW'], 0.15, 0.25, 'collar')   # (flat, sewn flush: a raised tube shaded into stripes)
     add_mods(col, 2, solid=0.012)
     bcol = ribbon(surf, C['backCollar'], C.get('backW', 3.4), 0.3, 0, 'bcollar', front=False)
     add_mods(bcol, 1, solid=0.01)
@@ -413,7 +413,7 @@ def build(cut):
         o = ribbon(surf, a, 4.2, 0.2, 1.4, f'arm{i}'); add_mods(o, 2, solid=0.01); arms.append(o)
     for mode in ('diffuse', 'gloss'):
         body_m = cloth('cloth-' + mode, mode, 62 if cut.startswith('tank') else 56, 0.28)
-        rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.25)
+        rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.06)
         for ob in (fr, bk):
             ob.data.materials.clear(); ob.data.materials.append(body_m)
         for ob in [col, bcol] + arms:
