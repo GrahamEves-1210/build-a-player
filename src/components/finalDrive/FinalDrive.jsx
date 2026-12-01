@@ -40,7 +40,7 @@ const quarterOf = s => (s.per === 4 ? 'Q4' : s.per === 5 ? 'OT' : `${s.per - 4}O
 
 // ── the field: a broadcast strip, team 0 going left to right ─────────────────────────────────────────────────
 function Field({ s, drive, flash }) {
-  const x = s.pos === 0 ? 100 - s.yl : s.yl
+  const x = s.phase === "try" ? (s.scorer === 0 ? 98 : 2) : s.phase === "kick" ? (s.kicker === 0 ? 35 : 65) : s.pos === 0 ? 100 - s.yl : s.yl
   const to = s.phase === 'play' || s.phase === 'try2' ? (s.pos === 0 ? Math.min(100, x + s.ytg) : Math.max(0, x - s.ytg)) : null
   const goal = s.ytg >= s.yl
   return (
