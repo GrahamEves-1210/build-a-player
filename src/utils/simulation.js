@@ -2135,7 +2135,7 @@ export const TE_ATTR_WEIGHT = {
   'speed':        0.08,
 }
 
-export function calcOVRTE(build, types = TE_TYPES) {
+export function calcOVRTE(build, types = TE_TYPES, exact = false) {
   const filled = types.filter(t => build[t])
   if (!filled.length) return null
 
@@ -2153,7 +2153,8 @@ export function calcOVRTE(build, types = TE_TYPES) {
     else if (minVal >= 8) bonus += 0.5
   }
 
-  return Math.min(99, Math.max(0, Math.round(base + bonus)))
+  // (exact: the same number before it's rounded to a whole OVR; the Daily Challenge board breaks ties by it to one decimal)
+  return Math.min(99, Math.max(0, exact ? base + bonus : Math.round(base + bonus)))
 }
 
 export function getArchetypeTE(ovr, build, types = TE_TYPES) {
@@ -2696,7 +2697,7 @@ export const DB_ATTR_WEIGHT = {
   'runSupport':      0.07,
 }
 
-export function calcOVRDB(build, types = DB_TYPES) {
+export function calcOVRDB(build, types = DB_TYPES, exact = false) {
   const filled = types.filter(t => build[t])
   if (!filled.length) return null
 
@@ -2714,7 +2715,8 @@ export function calcOVRDB(build, types = DB_TYPES) {
     else if (minVal >= 8) bonus += 0.5
   }
 
-  return Math.min(99, Math.max(0, Math.round(base + bonus)))
+  // (exact: the same number before it's rounded to a whole OVR; the Daily Challenge board breaks ties by it to one decimal)
+  return Math.min(99, Math.max(0, exact ? base + bonus : Math.round(base + bonus)))
 }
 
 export function getArchetypeDB(ovr, build, types = DB_TYPES) {
@@ -3343,7 +3345,7 @@ export const DL_ATTR_WEIGHT = {
   'size':            0.06,
 }
 
-export function calcOVRDL(build, types = DL_TYPES) {
+export function calcOVRDL(build, types = DL_TYPES, exact = false) {
   const filled = types.filter(t => build[t])
   if (!filled.length) return null
 
@@ -3360,7 +3362,8 @@ export function calcOVRDL(build, types = DL_TYPES) {
     else if (minVal >= 8) bonus += 0.5
   }
 
-  return Math.min(99, Math.max(0, Math.round(base + bonus)))
+  // (exact: the same number before it's rounded to a whole OVR; the Daily Challenge board breaks ties by it to one decimal)
+  return Math.min(99, Math.max(0, exact ? base + bonus : Math.round(base + bonus)))
 }
 
 // A build's spot on the line comes from its Size chip, the same chip that
@@ -3812,7 +3815,7 @@ export const LB_ATTR_WEIGHT = {
   'size':            0.08,
 }
 
-export function calcOVRLB(build, types = LB_TYPES) {
+export function calcOVRLB(build, types = LB_TYPES, exact = false) {
   const filled = types.filter(t => build[t])
   if (!filled.length) return null
 
@@ -3829,7 +3832,8 @@ export function calcOVRLB(build, types = LB_TYPES) {
     else if (minVal >= 8) bonus += 0.5
   }
 
-  return Math.min(99, Math.max(0, Math.round(base + bonus)))
+  // (exact: the same number before it's rounded to a whole OVR; the Daily Challenge board breaks ties by it to one decimal)
+  return Math.min(99, Math.max(0, exact ? base + bonus : Math.round(base + bonus)))
 }
 
 // How a linebacker plays, from his build: 'cover' (drops and covers), 'thumper' (downhill, takes on guards),
@@ -4188,7 +4192,7 @@ export function runLBSimulation(build, team = null, isAllTime = false, script = 
 // ── OL SIMULATION ─────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
 
-export function calcOVROL(build, types = OL_TYPES) {
+export function calcOVROL(build, types = OL_TYPES, exact = false) {
   const filled = types.filter(t => build[t])
   if (!filled.length) return null
 
@@ -4206,7 +4210,8 @@ export function calcOVROL(build, types = OL_TYPES) {
     else if (minVal >= 8) bonus += 0.5
   }
 
-  return Math.min(99, Math.max(0, Math.round(base + bonus)))
+  // (exact: the same number before it's rounded to a whole OVR; the Daily Challenge board breaks ties by it to one decimal)
+  return Math.min(99, Math.max(0, exact ? base + bonus : Math.round(base + bonus)))
 }
 
 // The build's spot on the line comes from the Size chip — the same chip that
@@ -4741,7 +4746,7 @@ export { kLine, kRanges, kTotals }
 
 AT_DIFFICULTY.k = { reg: 0.17, po: -0.015 }   // the same win formula as OL and the defense, so the same offset
 
-export function calcOVRK(build, types = K_TYPES) {
+export function calcOVRK(build, types = K_TYPES, exact = false) {
   const filled = types.filter(t => build[t])
   if (!filled.length) return null
   const totalW = filled.reduce((s, t) => s + (K_ATTR_WEIGHT[t] ?? 0.3), 0)
@@ -4754,7 +4759,8 @@ export function calcOVRK(build, types = K_TYPES) {
   const top = base > 88 ? 88 + (base - 88) * 0.54 : base
   // (+3 on every kicker, capped at 99: the owner, 2026-11-19, when A+ across the board read 96 and 99 was out of reach.
   // The build's (utils/simulation.js calcOVRK) and the real kickers' (data/ks.js kOVR) stay one scale)
-  return Math.min(99, Math.max(0, Math.round(top) + 3))
+  // (exact: the same number before it's rounded to a whole OVR; the Daily Challenge board breaks ties by it to one decimal)
+  return Math.min(99, Math.max(0, exact ? top + 3 : Math.round(top) + 3))
 }
 
 export function getArchetypeK(ovr, build, types = K_TYPES) {

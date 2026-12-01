@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SkRows } from './Skeleton'
 import { XpIco } from './GainIcons'
-import { useProgress, dailyState, retryDaily, fetchDailyBoard, fetchWeeklyCup, weekOf, weekEnds, CUP_COINS, CUP_ITEM, msToReset, claimMission, claimStreak, missionDef, STREAK_REWARDS, buyFreeze, FREEZE_PRICE, FREEZE_MAX, streakLost, restoreStreak } from '../../lib/progress'
+import { useProgress, dailyState, retryDaily, fetchDailyBoard, dailyScore, fetchWeeklyCup, weekOf, weekEnds, CUP_COINS, CUP_ITEM, msToReset, claimMission, claimStreak, missionDef, STREAK_REWARDS, buyFreeze, FREEZE_PRICE, FREEZE_MAX, streakLost, restoreStreak } from '../../lib/progress'
 import { sfx, haptic, claimFx } from '../../lib/juice'
 import { IS_APP } from '../../lib/platform'
 import WatchVideo from './WatchVideo'
@@ -122,7 +122,7 @@ function Challenge({ p, sport, dc, board }) {
         <span className="ag-challenge-sub">Everyone gets the same spins today. One run: no resets, and leaving mid-run ends the day.</span>
         {dc.done ? (
           <div className="ag-challenge-result">
-            {dc.forfeit ? <span><b>LEFT</b> no score today</span> : <span><b>{dc.ovr}</b> OVR</span>}
+            {dc.forfeit ? <span><b>LEFT</b> no score today</span> : <span><b>{dailyScore({ ovr: dc.ovr, ovr_exact: dc.ovrExact })}</b> OVR</span>}
             {mine >= 0 && <span className="ag-challenge-rank">#{mine + 1} TODAY</span>}
           </div>
         ) : (
@@ -143,7 +143,8 @@ function Challenge({ p, sport, dc, board }) {
 
 function BoardRows({ p, board, total = false }) {
   const mine = board?.rows.findIndex(r => r.user_id === p.user?.id) ?? -1
-  const val = r => (total ? r.total : r.ovr)
+  // (a Daily score to one decimal, 97.4: the board's tie-breaker; the Weekly Cup's total stays whole)
+  const val = r => (total ? r.total : dailyScore(r))
   const days = r => (total ? <small className="ag-cup-days">{r.days}/7</small> : null)
   return (
     <>

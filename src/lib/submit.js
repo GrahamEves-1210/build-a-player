@@ -48,5 +48,12 @@ export async function saveSalary({ sport, infinite, date, picks, pos, sent }, ro
 export async function saveDaily(row) {
   const r = await viaServer('daily', { day: row.day, build: row.build })
   if (r) return asInsert(r)
-  return supabase.from('daily_challenge_results').insert(row)
+  // ovr_exact (the board's tie-breaker, supabase/daily_challenge_decimals.sql): a database without
+  // the column yet (42703 / PGRST204) takes the row without it
+  const res = await supabase.from('daily_challenge_results').insert(row)
+  if (row.ovr_exact != null && ['42703', 'PGRST204'].includes(res.error?.code)) {
+    const { ovr_exact, ...old } = row
+    return supabase.from('daily_challenge_results').insert(old)
+  }
+  return res
 }
