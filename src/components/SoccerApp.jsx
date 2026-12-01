@@ -154,7 +154,7 @@ const archOf = (ovr, b, types) => (SoccerSim.getSoccerArchetype ?? soccerArchety
 // (the owner, 2026-11-25). The middle face is the big one.
 const FACE_PICKS = {
   current: [['Lamine Yamal', 'soccer/fm-1467236'], ['Erling Haaland', 'soccer/fm-737066'], ['Kylian Mbappé', 'soccer/fm-701154']],
-  alltime: [['Cristiano Ronaldo', 'soccer/fm-30893'], ['Diego Maradona', 'soccer/fmr-158546'], ['Lionel Messi', 'soccer/fm-30981']],
+  alltime: [['Cristiano Ronaldo', 'soccer/fm-30893'], ['Diego Maradona', 'soccer/fmr-158546'], ['Ronaldinho', 'soccer/fmr-30743']],   // (one Argentina shirt, then Brazil's: owner 12-01)
 }
 const HOME_FACES = Object.fromEntries(['current', 'alltime'].map(k => [k, FACE_PICKS[k].map(([n, id]) => {
   const p = POOL_PLAYERS[k].find(p => p.name === n)
