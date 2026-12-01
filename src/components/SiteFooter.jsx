@@ -86,6 +86,8 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
           <a className="splash-site-footer-link" href="/">Build-A-Player</a>
           <a className="splash-site-footer-link" href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0</a>
           <a className="splash-site-footer-link" href="https://whosthatprospect.com" target="_blank" rel="noopener noreferrer">Who's That Prospect</a>
+          {/* Depth Chart left Home for Final Drive (owner 11-30): it lives here, under Who's That Prospect */}
+          <a className="splash-site-footer-link" href="/depth-chart" onClick={e => { if (window.__bapPage?.sport === 'nfl') { e.preventDefault(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'depth-chart' })) } }}>Depth Chart</a>
         </div>
         <div className="splash-site-footer-col">
           <div className="splash-site-footer-head">Info</div>

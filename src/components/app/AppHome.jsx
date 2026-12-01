@@ -333,6 +333,14 @@ const DepthArt = () => (
   </span>
 )
 
+// Final Drive (Depth Chart's old spot, owner 11-30): the scoreboard bug of a late drive, the ball on the field
+const DriveArt = () => (
+  <span className="ag-drive" aria-hidden="true">
+    <span className="ag-drive-bug"><b>Q4</b><em>1:52</em><i>3RD &amp; 6</i></span>
+    <span className="ag-drive-field"><u /><s /><i /></span>
+  </span>
+)
+
 // Players of the Day: the five who earned the most XP today, across every mode
 // (fetchPlayersOfDay). Refreshes every couple of minutes while home is open.
 function PlayersOfDay() {
@@ -401,7 +409,7 @@ let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens t
 
 // `soon`: modes this sport shows locked as COMING SOON ({ career, salary, squad }: soccer's
 // SOCCER_MODES). `faces`: soccer's strikers on its two pool cards ({ current, alltime }, headshot ids)
-export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
+export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
   const prog = useProgress()
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
   // spot is put back as the page grows, for a moment, until the player moves it themselves.
@@ -629,12 +637,13 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onVersus
               : <TeamRow />}
           </ModeArt>
         )}
-        {!isBucket && (
-          <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>
-        )}
+        {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
+        {!isBucket && (onFinalDrive
+          ? <ModeArt small kind="quick" tone="drive" title="FINAL DRIVE" tag="NEW" line="Build a QB, run the drill" onClick={onFinalDrive}><DriveArt /></ModeArt>
+          : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
     </section>
-  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
+  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
 
   return (
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>

@@ -13,7 +13,7 @@ import { useStorePrices, PRO_PLAN_ID } from '../../lib/iap'
 import { openCheckout, openBillingPortal, billingDue, restorePro, PRO_PRICE, perMonth } from '../../lib/webCheckout'
 import { sellsHere } from '../../lib/storefront'
 import { isPro } from '../../lib/progress'
-import { IconQuestion, IconInfo, IconChat, IconDiscord, IconX, IconClose, IconShield, IconDoc, IconPodium, IconPlay, IconCrown, IconHome, IconGear, IconStar, IconFlame, IconTarget } from './icons'
+import { IconQuestion, IconInfo, IconChat, IconDiscord, IconX, IconClose, IconShield, IconDoc, IconPodium, IconPlay, IconCrown, IconHome, IconGear, IconStar, IconFlame, IconTarget, IconClipboard } from './icons'
 import { SectionHead } from '../ui/Bap'
 import { WHATS_NEW } from '../../lib/whatsNew'
 import { useProgress } from '../../lib/progress'
@@ -242,6 +242,8 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
                   BAP Pro are on Home's player card and the profile, not here: too many buttons) */}
               {!IS_APP && <Row tone="mint" Icon={IconHome} title="Home" onClick={go(() => nav('home'))} />}
               <Row tone="mint" Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
+              {/* Depth Chart left Home for Final Drive (owner 11-30): the app has no website footer, so it's here */}
+              {sport === 'nfl' && <Row tone="mint" Icon={IconClipboard} title="Depth Chart" end="MINI GAME" onClick={go(() => nav('depth-chart'))} />}
               <Row tone="mint" Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
               {(isPro() || sellsHere()) && <Row tone="gold" Icon={IconCrown} title="BAP Pro" end={isPro() ? 'ACTIVE' : '+50% COINS'} onClick={() => setView('pro')} />}
             </div>

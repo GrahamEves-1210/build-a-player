@@ -5788,6 +5788,18 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-mc--squad { background: linear-gradient(150deg, #a57f1e, #3a2b08 80%); }
 .ag-mc--blacktop { background: #1c1c1e; }
 .ag-mc--depth { background: linear-gradient(150deg, #c9222e, #4d0b11 80%); }
+.ag-mc--drive { background: linear-gradient(150deg, #1d6b40, #071c0f 80%); }
+/* Final Drive's art: a scoreboard bug over a strip of field, the ball short of the yellow line */
+.ag-drive { position: absolute; left: 9px; right: 9px; bottom: 9px; z-index: 1; display: grid; gap: 6px; }
+.ag-drive-bug { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 5px; background: rgba(0,0,0,.55); font-style: normal; }
+.ag-drive-bug b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 2px; color: rgba(255,255,255,.7); }
+.ag-drive-bug em { font-family: var(--ag-display); font-style: normal; font-size: 20px; line-height: 1; color: #f2c94c; }
+.ag-drive-bug i { margin-left: auto; font-family: var(--ag-font); font-style: normal; font-size: 16px; letter-spacing: 1.5px; color: #fff; }
+.ag-drive-field { position: relative; height: 34px; border-radius: 5px; overflow: hidden; background: repeating-linear-gradient(90deg, #2a7a47 0 10%, #256f41 10% 20%); }
+.ag-drive-field u { position: absolute; top: 0; bottom: 0; left: 58%; width: 2px; background: #4ea8ff; }
+.ag-drive-field s { position: absolute; top: 0; bottom: 0; left: 72%; width: 2px; background: #f2c94c; text-decoration: none; }
+.ag-drive-field i { position: absolute; top: 11px; left: calc(58% - 9px); width: 18px; height: 11px; border-radius: 50%; background: #9a5a2a; border: 1px solid #f2e6d8; }
+@media (min-width: 700px) { .ag-drive { left: auto; width: min(50%, 320px); } }
 
 /* the art: the built players standing on the card's floor and running off it */
 .ag-art { position: absolute; z-index: 1; display: block; height: 118%; width: auto; max-width: none; bottom: -6%; pointer-events: none; }
