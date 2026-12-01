@@ -251,7 +251,9 @@ const TEE = {
   // the 3D jersey's number (owner 12-01: taller, and up where a real one sits, its top a hand under the collar)
   num3: [100, 106, 55, 86],
   collarW: 8,
-  backW: 6.5,
+  // (the back band lower, the front clipped to the outline: the collar sits near flush, owner 12-01: "football
+  // jerseys collars are too popped")
+  backW: 4.8,
 }
 // a modern basketball tank: narrow straps, deep armholes, a slim body that tapers a little to the hem
 const TANK = {
@@ -464,7 +466,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
       lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
     mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:40px),(max-height:40px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
-    `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
+    `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><clipPath id="${u}nk"><path d="${bodyD}"/><path d="${round ? S.backRound : S.back}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
     // its shadow, soft, a little below
     `<path d="${bodyD}" fill="#000" opacity=".4" filter="url(#${u}sh)" transform="translate(0 5)"/>`,
     `<path d="${bodyD}" fill="${kit.body}"/>`,
@@ -481,10 +483,12 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one;
   // drawn before the neck so the collar covers it there (no line through the collar)
   out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
-  // the neck: the inside of the back, its band, the collar
+  // the neck: the inside of the back, its band, the collar (the bands kept inside the jersey's outline: a tank's thick
+  // neck band ran off the straps' tops, and a football collar's corners stood up off the shoulders, owner 12-01;
+  // scripts/jerseys-3d/jersey.py clips its bands the same way)
   out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
-    `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`,
-    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/>`)
+    `<g${cut !== 'soc' ? ` clip-path="url(#${u}nk)"` : ''}><path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`,
+    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/></g>`)
   // the light: the render's shade and sheen over everything sewn on
   out.push(useLayer(key, 's'), useLayer(key, 'l'))
   return out.join('')
