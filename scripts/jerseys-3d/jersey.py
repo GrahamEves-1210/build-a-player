@@ -24,18 +24,18 @@ os.makedirs(OUT, exist_ok=True)
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
 CUTS = {
     'tee': dict(
-        body='M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21L100 49Z',
-        back='M79 21Q100 11 121 21L100 49Z',
-        collar='M78 20L100 50L122 20', collarW=5.6, backCollar='M80 20Q100 12 120 20',
+        body='M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21C119 40 111 46 100 46C89 46 81 40 79 21Z',
+        back='M79 21Q100 11 121 21C119 40 111 46 100 46C89 46 81 40 79 21Z',
+        collar='M78 20C80 42 89 47.5 100 47.5C111 47.5 120 42 122 20', collarW=5.6, backCollar='M80 20Q100 12 120 20',
         seams=['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89', 'M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
         yoke='M58 30Q100 50 142 30',
         cuffs=[((9, 95), (41, 105)), ((159, 105), (191, 95))],
         hem='M50 187C80 193 120 193 150 187',
         pads=[(66, 44, 30, 7.0), (134, 44, 30, 7.0)], depth=0.6, arms=[]),
     'tankv': dict(
-        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14L100 52Z',
-        back='M82 14Q100 6 118 14L100 52Z',
-        collar='M81 13L100 53L119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
+        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14C116 37 109 47 100 47C91 47 84 37 82 14Z',
+        back='M82 14Q100 6 118 14C116 37 109 47 100 47C91 47 84 37 82 14Z',
+        collar='M81 13C83 39 91 48.5 100 48.5C109 48.5 117 39 119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
         seams=['M56 105L58 188', 'M144 105L142 188'], yoke=None, cuffs=[],
         hem='M46 186Q100 194 154 186',
         pads=[(74, 34, 16, 2.0), (126, 34, 16, 2.0)], depth=0.5,
@@ -267,7 +267,7 @@ def sheet(surf, polys, front, step=1.0, name='sheet'):
     for poly in me.polygons:
         for li in poly.loop_indices:
             v = me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = (v.x / (2 * S) + 0.5, v.z / (2 * S) + 0.5)
+            uv.data[li].uv = (v.x / (200 * S) + 0.5, v.z / (200 * S) + 0.5)   # (0..1 over the 200-unit design)
     for poly in me.polygons: poly.use_smooth = True
     ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
     return ob
@@ -306,18 +306,20 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
     p = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord')
     # knit: fine grain everywhere, a mesh of little holes (or a collar's ribs)
-    noise = N.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 900; noise.inputs['Detail'].default_value = 2
+    noise = N.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 140; noise.inputs['Detail'].default_value = 2
     L.new(tc.outputs['Object' if rib else 'UV'], noise.inputs['Vector'])
     if rib:
         pat = N.new('ShaderNodeTexWave'); pat.wave_type = 'BANDS'; pat.bands_direction = 'X'; pat.inputs['Scale'].default_value = 160
         L.new(tc.outputs['Object'], pat.inputs['Vector']); po = pat.outputs['Fac']
     else:
-        pat = N.new('ShaderNodeTexVoronoi'); pat.inputs['Scale'].default_value = mesh_scale; pat.feature = 'F1'
+        # (the dimpled mesh: a regular grid of little pits, about 3.5 design units apart, visible on a card)
+        pat = N.new('ShaderNodeTexVoronoi'); pat.inputs['Scale'].default_value = mesh_scale; pat.feature = 'F1'; pat.inputs['Randomness'].default_value = 0.0
         L.new(tc.outputs['UV'], pat.inputs['Vector']); po = pat.outputs['Distance']
     mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'
     L.new(po, mx.inputs[0]); mx.inputs[1].default_value = 1.0
-    L.new(noise.outputs['Fac'], mx.inputs[2])
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt; bump.inputs['Distance'].default_value = 0.002
+    nk = N.new('ShaderNodeMath'); nk.operation = 'MULTIPLY'; nk.inputs[1].default_value = 0.35
+    L.new(noise.outputs['Fac'], nk.inputs[0]); L.new(nk.outputs[0], mx.inputs[2])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt; bump.inputs['Distance'].default_value = 0.002 if rib else 0.012
     L.new(mx.outputs[0], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
     if mode == 'diffuse':
         p.inputs['Base Color'].default_value = (0.8, 0.8, 0.8, 1)
@@ -325,10 +327,10 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
         p.inputs['Specular IOR Level'].default_value = 0.0
     else:
         p.inputs['Base Color'].default_value = (0, 0, 0, 1)
-        p.inputs['Roughness'].default_value = 0.3
-        p.inputs['Specular IOR Level'].default_value = 0.55
-        p.inputs['Sheen Weight'].default_value = 0.25
-        p.inputs['Sheen Roughness'].default_value = 0.35
+        p.inputs['Roughness'].default_value = 0.58
+        p.inputs['Specular IOR Level'].default_value = 0.3
+        p.inputs['Sheen Weight'].default_value = 0.45
+        p.inputs['Sheen Roughness'].default_value = 0.5
     return m
 
 # ── scene ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -343,7 +345,7 @@ def setup():
         sc.cycles.device = 'GPU'
     except Exception: pass
     sc.cycles.samples = SAMPLES
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = os.environ.get('J3D_DENOISE', '1') == '1'
     sc.render.resolution_x = sc.render.resolution_y = RES
     sc.render.resolution_percentage = 100
     sc.render.film_transparent = True
@@ -410,7 +412,7 @@ def build(cut):
     for i, a in enumerate(C['arms']):
         o = ribbon(surf, a, 4.2, 0.2, 1.4, f'arm{i}'); add_mods(o, 2, solid=0.01); arms.append(o)
     for mode in ('diffuse', 'gloss'):
-        body_m = cloth('cloth-' + mode, mode, 230 if cut.startswith('tank') else 200, 0.04)
+        body_m = cloth('cloth-' + mode, mode, 62 if cut.startswith('tank') else 56, 0.28)
         rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.25)
         for ob in (fr, bk):
             ob.data.materials.clear(); ob.data.materials.append(body_m)
