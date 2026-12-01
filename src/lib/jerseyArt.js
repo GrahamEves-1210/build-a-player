@@ -123,6 +123,8 @@ export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150
 // where it sits on each cut (the 200 × 200 drawing): [cx, cy, cap height, chest width, arc radius, how far the
 // number steps down under it]
 export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5] }
+// the 3D jersey's (owner 12-01: up with the number, clear of the collar)
+export const CHEST3 = { tee: [100, 70, 11, 74, 150, 5], tank: [100, 63, 10, 60, 120, 5], soc: [100, 64, 9.5, 62, 160, 5] }
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 110 }) : '')
 
@@ -168,14 +170,14 @@ const TILE = '#0d1110', TILE_LO = '#080b0a'
 // ── Sleeve trim ─────────────────────────────────────────────────────────────────────────────────────────────────
 // Drawn inside a sleeve's clip. Bands run parallel to the cuff [[ax, ay], [bx, by]]: o is the distance up the
 // sleeve from the cuff, t the distance along it; bow curves a band round the arm.
-function sleeveTrim(kit, cuff) {
+function sleeveTrim(kit, cuff, bowK = 2) {
   const [kind, ...cols] = kit.sleeve ?? ['none']
   if (kind === 'none') return ''
   const [[ax, ay], [bx, by]] = cuff
   const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy)
   const ux = dx / len, uy = dy / len, nx = uy, ny = -ux     // along the cuff, and up the sleeve
   const p = (t, o) => `${f1(ax + ux * t + nx * o)} ${f1(ay + uy * t + ny * o)}`
-  const band = (s, w, col, bow = 2) =>
+  const band = (s, w, col, bow = bowK) =>
     `<path d="M${p(-14, s)}Q${p(len / 2, s - bow)} ${p(len + 14, s)}L${p(len + 14, s + w)}Q${p(len / 2, s + w - bow)} ${p(-14, s + w)}Z" fill="${col}"/>`
   const c = cols[0] ?? '#ffffff', c2 = cols[1]
   const k = len / 30
@@ -225,12 +227,13 @@ function shirtPattern(pat) {
 // Three cuts: a football jersey over pads ('tee'), a slim basketball tank ('tank'), a football club's shirt
 // ('soc'). 200 × 200, the shadow included.
 const TEE = {
-  body: 'M76 21C68 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
-  sleeves: ['M43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C49 67 52 48 59 29Z', 'M157 33C170 39 178 49 184 63L191 95C181 101 170 104 159 105L151 89C151 67 148 48 141 29Z'],
-  seams: ['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89'],
-  cuffs: [[[9, 95], [41, 105]], [[159, 105], [191, 95]]],
-  panels: ['M49 89C50 121 50 160 50 187L63 189C63 160 62 124 59 93Z', 'M151 89C150 121 150 160 150 187L137 189C137 160 138 124 141 93Z'],
-  panelSeams: ['M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
+  // (owner 12-01: the sleeves a little bigger, still set over the pads)
+  body: 'M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
+  sleeves: ['M43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C49 69 52 48 59 29Z', 'M157 33C171 39 180 50 186 65L194 100C183 106 171 110 160 111L151 92C151 69 148 48 141 29Z'],
+  seams: ['M59 29C52 48 49 69 49 92', 'M141 29C148 48 151 69 151 92'],
+  cuffs: [[[6, 100], [40, 111]], [[160, 111], [194, 100]]],
+  panels: ['M49 92C50 123 50 160 50 187L63 189C63 160 62 126 59 96Z', 'M151 92C150 123 150 160 150 187L137 189C137 160 138 126 141 96Z'],
+  panelSeams: ['M59 96C62 126 63 160 63 189', 'M141 96C138 126 137 160 137 189'],
   yoke: 'M58 30Q100 50 142 30',
   back: 'M76 21Q100 10 124 21L108 39Q100 50 92 39Z',
   collar: 'M75 20L92.8 40Q100 51 107.2 40L125 20',
@@ -240,26 +243,31 @@ const TEE = {
   vol: [[100, 92, 64], [66, 44, 34], [134, 44, 34]],
   sides: [40, 160],
   num: [100, 122, 50, 84],
+  // the 3D jersey's number (owner 12-01: taller, and up where a real one sits, its top a hand under the collar)
+  num3: [100, 106, 55, 86],
   collarW: 8,
   backW: 6.5,
 }
 // a modern basketball tank: narrow straps, deep armholes, a slim body that tapers a little to the hem
 const TANK = {
-  body: 'M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14L104.7 42Q100 52 95.3 42Z',
-  bodyRound: 'M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14Q100 46 82 14Z',
+  // (owner 12-01: the NBA City Edition product shots' silhouette: tall and narrow, about 1 : 1.45; narrow straps rising
+  // straight to a high neck; deep armholes scooping down to 40% of the height; straight sides, a long flat hem)
+  body: 'M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
+  bodyRound: 'M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
   sleeves: [],
-  panels: ['M42 98C47 100 52 102 56 105L58 188L46 186Z', 'M158 98C153 100 148 102 144 105L142 188L154 186Z'],
-  panelSeams: ['M56 105L58 188', 'M144 105L142 188'],
-  back: 'M82 14Q100 6 118 14L104.7 42Q100 52 95.3 42Z',
-  backRound: 'M82 14Q100 6 118 14Q100 46 82 14Z',
-  collar: 'M81 13L95.3 43Q100 53 104.7 43L119 13',
-  collarRound: 'M81 13Q100 48 119 13',
-  backCollar: 'M83 13Q100 7 117 13',
-  arms: ['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98'],
-  hem: 'M46 186Q100 194 154 186',
-  vol: [[100, 96, 54], [72, 30, 16], [128, 30, 16]],
-  sides: [42, 158],
+  panels: ['M39 82C45 84 50 86 54 89L56 188L41 186Z', 'M161 82C155 84 150 86 146 89L144 188L159 186Z'],
+  panelSeams: ['M54 89L56 188', 'M146 89L144 188'],
+  back: 'M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
+  backRound: 'M79 10Q100 18 121 10C119 33 110 41 100 41C90 41 81 33 79 10Z',
+  collar: 'M78.4 9L96 34Q100 41 104 34L121.6 9',
+  collarRound: 'M78.4 9C80.6 34.5 90 43.5 100 43.5C110 43.5 119.4 34.5 121.6 9',
+  backCollar: 'M80 10Q100 17.5 120 10',
+  arms: ['M69 10C67 22 66 32 62 44C57 60 50 74 39 82', 'M131 10C133 22 134 32 138 44C143 60 150 74 161 82'],
+  hem: 'M41 186Q100 192 159 186',
+  vol: [[100, 100, 56], [74, 22, 12], [126, 22, 12]],
+  sides: [39, 161],
   num: [100, 118, 44, 70],
+  num3: [100, 98, 52, 80],
   collarW: 5,
 }
 // a football club's shirt: no pads, the sleeves set in and angled down, a crew collar
@@ -277,6 +285,7 @@ const SOC = {
   vol: [[100, 92, 58], [64, 40, 26], [136, 40, 26]],
   sides: [48, 152],
   num: [100, 114, 44, 70],
+  num3: [100, 105, 47, 72],
   collarW: 5,
 }
 const CUTS = { tee: TEE, tank: TANK, soc: SOC }
@@ -406,6 +415,29 @@ function layerDefs() {
   for (const key of NEED) for (const part of ['s', 'l']) d += `<image id="${LAYER_ID(key, part)}" width="200" height="200" href="${LAYERS[key][part === 's' ? 'shade' : 'light']}"/>`
   return `<defs>${d}</defs>`
 }
+// the seams and stitches over the flat colours, under the render's light: a join (a fine dark line) with its stitch
+// rows beside it, the hem and the cuffs turned up and twin-needle stitched. Hidden at 150px and under.
+function stitching(kit, S, u) {
+  const pale = lum(kit.body) > 0.6, dk = lum(kit.body) < 0.04
+  const jo = pale ? 0.22 : dk ? 0.5 : 0.3, so = pale ? 0.16 : dk ? 0.16 : 0.2
+  const sc = pale ? '#000' : '#fff'
+  const join = d => `<path d="${d}" fill="none" stroke="#000" stroke-width=".7" opacity="${jo}"/>`
+  const st = (d, dx = 0, dy = 0) => `<path d="${d}" fill="none" stroke="${sc}" stroke-width=".42" stroke-dasharray="1.2 1" opacity="${so}"${dx || dy ? ` transform="translate(${dx} ${dy})"` : ''}/>`
+  let o = ''
+  ;(S.panelSeams ?? []).forEach((d, i) => { const s = i ? -1.3 : 1.3; o += join(d) + st(d, -s) + st(d, s) })
+  ;(S.seams ?? []).forEach((d, i) => { o += join(d) + st(d, i ? -1.4 : 1.4) })
+  if (S.yoke) o += st(S.yoke, 0, 1.2)
+  // the hem turned up: two stitch rows a little above it
+  if (S.hem) o += st(S.hem, 0, -4.2) + st(S.hem, 0, -5.6)
+  ;(S.cuffs ?? []).forEach(([[ax, ay], [bx, by]]) => {
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len
+    const ln = k => `M${f1(ax + nx * k - dx * 0.15)} ${f1(ay + ny * k - dy * 0.15)}L${f1(bx + nx * k + dx * 0.15)} ${f1(by + ny * k + dy * 0.15)}`
+    o += st(ln(2.6)) + st(ln(3.8))
+  })
+  ;(S.arms ?? []).forEach((d, i) => { o += st(d, i ? -2.8 : 2.8, 0) })
+  return `<g class="${u}st"><style>@media (max-width:150px),(max-height:150px){.${u}st{display:none}}</style>${o}</g>`
+}
+
 // mode: 'L' (the sewn number), 'S' (a heavier, bigger one: drawn 60px or under), 'both' (picked by the picture's size)
 function jersey3d(kit, number, cut, u, mode = 'L') {
   if (!LAYERS) return null
@@ -416,12 +448,12 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   const bodyD = round ? S.bodyRound : S.body
   const dark = lum(kit.body) < 0.03
   const n = String(number ?? '').slice(0, 2)
-  const [nx, ny, nh, nw] = S.num
+  const [nx, ny, nh, nw] = S.num3 ?? S.num
   const trim = kit.line ?? (contrast(kit.collar, kit.body) > 1.4 ? kit.collar : null)
-  const wl = kit.place && CHEST[cut] ? CHEST[cut][5] : 0
+  const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
   const numLine = kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
   // (the city over the number, large only: the number steps down a little under it)
-  const num = (small, cls = '') => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small ? '' : chestOn(kit, cut, { fill: kit.num, line: numLine })) + (!n ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 2 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
+  const num = (small, cls = '') => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small ? '' : chestOn(kit, cut, { fill: kit.num, line: numLine }, CHEST3[cut])) + (!n ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
       lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
@@ -432,8 +464,12 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
     `<path d="${bodyD}" fill="${kit.body}"/>`,
     `<g clip-path="url(#${u}b)">`, shirtPattern(kit.pat),
   ]
-  ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i])}</g>`))
+  ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i], 3.6)}</g>`))
+  // the side panels, a shade deeper (a different knit), set in under the arms
+  ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.045 : 0.07}"/>`))
   ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="4.2"/>`))
+  // the sewing, large only (haze under 150px)
+  if (mode !== 'S') out.push(stitching(kit, S, u))
   out.push(mode === 'both' ? num(false, u + 'L') + num(true, u + 'S') : num(mode === 'S'), '</g>')
   // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one;
   // drawn before the neck so the collar covers it there (no line through the collar)
