@@ -438,7 +438,7 @@ function stitching(kit, S, u) {
   return `<g class="${u}st"><style>@media (max-width:150px),(max-height:150px){.${u}st{display:none}}</style>${o}</g>`
 }
 
-// mode: 'L' (the sewn number), 'S' (a heavier, bigger one: drawn 60px or under), 'both' (picked by the picture's size)
+// mode: 'L' (the sewn number), 'S' (a heavier, bigger one: drawn 40px or under; owner 12-01: phones get the same drawing as desktop), 'both' (picked by the picture's size)
 function jersey3d(kit, number, cut, u, mode = 'L') {
   if (!LAYERS) return null
   const key = cut === 'tank' ? (kit.neck === 'round' ? 'tankr' : 'tankv') : cut
@@ -457,7 +457,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
       lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
-    mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:60px),(max-height:60px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
+    mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:40px),(max-height:40px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
     `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
     // its shadow, soft, a little below
     `<path d="${bodyD}" fill="#000" opacity=".4" filter="url(#${u}sh)" transform="translate(0 5)"/>`,
@@ -544,7 +544,7 @@ function duo(league, team, colors, kit, number, tank, u, size) {
   }
   const tag = has3d()
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
-    `<style>.${u}S,.${u}T{display:none}@media (max-width:60px),(max-height:60px){.${u}L{display:none}.${u}S{display:inline}}` +
+    `<style>.${u}S,.${u}T{display:none}@media (max-width:40px),(max-height:40px){.${u}L{display:none}.${u}S{display:inline}}` +
     (tag ? `@media (max-width:24px),(max-height:24px){.${u}S{display:none}.${u}T{display:inline}}` : '') + '</style>' +
     `<g class="${u}L">${one(false)}</g><g class="${u}S">${one(true)}</g>${tag ? `<g class="${u}T">${one(true, true)}</g>` : ''}</svg>`
 }

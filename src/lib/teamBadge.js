@@ -197,8 +197,8 @@ export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', siz
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
-    ? `<style>.s,.m{display:none}@media (max-width:60px){.l{display:none}.m{display:inline}}@media (max-width:40px){.m{display:none}.s{display:inline}}</style><g class="l">${badge(kind, look, t, u + 'p', false, place)}</g><g class="m">${body}</g><g class="s">${bodySm}</g>`
-    : `<style>.s{display:none}@media (max-width:40px){.l{display:none}.s{display:inline}}</style><g class="l">${body}</g><g class="s">${bodySm}</g>`)
+    ? `<style>.s,.m{display:none}@media (max-width:60px){.l{display:none}.m{display:inline}}@media (max-width:22px){.m{display:none}.s{display:inline}}</style><g class="l">${badge(kind, look, t, u + 'p', false, place)}</g><g class="m">${body}</g><g class="s">${bodySm}</g>`
+    : `<style>.s{display:none}@media (max-width:22px){.l{display:none}.s{display:inline}}</style><g class="l">${body}</g><g class="s">${bodySm}</g>`)
   if (chip) {
     // a coach: the badge a little smaller, his title on a dark plate across its foot
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"><g transform="translate(12 2) scale(.76)">${badge(kind, look, t, u, false)}</g>` +
