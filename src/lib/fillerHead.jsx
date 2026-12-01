@@ -66,11 +66,10 @@ export function paintHead(src, kind, skin, look = 'face') {
           const ex = cx + sd * gap
           g.strokeStyle = css(t, 0.55, 0.8); g.lineWidth = 4.2
           g.beginPath(); g.moveTo(ex - sd * 14, eye - 9); g.quadraticCurveTo(ex, eye - 13, ex + sd * 15, eye - 9.5); g.stroke()
-          // cartoon eyes (owner 12-01): a white oval, a dark pupil, a highlight
-          g.fillStyle = '#f4efe8'; g.beginPath(); g.ellipse(ex, eye + 1, 7.5, 6, 0, 0, Math.PI * 2); g.fill()
-          g.strokeStyle = css(t, 0.4, 0.7); g.lineWidth = 1.2; g.stroke()
-          g.fillStyle = '#17110c'; g.beginPath(); g.arc(ex + sd * -0.8, eye + 1.8, 3.6, 0, Math.PI * 2); g.fill()
-          g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + sd * -0.8 + 1.3, eye + 0.4, 1.1, 0, Math.PI * 2); g.fill()
+          // cute drawn eyes (owner 12-01): a tall dark oval, a big shine at the top and a small one under it
+          g.fillStyle = '#1a120d'; g.beginPath(); g.ellipse(ex, eye + 1.5, 5.2, 7, 0, 0, Math.PI * 2); g.fill()
+          g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex + 1.6, eye - 1.4, 2.1, 2.5, 0, 0, Math.PI * 2); g.fill()
+          g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(ex - 1.7, eye + 4.4, 1, 0, Math.PI * 2); g.fill()
         }
         g.fillStyle = css(t, 0.7, 0.7); g.beginPath(); g.ellipse(cx, nose, 10.5, 3.8, 0, 0, Math.PI * 2); g.fill()
         // the mouth, simple again (owner 12-01): a short level line
