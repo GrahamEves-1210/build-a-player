@@ -136,7 +136,9 @@ const KEY = 'bap-kit-style'
 let cached
 export function kitStyle() {
   if (cached !== undefined) return cached
-  cached = 'a'
+  // (owner 12-01: off. Its trim copied each team's real home uniform (the Hornets' pinstripes); the figure wears the
+  // cards' kit instead, BucketFigureOverlay.jsx figureMarks)
+  cached = 0
   if (!import.meta.env?.DEV) return cached
   try {
     const q = new URLSearchParams(window.location.search).get('kit')

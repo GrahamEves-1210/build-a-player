@@ -698,7 +698,8 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
   const tank = league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee'
   const kit = { ...kitFor(league, team, colors) }
   // the city, school or club town on the chest (data/jersey-index.json's third field, or given)
-  kit.place = place ?? colors?.[2] ?? ''
+  const place0 = place ?? colors?.[2] ?? ''
+  kit.place = place0 ? PLACE_AS[league + '.' + team] ?? place0 : ''
   if (league === 'soc' || league === 'nat') kit.face = 'soc'
   if (league === 'soc' && SOC_KITS[team]) kit.pat = SOC_KITS[team]
   // the team's badge in the card's corner (lib/teamBadge.js), where the team has colours to draw it in
@@ -734,3 +735,45 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
 }
 
 export const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+
+// ── The drawn figures' jerseys (owner 12-01: "make the jerseys on the player models closer to the new jersey assets")
+// The build figures and the sim screens' figures wear the cards' kit: the same colours (kitFor) and the same lettering,
+// the city over the number laid out exactly as the 3D card lays it, then scaled onto the figure's chest. The caller
+// gives where its jersey's neck point is (cx, neckY: the bottom of the V / the front of the crew neck) and how wide
+// its chest is, in its own drawing units. FIG_REF: the same points on the cards' 200-unit drawings.
+// a team whose place reads wrong on a chest: the Clippers' is "LA", the Lakers' "Los Angeles" (owner 12-01: "clippers should use LAC")
+const PLACE_AS = { 'nba.LAC': 'LAC' }
+const FIG_REF = { tee: { neck: 48, w: 102 }, tank: { neck: 48, neckR: 40.5, w: 92 }, soc: { neck: 28, w: 104 } }
+export const cutOf = league => (league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee')
+export function figureKit(league, team, colors, place = '') {
+  const kit = { ...kitFor(league, team, colors) }
+  kit.place = place ? PLACE_AS[league + '.' + team] ?? place : ''
+  if (league === 'soc' || league === 'nat') kit.face = 'soc'
+  if (league === 'soc' && SOC_KITS[team]) kit.pat = SOC_KITS[team]
+  return kit
+}
+export function figureMarks({ league = 'nfl', team = '', colors, number = '', place = '', cx, neckY, chestW, id = 'fm', city = true }) {
+  const cut = cutOf(league)
+  const kit = figureKit(league, team, colors, city ? place : '')
+  const n = String(number ?? '').slice(0, 2)
+  const u = id + (++seq).toString(36) + '_'
+  const trim = kit.line ?? (contrast(kit.collar, kit.body) > 1.4 ? kit.collar : null)
+  const numLine = kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
+  let marks = ''
+  if (cut === 'tank') {
+    const round = (kit.tank?.neck ?? kit.neck) === 'round'
+    const p = kit.place ? chestPlace(kit.place) : ''
+    const wy = round ? 69 : 75, ny = p ? wy + 41 : 100
+    if (p) marks += archWord('mono', p, 100, wy, 22, 80, 100, { fill: kit.num, line: numLine, lw: 5, track: 7, sx: 1.12 })
+    if (n) marks += word('mono', n, 100, ny, p ? 41 : 46, 70, { fill: kit.num, line: numLine, lw: 4.5, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + 'n' })
+  } else {
+    const S = CUTS[cut], [nx, ny, nh, nw] = S.num3 ?? S.num
+    const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
+    if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: null, stem: 2.1, min: 0 })
+    if (n) marks += word(kit.face ?? 'num', n, nx, ny + 1 + wl, nh * (wl ? 0.98 : 1.06), nw * 1.04,
+      { fill: kit.num, bold: kit.face === 'soc' ? 1 : 2.2, line: numLine, lw: kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: 2.6, track: 1.5, id: u + 'n' })
+  }
+  const R = FIG_REF[cut], neck = cut === 'tank' && (kit.tank?.neck ?? kit.neck) === 'round' ? R.neckR : R.neck
+  const s = chestW / R.w
+  return { kit, svg: marks ? `<g transform="translate(${f1(cx - 100 * s)} ${f1(neckY - neck * s)}) scale(${s.toFixed(4)})">${marks}</g>` : '' }
+}

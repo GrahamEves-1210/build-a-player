@@ -1,6 +1,7 @@
 import svgRaw from '../assets/bucket-body.svg?raw'
 import { NBA_TEAMS } from '../data/nba-teams'
 import { APP_ART } from '../lib/platform'
+import { figureKit, figureMarks } from '../lib/jerseyArt'
 // ── KIT STYLE TRIAL (dev only, ?kit=a / ?kit=b): see lib/bucketKit.js + bucketKitStyles.jsx
 import { kitStyle as kitStyleFromUrl } from '../lib/bucketKit'
 import { BucketKitLayer, clearBaseTrim } from './bucketKitStyles'
@@ -34,6 +35,12 @@ function kitColor(chip, n) {
   const own = n === 1 ? chip.teamColor : chip.teamColor2
   return own || TEAM_COLORS[chip.team]?.[n - 1] || 'transparent'
 }
+// The jersey is the cards' tank (owner 12-01: "closer to the new jersey assets"): the team's kit colours (lib/kitData.js
+// nbaKit, else the chip's colours), one trim band at the neck and armholes, the city arched over the number in the
+// cards' lettering (lib/jerseyArt.js figureMarks), laid onto this chest: the V's point and the width between the
+// armholes, in the figure's units (bucket-body.svg: neck stripe bottom y 86, armhole stripes' inner edges x 423-523)
+const CHEST = { cx: 474, neckY: 100, w: 108 }   // (a little lower and bigger than the measured V: the figure's V is narrower than the card's, and the city ran into it)
+const kitOfChip = chip => (chip ? figureKit('nba', chip.team, [kitColor(chip, 1), kitColor(chip, 2)]) : null)
 const DEFAULT_SKIN = '#c8956c'  // fallback if photo-extracted color missing
 
 // The neck stripe's inner edge in bucket-body.svg (the V the neck shows through) and how wide the back collar drawn
@@ -95,14 +102,17 @@ export function getBucketSVGMarkup(build, nickOf = null) {
   const has = (s) => !!build?.[s]
   // the shorts' trim and side panels match the jersey (the clutch chip's team), as a real uniform does; the speed
   // chip's team still has the belt logo
-  const sc  = (s) => (has('clutch') && tc('clutch') !== 'transparent' ? tc('clutch') : tc(s))
+  // (the shorts in the jersey's kit, its trim down the sides: owner 12-01)
+  const sc  = (s) => (build?.['clutch'] ? kitOfChip(build['clutch']).collar : tc(s))
+  const shortsBody = build?.['clutch'] ? kitOfChip(build['clutch']).body : 'rgba(255,255,255,0.95)'
 
   let svg = PROCESSED_SVG
 
-  if (has('clutch')) svg = setFill(svg, 'jersey', 'rgba(255,255,255,0.95)', '0.95')
-  svg = setFill(svg, 'left stripe',  tc('clutch') !== 'transparent' ? tc('clutch') : '#111111', '0.90')
-  svg = setFill(svg, 'right stripe', tc('clutch') !== 'transparent' ? tc('clutch') : '#111111', '0.90')
-  svg = setFill(svg, 'neck stripe',  tc('clutch') !== 'transparent' ? tc('clutch') : '#111111', '0.90')
+  const K = kitOfChip(build?.['clutch'])
+  if (K) svg = setFill(svg, 'jersey', K.body, '0.97')
+  svg = setFill(svg, 'left stripe',  K ? K.collar : '#111111', '0.95')
+  svg = setFill(svg, 'right stripe', K ? K.collar : '#111111', '0.95')
+  svg = setFill(svg, 'neck stripe',  K ? K.collar : '#111111', '0.95')
 
   if (has('speed')) {
     const legSkin  = warmSkin(sk('speed'), -40)
@@ -122,7 +132,7 @@ export function getBucketSVGMarkup(build, nickOf = null) {
     svg = setFill(svg, 'right compression',   '#ffffff',                '0.90')
     svg = setFill(svg, 'left sock',           'url(#bk-sock-tex)',      '0.97')
     svg = setFill(svg, 'right sock',          'url(#bk-sock-tex)',      '0.97')
-    svg = setFill(svg, 'shorts',              'rgba(255,255,255,0.95)', '0.95')
+    svg = setFill(svg, 'shorts',              shortsBody, '0.97')
     svg = setFill(svg, 'left leg design',     sc('speed'),              '0.90')
     svg = setFill(svg, 'rigth leg design',    sc('speed'),              '0.90')
     svg = setFill(svg, 'left shorts stripe',  sc('speed'),              '0.90')
@@ -161,18 +171,12 @@ export function getBucketSVGMarkup(build, nickOf = null) {
     }
   }
 
-  // Jersey number + team name (embedded directly — no blend mode needed on dark canvas bg)
+  // the city over the number, the cards' lettering (embedded directly: no blend mode on the share card's canvas)
   const hlChip   = build?.['clutch']
   const teamNick = hlChip ? (nickOf?.(hlChip) ?? TEAM_NICKNAME[hlChip.team] ?? hlChip.jerseyWord ?? hlChip.team) : null
-  const jerseyNum = hlChip?.number ?? null
-  if (hlChip && (teamNick || jerseyNum != null)) {
-    const fs  = teamNick ? Math.round(Math.min(44, Math.max(15, 220 / Math.max(teamNick.length, 1)))) : 27
-    const ls  = Math.max(1, Math.round(fs * 0.12))
-    const col = tc('clutch'); const col2 = tc2('clutch')
-    let extra = ''
-    if (teamNick) extra += `<text x="476" y="148" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="${fs}" letter-spacing="${ls}" fill="${col}" stroke="${col2}" stroke-width="2" paint-order="stroke" opacity="0.90">${teamNick}</text>`
-    if (jerseyNum != null) extra += `<g transform="translate(474,235) scale(0.78,1)"><text x="0" y="0" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="99" fill="${col}" stroke="${col2}" stroke-width="4" paint-order="stroke" opacity="0.92">${jerseyNum}</text></g>`
-    svg = svg.replace('</svg>', `${extra}</svg>`)
+  if (hlChip) {
+    const m = figureMarks({ league: 'nba', team: hlChip.team, colors: [kitColor(hlChip, 1), kitColor(hlChip, 2)], number: hlChip.number ?? '', place: teamNick ?? '', cx: CHEST.cx, neckY: CHEST.neckY, chestW: CHEST.w, id: 'bks' })
+    if (m.svg) svg = svg.replace('</svg>', `${m.svg}</svg>`)
   }
 
   return svg
@@ -186,17 +190,18 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
   const has = (s) => !!build?.[s]
   // the shorts' trim and side panels match the jersey (the clutch chip's team), as a real uniform does; the speed
   // chip's team still has the belt logo
-  const sc  = (s) => (has('clutch') && tc('clutch') !== 'transparent' ? tc('clutch') : tc(s))
+  // (the shorts in the jersey's kit, its trim down the sides: owner 12-01)
+  const sc  = (s) => (build?.['clutch'] ? kitOfChip(build['clutch']).collar : tc(s))
+  const shortsBody = build?.['clutch'] ? kitOfChip(build['clutch']).body : 'rgba(255,255,255,0.95)'
 
   let svg = PROCESSED_SVG
 
-  // ── CLUTCH: jersey white, stripes team color
-  if (has('clutch')) {
-    svg = setFill(svg, 'jersey', 'rgba(255,255,255,0.95)', '0.95')
-  }
-  svg = setFill(svg, 'left stripe',  tc('clutch') !== 'transparent' ? tc('clutch') : '#111111', '0.90')
-  svg = setFill(svg, 'right stripe', tc('clutch') !== 'transparent' ? tc('clutch') : '#111111', '0.90')
-  svg = setFill(svg, 'neck stripe',  tc('clutch') !== 'transparent' ? tc('clutch') : '#111111', '0.90')
+  // ── CLUTCH: the cards' tank, the kit's body with its trim band (owner 12-01)
+  const K = kitOfChip(build?.['clutch'])
+  if (K) svg = setFill(svg, 'jersey', K.body, '0.97')
+  svg = setFill(svg, 'left stripe',  K ? K.collar : '#111111', '0.95')
+  svg = setFill(svg, 'right stripe', K ? K.collar : '#111111', '0.95')
+  svg = setFill(svg, 'neck stripe',  K ? K.collar : '#111111', '0.95')
 
   // ── SPEED: legs skin, compressions black, socks textured, shorts + leg designs team colors, leg stripes black
   if (has('speed')) {
@@ -220,7 +225,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
     svg = setFill(svg, 'right compression',  '#ffffff',             '0.90')
     svg = setFill(svg, 'left sock',          'url(#bk-sock-tex)',   '0.97')
     svg = setFill(svg, 'right sock',         'url(#bk-sock-tex)',   '0.97')
-    svg = setFill(svg, 'shorts',             'rgba(255,255,255,0.95)', '0.95')
+    svg = setFill(svg, 'shorts',             shortsBody, '0.97')
     svg = setFill(svg, 'left leg design',    sc('speed'),             '0.90')
     svg = setFill(svg, 'rigth leg design',   sc('speed'),             '0.90')
     svg = setFill(svg, 'left shorts stripe', sc('speed'),             '0.90')
@@ -295,7 +300,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
   // ── KIT STYLE TRIAL: the figure's own trim goes white; BucketKitLayer draws the trial trim + lettering
   const kit = kitStyleProp !== undefined ? kitStyleProp : kitStyleFromUrl()
   if (kit) svg = clearBaseTrim(svg, has('clutch'), has('speed'))
-  else if (has('speed')) svg = addStroke(svg, 'shorts', '#f2f2f2')
+  else if (has('speed')) svg = addStroke(svg, 'shorts', build?.['clutch'] ? kitOfChip(build['clutch']).body : '#f2f2f2')
 
   const hlChip   = build?.['clutch']
   const teamNick = hlChip ? (nickOf?.(hlChip) ?? TEAM_NICKNAME[hlChip.team] ?? hlChip.jerseyWord ?? hlChip.team) : null
@@ -387,64 +392,43 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
             <clipPath id="bk-backcollar-clip"><path d={`M${NECK_V_INNER}Z`} /></clipPath>
             {stripePathDs.map((d, i) => d && <clipPath key={i} id={`bk-trim-clip-${i}`}><path d={d} /></clipPath>)}
           </defs>
-          {backCollar && <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
+          {backCollar && <path d={`M${NECK_V_INNER}`} fill="none" stroke={shade(K ? K.collar : tc('clutch'), -30)} strokeWidth={BACK_COLLAR_W}
             strokeLinejoin="round" clipPath="url(#bk-backcollar-clip)" />}
-          {has('speed') && <path d={SHORTS_SLIT} fill={SHORTS_FOLD} stroke={SHORTS_FOLD} strokeWidth="1.6" strokeLinejoin="round" />}
-          {!kit && tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
+          {has('speed') && <path d={SHORTS_SLIT} fill={K ? K.body : SHORTS_FOLD} stroke={K ? K.body : SHORTS_FOLD} strokeWidth="1.6" strokeLinejoin="round" />}
+          {!kit && !K && tc2('clutch') !== 'transparent' && stripePathDs.map((d, i) => d && (
             <path key={i} d={d} fill="none" stroke={tc2('clutch')} strokeWidth="3" strokeLinejoin="round"
               clipPath={`url(#bk-trim-clip-${i})`} style={{ opacity: 0.85 }} />
           ))}
         </svg>
       )}
+      {/* The kit's body colour: the figure's art is a white uniform under the screen blend (which can't darken it),
+          so the body colour is laid over it multiplied, the cloth's folds kept; the trim bands left white so their
+          own colour shows through (owner 12-01) */}
+      {!kit && K && (() => {
+        const pathOf = id => svg.match(new RegExp(`id="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*?\\bd="([^"]*)"`))?.[1]
+        const parts = [['jersey', K.body], ...(has('speed') ? [['shorts', K.body]] : [])]
+        const keep = ['left stripe', 'right stripe', 'neck stripe', ...(has('speed') ? ['left shorts stripe', 'rigth shorts stripe', 'left leg design', 'rigth leg design', 'belt'] : [])]
+        return (
+          <svg viewBox={overlayViewBox} preserveAspectRatio="xMidYMid meet" style={{ ...overlayStyle, zIndex: 6, mixBlendMode: 'multiply' }} aria-hidden="true">
+            {parts.map(([id, c]) => { const d = pathOf(id); return d ? <path key={id} d={d} fill={c} /> : null })}
+            {keep.map(id => { const d = pathOf(id); return d ? <path key={id} d={d} fill="#fff" /> : null })}
+            {has('speed') && <path d={SHORTS_SLIT} fill={K.body} />}
+          </svg>
+        )
+      })()}
       {/* KIT STYLE TRIAL */}
       {kit ? <BucketKitLayer style={kit} build={build} teamNick={teamNick} jerseyNum={jerseyNum} nameSize={teamNameFontSize} nameSpacing={teamNameLetterSpacing} viewBox={overlayViewBox} /> : null}
 
-      {/* Team name — outside screen-blend so team color shows on white jersey; kept below jersey number in z */}
-      {!kit && has('clutch') && teamNick && (
-        <svg
-          viewBox={overlayViewBox}
-          preserveAspectRatio="xMidYMid meet"
-          style={{ ...overlayStyle, zIndex: 7 }}
-          aria-hidden="true"
-        >
-          <text
-            x="476" y="148"
-            textAnchor="middle"
-            fontFamily="'Bebas Neue', Impact, Arial Black, sans-serif"
-            fontSize={teamNameFontSize}
-            letterSpacing={teamNameLetterSpacing}
-            fill={tc('clutch')}
-            stroke={tc2('clutch')}
-            strokeWidth="2"
-            paintOrder="stroke"
-            style={{ opacity: 0.90, userSelect: 'none', pointerEvents: 'none' }}
-          >{teamNick}</text>
-        </svg>
-      )}
-
-      {/* Jersey number — outside screen-blend so team color shows on white jersey */}
-      {!kit && has('clutch') && jerseyNum != null && (
-        <svg
-          viewBox={overlayViewBox}
-          preserveAspectRatio="xMidYMid meet"
-          style={{ ...overlayStyle, zIndex: 9 }}
-          aria-hidden="true"
-        >
-          <g transform="translate(474, 235) scale(0.78, 1)">
-            <text
-              x="0" y="0"
-              textAnchor="middle"
-              fontFamily="'Audiowide', 'Bebas Neue', Impact, Arial Black, sans-serif"
-              fontSize="99"
-              fill={tc('clutch')}
-              stroke={tc2('clutch')}
-              strokeWidth="4"
-              paintOrder="stroke"
-              style={{ opacity: 0.92, userSelect: 'none', pointerEvents: 'none' }}
-            >{jerseyNum}</text>
-          </g>
-        </svg>
-      )}
+      {/* The city over the number, the cards' lettering (lib/jerseyArt.js figureMarks), outside the screen blend */}
+      {!kit && has('clutch') && (() => {
+        const chip = build['clutch']
+        const m = figureMarks({ league: 'nba', team: chip.team, colors: [kitColor(chip, 1), kitColor(chip, 2)], number: jerseyNum ?? '', place: teamNick ?? '', cx: CHEST.cx, neckY: CHEST.neckY, chestW: CHEST.w, id: 'bkf' })
+        return m.svg ? (
+          <svg viewBox={overlayViewBox} preserveAspectRatio="xMidYMid meet" style={{ ...overlayStyle, zIndex: 9 }} aria-hidden="true">
+            <g style={{ userSelect: 'none', pointerEvents: 'none' }} dangerouslySetInnerHTML={{ __html: m.svg }} />
+          </svg>
+        ) : null
+      })()}
     </>
   )
 }
