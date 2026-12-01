@@ -65,6 +65,7 @@ export function nbaKit(team) {
 // piping down the side panels where the real jersey has it. In our kit colours: r the trim, p the second colour, b the
 // body. band / pipe: the stripes from the jersey's edge in, [colour, width in drawing units]. neck: the neckline where
 // it differs from the badge data's (the Hawks', Bulls' and Cavaliers' Icon tanks are scoop necks).
+const PLAIN_TANKS = true
 const NBA_TANK = {
   ATL: { neck: 'round', band: [['r', 1.4], ['p', 2.2]], pipe: [['r', 1.4], ['p', 2.2], ['#FFFFFF', 1.4]] },
   BOS: { band: [['r', 1.8], ['b', 1.4], ['r', 1.8]] },
@@ -78,6 +79,9 @@ const NBA_TANK = {
 }
 const hexDist = (a, b) => { const p = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), q = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) }
 function nbaTank(team, k, body) {
+  // (owner 12-01: every tank the same plain design, one trim band in the team's colour, no team's own stripes, piping or
+  // pinstripes: a real uniform's design is the team's trade dress)
+  if (PLAIN_TANKS) return { neck: k.n, band: [[k.r, 2.6]], pipe: null, pin: false }
   const t = NBA_TANK[team]
   const col = c => (c === 'r' ? k.r : c === 'p' ? k.p : c === 'b' ? body : c)
   const res = s => s?.map(([c, w]) => [col(c), w])
