@@ -191,7 +191,8 @@ function patchBanner(look, place, u) {
     `<g fill="none" stroke="${ink}" stroke-width=".55" stroke-dasharray="1.6 1.3" opacity=".5"><path d="M${P(-a + 0.02, R - hh + 1.9)}A${R - hh + 1.9} ${R - hh + 1.9} 0 0 0 ${P(a - 0.02, R - hh + 1.9)}"/><path d="M${P(-a + 0.02, R + hh - 1.9)}A${R + hh - 1.9} ${R + hh - 1.9} 0 0 0 ${P(a - 0.02, R + hh - 1.9)}"/></g>` +
     arcWord('mono', t, cx, cy + 0.2, 9.6, 2 * half - 8, R, { fill: ink, bold: 0.8, track: t.length > 10 ? 2 : 5, bow: true, id: u + 'p' })
 }
-function patchBadge(look, t, u, small, place = '') {
+function patchBadge(look0, t, u, small, place = '') {
+  let look = look0
   const rib = !small && !!placeText(place) && placeText(place) !== t
   const n = t.length
   // the felt border: the second colour, flat (felt, not metal), lit only faintly from the top
@@ -200,6 +201,9 @@ function patchBadge(look, t, u, small, place = '') {
   const felt = lum(look.r) < 0.012 ? mix(look.r, '#ffffff', 0.16) : look.r
   const thread = readOn(felt, [look.f, look.i, '#ffffff', '#16181b'], 2.2)
   const fLo = shade(look.f, 0.82), fHi = mix(look.f, '#ffffff', 0.06)
+  // (the letters always read against the field: the team's ink if it stands out, else white or near-black; owner 12-01,
+  // DUKE and CONN were hard to read)
+  look = { ...look, i: readOn(look.f, [look.i, '#ffffff', '#111317'], 4.5) }
   // the chenille: the letters' face looped, a faint darker knot on a grid
   const knot = lum(look.i) > 0.5 ? shade(look.i, 0.8) : mix(look.i, '#ffffff', 0.18)
   const out = [
@@ -217,9 +221,9 @@ function patchBadge(look, t, u, small, place = '') {
     out.push(patchEl(`fill="none" stroke="${look.r}" stroke-width=".9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity=".7"`, 'translate(50 52) scale(.84) translate(-50 -52)'))
   }
   // the letters: chenille block on felt, the inner felt outline and a dark keyline; arched over the banner
-  if (small) out.push(word('mono', t, 50, 46, n >= 3 ? 36 : 40, 72, { fill: look.i, line: look.l, lw: 4, line2: '#0a0c0f', lw2: 2, bold: 0.8, track: 5, id: u + 'm' }))
+  if (small) out.push(word('mono', t, 50, 46, n >= 4 ? 34 : n >= 3 ? 36 : 40, 80, { fill: look.i, line: look.l, lw: 4, line2: '#0a0c0f', lw2: 2, bold: 0.8, track: 5, id: u + 'm' }))
   else {
-    const [cy, h, maxW, R] = rib ? [38, n >= 4 ? 22 : n >= 3 ? 25 : 28, 56, 92] : [47, n >= 4 ? 26 : n >= 3 ? 29 : 33, 62, 100]
+    const [cy, h, maxW, R] = rib ? [38, n >= 4 ? 24 : n >= 3 ? 25 : 28, 64, 92] : [47, n >= 4 ? 30 : n >= 3 ? 29 : 33, 74, 100]
     out.push(arcWord('varsity', t, 50, cy, h, maxW, R, { fill: `url(#${u}k)`, line: look.l, lw: 4, line2: '#0a0c0f', lw2: 1.8, bold: 3, track: 3, shadow: 0.3, id: u + 'm' }))
     // a soft light across the top of the felt, and the border's lit edge
     out.push(`<g clip-path="url(#${u}c)"><path d="M-5 -5H105V16L-5 44Z" fill="#fff" opacity="${lum(look.f) > 0.5 ? 0.1 : 0.05}"/></g>`)
