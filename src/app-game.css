@@ -8955,3 +8955,8 @@ html:root :is(.spin-btn, .spin-reset-circle, .spin-respin-btn, .respin-btn, .spi
 
 /* basketball's build screen on a computer: no height / weight box top left (owner 12-01) */
 @media (min-width: 769px) { html .hw-tracker-pills.is-bucket { display: none !important; } }
+
+/* Home's mode cards on a computer: the hover outline white, not the sport's accent (owner 12-01) */
+@media (hover: hover) and (pointer: fine) {
+  html.app-look .ag-home :is(.ag-mc, .ag-mode, .ag-mini, .ag-squad, .ag-blacktop, .ag-compete, .ag-tile):hover { box-shadow: 0 12px 28px rgba(0,0,0,.45), 0 0 0 1.5px rgba(255,255,255,.85); }
+}
