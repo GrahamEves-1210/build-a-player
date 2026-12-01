@@ -9,8 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TEAMS } from '../../data/nfl-teams'
 import { buildScoreTimeline } from '../../lib/scoreTimeline'
-import { ScoreBug, SpeedControl, PlayByPlay, ActionBar, PrimaryButton } from './SimKit'
-import { whenStill } from '../../lib/userScroll'
+import { ScoreBug, SpeedControl, PlayByPlay, LiveControls } from './SimKit'
 
 const GAME_MS = 10_000, TICK_MS = 50, TOTAL = GAME_MS / TICK_MS, GAME_SECS = 3_600, OT_EXTRA = 900
 const TEAM_BY_NAME = Object.fromEntries(TEAMS.map(t => [t.name, t]))
@@ -94,10 +93,6 @@ export default function FootballLive({ round, opponent, home, weather = null, my
     return { key: i, at: c.label, team: e.team === 'me' ? me.short : them.short, what: playWord(e), score: home ? `${runOpp}–${runMy}` : `${runMy}–${runOpp}`, me: e.team === 'me' }   // (away–home, the board's order)
   }).reverse()
   const post = won ? (isFinal ? W.champ : W.win) : W.loss
-  // the controls in view: the speed when the game kicks off, the key once it's final (a short window: a computer's
-  // header and the website's rail can push them under the fold)
-  const ctl = useRef(null)
-  useEffect(() => { if (phase !== 'pre') return whenStill(() => ctl.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })) }, [phase])
   useEffect(() => { playsInto?.({ rows, phase, label: titleGame?.name ?? round }) }, [shown.length, phase]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
@@ -109,9 +104,9 @@ export default function FootballLive({ round, opponent, home, weather = null, my
         evt={last ? `${last.label} · ${last.team === 'me' ? me.short : them.short}` : null}
         result={`${post} · ${mySc}–${oppSc}${overtime ? ' OT' : ''}`} win={won}
       />
-      <div ref={ctl} className="sk-live-ctl">{phase !== 'post'
-        ? <SpeedControl steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={finish} skipLabel={['Skip', 'to final']} />
-        : <ActionBar><PrimaryButton onClick={() => done.current?.()}>{won && nextLabel ? `Next up: ${nextLabel}` : doneLabel}</PrimaryButton></ActionBar>}</div>
+      <LiveControls phase={phase} won={won} nextLabel={nextLabel} doneLabel={doneLabel} onDone={() => done.current?.()}>
+        <SpeedControl steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={finish} skipLabel={['Skip', 'to final']} />
+      </LiveControls>
       {!playsInto && <PlayByPlay rows={rows} title="Scoring plays" empty={phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
     </>
   )

@@ -515,6 +515,19 @@ export function SpeedControl({ speed, paused, onSpeed, onPause, onSkip, skipLabe
   )
 }
 
+// Under a live game: the speed while it plays, then one key once it's final. Nothing moves on by itself (owner 11-30):
+// the key reads "Next up: <round>" after a win that leads on, Continue otherwise. Both come into view clear of the dock
+// and the website's ad rail when the game starts and when it ends.
+export function LiveControls({ phase, won, nextLabel = null, doneLabel = 'Continue', onDone, children }) {
+  const ref = useRef(null)
+  useEffect(() => { if (phase !== 'pre') return whenStill(() => ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })); return undefined }, [phase])
+  return (
+    <div ref={ref} className="sk-live-ctl">
+      {phase !== 'post' ? children : <ActionBar><PrimaryButton onClick={onDone}>{won && nextLabel ? `Next up: ${nextLabel}` : doneLabel}</PrimaryButton></ActionBar>}
+    </div>
+  )
+}
+
 // The game as it happened: the clock, who scored and how, the score after it (his team's plays lit)
 // rows: [{ key, at, team, what, score, me }] newest first
 export function PlayByPlay({ rows, title = 'Play-by-play', empty = 'Waiting for the first score' }) {
@@ -554,15 +567,14 @@ export function PlayoffPath({ steps }) {
   )
 }
 
-// Between games: the result that just went final, where it leads, a bar to the next one
-export function Between({ eyebrow, result, line, next = null, pct = null }) {
+// Between games: the result that just went final and where it leads (the page puts the key to go on under it)
+export function Between({ eyebrow, result, line, next = null }) {
   return (
     <div className="bap-panel sk-between">
       <span className="bap-eyebrow bap-eyebrow--accent">{eyebrow}</span>
       <span className="sk-between-res">{result}</span>
       {line && <span className="sk-between-line">{line}</span>}
       {next && <span className="sk-between-next">{next}</span>}
-      {pct != null && <span className="bap-meter" style={{ '--h': '4px' }}><i style={{ '--v': pct }} /></span>}
     </div>
   )
 }

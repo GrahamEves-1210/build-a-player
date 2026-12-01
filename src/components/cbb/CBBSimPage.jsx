@@ -3,17 +3,16 @@ import { noPhotoName } from '../../lib/noPhoto'
 import { NameTag } from '../app/NameTag'
 import { SeasonRewards } from '../app/AppSeason'
 import { SeasonShareSheet } from '../app/SeasonShare'
-import { Pulse, useTimerBar } from '../simFlow'
+import { Pulse } from '../simFlow'
 import { offDefGrade } from '../simParts'
 import QBAvatar from '../QBAvatar'
 import { BucketModelFigure } from '../BucketSimPage'
-import { SimGrid, ActionBar, PrimaryButton, Working, OvrPlate, BuildRows, SectionHead, RecordHero, PulseFrame, Ticker, MilestoneList, WeekStrip, GameList, LeadersList, PlayoffPath, Between, EndCard } from '../sim/SimKit'
+import { SimGrid, ActionBar, PrimaryButton, Working, OvrPlate, BuildRows, SectionHead, RecordHero, PulseFrame, Ticker, MilestoneList, WeekStrip, GameList, LeadersList, PlayoffPath, EndCard } from '../sim/SimKit'
 import { CollegeFrame, CollegePre, PollChart, SeasonLine, CollegeSchedule, KeyGames, LogTable, ConfTable, MatchCard, Bracket, MatchRow, runSteps, useRun, HoopsLive, SelectionHero, FieldList, Top25, RegionTabs, VoteCeremony, HonorList, DraftStock, CollegeFinal, Logo, reduced, ordinal } from '../sim/College'
 import { valToGrade } from '../../utils/simulation'
-import { useCountUp } from '../../lib/useCountUp'
 import { useTapGuard } from '../../lib/tapGuard'
 import { useRailOn } from '../../lib/ads'
-import { IS_APP } from '../../lib/platform'
+import { IS_APP, CLEAN } from '../../lib/platform'
 import { sfx } from '../../lib/juice'
 import CutTheNet from './CutTheNet'
 import { cbbLogo, cbbLogoDark, logoKey, CBB_POS, pickOf, projText, finishOf, cbbTimeline } from './cbbShared'
@@ -95,7 +94,7 @@ function keyCards(games) {
   const tough = losses.slice().sort((a, b) => (a.oppSc - a.mySc) - (b.oppSc - b.mySc))[0]
   const val = g => (g.pts ?? 0) + (g.reb ?? 0) + (g.ast ?? 0)
   const best = games.slice().sort((a, b) => val(b) - val(a)).find(g => g !== big && g !== tough)
-  return [big && { k: 'Biggest win', g: big }, tough && { k: tough.oppSc - tough.mySc <= 4 ? 'One that got away' : 'Toughest loss', g: tough }, best && { k: 'His best game', g: best }].filter(Boolean)
+  return [big && { k: 'Biggest win', g: big }, tough && { k: tough.oppSc - tough.mySc <= 4 ? 'One that got away' : 'Toughest loss', g: tough }, best && { k: 'Best game', g: best }].filter(Boolean)
     .map(x => ({ ...x, when: x.g.meta?.date ?? `Gm ${x.g.g}`, opp: <>{x.g.meta?.oppRank ? <em>{x.g.meta.oppRank}</em> : null}{x.g.opponent}</>, line: gameLine(x.g) }))
 }
 
@@ -154,11 +153,11 @@ function NcaaBracket({ v, roundAt = 99, scoresAt = 99, title = null }) {
 // ── a game live on the kit's score bug: two halves, each basket as it lands (College.jsx HoopsLive) ──
 const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? ''); if (!m) return 0.5; const x = parseInt(m[1], 16); return (0.2126 * (x >> 16) + 0.7152 * ((x >> 8) & 255) + 0.0722 * (x & 255)) / 255 }
 const onDark = t => { const a = t.color ?? '#0a3d91', b = t.color2; return lum(a) < 0.22 && b && lum(b) > lum(a) && lum(b) < 0.95 ? b : lum(a) < 0.22 ? '#4f8fe8' : a }
-function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause }) {
+function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause, next = null }) {
   const [tl] = useState(() => cbbTimeline(g.mySc, g.oppSc, g.ot ?? 0, `${g.event}|${g.round}|${g.oppShort}|${g.meta?.day ?? ''}`))
   const title = isNcaa(g) && g.round === 'National Championship'   // the title game: the gold title-game bug
   return (
-    <HoopsLive g={g} tl={tl} title={title} onDone={onDone} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
+    <HoopsLive g={g} tl={tl} title={title} onDone={onDone} nextLabel={next ? roundName(next) : null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
       label={title ? 'National Championship' : roundName(g)} sub={title ? [g.site ?? 'Ford Field, Detroit', 'Apr 5'].join(' · ') : g.site ?? null}
       info={g.neutral ? 'Neutral site' : g.home ? 'Home' : 'Away'}
       me={{ short: v.team.short, logo: v.logo(v.team.short), color: onDark(v.team), seed: g.mySeed ?? null }}
@@ -185,7 +184,7 @@ const rowsOf = (build, types, attrMap) => (build && types ? types.filter(t => bu
 
 // ── PRE-SEASON ──────────────────────────────────────────────────────────────
 function PrePage({ r, pos, build, types, attrMap, archetype, team, onNext }) {
-  const ovr = useCountUp(r.ovr, { run: !!r.ovr, ms: 900 })
+  const ovr = r.ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   return <CollegePre ovr={ovr || r.ovr} pos={CBB_POS[pos]?.name} title={archetype ?? r.archetype} onNext={onNext} figure={<Figure build={build} team={team} />} rows={rowsOf(build, types, attrMap)} />
 }
 
@@ -238,9 +237,8 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
 function ConfPage({ v, live, onNext }) {
   const t = v.c.confTourney
   const games = v.confGames
-  const run = useRun(games, live, 2200)
+  const run = useRun(games, live)
   const sp = useSpeed()
-  const pct = useTimerBar(run.status === 'between' && !sp.paused, 2200, () => {})
   const me = v.team.short
   const title = t?.title ?? `${v.conf?.short ?? 'Conference'} Tournament`
   const place = (v.c.myStanding?.teams?.findIndex(x => x.short === me) ?? -1) + 1
@@ -249,8 +247,7 @@ function ConfPage({ v, live, onNext }) {
   if (!games.length) inner = <EndCard tone="miss" eyebrow={title} title={`${v.school(t?.champion)} wins the ${v.conf?.short}`} line={`${v.school(me)} finished ${ordinal(place || 1)} and did not make the bracket`} />
   else if (run.status === 'won') inner = <EndCard tone="champ" eyebrow={title} title={`${v.conf?.short} Tournament champions`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent} · an automatic bid`} />
   else if (run.status === 'out') inner = <EndCard tone="out" eyebrow={title} title={`Out in the ${cur.round === 'Championship' ? 'title game' : String(cur.round).toLowerCase()}`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`} />
-  else if (run.status === 'between') { const nx = games[run.gameIdx + 1]; inner = <Between eyebrow={`${cur.round} · Final`} result={`W ${cur.mySc}–${cur.oppSc}${otTag(cur)}`} line="Advancing" next={nx ? `Next up · ${nx.round}` : null} pct={pct} /> }
-  else inner = !run.started ? <Working label="Championship week" ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} {...sp} />
+  else inner = !run.started ? <Working label="Championship week" ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   return (
     <SimGrid rail={<>
       {run.ended && <ActionBar><PrimaryButton onClick={onNext}>Selection Sunday</PrimaryButton></ActionBar>}
@@ -317,9 +314,8 @@ function PostPage({ v, live, onNext }) {
   const p = v.c.ncaa ?? {}
   const inField = !!p.seed
   const games = inField ? v.ncaaGames : v.nitGames
-  const run = useRun(games, live, 2200)
+  const run = useRun(games, live)
   const sp = useSpeed()
-  const pct = useTimerBar(run.status === 'between' && !sp.paused, 2200, () => {})
   const fin = p.games?.find(g => g.round === 'National Championship')
   const title = fin && (
     <MatchCard v={v} gold title="National Championship" site="Ford Field, Detroit · Apr 5" a={fin.hi} b={fin.lo} aSeed={fin.hiSeed} bSeed={fin.loSeed} aSc={fin.hiSc} bSc={fin.loSc} winner={fin.winner}
@@ -341,8 +337,7 @@ function PostPage({ v, live, onNext }) {
   // the title won: the net is his to cut down (CutTheNet: the 32-0 game's moment); the button on is there all along
   if (run.status === 'won') inner = <EndCard tone="champ" eyebrow={inField ? 'National Championship' : 'NIT'} title={inField ? 'National champions' : 'NIT champions'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`}>{inField && <CutTheNet team={v.team} color={onDark(v.team)} who={v.userName} live={live} />}</EndCard>
   else if (run.status === 'out') inner = <EndCard tone="out" eyebrow="Season over" title={inField ? (cur.round === 'National Championship' ? 'Lost the title game' : `Out in the ${cur.round}`) : 'Out of the NIT'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.oppSeed ? `No. ${cur.oppSeed} ` : ''}${cur.opponent}`} />
-  else if (run.status === 'between') { const nx = games[run.gameIdx + 1]; inner = <Between eyebrow={`${roundName(cur)} · Final`} result={`W ${cur.mySc}–${cur.oppSc}${otTag(cur)}`} line="Advancing" next={nx ? `Next up · ${nx.round}` : null} pct={pct} /> }
-  else inner = !run.started ? <Working label={inField ? 'The Tournament tips off' : 'The NIT'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} {...sp} />
+  else inner = !run.started ? <Working label={inField ? 'The Tournament tips off' : 'The NIT'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   const ri = NCAA_ROUNDS.indexOf(cur?.round)
   return (
     <SimGrid rail={<>
@@ -353,7 +348,7 @@ function PostPage({ v, live, onNext }) {
       {inField && <PlayoffPath steps={runSteps(STRIP_STAGES, games, run.gameIdx, run.status === 'won' ? 'won' : run.status, false, 'National Championship')} />}
       {inner}
       {run.ended ? whole : inField && run.started && (
-        <section className="sk-sec"><SectionHead small count="68">The bracket</SectionHead><NcaaBracket v={v} roundAt={ri} scoresAt={run.status === 'between' ? ri : ri - 1} /></section>
+        <section className="sk-sec"><SectionHead small count="68">The bracket</SectionHead><NcaaBracket v={v} roundAt={ri} scoresAt={ri - 1} /></section>
       )}
     </SimGrid>
   )
@@ -533,7 +528,6 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
         record={v.record} ovr={r.ovr} note={endActions ? null : note || null} ways={ways} endActions={endActions} onShare={() => { sfx('tap'); setSharing(true) }} promo={!IS_APP}
         rail={<>
           <HonorList title="Honors" sub={userName} rows={honors} />
-          {rewards && <SeasonRewards result={r} />}
           {rows.length > 0 && (
             <section className="sk-sec">
               <SectionHead small>The build</SectionHead>
@@ -542,6 +536,8 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
             </section>
           )}
         </>}>
+        {/* the result first, then what the season earned */}
+        {rewards && <SeasonRewards result={r} />}
         <SeasonLine sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full)} more={statMore(full)} />
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, i))} />}
         <PollChart ranks={v.ranks} final every={4} short={pollShort} />
@@ -585,7 +581,7 @@ export default function CBBSimPage({ result: r, pos, userName, teams, archetype,
   const apLine = apNow ? `${late ? 'Final AP' : 'AP'} No. ${apNow}` : null
   const confShort = v.conf?.short ?? ''
   const team = v.team
-  const who = page === 'pre' ? [seasonNote, team.arena ? `${team.arena}${team.city ? `, ${team.city}` : ''}` : null].filter(Boolean).join(' · ') : [userName, CBB_POS[pos].name, roleNote ?? archetype ?? r.archetype].filter(Boolean).join(' · ')
+  const who = page === 'pre' ? [seasonNote, team.arena ? (CLEAN ? team.city : `${team.arena}${team.city ? `, ${team.city}` : ''}`) : null].filter(Boolean).join(' · ') : [userName, CBB_POS[pos].name, roleNote ?? archetype ?? r.archetype].filter(Boolean).join(' · ')
   const plate = <OvrPlate ovr={r.ovr} pos={CBB_POS[pos]?.name} title={archetype ?? r.archetype} />
 
   let el

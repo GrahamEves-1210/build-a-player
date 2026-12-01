@@ -4,7 +4,7 @@ import { NameTag } from '../app/NameTag'
 import { SeasonRewards } from '../app/AppSeason'
 import { useDirectedReveal } from '../app/AppSeasonPlus'
 import { SeasonShareSheet } from '../app/SeasonShare'
-import { Pulse, useTimerBar } from '../simFlow'
+import { Pulse } from '../simFlow'
 import { offDefGrade } from '../simParts'
 import QBAvatar from '../QBAvatar'
 import QBFigureOverlay from '../QBFigureOverlay'
@@ -13,11 +13,10 @@ import WRFigureOverlay from '../WRFigureOverlay'
 import DLFigureOverlay from '../DLFigureOverlay'
 import DBFigureOverlay from '../DBFigureOverlay'
 import FootballLive from '../sim/FootballLive'
-import { SimGrid, ActionBar, PrimaryButton, Working, OvrPlate, BuildRows, SectionHead, RecordHero, PulseFrame, Ticker, MilestoneList, WeekStrip, GameList, LeadersList, PlayoffPath, Between, EndCard, StoryList } from '../sim/SimKit'
+import { SimGrid, ActionBar, PrimaryButton, Working, OvrPlate, BuildRows, SectionHead, RecordHero, PulseFrame, Ticker, MilestoneList, WeekStrip, GameList, LeadersList, PlayoffPath, EndCard, StoryList } from '../sim/SimKit'
 import { CollegeFrame, CollegePre, PollChart, SeasonLine, CollegeSchedule, KeyGames, LogTable, ConfTable, MatchCard, Bracket, runSteps, useRun, SelectionHero, FieldList, Top25, VoteCeremony, HonorList, DraftStock, CollegeFinal, reduced, ordinal } from '../sim/College'
 import { valToGrade } from '../../utils/simulation'
 import { createDirector, registerDirector } from '../../lib/seasonDirector'
-import { useCountUp } from '../../lib/useCountUp'
 import { useTapGuard } from '../../lib/tapGuard'
 import { useRailOn } from '../../lib/ads'
 import { IS_APP } from '../../lib/platform'
@@ -164,7 +163,7 @@ function keyCards(games, v, pos) {
   return [
     big && { k: 'Biggest win', g: big },
     tough && { k: tough.oppSc - tough.mySc <= 7 ? 'One that got away' : 'Toughest loss', g: tough },
-    best && { k: 'His best game', g: best },
+    best && { k: 'Best game', g: best },
   ].filter(Boolean).map(x => ({ ...x, when: `Wk ${weekNo(x.g.meta?.label ?? x.g.wk)}`, opp: <>{x.g.meta?.oppRank ? <em>{x.g.meta.oppRank}</em> : null}{v.school(x.g.oppShort)}</>, line: gameLine(x.g, pos) }))
 }
 
@@ -229,7 +228,7 @@ const CFP_STAGES = [
 const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? ''); if (!m) return 0.5; const x = parseInt(m[1], 16); return (0.2126 * (x >> 16) + 0.7152 * ((x >> 8) & 255) + 0.0722 * (x & 255)) / 255 }
 // a school colour that shows on the dark scoreboard (Notre Dame's navy doesn't: its gold does)
 const onDark = t => { const a = t.color ?? '#0a3d91', b = t.color2; return lum(a) < 0.22 && b && lum(b) > lum(a) && lum(b) < 0.95 ? b : lum(a) < 0.22 ? '#4f8fe8' : a }
-function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause }) {
+function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause, next = null }) {
   const ccg = g.round === 'Conference Championship'
   const round = roundName(g, v)
   const bowl = g.bowl ?? g.label ?? 'Bowl'
@@ -241,7 +240,7 @@ function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause }) {
       mySc={g.mySc} oppSc={g.oppSc} won={!!g.won} overtime={!!g.ot}
       team={{ short: v.team.short, logo: v.logo(v.team.short), color: onDark(v.team) }}
       opp={{ name: v.school(g.oppShort), short: g.oppShort, logo: v.logo(g.oppShort), color: onDark(opp) }}
-      isFinal={fin} onDone={onDone} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
+      isFinal={fin} onDone={onDone} nextLabel={next ? roundName(next, v).replace(/^CFP /, '') : null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
       words={{ champ: ccg ? `${v.conf?.short ?? 'Conference'} champions` : g.round === 'National Championship' ? 'National champions' : `Won the ${bowl}`, win: 'Advancing', loss: ccg ? 'Lost the title game' : isCfp(g) ? 'Eliminated' : `Lost the ${bowl}` }}
       titleGame={g.round === 'National Championship' ? { name: round, venue: [g.site ?? 'Allegiant Stadium, Las Vegas', g.date ?? 'Jan 25, 2027'].join(' · ') } : null}
     />
@@ -273,7 +272,7 @@ const rowsOf = (build, types, attrMap) => (build && types ? types.filter(t => bu
 
 // ── PRE-SEASON ──────────────────────────────────────────────────────────────
 function PrePage({ r, pos, build, types, attrMap, archetype, team, onNext }) {
-  const ovr = useCountUp(r.ovr, { run: !!r.ovr, ms: 900 })
+  const ovr = r.ovr   // (the OVR shows at its value from the first frame: no count-up, owner 11-30)
   return <CollegePre ovr={ovr || r.ovr} pos={POS_LONG[pos] ?? CFB_POS[pos]?.label} title={archetype ?? r.archetype} onNext={onNext} figure={<Figure pos={pos} build={build} team={team} />} rows={rowsOf(build, types, attrMap)} />
 }
 
@@ -407,7 +406,6 @@ function PostPage({ v, pos, live, onNext }) {
   const cfp = !!v.c.cfpSeed
   const run = useRun(games, live)
   const sp = useSpeed()
-  const betweenPct = useTimerBar(run.status === 'between' && !sp.paused, 2500, () => {})
   const fin = v.c.playoff?.games?.find(g => g.round === 'National Championship')
   const bowlName = g => g.bowl ?? g.label ?? 'Bowl'
   const titleCard = fin ? (
@@ -439,11 +437,8 @@ function PostPage({ v, pos, live, onNext }) {
   } else if (run.status === 'out') {
     const title = !cfp ? `Lost the ${bowlName(cur)}` : cur.round === 'National Championship' ? 'Lost the title game' : 'Eliminated'
     inner = <EndCard tone="out" eyebrow={cfp && cur.round !== 'National Championship' ? roundName(cur, v) : 'Season over'} title={title} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${v.school(cur.oppShort)}`} />
-  } else if (run.status === 'between') {
-    const next = games[run.gameIdx + 1]
-    inner = <Between eyebrow={`${roundName(cur, v)} · Final`} result={`W ${cur.mySc}–${cur.oppSc}${otTag(cur)}`} line="Advancing" next={next ? `Next up · ${roundName(next, v).replace(/^CFP /, '')}` : null} pct={betweenPct} />
   } else {
-    inner = !run.started ? <Working label={cfp ? 'Entering the Playoff' : 'Bowl season'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} {...sp} />
+    inner = !run.started ? <Working label={cfp ? 'Entering the Playoff' : 'Bowl season'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   }
   const bowl = v.c.bowl
   const ri = Math.max(0, CFP_ROUNDS.indexOf(cur?.round))
@@ -455,7 +450,7 @@ function PostPage({ v, pos, live, onNext }) {
       {cfp && !run.ended && run.started && (
         <section className="sk-sec">
           <SectionHead small count="12">The Playoff</SectionHead>
-          <CfpBracket v={v} through={ri} scoresThrough={run.status === 'between' ? ri : ri - 1} />
+          <CfpBracket v={v} through={ri} scoresThrough={ri - 1} />
         </section>
       )}
     </>}>
@@ -719,7 +714,6 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
         record={v.record} ovr={r.ovr} note={endActions ? null : note || null} ways={ways} endActions={endActions} onShare={() => { sfx('tap'); setSharing(true) }} promo={!IS_APP}
         rail={<>
           <HonorList title="Honors" sub={userName} rows={honors} />
-          {rewards && <SeasonRewards result={r} />}
           {rows.length > 0 && (
             <section className="sk-sec">
               <SectionHead small>The build</SectionHead>
@@ -728,6 +722,8 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
             </section>
           )}
         </>}>
+        {/* the result first, then what the season earned */}
+        {rewards && <SeasonRewards result={r} />}
         <SeasonLine sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full, pos)} />
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, pos, i))} />}
         <PollChart ranks={v.ranks} final moves short={pollShort} />

@@ -16,7 +16,7 @@ import SiteFooter from '../SiteFooter'
 import { sfx } from '../../lib/juice'
 import { userScrolling } from '../../lib/userScroll'
 import { reducedMotion } from '../simFlow'
-import { Ico, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, OvrPlate, FigureStage, BuildRows, GameList, SectionHead, StatStrip, ScoreBug, SpeedControl, ResultHero, Promo32 } from './SimKit'
+import { Ico, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, OvrPlate, FigureStage, BuildRows, GameList, SectionHead, StatStrip, ScoreBug, SpeedControl, LiveControls, ResultHero, Promo32 } from './SimKit'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
 export const reduced = reducedMotion
@@ -325,24 +325,22 @@ export function runSteps(stages, games, gameIdx, status, hasBye = false, titleId
   })
 }
 
-// a run of games played live one after another, until he loses or the run ends (a conference tournament, the CFP,
-// the NCAA Tournament, the NIT, a bowl). status: playing | between | out | won | none
-export function useRun(games, live, gap = 2500) {
+// a run of games played live one after another, until the team loses or the run ends (a conference tournament, the
+// CFP, the NCAA Tournament, the NIT, a bowl). status: playing | out | won | none. Nothing moves on by itself (owner
+// 11-30): each final holds on its "Next up" key, and the tap goes straight on to the next game
+export function useRun(games, live) {
   const lastI = games.length - 1
   const play = live && !reduced() && games.length > 0
   const end = () => (games[lastI]?.won ? 'won' : 'out')
   const [gameIdx, setGameIdx] = useState(play ? 0 : Math.max(0, lastI))
   const [status, setStatus] = useState(play ? 'playing' : games.length ? end() : 'none')
   const [started, setStarted] = useState(!play)
-  const timer = useRef(null)
   useEffect(() => { if (!play) return undefined; const t = setTimeout(() => setStarted(true), 500); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => clearTimeout(timer.current), [])
   const done = () => {
     const g = games[gameIdx]
     if (!g.won) { setStatus('out'); return }
     if (gameIdx === lastI) { setStatus('won'); return }
-    setStatus('between')
-    timer.current = setTimeout(() => { setGameIdx(i => i + 1); setStatus('playing') }, gap)
+    setGameIdx(i => i + 1); setStatus('playing')
   }
   return { gameIdx, status, started, cur: games[gameIdx], done, ended: status === 'out' || status === 'won' || status === 'none', shown: games.slice(0, status === 'playing' ? gameIdx : gameIdx + 1) }
 }
@@ -353,7 +351,7 @@ export function useRun(games, live, gap = 2500) {
 // Skip as football's. side: { short, logo, color, seed } · timeline: cbbTimeline(...)
 const LIVE_TICK = 40, LIVE_SECS = 5, LIVE_HALF = 16, LIVE_FT = 5
 export const HOOPS_SPEEDS = [[4, 'Slowest'], [2, 'Slow'], 'pause', [1, 'Fast']]
-export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title = false, speed = 1, paused = false, onSpeed, onPause, onDone }) {
+export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title = false, speed = 1, paused = false, onSpeed, onPause, onDone, nextLabel = null }) {
   const [phase, setPhase] = useState('pre')
   const [sec, setSec] = useState(0)
   const [sc, setSc] = useState([0, 0])
@@ -365,8 +363,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
   const finish = () => {
     const L = S.current
     if (L.over) return
-    L.over = true; clearInterval(L.iv); setBrk(false); setSc([g.mySc, g.oppSc]); setSec(tl.len - 1); setPhase('post')
-    L.end = setTimeout(() => doneRef.current?.(), 1600)
+    L.over = true; clearInterval(L.iv); setBrk(false); setSc([g.mySc, g.oppSc]); setSec(tl.len - 1); setPhase('post')   // the final holds for the tap
   }
   const step = useRef(null)
   step.current = () => {
@@ -389,7 +386,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
   }
   useEffect(() => {
     const t = setTimeout(() => setPhase(p => (p === 'pre' ? 'live' : p)), 600)
-    return () => { clearTimeout(t); clearInterval(S.current.iv); clearTimeout(S.current.end) }
+    return () => { clearTimeout(t); clearInterval(S.current.iv) }
   }, [])
   useEffect(() => {
     const L = S.current
@@ -411,7 +408,9 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
         progress={phase === 'post' ? 1 : sec / Math.max(1, tl.len - 1)}
         evt={phase === 'live' && lastMake ? `${lastMake.pts >= 3 ? '3PT' : lastMake.pts >= 2 ? '2PT' : 'FT'} · ${lastMake.team === 'me' ? mine.short : theirs.short}` : null}
         result={`${g.won ? 'Won' : 'Lost'} · ${g.mySc}–${g.oppSc}${g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}`} win={!!g.won} />
-      {phase !== 'post' && <SpeedControl steps={HOOPS_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={() => { sfx('tap'); finish() }} skipLabel={['Skip', 'to final']} />}
+      <LiveControls phase={phase} won={!!g.won} nextLabel={nextLabel} onDone={() => doneRef.current?.()}>
+        <SpeedControl steps={HOOPS_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={() => { sfx('tap'); finish() }} skipLabel={['Skip', 'to final']} />
+      </LiveControls>
     </>
   )
 }
