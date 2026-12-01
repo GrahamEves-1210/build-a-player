@@ -155,9 +155,13 @@ export function defWeights(s) {
   const off = s.pos, ld = lead(s, off)
   let w = { blitz: 0.22, load: 0.33, soft: 0.45 }
   if (s.ytg <= 2) w = { blitz: 0.25, load: 0.6, soft: 0.15 }
+  // the last snap with the offense far away: prevent, everybody deep
+  else if (ld <= 0 && s.per === 4 && s.t <= 10 && s.yl > 35) w = { blitz: 0.05, load: 0.03, soft: 0.92 }
+  // inside the 20 the field is short: the coverage plays tighter and the pressure comes (no room for a soft shell)
+  else if (ld < 0 && s.t <= 150 && s.yl <= 20) w = { blitz: 0.32, load: 0.18, soft: 0.5 }
   else if (ld < 0 && s.t <= 150) w = { blitz: 0.2, load: 0.1, soft: 0.7 }
   else if (ld > 0 && s.t <= 300) w = { blitz: 0.25, load: 0.6, soft: 0.15 }
-  else if (s.ytg >= 8) w = { blitz: 0.3, load: 0.12, soft: 0.58 }
+  else if (s.ytg >= 8) w = s.down >= 3 ? { blitz: 0.36, load: 0.08, soft: 0.56 } : { blitz: 0.3, load: 0.12, soft: 0.58 }
   // it has seen the player's calls (team 0 on offense): more boxes against runs, more coverage against passes
   if (off === 0 && s.mem.n >= 2) {
     const runShare = s.mem.run / s.mem.n
@@ -316,7 +320,9 @@ export function rollPlay(callId, s, def, q, r, oob = false, route = null) {
 }
 
 // ── clock and the time between snaps ─────────────────────────────────────────────────────────────────────────
-const TEMPO_SECS = { hurry: [13, 19], huddle: [29, 36], milk: [37, 40] }
+// (between the whistle and the snap; with the play's own 5-6 s, nflverse's snap-to-snap medians: hurry-up 25, huddle 37,
+// milking 44)
+const TEMPO_SECS = { hurry: [16, 22], huddle: [29, 36], milk: [37, 40] }
 export function tempoSecs(k, q = AVG_QB) { const [a, b] = TEMPO_SECS[k]; return Math.round((a + b) / 2 + (k === 'hurry' ? q.tempo : 0)) }
 function runoff(s, k, r, q) {
   if (!s.run) return 0
@@ -416,7 +422,7 @@ export function snap(s, act, def, r, qOff, ev = null) {
   if (off === 0) { const c = CALL[act.call]; if (c?.fam === 'trick') s.mem.trick = (s.mem.trick || 0) + 1; if (c) { s.mem.n++; if (c.fam === 'run' || (c.fam === 'trick' && act.call !== 'trick_flea' && act.call !== 'trick_pass')) s.mem.run++; else s.mem.pass++ } }
   const p = rollPlay(act.call, s, def, qOff, r, !!act.oob, act.route || null)
   s.t = Math.max(0, s.t - (p.dur ?? 5))
-  const info = { ...p, team: off, def, to: act.to || null }
+  const info = { ...p, team: off, def, to: act.to || null, rt: act.route?.name ?? null }
   if (p.kind === 'int') {
     // the pick: from where it was caught, the return the other way
     const caughtAt = s.yl - Math.max(0, p.air)
@@ -498,8 +504,10 @@ function touchdownDone(s, t0, ev) {
 const lastScorer = s => s.pos
 function fieldGoal(s, t0, r, ev) {
   const off = s.pos, dist = fgDist(s), good = r() < fgProb(dist)
+  // how a miss misses (the booth and the field show the same one): a long one often comes up short
+  const miss = good ? null : dist >= 50 && r() < 0.4 ? 'short' : r() < 0.5 ? 'wide right' : 'wide left'
   s.t = Math.max(0, s.t - between(r, 4, 5.5)); s.run = false
-  ev && ev.push({ ev: 'fg', team: off, dist, good })
+  ev && ev.push({ ev: 'fg', team: off, dist, good, miss })
   if (!s.warn && t0 > 120 && s.t <= 120) s.warn = true
   if (good) {
     score(s, off, 3, ev, 'field goal')

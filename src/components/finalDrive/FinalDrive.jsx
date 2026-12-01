@@ -1,4 +1,4 @@
-// FINAL DRIVE (working name): build a QB, then call the end of a real NFL game with that QB under center.
+// 2min Drill (the code's working name is Final Drive): build a QB, then call the end of a real NFL game with that QB under center.
 // A daily game: one real late-game drive a day, the same for everyone; tomorrow, the next one. (Survivor, back-to-back
 // fourth quarters, came out: owner 11-30, "clarify 2min drill is daily, remove survivor".) One
 // loss ends the run. Every call is graded against the best one (lib/finalDrive/grade.js), the day ends with a score
@@ -25,7 +25,7 @@ import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
-const KIND = { drill: 'TWO-MINUTE DRILL', tied: 'ALL TIED UP', protect: 'PROTECT THE LEAD' }
+const KIND = { drill: '2MIN DRILL', tied: 'ALL TIED UP', protect: 'PROTECT THE LEAD' }
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const pct = x => `${Math.round(x * 100)}%`
 const SPEED = { 1: 1, 2: 0.45 }
@@ -64,8 +64,8 @@ function Scoreboard({ s, drive }) {
         <span className="fd-sb-ab"><img className="fd-sb-badge" src={badgeSrc(drive.me)} alt="" />{drive.me}{s.pos === 0 && !s.over && <i className="fd-poss" />}</span>
         {tos(s.to[0])}
       </div>
-      <b className="fd-sb-pts">{s.score[0]}</b>
-      <div className="fd-sb-clock"><small>{s.over ? 'FINAL' : quarterOf(s)}</small><b>{clockText(s.t)}</b></div>
+      <b className="fd-sb-pts is-me">{s.score[0]}</b>
+      <div className={`fd-sb-clock${s.run && !s.over ? ' is-run' : ''}`}><small>{s.over ? 'FINAL' : quarterOf(s)}</small><b>{clockText(s.t)}</b></div>
       <b className="fd-sb-pts">{s.score[1]}</b>
       <div className="fd-sb-team fd-sb-team--r" style={{ '--tc': teamColor(drive.opp) }}>
         <span className="fd-sb-ab">{s.pos === 1 && !s.over && <i className="fd-poss" />}{drive.opp}<img className="fd-sb-badge" src={badgeSrc(drive.opp)} alt="" /></span>
@@ -91,7 +91,7 @@ function GradeLine({ x }) {
 }
 
 // ── the dock: what team 0 calls ───────────────────────────────────────────────────────────────────────────────
-function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTarget, onPanel }) {
+function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTarget, onPanel, ballX }) {
   const o = optionsOf(s)
   const [panel, setPanel] = useState('family')
   const [tempo, setTempo] = useState(null)
@@ -100,8 +100,9 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
   const [roll, setRoll] = useState(false)
   const [defTo, setDefTo] = useState(false)
   useEffect(() => { setPanel('family'); setTempo(null); setTarget(null); setPa(false); setRoll(false); setDefTo(false) }, [s.snaps, s.phase, s.pos]) // eslint-disable-line react-hooks/exhaustive-deps
-  // each new snap opens the pass game with the concept for this down, distance, spot and clock
-  useEffect(() => { if (s.pos === 0 && s.phase === 'play') setMen(ms => withConcept(ms, s)) }, [s.snaps, s.phase, s.pos, s.down, s.ytg]) // eslint-disable-line react-hooks/exhaustive-deps
+  // each new snap opens the pass game with a concept a coordinator would call for this down, distance, spot, clock,
+  // hash and the defense's look (one of a few: plays.js)
+  useEffect(() => { if (s.pos === 0 && (s.phase === 'play' || s.phase === 'try2')) setMen(ms => withConcept(ms, s, { ballX, seed: hashStr(`${drive.id}|${s.snaps}|${s.look}`) })) }, [s.snaps, s.phase, s.pos, s.down, s.ytg]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onPanel?.(panel) }, [panel]) // eslint-disable-line react-hooks/exhaustive-deps
   const hurryDefault = o.tempo?.length ? (s.score[0] <= s.score[1] ? 'hurry' : 'milk') : null
   const tmp = tempo ?? hurryDefault
@@ -259,7 +260,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
         <button className={`fd-chip${roll ? ' is-on' : ''}`} aria-pressed={roll} onClick={() => { setRoll(v => !v); setPa(false) }}>BOOTLEG</button>
         <button className={`fd-chip${oob ? ' is-on' : ''}`} aria-pressed={oob} onClick={() => setOob(v => !v)}>GET OUT OF BOUNDS</button>
       </div>
-      <p className="fd-note"><b className="fd-concept">{conceptName(s).toUpperCase()}</b> Tap a man to throw to him. Tap his route to change it.</p>
+      <p className="fd-note"><b className="fd-concept">{conceptName(men).toUpperCase()}</b> Tap a man to throw to him. Tap his route to change it.</p>
       <div className="fd-men">
         {men.map(p => {
           const t = throwFor(p), call = callOfThrow(t), odds = throwOdds(s, call, t, q, 240, hashStr(p.id + p.route + s.snaps))
@@ -501,7 +502,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--menu">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
-          <h1 className="fd-title">2 MINUTE DRILL</h1>
+          <h1 className="fd-title">2MIN DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
@@ -634,7 +635,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           </div>
           </div>
           <div className="fd-side">
-          <div className={`fd-result${R?.snapping ? ' is-snap' : ''}`} aria-live="polite">
+          <div className={`fd-result${R?.snapping ? ' is-snap' : R?.ban ? ` is-${R.ban.tone}` : ''}`} aria-live="polite">
             {!R ? <p className="fd-result-idle">{s.phase === 'kick' ? `${teamName(s.kicker === 0 ? d.me : d.opp)} kicks off.` : `${teamName(d.me)} ball. ${qbName} is under center.`}</p>
               : R.snapping ? <p className="fd-result-idle">Snap... <small>tap the field to skip</small></p>
                 : (
@@ -646,7 +647,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
                   </>
                 )}
           </div>
-          {!s.over && !play && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy || !!play} qbName={qbName} target={target} setTarget={setTarget} onPanel={setPanelUp} />}
+          {!s.over && !play && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy || !!play} qbName={qbName} target={target} setTarget={setTarget} onPanel={setPanelUp} ballX={ballXRef.current} />}
           </div>
         </div>
         <aside className={`fd-pbp${pbpOpen ? ' is-open' : ''}`}>

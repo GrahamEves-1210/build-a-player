@@ -1,4 +1,4 @@
-// 2 Minute Drill's front screens, as pictures (owner 11-30: "too much text ... no visual help"): today's drive as a
+// 2min Drill's front screens, as pictures (owner 11-30: "too much text ... no visual help"): today's drive as a
 // scoreboard with the ball on a strip of field, the build as bars, how it plays in three marks, the streak as numbers.
 import './driveHero.css'
 import { teamColor, teamColor2, teamName, clockText, spotText } from '../../lib/finalDrive/say'
@@ -21,11 +21,11 @@ export function MiniField({ d }) {
   const X = v => 8 + v * 0.84            // 8..92 of the width (the end zones are 8 each)
   return (
     <svg className="fdh-field" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0" y="0" width="100" height="18" fill="#1a6437" />
-      {[0, 2, 4, 6, 8].map(i => <rect key={i} x={X(i * 10 + 5)} y="0" width="8.4" height="18" fill="#1d6b3b" />)}
+      <rect x="0" y="0" width="100" height="18" fill="#1f6b3a" />
+      {[0, 2, 4, 6, 8].map(i => <rect key={i} x={X(i * 10 + 5)} y="0" width="8.4" height="18" fill="#267a44" />)}
       <rect x="0" y="0" width="8" height="18" fill={teamColor(d.me)} />
       <rect x="92" y="0" width="8" height="18" fill={teamColor(d.opp)} />
-      {[10, 20, 30, 40, 50, 60, 70, 80, 90].map(v => <line key={v} x1={X(v)} x2={X(v)} y1="0" y2="18" stroke="rgba(255,255,255,.35)" strokeWidth="0.3" />)}
+      {[10, 20, 30, 40, 50, 60, 70, 80, 90].map(v => <line key={v} x1={X(v)} x2={X(v)} y1="0" y2="18" stroke="rgba(245,247,243,.6)" strokeWidth="0.3" />)}
       <line x1={X(x)} x2={X(x)} y1="0" y2="18" stroke="#4ea8ff" strokeWidth="0.9" />
       {d.yl > 10 && <line x1={X(toGo)} x2={X(toGo)} y1="0" y2="18" stroke="#f3d34a" strokeWidth="0.9" />}
       <ellipse cx={X(x)} cy="9" rx="2.3" ry="1.5" fill="#8a4a20" stroke="#f6efe4" strokeWidth="0.3" />

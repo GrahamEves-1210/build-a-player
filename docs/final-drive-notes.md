@@ -143,3 +143,27 @@ are our own.
   in flight between two spots, everyone else on human speeds with acceleration and no overlapping.
   `node scripts/final-drive/sim22-check.mjs` checks spots, speeds, tackles and 22-man formations over thousands of snaps.
 - Daily only (owner 11-30): no Survivor.
+
+## 2min Drill, made ours (owner 11-30: "a little more customized to ours, rename it 2min Drill")
+- Name: **2min Drill** wherever it shows (title, hero eyebrow, build HUD, Home card, CONTINUE, the XP toast). Routes
+  stay `/2-minute-drill` and `/final-drive`; the code keeps the Final Drive name.
+- Look: `--bap-*` tokens, 10px corners on blocks, keys and switches, flat slate panels (inset rule, no top accents),
+  the sim kit's score bug over the field (side-colour bars, Anton scores, the clock green while it runs), Career-style
+  receiver rows (Anton names, a position chip, the route as a key). The field is Third & Long's turf
+  (lib/mg/art.js paintGrass colours, grain, apron, six-foot sideline), painted once a size and drawn through the camera.
+- The men: small top-down players (FieldView drawMan): helmet with stripe and cage, pads in the jersey with the trim,
+  slim arms that only show past the pads, legs striding with the distance run, the number on the back kept upright,
+  facing the way they move and keeping it when they stop; the player's QB on the accent ring.
+- The pass game no longer opens with one fixed concept a situation: `plays.js` pickConcept draws from 2-5 real ones
+  per down and distance (3rd & short: slant-flat, stick, mesh, spacing; red zone: fade-slant, smash, stick, mesh;
+  1st down: dagger, levels, drive, flood, smash; long: four verticals, post-dig, dagger, flood ...), weighted by the
+  defense's look, run to the field side for flood/sideline/smash/stick/spacing, sometimes from trips. Seeded by the
+  drive, the snap and the look. Flood's back now releases to the flooded side (he aligns there; sim22 `inwardOf` works
+  from the ball, not the middle of the field).
+- Realism: ball-out times from Next Gen (quick ~2.2 s, intermediate ~2.6, deep ~2.9, play-action ~3.1, boot ~2.9,
+  screen ~1.4), receivers at a route runner's pace who run on through the break and settle in the window; sacks
+  about 3 s in (quicker on a blitz), scrambles after 2.5-3 s; the line engaged chest to chest (push on a run that
+  goes, driven back on a stuffed one; DL shed only when the ball gets to them); hurry-up 16-22 s whistle to snap (25 s
+  snap to snap, nflverse); the defense plays prevent on a last snap far out, tightens up and pressures inside the 20,
+  blitzes more on 3rd and long; FG misses are called (wide right/left, short on long ones) and the field shows the
+  same miss; punts hang ~4.3 s; the booth names the route that was run ("on the drag", "in the flat").
