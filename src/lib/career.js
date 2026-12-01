@@ -1654,7 +1654,10 @@ function driftLeague(c, r) {
 // one). It was 20 first names x 20 last names, and the same few kept coming back (a player report, 11-29: "every
 // rookie was the same name").
 const rookieName = (r, g = null) => nameFor({ u: r, pick: a => a[Math.floor(r() * a.length)] }, g === 'guard' || g === 'big' ? 'nba' : g ?? 'any')
-const nickOf = (S, short) => S.teamOf(short).nick ?? nick(S.teamOf(short).name)   // (a team's own nickname when it has one: the Red Sox, the Blue Jays)
+// (the clean build, lib/appTerms.js installed: the full name, which the filter always turns into the place: a nickname two
+// schools share, "the Bulldogs", can't say which, owner 12-01)
+const fullNames = () => !!globalThis.__appSafe
+const nickOf = (S, short) => (fullNames() ? S.teamOf(short).name : S.teamOf(short).nick ?? nick(S.teamOf(short).name))   // (a team's own nickname when it has one: the Red Sox, the Blue Jays)
 // The offseason on your team: everyone a year older, some better, some done;
 // players leave, retire, get signed and drafted. Returns the new roster and
 // the moves, in the order they'd hit the news.
@@ -2222,7 +2225,7 @@ function divRival(c) {
   const mates = S.teams.map(t => S.teamOf(t.short)).filter(t => t.div === me.div && t.short !== me.short)
   if (!mates.length) return null
   const t = mates[Math.floor(seeded(`${c.seed}-div-${c.year}`)() * mates.length)]
-  return { ...t, nick: nick(t.name), div: me.div }
+  return { ...t, nick: fullNames() ? t.name : nick(t.name), div: me.div }
 }
 // ── The press: what a team's own people and its writers ask him (lib/careerPress.js) ──
 // The career as one team sees it: who is on its roster, who plays his spot, how he got there, what he has done

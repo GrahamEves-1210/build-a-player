@@ -280,7 +280,8 @@ function context({ sport, pos, stop, ctx, build, types, attrMap, teamNick, name,
     bubble: wins + left >= needIn && wins < lock && pace >= needIn - (isBucket ? 8 : 2.5) && pace <= lock + (isBucket ? 4 : 1),
     contender: pace >= (isBucket ? 54 : 11.5), struggling: k >= 3 && pace <= (isBucket ? 33 : 6.5),
     last: ctx.last, lastWon: !!ctx.last?.won, lastBig, lastBust,
-    opp: (ctx.last?.opponent || 'them').split(' ').slice(-1)[0],
+    // (the clean build: the full name, which lib/appTerms.js turns into the place; a bare shared nickname can't say which school)
+    opp: globalThis.__appSafe ? (ctx.last?.opponent || 'them') : (ctx.last?.opponent || 'them').split(' ').slice(-1)[0],
     side: onDef ? 'defense' : 'offense', other: onDef ? 'offense' : 'defense',
     sideKey: onDef ? 'def' : 'off', otherKey: onDef ? 'off' : 'def',
     g: n => (isBucket ? Math.max(2, Math.round(n * 4)) : n),        // a football "week" in basketball games

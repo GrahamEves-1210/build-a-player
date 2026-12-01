@@ -94,7 +94,7 @@ const VERBS = ['are', 'were', 'have', 'win', 'lose', 'beat', 'keep', 'take', 'ma
   'enter', 'trail', 'sit', 'stay', 'want', 'add', 'own', 'improve', 'drop', 'reach', 'miss', 'climb', 'slip', 'sweep', 'advance',
   'stun', 'hang', 'cruise', 'try', 'send', 'sign', 'give',
   // (the front office's: "the Magic offer Carter for Robinson" → "Orlando offers ...")
-  'offer', 'ask', 'agree', 'call', 'acquire', 'waive', 'release', 'claim', 'hire', 'fire', 'decline', 'accept', 'match', 'select', 'extend', 'turn', 'shoot', 'run', 'start', 'end', 'split', 'snap']
+  'offer', 'ask', 'agree', 'call', 'trade', 'draft', 'deal', 'buy', 'sell', 'acquire', 'waive', 'release', 'claim', 'hire', 'fire', 'decline', 'accept', 'match', 'select', 'extend', 'turn', 'shoot', 'run', 'start', 'end', 'split', 'snap']
 const VERB_RE = `( (?:${VERBS.join('|')}|${VERBS.join('|').toUpperCase()})\\b(?! (?:coach|coaches|COACH|COACHES|office|OFFICE)\\b))?`
 const MODAL = /\b(will|would|can|could|to|did|does|do|should|might|may|must|let|lets|help|helps|watch|see|saw|made|make|makes)\s+(?:the\s+)?$/i
 function singular(verb, str, at) {
