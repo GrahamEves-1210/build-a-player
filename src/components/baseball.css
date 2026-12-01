@@ -195,7 +195,6 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 /* the footers */
 [data-sport="baseball"] .build-footer-section { background: #090d16; }
 [data-sport="baseball"] .splash-site-footer { background: #090d16; border-top-color: rgba(243,238,227,.1); }
-[data-sport="baseball"] .splash-site-footer-bottom { border-top-color: rgba(243,238,227,.08); }
 
 /* the old website's splash and its way across (Settings → Classic look) */
 [data-sport="baseball"] .splash-screen { background: linear-gradient(rgba(9,13,22,.84), rgba(9,13,22,.84)), url('/baseballbackground.webp') center 40% / cover, #090d16; }

@@ -5530,167 +5530,109 @@ a:focus-visible {
   .pp-claim { height: 44px; padding: 0 20px; font-size: 16px; }
   .pp-code { font-size: 12.5px; }
 }
+/* The footer itself (owner 11-30): a studio's footer on the system (bap-ui.css). Flat page, hairlines, Bebas heads
+   in the sport's accent, Outfit links, the mark and the wordmark. It lays itself out by its own width (ppfoot):
+   wide = the brand column and three link columns; mid = the brand row over the three columns; narrow (a phone) =
+   the brand, then Games / Learn over Support / Follow, then the base. Rail room: app-game.css (--web-rail) */
 .splash-site-footer {
   container: ppfoot / inline-size;
   position: relative;
   z-index: 2;
-  border-top: 1px solid rgba(149,213,178,0.09);
-  padding: 40px 24px calc(70px + var(--ad-h));
-}
-.splash-site-footer-cols {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  gap: 32px;
-  max-width: 960px;
-  margin: 0 auto;
-}
-.splash-site-footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.splash-site-footer-logo {
-  font-family: Impact, 'Arial Narrow Bold', sans-serif;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: -0.1px;
-  color: #fff;
-  text-transform: uppercase;
-}
-.splash-site-footer-blurb {
-  font-family: var(--font);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--text-3);
-  max-width: 220px;
-}
-.splash-site-footer-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.splash-site-footer-head {
-  font-family: var(--font);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--text-4, var(--text-3));
-  margin-bottom: 2px;
-}
-.splash-site-footer-link {
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-3);
-  text-decoration: none;
-  background: none;
-  border: none;
-  padding: 0;
+  border-top: 1px solid var(--bap-hair);
+  background: var(--bap-bg);
+  padding: 40px 28px calc(28px + var(--ad-h));
+  color: var(--bap-text-2);
   text-align: left;
-  cursor: pointer;
-  width: fit-content;
-  transition: color 0.15s;
 }
-@media (hover: hover) { .splash-site-footer-link:hover {
-  color: var(--accent);
-} }
-.splash-site-footer-social {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 4px;
-}
-.splash-site-footer-social-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  color: #fff;
-  border: 1px solid rgba(0,0,0,0.2);
-  transition: filter 0.15s, transform 0.12s;
-}
-@media (hover: hover) { .splash-site-footer-social-btn:hover {
-  filter: brightness(1.15);
-  transform: translateY(-1px);
-} }
-.splash-site-footer-social-btn--x {
-  background: #1a1a1a;
-}
-.splash-site-footer-social-btn--discord {
-  background: #5865F2;
-}
-.splash-site-footer-bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  max-width: 960px;
-  margin: 32px auto 0;
-  padding-top: 20px;
-  border-top: 1px solid rgba(149,213,178,0.07);
-  font-family: var(--font);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-4, var(--text-3));
-  text-align: center;
-}
-.splash-site-footer-maker {
-  display: block;
-  height: 56px;
-  width: auto;
-  opacity: .85;
-}
-.splash-site-footer-legal {
-  max-width: 460px;
-  font-weight: 500;
-  line-height: 1.6;
-}
-/* Sim screens only — a bit more space above the footer's own top border. */
-.simp-page .splash-site-footer {
-  margin-top: 24px;
-}
+.simp-page .splash-site-footer { margin-top: 24px; }
+/* the partner label (PartnerBanner): the footer's head type, centred over the offer */
+.splash-site-footer-head { font-family: var(--bap-label); font-size: var(--bap-l-6); font-weight: 400; letter-spacing: var(--bap-track-s); line-height: 1; text-transform: uppercase; color: var(--bap-accent-ink); }
 
-.splash-site-footer-playwire {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  opacity: 0.7;
-  transition: opacity 0.15s;
-}
-@media (hover: hover) { .splash-site-footer-playwire:hover {
-  opacity: 1;
-} }
-.splash-site-footer-playwire img {
-  display: block;
-  width: 180px;
-  height: auto;
-}
-@media (max-width: 768px) {
-  .splash-site-footer-cols {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 28px;
-  }
-  .splash-site-footer-brand {
-    grid-column: 1 / -1;
-  }
-}
+.sft-main, .sft-base { max-width: 1120px; margin: 0 auto; }
+.sft-main { display: grid; grid-template-columns: minmax(280px, 1.25fr) 2fr; gap: 48px; }
+.sft-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.sft-lockup { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; }
+.sft-mark { display: block; height: 46px; width: auto; }
+.sft-wm { display: block; padding-left: 14px; border-left: 1px solid var(--bap-rule); font-size: 30px; line-height: 1; color: #fff; }
+.sft-wm .bap-wm { display: block; }
+.sft-wm .hoop-u-svg { height: .82em; vertical-align: -.07em; }
+.sft-blurb { margin: 0; max-width: 360px; font-family: var(--bap-body); font-size: var(--bap-b-3); font-weight: 500; line-height: 1.55; color: var(--bap-text-3); }
 
-/* Info/footer section borders are hardcoded to the NFL mint-green accent —
-   override to orange on the Bucket build/sim screens so they match the
-   orange-themed splash branding instead of bleeding the NFL color through. */
-[data-sport="bucket"] .splash-site-footer {
-  border-top-color: rgba(251,146,60,0.14);
+.sft-head { margin: 0 0 14px; font-family: var(--bap-label); font-size: var(--bap-l-4); font-weight: 400; letter-spacing: var(--bap-track-s); line-height: 1; text-transform: uppercase; color: var(--bap-accent-ink); }
+.sft-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; row-gap: 28px; align-content: start; }
+.sft-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.sft-link {
+  display: block; padding: 6px 0; margin: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  font-family: var(--bap-body); font-size: var(--bap-b-2); font-weight: 600; line-height: 1.3; color: var(--bap-text-2); text-decoration: none;
+  transition: color var(--bap-fast);
 }
-[data-sport="bucket"] .splash-site-footer-bottom {
-  border-top-color: rgba(251,146,60,0.12);
+.sft-head + .sft-link { padding-top: 0; }
+/* (Send Feedback is a button: the site's button resets ran it shorter than the links beside it) */
+.sft .sft-link.sft-link--btn { padding: 0 0 6px !important; font-size: var(--bap-b-2) !important; line-height: 1.3 !important; min-height: 0 !important; height: auto !important; }
+/* the partner offer's phone picture only where the full-width offer has room for it beside the button */
+@container ppfoot (max-width: 899px) { .pp-phone { display: none; } }
+@media (hover: hover) { .sft-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--bap-line-hi); } }
+.sft-link:focus-visible, .sft-key:focus-visible, .sft-legal-links a:focus-visible, .sft-lockup:focus-visible { outline: 2px solid var(--bap-accent-ink); outline-offset: 3px; border-radius: 2px; }
+
+/* Follow: outlined keys, the icon in white (no fill behind it) */
+.sft-follow { display: flex; flex-direction: column; }
+.sft-follow .sft-head { margin-bottom: 10px; }
+.sft-keys { display: flex; gap: 8px; }
+.sft-key {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--bap-r-1);
+  box-shadow: inset 0 0 0 1px var(--bap-rule); color: #fff; text-decoration: none;
+  transition: box-shadow var(--bap-fast), color var(--bap-fast);
 }
+@media (hover: hover) { .sft-key:hover { box-shadow: inset 0 0 0 1px var(--bap-line-hi), inset 0 0 0 44px var(--bap-fill); } }
+.sft-key:active { box-shadow: inset 0 0 0 1px var(--bap-line-hi), inset 0 0 0 44px var(--bap-fill-hi); }
+.sft-follow--brand { margin-top: 6px; }
+.sft-follow--grid { display: none; }
+
+/* the base: the studio, the fine print, Privacy and Terms, the ad network's badge */
+.sft-base {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 28px; row-gap: 14px;
+  margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--bap-hair);
+}
+.sft-maker { display: block; height: 40px; width: auto; opacity: .9; }
+.sft-legal { margin: 0; max-width: 560px; font-family: var(--bap-body); font-size: var(--bap-b-3); font-weight: 500; line-height: 1.5; color: var(--bap-text-3); }
+.sft-base-end { display: flex; align-items: center; gap: 22px; }
+.sft-legal-links { display: flex; gap: 18px; }
+.sft-legal-links a { font-family: var(--bap-body); font-size: var(--bap-b-3); font-weight: 600; color: var(--bap-text-2); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .sft-legal-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; } }
+.sft-playwire { display: block; flex: none; opacity: .7; transition: opacity var(--bap-fast); }
+@media (hover: hover) { .sft-playwire:hover { opacity: 1; } }
+.sft-playwire img { display: block; width: 120px; height: auto; }
+/* the Playwire badge on the About page (AboutPage.jsx keeps the old class) */
+.splash-site-footer-playwire { display: flex; align-items: center; justify-content: center; opacity: .7; }
+.splash-site-footer-playwire img { display: block; width: 140px; height: auto; }
+
+/* mid: the brand row (lockup and blurb left, Follow right) over the three columns; the base in two rows */
+@container ppfoot (max-width: 899px) {
+  .sft-main { grid-template-columns: 1fr; gap: 30px; }
+  .sft-brand { display: grid; grid-template-columns: 1fr auto; column-gap: 28px; row-gap: 14px; align-items: end; }
+  .sft-lockup { grid-column: 1; }
+  .sft-blurb { grid-column: 1; max-width: 460px; }
+  .sft-follow--brand { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .sft-base { grid-template-columns: auto 1fr; }
+  .sft-base-end { grid-column: 1 / -1; justify-content: space-between; }
+}
+/* narrow (a phone): Games / Learn, Support / Follow; the base stacked, left-aligned like the rest */
+@container ppfoot (max-width: 559px) {
+  .sft-brand { display: flex; align-items: flex-start; gap: 12px; }
+  .sft-mark { height: 32px; }
+  .sft-wm { padding-left: 12px; font-size: 21px; }
+  .sft-blurb { max-width: none; }
+  .sft-follow--brand { display: none; }
+  .sft-follow--grid { display: flex; }
+  .sft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 26px; }
+  .sft-head { margin-bottom: 10px; }
+  .sft-link { padding: 7px 0; }
+  .sft-base { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 30px; padding-top: 20px; }
+  .sft-maker { height: 34px; }
+  .sft-base-end { width: 100%; justify-content: space-between; gap: 16px; }
+}
+.splash-site-footer { padding-left: var(--bap-gut); padding-right: var(--bap-gut); }
+@media (min-width: 769px) { .splash-site-footer { padding-left: 28px; padding-right: 28px; } }
 html.is-mac .spin-panel-scroll {
   overflow-y: auto !important;
   padding-bottom: calc(80px + var(--ad-h)); overscroll-behavior: contain; }

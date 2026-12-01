@@ -1,5 +1,13 @@
 import { IS_APP, APP_LOOK } from '../lib/platform'
 import { IconArrow } from './app/icons'
+import SiteFooter from './SiteFooter'
+
+// the game the page was opened from (its theme is on <html>), for the footer's disclaimer and wordmark
+const pageSport = () => {
+  if (typeof document === 'undefined') return 'nfl'   // (the build's prerender of these pages)
+  const c = document.documentElement.classList
+  return c.contains('is-bucket') ? 'bucket' : c.contains('is-soccer') ? 'soccer' : 'nfl'
+}
 
 // The frame the About, Privacy and Terms pages share. In the app look (the app
 // and the new website) it's an app screen: fixed to the window and scrolling on
@@ -33,6 +41,8 @@ export default function LegalShell({ eyebrow, title, updated, onBack, wide = fal
         </div>
       </header>
       <div className="lg-body">{children}</div>
+      {/* the website's footer under the page, as on every other page (SiteFooter is nothing in the app) */}
+      <SiteFooter sport={pageSport()} />
     </div>
   )
 }

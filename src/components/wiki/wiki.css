@@ -8,9 +8,9 @@
   background: var(--wk-bg); color: var(--wk-text); color-scheme: light;
   font-family: var(--font, 'Outfit', system-ui, sans-serif); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 .wk *, .wk *::before, .wk *::after { box-sizing: border-box; }
-.wk a { color: var(--wk-link); text-decoration: none; font-weight: 600; }
-.wk a:visited { color: var(--wk-visited); }
-.wk a:hover { text-decoration: underline; }
+.wk a:not(.sft *) { color: var(--wk-link); text-decoration: none; font-weight: 600; }
+.wk a:not(.sft *):visited { color: var(--wk-visited); }
+.wk a:not(.sft *):hover { text-decoration: underline; }
 .wk h1, .wk h2, .wk h3, .wk h4 { font-family: inherit; color: var(--wk-dark); margin: 0; letter-spacing: -0.2px; }
 .wk p { margin: 0 0 0.6em; }
 .wk ul, .wk ol { margin: 0.3em 0 0.6em 1.6em; padding: 0; }

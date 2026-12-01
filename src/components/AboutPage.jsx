@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async'
 import LegalShell, { Sec, P, Mail, Ext } from './LegalShell'
 import { SOCCER_LIVE } from '../lib/soccerLive'
+import { IS_APP, APP_LOOK } from '../lib/platform'
 import { SITE_SUMMARY, SITE_DESC, MODES } from '../lib/siteCopy'
 
 // What the game is, where to learn more, and the fine print. The intro and the modes are the site's one description
@@ -38,6 +39,8 @@ export default function AboutPage({ onBack }) {
         {SOCCER_LIVE && <p className="about-disclaimer">Build-A-Player is not affiliated with, endorsed by, or sponsored by FIFA, UEFA, any league or club, FIFPRO, or any players. Club and national team names and crests belong to their owners.</p>}
       </Sec>
 
+      {/* (the website's footer carries these under the page now: the app and the classic look keep them) */}
+      {(IS_APP || !APP_LOOK) && <>
       <div className="about-footer-links lg-links">
         <a className="about-text-link" href="/wiki">Wiki</a>
         <a className="about-text-link" href="/privacy">Privacy Policy</a>
@@ -47,6 +50,7 @@ export default function AboutPage({ onBack }) {
       <a href="https://www.playwire.com/contact-direct-sales" rel="noopener" target="_blank" className="splash-site-footer-playwire" style={{ margin: '18px auto 0' }}>
         <img src="https://www.playwire.com/hubfs/Powered-by-Playwire-Badges/Ads-Powered-by-playwire-2021-standalone-small-white-300px.png" alt="Ads Powered by Playwire" width="140" height="39" loading="lazy" />
       </a>
+      </>}
     </LegalShell>
   )
 }
