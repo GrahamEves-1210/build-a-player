@@ -100,36 +100,50 @@ export const blockWord = (text, cx, cy, h, maxW, opts) => block(text, cx, cy, h,
 export const chestPlace = place => String(place ?? '').replace(/\s*\([^)]*\)\s*/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toUpperCase().replace(/[^A-Z0-9&.' -]/g, '').replace(/\s+/g, ' ').trim()
 // cx, cy: the top of the arch (the word's middle); h: cap height; maxW: the chest's width; arc: the arch's radius
-// (0 for a straight word); fill, line: the number's colours; min: hidden at this many px or under
-export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150, min = 110, stem = 2.6, lw = 0.75 } = {}) {
+// (0 for a straight word); fill, line: the number's colours; min: hidden at this many px or under; big: [cy, cap
+// height, chest width] of the small cards' word (owner 12-01: "have the city name over the number on the jerseys like
+// prizepicks has them"): from min px down to a name tag (40px) the word is drawn bigger and heavier, flatter, so it
+// still reads on a 56px card
+export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150, min = 110, stem = 2.6, lw = 0.75, big = null } = {}) {
   const t = chestPlace(place)
   if (!t || !fill) return ''
   const chars = [...t]
   const adv = chars.map(ch => (ch === ' ' ? 3.2 : WIDE[ch] ?? 6) + GAP)
   const W = adv.reduce((a, b) => a + b, 0) - GAP
-  const k = Math.min(h / 10, maxW / W)
-  if (k * 10 < h * 0.55) return ''   // (too long to read on a chest: Mississippi Valley State goes without)
   const st = w => `fill="none" stroke-width="${f1(w * 100) / 100}" stroke-linejoin="miter" stroke-miterlimit="2" stroke-linecap="square"`
-  let x = -W / 2, under = '', face = ''
-  chars.forEach((ch, i) => {
-    const w = WIDE[ch] ?? 6, mid = x + w / 2
-    x += adv[i]
-    if (!GLYPH[ch]) return
-    const s = mid * k, th = arc ? s / arc : 0
-    const px = cx + (arc ? arc * Math.sin(th) : s), py = cy + (arc ? arc * (1 - Math.cos(th)) : 0)
-    const tf = `translate(${f1(px)} ${f1(py)}) rotate(${f1(th * 180 / Math.PI)}) scale(${k.toFixed(3)}) translate(${f1(-w / 2)} -5)`
-    if (line) under += `<path transform="${tf}" d="${GLYPH[ch]}" ${st(stem + 2 * lw)} stroke="${line}"/>`
-    face += `<path transform="${tf}" d="${GLYPH[ch]}" ${st(stem)} stroke="${fill}"/>`
-  })
-  return `<style>@media (max-width:${min}px),(max-height:${min}px){.bapcw${min}{display:none}}</style><g class="bapcw${min}">${under}${face}</g>`
+  const draw = (cy, h, maxW, arc, stem, lw, least) => {
+    const k = Math.min(h / 10, maxW / W)
+    if (k * 10 < h * least) return ''   // (too long to read on a chest: Mississippi Valley State goes without)
+    let x = -W / 2, under = '', face = ''
+    chars.forEach((ch, i) => {
+      const w = WIDE[ch] ?? 6, mid = x + w / 2
+      x += adv[i]
+      if (!GLYPH[ch]) return
+      const s = mid * k, th = arc ? s / arc : 0
+      const px = cx + (arc ? arc * Math.sin(th) : s), py = cy + (arc ? arc * (1 - Math.cos(th)) : 0)
+      const tf = `translate(${f1(px)} ${f1(py)}) rotate(${f1(th * 180 / Math.PI)}) scale(${k.toFixed(3)}) translate(${f1(-w / 2)} -5)`
+      if (line) under += `<path transform="${tf}" d="${GLYPH[ch]}" ${st(stem + 2 * lw)} stroke="${line}"/>`
+      face += `<path transform="${tf}" d="${GLYPH[ch]}" ${st(stem)} stroke="${fill}"/>`
+    })
+    return under + face
+  }
+  const large = draw(cy, h, maxW, arc, stem, lw, 0.55)
+  const small = big ? draw(big[0], big[1], big[2], arc * 2.5, stem + 0.4, lw + 0.25, 0.5) : ''
+  if (!large && !small) return ''
+  const q = n => `(max-width:${n}px),(max-height:${n}px)`
+  return small
+    ? `<style>.bapcb${min}{display:none}@media ${q(min)}{.bapcw${min}{display:none}.bapcb${min}{display:inline}}@media ${q(40)}{.bapcb${min}{display:none}}</style>` +
+      `<g class="bapcw${min}">${large}</g><g class="bapcb${min}">${small}</g>`
+    : `<style>@media ${q(min)}{.bapcw${min}{display:none}}</style><g class="bapcw${min}">${large}</g>`
 }
 // where it sits on each cut (the 200 × 200 drawing): [cx, cy, cap height, chest width, arc radius, how far the
 // number steps down under it]
 export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5] }
-// the 3D jersey's (owner 12-01: up with the number, clear of the collar)
-export const CHEST3 = { tee: [100, 70, 11, 74, 150, 5], tank: [100, 63, 10, 60, 120, 5], soc: [100, 64, 9.5, 62, 160, 5] }
+// the 3D jersey's (owner 12-01: up with the number, clear of the collar), and its small cards' word: [cy, cap height,
+// chest width] (shown from 150px down to a name tag; the large word over 150px)
+export const CHEST3 = { tee: [100, 70, 11, 74, 150, 5, [100, 67, 17, 80]], tank: [100, 63, 10, 60, 120, 5, [100, 64, 14, 66]], soc: [100, 64, 9.5, 62, 160, 5, [100, 66, 16, 74]] }
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
-  (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 110 }) : '')
+  (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: at[6] ? kit.wordMin3 ?? 150 : kit.wordMin ?? 110, big: at[6] ? at[6].slice(1) : null }) : '')
 
 // ── Kits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the two colours as they read on the kit: the body, the trim (collar, sleeve stripes) and the number
@@ -272,6 +286,10 @@ const TANK = {
   num: [100, 118, 44, 70],
   num3: [100, 98, 52, 80],
   collarW: 5,
+  // the 3D tank's bindings (owner 12-01: "NBA ones need thicker neck and sleeve strpes"): the neck band, and the
+  // armholes' band inside the outline (scripts/jerseys-3d/jersey.py TANK_NECK, TANK_ARM)
+  collarW3: 8.5,
+  armW3: 4.6,
 }
 // a football club's shirt: no pads, the sleeves set in and angled down, a crew collar
 const SOC = {
@@ -434,7 +452,7 @@ function stitching(kit, S, u) {
     const ln = k => `M${f1(ax + nx * k - dx * 0.15)} ${f1(ay + ny * k - dy * 0.15)}L${f1(bx + nx * k + dx * 0.15)} ${f1(by + ny * k + dy * 0.15)}`
     o += st(ln(2.6)) + st(ln(3.8))
   })
-  ;(S.arms ?? []).forEach((d, i) => { o += st(d, i ? -2.8 : 2.8, 0) })
+  ;(S.arms ?? []).forEach((d, i) => { const k = (S.armW3 ?? 2.1) + 0.9; o += st(d, (i ? -k : k) * 0.8, k * 0.6) })
   return `<g class="${u}st"><style>@media (max-width:150px),(max-height:150px){.${u}st{display:none}}</style>${o}</g>`
 }
 
@@ -467,7 +485,8 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i], 3.6)}</g>`))
   // the side panels, a shade deeper (a different knit), set in under the arms
   ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.045 : 0.07}"/>`))
-  ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="4.2"/>`))
+  // (a tank's armhole binding: the stroke clipped to the body, so its inner half is the band)
+  ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${2 * (S.armW3 ?? 2.1)}"/>`))
   // the sewing, large only (haze under 150px)
   if (mode !== 'S') out.push(stitching(kit, S, u))
   out.push(mode === 'both' ? num(false, u + 'L') + num(true, u + 'S') : num(mode === 'S'), '</g>')
@@ -477,7 +496,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   // the neck: the inside of the back, its band, the collar
   out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
     `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`,
-    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW}" stroke-linejoin="round"/>`)
+    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/>`)
   // the light: the render's shade and sheen over everything sewn on
   out.push(useLayer(key, 's'), useLayer(key, 'l'))
   return out.join('')
@@ -588,8 +607,9 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
   const svg = (cls, vb, body) => `<svg class="${cls}" viewBox="${vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${body}</svg>`
   // the jersey on its own, no tile, for the screens that set it loose (simplified drawn 44px or under)
   // his team's badge with his jersey over it, where the website stands his photo in front of his team's logo
-  // (in front of the badge the jersey is drawn at three quarters: its city shows from 130px up)
-  if (variant === 'duo') kit.wordMin = 130
+  // (in front of the badge the jersey is drawn at three quarters: its city shows from 130px up, the 3D jersey's large
+  // word from 200px up and its small cards' word under that)
+  if (variant === 'duo') { kit.wordMin = 130; kit.wordMin3 = 200 }
   if (variant === 'duo' && tank !== 'soc') return duo(league, team, colors, kit, number, tank === 'tank', u, size)
   // (the die-cut switches to its slot-card drawing at 60px or under by itself)
   // the 3D jersey set loose: the sewn number, the bigger one at 60px or under, the flat drawing as a name tag
