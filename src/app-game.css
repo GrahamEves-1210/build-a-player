@@ -286,6 +286,12 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 .ag-mrow--purple .ag-mrow-ico { color: #a855f7; }
 .ag-mrow--discord .ag-mrow-ico { color: #7984ff; }
 .ag-mrow--ink .ag-mrow-ico { color: #e9ecef; }
+/* (owner 11-30: each row its own colour, so no two icons read alike) */
+.ag-mrow--sky .ag-mrow-ico { color: #38bdf8; }
+.ag-mrow--red .ag-mrow-ico { color: #f87171; }
+.ag-mrow--violet .ag-mrow-ico { color: #a78bfa; }
+.ag-mrow--orange .ag-mrow-ico { color: #fb923c; }
+.ag-mrow--pink .ag-mrow-ico { color: #f472b6; }
 
 .ag-round-btn:not(:disabled):active { transform: scale(.96); }
 .ag-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -4993,7 +4999,7 @@ html.ag-fan-open .ag-dock { z-index: 1170; }
   .rc-comp-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .panel-right:not(.rc-view--comp) > .rc-comp { display: none; }
   .panel-right.rc-view--comp > .build-slots { display: none; }
-  .panel-right > .rc-comp { flex: 1 1 auto; min-height: 0; margin: 10px 13px; overflow-y: auto; overscroll-behavior: contain; }
+  .panel-right > .rc-comp { flex: 1 1 auto; min-height: 0; margin: 10px 13px; overflow-y: auto; overscroll-behavior: auto; }
   .panel-right > .rc-comp .cr-comp-grid { grid-template-columns: 1fr; }
   .panel-right > .rc-comp .cr-comp-pct { white-space: nowrap; flex: none; }
   .panel-right > .rc-comp .ag-card-head { gap: 8px; align-items: flex-start; }
@@ -7068,7 +7074,7 @@ html.app-look:not(.is-app) .spin-panel-body.has-card .spin-panel-scroll { flex: 
 /* A short laptop window (1280x585) with the ad rail: the chips' own scroll box was left a row tall or less under the
    slot machine. On a short desktop window the whole column scrolls instead: slot, card and every chip (player report, 11-18) */
 @media (min-width: 769px) and (max-height: 820px) {
-  html.app-look:not(.is-app):not(.is-tablet) .game-layout:not(.ag-drop) .spin-panel-body { overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.26) transparent; }
+  html.app-look:not(.is-app):not(.is-tablet) .game-layout:not(.ag-drop) .spin-panel-body { overflow-y: auto !important; overscroll-behavior: auto;   /* (owner 11-30: the wheel over it scrolls on to the page) */ scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.26) transparent; }
   html.app-look:not(.is-app):not(.is-tablet) .game-layout:not(.ag-drop) .spin-panel-body > * { flex-shrink: 0 !important; }
   html.app-look:not(.is-app):not(.is-tablet) .game-layout:not(.ag-drop) .spin-panel-scroll { overflow: visible !important; max-height: none !important; height: auto !important; flex: none !important; }
 }
