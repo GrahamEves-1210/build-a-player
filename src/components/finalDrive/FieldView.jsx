@@ -147,7 +147,7 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   ctx.strokeStyle = kit.rim; ctx.lineWidth = Math.max(1.2, R * 0.13)
   ctx.beginPath(); ctx.moveTo(-R * 0.98, -R * 0.36); ctx.lineTo(-R * 0.98, R * 0.6); ctx.moveTo(R * 0.98, -R * 0.36); ctx.lineTo(R * 0.98, R * 0.6); ctx.stroke()
   ctx.lineWidth = lw; ctx.strokeStyle = INK
-  if (ball) { ctx.save(); ctx.translate(R * 0.66, -R * 0.62); ctx.rotate(-0.5); ctx.fillStyle = '#7a3e1c'; ctx.beginPath(); ctx.ellipse(0, 0, R * 0.24, R * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = INK; ctx.stroke(); ctx.strokeStyle = '#f6efe4'; ctx.lineWidth = Math.max(1, R * 0.06); ctx.beginPath(); ctx.moveTo(0, -R * 0.18); ctx.lineTo(0, R * 0.18); ctx.stroke(); ctx.restore(); ctx.lineWidth = lw; ctx.strokeStyle = INK }
+  if (ball) { drawBall(ctx, R * 0.66, -R * 0.62, R * 0.42, -0.5); ctx.lineWidth = lw; ctx.strokeStyle = INK }   // (the same ball as in the air, lib below)
   // the helmet: the shell, the stripe front to back, the cage at the front
   const hr = R * 0.6
   ctx.fillStyle = kit.helmet; ctx.beginPath(); ctx.ellipse(0, -R * 0.25, hr, hr * 1.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
@@ -277,21 +277,35 @@ function draw(ctx, W, H, P, t, S) {
   }
   if (!form) return
 
-  // the routes of the pass call, before the snap: each eligible man's, the target's in the accent
+  // the routes of the pass call, before the snap (owner 12-01: "make it our own"): a trail of dots for each eligible man's
+  // route and a ring where the ball would meet him, not a playbook's dashed line and arrowhead; the target's route a
+  // solid line in the accent ending on a filled catch spot
   if (!play && P.preview) {
     for (const m of form.list) {
       if (m.side !== 'o' || !m.route || !P.preview[m.id]) continue
-      const pts = routePts(P.preview[m.id], m.x0, m.y0, dir, inwardOf(m, form.ballX), null, m.jit)
+      const pts = routePts(P.preview[m.id], m.x0, m.y0, dir, inwardOf(m, form.ballX), null, m.jit).map(p => ({ x: X(p.x), y: Y(p.y) }))
       const on = P.target === m.id
-      ctx.strokeStyle = on ? '#62E29F' : 'rgba(255,255,255,.75)'; ctx.lineWidth = on ? Math.max(2.5, k * 0.36) : Math.max(1.5, k * 0.2)
-      ctx.setLineDash(on ? [] : [k * 0.8, k * 0.6])
-      ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)))); ctx.stroke()
-      ctx.setLineDash([])
-      const a = pts[pts.length - 1], b = pts[pts.length - 2] ?? pts[0]
-      const ang = Math.atan2(Y(a.y) - Y(b.y), X(a.x) - X(b.x))
-      ctx.fillStyle = on ? '#62E29F' : 'rgba(255,255,255,.85)'
-      ctx.beginPath(); ctx.moveTo(X(a.x) + Math.cos(ang) * k * 0.9, Y(a.y) + Math.sin(ang) * k * 0.9)
-      ctx.lineTo(X(a.x) + Math.cos(ang + 2.5) * k * 0.9, Y(a.y) + Math.sin(ang + 2.5) * k * 0.9); ctx.lineTo(X(a.x) + Math.cos(ang - 2.5) * k * 0.9, Y(a.y) + Math.sin(ang - 2.5) * k * 0.9); ctx.fill()
+      const col = on ? '#62E29F' : 'rgba(255,255,255,.8)'
+      if (on) {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(2.5, k * 0.34); ctx.lineJoin = 'round'; ctx.lineCap = 'round'
+        ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke()
+      } else {
+        // dots every so far along the route, the first a step off the man
+        const gap = Math.max(6, k * 0.85), r = Math.max(1.3, k * 0.13)
+        ctx.fillStyle = col
+        let carry = gap * 0.8
+        for (let i = 1; i < pts.length; i++) {
+          const p = pts[i - 1], q = pts[i], len = Math.hypot(q.x - p.x, q.y - p.y)
+          let d = carry
+          for (; d < len; d += gap) { ctx.beginPath(); ctx.arc(p.x + (q.x - p.x) * d / len, p.y + (q.y - p.y) * d / len, r, 0, Math.PI * 2); ctx.fill() }
+          carry = d - len
+        }
+      }
+      // the catch spot
+      const e = pts[pts.length - 1], rr = Math.max(4, k * 0.55)
+      ctx.lineWidth = Math.max(1.5, k * 0.18); ctx.strokeStyle = col
+      ctx.beginPath(); ctx.arc(e.x, e.y, rr, 0, Math.PI * 2); ctx.stroke()
+      if (on) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(e.x, e.y, rr * 0.45, 0, Math.PI * 2); ctx.fill() }
     }
   }
 
@@ -375,11 +389,19 @@ function draw(ctx, W, H, P, t, S) {
     ctx.restore()
   }
 }
+// the ball (owner 12-01: "make it our own"): deep brown leather, a lit side, the laces as short white stitches across a
+// seam, and a thin band of the game's green near each tip
 function drawBall(ctx, x, y, k, ang = 0, sc = 1) {
   const L = Math.max(6, k * 0.95) * sc, Wd = Math.max(3.6, k * 0.58) * sc
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang)
-  ctx.fillStyle = '#7a3e1c'; ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.fill()
-  ctx.strokeStyle = '#f6efe4'; ctx.lineWidth = Math.max(1, Wd * 0.22)
-  ctx.beginPath(); ctx.moveTo(0, -L * 0.45); ctx.lineTo(0, L * 0.45); ctx.stroke()
+  ctx.fillStyle = '#5e2d13'; ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = 'rgba(255,214,170,.22)'; ctx.beginPath(); ctx.ellipse(-Wd * 0.3, -L * 0.1, Wd * 0.45, L * 0.7, 0, 0, Math.PI * 2); ctx.fill()
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.clip()
+  ctx.strokeStyle = '#62E29F'; ctx.lineWidth = Math.max(1, L * 0.09)
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-Wd, s * L * 0.68); ctx.lineTo(Wd, s * L * 0.68); ctx.stroke() }
+  ctx.restore()
+  ctx.strokeStyle = '#f6efe4'; ctx.lineWidth = Math.max(0.8, Wd * 0.14)
+  ctx.beginPath(); ctx.moveTo(0, -L * 0.36); ctx.lineTo(0, L * 0.36); ctx.stroke()
+  for (let i = -2; i <= 2; i++) { const yy = i * L * 0.15; ctx.beginPath(); ctx.moveTo(-Wd * 0.32, yy); ctx.lineTo(Wd * 0.32, yy); ctx.stroke() }
   ctx.restore()
 }
