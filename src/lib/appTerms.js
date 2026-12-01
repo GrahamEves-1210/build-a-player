@@ -22,10 +22,27 @@ const PLAIN = new Set(['green', 'white', 'red', 'blue', 'black', 'gold', 'orange
 const SPORT_LEAGUES = { football: ['nfl', 'cfb'], basketball: ['nba', 'cbb'], baseball: ['mlb'], soccer: [] }
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const built = new Map()
+// what the writers call a team besides its nickname, and the names a franchise played under before (the lore's "won
+// the 1978 championship as the Washington Bullets"): by the place, like the rest. Read before the index, so "Wolves"
+// on a basketball screen is Minnesota's, not a college's.
+const EXTRA = {
+  nba: {
+    nick: { Sixers: 'Philadelphia', Cavs: 'Cleveland', Mavs: 'Dallas', Wolves: 'Minnesota', 'T-Wolves': 'Minnesota', Pels: 'New Orleans',
+      SuperSonics: 'Seattle', Sonics: 'Seattle', Bullets: 'Washington' },
+    full: [['Seattle', 'SuperSonics'], ['Seattle', 'Supersonics'], ['Vancouver', 'Grizzlies'], ['New Jersey', 'Nets'], ['New York', 'Nets'],
+      ['Charlotte', 'Bobcats'], ['New Orleans', 'Hornets'], ['New Orleans/Oklahoma City', 'Hornets'], ['New Orleans', 'Jazz'], ['Washington', 'Bullets'],
+      ['Baltimore', 'Bullets'], ['Capital', 'Bullets'], ['Buffalo', 'Braves'], ['San Diego', 'Clippers'], ['Kansas City', 'Kings'],
+      ['Kansas City-Omaha', 'Kings'], ['Cincinnati', 'Royals'], ['Rochester', 'Royals'], ['Minneapolis', 'Lakers'], ['Philadelphia', 'Warriors'],
+      ['San Francisco', 'Warriors'], ['Syracuse', 'Nationals'], ['St. Louis', 'Hawks'], ['Milwaukee', 'Hawks'], ['Fort Wayne', 'Pistons'],
+      ['Chicago', 'Zephyrs'], ['San Diego', 'Rockets'], ['OKC', 'Thunder'], ['LA', 'Lakers'], ['L.A.', 'Lakers'], ['L.A.', 'Clippers'], ['GS', 'Warriors']],
+  },
+}
 function teamRules(sport) {
   if (built.has(sport)) return built.get(sport)
   const full = new Map(), nick = new Map(), clash = new Set()
   for (const lg of SPORT_LEAGUES[sport] ?? []) {
+    for (const [name, place] of Object.entries(EXTRA[lg]?.nick ?? {})) if (!nick.has(name)) nick.set(name, place)
+    for (const [place, name] of EXTRA[lg]?.full ?? []) full.set(`${place} ${name}`, place)
     const seenHere = new Map()
     for (const t of Object.values(INDEX.teams[lg] ?? {})) {
       const [, , place, name] = t
@@ -47,12 +64,14 @@ function teamRules(sport) {
     for (const [name, place] of [...nick]) if (/[a-z]/.test(name) && !nick.has(name.toUpperCase())) nick.set(name.toUpperCase(), place.toUpperCase())
     for (const [name, place] of [...full]) if (/[a-z]/.test(name)) full.set(name.toUpperCase(), place.toUpperCase())
   }
-  // (a place takes no article: "against the LSU Tigers" → "against LSU")
-  const fullRe = full.size ? new RegExp(`(?:\\b(?:[Tt]he|THE) )?\\b(${[...full.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(['’](?!s))?${VERB_RE}`, 'g') : null
+  // ("the Boston Celtics win" → "Boston wins", "the Boston Celtics' coach" → "Boston's coach", "won it as the Washington
+  // Bullets" → "won it in Washington")
+  const fullRe = full.size ? new RegExp(`(?:\\b(as|AS) (?=(?:[Tt]he|THE) ))?(?:\\b([Tt]he|THE) )?\\b(${[...full.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(['’](?!s))?${VERB_RE}`, 'g') : null
   // "the Chiefs are on the clock" → "Kansas City is on the clock"; "the Chiefs'" → "Kansas City's"
-  // (not inside a person's name: Magic Johnson stays Magic Johnson; but a header's capitals after a plain word are a
-  // team: "WEEK 10 · AT JAGUARS", "VS CHIEFS")
-  const nickRe = nick.size ? new RegExp(`(?:(\\b(?:[Tt]he|THE) )|(?<!(?<![A-Za-z])(?!(?:AT|VS|V|VERSUS|AND|OR|OF|TO|FROM|OVER|BEAT|BEATS|PAST|IN|FOR|ON|BY|WITH|AGAINST|NEXT|WEEK|GAME)\\b)[A-Z][a-zA-Z]+ ))\\b(${[...nick.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(?! [A-Z][a-z])(['’](?!s))?${VERB_RE}`, 'g') : null
+  // (not inside a person's name: Magic Johnson stays Magic Johnson)
+  // (a capitalised word before it is the start of a name, "Santa Cruz Warriors", unless it's one of the words a
+  // sentence or a header puts there: "Former Celtics guard", "WEEK 10 · AT JAGUARS", "VS CHIEFS")
+  const nickRe = nick.size ? new RegExp(`(?:(\\b(?:[Tt]he|THE) )|(?<!\\b(?!(?:${BEFORE})\\b)[A-Z][a-zA-Z]+ ))\\b(${[...nick.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(?! [A-Z][a-z])(['’](?!s))?${VERB_RE}`, 'g') : null
   // the clean build: a nickname in the singular too ("two MVP awards as a Rocket" → "two MVP awards in Houston")
   const one = new Map()
   if (CLEAN) for (const [name, place] of nick) if (/[a-z]s$/.test(name) && !/ss$/.test(name)) one.set(name.replace(/ies$/, 'y').replace(/ves$/, 'f').replace(/s$/, ''), place)
@@ -63,12 +82,20 @@ function teamRules(sport) {
 }
 // A nickname is plural and a place is not: "the Chiefs win" becomes "Kansas City wins", "the CHIEFS WIN" "KANSAS CITY
 // WINS". Only the verbs the game's lines use, and not after will / can / to and the like ("will the Chiefs win" stays bare).
+const BEFORE_W = ['Former', 'Longtime', 'Ex', 'Then', 'Rival', 'Veteran', 'Both', 'Two', 'Three', 'Four', 'Five', 'Defending', 'Reigning', 'Current',
+  'Future', 'Struggling', 'Surging', 'Visiting', 'Host', 'Beat', 'Beats', 'Against', 'Versus', 'Over', 'Unlike', 'At', 'In', 'With', 'For', 'From',
+  'To', 'Of', 'And', 'But', 'Or', 'As', 'By', 'Like', 'Than', 'When', 'While', 'After', 'Before', 'Since', 'If', 'So', 'Every', 'Many', 'Most',
+  'All', 'Some', 'No', 'Not', 'Even', 'Only', 'Also', 'Join', 'Joins', 'Joined', 'Leave', 'Leaves', 'Left', 'Signs', 'Signed', 'Traded', 'Trade',
+  'Waived', 'Drafted', 'Draft', 'Released', 'Acquired', 'Claimed', 'Today', 'Tonight', 'Next', 'Last', 'Final', 'Game', 'Week', 'Home', 'Road', 'Upset', 'Stunned', 'Vs', 'V', 'Past', 'On', 'Week']
+const BEFORE = [...BEFORE_W, ...BEFORE_W.map(w => w.toUpperCase())].join('|')
 const VERB = { are: 'is', were: 'was', have: 'has', do: 'does', go: 'goes' }
 const VERBS = ['are', 'were', 'have', 'win', 'lose', 'beat', 'keep', 'take', 'make', 'move', 'host', 'face', 'need', 'hold', 'lead',
   'go', 'do', 'look', 'play', 'come', 'get', 'open', 'close', 'visit', 'head', 'fall', 'rally', 'pull', 'edge', 'clinch', 'finish',
   'enter', 'trail', 'sit', 'stay', 'want', 'add', 'own', 'improve', 'drop', 'reach', 'miss', 'climb', 'slip', 'sweep', 'advance',
-  'stun', 'hang', 'cruise', 'try', 'send', 'sign', 'give']
-const VERB_RE = `( (?:${VERBS.join('|')}|${VERBS.join('|').toUpperCase()})\\b)?`
+  'stun', 'hang', 'cruise', 'try', 'send', 'sign', 'give',
+  // (the front office's: "the Magic offer Carter for Robinson" → "Orlando offers ...")
+  'offer', 'ask', 'agree', 'call', 'acquire', 'waive', 'release', 'claim', 'hire', 'fire', 'decline', 'accept', 'match', 'select', 'extend', 'turn', 'shoot', 'run', 'start', 'end', 'split', 'snap']
+const VERB_RE = `( (?:${VERBS.join('|')}|${VERBS.join('|').toUpperCase()})\\b(?! (?:coach|coaches|COACH|COACHES|office|OFFICE)\\b))?`
 const MODAL = /\b(will|would|can|could|to|did|does|do|should|might|may|must|let|lets|help|helps|watch|see|saw|made|make|makes)\s+(?:the\s+)?$/i
 function singular(verb, str, at) {
   if (!verb) return ''
@@ -92,7 +119,11 @@ export function appSafe(text, sport = sportOfPath()) {
   if (DISCLAIMER.test(text)) { cache.set(ck, text); return text }
   let s = text
   const T = teamRules(sport)
-  if (T.fullRe) s = s.replace(T.fullRe, (m, name, apos, verb, at, str) => T.full.get(name) + (apos ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
+  if (T.fullRe) s = s.replace(T.fullRe, (m, as, the, name, apos, verb, at, str) => {
+    const place = T.full.get(name), up = !/[a-z]/.test(name)
+    const lead = as ? (up ? 'IN ' : 'in ') : ''
+    return lead + place + (apos ? (up ? "'S" : "'s") + (verb ?? '') : singular(verb, str, at + (as ? as.length + 1 : 0) + (the ? the.length + 1 : 0)))
+  })
   if (T.oneRe) s = s.replace(T.oneRe, (m, name) => `in ${T.one.get(name)}`)
   if (T.nickRe) s = s.replace(T.nickRe, (m, the, name, apos, verb, at, str) => T.nick.get(name) + (apos ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
   for (const [re, to] of TERM_MAP) s = s.replace(re, to)

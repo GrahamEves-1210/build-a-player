@@ -122,6 +122,10 @@ export const CLUB = {
   'Mega Basket': 'New Belgrade', 'Ratiopharm Ulm': 'Ulm', 'Alba Berlin': 'Berlin', Zalgiris: 'Kaunas', 'Rytas Vilnius': 'Vilnius', 'Olimpia Milano': 'Milan',
   'Virtus Bologna': 'Bologna', Cibona: 'Zagreb', 'VEF Riga': 'Riga', 'Perth Wildcats': 'Perth', 'Illawarra Hawks': 'Illawarra', 'Sydney Kings': 'Sydney',
   'Adelaide 36ers': 'Adelaide', 'Brisbane Bullets': 'Brisbane', 'Melbourne United': 'Melbourne', 'New Zealand Breakers': 'Auckland',
+  // the pro league's development clubs (the NBA Franchise draft: a prospect out of the development league) carry the
+  // parent club's nickname: by their towns
+  'Mexico City Capitanes': 'Mexico City', 'Rip City Remix': 'Portland', 'Salt Lake City Stars': 'Salt Lake City', 'Stockton Kings': 'Stockton',
+  'Santa Cruz Warriors': 'Santa Cruz', 'Long Island Nets': 'Long Island', 'Delaware Blue Coats': 'Delaware', 'Maine Celtics': 'Portland, Maine',
 }
 // (one word that's someone's name or another sport's team too: never right after a capitalised word, "Texas Rangers",
 // "Ian Celtic"; and never after "a" or "an", where "a Celtic" is Boston's)
@@ -247,6 +251,17 @@ export const TERM_MAP = [
   [/\bSWEET (?:16|SIXTEEN)\b(?![\w-])/g, 'REGIONAL SEMIS', CLEAN_ONLY],
   [/\bElite (?:Eight|8)\b/g, 'regional final', CLEAN_ONLY],
   [/\bELITE (?:EIGHT|8)\b/g, 'REGIONAL FINAL', CLEAN_ONLY],
+  // the Hall of Fame carries his name too: "the Naismith Memorial Basketball Hall of Fame" → "the Basketball Hall of Fame"
+  [/\bNaismith (?:Memorial )?(?=(?:Basketball )?Hall of Fame\b)/g, '', CLEAN_ONLY],
+  [/\bNAISMITH (?:MEMORIAL )?(?=(?:BASKETBALL )?HALL OF FAME\b)/g, '', CLEAN_ONLY],
+  // a résumé's list of the voters after "Player of the Year": the awards' names say the same thing again ("National
+  // Player of the Year 2016 (Wooden, Naismith)" would read "(Player of the Year, Player of the Year)"), so they go and
+  // the polls stay: "(AP, Wooden, Naismith)" → "(AP)", "(Wooden, Naismith)" → nothing
+  [/ \((?:(?:Wooden|Naismith)(?:, | and )?)+\)/g, '', CLEAN_ONLY],
+  [/\(((?:[A-Z]{2,5}|Sporting News|USBWA|NABC)(?:, (?:[A-Z]{2,5}|Sporting News|USBWA|NABC))*)((?:, (?:and )?(?:Wooden|Naismith))+)\)/g, '($1)', CLEAN_ONLY],
+  // the pro league's development league (a league's name: the app only)
+  [/\bG League\b/g, (m, i, s) => (i === 0 || /[.!?:]\s*$/.test(s.slice(0, i)) ? 'Development league' : 'development league'), LEAGUE_NAME],
+  [/\bG LEAGUE\b/g, 'DEVELOPMENT LEAGUE', LEAGUE_NAME],
   // (an award named for him with its own title after it: "Naismith Defensive Player of the Year" keeps only the title)
   [/\b(?:Naismith|Wooden) (?=(?:Defensive|Coach|Men's|Women's|College|Prep|Legends)\b)/g, '', CLEAN_ONLY],
   [/\b(?:John R\. )?(?:Naismith|Wooden)(?: Award| Trophy)?(?: winners?)?\b/g, m => (/winners$/.test(m) ? 'Players of the Year' : 'Player of the Year'), CLEAN_ONLY],
