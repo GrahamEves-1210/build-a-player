@@ -15,6 +15,7 @@ import { CLEAN } from './platform'
 // (the clean build's extra rules only in the clean build: the app's own copy stays as it was)
 export const TERM_MAP = CLEAN ? ALL_TERMS : ALL_TERMS.filter(r => !r[2])
 
+const PLAIN = new Set(['green', 'white', 'red', 'blue', 'black', 'gold', 'orange', 'brown', 'gray', 'grey', 'wave', 'tide', 'storm', 'state', 'big', 'young', 'king', 'hill', 'wood', 'woods', 'rice', 'love', 'hunter', 'price', 'bell'])
 // ── team nicknames ──────────────────────────────────────────────────────────────────────────────────────────
 // football's screens read NFL first, then college; basketball's NBA, then college; baseball MLB
 const SPORT_LEAGUES = { football: ['nfl', 'cfb'], basketball: ['nba', 'cbb'], baseball: ['mlb'], soccer: [] }
@@ -38,7 +39,8 @@ function teamRules(sport) {
     const lastOf = n => n.split(' ').at(-1), lasts = [...seenHere.keys()].map(lastOf)
     for (const [name, place] of seenHere) {
       const w = lastOf(name)
-      if (w !== name && lasts.filter(x => x === w).length === 1 && !nick.has(w)) nick.set(w, place)
+      // (never a plain word that's also a surname or a colour: "Mean Green" made Taylen Green "Taylen North Texas", owner 11-30)
+      if (w !== name && !PLAIN.has(w.toLowerCase()) && lasts.filter(x => x === w).length === 1 && !nick.has(w)) nick.set(w, place)
     }
     // and in capitals, the way a header or a jersey sets it
     for (const [name, place] of [...nick]) if (/[a-z]/.test(name) && !nick.has(name.toUpperCase())) nick.set(name.toUpperCase(), place.toUpperCase())
@@ -47,7 +49,7 @@ function teamRules(sport) {
   const fullRe = full.size ? new RegExp(`\\b(${[...full.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b${VERB_RE}`, 'g') : null
   // "the Chiefs are on the clock" → "Kansas City is on the clock"; "the Chiefs'" → "Kansas City's"
   // (not inside a person's name: Magic Johnson stays Magic Johnson)
-  const nickRe = nick.size ? new RegExp(`(?:(\\b(?:[Tt]he|THE) )|(?<![A-Z][a-z]+ ))\\b(${[...nick.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(?! [A-Z][a-z])(['’](?!s))?${VERB_RE}`, 'g') : null
+  const nickRe = nick.size ? new RegExp(`(?:(\\b(?:[Tt]he|THE) )|(?<![A-Z][a-zA-Z]+ ))\\b(${[...nick.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(?! [A-Z][a-z])(['’](?!s))?${VERB_RE}`, 'g') : null
   // the clean build: a nickname in the singular too ("two MVP awards as a Rocket" → "two MVP awards in Houston")
   const one = new Map()
   if (CLEAN) for (const [name, place] of nick) if (/[a-z]s$/.test(name) && !/ss$/.test(name)) one.set(name.replace(/ies$/, 'y').replace(/ves$/, 'f').replace(/s$/, ''), place)
