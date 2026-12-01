@@ -8941,3 +8941,9 @@ html.app-art:not(#_):not(#_) .crl-man.is-you .crl-face { width: 44px; height: 44
   .mobile-build .field-center { margin-bottom: -30px !important; }
   .mobile-build .field-center + * { position: relative; z-index: 2; }
 }
+/* (owner 12-01: a black circle, wherever it sits) */
+.cr-me-face, .crl-face > .cr-me-face { border-radius: 50% !important; overflow: hidden !important; background: #000 !important; }
+.cr-me-face .crl-init { color: #fff; }
+/* (the app art strips a swapped picture's frame: his face keeps its black circle with his badge in it) */
+html.app-art:not(#_):not(#_) .cr-me-face { border-radius: 50% !important; overflow: hidden !important; background: #000 !important; }
+html.app-art:not(#_):not(#_) .cr-me-face > img.cr-me-team { inset: 14% !important; width: 72% !important; height: 72% !important; position: absolute !important; }

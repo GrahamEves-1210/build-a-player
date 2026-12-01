@@ -109,8 +109,8 @@ const teamMarkUrl = c => (c?.team ? (c.sport === 'bucket' ? `/logos/nba/${c.team
 function CareerFace({ c, size = 34 }) {
   const url = careerFaceUrl(c, size <= 64)
   return (
-    <span className="cr-me-face" style={{ width: size, height: size, borderColor: legacyColor(c), background: '#fff' }}>
-      {/* (owner 12-01: a white ground with his team's badge behind him) */}
+    <span className="cr-me-face" style={{ width: size, height: size, borderColor: legacyColor(c), background: '#000' }}>
+      {/* (owner 12-01: a black circle with his team's badge behind him) */}
       {teamMarkUrl(c) && <img className="cr-me-team" src={teamMarkUrl(c)} alt="" loading="lazy" aria-hidden="true" onError={e => { e.currentTarget.style.display = 'none' }} />}
       {url ? <img className="cr-me-pic" src={url} alt="" loading="lazy" /> : <span className="crl-init">{initials(c.name)}</span>}
     </span>
