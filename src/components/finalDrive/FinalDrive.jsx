@@ -25,7 +25,7 @@ import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
-const KIND = { drill: '2MIN DRILL', tied: 'ALL TIED UP', protect: 'PROTECT THE LEAD' }
+const KIND = { drill: 'THE 2M DRILL', tied: 'ALL TIED UP', protect: 'PROTECT THE LEAD' }
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const pct = x => `${Math.round(x * 100)}%`
 const SPEED = { 1: 1, 2: 0.45 }
@@ -502,7 +502,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--menu">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
-          <h1 className="fd-title">2MIN DRILL</h1>
+          <h1 className="fd-title">THE 2M DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
