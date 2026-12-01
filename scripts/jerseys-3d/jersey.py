@@ -22,42 +22,55 @@ EXPOSURE = -2.0   # (Raw keeps it linear; the build normalises, this only keeps 
 os.makedirs(OUT, exist_ok=True)
 
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
+# a tank's drape: off the armholes' foot, gathered a little at the waist
+TANK_FOLDS = [('M50 104Q64 116 74 134', 1.1, 4.5), ('M150 104Q136 116 126 134', 1.0, 4.5), ('M56 100Q68 110 80 122', -0.6, 3.5),
+              ('M144 100Q132 110 120 122', -0.6, 3.5)]
+SOC_FOLDS = [('M50 80Q64 96 80 116', 1.2, 5), ('M150 80Q136 96 120 116', 1.1, 5), ('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
-        body='M76 21C68 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
+        body='M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
         back='M76 21Q100 10 124 21L108 39Q100 50 92 39Z',
         collar='M75 20L92.8 40Q100 51 107.2 40L125 20', collarW=8.0, backW=6.5, backCollar='M77 20Q100 10 123 20',
-        seams=['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89', 'M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
+        seams=['M59 29C52 48 49 69 49 92', 'M141 29C148 48 151 69 151 92'],
+        panelSeams=['M59 96C62 126 63 160 63 189', 'M141 96C138 126 137 160 137 189'],
         yoke='M58 30Q100 50 142 30',
-        cuffs=[((9, 95), (41, 105)), ((159, 105), (191, 95))],
+        cuffs=[((6, 100), (40, 111)), ((160, 111), (194, 100))],
         hem='M50 187C80 193 120 193 150 187',
-        pads=[(66, 44, 30, 7.0), (134, 44, 30, 7.0)], depth=0.6, arms=[]),
+        pads=[(66, 44, 30, 3.0), (134, 44, 30, 3.0)], depth=0.5, arms=[],
+        # the shoulder pads under the cloth: a broad cap over each shoulder with a firm front edge the cloth drapes off
+        caps=[(66, 40, 26, 19, 3.8, -0.3), (134, 40, 26, 19, 3.8, 0.3)],
+        # (path, height, width): + a ridge, - a valley. Tension from the pads' edges and the armpits, the drape at the
+        # waist, the give under the arms
+        folds=[('M50 96Q62 104 76 112', 1.0, 4.5), ('M52 104Q63 116 72 132', 0.8, 4.5), ('M56 98Q68 108 80 120', -0.8, 3.5),
+               ('M150 96Q138 104 124 112', 0.95, 4.5), ('M148 104Q137 116 128 132', 0.75, 4.5), ('M144 98Q132 108 120 120', -0.7, 3.5),
+               ('M54 130Q55 150 54 172', 0.6, 4), ('M146 130Q145 150 146 172', 0.6, 4),
+               ('M16 74Q26 84 34 104', 0.7, 4.5), ('M184 74Q174 84 166 104', 0.7, 4.5), ('M24 60Q32 74 44 90', -0.5, 4), ('M176 60Q168 74 156 90', -0.5, 4)]),
     'tankv': dict(
-        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14L104.7 42Q100 52 95.3 42Z',
+        body='M82 14L64 15C63 52 56 86 42 98C44 128 47 160 48 186Q100 194 152 186C153 160 156 128 158 98C144 86 137 52 136 15L118 14L104.7 42Q100 52 95.3 42Z',
         back='M82 14Q100 6 118 14L104.7 42Q100 52 95.3 42Z',
         collar='M81 13L95.3 43Q100 53 104.7 43L119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
-        seams=['M56 105L58 188', 'M144 105L142 188'], yoke=None, cuffs=[],
-        hem='M46 186Q100 194 154 186',
+        seams=[], panelSeams=['M56 105C57 132 58 160 59 188', 'M144 105C143 132 142 160 141 188'], yoke=None, cuffs=[],
+        hem='M48 186Q100 194 152 186',
         pads=[(74, 34, 16, 2.0), (126, 34, 16, 2.0)], depth=0.5,
-        arms=['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98']),
+        arms=['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98'], caps=[], folds=TANK_FOLDS),
     'tankr': dict(
-        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14Q100 46 82 14Z',
+        body='M82 14L64 15C63 52 56 86 42 98C44 128 47 160 48 186Q100 194 152 186C153 160 156 128 158 98C144 86 137 52 136 15L118 14Q100 46 82 14Z',
         back='M82 14Q100 6 118 14Q100 46 82 14Z',
         collar='M81 13Q100 48 119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
-        seams=['M56 105L58 188', 'M144 105L142 188'], yoke=None, cuffs=[],
-        hem='M46 186Q100 194 154 186',
+        seams=[], panelSeams=['M56 105C57 132 58 160 59 188', 'M144 105C143 132 142 160 141 188'], yoke=None, cuffs=[],
+        hem='M48 186Q100 194 152 186',
         pads=[(74, 34, 16, 2.0), (126, 34, 16, 2.0)], depth=0.5,
-        arms=['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98']),
+        arms=['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98'], caps=[], folds=TANK_FOLDS),
     'soc': dict(
         body='M80 20Q100 14 120 20L148 28C160 32 170 40 178 52L190 78C182 84 172 88 162 90L152 74C151 110 151 150 152 186Q100 193 48 186C49 150 49 110 48 74L38 90C28 88 18 84 10 78L22 52C30 40 40 32 52 28Z',
         # (a crew neck: the front's neckline is the collar's curve, cut out of the body below the back's)
         neck='M80 20Q100 14 120 20Q100 36 80 20Z',
         back='M80 20Q100 14 120 20Q100 36 80 20Z',
         collar='M79 20Q100 37 121 20', collarW=5.0, backCollar='M80 20Q100 13 120 20',
-        seams=['M58 27C50 42 47 58 48 74', 'M142 27C150 42 153 58 152 74', 'M56 80C58 112 58 150 58 187', 'M144 80C142 112 142 150 142 187'],
+        seams=['M58 27C50 42 47 58 48 74', 'M142 27C150 42 153 58 152 74'], panelSeams=['M56 80C58 112 58 150 58 187', 'M144 80C142 112 142 150 142 187'],
         yoke=None, cuffs=[((10, 78), (38, 90)), ((162, 90), (190, 78))],
         hem='M48 186Q100 193 152 186',
-        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=0.55, arms=[]),
+        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=0.55, arms=[], caps=[], folds=SOC_FOLDS),
 }
 
 # ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────
@@ -190,27 +203,41 @@ class Surface:
         if not front: return z * 0.9
         x, y = P[:, 0], P[:, 1]
         edge = smoothstep(0, 60, h)
-        # shoulder pads / shoulders
+        # shoulders, softly
         for (cx, cy, r, a) in C['pads']:
             z += a * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)) * smoothstep(0, 120, h)
-        # folds: soft tension folds from the armpits toward the middle, a little drape over the hem
+        # shoulder pads: a domed cap with a firm rim, tilted a little toward the neck
+        for (cx, cy, rx, ry, a, tilt) in C.get('caps', []):
+            dx, dy = x - cx, y - cy
+            u = dx * math.cos(tilt) + dy * math.sin(tilt); v = -dx * math.sin(tilt) + dy * math.cos(tilt)
+            r = np.sqrt((u / rx) ** 2 + (v / ry) ** 2)
+            z += a * (1 - smoothstep(0.5, 1.12, r)) * (1 - 0.35 * r * r) * smoothstep(0, 18, h)
         f = np.zeros(len(P))
-        f += 1.6 * line_field(P, 'M50 98Q66 116 84 138', 7) - 0.9 * line_field(P, 'M60 92Q76 110 92 132', 6)
-        f += 1.3 * line_field(P, 'M150 98Q134 116 116 138', 7) - 0.8 * line_field(P, 'M140 92Q124 110 108 132', 6)
-        f += 1.0 * line_field(P, 'M74 158Q72 174 70 194', 7) + 0.9 * line_field(P, 'M127 160Q129 176 131 194', 7)
-        f -= 0.6 * line_field(P, 'M88 164Q88 180 87 194', 6) + 0.5 * line_field(P, 'M113 166Q113 180 114 194', 6)
-        f += 0.9 * line_field(P, 'M60 62Q76 74 82 94', 8) + 0.8 * line_field(P, 'M140 62Q124 74 118 94', 8)
-        f += 0.5 * np.sin(x * 0.07 + y * 0.04) * np.sin(y * 0.09 - x * 0.03 + 1.3)
-        # seams pull the cloth in a little; the hem and the cuffs are turned over
-        for s in C['seams']: f -= 0.7 * line_field(P, s, 1.4)
-        if C.get('yoke'): f -= 0.6 * line_field(P, C['yoke'], 1.6)
+        for (d, amp, w) in C.get('folds', []): f += amp * line_field(P, d, w)
+        # the drape at the waist: long soft vertical folds, nothing at the chest, deepest just above the hem
+        xc = x - 100
+        f += smoothstep(138, 186, y) * (0.6 * np.sin(xc * 0.15 + 0.5) + 0.25 * np.sin(xc * 0.27 + 1.9))
+        # a little low wrinkle all over, so no part of the cloth is perfectly smooth
+        f += 0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1)
+        # seams pull the cloth in a little: the sleeves' a single join, the side panels' a twin-needle row each side
+        for sd in C['seams']: f -= 0.75 * line_field(P, sd, 1.1)
+        for sd in C.get('panelSeams', []):
+            f -= 0.8 * line_field(P, sd, 1.0)
+            f += 0.35 * line_field(P, sd, 3.2)
+        if C.get('yoke'): f -= 0.5 * line_field(P, C['yoke'], 1.4)
+        # the hem turned up: a band along the bottom, a groove where it's stitched
         hem = flatten(C['hem'])[0]
-        f -= 0.7 * np.exp(-((seg_dist(P, [hem + [0, -6]])) / 1.3) ** 2)
+        dh = seg_dist(P, [hem])
+        f += 0.45 * (1 - smoothstep(4.0, 5.4, dh))
+        f -= 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
+        # the cuffs the same, wrapped round the sleeve
         for (a, b) in C['cuffs']:
             a, b = np.array(a, float), np.array(b, float)
             nrm = np.array([b[1] - a[1], a[0] - b[0]]); nrm /= np.linalg.norm(nrm)
             if nrm[1] > 0: nrm = -nrm
-            f -= 0.7 * np.exp(-(seg_dist(P, [np.array([a + nrm * 5.5 - (b - a) * .2, b + nrm * 5.5 + (b - a) * .2])]) / 1.2) ** 2)
+            dc = seg_dist(P, [np.array([a - (b - a) * .3, b + (b - a) * .3])])
+            f += 0.4 * (1 - smoothstep(3.6, 5.0, dc))
+            f -= 0.8 * np.exp(-((dc - 5.2) / 0.9) ** 2)
         return z + 2.6 * f * edge
 
 # ── mesh ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -306,20 +333,20 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
     p = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord')
     # knit: fine grain everywhere, a mesh of little holes (or a collar's ribs)
-    noise = N.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 140; noise.inputs['Detail'].default_value = 2
+    noise = N.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 260; noise.inputs['Detail'].default_value = 3
     L.new(tc.outputs['Object' if rib else 'UV'], noise.inputs['Vector'])
     if rib:
         pat = N.new('ShaderNodeTexWave'); pat.wave_type = 'BANDS'; pat.bands_direction = 'X'; pat.inputs['Scale'].default_value = 160
         L.new(tc.outputs['Object'], pat.inputs['Vector']); po = pat.outputs['Fac']
     else:
-        # (the dimpled mesh: a regular grid of little pits, about 3.5 design units apart, visible on a card)
-        pat = N.new('ShaderNodeTexVoronoi'); pat.inputs['Scale'].default_value = mesh_scale; pat.feature = 'F1'; pat.inputs['Randomness'].default_value = 0.0
+        # (a fine athletic knit: tiny irregular pits, about a design unit apart, a texture rather than a visible grid)
+        pat = N.new('ShaderNodeTexVoronoi'); pat.inputs['Scale'].default_value = mesh_scale; pat.feature = 'F1'; pat.inputs['Randomness'].default_value = 0.85
         L.new(tc.outputs['UV'], pat.inputs['Vector']); po = pat.outputs['Distance']
     mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'
     L.new(po, mx.inputs[0]); mx.inputs[1].default_value = 1.0
     nk = N.new('ShaderNodeMath'); nk.operation = 'MULTIPLY'; nk.inputs[1].default_value = 0.35
     L.new(noise.outputs['Fac'], nk.inputs[0]); L.new(nk.outputs[0], mx.inputs[2])
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt; bump.inputs['Distance'].default_value = 0.002 if rib else 0.012
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt; bump.inputs['Distance'].default_value = 0.002 if rib else 0.006
     L.new(mx.outputs[0], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
     if mode == 'diffuse':
         p.inputs['Base Color'].default_value = (0.8, 0.8, 0.8, 1)
@@ -327,7 +354,7 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
         p.inputs['Specular IOR Level'].default_value = 0.0
     else:
         p.inputs['Base Color'].default_value = (0, 0, 0, 1)
-        p.inputs['Roughness'].default_value = 0.44
+        p.inputs['Roughness'].default_value = 0.5
         p.inputs['Specular IOR Level'].default_value = 0.42
         p.inputs['Sheen Weight'].default_value = 0.35
         p.inputs['Sheen Roughness'].default_value = 0.42
@@ -412,7 +439,7 @@ def build(cut):
     for i, a in enumerate(C['arms']):
         o = ribbon(surf, a, 4.2, 0.2, 1.4, f'arm{i}'); add_mods(o, 2, solid=0.01); arms.append(o)
     for mode in ('diffuse', 'gloss'):
-        body_m = cloth('cloth-' + mode, mode, 62 if cut.startswith('tank') else 56, 0.28)
+        body_m = cloth('cloth-' + mode, mode, 190, 0.16)
         rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.06)
         for ob in (fr, bk):
             ob.data.materials.clear(); ob.data.materials.append(body_m)
