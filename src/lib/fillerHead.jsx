@@ -72,9 +72,9 @@ export function paintHead(src, kind, skin) {
         // then a shadow cast from above (owner 12-01: "a top down casted shadow"): darkest across the top of the face
         // under the hairline, falling off down to the mouth, laid only on the head's own pixels
         g.globalCompositeOperation = 'source-atop'
-        const top = eye - 74, bot = mouth + 6   // (from just inside the hair, the edge faded so no line shows)
+        const top = eye - 100, bot = mouth + 22   // (from the top of the head: owner 12-01, stronger)
         const sh = g.createLinearGradient(0, top, 0, bot)
-        sh.addColorStop(0, 'rgba(8,5,3,0)'); sh.addColorStop(0.12, 'rgba(8,5,3,.6)'); sh.addColorStop(0.45, 'rgba(8,5,3,.5)'); sh.addColorStop(0.8, 'rgba(8,5,3,.18)'); sh.addColorStop(1, 'rgba(8,5,3,0)')
+        sh.addColorStop(0, 'rgba(6,4,2,.78)'); sh.addColorStop(0.5, 'rgba(6,4,2,.7)'); sh.addColorStop(0.78, 'rgba(6,4,2,.38)'); sh.addColorStop(1, 'rgba(6,4,2,0)')
         g.fillStyle = sh; g.fillRect(0, top, W, bot - top)
         g.globalCompositeOperation = 'source-over'
         res(cv.toDataURL('image/png'))
