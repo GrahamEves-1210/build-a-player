@@ -412,7 +412,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
   const { games, playoffs, hasBye } = result
   // App: the director reveals the season and pauses on its moments
   const dr = useDirectedReveal({ director, pace: 240, onFinal, live: live && !live.booked ? live : null })
-  const [phase, setPhase] = useState('loading')
+  const [phase, setPhase] = useState('playing')   // (no Simulating season beat, owner 11-30: the season starts at once)
   const [revealed, setRevealed] = useState(0)
   const allDone = director ? dr.done : revealed === games.length
   const final = director ? (dr.done ? result : null) : (allDone ? result : null)
@@ -424,7 +424,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (director) { const t = setTimeout(() => setPhase('playing'), 600); return () => clearTimeout(t) }
+    if (director) return undefined
     let t
     const loadTimer = setTimeout(() => {
       setPhase('playing')
@@ -436,7 +436,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
         t = setTimeout(revealNext, 200)
       }
       revealNext()
-    }, 900)
+    }, 0)
     return () => { clearTimeout(loadTimer); clearTimeout(t) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 

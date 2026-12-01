@@ -463,7 +463,7 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
   const total = games.length
   // basketball's pace: the season in about six seconds (a group's three matches a beat each)
   const sr = useSeasonReveal(total, { pace: isWc ? 850 : isUcl ? 700 : Math.round(5600 / Math.max(1, total)), instant: seen || !!dr })
-  const rv = dr ? { n: dr.k, phase: dr.done ? 'done' : dr.k === 0 ? 'loading' : 'playing', done: dr.done } : sr
+  const rv = dr ? { n: dr.k, phase: dr.done ? 'done' : 'playing', done: dr.done } : sr
   useEffect(() => { if (rv.done) onDone?.() }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (rv.done && !adsDisabled && window.innerWidth <= 768) rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-square' }]) }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
   // the season awards, tallied: the Golden Boot, then the Player of the Season, then the button

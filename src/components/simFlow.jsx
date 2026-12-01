@@ -47,7 +47,7 @@ export function SimLoading({ label = 'Simulating season…' }) {
 // 82 games in about six seconds). `instant`: already seen, every game out at once.
 export function useSeasonReveal(total, { pace = 60, instant = false } = {}) {
   const [n, setN] = useState(instant ? total : 0)
-  const [phase, setPhase] = useState(instant ? 'done' : 'loading')
+  const [phase, setPhase] = useState(instant ? 'done' : 'playing')   // (no Simulating season beat, owner 11-30)
   useEffect(() => {
     if (instant) return
     if (!total) { setPhase('done'); return }
@@ -58,7 +58,7 @@ export function useSeasonReveal(total, { pace = 60, instant = false } = {}) {
       if (k >= total) { setPhase('done'); return }
       t = setTimeout(next, pace)
     }
-    t = setTimeout(() => { setPhase('playing'); next() }, reducedMotion() ? 0 : 900)
+    t = setTimeout(next, 0)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return { n, phase, done: phase === 'done' }

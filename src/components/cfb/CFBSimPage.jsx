@@ -283,7 +283,7 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
     ? createDirector({ sport: 'cfb', pos, build: {}, team: v.team, simFn: () => r, base: { ...r, games: v.reg.map(g => dirGame(pos, g)) }, locked: true, seed: String(r.seed ?? 'cfb'), name: userName })
     : null))
   const dr = useDirectedReveal({ director, pace: 300, onFinal: f => onStory?.(f?.story ?? null) })
-  const [loading, setLoading] = useState(!!director)
+  const [loading, setLoading] = useState(false)   // (no Simulating season beat, owner 11-30)
   useEffect(() => { if (!director) return undefined; const t = setTimeout(() => setLoading(false), 600); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const weeks = director ? dr.k : v.reg.length
   useEffect(() => { if (director && dr.k > 0) sfx('tick') }, [dr.k]) // eslint-disable-line react-hooks/exhaustive-deps

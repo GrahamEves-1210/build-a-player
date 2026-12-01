@@ -193,7 +193,7 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
   const total = v.reg.length
   const run = live && !reduced()
   const [k, setK] = useState(run ? 0 : total)
-  const [loading, setLoading] = useState(run)
+  const [loading, setLoading] = useState(false)   // (no Simulating season beat, owner 11-30)
   useEffect(() => { if (!run) return undefined; const t = setTimeout(() => setLoading(false), 600); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!run || loading || k >= total) return undefined
