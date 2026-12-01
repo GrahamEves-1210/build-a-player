@@ -10,6 +10,6 @@ export function update(fn) { const st = load(); fn(st); save(st); return st }
 export function payDaily(score, won) {
   const xp = 15 + Math.round(score * 0.35) + (won ? 15 : 0)
   const coins = 8 + Math.round(score * 0.12) + (won ? 8 : 0)
-  window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label: `2min Drill · Daily · ${score}` } }))
+  window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label: `The 2M Drill · Daily · ${score}` } }))
   return { xp, coins }
 }

@@ -230,7 +230,7 @@ export function appImage(src) {
     out = `/modes/clean/fig-${m[1]}.webp`
   } else if ((m = SALARY.exec(src))) {
     // (football and basketball: a real shot of the app's own board, jerseys and five picked, owner 11-19)
-    out = m[1] === 'nfl' || m[1] === 'bucket' ? `/modes/app-${m[1]}-salary.webp` : salaryArt(m[1])
+    out = m[1] === 'nfl' || m[1] === 'bucket' || m[1] === 'soccer' ? `/modes/app-${m[1]}-salary.webp` : salaryArt(m[1])
   } else out = src
   if (cache.size > 4000) cache.clear()
   cache.set(src, out)

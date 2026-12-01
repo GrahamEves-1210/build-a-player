@@ -49,7 +49,7 @@ const REVIEWED = new Set([
   'genericdark.png', 'genericdark.webp', 'genericlight.png', 'genericlight.webp', 'mvp.png',
   // drawn art: the clean Home figures (marks painted out), the plain-uniform runner, the app's own Salary Cap boards
   'modes/clean/fig-qb.webp', 'modes/clean/fig-qb2.webp', 'modes/clean/fig-wr.webp', 'modes/fig-rb.webp',
-  'modes/app-bucket-salary.webp', 'modes/app-nfl-salary.webp',
+  'modes/app-bucket-salary.webp', 'modes/app-nfl-salary.webp', 'modes/app-soccer-salary.webp',
   // Franchise's own balls and trophy (no league's)
   'franchise/art/basketball-card.webp', 'franchise/art/football-card.webp', 'franchise/art/trophy-wide.webp', 'franchise/trophy/poster.webp',
   'franchise/art/basketball-card-turn.mp4', 'franchise/art/basketball-card-turn.webm', 'franchise/art/football-card-turn.mp4',

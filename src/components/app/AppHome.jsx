@@ -336,10 +336,31 @@ const DepthArt = () => (
 )
 
 // Final Drive (Depth Chart's old spot, owner 11-30): the scoreboard bug of a late drive, the ball on the field
+// The 2M Drill's card art (owner 12-01: "remake its card, looks sloppy"): the clock bug over a coach's play diagram on
+// the field, the offense set at the line, two routes called, the end zone ahead
 const DriveArt = () => (
   <span className="ag-drive" aria-hidden="true">
     <span className="ag-drive-bug"><b>Q4</b><em>1:52</em><i>3RD &amp; 6</i></span>
-    <span className="ag-drive-field"><u /><s /><i /></span>
+    <svg className="ag-drive-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="agdrv-g" width="64" height="120" patternUnits="userSpaceOnUse"><rect width="32" height="120" fill="#2b7c49" /><rect x="32" width="32" height="120" fill="#26703f" /></pattern>
+        <marker id="agdrv-a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fff" /></marker>
+      </defs>
+      <rect width="320" height="120" fill="url(#agdrv-g)" />
+      {[32, 64, 96, 128, 160, 192, 224, 256].map(x => <line key={x} x1={x} x2={x} y1="0" y2="120" stroke="#fff" strokeOpacity=".28" strokeWidth="1.2" />)}
+      <rect x="256" width="64" height="120" fill="#0f5a33" />
+      <path d="M256 0V120" stroke="#fff" strokeOpacity=".7" strokeWidth="2" />
+      <line x1="150" x2="150" y1="0" y2="120" stroke="#4ea8ff" strokeWidth="2.5" />
+      <line x1="182" x2="182" y1="0" y2="120" stroke="#f2c94c" strokeWidth="2.5" />
+      <path d="M152 28H196Q214 28 226 14" fill="none" stroke="#fff" strokeWidth="2.2" strokeDasharray="5 4" markerEnd="url(#agdrv-a)" />
+      <path d="M152 94L190 66" fill="none" stroke="#fff" strokeWidth="2.2" strokeDasharray="5 4" markerEnd="url(#agdrv-a)" />
+      {[46, 54, 62, 70, 78].map(y => <circle key={y} cx="145" cy={y} r="4" fill="#fff" />)}
+      <circle cx="145" cy="28" r="4.5" fill="#fff" />
+      <circle cx="145" cy="94" r="4.5" fill="#fff" />
+      <circle cx="128" cy="62" r="5.5" fill="#62e29f" stroke="#08130d" strokeWidth="1.5" />
+      <ellipse cx="128" cy="62" rx="3" ry="1.8" fill="#8a4a20" />
+      {[[160, 30], [160, 52], [160, 72], [168, 94], [196, 40], [204, 84]].map(([x, y]) => <path key={x + '' + y} d={`M${x - 3.5} ${y - 3.5}L${x + 3.5} ${y + 3.5}M${x + 3.5} ${y - 3.5}L${x - 3.5} ${y + 3.5}`} stroke="#0b1a12" strokeWidth="2.2" strokeLinecap="round" />)}
+    </svg>
   </span>
 )
 
@@ -646,7 +667,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         )}
         {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
         {!isBucket && (onFinalDrive && DRILL_LIVE
-          ? <ModeArt small kind="quick" tone="drive" title="2MIN DRILL" tag="NEW" line="Today's drive · Daily" onClick={onFinalDrive}><DriveArt /></ModeArt>
+          ? <ModeArt small kind="quick" tone="drive" title="THE 2M DRILL" tag="NEW" line="Today's drive · Daily" onClick={onFinalDrive}><DriveArt /></ModeArt>
           : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
     </section>
