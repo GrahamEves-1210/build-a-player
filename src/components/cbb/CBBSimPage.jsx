@@ -223,8 +223,8 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
       <RecordHero w={w} l={l} label={k < total ? `Game ${k} of ${total}` : `Final · ${total} games`} />
       <PulseFrame><Pulse games={shown} total={total} playoffWins={20} /></PulseFrame>
       {run && <Ticker items={wire} />}
-      <MilestoneList items={miles} />
       <WeekStrip games={v.reg.map(g => ({ won: g.won }))} revealed={k} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
+      <MilestoneList items={miles} />
       <CollegeSchedule rows={v.reg.map((g, i) => (i < k ? gameRow(g, v, i) : upRow(g, v, i)))} shown={k} total={total} max={10} live={!done} />
       <PollChart ranks={polls} every={4} short={pollShort} />
       {done && <div className="sk-phone sk-sec">{line}{leaders}{table}</div>}

@@ -9,12 +9,14 @@ export function DirectedReveal({ director, pace, onFinal, live = null, children 
   const dr = useDirectedReveal({ director, pace, onFinal, live })
   return children(dr)
 }
-// what the season screen draws while the director drives: the decision, the chips, the record
-export function MomentsLayer({ dr, userName }) {
+// what the season screen draws while the director drives: the decision, the chips, the record. part: 'moment' (the
+// decision and the record) or 'milestones' (the chips, under the W-D-L strip, owner 11-30); both when it's left out
+export function MomentsLayer({ dr, userName, part = null }) {
+  if (part === 'milestones') return <MilestoneList items={dr.fresh} />
   return (
     <>
       {dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
-      <MilestoneList items={dr.fresh} />
+      {part !== 'moment' && <MilestoneList items={dr.fresh} />}
       {dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
     </>
   )

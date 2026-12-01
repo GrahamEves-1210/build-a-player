@@ -318,8 +318,8 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
       <RecordHero w={w} l={l} label={weeks < total ? `Week ${lastWk || 0} · ${weeks} of ${total} games` : `Final · ${total} games`} sub={sub} tone={done ? (bowlEligible ? 'w' : 'l') : null} />
       <PulseFrame><Pulse games={shown} total={total} playoffWins={10} /></PulseFrame>
       {director && <Ticker items={dr.headlines} />}
-      {director && <MilestoneList items={dr.fresh} />}
       <WeekStrip games={v.reg.map((g, i) => ({ won: g.won, wk: weekNo(g.meta?.label ?? g.wk) || i }))} revealed={weeks} total={total} />
+      {director && <MilestoneList items={dr.fresh} />}
       <CollegeSchedule rows={rows} shown={weeks} total={total} live={!done} />
       <PollChart ranks={polls} moves short={pollShort} />
       {done && <div className="sk-phone sk-sec">{line}{leaders}</div>}

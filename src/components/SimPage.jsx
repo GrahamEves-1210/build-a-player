@@ -392,7 +392,7 @@ const scheduleRows = (games, total, kind) => Array.from({ length: total }, (_, i
 })
 
 // The season board: the record and its line, then the week strip and the schedule
-function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill }) {
+function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill, after = null }) {
   const w = games.filter(g => g.won).length
   return (
     <>
@@ -400,6 +400,7 @@ function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill
       <RecordHero w={w} l={games.length - w} label={games.length < total ? `Week ${games.length} of ${total}` : `Final · ${total} games`} sub={sub} tone={tone} />
       {children}
       <WeekStrip games={all} revealed={games.length} total={total} />
+      {after}
       <GameList title="Schedule" count={`${games.length}/${total}`} rows={scheduleRows(games, total, kind)} />
     </>
   )
@@ -452,12 +453,12 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       {depth && <div className="sk-desk">{depth}</div>}
       {!adsDisabled && <div id="ramp-cntr1-season" className="plf-banner-ad" style={{ minHeight: 0 }} />}
     </>}>
-      <SeasonBoard games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill}>
+      {/* (the milestones under the W/L strip, owner 11-30) */}
+      <SeasonBoard games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
         {director && <PulseFrame><Pulse games={dr.games} total={dr.total} playoffWins={10} /></PulseFrame>}
         {director && <Ticker items={dr.headlines} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}
         {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
-        {director && <MilestoneList items={dr.fresh} />}
       </SeasonBoard>
       {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
     </SimGrid>

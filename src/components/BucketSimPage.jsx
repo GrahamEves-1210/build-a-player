@@ -869,12 +869,13 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       {director && <Ticker items={dr.headlines} />}
       {/* only the moments get a card: a card per game flashed by too fast to read */}
       {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
-      {director && <MilestoneList items={dr.fresh} />}
       {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
       <section className="sk-sec">
         <SectionHead small count={`${shown.length}/${total}`}>The season</SectionHead>
         <WeekStrip games={director ? director.games : games} revealed={shown.length} total={total} />
       </section>
+      {/* (the milestones under the W/L strip, owner 11-30) */}
+      {director && <MilestoneList items={dr.fresh} />}
       {director && dr.k >= 10 && !dr.moment && (
         <Stretch games={director.games} from={Math.max(0, dr.k - 10)} to={dr.k} />
       )}
