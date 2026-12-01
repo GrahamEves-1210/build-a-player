@@ -973,7 +973,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
               <line x1={leftX} y1={wy - tickW} x2={leftX} y2={wy + tickW} stroke={col} strokeWidth={lw * 1.3} opacity={op2} />
               <line x1={rightX} y1={wy - tickW} x2={rightX} y2={wy + tickW} stroke={col} strokeWidth={lw * 1.3} opacity={op2} />
               <text
-                x={midX - 200 + 64 /* (≈30px on screen: owner 12-01 "move the wingspan text right 30px") */} y={wy + 36}
+                x={midX - 200 + 43 /* (≈20px right on screen: owner 12-01 "right 30px", then "left 10px") */} y={wy + 36}
                 textAnchor="middle"
                 fontFamily={font}
                 fontSize="41"
