@@ -15407,3 +15407,4 @@ html.ads-hidden.mg-left [id^="pw-oop-left_rail"] * { display: block !important; 
 .sft-brand { gap: 12px; }
 .pp-wrap.pp-wrap--low { margin: 14px auto 0; }
 .sft-base { margin-top: 18px; padding-top: 14px; }
+.splash-site-footer { border-top: 0; }   /* (no rule between how-to-play and the footer, owner 11-30) */
