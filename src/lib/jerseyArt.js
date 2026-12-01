@@ -101,7 +101,7 @@ export const chestPlace = place => String(place ?? '').replace(/\s*\([^)]*\)\s*/
   .toUpperCase().replace(/[^A-Z0-9&.' -]/g, '').replace(/\s+/g, ' ').trim()
 // cx, cy: the top of the arch (the word's middle); h: cap height; maxW: the chest's width; arc: the arch's radius
 // (0 for a straight word); fill, line: the number's colours; min: hidden at this many px or under
-export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150, min = 110, stem = 2.6, lw = 0.75 } = {}) {
+export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150, min = 48, stem = 2.6, lw = 0.75 } = {}) {
   const t = chestPlace(place)
   if (!t || !fill) return ''
   const chars = [...t]
@@ -127,9 +127,10 @@ export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150
 // number steps down under it]
 export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5] }
 // the 3D jersey's (owner 12-01: up with the number, clear of the collar)
-export const CHEST3 = { tee: [100, 70, 11, 74, 150, 5], tank: [100, 63, 10, 60, 120, 5], soc: [100, 64, 9.5, 62, 160, 5] }
+// (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
+export const CHEST3 = { tee: [100, 69, 14, 84, 150, 7], tank: [100, 62, 12.5, 66, 120, 7], soc: [100, 63, 12, 70, 160, 7] }
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
-  (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 110 }) : '')
+  (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
 // ── Kits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the two colours as they read on the kit: the body, the trim (collar, sleeve stripes) and the number
@@ -589,7 +590,7 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
   // the jersey on its own, no tile, for the screens that set it loose (simplified drawn 44px or under)
   // his team's badge with his jersey over it, where the website stands his photo in front of his team's logo
   // (in front of the badge the jersey is drawn at three quarters: its city shows from 130px up)
-  if (variant === 'duo') kit.wordMin = 130
+  if (variant === 'duo') kit.wordMin = 56
   if (variant === 'duo' && tank !== 'soc') return duo(league, team, colors, kit, number, tank === 'tank', u, size)
   // (the die-cut switches to its slot-card drawing at 60px or under by itself)
   // the 3D jersey set loose: the sewn number, the bigger one at 60px or under, the flat drawing as a name tag
