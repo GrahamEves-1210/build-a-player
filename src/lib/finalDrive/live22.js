@@ -1249,8 +1249,9 @@ export function livePlay(F, o) {
       if (ball.h >= 0) {
         held = ball.h; bx = M[ball.h].x; by = M[ball.h].y; bz = 1
         // a handoff: the ball goes from one man's hands to the other's over a few frames, never jumps
-        if (lastHeld != null && lastHeld !== ball.h && lastHeld >= 0) handT = { from: lastHeld, t0: t }
-        if (handT && t - handT.t0 < 0.15) { const k = (t - handT.t0) / 0.15, a = M[handT.from]; bx = a.x + (bx - a.x) * k; by = a.y + (by - a.y) * k }
+        if (lastHeld != null && lastHeld !== ball.h && lastHeld >= 0) handT = { p: { x: M[lastHeld].x, y: M[lastHeld].y }, t0: t }
+        else if (lastHeld == null && balls.length && balls[balls.length - 1].air) handT = { p: { x: balls[balls.length - 1].x, y: balls[balls.length - 1].y }, t0: t }
+        if (handT && t - handT.t0 < 0.15) { const k = (t - handT.t0) / 0.15, a = handT.p; bx = a.x + (bx - a.x) * k; by = a.y + (by - a.y) * k }
         lastHeld = ball.h
       } else { bx = ballX; by = losY; bz = 0 }
     }

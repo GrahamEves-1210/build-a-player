@@ -37,20 +37,26 @@ export function playLine(e, ctx, k = 0) {
   const oob = e.oob && !e.td ? ', out of bounds' : ''
   if (e.kind === 'spike') return `${off ? ctx.qb : T} spikes it to stop the clock.`
   if (e.kind === 'kneel') return `${off ? ctx.qb : T} takes a knee.`
-  if (e.kind === 'sack') return `${qb} is sacked for a loss of ${Math.abs(e.y || 0)}${e.fumble ? '. The ball is out, and the defense has it' : ''}.${e.safety ? ' Safety.' : ''}`
+  const byD = e.by && !e.td && !e.oob ? e.by : null
+  if (e.kind === 'sack') return `${qb} is sacked${e.by ? ` by ${e.by}` : ''} for a loss of ${Math.abs(e.y || 0)}${e.fumble ? '. The ball is out, and the defense has it' : ''}.${e.safety ? ' Safety.' : ''}`
   if (e.kind === 'scramble') {
     if (e.fumble) return `${qb} scrambles and loses the ball. The defense recovers.`
     return e.y > 0 ? `${qb} escapes the rush and runs for ${yds(e.y)}${first}${oob}.${td}` : `${qb} is chased out of the pocket and brought down ${e.y < 0 ? `for a loss of ${Math.abs(e.y)}` : 'at the line'}.`
   }
   if (e.kind === 'int') {
     if (e.tb) return `${qb}'s pass for ${target ?? 'the end zone'} is picked off in the end zone. Touchback.`
-    return `${qb}'s pass is intercepted${target ? ` in front of ${target}` : ''}.${e.td === undefined && e.ret >= 20 ? ` A long return of ${e.ret}.` : ''}`
+    return `${qb}'s pass is intercepted${e.by ? ` by ${e.by}` : ''}${target ? `, intended for ${target}` : ''}.${e.td === undefined && e.ret >= 20 ? ` A long return of ${e.ret}.` : ''}`
   }
   if (e.kind === 'pass') {
     if (e.two) return e.good ? `${qb} finds ${target ?? 'a receiver'} for the two-point try. Good.` : `The two-point pass falls incomplete.`
     if (!e.comp) {
       if (e.call === 'hail_mary') return `${qb} heaves it into the end zone. Batted down.`
       if (e.away) return `${qb} is under pressure and throws it away.`
+      if (e.why === 'pbu') return `${qb} goes to ${target ?? 'his receiver'}. Broken up${e.by ? ` by ${e.by}` : ''}.`
+      if (e.why === 'drop') return `${qb} hits ${target ?? 'his receiver'} in the hands, and it's dropped.`
+      if (e.why === 'batted') return `${qb}'s pass is batted down${e.by ? ` by ${e.by}` : ''}.`
+      if (e.why === 'tipped') return `${qb}'s throw for ${target ?? 'his receiver'} is tipped away${e.by ? ` by ${e.by}` : ''}.`
+      if (e.why === 'over') return pickOne([`${qb} throws for ${target ?? 'his receiver'}: overthrown.`, `${qb} misses ${target ?? 'his receiver'}. Incomplete.`], k)
       return off ? pickOne([`${qb} throws for ${target}: incomplete.`, `${qb} looks for ${target}. The pass is broken up.`, `${qb} goes to ${target}. Knocked away.`], k) : pickOne([`${T}'s pass falls incomplete.`, `${T} throws deep: incomplete.`, `Pass broken up. Incomplete.`], k)
     }
     if (e.call === 'hail_mary') return `${qb} heaves it into the end zone... and ${target ?? 'a receiver'} comes down with it.${td}`
@@ -58,7 +64,7 @@ export function playLine(e, ctx, k = 0) {
     // where the booth puts it: the route he ran when there was one, the call's depth and side when not
     const where = (off && ROUTE_AT[e.rt]) || (e.cls === 'screen' ? 'on the screen' : e.cls === 'deep' ? (e.loc === 'middle' ? 'down the middle' : `down the ${e.loc === 'left' ? 'left' : 'right'} side`) : e.loc === 'middle' ? 'over the middle' : 'at the sideline')
     if (!off) return `${T} completes a pass ${where} for ${e.y >= 0 ? yds(e.y) : `a loss of ${Math.abs(e.y)}`}${first}${oob}.${td}`
-    return e.y >= 0 ? `${qb} hits ${target} ${where} for ${yds(e.y)}${first}${oob}.${td}` : `${qb} dumps it to ${target}, dropped for a loss of ${Math.abs(e.y)}.`
+    return e.y >= 0 ? `${qb} hits ${target} ${where} for ${yds(e.y)}${first}${oob}.${td}${byD && e.y >= 8 ? ` ${byD} makes the tackle.` : ''}` : `${qb} dumps it to ${target}, dropped for a loss of ${Math.abs(e.y)}.`
   }
   if (e.kind === 'run') {
     if (e.two) return e.good ? `${off ? (c?.cls === 'qb' || c?.cls === 'sneak' ? ctx.qb : rb) : T} gets in on the two-point try. Good.` : `The two-point run is stopped short.`
@@ -72,10 +78,10 @@ export function playLine(e, ctx, k = 0) {
       if (e.call === 'qb_run') return `${who} keeps it and runs for ${yds(e.y)}${first}${oob}.${td}`
       if (!off) return `${who} runs it ${how} for ${yds(e.y)}${first}${oob}.${td}`
       const verb = e.y >= 15 ? 'breaks free' : e.y >= 6 ? 'finds a crease' : 'picks up'
-      return verb === 'picks up' ? `${who} picks up ${yds(e.y)} ${how}${first}${oob}.${td}` : `${who} ${verb} ${how} for ${yds(e.y)}${first}${oob}.${td}`
+      return verb === 'picks up' ? `${who} picks up ${yds(e.y)} ${how}${first}${oob}.${td}` : `${who} ${verb} ${how} for ${yds(e.y)}${first}${oob}.${td}${byD ? ` ${byD} brings him down.` : ''}`
     }
-    if (e.y === 0) return `${who} is stopped ${how} for no gain.`
-    return `${who} is dropped ${how} for a loss of ${Math.abs(e.y)}.`
+    if (e.y === 0) return `${who} is stopped ${how} for no gain${byD ? `, ${byD} on the tackle` : ''}.`
+    return `${who} is dropped ${how} for a loss of ${Math.abs(e.y)}${byD ? ` by ${byD}` : ''}.`
   }
   return ''
 }

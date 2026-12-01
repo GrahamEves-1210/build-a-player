@@ -21,6 +21,7 @@ import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines
 import FieldView, { badgeSrc } from './FieldView'
 import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
+import { liveRoller } from '../../lib/finalDrive/live22'
 import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
@@ -252,8 +253,8 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
       {head}{read}
       {(() => {
         const p = men.find(m => m.id === target)
-        if (p) { const t = throwFor(p); return <button className="fd-snap" disabled={busy} onClick={() => off(callOfThrow(t), { route: t, to: p.name })}>SNAP · TO {p.name.toUpperCase()}</button> }
-        return <button className="fd-snap" disabled={busy} onClick={() => { const r = rngOf(hashStr(String(s.snaps) + drive.id)); const m = openMan(s, men, s.def, q, r); const t = throwFor(m); off(callOfThrow(t), { route: t, to: m.name }) }}>SNAP · OPEN MAN</button>
+        if (p) { const t = throwFor(p); return <button className="fd-snap" disabled={busy} onClick={() => off(callOfThrow(t), { route: t, to: p.name, tid: p.id })}>SNAP · TO {p.name.toUpperCase()}</button> }
+        return <button className="fd-snap" disabled={busy} onClick={() => { const r = rngOf(hashStr(String(s.snaps) + drive.id)); const m = openMan(s, men, s.def, q, r); const t = throwFor(m); off(callOfThrow(t), { route: t, to: null }) }}>SNAP · OPEN MAN</button>
       })()}
       <div className="fd-chips">
         <button className={`fd-chip${pa ? ' is-on' : ''}`} aria-pressed={pa} onClick={() => { setPa(v => !v); setRoll(false) }}>PLAY-ACTION</button>
@@ -280,7 +281,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
         <button className="fd-key fd-key--sp" disabled={busy || !allowed.has('screen')} onClick={() => off('screen')}><b>SCREEN</b><small>Blockers out in front</small></button>
         {allowed.has('hail_mary')
           ? <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('hail_mary')}><b>HAIL MARY</b><small>Everybody to the end zone</small></button>
-          : <button className="fd-key fd-key--sp" disabled={busy} onClick={() => { const p = men.find(m => ROUTES[m.route].cls === 'quick') ?? men[0]; const t = { cls: 'quick', loc: p.side === 'strong' ? 'right' : 'left', pa: false, roll: false }; off(callOfThrow(t), { route: t, to: p.name }) }}><b>QUICK GAME</b><small>Ball out fast</small></button>}
+          : <button className="fd-key fd-key--sp" disabled={busy} onClick={() => { const p = men.find(m => ROUTES[m.route].cls === 'quick') ?? men[0]; const t = { cls: 'quick', loc: p.side === 'strong' ? 'right' : 'left', pa: false, roll: false }; off(callOfThrow(t), { route: t, to: p.name, tid: p.id }) }}><b>QUICK GAME</b><small>Ball out fast</small></button>}
       </div>
     </div>
   )
@@ -329,7 +330,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   }
   // what the field plays for a snap: the snap itself (a run, a throw, a kick), from the lineup before it
   const playKey = useRef(0)
-  const animOf = (s0, ev, dec) => {
+  const animOf = (s0, ev, dec, live = null) => {
     let evs = ev
     const xp = ev.find(e => e.ev === 'xp')
     if (xp && !ev.some(e => e.ev === 'play' || e.ev === 'fg')) evs = [{ ev: 'fg', team: xp.team, good: xp.good }, ...ev]
@@ -337,6 +338,11 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     if (!P) return null
     const kind = P.ev === 'fg' ? 'fg' : P.ev === 'punt' ? 'punt' : 'normal'
     const under = P.kind === 'spike' || P.kind === 'kneel' || P.call === 'qb_sneak'
+    // a scrimmage snap was played live by all 22 (live22.js): that's the picture
+    if (live?.anim && P.ev === 'play' && P.kind !== 'spike' && P.kind !== 'kneel') {
+      const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)
+      return { ...live.anim, F: live.F, s0, key: ++playKey.current, celebrate: td }
+    }
     const F = formFor(s0, kind, under)
     if (!F) return null
     const routeOf = Object.fromEntries(men.map(m => [m.id, m.route]))
@@ -345,9 +351,9 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return { ...c, F, s0, key: ++playKey.current, celebrate: td }
   }
   // everything the field plays for one decision: the snap, then the kickoff that follows a score (or the kick itself)
-  const animsOf = (s0, ev, dec, sAfter) => {
+  const animsOf = (s0, ev, dec, sAfter, live = null) => {
     const out = []
-    const main = animOf(s0, ev, dec)
+    const main = animOf(s0, ev, dec, live)
     if (main) out.push(main)
     const ke = ev.find(e => e.ev === 'kickoff' || e.ev === 'onside')
     if (ke) {
@@ -434,11 +440,19 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const stop = { stop: false }
     const grading = Promise.all(specs.map((sp, i) => evaluate(s0, sp.options, R.q, { seed: hashStr(`${R.drive.id}|${snapNo}|${i}`), signal: stop }).then(v => (v ? decisionOf(sp, v, ctx) : null))))
     const posBefore = s0.pos
-    const ev = applyDecision(s, dec, r, R.q)
+    // the snap itself is played by all 22: lined up the way the field shows it, seeded by the spot and the call (the
+    // same call in the same spot is the same play for everyone)
+    const lastLive = {}
+    const live = liveRoller({
+      formOf: act => formFor(s0, 'normal', act.call === 'qb_sneak'),
+      seedOf: (act, st, df) => hashStr(`${R.drive.id}|${s0.snaps}|${s0.down}|${s0.ytg}|${s0.yl}|${Math.round(s0.t)}|${act.call}|${df}|${act.tid ?? act.to ?? ''}|${act.route?.name ?? ''}|${act.route?.pa ? 'pa' : act.route?.roll ? 'boot' : ''}|${act.oob ? 1 : 0}`),
+      last: lastLive,
+    })
+    const ev = applyDecision(s, dec, r, R.q, { live })
     setupSnap(s, r)
     // the snap: all 22 play out what the engine rolled; tap the field (or Space) to skip to the end of it
     setResult({ snapping: true })
-    const anims = animsOf(s0, ev, dec, s)
+    const anims = animsOf(s0, ev, dec, s, lastLive)
     for (const anim of anims) {
       const done = new Promise(res => { animDone.current = res })
       setPlay(anim)

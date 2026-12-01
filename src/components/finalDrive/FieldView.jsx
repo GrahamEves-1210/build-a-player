@@ -334,8 +334,11 @@ function draw(ctx, W, H, P, t, S) {
     // (screen space: y grows down the screen, the field's y up it)
     const v = Math.hypot(p.vx ?? 0, p.vy ?? 0)
     let ang = S.face[i] ?? Math.atan2(m.side === 'o' ? -dir : dir, 0)
-    if (v > 0.8) { ang = Math.atan2(-p.vy * ky, p.vx * k); S.face[i] = ang }
-    const down = (fallen && (i === play.tackler || i === play.carrier)) || (play && play.tag === 'SACKED' && after && (i === play.carrier || i === play.tackler))
+    // a live snap carries where each man faces (turned smoothly, his eyes where football puts them); the scripted
+    // kicks face the way they move
+    if (p.a != null) { ang = Math.atan2(-Math.sin(p.a) * ky, Math.cos(p.a) * k); S.face[i] = ang }
+    else if (v > 0.8) { ang = Math.atan2(-p.vy * ky, p.vx * k); S.face[i] = ang }
+    const down = !!p.dn || (fallen && (i === play.tackler || i === play.carrier)) || (play && play.tag === 'SACKED' && after && (i === play.carrier || i === play.tackler))
     const phase = cum ? (cum[fi]?.[i] ?? 0) / 1.8 * Math.PI * 2 : 0
     drawMan(ctx, cx, cy, R, ang, kit, { num: m.num, phase, run: v > 0.8 && !down, down, mine: !!m.mine, ball: !!(ballNow && ballNow.held === i), stance: !play && (m.role === 'ol' || m.role === 'dl'), skin: SKIN[hashStr(`${m.num}${m.side}${m.name || ''}`) % SKIN.length] })
     // names: everyone's before the snap, the ball carrier's during and after it
