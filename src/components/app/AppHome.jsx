@@ -618,6 +618,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </ModeArt>
         )}
         {/* Basketball: Blacktop is the online hub, its 1v1 / 2v2 lobbies and King of the Hill from inside it */}
+        {isBucket && hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} />}
         {isBucket
           ? (onBlacktop && (
             <ModeArt kind="blacktop" tone="blacktop" title="BLACKTOP" tag="UPDATED" line={btLine} live={btLive ? 0 : here.blacktop} onClick={onBlacktop}>
@@ -627,7 +628,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           ))
           : hasFranchise && hasCFB ? <CFBCard small onClick={() => cfbRef.current?.()} />
           : salaryCard(false)}
-        {isBucket ? hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} /> : auctionCard()}
+        {!isBucket && auctionCard()}
       </div>
       <div className="ag-more">
         {isBucket && salaryCard(true)}
