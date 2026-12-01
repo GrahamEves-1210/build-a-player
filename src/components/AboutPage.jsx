@@ -25,7 +25,7 @@ export default function AboutPage({ onBack }) {
       </Sec>
 
       <Sec id="a-wiki" title="Learn more">
-        <P>The <a className="about-link" href="/wiki">Build-A-Player Wiki</a> explains every mode and mechanic, from spins and overall ratings to how seasons and careers are simulated, and lists every player rating in the game. Its <a className="about-link" href="/wiki/creators">Creators</a> page collects the YouTubers and streamers who have played.</P>
+        <P>The <a className="about-link" href="/wiki">Build-A-Player Wiki</a> explains every mode and mechanic, from spins and overall ratings to how seasons and careers are simulated, and lists every player rating in the game.</P>
       </Sec>
 
       <Sec id="a-support" title="From the maker">
