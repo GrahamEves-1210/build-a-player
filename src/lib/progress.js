@@ -42,7 +42,7 @@ export function msToReset() {
 
 // ── Seeded randomness lives in rng.js (re-exported for the Daily Challenge) ──
 export { seeded, seededShuffle } from './rng'
-import { dailyFor } from './verifyCore'
+import { dailyFor, seasonKit, dailyExact } from './verifyCore'
 import { saveDaily } from './submit'
 import { seeded } from './rng'
 
@@ -556,6 +556,17 @@ export function dailyWhy(error) {
   const m = String(error.message ?? '')
   return /day's spins/.test(m) ? 'spins' : /rating|unknown player|missing|no build/.test(m) ? 'ratings' : /today's Daily/.test(m) ? 'day' : 'check'
 }
+// The Daily's OVR to one decimal (the board's tie-breaker), worked out the way the live server does
+// (lib/verifyCore.js dailyExact); null without a build
+function dailyExactOf(key, ovr, build) {
+  if (!build || typeof build !== 'object') return null
+  try {
+    const d = dailyFor(key), kit = seasonKit(d.sport, d.pos, d.mode)
+    return kit ? dailyExact(kit, build, ovr) : null
+  } catch { return null }
+}
+// A Daily score as the board shows it: one decimal (97.4), from ovr_exact when the row has it
+export const dailyScore = r => Number(r?.ovr_exact ?? r?.ovr ?? 0).toFixed(1)
 async function postDaily(ovr, pos, mode, build) {
   if (!uid || !supabase) return
   if (dailyScouted(S.dc.key)) {
@@ -567,7 +578,7 @@ async function postDaily(ovr, pos, mode, build) {
   // checked by the live server (the day's own spins, the real OVR) on its way to the board
   const key = S.dc.key
   const { error } = await saveDaily({
-    day: key, user_id: uid, username: getUsername(user) || 'Player', ovr, position: pos, mode, build,
+    day: key, user_id: uid, username: getUsername(user) || 'Player', ovr, ovr_exact: dailyExactOf(key, ovr, build), position: pos, mode, build,
   })
   if (S.dc?.key !== key) return
   if (!error || error.code === '23505') { S.dc.posted = true; S.dc.why = null; S.dc.retry = null; return emit() }   // 23505: already posted today
@@ -697,11 +708,20 @@ let potd = null
 export function prefetchPlayersOfDay() { potd = { at: Date.now(), p: fetchPlayersOfDay() }; return potd.p }
 export const cachedPlayersOfDay = () => (potd && Date.now() - potd.at < 60000 ? potd.p : null)
 export const myToday = () => (S.today?.d === dayKey() ? S.today : { d: dayKey(), xp: 0, g: 0 })
+// a column the live database doesn't have yet (Postgres 42703; PostgREST's schema cache PGRST204)
+export const noColumn = e => e?.code === '42703' || e?.code === 'PGRST204'
 export async function fetchDailyBoard(key = dayKey()) {
   if (!supabase) return { rows: [], error: true }
-  const { data, error } = await supabase.from('daily_challenge_results')
-    .select('user_id,username,ovr,created_at').eq('day', key)
-    .order('ovr', { ascending: false }).order('created_at', { ascending: true }).limit(50)
+  // ties on the whole OVR go to the higher OVR to one decimal (supabase/daily_challenge_decimals.sql; a row
+  // without one under the rows of its OVR that have one), then the earlier post; until that column exists, the old order
+  const board = exact => {
+    let q = supabase.from('daily_challenge_results').select(`user_id,username,ovr,${exact ? 'ovr_exact,' : ''}created_at`).eq('day', key)
+    q = q.order('ovr', { ascending: false })
+    if (exact) q = q.order('ovr_exact', { ascending: false, nullsFirst: false })
+    return q.order('created_at', { ascending: true }).limit(50)
+  }
+  let { data, error } = await board(true)
+  if (noColumn(error)) ({ data, error } = await board(false))
   if (error) return { rows: [], error: true }
   return { rows: data ?? [] }
 }
@@ -809,6 +829,7 @@ function onSeason(e) {
     if (!S.dc.done) {
       S.dc.done = true
       S.dc.ovr = d.ovr
+      S.dc.ovrExact = dailyExactOf(dc.key, d.ovr, d.build)
       postDaily(d.ovr, d.pos, d.mode, d.build ?? null)
     }
   }

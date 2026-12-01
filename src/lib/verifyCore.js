@@ -63,24 +63,24 @@ export function seasonKit(sport, pos, mode) {
     const big = pos === 'big', allTime = mode === 'all-time', types = big ? BIG_TYPES : GUARD_TYPES
     return {
       pool: allTime ? (big ? NBA_ALLTIME_BIG_PLAYERS : NBA_ALLTIME_GUARD_PLAYERS) : (big ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS),
-      types, teams: NBA_TEAMS, ovr: b => calcBucketOVR(b, types, big ? 'big' : 'guard'),
+      types, teams: NBA_TEAMS, ovr: (b, exact = false) => calcBucketOVR(b, types, big ? 'big' : 'guard', exact),
     }
   }
   const lite = mode === 'lite', allTime = mode === 'all-time'
   const k = {
-    qb: { pool: allTime ? LEGENDS : QBS, types: lite ? LITE_TYPES : allTime ? LEGEND_TYPES : TYPES, ovr: (b, t) => calcOVR(b, t) },
-    rb: { pool: allTime ? RB_LEGENDS : RBS, types: lite ? RB_LITE_TYPES : RB_TYPES, ovr: (b, t) => calcOVRRB(b, t) },
-    wr: { pool: allTime ? WR_LEGENDS : WRS, types: lite ? WR_LITE_TYPES : WR_TYPES, ovr: (b, t) => calcOVRWR(b, t) },
-    te: { pool: allTime ? TE_LEGENDS : TES, types: lite ? TE_LITE_TYPES : TE_TYPES, ovr: (b, t) => calcOVRTE(b, t) },
+    qb: { pool: allTime ? LEGENDS : QBS, types: lite ? LITE_TYPES : allTime ? LEGEND_TYPES : TYPES, ovr: (b, t, x) => calcOVR(b, t, x) },
+    rb: { pool: allTime ? RB_LEGENDS : RBS, types: lite ? RB_LITE_TYPES : RB_TYPES, ovr: (b, t, x) => calcOVRRB(b, t, x) },
+    wr: { pool: allTime ? WR_LEGENDS : WRS, types: lite ? WR_LITE_TYPES : WR_TYPES, ovr: (b, t, x) => calcOVRWR(b, t, x) },
+    te: { pool: allTime ? TE_LEGENDS : TES, types: lite ? TE_LITE_TYPES : TE_TYPES, ovr: (b, t, x) => calcOVRTE(b, t, x) },
     // runDBSimulation / DL / LB / OL work the OVR out on their full trait lists, lite or not
-    db: { pool: allTime ? DB_LEGENDS : DBS, types: lite ? DB_LITE_TYPES : DB_TYPES, ovr: b => calcOVRDB(b) },
-    dl: { pool: allTime ? DL_LEGENDS : DLS, types: lite ? DL_LITE_TYPES : DL_TYPES, ovr: b => calcOVRDL(b) },
-    lb: { pool: allTime ? LB_LEGENDS : LBS, types: lite ? LB_LITE_TYPES : LB_TYPES, ovr: b => calcOVRLB(b) },
-    ol: { pool: allTime ? OL_LEGENDS : OLS, types: lite ? OL_LITE_TYPES : OL_TYPES, ovr: b => calcOVROL(b) },
+    db: { pool: allTime ? DB_LEGENDS : DBS, types: lite ? DB_LITE_TYPES : DB_TYPES, ovr: (b, t, x) => calcOVRDB(b, undefined, x) },
+    dl: { pool: allTime ? DL_LEGENDS : DLS, types: lite ? DL_LITE_TYPES : DL_TYPES, ovr: (b, t, x) => calcOVRDL(b, undefined, x) },
+    lb: { pool: allTime ? LB_LEGENDS : LBS, types: lite ? LB_LITE_TYPES : LB_TYPES, ovr: (b, t, x) => calcOVRLB(b, undefined, x) },
+    ol: { pool: allTime ? OL_LEGENDS : OLS, types: lite ? OL_LITE_TYPES : OL_TYPES, ovr: (b, t, x) => calcOVROL(b, undefined, x) },
     // (a kicker: three ratings, lite or not)
-    k: { pool: allTime ? K_LEGENDS : KS, types: K_TYPES, ovr: b => calcOVRK(b) },
+    k: { pool: allTime ? K_LEGENDS : KS, types: K_TYPES, ovr: (b, t, x) => calcOVRK(b, undefined, x) },
   }[pos]
-  return k ? { ...k, teams: TEAMS, ovr: b => k.ovr(b, k.types) } : null
+  return k ? { ...k, teams: TEAMS, ovr: (b, exact = false) => k.ovr(b, k.types, exact) } : null
 }
 
 const nameOf = c => (typeof c?.qbFull === 'string' ? c.qbFull : typeof c?.qb === 'string' ? c.qb : typeof c?.name === 'string' ? c.name : null)
@@ -116,6 +116,13 @@ export function checkSeason({ sport, pos, mode, build }) {
 // SpinScreen (dailyPlan): spin #i lands on the ith team of the day's order (a team
 // respin is just the next spin), the player is the first of that team's seeded order,
 // and a player respin the next one in the same order. One player respin a build.
+// A Daily build's OVR to one decimal, kept inside the whole OVR it's saved at (a 96.5 that
+// rounds to one decimal as 96.5 stays with the 97s; a kit without an exact OVR gives the whole one)
+export function dailyExact(kit, build, ovr = Math.round(kit.ovr(build) ?? 0)) {
+  const x = Number(kit.ovr(build, true))
+  if (!Number.isFinite(x)) return ovr
+  return Math.min(ovr + 0.4, Math.max(ovr - 0.5, Math.round(x * 10) / 10))
+}
 const DAILY_SLACK = 6     // spins past one a trait: a team respin, a reload mid-spin, a spin never placed
 export function checkDaily(day, sent) {
   const dc = dailyFor(day)
@@ -150,7 +157,9 @@ export function checkDaily(day, sent) {
     return false
   }
   if (!fit(0, 0)) return { error: 'not the day\'s spins' }
-  return { ovr: Math.max(0, Math.min(99, Math.round(kit.ovr(r.build) ?? 0))), build: r.build, pos: dc.pos, mode: dc.mode, sport: dc.sport }
+  // ovrExact: the same OVR to one decimal (the board's tie-breaker); it always rounds to ovr
+  const ovr = Math.max(0, Math.min(99, Math.round(kit.ovr(r.build) ?? 0)))
+  return { ovr, ovrExact: dailyExact(kit, r.build, ovr), build: r.build, pos: dc.pos, mode: dc.mode, sport: dc.sport }
 }
 
 // ── Salary Cap: picks off a real board, inside the budget, at the score they make ──────

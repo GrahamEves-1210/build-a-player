@@ -71,7 +71,13 @@ export async function handleSubmit(req, env, kind) {
     if (day !== nyDay(0) && day !== nyDay(-1)) return json({ error: 'not today\'s Daily' }, 422, cors)
     const r = checkDaily(day, body.build)
     if (r.error) return json({ error: r.error }, 422, cors)
-    const res = await insert(env, 'daily_challenge_results', { day, user_id: user.id, ovr: r.ovr, position: r.pos, mode: r.mode, build: slim(r.build) }, user.id)
+    const row = { day, user_id: user.id, ovr: r.ovr, ovr_exact: r.ovrExact, position: r.pos, mode: r.mode, build: slim(r.build) }
+    let res = await insert(env, 'daily_challenge_results', row, user.id)
+    // ovr_exact (the board's tie-breaker, supabase/daily_challenge_decimals.sql): until that's run, the row without it
+    if (!res.ok && (res.code === '42703' || res.code === 'PGRST204')) {
+      const { ovr_exact, ...old } = row
+      res = await insert(env, 'daily_challenge_results', old, user.id)
+    }
     return json(res, res.ok || res.code === '23505' ? 200 : 502, cors)
   }
 

@@ -10,7 +10,7 @@
 // list that only holds the top N) is only known while the player is inside the list read.
 import { supabase } from './supabase'
 import { seedCos } from './peopleCos'
-import { tierFor, dayKey, weekOf, fetchWeeklyCup, POTD_COINS, CUP_COINS } from './progress'
+import { tierFor, dayKey, weekOf, fetchWeeklyCup, POTD_COINS, CUP_COINS, dailyScore } from './progress'
 import { LB_LIVE } from './lbLive'
 import { OL_LIVE } from './olLive'
 import { K_LIVE } from './kLive'
@@ -163,18 +163,38 @@ async function onlineBoard(id, ctx) {
 }
 
 // ── Today ─────────────────────────────────────────────────────────────────────
+// A whole-OVR tie goes to the higher OVR to one decimal (ovr_exact, supabase/daily_challenge_decimals.sql;
+// shown as 97.4), then the earlier post. A row without it (posted before the column, or by an older
+// server) sits under the rows of its OVR that have one. Until the column exists, the old board.
 async function dailyBoard(ctx) {
+  try { return await dailyRead(ctx, true) } catch (e) {
+    if (e?.code !== '42703' && e?.code !== 'PGRST204') throw e
+    return dailyRead(ctx, false)
+  }
+}
+async function dailyRead(ctx, exact) {
   const key = dayKey()
-  const { data } = await read(() => among(supabase.from('daily_challenge_results').select('user_id,username,ovr,created_at').eq('day', key), 'user_id', ctx)
-    .order('ovr', { ascending: false }).order('created_at', { ascending: true }).limit(MAX_ROWS))
-  const toRow = r => ({ uid: r.user_id, name: r.username, value: r.ovr, sub: null })
+  const cols = `user_id,username,ovr,${exact ? 'ovr_exact,' : ''}created_at`
+  const order = q => {
+    q = q.order('ovr', { ascending: false })
+    if (exact) q = q.order('ovr_exact', { ascending: false, nullsFirst: false })
+    return q.order('created_at', { ascending: true })
+  }
+  const { data } = await read(() => order(among(supabase.from('daily_challenge_results').select(cols).eq('day', key), 'user_id', ctx)).limit(MAX_ROWS))
+  const toRow = r => ({ uid: r.user_id, name: r.username, value: Number(r.ovr_exact ?? r.ovr), display: dailyScore(r), sub: null })
   const list = (data ?? []).map(toRow)
   let mine = mineInList(list, ctx.uid)
   if (!mine && ctx.uid) {
-    const own = await read(() => supabase.from('daily_challenge_results').select('user_id,username,ovr,created_at').eq('day', key).eq('user_id', ctx.uid).maybeSingle())
+    const own = await read(() => supabase.from('daily_challenge_results').select(cols).eq('day', key).eq('user_id', ctx.uid).maybeSingle())
     if (own.data) {
-      const { ovr, created_at: at } = own.data
-      const ahead = await headCount('daily_challenge_results', ctx, 'user_id', q => q.eq('day', key).or(`ovr.gt.${ovr},and(ovr.eq.${ovr},created_at.lt."${at}")`))
+      const { ovr, ovr_exact: x, created_at: at } = own.data
+      const later = `created_at.lt."${at}"`
+      // ahead: a higher OVR; or the same OVR and a higher one-decimal (any one-decimal, when this row has none),
+      // or the same of both and posted first
+      const tie = !exact ? later
+        : x == null ? `or(ovr_exact.not.is.null,and(ovr_exact.is.null,${later}))`
+        : `or(ovr_exact.gt.${x},and(ovr_exact.eq.${x},${later}))`
+      const ahead = await headCount('daily_challenge_results', ctx, 'user_id', q => q.eq('day', key).or(`ovr.gt.${ovr},and(ovr.eq.${ovr},${tie})`))
       mine = placed(toRow(own.data), ahead + 1)
     }
   }
