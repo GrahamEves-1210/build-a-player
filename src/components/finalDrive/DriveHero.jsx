@@ -45,7 +45,7 @@ export function DriveHero({ d, kind = null, children }) {
         <span className="fdh-clock"><small>Q4</small><b>{clockText(d.clock)}</b></span>
         <span className="fdh-team fdh-team--r"><b>{d.oppScore}</b><Badge ab={d.opp} big /></span>
       </div>
-      <div className="fdh-sit"><b className={m < 0 ? 'is-down' : m > 0 ? 'is-up' : ''}>{sit}</b><i>·</i><b>{clockText(d.clock)}</b><i>·</i><b>{spotText(d.yl, d.me, d.opp)}</b></div>
+      <div className="fdh-sit"><b className={m < 0 ? 'is-down' : m > 0 ? 'is-up' : ''}>{sit}</b><i>·</i><b>{spotText(d.yl, d.me, d.opp)}</b></div>
       <MiniField d={d} />
       <div className="fdh-tags">
         <span>{teamName(d.me).toUpperCase()} BALL</span>

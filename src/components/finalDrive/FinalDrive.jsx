@@ -506,7 +506,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
-        <DriveHero d={d} kind={KIND[d.kind]}>
+        <div className="fdm-grid">
+        <DriveHero d={d} kind={d.kind === 'drill' ? null : KIND[d.kind]}>
           {done && (
             <div className="fdh-done">
               <b className={`fd-score is-${store.daily.score >= 70 ? 'g' : store.daily.score >= 40 ? 'y' : 'r'}`}>{store.daily.score}</b>
@@ -518,8 +519,11 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
             ? <button className="fd-cta fdh-play" onClick={toBuild}>PLAY TODAY&apos;S DRIVE</button>
             : <button className="fd-cta fd-cta--2" onClick={toBuild}>REPLAY · PRACTICE</button>}
         </DriveHero>
-        <Stats streak={streakOf(store)} best={store.bestScore} played={store.games} />
-        <Steps />
+        <aside className="fdm-side">
+          <Stats streak={streakOf(store)} best={store.bestScore} played={store.games} />
+          <Steps />
+        </aside>
+        </div>
       </div>
     )
   }

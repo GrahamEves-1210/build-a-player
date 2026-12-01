@@ -61,3 +61,24 @@
 .fdh-bar { grid-template-columns: 124px 1fr 96px; }
 .fdh-bar b { white-space: nowrap; font-size: 15px; }
 @media (max-width: 420px) { .fdh-bar { grid-template-columns: 108px 1fr 84px; gap: 8px; } .fdh-bar-l { font-size: 13px; } .fdh-bar b { font-size: 13px; } }
+
+/* the menu on a computer (owner 12-01: "fix 2min drill home UI"): not a phone column in the middle of the screen,
+   today's drive big on the left, the player's numbers and how it plays beside it */
+.fdm-side .fdh-stats { margin-bottom: 14px; }
+@media (min-width: 900px) {
+  .fd.fd--menu { max-width: 1080px; }
+  .fdm-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 8px; }
+  .fdm-grid .fdh-hero { margin-bottom: 0; padding: 26px 26px 22px; gap: 16px; }
+  .fdm-grid .fdh-team b { font-size: 76px; }
+  .fdm-grid .fdh-badge.is-big { width: 78px; height: 78px; }
+  .fdm-grid .fdh-clock b { font-size: 46px; }
+  .fdm-grid .fdh-sit { font-size: 34px; }
+  .fdm-grid .fdh-field { height: 74px; }
+  .fdm-side { display: grid; gap: 16px; padding: 22px; border-radius: 10px; background: var(--fd-s1); box-shadow: inset 0 0 0 1px var(--fd-rule); }
+  .fdm-side .fdh-stats { margin: 0; padding: 14px 4px; border-top: 0; }
+  .fdm-side .fdh-stats b { font-size: 40px; }
+  .fdm-side .fdh-steps { flex-direction: column; align-items: stretch; gap: 14px; padding: 0; }
+  .fdm-side .fdh-steps li { display: flex; align-items: center; gap: 14px; justify-items: start; }
+  .fdm-side .fdh-steps b { font-size: 18px; text-align: left; }
+  .fdm-side .fdh-step-arrow { display: none; }
+}
