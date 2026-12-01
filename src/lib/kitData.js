@@ -28,7 +28,7 @@ export const NFL_KITS = {
   DET: { body: '#0076B6', num: '#FFFFFF', line: '#B0B7BC', collar: '#E3E7EA', sleeve: ['stripes', '#E3E7EA', '#B0B7BC'], badge: ['#FFFFFF', '#0076B6'] },
   GB: { body: '#203731', num: '#FFFFFF', line: null, collar: '#FFB612', sleeve: ['stripes', '#FFB612', '#FFFFFF', '#FFB612'], badge: ['#203731', '#FFB612'] },
   HOU: { body: '#03202F', num: '#FFFFFF', line: '#A71930', collar: '#A71930', sleeve: ['stripes', '#A71930'], badge: ['#03202F', '#A71930'] },
-  IND: { body: '#002C5F', num: '#FFFFFF', line: null, collar: '#FFFFFF', sleeve: ['loops', '#FFFFFF'] },
+  IND: { body: '#002C5F', num: '#FFFFFF', line: null, collar: '#FFFFFF', sleeve: ['stripes', '#FFFFFF', '#002C5F', '#FFFFFF'] },   // (plain stripes, not the Colts' own shoulder loops: owner 12-01)
   JAX: { body: '#006778', num: '#FFFFFF', line: '#101820', collar: '#101820', sleeve: ['stripes', '#D7A22A', '#101820'] },
   KC: { body: '#E31837', num: '#FFFFFF', line: '#FFB81C', collar: '#FFFFFF', sleeve: ['stripes', '#FFFFFF', '#FFB81C', '#FFFFFF'], badge: ['#E31837', '#FFB81C'] },
   LV: { body: '#16181B', num: '#FFFFFF', line: '#A5ACAF', collar: '#A5ACAF', sleeve: ['none'], badge: ['#16181B', '#A5ACAF'] },
