@@ -525,7 +525,7 @@ function archWord(set, text, cx, cy, h, maxW, arc, { fill, line = null, lw = 0, 
   const W = (adv.reduce((a, b) => a + b, 0) + track * (chars.length - 1)) * sx
   const pad = line ? lw : 0
   const k = Math.min(h / (G.cap + 2 * pad), maxW / (W + 2 * pad))
-  if (k * G.cap < h * 0.55) return ''
+  if (k * G.cap < h * 0.4) return ''   // (Oklahoma City fits, smaller: owner 12-01)
   let x = -W / 2, under = '', face = ''
   chars.forEach((ch, i) => {
     const g = gl[i], mid = x + adv[i] * sx / 2
@@ -587,8 +587,8 @@ function tank3d(kit, number, u, mode) {
     `<path d="${bodyD}" fill="#000" opacity=".3" filter="url(#${u}sh)" transform="translate(0 4)"/>`,
     // the inside of the back through the neck, and the back's collar band across it (owner 12-01: the tank is 3D, you
     // should see the back of it): drawn under the front, so only the neck opening shows it
-    `<path d="M74 10Q100 ${round ? 24 : 26} 126 10L126 70L74 70Z" fill="${dark ? '#0b0b0d' : shade(kit.body, 0.42)}"/>`,
-    `<path d="M74 10Q100 ${round ? 24 : 26} 126 10" fill="none" stroke="${shade((T.band?.[0]?.[0]) ?? kit.collar, 0.72)}" stroke-width="5.5" stroke-linecap="round"/>`,
+    `<path d="M74 13Q100 ${round ? 33 : 36} 126 13L126 80L74 80Z" fill="${dark ? '#0b0b0d' : shade(kit.body, 0.42)}"/>`,
+    `<path d="M74 13Q100 ${round ? 33 : 36} 126 13" fill="none" stroke="${shade((T.band?.[0]?.[0]) ?? kit.collar, 0.72)}" stroke-width="5.5" stroke-linecap="round"/>`,
     `<path d="${bodyD}" fill="${kit.body}"/>`,
     `<g clip-path="url(#${u}b)">`,
     T.pin ? `<path d="${[...Array(9)].map((_, i) => `M${55 + i * 11.25} 0V200`).join('')}" stroke="${mix(kit.body, '#ffffff', 0.22)}" stroke-width="1.1"/>` : '',
