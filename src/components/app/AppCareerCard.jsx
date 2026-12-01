@@ -43,7 +43,7 @@ export default function AppCareerCard({ user }) {
         <span><b>{seasons.toLocaleString()}</b><small>SEASONS</small></span>
         <span><b>{careerRings().toLocaleString()}</b><small>RINGS</small></span>
         <button onClick={() => nav('daily')}><b className="is-streak">{p.streak.count}</b><small>STREAK</small></button>
-        <button onClick={() => nav('online')} aria-label={`Online rating ${rating}`}><b>{rating}</b><small>ONLINE</small></button>
+        <button onClick={() => nav('online')} aria-label={`Online rating ${rating}`}><b>{rating}</b><small>ONLINE RATING</small></button>
       </div>
       <div className="pf2-keys">
         <button className="pf2-key" onClick={() => nav('locker')}><IconCrown size={16} /> LOCKER</button>
