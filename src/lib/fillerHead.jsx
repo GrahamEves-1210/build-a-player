@@ -67,7 +67,7 @@ export function paintHead(src, kind, skin, look = 'face') {
           g.strokeStyle = css(t, 0.55, 0.8); g.lineWidth = 4.2
           g.beginPath(); g.moveTo(ex - sd * 14, eye - 9); g.quadraticCurveTo(ex, eye - 13, ex + sd * 15, eye - 9.5); g.stroke()
         }
-        g.fillStyle = css(t, 0.7, 0.7); g.beginPath(); g.ellipse(cx, nose, 10.5, 3.8, 0, 0, Math.PI * 2); g.fill()
+        g.strokeStyle = css(t, 0.5, 0.85); g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 7, nose - 1); g.quadraticCurveTo(cx, nose + 3, cx + 7, nose - 1); g.stroke()   // (the nose a simple line like the brows and mouth, owner 12-01)
         // the mouth, simple again (owner 12-01): a short level line
         g.strokeStyle = css(t, 0.5, 0.88); g.lineWidth = 3.4; g.lineCap = 'round'
         g.beginPath(); g.moveTo(cx - 15, mouth); g.quadraticCurveTo(cx, mouth + 0.8, cx + 15, mouth); g.stroke()
