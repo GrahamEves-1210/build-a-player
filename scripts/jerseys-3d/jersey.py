@@ -323,6 +323,8 @@ class Surface:
         z0 = T['depth'] * top * chest * low * sect
         # the turned edge: a quarter round of the roll's radius, the armholes' rounder than the hem's
         R = np.where(y < 84, T['rollArm'], T['rollHem'])
+        # (but not the neck: its band lies flat on the chest, owner 12-01: "why is the new nba collar folded like that")
+        R = np.where((np.abs(x - 100) < 30) & (y < 58), 1.2, R)
         e = np.sqrt(1 - (1 - np.clip(d / R, 0, 1)) ** 2)
         # (where the torso has already turned away, the sides, the edge has little left to roll)
         z = z0 * e
