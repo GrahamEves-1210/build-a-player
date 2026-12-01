@@ -64,13 +64,13 @@ export function paintHead(src, kind, skin, look = 'face') {
         g.lineCap = 'round'
         for (const sd of [-1, 1]) {
           const ex = cx + sd * gap
-          g.strokeStyle = css(t, 0.66, 0.4); g.lineWidth = 3
-          g.beginPath(); g.moveTo(ex - sd * 11, eye - 9); g.quadraticCurveTo(ex, eye - 12, ex + sd * 12, eye - 9.5); g.stroke()
+          g.strokeStyle = css(t, 0.55, 0.8); g.lineWidth = 4.2
+          g.beginPath(); g.moveTo(ex - sd * 14, eye - 9); g.quadraticCurveTo(ex, eye - 13, ex + sd * 15, eye - 9.5); g.stroke()
         }
-        g.fillStyle = css(t, 0.8, 0.4); g.beginPath(); g.ellipse(cx, nose, 8, 3, 0, 0, Math.PI * 2); g.fill()
+        g.fillStyle = css(t, 0.7, 0.7); g.beginPath(); g.ellipse(cx, nose, 10.5, 3.8, 0, 0, Math.PI * 2); g.fill()
         // the mouth, simple again (owner 12-01): a short level line
-        g.strokeStyle = css(t, 0.6, 0.6); g.lineWidth = 2.6; g.lineCap = 'round'
-        g.beginPath(); g.moveTo(cx - 11, mouth); g.quadraticCurveTo(cx, mouth + 0.6, cx + 11, mouth); g.stroke()
+        g.strokeStyle = css(t, 0.5, 0.88); g.lineWidth = 3.4; g.lineCap = 'round'
+        g.beginPath(); g.moveTo(cx - 15, mouth); g.quadraticCurveTo(cx, mouth + 0.8, cx + 15, mouth); g.stroke()
         // (no cast shadow: owner 12-01 "remove shadow")
         res(cv.toDataURL('image/png'))
       } catch { res(null) }
