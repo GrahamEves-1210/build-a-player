@@ -24,6 +24,9 @@ const KIND = { drill: 'TWO-MINUTE DRILL', tied: 'ALL TIED UP', protect: 'PROTECT
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const pct = x => `${Math.round(x * 100)}%`
 const SPEED = { 1: 1, 2: 0.45 }
+const LIVE = 'bap_fd_live'
+const loadLive = () => { try { return JSON.parse(localStorage.getItem(LIVE)) } catch { return null } }
+const saveLive = v => { try { if (v) localStorage.setItem(LIVE, JSON.stringify(v)); else localStorage.removeItem(LIVE) } catch {} }
 
 function marginLine(d) {
   const m = d.myScore - d.oppScore
@@ -307,6 +310,16 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const skipRef = useRef(null)
   runRef.current = run
 
+  // a game in progress survives a reload (the dice start fresh; everything on the board is as it was)
+  useEffect(() => {
+    if (built) return
+    const L = loadLive()
+    if (!L?.s || L.s.over || !L.run?.drive) return
+    sRef.current = L.s; rRef.current = rngOf(hashStr(`${L.run.drive.id}|${Date.now()}`))
+    setRun(L.run); setLog(L.log || []); setDecs(L.decs || []); setWp(L.wp ?? null); setMen(L.men || lineup(L.run.drive))
+    setView('game')
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   // a build came back from the build page: that's the QB for the run
   useEffect(() => {
     if (!built) return
@@ -334,6 +347,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     setWp(w); R.wpStart = w
     // the Daily counts once: its first start is the scored one (leaving it half played scores nothing today)
     if (R.mode === 'daily') { const st = loadStore(); R.scored = st.daily?.key !== today; if (R.scored) setStore(updateStore(x => { x.daily = { key: today, started: true } })) }
+    saveLive({ run: R, s, log: [], decs: [], wp: w, men: lineup(R.drive) })
     setView('game'); sfx('whistle'); window.scrollTo({ top: 0, behavior: 'instant' })
   }, [today])
 
@@ -395,15 +409,15 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     setLog(l => [{ t: s0.t, per: s0.per, down: s0.phase === 'play' ? `${ordinal(s0.down)} & ${s0.ytg >= s0.yl ? 'goal' : s0.ytg}` : '', lines, graded, score: s.score.slice() }, ...l])
     // game feel: a touchdown stamps, a turnover shakes, a first down pops the chains
     const td = ev.some(e => e.ev === 'score' && e.pts === 6)
-    if (td) { const mine = ev.find(e => e.ev === 'score' && e.pts === 6).team === 0; setFlash(mine ? 'td' : 'bad'); sfx(mine ? 'complete' : 'deny'); haptic(mine ? 'success' : 'error') }
+    if (td) { const mine = ev.find(e => e.ev === 'score' && e.pts === 6).team === 0; setFlash(mine ? 'td' : 'bad'); sfx(mine ? 'complete' : 'deny'); haptic(mine ? 'success' : 'heavy') }
     else if (ban?.tone === 'loss' && /TURNOVER|SACK/.test(ban.big)) { setFlash('bad'); haptic('heavy') }
     else if (ev.some(e => e.ev === 'play' && e.first && e.team === 0)) { setFlash('first'); sfx('tick') }
     else if (ev.some(e => e.ev === 'fg' && e.good && e.team === 0)) { setFlash('td'); sfx('complete') }
     setTimeout(() => setFlash(null), 900)
     setBusy(false)
-    if (s.over) finish(all)
-    else rerender()
-  }, [busy, wp, decs, speed, qbName, finish])
+    if (s.over) { finish(all); saveLive(null) }
+    else { rerender(); saveLive({ run: R, s, log: [{ t: s0.t, per: s0.per, down: s0.phase === 'play' ? `${ordinal(s0.down)} & ${s0.ytg >= s0.yl ? 'goal' : s0.ytg}` : '', lines, graded, score: s.score.slice() }, ...log].slice(0, 80), decs: all, wp: wpAfter, men }) }
+  }, [busy, wp, decs, speed, qbName, finish, log, men])
 
   // keyboard: space skips the snap
   useEffect(() => {
@@ -419,6 +433,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     sfx('back')
     if (!leaving) { setLeaving(true); return }
     setLeaving(false)
+    saveLive(null)
     if (runRef.current?.mode === 'survivor') setStore(updateStore(st => { if (st.surv.cur || runRef.current.wins) { st.surv.runs++; st.surv.best = Math.max(st.surv.best || 0, runRef.current.wins) } st.surv.cur = null }))
     setView('menu')
   }

@@ -106,3 +106,19 @@ are our own.
   outcome model (nflverse rates and yardage quantiles per call, our defense tilt, no player library), and **the twist:
   the QB is the player's own build** from the normal QB build flow; its ratings move sacks, scrambles, completions,
   picks, fumbles, deep-ball reach and sneak/keeper success.
+
+## Where it lives in the code
+- Engine and rules: `src/lib/finalDrive/engine.js` (NFL clock, downs, scoring, kicks, overtime, the QB build's
+  effects, the defense and its looks, the engine's own play-caller). Game loop: `game.js`. Grading, percentile and
+  coach match: `grade.js`. Pass routes: `plays.js`. Booth lines: `say.js`. Device storage and pay: `store.js`.
+- Data: `src/data/final-drives.js` (666 real drives, 2021-2026, playoffs included) and `src/lib/finalDrive/calib.js`
+  (nflverse rates, yardage quantiles, NFL play-callers' tendencies, 47 head coaches), rebuilt with
+  `scripts/final-drive/extract.mjs` + `build-data.mjs` from nflverse files.
+- Checks: `node scripts/final-drive/check.mjs` (rules over thousands of random games, the build's effect, two-point
+  rates, grading sanity), `best-calls.mjs` (no call is the answer everywhere), `spot.mjs` (one spot's win chance).
+- Screen: `src/components/finalDrive/FinalDrive.jsx` (+ `finalDrive.css`); pages `final-drive` and `drive-build`
+  (the normal QB build page) in `App.jsx`; Home card in `AppHome.jsx`.
+
+## Not done
+- No leaderboard yet: lib/boards.js reads Supabase tables, so a Final Drive board needs a results table (owner-run
+  SQL) and a submit path. The day's rank among players needs the same table. Scores are kept on the device for now.
