@@ -362,7 +362,7 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
   if (wl) out.push(chestOn(kit, cut, { fill: kit.num, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5) }))
   if (n) out.push(word(kit.face ?? 'num', n, nx, ny + (small ? 3 : wl), small ? nh * 1.25 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.2 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
-      lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0 : 0.28, bevel: !small, id: u + 'n' }))
+      lw: kit.face === 'soc' ? 7 : small || kit.pat ? 5 : 3.6,   /* (soccer: a thick outline so it reads on any shirt, owner 12-01) */ line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0 : 0.28, bevel: !small, id: u + 'n' }))
   if (!small && cut === 'tank') out.push(`<rect width="200" height="200" fill="url(#${u}kn)"/>`)
   // the form, over everything sewn on, so the number follows the cloth
   out.push(
@@ -467,9 +467,9 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   const numLine = kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
   // (the city over the number, large only: the number steps down a little under it)
   // (part: 'city' the wordmark alone, 'num' the number alone, else both)
-  const num = (small, cls = '', part) => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small || part === 'num' ? '' : chestOn(kit, cut, { fill: kit.num, line: null, stem: 2.1 }, CHEST3[cut])) + (!n || part === 'city' ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
+  const num = (small, cls = '', part) => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small || part === 'num' ? '' : chestOn(kit, cut, { fill: kit.num, line: kit.pat || kit.face === 'soc' ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : null, lw: kit.face === 'soc' ? 1.4 : 0.9, stem: 2.1 }, CHEST3[cut])) + (!n || part === 'city' ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
-      lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 1.5 : 1.5, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
+      lw: kit.face === 'soc' ? 7 : small || kit.pat ? 5 : 3.6,   /* (soccer: a thick outline so it reads on any shirt, owner 12-01) */ line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 1.5 : 1.5, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') })) + '</g>' : ''
   const out = [
     mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:40px),(max-height:40px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
     `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><clipPath id="${u}nk"><path d="${bodyD}"/><path d="${backD}"/></clipPath><clipPath id="${u}bk"><path d="${backD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
@@ -771,9 +771,9 @@ export function figureMarks({ league = 'nfl', team = '', colors, number = '', pl
     const S = CUTS[cut], [nx, ny, nh, nw] = S.num3 ?? S.num
     const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
     // (cleaner than the card's at the figure's size, owner 12-01 "kinda looks cartoonish": thin outline, no extra weight)
-    if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: null, stem: 1.7, min: 0 })
+    if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: kit.pat || kit.face === 'soc' ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : null, lw: kit.face === 'soc' ? 1.4 : 0.9, stem: 1.7, min: 0 })
     if (n) marks += word(kit.face ?? 'num', n, nx, ny + 1 + wl, nh * (wl ? 0.98 : 1.06), nw * 1.04,
-      { fill: kit.num, bold: 0, line: numLine, lw: kit.pat ? 3 : 2.2, track: -4, id: u + 'n' })   // (the digits closer than the card's, owner 12-01: "jersey nums too far apart")
+      { fill: kit.num, bold: 0, line: numLine, lw: kit.face === 'soc' ? 6 : kit.pat ? 3 : 2.2, track: -4, id: u + 'n' })   // (the digits closer than the card's, owner 12-01: "jersey nums too far apart")
   }
   const R = FIG_REF[cut], neck = cut === 'tank' && (kit.tank?.neck ?? kit.neck) === 'round' ? R.neckR : R.neck
   const s = chestW / R.w

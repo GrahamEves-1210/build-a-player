@@ -37,7 +37,9 @@ for (const [name, [file, chars]] of Object.entries(SETS)) {
       return 'Z'
     }).join('').replace(/ -/g, '-')
     const bb = gl.getBoundingBox()
-    g[ch] = [r(gl.advanceWidth * k), r(bb.x1 * k), r(bb.x2 * k), d]
+    // (a zero with a dot in its middle: the dot dropped, owner 12-01; the outer ring and its hole kept)
+    const d2 = ch === '0' ? d.split(/(?=M)/).slice(0, 2).join('') : d
+    g[ch] = [r(gl.advanceWidth * k), r(bb.x1 * k), r(bb.x2 * k), d2]
   }
   out[name] = { cap: r(capG.y2 * k), g }
 }
