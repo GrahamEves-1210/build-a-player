@@ -34,8 +34,9 @@ export const fitsFiller = src => CLEAN && FILLER.test(String(src ?? ''))
 // serious, in the figure's flat style: brows, eyes, the nose's shadow and nostrils, the lips closed. FACE: each art's
 // eye line, nose foot, mouth line and the gap between the eyes (art px), measured off the files (ears, hairline, jaw).
 const FACE = {
-  light: { ref: [232, 171, 124], cx: 289.5, eye: 160, gap: 27, nose: 193, mouth: 213 },
-  dark:  { ref: [133, 78, 40],   cx: 289.5, eye: 136, gap: 27, nose: 169, mouth: 189 },
+  // (owner 12-01: "too far down, not spread vertically enough": the eyes up, the mouth where it was)
+  light: { ref: [232, 171, 124], cx: 289.5, eye: 147, gap: 27, nose: 189, mouth: 214 },
+  dark:  { ref: [133, 78, 40],   cx: 289.5, eye: 123, gap: 27, nose: 165, mouth: 190 },
 }
 const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
 const css = (r, k = 1, a = 1) => `rgba(${r.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`
