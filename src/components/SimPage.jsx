@@ -372,7 +372,7 @@ function ScreenBuild({ result, build, types, kind, onNext, isSalaryMode = false,
       {team && <FigureStage><TeamFigure kind={kind} team={team} build={build} /></FigureStage>}
       {depth && <div className="sk-phone">{depth}</div>}
       <section className="sk-sec">
-        <SectionHead small count={`${filled.length}`}>The build</SectionHead>
+        <SectionHead small className="is-bare">The build</SectionHead>
         <BuildRows rows={kitRows(filled)} reveal={rowsVisible} />
       </section>
     </SimGrid>

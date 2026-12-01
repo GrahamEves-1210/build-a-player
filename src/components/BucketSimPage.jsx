@@ -727,7 +727,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
       {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
       {team && <FigureStage><BucketModelFigure build={build} team={team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} /></FigureStage>}
       <section className="sk-sec">
-        <SectionHead small count={`${filled.length}`}>The build</SectionHead>
+        <SectionHead small className="is-bare">The build</SectionHead>
         <BuildRows reveal={rowsVisible} rows={filled.map(t => {
           const meta = attrMap[t] ?? { label: t, hex: '#888' }
           const data = build[t]
