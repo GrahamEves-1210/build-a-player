@@ -24,9 +24,9 @@ os.makedirs(OUT, exist_ok=True)
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
 CUTS = {
     'tee': dict(
-        body='M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21L106 41Q100 49 94 41Z',
-        back='M79 21Q100 11 121 21L106 41Q100 49 94 41Z',
-        collar='M78 20L94.1 42Q100 50 105.9 42L122 20', collarW=5.6, backCollar='M80 20Q100 12 120 20',
+        body='M76 21C68 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
+        back='M76 21Q100 10 124 21L108 39Q100 50 92 39Z',
+        collar='M75 20L92.8 40Q100 51 107.2 40L125 20', collarW=8.0, backW=6.5, backCollar='M77 20Q100 10 123 20',
         seams=['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89', 'M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
         yoke='M58 30Q100 50 142 30',
         cuffs=[((9, 95), (41, 105)), ((159, 105), (191, 95))],
@@ -406,7 +406,7 @@ def build(cut):
     add_mods(fr, 2); add_mods(bk, 1)
     col = ribbon(surf, C['collar'], C['collarW'], 0.3, 1.6, 'collar')
     add_mods(col, 2, solid=0.012)
-    bcol = ribbon(surf, C['backCollar'], 3.4, 0.3, 0, 'bcollar', front=False)
+    bcol = ribbon(surf, C['backCollar'], C.get('backW', 3.4), 0.3, 0, 'bcollar', front=False)
     add_mods(bcol, 1, solid=0.01)
     arms = []
     for i, a in enumerate(C['arms']):
