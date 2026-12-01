@@ -17,6 +17,8 @@ import { specsFor, evaluate, decisionOf, winChance, percentile, scoreOf, coachMa
 import { dailyDrive, survivorDrive } from '../../lib/finalDrive/drives'
 import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
+import FieldView from './FieldView'
+import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
 import { load as loadStore, update as updateStore, payDaily, paySurvivor } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
@@ -37,25 +39,6 @@ function gameLabel(d) {
   return `${d.season}${r ? ` · ${r}` : ` · Week ${d.week}`} · ${teamName(d.away)} at ${teamName(d.home)}`
 }
 const quarterOf = s => (s.per === 4 ? 'Q4' : s.per === 5 ? 'OT' : `${s.per - 4}OT`)
-
-// ── the field: a broadcast strip, team 0 going left to right ─────────────────────────────────────────────────
-function Field({ s, drive, flash }) {
-  const x = s.phase === "try" ? (s.scorer === 0 ? 98 : 2) : s.phase === "kick" ? (s.kicker === 0 ? 35 : 65) : s.pos === 0 ? 100 - s.yl : s.yl
-  const to = s.phase === 'play' || s.phase === 'try2' ? (s.pos === 0 ? Math.min(100, x + s.ytg) : Math.max(0, x - s.ytg)) : null
-  const goal = s.ytg >= s.yl
-  return (
-    <div className={`fd-field${flash ? ` is-${flash}` : ''}`} aria-hidden="true">
-      <div className="fd-ez fd-ez--l" style={{ background: teamColor(drive.me) }}><span>{teamName(drive.me).toUpperCase()}</span></div>
-      <div className="fd-grass">
-        {[10, 20, 30, 40, 50, 60, 70, 80, 90].map(y => <i key={y} className="fd-yd" style={{ left: `${y}%` }}><b>{y > 50 ? 100 - y : y}</b></i>)}
-        {to != null && !goal && <i className="fd-chain" style={{ left: `${to}%` }} />}
-        <i className="fd-los" style={{ left: `${x}%` }} />
-        <i className={`fd-ball${s.pos === 1 ? ' is-them' : ''}`} style={{ left: `${x}%` }} />
-      </div>
-      <div className="fd-ez fd-ez--r" style={{ background: teamColor(drive.opp) }}><span>{teamName(drive.opp).toUpperCase()}</span></div>
-    </div>
-  )
-}
 
 function Scoreboard({ s, drive }) {
   const tos = n => <span className="fd-tos">{[0, 1, 2].map(i => <i key={i} className={i < n ? 'is-on' : ''} />)}</span>
@@ -92,16 +75,16 @@ function GradeLine({ x }) {
 }
 
 // ── the dock: what team 0 calls ───────────────────────────────────────────────────────────────────────────────
-function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName }) {
+function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTarget, onPanel }) {
   const o = optionsOf(s)
   const [panel, setPanel] = useState('family')
   const [tempo, setTempo] = useState(null)
   const [oob, setOob] = useState(false)
   const [pa, setPa] = useState(false)
   const [roll, setRoll] = useState(false)
-  const [target, setTarget] = useState(null)
   const [defTo, setDefTo] = useState(false)
-  useEffect(() => { setPanel('family'); setTempo(null); setTarget(null); setPa(false); setRoll(false); setDefTo(false) }, [s.snaps, s.phase, s.pos])
+  useEffect(() => { setPanel('family'); setTempo(null); setTarget(null); setPa(false); setRoll(false); setDefTo(false) }, [s.snaps, s.phase, s.pos]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onPanel?.(panel) }, [panel]) // eslint-disable-line react-hooks/exhaustive-deps
   const hurryDefault = o.tempo?.length ? (s.score[0] <= s.score[1] ? 'hurry' : 'milk') : null
   const tmp = tempo ?? hurryDefault
   const go = dec => { sfx('tap'); haptic('light'); onCommit(dec) }
@@ -308,6 +291,39 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const [flash, setFlash] = useState(null)
   const [pbpOpen, setPbpOpen] = useState(false)
   const skipRef = useRef(null)
+  // the field: the play being shown, the spot across the field, the pass call's target and its panel
+  const [play, setPlay] = useState(null)
+  const animDone = useRef(null)
+  const ballXRef = useRef(FIELD_W / 2)
+  const [target, setTarget] = useState(null)
+  const [panelUp, setPanelUp] = useState('family')
+  // the 22 lined up for a state (null: nobody set, a kickoff or the final whistle)
+  const formFor = (st, kind = 'normal', under = false) => {
+    const R = runRef.current
+    if (!st || !R || st.over || st.phase === 'kick') return null
+    let offTeam = st.pos, losY = st.pos === 0 ? 100 - st.yl : st.yl, k = kind
+    if (st.phase === 'try') { offTeam = st.scorer ?? st.pos; losY = offTeam === 0 ? 85 : 15; k = 'fg' }
+    const F = formation({ offTeam, losY, ballX: ballXRef.current, drive: R.drive, men, qbName, look: offTeam === 0 ? (st.look || 'light') : 'light', kind: k, under })
+    F.toGo = (st.phase === 'play' || st.phase === 'try2') && st.ytg < st.yl ? st.ytg : null
+    return F
+  }
+  // what the field plays for a snap: the snap itself (a run, a throw, a kick), from the lineup before it
+  const playKey = useRef(0)
+  const animOf = (s0, ev, dec) => {
+    let evs = ev
+    const xp = ev.find(e => e.ev === 'xp')
+    if (xp && !ev.some(e => e.ev === 'play' || e.ev === 'fg')) evs = [{ ev: 'fg', team: xp.team, good: xp.good }, ...ev]
+    const P = evs.find(e => e.ev === 'play' || e.ev === 'fg' || e.ev === 'punt')
+    if (!P) return null
+    const kind = P.ev === 'fg' ? 'fg' : P.ev === 'punt' ? 'punt' : 'normal'
+    const under = P.kind === 'spike' || P.kind === 'kneel' || P.call === 'qb_sneak'
+    const F = formFor(s0, kind, under)
+    if (!F) return null
+    const routeOf = Object.fromEntries(men.map(m => [m.id, m.route]))
+    const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf })
+    const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)
+    return { ...c, F, s0, key: ++playKey.current, celebrate: td }
+  }
   runRef.current = run
 
   // a game in progress survives a reload (the dice start fresh; everything on the board is as it was)
@@ -391,13 +407,23 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const specs = specsFor(s0, dec)
     const stop = { stop: false }
     const grading = Promise.all(specs.map((sp, i) => evaluate(s0, sp.options, R.q, { seed: hashStr(`${R.drive.id}|${snapNo}|${i}`), signal: stop }).then(v => (v ? decisionOf(sp, v, ctx) : null))))
+    const posBefore = s0.pos
     const ev = applyDecision(s, dec, r, R.q)
     setupSnap(s, r)
-    // the snap: a beat on the field, skippable
+    // the snap: all 22 play out what the engine rolled; tap the field (or Space) to skip to the end of it
     setResult({ snapping: true })
+    const anim = animOf(s0, ev, dec)
+    if (anim) {
+      const done = new Promise(res => { animDone.current = res })
+      setPlay(anim)
+      await Promise.race([done, wait((anim.T + 4) * 1000)])
+      animDone.current = null
+      // the spot: the next snap goes off the hash nearest where he went down (a new possession, the middle)
+      ballXRef.current = s.pos === posBefore && s.phase === 'play' ? Math.max(HASH[0], Math.min(HASH[1], anim.endX)) : FIELD_W / 2
+      await wait(650 * SPEED[speed])
+      setPlay(null)
+    } else await wait(300)
     rerender()
-    await Promise.race([wait(900 * SPEED[speed]), new Promise(res => { skipRef.current = res })])
-    skipRef.current = null
     const lines = eventLines(ev, { qb: qbName, rb: R.drive.rb, rec: R.drive.rec, me: R.drive.me, opp: R.drive.opp })
     const ban = banner(ev)
     const graded = (await grading).filter(Boolean)
@@ -594,6 +620,9 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const s = sRef.current
   if (!s) return null
   const R = result
+  const formNow = formFor(s)
+  // while a snap plays out, the board shows the game as it was at the snap
+  const shown = play?.s0 ?? s
   return (
     <div className="fd fd--game">
       <div className="fd-top">
@@ -605,9 +634,13 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       </div>
       <div className="fd-play">
         <div className="fd-main">
-          <Scoreboard s={s} drive={d} />
-          <div className="fd-sit">{s.over ? 'FINAL' : s.phase === 'kick' ? 'KICKOFF' : s.phase === 'try' ? 'THE TRY' : `${downText(s)} · ${spotText(s.yl, s.pos === 0 ? d.me : d.opp, s.pos === 0 ? d.opp : d.me)} · ${s.run ? 'clock running' : 'clock stopped'}`}</div>
-          <div onClick={() => skipRef.current?.()} role="presentation"><Field s={s} drive={d} flash={flash} /></div>
+          <Scoreboard s={shown} drive={d} />
+          <div className="fd-sit">{shown.over ? 'FINAL' : shown.phase === 'kick' ? 'KICKOFF' : shown.phase === 'try' ? 'THE TRY' : `${downText(shown)} · ${spotText(shown.yl, shown.pos === 0 ? d.me : d.opp, shown.pos === 0 ? d.opp : d.me)} · ${play ? 'the snap' : shown.run ? 'clock running' : 'clock stopped'}`}</div>
+          <div className="fd-fieldwrap">
+            <FieldView s={s} drive={d} form={play ? play.F : formNow} play={play} playKey={play?.key} speed={speed} skipRef={skipRef} onDone={() => animDone.current?.()}
+              preview={!play && panelUp === 'pass' && s.pos === 0 ? Object.fromEntries(men.map(m => [m.id, m.route])) : null} target={target} celebrate={!!play?.celebrate}
+              onTapMan={panelUp === 'pass' ? id => { sfx('tap'); if (target === id) setMen(ms => ms.map(m => (m.id === id ? { ...m, route: nextRoute(m) } : m))); else setTarget(id) } : null} />
+          </div>
           <div className={`fd-result${R?.snapping ? ' is-snap' : ''}`} aria-live="polite">
             {!R ? <p className="fd-result-idle">{teamName(d.me)} ball. {qbName} is under center.</p>
               : R.snapping ? <p className="fd-result-idle">Snap... <small>tap the field to skip</small></p>
@@ -620,7 +653,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
                   </>
                 )}
           </div>
-          {!s.over && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy} qbName={qbName} />}
+          {!s.over && !play && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy || !!play} qbName={qbName} target={target} setTarget={setTarget} onPanel={setPanelUp} />}
         </div>
         <aside className={`fd-pbp${pbpOpen ? ' is-open' : ''}`}>
           <button className="fd-pbp-head" onClick={() => setPbpOpen(v => !v)} aria-expanded={pbpOpen}>

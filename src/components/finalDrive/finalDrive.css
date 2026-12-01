@@ -238,3 +238,18 @@
 .fd-final-run { font-family: var(--fd-lab); font-size: 19px; letter-spacing: .12em; color: var(--fd-acc); margin: -4px 0 10px; }
 .fd-final-run.is-over { color: var(--fd-r); }
 .fd-score.is-y { color: var(--fd-y); } .fd-score.is-r { color: var(--fd-r); }
+
+/* ── the field (FieldView): the whole width, all 22 on it ── */
+.fd-fieldwrap { position: relative; border: 1px solid var(--fd-rule); border-radius: 5px; overflow: hidden; background: #0f3b22; }
+.fd-canvas { display: block; width: 100%; height: clamp(360px, 54vh, 540px); touch-action: pan-y; cursor: pointer; }
+.fd--game .fd-play { grid-template-columns: minmax(0, 1fr) !important; }
+@media (min-width: 1000px) {
+  .fd--game .fd-main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; }
+  .fd--game .fd-main > .fd-sb { grid-column: 1; grid-row: 1; }
+  .fd--game .fd-main > .fd-sit { grid-column: 1; grid-row: 2; }
+  .fd--game .fd-main > .fd-fieldwrap { grid-column: 1; grid-row: 3; }
+  .fd--game .fd-main > .fd-result { grid-column: 2; grid-row: 1 / span 2; margin: 0 0 10px; }
+  .fd--game .fd-main > .fd-dock { grid-column: 2; grid-row: 3; }
+  .fd--game .fd-canvas { height: max(520px, calc(100vh - 180px)); }
+  .fd--game .fd-pbp-list { max-height: 40vh; }
+}
