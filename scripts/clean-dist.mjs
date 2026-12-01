@@ -1,5 +1,5 @@
-// The last step of npm run build and npm run build:app. A no-op unless the clean build is on
-// (scripts/clean-flag.mjs: the app-clean branch on Cloudflare Pages / Codemagic, or VITE_CLEAN=1). Then:
+// The last step of npm run build and npm run build:app. On for every build (scripts/clean-flag.mjs; VITE_CLEAN=0
+// turns it off). Then:
 //  - the built pages' own words lose the leagues' marks (the prerendered /bucket, /soccer, /baseball pages too)
 //  - the team logo files, the Salary Cap screenshots and Home's figures that wear team marks leave the bundle (scripts/strip-dist-app-art.mjs), since
 //    the clean build draws team tags and jerseys for them (lib/appArt.js) and never asks for one

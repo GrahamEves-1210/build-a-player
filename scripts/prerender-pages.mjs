@@ -14,9 +14,11 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs'
 import { execSync } from 'child_process'
 import { escAttr, ldScript } from './seo/head.mjs'
 import { isClean } from './clean-flag.mjs'
+import { cleanTerms } from '../src/lib/termMap.js'
 
-// the clean build (app-clean) has no league words, so no search pages (llms.txt, the FAQ, the wiki text)
-if (isClean()) { console.log('prerender-pages: off in the clean build'); process.exit(0) }
+// the clean build (every build since 11-30) keeps these pages: their HTML loses the leagues' marks and the teams'
+// nicknames in clean-dist.mjs (scripts/clean-html.mjs), and llms.txt goes through the same words here
+const clean = isClean()
 
 process.env.NODE_ENV = 'production'
 const { createServer } = await import('vite')
@@ -90,7 +92,7 @@ for (const [slug, title, desc, src, prio] of LEGAL) {
 const hasRatings = s => existsSync(`dist/${s}/ratings.html`)
 const wikiLinks = wiki.filter(w => w.slug !== 'main').map(w => `<li><a href="${w.path}">${esc(w.title.replace(/ - Build-A-Player Wiki$/, ''))}</a>: ${esc(w.description)}</li>`).join('\n          ')
 const faq = wiki.find(w => w.faq)?.faq ?? []
-const homeBody = `        <h1>Build-A-Player: Build a Player from Real NFL, NBA &amp; Soccer Stars</h1>
+const homeBody = `        <h1>Build-A-Player: Build a Player from Real Football, Basketball &amp; Soccer Stars</h1>
         <p>${esc(SITE_SUMMARY)}</p>
         <h2>How it works</h2>
         <ol>
@@ -164,7 +166,7 @@ ${ratingsHubs.map(s => `- [${s.charAt(0).toUpperCase() + s.slice(1)} ratings](${
 - [X (@Build_A_Player)](https://x.com/Build_A_Player)
 - [Discord](https://discord.gg/zdZBu2VjUD)
 `
-writeFileSync('dist/llms.txt', llms)
+writeFileSync('dist/llms.txt', clean ? llms.split('\n').map(l => cleanTerms(l)).join('\n') : llms)
 
 // ── sitemap.xml: these pages, upserted (seo-ratings.mjs added the ratings pages already) ──
 let sm = readFileSync('dist/sitemap.xml', 'utf8')

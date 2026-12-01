@@ -38,7 +38,7 @@ RATINGS_DATES.all = Object.values(RATINGS_DATES).sort().slice(-1)[0]
 RATINGS_DATES.st = lastChanged([d + 'soccer-strikers.js', d + 'soccer-legends.js'])
 
 export default defineConfig(({ mode }) => {
-// the clean build (scripts/clean-flag.mjs): off for main and app, on for app-clean / VITE_CLEAN=1 (shell or .env file)
+// the clean build (scripts/clean-flag.mjs): on for every build since 11-30; VITE_CLEAN=0 (shell or .env file) turns it off
 const CLEAN = isClean(loadEnv(mode, process.cwd(), ''))
 // each folder (the main checkout, every worktree: their node_modules are links to the same one) and each mode/flag
 // gets its own pre-bundle cache. One shared cache had the dev servers re-optimizing over each other forever

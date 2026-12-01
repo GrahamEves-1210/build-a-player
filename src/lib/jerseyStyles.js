@@ -12,7 +12,7 @@
 // number's colour and its outlines) and the same sewn number face (lib/artType.js). Only colours, stripes and the
 // number: no logos, no wordmarks. A plain SVG string, 200 × 200; drawn at 60px or under (the slot card's 40px) the
 // fine detail drops and the number grows, by a media query on the picture's own size.
-import { kitOf } from './jerseyArt.js'
+import { kitOf, chestOn, CHEST } from './jerseyArt.js'
 import { word } from './artType.js'
 
 const hex = c => {
@@ -331,8 +331,11 @@ function dieCut(kit, n, tank, u, V, only = '') {
       else if (V.ink) S.seams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${keyline}" stroke-width="2" opacity=".45"/>`))
     }
     // the number: the sewn twill, flat (bold: a hard drop under it)
+    // the city over the number (lib/jerseyArt.js chestOn), large only; the number steps down a little under it
+    const cutK = tank ? 'tank' : 'tee', wl = !small && kit.place ? CHEST[cutK][5] : 0
+    if (wl) out.push(chestOn(kit, cutK, { fill: o.fill, line: o.line }))
     if (n) {
-      const [cx, cy, nh, nw] = small ? S.small : S.num
+      const [cx, cy0, nh0, nw] = small ? S.small : S.num, cy = cy0 + wl, nh = wl ? nh0 * 0.94 : nh0
       out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: V.ink ? 0.22 : 0, id: u + (small ? 'ns' : 'nl') }))
     }
     if (tank) S.arms.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${small ? 8 : 5.5}"/>`))
