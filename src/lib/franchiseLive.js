@@ -16,7 +16,10 @@ const FRANCHISE_DEV = (() => {
     return localStorage.getItem('bap_franchise_dev') === '1'
   } catch { return /[?&]franchise=1\b/.test(location.search) }
 })()
-export const FRANCHISE_LIVE = true || FRANCHISE_DEV   // on (the owner, 2026-11-14)
+// (owner 12-01: no Franchise in the phone app, the website keeps it; read off Capacitor's own global so this file needs
+// no platform import)
+const IN_APP = typeof window !== 'undefined' && !!window.Capacitor?.isNativePlatform?.()
+export const FRANCHISE_LIVE = (true || FRANCHISE_DEV) && !IN_APP   // on (the owner, 2026-11-14)
 
 // What Home's card says about the franchise on this device, without loading the mode: the mode leaves this
 // small note every time it saves (components/franchise2/FranchiseMode.jsx leaveNote)
@@ -50,7 +53,7 @@ const NBA_FRANCHISE_DEV = (() => {
     return localStorage.getItem('bap_frnba_dev') !== '0'
   } catch { return true }
 })()
-export const NBA_FRANCHISE_LIVE = true || NBA_FRANCHISE_DEV   // live 2026-11-26 (Thanksgiving update)
+export const NBA_FRANCHISE_LIVE = (true || NBA_FRANCHISE_DEV) && !IN_APP   // live 2026-11-26 (Thanksgiving update); not in the app
 // Home's card note, the same shape as football's (components/franchise2/nba/NbaFranchise.jsx leaveNote)
 export const NBA_FRANCHISE_CARD_KEY = 'bap_frnba_card'
 export const nbaFranchiseCard = () => { try { const c = JSON.parse(localStorage.getItem(NBA_FRANCHISE_CARD_KEY)); return c && typeof c.line === 'string' && c.line ? c : null } catch { return null } }
