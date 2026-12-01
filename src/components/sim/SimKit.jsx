@@ -115,8 +115,19 @@ export function SimGrid({ rail = null, children, className = '' }) {
       // the website's corner video (about 400x225, bottom right over the rail's column, from 1440 wide: lib/ads.js)
       const corner = window.innerWidth >= 1440 && !document.documentElement.classList.contains('is-app') ? 240 : 0
       // (the room is the page scroller's own box, down to the website's ad rail and the corner video)
-      const box = (el.closest('.simp-page') ?? document.documentElement).getBoundingClientRect()
+      const scroller = el.closest('.simp-page') ?? document.documentElement
+      const box = scroller.getBoundingClientRect()
       const room = Math.min(box.bottom, window.innerHeight - railH - corner) - Math.max(0, box.top) - 14
+      // (owner 11-30: at the top of the page the rail sits lower than its sticky spot, and a tall one ran into the
+      // corner video until the page was scrolled. With the video up, the rail is held to the room under its own top
+      // at the page's start, and scrolls inside if it's longer)
+      if (corner) {
+        el.style.maxHeight = ''
+        const natTop = el.getBoundingClientRect().top - box.top + (scroller.scrollTop || 0)
+        const fitAtStart = Math.round(window.innerHeight - railH - corner - Math.max(0, box.top) - natTop - 14)
+        if (el.scrollHeight > fitAtStart && fitAtStart >= 320) { el.style.maxHeight = `${fitAtStart}px`; el.style.overflowY = 'auto' }
+        else { el.style.overflowY = '' }
+      } else { el.style.maxHeight = ''; el.style.overflowY = '' }
       const top = el.offsetHeight + 14 > room ? Math.round(room - el.offsetHeight) : 14
       el.style.setProperty('--rail-top', `${top}px`)
     }
