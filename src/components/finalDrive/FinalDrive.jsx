@@ -387,7 +387,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const lines = eventLines(ev, { qb: qbName, rb: R.drive.rb, rec: R.drive.rec, me: R.drive.me, opp: R.drive.opp })
     const ban = banner(ev)
     const graded = (await grading).filter(Boolean)
-    const wpAfter = winChance(s, R.q, 300, hashStr(`${R.drive.id}|wp|${snapNo}`))
+    const wpAfter = winChance(s, R.q, 600, hashStr(`${R.drive.id}|wp|${snapNo}`))
     setWp(wpAfter)
     const all = [...decs, ...graded]
     setDecs(all)
@@ -475,19 +475,20 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const d = run.drive
   // ── intro: the build and the spot ──
   if (view === 'intro') {
-    const m = run.q.raw
+    // what the build does to the snaps against a league-average QB (the engine's own multipliers): [label, change, more is good]
+    const Q = run.q
     const eff = [
-      ['Completions', m.acc * 0.075 + m.vi * 0.035 + m.pr * 0.025, true],
-      ['Sacks', -(m.pp * 0.36 + m.legs * 0.24 + m.pr * 0.12), false],
-      ['Picks', -(m.pr * 0.38 + m.acc * 0.22 + m.vi * 0.16), false],
-      ['Scrambles', m.legs * 0.5 + m.pm * 0.22, true],
-      ['Deep ball', m.arm * 0.11 + m.acc * 0.05, true],
+      ['Completions', Q.comp - 1, true],
+      ['Sacks', Q.sack - 1, false],
+      ['Picks', Q.int - 1, false],
+      ['Scrambles', Q.scr - 1, true],
+      ['Deep ball', Q.deep - 1, true],
     ]
     return (
       <div className="fd fd--intro">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>BACK</button>
-          <h1 className="fd-title">{run.mode === 'daily' ? `DRIVE NO. ${run.no}` : `SURVIVOR · GAME ${run.wins + 1}`}</h1>
+          <h1 className="fd-title fd-title--sm">{run.mode === 'daily' ? `DRIVE NO. ${run.no}` : `SURVIVOR · GAME ${run.wins + 1}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className="fd-qb">
@@ -501,8 +502,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
         <div className="fd-effects">
           {eff.map(([k, v, up]) => {
             const shown = Math.round(Math.abs(v) * 100)
-            const good = v >= 0
-            return <div key={k} className={`fd-eff ${shown < 2 ? 'is-flat' : good ? 'is-up' : 'is-down'}`}><span>{k}</span><b>{shown < 2 ? 'AVERAGE' : `${(up ? v >= 0 : v < 0) ? '+' : '−'}${shown}%`}</b></div>
+            const good = up ? v >= 0 : v <= 0
+            return <div key={k} className={`fd-eff ${shown < 2 ? 'is-flat' : good ? 'is-up' : 'is-down'}`}><span>{k}</span><b>{shown < 2 ? 'AVERAGE' : `${v >= 0 ? "+" : "−"}${shown}%`}</b></div>
           })}
         </div>
         <section className="fd-spot">
@@ -526,12 +527,13 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--end">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>MENU</button>
-          <h1 className="fd-title">{surv ? `SURVIVOR · GAME ${end.won ? run.wins : run.wins + 1}` : `DRIVE NO. ${run.no}`}</h1>
+          <h1 className="fd-title fd-title--sm">{surv ? `SURVIVOR · GAME ${end.won ? run.wins : run.wins + 1}` : `DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className={`fd-final is-${end.won ? 'win' : end.tie ? 'tie' : 'loss'}`}>
           <div className="fd-final-head">{end.won ? `${teamName(d.me).toUpperCase()} WINS IT` : end.tie ? 'IT ENDS IN A TIE' : `${teamName(d.me).toUpperCase()} FALLS SHORT`}</div>
           <div className="fd-final-score"><span>{d.me}</span><b>{end.final[0]}</b><i>–</i><b>{end.final[1]}</b><span>{d.opp}</span></div>
+          {surv && <div className={`fd-final-run${end.won ? '' : ' is-over'}`}>{end.won ? `${run.wins} IN A ROW · STILL ALIVE` : `RUN OVER · ${run.wins} ${run.wins === 1 ? 'WIN' : 'WINS'} · BEST ${store.surv.best}`}</div>}
           <div className="fd-strip" aria-label="Every call's grade">{end.decs.map((x, i) => <i key={i} className={`is-${markOf(x.cost)}`} title={x.chosenLabel}>{GLYPH[markOf(x.cost)]}</i>)}</div>
         </section>
         <section className="fd-scorecard">

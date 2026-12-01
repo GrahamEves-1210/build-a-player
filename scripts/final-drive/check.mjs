@@ -89,6 +89,23 @@ for (const [name, b] of [['poor', B(2)], ['avg', B(5.5)], ['elite', B(10)]]) {
   console.log('deep vs soft', name, (c / a * 100).toFixed(1) + '% comp', (i / a * 100).toFixed(1) + '% int')
 }
 
+// two-point tries (real: about 48%), by run and by pass, against the defense's own call
+{
+  const q = E.qbMods(null), out = {}
+  for (const call of ['rb_inside_strong', 'rb_tackle_strong', 'quick_strong', 'quick_middle', 'pa_short', 'qb_sneak']) {
+    let good = 0
+    for (let g = 0; g < 4000; g++) {
+      const r = E.rngOf(123000 + g), s = E.startState({ id: 't', myScore: 20, oppScore: 20, clock: 300, yl: 75, toMine: 3, toOpp: 3, round: 'R' })
+      s.phase = 'try'; s.scorer = 0; s.score[0] = 26
+      E.doTry(s, 'two', r, null)
+      E.snap(s, { call }, E.defensePolicy(s, r), r, q, null)
+      if (s.score[0] === 28) good++
+    }
+    out[call] = (good / 40).toFixed(0) + '%'
+  }
+  console.log('two-point tries:', JSON.stringify(out))
+}
+
 // ── 3. grading: speed, and the obvious calls come out on top
 const d0 = D.ALL.find(x => x.myScore < x.oppScore && x.clock < 130) ?? D.ALL[0]
 const s0 = E.startState(d0); const r0 = E.rngOf(5); G.setupSnap(s0, r0)

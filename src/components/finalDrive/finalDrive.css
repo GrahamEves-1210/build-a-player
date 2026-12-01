@@ -27,7 +27,7 @@
 /* the bar on top */
 .fd-top { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; gap: 8px; margin-bottom: 14px; }
 .fd-title { margin: 0; text-align: center; font-family: var(--fd-disp); font-weight: 400; font-size: 30px; letter-spacing: .02em; line-height: 1; }
-.fd-title--sm { font-size: 22px; }
+.fd-title--sm { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-topbtn { justify-self: start; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--fd-rule); background: rgba(255,255,255,.05); font-family: var(--fd-lab) !important; font-size: 16px; letter-spacing: .14em; }
 .fd-topbtn.is-warn { border-color: var(--fd-r); color: var(--fd-r); }
 .fd-topbtn--ghost { visibility: hidden; }
@@ -235,3 +235,5 @@
   .fd-surv { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .fd-field, .fd-ban, .fd-final, .fd-los, .fd-ball, .fd-chain { animation: none !important; transition: none !important; } }
+.fd-final-run { font-family: var(--fd-lab); font-size: 19px; letter-spacing: .12em; color: var(--fd-acc); margin: -4px 0 10px; }
+.fd-final-run.is-over { color: var(--fd-r); }

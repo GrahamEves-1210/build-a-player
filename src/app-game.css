@@ -5905,6 +5905,7 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-drive-field u { position: absolute; top: 0; bottom: 0; left: 58%; width: 2px; background: #4ea8ff; }
 .ag-drive-field s { position: absolute; top: 0; bottom: 0; left: 72%; width: 2px; background: #f2c94c; text-decoration: none; }
 .ag-drive-field i { position: absolute; top: 11px; left: calc(58% - 9px); width: 18px; height: 11px; border-radius: 50%; background: #9a5a2a; border: 1px solid #f2e6d8; }
+@media (min-width: 700px) { .ag-drive { left: auto; width: min(50%, 320px); } }
 
 /* the art: the built players standing on the card's floor and running off it */
 .ag-art { position: absolute; z-index: 1; display: block; height: 118%; width: auto; max-width: none; bottom: -6%; pointer-events: none; }

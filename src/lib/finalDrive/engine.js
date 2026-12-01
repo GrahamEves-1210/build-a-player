@@ -209,11 +209,13 @@ function rollRun(cls, s, def, q, r, oob, side) {
   const [tfl, shift] = DEF_TILT.run[def]
   if (r() < tfl) y = -Math.round(between(r, 1, 4))
   else y += shift
+  // at the goal line the box is stacked and there's no room to run into
+  if (s.yl <= 5 && cls !== 'sneak') y -= 1.3
   if (side === 'strong' && def !== 'load' && cls !== 'outside') y += 0.25
   if (side === 'weak' && def === 'load') y += 0.6
   if (cls === 'qb') y = y * q.qbRun + (q === AVG_QB ? 0 : 0.6 * q.raw.legs)
   if (cls === 'sneak') {
-    const conv = clip((T.conv ?? 0.8) + q.sneak - (def === 'load' ? 0.06 : 0), 0.5, 0.95)
+    const conv = clip((T.conv ?? 0.8) + q.sneak - (def === 'load' ? 0.06 : 0) - 0.12 * (Math.min(s.ytg, s.yl) - 1), 0.35, 0.95)
     y = r() < conv ? Math.max(Math.ceil(Math.min(s.ytg, 2)), Math.round(fromQ(T.y, 0.55 + 0.45 * r()))) : Math.round(between(r, -1, 0.9))
   }
   y = Math.round(y)
@@ -257,7 +259,7 @@ function rollPass(cls, loc, s, def, q, r, oob, opt = {}) {
   // window, and one that's caught there is a touchdown
   const AIR = { screen: -1, quick: 6, mid: 14, deep: 26 }
   const ez = cls !== 'screen' && AIR[cls] >= s.yl
-  if (ez) comp *= AIR[cls] > s.yl + 10 ? 0.55 : 0.8
+  if (ez) comp *= AIR[cls] > s.yl + 10 ? 0.55 : s.yl <= 3 ? 0.72 : 0.8
   else if (s.yl <= 20) comp *= 0.93
   comp = clip(comp, 0.05, cls === 'screen' ? 0.93 : 0.9)
   const intP = clip(T.int * q.int * DEF_TILT.int[def] * (opt.int ?? 1), 0.002, 0.2)
@@ -297,17 +299,20 @@ export function rollPlay(callId, s, def, q, r, oob = false, route = null) {
   if (c.fam === 'pass') {
     return { ...rollPass(route?.cls ?? c.cls, route?.loc ?? c.loc, s, def, q, r, oob, { pa: !!(route ? route.pa : c.pa), roll: !!(route ? route.roll : c.roll) }), call: callId }
   }
-  // trick plays: big swings both ways
-  if (callId === 'trick_flea') return { ...rollPass('deep', r() < 0.5 ? 'left' : 'right', s, def, q, r, false, { comp: def === 'soft' ? -0.04 : 0.12, sack: 1.6, int: 1.2 }), call: callId, dur: between(r, 7, 9) }
-  if (callId === 'trick_pass') return { ...rollPass('deep', 'side', s, def, AVG_QB, r, false, { comp: -0.06, sack: 0.6, int: 1.5 }), call: callId, trick: true }
+  // trick plays: big swings both ways, and a defense that has already seen one is waiting for the next
+  const seen = (s.mem?.trick ?? 0) > 1 && s.pos === 0   // (counted at the snap, this one included)
+  if (seen) def = callId === 'trick_reverse' || callId === 'trick_direct' ? 'load' : 'soft'
+  if (callId === 'trick_flea') return { ...rollPass('deep', r() < 0.5 ? 'left' : 'right', s, def, q, r, false, { comp: def === 'soft' ? -0.08 : 0.06, sack: 1.8, int: 1.3 }), call: callId, dur: between(r, 7, 9) }
+  if (callId === 'trick_pass') return { ...rollPass('deep', 'side', s, def, AVG_QB, r, false, { comp: -0.12, sack: 0.6, int: 1.8 }), call: callId, trick: true }
   if (callId === 'trick_reverse') {
     const u = r()
-    const y = u < 0.22 ? -Math.round(between(r, 2, 8)) : u < 0.8 ? Math.round(between(r, 0, 9)) : Math.round(between(r, 10, 35))
+    const y = u < 0.3 ? -Math.round(between(r, 2, 9)) : u < 0.88 ? Math.round(between(r, 0, 8)) : Math.round(between(r, 10, 35))
     return { kind: 'run', y: def === 'soft' ? y + 2 : def === 'blitz' ? y - 1 : y, oob: r() < 0.3, fum: r() < 0.025, dur: between(r, 5, 8), cls: 'outside', call: callId, trick: true }
   }
   // direct snap: an inside run the box doesn't see coming
   const res = rollRun('inside', s, def === 'load' ? 'soft' : def, q, r, oob, null)
-  return { ...res, call: callId, trick: true }
+  if (r() < 0.12) res.y = -Math.round(between(r, 1, 4))   // (a direct snap that goes nowhere)
+  return { ...res, fum: res.fum || r() < 0.015, call: callId, trick: true }
 }
 
 // ── clock and the time between snaps ─────────────────────────────────────────────────────────────────────────
@@ -408,7 +413,7 @@ export function snap(s, act, def, r, qOff, ev = null) {
   }
   if (act.call === 'fg') return fieldGoal(s, t0, r, ev)
   if (act.call === 'punt') return punt(s, t0, r, ev)
-  if (off === 0) { const c = CALL[act.call]; if (c) { s.mem.n++; if (c.fam === 'run' || (c.fam === 'trick' && act.call !== 'trick_flea' && act.call !== 'trick_pass')) s.mem.run++; else s.mem.pass++ } }
+  if (off === 0) { const c = CALL[act.call]; if (c?.fam === 'trick') s.mem.trick = (s.mem.trick || 0) + 1; if (c) { s.mem.n++; if (c.fam === 'run' || (c.fam === 'trick' && act.call !== 'trick_flea' && act.call !== 'trick_pass')) s.mem.run++; else s.mem.pass++ } }
   const p = rollPlay(act.call, s, def, qOff, r, !!act.oob, act.route || null)
   s.t = Math.max(0, s.t - (p.dur ?? 5))
   const info = { ...p, team: off, def, to: act.to || null }
