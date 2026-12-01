@@ -356,7 +356,7 @@ function HWTracker({ build, isRB = false, isWR = false, isTE = false, isBucket =
     wt = bodyPhys ? bodyPhys.weight : null
   }
   return (
-    <div className="hw-tracker hw-tracker-pills">
+    <div className={`hw-tracker hw-tracker-pills${isBucket ? ' is-bucket' : ''}`}>
       <div className="hw-stat">
         <span className="hw-label">HT</span>
         <span className={`hw-value${!ht ? ' hw-empty' : ''}`}>{ht ?? '--'}</span>
