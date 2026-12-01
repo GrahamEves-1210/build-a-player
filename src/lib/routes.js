@@ -20,6 +20,7 @@ export const sportOfPath = p => (/^\/bucket(\/|$)/.test(p) ? 'bucket' : /^\/socc
 const SLUG = {
   splash: 'home', leaderboard: 'home', profile: 'profile',   // (Home, Daily, Shop and Ranks are all /home: owner 11-27)
   game: 'build', sim: 'simulate', salarycap: 'salary-cap', 'soon-salary': 'salary-cap', 'depth-chart': 'depth-chart',
+  'final-drive': 'final-drive', 'drive-build': 'final-drive/spin',
   squad: 'squad', 'squad-build': 'squad/spin',
   career: 'career', 'career-intro': 'career', 'career-build': 'career/spin',   // (the save slots are /career too: owner 11-27)
   franchise: 'franchise', 'franchise-build': 'franchise/spin', nbafranchise: 'franchise', 'nbafranchise-build': 'franchise/spin',
@@ -82,7 +83,7 @@ const at = (() => {
   // (a dock screen opens only where the dock is: the classic look has none, so /daily there is Home)
   return { sport: null, page: null, screen: (IS_APP || APP_LOOK) ? r.screen : null, live: 0 }
 })()
-const APP_PUSH = new Set(['sim', 'leaderboard', 'depth-chart', 'wiki', 'salarycap', 'profile'])
+const APP_PUSH = new Set(['sim', 'leaderboard', 'depth-chart', 'final-drive', 'wiki', 'salarycap', 'profile'])
 let replaceNext = false
 let popped = false, first = true, timer = 0, lastAdPath = null
 

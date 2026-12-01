@@ -40,7 +40,7 @@ export const HOME_UNITS = DOCK_UNITS
 // The pruned pages (owner 11-30: their smallest units cut for less clutter). Salary Cap and Depth Chart run the bottom
 // rail alone; the season sims keep the corner video and the bottom rail (no left rail, no in-page unit)
 export const RAIL_ONLY = [OOP('bottom_rail')]
-export const RAIL_ONLY_PATH = /\/(salary(-cap)?|depth-chart)(\/|$)/
+export const RAIL_ONLY_PATH = /\/(salary(-cap)?|depth-chart|final-drive(?!\/spin))(\/|$)/
 export const SIM_PATH = /\/simulate(\/|$)/
 const railOnlyNow = () => { try { return RAIL_ONLY_PATH.test(window.location.pathname) || SIM_PATH.test(window.location.pathname) } catch { return false } }
 

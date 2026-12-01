@@ -17,6 +17,7 @@ const PrivacyPage    = lazy(() => import('./components/PrivacyPage'))
 const TermsPage      = lazy(() => import('./components/TermsPage'))
 const SharedBuildPage= lazy(() => import('./components/SharedBuildPage'))
 const DepthChart     = lazy(() => import('./components/DepthChart'))
+const FinalDrive     = lazy(() => import('./components/finalDrive/FinalDrive'))
 const ProfilePage    = lazy(() => import('./components/ProfilePage'))
 const LeaderboardPage= lazy(() => import('./components/LeaderboardPage'))
 const AppLeaderboards = lazy(() => import('./components/app/AppLeaderboards'))
@@ -159,7 +160,7 @@ const SEASON_PENDING = 'bap_season_pending'
 // A season in progress kept on the device (lib/seasonLive.js): the saved build's own season picks back up after a
 // reload, on CONTINUE. One that isn't the saved build's any more was left behind: played, as a reload always made it
 // the build page each kind of saved build is made on (bap_progress tk)
-const BUILD_PAGE_OF = { squad: 'squad-build', career: 'career-build', franchise: 'franchise-build' }
+const BUILD_PAGE_OF = { squad: 'squad-build', career: 'career-build', franchise: 'franchise-build', drive: 'drive-build' }
 // What the address and the device say as the game opens: read when the page loads, and again whenever a sport switch
 // mounts this game afresh (lib/sportSwitch.js rootGen), as the reload it replaced would have
 let _sharedData, _want, _isPrivacy, _isTerms, _isProfile, _isAbout, _isDepthChart, _isWiki, _openAt, _resumeOk, _goHome, _saved, _live, _resumeAt
@@ -187,10 +188,11 @@ function readBoot() {
   _openAt = !_sharedData && ['leaderboard', 'auction', 'career-intro', 'squad'].includes(_want) ? _want
     : !_sharedData && _want === 'career' && APP_LOOK ? 'career'
     : !_sharedData && _want === 'cfb' && CFB_LIVE ? 'cfb'
-    : !_sharedData && _want === 'franchise' && FRANCHISE_LIVE ? 'franchise' : null
+    : !_sharedData && _want === 'franchise' && FRANCHISE_LIVE ? 'franchise'
+    : !_sharedData && _want === 'final-drive' ? 'final-drive' : null
   // the build the tab was on comes back on the bare address or its own (/build, /career/spin…); any other address opens
   // what it names, or Home
-  _resumeOk = atRoot('nfl') || ['game', 'squad-build', 'career-build', 'franchise-build'].includes(_want)
+  _resumeOk = atRoot('nfl') || ['game', 'squad-build', 'career-build', 'franchise-build', 'drive-build'].includes(_want)
 
   // App: switching sport from Home lands on Home (the build in progress waits for PLAY)
   _goHome = (() => { try { const v = sessionStorage.getItem('bap_go_home') === '1'; sessionStorage.removeItem('bap_go_home'); return v } catch { return false } })()
@@ -410,7 +412,7 @@ export default function App() {
     if (!IS_APP && !APP_LOOK) return
     window.__bapPage = { page, sport: 'nfl' }
     window.dispatchEvent(new CustomEvent('bap:page', { detail: window.__bapPage }))
-    if (['game', 'sim', 'squad', 'squad-build', 'career', 'career-build', 'franchise', 'franchise-build'].includes(page)) lastPlayRef.current = page
+    if (['game', 'sim', 'squad', 'squad-build', 'career', 'career-build', 'franchise', 'franchise-build', 'final-drive', 'drive-build'].includes(page)) lastPlayRef.current = page
   }, [page])
   const startDailyRef = useRef(null)
   const openSquadRef = useRef(null)
@@ -428,12 +430,13 @@ export default function App() {
       const to = e.detail
       if (to === 'home') setPage('splash')   // keeps the build in progress — PLAY resumes it
       else if (to === 'play') {
-        if (page === 'game' || page === 'sim' || page === 'salarycap' || page === 'squad' || page === 'squad-build' || page === 'career' || page === 'career-build' || page === 'cfb' || page === 'franchise' || page === 'franchise-build') return
+        if (page === 'game' || page === 'sim' || page === 'salarycap' || page === 'squad' || page === 'squad-build' || page === 'career' || page === 'career-build' || page === 'cfb' || page === 'final-drive' || page === 'franchise' || page === 'franchise-build' || page === 'drive-build') return
         const last = lastPlayRef.current
         if (last === 'squad' && squadRef.current) setPage('squad')
         else if (last === 'squad-build' && gameMode) setPage('squad-build')
         else if (last === 'career' && careerRef.current) setPage('career')
         else if (last === 'career-build' && gameMode) setPage('career-build')
+        else if (last === 'final-drive' || last === 'drive-build') setPage(last === 'drive-build' && gameMode && tkRef.current === 'drive' ? 'drive-build' : 'final-drive')
         else if (FRANCHISE_LIVE && (last === 'franchise' || last === 'franchise-build' || tkRef.current === 'franchise')) setPage(last === 'franchise-build' && gameMode ? 'franchise-build' : 'franchise')   // (a Franchise build left half done: back to the front office, which picks it up)
         else if (gameMode === 'salarycap') setPage('salarycap')   // back to the board, as basketball's does
         else if (gameMode) setPage(simResult ? 'sim' : 'game')
@@ -446,6 +449,7 @@ export default function App() {
       else if (to === 'squad') openSquadRef.current?.()
       else if (to === 'career') openCareerRef.current?.()
       else if (to === 'depth-chart') setPage('depth-chart')
+      else if (to === 'final-drive') setPage('final-drive')
       else if (to === 'salarycap') handleStart('salarycap', 'qb')
       // signed out: the dock shows sign-in itself, since only some pages render AuthModal
       else if (to === 'profile') { if (user) setPage('profile'); else window.dispatchEvent(new CustomEvent('bap:auth')) }
@@ -467,6 +471,7 @@ export default function App() {
   if (page === 'squad-build') tkRef.current = 'squad'
   else if (page === 'career-build') tkRef.current = 'career'
   else if (page === 'franchise-build') tkRef.current = 'franchise'
+  else if (page === 'drive-build') tkRef.current = 'drive'
   else if (page === 'game') tkRef.current = null
   // (only a build this page has had: opening /wiki or a profile, which never load the save, leaves it alone)
   const progressOwned = useRef(!!_saved)
@@ -476,10 +481,10 @@ export default function App() {
   useEffect(() => {
     if (!gameMode || gameMode === 'salarycap') { if (progressOwned.current) { try { localStorage.removeItem('bap_progress') } catch {} }; return }
     const tk = tkRef.current
-    try { localStorage.setItem('bap_progress', JSON.stringify({ gameMode, position, build, daily: dailyRun, tk, sandbox: sandboxTainted.current || isCustomMode, starters: startersPick && isCustomMode, ...(tk === 'career' ? { cn: careerNew.current } : tk === 'franchise' && frJob.current ? { job: frJob.current } : null) })) } catch {}
+    try { localStorage.setItem('bap_progress', JSON.stringify({ gameMode, position, build, daily: dailyRun, tk, sandbox: sandboxTainted.current || isCustomMode, starters: startersPick && isCustomMode, ...(tk === 'career' ? { cn: careerNew.current } : tk === 'franchise' && frJob.current ? { job: frJob.current } : tk === 'drive' && fdJob.current ? { job: fdJob.current } : null) })) } catch {}
   }, [build, gameMode, position, dailyRun, page, isCustomMode, startersPick])
   // this tab is on a build page (a reload comes back to it: lib/buildSave.js)
-  useEffect(() => { if (page !== 'cfb') markBuildPage('nfl', page === 'career' ? 'career' : gameMode && gameMode !== 'salarycap' && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build') ? page : null) }, [page, gameMode])   // (the Career hub too: a reload there opens the career he was playing)   // (College Football marks its own)
+  useEffect(() => { if (page !== 'cfb') markBuildPage('nfl', page === 'career' ? 'career' : gameMode && gameMode !== 'salarycap' && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build') ? page : null) }, [page, gameMode])   // (the Career hub too: a reload there opens the career he was playing)   // (College Football marks its own)
 
   useEffect(() => {
     try {
@@ -698,13 +703,13 @@ export default function App() {
   // App: Spin and Build are two sides of one card — swipe to flip, and the
   // last pick flips it to Build (drag-and-drop included)
   // Phones (app and website): the player is the screen and the spin drops down over it
-  const drop = useDropMode((IS_APP || APP_LOOK) && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build'))
+  const drop = useDropMode((IS_APP || APP_LOOK) && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'))
   const [dropOpen, setDropOpen] = useDropSheet(drop, build, activeTypes, spinResetKey)
-  const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build'), mobileView, setMobileView)
+  const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'), mobileView, setMobileView)
   const buildComplete = activeTypes.length > 0 && activeTypes.every(t => build[t])
-  useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
   // Website: the build-complete hit (the app's BuildComplete screen plays its own)
-  useEffect(() => { if (!IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build')) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── SQUAD BUILDER (app): one squad per account; its players are built on the build page ──
   // (the account's squad from the cloud comes in a moment later: lib/squadCloud.js)
@@ -828,6 +833,29 @@ export default function App() {
   }, [position, build, activeTypes, isCustomMode])
   // back to the setup without finishing: the build stays on the page for the same spot
   const franchiseBack = useCallback(() => { setPage('franchise'); window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
+
+  // ── FINAL DRIVE (components/finalDrive): the QB for a drive is built here, on the normal QB build page, and handed
+  // back to the mode (fdBuilt), the way Franchise's players are.  job: { mode: 'daily' | 'survivor', wins, played }
+  const fdJob = useRef((_saved?.tk === 'drive' && _saved.job) || null)
+  const [fdBuilt, setFdBuilt] = useState(null)
+  const openFinalDrive = useCallback(() => { setPage('final-drive'); window.scrollTo({ top: 0, behavior: 'instant' }); track('mode_selected', { position: 'qb', gameMode: 'final-drive' }) }, [])
+  const startDriveBuild = useCallback(job => {
+    // (a real QB build: no Sandbox ratings, as on the Daily)
+    try { localStorage.setItem('bap_custom_mode', '0') } catch {}
+    setIsCustomMode(false)
+    handleStart('classic', 'qb')
+    fdJob.current = job
+    sandboxTainted.current = false
+    setPage('drive-build')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [handleStart])
+  const driveBuilt = useCallback(() => {
+    setFdBuilt({ job: fdJob.current ?? { mode: 'daily' }, build, types: activeTypes })
+    fdJob.current = null; setGameMode(null); setBuild({}); setSavedSpinResult(null); setPage('final-drive')
+    try { localStorage.removeItem('bap_progress') } catch {}   // the QB is the drive's now
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [build, activeTypes])
+  const driveBack = useCallback(() => { setPage('final-drive'); window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
 
 
   const startDaily = useCallback(() => {
@@ -1029,6 +1057,7 @@ export default function App() {
       : want === 'squad-build' ? built && tkRef.current === 'squad'
       : want === 'career-build' ? built && tkRef.current === 'career'
       : want === 'franchise-build' ? built && tkRef.current === 'franchise'
+      : want === 'drive-build' ? built && tkRef.current === 'drive'
       : want === 'career' ? !!careerRef.current && (IS_APP || APP_LOOK)
       : want === 'cfb' ? CFB_LIVE
       : want === 'franchise' ? FRANCHISE_LIVE
@@ -1405,7 +1434,7 @@ export default function App() {
   const gameIsPlay = page === 'game' || (KEEP_GAME_ON.has(page) && lastPlayRef.current === 'game')
   const filledCount = activeTypes.filter(t => build[t]).length
   const currentAttrMap = isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : ATTR
-  const completeOvr = IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build')
+  const completeOvr = IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')
     ? (isK ? calcOVRK(build) : isOL ? calcOVROL(build) : isDL ? calcOVRDL(build) : isLB ? calcOVRLB(build) : isDB ? calcOVRDB(build) : isTE ? calcOVRTE(build) : isWR ? calcOVRWR(build) : isRB ? calcOVRRB(build) : calcOVR(build))
     : 0
   // the build's name (the one the season screen shows), not a tier
@@ -1420,10 +1449,10 @@ export default function App() {
   const nextSeedSpin = useCallback(() => 1 + Math.max(-1, ...Object.values(seedBuildRef.current || {}).filter(Boolean).map(c => (Number.isInteger(c.spin?.i) ? c.spin.i : -1))), [])
   // Sandbox is only for the plain Current and All-Time modes
   // (Career and Squad Builder builds too, once that mode's Sandbox is unlocked: the switch asks)
-  const sandboxOk = (gameMode === 'classic' || gameMode === 'all-time') && !dailyRun && page !== 'versus-game'   // (a Franchise build too, once its Sandbox is unlocked: sandbox-franchise)
+  const sandboxOk = (gameMode === 'classic' || gameMode === 'all-time') && !dailyRun && page !== 'versus-game' && page !== 'drive-build'   // (a Franchise build too, once its Sandbox is unlocked: sandbox-franchise)
   setSandboxGate(sandboxItemFor(page))
   // Starters Only needs Sandbox on, on a plain build: so it also means the save guard is blocking this build
-  const startersOk = sandboxOk && page !== 'career-build' && page !== 'squad-build' && page !== 'franchise-build'
+  const startersOk = sandboxOk && page !== 'career-build' && page !== 'squad-build' && page !== 'franchise-build' && page !== 'drive-build'
   const startersOn = startersPick && isCustomMode && startersOk
   useEffect(() => { if (startersPick && !startersOn) setStartersPick(false) }, [startersPick, startersOn])
   // switching it needs a build that hasn't started: flipping it can't throw away a spin
@@ -1480,7 +1509,7 @@ export default function App() {
   }
 
   // Home's CONTINUE card: which build it is (a Career or Franchise build is that mode's, not a plain Current one)
-  const resumeKind = tkRef.current === 'career' ? 'Career' : tkRef.current === 'franchise' ? 'Franchise' : tkRef.current === 'squad' ? 'Squad' : dailyRun ? 'Daily' : gameMode === 'all-time' ? 'All-Time' : gameMode === 'classic' ? 'Current' : gameMode
+  const resumeKind = tkRef.current === 'career' ? 'Career' : tkRef.current === 'franchise' ? 'Franchise' : tkRef.current === 'drive' ? 'Final Drive' : tkRef.current === 'squad' ? 'Squad' : dailyRun ? 'Daily' : gameMode === 'all-time' ? 'All-Time' : gameMode === 'classic' ? 'Current' : gameMode
 
   const renderGame = parked => (
     <>
@@ -1492,6 +1521,8 @@ export default function App() {
       {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER · {String(position).toUpperCase()} · PLAYER {squad.slots.length - squadLeft + 1} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
       {/* Franchise: which of the new franchise's players this is, and the way back to its setup */}
       {page === 'franchise-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>FRANCHISE · {String(position).toUpperCase()}{frJob.current?.id === 'prospect' ? ' · DRAFT PROSPECT' : frJob.current?.of ? ` · PLAYER ${frJob.current.n} OF ${frJob.current.of}` : ''}</small></span><span className="cp-hud-dots">{Array.from({ length: frJob.current?.id === 'prospect' ? 0 : frJob.current?.of ?? 0 }, (_, i) => <i key={i} className={i < (frJob.current?.n ?? 1) - 1 ? 'is-in' : ''} />)}</span><button className="fr-hud-back" onClick={franchiseBack}>BACK</button></div>}
+      {/* Final Drive: the QB this drive is built for, and the way back to the mode */}
+      {page === 'drive-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>FINAL DRIVE · {fdJob.current?.mode === 'survivor' ? `SURVIVOR · GAME ${(fdJob.current?.wins ?? 0) + 1}` : 'DAILY'} · BUILD THE QB</small></span><button className="fr-hud-back" onClick={driveBack}>BACK</button></div>}
       {dailyLive && page === 'game' && <div className="cp-hud dc-hud" role="status"><span><small>DAILY CHALLENGE · {String(dailyRun.pos).toUpperCase()} · ONE RUN</small></span><LiveLeaveButton /></div>}
       {IS_APP && !drop && (
         <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={currentAttrMap} onFlip={flip}
@@ -1563,8 +1594,8 @@ export default function App() {
         <div className="right-panel-wrap">
           <ReportCard
             build={build}
-            onSimulate={page === 'versus-game' ? handleFaceoff : page === 'squad-build' ? squadNext : page === 'franchise-build' ? franchiseBuilt : page === 'career-build' ? enterDraft : handleSimulate}
-            simLabel={page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (collegeStartFor(careerNew.current, position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
+            onSimulate={page === 'versus-game' ? handleFaceoff : page === 'squad-build' ? squadNext : page === 'franchise-build' ? franchiseBuilt : page === 'drive-build' ? driveBuilt : page === 'career-build' ? enterDraft : handleSimulate}
+            simLabel={page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (collegeStartFor(careerNew.current, position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
             onReset={dailyLocked || page === 'versus-game' ? undefined : handleReset}
             types={activeTypes}
             hasResult={page === 'versus-game' ? false : !!simResult}
@@ -1656,7 +1687,7 @@ export default function App() {
         />
       )}
 
-      {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build') && <BuildComplete complete={buildComplete} ovr={completeOvr} name={completeName} build={build} types={activeTypes} attrMap={currentAttrMap} />}
+      {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build') && <BuildComplete complete={buildComplete} ovr={completeOvr} name={completeName} build={build} types={activeTypes} attrMap={currentAttrMap} />}
 
       {!parked && showTeamPicker && (
         <TeamPickerModal onSelect={handleTeamPicked} isPlus={isCustomMode} build={build} />
@@ -1781,10 +1812,10 @@ export default function App() {
         <link rel="canonical" href="https://build-a-player.com/" />
       </Helmet>
       {IS_APP ? (
-        <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')} onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
+        <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')} onFinalDrive={openFinalDrive} onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
           onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()} · ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null} />
       ) : APP_LOOK ? (
-        <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')}
+        <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')} onFinalDrive={openFinalDrive}
           onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
           onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()} · ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
           footer={IS_APP ? null : <><SiteFeatures sport="nfl" /><SiteFooter sport="nfl" home onWiki={openWiki} /></>} />
@@ -1848,6 +1879,15 @@ export default function App() {
       <Suspense fallback={null}>
         <AppSquad sport="nfl" squad={squad} setSquad={putSquad} user={user} onBuild={buildSquad} onExit={() => setPage('splash')}
           renderPicker={(onPick, b) => <TeamPickerModal onSelect={onPick} isPlus={!!squad?.sandbox} build={b} anyTeam eyebrow="Squad Builder" />} />
+      </Suspense>
+    )
+  }
+
+  if (page === 'final-drive') {
+    return withGame(
+      <Suspense fallback={<div className="ag-screen ag-screen--wait" />}>
+        <FinalDrive user={user} built={fdBuilt} onBuiltTaken={() => setFdBuilt(null)} onBuild={startDriveBuild}
+          onHome={() => { setPage('splash'); window.scrollTo({ top: 0, behavior: 'instant' }) }} />
       </Suspense>
     )
   }
