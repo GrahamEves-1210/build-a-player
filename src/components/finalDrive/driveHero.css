@@ -57,3 +57,7 @@
 .fd--menu .fd-title { font-size: 27px; white-space: nowrap; }
 .fd-sb-badge { width: 30px; height: 30px; object-fit: contain; flex: none; }
 .fdh-badge { object-fit: contain; background: none !important; }
+/* (the number in words: "48% MORE", "AVERAGE": a wider last column, the label column fits SACKS TAKEN / INTERCEPTIONS) */
+.fdh-bar { grid-template-columns: 124px 1fr 96px; }
+.fdh-bar b { white-space: nowrap; font-size: 15px; }
+@media (max-width: 420px) { .fdh-bar { grid-template-columns: 108px 1fr 84px; gap: 8px; } .fdh-bar-l { font-size: 13px; } .fdh-bar b { font-size: 13px; } }
