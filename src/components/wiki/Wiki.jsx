@@ -4,6 +4,7 @@ import './wiki.css'
 import { PAGES, SEARCH_INDEX, POOLS, useLazyPools } from './WikiPages'
 import { RATINGS_AS_OF, fmtDate } from '../RatingsTable'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
+import SiteFooter from '../SiteFooter'
 
 // The Build-A-Player Wiki: its own page, with its own header, search, page
 // tabs and sidebar, and none of the game's chrome. Pages live at /wiki and
@@ -141,6 +142,8 @@ export default function Wiki({ onExit }) {
           </article>
         </div>
       </div>
+      {/* the site's footer under the wiki, as on every other page (nothing in the app) */}
+      <SiteFooter sport="nfl" />
     </div>
   )
 }

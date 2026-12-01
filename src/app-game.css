@@ -2768,7 +2768,7 @@ html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal
 /* 3. A page that ends with the site footer (the season pages, the build screen) and is not an app-look screen, which
       pads for the rail itself: the footer brings the rail's room. The wiki scrolls itself: the same at its end */
 html:not(.is-app) .splash-site-footer:not(.ag-home *, .ag-screen *) { border-bottom: var(--web-rail, 0px) solid transparent; }
-html:not(.is-app) .wk-foot { padding-bottom: var(--web-rail, 0px); }
+html:not(.is-app) .wk-foot { padding-bottom: 0; }   /* (the site footer under the wiki brings the rail's room now) */
 /* 4. The tutorial (its layers are in the list above: the spotlight's dim is a shadow drawn across the whole window,
       and the cut-out keeps it off the ad): its first card is centred in the room above the rail */
 html:not(.is-app) .tut-bubble--center { top: calc(50% - var(--web-rail, 0px) / 2); max-height: calc(100dvh - var(--web-rail, 0px) - 16px); overflow-y: auto; }
@@ -4163,37 +4163,6 @@ html.app-look:not(.is-app) #ramp-cntr1-sim { min-height: 0 !important; }
 /* profile: the home screen's sport switch, as wide as the cards under it */
 .ag-sport.prf-sport { margin: 0 0 14px; }
 
-/* website footer, condensed: tighter spacing; on a phone the three link columns share one
-   row and the X / Discord buttons sit side by side */
-/* no room for the rail here: the screen already clears the dock (--app-bottom) and stops above the rail (--web-rail) */
-html.app-look .splash-site-footer { padding-top: 22px; padding-bottom: 12px; }
-html.app-look .splash-site-footer-cols { gap: 20px; }
-/* calm colours: grey copy, soft-white links, the sport's accent only on the headings */
-html.app-look .splash-site-footer-blurb { color: rgba(255,255,255,.45) !important; }
-html.app-look .splash-site-footer-head { color: var(--ag-a1) !important; opacity: .85; }
-html.app-look .splash-site-footer-link { color: rgba(255,255,255,.72) !important; }
-@media (hover: hover) { html.app-look .splash-site-footer-link:hover { color: #fff !important; } }
-html.app-look .splash-site-footer-bottom, html.app-look .splash-site-footer-legal { color: rgba(255,255,255,.4) !important; }
-html.app-look .splash-site-footer-brand { gap: 4px; }
-html.app-look .splash-site-footer-col { gap: 7px; }
-/* Connect: Email, X, Discord as text links, one under the other like the other columns */
-.splash-site-footer-social { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 0; }
-html.app-look .splash-site-footer-social { gap: 7px; }
-.splash-site-footer-link--icon { display: inline-flex; align-items: center; gap: 7px; }
-.splash-site-footer-link--icon svg { flex: none; opacity: .85; }
-html.app-look .splash-site-footer-social-btn { width: 36px; height: 36px; }
-html.app-look .splash-site-footer-bottom { margin-top: 18px; padding-top: 14px; gap: 8px; }
-html.app-look .splash-site-footer-legal { line-height: 1.45; }
-html.app-look .splash-site-footer-playwire img { width: 140px; }
-@media (max-width: 768px) {
-  html.app-look .splash-site-footer { padding-left: 16px; padding-right: 16px; }
-  html.app-look .splash-site-footer-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; column-gap: 12px; }
-  html.app-look .splash-site-footer-blurb { max-width: none; font-size: 12px; line-height: 1.4; }
-  html.app-look .splash-site-footer-link { font-size: 13px; }
-  html.app-look .splash-site-footer-head { font-size: 10px; }
-  html.app-look .splash-site-footer-social-btn { width: 32px; height: 32px; border-radius: 9px; }
-  html.app-look .splash-site-footer-social-btn svg { width: 16px; height: 16px; }
-}
 /* the in-page ads sit centred: the old -20px bleed assumed the classic page's padding (here it
    pushed the ad left), and Ramp's wrapper and iframe line up left unless told otherwise */
 html.app-look :is(#ramp-cntr1-sim, #ramp-cntr1-season, #ramp-season-prod, #ramp-cntr1-final-stats) {
@@ -6738,7 +6707,6 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 /* the footers */
 [data-sport="soccer"] .build-footer-section { background: radial-gradient(ellipse 90% 280px at 50% 0%, rgba(242,242,238,.05) 0%, transparent 65%), #08090b; }
 [data-sport="soccer"] .splash-site-footer { background: #08090b; border-top-color: rgba(242,242,238,.1); }
-[data-sport="soccer"] .splash-site-footer-bottom { border-top-color: rgba(242,242,238,.08); }
 
 /* the old website's splash and its way across (Settings → Classic look) */
 [data-sport="soccer"] .splash-screen { background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(242,242,238,.07) 0%, transparent 65%), linear-gradient(rgba(8,9,11,.86), rgba(8,9,11,.86)), url('/soccerbackground.webp') center 45% / cover, #08090b; }
