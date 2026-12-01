@@ -541,7 +541,8 @@ function archWord(set, text, cx, cy, h, maxW, arc, { fill, line = null, lw = 0, 
 }
 
 // The 3D NBA tank (owner 12-01: "not close to the reference i sent you"): drawn like the league's own flat kit art,
-// measured off his reference sheet. A near-flat cloth (the render's soft side shade and centre light over it), thin
+// measured off his reference sheet, then lit like the football tee (owner 12-01: "keep this basketball silhouette but
+// make it 3D like football jersey"): cloth over a body under the tee's lamps, the bands kept flat. Thin
 // crisp bindings (two-tone where the team's are), side piping where the real tank has it, pinstripes where it's
 // pinstriped, the city huge and strongly arched across the chest under the neck, outlined, the number under it in the
 // same condensed block, and a crisp dark outline round the whole jersey. The trim comes from lib/kitData.js nbaKit.
@@ -573,9 +574,11 @@ function tank3d(kit, number, u, mode) {
   const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
   // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
   const big = numW(round ? 58 : 54, round ? 104 : 108, 100, 6, 'nb')
-  const chest = mode === 'S' ? big
-    : `<style>.${u}N{display:none}@media (max-width:${min}px),(max-height:${min}px){.${u}W{display:none}.${u}N{display:inline}}</style>` +
-      `<g class="${u}W">${city}${numW(place ? 41 : 46, ny, 70, 4.5, 'nl')}</g><g class="${u}N">${big}</g>`
+  // (the city printed in the cloth, under the render's shade; the number over the shade, under the sheen, the way the
+  // football tee's sits, so it stays clear and readable: owner 12-01, "make it 3D like football jersey")
+  const sw = `<style>.${u}N{display:none}@media (max-width:${min}px),(max-height:${min}px){.${u}W{display:none}.${u}N{display:inline}}</style>`
+  const cityCloth = mode === 'S' ? '' : `<g class="${u}W">${city}</g>`
+  const numUp = mode === 'S' ? big : `<g class="${u}W">${numW(place ? 41 : 46, ny, 70, 4.5, 'nl')}</g><g class="${u}N">${big}</g>`
   const dark = lum(kit.body) < 0.04
   const edge = dark ? mix(kit.body, '#ffffff', 0.3) : mix(shade(kit.body, 0.3), '#000000', 0.55)
   return [
@@ -587,9 +590,10 @@ function tank3d(kit, number, u, mode) {
     T.pin ? `<path d="${[...Array(9)].map((_, i) => `M${55 + i * 11.25} 0V200`).join('')}" stroke="${mix(kit.body, '#ffffff', 0.22)}" stroke-width="1.1"/>` : '',
     T.pipe ? stripes(['M42 196L42 80', 'M158 196L158 80'], T.pipe) : '',
     stripes([round ? S.neckEdgeRound : S.neckEdge, ...S.arms], T.band),
-    chest,
-    // the light: the render's soft side shade and centre sheen, kept to the jersey (no back shows in the open neck)
-    useLayer(key, 's'), useLayer(key, 'l'), '</g>',
+    mode === 'S' ? '' : sw, cityCloth,
+    // the light: the render's shade (the sides turning away, the hollows, the folds) and its satin sheen, kept to the
+    // jersey (no back shows in the open neck); the number between them
+    useLayer(key, 's'), numUp, useLayer(key, 'l'), '</g>',
     // the outline over it all, crisp, the way the flat kit art draws it
     `<path d="${bodyD}" fill="none" stroke="${edge}" stroke-width="${2 * OL + 0.4}" stroke-linejoin="round"/>`,
   ].join('')
