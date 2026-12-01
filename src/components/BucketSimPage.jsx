@@ -749,8 +749,8 @@ function StatCard({ r, name, board = null }) {
   const pct = v => (v != null ? `${v}%` : null)
   const cols = [['gp', 'GP'], ['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK'], ['tov', 'TOV'], ['fg', 'FG%'], ['tp', '3P%'], ['ft', 'FT%'], ['per', 'PER']].map(([key, label]) => ({ key, label }))
   const rows = [
-    { label: 'Per game', cells: { pts: n(r.ppg)?.toFixed(1), reb: n(r.rpg)?.toFixed(1), ast: n(r.apg)?.toFixed(1), stl: n(r.spg)?.toFixed(1), blk: n(r.bpg)?.toFixed(1), tov: n(r.tov)?.toFixed(1), fg: pct(r.fgPct), tp: pct(r.threePct), ft: pct(r.ftPct), per: r.per } },
-    { label: 'Season', cells: { gp, pts: tot(r.ppg), reb: tot(r.rpg), ast: tot(r.apg), stl: tot(r.spg), blk: tot(r.bpg), tov: tot(r.tov) } },
+    // (one line, the way basketball's stats read: per game, games played first; owner 12-01: no second row)
+    { label: 'Per game', cells: { gp, pts: n(r.ppg)?.toFixed(1), reb: n(r.rpg)?.toFixed(1), ast: n(r.apg)?.toFixed(1), stl: n(r.spg)?.toFixed(1), blk: n(r.bpg)?.toFixed(1), tov: n(r.tov)?.toFixed(1), fg: pct(r.fgPct), tp: pct(r.threePct), ft: pct(r.ftPct), per: r.per } },
   ]
   const tag = board?.rank ? { text: board.rank === 1 ? 'Leads the league in scoring' : `No. ${board.rank} in the league in scoring`, top: board.rank === 1 } : null
   return <StatSheet name={name} meta={`${r.team?.short ?? '—'} · ${r.position === 'big' ? 'Big' : 'Guard'}`} cols={cols} rows={rows} lead="pts" per={6} tags={tag ? [tag] : []} color={r.team?.color} />

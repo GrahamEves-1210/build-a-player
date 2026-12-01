@@ -8916,6 +8916,6 @@ html:is(.is-app, .app-look) { background: var(--bap-bg, #080c14) !important; }
 .lbd-sub { overflow-y: hidden; touch-action: pan-x; overscroll-behavior: contain; }
 
 /* CURRENT / ALL-TIME: the jerseys bigger, solid (no fade on the card that isn't picked), a hair further apart (owner 12-01) */
-html.app-art:not(#_) .ag-mode-faces img[data-art-bare] { height: 100%; margin: 0 -3px; opacity: 1 !important; }
+html.app-art:not(#_) .ag-mode-faces img[data-art-bare] { height: 100%; margin: 0 -8px; opacity: 1 !important; filter: brightness(1.18) contrast(.94); }   /* (a hair apart from the old -10px; lighter shading) */
 html.app-art:not(#_) .ag-mode-faces img[data-art-bare]:nth-child(2) { height: 112%; }
 html.app-art:not(#_) .ag-mode-faces:has(img[data-art-bare]) { bottom: -8px; }
