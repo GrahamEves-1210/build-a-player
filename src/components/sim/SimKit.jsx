@@ -112,9 +112,11 @@ export function SimGrid({ rail = null, children, className = '' }) {
     if (!el || typeof ResizeObserver === 'undefined') return undefined
     const fit = () => {
       const railH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--web-rail')) || 0
-      // (the room is the page scroller's own box, down to the website's ad rail)
+      // the website's corner video (about 400x225, bottom right over the rail's column, from 1440 wide: lib/ads.js)
+      const corner = window.innerWidth >= 1440 && !document.documentElement.classList.contains('is-app') ? 240 : 0
+      // (the room is the page scroller's own box, down to the website's ad rail and the corner video)
       const box = (el.closest('.simp-page') ?? document.documentElement).getBoundingClientRect()
-      const room = Math.min(box.bottom, window.innerHeight - railH) - Math.max(0, box.top) - 14
+      const room = Math.min(box.bottom, window.innerHeight - railH - corner) - Math.max(0, box.top) - 14
       const top = el.offsetHeight + 14 > room ? Math.round(room - el.offsetHeight) : 14
       el.style.setProperty('--rail-top', `${top}px`)
     }
@@ -481,7 +483,9 @@ export function AwardRows({ title = 'Season Awards', rows }) {
 // The score bug: the round over two sides (logo, the abbreviation, the score), the clock and LIVE between them,
 // each side's colour as a bar, the game's progress under. phase: pre | live | post. side: { short, logo, color, seed, score, me }
 // clock: 'Q2 · 2:42' · info: a line under the round (venue, weather) · evt: the latest score, said · result: the post line
-export function ScoreBug({ label, sub = null, info = null, away, home, phase, clock = null, progress = 0, evt = null, result = null, win = null, title = false, sym = '@' }) {
+// pop: the score that just landed as the old board's popup (owner 11-30): { key, me, right, text } green on the player's
+// side, red on the opponent's, under the side that scored, popping in on each score (football and soccer)
+export function ScoreBug({ label, sub = null, info = null, away, home, phase, clock = null, progress = 0, evt = null, result = null, win = null, title = false, sym = '@', pop = null }) {
   const side = (s, right) => (
     <div className={cx('sk-bug-side', right && 'is-right', s.me && 'is-me')} style={{ '--c': s.color }}>
       <span className="sk-bug-team">
@@ -505,7 +509,9 @@ export function ScoreBug({ label, sub = null, info = null, away, home, phase, cl
       </div>
       <span className="bap-meter sk-bug-meter" style={{ '--h': '3px' }}><i style={{ '--v': Math.round(progress * 100) }} /></span>
       <div className="sk-bug-foot" aria-live="polite">
-        {phase === 'post' ? <span className={cx('sk-bug-result', win == null ? '' : win ? 'is-w' : 'is-l')}>{result}</span> : evt ? <span className="sk-bug-evt">{evt}</span> : <span className="sk-bug-evt is-quiet">{phase === 'pre' ? 'Pregame' : ' '}</span>}
+        {phase === 'post' ? <span className={cx('sk-bug-result', win == null ? '' : win ? 'is-w' : 'is-l')}>{result}</span>
+          : pop ? <span key={pop.key} className={cx('sk-bug-pop', pop.me ? 'is-me' : 'is-opp', pop.right && 'is-right')}>{pop.text}</span>
+          : evt ? <span className="sk-bug-evt">{evt}</span> : <span className="sk-bug-evt is-quiet">{phase === 'pre' ? 'Pregame' : ' '}</span>}
       </div>
     </div>
   )
