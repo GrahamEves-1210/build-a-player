@@ -256,7 +256,7 @@ const RS = [
   it('reel', 'rs-ember',    'Ember', 1, 1800),
   it('reel', 'rs-chrome',   'Chrome', 1, 2000),
   it('reel', 'rs-gold',     'Gold Rush', 2, 6000),
-  it('reel', 'rs-neon',     'Neon Arcade', 2, 6600),
+  it('reel', 'rs-neon',     'South Beach', 2, 6600),
   it('reel', 'rs-vegas',    'Vegas Lights', 3, 18000),
   it('reel', 'rs-holo',     'Holo', 3, 21000, { vault: true }),
   it('reel', 'rs-wildfire', 'Wildfire', 3, 0, { streak: 21 }),
