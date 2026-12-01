@@ -8960,3 +8960,8 @@ html:root :is(.spin-btn, .spin-reset-circle, .spin-panel .ag-btn:not(.spin-respi
 @media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home :is(.ag-mc, .ag-mode, .ag-mini, .ag-squad, .ag-blacktop, .ag-compete, .ag-tile):hover { box-shadow: 0 12px 28px rgba(0,0,0,.45), 0 0 0 1.5px rgba(255,255,255,.85); }
 }
+
+/* the respin halves: flat where they meet, the outer corners as round as the spin key's (14px) (owner 12-01) */
+html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 14px 0 0 14px !important; }
+html:is(.is-app, .app-look) .spin-respin-half:last-child { border-radius: 0 14px 14px 0 !important; }
+html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-radius: 14px !important; }
