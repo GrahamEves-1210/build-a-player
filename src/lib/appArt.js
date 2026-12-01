@@ -183,7 +183,8 @@ export function appImage(src) {
     // a conference's mark: its three-letter abbreviation on a plain tag (owner 11-25: three letters, neater)
     const k = m[3].toLowerCase().replace(/[-_ ]/g, '')
     // (the slanted tag, not a badge: a conference shouldn't read as a team, owner 11-27)
-    out = svgUri(confTagSvg({ text: CONF3[k] ?? k.toUpperCase().slice(0, 3) }))
+    // (owner 12-01: no made-up conference marks at all: the picture goes, mark() hides its <img>)
+    void k; out = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221%22 height=%221%22/%3E'
   } else if (m && /^[A-Z0-9&]{2,6}$/i.test(m[3])) {
     out = teamArt((m[1] ?? '').toLowerCase(), m[3].toUpperCase())
   } else if (CLEAN && (m = TROPHY.exec(src))) {
@@ -228,6 +229,7 @@ const FRAME_CSS = [
   'html.app-art:not(#_) .qb-avatar:has(img[data-art=p]) .qb-avatar-logo{display:none}',
   // (where his picture is the badge and his jersey, the logo it stood on goes: the badge is in his picture)
   'html.app-art:not(#_) img[data-art-under]{display:none!important}',
+  'html.app-art:not(#_) img[data-art-conf]{display:none!important}',
   // (the badge and jersey are drawn square: a slot cropped for a face shows them whole)
   'html.app-art:not(#_) img[data-art-duo]{object-fit:contain!important;object-position:50% 50%!important}',
   // where the jersey goes bare, a player's picture waits, unseen, until its bare art is set: never the tile
@@ -367,6 +369,7 @@ export function installAppArt() {
     const hm = k === 'p' && HEADSHOT.exec(src); img.__artKey = hm ? hm[1].replace(/^.*?public\/headshots\//, '') : null
     img.__artTeam = hm ? hintOf(src) : null
     if (img.hasAttribute('data-art-duo')) img.removeAttribute('data-art-duo')
+    const cm = LOGO.exec(src); if (cm && cm[2]) setAttr.call(img, 'data-art-conf', ''); else if (img.hasAttribute('data-art-conf')) img.removeAttribute('data-art-conf')
     // (a picture with no headshot key keeps the art it has: it counts as set at once)
     if (img.__artKey) { if (img.hasAttribute('data-art-set')) img.removeAttribute('data-art-set') } else if (k === 'p') setAttr.call(img, 'data-art-set', '')
     if (k) { setAttr.call(img, 'data-art', k); fitLater(img); if (img.__artKey) queueMicrotask(() => swapAlt(img)) } else if (img.hasAttribute('data-art')) img.removeAttribute('data-art')
