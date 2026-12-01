@@ -58,15 +58,14 @@ export function paintHead(src, kind, skin) {
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
         g.putImageData(d, 0, 0)
         // the face, abstract (owner 12-01: "a more abstract style face since it's not meant to resemble anyone, like no
-        // eyes"): only soft shading in the skin's own darker tone, the brow line, the shade under the nose and a short,
+        // eyes"): only soft shading in the skin's own darker tone (no eyes or sockets), a faint brow line, the shade under the nose and a short,
         // level mouth, so it reads as a face without being anyone
         const { cx, eye, gap, nose, mouth } = F
         g.lineCap = 'round'
         for (const sd of [-1, 1]) {
           const ex = cx + sd * gap
-          g.strokeStyle = css(t, 0.62, 0.55); g.lineWidth = 3.4
+          g.strokeStyle = css(t, 0.66, 0.4); g.lineWidth = 3
           g.beginPath(); g.moveTo(ex - sd * 11, eye - 9); g.quadraticCurveTo(ex, eye - 12, ex + sd * 12, eye - 9.5); g.stroke()
-          g.fillStyle = css(t, 0.82, 0.35); g.beginPath(); g.ellipse(ex, eye, 10, 5, 0, 0, Math.PI * 2); g.fill()
         }
         g.fillStyle = css(t, 0.8, 0.4); g.beginPath(); g.ellipse(cx, nose, 8, 3, 0, 0, Math.PI * 2); g.fill()
         g.strokeStyle = css(t, 0.6, 0.6); g.lineWidth = 2.6
