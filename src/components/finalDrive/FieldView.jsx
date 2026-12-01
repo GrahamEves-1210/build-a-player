@@ -4,17 +4,29 @@
 import { useEffect, useRef } from 'react'
 import { FIELD_W, HASH, DT, routePts } from '../../lib/finalDrive/sim22'
 import { teamColor, teamColor2, teamName } from '../../lib/finalDrive/say'
+import { teamArt } from '../../lib/appArt'
+
+// the app's drawn team badges, as pictures for the canvas (loaded once a team)
+const BADGES = new Map()
+export const badgeSrc = ab => teamArt('nfl', ab === 'LA' ? 'LAR' : ab)
+function badgeImg(ab) {
+  let e = BADGES.get(ab)
+  if (!e) { e = { img: new Image(), ok: false }; e.img.onload = () => { e.ok = true }; e.img.src = badgeSrc(ab); BADGES.set(ab, e) }
+  return e.ok ? e.img : null
+}
 
 const DISPLAY = `'BAP Anton', Anton, Impact, sans-serif`
 const LABEL = `'BAP Bebas', 'Bebas Neue', Impact, sans-serif`
 const BODY = `Outfit, system-ui, sans-serif`
 const lum = hex => { const h = String(hex).replace('#', ''); if (h.length < 6) return 0.5; const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 }
 const inkOn = bg => (lum(bg) > 0.58 ? '#0b0f0c' : '#ffffff')
+const shade = (hex, f) => { const h = String(hex).replace('#', ''); const c = [0, 2, 4].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * f)); return '#' + c.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('') }
 // two kits that would read as one on the field: the second team wears white
 function kits(drive) {
   const a = { fill: teamColor(drive.me), rim: teamColor2(drive.me) }, b = { fill: teamColor(drive.opp), rim: teamColor2(drive.opp) }
+  a.pad = shade(a.fill, 0.72); b.pad = shade(b.fill, 0.72)
   const close = Math.abs(lum(a.fill) - lum(b.fill)) < 0.12 && Math.abs(parseInt(a.fill.slice(1, 3), 16) - parseInt(b.fill.slice(1, 3), 16)) < 60
-  if (close) b.fill = '#f1f3f0', b.rim = teamColor(drive.opp)
+  if (close) { b.fill = '#f1f3f0'; b.rim = teamColor(drive.opp); b.pad = '#c9cdc8' }
   return [a, b]
 }
 
@@ -83,13 +95,15 @@ function draw(ctx, W, H, P, t, S) {
   const dir = form?.dir ?? 1
   const los = form?.losY ?? 50
   // the camera: ahead of the ball before the snap, on the ball during the play
-  let want = los + dir * (form?.kick ? Math.min(visible * 0.36, 20) : visible * 0.18)
+  let want = los + dir * (form?.kick ? Math.min(visible * 0.36, 20) : visible * 0.12)
   const fi = play ? Math.min(play.frames.length - 1, Math.max(0, Math.round(t / DT))) : -1
   if (play) {
     const b = play.ball[fi]
     want = (b?.y ?? los) + dir * visible * 0.12
   }
-  want = Math.max(-10 + visible / 2 - 2, Math.min(110 - visible / 2 + 2, want))
+  // (before the snap the far end zone shows only a few yards of itself: the play and the field behind it fill the view)
+  const edge = play ? 12 : 5
+  want = Math.max(-edge + visible / 2, Math.min(100 + edge - visible / 2, want))
   if (S.cam == null || Math.abs(S.cam - want) > 60) S.cam = want
   S.cam += (want - S.cam) * (play ? 0.08 : 0.12)
   const cam = S.cam
@@ -112,11 +126,20 @@ function draw(ctx, W, H, P, t, S) {
     const top = Y(y1), bot = Y(y0)
     if (bot < 0 || top > H) return
     ctx.fillStyle = teamColor(ab); ctx.fillRect(X(0), top, FIELD_W * k, bot - top)
-    ctx.save(); ctx.translate(W / 2, (top + bot) / 2)
-    ctx.font = `${Math.round(k * 4.6)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText(teamName(ab).toUpperCase(), 0, 0); ctx.restore()
+    // the team's badge (the app's own drawn crest) either side of its place, painted on the turf
+    const cy = (top + bot) / 2, bs = Math.min((bot - top) * 0.78, k * 7.5)
+    const img = badgeImg(ab)
+    if (img) for (const bx of [X(FIELD_W * 0.16), X(FIELD_W * 0.84)]) { ctx.globalAlpha = 0.95; ctx.drawImage(img, bx - bs / 2, cy - bs / 2, bs, bs); ctx.globalAlpha = 1 }
+    ctx.save(); ctx.translate(W / 2, cy)
+    ctx.font = `${Math.round(k * 4.2)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText(teamName(ab).toUpperCase(), 0, 0); ctx.restore()
   }
   ez(-10, 0, drive.me); ez(100, 110, drive.opp)
+  // the home team's badge at midfield
+  {
+    const img = badgeImg(drive.home), my = Y(50)
+    if (img && my > -k * 8 && my < H + k * 8) { const bs = k * 9; ctx.globalAlpha = 0.5; ctx.drawImage(img, W / 2 - bs / 2, my - bs / 2, bs, bs); ctx.globalAlpha = 1 }
+  }
   // sidelines and lines
   ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1.5, k * 0.22)
   ctx.strokeRect(X(0), Y(110), FIELD_W * k, 120 * ky)
@@ -166,7 +189,7 @@ function draw(ctx, W, H, P, t, S) {
   if (!play && P.preview) {
     for (const m of form.list) {
       if (m.side !== 'o' || !m.route || !P.preview[m.id]) continue
-      const pts = routePts(P.preview[m.id], m.x0, m.y0, dir, m.x0 < FIELD_W / 2 ? 1 : -1)
+      const pts = routePts(P.preview[m.id], m.x0, m.y0, dir, m.x0 < FIELD_W / 2 ? 1 : -1, null, m.jit)
       const on = P.target === m.id
       ctx.strokeStyle = on ? '#62E29F' : 'rgba(255,255,255,.75)'; ctx.lineWidth = on ? Math.max(2.5, k * 0.36) : Math.max(1.5, k * 0.2)
       ctx.setLineDash(on ? [] : [k * 0.8, k * 0.6])
@@ -205,19 +228,28 @@ function draw(ctx, W, H, P, t, S) {
     const down = (fallen && (i === play.tackler || i === play.carrier)) || (play && play.tag === 'SACKED' && after && (i === play.carrier || i === play.tackler))
     ctx.save(); ctx.translate(cx, cy)
     if (down) ctx.scale(1.12, 0.78)
-    // the shadow, the shoulders (pointing the way he faces), the disc, the number
-    ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(1.5, 2.5, R * 1.05, R * 0.95, 0, 0, Math.PI * 2); ctx.fill()
+    // a man from above: the shoulder pads across him in the jersey with the trim along their edge, the helmet in front
+    // with its stripe running the way he faces and the cage at its front, the number on the crown (retro, flat)
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(1.5, 2.5, R * 1.3, R * 0.95, 0, 0, Math.PI * 2); ctx.fill()
     ctx.save(); ctx.rotate(-ang + Math.PI / 2)
-    ctx.fillStyle = kit.rim; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.42, R * 0.78, 0, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = kit.fill; ctx.beginPath(); ctx.moveTo(0, -R * 1.25); ctx.lineTo(R * 0.42, -R * 0.82); ctx.lineTo(-R * 0.42, -R * 0.82); ctx.closePath(); ctx.fill()
+    // (in here "up" is the way he faces)
+    ctx.fillStyle = kit.pad; ctx.strokeStyle = kit.rim; ctx.lineWidth = Math.max(1.4, R * 0.16)
+    ctx.beginPath(); ctx.roundRect(-R * 1.36, -R * 0.3, R * 2.72, R * 1.1, R * 0.5); ctx.fill(); ctx.stroke()
+    ctx.fillStyle = kit.fill; ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = kit.rim; ctx.globalAlpha = 0.8; ctx.fillRect(-R * 0.13, -R * 0.88, R * 0.26, R * 1.76); ctx.globalAlpha = 1
+    ctx.strokeStyle = '#d7dcdf'; ctx.lineWidth = Math.max(1.2, R * 0.14); ctx.lineCap = 'round'
+    ctx.beginPath(); ctx.arc(0, 0, R * 1.04, -Math.PI / 2 - 0.85, -Math.PI / 2 + 0.85); ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(-R * 0.55, -R * 0.84); ctx.lineTo(R * 0.55, -R * 0.84); ctx.stroke()
     ctx.restore()
-    ctx.fillStyle = kit.fill; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill()
-    ctx.strokeStyle = m.mine ? '#62E29F' : 'rgba(0,0,0,.45)'; ctx.lineWidth = m.mine ? 2.4 : 1; ctx.stroke()
-    ctx.fillStyle = inkOn(kit.fill); ctx.font = `${Math.round(R * 1.08)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText(m.num || '', 0, R * 0.06)
+    ctx.strokeStyle = m.mine ? '#62E29F' : 'rgba(0,0,0,.5)'; ctx.lineWidth = m.mine ? 2.4 : 1
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, Math.PI * 2); ctx.stroke()
+    ctx.font = `${Math.round(R * 1.02)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.lineWidth = Math.max(2, R * 0.28); ctx.strokeStyle = inkOn(kit.fill) === '#ffffff' ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.6)'; ctx.lineJoin = 'round'
+    ctx.strokeText(m.num || '', 0, R * 0.06)
+    ctx.fillStyle = inkOn(kit.fill); ctx.fillText(m.num || '', 0, R * 0.06)
     ctx.restore()
     // the ball in his hands
-    if (ballNow && ballNow.held === i) drawBall(ctx, cx + R * 0.95, cy - R * 0.2, k, 0.5, 0.78)
+    if (ballNow && ballNow.held === i) drawBall(ctx, cx + R * 1.3, cy + R * 0.15, k, 0.5, 0.72)
     // names: everyone's before the snap, the ball carrier's during and after it
     const showName = m.name && m.role !== 'ol' && m.role !== 'dl' && (!play ? true : (ballNow?.held === i || (after && (play.carrier === i || play.tackler === i))))
     if (showName) labels.push({ cx, cy, name: m.name, below: m.side === 'o' ? dir > 0 : dir < 0, prio: play && play.carrier === i ? 0 : m.mine ? 1 : m.side === 'o' ? 2 : 3 })
