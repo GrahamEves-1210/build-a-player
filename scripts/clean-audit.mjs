@@ -55,6 +55,9 @@ const REVIEWED = new Set([
   'franchise/art/basketball-card-turn.mp4', 'franchise/art/basketball-card-turn.webm', 'franchise/art/football-card-turn.mp4',
   'franchise/art/football-card-turn.webm', 'franchise/art/trophy-hero-turn.mp4', 'franchise/art/trophy-hero-turn.webm',
   'franchise/trophy/trophy.mp4', 'franchise/trophy/trophy.webm',
+  // the 3D jersey's light (scripts/jerseys-3d, 11-30): white cloth lit in Blender, no number, no mark. Inlined into
+  // lib/jersey3dData.js (so never a file in dist); listed here as looked at, should they ever ship as files
+  ...['tee', 'tankv', 'tankr', 'soc'].flatMap(c => [`assets/jersey3d/${c}-shade.webp`, `assets/jersey3d/${c}-light.webp`]),
   // patch notes screenshots of the game's own drawn art
   'patch/durability.webp', 'patch/get-a-bucket.webp',
 ])

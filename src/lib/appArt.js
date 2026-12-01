@@ -9,7 +9,7 @@
 //
 // Drawn faces (Franchise's generated players, the generic silhouettes) aren't photos and are left alone.
 import INDEX from '../data/jersey-index.json'
-import { jerseySvg, svgUri, kitOf } from './jerseyArt'
+import { jerseySvg, svgUri, kitOf, setJersey3d } from './jerseyArt'
 import { teamBadgeSvg, confTagSvg } from './teamBadge.js'
 import { numberFor } from './jerseyNumber'
 import { CLEAN } from './platform'
@@ -307,6 +307,9 @@ export function installAppArt() {
   if (installed || typeof window === 'undefined') return
   installed = true
   document.documentElement.classList.add('app-art')
+  // the 3D jersey's light (lib/jersey3dData.js), before the first picture is drawn; the flat jersey if it can't load
+  // (?j3d=0 on the dev server: the flat jersey, to compare)
+  const layers = (import.meta.env.DEV && /[?&]j3d=0/.test(location.search) ? Promise.reject() : import('./jersey3dData.js')).then(m => { setJersey3d(m.default); cache.clear() }).catch(() => {})
   // a canvas can't pick its picture by the slot's size: it asks for the one it wants ('small', 'square', 'card')
   // a team's jersey with a given number, for a canvas (the share card's backdrop)
   globalThis.__appTeamJersey = (league, team, number) => svgUri(jerseySvg({ league, team, colors: colorsOf(league, team), number: String(number ?? ''), variant: 'bare', size: 800 }))
@@ -349,4 +352,5 @@ export function installAppArt() {
   SVGImageElement.prototype.setAttributeNS = function (ns, name, value) {
     return setAttrNS.call(this, ns, name, (name === 'href' || name === 'xlink:href') ? svgHref(String(value)) : value)
   }
+  return layers
 }

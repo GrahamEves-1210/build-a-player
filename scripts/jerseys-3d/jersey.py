@@ -1,0 +1,424 @@
+# The app's 3D jerseys (owner 11-30: "making the jersey assets as native as possible ... 3d ones in blender like the
+# ones in the prizepicks screenshot"): a fabric jersey shot straight on in soft studio light, built from the same
+# 200 x 200 outlines lib/jerseyArt.js draws (CUTS: TEE, TANK, SOC), so the flat colours, stripes, collar and number
+# the app draws line up with the render exactly. Only the light is rendered: the cloth is white, and two passes are
+# saved, the diffuse light (what darkens the team's colour: folds, sides, the inside of the neck) and the gloss (the
+# satin sheen on top). scripts/jerseys-3d/build.mjs turns them into the shade and light layers the app lays over its
+# flat jersey (lib/jersey3d.js). No logos, no marks, no type: cloth and light only.
+#
+#   ~/Applications/Blender.app/Contents/MacOS/Blender -b -P scripts/jerseys-3d/jersey.py -- <outdir> [cut ...] [samples]
+#   cuts: tee (football over pads), tankv / tankr (basketball, V or round neck), soc (football club shirt)
+#
+# Writes <outdir>/<cut>-diffuse.png and <cut>-gloss.png: 16-bit, linear, 2 px per design unit (400 x 400).
+import bpy, bmesh, math, sys, os, re
+import numpy as np
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = argv[0] if argv else '/tmp/j3d'
+CUTS_ARG = [a for a in argv[1:] if not a.isdigit()] or ['tee', 'tankv', 'tankr', 'soc']
+SAMPLES = next((int(a) for a in argv[1:] if a.isdigit()), 192)
+RES = 400
+EXPOSURE = -2.0   # (Raw keeps it linear; the build normalises, this only keeps the brightest cloth under 1)
+os.makedirs(OUT, exist_ok=True)
+
+# ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
+CUTS = {
+    'tee': dict(
+        body='M79 21C70 23 56 27 43 33C30 39 22 49 16 63L9 95C19 101 30 104 41 105L49 89C50 121 50 160 50 187C80 193 120 193 150 187C150 160 150 121 151 89L159 105C170 104 181 101 191 95L184 63C178 49 170 39 157 33C144 27 130 23 121 21L100 49Z',
+        back='M79 21Q100 11 121 21L100 49Z',
+        collar='M78 20L100 50L122 20', collarW=5.6, backCollar='M80 20Q100 12 120 20',
+        seams=['M59 29C52 48 49 67 49 89', 'M141 29C148 48 151 67 151 89', 'M59 93C62 124 63 160 63 189', 'M141 93C138 124 137 160 137 189'],
+        yoke='M58 30Q100 50 142 30',
+        cuffs=[((9, 95), (41, 105)), ((159, 105), (191, 95))],
+        hem='M50 187C80 193 120 193 150 187',
+        pads=[(66, 44, 30, 7.0), (134, 44, 30, 7.0)], depth=0.6, arms=[]),
+    'tankv': dict(
+        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14L100 52Z',
+        back='M82 14Q100 6 118 14L100 52Z',
+        collar='M81 13L100 53L119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
+        seams=['M56 105L58 188', 'M144 105L142 188'], yoke=None, cuffs=[],
+        hem='M46 186Q100 194 154 186',
+        pads=[(74, 34, 16, 2.0), (126, 34, 16, 2.0)], depth=0.5,
+        arms=['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98']),
+    'tankr': dict(
+        body='M82 14L64 15C63 52 56 86 42 98L46 186Q100 194 154 186L158 98C144 86 137 52 136 15L118 14Q100 46 82 14Z',
+        back='M82 14Q100 6 118 14Q100 46 82 14Z',
+        collar='M81 13Q100 48 119 13', collarW=5.0, backCollar='M83 13Q100 7 117 13',
+        seams=['M56 105L58 188', 'M144 105L142 188'], yoke=None, cuffs=[],
+        hem='M46 186Q100 194 154 186',
+        pads=[(74, 34, 16, 2.0), (126, 34, 16, 2.0)], depth=0.5,
+        arms=['M64 14C63 52 56 86 42 98', 'M136 14C137 52 144 86 158 98']),
+    'soc': dict(
+        body='M80 20Q100 14 120 20L148 28C160 32 170 40 178 52L190 78C182 84 172 88 162 90L152 74C151 110 151 150 152 186Q100 193 48 186C49 150 49 110 48 74L38 90C28 88 18 84 10 78L22 52C30 40 40 32 52 28Z',
+        # (a crew neck: the front's neckline is the collar's curve, cut out of the body below the back's)
+        neck='M80 20Q100 14 120 20Q100 36 80 20Z',
+        back='M80 20Q100 14 120 20Q100 36 80 20Z',
+        collar='M79 20Q100 37 121 20', collarW=5.0, backCollar='M80 20Q100 13 120 20',
+        seams=['M58 27C50 42 47 58 48 74', 'M142 27C150 42 153 58 152 74', 'M56 80C58 112 58 150 58 187', 'M144 80C142 112 142 150 142 187'],
+        yoke=None, cuffs=[((10, 78), (38, 90)), ((162, 90), (190, 78))],
+        hem='M48 186Q100 193 152 186',
+        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=0.55, arms=[]),
+}
+
+# ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────
+def flatten(d, step=1.2):
+    toks = re.findall(r'[MLHVCQZ]|-?\d*\.?\d+', d)
+    i, cmd, cur, start, subs, pts = 0, None, (0.0, 0.0), (0.0, 0.0), [], []
+    def num():
+        nonlocal i
+        v = float(toks[i]); i += 1; return v
+    while i < len(toks):
+        if re.match(r'[MLHVCQZ]', toks[i]): cmd = toks[i]; i += 1
+        if cmd == 'M':
+            if pts: subs.append(pts)
+            cur = (num(), num()); start = cur; pts = [cur]; cmd = 'L'
+        elif cmd == 'L': cur = (num(), num()); pts.append(cur)
+        elif cmd == 'H': cur = (num(), cur[1]); pts.append(cur)
+        elif cmd == 'V': cur = (cur[0], num()); pts.append(cur)
+        elif cmd in 'CQ':
+            c = [(num(), num()) for _ in range(3 if cmd == 'C' else 2)]
+            p0 = cur; ctrl = [p0] + c
+            n = max(4, int(sum(math.dist(ctrl[k], ctrl[k + 1]) for k in range(len(ctrl) - 1)) / step))
+            for k in range(1, n + 1):
+                t = k / n
+                if cmd == 'C':
+                    a, b, cc, e = ctrl
+                    x = (1-t)**3*a[0] + 3*(1-t)**2*t*b[0] + 3*(1-t)*t*t*cc[0] + t**3*e[0]
+                    y = (1-t)**3*a[1] + 3*(1-t)**2*t*b[1] + 3*(1-t)*t*t*cc[1] + t**3*e[1]
+                else:
+                    a, b, e = ctrl
+                    x = (1-t)**2*a[0] + 2*(1-t)*t*b[0] + t*t*e[0]; y = (1-t)**2*a[1] + 2*(1-t)*t*b[1] + t*t*e[1]
+                pts.append((x, y))
+            cur = c[-1]
+        elif cmd == 'Z':
+            if pts and pts[-1] != start: pts.append(start)
+            cur = start; cmd = None
+    if pts: subs.append(pts)
+    return [np.array(s, dtype=np.float64) for s in subs]
+
+def densify(poly, step=0.8):
+    out = [poly[0]]
+    for a, b in zip(poly[:-1], poly[1:]):
+        n = max(1, int(np.linalg.norm(b - a) / step))
+        for k in range(1, n + 1): out.append(a + (b - a) * k / n)
+    return np.array(out)
+
+def inside(P, polys):
+    # even-odd over every sub-polygon
+    res = np.zeros(len(P), bool)
+    for poly in polys:
+        x, y = P[:, 0:1], P[:, 1:2]
+        a, b = poly[None, :-1], poly[None, 1:]
+        cond = (a[..., 1] > y) != (b[..., 1] > y)
+        xi = a[..., 0] + (y - a[..., 1]) * (b[..., 0] - a[..., 0]) / np.where(b[..., 1] == a[..., 1], 1e-9, b[..., 1] - a[..., 1])
+        res ^= (np.sum(cond & (x < xi), axis=1) % 2).astype(bool)
+    return res
+
+def seg_dist(P, polys, closest=False):
+    best = np.full(len(P), 1e9); cp = np.zeros_like(P)
+    for poly in polys:
+        A, B = poly[:-1], poly[1:]
+        for s in range(0, len(P), 4000):
+            Q = P[s:s + 4000, None, :]
+            AB = (B - A)[None]; AQ = Q - A[None]
+            t = np.clip(np.sum(AQ * AB, -1) / np.maximum(np.sum(AB * AB, -1), 1e-9), 0, 1)
+            C = A[None] + t[..., None] * AB
+            dd = np.linalg.norm(Q - C, axis=-1)
+            k = np.argmin(dd, 1); dmin = dd[np.arange(len(k)), k]
+            upd = dmin < best[s:s + 4000]
+            best[s:s + 4000] = np.where(upd, dmin, best[s:s + 4000])
+            if closest: cp[s:s + 4000][upd] = C[np.arange(len(k)), k][upd]
+    return (best, cp) if closest else best
+
+def smoothstep(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
+
+def line_field(P, d, width):
+    # a soft ridge (or groove) along a path: 1 on the line, 0 a width away
+    dist = seg_dist(P, flatten(d))
+    return np.exp(-(dist / width) ** 2)
+
+# ── the cloth's surface: depth from the outline, local thickness, pads, folds, seams ─────────────────────────────
+class Surface:
+    # The cloth's depth is an inflated membrane: solve the Poisson equation (laplacian h = -1, h = 0 on the outline)
+    # over the silhouette, the way a sketch is blown up into a soft solid, and take z ~ sqrt(2h): a circle where it's a
+    # strip (a sleeve, a strap), an ellipse across the body, rounding smoothly into the side seams with no creases.
+    def __init__(self, C):
+        self.C = C
+        self.body = flatten(C['body'])
+        back = flatten(C['back'])
+        g = 1.0
+        self.g = g
+        xs = np.arange(-4, 204 + g, g); self.gx = xs
+        X, Y = np.meshgrid(xs, xs)
+        G = np.stack([X.ravel(), Y.ravel()], 1)
+        ins = (inside(G, self.body) | inside(G, back)).reshape(X.shape)
+        self.ins = ins
+        h = np.zeros(ins.shape)
+        # coarse to fine Jacobi (over-relaxed) so the far middle converges
+        for k in (8, 4, 2, 1):
+            m = ins[::k, ::k]
+            hk = h[::k, ::k].copy() if k != 8 else np.zeros(m.shape)
+            if k != 8:
+                # upsample the coarser solution
+                hc = self._prev
+                hk = np.kron(hc, np.ones((2, 2)))[:m.shape[0], :m.shape[1]]
+                if hk.shape != m.shape: hk = np.pad(hk, ((0, m.shape[0] - hk.shape[0]), (0, m.shape[1] - hk.shape[1])), mode='edge')
+            hk *= m
+            src = (k * g) ** 2
+            # red-black successive over-relaxation
+            yy, xx = np.indices(m.shape); red = (yy + xx) % 2 == 0
+            for it in range(400 if k == 8 else 250):
+                for c in (red, ~red):
+                    nb = (np.roll(hk, 1, 0) + np.roll(hk, -1, 0) + np.roll(hk, 1, 1) + np.roll(hk, -1, 1) + src) / 4
+                    hk = np.where(m & c, hk + 1.85 * (nb - hk), np.where(m, hk, 0))
+            self._prev = hk
+        self.h = self._prev
+
+    def sample(self, F, P):
+        g = self.g
+        fx = (P[:, 0] - self.gx[0]) / g; fy = (P[:, 1] - self.gx[0]) / g
+        x0 = np.clip(np.floor(fx).astype(int), 0, F.shape[1] - 2); y0 = np.clip(np.floor(fy).astype(int), 0, F.shape[0] - 2)
+        tx = np.clip(fx - x0, 0, 1); ty = np.clip(fy - y0, 0, 1)
+        return (F[y0, x0] * (1 - tx) * (1 - ty) + F[y0, x0 + 1] * tx * (1 - ty) + F[y0 + 1, x0] * (1 - tx) * ty + F[y0 + 1, x0 + 1] * tx * ty)
+
+    def z(self, P, front=True, onEdge=None):
+        C = self.C
+        h = np.maximum(self.sample(self.h, P), 0)
+        if onEdge is not None: h[onEdge] = 0
+        z = C['depth'] * np.sqrt(2 * h)
+        if not front: return z * 0.9
+        x, y = P[:, 0], P[:, 1]
+        edge = smoothstep(0, 60, h)
+        # shoulder pads / shoulders
+        for (cx, cy, r, a) in C['pads']:
+            z += a * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)) * smoothstep(0, 120, h)
+        # folds: soft tension folds from the armpits toward the middle, a little drape over the hem
+        f = np.zeros(len(P))
+        f += 1.6 * line_field(P, 'M50 98Q66 116 84 138', 7) - 0.9 * line_field(P, 'M60 92Q76 110 92 132', 6)
+        f += 1.3 * line_field(P, 'M150 98Q134 116 116 138', 7) - 0.8 * line_field(P, 'M140 92Q124 110 108 132', 6)
+        f += 1.0 * line_field(P, 'M74 158Q72 174 70 194', 7) + 0.9 * line_field(P, 'M127 160Q129 176 131 194', 7)
+        f -= 0.6 * line_field(P, 'M88 164Q88 180 87 194', 6) + 0.5 * line_field(P, 'M113 166Q113 180 114 194', 6)
+        f += 0.9 * line_field(P, 'M60 62Q76 74 82 94', 8) + 0.8 * line_field(P, 'M140 62Q124 74 118 94', 8)
+        f += 0.5 * np.sin(x * 0.07 + y * 0.04) * np.sin(y * 0.09 - x * 0.03 + 1.3)
+        # seams pull the cloth in a little; the hem and the cuffs are turned over
+        for s in C['seams']: f -= 0.7 * line_field(P, s, 1.4)
+        if C.get('yoke'): f -= 0.6 * line_field(P, C['yoke'], 1.6)
+        hem = flatten(C['hem'])[0]
+        f -= 0.7 * np.exp(-((seg_dist(P, [hem + [0, -6]])) / 1.3) ** 2)
+        for (a, b) in C['cuffs']:
+            a, b = np.array(a, float), np.array(b, float)
+            nrm = np.array([b[1] - a[1], a[0] - b[0]]); nrm /= np.linalg.norm(nrm)
+            if nrm[1] > 0: nrm = -nrm
+            f -= 0.7 * np.exp(-(seg_dist(P, [np.array([a + nrm * 5.5 - (b - a) * .2, b + nrm * 5.5 + (b - a) * .2])]) / 1.2) ** 2)
+        return z + 2.6 * f * edge
+
+# ── mesh ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+S = 0.01   # design unit → metres; design (x, y) → Blender (x - 100, -, 100 - y) * S, depth toward the camera is -Y
+
+def surf_outline(surf):
+    # the silhouette's outline: the body's and the back's edges that aren't inside the other
+    if not hasattr(surf, '_ol'):
+        back = flatten(surf.C['back']); keep = []
+        for p in [densify(q, 0.5) for q in surf.body]:
+            keep.append(p[~inside(p, back) | (p[:, 1] < 24) & (seg_dist(p, back) < 0.3)])
+        for p in [densify(q, 0.5) for q in back]:
+            keep.append(p[(~inside(p, surf.body)) & (seg_dist(p, surf.body) > 0.3)])
+        pts = np.concatenate(keep)
+        surf._ol = [np.stack([pts, pts + 0.01], 1)[:, k] for k in (0,)]
+        # (as degenerate segments: seg_dist takes a list of polylines; a point cloud is fine as one ragged one)
+        surf._ol = [np.repeat(pts, 2, axis=0)]
+    return surf._ol
+
+def sheet(surf, polys, front, step=1.0, name='sheet'):
+    xs = np.arange(-1, 202, step)
+    X, Y = np.meshgrid(xs, xs)
+    G = np.stack([X.ravel(), Y.ravel()], 1)
+    ins = inside(G, polys).reshape(X.shape)
+    ny, nx = ins.shape
+    face = ins[:-1, :-1] & ins[1:, :-1] & ins[:-1, 1:] & ins[1:, 1:]
+    used = np.zeros_like(ins)
+    used[:-1, :-1] |= face; used[1:, :-1] |= face; used[:-1, 1:] |= face; used[1:, 1:] |= face
+    # boundary vertices: used, with an unused 4-neighbour
+    pad = np.pad(face, 1)
+    nfaces = pad[:-1, :-1].astype(int) + pad[1:, :-1] + pad[:-1, 1:] + pad[1:, 1:]
+    bnd = used & (nfaces < 4)
+    ids = -np.ones(ins.shape, int); ids[used] = np.arange(used.sum())
+    P = G.reshape(ny, nx, 2)[used].copy()
+    bmask = bnd[used]
+    # snap the boundary onto the outline it belongs to
+    _, cp = seg_dist(P[bmask], polys, closest=True)
+    P[bmask] = cp
+    # (the outline's own vertices sit on the seam: z 0; the neck's on a front's V keep their depth)
+    onOutline = np.zeros(len(P), bool)
+    if True:
+        dd = seg_dist(P[bmask], surf_outline(surf))
+        tmp = np.zeros(bmask.sum(), bool); tmp[:] = dd < 0.35
+        onOutline[np.nonzero(bmask)[0]] = tmp
+    Z = surf.z(P, front, onEdge=onOutline)
+    F = []
+    fy, fx = np.nonzero(face)
+    for y, x in zip(fy, fx):
+        q = [ids[y, x], ids[y + 1, x], ids[y + 1, x + 1], ids[y, x + 1]]
+        F.append(q if front else q[::-1])
+    V = [((px - 100) * S, -z * S if front else z * S, (100 - py) * S) for (px, py), z in zip(P, Z)]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update()
+    uv = me.uv_layers.new(name='UV')
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co
+            uv.data[li].uv = (v.x / (2 * S) + 0.5, v.z / (2 * S) + 0.5)
+    for poly in me.polygons: poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
+    return ob
+
+def ribbon(surf, d, w, lift, thick, name, front=True, closed=False):
+    # a band sewn on along a path: a strip w wide centred on it, standing off the surface
+    pts = np.concatenate([densify(p, 0.7) for p in flatten(d)])
+    tang = np.gradient(pts, axis=0); tang /= np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9
+    nrm = np.stack([-tang[:, 1], tang[:, 0]], 1)
+    rows = [pts + nrm * o for o in np.linspace(-w / 2, w / 2, 5)]
+    V, F = [], []
+    n = len(pts)
+    for r, row in enumerate(rows):
+        z = surf.z(row, front)
+        # (round the band's section: higher in its middle)
+        o = abs(r - 2) / 2
+        zz = (z + lift + thick * (1 - o * o)) if front else (z - lift)
+        for (px, py), zv in zip(row, zz): V.append(((px - 100) * S, -zv * S if front else zv * S, (100 - py) * S))
+    for r in range(4):
+        for k in range(n - 1):
+            a = r * n + k; F.append([a, a + 1, a + n + 1, a + n])
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update()
+    for poly in me.polygons: poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
+    return ob
+
+def add_mods(ob, sub=2, solid=0.0):
+    if solid:
+        m = ob.modifiers.new('solid', 'SOLIDIFY'); m.thickness = solid; m.offset = 0
+    m = ob.modifiers.new('sub', 'SUBSURF'); m.levels = sub; m.render_levels = sub
+
+# ── materials: white cloth for the light pass, black satin for the gloss pass ────────────────────────────────────
+def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    p = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    # knit: fine grain everywhere, a mesh of little holes (or a collar's ribs)
+    noise = N.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 900; noise.inputs['Detail'].default_value = 2
+    L.new(tc.outputs['Object' if rib else 'UV'], noise.inputs['Vector'])
+    if rib:
+        pat = N.new('ShaderNodeTexWave'); pat.wave_type = 'BANDS'; pat.bands_direction = 'X'; pat.inputs['Scale'].default_value = 160
+        L.new(tc.outputs['Object'], pat.inputs['Vector']); po = pat.outputs['Fac']
+    else:
+        pat = N.new('ShaderNodeTexVoronoi'); pat.inputs['Scale'].default_value = mesh_scale; pat.feature = 'F1'
+        L.new(tc.outputs['UV'], pat.inputs['Vector']); po = pat.outputs['Distance']
+    mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'
+    L.new(po, mx.inputs[0]); mx.inputs[1].default_value = 1.0
+    L.new(noise.outputs['Fac'], mx.inputs[2])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt; bump.inputs['Distance'].default_value = 0.002
+    L.new(mx.outputs[0], bump.inputs['Height']); L.new(bump.outputs['Normal'], p.inputs['Normal'])
+    if mode == 'diffuse':
+        p.inputs['Base Color'].default_value = (0.8, 0.8, 0.8, 1)
+        p.inputs['Roughness'].default_value = 1.0
+        p.inputs['Specular IOR Level'].default_value = 0.0
+    else:
+        p.inputs['Base Color'].default_value = (0, 0, 0, 1)
+        p.inputs['Roughness'].default_value = 0.3
+        p.inputs['Specular IOR Level'].default_value = 0.55
+        p.inputs['Sheen Weight'].default_value = 0.25
+        p.inputs['Sheen Roughness'].default_value = 0.35
+    return m
+
+# ── scene ───────────────────────────────────────────────────────────────────────────────────────────────────────
+def setup():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    try:
+        prefs.compute_device_type = 'METAL'; prefs.get_devices()
+        for dv in prefs.devices: dv.use = True
+        sc.cycles.device = 'GPU'
+    except Exception: pass
+    sc.cycles.samples = SAMPLES
+    sc.cycles.use_denoising = True
+    sc.render.resolution_x = sc.render.resolution_y = RES
+    sc.render.resolution_percentage = 100
+    sc.render.film_transparent = True
+    sc.view_settings.view_transform = 'Raw'
+    sc.view_settings.exposure = EXPOSURE
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_depth = '16'
+    sc.render.image_settings.color_mode = 'RGBA'
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.05, 0.05, 0.055, 1)
+    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
+    # straight on, orthographic: design (x, y) lands at (2x, 2y) in the 400 px picture
+    cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 200 * S
+    co = bpy.data.objects.new('cam', cam); sc.collection.objects.link(co); sc.camera = co
+    co.location = (0, -10, 0); co.rotation_euler = (math.radians(90), 0, 0)
+    # soft studio light: a big key high on the left, a fill on the right, two rims from behind, a soft top
+    def area(name, loc, power, size, color=(1, 1, 1)):
+        l = bpy.data.lights.new(name, 'AREA'); l.energy = power; l.size = size; l.color = color
+        o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
+        d = -np.array(loc, float); d /= np.linalg.norm(d)
+        o.rotation_euler = (math.atan2(math.hypot(d[0], d[1]), -d[2]), 0, math.atan2(d[1], d[0]) + math.pi / 2)
+        tr = o.constraints.new('TRACK_TO'); tr.target = None
+        o.constraints.remove(tr)
+        # aim at the chest
+        from mathutils import Vector
+        o.rotation_euler = (Vector((0, 0, 0.1)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+        return o
+    area('key', (-2.6, -3.2, 2.6), 420, 3.2)
+    area('fill', (3.0, -3.0, 0.6), 130, 3.5)
+    area('rimL', (-2.6, 2.0, 1.2), 260, 1.6)
+    area('rimR', (2.6, 2.0, 1.4), 220, 1.6)
+    area('top', (0, -0.8, 4.0), 140, 3.0)
+    return sc
+
+def build(cut):
+    C = CUTS[cut]
+    sc = setup()
+    surf = Surface(C)
+    front_polys = flatten(C['body'])
+    if C.get('neck'):
+        # a crew neck: the body path runs over the neck, so cut the collar curve's inside out of the front
+        pass
+    # (the back sheet: the body and the back of the neck; a crew neck's back is inside the body already)
+    full = flatten(C['body']) + ([] if C.get('neck') else flatten(C['back']))
+    fr = sheet(surf, front_polys, True, 1.0, 'front')
+    bk = sheet(surf, full, False, 1.5, 'back')
+    if C.get('neck'):
+        # remove the front's faces inside the neck opening
+        me = fr.data
+        neck = flatten(C['neck'])
+        bm = bmesh.new(); bm.from_mesh(me)
+        kill = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            P = np.array([[c.x / S + 100, 100 - c.z / S]])
+            if inside(P, neck)[0]: kill.append(f)
+        bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(me); bm.free()
+    add_mods(fr, 2); add_mods(bk, 1)
+    col = ribbon(surf, C['collar'], C['collarW'], 0.3, 1.6, 'collar')
+    add_mods(col, 2, solid=0.012)
+    bcol = ribbon(surf, C['backCollar'], 3.4, 0.3, 0, 'bcollar', front=False)
+    add_mods(bcol, 1, solid=0.01)
+    arms = []
+    for i, a in enumerate(C['arms']):
+        o = ribbon(surf, a, 4.2, 0.2, 1.4, f'arm{i}'); add_mods(o, 2, solid=0.01); arms.append(o)
+    for mode in ('diffuse', 'gloss'):
+        body_m = cloth('cloth-' + mode, mode, 230 if cut.startswith('tank') else 200, 0.04)
+        rib_m = cloth('rib-' + mode, mode, rib=True, mesh_amt=0.25)
+        for ob in (fr, bk):
+            ob.data.materials.clear(); ob.data.materials.append(body_m)
+        for ob in [col, bcol] + arms:
+            ob.data.materials.clear(); ob.data.materials.append(rib_m)
+        sc.render.filepath = os.path.join(OUT, f'{cut}-{mode}.png')
+        bpy.ops.render.render(write_still=True)
+        print('wrote', sc.render.filepath)
+
+if __name__ == "__main__":
+    for c in CUTS_ARG: build(c)

@@ -251,7 +251,10 @@ const seam = (d, dark, stitch) => `<path d="${d}" fill="none" stroke="#000" stro
 
 // u: this picture's id prefix; cut: 'tee' | 'tank' | 'soc'; small: drawn 44px or under (flat light, no knit, no
 // folds, no stitches, a bigger number)
-function jersey(kit, number, cut, u, { small = false } = {}) {
+function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
+  // the 3D jersey where its render is loaded and the picture is more than a name tag (owner 11-30)
+  const j3 = flat ? null : jersey3d(kit, number, cut, u, small ? 'S' : 'L')
+  if (j3) return j3
   // a football jersey or a tank is the die-cut sticker now (lib/jerseyStyles.js 'diecut-clean', owner 11-29: "I like
   // A"); a club shirt keeps the product shot below
   if (cut !== 'soc') return dieCutJersey(kit, number, cut === 'tank', u, small)
@@ -338,6 +341,66 @@ function jersey(kit, number, cut, u, { small = false } = {}) {
   return out.join('')
 }
 
+// ── The 3D jersey (owner 11-30: "as native as possible ... 3d ones in blender like the ones in the prizepicks
+// screenshot", shot straight on) ────────────────────────────────────────────────────────────────────────────────
+// A fabric jersey rendered front on in soft studio light (scripts/jerseys-3d: Blender builds each cut from the
+// outlines in CUTS above, so they line up exactly). Only the light is rendered, once per cut: the team's colours,
+// stripes, collar and number are drawn flat here as before, then the render's two layers go over them, the shade
+// (black: the folds, the sides turning away, the inside of the neck) and the light (white: the satin sheen). So one
+// render dresses every team, the number sits on the front panel under the same light, and nothing is a photo or a
+// mark. The layers are loaded by lib/appArt.js (lib/jersey3dData.js, the app only); until then, and for a name tag
+// (24px or under), the flat drawing stands in.
+let LAYERS = null
+export const setJersey3d = layers => { LAYERS = layers }
+export const has3d = () => !!LAYERS
+// the layers a picture uses, put once in its outermost <defs> (jerseySvg), whatever nests them
+let NEED = null
+const LAYER_ID = (key, part) => `j3${key}${part}`
+function useLayer(key, part) {
+  NEED?.add(key)
+  return `<use href="#${LAYER_ID(key, part)}"/>`
+}
+function layerDefs() {
+  if (!NEED?.size) return ''
+  let d = ''
+  for (const key of NEED) for (const part of ['s', 'l']) d += `<image id="${LAYER_ID(key, part)}" width="200" height="200" href="${LAYERS[key][part === 's' ? 'shade' : 'light']}"/>`
+  return `<defs>${d}</defs>`
+}
+// mode: 'L' (the sewn number), 'S' (a heavier, bigger one: drawn 60px or under), 'both' (picked by the picture's size)
+function jersey3d(kit, number, cut, u, mode = 'L') {
+  if (!LAYERS) return null
+  const key = cut === 'tank' ? (kit.neck === 'round' ? 'tankr' : 'tankv') : cut
+  if (!LAYERS[key]) return null
+  const S = CUTS[cut]
+  const round = cut === 'tank' && kit.neck === 'round'
+  const bodyD = round ? S.bodyRound : S.body
+  const dark = lum(kit.body) < 0.03
+  const n = String(number ?? '').slice(0, 2)
+  const [nx, ny, nh, nw] = S.num
+  const trim = kit.line ?? (contrast(kit.collar, kit.body) > 1.4 ? kit.collar : null)
+  const num = (small, cls = '') => n ? `<g${cls ? ` class="${cls}"` : ''}>` + word(kit.face ?? 'num', n, nx, ny + (small ? 2 : 1), small ? nh * 1.5 : nh * 1.06, small ? nw * 1.24 : nw * 1.04,
+    { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
+      lw: small || kit.pat ? 5 : 3.6, line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0.12 : 0.18, id: u + (small ? 'ns' : 'nl') }) + '</g>' : ''
+  const out = [
+    mode === 'both' ? `<style>.${u}S{display:none}@media (max-width:60px),(max-height:60px){.${u}L{display:none}.${u}S{display:inline}}</style>` : '',
+    `<defs><clipPath id="${u}b"><path d="${bodyD}"/></clipPath><filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`,
+    // its shadow, soft, a little below
+    `<path d="${bodyD}" fill="#000" opacity=".4" filter="url(#${u}sh)" transform="translate(0 5)"/>`,
+    `<path d="${bodyD}" fill="${kit.body}"/>`,
+    `<g clip-path="url(#${u}b)">`, shirtPattern(kit.pat),
+  ]
+  ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i])}</g>`))
+  ;(S.arms ?? []).forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="4.2"/>`))
+  out.push(mode === 'both' ? num(false, u + 'L') + num(true, u + 'S') : num(mode === 'S'), '</g>')
+  // the neck: the inside of the back, its band, the collar
+  out.push(`<path d="${round ? S.backRound : S.back}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
+    `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="3.4" stroke-linecap="round"/>`,
+    `<path d="${round ? S.collarRound : S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW}" stroke-linejoin="round"/>`)
+  // the light: the render's shade and sheen over everything sewn on
+  out.push(useLayer(key, 's'), useLayer(key, 'l'))
+  return out.join('')
+}
+
 // ── Tiles ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // The app's dark surface, a 1px hairline, the team's colour as a low wash of light behind the jersey and nothing
 // else. Type is the app's condensed caps, drawn as paths.
@@ -377,9 +440,9 @@ function cardSquare(kit, team, number, pos, tank, T, u) {
     (pos ? label(pos, 200 - 18 - 12, 176, 13, 44, '#c4ccc9') : '')
 }
 // a row's picture: the jersey in a small rounded tile
-function cardSmall(kit, number, tank, u, small) {
+function cardSmall(kit, number, tank, u, small, flat = false) {
   return tile(200, 200, 40, washOf(kit), TIERS[0], u, [100, 92, 130]) +
-    `<g transform="${small ? 'translate(7 6) scale(.93)' : 'translate(14 12) scale(.86)'}">${jersey(kit, number, tank, u + 'j', { small })}</g>`
+    `<g transform="${small ? 'translate(7 6) scale(.93)' : 'translate(14 12) scale(.86)'}">${jersey(kit, number, tank, u + 'j', { small, flat })}</g>`
 }
 
 // ── Badge and jersey ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -390,14 +453,18 @@ function cardSmall(kit, number, tank, u, small) {
 export const DUO = { badge: [0, 0, 1.12], jersey: [56, 54, 0.73] }
 function duo(league, team, colors, kit, number, tank, u, size) {
   const hasBadge = team && (colors?.[0] || (league === 'nfl' && NFL_KITS[team]) || (league === 'nba' && NBA_LOOKS[team]))
-  const one = small => {
+  // (the 3D jersey where it's loaded, the die-cut as a name tag, 24px or under)
+  const one = (small, flat = false) => {
     const [bx, by, bk] = DUO.badge, [jx, jy, jk] = DUO.jersey
+    const id = u + (flat ? 'dt' : small ? 'ds' : 'dl')
     return (hasBadge ? `<g transform="translate(${bx} ${by}) scale(${bk})">${badgeBody({ league, team, colors, small })}</g>` : '') +
-      `<g transform="translate(${hasBadge ? jx : 0} ${hasBadge ? jy : 0}) scale(${hasBadge ? jk : 1})">${dieCutJersey(kit, number, tank, u + (small ? 'ds' : 'dl'), small)}</g>`
+      `<g transform="translate(${hasBadge ? jx : 0} ${hasBadge ? jy : 0}) scale(${hasBadge ? jk : 1})">${(!flat && jersey3d(kit, number, tank ? 'tank' : 'tee', id, small ? 'S' : 'L')) || dieCutJersey(kit, number, tank, id, small)}</g>`
   }
+  const tag = has3d()
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
-    `<style>.${u}S{display:none}@media (max-width:60px),(max-height:60px){.${u}L{display:none}.${u}S{display:inline}}</style>` +
-    `<g class="${u}L">${one(false)}</g><g class="${u}S">${one(true)}</g></svg>`
+    `<style>.${u}S,.${u}T{display:none}@media (max-width:60px),(max-height:60px){.${u}L{display:none}.${u}S{display:inline}}` +
+    (tag ? `@media (max-width:24px),(max-height:24px){.${u}S{display:none}.${u}T{display:inline}}` : '') + '</style>' +
+    `<g class="${u}L">${one(false)}</g><g class="${u}S">${one(true)}</g>${tag ? `<g class="${u}T">${one(true, true)}</g>` : ''}</svg>`
 }
 
 // ── Public ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -407,11 +474,23 @@ let seq = 0
 // card; a wide one, the card.
 const STYLE = '<style>.sq,.sm,.xs{display:none}@media (max-aspect-ratio:6/5){.big{display:none}.sq{display:inline}}' +
   '@media (max-width:72px),(max-height:60px){.big,.sq{display:none}.sm{display:inline}}' +
-  '@media (max-width:44px),(max-height:44px){.sm{display:none}.xs{display:inline}}</style>'
+  '@media (max-width:44px),(max-height:44px){.sm{display:none}.xs{display:inline}}' +
+  // (a name tag, 24px or under: the flat drawing; the 3D one's folds are noise there)
+  '.xxs{display:none}@media (max-width:24px),(max-height:24px){.xs{display:none}.xxs{display:inline}}</style>'
 
 // A player. { league: 'nfl'|'nba'|'cfb'|'cbb'|'mlb'|'soc'|'nat', team: 'CIN', colors: [c1, c2], number: 9, pos: 'QB',
 //   rank: 0-3 (Common, Rare, Epic, Legend), size (height in px), variant: 'auto' | 'card' | 'square' | 'small' }
-export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto' } = {}) {
+export function jerseySvg(o = {}) {
+  NEED = new Set()
+  try {
+    const svg = jerseySvg0(o)
+    const defs = layerDefs()
+    if (!defs) return svg
+    const at = svg.indexOf('>') + 1
+    return svg.slice(0, at) + defs + svg.slice(at)
+  } finally { NEED = null }
+}
+function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto' } = {}) {
   const u = 'j' + (++seq).toString(36) + '_'
   // the cut: a slim tank for basketball, a club shirt for football clubs and nations, else a football jersey
   const tank = league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee'
@@ -427,6 +506,11 @@ export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos 
   // his team's badge with his jersey over it, where the website stands his photo in front of his team's logo
   if (variant === 'duo' && tank !== 'soc') return duo(league, team, colors, kit, number, tank === 'tank', u, size)
   // (the die-cut switches to its slot-card drawing at 60px or under by itself)
+  // the 3D jersey set loose: the sewn number, the bigger one at 60px or under, the flat drawing as a name tag
+  if (variant === 'bare' && has3d()) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
+    `<style>.${u}T{display:none}@media (max-width:24px),(max-height:24px){.${u}D{display:none}.${u}T{display:inline}}</style>` +
+    `<g class="${u}D">${jersey3d(kit, number, tank, u + 'd', 'both')}</g>` +
+    `<g class="${u}T">${tank === 'soc' ? jersey(kit, number, tank, u + 'x', { small: true, flat: true }) : dieCutJersey(kit, number, tank === 'tank', u + 't', true)}</g></svg>`
   if (variant === 'bare' && tank !== 'soc') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">${dieCutBoth(kit, number, tank === 'tank', u)}</svg>`
   if (variant === 'bare') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
     '<style>.xs{display:none}@media (max-width:44px){.fu{display:none}.xs{display:inline}}</style>' +
@@ -439,7 +523,8 @@ export function jerseySvg({ league = 'nfl', team = '', colors, number = '', pos 
     svg('big', '0 0 276 200', card(kit, team, number, pos, tank, T, u + 'w')) +
     svg('sq', '0 0 200 200', cardSquare(kit, team, number, pos, tank, T, u + 'q')) +
     svg('sm', '0 0 200 200', cardSmall(kit, number, tank, u + 's', false)) +
-    svg('xs', '0 0 200 200', cardSmall(kit, number, tank, u + 'x', true)) + '</svg>'
+    svg('xs', '0 0 200 200', cardSmall(kit, number, tank, u + 'x', true)) +
+    (has3d() ? svg('xxs', '0 0 200 200', cardSmall(kit, number, tank, u + 'z', true, true)) : '') + '</svg>'
 }
 
 export const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
