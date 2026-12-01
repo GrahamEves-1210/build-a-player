@@ -66,6 +66,8 @@ export function paintHead(src, kind, skin, look = 'face') {
           const ex = cx + sd * gap
           g.strokeStyle = css(t, 0.55, 0.8); g.lineWidth = 4.2
           g.beginPath(); g.moveTo(ex - sd * 14, eye - 9); g.quadraticCurveTo(ex, eye - 13, ex + sd * 15, eye - 9.5); g.stroke()
+          // abstract eyes (owner 12-01): a soft dark almond, no white or iris
+          g.fillStyle = css(t, 0.38, 0.85); g.beginPath(); g.ellipse(ex, eye + 1, 8, 3.4, 0, 0, Math.PI * 2); g.fill()
         }
         g.fillStyle = css(t, 0.7, 0.7); g.beginPath(); g.ellipse(cx, nose, 10.5, 3.8, 0, 0, Math.PI * 2); g.fill()
         // the mouth, simple again (owner 12-01): a short level line
