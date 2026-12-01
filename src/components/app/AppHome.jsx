@@ -412,7 +412,7 @@ let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens t
 // `soon`: modes this sport shows locked as COMING SOON ({ career, salary, squad }: soccer's
 // SOCCER_MODES). `faces`: soccer's strikers on its two pool cards ({ current, alltime }, headshot ids)
 // 2 Minute Drill on Home (owner 11-30: hidden for now, Depth Chart back in its spot; /2-minute-drill still opens it)
-const DRILL_LIVE = false
+const DRILL_LIVE = true
 
 export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
   const prog = useProgress()
