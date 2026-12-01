@@ -8757,3 +8757,6 @@ html.app-look:not(.is-app) .splash-feature::after { content: counter(sf, decimal
 html.app-look:not(.is-app) .splash-feature-title { font-family: var(--bap-label); font-size: 26px; letter-spacing: .08em; margin-bottom: 8px; }
 html.app-look:not(.is-app) .splash-feature-desc { font-family: var(--bap-body); font-size: 14px; line-height: 1.5; color: var(--bap-text-3); max-width: 48ch; }
 @media (max-width: 899px) { html.app-look:not(.is-app) .splash-features { grid-template-columns: 1fr; padding: 28px 16px 0; } }
+html.app-look:not(.is-app) .splash-features-head { grid-column: 1 / -1; margin: 0 0 14px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, #62E29F); }
+.splash-features-head { display: none; }
+html.app-look:not(.is-app) .splash-features-head { display: block; }

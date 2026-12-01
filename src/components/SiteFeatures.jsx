@@ -16,30 +16,31 @@ const IconClimb = () => (
   <svg {...I}><rect x="3" y="13" width="4" height="8" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="17" y="3" width="4" height="18" rx="1" /></svg>
 )
 
+// How to play, in the app intro's words (onboarding/Onboarding.jsx: spin, the trait, play it out), then the rest
 const FEATURES = {
   nfl: [
-    { Icon: IconSpin, title: 'Build a player', text: "Spin a team, land on a real player, take one trait. Josh Allen's arm, Saquon's legs, whatever the wheel gives. Fill every slot." },
-    { Icon: IconTrophy, title: 'Play the season', text: 'Seventeen games and the playoffs decide it: an MVP, a Super Bowl or an early exit. Or start a Career and run it from draft day to retirement.' },
-    { Icon: IconLive, title: 'Beat real people', text: 'The Trait Auction puts two or three players in a room with $20 each to bid on real players\' traits, slot by slot. The best overall wins.' },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a player off its roster. Some spins land Mahomes. Some land the backup.' },
+    { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
+    { Icon: IconTrophy, title: 'Play it out', text: 'The ratings play the games. Win the title, or go back and build a better one.' },
+    { Icon: IconClimb, title: 'Keep building', text: 'Career, Franchise, the Trait Auction and the Daily Challenge. Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   bucket: [
-    { Icon: IconSpin, title: 'Build a player', text: "Spin a team, land on a real player, take one trait. Steph's jumper, Kyrie's handles, whatever the wheel gives. Fill every slot." },
-    { Icon: IconTrophy, title: 'Play the season', text: 'Eighty-two games and the playoffs decide it: an MVP, a ring or an early exit. Or start a Career and run it from draft day to retirement.' },
-    { Icon: IconLive, title: 'Beat real people', text: 'Blacktop is live 1v1, 2v2 and 3v3, played to 11. The Trait Auction puts two or three people in a room with $20 each to bid on real players\' traits.' },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a player off its roster. Some spins land Steph. Some land the end of the bench.' },
+    { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Steph's jumper, Kyrie's handles, Giannis's size. Fill every slot and the overall is set." },
+    { Icon: IconTrophy, title: 'Play it out', text: 'The ratings play the games. Win the title, or go back and build a better one.' },
+    { Icon: IconClimb, title: 'Keep building', text: 'Career, Franchise, Blacktop and the Trait Auction. Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   soccer: [
-    { Icon: IconSpin, title: 'Build a striker', text: "Spin a club, land on one of its real players, take one trait. Haaland's finishing, Mbappé's pace, whatever the wheel gives. Fill every slot." },
-    { Icon: IconTrophy, title: 'Play the season', text: "A Champions League season for the club: the league phase, the knockouts, the trophy and the top scorer award on the line. Or start a Career and run it from the academy to the Ballon d'Or." },
-    { Icon: IconLive, title: 'Play the World Cup', text: "Spin the All-Time pool for the World Cup's legends, 48 nations across history, then take a nation through the group and the knockouts." },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Spin for a star', text: 'First a club, then a player off its squad. Some spins land Haaland. Some land a squad player.' },
+    { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Haaland's finishing, Mbappé's pace, Kane's vision. Fill every slot and the overall is set." },
+    { Icon: IconTrophy, title: 'Play it out', text: 'The ratings play the matches: a Champions League run or a World Cup. Lift it, or go back and build a better one.' },
+    { Icon: IconClimb, title: 'Keep building', text: 'Career, Salary Cap and the Trait Auction. Every match earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   baseball: [
-    { Icon: IconSpin, title: 'Build a player', text: "Spin an MLB team, land on one of its hitters or pitchers, take one trait. Judge's power, Skenes's fastball, whatever the wheel gives. Fill every slot." },
-    { Icon: IconTrophy, title: 'Play the season', text: '162 games and the postseason decide it: the MVP, the Cy Young, the World Series.' },
-    { Icon: IconLive, title: 'Draft the legends', text: 'Spin the All-Time pool for the franchise greats, then play the season with any of the 30 clubs.' },
-    { Icon: IconClimb, title: 'Climb the leaderboards', text: 'Every game earns XP and coins toward the next level and the Builder Pass. The best builds stay on the profile, and the top ones go on the leaderboards.' },
+    { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a hitter or pitcher off its roster. Some spins land Judge. Some land the long man.' },
+    { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Judge's power, Skenes's fastball, a leadoff man's speed. Fill every slot and the overall is set." },
+    { Icon: IconTrophy, title: 'Play it out', text: 'The ratings play 162 games and the postseason. Win it all, or go back and build a better one.' },
+    { Icon: IconClimb, title: 'Keep building', text: 'Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
 }
 
@@ -48,6 +49,7 @@ export default function SiteFeatures({ sport = 'nfl', className = '' }) {
   const list = FEATURES[sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl']
   return (
     <section className={`splash-features${sport === 'bucket' ? ' splash-features--bucket' : sport === 'soccer' ? ' splash-features--soccer' : sport === 'baseball' ? ' splash-features--baseball' : ''} ${className}`} aria-label="How it plays">
+      <h2 className="splash-features-head">How to play</h2>
       {list.map(({ Icon, title, text }, i) => (
         <div key={title} className="splash-feature" style={{ '--i': i }}>
           <span className="splash-feature-icon"><Icon /></span>
