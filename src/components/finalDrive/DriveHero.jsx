@@ -68,9 +68,9 @@ export function DriveHero({ d, kind = null, children }) {
   return (
     <section className="fdh-hero">
       <div className="fdh-bug" style={{ '--c1': teamColor(d.me), '--c2': teamColor(d.opp) }}>
-        <span className="fdh-bug-t"><Badge ab={d.me} /><em>{d.me}</em><b>{d.myScore}</b></span>
+        <span className="fdh-bug-t"><Badge ab={d.me} /><b>{d.myScore}</b></span>
         <span className="fdh-bug-c"><small>Q4</small><b>{clockText(d.clock)}</b></span>
-        <span className="fdh-bug-t fdh-bug-t--r"><b>{d.oppScore}</b><em>{d.opp}</em><Badge ab={d.opp} /></span>
+        <span className="fdh-bug-t fdh-bug-t--r"><b>{d.oppScore}</b><Badge ab={d.opp} /></span>
       </div>
       {kind && <div className="fdh-kind">{kind}</div>}
       <h2 className="fdh-head"><span className={m < 0 ? 'is-down' : m > 0 ? 'is-up' : ''}>{lead}</span> {clockText(d.clock)} TO PLAY.</h2>
