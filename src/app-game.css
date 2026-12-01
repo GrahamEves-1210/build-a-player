@@ -8761,3 +8761,17 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
   .ag-home .ag-more .ag-mc--salary.is-small .ag-mc-shot { top: 70px; left: 14px; right: 26px; }
   .ag-home .ag-more .ag-mc--salary.is-small .ag-mc-shot img { margin-top: 0; }
 }
+
+/* the spin screens' Physical / Mental / Skill buttons hidden: every trait card shows (owner 11-30) */
+.category-pills--none > .cat-pill { display: none !important; }
+/* (with every card showing, the HT/WT box sat on the top cards: on a computer it goes under RESET, in the clear strip
+   at the stage's left edge, owner 11-30) */
+@media (min-width: 769px) {
+  html.app-look .category-pills--none .hw-tracker-pills { left: calc(256px - 50vw); top: 66px; flex-direction: column; align-items: stretch; min-width: 0; width: 100px; }
+  html.app-look .category-pills--none .hw-tracker-pills .hw-stat { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 6px 10px; }
+}
+/* (the Sandbox box sat on the top-right card now that every card shows: bottom-left of the stage, in the clear, like
+   soccer's, owner 11-30) */
+@media (min-width: 769px) {
+  html.app-look .sil-sandbox-outer--app { top: auto !important; bottom: 14px !important; left: 14px !important; right: auto !important; }
+}
