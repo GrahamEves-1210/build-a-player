@@ -1,7 +1,7 @@
 // The clean build's leak check (scripts/clean-flag.mjs: app-clean, the App Store IP-safe build). Run it on a clean
 // dist before every app-clean build; scripts/clean-dist.mjs runs it as its last step and fails the build on a leak.
 //
-//   VITE_CLEAN=1 npm run build:app   (or the same steps without cap sync)
+//   npm run build   (or npm run build:app)
 //   node scripts/clean-audit.mjs [dist]
 //
 // It fails on:
@@ -70,6 +70,8 @@ const PHOTO_HOST = /https?:\/\/[a-z0-9.-]*\b(espncdn\.com|espn\.com|fotmob\.com|
 const LITERAL = /"((?:[^"\\\n]|\\.){2,20000})"|'((?:[^'\\\n]|\\.){2,20000})'|`((?:[^`\\]|\\.){2,20000})`/g
 // (the Inter typeface is no club: a font's name in a stylesheet or a fonts address)
 const FONT = /family=[^"'&>]*|font-family:[^;}"]*/g
+// players whose names hold a team's nickname (no team: the man)
+const PEOPLE = /\bMagic Johnson\b/g
 const near = (s, i, n = 0) => s.slice(Math.max(0, i - 60), i + n + 60).replace(/\s+/g, ' ')
 
 // the pro teams' full names and nicknames (src/data/jersey-index.json), for the HTML: the page's own words never go
@@ -125,7 +127,7 @@ export function auditDist(dist = 'dist', { strict = false, quiet = false } = {})
       // each sentence on its own, so a disclaimer is judged by itself
       for (const part of src.split(/(?<=[.!?])\s+|[<>]|"\s*,\s*"/)) {
         if (DISCLAIMER.test(part)) continue
-        const hit = part.match(MARK) || (!/\.css$/.test(f) && part.replace(FONT, ' ').match(CLUB_MARK)) || (TEAM && /\.html?$/.test(f) && part.match(TEAM))
+        const hit = part.match(MARK) || (!/\.css$/.test(f) && part.replace(FONT, ' ').match(CLUB_MARK)) || (TEAM && /\.html?$/.test(f) && part.replace(PEOPLE, ' ').match(TEAM))
         if (hit) fails.push(`text  ${f}: "${hit[0]}": …${near(part, hit.index, hit[0].length)}…`)
         const host = part.match(PHOTO_HOST)
         if (host) fails.push(`url   ${f}: ${host[0]}`)

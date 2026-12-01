@@ -1,9 +1,7 @@
-// The clean build (App Store IP-safe: jerseys and team tags for photos and logos, no league marks in the copy) is
-// a build-time switch, on when any of these is set at build time:
-//   VITE_CLEAN=1                 any build, by hand (npm run build, npm run build:app, vite)
-//   CF_PAGES_BRANCH=app-clean    Cloudflare Pages building the app-clean branch (its preview site)
-//   CM_BRANCH=app-clean          Codemagic building the app-clean branch
-// main, app and every other branch build with it off. vite.config.js turns it into __CLEAN__ (lib/platform.js:
-// CLEAN), and scripts/clean-dist.mjs cleans the built HTML and drops the logo files.
-export const isClean = (env = process.env) =>
-  env.VITE_CLEAN === '1' || env.VITE_CLEAN === 'true' || env.CF_PAGES_BRANCH === 'app-clean' || env.CM_BRANCH === 'app-clean'
+// The clean build (IP-safe: jerseys and team tags for photos and logos, no league marks or team nicknames in the
+// copy) is on for EVERY build since 11-30 (owner: the website goes clean too), so main, app and app-clean ship the
+// same thing. It's off only when turned off by hand at build time:
+//   VITE_CLEAN=0                 any build (npm run build, npm run build:app, vite), for a look at the old site
+// vite.config.js turns it into __CLEAN__ (lib/platform.js: CLEAN), and scripts/clean-dist.mjs cleans the built HTML,
+// drops the logo files and fails the build on a leak (scripts/clean-audit.mjs).
+export const isClean = (env = process.env) => !(env.VITE_CLEAN === '0' || env.VITE_CLEAN === 'false')

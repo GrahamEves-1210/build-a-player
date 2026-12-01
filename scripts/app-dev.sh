@@ -17,7 +17,7 @@ xcrun simctl boot "$ID" 2>/dev/null || true
 open /Applications/Xcode.app/Contents/Applications/DeviceHub.app 2>/dev/null || open -a Simulator 2>/dev/null || true
 
 # the dev server, in app mode (clean unless APP_FULL=1)
-if [ -z "$APP_FULL" ]; then export VITE_CLEAN=1; fi
+if [ -n "$APP_FULL" ]; then export VITE_CLEAN=0; fi
 npx vite --mode app --port $PORT --strictPort --host 127.0.0.1 &
 VITE=$!
 trap 'kill $VITE 2>/dev/null' EXIT INT TERM

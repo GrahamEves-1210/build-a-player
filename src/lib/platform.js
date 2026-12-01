@@ -15,11 +15,10 @@ const appSim = () => {
     return sessionStorage.getItem('bap_appsim') === '1'
   } catch { return false }
 }
-// The clean build (App Store IP-safe), set when it's built (scripts/clean-flag.mjs: the app-clean branch on Cloudflare
-// Pages or Codemagic, or VITE_CLEAN=1): the website shows the app's art and words too (jerseys and team tags for
+// The clean build (IP-safe), on for every build since 11-30 (scripts/clean-flag.mjs; VITE_CLEAN=0 turns it off):
+// the website shows the app's art and words too (jerseys and team tags for
 // photos, logos and crests, lib/appArt.js; no league marks in the copy, lib/appTerms.js; drawn heads on the figures).
-// Off on main and app, where nothing changes. To look at it locally: ?clean=1 on the dev server or a localhost
-// preview (it sticks for the tab; ?clean=0 ends it).
+// (?clean=1 on the dev server or a localhost preview still forces it on a VITE_CLEAN=0 server; ?clean=0 ends it.)
 const BUILT_CLEAN = typeof __CLEAN__ !== 'undefined' && __CLEAN__ === true
 const cleanSim = () => {
   try {

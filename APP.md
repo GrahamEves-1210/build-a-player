@@ -55,10 +55,10 @@ so that function has to be live on the website before review. It uses the
 3. The build appears in App Store Connect → TestFlight. Install Apple's **TestFlight** app on your iPhone to try it.
 
 **The clean build** (`app-clean`, the App Store fallback) is the same code with one build-time switch
-(`scripts/clean-flag.mjs`). It is on when Codemagic or Cloudflare Pages builds the `app-clean` branch, or with
-`VITE_CLEAN=1`. With it on, the website shows the app's art too: jerseys and team tags instead of photos, logos and
+(`scripts/clean-flag.mjs`). Since 11-30 it is on for every build (`main`, `app`, `app-clean`); `VITE_CLEAN=0` turns it
+off by hand. With it on, the website shows the app's art too: jerseys and team tags instead of photos, logos and
 crests, drawn heads on the figures, Home's figures with the team marks painted out, and no league marks in the copy.
-The disclaimers keep the league names. `main` and `app` build with it off. To check it locally, add `?clean=1` on the dev server.
+The disclaimers keep the league names.
 
 ## Submitting to the App Store
 

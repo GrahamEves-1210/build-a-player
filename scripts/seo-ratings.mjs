@@ -2,8 +2,7 @@
 //   /<sport>/ratings                 the hub: every team, and the top grades in each trait
 //   /<sport>/ratings/<team>          a club's (or a World Cup nation's legends') grades in one table
 //   /<sport>/ratings/<player>        one page per real man in the pool: his grades, a plain write-up, a link into the mode
-// for soccer and baseball, each only while that sport is live (src/lib/soccerLive.js, baseballLive.js), and never in the
-// clean build. Static HTML, no React: written as dist/<sport>/ratings.html and dist/<sport>/ratings/<slug>.html, which
+// for soccer and baseball, each only while that sport is live (src/lib/soccerLive.js, baseballLive.js). Static HTML, no React: written as dist/<sport>/ratings.html and dist/<sport>/ratings/<slug>.html, which
 // Cloudflare Pages serves at the extensionless paths ahead of the SPA fallback in public/_redirects (no index.html in
 // a folder, so /soccer keeps serving soccer.html). The pages' URLs go into dist/sitemap.xml.
 //
@@ -13,7 +12,8 @@ import { isClean } from './clean-flag.mjs'
 import { AI_REF_JS } from './seo/head.mjs'
 import { SITE, GRADES, letter, esc, sportLive, loadSoccer, loadBaseball, summary, avgOf, topOf } from './seo/sports.mjs'
 
-if (isClean()) { console.log('seo-ratings: off in the clean build'); process.exit(0) }
+// (the clean build, every build since 11-30: the pages keep the grades but draw no photos; clean-dist.mjs cleans the words)
+const clean = isClean()
 const sports = []
 if (sportLive('soccer')) sports.push(await loadSoccer())
 if (sportLive('baseball')) sports.push(await loadBaseball())
@@ -22,6 +22,7 @@ for (const s of ['soccer', 'baseball']) if (!sports.some(x => x.id === s)) {
   rmSync(`dist/${s}/ratings`, { recursive: true, force: true }); rmSync(`dist/${s}/ratings.html`, { force: true })
 }
 if (!sports.length) process.exit(0)
+if (clean) for (const s of sports) for (const p of s.people) p.photo = null   // initials, no player photos
 
 mkdirSync('dist/seo', { recursive: true })
 copyFileSync('scripts/seo/ratings.css', 'dist/seo/ratings.css')
