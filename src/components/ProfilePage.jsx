@@ -123,6 +123,7 @@ import BaseballCareer from './app/BaseballCareer'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { spectrumColor } from '../lib/gradeColors'
 import { openBillingPortal, BILLING_DUE } from '../lib/webCheckout'
+import { ScreenFooter } from './SiteFooter'
 
 // a trait's player by name: an older save kept only the short name (a last name, or for a few
 // players just their suffix: 'Jr.' for Michael Porter Jr.): the full name from that team's roster
@@ -1732,6 +1733,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
       </div>
 
+      <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />
     </div>
   )
 }

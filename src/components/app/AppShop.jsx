@@ -23,6 +23,7 @@ import { motionReduced } from '../../lib/settings'
 import InviteCoins from './InviteCoins'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
 import './shop-v2.css'
+import { ScreenFooter } from '../SiteFooter'
 
 // The shop (app): coins buy avatars, name colors and effects, nameplates and
 // victory effects/sounds. BAP Pro includes the Pro Vault. Opened from Home (the
@@ -590,6 +591,7 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
         )}
       </div>
       <AnimatePresence>{open && <ItemSheet key={open} id={open} name={name} onClose={() => setOpen(null)} onNeedCoins={() => setTab(sells ? 'coins' : 'featured')} />}</AnimatePresence>
+      <ScreenFooter />
     </div>
   )
 }
