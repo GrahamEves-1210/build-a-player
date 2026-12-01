@@ -641,3 +641,9 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
 }
 /* (one row, no row label: the last column keeps off the card's edge) */
 .sk-ss-table :is(th, td):last-child { padding-right: 14px; }
+/* (owner 12-01: lines between the columns, so the season line reads as a table) */
+.sk-ss-table :is(th, td) + :is(th, td) { border-left: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+.sk-ss-table thead th { border-bottom: 1px solid var(--bap-line-hi, rgba(255,255,255,.18)); }
+.sk-ss-table + .sk-ss-table { border-top: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+.sk-ss-table :is(th, td) { padding-left: 6px; padding-right: 6px; }
+.sk-ss-table :is(th, td) { text-align: center !important; }
