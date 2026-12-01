@@ -3,7 +3,6 @@
 import './driveHero.css'
 import { teamColor, teamColor2, teamName, clockText, spotText } from '../../lib/finalDrive/say'
 import { badgeSrc } from './FieldView'
-import { IconBuild, IconWhistle, IconCheck, IconFlame, IconTrophy, IconCalendar } from '../app/icons'
 
 const lum = hex => { const h = String(hex).replace('#', ''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 }
 const ink = hex => (lum(hex) > 0.58 ? '#0b0f0c' : '#fff')
@@ -33,46 +32,76 @@ export function MiniField({ d }) {
   )
 }
 
-// today's drive: the board, the situation in big type, the ball on the field
+// the yardage to go as a sideline chain crew sees it (owner 12-01: "make it our own"): a measuring rule from our goal
+// line to theirs, a tick every five yards, the ball's spot, the line to gain, and a bracket over what's left to score
+export function Ruler({ d }) {
+  const x = 100 - d.yl
+  const X = v => 4 + v * 0.92
+  const toGo = Math.min(100, x + 10)
+  return (
+    <div className="fdh-ruler">
+      <svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="12" width="4" height="10" fill={teamColor(d.me)} />
+        <rect x="96" y="12" width="4" height="10" fill={teamColor(d.opp)} />
+        <line x1={X(0)} x2={X(100)} y1="22" y2="22" stroke="rgba(255,255,255,.5)" strokeWidth="0.35" />
+        {Array.from({ length: 21 }, (_, i) => i * 5).map(v => <line key={v} x1={X(v)} x2={X(v)} y1={v % 10 ? 19.5 : 17} y2="22" stroke={v === 50 ? '#fff' : 'rgba(255,255,255,.45)'} strokeWidth={v % 50 ? 0.25 : 0.45} />)}
+        <rect x={X(x)} y="12" width={X(100) - X(x)} height="3" fill="var(--fd-acc)" opacity=".9" />
+        {d.yl > 10 && <line x1={X(toGo)} x2={X(toGo)} y1="11" y2="22" stroke="#f3d34a" strokeWidth="0.55" />}
+        <path d={`M ${X(x) - 1.6} 23.8 L ${X(x) + 1.6} 23.8 L ${X(x)} 20.6 Z`} fill="#fff" />
+        <line x1={X(x)} x2={X(x)} y1="11" y2="22" stroke="#fff" strokeWidth="0.55" />
+      </svg>
+      <div className="fdh-ruler-l">
+        <span>OWN GOAL</span>
+        <b>{d.yl} YARDS TO SCORE</b>
+        <span>END ZONE</span>
+      </div>
+    </div>
+  )
+}
+
+// today's drive (owner 12-01: "its outside UI is not different enough"): a broadcast bug on top, the spot said as a
+// headline, the yards left on a chain crew's rule, the facts in one line
 export function DriveHero({ d, kind = null, children }) {
   const m = d.myScore - d.oppScore
-  const sit = m < 0 ? `DOWN ${-m}` : m > 0 ? `UP ${m}` : 'TIED'
+  const lead = m < 0 ? `DOWN ${-m}.` : m > 0 ? `UP ${m}.` : 'TIED.'
+  const need = m < 0 ? (-m <= 3 ? 'A FIELD GOAL TIES IT' : -m <= 8 ? 'IT TAKES A TOUCHDOWN' : 'TWO SCORES NEEDED') : m > 0 ? 'KEEP THE BALL, KEEP THE LEAD' : 'WIN IT OR GO TO OVERTIME'
   return (
     <section className="fdh-hero">
-      {kind && <div className="fdh-kind">{kind}</div>}
-      <div className="fdh-board">
-        <span className="fdh-team"><Badge ab={d.me} big /><b>{d.myScore}</b></span>
-        <span className="fdh-clock"><small>Q4</small><b>{clockText(d.clock)}</b></span>
-        <span className="fdh-team fdh-team--r"><b>{d.oppScore}</b><Badge ab={d.opp} big /></span>
+      <div className="fdh-bug" style={{ '--c1': teamColor(d.me), '--c2': teamColor(d.opp) }}>
+        <span className="fdh-bug-t"><Badge ab={d.me} /><em>{d.me}</em><b>{d.myScore}</b></span>
+        <span className="fdh-bug-c"><small>Q4</small><b>{clockText(d.clock)}</b></span>
+        <span className="fdh-bug-t fdh-bug-t--r"><b>{d.oppScore}</b><em>{d.opp}</em><Badge ab={d.opp} /></span>
       </div>
-      <div className="fdh-sit"><b className={m < 0 ? 'is-down' : m > 0 ? 'is-up' : ''}>{sit}</b><i>·</i><b>{spotText(d.yl, d.me, d.opp)}</b></div>
-      <MiniField d={d} />
-      <div className="fdh-tags">
-        <span>{teamName(d.me).toUpperCase()} BALL</span>
-        <span>TIMEOUTS {d.toMine}–{d.toOpp}</span>
-        <span>{ROUND[d.round] ?? `WEEK ${d.week}`} · {d.season}</span>
+      {kind && <div className="fdh-kind">{kind}</div>}
+      <h2 className="fdh-head"><span className={m < 0 ? 'is-down' : m > 0 ? 'is-up' : ''}>{lead}</span> {clockText(d.clock)} TO PLAY.</h2>
+      <div className="fdh-need">{need}</div>
+      <Ruler d={d} />
+      <div className="fdh-facts">
+        <span><small>BALL</small>{spotText(d.yl, d.me, d.opp)}</span>
+        <span><small>TIMEOUTS</small>{d.toMine} LEFT</span>
+        <span><small>GAME</small>{ROUND[d.round] ?? `WEEK ${d.week}`} · {d.season}</span>
       </div>
       {children}
     </section>
   )
 }
 
-// how it plays, in three marks
+// how it plays: three numbered beats
 export function Steps() {
-  const S = [[IconBuild, 'SPIN A QB'], [IconWhistle, 'CALL EVERY SNAP'], [IconCheck, 'GET GRADED']]
+  const S = ['SPIN A QB', 'CALL EVERY SNAP', 'GRADED AGAINST NFL PLAY-CALLERS']
   return (
     <ol className="fdh-steps" aria-label="How it plays">
-      {S.map(([I, t], i) => <li key={t}><I size={26} /><b>{t}</b>{i < 2 && <span className="fdh-step-arrow" aria-hidden="true">›</span>}</li>)}
+      {S.map((t, i) => <li key={t}><i>{String(i + 1).padStart(2, '0')}</i><b>{t}</b></li>)}
     </ol>
   )
 }
 
 // the player's numbers on this device
 export function Stats({ streak, best, played }) {
-  const S = [[IconFlame, streak, 'DAY STREAK'], [IconTrophy, best || '–', 'BEST SCORE'], [IconCalendar, played, 'DRIVES']]
+  const S = [[streak, 'DAY STREAK'], [best || '–', 'BEST SCORE'], [played, 'DRIVES PLAYED']]
   return (
     <div className="fdh-stats">
-      {S.map(([I, v, l]) => <span key={l}><I size={18} /><b>{v}</b><small>{l}</small></span>)}
+      {S.map(([v, l]) => <span key={l}><b>{v}</b><small>{l}</small></span>)}
     </div>
   )
 }

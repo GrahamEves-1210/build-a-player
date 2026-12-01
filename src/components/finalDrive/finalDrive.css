@@ -267,3 +267,27 @@
 .fd-tomorrow b { font-family: var(--fd-lab); font-weight: 400; font-size: 19px; letter-spacing: .12em; color: var(--fd-acc); }
 .fd-tomorrow span { font-size: 14px; color: var(--fd-t2); }
 .fd-count { font-family: var(--fd-disp); font-weight: 400; letter-spacing: .02em; color: var(--fd-t1); }
+
+/* ── 2M Drill's own look in the game (owner 12-01): square-cut panels with a coloured edge, the dock a call sheet
+   (each key a line on the sheet: the call big, what it does under it, an accent tick when it's live), the result a
+   chyron with its tone on the edge, the final a broadcast bug ── */
+.fd .fd-sb, .fd .fd-result, .fd .fd-dock, .fd .fd-pbp, .fd .fd-final, .fd .fd-scorecard, .fd .fd-vs, .fd .fd-coach, .fd .fd-worst, .fd .fd-break, .fd .fd-fieldwrap { border-radius: 4px; }
+.fd .fd-sb { background: #05070a; }
+.fd .fd-result { border-left: 5px solid var(--fd-t4); padding-left: 14px; }
+.fd .fd-result.is-win { border-left-color: var(--fd-g); } .fd .fd-result.is-loss { border-left-color: var(--fd-r); } .fd .fd-result.is-flat { border-left-color: var(--fd-t2); } .fd .fd-result.is-snap { border-left-color: var(--fd-acc); }
+.fd .fd-ban { text-transform: uppercase; }
+.fd .fd-ask { padding-bottom: 8px; border-bottom: 2px solid var(--fd-acc); }
+.fd .fd-key { position: relative; border-radius: 4px; padding-left: 14px; box-shadow: inset 0 0 0 1px var(--fd-rule); }
+.fd .fd-key::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--fd-t4); }
+.fd .fd-key--sp::before { background: var(--fd-acc); }
+@media (hover: hover) { .fd .fd-key:hover:not(:disabled)::before { background: var(--fd-acc); } }
+.fd .fd-key--fam { text-align: left; padding-left: 16px; background: var(--fd-s2); }
+.fd .fd-key--fam b { font-size: 26px; }
+.fd .fd-snap, .fd .fd-cta { border-radius: 4px; }
+.fd .fd-chip, .fd .fd-mini, .fd .fd-route, .fd .fd-toggle, .fd .fd-seg, .fd .fd-seg button, .fd .fd-man, .fd .fd-man-main, .fd .fd-topbtn, .fd .fd-speed, .fd .fd-speed button { border-radius: 4px; }
+.fd .fd-man.is-on { box-shadow: inset 4px 0 0 var(--fd-acc), inset 0 0 0 1px color-mix(in srgb, var(--fd-acc) 60%, transparent); }
+.fd .fd-final { text-align: left; padding: 0; overflow: hidden; }
+.fd .fd-final-head { padding: 12px 16px; background: #05070a; border-bottom: 1px solid var(--fd-rule); }
+.fd .fd-final.is-win .fd-final-head { box-shadow: inset 6px 0 0 var(--fd-g); } .fd .fd-final.is-loss .fd-final-head { box-shadow: inset 6px 0 0 var(--fd-r); }
+.fd .fd-final-score { justify-content: flex-start; padding: 10px 16px 4px; }
+.fd .fd-final .fd-strip { justify-content: flex-start; padding: 0 16px 14px; }

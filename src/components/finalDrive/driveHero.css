@@ -105,3 +105,61 @@
    dark box in the middle of the screen with the backdrop's stripes cut off at its edges; the menu and the build screen
    sit on the backdrop like every other screen) */
 .fd.fd--menu, .fd.fd--intro { background: transparent; }
+
+/* ── 2M Drill's own look (owner 12-01: "its outside UI is not different enough"): a broadcast bug, the spot as a
+   headline, the yards left on a chain crew's rule, square-cut panels with a team-colour edge ── */
+.fd .fdh-hero { gap: 14px; padding: 0 0 16px; border-radius: 4px; overflow: hidden; background: var(--fd-s1); box-shadow: inset 0 0 0 1px var(--fd-rule); }
+.fd .fdh-hero > :not(.fdh-bug) { margin-left: 16px; margin-right: 16px; }
+.fdh-bug { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; background: #05070a; border-bottom: 1px solid var(--fd-rule); }
+.fdh-bug-t { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-left: 6px solid var(--c1); }
+.fdh-bug-t--r { justify-content: flex-end; border-left: 0; border-right: 6px solid var(--c2); }
+.fdh-bug-t em { font-style: normal; font-family: var(--fd-lab); font-size: 20px; letter-spacing: .1em; color: var(--fd-t2); }
+.fdh-bug-t b { font-family: var(--fd-disp); font-weight: 400; font-size: 44px; line-height: 1; }
+.fdh-bug .fdh-badge { width: 40px; height: 40px; }
+.fdh-bug-c { display: grid; align-content: center; justify-items: center; padding: 0 16px; background: var(--fd-s2); border-left: 1px solid var(--fd-rule); border-right: 1px solid var(--fd-rule); line-height: 1; }
+.fdh-bug-c small { font-family: var(--fd-lab); font-size: 14px; letter-spacing: .16em; color: var(--fd-acc); }
+.fdh-bug-c b { font-family: var(--fd-disp); font-weight: 400; font-size: 30px; font-variant-numeric: tabular-nums; }
+.fd .fdh-kind { text-align: left; color: var(--fd-acc); font-size: 15px; margin-top: 2px; }
+.fdh-head { margin: 4px 0 0; font-family: var(--fd-disp); font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: .005em; }
+.fdh-head .is-down { color: var(--fd-r); } .fdh-head .is-up { color: var(--fd-g); }
+.fdh-need { margin-top: -6px; font-family: var(--fd-lab); font-size: 18px; letter-spacing: .14em; color: var(--fd-t2); }
+.fdh-ruler svg { display: block; width: 100%; height: 44px; }
+.fdh-ruler-l { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; font-family: var(--fd-lab); font-size: 13px; letter-spacing: .14em; color: var(--fd-t3); }
+.fdh-ruler-l b { font-weight: 400; font-size: 17px; color: var(--fd-acc); }
+.fdh-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--fd-hair); border-bottom: 1px solid var(--fd-hair); }
+.fdh-facts span { display: grid; gap: 1px; padding: 8px 10px; font-family: var(--fd-lab); font-size: 17px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fdh-facts span + span { border-left: 1px solid var(--fd-hair); }
+.fdh-facts small { font-size: 13px; letter-spacing: .16em; color: var(--fd-t3); }
+.fd .fdh-play { border-radius: 4px; }
+.fd .fdh-stats { justify-content: stretch; padding: 0; border: 0; background: var(--fd-s1); box-shadow: inset 0 0 0 1px var(--fd-rule); border-radius: 4px; }
+.fd .fdh-stats span { flex: 1; padding: 12px 6px 12px 16px; justify-items: start; }
+.fd .fdh-stats span + span { border-left: 1px solid var(--fd-hair); }
+.fd .fdh-stats b { font-size: 34px; }
+.fd .fdh-steps { display: grid; gap: 0; padding: 0; }
+.fd .fdh-steps li { display: grid; grid-template-columns: 44px 1fr; align-items: center; justify-items: start; padding: 10px 2px; border-bottom: 1px solid var(--fd-hair); }
+.fd .fdh-steps li i { font-style: normal; font-family: var(--fd-disp); font-size: 24px; color: var(--fd-acc); }
+.fd .fdh-steps b { font-size: 18px; text-align: left; }
+@media (max-width: 380px) { .fdh-bug-t b { font-size: 36px; } .fdh-head { font-size: 34px; } .fdh-bug .fdh-badge { width: 32px; height: 32px; } .fdh-bug-t em { display: none; } }
+@media (min-width: 900px) {
+  .fd .fdm-grid .fdh-hero { padding: 0 0 22px; gap: 18px; }
+  .fd .fdm-grid .fdh-hero > :not(.fdh-bug) { margin-left: 28px; margin-right: 28px; }
+  .fdm-grid .fdh-bug-t { padding: 14px 22px; }
+  .fdm-grid .fdh-bug-t b { font-size: 64px; }
+  .fdm-grid .fdh-bug .fdh-badge { width: 60px; height: 60px; }
+  .fdm-grid .fdh-bug-c b { font-size: 44px; }
+  .fdm-grid .fdh-head { font-size: 62px; }
+  .fdm-grid .fdh-need { font-size: 22px; }
+  .fdm-grid .fdh-ruler svg { height: 64px; }
+  .fd .fdm-side { padding: 0; background: none; box-shadow: none; gap: 16px; }
+  .fd .fdm-side .fdh-stats { padding: 0; }
+  .fd .fdm-side .fdh-steps { padding: 0 0 0 20px; border-left: 0; }
+  .fd .fdm-side .fdh-steps li { display: grid; }
+}
+
+/* (phone width: the bug fits the column, the abbreviations go and the numbers stay big) */
+.fdh-bug { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.fdm-grid, .fd--menu .fdh-hero, .fd--intro .fdh-hero { min-width: 0; }
+.fdh-bug-t { min-width: 0; padding: 10px 10px; gap: 8px; }
+@media (max-width: 520px) { .fdh-bug-t em { display: none; } .fdh-bug-t b { font-size: 40px; } .fdh-head { font-size: 34px; } .fdh-bug-c { padding: 0 12px; } }
+.fd .fdh-hero > .fd-cta, .fd .fdh-hero > .fdh-done { width: auto; }
+.fd .fdh-steps { width: 100%; }
