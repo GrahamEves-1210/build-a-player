@@ -537,7 +537,6 @@ html.is-app .sk-scrim { bottom: 0; padding-bottom: calc(var(--app-bottom, 0px) +
 .sk-sheet-title { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: 30px; line-height: .95; letter-spacing: .5px; text-transform: uppercase; color: var(--bap-text-1); }
 .sk-sheet .bap-iconbtn svg { width: 18px; height: 18px; }
 
-
 /* the moments switch, as a pill */
 .sts-moments.sk-moments { position: static; height: 34px; padding: 0 12px 0 8px; gap: 8px; border: 1.5px solid var(--bap-line-hi); border-radius: var(--bap-r-pill); background: none; box-shadow: none; color: var(--bap-text-2); font-family: var(--bap-label); font-size: 15px; letter-spacing: 1.6px; }
 .sts-moments.sk-moments:not(.is-off) { border-color: var(--bap-accent-ink); color: var(--bap-accent-ink); }
@@ -547,7 +546,7 @@ html.is-app .sk-scrim { bottom: 0; padding-bottom: calc(var(--app-bottom, 0px) +
 @media (prefers-reduced-motion: reduce) {
   .sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-award-card, .sk-scrim { animation: none !important; transition: none !important; }
 }
-html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-award-card, .sk-scrim) { animation: none !important; transition: none !important; }
+html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim) { animation: none !important; transition: none !important; }
 
 /* a setting by its label (KEY MOMENTS [ON]) */
 .sk-optrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
@@ -557,16 +556,9 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-award-
 .sk-sb-lbl { display: block; margin-bottom: 10px; color: var(--bap-gold); }
 
 /* the award's reveal and the All-Pro line */
-.sk-award-reveal { display: flex; flex-direction: column; gap: 12px; }
+
 .sk-award-tag { font-family: var(--bap-label); font-size: 18px; letter-spacing: 1.6px; line-height: 1.15; color: var(--bap-text-2); text-transform: none; }
 .sk-award-tag.is-his { color: var(--bap-gold); }
-.sk-allpro { background: var(--bap-s2); }
-.sk-allpro-row { --cols: 40px 34px minmax(0, 1fr); gap: 0 10px; min-height: 54px; }
-.sk-allpro-spot { font-family: var(--bap-label); font-size: 16px; letter-spacing: 1.4px; color: var(--bap-text-3); }
-.sk-allpro-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15px; font-weight: 700; color: var(--bap-text-1); }
-.sk-allpro-stats { text-transform: none; letter-spacing: .4px; }
-.sk-allpro-row.is-me .sk-allpro-spot { color: var(--bap-accent-ink); }
-.sk-allpro-row.is-beat { --c: var(--bap-loss); }
 
 /* basketball: a stretch of games, the tip-off, the playoff game log */
 .sk-stretch { display: flex; flex-direction: column; gap: 10px; }

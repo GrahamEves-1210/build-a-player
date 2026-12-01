@@ -287,7 +287,6 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 .ag-mrow--discord .ag-mrow-ico { color: #7984ff; }
 .ag-mrow--ink .ag-mrow-ico { color: #e9ecef; }
 
-
 .ag-round-btn:not(:disabled):active { transform: scale(.96); }
 .ag-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ag-tile {
@@ -1077,7 +1076,6 @@ html:is(.is-app, .app-look) .tpm-card {
 }
 html:is(.is-app, .app-look) .tpm-mode-tabs { border-radius: 11px !important; padding: 3px !important; background: rgba(0,0,0,.4) !important; border: 1px solid var(--ag-line) !important; }
 html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
-
 
 /* ═══ App screens over the game (Daily, Cards, Shop, Ranks...): one page shell (design wave 1) ═══════════
    The page's flat colour (no glow), the system's gutter (14 on a phone, 28 on a computer) and one column on a
@@ -4100,7 +4098,6 @@ html.app-look:not(.is-app) .ag-dock { backdrop-filter: none; -webkit-backdrop-fi
 .cp-mode.is-on { background: color-mix(in srgb, var(--ag-a1) 22%, transparent); color: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ag-a1) 55%, transparent); }
 .cp-mode:focus-visible { outline: 2px solid var(--ag-a1); outline-offset: 2px; }
 
-
 /* ═══ Home: the Blacktop card — a night run under a streetlight ═════════════ */
 .ag-blacktop {
   border-color: rgba(255,154,61,.42);
@@ -4858,7 +4855,6 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
   html.app-look:not(.is-app) .nav-pos-trigger .nav-pos-name { display: none; }   /* the badge says the position */
 }
 
-
 /* Blacktop court: the team outline is a box-shadow ring, not four stacked drop-shadow filters. The
    filters also painted the avatar's own soft shadow (and any glowing or pulsing avatar style) in the
    team color, which smeared out from the icon and streaked as players moved. No glow on anyone */
@@ -5124,7 +5120,6 @@ html:is(.is-app, .app-look) .sc-confirm-btn { white-space: nowrap; padding-left:
   /* soccer's figure has its SIZE card in the top-right corner: the Sandbox card goes bottom-left, where nothing is */
   html.app-look.is-soccer .sil-sandbox-outer--app { top: auto !important; bottom: 14px !important; left: 14px !important; right: auto !important; }
 }
-
 
 /* Press feedback: every button presses down to 96% (cards 98%), never while disabled, and comes
    back up with a little spring (--press, set at the top of this file) */
@@ -6788,7 +6783,7 @@ html.is-soccer .tut-bubble--above .tut-bubble-arrow { background: rgb(14,15,17);
 .sfl-evt { min-height: 19px; margin: 0 0 6px; text-align: center; font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 15px; letter-spacing: 1.4px; color: rgba(255,255,255,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plf-game-drawn { border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.045); }
 .plf-bw-w.is-l { color: #f87171; text-shadow: none; }
-.bsim-ms-dot--d { background: rgba(255,255,255,.08); color: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.26); }
+
 .sfl-trophy { display: grid; place-items: center; }
 
 /* ═══ BASEBALL (/baseball: html.is-baseball, data-sport="baseball") ═════════════════════
@@ -7057,7 +7052,6 @@ html.app-look:not(.is-app) .spin-panel .qb-reveal-hero .qb-avatar { background: 
 html.app-look:not(.is-app) .spin-panel .reels-wrap > .reel-tri { z-index: 6; }
 /* The spin's player card a flat team colour, no fade to black (owner, 11-13). Website */
 html.app-look:not(.is-app) .spin-panel .qb-reveal-card.qb-reveal-card { background: color-mix(in srgb, var(--qb-bg, var(--qb-color, #444)) 72%, #000) !important; }
-
 
 /* Desktop (website) wheels (owner, 11-13): each 1px thinner and 1px less between them, and the arrows just outside the
    wheels with their tips at the edge (they sat over the wheels' borders, the left one cut by the panel) */
@@ -7753,7 +7747,6 @@ html.is-soccer .bap-wm--img .wmi--soccer, [data-sport="soccer"] .bap-wm--img .wm
 .ag-card-art--gavel { position: absolute; right: 10px; bottom: 6px; width: 74px; aspect-ratio: 180 / 234; opacity: .95; }
 .ag-card-art--gavel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
-
 /* ═══ TRAIT AUCTION: the room (AppTraitAuction, AppAuction), a draft-night board (owner 11-26) ═══
    Ink navy with one gold accent, white type; gold is the primary action too. The lot is the hero: a real player card on the block, the high bid and who holds
    it big on the board, the clock calling going once, going twice; one BID button at the thumb, the paddles in a row,
@@ -7933,7 +7926,6 @@ html.is-soccer .bap-wm--img .wmi--soccer, [data-sport="soccer"] .bap-wm--img .wm
 .au-block.is-once .au-bar i { background: var(--au-amber-hi); }
 .au-block.is-twice .au-bar i { background: var(--au-hot); }
 @keyframes au-drain { from { transform: scaleX(var(--from, 1)); } to { transform: scaleX(0); } }
-
 
 /* the calls and the sale: one-shot moves, none of them loop */
 @media (prefers-reduced-motion: no-preference) {

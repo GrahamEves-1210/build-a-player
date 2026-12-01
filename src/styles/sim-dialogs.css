@@ -1,0 +1,81 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+   SIMULATE SEASON's dialogs: the team picker (spin and pick) and the award popups stay exactly as they were on the
+   original season pages (owner 11-30), on the design system's colours, centred and clear of the dock and the
+   website's ad rail. The season pages themselves are the sim kit's (components/sim/simKit.css). The new look only.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+html:is(.is-app, .app-look) :is(.tpm-overlay, .mvp-overlay) {
+  --surface: var(--bap-s1); --card: var(--bap-s2); --bg-raised: var(--bap-s1);
+  --grey-950: var(--bap-bg); --grey-900: var(--bap-s1); --grey-800: var(--bap-s2);
+  --border: var(--bap-hair); --border-hi: var(--bap-rule);
+  --text: var(--bap-text-1); --text-2: var(--bap-text-2); --text-3: var(--bap-text-3); --text-4: var(--bap-text-4);
+  --accent: var(--bap-accent-ink); --accent-hi: var(--bap-accent-ink); --accent-dk: var(--bap-accent);
+  --accent-lo: color-mix(in srgb, var(--bap-accent) 10%, transparent);
+  --btn-glow: transparent; --ag-glow: transparent;
+}
+html:is(.is-app, .app-look) :is(.tpm-overlay, .mvp-overlay) * { text-shadow: none !important; }
+html:is(.is-app, .app-look) :is(.sts-logo, .plf-team-logo-img, .tpm-team-logo, .tpm-result-logo, .sfb-mvp-row-img) { filter: none !important; }
+html:is(.is-app, .app-look) .mvp-overlay { background: color-mix(in srgb, var(--bap-bg) 94%, transparent); }
+html:is(.is-app, .app-look) .mvp-card {
+  border-color: color-mix(in srgb, var(--bap-gold) 55%, transparent) !important;
+  border-radius: var(--bap-r-2) !important;
+  background: var(--bap-s1) !important;
+  box-shadow: var(--bap-drop-lg) !important;
+}
+html:is(.is-app, .app-look) .mvp-bar-fill { background: var(--bap-gold) !important; }
+html:is(.is-app, .app-look) .mvp-continue { background: var(--bap-gold) !important; box-shadow: var(--bap-key) !important; }
+html:is(.is-app, .app-look) .tpm-overlay { background: color-mix(in srgb, var(--bap-bg) 90%, transparent); }
+html:is(.is-app, .app-look) .tpm-card {
+  border-color: var(--bap-rule) !important;
+  border-radius: var(--bap-r-2) !important;
+  background: var(--bap-s1) !important;
+  box-shadow: var(--bap-drop-lg) !important;
+}
+html:is(.is-app, .app-look) .tpm-eyebrow { color: var(--bap-accent-ink) !important; }
+html:is(.is-app, .app-look) .tpm-mode-tabs { background: var(--bap-s3) !important; border-color: var(--bap-hair) !important; }
+html:is(.is-app, .app-look) .tpm-tab-active { background: var(--bap-accent) !important; color: var(--bap-on-accent) !important; box-shadow: none !important; }
+html:is(.is-app, .app-look) .tpm-team-btn { border-color: var(--bap-hair); background: var(--bap-s2); }
+html:is(.is-app, .app-look) .tpm-overlay .reel-outer {
+  border-color: var(--bap-rule) !important;
+  background: var(--bap-s2) !important;
+  box-shadow: none !important;
+}
+html:is(.is-app, .app-look) .tpm-overlay .reel-window {
+  background: var(--bap-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--bap-hair) !important;
+}
+html:is(.is-app, .app-look) .tpm-overlay .reel-selector {
+  border-color: var(--bap-accent-ink) !important;
+  background: color-mix(in srgb, var(--bap-accent) 10%, transparent) !important;
+  box-shadow: none !important;
+}
+html:is(.is-app, .app-look) .tpm-overlay :is(.reel-tri-l, .reel-tri-r) { filter: none !important; }
+html:is(.is-app, .app-look) .tpm-overlay .reel-label { background: var(--bap-accent) !important; color: var(--bap-on-accent) !important; box-shadow: none !important; }
+html:is(.is-app, .app-look) .tpm-overlay .reel-locked-pip { box-shadow: none !important; }
+html:is(.is-app, .app-look) .tpm-overlay .reel-secondary { font-family: var(--bap-body) !important; }
+html:is(.is-app, .app-look) :is(.tpm-overlay, .mvp-overlay) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  padding-bottom: calc(var(--app-bottom, 24px) + 12px) !important; box-sizing: border-box;
+}
+html:is(.is-app, .app-look) :is(.tpm-card, .mvp-card) { max-height: calc(100dvh - var(--app-bottom, 24px) - 40px); overflow-y: auto; overscroll-behavior: contain; }
+html:is(.is-app, .app-look) .tpm-card :is(.tpm-title, h2) { font-family: var(--bap-display) !important; font-weight: 400 !important; letter-spacing: var(--bap-track-d) !important; text-shadow: none !important; }
+html:is(.is-app, .app-look) :is(.tpm-tab, .tpm-team-abbr, .tpm-eyebrow) { font-family: var(--bap-label) !important; font-weight: 400 !important; letter-spacing: var(--bap-track-s) !important; }
+html:is(.is-app, .app-look) .mvp-card * { text-shadow: none !important; }
+html:is(.is-app, .app-look) .mvp-card .mvp-title { font-family: var(--bap-display) !important; color: var(--bap-gold) !important; }
+html:is(.is-app, .app-look) .mvp-card :is(.mvp-avatar, .mvp-photo, .mvp-winner-photo) { box-shadow: none !important; }
+html:is(.is-app, .app-look) .mvp-card :is(.mvp-continue) { border-radius: var(--bap-r-btn) !important; font-family: var(--bap-label) !important; letter-spacing: var(--bap-track-l) !important; color: var(--bap-on-gold) !important; }
+:where(html.is-app, html.app-look) body .mvp-eyebrow,
+:where(html.is-app, html.app-look) body .mvp-votes-lbl,
+:where(html.is-app, html.app-look) body .mvp-winner-tag,
+:where(html.is-app, html.app-look) body .mvp-winner-sub,
+:where(html.is-app, html.app-look) body .mvp-your-label,
+:where(html.is-app, html.app-look) body .mvp-stat-label,
+:where(html.is-app, html.app-look) body .mvp-stat-pill > span:last-child,
+:where(html.is-app, html.app-look) body .mvp-allpro-spot,
+:where(html.is-app, html.app-look) body .mvp-allpro-stats,
+:where(html.is-app, html.app-look) body .mvp-allpro-note,
+:where(html.is-app, html.app-look) body .tpm-eyebrow,
+:where(html.is-app, html.app-look) body .tpm-subheading,
+:where(html.is-app, html.app-look) body .tpm-result-abbr,
+:where(html.is-app, html.app-look) body .tpm-tab,
+:where(html.is-app, html.app-look) body .tpm-team-abbr,
+:where(html.is-app, html.app-look) body .mvp-winner-pos { font-size: 13px; }

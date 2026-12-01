@@ -141,12 +141,9 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfb-conf-chip small { margin-left: auto; padding-right: 6px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-faint); }
 .cfb-past-tags i.is-sb { background: transparent; box-shadow: inset 0 0 0 1px var(--cfb-line-hi); color: var(--cfb-muted); }
 .cfb-disclaimer { margin: 18px 0 0; font-family: var(--ag-body); font-size: 13px; line-height: 1.45; color: var(--cfb-faint); }
-.cfbs-top-brand em { font-style: normal; color: var(--cfb-muted); }
-
-
 
 /* the next part of the season */
-.cfbs-next-wrap { grid-column: 1 / -1; padding: 4px 0; }
+
 .cfbs-next { display: grid; justify-items: center; gap: 3px; width: 100%; min-height: 62px; padding: 10px 14px 9px; border: 0; border-radius: 6px; background: #fff; color: var(--cfb-navy); cursor: pointer; transition: transform .12s ease-out; }
 .cfbs-next:active { transform: scale(.98); }
 .cfbs-next b { font-family: var(--ag-display); font-weight: 400; font-size: 23px; line-height: 1; letter-spacing: .6px; }
@@ -248,25 +245,11 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
   .cfbr-decide { grid-template-columns: 2fr 1fr !important; }
 }
 
-
 /* ═══ The season (CFBSimPage): football's season flow (SimPage's page shell, team card, live record, pinned button,
    round strip) in the college blue, with college football's own content under the blue section labels above ═══ */
-html.is-cfb .simp-page.cfbp {
-  background: var(--cfb-navy);
-  --grey-900: var(--cfb-navy-2); --grey-800: var(--cfb-navy-3); --surface: rgba(255,255,255,.035);
-}
-.cfbp .simp-attr-table { background: var(--cfb-navy-2); border-color: var(--cfb-line); }
-.cfbp .simp-attr-row:not(:last-child) { border-bottom-color: var(--cfb-line); }
-.cfbp .ag-week.is-w { background: rgba(26,95,209,.28); border-color: rgba(64,132,245,.7); }
-.cfbp .ag-week.is-w .ag-week-r { color: #8fbaff; }
-.cfbp .sm-wire-tag { background: var(--cfb-blue-hi); color: #fff; }
-.cfbp .po-glog-row { border-left-color: var(--cfb-blue-hi); }
-.cfbp .po-glog-res b { color: #9fc1ff; }
-.cfbp .cfbs-actions { width: 100%; }
-.cfbp .simp-screen { gap: 18px; }
 
 /* ── The Heisman ceremony: the finalists, the count, the vote (CFBSimPage Heisman) ── */
-.cfbh { width: 100%; border-radius: 4px; overflow: hidden; background: var(--cfb-navy-2); }
+
 /* the transfer's team picker: the way back out */
 .tpm-cancel { display: block; margin: 12px auto 0; padding: 8px 16px; border: 0; background: none; color: var(--cfb-muted); font-family: var(--ag-font); font-size: 15px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
 

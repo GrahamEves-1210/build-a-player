@@ -205,7 +205,6 @@
   }
 }
 
-
 [data-sport="bucket"] .splash-logo-icon {
   font-size: 3.5rem;
   display: block;
@@ -528,7 +527,6 @@
 } }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
 
 /* html's own background is only ever visible during iOS's rubber-band
    overscroll (dragging past the real page content) — and since that drag
@@ -1414,7 +1412,6 @@ a:focus-visible {
   border-top: 1px solid rgba(149,213,178,0.08);
 }
 
-
 .logo-text-stack {
   position: relative;
   display: flex;
@@ -1474,7 +1471,6 @@ a:focus-visible {
 .logo-text.logo-text--small em .logo-a { letter-spacing: -0.5px; }
 .logo-text.logo-text--small .logo-d { letter-spacing: -0.2px; }
 .logo-text.logo-text--small .hoop-u-svg { height: 0.82em; vertical-align: -0.07em; }
-
 
 /* Pills â€” absolutely centered */
 .nav-pills {
@@ -1574,7 +1570,6 @@ a:focus-visible {
 }
 
 .nav-pills-soon .tab-pill { font-size: 11px; }
-
 
 .nav-ghost-btn {
   padding: 5px 14px;
@@ -2349,7 +2344,6 @@ a:focus-visible {
   line-height: 1;
 }
 
-
 .chip-qb { display: none; }
 
 .spin-online-count {
@@ -2938,7 +2932,6 @@ a:focus-visible {
   filter: none;
 }
 
-
 .color-region {
   position: absolute;
   inset: 0;
@@ -3205,7 +3198,6 @@ a:focus-visible {
 .cz-can-drop {
   animation: cz-pulse 1.6s ease-in-out infinite;
 }
-
 
 /* â”€â”€ ABOUT PAGE â”€â”€ */
 .about-page {
@@ -3812,7 +3804,6 @@ a:focus-visible {
   border-bottom: none !important;
 }
 
-
 .build-slot {
   display: flex;
   align-items: center;
@@ -3832,7 +3823,6 @@ a:focus-visible {
   border-color: rgba(255,255,255,0.05);
   opacity: 0.4;
 }
-
 
 .build-slot.filled { background: rgba(255,255,255,0.012); }
 .build-slot.filled.sl-arm         { border-color: rgba(248,113,113,0.24); }
@@ -4830,7 +4820,6 @@ a:focus-visible {
 @media (hover: hover) { .mbtn-secondary:hover { color: var(--g50); border-color: rgba(149,213,178,0.35); } }
 .mbtn-full { width: 100%; }
 
-
 /* â”€â”€ MULTI-SCREEN SIM MODAL â”€â”€ */
 .sim-modal {
   background: var(--surface);
@@ -5751,7 +5740,6 @@ html.is-mac .spin-panel-scroll {
   will-change: transform, opacity;
 }
 
-
 .splash-logo-mark {
   display: block;
   height: clamp(48px, 8.5vw, 90px);
@@ -5801,7 +5789,6 @@ html.is-mac .spin-panel-scroll {
 }
 .splash-title em .logo-a { letter-spacing: -4.2px; }
 .splash-title .logo-d { letter-spacing: -3.3px; }
-
 
 @media (min-width: 769px) {
   .splash-figure-wrap  { margin-top: 24px; margin-bottom: 8px; position: relative; top: -7px; }
@@ -6683,7 +6670,6 @@ html.is-mac .spin-panel-scroll {
   z-index: 2;
 }
 
-
 .smode-badge {
   display: inline-block;
   font-size: 9px;
@@ -6752,7 +6738,6 @@ html.is-mac .spin-panel-scroll {
   position: relative;
   left: -6px;
 }
-
 
 /* Mobile adjustments for splash */
 @media (max-width: 768px) {
@@ -7708,7 +7693,6 @@ html.pw-rail.pw-rail.pw-rail:not(.ads-hidden) .dc-screen {
     padding-bottom: calc(60px + var(--ad-h));
   }
 
-
   /* â”€â”€ Spin panel â€” full height on mobile â”€â”€ */
   .spin-panel {
     width: 100%;
@@ -8524,7 +8508,6 @@ html.is-x-browser .mobile-tab-bar {
   50%       { opacity: 1;   transform: scale(1.15); }
 }
 
-
 /* Live record */
 .simp-live-record {
   font-size: 52px;
@@ -8840,7 +8823,7 @@ html.is-x-browser .mobile-tab-bar {
 .panel-right .simp-attr-row .qb-avatar,
 .panel-right .simp-attr-row .simp-attr-info { position: relative; left: -15px; }
 .panel-right .simp-attr-row .simp-grade-circle { position: relative; left: 11px; }
-.panel-right .sl-playmaking .simp-attr-name { font-size: 9px; }
+
 .panel-right .simp-attr-row { padding: 6px 13px; }
 .panel-right .simp-attr-name { font-size: 9px; }
 .panel-right .simp-attr-qb { font-size: 11px; }
@@ -12276,7 +12259,6 @@ html.ads-hidden .square-ad {
   display: none !important;
 }
 
-
 /* â”€â”€ iPad layout â€” force mobile-style single-panel view â”€â”€ */
 html.is-tablet:not(.app-look) body { background-color: var(--bg-raised); background-image: none; overflow-y: auto; overflow-x: hidden; }
 html.is-tablet:not(.app-look) #root { height: auto; min-height: 100dvh; }
@@ -12908,8 +12890,6 @@ button.cr-attr-add:active { transform: scale(.96); }
   width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
   transition: transform 0.1s;
 }
-.bsim-sdot--w { background: #fb923c; }
-.bsim-sdot--l { background: rgba(255,255,255,0.15); }
 
 /* Play-in card */
 .bsim-playin-card {
@@ -12946,8 +12926,7 @@ button.cr-attr-add:active { transform: scale(.96); }
   display: flex; align-items: center; justify-content: center;
   font-size: 10px; font-weight: 800;
 }
-.bsim-ms-dot--w     { background: rgba(74,222,128,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.40); }
-.bsim-ms-dot--l     { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.35); }
+
 .bsim-ms-dot--empty { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
 .bsim-ms-score {
   margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 700;
@@ -13005,7 +12984,6 @@ button.cr-attr-add:active { transform: scale(.96); }
   .bsim-season-dots { gap: 2px; }
   .bsim-sdot { width: 15.7px; height: 15.7px; }
 }
-
 
 /* ── Tip-off screen ──────────────────────────────────────────────────────────── */
 .tipoff-header {
@@ -13480,7 +13458,6 @@ button.cr-attr-add:active { transform: scale(.96); }
   font-weight: 400;
 }
 
-
 /* ─── Sandbox Warning Modal ──────────────────────────────────────────────────── */
 /* ═══════════════════════════════════════════════════════
    SALARY CAP SCREEN
@@ -13769,8 +13746,6 @@ button.cr-attr-add:active { transform: scale(.96); }
 
 /* Grade overlay */
 .sc-card { position: relative; }
-
-
 
 .sc-grade-overlay {
   position: absolute;
@@ -14676,7 +14651,6 @@ button.cr-attr-add:active { transform: scale(.96); }
   background: rgba(168,85,247,0.08) !important;
 }
 
-
 /* ═══════════════════════════════════════════════════════════
    VERSUS MODE — lobby, HUD, result
 ═══════════════════════════════════════════════════════════ */
@@ -14870,7 +14844,6 @@ button.cr-attr-add:active { transform: scale(.96); }
 @media (hover: hover) { .vr-btn--primary:hover { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border-color: rgba(239,68,68,0.9); } }
 .vr-btn--waiting { background: rgba(251,146,60,0.15); border-color: rgba(251,146,60,0.3); color: rgba(255,255,255,0.5); cursor: not-allowed; animation: vr-waiting-pulse 1.6s ease-in-out infinite; }
 @keyframes vr-waiting-pulse { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
-
 
 /* ═══════════════════════════════════════════════════════════
    BUCKET VERSUS RESULT — live game sim
@@ -15374,7 +15347,6 @@ button.cr-attr-add:active { transform: scale(.96); }
   text-transform: uppercase;
   color: var(--text-3);
 }
-
 
 /* ═══ Custom Ratings: Current / All-Time toggle ═════════════════════════════ */
 .cr-era { display: flex; gap: 6px; margin-bottom: 8px; }
