@@ -1,4 +1,4 @@
-// Final Drive's drives: the real spots (src/data/final-drives.js), today's for everyone, Survivor's at random.
+// Final Drive's drives: the real spots (src/data/final-drives.js), today's for everyone.
 import { DRIVES, NAMES } from '../../data/final-drives'
 import { hashStr, rngOf } from './engine'
 
@@ -51,12 +51,4 @@ const ORDER = (() => {
 export function dailyDrive(key) {
   const n = dayNum(key)
   return { drive: ORDER[((n % ORDER.length) + ORDER.length) % ORDER.length], no: n + 1 }
-}
-// Survivor: random real fourth quarters, none twice until the pool runs out
-export function survivorDrive(played = [], seed = Date.now()) {
-  const pool = ALL.filter(d => d.kind !== 'protect' || d.clock >= 150)
-  const left = pool.filter(d => !played.includes(d.id))
-  const from = left.length ? left : pool
-  const r = rngOf(hashStr(String(seed)))
-  return from[Math.floor(r() * from.length)]
 }

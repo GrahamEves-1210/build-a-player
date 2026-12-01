@@ -430,8 +430,9 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
           const lead = 0.45
           const cv = carrier >= 0 ? { x: (pathAt(script[carrier] ?? [[0, cpos.x, cpos.y]], t + lead).x), y: (pathAt(script[carrier] ?? [[0, cpos.x, cpos.y]], t + lead).y) } : cpos
           const d0 = dist(pos[i], cpos)
-          const stop = 2.4 + (i % 4) * 0.9
-          if (d0 < stop) { tx = pos[i].x; ty = pos[i].y } else { tx = cv.x; ty = cv.y }
+          const stop = 3.2 + (i % 4) * 1.1
+          // once he's down, they pull up where they are
+          if (d0 < stop || t > T + 0.1) { tx = pos[i].x + (t > T ? 0 : 0); ty = pos[i].y } else { tx = cv.x; ty = cv.y }
           vmax *= 0.92
         } else if (blitzers.includes(i) || (sacker === i)) {
           const q = pos[qb]; tx = q.x + (pos0[i].x < q.x ? -1.3 : 1.3); ty = q.y + dir * 1.4; vmax = 6.8

@@ -1,5 +1,6 @@
 // FINAL DRIVE (working name): build a QB, then call the end of a real NFL game with that QB under center.
-// Daily: one real late-game drive a day, the same for everyone. Survivor: real fourth quarters back to back, one
+// A daily game: one real late-game drive a day, the same for everyone; tomorrow, the next one. (Survivor, back-to-back
+// fourth quarters, came out: owner 11-30, "clarify 2min drill is daily, remove survivor".) One
 // loss ends the run. Every call is graded against the best one (lib/finalDrive/grade.js), the day ends with a score
 // against NFL play-callers and the head coach whose calls these look like. Mechanics: docs/final-drive-notes.md.
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
@@ -14,12 +15,12 @@ import {
 } from '../../lib/finalDrive/engine'
 import { setupSnap, applyDecision, optionsOf } from '../../lib/finalDrive/game'
 import { specsFor, evaluate, decisionOf, winChance, percentile, scoreOf, coachMatch, whyLine, markOf, GLYPH, GRADE } from '../../lib/finalDrive/grade'
-import { dailyDrive, survivorDrive } from '../../lib/finalDrive/drives'
+import { dailyDrive } from '../../lib/finalDrive/drives'
 import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
 import FieldView from './FieldView'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
-import { load as loadStore, update as updateStore, payDaily, paySurvivor } from '../../lib/finalDrive/store'
+import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
 const KIND = { drill: 'TWO-MINUTE DRILL', tied: 'ALL TIED UP', protect: 'PROTECT THE LEAD' }
@@ -37,6 +38,15 @@ function marginLine(d) {
 function gameLabel(d) {
   const r = ROUND[d.round]
   return `${d.season}${r ? ` · ${r}` : ` · Week ${d.week}`} · ${teamName(d.away)} at ${teamName(d.home)}`
+}
+// "MON NOV 30": the Daily's day, New York's
+const dayLabel = key => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(/,/g, '').toUpperCase()
+// the time to the next drive, ticking
+function Countdown() {
+  const [, tick] = useState(0)
+  useEffect(() => { const id = setInterval(() => tick(n => n + 1), 1000); return () => clearInterval(id) }, [])
+  const ms = msToReset(), h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), sec = Math.floor((ms % 60000) / 1000)
+  return <b className="fd-count">{h}:{String(m).padStart(2, '0')}:{String(sec).padStart(2, '0')}</b>
 }
 const quarterOf = s => (s.per === 4 ? 'Q4' : s.per === 5 ? 'OT' : `${s.per - 4}OT`)
 
@@ -276,7 +286,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   const [store, setStore] = useState(loadStore)
   const daily = useMemo(() => dailyDrive(today), [today])
   const [view, setView] = useState('menu')
-  const [run, setRun] = useState(null)          // { mode, drive, no, ovr, arch, q, wins }
+  const [run, setRun] = useState(null)          // { mode: 'daily', drive, no, ovr, arch, q }
   const sRef = useRef(null), rRef = useRef(null), runRef = useRef(null)
   const [, bump] = useState(0)
   const rerender = () => bump(n => n + 1)
@@ -339,13 +349,11 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   // a build came back from the build page: that's the QB for the run
   useEffect(() => {
     if (!built) return
-    const job = built.job || { mode: 'daily' }
     const build = built.build || {}
     const ovr = calcOVR(build, TYPES) ?? 70
     const arch = getArchetype(ovr, build, TYPES)
     const q = qbMods(build)
-    const drive = job.mode === 'daily' ? daily.drive : survivorDrive(job.played || [], Date.now())
-    setRun({ mode: job.mode, drive, no: daily.no, ovr, arch, q, build, wins: job.wins || 0, played: [...(job.played || []), drive.id] })
+    setRun({ mode: 'daily', drive: daily.drive, no: daily.no, ovr, arch, q, build })
     setView('intro')
     onBuiltTaken?.()
   }, [built]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -378,18 +386,11 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const st = updateStore(st => {
       st.games++; if (won) st.wins++
       if (R.mode === 'daily' && R.scored) { st.daily = { key: today, score, result: s.result, final: s.score.slice(), id: R.drive.id }; pay = 'daily' }
-      if (R.mode === 'survivor') {
-        const wins = won ? R.wins + 1 : R.wins
-        st.surv.cur = won ? { wins, played: R.played } : null
-        if (!won) st.surv.runs++
-        st.surv.best = Math.max(st.surv.best || 0, wins)
-        pay = 'surv'
-      }
       st.bestScore = Math.max(st.bestScore || 0, score)
     })
     setStore(st)
-    const paid = pay === 'daily' ? payDaily(score, won) : pay === 'surv' ? paySurvivor(won, won ? R.wins + 1 : R.wins) : null
-    if (won) { if (R.mode === 'survivor') R.wins += 1; setTimeout(() => victory({ big: false }), 350) }
+    const paid = pay === 'daily' ? payDaily(score, won) : null
+    if (won) setTimeout(() => victory({ big: false }), 350)
     else { sfx('deny'); haptic('heavy') }
     setEnd({ won, tie: s.result === 'T', score, coach, worst, paid, final: s.score.slice(), decs: allDecs })
     setTimeout(() => { setView('end'); window.scrollTo({ top: 0, behavior: 'instant' }) }, 1200 * SPEED[speed])
@@ -452,7 +453,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return () => window.removeEventListener('keydown', k)
   }, [])
 
-  // leaving a game asks once; a Survivor run ends with it (a game walked out of is a game lost)
+  // leaving a game asks once (today's scored run, left half played, scores nothing)
   const [leaving, setLeaving] = useState(false)
   useEffect(() => { if (!leaving) return; const t = setTimeout(() => setLeaving(false), 2500); return () => clearTimeout(t) }, [leaving])
   const leave = () => {
@@ -460,17 +461,15 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     if (!leaving) { setLeaving(true); return }
     setLeaving(false)
     saveLive(null)
-    if (runRef.current?.mode === 'survivor') setStore(updateStore(st => { if (st.surv.cur || runRef.current.wins) { st.surv.runs++; st.surv.best = Math.max(st.surv.best || 0, runRef.current.wins) } st.surv.cur = null }))
     setView('menu')
   }
   const setSpd = v => { setSpeed(v); try { localStorage.setItem('bap_fd_speed', String(v)) } catch {} }
-  const toBuild = (mode, extra = {}) => { sfx('tap'); onBuild?.({ mode, ...extra }) }
+  const toBuild = () => { sfx('tap'); onBuild?.({ mode: 'daily' }) }
   const dailyDone = store.daily?.key === today
 
   // ── menu ──
   if (view === 'menu' || !run) {
     const d = daily.drive
-    const surv = store.surv
     return (
       <div className="fd fd--menu">
         <div className="fd-top">
@@ -478,8 +477,9 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <h1 className="fd-title">2 MINUTE DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
+        <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
         <section className="fd-today">
-          <div className="fd-eyebrow">TODAY'S DRIVE · NO. {daily.no}</div>
+          <div className="fd-eyebrow">TODAY'S DRIVE · THE SAME FOR EVERYONE</div>
           <div className="fd-today-kind">{KIND[d.kind]}</div>
           <div className="fd-today-big">{marginLine(d)} · {clockText(d.clock)} LEFT</div>
           <div className="fd-today-game">{gameLabel(d)}</div>
@@ -488,21 +488,15 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
             <span>Timeouts {d.toMine}–{d.toOpp} · the real call: {d.coach}</span>
           </div>
           {dailyDone
-            ? <div className="fd-today-done"><span>TODAY</span><b>{store.daily.score ?? '–'}</b><small>{store.daily.score == null ? 'Left before the final whistle' : `${store.daily.result === 'W' ? 'Won' : store.daily.result === 'T' ? 'Tied' : 'Lost'} ${store.daily.final?.join('–')}`} · next drive in {Math.ceil(msToReset() / 3600000)}h</small></div>
+            ? <div className="fd-today-done"><span>TODAY</span><b>{store.daily.score ?? '–'}</b><small>{store.daily.score == null ? 'Left before the final whistle' : `${store.daily.result === 'W' ? 'Won' : store.daily.result === 'T' ? 'Tied' : 'Lost'} ${store.daily.final?.join('–')}`} · the next drive in <Countdown /></small></div>
             : null}
-          <button className="fd-cta" onClick={() => toBuild('daily')}>{dailyDone ? 'PLAY IT AGAIN (NO SCORE)' : 'BUILD YOUR QB'}</button>
-        </section>
-        <section className="fd-surv">
-          <div className="fd-surv-l">
-            <div className="fd-eyebrow">SURVIVOR</div>
-            <div className="fd-surv-big">{surv.cur ? `${surv.cur.wins} IN A ROW` : 'HOW MANY IN A ROW?'}</div>
-            <small>Real fourth quarters back to back. One loss ends the run.{surv.best ? ` Best: ${surv.best}.` : ''}</small>
-          </div>
-          <button className="fd-cta fd-cta--2" onClick={() => toBuild('survivor', surv.cur ? { wins: surv.cur.wins, played: surv.cur.played } : {})}>{surv.cur ? 'NEXT GAME' : 'START A RUN'}</button>
+          <button className="fd-cta" onClick={toBuild}>{dailyDone ? "REPLAY TODAY'S DRIVE" : 'BUILD YOUR QB'}</button>
+          {dailyDone && <p className="fd-replay-note">A replay is practice: today's score stays {store.daily.score ?? 'as it is'}, and it pays nothing.</p>}
         </section>
         <section className="fd-how">
           <div className="fd-eyebrow">HOW IT PLAYS</div>
           <ol>
+            <li><b>One drive a day.</b> A real end of an NFL game, the same for everyone; a new one at midnight Eastern.</li>
             <li><b>Spin a QB.</b> Arm, accuracy, legs, pocket presence: the build decides sacks, scrambles, completions and picks.</li>
             <li><b>Call every snap.</b> Run, pass, RPO or a trick play, the tempo, the timeouts, the kicks, and the defense when they have it.</li>
             <li><b>Every call is graded</b> against the best one, from thousands of simulated finishes.</li>
@@ -529,7 +523,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--intro">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>BACK</button>
-          <h1 className="fd-title fd-title--sm">{run.mode === 'daily' ? `DRIVE NO. ${run.no}` : `SURVIVOR · GAME ${run.wins + 1}`}</h1>
+          <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className="fd-qb">
@@ -563,23 +557,21 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const realWon = d.realFinal[0] > d.realFinal[1], realTie = d.realFinal[0] === d.realFinal[1]
     const same = end.won === realWon && !end.tie && !realTie
     const vs = end.won && !realWon ? `BEAT ${d.coach.split(' ').slice(-1)[0].toUpperCase()}` : !end.won && realWon ? `${d.coach.split(' ').slice(-1)[0].toUpperCase()} DID BETTER` : same ? `SAME AS ${d.coach.split(' ').slice(-1)[0].toUpperCase()}` : 'A DIFFERENT ENDING'
-    const surv = run.mode === 'survivor'
     return (
       <div className="fd fd--end">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>MENU</button>
-          <h1 className="fd-title fd-title--sm">{surv ? `SURVIVOR · GAME ${end.won ? run.wins : run.wins + 1}` : `DRIVE NO. ${run.no}`}</h1>
+          <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className={`fd-final is-${end.won ? 'win' : end.tie ? 'tie' : 'loss'}`}>
           <div className="fd-final-head">{end.won ? `${teamName(d.me).toUpperCase()} WINS IT` : end.tie ? 'IT ENDS IN A TIE' : `${teamName(d.me).toUpperCase()} FALLS SHORT`}</div>
           <div className="fd-final-score"><span>{d.me}</span><b>{end.final[0]}</b><i>–</i><b>{end.final[1]}</b><span>{d.opp}</span></div>
-          {surv && <div className={`fd-final-run${end.won ? '' : ' is-over'}`}>{end.won ? `${run.wins} IN A ROW · STILL ALIVE` : `RUN OVER · ${run.wins} ${run.wins === 1 ? 'WIN' : 'WINS'} · BEST ${store.surv.best}`}</div>}
           <div className="fd-strip" aria-label="Every call's grade">{end.decs.map((x, i) => <i key={i} className={`is-${markOf(x.cost)}`} title={x.chosenLabel}>{GLYPH[markOf(x.cost)]}</i>)}</div>
         </section>
         <section className="fd-scorecard">
           <b className={`fd-score is-${end.score >= 70 ? "g" : end.score >= 40 ? "y" : "r"}`}>{end.score}</b>
-          <div><div className="fd-eyebrow">THE CALLS AND THE RESULT</div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{run.mode === 'daily' && !run.scored && <small>Practice: today's first run is the one that counts.</small>}</div>
+          <div><div className="fd-eyebrow">THE CALLS AND THE RESULT</div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{!run.scored && <small>A replay: today's score stays {store.daily?.score ?? 'as it was'}. Only the first run counts.</small>}</div>
         </section>
         <section className="fd-vs">
           <div className="fd-eyebrow">{qbName.toUpperCase()} VS {d.coach.toUpperCase()}</div>
@@ -606,11 +598,9 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <ol>{end.decs.map((x, i) => <li key={i} className={`is-${markOf(x.cost)}`}><span>{GLYPH[markOf(x.cost)]}</span><b>{clockText(x.t)}</b> {x.chosenLabel}{x.cost ? <small> · {x.bestLabel} +{(x.gap * 100).toFixed(1)}</small> : null}</li>)}</ol>
         </details>
         <div className="fd-endbtns">
-          {surv && end.won && <button className="fd-cta" onClick={() => toBuild('survivor', { wins: run.wins, played: run.played })}>NEXT GAME · NEW QB</button>}
-          {surv && end.won && <button className="fd-cta fd-cta--2" onClick={() => { const nd = survivorDrive(run.played, Date.now()); setRun(R => ({ ...R, drive: nd, played: [...R.played, nd.id] })); setView('intro') }}>NEXT GAME · SAME QB</button>}
-          {surv && !end.won && <button className="fd-cta" onClick={() => toBuild('survivor')}>NEW RUN</button>}
-          {!surv && <button className="fd-cta" onClick={() => toBuild('survivor', store.surv.cur ? { wins: store.surv.cur.wins, played: store.surv.cur.played } : {})}>PLAY SURVIVOR</button>}
-          <button className="fd-cta fd-cta--2" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
+          <div className="fd-tomorrow"><b>COME BACK TOMORROW FOR THE NEXT DRIVE</b><span>The next one in <Countdown /></span></div>
+          <button className="fd-cta" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
+          <button className="fd-cta fd-cta--2" onClick={toBuild}>REPLAY TODAY&apos;S DRIVE (PRACTICE)</button>
         </div>
       </div>
     )
@@ -626,8 +616,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   return (
     <div className="fd fd--game">
       <div className="fd-top">
-        <button className={`fd-topbtn${leaving ? ' is-warn' : ''}`} onClick={leave}>{leaving ? (run.mode === 'survivor' ? 'END THE RUN?' : 'LEAVE?') : 'LEAVE'}</button>
-        <h1 className="fd-title fd-title--sm">{run.mode === 'daily' ? `DRIVE NO. ${run.no}` : `SURVIVOR · GAME ${run.wins + 1}`}</h1>
+        <button className={`fd-topbtn${leaving ? ' is-warn' : ''}`} onClick={leave}>{leaving ? 'LEAVE?' : 'LEAVE'}</button>
+        <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
         <div className="fd-speed" role="radiogroup" aria-label="Speed">
           {[1, 2].map(v => <button key={v} role="radio" aria-checked={speed === v} className={speed === v ? 'is-on' : ''} onClick={() => setSpd(v)}>{v}×</button>)}
         </div>

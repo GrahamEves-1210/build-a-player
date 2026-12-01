@@ -50,10 +50,6 @@
 .fd-cta { display: block; width: 100%; height: 54px; border: 0; border-radius: 12px; background: var(--bap-btn-fill, #62E29F); color: #04130a !important; font-family: var(--fd-lab) !important; font-size: 23px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s; }
 .fd-cta:active { transform: translateY(1px) scale(.99); }
 .fd-cta--2 { background: rgba(255,255,255,.06); color: var(--fd-t1) !important; border: 1px solid var(--fd-rule); box-shadow: none; }
-.fd-surv { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: center; border: 1px solid var(--fd-rule); border-left: 3px solid var(--fd-r); border-radius: 5px; background: var(--fd-s1); padding: 14px 16px; margin-bottom: 12px; }
-.fd-surv-big { font-family: var(--fd-disp); font-size: 26px; line-height: 1.05; margin: 4px 0; }
-.fd-surv small { font-size: 13px; color: var(--fd-t2); }
-.fd-surv .fd-cta { height: 48px; font-size: 19px; }
 .fd-how { padding: 4px 2px 0; }
 .fd-how ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--fd-t2); }
 .fd-how b { color: var(--fd-t1); font-weight: 600; }
@@ -232,11 +228,8 @@
 @media (max-width: 380px) {
   .fd-keys--4 { grid-template-columns: 1fr 1fr; }
   .fd-keys--3 { grid-template-columns: 1fr; }
-  .fd-surv { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .fd-field, .fd-ban, .fd-final, .fd-los, .fd-ball, .fd-chain { animation: none !important; transition: none !important; } }
-.fd-final-run { font-family: var(--fd-lab); font-size: 19px; letter-spacing: .12em; color: var(--fd-acc); margin: -4px 0 10px; }
-.fd-final-run.is-over { color: var(--fd-r); }
 .fd-score.is-y { color: var(--fd-y); } .fd-score.is-r { color: var(--fd-r); }
 
 /* ── the field (FieldView): the whole width, all 22 on it ── */
@@ -253,3 +246,11 @@
   .fd--game .fd-canvas { height: max(520px, calc(100vh - 180px)); }
   .fd--game .fd-pbp-list { max-height: 40vh; }
 }
+
+/* the Daily, said everywhere */
+.fd-dailybar { margin: -4px 0 12px; text-align: center; font-family: var(--fd-lab); font-size: 16px; letter-spacing: .16em; color: var(--fd-acc); }
+.fd-replay-note { margin: 10px 0 0; font-size: 13px; color: var(--fd-t2); text-align: center; }
+.fd-tomorrow { display: grid; gap: 2px; justify-items: center; padding: 12px; border: 1px solid var(--fd-rule); border-radius: 5px; text-align: center; }
+.fd-tomorrow b { font-family: var(--fd-lab); font-weight: 400; font-size: 19px; letter-spacing: .12em; color: var(--fd-acc); }
+.fd-tomorrow span { font-size: 14px; color: var(--fd-t2); }
+.fd-count { font-family: var(--fd-disp); font-weight: 400; letter-spacing: .02em; color: var(--fd-t1); }
