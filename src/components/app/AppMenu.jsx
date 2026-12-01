@@ -249,7 +249,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
             </div>
             <SectionHead small>Community</SectionHead>
             <div className="bap-list ag-mlist">
-              <Row tone="orange" Icon={IconFlame} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
+              <Row tone="orange" Icon={IconDoc} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
               <Row tone="pink" Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
               <Row tone="ink" Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
               <Row tone="discord" Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
