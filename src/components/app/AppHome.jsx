@@ -242,7 +242,7 @@ function CBBCard({ onClick, small = false }) {
 }
 const CareerFigure = lazy(() => import('./CareerFigure'))
 // Career: what ends up in the rafters. A career's real count lights each banner; before one starts they all hang
-function Rafters({ career, sport = null }) {
+export function Rafters({ career, sport = null }) {
   const soccer = sport === 'soccer' || career?.sport === 'soccer'   // (soccer: titles and Ballon d'Ors)
   const s = career?.seasons ?? []
   const count = k => s.filter(x => x[k]).length
@@ -271,7 +271,7 @@ function Rafters({ career, sport = null }) {
 }
 // Trait Auction: the gavel (public/fx, the hammer and its block cut from one picture, so they line up),
 // the hammer up over the block, and the lot beside it: a card, its grade face down
-const GavelArt = () => (
+export const GavelArt = () => (
   <span className="ag-gavel" aria-hidden="true">
     <span className="ag-gavel-lot"><b>?</b><small>GRADE</small></span>
     {/* (the gavel's box holds its whole swing: app-game.css .gv-swing) */}

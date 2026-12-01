@@ -1,7 +1,11 @@
 // The website's "what is this" strip under the home menu and the build screens: four parts,
 // one per part of the game (never in the app)
+import { lazy, Suspense } from 'react'
 import { IS_APP } from '../lib/platform'
-import { teamArt } from '../lib/appArt'
+import { teamArt, appImage } from '../lib/appArt'
+import { letterColor } from '../lib/gradeColors'
+import { FRANCHISE_ART } from '../lib/franchiseLive'
+import { Rafters, GavelArt } from './app/AppHome'
 const I = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
 
 const IconSpin = () => (
@@ -45,54 +49,139 @@ const FEATURES = {
   ],
 }
 
-// How it plays, as the game's own pieces (owner 12-01: the numbered paragraphs read vibe-coded): a reel landing on a
-// team, a player's best trait taken, a final, a place on the board. The words above stay for search (FEATURES:
-// the step titles' long text is the section's description). Our team tags, never a logo (lib/appArt.js teamArt).
+
+// How it plays, as the game's own pieces in small (owner 12-01: "more customized to how the game actually makes those
+// things look"): the spin screen's two wheels landed (SpinScreen SlotReel's markup and classes, names only, the drum's
+// tilt worked out once), the spin's player card with two of his trait cards (the same classes), the sim kit's own score
+// bug at the final (sim/SimKit ScoreBug, loaded on its own) and Home's mode cards (AppHome's cards and art, shrunk as one).
+// The words above stay for search (FEATURES). Our team tags, never a logo (lib/appArt.js teamArt); real grades off
+// the rosters (data/*.js); the cleaned words (lib/termMap.js) as the game shows them.
 const LOOK = {
-  nfl: { lg: '', reel: ['BUF', 'KC', 'PHI'], who: 'P. MAHOMES', pos: 'QB', trait: 'ARM', val: 'A+', alt: ['LEGS', 'B-'], score: [31, 24], opp: 'DAL', modes: ['CAREER', 'FRANCHISE', 'TRAIT AUCTION'] },
-  bucket: { lg: 'nba', reel: ['BOS', 'GSW', 'DEN'], who: 'S. CURRY', pos: 'PG', trait: 'SHOOTING', val: 'A+', alt: ['SIZE', 'C'], score: [118, 109], opp: 'LAL', modes: ['CAREER', 'BLACKTOP', 'TRAIT AUCTION'] },
-  soccer: { lg: 'soccer', reel: ['ARS', 'MCI', 'RMA'], who: 'E. HAALAND', pos: 'ST', trait: 'FINISHING', val: 'A+', alt: ['PACE', 'A-'], score: [3, 1], opp: 'BAR', modes: ['CAREER', 'SALARY CAP', 'TRAIT AUCTION'] },
-  baseball: { lg: 'mlb', reel: ['LAD', 'NYY', 'HOU'], who: 'A. JUDGE', pos: 'RF', trait: 'POWER', val: 'A+', alt: ['SPEED', 'C+'], score: [6, 3], opp: 'BOS', modes: ['SALARY CAP', 'DAILY CHALLENGE'] },
+  nfl: {
+    lg: '', team: 'TEAM', pl: 'QB',
+    teams: [['BUF', 'Buffalo'], ['PHI', 'Philadelphia'], ['KC', 'Kansas City'], ['DET', 'Detroit'], ['DEN', 'Denver']],
+    players: [['Garrett', 'Nussmeier'], ['Justin', 'Fields'], ['Patrick', 'Mahomes'], ['Garrett', 'Nussmeier'], ['Justin', 'Fields']],
+    tag: 'KC', color: '#E31837', name: 'Patrick Mahomes', pos: 'QB', posColor: '#fb923c', traits: [['ARM', 'A+'], ['SIZE', 'B']],
+    bug: { label: 'Championship', sym: 'vs', away: { short: 'KC', color: '#E31837', score: 31, me: true }, home: { short: 'PHI', color: '#004C54', score: 24 }, clock: 'Final', result: 'Champions · 31–24' },
+    modes: 'nfl',
+  },
+  bucket: {
+    lg: 'nba', team: 'TEAM', pl: 'PLAYER',
+    teams: [['DEN', 'Denver'], ['BOS', 'Boston'], ['GSW', 'Golden State'], ['MEM', 'Memphis'], ['MIA', 'Miami']],
+    players: [['Brandon', 'Williams'], ['Moses', 'Moody'], ['Stephen', 'Curry'], ['Brandon', 'Williams'], ['Moses', 'Moody']],
+    tag: 'GSW', color: '#1D428A', name: 'Stephen Curry', pos: 'PG', posColor: '#7dd3fc', traits: [['JUMP SHOT', 'S'], ['SIZE', 'C']],
+    bug: { label: 'Finals · Game 6', sym: '@', away: { short: 'BOS', color: '#007A33', score: 109 }, home: { short: 'GSW', color: '#1D428A', score: 118, me: true }, clock: 'Final', result: 'Won · 118–109' },
+    modes: 'bucket',
+  },
+  soccer: {
+    lg: 'soccer', team: 'CLUB', pl: 'PLAYER',
+    teams: [['ARS', 'Islington'], ['BVB', 'Dortmund'], ['FCB', 'Munich (Red)'], ['BAR', 'Barcelona'], ['PSG', 'Paris']],
+    players: [['Luis', 'Díaz'], ['Jamal', 'Musiala'], ['Harry', 'Kane'], ['Michael', 'Olise'], ['Luis', 'Díaz']],
+    tag: 'FCB', color: '#DC052D', name: 'Harry Kane', pos: 'ST', posColor: '#DC052D', traits: [['FINISHING', 'S'], ['PACE', 'C']],
+    bug: { label: 'Cup Final', sym: 'v', away: { short: 'FCB', color: '#DC052D', score: 3, me: true }, home: { short: 'RMA', color: '#FFFFFF', score: 1 }, clock: 'Full time', result: 'Champions · 3–1' },
+    modes: 'soccer',
+  },
 }
+LOOK.baseball = LOOK.nfl   // (baseball is hidden: its Home keeps football's pieces until it ships)
 const tag = (lg, t) => { try { return teamArt(lg, t) } catch { return '' } }
+
+// SlotReel's drum (SpinScreen.jsx): each row turned away from the window's middle, worked out for the still wheel
+const ROW = 44, WIN = 150, TOP = (WIN - ROW) / 2 - 2 * ROW
+const drum = i => {
+  const d = (TOP + i * ROW + ROW / 2 - WIN / 2) / (WIN / 2), dy = -d * WIN / 2
+  return `translateY(${dy.toFixed(1)}px) perspective(300px) translateY(${(-dy).toFixed(1)}px) rotateX(${(-Math.sign(d) * Math.pow(Math.abs(d), 1.5) * 32).toFixed(2)}deg)`
+}
+const Wheel = ({ label, rows }) => (
+  <div className="reel-outer reel-locked">
+    <div className="reel-label">{label}</div>
+    <div className="reel-window">
+      <div className="reel-selector" />
+      <div className="reel-track" style={{ transform: `translateY(${TOP}px)` }}>
+        {rows.map(([a, b], i) => <div key={i} className={`reel-row${i === 2 ? ' is-hit' : ''}`} style={{ height: ROW, transform: drum(i) }}><div className="reel-primary">{a}</div><div className="reel-secondary">{b}</div></div>)}
+      </div>
+    </div>
+    <div className="reel-locked-pip" />
+  </div>
+)
+
+// the score bug comes with the sim kit's file (the Simulate Season screens' chunk), after the page is up
+const ScoreBug = lazy(() => import('./sim/SimKit').then(m => ({ default: m.ScoreBug })))
+
+// Home's MORE WAYS TO PLAY, a few of its cards as they are, drawn at Home's size and shrunk as one (zoom)
+const Card = ({ tone, title, cls = '', children }) => <span className={`ag-mc ag-mc--${tone} ${cls}`}><span className="ag-mc-head"><b>{title}</b></span>{children}</span>
+const Auction = () => <Card tone="auction" title="TRAIT AUCTION"><GavelArt /></Card>
+function Modes({ sport }) {
+  if (sport === 'nfl') return (
+    <>
+      <Card tone="fr" cls="ag-mc--fr-wide hp-mc-wide" title="FRANCHISE"><span className="ag-fr-art"><img src={FRANCHISE_ART.card} alt="" width="450" height="300" loading="lazy" decoding="async" draggable={false} /></span></Card>
+      <Card tone="career" title="CAREER"><Rafters career={null} /><img className="ag-art ag-art--hero" src="/modes/clean/fig-qb.webp" alt="" loading="lazy" decoding="async" draggable={false} /></Card>
+      <Auction />
+    </>
+  )
+  return (
+    <>
+      <Card tone="career" cls="hp-mc-wide" title="CAREER"><Rafters career={null} sport={sport} /></Card>
+      {sport === 'bucket'
+        ? <Card tone="blacktop" title="BLACKTOP"><img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} /><span className="ag-paint"><b>1V1</b><b>2V2</b><b>KOTH</b></span></Card>
+        : <Card tone="salary" title="SALARY CAP"><span className="ag-mc-shot"><img src={appImage('/modes/soccer-salary.webp')} alt="" loading="lazy" decoding="async" draggable={false} /></span></Card>}
+      <Auction />
+    </>
+  )
+}
 
 export default function SiteFeatures({ sport = 'nfl', className = '' }) {
   if (IS_APP) return null   // the website's strip, never in the app (owner 11-30)
   const key = sport === 'bucket' || sport === 'soccer' || sport === 'baseball' ? sport : 'nfl'
   const list = FEATURES[key], L = LOOK[key]
+  const side = s => ({ ...s, logo: tag(L.lg, s.short) })
   return (
     <section className={`splash-features hp hp--${key} ${className}`} aria-label="How it plays" aria-describedby={`hp-txt-${key}`}>
       <h2 className="splash-features-head">How to play</h2>
       <p id={`hp-txt-${key}`} className="hp-sr">{list.map(f => `${f.title}. ${f.text}`).join(' ')}</p>
       <ol className="hp-row">
         <li className="hp-step hp-step--spin">
-          <div className="hp-reel" aria-hidden="true">
-            {L.reel.map((t, i) => <span key={t} className={i === 1 ? 'is-hit' : ''}><img src={tag(L.lg, t)} alt="" draggable={false} /><b>{t}</b></span>)}
+          <div className="hp-pic hp-spin" aria-hidden="true">
+            <div className="reels-wrap">
+              <div className="reel-tri reel-tri-l" />
+              <div className="reels-row">
+                <Wheel label={L.team} rows={L.teams} />
+                <Wheel label={L.pl} rows={L.players} />
+              </div>
+              <div className="reel-tri reel-tri-r" />
+            </div>
           </div>
           <b className="hp-cap">Spin a team</b>
           <small>Then a player off its roster</small>
         </li>
         <li className="hp-step hp-step--pick">
-          <div className="hp-pick" aria-hidden="true">
-            <div className="hp-pick-who"><b>{L.who}</b><small>{L.pos}</small></div>
-            <span className="hp-trait is-on"><small>{L.trait}</small><b>{L.val}</b></span>
-            <span className="hp-trait"><small>{L.alt[0]}</small><b>{L.alt[1]}</b></span>
+          <div className="hp-pic hp-pick" aria-hidden="true" style={{ '--qb-bg': L.color }}>
+            <div className="qb-reveal-card">
+              <img className="hp-pick-tag" src={tag(L.lg, L.tag)} alt="" draggable={false} />
+              <div className="qb-reveal-text"><div className="qb-reveal-name">{L.name}</div></div>
+              <div className="qb-reveal-pos" style={{ '--pos': L.posColor }}>{L.pos}</div>
+            </div>
+            {L.traits.map(([t, g]) => (
+              <div key={t} className="attr-chip" style={{ '--chip-col': letterColor(g) }}>
+                <div className="chip-text"><span className="chip-name">{t}</span></div>
+                <span className="chip-val">{g}</span>
+              </div>
+            ))}
           </div>
           <b className="hp-cap">Take one trait from each</b>
           <small>The best thing each player does</small>
         </li>
         <li className="hp-step hp-step--play">
-          <div className="hp-final" aria-hidden="true">
-            <span className="hp-final-tag">FINAL</span>
-            <span className="hp-final-row is-win"><b>BUILD</b><i>{L.score[0]}</i></span>
-            <span className="hp-final-row"><img src={tag(L.lg, L.opp)} alt="" draggable={false} /><b>{L.opp}</b><i>{L.score[1]}</i></span>
+          <div className="hp-pic hp-final" aria-hidden="true">
+            <Suspense fallback={null}>
+              <ScoreBug label={L.bug.label} sym={L.bug.sym} title phase="post" away={side(L.bug.away)} home={side(L.bug.home)} clock={L.bug.clock} progress={1} result={L.bug.result} win />
+            </Suspense>
           </div>
           <b className="hp-cap">Play it out</b>
           <small>The ratings play the games</small>
         </li>
         <li className="hp-step hp-step--more">
-          <div className="hp-modes" aria-hidden="true">
-            {L.modes.map(m => <span key={m}>{m}</span>)}
+          <div className="hp-pic hp-modes" aria-hidden="true">
+            <div className={`hp-home ag-home--${L.modes}`}><Modes sport={L.modes} /></div>
           </div>
           <b className="hp-cap">More ways to play</b>
           <small>Every game earns XP and coins</small>

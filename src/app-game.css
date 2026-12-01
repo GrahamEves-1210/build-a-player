@@ -8810,65 +8810,91 @@ html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
 .ag-screen-floor { position: fixed; inset: 0; z-index: 1039; background: var(--bap-bg); pointer-events: none; }
 html.has-left-rail:not(.is-app) .ag-screen-floor { left: var(--web-shift); }
 
-/* ── How to play, as the game's own pieces (SiteFeatures.jsx, owner 12-01: the numbered paragraphs read vibe-coded):
-   one strip, four steps left to right with a chevron between, each a small real piece of the game over a short
-   Anton caption. No boxes round the steps. */
+
+/* ── How to play, as the game's own pieces (SiteFeatures.jsx; owner 12-01: the numbered paragraphs read vibe-coded,
+   then "more customized to how the game actually makes those things look"): one strip, four steps left to right with
+   a chevron between, each a small copy of the real thing over a short Anton caption. The pieces wear the game's own
+   classes (the spin's wheels and cards, the sim kit's score bug, Home's mode cards); the rules here only size them
+   down to a 150px picture and stand in for the rules the spin panel scopes to itself (.spin-panel). No boxes round
+   the steps; nothing here moves. */
 html:not(.is-app) .splash-features.hp { display: block; max-width: 1120px; margin: 0 auto; padding: 40px 28px 34px; background: none !important; box-shadow: none; grid-template-columns: none; }
 .splash-features.hp .splash-features-head { display: block; margin: 0 0 18px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, #62E29F); }
 .hp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.hp-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1.3fr 1fr 1.05fr; align-items: end; }
-.hp-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0 26px; min-width: 0; }
+.hp-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 268fr 272fr 262fr 262fr; align-items: end; }
+.hp-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0 22px; min-width: 0; }
 .hp-step:first-child { padding-left: 0; }
-.hp-step + .hp-step::before { content: ''; position: absolute; left: -7px; top: 44px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,.22); border-right: 2px solid rgba(255,255,255,.22); transform: rotate(45deg); }
-.hp-cap { margin-top: 14px; font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: #fff; }
+.hp-step:last-child { padding-right: 0; }
+.hp-step + .hp-step::before { content: ''; position: absolute; left: -7px; top: 69px; width: 12px; height: 12px; border-top: 2px solid rgba(255,255,255,.22); border-right: 2px solid rgba(255,255,255,.22); transform: rotate(45deg); }
+.hp-cap { margin-top: 16px; font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: #fff; }
 .hp-step > small { margin-top: 6px; font-size: 13px; color: var(--bap-muted, #8b93a1); }
-.hp-step > div { height: 100px; width: 100%; }
-/* 1: the reel, three tags stacked, the middle one landed */
-.hp-reel { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 170px; overflow: hidden; border-radius: 10px; background: var(--bap-s1, #10161f); border: 1px solid rgba(255,255,255,.08); padding: 0 10px; }
-.hp-reel span { display: flex; align-items: center; gap: 10px; height: 26px; opacity: .35; }
-.hp-reel span.is-hit { opacity: 1; height: 34px; margin: 0 -6px; padding: 0 6px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
-.hp-reel img { width: 26px; height: 26px; object-fit: contain; }
-.hp-reel span.is-hit img { width: 30px; height: 30px; }
-.hp-reel b { font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .08em; color: #fff; }
-/* 2: the player and two of his traits, the best one taken */
-.hp-pick { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto 1fr; gap: 8px; align-content: center; }
-.hp-pick-who { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
-.hp-pick-who b { font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 24px; line-height: 1; color: #fff; }
-.hp-pick-who small { font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; color: var(--bap-muted, #8b93a1); }
-.hp-trait { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 92px; height: 54px; padding: 0 12px; border-radius: 10px; background: var(--bap-s2, #141b27); border: 1px solid rgba(255,255,255,.08); }
-.hp-trait small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .12em; color: var(--bap-muted, #8b93a1); }
-.hp-trait b { font-family: var(--bap-display, 'Anton', sans-serif); font-weight: 400; font-size: 24px; line-height: 1; color: #fff; }
-.hp-trait.is-on { background: var(--bap-accent, #62E29F); border-color: transparent; }
-.hp-trait.is-on small, .hp-trait.is-on b { color: #08130d; }
-/* 3: the final */
-.hp-final { display: flex; flex-direction: column; justify-content: center; gap: 5px; max-width: 190px; padding: 0 12px; border-radius: 10px; background: var(--bap-s1, #10161f); border: 1px solid rgba(255,255,255,.08); }
-.hp-final-tag { font-family: var(--bap-label); font-size: 13px; letter-spacing: .16em; color: var(--bap-muted, #8b93a1); }
-.hp-final-row { display: flex; align-items: center; gap: 8px; }
-.hp-final-row img { width: 22px; height: 22px; object-fit: contain; }
-.hp-final-row b { flex: 1; font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .08em; color: rgba(255,255,255,.6); }
-.hp-final-row i { font-style: normal; font-family: var(--bap-display, 'Anton', sans-serif); font-size: 24px; line-height: 1; color: rgba(255,255,255,.55); }
-.hp-final-row.is-win b, .hp-final-row.is-win i { color: #fff; }
-.hp-final-row.is-win b::after { content: ' W'; color: var(--bap-accent, #62E29F); }
-/* 4: the board, the player on top */
-.hp-board { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 210px; }
-.hp-board-row { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; height: 27px; padding: 0 10px; border-radius: 7px; background: var(--bap-s1, #10161f); }
-.hp-board-row i { font-style: normal; font-family: var(--bap-display, 'Anton', sans-serif); font-size: 16px; color: var(--bap-muted, #8b93a1); }
-.hp-board-row b { font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .08em; color: rgba(255,255,255,.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-board-row em { font-style: normal; font-family: var(--bap-display, 'Anton', sans-serif); font-size: 17px; color: rgba(255,255,255,.7); }
-.hp-board-row.is-you { background: rgba(98,226,159,.14); box-shadow: inset 3px 0 0 var(--bap-accent, #62E29F); }
-.hp-board-row.is-you i, .hp-board-row.is-you b, .hp-board-row.is-you em { color: #fff; }
-/* each sport's own accent */
-.hp--bucket .hp-trait.is-on, .hp--bucket .hp-reel span.is-hit { --bap-accent: #fb923c; }
-.hp--bucket .hp-trait.is-on { background: #fb923c; }
-.hp--bucket .hp-board-row.is-you { background: rgba(251,146,60,.14); box-shadow: inset 3px 0 0 #fb923c; }
-.hp--bucket .hp-final-row.is-win b::after { color: #fb923c; }
+.hp-pic { position: relative; width: 100%; height: 150px; pointer-events: none; -webkit-user-select: none; user-select: none; }
+
+/* 1: the spin's two wheels, landed (SpinScreen SlotReel; the website's spin panel: labels over the wheel's top left,
+   Inter names, the window dark at both edges, the arrows just outside) */
+.hp.hp .hp-spin .reels-wrap { width: calc(100% - 20px); max-width: 248px; margin: 0 10px; }
+.hp.hp .hp-spin .reels-row { gap: 5px; }
+.hp.hp .hp-spin .reel-outer { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden !important; transition: none; animation: none !important; }
+.hp.hp .hp-spin .reel-outer::after { display: none !important; }
+.hp.hp .hp-spin .reel-label { position: absolute !important; top: 5px; left: 8px; z-index: 4; margin: 0 !important; }
+.hp.hp .hp-spin .reel-window { height: 148px; border-radius: 10px 10px 12px 12px !important; box-shadow: inset 0 18px 18px -6px rgba(0,0,0,.85), inset 0 -18px 18px -6px rgba(0,0,0,.85) !important; }
+.hp.hp .hp-spin .reel-selector { top: 52px; height: 44px; }
+.hp.hp .hp-spin .reel-track { will-change: auto; }
+.hp.hp .hp-spin .reel-row { padding: 0 3px; }
+.hp.hp .hp-spin .reel-primary { font-family: 'Inter', system-ui, sans-serif !important; font-size: 16px !important; font-weight: 700 !important; letter-spacing: -.4px; text-transform: none; }
+.hp.hp .hp-spin .reel-secondary { font-family: 'Inter', system-ui, sans-serif !important; font-size: 13px; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hp.hp .hp-spin .reel-tri { top: 75px; z-index: 6; }
+.hp.hp .hp-spin .reel-tri-l { left: -10px !important; }
+.hp.hp .hp-spin .reel-tri-r { right: -10px !important; }
+
+/* 2: the spin's player card and two of his trait cards, his team's colour behind them (the website's spin panel:
+   the corner cut, a dark ring inside the edge, Outfit names, the grade on its colour) */
+.hp.hp .hp-pick { display: flex; flex-direction: column; gap: 6px; max-width: 250px; padding: 0 9px 9px; box-sizing: border-box; border-radius: 12px; background: color-mix(in srgb, var(--qb-bg) 72%, #000); box-shadow: inset 0 0 0 2px rgba(0,0,0,.5); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+.hp.hp .hp-pick .qb-reveal-card { display: flex; align-items: center; gap: 10px; height: 52px; margin: 0 -9px; padding: 0 9px 0 10px; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; animation: none !important; overflow: visible; clip-path: none !important; }
+.hp-pick-tag { width: 40px; height: 40px; flex: none; object-fit: contain; }
+.hp.hp .hp-pick .qb-reveal-text { min-width: 0; flex: 1; }
+.hp.hp .hp-pick .qb-reveal-name { font-family: 'Outfit', system-ui, sans-serif !important; font-size: 16px !important; font-weight: 800 !important; letter-spacing: -.2px; line-height: 1.15 !important; text-transform: none; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.hp.hp .hp-pick .qb-reveal-pos { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: 0 0 0 auto; padding: 2px 0 0; box-sizing: border-box; border: 2px solid var(--pos); border-radius: 50%; background: rgba(8,12,16,.55); font-family: var(--bap-display, 'Anton', sans-serif); font-size: 15px; line-height: 1; letter-spacing: .6px; color: #fff; }
+.hp.hp .hp-pick .attr-chip { display: flex; align-items: center; gap: 10px; min-height: 0; height: 40px; padding: 0 4px 0 10px; box-sizing: border-box; animation: none !important; cursor: default; }
+.hp.hp .hp-pick .chip-text { flex: 1; min-width: 0; }
+.hp.hp .hp-pick .chip-name { display: block; font-family: 'Outfit', system-ui, sans-serif !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: 1.2px !important; line-height: 1.15; text-transform: uppercase; color: var(--chip-col); white-space: nowrap; }
+.hp.hp .hp-pick .chip-val { width: 32px !important; height: 32px !important; min-width: 32px !important; border-radius: 8px !important; font-family: 'Outfit', system-ui, sans-serif !important; font-size: 15px !important; font-weight: 800 !important; }
+
+/* 3: the sim kit's score bug at the final (sim/SimKit ScoreBug, simKit.css), its sizes a phone's and smaller */
+.hp.hp .hp-final .sk-bug { gap: 8px; height: 150px; box-sizing: border-box; padding: 12px 14px; }
+.hp.hp .hp-final .sk-bug-round { font-size: 17px; }
+.hp.hp .hp-final .sk-bug-top .bap-chip { font-size: 13px; }
+.hp.hp .hp-final .sk-bug-board { gap: 6px; padding-top: 0; }
+.hp.hp .hp-final .sk-bug-side { gap: 4px; padding-left: 9px; }
+.hp.hp .hp-final .sk-bug-side.is-right { padding: 0 9px 0 0; }
+.hp.hp .hp-final .sk-bug-team { gap: 6px; }
+.hp.hp .hp-final .sk-bug-team img { width: 24px; height: 24px; }
+.hp.hp .hp-final .sk-bug-team b { font-size: 16px; letter-spacing: 1.2px; }
+.hp.hp .hp-final .sk-bug-score { font-size: 46px; }
+.hp.hp .hp-final .sk-bug-mid { gap: 4px; padding-bottom: 6px; }
+.hp.hp .hp-final .sk-bug-mid i { font-size: 16px; }
+.hp.hp .hp-final .sk-bug-clock { font-size: 14px; }
+.hp.hp .hp-final .sk-bug-foot { min-height: 0; }
+.hp.hp .hp-final .sk-bug-result { font-size: 15px; letter-spacing: 1.4px; }
+
+/* 4: Home's MORE WAYS TO PLAY: its cards at Home's own size (the wide one over two), shrunk as one to 240px across
+   (zoom .4: the names 36px there, 14.4px here). The small print on the art (the banners' words, the lot's GRADE) is
+   too small to read at this size, so it goes */
+.hp-home { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 150px 210px; gap: 8px; width: 600px; zoom: .4; }
+.hp.hp .hp-home .ag-mc { display: block; min-height: 0; height: auto; margin: 0; grid-column: auto; cursor: default; transition: none; animation: none; }
+.hp.hp .hp-home .hp-mc-wide { grid-column: 1 / -1; }
+.hp.hp .hp-home .ag-mc-head { top: 14px; left: 16px; bottom: auto; }
+.hp.hp .hp-home .ag-mc-head b { font-size: 36px; }
+.hp.hp .hp-home .ag-banner b, .hp.hp .hp-home .ag-banner small, .hp.hp .hp-home .ag-gavel-lot small { display: none; }
+.hp.hp .hp-home .ag-mc--fr-wide .ag-fr-art { width: 42%; }
+.hp.hp .hp-home:not(.ag-home--bucket):not(.ag-home--soccer) .ag-mc--career .ag-rafters { display: none; }   /* (football's Career card is half its Home width here: the figure alone, the banners would sit on the name) */
+.hp.hp .hp-home .ag-mc--auction .gv-head, .hp.hp .hp-home .ag-mc--auction .gv-block { animation: none !important; }
+.hp.hp .hp-home .ag-mc--salary .ag-mc-shot { position: absolute; top: 64px; left: 22px; right: 22px; bottom: 0; overflow: hidden; }
+.hp.hp .hp-home .ag-mc--salary .ag-mc-shot img { display: block; width: 100%; height: auto; }
+.hp.hp .hp-home .ag-paint b { font-size: 36px; }
+
 @media (max-width: 899px) {
   .hp-row { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .hp-step:nth-child(2) { padding-right: 0; }
   .hp-step:nth-child(3) { padding-left: 0; }
   .hp-step:nth-child(3)::before { display: none; }
 }
-
-/* step 4: the other modes, as the game's own mode keys (owner 12-01: no leaderboard of numbers, the game grades in letters) */
-.hp-modes { display: flex; flex-direction: column; justify-content: center; gap: 5px; max-width: 210px; }
-.hp-modes span { display: flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 7px; background: var(--bap-s1, #10161f); border: 1px solid rgba(255,255,255,.08); font-family: var(--bap-label); font-size: 15px; letter-spacing: .1em; color: #fff; box-shadow: inset 3px 0 0 var(--bap-accent, #62E29F); }
-.hp--bucket .hp-modes span { box-shadow: inset 3px 0 0 #fb923c; }
