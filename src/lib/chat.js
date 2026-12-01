@@ -15,6 +15,10 @@ const ALLOW = ['dickerson', 'dickens', 'dickinson', 'dickey', 'essex', 'sussex',
   'trapeze', 'therapist', 'skyscraper', 'skys', 'scunthorpe', 'retardant', 'shiitake', 'fagan', 'pushit', 'cockpit']
 const flagged = w => { let n = norm(w); for (const a of ALLOW) n = n.split(a).join('_'); return BAD.some(b => n.includes(b)) }
 
+// a username with a blocked word in it (the sign-up form, owner 12-01: usernames are the only words players put in front of
+// other players)
+export const nameFlagged = name => flagged(String(name ?? ''))
+
 export const MAX_LEN = 120
 export const MIN_GAP_MS = 1500
 

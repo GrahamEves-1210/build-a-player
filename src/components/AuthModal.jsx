@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { signInWithDiscord, signInWithApple } from '../lib/discord'
 import { IconDiscord } from './Navbar'
 import { LIVE_HTTP } from '../lib/liveUrl'
+import { nameFlagged } from '../lib/chat'
 import Wordmark from './Wordmark'
 
 // Supabase requires an email internally — we derive one from the username silently
@@ -119,6 +120,7 @@ export default function AuthModal({ onClose, onAuth }) {
       setError('Username can only contain letters, numbers, underscores, and hyphens.')
       return
     }
+    if (tab === 'signup' && nameFlagged(username.trim())) { setError('Pick a different username.'); return }
     if (tab === 'signup' && !EMAIL_RE.test(contactEmail.trim())) {
       setError('Please enter a valid email address.')
       return
