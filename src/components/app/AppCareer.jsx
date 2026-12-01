@@ -104,11 +104,15 @@ const picOf = (c, p, team = null) => photoSrc(p?.photo) ?? (artLg(c) && p?.name 
 const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#86ECBA', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
 export const legacyColor = c => LEGACY_COLOR[legacyOf(c).tier] ?? '#b9c4bd'
 // his own drawn face (lib/careerFace.js), in his club's colour: never the account's avatar, never a real man's photo
+// his team's mark behind his face (the logo's address: lib/appArt.js draws our badge in its place)
+const teamMarkUrl = c => (c?.team ? (c.sport === 'bucket' ? `/logos/nba/${c.team}.png` : c.sport === 'soccer' ? `/logos/soccer/${c.team}.png` : c.sport === 'baseball' ? `/logos/mlb/${c.team}.png` : `/logos/${c.team}.png`) : null)
 function CareerFace({ c, size = 34 }) {
   const url = careerFaceUrl(c, size <= 64)
   return (
-    <span className="cr-me-face" style={{ width: size, height: size, borderColor: legacyColor(c), background: careerColor(c) }}>
-      {url ? <img src={url} alt="" loading="lazy" /> : <span className="crl-init">{initials(c.name)}</span>}
+    <span className="cr-me-face" style={{ width: size, height: size, borderColor: legacyColor(c), background: '#fff' }}>
+      {/* (owner 12-01: a white ground with his team's badge behind him) */}
+      {teamMarkUrl(c) && <img className="cr-me-team" src={teamMarkUrl(c)} alt="" loading="lazy" aria-hidden="true" onError={e => { e.currentTarget.style.display = 'none' }} />}
+      {url ? <img className="cr-me-pic" src={url} alt="" loading="lazy" /> : <span className="crl-init">{initials(c.name)}</span>}
     </span>
   )
 }

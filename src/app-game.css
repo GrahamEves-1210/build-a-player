@@ -8751,10 +8751,10 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 /* Career: the SEASON key (owner 11-30: "season button different, just the button"): its own key at the head of the
    row, apart from the PLAYER / TEAM / CAREER tabs: an accent outline and accent name while another tab is open, the
    solid accent key when it's on */
-.cr-tabbar > .cr-tab-season { flex: 0 0 auto; min-width: 116px; height: 46px; padding: 0 16px; border: 0; border-radius: var(--bap-r-1, 5px); background: color-mix(in srgb, var(--bap-accent) 10%, var(--bap-s1)); box-shadow: inset 0 0 0 2px var(--bap-accent); color: var(--bap-accent-ink); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.6px; line-height: 1; cursor: pointer; transition: background .12s ease-out, color .12s ease-out; }
+.cr-tabbar > .cr-tab-season { flex: 0 0 auto; min-width: 116px; height: 46px; padding: 0 16px; border: 0; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-line-hi); color: var(--bap-text-2);   /* (not coloured until it's on, owner 12-01) */ font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.6px; line-height: 1; cursor: pointer; transition: background .12s ease-out, color .12s ease-out; }
 .cr-tabbar > .cr-tab-season.is-on { background: var(--bap-accent); box-shadow: none; color: var(--bap-on-accent); }
 .cr-tabbar > .cr-tab-season:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: color-mix(in srgb, var(--bap-accent) 18%, var(--bap-s1)); } }
+@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: var(--bap-s2); color: #fff; } }
 
 /* Salary Cap's small card on a phone: the whole board, zoomed out to the card, its header row in view (owner 11-30) */
 @media (max-width: 1023px) {
@@ -8766,9 +8766,11 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 .category-pills--none > .cat-pill { visibility: hidden !important; pointer-events: none !important; }   /* (they keep their room: the gap stays where they were) */
 /* (owner 11-30: SEASON stands out over the other tabs: always the solid sport key in Bebas, a size up; lit, it takes a
    white ring so it still reads as the open tab) */
-.cr-tabbar > .cr-tab-season, .cr-tabbar > .cr-tab-season:not(.is-on) { background: var(--bap-accent); color: var(--bap-on-accent); box-shadow: 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); font-size: 17px; letter-spacing: .12em; min-width: 124px; }
-.cr-tabbar > .cr-tab-season.is-on { box-shadow: inset 0 0 0 2px #fff, 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); }
-@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: color-mix(in srgb, var(--bap-accent) 88%, #fff); } }
+/* (owner 12-01: not coloured until it's on: a plain key, then the solid sport key) */
+.cr-tabbar > .cr-tab-season { font-size: 17px; letter-spacing: .12em; min-width: 124px; }
+.cr-tabbar > .cr-tab-season:not(.is-on) { background: var(--bap-s1); color: var(--bap-text-2); box-shadow: inset 0 0 0 1px var(--bap-line-hi); }
+.cr-tabbar > .cr-tab-season.is-on { background: var(--bap-accent); color: var(--bap-on-accent); box-shadow: 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); }
+@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: var(--bap-s2); color: #fff; } }
 
 /* ═══ ONE SET OF CORNERS (owner 11-30): every block, key and switch on Home's 5px, art cards on its 10px ═══ */
 :root { --bap-r-btn: 5px; }
@@ -8924,3 +8926,10 @@ html.app-art:not(#_) .ag-mode-faces:has(img[data-art-bare]) { bottom: -8px; }
 
 /* Builder Pass on Home: a small gap left of tier 1 (owner 12-01) */
 html.app-look .ag-promos .ps-row { padding-left: 8px; scroll-padding-left: 8px; }
+
+/* Career: his face on white with his team's badge behind him (owner 12-01), and on the team's field the same size as
+   the others' jerseys */
+.cr-me-face > img.cr-me-team { position: absolute; inset: 12%; width: 76% !important; height: 76% !important; object-fit: contain !important; opacity: .9; }
+.cr-me-face > img.cr-me-pic { position: relative; z-index: 1; }
+.cr-me-face .crl-init { position: relative; z-index: 1; color: #111; }
+html.app-art:not(#_):not(#_) .crl-man.is-you .crl-face { width: 44px; height: 44px; }
