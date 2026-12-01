@@ -116,7 +116,8 @@ let nativeSet = null
 // and size. Slots under 48px keep the SVG (its small drawing switches in by size), and where the browser can't (an
 // SVG canvas it won't export, no WebP) the SVG stays.
 const RASTER = new Map()   // svg uri + size → blob URL | Promise
-const rasterSize = w => Math.min(512, Math.max(128, Math.ceil(w * Math.min(3, window.devicePixelRatio || 1) / 64) * 64))
+// (twice the screen's pixels, so it stays sharp: owner 12-01, "use larger webps, they lost quality")
+const rasterSize = w => Math.min(1024, Math.max(256, Math.ceil(w * Math.max(2, window.devicePixelRatio || 1) * 2 / 64) * 64))
 function rasterJersey(img, out) {
   if (typeof out !== 'string' || !out.startsWith('data:image/svg') || !out.includes('j3')) return
   const run = () => {
@@ -134,7 +135,7 @@ function rasterJersey(img, out) {
         try {
           const c = document.createElement('canvas'); c.width = c.height = px
           c.getContext('2d').drawImage(im, 0, 0, px, px)
-          c.toBlob(b => { const url = b && b.type === 'image/webp' ? URL.createObjectURL(b) : null; RASTER.set(key, url); resolve(url) }, 'image/webp', 0.86)
+          c.toBlob(b => { const url = b && b.type === 'image/webp' ? URL.createObjectURL(b) : null; RASTER.set(key, url); resolve(url) }, 'image/webp', 0.95)
         } catch { RASTER.set(key, null); resolve(null) }
       }
       im.onerror = () => { RASTER.set(key, null); resolve(null) }
