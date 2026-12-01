@@ -30,9 +30,9 @@ KEY, FILL, RIM, WORLD = (float(os.environ.get(k, v)) for k, v in (('J3D_KEY', 64
 os.makedirs(OUT, exist_ok=True)
 
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
-# a tank hangs flat: long soft vertical folds only (the waist drape is added for every cut)
-TANK_FOLDS = [('M70 92Q69 140 70 186', 0.5, 7), ('M130 92Q131 140 130 186', 0.45, 7), ('M48 96Q49 140 48 184', 0.35, 4), ('M152 96Q151 140 152 184', 0.3, 4)]
-SOC_FOLDS = [('M50 80Q64 96 80 116', 1.2, 5), ('M150 80Q136 96 120 116', 1.1, 5), ('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
+# a tank hangs smooth: no folds (owner 12-01: "remove those like creases around the waist"); its form is the torso's
+TANK_FOLDS = []
+SOC_FOLDS = [('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
         body='M76 21C68 23 56 27 43 33C29 39 20 50 14 65L6 100C17 106 29 110 40 111L49 92C50 123 50 160 50 187C80 193 120 193 150 187C150 160 150 123 151 92L160 111C171 110 183 106 194 100L186 65C180 50 171 39 157 33C146 27 132 23 124 21L108 39Q100 50 92 39Z',
@@ -46,12 +46,9 @@ CUTS = {
         pads=[(66, 44, 30, 3.0), (134, 44, 30, 3.0)], depth=DEPTH, arms=[],
         # the shoulder pads under the cloth: a broad cap over each shoulder with a firm front edge the cloth drapes off
         caps=[(66, 40, 26, 19, 3.8, -0.3), (134, 40, 26, 19, 3.8, 0.3)],
-        # (path, height, width): + a ridge, - a valley. Tension from the pads' edges and the armpits, the drape at the
-        # waist, the give under the arms
-        folds=[('M50 96Q62 104 76 112', 1.0, 4.5), ('M52 104Q63 116 72 132', 0.8, 4.5), ('M56 98Q68 108 80 120', -0.8, 3.5),
-               ('M150 96Q138 104 124 112', 0.95, 4.5), ('M148 104Q137 116 128 132', 0.75, 4.5), ('M144 98Q132 108 120 120', -0.7, 3.5),
-               ('M54 130Q55 150 54 172', 0.6, 4), ('M146 130Q145 150 146 172', 0.6, 4),
-               ('M16 74Q26 84 34 104', 0.7, 4.5), ('M184 74Q174 84 166 104', 0.7, 4.5), ('M24 60Q32 74 44 90', -0.5, 4), ('M176 60Q168 74 156 90', -0.5, 4)]),
+        # (path, height, width): + a ridge, - a valley. The give in the sleeves only: the body hangs smooth, no creases
+        # from the armpits or at the waist (owner 12-01)
+        folds=[('M16 74Q26 84 34 104', 0.7, 4.5), ('M184 74Q174 84 166 104', 0.7, 4.5), ('M24 60Q32 74 44 90', -0.5, 4), ('M176 60Q168 74 156 90', -0.5, 4)]),
     'tankv': dict(
         body='M79 10L69 10C67 22 66 32 62 44C57 60 50 74 39 82L41 186Q100 192 159 186L161 82C150 74 143 60 138 44C134 32 133 22 131 10L121 10L103.6 33Q100 39 96.4 33Z',
         back='M79 10Q100 18 121 10L103.6 33Q100 39 96.4 33Z',
@@ -226,11 +223,9 @@ class Surface:
             z += a * (1 - smoothstep(0.5, 1.12, r)) * (1 - 0.35 * r * r) * smoothstep(0, 18, h)
         f = np.zeros(len(P))
         for (d, amp, w) in C.get('folds', []): f += amp * line_field(P, d, w)
-        # the drape at the waist: long soft vertical folds, nothing at the chest, deepest just above the hem
-        xc = x - 100
-        f += smoothstep(138, 186, y) * (0.6 * np.sin(xc * 0.15 + 0.5) + 0.25 * np.sin(xc * 0.27 + 1.9))
-        # a little low wrinkle all over, so no part of the cloth is perfectly smooth
-        f += 0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1)
+        # (no drape at the waist, owner 12-01: the lower body hangs smooth, its form the torso's roundness)
+        # a little low wrinkle over the chest, so the cloth isn't perfectly smooth there; gone by the waist
+        f += (1 - smoothstep(100, 135, y)) * (0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1))
         # seams pull the cloth in a little: the sleeves' a single join, the side panels' a twin-needle row each side
         for sd in C['seams']: f -= 0.75 * line_field(P, sd, 1.1)
         for sd in C.get('panelSeams', []):
