@@ -57,7 +57,7 @@ export default function FranchiseCard({ onClick, wide = false }) {
   const [c] = useState(franchiseCard)
   return (
     <button className={`ag-way ag-mc ag-mc--fr${wide ? ' ag-mc--fr-wide' : ' is-small'}`} style={c?.color ? { '--fr-team': c.color } : undefined} onClick={onClick} {...WARM}>
-      <span className="ag-mc-head"><b>FRANCHISE<i className="ag-mc-tag">NEW</i></b><small>{c?.line ?? OPEN}</small></span>
+      <span className="ag-mc-head"><b>FRANCHISE</b><small>{c?.line ?? OPEN}</small></span>
       <Art />
     </button>
   )
@@ -84,7 +84,7 @@ export function NbaFranchiseCard({ onClick }) {
   const [c] = useState(nbaFranchiseCard)
   return (
     <button className="ag-way ag-mc ag-mc--fr ag-mc--fr-wide" style={c?.color ? { '--fr-team': c.color } : undefined} onClick={onClick} onPointerDown={warmNba} onFocus={warmNba}>
-      <span className="ag-mc-head"><b>FRANCHISE<i className="ag-mc-tag">NEW</i></b><small>{c?.line ?? OPEN}</small></span>
+      <span className="ag-mc-head"><b>FRANCHISE</b><small>{c?.line ?? OPEN}</small></span>
       <Art art={NBA_FRANCHISE_ART} turn={NBA_FRANCHISE_TURN} />
     </button>
   )

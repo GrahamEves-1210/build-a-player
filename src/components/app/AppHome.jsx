@@ -565,8 +565,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const sp = isBucket ? 'bucket' : 'nfl'
   // Soccer and baseball: Career, Salary Cap and Squad Builder (no Blacktop, no Depth Chart); soccer's Trait Auction (the striker) in the row under them
   // Salary Cap's card: in the card grid on football, the bottom row on basketball (beside the Trait Auction)
-  const salary = (
-    <button className={`ag-way ag-mc ag-mc--salary ag-way--quick${isBucket ? ' is-small' : ''}`} onClick={() => startRef.current('salarycap')}>
+  // (owner 11-30: Salary Cap and the Trait Auction swapped places: the auction takes the big card, Salary Cap the small row)
+  const salaryCard = small => (
+    <button className={`ag-way ag-mc ag-mc--salary ag-way--quick${small ? ' is-small' : ''}`} onClick={() => startRef.current('salarycap')}>
       <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
       <span className="ag-mc-shot" aria-hidden="true"><img src={`/modes/${sp}-salary.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
     </button>
@@ -625,12 +626,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             </ModeArt>
           ))
           : hasFranchise && hasCFB ? <CFBCard small onClick={() => cfbRef.current?.()} />
-          : auctionCard()}
-        {isBucket ? hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} /> : salary}
+          : salaryCard(false)}
+        {isBucket ? hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} /> : auctionCard()}
       </div>
       <div className="ag-more">
-        {isBucket && auctionCard(true)}
-        {isBucket ? salary : hasFranchise ? (hasCFB && auctionCard(true)) : onSquad && (
+        {isBucket && salaryCard(true)}
+        {isBucket ? auctionCard(true) : hasFranchise ? (hasCFB && salaryCard(true)) : onSquad && (
           <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}>
             {isBucket
               ? <Lineup />
