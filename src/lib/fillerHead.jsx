@@ -35,8 +35,8 @@ export const fitsFiller = src => CLEAN && FILLER.test(String(src ?? ''))
 // eye line, nose foot, mouth line and the gap between the eyes (art px), measured off the files (ears, hairline, jaw).
 const FACE = {
   // (owner 12-01: "too far down, not spread vertically enough": the eyes up, the mouth where it was)
-  light: { ref: [232, 171, 124], cx: 289.5, eye: 147, gap: 27, nose: 189, mouth: 214 },
-  dark:  { ref: [133, 78, 40],   cx: 289.5, eye: 123, gap: 27, nose: 165, mouth: 190 },
+  light: { ref: [232, 171, 124], cx: 289.5, eye: 152, gap: 26, nose: 190, mouth: 213 },
+  dark:  { ref: [133, 78, 40],   cx: 289.5, eye: 128, gap: 26, nose: 166, mouth: 189 },
 }
 const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
 const css = (r, k = 1, a = 1) => `rgba(${r.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`
@@ -57,45 +57,20 @@ export function paintHead(src, kind, skin) {
         const d = g.getImageData(0, 0, W, H), px = d.data
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
         g.putImageData(d, 0, 0)
-        // the face
+        // the face, abstract (owner 12-01: "a more abstract style face since it's not meant to resemble anyone, like no
+        // eyes"): only soft shading in the skin's own darker tone, the brow line, the shade under the nose and a short,
+        // level mouth, so it reads as a face without being anyone
         const { cx, eye, gap, nose, mouth } = F
-        const dark = css(t, 0.42), shade = css(t, 0.72, 0.55), lid = css(t, 0.3)
-        g.lineCap = 'round'; g.lineJoin = 'round'
+        g.lineCap = 'round'
         for (const sd of [-1, 1]) {
           const ex = cx + sd * gap
-          // brow: straight and low, a slight frown at the inner end (serious)
-          g.strokeStyle = 'rgba(28,20,15,.92)'; g.lineWidth = 4.2
-          g.beginPath(); g.moveTo(ex - sd * 12, eye - 9); g.quadraticCurveTo(ex, eye - 14.5, ex + sd * 13, eye - 11.5); g.stroke()
-          // eye: an almond of white, a dark brown iris under the upper lid, the lid line
-          g.fillStyle = '#efe9e2'
-          g.beginPath(); g.moveTo(ex - 10, eye); g.quadraticCurveTo(ex, eye - 6.5, ex + 10, eye); g.quadraticCurveTo(ex, eye + 5, ex - 10, eye); g.fill()
-          g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(ex + sd * -0.5, eye - 0.2, 4.4, 0, Math.PI * 2); g.fill()
-          g.fillStyle = '#0c0806'; g.beginPath(); g.arc(ex + sd * -0.5, eye - 0.2, 1.8, 0, Math.PI * 2); g.fill()
-          g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(ex + sd * -0.5 + 1.4, eye - 1.6, 0.9, 0, Math.PI * 2); g.fill()
-          g.strokeStyle = lid; g.lineWidth = 2.4
-          g.beginPath(); g.moveTo(ex - 11, eye + 0.5); g.quadraticCurveTo(ex, eye - 7.5, ex + 11, eye + 0.5); g.stroke()
-          g.strokeStyle = shade; g.lineWidth = 1.4
-          g.beginPath(); g.moveTo(ex - 8, eye + 4.5); g.quadraticCurveTo(ex, eye + 6.5, ex + 8, eye + 4.5); g.stroke()
+          g.strokeStyle = css(t, 0.62, 0.55); g.lineWidth = 3.4
+          g.beginPath(); g.moveTo(ex - sd * 11, eye - 9); g.quadraticCurveTo(ex, eye - 12, ex + sd * 12, eye - 9.5); g.stroke()
+          g.fillStyle = css(t, 0.82, 0.35); g.beginPath(); g.ellipse(ex, eye, 10, 5, 0, 0, Math.PI * 2); g.fill()
         }
-        // nose: a soft shadow down one side, the nostrils and the wings
-        // (no shadow line down one side: it turned the head, owner 12-01 "the faces are off center"; a soft shade under the
-        // tip, centred, instead)
-        g.fillStyle = css(t, 0.8, 0.35); g.beginPath(); g.ellipse(cx, nose + 1.5, 7, 2.6, 0, 0, Math.PI * 2); g.fill()
-        g.strokeStyle = dark; g.lineWidth = 2.4
-        g.beginPath(); g.moveTo(cx - 11, nose - 4); g.quadraticCurveTo(cx - 9, nose + 1.5, cx - 4, nose); g.stroke()
-        g.beginPath(); g.moveTo(cx + 11, nose - 4); g.quadraticCurveTo(cx + 9, nose + 1.5, cx + 4, nose); g.stroke()
-        g.fillStyle = css(t, 0.38, 0.8)
-        g.beginPath(); g.ellipse(cx - 5, nose - 0.5, 2.4, 1.4, 0.3, 0, Math.PI * 2); g.fill()
-        g.beginPath(); g.ellipse(cx + 5, nose - 0.5, 2.4, 1.4, -0.3, 0, Math.PI * 2); g.fill()
-        // mouth: closed, level, the upper lip a shade darker, a line between, a little shade under the lower lip
-        g.fillStyle = css(t, 0.66, 0.9)
-        g.beginPath(); g.moveTo(cx - 15, mouth); g.quadraticCurveTo(cx - 6, mouth - 5, cx, mouth - 3); g.quadraticCurveTo(cx + 6, mouth - 5, cx + 15, mouth); g.closePath(); g.fill()
-        g.fillStyle = css(t, 0.8, 0.85)
-        g.beginPath(); g.moveTo(cx - 14, mouth); g.quadraticCurveTo(cx, mouth + 7, cx + 14, mouth); g.closePath(); g.fill()
-        g.strokeStyle = css(t, 0.36); g.lineWidth = 2
-        g.beginPath(); g.moveTo(cx - 15, mouth); g.quadraticCurveTo(cx, mouth + 1.2, cx + 15, mouth); g.stroke()
-        g.strokeStyle = shade; g.lineWidth = 1.6
-        g.beginPath(); g.moveTo(cx - 7, mouth + 11); g.quadraticCurveTo(cx, mouth + 12.5, cx + 7, mouth + 11); g.stroke()
+        g.fillStyle = css(t, 0.8, 0.4); g.beginPath(); g.ellipse(cx, nose, 8, 3, 0, 0, Math.PI * 2); g.fill()
+        g.strokeStyle = css(t, 0.6, 0.6); g.lineWidth = 2.6
+        g.beginPath(); g.moveTo(cx - 11, mouth); g.quadraticCurveTo(cx, mouth + 1, cx + 11, mouth); g.stroke()
         res(cv.toDataURL('image/png'))
       } catch { res(null) }
     }
