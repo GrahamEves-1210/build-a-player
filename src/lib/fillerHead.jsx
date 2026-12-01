@@ -67,7 +67,13 @@ export function paintHead(src, kind, skin, look = 'face') {
           g.strokeStyle = css(t, 0.55, 0.8); g.lineWidth = 4.2
           g.beginPath(); g.moveTo(ex - sd * 14, eye - 9); g.quadraticCurveTo(ex, eye - 13, ex + sd * 15, eye - 9.5); g.stroke()
         }
-        g.strokeStyle = css(t, 0.5, 0.85); g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 7, nose - 1); g.quadraticCurveTo(cx, nose + 3, cx + 7, nose - 1); g.stroke()   // (the nose a simple line like the brows and mouth, owner 12-01)
+        g.strokeStyle = css(t, 0.5, 0.85); g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 4, nose + 1.5); g.quadraticCurveTo(cx, nose + 3.2, cx + 4, nose + 1.5); g.stroke()
+        // (a little more detail, owner 12-01: the wings either side curling in, a faint line down the bridge)
+        g.lineWidth = 2.6
+        g.beginPath(); g.moveTo(cx - 8, nose - 6); g.quadraticCurveTo(cx - 11, nose + 0.5, cx - 6, nose + 1.5); g.stroke()
+        g.beginPath(); g.moveTo(cx + 8, nose - 6); g.quadraticCurveTo(cx + 11, nose + 0.5, cx + 6, nose + 1.5); g.stroke()
+        g.strokeStyle = css(t, 0.62, 0.45); g.lineWidth = 2.2
+        g.beginPath(); g.moveTo(cx - 3, eye + 2); g.quadraticCurveTo(cx - 4.5, nose - 14, cx - 6.5, nose - 7); g.stroke()
         // the mouth, simple again (owner 12-01): a short level line
         g.strokeStyle = css(t, 0.5, 0.88); g.lineWidth = 3.4; g.lineCap = 'round'
         g.beginPath(); g.moveTo(cx - 15, mouth); g.quadraticCurveTo(cx, mouth + 0.8, cx + 15, mouth); g.stroke()
