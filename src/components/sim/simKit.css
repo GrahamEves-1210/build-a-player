@@ -163,7 +163,7 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-plate .bap-ring-num { animation: sk-knock .32s cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes sk-knock { from { transform: scale(1.14); opacity: .5; } }
 
-.sk-stage { position: relative; display: flex; justify-content: center; padding: 6px 0 14px; min-width: 0; overflow: hidden; }
+.sk-stage { position: relative; display: flex; justify-content: center; padding: 28px 0 14px; min-width: 0; overflow-x: clip; overflow-y: visible; }   /* (room over the head: a basketball figure's headshot rides above its frame and was cut flat, owner 11-30) */
 .sk-stage-fig { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; }
 .sk-stage-fig .simp-team-model { margin: 0 auto; }
 .sk-stage-floor { position: absolute; left: 50%; bottom: 10px; width: 62%; max-width: 300px; height: 18px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: 0 0 0 1px var(--bap-hair); }
