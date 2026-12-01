@@ -26,8 +26,10 @@ const GOLD = '#E2B84A', TRIM = '#FFFFFF', EDGE = '#000000'
 const rgb = c => (/^#[0-9a-f]{6}$/i.test(c ?? '') ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : null)
 const nearGold = c => { const a = rgb(c), g = rgb(GOLD); return !!a && Math.hypot(a[0] - g[0], a[1] - g[1], a[2] - g[2]) < 110 }
 
+const CAPTAIN_PATCH_OFF = true
 export default function CaptainPatch({ cap, color, color2, transform }) {
-  if (!cap) return null
+  // (owner 12-01: no captain's patch on any figure, the league's own mark)
+  if (!cap || CAPTAIN_PATCH_OFF) return null
   const years = Math.max(1, cap.years ?? 1)
   const n = Math.min(4, years), goldC = years > 4
   const base = color && color !== 'transparent' ? color : '#222222'
