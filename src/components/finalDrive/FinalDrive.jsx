@@ -62,14 +62,14 @@ function Scoreboard({ s, drive }) {
   return (
     <div className="fd-sb" role="status" aria-label="Scoreboard">
       <div className="fd-sb-team" style={{ '--tc': teamColor(drive.me) }}>
-        <span className="fd-sb-ab"><img className="fd-sb-badge" src={badgeSrc(drive.me)} alt="" />{drive.me}{s.pos === 0 && !s.over && <i className="fd-poss" />}</span>
+        <span className="fd-sb-ab"><img className="fd-sb-badge" src={badgeSrc(drive.me)} alt={drive.me} />{s.pos === 0 && !s.over && <i className="fd-poss" />}</span>
         {tos(s.to[0])}
       </div>
       <b className="fd-sb-pts is-me">{s.score[0]}</b>
       <div className={`fd-sb-clock${s.run && !s.over ? ' is-run' : ''}`}><small>{s.over ? 'FINAL' : quarterOf(s)}</small><b>{clockText(s.t)}</b></div>
       <b className="fd-sb-pts">{s.score[1]}</b>
       <div className="fd-sb-team fd-sb-team--r" style={{ '--tc': teamColor(drive.opp) }}>
-        <span className="fd-sb-ab">{s.pos === 1 && !s.over && <i className="fd-poss" />}{drive.opp}<img className="fd-sb-badge" src={badgeSrc(drive.opp)} alt="" /></span>
+        <span className="fd-sb-ab">{s.pos === 1 && !s.over && <i className="fd-poss" />}<img className="fd-sb-badge" src={badgeSrc(drive.opp)} alt={drive.opp} /></span>
         {tos(s.to[1])}
       </div>
     </div>
