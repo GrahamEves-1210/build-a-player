@@ -8769,3 +8769,13 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 .cr-tabbar > .cr-tab-season, .cr-tabbar > .cr-tab-season:not(.is-on) { background: var(--bap-accent); color: var(--bap-on-accent); box-shadow: 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); font-size: 17px; letter-spacing: .12em; min-width: 124px; }
 .cr-tabbar > .cr-tab-season.is-on { box-shadow: inset 0 0 0 2px #fff, 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); }
 @media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: color-mix(in srgb, var(--bap-accent) 88%, #fff); } }
+
+/* ═══ ONE SET OF CORNERS (owner 11-30): every block, key and switch on Home's 5px, art cards on its 10px ═══ */
+:root { --bap-r-btn: 5px; }
+.ag-seg, .ag-seg button, .cr-tabs, .cr-tabbar > .cr-tab-season, .bap-btn, .ag-btn, .sh-free-go, .s2-sub button { border-radius: var(--bap-r-1, 5px) !important; }
+.ag-seg-pill, .cr-tabs-pill { border-radius: 3px !important; }   /* (a lit pill inside a 5px switch) */
+html:is(.is-app, .app-look) .spin-btn, html:is(.is-app, .app-look) .spin-reset-circle { border-radius: var(--bap-r-1, 5px) !important; }
+html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 5px 0 0 5px !important; }
+html:is(.is-app, .app-look) .spin-respin-half:last-child { border-radius: 0 5px 5px 0 !important; }
+html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-radius: 5px !important; }
+html body .ag-dock, html .ag-dock { border-radius: var(--bap-r-2, 10px) !important; }
