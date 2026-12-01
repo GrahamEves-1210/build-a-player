@@ -5,7 +5,6 @@ import { signInWithDiscord, signInWithApple } from '../lib/discord'
 import { IconDiscord } from './Navbar'
 import { LIVE_HTTP } from '../lib/liveUrl'
 import { nameFlagged } from '../lib/chat'
-import { age18, setPendingAdult } from '../lib/adult'
 import Wordmark from './Wordmark'
 
 // Supabase requires an email internally — we derive one from the username silently
@@ -63,7 +62,6 @@ export default function AuthModal({ onClose, onAuth }) {
       setBlocked(true); setError(null)
       return false
     }
-    setPendingAdult(age18(Number(bMonth), Number(bYear)))   // (only 18+ yes/no is kept, lib/adult.js)
     return true
   }
 
@@ -153,7 +151,7 @@ export default function AuthModal({ onClose, onAuth }) {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username: username.trim(), contact_email: contactEmail.trim(), adult: age18(Number(bMonth), Number(bYear)) } },
+        options: { data: { username: username.trim(), contact_email: contactEmail.trim() } },
       })
       if (error) {
         setError(error.message.includes('already registered')

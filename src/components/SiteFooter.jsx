@@ -5,7 +5,6 @@ import { track } from '../lib/track'
 import { SOCCER_LIVE } from '../lib/soccerLive'
 import { IS_APP } from '../lib/platform'
 import Wordmark from './Wordmark'
-import { useAdult } from '../lib/adult'
 import { IconX, IconDiscord } from './app/icons'
 
 // ── PrizePicks (partner): our own placement at the top of the footer, built after their 16x9 offer art
@@ -20,7 +19,6 @@ const PP_LINK = 'https://link.prizepicks.com/LME0/BUILD'
 // approval for anything we build ourselves). Flip to true to show it: nothing else to change
 // (website only, owner 11-30: never in the app or app-clean, the offer, its art and its fine print)
 const PP_LIVE = !IS_APP
-// (owner 12-01: only for a signed-in player who said at sign-up he's 18 or older, lib/adult.js)
 function PartnerBanner({ sport, low = false }) {
   return (
     <div className={`pp-wrap${low ? ' pp-wrap--low' : ''}`}>
@@ -88,7 +86,6 @@ const Follow = ({ where }) => (
 )
 
 export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
-  const adult = useAdult()
   const isBucket = sport === 'bucket' || sport === 'cbb'
   // null = closed; otherwise holds the signed-in user (or false when signed out)
   const [feedbackUser, setFeedbackUser] = useState(null)
@@ -101,7 +98,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
 
   return (
     <footer className="splash-site-footer sft">
-      {PP_LIVE && home && adult && <PartnerBanner sport={sport} />}
+      {PP_LIVE && home && <PartnerBanner sport={sport} />}
       <div className="sft-main">
         <div className="sft-brand">
           <a className="sft-lockup" href={isBucket ? '/bucket' : sport === 'soccer' ? '/soccer' : '/'} aria-label={isBucket ? 'Build-A-Bucket' : 'Build-A-Player'}>
