@@ -639,3 +639,5 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
   .sk-rail .sk-build-av .qb-avatar { width: 34px !important; height: 34px !important; }
   .sk-rail .sk-disc { width: 30px; height: 30px; font-size: 14px; }
 }
+/* (one row, no row label: the last column keeps off the card's edge) */
+.sk-ss-table :is(th, td):last-child { padding-right: 14px; }

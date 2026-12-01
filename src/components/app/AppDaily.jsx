@@ -12,6 +12,7 @@ import { IconFlame, IconTarget, IconCheck, IconLock, IconClose, IconCoin, IconAr
 import EmptyState from './EmptyState'
 import { goSport } from '../../lib/sportSwitch'
 import './daily-v2.css'
+import { ScreenFooter } from '../SiteFooter'
 
 // Daily hub (dock → Daily): the login streak and its rewards up top, then today (the Daily Challenge beside
 // Salary Cap, and the three missions), with the standings (today's board and the Weekly Cup) in one panel with a
@@ -298,6 +299,7 @@ export default function AppDaily({ sport, onClose }) {
           <Standings p={p} board={board} />
         </aside>
       </div>
+      <ScreenFooter sport={sport} />
     </div>
   )
 }

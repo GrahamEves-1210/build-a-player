@@ -131,7 +131,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
           <Follow where="grid" />
         </nav>
       </div>
-      {PP_LIVE && !home && <PartnerBanner sport={sport} low />}
+      {/* (the partner offer is Home's alone, owner 12-01) */}
       <div className="sft-base">
         <img className="sft-maker" src="/playmaker-games.png" alt="A Playmaker Games game" width="168" height="56" loading="lazy" draggable={false} />
         <p className="sft-legal">{`© ${new Date().getFullYear()} Playmaker Games LLC. An independent fan project. Not affiliated with or endorsed by any professional sports league, team or players' association${SOCCER_LIVE ? ', by FIFA or UEFA,' : ','} or by the NCAA, any college conference or any university.`}</p>
@@ -150,4 +150,12 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
       )}
     </footer>
   )
+}
+
+// The footer at the foot of the dock's pages on the website (Shop, Daily, Ranks, Profile: owner 12-01), without the
+// partner offer (Home's alone). Never in the app.
+export function ScreenFooter({ sport }) {
+  if (IS_APP) return null
+  const sp = sport ?? window.__bapPage?.sport
+  return <div className="screen-foot"><SiteFooter sport={sp === 'bucket' ? 'bucket' : sp === 'soccer' ? 'soccer' : 'nfl'} /></div>
 }

@@ -8898,3 +8898,24 @@ html:not(.is-app) .splash-features.hp { display: block; max-width: 1120px; margi
   .hp-step:nth-child(3) { padding-left: 0; }
   .hp-step:nth-child(3)::before { display: none; }
 }
+
+/* a segmented switch's keys are square inside their frame (owner 12-01: Ranks' ONLINE / TODAY / RECORDS looked broken):
+   the 10px corners on every key bent the divider between two keys into a box round RECORDS; the lit pill keeps its own */
+.ag-seg > button { border-radius: 0 !important; }
+
+/* the iPhone's top and bottom (Safari's bars, the overscroll past either end, the app's status bar) in the page's own
+   dark (owner 12-01): the canvas was #000 under the page's #080c14 */
+html:is(.is-app, .app-look) { background: var(--bap-bg, #080c14) !important; }
+
+/* the website footer at the foot of the profile (ScreenFooter): the page is a centred flex row, so the footer takes a
+   row of its own across the whole page instead of sitting beside the column (owner 12-01) */
+.prf-page { flex-wrap: wrap; align-content: flex-start; }
+.prf-page > .screen-foot { flex: 0 0 100%; min-width: 0; margin-top: 28px; }
+/* Ranks' sub-tabs slide sideways only (owner 12-01: they slid up and down on a phone; the keys' -1px foot gave the row a
+   pixel to scroll) */
+.lbd-sub { overflow-y: hidden; touch-action: pan-x; overscroll-behavior: contain; }
+
+/* CURRENT / ALL-TIME: the jerseys bigger, solid (no fade on the card that isn't picked), a hair further apart (owner 12-01) */
+html.app-art:not(#_) .ag-mode-faces img[data-art-bare] { height: 100%; margin: 0 -8px; opacity: 1 !important; filter: brightness(1.18) contrast(.94); }   /* (a hair apart from the old -10px; lighter shading) */
+html.app-art:not(#_) .ag-mode-faces img[data-art-bare]:nth-child(2) { height: 112%; }
+html.app-art:not(#_) .ag-mode-faces:has(img[data-art-bare]) { bottom: -8px; }

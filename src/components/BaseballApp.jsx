@@ -451,7 +451,7 @@ export default function BaseballApp() {
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', page === 'splash' ? '#0b1220' : '#0a0f1a')
+    if (meta) meta.setAttribute('content', page === 'splash' ? '#080c14' : '#080c14')
   }, [page])
 
   // the dock (AppTabBar): which page this is, and its taps

@@ -14,6 +14,7 @@ import ConnectDiscord from './ConnectDiscord'
 import { getUsername } from '../lib/discord'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { spectrumColor } from '../lib/gradeColors'
+import { ScreenFooter } from './SiteFooter'
 
 // ─── Shared helpers (mirrors ProfilePage) ────────────────────────────────────
 function PrfSpinner() {
@@ -491,6 +492,7 @@ export default function BucketProfilePage({
         </div>
 
       </div>
+      <ScreenFooter sport={'bucket'} />
     </div>
   )
 }

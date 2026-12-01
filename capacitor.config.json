@@ -2,7 +2,7 @@
   "appId": "com.buildaplayer.app",
   "appName": "Build-A-Player",
   "webDir": "dist",
-  "backgroundColor": "#090a0d",
+  "backgroundColor": "#080c14",
   "ios": {
     "contentInset": "never"
   },
@@ -14,12 +14,12 @@
       "launchShowDuration": 10000,
       "launchAutoHide": false,
       "launchFadeOutDuration": 150,
-      "backgroundColor": "#090a0d",
+      "backgroundColor": "#080c14",
       "showSpinner": false
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#090a0d",
+      "backgroundColor": "#080c14",
       "overlaysWebView": true
     }
   }

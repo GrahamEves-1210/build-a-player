@@ -390,11 +390,11 @@ export function StatSheet({ title = 'Season stats', name, meta = null, cols, row
       </div>
       {chunks.map((cc, ci) => (
         <table key={ci} className={cx('sk-ss-table', cc.length >= 6 && 'is-wide')}>
-          <thead><tr><th scope="col" className="sk-ss-rowlbl"><span className="sk-sr">Line</span></th>{cc.map(c => <th key={c.key} scope="col" className={c.key === lead ? 'is-lead' : undefined}>{c.label}</th>)}</tr></thead>
+          <thead><tr>{rows.length > 1 && <th scope="col" className="sk-ss-rowlbl"><span className="sk-sr">Line</span></th>}{cc.map(c => <th key={c.key} scope="col" className={c.key === lead ? 'is-lead' : undefined}>{c.label}</th>)}</tr></thead>
           <tbody>
             {rows.map(r => (
               <tr key={r.label}>
-                <th scope="row" className="sk-ss-rowlbl">{r.label}</th>
+                {rows.length > 1 && <th scope="row" className="sk-ss-rowlbl">{r.label}</th>}
                 {cc.map(c => <td key={c.key} className={c.key === lead ? 'is-lead' : undefined}>{show(r.cells[c.key])}</td>)}
               </tr>
             ))}
@@ -415,7 +415,8 @@ export function sheetRows(cols, gp) {
     season[c.key] = v == null ? null : c.fmt ? c.fmt(v) : (typeof v === 'number' ? v.toLocaleString() : v)
     pg[c.key] = c.key === 'gp' ? null : (typeof v === 'number' && gp > 0 && !AVG_SKIP.test(c.key) && !(c.fmt && String(c.fmt(v)).includes('%')) ? (v / gp).toFixed(1) : null)
   }
-  return [{ label: 'Season', cells: season }, { label: 'Per game', cells: pg }]
+  // (the season line alone: no per-game row, owner 12-01)
+  return [{ label: 'Season', cells: season }]
 }
 // a league-rank tag from a leaders board (lib/seasonFacts leaderBoard)
 export const rankTag = board => (board?.rank ? { text: board.rank === 1 ? `Leads the league · ${board.label}` : `No. ${board.rank} in the league · ${board.label}`, top: board.rank === 1 } : null)

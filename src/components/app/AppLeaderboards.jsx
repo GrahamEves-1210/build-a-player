@@ -11,6 +11,7 @@ import { NameTag, AvatarBadge } from './NameTag'
 import { IconArrow, IconCoin, IconClose } from './icons'
 import { Empty } from '../ui/Bap'
 import { goSport } from '../../lib/sportSwitch'
+import { ScreenFooter } from '../SiteFooter'
 
 // Ranks (the dock's tab). Three questions, one tab each: where do I stand online,
 // who's winning today, and who holds the records. Every board is the same list; the
@@ -361,6 +362,7 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
         </div>
         </div>
       </div>
+      <ScreenFooter sport={sport} />
     </div>
   )
 }

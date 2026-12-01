@@ -366,7 +366,7 @@ function ScreenBuild({ result, build, types, onNext, pool, arch, team, momentsPi
         </div>
       </FigureStage>
       <section className="sk-sec">
-        <SectionHead small count={`${filled.length}`}>The build</SectionHead>
+        <SectionHead small className="is-bare">The build</SectionHead>
         <BuildRows build={build} types={types} pool={pool} rows={rows} />
       </section>
     </SimGrid>

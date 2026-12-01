@@ -75,3 +75,9 @@
   .dv2-events { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin-inline: 0; padding-inline: 0; overflow: visible; }
   .dv2-sal { min-height: 220px; }
 }
+
+/* a phone: Salary Cap under the Challenge, not off to the side (owner 12-01) */
+@media (max-width: 899px) {
+  .dv2-events { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-inline: 0; padding-inline: 0; overflow: visible; scroll-snap-type: none; }
+  .dv2-sal { height: auto; min-height: 190px; }
+}
