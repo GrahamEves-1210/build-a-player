@@ -1,6 +1,8 @@
 import svgRaw from '../assets/db-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
+import { APP_ART } from '../lib/platform'
+import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 const PROCESSED_SVG = (() => {
   let html = svgRaw
@@ -41,9 +43,11 @@ const JERSEY_CLIP_D = 'M213.5 148.5L218.5 153L219.5 155L212.5 158.5L208 161L203 
 // none at all; Rams/Bengals/Vikings/Eagles build their helmet identity into
 // the shell itself — horns, stripes, wings — not a separate decal) so we
 // skip the logo overlay for them rather than fake one on.
-const NO_HELMET_LOGO = new Set(['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
+const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
 
-const TEAM_NICKNAMES = {
+// (the app and the clean build: the team's place, lib/teamPlace.js)
+const TEAM_NICKNAMES = APP_ART ? NFL_CHEST_PLACE : {
   ARI:'CARDINALS', ATL:'FALCONS',  BAL:'RAVENS',   BUF:'BILLS',
   CAR:'PANTHERS',  CHI:'BEARS',    CIN:'BENGALS',   CLE:'BROWNS',
   DAL:'COWBOYS',   DEN:'BRONCOS',  DET:'LIONS',     GB:'PACKERS',

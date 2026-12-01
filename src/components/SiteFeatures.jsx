@@ -49,10 +49,10 @@ const FEATURES = {
 // team, a player's best trait taken, a final, a place on the board. The words above stay for search (FEATURES:
 // the step titles' long text is the section's description). Our team tags, never a logo (lib/appArt.js teamArt).
 const LOOK = {
-  nfl: { lg: '', reel: ['BUF', 'KC', 'PHI'], who: 'P. MAHOMES', pos: 'QB', trait: 'ARM', val: 99, alt: ['LEGS', 84], score: [31, 24], opp: 'DAL', unit: 'OVR' },
-  bucket: { lg: 'nba', reel: ['BOS', 'GSW', 'DEN'], who: 'S. CURRY', pos: 'PG', trait: 'SHOOTING', val: 99, alt: ['SIZE', 71], score: [118, 109], opp: 'LAL', unit: 'OVR' },
-  soccer: { lg: 'soccer', reel: ['ARS', 'MCI', 'RMA'], who: 'E. HAALAND', pos: 'ST', trait: 'FINISHING', val: 98, alt: ['PACE', 89], score: [3, 1], opp: 'BAR', unit: 'OVR' },
-  baseball: { lg: 'mlb', reel: ['LAD', 'NYY', 'HOU'], who: 'A. JUDGE', pos: 'RF', trait: 'POWER', val: 99, alt: ['SPEED', 72], score: [6, 3], opp: 'BOS', unit: 'OVR' },
+  nfl: { lg: '', reel: ['BUF', 'KC', 'PHI'], who: 'P. MAHOMES', pos: 'QB', trait: 'ARM', val: 'A+', alt: ['LEGS', 'B-'], score: [31, 24], opp: 'DAL', modes: ['CAREER', 'FRANCHISE', 'TRAIT AUCTION'] },
+  bucket: { lg: 'nba', reel: ['BOS', 'GSW', 'DEN'], who: 'S. CURRY', pos: 'PG', trait: 'SHOOTING', val: 'A+', alt: ['SIZE', 'C'], score: [118, 109], opp: 'LAL', modes: ['CAREER', 'BLACKTOP', 'TRAIT AUCTION'] },
+  soccer: { lg: 'soccer', reel: ['ARS', 'MCI', 'RMA'], who: 'E. HAALAND', pos: 'ST', trait: 'FINISHING', val: 'A+', alt: ['PACE', 'A-'], score: [3, 1], opp: 'BAR', modes: ['CAREER', 'SALARY CAP', 'TRAIT AUCTION'] },
+  baseball: { lg: 'mlb', reel: ['LAD', 'NYY', 'HOU'], who: 'A. JUDGE', pos: 'RF', trait: 'POWER', val: 'A+', alt: ['SPEED', 'C+'], score: [6, 3], opp: 'BOS', modes: ['SALARY CAP', 'DAILY CHALLENGE'] },
 }
 const tag = (lg, t) => { try { return teamArt(lg, t) } catch { return '' } }
 
@@ -78,7 +78,7 @@ export default function SiteFeatures({ sport = 'nfl', className = '' }) {
             <span className="hp-trait is-on"><small>{L.trait}</small><b>{L.val}</b></span>
             <span className="hp-trait"><small>{L.alt[0]}</small><b>{L.alt[1]}</b></span>
           </div>
-          <b className="hp-cap">Take one trait</b>
+          <b className="hp-cap">Take one trait from each</b>
           <small>The best thing each player does</small>
         </li>
         <li className="hp-step hp-step--play">
@@ -90,14 +90,12 @@ export default function SiteFeatures({ sport = 'nfl', className = '' }) {
           <b className="hp-cap">Play it out</b>
           <small>The ratings play the games</small>
         </li>
-        <li className="hp-step hp-step--climb">
-          <div className="hp-board" aria-hidden="true">
-            <span className="hp-board-row is-you"><i>1</i><b>GUEST</b><em>97</em></span>
-            <span className="hp-board-row"><i>2</i><b>TWOMINUTE</b><em>95</em></span>
-            <span className="hp-board-row"><i>3</i><b>REDZONE</b><em>94</em></span>
+        <li className="hp-step hp-step--more">
+          <div className="hp-modes" aria-hidden="true">
+            {L.modes.map(m => <span key={m}>{m}</span>)}
           </div>
-          <b className="hp-cap">Climb the board</b>
-          <small>Best builds of the day</small>
+          <b className="hp-cap">More ways to play</b>
+          <small>Every game earns XP and coins</small>
         </li>
       </ol>
     </section>

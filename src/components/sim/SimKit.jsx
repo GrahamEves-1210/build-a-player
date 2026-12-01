@@ -28,6 +28,7 @@ import { sfx, haptic, titleConfetti, victory } from '../../lib/juice'
 import { spectrumColor, letterColor } from '../../lib/gradeColors'
 import { valToGrade } from '../../utils/simulation'
 import { reducedMotion, readable } from '../simFlow'
+import { APP_ART } from '../../lib/platform'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
 export { SectionHead, Stat, StatStrip, TierRing }
@@ -66,8 +67,12 @@ export function SimFrame({ sport = 'nfl', team = null, stage, children, classNam
 const CHECK = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17 19 7" /></svg>
 export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null, onBack = null, end = null, below = null, eyebrow = null, name = null, logoFallback = null }) {
   const words = (team?.name ?? '').split(' ')
-  const nick = name ?? (words.length > 1 ? words.slice(-1)[0] : team?.name ?? '')
-  const city = eyebrow ?? (words.length > 1 ? words.slice(0, -1).join(' ') : '')
+  // (the app and the clean build name a team by its place, never its nickname (lib/appTerms.js): the place is the name,
+  // not the line over it too ("INDIANAPOLIS / INDIANAPOLIS")
+  const place = APP_ART && !name && words.length > 1 && globalThis.__appSafe ? globalThis.__appSafe(team.name) : null
+  const placeOnly = !!place && place !== team.name
+  const nick = name ?? (placeOnly ? place : words.length > 1 ? words.slice(-1)[0] : team?.name ?? '')
+  const city = eyebrow ?? (placeOnly ? '' : words.length > 1 ? words.slice(0, -1).join(' ') : '')
   return (
     <header className="sk-head">
       <div className="sk-head-bar">
@@ -76,7 +81,7 @@ export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null,
           ? <img className="sk-head-logo" src={logo} alt="" draggable={false} onError={e => { if (logoFallback && !e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = logoFallback } else e.currentTarget.style.visibility = 'hidden' }} />
           : <span className="sk-head-logo">{logo}</span>)}
         <div className="sk-head-id">
-          <span className="bap-eyebrow">{city}{tag ? <b className="sk-head-tag">{tag}</b> : null}</span>
+          {(city || tag) && <span className="bap-eyebrow">{city}{tag ? <b className="sk-head-tag">{tag}</b> : null}</span>}
           <h1 className={cx('sk-head-name', name && String(name).length > 14 && 'is-long')}>{nick}</h1>
           {grades.length > 0 && (
             <span className="sk-head-grades" aria-label={grades.map(([k, g]) => `${k} ${g}`).join(', ')}>

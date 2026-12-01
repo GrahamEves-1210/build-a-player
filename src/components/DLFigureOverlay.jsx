@@ -2,6 +2,8 @@ import { useState, useRef, useLayoutEffect } from 'react'
 import svgRaw from '../assets/dl-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
+import { APP_ART } from '../lib/platform'
+import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The torso leans: collar to belt runs about 9 degrees off plumb, so what's printed on it does too
 const BODY_ANGLE = 12
@@ -25,9 +27,11 @@ const IN_FRONT_D = ['right glove', 'upper right glove', 'right hand thing'].map(
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 // Helmets without a standalone logo mark (same list as the DB figure)
-const NO_HELMET_LOGO = new Set(['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
+const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
 
-const TEAM_NICKNAMES = {
+// (the app and the clean build: the team's place, lib/teamPlace.js)
+const TEAM_NICKNAMES = APP_ART ? NFL_CHEST_PLACE : {
   ARI:'CARDINALS', ATL:'FALCONS',  BAL:'RAVENS',   BUF:'BILLS',
   CAR:'PANTHERS',  CHI:'BEARS',    CIN:'BENGALS',   CLE:'BROWNS',
   DAL:'COWBOYS',   DEN:'BRONCOS',  DET:'LIONS',     GB:'PACKERS',

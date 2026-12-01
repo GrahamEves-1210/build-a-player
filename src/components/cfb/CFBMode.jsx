@@ -14,6 +14,7 @@ import { WR_TYPES, WR_ATTR, WR_CATEGORIES } from '../../data/wrs'
 import { TE_TYPES, TE_ATTR, TE_CATEGORIES } from '../../data/tes'
 import { DL_TYPES, DL_ATTR, DL_CATEGORIES } from '../../data/dls'
 import { DB_TYPES, DB_ATTR, DB_CATEGORIES } from '../../data/dbs'
+import { collegeHint } from '../../lib/teamHint'
 import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
@@ -424,7 +425,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     const p = byKey.get(`${chip.qbFull}|${chip.team}`)
     const short = p?.school ?? String(chip.team).replace(/^cfb\//, '')
     // (jerseyWord: the word across the chest. A college chip's team is 'cfb/IND', which the figure printed as it was)
-    return { ...chip, cfb: true, school: short, jerseyWord: String(teamsBy[short]?.school ?? short).toUpperCase(), conf: p?.conf ?? null, year: p?.year ?? null, height: chip.height ?? p?.height ?? null, weight: chip.weight ?? p?.weight ?? null }
+    return { ...chip, cfb: true, school: short, photo: collegeHint(chip.photo, short), jerseyWord: String(teamsBy[short]?.school ?? short).toUpperCase(), conf: p?.conf ?? null, year: p?.year ?? null, height: chip.height ?? p?.height ?? null, weight: chip.weight ?? p?.weight ?? null }
   }, [byKey, teamsBy])
 
   // kept on the device: a reload, or Home and back, picks the build (or the season) back up

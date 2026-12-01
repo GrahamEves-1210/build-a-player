@@ -9,8 +9,8 @@
 //
 // Drawn faces (Franchise's generated players, the generic silhouettes) aren't photos and are left alone.
 import INDEX from '../data/jersey-index.json'
-import { jerseySvg, svgUri, kitOf, setJersey3d } from './jerseyArt'
-import { teamBadgeSvg, confTagSvg } from './teamBadge.js'
+import { jerseySvg, svgUri, kitOf, setJersey3d, blockWord, kitColors } from './jerseyArt'
+import { teamBadgeSvg, confTagSvg, badgeBody } from './teamBadge.js'
 import { numberFor } from './jerseyNumber'
 import { CLEAN } from './platform'
 import { trophySvg } from './trophyArt'
@@ -30,9 +30,12 @@ const colorsOf = (lg, team) => INDEX.teams[lg]?.[team] ?? null
 const TWIN = { nfl: 'cfb', cfb: 'nfl', nba: 'cbb', cbb: 'nba' }
 // (only the pro modes hint, Depth Chart, Salary Cap, Trait Auction: so the pro league first, CIN is the Bengals, not the Bearcats)
 const PRO = { nfl: 'nfl', cfb: 'nfl', nba: 'nba', cbb: 'nba' }
+// (a college screen names the league too, team=cfb.CIN: the Bearcats, where a bare CIN would be the Bengals)
+const hintOf = src => { const m = /[?#&]team=(?:(nfl|cfb|nba|cbb)\.)?([A-Za-z]{2,4})\b/i.exec(String(src)); return m ? (m[1] ? m[1].toLowerCase() + '.' : '') + m[2].toUpperCase() : null }
 const hinted = (lg, team0, teamAs) => {
   if (!teamAs) return [lg, team0]
-  for (const l of [PRO[lg], lg, TWIN[lg]]) if (l && colorsOf(l, teamAs)) return [l, teamAs]
+  const [hl, t] = String(teamAs).includes('.') ? String(teamAs).split('.') : [null, teamAs]
+  for (const l of [hl, PRO[lg], lg, TWIN[lg]]) if (l && colorsOf(l, t)) return [l, t]
   return [lg, team0]
 }
 // a man with no photo (lib/noPhoto.js): his league, team, number, position and his record's colours, from the key
@@ -41,6 +44,7 @@ const XKEY = /^x\/(nfl|nba|cfb|cbb)\/([A-Za-z0-9]{1,6})\/(\d{0,2})(?:\/([A-Z]{0,
 // photo by league and name, from scripts/build-jersey-index.mjs; a name it doesn't know gets a plain jersey)
 const XNAME = /^x\/(nfl|nba|cfb|cbb)\/@\/(.+)$/i
 export function xRow(key, teamAs = null) {
+  if (teamAs && String(teamAs).includes('.')) teamAs = String(teamAs).split('.')[1]
   let m = XKEY.exec(String(key ?? ''))
   const nm = !m && XNAME.exec(String(key ?? ''))
   if (nm) {
@@ -104,6 +108,28 @@ const BARE = '.sc-card .sc-card-headshot, .qb-reveal-hero, .simp-attr-row .qb-av
 const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', key.startsWith('x/') ? teamAs : null))   // (a coach stays his team's mark)
 let nativeSet = null
 
+// A team's decal on drawn gear (a helmet's side, a shoulder pad, a belt): our badge's small drawing (the crest in the
+// team's colours and its letters, no ribbon, no sheen), which reads at 20px. null for a conference or an unknown mark.
+const decals = new Map()
+export function gearDecal(src) {
+  const m = LOGO.exec(String(src ?? ''))
+  if (!m || m[2] || !/^[A-Z0-9&]{2,6}$/i.test(m[3])) return null
+  const key = (m[1] ?? '') + '/' + m[3].toUpperCase()
+  if (decals.has(key)) return decals.get(key)
+  let out = null
+  for (const lg of LOGO_LEAGUES[(m[1] ?? '').toLowerCase()] ?? ['nfl']) {
+    const c = colorsOf(lg, m[3].toUpperCase())
+    // (just the team's letters in the jersey's block type, the number's colours, no badge: owner 12-01)
+    if (c) {
+      const k = kitColors(c[0], c[1]), t = m[3].toUpperCase()
+      out = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${blockWord(t, 50, 50, t.length > 2 ? 40 : 48, 94, { fill: k.num, line: k.trim !== k.num ? k.trim : k.body, lw: 0.8, stem: 2.5 })}</svg>`)
+      break
+    }
+  }
+  decals.set(key, out)
+  return out
+}
+
 export function teamArt(folder, team) {
   for (const lg of LOGO_LEAGUES[folder ?? ''] ?? ['nfl']) { const c = colorsOf(lg, team); if (c) return svgUri(teamMark({ league: lg, team, colors: c })) }
   return svgUri(teamMark({ team }))
@@ -154,7 +180,7 @@ export function appImage(src) {
     out = playerArt('?', /nba|basketball/i.test(src) ? 'nba' : '')
   } else if ((m = HEADSHOT.exec(src))) {
     const key = m[1].replace(/^.*?public\/headshots\//, '')
-    out = playerArt(key, key.split('/')[0], 'auto', /[?#&]team=([A-Za-z]{2,4})\b/.exec(src)?.[1]?.toUpperCase() ?? null)
+    out = playerArt(key, key.split('/')[0], 'auto', hintOf(src))
   } else if ((m = LOGO.exec(src)) && m[2]) {
     // a conference's mark: its three-letter abbreviation on a plain tag (owner 11-25: three letters, neater)
     const k = m[3].toLowerCase().replace(/[-_ ]/g, '')
@@ -337,7 +363,7 @@ export function installAppArt() {
     img.__classic = false
     if (img.hasAttribute('data-art-bare')) img.removeAttribute('data-art-bare')
     const hm = k === 'p' && HEADSHOT.exec(src); img.__artKey = hm ? hm[1].replace(/^.*?public\/headshots\//, '') : null
-    img.__artTeam = hm ? /[?#&]team=([A-Za-z]{2,4})\b/.exec(src)?.[1]?.toUpperCase() ?? null : null
+    img.__artTeam = hm ? hintOf(src) : null
     if (img.hasAttribute('data-art-duo')) img.removeAttribute('data-art-duo')
     // (a picture with no headshot key keeps the art it has: it counts as set at once)
     if (img.__artKey) { if (img.hasAttribute('data-art-set')) img.removeAttribute('data-art-set') } else if (k === 'p') setAttr.call(img, 'data-art-set', '')
@@ -352,10 +378,11 @@ export function installAppArt() {
   }
   const srcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
   if (srcDesc?.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { ...srcDesc, set(v) { const s = String(v), out = appImage(s); mark(this, s, out); srcDesc.set.call(this, out) } })
-  // SVG <image href>: a team's logo there is a decal on a helmet, a shoulder or a belt, and a tag stuck on a helmet
-  // reads as a sticker, so the gear goes plain; anything else (a photo) is swapped as usual
+  // SVG <image href>: a team's logo there is a decal on a helmet, a shoulder or a belt: our badge's small drawing
+  // takes its place (owner 11-30: "try using our logos on helmets"), the crest and letters that read at a decal's
+  // size; a conference's mark goes plain; anything else (a photo) is swapped as usual
   const BLANK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
-  const svgHref = v => (LOGO.test(v) ? BLANK : appImage(v))
+  const svgHref = v => (LOGO.test(v) ? gearDecal(v) ?? BLANK : appImage(v))
   SVGImageElement.prototype.setAttribute = function (name, value) {
     return setAttr.call(this, name, (name === 'href' || name === 'xlink:href') ? svgHref(String(value)) : value)
   }

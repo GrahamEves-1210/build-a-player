@@ -1,3 +1,4 @@
+import { collegeHint } from '../../lib/teamHint'
 import { seeded } from '../../lib/rng'
 import { FIRST_NAMES, LAST_NAMES, pickName } from '../../lib/playerNames'
 // College Football: the small shared pieces of the mode's screens (positions, labels, logos) and its saves.
@@ -149,7 +150,7 @@ export function projText(draft) {
 // a real player's headshot by name and school (the Heisman ceremony, the draft board): pools from lib/cfbLoad.js
 export function photoLookup(pools, base) {
   const m = new Map()
-  for (const k of Object.keys(CFB_POS)) for (const p of pools?.[k] ?? []) if (p.headshot) m.set(`${p.name}|${p.team}`, `${base}/${p.headshot}.webp`)
+  for (const k of Object.keys(CFB_POS)) for (const p of pools?.[k] ?? []) if (p.headshot) m.set(`${p.name}|${p.team}`, collegeHint(`${base}/${p.headshot}.webp`, p.team, 'cfb'))
   return (name, school) => m.get(`${name}|${school}`) ?? null
 }
 

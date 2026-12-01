@@ -89,6 +89,9 @@ function block(text, cx, cy, h, maxW, { fill, line = null, lw = 0.55, drop = 0, 
     `<path d="${path}" ${st(stem)} stroke="${fill}"/></g>`
 }
 
+// the block letters for other art (lib/appArt.js gearDecal: a team's letters on a drawn helmet or sleeve)
+export const blockWord = (text, cx, cy, h, maxW, opts) => block(text, cx, cy, h, maxW, opts)
+
 // ── The chest wordmark (owner 11-30: "use the city names on the jerseys in place of team name") ───────────────
 // The team's city, school or club town arched over the number, sewn in the number's colours ("BUFFALO" over 17).
 // The same block letters as the labels, laid one by one along an arc. Large drawings only: it's left off the slot
