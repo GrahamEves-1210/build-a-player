@@ -99,7 +99,7 @@ function view(r, teams) {
   const rec = gs => `${gs.filter(g => g.won).length}-${gs.filter(g => !g.won).length}`
   // the season's one line: the banner on the final report
   const headline = champs ? 'National Champions'
-    : c.cfpSeed ? (lastCfp?.round === 'National Championship' ? 'Lost the National Championship' : `Eliminated — CFP ${lastCfp?.round ?? 'First Round'}`)
+    : c.cfpSeed ? (lastCfp?.round === 'National Championship' ? 'Lost the National Championship' : `Out in the CFP ${lastCfp?.round ?? 'First Round'}`)
     : c.bowl ? `${c.bowl.won ? 'Won' : 'Lost'} the ${c.bowl.bowl ?? c.bowl.label}`
     : 'No Bowl'
   return { c, team, T, school, conf, reg, post, ccg, after, ranks, finalRank, champs, headline, rec, record: c.record?.final ?? `${r.wins}-${r.losses}`, logo: cfbLogoDark, logoLight: cfbLogo }

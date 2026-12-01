@@ -25,7 +25,7 @@ import { TierRing, SectionHead, Stat, StatStrip } from '../ui/Bap'
 import { NameTag } from '../app/NameTag'
 import { whenStill } from '../../lib/userScroll'
 import { sfx, haptic, titleConfetti, victory } from '../../lib/juice'
-import { spectrumColor } from '../../lib/gradeColors'
+import { spectrumColor, letterColor } from '../../lib/gradeColors'
 import { valToGrade } from '../../utils/simulation'
 import { reducedMotion, readable } from '../simFlow'
 
@@ -54,20 +54,20 @@ export function SimFrame({ sport = 'nfl', team = null, stage, children, classNam
   )
 }
 
-// The team bar and where the season is: the logo, the city over the name, the team's grades, then the stages in
-// words (START · SEASON · PLAYOFFS · LEGACY · REPORT), the one he's on lit in the sport's colour.
+// The team bar and where the season is: the logo, the city over the name, the team's grades right under the name as
+// the game's grade chips (owner 11-30: they read with the team, not at the far edge), then the season as a track: a
+// node a stage on one rail, the stages behind filled with a check, the one on lit in the sport's colour, the ones
+// ahead muted and numbered (a progression, not a row of tabs).
 //   grades: [['OFF', 'B+'], ['DEF', 'A-']] · tag: a chip by the name (ALL-TIME) · onBack: a square back key · end: a key at
 //   the right of the bar · below: a row under the bar (basketball's starting five)
 //   eyebrow / name: the line over the name and the name itself, when the team's name doesn't split into a city and a
 //   nickname (a school: the conference and the poll over Alabama; a club: the competition over Real Madrid)
 //   logoFallback: the logo to try when the first one doesn't load
+const CHECK = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17 19 7" /></svg>
 export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null, onBack = null, end = null, below = null, eyebrow = null, name = null, logoFallback = null }) {
   const words = (team?.name ?? '').split(' ')
   const nick = name ?? (words.length > 1 ? words.slice(-1)[0] : team?.name ?? '')
   const city = eyebrow ?? (words.length > 1 ? words.slice(0, -1).join(' ') : '')
-  const stepRef = useRef(null)
-  // (a phone that can't show every stage keeps the one he's on in view)
-  useEffect(() => { const el = stepRef.current?.querySelector('.is-on'); el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [at])
   return (
     <header className="sk-head">
       <div className="sk-head-bar">
@@ -78,18 +78,23 @@ export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null,
         <div className="sk-head-id">
           <span className="bap-eyebrow">{city}{tag ? <b className="sk-head-tag">{tag}</b> : null}</span>
           <h1 className={cx('sk-head-name', name && String(name).length > 14 && 'is-long')}>{nick}</h1>
+          {grades.length > 0 && (
+            <span className="sk-head-grades" aria-label={grades.map(([k, g]) => `${k} ${g}`).join(', ')}>
+              {grades.map(([k, g]) => <span key={k} className="sk-grade"><small>{k}</small><b style={{ '--c': letterColor(g) ?? 'var(--bap-s3)' }}>{g}</b></span>)}
+            </span>
+          )}
         </div>
-        {grades.length > 0 && (
-          <div className="sk-head-grades">
-            {grades.map(([k, g]) => <span key={k} className="sk-grade"><small>{k}</small><b>{g}</b></span>)}
-          </div>
-        )}
         {end && <div className="sk-head-end">{end}</div>}
       </div>
       {below}
       {stages?.length > 0 && (
-        <ol className="sk-steps" ref={stepRef} aria-label="Season">
-          {stages.map((s, i) => <li key={s} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} aria-current={i === at ? 'step' : undefined}>{s}</li>)}
+        <ol className={cx('sk-steps', stages.length > 5 && 'is-dense')} style={{ '--n': stages.length }} aria-label={`Season: stage ${at + 1} of ${stages.length}, ${stages[at]}`}>
+          {stages.map((st, i) => (
+            <li key={st} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} aria-current={i === at ? 'step' : undefined}>
+              <span className="sk-step-node">{i < at ? CHECK : i + 1}</span>
+              <span className="sk-step-lbl">{st}</span>
+            </li>
+          ))}
         </ol>
       )}
     </header>

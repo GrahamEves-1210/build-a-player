@@ -991,6 +991,9 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
   }), [r]) // eslint-disable-line react-hooks/exhaustive-deps
   const best = r.bestGame
   const bestOpp = best ? (teamOf(best.opponent, pool)?.name ?? best.oppName ?? best.opponent) : null
+  // the line under the result: the last knockout match, the way the scoreline is read out
+  const lastKo = (isWc || isUcl) ? (r.games ?? []).filter(g => g.stage && g.stage !== 'group' && g.stage !== 'md').slice(-1)[0] : null
+  const koLine = lastKo ? `${resultOf(lastKo) === 'W' ? 'W' : resultOf(lastKo) === 'L' ? 'L' : 'D'} ${scoreOf(lastKo)} vs ${teamOf(lastKo.opponent, pool)?.name ?? lastKo.oppName ?? lastKo.opponent}` : null
   const tone = r.champion ? 'champ' : r.madePlayoffs || isWc ? 'out' : 'miss'
   return (
     <>
@@ -1008,7 +1011,7 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
         </section>
       </>}>
         <ResultHero tone={tone} eyebrow={`${userName} · ST · ${isWc ? wcName(r.season) : isUcl ? `${r.team?.name} · Champions League ${r.season}` : `${r.team?.name} ${r.season}`}`} title={head}
-          line={r.team?.name && isWc ? r.team.name : null} record={`${r.wins}-${r.draws}-${r.losses}`} ovr={r.ovr} trophy={null}>
+          line={koLine} record={`${r.wins}-${r.draws}-${r.losses}`} ovr={r.ovr} trophy={null}>
           <div className="sk-result-bottom">
             <div className="bap-actions">
               {isSalaryMode
