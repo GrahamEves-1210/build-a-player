@@ -47,10 +47,12 @@ function teamRules(sport) {
     for (const [name, place] of [...nick]) if (/[a-z]/.test(name) && !nick.has(name.toUpperCase())) nick.set(name.toUpperCase(), place.toUpperCase())
     for (const [name, place] of [...full]) if (/[a-z]/.test(name)) full.set(name.toUpperCase(), place.toUpperCase())
   }
-  const fullRe = full.size ? new RegExp(`\\b(${[...full.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b${VERB_RE}`, 'g') : null
+  // (a place takes no article: "against the LSU Tigers" → "against LSU")
+  const fullRe = full.size ? new RegExp(`(?:\\b(?:[Tt]he|THE) )?\\b(${[...full.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(['’](?!s))?${VERB_RE}`, 'g') : null
   // "the Chiefs are on the clock" → "Kansas City is on the clock"; "the Chiefs'" → "Kansas City's"
-  // (not inside a person's name: Magic Johnson stays Magic Johnson)
-  const nickRe = nick.size ? new RegExp(`(?:(\\b(?:[Tt]he|THE) )|(?<![A-Z][a-zA-Z]+ ))\\b(${[...nick.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(?! [A-Z][a-z])(['’](?!s))?${VERB_RE}`, 'g') : null
+  // (not inside a person's name: Magic Johnson stays Magic Johnson; but a header's capitals after a plain word are a
+  // team: "WEEK 10 · AT JAGUARS", "VS CHIEFS")
+  const nickRe = nick.size ? new RegExp(`(?:(\\b(?:[Tt]he|THE) )|(?<!(?<![A-Za-z])(?!(?:AT|VS|V|VERSUS|AND|OR|OF|TO|FROM|OVER|BEAT|BEATS|PAST|IN|FOR|ON|BY|WITH|AGAINST|NEXT|WEEK|GAME)\\b)[A-Z][a-zA-Z]+ ))\\b(${[...nick.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b(?! [A-Z][a-z])(['’](?!s))?${VERB_RE}`, 'g') : null
   // the clean build: a nickname in the singular too ("two MVP awards as a Rocket" → "two MVP awards in Houston")
   const one = new Map()
   if (CLEAN) for (const [name, place] of nick) if (/[a-z]s$/.test(name) && !/ss$/.test(name)) one.set(name.replace(/ies$/, 'y').replace(/ves$/, 'f').replace(/s$/, ''), place)
@@ -90,7 +92,7 @@ export function appSafe(text, sport = sportOfPath()) {
   if (DISCLAIMER.test(text)) { cache.set(ck, text); return text }
   let s = text
   const T = teamRules(sport)
-  if (T.fullRe) s = s.replace(T.fullRe, (m, name, verb, at, str) => T.full.get(name) + singular(verb, str, at))
+  if (T.fullRe) s = s.replace(T.fullRe, (m, name, apos, verb, at, str) => T.full.get(name) + (apos ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
   if (T.oneRe) s = s.replace(T.oneRe, (m, name) => `in ${T.one.get(name)}`)
   if (T.nickRe) s = s.replace(T.nickRe, (m, the, name, apos, verb, at, str) => T.nick.get(name) + (apos ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
   for (const [re, to] of TERM_MAP) s = s.replace(re, to)

@@ -1,6 +1,8 @@
 import svgRaw from '../assets/wr-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
+import { NFL_CHEST_PLACE } from '../lib/teamPlace'
+import { APP_ART } from '../lib/platform'
 
 const PROCESSED_SVG = (() => {
   let html = svgRaw
@@ -14,7 +16,8 @@ const CAPTAIN_AT = 'translate(187 281) rotate(3) scale(0.9)'
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
-const TEAM_NICKNAMES = {
+// (the app and the clean build: the team's place, lib/teamPlace.js)
+const TEAM_NICKNAMES = APP_ART ? NFL_CHEST_PLACE : {
   ARI:'CARDINALS', ATL:'FALCONS',  BAL:'RAVENS',   BUF:'BILLS',
   CAR:'PANTHERS',  CHI:'BEARS',    CIN:'BENGALS',   CLE:'BROWNS',
   DAL:'COWBOYS',   DEN:'BRONCOS',  DET:'LIONS',     GB:'PACKERS',

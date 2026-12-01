@@ -1,4 +1,5 @@
 import { APP_ART } from './platform'
+import { collegeHint } from './teamHint'
 
 // A man with no photo (Bill Russell, a college legend ESPN never shot): the website shows his initials, a silhouette
 // or his team's logo, the app his own jersey: his team and his number (owner 11-29: "every player should have one,
@@ -37,4 +38,10 @@ export function noPhoto(p, league = 'nfl') {
 // the picture to draw: his photo, or in the app his jersey where he has none (a silhouette counts as none: a real
 // player's slot shows his jersey, never the generic head)
 const GENERIC = /\/generic(dark|light)\.webp$/
-export const photoOr = (photo, p, league = 'nfl') => (APP_ART && (!photo || GENERIC.test(String(photo))) ? noPhoto(p, league) ?? photo : photo)
+export const photoOr = (photo, p, league = 'nfl') => {
+  if (!APP_ART) return photo
+  if (!photo || GENERIC.test(String(photo))) return noPhoto(p, league) ?? photo
+  // (on a college screen, his school's jersey: lib/teamHint.js)
+  const lg = leagueOf(league, p?.team)
+  return lg === 'cfb' || lg === 'cbb' ? collegeHint(photo, p?.school ?? p?.team, lg) : photo
+}

@@ -21,7 +21,9 @@ import { fitsShare } from './scoreShare'
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 export const pc = p => `${Math.round(p * 100)}%`
-const nick = s => String(s || '').split(' ').slice(-1)[0]
+// (the app and the clean build name a team by its place, lib/appTerms.js: they get the full name, which it can always
+// read, where a nickname alone may be one two schools share, Tigers, or a plain word, Tide)
+const nick = s => (globalThis.__appSafe ? String(s || '') : String(s || '').split(' ').slice(-1)[0])
 // basketball games carry the opponent's abbreviation: show the team
 const nbaName = s => NBA_TEAMS.find(t => t.short === s)?.name ?? s
 // a number in [lo, hi], fixed for this moment (seeded by the context's rng)

@@ -6,6 +6,7 @@
 // achievement queries read `simulations` by leaving modes out. College seasons get their own table instead:
 // supabase/cbb_mode.sql (NOT run). saveSeasonCloud below is the hook: it does nothing until CBB_CLOUD is true,
 // the SQL has been run, and the server checks college builds.
+import { collegeHint } from '../../lib/teamHint'
 import { seeded } from '../../lib/rng'
 import { FIRST_NAMES, LAST_NAMES, pickName } from '../../lib/playerNames'
 export const CBB_CLOUD = false
@@ -136,7 +137,7 @@ export function projText(draft) {
 // a real player's headshot by name and school (the Wooden ceremony, the draft board)
 export function photoLookup(pools, base) {
   const m = new Map()
-  for (const k of ['guard', 'big']) for (const p of pools?.[k] ?? []) if (p.headshot) m.set(`${p.name}|${p.team}`, `${base}/${p.headshot}.webp`)
+  for (const k of ['guard', 'big']) for (const p of pools?.[k] ?? []) if (p.headshot) m.set(`${p.name}|${p.team}`, collegeHint(`${base}/${p.headshot}.webp`, p.team, 'cbb'))
   return (name, school) => m.get(`${name}|${school}`) ?? null
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
+import { APP_ART } from '../lib/platform'
 
 // The figure is 330 KB: its own file, fetched the first time a QB figure shows
 const scopeSvg = svgRaw => {
@@ -47,7 +48,8 @@ const HELMET_COLOR_OVERRIDE = {
 }
 
 // Teams with custom helmet markings instead of logo
-const NO_HELMET_LOGO = new Set(['CLE', 'CIN', 'LAR'])
+// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
+const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'CIN', 'LAR'])
 
 // White helmets need multiply blend so the logo isn't washed out
 const WHITE_HELMET = new Set(['ARI', 'IND', 'LAC', 'TEN', 'BUF'])
@@ -278,7 +280,7 @@ export default function QBFigureOverlay({ build, className }) {
           )}
 
           {/* Bengals — black tiger claw stripes */}
-          {has('processing') && build['processing'].team === 'CIN' && (
+          {!APP_ART && has('processing') && build['processing'].team === 'CIN' && (
             <g clipPath="url(#helmet-logo-clip)" style={{ pointerEvents: 'none' }}>
               <path d="M 182 0 C 166 22 194 58 232 94 Q 235 100 239 90 C 217 56 178 16 189 0 Z" fill="#000" opacity="0.92" />
               <path d="M 208 0 C 192 22 220 58 258 94 Q 261 100 265 90 C 243 56 204 16 215 0 Z" fill="#000" opacity="0.92" />

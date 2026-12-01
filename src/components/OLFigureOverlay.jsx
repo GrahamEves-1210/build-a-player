@@ -2,6 +2,8 @@ import { useState, useRef, useLayoutEffect } from 'react'
 import svgRaw from '../assets/ol-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
+import { APP_ART } from '../lib/platform'
+import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The lineman's figure (public/ol-silhouette.webp), set in a wide two-point pass set: the team colors laid over
 // the art from src/assets/ol-figure-color.svg (its parts named by side of the picture: "r" is the right of the image)
@@ -26,9 +28,11 @@ const SLEEVE_R = 'M641 236.5L647 240L653 250L658 260L660 270L664 280L666 290L667
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 // Helmets without a standalone logo mark (same list as the other figures)
-const NO_HELMET_LOGO = new Set(['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
+const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
 
-const TEAM_NICKNAMES = {
+// (the app and the clean build: the team's place, lib/teamPlace.js)
+const TEAM_NICKNAMES = APP_ART ? NFL_CHEST_PLACE : {
   ARI:'CARDINALS', ATL:'FALCONS',  BAL:'RAVENS',   BUF:'BILLS',
   CAR:'PANTHERS',  CHI:'BEARS',    CIN:'BENGALS',   CLE:'BROWNS',
   DAL:'COWBOYS',   DEN:'BRONCOS',  DET:'LIONS',     GB:'PACKERS',
