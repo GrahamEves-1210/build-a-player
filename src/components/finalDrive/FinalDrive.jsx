@@ -18,7 +18,7 @@ import { specsFor, evaluate, decisionOf, winChance, percentile, scoreOf, coachMa
 import { dailyDrive } from '../../lib/finalDrive/drives'
 import { lineup, nextRoute, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
-import FieldView from './FieldView'
+import FieldView, { badgeSrc } from './FieldView'
 import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
 import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
@@ -61,14 +61,14 @@ function Scoreboard({ s, drive }) {
   return (
     <div className="fd-sb" role="status" aria-label="Scoreboard">
       <div className="fd-sb-team" style={{ '--tc': teamColor(drive.me) }}>
-        <span className="fd-sb-ab">{drive.me}{s.pos === 0 && !s.over && <i className="fd-poss" />}</span>
+        <span className="fd-sb-ab"><img className="fd-sb-badge" src={badgeSrc(drive.me)} alt="" />{drive.me}{s.pos === 0 && !s.over && <i className="fd-poss" />}</span>
         {tos(s.to[0])}
       </div>
       <b className="fd-sb-pts">{s.score[0]}</b>
       <div className="fd-sb-clock"><small>{s.over ? 'FINAL' : quarterOf(s)}</small><b>{clockText(s.t)}</b></div>
       <b className="fd-sb-pts">{s.score[1]}</b>
       <div className="fd-sb-team fd-sb-team--r" style={{ '--tc': teamColor(drive.opp) }}>
-        <span className="fd-sb-ab">{s.pos === 1 && !s.over && <i className="fd-poss" />}{drive.opp}</span>
+        <span className="fd-sb-ab">{s.pos === 1 && !s.over && <i className="fd-poss" />}{drive.opp}<img className="fd-sb-badge" src={badgeSrc(drive.opp)} alt="" /></span>
         {tos(s.to[1])}
       </div>
     </div>
@@ -320,7 +320,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     if (st.phase === 'kick') return kickFormation({ k: st.kicker, drive: R.drive, safety: !!st.safetyKick })
     let offTeam = st.pos, losY = st.pos === 0 ? 100 - st.yl : st.yl, k = kind
     if (st.phase === 'try') { offTeam = st.scorer ?? st.pos; losY = offTeam === 0 ? 85 : 15; k = 'fg' }
-    const F = formation({ offTeam, losY, ballX: ballXRef.current, drive: R.drive, men, qbName, look: offTeam === 0 ? (st.look || 'light') : 'light', kind: k, under })
+    const F = formation({ offTeam, losY, ballX: ballXRef.current, drive: R.drive, men, qbName, look: offTeam === 0 ? (st.look || 'light') : 'light', kind: k, under, seed: hashStr(`${R.drive.id}|${st.snaps}|${Math.round(st.t)}`) })
     F.toGo = (st.phase === 'play' || st.phase === 'try2') && st.ytg < st.yl ? st.ytg : null
     return F
   }
@@ -337,7 +337,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     const F = formFor(s0, kind, under)
     if (!F) return null
     const routeOf = Object.fromEntries(men.map(m => [m.id, m.route]))
-    const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf })
+    const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf, oob: !!dec?.oob, action: dec?.route ? (dec.route.roll ? 'boot' : dec.route.pa ? 'pa' : 'none') : null, actionLoc: dec?.route?.loc ?? null })
     const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)
     return { ...c, F, s0, key: ++playKey.current, celebrate: td }
   }
@@ -622,6 +622,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       </div>
       <div className="fd-play">
         <div className="fd-main">
+          <div className="fd-left">
           <Scoreboard s={shown} drive={d} />
           <div className="fd-sit">{shown.over ? 'FINAL' : shown.phase === 'kick' ? 'KICKOFF' : shown.phase === 'try' ? 'THE TRY' : `${downText(shown)} · ${spotText(shown.yl, shown.pos === 0 ? d.me : d.opp, shown.pos === 0 ? d.opp : d.me)} · ${play ? 'the snap' : shown.run ? 'clock running' : 'clock stopped'}`}</div>
           <div className="fd-fieldwrap">
@@ -629,6 +630,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
               preview={!play && panelUp === 'pass' && s.pos === 0 ? Object.fromEntries(men.map(m => [m.id, m.route])) : null} target={target} celebrate={!!play?.celebrate}
               onTapMan={panelUp === 'pass' ? id => { sfx('tap'); if (target === id) setMen(ms => ms.map(m => (m.id === id ? { ...m, route: nextRoute(m) } : m))); else setTarget(id) } : null} />
           </div>
+          </div>
+          <div className="fd-side">
           <div className={`fd-result${R?.snapping ? ' is-snap' : ''}`} aria-live="polite">
             {!R ? <p className="fd-result-idle">{s.phase === 'kick' ? `${teamName(s.kicker === 0 ? d.me : d.opp)} kicks off.` : `${teamName(d.me)} ball. ${qbName} is under center.`}</p>
               : R.snapping ? <p className="fd-result-idle">Snap... <small>tap the field to skip</small></p>
@@ -642,6 +645,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
                 )}
           </div>
           {!s.over && !play && <Dock s={s} drive={d} q={run.q} men={men} setMen={setMen} onCommit={commit} busy={busy || !!play} qbName={qbName} target={target} setTarget={setTarget} onPanel={setPanelUp} />}
+          </div>
         </div>
         <aside className={`fd-pbp${pbpOpen ? ' is-open' : ''}`}>
           <button className="fd-pbp-head" onClick={() => setPbpOpen(v => !v)} aria-expanded={pbpOpen}>

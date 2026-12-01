@@ -55,3 +55,5 @@
 .fd .fd-cta { font-size: 23px; }
 .fd .fdh-play { font-size: 27px; }
 .fd--menu .fd-title { font-size: 27px; white-space: nowrap; }
+.fd-sb-badge { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.fdh-badge { object-fit: contain; background: none !important; }

@@ -2,6 +2,7 @@
 // scoreboard with the ball on a strip of field, the build as bars, how it plays in three marks, the streak as numbers.
 import './driveHero.css'
 import { teamColor, teamColor2, teamName, clockText, spotText } from '../../lib/finalDrive/say'
+import { badgeSrc } from './FieldView'
 import { IconBuild, IconWhistle, IconCheck, IconFlame, IconTrophy, IconCalendar } from '../app/icons'
 
 const lum = hex => { const h = String(hex).replace('#', ''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 }
@@ -10,8 +11,7 @@ const ROUND = { W: 'WILD CARD', D: 'DIVISIONAL', C: 'CONF. TITLE', S: 'TITLE GAM
 
 // a team as its colours and its letters (no marks)
 export function Badge({ ab, big = false }) {
-  const c = teamColor(ab), c2 = teamColor2(ab)
-  return <span className={`fdh-badge${big ? ' is-big' : ''}`} style={{ background: c, boxShadow: `inset 0 0 0 3px ${c2}`, color: ink(c) }}>{ab}</span>
+  return <img className={`fdh-badge${big ? ' is-big' : ''}`} src={badgeSrc(ab)} alt={ab} draggable={false} />
 }
 
 // the strip of field: our end zone left, theirs right, the ball at its spot, the line to gain

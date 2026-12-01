@@ -236,16 +236,18 @@
 .fd-fieldwrap { position: relative; border: 1px solid var(--fd-rule); border-radius: 5px; overflow: hidden; background: #0f3b22; }
 .fd-canvas { display: block; width: 100%; height: clamp(360px, 54vh, 540px); touch-action: pan-y; cursor: pointer; }
 .fd--game .fd-play { grid-template-columns: minmax(0, 1fr) !important; }
+/* a computer: the board and the field in one column (nothing between them), the calls beside it */
 @media (min-width: 1000px) {
-  .fd--game .fd-main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; }
-  .fd--game .fd-main > .fd-sb { grid-column: 1; grid-row: 1; }
-  .fd--game .fd-main > .fd-sit { grid-column: 1; grid-row: 2; }
-  .fd--game .fd-main > .fd-fieldwrap { grid-column: 1; grid-row: 3; }
-  .fd--game .fd-main > .fd-result { grid-column: 2; grid-row: 1 / span 2; margin: 0 0 10px; }
-  .fd--game .fd-main > .fd-dock { grid-column: 2; grid-row: 3; }
-  .fd--game .fd-canvas { height: max(520px, calc(100vh - 180px)); }
+  .fd--game .fd-main { display: flex; gap: 18px; align-items: flex-start; }
+  .fd--game .fd-left { flex: 1 1 auto; min-width: 0; }
+  .fd--game .fd-side { flex: 0 0 400px; display: grid; gap: 10px; }
+  .fd--game .fd-side > .fd-result { margin: 0; }
+  .fd--game .fd-canvas { height: max(520px, calc(100vh - 160px)); }
   .fd--game .fd-pbp-list { max-height: 40vh; }
 }
+.fd--game .fd-sit { margin: 0; padding: 5px 10px; border: 1px solid var(--fd-rule); border-top: 0; border-bottom: 0; background: rgba(255,255,255,.03); font-size: 15px; }
+.fd--game .fd-sb { border-radius: 5px 5px 0 0; }
+.fd--game .fd-fieldwrap { border-radius: 0 0 5px 5px; }
 
 /* the Daily, said everywhere */
 .fd-dailybar { margin: -4px 0 12px; text-align: center; font-family: var(--fd-lab); font-size: 16px; letter-spacing: .16em; color: var(--fd-acc); }

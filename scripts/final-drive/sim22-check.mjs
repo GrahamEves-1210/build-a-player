@@ -10,7 +10,7 @@ const PL = await server.ssrLoadModule('/src/lib/finalDrive/plays.js')
 const SIM = await server.ssrLoadModule('/src/lib/finalDrive/sim22.js')
 const KICK = await server.ssrLoadModule('/src/lib/finalDrive/kick22.js')
 const N = +(process.argv[2] ?? 1500)
-let bad = 0; const kinds = {}
+let bad = 0; const kinds = {}, acts = {}, same = { n: 0 }
 const fail = (...m) => { if (bad++ < 30) console.log('FAIL', ...m) }
 const pick = (a, r) => a[Math.floor(r() * a.length)]
 for (let g = 0; g < N; g++) {
@@ -49,17 +49,19 @@ for (let g = 0; g < N; g++) {
     if (!P || s0.phase === 'try' || s0.phase === 'kick') continue
     const kind = P.ev === 'fg' ? 'fg' : P.ev === 'punt' ? 'punt' : 'normal'
     const losY = s0.pos === 0 ? 100 - s0.yl : s0.yl
-    const F = SIM.formation({ offTeam: s0.pos, losY, ballX: 26.67, drive: d, men, qbName: 'Guest', look: s0.look || 'light', kind, under: P.kind === 'kneel' || P.kind === 'spike' })
+    const F = SIM.formation({ offTeam: s0.pos, losY, ballX: 26.67, drive: d, men, qbName: 'Guest', look: s0.look || 'light', kind, under: P.kind === 'kneel' || P.kind === 'spike', seed: g * 7 + k })
     if (F.list.length !== 22) fail('not 22', F.list.length, d.id)
     if (F.list.filter(m => m.side === 'o').length !== 11) fail('offense not 11', d.id, kind)
-    const c = SIM.choreograph(F, ev, { seed: g * 13 + k })
+    // (a quarter of the dropbacks thrown as a bootleg chosen with the man, whatever the call is graded as)
+    const act = g % 4 === 1 && ['pass', 'sack', 'scramble', 'int'].includes(P.kind) ? { action: 'boot', actionLoc: g % 8 === 1 ? 'left' : 'right' } : {}
+    const c = SIM.choreograph(F, ev, { seed: g * 13 + k, ...act })
     kinds[P.kind ?? P.ev] = (kinds[P.kind ?? P.ev] || 0) + 1
     const dir = F.dir
     // speeds
     for (let f = 1; f < c.frames.length; f++) for (let i = 0; i < 22; i++) {
       const a = c.frames[f - 1][i], b = c.frames[f][i]
       const v = Math.hypot(b.x - a.x, b.y - a.y) / SIM.DT
-      if (v > 13) { fail('too fast', P.kind, F.list[i].role, v.toFixed(1), 'frame', f, d.id, 'g', g, 'k', k, 'carrier', c.carrier === i, 'tackler', c.tackler === i); f = 1e9; break }
+      if (v > 13) { fail('too fast', P.kind, F.list[i].role, v.toFixed(1), 'frame', f, d.id, 'g', g, 'k', k, 'carrier', c.carrier === i, 'tackler', c.tackler === i, 'comp', P.comp, P.call, 'T', c.T.toFixed(2), a.x.toFixed(1), a.y.toFixed(1), b.x.toFixed(1), b.y.toFixed(1)); f = 1e9; break }
       if (b.x < -1.5 || b.x > 54.8) { fail('off the field', F.list[i].role, b.x.toFixed(1)); f = 1e9; break }
     }
     // the spot
@@ -72,11 +74,29 @@ for (let g = 0; g < N; g++) {
       if (P.oob && Math.min(Math.abs(end[c.carrier].x), Math.abs(53.33 - end[c.carrier].x)) > 1.2) fail('out of bounds in the middle', end[c.carrier].x.toFixed(1), P.kind, P.call, P.y, d.id)
       if (!P.td && !P.oob && c.tackler >= 0) { const dd = Math.hypot(end[c.tackler].x - end[c.carrier].x, end[c.tackler].y - end[c.carrier].y); if (dd > 3.7) fail('tackler not on him', P.kind, dd.toFixed(1), d.id, 'g', g, 'k', k, F.list[c.tackler].role, c.tag, 'T', c.T.toFixed(2), 'yds', P.y, P.cls) }
     }
+    // the action is the call: a boot rolls the QB out away from the back's fake, a play-action shows the fake
+    const isBoot = act.action ? true : /^roll_/.test(P.call ?? ""), isPa = !act.action && /^pa_/.test(P.call ?? "")
+    if (P.kind === "pass" && (isBoot || isPa) && c.tBall != null) {
+      const qbI = F.list.findIndex(m => m.side === "o" && m.role === "qb"), rbI = F.list.findIndex(m => m.side === "o" && m.role === "rb")
+      const fr = t => c.frames[Math.min(c.frames.length - 1, Math.round(t / SIM.DT))]
+      if (rbI >= 0 && c.carrier !== rbI) {
+        const fake = fr(0.62)[rbI].x - F.ballX, rel = fr(c.tBall)[qbI].x - F.ballX
+        acts[isBoot ? "boot" : "pa"] = (acts[isBoot ? "boot" : "pa"] || 0) + 1
+        if (Math.hypot(fr(0.62)[rbI].x - fr(0.62)[qbI].x, fr(0.62)[rbI].y - fr(0.62)[qbI].y) > 2.5) fail("no mesh on the fake", P.call, fr(0.62)[rbI].x.toFixed(1), fr(0.62)[rbI].y.toFixed(1), fr(0.62)[qbI].x.toFixed(1), fr(0.62)[qbI].y.toFixed(1), F.list[rbI].x0?.toFixed?.(1), F.list[rbI].y0?.toFixed?.(1), losY, "carrier", F.list[c.carrier]?.role)
+        if (isBoot && !(Math.sign(rel) === -Math.sign(fake) && Math.abs(rel) > 5)) fail("boot: QB not rolled away from the fake", rel.toFixed(1), fake.toFixed(1))
+      }
+    }
+    // the same call never runs the same: where the target catches it differs snap to snap
+    if (P.kind === "pass" && P.comp && k === 0 && g < 300) {
+      const ends = [1, 2, 3, 4].map(sd => { const F2 = SIM.formation({ offTeam: s0.pos, losY, ballX: 26.67, drive: d, men, qbName: "Guest", look: s0.look || "light", kind, seed: sd * 101 + g }); const c2 = SIM.choreograph(F2, ev, { seed: sd * 77 + g }); const b = c2.ball.find(x => x.t > c2.tBall + 0.2) ?? c2.ball[c2.ball.length - 1]; return c2.frames[Math.round(c2.T / SIM.DT / 3)].map(p => p.x.toFixed(1) + p.y.toFixed(1)).join() })
+      if (new Set(ends).size < 4) fail("same pass looks the same", P.call)
+      same.n++
+    }
     // the ball: held by someone, or between spots
     for (const b of c.ball) if (!(Number.isFinite(b.x) && Number.isFinite(b.y))) { fail('ball NaN', P.kind); break }
   }
 }
-console.log('snaps by kind', JSON.stringify(kinds))
+console.log('snaps by kind', JSON.stringify(kinds), 'fakes', JSON.stringify(acts), 'variety checked', same.n)
 console.log(bad ? `${bad} FAILURES` : 'all good')
 await server.close()
 process.exit(bad ? 1 : 0)

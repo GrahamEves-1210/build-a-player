@@ -37,11 +37,14 @@ export const ROUTE_SHAPES = {
   block: [[0, 0], [0, 0.6]],
 }
 // a route laid on the field: absolute points
-export function routePts(name, x0, y0, dir, inward, depth = null) {
+// jit: this snap's own version of the route ({ d: stem depth factor, l: how far the break goes across }), so the
+// same call never runs exactly the same way twice
+export function routePts(name, x0, y0, dir, inward, depth = null, jit = null) {
   const sh = ROUTE_SHAPES[name] ?? ROUTE_SHAPES.go
   const maxD = Math.max(...sh.map(p => p[1])) || 1
-  const k = depth != null && maxD > 0.5 ? Math.max(0.2, depth / maxD) : 1
-  return sh.map(([dx, dy]) => ({ x: clip(x0 + dx * inward, 0.8, FIELD_W - 0.8), y: clip(y0 + dir * dy * (dy > 0 ? k : 1), -9.3, 109.3) }))
+  const k = (depth != null && maxD > 0.5 ? Math.max(0.2, depth / maxD) : 1) * (depth == null && jit ? jit.d : 1)
+  const l = jit ? jit.l : 1
+  return sh.map(([dx, dy]) => ({ x: clip(x0 + dx * inward * l, 0.8, FIELD_W - 0.8), y: clip(y0 + dir * dy * (dy > 0 ? k : 1), -9.3, 109.3) }))
 }
 const plen = pts => { let t = 0; for (let i = 1; i < pts.length; i++) t += dist(pts[i - 1], pts[i]); return t }
 // the point a given distance along a polyline (past its end: carries on the last leg's way)
@@ -87,14 +90,16 @@ export function defenseCast(team, drive) {
 
 // ── lining up ────────────────────────────────────────────────────────────────────────────────────────────────
 // look: what the defense shows (load / light / blitz / shell). Returns 22 men with their spots.
-export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'light', kind = 'normal', under = false }) {
+export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'light', kind = 'normal', under = false, seed = 1 }) {
+  const rj = rngOf(seed * 7 + 3), jig = a => (rj() - 0.5) * 2 * a
   const dir = offTeam === 0 ? 1 : -1
   const R = dir             // the offense's right, on the screen
   const O = offenseCast({ team: offTeam, drive, men, qbName })
   const D = defenseCast(1 - offTeam, drive)
   const list = []
   const at = (x, back) => ({ x: clip(x, 1, FIELD_W - 1), y: losY - dir * back })
-  const add = (side, role, p, o) => list.push({ side, role, name: p?.name ?? null, num: String(p?.num ?? ''), ...o, x0: o.x, y0: o.y })
+  // (each man's own wobble: his spot, and his route's stem and break this snap)
+  const add = (side, role, p, o) => { const x = role === 'ol' || role === 'qb' || role === 'k' ? o.x : clip(o.x + jig(side === 'd' ? 1.1 : 0.9), 1, FIELD_W - 1), y = role === 'ol' || role === 'dl' || role === 'qb' || role === 'k' ? o.y : o.y + jig(side === 'd' ? (role === 's' ? 2 : 0.9) : 0.3); list.push({ side, role, name: p?.name ?? null, num: String(p?.num ?? ''), ...o, x, y, x0: x, y0: y, jit: { d: 0.86 + rj() * 0.28, l: 0.8 + rj() * 0.45 }, lag: rj() * 0.3 }) }
   // the line: center over the ball, splits a little over two yards
   ;[-2, -1, 0, 1, 2].forEach((k, i) => add('o', 'ol', { num: OL_NUMS[i] }, { ...at(ballX + k * 2.9 * R, 0.9), slot: k }))
   if (kind === 'fg' || kind === 'punt') {
@@ -163,7 +168,7 @@ export function choreograph(F, ev, opts = {}) {
   for (const i of a.free) { const d = Math.hypot(f0[i].x - c.x, f0[i].y - c.y) / (SPEED[a.list[i].role] ?? 7); if (d < bd) { bd = d; best = i } }
   return best >= 0 && best !== a.tackler ? choreo(F, ev, { ...opts, tackler: best }) : a
 }
-function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced = null } = {}) {
+function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced = null, oob: outOk = false, action = null, actionLoc = null } = {}) {
   const r = rngOf(seed)
   const { list, dir, losY } = F
   const n = list.length
@@ -194,7 +199,23 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
   let tackle = null   // { i, t, at: {x, y} }
   // QB's drop
   const drop = (back) => ({ x: qbP.x, y: qbP.y - dir * back })
+  // the call's own action: a bootleg (a fake one way, the QB out the other), play-action (the fake handoff), a
+  // flea flicker (the handoff and the pitch back), an RPO (the mesh, then the throw)
+  let boot = false, bootSide = 0, pa = false, flea = false, rpoFake = false, fakeSide = 0
   const target0 = target != null ? list.findIndex(m => m.name && m.name === target && m.side === 'o') : -1
+  // (the action is what was called: the man's throw, a bootleg or a play-action chosen with him, or the call itself;
+  // a dropback that ends in a sack or a scramble still starts with its fake)
+  if (pass || kind === 'sack' || kind === 'scramble') {
+    boot = action ? action === 'boot' : /^roll_/.test(P.call ?? '')
+    bootSide = !boot ? 0 : action ? (actionLoc === 'left' ? -dir : dir) : (P.call === 'roll_weak' ? -dir : dir)
+    pa = action ? action === 'pa' : /^pa_/.test(P.call ?? ''); flea = P.call === 'trick_flea'; rpoFake = P.rpo === 'pass'
+  }
+  // the back carries out the fake: into the line on the fake side
+  const fakeOf = () => {
+    const fs = boot ? -bootSide : (rb >= 0 && pos0[rb].x < qbP.x ? -1 : 1)
+    return { fs, mesh: { x: qbP.x + fs * 1.3, y: qbP.y - dir * 0.2 } }
+  }
+  const backFake = (fs, mesh, until) => { if (rb >= 0) fix(rb, [[0, pos0[rb].x, pos0[rb].y], [0.62, mesh.x + fs * 0.4, mesh.y + dir * 0.3], [1.47, F.ballX + fs * 5.6, losY - dir * 0.7], [until, F.ballX + fs * 7.5, losY + dir * 0.9]]) }
 
   if (kind === 'run' && P.call === 'qb_sneak') {
     carrier = qb
@@ -217,6 +238,7 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
     const tMesh = isQb ? snapT + 0.35 : Math.max(snapT + 0.45, dist(start, { x: lerp(start.x, qbP.x, 0.7), y: qbP.y }) / 7.5)
     // past the line: on to the spot, a cut on the way; out of bounds: the sideline
     let ex = clip(holeX + (r() - 0.5) * Math.min(8, Math.abs(yards)) * 0.6, 2, FIELD_W - 2)
+    if (outOk && yards > 2) ex = holeX < MID ? 2 + r() * 4 : FIELD_W - 2 - r() * 4   // (told to get out: he bends it to the sideline)
     if (P.oob) ex = holeX < MID ? 0.4 : FIELD_W - 0.4
     const end = { x: ex, y: P.td ? losY + dir * (yards + 1.5) : endY - dir * (P.oob ? 0 : 0.5) }
     const lineY = losY + dir * (yards > 0 ? 1 : Math.min(-0.5, yards))
@@ -229,6 +251,8 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
     fix(carrier, path)
     if (!isQb) fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [tMesh, mesh.x + 0.8 * dir, mesh.y + 0.2], [tMesh + 0.7, mesh.x + (mesh.x < MID ? -1 : 1) * 2.5, mesh.y - dir * 1.5], [T + 1, mesh.x + (mesh.x < MID ? -1 : 1) * 3, mesh.y - dir * 2]])
     ballKeys.push({ t: tMesh, holder: carrier })
+    // a direct snap: the ball goes straight to the back
+    if (P.call === 'trick_direct') { ballKeys.splice(1, 1, { t: snapT + 0.08, holder: carrier }) }
     tBall = tMesh
     if (!P.td && !P.oob && !P.safety) tackle = { t: T, at: end }
     if (P.fumble) tag = 'FUMBLE'
@@ -241,14 +265,36 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
     if (P.oob) ex = side < 0 ? 0.4 : FIELD_W - 0.4
     const end = { x: ex, y: P.td ? losY + dir * (yards + 1.5) : endY - dir * 0.4 }
     T = holdT + 0.6 + dist(out, end) / 6.6
-    fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [0.9, drop(2).x, drop(2).y], [holdT, drop(2.4).x + side * 0.6, drop(2.4).y], [holdT + 0.6, out.x, out.y], [T, end.x, end.y]])
+    if ((boot || pa) && rb >= 0) {
+      // the fake first; on a boot he is already on the move to that side, so he just turns it up
+      const { fs, mesh } = fakeOf()
+      const sd = boot ? Math.sign(bootSide) : side
+      const o2 = { x: clip(F.ballX + sd * (boot ? 10 : 6), 3, FIELD_W - 3), y: qbP.y - dir * (boot ? 4.5 : 1) }
+      let ex2 = clip(o2.x + sd * Math.min(6, Math.abs(yards) * 0.4), 1, FIELD_W - 1)
+      if (P.oob) ex2 = sd < 0 ? 0.4 : FIELD_W - 0.4
+      const end2 = { x: ex2, y: P.td ? losY + dir * (yards + 1.5) : endY - dir * 0.4 }
+      const tOut = Math.max(boot ? 2.0 : 2.2, 0.62 + dist(mesh, o2) / 6.4)
+      T = tOut + 0.1 + dist(o2, end2) / 6.6
+      fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [0.62, mesh.x, mesh.y], ...(pa ? [[1.4, mesh.x, qbP.y - dir * 3.4]] : []), [tOut, o2.x, o2.y], [T, end2.x, end2.y]])
+      backFake(fs, mesh, T + 1)
+      end.x = end2.x; end.y = end2.y
+    } else fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [0.9, drop(2).x, drop(2).y], [holdT, drop(2.4).x + side * 0.6, drop(2.4).y], [holdT + 0.6, out.x, out.y], [T, end.x, end.y]])
     tBall = snapT
     if (!P.td && !P.oob) tackle = { t: T, at: end }
   } else if (kind === 'sack') {
     carrier = qb
-    const spot = { x: qbP.x + (r() - 0.5) * 3, y: endY + dir * 0.6 }
-    const tSack = Math.max(2.0 + r() * 0.7, 0.95 + dist(drop(2), spot) / 6)
-    fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [0.95, drop(2).x, drop(2).y], [tSack, spot.x, spot.y], [tSack + 0.6, spot.x, spot.y]])
+    const spot = { x: boot ? clip(F.ballX + bootSide * (5 + r() * 4), 2, FIELD_W - 2) : qbP.x + (r() - 0.5) * 3, y: endY + dir * 0.6 }
+    let tSack
+    if ((boot || pa) && rb >= 0) {
+      // caught coming out of the fake, or on the edge of the boot
+      const { fs, mesh } = fakeOf()
+      tSack = Math.max(2.1 + r() * 0.6, 0.62 + dist(mesh, spot) / 6)
+      fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [0.62, mesh.x, mesh.y], [tSack, spot.x, spot.y], [tSack + 0.6, spot.x, spot.y]])
+      backFake(fs, mesh, tSack + 1)
+    } else {
+      tSack = Math.max(2.0 + r() * 0.7, 0.95 + dist(drop(2), spot) / 6)
+      fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [0.95, drop(2).x, drop(2).y], [tSack, spot.x, spot.y], [tSack + 0.6, spot.x, spot.y]])
+    }
     T = tSack + 0.5
     tBall = snapT
     tackle = { t: tSack, at: spot, rusher: true }
@@ -256,7 +302,6 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
     else tag = 'SACKED'
   } else if (pass) {
     // the throw: who to, how deep, when it leaves and when it gets there
-    const c = CALL[P.call] ?? {}
     let ti = target0
     if (ti < 0) {
       // (no man named: the side and depth the call goes to)
@@ -269,38 +314,69 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
     }
     const tm = list[ti]
     const AIR = { screen: -1.5, quick: 6, mid: 13, deep: 24, hail: Math.min(52, Math.abs(endY - losY) + 2) }
-    const air = P.kind === 'int' ? Math.max(1, P.air ?? AIR[P.cls] ?? 8) : P.comp ? Math.min(AIR[P.cls] ?? 8, Math.max(0.5, yards - (P.cls === 'screen' ? Math.max(0, yards + 1.5) : P.cls === 'quick' ? Math.min(5, yards * 0.4) : P.cls === 'mid' ? Math.min(6, yards * 0.25) : Math.min(14, yards * 0.15)))) : (AIR[P.cls] ?? 10)
-    const inward = tm.x < MID ? 1 : -1
-    const rname = routeOf[tm.id] ?? (P.cls === 'screen' ? 'screen' : P.cls === 'deep' ? (P.loc === 'middle' ? 'post' : 'go') : P.cls === 'mid' ? (P.loc === 'middle' ? 'dig' : 'comeback') : P.loc === 'middle' ? 'slant' : 'out')
-    const route = routePts(rname, tm.x0, losY - dir * (tm.role === 'rb' ? 4.5 : 1), dir, inward, Math.max(0.6, air))
+    const air = P.kind === 'int' ? Math.max(1, P.air ?? AIR[P.cls] ?? 8) : P.comp ? Math.min(AIR[P.cls] ?? 8, Math.max(0.5, yards - (P.cls === 'screen' ? Math.max(0, yards + 1.5) : P.cls === 'quick' ? Math.min(5, yards * 0.4) : P.cls === 'mid' ? Math.min(6, yards * 0.25) : Math.min(14, yards * 0.15)))) * (0.92 + r() * 0.16) : (AIR[P.cls] ?? 10) * (0.85 + r() * 0.3)
+    // the fake: the QB meets the back on one side; on a boot he rolls out the other way
+    fakeSide = boot ? -bootSide : (rb >= 0 && pos0[rb].x < qbP.x ? -1 : 1)
+    const mesh = { x: qbP.x + fakeSide * 1.3, y: qbP.y - dir * 0.2 }
+    const fakeT = pa || boot || rpoFake ? 0.62 : 0
+    // the back as the target on a fake: he takes the fake first, then leaks out (to the boot side on a boot)
+    const rbFake = ti === rb && fakeT > 0
+    const inward = rbFake ? (boot ? -bootSide : -fakeSide) : tm.x < MID ? 1 : -1
+    const rname = routeOf[tm.id] ?? (boot ? (tm.role === 'te' || tm.role === 'rb' ? 'flat' : P.cls === 'deep' ? 'corner' : 'comeback') : P.cls === 'screen' ? 'screen' : P.cls === 'deep' ? (P.loc === 'middle' ? 'post' : r() < 0.7 ? 'go' : 'corner') : P.cls === 'mid' ? (P.loc === 'middle' ? (r() < 0.5 ? 'dig' : 'cross') : 'comeback') : P.loc === 'middle' ? (r() < 0.6 ? 'slant' : 'angle') : (r() < 0.5 ? 'out' : 'hitch'))
+    tm.route = rname
+    const r0 = rbFake ? { x: mesh.x + fakeSide * 0.4, y: losY - dir * 1.2 } : { x: tm.x0, y: losY - dir * (tm.role === 'rb' ? 4.5 : 1) }
+    const route = rbFake && boot ? routePts('flat', r0.x, r0.y, dir, inward, Math.max(0.6, air), tm.jit) : routePts(rname, r0.x, r0.y, dir, inward, Math.max(0.6, air), tm.jit)
     // the catch point: where his route gets to that depth from the line
     let cp = route[route.length - 1]
     const L = plen(route)
     for (let d = 0; d <= L; d += 0.25) { const a = along(route, d); if ((a.y - losY) * dir >= air - 0.05) { cp = { x: a.x, y: a.y }; break } }
     if (P.cls === 'screen') cp = route[route.length - 1]
     const lenTo = (() => { let best = L; for (let d = 0; d <= L; d += 0.25) { const a = along(route, d); if (Math.hypot(a.x - cp.x, a.y - cp.y) < 0.3) { best = d; break } } return best })()
-    const vR = SPEED[tm.role] * 0.93
-    const tCatch = Math.max(P.cls === 'screen' ? 1.05 : 1.25, 0.3 + lenTo / vR)
-    const flight = 0.35 + Math.hypot(cp.x - qbP.x, cp.y - qbP.y) / 24
-    const tRel = Math.max(0.75, tCatch - flight)
-    const dropBack = P.cls === 'quick' || P.cls === 'screen' ? 1.2 : 2.6
-    const dp = drop(dropBack)
+    const vR = SPEED[tm.role] * (0.88 + r() * 0.08)
+    // the QB: his drop, the fake on a play-action or a boot, the roll out the other way on a boot
+    const minRel = boot ? 1.65 : pa ? 1.45 : flea ? 2.05 : rpoFake ? 0.8 : P.cls === 'quick' || P.cls === 'screen' ? 0.72 : 1.0 + r() * 0.25
+    let tCatch = Math.max(P.cls === 'screen' ? 1.05 : 1.25, (rbFake ? fakeT + 0.55 : 0.3) + lenTo / vR)
+    // where he throws it from
+    const setX = boot ? clip(F.ballX + bootSide * (8.5 + r() * 3), 3, FIELD_W - 3) : qbP.x + (r() - 0.5) * 1.6
+    const setBack = boot ? 4.5 + r() * 2 : (P.cls === 'quick' || P.cls === 'screen' ? 1.0 : 2.2) + r() * 1.2 + (pa ? 1.2 : 0)
+    const dp = { x: setX, y: qbP.y - dir * setBack }
+    const flight = 0.35 + Math.hypot(cp.x - dp.x, cp.y - dp.y) / (22 + r() * 4)
+    // he gets to his spot at a QB's pace (out of the fake on a boot), and lets it go once he's set
+    const from = flea ? { x: qbP.x, y: qbP.y - dir * 1.5 } : fakeT ? mesh : qbP
+    const tSet = (flea ? 1.25 : fakeT || snapT) + dist(from, dp) / (boot ? 6.2 : 5.2)
+    let tRel = Math.max(minRel, tSet + (boot ? 0.05 : 0.12), tCatch - flight)
+    tCatch = Math.max(tCatch, tRel + flight)
     // the receiver runs it on time to the catch
     const rp = [[0, tm.x0, tm.y0]]
+    const t0r = rbFake ? fakeT + 0.4 : 0.12
+    if (rbFake) rp.push([fakeT, mesh.x + fakeSide * 0.4, mesh.y + dir * 0.3])
     const steps = 10
-    for (let k = 1; k <= steps; k++) { const a = along(route, (lenTo * k) / steps); rp.push([0.12 + (tCatch - 0.12) * (k / steps), a.x, a.y]) }
+    for (let k = rbFake ? 0 : 1; k <= steps; k++) { const a = along(route, (lenTo * k) / steps); rp.push([t0r + (tCatch - t0r) * (k / steps), a.x, a.y]) }
     fix(ti, rp)
-    fix(qb, [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y], [Math.min(tRel, 0.9), dp.x, dp.y], [tRel, dp.x, dp.y], [tRel + 1.6, dp.x, dp.y]])
+    const qbPath = [[0, qbP.x, qbP.y], [snapT, qbP.x, qbP.y]]
+    if (fakeT) qbPath.push([fakeT, mesh.x, mesh.y])
+    if (flea) qbPath.push([1.25, qbP.x, qbP.y - dir * 1.5])
+    qbPath.push([tSet, dp.x, dp.y], [tRel + 0.01, dp.x + (boot ? bootSide * 0.5 : 0), dp.y], [tRel + 1.6, dp.x + (boot ? bootSide * 1.2 : 0), dp.y])
+    fix(qb, qbPath)
+    // the back: carries out the fake (into the line on the fake side) or, on a flea flicker, takes it and pitches it back
+    if (rb >= 0 && rb !== ti && (fakeT || flea)) {
+      const b0 = pos0[rb]
+      fix(rb, [[0, b0.x, b0.y], [fakeT || 0.5, mesh.x + fakeSide * 0.4, mesh.y + dir * 0.3], [(fakeT || 0.5) + 0.85, F.ballX + fakeSide * 5.6, losY - dir * 0.7], [tRel + 2, F.ballX + fakeSide * 7.5, losY + dir * 0.9]])
+      if (flea) { ballKeys.push({ t: 0.55, holder: rb }, { t: 1.25, holder: qb }) }
+    }
     ballKeys.push({ t: tRel, x: dp.x, y: dp.y, h: 1.8, throw: true }, { t: tRel + flight, x: cp.x, y: cp.y, h: 1.6, arc: Math.min(9, 1 + flight * 4.5) })
     tBall = tRel
     if (P.kind === 'int') {
       // the man in coverage on him gets there first and takes it the other way
-      const cover = nearestDef(pos0, list, cp, [...CB, ...S, ...LB])
+      const cover = [...CB, ...S, ...LB].map(i => ({ i, p: pos0[i], e: dist(pos0[i], cp) })).sort((a, b) => a.e - b.e)[0]
       const rr = P.tb ? 0 : Math.max(0, P.ret ?? 0)
       const back = { x: clip(cp.x + (r() - 0.5) * Math.min(6, rr * 0.4), 2, FIELD_W - 2), y: clip(cp.y - dir * rr, -9, 109) }
       const tIn = tRel + flight
       const pre = cover.p
-      fix(cover.i, [[0, pre.x, pre.y], [Math.max(0.3, tIn - dist(pre, cp) / 7.8), pre.x, pre.y], [tIn, cp.x, cp.y + dir * 0.4], [tIn + 0.15 + rr / 7.5, back.x, back.y], [tIn + 0.6 + rr / 7.5, back.x, back.y - dir * 0.2]])
+      // (a man too far to get to the receiver jumps it earlier in its flight: the ball comes down where he can be)
+      const can = Math.max(0.5, (tIn - 0.3) * 9.5)
+      if (dist(pre, cp) > can) { const k = can / dist(pre, cp); cp = { x: lerp(pre.x, cp.x, k), y: lerp(pre.y, cp.y, k) }; const last = ballKeys[ballKeys.length - 1]; last.x = cp.x; last.y = cp.y; back.x = clip(cp.x, 2, FIELD_W - 2); back.y = clip(cp.y - dir * rr, -9, 109) }
+      fix(cover.i, [[0, pre.x, pre.y], [Math.max(0.3, tIn - dist(pre, cp) / 9.2), pre.x, pre.y], [tIn, cp.x, cp.y + dir * 0.4], [tIn + 0.15 + rr / 7.5, back.x, back.y], [tIn + 0.6 + rr / 7.5, back.x, back.y - dir * 0.2]])
       // the receiver keeps on to the spot it came down
       rp.push([tCatch + 0.4, cp.x + (cp.x < MID ? 1 : -1), cp.y - dir * 0.5])
       carrier = cover.i
@@ -311,13 +387,20 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
     } else if (P.comp) {
       // the catch, and what he gets after it
       carrier = ti
-      let ex = clip(cp.x + (cp.x < MID ? 2 : -2) * Math.min(1, yards / 10), 1.5, FIELD_W - 1.5)
-      if (P.oob) ex = cp.x < MID ? 0.4 : FIELD_W - 0.4
+      const near = cp.x < MID ? 0.4 : FIELD_W - 0.4
+      let ex = clip(cp.x + (r() - 0.5) * Math.min(10, 2 + yards * 0.5), 1.5, FIELD_W - 1.5)
+      if (P.oob) ex = near
+      else if (outOk) ex = clip(near + (near < MID ? 1 : -1) * (2 + r() * 4), 1.5, FIELD_W - 1.5)
       const end = { x: ex, y: P.td ? losY + dir * (Math.abs(endY - losY) + 1.5) : endY - dir * (P.oob ? 0 : 0.4) }
       const yac = Math.max(0, dist(cp, end))
-      T = tCatch + 0.15 + yac / (yac > 10 ? 7.4 : 6.4)
       const f0 = Math.min(0.05, 0.9 / Math.max(1, yac))
-      rp.push([tCatch + 0.15, cp.x + (end.x - cp.x) * f0, cp.y + (end.y - cp.y) * f0], [T, end.x, end.y], [T + 0.6, end.x + (P.oob ? (end.x < MID ? -0.8 : 0.8) : 0), end.y + dir * (P.td ? 1 : 0)])
+      // after the catch: turn up, make a man miss with a cut somewhere along the way, finish
+      const cut = { x: clip(lerp(cp.x, end.x, 0.5) + (r() - 0.5) * Math.min(6, yac * 0.45), 1, FIELD_W - 1), y: lerp(cp.y, end.y, 0.35 + r() * 0.3) }
+      const yacLen = dist(cp, cut) + dist(cut, end)
+      T = tCatch + 0.15 + yacLen / (yac > 10 ? 7.4 : 6.4)
+      rp.push([tCatch + 0.15, cp.x + (end.x - cp.x) * f0, cp.y + (end.y - cp.y) * f0])
+      if (yac > 4) rp.push([tCatch + 0.15 + (dist(cp, cut) / yacLen) * (T - tCatch - 0.15), cut.x, cut.y])
+      rp.push([T, end.x, end.y], [T + 0.6, end.x + (P.oob ? (end.x < MID ? -0.8 : 0.8) : 0), end.y + dir * (P.td ? 1 : 0)])
       ballKeys.push({ t: tCatch, holder: ti })
       if (!P.td && !P.oob) tackle = { t: T, at: end }
       if (P.fumble) tag = 'FUMBLE'
@@ -325,7 +408,11 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
       // incomplete: the ball gets there with a man on him, and it's down
       const cover = nearestDef(pos0, list, cp, [...CB, ...S, ...LB])
       const tIn = tRel + flight
-      fix(cover.i, [[0, cover.p.x, cover.p.y], [Math.max(0.3, tIn - dist(cover.p, cp) / 7.8), cover.p.x, cover.p.y], [tIn, cp.x + (cover.p.x < cp.x ? -0.8 : 0.8), cp.y + dir * 0.5], [tIn + 0.7, cp.x + (cover.p.x < cp.x ? -0.9 : 0.9), cp.y + dir * 0.3]])
+      // he closes at a defensive back's speed: there for the breakup, or as near as he can get
+      const spot = { x: cp.x + (cover.p.x < cp.x ? -0.8 : 0.8), y: cp.y + dir * 0.5 }
+      const reach = Math.max(0.5, (tIn - 0.3) * 8.3), dd0 = dist(cover.p, spot), f = Math.min(1, reach / Math.max(0.01, dd0))
+      const at = { x: lerp(cover.p.x, spot.x, f), y: lerp(cover.p.y, spot.y, f) }
+      fix(cover.i, [[0, cover.p.x, cover.p.y], [Math.max(0.3, tIn - Math.min(dd0, reach) / 8.3), cover.p.x, cover.p.y], [tIn, at.x, at.y], [tIn + 0.7, at.x + (cover.p.x < cp.x ? -0.1 : 0.1), at.y]])
       rp.push([tCatch + 0.6, cp.x + (cp.x < MID ? 1 : -1), cp.y + dir * 0.8])
       ballKeys.push({ t: tIn + 0.45, x: cp.x + (r() - 0.5) * 2, y: cp.y + dir * 1.6, h: 0, loose: true })
       T = tIn + 0.7
@@ -400,13 +487,17 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
       } else if (m.side === 'o') {
         if (m.role === 'ol') {
           const j = engaged.get(i)
-          if (run) { tx = pos0[i].x + dir * 0; ty = pos0[i].y + dir * Math.min(1.6, (t - snapT) * 2); if (j != null && t > 0.6) { tx = (pos[j].x + pos0[i].x) / 2; ty = pos[j].y - dir * 2.0 } }
+          const fakeLook = (pa || boot || rpoFake || flea) && t < 1.4
+          if (fakeLook) { tx = pos0[i].x + fakeSide * Math.min(1.8, (t - snapT) * 2); ty = pos0[i].y + dir * Math.min(0.9, (t - snapT) * 1.5) }
+          else if (run) { tx = pos0[i].x + dir * 0; ty = pos0[i].y + dir * Math.min(1.6, (t - snapT) * 2); if (j != null && t > 0.6) { tx = (pos[j].x + pos0[i].x) / 2; ty = pos[j].y - dir * 2.0 } }
           else { tx = pos0[i].x; ty = pos0[i].y - dir * Math.min(1.4, (t - snapT) * 2.2); if (j != null && t > 0.5 && j !== sacker) { tx = lerp(tx, pos[j].x, 0.5); ty = pos[j].y - dir * 2.0 } }
           vmax = 3.2
         } else if (m.role === 'qb') { tx = pos[i].x; ty = pos[i].y }
         else if (m.route && !run && kind !== 'sack' || (m.route && kind === 'sack' && t < 2.6)) {
-          const rp = routePts(m.route, m.x0, m.y0 + (m.role === 'rb' ? 0 : 0), dir, m.x0 < MID ? 1 : -1)
-          const a = along(rp, Math.max(0, t - 0.15) * vmax * 0.9)
+          const onBoot = boot && Math.sign(m.x0 - F.ballX) === Math.sign(bootSide)
+          const rn = boot ? (onBoot ? (m.role === 'te' || m.role === 'rb' ? 'flat' : 'corner') : 'cross') : m.route
+          const rp = boot && !onBoot ? routePts("cross", m.x0, m.y0, dir, Math.sign(bootSide), 14, m.jit) : routePts(rn, m.x0, m.y0, dir, m.x0 < MID ? 1 : -1, null, m.jit)
+          const a = along(rp, Math.max(0, t - 0.15 - (m.lag ?? 0) * 0.4) * vmax * 0.9)
           tx = a.x; ty = a.y
           if (ballOut && P?.comp && cpos && t > tBall + 0.4) { tx = lerp(tx, cpos.x, 0.4); ty = lerp(ty, cpos.y, 0.4) }
         } else {
@@ -445,7 +536,7 @@ function choreo(F, ev, { seed = 1, target = null, routeOf = {}, tackler: forced 
           tx = lerp(pos0[i].x, b.x, 0.7); ty = b.y + dir * (m.role === 's' ? 4 : 1.5); vmax *= 0.85
         } else {
           // zone: drop to his landmark, then squeeze the nearest route
-          const depth = m.role === 's' ? 17 : m.role === 'lb' ? 7.5 : 9
+          const depth = (m.role === 's' ? 17 : m.role === 'lb' ? 7.5 : 9) + ((m.lag ?? 0.15) - 0.15) * 10
           const land = { x: pos0[i].x + (m.role === 's' ? 0 : (MID - pos0[i].x) * 0.1), y: losY + dir * Math.max(depth, (pos0[i].y - losY) * dir) }
           tx = land.x; ty = land.y
           const near = nearestRecNow(pos, RECS, land, 7)
@@ -484,6 +575,7 @@ export function steer(p, tx, ty, vmax, acc) {
 }
 export function separate(frame, script, engaged, tackler, carrier) {
   const lockedD = new Set(engaged.values()), lockedO = new Set(engaged.keys())
+  const mx = new Float64Array(frame.length), my = new Float64Array(frame.length)
   for (let a = 0; a < frame.length; a++) for (let b = a + 1; b < frame.length; b++) {
     const A = frame[a], B = frame[b]
     if ((lockedO.has(a) && lockedD.has(b)) || (lockedO.has(b) && lockedD.has(a))) continue
@@ -492,8 +584,10 @@ export function separate(frame, script, engaged, tackler, carrier) {
     if (d >= min || d === 0) continue
     const push = Math.min(0.06, (min - d) / 2), ux = dx / d, uy = dy / d
     const fa = script[a] || a === carrier ? 0 : script[b] || b === carrier ? 2 : 1, fb = script[b] || b === carrier ? 0 : script[a] || a === carrier ? 2 : 1
-    A.x -= ux * push * fa * 0.5; A.y -= uy * push * fa * 0.5; B.x += ux * push * fb * 0.5; B.y += uy * push * fb * 0.5
+    mx[a] -= ux * push * fa * 0.5; my[a] -= uy * push * fa * 0.5; mx[b] += ux * push * fb * 0.5; my[b] += uy * push * fb * 0.5
   }
+  // (a man in a crowd is nudged, never shoved: at most a tenth of a yard a frame)
+  for (let i = 0; i < frame.length; i++) { const m = Math.hypot(mx[i], my[i]); if (!m) continue; const k = Math.min(1, 0.1 / m); frame[i].x += mx[i] * k; frame[i].y += my[i] * k }
 }
 export function pathAt(path, t) {
   if (t <= path[0][0]) return { x: path[0][1], y: path[0][2] }
