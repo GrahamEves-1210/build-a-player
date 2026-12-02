@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { noPhoto, noPhotoName } from '../../lib/noPhoto'
 import { APP_ART } from '../../lib/platform'
-import { compsFor, POS_ATTR } from '../../lib/career'
+import { compsFor, POS_ATTR, sportOf } from '../../lib/career'
+import { clubWord } from '../../lib/clubWord'
 import { valToGrade, nflHeadshot } from '../../utils/simulation'
 import { spectrumColor } from '../../lib/gradeColors'
 
@@ -26,7 +27,9 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   // (the app draws the jersey of the version he's compared to: 2010-14 LeBron is Miami's 6, not the photo's team today)
   const lg = c.sport === 'bucket' ? 'nba' : 'nfl'
   const topPic = (APP_ART && top.number != null && (c.sport === 'bucket' || c.sport === 'nfl') ? noPhoto({ name: top.name, team: top.team, number: top.number }, lg) : null) ?? photoSrc(top.photo) ?? (c.sport === 'bucket' || c.sport === 'nfl' ? noPhotoName(top.name, c.sport === 'bucket' ? 'nba' : 'nfl', top.team) : null)
-  const era = x => (x.era === 'current' ? `TODAY · ${x.team}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
+  // (soccer: the club's town, not its bare code: owner 12-02)
+  const teamWord = t => (c.sport === 'soccer' ? clubWord(sportOf(c).teamOf?.(t)?.name, true) ?? t : t)
+  const era = x => (x.era === 'current' ? `TODAY · ${teamWord(x.team)}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
   const mine = col ?? lastName(who).toUpperCase()
   const his = lastName(top.name).toUpperCase()
   // a long last name (Gilgeous-Alexander, Antetokounmpo) needs the one-column table with wide columns
