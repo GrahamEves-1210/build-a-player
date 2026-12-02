@@ -90,13 +90,13 @@ let figureShown = false
 // the website on a desktop-width screen: the home ad is a pair of boxes
 const HOME_AD_PAIR = !IS_APP && typeof matchMedia === 'function' && matchMedia('(min-width: 769px)').matches
 const openMenu = () => window.dispatchEvent(new CustomEvent('bap:menu'))
-// Phones (the app, and the website on a phone): Home is one screen, a game's hub (app overhaul, owner 12-02):
-// the stage, PLAY and a rail of modes; the rest in sheets. Wider screens keep the long page.
+// The app on a phone: Home is one screen, a game's hub (app overhaul, owner 12-02): the stage, PLAY and a rail of
+// modes; the rest in sheets. The website (every width) and wider screens keep the long page.
 const PHONE_Q = '(max-width: 768px)'
 function useCompact() {
-  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(PHONE_Q).matches)
+  const [on, setOn] = useState(() => IS_APP && typeof matchMedia === 'function' && matchMedia(PHONE_Q).matches)
   useEffect(() => {
-    if (typeof matchMedia !== 'function') return
+    if (!IS_APP || typeof matchMedia !== 'function') return
     const m = matchMedia(PHONE_Q), f = () => setOn(m.matches)
     m.addEventListener?.('change', f)
     return () => m.removeEventListener?.('change', f)
@@ -588,7 +588,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const btLive = !!blacktop && blacktop.phase !== 'idle'
   const facesNow = isBaseball ? faces?.[position]?.current : isSoccer ? faces?.current : isBucket ? BUCKET_NOW[position] : positions.find(o => o.pos === position)?.players
   const facesGreat = isBaseball ? faces?.[position]?.alltime : isSoccer ? faces?.alltime : GREATS[position]
-  const crLine = !career ? (isBaseball ? 'Draft day to Cooperstown' : isSoccer ? 'Academy to the top' : 'Draft day to the HOF')
+  const crLine = !career ? (isBaseball ? 'Draft day to Cooperstown' : isSoccer ? (IS_APP ? 'Academy to the top' : 'Academy to the Ballon d\'Or') : 'Draft day to the HOF')
     : career.phase === 'college' ? ((career.college?.seasons?.length ? career.college.seasons[career.college.seasons.length - 1].schoolName : null) ? `In college: ${(career.college?.seasons?.length ? career.college.seasons[career.college.seasons.length - 1].schoolName : null)}` : 'Recruiting')
     : career.phase === 'draft' ? (career.sport === 'soccer' ? 'Academy trials' : 'Draft day')
     : career.phase === 'season' ? `${career.sport === 'soccer' ? 'Match' : career.sport === 'bucket' || career.sport === 'baseball' ? 'Game' : 'Week'} ${(career.active?.k ?? 0) + 1} with ${career.sport === 'soccer' ? '' : 'the '}${career.fit?.name ?? ''}`
@@ -664,7 +664,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         {isBucket && hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} />}
         {isBucket
           ? (onBlacktop && (
-            <ModeArt kind="blacktop" tone="blacktop" title="BLACKTOP" tag={modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
+            <ModeArt kind="blacktop" tone="blacktop" title="BLACKTOP" tag={IS_APP && modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
               <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
               <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
             </ModeArt>
@@ -684,7 +684,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         )}
         {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
         {!isBucket && (onFinalDrive && DRILL_LIVE
-          ? <ModeArt small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); onFinalDrive() }}><DriveArt /></ModeArt>
+          ? <ModeArt small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); onFinalDrive() }}><DriveArt /></ModeArt>
           : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
     </section>

@@ -721,7 +721,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext} data-whistle>Tip off the season</PrimaryButton></ActionBar>
       {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
-    </>} mainLabel="Tip-off" tabs={[{ key: 'build', label: 'The build', desk: 'main', node: (
+    </>} mainLabel="Tip-off" tabs={IS_APP && [{ key: 'build', label: 'The build', desk: 'main', node: (
       <section className="sk-sec">
         <SectionHead small className="is-bare">The build</SectionHead>
         <BuildRows reveal={rowsVisible} rows={filled.map(t => {
@@ -735,6 +735,18 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
       <div className="sk-phone">{plate}</div>
       {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
       {team && <FigureStage><BucketModelFigure build={build} team={team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} /></FigureStage>}
+      {/* (the website: the page as it was before the app overhaul) */}
+      {!IS_APP && (
+        <section className="sk-sec">
+          <SectionHead small className="is-bare">The build</SectionHead>
+          <BuildRows reveal={rowsVisible} rows={filled.map(t => {
+            const meta = attrMap[t] ?? { label: t, hex: '#888' }
+            const data = build[t]
+            const displayVal = t === 'size' ? Math.min(11, data.val + 1) : data.val
+            return { key: t, label: meta.label, name: data.qbFull, val: displayVal, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
+          })} />
+        </section>
+      )}
     </SimGrid>
   )
 }
@@ -849,8 +861,11 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
     <SimGrid rail={<>
       {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>Enter the playoffs</PrimaryButton></ActionBar>}
       {plate && !allDone && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
+      {!IS_APP && allDone && <StatCard r={result} name={userName} board={board} />}
+      {!IS_APP && allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
+      {!IS_APP && allDone && board && <LeadersList name={userName} board={board} />}
       {allDone && !adsDisabled && <div id="ramp-cntr1-square" className="simp-season-ad" />}
-    </>} mainLabel="Season" tabs={[
+    </>} mainLabel="Season" tabs={IS_APP && [
       allDone && { key: 'stats', label: 'Stats', node: <StatCard r={result} name={userName} board={board} /> },
       allDone && awards && { key: 'awards', label: 'Awards', node: awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} /> },
       allDone && board && { key: 'leaders', label: 'Leaders', node: <LeadersList name={userName} board={board} /> },
@@ -872,6 +887,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       {director && dr.k >= 10 && !dr.moment && (
         <Stretch games={director.games} from={Math.max(0, dr.k - 10)} to={dr.k} />
       )}
+      {!IS_APP && allDone && <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} />}
     </SimGrid>
   )
 }
@@ -1515,7 +1531,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   // ── Tip-off screen ──
   if (!tipOff) {
     return (
-      <SimGrid mainLabel="Tip-off" railTab="Bracket" rail={<FullBracket myConf={conf} confBracket={confBracket} otherBracket={otherBracket} myShort={teamShort} mySeed={seed} teamColor={teamColor} activeRoundIdx={-1} activeGames={[]} />}>
+      <SimGrid mainLabel="Tip-off" railTab={IS_APP ? 'Bracket' : null} rail={<FullBracket myConf={conf} confBracket={confBracket} otherBracket={otherBracket} myShort={teamShort} mySeed={seed} teamColor={teamColor} activeRoundIdx={-1} activeGames={[]} />}>
         <SectionHead>{isAllTime ? 'All-Time playoffs' : 'Playoffs'}</SectionHead>
         <div className="bap-panel bap-panel--raised sk-tip">
           <span className="bap-eyebrow">{CONF_LABEL[conf] ?? ''} Conference · First round</span>
@@ -1840,8 +1856,10 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   return (
     <SimGrid rail={<>
       {(status === 'champion' || status === 'eliminated') && <ActionBar><PrimaryButton onClick={onNext}>GOAT status</PrimaryButton></ActionBar>}
+      {!IS_APP && <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section>}
+      {!IS_APP && (status === 'champion' || status === 'eliminated' || showStatsLog) && <PlayoffStatsLog log={playoffGameLog} />}
       {showStatsLog && !adsDisabled && status !== 'champion' && status !== 'eliminated' && <div id="ramp-cntr1-plf-log" className="plf-banner-ad" />}
-    </>} mainLabel="Game" tabs={[
+    </>} mainLabel="Game" tabs={IS_APP && [
       { key: 'bracket', label: 'Bracket', node: <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section> },
       playoffGameLog.length > 0 && { key: 'log', label: 'Game log', node: <PlayoffStatsLog log={playoffGameLog} />, deskShow: status === 'champion' || status === 'eliminated' || showStatsLog },
     ]}>
@@ -1961,7 +1979,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
           })} />
         </section>
       )}
-    </>} mainLabel="Result" railTab="Legacy" tabs={[
+    </>} mainLabel="Result" railTab={IS_APP ? 'Legacy' : null} tabs={IS_APP && [
       { key: 'stats', label: 'Stats', desk: 'main', node: <StatCard r={result} name={userName} /> },
       (seriesRows.length > 0 || bestGame) && { key: 'games', label: 'Games', desk: 'main', node: <>
         {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}
@@ -1986,6 +2004,15 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
       </ResultHero>
       {/* the result first, then what the season earned */}
       {APP_SIM && <SeasonRewards result={result} />}
+      {/* (the website: the page as it was before the app overhaul) */}
+      {!IS_APP && <>
+        <StatCard r={result} name={userName} />
+        {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}
+        {bestGame && (
+          <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts · ${bestGame.reb} reb · ${bestGame.ast} ast`, upcoming: '' }]} />
+        )}
+        {result.story && <StoryList story={result.story} sport="bucket" />}
+      </>}
       {sharing && shareCard && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
     </SimGrid>
     {/* the 32-0 cross-promo stays on the website, not in the app */}

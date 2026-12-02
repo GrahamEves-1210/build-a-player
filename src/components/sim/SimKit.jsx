@@ -126,7 +126,7 @@ export const usePhoneApp = () => useSyncExternalStore(subPhone, () => IS_APP && 
 // railTab: on a phone, the rail's content gets a tab of its own (named so) instead of sitting under the main view
 export function SimGrid({ rail = null, children, className = '', tabs = null, mainLabel = 'Overview', railTab = null }) {
   const phoneApp = usePhoneApp()
-  const live = (tabs ?? []).filter(Boolean)
+  const live = (Array.isArray(tabs) ? tabs : []).filter(Boolean)   // (tabs={IS_APP && [...]}: the website keeps its page)
   const [tab, setTab] = useState('main')
   if (phoneApp && (live.length || (railTab && rail))) {
     const keys = ['main', ...live.map(t => t.key), ...(railTab && rail ? ['rail'] : [])]

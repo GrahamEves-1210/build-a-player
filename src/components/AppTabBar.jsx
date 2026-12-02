@@ -56,11 +56,27 @@ const routeScreenOf = s => ['daily', 'shop', 'cards', 'achievements', 'locker', 
 const TAB_ORDER = { shop: 0, daily: 1, play: 2, leaderboard: 3, profile: 4, locker: 4, cards: 4, achievements: 4 }
 const DOCK_TABS = new Set(['shop', 'daily', 'leaderboard'])
 
+// The website's dock (as before the app overhaul): outline when it's not lit, filled when it is. art: something in the
+// icon's place (the player's own avatar on PROFILE). badge: what's waiting there (red); tag: what the tab knows when
+// nothing is waiting (the streak's day, a free reward)
+function WebTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
+  const Glyph = active ? Icon : Line
+  const className = home ? 'ag-tab--home' : ''
+  return (
+    <button className={`ag-tab${active ? ' ag-tab--on' : ''}${className ? ` ${className}` : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick}>
+      {active && <motion.span layoutId="dock-lit" className="ag-tab-lit" transition={SPRING_LAYOUT} />}
+      <span className={`ag-tab-icon${art ? ' has-art' : ''}`}>{art ?? <Glyph size={23} />}</span>
+      <span className="ag-tab-label">{label}</span>
+      {badge ? <span className="ag-tab-badge">{badge}</span> : tag != null ? <span className={`ag-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+    </button>
+  )
+}
+
 // The native tab bar (app overhaul, owner 12-02; styles: app/ovh-shell.css). Flush to the bottom edge with the home
 // indicator's safe area under it, five even tabs, HOME raised in the middle. Outline icon when it's not lit, filled
 // and green when it is, with a short bar sliding over to the lit tab. art: something in the icon's place.
 // badge: what's waiting there (red count); tag: what the tab knows when nothing is waiting (the streak's day)
-function Tab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
+function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
   const Glyph = active ? Icon : Line
   return (
     <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick}>
@@ -73,6 +89,8 @@ function Tab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = 
     </button>
   )
 }
+// the app gets the native bar; the website keeps its dock (the overhaul is the app's only)
+const Tab = IS_APP ? AppTab : WebTab
 
 // Rewards waiting on the Daily screen
 function useDailyBadge() {
@@ -180,8 +198,9 @@ export default function AppTabBar() {
   // the native shell (app/ovh-shell.css): the tab bar's height for everything that keeps clear of it; ovh-nodock when
   // the bar is away (a head-to-head match), so a screen's own bottom bar drops to the edge
   const dockAway = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
-  useEffect(() => { document.documentElement.classList.add('ovh-shell'); return () => document.documentElement.classList.remove('ovh-shell') }, [])
-  useEffect(() => { document.documentElement.classList.toggle('ovh-dock-on', !dockAway && (IS_APP || APP_LOOK)) }, [dockAway])
+  // (the app only: the website keeps its own dock and page clearances)
+  useEffect(() => { if (!IS_APP) return; document.documentElement.classList.add('ovh-shell'); return () => document.documentElement.classList.remove('ovh-shell') }, [])
+  useEffect(() => { if (IS_APP) document.documentElement.classList.toggle('ovh-dock-on', !dockAway) }, [dockAway])
 
   // (a screen opened over another screen, not over a page)
   const lastScreen = useRef(null), swapRef = useRef(false)
@@ -190,7 +209,7 @@ export default function AppTabBar() {
   if (!IS_APP && !APP_LOOK) return null
   const hidden = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
   // (the sign-in sheet is the profile's door for a guest: PROFILE stays lit under it, not the page behind; polish 12-02)
-  const active = screen ?? pendingTab ?? (authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
+  const active = screen ?? pendingTab ?? (IS_APP && authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
   // Home itself, with nothing over it: only then does the Home button sit dimmed
   const atHome = state.page === 'splash' && !screen && !menuOpen && !authOpen && !player
   activeRef.current = active
@@ -234,8 +253,9 @@ export default function AppTabBar() {
       )}
       {/* the floor under the dock: the strip between it and the screen's bottom edge is the page's dark, not whatever
           scrolls behind it (the College Football card's blue showed there, and iPhone's Safari tints its bar from it) */}
+      {!hidden && !IS_APP && <div className="ag-dock-floor" aria-hidden="true" />}
       {!hidden && (
-        <nav className={`ovh-tabbar ovh-tabbar--${state.sport}`} aria-label="Main">
+        <nav className={IS_APP ? `ovh-tabbar ovh-tabbar--${state.sport}` : `ag-dock ag-dock--${state.sport}`} aria-label="Main">
           {/* the login streak's day on Daily (a reward to claim outranks it) */}
           <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} />
           <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
