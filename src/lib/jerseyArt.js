@@ -428,7 +428,7 @@ function layerDefs() {
 // rows beside it, the hem and the cuffs turned up and twin-needle stitched. Hidden at 150px and under.
 function stitching(kit, S, u) {
   const pale = lum(kit.body) > 0.6, dk = lum(kit.body) < 0.04
-  const jo = pale ? 0.22 : dk ? 0.5 : 0.3, so = pale ? 0.16 : dk ? 0.16 : 0.2
+  const jo = pale ? 0.14 : dk ? 0.32 : 0.18, so = pale ? 0.09 : dk ? 0.09 : 0.11   // (calmer, owner 12-02)
   const sc = pale ? '#000' : '#fff'
   const join = d => `<path d="${d}" fill="none" stroke="#000" stroke-width=".7" opacity="${jo}"/>`
   const st = (d, dx = 0, dy = 0) => `<path d="${d}" fill="none" stroke="${sc}" stroke-width=".42" stroke-dasharray="1.2 1" opacity="${so}"${dx || dy ? ` transform="translate(${dx} ${dy})"` : ''}/>`
@@ -484,7 +484,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   ]
   ;(S.sleeves ?? []).forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i], 3.6)}</g>`))
   // the side panels, a shade deeper (a different knit), set in under the arms
-  ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.045 : 0.07}"/>`))
+  ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.025 : 0.04}"/>`))
   // the sewing, large only (haze under 150px)
   if (mode !== 'S') out.push(stitching(kit, S, u))
   // (a football jersey's number sits over the render's shade, in its true colours: owner 12-01, "make number immune
