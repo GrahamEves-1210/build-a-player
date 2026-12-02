@@ -8936,7 +8936,7 @@ html.app-look .ag-promos .ps-row { padding-left: 8px; scroll-padding-left: 8px; 
 
 /* Career: his face on white with his team's badge behind him (owner 12-01), and on the team's field the same size as
    the others' jerseys */
-.cr-me-face > img.cr-me-team { position: absolute; inset: 12%; width: 76% !important; height: 76% !important; object-fit: contain !important; opacity: .9; }
+.cr-me-face > img.cr-me-team { position: absolute; inset: -14%; width: 128% !important; height: 128% !important; object-fit: cover !important; opacity: .9; }   /* (owner 12-02: the badge fills the whole circle) */
 .cr-me-face > img.cr-me-pic { position: relative; z-index: 1; }
 .cr-me-face .crl-init { position: relative; z-index: 1; color: #111; }
 html.app-art:not(#_):not(#_) .crl-man.is-you .crl-face { width: 44px; height: 44px; }
@@ -8947,7 +8947,9 @@ html.app-art:not(#_):not(#_) .crl-man.is-you .crl-face { width: 44px; height: 44
 .cr-me-face .crl-init { color: #fff; }
 /* (the app art strips a swapped picture's frame: his face keeps its black circle with his badge in it) */
 html.app-art:not(#_):not(#_) .cr-me-face { border-radius: 50% !important; overflow: hidden !important; background: #000 !important; }
-html.app-art:not(#_):not(#_) .cr-me-face > img.cr-me-team { inset: 14% !important; width: 72% !important; height: 72% !important; position: absolute !important; }
+html.app-art:not(#_):not(#_) .cr-me-face > img.cr-me-team { inset: -14% !important; width: 128% !important; height: 128% !important; position: absolute !important; object-fit: cover !important; }
+/* (owner 12-02: the OVR chip over his face, not behind it) */
+.crl-face > i { z-index: 3; }
 
 /* The 2M Drill's card art (AppHome DriveArt): the clock bug over a play diagram on the field (owner 12-01) */
 .ag-drive { gap: 0; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
