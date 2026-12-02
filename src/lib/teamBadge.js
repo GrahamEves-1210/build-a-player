@@ -343,3 +343,28 @@ export function confTagSvg({ text = '', size = 200 } = {}) {
     `<linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b434c"/><stop offset=".6" stop-color="#262c33"/><stop offset="1" stop-color="#191d22"/></linearGradient></defs>` +
     `<style>.s{display:none}@media (max-width:40px){.l{display:none}.s{display:inline}}</style><g class="l">${body(false)}</g><g class="s">${body(true)}</g></svg>`
 }
+
+// ── The premium flat mark (owner 12-02, a direction to approve before it goes everywhere) ─────────────────────────
+// Real team marks are flat: 2–3 solid colours, sharp geometry, custom-feeling letters, one thin keyline at most, no
+// gloss, gradients, bevels or drop shadows. A sharp modern shield (chamfered shoulders, a long point), the field in
+// the team's colour with its lower third a flat darker tone split off by a thin accent bar, an inset keyline, and the
+// letters in heavy condensed caps, tightly set, in the team's number colour with no outline.
+export function flatBadgeSvg({ league = 'nfl', team = '', colors, size = 200 } = {}) {
+  const u = 'f' + (++seq).toString(36) + '_'
+  const [, look, t] = prep(league, team, colors)
+  const S = 'M18 8H82L92 18V52C92 70 76 84 50 94C24 84 8 70 8 52V18Z'
+  const inset = 'M21 13H79L87 21V52C87 67 73 79 50 88C27 79 13 67 13 52V21Z'
+  const lo = lum(look.f) < 0.006 ? mix(look.f, '#ffffff', 0.1) : shade(look.f, 0.68)
+  const acc = dist(look.r, look.f) < 50 ? (lum(look.f) > 0.5 ? shade(look.f, 0.45) : '#ffffff') : look.r
+  const key = lum(look.f) > 0.6 ? shade(look.f, 0.5) : mix(look.f, '#ffffff', 0.55)
+  const n = t.length
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">` +
+    `<defs><clipPath id="${u}c"><path d="${S}"/></clipPath></defs>` +
+    `<path d="${S}" fill="${look.f}"/>` +
+    `<g clip-path="url(#${u}c)"><rect x="0" y="66" width="100" height="40" fill="${lo}"/><rect x="0" y="62.5" width="100" height="3.5" fill="${acc}"/>` +
+    // one detail per mark: a small notch of the accent under the letters' baseline, the point's tip
+    `<path d="M44 94L50 82L56 94Z" fill="${acc}" opacity=".9"/></g>` +
+    `<path d="${inset}" fill="none" stroke="${key}" stroke-width="1.1" opacity=".75"/>` +
+    word('mono', t, 50, 41, n >= 3 ? 27 : 32, 66, { fill: look.i, track: 1.5, stretch: 1.06, id: u + 'm' }) +
+    '</svg>'
+}
