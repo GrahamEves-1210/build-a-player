@@ -8990,6 +8990,14 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
 
 .sm-now-match > .sm-now-side:first-child { min-width: 0; max-width: 100%; }
 .sm-now-match > .sm-now-side:first-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* a phone: each side is the badge over the place, the score-bug way, so the whole name fits ("BALTIM… 33 – 30
+   CINCIN…" had neither; polish 12-02). Two-word places take two lines (KANSAS / CITY), never an ellipsis. */
+@media (max-width: 560px) {
+  .sm-now-match { gap: 6px; }
+  .sm-now-match > .sm-now-side:is(:first-child, :last-child) { flex-direction: column; justify-content: center; justify-self: stretch; gap: 4px; text-align: center; }
+  .sm-now-match > .sm-now-side img { width: 30px; height: 30px; }
+  .sm-now-match > .sm-now-side:is(:first-child, :last-child) b { max-width: 100%; font-size: 15px; letter-spacing: .8px; line-height: 1.05; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; }
+}
 
 /* Career two-way (WR/DB, lib/twoWay.js): both overalls on the figure, the corner's five under the receiver's nine */
 .cr-model-ovr--tw small { margin-right: 8px; }

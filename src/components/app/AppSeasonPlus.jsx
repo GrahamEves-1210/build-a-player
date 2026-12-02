@@ -11,6 +11,8 @@ import { IconArrow, IconStar, IconFlame } from './icons'
 import { AwardCard, statPairs } from '../sim/SimKit'
 import { TrophyArt, TrophyDefs } from './TrophyArt'
 import { NameTag } from './NameTag'
+import { appSafe } from '../../lib/appTerms'
+import { CLEAN } from '../../lib/platform'
 
 // Season reveal, the app version: the moment card the season pauses on, the
 // matchup card for the game just played, the season pulse, the wire of
@@ -20,6 +22,10 @@ import { NameTag } from './NameTag'
 // a team's full name by its code (the left side: the team object carries only the code), named the way the right side is
 const FULL = { nfl: Object.fromEntries(NFL_T.map(t => [t.short, t.name])), bucket: Object.fromEntries(NBA_T.map(t => [t.short, t.name])) }   // (by sport: WAS is the Commanders in football, the Wizards in basketball)
 const nick = opp => (opp || '').split(' ').slice(-1)[0]
+// the score row's place, the way the clean build shows it, with the three long ones in their everyday short form
+// (badge over name on a phone: twelve letters don't fit a third of the card; polish 12-02)
+const LONG = { INDIANAPOLIS: 'Indy', PHILADELPHIA: 'Philly', JACKSONVILLE: 'Jax' }
+const placeOf = (name, sport) => { const t = CLEAN ? appSafe(String(name ?? ''), sport === 'bucket' ? 'basketball' : 'football') : String(name ?? ''); return LONG[t.toUpperCase()] ?? t }
 
 // ── Moment: the season pauses here ──────────────────────────────────────────
 // Moments on / off (the sim page's team card): components/simFlow.jsx, light enough for the soccer and baseball
@@ -73,9 +79,9 @@ export function NowCard({ game, pos, sport, team, logoFor, idx, total }) {
         <span className={`sm-now-badge${game.won ? ' is-w' : ' is-l'}`}>{game.won ? 'W' : 'L'}</span>
       </div>
       <div className="sm-now-match">
-        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{nick(team?.name ?? FULL[sport === 'bucket' ? 'bucket' : 'nfl'][team?.short] ?? team?.short)}</b></span>
+        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{placeOf(nick(team?.name ?? FULL[sport === 'bucket' ? 'bucket' : 'nfl'][team?.short] ?? team?.short), sport)}</b></span>
         <span className="sm-now-score"><b>{game.mySc}</b><i>–</i><b>{game.oppSc}</b></span>
-        <span className="sm-now-side"><img src={logoFor(game.opponent)} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /><b>{opp}</b></span>
+        <span className="sm-now-side"><img src={logoFor(game.opponent)} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /><b>{placeOf(opp, sport)}</b></span>
       </div>
       <div className="sm-now-line">{game.sat ? 'Missed the game: the team played without them' : line}</div>
       {game.tags?.length > 0 && <div className="sm-now-tags">{game.tags.map(t => <span key={t} className="sm-tag">{t}</span>)}</div>}
