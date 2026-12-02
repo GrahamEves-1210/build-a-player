@@ -17,7 +17,7 @@ import { NameTag } from './NameTag'
 // and the season story on the final report.
 
 // a team's full name by its code (the left side: the team object carries only the code), named the way the right side is
-const FULL = Object.fromEntries([...NFL_T, ...NBA_T].map(t => [t.short, t.name]))
+const FULL = { nfl: Object.fromEntries(NFL_T.map(t => [t.short, t.name])), bucket: Object.fromEntries(NBA_T.map(t => [t.short, t.name])) }   // (by sport: WAS is the Commanders in football, the Wizards in basketball)
 const nick = opp => (opp || '').split(' ').slice(-1)[0]
 
 // ── Moment: the season pauses here ──────────────────────────────────────────
@@ -72,7 +72,7 @@ export function NowCard({ game, pos, sport, team, logoFor, idx, total }) {
         <span className={`sm-now-badge${game.won ? ' is-w' : ' is-l'}`}>{game.won ? 'W' : 'L'}</span>
       </div>
       <div className="sm-now-match">
-        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{nick(team?.name ?? FULL[team?.short] ?? team?.short)}</b></span>
+        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{nick(team?.name ?? FULL[sport === 'bucket' ? 'bucket' : 'nfl'][team?.short] ?? team?.short)}</b></span>
         <span className="sm-now-score"><b>{game.mySc}</b><i>–</i><b>{game.oppSc}</b></span>
         <span className="sm-now-side"><img src={logoFor(game.opponent)} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /><b>{opp}</b></span>
       </div>
