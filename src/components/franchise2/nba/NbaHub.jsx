@@ -9,7 +9,8 @@ import * as NBA from '../../../lib/franchise2/nba'
 import { sfx, haptic } from '../../../lib/juice'
 import { IconClose } from '../../app/icons'
 import { GamesSwitch } from '../../simFlow'
-import { LeagueRules } from '../Rules'
+import FrSettings, { useSimpleClass } from '../FrSettings'
+import JobCall from '../JobCall'
 import { fkVars, KLogo, Ticker, Scorebug, Stamp, TeamSlab, Go, Fold, Chyron, Banner } from '../kit'
 import { GAMES_MODES, GAMES_WHAT, CAP_WHAT, GAMES_CLS } from './NbaSetup'
 import { NbaSchedule } from './NbaRoster'
@@ -23,7 +24,7 @@ import { createPortal } from 'react-dom'
 import '../season.css'
 import '../gameday.css'
 
-const TABS = [['season', 'Season'], ['team', 'Team'], ['league', 'League'], ['history', 'History']]
+const TABS = [['season', 'Season'], ['team', 'Team'], ['league', 'League'], ['history', 'History'], ['settings', 'Settings']]
 export const ORD = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
 export const money = v => (v == null ? '-' : `$${(Math.round(v * 10) / 10).toFixed(1)}M`)
 export const momentOpts = F => ({ moments: (F.moments ?? 'advanced') !== 'off' })
@@ -40,6 +41,7 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
   const t = TEAM[F.team]
   const R = records(F)
   const off = F.phase === 'off'
+  useSimpleClass()
   if (import.meta.env.DEV) window.__nba = { F, act, L: NBA }   // (dev: the headless checks read the league)
   // LIGHT: a game left on its moment is simmed to its final; a season card that lost its stretch (or a FULL save made
   // LIGHT) opens the stretch it's in
@@ -93,10 +95,13 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
         <div className={`ag-screen-body fh-body fh-body--${tab}`}>
           {tab === 'season' && <SimPaused F={F} c={paused} />}
           {tab === 'season' && <TradeCall F={F} act={act} onCounter={() => { act(X => { if (X.tof) X.tof.work = 1 }); toTab('team', 'trades') }} />}
-          {tab === 'season' && (off ? (light ? <LightOffseason F={F} act={act} owner={owner} onBuild={onBuild} /> : <NbaOffseason F={F} act={act} owner={owner} onBuild={onBuild} />) : <Season F={F} R={R} act={act} play={play} owner={owner} light={light} onPause={c => { setPaused(c ?? null); if (c) toTop() }} onSim={(to, label) => { setPaused(null); setRun({ from: F.day, to, label }); sfx('flip') }} onTrades={() => toTab('team', 'trades')} />)}
+          {tab === 'season' && off && NBA.NC.jobOpen(F) && <JobCall F={F} TEAM={TEAM} league="NBA" take={s => act(X => { NBA.NC.takeJob(X, s) })} rec={s => recText(R[s])} ovr={s => teamOvr(F, s)} />}
+          {tab === 'season' && !(off && NBA.NC.jobOpen(F)) && (off ? (light ? <LightOffseason F={F} act={act} owner={owner} onBuild={onBuild} /> : <NbaOffseason F={F} act={act} owner={owner} onBuild={onBuild} />) : <Season F={F} R={R} act={act} play={play} owner={owner} light={light} onPause={c => { setPaused(c ?? null); if (c) toTop() }} onSim={(to, label) => { setPaused(null); setRun({ from: F.day, to, label }); sfx('flip') }} onTrades={() => toTab('team', 'trades')} />)}
           {tab === 'team' && <NbaTeam F={F} act={act} owner={owner} view={teamView} setView={setTeamView} />}
           {tab === 'league' && <NbaLeague F={F} act={act} owner={owner} />}
           {tab === 'history' && <NbaHistory F={F} owner={owner} onSlots={onSlots} onDelete={onDelete} />}
+          {tab === 'settings' && <FrSettings rules={{ cap: !F.noCap, inj: !F.noInj, sandbox: !!F.sandbox, job: !!F.jobSafe }} nick={TEAM[F.team].nick} capWhat={CAP_WHAT}
+            onRules={r => act(X => { if (r.job != null) { if (r.job) X.jobSafe = 1; else delete X.jobSafe } if (r.sandbox != null) X.sandbox = !!r.sandbox; if (r.cap != null) { if (r.cap) delete X.noCap; else X.noCap = 1 } if (r.inj != null) { if (r.inj) delete X.noInj; else { X.noInj = 1; for (const s of SHORTS) for (const p of X.teams[s].r) delete p.inj } } })} />}
         </div>
       </div>
     </div>
@@ -156,8 +161,6 @@ function Season({ F, R, act, play, owner, onTrades, onSim, onPause, light = fals
         <ScoutRow F={F} act={act} />
         {!light && <GamesSwitch mode={F.moments ?? 'advanced'} modes={GAMES_MODES} what={GAMES_WHAT} title="Key moments" sub="the last possession of a close game"
           onPick={m => act(X => { X.moments = m })} cls={GAMES_CLS} />}
-        <LeagueRules value={{ cap: !F.noCap, inj: !F.noInj, sandbox: !!F.sandbox }} nick={TEAM[F.team].nick} capWhat={CAP_WHAT}
-          onChange={r => act(X => { if (r.sandbox != null) X.sandbox = !!r.sandbox; if (r.cap != null) { if (r.cap) delete X.noCap; else X.noCap = 1 } if (r.inj != null) { if (r.inj) delete X.noInj; else { X.noInj = 1; for (const s of SHORTS) for (const p of X.teams[s].r) delete p.inj } } })} />
       </aside>
     </div>
     </ManSheetHost>

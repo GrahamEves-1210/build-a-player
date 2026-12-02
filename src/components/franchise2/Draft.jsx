@@ -514,7 +514,7 @@ function DraftWeek({ F, act, onBuild }) {
         <section className="dr-sec dr-sandbox is-locked">
           <Chyron title="SANDBOX" tone="ink" size="s" sub="A BUILD INTO THE CLASS" />
           <button type="button" className="dr-add is-locked" aria-disabled="true" onClick={() => sfx('deny')}><LockIcon />Add a prospect</button>
-          <p className="dr-lockline">A Sandbox feature. Turn Sandbox on in League rules on the hub, and a build can go into the draft class.</p>
+          <p className="dr-lockline">A Sandbox feature. Turn Sandbox on in the Settings tab, and a build can go into the draft class.</p>
         </section>
       )}
       <ActionBar>

@@ -468,7 +468,7 @@ function SandboxBox({ F, act, onBuild }) {
     <div className="nbo-sbx is-locked">
       <b className="nbo-sbx-h">Sandbox</b>
       <button type="button" className="nbo-sbx-add is-locked" aria-disabled="true" onClick={() => sfx('deny')}>Add a prospect</button>
-      <p className="nbo-note">Turn Sandbox on in League rules on the hub and a build can go into the draft class.</p>
+      <p className="nbo-note">Turn Sandbox on in the Settings tab and a build can go into the draft class.</p>
     </div>
   )
   if (!on) return null
