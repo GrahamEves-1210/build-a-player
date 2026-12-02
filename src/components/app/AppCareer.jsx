@@ -276,8 +276,12 @@ function NewSlot({ S, onStart, onCancel }) {
   const nat = S.isSoccer ? sx().nationColors?.(nation) : null
   const shirt = nat ? soccerShirt(`nat-${nation}`, nat[0], nat[1]) : '#3a4048'
   const ok = first.trim().length >= 2 && last.trim().length >= 2
+  // (owner 12-02: the jersey number picked as he's made, not only once he's signed; null = the usual one for his spot)
+  const [number, setNum] = useState(null)
+  const [numOpen, setNumOpen] = useState(false)
+  const numC = { sport: S.id, pos: S.isBucket ? hoopGroupOf(spot) : pos === 'wrdb' ? 'wr' : pos, build: {}, name: `${first} ${last}`.trim() || 'Guest', number }
   return (
-    <form className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face) }}>
+    <form className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number) }}>
       <span className="ag-eyebrow">POSITION</span>
       {S.isBucket ? <>
         <div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': HOOP_SPOTS.length }}>
@@ -317,6 +321,12 @@ function NewSlot({ S, onStart, onCancel }) {
           <FacePick key={S.isSoccer ? nation : 'face'} face={face} pos={careerFacePos(fc)} color={shirt} kit={careerKit(fc)} mix={careerMix(fc)} shuffleKey={`career|${keyOf(nation)}`} onChange={(f, how) => { setFace(f); if (how !== 'random') setMade(true) }} />
         </Suspense>
       </div>
+      <span className="ag-eyebrow">{numWord(numC)} NUMBER</span>
+      <button type="button" className="cr-nation cr-name-in" onClick={() => { setNumOpen(true); sfx('tap') }} aria-haspopup="dialog" aria-label={`${numWord(numC)} number: ${number ?? 'pick'}. Change`}>
+        <b>{number != null ? `No. ${number}` : 'Pick a number'}</b>
+        <span className="cr-nation-go">{number != null ? 'CHANGE' : 'PICK'}</span>
+      </button>
+      {numOpen && <NumberSheet c={numC} cur={number ?? jerseyOf(numC)} onPick={x => { setNum(x); setNumOpen(false); sfx('tap') }} onClose={() => setNumOpen(false)} />}
       {/* the career's mini games, for the whole career (it can still be changed on the career screen) */}
       {college && (
         <>
@@ -395,7 +405,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
           {!slots ? <SkCards n={3} label="Loading your saves" /> : <>
             {slots.map((c, i) => c && <SlotCard key={`c${i}`} c={c} S={S} onOpen={() => onOpen(c)} onDelete={() => { clearCareer(sport, uid, i); setNaming(null); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
             {free < 0 ? <div className="tk-runs-empty">Every save is in use. Delete one to start a new career.</div>
-              : naming === free ? <NewSlot key={`n${free}`} S={S} onStart={(name, pos, games, nation, start, spot, face) => onNew(free, name, pos, games, start, spot, face)} onCancel={() => setNaming(null)} />
+              : naming === free ? <NewSlot key={`n${free}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number) => onNew(free, name, pos, games, S.isSoccer ? nation : start, spot, face, number)} onCancel={() => setNaming(null)} />
               : <button className="cr-slot cr-slot--empty" onClick={() => { setNaming(free); sfx('tap') }}><span>+</span> NEW CAREER</button>}
           </>}
         </section>

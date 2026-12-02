@@ -1071,7 +1071,7 @@ export default function BucketApp() {
   const enterDraft = useCallback(async () => {
     const { newCareer, saveCareer } = await import('../lib/career')
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'bucket', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: CBB_LIVE && careerNew.current.start === 'college' ? 'college' : 'draft', spot: careerNew.current.spot ?? null }), sandbox: !!isBucketCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null) }
+    const c = { ...newCareer({ sport: 'bucket', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: CBB_LIVE && careerNew.current.start === 'college' ? 'college' : 'draft', spot: careerNew.current.spot ?? null }), sandbox: !!isBucketCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [user, careerUid, position, build, isBucketCustomMode])
@@ -2278,7 +2278,7 @@ export default function BucketApp() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro sport="bucket" uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, spot, face) => { careerNew.current = { slot, name, games, start, spot, face }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro sport="bucket" uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, spot, face, number) => { careerNew.current = { slot, name, games, start, spot, face, number }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }

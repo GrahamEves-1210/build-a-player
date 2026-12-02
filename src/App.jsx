@@ -816,7 +816,7 @@ export default function App() {
     const pos = two ? 'wr' : position, b = two ? tw.unionBuild(cn.wrBuild, build) : build
     const { newCareer, saveCareer } = await import('./lib/career')
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', twoWay: two }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null) }
+    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', twoWay: two }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     try { localStorage.removeItem('bap_progress') } catch {}   // the build is the career's now: a reload lands on Home, not the build page
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1917,7 +1917,7 @@ export default function App() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face) => { careerNew.current = { slot, name, games, start, face, ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face, number) => { careerNew.current = { slot, name, games, start, face, number, ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }
