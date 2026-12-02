@@ -8,7 +8,10 @@ import { WeekStrip, Bracket, RingCeremony, SeasonRewards } from './AppSeason'
 import { TeamResult, SafeView, isTeamResult, outcome, Face, lastName, fmt, TeamCrest, soccerRecord } from './SquadSeason'
 import { sfx, haptic, victory } from '../../lib/juice'
 import { getUsername } from '../../lib/discord'
-import { IconClose, IconArrow, IconTrophy, IconCheck, IconSwap, IconPlay } from './icons'
+import { IconClose, IconArrow, IconTrophy, IconCheck, IconSwap, IconPlay, IconQuestion } from './icons'
+import './ovh-modes.css'
+import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
+import ModeSheet from './ovh-modes/ModeSheet'
 import './squad-soccer.css'
 import './squad-baseball.css'
 // baseball's club board and season (its own chunk: it reads lib/squadBaseball.js, loaded with a baseball squad only)
@@ -574,6 +577,10 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
   const [ring, setRing] = useState(null)
   const [pickOpen, setPickOpen] = useState(true)     // the team picker, open as the team step starts
   const [playing, setPlaying] = useState(null)       // the season just simmed, playing out (its result's time)
+  // app overhaul (owner 12-02): on a phone the step's button is held at the bottom with its two small keys, and how
+  // it works is a sheet off the title bar
+  const FS = useFootSlot('sq-foot')
+  const [howOpen, setHowOpen] = useState(false)
   const phase = !squad ? 'pick' : squad.phase
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.sq')?.scrollTo({ top: 0, behavior: 'instant' }) }, [phase, editing])
   useEffect(() => { if (phase === 'team') setPickOpen(true) }, [phase])
@@ -620,7 +627,11 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
     if (next.phase === 'build') onBuild(next)
   }
 
-  const exit = <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
+  const exit = FS.fit && phase === 'pick'
+    ? <div className="sq-head-keys"><button className="ag-round-btn" onClick={() => { setHowOpen(true); sfx('tap') }} aria-label="How Squad Builder works"><IconQuestion size={16} /></button><button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button></div>
+    : <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
+  // (the small keys under the step's button: two to a row on a phone)
+  const Keys = ({ children }) => (FS.fit ? <Foot><div className="sq-foot-keys">{children}</div></Foot> : children)
   // (plain words, the owner 11-13: the old ones read like a machine wrote them)
   const steps = sport === 'baseball' ? [
     ['Pick your spots', 'Any spot in the lineup, a starter or the closer. Do one or the whole club.'],
@@ -633,6 +644,11 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
     sport === 'soccer' ? ['Pick a side', 'Any club in the top leagues or a World Cup nation. Their real players fill out the XI.'] : ['Pick a team', pool === 'alltime' ? 'Pick a franchise and its legends fill in everywhere else.' : 'Their real roster covers every other spot.'],
     sport === 'soccer' ? ['Play the season', 'League, cup and Europe, or the World Cup, with awards for each of your players.'] : ['Play the season', 'Full schedule, box scores every game, awards for each of your guys.'],
   ]
+  const stepsList = (
+    <ol className="tk-steps ag-pop" style={{ '--d': '90ms' }}>
+      {steps.map(([t, d], i) => <li key={t}><span className="tk-step-n">{i + 1}</span><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
+    </ol>
+  )
 
   let body
   if (phase === 'pick') {
@@ -649,12 +665,10 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
             : <PosTiles sport={sport} slots={picks.map(pos => ({ pos }))} onAdd={pos => setPicks(p => [...p, pos])}
               onRemove={pos => setPicks(p => { const i = p.lastIndexOf(pos); return i < 0 ? p : [...p.slice(0, i), ...p.slice(i + 1)] })} />}
         </section>
-        <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} disabled={!picks.length} onClick={start}>
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} disabled={!picks.length} onClick={start}>
           {picks.length ? `BUILD ${picks.length} ${picks.length === 1 ? 'PLAYER' : 'PLAYERS'}` : bySpot(sport) ? 'PICK A SPOT' : 'PICK A POSITION'} <IconArrow size={16} />
-        </button>
-        <ol className="tk-steps ag-pop" style={{ '--d': '90ms' }}>
-          {steps.map(([t, d], i) => <li key={t}><span className="tk-step-n">{i + 1}</span><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
-        </ol>
+        </button></Foot>
+        {!FS.fit && stepsList}
       </>
     )
   } else if (phase === 'build') {
@@ -666,10 +680,10 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
           <div className="ag-card-head"><span className="ag-eyebrow">BUILT · {done} OF {squad.slots.length}</span></div>
           {squad.slots.map(s => <BuildRow key={s.id} sq={squad} s={s} owner={owner}>{!s.build && s.id === next?.id && <span className="sq-next">NEXT</span>}</BuildRow>)}
         </section>
-        {next
+        <Foot>{next
           ? <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} onClick={() => { sfx('confirm'); onBuild(squad) }}>BUILD THE {bySpot(sport) ? tagOf(squad, next).name.toUpperCase() : POS_LABEL[next.pos]} <IconArrow size={16} /></button>
-          : <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => setSquad({ ...squad, phase: afterBuilding(squad) })}>NEXT <IconArrow size={16} /></button>}
-        <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button>
+          : <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => setSquad({ ...squad, phase: afterBuilding(squad) })}>NEXT <IconArrow size={16} /></button>}</Foot>
+        <Keys><button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
       </>
     )
   } else if (phase === 'team') {
@@ -680,10 +694,10 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
           {squad.slots.map(s => <BuildRow key={s.id} sq={squad} s={s} owner={owner} />)}
         </section>
         <p className="sq-note">{sport === 'soccer' ? `Pick a ${squad.pool === 'alltime' ? 'nation' : 'club'}: its real players fill the rest of the XI, and ${owner}'s builds lead the line.` : sport === 'baseball' ? `Pick a ${squad.pool === 'alltime' ? 'franchise: its legends' : 'club: its 2026 players'} fill every spot ${owner} didn't build, and the builds take the jobs they were built for.` : squad.pool === 'alltime' ? `Pick a franchise: its legends fill every spot ${owner} didn't build, and the builds take the starting jobs.` : `Pick a team: its real roster fills every spot ${owner} didn't build, and the builds take the starting jobs.`}</p>
-        <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} onClick={() => { setPickOpen(true); sfx('tap') }}>{sport === 'soccer' ? (squad.pool === 'alltime' ? 'PICK A NATION' : 'PICK A CLUB') : 'PICK A TEAM'} <IconArrow size={16} /></button>
-        {squad.team && <button className="ag-btn ag-btn--ghost" onClick={() => setSquad({ ...squad, phase: 'ready' })}>{sport === 'soccer' ? `KEEP ${(teamOf(sport, squad.team, squad.pool)?.name ?? squad.team).toUpperCase()}` : `KEEP THE ${squad.team}${squad.pool === 'alltime' && sport !== 'baseball' ? ' LEGENDS' : ''}`}</button>}
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} onClick={() => { setPickOpen(true); sfx('tap') }}>{sport === 'soccer' ? (squad.pool === 'alltime' ? 'PICK A NATION' : 'PICK A CLUB') : 'PICK A TEAM'} <IconArrow size={16} /></button></Foot>
+        <Keys>{squad.team && <button className="ag-btn ag-btn--ghost" onClick={() => setSquad({ ...squad, phase: 'ready' })}>{sport === 'soccer' ? `KEEP ${(teamOf(sport, squad.team, squad.pool)?.name ?? squad.team).toUpperCase()}` : `KEEP THE ${squad.team}${squad.pool === 'alltime' && sport !== 'baseball' ? ' LEGENDS' : ''}`}</button>}
         {/* (a new squad from every step, the owner 11-14: a built squad had no way out but a season) */}
-        <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button>
+        <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
         {pickOpen && <Picker render={renderPicker} squad={squad} onPick={t => { setPickOpen(false); setSquad({ ...squad, team: t.short, phase: 'ready' }) }} onClose={() => setPickOpen(false)} />}
       </>
     )
@@ -700,9 +714,9 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
         </div>
         <Strength sport={sport} squad={squad} owner={owner} />
         {sport === 'bucket' ? <LineupBoard squad={squad} setSquad={setSquad} owner={owner} /> : sport === 'baseball' ? <Suspense fallback={null}><BaseballBoard squad={squad} setSquad={setSquad} owner={owner} /></Suspense> : sport === 'soccer' ? <FrontLine squad={squad} setSquad={setSquad} owner={owner} /> : <DepthChart squad={squad} owner={owner} />}
-        <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '120ms' }} onClick={sim}><IconPlay size={16} /> {sport === 'soccer' && squad.pool === 'alltime' ? 'PLAY THE WORLD CUP' : 'SIM THE SEASON'}</button>
-        <button className="ag-btn ag-btn--ghost" onClick={anotherTeam}><IconSwap size={15} /> {sport === 'soccer' ? (squad.pool === 'alltime' ? 'CHANGE NATION' : 'CHANGE CLUB') : 'CHANGE TEAM'}</button>
-        <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button>
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '120ms' }} onClick={sim}><IconPlay size={16} /> {sport === 'soccer' && squad.pool === 'alltime' ? 'PLAY THE WORLD CUP' : 'SIM THE SEASON'}</button></Foot>
+        <Keys><button className="ag-btn ag-btn--ghost" onClick={anotherTeam}><IconSwap size={15} /> {sport === 'soccer' ? (squad.pool === 'alltime' ? 'CHANGE NATION' : 'CHANGE CLUB') : 'CHANGE TEAM'}</button>
+        <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
       </>
     )
   } else {
@@ -712,9 +726,9 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
         <>
           <Result sport={sport} squad={squad} owner={owner} reveal={playing != null && playing === squad.last?.at} onRevealed={revealed} />
           {!(playing != null && playing === squad.last?.at) && <>
-          <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => { setEditing(true); sfx('tap') }}>RUN IT BACK <IconArrow size={16} /></button>
-          <button className="ag-btn ag-btn--ghost" onClick={anotherTeam}><IconSwap size={15} /> RUN IT BACK WITH ANOTHER {sport === 'soccer' ? (squad.pool === 'alltime' ? 'NATION' : 'CLUB') : 'TEAM'}</button>
-          <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button>
+          <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => { setEditing(true); sfx('tap') }}>RUN IT BACK <IconArrow size={16} /></button></Foot>
+          <Keys><button className="ag-btn ag-btn--ghost" onClick={anotherTeam}><IconSwap size={15} /> {FS.fit ? `ANOTHER ${sport === 'soccer' ? (squad.pool === 'alltime' ? 'NATION' : 'CLUB') : 'TEAM'}` : `RUN IT BACK WITH ANOTHER ${sport === 'soccer' ? (squad.pool === 'alltime' ? 'NATION' : 'CLUB') : 'TEAM'}`}</button>
+          <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
           {squad.seasons.length > 1 && (
             <section className="tk-runs ag-pop" style={{ '--d': '160ms' }}>
               <div className="ag-card-head"><span className="ag-eyebrow">THIS SQUAD'S RUNS{squad.pool === 'alltime' && (sport === 'nfl' || sport === 'bucket') ? ' · ALL-TIME' : ''}</span></div>
@@ -747,9 +761,19 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
     : phase === 'ready' ? (sport === 'bucket' || sport === 'baseball' ? 'SET THE LINEUP' : sport === 'soccer' ? 'THE FRONT LINE' : 'THE DEPTH CHART')
     : editing ? 'RUN IT BACK' : `${owner.toUpperCase()}'S SQUAD`
   return (
-    <div className={`ag-screen ag-screen--${sport} sq`}>
+    <FootSlot.Provider value={FS.el}>
+    <div className={`ag-screen ag-screen--${sport} sq${FS.cls}`}>
       <Head kicker={kicker} title={editing ? 'Run it back' : 'Squad Builder'} right={exit} />
+      {/* (phone: where the squad is in its four steps, a stepper under the title) */}
+      {FS.fit && !editing && <ol className="sq-stepper" aria-label="Squad Builder steps">
+        {[['pick', 'PICK'], ['build', 'BUILD'], ['team', sport === 'soccer' ? 'SIDE' : 'TEAM'], ['ready', 'PLAY']].map(([k, label], i) => {
+          const at = { pick: 0, build: 1, team: 2, ready: 3, result: 4 }[phase] ?? 0
+          return <li key={k} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} aria-current={i === at ? 'step' : undefined}><i>{i < at ? <IconCheck size={11} /> : i + 1}</i>{label}</li>
+        })}
+      </ol>}
       <div className="ag-screen-body">{needLegends && !legendsReady(sport) ? <SkRows n={6} rank={false} value={false} label="Loading the legends" /> : body}</div>
+      {FS.slot}
+      {howOpen && <ModeSheet eyebrow="SQUAD BUILDER" title="How it works" onClose={() => setHowOpen(false)}>{stepsList}</ModeSheet>}
       {ring && (() => {
         const last = ring.rounds[ring.rounds.length - 1]
         // (baseball: the World Series, and the Commissioner's Trophy drawn: TrophyArt's, in the baseball chunk)
@@ -772,5 +796,6 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
         document.body,
       )}
     </div>
+    </FootSlot.Provider>
   )
 }

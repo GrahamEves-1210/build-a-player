@@ -269,13 +269,16 @@ export function attrsFor(spot, o, R) {
   return a
 }
 // the ceiling the class's nth best prospect has, on average, and how far from it a 19-, 20-, 21-year-old is
+const TOP_UP = { 1: 2.5, 2: 1.8, 3: 1.2 }
 const pkMean = rank => 87.3 - 2.35 * Math.pow(Math.log(Math.max(1, rank)), 1.4)
 export function prospect(R, { rank = 30, spot = null, ag = null } = {}) {
   const sp = spot ?? R.pick(['PG', 'SG', 'SG', 'SF', 'SF', 'PF', 'PF', 'C'])
   // right-skewed: most land near their slot, a few are far better (one pick in thirty)
   // (the top ten are the widest spread: the franchise player and the miss both come from there, so the league keeps
   // its 90s without filling up with 85s)
-  let pk = pkMean(rank) + (rank <= 10 ? R.n() * 5.6 - 1 : R.n() * 4.5) + (R.u() < 0.03 ? 4 + R.u() * 6 : 0)
+  // (the top three a little more: the men a lottery is for. Owner-approved player report 12-02: a projected No. 1 read
+  // as an A- and peaked at 87, a starter, too often; scripts/franchise2/nba-toppicks.mjs prints the spread)
+  let pk = pkMean(rank) + (TOP_UP[rank] ?? 0) + (rank <= 10 ? R.n() * 5.6 - 1 : R.n() * 4.5) + (R.u() < 0.03 ? 4 + R.u() * 6 : 0)
   // what the scouts can't see (hid: the board reads his ceiling without it): about one in six never develops (nearly one in three of the top ten) (his
   // ceiling is about what he is now or below it, so he slides back: the Bennetts, Thabeets and Okafors, most often the top picks, taken on what they
   // might become); one in fifty is a late bloomer, 10-20 better than anyone thought (the second-rounder who becomes
@@ -287,7 +290,7 @@ export function prospect(R, { rank = 30, spot = null, ag = null } = {}) {
   const gap = Math.max(1, (25 - age) * 2 + 1 + R.n() * 2.5)
   const o = clamp(55, 84, Math.round(pk0 - gap))
   const roll = R.u()
-  if (roll < (rank <= 10 ? 0.3 : 0.14)) pk = Math.min(pk0, o + 1 - R.u() * 13)
+  if (roll < (rank <= 3 ? 0.2 : rank <= 10 ? 0.3 : 0.14)) pk = Math.min(pk0, o + 1 - R.u() * 13)
   else if (roll > 0.98) pk = pk0 + 10 + R.u() * 10
   pk = clamp(60, 97, pk)
   const hid = Math.round(pk - pk0)

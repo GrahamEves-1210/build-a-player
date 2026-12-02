@@ -41,6 +41,9 @@ import { randomName } from '../../lib/playerNames'
 import './cfb.css'
 import { buildPageAtLoad, markBuildPage } from '../../lib/buildSave'
 import Wordmark from '../Wordmark'
+import '../app/ovh-modes.css'
+import { usePhoneFit } from '../app/ovh-modes/fit'
+import SubSeg from '../app/ovh-modes/SubSeg'
 
 // ── College Football: a mode inside football (MORE WAYS TO PLAY). Its own screens: the position
 // pick, the build (football's spin, figure, chips, report card, OVR, footer and Sandbox, on college
@@ -146,6 +149,9 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
 
 // The way in: which position, plus where things stand (a build or a season to pick back up, the last few seasons)
 function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClose }) {
+  // (phone, app overhaul: the pool and the positions on one screen; the conferences and the recent seasons are sections under them)
+  const fit = usePhoneFit()
+  const [more, setMore] = useState('confs')
   const poolTag = progress && poolOf(progress.pool) === 'alltime' ? ' · All-Time' : ''
   const clsTag = progress?.cls0 != null ? ` · ${CLASS_NAME[classAt(progress.cls0, progress.history?.length ?? 0)]}` : ''
   // (a season still being played: no record yet, and it isn't in Recent Seasons until it's over. The season is saved as it's
@@ -156,7 +162,7 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
     ? `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}${clsTag} · ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? ' · in season' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
     : `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag} · ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${progress.twoWay ? TW_TYPES.length : POS[progress.pos].types.length} traits`)
   return (
-    <div className="ag-screen cfb-screen cfb-entry">
+    <div className={`ag-screen cfb-screen cfb-entry${fit ? ' ovh-fit cfb-fit' : ''}`}>
       <div className="ag-screen-head">
         <div><span className="ag-eyebrow">FOOTBALL</span><h1 className="ag-h1">College Football</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Home"><IconClose size={16} /></button>
@@ -186,18 +192,21 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
             </button>
           ))}
         </div>
-        <section className="cfb-confs" aria-label="Conferences">
+        {fit && <SubSeg className="cfb-subseg" on={more} onPick={setMore} items={[['confs', 'THE CONFERENCES'], ['past', 'RECENT SEASONS', past.length || null]]} />}
+        {(!fit || more === 'confs') && <section className="cfb-confs" aria-label="Conferences">
           <h2 className="cfb-label">THE CONFERENCES</h2>
           <div className="cfb-conf-strip">
             {data ? data.conferences.map(c => (
               <span key={c.id} className="cfb-conf-chip" title={c.name}>
                 <img className="cfb-conf-plate" src={confLogo(c)} alt={c.short} loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }} />
+                <b className="cfb-conf-name">{c.short}</b>
                 <small>{c.teams}</small>
               </span>
             )) : <SkChips n={10} label="Loading the conferences" />}
           </div>
-        </section>
-        {past.length > 0 && (
+        </section>}
+        {fit && more === 'past' && past.length === 0 && <p className="cr-note ovh-empty">A season goes here once it's played: the school, the record and what it won.</p>}
+        {(!fit || more === 'past') && past.length > 0 && (
           <section className="cfb-past" aria-label="Recent seasons">
             <h2 className="cfb-label">RECENT SEASONS</h2>
             {past.slice(0, 5).map(s => (

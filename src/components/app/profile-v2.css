@@ -10,7 +10,7 @@
   box-shadow: inset 0 3px 0 var(--bap-accent);
   font-family: var(--bap-body); color: var(--bap-text-1);
 }
-.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .pf2-who { display: grid; gap: 5px; min-width: 0; }
 .pf2-name { font-family: var(--bap-display); font-size: 27px; line-height: 1; letter-spacing: var(--bap-track-d); min-width: 0; overflow: hidden; }
 .pf2-name .ntag { display: inline-flex; width: auto; max-width: 100%; vertical-align: top; }   /* (the plate hugs the name, owner 11-30: it ran the full width of the card) */
@@ -121,3 +121,64 @@ html:is(.is-app, .ag-page) .tc-rail { -webkit-mask-image: linear-gradient(90deg,
 .cu-sheet .auth-submit { font-family: var(--bap-label, 'Bebas Neue', sans-serif); font-size: 20px; letter-spacing: .08em; font-weight: 400; }
 .cu-sheet .auth-submit:disabled { opacity: .45; cursor: default; }
 .cu-sheet .un-pick { font-size: 14px; }
+
+/* ═══ PROFILE, ONE SCREEN (app overhaul, owner 12-02) ══════════════════════════════════════════════════════════
+   A phone: the title, the player card and the section tabs stay put; the tab's content is the one region that
+   scrolls (ProfilePage .pf2-scroll). Scrolled down, the card folds to its name row (.pf2-folded) and opens again at
+   the top. The card itself is tighter: the coins beside the name, the keys as one row of three. A computer keeps
+   its two columns and page scroll. */
+.pf2-coins { margin: 0; align-self: center; }
+@media (max-width: 1023px) {
+  html:is(.is-app, .ag-page) .prf-page.pf2-fit {
+    position: fixed; inset: 0; z-index: 2; height: auto !important; min-height: 0 !important; overflow: hidden !important;
+    display: flex; flex-direction: column; padding: calc(var(--safe-top) + 6px) 0 0 !important; box-sizing: border-box;
+  }
+  html:is(.is-app, .ag-page) .pf2-fit > .prf-col { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--bap-gut); box-sizing: border-box; margin: 0 auto; }
+  html:is(.is-app, .ag-page) .pf2-fit > .prf-col > * { flex: none; }
+  html:is(.is-app, .ag-page) .pf2-fit .prf-head { min-height: 52px; padding: 0; align-items: center; }
+  html:is(.is-app, .ag-page) .pf2-fit .prf-head .ag-eyebrow { display: none; }
+  html:is(.is-app, .ag-page) .pf2-fit .prf-head .ag-h1 { font-size: 34px; line-height: 1; }
+  html:is(.is-app, .ag-page) .pf2-fit .prf-head .ag-round-btn { width: 40px; height: 40px; }
+  .pf2-fit .pf2-scroll {
+    flex: 1 1 auto !important; min-height: 0; margin: -10px calc(var(--bap-gut) * -1) 0; padding: 12px var(--bap-gut) calc(var(--app-bottom) + 16px);
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .pf2-fit .pf2-scroll::-webkit-scrollbar { display: none; }
+  .pf2-fit .pf2-scroll > * { flex: none; margin-top: 0 !important; }
+  .pf2-fit .pf2-scroll > .screen-foot { margin-top: 24px !important; }
+
+  /* the card, tighter */
+  .pf2-fit .pf2-card { gap: 0; padding: 12px 12px 12px; }
+  .pf2-fit .pf2-card > * + * { margin-top: 10px; }
+  .pf2-fit .pf2-name { font-size: 24px; }
+  .pf2-fit .pf2-xp { row-gap: 4px; }
+  .pf2-fit .pf2-lvl { width: 44px; height: 44px; }
+  .pf2-fit .pf2-lvl b { font-size: 21px; }
+  .pf2-fit .pf2-strip > * { padding: 7px 2px; gap: 1px; }
+  .pf2-fit .pf2-strip b { font-size: 22px; }
+  .pf2-fit .pf2-strip small { font-size: 13px; letter-spacing: .08em; white-space: nowrap; }
+  .pf2-fit .pf2-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pf2-fit .pf2-keys > :last-child { grid-column: auto; }
+  .pf2-fit .pf2-key { height: 46px; flex-direction: column; gap: 3px; padding: 0 4px; font-size: 14px; letter-spacing: .06em; }
+  .pf2-fit .pf2-card .ag-cards-tile { min-height: 0; padding: 9px 12px; gap: 6px; }
+  .pf2-fit .pf2-online { display: none; }
+
+  /* the fold: everything under the name row tucks away while the content is scrolled */
+  .pf2-fit .pf2-card > :not(.pf2-id) { max-height: 140px; overflow: hidden; transition: max-height .26s cubic-bezier(.2, .8, .2, 1), opacity .18s, margin-top .26s; }
+  .pf2-fit.pf2-folded .pf2-card > :not(.pf2-id) { max-height: 0; opacity: 0; margin-top: 0; pointer-events: none; }
+  .pf2-fit .pf2-card .pf2-strip { border-block-width: 1px; }
+  .pf2-fit.pf2-folded .pf2-card { padding-block: 10px; }
+  .pf2-fit.pf2-folded .pf2-card .avb { transition: transform .26s; }
+
+  /* the tabs: the shared underline (its bar slides) */
+  .pf2-fit .pf2-tabs { position: relative; top: auto; margin: 0 calc(var(--bap-gut) * -1); padding: 0 var(--bap-gut); gap: 0; justify-content: space-between; }
+  .pf2-fit .pf2-tabs button { padding: 10px 0 11px; font-size: 17px; box-shadow: none !important; }
+  .pf2-fit .pf2-tabs button.is-on { color: var(--bap-text-1); }
+}
+@media (prefers-reduced-motion: reduce) { .pf2-fit .pf2-card > :not(.pf2-id) { transition: none; } }
+html.bap-reduce-motion .pf2-fit .pf2-card > :not(.pf2-id) { transition: none; }
+@media (max-width: 1023px) { .pf2-fit.pf2-folded .pf2-card > :not(.pf2-id) { padding-block: 0; border-width: 0; } }
+@media (max-width: 1023px) { .pf2-fit .pf2-xp-txt em + em { display: none; } .pf2-fit .pf2-xp { grid-template-rows: auto auto; } }
+/* a short phone (SE): the figures strip waits for the CAREER tab, so the content has room */
+@media (max-width: 1023px) and (max-height: 740px) { .pf2-fit .pf2-card .pf2-strip { display: none; } .pf2-fit .pf2-xp-txt em { display: none; } }

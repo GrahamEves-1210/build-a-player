@@ -9,6 +9,8 @@ import { revOf, useStaged } from './perf'
 import TradeScreen, { TradeStrip } from './Trades'
 import TeamPage, { StatsStrip } from './TeamPage'
 import MarketScreen, { MarketStrip } from './Market'
+import { usePhoneFit } from '../app/ovh-modes/fit'
+import SubSeg from '../app/ovh-modes/SubSeg'
 
 // TEAM: the depth chart. The order the games play: the starters on top of each room, the men behind them in the
 // order they come in. Tap a man to move him (up, down, to the top, to the room next door) or open his page.
@@ -31,6 +33,9 @@ export default function TeamTab({ F, act, owner, go = null, onGo, onSeason }) {
   const tradesFor = k => (k === 'finder' ? { open: { find: 'shop' } } : k === 'trades' ? { open: null } : null)
   const [trades, setTrades] = useState(() => tradesFor(go))
   const [market, setMarket] = useState(go === 'market')   // the free-agent list (Market.jsx)
+  // (phone, app overhaul: the depth chart and the front office are two sections; the chart opens first)
+  const fit = usePhoneFit()
+  const [part, setPart] = useState('chart')
   useEffect(() => { if (go) { if (go === 'market') setMarket(true); else setTrades(tradesFor(go)); onGo?.() } }, [go]) // eslint-disable-line react-hooks/exhaustive-deps
   const rev = revOf(F)
   // the chart, who starts and each man's row (the same lower-third Man draws), once per change to the franchise
@@ -84,9 +89,10 @@ export default function TeamTab({ F, act, owner, go = null, onGo, onSeason }) {
     return () => document.removeEventListener('pointerdown', off, true)
   }, [pick])
   // (the header, the cap and the staff change only with the franchise: a tap on a row leaves them be)
+  const chyron = <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)} · DEFENSE ${sideGrade(st.def)}`} />
   const top = useMemo(() => (
     <>
-      <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)} · DEFENSE ${sideGrade(st.def)}`} />
+      {!fit && <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)} · DEFENSE ${sideGrade(st.def)}`} />}
       <div className="fd-team-top">
         <CapBar F={F} onClick={() => { setCap(true); sfx('tap') }} />
         <StaffStrip F={F} onOpen={() => { setStaff(true); sfx('tap') }} />
@@ -95,15 +101,17 @@ export default function TeamTab({ F, act, owner, go = null, onGo, onSeason }) {
         <StatsStrip F={F} onOpen={() => { setMine(true); sfx('tap') }} />
       </div>
     </>
-  ), [F, rev, st]) // eslint-disable-line react-hooks/exhaustive-deps
+  ), [F, rev, st, fit]) // eslint-disable-line react-hooks/exhaustive-deps
   if (mine) return <TeamPage F={F} s={F.team} owner={owner} act={act} start="stats" back="Depth chart" onBack={() => { setMine(false); sfx('back') }} />
   if (trades) return <TradeScreen F={F} act={act} owner={owner} open={trades.open} onBack={() => { setTrades(null); sfx('back') }} />
   if (market) return <MarketScreen F={F} act={act} owner={owner} onBack={() => { setMarket(false); sfx('back') }} onMarket={() => { setMarket(false); onSeason?.() }} />
   if (staff) return <StaffScreen F={F} act={act} owner={owner} onBack={() => { setStaff(false); sfx('back') }} />
   if (cap) return <CapScreen F={F} owner={owner} act={act} onBack={() => { setCap(false); sfx('back') }} page={page} setPage={setPage} />
   return (
-    <div className="fd fk">
-      {top}
+    <div className={`fd fk${fit ? ' fd-fit' : ''}`}>
+      {fit && <SubSeg className="fh-subseg" on={part} onPick={setPart} items={[['chart', 'Depth chart'], ['office', 'Front office']]} />}
+      {fit && part === 'office' ? top : <>
+      {fit ? chyron : top}
       <div className="fd-seg" role="tablist">
         {[['off', 'OFFENSE'], ['def', 'DEFENSE'], ['st', 'SPECIAL TEAMS']].map(([k, label]) => <button key={k} role="tab" aria-selected={side === k} className={side === k ? 'is-on' : ''} onClick={() => { setSide(k); setPick(null); sfx('tap') }}>{label}</button>)}
       </div>
@@ -126,6 +134,7 @@ export default function TeamTab({ F, act, owner, go = null, onGo, onSeason }) {
       })}
       </div>
       <button className="fd-reset" onClick={() => { act(X => resetChart(X)); setPick(null); sfx('flip') }}>Reset the chart by rating</button>
+      </>}
       {page != null && <PlayerPage F={F} id={page} owner={owner} act={act} onClose={() => setPage(null)} />}
     </div>
   )

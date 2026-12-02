@@ -1,0 +1,92 @@
+/* ═══ THE DOCK'S HUBS, FIT TO ONE SCREEN (app overhaul, owner 12-02) ═══════════════════════════════════════════
+   Shop, Daily, Ranks, Profile and the Builder Pass: the bar and the tabs stay put, the tab's content fits the
+   phone above the dock, and what can't fit (a long list) scrolls in its one region under the bar. Secondary things
+   open in a sheet (HubSheet.jsx). Shared here; each screen's own look stays in its file. */
+
+/* the screen: a column that never scrolls itself */
+.ag-screen.hub-fit { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.hub-fit > .hub-top { flex: none; position: relative; z-index: 6; }
+.hub-fit > .hub-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--app-bottom) + 14px); scrollbar-width: none;
+}
+.hub-fit > .hub-scroll::-webkit-scrollbar { display: none; }
+/* the website's footer sits at the end of the scroll region */
+.hub-fit > .hub-scroll > .screen-foot { margin-top: 28px; }
+
+/* the bar: title left, the screen's keys right (one row, 52px) */
+.hub-bar { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px var(--bap-gut) 4px; }
+.hub-title { margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: var(--bap-track-d); text-transform: uppercase; color: var(--bap-text-1); }
+.hub-bar-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.hub-bar .ag-round-btn { width: 40px; height: 40px; }
+
+/* underlined tabs, the lit one's bar slides (the Shop's look, shared) */
+.hub-tabs { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; display: flex; gap: 20px; padding: 0 var(--bap-gut); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--bap-hair); }
+.hub-tabs::-webkit-scrollbar { display: none; }
+.hub-tabs button {
+  position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 9px 0 11px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); color: var(--bap-text-3); transition: color var(--bap-fast);
+  touch-action: manipulation;
+}
+.hub-tabs button.is-on { color: var(--bap-text-1); }
+.hub-tabs button:active { color: var(--bap-text-1); }
+.hub-tabs--fill { gap: 0; }
+.hub-tabs--fill button { flex: 1 1 0; justify-content: center; }
+.hub-tab-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent); }
+/* a red count on a tab: something to claim there */
+.hub-dot { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-family: var(--bap-body); font-size: 12px; font-weight: 800; letter-spacing: 0; color: #fff; background: var(--bap-alert, #e5484d); }
+
+/* a section's head inside a tab */
+.hub-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+.hub-head h2 { margin: 0; font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); line-height: 1; color: var(--bap-text-1); }
+.hub-head-end { margin-left: auto; font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hub-link { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 4px 0; cursor: pointer; font-family: var(--bap-label); font-size: var(--bap-l-5); letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); touch-action: manipulation; }
+
+/* a pager's dots */
+.hub-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.hub-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: var(--bap-fill-hi); cursor: pointer; transition: width .2s, background .2s; }
+.hub-dots button.is-on { width: 20px; background: var(--bap-accent); }
+
+/* ── the sheet (HubSheet.jsx), on the item sheet's base (app-shop.css .sh-sheet) ── */
+.hs { display: flex; flex-direction: column; max-height: 86dvh; padding-bottom: calc(var(--safe-bottom) + 16px); }
+.hs-head { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; touch-action: none; }
+.hs-head > span { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.hs-head small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.hs-head b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: var(--bap-track-d); text-transform: uppercase; color: var(--bap-text-1); }
+.hs-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--bap-rule); border-radius: 50%; background: var(--bap-fill); color: var(--bap-text-1); cursor: pointer; }
+.hs-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; }
+.hs-line { margin: 0; font-size: 14px; line-height: 1.45; color: var(--bap-text-2); }
+.hs-fine { margin: 0; font-size: 13px; line-height: 1.45; color: var(--bap-text-3); }
+
+/* press: everything tappable in the hubs gives under the finger */
+.hub-press { transition: transform var(--bap-press); touch-action: manipulation; }
+.hub-press:not(:disabled):active { transform: scale(.97); }
+
+/* Settings (AppSettings.jsx, in the More sheet): its groups behind tabs, one at a time */
+.sx--tabs .sx-tabs { margin: 0 0 12px; padding: 0; }
+.sx--tabs .sx-tabs button { font-size: 17px; }
+.sx--tabs .sx-group > .ag-eyebrow { display: none; }
+.sx--tabs .sx-group { margin-top: 0; }
+
+/* What's New (AppWhatsNew.jsx): the head stays, the notes scroll; a row of the update's sections to jump to */
+.wn-head2 { flex: none; padding-bottom: 8px !important; border-bottom: 1px solid var(--bap-hair); background: var(--bap-bg); }
+.wn-body2 { flex: 1 1 auto; padding-top: 4px; }
+.wn-screen.hub-fit { padding-bottom: 0; }
+.wn-jump { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.wn-jump::-webkit-scrollbar { display: none; }
+.wn-jump button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: var(--bap-s1); color: var(--bap-text-2); font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.wn-jump button:active { color: #06120d; background: var(--bap-accent); }
+
+/* the Locker (AppLocker.jsx): the look up top, a row of slots, the slot as a grid */
+.lk.hub-fit { padding-top: calc(var(--safe-top) + 6px); }
+.lk-top { background: var(--bap-bg); }
+.lk-top > * { box-sizing: border-box; max-width: var(--bap-max); margin-inline: auto; }
+.lk3-hero { margin: 4px var(--bap-gut) 4px; padding: 12px; }
+.lk3-hero .lk-hero-name { font-size: 24px; }
+.lk3-hero .lk-hero-win { margin-top: 10px; padding-top: 10px; }
+.lk3-slots { --s2-gut: var(--bap-gut); }
+.lk3-body { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; padding-top: 12px; }
+.lk3-slot .lk-slot-head { padding-inline: var(--bap-gut); }
+.lk3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; padding: 2px var(--bap-gut) 6px; }
+.lk3-grid .lk-tile { flex: none; min-width: 0; }
+@media (min-width: 760px) { .lk3-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }

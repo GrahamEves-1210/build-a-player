@@ -1,6 +1,7 @@
 // 2min Drill's front screens, as pictures (owner 11-30: "too much text ... no visual help"): today's drive as a
 // scoreboard with the ball on a strip of field, the build as bars, how it plays in three marks, the streak as numbers.
 import './driveHero.css'
+import '../app/ovh-modes.css'
 import { teamColor, teamColor2, teamName, clockText, spotText } from '../../lib/finalDrive/say'
 import { badgeSrc } from './FieldView'
 

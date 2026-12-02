@@ -1,4 +1,8 @@
-﻿import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, forwardRef } from 'react'
+import { motion } from 'motion/react'
+import { SPRING_LAYOUT } from '../lib/motion'
+import { sfx, haptic } from '../lib/juice'
+import './app/ovh-hub.css'
 
 function PrfSpinner() {
   return (
@@ -161,6 +165,12 @@ const gradeColor = spectrumColor   // one shade a step (lib/gradeColors.js)
 // the shared count-up (lib/useCountUp.js); runs once there's a number to count to
 const useCountUp = (target, duration = 900, enabled = true) => countUp(target, { run: enabled && !!target, ms: duration })
 
+// The app look's scroll region for the tab's content (the website's old look has none: its parts just follow)
+const ScrollWrap = forwardRef(function ScrollWrap({ on, onScroll, children }, ref) {
+  if (!on) return children
+  return <div className="pf2-scroll" ref={ref} onScroll={onScroll}>{children}</div>
+})
+
 function getInitials(user) {
   const name = getUsername(user) || ''
   const parts = name.split(/[\s@_.-]+/).filter(Boolean)
@@ -264,6 +274,11 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   const setPfTab = t => { setPfTabRaw(t); try { sessionStorage.setItem('bap_pf_tab', t) } catch {} }
   const V2 = IS_APP || APP_LOOK
   const part = k => !V2 || pfTab === k   // the website's old look shows every part, in order
+  // the tab's content scrolls in its own region; scrolled down, the card folds to its name row (back at the top it opens)
+  const scrollRef = useRef(null)
+  const [folded, setFolded] = useState(false)
+  const onSectionScroll = e => { const y = e.currentTarget.scrollTop; setFolded(f => (f ? y > 8 : y > 56)) }
+  useEffect(() => { setFolded(false) }, [pfTab])
   const plusRef = useRef(null)
   const [showPwForm, setShowPwForm] = useState(false)
   const [newPw, setNewPw] = useState('')
@@ -864,7 +879,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   }
 
   return (
-    <div className="prf-page">
+    <div className={`prf-page${V2 ? ' pf2-fit' : ''}${folded ? ' pf2-folded' : ''}`}>
       {/* the old site's stadium backdrop; the new look keeps the app's own background, like every screen */}
       {!isBucket && !(IS_APP || APP_LOOK) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
@@ -956,11 +971,17 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         {V2 && (
           <nav className="pf2-tabs" role="tablist" aria-label="Profile sections">
             {[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']].map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={pfTab === id} className={pfTab === id ? 'is-on' : ''} onClick={() => setPfTab(id)}>{label}</button>
+              <button key={id} role="tab" aria-selected={pfTab === id} className={pfTab === id ? 'is-on' : ''} onClick={() => { if (pfTab === id) return; setPfTab(id); sfx('tap'); haptic('light'); scrollRef.current?.scrollTo({ top: 0 }) }}>
+                {label}
+                {pfTab === id && <motion.span layoutId="pf2-tab-line" className="hub-tab-line" transition={SPRING_LAYOUT} />}
+              </button>
             ))}
           </nav>
         )}
 
+        {/* app overhaul 12-02: on a phone the tab's content is the one region that scrolls under the card and tabs
+            (profile-v2.css .pf2-scroll); scrolled down, the card folds to its name row */}
+        <ScrollWrap on={V2} ref={scrollRef} onScroll={onSectionScroll}>
         {/* App look: the Builder Pass, a strip of tiers to scroll through */}
         {V2 && part('pass') && <PassStrip />}
         {/* App look: trophy case (hardware won, best build at each position) */}
@@ -1732,10 +1753,12 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
           <button className="prf-signout-btn" onClick={handleSignOut}>Sign Out</button>
           <DeleteAccount onDeleted={() => onSignOut?.()} />
         </div>}
+        {V2 && <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />}
+        </ScrollWrap>
 
       </div>
 
-      <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />
+      {!V2 && <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />}
     </div>
   )
 }

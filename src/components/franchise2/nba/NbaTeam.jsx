@@ -12,6 +12,8 @@ import '../trades.css'
 import { Rotation, PlayerSheet } from './NbaRoster'
 import NbaStaffScreen, { NbaStaffStrip } from './NbaStaff'
 import NbaFinder, { newFinder } from './NbaFinder'
+import { usePhoneFit } from '../../app/ovh-modes/fit'
+import SubSeg from '../../app/ovh-modes/SubSeg'
 
 // THE TEAM: the rotation (the order the coach plays them in: the first five start), the cap, the two-way men,
 // a man's page (his deal, his career, move him in the rotation, waive him) and trades.
@@ -20,6 +22,9 @@ export const dealText = p => (p.tw ? 'TWO-WAY' : p.y > 0 ? `${money(p.$)} · ${p
 
 export default function NbaTeam({ F, act, owner, view, setView }) {
   const [man, setMan] = useState(null)
+  // (phone, app overhaul: the rotation and the front office are two sections; the rotation opens first)
+  const fit = usePhoneFit()
+  const [part, setPart] = useState('rot')
   if (view === 'trades') return <Trades F={F} act={act} onBack={() => setView(null)} />
   if (view === 'staff') return <NbaStaffScreen F={F} act={act} owner={owner} onBack={() => setView(null)} />
   const t = F.teams[F.team]
@@ -27,22 +32,25 @@ export default function NbaTeam({ F, act, owner, view, setView }) {
   const canTrade = F.phase === 'off' || (F.phase === 'season' && F.day <= F.ddl)
   return (
     <div className="nb-team">
+      {fit && <SubSeg className="fh-subseg" on={part} onPick={setPart} items={[['rot', 'Rotation'], ['office', 'Front office']]} />}
+      {(!fit || part === 'office') && <>
       <CapBar F={F} />
       {canTrade ? <button type="button" className="fh-row" onClick={() => { setView('trades'); sfx('tap') }}><span><small>Trades</small><b>{F.phase === 'season' ? `Deadline ${F.ddl - F.day <= 0 ? 'today' : `in ${F.ddl - F.day} days`}` : 'Open for the summer'}</b></span><i className="fh-row-go" aria-hidden="true">›</i></button>
         : <div className="fh-row nb-trade-shut"><span><small>Trades</small><b>{F.phase === 'season' || F.phase === 'post' ? `Trade deadline passed (${dateText(F, F.ddl)})` : 'Trades open after the Finals'}</b></span></div>}
       {/* (the coaching staff: NbaStaff.jsx) */}
       <NbaStaffStrip F={F} onOpen={() => { setView('staff'); sfx('tap') }} />
+      </>}
       {/* (the rotation, its edit and a man's page: NbaRoster.jsx) */}
-      <Rotation F={F} act={act} owner={owner} onMan={setMan} />
-      {tw.length > 0 && (
+      {(!fit || part === 'rot') && <Rotation F={F} act={act} owner={owner} onMan={setMan} />}
+      {(!fit || part === 'rot') && tw.length > 0 && (
         <>
           <Chyron tone="ink" size="s" title="Two-way contracts" sub={`${tw.length} OF 3`} />
           <div className="nb-rot">{tw.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag} · TWO-WAY`} onClick={() => setMan(p.i)} />)}</div>
         </>
       )}
-      <Fold title="Draft picks" right={`${picksOf(F, F.team).filter(p => p.r === 1).length} firsts`}>
+      {(!fit || part === 'office') && <Fold title="Draft picks" right={`${picksOf(F, F.team).filter(p => p.r === 1).length} firsts`}>
         <ul className="nb-picks">{picksOf(F, F.team).map(p => <li key={`${p.y}${p.r}${p.o}`}>{pickText(F, p)}{p.sw ? ` · ${swapNote(p)}` : ''}</li>)}</ul>
-      </Fold>
+      </Fold>}
       {man != null && <PlayerSheet F={F} act={act} id={man} owner={owner} onClose={() => setMan(null)} />}
     </div>
   )

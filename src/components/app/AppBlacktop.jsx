@@ -29,6 +29,9 @@ import BlacktopRecent from './BlacktopRecent'
 import './blacktop-theme.css'
 import './blacktop-lobby.css'
 import { spectrumColor } from '../../lib/gradeColors'
+import './ovh-modes.css'
+import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
+import SubSeg from './ovh-modes/SubSeg'
 // Blacktop's chat is off (owner 12-01: "remove chat from blacktop, no one uses it"); the worker still carries it
 const CHAT_ON = false
 
@@ -149,8 +152,27 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
   const pick = k => { if (k === key) return; setKey(k); sfx('tap'); try { localStorage.setItem(HUB_MODE_KEY, k) } catch {} }
   const mode = modes.find(m => m.key === key) ?? modes[0]
   const go = join[mode.key]
+  // app overhaul (owner 12-02): on a phone the hub is one screen: the game picked, JOIN held at the bottom, and the
+  // record, the games on now, the court and the house rules as sections under the ways to play
+  const FS = useFootSlot('btl-foot')
+  const [sec, setSec] = useState('record')
+  const liveN = [3, 2, 1].reduce((n, k) => n + (live?.[k]?.length ?? 0), 0)
+  const rules = (
+    <details className="btl-rules" open={FS.fit || undefined}>
+      <summary>HOUSE RULES</summary>
+      <ol>
+        <li><span>Real players only. A 1v1 starts when both spots are taken, a 2v2 when all four are, King of the Hill when the third man is in. PRACTICE is your own run against CPUs: pick the game, your player and the level.</span></li>
+        <li><span>In a 1v1 you take your spot as a guard or a big; a 2v2 squad is a guard and a big. The spot you take is the build you make. In King of the Hill you pick your player and play him at his own ratings.</span></li>
+        <li><span>1v1 and 2v2: 3:00 to build. Leave or go quiet and the blacktop builds for you, with the ratings off.</span></li>
+        <li><span>King of the Hill: two play, one sits. Score and you stay on; get a stop and the crown is yours. Leaving counts as a loss.</span></li>
+        <li><span>First to <b>11</b>, 1s and 2s, win by 2. Make it, take it.</span></li>
+        <li><span>Chat is filtered, and anyone can be reported.</span></li>
+      </ol>
+    </details>
+  )
   return (
-    <div className="ag-screen ag-screen--bucket bt-hub btl btl-hub">
+    <FootSlot.Provider value={FS.el}>
+    <div className={`ag-screen ag-screen--bucket bt-hub btl btl-hub${FS.cls}`}>
       <header className="btl-stage">
         <div className="btl-stage-floor" aria-hidden="true"><img src={court.src} alt="" draggable={false} /></div>
         <div className="btl-stage-in">
@@ -188,31 +210,31 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
             })}
           </div>
           <div className="btl-acts">
-            {go && <button className="ag-btn btl-btn btl-go" onClick={() => { sfx('tap'); go() }}>{`JOIN ${mode.tag} LOBBY`} <IconArrow size={18} /></button>}
+            {go && <Foot><button className="ag-btn btl-btn btl-go" onClick={() => { sfx('tap'); go() }}>{`JOIN ${mode.tag} LOBBY`} <IconArrow size={18} /></button></Foot>}
 
             {onPractice && <button className="ag-btn btl-btn btl-btn--line" onClick={() => { sfx('tap'); onPractice() }}>PRACTICE</button>}
             {mode.key === '1v1' && <OneOnOneOptions onPickup={go ? undefined : onPickup} onFriend={onFriend} onJoinCode={onJoinCode} />}
           </div>
-          <div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div>
-          <BlacktopRecent />
+          {FS.fit && <SubSeg className="btl-subseg" on={sec} onPick={setSec} items={[['record', 'RECORD'], ['live', 'LIVE', onWatch && liveN ? liveN : null], ['court', 'COURT'], ['rules', 'RULES']]} />}
+          {!FS.fit && <><div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div>
+          <BlacktopRecent /></>}
+          {FS.fit && <div className="btl-fit-sec">
+            {sec === 'record' && <><div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div><BlacktopRecent /></>}
+            {sec === 'live' && <LiveGames live={live} onWatch={onWatch} />}
+            {sec === 'live' && !(onWatch && liveN) && <p className="btl-empty-note">No games on right now. Join a lobby and be the first.</p>}
+            {sec === 'court' && <CourtPicker />}
+            {sec === 'rules' && rules}
+          </div>}
         </div>
-        <div className="btl-hub-side">
+        {!FS.fit && <div className="btl-hub-side">
           <LiveGames live={live} onWatch={onWatch} />
           <CourtPicker />
-          <details className="btl-rules">
-            <summary>HOUSE RULES</summary>
-            <ol>
-              <li><span>Real players only. A 1v1 starts when both spots are taken, a 2v2 when all four are, King of the Hill when the third man is in. PRACTICE is your own run against CPUs: pick the game, your player and the level.</span></li>
-              <li><span>In a 1v1 you take your spot as a guard or a big; a 2v2 squad is a guard and a big. The spot you take is the build you make. In King of the Hill you pick your player and play him at his own ratings.</span></li>
-              <li><span>1v1 and 2v2: 3:00 to build. Leave or go quiet and the blacktop builds for you, with the ratings off.</span></li>
-              <li><span>King of the Hill: two play, one sits. Score and you stay on; get a stop and the crown is yours. Leaving counts as a loss.</span></li>
-              <li><span>First to <b>11</b>, 1s and 2s, win by 2. Make it, take it.</span></li>
-              <li><span>Chat is filtered, and anyone can be reported.</span></li>
-            </ol>
-          </details>
-        </div>
+          {rules}
+        </div>}
       </div>
+      {FS.slot}
     </div>
+    </FootSlot.Provider>
   )
 }
 

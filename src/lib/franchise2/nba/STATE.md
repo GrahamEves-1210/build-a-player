@@ -16,7 +16,8 @@ localStorage), keep it small (a league ~1 MB unpacked at most, ~450 men). Everyt
 | `nba/league.js` | core | teams, conferences, divisions, real rosters to men, `teamOvr`, `rotationOf` default, `FIRST_YEAR` |
 | `nba/schedule.js` | core | the 82-game schedule, days, back-to-backs, All-Star break, deadline day |
 | `nba/season.js` | core | `playDay`, standings, tiebreaks, play-in, playoffs (best of 7, 2-2-1-1-1), phases |
-| `nba/draft.js` | core | the class, scouting, lottery (2019 odds), two rounds, `F.picks` |
+| `nba/draft.js` | core | the class, scouting, lottery (2019 odds; slotOdds the exact table, lotteryLines the jumps), two rounds, `F.picks` |
+| `nba/scouting.js` | core | a prospect's scouting report: plays like (a real man), strengths, floor and ceiling, by how far he's scouted |
 | `nba/moments.js` | core | clutch possessions inside the sim's game (uses C's game seam below) |
 | `nba/index.js` | core | `createNbaFranchise`, saves (own keys), upgrades, `NBA` re-exports |
 | `nba/cap.js` `nba/contracts.js` `nba/market.js` `nba/trades.js` | B | cap, tax, aprons, Bird rights, exceptions, max/min, rookie scale, options, FA + RFA, cuts/waivers, trades |
@@ -81,6 +82,9 @@ Fields the 2026-11 fix round added to F (all optional: an older save loads with 
                                     //   the draft order (draft.js runLottery): sys '321' from the 2027 draft (16 teams,
                                     //   37 balls, all 16 drawn, rel = "draft relegated", no lower than 12); '2019' before
                                     //   (14 teams, balls 1000 = combinations, drawn 4)
+  genH: [{ y, i, n }],              // the league's generational prospects, by draft year (draft.js makeClass: about one
+                                    //   class in five; the scouts' "best prospect since" line, draft.js genLine). The class's
+                                    //   man carries gen: 1 (dropped when he signs); scouting.js scoutReport writes his report
   lotH: { [short]: [[draftYear, slot]] }, // each team's own pick's slot, the last three drafts (the 3-2-1's repeat rules)
   as: { E: { st, res }, W, g?: { E, W, mvp, s } } | null, // the All-Star teams (5 starters, 7 reserves) and the game
   asDone: 0..3,                     // All-Star progress: 1 starters named, 2 reserves named, 3 the game played
