@@ -219,3 +219,31 @@ html.app-art .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color:
   .sq-stepper > li.is-on > i { background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); }
   .sq.ovh-fit .sq-tile-add { min-height: 74px; }
 }
+
+/* ── Blacktop hub (phone): the court up top, the ways to play, JOIN held at the bottom, the rest as sections ── */
+@media (max-width: 760px) {
+  .btl-hub.ovh-fit > .btl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; gap: 10px; }
+  .btl-hub.ovh-fit > .btl-body > * { flex-shrink: 0; }
+  .btl-hub.ovh-fit .btl-stage-in { min-height: 0; padding-bottom: 10px; }
+  .btl-hub.ovh-fit .btl-title { font-size: clamp(52px, 15vw, 72px); }
+  .btl-hub.ovh-fit .btl-stage-foot { padding-top: 8px; }
+  .btl-hub.ovh-fit .btl-hub-body { padding-top: 10px; }
+  .btl-hub.ovh-fit > .ovh-foot { padding: 10px 14px 0; border-top: 1px solid var(--bt-line-hi, rgba(255,255,255,.14)); background: var(--bt-ink); }
+  .btl-hub.ovh-fit > .ovh-foot .btl-go { margin: 0; width: 100%; }
+  .btl-subseg.ovh-subseg { order: 5; margin-top: 2px; border-bottom-color: var(--bt-line, rgba(255,255,255,.1)); }
+  .btl-subseg.ovh-subseg > button { font-family: var(--bt-cap, var(--bap-label)); color: var(--bt-faint, rgba(255,255,255,.5)); }
+  .btl-subseg.ovh-subseg > button.is-on { color: var(--bt-text, #fff); }
+  .btl-subseg.ovh-subseg > button::after { background: var(--bt-accent, #f97316); }
+  .btl-hub.ovh-fit .btl-hub-main > :is(.btl-record, .btl-recent, .btl-liveboard, .btl-courts, .btl-rules, .btl-empty-note) { order: 6; }
+  .btl-empty-note { margin: 18px 4px; text-align: center; font-family: var(--bt-body, var(--bap-body)); font-size: 14px; font-weight: 500; color: var(--bt-muted, rgba(255,255,255,.6)); }
+  /* the other ways in, two to a row: PRACTICE and PLAY A FRIEND, the friend's code under them */
+  .btl-hub.ovh-fit .btl-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .btl-hub.ovh-fit .btl-acts > :is(.btl-1v1opts, div) { display: contents; }
+  .btl-hub.ovh-fit .btl-acts .btl-code, .btl-hub.ovh-fit .btl-acts .btl-error { grid-column: 1 / -1; }
+  .btl-hub.ovh-fit .btl-acts .btl-btn { margin: 0; min-height: 48px; }
+}
+@media (max-width: 760px) {
+  .btl-hub.ovh-fit .btl-hub-main > * { flex-shrink: 0; }
+  .btl-fit-sec { order: 6; display: flex; flex-direction: column; gap: 12px; }
+  .btl-fit-sec > * { order: 0 !important; }
+}
