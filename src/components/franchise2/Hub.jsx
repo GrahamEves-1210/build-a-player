@@ -34,6 +34,9 @@ import { faceFor } from './dparts'
 import { coachPhoto } from './coachFace'
 import { memoF, peekF, idleRun, standingsOf, recordsOf, useLeagueWarm, warmKey, useStaged } from './perf'
 import './season.css'
+import '../app/ovh-modes.css'
+import { Foot, FootSlot, useFootSlot } from '../app/ovh-modes/Foot'
+import SubSeg from '../app/ovh-modes/SubSeg'
 
 const TrophyScene = lazy(() => import('./TrophyScene'))
 export const GAMES_MODES = [['advanced', 'ADVANCED'], ['simple', 'SIMPLE'], ['off', 'NONE']]
@@ -77,6 +80,9 @@ export default function Hub({ F, act, owner, onHome, onSlots, onDelete, onBuild 
   const [teamGo, setTeamGo] = useState(null)   // (the Team tab opens on: 'trades' the offer note, 'finder' the trade finder, 'market' the free agents)
   const [paused, setPaused] = useState(null)   // (a sim run that stopped for a trade call: trades.js callCheck)
   const scroll = useRef(null)
+  // app overhaul (owner 12-02): on a phone the week's button is held at the bottom (ovh-modes/Foot.jsx) while the
+  // hub scrolls under the sticky tabs, and the Season tab's extras are sections under the game
+  const FS = useFootSlot('fh-foot')
   const t = TEAM[F.team]
   const r = recordsOf(F)[F.team]
   const off = F.phase === 'off'
@@ -124,7 +130,8 @@ export default function Hub({ F, act, owner, onHome, onSlots, onDelete, onBuild 
   }, [F, live, F.phase, F.wk, F.lt?.ph]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="ag-screen f2 fk fk-root fh" style={fkVars(F.team)}>
+    <FootSlot.Provider value={FS.el}>
+    <div className={`ag-screen f2 fk fk-root fh${FS.fit ? ' fh-fit' : ''}`} style={fkVars(F.team)}>
       {live && <Gameday F={F} act={act} start={live} onDone={after} owner={owner} />}
       {trophy && <Suspense fallback={null}><TrophyScene team={{ name: t.name, color: t.color, color2: t.color2, short: t.short }} title={`${sbName(F)} CHAMPIONS`} line={`${F.year} · ${recText(r)}`} onDone={() => setTrophy(false)} /></Suspense>}
       {board && <DraftBoard F={F} act={act} onClose={() => setBoard(false)} />}
@@ -153,25 +160,65 @@ export default function Hub({ F, act, owner, onHome, onSlots, onDelete, onBuild 
           {tab === 'season' && off && jobOpen(F) && <JobCall F={F} TEAM={TEAM} take={s => act(X => { takeJob(X, s) })} rec={s => recText(recordsOf(F)[s])} ovr={s => strength(F, s).ovr} />}
           {tab === 'season' && !(off && jobOpen(F)) && (off
             ? <Offseason F={F} act={act} owner={owner} onBuild={onBuild} foot={F.stage !== 'draft' ? <><ScoutRow F={F} onBoard={() => { setBoard(true); sfx('tap') }} />{front}</> : null} />
-            : <Season F={F} act={act} owner={owner} r={r} play={play} simToEnd={simToEnd} onBoard={() => { setBoard(true); sfx('tap') }} onTrophy={() => setTrophy(true)} front={front} />)}
+            : <Season F={F} act={act} owner={owner} r={r} play={play} simToEnd={simToEnd} onBoard={() => { setBoard(true); sfx('tap') }} onTrophy={() => setTrophy(true)} front={front} fit={FS.fit} />)}
           {tab === 'team' && <TeamTab F={F} act={act} owner={owner} go={teamGo} onGo={() => setTeamGo(null)} onSeason={() => toTab('season')} />}
           {tab === 'league' && <LeagueTab F={F} owner={owner} act={act} />}
           {tab === 'history' && <HistoryTab F={F} owner={owner} act={act} onSlots={onSlots} onDelete={onDelete} />}
           {tab === 'settings' && <FrSettings rules={rulesOf(F)} nick={TEAM[F.team].nick} onRules={r => act(X => { setRules(X, r) })} note={<CapOffNote F={F} />} />}
         </div>
       </div>
+      {tab === 'season' && FS.slot}
     </div>
+    </FootSlot.Provider>
   )
 }
 
 // ── SEASON ───────────────────────────────────────────────────────────────────
 // The next thing to do first and biggest; on a wide screen the league around it on the right.
-function Season({ F, act, owner, r, play, simToEnd, onBoard, onTrophy, front }) {
+function Season({ F, act, owner, r, play, simToEnd, onBoard, onTrophy, front, fit = false }) {
   const ph = F.phase
   const reg = ph === 'season' || ph === 'post'
   const side = useStaged(2, 1) > 1
   // (LIGHT: the stretch to play, or the one just played; its recap has the division in it)
   const light = F.pace === 'light', recap = light && F.lt?.ph === 'recap'
+  const [sec, setSec] = useState('glance')
+  // (phone: the game and its button first; the rest of the week in sections under it, one at a time)
+  if (fit) {
+    const secs = [
+      reg && ['glance', 'Matchup'],
+      reg && F.log.length > 0 && ['last', 'Last week'],
+      reg && !recap && ['div', 'Division'],
+      reg && ['sched', 'Schedule'],
+      (ph === 'playoffs' || ph === 'done') && ['bracket', 'Bracket'],
+      ['office', 'Office'],
+    ].filter(Boolean)
+    const on = secs.some(x => x[0] === sec) ? sec : secs[0][0]
+    return (
+      <div className="fh-grid fh-grid--fit">
+        <div className="fh-main">
+          {ph === 'season' && F.ev && <EventCard key={`${F.year}-${F.wk}-${F.ev.id}`} F={F} act={act} owner={owner} />}
+          {ph === 'season' && !F.ev && !light && <ThisWeek F={F} owner={owner} play={play} simToEnd={simToEnd} />}
+          {ph === 'season' && !F.ev && light && F.lt?.ph === 'card' && stretchOk(F) && <StretchCard F={F} play={play} simToEnd={simToEnd} />}
+          {reg && !F.ev && recap && <StretchRecap key={`${F.year}-${F.lt.k}`} F={F} act={act} owner={owner} />}
+          {ph === 'post' && !recap && <SeasonOver F={F} act={act} r={r} />}
+          {ph === 'playoffs' && <PlayoffCard F={F} act={act} play={play} owner={owner} />}
+          {ph === 'done' && <Champions F={F} act={act} onTrophy={onTrophy} />}
+          {ph === 'done' && light && <RoundResult F={F} owner={owner} />}
+          <SubSeg className="fh-subseg" on={on} onPick={setSec} items={secs} />
+          {on === 'glance' && <>{reg && <Glance F={F} r={r} />}{ph === 'season' && !F.ev && !light && <MatchupMore F={F} owner={owner} />}</>}
+          {on === 'last' && <LastWeek F={F} owner={owner} />}
+          {on === 'div' && <Ladder F={F} />}
+          {on === 'sched' && <Strip F={F} />}
+          {on === 'bracket' && <PoBracket F={F} />}
+          {on === 'office' && <>
+            <ScoutRow F={F} onBoard={onBoard} />
+            {front}
+            {!light && <GamesSwitch F={F} act={act} />}
+          </>}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="fh-grid">
       <div className="fh-main">
@@ -266,7 +313,7 @@ function ThisWeek({ F, play, simToEnd }) {
       <section className="fh-next">
         <div className="fh-next-h"><b>Week {F.wk + 1}</b><span>Bye week</span></div>
         <p className="fh-next-note">No game this week. Back on the field in Week {F.wk + 2}.</p>
-        <div className="fh-go"><Go onClick={play}>On to Week {F.wk + 2}</Go>{sim}</div>
+        <Foot><div className="fh-go"><Go onClick={play}>On to Week {F.wk + 2}</Go>{sim}</div></Foot>
       </section>
     )
   }
@@ -280,10 +327,10 @@ function ThisWeek({ F, play, simToEnd }) {
       <div className="fh-next-h"><b>Week {F.wk + 1}</b><span>{kind} · {wk.home ? 'Home' : 'Away'}</span></div>
       <Matchup a={a} h={h} R={R} subA={placeOf(a)} subH={placeOf(h)} me={F.team} />
       <p className="fh-line">{favText(lineOf(F, a, h))}</p>
-      <div className="fh-go">
+      <Foot><div className="fh-go">
         <Go onClick={play}>Play Week {F.wk + 1}</Go>
         {sim}
-      </div>
+      </div></Foot>
     </section>
   )
 }
@@ -446,9 +493,9 @@ function SeasonOver({ F, act, r }) {
         {seed ? <Stamp kind="w" big delay={300}>{seed === 1 ? 'BYE' : 'IN'}</Stamp> : <Stamp kind="l" big delay={300}>OUT</Stamp>}
       </div>
       <p className="fh-next-note">{seed ? `${c} ${ORD(seed)} seed${won ? ` · ${DIV_OF[F.team]} champions` : ''}${seed === 1 ? ' · first-round bye' : ''}` : 'Out of the playoffs'}</p>
-      <div className="fh-go">
+      <Foot><div className="fh-go">
         <Go onClick={() => { const inIt = act(X => intoPlayoffs(X)); if (!inIt) act(X => simPlayoffs(X)); sfx('whistle') }}>{seed ? 'On to the playoffs' : 'Finish the season'}</Go>
-      </div>
+      </div></Foot>
     </section>
   )
 }
@@ -473,11 +520,11 @@ function PlayoffCard({ F, act, play, owner }) {
             <p className="fh-line">{favText(l)}</p>
           </>
         )}
-        <div className="fh-go">
+        <Foot><div className="fh-go">
           {alive && g && <Go onClick={play}>{verb} the {sb ? 'Super Bowl' : po.rd === 2 ? `${CONF_OF[F.team]} Championship` : `${ROUNDS[po.rd].toLowerCase()} round`}</Go>}
           {alive && bye && <Go onClick={play}>Sim the wild card round</Go>}
           {!alive && <Go onClick={() => { act(X => simPlayoffs(X)); sfx('flip') }}>Sim the rest of the playoffs</Go>}
-        </div>
+        </div></Foot>
       </section>
       {alive && g && <Fold title="Players to watch" open={wide()}><KeyPlayers F={F} owner={owner} teams={[g.a, g.h]} /></Fold>}
     </>
@@ -536,10 +583,10 @@ function Champions({ F, act, onTrophy }) {
         <TeamSlab s={c} size="l" rec={recordsOf(F)[c]} />
         <Stamp kind="gold" big delay={250}>CHAMPIONS</Stamp>
       </div>
-      <div className="fh-go">
+      <Foot><div className="fh-go">
         <Go onClick={() => { act(X => closeSeason(X)); sfx('award') }}>On to the offseason</Go>
         {mine && <Go ghost onClick={onTrophy}>See the trophy</Go>}
-      </div>
+      </div></Foot>
     </section>
   )
 }

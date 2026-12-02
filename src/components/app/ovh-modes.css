@@ -132,3 +132,21 @@
   .cr-intro.ovh-fit .ovh-foot .cr-slot-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; margin: 0; }
   .cr-intro.ovh-fit .ovh-foot .cr-slot-acts .ag-btn { min-height: 52px; margin: 0; }
 }
+
+/* ── Franchise hub (phone): the week's button held at the bottom, the Season tab's extras as sections ── */
+@media (max-width: 760px) {
+  .fh.fh-fit > .ovh-foot.fh-foot { flex: 0 0 auto; padding: 10px var(--fk-gut, 16px) calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 0; background: var(--fk-ag-rule, rgba(196,201,208,.24)) left top / 100% 1px no-repeat, var(--fk-ink); }
+  .fh.fh-fit > .ovh-foot.fh-foot .fh-go { margin: 0; }
+  .fh-grid--fit { display: block; }
+  .fh-grid--fit > .fh-main { display: flex; flex-direction: column; gap: 12px; }
+  .fh-subseg.ovh-subseg { margin-top: 2px; border-bottom-color: rgba(196,201,208,.24); }
+  .fh-subseg.ovh-subseg > button { font-family: var(--fk-cap, var(--bap-label)); font-size: 15px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--fk-dim, rgba(255,255,255,.6)); }
+  .fh-subseg.ovh-subseg > button.is-on { color: var(--fk-text, #fff); }
+  .fh-subseg.ovh-subseg > button::after { background: var(--tc, var(--fk-accent, #62E29F)); }
+}
+@media (max-width: 760px) {
+  .fh-subseg.ovh-subseg { overflow-x: auto; scrollbar-width: none; gap: 0; }
+  .fh-subseg.ovh-subseg::-webkit-scrollbar { display: none; }
+  .fh-subseg.ovh-subseg > button { flex: 1 0 auto; padding: 0 10px; overflow: visible; }
+  .fh-subseg.ovh-subseg > button::after { left: 8px; right: 8px; }
+}
