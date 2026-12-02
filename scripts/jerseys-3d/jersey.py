@@ -79,8 +79,7 @@ if TANK_FLAT: TANK_FOLDS = []
 # (cloth: soft give falling from under each armhole, and a few slack folds rising off the hem; no creases at the waist)
 # (each fold tapers out along its length, so none ends in a dimple: the armholes' fade by the waist, the hem's rise
 # off the hem and fade on the way up)
-TANK_HEM_FOLDS = [('M64 196L68 150', 0.35, 5.5), ('M84 196L86 152', -0.25, 5), ('M108 196L106 150', 0.3, 5.5),
-                  ('M132 196L128 152', -0.25, 5), ('M150 192L144 156', 0.3, 5)]
+TANK_HEM_FOLDS = [('M64 196L68 164', 0.15, 5.5), ('M108 196L106 164', 0.12, 5.5), ('M150 192L144 166', 0.12, 5)]   # (owner 12-02: fewer, fainter)
 TANK_ARM_FOLDS = [('M44 82Q52 100 58 130', 0.55, 5.5), ('M156 82Q148 100 142 130', 0.55, 5.5),
                   ('M52 80Q60 96 66 124', -0.35, 5), ('M148 80Q140 96 134 124', -0.35, 5)]
 if TANK_SOFT: TANK_FOLDS = []
@@ -92,10 +91,10 @@ TANK_NECK, TANK_ARM = 3.0, 3.0
 # across the waist above the hem, a crease across each sleeve. (path, height, width): + a ridge, - a valley
 RIPPLE = float(os.environ.get('J3D_RIPPLE', 1.0))
 _body_rip = lambda L, R, top, waist: [
-    (f'M{L + 3} {top}Q{L + 18} {top + 26} {100 - 18} {top + 62}', 0.75, 5.0), (f'M{R - 3} {top}Q{R - 18} {top + 26} {100 + 18} {top + 62}', 0.75, 5.0),
+    (f'M{L + 3} {top}Q{L + 18} {top + 22} {100 - 22} {top + 46}', 0.6, 5.0), (f'M{R - 3} {top}Q{R - 18} {top + 22} {100 + 22} {top + 46}', 0.6, 5.0),
     (f'M{L + 4} {top + 16}Q{L + 16} {top + 36} {L + 26} {top + 70}', -0.55, 4.5), (f'M{R - 4} {top + 16}Q{R - 16} {top + 36} {R - 26} {top + 70}', -0.55, 4.5),
     (f'M{L + 14} {top - 22}Q100 {top - 10} {R - 14} {top - 22}', 0.35, 7.0),
-    (f'M{L + 6} {waist}Q100 {waist - 7} {R - 6} {waist + 1}', 0.5, 5.0), (f'M{L + 10} {waist + 10}Q100 {waist + 5} {R - 10} {waist + 11}', -0.4, 4.0)]
+    (f'M{L + 6} {waist}Q100 {waist - 7} {R - 6} {waist + 1}', 0.18, 5.0), (f'M{L + 10} {waist + 10}Q100 {waist + 5} {R - 10} {waist + 11}', -0.14, 4.0)]   # (owner 12-02: fewer lower-body wrinkles)
 RIPPLES = {
     'tee': _body_rip(50, 150, 96, 158) + [('M8 88Q22 86 38 96', -0.5, 3.6), ('M192 88Q178 86 162 96', -0.5, 3.6)],
     'soc': _body_rip(48, 152, 80, 158) + [('M14 70Q26 70 40 78', -0.45, 3.2), ('M186 70Q174 70 160 78', -0.45, 3.2)],
