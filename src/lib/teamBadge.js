@@ -305,6 +305,8 @@ export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
 // place: the team's city, school or club town (lib/appArt.js, from data/jersey-index.json), on a ribbon where the
 // badge is drawn over 60px; 41-60px the badge without it, 40px or under the small drawing
 export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
+  // (owner 12-02: the flat premium direction on football's badges, to judge in the game before it goes everywhere)
+  if (league === 'nfl' && !chip) return flatBadgeSvg({ league, team, colors, size, place })
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
