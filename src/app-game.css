@@ -7415,7 +7415,7 @@ html.app-art .fk-slab-txt > small:first-child { display: none; }
 /* Franchise lower-thirds: the jersey's own tile, square, where the face cut against the team's colour was; the faint
    number behind him is on the jersey already. (:not(#_) twice: over lib/appArt.js's own rules for photo frames) */
 /* Career's game card: the team's own tag already says its abbreviation */
-html.app-art .sm-now-side:first-child > img[data-art] + b { display: none; }
+/* (both sides name their city now: owner 12-01) */
 /* Franchise team slabs: the slab already names the team in its colours; no chip on top of it */
 html.app-art:not(#_) .fk-slab > .fk-slab-logo[data-art] { display: none; }
 /* Home's pool cards: the jerseys stand side by side, whole, rather than overlapping cards cut off by the card's foot */
@@ -8975,3 +8975,6 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
 .sm-now-match > .sm-now-side:last-child { justify-self: end; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 6px; }
 .sm-now-match > .sm-now-side:last-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .sm-now-score { justify-self: center; white-space: nowrap; }
+
+.sm-now-match > .sm-now-side:first-child { min-width: 0; max-width: 100%; }
+.sm-now-match > .sm-now-side:first-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

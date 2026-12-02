@@ -68,7 +68,7 @@ export function NowCard({ game, pos, sport, team, logoFor, idx, total }) {
         <span className={`sm-now-badge${game.won ? ' is-w' : ' is-l'}`}>{game.won ? 'W' : 'L'}</span>
       </div>
       <div className="sm-now-match">
-        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{team?.short}</b></span>
+        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{nick(team?.short)}</b></span>
         <span className="sm-now-score"><b>{game.mySc}</b><i>–</i><b>{game.oppSc}</b></span>
         <span className="sm-now-side"><img src={logoFor(game.opponent)} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /><b>{opp}</b></span>
       </div>
