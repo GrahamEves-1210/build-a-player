@@ -471,7 +471,8 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   const numLine = kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
   // (the city over the number, large only: the number steps down a little under it)
   // (part: 'city' the wordmark alone, 'num' the number alone, else both)
-  const num = (small, cls = '', part) => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small || part === 'num' ? '' : (() => { const C = CHEST3[cut]; return C && kit.place ? (() => { const P = chestPlace(kit.place), L = P.length, sq = L > 11 ? Math.max(0.62, 11 / L) : 1, tk = cut === 'tee' ? 1.25 : 1.05, lowC = cut === 'tee' && (Math.max(lum(kit.num), lum(kit.body)) + 0.05) / (Math.min(lum(kit.num), lum(kit.body)) + 0.05) < 4.5; return word('mono', P, C[0], C[1] + (cut === 'tee' ? 1 : 0), C[2] * tk, cut === 'tee' ? 112 : C[3] * 0.9, { fill: kit.num, line: kit.pat || kit.face === 'soc' || lowC ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : null, lw: kit.face === 'soc' ? 6 : 3, track: 5, stretch: sq, id: u + (cls || 'c') + 'w' }) })() : '' })()) + (!n || part === 'city' ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
+  const num = (small, cls = '', part) => n || (!small && wl) ? `<g${cls ? ` class="${cls}"` : ''}>` + (small || part === 'num' ? '' : (() => { const C = CHEST3[cut]; return C && kit.place ? (() => { const P = chestPlace(kit.place), L = P.length, sq = L > 11 ? Math.max(0.62, 11 / L) : 1, tk = cut === 'tee' ? 1.25 : 1.05, lowC = cut === 'tee' && (Math.max(lum(kit.num), lum(kit.body)) + 0.05) / (Math.min(lum(kit.num), lum(kit.body)) + 0.05) < 4.5; if (cut === 'soc') return word('mono', P, C[0], C[1] + 1, C[2] * 1.45, 92, { fill: kit.num, line: lum(kit.num) > 0.3 || (lum(kit.body) > 0.45 && lum(kit.num) > 0.05) ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, stretch: L > 9 ? Math.max(0.7, 9.5 / L) : 1.05, id: u + (cls || 'c') + 'w' });   /* (soccer like the tanks, owner 12-02: bigger, a solid black or white outline, wider, less condensed) */
+      return word('mono', P, C[0], C[1] + (cut === 'tee' ? 1 : 0), C[2] * tk, cut === 'tee' ? 112 : C[3] * 0.9, { fill: kit.num, line: kit.pat || kit.face === 'soc' || lowC ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : null, lw: kit.face === 'soc' ? 6 : 3, track: 5, stretch: sq, id: u + (cls || 'c') + 'w' }) })() : '' })()) + (!n || part === 'city' ? '' : word(kit.face ?? 'num', n, nx, ny + (small ? 10 : 1 + wl), small ? nh * 1.5 : nh * (wl ? 0.98 : 1.06), small ? nw * 1.24 : nw * 1.04,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
       lw: kit.face === 'soc' ? 7 : small || kit.pat ? 5 : 3.6,   /* (soccer: a thick outline so it reads on any shirt, owner 12-01) */ line2: null, lw2: 0, track: kit.face === 'soc' ? 1.5 : 1.5, shadow: small ? 0.12 : 0.12, id: u + (small ? 'ns' : 'nl') }))   /* (one clean outline, no second ring: owner 12-02) */ + '</g>' : ''
   const out = [
@@ -489,9 +490,9 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   if (mode !== 'S') out.push(stitching(kit, S, u))
   // (a football jersey's number sits over the render's shade, in its true colours: owner 12-01, "make number immune
   // to the shadow on fb jerseys"; the city stays in the cloth)
-  const numUp = cut === 'tee'
+  const numUp = cut === 'tee' || cut === 'soc'   // (soccer's city and number over the shade too, owner 12-02)
   const nums = (up) => mode === 'both' ? num(false, u + 'L', up) + num(true, u + 'S', up) : num(mode === 'S', '', up)
-  out.push(numUp ? nums('city') : nums(), '</g>')
+  out.push(cut === 'soc' ? '' : numUp ? nums('city') : nums(), '</g>')
   // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one;
   // drawn before the neck so the collar covers it there (no line through the collar)
   out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
@@ -515,7 +516,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
     `<path d="${round ? S.collarRound3 ?? S.collarRound : S.collar3 ?? S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/></g>`)
   // the light: the render's shade and sheen over everything sewn on (a football number over the shade, under the sheen)
   out.push(useLayer(key, 's'))
-  if (numUp) out.push(`<g clip-path="url(#${u}b)">`, nums('num'), '</g>')
+  if (numUp) out.push(`<g clip-path="url(#${u}b)">`, cut === 'soc' ? nums() : nums('num'), '</g>')
   out.push(useLayer(key, 'l'))
   return out.join('')
 }
@@ -578,7 +579,7 @@ function tank3d(kit, number, u, mode) {
   // (a long city keeps its height, set condensed: San Antonio was hard to read small, owner 12-02)
   // (owner 12-02: hard to read: a solid outline in black or white against the letters, wider room, less condensed,
   // and printed over the cloth's shade like the number, not under it)
-  const city = place ? archWord('mono', place, 100, wy + (place.length <= 4 ? 1 : 4), place.length <= 4 ? 25 : 17.5, 92, 0, { fill: kit.num, line: lum(kit.num) > 0.3 ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, sx: place.length > 9 ? Math.max(0.7, 9.5 / place.length) : 1.05 }) : ''
+  const city = place ? archWord('mono', place, 100, wy + (place.length <= 4 ? 1 : 4), place.length <= 4 ? 25 : 17.5, 92, 0, { fill: kit.num, line: lum(kit.num) > 0.3 || (lum(kit.body) > 0.45 && lum(kit.num) > 0.05) ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, sx: place.length > 9 ? Math.max(0.7, 9.5 / place.length) : 1.05 }) : ''
   const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
   // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
   const big = numW(round ? 58 : 54, round ? 104 : 108, 100, 6, 'nb')
