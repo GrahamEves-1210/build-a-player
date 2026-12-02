@@ -257,8 +257,9 @@ const TEE = {
   // back of the collar one even arc from neck point to neck point, its ends at the front band's outer corners on the
   // shoulder line, so the front band's top is cut along the same arc and runs on into the back band with no step.
   // The front band reaches up to it (collar3). scripts/jerseys-3d/jersey.py builds the same back and bands.
-  back3: 'M72 22C78 17.5 88 12.5 100 12.5C112 12.5 122 17.5 128 22L108 39Q100 50 92 39Z',
-  backTop3: 'M72 22C78 17.5 88 12.5 100 12.5C112 12.5 122 17.5 128 22',
+  // (owner 12-02: the back of the neck sat too high: its arc lowered 4.5)
+  back3: 'M72 22C78 19.5 88 17 100 17C112 17 122 19.5 128 22L108 39Q100 50 92 39Z',
+  backTop3: 'M72 22C78 19.5 88 17 100 17C112 17 122 19.5 128 22',
   collar3: 'M73.5 18.3L92.8 40Q100 51 107.2 40L126.5 18.3',
   // (the back band between v9's 6.5 and v10's 4.8: the collar reduced, not flat, owner 12-01)
   backW: 5.6,
@@ -515,9 +516,11 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
       : `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`),
     `<path d="${round ? S.collarRound3 ?? S.collarRound : S.collar3 ?? S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/></g>`)
   // the light: the render's shade and sheen over everything sewn on (a football number over the shade, under the sheen)
-  out.push(useLayer(key, 's'))
+  // (the render's layers kept to the jersey and its back: the render's own back of the neck stood above the lowered
+  // one, owner 12-02)
+  out.push(`<g clip-path="url(#${u}nk)">`, useLayer(key, 's'), '</g>')
   if (numUp) out.push(`<g clip-path="url(#${u}b)">`, cut === 'soc' ? nums() : nums('num'), '</g>')
-  out.push(useLayer(key, 'l'))
+  out.push(`<g clip-path="url(#${u}nk)">`, useLayer(key, 'l'), '</g>')
   return out.join('')
 }
 
