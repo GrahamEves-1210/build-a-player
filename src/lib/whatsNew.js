@@ -12,7 +12,7 @@ const DEC_2 = {
       name: 'Team Badges and Jerseys',
       image: { src: '/patch/badges-jerseys.webp', alt: 'Salary Cap\'s QB board: every player in his team\'s jersey with the team\'s Build-A-Player badge', w: 240, h: 397 },
       items: [
-        'We\'ve decided to move away from team logos and player headshots. Every team now has its own Build-A-Player badge, and every player is shown in his team\'s jersey',
+        'We\'ve decided to move away from team logos and player headshots. Every team now has its own Build-A-Player badge, and every player is shown in his team\'s jersey. The logos will likely not be coming back',
         'New 3D jerseys for football and basketball, with flat ones available in Settings',
         'We\'re continuing to improve the new designs, so expect more updates to the badges and jerseys',
       ],
