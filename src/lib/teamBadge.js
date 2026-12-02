@@ -290,6 +290,7 @@ const prep = (league, team, colors) => {
 }
 // the badge's drawing on its own (100 × 100 units), for a picture that sets it in a corner (lib/jerseyArt.js)
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
+  if (league === 'nfl') return flatBadgeSvg({ league, team, colors }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')   // (the flat direction here too: the jersey cards' corner badge)
   const [kind, look, t] = prep(league, team, colors)
   return badge(kind, look, t, 'c' + (++seq).toString(36) + '_', small)
 }
