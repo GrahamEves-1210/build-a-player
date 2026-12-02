@@ -5,7 +5,7 @@ import { seeded } from '../../lib/rng'
 import { playoffWeather } from '../../utils/simulation'
 import { createPortal } from 'react-dom'
 import {
-  POS_LABEL, POS_NAME, POS_ATTR, OFFENSE_POS, pastCareers, saveCareer, clearCareer, stockOf, answerInterview, setupInterviews, runDraft,
+  POS_LABEL, POS_NAME, POS_ATTR, OFFENSE_POS, pastCareers, syncPastCareers, saveCareer, clearCareer, stockOf, answerInterview, setupInterviews, runDraft,
   startSeason, resumeSeason, advanceWeek, chooseMoment, resolveInjury, hotHand, canHotHand, hotHandOn, hotGames, finishRegular, playoffRound, bookSeason, recordCombine, skipCombine, spendDev, demandTrade, TRADE_ODDS, nextSeason,
   OFF_STEPS, offStep, campDrill, CAMP_LEGACY, dbSpot, dlSpot, dlSpotLabel, olSpot, OL_SPOT_NAME, combinePos, lineup, depthChart, gradeOf, gradeOfOvr, ovrGradeVal, SPORT, sportOf,
   openTalks, ask, closeTalks, acceptTalks, ASKS, askOdds, leverageOf, canPushMoney,
@@ -366,10 +366,12 @@ function SlotCard({ c, S, onOpen, onDelete }) {
 export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose }) {
   const ready = useSport(sport)
   const S = SPORT[sport] ?? SPORT.nfl
-  const runs = useMemo(() => pastCareers(sport), [sport])
+  // past careers: the device's at once, then the account's merged in (and archives backfilled from retired saves)
+  const [runs, setRuns] = useState(() => pastCareers(sport))
+  const [past, setPast] = useState(null)           // the past career open in full
   const [slots, setSlots] = useState(null)
   const [naming, setNaming] = useState(null)       // the empty slot being named
-  useEffect(() => { let off = false; loadSlots(sport, uid).then(l => { if (!off) setSlots(l) }); return () => { off = true } }, [sport, uid])
+  useEffect(() => { let off = false; loadSlots(sport, uid).then(l => { if (off) return; setSlots(l); syncPastCareers(sport, uid, l).then(r => { if (!off) setRuns(r) }, () => {}) }); return () => { off = true } }, [sport, uid])
   if (!ready) return null
   const free = slots ? slots.findIndex(c => !c) : -1   // the next open save
   const steps = S.ui?.introSteps ?? [
@@ -387,7 +389,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
       <div className="ag-screen-body">
         <section className="cr-slots ag-pop">
           {/* five slots: the saves he has, then one way to start the next (not a column of empty slots) */}
-          <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span></div>
+          <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS · {runs.length}</button>}</div>
           {!slots ? <SkCards n={3} label="Loading your saves" /> : <>
             {slots.map((c, i) => c && <SlotCard key={`c${i}`} c={c} S={S} onOpen={() => onOpen(c)} onDelete={() => { clearCareer(sport, uid, i); setNaming(null); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
             {free < 0 ? <div className="tk-runs-empty">Every save is in use. Delete one to start a new career.</div>
@@ -403,11 +405,13 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
           {steps.map(([t, d], i) => <li key={t}><span className="tk-step-n">{i + 1}</span><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
         </ol>
         {runs.length > 0 && (
-          <section className="tk-runs ag-pop" style={{ '--d': '160ms' }}>
-            <div className="ag-card-head"><span className="ag-eyebrow">FINISHED CAREERS</span></div>
-            {runs.map((r, i) => (
-              // a finished career: who and what at a glance, three tidy rows (no wrapping run-on line)
-              <div key={r.at + '-' + i} className={`cr-run${r.hof ? ' is-hof' : ''}`}>
+          <section className="tk-runs cr-past-list ag-pop" style={{ '--d': '160ms' }}>
+            <div className="ag-card-head"><span className="ag-eyebrow">PAST CAREERS</span></div>
+            {runs.map((r, i) => {
+              // a finished career: who and what at a glance, three tidy rows; one with its archive opens in full
+              const Row = r.archive ? 'button' : 'div'
+              return (
+              <Row key={r.at + '-' + i} {...(r.archive ? { type: 'button', onClick: () => { setPast(r); sfx('tap') }, 'aria-label': `Open ${r.name || 'this'} career` } : {})} className={`cr-run${r.hof ? ' is-hof' : ''}${r.archive ? ' is-open' : ''}`}>
                 <span className="cr-run-logo">{r.team ? <img src={S.logo(r.team)} alt="" loading="lazy" /> : <b>{POS_LABEL[r.pos] ?? r.pos}</b>}</span>
                 <span className="cr-run-name">{r.name || 'Unnamed'}</span>
                 <span className="cr-run-pts"><b>{r.score}</b><small>LEGACY</small></span>
@@ -418,11 +422,13 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
                   {r.comeback && <i>COMEBACK</i>}
                   {r.sandbox && <i className="is-sb">SANDBOX</i>}
                 </span>
-                <span className="cr-run-meta">{r.seasons} {r.seasons === 1 ? 'season' : 'seasons'} · {r.rings} {r.rings === 1 ? (S.isSoccer ? 'title' : 'ring') : (S.isSoccer ? 'titles' : 'rings')} · {r.awards} {S.ui?.award ?? (r.awards === 1 ? 'award' : 'awards')} · {new Date(r.at).toLocaleDateString(undefined, RUN_DATE)}</span>
-              </div>
-            ))}
+                <span className="cr-run-meta">{r.seasons} {r.seasons === 1 ? 'season' : 'seasons'} · {r.rings} {r.rings === 1 ? (S.isSoccer ? 'title' : 'ring') : (S.isSoccer ? 'titles' : 'rings')} · {r.awards} {S.ui?.award ?? (r.awards === 1 ? 'award' : 'awards')} · {new Date(r.at).toLocaleDateString(undefined, RUN_DATE)}{r.archive ? <b className="cr-run-open">STATS <IconArrow size={11} /></b> : null}</span>
+              </Row>
+              )
+            })}
           </section>
         )}
+        {past && <PastCareer r={past} S={S} onClose={() => setPast(null)} />}
       </div>
     </div>
   )
@@ -440,7 +446,78 @@ function DefStats({ d, snaps }) {
     </div>
   )
 }
+// ── Past careers (lib/career.js archiveOf): a finished career, read again in full after its save is gone ──────────
+function PastCareer({ r, S, onClose }) {
+  const a = r.archive, pos = a.pos, t = a.totals ?? {}
+  useEffect(() => { const k = e => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
+  const keys = HEADLINE_STATS[pos] ?? []
+  const cols = keys.filter(k => a.seasons.some(s => s.stats?.[k] != null))
+  const dcols = a.twoWay ? DEF_COLS : []
+  const label = a.twoWay ? TW_LABEL : a.spot ?? POS_LABEL[pos] ?? pos
+  const award = AWARD_NAME[pos]
+  const kv = [
+    ['SEASONS', t.seasons], [S.isSoccer ? 'TITLES' : 'RINGS', t.rings], ...(award ? [[`${award}S`, t.awards]] : []),
+    [S.honors ?? 'HONORS', t.proBowls], [`${String(S.first ?? 'ALL-PRO').toUpperCase()}S`, t.allPros],
+    ...keys.map(k => [STAT_LABEL[k] ?? k.toUpperCase(), t.stats?.[k] != null ? fmtK(S, k, t.stats[k]) : '—']),
+    ...(a.twoWay && a.def ? [['TKL', a.def.tackles], ['INT', a.def.ints], ['PD', a.def.pbus]] : []),
+  ]
+  return createPortal(
+    <div className={`ag-screen ${S.screen} cr cr-past`} role="dialog" aria-modal="true" aria-label={`${a.name}'s career`}>
+      <div className="ag-screen-head">
+        <div><span className="ag-eyebrow">PAST CAREER · {label}{r.sandbox ? ' · SANDBOX' : ''}</span><h1 className="ag-h1">{a.name || 'Unnamed'}</h1></div>
+        <button className="ag-round-btn" onClick={onClose} aria-label="Back to the saves"><IconClose size={16} /></button>
+      </div>
+      <div className="ag-screen-body">
+        <section className={`ag-card cr-past-head${a.hof?.in ? ' is-hof' : ''}`}>
+          <span className="cr-past-score"><b>{a.legacy.score}</b><small>LEGACY</small></span>
+          <span className="cr-past-tier">
+            <b>{String(a.legacy.tier).toUpperCase()}</b>
+            <small>{a.legacy.ranked ? `No. ${a.legacy.rank} ${S.isBucket ? '' : `${POS_LABEL[pos] ?? ''} `}career ever` : `Outside the top ${a.legacy.of}`}</small>
+            <small>{a.hof?.in ? `${S.isSoccer ? 'Legend' : 'Hall of Fame'} · ${a.hof.ballot} (${a.hof.pct}%)` : a.hof?.ballot ?? ''}</small>
+            <small>Retired at {a.age}{a.college ? ` · ${a.college}` : ''}</small>
+          </span>
+        </section>
+        <div className="ag-card">
+          <div className="ag-card-head"><span className="ag-eyebrow">CAREER TOTALS</span></div>
+          <div className="cr-wrap-stats cr-past-kv">{kv.map(([k, v]) => <span key={k}><b>{v ?? 0}</b><small>{k}</small></span>)}</div>
+        </div>
+        <div className="ag-card cr-seasons">
+          <div className="ag-card-head"><span className="ag-eyebrow">SEASON BY SEASON</span></div>
+          <div className="cr-seasons-scroll" tabIndex={0} role="region" aria-label="Season by season stats">
+            <table>
+              <thead><tr><th scope="col">SEASON</th><th scope="col">TEAM</th><th scope="col">AGE</th><th scope="col">OVR</th><th scope="col">W-L</th>{cols.map(k => <th key={k} scope="col">{STAT_LABEL[k] ?? k.toUpperCase()}</th>)}{dcols.map(([k, l], i) => <th key={`d${k}`} scope="col" className={i ? undefined : 'cr-seasons-def'}>{l}</th>)}<th scope="col" aria-label="Honors" /></tr></thead>
+              <tbody>
+                {a.seasons.map(s => (
+                  <tr key={s.year} className={`cr-seasons-row${s.champion ? ' is-ring' : ''}`}>
+                    <th scope="row">{S.isSoccer ? seasonOf(s.season) : s.season}</th>
+                    <td className="cr-seasons-team">{s.team && <img src={S.logo(s.team)} alt="" loading="lazy" />}{s.team}</td>
+                    <td>{s.age}</td>
+                    <td>{s.ovr}{s.dbOvr ? `/${s.dbOvr}` : ''}</td>
+                    <td>{S.isSoccer && s.draws != null ? `${s.wins}-${s.draws}-${s.losses}` : `${s.wins}-${s.losses}`}</td>
+                    {cols.map(k => <td key={k}>{s.stats?.[k] == null ? '—' : fmtK(S, k, s.stats[k])}</td>)}
+                    {dcols.map(([k], i) => <td key={`d${k}`} className={i ? undefined : 'cr-seasons-def'}>{s.def ? fmt(s.def[k]) : '—'}</td>)}
+                    <td className="cr-seasons-ico">{s.champion && <IconRing size={13} />}{s.award && <IconTrophy size={13} />}{s.allPro ? <IconMedal size={13} /> : s.proBowl ? <IconStar size={13} /> : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {a.seasons.some(s => honorsOf(s, S, pos).length) && (
+          <div className="ag-card">
+            <div className="ag-card-head"><span className="ag-eyebrow">AWARDS AND HONORS</span></div>
+            <ul className="cr-past-honors">
+              {a.seasons.filter(s => honorsOf(s, S, pos).length).map(s => <li key={s.year}><b>{S.isSoccer ? seasonOf(s.season) : s.season}</b><span>{honorsOf(s, S, pos).join(' · ')}</span></li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  )
+}
 // ── The player: model + the traits around it ─────────────────────────────────
+
 // The model wears the team's colors (the chips keep their players, grades and faces)
 function Model({ c, devPick }) {
   const attr = attrOf(c)

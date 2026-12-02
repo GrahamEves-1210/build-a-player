@@ -13,7 +13,7 @@ import { traitValue, pickMomentGame, pickPlayoffGame, GAMES, momentsOf, simRate 
 import { momentSituation, finalScore, momentFacts } from './situations'
 import { planMoment, playMoment } from './inGame.js'
 import { SIMPLE_GAMES } from './minigamesSimple'
-import { queueCloudSave, fetchCloudCareer, fetchCloudCareers, deleteCloudCareer } from './careerCloud'
+import { queueCloudSave, fetchCloudCareer, fetchCloudCareers, deleteCloudCareer, fetchCloudHistory, pushCloudHistory } from './careerCloud'
 import { createDirector } from './seasonDirector'
 import { nflSchedule, nbaSchedule } from './leagueSchedule'
 import { leagueSeasons, racesAt, seasonVote, comebackVote, reserveSeasons, sixthVote, caseKeys, RACE_AWARDS, hoopSeasons, hoopVotes, hoopDefOf, hoopAllNba } from './careerAwards'
@@ -846,17 +846,56 @@ export async function loadSlots(sport, uid) {
   return Promise.all(Array.from({ length: CAREER_SLOTS }, (_, i) => syncCareerFromCloud(sport, uid, i, uid ? { cloud: cloud?.[i] } : null)))
 }
 export function pastCareers(sport) { try { const l = JSON.parse(localStorage.getItem(histKey(sport)) || '[]'); return Array.isArray(l) ? l : [] } catch { return [] } }
+// PAST CAREERS (owner 12-02): a finished career is kept whole enough to read again after its save is deleted: every
+// season (its line, its team, its honors), the career's totals, the legacy and the Hall. The list lives on the device
+// (histKey: the newest PAST_KEEP) and, signed in, on the account (careerCloud.js history row), merged by when each ended.
+export const PAST_KEEP = 20
+const SEASON_HEAVY = ['race', 'adv', 'bestGame', 'goals', 'milestones']
+export function archiveOf(c) {
+  const L = legacyOf(c), t = careerTotals(c)
+  return {
+    sport: c.sport, pos: c.pos, name: c.name, ...(c.twoWay ? { twoWay: true, def: defCareer(c) } : {}), ...(c.sport === 'bucket' ? { spot: hoopSpot(c) } : {}),
+    age: c.age, team: c.team, earnings: c.earnings ?? 0, hof: c.hof ?? null, college: c.college?.line ?? null,
+    legacy: { score: L.score, tier: L.tier, rank: L.rank, ranked: L.ranked, of: L.of },
+    totals: { ...t, stats: t.stats },
+    seasons: (c.seasons ?? []).map(s => Object.fromEntries(Object.entries(s).filter(([k]) => !SEASON_HEAVY.includes(k)))),
+  }
+}
+const keepPast = list => {
+  const byAt = new Map()
+  for (const x of list) if (x?.at && (!byAt.has(x.at) || (x.archive && !byAt.get(x.at).archive))) byAt.set(x.at, x)
+  return [...byAt.values()].sort((a, b) => b.at - a.at).slice(0, PAST_KEEP)
+}
+const writePast = (sport, list) => { try { localStorage.setItem(histKey(sport), JSON.stringify(list)) } catch {} }
 export function logCareer(c) {
   if (!c || c.logged) return c
   const L = legacyOf(c), t = careerTotals(c)
   const at = Date.now()
-  const entry = { at, pos: c.pos, name: c.name, seasons: c.seasons.length, score: L.score, tier: L.tier, rank: L.rank, ranked: L.ranked, hof: c.hof?.in ?? false, rings: t.rings, awards: t.awards, team: c.team, sandbox: !!c.sandbox, comeback: !!c.unretired }
+  const entry = { at, pos: c.pos, name: c.name, seasons: c.seasons.length, score: L.score, tier: L.tier, rank: L.rank, ranked: L.ranked, hof: c.hof?.in ?? false, rings: t.rings, awards: t.awards, team: c.team, sandbox: !!c.sandbox, comeback: !!c.unretired, ...(c.twoWay ? { twoWay: true } : {}), archive: archiveOf(c) }
   // a comeback retiring for good: the line from the first retirement is replaced, not doubled
   const was = c.unretired?.logAt
   const rest = pastCareers(c.sport).filter(x => !(was && x.at === was))
-  try { localStorage.setItem(histKey(c.sport), JSON.stringify([entry, ...rest].slice(0, 20))) } catch {}
+  const list = keepPast([entry, ...rest])
+  writePast(c.sport, list)
+  if (c.uid) pushCloudHistory(c.sport, c.uid, list, was ? [was] : [])
   return { ...c, logged: true, logAt: at }
 }
+// The account's past careers and the device's, one list (signed in); careers retired before the archive was kept get
+// theirs from a retired save still in a slot (slots: loadSlots'). Returns the list.
+export async function syncPastCareers(sport, uid, slots = []) {
+  let list = pastCareers(sport), changed = false
+  for (const c of slots ?? []) {
+    if (!c || c.phase !== 'retired' || !c.seasons?.length) continue
+    const line = loggedLine(c)
+    if (line && !line.archive) { list = list.map(x => (x.at === line.at ? { ...x, archive: archiveOf(c) } : x)); changed = true }
+  }
+  const cloud = uid ? await fetchCloudHistory(sport, uid) : undefined
+  if (Array.isArray(cloud)) { const merged = keepPast([...list, ...cloud]); changed = changed || merged.length !== cloud.length || merged.some((x, i) => x.at !== cloud[i]?.at || (!!x.archive !== !!cloud[i]?.archive)); list = merged }
+  writePast(sport, list)
+  if (uid && changed && cloud !== undefined) pushCloudHistory(sport, uid, list)
+  return list
+}
+
 // the past-careers line a retired career wrote (careers retired before logAt was kept: by name and numbers)
 const loggedLine = c => (c.logAt ? pastCareers(c.sport).find(x => x.at === c.logAt) : null)
   ?? pastCareers(c.sport).find(x => x.name === c.name && x.pos === c.pos && x.seasons === c.seasons.length && x.score === legacyOf(c).score) ?? null

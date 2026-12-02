@@ -8987,3 +8987,22 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
 .cr-tw-note { grid-column: 1 / -1; margin: 0; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-muted); line-height: 1.35; }
 .cr-tw-stats { display: grid; gap: 6px; margin-top: 10px; }
 .cr-seasons .cr-seasons-def { border-left: 1px solid rgba(255,255,255,.14); }
+
+/* Career: past careers (CareerIntro's list, PastCareer's full page over it; lib/career.js archiveOf) */
+.cr-past-link { margin-left: auto; padding: 6px 10px; border-radius: var(--bap-r-1); border: 1px solid var(--ag-line-hi, rgba(149,213,178,.3)); background: transparent; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; cursor: pointer; }
+button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cr-run.is-open:hover { border-color: var(--ag-line-hi, rgba(149,213,178,.3)); }
+.cr-run-open { margin-left: 8px; display: inline-flex; align-items: center; gap: 3px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.2px; color: var(--ag-a1, #86ECBA); }
+.cr-past { position: fixed; inset: 0; z-index: 1200; overflow-y: auto; overscroll-behavior: contain; background: var(--ag-bg, #070d0a); padding-bottom: calc(var(--web-rail, 0px) + 96px); }
+.cr-past .ag-card { margin-bottom: 12px; }
+.cr-past-head { display: flex; align-items: center; gap: 16px; }
+.cr-past-head.is-hof { border-color: color-mix(in srgb, #f2c94c 45%, transparent); }
+.cr-past-score { display: grid; justify-items: center; }
+.cr-past-score b { font-family: var(--ag-display); font-weight: 400; font-size: 52px; line-height: .95; }
+.cr-past-score small, .cr-past-tier small { font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); }
+.cr-past-tier { display: grid; gap: 2px; }
+.cr-past-tier b { font-family: var(--ag-font); font-weight: 400; font-size: 22px; letter-spacing: 1.6px; }
+.cr-past-kv { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.cr-past-honors { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cr-past-honors li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 14px; color: var(--ag-text-2); }
+.cr-past-honors b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; color: var(--ag-text); }
