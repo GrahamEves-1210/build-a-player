@@ -845,7 +845,16 @@ function planOf(rand, S, wk, kind) {
   if (hurt || u1 < (wc ? 0.015 : 0.04)) return { avail: false, start: false, mins: 0, onEnd: false, why: hurt ? 'inj' : 'knock' }
   const pStart = clamp(S.startP * (kind === 'cupEarly' ? 0.55 : kind === 'uecl' ? 0.88 : kind === 'ucl' || kind === 'uel' || kind === 'wc' ? 1.04 : 1), 0, 0.99)
   if (u2 < pStart) {
-    const full = u3 < S.p90 * (kind === 'wc' ? 1.2 : 1)
+    // a World Cup or a European night (player report 12-02: "subbed off around 60 while winning and the team
+    // collapsed"): the star plays the whole match. He comes off only late, from the 80th, the game won or his legs
+    // gone, and not often; before, half his starts ended between the 60th and the 89th and the No. 9 who came on
+    // took the team's scoring down with him. A teenager's minutes in Career are still rationed (fullK)
+    const big = kind === 'wc' || kind === 'ucl' || kind === 'uel'
+    if (big) {
+      const full = u3 < 0.9 * (S.fullK ?? 1)
+      return { avail: true, start: true, mins: full ? 90 : 80 + Math.floor(u4 * 10), onEnd: full }
+    }
+    const full = u3 < S.p90
     return { avail: true, start: true, mins: full ? 90 : 60 + Math.floor(Math.pow(u4, 0.8) * 30), onEnd: full }
   }
   if (u3 < S.subP) return { avail: true, start: false, mins: 5 + Math.floor(u4 * 28), onEnd: true }
@@ -887,6 +896,7 @@ function strikerSide({ build, prof, team, mates, lamAvg, base, script }) {
     startP: (benchRole ? 0.16 : weaker ? 0.55 : 0.93) * (team.career ? team.startK ?? 1 : 1),
     subP: benchRole ? 0.78 : 0.7,
     p90: clamp(0.40 + 0.03 * ((prof.size ?? 6) - 6) + (ovr - 85) * 0.01, 0.2, 0.72) * (team.career ? team.fullK ?? 1 : 1),
+    fullK: team.career ? team.fullK ?? 1 : 1,
     spells: spellsOf(stream(base, 'injury'), prof),
     wcSpells: wcSpellsOf(stream(base, 'injury:wc'), prof),
     // a hot or a cold year

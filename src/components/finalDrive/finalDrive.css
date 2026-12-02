@@ -318,3 +318,10 @@
 .fd--game .fd-keys--4 { grid-template-columns: repeat(4, 1fr) !important; gap: 0; border: 1px solid var(--fd-rule); border-radius: 4px; overflow: hidden; }
 .fd--game .fd-keys--4 > .fd-key { border-radius: 0 !important; box-shadow: inset -1px 0 0 var(--fd-rule) !important; min-height: 64px; }
 .fd--game .fd-keys--4 > .fd-key:last-child { box-shadow: none !important; }
+
+/* the page scrolls (player report 12-02 "can't scroll down while playing"): a computer's #root is one fixed,
+   clipped viewport (index.css), so the 2M Drill's screens, taller than the window once the call deck went under the
+   field, were cut off with no way down. With the mode on screen #root grows with it and the document scrolls, the way
+   a phone's site already does */
+#root:has(> .fd) { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+body:has(> #root > .fd) { overflow-y: auto; }

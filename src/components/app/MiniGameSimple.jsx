@@ -735,7 +735,10 @@ function Route({ v, seed, onDone }) {
       <Calls items={list.map(x => x[1])} sub={list.map(([id]) => (id === 'slant' ? 'Easy · a first down' : id === 'dig' ? 'Medium · a chunk play' : 'Hard · a touchdown'))} onPick={pick} btns={btns} />
     </div>
   )
-  return <Timing v={v} seed={`${seed}-${route.id}`} mult={route.mult} value={route.val} label={route.label} onDone={onDone} />
+  // (the go route is the touchdown its button promises: hit it and it's seven on the board, the way the full game reports
+  // one, raw.pts. Before 12-02 it said nothing, so a Career or playoff game never put the points up)
+  const done = r => onDone({ ...r, ...(r.hit && route.id === 'go' ? { note: 'Touchdown.' } : {}), raw: { made: r.hit ? 1 : 0, of: 1, ...(r.hit && route.id === 'go' ? { pts: 7, tds: 1 } : {}) } })
+  return <Timing v={v} seed={`${seed}-${route.id}`} mult={route.mult} value={route.val} label={route.label} onDone={done} />
 }
 // ── Choice: two ways to play it ─────────────────────────────────────────────
 function Choice({ def, build, seed, onDone }) {

@@ -1791,6 +1791,9 @@ export function createEngine({ setup, els, on, net = null }) {
   // stick (setup.stick 'two'), the arrows as the right stick
   const KEY = { ' ': 'a', e: 'b' }
   const ARROW = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] }
+  // (on one stick the arrows move him too, the same as WASD; on two sticks they're the dribble stick, as before)
+  const AS_WASD = { arrowup: 'w', arrowleft: 'a', arrowdown: 's', arrowright: 'd' }
+  const keyOf = e => { const k = e.key.toLowerCase(); return ONE && AS_WASD[k] ? AS_WASD[k] : k }
   const arrows = new Set(), tapped = new Set()
   const KW = { x: 0, y: 0, t: -1e9 }                  // the last way the keys had him going, and when
   const readKeys = () => {
@@ -1822,7 +1825,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   const keyDown = e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return
-    const kk = e.key.toLowerCase()
+    const kk = keyOf(e)
     if (DIR[kk]) {
       e.preventDefault()
       if (e.repeat) return
@@ -1844,7 +1847,7 @@ export function createEngine({ setup, els, on, net = null }) {
     } else if (KEY[kk]) { e.preventDefault(); if (!e.repeat) press(KEY[kk], true) }
   }
   const keyUp = e => {
-    const kk = e.key.toLowerCase()
+    const kk = keyOf(e)
     if (DIR[kk]) {
       // (the way he was going: D and A both down cancel out, so it's the way before that)
       const v = heldWay(kk), before = H.mx || H.my ? [H.mx, H.my] : performance.now() - KW.t < 400 ? [KW.x, KW.y] : [0, 0]

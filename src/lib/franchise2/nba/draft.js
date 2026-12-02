@@ -180,7 +180,9 @@ export const ODDS = [140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10, 5]
 // each; the losers of the 7-8 games one each (even the one who then wins the No. 8 seed). All 16 picks are drawn;
 // a relegated team falls no further than No. 12. No team's own pick goes first in two straight drafts, or top five
 // in three straight. A tie at the relegation line is broken by a drawing.
-export const LOT321_FROM = 2027
+// (owner 12-02, after a No. 2 fell to No. 10 two years running: the real lottery, the 2019 system, every year; a team
+// can fall at most four spots, so No. 2 lands no lower than No. 6. The 3-2-1 stays written below and is never run)
+export const LOT321_FROM = Infinity
 export const BALLS = { out: 3, rel: 2, pi910: 2, pi78: 1 }
 // the draft order for F.year + 1: { y, sys, order: [team for slot 1..30], lottery: [{ s, from, to, odds, balls?, rel? }], r2: [...],
 //   balls (the 3-2-1's balls in the drum; the 2019 system's 1,000 combinations), drawn (the picks drawn: 16 or 4) }
