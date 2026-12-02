@@ -84,6 +84,8 @@ export function paintHead(src, kind, skin, look = 'face') {
     img.onerror = () => res(null)
     img.src = src
   })
+  // (bounded: each is a full-size PNG; owner 12-02 memory)
+  if (cache.size >= 24) cache.delete(cache.keys().next().value)
   cache.set(key, p)
   return p
 }
