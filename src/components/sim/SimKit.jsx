@@ -653,6 +653,50 @@ export function Ceremony({ kind = 'ring', team = null, eyebrow, title, line = nu
   )
 }
 
+// An award, an honour or a record: the league's awards-show graphic (owner 12-02: "for preschoolers" before). A dark
+// stage, one gold hairline, the award's piece on its plinth, the award named big in white, then a lower third: the
+// player's name and team on a slab with the season's numbers beside it. kicker: the short name over the title (DPOY);
+// deck: a line under it; stats: [[value, label]] (a plain `line` string when it isn't numbers); art: the trophy.
+// Subtle motion only: it fades up once, the hairline draws; nothing loops, and none of it with reduced motion.
+export function AwardCard({ eyebrow, kicker = null, title, deck = null, art = null, who, whoSub = null, stats = null, line = null, edge = null, cta = 'Continue', onClose, auto = 0, sound = false }) {
+  useEffect(() => {
+    if (sound) victory({ big: true })
+    if (!auto) return undefined
+    const t = setTimeout(onClose, auto)
+    return () => clearTimeout(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const k = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return createPortal(
+    <div className={cx('sk-cer sk-aw', reducedMotion() && 'is-still')} style={edge ? { '--aw-edge': edge } : undefined} onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="sk-aw-in" onClick={e => e.stopPropagation()}>
+        <div className="sk-aw-top"><i className="sk-aw-rule" /><span className="sk-aw-eyebrow">{eyebrow}</span><i className="sk-aw-rule" /></div>
+        {art && <div className="sk-aw-art">{art}</div>}
+        {kicker && <span className="sk-aw-kicker">{kicker}</span>}
+        <h2 className={cx('sk-aw-title', String(title).length > 18 && 'is-long')}>{title}</h2>
+        {deck && <p className="sk-aw-deck">{deck}</p>}
+        <div className="sk-aw-l3">
+          <div className="sk-aw-who"><b>{who}</b>{whoSub && <small>{whoSub}</small>}</div>
+          {stats?.length ? (
+            <div className="sk-aw-stats">{stats.map(([v, l], i) => <span key={i}><b>{v}</b><small>{l}</small></span>)}</div>
+          ) : line ? <div className="sk-aw-line">{line}</div> : null}
+        </div>
+        <button type="button" className="bap-btn bap-btn--lg sk-aw-btn" onClick={onClose}>{cta}</button>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+// "10 INT · 27 PD · 79 TKL" → [['10', 'INT'], …]; null when any part isn't a number and its label
+export const statPairs = s => {
+  const parts = String(s ?? '').split(/\s*·\s*/).filter(Boolean)
+  const out = parts.map(p => /^([\d.,%:+–-]+)\s+(.+)$/.exec(p.trim())).map(m => (m ? [m[1], m[2].toUpperCase()] : null))
+  return out.length && out.every(Boolean) ? out : null
+}
+
 // The final report's opening: the result in words, the record, the OVR, the trophy or the round.
 // tone: champ | out | miss
 export function ResultHero({ tone, eyebrow, title, record, ovr, trophy = null, line = null, children }) {
