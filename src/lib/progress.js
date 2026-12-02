@@ -1712,11 +1712,20 @@ function pushCos(id = uid) {
 // to save: a Discord sign-in never wrote either (its name lives in the Discord
 // profile). Once a session, the row is made if missing and the name brought up to date;
 // lists that read accounts.username (Players of the Day, friend search) then find it.
+// The name comes from the server's copy of the user, not this device's saved session: a name changed on another
+// device (Profile, Change Username) would otherwise be written back over the new one. A stale session is refreshed
+// so the screens show the new name too.
 let namedFor = null
-function syncName(id) {
-  const name = getUsername(user)
-  if (!supabase || !id || !name || namedFor === id) return
+async function syncName(id) {
+  if (!supabase || !id || namedFor === id || !getUsername(user)) return
   namedFor = id
+  let name = getUsername(user)
+  try {
+    const { data } = await supabase.auth.getUser()
+    const fresh = data?.user?.id === id ? getUsername(data.user) : null
+    if (fresh && fresh !== name) { name = fresh; supabase.auth.refreshSession().catch(() => {}) }
+  } catch {}
+  if (uid !== id) { namedFor = null; return }
   supabase.from('accounts').upsert({ id, username: name }, { onConflict: 'id' }).then(({ error }) => { if (error) namedFor = null }, () => { namedFor = null })
 }
 // the same day on both sides: merge it; otherwise the later day wins

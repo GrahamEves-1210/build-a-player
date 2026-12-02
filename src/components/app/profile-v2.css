@@ -98,3 +98,26 @@ html:is(.is-app, .ag-page) .prf-actions { padding-block: 14px; }
 }
 /* the best builds rail reads as one that scrolls: it fades at the right edge instead of cutting a card in half */
 html:is(.is-app, .ag-page) .tc-rail { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-right: 40px; }
+
+/* ACCOUNT: the username and CHANGE (ChangeUsername.jsx, owner 12-02). A plain row on the account panel; the sheet is
+   the sign-in sheet's (auth-modal) with a live check line under the field */
+.cu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.08)); }
+.cu-who { display: grid; gap: 4px; min-width: 0; }
+.cu-lbl { font-family: var(--bap-label, 'Bebas Neue', sans-serif); font-size: 15px; letter-spacing: .1em; color: var(--bap-text-3, rgba(255,255,255,.58)); }
+.cu-name { font-family: var(--bap-display, 'Anton', sans-serif); font-size: 24px; line-height: 1.05; color: var(--bap-text-1, #fff); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-change {
+  flex: none; height: 42px; padding: 0 18px; border-radius: var(--bap-r-1, 5px); border: 1px solid var(--bap-line-hi, rgba(255,255,255,.16));
+  background: var(--bap-fill, rgba(255,255,255,.05)); color: var(--bap-accent-ink, #62E29F);
+  font-family: var(--bap-label, 'Bebas Neue', sans-serif); font-size: 19px; letter-spacing: .08em; cursor: pointer; touch-action: manipulation;
+}
+@media (hover: hover) and (pointer: fine) { .cu-change:hover:not(:disabled) { background: var(--bap-s3, rgba(255,255,255,.09)); } }
+.cu-change:disabled { color: var(--bap-text-3, rgba(255,255,255,.58)); opacity: .6; cursor: default; }
+.cu-note { font-size: 13px; line-height: 1.4; color: var(--bap-text-3, rgba(255,255,255,.58)); }
+.cu-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 13px; color: var(--bap-text-3, rgba(255,255,255,.58)); }
+.cu-status { font-size: 13px; line-height: 1.4; font-weight: 600; }
+.cu-status.is-bad { color: var(--bap-loss, #ff5c66); }
+.cu-status.is-ok { color: var(--bap-accent-ink, #62E29F); }
+.cu-status.is-wait { color: var(--bap-text-3, rgba(255,255,255,.58)); font-weight: 400; }
+.cu-sheet .auth-submit { font-family: var(--bap-label, 'Bebas Neue', sans-serif); font-size: 20px; letter-spacing: .08em; font-weight: 400; }
+.cu-sheet .auth-submit:disabled { opacity: .45; cursor: default; }
+.cu-sheet .un-pick { font-size: 14px; }

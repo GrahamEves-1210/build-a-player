@@ -113,6 +113,7 @@ import { contactEmailOf, saveContactEmail } from '../lib/contactEmail'
 import TrophyCase from './app/TrophyCase'
 import './app/profile-v2.css'
 import DeleteAccount from './DeleteAccount'
+import ChangeUsername from './ChangeUsername'
 import ConnectDiscord from './ConnectDiscord'
 import { getUsername } from '../lib/discord'
 import { IconGear, IconTrophy, IconCrown, IconFootball, IconBasketball, IconSoccer, IconBaseball } from './app/icons'
@@ -1663,6 +1664,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
         {/* ── Actions ── */}
         {part('account') && <div className={`prf-actions ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.5s' }}>
+          <ChangeUsername user={user} />
           {!showEmailForm ? (
             <>
               {!emailOnFile && (

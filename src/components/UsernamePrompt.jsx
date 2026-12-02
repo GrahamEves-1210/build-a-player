@@ -96,7 +96,7 @@ export default function UsernamePrompt() {
     <div className="auth-overlay un-overlay">
       <div className="auth-modal" role="dialog" aria-labelledby="un-title">
         <div className="auth-logo" id="un-title">Pick your username</div>
-        <p className="un-sub">It's how you show up on leaderboards and in online games. You can't change it later, so pick one you like.</p>
+        <p className="un-sub">It's how you show up on leaderboards and in online games. You can change it in Profile, once every 30 days.</p>
         <form className="auth-form" onSubmit={e => { e.preventDefault(); save(false) }}>
           <div className="auth-field">
             <label className="auth-label" htmlFor="un-input">Username</label>
