@@ -299,3 +299,126 @@
 .s2-sub button.is-on b { color: var(--bap-accent-ink); }
 /* the Builder Pass shelf lines up with the rest of the column (Home's .ag-promos grid rules had pulled it out) */
 .s2-body > .s2-block.s2-pass.ag-promos { display: block; width: 100%; max-width: var(--bap-max); margin: 0 auto; padding-inline: var(--s2-gut); grid-template-columns: none; }
+
+/* ═══ SHOP v3: one screen per tab (app overhaul, owner 12-02) ══════════════════════════════════════════════════
+   The bar and tabs stay put (ovh-hub.css .hub-fit); FEATURED fits the phone above the dock: today's deals as a
+   rotation that swipes, the free coins as a row of offers, the pass in one row, one shelf. PROFILE / IN GAME show
+   one slot at a time as a grid (its chips pick the slot), the only region that scrolls. PRO is the vault. */
+.s3-body { gap: 18px; padding-top: 12px; }
+.s3-body > .s3-deals, .s3-body > .s3-freewrap { padding-inline: 0; }
+.s3-pad { padding-inline: var(--s2-gut); }
+.s3-tabs { gap: 18px; }
+.s3-tabs .s3-tab-pro { color: color-mix(in srgb, var(--bap-gold-hi) 70%, transparent); }
+.s3-tabs .s3-tab-pro.is-on { color: var(--bap-gold-hi); }
+.s3-tabs .s3-tab-pro.is-on .hub-tab-line { background: var(--bap-gold-hi); }
+.s3-timer { color: var(--bap-accent-ink); }
+
+/* today's deals: a card a deal, the next one peeking */
+.s3-deals-row {
+  display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 0 var(--s2-gut); scroll-padding-inline: var(--s2-gut);
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y;
+}
+.s3-deals-row::-webkit-scrollbar { display: none; }
+.s3-deal {
+  position: relative; flex: 0 0 calc(100% - 26px); scroll-snap-align: start; height: 148px; display: grid; grid-template-columns: 44% minmax(0, 1fr);
+  padding: 0; text-align: left; cursor: pointer; overflow: hidden; color: var(--bap-text-1);
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s2); box-shadow: var(--bap-edge);
+  transition: transform var(--bap-press);
+}
+.s3-deal:active { transform: scale(.985); }
+.s3-deal-stage { position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; padding: 10px; background: color-mix(in srgb, var(--rar) 14%, var(--bap-s1)); border-right: 3px solid var(--rar); }
+.s3-deal-stage .ip-name { font-size: 22px; }
+.s3-deal-stage .ip-plate { font-size: 17px; max-width: 100%; }
+.s3-deal-stage .ip-fx, .s3-deal-stage .ip-fx-ico { width: 84px; height: 84px; border-radius: 18px; }
+.s3-deal.s2-tile--court .s3-deal-stage { padding: 0; }
+.s3-deal.s2-tile--court .ip-court { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; border-radius: 0; box-shadow: none; object-fit: cover; }
+.s3-deal-info { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; padding: 12px 12px 13px 14px; }
+.s3-deal-off { position: absolute; top: 10px; right: 10px; padding: 4px 7px 3px; border-radius: var(--bap-r-chip); font-family: var(--bap-label); font-size: 14px; line-height: 1; letter-spacing: .08em; color: #fff; background: var(--bap-alert); }
+.s3-deal-rar { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--rar); }
+.s3-deal-name { font-family: var(--bap-display); font-size: 26px; line-height: 1.02; letter-spacing: var(--bap-track-d); text-transform: uppercase; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.s3-deal-buy { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-family: var(--bap-display); font-size: 21px; color: var(--bap-gold-hi); font-variant-numeric: tabular-nums; }
+.s3-deal-buy s { font-family: var(--bap-body); font-size: 13px; font-weight: 600; color: var(--bap-text-3); }
+
+/* free coins: a row of offers */
+.s3-free-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--s2-gut) 2px; scroll-padding-inline: var(--s2-gut); scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; }
+.s3-free-row::-webkit-scrollbar { display: none; }
+.s3-free {
+  --tone: var(--s2-gold); --tone-ink: var(--bap-on-gold);
+  flex: 1 0 104px; max-width: 150px; scroll-snap-align: start; display: grid; grid-template-rows: auto auto auto 1fr; justify-items: start; gap: 2px; padding: 10px 10px 10px;
+  text-align: left; cursor: pointer; color: var(--bap-text-1);
+  border: 1px solid var(--bap-rule); border-top: 3px solid var(--tone); border-radius: var(--bap-r-2); background: var(--bap-s1);
+}
+.s3-free--accent { --tone: var(--bap-accent); --tone-ink: #06120d; }
+.s3-free--discord { --tone: #5865F2; --tone-ink: #fff; }
+.s3-free--invite { --tone: #7dd3fc; --tone-ink: #06121a; }
+.s3-free-art { width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 50%; color: var(--tone-ink); background: var(--tone); }
+.s3-free-title { font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s); line-height: 1.05; color: var(--bap-text-2); white-space: nowrap; }
+.s3-free-amt { display: inline-flex; align-items: center; gap: 4px; font-family: var(--bap-display); font-size: 22px; line-height: 1.05; color: var(--bap-gold-hi); font-variant-numeric: tabular-nums; }
+.s3-free-go {
+  align-self: end; justify-self: stretch; display: grid; place-items: center; height: 32px; margin-top: 8px; border-radius: var(--bap-r-btn);
+  font-family: var(--bap-label); font-size: 15px; letter-spacing: var(--bap-track-s); color: var(--tone-ink); background: var(--tone); box-shadow: var(--bap-key); white-space: nowrap;
+}
+.s3-free.is-done { border-top-color: var(--bap-rule); }
+.s3-free.is-done .s3-free-art { color: var(--bap-text-3); background: var(--bap-fill-hi); }
+.s3-free.is-done .s3-free-amt { color: var(--bap-text-3); }
+.s3-free.is-done .s3-free-go { color: var(--bap-text-3); background: transparent; box-shadow: none; border: 1px solid var(--bap-rule); font-variant-numeric: tabular-nums; }
+.s3-free:disabled { cursor: progress; }
+
+/* the Builder Pass in a row */
+.s3-pass {
+  width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); color: var(--bap-text-1);
+  box-shadow: inset 3px 0 0 var(--bap-accent);
+}
+.s3-pass.is-premium { box-shadow: inset 3px 0 0 var(--bap-gold-hi); }
+.s3-pass-lvl { display: grid; justify-items: center; align-content: center; width: 52px; height: 52px; border-radius: var(--bap-r-1); background: var(--bap-s3); border: 1px solid var(--bap-line-hi); line-height: 1; }
+.s3-pass-lvl small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.s3-pass-lvl b { font-family: var(--bap-display); font-weight: 400; font-size: 26px; }
+.s3-pass-mid { display: grid; gap: 6px; min-width: 0; }
+.s3-pass-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-family: var(--bap-display); font-size: 19px; line-height: 1; letter-spacing: var(--bap-track-d); white-space: nowrap; overflow: hidden; }
+.s3-pass-name em { font-style: normal; font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); overflow: hidden; text-overflow: ellipsis; }
+.s3-pass-bar { display: block; height: 6px; border-radius: 3px; background: var(--bap-fill-hi); overflow: hidden; }
+.s3-pass-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--bap-accent); }
+.s3-pass-sub { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s3-pass-go { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: var(--bap-r-btn); border: 1px solid var(--bap-rule); font-family: var(--bap-label); font-size: 15px; letter-spacing: var(--bap-track-s); color: var(--bap-text-1); white-space: nowrap; }
+.s3-pass-go.is-ready { border-color: transparent; color: #06120d; background: linear-gradient(180deg, #86ECBA, #2FCB7E); box-shadow: var(--bap-key); }
+.s3-pass-go b { font-family: var(--bap-display); font-weight: 400; font-size: 16px; }
+
+/* a slot's items as a grid (the one list that scrolls) */
+.s3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.s3-grid .s2-tile { width: auto; }
+.s3-grid .s2-tile-stage { height: 88px; }
+.s3-grid .s2-tile-name { font-size: 15px; padding-inline: 8px; }
+.s3-grid .s2-tile-foot { flex-direction: column; align-items: flex-start; gap: 1px; padding-inline: 8px; }
+.s3-grid--plate, .s3-grid--court, .s3-grid--nameFx, .s3-grid--nameColor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.s3-grid--court .s2-tile-stage { height: 96px; }
+.s3-body--grid { padding-top: 12px; }
+
+/* the vault tab */
+.s3-vault { display: flex; flex-direction: column; gap: 12px; }
+.s3-vault-head { display: flex; align-items: baseline; gap: 10px; }
+.s3-vault-head h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-3); letter-spacing: var(--bap-track-d); color: var(--bap-gold-hi); }
+.s3-vault-head span { margin-left: auto; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: color-mix(in srgb, var(--bap-gold-hi) 70%, transparent); white-space: nowrap; }
+.s3-vault .pro-card-wrap { padding: 0; }
+.s3-vault .s2-tile { border-color: color-mix(in srgb, var(--s2-gold) 35%, var(--bap-rule)); }
+
+/* a computer: the deals two at a time, the grid wider */
+@media (min-width: 760px) {
+  .s3-deal { flex-basis: calc(50% - 4px); height: 170px; }
+  .s3-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .s3-grid--plate, .s3-grid--court, .s3-grid--nameFx, .s3-grid--nameColor { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .s3-free { max-width: 180px; }
+}
+/* (compact offers: the art beside the amount) */
+.s3-free { flex: 1 0 104px; max-width: none; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 8px; row-gap: 2px; align-items: center; padding: 9px 10px 10px; }
+.s3-free-art { grid-row: 1; width: 30px; height: 30px; margin: 0; }
+.s3-free-art svg { width: 17px; height: 17px; }
+.s3-free-amt { grid-row: 1; grid-column: 2; }
+.s3-free-title { grid-column: 1 / -1; margin-top: 4px; }
+.s3-free-go { grid-column: 1 / -1; margin-top: 6px; }
+.s3-body--featured { gap: 16px; }
+.s3-body--featured .s2-shelf-head h2 { font-size: var(--bap-l-3); }
+.s3-body--featured .s2-tile-stage { height: 78px; }
+@media (min-width: 760px) { .s3-free { flex: 0 0 170px; } }
+.s3-body .s2-boost { padding-block: 11px; }
+.s3-body .s2-boost-txt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
