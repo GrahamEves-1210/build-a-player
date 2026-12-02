@@ -1,0 +1,75 @@
+/* ═══ RANKS, ONE SCREEN (app overhaul, owner 12-02) ═══════════════════════════════════════════════════════════
+   The bar (title, ALL / FRIENDS, close), the three tabs and the board's pickers stay put; the top three stand on a
+   podium; the rest of the board scrolls in one region; the player's own line is pinned over the dock.
+   AppLeaderboards.jsx; the rows keep app-game.css .lbd-*. */
+
+.lbd-screen.hub-fit { padding-top: calc(var(--safe-top) + 6px); }
+.lbd-top2 { background: var(--bap-bg); }
+.lbd-top2 > * { box-sizing: border-box; max-width: var(--bap-max); margin-inline: auto; }
+
+/* ALL / FRIENDS: a small two-way switch in the bar */
+.lbd-scope2 { display: inline-flex; height: 34px; padding: 2px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: var(--bap-s1); }
+.lbd-scope2 button { padding: 0 12px; border: 0; border-radius: var(--bap-r-pill); background: none; cursor: pointer; font-family: var(--bap-label); font-size: 15px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); touch-action: manipulation; }
+.lbd-scope2 button.is-on { color: #06120d; background: var(--bap-accent); }
+
+/* the pickers: the board row as underlined words, the ones under it as pills */
+.lbd-pickers { padding: 0 var(--bap-gut); }
+.lbd-pickers:empty { display: none; }
+.lbd-top2 .lbd-sub { margin-top: 2px; gap: 18px; }
+.lbd-top2 .lbd-sub button { height: 40px; font-size: 17px; letter-spacing: .1em; }
+.lbd-top2 .lbd-chips { gap: 6px; margin-top: 8px; padding-bottom: 8px; border-bottom: 0; }
+.lbd-top2 .lbd-chips button { height: 32px; padding: 0 12px; margin: 0; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); font-size: 15px; letter-spacing: var(--bap-track-s); }
+.lbd-top2 .lbd-chips button.is-on { color: #06120d; background: var(--bap-accent); border-color: var(--bap-accent); }
+.lbd-top2 .lbd-chips + .lbd-chips { margin-top: 0; }
+.lbd-open { display: flex; align-items: center; gap: 10px; padding: 8px 0 10px; }
+.lbd-open .lbd-back { margin: 0; width: 36px; height: 36px; justify-content: center; border: 1px solid var(--bap-rule); border-radius: 50%; background: var(--bap-fill); color: var(--bap-text-1); flex: none; }
+.lbd-open .lbd-title { margin: 0; font-size: 24px; min-width: 0; }
+.lbd-note { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--bap-text-3); }
+
+/* the board region */
+.lbd-scroll { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; padding: 12px var(--bap-gut) 0; }
+.hub-fit > .lbd-scroll { padding-bottom: calc(var(--app-bottom) + 14px); }
+.hub-fit > .lbd-scroll.has-pin { padding-bottom: calc(var(--app-bottom) + 96px); }
+.lbd-scroll .lbd-list { margin-top: 0; }
+
+/* the Cup's line: days left, last week's champion */
+.lbd-cupline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.lbd-cupline .lbd-left { margin: 0; }
+.lbd-champ2 { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--bap-body); font-size: 14px; font-weight: 700; color: #fff; overflow: hidden; white-space: nowrap; }
+.lbd-champ2 small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-gold); }
+.lbd-champ2 em { font-style: normal; font-family: var(--bap-display); font-size: 17px; }
+
+/* ── the podium ── */
+.lbd-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; margin: 2px 0 12px; }
+.lbd-pod-spot { --medal: var(--bap-bronze, #d08a52); display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.lbd-pod-spot--1 { --medal: var(--bap-gold, #f2c94c); }
+.lbd-pod-spot--2 { --medal: var(--bap-silver, #c9d2d6); }
+.lbd-pod-name { max-width: 100%; display: flex; justify-content: center; min-width: 0; overflow: hidden; font-family: var(--bap-body); font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; }
+.lbd-pod-name .ntag, .lbd-pod-name .ntag-link { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.lbd-pod-block {
+  width: 100%; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 10px; box-sizing: border-box;
+  border-radius: var(--bap-r-1) var(--bap-r-1) 0 0; background: color-mix(in srgb, var(--medal) 13%, var(--bap-s1));
+  border: 1px solid color-mix(in srgb, var(--medal) 40%, transparent); border-bottom: 0; box-shadow: inset 0 3px 0 var(--medal);
+}
+.lbd-pod-spot--1 .lbd-pod-block { height: 104px; }
+.lbd-pod-spot--2 .lbd-pod-block { height: 84px; }
+.lbd-pod-spot--3 .lbd-pod-block { height: 70px; }
+.lbd-pod-rank { font-family: var(--bap-display); font-weight: 400; font-size: 26px; line-height: 1; color: var(--medal); }
+.lbd-pod-spot--1 .lbd-pod-rank { font-size: 32px; }
+.lbd-pod-val { display: grid; justify-items: center; font-family: var(--bap-display); font-size: 20px; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+.lbd-pod-spot--1 .lbd-pod-val { font-size: 24px; }
+.lbd-pod-val i { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
+.lbd-pod-spot.is-me .lbd-pod-block { border-color: var(--bap-accent); }
+.lbd-pod .avb { border-radius: var(--bap-r-1); }
+
+/* ── the player's own line, pinned over the dock ── */
+.lbd-pin {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--ag-dock-h) + var(--ag-dock-gap) - 2px); z-index: 7;
+  box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; padding: 8px var(--bap-gut) 10px;
+  pointer-events: none; background: var(--bap-bg); border-top: 1px solid var(--bap-hair);
+}
+.hub-fit > .lbd-scroll.has-pin { padding-bottom: calc(var(--app-bottom) + 100px); }
+.lbd-pin .lbd-me { pointer-events: auto; margin: 0; min-height: 66px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--bap-accent) 45%, var(--bap-rule)); background: var(--bap-s2); box-shadow: 0 -10px 24px rgba(0,0,0,.55); }
+.lbd-pin .lbd-me-rank { font-size: 36px; }
+.lbd-pin .lbd-me-val { font-size: 26px; }
+@media (min-width: 900px) { .lbd-pin { left: 50%; transform: translateX(-50%); } }

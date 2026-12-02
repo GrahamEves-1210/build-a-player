@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useProgress, tierFor, nextTier, dayKey, dayIndex, weekEnds } from '../../lib/progress'
 import { onlineBoards, todayBoards, recordBoards, blacktopModes, positionsFor, positionLabel, boardSports, hasGrid, loadBoard, peekBoard, peekStale, prefetchBoards, lastWeekChampion } from '../../lib/boards'
 import { loadFriends, useFriendsOnly } from '../../lib/friends'
 import { getUsername } from '../../lib/discord'
 import { rampAdd } from '../../lib/ads'
-import { sfx } from '../../lib/juice'
+import { sfx, haptic } from '../../lib/juice'
+import './ovh-hub.css'
+import './ovh-ranks.css'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { NameTag, AvatarBadge } from './NameTag'
 import { IconArrow, IconCoin, IconClose } from './icons'
@@ -66,12 +68,42 @@ function useBoard(id, opts, wait = false) {
   return { ...cur, retry }
 }
 
-function SubTabs({ items, value, onPick, label }) {
+// chips: a second picker under the first (game size, sport, position) as small pills, so two rows of words don't
+// read as one
+function SubTabs({ items, value, onPick, label, chips = false }) {
+  const ref = useRef(null)
+  // the lit one stays in view (a position far along the row)
+  useEffect(() => {
+    const row = ref.current, on = row?.querySelector('.is-on')
+    if (row && on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = on.offsetLeft - 16
+  }, [value])
   return (
-    <div className="lbd-sub" role="tablist" aria-label={label}>
+    <div className={`lbd-sub${chips ? ' lbd-chips' : ''}`} role="tablist" aria-label={label} ref={ref}>
       {items.map(b => (
-        <button key={b.id} role="tab" aria-selected={b.id === value} className={b.id === value ? 'is-on' : ''} onClick={() => { onPick(b.id); sfx('tap') }}>{b.label}</button>
+        <button key={b.id} role="tab" aria-selected={b.id === value} className={b.id === value ? 'is-on' : ''} onClick={() => { if (b.id === value) return; onPick(b.id); sfx('tap') }}>{b.label}</button>
       ))}
+    </div>
+  )
+}
+
+// The top three on a podium: first in the middle and highest, the medal colours on the blocks
+function Podium({ rows, me, unit, prizes, tierSub }) {
+  const order = [1, 0, 2]
+  return (
+    <div className="lbd-pod" aria-label="Top three">
+      {order.map(i => {
+        const r = rows[i]
+        return (
+          <div key={r.uid ?? `${r.name}-${i}`} className={`lbd-pod-spot lbd-pod-spot--${i + 1}${r.uid && r.uid === me ? ' is-me' : ''}`}>
+            <AvatarBadge name={r.name} uid={r.uid} size={i === 0 ? 58 : 46} className="lbd-pod-av" />
+            <span className="lbd-pod-name"><NameTag name={r.name || 'Player'} uid={r.uid} /></span>
+            <span className="lbd-pod-block">
+              <b className="lbd-pod-rank">{i + 1}</b>
+              <span className="lbd-pod-val">{r.display}<i>{prizes && r.coins ? <><IconCoin size={12} />{r.coins.toLocaleString()}</> : tierSub && r.sub ? <span style={{ color: TIER_COLOR[r.sub] }}>{r.sub.toUpperCase()}</span> : unit.length <= 8 ? unit : r.sub ?? ""}</i></span>
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -183,7 +215,7 @@ function BoardSkeleton({ unit, prizes }) {
   )
 }
 
-function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onEveryone }) {
+function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onEveryone, skip = 0 }) {
   const prizes = boardId === 'potd' || boardId === 'cup'
   if (board == null) return <BoardSkeleton unit={unit} prizes={prizes} />
   if (board.error) return (
@@ -209,7 +241,7 @@ function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onE
   return (
     <>
       {head}
-      {board.rows.map((r, i) => <Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={me} tierSub={boardId === 'rating' || boardId === 'played'} prizes={prizes} style={{ order: i < AD_AFTER ? i : i + 2 }} />)}
+      {board.rows.map((r, i) => i < skip ? null : <Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={me} tierSub={boardId === 'rating' || boardId === 'played'} prizes={prizes} style={{ order: i < AD_AFTER ? i : i + 2 }} />)}
     </>
   )
 }
@@ -300,69 +332,80 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
   }, [adsDisabled])
 
   const overview = tab === 'records' && !open
-  const pickTab = id => { setTab(id); setOpen(null); sfx('tap'); document.querySelector('.lbd-screen')?.scrollTo({ top: 0 }) }
+  const scrollRef = useRef(null)
+  const pickTab = id => { if (id === tab && !open) return; setTab(id); setOpen(null); sfx('tap'); haptic('light'); scrollRef.current?.scrollTo({ top: 0 }) }
+  // the top three on a podium over the list (a board with at least three, not the records' overview)
+  const podium = !overview && board && !board.error && board.rows.length >= 3
+  const prizes = current?.id === 'potd' || current?.id === 'cup'
 
   return (
-    <div className="ag-screen lbd-screen">
-      <div className="lbd-wrap">
-        {/* the page's title bar, the dock's other screens' (eyebrow, title, close to Home) */}
-        <header className="ag-screen-head lbd-top">
-          <div>
-            <span className="ag-eyebrow">LEADERBOARDS</span>
-            <h1 className="ag-h1">Ranks</h1>
+    <div className="ag-screen lbd-screen hub-fit">
+      {/* the bar, the tabs and the pickers stay put; the board scrolls under them; the player's own line is pinned
+          over the dock (app overhaul 12-02: a real game's leaderboard) */}
+      <header className="hub-top lbd-top2">
+        <div className="hub-bar">
+          <h1 className="hub-title">Ranks</h1>
+          <div className="hub-bar-end">
+            {!!uid && (
+              <div className="lbd-scope2" role="group" aria-label="Whose scores">
+                <button className={friendsOn ? '' : 'is-on'} aria-pressed={!friendsOn} onClick={() => { setFriendsPick(false); sfx('tap') }}>ALL</button>
+                <button className={friendsOn ? 'is-on' : ''} aria-pressed={friendsOn} onClick={() => { setFriendsPick(true); sfx('tap') }}>FRIENDS</button>
+              </div>
+            )}
+            <button className="ag-round-btn" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
           </div>
-          <button className="ag-round-btn" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
-        </header>
-
-        <div className="lbd-cols">
-        <div className="lbd-side">
-        {!!uid && (
-          <div className="lbd-scope" role="group" aria-label="Whose scores">
-            <button className={friendsOn ? '' : 'is-on'} aria-pressed={!friendsOn} onClick={() => setFriendsPick(false)}>EVERYONE</button>
-            <button className={friendsOn ? 'is-on' : ''} aria-pressed={friendsOn} onClick={() => setFriendsPick(true)}>FRIENDS</button>
-          </div>
-        )}
-
-        <div className="ag-seg lbd-tabs" role="tablist" aria-label="Ranks">
+        </div>
+        <nav className="hub-tabs hub-tabs--fill" role="tablist" aria-label="Ranks">
           {TABS.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => pickTab(id)}>
-              {tab === id && <motion.span layoutId="lbd-tab" className="ag-seg-pill" transition={SPRING_LAYOUT} />}
               {label}
+              {tab === id && <motion.span layoutId="lbd-tab" className="hub-tab-line" transition={SPRING_LAYOUT} />}
             </button>
           ))}
+        </nav>
+        <div className="lbd-pickers">
+          {boards && <SubTabs items={shown} value={picked.id} onPick={id => { setPick(s => ({ ...s, [tab]: id })); scrollRef.current?.scrollTo({ top: 0 }) }} label="Boards" />}
+          {isBlacktop && <SubTabs items={blacktopModes()} value={btMode} onPick={setBtMode} label="Game size" chips />}
+          {(overview || current?.id === 'grid') && <SubTabs items={onGrid ? GRID_SPORTS : SPORTS} value={dataSport} onPick={id => { setBoardSport(id); setOpen(null) }} label="Sport" chips />}
+          {overview && positions.length > 0 && (/* (baseball's Grid is batters only: no picker there) */
+            <SubTabs items={positions.map(x => ({ id: x, label: positionLabel(boardSport, x) }))} value={position} onPick={boardSport === 'baseball' ? setBaseballPos : setPosition} label="Position" chips />
+          )}
+          {open && (
+            <div className="lbd-open">
+              <button className="lbd-back" onClick={() => { setOpen(null); sfx('tap') }} aria-label="Back to the records"><IconArrow size={16} style={{ transform: 'rotate(180deg)' }} /></button>
+              <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(' · ')}</i></h2>
+            </div>
+          )}
         </div>
+      </header>
 
-        {boards && <SubTabs items={shown} value={picked.id} onPick={id => setPick(s => ({ ...s, [tab]: id }))} label="Boards" />}
-        {isBlacktop && <SubTabs items={blacktopModes()} value={btMode} onPick={setBtMode} label="Game size" />}
-        {(overview || current?.id === 'grid') && <SubTabs items={onGrid ? GRID_SPORTS : SPORTS} value={dataSport} onPick={id => { setBoardSport(id); setOpen(null) }} label="Sport" />}
-        {overview && positions.length > 0 && (/* (baseball's Grid is batters only: no picker there) */
-          <SubTabs items={positions.map(x => ({ id: x, label: positionLabel(boardSport, x) }))} value={position} onPick={boardSport === 'baseball' ? setBaseballPos : setPosition} label="Position" />
+      <div className={`hub-scroll lbd-scroll${current && !overview ? ' has-pin' : ''}`} ref={scrollRef}>
+        {open?.note && <p className="lbd-note">{open.note}</p>}
+        {tab === 'today' && current?.id === 'cup' && (
+          <div className="lbd-cupline">
+            <span className="lbd-left">{cupLeft()}</span>
+            {champ
+              ? <span className="lbd-champ2"><small>LAST WEEK</small><NameTag name={champ.name} uid={champ.uid} /><em>{champ.display}</em></span>
+              : champ === undefined && <span className="lbd-champ2" aria-hidden="true"><small>LAST WEEK</small><i className="lbd-sk lbd-sk-champ" /></span>}
+          </div>
         )}
-        {open && (
-          <button className="lbd-back" onClick={() => { setOpen(null); sfx('tap') }}><IconArrow size={16} style={{ transform: 'rotate(180deg)' }} /> RECORDS</button>
-        )}
-        {open && <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(' · ')}</i>{open.note && <em>{open.note}</em>}</h2>}
-
-        {tab === 'today' && current?.id === 'cup' && <div className="lbd-left">{cupLeft()}</div>}
-        {current && <Standing boardId={current.id} board={board} unit={current.unit} p={p} sport={sport} boardSport={dataSport} />}
-        {tab === 'today' && current?.id === 'cup' && (champ
-          ? <div className="lbd-champ"><span>LAST WEEK'S CHAMPION</span><b><NameTag name={champ.name} uid={champ.uid} /></b><em>{champ.display}</em></div>
-          : champ === undefined && <div className="lbd-champ" aria-hidden="true"><span>LAST WEEK'S CHAMPION</span><b><i className="lbd-sk lbd-sk-champ" /></b><em><i className="lbd-sk lbd-sk-champ-val" /></em></div>)}
-
-        </div>
-
+        {podium && <Podium rows={board.rows.slice(0, 3)} me={uid} unit={current.unit} prizes={prizes} tierSub={current.id === "rating" || current.id === "played"} />}
         <div className="lbd-list">
           {overview
             ? groups.flatMap((g, gi) => [
                 <div key={g} className="lbd-group" style={{ order: gi * 40 }}>{g}</div>,
-                ...records.filter(r => r.group === g).map((r, i) => <RecordRow key={`${r.id}${position}`} b={r} opts={opts} wait={waitFriends} onOpen={setOpen} style={{ order: gi * 40 + i + 1 }} />),
+                ...records.filter(r => r.group === g).map((r, i) => <RecordRow key={`${r.id}${position}`} b={r} opts={opts} wait={waitFriends} onOpen={b => { setOpen(b); scrollRef.current?.scrollTo({ top: 0 }) }} style={{ order: gi * 40 + i + 1 }} />),
               ])
-            : <BoardList boardId={current.id} board={board} busy={busy} failed={failed} retry={retry} unit={current.unit} me={uid} friends={friendsOn} onEveryone={() => setFriendsPick(false)} />}
+            : <BoardList boardId={current.id} board={board} busy={busy} failed={failed} retry={retry} unit={current.unit} me={uid} friends={friendsOn} onEveryone={() => setFriendsPick(false)} skip={podium ? 3 : 0} />}
           {!adsDisabled && <div id={AD_ID} className="ad-cntr1-mobile lb-list-ad" style={{ order: overview ? 1000 : AD_AFTER }} />}
         </div>
-        </div>
+        <ScreenFooter sport={sport} />
       </div>
-      <ScreenFooter sport={sport} />
+      {current && !overview && (
+        <div className="lbd-pin">
+          <Standing boardId={current.id} board={board} unit={current.unit} p={p} sport={sport} boardSport={dataSport} />
+        </div>
+      )}
     </div>
   )
 }
