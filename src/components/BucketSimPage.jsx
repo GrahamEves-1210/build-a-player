@@ -2178,7 +2178,8 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
       mvp = { name: userName, short: userName, team: team?.short, ppg, rpg, apg, isPlayer: true }
     } else {
       const playerEntry = { name: userName, short: userName, team: team?.short, ppg, rpg, apg, isPlayer: true }
-      const allMVP = [...MVP_POOL, playerEntry].map(c => ({ ...c, w: Math.pow(Math.max(0, mvpScore(c.ppg, c.rpg, c.apg)), 2.5) }))
+      // (only a line that beats his can take it from him: owner 12-02, 32/13/9 lost to Magic's 22/7/9)
+      const allMVP = [...MVP_POOL.filter(c => mvpScore(c.ppg, c.rpg, c.apg) > myScore), playerEntry].map(c => ({ ...c, w: Math.pow(Math.max(0, mvpScore(c.ppg, c.rpg, c.apg)), 2.5) }))
       const totalW = allMVP.reduce((s, c) => s + c.w, 0)
       let rand = Math.random() * totalW; mvp = allMVP[0]
       for (const c of allMVP) { rand -= c.w; if (rand <= 0) { mvp = c; break } }
