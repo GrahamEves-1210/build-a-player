@@ -79,8 +79,8 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
   const [cb, setCb] = useState(cbSafe)
   const flipCb = v => { setCbSafe(v); setCb(v) }
   // Simple jerseys: the flat 2D drawing (lib/jerseyArt.js SIMPLE_JERSEYS_KEY); every picture is drawn again, so it reloads
-  const [simple, setSimple] = useState(() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })
-  const flipSimple = v => { try { if (v) localStorage.setItem(SIMPLE_JERSEYS_KEY, '1'); else localStorage.removeItem(SIMPLE_JERSEYS_KEY) } catch { /* */ } setSimple(v); setTimeout(() => window.location.reload(), 250) }
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) !== '0' } catch { return true } })
+  const flipSimple = v => { try { localStorage.setItem(SIMPLE_JERSEYS_KEY, v ? '1' : '0') } catch { /* */ } setSimple(v); setTimeout(() => window.location.reload(), 250) }
   const [notifs, setNotifs] = useState(notifPrefs)
   const [faq, setFaq] = useState(null)
 

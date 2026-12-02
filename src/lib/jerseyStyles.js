@@ -94,16 +94,18 @@ function sticker(kit, n, tank, u) {
   const out = [`<defs><clipPath id="${u}b"><path d="${S.body}"/></clipPath></defs>`]
   // the die-cut: a hard shadow, a hairline round the cut so it holds on a white card, the white border
   out.push(
-    `<path d="${S.body}" fill="#000" stroke="#000" stroke-width="20" stroke-linejoin="round" opacity=".2" transform="translate(3 6)"/>`,
-    `<path d="${S.body}" fill="#c9d0cc" stroke="#c9d0cc" stroke-width="21" stroke-linejoin="round"/>`,
-    `<path d="${S.body}" fill="#ffffff" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>`,
-    `<path d="${S.body}" fill="${kit.body}"/>`,
+    // (owner 12-01: no white die-cut border, and less cheap: a soft drop shadow, a fine dark edge, a gentle light
+    // falling from the shoulders)
+    `<path d="${S.body}" fill="#000" opacity=".28" transform="translate(2 5)"/>`,
+    `<path d="${S.body}" fill="${kit.body}" stroke="${mix(kit.body, '#000000', 0.55)}" stroke-width="3" stroke-linejoin="round"/>`,
+    `<defs><linearGradient id="${u}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${dark ? 0.14 : 0.2}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>`,
     `<g clip-path="url(#${u}b)">`,
   )
   if (!tank) S.sleeves.forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveBands(kit, S.cuffs[i], 1.1, 6)}</g>`))
   out.push(number(kit, n, S.num, u, { small: S.small, lwL: 4.4, lwS: 5.4 }))
   // (a white kit keeps a printed keyline, so it doesn't melt into its own border)
   if (pale) out.push(`<path d="${S.body}" fill="none" stroke="${shade(kit.body, 0.72)}" stroke-width="5"/>`)
+  out.push(`<path d="${S.body}" fill="url(#${u}lg)"/>`)
   // one flat shade down the far side, the printed kind (no blend)
   out.push(`<path d="${S.shadeSide}" fill="#000" opacity="${dark ? 0.32 : pale ? 0.07 : 0.14}"/>`)
   if (tank) S.arms.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="9"/>`))
@@ -315,11 +317,11 @@ function dieCut(kit, n, tank, u, V, only = '') {
     const cut = (sw, fill, extra = '') => `<path d="${S.sil}" fill="${fill}" stroke="${fill}" stroke-width="${f1(sw)}" stroke-linejoin="round"${extra}/>`
     const out = [`<defs><clipPath id="${id}b"><path d="${bodyD}"/></clipPath>` + (tank ? '' : S.sleeves.map((sl, i) => `<clipPath id="${id}c${i}"><path d="${sl}"/></clipPath>`).join('')) + '</defs>', `<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${k.toFixed(4)})">`]
     // the die-cut: its hard shadow, the vinyl's thickness under the rim (bold), the grey cut edge, the white rim
-    out.push(cut(2 * b, '#000', ` opacity="${shO}" transform="translate(${sh[0]} ${sh[1]})"`))
-    if (lip) out.push(cut(2 * b + 2 * edge, '#b9c2bd', ` transform="translate(0 ${lip})"`))
-    out.push(cut(2 * b + 2 * edge, lip ? '#c9d1cd' : '#d3d9d6'), cut(2 * b, '#ffffff'))
-    // the cloth, flat
-    out.push(`<path d="${bodyD}" fill="${kit.body}"/>`, `<g clip-path="url(#${id}b)">`)
+    // (owner 12-01: no white die-cut rim, less cheap: a soft shadow under the cloth, a fine dark edge, a gentle light
+    // from the shoulders down)
+    out.push(`<path d="${bodyD}" fill="#000" opacity=".3" transform="translate(2 5)"/>`)
+    out.push(`<defs><linearGradient id="${id}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${lum(kit.body) < 0.03 ? 0.14 : 0.2}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`)
+    out.push(`<path d="${bodyD}" fill="${kit.body}" stroke="${mix(kit.body, '#000000', 0.55)}" stroke-width="3" stroke-linejoin="round"/>`, `<g clip-path="url(#${id}b)">`, `<path d="${bodyD}" fill="url(#${id}lg)"/>`)
     if (!tank) S.sleeves.forEach((sl, i) => out.push(`<g clip-path="url(#${id}c${i})">${sleeveBands(kit, S.cuffs[i], small ? 1.25 : 1.05, small ? 5 : 5.5)}</g>`))
     // the far side in one flat shade (a black kit is lit on the near side instead, so the shade still shows)
     const side = V.far === 'side'

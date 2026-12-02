@@ -1082,7 +1082,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           {/* his face (tap: change it), his club's logo on its corner */}
           <button type="button" className="cr-head-face" onClick={() => { setFaceOpen(true); sfx('tap') }} aria-label="Edit his face and number">
             <CareerFace c={c} size={64} />
-            <img src={logoFor(c.team)} alt="" className="cr-head-logo" />
+            {/* (no second badge on the corner: his team's badge is already behind his face, owner 12-01) */}
             <span className="cr-head-edit">EDIT</span>
           </button>
           {/* the team, the player (his name, not the account's look), then where he is in it */}

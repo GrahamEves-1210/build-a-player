@@ -449,7 +449,8 @@ function stitching(kit, S, u) {
 // mode: 'L' (the sewn number), 'S' (a heavier, bigger one: drawn 40px or under; owner 12-01: phones get the same drawing as desktop), 'both' (picked by the picture's size)
 // Settings → Simple jerseys (owner 12-01): the earlier flat 2D drawing, no render over it (read once: the setting reloads)
 export const SIMPLE_JERSEYS_KEY = 'bap_simple_jerseys'
-const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })()
+// (owner 12-01: 2D jerseys by default; the 3D ones only when the setting is turned off, '0')
+const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) !== '0' } catch { return true } })()
 function jersey3d(kit, number, cut, u, mode = 'L') {
   if (!LAYERS || SIMPLE) return null
   if (cut === 'tank') return tank3d(kit, number, u, mode)
