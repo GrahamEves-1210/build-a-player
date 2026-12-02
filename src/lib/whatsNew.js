@@ -46,9 +46,9 @@ const DEC_2 = {
     {
       name: 'Franchise',
       items: [
+        'Franchise Sandbox: edit any player\'s ratings in the build screens, turn injuries off, and force through a trade the other team turned down',
         'A Settings tab: salary cap, job security, Sandbox and a Simple UI for slower devices',
         'The coaching carousel: turn Job security off in Settings and your head coach can be fired after a bad stretch, or hired away by another team after a winning run',
-        'Franchise Sandbox in the Shop: edit any player\'s ratings in the build screens, turn injuries off, and force through a trade the other team turned down',
         'NBA: the All-Stars named at midseason',
         'Football: extension talks during the season',
         'Skip the draft: every pick is made off the board and the roster\'s needs',
