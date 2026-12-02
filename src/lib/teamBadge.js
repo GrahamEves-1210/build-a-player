@@ -7,14 +7,12 @@
 //   NBA     a roundel: rim, pin line, the ball's seams pressed faintly into the field
 //   college a letterman's felt patch: a stitched border, chenille letters on an arch, the school on a bowed banner
 //   (a conference drawn as a badge keeps the varsity shield with a chevron, in graphite)
-//   soccer  a club crest (lib/badgeConcepts/club.js): a shield by country, the town on a chief, the shirt's pattern
-//           in an inner shield, the abbreviation on a bar across it; nations on a gold-rimmed shield under their stars
+//   soccer  a club crest: the abbreviation on the field, the shirt's pattern (stripes, hoops, halves, a sash) below a rule
 //
 // Enamel and metal: a lit rim, a dark keyline that keeps a navy badge off a dark screen, a soft sheen across the top.
 // Drawn 40px or under (a list row, a scoreboard) the sheen and the fine work drop out and the letters grow
 // (a media query inside the SVG picks, so one picture serves every size).
 import { draw as drawPatch } from './badgeConcepts/patch.js'
-import { draw as drawClub } from './badgeConcepts/club.js'
 import { NFL_LOOKS, NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { norm, lum, contrast, dist, shade, mix, readOn } from './artColor.js'
 import { word } from './artType.js'
@@ -294,7 +292,6 @@ const prep = (league, team, colors) => {
 // the badge's drawing on its own (100 × 100 units), for a picture that sets it in a corner (lib/jerseyArt.js)
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
   if (league === 'nfl') return `<g transform="translate(50 50) scale(1.06) translate(-50 -50)">${drawPatch(team, { size: 200 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`   // (the flat direction here too: the jersey cards' corner badge)
-  if (league === 'soc' || league === 'nat') return drawClub(team, { league, size: 200, colors }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')   // (owner 12-02: the club crest)
   const [kind, look, t] = prep(league, team, colors)
   return badge(kind, look, t, 'c' + (++seq).toString(36) + '_', small)
 }
@@ -312,7 +309,6 @@ export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
 export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
   // (owner 12-02: the flat premium direction on football's badges, to judge in the game before it goes everywhere)
   if (league === 'nfl' && !chip) return drawPatch(team, { size, place: place || undefined }).replace('viewBox="0 0 100 100"', 'viewBox="1.2 1.2 97.6 97.6"')   // (a size up, owner 12-02)   // (owner 12-02: the heritage patch on local, to judge)
-  if ((league === 'soc' || league === 'nat') && !chip) return drawClub(team, { league, size, place: place || undefined, colors })   // (owner 12-02: soccer's own club crest)
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
