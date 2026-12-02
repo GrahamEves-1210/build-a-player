@@ -257,7 +257,7 @@ export function MatchRow({ v, short, seed, sc, win, abbr = false, tbd = false })
     <div className={cx('col-mrow', win && 'is-win', me && 'is-me')}>
       {seed != null && <em>{seed}</em>}
       <Logo v={v} short={short} size={22} />
-      <span className="col-mrow-name" title={v.school(short)}>{abbr ? short : v.school(short)}</span>
+      <span className="col-mrow-name" title={v.school(short)}>{abbr ? '' : v.school(short)}</span>
       <b>{sc ?? ''}</b>
     </div>
   )

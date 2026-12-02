@@ -31,6 +31,8 @@ import { reducedMotion, readable } from '../simFlow'
 import { APP_ART } from '../../lib/platform'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
+// a bare team code ("DAL"): never printed beside the team's badge, which carries it (owner 12-02)
+const isCode = x => typeof x === 'string' && /^[A-Z0-9&]{2,4}$/.test(x)
 export { SectionHead, Stat, StatStrip, TierRing }
 
 // ── icons (stroke, currentColor) ──
@@ -353,8 +355,8 @@ export function GameList({ rows, title = null, count = null, onRow = null, end =
               <span className="sk-game-when">{r.when}</span>
               <span className="sk-game-mid">
                 <span className="sk-game-opp">
-                  {r.logo ? <img src={r.logo} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="sk-game-nologo" />}
-                  <span className="sk-game-vs">{r.vs}</span><span className="sk-game-name">{r.opp}</span>
+                  {r.logo ? <img src={r.logo} alt={isCode(r.opp) ? r.opp : ''} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="sk-game-nologo" />}
+                  <span className="sk-game-vs">{r.vs}</span>{!(r.logo && isCode(r.opp)) && <span className="sk-game-name">{r.opp}</span>}
                   {r.tag && <span className="bap-chip sk-game-tag">{r.tag}</span>}
                 </span>
                 {r.line && <span className="sk-game-line">{r.line}</span>}
@@ -457,7 +459,7 @@ export function StandingsTable({ title, rows, lines = {} }) {
             {lines[i] && <div className="sk-std-div">{lines[i]}</div>}
             <div className={cx('sk-std-row', r.me && 'is-me')}>
               <span className="sk-std-n">{i + 1}</span>
-              <span className="sk-std-team"><img src={r.logo} alt="" loading="lazy" /><b>{r.short}</b></span>
+              <span className="sk-std-team">{r.logo ? <img src={r.logo} alt={r.short} loading="lazy" /> : <b>{r.short}</b>}</span>
               <span className="sk-std-rec">{r.w}–{r.l}</span>
               <span className="sk-std-gb">{r.gb}</span>
             </div>
@@ -498,8 +500,7 @@ export function ScoreBug({ label, sub = null, info = null, away, home, phase, cl
   const side = (s, right) => (
     <div className={cx('sk-bug-side', right && 'is-right', s.me && 'is-me')} style={{ '--c': s.color }}>
       <span className="sk-bug-team">
-        {s.logo && <img src={s.logo} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden' }} />}
-        <b>{s.short}</b>{s.seed ? <small>{s.seed}</small> : null}
+        {s.logo ? <img src={s.logo} alt={s.short ?? ''} draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <b>{s.short}</b>}{s.seed ? <small>{s.seed}</small> : null}
       </span>
       <span key={phase === 'post' ? 'f' : s.score} className={cx('sk-bug-score', phase === 'live' && 'is-tick')}>{s.score}</span>
     </div>

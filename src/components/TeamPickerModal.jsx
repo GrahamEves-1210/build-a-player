@@ -269,8 +269,7 @@ export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, 
                 <div className="tpm-result-bg" />
                 <img src={result.logo} alt={result.name} className="tpm-result-logo" />
                 <div className="tpm-result-name">{result.name}</div>
-                <div className="tpm-result-abbr">{result.short}</div>
-              </div>
+                              </div>
             )}
 
             <button
@@ -288,8 +287,7 @@ export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, 
                 <div className="tpm-result-bg" />
                 <img src={result.logo} alt={result.name} className="tpm-result-logo" />
                 <div className="tpm-result-name">{result.name}</div>
-                <div className="tpm-result-abbr">{result.short}</div>
-              </div>
+                              </div>
             ) : (
               <>
                 <input
@@ -308,8 +306,7 @@ export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, 
                       onClick={() => handlePickTeam(team)}
                     >
                       <img src={team.logo} alt={team.short} className="tpm-team-logo" />
-                      <span className="tpm-team-abbr">{team.short}</span>
-                    </button>
+                                          </button>
                   ))}
                 </div>
               </>

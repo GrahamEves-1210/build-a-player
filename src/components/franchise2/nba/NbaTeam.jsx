@@ -129,7 +129,7 @@ function Trades({ F, act, onBack }) {
         )}
         <Chyron tone="ink" size="s" title="Pick a trade partner" />
         <div className="nb-wall">
-          {SHORTS.filter(s => s !== F.team).map(s => <button key={s} type="button" className="fsu-tm" style={fkVars(s)} onClick={() => { setThem(s); setSide(1); sfx('tap') }} aria-label={TEAM[s].name}><KLogo s={s} size={40} /><small>{s}</small></button>)}
+          {SHORTS.filter(s => s !== F.team).map(s => <button key={s} type="button" className="fsu-tm" style={fkVars(s)} onClick={() => { setThem(s); setSide(1); sfx('tap') }} aria-label={TEAM[s].name}><KLogo s={s} size={40} /></button>)}
         </div>
       </div>
     )

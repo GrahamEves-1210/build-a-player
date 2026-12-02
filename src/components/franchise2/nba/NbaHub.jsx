@@ -364,7 +364,7 @@ function Strip({ F, owner }) {
             <div key={`${g.d}-${opp}`} className={`fh-wk${done ? (won ? ' is-w' : ' is-l') : ''}${g === G[k] ? ' is-now' : ''}`}>
               <small>{dateText(F, g.d)}</small>
               <span className="fh-wk-logo">{!home && <i>@</i>}<KLogo s={opp} size={26} /></span>
-              <b>{done ? `${won ? 'W' : 'L'} ${home ? g.hs : g.as}-${home ? g.as : g.hs}` : TEAM[opp].short}</b>
+              <b>{done ? `${won ? 'W' : 'L'} ${home ? g.hs : g.as}-${home ? g.as : g.hs}` : ''}</b>
             </div>
           )
         })}
@@ -468,7 +468,7 @@ function SeriesRow({ F, hi, lo, S, g, txt, big = false }) {
       {[hi, lo].map(s => (
         <span key={s} className={`nb-ser-t${(S?.done || g?.hs != null) && !won(s) ? ' is-out' : ''}`} style={fkVars(s)}>
           {seedOf(F, s) && <i className="nb-seed">{seedOf(F, s)}</i>}
-          <KLogo s={s} size={big ? 30 : 22} /><b>{big ? TEAM[s].nick : TEAM[s].short}</b>{S && <em>{s === hi ? S.wh : S.wl}</em>}{g?.hs != null && <em>{s === g.h ? g.hs : g.as}</em>}
+          <KLogo s={s} size={big ? 30 : 22} />{big && <b>{TEAM[s].nick}</b>}{S && <em>{s === hi ? S.wh : S.wl}</em>}{g?.hs != null && <em>{s === g.h ? g.hs : g.as}</em>}
         </span>
       ))}
       {txt && <small>{txt}</small>}

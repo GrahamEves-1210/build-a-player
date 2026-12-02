@@ -560,8 +560,7 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
                 <div className="tpm-result-bg" />
                 <img src={`/logos/nba/${result.short}.png`} alt={result.name} className="tpm-result-logo" />
                 <div className="tpm-result-name">{result.name}</div>
-                <div className="tpm-result-abbr">{result.short}</div>
-              </div>
+                              </div>
             ) : (
               <>
                 <div className="tpm-subheading">{subheading}</div>
@@ -581,8 +580,7 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
                       onClick={() => handlePickTeam(team)}
                     >
                       <img src={`/logos/nba/${team.short}.png`} alt={team.short} className="tpm-team-logo" />
-                      <span className="tpm-team-abbr">{team.short}</span>
-                    </button>
+                                          </button>
                   ))}
                 </div>
               </>
@@ -1220,7 +1218,7 @@ function FullBracket({ myConf, confBracket, otherBracket, myShort, mySeed, teamC
       >
         <img src={`/logos/nba/${team.short}.png`} alt={team.short} className="brk2-logo" onError={e => e.target.style.display='none'} />
         <span className="brk2-seed">{displaySeed}</span>
-        <span className="brk2-abbr">{team.short}</span>
+        <span className="brk2-abbr" />
         {showWins && <span className="brk2-live-score">{winsDisplay}</span>}
       </div>
     )

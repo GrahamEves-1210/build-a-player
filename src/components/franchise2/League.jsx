@@ -138,8 +138,8 @@ function Scores({ F }) {
           const aw = g.as > g.hs, hw = g.hs > g.as, me = g.h === F.team || g.a === F.team
           return (
             <div key={i} className={`fd-game${me ? ' is-me' : ''}`} aria-label={scoreText(g)}>
-              <span className={aw ? 'is-w' : 'is-l'} style={fkVars(g.a)}><KLogo s={g.a} size={24} /><b>{g.a}</b><strong>{g.as}</strong></span>
-              <span className={hw ? 'is-w' : 'is-l'} style={fkVars(g.h)}><KLogo s={g.h} size={24} /><b>{g.h}</b><strong>{g.hs}</strong></span>
+              <span className={aw ? 'is-w' : 'is-l'} style={fkVars(g.a)}><KLogo s={g.a} size={24} /><b /><strong>{g.as}</strong></span>
+              <span className={hw ? 'is-w' : 'is-l'} style={fkVars(g.h)}><KLogo s={g.h} size={24} /><b /><strong>{g.hs}</strong></span>
               <small>{g.ot ? 'F/OT' : 'FINAL'}{DIV_OF[g.h] === DIV_OF[g.a] ? ' · DIV' : ''}</small>
             </div>
           )

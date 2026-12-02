@@ -5,7 +5,8 @@ import { realOf } from '../../lib/franchise2/league'
 import { jersey } from '../../lib/franchise2/roster'
 import { sfx, haptic } from '../../lib/juice'
 import { photoOf, chipCls, outlineCls } from './bits'
-import './kit.css'
+import './kit.css'
+
 import { teamKit } from '../../lib/franchise2/kits'
 import { APP_ART } from '../../lib/platform'
 
@@ -155,8 +156,8 @@ function TickItem({ x }) {
     const aw = x.as > x.hs, hw = x.hs > x.as
     return (
       <span className="fk-ti fk-ti--score">
-        <span className={aw ? 'is-win' : ''}><KLogo s={x.a} size={18} />{x.a}<b>{x.as}</b></span>
-        <span className={hw ? 'is-win' : ''}><KLogo s={x.h} size={18} />{x.h}<b>{x.hs}</b></span>
+        <span className={aw ? 'is-win' : ''}><KLogo s={x.a} size={18} /><b>{x.as}</b></span>
+        <span className={hw ? 'is-win' : ''}><KLogo s={x.h} size={18} /><b>{x.hs}</b></span>
         {x.tag && <small>{x.tag}</small>}
       </span>
     )
@@ -192,7 +193,7 @@ function BugTeam({ s, pts, rec, ball, win, lose }) {
   return (
     <span className={`fk-bug-t${win ? ' is-win' : ''}${lose ? ' is-lose' : ''}`} style={fkVars(s)}>
       <KLogo s={s} size={24} />
-      <span className="fk-bug-n"><b>{s}{ball && <i className="fk-bug-ball" aria-label="ball" />}</b>{rec && <small>{rec}</small>}</span>
+      <span className="fk-bug-n"><b>{ball && <i className="fk-bug-ball" aria-label="ball" />}</b>{rec && <small>{rec}</small>}</span>
       <strong key={pts} className="fk-bug-pts">{pts}</strong>
     </span>
   )

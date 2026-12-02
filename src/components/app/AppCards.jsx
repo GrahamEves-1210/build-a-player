@@ -207,7 +207,7 @@ function SetTile({ s, onOpen, i }) {
   return (
     <button className={cls} style={{ '--tc': s.color ?? (s.gold ? '#D4AF37' : s.purple ? '#a855f7' : '#86ECBA'), '--d': `${Math.min(i, 16) * 18}ms` }} onClick={onOpen}>
       {s.kind === 'team'
-        ? <><img src={s.logo} alt="" className="ag-set-tile-logo" loading="lazy" /><span className="ag-set-tile-short">{s.short}</span></>
+        ? <><img src={s.logo} alt={s.short} className="ag-set-tile-logo" loading="lazy" /></>
         : <><span className="ag-set-kind-title">{s.title}</span><span className="ag-set-kind-sub">{s.sub}</span></>}
       <span className="ag-set-tile-bar"><span style={{ width: `${(s.owned / s.total) * 100}%` }} /></span>
       <span className="ag-set-tile-n">{s.owned}/{s.total}{s.kind !== 'team' && !done ? ` · ${setReward(s.total)} XP` : ''}</span>

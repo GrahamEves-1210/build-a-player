@@ -190,8 +190,8 @@ function CBBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
           <div className="cfb-conf-strip">
             {data ? data.conferences.map(c => (
               <span key={c.id} className="cfb-conf-chip" title={c.name}>
-                <img className="cfb-conf-plate" src={confLogo(c)} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }} />
-                <b>{c.short}</b><small>{c.teams}</small>
+                <img className="cfb-conf-plate" src={confLogo(c)} alt={c.short} loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }} />
+                <small>{c.teams}</small>
               </span>
             )) : <SkChips n={10} label="Loading the conferences" />}
           </div>
