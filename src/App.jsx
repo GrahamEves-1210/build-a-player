@@ -651,9 +651,11 @@ export default function App() {
     if (IS_APP || APP_LOOK) {   // a finished game is kept around (Home → resume), so clear it
       setSimResult(null)
       setMobileView('spin')
-      setSpinResetKey(k => k + 1)
-      setGameKey(k => k + 1)
     }
+    // a new build's reels start empty everywhere (owner 12-02: on the website a two-way build's corner page kept the
+    // receiver last spun on the reels, and his chips went in with no DB ratings)
+    setSpinResetKey(k => k + 1)
+    setGameKey(k => k + 1)
     sandboxTainted.current = isCustomMode
     setStartersPick(false)   // a new build starts without it
     setPage('game')

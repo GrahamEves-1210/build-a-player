@@ -750,8 +750,28 @@ const ninesOf = c => (c?.sport === 'soccer' && hasOldSoccerKeys(c) ? migrateSocc
 // (baseball's the same, saved before its nine, 2026-11-28: data/mlb-attrs.js migrateBaseballKeys)
 // (a save from before specialties, 2026-11-20: the role its build fits now, written down so it never moves; no grade changes)
 const withSpecialty = c => { if (!c || c.specialty || !c.build) return c; const sp = specialtyFor(c.sport ?? 'nfl', c.pos, c.build); return sp ? { ...c, specialty: sp } : c }
+// a rating saved blank (owner 12-02: a two-way build's corner page kept the receiver last spun, and his chips went in
+// with no DB ratings): it read F, upgrades never moved it, and the defense it fed played no snaps. It becomes a B- (5,
+// the game's rating for a man not rated at a trait), and the OVR is worked out again
+function healBlanks(c) {
+  const b = c?.build
+  if (!b || typeof b !== 'object' || c.sport === 'baseball') return c
+  const build = fillBlanks(b)
+  if (build === b) return c
+  const base = c.base && typeof c.base === 'object' ? fillBlanks(c.base) : c.base
+  let ovr = c.ovr
+  try { const o = ovrOf(c.pos, build, c.sport); if (isNum(o)) ovr = o } catch {}
+  return { ...c, build, base, ovr }
+}
+function fillBlanks(b) {
+  const bad = Object.entries(b).filter(([, v]) => v && typeof v === 'object' && !isNum(v.val))
+  if (!bad.length) return b
+  const out = { ...b }
+  for (const [t, v] of bad) out[t] = { ...v, val: 5 }
+  return out
+}
 function opened(c00) {
-  const c0 = ninesOf(c00)
+  const c0 = healBlanks(ninesOf(c00))
   const c1 = withSpecialty(noLineFmvp(healLeague(realAges(c0))))
   // a basketball career from before spots: the one its build leans to, written down so it never moves (hoopSpot)
   const c = c1.sport === 'bucket' && !HOOP_SPOTS.includes(c1.spot) ? { ...c1, spot: hoopSpot(c1) } : c1
@@ -2475,6 +2495,7 @@ export function frameOf(c) {
 // a year younger, and goes to the combine from there
 export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest', slot = 0, owner = null, games = 'advanced', nation = null, college = null, start = 'draft', spot = null, twoWay = false }) {
   const S = SPORT[sport] ?? SPORT.nfl
+  if (sport !== 'baseball' && build && typeof build === 'object') build = fillBlanks(build)   // (never a blank rating: healBlanks)
   const seed = Math.random().toString(36).slice(2, 10)
   const r = seeded(`career-${seed}`)
   // (two-way WR/DB, lib/twoWay.js: a receiver whose card carries the five DB-only ratings too, 14 in all)

@@ -599,6 +599,15 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
     if (panel) panel.scrollTop = 0
   }, [resetKey])
 
+  // a man spun for another position (owner 12-02: a two-way build's last receiver on the corner's page) has none of
+  // this page's ratings: his chips would go in blank (an F that upgrades never move, a defense that never shows up).
+  // The reels start over instead
+  const stale = !!selectedQB && !isBaseball && types.every(t => selectedQB.attrs?.[t] === undefined)
+  useEffect(() => {
+    if (!stale) return
+    clearAll(); setPhase('idle'); setSelectedQB(null); setExcludedQB(null); setDraggingType(null)
+  }, [stale]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => () => clearAll(), [])
   // no left rail while the wheels are up, on any page of any mode (lib/ads.js; a layout effect, so it's held before
   // the page's own ad call in the same commit)
