@@ -3,6 +3,16 @@
 // ReportCard works out the numbers and hands them in; this only lays them out. Every sport and position
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
 import './buildFooter.css'
+import './app/ovh-build.css'
+import { useState, useSyncExternalStore } from 'react'
+import OvhSheet from './app/ovh/Sheet'
+import { IconSliders } from './app/icons'
+import { IS_APP } from '../lib/platform'
+
+// the app on a phone: the sandbox card and the fan line go in the OPTIONS sheet (app overhaul, owner 12-02)
+const PHONE_Q = '(max-width: 768px)'
+const subPhone = fn => { const m = window.matchMedia(PHONE_Q); m.addEventListener('change', fn); return () => m.removeEventListener('change', fn) }
+const usePhoneApp = () => useSyncExternalStore(subPhone, () => IS_APP && window.matchMedia(PHONE_Q).matches, () => false)
 
 // the ring's colour: the game's OVR tiers (the old ring's colours), flat (lib/gradeColors.js, shared with the design system)
 import { ovrTierColor } from '../lib/gradeColors'
@@ -48,8 +58,11 @@ function ShareIcon() {
   )
 }
 
-export default function BuildFooter({ ovr, filled, total, arch, heightStr, weightLbs, hands, posLong, ctaLabel, onSimulate, onShare, solo = false, children }) {
+export default function BuildFooter({ ovr, filled, total, arch, heightStr, weightLbs, hands, posLong, ctaLabel, onSimulate, onShare, solo = false, optsOn = false, sheetNote = null, children }) {
   const complete = filled === total
+  const phoneApp = usePhoneApp()
+  const [opts, setOpts] = useState(false)
+  const inSheet = phoneApp && !!children
   const shown = filled > 0 && ovr ? ovr : null
   const left = total - filled
   const title = arch || (filled === 0 ? 'Spin to start' : 'Build in progress')
@@ -78,6 +91,11 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
             {!complete && <span className="rcf-stat rcf-stat--traits"><b>{filled}/{total}</b><small>Traits</small></span>}
           </div>
         </div>
+        {inSheet && (
+          <button type="button" className={`ovh-bf-opts${optsOn ? ' is-on' : ''}`} onClick={() => setOpts(true)} aria-label={optsOn ? 'Options: Sandbox is on' : 'Options: Sandbox and Starters Only'}>
+            <IconSliders size={22} /><span>{optsOn ? 'SANDBOX' : 'OPTIONS'}</span>
+          </button>
+        )}
       </div>
       {!solo && (
         <div className="rcf-actions">
@@ -89,7 +107,13 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
           )}
         </div>
       )}
-      {children}
+      {inSheet ? (
+        <OvhSheet open={opts} onClose={() => setOpts(false)} eyebrow={posLong} title="Build options" className="ovh-bf-sheet">
+          {/* (Edit Ratings opens its own screen: the sheet steps aside for it) */}
+          <div onClickCapture={e => { if (e.target.closest?.('.ag-sandbox-edit')) setOpts(false) }}>{children}</div>
+          {sheetNote && <div className="ovh-bf-note">{sheetNote}</div>}
+        </OvhSheet>
+      ) : children}
     </div>
   )
 }

@@ -64,7 +64,7 @@ html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rg
 /* HOME: raised in the middle. A dark puck with a green home until it's the page, then the button green. */
 .ovh-tab--home { color: rgba(226, 236, 231, .8); }
 .ovh-tab--home .ovh-tab-icon {
-  width: 54px; height: 46px; margin-top: -20px; border-radius: 16px;
+  width: 54px; height: 44px; margin-top: -14px; border-radius: 15px;
   color: #62E29F;
   background: #18211d;
   border: 1.5px solid rgba(98, 226, 159, .42);

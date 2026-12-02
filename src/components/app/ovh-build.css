@@ -1,0 +1,74 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   APP OVERHAUL: THE BUILD SCREEN (owner 12-02). Every sport's spin/build page in the app (the drop-down spin:
+   .game-layout.ag-drop): one screen, no page scroll. The navbar and the slot bar on top, the player filling the
+   middle, the nameplate and SIMULATE fixed on the tab bar. Sandbox / Starters Only and the fan-project line moved
+   into the OPTIONS sheet (BuildFooter.jsx). Scope: the app on a phone (the website keeps its SEO footer below).
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html.is-app.ovh-shell .game-page-scroll:has(> .game-layout.ag-drop) {
+    bottom: var(--ovh-room-bottom) !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+    display: flex; flex-direction: column;
+    overscroll-behavior: none;
+  }
+  html.is-app.ovh-shell .game-page-scroll > .game-layout.ag-drop {
+    flex: 1 1 auto; min-height: 0 !important; height: auto !important;
+    display: flex !important; flex-direction: column !important;
+    padding: 0 !important; margin: 0 !important;
+  }
+  html.is-app.ovh-shell .game-layout.ag-drop > .field-center {
+    flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; max-height: none !important;
+    margin: 0 !important; overflow: hidden;
+  }
+  /* the player scales with the room he has (he was a fixed 416px) */
+  html.is-app.ovh-shell .game-layout.ag-drop > .field-center .sil-wrap { height: calc(100% - 62px) !important; max-height: 416px; width: auto !important; aspect-ratio: 249 / 416; margin-top: auto !important; margin-bottom: auto !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop > .right-panel-wrap { flex: none !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .panel-right { height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
+  /* the build's long list, the report/comp switch, reset and the fan line: off the screen (the OPTIONS sheet has the line) */
+  html.is-app.ovh-shell .game-layout.ag-drop .panel-right > :is(.build-slots, .panel-footer, .bap-disclaimer, .rc-comp-switch, .rc-comp) { display: none !important; }
+
+  /* the nameplate, compact: the ring, the title and size on one row, SIMULATE under it */
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf {
+    padding: 10px 14px 16px !important; gap: 10px !important; margin: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 0 !important;
+    background: rgba(9, 12, 11, .96) !important;
+  }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf { --rcf-ring: 62px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-plate { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 12px !important; padding: 0 !important; align-items: center !important; min-height: 0 !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr { margin-right: 0 !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr-num { font-size: 28px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr::after { right: -7px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr-lbl { font-size: 11px !important; letter-spacing: 1.4px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-id { padding-left: 4px !important; gap: 2px !important; flex: 1 1 auto; min-width: 0; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-eyebrow { font-size: 13px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-title { font-size: 24px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stats { gap: 14px !important; margin-top: 2px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat b { font-size: 20px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat small { font-size: 13px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-actions { gap: 8px !important; margin: 0 !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop :is(.rcf-cta, .rcf-share) { height: 52px !important; min-height: 0 !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-cta { font-size: 24px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-share { width: 56px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-share span { display: none; }
+}
+
+/* OPTIONS: the key on the nameplate's right that opens the sheet (Sandbox, Starters Only, the fan line) */
+.ovh-bf-opts { display: none; }
+@media (max-width: 768px) {
+  html.is-app.ovh-shell .ovh-bf-opts {
+    position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    width: 58px; height: 58px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, .12); background: #121a16; color: rgba(226, 236, 231, .8);
+    font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease;
+  }
+  html.is-app.ovh-shell .ovh-bf-opts:active { transform: scale(.94); }
+  html.is-app.ovh-shell .ovh-bf-opts svg { width: 22px; height: 22px; }
+  html.is-app.ovh-shell .ovh-bf-opts.is-on { color: #06140c; background: #62E29F; border-color: transparent; }
+  /* the sandbox card lives in the sheet now */
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf > :is(.ag-sandbox, .ag-sandbox-wrap, .rc-sandbox-outer, .ag-sandbox-outer) { display: none !important; }
+}
+.ovh-bf-sheet .ag-sandbox, .ovh-bf-sheet .ag-sandbox-wrap { margin: 4px 0 0 !important; }
+.ovh-bf-note { margin: 16px 0 4px; font-family: var(--ag-body); font-size: 13px; line-height: 1.45; color: rgba(226, 236, 231, .55); text-align: center; }
+.ovh-bf-sheet .ag-sandbox-hint { position: static; display: block; margin: 0 0 8px; font-size: 13px; color: rgba(226, 236, 231, .62); text-align: left; }
+.ovh-bf-sheet .ag-sandbox { display: flex; flex-direction: column; }

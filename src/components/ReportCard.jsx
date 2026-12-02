@@ -483,7 +483,8 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
           heightStr={heightStr} weightLbs={weightLbs} hands={isBaseball ? (hands ?? '--') : null}
           posLong={POS_LONG[compPos] ?? compPos}
           ctaLabel={hasResult ? 'View Results' : (simLabel ?? 'Simulate Season')} onSimulate={onSimulate} onShare={() => setShowShare(true)}
-          solo={isVersusMode}>
+          solo={isVersusMode} optsOn={!!isCustomMode}
+          sheetNote={<Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} className="bap-disclaimer--build" />}>
           {sandbox}
         </BuildFooter>
       ) : (<>
