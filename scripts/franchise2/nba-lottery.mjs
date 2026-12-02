@@ -89,7 +89,9 @@ function drawings(F, label, each) {
 }
 
 // ── 2. the 3-2-1: the 2027 draft ──
-{
+// (owner 12-02: the 2019 system every year, the 3-2-1 written but never run: draft.js LOT321_FROM. Checked again if it's switched back on)
+if (N.LOT321_FROM === Infinity) console.log('skip the 3-2-1: off (the 2019 system every year, draft.js LOT321_FROM)')
+else {
   const F = clone(F0)
   const P = F.po
   const top6 = new Set(['E', 'W'].flatMap(c => P.seeds[c].slice(0, 6)))
