@@ -104,12 +104,25 @@ const teamMark = ({ league, team, colors, badge }) => teamBadgeSvg({ league, tea
 // (a coach's photo with no row in the index keeps the team the screen named: his team's mark, not a grey one)
 const COACH_KEY = /^(nba-)?coaches\//
 const CLASSIC = '.cz-card'
-const classicArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs))
+// One drawing per player, kind and team, kept (owner 12-02, "the game gets slower the longer you play"): every call
+// draws with fresh ids, so the same jersey came out as a new address each time a row was made, and the browser kept
+// each one as a picture of its own (the SVG, its layers decoded) for as long as the page lived: about 100 MB more
+// on every trip round the modes. The same address again is the same picture. (Bounded: the oldest goes first.)
+const ART = new Map()
+const artOnce = (kind, fn) => (key, teamAs) => {
+  const k = kind + '|' + key + '|' + (teamAs ?? '')
+  if (ART.has(k)) return ART.get(k)
+  const out = fn(key, teamAs)
+  if (ART.size >= 800) ART.delete(ART.keys().next().value)
+  ART.set(k, out)
+  return out
+}
+const classicArt = artOnce('bare', (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs)))
 // where the jersey breaks out of its box (owner 11-19: "these don't need to be bound to anything"): drawn bare, no
 // tile, and the screen's own CSS (app-game.css, App art) sets it loose: angled behind the spin card's name, over a
 // row's edge, fanned on Home's pool cards, cut off by a Franchise slab, standing on the depth chart's field
 const BARE = '.sc-card .sc-card-headshot, .qb-reveal-hero, .simp-attr-row .qb-avatar, .cr-trait-av, .crl-man .crl-face, .ag-mode-faces, .fk-l3-slab, .crl-face--sm'
-const bareArt = (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs))   // (a coach stays his team's mark)
+const bareArt = artOnce('bare', (key, teamAs) => (INDEX.p[key]?.split('|')[3] === 'HC' ? null : playerArt(key, key.split('/')[0], 'bare', teamAs)))   // (a coach stays his team's mark)
 let nativeSet = null
 
 // A 3D jersey as a small WebP (owner 12-01: "render jerseys in a webp or smaller type format to make loading easier"):
@@ -130,14 +143,84 @@ function rasterKeep(key, url) {
     if (typeof v === 'string') URL.revokeObjectURL(v)
   }
 }
+// A screen's WebPs go when it's left (owner 12-02, "the game gets slower the longer you play"): once a page change has
+// settled, every WebP no picture in the page still shows is let go and its blob URL freed. The ones still on screen
+// (the dock, a page kept under a sheet) stay; a screen opened again draws its own afresh.
+let releaseTimer = 0
+function releaseRasters() {
+  releaseTimer = 0
+  const shown = new Set()
+  for (const im of document.images) { const s = im.getAttribute('src'); if (s && s.startsWith('blob:')) shown.add(s) }
+  for (const [k, v] of [...RASTER]) if (typeof v === 'string' && !shown.has(v)) { RASTER.delete(k); URL.revokeObjectURL(v) }
+}
+const releaseSoon = () => { clearTimeout(releaseTimer); releaseTimer = setTimeout(releaseRasters, 1500) }
+
+// ── Near the screen first (owner 12-02 memory) ─────────────────────────────────────────────────────────────────
+// A long list (a Franchise roster, Career's seasons, the Cards binder, Salary Cap's board, a leaderboard) had every
+// row's jersey and badge built, decoded and drawn into a WebP the moment the row was made. Now a picture that isn't
+// within a screen of the window holds an empty drawing of the same size (so nothing moves) and gets its art as it
+// comes near. A picture on screen as it's made gets its art in the same turn, before anything paints.
+const NEAR = 600
+const nearView = r => (r.width > 0 || r.height > 0) && r.bottom > -NEAR && r.top < innerHeight + NEAR && r.right > -NEAR / 2 && r.left < innerWidth + NEAR / 2
+const onNear = new WeakMap()   // img → what to do when it comes near
+const waiting = new Set()
+let waitQueued = false, nearIO = null
+const fireNear = im => { const f = onNear.get(im); onNear.delete(im); f?.() }
+function whenNear(img, fn) {
+  onNear.set(img, fn)
+  waiting.add(img)
+  if (waitQueued) return
+  waitQueued = true
+  // (two turns on: after every picture of the same render has been placed and swapped, swapAlt)
+  queueMicrotask(() => queueMicrotask(flushNear))
+}
+function flushNear() {
+  waitQueued = false
+  const list = [...waiting]
+  waiting.clear()
+  // (every box read first, then every picture set: one layout)
+  const now = [], later = []
+  for (const im of list) {
+    if (!onNear.has(im)) continue
+    // (not in the page: a picture for a canvas, or a render not placed yet: as before, at once)
+    if (!im.isConnected) { now.push(im); continue }
+    ;(nearView(im.getBoundingClientRect()) ? now : later).push(im)
+  }
+  for (const im of now) fireNear(im)
+  if (!later.length || typeof IntersectionObserver === 'undefined') { later.forEach(fireNear); return }
+  nearIO ??= new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { nearIO.unobserve(e.target); fireNear(e.target) } }, { rootMargin: `${NEAR}px ${NEAR / 2}px` })
+  for (const im of later) nearIO.observe(im)
+}
+// the empty stand-in: the art's own <svg> tag, closed (same size and proportions, nothing in it)
+const HOLD = new Map()
+function holder(out) {
+  const j = out.indexOf(','), i = out.indexOf('%3E')
+  if (j < 0 || i < j) return null
+  const tag = out.slice(j + 1, i + 3)
+  let h = HOLD.get(tag)
+  if (!h) { h = out.slice(0, j + 1) + tag + '%3C%2Fsvg%3E'; if (HOLD.size < 300) HOLD.set(tag, h) }
+  return h
+}
+// (a jersey or a badge: the drawings worth waiting for; a conference's blank and the board's pictures aren't)
+const heavyArt = out => typeof out === 'string' && out.length > 3000 && out.startsWith('data:image/svg')
+function showArt(img) {
+  const out = img.__artLater
+  if (out == null) return
+  img.__artLater = null
+  nativeSet.call(img, 'src', out)
+  rasterJersey(img, out)
+}
+
 // (twice the screen's pixels, so it stays sharp: owner 12-01, "use larger webps, they lost quality")
 const rasterSize = w => Math.min(1024, Math.max(256, Math.ceil(w * Math.max(2, window.devicePixelRatio || 1) * 2 / 64) * 64))
 function rasterJersey(img, out) {
   if (typeof out !== 'string' || !out.startsWith('data:image/svg') || !out.includes('j3')) return
   const run = () => {
     if (!img.isConnected || img.getAttribute('src') !== out) return
-    const w = img.getBoundingClientRect().width
+    const rect = img.getBoundingClientRect(), w = rect.width
     if (w < 48) return
+    // (off screen: drawn when it comes near)
+    if (!nearView(rect)) return void whenNear(img, () => rasterJersey(img, out))
     const px = rasterSize(w), key = out.length + ':' + px + ':' + out.slice(-180)
     const done = url => { if (url && img.getAttribute('src') === out) nativeSet.call(img, 'src', url) }
     const hit = RASTER.get(key)
@@ -303,7 +386,12 @@ function swapAlt(img) {
   const out = duo || alt?.(img.__artKey, img.__artTeam)
   img.__classic = true
   if (duo) { nativeSet.call(under, 'data-art-under', ''); nativeSet.call(img, 'data-art-duo', '') }
-  if (out) { nativeSet.call(img, 'src', out); if (alt === bareArt) nativeSet.call(img, 'data-art-bare', ''); rasterJersey(img, out) }
+  if (out) {
+    // (a picture still waiting to come near waits with its new art)
+    if (img.__artLater != null) img.__artLater = out
+    else { nativeSet.call(img, 'src', out); rasterJersey(img, out) }
+    if (alt === bareArt) nativeSet.call(img, 'data-art-bare', '')
+  }
   nativeSet.call(img, 'data-art-set', '')
 }
 
@@ -328,7 +416,7 @@ function logoUnder(img) {
   }
   return null
 }
-const duoArt = (key, teamAs) => {
+const duoArt = artOnce('duo', (key, teamAs) => {
   // (a man with no photo, x/<league>/<TEAM>/<number>…: his team's jersey with his number)
   const x = xRow(key, teamAs)
   if (x) return x.colors ? svgUri(jerseySvg({ ...x, variant: 'duo' })) : null
@@ -338,7 +426,7 @@ const duoArt = (key, teamAs) => {
   if (pos === 'HC' || (lg0 !== 'nfl' && lg0 !== 'nba' && lg0 !== 'cfb' && lg0 !== 'cbb')) return null
   const [lg, team] = hinted(lg0, team0, teamAs)
   return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, variant: 'duo' }))
-}
+})
 
 const pending = new Set()
 let queued = false
@@ -401,7 +489,7 @@ export function installAppArt() {
   // the 3D jersey's light (lib/jersey3dData.js), before the first picture is drawn; the flat jersey if it can't load
   // (?j3d=0 on the dev server: the flat jersey, to compare)
   // (2D jerseys, the default, never use the layers: their 240 KB of picture data isn't loaded at all, owner 12-02 memory)
-  const layers = (simpleJerseys() || (import.meta.env.DEV && /[?&]j3d=0/.test(location.search)) ? Promise.reject() : import('./jersey3dData.js')).then(m => { setJersey3d(m.default); cache.clear() }).catch(() => {})
+  const layers = (simpleJerseys() || (import.meta.env.DEV && /[?&]j3d=0/.test(location.search)) ? Promise.reject() : import('./jersey3dData.js')).then(m => { setJersey3d(m.default); cache.clear(); ART.clear() }).catch(() => {})
   // a canvas can't pick its picture by the slot's size: it asks for the one it wants ('small', 'square', 'card')
   // a team's jersey with a given number, for a canvas (the share card's backdrop)
   globalThis.__appTeamJersey = (league, team, number) => svgUri(jerseySvg({ league, team, colors: colorsOf(league, team), number: String(number ?? ''), variant: 'bare', size: 800 }))
@@ -411,6 +499,9 @@ export function installAppArt() {
   globalThis.__appImage = appImage
   globalThis.__appGear = gearDecal   // (a logo worn on drawn gear: the team's badge letters alone)
   globalThis.__appArtVariant = (src, variant) => { const m = HEADSHOT.exec(String(src)); if (!m) return null; const key = m[1].replace(/^.*?public\/headshots\//, ''); return playerArt(key, key.split('/')[0], variant) }
+  // (a page change, from the game or Back/Forward: the screen left lets its WebPs go)
+  window.addEventListener('bap:page', releaseSoon)
+  window.addEventListener('popstate', releaseSoon)
   const st = document.createElement('style')
   st.textContent = FRAME_CSS
   document.head.appendChild(st)
@@ -434,13 +525,19 @@ export function installAppArt() {
   HTMLImageElement.prototype.setAttribute = function (name, value) {
     if (name !== 'src' && name !== 'srcset') return setAttr.call(this, name, value)
     const v = String(value), out = appImage(v)
-    if (name === 'src') mark(this, v, out)
+    if (name === 'src') {
+      mark(this, v, out)
+      // (a jersey or a badge off screen: its empty stand-in until it comes near)
+      const hold = out !== v && heavyArt(out) && holder(out)
+      this.__artLater = hold ? out : null
+      if (hold) { const r = setAttr.call(this, 'src', hold); whenNear(this, () => showArt(this)); return r }
+    }
     const r = setAttr.call(this, name, out)
     if (name === 'src') rasterJersey(this, out)
     return r
   }
   const srcDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
-  if (srcDesc?.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { ...srcDesc, set(v) { const s = String(v), out = appImage(s); mark(this, s, out); srcDesc.set.call(this, out); if (this.isConnected) rasterJersey(this, out) } })
+  if (srcDesc?.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { ...srcDesc, set(v) { const s = String(v), out = appImage(s); mark(this, s, out); this.__artLater = null; srcDesc.set.call(this, out); if (this.isConnected) rasterJersey(this, out) } })
   // SVG <image href>: a team's logo there is a decal on a helmet, a shoulder or a belt: our badge's small drawing
   // takes its place (owner 11-30: "try using our logos on helmets"), the crest and letters that read at a decal's
   // size; a conference's mark goes plain; anything else (a photo) is swapped as usual
