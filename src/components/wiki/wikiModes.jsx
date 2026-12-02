@@ -1,6 +1,6 @@
 import { Link, andList, word, Word, n0, usd } from './wikiBits'
 import { BUDGET, AUCTION_POS, AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, FILLER_VAL, RESET_SECS, BID_SECS } from '../../lib/auctionCore'
-import { BUILD_SECS as BT_SECS, ROLES } from '../../lib/blacktopCore'
+import { BUILD_SECS as BT_SECS } from '../../lib/blacktopCore'
 import { OFF_CALLS, DEF_CALLS } from '../../lib/hoops'
 import { TIERS as SAL_TIERS, BUDGET_OPTIONS } from '../../lib/salaryCore'
 import { competeDelta, FORFEIT_RATING, blacktopDelta, START_RATING } from '../../lib/rating'
@@ -42,7 +42,7 @@ export function ModesPage({ go }) {
       <p>Places move the online rating (three players: {places(3)}; two: {places(2)}) and pay XP and coins. Everyone starts at {n0(START_RATING)}. The tiers: {andList(ONLINE_TIERS.map(([at, n]) => (at ? `${n} (${n0(at)})` : n)))}.</p>
 
       <h2 id="blacktop">Blacktop <span className="wk-tag">ONLINE · BASKETBALL</span></h2>
-      <p>Live streetball against real players: <b>1v1</b>, <b>2v2</b> (a guard and a big a side) and <b>King of the Hill</b> (three players, every man for himself). For a 1v1 or a 2v2, pick a spot in the lobby, then build together in {mins(BT_SECS)} with team chat and a role ({andList(ROLES.map(r => r.name.charAt(0) + r.name.slice(1).toLowerCase()))}). Anyone who walks away mid-build gets an automatic build.</p>
+      <p>Live streetball against real players: <b>1v1</b>, <b>2v2</b> (a guard and a big a side) and <b>King of the Hill</b> (three players, every man for himself). For a 1v1 or a 2v2, pick a spot in the lobby, then build together in {mins(BT_SECS)}. Anyone who walks away mid-build gets an automatic build.</p>
       <ul>
         <li><b>The game.</b> To 11, win by 2: ones inside, twos from beyond the arc, make it take it. Steals, blocks and rebounds change possession.</li>
         <li><b>Calls.</b> During the game a team can call its plays: {andList(OFF_CALLS.map(c => CALL[c]))} on offense, {andList(DEF_CALLS.map(c => CALL[c]))} on defense (no pass or help in a 1v1).</li>

@@ -3,7 +3,7 @@ import { usePresence, fmtCount } from '../../lib/presence'
 import { useLiveCounts, searching } from '../../lib/liveCounts'
 import { LiveLeaveButton } from './LiveLeave'
 import { createPortal } from 'react-dom'
-import { ROOM_SIZE as ALL_SIZE, ROLES, SLOTS as ALL_SLOTS, teamName, captainOf, EMOTES } from '../../lib/blacktop'
+import { ROOM_SIZE as ALL_SIZE, SLOTS as ALL_SLOTS, teamName, captainOf, EMOTES } from '../../lib/blacktop'
 import { CallBar, CallReveal, EmoteBar, useBubbles, CALL_MS } from './LiveCalls'
 import { BUCKET_ATTR } from '../../data/nba-attrs'
 import { valToGrade } from '../../utils/simulation'
@@ -530,10 +530,7 @@ export function BlacktopHud({ bt, onOpenChat, unread, devOpen = false }) {
               </div>
             ))}
           </div>
-          <div className="bt-roles">
-            <span className="bt-roles-lbl">MY ROLE</span>
-            {ROLES.map(r => <button key={r.id} className={`ag-chip${bt.role === r.id ? ' is-on' : ''}`} onClick={() => bt.setRole(r.id)} title={r.sub}>{r.name}</button>)}
-          </div>
+          {/* (no role pick: every game is played live, the player makes every call himself, owner 12-02) */}
         </div>
       )}
     </div>
