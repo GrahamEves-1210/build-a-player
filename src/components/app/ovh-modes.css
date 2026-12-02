@@ -271,3 +271,11 @@ html.app-art .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color:
   .cr-fit .ovh-top .cr-legacy--slim { padding-top: 5px; padding-bottom: 5px; }
   .cr-fit .ovh-foot .tk-intro-go, .ovh-fit .ovh-foot .tk-intro-go { min-height: 50px; }
 }
+
+/* ── Practice (the mini games lab, phone): the filters on top, one list of games under them ── */
+@media (max-width: 760px) {
+  .pr-fit.ovh-fit > .pr-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+  .pr-fit.ovh-fit > .pr-wrap > * { flex-shrink: 0; }
+  .pr-fit.ovh-fit > .pr-wrap > .pr-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--bap-gut, 14px)); padding: 0 var(--bap-gut, 14px) 14px; }
+  .pr-fit .pr-list .pr-sec { margin-top: 0; }
+}

@@ -1131,6 +1131,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
     if (!D.current) D.current = resumeSeason(c)
     const [n, ev] = advanceWeek(c, D.current)
     setCareer(n)
+    if (fit) requestAnimationFrame(() => document.querySelector('.cr-fit .ovh-scroll')?.scrollTo({ top: 0, behavior: 'smooth' }))   // (phone: the week just played, at the top of the feed)
     if (ev?.injury) { sfx('deny'); haptic('heavy'); return }
     if (ev?.game) { sfx(ev.game.won ? 'pop' : 'lock'); if (ev.hits?.some(h => h.big)) sfx('chime') }
     if (ev?.hits?.some(h => h.record)) setRecHit(D.current.records[D.current.records.length - 1])
@@ -1388,7 +1389,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         {tab === 'team' && (fit ? (sub.team === 'fit' ? <TeamFit c={c} /> : <Lineup c={c} />) : <><Lineup c={c} /><TeamFit c={c} /></>)}
         {tab === 'career' && <>{lead && (!fit || sub.career === 'legacy') && <LegacyMeter c={c} />}<CareerTab c={c} L={L} part={fit ? sub.career : null} onDelete={() => { clearCareer(c.sport, c.uid, c.slot ?? 0); setCareer(null); onExit() }} /></>}
       </div>
-      {fit && <div className="ovh-foot cr-foot" ref={setFootEl} />}
+      {fit && <div className="ovh-foot cr-foot" ref={setFootEl} onPointerDown={e => { const b = e.target.closest?.('button'); if (b && !b.disabled) haptic('light') }} />}
     </div>
     </FootSlot.Provider>
     </>

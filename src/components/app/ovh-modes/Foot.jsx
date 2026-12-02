@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { usePhoneFit } from './fit'
+import { haptic } from '../../../lib/juice'
 
 // The hub's action bar (app overhaul, owner 12-02). A hub that fits one phone screen gives its bottom bar's element
 // through FootSlot; any primary action deep in a tab (ADVANCE, START THE SEASON, NEXT ROUND, ON TO 2027…) wrapped in
@@ -18,5 +19,7 @@ export function Foot({ children }) {
 export function useFootSlot(extra = '') {
   const fit = usePhoneFit()
   const [el, setEl] = useState(null)
-  return { fit, el: fit ? el : null, slot: fit ? <div className={`ovh-foot${extra ? ` ${extra}` : ''}`} ref={setEl} /> : null, cls: fit ? ' ovh-fit' : '' }
+  // (a press on the bar's key answers with a light tap of the phone, as a native key does)
+  const press = e => { const b = e.target.closest?.('button'); if (b && !b.disabled) haptic('light') }
+  return { fit, el: fit ? el : null, slot: fit ? <div className={`ovh-foot${extra ? ` ${extra}` : ''}`} ref={setEl} onPointerDown={press} /> : null, cls: fit ? ' ovh-fit' : '' }
 }

@@ -15,6 +15,9 @@ import { romanOf } from '../../lib/mg/kit'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
+import './ovh-modes.css'
+import { usePhoneFit } from './ovh-modes/fit'
+import SubSeg from './ovh-modes/SubSeg'
 import { LB_LIVE } from '../../lib/lbLive'
 import { OL_LIVE } from '../../lib/olLive'
 import { K_LIVE } from '../../lib/kLive'
@@ -50,6 +53,10 @@ const PracticeContest = lazy(() => import('./CareerAllStar').then(m => ({ defaul
 const posFor = (game, sport, role) => role ?? POS[sport].map(([, p]) => p).find(p => PLAYOFF_GAMES[p]?.includes(game) || COMBINE_GAMES[p]?.includes(game)) ?? POS[sport][0][1]
 
 export default function MiniGameLab({ onClose }) {
+  // app overhaul (owner 12-02): on a phone the sport, the version and the grade stay on top, and the games are one
+  // list at a time (key moments, the combine, All-Star Saturday) in the one scroll under them
+  const fit = usePhoneFit()
+  const [grp, setGrp] = useState('moments')
   // (dev only: ?cast=CIN,PIT,qb,nfl puts real rosters on the field, to look at them)
   const [cast, setCast] = useState(null)
   useEffect(() => {
@@ -176,7 +183,7 @@ export default function MiniGameLab({ onClose }) {
     )
   }
   return (
-    <div className="ag-screen ag-screen--read pr-screen">
+    <div className={`ag-screen ag-screen--read pr-screen${fit ? ' ovh-fit pr-fit' : ''}`}>
       <div className="pr-wrap">
         <header className="pr-top">
           <h1 className="ag-h1">Practice</h1>
@@ -202,10 +209,13 @@ export default function MiniGameLab({ onClose }) {
           <span>GRADE</span>
           {GRADES.map(([n, g]) => <button key={n} role="radio" aria-checked={v === n} className={v === n ? 'is-on' : ''} onClick={() => { setV(n); sfx('tap') }}>{g}</button>)}
         </div>
-        <section className="pr-sec"><h2>Key Moments</h2>{lists.moments.map(g => <Row key={g.id + (g.role ?? '')} {...g} />)}</section>
-        <section className="pr-sec"><h2>{sport === 'soccer' ? 'Academy Trial' : sport === 'baseball' ? 'Showcase' : 'Combine'}</h2>{lists.combine.map(g => <Row key={g.id} {...g} />)}</section>
+        {fit && <SubSeg className="pr-subseg" on={lists.allStar.length || grp !== 'allstar' ? grp : 'moments'} onPick={setGrp} items={[['moments', 'KEY MOMENTS', lists.moments.length], ['combine', sport === 'soccer' ? 'TRIALS' : sport === 'baseball' ? 'SHOWCASE' : 'COMBINE', lists.combine.length], ...(lists.allStar.length ? [['allstar', 'ALL-STAR', lists.allStar.length]] : [])]} />}
+        <div className={fit ? 'pr-list ovh-scroll' : 'pr-list'}>
+        {(!fit || grp === 'moments' || (grp === 'allstar' && !lists.allStar.length)) && <section className="pr-sec">{!fit && <h2>Key Moments</h2>}{lists.moments.map(g => <Row key={g.id + (g.role ?? '')} {...g} />)}</section>}
+        {(!fit || grp === 'combine') && <section className="pr-sec">{!fit && <h2>{sport === 'soccer' ? 'Academy Trial' : sport === 'baseball' ? 'Showcase' : 'Combine'}</h2>}{lists.combine.map(g => <Row key={g.id} {...g} />)}</section>}
         {/* (always listed, so the contests can be played any time: owner, 11-24) */}
-        {lists.allStar.length > 0 && <section className="pr-sec"><h2>All-Star Saturday</h2>{lists.allStar.map(g => <Row key={g.id} {...g} />)}</section>}
+        {(!fit || grp === 'allstar') && lists.allStar.length > 0 && <section className="pr-sec">{!fit && <h2>All-Star Saturday</h2>}{lists.allStar.map(g => <Row key={g.id} {...g} />)}</section>}
+        </div>
       </div>
     </div>
   )
