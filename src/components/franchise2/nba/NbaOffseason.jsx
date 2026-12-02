@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import {
   TEAM, STEPS, STEP_NAME, nextStep, manOf, teamOfMan, AWARD_FULL, seasonText, nick, FINISH_TEXT, onClock, available, makePick, draftTo,
   rangeOf, scout, starProspect, resignMine, signFA, faNext, campCheck, CAP_SIM, ROSTER_MAX, draftOrder, addNews, teamOptions, setOption, answerSheet, minPool, signMin, tenderQO, pullFA,
-  records, recText, NC, campInvite, campInviteOk, SCOUT_CARRY, canSandbox, addSandboxProspect,
+  records, recText, NC, campInvite, campInviteOk, SCOUT_CARRY, canSandbox, addSandboxProspect, slotOdds, lotteryLines,
 } from '../../../lib/franchise2/nba'
 import { cleanName, nameOk } from '../../../lib/franchise2/identity'
 import { manPhoto } from './NbaBuilds'
@@ -13,6 +13,7 @@ import { CapBar, dealText } from './NbaTeam'
 import { money } from './NbaHub'
 import { PlayerSheet, canOpenMan } from './NbaRoster'
 import OfferSteppers from './OfferSteppers'
+import { likeLine } from './ScoutReport'
 import { per, f1, seasonOf, statLine } from './awardLine'
 import './nbaoff.css'
 
@@ -315,9 +316,6 @@ function Lottery({ F, go, done = false }) {
   const parts = mine.map(x => `${x.s !== F.team ? `${TEAM[x.s].short} PICK ` : ''}${over ? `NO. ${x.to}` : `${x.odds.toFixed(1)}% FOR NO. 1`}`)
   if (gave) parts.push(`OWN PICK TO ${TEAM[owner(F.team)].short}`)
   const sub = `${nick(F.team).toUpperCase()}: ${parts.length ? parts.join(' · ') : 'NOT IN THE LOTTERY'}`
-  const R = records(F)
-  const pre = L.lottery.slice().sort((a, b) => a.from - b.from)
-  const ownTag = x => { const o = owner(x.s); return o === x.s ? null : `OWNED BY ${TEAM[o].short}` }
   return (
     <section className="nb-lot">
       <Chyron team={F.team} title={`${L.y} Draft Lottery`} sub={sub} />
@@ -326,16 +324,7 @@ function Lottery({ F, go, done = false }) {
         <>
           <Chyron tone="ink" size="s" title="The odds" sub={`${n} TEAMS · ${is321(L) ? `${L.balls ?? L.lottery.reduce((a, x) => a + (x.balls ?? 0), 0)} BALLS` : `${(L.balls ?? 1000).toLocaleString('en-US')} COMBINATIONS`} · ${all ? `ALL ${n} PICKS DRAWN` : `THE TOP ${drawn} PICKS DRAWN`}`} />
           {is321(L) && <BallsNote L={L} />}
-          <ol className="nbo-odds">
-            <li className="nbo-odds-h"><i>SPOT</i><span>TEAM</span><em>NO. 1</em></li>
-            {pre.map(x => (
-              <li key={x.s} className={owner(x.s) === F.team ? 'is-me' : ''} style={fkVars(x.s)}>
-                <i>{x.from}</i>
-                <span><KLogo s={x.s} size={22} /><span><b>{TEAM[x.s].nick}</b><small>{[recText(R[x.s]), x.balls != null && is321(L) ? `${x.balls} ${x.balls === 1 ? 'BALL' : 'BALLS'}` : null].filter(Boolean).join(' · ')}</small>{ownTag(x) && <small>{ownTag(x)}</small>}</span></span>
-                <em>{`${x.odds.toFixed(1)}%`}</em>
-              </li>
-            ))}
-          </ol>
+          <OddsTable F={F} L={L} owner={owner} drawn={done} />
           {!done && <ActionBar><Go onClick={() => { setK(0); sfx('whistle') }}>Open the envelopes</Go></ActionBar>}
         </>
       )}
@@ -360,11 +349,53 @@ function Lottery({ F, go, done = false }) {
         </div>
       )}
       {k >= 0 && !over && <button type="button" className="fh-textbtn" onClick={() => setK(n)}>Show all</button>}
-      {over && !done && <ActionBar><Go onClick={go}>Draft night</Go></ActionBar>}
+      {over && <LotteryLines F={F} L={L} owner={owner} />}
+      {over && !done && (
+        <>
+          <Chyron tone="ink" size="s" title="The odds" sub={`WHERE EACH TEAM WENT IN · ${n} TEAMS`} />
+          <OddsTable F={F} L={L} owner={owner} drawn />
+          <ActionBar><Go onClick={go}>Draft night</Go></ActionBar>
+        </>
+      )}
     </section>
   )
 }
 
+// THE ODDS (owner-approved player report 12-02: the lottery "felt rigged", so every number is on the screen): each
+// team where the records put it, its chance at No. 1 and at the top four (the 2019 system's table, worked out exactly:
+// draft.js slotOdds, ties split), and once drawn, where it landed
+function OddsTable({ F, L, owner, drawn = false }) {
+  const R = records(F)
+  const P = slotOdds(L)
+  const pre = L.lottery.slice().sort((a, b) => a.from - b.from)
+  const ownTag = x => { const o = owner(x.s); return o === x.s ? null : `OWNED BY ${TEAM[o].short}` }
+  const top = drawnOf(L)
+  const t4 = x => P ? P[x.from - 1].slice(0, top).reduce((a, v) => a + v, 0) * 100 : null
+  return (
+    <ol className={`nbo-odds${P ? ' is-t4' : ''}${drawn ? ' is-drawn' : ''}`}>
+      <li className="nbo-odds-h"><i>SPOT</i><span>TEAM</span><em>NO. 1</em>{P && <em>{`TOP ${top}`}</em>}{drawn && <em>PICK</em>}</li>
+      {pre.map(x => (
+        <li key={x.s} className={owner(x.s) === F.team ? 'is-me' : ''} style={fkVars(x.s)}>
+          <i>{x.from}</i>
+          <span><KLogo s={x.s} size={22} /><span><b>{TEAM[x.s].nick}</b><small>{[recText(R[x.s]), x.balls != null && is321(L) ? `${x.balls} ${x.balls === 1 ? 'BALL' : 'BALLS'}` : null].filter(Boolean).join(' · ')}</small>{ownTag(x) && <small>{ownTag(x)}</small>}</span></span>
+          <em>{`${x.odds.toFixed(1)}%`}</em>
+          {P && <em className="nbo-odds-t4">{`${t4(x).toFixed(1)}%`}</em>}
+          {drawn && <em className={`nbo-odds-to${x.to < x.from ? ' is-up' : x.to > x.from ? ' is-down' : ''}`}>{x.to}</em>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+// how it fell, a line a team that jumped (and the worst record's fall), each with the chance it had
+function LotteryLines({ F, L, owner }) {
+  const lines = lotteryLines(L)
+  if (!lines.length) return <p className="nbo-note">{`No team jumped: the top ${drawnOf(L)} went by record.`}</p>
+  return (
+    <ul className="nbo-lot-why">
+      {lines.map(x => <li key={x.s} className={owner(x.s) === F.team ? 'is-me' : ''} style={fkVars(x.s)}><KLogo s={x.s} size={22} /><span>{x.text}</span></li>)}
+    </ul>
+  )
+}
 // the 3-2-1 system's balls as this lottery gave them (F.lot.lottery: balls, rel)
 function BallsNote({ L }) {
   const c = b => L.lottery.filter(x => x.balls === b && !x.rel).length
@@ -534,10 +565,11 @@ export function Prospect({ F, p, act, onPick, sel = false }) {
   // (scouting is for the class still to be picked: not once the draft is over)
   const step = F.phase === 'off' ? F.off?.step : null
   const canScout = !p.dt && (!step || step === 'awards' || step === 'lottery' || (step === 'draft' && !!onClock(F)))
+  const tap = useTap(F)
   return (
-    <div className={`nb-pros${sel ? ' is-sel' : ''}`}>
+    <div className={`nb-pros${sel ? ' is-sel' : ''}${p.gen ? ' is-gen' : ''}`}>
       <span className="nb-pros-rk">{p.rank}</span>
-      <span className="nb-pros-txt"><b>{p.n}</b><small>{p.p} · {draftAge(p)} · {htText(p.ht)} · {p.c}{p.sb ? ' · SANDBOX' : ''}</small></span>
+      <span className="nb-pros-txt" {...tap(p.i)}><b>{p.n}</b><small>{p.p} · {draftAge(p)} · {htText(p.ht)} · {p.c}{p.sb ? ' · SANDBOX' : ''}</small><small className="nb-pros-like">{likeLine(F, p)}</small></span>
       <span className="nb-pros-gr"><b>{R.text}</b><small>{`${p.sc >= 2 ? R.tag : p.sc === 1 ? 'SCOUTED' : 'CEILING'} · ${p.o} TODAY`}</small></span>
       <span className="nb-pros-acts">
         <button type="button" aria-pressed={star} className={star ? 'is-on' : ''} onClick={() => { act(X => { starProspect(X, p.i) }); sfx('tap') }} aria-label="Star">★</button>

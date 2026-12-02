@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import ScoutReport from './ScoutReport'
 import { createPortal } from 'react-dom'
 import {
   TEAM, CONF_OF, SHORTS, CONF_DIVS, DIVS, records, recText, confOrder, coachOrder, teamOvr, myGames, nextMine, dateText, seasonText, CAP_SIM,
@@ -163,6 +164,7 @@ export function PlayerSheet({ F, act, id, owner, onClose }) {
         </div>
         {perGameLine(F, p) && <p className="nb-sheet-line">{seasonText(F.year)}: {perGameLine(F, p, true)}</p>}
         {mine && <MineActs F={F} act={act} p={p} onClose={onClose} />}
+        {pros && <ScoutReport F={F} p={p} />}
         <Ratings p={p} />
         {pros ? <section className="nb-sec"><h3 className="nb-sec-h">Contract</h3><p className="nb-sec-note">{p.dt ? `Drafted by the ${TEAM[p.dt].name}. His first deal is signed when the draft closes.` : `In the ${F.year + 1} draft class.`}</p></section> : <Contract F={F} p={p} />}
         <Career F={F} p={p} s={s} />
