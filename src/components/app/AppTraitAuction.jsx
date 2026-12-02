@@ -11,6 +11,9 @@ import { sfx } from '../../lib/juice'
 import { LinkPill } from './OnlineRecord'
 import { NameTag, AvatarBadge, Entrance } from './NameTag'
 import { guardLeave } from '../../lib/liveLock'
+import './ovh-modes.css'
+import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
+import SubSeg from './ovh-modes/SubSeg'
 const AppAuction = lazy(() => import('./AppAuction'))
 
 // TRAIT AUCTION, the mode's own screen (Compete's old place, owner 11-26): the lobby
@@ -83,6 +86,10 @@ function QueueBody({ au, sportName }) {
 
 export default function AppTraitAuction({ au, sport, onHome }) {
   const live = au.phase !== 'idle'
+  // app overhaul (owner 12-02): on a phone the lobby is one screen: FIND AN AUCTION held at the bottom, the room's
+  // positions, the prizes and how it works as sections (the bidding room itself is the shell's, agent A)
+  const FS = useFootSlot('au-foot')
+  const [sec, setSec] = useState('room')
   const here = usePresence()?.areas?.auction ?? 0
   // how many are waiting in the sport's queue (lib/liveCounts.js), while the lobby's up
   const waiting = useLiveCounts(!live)
@@ -131,7 +138,8 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   const nCollege = collegeKey ? searching(waiting, `au:${collegeKey}-${AUCTION_ANY}`) : null
   if ((!live || inQueue) && au.phase !== 'busy') {
     return (
-      <div className={`ag-screen cp au-screen au-hub cp--${sportKey}${inQueue ? ' is-queue' : ''}${isCollege ? ' is-college' : ''}`}>
+      <FootSlot.Provider value={FS.el}>
+      <div className={`ag-screen cp au-screen au-hub cp--${sportKey}${inQueue ? ' is-queue' : ''}${isCollege ? ' is-college' : ''}${inQueue ? '' : FS.cls}`}>
         <header className="au-hub-stage">
           <div className="au-hub-in">
             <div className="au-hub-top">
@@ -152,6 +160,9 @@ export default function AppTraitAuction({ au, sport, onHome }) {
         {inQueue ? <QueueBody au={au} sportName={sportName} /> : <div className="au-hub-body">
           <div className="au-hub-main">
             {/* what the auction is: every position the room can draw, with its five slots (nobody picks: one queue a sport) */}
+            {FS.fit && <AuctionRecord />}
+            {FS.fit && <SubSeg className="au-subseg" on={sec} onPick={setSec} items={[['room', positions.length > 1 ? 'THE ROOM' : 'POSITION'], ['prizes', 'PRIZES'], ['how', 'HOW IT WORKS']]} />}
+            {(!FS.fit || sec === 'room') && <>
             <div className="au-hub-sec"><span>{positions.length > 1 ? 'POSITION · DRAWN WHEN THE ROOM FILLS' : 'POSITION'}</span></div>
             <div className="au-hub-pos is-list">
               {positions.map(o => {
@@ -164,9 +175,10 @@ export default function AppTraitAuction({ au, sport, onHome }) {
                 )
               })}
             </div>
+            </>}
             {/* how many are in the sport's queue right now, as Blacktop's hub shows it over each mode (hidden at none) */}
-            {nSearching && <span className="au-hub-n"><i aria-hidden="true" />{nSearching} SEARCHING</span>}
-            <button className="ag-btn au-hub-go" onClick={() => au.join(sportKey)}>FIND AN AUCTION <IconArrow size={18} /></button>
+            <Foot>{nSearching && <span className="au-hub-n"><i aria-hidden="true" />{nSearching} SEARCHING</span>}
+            <button className="ag-btn au-hub-go" onClick={() => au.join(sportKey)}>FIND AN AUCTION <IconArrow size={18} /></button></Foot>
             {/* the college auction: its own queue and count, a step down from the main button, in the college accent */}
             {collegeKey && (
               <div className="au-hub-col">
@@ -174,15 +186,18 @@ export default function AppTraitAuction({ au, sport, onHome }) {
                 <button className="ag-btn au-hub-college" onClick={joinCollege} disabled={joining}><span>COLLEGE AUCTION</span><IconArrow size={18} /></button>
               </div>
             )}
-            <AuctionRecord />
+            {!FS.fit && <AuctionRecord />}
           </div>
           <div className="au-hub-side">
+            {(!FS.fit || sec === 'prizes') && <>
             <div className="au-hub-sec"><span>PRIZES</span></div>
             <div className="au-prizes">
               {Array.from({ length: AUCTION_SIZE }, (_, i) => i + 1).map(n => (
                 <span key={n} className="au-prize"><b>{ord(n)}</b><span className="gain"><XpIco /> +{COMPETE_REWARDS[n][0]}</span><span className="gain"><span className="coin-ico coin-ico--sm" /> +{COMPETE_REWARDS[n][1]}</span></span>
               ))}
             </div>
+            </>}
+            {(!FS.fit || sec === 'how') && <>
             <div className="au-hub-sec"><span>HOW IT WORKS</span></div>
             <ol className="au-how">
               <li><b>1</b>{positions.length > 1 ? 'The room draws the position' : `5 slots · $${BUDGET} to fill them`}</li>
@@ -190,9 +205,12 @@ export default function AppTraitAuction({ au, sport, onHome }) {
               <li><b>{positions.length > 1 ? 3 : 2}</b>Highest bid wins the card</li>
               <li><b>{positions.length > 1 ? 4 : 3}</b>Fill first, the rest get random cards</li>
             </ol>
+            </>}
           </div>
         </div>}
+        {!inQueue && FS.slot}
       </div>
+      </FootSlot.Provider>
     )
   }
 
