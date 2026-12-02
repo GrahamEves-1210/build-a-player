@@ -27,11 +27,17 @@ DEPTH = float(os.environ.get('J3D_DEPTH', 0.75))
 ROUND = float(os.environ.get('J3D_ROUND', 0.85))
 ANISO = float(os.environ.get('J3D_ANISO', 0.2))
 # the lamps' power: a strong soft key over a low fill, rims from behind, a near-black studio
-KEY, FILL, RIM, WORLD = (float(os.environ.get(k, v)) for k, v in (('J3D_KEY', 640), ('J3D_FILL', 70), ('J3D_RIM', 200), ('J3D_WORLD', 0.02)))
+KEY, FILL, RIM, WORLD = (float(os.environ.get(k, v)) for k, v in (('J3D_KEY', 400), ('J3D_FILL', 190), ('J3D_RIM', 60), ('J3D_WORLD', 0.05)))
 # the knit (owner 12-01): a wale's width and a course's height in design units (the 200 x 200 picture), how deep it
 # reads, how much of it is the loops' V against the columns
 KNIT, KNIT_H, KNIT_LOOP = (float(os.environ.get(k, v)) for k, v in (('J3D_KNIT', 2.2), ('J3D_KNIT_H', 1.7), ('J3D_LOOP', 1.0)))
-KNIT_AMT, KNIT_DEPTH = float(os.environ.get('J3D_KAMT', 0.45)), float(os.environ.get('J3D_KDEPTH', 0.006))
+KNIT_AMT, KNIT_DEPTH = float(os.environ.get('J3D_KAMT', 0.07)), float(os.environ.get('J3D_KDEPTH', 0.004))
+# calm (owner 12-02: "they are busy", "3d football jerseys still too busy"): a smooth athletic cloth, the knit barely
+# there at card size, only a few broad soft folds (FOLD scales them), no chest wrinkle, shallower seams and hems
+# (SEAM), soft even light (the lamps above), a low satin gloss (GLOSS_*)
+CAP = float(os.environ.get('J3D_CAP', 0.55))
+FOLD, WRINKLE, SEAM = (float(os.environ.get(k, v)) for k, v in (('J3D_FOLD', 0.25), ('J3D_WRINKLE', 0.0), ('J3D_SEAM', 0.45)))
+GLOSS_ROUGH, GLOSS_SPEC, GLOSS_SHEEN = (float(os.environ.get(k, v)) for k, v in (('J3D_GR', 0.74), ('J3D_GS', 0.28), ('J3D_GSH', 0.18)))
 os.makedirs(OUT, exist_ok=True)
 
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
@@ -287,26 +293,27 @@ class Surface:
             dx, dy = x - cx, y - cy
             u = dx * math.cos(tilt) + dy * math.sin(tilt); v = -dx * math.sin(tilt) + dy * math.cos(tilt)
             r = np.sqrt((u / rx) ** 2 + (v / ry) ** 2)
-            z += a * (1 - smoothstep(0.5, 1.12, r)) * (1 - 0.35 * r * r) * smoothstep(0, 18, h)
+            # (calm, owner 12-02: a lower cap with a soft edge; the firm rim threw a wavy highlight across the chest)
+            z += CAP * a * (1 - smoothstep(0.15, 1.3, r)) * (1 - 0.35 * r * r) * smoothstep(0, 18, h)
         f = np.zeros(len(P))
-        for (d, amp, w) in C.get('folds', []): f += amp * line_field(P, d, w)
+        for (d, amp, w) in C.get('folds', []): f += FOLD * amp * line_field(P, d, w)
         # (no drape at the waist, owner 12-01: the lower body hangs smooth, its form the torso's roundness)
         # a little low wrinkle over the chest, so the cloth isn't perfectly smooth there; gone by the waist
-        f += (1 - smoothstep(100, 135, y)) * (0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1))
+        f += WRINKLE * (1 - smoothstep(100, 135, y)) * (0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1))
         # seams pull the cloth in a little: the sleeves' a single join, the side panels' a twin-needle row each side
-        for sd in C['seams']: f -= 0.75 * line_field(P, sd, 1.1)
+        for sd in C['seams']: f -= SEAM * 0.75 * line_field(P, sd, 1.1)
         # (each eased in from its top, under the arm: a seam starting at full depth left a pit there, owner 12-01)
         for sd in C.get('panelSeams', []):
             top = flatten(sd)[0][0]
             ease = smoothstep(0, 10, np.hypot(x - top[0], y - top[1]))
-            f -= 0.8 * line_field(P, sd, 1.0) * ease
-            f += 0.35 * line_field(P, sd, 3.2) * ease
-        if C.get('yoke'): f -= 0.5 * line_field(P, C['yoke'], 1.4)
+            f -= SEAM * 0.8 * line_field(P, sd, 1.0) * ease
+            f += SEAM * 0.35 * line_field(P, sd, 3.2) * ease
+        if C.get('yoke'): f -= SEAM * 0.5 * line_field(P, C['yoke'], 1.4)
         # the hem turned up: a band along the bottom, a groove where it's stitched
         hem = flatten(C['hem'])[0]
         dh = seg_dist(P, [hem])
-        f += 0.45 * (1 - smoothstep(4.0, 5.4, dh))
-        f -= 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
+        f += SEAM * 0.45 * (1 - smoothstep(4.0, 5.4, dh))
+        f -= SEAM * 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
         # the cuffs the same, wrapped round the sleeve
         # (the band stops at the sleeve: run on past the armpit it left a bump on the body's side under the sleeve,
         # the owner's "blemish on the left hip", 12-01)
@@ -316,8 +323,8 @@ class Surface:
             dc = seg_dist(P, [np.array([a - (b - a) * .3, b])])
             side = np.sign(b[0] - 100)
             sl = 1 - smoothstep(-1.5, 0.5, side * (x - C['trunk'][0 if side < 0 else 1]) * -1)
-            f += 0.4 * (1 - smoothstep(3.6, 5.0, dc)) * sl
-            f -= 0.8 * np.exp(-((dc - 5.2) / 0.9) ** 2) * sl
+            f += SEAM * 0.4 * (1 - smoothstep(3.6, 5.0, dc)) * sl
+            f -= SEAM * 0.8 * np.exp(-((dc - 5.2) / 0.9) ** 2) * sl
         return z + 2.6 * f * edge
 
     def z_torso(self, P, front, onEdge):
@@ -358,26 +365,26 @@ class Surface:
         if T.get('soft'):
             # (cloth: the folds and a faint low wrinkle over the chest, eased off the bands' edges so they never bend)
             f = np.zeros(len(P))
-            for (dd, amp, w) in TANK_ARM_FOLDS: f += amp * line_field(P, dd, w) * (1 - smoothstep(96, 128, y)) * smoothstep(78, 90, y)
-            for (dd, amp, w) in TANK_HEM_FOLDS: f += amp * line_field(P, dd, w) * smoothstep(150, 184, y)
-            f += (1 - smoothstep(100, 135, y)) * (0.08 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3))
+            for (dd, amp, w) in TANK_ARM_FOLDS: f += FOLD * amp * line_field(P, dd, w) * (1 - smoothstep(96, 128, y)) * smoothstep(78, 90, y)
+            for (dd, amp, w) in TANK_HEM_FOLDS: f += FOLD * amp * line_field(P, dd, w) * smoothstep(150, 184, y)
+            f += WRINKLE * (1 - smoothstep(100, 135, y)) * (0.08 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3))
             return z + 2.6 * f * smoothstep(5, 10, d)
         for (cx, cy, r, a) in C['pads']:
             z += a * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)) * smoothstep(0, 4, d)
         f = np.zeros(len(P))
         # soft drape below the armholes, gone well above the waist
-        for (dd, amp, w) in C.get('folds', []): f += amp * line_field(P, dd, w)
+        for (dd, amp, w) in C.get('folds', []): f += FOLD * amp * line_field(P, dd, w)
         f *= 1 - smoothstep(96, 124, y)
-        f += (1 - smoothstep(100, 135, y)) * (0.08 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3))
+        f += WRINKLE * (1 - smoothstep(100, 135, y)) * (0.08 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3))
         for sd in C.get('panelSeams', []):
             top0 = flatten(sd)[0][0]
             ease = smoothstep(0, 10, np.hypot(x - top0[0], y - top0[1]))
-            f -= 0.8 * line_field(P, sd, 1.0) * ease
-            f += 0.35 * line_field(P, sd, 3.2) * ease
+            f -= SEAM * 0.8 * line_field(P, sd, 1.0) * ease
+            f += SEAM * 0.35 * line_field(P, sd, 3.2) * ease
         # the hem turned up: a band along the bottom, a groove where it's stitched
         dh = seg_dist(P, [flatten(C['hem'])[0]])
-        f += 0.45 * (1 - smoothstep(4.0, 5.4, dh))
-        f -= 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
+        f += SEAM * 0.45 * (1 - smoothstep(4.0, 5.4, dh))
+        f -= SEAM * 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
         return z + 2.6 * f * smoothstep(0, 3, d)
 
 # ── mesh ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -522,7 +529,7 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False, spec=1.0):
         po = op('ADD', op('MULTIPLY', op('POWER', col, 0.6), 0.65), op('MULTIPLY', loop, 0.35 * KNIT_LOOP))
     mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'
     L.new(po, mx.inputs[0]); mx.inputs[1].default_value = 1.0
-    nk = N.new('ShaderNodeMath'); nk.operation = 'MULTIPLY'; nk.inputs[1].default_value = 0.35
+    nk = N.new('ShaderNodeMath'); nk.operation = 'MULTIPLY'; nk.inputs[1].default_value = 0.15
     L.new(noise.outputs['Fac'], nk.inputs[0]); L.new(nk.outputs[0], mx.inputs[2])
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = mesh_amt * (0.35 if mode == 'gloss' else 1)  # (a smooth satin sheen, not a mottled one)
     bump.inputs['Distance'].default_value = 0.002 if rib else KNIT_DEPTH
@@ -533,9 +540,9 @@ def cloth(name, mode, mesh_scale=260.0, mesh_amt=0.10, rib=False, spec=1.0):
         p.inputs['Specular IOR Level'].default_value = 0.0
     else:
         p.inputs['Base Color'].default_value = (0, 0, 0, 1)
-        p.inputs['Roughness'].default_value = 0.52
-        p.inputs['Specular IOR Level'].default_value = 0.55 * spec
-        p.inputs['Sheen Weight'].default_value = 0.5 * spec
+        p.inputs['Roughness'].default_value = GLOSS_ROUGH
+        p.inputs['Specular IOR Level'].default_value = GLOSS_SPEC * spec
+        p.inputs['Sheen Weight'].default_value = GLOSS_SHEEN * spec
         p.inputs['Sheen Roughness'].default_value = 0.42
     return m
 
@@ -584,11 +591,11 @@ def setup():
     # into shade; the rims only catch the very edges, where the cloth turns away)
     # (a flat tank lit nearly from the front, a little from the left and above: even across the chest, a sheen down
     # its middle, the sides only a little darker; owner 12-01, the NBA's flat kit illustrations)
-    area('key', KEY_AT, KEY, 2.6)
+    area('key', KEY_AT, KEY, 4.0)
     area('fill', (3.2, -2.6, 0.2), FILL, 3.5)
     area('rimL', (-2.6, 2.2, 1.6), RIM, 1.2)
     area('rimR', (2.6, 2.2, 1.8), RIM * 0.7, 1.2)
-    area('top', (0, -0.6, 4.0), 60, 2.4)
+    area('top', (0, -0.6, 4.0), float(os.environ.get('J3D_TOP', 160)), 3.6)
     return sc
 
 def hidden_body(surf):
