@@ -31,6 +31,8 @@ import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
 import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   // (the card only: the mode itself loads when it's opened)
 import Wordmark from '../Wordmark'
+import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen } from './ovh-home-delight'
+import './ovh-home.css'
 
 // Home screen — a game main menu. The app and the website (APP_LOOK) both use
 // it in place of the old splash; same callbacks, so nothing else changes.
@@ -88,6 +90,19 @@ let figureShown = false
 // the website on a desktop-width screen: the home ad is a pair of boxes
 const HOME_AD_PAIR = !IS_APP && typeof matchMedia === 'function' && matchMedia('(min-width: 769px)').matches
 const openMenu = () => window.dispatchEvent(new CustomEvent('bap:menu'))
+// Phones (the app, and the website on a phone): Home is one screen, a game's hub (app overhaul, owner 12-02):
+// the stage, PLAY and a rail of modes; the rest in sheets. Wider screens keep the long page.
+const PHONE_Q = '(max-width: 768px)'
+function useCompact() {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(PHONE_Q).matches)
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return
+    const m = matchMedia(PHONE_Q), f = () => setOn(m.matches)
+    m.addEventListener?.('change', f)
+    return () => m.removeEventListener?.('change', f)
+  }, [])
+  return on
+}
 
 export const HoopU = () => (
   <svg className="hoop-u-svg" viewBox="0 0 68 90" fill="none" aria-hidden="true">
@@ -437,6 +452,8 @@ const DRILL_LIVE = true
 
 export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
   const prog = useProgress()
+  const compact = useCompact()
+  const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
   // spot is put back as the page grows, for a moment, until the player moves it themselves.
   const homeRef = useRef(null)
@@ -647,7 +664,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         {isBucket && hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} />}
         {isBucket
           ? (onBlacktop && (
-            <ModeArt kind="blacktop" tone="blacktop" title="BLACKTOP" tag="UPDATED" line={btLine} live={btLive ? 0 : here.blacktop} onClick={onBlacktop}>
+            <ModeArt kind="blacktop" tone="blacktop" title="BLACKTOP" tag={modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
               <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
               <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
             </ModeArt>
@@ -667,31 +684,14 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         )}
         {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
         {!isBucket && (onFinalDrive && DRILL_LIVE
-          ? <ModeArt small kind="quick" tone="drive" title="THE 2M DRILL" tag="NEW" line="Today's drive · Daily" onClick={onFinalDrive}><DriveArt /></ModeArt>
+          ? <ModeArt small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); onFinalDrive() }}><DriveArt /></ModeArt>
           : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
     </section>
   ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
 
-  return (
-    <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
-      <div className="ag-home-inner">
-        <HudOnce user={user} />
-        <div className="ag-brand">
-          <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />
-          {/* (the app: no text wordmark on Home, the mark in the bar is enough: owner 11-27) */}
-          {!IS_APP && (
-            <div className="ag-wordmark">
-              <Wordmark tail={isBucket ? <><i className="wm-cb">B</i><HoopU />CKET</> : null} />
-            </div>
-          )}
-        </div>
-
-        <div className="ag-sport-wrap">
-          <h2 className="ag-sport-label">PICK YOUR SPORT</h2>
-          <SportOnce sport={sport} />
-        </div>
-
+  const stageEl = (extra = null) => (
+      <>
         {/* Character-select stage under stadium lights: swipe it, or tap a position */}
         <div className="ag-stage"
           onPointerDown={e => { swipeFrom.current = e.clientX }}
@@ -757,8 +757,13 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               </div>
             )
           })()}
+          {extra}
         </div>
 
+      </>
+  )
+  const resumeEl = (
+      <>
         {/* CONTINUE: the build or season in progress, right above PLAY (back 11-14, a plain bar: the mode, where it stands) */}
         {resume && (
           <button className="ag-resume ag-resume--top ag-resume--bar" onClick={resume.onClick}>
@@ -771,16 +776,150 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </button>
         )}
 
+      </>
+  )
+  const poolEl = (
+      <>
         <div className="ag-modes" role="radiogroup" aria-label="Player pool">
           {/* soccer's pools: the clubs of the top five leagues, and the World Cup's nations */}
           <ModeCard ucl={isSoccer} title={isSoccer ? SOCCER_POOL.current.label : 'CURRENT'} line={isSoccer ? SOCCER_POOL.current.line : `Today's ${PLURAL[position] ?? ''}`} faces={facesNow} on={pool === 'classic'} onClick={() => pickPool('classic')} />
           <ModeCard gold title={isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'} line={isSoccer ? SOCCER_POOL.alltime.line : `The greatest ${PLURAL[position] ?? ''}`} faces={facesGreat} on={pool === 'all-time'} onClick={() => pickPool('all-time')} />
         </div>
 
+      </>
+  )
+  const startEl = (
+      <>
         <button className={`ag-start${pool === 'all-time' ? ' is-gold' : ''}`} onClick={() => start(pool)}>
           <b>PLAY</b>
           <small>{posShort} · {isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</small>
         </button>
+
+      </>
+  )
+
+  // ── Phones: the hub (app overhaul, owner 12-02) ─────────────────────────────
+  // One screen above the dock: the HUD, the sports, the stage (its corner buttons: the Daily drop, the Builder Pass,
+  // the day's top five), the pool, PLAY and the modes on a rail that swipes. Every mode is also in ALL MODES (a sheet).
+  if (compact) {
+    const go = (id, fn) => () => { markSeen(id); fn?.() }
+    const rail = isSoccer || isBaseball ? [
+      onCareer && <ModeArt key="career" small kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}><Rafters career={career} sport={sport} /></ModeArt>,
+      <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>{isBaseball ? <BaseballFees /> : <Fees />}</ModeArt>,
+      isSoccer && onAuction && <ModeArt key="auction" small kind="auction" tone="auction" title="TRAIT AUCTION" line={auLine} live={auHere} onClick={onAuction}><GavelArt /></ModeArt>,
+      onSquad && !isSoccer && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}>{isBaseball ? <Diamond /> : <Formation />}</ModeArt>,
+    ] : [
+      hasFranchise && <FranchiseCard key="fr" onClick={() => frRef.current?.()} />,
+      isBucket && onNbaFranchise && <NbaFranchiseCard key="nfr" onClick={() => nbaRef.current?.()} />,
+      onCareer && (
+        <ModeArt key="career" small kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer}>
+          <Rafters career={career} />
+        </ModeArt>
+      ),
+      isBucket && onBlacktop && (
+        <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" tag={modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={go('blacktop', onBlacktop)}>
+          <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+          <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
+        </ModeArt>
+      ),
+      isBucket && hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
+      !isBucket && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
+      !isBucket && onFinalDrive && DRILL_LIVE && <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={go('drive', onFinalDrive)}><DriveArt /></ModeArt>,
+      onAuction && <ModeArt key="auction" small kind="auction" tone="auction" title="TRAIT AUCTION" line={auLine} live={auHere} onClick={onAuction}><GavelArt /></ModeArt>,
+      <button key="salary" className="ag-way ag-mc ag-mc--salary ag-way--quick is-small" onClick={() => startRef.current('salarycap')}>
+        <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
+        <span className="ag-mc-shot" aria-hidden="true"><img src={`/modes/${sp}-salary.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+      </button>,
+      !isBucket && !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
+      !isBucket && !(onFinalDrive && DRILL_LIVE) && onDepthChart && <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>,
+    ]
+    const close = () => setSheet(null)
+    return (
+      <div className={`ag-home ag-home--${sport} ovh-hub${resume ? ' has-resume' : ''}`} ref={homeRef}>
+        <div className="ag-home-inner ovh-hub-main">
+          <HudOnce user={user} />
+          <div className="ag-brand"><img src="/bap-mark.webp" alt="Build-A-Player" className="ag-brand-mark" draggable={false} /></div>
+          <SportOnce sport={sport} />
+          {stageEl(
+            <>
+              <div className="ovh-sides ovh-sides--l"><DropButton /></div>
+              <div className="ovh-sides ovh-sides--r"><PassRing /><PotdButton onClick={() => setSheet('potd')} /></div>
+            </>
+          )}
+          {resumeEl}
+          {poolEl}
+          {startEl}
+          <section className="ovh-rail-wrap" aria-label="More ways to play">
+            <div className="ovh-rail-head">
+              <h2>MORE WAYS TO PLAY</h2>
+              <button className="ovh-rail-all" onClick={() => { sfx('tap'); setSheet('modes') }}>ALL MODES <IconCaret dir="right" size={12} /></button>
+            </div>
+            <div className="ovh-rail">{rail}</div>
+          </section>
+        </div>
+        {/* the website on a phone: under the hub, as before (the ad, the pass and Pro, the day's top five, the footer) */}
+        {!IS_APP && (
+          <div className="ovh-hub-more">
+            <div key={`home-ad-${sport}`} className="ag-home-ad ag-home-ad--pair">
+              <div id="ramp-cntr1-home" className="ag-home-ad-slot" />
+            </div>
+            <PromosOnce />
+            <BoardOnce />
+            {APP_STORE_URL && (
+              <div className="ag-getapp">
+                <span className="ag-eyebrow">PLAY IT ON YOUR PHONE</span>
+                <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
+                  <img src="/badges/app-store.svg" alt="Download on the App Store" width="150" height="50" />
+                </a>
+              </div>
+            )}
+            {footer && <div className="ag-home-site">{footer}</div>}
+          </div>
+        )}
+        <BonusBall sport={sport} />
+        <HomeSheet open={sheet === 'modes'} onClose={close} eyebrow="MORE WAYS TO PLAY" title="All modes" className="ovh-sheet--modes">
+          <div className={`ovh-modes ag-home--${sport}`} onClick={e => { if (e.target.closest('button')) close() }}>{modes}</div>
+          {IS_APP && (
+            <div className="ovh-legal">
+              <img className="ag-home-maker" src="/playmaker-games.png" alt="A Playmaker Games game" width="132" height="44" loading="lazy" draggable={false} />
+              <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />
+            </div>
+          )}
+        </HomeSheet>
+        <HomeSheet open={sheet === 'potd'} onClose={close} eyebrow="TODAY · EVERY MODE" title="Players of the Day" className="ovh-sheet--potd">
+          <BoardOnce />
+        </HomeSheet>
+        <Tutorial onGuided={() => onStart('classic', isBaseball ? 'bat' : isSoccer ? 'st' : isBucket ? 'guard' : 'qb')} />
+      </div>
+    )
+  }
+
+  return (
+    <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
+      <div className="ag-home-inner">
+        <HudOnce user={user} />
+        <div className="ag-brand">
+          <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />
+          {/* (the app: no text wordmark on Home, the mark in the bar is enough: owner 11-27) */}
+          {!IS_APP && (
+            <div className="ag-wordmark">
+              <Wordmark tail={isBucket ? <><i className="wm-cb">B</i><HoopU />CKET</> : null} />
+            </div>
+          )}
+        </div>
+
+        <div className="ag-sport-wrap">
+          <h2 className="ag-sport-label">PICK YOUR SPORT</h2>
+          <SportOnce sport={sport} />
+        </div>
+
+        {stageEl()}
+
+        {resumeEl}
+
+        {poolEl}
+
+        {startEl}
 
         {modes}
 

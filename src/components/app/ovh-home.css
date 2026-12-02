@@ -1,0 +1,243 @@
+/* ═══ HOME HUB (app overhaul, owner 12-02) ═══════════════════════════════════
+   Phones only (AppHome.jsx useCompact, max-width 768px): Home is one screen above the dock, a game's hub. The HUD,
+   the sports, the stage (it takes whatever height is left; its corner buttons: the Daily drop, the Builder Pass, the
+   day's top five), the pool, PLAY, and the modes on a rail that swipes sideways. Nothing scrolls the page in the
+   app; on the website the ad, the pass and the footer follow under the hub as before.
+   Overrides app-game.css's layered phone rules, so the selectors run long (html .ag-home.ovh-hub ...).
+   NB: Home's inner page is zoomed (.8 on phones, app-game.css "Phone Home a size smaller", owner 12-01), so sizes
+   here are a quarter over what shows: 16px type reads as 13px. */
+
+@media (max-width: 768px) {
+  html .ag-home.ovh-hub { overscroll-behavior: none; }
+  html.is-app .ag-home.ovh-hub { overflow: hidden; }
+  html .ag-home.ovh-hub .ovh-hub-main {
+    height: 100%; min-height: 0;
+    display: flex; flex-direction: column; gap: 8px;
+    padding-bottom: 0;
+  }
+  html .ag-home.ovh-hub .ovh-hub-main > * { flex: none; }
+
+  /* HUD: a touch shorter; the mark centred over it as before */
+  html .ag-home.ovh-hub .ag-hud { padding-top: 6px; }
+  html .ag-home.ovh-hub .ag-brand { height: 0; margin: 0; padding: 0 !important; }
+  html.is-app .ag-home.ovh-hub .ag-brand .ag-brand-mark { height: 50px !important; top: -2px; }
+
+  /* the sport switch: no label over it, a little lower */
+  html .ag-home.ovh-hub .ag-sport { height: 50px !important; margin-top: 2px; margin-bottom: 2px; }
+
+  /* the stage takes the rest of the height */
+  html .ag-home.ovh-hub .ag-stage { flex: 1 1 0; height: auto !important; min-height: 196px; }
+  html .ag-home.ovh-hub .ag-stage-word { top: 30px; }
+
+  /* the pool: two short cards, the jerseys at the right */
+  html .ag-home.ovh-hub .ag-modes { gap: 8px; }
+  html .ag-home.ovh-hub .ag-mode { min-height: 0 !important; height: 62px; }
+  html .ag-home.ovh-hub .ag-mode-title { top: 50%; transform: translateY(-50%); font-size: 22px; }
+  html .ag-home.ovh-hub .ag-mode-line { display: none; }
+  html .ag-home.ovh-hub .ag-mode-faces { left: auto; right: 0; width: 54%; height: 56px !important; padding: 0 4px 0 0; justify-content: flex-end; }
+  html.app-art:not(#_) .ag-home.ovh-hub .ag-mode-faces:has(img[data-art-bare]) { bottom: -8px; }
+
+  /* PLAY: the one primary action */
+  html .ag-home.ovh-hub .ag-start { padding: 11px 16px 9px; align-items: center; }
+  html .ag-home.ovh-hub .ag-start b { font-size: 34px; }
+
+  /* CONTINUE: a slim bar */
+  html .ag-home.ovh-hub .ag-resume--top { min-height: 0; padding-top: 8px; padding-bottom: 8px; }
+
+  /* ── the mode rail ── */
+  html .ag-home.ovh-hub .ovh-rail-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .ovh-rail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 var(--bap-gut, 16px); }
+  .ovh-rail-head h2 { margin: 0; font-family: var(--ag-font); font-weight: 400; font-size: 19px; line-height: 1; letter-spacing: 2.2px; color: rgba(255,255,255,.86); white-space: nowrap; }
+  .ovh-rail-all {
+    display: inline-flex; align-items: center; gap: 5px; height: 40px; margin: -10px -8px -10px 0; padding: 0 10px;
+    border: 0; border-radius: 8px; background: none; color: var(--hm-a, #62E29F);
+    font-family: var(--ag-font); font-size: 18px; letter-spacing: 1.6px; cursor: pointer;
+    transition: transform .1s ease-out, background .15s;
+  }
+  .ovh-rail-all:active { transform: scale(.95); background: rgba(255,255,255,.06); }
+  .ovh-rail {
+    display: flex; gap: 8px;
+    overflow-x: auto; overflow-y: hidden;
+    padding: 0 var(--bap-gut, 16px) 2px;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--bap-gut, 16px);
+    overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ovh-rail::-webkit-scrollbar { display: none; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc {
+    flex: 0 0 auto; width: 172px; min-height: 0 !important; height: 128px;
+    scroll-snap-align: start; grid-column: auto !important;
+  }
+  /* the rail's cards: the name and its line up top, the art under them (each card's own art, the bottom of it) */
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-head { left: 11px; top: 10px; right: 8px; gap: 4px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-head b { font-size: 21px !important; letter-spacing: .2px !important; gap: 4px 8px; white-space: nowrap; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-head small { font-size: 16px; letter-spacing: .8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-tag { font-size: 16px; padding: 2px 5px 1px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-cfb-l2 { display: none; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--fr { width: 220px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career { width: 196px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head { bottom: auto; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head b { flex-direction: row; align-items: center; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head small { max-width: 100%; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--salary .ag-mc-shot { top: 52px; left: 12px; right: -18px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-shot { top: 52px; }
+  /* each card's art in the room under the name */
+  html .ag-home.ovh-hub .ovh-rail .ag-drive { left: 8px; right: 8px; bottom: 8px; }
+  html .ag-home.ovh-hub .ovh-rail .ag-drive-bug { height: 22px; }
+  html .ag-home.ovh-hub .ovh-rail .ag-drive-svg { height: 38px; }
+  html .ag-home.ovh-hub .ovh-rail .ag-rafters { left: auto; right: 10px; top: 0; width: 132px; transform: scale(.56); transform-origin: top right; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head { top: auto; bottom: 10px; right: 84px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--auction { width: 184px; }
+  html .ag-home.ovh-hub .ovh-rail .ag-gavel { height: 58%; right: 6px; bottom: 6px; }
+  html .ag-home.ovh-hub .ovh-rail .ag-team { left: 30%; right: 4px; height: 70%; bottom: -10%; }
+  html .ag-home.ovh-hub .ovh-rail .ag-cfb-band { height: 54px; }
+  html .ag-home.ovh-hub .ovh-rail .ag-cfb-band img { width: 36px; height: 36px; }
+
+  /* ── the stage's corner buttons ── */
+  .ovh-sides { position: absolute; top: 10px; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
+  .ovh-sides--l { left: 10px; }
+  .ovh-sides--r { right: 10px; }
+  .ovh-side {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; width: 66px; padding: 0;
+    border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .1s ease-out;
+  }
+  .ovh-side:active { transform: scale(.92); }
+  .ovh-side-ico {
+    position: relative; display: grid; place-items: center; width: 54px; height: 54px;
+    border-radius: 14px; background: rgba(6,10,8,.72); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16);
+    color: rgba(255,255,255,.92);
+  }
+  .ovh-side-lbl {
+    max-width: 78px; padding: 3px 6px 1px; border-radius: 5px; background: rgba(6,10,8,.72);
+    font-family: var(--ag-font); font-size: 16px; line-height: 1; letter-spacing: 1px; white-space: nowrap; color: rgba(255,255,255,.9);
+    font-variant-numeric: tabular-nums;
+  }
+  .ovh-side-pip {
+    position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px;
+    display: grid; place-items: center; border-radius: 11px; background: #ef4444; color: #fff;
+    font-family: var(--ag-display); font-style: normal; font-size: 15px; line-height: 1; box-shadow: 0 0 0 2px #070b09;
+  }
+  /* the Daily drop, ready: the sport's colour, the gift's lid lifts once as it shows */
+  .ovh-side--drop.is-ready .ovh-side-ico { background: var(--hm-a, #62E29F); color: var(--hm-on, #06110d); box-shadow: none; }
+  .ovh-side--drop.is-ready .ovh-side-lbl { background: var(--hm-a, #62E29F); color: var(--hm-on, #06110d); }
+  .ovh-side--drop:not(.is-ready) .ovh-side-ico { color: rgba(255,255,255,.55); }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.bap-reduce-motion) .ovh-side--drop.is-ready .ovh-side-ico svg { animation: ovh-gift 1.6s cubic-bezier(.3,.7,.3,1) .6s 2; transform-origin: 50% 90%; }
+  }
+  @keyframes ovh-gift { 0%, 60%, 100% { transform: none; } 12% { transform: translateY(-3px) rotate(-8deg); } 24% { transform: translateY(-3px) rotate(8deg); } 36% { transform: none; } }
+
+  /* the Builder Pass ring: the level, the ring fills toward the next */
+  .ovh-side--pass .ovh-side-ico { background: rgba(6,10,8,.78); }
+  .ovh-ring { position: absolute; inset: -1px; width: 56px; height: 56px; transform: rotate(-90deg); }
+  .ovh-ring circle { fill: none; stroke-width: 3.5; }
+  .ovh-ring-track { stroke: rgba(255,255,255,.14); }
+  .ovh-ring-fill { stroke: var(--hm-a, #62E29F); stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.3,.7,.3,1); }
+  .ovh-side--pass.is-premium .ovh-ring-fill { stroke: #f0bd2e; }
+  .ovh-ring-lvl { position: relative; font-family: var(--ag-display); font-weight: 400; font-size: 23px; line-height: 1; color: #fff; }
+  .ovh-side--potd .ovh-side-ico { color: #f5c842; }
+
+  /* the stage's own corner bits make room for the side buttons */
+  html .ag-home.ovh-hub .ag-live-count { left: 84px; top: 10px; }
+  html .ag-home.ovh-hub .ag-howto { position: absolute; left: 50%; transform: translateX(-50%); top: 6px; margin: 0; z-index: 3; }
+  html .ag-home.ovh-hub .ag-howto:active { transform: translateX(-50%) scale(.96); }
+
+  /* ── small phones (iPhone SE, 667 tall): tighter all round ── */
+  @media (max-height: 720px) {
+    html .ag-home.ovh-hub .ovh-hub-main { gap: 6px; }
+    html .ag-home.ovh-hub .ag-sport { height: 44px !important; }
+    html .ag-home.ovh-hub .ag-mode { height: 54px; }
+    html .ag-home.ovh-hub .ag-mode-title { font-size: 20px; }
+    html .ag-home.ovh-hub .ag-mode-faces { height: 50px !important; }
+    html .ag-home.ovh-hub .ag-start { padding-top: 8px; padding-bottom: 6px; }
+    html .ag-home.ovh-hub .ag-start b { font-size: 30px; }
+    html .ag-home.ovh-hub .ovh-rail > .ag-mc { height: 100px; }
+    html .ag-home.ovh-hub .ag-stage { min-height: 176px; }
+    .ovh-side-ico { width: 48px; height: 48px; }
+    .ovh-ring { width: 50px; height: 50px; }
+    .ovh-sides { gap: 5px; }
+  }
+
+  /* the website on a phone: the hub fills the first screen, the rest follows */
+  html:not(.is-app) .ag-home.ovh-hub .ovh-hub-main { height: 100%; min-height: 560px; }
+  .ovh-hub-more { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
+}
+
+/* ── Home's sheets (any width) ── */
+.ovh-sheet { display: flex; flex-direction: column; max-height: calc(100dvh - var(--safe-top, 0px) - 40px); overflow: hidden; }
+.ovh-sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * var(--bap-gut, 14px)); padding: 0 var(--bap-gut, 14px) 4px; }
+html.app-look .ovh-sheet { max-height: calc(100dvh - var(--web-rail, 0px) - var(--safe-top, 0px) - 40px); }
+@media (min-width: 1024px) { html.app-look .ovh-sheet { max-width: 640px; margin: 0 auto; } }
+/* all modes: Home's own grid, as it was under the hub */
+.ovh-modes .ag-ways { margin: 0; padding: 0 !important; }
+.ovh-modes .ag-ways-label { display: none; }
+.ovh-modes { background: none !important; }
+.ovh-legal { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 6px 6px; }
+.ovh-legal .ag-home-maker { margin: 0; }
+.ovh-legal .bap-disclaimer { margin: 0; text-align: center; font-size: 13px; }
+/* the day's top five */
+.ovh-sheet--potd .ag-potd { margin: 0; }
+.ovh-sheet--potd :is(.ag-potd-crown, .ag-potd-titles > :not(.ag-potd-pay)) { display: none; }
+
+/* ── the bonus ball ── */
+.ovh-ball {
+  position: fixed; left: 0; top: calc(var(--safe-top, 0px) + 150px + var(--y, 10dvh)); z-index: 1100; width: 0; height: 0;
+  pointer-events: none;
+  animation: ovh-ball-x var(--t, 9500ms) linear 1 forwards;
+}
+.ovh-ball.is-rtl { animation-name: ovh-ball-x-rtl; }
+@keyframes ovh-ball-x { from { transform: translateX(-80px); } to { transform: translateX(calc(100vw + 80px)); } }
+@keyframes ovh-ball-x-rtl { from { transform: translateX(calc(100vw + 80px)); } to { transform: translateX(-80px); } }
+.ovh-ball-arc { animation: ovh-ball-y var(--t, 9500ms) cubic-bezier(.45,0,.55,1) 1 forwards; }
+@keyframes ovh-ball-y { 0% { transform: translateY(40px); } 50% { transform: translateY(-46px); } 100% { transform: translateY(40px); } }
+.ovh-ball-hit {
+  position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  pointer-events: auto; -webkit-tap-highlight-color: transparent;
+}
+.ovh-ball-spin { display: block; width: 50px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+.ovh-ball-svg { display: block; width: 100%; height: auto; }
+.ovh-ball--nfl .ovh-ball-spin { width: 58px; transform: rotate(-14deg); }
+.ovh-ball--nfl.is-rtl .ovh-ball-spin { transform: scaleX(-1) rotate(-14deg); }
+/* the spiral: a football turns about its long axis (it narrows and swells, the laces roll over); the round balls spin */
+.ovh-ball--nfl .ovh-ball-svg { animation: ovh-spiral .34s linear 28; }
+.ovh-ball--nfl .ovh-ball-laces { animation: ovh-laces .34s linear 28; }
+@keyframes ovh-spiral { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.78); } }
+@keyframes ovh-laces { 0% { transform: translateY(0); opacity: 1; } 45% { transform: translateY(9px); opacity: .1; } 55% { transform: translateY(-6px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+.ovh-ball:not(.ovh-ball--nfl) .ovh-ball-svg { animation: ovh-roll 1.6s linear 6; }
+.ovh-ball.is-rtl:not(.ovh-ball--nfl) .ovh-ball-svg { animation-direction: reverse; }
+@keyframes ovh-roll { to { transform: rotate(360deg); } }
+/* caught: it stops and pops */
+.ovh-ball-hit.is-caught { animation: ovh-catch .26s cubic-bezier(.3,.7,.3,1) forwards; }
+@keyframes ovh-catch { 40% { transform: scale(1.25); } 100% { transform: scale(.4); opacity: 0; } }
+.ovh-ball:has(.is-caught), .ovh-ball:has(.is-caught) * { animation-play-state: paused; }
+.ovh-ball:has(.is-caught) .ovh-ball-hit.is-caught { animation-play-state: running; }
+/* Reduce Motion: no flight; it shows in one spot, still, and goes */
+.ovh-ball.is-still { left: auto; right: 64px; animation: ovh-fade 6s linear forwards; }
+.ovh-ball.is-still * { animation: none !important; }
+@keyframes ovh-fade { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the offer */
+.ovh-bonus { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "art line pay" "art left pay"; align-items: center; gap: 4px 14px; padding: 6px 2px 16px; }
+.ovh-bonus-art { grid-area: art; width: 56px; }
+.ovh-bonus-art .ovh-ball-svg { width: 100%; }
+.ovh-bonus-line { grid-area: line; margin: 0; font-family: var(--ag-body); font-size: 15px; font-weight: 600; line-height: 1.3; color: #fff; }
+.ovh-bonus-left { grid-area: left; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-muted, #9aa4a0); }
+.ovh-bonus-pay { grid-area: pay; display: inline-flex; align-items: center; gap: 6px; font-family: var(--ag-display); font-size: 28px; line-height: 1; color: #f5c842; }
+.ovh-bonus-pay b { font-weight: 400; }
+.ovh-bonus-note { margin: -6px 0 12px; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: #fca5a5; }
+.ovh-bonus-go {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px;
+  border: 0; border-radius: 10px; background: linear-gradient(135deg, #86ECBA, #2FCB7E); color: #06110d;
+  font-family: var(--ag-font); font-size: 22px; letter-spacing: 2px; cursor: pointer; transition: transform .1s ease-out;
+}
+.ovh-bonus-go:active { transform: scale(.98); }
+.ovh-bonus-go:disabled { opacity: .55; }
+.ovh-bonus-skip { display: block; width: 100%; height: 46px; margin-top: 6px; border: 0; background: none; color: var(--ag-muted, #9aa4a0); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.8px; cursor: pointer; }
+.ovh-bonus-skip:active { color: #fff; }
+
+/* soccer's pools have long names (the cups): two lines, the shirts a little narrower */
+@media (max-width: 768px) {
+  html .ag-home.ovh-hub.ag-home--soccer .ag-mode-title { white-space: normal; max-width: 58%; font-size: 18px; line-height: .98; }
+  html .ag-home.ovh-hub.ag-home--soccer .ag-mode-faces { width: 46%; height: 50px !important; }
+}
