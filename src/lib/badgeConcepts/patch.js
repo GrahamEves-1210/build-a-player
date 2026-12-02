@@ -167,8 +167,9 @@ export function draw(team, { size = 200, place } = {}) {
 
   // the code: tackle twill. The face over its backing, the backing edged in the face's thread, a soft lift under it
   const codeEl = tier => {
-    const c = tier === 'l' ? flatWord('varsity', t, 50, 50.6, n >= 3 ? 20 : 24, 2 * RB * 0.84, 3, n >= 3 ? 0.9 : 1)
-      : tier === 'm' ? flatWord('varsity', t, 50, 50.6, n >= 3 ? 22 : 26, 2 * RB * 0.8, 3, n >= 3 ? 0.88 : 1)
+    // (owner 12-02: the code bigger and cleaner: the condensed block, not the ornate varsity)
+    const c = tier === 'l' ? flatWord('mono', t, 50, 50.6, n >= 3 ? 26 : 30, 2 * RB * 0.9, 3, 1)
+      : tier === 'm' ? flatWord('mono', t, 50, 50.6, n >= 3 ? 28 : 32, 2 * RB * 0.88, 3, 1)
         : flatWord('mono', t, 50, 50.5, n >= 3 ? 40 : 46, 74, 4, 1)
     const s = w => `stroke-width="${f2(w / c.k)}" stroke-linejoin="round"`
     const id = u + 'c' + tier
@@ -179,8 +180,7 @@ export function draw(team, { size = 200, place } = {}) {
     o += `<use href="#${id}" fill="${back}" stroke="${back}" ${s(tier === 's' ? 4 : 3.2)}/>`
     o += `<use href="#${id}" fill="${face}" stroke="${face}" ${s(tier === 's' ? 0.8 : 0.35)}/>`
     if (tier === 'l') o += `<use href="#${id}" fill="url(#${u}sa)"/>` +
-      // the satin's edge stitch around the face
-      `<use href="#${id}" fill="none" stroke="#fff" ${s(0.22)} stroke-dasharray="${f2(0.45 / c.k)} ${f2(0.35 / c.k)}" opacity=".3"/>`
+''
     return o + '</g>'
   }
 
