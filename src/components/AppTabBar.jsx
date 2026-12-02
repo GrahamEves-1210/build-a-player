@@ -189,7 +189,8 @@ export default function AppTabBar() {
   const swapped = swapRef.current
   if (!IS_APP && !APP_LOOK) return null
   const hidden = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
-  const active = screen ?? pendingTab ?? (state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
+  // (the sign-in sheet is the profile's door for a guest: PROFILE stays lit under it, not the page behind; polish 12-02)
+  const active = screen ?? pendingTab ?? (authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
   // Home itself, with nothing over it: only then does the Home button sit dimmed
   const atHome = state.page === 'splash' && !screen && !menuOpen && !authOpen && !player
   activeRef.current = active

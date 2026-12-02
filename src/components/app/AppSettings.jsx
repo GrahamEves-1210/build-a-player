@@ -144,6 +144,8 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
           <button className="sx-row" onClick={() => window.open('https://discord.gg/zdZBu2VjUD', '_blank')}><IconDiscord size={17} /><span className="sx-txt"><b>Discord</b><small>Ask the community</small></span></button>
         </div>
       </div>}
+      {/* the fan-made line, always one tap from anywhere (App Store review asked about affiliation; polish 12-02) */}
+      {shownSec === 'help' && <p className="sx-fan">Build-A-Player is a fan-made game by Playmaker Games. Not affiliated with, endorsed by or sponsored by any league, team, players' association or player.</p>}
 
       {signedIn && shownSec === 'account' && (
         <div className="sx-group">

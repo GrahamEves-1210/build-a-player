@@ -588,7 +588,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const btLive = !!blacktop && blacktop.phase !== 'idle'
   const facesNow = isBaseball ? faces?.[position]?.current : isSoccer ? faces?.current : isBucket ? BUCKET_NOW[position] : positions.find(o => o.pos === position)?.players
   const facesGreat = isBaseball ? faces?.[position]?.alltime : isSoccer ? faces?.alltime : GREATS[position]
-  const crLine = !career ? (isBaseball ? 'Draft day to Cooperstown' : isSoccer ? 'Academy to the Ballon d\'Or' : 'Draft day to the HOF')
+  const crLine = !career ? (isBaseball ? 'Draft day to Cooperstown' : isSoccer ? 'Academy to the top' : 'Draft day to the HOF')
     : career.phase === 'college' ? ((career.college?.seasons?.length ? career.college.seasons[career.college.seasons.length - 1].schoolName : null) ? `In college: ${(career.college?.seasons?.length ? career.college.seasons[career.college.seasons.length - 1].schoolName : null)}` : 'Recruiting')
     : career.phase === 'draft' ? (career.sport === 'soccer' ? 'Academy trials' : 'Draft day')
     : career.phase === 'season' ? `${career.sport === 'soccer' ? 'Match' : career.sport === 'bucket' || career.sport === 'baseball' ? 'Game' : 'Week'} ${(career.active?.k ?? 0) + 1} with ${career.sport === 'soccer' ? '' : 'the '}${career.fit?.name ?? ''}`

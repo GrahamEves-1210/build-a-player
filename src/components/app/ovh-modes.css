@@ -269,3 +269,13 @@ html.app-art .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color:
   .fd.fd--menu .fdh-steps li > b { padding: 0; }
 }
 @media (max-width: 760px) { .fd.fd--menu .fdh-steps { align-items: start; } }
+/* a short phone (375x667): the drive card's rows a little closer, so the menu ends above the tab bar (it ran ~60px
+   under it and the page scrolled; polish 12-02) */
+@media (max-width: 760px) and (max-height: 720px) {
+  html.is-app .fd.fd--menu .fd-top { margin-bottom: 6px; }
+  html.is-app .fd.fd--menu .fd-dailybar { margin-bottom: 6px; }
+  html.is-app .fd.fd--menu .fdh-hero { gap: 7px; padding-bottom: 10px; margin-bottom: 8px; }
+  html.is-app .fd.fd--menu .fdh-steps { padding-top: 2px; }
+  html.is-app .fd.fd--menu .fdh-ruler svg { height: 36px; }
+  html.is-app .fd.fd--menu .fdh-head { font-size: 36px; }
+}

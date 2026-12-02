@@ -215,7 +215,7 @@ export default function AppPass({ onClose }) {
             <span className="bp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={TIER_XP} aria-valuenow={maxed ? TIER_XP : bp.into} aria-label="XP to the next tier">
               <span style={{ width: `${maxed ? 100 : Math.min(100, (bp.into / TIER_XP) * 100)}%` }} />
             </span>
-            <span className="bp3-sub">{!signedIn ? 'SIGN IN TO EARN LEVELS' : maxed ? `MAXED · ${bp.xp.toLocaleString()} XP` : `${bp.into.toLocaleString()} / ${TIER_XP.toLocaleString()} XP`}</span>
+            <span className="bp3-sub">{!signedIn ? 'SIGN IN TO LEVEL UP' : maxed ? `MAXED · ${bp.xp.toLocaleString()} XP` : `${bp.into.toLocaleString()} / ${TIER_XP.toLocaleString()} XP`}</span>
           </span>
           <span className={`bp-ends${!bp.over && daysLeft <= 7 ? ' is-soon' : ''}`}>
             {bp.over ? <><b>OVER</b><small>CLAIM BY {ends.toUpperCase()}</small></> : <><b>{daysLeftText(daysLeft)}</b><small>ENDS {ends.toUpperCase()}</small></>}
@@ -256,7 +256,7 @@ export default function AppPass({ onClose }) {
           <button className="bp3-offer hub-press" onClick={() => { sfx('tap'); setOffer(true) }}>
             <span className="bp3-offer-txt">
               <small><IconCrown size={12} /> PREMIUM TRACK{sale && !PLAY_BILLING ? ` · ${sale.off}% OFF` : ''}</small>
-              <b>{value.items} pass-only items · {value.coins.toLocaleString()} coins</b>
+              <b>{value.items} items · {value.coins.toLocaleString()} coins</b>
             </span>
             <span className="bp3-offer-go">UNLOCK</span>
           </button>
@@ -268,7 +268,7 @@ export default function AppPass({ onClose }) {
           <HubSheet key="offer" eyebrow={`BUILDER PASS · ${s.name.toUpperCase()}`} title="Premium track" onClose={() => setOffer(false)} className="bp3-sheet">
             <div className="bp-buy">
               <span className="bp-buy-txt">
-                <b>{value.items} pass-only items · {value.coins.toLocaleString()} coins</b>
+                <b>{value.items} items · {value.coins.toLocaleString()} coins</b>
                 <small>Plus coins, Coin Rushes and boosts. Everything already reached unlocks at once.</small>
               </span>
               {/* a sale (lib/pass.js PASS_SALE) on the dollar price: the website's Stripe checkout charges it; Google Play

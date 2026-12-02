@@ -3926,6 +3926,7 @@ html.app-look .navbar .nav-sound-btn.is-off, .ag-sound-btn { opacity: 1 !importa
 .sx-chev { font-family: var(--ag-font); font-size: 22px; color: var(--ag-muted); width: 18px; text-align: center; }
 .sx-answer { margin: 4px 4px 6px; font-family: var(--ag-body); font-size: 13.5px; line-height: 1.5; color: var(--ag-text-2); }
 .sx-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sx-fan { margin: 12px 4px 0; padding: 0; font-family: var(--ag-body); font-size: 13px; line-height: 1.45; color: rgba(226, 236, 231, .5); text-align: center; }
 .sx-delete .prf-delete-link { background: none; border: 0; color: #f87171; font-family: var(--ag-body); font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 8px 2px; }
 .sx-delete .prf-delete-confirm { padding: 12px; border-radius: 14px; border: 1px solid rgba(248,113,113,.4); background: rgba(248,113,113,.06); }
 
