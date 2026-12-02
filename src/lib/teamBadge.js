@@ -57,6 +57,34 @@ const isRound = kind => kind === 'round'
 const shapeEl = (kind, attrs) => (isRound(kind) ? `<circle cx="50" cy="50" r="41.5" ${attrs}/>` : `<path d="${SHAPE[kind]}" ${attrs}/>`)
 const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' : league === 'soc' || league === 'nat' ? 'club' : league === 'cfb' || league === 'cbb' ? 'patch' : 'shield')
 
+// The laces, the way a real ball wears them (owner 12-02: "put them on top and curve with the football like a real
+// one"): a raised seam bent along the ball's crown, its stitches showing either side, and the lace's cross ties laid
+// over it square to the curve, each one a rounded strip of white leather lit from above with a shadow under it.
+function footballLaces(look, u, rib) {
+  const y0 = rib ? 30 : 34, P0 = [31, y0], P1 = [50, y0 - 11], P2 = [69, y0]   // (clear of the rim: the whole lace on the ball)
+  const at = t => { const m = 1 - t; return [m * m * P0[0] + 2 * m * t * P1[0] + t * t * P2[0], m * m * P0[1] + 2 * m * t * P1[1] + t * t * P2[1]] }
+  const tan = t => { const dx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]), dy = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]); const L = Math.hypot(dx, dy); return [dx / L, dy / L] }
+  const d = `M${P0[0]} ${P0[1]}Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`
+  const lace = lum(look.f) > 0.75 ? '#e9e4d8' : '#fbf8f1', laceLo = '#b9b2a3'
+  const dark = lum(look.f) < 0.05 ? '#000' : shade(look.f, 0.35)
+  let o = `<defs><linearGradient id="${u}lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lace}"/><stop offset="1" stop-color="${laceLo}"/></linearGradient></defs>`
+  // the seam: a sunk groove, the leather's stitches either side of it
+  o += `<path d="${d}" fill="none" stroke="${dark}" stroke-width="4.2" stroke-linecap="round" opacity=".55"/>`
+  o += `<path d="${d}" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>`
+  for (const off of [-2.6, 2.6]) o += `<path d="${d}" fill="none" stroke="${lace}" stroke-width=".55" stroke-dasharray="1.1 1.2" opacity=".55" transform="translate(0 ${off})"/>`
+  // the cross ties, square to the curve, the middle ones a touch longer
+  const N = 7
+  for (let i = 0; i < N; i++) {
+    const t = 0.12 + (0.76 * i) / (N - 1), [x, y] = at(t), [tx, ty] = tan(t), ang = Math.atan2(ty, tx) * 180 / Math.PI + 90
+    const len = i === 0 || i === N - 1 ? 6.2 : 7.6
+    const r = `<rect x="${(-len / 2).toFixed(2)}" y="-1.25" width="${len}" height="2.5" rx="1.25"`
+    o += `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(1)})">` +
+      `${r} fill="#000" opacity=".45" transform="translate(.5 .7)"/>${r} fill="url(#${u}lc)"/>` +
+      `<rect x="${(-len / 2 + 0.8).toFixed(2)}" y="-.95" width="${(len - 1.6).toFixed(2)}" height=".7" rx=".35" fill="#fff" opacity=".7"/></g>`
+  }
+  return o
+}
+
 // the field's pattern, clipped to the field
 function pattern(kind, look, u, rib = false) {
   const out = []
@@ -66,8 +94,7 @@ function pattern(kind, look, u, rib = false) {
     out.push(`<pattern id="${u}pb" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r=".45" fill="#000" opacity=".22"/></pattern><rect width="100" height="100" fill="url(#${u}pb)"/>`)
     const seam = lum(look.f) < 0.05 ? mix(look.f, '#ffffff', 0.25) : shade(look.f, 0.55)
     out.push(`<g fill="none" stroke="${seam}" stroke-width="1.3" opacity=".8"><path d="M19 22C14 34 14 66 19 78"/><path d="M81 22C86 34 86 66 81 78"/></g>`)
-    const lace = lum(look.f) > 0.75 ? shade(look.f, 0.45) : '#f4f1ea'
-    out.push(`<g stroke="${lace}" stroke-linecap="round"><path d="M38 ${rib ? 20.5 : 23}H62" stroke-width="1.6"/>${[40.5, 45.2, 50, 54.8, 59.5].map(x => `<path d="M${x} ${rib ? 18 : 20.5}V${rib ? 23 : 25.5}" stroke-width="1.9"/>`).join('')}</g>`)
+    out.push(footballLaces(look, u, rib))
   }
   if (kind === 'pro' && look.b?.length) {
     // the sleeve stripes, across the crest below the letters (below the place's ribbon, where it has one)
@@ -255,9 +282,9 @@ function badge(kind, look, t, u, small, place = '') {
   // (not where the place is the monogram already: Duke)
   const rib = !small && !!placeText(place) && placeText(place) !== t
   // the monogram: as big as the shape allows, smaller for three letters
-  const [cy, h, maxW] = rib ? (kind === 'round' ? [37, n >= 3 ? 25 : 29, 58] : kind === 'club' ? [35, n >= 3 ? 24 : 28, 60] : [36, n >= 3 ? 26 : 30, 62])
+  const [cy, h, maxW] = rib ? (kind === 'round' ? [37, n >= 3 ? 25 : 29, 58] : kind === 'club' ? [35, n >= 3 ? 24 : 28, 60] : kind === 'pro' ? [44, n >= 3 ? 19 : 22, 58] : [36, n >= 3 ? 26 : 30, 62])
     : kind === 'round' ? [50, n >= 3 ? 30 : 36, 60] : kind === 'club' ? (banner ? [35, n >= 3 ? 24 : 28, 58] : [46, n >= 3 ? 30 : 36, 62])
-    : kind === 'pro' ? [small ? 49 : 46, n >= 3 ? (small ? 32 : 27) : (small ? 36 : 32), small ? 76 : 72] : [small ? 44 : 40, n >= 3 ? (small ? 32 : 29) : (small ? 38 : 34), small ? 70 : 64]
+    : kind === 'pro' ? [small ? 49 : 53, n >= 3 ? (small ? 32 : 23) : (small ? 36 : 27), small ? 76 : 68] : [small ? 44 : 40, n >= 3 ? (small ? 32 : 29) : (small ? 38 : 34), small ? 70 : 64]
   // the letters: a collegiate block on the football crests and the college shields, the app's condensed face on
   // the roundel and the club crest, and on every badge drawn small (it holds up best at 20px)
   const varsity = !small && (kind === 'pro' || kind === 'shield')

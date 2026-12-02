@@ -341,7 +341,7 @@ function dieCut(kit, n, tank, u, V, only = '') {
     // the city over the number (lib/jerseyArt.js chestOn), large only; the number steps down a little under it
     const cutK = tank ? 'tank' : 'tee', wl = !small && kit.place ? CHEST[cutK][5] : 0
     // (owner 12-02: the city straight across in clean condensed caps, not the curved cartoon lettering)
-    if (wl) { const [ccx, ccy, ch, cmw] = CHEST[cutK]; out.push(word('mono', String(kit.place).toUpperCase().replace(/[^A-Z0-9&' .-]/g, ''), ccx, ccy + 2, ch * 0.92, cmw * 0.92, { fill: o.fill, line: o.line, lw: 3, track: 6, id: u + 'cw' })) }
+    if (wl) { const [ccx, ccy, ch, cmw] = CHEST[cutK]; out.push(word('varsity', String(kit.place).toUpperCase().replace(/[^A-Z& ]/g, ''), ccx, ccy + 3, ch * 1.3, cmw * 1.02, { fill: o.fill, line: o.line, lw: 4, bold: 2, track: 4, id: u + 'cw' }))   /* (bigger, blockier: owner 12-02) */ }
     if (n) {
       const [cx, cy0, nh0, nw0] = small ? S.small : S.num, cy = cy0 + wl, nh = (wl ? nh0 * 0.94 : nh0) * (small ? 1 : 1.08), nw = nw0 * (small ? 1 : 1.06)   // (numbers a touch bigger, owner 12-02)
       out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: small ? (V.ink ? 0.22 : 0) : 0.2, id: u + (small ? 'ns' : 'nl') }))

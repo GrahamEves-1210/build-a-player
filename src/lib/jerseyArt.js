@@ -360,7 +360,7 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
   // the number, sewn on: a collegiate block (a club's rounder face), outlined in the trim, lit from above
   const wl = !small && kit.place && CHEST[cut] ? CHEST[cut][5] : 0
   // (owner 12-02: the place straight across in clean condensed caps, not the curved cartoon lettering)
-  if (wl) { const [ccx, ccy, ch, cmw] = CHEST[cut]; out.push(word('mono', chestPlace(kit.place), ccx, ccy + 2, ch * 0.95, cmw * 0.92, { fill: kit.num, line: kit.pat || kit.face === 'soc' ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5), lw: kit.face === 'soc' ? 6 : 3, track: 6, id: u + 'cw' })) }
+  if (wl) { const [ccx, ccy, ch, cmw] = CHEST[cut]; out.push(word('varsity', chestPlace(kit.place).replace(/[^A-Z& ]/g, ''), ccx, ccy + 3, ch * 1.3, cmw * 1.02, { fill: kit.num, line: kit.pat || kit.face === 'soc' ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5), lw: kit.face === 'soc' ? 10 : 4, bold: 2, track: 4, id: u + 'cw' })) }
   if (n) out.push(word(kit.face ?? 'num', n, nx, ny + (small ? 3 : wl), small ? nh * 1.25 : nh * (wl ? 0.98 : 1.06) * 1.08, small ? nw * 1.2 : nw * 1.1,
     { fill: kit.num, bold: kit.face === 'soc' ? 1 : small ? 2.6 : 2.2, line: kit.pat ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5),
       lw: kit.face === 'soc' ? 7 : small || kit.pat ? 5 : 3.6,   /* (soccer: a thick outline so it reads on any shirt, owner 12-01) */ line2: kit.pat ? null : kit.line2 ?? null, lw2: small ? 3.4 : 2.6, track: kit.face === 'soc' ? 3 : 4, shadow: small ? 0 : 0.28, bevel: !small, id: u + 'n' }))
