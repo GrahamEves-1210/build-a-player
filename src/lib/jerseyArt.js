@@ -431,17 +431,17 @@ function stitching(kit, S, u) {
   const jo = pale ? 0.14 : dk ? 0.32 : 0.18, so = pale ? 0.09 : dk ? 0.09 : 0.11   // (calmer, owner 12-02)
   const sc = pale ? '#000' : '#fff'
   const join = d => `<path d="${d}" fill="none" stroke="#000" stroke-width=".7" opacity="${jo}"/>`
-  const st = (d, dx = 0, dy = 0) => `<path d="${d}" fill="none" stroke="${sc}" stroke-width=".42" stroke-dasharray="1.2 1" opacity="${so}"${dx || dy ? ` transform="translate(${dx} ${dy})"` : ''}/>`
+  const st = (d, dx = 0, dy = 0, k = 1) => `<path d="${d}" fill="none" stroke="${sc}" stroke-width=".42" stroke-dasharray="1.2 1" opacity="${+(so * k).toFixed(3)}"${dx || dy ? ` transform="translate(${dx} ${dy})"` : ''}/>`
   let o = ''
   ;(S.panelSeams ?? []).forEach((d, i) => { const s = i ? -1.3 : 1.3; o += join(d) + st(d, -s) + st(d, s) })
   ;(S.seams ?? []).forEach((d, i) => { o += join(d) + st(d, i ? -1.4 : 1.4) })
   if (S.yoke) o += st(S.yoke, 0, 1.2)
-  // the hem turned up: two stitch rows a little above it
-  if (S.hem) o += st(S.hem, 0, -4.2) + st(S.hem, 0, -5.6)
+  // the hem turned up: one faint stitch row a little above it (owner 12-02, "make the hems more subtle")
+  if (S.hem) o += st(S.hem, 0, -4.6, 0.6)
   ;(S.cuffs ?? []).forEach(([[ax, ay], [bx, by]]) => {
     const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len
     const ln = k => `M${f1(ax + nx * k - dx * 0.15)} ${f1(ay + ny * k - dy * 0.15)}L${f1(bx + nx * k + dx * 0.15)} ${f1(by + ny * k + dy * 0.15)}`
-    o += st(ln(2.6)) + st(ln(3.8))
+    o += st(ln(3.2), 0, 0, 0.6)
   })
   ;(S.arms ?? []).forEach((d, i) => { const k = (S.armW3 ?? 2.1) + 0.9; o += st(d, (i ? -k : k) * 0.8, k * 0.6) })
   return `<g class="${u}st"><style>@media (max-width:150px),(max-height:150px){.${u}st{display:none}}</style>${o}</g>`

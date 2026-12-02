@@ -27,7 +27,10 @@ DEPTH = float(os.environ.get('J3D_DEPTH', 0.75))
 ROUND = float(os.environ.get('J3D_ROUND', 0.85))
 ANISO = float(os.environ.get('J3D_ANISO', 0.2))
 # the lamps' power: a strong soft key over a low fill, rims from behind, a near-black studio
-KEY, FILL, RIM, WORLD = (float(os.environ.get(k, v)) for k, v in (('J3D_KEY', 400), ('J3D_FILL', 190), ('J3D_RIM', 60), ('J3D_WORLD', 0.05)))
+# (owner 12-02: "the lighting is just a little too simple": more key over a lower fill so the shoulders and chest catch
+# the light and the sides turn away, a soft rim from behind to lift the silhouette off the card, a touch more top light
+# along the shoulder yoke)
+KEY, FILL, RIM, WORLD = (float(os.environ.get(k, v)) for k, v in (('J3D_KEY', 540), ('J3D_FILL', 80), ('J3D_RIM', 150), ('J3D_WORLD', 0.035)))
 # the knit (owner 12-01): a wale's width and a course's height in design units (the 200 x 200 picture), how deep it
 # reads, how much of it is the loops' V against the columns
 KNIT, KNIT_H, KNIT_LOOP = (float(os.environ.get(k, v)) for k, v in (('J3D_KNIT', 2.2), ('J3D_KNIT_H', 1.7), ('J3D_LOOP', 1.0)))
@@ -36,8 +39,11 @@ KNIT_AMT, KNIT_DEPTH = float(os.environ.get('J3D_KAMT', 0.07)), float(os.environ
 # there at card size, only a few broad soft folds (FOLD scales them), no chest wrinkle, shallower seams and hems
 # (SEAM), soft even light (the lamps above), a low satin gloss (GLOSS_*)
 CAP = float(os.environ.get('J3D_CAP', 0.55))
-FOLD, WRINKLE, SEAM = (float(os.environ.get(k, v)) for k, v in (('J3D_FOLD', 0.25), ('J3D_WRINKLE', 0.0), ('J3D_SEAM', 0.45)))
-GLOSS_ROUGH, GLOSS_SPEC, GLOSS_SHEEN = (float(os.environ.get(k, v)) for k, v in (('J3D_GR', 0.74), ('J3D_GS', 0.28), ('J3D_GSH', 0.18)))
+# (owner 12-02, "add some ripples": the folds back near full strength and a soft broad drape across the chest,
+# soft ripples that read as fabric, not the old busy wrinkles)
+FOLD, WRINKLE, SEAM = (float(os.environ.get(k, v)) for k, v in (('J3D_FOLD', 0.8), ('J3D_WRINKLE', 0.5), ('J3D_SEAM', 0.45)))
+GLOSS_ROUGH, GLOSS_SPEC, GLOSS_SHEEN = (float(os.environ.get(k, v)) for k, v in (('J3D_GR', 0.7), ('J3D_GS', 0.32), ('J3D_GSH', 0.2)))
+FILL0, RIM0 = FILL, RIM
 os.makedirs(OUT, exist_ok=True)
 
 # ── the outlines (lib/jerseyArt.js CUTS) ──────────────────────────────────────────────────────────────────────────
@@ -81,6 +87,22 @@ if TANK_SOFT: TANK_FOLDS = []
 # a tank's bindings: thin and printed flat (owner 12-01, his reference: thin crisp trim); the drawing gives them
 # their stripes and colours (lib/jerseyArt.js tank3d), the render only the cloth's light under them
 TANK_NECK, TANK_ARM = 3.0, 3.0
+# the worn cloth's ripples (owner 12-02, "add some ripples ... how a real worn jersey looks"): soft creases pulled
+# from each armpit down toward the middle of the waist, a broad drape across the chest, a couple of slack ripples
+# across the waist above the hem, a crease across each sleeve. (path, height, width): + a ridge, - a valley
+RIPPLE = float(os.environ.get('J3D_RIPPLE', 1.0))
+_body_rip = lambda L, R, top, waist: [
+    (f'M{L + 3} {top}Q{L + 18} {top + 26} {100 - 18} {top + 62}', 0.75, 5.0), (f'M{R - 3} {top}Q{R - 18} {top + 26} {100 + 18} {top + 62}', 0.75, 5.0),
+    (f'M{L + 4} {top + 16}Q{L + 16} {top + 36} {L + 26} {top + 70}', -0.55, 4.5), (f'M{R - 4} {top + 16}Q{R - 16} {top + 36} {R - 26} {top + 70}', -0.55, 4.5),
+    (f'M{L + 14} {top - 22}Q100 {top - 10} {R - 14} {top - 22}', 0.35, 7.0),
+    (f'M{L + 6} {waist}Q100 {waist - 7} {R - 6} {waist + 1}', 0.5, 5.0), (f'M{L + 10} {waist + 10}Q100 {waist + 5} {R - 10} {waist + 11}', -0.4, 4.0)]
+RIPPLES = {
+    'tee': _body_rip(50, 150, 96, 158) + [('M8 88Q22 86 38 96', -0.5, 3.6), ('M192 88Q178 86 162 96', -0.5, 3.6)],
+    'soc': _body_rip(48, 152, 80, 158) + [('M14 70Q26 70 40 78', -0.45, 3.2), ('M186 70Q174 70 160 78', -0.45, 3.2)],
+    'tank': _body_rip(42, 158, 86, 150),
+}
+# the turned hem and cuffs (owner 12-02, "make the hems more subtle"): their band and stitch groove, on top of SEAM
+HEM = float(os.environ.get('J3D_HEM', 0.45))
 SOC_FOLDS = [('M20 62Q28 74 36 88', 0.6, 4), ('M180 62Q172 74 164 88', 0.6, 4)]
 CUTS = {
     'tee': dict(
@@ -217,6 +239,22 @@ def snap_inside(P, shapes, inset=0.4):
     P = P.copy(); P[out] = cp + d * inset
     return P
 
+def ripple_field(P, d, width):
+    # a soft fold that swells in along its path and dies out at both ends (sin over its length), so no end leaves a pit
+    pts = flatten(d)[0]
+    out = np.zeros(len(P))
+    for k in range(0, len(P), 20000):
+        Q = P[k:k + 20000, None, :2] - pts[None, :, :]
+        d2 = (Q ** 2).sum(-1); j = d2.argmin(1)
+        t = j / max(1, len(pts) - 1)
+        out[k:k + 20000] = np.exp(-d2[np.arange(len(j)), j] / width ** 2) * np.sin(np.pi * t) ** 0.8
+    return out
+
+def ripples(P, key):
+    f = np.zeros(len(P))
+    for (d, amp, w) in RIPPLES.get(key, []): f += RIPPLE * amp * ripple_field(P, d, w)
+    return f
+
 def line_field(P, d, width):
     # a soft ridge (or groove) along a path: 1 on the line, 0 a width away
     dist = seg_dist(P, flatten(d))
@@ -300,6 +338,7 @@ class Surface:
         # (no drape at the waist, owner 12-01: the lower body hangs smooth, its form the torso's roundness)
         # a little low wrinkle over the chest, so the cloth isn't perfectly smooth there; gone by the waist
         f += WRINKLE * (1 - smoothstep(100, 135, y)) * (0.1 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3) + 0.05 * np.sin(x * 0.23 - y * 0.17 + 0.7) * np.sin(y * 0.19 + 2.1))
+        f += ripples(P, 'tee' if C.get('caps') else 'soc')
         # seams pull the cloth in a little: the sleeves' a single join, the side panels' a twin-needle row each side
         for sd in C['seams']: f -= SEAM * 0.75 * line_field(P, sd, 1.1)
         # (each eased in from its top, under the arm: a seam starting at full depth left a pit there, owner 12-01)
@@ -312,8 +351,8 @@ class Surface:
         # the hem turned up: a band along the bottom, a groove where it's stitched
         hem = flatten(C['hem'])[0]
         dh = seg_dist(P, [hem])
-        f += SEAM * 0.45 * (1 - smoothstep(4.0, 5.4, dh))
-        f -= SEAM * 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
+        f += SEAM * HEM * 0.45 * (1 - smoothstep(4.0, 5.4, dh))
+        f -= SEAM * HEM * 0.8 * np.exp(-((dh - 5.6) / 0.9) ** 2)
         # the cuffs the same, wrapped round the sleeve
         # (the band stops at the sleeve: run on past the armpit it left a bump on the body's side under the sleeve,
         # the owner's "blemish on the left hip", 12-01)
@@ -323,8 +362,8 @@ class Surface:
             dc = seg_dist(P, [np.array([a - (b - a) * .3, b])])
             side = np.sign(b[0] - 100)
             sl = 1 - smoothstep(-1.5, 0.5, side * (x - C['trunk'][0 if side < 0 else 1]) * -1)
-            f += SEAM * 0.4 * (1 - smoothstep(3.6, 5.0, dc)) * sl
-            f -= SEAM * 0.8 * np.exp(-((dc - 5.2) / 0.9) ** 2) * sl
+            f += SEAM * HEM * 0.4 * (1 - smoothstep(3.6, 5.0, dc)) * sl
+            f -= SEAM * HEM * 0.8 * np.exp(-((dc - 5.2) / 0.9) ** 2) * sl
         return z + 2.6 * f * edge
 
     def z_torso(self, P, front, onEdge):
@@ -368,6 +407,7 @@ class Surface:
             for (dd, amp, w) in TANK_ARM_FOLDS: f += FOLD * amp * line_field(P, dd, w) * (1 - smoothstep(96, 128, y)) * smoothstep(78, 90, y)
             for (dd, amp, w) in TANK_HEM_FOLDS: f += FOLD * amp * line_field(P, dd, w) * smoothstep(150, 184, y)
             f += WRINKLE * (1 - smoothstep(100, 135, y)) * (0.08 * np.sin(x * 0.11 + y * 0.05) * np.sin(y * 0.13 - x * 0.04 + 1.3))
+            f += ripples(P, 'tank')
             return z + 2.6 * f * smoothstep(5, 10, d)
         for (cx, cy, r, a) in C['pads']:
             z += a * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)) * smoothstep(0, 4, d)
@@ -595,7 +635,7 @@ def setup():
     area('fill', (3.2, -2.6, 0.2), FILL, 3.5)
     area('rimL', (-2.6, 2.2, 1.6), RIM, 1.2)
     area('rimR', (2.6, 2.2, 1.8), RIM * 0.7, 1.2)
-    area('top', (0, -0.6, 4.0), float(os.environ.get('J3D_TOP', 160)), 3.6)
+    area('top', (0, -0.6, 4.0), float(os.environ.get('J3D_TOP', 200)), 3.6)
     return sc
 
 def hidden_body(surf):
@@ -633,7 +673,7 @@ def build(cut):
     ft = C.get('torso', {}).get('flat')
     soft = C.get('torso', {}).get('soft')
     KEY_AT = tuple(float(v) for v in os.environ.get('J3D_KEYAT', '-0.4,-3.8,2.0').split(',')) if ft else (-2.8, -3.0, 2.8)
-    FILL = float(os.environ.get('J3D_FILL', 110 if ft else 70)); RIM = float(os.environ.get('J3D_RIM', 60 if ft else 200))
+    FILL = float(os.environ.get('J3D_FILL', 110 if ft else FILL0)); RIM = float(os.environ.get('J3D_RIM', 60 if ft else RIM0))
     sc = setup()
     surf = Surface(C)
     front_polys = flatten(C['body'])
