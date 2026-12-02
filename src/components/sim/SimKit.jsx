@@ -18,9 +18,12 @@
 //               GoatMiss, GoatBanner, RankList), StoryList
 //   Sheets      SheetShell (bottom sheet on a phone, a centred sheet on a computer, always a close button)
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import './simKit.css'
+import '../app/ovh-sim.css'
+import Segmented from '../app/ovh/Segmented'
+import { IS_APP } from '../../lib/platform'
 import { TierRing, SectionHead, Stat, StatStrip } from '../ui/Bap'
 import { NameTag } from '../app/NameTag'
 import { whenStill } from '../../lib/userScroll'
@@ -112,7 +115,41 @@ export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null,
 // The rail is sticky, but never taller than the room: a rail longer than the window (the scoring plays, the standings,
 // the leaders) used to pin at the top with its lower part out of reach, so the wheel over it seemed to do nothing
 // (owner 11-30). It now sticks by its bottom edge: it scrolls with the page until its end is in view, then holds.
-export function SimGrid({ rail = null, children, className = '' }) {
+// The app on a phone (app overhaul, owner 12-02: no page scrolling): the season is one screen under a fixed header.
+// tabs: [{ key, label, node, desk: 'rail' | 'main' }] are the screen's secondary pages (the schedule, the stats, the
+// leaders): on a phone they sit behind a row of tabs over the main view (mainLabel names it); on a computer they
+// stay where they always were, in the rail (or the main column). The rail's action bar stays on screen on every tab.
+const PHONE_Q = '(max-width: 1023px)'
+const subPhone = fn => { const m = window.matchMedia(PHONE_Q); m.addEventListener('change', fn); return () => m.removeEventListener('change', fn) }
+export const usePhoneApp = () => useSyncExternalStore(subPhone, () => IS_APP && window.matchMedia(PHONE_Q).matches, () => false)
+
+// railTab: on a phone, the rail's content gets a tab of its own (named so) instead of sitting under the main view
+export function SimGrid({ rail = null, children, className = '', tabs = null, mainLabel = 'Overview', railTab = null }) {
+  const phoneApp = usePhoneApp()
+  const live = (tabs ?? []).filter(Boolean)
+  const [tab, setTab] = useState('main')
+  if (phoneApp && (live.length || (railTab && rail))) {
+    const keys = ['main', ...live.map(t => t.key), ...(railTab && rail ? ['rail'] : [])]
+    const on = keys.includes(tab) ? tab : 'main'
+    const railShown = railTab ? on === 'rail' : on === 'main'
+    return (
+      <div className={cx('sk-grid sk-grid--tabs', className)}>
+        <Segmented id="sk-tabs" variant="line" size="sm" className="sk-tabs" value={on} onChange={setTab}
+          options={[{ key: 'main', label: mainLabel }, ...live.map(t => ({ key: t.key, label: t.label, badge: t.badge })), ...(railTab && rail ? [{ key: 'rail', label: railTab }] : [])]} />
+        <div className="sk-tabbody ovh-scroll" key={on}>
+          {on === 'main' ? <div className="sk-main">{children}</div> : on === 'rail' ? null : <div className="sk-main sk-tabpage">{live.find(t => t.key === on).node}</div>}
+          {/* (the rail: its action bar on every tab, the rest of it where it belongs) */}
+          {rail && <aside className={cx('sk-rail', !railShown && 'is-away')}>{rail}</aside>}
+        </div>
+      </div>
+    )
+  }
+  const deskMain = live.filter(t => t.desk === 'main').map(t => <div key={t.key} className="sk-tabdesk">{t.node}</div>)
+  const deskRail = live.filter(t => t.desk !== 'main').map(t => <div key={t.key} className="sk-tabdesk">{t.node}</div>)
+  return <SimGridBase rail={rail || deskRail.length ? <>{rail}{deskRail}</> : null} className={className}>{children}{deskMain}</SimGridBase>
+}
+
+function SimGridBase({ rail = null, children, className = '' }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
@@ -277,7 +314,8 @@ export function MomentCard({ moment, onPick, onTurnOff = null }) {
   const [picked, setPicked] = useState(null)
   const [outcome, setOutcome] = useState(null)
   const ref = useRef(null)
-  useEffect(() => whenStill(() => ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })), [])
+  const phoneApp = usePhoneApp()
+  useEffect(() => { if (!phoneApp) return whenStill(() => ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const pick = o => {
     if (picked) return
     setPicked(o)
@@ -285,8 +323,10 @@ export function MomentCard({ moment, onPick, onTurnOff = null }) {
     setOutcome(out)
     sfx(out ? (out.hit ? 'claim' : 'pop') : 'lock'); haptic('medium')
   }
-  return (
-    <section className="sk-moment" ref={ref} aria-label="Key moment">
+  // the app on a phone: the call comes up as a sheet over the season (the season waits on it, so no way to swipe it off)
+  const card = (
+    <section className={cx('sk-moment', phoneApp && 'is-sheet')} ref={ref} aria-label="Key moment" role={phoneApp ? 'dialog' : undefined} aria-modal={phoneApp || undefined}>
+      {phoneApp && <span className="sk-moment-grab" aria-hidden="true" />}
       <span className="bap-eyebrow sk-moment-kicker">{moment.kicker}</span>
       <h2 className="sk-moment-title">{moment.title}</h2>
       <p className="sk-moment-body">{moment.body}</p>
@@ -302,6 +342,7 @@ export function MomentCard({ moment, onPick, onTurnOff = null }) {
       {onTurnOff && !picked && <button type="button" className="sk-textbtn" onClick={() => { sfx('tap'); onTurnOff() }}>Turn off key moments</button>}
     </section>
   )
+  return phoneApp ? createPortal(<div className="sk-moment-layer"><div className="sk-moment-dim" />{card}</div>, document.body) : card
 }
 
 // The milestones he's hit: the latest few as a ruled list, the rest a tap away

@@ -366,15 +366,13 @@ function ScreenBuild({ result, build, types, kind, onNext, isSalaryMode = false,
       <ActionBar><PrimaryButton onClick={onNext} data-whistle>Kick off the season</PrimaryButton></ActionBar>
       {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
       {depth && <div className="sk-desk">{depth}</div>}
-    </>}>
+    </>} mainLabel="Kickoff" tabs={[
+      { key: 'build', label: 'The build', desk: 'main', node: <section className="sk-sec"><SectionHead small className="is-bare">The build</SectionHead><BuildRows rows={kitRows(filled)} reveal={rowsVisible} /></section> },
+      depth && { key: 'depth', label: 'Depth chart', node: <div className="sk-phone">{depth}</div> },
+    ]}>
       <div className="sk-phone">{plate}</div>
       {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
       {team && <FigureStage><TeamFigure kind={kind} team={team} build={build} /></FigureStage>}
-      {depth && <div className="sk-phone">{depth}</div>}
-      <section className="sk-sec">
-        <SectionHead small className="is-bare">The build</SectionHead>
-        <BuildRows rows={kitRows(filled)} reveal={rowsVisible} />
-      </section>
     </SimGrid>
   )
 }
@@ -392,7 +390,7 @@ const scheduleRows = (games, total, kind) => Array.from({ length: total }, (_, i
 })
 
 // The season board: the record and its line, then the week strip and the schedule
-function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill, after = null }) {
+function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill, after = null, schedule = true }) {
   const w = games.filter(g => g.won).length
   return (
     <>
@@ -401,7 +399,7 @@ function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill
       {children}
       <WeekStrip games={all} revealed={games.length} total={total} />
       {after}
-      <GameList title="Schedule" count={`${games.length}/${total}`} rows={scheduleRows(games, total, kind)} />
+      {schedule && <GameList title="Schedule" count={`${games.length}/${total}`} rows={scheduleRows(games, total, kind)} />}
     </>
   )
 }
@@ -448,13 +446,15 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
     <SimGrid rail={<>
       {final && <ActionBar><PrimaryButton onClick={onNext}>{(final.playoffs ?? playoffs) ? 'Enter the playoffs' : 'Season summary'}</PrimaryButton></ActionBar>}
       {plate && !final && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
-      {final && <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} />}
-      {final && director && pool && <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} />}
       {depth && <div className="sk-desk">{depth}</div>}
       {!adsDisabled && <div id="ramp-cntr1-season" className="plf-banner-ad" style={{ minHeight: 0 }} />}
-    </>}>
+    </>} mainLabel="Season" tabs={[
+      { key: 'sched', label: 'Schedule', desk: 'main', node: <GameList title="Schedule" count={`${shown.length}/${total}`} rows={scheduleRows(shown, total, kind)} /> },
+      final && { key: 'stats', label: 'Stats', node: <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} /> },
+      final && director && pool && { key: 'leaders', label: 'Leaders', node: <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} /> },
+    ]}>
       {/* (the milestones under the W/L strip, owner 11-30) */}
-      <SeasonBoard games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
+      <SeasonBoard schedule={false} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
         {director && <PulseFrame><Pulse games={dr.games} total={dr.total} playoffWins={10} /></PulseFrame>}
         {director && <Ticker items={dr.headlines} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}
@@ -602,11 +602,12 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
 
   return (
     <SimGrid rail={<>
-      {plays && status !== 'champion' && status !== 'eliminated' && <PlayByPlay rows={plays.rows} title={`Scoring plays · ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
-      {logRounds.length > 0 && <GameList title="Playoff run" rows={playoffRows(logRounds)} />}
       {/* the playoffs' ad stays put through every game, the between-games and the end (owner 11-14) */}
       {!adsDisabled && <div id="ramp-cntr1-plf" className="plf-banner-ad" style={{ minHeight: 0 }} />}
-    </>}>
+    </>} mainLabel="Game" tabs={[
+      plays && status !== 'champion' && status !== 'eliminated' && { key: 'plays', label: 'Scoring', node: <PlayByPlay rows={plays.rows} title={`Scoring plays · ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} /> },
+      logRounds.length > 0 && { key: 'run', label: 'Playoff run', node: <GameList title="Playoff run" rows={playoffRows(logRounds)} /> },
+    ]}>
       <SectionHead>Playoffs</SectionHead>
       <PlayoffPath steps={pathSteps(playoffRounds, gameIdx, status, result.hasBye)} />
       {inner}
@@ -790,7 +791,19 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
           <BuildRows rows={kitRows(buildRows(build, types, META[kind], isSalaryMode && kind === 'qb'))} />
         </section>
       )}
-    </>}>
+    </>} mainLabel="Result" tabs={[
+      { key: 'stats', label: 'Stats', desk: 'main', node: <section className="sk-sec">
+        <NflSheet kind={kind} r={result} build={build} userName={userName} />
+        {champion && <div className="bap-panel"><span className="bap-eyebrow sk-sb-lbl">Super Bowl</span><StatStrip items={sbItems(kind, sbResult)} size={26} /></div>}
+      </section> },
+      (playoffs || bestGame) && { key: 'games', label: 'Games', desk: 'main', node: <>
+        {playoffs && <GameList title="Playoff run" rows={playoffRows(result.playoffRounds)} />}
+        {bestGame && (
+          <GameList title="Best game" rows={[{ key: 'best', when: `WK ${bestGame.wk}`, logo: TEAM_OF[bestGame.opponent]?.logo, vs: bestGame.home === false ? '@' : 'vs', opp: nickOf(bestGame.opponent), result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: bestLine(kind, bestGame), upcoming: '' }]} />
+        )}
+      </> },
+      result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="nfl" /> },
+    ]} railTab="Legacy">
       <ResultHero tone={tone} eyebrow={`${team?.name ?? ''} · ${wins}–${losses}`} title={title}
         line={lastPo ? `${lastPo.won ? 'W' : 'L'} ${lastPo.mySc}–${lastPo.oppSc}${lastPo.overtime ? ' OT' : ''} ${lastPo.home || /^super bowl/i.test(lastPo.round) ? 'vs' : 'at'} ${lastPo.opponent}` : null}
         record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophy.webp' : null}>
@@ -806,15 +819,6 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       </ResultHero>
       {/* the result first, then what the season earned */}
       {APP_SIM && <SeasonRewards result={result} />}
-      <section className="sk-sec">
-        <NflSheet kind={kind} r={result} build={build} userName={userName} />
-        {champion && <div className="bap-panel"><span className="bap-eyebrow sk-sb-lbl">Super Bowl</span><StatStrip items={sbItems(kind, sbResult)} size={26} /></div>}
-      </section>
-      {playoffs && <GameList title="Playoff run" rows={playoffRows(result.playoffRounds)} />}
-      {bestGame && (
-        <GameList title="Best game" rows={[{ key: 'best', when: `WK ${bestGame.wk}`, logo: TEAM_OF[bestGame.opponent]?.logo, vs: bestGame.home === false ? '@' : 'vs', opp: nickOf(bestGame.opponent), result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: bestLine(kind, bestGame), upcoming: '' }]} />
-      )}
-      {result.story && <StoryList story={result.story} sport="nfl" />}
       {sharing && shareCard && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
     </SimGrid>
     {/* the 32-0 cross-promo stays on the website, not in the app */}

@@ -1,0 +1,75 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   APP OVERHAUL: SIMULATE SEASON (owner 12-02). The sim kit's pages in the app on a phone: one fixed screen under the
+   navbar, never a page scroll. The team bar and the stage track stay put; the screen's main view fills the middle,
+   its secondary pages sit behind a row of tabs (SimGrid tabs); the one primary action is fixed on the tab bar.
+   Anything not yet split into tabs scrolls inside the middle (one inner scroller), never the page.
+   Key moments come up as a sheet over the season (MomentCard).
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1023px) {
+  html.is-app.ovh-shell .simp-page.sk-page {
+    position: fixed !important; left: 0; right: 0;
+    top: calc(54px + var(--safe-top, 0px)); bottom: var(--ovh-room-bottom);
+    height: auto !important; min-height: 0 !important; margin: 0 !important;
+    padding: 0 !important; overflow: hidden !important; overscroll-behavior: none;
+  }
+  html.is-app.ovh-shell .simp-page.sk-page > .sk-wrap {
+    height: 100%; min-height: 0; gap: 10px; padding: 6px var(--bap-gut) 0 !important;
+  }
+  /* room for the fixed action bar at the foot of the frame */
+  html.is-app.ovh-shell .simp-page.sk-page:has(.sk-actbar) > .sk-wrap { padding-bottom: 76px !important; }
+  html.is-app.ovh-shell .sk-page > .sk-wrap > :not(.sk-grid) { flex: none; }
+  html.is-app.ovh-shell .sk-page > .sk-wrap > .sk-grid {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 12px;
+  }
+  html.is-app.ovh-shell .sk-page > .sk-wrap > .sk-grid::-webkit-scrollbar { display: none; }
+
+  /* the header, compact: the team bar on one line, the track tight under it */
+  html.is-app.ovh-shell .sk-page .sk-head { gap: 8px; padding-top: 2px; }
+  html.is-app.ovh-shell .sk-page .sk-head-logo { width: 40px; height: 40px; }
+  html.is-app.ovh-shell .sk-page .sk-head-id { gap: 3px; }
+  html.is-app.ovh-shell .sk-page .sk-head-name { font-size: 26px; }
+  html.is-app.ovh-shell .sk-page .sk-head-grades { margin-top: 0; }
+  html.is-app.ovh-shell .sk-page .sk-grade b { width: 24px; height: 24px; font-size: 13px; }
+  html.is-app.ovh-shell .sk-page .sk-steps > li { gap: 5px; }
+
+  /* the action bar: fixed on the tab bar, inside the frame */
+  html.is-app.ovh-shell .sk-page .sk-actbar {
+    bottom: var(--ovh-room-bottom) !important; padding: 10px var(--bap-gut) 12px !important;
+    background: rgba(9, 12, 11, .97); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+
+  /* tabs: the main view and the secondary pages */
+  html.is-app.ovh-shell .sk-grid--tabs { display: flex; flex-direction: column; gap: 10px; overflow: hidden !important; padding-bottom: 0 !important; }
+  .sk-grid--tabs > .sk-tabs { flex: none; }
+  .sk-grid--tabs > .sk-tabbody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; animation: sk-tabin .22s ease both; }
+  .sk-grid--tabs .sk-rail.is-away > :not(.sk-actbar) { display: none !important; }
+  .sk-grid--tabs .sk-rail:empty { display: none; }
+  @keyframes sk-tabin { from { opacity: 0; } }   /* (opacity only: a transform would trap the fixed action bar inside) */
+
+  /* the build screen: the figure takes the room the plate leaves it */
+  html.is-app.ovh-shell .sk-page[data-sk-stage] .sk-stage { min-height: 0; }
+}
+html.bap-reduce-motion .sk-grid--tabs > .sk-tabbody { animation: none; }
+
+/* ── the key moment as a sheet over the season (the app on a phone) ── */
+.sk-moment-layer { position: fixed; inset: 0; z-index: 1250; display: flex; align-items: flex-end; justify-content: center; }
+.sk-moment-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); animation: sk-dim .22s ease both; }
+@keyframes sk-dim { from { opacity: 0; } }
+.sk-moment.is-sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: calc(100dvh - var(--safe-top, 0px) - 40px); overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 !important; border-radius: 20px 20px 0 0 !important; border-bottom: 0 !important;
+  padding: 8px 18px calc(var(--ovh-room-bottom, 0px) + 14px) !important;
+  background: #101613 !important; box-shadow: 0 -12px 40px rgba(0, 0, 0, .5);
+  animation: sk-sheetup .36s cubic-bezier(.32, .72, 0, 1) both;
+}
+.sk-moment.is-sheet::before { display: none !important; }
+@keyframes sk-sheetup { from { transform: translate3d(0, 100%, 0); } }
+.sk-moment-grab { display: block; width: 40px; height: 5px; margin: 2px auto 10px; border-radius: 3px; background: rgba(255, 255, 255, .22); }
+html.bap-reduce-motion .sk-moment.is-sheet, html.bap-reduce-motion .sk-moment-dim { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sk-moment.is-sheet, .sk-moment-dim { animation: none; } }
+@media (max-width: 1023px) {
+  html.is-app.ovh-shell .sk-tabbody .sk-stage { padding: 4px 0 8px; }
+  html.is-app.ovh-shell .sk-tabbody .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket) { zoom: .8; }
+  html.is-app.ovh-shell .sk-tabbody .sk-stage .simp-team-model--bucket { max-width: 230px; }
+}
