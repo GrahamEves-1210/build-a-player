@@ -609,7 +609,7 @@ function tank3d(kit, number, u, mode) {
 // else. Type is the app's condensed caps, drawn as paths.
 function tile(w, h, r, wash, T, u, at) {
   const [cx, cy, rr] = at
-  return `<defs><radialGradient id="${u}w" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rr}"><stop offset="0" stop-color="${wash}" stop-opacity=".62"/><stop offset=".55" stop-color="${wash}" stop-opacity=".2"/><stop offset="1" stop-color="${wash}" stop-opacity="0"/></radialGradient>` +
+  return `<defs><radialGradient id="${u}w" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rr}"><stop offset="0" stop-color="${wash}" stop-opacity=".9"/><stop offset=".6" stop-color="${wash}" stop-opacity=".42"/><stop offset="1" stop-color="${wash}" stop-opacity=".12"/></radialGradient>` +
     `<linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TILE}"/><stop offset="1" stop-color="${TILE_LO}"/></linearGradient>` +
     `<clipPath id="${u}k"><rect width="${w}" height="${h}" rx="${r}"/></clipPath></defs>` +
     `<rect width="${w}" height="${h}" rx="${r}" fill="url(#${u}t)"/>` +
