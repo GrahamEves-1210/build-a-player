@@ -8978,3 +8978,12 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
 
 .sm-now-match > .sm-now-side:first-child { min-width: 0; max-width: 100%; }
 .sm-now-match > .sm-now-side:first-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* Career two-way (WR/DB, lib/twoWay.js): both overalls on the figure, the corner's five under the receiver's nine */
+.cr-model-ovr--tw small { margin-right: 8px; }
+.cr-model-ovr--tw b + small + b { font-size: 40px; }
+.cr-traits > .cr-tw-head { grid-column: 1 / -1; margin: 2px 0 0; }
+.cr-traits > .cr-tw-def { margin-top: 10px; }
+.cr-tw-note { grid-column: 1 / -1; margin: 0; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-muted); line-height: 1.35; }
+.cr-tw-stats { display: grid; gap: 6px; margin-top: 10px; }
+.cr-seasons .cr-seasons-def { border-left: 1px solid rgba(255,255,255,.14); }

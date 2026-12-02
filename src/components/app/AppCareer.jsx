@@ -14,7 +14,7 @@ import {
   jerseyOf, numberRule, takenNumbers, numberClash, canChangeNumber, setNumber,
   GAMES_MODES, gamesMode, setGamesMode, legacyTiers, ensureSport, sportReady, careerBody, bodyText,
   byeNow, byeRest, byeTrain, byeDrill, byeHurt, byeTraits, byeTarget, stepCost, weekOfGame, seasonWeeks, BYE_REST, hoopSpot, hoopSpotOf, spotMove, answerSpotMove,
-  breakNow, januaryNow, januaryOffers,
+  breakNow, januaryNow, januaryOffers, attrOf, dbOvrOf, defCareer,
   canDeadlineTrade, deadlineTrade, deadlineGame, teamRecord, loadDraftClass, draftCall, SKIP_TALK, talkSkipped, raceNow, pressFor, answerPress, pressSaid, ensureLore, loreReady } from '../../lib/career'
 import { RACE_SHORT, RACE_NAME } from '../../lib/careerAwards'
 import { HOOP_SPOTS, HOOP_SPOT_NAME, hoopGroupOf } from '../../lib/hoopSpot'
@@ -39,6 +39,7 @@ import './career-legacy.css'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { aswOpen } from '../../lib/allStarBreak'
+import { isTwoWay, TW_LABEL, TW_NAME, TW_DB_ONLY, defLine } from '../../lib/twoWay'
 // ALL-STAR SATURDAY (basketball): the 3-Point and Slam Dunk Contests at the break, their own screens and their engines
 const AllStarSaturday = lazy(() => import('./CareerAllStar'))
 const HoopShelf = lazy(() => import('./CareerTrophies').then(m => ({ default: m.HoopShelf })))   // (basketball's trophy shelf)
@@ -184,7 +185,7 @@ export function CareerGame({ c, setCareer, skipAll = true, ...p }) {
 }
 export const gameTitle = (c, game) => (gamesMode(c) === 'simple' ? SIMPLE_GAMES[game]?.title : null) ?? GAMES[game]?.title
 // his position on a card: a basketball career's spot (PG to C), everyone else's position
-const posTag = c => (c.sport === 'bucket' ? hoopSpot(c) : POS_LABEL[c.pos])
+const posTag = c => (c.sport === 'bucket' ? hoopSpot(c) : isTwoWay(c) ? TW_LABEL : POS_LABEL[c.pos])
 // Soccer's nationality: all 211 of FIFA's countries, so a sheet in place of a long menu: a search box, then every country under
 // its confederation, flag and name, two to a row on a phone (the one picked marked)
 const CONF_ORDER = [['UEFA', 'EUROPE'], ['CONMEBOL', 'SOUTH AMERICA'], ['CAF', 'AFRICA'], ['AFC', 'ASIA'], ['CONCACAF', 'NORTH AND CENTRAL AMERICA'], ['OFC', 'OCEANIA']]
@@ -239,8 +240,10 @@ function NewSlot({ S, onStart, onCancel }) {
   const [pos, setPos] = useState(() => {
     let saved = null
     try { saved = localStorage.getItem(S.isBucket ? 'bucketPosition' : 'lastPosition') } catch {}
-    return S.positions.includes(saved) ? saved : S.positions[0]
+    return S.positions.includes(saved) || (saved === 'wrdb' && S.id === 'nfl') ? saved : S.positions[0]
   })
+  // (football: the two-way WR/DB is a pick of its own, right after WR: built as a receiver, then the corner's own ratings)
+  const posList = S.id === 'nfl' ? S.positions.flatMap(p => (p === 'wr' ? ['wr', 'wrdb'] : [p])) : S.positions
   // basketball: one of the five spots (a PG, SG or SF is built as a guard, a PF or C as a big), the last one picked
   const [spot, setSpot] = useState(() => {
     let saved = null
@@ -255,12 +258,12 @@ function NewSlot({ S, onStart, onCancel }) {
   }
   const [games, setGames] = useState('advanced')
   const [start, setStart] = useState('draft')   // football QB, WR, RB, TE, DL, DB: straight to the draft, or college first
-  const college = (CFB_LIVE && S.id === 'nfl' && COLLEGE_POS.includes(pos)) || (CBB_LIVE && S.id === 'bucket')
+  const college = (CFB_LIVE && S.id === 'nfl' && (COLLEGE_POS.includes(pos) || pos === 'wrdb')) || (CBB_LIVE && S.id === 'bucket')
   const [nation, setNation] = useState(() => (S.isSoccer ? lastNation() ?? 'ENG' : null))
   const [nationOpen, setNationOpen] = useState(false)
   // his face: a coherent random man to start, keyed by this name step (lib/careerFace.js)
   const [faceKey] = useState(() => Math.random().toString(36).slice(2, 10))
-  const fc = { sport: S.id, pos: S.isBucket ? hoopGroupOf(spot) : pos, nation }
+  const fc = { sport: S.id, pos: S.isBucket ? hoopGroupOf(spot) : pos === 'wrdb' ? 'wr' : pos, nation }
   // (soccer: keyed by his country too, so each country deals its own man rather than one man re-coloured)
   const keyOf = n => (S.isSoccer ? `${faceKey}-${n}` : faceKey)
   const [face, setFace] = useState(() => newCareerFace(keyOf(nation), fc))
@@ -281,12 +284,14 @@ function NewSlot({ S, onStart, onCancel }) {
           ))}
         </div>
         <p className="cr-note">{HOOP_SPOT_NAME[spot]}: built as a {hoopGroupOf(spot)}, and he plays {spot} wherever he goes.</p>
-      </> : <div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': S.positions.length + (S.soon?.length ?? 0) }}>
-        {S.positions.map(p => (
-          <button key={p} type="button" role="radio" aria-checked={pos === p} className={pos === p ? 'is-on' : ''} onClick={() => { setPos(p); sfx('tap') }}>{POS_LABEL[p]}</button>
+      </> : <><div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': posList.length + (S.soon?.length ?? 0) }}>
+        {posList.map(p => (
+          <button key={p} type="button" role="radio" aria-checked={pos === p} aria-label={p === 'wrdb' ? TW_NAME : undefined} className={pos === p ? 'is-on' : ''} onClick={() => { setPos(p); sfx('tap') }}>{p === 'wrdb' ? TW_LABEL : POS_LABEL[p]}</button>
         ))}
         {(S.soon ?? []).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={false} disabled className="is-soon">{label}<small>COMING SOON</small></button>)}
-      </div>}
+      </div>
+      {pos === 'wrdb' && <p className="cr-note">Two-way: built as a receiver, then the corner. Speed, size, hands and body control carry over; the other five DB ratings are spun. He plays both ways.</p>}
+      </>}
       {S.isSoccer && (
         <>
           <span className="ag-eyebrow">NATIONALITY</span>
@@ -423,10 +428,23 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
   )
 }
 
+// two-way (lib/twoWay.js): his corner's season, the line under the receiver's
+const DEF_COLS = [['tackles', 'TKL'], ['ints', 'INT'], ['pbus', 'PD']]
+function DefStats({ d, snaps }) {
+  return (
+    <div className="cr-tw-stats">
+      <span className="ag-eyebrow">DEFENSE · CB{snaps ? ` · ${Math.round(snaps.off * 100)}% OFF / ${Math.round(snaps.def * 100)}% DEF SNAPS` : ''}</span>
+      <div className="cr-wrap-stats" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+        {[['tackles', 'TKL'], ['ints', 'INT'], ['pbus', 'PD'], ['rtgA', 'RTG ALLOWED']].map(([k, l]) => <span key={k}><b>{d[k] ?? '—'}</b><small>{l}</small></span>)}
+      </div>
+    </div>
+  )
+}
 // ── The player: model + the traits around it ─────────────────────────────────
 // The model wears the team's colors (the chips keep their players, grades and faces)
 function Model({ c, devPick }) {
-  const attr = POS_ATTR[c.pos]
+  const attr = attrOf(c)
+  const tw = isTwoWay(c)
   // a trait that can't go up says why when it's tapped
   const [why, setWhy] = useState(null)
   const whyT = useRef(0)
@@ -465,15 +483,20 @@ function Model({ c, devPick }) {
   return (
     <div className="cr-model-wrap ag-pop">
       <div className={`cr-model${c.sport === 'bucket' || c.sport === 'soccer' || c.sport === 'baseball' ? ' cr-model--bucket' : ''}`}>
-        <Silhouette build={shown} types={c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} {...(c.sport === 'bucket' ? { headUrl: careerFaceUrl(c) } : {})} modelOnly />
-        <span className="cr-model-ovr"><b>{c.ovr}</b><small>OVR</small></span>
+        <Silhouette build={shown} types={tw ? c.types.filter(t => !TW_DB_ONLY.includes(t)) : c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} {...(c.sport === 'bucket' ? { headUrl: careerFaceUrl(c) } : {})} modelOnly />
+        {tw ? <span className="cr-model-ovr cr-model-ovr--tw"><b>{c.ovr}</b><small>WR</small><b>{dbOvrOf(c)}</b><small>DB</small></span> : <span className="cr-model-ovr"><b>{c.ovr}</b><small>OVR</small></span>}
       </div>
-      <div className={`cr-traits${c.types.length % 2 ? ' is-list' : ''}`}>
+      <div className={`cr-traits${tw || c.types.length % 2 ? ' is-list' : ''}`}>
         {devPick && (() => {
           const n = ladderNote(c)
           return n && <p className={`cr-train-note${n.last ? ' is-last' : ''}`}>{n.text}</p>
         })()}
-        {c.types.map(t => <Card key={t} t={t} />)}
+        {tw && <span className="ag-eyebrow cr-tw-head">OFFENSE · WIDE RECEIVER</span>}
+        {(tw ? c.types.filter(t => !TW_DB_ONLY.includes(t)) : c.types).map(t => <Card key={t} t={t} />)}
+        {/* two-way: the corner's own five (his speed, size, hands and body control already play on both sides) */}
+        {tw && <span className="ag-eyebrow cr-tw-head cr-tw-def">DEFENSE · CORNERBACK</span>}
+        {tw && <p className="cr-tw-note">CARRIED OVER · SPEED · SIZE · HANDS → BALL SKILLS · BODY CONTROL → FLUIDITY</p>}
+        {tw && TW_DB_ONLY.map(t => <Card key={t} t={t} />)}
       </div>
       {/* body work: a point into durability, fewer games missed. Always shown: tapped when it can't go up, it says why */}
       {c.pos !== 'k' && (() => {   // (a kicker is never hurt: no durability to work on)
@@ -605,7 +628,7 @@ function Draft({ c, setCareer }) {
           <div className="cr-drills ag-pop" style={{ '--d': '60ms' }}>
             {c.draft.combine.map((d, i) => (
               <div key={d.id} className={`cr-drill${d.score == null ? ' is-wait' : ''}`} style={{ '--d': `${80 + i * 70}ms` }}>
-                <span className="cr-drill-txt"><b>{d.label}</b><small>{POS_ATTR[c.pos][d.trait]?.label ?? d.trait}</small></span>
+                <span className="cr-drill-txt"><b>{d.label}</b><small>{attrOf(c)[d.trait]?.label ?? d.trait}</small></span>
                 <span className="cr-drill-bar"><span style={{ width: `${d.pct == null ? 0 : Math.round(Math.max(6, Math.min(100, 50 + d.pct * 50)))}%`, background: (d.pct ?? 0) >= .35 ? '#22c55e' : (d.pct ?? 0) >= -.35 ? '#eab308' : '#f97316' }} /></span>
                 <b className="cr-drill-n">{d.text ?? '—'}</b>
               </div>
@@ -1260,7 +1283,7 @@ function ByeWeek({ c, setCareer, getD }) {
   const hurt = byeHurt(c, D)
   const game = useMemo(() => byeDrill(c, mode === 'simple' ? g => !!SIMPLE_GAMES[g] : null), [c.seed, c.year, c.pos, mode]) // eslint-disable-line
   const playing = a.bye.training && !hurt ? a.bye.training : null
-  const traits = game ? byeTraits(c, game).map(t => POS_ATTR[c.pos]?.[t]?.label ?? t) : []
+  const traits = game ? byeTraits(c, game).map(t => attrOf(c)?.[t]?.label ?? t) : []
   // (the grade a good rep would go to is A+ or S: it comes one rep in its cost, lib/career.js byeTrain)
   const tgt = game ? byeTarget(c, game) : null, topWk = !!tgt && !(c.build[tgt].faded > 0) && stepCost(c.build[tgt].val, c) > 1
   const nick = c.fit?.name?.split(' ').pop() ?? 'team'
@@ -1275,7 +1298,7 @@ function ByeWeek({ c, setCareer, getD }) {
   if (playing) return (
     <div className="ag-card cr-camp cr-bye ag-pop">
       <span className="ag-eyebrow">WEEK {wk} · BYE · {gameTitle(c, playing)}</span>
-      <p className="cr-note">Extra work with the {coach}. A good rep can raise {listOf(byeTraits(c, playing).map(t => POS_ATTR[c.pos]?.[t]?.label ?? t))} a grade.</p>
+      <p className="cr-note">Extra work with the {coach}. A good rep can raise {listOf(byeTraits(c, playing).map(t => attrOf(c)?.[t]?.label ?? t))} a grade.</p>
       <CareerGame c={c} setCareer={setCareer} empty team={c.fit} opp={c.fit} pos={combinePos(c)} cast={gameCast(c)} key={playing} game={playing} build={c.build} seed={`${c.seed}-bye-${c.year}`} lock={`${c.seed}-bye-${c.year}`} onDone={res => done(playing, res)} />
     </div>
   )
@@ -1553,6 +1576,7 @@ function Recap({ c, last, user }) {
     <div className={`ag-card cr-wrap ag-pop${last.champion ? ' is-ring' : ''}`}>
       <div className="ag-card-head"><span className="ag-eyebrow">{last.season} · {last.wins}–{last.losses}{last.playoffs ? ' · PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
       <div className="cr-wrap-stats" style={EXTRA_STATS[c.pos] ? { gridTemplateColumns: 'repeat(3, 1fr)' } : undefined}>{[...HEADLINE_STATS[c.pos], ...(EXTRA_STATS[c.pos] ?? []).filter(k => last.stats[k] != null)].map(k => <span key={k}><b>{fmt(last.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}<span><b>{last.missed}</b><small>GAMES MISSED</small></span></div>
+      {last.def && <DefStats d={last.def} snaps={last.snaps} />}
       <div className="cr-badges">
         {last.award && <span className="cr-badge is-gold"><IconTrophy size={12} /> {last.awardName === 'PROTECTOR' ? 'PROTECTOR OF THE YEAR' : awardTitle(last)}</span>}
         {last.fmvp && <span className="cr-badge is-gold"><IconTrophy size={12} /> {S.finalsAward}</span>}
@@ -1939,6 +1963,8 @@ function SeasonTable({ c, t }) {
   const [open, setOpen] = useState(null)
   const flip = y => { setOpen(o => (o === y ? null : y)); sfx('tap') }
   const cols = (SEASON_COLS[c.pos] ?? HEADLINE_STATS[c.pos]).filter(k => c.seasons.some(s => s.stats[k] != null))
+  // (two-way: his corner's numbers after the receiver's, off s.def)
+  const dcols = isTwoWay(c) ? DEF_COLS : [], dt = dcols.length ? defCareer(c) : null
   // a rate over the career: weighted by games, as the seasons carry no attempts to divide by
   const career = k => {
     if (t.stats[k] != null && (!S.rateKeys.includes(k) || S.averages?.[k])) return t.stats[k]
@@ -1951,7 +1977,7 @@ function SeasonTable({ c, t }) {
       <div className="cr-seasons-scroll" tabIndex={0} role="region" aria-label="Season by season stats">
         <table>
           <thead>
-            <tr><th scope="col">SEASON</th><th scope="col">TEAM</th><th scope="col">GP</th><th scope="col">W-L</th>{cols.map(k => <th key={k} scope="col">{STAT_LABEL[k] ?? COL_LABEL[k] ?? k.toUpperCase()}</th>)}<th scope="col" aria-label="Honors" /></tr>
+            <tr><th scope="col">SEASON</th><th scope="col">TEAM</th><th scope="col">GP</th><th scope="col">W-L</th>{cols.map(k => <th key={k} scope="col">{STAT_LABEL[k] ?? COL_LABEL[k] ?? k.toUpperCase()}</th>)}{dcols.map(([k, l], i) => <th key={`d${k}`} scope="col" className={i ? undefined : 'cr-seasons-def'}>{l}</th>)}<th scope="col" aria-label="Honors" /></tr>
           </thead>
           <tbody>
             {c.seasons.map(s => [
@@ -1962,11 +1988,12 @@ function SeasonTable({ c, t }) {
                 <td>{gamesIn(s)}</td>
                 <td>{s.wins}-{s.losses}</td>
                 {cols.map(k => <td key={k}>{(k === 'grade' || k === 'drops') && s.stats[k] == null ? '—' : fmt(s.stats[k])}</td>)}
+                {dcols.map(([k], i) => <td key={`d${k}`} className={i ? undefined : 'cr-seasons-def'}>{s.def ? fmt(s.def[k]) : '—'}</td>)}
                 <td className="cr-seasons-ico">{s.champion && <IconRing size={13} />}{s.award && <IconTrophy size={13} />}{s.allPro ? <IconMedal size={13} /> : s.proBowl ? <IconStar size={13} /> : null}</td>
               </tr>,
               open === s.year && (
                 <tr key={`${s.year}-more`} className="cr-seasons-more">
-                  <td colSpan={cols.length + 5}>
+                  <td colSpan={cols.length + dcols.length + 5}>
                     <div className="cr-seasons-detail">
                       {honorsOf(s, S, c.pos).length > 0 && <p className="cr-seasons-honors" style={{ whiteSpace: 'normal' }}>{honorsOf(s, S, c.pos).join(' · ')}</p>}
                       <Analytics c={c} s={s} />
@@ -1977,7 +2004,7 @@ function SeasonTable({ c, t }) {
             ])}
           </tbody>
           <tfoot>
-            <tr><th scope="row">CAREER</th><td /><td>{t.games}</td><td>{t.wins}-{t.losses}</td>{cols.map(k => <td key={k}>{fmt(career(k))}</td>)}<td /></tr>
+            <tr><th scope="row">CAREER</th><td /><td>{t.games}</td><td>{t.wins}-{t.losses}</td>{cols.map(k => <td key={k}>{fmt(career(k))}</td>)}{dcols.map(([k], i) => <td key={`d${k}`} className={i ? undefined : 'cr-seasons-def'}>{fmt(dt[k])}</td>)}<td /></tr>
           </tfoot>
         </table>
       </div>
@@ -2080,6 +2107,7 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
       </div>
       <div className="cl-big cl-big--sm">{keys.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>
       {rest.length > 0 && <div className="cl-small cl-small--season">{rest.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>}
+      {s.def && <DefStats d={s.def} snaps={s.snaps} />}
       {(S.isSoccer || S.isBaseball) && honorsOf(s, S, c.pos).length > 0 && <div className="cr-badges">{honorsOf(s, S, c.pos).map(h => <span key={h} className="cr-badge is-gold"><IconTrophy size={12} /> {h.toUpperCase()}</span>)}</div>}
       {!S.isSoccer && !S.isBaseball && (s.award || s.allPro || s.proBowl || s.champion || s.cpoy || s.smoy || s.scoring || s.roy || s.fmvp || hoopHonors(s).length > 0 || s.asw?.three?.won || s.asw?.dunk?.won) && (
         <div className="cr-badges">

@@ -301,7 +301,11 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
   const total = v.reg.length
   const bowlEligible = w >= 6
   const sub = done ? (bowlEligible ? 'Bowl eligible' : 'Six wins makes a team bowl eligible') : null
-  const line = <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular ?? r, pos)} />
+  // (two-way WR/DB: his corner's season under the receiver's, lib/twoWay.js collegeDefense)
+  const line = <>
+    <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular ?? r, pos)} />
+    {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Defense (CB) · ${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`} line={statLine(r.twoWay.regular, 'db')} />}
+  </>
   const leaders = (L?.boards ?? (L ? [L] : [])).filter(B => B.rows?.length > 0).map(B => (
     <LeadersList key={B.key ?? B.label} title="FBS Leaders" name={userName}
       board={{ label: B.label, rank: B.rank, rows: B.rows.slice(0, 6).map((x, i) => ({ rank: i + 1, me: x.isUser, name: x.isUser ? userName : x.name, team: x.team, value: h(x.value) })) }} />
@@ -727,6 +731,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
         {/* the result first, then what the season earned */}
         {rewards && <SeasonRewards result={r} />}
         <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full, pos)} />
+        {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Defense (CB) · ${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`} line={statLine(r.twoWay.full, 'db')} />}
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, pos, i))} />}
         <PollChart ranks={v.ranks} final moves short={pollShort} />
         <BoxLog games={[...v.reg, ...v.post]} v={v} pos={pos} totals={full} sub={`${userName} · Every game`} />

@@ -21,6 +21,7 @@ import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '..
 import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
 import { IconChevron } from '../Navbar'
 import { collegeArch } from '../../lib/collegeArch'
+import { TW_TYPES, TW_ATTR, TW_LABEL, TW_DB_ONLY, dbBuildOf, collegeDefense, collegePoints } from '../../lib/twoWay'
 // (the reload's build page is gone back to once a page load: lib/buildSave.js)
 const resumedAtLoad = {}
 import SoundToggle from '../app/SoundToggle'
@@ -152,8 +153,8 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
   const playing = !!progress?.result && !progress.off?.open && progress.stage !== 'final'
   const past = playing ? seasons.slice(1) : seasons
   const resumeLine = progress && (progress.result
-    ? `${CFB_POS[progress.pos].label}${poolTag}${clsTag} · ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? ' · in season' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
-    : `${CFB_POS[progress.pos].label}${poolTag} · ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${POS[progress.pos].types.length} traits`)
+    ? `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}${clsTag} · ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? ' · in season' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
+    : `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag} · ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${progress.twoWay ? TW_TYPES.length : POS[progress.pos].types.length} traits`)
   return (
     <div className="ag-screen cfb-screen cfb-entry">
       <div className="ag-screen-head">
@@ -178,8 +179,8 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
         </div>
         <h2 className="cfb-label">PICK A POSITION</h2>
         <div className="cfb-pos-row" role="list">
-          {Object.entries(CFB_POS).map(([k, p]) => (
-            <button key={k} role="listitem" className={`cfb-pos cfb-pos--${k}`} onClick={() => { sfx('tap'); onPick(k) }}>
+          {Object.entries(CFB_POS).flatMap(([k, p]) => (k === 'wr' ? [[k, p], ['wrdb', { ...p, label: TW_LABEL, name: 'Two-way' }]] : [[k, p]])).map(([k, p]) => (
+            <button key={k} role="listitem" className={`cfb-pos cfb-pos--${k === 'wrdb' ? 'wr' : k}`} onClick={() => { sfx('tap'); onPick(k) }}>
               <img className="cfb-pos-fig" src={p.fig} alt="" draggable={false} />
               <span className="cfb-pos-txt"><b>{p.label}</b><small>{p.name.toUpperCase()}</small></span>
             </button>
@@ -291,6 +292,9 @@ export default function CFBMode({ user, onHome, onCareer }) {
   useEffect(() => { resumedAtLoad.cfb = true }, [])   // 'pick' | 'build' | 'season'
   useEffect(() => { markBuildPage('nfl', phase === 'pick' ? null : 'cfb') }, [phase])
   const [pos, setPos] = useState(saved?.pos ?? 'qb')
+  // two-way WR/DB (lib/twoWay.js): pos stays 'wr' (his recruiting, his season, his draft class); the build is the
+  // receiver's nine, then the corner's page with the four carried ratings in place and the five DB-only ones to spin
+  const [twoWay, setTwoWay] = useState(!!saved?.twoWay && saved?.pos === 'wr')
   // Current or All-Time: the pool this build's wheels deal from (cfbShared CFB_POOLS). era is the build's, kept with
   // it (a reload mid-build deals the same pool); pickEra is the switch on the first screen, which the next new build takes
   const [era, setEra] = useState(poolOf(saved?.pool))
@@ -349,6 +353,11 @@ export default function CFBMode({ user, onHome, onCareer }) {
   const [playerName, setPlayerName] = useState(() => loadProgress()?.playerName ?? '')
   const who = playerName.trim() || userName
   const P = POS[pos]
+  // (two-way: the card's 14 types; the corner's page once the receiver is built)
+  const PT = twoWay ? TW_TYPES : P.types, PA = twoWay ? TW_ATTR : P.attr
+  const dbStage = twoWay && P.types.every(t => build[t])
+  const V = dbStage ? POS.db : P, bpos = dbStage ? 'db' : pos
+  const vBuild = dbStage ? dbBuildOf(build) : build
 
   // the mode's colours: NCAA blue on its own screens only (cfb.css, html.is-cfb)
   useEffect(() => {
@@ -379,7 +388,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // The legends don't age with the build's seasons: only the country he plays against does
   // (a defender: every starter on the line or in the secondary, the two edges and the tackle, the two corners and the
   // safety; pos is the figure's label there, EDGE or DT as the NFL rows carry it)
-  const rowsOf = useCallback(list => (list ?? []).filter(p => p.starter === true || (pos === 'wr' && (p.depth ?? 9) <= 3) || ((pos === 'dl' || pos === 'db') && (!!p.slot || (p.depth ?? 9) <= 1))).map(p => {
+  const rowsOf = useCallback((list, pos) => (list ?? []).filter(p => p.starter === true || (pos === 'wr' && (p.depth ?? 9) <= 3) || ((pos === 'dl' || pos === 'db') && (!!p.slot || (p.depth ?? 9) <= 1))).map(p => {
     const t = teamsBy[p.team]
     return {
       ...p,
@@ -390,15 +399,15 @@ export default function CFBMode({ user, onHome, onCareer }) {
       years: p.years ?? classLabel(p.year),
       headshot: p.headshot ?? undefined,
     }
-  }), [teamsBy, pos])
-  const poolCur = useMemo(() => rowsOf(data?.pools[pos]), [rowsOf, data, pos])
-  const poolAT = useMemo(() => rowsOf(legends?.[pos]), [rowsOf, legends, pos])
+  }), [teamsBy])
+  const poolCur = useMemo(() => rowsOf(data?.pools[bpos], bpos), [rowsOf, data, bpos])
+  const poolAT = useMemo(() => rowsOf(legends?.[bpos], bpos), [rowsOf, legends, bpos])
   const pool = era === 'alltime' ? poolAT : poolCur
   // Sandbox's custom ratings, laid over the pool (its own store: RATINGS_KEY)
   const displayPool = useMemo(() => {
-    const o = sandboxOn ? customRatings[pos] : null
+    const o = sandboxOn ? customRatings[bpos] : null
     return o ? pool.map(p => (o[`${p.name}|${p.team}`] ? { ...p, attrs: { ...p.attrs, ...o[`${p.name}|${p.team}`] } } : p)) : pool
-  }, [pool, sandboxOn, customRatings, pos])
+  }, [pool, sandboxOn, customRatings, bpos])
   const byKey = useMemo(() => new Map([...poolCur, ...poolAT].map(p => [`${p.name}|${p.team}`, p])), [poolCur, poolAT])   // (a sandbox chip can come from either pool)
   // The conference wheel, weighted by size: each conference is on it once per two schools, so the
   // Big Ten (18) comes up nine times as often as the Independents (2), a school's own share of the
@@ -431,9 +440,9 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // kept on the device: a reload, or Home and back, picks the build (or the season) back up
   useEffect(() => {
     if (phase === 'pick') return
-    const p = { pos, pool: era, build, spin, result, stage, story, history, playerName, cls0, bank, off, sandbox: tainted.current, starters: startersPick, at: Date.now() }
+    const p = { pos, ...(twoWay ? { twoWay: true } : {}), pool: era, build, spin, result, stage, story, history, playerName, cls0, bank, off, sandbox: tainted.current, starters: startersPick, at: Date.now() }
     saveProgress(p); setProgress(p)
-  }, [phase, pos, era, build, spin, result, stage, story, history, startersPick, playerName, cls0, bank, off])
+  }, [phase, pos, twoWay, era, build, spin, result, stage, story, history, startersPick, playerName, cls0, bank, off])
 
   const activeDragRef = useRef(activeDrag)
   activeDragRef.current = activeDrag
@@ -451,15 +460,17 @@ export default function CFBMode({ user, onHome, onCareer }) {
     document.querySelector('.game-page-scroll')?.scrollTo({ top: 0, behavior: 'instant' })
   }, [withCollege])
 
-  const freshBuild = useCallback(p => {
-    setPos(p); setBuild(emptyBuild(p)); setSpin(null); setResult(null); setStage('pre'); setStory(null); setHistory([]); setPlayerName(''); setBank(0); setOff(null); setActiveDrag(null)
+  const freshBuild = useCallback(p0 => {
+    const p = p0 === 'wrdb' ? 'wr' : p0
+    setTwoWay(p0 === 'wrdb')
+    setPos(p); setBuild(p0 === 'wrdb' ? Object.fromEntries(TW_TYPES.map(t => [t, null])) : emptyBuild(p)); setSpin(null); setResult(null); setStage('pre'); setStory(null); setHistory([]); setPlayerName(''); setBank(0); setOff(null); setActiveDrag(null)
     setActiveCategory('physical'); setSpinResetKey(k => k + 1); setGameKey(k => k + 1); setStartersPick(false)
     tainted.current = sandboxOn
   }, [sandboxOn])
   // (a new build from the first screen takes its switch; Reset and a new build off the season page stay in the pool they're in)
   const start = (p, e = era) => { setEra(e); setPickEra(e); freshBuild(p); setPhase('build'); window.scrollTo(0, 0) }
   const resume = () => { setPickEra(era); setPhase(result ? 'season' : 'build'); window.scrollTo(0, 0) }
-  const reset = useCallback(() => { freshBuild(pos); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.game-page-scroll')?.scrollTo({ top: 0, behavior: 'instant' }) }, [freshBuild, pos])
+  const reset = useCallback(() => { freshBuild(twoWay ? 'wrdb' : pos); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.game-page-scroll')?.scrollTo({ top: 0, behavior: 'instant' }) }, [freshBuild, pos, twoWay])
 
   // Sandbox: football's switch, Starters Only (one wheel of every starter, no conference spin) and Custom Ratings
   const sandboxToggle = on => {
@@ -468,14 +479,16 @@ export default function CFBMode({ user, onHome, onCareer }) {
     if (!on && startersPick) { setStartersPick(false); reset() }   // off during a Starters Only build: it starts over, as a normal one
   }
   const startersOn = startersPick && sandboxOn
-  const startersProp = phase === 'build' ? { on: startersOn, locked: spinPhase !== 'idle' || P.types.some(t => build[t]), onToggle: setStartersPick } : null
+  const startersProp = phase === 'build' ? { on: startersOn, locked: spinPhase !== 'idle' || PT.some(t => build[t]), onToggle: setStartersPick } : null
   const addChip = (p, overrides, type) => withCollege({
     type, val: overrides?.[type] ?? p.attrs?.[type] ?? 5, qb: p.short || p.name, qbFull: p.name,
     teamColor: p.color, teamColor2: p.color2, skinColor: p.skin, number: p.number, team: p.team, captain: !!p.captain, sandbox: true,
     photo: p.headshot ? `${HEADSHOT_BASE}/${p.headshot}.webp` : null, height: p.height, weight: p.weight, ...(p.subpos ? { subpos: p.subpos } : {}),
   })
 
-  const complete = P.types.every(t => build[t])
+  const complete = PT.every(t => build[t])
+  // (two-way: a season's upgrade points scaled to his 14 ratings, 14/9: lib/twoWay.js)
+  const twoPts = useCallback(e => (twoWay ? { ...e, pts: collegePoints(e.pts) } : e), [twoWay])
   const onSimulate = () => { if (result) { setPhase('season'); window.scrollTo(0, 0); return } setOffering(true); window.scrollTo(0, 0) }
   // A season at a school, simulated and booked, in his class that year (cfbClass.js: the engine is told it, and that
   // going or staying is his call). prior: the seasons he's already played (the board reads his whole college career);
@@ -502,6 +515,12 @@ export default function CFBMode({ user, onHome, onCareer }) {
       ? data.sim.runCFBSimulation(build, P.types, team, pos, seed, 'classic', null, { name: who, year, choice: true, season: 2026 + k, ...(career ? { career } : {}), ...(pools ? { pools } : {}) })
       : backupSeason(data.sim, seasonData(data, k).pools, P.types, team, pos, seed, { ovr: P.ovr(build, P.types), cls: year, build, name: who, season: 2026 + k, usePools: !!k })
     r.seed = r.seed ?? seed
+    // (two-way: the same season at the same school as the corner, cut to his share of the defense's snaps. A year as
+    // the receivers' backup is a year on the scout team: no defense either)
+    if (twoWay && r.role !== 'backup') {
+      const db = dbBuildOf(build)
+      r.twoWay = collegeDefense(data.sim.runCFBSimulation(db, POS.db.types, team, 'db', seed, 'classic', null, { name: who, year, season: 2026 + k, ...(pools ? { pools } : {}) }), POS.db.ovr(db, POS.db.types))
+    }
     r.ovr = P.ovr(build, P.types)   // (the college overall the build page and the offseason show: utils/cfbOvr.js; the engine's own is football's raw number)
     const sb = tainted.current || P.types.some(t => build[t]?.sandbox)
     r.sandbox = sb
@@ -515,7 +534,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     setPhase('season')
     window.scrollTo({ top: 0, behavior: 'instant' })
     document.querySelector('.simp-page')?.scrollTo({ top: 0, behavior: 'instant' })
-  }, [data, build, P, pos, userName, who, user, era, cls0, startsAt])
+  }, [data, build, P, pos, userName, who, user, era, cls0, startsAt, twoWay])
   const teamPicked = useCallback(team => { setPicker(false); setOffering(false); setHistory([]); setBank(0); setOff(null); playSeason(team, []) }, [playSeason])
   // RETURN TO SCHOOL / TRANSFER: the season just played goes on his résumé, then the next year, a class older and
   // with the offseason's upgrades on the build, from the pre-season page, booked like any season
@@ -523,7 +542,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     if (!result || !team) return
     const a = result.cfb?.awards ?? {}
     const rec = result.cfb?.record?.final ?? `${result.wins}-${result.losses}`
-    const earned = upgradePoints(result, pos)
+    const earned = twoPts(upgradePoints(result, pos))
     const prior = [...history, {
       cls, role: result.role === 'backup' ? 'backup' : 'starter', pts: earned.pts,
       w: +String(rec).split('-')[0], l: +String(rec).split('-')[1], cfp: !!result.cfb?.cfpSeed, title: !!result.champion, confChamp: !!result.cfb?.confChamp,
@@ -535,17 +554,17 @@ export default function CFBMode({ user, onHome, onCareer }) {
     const next = off?.build ?? build
     setBuild(next); setBank(off ? off.left : bank + earned.pts); setOff(null)
     setMoving(false); setAnyMove(false); setHistory(prior); playSeason(team, prior, next)
-  }, [result, history, playSeason, cls, pos, off, build, bank])
+  }, [result, history, playSeason, cls, pos, off, build, bank, twoPts])
   // THE OFFSEASON, on the way to the next season (Return to School) or the portal (Transfer): this season's points
   // go in with the ones he kept, to spend on his traits. Left and come back to, it's as he left it
   const openOff = to => {
-    setOff(o => (o ? { ...o, to, open: true } : { to, build, left: bank + upgradePoints(result, pos).pts, open: true }))
+    setOff(o => (o ? { ...o, to, open: true } : { to, build, left: bank + twoPts(upgradePoints(result, pos)).pts, open: true }))
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   // phones: the player is the screen and the spin drops down over it (football's build)
   const drop = useDropMode(phase === 'build')
-  const [dropOpen, setDropOpen] = useDropSheet(drop, build, P.types, spinResetKey)
+  const [dropOpen, setDropOpen] = useDropSheet(drop, vBuild, V.types, spinResetKey)
   const ovrNow = complete ? P.ovr(build, P.types) : 0
   const close = () => { onHome() }
 
@@ -598,13 +617,13 @@ export default function CFBMode({ user, onHome, onCareer }) {
     )
   }
   if (phase === 'season' && result && off?.open) {
-    const earned = upgradePoints(result, pos)
+    const earned = twoPts(upgradePoints(result, pos))
     const nextCls = classAt(cls0, history.length + 1)
     const school = result.team?.school ?? result.team?.name
     const spent = off.left !== bank + earned.pts
     return (
-      <CFBOffseason who={who} pos={pos} school={school} cls={cls} nextCls={nextCls} earned={earned} attr={P.attr}
-        career={{ sport: 'nfl', pos, types: P.types, build: off.build, age: classAge(nextCls), year: 0, phase: 'offseason', name: who, dev: { points: off.left, spent: 0 }, decisions: [] }}
+      <CFBOffseason who={who} pos={pos} school={school} cls={cls} nextCls={nextCls} earned={earned} attr={PA}
+        career={{ sport: 'nfl', pos, types: PT, ...(twoWay ? { twoWay: true } : {}), build: off.build, age: classAge(nextCls), year: 0, phase: 'offseason', name: who, dev: { points: off.left, spent: 0 }, decisions: [] }}
         onCareer={n => setOff({ ...off, build: n.build, left: n.dev.points })}
         ovr={P.ovr(off.build, P.types)} ovrWas={P.ovr(build, P.types)}
         cta={off.to === 'transfer' ? 'TRANSFER PORTAL' : `START ${CLASS_NAME[nextCls].toUpperCase()} SEASON`}
@@ -630,7 +649,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     return (
       <>
         {/* football's season page, page for page (the navbar over it, as App.jsx puts football's) */}
-        <CFBSimPage result={result} build={build} types={P.types} attrMap={P.attr} pos={pos} userName={who} teams={teamsBy}
+        <CFBSimPage result={result} build={build} types={PT} attrMap={PA} pos={pos} userName={who} teams={teamsBy}
           archetype={P.arch(P.ovr(build, P.types), build, P.types)}
           nav={<CFBNav pos={pos} onHome={close} grades={false} era={era} />}
           stage={stage} onStage={setStage}
@@ -646,7 +665,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
           onTransfer={canReturn ? () => openOff('transfer') : null}
           onHome={close} />
         {drafting && (
-          <CFBDraft build={build} types={P.types} pos={pos} result={result} user={user} userName={userName} playerName={who} sandbox={!!result.sandbox}
+          <CFBDraft build={build} types={PT} twoWay={twoWay} pos={pos} result={result} user={user} userName={userName} playerName={who} sandbox={!!result.sandbox}
             cls={cls} age={draftAge(cls)} history={history}
             onCancel={() => setDrafting(false)}
             onDone={c => { setDrafting(false); onCareer?.(c) }} />
@@ -657,14 +676,14 @@ export default function CFBMode({ user, onHome, onCareer }) {
 
   const spinEl = (
     <SpinScreen artLeague="cfb"
-      build={build}
+      build={vBuild}
       activeDrag={activeDrag}
       onDragStart={setActiveDrag}
       onDragEnd={() => setActiveDrag(null)}
       activeCategory={activeCategory}
       resetKey={spinResetKey}
       onChipTap={handleChipTap}
-      types={P.types}
+      types={V.types}
       qbPool={displayPool}
       savedResult={spin}
       onSaveResult={setSpin}
@@ -673,18 +692,18 @@ export default function CFBMode({ user, onHome, onCareer }) {
       onReset={reset}
       adsDisabled={IS_APP}
       startersOnly={startersOn}
-      {...P.flags}
+      {...V.flags}
       teamsPool={confs}
       group={group}
       teamLabel="CONF"
       getTeamSub={() => ''}
       logoDir="/logos/"
-      playerLabel={CFB_POS[pos].label}
+      playerLabel={dbStage ? 'CB' : CFB_POS[pos].label}
       headshotsMap={{}}
       headshotsDir={`${HEADSHOT_BASE}/`}
-      attrMap={P.attr}
-      categoriesData={P.cats}
-      key={`cfb-${era}-${pos}`}
+      attrMap={V.attr}
+      categoriesData={V.cats}
+      key={`cfb-${era}-${bpos}`}
     />
   )
   // football's build page, as App.jsx renders it: the navbar, then the one scrolling box with the
@@ -694,21 +713,21 @@ export default function CFBMode({ user, onHome, onCareer }) {
     <>
       <CFBNav pos={pos} onHome={close} grades={drop} era={era} onSwitch={p => start(p)} />
       <div className="game-page-scroll">
-        {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={build} types={P.types} attrMap={P.attr}
+        {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={vBuild} types={V.types} attrMap={V.attr}
           waiting={spin?.selectedQB?.name ?? null} complete={complete} />}
         <main className={`game-layout ${drop ? 'mobile-build ag-drop' : 'mobile-spin'}`}>
           {drop ? <DropSheet open={dropOpen} setOpen={setDropOpen}>{spinEl}</DropSheet> : spinEl}
           <Silhouette
-            build={build}
+            build={vBuild}
             activeDrag={activeDrag}
             onDrop={handleDrop}
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
-            types={P.types}
+            types={V.types}
             onReset={reset}
-            {...P.flags}
-            categoriesData={P.cats}
-            attrMap={P.attr}
+            {...V.flags}
+            categoriesData={V.cats}
+            attrMap={V.attr}
             isCustomMode={sandboxOn}
             onOpenCustomModal={() => setShowCustom(true)}
             onSandboxToggle={sandboxToggle}
@@ -716,14 +735,14 @@ export default function CFBMode({ user, onHome, onCareer }) {
           />
           <div className="right-panel-wrap">
             <ReportCard
-              build={build}
+              build={vBuild}
               onSimulate={onSimulate}
               onReset={reset}
-              types={P.types}
+              types={V.types}
               hasResult={!!result}
-              calcOvr={P.ovr}
-              {...P.flags}
-              attrMap={P.attr}
+              calcOvr={V.ovr}
+              {...V.flags}
+              attrMap={V.attr}
               isCustomMode={sandboxOn}
               onOpenCustomModal={() => setShowCustom(true)}
               onSandboxToggle={sandboxToggle}
@@ -736,16 +755,17 @@ export default function CFBMode({ user, onHome, onCareer }) {
           <SiteFooter sport="nfl" />
         </div>}
       </div>
-      {IS_APP && <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={P.types} attrMap={P.attr} />}
+      {IS_APP && <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={PT} attrMap={PA} />}
       {showCustom && sandboxOn && (
-        <CustomRatingsModal {...P.flags} logoDir="/logos/cfb/" storageKey={ratingsKey} gameMode="classic" attrMap={P.attr} noPicks={startersOn}
+        <CustomRatingsModal {...V.flags} logoDir="/logos/cfb/" storageKey={ratingsKey} gameMode="classic" attrMap={V.attr}
+ noPicks={startersOn}
           pool={[...pool].sort((a, b) => a.school.localeCompare(b.school) || a.name.localeCompare(b.name))}
           poolCurrent={[...poolCur].sort((a, b) => a.school.localeCompare(b.school) || a.name.localeCompare(b.name))} poolLegends={[...poolAT].sort((a, b) => a.school.localeCompare(b.school) || a.name.localeCompare(b.name))}
-          build={build} buildTypes={P.types}
+          build={vBuild} buildTypes={V.types}
           onClose={() => setShowCustom(false)}
           onSave={r => setCustomRatings(r)}
           onAddToBuild={(p, o, type) => { tainted.current = true; setBuild(prev => ({ ...prev, [type]: addChip(p, o, type) })) }}
-          onAddAllToBuild={(p, o) => { tainted.current = true; setBuild(prev => Object.fromEntries(P.types.map(t => [t, prev[t] ?? addChip(p, o, t)]))); setShowCustom(false) }} />
+          onAddAllToBuild={(p, o) => { tainted.current = true; setBuild(prev => ({ ...prev, ...Object.fromEntries((dbStage ? TW_DB_ONLY : P.types).map(t => [t, prev[t] ?? addChip(p, o, t)])) })); setShowCustom(false) }} />
       )}
     </>
   )

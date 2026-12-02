@@ -797,13 +797,23 @@ export default function App() {
   }, [])
   openCareerRef.current = openCareer
   const enterDraft = useCallback(async () => {
+    // two-way (WR/DB, lib/twoWay.js): the receiver built, the corner's page next, his four carried ratings already in
+    // their slots; the corner built, the two make one card
+    const cn = careerNew.current, tw = await import('./lib/twoWay')
+    if (cn.twoWay && position === 'wr') {
+      careerNew.current = { ...cn, wrBuild: build }
+      handleStart('classic', 'db'); setPage('career-build'); setBuild(tw.carriedDbBuild(build))
+      return
+    }
+    const two = !!cn.twoWay && position === 'db' && !!cn.wrBuild
+    const pos = two ? 'wr' : position, b = two ? tw.unionBuild(cn.wrBuild, build) : build
     const { newCareer, saveCareer } = await import('./lib/career')
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, position) ? 'college' : 'draft' }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null) }
+    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', twoWay: two }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     try { localStorage.removeItem('bap_progress') } catch {}   // the build is the career's now: a reload lands on Home, not the build page
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [user, careerUid, position, build, isCustomMode])
+  }, [user, careerUid, position, build, isCustomMode, handleStart])
 
   // A Squad Builder build is done: into its slot, then the next one (or the team)
   const squadNext = useCallback(() => {
@@ -1616,7 +1626,7 @@ export default function App() {
           <ReportCard
             build={build}
             onSimulate={page === 'versus-game' ? handleFaceoff : page === 'squad-build' ? squadNext : page === 'franchise-build' ? franchiseBuilt : page === 'drive-build' ? driveBuilt : page === 'career-build' ? enterDraft : handleSimulate}
-            simLabel={page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (collegeStartFor(careerNew.current, position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
+            simLabel={page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (careerNew.current.twoWay && position === 'wr' ? 'NEXT: BUILD THE CORNER' : collegeStartFor(careerNew.current, careerNew.current.twoWay ? 'wr' : position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
             onReset={dailyLocked || page === 'versus-game' ? undefined : handleReset}
             types={activeTypes}
             hasResult={page === 'versus-game' ? false : !!simResult}
@@ -1863,7 +1873,7 @@ export default function App() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face) => { careerNew.current = { slot, name, games, start, face }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face) => { careerNew.current = { slot, name, games, start, face, ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }

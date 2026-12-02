@@ -19,6 +19,7 @@ import CFBOffseason from './CFBOffseason'
 import { SPORT } from '../../lib/career'
 import './cfb.css'
 import { collegeArch } from '../../lib/collegeArch'
+import { TW_TYPES, TW_ATTR, dbBuildOf, collegeDefense, collegePoints } from '../../lib/twoWay'
 
 // ── Career: START IN COLLEGE ─────────────────────────────────────────────────
 // A football Career (QB, WR, RB, TE, DL or DB) that starts with a college season or two before the draft. He's built
@@ -53,6 +54,9 @@ const POS = {
   db: { types: DB_TYPES, attr: DB_ATTR, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: collegeArch(getArchetypeDB) },
 }
 const clamp = (a, b, x) => Math.max(a, Math.min(b, x))
+// (two-way WR/DB, lib/twoWay.js: his card's 14 ratings, the receiver's overall and archetype off the nine WR ones)
+const posOf = c => (c.twoWay ? { ...POS.wr, types: TW_TYPES, attr: TW_ATTR, ovr: b => POS.wr.ovr(b, WR_TYPES), arch: (o, b) => POS.wr.arch(o, b, WR_TYPES) } : POS[c.pos])
+const ptsOf = (c, e) => (c.twoWay ? { ...e, pts: collegePoints(e.pts) } : e)
 // (a career in college before class years, `legacy`: its two seasons' labels, and what the engine was told)
 const YEAR_OF = ['FR', 'SO']
 const SIM_YEAR = ['JR', 'SR']
@@ -85,7 +89,7 @@ function careerBefore(data, c, s) {
   }
 }
 function playSeason(data, c, s) {
-  const P = POS[c.pos]
+  const P = posOf(c), ST = c.twoWay ? WR_TYPES : P.types
   const team = data.teams.find(t => t.short === s.school)
   const career = s.role !== 'backup' ? careerBefore(data, c, s) : null
   // (s.adv, a season with class years: the rosters of its own year, cfbShared seasonData, the year on the draft
@@ -93,9 +97,11 @@ function playSeason(data, c, s) {
   const k = Math.max(0, (c.college?.seasons ?? []).findIndex(x => x.seed === s.seed))
   const sd = s.adv ? seasonData(data, k) : data
   const b = collegeBuild(c.build, P.types, s.dev)
-  if (s.role !== 'backup') return { ...data.sim.runCFBSimulation(b, P.types, team, c.pos, s.seed, 'career', null, { name: c.name, year: s.simYear, ...(career ? { career } : {}), ...(s.adv ? { choice: true, season: 2026 + k, ...(k ? { pools: sd.pools } : {}) } : {}) }), ovr: P.ovr(b, P.types) }   // (the college overall the recruiting card and the offseason show)
+  // (two-way: the corner's season at the same school, the same year, cut to his share of the defense's snaps)
+  const tw = () => { const db = dbBuildOf(b); return collegeDefense(data.sim.runCFBSimulation(db, DB_TYPES, team, 'db', s.seed, 'career', null, { name: c.name, year: s.simYear, ...(s.adv ? { season: 2026 + k, ...(k ? { pools: sd.pools } : {}) } : {}) }), POS.db.ovr(db, DB_TYPES)) }
+  if (s.role !== 'backup') return { ...data.sim.runCFBSimulation(b, ST, team, c.pos, s.seed, 'career', null, { name: c.name, year: s.simYear, ...(career ? { career } : {}), ...(s.adv ? { choice: true, season: 2026 + k, ...(k ? { pools: sd.pools } : {}) } : {}) }), ovr: P.ovr(b, P.types), ...(c.twoWay ? { twoWay: tw() } : {}) }   // (the college overall the recruiting card and the offseason show)
   // (the school plays its real starter and the build sits behind the man he couldn't beat: cfbClass backupSeason)
-  return backupSeason(data.sim, sd.pools, P.types, team, c.pos, s.seed, { ovr: P.ovr(b, P.types), build: b, ...(s.adv ? { cls: s.simYear, name: c.name, season: 2026 + k, usePools: k > 0 } : {}) })
+  return backupSeason(data.sim, sd.pools, ST, team, c.pos, s.seed, { ovr: P.ovr(b, P.types), build: b, ...(s.adv ? { cls: s.simYear, name: c.name, season: 2026 + k, usePools: k > 0 } : {}) })
 }
 
 // what a season leaves on his résumé
@@ -172,7 +178,7 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
   const [exit, setExit] = useState(false)
   const [returning, setReturning] = useState(false)
   const [offOpen, setOffOpen] = useState(false)   // the offseason's upgrade screen (its state is on the save: col.off)
-  const P = POS[c.pos]
+  const P = posOf(c)
   const col = c.college ?? { stage: 'recruit', seasons: [] }
   // (in college before class years: no starting class on the save, and a season already played)
   const legacy = col.cls0 == null && col.seasons.length > 0
@@ -248,14 +254,14 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
 
   // ── the offseason: this season's upgrade points, spent on his traits (the one-off mode's screen) ──
   if (col.stage === 'season' && cur && result && offOpen && col.off) {
-    const earned = upgradePoints(result, c.pos)
+    const earned = ptsOf(c, upgradePoints(result, c.pos))
     const nextCls = legacy ? YEAR_OF[1] : classAt(cls0, col.seasons.length)
     const o = col.off
     const ob = Object.fromEntries(Object.entries(collegeBuild(c.build, P.types, o.dev)).map(([t, ch]) => [t, ch ? { ...ch, upgraded: (ch.upgraded ?? 0) + (o.dev?.[t] ?? 0) } : ch]))
     const fresh = { dev: cur.dev ?? {}, left: (col.bank ?? 0) + earned.pts }
     return (
       <CFBOffseason who={c.name} pos={c.pos} school={teamsBy[cur.school]?.school ?? cur.school} cls={legacy ? YEAR_OF[si] ?? 'SO' : cur.cls} nextCls={nextCls} earned={earned} attr={P.attr}
-        career={{ sport: 'nfl', pos: c.pos, types: P.types, build: ob, age: classAge(nextCls), year: 0, phase: 'offseason', name: c.name, dev: { points: o.left, spent: 0 }, decisions: [] }}
+        career={{ sport: 'nfl', pos: c.pos, types: P.types, ...(c.twoWay ? { twoWay: true } : {}), build: ob, age: classAge(nextCls), year: 0, phase: 'offseason', name: c.name, dev: { points: o.left, spent: 0 }, decisions: [] }}
         onCareer={n => { const t = P.types.find(x => n.build[x] && n.build[x].val !== ob[x].val); if (t) put({ off: { dev: { ...o.dev, [t]: (o.dev?.[t] ?? 0) + 1 }, left: n.dev.points } }) }}
         ovr={P.ovr(ob, P.types)} ovrWas={P.ovr(collegeBuild(c.build, P.types, cur.dev), P.types)}
         cta="STAY OR TRANSFER"
@@ -287,7 +293,7 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
             <div className="cfbs-actions cfbr-decide">
               {eligible && <button className="cfbs-btn is-main is-draft" onClick={() => { put({ seasons: keepSummary() }); setExit(true); sfx('tap') }}>ENTER THE NFL DRAFT<small>The college boost comes off · then the combine</small></button>}
               {canReturn
-                ? <button className={`cfbs-btn${eligible ? '' : ' is-main is-draft'}`} onClick={() => { put({ seasons: keepSummary(), off: col.off ?? { dev: cur.dev ?? {}, left: (col.bank ?? 0) + upgradePoints(result, c.pos).pts } }); setOffOpen(true); sfx('tap'); window.scrollTo({ top: 0, behavior: 'instant' }) }}>{eligible ? 'RETURN FOR ANOTHER SEASON' : `ON TO ${nextName.toUpperCase()} YEAR`}<small>{eligible ? 'Upgrade points, then stay or transfer' : 'Upgrade points, then stay or transfer · the draft opens after his junior season'}</small></button>
+                ? <button className={`cfbs-btn${eligible ? '' : ' is-main is-draft'}`} onClick={() => { put({ seasons: keepSummary(), off: col.off ?? { dev: cur.dev ?? {}, left: (col.bank ?? 0) + ptsOf(c, upgradePoints(result, c.pos)).pts } }); setOffOpen(true); sfx('tap'); window.scrollTo({ top: 0, behavior: 'instant' }) }}>{eligible ? 'RETURN FOR ANOTHER SEASON' : `ON TO ${nextName.toUpperCase()} YEAR`}<small>{eligible ? 'Upgrade points, then stay or transfer' : 'Upgrade points, then stay or transfer · the draft opens after his junior season'}</small></button>
                 : <p className="cfbs-note">{legacy ? 'Two seasons in: the draft is next.' : 'Out of eligibility: the draft is next.'}</p>}
             </div>
           )} />
