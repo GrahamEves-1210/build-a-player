@@ -330,7 +330,12 @@ function dieCut(kit, n, tank, u, V, only = '') {
     // the side piping and seams, large only
     if (!small) {
       if (tank) S.panelSeams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="2.4"/>`))
-      else if (V.ink) S.seams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${keyline}" stroke-width="2" opacity=".45"/>`))
+      else S.seams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${keyline}" stroke-width="${V.ink ? 2 : 1.4}" opacity="${V.ink ? 0.45 : 0.35}"/>`))
+      // (owner 12-02: more detailed, polished, realistic: not a preschool drawing) the cloth's soft folds, the sleeves'
+      // stitched seams, a lit panel down the chest, the shade under the arms
+      out.push(`<defs><linearGradient id="${id}fold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="${dark ? 0.06 : 0.1}"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>`,
+        `<path d="${bodyD}" fill="url(#${id}fold)"/>`,
+        ...(tank ? [] : S.seams.map(d => `<path d="${d}" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2" opacity="${dark ? 0.22 : 0.3}" transform="translate(1.2 0)"/>`)))
     }
     // the number: the sewn twill, flat (bold: a hard drop under it)
     // the city over the number (lib/jerseyArt.js chestOn), large only; the number steps down a little under it
@@ -338,7 +343,7 @@ function dieCut(kit, n, tank, u, V, only = '') {
     if (wl) out.push(chestOn(kit, cutK, { fill: o.fill, line: o.line }))
     if (n) {
       const [cx, cy0, nh0, nw] = small ? S.small : S.num, cy = cy0 + wl, nh = wl ? nh0 * 0.94 : nh0
-      out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: V.ink ? 0.22 : 0, id: u + (small ? 'ns' : 'nl') }))
+      out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: small ? (V.ink ? 0.22 : 0) : 0.2, id: u + (small ? 'ns' : 'nl') }))
     }
     if (tank) S.arms.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${small ? 8 : 5.5}"/>`))
     out.push('</g>')

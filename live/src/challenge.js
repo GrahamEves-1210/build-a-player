@@ -6,7 +6,7 @@
 // for a two-man pool (src/lib/rating.js competeDelta). Table: supabase/friend_challenges.sql.
 
 import { scoreBuild, COMPETE_POS } from '../../src/lib/competeCore.js'
-import { competeDelta } from '../../src/lib/rating.js'
+
 import { bookRatings, canBook } from './rating.js'
 import { corsFor, json, sessionUser } from './submit.js'
 
@@ -50,7 +50,7 @@ export async function handleChallenge(req, env) {
     const closed = close.ok ? (await close.json().catch(() => []))[0] : null
     if (closed) {
       saved = closed
-      const rated = await bookRatings(env, ['from', 'to'].map(s => ({ vid: s, uid: saved[`${s}_id`], delta: competeDelta({ place: s === winSide ? 1 : 2, humans: 2 }) })))
+      const rated = await bookRatings(env, ['from', 'to'].map(s => ({ vid: s, uid: saved[`${s}_id`], delta: s === winSide ? 3 : -1   /* (a friendly: very little effect on the online rating, owner 12-02) */ })))
       const rp = Object.fromEntries(['from', 'to'].filter(s => rated[s]).map(s => [`${s}_rating`, rated[s].delta]))
       if (Object.keys(rp).length) {
         const r2 = await fetch(base, { method: 'PATCH', headers: { ...svc(env), Prefer: 'return=representation' }, body: JSON.stringify(rp) })

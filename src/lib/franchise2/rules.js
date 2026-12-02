@@ -11,10 +11,10 @@ import { SHORTS } from './league'
 //            switch): a build can go into the draft class (Draft.jsx). Set at setup with the rest, changed on the hub.
 //   F.jobSafe JOB SECURITY (2026-12-02): on, the head coach is never fired or hired away (carousel.js coachFate). Off,
 //            the default, the real league's way.
-export const rulesOf = F => ({ cap: !F?.noCap, inj: !F?.noInj, sandbox: !!F?.sandbox, job: !!F?.jobSafe })
+export const rulesOf = F => ({ cap: !F?.noCap, inj: !F?.noInj, sandbox: !!F?.sandbox, job: !F?.jobRisk })   // (owner 12-02: Job security on by default; F.jobRisk turns firing on)
 export function setRules(F, { cap, inj, sandbox, job } = {}) {
   if (cap != null) { if (cap) delete F.noCap; else F.noCap = 1 }
-  if (job != null) { if (job) F.jobSafe = 1; else delete F.jobSafe }
+  if (job != null) { if (job) delete F.jobRisk; else F.jobRisk = 1 }
   if (sandbox != null) F.sandbox = !!sandbox
   if (inj != null) {
     if (inj) delete F.noInj

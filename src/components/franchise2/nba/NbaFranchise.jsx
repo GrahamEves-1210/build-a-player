@@ -113,7 +113,7 @@ export default function NbaFranchise({ user, onHome, onBuild, built, onBuiltTake
     // (the coach from the COACH step: coach.js, his staff the team's own; the pick from the MODE step: F.pace)
     const coach = S.cb && NC.linesDone(S.cb) ? NC.finishCoach(S.cb, { name: `${S.coach?.first ?? ''} ${S.coach?.last ?? ''}`.trim() || owner, face: S.coach?.face ?? null, style: S.coach?.style ?? null }) : null
     const X = createNbaFranchise({ seed: S.seed, team: S.team, slot: S.slot, owner, rules: S.rules ?? { cap: true, inj: true }, sandbox: !!S.rules?.sandbox, moments: S.games ?? 'advanced', builds, pace: S.pace ?? 'full', ...(coach && { coach }) })
-    if (S.rules?.job) X.jobSafe = 1   // (Job security: FrSettings.jsx, coach.js coachFate)
+    if (S.rules?.job === false) X.jobRisk = 1   // (Job security: FrSettings.jsx, coach.js coachFate)
     if (saveNba(X)) leaveNote(X); else { bad.current = true; setSaveBad(true) }
     setF(X); setSetup(null)
     sfx('whistle'); haptic('medium')

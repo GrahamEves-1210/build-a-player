@@ -100,8 +100,8 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
           {tab === 'team' && <NbaTeam F={F} act={act} owner={owner} view={teamView} setView={setTeamView} />}
           {tab === 'league' && <NbaLeague F={F} act={act} owner={owner} />}
           {tab === 'history' && <NbaHistory F={F} owner={owner} onSlots={onSlots} onDelete={onDelete} />}
-          {tab === 'settings' && <FrSettings rules={{ cap: !F.noCap, inj: !F.noInj, sandbox: !!F.sandbox, job: !!F.jobSafe }} nick={TEAM[F.team].nick} capWhat={CAP_WHAT}
-            onRules={r => act(X => { if (r.job != null) { if (r.job) X.jobSafe = 1; else delete X.jobSafe } if (r.sandbox != null) X.sandbox = !!r.sandbox; if (r.cap != null) { if (r.cap) delete X.noCap; else X.noCap = 1 } if (r.inj != null) { if (r.inj) delete X.noInj; else { X.noInj = 1; for (const s of SHORTS) for (const p of X.teams[s].r) delete p.inj } } })} />}
+          {tab === 'settings' && <FrSettings rules={{ cap: !F.noCap, inj: !F.noInj, sandbox: !!F.sandbox, job: !F.jobRisk }} nick={TEAM[F.team].nick} capWhat={CAP_WHAT}
+            onRules={r => act(X => { if (r.job != null) { if (r.job) delete X.jobRisk; else X.jobRisk = 1 } if (r.sandbox != null) X.sandbox = !!r.sandbox; if (r.cap != null) { if (r.cap) delete X.noCap; else X.noCap = 1 } if (r.inj != null) { if (r.inj) delete X.noInj; else { X.noInj = 1; for (const s of SHORTS) for (const p of X.teams[s].r) delete p.inj } } })} />}
         </div>
       </div>
     </div>

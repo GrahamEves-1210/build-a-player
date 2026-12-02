@@ -48,7 +48,8 @@ export function badgeLook(league, team, colors) {
 
 // ── Shapes (100 × 100, drawn on the rim's centre line: the rim is a stroke either side) ───────────────────────────
 const SHAPE = {
-  pro: 'M21 9H79L91 19V54C91 69 77 80 50 93C23 80 9 69 9 54V19Z',
+  // (owner 12-02: football's badge a sideways oval, a football's shape)
+  pro: 'M5 50C5 29 26 16 50 16C74 16 95 29 95 50C95 71 74 84 50 84C26 84 5 71 5 50Z',
   shield: 'M11 10H89V50C89 72 73 84 50 93C27 84 11 72 11 50Z',
   club: 'M11 13Q50 4 89 13V52C89 73 72 85 50 93C28 85 11 73 11 52Z',
 }
@@ -62,7 +63,7 @@ function pattern(kind, look, u, rib = false) {
   if (kind === 'pro' && look.b?.length) {
     // the sleeve stripes, across the crest below the letters (below the place's ribbon, where it has one)
     const n = look.b.length, w = n >= 3 ? (rib ? 3.2 : 4.2) : (rib ? 4 : 5.2), gap = n >= 3 ? 0 : (rib ? 1.8 : 2.4)
-    let y = (rib ? 83 : 69) - (n * w + (n - 1) * gap) / 2
+    let y = (rib ? 80 : 70) - (n * w + (n - 1) * gap) / 2
     for (const c of look.b) { out.push(`<rect x="0" y="${f1(y)}" width="100" height="${f1(w)}" fill="${c}"/>`); y += w + gap }
   }
   if (kind === 'round') {
@@ -247,7 +248,7 @@ function badge(kind, look, t, u, small, place = '') {
   // the monogram: as big as the shape allows, smaller for three letters
   const [cy, h, maxW] = rib ? (kind === 'round' ? [37, n >= 3 ? 25 : 29, 58] : kind === 'club' ? [35, n >= 3 ? 24 : 28, 60] : [36, n >= 3 ? 26 : 30, 62])
     : kind === 'round' ? [50, n >= 3 ? 30 : 36, 60] : kind === 'club' ? (banner ? [35, n >= 3 ? 24 : 28, 58] : [46, n >= 3 ? 30 : 36, 62])
-    : kind === 'pro' ? [small ? 44 : 41, n >= 3 ? (small ? 34 : 29) : (small ? 38 : 34), small ? 70 : 64] : [small ? 44 : 40, n >= 3 ? (small ? 32 : 29) : (small ? 38 : 34), small ? 70 : 64]
+    : kind === 'pro' ? [small ? 49 : 46, n >= 3 ? (small ? 32 : 27) : (small ? 36 : 32), small ? 76 : 72] : [small ? 44 : 40, n >= 3 ? (small ? 32 : 29) : (small ? 38 : 34), small ? 70 : 64]
   // the letters: a collegiate block on the football crests and the college shields, the app's condensed face on
   // the roundel and the club crest, and on every badge drawn small (it holds up best at 20px)
   const varsity = !small && (kind === 'pro' || kind === 'shield')
@@ -256,6 +257,8 @@ function badge(kind, look, t, u, small, place = '') {
     `<defs><clipPath id="${u}c">${shapeEl(kind, '')}</clipPath>` +
     `<linearGradient id="${u}r" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${rimHi}"/><stop offset=".45" stop-color="${look.r}"/><stop offset="1" stop-color="${rimLo}"/></linearGradient>` +
     `<linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fHi}"/><stop offset=".55" stop-color="${look.f}"/><stop offset="1" stop-color="${fLo}"/></linearGradient></defs>`,
+    // (owner 12-02: more depth) a soft drop shadow under the badge
+    small ? '' : shapeEl(kind, `fill="#000" opacity=".38" transform="translate(0 2.6)" stroke="#000" stroke-width="${rimW + 3}" stroke-linejoin="round"`),
     // the keyline, the field and its pattern, the pin line, then the rim over its edge
     shapeEl(kind, `fill="#0a0c0f" stroke="#0a0c0f" stroke-width="${rimW + 2 * key}" stroke-linejoin="round"`),
     shapeEl(kind, `fill="url(#${u}f)"`),
@@ -271,6 +274,10 @@ function badge(kind, look, t, u, small, place = '') {
     out.push(`<g clip-path="url(#${u}c)"><path d="M-5 -5H105V20L-5 60Z" fill="#fff" opacity="${lum(look.f) > 0.5 ? 0.16 : 0.09}"/></g>`)
     // the rim's lit edge
     out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".7" opacity=".4" transform="translate(50 50) scale(1.04) translate(-50 -50)"`))
+    // (more depth) the field sunk inside the rim: a dark inner ring, a lit lower edge, and a bevel on the rim
+    out.push(`<g clip-path="url(#${u}c)">` + shapeEl(kind, `fill="none" stroke="#000" stroke-width="${rimW + 5}" opacity=".28" transform="translate(0 1.4)"`) + '</g>')
+    out.push(shapeEl(kind, `fill="none" stroke="#000" stroke-width="1" opacity=".45" transform="translate(50 50) scale(.9) translate(-50 -50)"`))
+    out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".9" opacity=".28" transform="translate(50 50) scale(.93) translate(-50 -50)"`))
   }
   if (rib) out.push(ribbon(look, place, u))
   return out.join('')

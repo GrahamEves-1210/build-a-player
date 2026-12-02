@@ -465,7 +465,7 @@ export function closeCarousel(F) {
 export const jobOpen = F => !!F.job && !F.job.done && F.job.y === F.year && F.phase === 'off'
 export function coachFate(F, { recs, po, expW, hcOpen }) {
   delete F.job
-  if (F.jobSafe || !F.coach) return null
+  if (!F.jobRisk || !F.coach) return null   // (firing off by default, owner 12-02)
   const R = rngOf(`${F.seed}-${F.year}-myjob`)
   const T = staffOf(F, F.team), r = recs[F.team], w = r.w + r.t / 2
   const st = F.coach.st ?? F.hist?.[0]?.y ?? F.year

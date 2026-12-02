@@ -567,7 +567,7 @@ export function fireOdds({ w, under, po, last, t }) {
 }
 function coachFate(F, recs, po, open, expW) {
   delete F.job
-  if (F.jobSafe || !F.coach) return null
+  if (!F.jobRisk || !F.coach) return null   // (firing off by default, owner 12-02)
   const R = rngOf(`${F.seed}-${F.year}-nbamyjob`)
   const T = staffOf(F, F.team), r = recs[F.team] ?? { w: 41, l: 41 }
   const st = F.coach.st ?? F.hist?.[0]?.y ?? F.year
