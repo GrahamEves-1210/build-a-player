@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   APP OVERHAUL: THE SHARED PIECES (owner 12-02). ovh/ScreenFrame, ovh/Sheet, ovh/Segmented, ovh/Pager.
+   Flat dark surfaces, hairlines, Bebas caps, the Build-A-Player green. Text 13px and up. No glows, no loops.
+   --ovh-room-bottom: where a screen's content ends (the tab bar's top edge, or the home indicator without it).
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --ovh-room-bottom: calc(var(--ag-dock-h, 54px) + var(--ag-dock-gap, 4px));
+  --ovh-surface: #111815;
+  --ovh-surface-2: #18211d;
+  --ovh-hair: rgba(255, 255, 255, .08);
+  --ovh-text-2: rgba(226, 236, 231, .62);
+  --ovh-green: #62E29F;
+  --ovh-ease: cubic-bezier(.32, .72, 0, 1);
+}
+html:not(.ovh-dock-on) { --ovh-room-bottom: var(--safe-bottom, 0px); }
+
+/* one inner scroller: momentum, no rubber band leaking to the page, no scrollbar */
+.ovh-scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; min-height: 0; }
+.ovh-scroll::-webkit-scrollbar { display: none; }
+
+/* the primary action (any screen can use it) */
+.ovh-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; padding: 0 18px;
+  border: 0; border-radius: 14px; cursor: pointer;
+  font-family: var(--ag-font); font-size: 24px; letter-spacing: 2px; line-height: 1;
+  color: #06140c; background: linear-gradient(180deg, #86ECBA, #2FCB7E);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .16);
+  transition: transform .12s ease, filter .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ovh-primary:active { transform: scale(.975); filter: brightness(.94); }
+.ovh-primary:disabled, .ovh-primary.is-locked { background: var(--ovh-surface-2); color: rgba(226, 236, 231, .5); box-shadow: inset 0 0 0 1.5px var(--ovh-hair); cursor: default; }
+.ovh-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 54px; padding: 0 16px;
+  border: 1.5px solid rgba(255, 255, 255, .14); border-radius: 14px; background: var(--ovh-surface); color: #fff;
+  font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.4px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease;
+}
+.ovh-ghost:active { transform: scale(.96); }
+.ovh-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
+  font: 800 12px/1 var(--ag-body); font-style: normal; color: #fff; background: var(--ag-red, #ef4444); box-shadow: 0 0 0 2px #0a0e0c; }
+
+/* ── ScreenFrame ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.ovh-frame {
+  position: fixed; left: 0; right: 0; top: 0; bottom: var(--ovh-room-bottom); z-index: 900;
+  display: flex; flex-direction: column; background: var(--ag-bg, #080c14); color: #fff; overflow: hidden;
+}
+.ovh-frame.no-dock { bottom: 0; }
+.ovh-frame.is-push { animation: ovh-push .34s var(--ovh-ease) both; }
+@keyframes ovh-push { from { transform: translate3d(36px, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+.ovh-frame-bar {
+  flex: none; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center;
+  min-height: 52px; padding: calc(var(--safe-top, 0px) + 4px) 8px 4px;
+  background: rgba(9, 12, 11, .96); border-bottom: 1px solid var(--ovh-hair);
+}
+.ovh-frame.is-clear .ovh-frame-bar { background: transparent; border-bottom-color: transparent; }
+.ovh-frame-side { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ovh-frame-side.is-end { justify-content: flex-end; }
+.ovh-frame-title { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; line-height: 1; }
+.ovh-frame-title small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; color: var(--ovh-green); margin-bottom: 3px; }
+.ovh-frame-title b { font-family: var(--ag-font); font-weight: 400; font-size: 24px; letter-spacing: 1.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ovh-frame-back, .ovh-frame-act {
+  position: relative; display: inline-grid; place-items: center; grid-auto-flow: column; gap: 6px; min-width: 44px; height: 44px; padding: 0 8px;
+  border: 0; border-radius: 12px; background: transparent; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.3px;
+  transition: background .12s ease, transform .12s ease;
+}
+.ovh-frame-back:active, .ovh-frame-act:active { background: rgba(255, 255, 255, .08); transform: scale(.94); }
+.ovh-frame-act svg { width: 22px; height: 22px; }
+.ovh-frame-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.ovh-frame-body.ovh-scroll { display: block; }
+.ovh-frame-foot { flex: none; display: flex; gap: 10px; padding: 10px 16px 12px; background: rgba(9, 12, 11, .96); border-top: 1px solid var(--ovh-hair); }
+.ovh-frame-foot > .ovh-primary { flex: 1; }
+
+/* ── Sheet ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+.ovh-sheet-wrap { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; }
+.ovh-sheet-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .58); }
+.ovh-sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: 88dvh; display: flex; flex-direction: column;
+  background: #101613; border: 1px solid var(--ovh-hair); border-bottom: 0; border-radius: 20px 20px 0 0;
+  padding-bottom: max(var(--safe-bottom, 0px), 10px); color: #fff; touch-action: pan-y;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, .5);
+}
+.ovh-sheet.is-tall { height: 72dvh; }
+.ovh-sheet.is-full { height: 92dvh; }
+.ovh-sheet-grab { flex: none; display: grid; place-items: center; height: 22px; cursor: grab; touch-action: none; }
+.ovh-sheet-grab i { width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
+.ovh-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 10px 18px; touch-action: none; }
+.ovh-sheet-title { display: flex; flex-direction: column; min-width: 0; line-height: 1; }
+.ovh-sheet-title small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; color: var(--ovh-green); margin-bottom: 4px; }
+.ovh-sheet-title b { font-family: var(--ag-font); font-weight: 400; font-size: 28px; letter-spacing: 1.3px; }
+.ovh-sheet-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; border: 0; background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; }
+.ovh-sheet-x:active { transform: scale(.92); }
+.ovh-sheet-body { flex: 1 1 auto; padding: 0 16px 8px; }
+.ovh-sheet-foot { flex: none; display: flex; gap: 10px; padding: 10px 16px 4px; border-top: 1px solid var(--ovh-hair); }
+.ovh-sheet-foot > .ovh-primary { flex: 1; }
+html.ovh-sheet-open, html.ovh-sheet-open body { overscroll-behavior: none; }
+
+/* ── Segmented ───────────────────────────────────────────────────────────────────────────────────────────────── */
+.ovh-seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px;
+  background: var(--ovh-surface); border: 1px solid var(--ovh-hair); }
+.ovh-seg-opt { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 38px; padding: 0 6px;
+  border: 0; border-radius: 9px; background: none; color: var(--ovh-text-2); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.3px; line-height: 1; transition: color .16s ease; }
+.ovh-seg.is-sm .ovh-seg-opt { height: 32px; font-size: 15px; }
+.ovh-seg-opt.is-on { color: #06140c; }
+.ovh-seg-opt:disabled { opacity: .4; cursor: default; }
+.ovh-seg-thumb { position: absolute; inset: 0; border-radius: 9px; background: var(--ovh-green); z-index: 0; }
+.ovh-seg-lbl { position: relative; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovh-seg-badge { position: relative; z-index: 1; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center;
+  font: 800 11.5px/1 var(--ag-body); font-style: normal; color: #fff; background: var(--ag-red, #ef4444); }
+.ovh-seg-badge.is-dot { min-width: 7px; width: 7px; height: 7px; padding: 0; }
+/* line: text tabs with a green underline (a header row, a sheet's sections) */
+.ovh-seg.is-line { padding: 0; gap: 0; border: 0; border-bottom: 1px solid var(--ovh-hair); border-radius: 0; background: none; }
+.ovh-seg.is-line .ovh-seg-opt { border-radius: 0; height: 38px; }
+.ovh-seg.is-line .ovh-seg-opt.is-on { color: #fff; }
+.ovh-seg.is-line .ovh-seg-thumb { inset: auto 18% -1px; height: 3px; border-radius: 3px 3px 0 0; }
+
+/* ── Pager ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+.ovh-pager { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.ovh-pager-head { flex: none; margin-bottom: 10px; }
+.ovh-pager-track { flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ovh-pager-track::-webkit-scrollbar { display: none; }
+.ovh-pager-page { flex: 0 0 100%; width: 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.ovh-pager-dots { flex: none; display: flex; justify-content: center; gap: 8px; padding: 8px 0 0; }
+.ovh-pager-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: rgba(255, 255, 255, .25); transition: width .2s ease, background .2s ease; }
+.ovh-pager-dots button.is-on { width: 22px; background: var(--ovh-green); }
+
+@media (prefers-reduced-motion: reduce) { .ovh-frame.is-push { animation: none; } }
+html.bap-reduce-motion .ovh-frame.is-push { animation: none; }
