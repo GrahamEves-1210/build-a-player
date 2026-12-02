@@ -164,7 +164,7 @@ export function LiveBoard({ label, away, home, phase, badge, badgeWin, status, p
   const side = (s, right) => (
     <div className={`plf-score-side${right ? ' plf-score-opp' : ''}`}>
       {s.logo}
-      <div className="plf-team-abbr" style={{ color: s.color }}>{s.short}</div>
+      {!s.logo && <div className="plf-team-abbr" style={{ color: s.color }}>{s.short}</div>}
       {s.seed ? <div className="plf-team-seed">{s.seed}</div> : null}
       <div className="plf-score-num" style={{ color: s.color }}><span key={phase === 'post' ? 'f' : s.score} className={phase === 'post' ? '' : 'plf-num-pop'}>{s.score}</span></div>
     </div>

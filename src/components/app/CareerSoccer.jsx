@@ -334,7 +334,7 @@ export function SoccerSeasonTable({ c, t }) {
             {c.seasons.map(s => [
               <tr key={s.year} className={`cr-seasons-row${s.trophies?.length ? ' is-ring' : ''}${open === s.year ? ' is-open' : ''}`} tabIndex={0} aria-expanded={open === s.year} onClick={() => flip(s.year)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(s.year) } }}>
                 <th scope="row"><IconArrow size={10} className="cr-seasons-chev" />{seasonOf(s.season)}</th>
-                <td className="cr-seasons-team"><img src={S.logo(s.team)} alt="" loading="lazy" />{s.team}</td>
+                <td className="cr-seasons-team"><img src={S.logo(s.team)} alt={s.team} loading="lazy" /></td>
                 <td>{s.stats.apps}</td><td>{s.stats.goals}</td><td>{s.stats.assists}</td><td>{fmt(s.stats.xg)}</td><td>{s.stats.avgRating ? s.stats.avgRating.toFixed(2) : '—'}</td><td>{ordinalOf(s.pos)}</td>
                 <td className="cr-seasons-ico">{s.trophies?.length > 0 && <IconTrophy size={13} />}{s.award && <IconCrown size={13} />}{s.allPro ? <IconMedal size={13} /> : s.proBowl ? <IconStar size={13} /> : null}</td>
               </tr>,
@@ -427,7 +427,7 @@ export function SoccerNights({ c, setCareer, onBook, step, setStep, game, sit })
       <div className="ag-card cr-po-card ag-pop">
         <span className="ag-eyebrow">{rd.compName.toUpperCase()} · <span className="cr-nb">{rd.stage.toUpperCase()}</span>{rd.legs === 2 ? <> · <span className="cr-nb">TWO LEGS</span></> : null}</span>
         {rd.group && <p className="cr-note">{rd.year} {rd.compName}: {nationName(c.nation)} come through the group, {rd.group.w}–{rd.group.d}–{rd.group.l} with {rd.group.pts} {rd.group.pts === 1 ? 'point' : 'points'}. The knockouts start here.</p>}
-        <div className="cr-po-match"><Crest r={rd} short={usOf(rd)} /><b>{usOf(rd)}</b><i>vs</i><b>{rd.opp}</b><Crest r={rd} short={rd.opp} ex={rd.extra} /></div>
+        <div className="cr-po-match"><Crest r={rd} short={usOf(rd)} />{rd.intl && <b>{usOf(rd)}</b>}<i>vs</i>{rd.intl && <b>{rd.opp}</b>}<Crest r={rd} short={rd.opp} ex={rd.extra} /></div>
         <small>{rd.oppName} · {rd.legs === 2 ? (rd.home ? 'Second leg at home' : 'Second leg away') : rd.home == null ? (rd.venue ? `At ${rd.venue}` : 'A neutral venue') : rd.home ? 'At home' : 'Away'}{rd.track === 'promo' ? (rd.up ? ' · the winner goes up' : rd.stay ? ' · the loser goes down' : '') : null}{rd.final && !simmed ? <> · it comes down to one moment</> : null}</small>
         {simmed && <small className="cr-po-sim">{rd.close === false ? `No key moment for ${c.name} in this one: the tie is simulated.` : 'Key moments are off: the tie is simulated.'}</small>}
         <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); if (rd.close === false) { setCareer(playoffRound(c, 0.5)); setStep('result') } else setStep('game') }}>{simmed ? (rd.final ? 'SIMULATE THE FINAL' : 'SIMULATE THE TIE') : rd.final ? 'PLAY THE FINAL' : 'PLAY THE TIE'} <IconArrow size={16} /></button>

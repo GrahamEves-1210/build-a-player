@@ -383,7 +383,7 @@ function Scoring({ F, tl, row, T }) {
     <div className="gd-list gd-scoring">
       <div className="fg-quarters" style={{ '--n': n }}>
         <span className="is-head" />{Array.from({ length: n }, (_, i) => <span key={i} className="is-head">{i === 4 ? 'OT' : i + 1}</span>)}<span className="is-head">T</span>
-        {[a, h].map(s => { const q = line(s); return [<span key={`${s}n`} className="is-team"><KLogo s={s} size={18} />{s}</span>, ...q.map((v, i) => <span key={`${s}${i}`}>{v}</span>), <span key={`${s}t`} className="is-tot">{q.reduce((x, y) => x + y, 0)}</span>] })}
+        {[a, h].map(s => { const q = line(s); return [<span key={`${s}n`} className="is-team"><KLogo s={s} size={18} /></span>, ...q.map((v, i) => <span key={`${s}${i}`}>{v}</span>), <span key={`${s}t`} className="is-tot">{q.reduce((x, y) => x + y, 0)}</span>] })}
       </div>
       {kp.length ? kp.map(p => {
         const s = p[1] ? F.team : tl.opp
@@ -415,7 +415,7 @@ function Box({ F, row, tl, T, fin, status, owner }) {
     return (
       <div className="gd-list gd-box">
         <div className="bx-tc" role="table">
-          <div className="bx-tc-row bx-tc-head" role="row"><span /><span><KLogo s={F.team} size={20} />{F.team}</span><span><KLogo s={a} size={20} />{a}</span></div>
+          <div className="bx-tc-row bx-tc-head" role="row"><span /><span><KLogo s={F.team} size={20} /></span><span><KLogo s={a} size={20} /></span></div>
           {[['Drives', u.n, o.n], ['Yards on drives', u.yds, o.yds], ['Touchdowns', u.td, o.td], ['Field goals', u.fg, o.fg], ['Turnovers', u.to, o.to], ['Punts', u.p, o.p], ['Possession', mmss(u.top), mmss(o.top)]].map(([k, x, y]) => <div key={k} className="bx-tc-row" role="row"><span className="bx-tc-k">{k}</span><span>{x}</span><span>{y}</span></div>)}
         </div>
         <p className="gd-note">The players’ lines come in with the final.</p>

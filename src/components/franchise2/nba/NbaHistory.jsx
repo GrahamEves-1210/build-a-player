@@ -176,7 +176,7 @@ function Honors({ F, h, open }) {
           return (
             <li key={k} className={w.s === F.team ? 'is-me' : ''} style={w.s && TEAM[w.s] ? fkVars(w.s) : undefined} {...tapMan(page, F, w.i)}>
               {w.s && TEAM[w.s] ? <KLogo s={w.s} size={24} /> : <i className="nbo-nologo" />}
-              <span><small>{AW_LABEL[k] ?? k}</small><b>{w.n}</b><em>{[p?.p ?? w.p, TEAM[w.s]?.short, line].filter(Boolean).join(' · ')}</em></span>
+              <span><small>{AW_LABEL[k] ?? k}</small><b>{w.n}</b><em>{[p?.p ?? w.p, line].filter(Boolean).join(' · ')}</em></span>
             </li>
           )
         })}

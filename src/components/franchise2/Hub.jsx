@@ -318,7 +318,7 @@ function Compare({ F, a, h }) {
   const pa = ppg(a), ph = ppg(h)
   return (
     <section className="fh-cmp">
-      <div className="fh-cmp-h"><span style={fkVars(a)}><KLogo s={a} size={24} />{TEAM[a].short}</span><b>How they compare</b><span style={fkVars(h)}>{TEAM[h].short}<KLogo s={h} size={24} /></span></div>
+      <div className="fh-cmp-h"><span style={fkVars(a)}><KLogo s={a} size={24} /></span><b>How they compare</b><span style={fkVars(h)}><KLogo s={h} size={24} /></span></div>
       <Tape label="Team OVR" a={sa.off + sa.def} h={sh.off + sh.def} fa={sa.ovr} fh={sh.ovr} teamA={a} teamH={h} />
       <Tape label="Offense" a={sa.off} h={sh.off} fa={sideGrade(sa.off)} fh={sideGrade(sh.off)} teamA={a} teamH={h} />
       <Tape label="Defense" a={sa.def} h={sh.def} fa={sideGrade(sa.def)} fh={sideGrade(sh.def)} teamA={a} teamH={h} />
@@ -385,7 +385,7 @@ export function Strip({ F }) {
             <span key={i} className={`fh-wk${res ? ` is-${res}` : ''}${i === F.wk && F.phase === 'season' ? ' is-now' : ''}${g.bye ? ' is-bye' : ''}`}>
               <small>{i === F.wk && F.phase === 'season' ? 'Next' : `Wk ${g.wk}`}</small>
               {g.bye ? <em>BYE</em> : <span className="fh-wk-logo"><i>{g.home ? 'vs' : '@'}</i><KLogo s={g.opp} size={26} /></span>}
-              <b>{res ? `${res.toUpperCase()} ${g.us}-${g.them}` : g.bye ? '' : TEAM[g.opp].short}</b>
+              <b>{res ? `${res.toUpperCase()} ${g.us}-${g.them}` : ''}</b>
             </span>
           )
         })}
@@ -487,7 +487,7 @@ function PlayoffCard({ F, act, play, owner }) {
 function BrSide({ F, s, sc, win, done }) {
   return (
     <span className={`fh-br-side${s === F.team ? ' is-me' : ''}${done ? (win ? ' is-win' : ' is-out') : ''}`} style={fkVars(s)}>
-      <i>{seedOf(F, s)}</i><KLogo s={s} size={22} /><b>{TEAM[s].short}</b><strong>{sc ?? ''}</strong>
+      <i>{seedOf(F, s)}</i><KLogo s={s} size={22} /><b /><strong>{sc ?? ''}</strong>
     </span>
   )
 }

@@ -101,7 +101,6 @@ function TeamWall({ pick, onPick }) {
             {DIVS[d].map(s => (
               <button key={s} type="button" className={`fsu-tm${pick === s ? ' is-on' : ''}`} style={fkVars(s)} onClick={() => onPick(s)} aria-label={TEAM[s].name}>
                 <KLogo s={s} size={44} />
-                <small>{s}</small>
               </button>
             ))}
           </div>

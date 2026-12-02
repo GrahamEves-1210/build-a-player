@@ -36,6 +36,9 @@ export const Face = ({ src, name, mine = false, size = 44 }) => (
 )
 
 // A team's crest (soccer: a club's or a nation's; a side outside the data shows its initials)
+// a crest that is the team's badge (its code drawn inside it, owner 12-02): no code printed beside it. A nation's flag
+// and the initials fallback are not, so the code stays beside those
+const badged = (sport, short, pool) => /\/logos\/(?!nations\/)/.test(logoOf(sport, short, pool) ?? '')
 export function TeamCrest({ sport, short, pool, className, size }) {
   const src = logoOf(sport, short, pool)
   if (src) return <img className={className} src={src} alt="" loading="lazy" style={size ? { width: size, height: size } : undefined} />
@@ -158,8 +161,8 @@ function GameRow({ g, sport, onOpen }) {
   return (
     <Tag className={`sq-game${g.won ? ' is-w' : ' is-l'}${g.po && sport !== 'bucket' ? ' is-po' : ''}`} {...(can && { onClick: () => onOpen(g), 'aria-label': `${g.label}, ${g.home ? 'vs' : 'at'} ${g.opp}, ${g.won ? 'won' : 'lost'} ${g.my} to ${g.op}` })}>
       <span className="sq-game-lbl">{g.po && sport !== 'bucket' ? g.label.replace(' ROUND', '').replace('CONFERENCE CHAMPIONSHIP', 'CONF. FINAL') : g.po ? `G${g.gm}` : g.label}</span>
-      <img src={logoOf(sport, g.opp)} alt="" loading="lazy" />
-      <span className="sq-game-opp">{g.home ? 'vs' : '@'} {g.opp}</span>
+      <img src={logoOf(sport, g.opp)} alt={g.opp} loading="lazy" />
+      <span className="sq-game-opp">{g.home ? 'vs' : '@'}</span>
       <b className="sq-game-res"><i>{g.won ? 'W' : 'L'}</i> {g.my}-{g.op}{g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}</b>
       {can && <IconCaret dir="right" size={11} className="sq-game-go" />}
     </Tag>
@@ -324,7 +327,7 @@ function TeamCompare({ sport, us, them, rows, logo = null }) {
     <section className="bx-sec">
       <h3 className="bx-h">Team stats</h3>
       <div className="bx-tc" role="table">
-        <div className="bx-tc-row bx-tc-head" role="row"><span /><span><img src={logo ? logo(us) : logoOf(sport, us)} alt="" />{us}</span><span><img src={logo ? logo(them) : logoOf(sport, them)} alt="" />{them}</span></div>
+        <div className="bx-tc-row bx-tc-head" role="row"><span /><span><img src={logo ? logo(us) : logoOf(sport, us)} alt={us} /></span><span><img src={logo ? logo(them) : logoOf(sport, them)} alt={them} /></span></div>
         {rows.map(([k, a, b]) => {
           const x = numOf(a), y = numOf(b)
           const lead = x == null || y == null || x === y ? 0 : (LOWER_BETTER.test(k) ? x < y : x > y) ? 1 : 2
@@ -372,7 +375,7 @@ function Leaders1({ sport, sides, each = false }) {
           <div key={`${c.k}-${S.team}`} className={`bx-lead-row${p.s ? ' is-mine' : ''}`}>
             <span className="bx-lead-k">{c.k}</span>
             <img src={logoOf(sport, S.team)} alt="" />
-            <span className="bx-lead-who"><b>{p.s ? p.n : shortName(p.n)}<small>{posTag(p, S.roster)} · {S.team}</small></b><span>{c.line(x)}</span></span>
+            <span className="bx-lead-who"><b>{p.s ? p.n : shortName(p.n)}<small>{posTag(p, S.roster)}</small></b><span>{c.line(x)}</span></span>
           </div>
         ))}
       </div>
@@ -843,9 +846,9 @@ function SoccerMatchSheet({ r, g, owner, faces, onClose }) {
           <button className="ss-close" onClick={onClose} aria-label="Close"><IconClose size={15} /></button>
         </div>
         <div className={`sq-box-score${g.won ? ' is-w' : ' is-l'}`} id="sq-box-title">
-          <span className="sq-box-team"><TeamCrest sport="soccer" short={r.team} pool={r.pool} /><b>{r.team}</b></span>
+          <span className="sq-box-team"><TeamCrest sport="soccer" short={r.team} pool={r.pool} />{!badged('soccer', r.team, r.pool) && <b>{r.team}</b>}</span>
           <span className="sq-box-pts"><b>{g.my}</b><i>–</i><b>{g.op}</b></span>
-          <span className="sq-box-team"><TeamCrest sport="soccer" short={g.opp} pool={r.pool} /><b>{g.opp}</b></span>
+          <span className="sq-box-team"><TeamCrest sport="soccer" short={g.opp} pool={r.pool} />{!badged('soccer', g.opp, r.pool) && <b>{g.opp}</b>}</span>
           <span className="sq-box-final">{g.won ? 'WIN' : g.drawn ? 'DRAW' : 'LOSS'}{g.sh ? ` · ${g.sh[0]}-${g.sh[1]} ON PENS` : g.et ? ' · AFTER EXTRA TIME' : ''}</span>
         </div>
         <div className="sq-box-sec">

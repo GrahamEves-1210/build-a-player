@@ -132,7 +132,7 @@ function TeamReel({ items, spinning, onStop, label, pool }) {
           {rows.map((t, i) => (
             <div key={i} className="reel-row ssp-reel-row" style={{ height: ITEM_H }}>
               <Crest short={t.short} pool={pool} size={26} />
-              <span className="ssp-reel-txt"><span className="reel-primary">{t.short}</span><span className="reel-secondary">{t.name}</span></span>
+              <span className="ssp-reel-txt"><span className="reel-secondary">{t.name}</span></span>
             </div>
           ))}
         </div>
@@ -188,8 +188,7 @@ export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected,
                 <div className="tpm-result-bg" />
                 <Crest short={result.short} pool={pool} size={96} className="tpm-result-logo" />
                 <div className="tpm-result-name">{result.name}</div>
-                <div className="tpm-result-abbr">{result.short}</div>
-              </div>
+                              </div>
             ) : (
               <>
                 <div className="tpm-subheading">{pickPool === all ? `Every ${word.toLowerCase()}` : 'From the build'}</div>
@@ -198,8 +197,7 @@ export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected,
                   {shown.map(t => (
                     <button key={t.short} className="tpm-team-btn" style={{ '--t-color': t.color }} onClick={() => done(t)}>
                       <Crest short={t.short} pool={pool} size={40} className="tpm-team-logo" />
-                      <span className="tpm-team-abbr">{t.short}</span>
-                    </button>
+                                          </button>
                   ))}
                 </div>
                 {!shown.length && <p className="tpm-pick-none">No {pool === 'alltime' ? 'nation' : 'club'} matches "{search.trim()}".</p>}

@@ -128,7 +128,7 @@ function DevRow({ F, x }) {
   return (
     <li style={s ? fkVars(s) : undefined} {...tap(x[0])}>
       {s ? <KLogo s={s} size={20} /> : <i className="nbo-nologo" />}
-      <span><b>{p?.n ?? '-'}</b><small>{p ? `${p.p} · AGE ${p.ag}${s ? ` · ${TEAM[s].short}` : ''}` : ''}</small></span>
+      <span><b>{p?.n ?? '-'}</b><small>{p ? `${p.p} · AGE ${p.ag}` : ''}</small></span>
       <em className={ch > 0 ? 'is-up' : ch < 0 ? 'is-dn' : ''}>{`${x[1]} → ${x[2]}`}</em>
     </li>
   )
@@ -523,7 +523,7 @@ function MadeRow({ F, m }) {
     <li className={m.t === F.team ? 'is-me' : ''} style={fkVars(m.t)} {...tap(m.i)}>
       <i>{m.n}</i><KLogo s={m.t} size={22} />
       <b>{p?.n ?? m.n2}</b>
-      <small>{[TEAM[m.t].short, m.o && m.o !== m.t ? `VIA ${TEAM[m.o].short}` : null, p?.p, p?.c].filter(Boolean).join(' · ')}</small>
+      <small>{[m.o && m.o !== m.t ? `VIA ${TEAM[m.o].short}` : null, p?.p, p?.c].filter(Boolean).join(' · ')}</small>
       {p && <span className="nbo-made-o">{p.o}</span>}
     </li>
   )
@@ -819,7 +819,7 @@ export function Wire({ F, all = false }) {
       <Chyron tone="ink" size="s" title="Around the league" sub={`${list.length} ${list.length === 1 ? 'SIGNING' : 'SIGNINGS'} ON ${on === 0 ? 'THE OPENING' : `DAY ${on}`}`} />
       {days.length > 1 && <div className="nb-by">{days.map(k => <button key={k} type="button" className={k === on ? 'is-on' : ''} onClick={() => { setD(k); setMore(false); sfx('tap') }}>{k === 0 ? 'Opening' : `Day ${k}`}</button>)}</div>}
       <ol className="nbo-dev-list">
-        {cut.map(({ x, p }) => <li key={x[1]} className={x[2] === F.team ? 'is-me' : ''} style={fkVars(x[2])} {...tap(x[1])}><KLogo s={x[2]} size={20} /><span><b>{p.n}</b><small>{`${TEAM[x[2]].short} · ${p.p} · OVR ${p.o}${p.was && p.was !== x[2] && TEAM[p.was] ? ` · FROM ${TEAM[p.was].short}` : ''}`}</small></span><em>{x[4] ? `${money(x[3])} × ${x[4]}` : ''}</em></li>)}
+        {cut.map(({ x, p }) => <li key={x[1]} className={x[2] === F.team ? 'is-me' : ''} style={fkVars(x[2])} {...tap(x[1])}><KLogo s={x[2]} size={20} /><span><b>{p.n}</b><small>{`${p.p} · OVR ${p.o}${p.was && p.was !== x[2] && TEAM[p.was] ? ` · FROM ${TEAM[p.was].short}` : ''}`}</small></span><em>{x[4] ? `${money(x[3])} × ${x[4]}` : ''}</em></li>)}
       </ol>
       {!all && list.length > 8 && <button type="button" className="fh-textbtn" onClick={() => setMore(v => !v)}>{more ? 'Show fewer' : `Show all ${list.length}`}</button>}
     </section>

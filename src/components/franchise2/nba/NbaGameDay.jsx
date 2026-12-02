@@ -249,7 +249,7 @@ function NbaBug({ a, h, as, hs, V, status, final }) {
   const T = (s, pts, win) => (
     <span className={`fk-bug-t${win === true ? ' is-win' : win === false ? ' is-lost' : ''}`} style={V[s]}>
       <KLogo s={s} size={24} />
-      <span className="fk-bug-n"><b>{s}</b></span>
+      <span className="fk-bug-n"><b /></span>
       <strong key={pts} className="fk-bug-pts">{pts}</strong>
     </span>
   )
@@ -318,7 +318,7 @@ function Flow({ V, a, h, shown, M }) {
       <div className="nb-ldrs">
         {[['a', a], ['h', h]].map(([k, s]) => (
           <div key={s} className="nb-ldr" style={V[s]}>
-            <KLogo s={s} size={20} /><b>{s}</b>
+            <KLogo s={s} size={20} /><b />
             <span>{top(k).map(i => `${lastOf(M(i), M)} ${pts[i]}`).join(' · ') || 'No points yet'}</span>
           </div>
         ))}
@@ -338,7 +338,7 @@ function LineScore({ a, h, ev, T, q, n }) {
   return (
     <div className="fg-quarters nb-ls" style={{ '--n': n }}>
       <span className="is-head" />{Array.from({ length: n }, (_, i) => <span key={i} className="is-head">{perCol(i)}</span>)}<span className="is-head">T</span>
-      {[['a', a], ['h', h]].map(([k, s]) => { const x = line(k); return [<span key={`${s}n`} className="is-team"><KLogo s={s} size={18} />{s}</span>, ...x.map((v, i) => <span key={`${s}${i}`}>{v}</span>), <span key={`${s}t`} className="is-tot">{x.reduce((p, y) => p + y, 0)}</span>] })}
+      {[['a', a], ['h', h]].map(([k, s]) => { const x = line(k); return [<span key={`${s}n`} className="is-team"><KLogo s={s} size={18} /></span>, ...x.map((v, i) => <span key={`${s}${i}`}>{v}</span>), <span key={`${s}t`} className="is-tot">{x.reduce((p, y) => p + y, 0)}</span>] })}
     </div>
   )
 }
@@ -517,7 +517,7 @@ function Final({ F, row, b, V, owner, moLine, onDone }) {
   const n = Math.max(4, q.length)
   const Team = (s, k, pts, lose) => (
     <div className={`gd-fin-t nb-fin-t${lose ? ' is-lost' : ''}`} style={V[s]}>
-      <KLogo s={s} size={30} /><b>{n > 5 ? s : TEAM[s].nick}</b>
+      <KLogo s={s} size={30} /><b>{n > 5 ? '' : TEAM[s].nick}</b>
       {Array.from({ length: n }, (_, i) => <span key={i}>{q[i]?.[k] ?? 0}</span>)}
       <strong>{pts}</strong>
     </div>

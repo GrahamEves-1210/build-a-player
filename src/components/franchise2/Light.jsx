@@ -135,7 +135,7 @@ export function StretchRecap({ F, act, owner, onPlayoffs }) {
         {X.rows.map(r => (
           <button key={r.wk} type="button" role="listitem" className={`lt-game is-${r.w ? 'w' : r.t ? 't' : 'l'}`} style={{ ...fkVars(r.opp), order: r.wk }} onClick={() => { if (r.bx) { setBox(r); sfx('tap') } }} disabled={!r.bx} aria-label={`Week ${r.wk}: ${r.hl}. Box score`}>
             <span className="lt-game-wk">Wk {r.wk}</span>
-            <span className="lt-game-opp"><i>{r.home ? 'vs' : '@'}</i><KLogo s={r.opp} size={24} /><b>{TEAM[r.opp].short}</b></span>
+            <span className="lt-game-opp"><i>{r.home ? 'vs' : '@'}</i><KLogo s={r.opp} size={24} /></span>
             <span className="lt-game-sc"><b>{r.w ? 'W' : r.t ? 'T' : 'L'} {r.us}-{r.them}{r.ot ? ' OT' : ''}</b><small>{r.sub || r.hl}</small></span>
             {r.bx && <i className="lt-game-go" aria-hidden="true">›</i>}
           </button>

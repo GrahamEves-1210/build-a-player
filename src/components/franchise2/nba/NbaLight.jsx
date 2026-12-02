@@ -165,7 +165,7 @@ export function StretchRecap({ F, act, owner, onTrades }) {
             return (
               <button key={`${r.d}-${r.opp}`} type="button" role="listitem" className={`lt-game nl-game is-${r.w ? 'w' : 'l'}`} style={fkVars(r.opp)} onClick={() => { if (b) { setBox(b); sfx('tap') } }} disabled={!b} aria-label={`${dateText(F, r.d)}: ${r.w ? 'won' : 'lost'} ${r.us}-${r.them} ${r.home ? 'against' : 'at'} the ${nick(r.opp)}${b ? '. Box score' : ''}`}>
                 <span className="lt-game-wk">{dateText(F, r.d)}</span>
-                <span className="lt-game-opp"><i>{r.home ? 'vs' : '@'}</i><KLogo s={r.opp} size={24} /><b>{TEAM[r.opp].short}</b></span>
+                <span className="lt-game-opp"><i>{r.home ? 'vs' : '@'}</i><KLogo s={r.opp} size={24} /></span>
                 <span className="lt-game-sc"><b>{r.w ? 'W' : 'L'} {r.us}-{r.them}{r.ot ? (r.ot > 1 ? ` ${r.ot}OT` : ' OT') : ''}</b></span>
                 {b && <i className="lt-game-go" aria-hidden="true">›</i>}
               </button>
@@ -237,7 +237,7 @@ export function RoundDone({ F, owner }) {
             return (
               <button key={`${r.d}-${j}`} type="button" role="listitem" className={`lt-game nl-game is-${r.w ? 'w' : 'l'}`} style={fkVars(r.opp)} onClick={() => { if (b) { setBox(b); sfx('tap') } }} disabled={!b}>
                 <span className="lt-game-wk">{X.S ? `Game ${j + 1}` : 'Play-in'}</span>
-                <span className="lt-game-opp"><i>{r.home ? 'vs' : '@'}</i><KLogo s={r.opp} size={24} /><b>{TEAM[r.opp].short}</b></span>
+                <span className="lt-game-opp"><i>{r.home ? 'vs' : '@'}</i><KLogo s={r.opp} size={24} /></span>
                 <span className="lt-game-sc"><b>{r.w ? 'W' : 'L'} {r.us}-{r.them}{r.ot ? (r.ot > 1 ? ` ${r.ot}OT` : ' OT') : ''}</b></span>
                 {b && <i className="lt-game-go" aria-hidden="true">›</i>}
               </button>
@@ -472,7 +472,7 @@ function MarketDone({ F, act, owner }) {
         <section className="lt-sec">
           <h3 className="fh-h"><b>Around the league</b><span>The biggest deals</span></h3>
           <ol className="nbo-dev-list">
-            {big.map(d => <li key={d.p.i} style={fkVars(d.s)} {...tap(d.p.i)}><KLogo s={d.s} size={20} /><span><b>{d.p.n}</b><small>{`${TEAM[d.s].short} · ${d.p.p} · OVR ${d.p.o}`}</small></span><em>{`${money(d.$)} × ${d.y}`}</em></li>)}
+            {big.map(d => <li key={d.p.i} style={fkVars(d.s)} {...tap(d.p.i)}><KLogo s={d.s} size={20} /><span><b>{d.p.n}</b><small>{`${d.p.p} · OVR ${d.p.o}`}</small></span><em>{`${money(d.$)} × ${d.y}`}</em></li>)}
           </ol>
         </section>
       )}

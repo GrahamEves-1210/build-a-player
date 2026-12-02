@@ -491,7 +491,7 @@ function PastCareer({ r, S, onClose }) {
                 {a.seasons.map(s => (
                   <tr key={s.year} className={`cr-seasons-row${s.champion ? ' is-ring' : ''}`}>
                     <th scope="row">{S.isSoccer ? seasonOf(s.season) : s.season}</th>
-                    <td className="cr-seasons-team">{s.team && <img src={S.logo(s.team)} alt="" loading="lazy" />}{s.team}</td>
+                    <td className="cr-seasons-team">{s.team && <img src={S.logo(s.team)} alt={s.team} loading="lazy" />}</td>
                     <td>{s.age}</td>
                     <td>{s.ovr}{s.dbOvr ? `/${s.dbOvr}` : ''}</td>
                     <td>{S.isSoccer && s.draws != null ? `${s.wins}-${s.draws}-${s.losses}` : `${s.wins}-${s.losses}`}</td>
@@ -2063,7 +2063,7 @@ function SeasonTable({ c, t }) {
               <tr key={s.year} className={`cr-seasons-row${s.champion ? ' is-ring' : ''}${open === s.year ? ' is-open' : ''}`}
                 tabIndex={0} aria-expanded={open === s.year} onClick={() => flip(s.year)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(s.year) } }}>
                 <th scope="row"><IconArrow size={10} className="cr-seasons-chev" />{s.season}</th>
-                <td className="cr-seasons-team">{s.from && <img src={S.logo(s.from.team)} alt="" loading="lazy" />}<img src={S.logo(s.team)} alt="" loading="lazy" />{s.from ? `${s.from.team}/${s.team}` : s.team}</td>
+                <td className="cr-seasons-team">{s.from && <img src={S.logo(s.from.team)} alt={s.from.team} loading="lazy" />}<img src={S.logo(s.team)} alt={s.team} loading="lazy" /></td>
                 <td>{gamesIn(s)}</td>
                 <td>{s.wins}-{s.losses}</td>
                 {cols.map(k => <td key={k}>{(k === 'grade' || k === 'drops') && s.stats[k] == null ? '—' : fmt(s.stats[k])}</td>)}
@@ -2468,8 +2468,7 @@ function Playoffs({ c, setCareer, onBook }) {
             <div className="cr-po-board">
               {[[c.team, x.mySc, x.won], [x.opp, x.oppSc, !x.won]].map(([t, sc, up]) => (
                 <div key={t} className={`cr-po-side${up ? ' is-up' : ''}`} style={{ '--tc': S.teamOf(t)?.color ?? '#26302c' }}>
-                  <img src={logoFor(t)} alt="" />
-                  <small>{t}</small>
+                  <img src={logoFor(t)} alt={t} />
                   <b>{sc}</b>
                 </div>
               ))}
@@ -2494,7 +2493,7 @@ function Playoffs({ c, setCareer, onBook }) {
     <div className="cr-po">
       <div className="ag-card cr-po-card ag-pop">
         <span className="ag-eyebrow">PLAYOFFS · {rd.name.toUpperCase()}{rd.series ? ' · BEST OF 7' : ''}</span>
-        <div className="cr-po-match"><img src={logoFor(c.team)} alt="" /><b>{c.team}</b><i>vs</i><b>{rd.opp}</b><img src={logoFor(rd.opp)} alt="" /></div>
+        <div className="cr-po-match"><img src={logoFor(c.team)} alt={c.team} /><i>vs</i><img src={logoFor(rd.opp)} alt={rd.opp} /></div>
         <small>{rd.home === null ? 'Neutral site' : rd.home ? 'At home' : 'On the road'} · {pct(cardOdds(c, po, gamesMode(c) === 'simple' ? g => !!SIMPLE_GAMES[g] : null, noGames))}% to win the {word}</small>
         <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); if (noGames) { setCareer(playoffRound(c, null)); setStep('result') } else setStep('game') }}>PLAY THE {rd.series ? 'SERIES' : 'GAME'} <IconArrow size={16} /></button>
       </div>

@@ -195,8 +195,7 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
               {teams.map(x => (
                 <button key={x.t} className={`cr-team${x.edited ? ' is-mod' : ''}`} onClick={() => openTeam(x.t)}>
                   <TeamLogo dir={logoDir} code={teamCode(x.t)} />
-                  <span className="cr-team-code">{teamCode(x.t)}</span>
-                </button>
+                                  </button>
               ))}
             </div>
           )}
@@ -205,8 +204,7 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
               <IconCaret dir="left" size={12} />
               <span>ALL TEAMS</span>
               <TeamLogo dir={logoDir} code={teamCode(onTeam)} />
-              <b>{teamCode(onTeam)}</b>
-            </button>
+                          </button>
           )}
           {filtered.map(p => {
             const key = `${p.name}|${p.team}`

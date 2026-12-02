@@ -452,7 +452,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                 <b className="au-lot-trait">{kit.attrLabel(lot.trait)}</b>
                 {kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(' · ')}</span>}
                 <div className="au-lot-foot">
-                  <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt="" />{lot.team}</span>
+                  <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt={lot.team} /></span>
                   <div className={`au-grade${shown ? ' is-open' : ''}${lot.known ? ' is-known' : ''}`} aria-label={shown ? `Grade ${valToGrade(lot.val)}` : 'Grade hidden'}>
                     <div className="au-grade-in">
                       <span className="au-grade-back"><small>GRADE</small>?</span>
