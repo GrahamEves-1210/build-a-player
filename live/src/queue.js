@@ -6,7 +6,8 @@ export const code6 = () => Array.from(crypto.getRandomValues(new Uint8Array(6)),
 export const str = (v, n = 40) => (typeof v === 'string' ? v.slice(0, n) : '')
 export const send = (ws, msg) => { try { ws.send(JSON.stringify(msg)) } catch {} }
 export const parse = data => { try { const m = JSON.parse(data); return m && typeof m === 'object' ? m : null } catch { return null } }
-export const pub = h => ({ vid: str(h.vid), name: str(h.name, 24) || 'Guest', uid: str(h.uid, 64) || null, cos: h.cos && typeof h.cos === 'object' ? h.cos : null })
+// (streak: his win streak in the mode he's queued for, streak.js: an account's from the server, set at his hello)
+export const pub = h => ({ vid: str(h.vid), name: str(h.name, 24) || 'Guest', uid: str(h.uid, 64) || null, cos: h.cos && typeof h.cos === 'object' ? h.cos : null, streak: cleanStreak(h.streak) })
 // A seat's key: a secret only the device holding the seat knows (src/lib/blacktopServer.js
 // liveSocket sends it with every hello). Seat ids (vids) are shown to everyone, so without it
 // anyone could say hello as you, push you out of your seat and quit for you. A seat taken
@@ -16,6 +17,7 @@ export const keyOk = (keys, vid, k) => !keys?.[vid] || keys[vid] === k
 export const reject = (ws, why = 'seat') => { send(ws, { t: 'taken', why }); try { ws.close(1000, 'seat taken') } catch {} }
 import { whoIs } from './auth.js'
 import { competeMode } from '../../src/lib/competeCore.js'
+import { cleanStreak, seatStreak } from './streak.js'
 export const accept = (self, geo = null) => {
   const [client, server] = Object.values(new WebSocketPair())
   server.accept()
@@ -46,7 +48,8 @@ export function countPoster(env, key) {
   }
 }
 
-// cfg: { size, min, fillSecs, room: env binding name of the room class, kind: 'cp' / 'au' for the counts }
+// cfg: { size, min, fillSecs, room: env binding name of the room class, kind: 'cp' / 'au' for the counts,
+//        streak: 'auction' / 'blacktop', the win streak each seat shows (streak.js); none: no streak shown }
 export class BaseQueue {
   constructor(state, env, cfg) {
     this.env = env; this.cfg = cfg
@@ -86,7 +89,7 @@ export class BaseQueue {
     if (m.t === 'hello') {
       // the name and account come from the player's session, not from what the phone says
       const who = await whoIs(m.token, this.env)
-      const p = { ...pub(m), uid: who.uid, name: who.name, dev: str(m.dev, 64), key: key(m), ts: Date.now() }
+      const p = { ...pub(m), uid: who.uid, name: who.name, streak: await seatStreak(this.env, this.cfg.streak, who.uid, m.streak), dev: str(m.dev, 64), key: key(m), ts: Date.now() }
       if (!p.vid) return
       // a reconnect replaces the old connection, but only with the same key
       for (const [w, q] of this.conns) if (q.vid === p.vid && w !== ws && q.key && q.key !== p.key) return reject(ws)

@@ -15,6 +15,8 @@ const args = process.argv.slice(2)
 const arg = (k, d) => args.find(x => x.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d
 const SERVER = arg('server', 'ws://127.0.0.1:8823'), STUB = Number(arg('stub', 8824)), SIZE = arg('size', '1') === 'koth' ? 'koth' : Number(arg('size', 1)), QUIT = args.includes('--quit')
 const MAX_SECS = Number(arg('secs', 600))
+// --streak=N: each scripted player's win streak, as a guest's phone says it (live/src/streak.js: shown with his name)
+const STREAK = Number(arg('streak', 0)) || 0
 const log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(1)}s]`, ...a)
 const T0 = Date.now()
 
@@ -70,7 +72,7 @@ function player(n, pos, wantSlot, table = 1, sitter = false) {
   const P = { n, vid, uid: users[token].id, pos, table, done: null, seat: null, live: null, quit: false, lobbyAt: null }
   P.ready = new Promise(res => { P.end = res })
   const lobby = sock(SIZE === 1 ? '/lobby1' : SIZE === 'koth' ? '/lobbyk' : '/lobby2')
-  lobby.onopen = () => send(lobby, { t: 'hello', vid, dev: `dev-${vid}`, name: 'x', pos, cos: null, key, token, bl: 1 })
+  lobby.onopen = () => send(lobby, { t: 'hello', vid, dev: `dev-${vid}`, name: 'x', pos, cos: null, key, token, bl: 1, ...(STREAK ? { streak: STREAK } : {}) })
   let seated = false
   lobby.onmessage = e => {
     const m = JSON.parse(e.data)

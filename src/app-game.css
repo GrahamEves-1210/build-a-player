@@ -8151,6 +8151,9 @@ html.bap-reduce-motion :is(.au-dcard-in, .au-deck .au-card) { animation-duration
 .au-rec-n b { font-family: var(--ag-display); font-weight: 400; font-size: 30px; line-height: 1; color: var(--au-white); }
 .au-rec-n small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--au-muted); }
 .au-rec-form { margin-left: auto; align-self: center; font-family: var(--ag-body); font-size: 13px; color: var(--au-muted); }
+/* his win streak (owner 12-02): the flame and the run, warm, in the record's own type */
+.au-rec-streak b { display: inline-flex; align-items: center; gap: 3px; color: #ff9b3d; }
+.au-rec-streak b svg { flex: none; }
 .au-hub-sec { display: flex; align-items: center; gap: 12px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--au-white); }
 .au-hub-sec::after { content: ''; flex: 1; height: 1px; background: var(--au-line); }
 .au-prizes { display: grid; gap: 0; margin-top: -6px; }

@@ -28,6 +28,7 @@ import { SPORT } from './career'
 import { auctionCoreKit, AUCTION_FILL_SECS, AUCTION_POS, AUCTION_ANY, posOk } from './auctionCore'
 import { nflHeadshot } from '../utils/simulation'
 import { teamHint } from './teamHint'
+import { localStreak, setStreak, takeStreaks } from './winStreak'
 
 export * from './auctionCore'
 
@@ -83,6 +84,7 @@ export function useAuction({ enabled, user, sport }) {
   // an auction this device left mid-way (reload, the app killed): book the forfeit it was
   useEffect(() => {
     const e = takeEntered('auction'); if (!e) return
+    setStreak('auction', user?.id ?? null, 0)
     whenProgressReady(() => window.dispatchEvent(new CustomEvent('bap:compete', { detail: { sport: e.sport, pos: e.pos, place: e.of, of: e.of, ovr: 0, humans: e.of, forfeit: true, mode: 'auction' } })))
   }, [])
   const [phase, setPhase] = useState('idle')         // idle | busy | queue | auction | result
@@ -92,6 +94,7 @@ export function useAuction({ enabled, user, sport }) {
   const [present, setPresent] = useState([])
   const [st, setSt] = useState(null)                 // { n, stage, lot, t0, last, high, passed, sold, soldAt, L }
   const [ranked, setRanked] = useState([])
+  const [streaks, setStreaks] = useState(null)       // the auction's new win streaks, { vid: n }, once the server books them
   const [now, setNow] = useState(Date.now())
   const qRef = useRef(null), roomRef = useRef(null)
   const stRef = useRef(null); stRef.current = st
@@ -101,7 +104,7 @@ export function useAuction({ enabled, user, sport }) {
   const closeAll = () => { qRef.current?.close(); qRef.current = null; roomRef.current?.close(); roomRef.current = null }
   const leave = useCallback(() => {
     closeAll()
-    setPhase('idle'); setQueue([]); setStartsAt(null); setMatch(null); setSt(null); setPresent([]); setRanked([])
+    setPhase('idle'); setQueue([]); setStartsAt(null); setMatch(null); setSt(null); setPresent([]); setRanked([]); setStreaks(null)
     releaseLive()
   }, [])
   useEffect(() => { if (!enabled) leave() }, [enabled, leave])
@@ -110,6 +113,8 @@ export function useAuction({ enabled, user, sport }) {
   // the server's word on the room: its times arrive as "how long ago", set on this clock
   const onRoom = useCallback(msg => {
     if (msg.t === 'gone') { leave(); return }
+    // the win streaks the server just booked (live/src/streak.js): the results show them, and mine is kept
+    if ((msg.t === 'streaks' || msg.t === 'state') && msg.streaks && typeof msg.streaks === 'object') { setStreaks(msg.streaks); takeStreaks('auction', msg.streaks, me.vid, me.uid) }
     if (msg.t !== 'state' || !msg.m || !msg.st) return
     if (!posOk(msg.m)) return   // a room whose position isn't the one its seed draws: not taken
     const t = Date.now(), s = msg.st
@@ -117,10 +122,10 @@ export function useAuction({ enabled, user, sport }) {
     setPresent((msg.here ?? []).map(vid => ({ vid })))
     setSt({ ...s, t0: t - (s.el ?? 0), last: s.sinceLast != null ? t - s.sinceLast : 0, soldAt: s.sinceSold != null ? t - s.sinceSold : 0 })
     if (s.stage === 'done') { setRanked(msg.ranked ?? []); setPhase('result') }
-  }, [leave])
+  }, [leave, me.vid, me.uid])
   const enterRoom = useCallback((code, players) => {
     qRef.current?.close(); qRef.current = null
-    setMatch({ code, players, sport: activeRef.current, pos: null, types: null }); setPhase('auction'); booked.current = null
+    setMatch({ code, players, sport: activeRef.current, pos: null, types: null }); setPhase('auction'); booked.current = null; setStreaks(null)
     markEntered({ kind: 'auction', code, sport: activeRef.current, pos: AUCTION_ANY, of: players.length })
     roomRef.current = liveSocket(`/auction/room/${code}`, () => ({ t: 'hello', vid: me.vid }), onRoom, setLink)
   }, [kit, me.vid, onRoom])
@@ -132,7 +137,8 @@ export function useAuction({ enabled, user, sport }) {
     closeAll()
     setActive(which)
     setPhase('queue'); setMatch(null); setSt(null); setQueue([]); setStartsAt(null)
-    qRef.current = liveSocket(`/auction/q?sport=${which}&pos=${AUCTION_ANY}`, () => ({ t: 'hello', ...me }), msg => {
+    // (streak: a guest's own win streak, which only his phone keeps; an account's is the server's)
+    qRef.current = liveSocket(`/auction/q?sport=${which}&pos=${AUCTION_ANY}`, () => ({ t: 'hello', ...me, streak: localStreak('auction', me.uid) }), msg => {
       if (msg.t === 'queue') { setQueue(msg.list ?? []); setStartsAt(msg.startsIn == null ? null : Date.now() + msg.startsIn) }
       else if (msg.t === 'match' && msg.players?.some(p => p.vid === me.vid)) enterRoom(msg.code, msg.players)
     }, setLink)
@@ -182,8 +188,9 @@ export function useAuction({ enabled, user, sport }) {
     window.dispatchEvent(new CustomEvent('bap:compete', { detail: { sport: m.sport, pos: m.pos, place: m.players.length, of: m.players.length, ovr: 0, humans: m.players.length, forfeit: true, mode: 'auction' } }))
     booked.current = m.code
     clearEntered(m.code)
+    setStreak('auction', me.uid, 0)   // (a forfeit ends the streak: the server books the same)
     setTimeout(leave, 300)
-  }, [phase, leave])
+  }, [phase, leave, me.uid])
 
-  return { phase, queue, waited, link, match, st, now, present, ranked, me, kit, join, leave, retry, fillNow, bid, pass, forfeit }
+  return { phase, queue, waited, link, match, st, now, present, ranked, streaks, me, kit, join, leave, retry, fillNow, bid, pass, forfeit }
 }

@@ -8,6 +8,7 @@ import {
 } from './icons'
 import '../../app-shop.css'
 import { RUNNER, DUNKER } from './mascotPaths'
+import { STREAK_MIN } from '../../lib/winStreak'
 
 // Cosmetics, drawn: a username with its color, effect and nameplate, and the
 // avatar badge. `cos` is { avatar, nameColor, nameFx, plate } (item ids) — the
@@ -64,10 +65,26 @@ export function NameText({ name, color, fx, className = '' }) {
   return el
 }
 
+// A win streak online (lib/winStreak.js, owner 12-02): the flame and the number, after a name, from three in a row
+// (min: the auction menu shows his own from one). Still: no flicker, no loop
+export function StreakFlame({ n, min = STREAK_MIN, className = '' }) {
+  if (!(Number.isInteger(n) && n >= min)) return null
+  return (
+    <span className={`ntag-streak${n >= 10 ? ' is-big' : ''}${className ? ` ${className}` : ''}`} title={`${n} wins in a row`} aria-label={`${n} wins in a row`}>
+      <IconFlame size={13} /><b>{n}</b>
+    </span>
+  )
+}
+
 // A name with its look. plate: draw the nameplate behind it (cards, chat, lobby).
 // Another player's name with their account id opens their profile when tapped
 // (AppTabBar's PlayerSheet); link={false} where a tap already opens it.
-export function NameTag({ name, cos, uid = null, self = false, plate = true, className = '', link = true }) {
+// streak: his online win streak in the mode on screen (the flame from three: StreakFlame)
+export function NameTag({ streak = 0, ...props }) {
+  if (!(Number.isInteger(streak) && streak >= STREAK_MIN)) return <NameTagBare {...props} />
+  return <span className="ntag-st"><NameTagBare {...props} /><StreakFlame n={streak} /></span>
+}
+function NameTagBare({ name, cos, uid = null, self = false, plate = true, className = '', link = true }) {
   const c = useCosFor({ self, cos, uid })
   const me = useProgress().user?.id
   const pl = plate ? known(c.plate, 'plate') : null

@@ -16,7 +16,7 @@ import { VERSUS_BIG_TYPES } from '../../data/nba-bigs'
 import BlacktopCourt, { COURTS, useCourt, setCourtId } from './BlacktopCourt'
 import { owns } from '../../lib/progress'
 import { IconClose, IconArrow, IconChat, IconStar, IconSend, IconBasketball, IconVersus, IconEye, IconCheck } from './icons'
-import { NameTag, AvatarBadge, Entrance } from './NameTag'
+import { NameTag, AvatarBadge, Entrance, StreakFlame } from './NameTag'
 import OnlineRecord, { RatingLine, LinkPill, ModeStats, TierChip } from './OnlineRecord'
 import { useProgress } from '../../lib/progress'
 import { makeMimics, isTester } from '../../lib/mimic'
@@ -54,10 +54,17 @@ const fakeBuild = (p, created) => {
 }
 // A player's name with their look (plate: the full nameplate where there's room;
 // link: a tap opens their profile, where nothing else is going on: a spectator's final)
-const Who = ({ p, meVid, plate = false, short = false, link = false }) => (asBot(p)
+// (streak: his Blacktop win streak online, the flame from three: what he came in with, or once the game's booked the
+// new one, runOf)
+const Who = ({ p, meVid, plate = false, short = false, link = false, streak }) => (asBot(p)
   ? <>{short ? firstName(p.name) : p.name}</>
-  : <NameTag name={short ? firstName(p.name) : p.name} cos={p.cos} uid={link ? p.uid ?? null : null} self={(p.vid ?? p.id) === meVid} plate={plate} />
+  : <NameTag name={short ? firstName(p.name) : p.name} cos={p.cos} uid={link ? p.uid ?? null : null} self={(p.vid ?? p.id) === meVid} plate={plate} streak={streak ?? p.streak ?? 0} />
 )
+// a player's win streak (live/src/streak.js): the server's new one once the game's booked, else the one he came in with
+const runOf = (bt, p) => {
+  const vid = p.vid ?? p.id
+  return bt.streaks?.[vid] ?? bt.match?.players?.find(q => q.vid === vid)?.streak ?? p.streak ?? 0
+}
 // The winning team's star (MVP if they're on it, else their top scorer): whose
 // victory everyone else sees
 function starOf(game, team) {
@@ -316,7 +323,7 @@ function MatchFound({ bt, held, slots, koth, onLeave }) {
                   <div key={sl.id} className={`btl-seat is-taken${me ? ' is-me' : ''}${pos === 'big' ? ' is-big' : ''}`}>
                     <Av name={h.name} team={t} size={40} cos={h.cos} self={me} />
                     <span className="btl-seat-txt">
-                      <span className="btl-seat-name"><NameTag name={h.name || 'Guest'} cos={h.cos} uid={h.uid ?? null} self={me} /></span>
+                      <span className="btl-seat-name"><NameTag name={h.name || 'Guest'} cos={h.cos} uid={h.uid ?? null} self={me} streak={h.streak} /></span>
                       <span className="btl-seat-role">{pos === 'big' ? 'BIG' : 'GUARD'}</span>
                     </span>
                   </div>
@@ -447,7 +454,7 @@ export function BlacktopQueue({ bt, user, onBack }) {
                       {h ? <Av name={h.name} team={t} size={40} cos={h.cos} self={me} /> : <span className="btl-seat-plus">+</span>}
                       {h && <i className="btl-seat-in" aria-hidden="true" />}
                       <span className="btl-seat-txt">
-                        <span className="btl-seat-name">{h ? <NameTag name={h.name} cos={h.cos} uid={h.uid ?? null} self={me} /> : `JOIN AS ${role}`}</span>
+                        <span className="btl-seat-name">{h ? <NameTag name={h.name} cos={h.cos} uid={h.uid ?? null} self={me} streak={h.streak} /> : `JOIN AS ${role}`}</span>
                         <span className="btl-seat-role">{h ? role : pos === 'big' ? 'PF · C' : 'PG · SG · SF'}{me && <em>TAP TO LEAVE</em>}</span>
                       </span>
                     </button>
@@ -492,6 +499,8 @@ export function BlacktopHud({ bt, onOpenChat, unread, devOpen = false }) {
   const koth = bt.size === 'koth'
   const squads = koth ? [bt.match.players] : [0, 1].map(t => bt.match.players.filter(p => p.team === t))
   const ready = t => squads[t].filter(p => p.bot || bt.builds[p.vid]?.done).length
+  // a side's win streak coming in (its longest run: the flame from three, NameTag StreakFlame)
+  const sideRun = t => Math.max(0, ...squads[t].filter(p => !p.bot).map(p => p.streak ?? 0))
   const urgent = bt.clock <= 20
   return (
     <div className={`bt-hud has-leave${urgent ? ' is-urgent' : ''}${open ? ' is-open' : ''}`}>
@@ -499,9 +508,9 @@ export function BlacktopHud({ bt, onOpenChat, unread, devOpen = false }) {
         <span className="bt-hud-clock">{fmt(bt.clock)}</span>
         <span className="bt-hud-mini">
           {koth ? <span className="bt-t0"><b>KING OF THE HILL</b> {ready(0)}/3 READY</span> : <>
-          <span className="bt-t0"><b>{teamName(bt.match, 0).replace(/^TEAM /, '')}</b> {ready(0)}/{bt.size ?? 3}</span>
+          <span className="bt-t0"><b>{teamName(bt.match, 0).replace(/^TEAM /, '')}</b><StreakFlame n={sideRun(0)} /> {ready(0)}/{bt.size ?? 3}</span>
           <i>vs</i>
-          <span className="bt-t1"><b>{teamName(bt.match, 1).replace(/^TEAM /, '')}</b> {ready(1)}/{bt.size ?? 3}</span>
+          <span className="bt-t1"><b>{teamName(bt.match, 1).replace(/^TEAM /, '')}</b><StreakFlame n={sideRun(1)} /> {ready(1)}/{bt.size ?? 3}</span>
           </>}
         </span>
         <span className={`bt-hud-caret${open ? ' is-open' : ''}`}>▾</span>
@@ -659,7 +668,7 @@ const BuildsRow = memo(function BuildsRow({ p, me, hasLine, pts, run }) {
   return (
     <div className={`btg-builds-p${me ? ' is-me' : ''}`}>
       <span className="btg-builds-who">
-        <span className="btg-builds-id"><b>{asBot(p) ? p.name : <NameTag name={p.name} cos={p.cos} self={me} />}</b><small>{arch && <><em>{arch}</em> · </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small></span>
+        <span className="btg-builds-id"><b>{asBot(p) ? p.name : <NameTag name={p.name} cos={p.cos} self={me} streak={p.streak} />}</b><small>{arch && <><em>{arch}</em> · </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small></span>
         {hasLine && <span className={`btg-builds-n${run >= 2 ? ' is-hot' : ''}`}>{pts}<small>PTS</small></span>}
         <span className="btg-builds-n is-ovr">{ovr ?? '–'}<small>OVR</small></span>
       </span>
@@ -816,7 +825,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
                   <div key={p.id} className="btg-rv-p" style={{ '--i': i }}>
                     <Av name={p.name} bot={asBot(p)} team={t} size={40} cos={p.cos} self={p.id === bt.me.vid} />
                     <span className="btg-rv-txt">
-                      <b><Who p={p} meVid={bt.me.vid} plate />{captainOf(match, t)?.vid === p.id && <i>C</i>}</b>
+                      <b><Who p={p} meVid={bt.me.vid} plate streak={runOf(bt, p)} />{captainOf(match, t)?.vid === p.id && <i>C</i>}</b>
                       <small>{archOf(p) && <><em>{archOf(p)}</em> · </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small>
                     </span>
                     <span className="btg-rv-ovr">{liveOvr(p) ?? '–'}<small>OVR</small></span>
@@ -847,7 +856,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
           <Av name={p.name} bot={asBot(p)} team={p.team} size={52} cos={p.cos} self={p.vid === bt.me.vid} />
           <div className="btg-star-id">
             <span className="btg-star-lbl">{label}</span>
-            <span className="btg-star-name"><Who p={p} meVid={bt.me.vid} plate link={watch} /></span>
+            <span className="btg-star-name"><Who p={p} meVid={bt.me.vid} plate link={watch} streak={runOf(bt, p)} /></span>
             <span className="btg-star-sub">{names[p.team]} · {p.pos === 'big' ? 'BIG' : 'GUARD'}</span>
           </div>
           <div className="btg-stats">
@@ -895,7 +904,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
                 <div className="btg-box-head"><span>{names[t]}</span><span>PTS</span><span>FG</span><span>AST</span><span>REB</span><span>STL</span><span>BLK</span></div>
                 {game.teams[t].map(p => { const s = game.stats[p.id]; return (
                   <div key={p.id} className={`btg-box-row${p.id === bt.me.vid ? ' is-me' : ''}${p.id === game.mvp ? ' is-mvp' : ''}`}>
-                    <span className="btg-box-name"><span><Who p={p} meVid={bt.me.vid} link={watch} /></span>{p.id === game.mvp && <em>MVP</em>}</span>
+                    <span className="btg-box-name"><span><Who p={p} meVid={bt.me.vid} link={watch} streak={runOf(bt, p)} /></span>{p.id === game.mvp && <em>MVP</em>}</span>
                     <span><b>{s.pts}</b></span><span>{s.fgm}/{s.fga}</span><span>{s.ast}</span><span>{s.reb}</span><span>{s.stl}</span><span>{s.blk}</span>
                   </div>
                 ) })}

@@ -3,7 +3,8 @@ import { usePresence, fmtCount } from '../../lib/presence'
 import { useLiveCounts, searching } from '../../lib/liveCounts'
 import { XpIco } from './GainIcons'
 import { COMPETE_REWARDS, useProgress } from '../../lib/progress'
-import { IconClose, IconArrow } from './icons'
+import { IconClose, IconArrow, IconFlame } from './icons'
+import { useMyStreak } from '../../lib/winStreak'
 import { Form, TierChip } from './OnlineRecord'
 import { AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BUDGET, AUCTION_ANY, auctionKit, POS_INFO, posInfo } from '../../lib/auction'
 import { sfx } from '../../lib/juice'
@@ -29,14 +30,18 @@ export const GavelMark = ({ className = '' }) => (
 )
 
 // the auction record, one flat line: played, wins, average place, the last few places
+// (and his win streak, owner 12-02: the auction's own run of wins, the server's, shown from one)
 function AuctionRecord() {
-  const c = useProgress().stats?.compete ?? {}
+  const prog = useProgress()
+  const c = prog.stats?.compete ?? {}
+  const streak = useMyStreak('auction', prog.user?.id ?? null)
   const avg = c.played ? (c.placeSum / c.played).toFixed(1) : '–'
   return (
     <div className="au-rec">
       <span className="au-rec-n"><b>{c.played ?? 0}</b><small>PLAYED</small></span>
       <span className="au-rec-n"><b>{c.wins ?? 0}</b><small>WINS</small></span>
       <span className="au-rec-n"><b>{avg}</b><small>AVG PLACE</small></span>
+      {streak > 0 && <span className="au-rec-n au-rec-streak" title={`${streak} auction${streak === 1 ? '' : 's'} won in a row`}><b><IconFlame size={24} />{streak}</b><small>WIN STREAK</small></span>}
       <span className="au-rec-form"><Form items={c.recent ?? []} mode="compete" /></span>
     </div>
   )
@@ -63,7 +68,7 @@ function QueueBody({ au, sportName }) {
           <div key={i} role="listitem" className={`au-q-seat ent-host${p ? '' : ' is-open'}${p?.vid === mine ? ' is-me' : ''}`}>
             {p && <Entrance key={p.vid} cos={p.cos} />}
             {p ? <Pic p={p} me={mine} /> : <span className="au-q-av" aria-hidden="true" />}
-            <span className="au-q-name">{p ? <NameTag name={p.name} cos={p.cos} self={p.vid === mine} /> : 'OPEN SEAT'}</span>
+            <span className="au-q-name">{p ? <NameTag name={p.name} cos={p.cos} self={p.vid === mine} streak={p.streak} /> : 'OPEN SEAT'}</span>
             {p && <small>{p.vid === mine ? 'READY' : 'IN'}</small>}
           </div>
         ))}

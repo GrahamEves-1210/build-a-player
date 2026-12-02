@@ -283,7 +283,7 @@ function Online({ cfg, q, mine, pools, mode, name, stick }) {
 }
 
 // (exported: King of the Hill online plays in it too, KothOnline.jsx; onFinal hears the final as it comes)
-export function Game({ setup, name, onMenu, onRematch, link = null, again = null, onFinal = null }) {
+export function Game({ setup, name, onMenu, onRematch, link = null, again = null, onFinal = null, runs = null }) {
   const court = useCourt()
   const refs = useRef({})
   const set = k => el => { refs.current[k] = el }
@@ -417,6 +417,8 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
               <div className="btlv-final-score"><b className="btlv-t0">{final.score[0]}</b><i>-</i><b className="btlv-t1">{final.score[1]}</b></div>
             )}
             <p className="btlv-final-who">{winner} WINS</p>
+            {/* (online: the winner's win streak now, three or more in a row, live/src/streak.js) */}
+            {runs?.[final.winner] >= 3 && <p className="btlv-final-run"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 1.8c.4 3.1 2.4 4.6 4.1 6.6a8.2 8.2 0 0 1 2.1 5.5A6.9 6.9 0 0 1 12 21.2a6.9 6.9 0 0 1-6.8-7c0-2.4 1-4.3 2.6-6 .3 1.6 1 2.7 2.2 3.3-.2-3.6 1-6.9 2.6-9.7z"/></svg>{runs[final.winner]} STRAIGHT WINS</p>}
             <BtBox setup={setup} stats={final.stats} order={finOrder} />
             <div className="btlv-final-btns">
               <button className="btlv-play" disabled={!!again} onClick={() => { sfx('lock'); onRematch() }}>{again ? (again.need ? `WAITING · ${again.have} OF ${again.need}` : 'WAITING') : 'REMATCH'}</button>
