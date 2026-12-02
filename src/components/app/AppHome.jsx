@@ -74,11 +74,11 @@ const GREATS = {
   lb: [face('espn_964', '#241773'), face('espn_4433', '#ffb612'), face('espn_14938', '#0085ca')], // Ray Lewis, James Harrison (in the DL all-time pool as an edge), Kuechly
   ol: [face('espn_10448', '#311d00'), face('espn_13241', '#aa0000'), face('espn_16709', '#003594')],  // Joe Thomas, Trent Williams, Zack Martin
   k: [face('espn_9704', '#002244'), face('espn_1097', '#002c5f'), face('espn_10636', '#203731')],   // Gostkowski (not Tucker: the owner, 2026-11-12), Vinatieri (his ESPN photo is in Colts blue), Crosby
-  guard: [face('nba/893', '#ce1141'), face('nba/977', '#552583'), face('nba/77142', '#fdb927')],  // Jordan, Kobe, Magic
+  guard: [face('nba/893', '#ce1141'), face('nba/977', '#552583'), face('nba/947', '#006bb6')],  // Jordan, Kobe, Iverson (not Magic: too many Lakers, owner 12-02)
   big: [face('nba/406', '#552583'), face('nba/1495', '#8a8d8f'), face('nba/76003', '#00471b')],  // Shaq, Duncan, Kareem
 }
 const BUCKET_NOW = {
-  guard: [face('nba/4278073', '#007ac1'), face('nba/4594268', '#0c2340'), face('nba/3945274', '#552583')],  // Gilgeous-Alexander, Edwards, Doncic
+  guard: [face('nba/4278073', '#007ac1'), face('nba/4594268', '#0c2340'), face('nba/3975', '#1d428a')],  // Gilgeous-Alexander, Edwards, Curry (not Doncic: too many Lakers, owner 12-02)
   big: [face('nba/3112335', '#0e2240'), face('nba/5104157', '#8a8d8f'), face('nba/3032977', '#00471b')],    // Jokic, Wembanyama, Giannis
 }
 
