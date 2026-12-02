@@ -1,0 +1,11 @@
+/* THE ALL-STAR GAME'S BOX SCORE (AsgBox.jsx), in the box score sheet's look (app-game.css .bx-*) */
+.asg-t .bx-t-row { grid-template-columns: minmax(0, 1fr) 40px 40px 40px 40px; }
+.asg-t .bx-t-row > span:not(.bx-t-name):not(.bx-t-k) { text-align: right; }
+.asg-score { display: flex; align-items: flex-end; gap: 22px; padding: 14px 16px 4px; }
+.asg-score span { display: grid; gap: 2px; }
+.asg-score small { font-family: var(--ag-body); font-weight: 600; font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: var(--ag-muted); }
+.asg-score b { font-family: var(--ag-font); font-weight: 400; font-size: 40px; line-height: 1; color: var(--ag-muted); }
+.asg-score span.is-win b { color: var(--ag-text); }
+.asg-score em { margin-left: auto; font-style: normal; font-family: var(--ag-body); font-weight: 600; font-size: 13px; text-transform: uppercase; color: var(--ag-muted); }
+.asg-mvp { margin: 0; padding: 0 16px 8px; font-family: var(--ag-body); font-weight: 600; font-size: 14px; color: var(--ag-text); }
+.cr-asg-box { align-self: flex-start; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--ag-line); border-radius: var(--bap-r-1); background: transparent; color: var(--ag-text); font-family: var(--ag-body); font-weight: 600; font-size: 14px; cursor: pointer; }
