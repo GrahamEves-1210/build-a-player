@@ -261,7 +261,7 @@ button.fk-slab { cursor: pointer; }
 .fk-go-arrow { flex: none; }
 .fk-go.is-ghost { height: 48px; background: transparent; color: var(--fk-ag-hi); font-family: var(--fk-d); font-size: 17px; letter-spacing: .5px; box-shadow: inset 0 0 0 2px rgba(196,201,208,.38); }
 .fk-go.is-ghost small { color: var(--fk-mute); }
-@media (hover: hover) { .fk-go:not(.is-ghost):not(:disabled):hover { background: var(--fk-brushed); } .fk-go.is-ghost:not(:disabled):hover { background: rgba(255,255,255,.06); } }
+@media (hover: hover) and (pointer: fine) { .fk-go:not(.is-ghost):not(:disabled):hover { background: var(--fk-brushed); } .fk-go.is-ghost:not(:disabled):hover { background: rgba(255,255,255,.06); } }
 
 .fk-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .2px; line-height: 1.15; text-transform: uppercase; background: var(--fk-g4); color: #fff; white-space: nowrap; }
 .fk-tag--inj, .fk-tag--out, .fk-tag--l { background: var(--fk-l); color: #fff; }
@@ -356,7 +356,7 @@ html.bap-reduce-motion .fk-bump-a, html.bap-reduce-motion .fk-bump-b { transform
 .fk-back > button { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 14px 0 8px; border: 0; background: var(--fk-g3); color: #fff; font-family: var(--fk-b); font-weight: 700; font-size: 15px; cursor: pointer; }
 .fk-back > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-d); font-weight: 400; font-size: 20px; text-transform: uppercase; color: #fff; }
 .fk-back-r { flex: none; font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-mute); }
-@media (hover: hover) { .fk-back > button:hover { background: var(--fk-g4); } }
+@media (hover: hover) and (pointer: fine) { .fk-back > button:hover { background: var(--fk-g4); } }
 
 /* the screen's next step: the bottom of the screen, always in the same place */
 .fk-actbar { position: sticky; bottom: 0; z-index: 4; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 8px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--fk-ag-rule) left top / 100% 1px no-repeat, var(--fk-ink); box-shadow: 0 -14px 14px -6px var(--fk-ink); }
@@ -371,11 +371,11 @@ html.bap-reduce-motion .fk-bump-a, html.bap-reduce-motion .fk-bump-b { transform
 .fk-fold-h > span { font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-mute); }
 .fk-fold-h i { font-style: normal; font-size: 16px; color: var(--fk-mute); transition: transform .15s; }
 .fk-fold.is-open .fk-fold-h i { transform: rotate(180deg); }
-@media (hover: hover) { .fk-fold-h:hover { background: var(--fk-g2); } }
+@media (hover: hover) and (pointer: fine) { .fk-fold-h:hover { background: var(--fk-g2); } }
 
 /* the close button on a sheet: top right, 44 px, the same on every sheet */
 .fk-x { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: var(--fk-g3); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
-@media (hover: hover) { .fk-x:hover { background: var(--fk-g4); } }
+@media (hover: hover) and (pointer: fine) { .fk-x:hover { background: var(--fk-g4); } }
 html.bap-reduce-motion .fk-fold-h i { transition: none; }
 
 /* a logo that vanishes on its team's colour and on near-black (bits.jsx LOGO_CHIP): a white chip when small, a thin
@@ -573,5 +573,5 @@ html.bap-reduce-motion .fk-fold-h i { transition: none; }
 /* ── Design wave 2: the close keys are the system's square key (5px, level 2, a hairline), every screen of the mode ── */
 :is(.fk, .fk-root) :is(.fk-x, .fsu-x) { width: 44px; height: 44px; border-radius: var(--bap-r-1, 5px); background: var(--bap-s2, #141b19); box-shadow: inset 0 0 0 1px var(--bap-hair, rgba(255,255,255,.1)); color: #fff; }
 :is(.fk, .fk-root) :is(.fk-x, .fsu-x):active { transform: scale(.95); }
-@media (hover: hover) { :is(.fk, .fk-root) :is(.fk-x, .fsu-x):hover { background: var(--bap-s3, #182220); } }
+@media (hover: hover) and (pointer: fine) { :is(.fk, .fk-root) :is(.fk-x, .fsu-x):hover { background: var(--bap-s3, #182220); } }
 :is(.fk, .fk-root) .dr-x, :is(.fk, .fk-root) .dr-close { border-radius: var(--bap-r-1, 5px); }

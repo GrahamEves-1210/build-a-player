@@ -16,7 +16,7 @@ html:is(.is-app, .app-look) .sc-screen--baseball .sc-power-wrap > button { backg
 html:is(.is-app, .app-look) .sc-screen--baseball .sc-date-btn { border-color: rgba(200,16,46,.75) !important; }
 .sc-screen--baseball .sc-date-btn { border-color: rgba(200,16,46,.75); }
 .sc-screen--baseball .sc-lb-btn--open { background: rgba(200,16,46,.18) !important; border-color: rgba(200,16,46,.6) !important; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .sc-screen--baseball .sc-lb-btn:hover,
   .sc-screen--baseball .sc-date-btn:hover { background: rgba(200,16,46,.16); border-color: rgba(200,16,46,.6); }
 }
@@ -31,7 +31,7 @@ html:is(.is-app, .app-look) .sc-screen--baseball .sc-date-month { color: #e63950
 .sc-screen--baseball .sc-power-menu { background: #111724; border-color: rgba(243,238,227,.14); }
 .sc-screen--baseball .sc-date-item--active { background: rgba(200,16,46,.2); }
 .sc-screen--baseball .sc-date-item--inf .sc-date-item-label { color: #e63950; }
-@media (hover: hover) { .sc-screen--baseball .sc-date-item--inf:hover { background: rgba(200,16,46,.12); } }
+@media (hover: hover) and (pointer: fine) { .sc-screen--baseball .sc-date-item--inf:hover { background: rgba(200,16,46,.12); } }
 .sc-screen--baseball .sc-date-item-reset { color: rgba(243,238,227,.6); }
 .sc-screen--baseball .sc-lb-dropdown { background: rgba(13,18,28,.97); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(243,238,227,.16); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .sc-screen--baseball .sc-lb-row--top .sc-lb-name { color: #f3eee3; }
@@ -41,7 +41,7 @@ html:is(.is-app, .app-look) .sc-screen--baseball .sc-date-month { color: #e63950
 
 /* the power-ups: shuffle and scout */
 .sc-screen--baseball .sc-power-circle { border-color: rgba(200,16,46,.5); background: rgba(200,16,46,.1); box-shadow: none; color: #f3eee3; }
-@media (hover: hover) { .sc-screen--baseball .sc-power-circle:hover:not(:disabled) { border-color: rgba(200,16,46,.85); background: rgba(200,16,46,.2); box-shadow: none; } }
+@media (hover: hover) and (pointer: fine) { .sc-screen--baseball .sc-power-circle:hover:not(:disabled) { border-color: rgba(200,16,46,.85); background: rgba(200,16,46,.2); box-shadow: none; } }
 .sc-screen--baseball .sc-power-circle--active { border-color: #c8102e !important; background: rgba(200,16,46,.28) !important; box-shadow: none !important; color: #fbf7ee !important; }
 .sc-screen--baseball .sc-power-label { color: #f3eee3; }
 .sc-screen--baseball .sc-power-badge,

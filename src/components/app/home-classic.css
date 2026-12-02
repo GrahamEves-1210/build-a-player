@@ -381,24 +381,24 @@ html.ag-scrolling .ag-home.ag-home--classic.ag-home--classic :is(button, a, [rol
 .ag-home.ag-home--classic.ag-home--classic .bt-art-net { transform-box: fill-box; transform-origin: 50% 0; }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-blacktop .bt-art-shot-x,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:focus-visible .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:hover .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-blacktop .bt-art-shot-y,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:focus-visible .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:hover .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-blacktop .bt-art-net,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:focus-visible .bt-art-net { animation: bt-swish 2.4s ease-out infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:hover .bt-art-net { animation: bt-swish 2.4s ease-out infinite; }
 }
 .ag-home.ag-home--classic.ag-home--classic .ag-blacktop.is-live .bt-art-cone { opacity: 1; }
 .ag-home.ag-home--classic.ag-home--classic .ag-blacktop.is-live .bt-art-p circle { filter: drop-shadow(0 0 2.5px currentColor); }
 .ag-home.ag-home--classic.ag-home--classic .ag-blacktop.is-live .bt-art-p--0 { color: #e8f0f6; }
 .ag-home.ag-home--classic.ag-home--classic .ag-blacktop.is-live .bt-art-p--1 { color: #ff8a3d; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:hover .bt-art-cone { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -428,10 +428,10 @@ html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:focus-visi
 .ag-home.ag-home--classic.ag-home--classic .ag-bt-tags .bt-mode-tag { position: absolute; width: 44px; height: 44px; border-radius: 12px; font-size: 17px; }
 .ag-home.ag-home--classic.ag-home--classic .ag-bt-tags .bt-mode-tag:first-child { left: 0; top: 2px; transform: rotate(-7deg); }
 .ag-home.ag-home--classic.ag-home--classic .ag-bt-tags .bt-mode-tag:last-child { left: 38px; top: 12px; transform: rotate(6deg); z-index: 1; background: linear-gradient(135deg, #fed7aa, #f97316); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop--menu:hover .ag-bt-tags .bt-mode-tag:first-child { transform: rotate(-11deg) translate(-2px, -2px); }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop--menu:hover .ag-bt-tags .bt-mode-tag:last-child { transform: rotate(10deg) translate(2px, 2px); }
 }
 .ag-home.ag-home--classic.ag-home--classic .ag-bt-tags .bt-mode-tag { transition: transform .25s cubic-bezier(.2,1.4,.4,1); }
@@ -449,52 +449,52 @@ html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-blacktop:focus-visi
 .ag-home.ag-home--classic.ag-home--classic .ag-pool-star { transform-origin: center; }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-compete .ag-pool-bar,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:focus-visible .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:hover .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-compete .ag-pool-bar:nth-child(2),
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:focus-visible .ag-pool-bar:nth-child(2) { animation-delay: .12s; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:hover .ag-pool-bar:nth-child(2) { animation-delay: .12s; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-compete .ag-pool-bar:nth-child(3),
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:focus-visible .ag-pool-bar:nth-child(3) { animation-delay: .24s; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:hover .ag-pool-bar:nth-child(3) { animation-delay: .24s; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-compete .ag-pool-bar:nth-child(4),
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:focus-visible .ag-pool-bar:nth-child(4) { animation-delay: .36s; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:hover .ag-pool-bar:nth-child(4) { animation-delay: .36s; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-compete .ag-pool-bar:nth-child(5),
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:focus-visible .ag-pool-bar:nth-child(5) { animation-delay: .48s; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:hover .ag-pool-bar:nth-child(5) { animation-delay: .48s; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-compete .ag-pool-star,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:focus-visible .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-compete:hover .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; }
 }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-crmode .ag-cr-line,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-crmode:focus-visible .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-crmode:hover .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; }
 }
 .ag-home.ag-home--classic.ag-home--classic .ag-cr-peak { transform-box: fill-box; transform-origin: center; }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-crmode .ag-cr-peak,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-crmode:focus-visible .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-crmode:hover .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; }
 }
 .ag-home.ag-home--classic.ag-home--classic .ag-sq-fig { transition: transform .5s cubic-bezier(.2,.9,.25,1); transform-box: fill-box; transform-origin: 50% 100%; }
 html.is-app .ag-home.ag-home--classic.ag-home--classic .ag-squad .ag-sq-fig.is-lead,
 html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-squad:focus-visible .ag-sq-fig.is-lead { transform: translateY(-4px) scale(1.04); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-squad:hover .ag-sq-fig.is-lead { transform: translateY(-4px) scale(1.04); }
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-squad:hover .ag-sq-fig:not(.is-lead) { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -532,7 +532,7 @@ html.app-look .ag-home.ag-home--classic.ag-home--classic .ag-squad:focus-visible
 .ag-home.ag-home--classic.ag-home--classic .ag-getapp a:not(:disabled):active { transform: scale(.96); }
 .ag-home.ag-home--classic.ag-home--classic .agc-howto { display: inline-flex; align-items: center; gap: 7px; margin: 8px auto 0; padding: 5px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--ag-line-hi); background: rgba(255,255,255,.04); color: var(--ag-text-2); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; cursor: pointer; transition: background .15s, color .15s; }
 .ag-home.ag-home--classic.ag-home--classic .agc-howto span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ag-a1); color: #06110d; font-size: 12px; letter-spacing: 0; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ag-home.ag-home--classic.ag-home--classic .agc-howto:hover { background: rgba(255,255,255,.08); color: var(--ag-text); }
 }
 .ag-home.ag-home--classic.ag-home--classic .agc-howto:not(:disabled):active { transform: scale(.96); }

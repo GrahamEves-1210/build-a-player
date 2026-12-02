@@ -17,7 +17,7 @@
 .bbs-top-brand i { font-style: normal; color: var(--bb-red-txt); }
 .bbs-top-brand em { font-style: normal; color: var(--bb-muted); }
 .bbs-top-back { padding: 6px 10px 5px; border: 1px solid var(--bb-line-hi); border-radius: 4px; background: none; color: var(--bb-cream); font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 14px; letter-spacing: 1.6px; cursor: pointer; }
-@media (hover: hover) { .bbs-top-back:hover { border-color: var(--bb-cream); } }
+@media (hover: hover) and (pointer: fine) { .bbs-top-back:hover { border-color: var(--bb-cream); } }
 
 /* the scorebug */
 .bbs-hero { border-radius: 4px; overflow: hidden; background: var(--bb-panel); border-left: 6px solid var(--team-color, var(--bb-red)); }
@@ -64,7 +64,7 @@ html:not(.bap-reduce-motion) .bbs-stage.is-new { animation: bbs-drop .4s cubic-b
 .bbs-month-line { font-size: 13.5px; color: var(--bb-muted); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bbs-month-chev { width: 8px; height: 8px; border-right: 1.5px solid var(--bb-muted); border-bottom: 1.5px solid var(--bb-muted); transform: rotate(45deg) translateY(-2px); }
 .bbs-month.is-open .bbs-month-chev { transform: rotate(-135deg) translateY(-2px); }
-@media (hover: hover) { .bbs-month-head:hover b { color: var(--bb-on-red); } }
+@media (hover: hover) and (pointer: fine) { .bbs-month-head:hover b { color: var(--bb-on-red); } }
 
 /* a game log */
 .bbs-log { list-style: none; margin: 0 0 8px; padding: 0; }
@@ -171,7 +171,7 @@ li.bbs-field-note { display: block; padding: 8px 4px 0; border: 0; font-size: 13
 .bbs-next:active { transform: scale(.98); }
 .bbs-next b { font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 23px; line-height: 1; letter-spacing: .6px; }
 .bbs-next small { font-size: 13px; font-weight: 600; color: var(--bb-red); }
-@media (hover: hover) { .bbs-next:hover { background: #fbf7ee; } }
+@media (hover: hover) and (pointer: fine) { .bbs-next:hover { background: #fbf7ee; } }
 
 /* the final report */
 .bbs-final { display: grid; gap: 12px; }
@@ -185,7 +185,7 @@ li.bbs-field-note { display: block; padding: 8px 4px 0; border: 0; font-size: 13
 .bbs-btn { width: 100%; min-height: 48px; border: 1px solid var(--bb-line-hi); border-radius: 6px; background: none; color: var(--bb-cream); font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 18px; letter-spacing: 1.8px; cursor: pointer; }
 /* (the new build: cream like PLAY and the NEXT buttons. Share Season above it is the one red bar) */
 .bbs-btn.is-main { border: 0; background: var(--bb-cream); color: var(--bb-ink); }
-@media (hover: hover) { .bbs-btn:hover { border-color: var(--bb-cream); } .bbs-btn.is-main:hover { background: #fbf7ee; } }
+@media (hover: hover) and (pointer: fine) { .bbs-btn:hover { border-color: var(--bb-cream); } .bbs-btn.is-main:hover { background: #fbf7ee; } }
 
 /* logos: on a cream plate where a dark logo would vanish on the navy */
 .bbs-logo { flex: none; object-fit: contain; }
@@ -239,7 +239,7 @@ html.app-look:not(.is-app) .bbs-page { padding-bottom: calc(24px + var(--app-bot
 .bbs-screen { padding-top: 14px; }
 .bbs-screen .bbs-body { padding-top: 6px; }
 .bbs-page .simp-cta, .bbs-page .tipoff-spin-btn { background: var(--bb-red); color: var(--bb-on-red); border: 0; border-radius: 4px; box-shadow: none; filter: none; font-family: var(--ag-font, 'Bebas Neue', sans-serif); letter-spacing: 2px; }
-@media (hover: hover) { .bbs-page .simp-cta:hover, .bbs-page .tipoff-spin-btn:hover:not(:disabled) { background: var(--bb-red-hi); box-shadow: none; filter: none; } }
+@media (hover: hover) and (pointer: fine) { .bbs-page .simp-cta:hover, .bbs-page .tipoff-spin-btn:hover:not(:disabled) { background: var(--bb-red-hi); box-shadow: none; filter: none; } }
 .bbs-page .simp-ovr-num { color: var(--bb-cream); text-shadow: none; }
 .bbs-page .simp-ovr-lbl { color: var(--bb-muted); }
 .bbs-page .simp-archetype { color: var(--bb-cream); }
@@ -274,7 +274,7 @@ html.app-look:not(.is-app) .bbs-page { padding-bottom: calc(24px + var(--app-bot
 .bbs-page .plf-seg { border-radius: 4px; border-color: var(--bb-line-hi); }
 .bbs-page .plf-seg-btn--active, .bbs-page .plf-seg-btn.plf-seg-btn--pause { background: var(--bb-cream); color: var(--bb-ink); }
 .bbs-page .plf-seg-btn-skip { background: var(--bb-red); color: var(--bb-on-red); }
-@media (hover: hover) { .bbs-page .plf-seg-btn--active:hover { background: #fff; } .bbs-page .plf-seg-btn-skip:hover { background: var(--bb-red-hi); } }
+@media (hover: hover) and (pointer: fine) { .bbs-page .plf-seg-btn--active:hover { background: #fff; } .bbs-page .plf-seg-btn-skip:hover { background: var(--bb-red-hi); } }
 .bbs-page .po-log-toggle-btn { border-radius: 4px; border-color: var(--bb-line-hi); color: var(--bb-cream); }
 .bbs-bye { margin: 4px 0 12px; }
 .bbs-trophy-art { display: block; width: 120px; height: 150px; margin: 0 auto 4px; }

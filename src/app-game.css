@@ -13,6 +13,12 @@
 
 /* the press curve every button shares: quick, and it lets go with a little spring */
 :root { --press: .32s cubic-bezier(.3, 1.5, .5, 1); }
+/* (a finger: the press goes down and comes back up at once, no spring, so a tap never leaves a key held down on a
+   phone while the next screen draws; no double-tap zoom wait either; owner 12-02 "the click animation stays there") */
+@media (hover: none), (pointer: coarse) {
+  :root:root { --press: .08s ease-out; --bap-press: .08s ease-out; }
+  html.app-look :is(button, a, [role="button"], label) { touch-action: manipulation; }
+}
 
 @font-face { font-family: 'BAP Anton'; src: url('/fonts/anton.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'BAP Bebas'; src: url('/fonts/bebas-neue.woff2') format('woff2'); font-display: swap; }
@@ -115,7 +121,7 @@ html.is-app .splash-features { display: none !important; }
   cursor: pointer;
 }
 .ag-btn:not(:disabled):active { transform: scale(.97); filter: brightness(.94); }
-@media (hover: hover) { .ag-btn:not(:disabled):hover { filter: brightness(1.06); } }
+@media (hover: hover) and (pointer: fine) { .ag-btn:not(:disabled):hover { filter: brightness(1.06); } }
 .ag-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .ag-btn:disabled { filter: none; color: var(--bap-text-3); background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px var(--bap-rule); }
 .ag-btn--gold { --ag-btn-on: var(--bap-on-gold); --ag-btn-bg: var(--bap-gold); }
@@ -125,7 +131,7 @@ html.is-app .splash-features { display: none !important; }
   border: 1px solid rgba(255,255,255,.16);
   box-shadow: none;
 }
-@media (hover: hover) { .ag-btn--ghost:not(:disabled):hover { filter: none; background: var(--bap-fill-hi); } }
+@media (hover: hover) and (pointer: fine) { .ag-btn--ghost:not(:disabled):hover { filter: none; background: var(--bap-fill-hi); } }
 
 /* Panel (was glass): the system's flat level-1 surface */
 .ag-glass {
@@ -367,7 +373,7 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
   background: none;
   color: var(--bap-text-3); font-family: var(--bap-label); font-size: 15px; letter-spacing: 1.8px; text-transform: uppercase; cursor: pointer;
 }
-@media (hover: hover) { .ag-menu-links button:hover { color: var(--bap-text-1); } }
+@media (hover: hover) and (pointer: fine) { .ag-menu-links button:hover { color: var(--bap-text-1); } }
 
 /* How to play: numbered lines (the Auction's how-it-works), not a stack of cards */
 .ag-steps { display: flex; flex-direction: column; gap: 0; }
@@ -1241,7 +1247,7 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 .ag-seg button.is-on { color: var(--bap-on-accent); border-left-color: transparent; }
 .ag-seg button.is-on + button { border-left-color: transparent; }
 .ag-seg button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-@media (hover: hover) { .ag-seg button:not(.is-on):hover { color: var(--bap-accent-ink); } }
+@media (hover: hover) and (pointer: fine) { .ag-seg button:not(.is-on):hover { color: var(--bap-accent-ink); } }
 /* the lit block: one element that slides from tab to tab (motion layoutId) */
 .ag-seg-pill { position: absolute; inset: 0; z-index: -1; border-radius: 0; background: var(--bap-accent); box-shadow: none; }
 .ag-filter { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -3229,7 +3235,7 @@ html.app-look:not(.is-app) .ag-menu-grab { margin: 4px auto -8px; }   /* the web
 
 /* Website top bar: the app's settings-and-more button in place of the old grid */
 html.app-look .navbar .nav-more-btn { width: 40px; height: 40px; border-radius: 12px; color: var(--ag-text); cursor: pointer; transition: transform .12s ease, border-color .15s, background .15s; }
-@media (hover: hover) { html.app-look .navbar .nav-more-btn:hover { border-color: var(--ag-line-hi); background: color-mix(in srgb, var(--ag-a1) 10%, var(--ag-panel)); } }
+@media (hover: hover) and (pointer: fine) { html.app-look .navbar .nav-more-btn:hover { border-color: var(--ag-line-hi); background: color-mix(in srgb, var(--ag-a1) 10%, var(--ag-panel)); } }
 
 /* ═══ Intro steps + past seasons (Career, Squad Builder) ════════════════════ */
 /* how it works: one numbered list, rows split by hairlines, the number in Anton (the Auction's; design wave 2) */
@@ -3568,7 +3574,7 @@ button.sq-po-row:focus-visible { outline: 2px solid var(--ag-a1); outline-offset
   font-family: var(--ag-body); font-size: 15px; font-weight: 700; color: var(--ag-muted); transition: background-color .15s, color .15s; }
 .bx-seg button img { width: 24px; height: 24px; object-fit: contain; }
 .bx-seg button.is-on { background: var(--ag-text); color: #0b0d10; }
-@media (hover: hover) { .bx-seg button:not(.is-on):hover { color: var(--ag-text); background: rgba(255,255,255,.06); } }
+@media (hover: hover) and (pointer: fine) { .bx-seg button:not(.is-on):hover { color: var(--ag-text); background: rgba(255,255,255,.06); } }
 .bx-team1 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--ag-body); font-size: 15px; font-weight: 700; color: var(--ag-text); }
 .bx-team1 img { width: 24px; height: 24px; object-fit: contain; }
 .bx-key { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); }
@@ -3588,7 +3594,7 @@ button.sq-po-row:focus-visible { outline: 2px solid var(--ag-a1); outline-offset
 .bx-t-row.is-mine { box-shadow: inset 3px 0 0 var(--ag-a1); background: color-mix(in srgb, var(--ag-a1) 10%, transparent); }
 .bx-t-row.is-mine .bx-t-name b { color: var(--ag-a1); font-weight: 700; }
 .bx-t-more { min-height: 44px; border: 0; border-top: 1px solid var(--ag-line); background: transparent; cursor: pointer; font-family: var(--ag-body); font-size: 14px; font-weight: 700; color: var(--ag-text); }
-@media (hover: hover) { .bx-t-more:hover { background: rgba(255,255,255,.05); } }
+@media (hover: hover) and (pointer: fine) { .bx-t-more:hover { background: rgba(255,255,255,.05); } }
 /* (kicking: three columns) */
 .bx-t:has(.bx-t-head span:nth-child(4):last-child) .bx-t-row { grid-template-columns: minmax(0, 1fr) 48px 48px 48px; }
 /* basketball: eight columns, the table scrolls sideways on a phone with the names held */
@@ -3607,7 +3613,7 @@ button.sq-po-row:focus-visible { outline: 2px solid var(--ag-a1); outline-offset
 /* Blacktop 1v1 lobby head (the old Head-to-Head lobby) */
 .vl1-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .vl1-back { align-self: flex-start; height: 32px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--ag-line-hi); background: var(--ag-panel); color: var(--ag-text); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; cursor: pointer; }
-@media (hover: hover) { .vl1-back:hover { background: color-mix(in srgb, var(--ag-a1) 10%, var(--ag-panel)); } }
+@media (hover: hover) and (pointer: fine) { .vl1-back:hover { background: color-mix(in srgb, var(--ag-a1) 10%, var(--ag-panel)); } }
 html:is(.is-app, .app-look) .vl1-title { font-family: var(--ag-display) !important; font-weight: 400 !important; letter-spacing: 1px; }
 html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 
@@ -4121,11 +4127,11 @@ html.app-look:not(.is-app) .ag-dock { backdrop-filter: none; -webkit-backdrop-fi
    and fades in there, so it never jumps */
 .bt-art-net { transform-box: fill-box; transform-origin: 50% 0; }
 html.is-app .ag-blacktop .bt-art-shot-x, html.app-look .ag-blacktop:focus-visible .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; }
-@media (hover: hover) { html.app-look .ag-blacktop:hover .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; } }
 html.is-app .ag-blacktop .bt-art-shot-y, html.app-look .ag-blacktop:focus-visible .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; }
-@media (hover: hover) { html.app-look .ag-blacktop:hover .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; } }
 html.is-app .ag-blacktop .bt-art-net, html.app-look .ag-blacktop:focus-visible .bt-art-net { animation: bt-swish 2.4s ease-out infinite; }
-@media (hover: hover) { html.app-look .ag-blacktop:hover .bt-art-net { animation: bt-swish 2.4s ease-out infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-net { animation: bt-swish 2.4s ease-out infinite; } }
 @keyframes bt-shot-x { 0% { transform: translateX(0); } 58% { transform: translateX(25px); } 72% { transform: translateX(25px); } 73%, 100% { transform: translateX(0); } }
 @keyframes bt-shot-y {
   0% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.25,.6,.45,1); }
@@ -4142,7 +4148,7 @@ html.is-app .ag-blacktop .bt-art-net, html.app-look .ag-blacktop:focus-visible .
 .ag-blacktop.is-live .bt-art-p circle { filter: drop-shadow(0 0 2.5px currentColor); }
 .ag-blacktop.is-live .bt-art-p--0 { color: #e8f0f6; }
 .ag-blacktop.is-live .bt-art-p--1 { color: #ff8a3d; }
-@media (hover: hover) { html.app-look .ag-blacktop:hover .bt-art-cone { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-cone { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ag-blacktop .bt-art-shot-x, .ag-blacktop .bt-art-shot-y, .ag-blacktop .bt-art-net { animation: none !important; } }
 @media (max-width: 560px) { .ag-blacktop .ag-card-sub { max-width: 60%; } }
 
@@ -4273,7 +4279,7 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .ag-bt-tags .bt-mode-tag { position: absolute; width: 44px; height: 44px; border-radius: 12px; font-size: 17px; }
 .ag-bt-tags .bt-mode-tag:first-child { left: 0; top: 2px; transform: rotate(-7deg); }
 .ag-bt-tags .bt-mode-tag:last-child { left: 38px; top: 12px; transform: rotate(6deg); z-index: 1; background: linear-gradient(135deg, #fed7aa, #f97316); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html.app-look .ag-blacktop--menu:hover .ag-bt-tags .bt-mode-tag:first-child { transform: rotate(-11deg) translate(-2px, -2px); }
   html.app-look .ag-blacktop--menu:hover .ag-bt-tags .bt-mode-tag:last-child { transform: rotate(10deg) translate(2px, 2px); }
 }
@@ -4393,7 +4399,7 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .cr-slot-ovr b { font-family: var(--ag-display); font-weight: 400; font-size: 28px; }
 .cr-slot-ovr small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; color: var(--ag-muted); }
 .cr-slot-x { flex: none; padding: 0 12px; border: 0; border-left: 1px solid var(--ag-line); background: rgba(255,255,255,.02); color: var(--ag-muted); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; cursor: pointer; }
-@media (hover: hover) { .cr-slot-x:hover { color: #fca5a5; } }
+@media (hover: hover) and (pointer: fine) { .cr-slot-x:hover { color: #fca5a5; } }
 .cr-slot--empty { justify-content: center; align-items: center; gap: 8px; padding: 16px; border-style: dashed; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.5px; cursor: pointer; }
 .cr-slot--empty span { font-size: 22px; line-height: 1; color: #f5dc8a; }
 .cr-slot--empty small { font-size: 13px; color: var(--ag-muted); letter-spacing: 1.5px; }
@@ -4418,7 +4424,7 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .ag-btn.cr-del { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.5); color: #fca5a5; }
 .cr-delete { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 8px; }
 .cr-delete-btn { align-self: center; padding: 8px 14px; border: 0; background: none; color: var(--ag-muted); font-family: var(--ag-body); font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
-@media (hover: hover) { .cr-delete-btn:hover { color: #fca5a5; } }
+@media (hover: hover) and (pointer: fine) { .cr-delete-btn:hover { color: #fca5a5; } }
 /* Interviews: that team's interest, up or down, for a moment */
 .cr-flash { position: fixed; left: 50%; top: 38%; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 22px; border-radius: var(--bap-r-1); background: rgba(6,14,11,.86); border: 1px solid currentColor; pointer-events: none; transform: translate(-50%, -50%); animation: cr-flash 1.3s ease forwards; }
 .cr-flash.is-up { color: #22c55e; } .cr-flash.is-down { color: #f97316; }
@@ -4432,29 +4438,29 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .ag-pool-bar, .ag-pool-star { transform-box: fill-box; transform-origin: 50% 100%; }
 .ag-pool-star { transform-origin: center; }
 html.is-app .ag-compete .ag-pool-bar, html.app-look .ag-compete:focus-visible .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; }
-@media (hover: hover) { html.app-look .ag-compete:hover .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; } }
 html.is-app .ag-compete .ag-pool-bar:nth-child(2), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(2) { animation-delay: .12s; }
-@media (hover: hover) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(2) { animation-delay: .12s; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(2) { animation-delay: .12s; } }
 html.is-app .ag-compete .ag-pool-bar:nth-child(3), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(3) { animation-delay: .24s; }
-@media (hover: hover) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(3) { animation-delay: .24s; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(3) { animation-delay: .24s; } }
 html.is-app .ag-compete .ag-pool-bar:nth-child(4), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(4) { animation-delay: .36s; }
-@media (hover: hover) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(4) { animation-delay: .36s; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(4) { animation-delay: .36s; } }
 html.is-app .ag-compete .ag-pool-bar:nth-child(5), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(5) { animation-delay: .48s; }
-@media (hover: hover) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(5) { animation-delay: .48s; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(5) { animation-delay: .48s; } }
 html.is-app .ag-compete .ag-pool-star, html.app-look .ag-compete:focus-visible .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; }
-@media (hover: hover) { html.app-look .ag-compete:hover .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; } }
 @keyframes ag-bar-bob { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(1.12); } }
 @keyframes ag-star-tw { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(14deg); } }
 html.is-app .ag-crmode .ag-cr-line, html.app-look .ag-crmode:focus-visible .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; }
-@media (hover: hover) { html.app-look .ag-crmode:hover .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-crmode:hover .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; } }
 .ag-cr-peak { transform-box: fill-box; transform-origin: center; }
 html.is-app .ag-crmode .ag-cr-peak, html.app-look .ag-crmode:focus-visible .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; }
-@media (hover: hover) { html.app-look .ag-crmode:hover .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-crmode:hover .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; } }
 @keyframes ag-cr-draw { 0% { stroke-dashoffset: 100; } 60%, 100% { stroke-dashoffset: 0; } }
 @keyframes ag-cr-peak { 0%, 55% { transform: scale(.4); opacity: .3; } 70% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 .ag-sq-fig { transition: transform .5s cubic-bezier(.2,.9,.25,1); transform-box: fill-box; transform-origin: 50% 100%; }
 html.is-app .ag-squad .ag-sq-fig.is-lead, html.app-look .ag-squad:focus-visible .ag-sq-fig.is-lead { transform: translateY(-4px) scale(1.04); }
-@media (hover: hover) { html.app-look .ag-squad:hover .ag-sq-fig.is-lead { transform: translateY(-4px) scale(1.04); } html.app-look .ag-squad:hover .ag-sq-fig:not(.is-lead) { transform: translateY(-2px); } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-squad:hover .ag-sq-fig.is-lead { transform: translateY(-4px) scale(1.04); } html.app-look .ag-squad:hover .ag-sq-fig:not(.is-lead) { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .ag-pool-bar, .ag-pool-star, .ag-cr-line, .ag-cr-peak { animation: none !important; } .ag-sq-fig { transition: none; transform: none !important; } }
 
 /* ═══ Website and Android performance: big moments without the frame drops ═══
@@ -4506,7 +4512,7 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .cr-trade-opt { display: grid; gap: 4px; width: 100%; padding: 13px 16px; border: 1px solid var(--ag-line, rgba(255,255,255,.16)); border-radius: var(--bap-r-1); background: rgba(255,255,255,.04); color: #fff; text-align: left; font: inherit; cursor: pointer; }
 .cr-trade-opt b { font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-weight: 400; font-size: 21px; letter-spacing: .4px; line-height: 1; }
 .cr-trade-opt small { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.72); }
-.cr-trade-opt:hover { border-color: rgba(255,255,255,.4); }
+@media (hover: hover) and (pointer: fine) { .cr-trade-opt:hover { border-color: rgba(255,255,255,.4); } }
 .cr-trade-opt:active { transform: translateY(1px); }
 
 /* Contract talks: what an ask may cost */
@@ -4837,7 +4843,7 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
    tutorial doesn't open by itself there) */
 .ag-howto { display: inline-flex; align-items: center; gap: 7px; margin: 8px auto 0; padding: 5px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--ag-line-hi); background: rgba(255,255,255,.04); color: var(--ag-text-2); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; cursor: pointer; transition: background .15s, color .15s; }
 .ag-howto span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ag-a1); color: #06110d; font-size: 12px; letter-spacing: 0; }
-@media (hover: hover) { .ag-howto:hover { background: rgba(255,255,255,.08); color: var(--ag-text); } }
+@media (hover: hover) and (pointer: fine) { .ag-howto:hover { background: rgba(255,255,255,.08); color: var(--ag-text); } }
 .ag-howto:not(:disabled):active { transform: scale(.96); }
 /* the "Sign in to save your stats" bubble: gone on the new look (it came back
    every visit and sat on SPIN; Sign in is on Home's player card and the menu) */
@@ -4922,7 +4928,7 @@ html.app-look:not(.is-app):not(.ag-page) .game-layout.ag-drop .drop-sheet { max-
 .ag-fan-dot { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, rgba(30,38,34,.98), rgba(12,16,14,.98)); border: 1.5px solid var(--ag-line-hi); color: var(--ag-a1); box-shadow: 0 8px 18px rgba(0,0,0,.5); transition: transform .14s ease, background .14s ease, color .14s ease; }
 .ag-fan-lbl { font-family: var(--ag-font); font-size: 11.5px; letter-spacing: 1.2px; text-shadow: 0 1px 6px rgba(0,0,0,.9); white-space: nowrap; }
 .ag-fan-item.is-hot .ag-fan-dot { transform: scale(1.12); background: var(--ag-grad); color: var(--ag-on); border-color: transparent; }
-@media (hover: hover) { .ag-fan-item:hover .ag-fan-dot { transform: scale(1.12); background: var(--ag-grad); color: var(--ag-on); border-color: transparent; } }
+@media (hover: hover) and (pointer: fine) { .ag-fan-item:hover .ag-fan-dot { transform: scale(1.12); background: var(--ag-grad); color: var(--ag-on); border-color: transparent; } }
 .ag-fan-item.is-sport .ag-fan-dot { color: #fb923c; border-color: rgba(251,146,60,.5); }
 .ag-dock--bucket .ag-fan-item.is-sport .ag-fan-dot, html.is-bucket .ag-fan-item.is-sport .ag-fan-dot { color: #86ECBA; border-color: rgba(134,236,186,.5); }
 @media (prefers-reduced-motion: reduce) { .ag-fan-item, .ag-fan-back { animation: none; } .ag-play-glyph { transition: none; } }
@@ -4985,7 +4991,7 @@ html.ag-fan-open .ag-dock { z-index: 1170; }
 @media (min-width: 769px) {
   .rc-comp-switch { display: flex; gap: 4px; margin: 12px 13px 2px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); flex-shrink: 0; }
   .rc-comp-switch button { flex: 1; height: 32px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.62); font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 15px; letter-spacing: 1.6px; cursor: pointer; transition: background .15s, color .15s; }
-  @media (hover: hover) { .rc-comp-switch button:hover:not(.is-on) { color: #fff; background: rgba(255,255,255,.06); } }
+  @media (hover: hover) and (pointer: fine) { .rc-comp-switch button:hover:not(.is-on) { color: #fff; background: rgba(255,255,255,.06); } }
   .rc-comp-switch button.is-on { color: #04130c; background: linear-gradient(135deg, var(--btn-start, #86ECBA), var(--btn-end, #2FCB7E)); }
   [data-sport="bucket"] .rc-comp-switch button.is-on { color: #1a0a02; background: linear-gradient(135deg, #ff9a52, #ea6a1c); }
   .rc-comp-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -5171,7 +5177,7 @@ html.is-app .ag-home > .bap-disclaimer { margin-bottom: calc(var(--app-bottom, 9
 .cr-hot small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--ag-muted); }
 button.cr-hot--go { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--press), background-color .15s; }
 button.cr-hot--go:active { transform: scale(.96); }
-@media (hover: hover) { button.cr-hot--go:hover { background: rgba(255,120,40,.18); } }
+@media (hover: hover) and (pointer: fine) { button.cr-hot--go:hover { background: rgba(255,120,40,.18); } }
 .sm-option.cr-boost-opt { border-color: rgba(110,231,183,.45) !important; }
 .sm-option.cr-boost-opt b { color: #6ee7b7; }
 
@@ -5316,7 +5322,7 @@ html:is(.is-app, .app-look) .reels-wrap.rs-holo .reel-outer { border-width: 2px 
 .ss-seg-shape--story { width: 10px; height: 16px; }
 .ss-seg-shape--square { width: 14px; height: 14px; }
 .ss-close:not(:disabled):active, .ss-seg button:not(:disabled):active { transform: scale(.96); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ss-close:hover { border-color: var(--ag-a1); }
   .ss-seg button:not(.is-on):hover { color: var(--ag-text); background: rgba(255,255,255,.05); }
 }
@@ -5429,7 +5435,7 @@ html.bap-reduce-motion :is(.ss-overlay, .ss-sheet, .ss-img, .ss-skel) { animatio
 /* dock: an unlit tab's icon is solid colour faded as one layer, so its lines never double up where they meet */
 .ag-tab:not(.ag-tab--on) .ag-tab-icon { color: rgb(216, 243, 220); opacity: .42; }
 html.is-bucket .ag-tab:not(.ag-tab--on) .ag-tab-icon { color: rgb(255, 237, 213); }
-@media (hover: hover) { html.app-look .ag-tab:not(.ag-tab--on):hover .ag-tab-icon { opacity: .9; } }
+@media (hover: hover) and (pointer: fine) { html.app-look .ag-tab:not(.ag-tab--on):hover .ag-tab-icon { opacity: .9; } }
 
 /* ═══ Animated cut-outs (public/fx) ═══════════════════════════════════════════ */
 /* Trait Auction SOLD: the gavel winds back, comes down on the block (0.44s), bounces, lifts
@@ -5625,7 +5631,7 @@ html.ag-sport-leaving .ag-home-inner > *:not(.ag-sport):not(.ag-hud) { opacity: 
 .ag-home .ag-sport-txt b { font-size: 22px; letter-spacing: 1px; }
 .ag-home .ag-sport-btn.is-on { color: var(--hm-on); }
 .ag-home .ag-sport-btn:not(.is-on) { color: #9aa5a0; }
-@media (hover: hover) { .ag-home .ag-sport-btn:not(.is-on):hover { color: #fff; } }
+@media (hover: hover) and (pointer: fine) { .ag-home .ag-sport-btn:not(.is-on):hover { color: #fff; } }
 .ag-home .ag-sport-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
 /* the stage: edge to edge; the position's name stands behind the figure */
@@ -5678,7 +5684,7 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-stage .ag-pos-label { font-size: 25px; letter-spacing: 1px; }
 .ag-stage .ag-pos-sub { font-size: 12px; font-weight: 600; letter-spacing: 0; opacity: .8; white-space: nowrap; }
 .ag-stage .ag-pos:not(:disabled):active { transform: none; opacity: .7; }
-@media (hover: hover) { .ag-stage .ag-pos:not(.ag-pos--on):hover { color: var(--hm-a); transform: none; } }
+@media (hover: hover) and (pointer: fine) { .ag-stage .ag-pos:not(.ag-pos--on):hover { color: var(--hm-a); transform: none; } }
 .ag-stage .ag-pos:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 
 /* the pool: the players themselves. Picked is the accent, full stop */
@@ -5714,7 +5720,7 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-start:focus-visible { outline: 3px solid var(--hm-a); outline-offset: 2px; }
 .ag-start.is-gold:focus-visible { outline-color: #f7cf55; }
 /* PLAY stays white; its hover is the picked pool's colour */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ag-start:hover { background: var(--hm-a); }
   .ag-start.is-gold:hover { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); }
 }
@@ -5826,7 +5832,7 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-mc.is-small { min-height: 164px; }
 .ag-mc.is-small .ag-mc-head b { font-size: 22px; }
 /* Squad Builder's row under the cards (football and basketball, while Franchise has its card): a plain line, not a card */
-@media (hover: hover) { .ag-sqrow:hover { background: rgba(255,255,255,.08); } }
+@media (hover: hover) and (pointer: fine) { .ag-sqrow:hover { background: rgba(255,255,255,.08); } }
 
 /* the Builder Pass strip and Pro, as they were: side by side on a computer */
 .ag-home .ag-promos { display: grid; gap: 10px; margin-top: 4px; padding: 0 14px; }
@@ -5844,7 +5850,7 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 
 /* the classic look's way back to this one */
 .splash-newlook { display: block; margin: 10px auto 0; padding: 8px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: none; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 600; cursor: pointer; }
-.splash-newlook:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+@media (hover: hover) and (pointer: fine) { .splash-newlook:hover { color: #fff; border-color: rgba(255,255,255,.4); } }
 
 @media (min-width: 1024px) {
   html.app-look .ag-sport { margin: 0; border-radius: var(--hm-r); }
@@ -6195,7 +6201,7 @@ html:is(.is-app, .app-look) .spin-panel-scroll { scrollbar-color: auto; scrollba
 .lbd-rec-none { color: var(--ag-muted); }
 .lbd-rec-val { grid-area: val; display: grid; justify-items: end; font-family: var(--ag-display); font-size: 30px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 .lbd-rec-val i { font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; margin-top: 4px; color: var(--bap-text-3); }
-@media (hover: hover) { .lbd-rec:not(:disabled):hover .lbd-rec-label { color: var(--ag-a1); } }
+@media (hover: hover) and (pointer: fine) { .lbd-rec:not(:disabled):hover .lbd-rec-label { color: var(--ag-a1); } }
 
 /* Loading (AppLeaderboards.jsx BoardSkeleton): the real rows, heads and strip with blocks where the data goes, so
    nothing moves when it lands. Blocks are the system's fill; one soft sweep crosses them four times (about 10 s),
@@ -6267,7 +6273,7 @@ html.mg-live #root { visibility: hidden; }
 .pr-row i { font-style: normal; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; color: var(--bap-text-3); }
 .pr-row span { margin-left: auto; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; }
 .pr-row span.is-hit { color: #3ddc84; } .pr-row span.is-miss { color: #ff7a66; }
-@media (hover: hover) { .pr-row:hover b { color: var(--ag-a1); } }
+@media (hover: hover) and (pointer: fine) { .pr-row:hover b { color: var(--ag-a1); } }
 .pr-after { display: grid; gap: 8px; margin-top: 12px; }
 .pr-stagebar { display: flex; justify-content: space-between; padding: 4px 8px; background: #060a0c; }
 .pr-stagebar button { min-height: 32px; padding: 0 10px; border: 0; background: none; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 15px; letter-spacing: 1px; cursor: pointer; }
@@ -6373,7 +6379,7 @@ html.mg-live #root { visibility: hidden; }
 .rv-feedback u { text-underline-offset: 3px; color: var(--bap-text-2); }
 .rv-feedback:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rv-cta.rv-cta { border: 0; border-radius: 999px; background: #fff; color: #06120d; box-shadow: var(--bap-key); }
-@media (hover: hover) { .rv-cta.rv-cta:not(:disabled):hover { background: #fff; filter: brightness(.94); } }
+@media (hover: hover) and (pointer: fine) { .rv-cta.rv-cta:not(:disabled):hover { background: #fff; filter: brightness(.94); } }
 .cr-pick-trade { display: block; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: #f5dc8a; }
 .cr-gamesw { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 12px; border: 1px solid var(--ag-line); border-radius: var(--bap-r-1); background: rgba(0,0,0,.25); color: inherit; text-align: left; cursor: pointer; }
 .cr-gamesw b { display: block; font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 1px; color: #fff; }
@@ -6480,7 +6486,7 @@ html:is(.is-app, .app-look) .qb-reveal-year { color: rgba(255,255,255,.8) !impor
 
 /* season by season: tap a year for its numbers */
 .cr-seasons-row { cursor: pointer; }
-.cr-seasons-row:hover :is(th, td) { background-color: rgba(255,255,255,.04); }
+@media (hover: hover) and (pointer: fine) { .cr-seasons-row:hover :is(th, td) { background-color: rgba(255,255,255,.04); } }
 .cr-seasons-row:focus-visible { outline: 2px solid var(--ag-a1); outline-offset: -2px; }
 .cr-seasons-chev { margin-right: 6px; vertical-align: 0; color: var(--ag-muted); transition: transform .15s; }
 .cr-seasons-row.is-open .cr-seasons-chev { transform: rotate(90deg); color: var(--ag-a1); }
@@ -6617,7 +6623,7 @@ html.ag-sport-leaving .ag-home.ag-home--classic.ag-home--classic .agc-sport.agc-
 .ag-home--soccer .ag-mode--gold { background: linear-gradient(135deg, rgba(245,200,66,.2), rgba(184,134,11,.1)), #15110a; }
 .ag-home--soccer .ag-mode--gold.is-on { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); color: #1d1503; }
 .ag-home--soccer .ag-start { background: #f2f2ee; color: #0b0c0e; }
-@media (hover: hover) { .ag-home--soccer .ag-start:hover { background: #d9d9d5; } }
+@media (hover: hover) and (pointer: fine) { .ag-home--soccer .ag-start:hover { background: #d9d9d5; } }
 .ag-home--soccer .ag-mc--career { background: linear-gradient(100deg, rgba(8,9,11,.78) 30%, rgba(8,9,11,.12)), url('/soccerbackground-nolights.webp') center 44% / cover no-repeat, #0e0f11; }
 .ag-home--soccer .ag-mc--career.has-team { background: linear-gradient(120deg, var(--team), color-mix(in srgb, var(--team) 40%, #05090c)); }
 .ag-home--soccer .ag-rafters { left: 46%; right: 6%; gap: 9px; }
@@ -6677,17 +6683,17 @@ html:is(.is-app, .app-look) [data-sport="soccer"] .right-panel-wrap::before, htm
 html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !important; letter-spacing: 1px !important; }
 /* buttons: chalk, flat, no glow */
 [data-sport="soccer"] .share-build-btn { border-color: rgba(242,242,238,.65); background: rgba(242,242,238,.1); color: #f2f2ee; box-shadow: none; }
-@media (hover: hover) { [data-sport="soccer"] .share-build-btn:hover { background: rgba(242,242,238,.18); border-color: #f2f2ee; box-shadow: none; } }
+@media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .share-build-btn:hover { background: rgba(242,242,238,.18); border-color: #f2f2ee; box-shadow: none; } }
 [data-sport="soccer"] .ovr-number.lit { text-shadow: none; }
 [data-sport="soccer"] .drop-bar-spin:not(.is-pick) { background: #f2f2ee; color: #0b0c0e; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 [data-sport="soccer"] .nav-ghost-btn { border-color: rgba(242,242,238,.18); }
-@media (hover: hover) { [data-sport="soccer"] .nav-ghost-btn:hover { border-color: rgba(242,242,238,.42); background: rgba(242,242,238,.08); } }
+@media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .nav-ghost-btn:hover { border-color: rgba(242,242,238,.42); background: rgba(242,242,238,.08); } }
 [data-sport="soccer"] .nav-ghost-btn.nav-ghost-active { background: rgba(242,242,238,.12); border-color: rgba(242,242,238,.42); }
 [data-sport="soccer"] .htp-drop-num { background: rgba(242,242,238,.14); }
 [data-sport="soccer"] .htp-drop-tip { background: rgba(242,242,238,.05); border-color: rgba(242,242,238,.16); }
 /* the website's menu (waffle) */
 [data-sport="soccer"] .waffle-btn { border-color: rgba(242,242,238,.2); }
-@media (hover: hover) { [data-sport="soccer"] .wm-row:hover { background: rgba(242,242,238,.08); } [data-sport="soccer"] .wm-social-btn:hover { background: rgba(242,242,238,.1); } }
+@media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .wm-row:hover { background: rgba(242,242,238,.08); } [data-sport="soccer"] .wm-social-btn:hover { background: rgba(242,242,238,.1); } }
 [data-sport="soccer"] .wm-divider { background: rgba(242,242,238,.12); }
 [data-sport="soccer"] :is(.wm-htp-body, .wm-about-body) { background: rgba(242,242,238,.04); border-color: rgba(242,242,238,.12); }
 [data-sport="soccer"] .wm-htp-num { background: rgba(242,242,238,.14); border-color: rgba(242,242,238,.3); }
@@ -6697,7 +6703,7 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 /* the about page and the old sim results */
 [data-sport="soccer"] .about-header { border-bottom-color: rgba(242,242,238,.2); }
 [data-sport="soccer"] .about-coming-card.active { border-color: rgba(242,242,238,.4); background: rgba(242,242,238,.06); }
-@media (hover: hover) { [data-sport="soccer"] .about-logo-item:hover { border-color: rgba(242,242,238,.36); background: rgba(242,242,238,.06); } }
+@media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .about-logo-item:hover { border-color: rgba(242,242,238,.36); background: rgba(242,242,238,.06); } }
 [data-sport="soccer"] .about-back-btn { box-shadow: none; }
 [data-sport="soccer"] .about-link { color: #f2f2ee; text-decoration: underline; }
 [data-sport="soccer"] .src-w { border-color: rgba(242,242,238,.32); background: rgba(242,242,238,.06); }
@@ -6717,10 +6723,10 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 [data-sport="soccer"] .splash-yard-line { background: rgba(242,242,238,.04); }
 [data-sport="soccer"] .splash-route-field { background-image: repeating-linear-gradient(180deg, transparent 0 58px, rgba(242,242,238,1) 58px 59px); background-size: auto; }
 [data-sport="soccer"] .splash-route-field--visible { opacity: .05; }
-@media (hover: hover) { [data-sport="soccer"] .splash-switch-btn:hover { border-color: rgba(242,242,238,.4); color: rgba(242,242,238,.85); } }
+@media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .splash-switch-btn:hover { border-color: rgba(242,242,238,.4); color: rgba(242,242,238,.85); } }
 [data-sport="soccer"] .smode-coming-soon { background: rgba(242,242,238,.9); color: #0b0c0e; border-top-color: rgba(242,242,238,.5); border-bottom-color: rgba(242,242,238,.5); }
 [data-sport="soccer"] .splash-mode-classic { background: rgba(242,242,238,.09); border-color: rgba(242,242,238,.46); }
-@media (hover: hover) { [data-sport="soccer"] .splash-mode-classic:hover { border-color: rgba(242,242,238,.7); box-shadow: none; } }
+@media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .splash-mode-classic:hover { border-color: rgba(242,242,238,.7); box-shadow: none; } }
 [data-sport="soccer"] .splash-mode-salarycap { background: linear-gradient(145deg, rgba(168,85,247,0.28) 0%, rgba(139,92,246,0.20) 100%), rgba(10,8,15,0.70); }
 [data-sport="soccer"] .splash-mode-alltime { background: linear-gradient(145deg, rgba(212,175,55,0.28) 0%, rgba(245,200,66,0.18) 100%), rgba(13,12,5,0.70); }
 [data-sport="soccer"] .smode-badge { color: #d6d7da; background: rgba(242,242,238,.07); border-color: rgba(242,242,238,.2); }
@@ -6731,8 +6737,8 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 [data-sport="soccer"] .splash-mode-alltime .smode-badge { color: #d4af37; background: rgba(212,175,55,0.12); border-color: rgba(212,175,55,0.25); }
 .soccer-splash .splash-pos-btn:disabled { opacity: .4; cursor: default; }
 .splash-minigame-btn--soccer { background: rgba(242,242,238,.07); border-color: rgba(242,242,238,.46); padding: 3px 14px; }
-@media (hover: hover) { .splash-minigame-btn--soccer:hover { background: rgba(242,242,238,.13); border-color: rgba(242,242,238,.8); box-shadow: none; } }
-@media (hover: hover) { html.is-touch .splash-minigame-btn--soccer:hover { transform: none !important; box-shadow: none !important; border-color: rgba(242,242,238,.46) !important; } }
+@media (hover: hover) and (pointer: fine) { .splash-minigame-btn--soccer:hover { background: rgba(242,242,238,.13); border-color: rgba(242,242,238,.8); box-shadow: none; } }
+@media (hover: hover) and (pointer: fine) { html.is-touch .splash-minigame-btn--soccer:hover { transform: none !important; box-shadow: none !important; border-color: rgba(242,242,238,.46) !important; } }
 .splash-xlink-em--soccer { color: #9a9ca1; }
 .splash-minigame-btn--soccer .splash-mg-sub { font-size: 10px; letter-spacing: 1.2px; color: #c6c7cb; }
 .splash-features--soccer { --sf-a: #f2f2ee; --sf-a-rgb: 242, 242, 238; }
@@ -6904,7 +6910,7 @@ html.ag-sport-leaving .ag-home.ag-home--classic.ag-home--classic .agc-sport:is(.
 .ag-stage .ag-pos--side { flex-direction: column; gap: 5px; background: #101716; color: #eef3f0; cursor: pointer; }
 .ag-side-word { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; line-height: 1; }
 .ag-side-arrow { display: block; fill: none; stroke: var(--hm-a); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .ag-stage .ag-pos--side:hover { color: var(--hm-a); } .ag-stage .ag-pos--to-def:hover .ag-side-arrow { translate: 3px 0; } .ag-stage .ag-pos--to-off:hover .ag-side-arrow { translate: -3px 0; } }
+@media (hover: hover) and (pointer: fine) { .ag-stage .ag-pos--side:hover { color: var(--hm-a); } .ag-stage .ag-pos--to-def:hover .ag-side-arrow { translate: 3px 0; } .ag-stage .ag-pos--to-off:hover .ag-side-arrow { translate: -3px 0; } }
 .ag-side-arrow { transition: translate .15s ease-out; }
 /* a position on its way: locked, SOON under it */
 .ag-stage .ag-pos--soon { flex-direction: column; gap: 3px; }
@@ -7609,7 +7615,7 @@ html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-na
 /* (hover: the same rounded block, faint, never a square tint) */
 .ag-stage .ag-pos { background: none !important; }
 .ag-stage .ag-pos::after { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; background: transparent; transition: background .15s ease; pointer-events: none; }
-@media (hover: hover) { .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover::after { background: rgba(255,255,255,.08); } }
+@media (hover: hover) and (pointer: fine) { .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover::after { background: rgba(255,255,255,.08); } }
 /* College Football's line: "Spin by conference" on a line of its own on a phone */
 @media (max-width: 520px) { .ag-cfb-l2 { display: block; } .ag-cfb-l2 i { display: none; } }
 .ag-cfb-l2 i { font-style: normal; }
@@ -7714,7 +7720,7 @@ html.is-soccer .bap-wm--img .wmi--soccer, [data-sport="soccer"] .bap-wm--img .wm
   background: #0b1222; box-shadow: inset 0 0 0 1.5px #f5b83d, 0 4px 10px rgba(0,0,0,.4); }
 .ag-gavel-lot b { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1; color: #ffd06b; }
 .ag-gavel-lot small { font-family: var(--ag-font); font-size: 10px; letter-spacing: 1.5px; color: rgba(214,224,243,.75); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html:not(.bap-reduce-motion) .ag-mc--auction:hover .gv-head { animation: au-hammer 1.1s both; }
   html:not(.bap-reduce-motion) .ag-mc--auction:hover .gv-block { animation: au-block .3s .44s ease-out both; }
 }
@@ -8375,7 +8381,7 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
 .ag-btn.au-hub-college { width: 100%; min-height: 52px; justify-content: space-between; padding: 0 18px; font-size: 21px; letter-spacing: 2.2px; border-radius: 10px;
   color: #f4f7fc; background: #18233b; border: 0; box-shadow: inset 4px 0 0 #b3202f, inset 0 0 0 1px rgba(255,255,255,.08); }
 .ag-btn.au-hub-college svg { color: #d9b44a; }
-@media (hover: hover) { .ag-btn.au-hub-college:hover { background: #1e2b47; } }
+@media (hover: hover) and (pointer: fine) { .ag-btn.au-hub-college:hover { background: #1e2b47; } }
 .ag-btn.au-hub-college:disabled { opacity: .6; }
 /* the app's Home (owner 11-27): no wordmark, so the BAP mark is the logo: bigger, and the sport picker comes up under it */
 @media (max-width: 520px) {
@@ -8404,7 +8410,7 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
 .ag-home .ag-sport-btn { position: relative; }
 .ag-home .ag-sport-btn > *:not(.ag-sport-tag) { position: relative; z-index: 1; }
 .ag-home .ag-sport-btn::after { content: ''; position: absolute; inset: 0; z-index: 0; transform: skewX(-14deg); border-radius: 0; background: transparent; transition: background .15s ease; pointer-events: none; }   /* (the thumb's own shape: full height, the same slant) */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover { color: var(--hm-a); }
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { background: rgba(255,255,255,.08); }
 }
@@ -8460,7 +8466,7 @@ html:is(.is-app, .ag-page) .prf-col { max-width: calc(var(--bap-page, 1200px) - 
 .ag-sport.prf-sport .ag-sport-btn.is-on { color: var(--bap-on-accent); }
 .ag-sport.prf-sport .ag-sport-ico { display: none; }
 .ag-sport.prf-sport .ag-sport-txt b { font-size: 20px; letter-spacing: 1.2px; }
-@media (hover: hover) { .ag-sport.prf-sport .ag-sport-btn:not(.is-on):hover { color: #fff; } }
+@media (hover: hover) and (pointer: fine) { .ag-sport.prf-sport .ag-sport-btn:not(.is-on):hover { color: #fff; } }
 /* the account's keys: secondary keys, sign out in the loss red */
 html:is(.is-app, .ag-page) .prf-email-hint { font-size: 13.5px; color: var(--bap-text-3); }
 html:is(.is-app, .ag-page) .prf-actions { gap: 8px; }
@@ -8530,7 +8536,7 @@ html:is(.is-app, .app-look) .share-card-preview-wrap, html:is(.is-app, .app-look
 html:is(.is-app, .app-look) .share-card-download { border-radius: var(--bap-r-1, 5px); font-family: var(--bap-label); font-size: 15px; letter-spacing: 1.6px; text-transform: uppercase; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0,0,0,.75); }
 html:is(.is-app, .app-look) .share-icons-grid { gap: var(--bap-gap, 8px); }
 html:is(.is-app, .app-look) .share-icon-btn { border-radius: var(--bap-r-1, 5px); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
-@media (hover: hover) { html:is(.is-app, .app-look) .share-icon-btn:hover { transform: none; background: var(--bap-s3); } }
+@media (hover: hover) and (pointer: fine) { html:is(.is-app, .app-look) .share-icon-btn:hover { transform: none; background: var(--bap-s3); } }
 html:is(.is-app, .app-look) .share-icon-circle { border-radius: var(--bap-r-1, 5px); }
 html:is(.is-app, .app-look) .share-icon-copy { background: var(--bap-fill-hi); color: #fff; border: 0; }
 html:is(.is-app, .app-look) .share-icon-label { font-family: var(--bap-label); font-size: 15px; font-weight: 400; letter-spacing: 1.6px; text-transform: uppercase; color: var(--bap-text-2); }
@@ -8715,7 +8721,7 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .ag-home .ag-sport-btn { position: relative; }
 .ag-home .ag-sport-btn > *:not(.ag-sport-tag) { position: relative; z-index: 1; }
 .ag-home .ag-sport-btn::after { content: ''; position: absolute; inset: 0; z-index: 0; transform: skewX(-14deg); border-radius: 0; background: transparent; transition: background .15s ease; pointer-events: none; }   /* (the thumb's own shape: full height, the same slant) */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover { color: var(--hm-a); }
   .ag-home .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { background: rgba(255,255,255,.08); }
 }
@@ -8754,7 +8760,7 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 .cr-tabbar > .cr-tab-season { flex: 0 0 auto; min-width: 116px; height: 46px; padding: 0 16px; border: 0; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-line-hi); color: var(--bap-text-2);   /* (not coloured until it's on, owner 12-01) */ font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.6px; line-height: 1; cursor: pointer; transition: background .12s ease-out, color .12s ease-out; }
 .cr-tabbar > .cr-tab-season.is-on { background: var(--bap-accent); box-shadow: none; color: var(--bap-on-accent); }
 .cr-tabbar > .cr-tab-season:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: var(--bap-s2); color: #fff; } }
+@media (hover: hover) and (pointer: fine) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: var(--bap-s2); color: #fff; } }
 
 /* Salary Cap's small card on a phone: the whole board, zoomed out to the card, its header row in view (owner 11-30) */
 @media (max-width: 1023px) {
@@ -8770,7 +8776,7 @@ html.app-look:not(.is-app) .splash-features-head { display: block; }
 .cr-tabbar > .cr-tab-season { font-size: 17px; letter-spacing: .12em; min-width: 124px; }
 .cr-tabbar > .cr-tab-season:not(.is-on) { background: var(--bap-s1); color: var(--bap-text-2); box-shadow: inset 0 0 0 1px var(--bap-line-hi); }
 .cr-tabbar > .cr-tab-season.is-on { background: var(--bap-accent); color: var(--bap-on-accent); box-shadow: 0 2px 0 color-mix(in srgb, var(--bap-accent) 55%, #000); }
-@media (hover: hover) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: var(--bap-s2); color: #fff; } }
+@media (hover: hover) and (pointer: fine) { .cr-tabbar > .cr-tab-season:not(.is-on):hover { background: var(--bap-s2); color: #fff; } }
 
 /* ═══ ONE SET OF CORNERS (owner 11-30): every block, key and switch on Home's 5px, art cards on its 10px ═══ */
 :root { --bap-r-btn: 5px; }

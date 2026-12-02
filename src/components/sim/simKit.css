@@ -34,7 +34,7 @@ html.is-app .simp-page.sk-page { background: var(--bap-bg); padding-bottom: calc
   font-family: var(--bap-label); font-size: 15px; letter-spacing: 1.6px; line-height: 1; text-transform: uppercase;
   color: var(--bap-text-3); text-decoration: underline; text-underline-offset: 3px;
 }
-@media (hover: hover) { .sk-textbtn:hover { color: var(--bap-text-1); } }
+@media (hover: hover) and (pointer: fine) { .sk-textbtn:hover { color: var(--bap-text-1); } }
 .sk-go { color: var(--bap-text-3); display: grid; place-items: center; }
 .sk-go svg { width: 18px; height: 18px; }
 

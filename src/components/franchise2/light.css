@@ -51,7 +51,7 @@
 .lt-game.is-w .lt-game-sc b { color: #7ff0a6; } .lt-game.is-l .lt-game-sc b { color: #ff9a9c; }
 .lt-game-sc small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-b); font-size: 13px; color: var(--fk-mute); }
 .lt-game-go { font-style: normal; font-family: var(--fk-d); font-size: 22px; color: var(--fk-mute); }
-@media (hover: hover) { .lt-game:not(:disabled):hover { background: var(--fk-g3); } }
+@media (hover: hover) and (pointer: fine) { .lt-game:not(:disabled):hover { background: var(--fk-g3); } }
 .lt-sec { display: grid; gap: 6px; min-width: 0; }
 .lt-line { margin: 0; padding: 8px 10px; background: var(--fk-g2); font-family: var(--fk-b); font-size: 15px; line-height: 1.35; color: var(--fk-text); }
 .lt-line.is-inj { box-shadow: inset 3px 0 0 var(--fk-l); }
