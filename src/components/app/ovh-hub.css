@@ -76,3 +76,17 @@
 .wn-jump::-webkit-scrollbar { display: none; }
 .wn-jump button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: var(--bap-s1); color: var(--bap-text-2); font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .wn-jump button:active { color: #06120d; background: var(--bap-accent); }
+
+/* the Locker (AppLocker.jsx): the look up top, a row of slots, the slot as a grid */
+.lk.hub-fit { padding-top: calc(var(--safe-top) + 6px); }
+.lk-top { background: var(--bap-bg); }
+.lk-top > * { box-sizing: border-box; max-width: var(--bap-max); margin-inline: auto; }
+.lk3-hero { margin: 4px var(--bap-gut) 4px; padding: 12px; }
+.lk3-hero .lk-hero-name { font-size: 24px; }
+.lk3-hero .lk-hero-win { margin-top: 10px; padding-top: 10px; }
+.lk3-slots { --s2-gut: var(--bap-gut); }
+.lk3-body { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; padding-top: 12px; }
+.lk3-slot .lk-slot-head { padding-inline: var(--bap-gut); }
+.lk3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; padding: 2px var(--bap-gut) 6px; }
+.lk3-grid .lk-tile { flex: none; min-width: 0; }
+@media (min-width: 760px) { .lk3-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
