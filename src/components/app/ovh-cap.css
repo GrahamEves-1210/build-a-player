@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   APP OVERHAUL: THE SALARY CAP BOARDS (owner 12-02). Football, basketball and soccer (.sc-screen): the whole board on
+   one screen in the app on a phone. A fixed header (back, the title, the tools), the grid filling the room between
+   (the five price rows share it, the cards size to fit), the cap and the confirm key fixed on the tab bar.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) {
+    position: fixed !important; left: 0; right: 0; top: 0; bottom: var(--ovh-room-bottom);
+    min-height: 0 !important; height: auto !important; overflow: hidden !important; overscroll-behavior: none;
+    padding: max(8px, var(--safe-top, 0px)) 12px 0 !important;
+  }
+  /* the header: one row, the title takes what's left and never runs under the tools */
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header { gap: 8px !important; margin-bottom: 6px !important; min-width: 0; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-title-block { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-title { font-size: 22px !important; line-height: .95 !important; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-title-mode { display: none !important; }   /* (the date key says it) */
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-footer-icons { flex: none; gap: 6px !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) :is(.sc-lb-btn, .sc-date-btn, .sc-head-back) { width: 42px !important; height: 42px !important; min-width: 0 !important; padding: 0 !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-pos-btn { height: 42px !important; padding: 0 10px !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-pos-btn-label { font-size: 0 !important; letter-spacing: 0 !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-pos-btn-label::after { content: "POS"; font-size: 16px; letter-spacing: 1.2px; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-date-day { font-size: 18px !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-date-month { font-size: 11px !important; }
+
+  /* the board fills the room: the header row, then five rows that share what's left */
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-grid-wrap { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; display: flex; flex-direction: column; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-grid { flex: 1 1 auto; min-height: 0; height: 100%; grid-template-rows: auto repeat(5, minmax(0, 1fr)); }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-col-header { min-height: 26px !important; padding-bottom: 5px !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-card { min-height: 0 !important; height: 100% !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-card-visual { min-height: 0 !important; flex: 1 1 auto !important; height: auto !important; aspect-ratio: auto !important; }
+
+  /* the cap and the confirm key, one bar on the tab bar */
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-footer { padding: 8px 0 10px !important; margin: 0 !important; gap: 8px !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-back-btn { display: none !important; }   /* (the header has back) */
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-confirm-btn { height: 52px !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-played-banner { margin-bottom: 6px !important; }
+}

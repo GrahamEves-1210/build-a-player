@@ -50,6 +50,7 @@ import { getUsername } from '../lib/discord'
 */
 
 import { BUCKET_SAL_POOL as ALL_PLAYERS, GOAT_SALARY_PLAYERS, SAL_COLS, playerPosGroup, salTypesFor as typesFor } from '../data/nba-salary'
+import './app/ovh-cap.css'
 export { SAL_COLS }
 
 // ─── Seeded RNG (mulberry32 variant) ──────────────────────────────────────────

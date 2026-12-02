@@ -11,6 +11,7 @@ import { salaryKit, seededRandom, TIERS, TIER_BANDS, BUDGET_OPTIONS, RECENT_PENA
 import { supabase } from '../lib/supabase'
 import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import { getUsername } from '../lib/discord'
+import './app/ovh-cap.css'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SALARY CAP (soccer): the parallel of BucketSalaryCap.jsx. A daily board of five columns ×

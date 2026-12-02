@@ -57,6 +57,7 @@ import { getUsername } from '../lib/discord'
 
 import { QB_SAL_POOL as ALL_PLAYERS, QB_SAL_COLS } from '../data/qb-salary'
 import { FB_SAL, FB_SAL_POS, fbSalFor } from '../data/fb-salary'
+import './app/ovh-cap.css'
 export { QB_SAL_COLS }
 
 // Change Position: the daily board is QB's; every other position plays Infinite. The pick
