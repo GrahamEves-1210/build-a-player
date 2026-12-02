@@ -578,7 +578,7 @@ function tank3d(kit, number, u, mode) {
   // (a long city keeps its height, set condensed: San Antonio was hard to read small, owner 12-02)
   // (owner 12-02: hard to read: a solid outline in black or white against the letters, wider room, less condensed,
   // and printed over the cloth's shade like the number, not under it)
-  const city = place ? archWord('mono', place, 100, wy + 4, 17.5, 92, 0, { fill: kit.num, line: lum(kit.num) > 0.3 ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, sx: place.length > 9 ? Math.max(0.7, 9.5 / place.length) : 1.05 }) : ''
+  const city = place ? archWord('mono', place, 100, wy + (place.length <= 4 ? 1 : 4), place.length <= 4 ? 25 : 17.5, 92, 0, { fill: kit.num, line: lum(kit.num) > 0.3 ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, sx: place.length > 9 ? Math.max(0.7, 9.5 / place.length) : 1.05 }) : ''
   const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
   // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
   const big = numW(round ? 58 : 54, round ? 104 : 108, 100, 6, 'nb')
