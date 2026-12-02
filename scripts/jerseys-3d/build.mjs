@@ -33,7 +33,9 @@ const read16 = async f => {
 // spot lifts the cloth over the lit chest (OVER, above the REF percentile's light)
 const env = (k, v) => +(process.env[k] ?? v)
 // (owner 12-02, "they are busy": calmer, a gentler shade, softer hollows, a faint sheen, a mild lift over the chest)
-const SHADE_GAMMA0 = env('SG', 0.45), SHADE_MAX0 = env('SMAX', 0.56), AO = env('AO', 0.6), GLOSS0 = env('GL', 0.35), OVER0 = env('OV', 0.08), GLOSS_FLOOR = 0.02, REF = env('REF', 0.8)
+// (owner 12-02, "a little too simple": more modelling, deeper soft hollows under the collar and at the armpits, a
+// little more sheen and lift where the key lands on the shoulders and chest)
+const SHADE_GAMMA0 = env('SG', 0.52), SHADE_MAX0 = env('SMAX', 0.64), AO = env('AO', 0.85), GLOSS0 = env('GL', 0.45), OVER0 = env('OV', 0.15), GLOSS_FLOOR = 0.02, REF = env('REF', 0.8)
 // (the NBA tanks are near-flat cloth now, owner 12-01: "the jersey doesnt need to be inflated to look 3D": a soft
 // shade at the sides, a faint sheen, the team's colour kept true over the chest)
 // (owner 12-01, then: "keep this basketball silhouette but make it 3D like football jersey, this doesnt mean it has to
