@@ -595,6 +595,15 @@ function tank3d(kit, number, u, mode) {
     // should see the back of it): drawn under the front, so only the neck opening shows it
     `<path d="M74 13Q100 ${round ? 33 : 36} 126 13L126 80L74 80Z" fill="${dark ? '#0b0b0d' : shade(kit.body, 0.42)}"/>`,
     `<path d="M74 13Q100 ${round ? 33 : 36} 126 13" fill="none" stroke="${shade((T.band?.[0]?.[0]) ?? kit.collar, 0.72)}" stroke-width="5.5" stroke-linecap="round"/>`,
+    // the back's armholes through the front's (owner 12-02: "see the back of the sleeve holes just like the back of
+    // neck hole ... actually layered"): the back panel's scoop is shallower, so its inside and its own binding show
+    // as a strip just outside the front's armhole, the front's edge casting a soft shadow onto it
+    ...[1, -1].map(sx => { const X = x => f1(sx > 0 ? x : 200 - x), bk = `M${X(50.6)} 17C${X(49.6)} 29 ${X(48.6)} 40 ${X(48.6)} 51L${X(48.6)} 62C${X(48.6)} 71 ${X(46)} 77.4 ${X(41)} 79.6`, fa = sx > 0 ? S.arms[0] : S.arms[1]
+      return `<clipPath id="${u}k${sx > 0 ? 'l' : 'r'}"><path d="${bk}L${X(64)} 80L${X(64)} 17Z"/></clipPath>` +
+        `<path d="${bk}L${X(64)} 80L${X(64)} 17Z" fill="${dark ? '#0b0b0d' : shade(kit.body, 0.42)}"/>` +
+        `<g clip-path="url(#${u}k${sx > 0 ? 'l' : 'r'})"><path d="${fa}" fill="none" stroke="#000" stroke-width="5" opacity=".38"/>` +
+        `<path d="${bk}" fill="none" stroke="${shade((T.band?.[0]?.[0]) ?? kit.collar, 0.72)}" stroke-width="4.4"/></g>` +
+        `<path d="${bk}" fill="none" stroke="${edge}" stroke-width="1.1" opacity=".8"/>` }),
     `<path d="${bodyD}" fill="${kit.body}"/>`,
     `<g clip-path="url(#${u}b)">`,
     T.pin ? `<path d="${[...Array(9)].map((_, i) => `M${55 + i * 11.25} 0V200`).join('')}" stroke="${mix(kit.body, '#ffffff', 0.22)}" stroke-width="1.1"/>` : '',
