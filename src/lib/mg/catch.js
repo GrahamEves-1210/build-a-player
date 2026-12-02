@@ -21,7 +21,7 @@ export const how = {
 }
 const SETUP = {
   gauntlet: { n: 7, need: 4, win0: 80, win1: 130, verb: 'CAUGHT' },
-  catch:    { n: 3, need: 2, win0: 32, win1: 76, verb: 'CAUGHT' },
+  catch:    { n: 3, need: 2, win0: 50, win1: 100, verb: 'CAUGHT' },   // (easier, owner 12-02; the combine's gauntlet unchanged)
   release:  { n: 3, need: 2, win0: 26, win1: 68, verb: 'JABS BEATEN' },
 }
 const TAU = Math.PI * 2

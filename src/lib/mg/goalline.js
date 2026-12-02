@@ -25,7 +25,7 @@ const STEM_V = 0.0112, OUT_V = 0.0125, ROUTE_V = 0.0105, RUN_V = 0.0118   // yar
 const DEF_V = 0.0112, TACKLE_V = 0.013, CONTACT = 1, TACKLE_MS = 420
 // the cut reads like the agility drill, the catch like the contested catch: their windows, their rings
 const CUT_WIN = v => byV(v, 39, 78), CUT_GATE = 170
-const CATCH_WIN = v => byV(v, 75, 130), CATCH_GATE = 170
+const CATCH_WIN = v => byV(v, 95, 160), CATCH_GATE = 190   // (easier catches, owner 12-02)
 const CUT_RING_MS = 420, CUT_R0 = 66, CUT_R = 28, CATCH_RING_MS = 300, CATCH_R0 = 33, CATCH_R = 12
 const AIR_MS = 300, SHOULDER = 13   // the ball hangs up there, and comes down over one shoulder
 const LAG_GOOD = v => byV(v, 240, 400), CONTEST_D = 1.7, CONTEST_P = 0.3, MISSED_CUT_P = 0.34
