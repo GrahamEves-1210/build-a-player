@@ -181,11 +181,16 @@ export const RANGE = JUDGE_RANGE
 export const tierOf = d => String(d?.tier ?? 'medium').toLowerCase()
 export const dunkById = id => DUNKS.find(d => d.id === id) ?? null
 // one dunk simulated: up to three tries, stopping at the first one down
-export function simDunk(tier, v, r) {
+// rival: true plays a rival the way the real contest goes (2026-12-02, players: "they post 95 every round"): most dunks
+// judged in the low-to-high 40s, a miss or two a night, a 50 now and then, never a field of perfect rounds
+const RIVAL_QUAL = { easy: 0.5, medium: 0.42, hard: 0.36 }, RIVAL_LAND = { easy: 0.9, medium: 0.8, hard: 0.64 }
+export function simDunk(tier, v, r, rival = false) {
   const tries = []
   for (let i = 0; i < DUNK_TRIES; i++) {
-    const landed = r() < landRate(tier, v)
-    const q = clamp((QUAL[tier] ?? QUAL.medium) + (v - 9) * 0.01 + gauss(r) * 0.11, 0.05, 1)
+    const landed = r() < (rival ? clamp(RIVAL_LAND[tier] + (v - 9) * 0.025, 0.3, 0.92) : landRate(tier, v))
+    // (a rival's hard dunk, landed clean, is now and then the one that brings the building down: a 50)
+    const show = rival && tier === 'hard' && landed && i === 0 && r() < clamp(0.1 + (v - 9) * 0.03, 0.04, 0.2)
+    const q = show ? 0.95 : rival ? clamp(RIVAL_QUAL[tier] + (v - 9) * 0.03 + gauss(r) * 0.2, 0.05, 1) : clamp((QUAL[tier] ?? QUAL.medium) + (v - 9) * 0.01 + gauss(r) * 0.11, 0.05, 1)
     tries.push({ landed, quality: Math.round((landed ? q : q * 0.6) * 100) / 100 })
     if (landed) break
   }
@@ -310,8 +315,9 @@ function standingsOf(r1, fin, champ, key) {
 // the dunk itself from the list, never one he already landed tonight
 function rivalPick(s, round, behind, used, r) {
   const v = s.v
-  const pHard = clamp(0.4 + (v - 9) * 0.12 + (round === 'final' ? 0.15 : 0) + (behind > 4 ? 0.2 : 0) + (round.includes('off') ? 0.1 : 0), 0.05, 0.88)
-  const pEasy = clamp(0.1 - (v - 9) * 0.04 - (round === 'final' ? 0.06 : 0), 0.02, 0.3)
+  // (2026-12-02: most rivals bring a medium dunk; the hard ones come out in the final or from behind)
+  const pHard = clamp(0.2 + (v - 9) * 0.06 + (round === 'final' ? 0.12 : 0) + (behind > 4 ? 0.15 : 0) + (round.includes('off') ? 0.08 : 0), 0.05, 0.6)
+  const pEasy = clamp(0.22 - (v - 9) * 0.04 - (round === 'final' ? 0.06 : 0), 0.05, 0.35)
   const x = r(), tier = x < pHard ? 'hard' : x < pHard + pEasy ? 'easy' : 'medium'
   const open = DUNKS.filter(d => tierOf(d) === tier && !used.has(d.id))
   const list = open.length ? open : DUNKS.filter(d => !used.has(d.id))
@@ -341,7 +347,7 @@ export function dunkPlan(c) {
     const r = R(`${round}-${n}-${s.name}`)
     const d = rivalPick(s, round, behind, used.get(s.name), r)
     const tier = tierOf(d)
-    const tries = simDunk(tier, s.v, r)
+    const tries = simDunk(tier, s.v, r, true)
     const j = judge(tier, tries, r)
     if (j.landed) used.get(s.name).add(d.id)
     return { dunk: d, tier, tries, ...j }
