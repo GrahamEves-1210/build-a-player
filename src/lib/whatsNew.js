@@ -3,6 +3,70 @@
 // major: true on the big ones (a new sport or mode, a few times a year): in the app, the review screen
 // (components/app/AppReview.jsx, rules in lib/reviewAsk.js) follows when its What's New closes. What's New itself opens the same either way.
 // Only what's new against the live site. ratings: the Ratings tab (data/ratings-patch.js) belongs to that one
+const DEC_2 = {
+  id: '2026-12-02',
+  date: 'DEC 2',
+  fullDate: 'DEC 2, 2026',
+  sections: [
+    {
+      name: 'A New Look',
+      items: [
+        'We\'ve decided to move away from team logos and player headshots. Every team now has its own Build-A-Player badge, and every player is shown in his team\'s jersey',
+        'New 3D jerseys for football and basketball, with flat ones available in Settings',
+      ],
+    },
+    {
+      name: 'New Mode: The 2M Drill',
+      items: [
+        'A new drive every day: take over at the end of a real game and call the plays to win it',
+        'All 22 players run each snap live, and the booth calls every tackle, breakup, drop and sack',
+      ],
+    },
+    {
+      name: 'Friends',
+      items: [
+        'Challenge a friend: both builds use the same spins and the higher overall wins',
+      ],
+    },
+    {
+      name: 'Career',
+      items: [
+        'Two-way WR/DB in Career and College Football, playing snaps on both sides of the ball',
+        'Past Careers: every finished career is saved in full, season by season',
+        'Basketball: All-Stars are named at the break, and the All-Star Game is played that Sunday',
+        'New award screens for MVP, the other season awards and records',
+      ],
+    },
+    {
+      name: 'Franchise',
+      items: [
+        'A Settings tab: salary cap, injuries, Sandbox, job security and a Simple UI for slower devices',
+        'Head coaches can be fired, or hired away by another team after a winning run (job security is off by default)',
+        'Football: extension talks during the season',
+        'Skip the draft: every pick is made off the board and the roster\'s needs',
+        'NBA: the real draft lottery every year',
+      ],
+    },
+    {
+      name: 'Gameplay',
+      items: [
+        'Blacktop: stamina matters more, a contested shot is harder to make, and the arrow keys move as well as WASD',
+        'WR catch mini games have wider catch windows',
+        'Dunk Contest judges score the way the real contest does',
+        'Soccer: stars play the whole match far more often',
+        'Every mode pays 5% more coins',
+      ],
+    },
+    {
+      name: 'Fixes',
+      items: [
+        'Skipping a College Football kickoff no longer freezes the game',
+        'The go route\'s touchdown in Third & Long now goes on the board',
+        'Career\'s weekly stat line is easier to read',
+      ],
+    },
+  ],
+}
 const NOV_26 = {
   id: '2026-11-26',
   major: true,
@@ -579,7 +643,7 @@ const NOV_5 = {
     },
   ],
 }
-export const PATCH_NOTES = [NOV_26, NOV_18, NOV_10, NOV_7, NOV_5]
+export const PATCH_NOTES = [DEC_2, NOV_26, NOV_18, NOV_10, NOV_7, NOV_5]
 export const WHATS_NEW = PATCH_NOTES[0]
 const KEY = 'bap_whatsnew'
 export const whatsNewSeen = () => { try { return localStorage.getItem(KEY) === WHATS_NEW.id } catch { return true } }
