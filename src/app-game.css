@@ -7708,6 +7708,7 @@ html.is-soccer .bap-wm--img .wmi--soccer, [data-sport="soccer"] .bap-wm--img .wm
 /* Salary Cap cards: a FotMob face (headshots/soccer/fmr-*.webp, smaller and lower on ESPN's canvas) zoomed from its foot so it
    sits like the ESPN photos beside it (owner 11-25: soccer faces not centred on the cards) */
 .sc-card .sc-card-headshot[src*="/soccer/fmr-"] { object-position: 50% 82%; transform: scale(1.16); transform-origin: 50% 60%; }   /* (the face, 57% down the photo, held in the middle of the visible box at any shape) */
+html.app-art:not(#_) .sc-card .sc-card-headshot[data-art]:not([data-art-duo]) { object-fit: contain; object-position: 50% 50%; padding: 4px 0; box-sizing: border-box; }   /* (a soccer shirt, drawn square, shown whole: cover cropped it to the number on a computer; owner 12-02) */
 
 /* ═══ TRAIT AUCTION: the Home card, the lobby, the draw, the deck (AppHome GavelArt, AppTraitAuction, AppAuction) ═══ */
 /* the Home card: the gavel raised over its block on the right, the lot on the table beside it, face down */
