@@ -87,6 +87,10 @@
 
 /* ── today's deals: one big, two beside it ── */
 .s2-deals-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+.s2-deals-grid { height: 330px; }   /* (owner 12-02: too large; the computer's is 330) */
+.s2-deals-grid > *, .s2-deals-side > * { min-height: 0; }
+.s2-deals-side .s2-tile-stage { min-height: 0; overflow: hidden; }
+.s2-deals-grid :is(.s2-feature-stage, .s2-tile-stage) img { max-height: 100%; object-fit: cover; }
 .s2-deals-side { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-width: 0; }
 .s2-deals-side .s2-tile { width: auto; }
 .s2-deals-side .s2-tile-stage { height: auto; flex: 1; min-height: 78px; }
@@ -98,7 +102,7 @@
 .s2-feature:active { transform: scale(.985); }
 @media (hover: hover) and (pointer: fine) { .s2-feature:hover { border-color: var(--bap-line-hi); } }
 .s2-feature-stage {
-  position: relative; flex: 1; min-height: 168px; display: grid; place-items: center; padding: 14px; overflow: hidden;
+  position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px; overflow: hidden;
   background: color-mix(in srgb, var(--rar) 13%, var(--bap-s1)); border-bottom: 3px solid var(--rar);
 }
 .s2-feature-stage .ip-name { font-size: 26px; }
@@ -265,10 +269,15 @@
   .s2-shelf-row.is-2 { grid-auto-columns: 168px; }
   .s2-tile-stage { height: 110px; }
   .s2-deals-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .s2-feature-stage { min-height: 210px; }
+  .s2-feature-stage { min-height: 0; }
+  /* (owner 12-02: today's deals way too large: the block held to a fixed height, pictures cropped to fit) */
+  .s2-deals-grid { height: 330px; }
+  .s2-deals-grid > *, .s2-deals-side > * { min-height: 0; }
+  .s2-deals-side .s2-tile-stage { min-height: 0; overflow: hidden; }
+  .s2-deals-grid :is(.s2-feature-stage, .s2-tile-stage) img { max-height: 100%; object-fit: cover; }
   .s2-feature-stage .ip-name { font-size: 34px; }
   .s2-feature-stage .ip-plate { font-size: 28px; }
-  .s2-vault { max-width: var(--bap-max); border: 1px solid color-mix(in srgb, var(--s2-gold) 45%, transparent); border-radius: var(--bap-r-2); }
+  .s2-vault { max-width: calc(var(--bap-max) - 2 * var(--s2-gut)); /* (in the page's column, its edges on the other blocks': owner 12-02) */ border: 1px solid color-mix(in srgb, var(--s2-gold) 45%, transparent); border-radius: var(--bap-r-2); }
 }
 @media (min-width: 1024px) {
   .s2-shelf { max-width: var(--bap-max); }

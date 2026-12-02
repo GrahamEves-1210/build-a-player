@@ -544,7 +544,6 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
                 <span className="s2-key s2-key--accent">SIGN IN</span>
               </button>
             )}
-            <DealsHero items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
             <section className="s2-block">
               <header className="s2-head"><h2>FREE COINS</h2></header>
               <div className="s2-list">
@@ -557,6 +556,8 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
                 <InviteCoins name={name} />
               </div>
             </section>
+            {/* (owner 12-02: free coins at the top, today's deals under them) */}
+            <DealsHero items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
             <div className="s2-block s2-pass ag-promos"><PassStrip /></div>
             {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
             {(sells || pro) && (
