@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
+import { clubWord } from '../../lib/clubWord'
 import { LegacyIco, withLegacy } from './GainIcons'
 import AsgBox from './AsgBox'
 import { noPhotoName, photoOr } from '../../lib/noPhoto'
@@ -491,7 +492,7 @@ function PastCareer({ r, S, onClose }) {
                 {a.seasons.map(s => (
                   <tr key={s.year} className={`cr-seasons-row${s.champion ? ' is-ring' : ''}`}>
                     <th scope="row">{S.isSoccer ? seasonOf(s.season) : s.season}</th>
-                    <td className="cr-seasons-team">{s.team && <img src={S.logo(s.team)} alt={s.team} loading="lazy" />}</td>
+                    <td className="cr-seasons-team">{s.team && <img src={S.logo(s.team)} alt={s.team} loading="lazy" />}{S.isSoccer && s.team ? clubWord(S.teamOf(s.team)?.name, true) : null}</td>
                     <td>{s.age}</td>
                     <td>{s.ovr}{s.dbOvr ? `/${s.dbOvr}` : ''}</td>
                     <td>{S.isSoccer && s.draws != null ? `${s.wins}-${s.draws}-${s.losses}` : `${s.wins}-${s.losses}`}</td>

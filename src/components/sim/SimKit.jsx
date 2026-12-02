@@ -493,6 +493,7 @@ export function AwardRows({ title = 'Season Awards', rows }) {
 // ═══ LIVE GAMES ═══════════════════════════════════════════════════════════════════════════════════════════════
 // The score bug: the round over two sides (logo, the abbreviation, the score), the clock and LIVE between them,
 // each side's colour as a bar, the game's progress under. phase: pre | live | post. side: { short, logo, color, seed, score, me }
+// (place: a soccer club's town beside its crest, lib/clubWord.js, owner 12-02)
 // clock: 'Q2 · 2:42' · info: a line under the round (venue, weather) · evt: the latest score, said · result: the post line
 // pop: the score that just landed as the old board's popup (owner 11-30): { key, me, right, text } green on the player's
 // side, red on the opponent's, under the side that scored, popping in on each score (football and soccer)
@@ -500,7 +501,7 @@ export function ScoreBug({ label, sub = null, info = null, away, home, phase, cl
   const side = (s, right) => (
     <div className={cx('sk-bug-side', right && 'is-right', s.me && 'is-me')} style={{ '--c': s.color }}>
       <span className="sk-bug-team">
-        {s.logo ? <img src={s.logo} alt={s.short ?? ''} draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <b>{s.short}</b>}{s.seed ? <small>{s.seed}</small> : null}
+        {s.logo ? <img src={s.logo} alt={s.short ?? ''} draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <b>{s.short}</b>}{s.logo && s.place ? <b className="sk-bug-place">{s.place}</b> : null}{s.seed ? <small>{s.seed}</small> : null}
       </span>
       <span key={phase === 'post' ? 'f' : s.score} className={cx('sk-bug-score', phase === 'live' && 'is-tick')}>{s.score}</span>
     </div>
