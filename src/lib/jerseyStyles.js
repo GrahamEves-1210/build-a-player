@@ -320,7 +320,7 @@ function dieCut(kit, n, tank, u, V, only = '') {
     // (owner 12-01: no white die-cut rim, less cheap: a soft shadow under the cloth, a fine dark edge, a gentle light
     // from the shoulders down)
     out.push(`<path d="${bodyD}" fill="#000" opacity=".3" transform="translate(2 5)"/>`)
-    out.push(`<defs><linearGradient id="${id}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${lum(kit.body) < 0.03 ? 0.14 : 0.2}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`)
+    out.push(`<defs><linearGradient id="${id}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${lum(kit.body) < 0.03 ? 0.16 : 0.14}"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`)
     out.push(`<path d="${bodyD}" fill="${kit.body}" stroke="${mix(kit.body, '#000000', 0.55)}" stroke-width="3" stroke-linejoin="round"/>`, `<g clip-path="url(#${id}b)">`, `<path d="${bodyD}" fill="url(#${id}lg)"/>`)
     if (!tank) S.sleeves.forEach((sl, i) => out.push(`<g clip-path="url(#${id}c${i})">${sleeveBands(kit, S.cuffs[i], small ? 1.25 : 1.05, small ? 5 : 5.5)}</g>`))
     // the far side in one flat shade (a black kit is lit on the near side instead, so the shade still shows)
