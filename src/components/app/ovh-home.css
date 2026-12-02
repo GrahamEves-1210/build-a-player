@@ -241,3 +241,7 @@ html.app-look .ovh-sheet { max-height: calc(100dvh - var(--web-rail, 0px) - var(
   html .ag-home.ovh-hub.ag-home--soccer .ag-mode-title { white-space: normal; max-width: 58%; font-size: 18px; line-height: .98; }
   html .ag-home.ovh-hub.ag-home--soccer .ag-mode-faces { width: 46%; height: 50px !important; }
 }
+@media (max-width: 768px) {
+  html .ag-home.ovh-hub .ag-resume--top .ag-resume-eyebrow { font-size: 15px; }
+  html .ag-home.ovh-hub .ag-resume--top .ag-resume-sub { font-size: 16px; }
+}
