@@ -521,6 +521,9 @@ function DraftWeek({ F, act, onBuild }) {
         <Go onClick={() => { act(X => startNight(X)); sfx('whistle'); haptic('medium') }}>Start the draft</Go>
         <Go ghost onClick={() => { setRoom(true); tap() }}>Scouting room</Go>
       </ActionBar>
+      {/* (SKIP THE DRAFT, 2026-12-02: every pick at once, his own off his board or, with none, the best grade at a spot
+          he needs: draft.js autoPick; straight to the class) */}
+      <button type="button" className="dr-skip" onClick={() => { act(X => { startNight(X); simRest(X); X.dr.seen = X.dr.picks.length; X.dr.over = 1; delete X.dr.rv }); sfx('whistle'); haptic('medium') }}>Skip the draft · auto-draft every pick</button>
       {room && <DraftBoard F={F} act={act} onClose={() => setRoom(false)} />}
     </div>
   )
@@ -614,6 +617,7 @@ function DraftNight({ F, act, gm, light = false }) {
       )}
       {!showing && rest && <ActionBar><Go onClick={simAll} sub={`ROUNDS ${roundOf(Math.max(at, nextMine ?? at))}-7 · THE SCOUTS' PICKS`}>Sim the rest of the draft</Go></ActionBar>}
       {!showing && !done && !light && roundOf(at) >= 4 && <button type="button" className="dr-skip" onClick={() => { setBase(F.dr.picks.length); setShown(0); act(fresh(X => simRest(X))); sfx('flip') }}>Auto-draft the rest</button>}
+      {!showing && !done && !rest && roundOf(at) < 4 && <button type="button" className="dr-skip" onClick={simAll}>Skip the rest of the draft</button>}
       {!showing && done && <ActionBar><Go onClick={finish}>See the class</Go></ActionBar>}
     </div>
   )
