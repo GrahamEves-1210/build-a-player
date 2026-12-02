@@ -36,6 +36,7 @@ import Silhouette from '../Silhouette'
 import { getUsername } from '../../lib/discord'
 import { romanOf } from '../../lib/mg/kit'
 import { sellsHere, onStorefront } from '../../lib/storefront'
+import { IS_APP } from '../../lib/platform'
 import { IconClose, IconArrow, IconFlame, IconTrophy, IconStar, IconCrown, IconMedal, IconRing, IconCheck, IconShield, IconHelmet, IconSpin, IconCaret, IconGear } from './icons'
 import './career-legacy.css'
 import './ovh-modes.css'
@@ -751,7 +752,7 @@ function Draft({ c, setCareer }) {
           {allDone ? (
             <>
               <p className="cr-note ag-pop">{S.ui?.combineDone ? S.ui.combineDone(c) : canSkipTalk && c.draft.combine.some(d => d.dnp) ? `${c.name} sat out ${c.draft.combine.every(d => d.dnp) ? 'the combine' : 'the rest of the combine'}. Teams go off his ${c.sport === 'bucket' ? 'film and private workouts' : 'tape and his pro day'}, and the projection moved with it. Next: four teams picking near his projected range want a sit-down.` : soccer ? `The scouts saw every trial, and their report moved with it. Next: the coaches and scouts at four clubs want to sit down with ${c.name}.` : `Scouts saw the whole workout, and the projection moved with it. Next: four teams picking near ${c.name}'s projected range want a sit-down.`}</p>
-              <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer(setupInterviews({ ...c, step: 'interview' })); setStep('interview'); sfx('tap') }}>{soccer ? 'MEET THE CLUBS' : 'THE INTERVIEWS'} <IconArrow size={16} /></button></Foot>
+              <Foot><button className={`ag-btn${IS_APP ? ' ag-btn--gold' : ''} tk-intro-go`} onClick={() => { setCareer(setupInterviews({ ...c, step: 'interview' })); setStep('interview'); sfx('tap') }}>{soccer ? 'MEET THE CLUBS' : 'THE INTERVIEWS'} <IconArrow size={16} /></button></Foot>
             </>
           ) : (
             <>
@@ -1280,10 +1281,10 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK · ALL SEASONS PLAYED' : `COMEBACK · YEAR ${cb.n} OF ${cb.of}`}</span>}
           </div>
         </div>
-        <div className="cr-head-keys">
+        {IS_APP ? <div className="cr-head-keys">
           {fit && <button className="ag-round-btn" onClick={() => { setGamesOpen(true); sfx('tap') }} aria-label="Key moments settings"><IconGear size={16} /></button>}
           <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
-        </div>
+        </div> : <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>}
       </div>
       {fit && <div className="ovh-top cr-top">{tab !== 'career' && legacyTop}{clash}{tabbar}</div>}
       <div className={`ag-screen-body${fit ? ' ovh-scroll' : ''}`}>
