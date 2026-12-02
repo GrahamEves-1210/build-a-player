@@ -13,6 +13,7 @@ const DEC_2 = {
       items: [
         'We\'ve decided to move away from team logos and player headshots. Every team now has its own Build-A-Player badge, and every player is shown in his team\'s jersey',
         'New 3D jerseys for football and basketball, with flat ones available in Settings',
+        'We\'re continuing to improve the new designs, so expect more updates to the badges and jerseys',
       ],
     },
     {
