@@ -98,7 +98,7 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 .tr-team span { font-family: var(--fk-d); font-size: 16px; color: var(--fk-mute); }
 .tr-team small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); white-space: nowrap; }
 .tr-team i { font-style: normal; font-family: var(--fk-d); font-size: 22px; color: var(--fk-mute); }
-@media (hover: hover) { .tr-team:hover, .tr-pk:hover:not(.is-on) { background: var(--fk-g2); } }
+@media (hover: hover) and (pointer: fine) { .tr-team:hover, .tr-pk:hover:not(.is-on) { background: var(--fk-g2); } }
 
 /* the year's deals */
 .tr-year { display: grid; gap: 4px; }
@@ -142,7 +142,7 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 .tf-no { display: grid; gap: 4px; }
 .tf-no .fk-l3 { opacity: .7; }
 .tf-no p { margin: 0 0 4px; font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.35; color: var(--fk-text); }
-@media (hover: hover) { .tf-opt button:hover:not(.is-on) { background: var(--fk-g3); } }
+@media (hover: hover) and (pointer: fine) { .tf-opt button:hover:not(.is-on) { background: var(--fk-g3); } }
 
 @media (max-width: 560px) {
   .tr-deal { grid-template-columns: minmax(0, 1fr); }

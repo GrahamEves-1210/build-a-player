@@ -515,7 +515,7 @@
 /* another player's name: tap for their profile (NameTag → PlayerSheet) */
 .ntag-link { display: inline-flex; max-width: 100%; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
 .ntag-link:focus-visible { outline: 2px solid var(--ag-a1, #86ECBA); outline-offset: 2px; }
-@media (hover: hover) { .ntag-link:hover .nt { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+@media (hover: hover) and (pointer: fine) { .ntag-link:hover .nt { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
 
 /* Shop → Boosts */
 .bst-list { display: flex; flex-direction: column; gap: 0; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }

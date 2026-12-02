@@ -59,7 +59,7 @@
 }
 .dv2-seg button + button { border-left: 1px solid var(--bap-hair); }
 .dv2-seg button.is-on { color: var(--bap-text-1); background: var(--bap-s2); box-shadow: inset 0 -3px 0 var(--bap-accent); }
-.dv2-seg button:hover { color: var(--bap-text-1); }
+@media (hover: hover) and (pointer: fine) { .dv2-seg button:hover { color: var(--bap-text-1); } }
 .dv2-boards .ag-board { padding: 4px 14px 12px; }
 .dv2-boards .ag-board-head { border-bottom-color: var(--bap-hair); }
 .dv2-boards .ag-board-row.is-me { margin: 0 -6px; border-radius: var(--bap-r-1); }

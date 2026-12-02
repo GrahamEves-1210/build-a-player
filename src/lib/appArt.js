@@ -9,7 +9,7 @@
 //
 // Drawn faces (Franchise's generated players, the generic silhouettes) aren't photos and are left alone.
 import INDEX from '../data/jersey-index.json'
-import { jerseySvg, svgUri, kitOf, setJersey3d } from './jerseyArt'
+import { jerseySvg, svgUri, kitOf, setJersey3d, simpleJerseys } from './jerseyArt'
 import { teamBadgeSvg, confTagSvg, badgeLetters } from './teamBadge.js'
 import { numberFor } from './jerseyNumber'
 import { CLEAN } from './platform'
@@ -116,6 +116,18 @@ let nativeSet = null
 // and size. Slots under 48px keep the SVG (its small drawing switches in by size), and where the browser can't (an
 // SVG canvas it won't export, no WebP) the SVG stays.
 const RASTER = new Map()   // svg uri + size → blob URL | Promise
+// (bounded, owner 12-02 memory: each WebP is up to 1024px; the oldest is let go, its blob URL freed. A picture already
+// showing it keeps its decoded image)
+const RASTER_MAX = 60
+function rasterKeep(key, url) {
+  RASTER.set(key, url)
+  while (RASTER.size > RASTER_MAX) {
+    const [k, v] = RASTER.entries().next().value
+    if (v && typeof v.then === 'function') break   // (still drawing)
+    RASTER.delete(k)
+    if (typeof v === 'string') URL.revokeObjectURL(v)
+  }
+}
 // (twice the screen's pixels, so it stays sharp: owner 12-01, "use larger webps, they lost quality")
 const rasterSize = w => Math.min(1024, Math.max(256, Math.ceil(w * Math.max(2, window.devicePixelRatio || 1) * 2 / 64) * 64))
 function rasterJersey(img, out) {
@@ -135,7 +147,7 @@ function rasterJersey(img, out) {
         try {
           const c = document.createElement('canvas'); c.width = c.height = px
           c.getContext('2d').drawImage(im, 0, 0, px, px)
-          c.toBlob(b => { const url = b && b.type === 'image/webp' ? URL.createObjectURL(b) : null; RASTER.set(key, url); resolve(url) }, 'image/webp', 0.95)
+          c.toBlob(b => { const url = b && b.type === 'image/webp' ? URL.createObjectURL(b) : null; c.width = c.height = 0; rasterKeep(key, url); resolve(url) }, 'image/webp', 0.95)
         } catch { RASTER.set(key, null); resolve(null) }
       }
       im.onerror = () => { RASTER.set(key, null); resolve(null) }
@@ -232,7 +244,8 @@ export function appImage(src) {
     // (football and basketball: a real shot of the app's own board, jerseys and five picked, owner 11-19)
     out = m[1] === 'nfl' || m[1] === 'bucket' || m[1] === 'soccer' ? `/modes/app-${m[1]}-salary.webp` : salaryArt(m[1])
   } else out = src
-  if (cache.size > 4000) cache.clear()
+  // (bounded: each entry can be a whole drawing, 5-60 KB; the oldest goes first, owner 12-02 memory)
+  if (cache.size >= 1200) cache.delete(cache.keys().next().value)
   cache.set(src, out)
   return out
 }
@@ -381,7 +394,8 @@ export function installAppArt() {
   document.documentElement.classList.add('app-art')
   // the 3D jersey's light (lib/jersey3dData.js), before the first picture is drawn; the flat jersey if it can't load
   // (?j3d=0 on the dev server: the flat jersey, to compare)
-  const layers = (import.meta.env.DEV && /[?&]j3d=0/.test(location.search) ? Promise.reject() : import('./jersey3dData.js')).then(m => { setJersey3d(m.default); cache.clear() }).catch(() => {})
+  // (2D jerseys, the default, never use the layers: their 240 KB of picture data isn't loaded at all, owner 12-02 memory)
+  const layers = (simpleJerseys() || (import.meta.env.DEV && /[?&]j3d=0/.test(location.search)) ? Promise.reject() : import('./jersey3dData.js')).then(m => { setJersey3d(m.default); cache.clear() }).catch(() => {})
   // a canvas can't pick its picture by the slot's size: it asks for the one it wants ('small', 'square', 'card')
   // a team's jersey with a given number, for a canvas (the share card's backdrop)
   globalThis.__appTeamJersey = (league, team, number) => svgUri(jerseySvg({ league, team, colors: colorsOf(league, team), number: String(number ?? ''), variant: 'bare', size: 800 }))

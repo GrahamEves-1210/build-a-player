@@ -128,7 +128,7 @@ html.is-bucket .tc-row::before { background: linear-gradient(180deg, rgba(255,24
   .tc-tag small { font-size: 12px; }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .tc-item:not(:disabled):hover .tc-art { transform: translateY(-3px); }
   .tc-item.is-lit:not(:disabled):hover .tc-art { filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)) brightness(1.08); }
   .tc-card:not(:disabled):hover { border-color: color-mix(in srgb, var(--bc) 70%, transparent); }
@@ -384,5 +384,5 @@ html.bap-reduce-motion .tc-sheet { animation-name: tc-fade; }
 html.bap-reduce-motion .tc-sweep { display: none; }
 html.bap-reduce-motion .tc-item:not(:disabled):active, html.bap-reduce-motion .tc-card:not(:disabled):active,
 html.bap-reduce-motion .tc-retry:not(:disabled):active, html.bap-reduce-motion .tc-close:not(:disabled):active { transform: none; }
-@media (hover: hover) { html.bap-reduce-motion .tc-item:not(:disabled):hover .tc-art { transform: none; } }
+@media (hover: hover) and (pointer: fine) { html.bap-reduce-motion .tc-item:not(:disabled):hover .tc-art { transform: none; } }
 @media (prefers-reduced-motion: reduce) and (hover: hover) { .tc-item:not(:disabled):hover .tc-art { transform: none; } }

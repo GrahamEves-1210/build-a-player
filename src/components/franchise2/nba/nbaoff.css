@@ -9,7 +9,7 @@
 .nbo-steps button:disabled { color: var(--fk-dim); cursor: default; box-shadow: none; }
 .nbo-step-s { display: none; }
 @media (max-width: 520px) { .nbo-step-l { display: none; } .nbo-step-s { display: inline; } }
-@media (hover: hover) { .nbo-steps button.is-done:hover { background: var(--fk-g2); } }
+@media (hover: hover) and (pointer: fine) { .nbo-steps button.is-done:hover { background: var(--fk-g2); } }
 
 .nbo-note { margin: 0; font-family: var(--fk-b); font-weight: 500; font-size: 14px; line-height: 1.4; color: var(--fk-mute); }
 .nbo-nologo { display: inline-block; width: 20px; height: 20px; }

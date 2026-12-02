@@ -236,7 +236,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-row:first-child { border-top: 0; }
 :is(button, a).bap-row { cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 :is(button, a).bap-row:active { background: var(--bap-s3); }
-@media (hover: hover) { :is(button, a).bap-row:hover { background: rgba(255,255,255,.04); } }
+@media (hover: hover) and (pointer: fine) { :is(button, a).bap-row:hover { background: rgba(255,255,255,.04); } }
 .bap-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .bap-row--tall { min-height: 64px; }
 .bap-row--stripe { padding-left: 16px; box-shadow: inset 4px 0 0 var(--c); }
@@ -303,23 +303,23 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 .bap-btn:not(:disabled):active { transform: scale(.97); }
 .bap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) { .bap-btn:not(:disabled):hover { background: var(--bap-fill-hi); } }
+@media (hover: hover) and (pointer: fine) { .bap-btn:not(:disabled):hover { background: var(--bap-fill-hi); } }
 .bap-btn--primary {
   border: 0;
   color: var(--btn-txt, #07120a);
   background: var(--bap-btn-fill);
   box-shadow: var(--bap-key);
 }
-@media (hover: hover) { .bap-btn--primary:not(:disabled):hover { background: var(--bap-btn-fill); filter: brightness(1.06); } }
+@media (hover: hover) and (pointer: fine) { .bap-btn--primary:not(:disabled):hover { background: var(--bap-btn-fill); filter: brightness(1.06); } }
 .bap-btn--lg { height: 56px; font-size: var(--bap-l-1); letter-spacing: 2.6px; }
 .bap-btn--sm { height: 40px; padding: 0 14px; border-radius: 10px; font-size: var(--bap-l-4); letter-spacing: 1.8px; }
 .bap-btn--block { display: flex; width: 100%; }
 .bap-btn--square { flex: 0 0 auto; width: 64px; padding: 0; flex-direction: column; gap: 3px; font-size: var(--bap-l-6); letter-spacing: 1.6px; }   /* Share beside SIMULATE */
 .bap-btn--ghost { border-color: transparent; background: none; color: var(--bap-accent-ink); padding: 0 10px; }
-@media (hover: hover) { .bap-btn--ghost:not(:disabled):hover { background: var(--bap-fill); } }
+@media (hover: hover) and (pointer: fine) { .bap-btn--ghost:not(:disabled):hover { background: var(--bap-fill); } }
 .bap-btn--danger { color: var(--bap-loss); }
 .bap-btn--gold { border: 0; color: var(--bap-on-gold); background: var(--bap-gold); box-shadow: var(--bap-key); }
-@media (hover: hover) { .bap-btn--gold:not(:disabled):hover { background: var(--bap-gold-hi); } }
+@media (hover: hover) and (pointer: fine) { .bap-btn--gold:not(:disabled):hover { background: var(--bap-gold-hi); } }
 /* locked / not yet: "9 SLOTS REMAINING" */
 .bap-btn:disabled, .bap-btn.is-locked {
   cursor: default; filter: none; transform: none;
@@ -337,7 +337,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-play > small { font-family: var(--bap-body); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .bap-play:active { transform: scale(.985); }
 .bap-play:focus-visible { outline: 3px solid var(--bap-accent); outline-offset: 2px; }
-@media (hover: hover) { .bap-play:hover { background: var(--bap-accent); color: var(--bap-on-accent); } }
+@media (hover: hover) and (pointer: fine) { .bap-play:hover { background: var(--bap-accent); color: var(--bap-on-accent); } }
 /* a square key with an icon: back, close, settings (44px, a block not a bubble) */
 .bap-iconbtn {
   flex: none; box-sizing: border-box; display: inline-grid; place-items: center;
@@ -349,7 +349,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 .bap-iconbtn:active { transform: scale(.95); }
 .bap-iconbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) { .bap-iconbtn:hover { background: var(--bap-s3); } }
+@media (hover: hover) and (pointer: fine) { .bap-iconbtn:hover { background: var(--bap-s3); } }
 .bap-iconbtn > svg { width: 20px; height: 20px; }
 .bap-actions { display: flex; gap: 8px; min-width: 0; }
 .bap-actions > .bap-btn:not(.bap-btn--square) { flex: 1 1 auto; }
@@ -377,7 +377,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-seg > button:is(.is-on, [aria-checked="true"], [aria-pressed="true"]) { background: var(--bap-accent); color: var(--bap-on-accent); border-left-color: transparent; }
 .bap-seg > button:is(.is-on, [aria-checked="true"], [aria-pressed="true"]) + button { border-left-color: transparent; }
 .bap-seg > button:not(:disabled):active { opacity: .7; }
-@media (hover: hover) { .bap-seg > button:not(.is-on):not([aria-checked="true"]):not([aria-pressed="true"]):hover { color: var(--bap-accent-ink); } }
+@media (hover: hover) and (pointer: fine) { .bap-seg > button:not(.is-on):not([aria-checked="true"]):not([aria-pressed="true"]):hover { color: var(--bap-accent-ink); } }
 .bap-seg > button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 .bap-seg > button > small { font-family: var(--bap-body); font-size: var(--bap-b-3); font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .8; }
 .bap-seg--lg { height: 52px; }
@@ -401,7 +401,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 .bap-tabs > button:is(.is-on, [aria-selected="true"]) { color: var(--bap-text-1); }
 .bap-tabs > button:is(.is-on, [aria-selected="true"])::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--bap-accent); }
-@media (hover: hover) { .bap-tabs > button:hover { color: var(--bap-text-1); } }
+@media (hover: hover) and (pointer: fine) { .bap-tabs > button:hover { color: var(--bap-text-1); } }
 .bap-tabs > button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ═══ CHIP: a tag on a card or a row (POPULAR, NEW, LIVE, W). PILL: a toggle or filter you press ══════════════ */
@@ -428,7 +428,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 .bap-pill:is(.is-on, [aria-pressed="true"]) { border-color: var(--bap-accent-ink); color: var(--bap-accent-ink); }
 .bap-pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) { .bap-pill:hover { color: var(--bap-text-1); } }
+@media (hover: hover) and (pointer: fine) { .bap-pill:hover { color: var(--bap-text-1); } }
 
 /* ═══ BADGES: the OVR in its tier ring (the nameplate's, any size: <TierRing>), and a letter grade ════════════ */
 .bap-ring { --ring: 72px; position: relative; flex: none; width: var(--ring); height: var(--ring); }

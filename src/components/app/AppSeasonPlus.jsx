@@ -7,8 +7,9 @@ import { GAME_LINE, setMomentsOff } from '../../lib/seasonDirector'
 import { saveStop, savePos } from '../../lib/seasonLive'
 import { leaderBoard } from '../../lib/seasonFacts'
 import { sfx, haptic, victory, titleConfetti } from '../../lib/juice'
-import { IconArrow, IconStar, IconFlame, IconTrophy } from './icons'
-import { Ceremony } from '../sim/SimKit'
+import { IconArrow, IconStar, IconFlame } from './icons'
+import { AwardCard, statPairs } from '../sim/SimKit'
+import { TrophyArt, TrophyDefs } from './TrophyArt'
 import { NameTag } from './NameTag'
 
 // Season reveal, the app version: the moment card the season pauses on, the
@@ -111,20 +112,30 @@ export function Milestones({ items }) {
   )
 }
 
-// A record falls: a full-screen beat (the kit's Ceremony: the number, the record, whose it was; it goes on its own)
+// A record falls: the awards graphic (the kit's AwardCard): the record named, the new mark against the old one; it
+// goes on its own
 export function RecordOverlay({ record, name, onClose }) {
   return (
-    <Ceremony kind="record" eyebrow="All-time record" big={record.got} title={record.label} line={`Was ${record.value} · ${record.holder}`}
-      tag={<><IconStar size={16} /> <NameTag name={name} self /></>} sound auto={5200} onClose={onClose} />
+    <AwardCard eyebrow="All-time record" kicker="New record" title={record.label} deck={`Was ${record.value} · ${record.holder}`}
+      who={name} stats={[[record.got, 'New mark'], [record.value, 'Old mark']]} sound auto={5200} onClose={onClose} />
   )
 }
 
-// An award or a title: the full-screen beat (the confetti says why)
+// the award's piece (components/app/TrophyArt.jsx), by its name
+const pieceOf = t => {
+  const s = String(t ?? '').toUpperCase()
+  return /BALLON/.test(s) ? 'ballon' : /GOLDEN BOOT/.test(s) ? 'boot' : /\bMVP\b/.test(s) ? 'mvp' : /CY YOUNG/.test(s) ? 'cy' : /DPOY|DEFENSIVE/.test(s) ? 'dpoy'
+    : /OPOY|OFFENSIVE|PROTECTOR/.test(s) ? 'opoy' : /ROOKIE|\bROY\b/.test(s) ? 'roy' : /SIXTH|SMOY/.test(s) ? 'smoy' : 'rings'
+}
+// An award or a title: the league's awards-show graphic (owner 12-02). A short name (DPOY) sits over the award's full
+// name; a long one (SUPER BOWL CHAMPIONS) is the title itself, its line under it. The player's name plain, no cosmetics.
 export function HonorOverlay({ honor, name, onClose }) {
+  const short = String(honor.title ?? '').length <= 8 && !!honor.sub
   return (
-    <Ceremony kind="honor" team={honor.colors ? { color: honor.colors[0], color2: honor.colors[1] } : null} eyebrow={`${honor.season} season · ${honor.team}`}
-      title={honor.title} line={honor.sub} sub={honor.line} tag={<><IconTrophy size={16} /> <NameTag name={name} self /></>}
-      sound confetti={honor.colors ?? null} auto={6500} onClose={onClose} />
+    <AwardCard eyebrow={`${honor.season} season`} kicker={short ? honor.title : null} title={short ? honor.sub : honor.title} deck={short ? null : honor.sub}
+      art={<span className="sk-aw-piece"><TrophyDefs /><TrophyArt kind={pieceOf(honor.title)} /></span>}
+      who={name} whoSub={honor.team || null} stats={statPairs(honor.line)} line={honor.line} edge={honor.colors?.[0] ?? null}
+      sound auto={6500} onClose={onClose} />
   )
 }
 

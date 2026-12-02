@@ -39,7 +39,7 @@
   transition: color var(--bap-fast); white-space: nowrap;
 }
 .s2-tabs button.is-on { color: var(--bap-text-1); }
-.s2-tabs button:hover { color: var(--bap-text-1); }
+@media (hover: hover) and (pointer: fine) { .s2-tabs button:hover { color: var(--bap-text-1); } }
 .s2-tab-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent); }
 
 /* a section's own chips (Coins / Boosts, or the slots: jump to a shelf) */
@@ -96,7 +96,7 @@
   box-shadow: var(--bap-edge); transition: transform var(--bap-press), border-color var(--bap-fast);
 }
 .s2-feature:active { transform: scale(.985); }
-.s2-feature:hover { border-color: var(--bap-line-hi); }
+@media (hover: hover) and (pointer: fine) { .s2-feature:hover { border-color: var(--bap-line-hi); } }
 .s2-feature-stage {
   position: relative; flex: 1; min-height: 168px; display: grid; place-items: center; padding: 14px; overflow: hidden;
   background: color-mix(in srgb, var(--rar) 13%, var(--bap-s1)); border-bottom: 3px solid var(--rar);
@@ -119,7 +119,7 @@
   scroll-snap-align: start;
 }
 .s2-tile:active { transform: scale(.97); }
-.s2-tile:hover { border-color: var(--bap-line-hi); }
+@media (hover: hover) and (pointer: fine) { .s2-tile:hover { border-color: var(--bap-line-hi); } }
 .s2-tile.is-equipped { border-color: var(--bap-accent); box-shadow: inset 0 0 0 1px var(--bap-accent); }
 .s2-tile-stage {
   position: relative; height: 96px; display: grid; place-items: center; padding: 8px; overflow: hidden;
@@ -156,7 +156,7 @@
   width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--bap-r-pill); cursor: pointer;
   border: 1px solid var(--bap-rule); background: var(--bap-fill); color: var(--bap-text-1);
 }
-.s2-shelf-keys button:hover:not(:disabled) { background: var(--bap-fill-hi); }
+@media (hover: hover) and (pointer: fine) { .s2-shelf-keys button:hover:not(:disabled) { background: var(--bap-fill-hi); } }
 .s2-shelf-keys button:disabled { color: var(--bap-text-4); cursor: default; }
 @media (hover: hover) and (pointer: fine) { .s2-shelf-keys { display: inline-flex; } }
 .s2-shelf-row {
@@ -178,7 +178,7 @@
   display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left;
   border: 0; background: transparent; color: var(--bap-text-1); cursor: pointer;
 }
-.s2-earn:hover { background: var(--bap-fill); }
+@media (hover: hover) and (pointer: fine) { .s2-earn:hover { background: var(--bap-fill); } }
 .s2-earn-art { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--bap-on-gold); background: var(--s2-gold); }
 .s2-earn--accent .s2-earn-art { color: #06120d; background: var(--bap-accent); }
 .s2-earn--discord .s2-earn-art { color: #fff; background: #5865F2; }
@@ -223,7 +223,7 @@
   border: 0; border-top: 1px solid var(--bap-hair); background: transparent; color: var(--bap-text-1); cursor: pointer;
 }
 .s2-pack:first-child { border-top: 0; }
-.s2-pack:hover { background: var(--bap-fill); }
+@media (hover: hover) and (pointer: fine) { .s2-pack:hover { background: var(--bap-fill); } }
 .s2-pack:disabled { cursor: progress; }
 .s2-pack.is-tagged { background: color-mix(in srgb, var(--s2-gold) 7%, transparent); box-shadow: inset 3px 0 0 var(--s2-gold); }
 .s2-pack-art { width: 64px; height: 56px; display: grid; place-items: center; }

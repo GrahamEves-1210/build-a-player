@@ -452,6 +452,7 @@ function stitching(kit, S, u) {
 export const SIMPLE_JERSEYS_KEY = 'bap_simple_jerseys'
 // (owner 12-01: 2D jerseys by default; the 3D ones only when the setting is turned off, '0')
 const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) !== '0' } catch { return true } })()
+export const simpleJerseys = () => SIMPLE
 function jersey3d(kit, number, cut, u, mode = 'L') {
   if (!LAYERS || SIMPLE) return null
   if (cut === 'tank') return tank3d(kit, number, u, mode)
