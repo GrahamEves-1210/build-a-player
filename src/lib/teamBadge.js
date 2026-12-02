@@ -284,6 +284,8 @@ function flagBadge(t, colors, u, small) {
   out.push(`<rect x="${x + rimW / 2 + 0.3}" y="${y + rimW / 2 + 0.3}" width="${w - rimW - 0.6}" height="${h - rimW - 0.6}" rx="${Math.max(1, rx - rimW / 2)}" fill="none" stroke="#000" stroke-width=".7" opacity=".5"/>`)
   out.push(box(`fill="none" stroke="url(#${u}r)" stroke-width="${rimW}"`))
   if (!small) out.push(`<path d="M${x + rx} ${y - rimW / 2 + 0.5}H${x + w - rx}" stroke="#fff" stroke-width=".7" opacity=".7"/>`)
+  // the code over the flag (owner 12-02): white block letters in a heavy dark outline, readable on any flag
+  out.push(word('mono', String(t ?? '').slice(0, 3), 50, 50.5, small ? 30 : 24, 70, { fill: '#ffffff', line: '#0a0c0f', lw: small ? 6 : 5, bold: 0.8, track: 5, shadow: small ? 0 : 0.35, id: u + 'fc' }))
   return out.join('')
 }
 
