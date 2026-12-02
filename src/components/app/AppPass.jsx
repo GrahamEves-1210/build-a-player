@@ -12,6 +12,10 @@ import { sfx, haptic, claimFx } from '../../lib/juice'
 import { AvatarBadge, ItemPreview } from './NameTag'
 import { IconClose, IconLock, IconCheck, IconShield, IconBolt, IconCrown, IconFlame } from './icons'
 import './pass.css'
+import './ovh-hub.css'
+import './ovh-pass.css'
+import { AnimatePresence } from 'motion/react'
+import HubSheet from './HubSheet'
 
 // The Builder Pass (lib/pass.js): the season's two reward tracks on the XP a player
 // already earns. Free for everyone signed in; premium for the season's pass holders.
@@ -107,8 +111,14 @@ export default function AppPass({ onClose }) {
   useEffect(() => { track('pass_view', { meta: { owned: !!bp?.owned, tier: bp?.tier ?? null } }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!got) return; const t = setTimeout(() => setGot(null), 1800); return () => clearTimeout(t) }, [got])
 
-  // always opens at the top
-  useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [])
+  const [offer, setOffer] = useState(false)   // the premium offer's sheet
+  const [info, setInfo] = useState(false)     // how the pass works, in a sheet
+  const trackRef = useRef(null)
+  // the road opens on the level the player is on (one before it, so what's just behind shows too)
+  useEffect(() => {
+    const row = trackRef.current, el = row?.querySelector(`[data-tier="${Math.max(1, (bp?.tier ?? 1) - 1)}"]`)
+    if (row && el) row.scrollLeft = el.offsetLeft - row.offsetLeft - 4
+  }, [!!bp]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!bp) {
     const next = nextSeason(dayKey())
@@ -180,87 +190,113 @@ export default function AppPass({ onClose }) {
   // (once the wallet on screen shows he's short, the line under the button already says so)
   const coinNote = coinErr && !(short > 0 && coinErr.startsWith('The account has')) ? coinErr : ''
 
+  // (app overhaul 12-02) one screen: the level and the clock up top, the premium offer as a strip that opens its sheet,
+  // the two tracks side by side as a road that swipes sideways, opened on the level the player is on
+  const premiumOffer = !bp.owned && sells && !bp.over
   return (
-    <div className="ag-screen bp" ref={bodyRef}>
-      <div className="ag-screen-head">
-        <div>
-          <span className="ag-eyebrow">BUILDER PASS · {s.name.toUpperCase()}</span>
-          <h1 className="ag-h1">{s.title}</h1>
+    <div className="ag-screen bp bp3 hub-fit" ref={bodyRef}>
+      <header className="hub-top bp3-top">
+        <div className="hub-bar">
+          <span className="bp3-titles">
+            <small>BUILDER PASS · {s.name.toUpperCase()}</small>
+            <h1 className="hub-title">{s.title}</h1>
+          </span>
+          <div className="hub-bar-end">
+            <button className="bp3-info hub-press" onClick={() => { sfx('tap'); setInfo(true) }} aria-label="How the pass works">?</button>
+            <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
+          </div>
         </div>
-        <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
-      </div>
+      </header>
 
-      <div className="ag-screen-body">
-        <div className={`bp-hero ag-pop${bp.owned ? ' is-premium' : ''}`}>
-          <div className="bp-hero-top">
-            <span className="bp-tier"><small>LEVEL</small><b>{bp.tier}</b><small>/ {TIERS}</small></span>
-            <span className={`bp-ends${!bp.over && daysLeft <= 7 ? ' is-soon' : ''}`}>
-              {bp.over ? <><b>SEASON OVER</b><small>CLAIM BY {ends.toUpperCase()}</small></>
-                : <><b>{daysLeftText(daysLeft)}</b><small>ENDS {ends.toUpperCase()}</small></>}
+      <div className="hub-scroll bp3-body">
+        <div className={`bp3-hero${bp.owned ? ' is-premium' : ''}`}>
+          <span className="bp3-lvl"><small>LEVEL</small><b>{bp.tier}</b><small>/ {TIERS}</small></span>
+          <span className="bp3-mid">
+            <span className="bp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={TIER_XP} aria-valuenow={maxed ? TIER_XP : bp.into} aria-label="XP to the next tier">
+              <span style={{ width: `${maxed ? 100 : Math.min(100, (bp.into / TIER_XP) * 100)}%` }} />
             </span>
-          </div>
-          {(bp.owned || p.boosts?.xp > 0 || p.boosts?.rush > 0 || rushMs > 0 || xpMs > 0) && (
-            <span className="bp-hero-chips">
-              {bp.owned && <span className="ag-chip ag-chip--gold is-on"><IconCrown size={12} /> PREMIUM</span>}
-              {xpMs > 0 && <span className="ag-chip is-on"><IconBolt size={12} /> 2X XP · {fmtLeft(xpMs)}</span>}
-              {p.boosts?.xp > 0 && <button className="ag-chip bp-rush-use bp-xp-use" onClick={useXp}><IconBolt size={12} /> USE 2X XP{p.boosts.xp > 1 ? ` · ${p.boosts.xp}` : ''}</button>}
-              {rushMs > 0 && <span className="ag-chip ag-chip--gold is-on"><span className="coin-ico coin-ico--sm" /> 2X COINS · {fmtLeft(rushMs)}</span>}
-              {p.boosts?.rush > 0 && <button className="ag-chip bp-rush-use" onClick={useRush}><span className="coin-ico coin-ico--sm" /> USE COIN RUSH{p.boosts.rush > 1 ? ` · ${p.boosts.rush}` : ''}</button>}
-            </span>
-          )}
-          <div className="bp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={TIER_XP} aria-valuenow={maxed ? TIER_XP : bp.into} aria-label="XP to the next tier">
-            <span style={{ width: `${maxed ? 100 : Math.min(100, (bp.into / TIER_XP) * 100)}%` }} />
-          </div>
-          <span className="bp-hero-sub">{!signedIn ? 'Sign in to start earning tiers.' : maxed ? `Every level reached · ${bp.xp.toLocaleString()} XP this season` : `${bp.into.toLocaleString()} / ${TIER_XP} XP to level ${bp.tier + 1} · seasons, missions, live games and the daily login all count`}</span>
-          {!signedIn && <button className="ag-btn bp-cta" onClick={signIn}>SIGN IN</button>}
-          {signedIn && bp.ready > 0 && <button className="ag-btn bp-cta" onClick={claimAll}>CLAIM ALL · {bp.ready}</button>}
+            <span className="bp3-sub">{!signedIn ? 'SIGN IN TO EARN LEVELS' : maxed ? `MAXED · ${bp.xp.toLocaleString()} XP` : `${bp.into.toLocaleString()} / ${TIER_XP.toLocaleString()} XP`}</span>
+          </span>
+          <span className={`bp-ends${!bp.over && daysLeft <= 7 ? ' is-soon' : ''}`}>
+            {bp.over ? <><b>OVER</b><small>CLAIM BY {ends.toUpperCase()}</small></> : <><b>{daysLeftText(daysLeft)}</b><small>ENDS {ends.toUpperCase()}</small></>}
+          </span>
         </div>
-
-        {!bp.owned && sells && !bp.over && (
-          <div className="bp-buy ag-pop" style={{ '--d': '60ms' }}>
-            <span className="bp-buy-txt">
-              <span className="ag-eyebrow">PREMIUM TRACK</span>
-              <b>{value.items} pass-only items · {value.coins.toLocaleString()} coins</b>
-              <small>Plus coins, Coin Rushes and boosts. Everything you've already reached unlocks at once.</small>
-            </span>
-            {/* a sale (lib/pass.js PASS_SALE) on the dollar price: the website's Stripe checkout charges it; Google Play
-                shows its own store price, so the app on Android doesn't claim it */}
-            {sale && !PLAY_BILLING && <span className="bp-sale"><b>{sale.label} · {sale.off}% OFF</b><s>{PASS_PRICE}</s><em>{sale.price}</em><small>THROUGH {new Date(saleEnds(sale)).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()}</small></span>}
-            <button className="ag-btn ag-pro-cta bp-buy-btn" onClick={buy} disabled={busy || coinBusy}>{busy ? 'OPENING…' : `UNLOCK · ${store[passProductId(s.id)] ?? (sale && !PLAY_BILLING ? sale.price : PASS_PRICE)}`}</button>
-            <span className="bp-fine">{PLAY_BILLING ? 'Paid through Google Play. ' : IS_APP ? 'Secure Stripe checkout on build-a-player.com. ' : ''}One payment for {s.name}, no subscription.</span>
-            {err && <span className="bp-fine bp-fine--err">{err}</span>}
-            <button className="ag-btn ag-btn--ghost bp-buy-btn bp-buy-coins" onClick={buyCoins} disabled={busy || coinBusy || (signedIn && short > 0)}>
-              <span className="coin-ico coin-ico--sm" />{coinBusy ? 'UNLOCKING…' : `UNLOCK · ${PASS_COINS.toLocaleString()} COINS`}
-            </button>
-            <span className="bp-fine">{!signedIn ? 'Sign in to pay with coins.' : short > 0 ? `${p.coins.toLocaleString()} coins in the wallet: ${short.toLocaleString()} short.` : `${p.coins.toLocaleString()} coins in the wallet, ${(p.coins - PASS_COINS).toLocaleString()} left after.`}</span>
-            {coinNote && <span className="bp-fine bp-fine--err">{coinNote}</span>}
-          </div>
+        {(bp.owned || p.boosts?.xp > 0 || p.boosts?.rush > 0 || rushMs > 0 || xpMs > 0) && (
+          <span className="bp-hero-chips bp3-chips">
+            {bp.owned && <span className="ag-chip ag-chip--gold is-on"><IconCrown size={12} /> PREMIUM</span>}
+            {xpMs > 0 && <span className="ag-chip is-on"><IconBolt size={12} /> 2X XP · {fmtLeft(xpMs)}</span>}
+            {p.boosts?.xp > 0 && <button className="ag-chip bp-rush-use bp-xp-use" onClick={useXp}><IconBolt size={12} /> USE 2X XP{p.boosts.xp > 1 ? ` · ${p.boosts.xp}` : ''}</button>}
+            {rushMs > 0 && <span className="ag-chip ag-chip--gold is-on"><span className="coin-ico coin-ico--sm" /> 2X COINS · {fmtLeft(rushMs)}</span>}
+            {p.boosts?.rush > 0 && <button className="ag-chip bp-rush-use" onClick={useRush}><span className="coin-ico coin-ico--sm" /> USE COIN RUSH{p.boosts.rush > 1 ? ` · ${p.boosts.rush}` : ''}</button>}
+          </span>
         )}
+        {!signedIn && <button className="ag-btn bp-cta bp3-cta" onClick={signIn}>SIGN IN</button>}
+        {signedIn && bp.ready > 0 && <button className="ag-btn bp-cta bp3-cta" onClick={claimAll}>CLAIM ALL · {bp.ready}</button>}
 
-        <div className="bp-track">
-          <div className="bp-head" aria-hidden="true">
-            <span className="bp-head-lvl">LVL</span>
-            <span className="bp-head-pill bp-head-pill--f">FREE</span>
-            <span className="bp-head-pill bp-head-pill--p"><IconCrown size={12} /> PREMIUM{bp.owned ? null : <IconLock size={11} />}</span>
+        <div className="bp3-road" aria-label="Rewards by level">
+          <div className="bp3-lanes" aria-hidden="true">
+            <span className="bp3-lane bp3-lane--f">FREE</span>
+            <span className="bp3-lane bp3-lane--p">PREMIUM</span>
           </div>
-          {Array.from({ length: TIERS }, (_, k) => k + 1).map(t => {
-            const reached = signedIn && bp.started && t <= bp.tier
-            return (
-              <div key={t} data-tier={t} className={`bp-row${reached ? ' is-reached' : ''}${t === bp.tier ? ' is-now' : ''}`}>
-                <span className="bp-num">{t}</span>
-                <Cell r={s.free[t]} tier={t} track="f" reached={reached} claimed={!!bp.claimed.f[t]} locked={false} name={name} onClaim={claim} flash={flash === `f${t}`} />
-                <Cell r={s.premium[t]} tier={t} track="p" reached={reached} claimed={!!bp.claimed.p[t]} locked={!bp.owned} name={name} onClaim={claim} flash={flash === `p${t}`} />
-              </div>
-            )
-          })}
+          <div className="bp3-track" ref={trackRef}>
+            {Array.from({ length: TIERS }, (_, k) => k + 1).map(t => {
+              const reached = signedIn && bp.started && t <= bp.tier
+              return (
+                <div key={t} data-tier={t} className={`bp3-col${reached ? ' is-reached' : ''}${t === bp.tier ? ' is-now' : ''}`}>
+                  <span className="bp3-num">{t}</span>
+                  <Cell r={s.free[t]} tier={t} track="f" reached={reached} claimed={!!bp.claimed.f[t]} locked={false} name={name} onClaim={claim} flash={flash === `f${t}`} />
+                  <Cell r={s.premium[t]} tier={t} track="p" reached={reached} claimed={!!bp.claimed.p[t]} locked={!bp.owned} name={name} onClaim={claim} flash={flash === `p${t}`} />
+                </div>
+              )
+            })}
+          </div>
         </div>
-        <p className="bp-note">Every {TIER_XP} XP you earn this season is a level, and your level starts over next season. Pass items are only on the pass; one you already have pays coins instead. A Coin Rush is 3 hours of double coins from every game, and 2x XP an hour of double XP, from when you use them. Hot Hand and Quick Heal are for Career.</p>
+
+        {premiumOffer && (
+          <button className="bp3-offer hub-press" onClick={() => { sfx('tap'); setOffer(true) }}>
+            <span className="bp3-offer-txt">
+              <small><IconCrown size={12} /> PREMIUM TRACK{sale && !PLAY_BILLING ? ` · ${sale.off}% OFF` : ''}</small>
+              <b>{value.items} pass-only items · {value.coins.toLocaleString()} coins</b>
+            </span>
+            <span className="bp3-offer-go">UNLOCK</span>
+          </button>
+        )}
       </div>
+
+      <AnimatePresence>
+        {offer && premiumOffer && (
+          <HubSheet key="offer" eyebrow={`BUILDER PASS · ${s.name.toUpperCase()}`} title="Premium track" onClose={() => setOffer(false)} className="bp3-sheet">
+            <div className="bp-buy">
+              <span className="bp-buy-txt">
+                <b>{value.items} pass-only items · {value.coins.toLocaleString()} coins</b>
+                <small>Plus coins, Coin Rushes and boosts. Everything already reached unlocks at once.</small>
+              </span>
+              {/* a sale (lib/pass.js PASS_SALE) on the dollar price: the website's Stripe checkout charges it; Google Play
+                  shows its own store price, so the app on Android doesn't claim it */}
+              {sale && !PLAY_BILLING && <span className="bp-sale"><b>{sale.label} · {sale.off}% OFF</b><s>{PASS_PRICE}</s><em>{sale.price}</em><small>THROUGH {new Date(saleEnds(sale)).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()}</small></span>}
+              <button className="ag-btn ag-pro-cta bp-buy-btn" onClick={buy} disabled={busy || coinBusy}>{busy ? 'OPENING…' : `UNLOCK · ${store[passProductId(s.id)] ?? (sale && !PLAY_BILLING ? sale.price : PASS_PRICE)}`}</button>
+              <span className="bp-fine">{PLAY_BILLING ? 'Paid through Google Play. ' : IS_APP ? 'Secure Stripe checkout on build-a-player.com. ' : ''}One payment for {s.name}, no subscription.</span>
+              {err && <span className="bp-fine bp-fine--err">{err}</span>}
+              <button className="ag-btn ag-btn--ghost bp-buy-btn bp-buy-coins" onClick={buyCoins} disabled={busy || coinBusy || (signedIn && short > 0)}>
+                <span className="coin-ico coin-ico--sm" />{coinBusy ? 'UNLOCKING…' : `UNLOCK · ${PASS_COINS.toLocaleString()} COINS`}
+              </button>
+              <span className="bp-fine">{!signedIn ? 'Sign in to pay with coins.' : short > 0 ? `${p.coins.toLocaleString()} coins in the wallet: ${short.toLocaleString()} short.` : `${p.coins.toLocaleString()} coins in the wallet, ${(p.coins - PASS_COINS).toLocaleString()} left after.`}</span>
+              {coinNote && <span className="bp-fine bp-fine--err">{coinNote}</span>}
+            </div>
+          </HubSheet>
+        )}
+        {info && (
+          <HubSheet key="info" eyebrow="BUILDER PASS" title="How it works" onClose={() => setInfo(false)}>
+            <p className="hs-line">Every {TIER_XP} XP earned this season is a level: seasons, missions, live games and the daily login all count. The level starts over next season.</p>
+            <p className="hs-line">Pass items are only on the pass; one already owned pays coins instead. A Coin Rush is 3 hours of double coins from every game, and 2x XP an hour of double XP, from when they're used. Hot Hand and Quick Heal are for Career.</p>
+          </HubSheet>
+        )}
+      </AnimatePresence>
 
       {got && (
         <div className="sh-bought" style={{ '--rar': RARITY[itemById(got)?.rarity ?? 0].color }} onClick={() => setGot(null)}>
           <div className="sh-bought-card">
-            <span className="ag-eyebrow">UNLOCKED · IN YOUR LOCKER</span>
+            <span className="ag-eyebrow">UNLOCKED · IN THE LOCKER</span>
             {itemById(got)?.slot === 'avatar' ? <AvatarBadge cos={{ avatar: got }} name={name} size={72} /> : <ItemPreview item={itemById(got)} name={name} />}
             <span className="sh-bought-name">{itemById(got)?.name}</span>
           </div>
