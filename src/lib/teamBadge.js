@@ -349,22 +349,43 @@ export function confTagSvg({ text = '', size = 200 } = {}) {
 // gloss, gradients, bevels or drop shadows. A sharp modern shield (chamfered shoulders, a long point), the field in
 // the team's colour with its lower third a flat darker tone split off by a thin accent bar, an inset keyline, and the
 // letters in heavy condensed caps, tightly set, in the team's number colour with no outline.
-export function flatBadgeSvg({ league = 'nfl', team = '', colors, size = 200 } = {}) {
+export function flatBadgeSvg({ league = 'nfl', team = '', colors, size = 200, place = '' } = {}) {
+  // v2 (owner 12-02: "not detailed enough, not AAA"): a pro sports mark's layering, still flat (no gloss, gradients
+  // or blur): a dark outer keyline, a ring in the team's second colour, a fine white inline, a two-tone field split
+  // by an accent bar with a flat hatch in its lower half, a peak at the crown, the letters in heavy condensed caps
+  // with a white inline, a dark outline and a hard offset block shadow, and the city on a folded banner
   const u = 'f' + (++seq).toString(36) + '_'
   const [, look, t] = prep(league, team, colors)
   const S = 'M18 8H82L92 18V52C92 70 76 84 50 94C24 84 8 70 8 52V18Z'
-  const inset = 'M21 13H79L87 21V52C87 67 73 79 50 88C27 79 13 67 13 52V21Z'
+  const ink = '#0a0c0f'
   const lo = lum(look.f) < 0.006 ? mix(look.f, '#ffffff', 0.1) : shade(look.f, 0.68)
   const acc = dist(look.r, look.f) < 50 ? (lum(look.f) > 0.5 ? shade(look.f, 0.45) : '#ffffff') : look.r
-  const key = lum(look.f) > 0.6 ? shade(look.f, 0.5) : mix(look.f, '#ffffff', 0.55)
-  const n = t.length
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">` +
-    `<defs><clipPath id="${u}c"><path d="${S}"/></clipPath></defs>` +
-    `<path d="${S}" fill="${look.f}"/>` +
-    `<g clip-path="url(#${u}c)"><rect x="0" y="66" width="100" height="40" fill="${lo}"/><rect x="0" y="62.5" width="100" height="3.5" fill="${acc}"/>` +
-    // one detail per mark: a small notch of the accent under the letters' baseline, the point's tip
-    `<path d="M44 94L50 82L56 94Z" fill="${acc}" opacity=".9"/></g>` +
-    `<path d="${inset}" fill="none" stroke="${key}" stroke-width="1.1" opacity=".75"/>` +
-    word('mono', t, 50, 41, n >= 3 ? 27 : 32, 66, { fill: look.i, track: 1.5, stretch: 1.06, id: u + 'm' }) +
-    '</svg>'
+  const n = t.length, city = fitPlace(placeText(place))
+  const sc = (k, d = S) => `transform="translate(50 50) scale(${k}) translate(-50 -50)"`
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"><defs><clipPath id="${u}c"><path d="${S}" ${sc(0.86)}/></clipPath>` +
+    `<pattern id="${u}h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.1" height="3" fill="#000" opacity=".14"/></pattern></defs>`
+  // the frame: keyline, the second colour's ring, the white inline
+  o += `<path d="${S}" fill="${ink}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`
+  o += `<path d="${S}" fill="${acc}" ${sc(0.95)}/>`
+  o += `<path d="${S}" fill="#ffffff" ${sc(0.9)}/>`
+  // the field
+  o += `<path d="${S}" fill="${look.f}" ${sc(0.86)}/>`
+  o += `<g clip-path="url(#${u}c)"><rect x="0" y="63" width="100" height="40" fill="${lo}"/><rect x="0" y="63" width="100" height="40" fill="url(#${u}h)"/>` +
+    `<rect x="0" y="60.4" width="100" height="1.2" fill="${ink}" opacity=".5"/><rect x="0" y="61.2" width="100" height="2.6" fill="${acc}"/>` +
+    // the crown's peak: a chevron of the second colour under the top edge
+    `<path d="M38 13L50 21L62 13V17L50 25L38 17Z" fill="${acc}"/></g>`
+  // the letters: block shadow, dark outline, white inline, the fill
+  const cy = city ? 42 : 46, h = n >= 3 ? 26 : 31, mw = 60
+  o += word('mono', t, 51.4, cy + 1.8, h, mw, { fill: ink, line: ink, lw: 7, track: 1.5, stretch: 1.06, id: u + 'sh' })
+  o += word('mono', t, 50, cy, h, mw, { fill: look.i, line: lum(look.i) > 0.7 ? ink : '#ffffff', lw: 3, line2: ink, lw2: 2.4, track: 1.5, stretch: 1.06, id: u + 'm' })
+  // the city's banner across the lower band, its tails folded back
+  if (city) {
+    const by = 66, bh = 11
+    const fold = shade(acc, 0.6), face = acc, txt = lum(acc) > 0.6 ? ink : '#ffffff'
+    o += `<path d="M14 ${by + 2}H24V${by + bh + 2}H14L17.5 ${by + bh / 2 + 2}Z" fill="${fold}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/>`
+    o += `<path d="M86 ${by + 2}H76V${by + bh + 2}H86L82.5 ${by + bh / 2 + 2}Z" fill="${fold}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/>`
+    o += `<rect x="20" y="${by}" width="60" height="${bh}" fill="${face}" stroke="${ink}" stroke-width="1.2"/>`
+    o += word('mono', city, 50, by + bh / 2, 6.2, 54, { fill: txt, track: 5, id: u + 'p' })
+  }
+  return o + '</svg>'
 }
