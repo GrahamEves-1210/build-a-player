@@ -451,7 +451,8 @@ function stitching(kit, S, u) {
 // Settings → Simple jerseys (owner 12-01): the earlier flat 2D drawing, no render over it (read once: the setting reloads)
 export const SIMPLE_JERSEYS_KEY = 'bap_simple_jerseys'
 // (owner 12-01: 2D jerseys by default; the 3D ones only when the setting is turned off, '0')
-const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) !== '0' } catch { return true } })()
+// (owner 12-02: the 3D jerseys the default again, made calmer; 2D in Settings)
+const SIMPLE = (() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })()
 export const simpleJerseys = () => SIMPLE
 function jersey3d(kit, number, cut, u, mode = 'L') {
   if (!LAYERS || SIMPLE) return null
@@ -573,7 +574,8 @@ function tank3d(kit, number, u, mode) {
     }
     return o
   }
-  const city = place ? archWord('mono', place, 100, wy, 22, 80, 100, { fill: kit.num, line: numLine, lw: 5, track: 7, sx: 1.12 }) : ''
+  // (owner 12-02: the 3D jerseys calmer: the city straight across, not the big arch)
+  const city = place ? archWord('mono', place, 100, wy + 4, 16, 70, 0, { fill: kit.num, line: numLine, lw: 4, track: 7, sx: 1.05 }) : ''
   const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
   // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
   const big = numW(round ? 58 : 54, round ? 104 : 108, 100, 6, 'nb')
