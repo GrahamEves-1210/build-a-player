@@ -172,6 +172,7 @@
 .ovh-modes .ag-ways-label { display: none; }
 .ovh-modes { background: none !important; }
 /* a mode's line takes a second row before it's ever cut ("ACADEMY TO THE PLAYER OF THE …"; polish 12-02) */
+.ovh-modes .ag-mc-head b { white-space: normal !important; }   /* (and its name: "COLLEGE FOOTBA" in a half-width cell) */
 .ovh-modes .ag-mc-head small { white-space: normal !important; text-overflow: clip !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .ovh-legal { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 6px 6px; }
 .ovh-legal .ag-home-maker { margin: 0; }

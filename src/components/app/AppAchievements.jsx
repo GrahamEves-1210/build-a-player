@@ -40,7 +40,7 @@ export default function AppAchievements({ onClose }) {
     return (st[b.metric] ?? 0) / b.goal - (st[a.metric] ?? 0) / a.goal
   })
   return (
-    <div className="ag-screen">
+    <div className="ag-screen ovh-sticky">
       <div className="ag-screen-head">
         <div>
           <span className="ag-eyebrow">LIFETIME GOALS</span>

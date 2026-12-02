@@ -103,3 +103,15 @@ html.ovh-shell .ag-dock-floor { display: none !important; }
 /* the tab roots (Shop, Daily, Ranks, Profile) in the app: the tab bar is the way around, so no close key on them
    (a tab is never "closed"; polish 12-02). The website keeps its X. */
 html.is-app .ovh-root-x { display: none !important; }
+
+/* a long screen that scrolls as a whole (Achievements, Cards, Online, Sound Lab): its title bar stays put, a native
+   nav bar, over the list going by under it (its box starts at the screen's top edge, the safe area inside it) */
+@media (max-width: 768px) {
+  html.is-app .ag-screen.ovh-sticky > .ag-screen-head:first-child {
+    position: sticky; top: calc(-1 * (var(--safe-top, 0px) + 6px)); z-index: 6;   /* (sticky counts from inside the screen's padding) */
+    margin-top: calc(-1 * (var(--safe-top, 0px) + 6px)); padding-top: calc(var(--safe-top, 0px) + 16px);
+    background: var(--bap-bg, #080c14); box-shadow: 0 1px 0 var(--bap-hair, rgba(255, 255, 255, .08));
+  }
+  /* a long title gives way to its keys (ACHIEVEMENTS ran under SIGN IN at 375) */
+  html.is-app .ag-screen.ovh-sticky > .ag-screen-head .ag-h1 { font-size: clamp(24px, 7.2vw, var(--bap-d-1, 36px)); }
+}

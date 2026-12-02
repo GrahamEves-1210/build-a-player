@@ -57,7 +57,7 @@ export default function AppSoundLab({ onClose }) {
     try { await navigator.clipboard.writeText(summary); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setCopied(false) }
   }
   return (
-    <div className="ag-screen sl">
+    <div className="ag-screen sl ovh-sticky">
       <div className="ag-screen-head">
         <div><span className="ag-eyebrow">PICK BY EAR</span><h1 className="ag-h1">Sound Lab</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>

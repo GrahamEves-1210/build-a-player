@@ -12,7 +12,7 @@ export default function AppOnline({ sport = 'nfl', onClose }) {
   const p = useProgress()
   const o = p.stats?.online ?? { played: 0 }
   return (
-    <div className={`ag-screen ol ol--${sport}`}>
+    <div className={`ag-screen ol ol--${sport} ovh-sticky`}>
       <div className="ag-screen-head">
         <div><span className="ag-eyebrow">LIVE MODES</span><h1 className="ag-h1">Online</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>

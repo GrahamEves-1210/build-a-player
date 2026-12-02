@@ -307,7 +307,7 @@ export default function AppCards({ sport: startSport, onClose }) {
   }, [openSet, openData])
 
   return (
-    <div className={`ag-screen ag-screen--${startSport}`}>
+    <div className={`ag-screen ag-screen--${startSport} ovh-sticky`}>
       <div className="ag-screen-head">
         <div>
           <span className="ag-eyebrow">COLLECTION · {data ? totals.owned : Object.keys(p.cards).length} CARDS</span>
