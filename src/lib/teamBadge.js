@@ -285,7 +285,7 @@ function flagBadge(t, colors, u, small) {
   out.push(box(`fill="none" stroke="url(#${u}r)" stroke-width="${rimW}"`))
   if (!small) out.push(`<path d="M${x + rx} ${y - rimW / 2 + 0.5}H${x + w - rx}" stroke="#fff" stroke-width=".7" opacity=".7"/>`)
   // the code over the flag (owner 12-02): white block letters in a heavy dark outline, readable on any flag
-  out.push(word('mono', String(t ?? '').slice(0, 3), 50, 51, small ? 36 : 33, 84, { fill: '#ffffff', line: norm(colors?.[0]) ?? '#0a0c0f', lw: small ? 4 : 3.2, line2: '#0a0c0f', lw2: small ? 2 : 1.6, bold: 2.6, track: 3, stretch: 1.12, shadow: small ? 0 : 0.35, id: u + 'fc' }))   // (styled like the club crests' letters, owner 12-02)
+  out.push(word('mono', String(t ?? '').slice(0, 3), 50, 51, small ? 36 : 32, 84, { fill: '#ffffff', line: '#0a0c0f', lw: small ? 5 : 4.4, bold: 1.2, track: 5, stretch: 1.06, shadow: small ? 0 : 0.35, id: u + 'fc' }))   // (styled like the club crests' letters, owner 12-02)
   return out.join('')
 }
 
