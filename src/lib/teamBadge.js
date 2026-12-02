@@ -60,6 +60,15 @@ const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' 
 // the field's pattern, clipped to the field
 function pattern(kind, look, u, rib = false) {
   const out = []
+  if (kind === 'pro') {
+    // (owner 12-02: more creative, AAA: the crest reads as a football) pebbled leather, the panel seams curving in at
+    // both tips, and the laces stitched across the top
+    out.push(`<pattern id="${u}pb" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r=".45" fill="#000" opacity=".22"/></pattern><rect width="100" height="100" fill="url(#${u}pb)"/>`)
+    const seam = lum(look.f) < 0.05 ? mix(look.f, '#ffffff', 0.25) : shade(look.f, 0.55)
+    out.push(`<g fill="none" stroke="${seam}" stroke-width="1.3" opacity=".8"><path d="M19 22C14 34 14 66 19 78"/><path d="M81 22C86 34 86 66 81 78"/></g>`)
+    const lace = lum(look.f) > 0.75 ? shade(look.f, 0.45) : '#f4f1ea'
+    out.push(`<g stroke="${lace}" stroke-linecap="round"><path d="M38 ${rib ? 20.5 : 23}H62" stroke-width="1.6"/>${[40.5, 45.2, 50, 54.8, 59.5].map(x => `<path d="M${x} ${rib ? 18 : 20.5}V${rib ? 23 : 25.5}" stroke-width="1.9"/>`).join('')}</g>`)
+  }
   if (kind === 'pro' && look.b?.length) {
     // the sleeve stripes, across the crest below the letters (below the place's ribbon, where it has one)
     const n = look.b.length, w = n >= 3 ? (rib ? 3.2 : 4.2) : (rib ? 4 : 5.2), gap = n >= 3 ? 0 : (rib ? 1.8 : 2.4)
@@ -318,7 +327,7 @@ export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', siz
       word('mono', chip, 50, 85, 9, 34, { fill: '#e8ecef', id: u + 'h' }) + '</svg>'
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">` +
-    both(badge(kind, look, t, u + 'l', false), badge(kind, look, t, u + 's', true)) + '</svg>'
+    `<g transform="translate(50 50) scale(1.06) translate(-50 -50)">` + both(badge(kind, look, t, u + 'l', false), badge(kind, look, t, u + 's', true)) + '</g></svg>'   // (a size up, owner 12-02)
 }
 
 // A conference: its three letters on the slanted tag the app used before the badges (owner 11-25 and 11-27: a

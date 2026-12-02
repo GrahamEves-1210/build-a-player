@@ -340,9 +340,10 @@ function dieCut(kit, n, tank, u, V, only = '') {
     // the number: the sewn twill, flat (bold: a hard drop under it)
     // the city over the number (lib/jerseyArt.js chestOn), large only; the number steps down a little under it
     const cutK = tank ? 'tank' : 'tee', wl = !small && kit.place ? CHEST[cutK][5] : 0
-    if (wl) out.push(chestOn(kit, cutK, { fill: o.fill, line: o.line }))
+    // (owner 12-02: the city straight across in clean condensed caps, not the curved cartoon lettering)
+    if (wl) { const [ccx, ccy, ch, cmw] = CHEST[cutK]; out.push(word('mono', String(kit.place).toUpperCase().replace(/[^A-Z0-9&' .-]/g, ''), ccx, ccy + 2, ch * 0.92, cmw * 0.92, { fill: o.fill, line: o.line, lw: 3, track: 6, id: u + 'cw' })) }
     if (n) {
-      const [cx, cy0, nh0, nw] = small ? S.small : S.num, cy = cy0 + wl, nh = wl ? nh0 * 0.94 : nh0
+      const [cx, cy0, nh0, nw0] = small ? S.small : S.num, cy = cy0 + wl, nh = (wl ? nh0 * 0.94 : nh0) * (small ? 1 : 1.08), nw = nw0 * (small ? 1 : 1.06)   // (numbers a touch bigger, owner 12-02)
       out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: small ? (V.ink ? 0.22 : 0) : 0.2, id: u + (small ? 'ns' : 'nl') }))
     }
     if (tank) S.arms.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${small ? 8 : 5.5}"/>`))
