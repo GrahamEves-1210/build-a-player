@@ -248,6 +248,7 @@ function Standings({ p, board }) {
   const [which, setWhich] = useState('today')
   return (
     <section className="dv2-boards" aria-label="Standings">
+      {!IS_APP && <header className="dv2-head"><h2>LEADERBOARDS</h2></header>}
       <div className="dv2-panel">
         <div className="dv2-seg" role="tablist" aria-label="Board">
           {[['today', 'DAILY CHALLENGE'], ['cup', 'WEEKLY CUP']].map(([id, label]) => (
@@ -295,7 +296,8 @@ function Missions({ p }) {
 // A tab with something to claim carries a red count; Daily opens on the streak when a reward is waiting there.
 const TABS = [['today', 'TODAY'], ['streak', 'STREAK'], ['boards', 'BOARDS']]
 
-export default function AppDaily({ sport, onClose }) {
+// the app overhaul (12-02): the phone app only; the website keeps its own Daily (AppDailyWeb, below)
+function AppDailyApp({ sport, onClose }) {
   const p = useProgress()
   const reset = useCountdown()
   const isBucket = sport === 'bucket'
@@ -348,4 +350,50 @@ export default function AppDaily({ sport, onClose }) {
       </div>
     </div>
   )
+}
+
+// The website's Daily, as it was before the app overhaul (the overhaul is the phone app's only)
+function AppDailyWeb({ sport, onClose }) {
+  const p = useProgress()
+  const reset = useCountdown()
+  const isBucket = sport === 'bucket'
+  const dc = dailyState()
+  const board = useDailyBoard(dc)
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()
+  return (
+    <div className={`ag-screen ag-screen--${sport} dv2`}>
+      <header className="dv2-top">
+        <div className="dv2-bar">
+          <h1 className="dv2-title">Daily</h1>
+          <span className="dv2-reset"><small>RESETS IN</small><b>{reset}</b></span>
+          <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
+        </div>
+      </header>
+      <div className="dv2-body">
+        <div className="dv2-main">
+          <Streak p={p} />
+          <section className="dv2-today" aria-label="Today">
+            <header className="dv2-head"><h2>TODAY</h2><span className="dv2-head-end">{today}</span></header>
+            <div className="dv2-events">
+              <Challenge p={p} sport={sport} dc={dc} board={board} />
+              {/* Salary Cap: Home's own Salary Cap card (owner 11-30), the same button, beside the Challenge */}
+              <button className="ag-way ag-mc ag-mc--salary ag-way--quick ag-daily-sal dv2-sal" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'salarycap' })) }}>
+                <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
+                <span className="ag-mc-shot" aria-hidden="true"><img src={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+              </button>
+            </div>
+          </section>
+          <Missions p={p} />
+        </div>
+        <aside className="dv2-side">
+          <Standings p={p} board={board} />
+        </aside>
+      </div>
+      <ScreenFooter sport={sport} />
+    </div>
+  )
+}
+
+export default function AppDaily(props) {
+  return IS_APP ? <AppDailyApp {...props} /> : <AppDailyWeb {...props} />
 }

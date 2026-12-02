@@ -14,6 +14,7 @@ import { IconArrow, IconCoin, IconClose } from './icons'
 import { Empty } from '../ui/Bap'
 import { goSport } from '../../lib/sportSwitch'
 import { ScreenFooter } from '../SiteFooter'
+import { IS_APP } from '../../lib/platform'
 
 // Ranks (the dock's tab). Three questions, one tab each: where do I stand online,
 // who's winning today, and who holds the records. Every board is the same list; the
@@ -74,13 +75,14 @@ function SubTabs({ items, value, onPick, label, chips = false }) {
   const ref = useRef(null)
   // the lit one stays in view (a position far along the row)
   useEffect(() => {
+    if (!IS_APP) return
     const row = ref.current, on = row?.querySelector('.is-on')
     if (row && on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = on.offsetLeft - 16
   }, [value])
   return (
     <div className={`lbd-sub${chips ? ' lbd-chips' : ''}`} role="tablist" aria-label={label} ref={ref}>
       {items.map(b => (
-        <button key={b.id} role="tab" aria-selected={b.id === value} className={b.id === value ? 'is-on' : ''} onClick={() => { if (b.id === value) return; onPick(b.id); sfx('tap') }}>{b.label}</button>
+        <button key={b.id} role="tab" aria-selected={b.id === value} className={b.id === value ? 'is-on' : ''} onClick={() => { if (IS_APP && b.id === value) return; onPick(b.id); sfx('tap') }}>{b.label}</button>
       ))}
     </div>
   )
@@ -265,7 +267,8 @@ function RecordRow({ b, opts, wait, onOpen, style }) {
   )
 }
 
-export default function AppLeaderboards({ sport, adsDisabled = false }) {
+// the app overhaul (12-02): the phone app only; the website keeps its own Ranks (AppLeaderboardsWeb, below)
+function AppLeaderboardsApp({ sport, adsDisabled = false }) {
   const p = useProgress()
   const uid = p.user?.id ?? null
   const [tab, setTab] = useState('online')
@@ -408,4 +411,143 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
       )}
     </div>
   )
+}
+
+// The website's Ranks, as it was before the app overhaul (the overhaul is the phone app's only)
+function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
+  const p = useProgress()
+  const uid = p.user?.id ?? null
+  const [tab, setTab] = useState('online')
+  const [friendsPick, setFriendsPick] = useFriendsOnly()
+  const friendsOn = friendsPick && !!uid   // (signing out with Friends on must not leave empty boards)
+  const [friendIds, setFriendIds] = useState(() => (friendIdsOf.uid === uid ? friendIdsOf.ids : null))
+
+  useEffect(() => {
+    if (!friendsOn || (friendIdsOf.uid === uid && friendIdsOf.ids)) return
+    let live = true
+    loadFriends(uid).then(r => {
+      const ids = (r.friends ?? []).map(f => f.id)
+      friendIdsOf = { uid, ids }
+      if (live) setFriendIds(ids)
+    }, () => {})
+    return () => { live = false }
+  }, [friendsOn, uid])
+
+  // Records and the Daily Grid belong to a sport: starts on the one being played, either can be read
+  const [boardSport, setBoardSport] = useState(SPORTS.some(s => s.id === sport) ? sport : 'nfl')
+  const positions = useMemo(() => positionsFor(boardSport), [boardSport])
+  const [footballPos, setPosition] = useState(() => {
+    const all = positionsFor('nfl')
+    let last = ''
+    try { last = (localStorage.getItem('lastPosition') || '').toUpperCase() } catch {}
+    return all.includes(last) ? last : all[0]
+  })
+  // (baseball: batter or pitcher, its own pick; it starts on the one being played)
+  const [baseballPos, setBaseballPos] = useState(() => { try { return localStorage.getItem('baseballPosition') === 'pit' ? 'pit' : 'bat' } catch { return 'bat' } })
+  const position = boardSport === 'bucket' ? null : boardSport === 'baseball' ? baseballPos : footballPos
+  const [pick, setPick] = useState({ online: 'rating', today: 'daily' })
+  const [btMode, setBtMode] = useState('bt')
+  const [open, setOpen] = useState(null)   // a record's full board
+
+  const boards = tab === 'online' ? onlineBoards(sport) : tab === 'today' ? todayBoards(sport) : null
+  // (the Cup is a cached top 50 that a friend is rarely on: it can't be narrowed to friends)
+  // (baseball with no Grid of its own has no Grid tab: it never shows another sport's)
+  const shown = boards ? boards.filter(b => !(friendsOn && b.id === 'cup') && !(b.id === 'grid' && boardSport === 'baseball' && !hasGrid('baseball'))) : boards
+  const picked = tab === 'records' ? open : shown.find(b => b.id === pick[tab]) ?? shown[0]
+  // (soccer has no Daily Grid: on the grid it reads football's)
+  const onGrid = picked?.id === 'grid'
+  const dataSport = onGrid && !hasGrid(boardSport) ? 'nfl' : boardSport
+  const opts = { sport: dataSport, position, uid, friendIds: friendsOn ? friendIds ?? [] : undefined }
+  const isBlacktop = picked?.id === 'bt'
+  const current = isBlacktop ? { ...picked, id: btMode } : picked
+  // (Friends on before the friends list is in: loading, not an empty board)
+  const waitFriends = friendsOn && friendIds == null
+  const { res: board, busy, failed, retry } = useBoard(current?.id, opts, waitFriends)
+  // the board on screen first; then, when the browser is idle, the boards beside it, so a tap on one paints at once
+  const siblings = boards && !board?.error && board && !busy ? shown.map(b => b.id).filter(id => id !== current.id).join() : ''
+  useEffect(() => { if (siblings && !waitFriends) prefetchBoards(siblings.split(','), opts) }, [siblings, opts.sport, opts.position, uid, friendsOn && friendIds ? friendIds.join() : ''])
+
+  const records = useMemo(() => recordBoards(boardSport, position), [boardSport, position])
+  const groups = useMemo(() => [...new Set(records.map(r => r.group))], [records])
+
+  // (undefined while it loads: its line holds its place)
+  const [champ, setChamp] = useState(undefined)
+  useEffect(() => { if (tab === 'today' && current?.id === 'cup') lastWeekChampion().then(setChamp, () => setChamp(null)) }, [tab, current?.id])
+
+  // the mobile in-feed ad: one slot, asked for once
+  useEffect(() => {
+    if (adsDisabled || window.innerWidth > 768) return
+    rampAdd([{ type: 'standard_iab_cntr1', selectorId: AD_ID }])
+  }, [adsDisabled])
+
+  const overview = tab === 'records' && !open
+  const pickTab = id => { setTab(id); setOpen(null); sfx('tap'); document.querySelector('.lbd-screen')?.scrollTo({ top: 0 }) }
+
+  return (
+    <div className="ag-screen lbd-screen">
+      <div className="lbd-wrap">
+        {/* the page's title bar, the dock's other screens' (eyebrow, title, close to Home) */}
+        <header className="ag-screen-head lbd-top">
+          <div>
+            <span className="ag-eyebrow">LEADERBOARDS</span>
+            <h1 className="ag-h1">Ranks</h1>
+          </div>
+          <button className="ag-round-btn" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
+        </header>
+
+        <div className="lbd-cols">
+        <div className="lbd-side">
+        {!!uid && (
+          <div className="lbd-scope" role="group" aria-label="Whose scores">
+            <button className={friendsOn ? '' : 'is-on'} aria-pressed={!friendsOn} onClick={() => setFriendsPick(false)}>EVERYONE</button>
+            <button className={friendsOn ? 'is-on' : ''} aria-pressed={friendsOn} onClick={() => setFriendsPick(true)}>FRIENDS</button>
+          </div>
+        )}
+
+        <div className="ag-seg lbd-tabs" role="tablist" aria-label="Ranks">
+          {TABS.map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => pickTab(id)}>
+              {tab === id && <motion.span layoutId="lbd-tab" className="ag-seg-pill" transition={SPRING_LAYOUT} />}
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {boards && <SubTabs items={shown} value={picked.id} onPick={id => setPick(s => ({ ...s, [tab]: id }))} label="Boards" />}
+        {isBlacktop && <SubTabs items={blacktopModes()} value={btMode} onPick={setBtMode} label="Game size" />}
+        {(overview || current?.id === 'grid') && <SubTabs items={onGrid ? GRID_SPORTS : SPORTS} value={dataSport} onPick={id => { setBoardSport(id); setOpen(null) }} label="Sport" />}
+        {overview && positions.length > 0 && (/* (baseball's Grid is batters only: no picker there) */
+          <SubTabs items={positions.map(x => ({ id: x, label: positionLabel(boardSport, x) }))} value={position} onPick={boardSport === 'baseball' ? setBaseballPos : setPosition} label="Position" />
+        )}
+        {open && (
+          <button className="lbd-back" onClick={() => { setOpen(null); sfx('tap') }}><IconArrow size={16} style={{ transform: 'rotate(180deg)' }} /> RECORDS</button>
+        )}
+        {open && <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(' · ')}</i>{open.note && <em>{open.note}</em>}</h2>}
+
+        {tab === 'today' && current?.id === 'cup' && <div className="lbd-left">{cupLeft()}</div>}
+        {current && <Standing boardId={current.id} board={board} unit={current.unit} p={p} sport={sport} boardSport={dataSport} />}
+        {tab === 'today' && current?.id === 'cup' && (champ
+          ? <div className="lbd-champ"><span>LAST WEEK'S CHAMPION</span><b><NameTag name={champ.name} uid={champ.uid} /></b><em>{champ.display}</em></div>
+          : champ === undefined && <div className="lbd-champ" aria-hidden="true"><span>LAST WEEK'S CHAMPION</span><b><i className="lbd-sk lbd-sk-champ" /></b><em><i className="lbd-sk lbd-sk-champ-val" /></em></div>)}
+
+        </div>
+
+        <div className="lbd-list">
+          {overview
+            ? groups.flatMap((g, gi) => [
+                <div key={g} className="lbd-group" style={{ order: gi * 40 }}>{g}</div>,
+                ...records.filter(r => r.group === g).map((r, i) => <RecordRow key={`${r.id}${position}`} b={r} opts={opts} wait={waitFriends} onOpen={setOpen} style={{ order: gi * 40 + i + 1 }} />),
+              ])
+            : <BoardList boardId={current.id} board={board} busy={busy} failed={failed} retry={retry} unit={current.unit} me={uid} friends={friendsOn} onEveryone={() => setFriendsPick(false)} />}
+          {!adsDisabled && <div id={AD_ID} className="ad-cntr1-mobile lb-list-ad" style={{ order: overview ? 1000 : AD_AFTER }} />}
+        </div>
+        </div>
+      </div>
+      <ScreenFooter sport={sport} />
+    </div>
+  )
+}
+
+export default function AppLeaderboards(props) {
+  return IS_APP ? <AppLeaderboardsApp {...props} /> : <AppLeaderboardsWeb {...props} />
 }

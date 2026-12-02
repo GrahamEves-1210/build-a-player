@@ -12,7 +12,7 @@ import { AwardCard, statPairs } from '../sim/SimKit'
 import { TrophyArt, TrophyDefs } from './TrophyArt'
 import { NameTag } from './NameTag'
 import { appSafe } from '../../lib/appTerms'
-import { CLEAN } from '../../lib/platform'
+import { CLEAN, IS_APP } from '../../lib/platform'
 
 // Season reveal, the app version: the moment card the season pauses on, the
 // matchup card for the game just played, the season pulse, the wire of
@@ -25,7 +25,8 @@ const nick = opp => (opp || '').split(' ').slice(-1)[0]
 // the score row's place, the way the clean build shows it, with the three long ones in their everyday short form
 // (badge over name on a phone: twelve letters don't fit a third of the card; polish 12-02)
 const LONG = { INDIANAPOLIS: 'Indy', PHILADELPHIA: 'Philly', JACKSONVILLE: 'Jax' }
-const placeOf = (name, sport) => { const t = CLEAN ? appSafe(String(name ?? ''), sport === 'bucket' ? 'basketball' : 'football') : String(name ?? ''); return LONG[t.toUpperCase()] ?? t }
+// (the phone app only: the website shows the name as it was)
+const placeOf = (name, sport) => { if (!IS_APP) return name; const t = CLEAN ? appSafe(String(name ?? ''), sport === 'bucket' ? 'basketball' : 'football') : String(name ?? ''); return LONG[t.toUpperCase()] ?? t }
 
 // ── Moment: the season pauses here ──────────────────────────────────────────
 // Moments on / off (the sim page's team card): components/simFlow.jsx, light enough for the soccer and baseball

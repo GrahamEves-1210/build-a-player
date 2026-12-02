@@ -6,7 +6,7 @@ import { RATINGS_PATCH } from '../../data/ratings-patch'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
-import { CLEAN } from '../../lib/platform'
+import { CLEAN, IS_APP } from '../../lib/platform'
 
 // Patch notes (opens once after an update; the menu has it too). The words: lib/whatsNew.js.
 // The Ratings tab: data/ratings-patch.js, generated from scripts/ratings, by team.
@@ -58,10 +58,9 @@ export default function AppWhatsNew({ onClose }) {
   const view = N.ratings ? tab : 'notes'
   const bodyRef = useRef(null)
   useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }) }, [at, tab])
-  return (
-    <div className="ag-screen ag-screen--read wn-screen hub-fit">
-      {/* (app overhaul 12-02) the date, title, tabs and the sections' chips stay put; the notes scroll under them */}
-      <div className="wn-wrap hub-top wn-head2">
+  // the date, title and tabs
+  const top = (
+    <>
         <header className="wn-top">
           <div>
             <label className="wn-date">
@@ -82,6 +81,30 @@ export default function AppWhatsNew({ onClose }) {
             </button>
           ))}
         </div>}
+    </>
+  )
+  // the notes (or the ratings)
+  const notes = view === 'notes' ? N.sections.map((s, i) => (
+          <section key={`${N.id}-${s.name}`} className="wn-sec" data-sec={i}>
+            <h2>{s.name}</h2>
+            {shotOk(s.image) && <img className="wn-shot" src={s.image.src} alt={s.image.alt} width={s.image.w ?? 240} height={s.image.h ?? 409} style={s.image.w > 240 ? { width: s.image.w } : undefined} loading="lazy" />}
+            <ul>{s.items.map(text => <li key={text}>{bothSports(text)}</li>)}</ul>
+          </section>
+        )) : <Ratings />
+  // the website keeps one page that scrolls whole (the overhaul below is the phone app's only)
+  if (!IS_APP) return (
+    <div className="ag-screen ag-screen--read wn-screen">
+      <div className="wn-wrap">
+        {top}
+        {notes}
+      </div>
+    </div>
+  )
+  return (
+    <div className="ag-screen ag-screen--read wn-screen hub-fit">
+      {/* (app overhaul 12-02) the date, title, tabs and the sections' chips stay put; the notes scroll under them */}
+      <div className="wn-wrap hub-top wn-head2">
+        {top}
         {view === 'notes' && N.sections.length > 2 && (
           <div className="wn-jump" role="tablist" aria-label="Sections">
             {N.sections.map((s, i) => <button key={s.name} onClick={() => { const el = bodyRef.current?.querySelector(`[data-sec="${i}"]`); if (el) bodyRef.current.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' }); sfx('tap') }}>{s.name}</button>)}
@@ -89,13 +112,7 @@ export default function AppWhatsNew({ onClose }) {
         )}
       </div>
       <div className="wn-wrap hub-scroll wn-body2" ref={bodyRef}>
-        {view === 'notes' ? N.sections.map((s, i) => (
-          <section key={`${N.id}-${s.name}`} className="wn-sec" data-sec={i}>
-            <h2>{s.name}</h2>
-            {shotOk(s.image) && <img className="wn-shot" src={s.image.src} alt={s.image.alt} width={s.image.w ?? 240} height={s.image.h ?? 409} style={s.image.w > 240 ? { width: s.image.w } : undefined} loading="lazy" />}
-            <ul>{s.items.map(text => <li key={text}>{bothSports(text)}</li>)}</ul>
-          </section>
-        )) : <Ratings />}
+        {notes}
       </div>
     </div>
   )

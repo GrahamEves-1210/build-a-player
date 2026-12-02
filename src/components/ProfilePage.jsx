@@ -274,6 +274,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   const setPfTab = t => { setPfTabRaw(t); try { sessionStorage.setItem('bap_pf_tab', t) } catch {} }
   const V2 = IS_APP || APP_LOOK
   const part = k => !V2 || pfTab === k   // the website's old look shows every part, in order
+  const APP_FIT = IS_APP && V2   // (app overhaul 12-02: the phone app only; the website keeps its page scroll)
   // the tab's content scrolls in its own region; scrolled down, the card folds to its name row (back at the top it opens)
   const scrollRef = useRef(null)
   const [folded, setFolded] = useState(false)
@@ -879,7 +880,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   }
 
   return (
-    <div className={`prf-page${V2 ? ' pf2-fit' : ''}${folded ? ' pf2-folded' : ''}`}>
+    <div className={`prf-page${APP_FIT ? ' pf2-fit' : ''}${folded ? ' pf2-folded' : ''}`}>
       {/* the old site's stadium backdrop; the new look keeps the app's own background, like every screen */}
       {!isBucket && !(IS_APP || APP_LOOK) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
@@ -971,9 +972,9 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         {V2 && (
           <nav className="pf2-tabs" role="tablist" aria-label="Profile sections">
             {[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']].map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={pfTab === id} className={pfTab === id ? 'is-on' : ''} onClick={() => { if (pfTab === id) return; setPfTab(id); sfx('tap'); haptic('light'); scrollRef.current?.scrollTo({ top: 0 }) }}>
+              <button key={id} role="tab" aria-selected={pfTab === id} className={pfTab === id ? 'is-on' : ''} onClick={() => { if (!IS_APP) { setPfTab(id); return } if (pfTab === id) return; setPfTab(id); sfx('tap'); haptic('light'); scrollRef.current?.scrollTo({ top: 0 }) }}>
                 {label}
-                {pfTab === id && <motion.span layoutId="pf2-tab-line" className="hub-tab-line" transition={SPRING_LAYOUT} />}
+                {IS_APP && pfTab === id && <motion.span layoutId="pf2-tab-line" className="hub-tab-line" transition={SPRING_LAYOUT} />}
               </button>
             ))}
           </nav>
@@ -981,7 +982,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
         {/* app overhaul 12-02: on a phone the tab's content is the one region that scrolls under the card and tabs
             (profile-v2.css .pf2-scroll); scrolled down, the card folds to its name row */}
-        <ScrollWrap on={V2} ref={scrollRef} onScroll={onSectionScroll}>
+        <ScrollWrap on={APP_FIT} ref={scrollRef} onScroll={onSectionScroll}>
         {/* App look: the Builder Pass, a strip of tiers to scroll through */}
         {V2 && part('pass') && <PassStrip />}
         {/* App look: trophy case (hardware won, best build at each position) */}
@@ -1753,12 +1754,12 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
           <button className="prf-signout-btn" onClick={handleSignOut}>Sign Out</button>
           <DeleteAccount onDeleted={() => onSignOut?.()} />
         </div>}
-        {V2 && <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />}
+        {APP_FIT && <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />}
         </ScrollWrap>
 
       </div>
 
-      {!V2 && <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />}
+      {!APP_FIT && <ScreenFooter sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} />}
     </div>
   )
 }

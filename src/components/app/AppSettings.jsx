@@ -92,16 +92,18 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
   // (app overhaul 12-02) the groups behind a row of tabs, one at a time, so Settings fits the sheet without a long scroll
   const SECS = [['game', 'GAME'], ...(IS_APP ? [['alerts', 'ALERTS']] : []), ['help', 'HELP'], ...(signedIn ? [['account', 'ACCOUNT']] : [])]
   const shownSec = SECS.some(([id]) => id === sec) ? sec : 'game'
+  // the tabs are the app's only (overhaul 12-02); the website shows every group, one under the other
+  const show = id => !IS_APP || shownSec === id
   return (
-    <div className="sx sx--tabs">
-      <nav className="hub-tabs hub-tabs--fill sx-tabs" role="tablist" aria-label="Settings">
+    <div className={IS_APP ? 'sx sx--tabs' : 'sx'}>
+      {IS_APP && <nav className="hub-tabs hub-tabs--fill sx-tabs" role="tablist" aria-label="Settings">
         {SECS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={shownSec === id} className={shownSec === id ? 'is-on' : ''} onClick={() => { if (shownSec !== id) { setSec(id); haptic('light') } }}>
             {label}{shownSec === id && <span className="hub-tab-line" />}
           </button>
         ))}
-      </nav>
-      {shownSec === 'game' && <div className="sx-group">
+      </nav>}
+      {show('game') && <div className="sx-group">
         <span className="ag-eyebrow">GAME</span>
         <Toggle label="Sound" on={sound} onFlip={v => { setMuted(!v); setSound(v); window.dispatchEvent(new CustomEvent('bap:sound')) }} />
         {IS_APP && <Toggle label="Haptics" sub="Taps and buzzes on the phone" on={haptics} onFlip={v => { setHapticsOff(!v); setHaptics(v); if (v) haptic('medium') }} />}
@@ -122,7 +124,7 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
         </div>
       )}
 
-      {shownSec === 'help' && <div className="sx-group">
+      {show('help') && <div className="sx-group">
         <span className="ag-eyebrow">HELP</span>
         {FAQ.map(([q, a], i) => (
           <div key={q} className={`sx-faq${faq === i ? ' is-open' : ''}`}>
@@ -145,9 +147,9 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
         </div>
       </div>}
       {/* the fan-made line, always one tap from anywhere (App Store review asked about affiliation; polish 12-02) */}
-      {shownSec === 'help' && <p className="sx-fan">Build-A-Player is a fan-made game by Playmaker Games. Not affiliated with, endorsed by or sponsored by any league, team, players' association or player.</p>}
+      {IS_APP && shownSec === 'help' && <p className="sx-fan">Build-A-Player is a fan-made game by Playmaker Games. Not affiliated with, endorsed by or sponsored by any league, team, players' association or player.</p>}
 
-      {signedIn && shownSec === 'account' && (
+      {signedIn && show('account') && (
         <div className="sx-group">
           <span className="ag-eyebrow">ACCOUNT</span>
           <ResetEmail />
