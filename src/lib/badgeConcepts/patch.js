@@ -168,8 +168,8 @@ export function draw(team, { size = 200, place } = {}) {
   // the code: tackle twill. The face over its backing, the backing edged in the face's thread, a soft lift under it
   const codeEl = tier => {
     // (owner 12-02: the code bigger and cleaner: the condensed block, not the ornate varsity)
-    const c = tier === 'l' ? flatWord('mono', t, 50, 50.8, n >= 3 ? 33 : 37, 2 * RB * 0.88, 3, 1)
-      : tier === 'm' ? flatWord('mono', t, 50, 50.8, n >= 3 ? 30 : 35, 2 * RB * 0.8, 3, 1)
+    const c = tier === 'l' ? flatWord('mono', t, 50, 50.8, n >= 3 ? 33 : 37, 2 * RB * 0.76, 3, 1)
+      : tier === 'm' ? flatWord('mono', t, 50, 50.8, n >= 3 ? 30 : 35, 2 * RB * 0.72, 3, 1)
         : flatWord('mono', t, 50, 50.5, n >= 3 ? 38 : 44, 64, 4, 1)   // (kept inside the disc: owner 12-02, 'cut off at the sides')
     const s = w => `stroke-width="${f2(w / c.k)}" stroke-linejoin="round"`
     const id = u + 'c' + tier
