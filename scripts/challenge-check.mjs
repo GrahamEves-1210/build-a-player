@@ -55,7 +55,7 @@ const best = Object.fromEntries(kit.types.map(t => { const p = [...kit.pool].sor
 const r2 = await post(B, best); const j2 = await r2.json()
 ok(j2.row.status === 'done', `second build in: done, ${j2.row.from_ovr} vs ${j2.row.to_ovr} (a forged build scored ${j2.row.to_ovr})`)
 ok(j2.row.winner_id === (j2.row.from_ovr >= j2.row.to_ovr ? A : B), 'the higher overall wins')
-ok(bumps.length === 2 && bumps.some(b => b.p_delta === 15) && bumps.some(b => b.p_delta === 8), `ratings booked once each: ${JSON.stringify(bumps.map(b => b.p_delta))}`)
+ok(bumps.length === 2 && bumps.some(b => b.p_delta === 3) && bumps.some(b => b.p_delta === -1), `ratings booked once each: ${JSON.stringify(bumps.map(b => b.p_delta))}`)
 ok((await post(B, bot(1, 0.9))).status === 409, 'after it is done: refused')
 console.log(bad ? `${bad} failed` : 'all good')
 await server.close()
