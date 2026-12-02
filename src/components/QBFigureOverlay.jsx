@@ -92,11 +92,11 @@ export default function QBFigureOverlay({ build, className }) {
     /* Decision Making (football-iq): chin = skin darkened + blur, neck = skin */
     #qb-fg [id="chin"] path {
       fill: ${sk('processing')} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#skin-tex) brightness(0.45) blur(0.8px);
+      transition: fill .5s ease; filter: brightness(0.45) blur(0.8px);
     }
     #qb-fg [id="Neck"] {
       fill: ${sk('processing')} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#skin-tex);
+      transition: fill .5s ease;
     }
 
     /* Size (strength): chest = team color, shirt = white — jersey texture */
@@ -106,45 +106,45 @@ export default function QBFigureOverlay({ build, className }) {
     }
     #qb-fg [id="Belt"] {
       fill: ${tc('legs')} !important; stroke: none !important; transition: fill .5s ease;
-      opacity: 1; filter: url(#jersey-tex);
+      opacity: 1;
     }
     #qb-fg [id="shirt"] {
       fill: ${has('size') ? '#111111' : 'transparent'} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#jersey-tex);
+      transition: fill .5s ease;
     }
 
     /* Arm (arm-strength): sleeve = white, shoulders = team color — jersey texture */
     #qb-fg [id="left sleeve"] {
       fill: ${has('arm') ? '#d8d8d8' : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#jersey-tex) brightness(0.92);
+      transition: fill .5s ease; filter: brightness(0.92);
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
       fill: ${kb('arm')} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#jersey-tex);
+      transition: fill .5s ease;
     }
 
     /* Accuracy: hands = skin with displacement, forearm = skin darker + blur + displacement */
     #qb-fg [id="Right hand"] {
       fill: ${sk('accuracy')} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#skin-tex);
+      transition: fill .5s ease;
     }
     #qb-fg [id="Left hand"] path {
       fill: ${has('accuracy') ? sk('accuracy') : '#000000'} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#skin-tex);
+      transition: fill .5s ease;
     }
     #qb-fg [id="forearm"] {
       fill: ${sk('accuracy')} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#skin-tex) brightness(0.82) blur(0.8px);
+      transition: fill .5s ease; filter: brightness(0.82) blur(0.8px);
     }
 
     /* Legs (mobility): pants = team color + jersey tex, calves/socks = off-white, feet = white */
     #qb-fg [id="Legs"] {
       fill: ${tc('legs')} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#jersey-tex);
+      transition: fill .5s ease;
     }
     #qb-fg [id="right calf"] path, #qb-fg [id="left calf"] path {
       fill: ${has('legs') ? '#1c1c1c' : 'transparent'} !important; stroke: none !important;
-      transition: fill .5s ease; filter: url(#jersey-tex) blur(0.5px);
+      transition: fill .5s ease; filter: blur(0.5px);
     }
     #qb-fg [id="Right sock"], #qb-fg [id="Left sock"] {
       fill: ${has('legs') ? '#1c1c1c' : 'transparent'} !important; stroke: none !important;
@@ -161,25 +161,7 @@ export default function QBFigureOverlay({ build, className }) {
       {/* Filter + gradient defs — zero-size, never visible */}
       <svg style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }} aria-hidden="true">
         <defs>
-          {/* Jersey fabric texture */}
-          <filter id="jersey-tex" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.62 0.38" numOctaves="1" seed="7" result="noise" />
-            <feColorMatrix type="saturate" values="0" in="noise" result="gray" />
-            <feComponentTransfer in="gray" result="softgray">
-              <feFuncR type="linear" slope="0.12" intercept="0.88" />
-              <feFuncG type="linear" slope="0.12" intercept="0.88" />
-              <feFuncB type="linear" slope="0.12" intercept="0.88" />
-            </feComponentTransfer>
-            <feBlend in="SourceGraphic" in2="softgray" mode="multiply" result="blended" />
-            <feComposite in="blended" in2="SourceGraphic" operator="in" />
-          </filter>
-
-          {/* Skin surface displacement */}
-          <filter id="skin-tex" x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85 0.65" numOctaves="2" seed="12" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-
+          {/* (the fabric and skin texture filters are gone: ~105 MB of filter surfaces, owner 12-02 "try removing it") */}
           {/* Helmet gloss highlight */}
           <radialGradient id="helm-gloss" cx="36%" cy="30%" r="58%">
             <stop offset="0%" stopColor="white" stopOpacity="0.28" />
