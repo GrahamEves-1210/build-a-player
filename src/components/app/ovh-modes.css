@@ -279,3 +279,17 @@ html.app-art .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color:
   .pr-fit.ovh-fit > .pr-wrap > .pr-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--bap-gut, 14px)); padding: 0 var(--bap-gut, 14px) 14px; }
   .pr-fit .pr-list .pr-sec { margin-top: 0; }
 }
+
+/* ── The 2M Drill menu (phone): how it plays in one row of three under the numbers, so the screen ends above the dock ── */
+@media (max-width: 760px) {
+  .fd.fd--menu .fdh-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 2px 0 0; padding: 10px 2px 0; }
+  .fd.fd--menu .fdh-steps li { display: grid; justify-items: start; align-content: start; gap: 4px; margin: 0; padding: 0; border: 0; }
+  .fd.fd--menu .fdh-steps li::before, .fd.fd--menu .fdh-steps li::after { display: none; }
+  .fd.fd--menu .fdh-steps b { font-size: 13px; letter-spacing: 1.2px; line-height: 1.15; text-align: left; }
+}
+@media (max-width: 760px) {
+  .fd.fd--menu .fdh-steps li { display: flex !important; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .fd.fd--menu .fdh-steps li > i { font-size: 22px; line-height: 1; }
+  .fd.fd--menu .fdh-steps li > b { padding: 0; }
+}
+@media (max-width: 760px) { .fd.fd--menu .fdh-steps { align-items: start; } }
