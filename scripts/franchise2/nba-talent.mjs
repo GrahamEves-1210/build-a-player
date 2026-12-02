@@ -9,7 +9,7 @@ const rostered = () => N.SHORTS.flatMap(s => F.teams[s].r)
 const all = () => [...rostered(), ...(F.fa ?? [])]
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1)
 const rows = [], worst = [], issues = []
-const prevO = new Map()
+const prevO = new Map(), peakO = new Map()
 const dev = {}
 const t0 = Date.now()
 for (let y = 0; y < Y; y++) {
@@ -45,7 +45,7 @@ for (let y = 0; y < Y; y++) {
     N.nextStep(F)
   }
   if (F.phase !== 'season') { issues.push(`${F.year} stuck in the offseason at ${F.off?.step}`); break }
-  for (const p of all()) prevO.set(p.i, p.o)
+  for (const p of all()) { prevO.set(p.i, p.o); peakO.set(p.i, Math.max(peakO.get(p.i) ?? 0, p.o)) }
 }
 const r0 = rows[0], late = rows.slice(5)
 const rng = k => `${Math.min(...late.map(r => r[k]))}-${Math.max(...late.map(r => r[k]))} (mean ${mean(late.map(r => r[k])).toFixed(0)})`
@@ -54,5 +54,8 @@ console.log(`  start: 90+ ${r0.n90}, 85+ ${r0.n85}, 80+ ${r0.n80}, 35+ ${r0.a35}
 console.log(`  seasons 6-${Y}: 90+ ${rng('n90')}, 85+ ${rng('n85')}, 80+ ${rng('n80')}, 35+ ${rng('a35')}`)
 console.log(`  summer change by age (new age): ${['<=22', '23-25', '26-29', '30-32', '33-35', '36+'].map(k => `${k} ${mean(dev[k] ?? []).toFixed(2)}`).join(' | ')}`)
 console.log(`  worst CPU wins a season: min ${Math.min(...worst)}, mean ${mean(worst).toFixed(1)}, under 12: ${worst.filter(v => v < 12).length} of ${worst.length}, under 15: ${worst.filter(v => v < 15).length}`)
+// the top three picks of every draft with six seasons behind it: the best OVR each reached
+const tops = [1, 2, 3].map(n => Object.entries(F.drafts ?? {}).filter(([y]) => +y <= F.year - 5).map(([, L]) => L.find(m => (Array.isArray(m) ? m[0] : m.n) === n)).filter(Boolean).map(m => peakO.get(Array.isArray(m) ? m[2] : m.i) ?? 0))
+console.log(`  peak OVR of the No. 1 / 2 / 3 picks (drafts six seasons back): ${tops.map(L => L.join(' ')).join(' / ')}`)
 console.log(`  issues ${issues.length}`); for (const x of issues.slice(0, 30)) console.log('   -', x)
 console.log(`  ${((Date.now() - t0) / 1000).toFixed(0)}s`)

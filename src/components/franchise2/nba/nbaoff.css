@@ -62,6 +62,18 @@
 .nb-lot .nbo-odds li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .nbo-odds li > em { font-style: normal; font-family: var(--fk-d); font-size: 20px; color: #fff; text-align: right; }
 .nbo-odds li.nbo-odds-h { min-height: 30px; background: none; }
+/* the top-four column, and once drawn, where each team landed (owner-approved report 12-02) */
+.nbo-odds.is-t4 li { grid-template-columns: 30px minmax(0, 1fr) 56px 58px; gap: 6px; }
+.nbo-odds.is-t4.is-drawn li { grid-template-columns: 30px minmax(0, 1fr) 52px 54px 38px; }
+.nbo-odds:not(.is-t4).is-drawn li { grid-template-columns: 34px minmax(0, 1fr) 64px 38px; }
+.nbo-odds li > em.nbo-odds-t4 { font-size: 17px; color: var(--fk-mute); }
+.nbo-odds li > em.nbo-odds-to { text-align: center; }
+.nbo-odds li > em.nbo-odds-to.is-up { color: var(--fk-acc, #62E29F); }
+.nbo-odds li > em.nbo-odds-to.is-down { color: var(--fk-mute); }
+.nbo-lot-why { margin: 4px 0 12px; padding: 0; list-style: none; display: grid; gap: 2px; }
+.nbo-lot-why li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; background: var(--fk-g1); font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.3; color: #fff; }
+.nbo-lot-why li.is-me { box-shadow: inset 4px 0 0 var(--tca, #fff); background: var(--fk-g2); }
+.nbo-lot-why li > span { min-width: 0; }
 .nbo-odds li.nbo-odds-h > *, .nbo-odds li.nbo-odds-h > i, .nbo-odds li.nbo-odds-h > em { font-family: var(--fk-b); font-weight: 700; font-size: 13px; color: var(--fk-mute); }
 .nbo-lot-slot { display: grid; gap: 4px; }
 .nbo-lot-rule { margin: 0; font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .4px; line-height: 1.3; color: var(--fk-gold); }
@@ -212,3 +224,24 @@
 .nbo-sbx-pos button:active { background: var(--fk-g3); }
 .nbo-sbx-name { display: grid; gap: 8px; }
 .nbo-sbx-name input { height: 44px; padding: 0 12px; border: 0; background: var(--fk-g2); color: #fff; font-family: var(--fk-b); font-weight: 600; font-size: 16px; }
+
+/* THE SCOUTING REPORT (owner-approved player report 12-02): plays like, strengths, ceiling and floor */
+.nb-pros-txt[data-tap] { cursor: pointer; }
+.nb-pros-txt small.nb-pros-like { color: var(--fk-text); font-weight: 600; }
+.nb-pros.is-gen { box-shadow: inset 3px 0 0 var(--fk-gold); }
+.nb-pros.is-gen .nb-pros-like { color: var(--fk-gold-hi); }
+.nb-scout-gen { display: grid; gap: 2px; margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--fk-gold); background: var(--fk-g1); }
+.nb-scout-gen b { font-family: var(--fk-f); font-weight: 400; font-size: 18px; letter-spacing: .04em; color: var(--fk-gold-hi); }
+.nb-scout-gen span { font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-text); }
+.nb-scout-like { display: grid; gap: 1px; padding: 0 0 10px; border-bottom: 1px solid var(--fk-line); }
+.nb-scout-like small, .nb-scout-row small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .04em; color: var(--fk-mute); }
+.nb-scout-like b { font-family: var(--fk-d); font-weight: 400; font-size: 26px; line-height: 1.1; text-transform: uppercase; color: #fff; }
+.nb-scout-like em, .nb-scout-row em { font-style: normal; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
+.nb-scout-str { margin: 0; padding: 10px 0; list-style: none; display: grid; gap: 6px; border-bottom: 1px solid var(--fk-line); }
+.nb-scout-str li { position: relative; padding-left: 14px; font-family: var(--fk-b); font-weight: 600; font-size: 15px; color: var(--fk-text); }
+.nb-scout-str li::before { content: ''; position: absolute; left: 0; top: .45em; width: 6px; height: 6px; background: #62E29F; }
+.nb-scout-fc { display: grid; }
+.nb-scout-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--fk-line); }
+.nb-scout-row > span { display: grid; gap: 2px; min-width: 0; }
+.nb-scout-row b { font-family: var(--fk-b); font-weight: 700; font-size: 16px; color: #fff; }
+.nb-scout-row.is-ceiling small { color: #62E29F; }

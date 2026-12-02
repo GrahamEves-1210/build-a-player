@@ -125,12 +125,38 @@ export function makeClass(F) {
     p.sc = 0
     out.push(p)
   }
+  // GENERATIONAL (owner-approved player report 12-02): now and then a class has a franchise-changing talent, the
+  // LeBron, the Wembanyama: about one draft in five (less the year after one), never promised. He's the board's top
+  // man made into one: 19 or 20, already a starter's grades (83-86, where a No. 1 is usually 74-84), a ceiling of
+  // 96-99 the scouts see plainly, and nothing hidden (he develops; aging.js can still stall him, as it can anyone).
+  // (its own dice, so a class without one is the same class it always was)
+  const Rg = rngOf(`${F.seed}-gen-${F.year + 1}`)
+  if (Rg.u() < ((F.genH ?? []).some(x => x.y === F.year) ? 0.08 : 0.2)) {
+    const p = out[0]
+    p.ag = Rg.pick([19, 19, 19, 20]); p.yr = p.ag - 18
+    p.a = attrsFor(Rg, p.p, 83 + Rg.int(0, 3))
+    p.o = ovrOfAttrs(p.g, p.a)
+    p.pk = Math.min(99, 96 + Rg.int(0, 3))
+    p.seen = p.pk - Rg.int(0, 1); p.w = 2; p.gen = 1
+    p.ht += p.g === 'big' ? 1 : 0
+    p.tg = tagOf(p)
+    F.genH = [...(F.genH ?? []).filter(x => x.y !== F.year + 1), { y: F.year + 1, i: p.i, n: p.n }].slice(-10)
+    addNews(F, { k: 'draft', tag: 'DRAFT', text: `Scouts on ${p.n} (${p.c}), the top name on the ${F.year + 1} board: ${genLine(F, p).toLowerCase()}` })
+  } else if (F.genH?.some(x => x.y === F.year + 1)) F.genH = F.genH.filter(x => x.y !== F.year + 1)
   // the consensus board: the read of his ceiling, a little of what he is now
   out.sort((a, b) => (b.seen + b.o * 0.25) - (a.seen + a.o * 0.25))
   out.forEach((p, k) => { p.rank = k + 1; if (!p.c) p.c = schoolOf(p) })
   F.dc = out
   F.sp = F.sp ?? 0
   return out
+}
+// the scouts' line on a generational talent: the last one this league saw (F.genH), or the real ones (Wembanyama in
+// 2023; LeBron James in 2003 for the very best of them)
+export function genLine(F, p) {
+  if (!p?.gen) return null
+  const y = p.dr?.[0] ?? F.year + 1
+  const before = (F.genH ?? []).filter(x => x.i !== p.i && x.y < y).sort((a, b) => b.y - a.y)[0]
+  return `The best prospect since ${before ? `${before.n} in ${before.y}` : p.seen >= 98 ? 'LeBron James in 2003' : 'Victor Wembanyama in 2023'}`
 }
 // What a full report says of him, beside his true ceiling:
 //   BUST   he won't develop: his ceiling is about what he is now (two points or less above it) while the board read
@@ -389,7 +415,7 @@ export function closeDraft(F) {
 // a prospect as a man: the board's fields off, a year younger (the summer's ageLeague makes it his rookie-season age)
 function rookieOf(p) {
   const keep = { ...p }
-  for (const k of ['seen', 'w', 'sc', 'rank', 'dt', 'tg', 'yr']) delete keep[k]
+  for (const k of ['seen', 'w', 'sc', 'rank', 'dt', 'tg', 'yr', 'gen']) delete keep[k]
   keep.ys = 0
   keep.ag = p.ag - 1
   // (never without a school or a club: a class from an older save, or a man made without one)
@@ -404,7 +430,53 @@ export function pruneDrafts(F) {
   F.drafts = Object.fromEntries(Object.entries(F.drafts ?? {}).map(([y, L]) => [y, +y > F.year - 3 ? L
     : L.filter(m => (Array.isArray(m) ? m[0] : m.n) <= 30 || good.has(Array.isArray(m) ? m[2] : m.i)).map(m => (Array.isArray(m) ? m : [m.n, m.t, m.i, m.n2 ?? null]))]))
 }
-export const lotteryText = L => L.lottery.filter(x => x.to < x.from).map(x => `${x.s} jumps from ${x.from} to ${x.to}`)
+// The chances behind a 2019-system lottery, worked out exactly (every order the four drawings can come out in, each
+// team's combinations as this lottery gave them, ties split): spot[from - 1][to - 1] = the chance the team that
+// went in at `from` comes out at `to`. (So the screen can say how long the odds of a jump were; the 3-2-1 draws
+// every pick and has no table here: null.)
+const SLOT_ODDS = new Map()
+export function slotOdds(L) {
+  if (!L?.lottery?.length || L.sys === '321') return null
+  const w = L.lottery.slice().sort((a, b) => a.from - b.from).map(x => Math.round(x.odds * 10))
+  const key = w.join(',')
+  if (SLOT_ODDS.has(key)) return SLOT_ODDS.get(key)
+  const n = w.length, D = Math.min(L.drawn ?? 4, n)
+  const P = Array.from({ length: n }, () => Array(n).fill(0))
+  const used = Array(n).fill(false), won = []
+  const go = (k, pr, tot) => {
+    if (k === D) {
+      // (the drawn picks, then the rest by record, in the order they went in)
+      won.forEach((j, m) => { P[j][m] += pr })
+      let at = D
+      for (let j = 0; j < n; j++) if (!used[j]) P[j][at++] += pr
+      return
+    }
+    for (let j = 0; j < n; j++) {
+      if (used[j] || !w[j]) continue
+      used[j] = true; won.push(j); go(k + 1, pr * w[j] / tot, tot - w[j]); won.pop(); used[j] = false
+    }
+  }
+  go(0, 1, w.reduce((a, b) => a + b, 0))
+  SLOT_ODDS.set(key, P)
+  return P
+}
+const ORD = n => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`
+const pctText = v => (v >= 0.01 ? `${(v * 100).toFixed(1)}%` : v > 0 ? `${(v * 100).toFixed(2)}%` : '0%')
+// the drawing in a line a team: who jumped into the top four and how long the odds were (the 2019 system), the
+// worst record's fall; [{ s, text, up }]
+export function lotteryLines(L) {
+  const P = slotOdds(L)
+  if (!L?.lottery) return []
+  const out = []
+  for (const x of L.lottery.filter(x => x.to < x.from).sort((a, b) => a.to - b.to)) {
+    const p = P?.[x.from - 1]?.[x.to - 1]
+    out.push({ s: x.s, up: 1, text: `The ${nick(x.s)} jumped from ${ORD(x.from)} to No. ${x.to}${p != null ? ` (a ${pctText(p)} chance)` : ''}` })
+  }
+  const w = L.lottery.find(x => x.from === 1)
+  if (w && w.to > 1 && w.to > (L.drawn ?? 4)) out.push({ s: w.s, text: `The ${nick(w.s)}, with the worst record, fell to No. ${w.to}${P ? ` (a ${pctText(P[0][w.to - 1])} chance)` : ''}` })
+  return out
+}
+export const lotteryText = L => lotteryLines(L).map(x => x.text)
 export { leagueOrder }
 
 // ── SANDBOX: a build into the class (2026-11-25, football's switch for basketball: League rules > Sandbox) ──

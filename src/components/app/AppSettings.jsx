@@ -1,5 +1,6 @@
 import { cbSafe, setCbSafe } from '../../lib/settings'
 import { SIMPLE_JERSEYS_KEY } from '../../lib/jerseyArt'
+import './ovh-hub.css'
 import { useState } from 'react'
 import { IS_APP } from '../../lib/platform'
 import { isMuted, setMuted, hapticsOff, setHapticsOff, haptic } from '../../lib/juice'
@@ -83,13 +84,24 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
   const flipSimple = v => { try { localStorage.setItem(SIMPLE_JERSEYS_KEY, v ? '1' : '0') } catch { /* */ } setSimple(v); setTimeout(() => window.location.reload(), 250) }
   const [notifs, setNotifs] = useState(notifPrefs)
   const [faq, setFaq] = useState(null)
+  const [sec, setSec] = useState('game')
 
   const flipNotif = async (id, on) => { setNotifs(n => ({ ...n, [id]: on })); await setNotifPref(id, on); setNotifs(notifPrefs()) }
   const replay = () => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:tutorial')), 250) }
 
+  // (app overhaul 12-02) the groups behind a row of tabs, one at a time, so Settings fits the sheet without a long scroll
+  const SECS = [['game', 'GAME'], ...(IS_APP ? [['alerts', 'ALERTS']] : []), ['help', 'HELP'], ...(signedIn ? [['account', 'ACCOUNT']] : [])]
+  const shownSec = SECS.some(([id]) => id === sec) ? sec : 'game'
   return (
-    <div className="sx">
-      <div className="sx-group">
+    <div className="sx sx--tabs">
+      <nav className="hub-tabs hub-tabs--fill sx-tabs" role="tablist" aria-label="Settings">
+        {SECS.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={shownSec === id} className={shownSec === id ? 'is-on' : ''} onClick={() => { if (shownSec !== id) { setSec(id); haptic('light') } }}>
+            {label}{shownSec === id && <span className="hub-tab-line" />}
+          </button>
+        ))}
+      </nav>
+      {shownSec === 'game' && <div className="sx-group">
         <span className="ag-eyebrow">GAME</span>
         <Toggle label="Sound" on={sound} onFlip={v => { setMuted(!v); setSound(v); window.dispatchEvent(new CustomEvent('bap:sound')) }} />
         {IS_APP && <Toggle label="Haptics" sub="Taps and buzzes on the phone" on={haptics} onFlip={v => { setHapticsOff(!v); setHaptics(v); if (v) haptic('medium') }} />}
@@ -101,16 +113,16 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
           <span className="sx-txt"><b>Replay the tutorial</b><small>The basics and every mode, then a guided game</small></span>
           <IconPlay size={16} />
         </button>
-      </div>
+      </div>}
 
-      {IS_APP && (
+      {IS_APP && shownSec === 'alerts' && (
         <div className="sx-group">
           <span className="ag-eyebrow">NOTIFICATIONS</span>
           {NOTIF_KINDS.map(k => <Toggle key={k.id} label={k.label} on={!!notifs[k.id]} onFlip={v => flipNotif(k.id, v)} />)}
         </div>
       )}
 
-      <div className="sx-group">
+      {shownSec === 'help' && <div className="sx-group">
         <span className="ag-eyebrow">HELP</span>
         {FAQ.map(([q, a], i) => (
           <div key={q} className={`sx-faq${faq === i ? ' is-open' : ''}`}>
@@ -131,9 +143,9 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
           <button className="sx-row" onClick={onFeedback}><IconChat size={17} /><span className="sx-txt"><b>Contact us</b><small>Bugs, ideas, account help</small></span></button>
           <button className="sx-row" onClick={() => window.open('https://discord.gg/zdZBu2VjUD', '_blank')}><IconDiscord size={17} /><span className="sx-txt"><b>Discord</b><small>Ask the community</small></span></button>
         </div>
-      </div>
+      </div>}
 
-      {signedIn && (
+      {signedIn && shownSec === 'account' && (
         <div className="sx-group">
           <span className="ag-eyebrow">ACCOUNT</span>
           <ResetEmail />
