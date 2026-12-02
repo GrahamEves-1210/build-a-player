@@ -144,8 +144,9 @@ export function SimGrid({ rail = null, children, className = '', tabs = null, ma
       </div>
     )
   }
-  const deskMain = live.filter(t => t.desk === 'main').map(t => <div key={t.key} className="sk-tabdesk">{t.node}</div>)
-  const deskRail = live.filter(t => t.desk !== 'main').map(t => <div key={t.key} className="sk-tabdesk">{t.node}</div>)
+  const desk = live.filter(t => t.deskShow !== false)   // (deskShow: false keeps a tab's page off the computer's layout)
+  const deskMain = desk.filter(t => t.desk === 'main').map(t => <div key={t.key} className="sk-tabdesk">{t.node}</div>)
+  const deskRail = desk.filter(t => t.desk !== 'main').map(t => <div key={t.key} className="sk-tabdesk">{t.node}</div>)
   return <SimGridBase rail={rail || deskRail.length ? <>{rail}{deskRail}</> : null} className={className}>{children}{deskMain}</SimGridBase>
 }
 

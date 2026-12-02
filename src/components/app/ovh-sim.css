@@ -73,3 +73,11 @@ html.bap-reduce-motion .sk-moment.is-sheet, html.bap-reduce-motion .sk-moment-di
   html.is-app.ovh-shell .sk-tabbody .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket) { zoom: .8; }
   html.is-app.ovh-shell .sk-tabbody .sk-stage .simp-team-model--bucket { max-width: 230px; }
 }
+.sk-grid--tabs .sk-logbtn { display: none !important; }   /* (the game log has its own tab) */
+@media (max-width: 1023px) {
+  /* basketball's starting five: one tight row (the start screen) and away after it (the team bar says who he plays for) */
+  html.is-app.ovh-shell .sk-page .sk-five { padding: 4px 0 0; gap: 2px; }
+  html.is-app.ovh-shell .sk-page .sk-five-p .qb-avatar { zoom: .72; }
+  html.is-app.ovh-shell .sk-page .sk-five-spot { display: none; }
+  html.is-app.ovh-shell .sk-page:not([data-sk-stage="start"]) .sk-five { display: none; }
+}
