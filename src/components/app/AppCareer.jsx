@@ -36,8 +36,13 @@ import Silhouette from '../Silhouette'
 import { getUsername } from '../../lib/discord'
 import { romanOf } from '../../lib/mg/kit'
 import { sellsHere, onStorefront } from '../../lib/storefront'
-import { IconClose, IconArrow, IconFlame, IconTrophy, IconStar, IconCrown, IconMedal, IconRing, IconCheck, IconShield, IconHelmet, IconSpin, IconCaret } from './icons'
+import { IconClose, IconArrow, IconFlame, IconTrophy, IconStar, IconCrown, IconMedal, IconRing, IconCheck, IconShield, IconHelmet, IconSpin, IconCaret, IconGear } from './icons'
 import './career-legacy.css'
+import './ovh-modes.css'
+import { usePhoneFit, scrollFitTop } from './ovh-modes/fit'
+import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
+import ModeSheet from './ovh-modes/ModeSheet'
+import SubSeg from './ovh-modes/SubSeg'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { aswOpen } from '../../lib/allStarBreak'
@@ -662,6 +667,7 @@ function Draft({ c, setCareer }) {
   // an answer lands: that team's interest, up or down, for a moment
   const [flash, setFlash] = useState(null)
   const flashT = useRef(null)
+  const F = useFootSlot('cr-foot')   // (phone: each pre-draft screen fits, its next step held at the bottom)
   const flashIt = (team, st) => { if (!st) return; clearTimeout(flashT.current); setFlash({ team, up: st > 0, k: Date.now() }); flashT.current = setTimeout(() => setFlash(null), 1300) }
   useEffect(() => () => clearTimeout(flashT.current), [])
   const range = stockText(c).toUpperCase()
@@ -686,7 +692,7 @@ function Draft({ c, setCareer }) {
   if (soccer && step === 'offers') {
     const offers = c.draft.offers ?? []
     return (
-      <div className={`ag-screen ${S.screen} cr`}>
+      <div className={`ag-screen ${S.screen} cr${F.cls}`}>
         {head('THE ACADEMY · FIRST CONTRACT', `${offers.length} ${offers.length === 1 ? 'club wants' : 'clubs want'} ${nick(c.name)}`)}
         <div className="ag-screen-body">
           <div className="cr-offers ag-pop">
@@ -702,6 +708,7 @@ function Draft({ c, setCareer }) {
           <p className="cr-note">A bigger club is a bigger stage, and a longer wait for a place in the team. A smaller one plays him every week.</p>
           <Comp c={c} />
         </div>
+        {F.slot}
       </div>
     )
   }
@@ -709,7 +716,8 @@ function Draft({ c, setCareer }) {
     const next = c.draft.combine.find(d => d.score == null)
     const allDone = !next
     return (
-      <div className={`ag-screen ${S.screen} cr`}>
+      <FootSlot.Provider value={F.el}>
+      <div className={`ag-screen ${S.screen} cr${F.cls}`}>
         {head(`${S.ui?.combine ?? (soccer ? 'ACADEMY TRIALS' : 'THE COMBINE')} · ${posTag(c)}`, allDone ? (soccer ? `${nick(c.name)}'s trials` : `${nick(c.name)}'s numbers`) : next.label)}
         <div className="ag-screen-body">
           {c.college && <p className="cr-note cr-college">Out of {c.sport === 'bucket' ? 'College Basketball' : 'College Football'}: {c.college.seasons?.length ? c.college.line : <>{c.college.schoolName ?? c.college.school}{c.college.line ? ` · ${c.college.line}` : ''}</>}</p>}
@@ -726,7 +734,7 @@ function Draft({ c, setCareer }) {
           {allDone ? (
             <>
               <p className="cr-note ag-pop">{S.ui?.combineDone ? S.ui.combineDone(c) : canSkipTalk && c.draft.combine.some(d => d.dnp) ? `${c.name} sat out ${c.draft.combine.every(d => d.dnp) ? 'the combine' : 'the rest of the combine'}. Teams go off his ${c.sport === 'bucket' ? 'film and private workouts' : 'tape and his pro day'}, and the projection moved with it. Next: four teams picking near his projected range want a sit-down.` : soccer ? `The scouts saw every trial, and their report moved with it. Next: the coaches and scouts at four clubs want to sit down with ${c.name}.` : `Scouts saw the whole workout, and the projection moved with it. Next: four teams picking near ${c.name}'s projected range want a sit-down.`}</p>
-              <button className="ag-btn tk-intro-go" onClick={() => { setCareer(setupInterviews({ ...c, step: 'interview' })); setStep('interview'); sfx('tap') }}>{soccer ? 'MEET THE CLUBS' : 'THE INTERVIEWS'} <IconArrow size={16} /></button>
+              <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer(setupInterviews({ ...c, step: 'interview' })); setStep('interview'); sfx('tap') }}>{soccer ? 'MEET THE CLUBS' : 'THE INTERVIEWS'} <IconArrow size={16} /></button></Foot>
             </>
           ) : (
             <>
@@ -738,7 +746,9 @@ function Draft({ c, setCareer }) {
           {/* the comp, from the start of the pre-draft: who this build plays like */}
           <Comp c={c} />
         </div>
+        {F.slot}
       </div>
+      </FootSlot.Provider>
     )
   }
   if (step === 'interview') {
@@ -747,13 +757,16 @@ function Draft({ c, setCareer }) {
     const i = list.findIndex(x => x.answer == null)
     const done = i < 0
     const it = list[i]
+    // (phone: the question first, above the fold; how it works and the comp under it, as soccer does)
+    const qFirst = soccer || F.fit
     return (
-      <div className={`ag-screen ${S.screen} cr`}>
+      <FootSlot.Provider value={F.el}>
+      <div className={`ag-screen ${S.screen} cr${F.cls}`}>
         {head(soccer ? 'THE SCOUTS AND COACHES' : 'THE INTERVIEWS', done ? (soccer ? 'Meetings done' : 'Interviews done') : `${soccer ? 'Meeting' : 'Interview'} ${i + 1} of ${list.length}`)}
         <div className="ag-screen-body">
           {flash && <div key={flash.k} className={`cr-flash${flash.up ? ' is-up' : ' is-down'}`} aria-live="polite"><img src={logoFor(flash.team)} alt="" /><span className="cr-flash-arrow"><IconCaret dir={flash.up ? 'up' : 'down'} size={14} /></span><small>INTEREST {flash.up ? 'UP' : 'DOWN'}</small></div>}
-          {!soccer && <Comp c={c} />}
-          {i === 0 && !soccer && (
+          {!qFirst && <Comp c={c} />}
+          {i === 0 && !qFirst && (
             <div className="cr-howto ag-pop">
               <span className="ag-eyebrow">HOW INTERVIEWS WORK</span>
               <p>{canSkipTalk ? 'Four teams picking near his projected range sit him down, one question each. A good answer raises that team\'s interest and moves his stock up about two picks. A bad one can take him off that team\'s board. Skipping a meeting tells the team he isn\'t interested, and it cools on him a little.' : 'Four teams picking near his projected range sit him down, one question each. A good answer raises that team\'s interest and moves his stock up about two picks; a bad one does the opposite. On draft day, a team that liked him is likelier to take him when he\'s still on the board at its pick.'}</p>
@@ -782,19 +795,27 @@ function Draft({ c, setCareer }) {
               {soccer
                 ? <p className="cr-q-text">The meetings are done. The scouts have {c.name} down as {/^[aeiou]/i.test(stockText(c)) ? 'an' : 'a'} <b>{stockText(c).toLowerCase()}</b>{keenLine(c, list, teamName)}</p>
                 : <p className="cr-q-text">The interviews are done. {c.name} is projected to go <b>{stockText(c).toLowerCase()}</b>{(() => { const fans = list.filter(x => !talkSkipped(x) && x.a[x.answer]?.stock > 0).map(x => nick(teamName(x.team))), skipped = list.filter(talkSkipped).map(x => nick(teamName(x.team))), and = l => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]); return `${fans.length ? `. The ${and(fans)} came away the most interested.` : '. No team came away sold, so it comes down to need.'}${skipped.length ? ` He skipped the ${and(skipped)}.` : ''}` })()}</p>}
-              <button className="ag-btn ag-btn--gold tk-intro-go" onClick={async () => { if (c.sport === 'nfl') await loadDraftClass(); setCareer(runDraft({ ...c, step: 'day', ...(canPickTeam && draftTo ? { draftTeam: draftTo } : null) })); setStep(soccer ? 'offers' : 'day'); setShown(0); sfx('whistle') }}>{soccer ? 'THE OFFERS' : 'DRAFT DAY'} <IconArrow size={16} /></button>
+              <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={async () => { if (c.sport === 'nfl') await loadDraftClass(); setCareer(runDraft({ ...c, step: 'day', ...(canPickTeam && draftTo ? { draftTeam: draftTo } : null) })); setStep(soccer ? 'offers' : 'day'); setShown(0); sfx('whistle') }}>{soccer ? 'THE OFFERS' : 'DRAFT DAY'} <IconArrow size={16} /></button></Foot>
             </div>
           )}
           {/* (soccer: the question first, above the fold; how the meetings work and the comp under it) */}
+          {!soccer && qFirst && i === 0 && (
+            <div className="cr-howto ag-pop">
+              <span className="ag-eyebrow">HOW INTERVIEWS WORK</span>
+              <p>{canSkipTalk ? 'Four teams picking near his projected range sit him down, one question each. A good answer raises that team\'s interest and moves his stock up about two picks. A bad one can take him off that team\'s board. Skipping a meeting tells the team he isn\'t interested, and it cools on him a little.' : 'Four teams picking near his projected range sit him down, one question each. A good answer raises that team\'s interest and moves his stock up about two picks; a bad one does the opposite. On draft day, a team that liked him is likelier to take him when he\'s still on the board at its pick.'}</p>
+            </div>
+          )}
           {soccer && i === 0 && (
             <div className="cr-howto ag-pop">
               <span className="ag-eyebrow">HOW THE MEETINGS WORK</span>
               <p>Four clubs at his level sit him down, one question each. A good answer raises that club’s interest and lifts what the scouts think of him; a bad one does the opposite. A club that liked him is likelier to offer him a contract.</p>
             </div>
           )}
-          {soccer && <Comp c={c} />}
+          {qFirst && <Comp c={c} />}
         </div>
+        {F.slot}
       </div>
+      </FootSlot.Provider>
     )
   }
   // day: the ticker, then the landing spot
@@ -802,7 +823,8 @@ function Draft({ c, setCareer }) {
   const mine = c.draft.pick
   const landed = shown >= picks.length
   return (
-    <div className={`ag-screen ${S.screen} cr cr--team`} style={landed ? teamVars(c.fit) : undefined}>
+    <FootSlot.Provider value={F.el}>
+    <div className={`ag-screen ${S.screen} cr cr--team${F.cls}`} style={landed ? teamVars(c.fit) : undefined}>
       <div className="ag-screen-head"><div><span className="ag-eyebrow">DRAFT DAY</span><h1 className="ag-h1">{landed ? (mine?.udfa ? 'Signed' : 'Drafted') : 'On the clock'}</h1></div></div>
       <div className="ag-screen-body">
         <div className="cr-ticker ag-pop">
@@ -828,11 +850,13 @@ function Draft({ c, setCareer }) {
             </div>
             <Lineup c={c} />
             <TeamFit c={c} />
-            <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer({ ...c, phase: 'preseason', step: null }); sfx('purchase'); haptic('success') }}>{S.ui?.signDraft ?? 'SIGN THE ROOKIE DEAL'} <IconArrow size={16} /></button>
+            <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer({ ...c, phase: 'preseason', step: null }); sfx('purchase'); haptic('success') }}>{S.ui?.signDraft ?? 'SIGN THE ROOKIE DEAL'} <IconArrow size={16} /></button></Foot>
           </>
         )}
       </div>
+      {F.slot}
     </div>
+    </FootSlot.Provider>
   )
 }
 
@@ -1057,6 +1081,13 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const [faceOpen, setFaceOpen] = useState(false)   // his face's editor
   const [recHit, setRecHit] = useState(null)       // an all-time record just fell
   const [honor, setHonor] = useState(null)         // an award or a title, just won
+  // app overhaul (owner 12-02): on a phone the hub is one screen: the title, the legacy strip and the tabs on top, the
+  // tab's content in one inner scroll, the primary action held in the bar at the bottom (ovh-modes/Foot.jsx)
+  const fit = usePhoneFit()
+  const [footEl, setFootEl] = useState(null)
+  const [gamesOpen, setGamesOpen] = useState(false)   // the Key Moments mini games switch, a sheet off the title bar
+  const [sub, setSub] = useState({ player: 'traits', team: 'lineup', career: 'legacy' })   // (phone) each tab's own sections
+  const pickSub = (t, v) => setSub(o => ({ ...o, [t]: v }))
   const D = useRef(null)
   const boosts = useProgress().boosts ?? {}
   const ready = useSport(c?.sport ?? 'nfl')
@@ -1172,63 +1203,74 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const preGo = c.phase !== 'preseason' ? null
     : press ? <PressCard c={c} q={press} onAnswer={(k, a) => { setCareer(answerPress(c, k)); sfx(!a ? 'tap' : a.tone === 'brash' ? 'deny' : a.tone === 'bold' ? 'tap' : 'claim'); haptic('light') }} />
     : move ? <SpotMove c={c} m={move} onAnswer={yes => { setCareer(answerSpotMove(c, yes)); sfx(yes ? 'claim' : 'tap'); haptic(yes ? 'success' : 'light') }} />
-    : <>{said && <div className="cr-howto cr-press-said ag-pop"><span className="ag-eyebrow">{said.tag}</span><p>"{said.t}" {said.line}</p></div>}<button className="ag-btn ag-btn--gold tk-intro-go" onClick={begin}>START THE SEASON <IconArrow size={16} /></button></>
+    : <>{said && <div className="cr-howto cr-press-said ag-pop"><span className="ag-eyebrow">{said.tag}</span><p>"{said.t}" {said.line}</p></div>}<Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={begin}>START THE SEASON <IconArrow size={16} /></button></Foot></>
   // soccer's hub leads with the season: the tabs and the primary action first (START THE SEASON above the fold on a
   // phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab. Football and basketball keep
   // the original order (owner 11-30: back from design wave 2): the legacy, the model and the traits, key moments, then the tabs
-  const lead = !!S.isSoccer
+  const lead = !!S.isSoccer || fit
   const canSpend = c.phase !== 'season' && c.dev.points > 0
   const model = <>
     <Model c={c} devPick={canSpend ? t => { setCareer(t === '__body' ? bodyWork(c) : spendDev(c, t)); sfx('claim'); haptic('success') } : null} />
     {canSpend && <div className="cr-devnote"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: tap a trait to raise it. Grades above A cost more.</span></div>}
   </>
 
+  const pickTab = id => { setTab(id); sfx('tap'); haptic('light'); if (fit) scrollFitTop() }
+  const legacyTop = lead ? <LegacyMeter c={c} slim onOpen={() => pickTab('career')} /> : <>
+    <LegacyMeter c={c} />
+    {model}
+    <GamesSwitch c={c} setCareer={setCareer} />
+  </>
+  const clash = canChangeNumber(c) && numberClash(c) && <NumberClash c={c} setCareer={setCareer} />
+  // the screen's sections: SEASON is its own key, set apart from the other three (owner 11-30: "season button
+  // different, just the button"); PLAYER, TEAM and CAREER stay the sliding-pill tab row
+  const tabbar = (
+    <div className="cr-tabbar" role="tablist">
+      <button role="tab" aria-selected={tab === 'season'} className={`cr-tab-season${tab === 'season' ? ' is-on' : ''}`} onClick={() => pickTab('season')}>{c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'}</button>
+      <div className={`ag-seg cr-tabs${tab === 'season' ? ' is-off' : ''}`} role="presentation">
+        <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
+        {[['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => pickTab(id)}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <>{bad}
-    <div className={`ag-screen ${S.screen} cr cr-hub cr--team${lead ? ' cr-hub--lead' : ''}`} style={teamVars(c.fit)}>
+    <FootSlot.Provider value={fit ? footEl : null}>
+    <div className={`ag-screen ${S.screen} cr cr-hub cr--team${lead ? ' cr-hub--lead' : ''}${fit ? ' ovh-fit cr-fit' : ''}`} style={teamVars(c.fit)}>
       {recHit && <RecordOverlay record={recHit} name={c.name || 'Guest'} onClose={() => setRecHit(null)} />}
       {faceOpen && <FaceSheet c={c} setCareer={setCareer} onClose={() => setFaceOpen(false)} onDone={face => { setCareer({ ...c, face }); setFaceOpen(false); sfx('claim') }} />}
       {honor && !recHit && <HonorOverlay honor={honor} name={c.name || 'Guest'} onClose={() => setHonor(null)} />}
+      {gamesOpen && <ModeSheet eyebrow="CAREER SETTINGS" title="Key moments" onClose={() => setGamesOpen(false)} className="cr-games-sheet"><GamesSwitch c={c} setCareer={setCareer} /></ModeSheet>}
       <div className="ag-screen-head">
         <div className="cr-head">
           {/* his face (tap: change it), his club's logo on its corner */}
           <button type="button" className="cr-head-face" onClick={() => { setFaceOpen(true); sfx('tap') }} aria-label="Edit his face and number">
-            <CareerFace c={c} size={64} />
+            <CareerFace c={c} size={fit ? 54 : 64} />
             {/* (no second badge on the corner: his team's badge is already behind his face, owner 12-01) */}
             <span className="cr-head-edit">EDIT</span>
           </button>
           {/* the team, the player (his name, not the account's look), then where he is in it */}
           <div className="cr-head-txt">
             <span className="ag-eyebrow cr-head-team">{c.sandbox && <b className="sb-tag">SANDBOX</b>}{c.fit?.name?.toUpperCase()}</span>
-            <h1 className="ag-h1 cr-head-name" style={{ fontSize: (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name} <small>{posTag(c)}</small></h1>
+            <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 14 ? 20 : (c.name ?? '').length > 10 ? 23 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name} <small>{posTag(c)}</small></h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
-              ? <><span className="cr-head-meta">YEAR {c.year + 1} · AGE {c.age} · {seasonOf(c.season)}</span>{careerBody(c) && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
-              : <span className="cr-head-meta">YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) ? `${bodyText(careerBody(c), ' ')} · ` : ''}{c.season}</span>}
+              ? <><span className="cr-head-meta">YEAR {c.year + 1} · AGE {c.age} · {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
+              : <span className="cr-head-meta">YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')} · ` : ''}{c.season}</span>}
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK · ALL SEASONS PLAYED' : `COMEBACK · YEAR ${cb.n} OF ${cb.of}`}</span>}
           </div>
         </div>
-        <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
-      </div>
-      <div className="ag-screen-body">
-        {lead ? <LegacyMeter c={c} slim onOpen={() => { setTab('career'); sfx('tap') }} /> : <>
-          <LegacyMeter c={c} />
-          {model}
-          <GamesSwitch c={c} setCareer={setCareer} />
-        </>}
-        {canChangeNumber(c) && numberClash(c) && <NumberClash c={c} setCareer={setCareer} />}
-        {/* the screen's sections: SEASON is its own key, set apart from the other three (owner 11-30: "season button
-            different, just the button"); PLAYER, TEAM and CAREER stay the sliding-pill tab row */}
-        <div className="cr-tabbar" role="tablist">
-          <button role="tab" aria-selected={tab === 'season'} className={`cr-tab-season${tab === 'season' ? ' is-on' : ''}`} onClick={() => { setTab('season'); sfx('tap') }}>{c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'}</button>
-          <div className={`ag-seg cr-tabs${tab === 'season' ? ' is-off' : ''}`} role="presentation">
-            <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, ['player', 'team', 'career'].indexOf(tab)) }} aria-hidden="true" />
-            {[['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']].map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => { setTab(id); sfx('tap') }}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
-            ))}
-          </div>
+        <div className="cr-head-keys">
+          {fit && <button className="ag-round-btn" onClick={() => { setGamesOpen(true); sfx('tap') }} aria-label="Key moments settings"><IconGear size={16} /></button>}
+          <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
         </div>
-        {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { setTab('player'); sfx('tap') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
+      </div>
+      {fit && <div className="ovh-top cr-top">{tab !== 'career' && legacyTop}{clash}{tabbar}</div>}
+      <div className={`ag-screen-body${fit ? ' ovh-scroll' : ''}`}>
+        {!fit && <>{legacyTop}{clash}{tabbar}</>}
+        {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => pickTab('player')}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
 
         {tab === 'season' && c.phase === 'preseason' && (
           <section className="ag-card cr-sec ag-pop">
@@ -1280,17 +1322,17 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {!hotHandOn(c) && boosts.hot > 0 && !byeNow(c) && !aswOpen(c) && canHotHand(c, D.current) && (
               <button className="cr-hot cr-hot--go ag-pop" onClick={goHot}><IconFlame size={15} /> USE HOT HAND <small>+2 every trait, next {Math.min(hotGames(c), total - a.k)} {S.isSoccer ? 'matches' : `${S.gameWord.toLowerCase()}s`} · {boosts.hot} left</small></button>
             )}
-            {!a.moment && !a.injury && !seasonOver && !a.po && !byeNow(c) && !aswOpen(c) && !soccerStop && <button className="ag-btn ag-btn--gold tk-intro-go cr-advance" onClick={advance}>{S.isSoccer ? (Math.min(total, a.k + S.step) > a.k + 1 ? `PLAY MATCHES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `PLAY MATCH ${a.k + 1}`) : S.step > 1 ? `PLAY GAMES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `ADVANCE WEEK ${weekOfGame(c, a.k + 1)}`} <IconArrow size={16} /></button>}
+            {!a.moment && !a.injury && !seasonOver && !a.po && !byeNow(c) && !aswOpen(c) && !soccerStop && <Foot><button className="ag-btn ag-btn--gold tk-intro-go cr-advance" onClick={advance}>{S.isSoccer ? (Math.min(total, a.k + S.step) > a.k + 1 ? `PLAY MATCHES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `PLAY MATCH ${a.k + 1}`) : S.step > 1 ? `PLAY GAMES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `ADVANCE WEEK ${weekOfGame(c, a.k + 1)}`} <IconArrow size={16} /></button></Foot>}
             {a.po && <Playoffs c={c} setCareer={setCareer} onBook={book} />}
             {seasonOver && (
               <div className="ag-card cr-over ag-pop">
                 <span className="ag-eyebrow">{S.isSoccer ? <>THE LEAGUE IS DONE · <span className="cr-nb">{clubRec}</span> · <span className="cr-nb">{clubPts} PTS</span></> : `REGULAR SEASON OVER · ${wins}–${losses}`}</span>
                 {S.isSoccer ? <>
                   <p className="cr-note">{fin ? `${c.fit.name} finish ${ordinalOf(fin.seed)} in ${inLeague(fin.league?.name)}${fin.league?.tier === 2 ? (fin.promoted ? (fin.seed === 1 ? ' and go up as champions' : ' and go up') : promo ? ' and go into the play-offs' : ': no promotion this year') : fin.champion ? ': champions' : fin.relegated ? ` and go down to ${S.x?.tier2Name?.(c.team) ?? 'the second tier'}` : promo && !promo.up ? ': the relegation play-off to come' : ''}. ` : 'The league is in. '}{!nights ? 'No cup final and no European knockouts this year.' : a.out ? `${c.name} is out for the season: the club plays ${nights.what.replace(/^T/, 't')} without him.` : `Still to play: ${nights.what.replace(/^T/, 't')}.`}{nights?.tour ? '' : summerLine(c)}</p>
-                  <button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{nights && !a.out ? nights.go : 'WRAP THE SEASON'} <IconArrow size={16} /></button>
+                  <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{nights && !a.out ? nights.go : 'WRAP THE SEASON'} <IconArrow size={16} /></button></Foot>
                 </> : (() => { const pct = teamRec ? teamRec.wins / Math.max(1, teamRec.wins + teamRec.losses) : wins / Math.max(1, wins + losses); const sport = S.ui?.sportWord ?? (S.isBucket ? 'basketball' : 'football'); return <>
                   <p className="cr-note">{teamRec ? `The ${teamNick} finish ${teamRec.wins}–${teamRec.losses}. ` : ''}{pct >= 0.58 ? `Playoff ${sport}. Let's see how far it goes.` : pct >= 0.45 ? (S.ui?.bubble ?? (S.isBucket ? 'On the bubble. The play-in might decide it.' : 'On the bubble. The tiebreakers decide it.')) : 'No postseason this year. Book it and move on.'}</p>
-                  <button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{pct >= 0.45 ? 'INTO THE PLAYOFFS' : 'WRAP THE SEASON'} <IconArrow size={16} /></button>
+                  <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{pct >= 0.45 ? 'INTO THE PLAYOFFS' : 'WRAP THE SEASON'} <IconArrow size={16} /></button></Foot>
                 </> })()}
               </div>
             )}
@@ -1319,12 +1361,19 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         )}
 
         {tab === 'season' && c.phase === 'offseason' && last && <Offseason c={c} setCareer={setCareer} last={last} setTab={setTab} user={user} />}
-        {lead && tab === 'season' && <GamesSwitch c={c} setCareer={setCareer} />}
-        {tab === 'player' && <>{lead && model}<Player c={c} setCareer={setCareer} /><Comp c={c} /></>}
-        {tab === 'team' && <><Lineup c={c} /><TeamFit c={c} /></>}
-        {tab === 'career' && <>{lead && <LegacyMeter c={c} />}<CareerTab c={c} L={L} onDelete={() => { clearCareer(c.sport, c.uid, c.slot ?? 0); setCareer(null); onExit() }} /></>}
+        {lead && !fit && tab === 'season' && <GamesSwitch c={c} setCareer={setCareer} />}
+        {fit && tab !== 'season' && <SubSeg on={sub[tab]} onPick={v => pickSub(tab, v)} items={{
+          player: [['traits', 'TRAITS', canSpend ? c.dev.points : null], ['profile', 'PROFILE'], ['comp', 'COMPS']],
+          team: [['lineup', S.isSoccer ? 'THE XI' : 'DEPTH CHART'], ['fit', 'TEAM FIT']],
+          career: [['legacy', 'LEGACY'], ['seasons', 'SEASONS'], ['story', 'THE STORY']],
+        }[tab]} />}
+        {tab === 'player' && (fit ? <>{sub.player === 'traits' && model}{sub.player === 'profile' && <Player c={c} setCareer={setCareer} />}{sub.player === 'comp' && <Comp c={c} />}</> : <>{lead && model}<Player c={c} setCareer={setCareer} /><Comp c={c} /></>)}
+        {tab === 'team' && (fit ? (sub.team === 'fit' ? <TeamFit c={c} /> : <Lineup c={c} />) : <><Lineup c={c} /><TeamFit c={c} /></>)}
+        {tab === 'career' && <>{lead && (!fit || sub.career === 'legacy') && <LegacyMeter c={c} />}<CareerTab c={c} L={L} part={fit ? sub.career : null} onDelete={() => { clearCareer(c.sport, c.uid, c.slot ?? 0); setCareer(null); onExit() }} /></>}
       </div>
+      {fit && <div className="ovh-foot cr-foot" ref={setFootEl} />}
     </div>
+    </FootSlot.Provider>
     </>
   )
 }
@@ -1516,7 +1565,7 @@ function Offseason({ c, setCareer, last, setTab, user }) {
   const idx = Math.max(0, steps.findIndex(([id]) => id === step))
   const isLast = idx === steps.length - 1
   // (to the start of the next step, not all the way back up the page)
-  const go = id => { setCareer(offStep(c, id)); sfx('tap'); requestAnimationFrame(() => document.querySelector('.cr-steps')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })) }
+  const go = id => { setCareer(offStep(c, id)); sfx('tap'); requestAnimationFrame(() => { const box = document.querySelector('.cr-fit .ovh-scroll'); if (box) box.scrollTo({ top: 0, behavior: 'smooth' }); else document.querySelector('.cr-steps')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }) }
   const nextStep = steps[idx + 1]
   // the contract comes first: no moving on until it's signed (or nobody calls)
   const unsigned = steps[idx][0] === 'contract' && (c.offers?.length > 0 || c.talks || forced)
@@ -1530,15 +1579,15 @@ function Offseason({ c, setCareer, last, setTab, user }) {
       {steps[idx][0] === 'moves' && <Moves c={c} setCareer={setCareer} forced={forced} />}
       {steps[idx][0] === 'camp' && <Camp c={c} setCareer={setCareer} />}
       {steps[idx][0] === 'contract' && <Contract c={c} setCareer={setCareer} />}
-      {!isLast && !unsigned && <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => go(nextStep[0])}>NEXT: {c.sport === 'soccer' ? ({ contract: 'THE WINDOW', moves: 'THE SQUAD', camp: 'PRE-SEASON' })[nextStep[0]] ?? nextStep[1] : nextStep[1]} <IconArrow size={16} /></button>}
+      {!isLast && !unsigned && <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => go(nextStep[0])}>NEXT: {c.sport === 'soccer' ? ({ contract: 'THE WINDOW', moves: 'THE SQUAD', camp: 'PRE-SEASON' })[nextStep[0]] ?? nextStep[1] : nextStep[1]} <IconArrow size={16} /></button></Foot>}
       {showActions && forced && retireReason(c) !== 'nocalls' && (
         <p className="cr-note ag-pop">{retireReason(c) === 'comeback' ? `${COMEBACK_SEASONS} more seasons, as promised. ${c.name} hangs it up for good.` : retireReason(c) === 'age' ? (c.sport === 'soccer' ? `${c.name} is ${c.age}. The legs have made the call: time to hang up the boots.` : `${c.name} is ${c.age}. The body has made the call: this is the end of the road.`) : `${c.seasons.length} seasons: as long as a career runs here. Time to hang it up.`}</p>
       )}
       {showActions && (
-        <div className="cr-actions ag-pop" style={{ '--d': '150ms' }}>
-          {!forced && !(c.offers?.length) && <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer(nextSeason(c)); setTab('season'); sfx('tap'); document.querySelector('.cr-hub')?.scrollTo({ top: 0, behavior: 'smooth' }) }}>ON TO {c.sport === 'soccer' ? seasonOf(c.season + 1) : c.season + 1} <IconArrow size={16} /></button>}
+        <Foot><div className="cr-actions ag-pop" style={{ '--d': '150ms' }}>
+          {!forced && !(c.offers?.length) && <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer(nextSeason(c)); setTab('season'); sfx('tap'); document.querySelector('.cr-hub')?.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelector('.cr-hub .ovh-scroll')?.scrollTo({ top: 0 }) }}>ON TO {c.sport === 'soccer' ? seasonOf(c.season + 1) : c.season + 1} <IconArrow size={16} /></button>}
           {(canRetire(c) || forced) && <RetireButton c={c} setCareer={setCareer} forced={forced} />}
-        </div>
+        </div></Foot>
       )}
     </section>
   )
@@ -2101,15 +2150,18 @@ function SeasonTable({ c, t }) {
     </div>
   )
 }
-function CareerTab({ c, L, onDelete }) {
+function CareerTab({ c, L, onDelete, part = null }) {
+  // (phone: one section at a time, picked under the tabs; part null shows them all)
+  const on = k => !part || part === k
   const [ask, setAsk] = useState(false)
   const S = sportOf(c)
   const t = careerTotals(c)
   const keys = HEADLINE_STATS[c.pos]
   return (
     <section className="cr-sec">
-      {c.seasons.length > 0 && (S.isSoccer ? <Suspense fallback={null}><SoccerSeasonTable c={c} t={t} /></Suspense> : S.isBaseball ? <Suspense fallback={null}><BaseballSeasonTable c={c} t={t} /></Suspense> : <SeasonTable c={c} t={t} />)}
-      <div className="ag-card cr-totals ag-pop">
+      {on('seasons') && c.seasons.length > 0 && (S.isSoccer ? <Suspense fallback={null}><SoccerSeasonTable c={c} t={t} /></Suspense> : S.isBaseball ? <Suspense fallback={null}><BaseballSeasonTable c={c} t={t} /></Suspense> : <SeasonTable c={c} t={t} />)}
+      {part === 'seasons' && c.seasons.length === 0 && <p className="cr-note ovh-empty">The first season goes in the book when it's played.</p>}
+      {on('legacy') && <div className="ag-card cr-totals ag-pop">
         <div className="ag-card-head"><span className="ag-eyebrow">CAREER · {t.seasons} {t.seasons === 1 ? 'SEASON' : 'SEASONS'}</span></div>
         {S.isBaseball ? <Suspense fallback={null}><BaseballTotals c={c} t={t} /></Suspense> : S.isSoccer ? <div className="cr-kv">{[[t.stats.goals, 'GOALS'], [t.stats.assists, 'ASSISTS'], [t.stats.apps, 'APPS'], [t.trophies, 'TROPHIES'], [t.leagueTitles, 'LEAGUE TITLES'], [t.ucl, 'CHAMPIONS LEAGUES'], ...(t.uel ? [[t.uel, 'EUROPA LEAGUES']] : []), ...(t.uecl ? [[t.uecl, 'CONFERENCE LEAGUES']] : []), ...(t.wc ? [[t.wc, 'WORLD CUPS']] : []), ...(t.contTitles?.length ? [[t.contTitles.length, contWord(t)]] : []), [t.awards, `${S.awardName.st}S`], [t.allPros, 'GOLDEN BOOTS'], [t.proBowls, 'TEAM OF THE SEASON'], [t.caps, 'CAPS'], [t.intlGoals, 'INTERNATIONAL GOALS']].map(([v, k]) => <span key={k}><b>{fmt(v ?? 0)}</b><small>{k}</small></span>)}</div>
         : <div className="cr-kv">{[...keys, ...(EXTRA_STATS[c.pos] ?? []).filter(k => t.stats[k] != null)].map(k => <span key={k}><b>{fmt(t.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}<span><b>{t.rings}</b><small>RINGS</small></span>{c.pos !== 'k' && <span><b>{t.awards}</b><small>{awardWord(c.pos, t.awards)}</small></span>}<span><b>{t.proBowls}</b><small>{S.honors}</small></span><span><b>{t.allPros}</b><small>{S.first.toUpperCase()}</small></span>{t.threeTitles > 0 && <span><b>{t.threeTitles}</b><small>3-POINT CONTESTS</small></span>}{t.dunkTitles > 0 && <span><b>{t.dunkTitles}</b><small>DUNK CONTESTS</small></span>}</div>}
@@ -2119,21 +2171,22 @@ function CareerTab({ c, L, onDelete }) {
           {!L.ranked && <small className="cr-rank-note">{L.above.score - L.score + 1} more legacy points to crack the top {L.of}.</small>}
         </div>
         <RecordChase c={c} />
-      </div>
-      {S.isBucket && c.seasons.length > 0 && <TrophyCard t={t} />}
-      <AnalyticsByYear c={c} />
-      {(c.decisions.length > 0 || c.events.length > 0) && (
+      </div>}
+      {on('legacy') && S.isBucket && c.seasons.length > 0 && <TrophyCard t={t} />}
+      {on('seasons') && <AnalyticsByYear c={c} />}
+      {on('story') && part === 'story' && !(c.decisions.length > 0 || c.events.length > 0) && <p className="cr-note ovh-empty">Nothing in the story yet: the decisions and the big moments go here as they happen.</p>}
+      {on('story') && (c.decisions.length > 0 || c.events.length > 0) && (
         <div className="ag-card cr-log ag-pop" style={{ '--d': '90ms' }}>
           <div className="ag-card-head"><span className="ag-eyebrow">THE STORY</span></div>
           <ul className="cr-bul">{[...c.decisions.map(d => ({ ...d, kind: 'd' })), ...c.events.map(e => ({ ...e, kind: 'e' }))].sort((a, b) => b.year - a.year).map((x, i) => <li key={i}>{x.kind === 'd' ? <IconShield size={12} /> : <IconHelmet size={12} />} <small>Y{x.year}</small> {withLegacy(x.text)}</li>)}</ul>
         </div>
       )}
-      <div className="cr-delete ag-pop">
+      {on('story') && <div className="cr-delete ag-pop">
         {ask ? (
           <><p>Delete <b>{c.name}</b>'s career? This can't be undone, and the slot opens up for a new one.</p>
           <div className="cr-slot-acts"><button className="ag-btn" onClick={() => setAsk(false)}>KEEP IT</button><button className="ag-btn cr-del" onClick={onDelete}>DELETE CAREER</button></div></>
         ) : <button className="cr-delete-btn" onClick={() => setAsk(true)}>Delete this career</button>}
-      </div>
+      </div>}
     </section>
   )
 }
@@ -2489,8 +2542,8 @@ function Playoffs({ c, setCareer, onBook }) {
           </div>
         )}
         {po.stage === 'done'
-          ? <button className="ag-btn ag-btn--gold tk-intro-go" onClick={onBook}>WRAP THE SEASON <IconArrow size={16} /></button>
-          : <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setStep('card'); sfx('tap') }}>NEXT ROUND <IconArrow size={16} /></button>}
+          ? <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={onBook}>WRAP THE SEASON <IconArrow size={16} /></button></Foot>
+          : <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setStep('card'); sfx('tap') }}>NEXT ROUND <IconArrow size={16} /></button></Foot>}
       </div>
     )
   }
@@ -2506,7 +2559,7 @@ function Playoffs({ c, setCareer, onBook }) {
         <span className="ag-eyebrow">PLAYOFFS · {rd.name.toUpperCase()}{rd.series ? ' · BEST OF 7' : ''}</span>
         <div className="cr-po-match"><img src={logoFor(c.team)} alt={c.team} /><i>vs</i><img src={logoFor(rd.opp)} alt={rd.opp} /></div>
         <small>{rd.home === null ? 'Neutral site' : rd.home ? 'At home' : 'On the road'} · {pct(cardOdds(c, po, gamesMode(c) === 'simple' ? g => !!SIMPLE_GAMES[g] : null, noGames))}% to win the {word}</small>
-        <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); if (noGames) { setCareer(playoffRound(c, null)); setStep('result') } else setStep('game') }}>PLAY THE {rd.series ? 'SERIES' : 'GAME'} <IconArrow size={16} /></button>
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); if (noGames) { setCareer(playoffRound(c, null)); setStep('result') } else setStep('game') }}>PLAY THE {rd.series ? 'SERIES' : 'GAME'} <IconArrow size={16} /></button></Foot>
       </div>
       {po.line.length > 0 && <div className="cr-goals">{po.line.map(x => <span key={x.name} className={`cr-goal${x.won ? ' is-met' : ' is-miss'}`}>{x.name}: {x.won ? 'W' : 'L'} {x.mySc}–{x.oppSc}</span>)}</div>}
     </div>

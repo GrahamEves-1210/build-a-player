@@ -1,0 +1,125 @@
+/* ── App overhaul: the modes (owner 12-02, agent D) ─────────────────────────────────────────────────────────────
+   Career, Franchise, College, Squad, the mini-game menus, Blacktop and Trait Auction. On a phone each hub is one
+   screen: the title bar and the tabs fixed on top, ONE inner scroll for the tab's content (.ovh-scroll), the primary
+   action held in the bar at the bottom (.ovh-foot, above the dock). Wider screens keep their pages as they were. */
+
+/* the bottom sheet (ovh-modes/ModeSheet.jsx) */
+.ovh-sheet-overlay {
+  position: fixed; inset: 0; z-index: 1250; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 0 var(--web-rail, 0px); background: rgba(2, 4, 3, .66);
+}
+.ovh-sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: calc(88dvh - var(--web-rail, 0px)); box-sizing: border-box;
+  display: flex; flex-direction: column; padding: 0 var(--bap-gut, 14px) calc(max(12px, var(--safe-bottom, 0px)) + 6px);
+  border-radius: 14px 14px 0 0; color: var(--bap-text-1, #fff); background: var(--bap-s1, #111816);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 -18px 40px -10px rgba(0, 0, 0, .8);
+}
+.ovh-sheet-grab { flex: 0 0 auto; height: 22px; margin: 0 calc(-1 * var(--bap-gut, 14px)); cursor: grab; touch-action: none; }
+.ovh-sheet-grab::after { content: ''; display: block; width: 40px; height: 4px; margin: 9px auto 0; border-radius: 2px; background: rgba(255, 255, 255, .28); }
+.ovh-sheet-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-bottom: 10px; touch-action: none; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+.ovh-sheet-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ovh-sheet-eyebrow { font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 2.4px; color: var(--bap-accent-ink, #62E29F); line-height: 1; }
+.ovh-sheet-title { margin: 0; font-family: var(--bap-display, Anton); font-weight: 400; font-size: 24px; line-height: 1.02; letter-spacing: .5px; text-transform: uppercase; }
+.ovh-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 0 4px; display: flex; flex-direction: column; gap: 12px; }
+.ovh-sheet-foot { flex: 0 0 auto; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 900px) and (hover: hover) {
+  .ovh-sheet-overlay { align-items: center; padding: 20px 20px calc(var(--web-rail, 0px) + 20px); }
+  .ovh-sheet { max-width: 520px; border-radius: 14px; padding-bottom: 16px; }
+  .ovh-sheet-grab { height: 12px; }
+  .ovh-sheet-grab::after { display: none; }
+}
+
+/* the one-screen hub (phone) */
+@media (max-width: 760px) {
+  .ag-screen.ovh-fit {
+    display: flex; flex-direction: column; overflow: hidden;
+    padding-bottom: calc(var(--app-bottom) + 4px);
+  }
+  .ag-screen.ovh-fit > * { flex: 0 0 auto; }
+  .ag-screen.ovh-fit > .ag-screen-head { padding-top: 4px; padding-bottom: 10px; }
+  .ag-screen.ovh-fit > .ovh-scroll, .ag-screen.ovh-fit > .ag-screen-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; padding-top: 2px; padding-bottom: 14px;
+  }
+  .ovh-top { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--bap-gut, 14px) 10px; }
+  /* the action bar: the hub's one primary action, over a hairline */
+  .ovh-foot { display: flex; flex-direction: column; gap: 8px; padding: 10px var(--bap-gut, 14px) 0; border-top: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+  .ovh-foot:empty { display: none; }
+  .ovh-foot > .ag-btn, .ovh-foot > * > .ag-btn { margin: 0; width: 100%; }
+}
+
+/* ── Career hub (phone) ── */
+.cr-head-keys { display: flex; align-items: center; gap: 8px; flex: none; }
+@media (max-width: 760px) {
+  .cr-fit > .ag-screen-head { align-items: center; }
+  .cr-fit .cr-head { align-items: center; gap: 12px; }
+  .cr-fit .cr-head-txt { gap: 2px; }
+  .cr-fit.cr-hub > .ag-screen-head .cr-head-txt > .ag-eyebrow { margin-bottom: 2px; }
+  .cr-fit .cr-head-edit { display: none; }
+  .cr-fit .cr-tabbar { margin: 0; }
+  .cr-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .cr-fit .ovh-foot .tk-intro-go { margin: 0; min-height: 54px; }
+  .cr-fit .ovh-scroll > .cr-sec:first-child, .cr-fit .ovh-scroll > :first-child { margin-top: 0; }
+}
+.cr-games-sheet .cr-gamesw { margin: 0; }
+
+/* a tab's own sections (ovh-modes/SubSeg.jsx): text keys, the lit one underlined in the accent */
+.ovh-subseg { display: flex; gap: 2px; margin: 0 0 2px; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+.ovh-subseg > button {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 6px; border: 0; background: none; cursor: pointer;
+  font-family: var(--bap-label, 'Bebas Neue'); font-size: 16px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent;
+  transition: color var(--bap-fast, .15s);
+}
+.ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent, #62E29F); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.ovh-subseg > button.is-on { color: var(--bap-text-1, #fff); }
+.ovh-subseg > button.is-on::after { transform: scaleX(1); }
+.ovh-subseg > button:active { color: var(--bap-text-2, rgba(255,255,255,.78)); }
+.ovh-subseg-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); vertical-align: 1px; }
+
+/* Career's PLAYER tab on a phone: the figure at the left, the traits down the right (the player card of a MyPlayer screen) */
+@media (max-width: 760px) {
+  .cr-fit .cr-model-wrap { grid-template-columns: minmax(0, 41%) minmax(0, 1fr); align-items: stretch; column-gap: 8px; row-gap: 8px; }
+  .cr-fit .cr-model-wrap > .cr-model { grid-row: 1; height: auto; min-height: 260px; }
+  .cr-fit .cr-model-wrap > .cr-model--bucket .sil-wrap { transform: scale(.9); }
+  .cr-fit .cr-model-wrap > .cr-traits:not(.cr-body) { grid-row: 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; }
+  .cr-fit .cr-model-wrap > .cr-traits.cr-body, .cr-fit .cr-model-wrap > .cr-why { grid-column: 1 / -1; }
+  .cr-fit .cr-model-wrap .cr-trait { min-height: 46px; padding: 5px 8px; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 7px; }
+  .cr-fit .cr-model-wrap .cr-trait-av { width: 28px; height: 28px; }
+  .cr-fit .cr-model-wrap .cr-trait-txt > b { font-size: 13.5px; }
+  .cr-fit .cr-model-ovr b { font-size: 44px; }
+  .cr-fit .cr-model-ovr { left: 10px; bottom: 8px; }
+  .ovh-empty { margin: 18px 4px; text-align: center; }
+}
+@media (max-width: 760px) {
+  .cr-fit .cr-head-txt { flex: 1 1 auto; }
+  .cr-fit .cr-head { flex: 1 1 auto; }
+  .cr-fit .cr-head-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
+}
+@media (max-width: 760px) {
+  /* the legacy strip in one line: the tier, the bar, the points */
+  .cr-fit .ovh-top .cr-legacy--slim { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 12px; }
+  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top { display: contents; }
+  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top .ag-eyebrow { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; }
+  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top b { grid-column: 3; grid-row: 1; font-size: 18px; white-space: nowrap; }
+  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-bar { grid-column: 2; grid-row: 1; height: 5px; margin: 0; }
+  .cr-fit .cr-tabs, .cr-fit .cr-tabbar > .cr-tab-season { height: 42px; }
+  .cr-fit .cr-tabbar > .cr-tab-season { min-width: 0; padding: 0 14px; }
+  .cr-fit .cr-head-keys .ag-round-btn { width: 40px; height: 40px; }
+  /* the traits as tight rows beside the figure */
+  .cr-fit .cr-model-wrap .cr-trait { min-height: 40px; padding: 4px 7px; }
+  .cr-fit .cr-model-wrap .cr-trait-av { width: 26px; height: 26px; }
+  .cr-fit .cr-model-wrap .cr-trait-txt > b { font-size: 13px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cr-fit .cr-model-wrap .cr-trait-txt > small { line-height: 1.2; }
+  .cr-fit .cr-model-wrap .cr-trait-g { min-width: 30px; height: 26px; font-size: 15px; }
+  .cr-fit .cr-model-wrap .cr-trait-txt > :is(.cr-trait-win, .cr-trait-max) { margin-top: 2px !important; }
+}
+@media (max-width: 760px) {
+  .cr-fit .cr-model-wrap { grid-template-columns: minmax(0, 43%) minmax(0, 1fr); }
+  .cr-fit .cr-model-wrap > .cr-model .sil-wrap { transform: scale(1.22); transform-origin: 50% 42%; }
+  .cr-fit .cr-model-wrap > .cr-model--bucket .sil-wrap { transform: scale(1.05); transform-origin: 50% 40%; }
+}
+@media (max-width: 760px) {
+  .ovh-fit .ovh-foot .tk-intro-go, .ovh-fit .ovh-foot > .ag-btn { margin: 0; min-height: 54px; }
+  .ovh-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+}
