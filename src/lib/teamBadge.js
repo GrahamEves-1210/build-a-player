@@ -12,6 +12,7 @@
 // Enamel and metal: a lit rim, a dark keyline that keeps a navy badge off a dark screen, a soft sheen across the top.
 // Drawn 40px or under (a list row, a scoreboard) the sheen and the fine work drop out and the letters grow
 // (a media query inside the SVG picks, so one picture serves every size).
+import { draw as drawPatch } from './badgeConcepts/patch.js'
 import { NFL_LOOKS, NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { norm, lum, contrast, dist, shade, mix, readOn } from './artColor.js'
 import { word } from './artType.js'
@@ -290,7 +291,7 @@ const prep = (league, team, colors) => {
 }
 // the badge's drawing on its own (100 × 100 units), for a picture that sets it in a corner (lib/jerseyArt.js)
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
-  if (league === 'nfl') return flatBadgeSvg({ league, team, colors }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')   // (the flat direction here too: the jersey cards' corner badge)
+  if (league === 'nfl') return drawPatch(team, { size: 200 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')   // (the flat direction here too: the jersey cards' corner badge)
   const [kind, look, t] = prep(league, team, colors)
   return badge(kind, look, t, 'c' + (++seq).toString(36) + '_', small)
 }
@@ -307,7 +308,7 @@ export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
 // badge is drawn over 60px; 41-60px the badge without it, 40px or under the small drawing
 export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
   // (owner 12-02: the flat premium direction on football's badges, to judge in the game before it goes everywhere)
-  if (league === 'nfl' && !chip) return flatBadgeSvg({ league, team, colors, size, place })
+  if (league === 'nfl' && !chip) return drawPatch(team, { size, place: place || undefined })   // (owner 12-02: the heritage patch on local, to judge)
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
