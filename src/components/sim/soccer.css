@@ -176,3 +176,6 @@
 /* the box score (SquadSeason's BoxSheet) */
 html:not(#_) .smd-bx .bx-t-row { grid-template-columns: minmax(0, 1fr) 40px 28px 28px 32px 40px; }
 .smd-bx-dnp { grid-column: 2 / -1; text-align: right; font-family: var(--bap-label); letter-spacing: 1px; color: var(--bap-text-2); }
+
+/* a club's town under its crest in the club picker (owner 12-02: the shield alone is hard to tell) */
+.tpm-team-btn .tpm-team-place { max-width: 100%; font-family: var(--bap-body, inherit); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--bap-text-2, rgba(255,255,255,.75)); overflow-wrap: anywhere; }

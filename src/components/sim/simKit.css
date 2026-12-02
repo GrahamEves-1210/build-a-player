@@ -344,6 +344,7 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-bug-side.is-right .sk-bug-team { flex-direction: row-reverse; }
 .sk-bug-team img { width: 34px; height: 34px; object-fit: contain; flex: none; }
 .sk-bug-team b { font-family: var(--bap-label); font-weight: 400; font-size: 20px; letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-1); }
+.sk-bug-team .sk-bug-place { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; letter-spacing: 1.2px; }
 .sk-bug-team small { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1px; color: var(--bap-text-3); }
 .sk-bug-score { font-family: var(--bap-display); font-weight: 400; font-size: 76px; line-height: .86; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
 .sk-bug-score.is-tick { animation: sk-pop .28s cubic-bezier(.2, 1.4, .4, 1) both; }

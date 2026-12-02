@@ -250,6 +250,7 @@ export function ConfTable({ v, title, sub = null, rows }) {
 
 // ═══ THE POSTSEASON ═══════════════════════════════════════════════════════════════════════════════════════════
 // A team in a matchup: the seed, the logo, the name (a phone's bracket cell: the abbreviation), the score
+// (abbr: true for the logo alone; a function for a short word beside it, a soccer club's town)
 export function MatchRow({ v, short, seed, sc, win, abbr = false, tbd = false }) {
   const me = short === v.team.short
   if (tbd) return <div className="col-mrow is-tbd"><span className="col-mrow-name">TBD</span><b /></div>
@@ -257,7 +258,7 @@ export function MatchRow({ v, short, seed, sc, win, abbr = false, tbd = false })
     <div className={cx('col-mrow', win && 'is-win', me && 'is-me')}>
       {seed != null && <em>{seed}</em>}
       <Logo v={v} short={short} size={22} />
-      <span className="col-mrow-name" title={v.school(short)}>{abbr ? '' : v.school(short)}</span>
+      <span className="col-mrow-name" title={v.school(short)}>{typeof abbr === 'function' ? abbr(short) : abbr ? '' : v.school(short)}</span>
       <b>{sc ?? ''}</b>
     </div>
   )

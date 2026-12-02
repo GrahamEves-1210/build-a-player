@@ -8,6 +8,7 @@ import { wageText, feeText, nationName, theNation, nationFlag, nationColors, sta
 import { sfx, haptic } from '../../lib/juice'
 import { IconArrow, IconTrophy, IconStar, IconCrown, IconMedal, IconFlame, IconCheck, IconCaret } from './icons'
 import { Analytics, CareerGame, Talks, gameTitle, honorsOf, fmt, ClubLogo, tieText, seasonOf, ordinalOf, inLeague } from './AppCareer'
+import { clubWord } from '../../lib/clubWord'
 import './squad-soccer.css'   // (the league table's rows: Squad Builder's soccer season, .sq-table)
 
 // ── The league table ─────────────────────────────────────────────────────────
@@ -334,7 +335,7 @@ export function SoccerSeasonTable({ c, t }) {
             {c.seasons.map(s => [
               <tr key={s.year} className={`cr-seasons-row${s.trophies?.length ? ' is-ring' : ''}${open === s.year ? ' is-open' : ''}`} tabIndex={0} aria-expanded={open === s.year} onClick={() => flip(s.year)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(s.year) } }}>
                 <th scope="row"><IconArrow size={10} className="cr-seasons-chev" />{seasonOf(s.season)}</th>
-                <td className="cr-seasons-team"><img src={S.logo(s.team)} alt={s.team} loading="lazy" /></td>
+                <td className="cr-seasons-team"><img src={S.logo(s.team)} alt={s.team} loading="lazy" />{clubWord(S.teamOf(s.team)?.name, true)}</td>
                 <td>{s.stats.apps}</td><td>{s.stats.goals}</td><td>{s.stats.assists}</td><td>{fmt(s.stats.xg)}</td><td>{s.stats.avgRating ? s.stats.avgRating.toFixed(2) : '—'}</td><td>{ordinalOf(s.pos)}</td>
                 <td className="cr-seasons-ico">{s.trophies?.length > 0 && <IconTrophy size={13} />}{s.award && <IconCrown size={13} />}{s.allPro ? <IconMedal size={13} /> : s.proBowl ? <IconStar size={13} /> : null}</td>
               </tr>,
@@ -401,7 +402,7 @@ export function SoccerNights({ c, setCareer, onBook, step, setStep, game, sit })
               {[[usOf(x), x.mySc, x.won, false], [x.opp, x.oppSc, !x.won, x.extra]].map(([t, sc, up, ex]) => (
                 <div key={t} className={`cr-po-side${up ? ' is-up' : ''}`} style={{ '--tc': ex ? '#3f3f46' : x.intl ? natTeam(t).color : S.teamOf(t)?.color ?? '#26302c' }}>
                   <Crest r={x} short={t} ex={ex} />
-                  <small>{t}</small>
+                  <small>{x.intl ? t : clubWord(ex ? x.oppName : S.teamOf(t)?.name, true) ?? t}</small>
                   <b>{sc}</b>
                 </div>
               ))}

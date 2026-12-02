@@ -22,6 +22,7 @@ import { wcTableAt, wcOtherGame, uclMatchdays, uclTableAt, uclRoundOf } from '..
 import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows as KitBuildRows, SectionHead, StatSheet, RecordHero, PulseFrame, Ticker, WeekStrip, GameList, EndCard, ResultHero, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner, Promo32 } from './sim/SimKit'
 import { Bracket as ColBracket } from './sim/College'
 import './sim/soccer.css'
+import { clubWord } from '../lib/clubWord'
 // (lib/seasonDirector.js setMomentsOff, without loading the director)
 const setMomentsOff = off => { try { localStorage.setItem('bap_moments_off', off ? '1' : '0') } catch {} }
 // The app's season screens run on the website too (as basketball's: BucketSimPage APP_SIM)
@@ -197,6 +198,7 @@ export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected,
                   {shown.map(t => (
                     <button key={t.short} className="tpm-team-btn" style={{ '--t-color': t.color }} onClick={() => done(t)}>
                       <Crest short={t.short} pool={pool} size={40} className="tpm-team-logo" />
+                      {pool !== 'alltime' && <span className="tpm-team-place">{clubWord(t.name)}</span>}
                                           </button>
                   ))}
                 </div>
@@ -789,7 +791,7 @@ function ScreenKnockouts({ r, pool, onNext, userName, adsDisabled, seen, onSeen,
     ? <Section title="The bracket" className="smd-bracket"><ColBracket v={bv} abbr through={end ? 99 : tiesDone} scoresThrough={end ? 99 : tiesDone - 1}
         rounds={['r32', 'r16', 'qf', 'sf', 'final'].filter(x => (x === 'final' ? r.bracket.final : r.bracket[x]?.length)).map(x => ({ name: STAGE_NAME[x] ?? x, games: (x === 'final' ? [r.bracket.final] : r.bracket[x]).map(m => ({ a: m.home, b: m.away, aSc: pens(m.hs, m.pens, 0), bSc: pens(m.as, m.pens, 1), winner: m.winner })) }))} /></Section>
     : isUcl && r.bracket ? <Section title="The bracket" className="smd-bracket" aside={`${ordinal(r.seed ?? 0)} of ${r.standings?.length ?? 36} in the league phase`}>
-        <ColBracket v={bv} abbr through={uclUpto} scoresThrough={uclUpto - 1}
+        <ColBracket v={bv} abbr={s => clubWord(teamOf(s, pool)?.name, true) ?? ''} through={uclUpto} scoresThrough={uclUpto - 1}
           rounds={[['po', 'Play-offs'], ['r16', 'Round of 16'], ['qf', 'Quarter-finals'], ['sf', 'Semi-finals'], ['final', 'Final']].map(([x, name]) => ({ name, games: (r.bracket[x] ?? []).map(t => ({ a: t.a, b: t.b, aSc: pens(t.sa, t.pens, 0), bSc: pens(t.sb, t.pens, 1), winner: t.winner })) }))} /></Section>
     : !isWc && !isUcl ? (
       <Section title="The road">

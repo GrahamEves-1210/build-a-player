@@ -6,6 +6,7 @@ import {
   teamOf, logoOf, isTeamResult, seasonBox, seasonBoxReady, seasonBoxSoon, scheduleOf, roleOf, photoFor, fbMore, bkMore, teamGrade, soccerMatch, soccerOrdinal,
 } from '../../lib/squadSeason'
 import { HONOR_NAME, leadersOf } from '../../lib/teamSeason'
+import { clubWord } from '../../lib/clubWord'
 import { Bracket, WeekStrip } from './AppSeason'
 import { sfx } from '../../lib/juice'
 import { IconClose, IconTrophy, IconCaret } from './icons'
@@ -162,7 +163,7 @@ function GameRow({ g, sport, onOpen }) {
     <Tag className={`sq-game${g.won ? ' is-w' : ' is-l'}${g.po && sport !== 'bucket' ? ' is-po' : ''}`} {...(can && { onClick: () => onOpen(g), 'aria-label': `${g.label}, ${g.home ? 'vs' : 'at'} ${g.opp}, ${g.won ? 'won' : 'lost'} ${g.my} to ${g.op}` })}>
       <span className="sq-game-lbl">{g.po && sport !== 'bucket' ? g.label.replace(' ROUND', '').replace('CONFERENCE CHAMPIONSHIP', 'CONF. FINAL') : g.po ? `G${g.gm}` : g.label}</span>
       <img src={logoOf(sport, g.opp)} alt={g.opp} loading="lazy" />
-      <span className="sq-game-opp">{g.home ? 'vs' : '@'}</span>
+      <span className="sq-game-opp">{g.home ? 'vs' : '@'}{sport === 'soccer' && teamOf('soccer', g.opp) ? ` ${clubWord(teamOf('soccer', g.opp).name, true)}` : ''}</span>
       <b className="sq-game-res"><i>{g.won ? 'W' : 'L'}</i> {g.my}-{g.op}{g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}</b>
       {can && <IconCaret dir="right" size={11} className="sq-game-go" />}
     </Tag>
@@ -846,9 +847,9 @@ function SoccerMatchSheet({ r, g, owner, faces, onClose }) {
           <button className="ss-close" onClick={onClose} aria-label="Close"><IconClose size={15} /></button>
         </div>
         <div className={`sq-box-score${g.won ? ' is-w' : ' is-l'}`} id="sq-box-title">
-          <span className="sq-box-team"><TeamCrest sport="soccer" short={r.team} pool={r.pool} />{!badged('soccer', r.team, r.pool) && <b>{r.team}</b>}</span>
+          <span className="sq-box-team"><TeamCrest sport="soccer" short={r.team} pool={r.pool} /><b>{badged('soccer', r.team, r.pool) ? clubWord(teamOf('soccer', r.team, r.pool)?.name, true) : r.team}</b></span>
           <span className="sq-box-pts"><b>{g.my}</b><i>–</i><b>{g.op}</b></span>
-          <span className="sq-box-team"><TeamCrest sport="soccer" short={g.opp} pool={r.pool} />{!badged('soccer', g.opp, r.pool) && <b>{g.opp}</b>}</span>
+          <span className="sq-box-team"><TeamCrest sport="soccer" short={g.opp} pool={r.pool} /><b>{badged('soccer', g.opp, r.pool) ? clubWord(teamOf('soccer', g.opp, r.pool)?.name, true) : g.opp}</b></span>
           <span className="sq-box-final">{g.won ? 'WIN' : g.drawn ? 'DRAW' : 'LOSS'}{g.sh ? ` · ${g.sh[0]}-${g.sh[1]} ON PENS` : g.et ? ' · AFTER EXTRA TIME' : ''}</span>
         </div>
         <div className="sq-box-sec">

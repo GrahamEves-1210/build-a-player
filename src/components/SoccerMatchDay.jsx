@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { readable, reducedMotion, GamesSwitch } from './simFlow'
 import { ScoreBug, SpeedControl } from './sim/SimKit'
+import { clubWord } from '../lib/clubWord'
 import { BoxSheet } from './app/SquadSeason'
 import { matchStory, extendStory } from '../lib/soccerMatch'
 import { sfx } from '../lib/juice'
@@ -148,7 +149,7 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
   const inPens = !ft && clock.phase === 'pens'
   // the scoreboard (home on the right; a neutral ground puts his side on the left)
   const res = m.shootout ? (m.shootout.won ? 'W' : 'L') : m.result
-  const sideOf = (t, score, mine = false) => ({ short: t.short, color: readable(t.color, t.color2, '#e4e4e7'), logo: ctx.logo?.(t.short) ?? null, score, me: mine })
+  const sideOf = (t, score, mine = false) => ({ short: t.short, color: readable(t.color, t.color2, '#e4e4e7'), logo: ctx.logo?.(t.short) ?? null, place: ctx.pool === 'alltime' ? null : clubWord(t.name, true), score, me: mine })
   const me = sideOf(us, my, true), they = sideOf(them, op)
   const homeMe = !!m.home && !m.neutral
   const [away, home] = homeMe ? [they, me] : [me, they]
