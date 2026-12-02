@@ -322,6 +322,11 @@ function dieCut(kit, n, tank, u, V, only = '') {
     out.push(`<path d="${bodyD}" fill="#000" opacity=".3" transform="translate(2 5)"/>`)
     out.push(`<defs><linearGradient id="${id}lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${lum(kit.body) < 0.03 ? 0.14 : 0.2}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`)
     out.push(`<path d="${bodyD}" fill="${kit.body}" stroke="${mix(kit.body, '#000000', 0.55)}" stroke-width="3" stroke-linejoin="round"/>`, `<g clip-path="url(#${id}b)">`, `<path d="${bodyD}" fill="url(#${id}lg)"/>`)
+    // (owner 12-01 "look more AAA": volume and cloth, large only: the chest lit, the sides turning away into shade, a
+    // fine mesh weave)
+    if (!small) out.push(`<defs><radialGradient id="${id}rv" cx="100" cy="86" r="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="${dark ? 0.1 : 0.16}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>` +
+      `<pattern id="${id}mesh" width="3.2" height="3.2" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r=".55" fill="#000" opacity=".22"/></pattern></defs>`,
+      `<path d="${bodyD}" fill="url(#${id}rv)"/>`, `<path d="${bodyD}" fill="url(#${id}mesh)" opacity="${pale ? 0.5 : 0.8}"/>`)
     if (!tank) S.sleeves.forEach((sl, i) => out.push(`<g clip-path="url(#${id}c${i})">${sleeveBands(kit, S.cuffs[i], small ? 1.25 : 1.05, small ? 5 : 5.5)}</g>`))
     // the far side in one flat shade (a black kit is lit on the near side instead, so the shade still shows)
     const side = V.far === 'side'
@@ -338,7 +343,7 @@ function dieCut(kit, n, tank, u, V, only = '') {
     if (wl) out.push(chestOn(kit, cutK, { fill: o.fill, line: o.line }))
     if (n) {
       const [cx, cy0, nh0, nw] = small ? S.small : S.num, cy = cy0 + wl, nh = wl ? nh0 * 0.94 : nh0
-      out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: V.ink ? 0.22 : 0, id: u + (small ? 'ns' : 'nl') }))
+      out.push(word('num', n, cx, cy, nh, nw, { ...o, bold: small ? 2.8 : 2.2, lw: small ? 5.4 : 3.8, lw2: small ? 3.4 : 2.6, track: 4, shadow: small ? (V.ink ? 0.22 : 0) : 0.3, id: u + (small ? 'ns' : 'nl') }))
     }
     if (tank) S.arms.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="${small ? 8 : 5.5}"/>`))
     out.push('</g>')
