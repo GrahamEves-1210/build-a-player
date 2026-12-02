@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { TEAMS as NFL_T } from '../../data/nfl-teams'
+import { NBA_TEAMS as NBA_T } from '../../data/nba-teams'
 import { whenStill } from '../../lib/userScroll'
 import { createPortal } from 'react-dom'
 import { GAME_LINE, setMomentsOff } from '../../lib/seasonDirector'
@@ -14,6 +16,8 @@ import { NameTag } from './NameTag'
 // headlines, milestones, league leaders, a stretch card for the 82-game year,
 // and the season story on the final report.
 
+// a team's full name by its code (the left side: the team object carries only the code), named the way the right side is
+const FULL = Object.fromEntries([...NFL_T, ...NBA_T].map(t => [t.short, t.name]))
 const nick = opp => (opp || '').split(' ').slice(-1)[0]
 
 // ── Moment: the season pauses here ──────────────────────────────────────────
@@ -68,7 +72,7 @@ export function NowCard({ game, pos, sport, team, logoFor, idx, total }) {
         <span className={`sm-now-badge${game.won ? ' is-w' : ' is-l'}`}>{game.won ? 'W' : 'L'}</span>
       </div>
       <div className="sm-now-match">
-        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{nick(team?.name ?? team?.short)}</b></span>
+        <span className="sm-now-side"><img src={logoFor(team?.short)} alt="" /><b>{nick(team?.name ?? FULL[team?.short] ?? team?.short)}</b></span>
         <span className="sm-now-score"><b>{game.mySc}</b><i>–</i><b>{game.oppSc}</b></span>
         <span className="sm-now-side"><img src={logoFor(game.opponent)} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /><b>{opp}</b></span>
       </div>
