@@ -11,6 +11,9 @@ import { sfx } from '../../lib/juice'
 import { LinkPill } from './OnlineRecord'
 import { NameTag, AvatarBadge, Entrance } from './NameTag'
 import { guardLeave } from '../../lib/liveLock'
+import Segmented from './ovh/Segmented'
+import { usePhoneApp } from './ovh/usePhoneApp'
+import './ovh-auction.css'
 const AppAuction = lazy(() => import('./AppAuction'))
 
 // TRAIT AUCTION, the mode's own screen (Compete's old place, owner 11-26): the lobby
@@ -105,6 +108,9 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   const roomPos = au.match?.pos && au.st?.n > 0 ? posInfo(au.kit.sport, au.match.pos) : null
   const posName = roomPos?.tag ?? ''
   const prog = useProgress()
+  // the app on a phone (app overhaul, owner 12-02): the lobby on one screen, its parts behind tabs
+  const phoneApp = usePhoneApp()
+  const [hubTab, setHubTab] = useState('pos')
 
   let body
   if (au.phase === 'busy') {
@@ -129,6 +135,37 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   const inQueue = au.phase === 'queue'
   const nSearching = searching(waiting, `au:${sportKey}-${AUCTION_ANY}`)
   const nCollege = collegeKey ? searching(waiting, `au:${collegeKey}-${AUCTION_ANY}`) : null
+  const posNote = <div className="au-hub-sec"><span>{positions.length > 1 ? 'POSITION · DRAWN WHEN THE ROOM FILLS' : 'POSITION'}</span></div>
+  const posList = (
+    <div className="au-hub-pos is-list">
+      {positions.map(o => {
+        const k = auctionKit(sportKey, o.pos)
+        return (
+          <div key={o.pos} className="au-hub-row">
+            <b className="au-hub-tag">{o.tag}</b>
+            <span className="au-hub-line">{o.name.toUpperCase() !== o.tag && <small>{o.name}</small>}{k.types.map(t => k.attrLabel(t)).join(' · ')}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+  const findBtn = <button className="ag-btn au-hub-go" onClick={() => au.join(sportKey)}>FIND AN AUCTION <IconArrow size={18} /></button>
+  const collegeBtn = collegeKey ? <button className="ag-btn au-hub-college" onClick={joinCollege} disabled={joining}><span>COLLEGE AUCTION</span>{phoneApp && nCollege ? <small className="ovh-au-n">{nCollege}</small> : null}<IconArrow size={18} /></button> : null
+  const prizes = (
+    <div className="au-prizes">
+      {Array.from({ length: AUCTION_SIZE }, (_, i) => i + 1).map(n => (
+        <span key={n} className="au-prize"><b>{ord(n)}</b><span className="gain"><XpIco /> +{COMPETE_REWARDS[n][0]}</span><span className="gain"><span className="coin-ico coin-ico--sm" /> +{COMPETE_REWARDS[n][1]}</span></span>
+      ))}
+    </div>
+  )
+  const how = (
+    <ol className="au-how">
+      <li><b>1</b>{positions.length > 1 ? 'The room draws the position' : `5 slots · $${BUDGET} to fill them`}</li>
+      {positions.length > 1 && <li><b>2</b>5 slots · ${BUDGET} to fill them</li>}
+      <li><b>{positions.length > 1 ? 3 : 2}</b>Highest bid wins the card</li>
+      <li><b>{positions.length > 1 ? 4 : 3}</b>Fill first, the rest get random cards</li>
+    </ol>
+  )
   if ((!live || inQueue) && au.phase !== 'busy') {
     return (
       <div className={`ag-screen cp au-screen au-hub cp--${sportKey}${inQueue ? ' is-queue' : ''}${isCollege ? ' is-college' : ''}`}>
@@ -149,47 +186,42 @@ export default function AppTraitAuction({ au, sport, onHome }) {
           </div>
           <GavelMark className="au-hub-gavel" />
         </header>
-        {inQueue ? <QueueBody au={au} sportName={sportName} /> : <div className="au-hub-body">
+        {inQueue ? <QueueBody au={au} sportName={sportName} /> : phoneApp ? (
+          <div className="au-hub-body ovh-au">
+            <AuctionRecord />
+            <Segmented id="au-hub" variant="line" size="sm" className="ovh-au-tabs" value={hubTab} onChange={setHubTab}
+              options={[{ key: 'pos', label: positions.length > 1 ? 'Positions' : 'Position' }, { key: 'prizes', label: 'Prizes' }, { key: 'how', label: 'How it works' }]} />
+            <div className="ovh-au-page ovh-scroll" key={hubTab}>
+              {hubTab === 'pos' ? <>{posNote}{posList}</> : hubTab === 'prizes' ? prizes : how}
+            </div>
+            <div className="ovh-au-acts">
+              {nSearching && <span className="au-hub-n"><i aria-hidden="true" />{nSearching} SEARCHING</span>}
+              {findBtn}
+              {collegeBtn}
+            </div>
+          </div>
+        ) : <div className="au-hub-body">
           <div className="au-hub-main">
             {/* what the auction is: every position the room can draw, with its five slots (nobody picks: one queue a sport) */}
-            <div className="au-hub-sec"><span>{positions.length > 1 ? 'POSITION · DRAWN WHEN THE ROOM FILLS' : 'POSITION'}</span></div>
-            <div className="au-hub-pos is-list">
-              {positions.map(o => {
-                const k = auctionKit(sportKey, o.pos)
-                return (
-                  <div key={o.pos} className="au-hub-row">
-                    <b className="au-hub-tag">{o.tag}</b>
-                    <span className="au-hub-line">{o.name.toUpperCase() !== o.tag && <small>{o.name}</small>}{k.types.map(t => k.attrLabel(t)).join(' · ')}</span>
-                  </div>
-                )
-              })}
-            </div>
+            {posNote}
+            {posList}
             {/* how many are in the sport's queue right now, as Blacktop's hub shows it over each mode (hidden at none) */}
             {nSearching && <span className="au-hub-n"><i aria-hidden="true" />{nSearching} SEARCHING</span>}
-            <button className="ag-btn au-hub-go" onClick={() => au.join(sportKey)}>FIND AN AUCTION <IconArrow size={18} /></button>
+            {findBtn}
             {/* the college auction: its own queue and count, a step down from the main button, in the college accent */}
             {collegeKey && (
               <div className="au-hub-col">
                 {nCollege && <span className="au-hub-n"><i aria-hidden="true" />{nCollege} SEARCHING</span>}
-                <button className="ag-btn au-hub-college" onClick={joinCollege} disabled={joining}><span>COLLEGE AUCTION</span><IconArrow size={18} /></button>
+                {collegeBtn}
               </div>
             )}
             <AuctionRecord />
           </div>
           <div className="au-hub-side">
             <div className="au-hub-sec"><span>PRIZES</span></div>
-            <div className="au-prizes">
-              {Array.from({ length: AUCTION_SIZE }, (_, i) => i + 1).map(n => (
-                <span key={n} className="au-prize"><b>{ord(n)}</b><span className="gain"><XpIco /> +{COMPETE_REWARDS[n][0]}</span><span className="gain"><span className="coin-ico coin-ico--sm" /> +{COMPETE_REWARDS[n][1]}</span></span>
-              ))}
-            </div>
+            {prizes}
             <div className="au-hub-sec"><span>HOW IT WORKS</span></div>
-            <ol className="au-how">
-              <li><b>1</b>{positions.length > 1 ? 'The room draws the position' : `5 slots · $${BUDGET} to fill them`}</li>
-              {positions.length > 1 && <li><b>2</b>5 slots · ${BUDGET} to fill them</li>}
-              <li><b>{positions.length > 1 ? 3 : 2}</b>Highest bid wins the card</li>
-              <li><b>{positions.length > 1 ? 4 : 3}</b>Fill first, the rest get random cards</li>
-            </ol>
+            {how}
           </div>
         </div>}
       </div>

@@ -1,0 +1,30 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   APP OVERHAUL: THE TRAIT AUCTION LOBBY (owner 12-02). In the app on a phone the lobby is one screen: a short
+   header (the name, the rating), the record on one line, the positions / prizes / rules behind tabs, and FIND AN
+   AUCTION (with the college auction under it) fixed on the tab bar. The room itself (AppAuction) is unchanged.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html.is-app.ovh-shell .au-screen.au-hub:has(> .ovh-au) {
+    bottom: var(--ovh-room-bottom); padding-bottom: 0 !important; overflow: hidden !important;
+    display: flex !important; flex-direction: column;
+  }
+  html.is-app.ovh-shell .au-hub:has(> .ovh-au) > .au-hub-stage { flex: none; }
+  html.is-app.ovh-shell .au-hub:has(> .ovh-au) .au-hub-in { min-height: 0 !important; padding-bottom: 12px !important; }
+  html.is-app.ovh-shell .au-hub:has(> .ovh-au) .au-hub-title { font-size: 52px !important; }
+  html.is-app.ovh-shell .au-hub:has(> .ovh-au) .au-hub-title br { display: none; }
+  html.is-app.ovh-shell .au-hub:has(> .ovh-au) .au-hub-gavel { height: 84px !important; bottom: 58px !important; right: 58px !important; }
+  html.is-app.ovh-shell .au-hub:has(> .ovh-au) .au-hub-foot { padding-top: 8px !important; }
+
+  .ovh-au { flex: 1 1 auto; min-height: 0; gap: 10px !important; padding-top: 12px !important; }
+  .ovh-au > .au-rec { flex: none; padding-top: 0; }
+  .ovh-au-tabs { flex: none; }
+  .ovh-au-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; animation: ovh-au-in .2s ease both; }
+  @keyframes ovh-au-in { from { opacity: 0; } }
+  .ovh-au-page .au-hub-row { min-height: 56px; }
+  .ovh-au-acts { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 0 12px; border-top: 1px solid rgba(255, 255, 255, .08); }
+  .ovh-au-acts > .au-hub-n { align-self: center; }
+  .ovh-au-acts .ag-btn.au-hub-go { min-height: 54px; }
+  .ovh-au-acts .ag-btn.au-hub-college { min-height: 44px; }
+  .ovh-au-n { margin-left: auto; margin-right: 8px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; opacity: .8; }
+}
+html.bap-reduce-motion .ovh-au-page { animation: none; }
