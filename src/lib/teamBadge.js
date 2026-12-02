@@ -17,6 +17,7 @@ import { NFL_LOOKS, NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { norm, lum, contrast, dist, shade, mix, readOn } from './artColor.js'
 import { word } from './artType.js'
 import GLYPHS from './artGlyphs.js'
+import { flagArt } from './flagArt.js'
 
 const f1 = n => (Math.round(n * 10) / 10).toString()
 
@@ -55,7 +56,7 @@ const SHAPE = {
 }
 const isRound = kind => kind === 'round'
 const shapeEl = (kind, attrs) => (isRound(kind) ? `<circle cx="50" cy="50" r="41.5" ${attrs}/>` : `<path d="${SHAPE[kind]}" ${attrs}/>`)
-const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' : league === 'soc' || league === 'nat' ? 'club' : league === 'cfb' || league === 'cbb' ? 'patch' : 'shield')
+const kindOf = league => (league === 'nfl' ? 'pro' : league === 'nba' ? 'round' : league === 'soc' ? 'club' : league === 'nat' ? 'flag' : league === 'cfb' || league === 'cbb' ? 'patch' : 'shield')
 
 // the field's pattern, clipped to the field
 function pattern(kind, look, u, rib = false) {
@@ -90,11 +91,35 @@ function pattern(kind, look, u, rib = false) {
     if (p === 'diag') out.push(`<path d="M0 0H100L0 100Z" fill="${a}"/><path d="M100 0V100H0Z" fill="${b}"/>`)
     if (p === 'band') out.push(`<rect width="100" height="100" fill="${a}"/><rect x="0" y="22" width="100" height="14" fill="${b}"/>`)
     if (p === 'centre') out.push(`<rect width="100" height="100" fill="${a}"/><rect x="36" y="0" width="28" height="100" fill="#ffffff"/><rect x="40" y="0" width="20" height="100" fill="${b}"/>`)
-    out.push(`</g><rect x="0" y="56" width="100" height="3.4" fill="${look.r}"/><rect x="0" y="59.4" width="100" height="1" fill="#000" opacity=".3"/>`)
+    // (owner 12-02, more detailed: a fine dark seam between the shirt's colours, and the rule a proper trim, keylined
+    // either side with its lit top edge)
+    if (p === 'stripes') for (let x = 9; x < 100; x += 16) out.push(`<path d="M${x} 0V100M${x + 8} 0V100" stroke="#000" stroke-width=".5" opacity=".3"/>`)
+    if (p === 'hoops') for (let y = 6; y < 100; y += 14) out.push(`<path d="M0 ${y}H100M0 ${y + 7}H100" stroke="#000" stroke-width=".5" opacity=".3"/>`)
+    if (p === 'halves') out.push(`<path d="M50 0V100" stroke="#000" stroke-width=".6" opacity=".35"/>`)
+    out.push(`<rect x="0" y="58" width="100" height="5" fill="#000" opacity=".18"/></g>` + trim(55.4, look))
+  }
+  if (kind === 'club') {
+    // the enamel's fine engine-turned grain across the field, too faint to read as a pattern
+    const g = lum(look.f) > 0.55 ? '#000' : '#fff'
+    let d = ''
+    for (let x = -100; x < 100; x += 2.6) d += `M${f1(x)} 0L${f1(x + 100)} 100`
+    out.push(`<path d="${d}" stroke="${g}" stroke-width=".45" opacity="${lum(look.f) > 0.55 ? 0.05 : 0.06}"/>`)
+  }
+  if (kind === 'club' && !look.k) {
+    // a plain shirt: the crest's base in the field's deeper shade under the same trim (its colours, a hem's two bands)
+    out.push(`<path d="M0 71H100V100H0Z" fill="${shade(look.f, lum(look.f) > 0.6 ? 0.88 : 0.78)}"/><rect x="0" y="73" width="100" height="4" fill="#000" opacity=".16"/>` + trim(68.6, look))
   }
   return out.join('')
 }
 
+
+// a club crest's trim across the field: a band in the second colour, keylined, lit along its top edge
+function trim(y, look) {
+  const c = dist(look.r, look.f) < 50 ? (lum(look.f) > 0.5 ? shade(look.f, 0.5) : '#ffffff') : look.r
+  return `<rect x="0" y="${f1(y - 0.7)}" width="100" height="5" fill="#0a0c0f" opacity=".7"/>` +
+    `<rect x="0" y="${f1(y)}" width="100" height="3.6" fill="${c}"/>` +
+    `<rect x="0" y="${f1(y)}" width="100" height=".7" fill="#fff" opacity="${lum(c) > 0.7 ? 0.5 : 0.35}"/>`
+}
 
 // ── Drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────
 let seq = 0
@@ -110,7 +135,7 @@ const fitPlace = t => {
   if (t.length > 14) t = t.replace(/\b(NORTH|SOUTH|EAST|WEST)(?:ERN)?(?= )/g, w => w[0]).replace(/\bSOUTHEAST\b/, 'SE').replace(/\bSOUTHWEST\b/, 'SW').replace(/\bNORTHEAST\b/, 'NE').replace(/\bNORTHWEST\b/, 'NW')
   return t
 }
-function ribbon(look, place, u) {
+function ribbon(look, place, u, kind = '') {
   const t = fitPlace(placeText(place))
   if (!t) return ''
   const y = 59, h = 17, tl = y + 4, th = h
@@ -126,6 +151,8 @@ function ribbon(look, place, u) {
     `<linearGradient id="${u}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(band, '#ffffff', 0.22)}"/><stop offset=".5" stop-color="${band}"/><stop offset="1" stop-color="${shade(band, 0.78)}"/></linearGradient>`,
     `<rect x="8" y="${y}" width="84" height="${h}" fill="url(#${u}rb)" stroke="#0a0c0f" stroke-width="1.4"/>`,
     `<path d="M9 ${y + 1.6}H91" stroke="#fff" stroke-width=".7" opacity=".45"/>`,
+    // (a club's ribbon: a fine pin line in the field's colour just inside each edge, a crest's ribbon detail)
+    kind === 'club' ? `<path d="M10 ${y + 3}H90M10 ${y + h - 3}H90" stroke="${dist(look.f, band) < 60 ? ink : look.f}" stroke-width=".6" opacity=".6"/>` : '',
     word('mono', t, 50, y + h / 2 + 0.3, 10.5, 76, { fill: ink, bold: 0.8, track: t.length > 10 ? 2 : 5, id: u + 'p' }),
   ]
   return out.join('')
@@ -233,8 +260,36 @@ function patchBadge(look0, t, u, small, place = '') {
   return out.join('')
 }
 
+// ── A nation: its flag (owner 12-02: "for world cup country logos just make it their stylized country flag") ─────
+// The flag (lib/flagArt.js) at 3:2 in a pin's frame, finished like the club crests: a soft drop shadow, a dark
+// keyline, a brushed-silver rim, the cloth sunk a little inside it with a fine dark inline, and a pane of light
+// across its top. No code on it: the flag says who it is. Drawn 22px or under: a heavier keyline and rim, no sheen.
+function flagBadge(t, colors, u, small) {
+  const x = 5, y = 20, w = 90, h = 60, rx = small ? 6 : 4.5
+  const rimW = small ? 4 : 3, key = small ? 2.4 : 1.5
+  const box = attrs => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${attrs}/>`
+  const out = [
+    `<defs><clipPath id="${u}c">${box('')}</clipPath>` +
+    `<linearGradient id="${u}r" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#bcc4cc"/><stop offset="1" stop-color="#6f7881"/></linearGradient></defs>`,
+    small ? '' : box(`fill="#000" opacity=".38" transform="translate(0 2.6)" stroke="#000" stroke-width="${rimW + 3}"`),
+    box(`fill="#0a0c0f" stroke="#0a0c0f" stroke-width="${rimW + 2 * key}"`),
+    `<g clip-path="url(#${u}c)"><g transform="translate(${x} ${y}) scale(${w / 150})">${flagArt(t, colors)}</g>`,
+  ]
+  if (!small) {
+    // the cloth sunk inside the rim (a shadow under its top edge), its fine dark inline, and the light across the top
+    out.push(box(`fill="none" stroke="#000" stroke-width="${rimW + 2}" opacity=".16" transform="translate(0 .8)"`))
+    out.push(`<path d="M0 0H100V38L0 62Z" fill="#fff" opacity=".1"/>`)
+  }
+  out.push('</g>')
+  out.push(`<rect x="${x + rimW / 2 + 0.3}" y="${y + rimW / 2 + 0.3}" width="${w - rimW - 0.6}" height="${h - rimW - 0.6}" rx="${Math.max(1, rx - rimW / 2)}" fill="none" stroke="#000" stroke-width=".7" opacity=".5"/>`)
+  out.push(box(`fill="none" stroke="url(#${u}r)" stroke-width="${rimW}"`))
+  if (!small) out.push(`<path d="M${x + rx} ${y - rimW / 2 + 0.5}H${x + w - rx}" stroke="#fff" stroke-width=".7" opacity=".7"/>`)
+  return out.join('')
+}
+
 function badge(kind, look, t, u, small, place = '') {
   if (kind === 'patch') return patchBadge(look, t, u, small, place)
+  if (kind === 'flag') return flagBadge(t, look.c ?? [look.f, look.r], u, small)
   const rimW = small ? 7 : 6, key = small ? 2.2 : 1.6
   const rimHi = mix(look.r, '#ffffff', lum(look.r) > 0.6 ? 0.5 : 0.35), rimLo = shade(look.r, lum(look.r) > 0.6 ? 0.72 : 0.6)
   const fHi = mix(look.f, '#ffffff', lum(look.f) < 0.03 ? 0.14 : 0.12), fLo = shade(look.f, 0.72)
@@ -276,10 +331,20 @@ function badge(kind, look, t, u, small, place = '') {
     out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".7" opacity=".4" transform="translate(50 50) scale(1.04) translate(-50 -50)"`))
     // the field sunk inside the rim: a dark inner ring, and a bevel on the rim's inside edge
     out.push(`<g clip-path="url(#${u}c)">` + shapeEl(kind, `fill="none" stroke="#000" stroke-width="${rimW + 5}" opacity=".26" transform="translate(0 1.4)"`) + '</g>')
-    out.push(shapeEl(kind, `fill="none" stroke="#000" stroke-width="1" opacity=".42" transform="translate(50 50) scale(.9) translate(-50 -50)"`))
-    out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".9" opacity=".26" transform="translate(50 50) scale(.93) translate(-50 -50)"`))
+    if (kind === 'club') {
+      // (owner 12-02, a real club crest's craft) an inner border: a fine ring in the second colour set inside the rim
+      // on its own dark keyline, a hair of light on its inside edge
+      const ir = dist(look.r, look.f) < 50 ? (lum(look.f) > 0.5 ? shade(look.f, 0.5) : '#ffffff') : look.r
+      const at = k => `transform="translate(50 52) scale(${k}) translate(-50 -52)"`
+      out.push(shapeEl(kind, `fill="none" stroke="#0a0c0f" stroke-width="2.9" opacity=".75" ${at(0.86)}`))
+      out.push(shapeEl(kind, `fill="none" stroke="${ir}" stroke-width="1.3" ${at(0.86)}`))
+      out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".5" opacity=".3" ${at(0.835)}`))
+    } else {
+      out.push(shapeEl(kind, `fill="none" stroke="#000" stroke-width="1" opacity=".42" transform="translate(50 50) scale(.9) translate(-50 -50)"`))
+      out.push(shapeEl(kind, `fill="none" stroke="#fff" stroke-width=".9" opacity=".26" transform="translate(50 50) scale(.93) translate(-50 -50)"`))
+    }
   }
-  if (rib) out.push(ribbon(look, place, u))
+  if (rib) out.push(ribbon(look, place, u, kind))
   return out.join('')
 }
 
@@ -287,7 +352,9 @@ function badge(kind, look, t, u, small, place = '') {
 // team without a hand-set look), chip: a small plate under it ('HC' on a coach), size }
 const prep = (league, team, colors) => {
   const t = String(team ?? '').toUpperCase().replace(/[^A-Z0-9&]/g, '').slice(0, 4)
-  return [league === 'conf' ? 'shield' : kindOf(league), badgeLook(league, t, colors), t]
+  const kind = league === 'conf' ? 'shield' : kindOf(league), look = badgeLook(league, t, colors)
+  if (kind === 'flag' && colors?.[0]) look.c = colors   // (a nation the flags don't know: its own colours, in order)
+  return [kind, look, t]
 }
 // the badge's drawing on its own (100 × 100 units), for a picture that sets it in a corner (lib/jerseyArt.js)
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
@@ -311,6 +378,7 @@ export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', siz
   if (league === 'nfl' && !chip) return drawPatch(team, { size, place: place || undefined }).replace('viewBox="0 0 100 100"', 'viewBox="1.2 1.2 97.6 97.6"')   // (a size up, owner 12-02)   // (owner 12-02: the heritage patch on local, to judge)
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
+  if (kind === 'flag') place = ''   // (a flag carries no ribbon)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
     ? `<style>.s,.m{display:none}@media (max-width:60px){.l{display:none}.m{display:inline}}@media (max-width:22px){.m{display:none}.s{display:inline}}</style><g class="l">${badge(kind, look, t, u + 'p', false, place)}</g><g class="m">${body}</g><g class="s">${bodySm}</g>`
     : `<style>.s{display:none}@media (max-width:22px){.l{display:none}.s{display:inline}}</style><g class="l">${body}</g><g class="s">${bodySm}</g>`)
