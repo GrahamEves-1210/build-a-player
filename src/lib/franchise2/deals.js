@@ -20,7 +20,7 @@
 // THE MARKET'S LINES: last season's line on every man (snapLines, at the end of the season), read by the market's
 // cards (lastLineOf): his team and his numbers.
 import { SHORTS } from './league'
-import { askOf, marketValue, marketLines, signDeal, capRoom, canSign, termFor, bonusShare, minimumFor } from './contracts'
+import { askOf, marketValue, marketLines, signDeal, capRoom, canSign, termFor, bonusShare, minimumFor, extendDeal, roomAhead } from './contracts'
 import { depthChart, groupOf, GROUP } from './roster'
 import { rngOf, clamp, r1 } from './rng'
 import { CAREER_KEYS } from './awards'
@@ -72,6 +72,81 @@ export function openTalks(F, id) {
   F.talks[id] = { d: open, fl, pat, max: pat, n: 0, c: { $: open, y: ask.y, b: 0 }, say: 'open', st: 0 }
   return F.talks[id]
 }
+
+// ── In-season extensions (2026-12-02, players: "let me extend my guys during the season") ──────────────────────
+// Any week of the regular season the GM can open extension talks with one of his own men with two years or less
+// left on his deal (this one counts); a drafted man only once he's played three seasons (the CBA's rule). The same
+// talks as re-signing (his number, his floor, his agent's patience, worthOf), priced for the league year the new
+// money starts. A deal adds new years on top of the one he has (contracts.js extendDeal) and has to fit next year's
+// room (a build always can). Patience gone: he plays out his deal and the talks wait for the offseason's re-sign stop.
+// F.xt: { y (the season), [id]: talks } (cleared each new season)
+export function extOk(F, p) {
+  if (!p || F.phase !== 'season' || p.fl || !(p.y > 0)) return { ok: false }
+  if (!F.teams[F.team].r.some(x => x.i === p.i)) return { ok: false }
+  if (p.y > 2) return { ok: false, why: 'MORE THAN TWO YEARS LEFT ON HIS DEAL' }
+  if (p.rc && p.rk != null && F.year - p.rk < 3) return { ok: false, why: 'DRAFTED MEN EXTEND AFTER THEIR THIRD SEASON' }
+  const t = extTalks(F, p.i)
+  if (t?.st === 1) return { ok: false, why: 'EXTENDED THIS SEASON', t }
+  if (t?.st === 2) return { ok: false, why: 'HE WILL PLAY OUT HIS DEAL', t }
+  return { ok: true, t }
+}
+export const extTalks = (F, id) => (F.xt?.y === F.year ? F.xt[id] ?? null : null)
+// the room an extension's first new year has to fit (next league year's)
+export const extFits = (F, p, o) => p?.b != null || roomAhead(F, F.team, Math.max(1, p?.y ?? 1)) >= o.$ - 1e-9
+export function openExt(F, id) {
+  if (F.xt?.y !== F.year) F.xt = { y: F.year }
+  if (F.xt[id]) return F.xt[id]
+  const p = F.teams[F.team].r.find(x => x.i === id)
+  if (!p) return null
+  const yr = F.year + Math.max(1, p.y ?? 1), R = rngOf(`${F.seed}-${F.year}-ext-${id}`)
+  const L = marketLines(F), ask = askOf(p, yr, L), mv = marketValue(p, yr, L), wp = winPct(F)
+  // (a man a year or two from free agency in the middle of a season knows what he's worth: a little less give than
+  // at the re-sign stop, where the market is days away)
+  const f = clamp(0.86, 1, 0.96 - (wp - 0.5) * 0.12 - (startsFor(F, p) ? 0.02 : 0) - (p.ag >= 31 ? 0.04 : 0) - (p.b != null ? 0.04 : 0) + R.n() * 0.02)
+  const fl = r1(Math.max(minimumFor(p.ag, yr), mv * f))
+  const open = r1(Math.max(minimumFor(p.ag, yr), ask.$ * (1.03 + 0.05 * R.u()), fl))
+  const pat = clamp(2, 4, 3 + (p.b != null ? 1 : 0) - (p.o >= 88 && p.ag <= 29 ? 1 : 0))
+  F.xt[id] = { d: open, fl, pat, max: pat, n: 0, c: { $: open, y: clamp(2, MAX_YEARS, ask.y), b: 0 }, say: 'open', st: 0, ext: 1 }
+  return F.xt[id]
+}
+// his offer on an extension: { $, y, b } (y: the new years). The re-sign talks' answers; 'hold' when patience runs out
+export function offerExt(F, id, o) {
+  const p = F.teams[F.team].r.find(x => x.i === id)
+  const t = openExt(F, id)
+  if (!p || !t || t.st) return { ok: false }
+  if (!extFits(F, p, o)) return { ok: false, say: 'cap' }
+  o = { $: r1(o.$), y: clamp(1, MAX_YEARS, Math.round(o.y)), b: clamp(0, BONUS.length - 1, o.b ?? 0) }
+  const R = rngOf(`${F.seed}-${F.year}-ext-${id}-${t.n}`)
+  t.n++
+  const w = worthOf(p, o)
+  if (w >= t.d * 0.995) { extClose(F, p, o, t); return { ok: true, say: 'yes', t } }
+  if (w >= t.fl) {
+    const close = w >= t.d * 0.95
+    t.d = r1(t.d - (t.d - w) * (0.4 + 0.15 * R.u()))
+    if (!close) t.pat--
+    t.say = close ? 'close' : 'counter'
+  } else {
+    const insult = w < t.fl * 0.88
+    t.pat -= insult ? 2 : 1
+    if (!insult) t.d = r1(t.d - (t.d - t.fl) * 0.15)
+    t.say = insult ? 'insult' : 'short'
+  }
+  t.c = { $: r1(Math.max(minimumFor(p.ag, F.year + 1), t.d / (yearsK(p, o.y) * bonusK(o.b)))), y: o.y, b: o.b }
+  if (t.pat <= 0) { t.pat = 0; t.st = 2; t.say = 'hold' }
+  return { ok: true, say: t.say, t }
+}
+export function acceptExt(F, id) {
+  const p = F.teams[F.team].r.find(x => x.i === id)
+  const t = openExt(F, id)
+  if (!p || !t || t.st || !extFits(F, p, t.c)) return false
+  extClose(F, p, t.c, t)
+  return true
+}
+function extClose(F, p, o, t) {
+  extendDeal(p, { $: o.$, y: o.y, g: r1(o.$ * shareOf(o.$, o.b ?? 0)) })
+  t.st = 1; t.c = { ...o }; t.say = 'yes'
+}
+
 // the factors in plain terms, for the talks screen: what helps the team, what helps him
 export function talkFacts(F, id) {
   const p = F.teams[F.team].r.find(x => x.i === id)
@@ -150,6 +225,7 @@ function closeTalks(F, p, o, t) {
 }
 // what the agent said, as a beat writer would report it ($ in the screen's money text)
 export const SAY = {
+  hold: 'His agent says he will play out his deal. Talks wait for the offseason',
   open: 'His agent opened talks',
   counter: 'His agent came down, but not all the way',
   close: 'Close. His agent came down a little',

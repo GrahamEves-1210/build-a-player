@@ -146,3 +146,12 @@
 }
 html.bap-reduce-motion :is(.dl-card, .dl-res) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.dl-card, .dl-res) { animation: none !important; } }
+
+/* in-season extension talks on a man's page (dealbits.jsx ExtTalks) */
+.dl-ext { display: grid; gap: 10px; margin-top: 14px; }
+.dl-ext.is-open { padding-top: 4px; }
+.dl-ext .dl-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dl-say.is-hold { color: #ff8a8c; }
+.dl-ext-why, .dl-ext-done { margin: 14px 0 0; font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .3px; color: var(--fk-mute); }
+.dl-ext-done { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 15px; color: #fff; letter-spacing: 0; }
+.dl-ext-done b { color: var(--fk-w); letter-spacing: .4px; }

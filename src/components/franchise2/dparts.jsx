@@ -23,9 +23,9 @@ import { sfx, haptic } from '../../lib/juice'
 import { LowerThird, KLogo, Tag, Go, Fact, fkVars, BigNum } from './kit'
 import { photoOf } from './bits'
 import './fd.css'
-import './fd2.css'
+import './fd2.css'
 import { teamKit } from '../../lib/franchise2/kits'
-import { ScoutNote, LastLine } from './dealbits'
+import { ScoutNote, LastLine, ExtTalks } from './dealbits'
 import { memoF, warmKey } from './perf'
 
 // D's parts: a man's face (a real man's photo, a build's own face, a made-up man's drawn face), a man as a
@@ -172,6 +172,7 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
             </div>
           </>
         )}
+        {mine && act && F.phase === 'season' && <ExtTalks F={F} act={act} p={p} />}
         {canCut && act && (
           <div className="fd-cut">
             {sure
