@@ -81,3 +81,4 @@ html.bap-reduce-motion .sk-moment.is-sheet, html.bap-reduce-motion .sk-moment-di
   html.is-app.ovh-shell .sk-page .sk-five-spot { display: none; }
   html.is-app.ovh-shell .sk-page:not([data-sk-stage="start"]) .sk-five { display: none; }
 }
+@media (max-width: 1023px) { html.is-app.ovh-shell .sk-tabbody .so-stage .so-model { zoom: .78; } }
