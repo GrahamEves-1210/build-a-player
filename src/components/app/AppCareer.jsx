@@ -1271,11 +1271,11 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           {/* the team, the player (his name, not the account's look), then where he is in it */}
           <div className="cr-head-txt">
             <span className="ag-eyebrow cr-head-team">{c.sandbox && <b className="sb-tag">SANDBOX</b>}{c.fit?.name?.toUpperCase()}</span>
-            <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 14 ? 20 : (c.name ?? '').length > 10 ? 23 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name} <small>{posTag(c)}</small></h1>
+            <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 15 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
-              ? <><span className="cr-head-meta">YEAR {c.year + 1} · AGE {c.age} · {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
-              : <span className="cr-head-meta">YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')} · ` : ''}{c.season}</span>}
+              ? <><span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
+              : <span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')} · ` : ''}{c.season}</span>}
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK · ALL SEASONS PLAYED' : `COMEBACK · YEAR ${cb.n} OF ${cb.of}`}</span>}
           </div>
         </div>
