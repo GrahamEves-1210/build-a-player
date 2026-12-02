@@ -14,6 +14,7 @@ import { startPresence } from '../lib/presence'
 import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../lib/motion'
 import { routeScreen, screenAtLoad, parsePath } from '../lib/routes'
+import './app/ovh-shell.css'
 
 const AppDaily = lazy(() => import('./app/AppDaily'))
 const AppCards = lazy(() => import('./app/AppCards'))
@@ -55,16 +56,20 @@ const routeScreenOf = s => ['daily', 'shop', 'cards', 'achievements', 'locker', 
 const TAB_ORDER = { shop: 0, daily: 1, play: 2, leaderboard: 3, profile: 4, locker: 4, cards: 4, achievements: 4 }
 const DOCK_TABS = new Set(['shop', 'daily', 'leaderboard'])
 
-// outline when it's not lit, filled when it is. art: something in the icon's place (the player's own avatar on PROFILE).
-// badge: what's waiting there (red); tag: what the tab knows when nothing is waiting (the streak's day, a free reward)
-function Tab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, className = '' }) {
+// The native tab bar (app overhaul, owner 12-02; styles: app/ovh-shell.css). Flush to the bottom edge with the home
+// indicator's safe area under it, five even tabs, HOME raised in the middle. Outline icon when it's not lit, filled
+// and green when it is, with a short bar sliding over to the lit tab. art: something in the icon's place.
+// badge: what's waiting there (red count); tag: what the tab knows when nothing is waiting (the streak's day)
+function Tab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
   const Glyph = active ? Icon : Line
   return (
-    <button className={`ag-tab${active ? ' ag-tab--on' : ''}${className ? ` ${className}` : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick}>
-      {active && <motion.span layoutId="dock-lit" className="ag-tab-lit" transition={SPRING_LAYOUT} />}
-      <span className={`ag-tab-icon${art ? ' has-art' : ''}`}>{art ?? <Glyph size={23} />}</span>
-      <span className="ag-tab-label">{label}</span>
-      {badge ? <span className="ag-tab-badge">{badge}</span> : tag != null ? <span className={`ag-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+    <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick}>
+      {active && !home && <motion.span layoutId="ovh-tab-lit" className="ovh-tab-lit" transition={SPRING_LAYOUT} />}
+      <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
+        {art ?? <Glyph size={home ? 27 : 24} />}
+        {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+      </span>
+      <span className="ovh-tab-label">{label}</span>
     </button>
   )
 }
@@ -172,6 +177,11 @@ export default function AppTabBar() {
   // screens and sheets sit above it)
   // Website: the app-look pages (home, profile) take the app's page styling
   useEffect(() => { if (!IS_APP) document.documentElement.classList.toggle('ag-page', WEB_DOCK_ON.has(state.page)) }, [state.page])
+  // the native shell (app/ovh-shell.css): the tab bar's height for everything that keeps clear of it; ovh-nodock when
+  // the bar is away (a head-to-head match), so a screen's own bottom bar drops to the edge
+  const dockAway = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
+  useEffect(() => { document.documentElement.classList.add('ovh-shell'); return () => document.documentElement.classList.remove('ovh-shell') }, [])
+  useEffect(() => { document.documentElement.classList.toggle('ovh-dock-on', !dockAway && (IS_APP || APP_LOOK)) }, [dockAway])
 
   // (a screen opened over another screen, not over a page)
   const lastScreen = useRef(null), swapRef = useRef(false)
@@ -223,14 +233,13 @@ export default function AppTabBar() {
       )}
       {/* the floor under the dock: the strip between it and the screen's bottom edge is the page's dark, not whatever
           scrolls behind it (the College Football card's blue showed there, and iPhone's Safari tints its bar from it) */}
-      {!hidden && <div className="ag-dock-floor" aria-hidden="true" />}
       {!hidden && (
-        <nav className={`ag-dock ag-dock--${state.sport}`} aria-label="Main">
-          {/* the day's free reward waiting in the Shop; the login streak's day on Daily (a reward to claim outranks it) */}
+        <nav className={`ovh-tabbar ovh-tabbar--${state.sport}`} aria-label="Main">
+          {/* the login streak's day on Daily (a reward to claim outranks it) */}
           <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} />
           <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
-          {/* HOME: a tab like the others (the hold for a fan of modes is gone, the owner 11-13) */}
-          <Tab label="HOME" className="ag-tab--home" Icon={IconHome} Line={IconHome} active={active === 'play'} onClick={() => { if (!atHome) go('home')() }} />
+          {/* HOME: raised in the middle, lit green when it's the page */}
+          <Tab label="HOME" home Icon={IconHome} Line={IconHome} active={active === 'play'} onClick={() => { if (!atHome) go('home')() }} />
           <Tab label="RANKS" Icon={IconPodium} Line={IconPodiumLine} active={active === 'leaderboard'} onClick={state.page === 'leaderboard' && !screen ? undefined : go('leaderboard')} />
           {/* unclaimed achievements and completed sets show here and on the profile's own buttons */}
           <Tab label="PROFILE" Icon={IconProfile} Line={IconProfileLine} active={['profile', 'locker', 'cards', 'achievements'].includes(active)} badge={claimable}

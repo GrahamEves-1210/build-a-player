@@ -62,7 +62,7 @@ export default function NeckFitSheet() {
   const zoom = +(q.get('zoom') ?? 1)
   return (
     <div style={{ background: '#101010', minHeight: '100vh', padding: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignContent: 'flex-start', zoom }}>
-      <style>{'.ag-tab, .ag-tabbar, .ag-dock { display: none !important }'}</style>
+      <style>{'.ag-tab, .ag-tabbar, .ag-dock, .ovh-tabbar { display: none !important }'}</style>
       <div style={{ width: '100%', color: '#ddd', font: '600 9px system-ui' }}>Each player: left = old framing, right = auto neck fit (build screen size, zoomed). Red border = flagged, keeps the old framing.</div>
       {ids.map(id => {
         const f = FITS[id]

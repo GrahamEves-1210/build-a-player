@@ -63,6 +63,6 @@ export function startRailLayer() {
   // navigation even when the page doesn't change: the rail is requested again
   // (closed or not; lib/ads.js keeps it to once every 30 s)
   document.addEventListener('click', e => {
-    if (e.target?.closest?.('.mobile-tab-bar, .ag-dock, .navbar, .ag-hud')) rampRail()
+    if (e.target?.closest?.('.mobile-tab-bar, .ag-dock, .ovh-tabbar, .navbar, .ag-hud')) rampRail()
   }, true)
 }

@@ -851,7 +851,7 @@ export function victory({ big = false, of = null } = {}) {
 }
 
 // ── Wiring ───────────────────────────────────────────────────────────────────
-const TAP = '.dc-submit-btn, .dc-back-btn, .dc-lb-btn, .ag-btn, .ag-start, .ag-way, .ag-resume, .ag-online-btn, .ag-sport-btn, .sp-tab, .cp-seat, .ag-tab, .ag-play, .ag-pos, .ag-mode, .ag-mini, .ag-tile, .ag-chip, .ag-seg button, .ag-set, .ag-edge, .ag-icon-btn, .ag-row-btn, .ag-daily-banner, .ag-milestone, .ag-player-chip, .ag-round-btn, .spin-btn, .spin-respin-half, .spin-reset-circle, .attr-chip, .mtab, .cat-pill, .sim-btn, .rcf-cta, .rcf-share, .simp-cta, .simp-ghost, .mvp-continue, .tpm-tab, .bap-btn, .bap-iconbtn, .bap-seg > button, .auth-submit, .lb-main-seg-btn, .lb-tab, .lb-view-tab, .lb-metric-tab, .lb-pos-btn'
+const TAP = '.dc-submit-btn, .dc-back-btn, .dc-lb-btn, .ag-btn, .ag-start, .ag-way, .ag-resume, .ag-online-btn, .ag-sport-btn, .sp-tab, .cp-seat, .ag-tab, .ag-play, .ag-pos, .ag-mode, .ag-mini, .ag-tile, .ag-chip, .ag-seg button, .ag-set, .ag-edge, .ag-icon-btn, .ag-row-btn, .ag-daily-banner, .ag-milestone, .ag-player-chip, .ag-round-btn, .spin-btn, .spin-respin-half, .spin-reset-circle, .attr-chip, .mtab, .ovh-tab, .cat-pill, .sim-btn, .rcf-cta, .rcf-share, .simp-cta, .simp-ghost, .mvp-continue, .tpm-tab, .bap-btn, .bap-iconbtn, .bap-seg > button, .auth-submit, .lb-main-seg-btn, .lb-tab, .lb-view-tab, .lb-metric-tab, .lb-pos-btn'
 
 let ticking = null
 function startTicks() {
@@ -910,7 +910,7 @@ export function initJuice() {
     if (el.matches('.attr-chip')) { sfx('slot'); haptic('medium'); return }
     if (el.matches('.ag-round-btn, .cr-close, .prf-top-back, .dc-back-btn')) { sfx('back'); haptic('light'); return }
     // haptics by weight: the dock and the main buttons land heavier than chips and rows
-    if (el.matches('.ag-tab, .ag-play')) { sfx('tap'); haptic('medium'); return }
+    if (el.matches('.ag-tab, .ag-play, .ovh-tab')) { sfx('tap'); haptic('medium'); return }
     if (el.matches('.ag-btn, .sh-buy, .bst-buy, .bp-buy-btn, .ag-pro-cta')) { sfx('tap'); haptic('medium'); return }
     if (el.matches('.ag-edge')) { sfx('flip'); haptic('light'); return }
     // "Simulate Season" — the referee starts the game

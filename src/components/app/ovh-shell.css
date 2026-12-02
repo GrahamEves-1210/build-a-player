@@ -1,0 +1,87 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   APP OVERHAUL: THE SHELL (owner 12-02). The native tab bar (AppTabBar.jsx), and the clearance every screen keeps
+   from it. The old floating dock's rules (.ag-dock / .ag-tab in app-game.css) no longer match anything: the bar is
+   .ovh-tabbar / .ovh-tab, so none of their layers leak in.
+     --ag-dock-h    the bar's own row (icons + labels)
+     --ag-dock-gap  what's under that row: the home indicator's safe area (and the website's ad rail)
+     --app-bottom   the room content keeps clear at the bottom (unchanged meaning: everything already uses it)
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+html.ovh-shell.ovh-shell.ovh-shell {
+  --ovh-pad: max(var(--safe-bottom, env(safe-area-inset-bottom, 0px)), 4px);
+  --ag-dock-h: 54px;
+  --ag-dock-gap: calc(var(--web-rail, 0px) + var(--ovh-pad));
+  --app-bottom: calc(var(--ag-dock-h) + var(--ag-dock-gap) + 10px);
+  --ovh-bar-bg: rgba(9, 12, 11, .94);
+}
+/* a 20px-status-bar phone (no home indicator): a touch more air under the labels */
+@media (max-height: 700px) { html.ovh-shell.ovh-shell.ovh-shell { --ovh-pad: max(var(--safe-bottom, 0px), 6px); --ag-dock-h: 52px; } }
+
+.ovh-tabbar {
+  position: fixed; left: 0; right: 0; bottom: var(--web-rail, 0px); z-index: 1050;
+  height: calc(var(--ag-dock-h) + var(--ovh-pad));
+  padding: 0 max(6px, env(safe-area-inset-left, 0px)) var(--ovh-pad);
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+  background: var(--ovh-bar-bg);
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rgb(9, 12, 11); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.ovh-tab {
+  position: relative; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 0 0; margin: 0; border: 0; background: none;
+  color: rgba(226, 236, 231, .56);
+  cursor: pointer; outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .18s ease;
+}
+.ovh-tab:focus-visible { outline: 2px solid var(--ag-a1, #62E29F); outline-offset: -4px; border-radius: 10px; }
+.ovh-tab.is-on { color: #62E29F; }
+.ovh-tab-icon { position: relative; display: grid; place-items: center; width: 30px; height: 26px; transition: transform .16s cubic-bezier(.2, 1.4, .4, 1); }
+.ovh-tab:active .ovh-tab-icon { transform: scale(.86); }
+.ovh-tab-label { font-family: var(--ag-font); font-size: 13px; line-height: 1; letter-spacing: 1.3px; white-space: nowrap; }
+.ovh-tab.is-on .ovh-tab-label { color: #fff; }
+
+/* the lit tab: a short bar on the bar's top edge, sliding from tab to tab */
+.ovh-tab-lit { position: absolute; top: -1px; left: 50%; width: 30px; margin-left: -15px; height: 3px; border-radius: 0 0 3px 3px; background: #62E29F; }
+
+/* waiting rewards: a red count on the icon's corner; the streak's day in green when nothing is waiting */
+.ovh-tab-badge, .ovh-tab-tag {
+  position: absolute; top: -5px; left: calc(50% + 6px);
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-family: var(--ag-body); font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: 0;
+  color: #fff; background: var(--ag-red, #ef4444);
+  box-shadow: 0 0 0 2px rgb(9, 12, 11);
+}
+.ovh-tab-tag.is-streak { background: #62E29F; color: #06140c; }
+
+/* HOME: raised in the middle. A dark puck with a green home until it's the page, then the button green. */
+.ovh-tab--home { color: rgba(226, 236, 231, .8); }
+.ovh-tab--home .ovh-tab-icon {
+  width: 54px; height: 46px; margin-top: -20px; border-radius: 16px;
+  color: #62E29F;
+  background: #18211d;
+  border: 1.5px solid rgba(98, 226, 159, .42);
+  box-shadow: 0 0 0 4px rgb(9, 12, 11), 0 8px 16px rgba(0, 0, 0, .45);
+}
+.ovh-tab--home.is-on .ovh-tab-icon { color: #06140c; background: linear-gradient(180deg, #86ECBA, #2FCB7E); border-color: transparent; }
+.ovh-tab--home .ovh-tab-label { margin-top: 1px; }
+
+/* the website on a computer: the same bar, floating and centred above the ad rail (a full-width strip reads as a
+   phone's) */
+@media (min-width: 721px) {
+  html.ovh-shell:not(.is-app) .ovh-tabbar {
+    left: 50%; right: auto; width: 520px; margin-left: -260px; bottom: calc(var(--web-rail, 0px) + 10px);
+    height: 62px; padding: 0 6px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px;
+    background: rgb(11, 15, 13); box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+  }
+  html.ovh-shell.ovh-shell.ovh-shell:not(.is-app) { --ovh-pad: 0px; --ag-dock-h: 62px; --ag-dock-gap: calc(var(--web-rail, 0px) + 10px); }
+}
+/* the old dock's floor strip has nothing to fill under a flush bar */
+html.ovh-shell .ag-dock-floor { display: none !important; }

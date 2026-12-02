@@ -289,7 +289,7 @@ function tourSteps(sport) {
     { id: 'blacktop', sel: ['.ag-way--blacktop'], title: 'Blacktop', text: 'Live games online: 1v1, 2v2 or 3v3.' },
     { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A few builds on one real team, a season together, then run it back.' },
     { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: nba ? 'Salary Cap: a new puzzle every day. The best player the budget can buy.' : 'Salary Cap: a daily puzzle, the best QB the budget can buy. The Depth Chart: rank the stars by one stat.' },
-    { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
+    { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
     { id: 'go', sel: ['.ag-start'], title: 'Play one', text: 'A guided Current game: spin, draft, play the season. About two minutes.', last: true },
   ]
 }
@@ -305,7 +305,7 @@ function soccerTour() {
     { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One striker from the academy through a first contract, loans and transfers, all the way to a legacy.' },
     { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A front line in one real club or nation, a season together, then run it back.' },
     { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: 'Salary Cap: a daily puzzle, the best striker the budget can buy.' },
-    { id: 'coins', sel: ['.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
+    { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
     { id: 'go', sel: ['.ag-start'], title: 'Play one', text: 'A guided Current game: spin, draft, play the Champions League. About two minutes.', last: true },
   ]
 }
