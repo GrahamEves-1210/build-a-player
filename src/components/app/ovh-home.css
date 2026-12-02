@@ -138,7 +138,9 @@
   .ovh-side--potd .ovh-side-ico { color: #f5c842; }
 
   /* the stage's own corner bits make room for the side buttons */
-  html .ag-home.ovh-hub .ag-live-count { left: 84px; top: 10px; }
+  /* (the online count centred between the side buttons; under HOW TO PLAY where the website shows it) */
+  html .ag-home.ovh-hub .ag-live-count { left: 50%; transform: translateX(-50%); top: 10px; white-space: nowrap; }
+  html .ag-home.ovh-hub .ag-howto ~ .ag-live-count, html .ag-home.ovh-hub .ag-live-count:has(~ .ag-howto) { top: 52px; }
   html .ag-home.ovh-hub .ag-howto { position: absolute; left: 50%; transform: translateX(-50%); top: 6px; margin: 0; z-index: 3; }
   html .ag-home.ovh-hub .ag-howto:active { transform: translateX(-50%) scale(.96); }
 
