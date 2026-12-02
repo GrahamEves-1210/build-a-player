@@ -199,7 +199,7 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
             {data ? data.conferences.map(c => (
               <span key={c.id} className="cfb-conf-chip" title={c.name}>
                 <img className="cfb-conf-plate" src={confLogo(c)} alt={c.short} loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }} />
-                <b className="cfb-conf-name">{c.short}</b>
+                {IS_APP && <b className="cfb-conf-name">{c.short}</b>}
                 <small>{c.teams}</small>
               </span>
             )) : <SkChips n={10} label="Loading the conferences" />}

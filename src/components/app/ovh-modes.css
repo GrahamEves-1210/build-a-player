@@ -1,274 +1,276 @@
 /* ── App overhaul: the modes (owner 12-02, agent D) ─────────────────────────────────────────────────────────────
    Career, Franchise, College, Squad, the mini-game menus, Blacktop and Trait Auction. On a phone each hub is one
    screen: the title bar and the tabs fixed on top, ONE inner scroll for the tab's content (.ovh-scroll), the primary
-   action held in the bar at the bottom (.ovh-foot, above the dock). Wider screens keep their pages as they were. */
+   action held in the bar at the bottom (.ovh-foot, above the dock). Wider screens keep their pages as they were.
+   The phone app only (owner 12-02): every rule is under html.is-app (main.jsx), :where()'d so it weighs what it did; the
+   website keeps its pages as they were at every width. */
 
 /* (the bottom sheet: ModeSheet.jsx renders the app's one sheet, ovh/Sheet.jsx, styled in ovh-kit.css) */
 
 /* the one-screen hub (phone) */
 @media (max-width: 760px) {
-  .ag-screen.ovh-fit {
+  :where(html.is-app) .ag-screen.ovh-fit {
     display: flex; flex-direction: column; overflow: hidden;
     padding-bottom: calc(var(--app-bottom) + 4px);
   }
-  .ag-screen.ovh-fit > * { flex: 0 0 auto; }
-  .ag-screen.ovh-fit > .ag-screen-head { padding-top: 4px; padding-bottom: 10px; }
-  .ag-screen.ovh-fit > .ovh-scroll, .ag-screen.ovh-fit > .ag-screen-body {
+  :where(html.is-app) .ag-screen.ovh-fit > * { flex: 0 0 auto; }
+  :where(html.is-app) .ag-screen.ovh-fit > .ag-screen-head { padding-top: 4px; padding-bottom: 10px; }
+  :where(html.is-app) .ag-screen.ovh-fit > .ovh-scroll, :where(html.is-app) .ag-screen.ovh-fit > .ag-screen-body {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch; padding-top: 2px; padding-bottom: 14px;
   }
-  .ovh-top { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--bap-gut, 14px) 10px; }
+  :where(html.is-app) .ovh-top { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--bap-gut, 14px) 10px; }
   /* the action bar: the hub's one primary action, over a hairline */
-  .ovh-foot { display: flex; flex-direction: column; gap: 8px; padding: 10px var(--bap-gut, 14px) 0; border-top: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
-  .ovh-foot:empty { display: none; }
-  .ovh-foot > .ag-btn, .ovh-foot > * > .ag-btn { margin: 0; width: 100%; }
+  :where(html.is-app) .ovh-foot { display: flex; flex-direction: column; gap: 8px; padding: 10px var(--bap-gut, 14px) 0; border-top: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+  :where(html.is-app) .ovh-foot:empty { display: none; }
+  :where(html.is-app) .ovh-foot > .ag-btn, :where(html.is-app) .ovh-foot > * > .ag-btn { margin: 0; width: 100%; }
 }
 
 /* ── Career hub (phone) ── */
-.cr-head-keys { display: flex; align-items: center; gap: 8px; flex: none; }
+:where(html.is-app) .cr-head-keys { display: flex; align-items: center; gap: 8px; flex: none; }
 @media (max-width: 760px) {
-  .cr-fit > .ag-screen-head { align-items: center; }
-  .cr-fit .cr-head { align-items: center; gap: 12px; }
-  .cr-fit .cr-head-txt { gap: 2px; }
-  .cr-fit.cr-hub > .ag-screen-head .cr-head-txt > .ag-eyebrow { margin-bottom: 2px; }
-  .cr-fit .cr-head-edit { display: none; }
-  .cr-fit .cr-tabbar { margin: 0; }
-  .cr-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-  .cr-fit .ovh-foot .tk-intro-go { margin: 0; min-height: 54px; }
-  .cr-fit .ovh-scroll > .cr-sec:first-child, .cr-fit .ovh-scroll > :first-child { margin-top: 0; }
+  :where(html.is-app) .cr-fit > .ag-screen-head { align-items: center; }
+  :where(html.is-app) .cr-fit .cr-head { align-items: center; gap: 12px; }
+  :where(html.is-app) .cr-fit .cr-head-txt { gap: 2px; }
+  :where(html.is-app) .cr-fit.cr-hub > .ag-screen-head .cr-head-txt > .ag-eyebrow { margin-bottom: 2px; }
+  :where(html.is-app) .cr-fit .cr-head-edit { display: none; }
+  :where(html.is-app) .cr-fit .cr-tabbar { margin: 0; }
+  :where(html.is-app) .cr-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  :where(html.is-app) .cr-fit .ovh-foot .tk-intro-go { margin: 0; min-height: 54px; }
+  :where(html.is-app) .cr-fit .ovh-scroll > .cr-sec:first-child, :where(html.is-app) .cr-fit .ovh-scroll > :first-child { margin-top: 0; }
 }
-.cr-games-sheet .cr-gamesw { margin: 0; }
+:where(html.is-app) .cr-games-sheet .cr-gamesw { margin: 0; }
 
 /* a tab's own sections (ovh-modes/SubSeg.jsx): text keys, the lit one underlined in the accent */
-.ovh-subseg { display: flex; gap: 2px; margin: 0 0 2px; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
-.ovh-subseg > button {
+:where(html.is-app) .ovh-subseg { display: flex; gap: 2px; margin: 0 0 2px; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+:where(html.is-app) .ovh-subseg > button {
   position: relative; flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 6px; border: 0; background: none; cursor: pointer;
   font-family: var(--bap-label, 'Bebas Neue'); font-size: 16px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58));
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent;
   transition: color var(--bap-fast, .15s);
 }
-.ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent, #62E29F); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
-.ovh-subseg > button.is-on { color: var(--bap-text-1, #fff); }
-.ovh-subseg > button.is-on::after { transform: scaleX(1); }
-.ovh-subseg > button:active { color: var(--bap-text-2, rgba(255,255,255,.78)); }
-.ovh-subseg-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); vertical-align: 1px; }
+:where(html.is-app) .ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent, #62E29F); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+:where(html.is-app) .ovh-subseg > button.is-on { color: var(--bap-text-1, #fff); }
+:where(html.is-app) .ovh-subseg > button.is-on::after { transform: scaleX(1); }
+:where(html.is-app) .ovh-subseg > button:active { color: var(--bap-text-2, rgba(255,255,255,.78)); }
+:where(html.is-app) .ovh-subseg-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); vertical-align: 1px; }
 
 /* Career's PLAYER tab on a phone: the figure at the left, the traits down the right (the player card of a MyPlayer screen) */
 @media (max-width: 760px) {
-  .cr-fit .cr-model-wrap { grid-template-columns: minmax(0, 41%) minmax(0, 1fr); align-items: stretch; column-gap: 8px; row-gap: 8px; }
-  .cr-fit .cr-model-wrap > .cr-model { grid-row: 1; height: auto; min-height: 260px; }
-  .cr-fit .cr-model-wrap > .cr-model--bucket .sil-wrap { transform: scale(.9); }
-  .cr-fit .cr-model-wrap > .cr-traits:not(.cr-body) { grid-row: 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; }
-  .cr-fit .cr-model-wrap > .cr-traits.cr-body, .cr-fit .cr-model-wrap > .cr-why { grid-column: 1 / -1; }
-  .cr-fit .cr-model-wrap .cr-trait { min-height: 46px; padding: 5px 8px; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 7px; }
-  .cr-fit .cr-model-wrap .cr-trait-av { width: 28px; height: 28px; }
-  .cr-fit .cr-model-wrap .cr-trait-txt > b { font-size: 13.5px; }
-  .cr-fit .cr-model-ovr b { font-size: 44px; }
-  .cr-fit .cr-model-ovr { left: 10px; bottom: 8px; }
-  .ovh-empty { margin: 18px 4px; text-align: center; }
+  :where(html.is-app) .cr-fit .cr-model-wrap { grid-template-columns: minmax(0, 41%) minmax(0, 1fr); align-items: stretch; column-gap: 8px; row-gap: 8px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap > .cr-model { grid-row: 1; height: auto; min-height: 260px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap > .cr-model--bucket .sil-wrap { transform: scale(.9); }
+  :where(html.is-app) .cr-fit .cr-model-wrap > .cr-traits:not(.cr-body) { grid-row: 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap > .cr-traits.cr-body, :where(html.is-app) .cr-fit .cr-model-wrap > .cr-why { grid-column: 1 / -1; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait { min-height: 46px; padding: 5px 8px; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 7px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-av { width: 28px; height: 28px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-txt > b { font-size: 13.5px; }
+  :where(html.is-app) .cr-fit .cr-model-ovr b { font-size: 44px; }
+  :where(html.is-app) .cr-fit .cr-model-ovr { left: 10px; bottom: 8px; }
+  :where(html.is-app) .ovh-empty { margin: 18px 4px; text-align: center; }
 }
 @media (max-width: 760px) {
-  .cr-fit .cr-head-txt { flex: 1 1 auto; }
-  .cr-fit .cr-head { flex: 1 1 auto; }
-  .cr-fit .cr-head-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
+  :where(html.is-app) .cr-fit .cr-head-txt { flex: 1 1 auto; }
+  :where(html.is-app) .cr-fit .cr-head { flex: 1 1 auto; }
+  :where(html.is-app) .cr-fit .cr-head-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
 }
 @media (max-width: 760px) {
   /* the legacy strip in one line: the tier, the bar, the points */
-  .cr-fit .ovh-top .cr-legacy--slim { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 12px; }
-  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top { display: contents; }
-  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top .ag-eyebrow { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; }
-  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top b { grid-column: 3; grid-row: 1; font-size: 18px; white-space: nowrap; }
-  .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-bar { grid-column: 2; grid-row: 1; height: 5px; margin: 0; }
-  .cr-fit .cr-tabs, .cr-fit .cr-tabbar > .cr-tab-season { height: 42px; }
-  .cr-fit .cr-tabbar > .cr-tab-season { min-width: 0; padding: 0 14px; }
-  .cr-fit .cr-head-keys .ag-round-btn { width: 40px; height: 40px; }
+  :where(html.is-app) .cr-fit .ovh-top .cr-legacy--slim { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 12px; }
+  :where(html.is-app) .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top { display: contents; }
+  :where(html.is-app) .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top .ag-eyebrow { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; }
+  :where(html.is-app) .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-top b { grid-column: 3; grid-row: 1; font-size: 18px; white-space: nowrap; }
+  :where(html.is-app) .cr-fit .ovh-top .cr-legacy--slim .cr-legacy-bar { grid-column: 2; grid-row: 1; height: 5px; margin: 0; }
+  :where(html.is-app) .cr-fit .cr-tabs, :where(html.is-app) .cr-fit .cr-tabbar > .cr-tab-season { height: 42px; }
+  :where(html.is-app) .cr-fit .cr-tabbar > .cr-tab-season { min-width: 0; padding: 0 14px; }
+  :where(html.is-app) .cr-fit .cr-head-keys .ag-round-btn { width: 40px; height: 40px; }
   /* the traits as tight rows beside the figure */
-  .cr-fit .cr-model-wrap .cr-trait { min-height: 40px; padding: 4px 7px; }
-  .cr-fit .cr-model-wrap .cr-trait-av { width: 26px; height: 26px; }
-  .cr-fit .cr-model-wrap .cr-trait-txt > b { font-size: 13px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cr-fit .cr-model-wrap .cr-trait-txt > small { line-height: 1.2; }
-  .cr-fit .cr-model-wrap .cr-trait-g { min-width: 30px; height: 26px; font-size: 15px; }
-  .cr-fit .cr-model-wrap .cr-trait-txt > :is(.cr-trait-win, .cr-trait-max) { margin-top: 2px !important; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait { min-height: 40px; padding: 4px 7px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-av { width: 26px; height: 26px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-txt > b { font-size: 13px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-txt > small { line-height: 1.2; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-g { min-width: 30px; height: 26px; font-size: 15px; }
+  :where(html.is-app) .cr-fit .cr-model-wrap .cr-trait-txt > :is(.cr-trait-win, .cr-trait-max) { margin-top: 2px !important; }
 }
 @media (max-width: 760px) {
-  .cr-fit .cr-model-wrap { grid-template-columns: minmax(0, 43%) minmax(0, 1fr); }
-  .cr-fit .cr-model-wrap > .cr-model .sil-wrap { transform: scale(1.22); transform-origin: 50% 42%; }
-  .cr-fit .cr-model-wrap > .cr-model--bucket .sil-wrap { transform: scale(1.05); transform-origin: 50% 40%; }
+  :where(html.is-app) .cr-fit .cr-model-wrap { grid-template-columns: minmax(0, 43%) minmax(0, 1fr); }
+  :where(html.is-app) .cr-fit .cr-model-wrap > .cr-model .sil-wrap { transform: scale(1.22); transform-origin: 50% 42%; }
+  :where(html.is-app) .cr-fit .cr-model-wrap > .cr-model--bucket .sil-wrap { transform: scale(1.05); transform-origin: 50% 40%; }
 }
 @media (max-width: 760px) {
-  .ovh-fit .ovh-foot .tk-intro-go, .ovh-fit .ovh-foot > .ag-btn { margin: 0; min-height: 54px; }
-  .ovh-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  :where(html.is-app) .ovh-fit .ovh-foot .tk-intro-go, :where(html.is-app) .ovh-fit .ovh-foot > .ag-btn { margin: 0; min-height: 54px; }
+  :where(html.is-app) .ovh-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 }
 
 /* Career's saves screen (phone) */
 @media (max-width: 760px) {
-  .cr-intro.ovh-fit .cr-slot--new .cr-pos button { min-width: 0; padding: 0; font-size: 15px; letter-spacing: .4px; white-space: nowrap; }
-  .cr-intro.ovh-fit .cr-intro-hero { margin-top: 4px; }
-  .cr-intro.ovh-fit .ovh-top { padding-bottom: 4px; }
-  .cr-intro.ovh-fit .ovh-foot .cr-slot-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; margin: 0; }
-  .cr-intro.ovh-fit .ovh-foot .cr-slot-acts .ag-btn { min-height: 52px; margin: 0; }
+  :where(html.is-app) .cr-intro.ovh-fit .cr-slot--new .cr-pos button { min-width: 0; padding: 0; font-size: 15px; letter-spacing: .4px; white-space: nowrap; }
+  :where(html.is-app) .cr-intro.ovh-fit .cr-intro-hero { margin-top: 4px; }
+  :where(html.is-app) .cr-intro.ovh-fit .ovh-top { padding-bottom: 4px; }
+  :where(html.is-app) .cr-intro.ovh-fit .ovh-foot .cr-slot-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; margin: 0; }
+  :where(html.is-app) .cr-intro.ovh-fit .ovh-foot .cr-slot-acts .ag-btn { min-height: 52px; margin: 0; }
 }
 
 /* ── Franchise hub (phone): the week's button held at the bottom, the Season tab's extras as sections ── */
 @media (max-width: 760px) {
-  .fh.fh-fit > .ovh-foot.fh-foot { flex: 0 0 auto; padding: 10px var(--fk-gut, 16px) calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 0; background: var(--fk-ag-rule, rgba(196,201,208,.24)) left top / 100% 1px no-repeat, var(--fk-ink); }
-  .fh.fh-fit > .ovh-foot.fh-foot .fh-go { margin: 0; }
-  .fh-grid--fit { display: block; }
-  .fh-grid--fit > .fh-main { display: flex; flex-direction: column; gap: 12px; }
-  .fh-subseg.ovh-subseg { margin-top: 2px; border-bottom-color: rgba(196,201,208,.24); }
-  .fh-subseg.ovh-subseg > button { font-family: var(--fk-cap, var(--bap-label)); font-size: 15px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--fk-dim, rgba(255,255,255,.6)); }
-  .fh-subseg.ovh-subseg > button.is-on { color: var(--fk-text, #fff); }
-  .fh-subseg.ovh-subseg > button::after { background: var(--tc, var(--fk-accent, #62E29F)); }
+  :where(html.is-app) .fh.fh-fit > .ovh-foot.fh-foot { flex: 0 0 auto; padding: 10px var(--fk-gut, 16px) calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 0; background: var(--fk-ag-rule, rgba(196,201,208,.24)) left top / 100% 1px no-repeat, var(--fk-ink); }
+  :where(html.is-app) .fh.fh-fit > .ovh-foot.fh-foot .fh-go { margin: 0; }
+  :where(html.is-app) .fh-grid--fit { display: block; }
+  :where(html.is-app) .fh-grid--fit > .fh-main { display: flex; flex-direction: column; gap: 12px; }
+  :where(html.is-app) .fh-subseg.ovh-subseg { margin-top: 2px; border-bottom-color: rgba(196,201,208,.24); }
+  :where(html.is-app) .fh-subseg.ovh-subseg > button { font-family: var(--fk-cap, var(--bap-label)); font-size: 15px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--fk-dim, rgba(255,255,255,.6)); }
+  :where(html.is-app) .fh-subseg.ovh-subseg > button.is-on { color: var(--fk-text, #fff); }
+  :where(html.is-app) .fh-subseg.ovh-subseg > button::after { background: var(--tc, var(--fk-accent, #62E29F)); }
 }
 @media (max-width: 760px) {
-  .fh-subseg.ovh-subseg { overflow-x: auto; scrollbar-width: none; gap: 0; }
-  .fh-subseg.ovh-subseg::-webkit-scrollbar { display: none; }
-  .fh-subseg.ovh-subseg > button { flex: 1 0 auto; padding: 0 10px; overflow: visible; }
-  .fh-subseg.ovh-subseg > button::after { left: 8px; right: 8px; }
+  :where(html.is-app) .fh-subseg.ovh-subseg { overflow-x: auto; scrollbar-width: none; gap: 0; }
+  :where(html.is-app) .fh-subseg.ovh-subseg::-webkit-scrollbar { display: none; }
+  :where(html.is-app) .fh-subseg.ovh-subseg > button { flex: 1 0 auto; padding: 0 10px; overflow: visible; }
+  :where(html.is-app) .fh-subseg.ovh-subseg > button::after { left: 8px; right: 8px; }
 }
 @media (max-width: 760px) {
-  .fh.fh-fit > .ovh-foot .nb-sims { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 10px; margin: 0; }
-  .fh.fh-fit > .ovh-foot .nb-sims .fh-textbtn { white-space: nowrap; font-size: 13.5px; padding-left: 0; padding-right: 0; }
-  .fh.fh-fit > .ovh-foot .fh-go { gap: 2px; }
+  :where(html.is-app) .fh.fh-fit > .ovh-foot .nb-sims { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 10px; margin: 0; }
+  :where(html.is-app) .fh.fh-fit > .ovh-foot .nb-sims .fh-textbtn { white-space: nowrap; font-size: 13.5px; padding-left: 0; padding-right: 0; }
+  :where(html.is-app) .fh.fh-fit > .ovh-foot .fh-go { gap: 2px; }
 }
 
 /* ── College Football / Basketball menu (phone): the pool and every position on one screen ── */
 @media (max-width: 760px) {
-  .cfb-fit > .ag-screen-body { gap: 10px; }
-  .cfb-fit .cfb-label { margin: 2px 0 -2px; }
-  .cfb-fit .cfb-pool-opt { padding: 8px 12px 7px; }
-  .cfb-fit .cfb-pool-opt b { font-size: 22px; }
-  .cfb-fit .cfb-pos-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .cfb-fit .cfb-pos { height: 138px; }
-  .cfb-fit .cfb-pos::before { height: 50px; }
-  .cfb-fit .cfb-pos-fig { bottom: 40px; height: calc(100% - 48px); }
-  .cfb-fit .cfb-pos--wr .cfb-pos-fig, .cfb-fit .cfb-pos--te .cfb-pos-fig { bottom: 38px; height: calc(100% - 44px); }
-  .cfb-fit .cfb-pos--dl .cfb-pos-fig { bottom: 44px; height: calc(100% - 58px); }
-  .cfb-fit .cfb-pos-txt { left: 7px; right: 5px; bottom: 6px; }
-  .cfb-fit .cfb-pos-txt b { font-size: 25px; }
-  .cfb-fit .cfb-pos-txt small { font-size: 13px; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cfb-fit .cbb-pos-faces img { max-height: 70px; }
-  .cfb-subseg.ovh-subseg { margin-top: 4px; border-bottom-color: var(--cfb-line, rgba(255,255,255,.14)); }
-  .cfb-subseg.ovh-subseg > button.is-on::after { background: #fff; }
+  :where(html.is-app) .cfb-fit > .ag-screen-body { gap: 10px; }
+  :where(html.is-app) .cfb-fit .cfb-label { margin: 2px 0 -2px; }
+  :where(html.is-app) .cfb-fit .cfb-pool-opt { padding: 8px 12px 7px; }
+  :where(html.is-app) .cfb-fit .cfb-pool-opt b { font-size: 22px; }
+  :where(html.is-app) .cfb-fit .cfb-pos-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  :where(html.is-app) .cfb-fit .cfb-pos { height: 138px; }
+  :where(html.is-app) .cfb-fit .cfb-pos::before { height: 50px; }
+  :where(html.is-app) .cfb-fit .cfb-pos-fig { bottom: 40px; height: calc(100% - 48px); }
+  :where(html.is-app) .cfb-fit .cfb-pos--wr .cfb-pos-fig, :where(html.is-app) .cfb-fit .cfb-pos--te .cfb-pos-fig { bottom: 38px; height: calc(100% - 44px); }
+  :where(html.is-app) .cfb-fit .cfb-pos--dl .cfb-pos-fig { bottom: 44px; height: calc(100% - 58px); }
+  :where(html.is-app) .cfb-fit .cfb-pos-txt { left: 7px; right: 5px; bottom: 6px; }
+  :where(html.is-app) .cfb-fit .cfb-pos-txt b { font-size: 25px; }
+  :where(html.is-app) .cfb-fit .cfb-pos-txt small { font-size: 13px; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :where(html.is-app) .cfb-fit .cbb-pos-faces img { max-height: 70px; }
+  :where(html.is-app) .cfb-subseg.ovh-subseg { margin-top: 4px; border-bottom-color: var(--cfb-line, rgba(255,255,255,.14)); }
+  :where(html.is-app) .cfb-subseg.ovh-subseg > button.is-on::after { background: #fff; }
 }
 @media (max-width: 760px) {
   /* (the body is the one scroll now: its blocks keep their height and the body scrolls, never squeezed to fit) */
-  .ag-screen.ovh-fit > .ag-screen-body > *, .ag-screen.ovh-fit > .ovh-scroll > * { flex-shrink: 0; }
-  .cfb-fit .cfb-confs > .cfb-label { display: none; }
-  .cfb-fit .cfb-past > .cfb-label { display: none; }
-  .cfb-fit .cfb-pos-row:has(> .cbb-pos) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cfb-fit .cfb-pos-row > .cbb-pos { height: 170px; }
+  :where(html.is-app) .ag-screen.ovh-fit > .ag-screen-body > *, :where(html.is-app) .ag-screen.ovh-fit > .ovh-scroll > * { flex-shrink: 0; }
+  :where(html.is-app) .cfb-fit .cfb-confs > .cfb-label { display: none; }
+  :where(html.is-app) .cfb-fit .cfb-past > .cfb-label { display: none; }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:has(> .cbb-pos) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(html.is-app) .cfb-fit .cfb-pos-row > .cbb-pos { height: 170px; }
 }
 /* (the app's art has no conference marks, owner 12-01: the conference goes by its name there, with its school count) */
 .cfb-conf-name { display: none; }
-html.app-art .cfb-conf-name { display: inline; flex: 1 1 auto; min-width: 0; padding-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.app-art .cfb-conf-chip .cfb-conf-plate { display: none; }
-html.app-art .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color: var(--cfb-muted); }
+html.is-app .cfb-conf-name { display: inline; flex: 1 1 auto; min-width: 0; padding-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.is-app .cfb-conf-chip .cfb-conf-plate { display: none; }
+html.is-app .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color: var(--cfb-muted); }
 @media (max-width: 760px) {
-  .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos-txt small { white-space: normal; line-height: 1.05; min-height: 2.1em; display: flex; align-items: flex-end; }
-  .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos { height: 146px; }
-  .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos::before { height: 60px; }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos-txt small { white-space: normal; line-height: 1.05; min-height: 2.1em; display: flex; align-items: flex-end; }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos { height: 146px; }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos::before { height: 60px; }
 }
 @media (max-width: 760px) {
-  .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos .cfb-pos-fig { bottom: 52px; height: calc(100% - 60px); }
-  .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos--dl .cfb-pos-fig { bottom: 56px; height: calc(100% - 68px); }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos .cfb-pos-fig { bottom: 52px; height: calc(100% - 60px); }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos--dl .cfb-pos-fig { bottom: 56px; height: calc(100% - 68px); }
 }
 
 /* ── Squad Builder (phone): the step's button held at the bottom, its small keys two to a row ── */
-.sq-head-keys { display: flex; gap: 8px; align-items: center; }
+:where(html.is-app) .sq-head-keys { display: flex; gap: 8px; align-items: center; }
 @media (max-width: 760px) {
-  .sq.ovh-fit .ovh-foot .tk-intro-go { margin: 0; min-height: 54px; }
-  .sq-foot-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-  .sq-foot-keys > .ag-btn { margin: 0; min-height: 40px; height: 40px; padding: 0 8px; font-size: 16px; letter-spacing: 1.4px; white-space: nowrap; }
-  .sq-foot-keys:empty { display: none; }
+  :where(html.is-app) .sq.ovh-fit .ovh-foot .tk-intro-go { margin: 0; min-height: 54px; }
+  :where(html.is-app) .sq-foot-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  :where(html.is-app) .sq-foot-keys > .ag-btn { margin: 0; min-height: 40px; height: 40px; padding: 0 8px; font-size: 16px; letter-spacing: 1.4px; white-space: nowrap; }
+  :where(html.is-app) .sq-foot-keys:empty { display: none; }
 }
-.sq-head-keys .ag-round-btn:first-child { --ag-ink: var(--bap-bg, #070b0a); }
+:where(html.is-app) .sq-head-keys .ag-round-btn:first-child { --ag-ink: var(--bap-bg, #070b0a); }
 /* the stepper: four steps, the one he's on lit, the ones done ticked */
-.sq-stepper { display: none; }
+:where(html.is-app) .sq-stepper { display: none; }
 @media (max-width: 760px) {
-  .sq.ovh-fit > .sq-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: -4px var(--bap-gut, 14px) 10px; padding: 0; list-style: none; }
-  .sq-stepper > li { display: flex; align-items: center; gap: 6px; min-width: 0; padding-top: 7px; border-top: 3px solid var(--bap-s3, #182220); font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58)); }
-  .sq-stepper > li > i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-s3, #182220); color: var(--bap-text-2, rgba(255,255,255,.78)); }
-  .sq-stepper > li.is-done { border-top-color: color-mix(in srgb, var(--bap-accent, #62E29F) 45%, transparent); color: var(--bap-text-2, rgba(255,255,255,.78)); }
-  .sq-stepper > li.is-done > i { background: color-mix(in srgb, var(--bap-accent, #62E29F) 30%, transparent); color: #fff; }
-  .sq-stepper > li.is-on { border-top-color: var(--bap-accent, #62E29F); color: var(--bap-text-1, #fff); }
-  .sq-stepper > li.is-on > i { background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); }
-  .sq.ovh-fit .sq-tile-add { min-height: 74px; }
+  :where(html.is-app) .sq.ovh-fit > .sq-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: -4px var(--bap-gut, 14px) 10px; padding: 0; list-style: none; }
+  :where(html.is-app) .sq-stepper > li { display: flex; align-items: center; gap: 6px; min-width: 0; padding-top: 7px; border-top: 3px solid var(--bap-s3, #182220); font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58)); }
+  :where(html.is-app) .sq-stepper > li > i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-s3, #182220); color: var(--bap-text-2, rgba(255,255,255,.78)); }
+  :where(html.is-app) .sq-stepper > li.is-done { border-top-color: color-mix(in srgb, var(--bap-accent, #62E29F) 45%, transparent); color: var(--bap-text-2, rgba(255,255,255,.78)); }
+  :where(html.is-app) .sq-stepper > li.is-done > i { background: color-mix(in srgb, var(--bap-accent, #62E29F) 30%, transparent); color: #fff; }
+  :where(html.is-app) .sq-stepper > li.is-on { border-top-color: var(--bap-accent, #62E29F); color: var(--bap-text-1, #fff); }
+  :where(html.is-app) .sq-stepper > li.is-on > i { background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); }
+  :where(html.is-app) .sq.ovh-fit .sq-tile-add { min-height: 74px; }
 }
 
 /* ── Blacktop hub (phone): the court up top, the ways to play, JOIN held at the bottom, the rest as sections ── */
 @media (max-width: 760px) {
-  .btl-hub.ovh-fit > .btl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; gap: 10px; }
-  .btl-hub.ovh-fit > .btl-body > * { flex-shrink: 0; }
-  .btl-hub.ovh-fit .btl-stage-in { min-height: 0; padding-bottom: 10px; }
-  .btl-hub.ovh-fit .btl-title { font-size: clamp(52px, 15vw, 72px); }
-  .btl-hub.ovh-fit .btl-stage-foot { padding-top: 8px; }
-  .btl-hub.ovh-fit .btl-hub-body { padding-top: 10px; }
-  .btl-hub.ovh-fit > .ovh-foot { padding: 10px 14px 0; border-top: 1px solid var(--bt-line-hi, rgba(255,255,255,.14)); background: var(--bt-ink); }
-  .btl-hub.ovh-fit > .ovh-foot .btl-go { margin: 0; width: 100%; }
-  .btl-subseg.ovh-subseg { order: 5; margin-top: 2px; border-bottom-color: var(--bt-line, rgba(255,255,255,.1)); }
-  .btl-subseg.ovh-subseg > button { font-family: var(--bt-cap, var(--bap-label)); color: var(--bt-faint, rgba(255,255,255,.5)); }
-  .btl-subseg.ovh-subseg > button.is-on { color: var(--bt-text, #fff); }
-  .btl-subseg.ovh-subseg > button::after { background: var(--bt-accent, #f97316); }
-  .btl-hub.ovh-fit .btl-hub-main > :is(.btl-record, .btl-recent, .btl-liveboard, .btl-courts, .btl-rules, .btl-empty-note) { order: 6; }
-  .btl-empty-note { margin: 18px 4px; text-align: center; font-family: var(--bt-body, var(--bap-body)); font-size: 14px; font-weight: 500; color: var(--bt-muted, rgba(255,255,255,.6)); }
+  :where(html.is-app) .btl-hub.ovh-fit > .btl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; gap: 10px; }
+  :where(html.is-app) .btl-hub.ovh-fit > .btl-body > * { flex-shrink: 0; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-stage-in { min-height: 0; padding-bottom: 10px; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-title { font-size: clamp(52px, 15vw, 72px); }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-stage-foot { padding-top: 8px; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-hub-body { padding-top: 10px; }
+  :where(html.is-app) .btl-hub.ovh-fit > .ovh-foot { padding: 10px 14px 0; border-top: 1px solid var(--bt-line-hi, rgba(255,255,255,.14)); background: var(--bt-ink); }
+  :where(html.is-app) .btl-hub.ovh-fit > .ovh-foot .btl-go { margin: 0; width: 100%; }
+  :where(html.is-app) .btl-subseg.ovh-subseg { order: 5; margin-top: 2px; border-bottom-color: var(--bt-line, rgba(255,255,255,.1)); }
+  :where(html.is-app) .btl-subseg.ovh-subseg > button { font-family: var(--bt-cap, var(--bap-label)); color: var(--bt-faint, rgba(255,255,255,.5)); }
+  :where(html.is-app) .btl-subseg.ovh-subseg > button.is-on { color: var(--bt-text, #fff); }
+  :where(html.is-app) .btl-subseg.ovh-subseg > button::after { background: var(--bt-accent, #f97316); }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-hub-main > :is(.btl-record, .btl-recent, .btl-liveboard, .btl-courts, .btl-rules, .btl-empty-note) { order: 6; }
+  :where(html.is-app) .btl-empty-note { margin: 18px 4px; text-align: center; font-family: var(--bt-body, var(--bap-body)); font-size: 14px; font-weight: 500; color: var(--bt-muted, rgba(255,255,255,.6)); }
   /* the other ways in, two to a row: PRACTICE and PLAY A FRIEND, the friend's code under them */
-  .btl-hub.ovh-fit .btl-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-  .btl-hub.ovh-fit .btl-acts > :is(.btl-1v1opts, div) { display: contents; }
-  .btl-hub.ovh-fit .btl-acts .btl-code, .btl-hub.ovh-fit .btl-acts .btl-error { grid-column: 1 / -1; }
-  .btl-hub.ovh-fit .btl-acts .btl-btn { margin: 0; min-height: 48px; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-acts > :is(.btl-1v1opts, div) { display: contents; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-acts .btl-code, :where(html.is-app) .btl-hub.ovh-fit .btl-acts .btl-error { grid-column: 1 / -1; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-acts .btl-btn { margin: 0; min-height: 48px; }
 }
 @media (max-width: 760px) {
-  .btl-hub.ovh-fit .btl-hub-main > * { flex-shrink: 0; }
-  .btl-fit-sec { order: 6; display: flex; flex-direction: column; gap: 12px; }
-  .btl-fit-sec > * { order: 0 !important; }
+  :where(html.is-app) .btl-hub.ovh-fit .btl-hub-main > * { flex-shrink: 0; }
+  :where(html.is-app) .btl-fit-sec { order: 6; display: flex; flex-direction: column; gap: 12px; }
+  :where(html.is-app) .btl-fit-sec > * { order: 0 !important; }
 }
 
 /* ── Trait Auction lobby (phone): FIND AN AUCTION held at the bottom; the room, the prizes and how it works as sections ── */
 @media (max-width: 760px) {
-  .au-hub.ovh-fit > .au-hub-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; gap: 12px; }
-  .au-hub.ovh-fit .au-hub-main > *, .au-hub.ovh-fit .au-hub-side > * { flex-shrink: 0; }
-  .au-hub.ovh-fit .au-hub-main, .au-hub.ovh-fit .au-hub-side { gap: 12px; }
-  .au-hub.ovh-fit .au-hub-side:not(:has(> *)) { display: none; }
-  .au-hub.ovh-fit .au-hub-in { min-height: 0; padding-bottom: 12px; }
-  .au-hub.ovh-fit .au-hub-title { font-size: clamp(46px, 13.5vw, 64px); }
-  .au-hub.ovh-fit .au-hub-gavel { height: 80px; bottom: 50px; }
-  .au-hub.ovh-fit > .ovh-foot { padding: 10px 14px 0; border-top: 1px solid var(--au-line-hi, rgba(255,255,255,.14)); background: inherit; }
-  .au-hub.ovh-fit > .ovh-foot .au-hub-n { margin: 0 0 2px; justify-content: center; }
-  .au-hub.ovh-fit > .ovh-foot .au-hub-go { margin: 0; width: 100%; }
-  .au-subseg.ovh-subseg { border-bottom-color: var(--au-line, rgba(255,255,255,.1)); }
-  .au-subseg.ovh-subseg > button::after { background: var(--au-amber, #f5b942); }
-  .au-hub.ovh-fit .au-hub-sec:first-child { display: none; }
+  :where(html.is-app) .au-hub.ovh-fit > .au-hub-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; gap: 12px; }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-main > *, :where(html.is-app) .au-hub.ovh-fit .au-hub-side > * { flex-shrink: 0; }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-main, :where(html.is-app) .au-hub.ovh-fit .au-hub-side { gap: 12px; }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-side:not(:has(> *)) { display: none; }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-in { min-height: 0; padding-bottom: 12px; }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-title { font-size: clamp(46px, 13.5vw, 64px); }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-gavel { height: 80px; bottom: 50px; }
+  :where(html.is-app) .au-hub.ovh-fit > .ovh-foot { padding: 10px 14px 0; border-top: 1px solid var(--au-line-hi, rgba(255,255,255,.14)); background: inherit; }
+  :where(html.is-app) .au-hub.ovh-fit > .ovh-foot .au-hub-n { margin: 0 0 2px; justify-content: center; }
+  :where(html.is-app) .au-hub.ovh-fit > .ovh-foot .au-hub-go { margin: 0; width: 100%; }
+  :where(html.is-app) .au-subseg.ovh-subseg { border-bottom-color: var(--au-line, rgba(255,255,255,.1)); }
+  :where(html.is-app) .au-subseg.ovh-subseg > button::after { background: var(--au-amber, #f5b942); }
+  :where(html.is-app) .au-hub.ovh-fit .au-hub-sec:first-child { display: none; }
 }
 /* a short phone (an SE): the top a little tighter so the tab's content keeps its room */
 @media (max-width: 760px) and (max-height: 700px) {
-  .cr-fit .ovh-top { gap: 6px; padding-bottom: 8px; }
-  .cr-fit .cr-tabs, .cr-fit .cr-tabbar > .cr-tab-season { height: 38px; }
-  .cr-fit .ovh-top .cr-legacy--slim { padding-top: 5px; padding-bottom: 5px; }
-  .cr-fit .ovh-foot .tk-intro-go, .ovh-fit .ovh-foot .tk-intro-go { min-height: 50px; }
+  :where(html.is-app) .cr-fit .ovh-top { gap: 6px; padding-bottom: 8px; }
+  :where(html.is-app) .cr-fit .cr-tabs, :where(html.is-app) .cr-fit .cr-tabbar > .cr-tab-season { height: 38px; }
+  :where(html.is-app) .cr-fit .ovh-top .cr-legacy--slim { padding-top: 5px; padding-bottom: 5px; }
+  :where(html.is-app) .cr-fit .ovh-foot .tk-intro-go, :where(html.is-app) .ovh-fit .ovh-foot .tk-intro-go { min-height: 50px; }
 }
 
 /* ── Practice (the mini games lab, phone): the filters on top, one list of games under them ── */
 @media (max-width: 760px) {
-  .pr-fit.ovh-fit > .pr-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
-  .pr-fit.ovh-fit > .pr-wrap > * { flex-shrink: 0; }
-  .pr-fit.ovh-fit > .pr-wrap > .pr-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--bap-gut, 14px)); padding: 0 var(--bap-gut, 14px) 14px; }
-  .pr-fit .pr-list .pr-sec { margin-top: 0; }
+  :where(html.is-app) .pr-fit.ovh-fit > .pr-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+  :where(html.is-app) .pr-fit.ovh-fit > .pr-wrap > * { flex-shrink: 0; }
+  :where(html.is-app) .pr-fit.ovh-fit > .pr-wrap > .pr-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--bap-gut, 14px)); padding: 0 var(--bap-gut, 14px) 14px; }
+  :where(html.is-app) .pr-fit .pr-list .pr-sec { margin-top: 0; }
 }
 
 /* ── The 2M Drill menu (phone): how it plays in one row of three under the numbers, so the screen ends above the dock ── */
 @media (max-width: 760px) {
-  .fd.fd--menu .fdh-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 2px 0 0; padding: 10px 2px 0; }
-  .fd.fd--menu .fdh-steps li { display: grid; justify-items: start; align-content: start; gap: 4px; margin: 0; padding: 0; border: 0; }
-  .fd.fd--menu .fdh-steps li::before, .fd.fd--menu .fdh-steps li::after { display: none; }
-  .fd.fd--menu .fdh-steps b { font-size: 13px; letter-spacing: 1.2px; line-height: 1.15; text-align: left; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 2px 0 0; padding: 10px 2px 0; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps li { display: grid; justify-items: start; align-content: start; gap: 4px; margin: 0; padding: 0; border: 0; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps li::before, :where(html.is-app) .fd.fd--menu .fdh-steps li::after { display: none; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps b { font-size: 13px; letter-spacing: 1.2px; line-height: 1.15; text-align: left; }
 }
 @media (max-width: 760px) {
-  .fd.fd--menu .fdh-steps li { display: flex !important; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .fd.fd--menu .fdh-steps li > i { font-size: 22px; line-height: 1; }
-  .fd.fd--menu .fdh-steps li > b { padding: 0; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps li { display: flex !important; flex-direction: column; align-items: flex-start; gap: 4px; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps li > i { font-size: 22px; line-height: 1; }
+  :where(html.is-app) .fd.fd--menu .fdh-steps li > b { padding: 0; }
 }
-@media (max-width: 760px) { .fd.fd--menu .fdh-steps { align-items: start; } }
+@media (max-width: 760px) { :where(html.is-app) .fd.fd--menu .fdh-steps { align-items: start; } }
 /* a short phone (375x667): the drive card's rows a little closer, so the menu ends above the tab bar (it ran ~60px
    under it and the page scrolled; polish 12-02) */
 @media (max-width: 760px) and (max-height: 720px) {
