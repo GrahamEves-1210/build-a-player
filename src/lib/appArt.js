@@ -11,14 +11,16 @@
 import INDEX from '../data/jersey-index.json'
 import { jerseySvg, svgUri, kitOf, setJersey3d, simpleJerseys } from './jerseyArt'
 import { teamBadgeSvg, confTagSvg, badgeLetters } from './teamBadge.js'
+import { hasFlag } from './flagArt.js'
 import { numberFor } from './jerseyNumber'
 import { CLEAN } from './platform'
 import { trophySvg } from './trophyArt'
 
 const cache = new Map()
 const HEADSHOT = /\/headshots\/(.+?)\.(?:webp|png|jpe?g)(?:[?#&].*)?$/i
-// (national flags in /logos/nations are flags, not marks: they stay)
-const LOGO = /\/logos\/(?:(nba|cfb|cbb|mlb|soccer)\/)?(?:dark\/|light\/|sm\/)?(conf-)?([A-Za-z0-9&_-]{2,8})\.(?:png|webp|svg)(?:[?#].*)?$/i
+// (national flags in /logos/nations: the nation's badge, its stylized flag in the badges' frame, owner 12-02 "for world
+// cup country logos just make it their stylized country flag"; every FIFA code has one, lib/flagArt.js)
+const LOGO = /\/logos\/(?:(nba|cfb|cbb|mlb|soccer|nations)\/)?(?:dark\/|light\/|sm\/)?(conf-)?([A-Za-z0-9&_-]{2,8})\.(?:png|webp|svg)(?:[?#].*)?$/i
 // which tables a logo folder's abbreviation is looked up in, first match wins
 const LOGO_LEAGUES = { '': ['nfl'], nba: ['nba'], cfb: ['cfb', 'cbb'], cbb: ['cbb', 'cfb'], mlb: ['mlb'], soccer: ['soc', 'nat'], nations: ['nat', 'soc'] }
 
@@ -163,7 +165,7 @@ function rasterJersey(img, out) {
 const decals = new Map()
 export function gearDecal(src) {
   const m = LOGO.exec(String(src ?? ''))
-  if (!m || m[2] || !/^[A-Z0-9&]{2,6}$/i.test(m[3])) return null
+  if (!m || m[2] || m[1]?.toLowerCase() === 'nations' || !/^[A-Z0-9&]{2,6}$/i.test(m[3])) return null
   const key = (m[1] ?? '') + '/' + m[3].toUpperCase()
   if (decals.has(key)) return decals.get(key)
   let out = null
@@ -177,7 +179,11 @@ export function gearDecal(src) {
 }
 
 export function teamArt(folder, team) {
+  // (a nation's flag: always the nation, never a club that shares its code, ANG Angola not Angers)
+  if (folder === 'nations') return svgUri(teamMark({ league: 'nat', team, colors: colorsOf('nat', team) }))
   for (const lg of LOGO_LEAGUES[folder ?? ''] ?? ['nfl']) { const c = colorsOf(lg, team); if (c) return svgUri(teamMark({ league: lg, team, colors: c })) }
+  // (a soccer code no club or pool nation has: a nation's flag if it's one, Bulgaria's, not a football badge)
+  if (folder === 'soccer' && hasFlag(team)) return svgUri(teamMark({ league: 'nat', team }))
   return svgUri(teamMark({ team }))
 }
 
