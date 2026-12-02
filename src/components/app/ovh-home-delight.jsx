@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'motion/react'
 import { useProgress, claimFreeCoins, msToReset, walletOpen, adsLeft, claimAdCoins, AD_COINS, AD_MAX, COINS, dayKey } from '../../lib/progress'
 import { TIER_XP, TIERS } from '../../lib/pass'
 import { showRewarded, rewardedOn, rewardedReady } from '../../lib/rewardedAd'
 import { sfx, haptic, claimFx } from '../../lib/juice'
-import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
-import { IconGift, IconCrown, IconClose, IconPlay, IconCoin } from './icons'
+import OvhSheet from './ovh/Sheet'
+import { IconGift, IconCrown, IconPlay, IconCoin } from './icons'
 
 // Home's reward loops (app overhaul, owner 12-02): the bonus ball that crosses Home now and then (tap it: a short
 // video for coins), the Daily drop claimed right from Home, the Builder Pass ring, a NEW tag that goes once a mode
@@ -39,35 +37,9 @@ export function markSeen(id) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify([...s])) } catch {}
 }
 
-// ── Home's bottom sheet: drags down to close, the page dims behind it ────────
+// ── Home's bottom sheet: the app's one sheet (ovh/Sheet.jsx) ────────────────
 export function HomeSheet({ open, onClose, eyebrow, title, children, className = '' }) {
-  return createPortal(
-    <AnimatePresence>{open && <SheetBody key="s" onClose={onClose} eyebrow={eyebrow} title={title} className={className}>{children}</SheetBody>}</AnimatePresence>,
-    document.body,
-  )
-}
-function SheetBody({ onClose, eyebrow, title, children, className }) {
-  const { startDrag, dragProps } = useSheetDrag('bottom', onClose)
-  useEffect(() => {
-    const k = e => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [onClose])
-  return (
-    <motion.div className="ag-menu-overlay ovh-sheet-overlay" {...overlayMotion} onClick={e => e.target === e.currentTarget && onClose()}>
-      <motion.div className={`ag-menu ovh-sheet ${className}`} role="dialog" aria-label={title} {...sheetMotion('bottom')} {...dragProps}>
-        <div className="ag-menu-grab" onPointerDown={startDrag} aria-hidden="true" />
-        <div className="ag-menu-head bap-titlebar" onPointerDown={startDrag}>
-          <div className="bap-titlebar-txt">
-            {eyebrow && <span className="bap-eyebrow">{eyebrow}</span>}
-            <h2 className="bap-title ag-menu-title">{title}</h2>
-          </div>
-          <button className="bap-iconbtn" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>
-        </div>
-        <div className="ovh-sheet-body">{children}</div>
-      </motion.div>
-    </motion.div>
-  )
+  return <OvhSheet open={open} onClose={onClose} eyebrow={eyebrow} title={title} className={className}>{children}</OvhSheet>
 }
 
 // ── Side buttons on the stage (a game hub's corner icons) ─────────────────────

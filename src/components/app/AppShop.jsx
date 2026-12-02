@@ -584,7 +584,7 @@ export default function AppShop({ onClose, tab: initialTab = 'featured' }) {
           <div className="hub-bar-end">
             <button className="s2-locker hub-press" onClick={() => { sfx('tap'); nav('locker') }} aria-label={`Locker, ${ownedCount} owned`}>LOCKER<b>{ownedCount}</b></button>
             <CoinPill onClick={() => { if (sells) { setTab('coins'); sfx('tap'); top() } else setTab('featured') }} />
-            <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
+            <button className="ag-round-btn ovh-root-x" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
           </div>
         </div>
         <nav className="hub-tabs s3-tabs" role="tablist" aria-label="Shop sections">

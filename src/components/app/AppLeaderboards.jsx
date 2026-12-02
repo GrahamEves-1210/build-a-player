@@ -352,7 +352,7 @@ export default function AppLeaderboards({ sport, adsDisabled = false }) {
                 <button className={friendsOn ? 'is-on' : ''} aria-pressed={friendsOn} onClick={() => { setFriendsPick(true); sfx('tap') }}>FRIENDS</button>
               </div>
             )}
-            <button className="ag-round-btn" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
+            <button className="ag-round-btn ovh-root-x" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
           </div>
         </div>
         <nav className="hub-tabs hub-tabs--fill" role="tablist" aria-label="Ranks">

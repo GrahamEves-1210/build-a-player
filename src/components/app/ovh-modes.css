@@ -3,31 +3,7 @@
    screen: the title bar and the tabs fixed on top, ONE inner scroll for the tab's content (.ovh-scroll), the primary
    action held in the bar at the bottom (.ovh-foot, above the dock). Wider screens keep their pages as they were. */
 
-/* the bottom sheet (ovh-modes/ModeSheet.jsx) */
-.ovh-sheet-overlay {
-  position: fixed; inset: 0; z-index: 1250; display: flex; align-items: flex-end; justify-content: center;
-  padding: 0 0 var(--web-rail, 0px); background: rgba(2, 4, 3, .66);
-}
-.ovh-sheet {
-  position: relative; width: 100%; max-width: 560px; max-height: calc(88dvh - var(--web-rail, 0px)); box-sizing: border-box;
-  display: flex; flex-direction: column; padding: 0 var(--bap-gut, 14px) calc(max(12px, var(--safe-bottom, 0px)) + 6px);
-  border-radius: 14px 14px 0 0; color: var(--bap-text-1, #fff); background: var(--bap-s1, #111816);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 -18px 40px -10px rgba(0, 0, 0, .8);
-}
-.ovh-sheet-grab { flex: 0 0 auto; height: 22px; margin: 0 calc(-1 * var(--bap-gut, 14px)); cursor: grab; touch-action: none; }
-.ovh-sheet-grab::after { content: ''; display: block; width: 40px; height: 4px; margin: 9px auto 0; border-radius: 2px; background: rgba(255, 255, 255, .28); }
-.ovh-sheet-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-bottom: 10px; touch-action: none; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
-.ovh-sheet-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ovh-sheet-eyebrow { font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 2.4px; color: var(--bap-accent-ink, #62E29F); line-height: 1; }
-.ovh-sheet-title { margin: 0; font-family: var(--bap-display, Anton); font-weight: 400; font-size: 24px; line-height: 1.02; letter-spacing: .5px; text-transform: uppercase; }
-.ovh-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 0 4px; display: flex; flex-direction: column; gap: 12px; }
-.ovh-sheet-foot { flex: 0 0 auto; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-@media (min-width: 900px) and (hover: hover) {
-  .ovh-sheet-overlay { align-items: center; padding: 20px 20px calc(var(--web-rail, 0px) + 20px); }
-  .ovh-sheet { max-width: 520px; border-radius: 14px; padding-bottom: 16px; }
-  .ovh-sheet-grab { height: 12px; }
-  .ovh-sheet-grab::after { display: none; }
-}
+/* (the bottom sheet: ModeSheet.jsx renders the app's one sheet, ovh/Sheet.jsx, styled in ovh-kit.css) */
 
 /* the one-screen hub (phone) */
 @media (max-width: 760px) {

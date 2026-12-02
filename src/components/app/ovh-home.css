@@ -78,7 +78,8 @@
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--career { width: 196px; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head { bottom: auto; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head b { flex-direction: row; align-items: center; }
-  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head small { max-width: 100%; }
+  /* (its line wraps to a second row beside the banners: one row cut "DRAFT DAY TO THE …", polish 12-02) */
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head small { max-width: 100%; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.15; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--salary .ag-mc-shot { top: 52px; left: 12px; right: -18px; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-shot { top: 52px; }
   /* each card's art in the room under the name */
@@ -165,11 +166,7 @@
   .ovh-hub-more { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
 }
 
-/* ── Home's sheets (any width) ── */
-.ovh-sheet { display: flex; flex-direction: column; max-height: calc(100dvh - var(--safe-top, 0px) - 40px); overflow: hidden; }
-.ovh-sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * var(--bap-gut, 14px)); padding: 0 var(--bap-gut, 14px) 4px; }
-html.app-look .ovh-sheet { max-height: calc(100dvh - var(--web-rail, 0px) - var(--safe-top, 0px) - 40px); }
-@media (min-width: 1024px) { html.app-look .ovh-sheet { max-width: 640px; margin: 0 auto; } }
+/* ── Home's sheets: the app's one sheet (ovh/Sheet.jsx, ovh-kit.css) ── */
 /* all modes: Home's own grid, as it was under the hub */
 .ovh-modes .ag-ways { margin: 0; padding: 0 !important; }
 .ovh-modes .ag-ways-label { display: none; }

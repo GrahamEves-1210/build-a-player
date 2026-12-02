@@ -72,29 +72,39 @@ html:not(.ovh-dock-on) { --ovh-room-bottom: var(--safe-bottom, 0px); }
 .ovh-frame-foot { flex: none; display: flex; gap: 10px; padding: 10px 16px 12px; background: rgba(9, 12, 11, .96); border-top: 1px solid var(--ovh-hair); }
 .ovh-frame-foot > .ovh-primary { flex: 1; }
 
-/* ── Sheet ───────────────────────────────────────────────────────────────────────────────────────────────────── */
-.ovh-sheet-wrap { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; }
-.ovh-sheet-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .58); }
+/* ── Sheet ─────────────────────────────────────────────────────────────────────────────────────────────────────
+   The app's one sheet (ovh/Sheet.jsx): Home's, the dock's (HubSheet), the modes' (ModeSheet) and the build's OPTIONS. */
+.ovh-sheet-wrap { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; padding-bottom: var(--web-rail, 0px); }
+.ovh-sheet-dim { position: absolute; inset: 0; background: rgba(2, 4, 3, .62); }
 .ovh-sheet {
-  position: relative; width: 100%; max-width: 560px; max-height: 88dvh; display: flex; flex-direction: column;
+  position: relative; box-sizing: border-box; width: 100%; max-width: 560px;
+  max-height: calc(100dvh - var(--web-rail, 0px) - var(--safe-top, 0px) - 40px); display: flex; flex-direction: column; overflow: hidden;
   background: #101613; border: 1px solid var(--ovh-hair); border-bottom: 0; border-radius: 20px 20px 0 0;
-  padding-bottom: max(var(--safe-bottom, 0px), 10px); color: #fff; touch-action: pan-y;
+  padding: 0 0 max(var(--safe-bottom, 0px), 12px); color: #fff; touch-action: pan-y;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, .5);
 }
 .ovh-sheet.is-tall { height: 72dvh; }
 .ovh-sheet.is-full { height: 92dvh; }
 .ovh-sheet-grab { flex: none; display: grid; place-items: center; height: 22px; cursor: grab; touch-action: none; }
 .ovh-sheet-grab i { width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
-.ovh-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 10px 18px; touch-action: none; }
+.ovh-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 12px 16px; border-bottom: 1px solid var(--ovh-hair); touch-action: none; }
 .ovh-sheet-title { display: flex; flex-direction: column; min-width: 0; line-height: 1; }
-.ovh-sheet-title small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; color: var(--ovh-green); margin-bottom: 4px; }
-.ovh-sheet-title b { font-family: var(--ag-font); font-weight: 400; font-size: 28px; letter-spacing: 1.3px; }
-.ovh-sheet-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; border: 0; background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; }
+.ovh-sheet-title small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.8px; color: var(--ovh-green); margin-bottom: 5px; }
+.ovh-sheet-title b { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1.02; letter-spacing: .5px; text-transform: uppercase; }
+.ovh-sheet-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; border: 0; background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
 .ovh-sheet-x:active { transform: scale(.92); }
-.ovh-sheet-body { flex: 1 1 auto; padding: 0 16px 8px; }
+.ovh-sheet-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 8px; }
+.ovh-sheet-body > * { flex: none; }
 .ovh-sheet-foot { flex: none; display: flex; gap: 10px; padding: 10px 16px 4px; border-top: 1px solid var(--ovh-hair); }
 .ovh-sheet-foot > .ovh-primary { flex: 1; }
 html.ovh-sheet-open, html.ovh-sheet-open body { overscroll-behavior: none; }
+/* a computer: a card in the middle (no grabber) */
+@media (min-width: 900px) and (hover: hover) {
+  .ovh-sheet-wrap { align-items: center; padding: 20px 20px calc(var(--web-rail, 0px) + 20px); }
+  .ovh-sheet { border-radius: 16px; border-bottom: 1px solid var(--ovh-hair); padding-bottom: 12px; }
+  .ovh-sheet-grab { height: 14px; }
+  .ovh-sheet-grab i { display: none; }
+}
 
 /* ── Segmented ───────────────────────────────────────────────────────────────────────────────────────────────── */
 .ovh-seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px;

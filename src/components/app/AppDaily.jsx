@@ -314,7 +314,7 @@ export default function AppDaily({ sport, onClose }) {
           <h1 className="hub-title">Daily</h1>
           <div className="hub-bar-end">
             <span className="dv2-reset"><small>RESETS IN</small><b>{reset}</b></span>
-            <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
+            <button className="ag-round-btn ovh-root-x" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
           </div>
         </div>
         <nav className="hub-tabs hub-tabs--fill" role="tablist" aria-label="Daily">

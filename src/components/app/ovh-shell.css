@@ -61,13 +61,14 @@ html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rg
 }
 .ovh-tab-tag.is-streak { background: #62E29F; color: #06140c; }
 
-/* HOME: raised in the middle. A dark puck with a green home until it's the page, then the button green. */
+/* HOME: raised in the middle. A dark puck, grey like the other tabs (a green outline read as lit on Ranks: polish
+   12-02), until it's the page: then the button green. */
 .ovh-tab--home { color: rgba(226, 236, 231, .8); }
 .ovh-tab--home .ovh-tab-icon {
   width: 54px; height: 44px; margin-top: -14px; border-radius: 15px;
-  color: #62E29F;
+  color: rgba(226, 236, 231, .72);
   background: #18211d;
-  border: 1.5px solid rgba(98, 226, 159, .42);
+  border: 1.5px solid rgba(255, 255, 255, .12);
   box-shadow: 0 0 0 4px rgb(9, 12, 11), 0 8px 16px rgba(0, 0, 0, .45);
 }
 .ovh-tab--home.is-on .ovh-tab-icon { color: #06140c; background: linear-gradient(180deg, #86ECBA, #2FCB7E); border-color: transparent; }
@@ -85,3 +86,20 @@ html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rg
 }
 /* the old dock's floor strip has nothing to fill under a flush bar */
 html.ovh-shell .ag-dock-floor { display: none !important; }
+
+/* the navbar's back key (Navbar.jsx): the app on a phone; the position pill moves over for it (polish 12-02) */
+.nav-back { display: none; }
+@media (max-width: 768px) {
+  html.is-app .navbar .nav-back {
+    position: absolute; left: 2px; top: var(--safe-top, 0px); z-index: 3; display: grid; place-items: center;
+    width: 44px; height: calc(100% - var(--safe-top, 0px)); padding: 0; border: 0; background: none; color: #fff;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, opacity .12s ease;
+  }
+  html.is-app .navbar .nav-back:active { transform: scale(.88); opacity: .7; }
+  html.is-app .navbar:has(.nav-back) .nav-pos-dropdown { left: 44px !important; }
+  html.is-app .navbar:has(.nav-back) > .tab-pill-salary { margin-left: 34px; }
+}
+
+/* the tab roots (Shop, Daily, Ranks, Profile) in the app: the tab bar is the way around, so no close key on them
+   (a tab is never "closed"; polish 12-02). The website keeps its X. */
+html.is-app .ovh-root-x { display: none !important; }

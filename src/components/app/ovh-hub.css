@@ -47,14 +47,7 @@
 .hub-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: var(--bap-fill-hi); cursor: pointer; transition: width .2s, background .2s; }
 .hub-dots button.is-on { width: 20px; background: var(--bap-accent); }
 
-/* ── the sheet (HubSheet.jsx), on the item sheet's base (app-shop.css .sh-sheet) ── */
-.hs { display: flex; flex-direction: column; max-height: 86dvh; padding-bottom: calc(var(--safe-bottom) + 16px); }
-.hs-head { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; touch-action: none; }
-.hs-head > span { display: grid; gap: 3px; min-width: 0; flex: 1; }
-.hs-head small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
-.hs-head b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: var(--bap-track-d); text-transform: uppercase; color: var(--bap-text-1); }
-.hs-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--bap-rule); border-radius: 50%; background: var(--bap-fill); color: var(--bap-text-1); cursor: pointer; }
-.hs-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; }
+/* ── the sheet (HubSheet.jsx): the app's one sheet (ovh/Sheet.jsx, ovh-kit.css); its text ── */
 .hs-line { margin: 0; font-size: 14px; line-height: 1.45; color: var(--bap-text-2); }
 .hs-fine { margin: 0; font-size: 13px; line-height: 1.45; color: var(--bap-text-3); }
 

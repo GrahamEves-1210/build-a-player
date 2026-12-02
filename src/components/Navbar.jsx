@@ -13,6 +13,7 @@ import { LB_LIVE } from '../lib/lbLive'
 import { OL_LIVE } from '../lib/olLive'
 import { K_LIVE } from '../lib/kLive'
 import Wordmark from './Wordmark'
+import { guardLeave } from '../lib/liveLock'
 
 const STEPS_DESKTOP = (isRB, isWR, isTE, isDB, isOL, isDL, isLB, isK) => [
   { n: '1', title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
@@ -271,6 +272,13 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
 
   return (
     <header className={`navbar${gameMode === 'all-time' ? ' alltime-mode' : ''}`}>
+      {/* the app on a phone: a back key to Home on the pushed game screens (the HOME tab does the same; polish 12-02) */}
+      {IS_APP && !versusState && (
+        <button type="button" className="nav-back" aria-label="Back to Home"
+          onClick={() => guardLeave(() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'home' })))}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
+        </button>
+      )}
       {versusState ? (
         <div className="logo nav-h2h-logo" onClick={onHome} style={onHome ? { cursor: 'pointer' } : undefined}>
           {(IS_APP || APP_LOOK) ? 'BLACKTOP 1V1' : <>HEAD<span className="h2h-to bvr-h2h-to">-TO-</span>HEAD</>}

@@ -43,7 +43,7 @@
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-id { padding-left: 4px !important; gap: 2px !important; flex: 1 1 auto; min-width: 0; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-eyebrow { font-size: 13px !important; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-title { font-size: 24px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stats { gap: 14px !important; margin-top: 2px !important; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stats { gap: 12px !important; margin-top: 2px !important; flex-wrap: nowrap !important; white-space: nowrap; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat b { font-size: 20px !important; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat small { font-size: 13px !important; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-actions { gap: 8px !important; margin: 0 !important; }
@@ -72,3 +72,13 @@
 .ovh-bf-note { margin: 16px 0 4px; font-family: var(--ag-body); font-size: 13px; line-height: 1.45; color: rgba(226, 236, 231, .55); text-align: center; }
 .ovh-bf-sheet .ag-sandbox-hint { position: static; display: block; margin: 0 0 8px; font-size: 13px; color: rgba(226, 236, 231, .62); text-align: left; }
 .ovh-bf-sheet .ag-sandbox { display: flex; flex-direction: column; }
+
+
+/* a short phone: the trait call-outs shrink with the room the player has (at 375x667 a filled ARM card ran into
+   LEGS under it). `scale` stacks on the cards' own transforms (polish 12-02) */
+@media (max-width: 768px) {
+  html.is-app.ovh-shell .game-layout.ag-drop > .field-center { container: ovh-field / size; }
+  @container ovh-field (max-height: 420px) { .sil-wrap:not(.sil-wrap--app-bkt) .cz-card { scale: .88; } }
+  @container ovh-field (max-height: 370px) { .sil-wrap:not(.sil-wrap--app-bkt) .cz-card { scale: .8; } }
+  @container ovh-field (max-height: 330px) { .sil-wrap:not(.sil-wrap--app-bkt) .cz-card { scale: .72; } }
+}
