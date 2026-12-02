@@ -24,6 +24,7 @@
 
 import { AuctionQueue, AuctionRoom, validSportPos } from './auction.js'
 import { CompeteQueue, CompeteRoom, validCompete } from './compete.js'
+import { handleChallenge } from './challenge.js'
 import { competeQueue } from '../../src/lib/competeCore.js'
 import { Games } from './games.js'
 import { postLeaderboards } from './leaderboards.js'
@@ -114,6 +115,8 @@ export default {
     if (sub) return handleSubmit(req, env, sub[1])
     // forgot password: the reset link goes to the account's contact email (reset.js)
     if (url.pathname === '/api/reset-request') return handleReset(req, env)
+    // friend challenges: a build in, scored here, the result and the ratings when both are in (challenge.js)
+    if (url.pathname === '/api/challenge') return handleChallenge(req, env)
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Build-A-Player live server', { status: 426 })
     if (!originOk(req.headers.get('Origin'))) return new Response('forbidden', { status: 403 })
     if (url.pathname === '/lobby') return env.LOBBY.get(env.LOBBY.idFromName('blacktop')).fetch(req)

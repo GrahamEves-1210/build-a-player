@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import SpinScreen from './components/SpinScreen'
 import Silhouette from './components/Silhouette'
 import ReportCard from './components/ReportCard'
+import ChallengeEnd from './components/app/ChallengeEnd'
 import TeamPickerModal from './components/TeamPickerModal'
 import AuthModal from './components/AuthModal'
 import SplashScreen, { POS_OPTIONS } from './components/SplashScreen'
@@ -600,6 +601,11 @@ export default function App() {
 
 
 
+  // ── FRIEND CHALLENGE (lib/challenge.js): the build page on the challenge's seeded spins, the build to the server ──
+  const challengeRef = useRef(null)
+  const [challengeOn, setChallengeOn] = useState(null)    // the challenge being built (its row)
+  const [challengeEnd, setChallengeEnd] = useState(null)  // { row, err } after SUBMIT BUILD
+  const nextSeedSpinRef = useRef(null)
   const activeDragRef = useRef(activeDrag)
   useLayoutEffect(() => { activeDragRef.current = activeDrag }, [activeDrag])
 
@@ -619,6 +625,7 @@ export default function App() {
 
   const handleStart = useCallback((mode, pos = 'qb') => {
     leaveLive()
+    challengeRef.current = null; setChallengeOn(null)   // (a friend challenge's build ends with any other start)
     // Salary Cap (QB): its own page picks the build from the day's grid
     if (mode === 'salarycap') {
       setPosition('qb'); setGameMode('salarycap'); setBuild({}); setSimResult(null); setDailyRun(null)
@@ -1475,12 +1482,43 @@ export default function App() {
   const dailyPlan = dailyRun && dailyLocked && gameIsPlay
     ? { seed: dailyRun.seed, getStart: () => dailyState().spins, onSpin: setDailySpins }
     : null
+  // a friend challenge: Compete's deal (the seed's spins, respins his own: competeCore legalSlots checks both)
+  const challengePlan = useMemo(() => (challengeOn && page === 'game' ? { seed: challengeOn.seed, getStart: () => nextSeedSpinRef.current?.() ?? 0, onSpin: () => {}, separateRespins: true, respinSeed: `${challengeOn.seed}:${user?.id ?? 'guest'}` } : null), [challengeOn, page, user?.id])
   // a seeded build picks up after the last spin it placed (a reload never deals spin 0 again)
   const seedBuildRef = useRef(null); seedBuildRef.current = build
   const nextSeedSpin = useCallback(() => 1 + Math.max(-1, ...Object.values(seedBuildRef.current || {}).filter(Boolean).map(c => (Number.isInteger(c.spin?.i) ? c.spin.i : -1))), [])
+  nextSeedSpinRef.current = nextSeedSpin
+  const submitChallengeBuild = useCallback(async () => {
+    const row = challengeRef.current
+    if (!row) return
+    try {
+      const { submitChallenge, settleChallenge } = await import('./lib/challenge')
+      const saved = await submitChallenge(row.id, build)
+      setChallengeEnd({ row: saved })
+      if (saved?.status === 'done') settleChallenge(saved, user?.id)
+    } catch (e) { setChallengeEnd({ row: e?.row ?? row, err: e?.message || 'Couldn’t send the build' }) }
+  }, [build, user?.id])
+  // signed in: a friend's challenge waiting on him says so (once a session), and a finished one pays (lib/challenge.js)
+  useEffect(() => {
+    if (!user?.id) return
+    let off = false
+    import('./lib/challenge').then(m => m.loadChallenges(user.id).then(list => {
+      if (off) return
+      list.forEach(r => m.settleChallenge(r, user.id))
+      const mine = list.filter(r => r.status === 'pending' && r.to_id === user.id)
+      if (mine.length) import('./lib/progress').then(p => p.toastNow({ kind: 'mission', title: mine.length > 1 ? `${mine.length} CHALLENGES` : 'FRIEND CHALLENGE', sub: `${mine[0].from_username || 'A friend'} challenged ${getUsername(user) || 'you'} · Profile, Friends`, ms: 4200 }))
+    })).catch(() => {})
+    return () => { off = true }
+  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Profile → Friends → BUILD: the challenge's position, on its spins
+  useEffect(() => {
+    const go = e => { const r = e.detail; if (!r?.seed || !r.pos) return; handleStart('classic', r.pos); challengeRef.current = r; setChallengeOn(r); setChallengeEnd(null) }
+    window.addEventListener('bap:challenge-build', go)
+    return () => window.removeEventListener('bap:challenge-build', go)
+  }, [handleStart])
   // Sandbox is only for the plain Current and All-Time modes
   // (Career and Squad Builder builds too, once that mode's Sandbox is unlocked: the switch asks)
-  const sandboxOk = (gameMode === 'classic' || gameMode === 'all-time') && !dailyRun && page !== 'versus-game' && page !== 'drive-build'   // (a Franchise build too, once its Sandbox is unlocked: sandbox-franchise)
+  const sandboxOk = (gameMode === 'classic' || gameMode === 'all-time') && !dailyRun && !challengeOn && page !== 'versus-game' && page !== 'drive-build'   // (a Franchise build too, once its Sandbox is unlocked: sandbox-franchise)
   setSandboxGate(sandboxItemFor(page))
   // Starters Only needs Sandbox on, on a plain build: so it also means the save guard is blocking this build
   const startersOk = sandboxOk && page !== 'career-build' && page !== 'squad-build' && page !== 'franchise-build' && page !== 'drive-build'
@@ -1579,7 +1617,7 @@ export default function App() {
           gameKey={gameKey}
           onReset={dailyLocked || page === 'versus-game' ? undefined : handleReset}
           adsDisabled={adsDisabled}
-          seedPlan={dailyPlan}
+          seedPlan={dailyPlan ?? challengePlan}
           startersOnly={startersOn}
           key="spin"
           cardMeta={(IS_APP || APP_LOOK) && gameIsPlay ? { sport: 'nfl', pos: position, mode: gameMode } : null}
@@ -1625,8 +1663,8 @@ export default function App() {
         <div className="right-panel-wrap">
           <ReportCard
             build={build}
-            onSimulate={page === 'versus-game' ? handleFaceoff : page === 'squad-build' ? squadNext : page === 'franchise-build' ? franchiseBuilt : page === 'drive-build' ? driveBuilt : page === 'career-build' ? enterDraft : handleSimulate}
-            simLabel={page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (careerNew.current.twoWay && position === 'wr' ? 'NEXT: BUILD THE CORNER' : collegeStartFor(careerNew.current, careerNew.current.twoWay ? 'wr' : position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
+            onSimulate={page === 'versus-game' ? handleFaceoff : page === 'squad-build' ? squadNext : page === 'franchise-build' ? franchiseBuilt : page === 'drive-build' ? driveBuilt : page === 'career-build' ? enterDraft : challengeOn && page === 'game' ? submitChallengeBuild : handleSimulate}
+            simLabel={challengeOn && page === 'game' ? 'SUBMIT BUILD' : page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (careerNew.current.twoWay && position === 'wr' ? 'NEXT: BUILD THE CORNER' : collegeStartFor(careerNew.current, careerNew.current.twoWay ? 'wr' : position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
             onReset={dailyLocked || page === 'versus-game' ? undefined : handleReset}
             types={activeTypes}
             hasResult={page === 'versus-game' ? false : !!simResult}
@@ -1647,7 +1685,10 @@ export default function App() {
           />
         </div>
 
+        {/* a friend challenge's build is in: the result, or waiting on his */}
+        {challengeEnd && <ChallengeEnd end={challengeEnd} uid={user?.id} me={getUsername(user) || 'Guest'} onFriends={() => { setChallengeEnd(null); challengeRef.current = null; setChallengeOn(null); setGameMode(null); setBuild({}); setPage('profile'); window.scrollTo(0, 0) }} />}
         {/* Versus opponent status overlay */}
+
         {page === 'versus-game' && versusRoom && (() => {
           const oppFilled = activeTypes.filter(t => oppBuild[t]).length
           const myFilled  = activeTypes.filter(t => build[t]).length

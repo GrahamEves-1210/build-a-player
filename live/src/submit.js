@@ -18,16 +18,16 @@ import { soccerModeOf } from '../../src/lib/soccerAwards.js'
 import { baseballModeOf } from '../../src/lib/baseballAwards.js'
 
 const ORIGINS = [/^https:\/\/(www\.)?build-a-player\.com$/, /^https:\/\/([a-z0-9-]+\.)?build-a-player\.pages\.dev$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/, /^https?:\/\/127\.0\.0\.1(:\d+)?$/]
-const corsFor = req => {
+export const corsFor = req => {
   const o = req.headers.get('Origin') || ''
   return ORIGINS.some(re => re.test(o))
     ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Vary': 'Origin' }
     : {}
 }
-const json = (body, status, cors) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...cors } })
+export const json = (body, status, cors) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...cors } })
 
 // the player, from their own session token
-async function sessionUser(req, env) {
+export async function sessionUser(req, env) {
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
   if (!token) return null
   const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } })
