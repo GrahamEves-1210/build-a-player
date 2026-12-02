@@ -29,9 +29,10 @@ const DEC_2 = {
       ],
     },
     {
-      name: 'Friends',
+      name: 'Friends and Profile',
       items: [
         'Challenge a friend: both builds use the same spins and the higher overall wins',
+        'Change your username in Profile, once every 30 days',
       ],
     },
     {
