@@ -27,7 +27,7 @@ export function dropRatings(build, types, physical, pos = null) {
 
 // cls: the class he leaves as (a junior or a senior); age: how old he is on draft day (a senior is a year older);
 // history: the college seasons before this one (the career's line counts them)
-export default function CFBDraft({ build, types, pos, result, user, userName, playerName = null, sandbox, cls = null, age = null, history = [], onCancel, onDone }) {
+export default function CFBDraft({ build, types, twoWay = false, pos, result, user, userName, playerName = null, sandbox, cls = null, age = null, history = [], onCancel, onDone }) {
   const [M, setM] = useState(null)        // lib/career.js, loaded when this opens
   const [slots, setSlots] = useState(null)
   const [slot, setSlot] = useState(null)
@@ -49,7 +49,7 @@ export default function CFBDraft({ build, types, pos, result, user, userName, pl
   }, [uid])
   const physical = M?.SPORT?.nfl?.physical?.[pos] ?? []
   const after = M ? dropRatings(build, types, physical, pos) : null
-  const attr = M?.SPORT?.nfl?.attr?.[pos] ?? null
+  const attr = twoWay ? M?.attrOf?.({ twoWay: true }) ?? null : M?.SPORT?.nfl?.attr?.[pos] ?? null
   const label = t => attr?.[t]?.label ?? build[t]?.label ?? t
   const full = slots && slots.every(Boolean)
   const c = result.cfb ?? {}
@@ -62,7 +62,7 @@ export default function CFBDraft({ build, types, pos, result, user, userName, pl
     setBusy(true)
     if (slots[slot]) M.clearCareer('nfl', uid, slot)
     const career = {
-      ...M.newCareer({ sport: 'nfl', uid, pos, build: after, name: playerName || userName, slot, owner: userName, college: { school: result.team?.short, schoolName: school, line, ...(proj ? { proj } : {}) } }),
+      ...M.newCareer({ sport: 'nfl', uid, pos, build: after, twoWay, name: playerName || userName, slot, owner: userName, college: { school: result.team?.short, schoolName: school, line, ...(proj ? { proj } : {}) } }),
       sandbox: !!sandbox,
       ...(age ? { age } : {}),
     }

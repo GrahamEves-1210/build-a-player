@@ -80,6 +80,37 @@
 .fr-pill--go { cursor: pointer; border: 0; color: var(--ag-on, #07120a); background: var(--ag-grad, linear-gradient(135deg, #86ECBA, #2FCB7E)); --ag-ink: var(--ag-on, #07120a); }
 .fr-pill--go:disabled { opacity: .55; }
 
+/* Friend challenges (lib/challenge.js): the CHALLENGE button beside a friend, the position pick under him, the list */
+.fc-friend { display: flex; flex-direction: column; gap: 6px; }
+.fc-friend-row { display: flex; align-items: stretch; gap: 6px; }
+.fc-friend-row > .fr-row { flex: 1 1 auto; }
+.fc-go { height: auto; min-height: 30px; cursor: pointer; color: var(--ag-text, #EEF8F1); }
+.fc-go.is-on { color: var(--ag-muted, rgba(216,243,220,.55)); cursor: default; }
+.fc-go.is-open { border-color: var(--ag-a1, #86ECBA); color: var(--ag-a1, #86ECBA); }
+.fc-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--ag-line, rgba(149,213,178,.12)); background: rgba(255,255,255,.03); }
+.fc-pick-txt { flex: 1 1 100%; font-size: 13px; font-weight: 600; color: var(--ag-text-2, #95D5B2); }
+.fc-pick .fr-pill { min-width: 56px; justify-content: center; }
+.fr-row-name small.fc-line { font-size: 13px; }
+.fc-res { flex: 0 0 auto; font-family: var(--ag-font, sans-serif); font-size: 17px; letter-spacing: 1.6px; color: var(--ag-muted, rgba(216,243,220,.55)); }
+.fc-res.is-won { color: var(--ag-a1, #86ECBA); }
+.fc-row.is-won { border-color: color-mix(in srgb, var(--ag-a1, #86ECBA) 35%, transparent); }
+/* the build is in (ChallengeEnd.jsx) */
+.fc-end-wrap { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgba(3,8,6,.72); }
+.fc-end { width: min(420px, 100%); display: grid; gap: 12px; justify-items: center; text-align: center; padding: 20px 18px 18px; border-radius: 16px; border: 1px solid var(--ag-line-hi, rgba(149,213,178,.3)); background: var(--ag-bg-2, #0d1712); color: var(--ag-text, #EEF8F1); }
+.fc-end.is-won { border-color: var(--ag-a1, #86ECBA); }
+.fc-end-title { margin: 0; font-family: var(--ag-display, 'Anton', sans-serif); font-weight: 400; font-size: 34px; line-height: 1.05; letter-spacing: .5px; }
+.fc-end-txt { margin: 0; font-size: 14px; color: var(--ag-text-2, #95D5B2); }
+.fc-end-score { display: flex; align-items: center; gap: 14px; }
+.fc-end-score span { display: grid; justify-items: center; gap: 2px; }
+.fc-end-score b { font-family: var(--ag-display, 'Anton', sans-serif); font-weight: 400; font-size: 46px; line-height: 1; }
+.fc-end-score small { font-family: var(--ag-font, sans-serif); font-size: 13px; letter-spacing: 1.4px; color: var(--ag-muted, rgba(216,243,220,.55)); }
+.fc-end-score i { font-style: normal; font-size: 28px; color: var(--ag-muted, rgba(216,243,220,.55)); }
+.fc-end.is-won .fc-end-score span:first-child b { color: var(--ag-a1, #86ECBA); }
+.fc-end.is-lost .fc-end-score span:last-child b { color: var(--ag-a1, #86ECBA); }
+.fc-end-go { min-width: 180px; }
+
+
+
 .fr-icon-btn {
   flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 10px;
   border: 1px solid var(--ag-line-hi, rgba(149,213,178,.3)); background: rgba(255,255,255,.05);

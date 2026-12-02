@@ -129,3 +129,28 @@ export function deleteCloudCareer(sport, uid, slot = 0) {
       .then(({ error }) => { if (error) console.warn('[career cloud] delete failed:', error.code, error.message) }, () => {})
   } catch {}
 }
+
+// PAST CAREERS (lib/career.js logCareer / syncPastCareers): the account's finished careers, one row per sport in the
+// same table (key 'hist:nfl', the way btHistory.js keeps its row): { list: [...] }, the newest first. Silent like the rest.
+const histRow = sport => `hist:${sport}`
+export async function fetchCloudHistory(sport, uid) {
+  if (!supabase || !uid) return undefined
+  try {
+    const q = signedIn(uid).then(ok => (!ok ? undefined : supabase.from('careers').select('data').eq('user_id', uid).eq('sport', histRow(sport)).maybeSingle()
+      .then(({ data, error }) => (error ? undefined : Array.isArray(data?.data?.list) ? data.data.list : []))))
+    const timeout = new Promise(res => setTimeout(() => res(undefined), FETCH_TIMEOUT_MS))
+    return await Promise.race([q, timeout])
+  } catch { return undefined }
+}
+// (another device's careers are kept: the cloud's list and this one merged by when each ended; drop: lines replaced here)
+export async function pushCloudHistory(sport, uid, list, drop = []) {
+  if (!supabase || !uid || !(await signedIn(uid))) return
+  try {
+    const cloud = (await fetchCloudHistory(sport, uid)) ?? []
+    const byAt = new Map()
+    for (const x of [...list, ...cloud]) if (x?.at && !drop.includes(x.at) && (!byAt.has(x.at) || (x.archive && !byAt.get(x.at).archive))) byAt.set(x.at, x)
+    const all = [...byAt.values()].sort((a, b) => b.at - a.at).slice(0, 20)
+    const { error } = await supabase.from('careers').upsert({ user_id: uid, sport: histRow(sport), data: { list: all }, updated_at: new Date().toISOString() }, { onConflict: 'user_id,sport' })
+    if (error) console.warn('[career cloud] history save failed:', error.code, error.message)
+  } catch {}
+}

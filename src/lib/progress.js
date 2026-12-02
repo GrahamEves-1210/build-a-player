@@ -903,8 +903,8 @@ export { FORFEIT_RATING }
 function onCompete(e) {
   const { place, ovr, of = 5, humans = 1, forfeit = false, mode = 'pool' } = e.detail || {}
   if (!place) return
-  ev(mode === 'auction' ? 'auction_done' : 'compete_done', { place, forfeit, humans, sport: e.detail?.sport })
-  const what = mode === 'auction' ? 'auction' : 'pool'
+  ev(mode === 'auction' ? 'auction_done' : mode === 'challenge' ? 'challenge_done' : 'compete_done', { place, forfeit, humans, sport: e.detail?.sport })
+  const what = mode === 'auction' ? 'auction' : mode === 'challenge' ? 'challenge' : 'pool'
   const c = S.stats.compete = { ...BLANK_STATS.compete, ...(S.stats.compete || {}) }
   if (forfeit) {
     c.played++; c.placeSum += of; c.streak = 0
@@ -926,7 +926,7 @@ function onCompete(e) {
   S.bonusXp += xp; tally(xp, 1)
   earn(coins, null, true)
   bumpMissions('compete', { place })
-  toast({ kind: 'xp', title: rewardText(xp, coins) || (place === 1 ? `${what.toUpperCase()} WON` : `${ordinal(place).toUpperCase()} PLACE`), sub: `${place === 1 ? `Won the ${what}` : `${mode === 'auction' ? 'Trait Auction' : 'Compete'} · ${ordinal(place)} place`} · ${delta >= 0 ? '+' : ''}${delta} rating` })
+  toast({ kind: 'xp', title: rewardText(xp, coins) || (place === 1 ? `${what.toUpperCase()} WON` : `${ordinal(place).toUpperCase()} PLACE`), sub: `${mode === 'challenge' ? `${place === 1 ? 'Beat' : 'Lost to'} ${e.detail?.vs ?? 'a friend'}` : place === 1 ? `Won the ${what}` : `${mode === 'auction' ? 'Trait Auction' : 'Compete'} · ${ordinal(place)} place`} · ${delta >= 0 ? '+' : ''}${delta} rating` })
   emit(); syncRatingSoon()
 }
 

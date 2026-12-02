@@ -13,7 +13,7 @@ import { traitValue, pickMomentGame, pickPlayoffGame, GAMES, momentsOf, simRate 
 import { momentSituation, finalScore, momentFacts } from './situations'
 import { planMoment, playMoment } from './inGame.js'
 import { SIMPLE_GAMES } from './minigamesSimple'
-import { queueCloudSave, fetchCloudCareer, fetchCloudCareers, deleteCloudCareer } from './careerCloud'
+import { queueCloudSave, fetchCloudCareer, fetchCloudCareers, deleteCloudCareer, fetchCloudHistory, pushCloudHistory } from './careerCloud'
 import { createDirector } from './seasonDirector'
 import { nflSchedule, nbaSchedule } from './leagueSchedule'
 import { leagueSeasons, racesAt, seasonVote, comebackVote, reserveSeasons, sixthVote, caseKeys, RACE_AWARDS, hoopSeasons, hoopVotes, hoopDefOf, hoopAllNba } from './careerAwards'
@@ -69,6 +69,7 @@ import { RESUMES } from '../data/legacy-resumes'
 import { RECORDS, recordsFor, recSpot } from './seasonFacts'
 import { seasonRaw } from './careerStats'
 import { HOOP_SPOTS, hoopSpotsOf, leanSpot } from './hoopSpot'
+import { isTwoWay, TW_TYPES, TW_ATTR, TW_LABEL, dbBuildOf, wrBuildOf, twoWayShare, scaledPoints, defTotals, DEF_KEYS } from './twoWay'
 
 export const CAREER_V = 1
 const FIRST_SEASON = 2026
@@ -268,9 +269,11 @@ export const SPORT = {
     simTeam: (t, fit, m, c) => {
       const def = SPORT.nfl.side[c?.pos] === 'def'
       const star = clamp(((c?.ovr ?? 0) - 92) / 7, 0, 1) * ({ rb: 1, wr: 1.4, te: 1, db: 3, dl: 3, lb: 3, ol: 1 }[c?.pos] ?? 0)
+      // (two-way: his corner side lifts the defense too, at the share of its snaps he plays)
+      const tw = isTwoWay(c) ? clamp((dbOvrOf(c) - 92) / 7, 0, 1) * 3 * twoWayShare(c.durability).def : 0
       // (a lineman's sim also reads the quarterback and the line beside him: careerLine)
       // (career: the RB sim reads this offense, which already counts the quarterback, not its fixed RB_RATINGS)
-      return { ...t, career: true, off: clamp(fit.off + (def ? 0 : fit.adj + star) + (m.off ?? 0), 1, 10), def: clamp(fit.def + (def ? fit.adj + star : 0) + (m.def ?? 0), 1, 10), ...(c?.pos === 'ol' ? { olQB: fit.qb ?? 6, olLine: fit.line ?? 6 } : {}) }
+      return { ...t, career: true, off: clamp(fit.off + (def ? 0 : fit.adj + star) + (m.off ?? 0), 1, 10), def: clamp(fit.def + (def ? fit.adj + star : 0) + tw + (m.def ?? 0), 1, 10), ...(c?.pos === 'ol' ? { olQB: fit.qb ?? 6, olLine: fit.line ?? 6 } : {}) }
     },
     // the pieces of the offense around you, graded 0–11
     fit: (ro, pos, notMe, spot = null) => {
@@ -474,7 +477,8 @@ export const SPORT = {
     recordDeals: true,
     // (a career's range: S.moneyOf. An elite edge is paid past a top receiver, a tackle tops out about $32M)
     // (a lineman by his spot: a top left tackle about $28M a year in 2026, a guard $20M, a center $15M)
-    moneyOf: c => (c.pos === 'dl' && dlSpot(c) === 'dt' ? [2, 32] : c.pos === 'ol' ? ({ tackle: [2, 28], guard: [2, 20], center: [2, 15] })[olGroup(olSpot(c))] : SPORT.nfl.money[c.pos]),
+    // (two-way: paid as the better side and then some: a starter at receiver and a corner on top)
+    moneyOf: c => (isTwoWay(c) ? [4, 40] : c.pos === 'dl' && dlSpot(c) === 'dt' ? [2, 32] : c.pos === 'ol' ? ({ tackle: [2, 28], guard: [2, 20], center: [2, 15] })[olGroup(olSpot(c))] : SPORT.nfl.money[c.pos]),
     primeNote: pos => { const S = SPORT.nfl; return `Physical traits can be trained until ${S.trainUntil(pos) + 1} (the last year at double the cost), technique until ${LADDER.nfl[pos]?.techAt[1] ?? 32}, the reads for good. ${fadeNote('nfl', pos)} Big injuries and a fragile body can cost him a grade.` },
   },
   bucket: {
@@ -843,17 +847,56 @@ export async function loadSlots(sport, uid) {
   return Promise.all(Array.from({ length: CAREER_SLOTS }, (_, i) => syncCareerFromCloud(sport, uid, i, uid ? { cloud: cloud?.[i] } : null)))
 }
 export function pastCareers(sport) { try { const l = JSON.parse(localStorage.getItem(histKey(sport)) || '[]'); return Array.isArray(l) ? l : [] } catch { return [] } }
+// PAST CAREERS (owner 12-02): a finished career is kept whole enough to read again after its save is deleted: every
+// season (its line, its team, its honors), the career's totals, the legacy and the Hall. The list lives on the device
+// (histKey: the newest PAST_KEEP) and, signed in, on the account (careerCloud.js history row), merged by when each ended.
+export const PAST_KEEP = 20
+const SEASON_HEAVY = ['race', 'adv', 'bestGame', 'goals', 'milestones']
+export function archiveOf(c) {
+  const L = legacyOf(c), t = careerTotals(c)
+  return {
+    sport: c.sport, pos: c.pos, name: c.name, ...(c.twoWay ? { twoWay: true, def: defCareer(c) } : {}), ...(c.sport === 'bucket' ? { spot: hoopSpot(c) } : {}),
+    age: c.age, team: c.team, earnings: c.earnings ?? 0, hof: c.hof ?? null, college: c.college?.line ?? null,
+    legacy: { score: L.score, tier: L.tier, rank: L.rank, ranked: L.ranked, of: L.of },
+    totals: { ...t, stats: t.stats },
+    seasons: (c.seasons ?? []).map(s => Object.fromEntries(Object.entries(s).filter(([k]) => !SEASON_HEAVY.includes(k)))),
+  }
+}
+const keepPast = list => {
+  const byAt = new Map()
+  for (const x of list) if (x?.at && (!byAt.has(x.at) || (x.archive && !byAt.get(x.at).archive))) byAt.set(x.at, x)
+  return [...byAt.values()].sort((a, b) => b.at - a.at).slice(0, PAST_KEEP)
+}
+const writePast = (sport, list) => { try { localStorage.setItem(histKey(sport), JSON.stringify(list)) } catch {} }
 export function logCareer(c) {
   if (!c || c.logged) return c
   const L = legacyOf(c), t = careerTotals(c)
   const at = Date.now()
-  const entry = { at, pos: c.pos, name: c.name, seasons: c.seasons.length, score: L.score, tier: L.tier, rank: L.rank, ranked: L.ranked, hof: c.hof?.in ?? false, rings: t.rings, awards: t.awards, team: c.team, sandbox: !!c.sandbox, comeback: !!c.unretired }
+  const entry = { at, pos: c.pos, name: c.name, seasons: c.seasons.length, score: L.score, tier: L.tier, rank: L.rank, ranked: L.ranked, hof: c.hof?.in ?? false, rings: t.rings, awards: t.awards, team: c.team, sandbox: !!c.sandbox, comeback: !!c.unretired, ...(c.twoWay ? { twoWay: true } : {}), archive: archiveOf(c) }
   // a comeback retiring for good: the line from the first retirement is replaced, not doubled
   const was = c.unretired?.logAt
   const rest = pastCareers(c.sport).filter(x => !(was && x.at === was))
-  try { localStorage.setItem(histKey(c.sport), JSON.stringify([entry, ...rest].slice(0, 20))) } catch {}
+  const list = keepPast([entry, ...rest])
+  writePast(c.sport, list)
+  if (c.uid) pushCloudHistory(c.sport, c.uid, list, was ? [was] : [])
   return { ...c, logged: true, logAt: at }
 }
+// The account's past careers and the device's, one list (signed in); careers retired before the archive was kept get
+// theirs from a retired save still in a slot (slots: loadSlots'). Returns the list.
+export async function syncPastCareers(sport, uid, slots = []) {
+  let list = pastCareers(sport), changed = false
+  for (const c of slots ?? []) {
+    if (!c || c.phase !== 'retired' || !c.seasons?.length) continue
+    const line = loggedLine(c)
+    if (line && !line.archive) { list = list.map(x => (x.at === line.at ? { ...x, archive: archiveOf(c) } : x)); changed = true }
+  }
+  const cloud = uid ? await fetchCloudHistory(sport, uid) : undefined
+  if (Array.isArray(cloud)) { const merged = keepPast([...list, ...cloud]); changed = changed || merged.length !== cloud.length || merged.some((x, i) => x.at !== cloud[i]?.at || (!!x.archive !== !!cloud[i]?.archive)); list = merged }
+  writePast(sport, list)
+  if (uid && changed && cloud !== undefined) pushCloudHistory(sport, uid, list)
+  return list
+}
+
 // the past-careers line a retired career wrote (careers retired before logAt was kept: by name and numbers)
 const loggedLine = c => (c.logAt ? pastCareers(c.sport).find(x => x.at === c.logAt) : null)
   ?? pastCareers(c.sport).find(x => x.name === c.name && x.pos === c.pos && x.seasons === c.seasons.length && x.score === legacyOf(c).score) ?? null
@@ -1965,7 +2008,7 @@ export function stockOf(c) {
   // c.college.proj = [lo, hi] overall picks, components/cfb/cfbShared.js draftProj, in place of the OVR's: a
   // projected top-10 pick goes about there, a Day 3 grade on Day 3. The combine and the rooms move it as below)
   const proj = c.college?.proj
-  const [lo0, hi0] = Array.isArray(proj) && proj.length === 2 ? [clamp(proj[0], 1, maxPick(S)), clamp(proj[1], 1, maxPick(S))] : S.draft.stock(c.ovr, c.pos, c)
+  const [lo0, hi0] = Array.isArray(proj) && proj.length === 2 ? [clamp(proj[0], 1, maxPick(S)), clamp(proj[1], 1, maxPick(S))] : S.draft.stock(isTwoWay(c) ? Math.round(twoWayValue(c)) : c.ovr, c.pos, c)
   // the combine moves the window, the interviews too (less, in a two-round draft).
   // A combine barely moves a top pick (the tape already decided it) and can be
   // worth a round or more to a mid-rounder
@@ -2430,11 +2473,13 @@ export function frameOf(c) {
 // picks, which stockOf starts from }), when he entered the draft from there
 // start 'college' (football QB, WR, RB): the career opens in college (phase 'college', components/cfb/CareerCollege.jsx),
 // a year younger, and goes to the combine from there
-export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest', slot = 0, owner = null, games = 'advanced', nation = null, college = null, start = 'draft', spot = null }) {
+export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest', slot = 0, owner = null, games = 'advanced', nation = null, college = null, start = 'draft', spot = null, twoWay = false }) {
   const S = SPORT[sport] ?? SPORT.nfl
   const seed = Math.random().toString(36).slice(2, 10)
   const r = seeded(`career-${seed}`)
-  const types = S.types[pos]
+  // (two-way WR/DB, lib/twoWay.js: a receiver whose card carries the five DB-only ratings too, 14 in all)
+  const tw = !!twoWay && sport === 'nfl' && pos === 'wr'
+  const types = tw ? TW_TYPES : S.types[pos]
   const ovr = S.ovr(pos, build)
   const drills = S.combine[pos].map(([id, label, trait]) => ({ id, label, trait, score: null, text: null, pct: null }))
   // Starting durability. Football and basketball (2026-11-08): from the real body behind the Size chip, his
@@ -2451,7 +2496,7 @@ export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest
   const sizeV = build[bodyTrait(S, pos)]?.val ?? 5
   const dur = (frame ? clamp(6 + frame.grade + luck, 3, 8.4) : clamp(3.5 + 0.5 * clamp(sizeV, 0, 11) + luck, 2, 8.4)) / 1.1
   return {
-    v: CAREER_V, sport, uid, slot, owner, seed, pos, types, name, build, base: build, ovr,
+    v: CAREER_V, sport, uid, slot, owner, seed, pos, types, name, build, base: build, ovr, ...(tw ? { twoWay: true } : {}),
     // (what he's known for: those traits train longer and age later, lib/careerSpecialty.js)
     ...(specialtyFor(sport, pos, build) ? { specialty: specialtyFor(sport, pos, build) } : {}),
     // (basketball: his spot, PG to C; one that doesn't go with the builder he used, or none, is the one his build leans to)
@@ -2591,12 +2636,35 @@ const unit = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch
 function shareGame(g, u, key) {
   const out = { ...g }
   for (const [k, v] of Object.entries(g)) if (typeof v === 'number' && !NOT_COUNTS.has(k)) out[k] = Math.floor(v * u + unit(`${key}-${k}`))
+  if (g.def) out.def = shareGame(g.def, u, `${key}-def`)
   if (typeof g.long === 'number') out.long = Math.min(g.long, Math.max(out.rushYds ?? 0, out.recYds ?? 0, out.passYds ?? 0, out.long > 0 ? 1 : 0))
   return out
 }
 // the sim, with my games at a share until I'm the starter (week `weeks` on)
 const shareSim = (sim, u, weeks) => (b, t, seed) => { const r = sim(b, t, seed); return { ...r, games: r.games.map((g, i) => (i < weeks ? shareGame(g, u, `${seed}-${i}`) : g)) } }
-const simFor = c => (c.active?.share ? shareSim(sportOf(c).sim(c.pos), c.active.share.u, c.active.share.weeks) : sportOf(c).sim(c.pos))
+const simFor = c => (c.active?.share ? shareSim(posSim(c), c.active.share.u, c.active.share.weeks) : posSim(c))
+// ── Two-way (WR/DB, lib/twoWay.js) ──
+// his corner rating, from the DB build his card carries (four ratings read off the receiver's, five his own)
+export const dbOvrOf = c => (isTwoWay(c) ? Math.round(NFL_OVR.db(dbBuildOf(c.build)) ?? 0) : null)
+// what a team pays and drafts him as: the better side, and more for being real on both (two 85s go like a 89)
+export const twoWayValue = c => { const o = c.ovr ?? 0, d = dbOvrOf(c) ?? 0; return Math.max(o, d) + clamp((Math.min(o, d) - 70) / 4, 0, 4) }
+// the season sim for him: the receiver's (his share of the offense's snaps), and the corner's on the same games
+// (runDBSimulation follows the receiver's scores: one game, both sides of it), at his share of the defense's snaps.
+// The game's defense rides on it as g.def. Everyone else: his position's sim.
+const posSim = c => (isTwoWay(c) ? twoWaySim(c) : sportOf(c).sim(c.pos))
+function twoWaySim(c) {
+  const sh = twoWayShare(c.durability, false), off = SPORT.nfl.sim('wr')
+  return (b, t, seed) => {
+    const r = off(wrBuildOf(b), t, seed)
+    const db = dbBuildOf(b)
+    const d = careerPicks(runDBSimulation(db, t, false, { schedule: r.games.map(g => ({ opponent: g.opponent, home: g.home })), games: r.games, playoffs: r.playoffs, hasBye: r.hasBye, rounds: r.playoffRounds ?? [] }), db)
+    const games = r.games.map((g, i) => {
+      const dg = d.games[i] ?? {}, dl = shareGame(Object.fromEntries(DEF_KEYS.map(k => [k, dg[k] ?? 0])), sh.def, `${seed}-${c.seed}-d${i}`)
+      return { ...shareGame(g, sh.off, `${seed}-${c.seed}-o${i}`), def: { ...dl, pickSixes: Math.min(dl.pickSixes, dl.ints) } }
+    })
+    return { ...r, games }
+  }
+}
 // a career injury's odds a game (×S.injScale), and how much durability moves them: advanceWeek
 const INJ_RATE = 0.019
 // the body's pull on the odds (2026-11-24: durability counts much more, most of all at the top: x1 at durability 5,
@@ -2670,7 +2738,7 @@ function careerMarksFor(c) {
   const t = careerTotals(c), held = new Set((c.seasons ?? []).flatMap(s => s.records ?? []))
   return recs.filter(x => !held.has(x.label)).map(x => ({ id: x.id, label: x.label, value: x.value, holder: x.holder, live: x.live, before: x.career(t) ?? 0 }))
 }
-const director = (c, team, base, seed, simFn = simFor(c), build = c.active?.dirBuild ?? c.build) => createDirector({ sport: c.sport, pos: c.pos, build, team: onSchedule(c, team, base), simFn, base, seed, name: c.name, attrMap: POS_ATTR[c.pos], types: c.types, always: true, injuryOdds: injuryOdds(c), recordBook: c.recordBook ?? null, careerMarks: careerMarksFor(c), deals: () => dealsFor(c), career: (k, g) => lifeView(c, k, g), made: sportOf(c).made, pre: dealtPre(c), ...(sportOf(c).x?.onFinal ? { onFinal: (f, t, games) => sportOf(c).x.onFinal(f, t, games, base) } : {}) })
+const director = (c, team, base, seed, simFn = simFor(c), build = c.active?.dirBuild ?? c.build) => createDirector({ sport: c.sport, pos: c.pos, build, team: onSchedule(c, team, base), simFn, base, seed, name: c.name, attrMap: attrOf(c), types: c.types, always: true, injuryOdds: injuryOdds(c), recordBook: c.recordBook ?? null, careerMarks: careerMarksFor(c), deals: () => dealsFor(c), career: (k, g) => lifeView(c, k, g), made: sportOf(c).made, pre: dealtPre(c), ...(sportOf(c).x?.onFinal ? { onFinal: (f, t, games) => sportOf(c).x.onFinal(f, t, games, base) } : {}) })
 // (a deadline trade: the new team's record over the games before he got there, so its record decides the playoffs)
 const dealtPre = c => { const d = c.active?.deadline; return d?.granted && d.pre ? { k: d.k, wins: d.pre.wins, losses: d.pre.losses } : null }
 export function startSeason(c) {
@@ -2682,7 +2750,7 @@ export function startSeason(c) {
   const team = simTeam({ ...cc, benchRole: !dc.starter }, fit)
   const seed = `${c.seed}-y${c.year + 1}`
   // Football, not the starter: how many weeks until the job comes your way
-  const plain = S.sim(c.pos)
+  const plain = posSim(c)
   let weeks = 0, share = null
   if (!dc.starter && !S.isBucket && !S.isSoccer && !S.x?.start) {
     const rr = seeded(`${c.seed}-bench-${c.year}`)
@@ -2824,7 +2892,7 @@ export function advanceWeek(c, D) {
     // one in eight at 10; one in about twelve of them ends the season (S.injSerious)
     // (soccer and baseball keep the odds from before: S.oldInjuries)
     const perGame = (S.oldInjuries ? 0.013 : INJ_RATE) * bodyRisk(c.durability)
-    const risk = perGame * (c.age >= 31 ? 1.25 : 1) * (g?.sat ? 0 : 1) * S.injScale * (S.noInjury?.(c) ? 0 : 1)
+    const risk = perGame * (isTwoWay(c) ? 1.15 : 1) * (c.age >= 31 ? 1.25 : 1) * (g?.sat ? 0 : 1) * S.injScale * (S.noInjury?.(c) ? 0 : 1)
     if (k < D.total && r() < risk && !c.injuries.some(i => i.year === c.year + 1 && i.at > k - 4 / S.injScale)) {
       // what it is (the common ones more often), and how long; one in about twenty is a season-ender (an ACL, an Achilles)
       const tot = INJ.reduce((a, x) => a + (x[3] ?? 1), 0)
@@ -3628,6 +3696,19 @@ export function bookSeason(c) {
     poStats: po && po.line.some(x => !x.sat) ? po.line.filter(x => !x.sat).reduce((acc, x) => { for (const k of S.lineKeys) if (x[k] != null) acc[k] = (acc[k] ?? 0) + x[k]; return acc }, { games: po.line.filter(x => !x.sat).length }) : null,
   }
   })()
+  // (the two together: a real receiver's year and a real corner's work in his share of the snaps, picks or the balls
+  // broken up: 850 yards and five picks, or 700 and a ball hawk's year)
+  const twoWayPB = (yds, d) => { const take = d.ints + d.pbus / 4; return (yds >= 850 && take >= 4.5) || (yds >= 700 && take >= 6) }
+  // two-way (lib/twoWay.js): the corner's season, from the games he played (g.def), his rating there and his share of
+  // each side's snaps. The Pro Bowl takes him on either side, or on the two together (a 900-yard receiver with five
+  // picks is one); All-Pro only on one side's own bar
+  if (isTwoWay(c)) {
+    const d = defTotals(f.games), dbC = { ...c, pos: 'db', build: dbBuildOf(c.build) }
+    s.def = { ...d, ...(d.tgtA ? { rtgA: ratingAllowed(d) } : {}) }
+    s.dbOvr = dbOvrOf(c); s.snaps = twoWayShare(c.durability)
+    s.proBowl = s.proBowl || (can('honor') && (S.proBowl.db(s.def, dbC) || twoWayPB(s.stats.recYds ?? 0, d)))
+    s.allPro = s.allPro || (can('first') && S.allPro.db(s.def, dbC))
+  }
   // the bye week, as he spent it (seasons from before the bye have none)
   const bw = c.active.bye
   // All-Star Saturday, as it went (basketball: the 3-Point and Slam Dunk Contests he was in; lib/allStar.js)
@@ -3671,7 +3752,7 @@ export function bookSeason(c) {
   // (2026-11-20, a player: "the max you can get after a season and offseason camp is 5 points". Football and basketball:
   // a season that meets two of its three goals earns one more, playing well being the work the coaches see)
   s.goodYear = goodYearPoint(S, s)
-  const dev = { ...c.dev, points: c.dev.points + base + (s.award || s.roy || s.dpoy ? 1 : 0) + (s.allPro && !S.isSoccer ? 1 : 0) + s.goodYear }
+  const dev = devPlus(c, base + (s.award || s.roy || s.dpoy ? 1 : 0) + (s.allPro && !S.isSoccer ? 1 : 0) + s.goodYear)
   // (a bold answer at his press conference rides on the season: lib/careerPress.js)
   const vow = pressVow(c, perf)
   const rep = clamp(c.rep + (s.goals.filter(g => g.met).length >= 2 ? 1 : 0) + (s.champion ? 1 : 0) - (perf < 0.25 ? 1 : 0) + vow, 1, 10)
@@ -3777,10 +3858,14 @@ function maybeTraded(c, r) {
   }
 }
 // 0–1: how good a season was for the position
+// (two-way: his corner's year counts on top of the receiver's, s.def: what he took away in his share of the snaps)
 export function seasonScore(pos, s) {
   const S = sportForPos(pos)
-  return clamp(S.seasonScore(pos, s) + (s.award ? .15 : 0) + (s.champion ? .1 : 0), 0, 1.2)
+  const d = s.def ? (s.def.ints ?? 0) / 6 * .25 + (s.def.pbus ?? 0) / 16 * .12 : 0
+  return clamp(S.seasonScore(pos, s) + d + (s.award ? .15 : 0) + (s.champion ? .1 : 0), 0, 1.2)
 }
+// development points gained: a two-way player's scaled by his ratings (14 of them: 14/9 as many, lib/twoWay.js)
+export const devPlus = (c, n) => (isTwoWay(c) && n > 0 ? { ...c.dev, ...scaledPoints(c.dev, n) } : { ...c.dev, points: (c.dev?.points ?? 0) + n })
 
 // ── Offseason: the recap, the roster moves, camp, the contract ───────────────
 export const OFF_STEPS = [['recap', 'RECAP'], ['contract', 'CONTRACT'], ['moves', 'MOVES'], ['camp', 'CAMP']]
@@ -3801,9 +3886,10 @@ export function campDrill(c, score, game, hit = score >= 0.75) {
   const chance = won ? (sure ? 1 : clamp(0.25 + (score - 0.5), 0.25, 0.75)) : 0
   const bonus = won && (sure || seeded(`${c.seed}-campdev-${c.year}`)() < chance) ? 1 : 0
   const legacy = won ? CAMP_LEGACY : 0
-  return { ...c, legacyBonus: (c.legacyBonus ?? 0) + legacy, legacyCamp: (c.legacyCamp ?? 0) + legacy, dev: { ...c.dev, points: c.dev.points + bonus }, off: { ...c.off, camp: { score, won, bonus, legacy, chance, game } } }
+  return { ...c, legacyBonus: (c.legacyBonus ?? 0) + legacy, legacyCamp: (c.legacyCamp ?? 0) + legacy, dev: devPlus(c, bonus), off: { ...c.off, camp: { score, won, bonus, legacy, chance, game } } }
 }
-const traitName = (c, t) => POS_ATTR[c.pos][t]?.label ?? t
+export const attrOf = c => (isTwoWay(c) ? TW_ATTR : POS_ATTR[c.pos])
+const traitName = (c, t) => attrOf(c)[t]?.label ?? t
 // A trait is maxed once it shows S (grades are rounded: 10.5 and up is S)
 // How far offseason work can take a trait: you can't train much height. Size
 // moves twice in a career, the explosive traits (speed, bounce, a get-off, bend) three times.
@@ -4044,7 +4130,7 @@ const EVENTS = {
     { id: 'holdout', w: 1, when: c => c.contract.kind === 'rookie' && c.contract.left === 1 && c.rep >= 6, text: () => `The agent wants an extension now. Talks stall into camp.`, apply: c => ({ nextMods: { off: -0.5 }, rep: Math.max(1, c.rep - 1) }) },
     { id: 'captain', w: 2, when: c => c.rep >= 7, text: t => `The ${t} vote him a team captain. The locker room is his.`, apply: c => ({ rep: Math.min(10, c.rep + 1) }) },
     { id: 'scheme-fit', w: 2, text: (t, c) => (c?.pos === 'dl' ? `The ${t} redesign the front around their best players. More one-on-ones are coming.` : c?.pos === 'ol' ? `The ${t} rebuild the run game around their line. More runs are coming his way.` : `The ${t} redesign the playbook around their best players. More touches are coming.`), apply: c => ({ nextMods: c?.pos === 'dl' ? { def: 0.5 } : { off: 0.5 } }) },
-    { id: 'mentor', w: 2, good: true, when: c => c.age <= 25, text: (t, c) => `A ten-year veteran on the ${t} takes ${c.name} under his wing. Film every morning, extra reps every night.`, apply: c => ({ dev: { ...c.dev, points: c.dev.points + 1 } }) },
+    { id: 'mentor', w: 2, good: true, when: c => c.age <= 25, text: (t, c) => `A ten-year veteran on the ${t} takes ${c.name} under his wing. Film every morning, extra reps every night.`, apply: c => ({ dev: devPlus(c, 1) }) },
     { id: 'built-around', w: 2, good: true, when: c => c.rep >= 6, text: (t, c) => (c.pos === 'dl' ? `The ${t} coaching staff builds the front around ${c.name}. More stunts, more one-on-ones.` : c.pos === 'ol' ? `The ${t} coaching staff builds the run game around ${c.name}. The big runs go behind him.` : `The ${t} coaching staff builds the game plan around ${c.name}. More touches are coming.`), apply: c => ({ nextMods: c?.pos === 'dl' ? { def: 0.75 } : { off: 0.75 } }) },
     { id: 'rift', w: 2, bad: true, when: c => c.rep <= 4, text: t => `Teammates haven't forgotten last year. The ${t} locker room is split, and the coaches notice.`, apply: c => ({ nextMods: { off: -0.5, def: -0.5 }, rep: Math.max(1, c.rep - 1) }) },
     { id: 'camp-tweak', w: 2, bad: true, text: () => `A hamstring tweak in OTAs. Nothing serious, but it lingers into the season.`, apply: c => ({ durability: r10(Math.max(1, c.durability - 0.4)) }) },
@@ -4061,7 +4147,7 @@ const EVENTS = {
     { id: 'extension', w: 1, when: c => c.contract.kind === 'rookie' && c.contract.left === 1 && c.rep >= 6, text: () => `The agent wants the extension done now. Talks stall into training camp.`, apply: c => ({ nextMods: { off: -0.5 }, rep: Math.max(1, c.rep - 1) }) },
     { id: 'captain', w: 2, when: c => c.rep >= 7, text: t => `The ${t} name him a captain. The locker room is his.`, apply: c => ({ rep: Math.min(10, c.rep + 1) }) },
     { id: 'system', w: 2, text: t => `The ${t} rebuild the offense around their best players. More touches are coming.`, apply: () => ({ nextMods: { off: 0.5 } }) },
-    { id: 'mentor', w: 2, good: true, when: c => c.age <= 25, text: (t, c) => `A fifteen-year veteran on the ${t} takes ${c.name} under his wing. Film every morning, extra shots every night.`, apply: c => ({ dev: { ...c.dev, points: c.dev.points + 1 } }) },
+    { id: 'mentor', w: 2, good: true, when: c => c.age <= 25, text: (t, c) => `A fifteen-year veteran on the ${t} takes ${c.name} under his wing. Film every morning, extra shots every night.`, apply: c => ({ dev: devPlus(c, 1) }) },
     { id: 'built-around', w: 2, good: true, when: c => c.rep >= 6, text: (t, c) => `The ${t} put the ball in ${c.name}'s hands. More sets, more touches.`, apply: () => ({ nextMods: { off: 0.75 } }) },
     { id: 'rift', w: 2, bad: true, when: c => c.rep <= 4, text: t => `The ${t} locker room hasn't gotten over last year. Nobody's passing to anybody.`, apply: c => ({ nextMods: { off: -0.5, def: -0.5 }, rep: Math.max(1, c.rep - 1) }) },
     { id: 'camp-tweak', w: 2, bad: true, text: () => `A sprained ankle in a summer run. Nothing serious, but it lingers into the season.`, apply: c => ({ durability: r10(Math.max(1, c.durability - 0.4)) }) },
@@ -4181,7 +4267,7 @@ export function titleOdds(c, short, runs = TITLE_RUNS) {
   const cc = { ...c, team: short, roster, contract: { ...(c.contract ?? {}), starter: false }, lastRole: short === c.team ? c.lastRole : null }
   const fit = fitFor(cc)
   const team = simTeam({ ...cc, benchRole: !depthChart(cc).starter }, fit)
-  const sim = S.sim(c.pos), real = Math.random
+  const sim = posSim(c), real = Math.random
   let sum = 0
   try {
     for (let k = 0; k < runs; k++) {
@@ -4424,7 +4510,7 @@ export function deadlineTrade(c, D, aim = 'contender') {
       benched = { weeks: D.total, behind, label: dc.label, rotation: !!share, from: k }
     }
   }
-  const plain = S.sim(c.pos), simFn = share ? shareSim(plain, share.u, share.weeks) : plain
+  const plain = posSim(c), simFn = share ? shareSim(plain, share.u, share.weeks) : plain
   const build = a.dirBuild ?? c.build
   // the new team's season: its schedule from here; its record before he got there the way the engine plays a game
   // without him (a coin weighted by the team's strength, the director's sitGame), from its own rating
@@ -4702,8 +4788,11 @@ export const legacyExtras = c => ({ camp: c.legacyCamp ?? 0, shoe: (c.legacyBonu
 export function resumeOf(c) {
   const t = careerTotals(c)
   if (sportOf(c).x?.resume) return sportOf(c).x.resume(c, t)
-  return { seasons: t.seasons, honors: t.proBowls, firsts: t.allPros, awards: t.awards, rings: t.rings, playoffs: t.playoffs, records: t.records, stats: t.stats, fmvps: t.fmvps, scoring: t.scoring ?? 0, dpoys: t.dpoys ?? 0, bonus: (c.legacyBonus ?? 0) + earnLegacy(c) + aswLegacy(c, t) + hoopLegacy(c, t) }
+  return { seasons: t.seasons, honors: t.proBowls, firsts: t.allPros, awards: t.awards, rings: t.rings, playoffs: t.playoffs, records: t.records, stats: t.stats, fmvps: t.fmvps, scoring: t.scoring ?? 0, dpoys: t.dpoys ?? 0, bonus: (c.legacyBonus ?? 0) + earnLegacy(c) + aswLegacy(c, t) + hoopLegacy(c, t) + twoWayLegacy(c) }
 }
+// (two-way: the picks and the ones taken back count the way a DB's do, SPORT.nfl.legacyProd)
+const twoWayLegacy = c => { if (!isTwoWay(c)) return 0; const d = defCareer(c); return Math.round((d.ints * 1.3 + d.pickSixes * 2) * 10) / 10 }
+export const defCareer = c => { const t = Object.fromEntries(DEF_KEYS.map(k => [k, 0])); for (const s of c.seasons ?? []) for (const k of DEF_KEYS) t[k] += s.def?.[k] ?? 0; return t }
 export const LEGACY_TIERS = [[0, 'Starter'], [80, 'Star'], [170, 'Superstar'], [280, 'All-Time Great']]
 export function legacyOf(c) {
   const S = sportOf(c)
