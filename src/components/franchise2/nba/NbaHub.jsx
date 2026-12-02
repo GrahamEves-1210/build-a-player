@@ -23,6 +23,9 @@ import { StretchCard, StretchRecap, PoLight, RoundDone, LightOffseason } from '.
 import { createPortal } from 'react-dom'
 import '../season.css'
 import '../gameday.css'
+import '../../app/ovh-modes.css'
+import { Foot, FootSlot, useFootSlot } from '../../app/ovh-modes/Foot'
+import SubSeg from '../../app/ovh-modes/SubSeg'
 
 const TABS = [['season', 'Season'], ['team', 'Team'], ['league', 'League'], ['history', 'History'], ['settings', 'Settings']]
 export const ORD = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
@@ -37,6 +40,8 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
   const [teamView, setTeamView] = useState(null)
   const [run, setRun] = useState(null)   // (a stretch of nights being simmed, a few at a time: SimRun)
   const [paused, setPaused] = useState(null)   // (a sim run that stopped for a trade call: season.js callCheck)
+  // app overhaul (owner 12-02): on a phone the night's button is held at the bottom (ovh-modes/Foot.jsx)
+  const FS = useFootSlot('fh-foot')
   const scroll = useRef(null)
   const t = TEAM[F.team]
   const R = records(F)
@@ -68,7 +73,8 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
   const sub = F.phase === 'season' ? `${dateText(F, Math.min(F.day, F.days - 1))} · ${inBreak ? 'All-Star break' : !ng ? 'Regular season' : ng.d === F.day ? `Game ${gameNo(F, ng)}` : 'No game today'}`
     : off ? 'Offseason' : F.phase === 'post' ? 'Regular season over' : F.phase === 'playin' ? 'Play-in' : F.phase === 'playoffs' ? ROUND_NAME[F.po.rd].toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase()).replace(/^Nba /, 'NBA ') : 'Season over'
   return (
-    <div className="ag-screen f2 fk fk-root fh nb" style={fkVars(F.team)}>
+    <FootSlot.Provider value={FS.el}>
+    <div className={`ag-screen f2 fk fk-root fh nb${FS.fit ? ' fh-fit' : ''}`} style={fkVars(F.team)}>
       {live && <NbaGame F={F} act={act} start={live} owner={owner} onDone={() => setLive(null)} />}
       {run && <SimRun F={F} act={act} run={run} onDone={c => { setRun(null); setPaused(c ?? null); toTop() }} />}
       <div ref={scroll} className="fh-scroll">
@@ -96,7 +102,7 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
           {tab === 'season' && <SimPaused F={F} c={paused} />}
           {tab === 'season' && <TradeCall F={F} act={act} onCounter={() => { act(X => { if (X.tof) X.tof.work = 1 }); toTab('team', 'trades') }} />}
           {tab === 'season' && off && NBA.NC.jobOpen(F) && <JobCall F={F} TEAM={TEAM} league="NBA" take={s => act(X => { NBA.NC.takeJob(X, s) })} rec={s => recText(R[s])} ovr={s => teamOvr(F, s)} />}
-          {tab === 'season' && !(off && NBA.NC.jobOpen(F)) && (off ? (light ? <LightOffseason F={F} act={act} owner={owner} onBuild={onBuild} /> : <NbaOffseason F={F} act={act} owner={owner} onBuild={onBuild} />) : <Season F={F} R={R} act={act} play={play} owner={owner} light={light} onPause={c => { setPaused(c ?? null); if (c) toTop() }} onSim={(to, label) => { setPaused(null); setRun({ from: F.day, to, label }); sfx('flip') }} onTrades={() => toTab('team', 'trades')} />)}
+          {tab === 'season' && !(off && NBA.NC.jobOpen(F)) && (off ? (light ? <LightOffseason F={F} act={act} owner={owner} onBuild={onBuild} /> : <NbaOffseason F={F} act={act} owner={owner} onBuild={onBuild} />) : <Season F={F} R={R} act={act} play={play} owner={owner} light={light} fit={FS.fit} onPause={c => { setPaused(c ?? null); if (c) toTop() }} onSim={(to, label) => { setPaused(null); setRun({ from: F.day, to, label }); sfx('flip') }} onTrades={() => toTab('team', 'trades')} />)}
           {tab === 'team' && <NbaTeam F={F} act={act} owner={owner} view={teamView} setView={setTeamView} />}
           {tab === 'league' && <NbaLeague F={F} act={act} owner={owner} />}
           {tab === 'history' && <NbaHistory F={F} owner={owner} onSlots={onSlots} onDelete={onDelete} />}
@@ -104,7 +110,9 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
             onRules={r => act(X => { if (r.job != null) { if (r.job) delete X.jobRisk; else X.jobRisk = 1 } if (r.sandbox != null) X.sandbox = !!r.sandbox; if (r.cap != null) { if (r.cap) delete X.noCap; else X.noCap = 1 } if (r.inj != null) { if (r.inj) delete X.noInj; else { X.noInj = 1; for (const s of SHORTS) for (const p of X.teams[s].r) delete p.inj } } })} />}
         </div>
       </div>
+      {tab === 'season' && FS.slot}
     </div>
+    </FootSlot.Provider>
   )
 }
 
@@ -129,8 +137,10 @@ function LeagueTicker({ F }) {
 }
 
 // ── SEASON ───────────────────────────────────────────────────────────────────
-function Season({ F, R, act, play, owner, onTrades, onSim, onPause, light = false }) {
+function Season({ F, R, act, play, owner, onTrades, onSim, onPause, light = false, fit = false }) {
   const ph = F.phase
+  // (phone, app overhaul: the game and its button first; the rest of the season in sections under it)
+  const [sec, setSec] = useState('glance')
   // (LIGHT: the stretch simmed to its recap, a postseason round simmed to its result: NbaLight.jsx; never a game on screen)
   // (both stop for a trade call: the hub with the call on it, season.js callCheck)
   const lplay = () => { const out = act(X => lightPlay(X, { calls: true })); onPause(out?.call); sfx('whistle'); haptic('medium'); try { document.querySelector('.fh-scroll')?.scrollTo(0, 0) } catch { /* */ } }
@@ -138,6 +148,46 @@ function Season({ F, R, act, play, owner, onTrades, onSim, onPause, light = fals
   // (FULL: the All-Star break is a stop on the calendar: the days up to it, then the game on its Sunday)
   const asStop = !light ? allStarStop(F) : null
   const asPlay = () => { act(X => { simTo(X, allStarDay(X) + 1) }); sfx('whistle'); haptic('medium'); try { document.querySelector('.fh-scroll')?.scrollTo(0, 0) } catch { /* */ } }
+  if (fit) {
+    const reg = ph === 'season' || ph === 'post'
+    const secs = [
+      reg && ['glance', 'Overview'],
+      F.log.length > 0 && ['last', 'Last game'],
+      reg && ['conf', 'Standings'],
+      ph === 'season' && ['sched', 'Schedule'],
+      (ph === 'playin' || ph === 'playoffs' || ph === 'done') && ['bracket', 'Bracket'],
+      ['office', 'Office'],
+    ].filter(Boolean)
+    const on = secs.some(x => x[0] === sec) ? sec : secs[0][0]
+    return (
+      <ManSheetHost F={F} act={act} owner={owner}>
+      <div className="fh-grid fh-grid--fit">
+        <div className="fh-main">
+          {ph === 'season' && !light && asStop === 'game' && <AllStarCard F={F} onPlay={asPlay} />}
+          {ph === 'season' && !light && <NextGame F={F} R={R} act={act} play={play} onTrades={onTrades} onSim={onSim} asStop={asStop} />}
+          {ph === 'season' && !light && asStop !== 'game' && allStarOn(F) && <AllStarCard F={F} />}
+          {(ph === 'season' || ph === 'post') && light && F.lt?.ph === 'recap' && F.lt.y === F.year && <StretchRecap F={F} act={act} owner={owner} onTrades={onTrades} />}
+          {ph === 'season' && light && F.lt?.ph === 'card' && stretchOk(F) && <StretchCard F={F} play={lplay} simToEnd={lsim} onTrades={onTrades} />}
+          {ph === 'post' && !(light && F.lt?.ph === 'recap' && F.lt.y === F.year) && <SeasonOver F={F} R={R} act={act} />}
+          {(ph === 'playin' || ph === 'playoffs') && (light ? <PoLight F={F} act={act} owner={owner} /> : <PoCard F={F} act={act} play={play} />)}
+          {ph === 'done' && light && <RoundDone F={F} owner={owner} />}
+          {ph === 'done' && <Champions F={F} act={act} />}
+          <SubSeg className="fh-subseg" on={on} onPick={setSec} items={secs} />
+          {on === 'glance' && <Glance F={F} R={R} />}
+          {on === 'last' && <LastGame F={F} owner={owner} />}
+          {on === 'conf' && <ConfLadder F={F} R={R} />}
+          {on === 'sched' && <Strip F={F} owner={owner} />}
+          {on === 'bracket' && <Bracket F={F} />}
+          {on === 'office' && <>
+            <ScoutRow F={F} act={act} />
+            {!light && <GamesSwitch mode={F.moments ?? 'advanced'} modes={GAMES_MODES} what={GAMES_WHAT} title="Key moments" sub="the last possession of a close game"
+              onPick={m => act(X => { X.moments = m })} cls={GAMES_CLS} />}
+          </>}
+        </div>
+      </div>
+      </ManSheetHost>
+    )
+  }
   return (
     <ManSheetHost F={F} act={act} owner={owner}>
     <div className="fh-grid">
@@ -211,10 +261,10 @@ function NextGame({ F, R, act, play, onTrades, onSim, asStop = null }) {
     <section className="fh-next">
       <div className="fh-next-h"><b>{dateText(F, Math.min(F.day, F.days - 1))}</b><span>{recText(R[F.team])} · Regular season</span></div>
       <p className="fh-next-note">The {nick(F.team)} have played all {R[F.team].g} games. The league's regular season ends {dateText(F, F.days - 1)}.</p>
-      <div className="fh-go">
+      <Foot><div className="fh-go">
         <Go onClick={() => onSim(F.days, 'Sim to the end of the regular season')}>Sim to the end</Go>
         <button type="button" className="fh-textbtn" onClick={() => onSim(F.day + 1, 'Next night')}>Next night</button>
-      </div>
+      </div></Foot>
     </section>
   )
   const home = g.h === F.team, opp = home ? g.a : g.h
@@ -235,7 +285,7 @@ function NextGame({ F, R, act, play, onTrades, onSim, asStop = null }) {
       </div>
       <p className="fh-line">{kind}</p>
       {ddl && F.ddl - F.day <= 14 && <button type="button" className="fh-row nb-ddl" onClick={onTrades}><span><small>Trade deadline</small><b>{dateText(F, F.ddl)} · {F.ddl - F.day === 0 ? 'today' : `${F.ddl - F.day} days`}</b></span><i className="fh-row-go" aria-hidden="true">›</i></button>}
-      <div className="fh-go">
+      <Foot><div className="fh-go">
         {asStop === 'to' ? <Go onClick={() => onSim(F.asb[0], 'To the All-Star break')}>To the All-Star break</Go>
           : asStop === 'game' ? null : <Go onClick={play}>Play game {gameNo(F, g)}</Go>}
         <div className="nb-sims">
@@ -243,7 +293,7 @@ function NextGame({ F, R, act, play, onTrades, onSim, asStop = null }) {
           {ddl && F.day < F.ddl ? sim(F.ddl, 'Sim to the deadline') : asb && asStop !== 'to' ? sim(F.asb[0], 'Sim to the All-Star break') : null}
           {sim(F.days, 'Sim to the end')}
         </div>
-      </div>
+      </div></Foot>
     </section>
   )
 }
@@ -286,7 +336,7 @@ function AllStarCard({ F, onPlay = null }) {
       )}
       {mvp && <p className="fh-next-note">{mvp.n}{mvpT ? ` (${nick(mvpT)})` : ''} is the All-Star Game MVP with {g.pts} points.</p>}
       <p className="fh-next-note">{lines.length ? lines.join(' ') : `No ${nick(F.team)} player was named an All-Star.`}</p>
-      {!g && onPlay && <div className="fh-go"><Go onClick={onPlay}>Sim the All-Star Game</Go></div>}
+      {!g && onPlay && <Foot><div className="fh-go"><Go onClick={onPlay}>Sim the All-Star Game</Go></div></Foot>}
       <div className="nb-asg-confs">
         {confs.map(c => (
           <div key={c} className="nb-asg-conf">
@@ -380,7 +430,7 @@ function SeasonOver({ F, R, act }) {
     <section className="fh-next">
       <div className="fh-next-h"><b>Regular season over</b><span>{recText(r)} · {ORD(seed)} in the {CONF_OF[F.team] === 'E' ? 'East' : 'West'}</span></div>
       <Stamp kind={seed <= 10 ? 'w' : 'l'} big className="nb-fate"><span>{fate.toUpperCase().split(' ').map((w, k) => <span key={k} className="nb-nw">{k ? ' ' : ''}{w}</span>)}</span></Stamp>
-      <div className="fh-go"><Go onClick={() => { act(X => { startPostseason(X) }); sfx('whistle') }}>{seed <= 10 ? 'Start the postseason' : 'Watch the postseason'}</Go></div>
+      <Foot><div className="fh-go"><Go onClick={() => { act(X => { startPostseason(X) }); sfx('whistle') }}>{seed <= 10 ? 'Start the postseason' : 'Watch the postseason'}</Go></div></Foot>
     </section>
   )
 }
@@ -404,10 +454,10 @@ function PoCard({ F, act, play }) {
           <div className="fh-mu">
             {[mine.a, mine.h].map(s => <div key={s} className={`fh-mu-t${s === F.team ? ' is-me' : ''}`} style={fkVars(s)}><KLogo s={s} size={56} /><b className={nickCls(s)}>{TEAM[s].nick}</b><small>{seedText(F, s)}</small></div>).reduce((a, x, i) => (i ? [...a, <span key="m" className="fh-mu-mid">at</span>, x] : [x]), [])}
           </div>
-          <div className="fh-go"><Go onClick={play}>{mine.n && S ? `Play game ${mine.n}` : 'Play the game'}</Go><button type="button" className="fh-textbtn" onClick={all}>Sim the rest of the postseason</button></div>
+          <Foot><div className="fh-go"><Go onClick={play}>{mine.n && S ? `Play game ${mine.n}` : 'Play the game'}</Go><button type="button" className="fh-textbtn" onClick={all}>Sim the rest of the postseason</button></div></Foot>
         </>
       ) : (
-        <div className="fh-go"><Go onClick={night}>Next night</Go><button type="button" className="fh-textbtn" onClick={all}>Sim the rest of the postseason</button></div>
+        <Foot><div className="fh-go"><Go onClick={night}>Next night</Go><button type="button" className="fh-textbtn" onClick={all}>Sim the rest of the postseason</button></div></Foot>
       )}
     </section>
   )
@@ -507,7 +557,7 @@ function Champions({ F, act }) {
         </div>
       )}
       {mine && <p className="fh-next-note">{mine}.</p>}
-      <div className="fh-go"><Go onClick={() => { act(X => { closeSeason(X) }); sfx('whistle') }}>Into the offseason</Go></div>
+      <Foot><div className="fh-go"><Go onClick={() => { act(X => { closeSeason(X) }); sfx('whistle') }}>Into the offseason</Go></div></Foot>
     </section>
   )
 }

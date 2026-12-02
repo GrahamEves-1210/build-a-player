@@ -150,3 +150,8 @@
   .fh-subseg.ovh-subseg > button { flex: 1 0 auto; padding: 0 10px; overflow: visible; }
   .fh-subseg.ovh-subseg > button::after { left: 8px; right: 8px; }
 }
+@media (max-width: 760px) {
+  .fh.fh-fit > .ovh-foot .nb-sims { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 10px; margin: 0; }
+  .fh.fh-fit > .ovh-foot .nb-sims .fh-textbtn { white-space: nowrap; font-size: 13.5px; padding-left: 0; padding-right: 0; }
+  .fh.fh-fit > .ovh-foot .fh-go { gap: 2px; }
+}
