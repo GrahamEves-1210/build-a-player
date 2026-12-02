@@ -5,6 +5,7 @@ import { IconBag, IconMedal, IconCrown, IconArrow } from './icons'
 import { NameTag, AvatarBadge } from './NameTag'
 import { CoinPill } from './AppShop'
 import './profile-v2.css'
+import { IS_APP } from '../../lib/platform'
 
 const CardsStrip = lazy(() => import('./AppCards').then(m => ({ default: m.CardsStrip })))
 
@@ -23,12 +24,14 @@ export default function AppCareerCard({ user }) {
   return (
     <section className="pf2-card">
       <div className="pf2-id">
-        <AvatarBadge self name={name} size={60} />
+        {/* (the app: a smaller avatar, the coins beside the name; the website keeps its card as it was) */}
+        <AvatarBadge self name={name} size={IS_APP ? 60 : 76} />
         <span className="pf2-who">
           <span className="pf2-name"><NameTag self name={name} /></span>
           <span className="pf2-title">{p.lvl.title}{p.pro ? <i className="ag-pro-tag">PRO</i> : null}</span>
+          {!IS_APP && <span className="pf2-coins"><CoinPill /></span>}
         </span>
-        <span className="pf2-coins"><CoinPill /></span>
+        {IS_APP && <span className="pf2-coins"><CoinPill /></span>}
       </div>
       <div className="pf2-xp">
         <span className="pf2-lvl" aria-label={`Level ${p.lvl.level}`}><small>LVL</small><b>{p.lvl.level}</b></span>
