@@ -91,6 +91,14 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
 .btlv-bug-side.is-on .btlv-bug-ball { visibility: visible; }
 .btlv-bug-name { position: relative; font-size: 15px; letter-spacing: 1px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; min-width: 0; }
 .btlv-bug-side.is-on .btlv-bug-name { color: var(--text); }
+/* a man on a run online (three or more wins in a row): the flame and the count after his name, still */
+.btlv-bug-streak { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0; margin: 0 -3px; font-family: var(--num); font-size: 14px; line-height: 1; color: #ff9b3d; font-variant-numeric: tabular-nums; }
+.btlv-bug-streak b { font-weight: 400; }
+/* (room for the name beside it on a phone: a little tighter, and no ball dot) */
+.btlv-bug-sides.is-two .btlv-bug-side:has(.btlv-bug-streak) { gap: 5px; padding: 0 8px; }
+.btlv-bug-sides.is-two .btlv-bug-side:has(.btlv-bug-streak) .btlv-bug-ball { display: none; }   /* (the side's tint and underline say it has the ball) */
+.btlv-bug-sides.is-two .btlv-bug-side:has(.btlv-bug-streak) .btlv-bug-name { letter-spacing: .5px; }
+.btlv-bug-sides.is-many .btlv-bug-name .btlv-bug-streak { margin: 0 0 0 4px; vertical-align: -1px; }
 .btlv-bug-score { position: relative; flex: none; font-family: var(--num); font-weight: 400; font-size: 30px; line-height: 1; min-width: 22px; text-align: center; color: var(--tc); font-variant-numeric: tabular-nums; }
 /* two sides: TV style, the scores meet in the middle */
 .btlv-bug-sides.is-two .btlv-bug-side:first-child { justify-content: flex-end; }
@@ -287,6 +295,8 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
 .btlv-final-men > div.is-win { color: var(--text); background: var(--panel-hi); border-radius: 6px; }
 .btlv-final-men b { font-family: var(--num); font-weight: 400; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .btlv-final-who { margin: 0 0 14px; font-size: 20px; letter-spacing: 1.4px; text-transform: uppercase; }
+.btlv-final-who:has(+ .btlv-final-run) { margin-bottom: 4px; }
+.btlv-final-run { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0 0 14px; font-size: 15px; letter-spacing: 1.2px; color: #ff9b3d; }
 .btlv-final-line { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 11px 0 12px; margin-bottom: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .btlv-final-line > span { display: flex; flex-direction: column; align-items: center; }
 .btlv-final-line b { font-family: var(--num); font-weight: 400; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }

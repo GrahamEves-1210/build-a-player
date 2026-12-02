@@ -22,7 +22,8 @@ import { spectrumColor } from '../../lib/gradeColors'
 const ord = n => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] ?? 'th'}`
 const gradeColor = spectrumColor   // one shade a step (lib/gradeColors.js)   // rounded like the letter (valToGrade)
 const Pic = ({ p, me, size = 34 }) => <AvatarBadge name={p.name} cos={p.cos} self={p.vid === me} size={size} className="cp-avb" />
-const Name = ({ p, me }) => <NameTag name={p.name} cos={p.cos} self={p.vid === me} />
+// (streak: his win streak in the auction, the flame from three: what he came in with, or the server's new one at the end)
+const Name = ({ p, me, streak }) => <NameTag name={p.name} cos={p.cos} self={p.vid === me} streak={streak ?? p.streak ?? 0} />
 
 // a slot's name, short enough for the build strip (PACE & SIZE → PACE/SIZE, SIZE & ATHLETICISM → SIZE)
 const shortLabel = l => String(l)   // (every slot by its full name, owner 11-26: no ELUSIVE, no PACE/SIZE)
@@ -211,7 +212,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           <div className="au-podium-row">
             <b className="au-podium-place">{meR ? ord(meR.place) : '—'}</b>
             <span className="au-podium-who">
-              <span className="au-podium-name"><NameTag name={me.name} self /></span>
+              <span className="au-podium-name"><NameTag name={me.name} self streak={au.streaks?.[mine]} /></span>
               {meR && <span className="au-podium-ovr"><b>{ovr1(meR.ovr)}</b> OVR · ${meR.left} LEFT{meR.place === 1 ? (au.ranked.every(p => p === meR || p.vid === meR.vid || p.forfeit) ? ' · THE OTHERS LEFT' : ' · BEST BUILD IN THE ROOM') : ` · OF ${au.ranked.length}`}</span>}
             </span>
           </div>
@@ -223,7 +224,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
               <span className="au-final-rank">{p.place === 1 ? <IconTrophy size={18} /> : p.place}</span>
               <Pic p={p} me={mine} size={32} />
               <span className="au-final-who">
-                <span className="au-final-name"><Name p={p} me={mine} />{p.closer && <i className="au-tag">FILLED FIRST</i>}</span>
+                <span className="au-final-name"><Name p={p} me={mine} streak={au.streaks?.[p.vid]} />{p.closer && <i className="au-tag">FILLED FIRST</i>}</span>
                 <span className="au-final-traits">
                   {m.types.map(t => <i key={t} className={p.slots[t].drawn ? 'is-drawn' : undefined} style={{ '--g': gradeColor(p.slots[t].val) }} title={`${kit.attrLabel(t)}: ${p.slots[t].name}${p.slots[t].drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b>{valToGrade(p.slots[t].val)}</b></i>)}
                 </span>
@@ -232,7 +233,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
             </div>
           ))}
         </div>
-        {closer && <span className="au-fine"><Name p={closer} me={mine} /> filled his build first. The last open slots went to the draw.</span>}
+        {closer && <span className="au-fine"><Name p={closer} me={mine} streak={au.streaks?.[closer.vid]} /> filled his build first. The last open slots went to the draw.</span>}
         <div className="cp-actions au-actions">
           <button className="ag-btn" onClick={() => { sfx('tap'); onPlayAgain() }}>PLAY AGAIN</button>
           <button className="ag-btn ag-btn--ghost" onClick={() => { au.leave(); onHome() }}>HOME</button>

@@ -34,6 +34,7 @@ import { blacktopDelta } from '../../src/lib/rating.js'
 import { NBA_GUARD_PLAYERS, VERSUS_GUARD_TYPES } from '../../src/data/nba-guards.js'
 import { NBA_BIG_PLAYERS, VERSUS_BIG_TYPES } from '../../src/data/nba-bigs.js'
 import { bookRatings, bookVs } from './rating.js'
+import { bookStreaks, seatStreak, blacktopResults, cleanStreak } from './streak.js'
 import { handleSubmit } from './submit.js'
 import { whoIs } from './auth.js'
 import { handleReset } from './reset.js'
@@ -98,7 +99,8 @@ const str = (v, n = 40) => (typeof v === 'string' ? v.slice(0, n) : '')
 const send = (ws, msg) => { try { ws.send(JSON.stringify(msg)) } catch {} }
 const parse = data => { try { const m = JSON.parse(data); return m && typeof m === 'object' ? m : null } catch { return null } }
 // who a player is, as everyone sees them (only what's safe to show)
-const pub = h => ({ vid: str(h.vid), name: str(h.name, 24) || 'Guest', uid: str(h.uid, 64) || null, cos: h.cos && typeof h.cos === 'object' ? h.cos : null })
+// (streak: his Blacktop win streak, streak.js: an account's from the server, set at his hello)
+const pub = h => ({ vid: str(h.vid), name: str(h.name, 24) || 'Guest', uid: str(h.uid, 64) || null, cos: h.cos && typeof h.cos === 'object' ? h.cos : null, streak: cleanStreak(h.streak) })
 // a seat's secret (see queue.js): kept server-side, never sent to anyone
 const key = m => str(m?.key, 64) || null
 const keyOk = (keys, vid, k) => !keys?.[vid] || keys[vid] === k
@@ -320,7 +322,8 @@ export class Lobby {
       // the name and account come from the player's session, not from what the phone says
       const who = await whoIs(m.token, this.env)
       // (the device stays here: it's never in what anyone is sent, pub() leaves it out)
-      const p = { ...pub(m), uid: who.uid, name: who.name, key: key(m), dev: str(m.dev, 64) || null, bl: m.bl === 1 }; if (!p.vid) return
+      // (his Blacktop win streak, streak.js: every seat shows it, the flame from 3)
+      const p = { ...pub(m), uid: who.uid, name: who.name, streak: await seatStreak(this.env, 'blacktop', who.uid, m.streak), key: key(m), dev: str(m.dev, 64) || null, bl: m.bl === 1 }; if (!p.vid) return
       // one connection a player: a reconnect replaces the old one (with the same key only)
       for (const [w, q] of this.conns) if (q.vid === p.vid && w !== ws && q.key && q.key !== p.key) return reject(ws)
       if (this.allSpots().some(([, s]) => s.vid === p.vid && s.key && s.key !== p.key)) return reject(ws)
@@ -518,7 +521,7 @@ export class Room {
     const builds = m.phase !== 'build' ? m.builds : Object.fromEntries(Object.entries(m.builds ?? {}).map(([v, b]) =>
       [v, m.players.find(p => p.vid === v)?.team === team ? b : { build: {}, role: 'balanced', filled: b.filled, done: b.done, player: null }]))
     return {
-      t: 'room', now: Date.now(), code: m.code, players: m.players, practice: m.practice, size: m.size, seed: m.seed, created: m.created, ends: m.ends, phase: m.phase,
+      t: 'room', now: Date.now(), code: m.code, players: m.players, practice: m.practice, size: m.size, seed: m.seed, created: m.created, ends: m.ends, phase: m.phase, ...(m.streaks ? { streaks: m.streaks } : {}),
       here: this.here(), builds, final: m.final, locks: m.locks, votes: [...m.votes],
     }
   }
@@ -534,6 +537,7 @@ export class Room {
     m.ends = m.created + (m.practice ? PRACTICE_BUILD_SECS : BUILD_SECS) * 1000
     m.builds = {}              // vid → { build, role, filled, done }
     m.final = null
+    m.streaks = null           // (the last game's streaks: each seat's in m.players carries on)
     m.locks = {}               // pn → { 0: call, 1: call }
     m.calls = {}               // pn → { 0: call, 1: call } as they come in
     m.at = {}                  // pn → { team, vids: Set, first, timer }
@@ -593,7 +597,7 @@ export class Room {
       const b = out ? null : final.builds[p.vid]
       // (King of the Hill: a guest is Guest 1, 2 or 3 by his spot, as the queue named them)
       const name = koth && !p.uid ? `Guest ${i + 1}` : p.name
-      return { vid: p.vid, uid: p.uid ?? null, name, team: p.team, pos: p.pos, out, build: liveGrades(b, p.pos, `${m.code}-${p.vid}`), look: liveLook(b, p.pos) }
+      return { vid: p.vid, uid: p.uid ?? null, name, streak: p.bot ? 0 : p.streak ?? 0, team: p.team, pos: p.pos, out, build: liveGrades(b, p.pos, `${m.code}-${p.vid}`), look: liveLook(b, p.pos) }
     })
     const ns = this.env.BTLIVE_ROOM
     const r = await ns.get(ns.idFromName(m.code), hint ? { locationHint: hint } : undefined).fetch('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: m.code, mode: koth ? 'koth' : m.size === 1 ? '1v1' : '2v2', players, keys: this.keys, hint }) })
@@ -659,6 +663,17 @@ export class Room {
     const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.vid, uid: p.uid, delta: blacktopDelta({ won: g.winner === p.team, mvp: g.mvp === p.vid, forfeit: out.has(p.vid) }) })))
     await bookVs(this.env, people.map(p => ({ uid: p.uid, result: out.has(p.vid) ? 'forfeit' : g.winner === p.team ? 'win' : 'loss', position: p.pos, match_type: `${m.size}v${m.size}` })))
     if (Object.keys(ratings).length) this.broadcast({ t: 'rated', ratings })
+    await this.bookStreaksFor(g.winner, out)
+  }
+  // the win streaks (streak.js): the winners +1 (unless every man against them was out: a walkover, it stands), the
+  // losers and the men who were out back to 0; the room is told, and a rematch's seats carry the new ones
+  async bookStreaksFor(winner, out) {
+    const m = this.m
+    const streaks = await bookStreaks(this.env, 'blacktop', blacktopResults(this.humans().map(p => ({ vid: p.vid, uid: p.uid ?? null, had: p.streak ?? 0, team: p.team, out: out.has(p.vid) })), winner))
+    if (!Object.keys(streaks).length) return
+    m.streaks = streaks
+    m.players = m.players.map(p => (streaks[p.vid] != null ? { ...p, streak: streaks[p.vid] } : p))
+    this.broadcast({ t: 'streaks', mode: 'blacktop', streaks })
   }
   async onMessage(ws, data) {
     const msg = parse(data); if (!msg) return
@@ -734,7 +749,7 @@ export class Room {
         const squad = this.humans().filter(p => p.team === me.team && this.here().includes(p.vid))
         if (!squad.length || !squad.every(p => m.votes.has(p.vid))) return
         if (m.practice) { for (const [w, v] of this.conns) if (squad.some(p => p.vid === v)) send(w, { t: 'requeue', practice: true }); return }
-        const res = await this.env.LOBBY.get(this.env.LOBBY.idFromName(lobbyName(m.size))).fetch(`https://lobby/hold?size=${m.size}`, { method: 'POST', body: JSON.stringify({ table: m.table ?? 1, players: squad.map(p => ({ vid: p.vid, name: p.name, uid: p.uid, cos: p.cos, pos: p.pos })), keys: Object.fromEntries(squad.map(p => [p.vid, this.keys[p.vid] ?? null])) }) })
+        const res = await this.env.LOBBY.get(this.env.LOBBY.idFromName(lobbyName(m.size))).fetch(`https://lobby/hold?size=${m.size}`, { method: 'POST', body: JSON.stringify({ table: m.table ?? 1, players: squad.map(p => ({ vid: p.vid, name: p.name, uid: p.uid, cos: p.cos, pos: p.pos, streak: p.streak ?? 0 })), keys: Object.fromEntries(squad.map(p => [p.vid, this.keys[p.vid] ?? null])) }) })
         const ok = (await res.json().catch(() => ({}))).ok
         for (const [w, v] of this.conns) if (squad.some(p => p.vid === v)) send(w, { t: 'requeue', held: !!ok })
         return

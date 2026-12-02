@@ -35,6 +35,7 @@ import { NBA_GUARD_PLAYERS } from '../../src/data/nba-guards.js'
 import { NBA_BIG_PLAYERS } from '../../src/data/nba-bigs.js'
 import { blacktopDelta } from '../../src/lib/rating.js'
 import { bookRatings, bookVs } from './rating.js'
+import { bookStreaks, blacktopResults, cleanStreak } from './streak.js'
 import { key, keyOk, reject } from './queue.js'
 
 const STEP_MS = 1000 / HZ
@@ -105,11 +106,11 @@ export class BtLiveRoom {
       if (p.build) {
         const pos = p.pos === 'big' ? 'big' : 'guard', team = M.teams === 2 ? (p.team === 1 ? 1 : 0) : i % M.teams
         const slot = this.seats.filter(x => x.team === team).length
-        this.seats.push({ vid: str(p.vid, 64), uid: p.uid ?? null, name: str(p.name, 24) || 'Guest', pos, team, slot, build: cleanBuild(p.build, pos), look: p.look ?? null, cpu: null, seat: seatNew(), ws: null, awayT: 0, out: !!p.out })
+        this.seats.push({ vid: str(p.vid, 64), uid: p.uid ?? null, name: str(p.name, 24) || 'Guest', streak: cleanStreak(p.streak), pos, team, slot, build: cleanBuild(p.build, pos), look: p.look ?? null, cpu: null, seat: seatNew(), ws: null, awayT: 0, out: !!p.out })
         return
       }
       const r = realBuild(p.pick) ?? realBuild({ name: 'Stephen Curry', pos: 'guard' })
-      this.seats.push({ vid: str(p.vid, 64), uid: p.uid ?? null, name: str(p.name, 24) || 'Guest', pos: r.pos, team: i % M.teams, slot: Math.floor(i / M.teams), build: r.build, look: r.look, cpu: null, seat: seatNew(), ws: null, awayT: 0 })
+      this.seats.push({ vid: str(p.vid, 64), uid: p.uid ?? null, name: str(p.name, 24) || 'Guest', streak: cleanStreak(p.streak), pos: r.pos, team: i % M.teams, slot: Math.floor(i / M.teams), build: r.build, look: r.look, cpu: null, seat: seatNew(), ws: null, awayT: 0 })
     })
     // (a seat that's out from the start, a 1v1 / 2v2 build never finished, is the CPU's: nobody waits on it)
     this.need = this.seats.filter(x => !x.out).length || 1
@@ -167,7 +168,7 @@ export class BtLiveRoom {
   }
   setupFor(i) {
     const M = MODES[this.mode]
-    return { t: 'seat', i, size: M.perTeam, mode: this.mode, seed: this.seed, seats: this.seats.map(x => ({ name: x.name, pos: x.pos, team: x.team, cpu: !x.vid || !!x.out, look: x.look, build: x.build })) }
+    return { t: 'seat', i, size: M.perTeam, mode: this.mode, seed: this.seed, seats: this.seats.map(x => ({ name: x.name, streak: x.streak || 0, pos: x.pos, team: x.team, cpu: !x.vid || !!x.out, look: x.look, build: x.build })) }
   }
   onMessage(ws, data) {
     const m = parse(data); if (!m) return
@@ -369,6 +370,12 @@ export class BtLiveRoom {
     const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.x.vid, uid: p.x.uid, delta: blacktopDelta({ won: won(p), forfeit: out(p) }) })))
     await bookVs(this.env, people.map(p => ({ uid: p.x.uid, result: out(p) ? 'forfeit' : won(p) ? 'win' : 'loss', position: p.x.pos, match_type: this.mode })))
     if (Object.keys(ratings).length) for (const [w] of this.conns) send(w, { t: 'rated', ratings })
+    // the win streaks (streak.js), guests' too (worked out, never saved): King of the Hill's sides are the men
+    const seated = this.seats.map((x, i) => ({ x, i })).filter(({ x }) => x.vid)
+    const winner = walked || g.phase !== 'over' ? -1 : g.winner
+    const streaks = await bookStreaks(this.env, 'blacktop', blacktopResults(seated.map(p => ({ vid: p.x.vid, uid: p.x.uid, had: p.x.streak || 0, team: teams ? p.x.team : p.i, out: out(p) })), winner))
+    for (const x of this.seats) if (streaks[x.vid] != null) x.streak = streaks[x.vid]
+    if (Object.keys(streaks).length) for (const [w] of this.conns) send(w, { t: 'streaks', mode: 'blacktop', streaks })
   }
   // wire 3: a man's device just spoke; his spot and what it has him doing go straight on to the other screens (drawn
   // only: the game is the ticks'). r: the referee's clock now, u: about how long his message took

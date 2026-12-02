@@ -13,6 +13,8 @@ import { sfx, haptic } from '../../lib/juice'
 
 const STEP = 1000 / HZ
 const FONT = '"BAP Bebas", "Bebas Neue", "BAP Anton", Impact, sans-serif'
+// the flame (components/app/icons.jsx IconFlame), for a man's win streak on the scorebug
+const FLAME_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 1.8c.4 3.1 2.4 4.6 4.1 6.6a8.2 8.2 0 0 1 2.1 5.5A6.9 6.9 0 0 1 12 21.2a6.9 6.9 0 0 1-6.8-7c0-2.4 1-4.3 2.6-6 .3 1.6 1 2.7 2.2 3.3-.2-3.6 1-6.9 2.6-9.7z"/><path fill="rgba(255,255,255,.55)" d="M12.2 11.6c.3 1.6 1.6 2.4 2.1 3.6.7 1.8-.6 3.8-2.4 3.8a2.7 2.7 0 0 1-2.7-2.8c0-1.6 1.2-2.9 3-4.6z"/></svg>'
 const TEAM = ['#4da3ff', '#ff4d5e', '#c792ff']   // Blacktop's two sides (AppBlacktop TEAM_COLORS); King of the Hill's third man
 const GREEN = '#3ddc84', AMBER = '#f2b33d', RED = '#ff5a5a', FLOOD = '#fff0cf'
 // the release, by how far off it was: green on time, amber a touch off, red well off (EARLY sits under the window,
@@ -637,7 +639,14 @@ export function createEngine({ setup, els, on, net = null }) {
       el.className = 'btlv-bug-side'; el.style.setProperty('--tc', setup.colors?.[i] ?? SIDE_COL[i] ?? '#fff')
       ball.className = 'btlv-bug-ball'; nm.className = 'btlv-bug-name'; sc.className = 'btlv-bug-score'; tag.className = 'btlv-bug-tag'
       nm.textContent = nameOf(i); sc.textContent = '0'
-      el.append(ball, nm, tag, sc); box.append(el)
+      // his win streak online, three or more in a row (setup.streaks, a side's: LobbyLive): the flame and the run, after
+      // the name (the right-hand side runs right to left, so there it goes in first)
+      const run = setup.streaks?.[i] ?? 0
+      let st = null
+      if (run >= 3) { st = document.createElement('span'); st.className = 'btlv-bug-streak'; st.title = `${run} wins in a row`; st.innerHTML = `${FLAME_SVG}<b>${Math.min(999, run | 0)}</b>`}
+      // (King of the Hill's three: inside the name's own line, over the score)
+      if (st && n !== 2) { nm.append(st); st = null }
+      el.append(ball, ...(st ? (i === 1 ? [st, nm] : [nm, st]) : [nm]), tag, sc); box.append(el)
       shown.sc.push({ el, sc, tag, v: null, on: null, t: '' })
     }
     shown.bug = koth()

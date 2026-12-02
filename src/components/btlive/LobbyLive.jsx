@@ -9,6 +9,7 @@ import { myVid, myVidKey, clearEntered } from '../../lib/live'
 import { LIVE_URL } from '../../lib/blacktopServer'
 import { currentToken } from '../../lib/supabase'
 import { setLiveLock } from '../../lib/liveLock'
+import { setStreak } from '../../lib/winStreak'
 import { Game } from './BtLive'
 import { openNet } from './net'
 import './btlive.css'
@@ -35,6 +36,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
       onMsg: m => {
         if (m.t === 'pong') return L.net.pong(m)
         if (m.t === 'seat') { setSeat(old => (old && old.seed === m.seed && old.i === m.i ? old : m)); return }
+        if (m.t === 'streaks') { bt.noteStreaks?.(m.streaks); return }
         if (m.t === 'wait' || m.t === 'again' || m.t === 'rated') return
         if (m.t === 'requeue' || m.t === 'gone' || m.t === 'taken') { L.net.close(); setLine('gone'); return }
         if (L.eng) L.eng.onNet(m); else { L.queue.push(m); if (L.queue.length > 30) L.queue.shift() }
@@ -52,6 +54,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
     if (booked.current) return
     booked.current = code
     clearEntered(bt.match?.code)
+    setStreak('blacktop', bt.me?.uid ?? null, 0)
     window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: false, score: null, team: team(), forfeit: true, size } }))
   }
   const live = !!seat && !over
@@ -92,6 +95,8 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
       online: true, mode: koth ? 'koth' : size === 2 ? '2v2' : '1v1', size: koth ? 1 : size, me: seat.i, seed: seat.seed,
       stick: (() => { try { return localStorage.getItem('bap_btlive_stick') === 'two' ? 'two' : 'one' } catch { return 'one' } })(),
       teams, levels: seat.seats.map(() => null), looks, names: byTeam.map(list => list.map(x => x.name).join(' & ') || 'CPU'),
+      // each side's win streak coming in (live/src/streak.js; a side of two: the longer run), the flame from three
+      streaks: byTeam.map(list => Math.max(0, ...list.filter(x => !x.cpu).map(x => x.streak || 0))),
     }
   }, [seat, photoOf, size])
 
@@ -107,8 +112,11 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
       </div>
     )
   }
+  // the win streaks the room just booked, a side's (King of the Hill: a man's, the seats in the room's order): the final
+  // says the winner's run when it's three or more
+  const runs = bt.streaks ? setup.teams.map((_, t) => Math.max(0, ...(bt.match?.players ?? []).filter((p, i) => !p.bot && (koth ? i === t : p.team === t)).map(p => bt.streaks[p.vid] ?? 0))) : null
   return (
-    <Game key={setup.seed} setup={setup} name={setup.looks[setup.me]?.label || 'Guest'} link={link.current} onFinal={onFinal}
+    <Game key={setup.seed} setup={setup} name={setup.looks[setup.me]?.label || 'Guest'} link={link.current} onFinal={onFinal} runs={runs}
       again={asked ? { have: bt.rematchVotes?.size ?? 1, need: koth ? 1 : (bt.match?.players ?? []).filter(p => p.team === team() && !p.bot).length } : null}
       onMenu={() => { if (!over) forfeit(); onMenu() }}
       onRematch={() => { setAsked(true); bt.voteRematch() }} />

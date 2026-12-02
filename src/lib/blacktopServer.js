@@ -13,6 +13,7 @@ import { getUsername } from './discord'
 import { myCosmetics, whenProgressReady } from './progress'
 import { slotsFor, BUILD_SECS, courtChanges } from './blacktopCore'
 import { playOut } from './blacktopPlay'
+import { localStreak, setStreak, takeStreaks } from './winStreak'
 
 // the live server (live/, deployed on Cloudflare); VITE_LIVE_URL overrides it (a local server: ws://localhost:8787)
 import { LIVE_URL } from './liveUrl'
@@ -59,6 +60,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
   // a game this device left before it was decided (reload, the app killed): it's a loss
   useEffect(() => {
     const e = takeEntered('blacktop'); if (!e) return
+    setStreak('blacktop', user?.id ?? null, 0)   // (a forfeit ends the win streak: the server books the same)
     whenProgressReady(() => window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: false, score: null, team: e.team ?? 0, forfeit: true, size: e.size ?? 3 } })))
   }, [])
 
@@ -83,6 +85,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
   const [clock, setClock] = useState(BUILD_SECS)
   const [votes, setVotes] = useState(new Set())
   const [kicked, setKicked] = useState(false)
+  const [streaks, setStreaks] = useState(null)        // the game's new win streaks, { vid: n }, once the server books them
   const [size, setSize] = useState(3)                 // 3v3 or 2v2
   const sizeRef = useRef(3)
   const lobbyRef = useRef(null), roomRef = useRef(null)
@@ -110,7 +113,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
     lobbyRef.current?.close(); lobbyRef.current = null
     const mine = players.find(p => p.vid === meRef.current.vid)
     if (mine?.pos) onSeatPosRef.current?.(mine.pos)
-    setMatch({ code, seed: code, created: Date.now(), ends: Date.now() + BUILD_SECS * 1000, players, bots: practice })
+    setMatch({ code, seed: code, created: Date.now(), ends: Date.now() + BUILD_SECS * 1000, players, bots: practice }); setStreaks(null)
     setPhase('build'); setBuilds({}); setChat([]); setFinal(null); setLocks({}); setMyCalls({}); setVotes(new Set()); arrived.current = new Set()
     if (mine) markEntered({ kind: 'blacktop', code, team: mine.team ?? 0, size: sz })
     // (bl: this phone plays 1v1 and 2v2 live, Blacktop Live: the room hands the builds to a live room, final.live)
@@ -125,6 +128,8 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
         })
         setHere(m.here ?? [])
         setBuilds(m.builds ?? {})
+        setStreaks(m.streaks && typeof m.streaks === 'object' ? m.streaks : null)
+        if (m.streaks) takeStreaks('blacktop', m.streaks, meRef.current.vid, meRef.current.uid)
         setVotes(new Set(m.votes ?? []))
         setLocks(m.locks ?? {})
         if (m.phase === 'build') { setFinal(null); setMyCalls({}); arrived.current = new Set(); setPhase('build') }
@@ -132,6 +137,8 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
         return
       }
       if (m.t === 'here') return setHere(m.here ?? [])
+      // the win streaks the server just booked (live/src/streak.js): the result shows them, and mine is kept
+      if (m.t === 'streaks' && m.streaks && typeof m.streaks === 'object') { setStreaks(m.streaks); takeStreaks('blacktop', m.streaks, meRef.current.vid, meRef.current.uid); return }
       if (m.t === 'build') return setBuilds(b => ({ ...b, [m.from]: { build: m.build, role: m.role, filled: m.filled, done: m.done, player: m.player } }))
       if (m.t === 'final') { setFinal(m.final); setPhase('game'); return }
       if (m.t === 'lock') return setLocks(l => (l[m.pn] ? l : { ...l, [m.pn]: m.calls }))
@@ -161,7 +168,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
     sizeRef.current = sz; setSize(sz)
     setPhase('queue'); setWaited(0); setLobbyChat([]); setKicked(false); setSpots({}); setTables(null)
     // (bl: this phone plays the game live: King of the Hill's lobby only seats one that can)
-    lobbyRef.current = liveSocket(sz === 1 ? '/lobby1' : sz === 2 ? '/lobby2' : sz === 'koth' ? '/lobbyk' : '/lobby', () => ({ t: 'hello', ...meRef.current, bl: 1 }), m => {
+    lobbyRef.current = liveSocket(sz === 1 ? '/lobby1' : sz === 2 ? '/lobby2' : sz === 'koth' ? '/lobbyk' : '/lobby', () => ({ t: 'hello', ...meRef.current, bl: 1, streak: localStreak('blacktop', meRef.current.uid) }), m => {
       // (go: a full lobby's MATCH FOUND count, the ms left as the server sent it: when it runs out on this clock)
       if (m.t === 'lobby') { const at = Date.now(); setSpots(m.spots ?? {}); setTables(Array.isArray(m.tables) ? m.tables.map(x => (x.go != null ? { ...x, goEnds: at + x.go } : x)) : null); setLobbyHere(m.here ?? []); return }
       // why: null (someone took it first), 'account' / 'device' (this account or device has a spot here already)
@@ -259,6 +266,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
   useEffect(() => {
     if (!final?.afk?.includes(me.vid)) return
     setKicked(true)
+    setStreak('blacktop', me.uid, 0)
     const mineT = match?.players.find(p => p.vid === me.vid)?.team ?? 0
     window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: false, score: null, team: mineT, forfeit: true, size: sizeRef.current } }))
     clearEntered(match?.code)
@@ -303,6 +311,8 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
     retry: () => { closeAll(); join(false, sizeRef.current) }, canFill: false, join, practice: (sz = 3) => join(true, sz), testFill: (sz, mimic) => { lobbyRef.current?.send({ t: 'practice', pos: meRef.current.pos, mimic }) }, leave: exit, leaveLobby: leave,
     match, present, builds, clock, role, setRole, chat: visibleChat, sendChat, typing, typers, myTeam, leader: null, isLeader: false,
     final, game, changed, finish, rematchVotes: votes, voteRematch, exit,
+    // (a game played live books its streaks in its own room, components/btlive/LobbyLive.jsx: they come in here)
+    streaks, noteStreaks: x => { if (x && typeof x === 'object') { setStreaks(x); takeStreaks('blacktop', x, meRef.current.vid, meRef.current.uid) } },
     locks, myCalls, call, arrive, lockCalls: () => {}, emotes, emote, kicked, clearKicked: () => setKicked(false),
   }
 }

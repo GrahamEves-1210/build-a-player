@@ -27,7 +27,7 @@ export function kothPick(p) {
 export class KothQueue extends BaseQueue {
   constructor(state, env) {
     // (min = size: never fewer than three; fillSecs only matters below the full count, so it never runs)
-    super(state, env, { size: KOTH_SEATS, min: KOTH_SEATS, fillSecs: 3600, room: 'BTLIVE_ROOM' })
+    super(state, env, { size: KOTH_SEATS, min: KOTH_SEATS, fillSecs: 3600, room: 'BTLIVE_ROOM', streak: 'blacktop' })
     this.picks = new Map()      // vid → his pick (set before the hello is taken, so the third man's hello can start it)
     this.busy = new Set()       // vids being put in a room right now (the room's /init is out): in nobody else's match
   }

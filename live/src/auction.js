@@ -21,6 +21,7 @@ import '../../src/lib/collegeAuction.js'   // college football and basketball's 
 import { BaseQueue, str, send, parse, accept, key, keyOk, reject } from './queue.js'
 import { competeDelta } from '../../src/lib/rating.js'
 import { bookRatings } from './rating.js'
+import { bookStreaks } from './streak.js'
 
 const WAIT_MS = 2400            // the room opens, then the first card is pulled
 const EMPTY_MS = 90000          // everyone gone this long: the auction is called off
@@ -28,9 +29,15 @@ const EMPTY_MS = 90000          // everyone gone this long: the auction is calle
 // one queue a sport ('any': the room draws the position from its seed), or a position's own queue (a phone from before)
 export const validSportPos = (sport, pos) => !!AUCTION_POS[sport] && (pos === AUCTION_ANY || AUCTION_POS[sport].includes(pos))
 
+// an auction's results for the streaks (streak.js): [{ vid, uid, had, result }]
+export function auctionResults(ranked) {
+  const walkover = ranked.filter(p => !p.forfeit).length <= 1
+  return ranked.map(p => ({ vid: p.vid, uid: p.uid ?? null, had: p.streak ?? 0, result: p.forfeit ? 'forfeit' : p.place === 1 ? (walkover ? 'walkover' : 'win') : 'loss' }))
+}
+
 // ── The queue ─────────────────────────────────────────────────────────────────
 export class AuctionQueue extends BaseQueue {
-  constructor(state, env) { super(state, env, { size: AUCTION_SIZE, min: AUCTION_MIN, fillSecs: AUCTION_FILL_SECS, room: 'AUCTION_ROOM', kind: 'au' }) }
+  constructor(state, env) { super(state, env, { size: AUCTION_SIZE, min: AUCTION_MIN, fillSecs: AUCTION_FILL_SECS, room: 'AUCTION_ROOM', kind: 'au', streak: 'auction' }) }
 }
 
 // ── The room: one auction ─────────────────────────────────────────────────────
@@ -74,7 +81,7 @@ export class AuctionRoom {
     // it turns over at the gavel; a card back from the deck was already turned over
     const lot = s.lot && s.stage === 'lot' && !s.lot.known ? { ...s.lot, val: undefined, vals: undefined, extra: undefined } : s.lot
     return {
-      t: 'state', m: this.m, here: this.here(), ranked: this.ranked,
+      t: 'state', m: this.m, here: this.here(), ranked: this.ranked, ...(this.streaks ? { streaks: this.streaks } : {}),
       st: { n: s.n, stage: s.stage, lot, high: s.high, passed: s.passed, sold: s.sold, draw: s.draw, L: s.L, el: now - s.t0, sinceLast: s.last ? now - s.last : null, sinceSold: s.soldAt ? now - s.soldAt : null },
     }
   }
@@ -157,6 +164,10 @@ export class AuctionRoom {
     const uidOf = vid => this.m.players.find(p => p.vid === vid)?.uid ?? null
     const ratings = await bookRatings(this.env, this.ranked.map(p => ({ vid: p.vid, uid: p.uid ?? uidOf(p.vid), delta: competeDelta({ place: p.place, humans, forfeit: !!p.forfeit }) })))
     if (Object.keys(ratings).length) for (const ws of this.conns.keys()) send(ws, { t: 'rated', ratings })
+    // the win streaks: first place a win, the rest a loss, a man who quit a forfeit (all back to 0). The last man
+    // left after everyone else quit (a walkover) keeps the streak he had: nobody bid against him to the end
+    const streaks = await bookStreaks(this.env, 'auction', auctionResults(this.ranked).map(p => ({ ...p, uid: p.uid ?? uidOf(p.vid) })))
+    if (Object.keys(streaks).length) { this.streaks = streaks; for (const ws of this.conns.keys()) send(ws, { t: 'streaks', mode: 'auction', streaks }) }
   }
   bid(vid, n, amount) {
     const { m, st } = this
