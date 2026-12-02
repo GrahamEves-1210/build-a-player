@@ -478,32 +478,13 @@ export function coachCarousel(F, recs, po = new Set()) {
       ev.push({ k: 'fire', s, n: c.n, rec: `${r.w}-${r.l}`, yrs: t })
     }
   }
+  // the GM's own head coach: fired, or another team asking for him (coachFate; Job security on: never). The teams
+  // that called him wait for his answer before they hire (takeJob fills the rest)
+  const fate = coachFate(F, recs, po, open, expW)
+  const held = new Set(fate?.offers ?? [])
   // 4. hires: the market's head coaches, the league's best assistants, a first-timer from outside now and then
   const taken = takenNames(F)
-  for (const s of R.shuffle(open)) {
-    const cands = []
-    // (never a man with the surname of an assistant already on that bench)
-    const lasts = lastsOf(JOBS.map(k => staffOf(F, s)[k]))
-    for (const c of F.cpool) if (c.hy && c.fb !== s && !c.home && !lasts.has(surname(c.n))) cands.push({ c, v: score(c.r, 'hc') + (c.ag >= 66 ? -1.2 : 0) - (c.out ?? 0) * 0.3 - (c.fired === F.year ? 2.6 : 0) + (R.u() - 0.5) * 2.2 })
-    for (const o of SHORTS) { if (o === s) continue; const T = staffOf(F, o); for (const k of ['oc', 'dc']) { const c = T[k]; if (c && c.ag <= 58 && !lasts.has(surname(c.n))) cands.push({ c, from: [o, k], v: score(c.r, 'hc') + 0.35 + (R.u() - 0.5) * 2.2 }) } }
-    const out = genAssistant(R, R.u() < 0.5 ? 'oc' : 'dc', { taken, kind: 'pool', lasts })
-    out.r = out.r.map(v => clamp(1, 10, v + R.int(0, 1)))
-    cands.push({ c: out, v: score(out.r, 'hc') + (R.u() - 0.5) * 2.2 })
-    cands.sort((a, b) => b.v - a.v)
-    const pick = cands[0]
-    const c = pick.c
-    if (pick.from) {
-      const [o, k] = pick.from
-      staffOf(F, o)[k] = null
-      ev.push({ k: 'leave', s: o, n: c.n, to: s, role: k, mine: o === F.team ? 1 : 0 })
-    } else F.cpool = F.cpool.filter(x => x !== c)
-    const was = c.cv
-    delete c.cv; delete c.out; delete c.fired; delete c.fb
-    c.st = F.year + 1; c.hy = c.hy ?? 0
-    if (c.i == null) c.i = F.cid++
-    staffOf(F, s).hc = c
-    ev.push({ k: 'hire', s, n: c.n, from: pick.from ? `${NK(pick.from[0])} ${pick.from[1] === 'oc' ? 'lead assistant' : 'defensive coordinator'}` : null, ...(was && { was: cvWords(was) }), ...(c.hy && { hy: 1 }) })
-  }
+  for (const s of R.shuffle(open.filter(x => !held.has(x)))) hireHead(F, R, s, ev, taken)
   // 5. the assistants: a few move on each summer; every open job is filled (not the GM's: his to fill)
   for (const s of SHORTS) {
     const T = staffOf(F, s)
@@ -527,6 +508,11 @@ export function coachCarousel(F, recs, po = new Set()) {
   if (F.cpool.length > 45) F.cpool = F.cpool.sort((a, b) => (b.real ? 1 : 0) - (a.real ? 1 : 0) || (a.out ?? 0) - (b.out ?? 0)).slice(0, 45)
   // the wire
   // (an assistant hired as a head coach is one item, the hire's: it says where he came from)
+  coachNews(F, ev)
+  F.cev = { y: F.year, ev }
+  return ev
+}
+function coachNews(F, ev) {
   for (const e of ev) {
     if (e.k === 'leave') continue
     const t = e.k === 'fire' ? `The ${NK(e.s)} have fired head coach ${e.n} after a ${e.rec} season${e.yrs > 1 ? `, his ${ordinal(e.yrs)} with the team` : ''}`
@@ -535,8 +521,103 @@ export function coachCarousel(F, recs, po = new Set()) {
           : `${e.n} leaves the ${NK(e.s)} bench to become head coach of the ${NK(e.to)}`
     addNews(F, { k: 'coach', tag: e.k === 'fire' ? 'FIRED' : e.k === 'ret' ? 'RETIRES' : e.k === 'hire' ? 'NEW COACH' : 'STAFF', s: e.k === 'leave' ? e.to : e.s, text: t })
   }
-  F.cev = { y: F.year, ev }
-  return ev
+}
+// a head coach for team s (the carousel's step 4; takeJob for the teams that waited on the GM's coach)
+function hireHead(F, R, s, ev, taken) {
+    const cands = []
+    // (never a man with the surname of an assistant already on that bench)
+    const lasts = lastsOf(JOBS.map(k => staffOf(F, s)[k]))
+    for (const c of F.cpool) if (c.hy && c.fb !== s && !c.home && !lasts.has(surname(c.n))) cands.push({ c, v: score(c.r, 'hc') + (c.ag >= 66 ? -1.2 : 0) - (c.out ?? 0) * 0.3 - (c.fired === F.year ? 2.6 : 0) + (R.u() - 0.5) * 2.2 })
+    for (const o of SHORTS) { if (o === s) continue; const T = staffOf(F, o); for (const k of ['oc', 'dc']) { const c = T[k]; if (c && c.ag <= 58 && !lasts.has(surname(c.n))) cands.push({ c, from: [o, k], v: score(c.r, 'hc') + 0.35 + (R.u() - 0.5) * 2.2 }) } }
+    const out = genAssistant(R, R.u() < 0.5 ? 'oc' : 'dc', { taken, kind: 'pool', lasts })
+    out.r = out.r.map(v => clamp(1, 10, v + R.int(0, 1)))
+    cands.push({ c: out, v: score(out.r, 'hc') + (R.u() - 0.5) * 2.2 })
+    cands.sort((a, b) => b.v - a.v)
+    const pick = cands[0]
+    const c = pick.c
+    if (pick.from) {
+      const [o, k] = pick.from
+      staffOf(F, o)[k] = null
+      ev.push({ k: 'leave', s: o, n: c.n, to: s, role: k, mine: o === F.team ? 1 : 0 })
+    } else F.cpool = F.cpool.filter(x => x !== c)
+    const was = c.cv
+    delete c.cv; delete c.out; delete c.fired; delete c.fb
+    c.st = F.year + 1; c.hy = c.hy ?? 0
+    if (c.i == null) c.i = F.cid++
+    staffOf(F, s).hc = c
+    ev.push({ k: 'hire', s, n: c.n, from: pick.from ? `${NK(pick.from[0])} ${pick.from[1] === 'oc' ? 'lead assistant' : 'defensive coordinator'}` : null, ...(was && { was: cvWords(was) }), ...(c.hy && { hy: 1 }) })
+}
+
+// ── The GM's own head coach: fired, or hired away (2026-12-02) ───────────────
+// The spring's carousel counts for him too, unless Job security is on (F.jobSafe). The owner judges him the way the
+// league's owners judge anyone (the firing odds above: the season, what the roster should have won, the stretch,
+// patience in his first two years); a fired coach gets calls from teams that just let theirs go (up to three, the
+// worst records first). A winner, two seasons in or more, with a deep run or a title, is now and then asked for by a
+// team with an opening (the way coaches move under contract): his call. F.job = { y, k: 'fired' | 'asked', from,
+// rec, yrs, offers, done?, to?, stay? }. While it's open the summer waits (NbaHub: JobCall). His players stay.
+export const jobOpen = F => !!F.job && !F.job.done && F.job.y === F.year && F.phase === 'off'
+export function fireOdds({ w, under, po, last, t }) {
+  let p = w <= 20 ? 0.6 : w <= 27 ? 0.42 : w <= 34 ? 0.24 : w <= 41 ? 0.1 : w <= 48 ? 0.03 : 0.01
+  if (under >= 10) p += 0.25; else if (under >= 6) p += 0.12; else if (under <= -6) p *= 0.4
+  if (po) p *= 0.35
+  const lw = last.reduce((a, x) => a + x[0], 0), lg = last.reduce((a, x) => a + x[0] + x[1], 0)
+  if (last.length === 3 && lw / Math.max(1, lg) < 0.4) p += 0.15
+  p *= t <= 1 ? 0.15 : t === 2 ? 0.55 : 1
+  return clamp(0, 0.9, p)
+}
+function coachFate(F, recs, po, open, expW) {
+  delete F.job
+  if (F.jobSafe || !F.coach) return null
+  const R = rngOf(`${F.seed}-${F.year}-nbamyjob`)
+  const T = staffOf(F, F.team), r = recs[F.team] ?? { w: 41, l: 41 }
+  const st = F.coach.st ?? F.hist?.[0]?.y ?? F.year
+  const t = Math.max(1, F.year - st + 1)
+  const mine = (T.rec ?? []).slice(-t)
+  const jobs = open.filter(s => s !== F.team).sort((a, b) => (recs[a]?.w ?? 41) - (recs[b]?.w ?? 41))
+  if (!jobs.length) return null
+  const yrs = t, rec = `${r.w}-${r.l}`
+  if (R.u() < fireOdds({ w: r.w, under: expW(F.team) - r.w, po: po.has(F.team), last: mine.slice(-3), t })) {
+    F.job = { y: F.year, k: 'fired', from: F.team, rec, yrs, offers: jobs.slice(0, Math.min(3, 1 + R.int(0, 2))) }
+    return F.job
+  }
+  const h = F.hist?.[F.hist.length - 1], champ = F.po?.champ === F.team
+  const deep = h && ['finals', 'champ', 'cf'].includes(h.finish)
+  if (t >= 2 && (champ || deep || r.w >= 58)) {
+    if (R.u() < (champ ? 0.3 : r.w >= 60 ? 0.2 : 0.12)) F.job = { y: F.year, k: 'asked', from: F.team, rec, yrs, offers: [R.pick(jobs)] }
+  }
+  return F.job ?? null
+}
+// his answer: a team from the offers (fired: he takes one; asked: or null, he stays). The teams that waited hire then.
+export function takeJob(F, to = null) {
+  const J = F.job
+  if (!jobOpen(F)) return false
+  if (to != null && !J.offers.includes(to)) return false
+  if (to == null && J.k === 'fired') return false
+  const ev = [], R = rngOf(`${F.seed}-${F.year}-nbamyjob-hires`), taken = takenNames(F)
+  const n = F.coach?.name ?? 'Coach'
+  if (to != null) {
+    const from = F.team, Tf = staffOf(F, from), Tt = staffOf(F, to)
+    if (Tt.hc) return false
+    Tf.hc = null
+    Tt.hc = { mine: 1 }
+    F.team = to
+    F.coach.st = F.year + 1
+    delete F.tof
+    ev.push(J.k === 'fired' ? { k: 'fire', s: from, n, rec: J.rec, yrs: J.yrs } : { k: 'leave', s: from, n, to, role: 'hc', mine: 1 })
+    if (J.k === 'fired') ev.push({ k: 'hire', s: to, n, was: `former ${NK(from)} head coach`, hy: 1 })
+  }
+  // (the teams that held their job for him, and the one he left; an assistant hired away leaves his job to a new man)
+  for (const s of SHORTS) if (s !== F.team && !staffOf(F, s).hc) hireHead(F, R, s, ev, taken)
+  for (const s of SHORTS) {
+    if (s === F.team) continue
+    const T = staffOf(F, s)
+    for (const k of JOBS) if (!T[k]) { const c = genAssistant(R, k, { taken, lasts: lastsOf(Object.values(staffMen(F, s))) }); if (c.i == null) c.i = F.cid++; delete c.cv; delete c.out; c.st = F.year + 1; c.sd = k; T[k] = c }
+  }
+  coachNews(F, ev)
+  if (to != null && J.k === 'asked') addNews(F, { k: 'coach', tag: 'NEW COACH', s: to, text: `${n} leaves the ${NK(J.from)} to become head coach of the ${NK(to)}` })
+  F.cev = { y: F.year, ev: [...(F.cev?.ev ?? []), ...ev] }
+  J.done = 1; if (to != null) J.to = to; else J.stay = 1
+  return true
 }
 const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
 // Coach of the Year: the head coach whose team beat what its roster should have won by the most (a winning team)

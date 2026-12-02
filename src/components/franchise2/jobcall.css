@@ -1,0 +1,16 @@
+/* THE HEAD COACH'S JOB (JobCall.jsx): fired, or asked for. A chyron, the line, the teams that called as rows. */
+.jc { display: grid; gap: 14px; width: 100%; max-width: 720px; }
+.jc-lede { margin: 0; font-family: var(--fk-b); font-weight: 500; font-size: 16px; line-height: 1.4; color: #fff; }
+.jc-list { display: grid; gap: 10px; }
+.jc-team { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 10px 12px; padding: 12px; background: var(--fk-g2, #14181e); box-shadow: inset 4px 0 0 var(--tc, #fff); }
+.jc-logo { display: grid; place-items: center; }
+.jc-txt { display: grid; gap: 3px; min-width: 0; }
+.jc-txt b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; line-height: 1; text-transform: uppercase; color: #fff; }
+.jc-txt small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .3px; color: var(--fk-mute); }
+.jc-team > :last-child { grid-column: 1 / -1; }
+.jc-stay { justify-self: center; }
+.jc-note { margin: 0; font-family: var(--fk-b); font-size: 13px; line-height: 1.4; color: var(--fk-mute); }
+@media (min-width: 900px) {
+  .jc-team { grid-template-columns: 52px 1fr 280px; }
+  .jc-team > :last-child { grid-column: auto; }
+}

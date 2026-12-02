@@ -9,6 +9,9 @@ const CLS = { root: 'fr-rule', top: 'fr-rule-top', group: 'fr-rule-seg' }
 const CAP_WHAT = { on: 'The NFL cap', off: 'Sign anyone' }
 const INJ_WHAT = { on: 'Players get hurt', off: 'Nobody gets hurt' }
 const SANDBOX_WHAT = { on: 'Builds into the draft', off: 'The real league' }
+// JOB SECURITY (2026-12-02): off is the real league's way (a bad stretch gets the head coach fired, a winner gets
+// asked about other jobs: carousel.js / nba/coach.js coachFate); on, nobody fires him and nobody calls
+const JOB_WHAT = { on: 'Never fired or hired away', off: 'Fired or hired away' }
 export function LeagueRules({ value, onChange, nick, className = '', capWhat = CAP_WHAT }) {
   return (
     <div className={`fr-rules ${className}`}>
@@ -19,6 +22,8 @@ export function LeagueRules({ value, onChange, nick, className = '', capWhat = C
       {/* (Sandbox: where the league has one, value.sandbox there) */}
       {value.sandbox != null && <Switch mode={value.sandbox ? 'on' : 'off'} modes={ONOFF} what={SANDBOX_WHAT} title="Sandbox" sub="your builds in the draft"
         onPick={m => onChange({ sandbox: m === 'on' })} cls={CLS} />}
+      {value.job != null && <Switch mode={value.job ? 'on' : 'off'} modes={ONOFF} what={JOB_WHAT} title="Job security" sub="the head coach's job"
+        onPick={m => onChange({ job: m === 'on' })} cls={CLS} />}
     </div>
   )
 }

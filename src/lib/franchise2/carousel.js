@@ -22,7 +22,7 @@
 // them. The wire reports each move (coachWire).
 //   F.car = { y, v: 2, ev: [moves], mine: { oc|dc: { iv: [ids interviewed], gone: [ids] } }, hd (the head-coach hires
 //   are done), done }  (a car with no v: an older save's, its hires already done in openCarousel)
-import { SHORTS, strength } from './league'
+import { SHORTS, TEAM, strength } from './league'
 import { records, recText } from './standings'
 import { rngOf, clamp, roll } from './rng'
 import { coachName } from './coachNames'
@@ -153,6 +153,8 @@ export function openCarousel(F) {
       ev({ k: 'fire', role: 'hc', s, n: c.n, id: c.i, rec: recText(r), yrs: t })
     }
   }
+  // the GM's own head coach: fired, or another team asking for him (coachFate; Job security on: never)
+  coachFate(F, { recs, po, expW, hcOpen })
   // coordinators whose side sank (the head coach kept: a new one decides his own staff below)
   for (const s of SHORTS) {
     if (s === F.team) continue
@@ -449,6 +451,67 @@ export function closeCarousel(F) {
   if (F.cpool.length > 40) F.cpool = F.cpool.sort((a, b) => (b.hy ? 1 : 0) - (a.hy ? 1 : 0) || a.out - b.out).slice(0, 40)
   car.done = 1; delete car.mine; delete car.ranks
   F.stage = 'awards'
+}
+
+// ── The player's head coach: fired, or hired away (2026-12-02) ───────────────
+// Black Monday counts for him too, unless Job security is on (rules.js F.jobSafe). The owner judges him on the
+// grounds he judges anyone (firePay: the season, his tenure here, the stretch, what the roster should have won), and
+// a fired coach with a winning past is hired again: the teams that just fired theirs call (up to three, the openings
+// with the worst records first, the way a coach who's just been let go gets the rebuilding jobs). A winner, two
+// seasons in or more, with a playoff run or a title behind him, is now and then asked for by a team with an opening
+// (the way Gruden, Payton and Belichick moved under contract): his call, stay or go.
+// F.job = { y, k: 'fired' | 'asked', from, rec, offers: [shorts], done?, to? }. While it's open the offseason waits
+// (Hub: JobCall). His players stay where they're signed: a coach moves, the roster doesn't.
+export const jobOpen = F => !!F.job && !F.job.done && F.job.y === F.year && F.phase === 'off'
+export function coachFate(F, { recs, po, expW, hcOpen }) {
+  delete F.job
+  if (F.jobSafe || !F.coach) return null
+  const R = rngOf(`${F.seed}-${F.year}-myjob`)
+  const T = staffOf(F, F.team), r = recs[F.team], w = r.w + r.t / 2
+  const st = F.coach.st ?? F.hist?.[0]?.y ?? F.year
+  const t = Math.max(1, F.year - st + 1)
+  const rec = (T.rec ?? []).slice(-t)
+  const open = hcOpen.filter(s => s !== F.team).sort((a, b) => recs[a].w - recs[b].w)
+  if (!open.length) return null
+  const me = staffMen(F, F.team).hc ?? { r: [] }
+  if (R.u() < firePay(me, rec, { w, t, po: po.has(F.team), exp: expW(F.team) })) {
+    F.job = { y: F.year, k: 'fired', from: F.team, rec: recText(r), yrs: t, offers: open.slice(0, Math.min(3, 1 + R.int(0, 2))) }
+    return F.job
+  }
+  const trips = rec.filter(x => x[3]).length, champ = F.po?.champ === F.team
+  if (t >= 2 && po.has(F.team) && (champ || trips >= 2 || w >= 12)) {
+    const p = champ ? 0.3 : w >= 13 ? 0.2 : 0.12
+    if (R.u() < p) F.job = { y: F.year, k: 'asked', from: F.team, rec: recText(r), yrs: t, offers: [R.pick(open)] }
+  }
+  return F.job ?? null
+}
+// his answer: a team from the offers (fired: he must take one; asked: or null, he stays)
+export function takeJob(F, to = null) {
+  const J = F.job
+  if (!jobOpen(F)) return false
+  if (to == null) { if (J.k === 'fired') return false; J.done = 1; J.stay = 1; return true }
+  if (!J.offers.includes(to)) return false
+  const from = F.team, Tf = staffOf(F, from), Tt = staffOf(F, to), n = F.coach?.name ?? 'Coach'
+  if (Tt.hc) return false
+  const call = { ...(Tf.call ?? { off: 'oc', def: 'dc' }) }
+  Tf.hc = null; Tf.call = { off: Tf.oc ? 'oc' : 'hc', def: Tf.dc ? 'dc' : 'hc' }
+  Tt.hc = { mine: 1 }
+  // (he calls the side he called before, with the new staff's coordinators on the rest)
+  Tt.call = { off: call.off === 'hc' || !Tt.oc ? 'hc' : 'oc', def: call.def === 'hc' || !Tt.dc ? 'hc' : 'dc' }
+  F.team = to
+  F.coach.st = F.year + 1
+  // the new building: its own buzz and its own locker room; the budget his new owner spends
+  const real = TEAM[to]
+  F.hype = clamp(20, 80, Math.round(45 + ((real?.off ?? 6) + (real?.def ?? 6) - 12) * 3))
+  F.chem = 55; F.streak = 0
+  delete F.tof; delete F.talks; delete F.xt
+  if (F.car) { F.car.mine = {}; if (F.car.ranks == null) F.car.ranks = {} }
+  const ev = J.k === 'fired'
+    ? [{ k: 'fire', role: 'hc', s: from, n, rec: J.rec, yrs: J.yrs }, { k: 'hire', role: 'hc', s: to, n, from: `former ${nickOf(from)} head coach`, mine: 1 }]
+    : [{ k: 'leave', s: from, to, n, mine: 1 }]
+  if (F.car?.ev) F.car.ev.push(...ev)
+  J.done = 1; J.to = to
+  return true
 }
 
 // ── The player's head coach: the owner's patience ────────────────────────────
