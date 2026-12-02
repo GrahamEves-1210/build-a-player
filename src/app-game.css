@@ -8967,3 +8967,11 @@ html:is(.is-app, .app-look) .spin-respin-half:last-child { border-radius: 0 14px
 html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-radius: 14px !important; }
 /* Franchise team pick: the full city under each badge, small enough to fit (owner 12-01) */
 .fsu-tm .fsu-tm-city { font-size: 11px; line-height: 1.1; letter-spacing: .02em; text-align: center; white-space: normal; max-width: 100%; }
+
+/* Career season's game rows (owner 12-01): the score in the same place on every row, centred between the two sides;
+   the opponent's name on one line, cut short if it has to be */
+.sm-now-match { display: grid !important; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; align-items: center; gap: 10px; }
+.sm-now-match > .sm-now-side:first-child { justify-self: start; }
+.sm-now-match > .sm-now-side:last-child { justify-self: end; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 6px; }
+.sm-now-match > .sm-now-side:last-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sm-now-score { justify-self: center; white-space: nowrap; }
