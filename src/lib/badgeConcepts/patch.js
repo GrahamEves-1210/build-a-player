@@ -124,7 +124,7 @@ export function draw(team, { size = 200, place } = {}) {
   const P = palette(t)
   const u = 'hp' + (++seq).toString(36) + '_'
   const n = t.length
-  const RO = 47.4, RE = 43, RB = 30.2          // outer edge, edge/band seam, band/centre seam
+  const RO = 47.4, RE = 43, RB = 32.4   // (the centre wider for a bigger code, owner 12-02)          // outer edge, edge/band seam, band/centre seam
   const RM = (RE + RB) / 2 + 0.2
   const defs =
     // twill: a fine diagonal weave
@@ -168,8 +168,8 @@ export function draw(team, { size = 200, place } = {}) {
   // the code: tackle twill. The face over its backing, the backing edged in the face's thread, a soft lift under it
   const codeEl = tier => {
     // (owner 12-02: the code bigger and cleaner: the condensed block, not the ornate varsity)
-    const c = tier === 'l' ? flatWord('mono', t, 50, 50.6, n >= 3 ? 26 : 30, 2 * RB * 0.9, 3, 1)
-      : tier === 'm' ? flatWord('mono', t, 50, 50.6, n >= 3 ? 28 : 32, 2 * RB * 0.88, 3, 1)
+    const c = tier === 'l' ? flatWord('mono', t, 50, 50.8, n >= 3 ? 33 : 37, 2 * RB * 0.88, 3, 1)
+      : tier === 'm' ? flatWord('mono', t, 50, 50.8, n >= 3 ? 34 : 38, 2 * RB * 0.94, 3, 1)
         : flatWord('mono', t, 50, 50.5, n >= 3 ? 40 : 46, 74, 4, 1)
     const s = w => `stroke-width="${f2(w / c.k)}" stroke-linejoin="round"`
     const id = u + 'c' + tier
