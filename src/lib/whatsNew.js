@@ -74,6 +74,13 @@ const DEC_2 = {
         'Career\'s weekly stat line is easier to read',
       ],
     },
+    {
+      name: 'Performance',
+      items: [
+        'Lower memory use: jerseys and badges load as they come into view and are cleared when you leave a screen',
+        'Smoother play over long sessions',
+      ],
+    },
   ],
 }
 const NOV_26 = {
