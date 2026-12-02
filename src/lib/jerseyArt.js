@@ -759,7 +759,7 @@ export const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComp
 // gives where its jersey's neck point is (cx, neckY: the bottom of the V / the front of the crew neck) and how wide
 // its chest is, in its own drawing units. FIG_REF: the same points on the cards' 200-unit drawings.
 // a team whose place reads wrong on a chest: the Clippers' is "LA", the Lakers' "Los Angeles" (owner 12-01: "clippers should use LAC")
-const PLACE_AS = { 'nba.LAC': 'LAC' }
+const PLACE_AS = { 'nba.LAC': 'LAC', 'nba.OKC': 'OKC' }   // (owner 12-02: a city too long for the chest goes by its letters)
 const FIG_REF = { tee: { neck: 48, w: 102 }, tank: { neck: 48, neckR: 40.5, w: 92 }, soc: { neck: 28, w: 104 } }
 export const cutOf = league => (league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee')
 export function figureKit(league, team, colors, place = '') {
