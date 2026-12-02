@@ -16,6 +16,8 @@ import { rotOrder, swapRot, moveRot, benchDnp, dnpStarter } from './rotOrder'
 import { NbaBoxSheet } from './NbaGameDay'
 import OfferSteppers from './OfferSteppers'
 import { teamWords } from '../../../lib/franchise2/nba/news'
+import { setManRating } from '../../../lib/franchise2/nba/builds'
+import { GradePick, useGradeEdit } from '../GradePick'
 
 // THE ROSTERS: the GM's rotation (the order, the starters, the minutes he wants for a man), any team's roster, a
 // man's page (his ratings, his contract year by year, his career) and the GM's schedule, the whole season of it.
@@ -134,6 +136,7 @@ export const retiredOf = (F, id) => (F.retired ?? []).find(r => r.i === id) ?? n
 // (can a tap on this id open a page: a man in the league, on the street, in the draft class, or on the retired list)
 export const canOpenMan = (F, id) => id != null && !!(manOf(F, id) || retiredOf(F, id))
 export function PlayerSheet({ F, act, id, owner, onClose }) {
+  const edit = useGradeEdit(F, act)
   const p = manOf(F, id)
   const s = teamOfMan(F, id)
   const mine = !!act && s === F.team
@@ -165,7 +168,7 @@ export function PlayerSheet({ F, act, id, owner, onClose }) {
         {perGameLine(F, p) && <p className="nb-sheet-line">{seasonText(F.year)}: {perGameLine(F, p, true)}</p>}
         {mine && <MineActs F={F} act={act} p={p} onClose={onClose} />}
         {pros && <ScoutReport F={F} p={p} />}
-        <Ratings p={p} />
+        <Ratings p={p} edit={edit} />
         {pros ? <section className="nb-sec"><h3 className="nb-sec-h">Contract</h3><p className="nb-sec-note">{p.dt ? `Drafted by the ${TEAM[p.dt].name}. His first deal is signed when the draft closes.` : `In the ${F.year + 1} draft class.`}</p></section> : <Contract F={F} p={p} />}
         <Career F={F} p={p} s={s} />
         <Honors p={p} />
@@ -176,20 +179,29 @@ export function PlayerSheet({ F, act, id, owner, onClose }) {
 }
 
 const CATS = { guard: GUARD_CATEGORIES, big: BIG_CATEGORIES }
-function Ratings({ p }) {
+// (edit: Sandbox's editing state, GradePick.jsx useGradeEdit: each grade a key that opens the row of grades)
+function Ratings({ p, edit = null }) {
   if (!p.a) return null
   const cats = CATS[p.g] ?? [{ id: 'all', label: 'Ratings', types: TYPES[p.g] ?? Object.keys(p.a) }]
+  const on = !!edit?.on
   return (
     <section className="nb-sec">
       <h3 className="nb-sec-h">Ratings</h3>
+      {on && <p className="gpk-note">Sandbox · tap a grade to change it</p>}
       <div className="nb-grades">
         {cats.map(c => (
           <div key={c.id} className="nb-grade-cat">
             <small>{c.label}</small>
-            {c.types.map(k => <span key={k} className="nb-grade"><span>{BUCKET_ATTR[k]?.label ?? k}</span><b className={`is-${gradeTone(p.a[k])}`}>{valToGrade(p.a[k] ?? 0)}</b></span>)}
+            {c.types.map(k => {
+              const inner = <><span>{BUCKET_ATTR[k]?.label ?? k}</span><b className={`is-${gradeTone(p.a[k])}`}>{valToGrade(p.a[k] ?? 0)}</b></>
+              return on
+                ? <button key={k} type="button" className={`nb-grade${edit.open?.key === k ? ' is-open' : ''}`} onClick={() => edit.setOpen(edit.open?.key === k ? null : { key: k, label: BUCKET_ATTR[k]?.label ?? k })}>{inner}</button>
+                : <span key={k} className="nb-grade">{inner}</span>
+            })}
           </div>
         ))}
       </div>
+      {edit?.open && <GradePick pick={{ ...edit.open, val: p.a[edit.open.key] ?? 0 }} onClose={() => edit.setOpen(null)} onPick={(k, v) => edit.run(X => setManRating(X, p.i, k, v))} />}
     </section>
   )
 }

@@ -8,6 +8,7 @@ import { Slots } from '../Slots'
 import NbaSetup from './NbaSetup'
 import '../fr2.css'
 import './nba.css'
+import { setSandboxAct } from '../GradePick'
 const NbaHub = lazy(() => import('./NbaHub'))
 
 // BASKETBALL FRANCHISE: take over an NBA team as its general manager and run it season after season. The same frame
@@ -72,6 +73,7 @@ export default function NbaFranchise({ user, onHome, onBuild, built, onBuiltTake
     bump(n => n + 1)
     return out
   }, [flush])
+  useEffect(() => { setSandboxAct(act); return () => setSandboxAct(null) }, [act])   // (Sandbox: any man's page can edit his ratings, GradePick.jsx)
   useEffect(() => {
     const away = () => { if (document.visibilityState === 'hidden') flush() }
     window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', away)

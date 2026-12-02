@@ -9,6 +9,7 @@ import { FranchiseWait } from './FranchiseCard'
 import { touch } from './perf'
 const Hub = lazy(() => import('./Hub'))   // (the season's screens load once a franchise is open: the slots and the setup don't wait on them)
 import './fr2.css'
+import { setSandboxAct } from './GradePick'
 const KitPage = import.meta.env.DEV ? lazy(() => import('./KitPage')) : null   // (dev only: ?fkit shows the kit)
 
 // FRANCHISE (take two): take over an NFL team, put your own builds on it, and run it season after season.
@@ -63,6 +64,7 @@ export default function FranchiseMode({ user, onHome, onBuild, built, onBuiltTak
     bump(n => n + 1)
     return out
   }, [flush])
+  useEffect(() => { setSandboxAct(act); return () => setSandboxAct(null) }, [act])   // (Sandbox: any man's page can edit his ratings, GradePick.jsx)
   useEffect(() => {
     const away = () => { if (document.visibilityState === 'hidden') flush() }
     window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', away)

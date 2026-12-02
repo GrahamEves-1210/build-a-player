@@ -173,3 +173,18 @@ export function growBuilds(F) {
   return out
 }
 export { SPOTS }
+
+// SANDBOX (owner 12-02: "edit ratings" means every man in the league, from his page): one rating set to a grade
+// (0-11), his OVR worked out again at his listed spot (and his peak with it); a build's own build follows his ratings
+export function setManRating(F, id, k, v) {
+  let p = null
+  for (const t of Object.values(F.teams ?? {})) { p = t.r.find(x => x.i === id); if (p) break }
+  p ??= (F.fa ?? []).find(x => x.i === id) ?? (F.dc ?? []).find(x => x.i === id) ?? null
+  if (!p?.a) return null
+  p.a = { ...p.a, [k]: clamp(0, 11, Math.round(v)) }
+  p.o = ovrOf(p)
+  p.pk = Math.max(p.pk ?? p.o, baseOvrOf(p))
+  const B = p.b != null ? F.builds?.[p.b] : null
+  if (B?.build?.[k]) B.build = { ...B.build, [k]: { ...B.build[k], val: p.a[k] } }
+  return p
+}

@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   TEAM, POS_LABEL, gradeOf, realOf, jersey, groupOf, GROUP, capSheet, cutCost, leagueStats, statLine, CAREER_KEYS, CAREER_LABEL,
-  ratingsOf, marketKey, MARKET_LABEL, AWARD_SHORT, placeOf, slotName, cutMan, MIN, cutRoom, capYear,
+  ratingsOf, marketKey, MARKET_LABEL, AWARD_SHORT, placeOf, slotName, cutMan, MIN, cutRoom, capYear, setRating,
 } from '../../lib/franchise2'
+import { GradePick, useGradeEdit } from './GradePick'
 import { genFace } from '../../lib/franchise2/faces'
 import { outText } from '../../lib/franchise2/injury'
 import { hurtText } from '../../lib/franchise2/copy'
@@ -81,18 +82,22 @@ function traitsFor(F, p) {
   if (p.b != null) return F.builds[p.b]?.build ?? {}
   return ratingsOf(p) ?? {}
 }
-export function Grades({ F, p }) {
+// (edit: Sandbox's editing state, useGradeEdit: each grade a key that opens the row of grades)
+export function Grades({ F, p, edit = null }) {
   const T = TYPES_OF[p.p] ?? [], R = traitsFor(F, p), L = LABELS[p.p] ?? {}
+  const on = !!edit?.on
   return (
     <div className="fd-grades">
       {T.map((t, i) => {
         const v = R[t]?.val ?? 5
+        const Tag0 = on ? 'button' : 'span'
         return (
-          <span key={t} className="fd-grade" style={{ '--g': spectrumColor(v), '--k': Math.max(0.04, v / 11), '--d': `${i * 30}ms` }}>
+          <Tag0 key={t} type={on ? 'button' : undefined} className={`fd-grade${edit?.open?.key === t ? ' is-open' : ''}`} style={{ '--g': spectrumColor(v), '--k': Math.max(0.04, v / 11), '--d': `${i * 30}ms` }}
+            onClick={on ? () => edit.setOpen(edit.open?.key === t ? null : { key: t, label: L[t]?.label ?? t }) : undefined}>
             <small>{(L[t]?.label ?? t).toUpperCase()}</small>
             <i aria-hidden="true"><em /></i>
             <b>{valToGrade(v)}</b>
-          </span>
+          </Tag0>
         )
       })}
     </div>
@@ -105,6 +110,7 @@ const HON = { 1: 'PRO BOWL', 2: 'ALL-PRO' }
 const CODE_NAME = { MVP: 'MVP', OPOY: 'OPOY', DPOY: 'DPOY', OROY: 'OROY', DROY: 'DROY' }
 export function PlayerPage({ F, id, owner, act, onClose }) {
   const [sure, setSure] = useState(false)
+  const edit = useGradeEdit(F, act)
   const found = useMemo(() => { for (const s of Object.keys(F.teams)) { const p = F.teams[s].r.find(x => x.i === id); if (p) return { p, s } } const p = (F.fa ?? []).find(x => x.i === id); return p ? { p, s: null } : null }, [F, id, F.teams[F.team].r.length]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const k = e => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
   if (!found) return null
@@ -145,7 +151,10 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
         <div className="dl-about dl-page-scout"><ScoutNote p={p} own={mine} />{F.phase === 'off' && <LastLine F={F} p={p} />}</div>
         {p.in ? <div className="fd-hurt"><Tag tone="inj">{p.ij?.l ? `${String(p.ij.l).toUpperCase()}${F.phase === 'done' || F.phase === 'off' ? ` · ${hurtText(F, p, outText)}` : ''}` : hurtText(F, p, outText)}</Tag></div> : null}
         <div className="fd-h">RATINGS</div>
-        <Grades F={F} p={p} />
+        {edit.on && <p className="gpk-note">Sandbox · tap a grade to change it</p>}
+        <Grades F={F} p={p} edit={edit} />
+        {edit.open && <GradePick pick={{ ...edit.open, val: traitsFor(F, p)[edit.open.key]?.val ?? 5 }} onClose={() => edit.setOpen(null)}
+          onPick={(k, v) => edit.run(X => setRating(X, p.i, k, v))} />}
         {now && (
           <>
             <div className="fd-h">{F.year} SEASON</div>

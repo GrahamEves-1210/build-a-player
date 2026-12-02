@@ -1,0 +1,12 @@
+/* Sandbox: a man's grades as keys, and the row of twelve grades a tap opens (GradePick.jsx) */
+.gpk-note { margin: -2px 0 8px; font-family: var(--fk-b, inherit); font-size: 13px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--fk-gold-hi, #f5c84c); }
+button.fd-grade, button.nb-grade { width: 100%; border: 0; color: inherit; text-align: left; cursor: pointer; }
+button.fd-grade.is-open, button.nb-grade.is-open { outline: 2px solid var(--g, #62E29F); outline-offset: -2px; }
+.gpk { margin: 8px 0 4px; padding: 10px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .12); }
+.gpk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.gpk-top b { font-family: var(--fk-d, 'Bebas Neue', sans-serif); font-weight: 400; font-size: 20px; letter-spacing: .6px; text-transform: uppercase; color: #fff; }
+.gpk-done { min-height: 36px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: #fff; font-family: var(--fk-d, 'Bebas Neue', sans-serif); font-size: 17px; letter-spacing: .8px; cursor: pointer; }
+.gpk-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.gpk-g { min-height: 40px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: var(--g); font-family: var(--fk-d, 'Bebas Neue', sans-serif); font-size: 20px; cursor: pointer; }
+.gpk-g.is-on { background: var(--g); color: #0a0c0f; border-color: var(--g); }
+@media (min-width: 640px) { .gpk-row { grid-template-columns: repeat(12, minmax(0, 1fr)); } }

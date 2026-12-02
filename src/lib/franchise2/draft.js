@@ -216,6 +216,30 @@ export function ratingsOf(p) {
   return out
 }
 
+// SANDBOX (owner 12-02: "edit ratings" means every man in the league, from his page): one rating set to a grade
+// (0-11). A league man's ratings are written into his own string (p.a) and his OVR worked out from them, the way the
+// build page's do, so the sims, the depth chart and the market all read the new man; a build's go into its build.
+export function setRating(F, id, type, v) {
+  let p = null
+  for (const s of Object.keys(F.teams ?? {})) { p = F.teams[s].r.find(x => x.i === id); if (p) break }
+  p ??= (F.fa ?? []).find(x => x.i === id) ?? null
+  if (!p || !TYPES_OF[p.p]?.includes(type)) return null
+  const val = clamp(0, 11, Math.round(v))
+  if (p.b != null) {
+    const B = F.builds?.[p.b]
+    if (!B) return null
+    B.build = { ...B.build, [type]: { ...(B.build?.[type] ?? { type }), val } }
+    const o = ovrOf(p.p, B.build)
+    if (Number.isFinite(o) && o > 0) p.o = o
+    return p
+  }
+  const cur = ratingsOf(p)
+  const vals = TYPES_OF[p.p].map(t => (t === type ? val : cur?.[t]?.val ?? 5))
+  p.a = enc(vals)
+  p.o = ovrV(p.p, vals)
+  return p
+}
+
 // ── The scouting budget ──────────────────────────────────────────────────────
 export const PER_WEEK = F => (F.coach?.style === 'recruiter' ? 4 : 3)
 // the weeks gone by since the class was made (the regular season, then the playoffs; the offseason counts them all)
