@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { LegacyIco, withLegacy } from './GainIcons'
+import AsgBox from './AsgBox'
 import { noPhotoName, photoOr } from '../../lib/noPhoto'
 import { seeded } from '../../lib/rng'
 import { playoffWeather } from '../../utils/simulation'
@@ -1195,7 +1196,8 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
               ) : e.bye ? (
                 <div key={`b${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">WEEK {e.bye.wk} · BYE</span><b>{byeLine(c, e.bye)}</b></div>
               ) : e.note ? (
-                <div key={`n${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">{e.k ? `${S.gameWord} ${weekOfGame(c, e.k)} · ` : ''}{e.noteKind}</span><b>{e.note}</b></div>
+                e.asg && a.asg?.box ? <AsgNote key={`n${e.k}-${i}`} c={c} e={e} box={a.asg.box} head={`${e.k ? `${S.gameWord} ${weekOfGame(c, e.k)} · ` : ''}${e.noteKind}`} />
+                  : <div key={`n${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">{e.k ? `${S.gameWord} ${weekOfGame(c, e.k)} · ` : ''}{e.noteKind}</span><b>{e.note}</b></div>
               ) : e.moment ? (
                 <div key={`m${e.k}-${i}`} className="cr-feed-moment"><span className="ag-eyebrow">{S.isSoccer ? `MATCH ${e.k + 1}` : S.isBaseball ? `GAME ${e.k + 1}` : `${S.gameWord} ${weekOfGame(c, e.k + (e.moment.inGame && a.bye ? 1 : 0))}`} · {e.moment.title}</span><b>{e.option.label}</b>{e.outcome?.line && <small>{e.outcome.line}</small>}</div>
               ) : (
@@ -2481,3 +2483,15 @@ const BaseballRecap = bbScreen('BaseballRecap'), BaseballContract = bbScreen('Ba
 // a stat as its sport prints it (baseball's .312 and 2.45: S.fmtStat), else a count or a one-decimal rate
 const fmtK = (S, k, v) => (S?.fmtStat ? S.fmtStat(k, v) : fmt(v))
 const ICONS = { ring: IconRing, trophy: IconTrophy, crown: IconCrown, medal: IconMedal, star: IconStar, flame: IconFlame }
+
+// the All-Star Game in the feed (lib/allStarGame.js): the line, and its box score a tap away
+function AsgNote({ c, e, box, head }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="cr-feed-moment is-note">
+      <span className="ag-eyebrow">{head}</span><b>{e.note}</b>
+      <button type="button" className="cr-asg-box" onClick={() => { setOpen(true); sfx('tap') }}>Box score</button>
+      {open && <AsgBox box={box} year={c.season != null ? c.season + 1 : null} onClose={() => setOpen(false)} />}
+    </div>
+  )
+}

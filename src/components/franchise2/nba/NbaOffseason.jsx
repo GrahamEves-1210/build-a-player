@@ -396,6 +396,12 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
   const starred = rows(F, F.board ?? []).filter(p => !p.dt)
   const best = starred[0] ?? board[0] ?? null
   const simTo = () => { const r = act(X => draftTo(X)) ?? []; setRecent(r.filter(Boolean).map(x => x.pick.n)); setSel(null); sfx('flip'); toTop() }
+  // SKIP THE DRAFT (2026-12-02, players): every pick left made at once, his own by the scouts (draft.js cpuPick: the
+  // best man on the board, leaning to what the roster lacks), then straight to the picks made
+  const skip = () => {
+    act(X => { for (const r of draftTo(X, { stopMine: false })) if (r?.pick.t === X.team) addNews(X, { k: 'draft', tag: 'DRAFT', s: X.team, text: `With the No. ${r.pick.n} pick, the ${TEAM[X.team].name} select ${r.man.n}, ${r.man.p}, ${r.man.c}` }) })
+    setRecent([]); setSel(null); setShow('made'); sfx('whistle'); haptic('medium'); toTop()
+  }
   const pick = id => {
     const r = act(X => { const r = makePick(X, id); if (r) addNews(X, { k: 'draft', tag: 'DRAFT', s: X.team, text: `With the No. ${r.pick.n} pick, the ${TEAM[X.team].name} select ${r.man.n}, ${r.man.p}, ${r.man.c}` }); return r })
     if (r) setRecent([r.pick.n])
@@ -417,6 +423,7 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
         </details>
       )}
       {pk && !made.length && onBuild && <SandboxBox F={F} act={act} onBuild={onBuild} />}
+      {pk && <button type="button" className="fh-textbtn nbo-skipdraft" onClick={skip}>{made.length ? 'Auto-draft the rest' : 'Skip the draft · auto-draft every pick'}</button>}
       {pk && mine && <p className="nbo-note">{`The ${nick(F.team)} are on the clock. ${(F.sp ?? 0) > 0 ? `${F.sp} scouting ${F.sp === 1 ? 'report' : 'reports'} left${F.sp > SCOUT_CARRY ? ` (only ${SCOUT_CARRY} carry over to next year's class)` : ''}. ` : ''}Pick a man from the board, or take the best available: ${starred.length ? 'the top of the starred board' : 'the top of the consensus board (star men to set a board of the team’s own)'}.`}</p>}
       <div className="nb-by" role="tablist">
         {pk && <button type="button" role="tab" aria-selected={show === 'board'} className={show === 'board' ? 'is-on' : ''} onClick={() => setShow('board')}>Big board</button>}
@@ -461,7 +468,7 @@ function SandboxBox({ F, act, onBuild }) {
     <div className="nbo-sbx is-locked">
       <b className="nbo-sbx-h">Sandbox</b>
       <button type="button" className="nbo-sbx-add is-locked" aria-disabled="true" onClick={() => sfx('deny')}>Add a prospect</button>
-      <p className="nbo-note">Turn Sandbox on in League rules on the hub and a build can go into the draft class.</p>
+      <p className="nbo-note">Turn Sandbox on in the Settings tab and a build can go into the draft class.</p>
     </div>
   )
   if (!on) return null

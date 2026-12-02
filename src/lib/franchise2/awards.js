@@ -197,7 +197,7 @@ export function closeSeason(F) {
   const seedOf = s => (F.po.seeds.AFC.indexOf(s) + 1 || F.po.seeds.NFC.indexOf(s) + 1 || null)
   const t = F.teams[F.team]
   const divName = DIVISIONS.find(d => d.teams.includes(F.team)).name
-  const banner = { y: F.year, w: r.w, l: r.l, t: r.t, pf: r.pf, pa: r.pa, fin, seed: seedOf(F.team), ovr: strength(F, F.team).ovr, champ: F.po.champ, mvp: aw.mvp && { n: aw.mvp.n, t: aw.mvp.t }, div: S.div[divName][0] === F.team ? 1 : 0, stars: [] }
+  const banner = { y: F.year, s: F.team, w: r.w, l: r.l, t: r.t, pf: r.pf, pa: r.pa, fin, seed: seedOf(F.team), ovr: strength(F, F.team).ovr, champ: F.po.champ, mvp: aw.mvp && { n: aw.mvp.n, t: aw.mvp.t }, div: S.div[divName][0] === F.team ? 1 : 0, stars: [] }
   const awardOf = id => AWARD_KEYS.filter(k => aw[k]?.i === id).map(k => CODE[k])
   for (const k of AWARD_KEYS) if (aw[k]?.t === F.team) banner.stars.push({ aw: CODE[k], n: aw[k].n, b: aw[k].b })
   if (aw.coy?.mine) banner.stars.push({ aw: 'COY', n: aw.coy.n })
@@ -237,9 +237,10 @@ export function closeSeason(F) {
     if (v > 0 && v > (F.frec[k]?.[0] ?? 0)) F.frec[k] = [v, p.n, F.year]
   }
   // each build's season on his career
-  for (const p of t.r) if (p.b != null) {
+  // (a build on another team: one his coach left, or a Sandbox prospect another team drafted, keeps his career too)
+  for (const [bs, p] of SHORTS.flatMap(s => F.teams[s].r.map(p => [s, p]))) if (p.b != null && F.builds[p.b]) {
     const B = F.builds[p.b], st = tot[String(p.i)] ?? {}
-    B.car.push({ y: F.year, o: p.o, gp: st.gp ?? 0, st: Object.fromEntries((CAREER_KEYS[p.p] ?? []).concat(p.p === 'qb' ? ['ry', 'rtd'] : p.p === 'rb' ? ['rc', 'rctd'] : []).filter(k => st[k]).map(k => [k, st[k]])), aw: awardOf(p.i)[0] ?? null, hon: aw.hon[p.i] ?? null, ring: F.po.champ === F.team ? 1 : 0 })
+    B.car.push({ y: F.year, o: p.o, gp: st.gp ?? 0, st: Object.fromEntries((CAREER_KEYS[p.p] ?? []).concat(p.p === 'qb' ? ['ry', 'rtd'] : p.p === 'rb' ? ['rc', 'rctd'] : []).filter(k => st[k]).map(k => [k, st[k]])), aw: awardOf(p.i)[0] ?? null, hon: aw.hon[p.i] ?? null, ring: F.po.champ === bs ? 1 : 0 })
   }
   F.hist.push(banner)
   if (F.po.champ === F.team) F.rings = (F.rings ?? 0) + 1

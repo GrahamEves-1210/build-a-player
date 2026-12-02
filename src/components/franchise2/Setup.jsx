@@ -88,7 +88,7 @@ const PACES = [
   ['light', 'LIGHT', 'The season in three stretches, the offseason in three steps. About 5 minutes a season.'],
 ]
 // the league rules as the setup holds them (every one on but Sandbox, until he changes them)
-const rulesIn = S => ({ cap: S.rules?.cap ?? true, inj: S.rules?.inj ?? true, sandbox: S.rules?.sandbox ?? !!S.sandbox })
+const rulesIn = S => ({ cap: S.rules?.cap ?? true, inj: S.rules?.inj ?? true, sandbox: S.rules?.sandbox ?? !!S.sandbox, job: S.rules?.job ?? false })
 // (basketball Franchise's setup uses it too, with its own cap wording and its Key moments switch: nba/NbaSetup.jsx)
 export function PaceStep({ pick, onPick, rules, onRules, capWhat, extra = null, paces = PACES }) {
   return (

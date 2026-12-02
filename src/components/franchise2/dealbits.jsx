@@ -1,6 +1,8 @@
-import { TEAM, scoutRead, lastLineOf, statLine, BONUS, bonusOf, MAX_YEARS, NO_CAP_ROOM } from '../../lib/franchise2'
-import { KLogo } from './kit'
-import { sfx } from '../../lib/juice'
+import { useState } from 'react'
+import { TEAM, scoutRead, lastLineOf, statLine, BONUS, bonusOf, MAX_YEARS, NO_CAP_ROOM, extOk, extFits, openExt, offerExt, acceptExt, worthOf, SAY, minimumFor } from '../../lib/franchise2'
+import { KLogo, Go, BigNum } from './kit'
+import { sfx, haptic } from '../../lib/juice'
+import { r1 } from '../../lib/franchise2/rng'
 import './deals.css'
 
 // The small parts the deal screens share (re-sign talks, free agency, a man's page): what the scouts say about a
@@ -79,3 +81,44 @@ export function CapLine({ room, out = 0, take = 0 }) {
   )
 }
 export { yrs }
+
+// AN EXTENSION, in season (deals.js extOk / openExt / offerExt / acceptExt): on his page, one of the GM's own men with
+// two years or less left. His number and his agent's patience, the GM's offer (the new years on top of his deal),
+// or sign at his number. Talks that run out of patience wait for the offseason.
+export function ExtTalks({ F, act, p }) {
+  const [on, setOn] = useState(false)
+  const [o, setO] = useState(null)
+  const e = extOk(F, p)
+  const t = e.t
+  if (!e.ok && !t) return e.why ? <p className="dl-ext-why">{`EXTENSION · ${e.why}`}</p> : null
+  if (t?.st === 1) return <p className="dl-ext-done"><b>EXTENDED</b>{`${t.c.y} new ${t.c.y === 1 ? 'year' : 'years'} at ${money(t.c.$)} a year, ${money(t.c.$ * t.c.y)} in all`}</p>
+  if (t?.st === 2) return <p className="dl-ext-why">{`EXTENSION · ${SAY.hold.toUpperCase()}`}</p>
+  if (!on || !t || !o) {
+    const begin = () => { const x = act(X => openExt(X, p.i)); if (x) setO({ $: r1(Math.max(minimumFor(p.ag, F.year + 1), x.c.$ * 0.93)), y: x.c.y, b: 0 }); setOn(true); sfx('tap') }
+    return <div className="dl-ext"><Go ghost onClick={begin} sub={`${p.y} ${p.y === 1 ? 'YEAR' : 'YEARS'} LEFT ON HIS DEAL`}>Offer an extension</Go></div>
+  }
+  const fits = extFits(F, p, o), fitsAsk = extFits(F, p, t.c)
+  const make = () => { const r = act(X => offerExt(X, p.i, o)); if (!r?.ok) { sfx('deny'); return } sfx(r.say === 'yes' ? 'claim' : r.say === 'hold' ? 'deny' : 'flip'); if (r.say === 'yes') haptic('success') }
+  const take = () => { if (act(X => acceptExt(X, p.i))) { sfx('claim'); haptic('success') } else sfx('deny') }
+  return (
+    <section className="dl-ext is-open">
+      <div className="fd-h">EXTENSION TALKS</div>
+      <div className="dl-num">
+        <span className="dl-num-h">{t.n ? 'HIS COUNTER' : 'HIS ASK'}</span>
+        <BigNum v={money(t.c.$)} count={false} label="A YEAR" size={40} />
+        <BigNum v={t.c.y} count={false} label={t.c.y === 1 ? 'NEW YEAR' : 'NEW YEARS'} size={40} />
+      </div>
+      <div className="dl-pat" aria-label={`Patience ${t.pat} of ${t.max}`}>
+        <small>HIS AGENT'S PATIENCE</small>
+        <span>{Array.from({ length: t.max }, (_, i) => <i key={i} className={i < t.pat ? 'is-on' : ''} />)}</span>
+      </div>
+      <p className={`dl-say is-${t.say}`}>{SAY[t.say]}</p>
+      <Terms o={o} set={setO} lo={minimumFor(p.ag, F.year + 1)} hi={r1(Math.max(t.c.$ * 1.25, t.d * 1.25))} />
+      <p className="dl-meet">{`THE NEW MONEY STARTS IN ${F.year + p.y}${worthOf(p, o) >= t.d * 0.995 ? ' · AT HIS NUMBER: HE SIGNS' : ''}`}</p>
+      <div className="dl-alt">
+        <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)} · ${money(o.$ * o.y)}` : 'NOT ENOUGH ROOM NEXT YEAR'}>Make the offer</Go>
+        <Go ghost onClick={take} disabled={!fitsAsk} sub={`${money(t.c.$)} · ${yrs(t.c.y)}`}>Sign at his number</Go>
+      </div>
+    </section>
+  )
+}

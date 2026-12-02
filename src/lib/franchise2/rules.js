@@ -9,9 +9,12 @@ import { SHORTS } from './league'
 
 //   F.sandbox SANDBOX (2026-11-23: a player couldn't turn it on from Franchise; it only followed the build page's own
 //            switch): a build can go into the draft class (Draft.jsx). Set at setup with the rest, changed on the hub.
-export const rulesOf = F => ({ cap: !F?.noCap, inj: !F?.noInj, sandbox: !!F?.sandbox })
-export function setRules(F, { cap, inj, sandbox } = {}) {
+//   F.jobSafe JOB SECURITY (2026-12-02): on, the head coach is never fired or hired away (carousel.js coachFate). Off,
+//            the default, the real league's way.
+export const rulesOf = F => ({ cap: !F?.noCap, inj: !F?.noInj, sandbox: !!F?.sandbox, job: !!F?.jobSafe })
+export function setRules(F, { cap, inj, sandbox, job } = {}) {
   if (cap != null) { if (cap) delete F.noCap; else F.noCap = 1 }
+  if (job != null) { if (job) F.jobSafe = 1; else delete F.jobSafe }
   if (sandbox != null) F.sandbox = !!sandbox
   if (inj != null) {
     if (inj) delete F.noInj

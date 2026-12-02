@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useEffect, useState } from 'react'
 import {
   TEAM, recText, strength, sideGrade, mySchedule, playWeek, simWeeks, chooseEvent, intoPlayoffs, simPlayoffs, userAlive, userBye,
   DIV_OF, ROUNDS, FINISH_TEXT, finishOf, REG_WEEKS, CONF_OF, CONFS,
-  lightPlay, lightSettle, lightRound, lightSimAll, openStretch, stretchOk, rulesOf, setRules, capSheet, tradeWindow, marketWindow, tradeOffers,
+  lightPlay, lightSettle, lightRound, lightSimAll, openStretch, stretchOk, rulesOf, setRules, capSheet, tradeWindow, marketWindow, tradeOffers, jobOpen, takeJob,
 } from '../../lib/franchise2'
 import { closeSeason, statLine } from '../../lib/franchise2/awards'
 import { fxList, lineOf, leagueWire } from '../../lib/franchise2/season'
@@ -18,7 +18,8 @@ import { romanOf } from '../../lib/mg/kit'
 import { sfx, haptic } from '../../lib/juice'
 import { IconClose } from '../app/icons'
 import { GamesSwitch as MomentsModes } from '../simFlow'
-import { LeagueRules } from './Rules'
+import FrSettings, { useSimpleClass } from './FrSettings'
+import JobCall from './JobCall'
 import { fkVars, KLogo, Chyron, Ticker, Scorebug, ManL3, BigRec, Stamp, TeamSlab, Tape, Go, Fold } from './kit'
 import Gameday, { GameBoxSheet } from './Week'
 import TeamTab from './Team'
@@ -45,7 +46,7 @@ export const sbName = F => `SUPER BOWL ${romanOf(F.year - 1965)}`
 // a playoff round the way the league says it (the conference title game by its conference)
 export const roundName = (F, rd, s = F.team) => (rd === 2 ? `${CONF_OF[s]} CHAMPIONSHIP` : rd === 3 ? sbName(F) : `${ROUNDS[rd]} ROUND`)
 const ORD = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
-const TABS = [['season', 'Season'], ['team', 'Team'], ['league', 'League'], ['history', 'History']]
+const TABS = [['season', 'Season'], ['team', 'Team'], ['league', 'League'], ['history', 'History'], ['settings', 'Settings']]
 // (a wide screen: the season's extras open from the start; a phone keeps them one tap away)
 const wide = () => { try { return window.matchMedia('(min-width: 900px)').matches } catch { return false } }
 // the Team tab's faces drawn ahead while the hub sits idle (each drawn face is built once, then kept: faces.js), so
@@ -80,6 +81,7 @@ export default function Hub({ F, act, owner, onHome, onSlots, onDelete, onBuild 
   const r = recordsOf(F)[F.team]
   const off = F.phase === 'off'
   useTeamFacesWarm(F)
+  useSimpleClass()
 
   // PLAY WEEK: the week's games; the player's own on screen (the scorebug, a moment if it comes, the final)
   // (LIGHT: the stretch simmed to its recap, a playoff round simmed to its result: light.js; never a game on screen)
@@ -147,12 +149,15 @@ export default function Hub({ F, act, owner, onHome, onSlots, onDelete, onBuild 
         <div className={`ag-screen-body fh-body fh-body--${tab}`}>
           {tab === 'season' && pauseOn && <p className="fh-pause" role="status"><b>Sim paused</b><span>{pauseOn.why === 'answer' ? `The ${TEAM[pauseOn.s].nick} need an answer this week` : `The ${TEAM[pauseOn.s].nick} are on the phone`}</span></p>}
           {tab === 'season' && <TradeNotice F={F} onOpen={() => { setTeamGo('trades'); toTab('team') }} />}
-          {tab === 'season' && (off
+          {/* (fired, or asked for: the summer waits on his answer: carousel.js coachFate) */}
+          {tab === 'season' && off && jobOpen(F) && <JobCall F={F} TEAM={TEAM} take={s => act(X => { takeJob(X, s) })} rec={s => recText(recordsOf(F)[s])} ovr={s => strength(F, s).ovr} />}
+          {tab === 'season' && !(off && jobOpen(F)) && (off
             ? <Offseason F={F} act={act} owner={owner} onBuild={onBuild} foot={F.stage !== 'draft' ? <><ScoutRow F={F} onBoard={() => { setBoard(true); sfx('tap') }} />{front}</> : null} />
             : <Season F={F} act={act} owner={owner} r={r} play={play} simToEnd={simToEnd} onBoard={() => { setBoard(true); sfx('tap') }} onTrophy={() => setTrophy(true)} front={front} />)}
           {tab === 'team' && <TeamTab F={F} act={act} owner={owner} go={teamGo} onGo={() => setTeamGo(null)} onSeason={() => toTab('season')} />}
           {tab === 'league' && <LeagueTab F={F} owner={owner} act={act} />}
           {tab === 'history' && <HistoryTab F={F} owner={owner} act={act} onSlots={onSlots} onDelete={onDelete} />}
+          {tab === 'settings' && <FrSettings rules={rulesOf(F)} nick={TEAM[F.team].nick} onRules={r => act(X => { setRules(X, r) })} note={<CapOffNote F={F} />} />}
         </div>
       </div>
     </div>
@@ -193,8 +198,6 @@ function Season({ F, act, owner, r, play, simToEnd, onBoard, onTrophy, front }) 
             {front}
             {/* (LIGHT never goes into a game: no key moments to set) */}
             {!light && <GamesSwitch F={F} act={act} />}
-            <LeagueRules value={rulesOf(F)} nick={TEAM[F.team].nick} onChange={r => act(X => { setRules(X, r) })} />
-            <CapOffNote F={F} />
           </>
         )}
       </aside>

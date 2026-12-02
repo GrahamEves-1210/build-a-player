@@ -105,7 +105,7 @@ export default function FranchiseMode({ user, onHome, onBuild, built, onBuiltTak
     const X = createFranchise({ seed: S.seed, team: S.team, slot: S.slot, owner, sandbox: S.rules?.sandbox ?? S.sandbox, coach, builds })
     X.games = S.games ?? 'advanced'
     // the league rules picked on the setup's last screen (lib/franchise2/rules.js)
-    setRules(X, { cap: S.rules?.cap ?? true, inj: S.rules?.inj ?? true })
+    setRules(X, { cap: S.rules?.cap ?? true, inj: S.rules?.inj ?? true, job: !!S.rules?.job })
     // FULL or LIGHT, for the life of the save (a save without it is FULL: lib/franchise2/light.js)
     if (S.pace === 'light') lightInit(X); else X.pace = 'full'
     saveFranchise(X); leaveNote(X)

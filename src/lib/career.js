@@ -52,7 +52,8 @@ import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs'
 import { BUCKET_ATTR } from '../data/nba-attrs'
 import { BIRTH } from '../data/player-ages'
-import { allStarBeat, allStarSkip, allStarSeason, ASW_LEGACY } from './allStarBreak.js'   // (basketball's All-Star Saturday: the 3-Point and Slam Dunk Contests)
+import { allStarBeat, allStarSkip, allStarSeason, allStarGame, ASW_LEGACY } from './allStarBreak.js'
+import { asgBeat } from './allStarGame.js'   // (basketball's All-Star teams, named at the break, and the game that Sunday)   // (basketball's All-Star Saturday: the 3-Point and Slam Dunk Contests)
 import { roomQuestion, pressQuestion, PRESS_TONES, lifeLore, recordChase, recordStat, registerLore, hasLore } from './careerPress.js'   // (the team's own questions: his position's greats, its titles, its rivals)
 import { LEGENDS, QB_LEGEND_PHYSICALS } from '../data/qb-legends'
 import { RB_LEGENDS, RB_LEGEND_PHYSICALS } from '../data/rb-legends'
@@ -2803,6 +2804,13 @@ export function advanceWeek(c, D) {
     // (basketball: All-Star Saturday at the break, an invitation stops the run there: lib/allStar.js)
     const ab = S.isBucket ? allStarBeat({ ...c, active: { ...a, ...beats } }, D, k) : null
     if (ab) { for (const x of ab.notes ?? []) told.push({ k, ...x }); Object.assign(beats, ab.set ?? {}); if (ab.stop) halt = true }
+    // (basketball: the All-Star teams named at the break off the season so far, and the game that Sunday: lib/allStarGame.js)
+    if (S.isBucket && !S.x?.season) {
+      const hurt = a.out || a.injury || D.sat?.includes(k) ? ([...(c.injuries ?? [])].reverse().find(i => i.year === c.year + 1)?.kind ?? 'injury') : null
+      const prior = (c.seasons ?? []).filter(x => x.proBowl).length
+      const ag = asgBeat({ ...c, active: { ...a, ...beats } }, D, k, { at: allStarGame(c), hurt, first: prior === 0, count: prior })
+      if (ag) { for (const x of ag.notes) told.push({ k, ...x }); Object.assign(beats, ag.set) }
+    }
     if (S.step === 1) feed.push({ k, g, hits, headline })
     // (a run's headline the next game ended goes too: D.observe drops it, and 'without a win in 3' sat over a W)
     else { chunk.games.push(g); chunk.hits.push(...hits); chunk.headline = [...chunk.headline.filter(t => D.headlines.some(h => h.text === t)), ...headline] }
@@ -3611,7 +3619,7 @@ export function bookSeason(c) {
     year: c.year + 1, season: c.season, age: c.age, team: c.team, teamName: c.fit.name, ovr: c.ovr, role: c.role, ...(c.pos === 'dl' ? { spot: dlSpot(c) } : c.pos === 'ol' ? { spot: olSpot(c) } : c.sport === 'bucket' ? { spot: hoopSpot(c) } : {}),
     wins: myW, losses: myL, playoffs: S.made(f) && !(po?.line?.[0]?.name === 'Play-In' && !po.line[0].won), champion: !!po?.won, rounds, sb: fin ? { won: fin.won, mySc: fin.mySc, oppSc: fin.oppSc, series: fin.series } : null,
     ...(dl ? { from: { team: dl.from, teamName: dl.fromName, games: dl.k, wins: dl.there?.wins ?? 0, losses: dl.there?.losses ?? 0, teamWins: f.wins, teamLosses: f.losses } } : {}),
-    stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(hoopRace && Object.keys(hoopRace).length ? { race: hoopRace } : {}), ...(smoy ? { smoy: true } : {}), proBowl: (can('honor') && S.proBowl[c.pos](stats, c)) || award || allPro, allPro: allPro || (award && S.allProNear[c.pos](stats, c)),
+    stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(hoopRace && Object.keys(hoopRace).length ? { race: hoopRace } : {}), ...(smoy ? { smoy: true } : {}), proBowl: c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](stats, c)) || award || allPro),   // (basketball: the All-Star teams named at the break: lib/allStarGame.js) allPro: allPro || (award && S.allProNear[c.pos](stats, c)),
     // (basketball: the All-NBA team he made, First to Third: an MVP is always on the First; the All-Defensive team; the
     // Defensive Player of the Year is always on its First Team)
     ...(hoops ? { dpoy, mip, clutch, ...((allPro || (award && S.allProNear[c.pos](stats, c))) ? { allNbaTier: award ? 1 : hoops.allNba.tier || 3 } : {}), ...((dpoy || hoops.allDef.tier) ? { allDef: dpoy ? 1 : hoops.allDef.tier } : {}) } : {}),
@@ -3632,7 +3640,7 @@ export function bookSeason(c) {
   if (S.isBucket && !S.x?.season) {
     const allStars = c.active.asw?.at ?? Math.round((f.games?.length ?? 82) * 0.64)
     const atBreak = !(f.games ?? []).slice(Math.max(0, allStars - 3), allStars).every(g => g.sat)
-    s.asgMvp = !!s.proBowl && atBreak && seeded(`${c.seed}-asgmvp-${c.year}`)() < clamp(0.02 + (hoopAllNba({ ...s.stats, g: c.pos, w: f.wins }) - 29) * 0.008, 0.02, 0.15)
+    s.asgMvp = c.active.asg ? c.active.asg.box?.mvp === c.name && !c.active.asg.hurt : !!s.proBowl && atBreak && seeded(`${c.seed}-asgmvp-${c.year}`)() < clamp(0.02 + (hoopAllNba({ ...s.stats, g: c.pos, w: f.wins }) - 29) * 0.008, 0.02, 0.15)
     const cf = po?.line?.find(x => x.name === 'Conference Finals')
     const pf = seasonScore(c.pos, s)
     s.cfmvp = !!cf?.won && !cf.sat && seeded(`${c.seed}-cfmvp-${c.year}`)() < (c.role === 'Backup' || s.benched > (s.stats.gp ?? 0) / 2 ? 0.05 : pf >= 0.7 ? 0.8 : pf >= 0.45 ? 0.45 : 0.1)
