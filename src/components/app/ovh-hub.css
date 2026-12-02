@@ -61,3 +61,18 @@
 /* press: everything tappable in the hubs gives under the finger */
 .hub-press { transition: transform var(--bap-press); touch-action: manipulation; }
 .hub-press:not(:disabled):active { transform: scale(.97); }
+
+/* Settings (AppSettings.jsx, in the More sheet): its groups behind tabs, one at a time */
+.sx--tabs .sx-tabs { margin: 0 0 12px; padding: 0; }
+.sx--tabs .sx-tabs button { font-size: 17px; }
+.sx--tabs .sx-group > .ag-eyebrow { display: none; }
+.sx--tabs .sx-group { margin-top: 0; }
+
+/* What's New (AppWhatsNew.jsx): the head stays, the notes scroll; a row of the update's sections to jump to */
+.wn-head2 { flex: none; padding-bottom: 8px !important; border-bottom: 1px solid var(--bap-hair); background: var(--bap-bg); }
+.wn-body2 { flex: 1 1 auto; padding-top: 4px; }
+.wn-screen.hub-fit { padding-bottom: 0; }
+.wn-jump { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.wn-jump::-webkit-scrollbar { display: none; }
+.wn-jump button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: var(--bap-s1); color: var(--bap-text-2); font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.wn-jump button:active { color: #06120d; background: var(--bap-accent); }
