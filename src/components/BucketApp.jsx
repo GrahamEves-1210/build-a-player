@@ -1103,10 +1103,13 @@ export default function BucketApp() {
     const same = nbaJob.current?.id === job.id && gameMode === 'classic' && position === job.pos && tkRef.current === 'nbafranchise'
     if (!same) handleStart('classic', job.pos)
     nbaJob.current = job
-    if (!same) sandboxTainted.current = isBucketCustomMode
+    // (the franchise's Sandbox on, and the unlock owned: the build page opens in Sandbox, ratings editable)
+    const sbOn = !!job.sandbox && !sandboxLocked('nbafranchise-build')
+    if (sbOn && !isBucketCustomMode) handleSandboxToggle(true)
+    if (!same || sandboxLocked('nbafranchise-build')) sandboxTainted.current = (isBucketCustomMode || sbOn) && !sandboxLocked('nbafranchise-build')
     setPage('nbafranchise-build')
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [handleStart, gameMode, position, isBucketCustomMode])
+  }, [handleStart, gameMode, position, isBucketCustomMode, handleSandboxToggle])
   const nbaFranchiseBuilt = useCallback(() => {
     setNbaBuilt({ ...(nbaJob.current ?? {}), pos: position, build, types: activeTypes, sandbox: !!(isBucketCustomMode || sandboxTainted.current || activeTypes.some(t => build?.[t]?.sandbox)) })
     nbaJob.current = null; setGameMode(null); setBuild({}); setSavedSpinResult(null); setPage('nbafranchise')

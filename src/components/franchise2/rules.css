@@ -14,3 +14,7 @@
 /* the hub's Settings tab (FrSettings.jsx) */
 .fr-set { display: grid; gap: 26px; width: 100%; max-width: 640px; padding-bottom: 24px; }
 .fr-set-sec { display: grid; gap: 12px; }
+/* a Sandbox-only switch (Rules.jsx): its price or SANDBOX on the right, the choices dimmed */
+.fr-rule.is-locked .fr-rule-top { grid-template-columns: 1fr auto; align-items: start; gap: 10px; }
+.fr-rule-lock { font-style: normal; font-family: var(--fk-d); font-size: 13px; letter-spacing: .5px; color: var(--fk-ag-ink, #0b0d10); background: #62E29F; padding: 4px 8px; line-height: 1; white-space: nowrap; }
+.fr-rule.is-locked .fr-rule-seg button:not(.is-on) { opacity: .55; }

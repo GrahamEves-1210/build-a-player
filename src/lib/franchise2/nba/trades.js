@@ -979,6 +979,17 @@ export function proposeTrade(F, deal) {
   return { ok: false, say: ans.counter ? 'counter' : 'no', text: ans.text, counter: ans.counter ?? null, why: ans.why }
 }
 
+// FORCE A TRADE (owner 12-02, Sandbox only): a deal the other team turned down goes through anyway. checkTrade's
+// league rules still hold (salary matching, the aprons, the Stepien rule; none of the money ones with no cap): only
+// the other front office's answer is skipped
+export function forceTrade(F, deal) {
+  if (!F.sandbox) return { ok: false, text: 'Forcing a trade is a Sandbox rule' }
+  const c = checkTrade(F, deal)
+  if (!c.ok) return { ok: false, text: c.why }
+  const t = doTrade(F, deal)
+  return { ok: true, line: t.line, news: t.news, ...(t.cut && { cut: t.cut }) }
+}
+
 // ── The league's own deals ───────────────────────────────────────────────────
 // salary filler: the team's least valuable men (out of its top seven) whose salaries make a deal legal for both
 // sides; returns [men] or null
