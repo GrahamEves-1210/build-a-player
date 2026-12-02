@@ -68,7 +68,9 @@ export default function FootballLive({ round, opponent, home, weather = null, my
     if (S.tick >= TOTAL) finish()
   }
   useEffect(() => {
-    const t = setTimeout(() => setPhase('live'), 700)
+    // (only from the kickoff beat: a Skip inside it has already gone final, and going live after that left a final with
+    // no clock and no Continue, the run frozen. College Football, a computer's quick click, 12-02)
+    const t = setTimeout(() => setPhase(p => (p === 'pre' ? 'live' : p)), 700)
     return () => { clearTimeout(t); const S = L.current; clearInterval(S.iv); clearTimeout(S.doneT); clearTimeout(S.otT) }
   }, [])
   useEffect(() => {
