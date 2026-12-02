@@ -286,7 +286,7 @@ function NewSlot({ S, onStart, onCancel }) {
   const [numOpen, setNumOpen] = useState(false)
   const numC = { sport: S.id, pos: S.isBucket ? hoopGroupOf(spot) : pos === 'wrdb' ? 'wr' : pos, build: {}, name: `${first} ${last}`.trim() || 'Guest', number }
   return (
-    <form className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number) }}>
+    <form id="cr-new-form" className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number) }}>
       <span className="ag-eyebrow">POSITION</span>
       {S.isBucket ? <>
         <div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': HOOP_SPOTS.length }}>
@@ -349,10 +349,10 @@ function NewSlot({ S, onStart, onCancel }) {
           <button key={m} type="button" role="radio" aria-checked={games === m} className={games === m ? 'is-on' : ''} onClick={() => { setGames(m); sfx('tap') }}>{label}<small>{GAMES_WHAT[m]}</small></button>
         ))}
       </div>
-      <div className="cr-slot-acts">
+      <Foot><div className="cr-slot-acts">
         <button type="button" className="ag-btn ag-btn--ghost" onClick={onCancel}>CANCEL</button>
-        <button type="submit" className="ag-btn ag-btn--gold cr-slot-go" disabled={!ok}>BUILD <IconArrow size={15} /></button>
-      </div>
+        <button type="submit" form="cr-new-form" className="ag-btn ag-btn--gold cr-slot-go" disabled={!ok}>BUILD <IconArrow size={15} /></button>
+      </div></Foot>
     </form>
   )
 }
@@ -388,6 +388,9 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
   const [past, setPast] = useState(null)           // the past career open in full
   const [slots, setSlots] = useState(null)
   const [naming, setNaming] = useState(null)       // the empty slot being named
+  // (phone: the saves, the past careers and how it works are three sections under the title; NEW CAREER held at the bottom)
+  const F = useFootSlot('cr-foot')
+  const [view, setView] = useState('saves')
   useEffect(() => { let off = false; loadSlots(sport, uid).then(l => { if (off) return; setSlots(l); syncPastCareers(sport, uid, l).then(r => { if (!off) setRuns(r) }, () => {}) }); return () => { off = true } }, [sport, uid])
   if (!ready) return null
   const free = slots ? slots.findIndex(c => !c) : -1   // the next open save
@@ -397,31 +400,43 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
     ['The career', `Season after season, ${S.isBucket ? 'game by game' : 'week by week'}: decisions, injuries, a ${S.isBucket ? 'rotation' : 'depth chart'} to win. Every offseason the roster turns over and the league moves.`],
     ['Legacy', 'Contracts, free agency, trade demands, retirement. Awards, records, the Hall of Fame, and where the career ranks among the greatest ever.'],
   ]
+  const fit = F.fit, v = fit ? view : null, on = k => !v || v === k
+  const hero = (
+    <div className="cr-intro-hero ag-pop" style={{ '--d': '60ms' }}>
+      <span className="cr-intro-kicker">ONE PLAYER. A WHOLE CAREER.</span>
+      <p>Up to {MAX_SEASONS} seasons, saved every step so you can leave and come back. {S.ui?.posLine ?? (S.isSoccer ? 'A striker. Goalkeepers are coming soon.' : S.isBucket ? 'PG, SG, SF, PF or C.' : `${S.positions.slice(0, -1).map(p => POS_LABEL[p]).join(', ')} or ${POS_LABEL[S.positions[S.positions.length - 1]]}.`)}</p>
+    </div>
+  )
   return (
-    <div className={`ag-screen ${S.screen} cr cr-intro`}>
+    <FootSlot.Provider value={F.el}>
+    <div className={`ag-screen ${S.screen} cr cr-intro${F.cls}`}>
       <div className="ag-screen-head">
         <div><span className="ag-eyebrow">MULTI-SEASON</span><h1 className="ag-h1">Career</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Home"><IconClose size={16} /></button>
       </div>
+      {fit && <div className="ovh-top cr-intro-top">
+        <SubSeg on={view} onPick={setView} items={[['saves', 'SAVES', slots ? `${slots.filter(Boolean).length}/${slots.length}` : null], ['past', 'PAST CAREERS', runs.length || null], ['how', 'HOW IT WORKS']]} />
+      </div>}
       <div className="ag-screen-body">
-        <section className="cr-slots ag-pop">
+        {on('saves') && <section className="cr-slots ag-pop">
           {/* five slots: the saves he has, then one way to start the next (not a column of empty slots) */}
-          <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS · {runs.length}</button>}</div>
+          {!fit && <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && !fit && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS · {runs.length}</button>}</div>}
           {!slots ? <SkCards n={3} label="Loading your saves" /> : <>
-            {slots.map((c, i) => c && <SlotCard key={`c${i}`} c={c} S={S} onOpen={() => onOpen(c)} onDelete={() => { clearCareer(sport, uid, i); setNaming(null); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
+            {slots.map((c, i) => c && !(fit && naming != null) && <SlotCard key={`c${i}`} c={c} S={S} onOpen={() => onOpen(c)} onDelete={() => { clearCareer(sport, uid, i); setNaming(null); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
             {free < 0 ? <div className="tk-runs-empty">Every save is in use. Delete one to start a new career.</div>
               : naming === free ? <NewSlot key={`n${free}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number) => onNew(free, name, pos, games, S.isSoccer ? nation : start, spot, face, number)} onCancel={() => setNaming(null)} />
+              : fit ? <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); setView('saves'); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>
               : <button className="cr-slot cr-slot--empty" onClick={() => { setNaming(free); sfx('tap') }}><span>+</span> NEW CAREER</button>}
           </>}
-        </section>
-        <div className="cr-intro-hero ag-pop" style={{ '--d': '60ms' }}>
-          <span className="cr-intro-kicker">ONE PLAYER. A WHOLE CAREER.</span>
-          <p>Up to {MAX_SEASONS} seasons, saved every step so you can leave and come back. {S.ui?.posLine ?? (S.isSoccer ? 'A striker. Goalkeepers are coming soon.' : S.isBucket ? 'PG, SG, SF, PF or C.' : `${S.positions.slice(0, -1).map(p => POS_LABEL[p]).join(', ')} or ${POS_LABEL[S.positions[S.positions.length - 1]]}.`)}</p>
-        </div>
-        <ol className="tk-steps ag-pop" style={{ '--d': '80ms' }}>
+        </section>}
+        {fit && v !== 'saves' && slots && free >= 0 && <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); setView('saves'); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>}
+        {(!fit || (v === 'saves' && naming == null)) && hero}
+        {fit && v === 'how' && hero}
+        {on('how') && <ol className="tk-steps ag-pop" style={{ '--d': '80ms' }}>
           {steps.map(([t, d], i) => <li key={t}><span className="tk-step-n">{i + 1}</span><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
-        </ol>
-        {runs.length > 0 && (
+        </ol>}
+        {v === 'past' && runs.length === 0 && <p className="cr-note ovh-empty">A career that's retired goes here, with its legacy and where it ranks.</p>}
+        {on('past') && runs.length > 0 && (
           <section className="tk-runs cr-past-list ag-pop" style={{ '--d': '160ms' }}>
             <div className="ag-card-head"><span className="ag-eyebrow">PAST CAREERS</span></div>
             {runs.map((r, i) => {
@@ -447,7 +462,9 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
         )}
         {past && <PastCareer r={past} S={S} onClose={() => setPast(null)} />}
       </div>
+      {F.slot}
     </div>
+    </FootSlot.Provider>
   )
 }
 

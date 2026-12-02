@@ -123,3 +123,12 @@
   .ovh-fit .ovh-foot .tk-intro-go, .ovh-fit .ovh-foot > .ag-btn { margin: 0; min-height: 54px; }
   .ovh-fit .ovh-foot .cr-actions { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 }
+
+/* Career's saves screen (phone) */
+@media (max-width: 760px) {
+  .cr-intro.ovh-fit .cr-slot--new .cr-pos button { min-width: 0; padding: 0; font-size: 15px; letter-spacing: .4px; white-space: nowrap; }
+  .cr-intro.ovh-fit .cr-intro-hero { margin-top: 4px; }
+  .cr-intro.ovh-fit .ovh-top { padding-bottom: 4px; }
+  .cr-intro.ovh-fit .ovh-foot .cr-slot-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; margin: 0; }
+  .cr-intro.ovh-fit .ovh-foot .cr-slot-acts .ag-btn { min-height: 52px; margin: 0; }
+}
