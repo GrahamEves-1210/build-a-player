@@ -10,7 +10,9 @@
   box-shadow: inset 0 3px 0 var(--bap-accent);
   font-family: var(--bap-body); color: var(--bap-text-1);
 }
-.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.pf2-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+/* the app (overhaul 12-02): the coins beside the name */
+html.is-app .pf2-id { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
 .pf2-who { display: grid; gap: 5px; min-width: 0; }
 .pf2-name { font-family: var(--bap-display); font-size: 27px; line-height: 1; letter-spacing: var(--bap-track-d); min-width: 0; overflow: hidden; }
 .pf2-name .ntag { display: inline-flex; width: auto; max-width: 100%; vertical-align: top; }   /* (the plate hugs the name, owner 11-30: it ran the full width of the card) */
@@ -127,7 +129,7 @@ html:is(.is-app, .ag-page) .tc-rail { -webkit-mask-image: linear-gradient(90deg,
    scrolls (ProfilePage .pf2-scroll). Scrolled down, the card folds to its name row (.pf2-folded) and opens again at
    the top. The card itself is tighter: the coins beside the name, the keys as one row of three. A computer keeps
    its two columns and page scroll. */
-.pf2-coins { margin: 0; align-self: center; }
+html.is-app .pf2-coins { margin: 0; align-self: center; }
 @media (max-width: 1023px) {
   html:is(.is-app, .ag-page) .prf-page.pf2-fit {
     position: fixed; inset: 0; z-index: 2; height: auto !important; min-height: 0 !important; overflow: hidden !important;
