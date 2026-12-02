@@ -81,3 +81,45 @@
   .dv2-events { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-inline: 0; padding-inline: 0; overflow: visible; scroll-snap-type: none; }
   .dv2-sal { height: auto; min-height: 190px; }
 }
+
+/* ═══ DAILY v3: three tabs, each one screen (app overhaul, owner 12-02) ══════════════════════════════════════
+   TODAY (the Challenge, Salary Cap as a row, the missions), STREAK, BOARDS; the bar and tabs stay put
+   (ovh-hub.css .hub-fit). */
+.dv3-body { gap: 18px; padding-top: 14px; }
+.dv2 .hub-bar .dv2-reset { margin-left: 0; margin-right: 4px; }
+.dv3-tab-n { font-style: normal; font-family: var(--bap-display); font-size: 15px; letter-spacing: 0; color: #ffb27a; }
+.dv2 .hub-tabs button svg { color: #ff8a3d; }
+.dv3-today { display: flex; flex-direction: column; gap: 10px; }
+.dv3-today .dv2-challenge .ag-challenge-hero { padding: 14px 14px 14px; gap: 6px; }
+.dv3-today .ag-challenge-title { font-size: 32px; }
+.dv3-today .ag-challenge-go { margin-top: 6px; }
+/* Salary Cap: a row with the board's art at the right */
+.dv3-sal {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 78px; padding: 0 14px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, #a78bfa 45%, transparent); border-radius: var(--bap-r-2); background: color-mix(in srgb, #7c3aed 22%, var(--bap-s1));
+  color: var(--bap-text-1); text-align: left; cursor: pointer;
+}
+.dv3-sal-txt { position: relative; z-index: 1; display: grid; gap: 2px; }
+.dv3-sal-txt small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: #c4b5fd; }
+.dv3-sal-txt b { font-family: var(--bap-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: var(--bap-track-d); }
+.dv3-sal-shot { position: absolute; right: 92px; top: 8px; bottom: -30px; width: 150px; transform: rotate(-6deg); opacity: .55; pointer-events: none; }
+.dv3-sal-shot img { width: 100%; height: auto; border-radius: 6px; }
+.dv3-sal-go { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--bap-r-btn); font-family: var(--bap-label); font-size: 16px; letter-spacing: var(--bap-track-s); color: #fff; background: #7c3aed; box-shadow: var(--bap-key); }
+.dv3-body .dv2-head { margin-bottom: 8px; }
+.dv3-body .dv2-missions .ag-mission { padding: 10px 0; }
+.dv3-body--streak .ag-streak { padding: 16px; }
+/* the boards: the list under the switch */
+.dv3-body--boards .dv2-cup .ag-cup-titles small { display: none; }
+@media (min-width: 900px) {
+  .dv3-body { display: flex; max-width: 760px; }
+}
+.dv3-sal-shot { right: 84px; width: 128px; opacity: .4; }
+/* the week: seven days, the streak's lit */
+.dv3-week-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 12px 10px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-2); background: var(--bap-s1); }
+.dv3-day { display: grid; justify-items: center; gap: 7px; }
+.dv3-day small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .06em; color: var(--bap-text-3); white-space: nowrap; }
+.dv3-day.is-today small { color: var(--bap-text-1); }
+.dv3-day-dot { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--bap-fill); border: 1px solid var(--bap-rule); color: #fff; }
+.dv3-day-dot i { width: 6px; height: 6px; border-radius: 50%; background: var(--bap-text-4, rgba(255,255,255,.25)); }
+.dv3-day.is-on .dv3-day-dot { border-color: transparent; background: #ff8a3d; }
+.dv3-day.is-today .dv3-day-dot { box-shadow: 0 0 0 2px var(--bap-bg), 0 0 0 4px color-mix(in srgb, #ff8a3d 60%, transparent); }
