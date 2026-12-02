@@ -308,7 +308,7 @@ export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
 // badge is drawn over 60px; 41-60px the badge without it, 40px or under the small drawing
 export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
   // (owner 12-02: the flat premium direction on football's badges, to judge in the game before it goes everywhere)
-  if (league === 'nfl' && !chip) return drawPatch(team, { size, place: place || undefined }).replace('viewBox="0 0 100 100"', 'viewBox="3 3 94 94"')   // (a size up, owner 12-02)   // (owner 12-02: the heritage patch on local, to judge)
+  if (league === 'nfl' && !chip) return drawPatch(team, { size, place: place || undefined }).replace('viewBox="0 0 100 100"', 'viewBox="1.2 1.2 97.6 97.6"')   // (a size up, owner 12-02)   // (owner 12-02: the heritage patch on local, to judge)
   const u = 'b' + (++seq).toString(36) + '_'
   const [kind, look, t] = prep(league, team, colors)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
