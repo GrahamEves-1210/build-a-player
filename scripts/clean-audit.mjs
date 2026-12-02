@@ -36,6 +36,7 @@ const BANNED = [
 // ── 2. every picture in the clean dist, looked at by eye (2026-11-29): no logo, photo or league mark on any ─────
 const REVIEWED_DIRS = [/^courts\//, /^logos\/nations\//, /^shop\/coins-\d\.webp$/, /^fx\//, /^wordmark\//, /^favicon_io \(1\)\//]
 const REVIEWED = new Set([
+  'patch/2m-drill.webp', 'patch/badges-jerseys.webp',   // (12-02 patch notes: our own badges and jerseys, no marks or photos)
   // the game's own marks and icons
   '32-0logocutout.png', 'Build-A-Player-3 1.png', 'Transparent_Image-01.png', 'Transparent_Image-02.png', 'android-chrome-192x192.png',
   'android-chrome-512x512.png', 'apple-touch-icon.png', 'bap-mark.webp', 'boot-logo.webp', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon.ico',
