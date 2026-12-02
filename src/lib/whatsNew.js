@@ -9,7 +9,8 @@ const DEC_2 = {
   fullDate: 'DEC 2, 2026',
   sections: [
     {
-      name: 'A New Look',
+      name: 'Team Badges and Jerseys',
+      image: { src: '/patch/badges-jerseys.webp', alt: 'Salary Cap\'s QB board: every player in his team\'s jersey with the team\'s Build-A-Player badge', w: 240, h: 397 },
       items: [
         'We\'ve decided to move away from team logos and player headshots. Every team now has its own Build-A-Player badge, and every player is shown in his team\'s jersey',
         'New 3D jerseys for football and basketball, with flat ones available in Settings',
@@ -18,9 +19,13 @@ const DEC_2 = {
     },
     {
       name: 'New Mode: The 2M Drill',
+      image: { src: '/patch/2m-drill.webp', alt: 'The 2M Drill: the Giants down 27-26 at Washington\'s 20 with 2:16 left, both teams set on the field and the play call below', w: 240, h: 511 },
       items: [
         'A new drive every day: take over at the end of a real game and call the plays to win it',
         'All 22 players run each snap live, and the booth calls every tackle, breakup, drop and sack',
+        'Read the defense\'s look and call a run, pass, RPO or trick play, with timeouts, the sideline and the field goal unit in hand',
+        'Every drive is graded against how NFL play-callers handled the same spot',
+        'A day streak to keep alive, your best score to chase, and 2x speed',
       ],
     },
     {
@@ -43,6 +48,8 @@ const DEC_2 = {
       items: [
         'A Settings tab: salary cap, injuries, Sandbox, job security and a Simple UI for slower devices',
         'Head coaches can be fired, or hired away by another team after a winning run (job security is off by default)',
+        'Fire your head coach and hire a replacement from the coaches on the market',
+        'NBA: the All-Stars named at midseason',
         'Football: extension talks during the season',
         'Skip the draft: every pick is made off the board and the roster\'s needs',
         'NBA: the real draft lottery every year',
