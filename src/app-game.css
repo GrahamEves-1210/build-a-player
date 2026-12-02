@@ -2189,7 +2189,7 @@ html:is(.is-app, .app-look) .vmb-title { font-family: var(--ag-font) !important;
 .sm-now-side img { width: 34px; height: 34px; object-fit: contain; }
 .sm-now-score { display: flex; align-items: baseline; gap: 6px; font-family: var(--ag-display); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
 .sm-now-score i { font-style: normal; font-size: 18px; color: var(--ag-muted); }
-.sm-now-line { margin-top: 6px; text-align: center; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-text-2); }
+.sm-now-line { margin-top: 6px; text-align: center; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: rgba(255,255,255,.88); }   /* (white-ish and 14px: the grey read hard week to week, player report 12-02) */
 
 .sm-pulse { width: 100%; height: 58px; margin: 2px 0 4px; }
 .sm-pulse-zero { stroke: rgba(255,255,255,.12); stroke-width: 1; }
