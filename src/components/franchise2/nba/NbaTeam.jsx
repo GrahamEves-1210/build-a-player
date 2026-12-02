@@ -6,7 +6,7 @@ import { sfx, haptic } from '../../../lib/juice'
 import { teamWords } from '../../../lib/franchise2/nba/news'
 import { fkVars, KLogo, LowerThird, Chyron, Go, BackBar, Tag, Fold, ActionBar, Stamp, reduced } from '../kit'
 import { money } from './NbaHub'
-import { picksOf as tradePicks, tpesOf, availOf, swapYears, canProtect, PROTECTIONS } from '../../../lib/franchise2/nba/trades'
+import { picksOf as tradePicks, tpesOf, availOf, swapYears, canProtect, PROTECTIONS, forceTrade } from '../../../lib/franchise2/nba/trades'
 import { hitOf } from '../../../lib/franchise2/nba/cap'
 import '../trades.css'
 import { Rotation, PlayerSheet } from './NbaRoster'
@@ -178,6 +178,15 @@ function Trades({ F, act, onBack }) {
     setAns({ ok: true, say: 'yes', text: `Deal done on the ${TEAM[them].nick}${/s$/.test(TEAM[them].nick) ? "'" : "'s"} terms`, line: lineOf(r) })
     done(r, names, gv)
   }
+  // SANDBOX: FORCE IT THROUGH (owner 12-02): the deal they turned down, made anyway (trades.js forceTrade)
+  const canForce = !!F.sandbox && !!ans && !ans.ok && (ans.say === 'no' || ans.say === 'counter')
+  const force = () => {
+    const names = namesOf(deal), gv = CAP_SIM.gauge(F, deal)
+    const r = act(X => forceTrade(X, deal))
+    if (!r?.ok) { setAns({ ok: false, say: 'bad', text: r?.text }); sfx('deny'); return }
+    setAns({ ok: true, say: 'yes', text: `Forced through over the ${TEAM[them].nick}' objection`, line: lineOf(r) })
+    done(r, names, gv)
+  }
   const workFrom = () => { const c = ans?.counter; if (!c) return; setGa(c.ga ?? []); setGb(c.gb ?? []); setPa(c.pa ?? []); setPb(c.pb ?? []); setAns(null); sfx('tap') }
   // (the value bar: up from the first man or pick chosen, legal deal or not, and kept on the board once it's done)
   const g = any ? CAP_SIM.gauge(F, deal) : sent?.g ?? null
@@ -221,6 +230,7 @@ function Trades({ F, act, onBack }) {
           <div className="tr-acts tr-acts--2"><Go onClick={takeCounter}>Accept the counter</Go><Go ghost onClick={workFrom}>Work from it</Go></div>
         </div>
       )}
+      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX · OVERRULES THEIR FRONT OFFICE</small></div>}
       {tpe.length > 0 && <p className="nb-tnote">{TEAM[F.team].nick} trade exception{tpe.length > 1 ? 's' : ''}: {tpe.map(x => `${money(x.$)} (${x.n})`).join(', ')}. One can take in a player's salary with nothing going back.</p>}
       <div className="nb-by" role="tablist">
         {S.map(([s], k) => <button key={s} type="button" role="tab" aria-selected={side === k} className={side === k ? 'is-on' : ''} onClick={() => { setSide(k); sfx('tap') }}>{TEAM[s].nick} send</button>)}

@@ -99,7 +99,7 @@ export default function NbaFranchise({ user, onHome, onBuild, built, onBuiltTake
     }
     onBuiltTaken?.()
   }, [built]) // eslint-disable-line react-hooks/exhaustive-deps
-  const buildOut = useCallback(job => { flush(); try { sessionStorage.setItem(TRIP, String(setup?.slot ?? F?.slot ?? slot ?? 0)) } catch {} ; onBuild?.(job) }, [onBuild, flush, setup, slot, F])
+  const buildOut = useCallback(job => { flush(); try { sessionStorage.setItem(TRIP, String(setup?.slot ?? F?.slot ?? slot ?? 0)) } catch {} ; onBuild?.({ ...job, ...((F ? F.sandbox : setup?.rules?.sandbox) && { sandbox: true }) }) }, [onBuild, flush, setup, slot, F])   // (the franchise's Sandbox on: the build page opens in Sandbox, BucketApp)
   const open = s => {
     flush()
     try { localStorage.setItem(LAST, String(s)) } catch {}

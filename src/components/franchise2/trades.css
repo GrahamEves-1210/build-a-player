@@ -154,3 +154,6 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
   .tr-acts > :first-child { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) { .dl-filter.tf-pos { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
+/* SANDBOX: force a turned-down deal through (Trades.jsx, nba/NbaTeam.jsx) */
+.tr-force { display: grid; gap: 6px; margin: 10px 0 4px; }
+.tr-force small { font-family: var(--fk-d); font-size: 13px; letter-spacing: .5px; color: #62E29F; text-align: center; }

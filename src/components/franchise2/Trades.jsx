@@ -8,6 +8,7 @@ import { Chyron, Go, KLogo, fkVars, BackBar, ActionBar, Tag } from './kit'
 import { Man, money, posText, dealText } from './dparts'
 import { CapNote, Said, nick, NONE, has, flip, toTop } from './tradebits'
 import Finder, { newFinder } from './Finder'
+import { forceTrade } from '../../lib/franchise2/trades'
 import './trades.css'
 
 // TRADES (lib/franchise2/trades.js): the trade finder (Finder.jsx: shop a player, find a player), the league's
@@ -181,6 +182,13 @@ function Builder({ F, act, owner, s, give, get, setGive, setGet, res, setRes, on
     sfx(r.ok ? 'claim' : 'deny'); haptic('success')
   }
   const useCounter = () => { setGive(res.counter.give); setGet(res.counter.get); setRes(null); sfx('tap') }
+  // SANDBOX: FORCE IT THROUGH (owner 12-02): the deal they turned down, made anyway (trades.js forceTrade)
+  const canForce = !!F.sandbox && !!res && !res.ok && (res.say === 'no' || res.say === 'counter')
+  const force = () => {
+    const r = act(X => forceTrade(X, s, give, get))
+    setRes(r.ok ? { ok: true, say: 'yes', text: `Forced through over the ${nick(s)}' objection. The deal is done.`, line: r.line } : { say: 'bad', text: r.text })
+    sfx(r.ok ? 'claim' : 'deny'); haptic(r.ok ? 'success' : 'medium')
+  }
   const A = side === 'them' ? theirA : mineA, team = side === 'them' ? s : F.team, chosen = side === 'them' ? get : give
   const done = res?.ok
   const c = capSheet(F, s)
@@ -204,6 +212,7 @@ function Builder({ F, act, owner, s, give, get, setGive, setGet, res, setRes, on
           <div className="tr-acts tr-acts--2"><Go onClick={takeCounter}>Accept the counter</Go><Go ghost onClick={useCounter}>Work from it</Go></div>
         </div>
       )}
+      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX · OVERRULES THEIR FRONT OFFICE</small></div>}
       {done ? (
         <ActionBar><Go onClick={onDone}>{doneLabel}</Go></ActionBar>
       ) : (

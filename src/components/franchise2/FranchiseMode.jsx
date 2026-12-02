@@ -68,7 +68,8 @@ export default function FranchiseMode({ user, onHome, onBuild, built, onBuiltTak
     window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', away)
     return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', away); flush() }
   }, [flush])
-  const buildOut = useCallback(job => { flush(); tripOut(); onBuild?.(job) }, [onBuild, flush])
+  // (the franchise's Sandbox on, the build page opens in Sandbox: App.jsx startFranchiseBuild)
+  const buildOut = useCallback(job => { flush(); tripOut(); onBuild?.({ ...job, ...((F ? F.sandbox : setup?.rules?.sandbox ?? setup?.sandbox) && { sandbox: true }) }) }, [onBuild, flush, F, setup])
   const putSetup = useCallback(s => { setSetup(s); if (s) saveSetup(s.slot, s) }, [])
 
   // a build back from the build page: into the setup (or, a Sandbox prospect, into this year's draft class)

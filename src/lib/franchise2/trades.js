@@ -622,6 +622,20 @@ export function acceptDeal(F, s, give, get) {
   return { ok: true, line: execute(F, F.team, s, gm, gk, tm, tk, true) }
 }
 
+// FORCE A TRADE (owner 12-02, Sandbox only): a deal the other team turned down goes through anyway. The league's rules
+// still hold (legal for the player's book, the other team's roster and, with the cap on, its cap): only the other
+// front office's answer is skipped. { ok, line } or { ok: false, text }
+export function forceTrade(F, s, give, get) {
+  if (!F.sandbox) return { ok: false, text: 'Forcing a trade is a Sandbox rule' }
+  const c = checkTrade(F, s, give, get)
+  if (!c.ok) return { ok: false, text: c.text }
+  const { gm, tm, gk, tk } = resolve(F, s, give, get)
+  const cut = releasesFor(F, s, tm, gm)
+  if (cut == null) return { ok: false, text: `No room on the ${nick(s)} roster for that deal` }
+  if (!F.noCap && !capOk(capAfter(F, s, tm, gm, cut))) return { ok: false, text: `The ${nick(s)} can't fit that deal under the cap` }
+  return { ok: true, line: execute(F, F.team, s, gm, gk, tm, tk, true) }
+}
+
 // ── Offers from the league ───────────────────────────────────────────────────
 function offerValid(F, o) {
   if (!o || o.w !== winKey(F) || !tradeWindow(F).open) return false

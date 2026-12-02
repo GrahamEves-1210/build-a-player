@@ -62,7 +62,6 @@ const SUIT = '#1c1f25'
 const manOf = x => (x.xi != null && x.at != null ? { p: x.p, s: x.sp } : x)
 const faceFor = (F, x, color, small = false) => (x.b != null && F?.builds?.[x.b] ? buildFaceUrl(F.builds[x.b], color, small ? 'sm' : 'full') : faceUrl(x.fk ?? x.n, facePos(manOf(x)), color, null, small))
 const LockIcon = () => <svg className="dr-lock" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="3" y="7" width="10" height="7.5" rx="1" fill="currentColor" /></svg>
-const sandboxOn = () => { try { return localStorage.getItem('bap_custom_mode') === '1' } catch { return false } }
 const CollegeLogo = ({ col, size = 22 }) => (school(col) ? <img className="dr-col" src={school(col).dark ?? school(col).logo} alt="" width={size} height={size} style={{ width: size, height: size }} loading="lazy" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : null)
 const tap = () => sfx('tap')
 // a man's CONSENSUS NO.: his place on the media's board; on draft night the board as it stood when the draft began
@@ -488,7 +487,7 @@ export function DraftDay({ F, act, owner, onBuild, light = false }) {
 function DraftWeek({ F, act, onBuild }) {
   const [room, setRoom] = useState(false)
   const [add, setAdd] = useState(false)
-  const sandbox = (!!F.sandbox || sandboxOn()) && !!onBuild
+  const sandbox = !!F.sandbox && !!onBuild   // (the franchise's own Sandbox, bought in the shop: Rules.jsx; the plain modes' switch doesn't carry in)
   const mine = myPicks(F)
   const ranks = rankMap(F)
   const top = (F.board.length ? F.board.map(id => F.dc.find(x => x.i === id)).filter(Boolean) : consensus(F)).slice(0, 5)

@@ -858,7 +858,10 @@ export default function App() {
     const same = frJob.current?.id === job.id && gameMode === 'classic' && position === job.pos && tkRef.current === 'franchise'
     if (!same) handleStart('classic', job.pos)
     frJob.current = job
-    if (!same || sandboxLocked('franchise-build')) sandboxTainted.current = isCustomMode && !sandboxLocked('franchise-build')
+    // (the franchise's Sandbox on, and the unlock owned: the build page opens in Sandbox, ratings editable)
+    const sbOn = !!job.sandbox && !sandboxLocked('franchise-build')
+    if (sbOn && !isCustomMode) { try { localStorage.setItem('bap_custom_mode', '1') } catch {} setIsCustomMode(true) }
+    if (!same || sandboxLocked('franchise-build')) sandboxTainted.current = (isCustomMode || sbOn) && !sandboxLocked('franchise-build')
     setPage('franchise-build')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [handleStart, gameMode, position, isCustomMode])
