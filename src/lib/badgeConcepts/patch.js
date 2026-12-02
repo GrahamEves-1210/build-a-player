@@ -20,6 +20,9 @@ const FOUNDED = {
   TEN: 1960, WAS: 1932,
 }
 let seq = 0
+// (owner 12-02: ids from what's drawn, not a counter: the same picture comes out the same text, so the browser keeps one
+// image for it instead of a new one each time it's drawn; the slowdown over a long session)
+const hid = (...a) => { const s = JSON.stringify(a); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
 
 // a team colour as thread: pure white goes to cream, the rest stays the team's own
 const thread = c => (lum(c) > 0.8 ? CREAM : c)
@@ -122,7 +125,7 @@ export function draw(team, { size = 200, place } = {}) {
   const t = String(team ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)
   const city = String(place ?? NFL_CHEST_PLACE[t] ?? '').toUpperCase()
   const P = palette(t)
-  const u = 'hp' + (++seq).toString(36) + '_'
+  const u = 'hp' + hid(t, size, city) + '_'
   const n = t.length
   const RO = 47.4, RE = 43, RB = 32.4   // (the centre wider for a bigger code, owner 12-02)          // outer edge, edge/band seam, band/centre seam
   const RM = (RE + RB) / 2 + 0.2

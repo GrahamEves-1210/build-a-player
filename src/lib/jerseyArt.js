@@ -694,6 +694,9 @@ function duo(league, team, colors, kit, number, tank, u, size) {
 
 // ── Public ──────────────────────────────────────────────────────────────────────────────────────────────────────
 let seq = 0
+// (owner 12-02: ids from what's drawn, not a counter: the same picture comes out the same text, so the browser keeps one
+// image for it instead of a new one each time it's drawn; the slowdown over a long session)
+const hid = (...a) => { const s = JSON.stringify(a); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
 // One picture for every slot a photo used to fill, chosen by the slot's own size (lib/appArt.js draws it to the
 // slot's box): 72px or less, the jersey in a small tile (44px and under, simplified); a square-ish slot, the square
 // card; a wide one, the card.
@@ -716,7 +719,7 @@ export function jerseySvg(o = {}) {
   } finally { NEED = null }
 }
 function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto', place } = {}) {
-  const u = 'j' + (++seq).toString(36) + '_'
+  const u = 'j' + hid(league, team, colors, number, pos, rank, size, variant, place) + '_'
   // the cut: a slim tank for basketball, a club shirt for football clubs and nations, else a football jersey
   const tank = league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee'
   const kit = { ...kitFor(league, team, colors) }

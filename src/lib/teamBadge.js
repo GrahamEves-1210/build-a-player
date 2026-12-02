@@ -123,6 +123,9 @@ function trim(y, look) {
 
 // ── Drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────
 let seq = 0
+// (owner 12-02: ids from what's drawn, not a counter: the same picture comes out the same text, so the browser keeps one
+// image for it instead of a new one each time it's drawn; the slowdown over a long session)
+const hid = (...a) => { const s = JSON.stringify(a); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
 // The place on a ribbon across the badge's lower half (owner 11-30: "use our logos ... instead of just MIN, to add
 // context"): the team's city, school or club town in the badges' face on a band in its second colour, its tails
 // folded back behind the shield. Only where the badge is drawn big enough to read it (teamBadgeSvg).
@@ -362,7 +365,7 @@ const prep = (league, team, colors) => {
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
   if (league === 'nfl') return `<g transform="translate(50 50) scale(1.06) translate(-50 -50)">${drawPatch(team, { size: 200 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`   // (the flat direction here too: the jersey cards' corner badge)
   const [kind, look, t] = prep(league, team, colors)
-  return badge(kind, look, t, 'c' + (++seq).toString(36) + '_', small)
+  return badge(kind, look, t, 'c' + hid(league, team, colors, small) + '_', small)
 }
 
 // the badge's own letters alone, no shape (owner 12-01: "use the same 3 letters that are on that team's logo for the
@@ -378,7 +381,7 @@ export function badgeLetters({ league = 'nfl', team = '', colors } = {}) {
 export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', size = 200, place = '' } = {}) {
   // (owner 12-02: the flat premium direction on football's badges, to judge in the game before it goes everywhere)
   if (league === 'nfl' && !chip) return drawPatch(team, { size, place: place || undefined }).replace('viewBox="0 0 100 100"', 'viewBox="1.2 1.2 97.6 97.6"')   // (a size up, owner 12-02)   // (owner 12-02: the heritage patch on local, to judge)
-  const u = 'b' + (++seq).toString(36) + '_'
+  const u = 'b' + hid(league, team, colors, chip, size, place) + '_'
   const [kind, look, t] = prep(league, team, colors)
   if (kind === 'flag') place = ''   // (a flag carries no ribbon)
   const both = (body, bodySm) => (placeText(place) && placeText(place) !== t && !chip
@@ -399,7 +402,7 @@ export function teamBadgeSvg({ league = 'nfl', team = '', colors, chip = '', siz
 // plate lit from above, a silver stripe along its foot and the letters in the badges' face. Drawn 40px or under the
 // sheen and the stripe's highlight drop out.
 export function confTagSvg({ text = '', size = 200 } = {}) {
-  const u = 'f' + (++seq).toString(36) + '_'
+  const u = 'f' + hid('conf', text, size) + '_'
   const t = String(text).toUpperCase().replace(/[^A-Z0-9&]/g, '').slice(0, 4)
   const x = 6, y = 28, w = 82, h = 44, d = h * 0.24
   const plate = i => `M${f1(x + d + i)} ${f1(y + i)}H${f1(x + w + d - i)}L${f1(x + w - i)} ${f1(y + h - i)}H${f1(x + i)}Z`
@@ -428,7 +431,7 @@ export function flatBadgeSvg({ league = 'nfl', team = '', colors, size = 200, pl
   // or blur): a dark outer keyline, a ring in the team's second colour, a fine white inline, a two-tone field split
   // by an accent bar with a flat hatch in its lower half, a peak at the crown, the letters in heavy condensed caps
   // with a white inline, a dark outline and a hard offset block shadow, and the city on a folded banner
-  const u = 'f' + (++seq).toString(36) + '_'
+  const u = 'f' + hid('flat', league, team, colors) + '_'
   const [, look, t] = prep(league, team, colors)
   const S = 'M18 8H82L92 18V52C92 70 76 84 50 94C24 84 8 70 8 52V18Z'
   const ink = '#0a0c0f'
