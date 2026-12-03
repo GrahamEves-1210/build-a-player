@@ -143,7 +143,8 @@ export function ensureStaff(F) {
     if (s === F.team) {
       T.hc = { mine: 1 }
       // the real head coach the player replaced: out of work, the pool's first man
-      if (hc) { const x = fromReal(F, hc, { team: null }); x.cv = hc.since < F.year ? `${NICK[s].toUpperCase()} HC ${hc.since}-${yy(F.year - 1)}` : `FORMER ${NICK[s].toUpperCase()} HC`; x.hy = 1; x.out = 0; F.cpool.push(x) }
+      // (unless he is the man the GM kept: keptCoach)
+      if (hc && !(F.coach?.real && F.coach.name === hc.name)) { const x = fromReal(F, hc, { team: null }); x.cv = hc.since < F.year ? `${NICK[s].toUpperCase()} HC ${hc.since}-${yy(F.year - 1)}` : `FORMER ${NICK[s].toUpperCase()} HC`; x.hy = 1; x.out = 0; F.cpool.push(x) }
       // (his own side's calls: his when he's at least as good a play-caller as the coordinator there; the other side's
       // are its coordinator's. He can change it on the staff screen: setCalls)
       const me = myHC(F)
@@ -185,7 +186,9 @@ export function myHC(F) {
   const c = F.coach
   return c ? { mine: 1, n: c.name, r: toArr(c.r), sd: (c.r?.offPlaycalling ?? 5) >= (c.r?.defPlaycalling ?? 5) ? 'off' : 'def', face: c.face, style: c.style,
     // (his age: the one his face was picked at, a year older every season, so he greys on the staff screen)
-    ...(c.face?.ag != null && { ag: c.face.ag + Math.max(0, F.year - (c.face.y ?? F.year)) }) } : null
+    ...(c.face?.ag != null && { ag: c.face.ag + Math.max(0, F.year - (c.face.y ?? F.year)) }),
+    // (the team's own head coach, kept: his age a year older every season, real so his face is his own)
+    ...(c.real && { real: 1, ag: (c.ag ?? 50) + Math.max(0, F.year - (c.y ?? F.year)) }) } : null
 }
 // the three men on a team's staff now: { hc, oc, dc } (the player's head coach as myHC)
 export function staffMen(F, short) {
@@ -347,6 +350,13 @@ export function finishCoach(cb, { name, face, style }) {
   const r = Object.fromEntries(CTYPES.map(t => [t, cb.lines[t]?.v ?? 5]))
   const from = Object.fromEntries(CTYPES.map(t => [t, cb.lines[t] ? [cb.lines[t].from, cb.lines[t].t] : null]))
   return { name, face, style, r, from }
+}
+// KEEP THE COACH (the setup's other way): the team's real head coach stays on as the GM's head coach, his own five
+// ratings, no style (a style is a built coach's), his age the year he was kept (y), the year he took the job (since). ensureStaff leaves him off the pool.
+export function keptCoach(team, year) {
+  const c = realHC(team)
+  if (!c) return null
+  return { name: c.name, face: null, style: null, r: Object.fromEntries(CTYPES.map(t => [t, c.attrs[t] ?? 5])), from: null, real: 1, ag: c.age ?? 50, y: year, ...(c.since < year && { since: c.since }) }
 }
 // what he is, from his best rating (the card's one line)
 const KIND = { talentDev: 'TEACHER', offPlaycalling: 'OFFENSIVE MIND', defPlaycalling: 'DEFENSIVE MIND', culture: 'CULTURE BUILDER', situational: 'GAME MANAGER' }

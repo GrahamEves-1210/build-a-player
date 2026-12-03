@@ -184,7 +184,8 @@ export function ensureStaff(F, { mine = null } = {}) {
     const hc = realHC(s)
     if (s === F.team && F.coach) {
       T.hc = { mine: 1 }
-      if (hc) { const x = realMan(F, hc, null); x.cv = `${TEAM[s].nick.toUpperCase()} HC ${hc.since}-${String(F.year).slice(-2)}`; x.out = 0; F.cpool.push(x) }
+      // (unless he is the man the GM kept: keptCoach)
+      if (hc && !(F.coach?.real && F.coach.name === hc.name)) { const x = realMan(F, hc, null); x.cv = `${TEAM[s].nick.toUpperCase()} HC ${hc.since}-${String(F.year).slice(-2)}`; x.out = 0; F.cpool.push(x) }
       // the men the GM hired in the setup (the assistant there before him to the pool)
       for (const k of JOBS) if (mine?.[k]) {
         const old = T[k]; old.cv = `${TEAM[s].nick.toUpperCase()} ${JOB_LONG[k]}`; old.out = 0; F.cpool.push(old)
@@ -201,7 +202,9 @@ export const staffOf = (F, s) => ensureStaff(F)[s]
 // the GM's built coach in the staff's shape
 export function myHC(F) {
   const c = F.coach
-  return c ? { mine: 1, n: c.name, r: toArr(c.r), face: c.face, style: c.style, ...(c.face?.ag != null && { ag: c.face.ag + Math.max(0, F.year - (c.face.y ?? F.year)) }) } : null
+  return c ? { mine: 1, n: c.name, r: toArr(c.r), face: c.face, style: c.style, ...(c.face?.ag != null && { ag: c.face.ag + Math.max(0, F.year - (c.face.y ?? F.year)) }),
+    // (the team's own head coach, kept: his ESPN headshot, a year older every season)
+    ...(c.real && { real: 1, ag: (c.ag ?? 50) + Math.max(0, F.year - (c.y ?? F.year)), ...(c.shot && { shot: c.shot }) }) } : null
 }
 // the four men on a team's staff now (the GM's head coach as myHC)
 export function staffMen(F, s) {
@@ -273,6 +276,14 @@ export function finishCoach(cb, { name, face, style }) {
   const r = Object.fromEntries(CTYPES.map(t => [t, cb.lines[t]?.v ?? 5]))
   const from = Object.fromEntries(CTYPES.map(t => [t, cb.lines[t] ? [cb.lines[t].from, cb.lines[t].t] : null]))
   return { name, face, style, r, from }
+}
+
+// KEEP THE COACH (the setup's other way): the team's real head coach stays on as the GM's head coach, his own five
+// ratings, no style (a style is a built coach's), his age the year he was kept (y), the year he took the job (since). ensureStaff leaves him off the pool.
+export function keptCoach(team, year) {
+  const c = realHC(team)
+  if (!c) return null
+  return { name: c.name, face: null, style: null, r: Object.fromEntries(CTYPES.map(t => [t, fixFive(c.attrs)?.[t] ?? 5])), from: null, real: 1, ag: c.age ?? 50, y: year, ...(c.since < year && { since: c.since }), ...(c.shot && { shot: `${c.espn}.${c.shot === 'png' ? 'png' : 'jpg'}` }) }
 }
 
 // ── Hiring the staff: the offseason (setupCandidates: an engine check's, no longer the setup's) ──

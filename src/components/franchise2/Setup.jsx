@@ -24,7 +24,8 @@ import { teamKit } from '../../lib/franchise2/kits'
 //   1 THE TEAM    the 32 logos by division; a team's card: last season, team OVR, its real head coach and stars
 //   2 PLAYERS     how many of the player's own builds and where; each is made on the game's build page (App.jsx:
 //                 onBuild out, `built` back, FranchiseMode), then named and numbered here. Builds are rookies.
-//   3 THE COACH   spun like a player from the league's real head coaches (CoachBuild.jsx), a style, a name, a face
+//   3 THE COACH   spun like a player from the league's real head coaches (CoachBuild.jsx), a style, a name, a face;
+//                 or KEEP the team's own head coach (setup.coach.kept: coach.js keptCoach)
 //   4 THE HIRE    the coach card, and the season starts
 // The setup is saved in its slot after every change (FranchiseMode putSetup), so leaving for the build page and
 // coming back, or a reload, picks up where it was.
@@ -53,6 +54,8 @@ export default function Setup({ setup, owner, put, onBuild, onStart, onBack }) {
   const back = () => {
     if (naming) return go({ naming: null }, 'back')
     if (firstStep(S)) return onBack()
+    // (back from a kept coach's card: to the spin, the build where it was)
+    if (step === 'hire' && S.coach?.kept) return go({ step: 'coach', coach: { ...S.coach, kept: 0 } }, 'back')
     go({ step: BACK[step] }, 'back')
   }
   const at = STEPS.findIndex(([k]) => k === GROUP[step])
@@ -72,10 +75,10 @@ export default function Setup({ setup, owner, put, onBuild, onStart, onBack }) {
           : step === 'team' ? <TeamWall pick={S.team} onPick={t => go({ team: t, step: 'card' }, 'tap')} />
             : step === 'card' ? <TeamCard s={S.team} onPick={t => go({ team: t }, 'tap')} onGo={() => { go({ step: 'builds' }, 'whistle'); haptic('medium') }} />
               : step === 'builds' ? <Builds S={S} go={go} owner={owner} onBuild={onBuild} />
-                : step === 'coach' ? (S.cb?.team === S.team ? <CoachSpin S={S} go={go} onDone={() => go({ step: 'style' }, 'whistle')} /> : null)
+                : step === 'coach' ? (S.cb?.team === S.team ? <CoachSpin S={S} go={go} onDone={() => go({ step: 'style' }, 'whistle')} onKeep={() => go({ coach: { ...S.coach, kept: 1 }, step: 'hire' }, 'whistle')} /> : null)
                   : step === 'style' ? <StylePick S={S} go={go} onDone={() => go({ step: 'who' }, 'tap')} />
                     : step === 'who' ? <CoachWho S={S} go={go} owner={owner} onDone={() => go({ step: 'hire' }, 'whistle')} />
-                      : step === 'hire' && S.cb && linesDone(S.cb) ? <CoachReveal S={S} owner={owner} onStart={onStart} onRules={r => go({ rules: { ...rulesIn(S), ...r } })} /> : null}
+                      : step === 'hire' && (S.coach?.kept || (S.cb && linesDone(S.cb))) ? <CoachReveal S={S} owner={owner} onStart={onStart} onRules={r => go({ rules: { ...rulesIn(S), ...r } })} /> : null}
       </div>
     </div>
   )

@@ -11,7 +11,9 @@ import { APP_ART } from '../../../lib/platform'
 const colorOf = team => TEAM[team]?.color ?? '#3a4048'
 export function nbaCoachPhoto(c, team, small = false) {
   if (!c) return null
-  if (c.mine || c.face) return c.face ? coachFaceUrl(c.face, colorOf(team), c.ag ?? null, small, null) : null
+  if (c.face) return coachFaceUrl(c.face, colorOf(team), c.ag ?? null, small, null)
+  // (the GM's own coach with no face: the team's head coach he kept is real, below; any other, his initials)
+  if (c.mine && !c.real) return null
   // (the clean build and the app: no photo of him, his team's mark with HC on it, lib/appArt.js; ?team= names the team)
   if (c.real) { const s = NC.coachShot(c); return s && APP_ART && team ? `${s}?team=${team}` : s }
   return coachUrl(c.n ?? c.name ?? 'Coach', { g: c.g ?? 'w', ag: c.ag ?? null, color: colorOf(team), small })
@@ -44,6 +46,7 @@ export const NBA_COACH = {
   wheelOf: NC.wheelOf, dealSpin: NC.dealSpin, dealRespin: NC.dealRespin, coachByName: NC.coachByName, takeLine: NC.takeLine, linesDone: NC.linesDone, realHC: NC.realHC,
   photo: nbaCoachPhoto, color: colorOf, mark: () => null, faces, randomName, sandbox: true,
   hireSub: real => `TAKES OVER FROM ${real.name.toUpperCase()}`,
+  keep: team => NC.keptCoach(team, FIRST_YEAR),
 }
 // Staff.jsx's league (StaffL3, Grades)
 const fiveOf = (F, c) => (c?.mine ? F?.coach?.r ?? null : NC.rOf(c))

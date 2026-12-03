@@ -38,7 +38,9 @@ export function drawnCoach(c, color, small = false, mark = null) {
 export function coachPhoto(c, team, small = false) {
   const color = teamKit(team) ?? TEAM[team]?.color, mark = teamMark(team)
   if (!c) return null
-  if (c.mine || c.face) return c.face ? coachFaceUrl(c.face, color, c.ag ?? null, small, mark) : drawnCoach(c, color, small, mark)
+  if (c.face) return coachFaceUrl(c.face, color, c.ag ?? null, small, mark)
+  // (the team's own head coach, kept in the setup, is a real man: his photo, as below)
+  if (c.mine && !c.real) return drawnCoach(c, color, small, mark)
   const name = c.n ?? c.name
   if (!c.g) { const s = shotOf(name); if (s) return s }
   return drawnCoach(c, color, small, mark)
@@ -48,6 +50,7 @@ export function coachPhoto(c, team, small = false) {
 // (or near-black on a light colour) when its own colours would vanish on the team-coloured cloth
 const rgbOf = h => { const x = parseInt(String(h ?? '#000000').slice(1, 7), 16); return [(x >> 16) & 255, (x >> 8) & 255, x & 255] }
 const lumOf = h => { const [r, g, b] = rgbOf(h); return 0.299 * r + 0.587 * g + 0.114 * b }
+const b64 = s => { const u = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t) }
 const MARKS = new Map()
 export function teamMark(team) {
   if (MARKS.has(team)) return MARKS.get(team)
@@ -59,7 +62,10 @@ export function teamMark(team) {
     const o = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 50 ? (lumOf(cloth) > 150 ? '#14161b' : '#ffffff') : null
     m = { id: team, src, w, h, o }
     // the app and the clean build: the game's own badge for the team's logo (lib/teamBadge.js; no team's mark)
-    if (APP_ART) m = { id: team, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(teamBadgeSvg({ league: 'nfl', team, size: 100 })), w: 100, h: 100, o: null }
+    // (base64, not %-escaped: the drawing is itself a data: URL (faceArt.js toUrl), and the browser un-escapes the
+    // whole of it once, so a %3C in here came out as a bare "<" inside the drawing's <image href>, the SVG failed to
+    // parse and every drawn coach showed as a broken picture)
+    if (APP_ART) m = { id: team, src: 'data:image/svg+xml;base64,' + b64(teamBadgeSvg({ league: 'nfl', team, size: 100 })), w: 100, h: 100, o: null }
   }
   MARKS.set(team, m)
   return m

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { SlotReel } from '../SpinScreen'
-import { TEAM, CTYPES, CLABEL, STYLES, RESPINS, cLetter, coachGrade, wheelOf, dealSpin, dealRespin, coachByName, takeLine, linesDone, realHC, FIRST_YEAR } from '../../lib/franchise2'
+import { TEAM, CTYPES, CLABEL, STYLES, RESPINS, cLetter, coachGrade, wheelOf, dealSpin, dealRespin, coachByName, takeLine, linesDone, realHC, keptCoach, FIRST_YEAR } from '../../lib/franchise2'
 import { coachLook, coachFaceUrl } from '../../lib/franchise2/faces'
 import { cleanName, nameOk } from '../../lib/franchise2/identity'
 import { randomCoachName } from '../../lib/franchise2/coachNames'
@@ -29,10 +29,12 @@ export const FB_COACH = {
   color: team => teamKit(team) ?? TEAM[team]?.color, mark: team => teamMark(team),
   faces: (seed, page) => faceChoices(seed, page), randomName: n => randomCoachName(n),
   hireSub: real => `REPLACES ${real.name.toUpperCase()}`,
+  keep: team => keptCoach(team, FIRST_YEAR),
 }
 
 // ── 1. The spin ──────────────────────────────────────────────────────────────
-export function CoachSpin({ S, go, onDone, lg = FB_COACH }) {
+// onKeep: the setup's other way, the team's own head coach stays (KEEP <HIM>, under the spin until the build is done)
+export function CoachSpin({ S, go, onDone, onKeep, lg = FB_COACH }) {
   const { TEAM, CTYPES, CLABEL, RESPINS, cLetter, coachGrade, wheelOf, dealSpin, dealRespin, coachByName, takeLine, linesDone } = lg
   const cb = S.cb
   const team = S.team
@@ -43,6 +45,7 @@ export function CoachSpin({ S, go, onDone, lg = FB_COACH }) {
   const target = cb.cur ? items.find(c => c.name === cb.cur.c) ?? null : null
   const filled = CTYPES.filter(t => cb.lines[t]).length
   const done = linesDone(cb)
+  const own = onKeep ? lg.realHC(team) : null
   const put = (patch, s) => go({ cb: { ...cb, ...patch } }, s)
 
   const spin = () => {
@@ -101,6 +104,7 @@ export function CoachSpin({ S, go, onDone, lg = FB_COACH }) {
         {done ? <Go onClick={onDone}>Pick a style</Go>
           : landed ? <Go ghost onClick={respin} disabled={cb.rs >= RESPINS}><IconSpin size={16} /> RESPIN · {Math.max(0, RESPINS - cb.rs)}</Go>
             : <Go onClick={spin} disabled={spinning}>{spinning ? 'Spinning' : filled ? 'Spin again' : 'Spin'}</Go>}
+        {own && !done && !landed && <Go ghost onClick={onKeep} disabled={spinning}>Keep {lastOf(own.name)}</Go>}
       </div>
     </div>
   )
@@ -143,7 +147,9 @@ export function faceChoices(seed, page = 0) {
   }
   return out
 }
-export const coachFace = (c, team, lg = FB_COACH) => (c?.face ? coachFaceUrl(c.face, lg.color(team), null, false, lg.mark(team)) : null)
+export const coachFace = (c, team, lg = FB_COACH) => (c?.face ? coachFaceUrl(c.face, lg.color(team), null, false, lg.mark(team))
+  // (the team's own head coach, kept: his photo, as on the team's card)
+  : c?.real ? lg.photo({ n: c.name, ag: c.ag, real: 1, ...(c.shot && { shot: c.shot }) }, team) : null)
 export function CoachWho({ S, go, owner, onDone, lg = FB_COACH }) {
   const { CTYPES, STYLES, coachGrade } = lg
   const c = S.coach ?? {}
@@ -214,18 +220,19 @@ export function CoachCard({ c, team, from, small = false, delay = 0, lg = FB_COA
     </section>
   )
 }
-// the coach card on the setup's last screen: his lines from the spin
+// the coach card on the setup's last screen: his lines from the spin, or the team's own head coach kept (S.coach.kept)
 export function CoachReveal({ S, owner, onStart, onRules, lg = FB_COACH, capWhat, children, extra, cta = 'Start the season', canStart = true, hint = null }) {
   const { TEAM, CTYPES, realHC } = lg
   const c = S.coach ?? {}
-  const r = Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t]?.v ?? 5]))
-  const from = Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t] ? [S.cb.lines[t].from, S.cb.lines[t].t] : null]))
-  const name = `${c.first ?? ''} ${c.last ?? ''}`.trim() || owner
   const real = realHC(S.team)
+  const kept = c.kept ? lg.keep(S.team) : null
+  const name = kept?.name ?? (`${c.first ?? ''} ${c.last ?? ''}`.trim() || owner)
+  const card = kept ?? { ...c, name, r: Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t]?.v ?? 5])) }
+  const from = kept ? null : Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t] ? [S.cb.lines[t].from, S.cb.lines[t].t] : null]))
   return (
     <div className="fsu-reveal">
-      <Chyron team={S.team} title={`${TEAM[S.team].nick} hire ${lastOf(name)}`} sub={real ? lg.hireSub(real) : 'HEAD COACH'} />
-      <CoachCard c={{ ...c, name, r }} team={S.team} from={from} lg={lg} />
+      <Chyron team={S.team} title={`${TEAM[S.team].nick} ${kept ? 'keep' : 'hire'} ${lastOf(name)}`} sub={kept ? (real?.since < kept.y ? `HEAD COACH SINCE ${real.since}` : 'HEAD COACH · FIRST SEASON') : real ? lg.hireSub(real) : 'HEAD COACH'} />
+      <CoachCard c={card} team={S.team} from={from} lg={lg} />
       {children}
       {/* (the league rules, kept for the save and changed any time on the hub: Rules.jsx) */}
       {onRules && <section className="fsu-rules"><Chyron tone="ink" size="s" title="LEAGUE RULES" /><LeagueRules value={{ cap: S.rules?.cap ?? true, inj: S.rules?.inj ?? true, job: S.rules?.job ?? true, ...((lg === FB_COACH || lg?.sandbox) && { sandbox: S.rules?.sandbox ?? !!S.sandbox }) }} nick={TEAM[S.team].nick} capWhat={capWhat} onChange={onRules} />{extra}</section>}

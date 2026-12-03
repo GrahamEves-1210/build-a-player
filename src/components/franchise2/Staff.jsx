@@ -109,7 +109,7 @@ export function StaffScreen({ F, act, owner, onBack }) {
       <BackBar label="Depth chart" title="Coaching staff" onBack={onBack} />
       <Chyron team={F.team} title="COACHING STAFF" tag={F.year} sub={`OFFENSE: ${lastOf(caller('off').c?.n)} · DEFENSE: ${lastOf(caller('def').c?.n)}`} />
       {hot && <HotSeat F={F} hot={hot} />}
-      <StaffL3 F={F} c={M.hc} role="hc" team={F.team} size="l" mine={owner} calls={callLine(F, F.team, 'hc')} line={hcRecord(F, F.team) ?? STYLES[F.coach?.style]?.name ?? 'FIRST SEASON'} />
+      <StaffL3 F={F} c={M.hc} role="hc" team={F.team} size="l" mine={owner} calls={callLine(F, F.team, 'hc')} line={hcRecord(F, F.team) ?? STYLES[F.coach?.style]?.name ?? (F.coach?.since ? `SINCE ${F.coach.since}` : 'FIRST SEASON')} />
       <CallPick F={F} act={act} />
       {['oc', 'dc'].map((k, i) => M[k]
         ? <StaffL3 key={k} F={F} c={M[k]} role={k} team={F.team} calls={callLine(F, F.team, k)} delay={80 + i * 80} line={callText(callLine(F, F.team, k)) ?? `SINCE ${M[k].st ?? F.year} · AGE ${M[k].ag}`} />
