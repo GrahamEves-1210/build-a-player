@@ -18,7 +18,8 @@ import '../setup.css'
 //                 coach, its stars
 //   2 PLAYERS     up to five of the GM's own builds, one at each spot (PG..C), each replacing the starter there, built
 //                 on the build page (PG/SG/SF the guard builder, PF/C the big builder) and named here
-//   3 THE COACH   spun from the league's real head coaches (CoachBuild.jsx with nbaCoachLg.js), a style, a name, a face
+//   3 THE COACH   spun from the league's real head coaches (CoachBuild.jsx with nbaCoachLg.js), a style, a name, a face;
+//                 or KEEP the team's own head coach (setup.coach.kept: coach.js keptCoach)
 //   4 THE HIRE    the coach card, the league rules, tip-off (his staff is the team's own: staff changes are an
 //                 offseason job, NbaStaff.jsx)
 // The setup is saved in its slot after every change (NbaFranchise putSetup).
@@ -60,6 +61,8 @@ export default function NbaSetup({ setup, owner, put, onStart, onBack, onBuild }
   const back = () => {
     if (naming) return go({ naming: null }, 'back')
     if (firstStep(S)) return onBack()
+    // (back from a kept coach's card: to the spin, the build where it was)
+    if (step === 'hire' && S.coach?.kept) return go({ step: 'coach', coach: { ...S.coach, kept: 0 } }, 'back')
     go({ step: BACK[step] }, 'back')
   }
   const at = STEPS.findIndex(([k]) => k === GROUP[step])
@@ -81,10 +84,10 @@ export default function NbaSetup({ setup, owner, put, onStart, onBack, onBuild }
             : step === 'team' ? <TeamWall pick={S.team} onPick={t => go({ team: t, step: 'card' }, 'tap')} />
               : step === 'card' ? <TeamCard s={S.team} onPick={t => go({ team: t }, 'tap')} onGo={() => { go({ step: 'builds' }, 'whistle'); haptic('medium') }} />
                 : step === 'builds' ? <NbaBuildsStep S={S} go={go} owner={owner} onBuild={onBuild} onNext={() => go({ step: 'coach' }, 'whistle')} />
-                  : step === 'coach' ? (S.cb?.team === S.team ? <CoachSpin S={S} go={go} lg={NBA_COACH} onDone={() => go({ step: 'style' }, 'whistle')} /> : null)
+                  : step === 'coach' ? (S.cb?.team === S.team ? <CoachSpin S={S} go={go} lg={NBA_COACH} onDone={() => go({ step: 'style' }, 'whistle')} onKeep={() => go({ coach: { ...S.coach, kept: 1 }, step: 'hire' }, 'whistle')} /> : null)
                     : step === 'style' ? <StylePick S={S} go={go} lg={NBA_COACH} onDone={() => go({ step: 'who' }, 'tap')} />
                       : step === 'who' ? <CoachWho S={S} go={go} owner={owner} lg={NBA_COACH} onDone={() => go({ step: 'hire' }, 'whistle')} />
-                        : step === 'hire' && S.cb && NC.linesDone(S.cb) ? <CoachReveal S={S} owner={owner} onStart={onStart} onRules={r => go({ rules: { ...rulesIn(S), ...r } })} lg={NBA_COACH} capWhat={CAP_WHAT} extra={games} cta="Tip off" /> : null}
+                        : step === 'hire' && (S.coach?.kept || (S.cb && NC.linesDone(S.cb))) ? <CoachReveal S={S} owner={owner} onStart={onStart} onRules={r => go({ rules: { ...rulesIn(S), ...r } })} lg={NBA_COACH} capWhat={CAP_WHAT} extra={games} cta="Tip off" /> : null}
       </div>
     </div>
   )

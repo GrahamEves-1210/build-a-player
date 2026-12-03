@@ -38,7 +38,7 @@ export function NbaStaffStrip({ F, onOpen }) {
 
 function hcLine(F) {
   const h = F.hist ?? []
-  if (!h.length) return NC.STYLES[F.coach?.style]?.name ?? 'FIRST SEASON'
+  if (!h.length) return NC.STYLES[F.coach?.style]?.name ?? (F.coach?.since ? `SINCE ${F.coach.since}` : 'FIRST SEASON')
   const w = h.reduce((a, x) => a + x.w, 0), l = h.reduce((a, x) => a + x.l, 0), po = h.filter(x => x.finish !== 'lottery' && x.finish !== 'playin').length
   return `${plural(h.length, 'SEASON')} · ${w}-${l}${po ? ` · ${plural(po, 'PLAYOFF')}` : ''}`
 }
