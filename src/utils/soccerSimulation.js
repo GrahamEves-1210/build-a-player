@@ -682,7 +682,12 @@ function wcField(key, nationList, strikerList, hosts, starList) {
   const mA = avg(nations.map(n => n.att)), mD = avg(nations.map(n => n.def))
   const sdA = Math.max(2, Math.sqrt(avg(nations.map(n => (n.att - mA) ** 2)))) || 6
   const sdD = Math.max(2, Math.sqrt(avg(nations.map(n => (n.def - mD) ** 2)))) || 6
-  const kA = 0.24 / sdA, kD = 0.22 / sdD
+  // per rating point, the same in every field (a point is ~25 Elo: soccer-nations.js), not a share of this field's
+  // spread: until 2026-12-03 it was 0.24 / sd (~0.033 a point), too flat, so a 4th-pot side reached the round of 32
+  // in four tournaments of ten and Brazil and Italy went out in the round of 16 one time in four. At 0.048 / 0.045
+  // the favourites go through like real ones (a top-12 side ~97% to the round of 32, half reach the last eight)
+  // and a 4th-pot side about one in three (scripts/soccer/wc-realism.mjs)
+  const kA = 0.048, kD = 0.045
   let s = 0, n = 0
   for (const a of nations) for (const b of nations) if (a !== b && a.group && a.group === b.group) { s += Math.exp(term(kA, a.att - mA, sdA) - term(kD, b.def - mD, sdD)); n++ }
   const stars = starList.filter(([name, nation]) => by.has(nation) && !strikerNames.has(norm(name))).map(([name, nation, lvl, age]) => ({ name, team: nation, lvl, age }))
