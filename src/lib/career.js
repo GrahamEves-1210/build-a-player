@@ -2735,19 +2735,30 @@ function lifeView(c, k, game = null) {
 // The career records at his position and where he stands against each: his total, the mark and who set it (the
 // Career's totals card lists them under the all-time list)
 export function careerRecordsFor(c) {
-  const recs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.career)
+  const recs = bookOf(c).filter(x => x.career)
   if (!recs.length) return []
   const t = careerTotals(c)
-  return recs.map(x => { const mine = x.career(t) ?? 0; return { id: x.id, label: x.label, value: x.value, holder: x.holder, mine, broke: mine > x.value } })
+  return recs.map(x => { const mine = careerOf(c, x, t, c.seasons ?? []); return { id: x.id, label: x.label, value: x.value, holder: x.holder, mine, broke: mine > x.value } })
 }
+// The marks his position chases (seasonFacts.js RECORDS), and a two-way man's corner's too (lib/twoWay.js: the league's
+// interceptions and pick-sixes, the corners' career mark), read off his defense (s.def, defCareer)
+const TW_REC = new Set(['ints', 'pick6', 'pd', 'c-ints', 'c-cbints', 'c-pick6'])
+function bookOf(c) {
+  const own = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build))
+  if (!isTwoWay(c)) return own
+  return [...own, ...recordsFor('nfl', 'db', 'cb').filter(x => TW_REC.has(x.id)).map(x => ({ ...x, id: `tw-${x.id}`, def: true, stat: null, live: null }))]
+}
+// a career mark's reading: the totals (and the booked seasons); a two-way man's corner marks off his defense's totals
+const careerOf = (c, x, t, Ss) => (x.def ? x.career({ stats: defCareer({ seasons: Ss }) }, Ss) : x.career(t, Ss)) ?? 0
+const seasonOf2 = (x, s, i) => (x.def ? x.season(s.def ?? {}, i, s) : x.season(s.stats ?? {}, i, s)) ?? 0
 // The season records at his position and spot (the ones a booked season can be read against: a defender's, the
 // `season` readers in seasonFacts.js RECORDS), each with his best year: a DT sees the league's sack mark and the
 // tackles' own, a safety the league's interceptions and the safeties'. One he has passed is his.
 export function seasonRecordsFor(c) {
-  const recs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.season)
+  const recs = bookOf(c).filter(x => x.season)
   if (!recs.length) return []
   return recs.map(x => {
-    const best = (c.seasons ?? []).reduce((b, s) => { const v = x.season(s.stats ?? {}) ?? 0; return v > b.v ? { v, season: s.season } : b }, { v: 0, season: null })
+    const best = (c.seasons ?? []).reduce((b, s, i) => { const v = seasonOf2(x, s, i); return v > b.v ? { v, season: s.season } : b }, { v: 0, season: null })
     return { id: x.id, label: x.label, value: x.value, holder: x.holder, mine: best.v, season: best.season, broke: best.v > x.value }
   })
 }
@@ -3559,7 +3570,7 @@ const sumGames = (pos, games) => { const out = {}; for (const g of games) for (c
 // 40-plus touchdowns and a big yardage year on a top seed, or a true dual-threat season (2026-11-12), and 50 total
 // touchdowns on a winner is the MVP 95 times in 100 (2026-11-13); a tight end past the yards and touchdown records
 // on a winner: nobody out-votes that. In the race (k < 17) the rules read the pace he's on.
-function raceMe(c, st, k, wins, share, final = false) {
+function raceMe(c, st, k, wins, share, final = false, defSt = null) {
   const t = caseKeys(c.pos, st), m = final || k >= 17 ? 1 : 17 / Math.max(1, k)
   const w = Math.round(wins * m), td = ((st.tds ?? 0) + (st.rushTDs ?? 0)) * m, py = (st.passYds ?? 0) * m, ry = (st.rushYds ?? 0) * m, ints = (st.ints ?? 0) * m
   const gate = {}, lock = {}
@@ -3568,8 +3579,12 @@ function raceMe(c, st, k, wins, share, final = false) {
     lock.MVP = td >= 50 && w >= 11 && ints < 14 && (!final || seeded(`${c.seed}-mvp50-${c.year}`)() < 0.95)
   }
   if (c.pos === 'te') lock.OPOY = (st.recYds ?? 0) * m > 1416 && (st.recTDs ?? st.tds ?? 0) * m > 18 && w >= 10
-  return { name: c.name, team: c.team, g: raceGroup(c), ovr: c.ovr, t, k, w, share, gate, lock }
+  // (two-way, lib/twoWay.js: his corner's line beside the receiver's, on a corner's keys: careerAwards.js twoWayRow)
+  const two = isTwoWay(c) ? { g: 'cb', t: caseKeys('db', defSt ?? {}), ovr: dbOvrOf(c) } : null
+  return { name: c.name, team: c.team, g: raceGroup(c), ovr: c.ovr, t, k, w, share, gate, lock, ...(two ? { two } : {}) }
 }
+// a two-way man's defense from the games he played (g.def), on the ballot's keys
+const defSum = games => sumGames('db', games.map(g => g.def ?? {}))
 // the share of his case the voters count: all of it while he can still play twelve of the seventeen games, and 60% of
 // his share once he can't. The race and the vote read it the same way, so the board in week 18 is the ballot's order
 const ballotShare = (played, k) => (played + Math.max(0, 17 - k) >= 12 ? 1 : (played / Math.max(1, k)) * 0.6)
@@ -3579,8 +3594,8 @@ export function raceNow(c, games) {
   const k = games.length
   if (!k) return null
   const mineG = games.filter(g => !g.sat)
-  const me = raceMe(c, sumGames(c.pos, mineG), Math.max(1, k), games.filter(g => g.won).length, ballotShare(mineG.length, k))
-  return { award: raceAward(c), k, races: racesAt(raceSeasons(c), me, k) }
+  const me = raceMe(c, sumGames(c.pos, mineG), Math.max(1, k), games.filter(g => g.won).length, ballotShare(mineG.length, k), false, isTwoWay(c) ? defSum(mineG) : null)
+  return { award: raceAward(c), ...(isTwoWay(c) ? { awards: ['OPOY', 'DPOY'] } : {}), k, races: racesAt(raceSeasons(c), me, k) }
 }
 // Comeback Player of the Year: he missed most of last season through injury (nine games or more, on his injury
 // list), and played that season (not a year away, not a comeback from retirement)
@@ -3593,8 +3608,8 @@ export function comebackFrom(c) {
   return hurt >= 9
 }
 // The vote (bookSeason): { MVP: { rows (the top ten), place, pts }, OPOY, DPOY, CPOY (null: nobody on that ballot) }
-function raceVote(c, stats, wins, share) {
-  const me = { ...raceMe(c, stats, 17, wins, ballotShare(Math.round(share * 17), 17), true), back: comebackFrom(c) }
+function raceVote(c, stats, wins, share, games = []) {
+  const me = { ...raceMe(c, stats, 17, wins, ballotShare(Math.round(share * 17), 17), true, isTwoWay(c) ? defSum(games.filter(g => !g.sat)) : null), back: comebackFrom(c) }
   const seasons = raceSeasons(c)
   return { ...seasonVote(seasons, me, `${c.seed}-${c.year}`), CPOY: comebackVote(seasons, me, `${c.seed}-${c.year}-cpoy`) }
 }
@@ -3659,7 +3674,8 @@ function bestRecord(c, f) {
   return mine >= confBest && mine >= other && (f.standings?.length ?? 0) > 0
 }
 // the vote as a season keeps it: his own award's top ten and the MVP's, and his place in each
-const keptVote = (v, c, back = false) => Object.fromEntries([...RACE_AWARDS.filter(A => A === 'MVP' || A === raceAward(c)), ...(back && v.CPOY ? ['CPOY'] : [])].map(A => [A, { place: v[A].place, pts: v[A].pts, rows: v[A].rows, ...(v[A].co ? { co: true } : {}) }]))
+// (all three races, 2026-12-03: the player can read every ballot in the offseason, not just his own award's and the MVP's)
+const keptVote = (v, c, back = false) => Object.fromEntries([...RACE_AWARDS, ...(back && v.CPOY ? ['CPOY'] : [])].map(A => [A, { place: v[A].place, pts: v[A].pts, rows: v[A].rows, ...(v[A].co ? { co: true } : {}) }]))
 // (the checks: scripts/moments/awards-check.mjs)
 export const __race = { field: raceField, vote: raceVote, sixth: sixthMan, sixthField, hoopField, hoopAwards, bestRecord }
 // (an older season keeps the winner and his place: the rows are for the recap)
@@ -3682,11 +3698,13 @@ export function bookSeason(c) {
   const stats = seasonStats(c.pos, f)
   // (football's skill players and defenders: the vote, lib/careerAwards.js. A back, a receiver or a defender who wins
   // the MVP has it as his award, with his own one if he won both)
-  const vote = racePos(c) ? raceVote(c, stats, f.wins, share) : null
+  const vote = racePos(c) ? raceVote(c, stats, f.wins, share, f.games ?? []) : null
   const own = vote ? can('award') && vote[raceAward(c)].place === 1 : false
   const mvpToo = vote && c.pos !== 'qb' ? can('award') && vote.MVP.place === 1 : false
-  const award = vote ? own || mvpToo : can('award') && S.award(c, f, stats)
-  const awardName = mvpToo ? (own ? `MVP + ${S.awardName[c.pos]}` : 'MVP') : S.awardName[c.pos]
+  // (two-way: the Defensive Player of the Year too, on the corner's year)
+  const twDpoy = !!(vote && isTwoWay(c) && can('award') && vote.DPOY.place === 1)
+  const award = vote ? own || mvpToo || twDpoy : can('award') && S.award(c, f, stats)
+  const awardName = twDpoy ? [mvpToo && 'MVP', own && S.awardName[c.pos], 'DPOY'].filter(Boolean).join(' + ') : mvpToo ? (own ? `MVP + ${S.awardName[c.pos]}` : 'MVP') : S.awardName[c.pos]
   // (the season's other awards: the Comeback Player of the Year, football; the Sixth Man, basketball)
   const back = vote ? comebackFrom(c) : false
   const cpoy = !!(back && can('award') && vote.CPOY?.place === 1)
@@ -3699,8 +3717,10 @@ export function bookSeason(c) {
   const hoopRace = hoops ? Object.fromEntries([...(sixth ? [['SMOY', sixth]] : []), ...['DPOY', 'MIP', 'CLUTCH'].filter(A => hoops[A]?.place != null).map(A => [A, hoops[A]])]) : null
   // (an award he shared: the voters had him level with another man, and both have it. The trophy case, the totals and
   // the legacy count it the same as one won alone; the recap and the history say co-)
-  const shared = [...(own && vote[raceAward(c)].co ? [S.awardName[c.pos]] : []), ...(mvpToo && vote.MVP.co ? ['MVP'] : []), ...(cpoy && vote.CPOY.co ? ['CPOY'] : []), ...(smoy && sixth.co ? ['SMOY'] : []), ...[['DPOY', dpoy], ['MIP', mip], ['CLUTCH', clutch]].filter(([A, w]) => w && hoops[A].co).map(([A]) => A)]
-  const allPro = can('first') && S.allPro[c.pos](stats, c)
+  const shared = [...(own && vote[raceAward(c)].co ? [S.awardName[c.pos]] : []), ...(mvpToo && vote.MVP.co ? ['MVP'] : []), ...(twDpoy && vote.DPOY.co ? ['DPOY'] : []), ...(cpoy && vote.CPOY.co ? ['CPOY'] : []), ...(smoy && sixth.co ? ['SMOY'] : []), ...[['DPOY', dpoy], ['MIP', mip], ['CLUTCH', clutch]].filter(([A, w]) => w && hoops[A].co).map(([A]) => A)]
+  // All-Pro / All-NBA. Basketball: the fifteen-man vote (lib/careerAwards.js hoopVotes, 65 games), and the MVP always on
+  // its First Team. Football: the season's bar at his spot, and an award winner close to it
+  const allPro = hoops ? !!(can('first') && (award || hoops.allNba.tier > 0)) : !!((can('first') && S.allPro[c.pos](stats, c)) || (award && S.allProNear[c.pos](stats, c)))
   const missed = (f.story?.sat ?? 0)
   const rounds = (po?.line ?? []).map(x => ({ round: x.name, opponent: x.oppName, won: x.won, mySc: x.mySc, oppSc: x.oppSc, series: !!x.series }))
   const fin = rounds.find(x => x.round === S.final)
@@ -3708,10 +3728,14 @@ export function bookSeason(c) {
     year: c.year + 1, season: c.season, age: c.age, team: c.team, teamName: c.fit.name, ovr: c.ovr, role: c.role, ...(c.pos === 'dl' ? { spot: dlSpot(c) } : c.pos === 'ol' ? { spot: olSpot(c) } : c.sport === 'bucket' ? { spot: hoopSpot(c) } : {}),
     wins: myW, losses: myL, playoffs: S.made(f) && !(po?.line?.[0]?.name === 'Play-In' && !po.line[0].won), champion: !!po?.won, rounds, sb: fin ? { won: fin.won, mySc: fin.mySc, oppSc: fin.oppSc, series: fin.series } : null,
     ...(dl ? { from: { team: dl.from, teamName: dl.fromName, games: dl.k, wins: dl.there?.wins ?? 0, losses: dl.there?.losses ?? 0, teamWins: f.wins, teamLosses: f.losses } } : {}),
-    stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(hoopRace && Object.keys(hoopRace).length ? { race: hoopRace } : {}), ...(smoy ? { smoy: true } : {}), proBowl: c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](stats, c)) || award || allPro),   // (basketball: the All-Star teams named at the break: lib/allStarGame.js) allPro: allPro || (award && S.allProNear[c.pos](stats, c)),
+    stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(twDpoy ? { twDpoy: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(hoopRace && Object.keys(hoopRace).length ? { race: hoopRace } : {}), ...(smoy ? { smoy: true } : {}), // (basketball: the All-Star teams named at the break: lib/allStarGame.js)
+    proBowl: c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](stats, c)) || award || allPro),
+    // (2026-12-03, a player: MVP and great seasons, never All-NBA. Since 11-24 this key sat inside the comment above, so no
+    // season was booked All-Pro or All-NBA at all)
+    allPro,
     // (basketball: the All-NBA team he made, First to Third: an MVP is always on the First; the All-Defensive team; the
     // Defensive Player of the Year is always on its First Team)
-    ...(hoops ? { dpoy, mip, clutch, ...((allPro || (award && S.allProNear[c.pos](stats, c))) ? { allNbaTier: award ? 1 : hoops.allNba.tier || 3 } : {}), ...((dpoy || hoops.allDef.tier) ? { allDef: dpoy ? 1 : hoops.allDef.tier } : {}) } : {}),
+    ...(hoops ? { dpoy, mip, clutch, ...(allPro ? { allNbaTier: award ? 1 : hoops.allNba.tier || 3 } : {}), ...((dpoy || hoops.allDef.tier) ? { allDef: dpoy ? 1 : hoops.allDef.tier } : {}) } : {}),
     missed, benched, records: (f.story?.records ?? []).map(x => x.label ?? x.id), milestones: (f.story?.milestones ?? []).filter(m => m.big).map(m => m.label),
     goals: started.length || c.role !== 'Backup' ? c.goals.map(g => ({ ...g, met: goalMet(g, { stats, wins: myW, starts: started.length, startWins: started.filter(x => x.won).length }) })) : [], xp: f.story?.xp ?? 0, bestGame: f.bestGame ?? null,
     poStats: po && po.line.some(x => !x.sat) ? po.line.filter(x => !x.sat).reduce((acc, x) => { for (const k of S.lineKeys) if (x[k] != null) acc[k] = (acc[k] ?? 0) + x[k]; return acc }, { games: po.line.filter(x => !x.sat).length }) : null,
@@ -3750,11 +3774,15 @@ export function bookSeason(c) {
   }
   if (bw) s.bye = { wk: bw.wk, pick: bw.done?.pick ?? null, ...(bw.done?.gain ? { gain: bw.done.gain } : {}), ...(bw.done?.pick === 'rest' ? { dur: r10((bw.done.to ?? 0) - (bw.done.from ?? 0)) } : {}) }
   // the career records (a lineman's: Pro Bowls, All-Pros, starts): set the season he passes the mark
-  const careerRecs = recordsFor(c.sport, c.pos, recSpot(c.pos, c.build)).filter(x => x.career)
+  const book = bookOf(c), careerRecs = book.filter(x => x.career)
+  const held = x => s.records.includes(x.label) || c.seasons.some(p => (p.records ?? []).includes(x.label))
   if (careerRecs.length) {
-    const tt = careerTotals({ ...c, seasons: [...c.seasons, s] })
-    for (const x of careerRecs) if ((x.career(tt) ?? 0) > x.value && !s.records.includes(x.label) && !c.seasons.some(p => (p.records ?? []).includes(x.label))) s.records = [...s.records, x.label]
+    const Ss = [...c.seasons, s], tt = careerTotals({ ...c, seasons: Ss })
+    for (const x of careerRecs) if (careerOf(c, x, tt, Ss) > x.value && !held(x)) s.records = [...s.records, x.label]
   }
+  // the season marks the season director doesn't call (a rookie's, read once his first season is booked; a two-way man's
+  // corner's, off his defense)
+  for (const x of book) if (x.season && (x.book || x.def) && seasonOf2(x, s, c.seasons.length) > x.value && !s.records.includes(x.label)) s.records = [...s.records, x.label]
   // records this career set: next season's bar is its own number, not the league's
   const recordBook = { ...(c.recordBook ?? {}) }
   for (const x of f.story?.records ?? []) if (x.id && !x.career && typeof x.raw === 'number' && x.raw > (recordBook[x.id]?.value ?? -Infinity)) recordBook[x.id] = { value: x.raw, holder: `${c.name}, ${c.season}` }
@@ -4812,7 +4840,10 @@ export function resumeOf(c) {
   return { seasons: t.seasons, honors: t.proBowls, firsts: t.allPros, awards: t.awards, rings: t.rings, playoffs: t.playoffs, records: t.records, stats: t.stats, fmvps: t.fmvps, scoring: t.scoring ?? 0, dpoys: t.dpoys ?? 0, bonus: (c.legacyBonus ?? 0) + earnLegacy(c) + aswLegacy(c, t) + hoopLegacy(c, t) + twoWayLegacy(c) }
 }
 // (two-way: the picks and the ones taken back count the way a DB's do, SPORT.nfl.legacyProd)
-const twoWayLegacy = c => { if (!isTwoWay(c)) return 0; const d = defCareer(c); return Math.round((d.ints * 1.3 + d.pickSixes * 2) * 10) / 10 }
+// (and a season that won a Defensive Player of the Year beside an offensive award: the second trophy is on his resume too,
+// worth what a DB's first DPOY is past the one the season already counts)
+const TW_SECOND_AWARD = 14
+const twoWayLegacy = c => { if (!isTwoWay(c)) return 0; const d = defCareer(c), two = (c.seasons ?? []).filter(s => s.twDpoy && /OPOY|MVP/.test(s.awardName ?? '')).length; return Math.round((d.ints * 1.3 + d.pickSixes * 2 + two * TW_SECOND_AWARD) * 10) / 10 }
 export const defCareer = c => { const t = Object.fromEntries(DEF_KEYS.map(k => [k, 0])); for (const s of c.seasons ?? []) for (const k of DEF_KEYS) t[k] += s.def?.[k] ?? 0; return t }
 export const LEGACY_TIERS = [[0, 'Starter'], [80, 'Star'], [170, 'Superstar'], [280, 'All-Time Great']]
 export function legacyOf(c) {

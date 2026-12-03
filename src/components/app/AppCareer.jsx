@@ -17,8 +17,8 @@ import {
   GAMES_MODES, gamesMode, setGamesMode, legacyTiers, ensureSport, sportReady, careerBody, bodyText,
   byeNow, byeRest, byeTrain, byeDrill, byeHurt, byeTraits, byeTarget, stepCost, weekOfGame, seasonWeeks, BYE_REST, hoopSpot, hoopSpotOf, spotMove, answerSpotMove,
   breakNow, januaryNow, januaryOffers, attrOf, dbOvrOf, defCareer,
-  canDeadlineTrade, deadlineTrade, deadlineGame, teamRecord, loadDraftClass, draftCall, SKIP_TALK, talkSkipped, raceNow, pressFor, answerPress, pressSaid, ensureLore, loreReady } from '../../lib/career'
-import { RACE_SHORT, RACE_NAME } from '../../lib/careerAwards'
+  canDeadlineTrade, deadlineTrade, deadlineGame, teamRecord, loadDraftClass, draftCall, SKIP_TALK, talkSkipped, raceNow, racePos, raceAward, pressFor, answerPress, pressSaid, ensureLore, loreReady } from '../../lib/career'
+import { RACE_SHORT, RACE_NAME, RACE_AWARDS } from '../../lib/careerAwards'
 import { HOOP_SPOTS, HOOP_SPOT_NAME, hoopGroupOf } from '../../lib/hoopSpot'
 import { GAME_LINE } from '../../lib/seasonDirector'
 import { GAMES, pickPlayoffGame } from '../../lib/minigames'
@@ -652,6 +652,7 @@ function LegacyMeter({ c, slim = false, onOpen = null }) {
       <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY TIER · {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> LEGACY PTS</small></b></div>
       <div className="cr-legacy-bar"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
       <div className="cr-legacy-foot"><span>{L.next ? `${L.next.at - L.score} more points to reach the ${L.next.name} tier` : 'The top tier'}</span><span>{c.sport === 'soccer' ? (L.ranked ? `No. ${L.rank} attacker\u2019s career ever` : `Outside the top ${L.of} attackers ever`) : L.ranked ? `No. ${L.rank} ${POS_LABEL[c.pos]} career ever` : `Outside the top ${L.of} ${POS_LABEL[c.pos]} careers`}</span></div>
+      {c.sport === 'nfl' && <GoatBoard c={c} L={L} />}
       {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? 'Finals MVPs, Defensive Player of the Year awards, scoring titles, ' : ''}`}rings, playoff runs, records and the career's numbers: the same formula that scores the all-time greats' real careers.</p>}
       <Extras c={c} />
     </div>
@@ -1674,35 +1675,46 @@ function AwardRace({ c, games }) {
   const [open, setOpen] = useState(false)
   const R = useMemo(() => raceNow(c, games), [c.seed, c.year, c.team, c.ovr, games.length]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!R || R.k < 2) return null
-  const keys = R.award === 'MVP' ? ['MVP'] : [R.award, 'MVP']
+  // (every race, his own first: a two-way man's two, then the MVP's, then the rest; 2026-12-03, a player: all of them
+  // through the season, not just his own and the MVP's)
+  const own = R.awards ?? [R.award]
+  const keys = [...own, ...RACE_AWARDS.filter(k => !own.includes(k))]
   const A = keys.includes(pick) ? pick : keys[0]
   const list = R.races[A], at = list.findIndex(x => x.me)
   const rows = list.slice(0, 10).map((x, i) => raceRow(c, x, i))
   // (outside the top ten: his own row under it, at his place)
   if (at >= 10) rows.push(raceRow(c, list[at], at))
-  // (closed: one thin line, his place in each race; open: the tabs and the board)
-  const placeIn = k => { const j = R.races[k].findIndex(x => x.me); return j >= 0 ? ordinalOf(j + 1) : '—' }
+  // (closed: one thin line, his place in each race he's on the ballot for; open: the tabs and the board)
+  const mine = keys.filter(k => R.races[k].some(x => x.me))
+  const placeIn = k => ordinalOf(R.races[k].findIndex(x => x.me) + 1)
+  const bar = mine.map(k => <span key={k}><small>{RACE_TAB[k]}{mine.length > 2 ? '' : ' RACE'}</small><b>{placeIn(k)}</b></span>)
+  const word = A === 'MVP' ? 'MVP' : RACE_NAME[A].toLowerCase()
+  const lead = list[0] ? (list[0].me ? c.name : list[0].name) : null
   if (!open) return (
-    <button type="button" className="cr-race-bar" onClick={() => { setOpen(true); sfx('tap') }} aria-expanded="false">
-      {keys.map(k => <span key={k}><small>{RACE_TAB[k]} RACE</small><b>{placeIn(k)}</b></span>)}
+    <button type="button" className="cr-race-bar" onClick={() => { setOpen(true); sfx('tap') }} aria-expanded="false" aria-label="Open the award races">
+      {bar}
       <IconCaret dir="down" size={14} />
     </button>
   )
   return (
     <div className="cr-race ag-pop">
-      <button type="button" className="cr-race-bar is-open" onClick={() => { setOpen(false); sfx('tap') }} aria-expanded="true">
-        {keys.map(k => <span key={k}><small>{RACE_TAB[k]} RACE</small><b>{placeIn(k)}</b></span>)}
+      <button type="button" className="cr-race-bar is-open" onClick={() => { setOpen(false); sfx('tap') }} aria-expanded="true" aria-label="Close the award races">
+        {bar}
         <IconCaret dir="up" size={14} />
       </button>
       <RaceTabs keys={keys} on={A} onPick={setPick} />
-      <LeadersBoard title={RACE_SHORT[A]} label={`${c.sport === 'bucket' ? 'GAME' : 'WEEK'} ${weekOfGame(c, R.k)}`} rank={at + 1} who={c.name} rows={rows} />
-      <p className="cr-race-note">{at === 0 ? `${c.name} leads the ${A === 'MVP' ? 'MVP' : RACE_NAME[A].toLowerCase()} race.` : at < 5 ? `${c.name} is ${ordinalOf(at + 1)} in the ${A === 'MVP' ? 'MVP' : RACE_NAME[A].toLowerCase()} race.` : at >= 0 ? `${c.name} is ${ordinalOf(at + 1)}. The voters go by the whole season.` : ''} Ranked on the pace each man is on.</p>
+      <LeadersBoard title={RACE_SHORT[A]} label={`${c.sport === 'bucket' ? 'GAME' : 'WEEK'} ${weekOfGame(c, R.k)}`} rank={at >= 0 ? at + 1 : null} who={c.name} rows={rows} />
+      <p className="cr-race-note">{at === 0 ? `${c.name} leads the ${word} race.` : at < 0 ? `${lead} leads the ${word} race.` : at < 5 ? `${c.name} is ${ordinalOf(at + 1)} in the ${word} race.` : `${c.name} is ${ordinalOf(at + 1)}. The voters go by the whole season.`} Ranked on the pace each man is on.</p>
     </div>
   )
 }
 function RaceVote({ c, s }) {
-  // (his own award's ballot first, then the MVP's, then the Comeback's when he was on it; basketball's Sixth Man)
-  const keys = ['OPOY', 'DPOY', 'SMOY', 'MVP', 'CPOY', 'MIP', 'CLUTCH'].filter(k => s.race[k]?.rows?.length)
+  // (his own award's ballot first (a two-way man's two), then the MVP's, the other side's, then the Comeback's when he
+  // was on it; basketball's Sixth Man and the rest)
+  const own = c.sport === 'nfl' && racePos(c) ? (c.twoWay ? ['OPOY', 'DPOY'] : [raceAward(c)]) : []
+  const keys = [...own, ...['OPOY', 'DPOY', 'SMOY', 'MVP', 'CPOY', 'MIP', 'CLUTCH'].filter(k => !own.includes(k))].filter(k => s.race[k]?.rows?.length)
+  // (a ballot he can't be on: a receiver on the defensive one)
+  const onIt = k => !(c.sport === 'nfl' && (k === 'OPOY' || k === 'DPOY') && !own.includes(k))
   const [pick, setPick] = useState(null)
   const A = keys.includes(pick) ? pick : keys[0]
   const v = s.race[A]
@@ -1712,9 +1724,10 @@ function RaceVote({ c, s }) {
   const rows = v.rows.map(x => { const r = raceRow(c, x, v.rows.filter(y => y.pts > x.pts).length, `${x.pts}`); return x.co ? { ...r, team: `CO-WINNER · ${r.team}` } : r })
   if (v.place > v.rows.length) rows.push({ rank: v.place, me: true, name: c.name, team: `${c.team} · ${v.pts} PTS`, value: `${v.pts}` })
   const w = v.rows[0], co = v.rows.filter(x => x.co), nm = x => (x.me ? c.name : x.name)
+  const him = onIt(A) ? ` ${c.name} ${v.place ? `finishes ${ordinalOf(v.place)}${v.pts ? `, ${v.pts} points` : ''}` : 'gets no votes'}.` : ''
   const note = co.length > 1
-    ? `${co.map(nm).join(' and ')} share it, ${w.pts} points each.${v.place === 1 ? '' : ` ${c.name} ${v.place ? `finishes ${ordinalOf(v.place)}${v.pts ? `, ${v.pts} points` : ''}` : 'gets no votes'}.`}`
-    : v.place === 1 ? `${c.name} wins it, with ${w.first} of 50 first-place votes.` : `${nm(w)} wins it. ${c.name} ${v.place ? `finishes ${ordinalOf(v.place)}${v.pts ? `, ${v.pts} points` : ''}` : 'gets no votes'}.`
+    ? `${co.map(nm).join(' and ')} share it, ${w.pts} points each.${v.place === 1 ? '' : him}`
+    : v.place === 1 ? `${c.name} wins it, with ${w.first} of 50 first-place votes.` : `${nm(w)} wins it.${him}`
   return (
     <div className="cr-race cr-race--vote">
       <RaceTabs keys={keys} on={A} onPick={setPick} />
@@ -2024,6 +2037,29 @@ function RankList({ c, L }) {
     </div>
   )
 }
+// The all-time board as the career goes (2026-12-03, a player: his legacy score with nobody else's beside it): the great
+// just ahead of him and the one just behind, each with his legacy points off his real resume, and the whole list a tap away
+function GoatBoard({ c, L }) {
+  const [open, setOpen] = useState(false)
+  const list = ALL_TIME[c.pos] ?? []
+  if (!list.length) return null
+  const above = L.above, below = L.below
+  const meRow = <span key="you" className="cr-rank-row is-you"><i>{L.ranked ? L.rank : '—'}</i><b>{c.name}</b><em>{L.score}</em></span>
+  const row = (x, rank) => <span key={x.name} className="cr-rank-row"><i>{rank}</i><b>{x.name}</b><em>{x.score}</em></span>
+  return (
+    <div className="cr-rank cr-goat">
+      <div className="cr-rank-head"><span className="ag-eyebrow">ALL-TIME BOARD</span><small>LEGACY PTS</small></div>
+      {open ? <RankList c={c} L={L} /> : (
+        <div className="cr-goat-rows">
+          {above && row(above, above.rank)}
+          {meRow}
+          {below && L.ranked && row(below, below.rank + 1)}
+        </div>
+      )}
+      <button type="button" className="cr-goat-more" onClick={() => { setOpen(!open); sfx('tap') }} aria-expanded={open}>{open ? 'SHOW LESS' : `THE FULL TOP ${L.of}`} <IconCaret dir={open ? 'up' : 'down'} size={13} /></button>
+    </div>
+  )
+}
 // The records at his position and spot: a defender's season marks first (his best year against the league's mark
 // and his spot's own: a DT's sacks, a safety's interceptions), then the career marks, his total against each. One he
 // has passed is his.
@@ -2315,6 +2351,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
   const sells = useSells()
   const card = useCardShare()
   const [askBack, setAskBack] = useState(false)
+  const [allOpen, setAllOpen] = useState(false)
   const cb = comebackYear(c)
   const username = getUsername(user) || c.owner || 'Guest'
   const best = useMemo(() => (c.seasons.length > 1 ? c.seasons.reduce((b, s) => (seasonScore(c.pos, s) > seasonScore(c.pos, b) ? s : b)) : null), [c.seasons, c.pos])
@@ -2478,6 +2515,8 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
             ))}
           </div>
           <p className="cl-note">{L.ranked ? (L.above ? `${L.above.score - L.score + 1} legacy points from passing ${L.above.name}.` : 'Ahead of every real career at the position.') : `${L.above.score - L.score + 1} legacy points short of the list.`} The greats are scored from their real careers with the same formula.</p>
+          {allOpen && c.sport === 'nfl' ? <div className="cr-rank cl-board"><RankList c={c} L={L} /></div> : null}
+          {c.sport === 'nfl' && <button type="button" className="cr-goat-more" onClick={() => { setAllOpen(!allOpen); sfx('tap') }} aria-expanded={allOpen}>{allOpen ? 'SHOW LESS' : `THE FULL TOP ${L.of}`} <IconCaret dir={allOpen ? 'up' : 'down'} size={13} /></button>}
           {comp && (
             <div className="cl-comp">
               <span className="cl-face">{picOf(c, comp, comp.team ?? false) ? <img src={picOf(c, comp, comp.team ?? false)} alt="" loading="lazy" /> : <span className="crl-init">{initials(comp.name)}</span>}</span>

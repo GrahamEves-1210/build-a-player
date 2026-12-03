@@ -4363,6 +4363,11 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .cr-comp-chip small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-muted); }
 /* Career: the whole all-time list, scrolled to the player */
 .cr-rank-list { display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; position: relative; padding-right: 2px; }
+/* the all-time board under the legacy meter (AppCareer GoatBoard) and on the career-over screen */
+.cr-goat { margin-top: 6px; }
+.cr-goat-rows { display: flex; flex-direction: column; gap: 3px; }
+.cr-goat-more { display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: flex-start; min-height: 34px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--ag-line); border-radius: var(--bap-r-1); background: transparent; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; cursor: pointer; }
+.cl-board { margin-top: 10px; }
 /* the career records under it: the record's name and holder, his total, the mark */
 .cr-recs { margin-top: 12px; }
 .cr-rec-row { grid-template-columns: 1fr auto 64px; }

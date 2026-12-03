@@ -21,7 +21,7 @@ import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '..
 import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
 import { IconChevron } from '../Navbar'
 import { collegeArch } from '../../lib/collegeArch'
-import { TW_TYPES, TW_ATTR, TW_LABEL, TW_DB_ONLY, dbBuildOf, collegeDefense, collegePoints } from '../../lib/twoWay'
+import { TW_TYPES, TW_ATTR, TW_LABEL, TW_DB_ONLY, dbBuildOf, collegeDefense, collegePoints, twoWayDefOpt } from '../../lib/twoWay'
 // (the reload's build page is gone back to once a page load: lib/buildSave.js)
 const resumedAtLoad = {}
 import SoundToggle from '../app/SoundToggle'
@@ -520,16 +520,16 @@ export default function CFBMode({ user, onHome, onCareer }) {
     const career = prior.length ? { seasons: prior.length, heisman: best('heisman', ['won', 'finalist']), allAmerica: best('allAmerica', ['first', 'second']), totals: played.map(s => s.totals ?? {}), teams: played.map(s => ({ w: s.w, l: s.l, cfp: !!s.cfp, title: !!s.title, conf: !!s.confChamp })) } : null
     // (season two on: the rosters a year later, the seniors gone and their spots filled: cfbShared seasonData)
     const pools = k ? seasonData(data, k).pools : null
-    const r = startsAt(team.short, prior, P.ovr(build, P.types), start)
-      ? data.sim.runCFBSimulation(build, P.types, team, pos, seed, 'classic', null, { name: who, year, choice: true, season: 2026 + k, ...(career ? { career } : {}), ...(pools ? { pools } : {}) })
+    const starts = startsAt(team.short, prior, P.ovr(build, P.types), start)
+    // (two-way: the same season at the same school as the corner, cut to his share of the defense's snaps, played first so
+    // the receiver's award votes read both sides (twoWayDefOpt). A year as the receivers' backup is a year on the scout
+    // team: no defense either)
+    const tw = twoWay && starts ? (() => { const db = dbBuildOf(build); return collegeDefense(data.sim.runCFBSimulation(db, POS.db.types, team, 'db', seed, 'classic', null, { name: who, year, season: 2026 + k, ...(pools ? { pools } : {}) }), POS.db.ovr(db, POS.db.types)) })() : null
+    const r = starts
+      ? data.sim.runCFBSimulation(build, P.types, team, pos, seed, 'classic', null, { name: who, year, choice: true, season: 2026 + k, ...(career ? { career } : {}), ...(pools ? { pools } : {}), ...twoWayDefOpt(tw) })
       : backupSeason(data.sim, seasonData(data, k).pools, P.types, team, pos, seed, { ovr: P.ovr(build, P.types), cls: year, build, name: who, season: 2026 + k, usePools: !!k })
     r.seed = r.seed ?? seed
-    // (two-way: the same season at the same school as the corner, cut to his share of the defense's snaps. A year as
-    // the receivers' backup is a year on the scout team: no defense either)
-    if (twoWay && r.role !== 'backup') {
-      const db = dbBuildOf(build)
-      r.twoWay = collegeDefense(data.sim.runCFBSimulation(db, POS.db.types, team, 'db', seed, 'classic', null, { name: who, year, season: 2026 + k, ...(pools ? { pools } : {}) }), POS.db.ovr(db, POS.db.types))
-    }
+    if (tw && r.role !== 'backup') r.twoWay = tw
     r.ovr = P.ovr(build, P.types)   // (the college overall the build page and the offseason show: utils/cfbOvr.js; the engine's own is football's raw number)
     const sb = tainted.current || P.types.some(t => build[t]?.sandbox)
     r.sandbox = sb

@@ -65,7 +65,11 @@ if (!C.seasonRecordsFor(saf).some(x => x.id === 's-ints') || C.seasonRecordsFor(
 if (!C.careerRecordsFor(cb).some(x => x.id === 'c-cbints') || C.careerRecordsFor(saf).some(x => x.id === 'c-cbints')) fail('corner career book')
 const lb = mk('lb', null, [yr(2026, { tackles: 150, sacks: 3, ints: 2 })])
 if (C.seasonRecordsFor(lb).map(x => x.id).join() !== 'lbtkl') fail(`LB season book: ${C.seasonRecordsFor(lb).map(x => x.id)}`)
-if (C.seasonRecordsFor(mk('qb', null, [])).length) fail('a QB got a season book (offense is unchanged)')
+// (2026-12-03: the offense has a season book too, a player: "only two records to chase". A QB's passing marks and a
+// rookie's, read off the booked seasons; a rookie mark only from the first season)
+const qbBook = C.seasonRecordsFor(mk('qb', null, [yr(2026, { passYds: 4500, tds: 33 }), yr(2027, { passYds: 4600, tds: 35 })])).map(x => `${x.id}:${x.mine}`)
+if (!qbBook.includes('passyds:4600') || !qbBook.includes('r-passyds:4500') || !qbBook.includes('r-passtd:33')) fail(`QB season book: ${qbBook}`)
+if (C.careerRecordsFor(mk('qb', null, [])).length < 6) fail('QB career book: the resume marks (wins, Pro Bowls, MVPs, titles)')
 for (const [n, c] of [['DT', dt], ['EDGE', edge], ['S', saf], ['CB', cb], ['LB', lb]]) console.log('book', n.padEnd(4), 'season:', C.seasonRecordsFor(c).map(x => `${x.label} ${x.mine}/${x.value}`).join(' · '), '| career:', C.careerRecordsFor(c).map(x => x.label).join(' · '))
 
 // 4. a played Career season, each defensive spot: whatever records it books are its own spot's or the league's

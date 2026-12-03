@@ -85,6 +85,18 @@ export const awardValue = {
   DPOY: x => (DEFENSE.has(x.g) ? x.c + (DEF_LEAN[x.g] ?? 0) + x.h * 0.6 : null),
 }
 
+// A two-way man (WR/DB) on each ballot (2026-12-03, a player: a 1,500-yard, 10-interception season was 29th in the MVP
+// race, read as a receiver alone). The OPOY reads the receiver's year, the DPOY the corner's (his share of the defense's
+// snaps: the plays he really made), and the MVP both: the receiver's case and most of the corner's past a part-timer's
+// (TW_DEF_FLOOR), the workload no one else in the league carries. 1,500 yards and 10 picks reads like a top
+// quarterback's year (an MVP finalist); 900 yards and 3 picks stays well down the board.
+export const TW_MVP_DEF = 0.8, TW_DEF_FLOOR = 0.3
+function twoWayRow(A, mine, two, dg) {
+  if (A === 'DPOY') return { ...mine, g: dg, t: two.t, c: two.c, h: two.h, line: two.line }
+  if (A === 'MVP') return { ...mine, c: mine.c + TW_MVP_DEF * Math.max(0, two.c - TW_DEF_FLOOR), h: mine.h + two.h * 0.5, line: `${mine.line} · ${two.t?.dint ?? 0} INT` }
+  return mine
+}
+
 // ── The league's seasons ──
 // field: [{ name, team, g (qb rb wr te edge dt lb cb s), ovr, legs (a quarterback's legs, 0-11), off, def (his team's
 // rating, 1-10), str (his team: off + def) }]. Each man's whole season, healthy or not, his team's wins.
@@ -150,9 +162,12 @@ export function racesAt(seasons, me, k, opts = {}) {
     return { name: x.name, team: x.team, g: x.g, t, c: c * (kk >= total ? Math.min(1, x.gp / 12) : 1), h, w: x.w, line: raceLine(x.g, t) }
   })
   const mine = me ? (() => { const { c, h } = case17(me.g, me.t, Math.max(1, me.k), me.w, me.ovr); return { name: me.name, team: me.team, g: me.g, t: me.t, c: c * (me.share ?? 1), h, w: me.w, line: raceLine(me.g, me.t), me: true } })() : null
+  // (two-way, lib/twoWay.js: his corner's year beside the receiver's. me.two: { g, t, ovr } on the defense's keys)
+  const two = mine && me.two ? (() => { const { c, h } = case17(me.two.g, me.two.t, Math.max(1, me.k), me.w, me.two.ovr ?? me.ovr); return { c: c * (me.share ?? 1), h, line: raceLine(me.two.g, me.two.t), t: me.two.t } })() : null
   const out = {}
   for (const A of RACE_AWARDS) {
-    const list = [...rows, ...(mine ? [mine] : [])].map(x => ({ ...x, v: awardValue[A](x) })).filter(x => x.v != null)
+    const meRow = mine && two ? twoWayRow(A, mine, two, me.two.g) : mine
+    const list = [...rows, ...(meRow ? [meRow] : [])].map(x => ({ ...x, v: awardValue[A](x) })).filter(x => x.v != null)
     list.sort((a, b) => b.v - a.v)
     // (the owner's rules on top: a season short of the bar can't be first, the best rival's case is ahead of his
     // (gate[A] false: a quarterback's MVP bar, lib/career.js); one that clears a lock can't be out-voted)

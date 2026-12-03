@@ -19,7 +19,7 @@ import CFBOffseason from './CFBOffseason'
 import { SPORT } from '../../lib/career'
 import './cfb.css'
 import { collegeArch } from '../../lib/collegeArch'
-import { TW_TYPES, TW_ATTR, dbBuildOf, collegeDefense, collegePoints } from '../../lib/twoWay'
+import { TW_TYPES, TW_ATTR, dbBuildOf, collegeDefense, collegePoints, twoWayDefOpt } from '../../lib/twoWay'
 
 // ── Career: START IN COLLEGE ─────────────────────────────────────────────────
 // A football Career (QB, WR, RB, TE, DL or DB) that starts with a college season or two before the draft. He's built
@@ -99,7 +99,8 @@ function playSeason(data, c, s) {
   const b = collegeBuild(c.build, P.types, s.dev)
   // (two-way: the corner's season at the same school, the same year, cut to his share of the defense's snaps)
   const tw = () => { const db = dbBuildOf(b); return collegeDefense(data.sim.runCFBSimulation(db, DB_TYPES, team, 'db', s.seed, 'career', null, { name: c.name, year: s.simYear, ...(s.adv ? { season: 2026 + k, ...(k ? { pools: sd.pools } : {}) } : {}) }), POS.db.ovr(db, DB_TYPES)) }
-  if (s.role !== 'backup') return { ...data.sim.runCFBSimulation(b, ST, team, c.pos, s.seed, 'career', null, { name: c.name, year: s.simYear, ...(career ? { career } : {}), ...(s.adv ? { choice: true, season: 2026 + k, ...(k ? { pools: sd.pools } : {}) } : {}) }), ovr: P.ovr(b, P.types), ...(c.twoWay ? { twoWay: tw() } : {}) }   // (the college overall the recruiting card and the offseason show)
+  // (the corner's season first: the receiver's award votes read both sides, twoWayDefOpt)
+  if (s.role !== 'backup') { const d = c.twoWay ? tw() : null; return { ...data.sim.runCFBSimulation(b, ST, team, c.pos, s.seed, 'career', null, { name: c.name, year: s.simYear, ...(career ? { career } : {}), ...(s.adv ? { choice: true, season: 2026 + k, ...(k ? { pools: sd.pools } : {}) } : {}), ...twoWayDefOpt(d) }), ovr: P.ovr(b, P.types), ...(d ? { twoWay: d } : {}) } }   // (the college overall the recruiting card and the offseason show)
   // (the school plays its real starter and the build sits behind the man he couldn't beat: cfbClass backupSeason)
   return backupSeason(data.sim, sd.pools, ST, team, c.pos, s.seed, { ovr: P.ovr(b, P.types), build: b, ...(s.adv ? { cls: s.simYear, name: c.name, season: 2026 + k, usePools: k > 0 } : {}) })
 }
