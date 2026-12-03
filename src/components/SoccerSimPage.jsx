@@ -357,7 +357,7 @@ function ScreenBuild({ result, build, types, onNext, pool, arch, team, momentsPi
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext}>{pool === 'alltime' ? 'Simulate World Cup' : 'Simulate season'}</PrimaryButton></ActionBar>
       {mom && <div className="sk-desk sk-sec">{mom}</div>}
-    </>} mainLabel="Kick-off" tabs={[{ key: 'build', label: 'The build', desk: 'main', node: (
+    </>} mainLabel="Kick-off" tabs={IS_APP && [{ key: 'build', label: 'The build', desk: 'main', node: (
       <section className="sk-sec">
         <SectionHead small className="is-bare">The build</SectionHead>
         <BuildRows build={build} types={types} pool={pool} rows={rows} />
@@ -370,6 +370,13 @@ function ScreenBuild({ result, build, types, onNext, pool, arch, team, momentsPi
           <Silhouette isSoccer modelOnly build={mono} types={types} attrMap={SOCCER_ATTR} categoriesData={SOCCER_CATEGORIES} logoDir={LOGO[pool]} kitNick={kitNick} />
         </div>
       </FigureStage>
+      {/* (the website: the page as it was before the app overhaul) */}
+      {!IS_APP && (
+        <section className="sk-sec">
+          <SectionHead small className="is-bare">The build</SectionHead>
+          <BuildRows build={build} types={types} pool={pool} rows={rows} />
+        </section>
+      )}
     </SimGrid>
   )
 }
@@ -464,8 +471,13 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
   return (
     <SimGrid rail={<>
       {ready && <ActionBar><PrimaryButton onClick={onNext}>{cta}</PrimaryButton></ActionBar>}
+      {!IS_APP && rv.done && !short && gb?.race?.length > 0 && (
+        <Section title="Golden Boot race" aside={gb.rank ? `${userName} · ${ordinal(gb.rank)}` : null}>
+          <Race list={gb.race.some(e => e.isPlayer) ? gb.race : [...gb.race, { isPlayer: true, team: r.team?.short, goals: gb.goals }]} userName={userName} pool="current" />
+        </Section>
+      )}
       {!adsDisabled && rv.done && <div id="ramp-cntr1-square" className="simp-season-ad" />}
-    </>} mainLabel="Season" tabs={rv.done ? [
+    </>} mainLabel="Season" tabs={IS_APP && rv.done ? [
       { key: 'table', label: 'Table', desk: 'main', node: isWc
         ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
         : isUcl ? (
@@ -510,7 +522,41 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
       <WeekStrip tieWord="D" games={stripOf(games)} revealed={shown.length} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
       {/* (the milestones under the W-D-L strip, owner 11-30) */}
       {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="milestones" />}
-      {rv.done && <StageEnd r={r} isWc={isWc} isUcl={isUcl} compLine={compLine} />}
+      {IS_APP && rv.done && <StageEnd r={r} isWc={isWc} isUcl={isUcl} compLine={compLine} />}
+      {/* (the website: the page as it was before the app overhaul) */}
+      {!IS_APP && rv.done && (
+        <>
+          <StageEnd r={r} isWc={isWc} isUcl={isUcl} compLine={compLine} />
+          {isWc
+            ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
+            : isUcl ? (
+              <Section title="The table" aside={`${r.standings?.length ?? 36} clubs`}>
+                <LeagueTable rows={r.standings} pool="current" info={UCL_INFO} />
+                <ZoneKey />
+                {r.team?.inPlaceOf && <p className="so-notes">{r.team.name} play in the place of {r.standings.find(x => x.short === r.team.inPlaceOf)?.name ?? teamOf(r.team.inPlaceOf, 'current')?.name ?? r.team.inPlaceOf}, in pot {r.team.pot}.</p>}
+              </Section>
+            )
+            : <Section title="The table" aside={r.qualified ? { ucl: 'Champions League next season', uel: 'Europa League next season', uecl: 'Conference League next season' }[r.qualified] : null}><LeagueTable rows={r.standings} pool="current" info={info} /></Section>}
+          {isWc ? <GroupLine ms={games} /> : isUcl ? <GroupLine ms={shown} title="The league phase" /> : <StrikerLine r={r} title={`The ${lg.name ?? 'league'} season`} comps={false} />}
+          <Section title={isWc ? 'The group games' : 'Match by match'}><Fixtures list={games} pool={pool} league={lg} initial={isWc ? 3 : isUcl ? 8 : 10} /></Section>
+          {!short && (gb || poty) && (
+            <section className="sk-sec">
+              <SectionHead small>Season awards</SectionHead>
+              {k === 0 && <Working label="Tallying the votes" ms={2600} />}
+              {k >= 2 && gb && (
+                <Award title={gb.name ?? 'Golden Boot'} won={gb.won} tag={gb.won ? (gb.shared ? 'Shared' : 'Winner') : `${ordinal(gb.rank)} · ${gb.goals} goals`}>
+                  <p className="so-award-note">{gb.won ? `${userName}, ${gb.goals} league goals.` : `Won by ${who(gb.winner, userName)}${gb.winner?.goals != null ? `, ${gb.winner.goals} goals` : ''}.`}</p>
+                </Award>
+              )}
+              {k >= 3 && poty && (
+                <Award title={poty.name ?? 'Player of the Season'} won={poty.won} tag={poty.won ? 'Winner' : `Won by ${who(poty.winner, userName)}`}>
+                  {r.teamOfSeason && <p className="so-award-note">Named in the Team of the Season.</p>}
+                </Award>
+              )}
+            </section>
+          )}
+        </>
+      )}
     </SimGrid>
   )
 }
@@ -685,7 +731,8 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
     return (
       <SimGrid rail={!waiting ? <>
         <ActionBar><PrimaryButton onClick={onNext}>{r.madePlayoffs ? 'Enter the knockouts' : 'The knockouts'}</PrimaryButton></ActionBar>
-      </> : null} mainLabel="Summary" tabs={waiting ? null : [
+        {!IS_APP && <GroupLine ms={games} title={isWc ? 'The group stage' : 'The league phase'} />}
+      </> : null} mainLabel="Summary" tabs={waiting || !IS_APP ? null : [
         { key: 'table', label: 'Table', desk: 'main', node: isWc
           ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
           : <TableNow rows={r.standings} pool="current" info={UCL_INFO} title="The table" aside={`${r.standings?.length ?? 36} clubs`} around={4} notes={<ZoneKey />} /> },
@@ -698,6 +745,11 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
             {top}
             {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
             <StageEnd r={r} isWc={isWc} isUcl={!isWc} compLine={compLine} />
+            {/* (the website: the page as it was before the app overhaul) */}
+            {!IS_APP && (isWc
+              ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
+              : <TableNow rows={r.standings} pool="current" info={UCL_INFO} title="The table" aside={`${r.standings?.length ?? 36} clubs`} around={4} notes={<ZoneKey />} />)}
+            {!IS_APP && <Section title={isWc ? 'The group games' : 'Match by match'}><Fixtures list={games} pool={pool} initial={8} /></Section>}
           </>
         )}
       </SimGrid>
@@ -813,7 +865,7 @@ function ScreenKnockouts({ r, pool, onNext, userName, adsDisabled, seen, onSeen,
       ? ({ 'Runners-up': 'Lost the final', 'Third place': 'Third place', 'Fourth place': 'Fourth place' }[r.finish] ?? 'Knocked out')
       : last?.final ? 'Lost the final' : 'Knocked out'
     return (
-      <SimGrid rail={cta} mainLabel="Result" tabs={[{ key: 'matches', label: 'Matches', node: <Section title="Match by match"><Fixtures list={legs.map(x => x.m)} pool={pool} initial={20} /></Section> }]}>
+      <SimGrid rail={IS_APP ? cta : <>{cta}<Section title="Match by match"><Fixtures list={legs.map(x => x.m)} pool={pool} initial={20} /></Section></>} mainLabel="Result" tabs={IS_APP && [{ key: 'matches', label: 'Matches', node: <Section title="Match by match"><Fixtures list={legs.map(x => x.m)} pool={pool} initial={20} /></Section> }]}>
         {head}
         {champ
           ? <EndCard tone="champ" eyebrow={roundName(last)} title={isWc ? 'World champions' : `${compName(last)} winners`} line={`${tieLine(last)} v ${oppOf(last)}`}>{trophyArt()}</EndCard>
@@ -1017,7 +1069,7 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
           <OvrPlate size="md" ovr={r.ovr} pos="Striker" title={arch} />
           <BuildRows build={build} types={types} pool={pool} />
         </section>
-      </>} mainLabel="Result" railTab="Legacy" tabs={[
+      </>} mainLabel="Result" railTab={IS_APP ? 'Legacy' : null} tabs={IS_APP && [
         { key: 'stats', label: 'Stats', desk: 'main', node: <section className="sk-sec"><StrikerSheet s={r} title={isWc ? 'The tournament' : 'Season stats'} name={userName} color={r.team?.color}
           meta={!isWc && !isUcl && r.allComps?.goals != null && r.allComps.goals !== r.goals ? `${r.allComps.goals} in all comps` : null} /></section> },
         best && { key: 'best', label: 'Best match', desk: 'main', node: (
@@ -1039,6 +1091,13 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
         </ResultHero>
         {/* the result first, then what the season earned */}
         {APP_SIM && <SeasonRewards result={r} what={isWc ? 'tournament' : 'season'} />}
+        {/* (the website: the page as it was before the app overhaul) */}
+        {!IS_APP && <section className="sk-sec"><StrikerSheet s={r} title={isWc ? 'The tournament' : 'Season stats'} name={userName} color={r.team?.color}
+          meta={!isWc && !isUcl && r.allComps?.goals != null && r.allComps.goals !== r.goals ? `${r.allComps.goals} in all comps` : null} /></section>}
+        {!IS_APP && best && (
+          <GameList title="Best match" rows={[{ key: 'best', when: isWc ? (STAGE_TAG[best.stage] ?? 'WC') : fxTag(best) ?? `MW ${best.wk ?? best.g ?? ''}`, logo: teamOf(best.opponent, pool) ? `${LOGO[pool]}${best.opponent}.png` : null, vs: best.home || best.neutral ? 'v' : 'at', opp: bestOpp,
+            result: resultOf(best), score: scoreOf(best), line: `${best.goals ?? 0} ${best.goals === 1 ? 'goal' : 'goals'}${best.assists ? `, ${best.assists} ${best.assists === 1 ? 'assist' : 'assists'}` : ''}${best.rating != null ? ` · rated ${one(best.rating)}` : ''}` }]} />
+        )}
         {sharing && <SeasonShareSheet card={card} onClose={() => setSharing(false)} what={isWc ? 'tournament' : 'season'} />}
       </SimGrid>
       {!IS_APP && <Promo32 />}
