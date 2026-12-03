@@ -108,6 +108,8 @@ Team = {
   s: 'BOS', conf: 'E'|'W', div: 'Atlantic'|...,
   r: [Man],                         // everyone under contract: 15 standard + up to 3 two-way (Man.tw = 1)
   rot: [manId] | null,              // GM's rotation order override (starters first five); null = auto (C's rotationOf)
+  bk: [manId]?,                     // men back from an injury since the GM last moved his men (injury.js healed): rotation.js
+                                    //   gmOrder walks each back into the coach's place for him when Team.rot has him lower
   min: { [manId]: minutes } | null, // GM's minutes targets, optional (C honours if set)
   exc: { yr, mk, mle, bae, baeY, hc, room } // B: exceptions used this league year and the hard cap triggered (hc 'a1'|'a2')
   tpe: [{ $, n, until }],           // trade exceptions: $ left, n the man whose salary made it, until a calDay (trades.js tpesOf)

@@ -4,7 +4,7 @@
 // carry either list, or both (a man listed in both files); what one list lacks comes from what it has and his body
 // (a guard's rebounding from his size, spring and height; a big's handle from his playmaking and speed).
 //
-//   prof(p)            { sh, fin, pas, hnd, perD, intD, reb, blk, stl, iq, clu, spd, bnc, size, ht, big, ft, off, def }
+//   prof(p)            { sh, fin, pas, hnd, perD, intD, reb, blk, stl, iq, clu, spd, bnc, size, ht, big, ft, off, use, def }
 //   ovrOf(p)           his overall at his listed spot: the game's one formula (utils/bucketSimulation calcBucketOVR)
 //                      on his list (baseOvrOf), moved by posAdj when the GM has listed him away from his own spot
 //   posAdj(p, to)      what a man's overall gains or loses listed at spot `to` instead of his natural spot (p.ns, else
@@ -101,8 +101,12 @@ export function prof(p) {
   const ft = cl(0.5, 0.93, 0.78 + 0.022 * (sh - 5) + 0.008 * (iq - 6) + (big ? -0.03 : 0))
   // the offense he runs through him: creating, scoring, the head (the usage weight's base)
   const off = big ? fin * 0.34 + sh * 0.22 + pas * 0.16 + iq * 0.16 + size * 0.12 : sh * 0.28 + fin * 0.24 + hnd * 0.2 + pas * 0.1 + iq * 0.18
+  // his share of the shots (game.js actor's weight): what he scores with, his shot, his finishing and the handle to get
+  // either off; not his passing (a playmaker who can't shoot, Draymond, Giddey, Simmons, sets up the shots and takes few
+  // of his own: his passing is his assists, game.js role)
+  const use = big ? fin * 0.5 + sh * 0.35 + size * 0.1 + iq * 0.05 : sh * 0.45 + fin * 0.25 + hnd * 0.18 + iq * 0.12
   const def = big ? intD * 0.45 + reb * 0.2 + size * 0.15 + iq * 0.2 : perD * 0.55 + size * 0.15 + iq * 0.15 + spd * 0.15
-  return { sh, fin, pas, hnd, perD, intD, reb, blk, stl, iq, clu, spd, bnc, size, ht, big, ft, off, def }
+  return { sh, fin, pas, hnd, perD, intD, reb, blk, stl, iq, clu, spd, bnc, size, ht, big, ft, off, use, def }
 }
 
 export const r1s = r1

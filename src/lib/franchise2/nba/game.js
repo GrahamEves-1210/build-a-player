@@ -69,9 +69,9 @@ function role(s, p) {
   s.dw = r ** TUNE.rebExpD * (s.big ? 1 : TUNE.rebWing)
   s.ow = r ** TUNE.rebExpO * (s.big ? 1 : TUNE.rebWing)
   s.r3 = s.big ? 1 : TUNE.reb3
-  // (an old star defers: from 34 his share of the shots comes down a little each year (TUNE.usageOld), the offense
+  // (an old star defers: from 35 (TUNE.oldAt) his share of the shots comes down a little each year (TUNE.usageOld), the offense
   // moving to the younger men around him, the way it went for Dirk, Duncan and Carmelo late)
-  s.ua = p.ag >= 34 ? Math.exp(-TUNE.usageOld * (p.ag - 33)) : 1
+  s.ua = p.ag >= TUNE.oldAt ? Math.exp(-TUNE.usageOld * (p.ag - TUNE.oldAt + 1)) : 1
   return s
 }
 
@@ -101,7 +101,11 @@ export const TUNE = {
   // how hard the ball finds the creators: the weight is exp(usage * (off - 6)) up to the knee, where a first or
   // second option sits; past it the slope is usage * usageTop (a star's share of the shots has a ceiling), and under
   // 6 it is usage * usageLo. About 40 men average 20, a dozen or so 25, two or three 30.
-  usage: 0.24, usageKnee: 7.3, usageTop: 0.1, usageLo: 0.75, usageBig: 0.9, usageOld: 0.06,
+  // The weight reads his scoring (skills.js prof().use: his shot, his finishing, the handle to get them off), not his
+  // passing: a playmaker who can't shoot (Draymond) takes 7-9 shots a night and the shooter beside him (Curry) leads.
+  // usageLo: under 6 the weight falls off faster, so a non-scorer doesn't soak up the shots a team's scorers take.
+  // usageOld from oldAt: an old star defers a little each year (Curry at 38 still leads Golden State in shots).
+  usage: 0.24, usageKnee: 7.3, usageTop: 0.1, usageLo: 1.5, usageBig: 0.9, usageOld: 0.05, oldAt: 35, usageCap: 0.34,
   // the assist's man: his passing (to a power), his head, how much of the offense runs through him, and his spot
   // (PG..C: the ball is in the guards' hands). A point guard leads the league near 11; a forward or a center who
   // passes gets 5 to 8, and only the very best passer among them 9 or 10.
@@ -109,6 +113,7 @@ export const TUNE = {
   // the board's man: his rebounding (to a power), a wing's share against a big's, a long carom off a three
   rebExpD: 1.02, rebExpO: 1.2, rebWing: 0.87, reb3: 1.15,
   three: 0.5, rimBase: 0.6,   // the shot mix, an average player
+  threeSh: 0.04,         // a three's share of his shots, a grade of jump shot (a poor shooter takes few)
   p3: 0.332, pRim: 0.59, pMid: 0.385,   // makes, an average shooter against an average defense
   skill3: 0.017, skillRim: 0.021, skillMid: 0.017,
   def3: 0.014, defRim: 0.025, defMid: 0.012,
@@ -129,7 +134,7 @@ export const TUNE = {
   lead4: 0.009, lateT: 360,    // and more in a close fourth quarter's last minutes (the leader slows it down, the other team pushes)
   // the playoffs: nobody eases off, the ball goes to the stars more, the crowd counts a bit more
   // (usageTop: a star's share goes up in the playoffs; with his 39-40 minutes the scoring leaders run 31 to 36 a game)
-  po: { lead: 0.0006, lead4: 0.006, leadBig: 0.0006, usage: 0.24, usageTop: 0.25, home: 0.016 },
+  po: { lead: 0.0006, lead4: 0.006, leadBig: 0.0006, usage: 0.24, usageTop: 0.25, usageCap: 0.38, home: 0.016 },
 }
 const tn = (S, k) => (S.po && TUNE.po?.[k] != null ? TUNE.po[k] : TUNE[k])
 const Q = 720, OT = 300, STINT = 120
@@ -276,7 +281,7 @@ function shoot(S, k, who, forced = null, want = null) {
   const R = S.R
   let shot = forced?.shot ?? want?.shot
   if (!shot) {
-    const f3 = Math.min(0.6, Math.max(0.02, TUNE.three + 0.03 * (s.sh - 6) - (s.big ? 0.15 : 0) - 0.02 * (s.fin - 6) - (s.sh < 3.5 ? 0.15 : 0) + (O.co?.three ?? 0)))
+    const f3 = Math.min(0.6, Math.max(0.02, TUNE.three + TUNE.threeSh * (s.sh - 6) - (s.big ? 0.15 : 0) - 0.02 * (s.fin - 6) - (s.sh < 3.5 ? 0.15 : 0) + (O.co?.three ?? 0)))
     const fRim = Math.min(0.85, Math.max(0.25, TUNE.rimBase + 0.045 * (s.fin - 6) + (s.big ? 0.14 : 0) - 0.025 * (s.sh - 6)))
     const x = R.u()
     shot = x < f3 ? 'three' : x < f3 + (1 - f3) * fRim ? 'rim' : 'mid'
@@ -350,7 +355,11 @@ function actor(S, k) {
   const O = S[k]
   const u = tn(S, 'usage')
   const kn = TUNE.usageKnee, top = tn(S, 'usageTop'), lo = TUNE.usageLo
-  const w = O.on.map(s => Math.exp(u * (s.off < 6 ? lo * (s.off - 6) : Math.min(s.off, kn) - 6 + top * Math.max(0, s.off - kn))) * (s.big ? TUNE.usageBig : 1) * (s.ua ?? 1))
+  const w = O.on.map(s => { const x = s.use ?? s.off; return Math.exp(u * (x < 6 ? lo * (x - 6) : Math.min(x, kn) - 6 + top * Math.max(0, x - kn))) * (s.big ? TUNE.usageBig : 1) * (s.ua ?? 1) })
+  // (a star among four men who can't score still doesn't take more than about a third of the trips: the defense
+  // loads up on him and the ball finds the others; TUNE.usageCap)
+  const cap = tn(S, 'usageCap'), sum = w.reduce((a, x) => a + x, 0)
+  if (cap) { const j = w.indexOf(Math.max(...w)); if (w[j] > cap * sum) w[j] = cap / (1 - cap) * (sum - w[j]) }
   return wpick(S.R, O.floor, w)
 }
 
@@ -518,7 +527,7 @@ function sideOf(F, s, po = false) {
   if (men.some(p => p.inj?.g > 0)) hurtOk = 1
   const dnp = T.r.filter(p => !men.includes(p)).map(p => (p.inj?.g > 0 ? { i: p.i, r: 'inj', k: p.inj.k } : p.rest ? { i: p.i, r: 'rest' } : { i: p.i, r: 'tw', k: po ? 'not eligible for the playoffs' : twGames(p, F.year) >= TW_GAMES ? '50-game limit' : 'G League' }))
   const co = coachSide(F, s, { po })
-  return { short: s, men, set: setOf(T), dnp, ...(hurtOk && { hurtOk }), ...(co && { co }) }
+  return { short: s, men, set: setOf(T, men), dnp, ...(hurtOk && { hurtOk }), ...(co && { co }) }
 }
 export function startGame(F, home, away, { seed = null, playoff = false } = {}) {
   return newGame({ seed: seed ?? `${F.seed}-${F.year}-${F.day}-${home}-${away}`, po: playoff, home: sideOf(F, home, playoff), away: sideOf(F, away, playoff) })

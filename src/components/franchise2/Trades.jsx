@@ -146,7 +146,7 @@ function TeamList({ F, onPick }) {
                 <KLogo s={t.s} size={30} />
                 <b>{nick(t.s)}</b>
                 <span>{t.rec ? recText(t.rec) : ''}</span>
-                <small>{t.room < 0 ? `-${money(-t.room)}` : money(t.room)} cap room</small>
+                <small>{F.noCap ? 'No salary cap' : `${t.room < 0 ? `-${money(-t.room)}` : money(t.room)} cap room`}</small>
                 <i aria-hidden="true">›</i>
               </button>
             ))}
@@ -196,7 +196,7 @@ function Builder({ F, act, owner, s, give, get, setGive, setGet, res, setRes, on
     <>
       <div className="tr-with" style={fkVars(s)}>
         <KLogo s={s} size={44} />
-        <span><small>{SIT_TEXT[sitFor(F, s)]}</small><b>{TEAM[s].name}</b><em>{c.room < 0 ? `-${money(-c.room)}` : money(c.room)} in cap room</em></span>
+        <span><small>{SIT_TEXT[sitFor(F, s)]}</small><b>{TEAM[s].name}</b><em>{c.nocap ? 'No salary cap' : `${c.room < 0 ? `-${money(-c.room)}` : money(c.room)} in cap room`}</em></span>
       </div>
       {!done && <Deal F={F} s={s} owner={owner} give={give} get={get} onRemove={(k, v, mine) => { setRes(null); if (mine) setGive(flip(give, k, v)); else setGet(flip(get, k, v)); sfx('tap') }} />}
       {!done && <Gauge F={F} s={s} g={g} />}

@@ -296,7 +296,8 @@ export function signFA(F, id) {
 // F.fao: { [id]: { $, y, b } } his offers out until the man decides; their first-year cap hits count against his room
 export const offersOut = F => F.fao ?? {}
 export const committed = (F, but = null) => Object.entries(F.fao ?? {}).reduce((a, [id, o]) => a + (+id === but ? 0 : o.$), 0)
-export const roomLeft = (F, but = null) => r1(capRoom(F) - committed(F, but))
+// (NO SALARY CAP: the offers out take nothing off it; it reads NO_CAP_ROOM however many there are)
+export const roomLeft = (F, but = null) => (F.noCap ? capRoom(F) : r1(capRoom(F) - committed(F, but)))
 export function setOffer(F, id, o) {
   const p = (F.fa ?? []).find(x => x.i === id)
   if (!p || !F.fad) return false

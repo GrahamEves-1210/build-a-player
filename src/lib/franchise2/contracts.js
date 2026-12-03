@@ -375,7 +375,8 @@ export function roomAhead(F, short, k = 1) {
   const pay = men.reduce((a, p) => a + (hitIn(p, k) ?? 0), 0)
   return r1(capOf(yr) - pay - restOf53(Math.max(men.length, 44), yr))
 }
-export const canSign = (F, $, short = F.team) => capRoom(F, short) >= $ - 1e-9
+// (NO SALARY CAP: any amount fits, however much is already on the books)
+export const canSign = (F, $, short = F.team) => !!F.noCap || capRoom(F, short) >= $ - 1e-9
 // the room the front office could still clear by restructuring (makeRoom's two passes), without doing it
 export function restructurable(F, short = F.team) {
   return r1(F.teams[short].r.filter(x => x.y >= 2 && (x.$ ?? 0) >= 4 && !x.rc && x.rx !== capYear(F)).reduce((a, p) => { const m = r1(p.$ * 0.4); return a + r1(m - m / Math.max(2, p.y)) }, 0))

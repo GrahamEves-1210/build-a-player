@@ -93,7 +93,7 @@ function offerFrom(F, s, give, gm, fairIn) {
   if (callsLeft(F, s) <= 0) return { ok: false, s, why: 'calls' }
   // (with nothing coming back: the answers no package changes, and whether it wants him at all)
   const d0 = decide(F, s, give, NONE())
-  if (d0.why === 'back' || d0.why === 'cap' || d0.why === 'done') return { ok: false, s, why: d0.why, who: d0.who }
+  if (d0.why === 'back' || d0.why === 'cap' || d0.why === 'roster' || d0.why === 'done') return { ok: false, s, why: d0.why, who: d0.who }
   if (!d0.ok) return { ok: false, s, why: 'low' }
   const sit = sitOf(F, s)
   const mk = (x, k) => ({ s, give, get: x.get, g: gauge(F, s, give, x.get), cap: x.c.cap, cut: x.c.cut ?? [], k })
@@ -202,6 +202,7 @@ export function priceOf(F, s, id) {
   // the team's first word, with nothing on the table: the answers no package changes
   const d0 = decide(F, s, NONE(), get)
   // (its cap can't take the bonus left on his deal, which lands on this year's books when he goes: trades.js capAfter)
+  if (d0.why === 'roster') return no('roster', sayOf(F, s, d0))
   if (d0.why === 'cap') return no('cap', `The ${N} can't trade him: the ${moneyText(r1((p.g ?? 0) * Math.max(1, p.y ?? 1)))} left of his bonus would put them over the cap.`)
   if (d0.why === 'new' || d0.why === 'done') return no(d0.why, sayOf(F, s, d0))
   const mine = F.teams[F.team].r.filter(m => !tradeable(F, F.team, m))

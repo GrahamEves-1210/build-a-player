@@ -90,6 +90,12 @@ export function rollInjuries(F, game, res) {
   return hurt
 }
 
+// a man back from an injury on a team with the GM's order (Team.rot): rotation.js gmOrder walks him back into the
+// place the coach would play him if the order has him lower (Team.bk: the men back since the GM last moved his men)
+function healed(T, p) {
+  if (!T?.rot?.length || p.tw) return
+  if (!(T.bk ??= []).includes(p.i)) T.bk.push(p.i)
+}
 export function tickInjuries(F, x) {
   if (typeof x === 'string') {
     for (const p of F.teams[x]?.r ?? []) if (p.inj) {
@@ -97,12 +103,12 @@ export function tickInjuries(F, x) {
       if (!p.inj.m) continue
       delete p.inj.m
       p.inj.g -= 1
-      if (p.inj.g <= 0) delete p.inj
+      if (p.inj.g <= 0) { delete p.inj; healed(F.teams[x], p) }
     }
     return
   }
   const n = x / DAYS_PER_GAME
-  for (const T of Object.values(F.teams)) for (const p of T.r) if (p.inj) { delete p.inj.m; p.inj.g -= n; if (p.inj.g <= 0 || F.noInj) delete p.inj; else p.inj.g = Math.ceil(p.inj.g) }
+  for (const T of Object.values(F.teams)) for (const p of T.r) if (p.inj) { delete p.inj.m; p.inj.g -= n; if (p.inj.g <= 0 || F.noInj) { delete p.inj; healed(T, p) } else p.inj.g = Math.ceil(p.inj.g) }
   for (const p of F.fa ?? []) if (p.inj) { p.inj.g -= n; if (p.inj.g <= 0) delete p.inj; else p.inj.g = Math.ceil(p.inj.g) }
 }
 
@@ -111,7 +117,7 @@ export function healTeam(F, short, games = 1) {
   for (const p of F.teams[short]?.r ?? []) if (p.inj) {
     delete p.inj.m
     p.inj.g -= games
-    if (p.inj.g <= 0 || F.noInj) delete p.inj
+    if (p.inj.g <= 0 || F.noInj) { delete p.inj; healed(F.teams[short], p) }
   }
 }
 

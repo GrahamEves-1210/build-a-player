@@ -58,14 +58,18 @@ export const dealText = p => (p.y > 0 ? `${money(p.$)} · ${p.y}\u00a0${p.y === 
 export function CapBar({ F, s = F.team, onClick, extra = 0 }) {
   const c = capSheet(F, s)
   const room = Math.round((c.room - extra) * 10) / 10
-  const k = v => `${Math.max(0, Math.min(100, (v / c.cap) * 100))}%`
+  // (NO SALARY CAP: no cap line to measure against; the bar is the payroll's own split, and the number beside it the
+  // payroll, not a cap the team doesn't have)
+  const of = c.nocap ? Math.max(1, c.used + extra) : c.cap
+  const k = v => `${Math.max(0, Math.min(100, (v / of) * 100))}%`
   const Tag2 = onClick ? 'button' : 'div'
   return (
     <Tag2 className={`fd-cap${room < 0 ? ' is-over' : ''}${onClick ? ' is-tap' : ''}`} style={fkVars(s)} onClick={onClick} type={onClick ? 'button' : undefined}>
       <span className="fd-cap-top">
         {c.nocap ? <span className="fd-cap-room"><b>NO CAP</b><small>SALARY CAP OFF</small></span>
           : <span className="fd-cap-room"><b>{room < 0 ? `-${money(-room)}` : money(room)}</b><small>{room < 0 ? 'OVER THE CAP' : 'CAP ROOM'}</small></span>}
-        <span className="fd-cap-of"><small>{c.year} CAP</small><b>{money(c.cap)}</b>{c.carry > 0 && <small className="fd-cap-carry">INCLUDES {money(c.carry)} CARRIED OVER</small>}</span>
+        {c.nocap ? <span className="fd-cap-of"><small>{c.year} PAYROLL</small><b>{money(c.used + extra)}</b></span>
+          : <span className="fd-cap-of"><small>{c.year} CAP</small><b>{money(c.cap)}</b>{c.carry > 0 && <small className="fd-cap-carry">INCLUDES {money(c.carry)} CARRIED OVER</small>}</span>}
       </span>
       <span className="fd-cap-bar" aria-hidden="true">
         <i className="is-men" style={{ width: k(c.pay + extra) }} />

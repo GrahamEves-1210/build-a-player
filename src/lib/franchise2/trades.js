@@ -390,7 +390,8 @@ export function decide(F, s, give, get, { user = true } = {}) {
   const qb1 = startersOf(F, s).qb1
   if (qb1 && tm.includes(qb1) && !gm.some(p => p.p === 'qb' && p.o >= qb1.o - 3) && !(sitOf(F, s) === 'reb' && qb1.ag >= 30)) return { ok: false, why: 'qb', who: qb1 }
   const cut = releasesFor(F, s, tm, gm)
-  if (cut == null) return { ok: false, why: 'cap' }
+  // (no room on its roster at a spot: a roster question, never the cap's)
+  if (cut == null) return { ok: false, why: 'roster' }
   // (NO SALARY CAP: a deal with the player's team isn't stopped by money, either side's; the league's own trades are)
   const cap = capAfter(F, s, tm, gm, cut)
   if (!F.noCap && !capOk(cap)) return { ok: false, why: 'cap' }
@@ -423,6 +424,7 @@ export function sayOf(F, s, d, counter = false) {
     case 'new': return `The ${N} just traded for ${who}. He isn't going anywhere.`
     case 'qb': return `The ${N} aren't moving their starting quarterback.`
     case 'cap': return `The ${N} can't fit the money under the cap.`
+    case 'roster': return `The ${N} have no room on their roster at that spot.`
     case 'calls': return `The ${N} have stopped taking calls this week.`
     case 'nothing': return `The ${N} want something back.`
     case 'star': return `The ${N} want a front-line player or a high pick for ${who}, not depth.`
