@@ -3,16 +3,21 @@
 // healthy ones in that order, the first five start (rotation.js planRotation starts the first five available).
 // With no order of his own (Team.rot null) it is the coach's (league.js coachOrder).
 import { coachOrder, CAP_SIM } from '../../../lib/franchise2/nba'
+import { dressed, gmOrder, setOf } from '../../../lib/franchise2/nba/rotation'
 
-// every standard man's id, in the GM's order: his stored order (men no longer here dropped), then anyone new in the
-// coach's order, then the injured
+// every standard man's id, in the GM's order: his stored order (men no longer here dropped) with tonight's men it
+// doesn't place merged in where the coach plays them (rotation.js gmOrder: a man signed since, a man back from an
+// injury). An injured man keeps the place he had; one hurt before the GM ever placed him isn't stored, so he walks
+// back into the coach's place for him when he's healthy, not to the end of the bench.
 function fullOrder(F, opts) {
   const T = F.teams[F.team]
   const std = T.r.filter(p => !p.tw)
+  const men = dressed(T, { po: !!opts?.playoff, year: F.year })
+  const out = T.rot?.length ? gmOrder(T, men, { dev: setOf(T).dev }) : []
   const coach = coachOrder(F, F.team, CAP_SIM.rotationOf, opts).filter(p => !p.tw).map(p => p.i)
-  const out = (T.rot ?? []).filter(i => std.some(p => p.i === i))
-  for (const i of [...coach, ...std.map(p => p.i)]) if (!out.includes(i)) out.push(i)
-  return out
+  for (const i of coach) if (!out.includes(i)) out.push(i)
+  for (const p of std) if (!out.includes(p.i) && !(p.inj?.g > 0)) out.push(p.i)
+  return out.filter(i => std.some(p => p.i === i))
 }
 // the healthy standard men, in order (what the screen lists; the first five are the starters)
 export function rotOrder(F, opts) {
@@ -31,6 +36,7 @@ export function swapRot(X, a, b, opts) {
   ;[ids[i], ids[j]] = [ids[j], ids[i]]
   const T = X.teams[X.team]
   T.rot = ids
+  delete T.bk
   if (T.min) {
     const five = rotOrder(X, opts).slice(0, 5).map(p => p.i)
     for (const id of [a, b]) if (five.includes(id) && T.min[id] === 0) delete T.min[id]
@@ -51,6 +57,7 @@ export function benchDnp(X, opts) {
     const ids = fullOrder(X, opts), i = ids.indexOf(id), j = ids.indexOf(to)
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
     T.rot = ids
+    delete T.bk
   }
 }
 // move a man one place up (d -1) or down (d 1) among the healthy men listed

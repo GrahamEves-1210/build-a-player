@@ -825,7 +825,7 @@ function OfferPanel({ F, p, ask, c, bids, pend, rfa, onSign, onOffer, onPull }) 
       {bids && (
         <OfferSteppers amt={amt} setAmt={setAmt} y={y} setY={setY} mn={mn} mx={mx} />
       )}
-      <p className={cc.ok ? 'nbo-fitok' : 'nbo-fitno'}>{cc.ok ? `Fits: ${VIA[cc.via] ?? 'yes'}.` : `${String(cc.why ?? 'It doesn’t fit').replace(/\.$/, '')}.`}{bids && under && cc.ok ? ' Under his ask: he takes it only if nothing better comes.' : ''}</p>
+      <p className={cc.ok ? 'nbo-fitok' : 'nbo-fitno'}>{cc.ok ? (F.noCap ? 'Fits: no salary cap.' : `Fits: ${VIA[cc.via] ?? 'yes'}.`) : `${String(cc.why ?? 'It doesn’t fit').replace(/\.$/, '')}.`}{bids && under && cc.ok ? ' Under his ask: he takes it only if nothing better comes.' : ''}</p>
       <span className="nb-fa-acts">
         {bids ? <button type="button" className="is-go" disabled={!cc.ok} onClick={() => onOffer(p, deal)}>{pend ? 'Change the offer' : 'Make the offer'}</button>
           : <button type="button" className="is-go" disabled={!c.ok} onClick={() => onSign(p)}>{`Sign him: ${money(ask.$)} × ${ask.y}`}</button>}

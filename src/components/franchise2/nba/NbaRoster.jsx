@@ -62,7 +62,7 @@ export function Rotation({ F, act, owner, onMan }) {
     if (pick !== id) { swap(pick, id); sfx('flip') }
     setPick(null)
   }
-  const reset = () => { act(X => { X.teams[X.team].rot = null; X.teams[X.team].min = null }); setPick(null); sfx('back') }
+  const reset = () => { act(X => { X.teams[X.team].rot = null; X.teams[X.team].min = null; delete X.teams[X.team].bk }); setPick(null); sfx('back') }
   // (a save from before the rule, a DNP man in its five: he goes to the bench)
   const stuck = dnpStarter(F, opts)
   useEffect(() => { if (stuck != null) act(X => benchDnp(X, { playoff: isPo(X) })) }, [stuck]) // eslint-disable-line react-hooks/exhaustive-deps

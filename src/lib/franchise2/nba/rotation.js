@@ -69,10 +69,35 @@ export function dressed(T, { po = false, year = null } = {}) {
 // (bst: the GM's builds, auto starters while the order is the coach's: each replaces the starter at his spot)
 // (bnm: the men the builds replace: the setup's named man (p.rp), else the coach's five of the whole roster, hurt men
 // included, at each build's spot)
-export const setOf = T => {
+export const setOf = (T, players = null) => {
   const dev = devOf(T), bst = T.rot?.length ? null : (T.r ?? []).filter(p => p.b != null && !p.tw).map(p => p.i)
   const bnm = bst?.length ? namedOf(T, bst) : null
-  return { st: T.rot ?? [], order: T.rot ?? null, min: T.min ?? null, ...(dev && { dev }), ...(bst?.length && { bst }), ...(bnm?.length && { bnm }) }
+  const rot = T.rot?.length && players ? gmOrder(T, players, { dev }) : T.rot
+  return { st: rot ?? [], order: rot ?? null, min: T.min ?? null, ...(dev && { dev }), ...(bst?.length && { bst }), ...(bnm?.length && { bnm }) }
+}
+// The GM's order with the men it doesn't place put where the coach would play them. Team.rot is the GM's order; a man
+// not in it (signed since, or hurt when the GM last moved his men) and a man back from an injury (Team.bk, injury.js
+// healed) whom the order has lower than the coach would play him walk back into the coach's place for him: a starter
+// back from a sprain starts again, a sixth man is the sixth man again. A man the GM put higher than the coach keeps
+// the GM's place. Returns every id of Team.rot (the injured keep their places) with the men tonight merged in.
+//   players: tonight's men (dressed). opts.dev: the young picks' development minutes (devOf).
+export function gmOrder(T, players, { dev = null, po = false } = {}) {
+  const rot = (T.rot ?? []).filter(i => (T.r ?? []).some(p => p.i === i && !p.tw))
+  const here = new Set(players.map(p => p.i))
+  const coach = planRotation(players, { po, ...(dev && { dev }) }).order.filter(i => players.some(p => p.i === i && !p.tw))
+  const at = i => coach.indexOf(i)
+  // where a man stands in the order among tonight's men
+  const rank = (list, i) => list.filter(x => here.has(x)).indexOf(i)
+  const back = new Set((T.bk ?? []).filter(i => here.has(i) && rot.includes(i) && rank(rot, i) > at(i)))
+  const out = rot.filter(i => !back.has(i))
+  for (const i of coach) {
+    if (out.includes(i)) continue
+    // in at the coach's place: after that many of tonight's men
+    let k = 0, n = 0
+    while (k < out.length && n < at(i)) { if (here.has(out[k])) n++; k++ }
+    out.splice(k, 0, i)
+  }
+  return out
 }
 // (the man the setup named, p.rp (builds.js placeBuilds), while he's on the roster; else the coach's five of the whole
 // roster at the build's spot)
@@ -87,7 +112,7 @@ function namedOf(T, bst) {
   return out
 }
 export function rotationOf(F, short, { playoff = false } = {}) {
-  const T = F.teams[short], L = planRotation(dressed(T, { po: playoff, year: F.year }), { ...setOf(T), po: playoff })
+  const T = F.teams[short], men = dressed(T, { po: playoff, year: F.year }), L = planRotation(men, { ...setOf(T, men), po: playoff })
   return L.order.filter(i => L.min[i] > 0).map(i => ({ i, st: L.st.includes(i), min: L.min[i] }))
 }
 

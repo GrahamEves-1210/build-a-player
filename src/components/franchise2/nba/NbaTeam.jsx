@@ -63,9 +63,11 @@ export function CapBar({ F, s = F.team }) {
   const top = Math.max(c.a2 * 1.06, c.pay * 1.03)
   const at = v => `${Math.min(100, (v / top) * 100)}%`
   const OVER = { under: `${money(c.room)} in cap room`, cap: 'Over the cap', tax: `In the tax · ${money(c.bill)} luxury tax`, a1: `Over the first apron · ${money(c.bill)} luxury tax`, a2: `Over the second apron · ${money(c.bill)} luxury tax` }
+  // (NO SALARY CAP: the payroll and nothing to measure it against: no lines, no room to count, no tax)
+  if (F.noCap) return <section className="nb-cap is-under"><div className="nb-cap-h"><b>{money(c.pay)}</b><span>No salary cap · no limit</span></div></section>
   return (
     <section className={`nb-cap is-${c.over}`}>
-      <div className="nb-cap-h"><b>{money(c.pay)}</b><span>{F.noCap ? 'No salary cap' : OVER[c.over]}</span></div>
+      <div className="nb-cap-h"><b>{money(c.pay)}</b><span>{OVER[c.over]}</span></div>
       {holds > 0.05 && <small className="nb-cap-holds">Plus {money(holds)} in cap holds for unsigned free agents: they count against cap room only, not the tax or the aprons</small>}
       <div className="nb-cap-bar" aria-hidden="true">
         <i className="nb-cap-fill" style={{ width: at(c.pay) }} />
@@ -211,7 +213,7 @@ function Trades({ F, act, onBack }) {
       <BackBar label={fs ? 'Trade finder' : 'Teams'} title={`Trade with the ${TEAM[them].nick}`} onBack={() => { setThem(null); reset() }} />
       <div className="nb-twith" style={fkVars(them)}>
         <KLogo s={them} size={36} />
-        <span><small>{CAP_SIM.SIT_TEXT[sit]} · {CAP_SIM.OVER_TEXT[cs.over]}</small><b>{TEAM[them].name}</b><em>Payroll {money(cs.pay)}{cs.room > 0 ? ` · ${money(cs.room)} in cap room` : cs.over === 'cap' ? ` · ${money(cs.toTax)} under the tax` : cs.over === 'tax' ? ` · ${money(cs.toA1)} under the first apron` : cs.over === 'a1' ? ` · ${money(cs.toA2)} under the second apron` : ''}</em></span>
+        <span><small>{CAP_SIM.SIT_TEXT[sit]} · {F.noCap ? 'NO SALARY CAP' : CAP_SIM.OVER_TEXT[cs.over]}</small><b>{TEAM[them].name}</b><em>Payroll {money(cs.pay)}{F.noCap ? '' : cs.room > 0 ? ` · ${money(cs.room)} in cap room` : cs.over === 'cap' ? ` · ${money(cs.toTax)} under the tax` : cs.over === 'tax' ? ` · ${money(cs.toA1)} under the first apron` : cs.over === 'a1' ? ` · ${money(cs.toA2)} under the second apron` : ''}</em></span>
       </div>
       {Number.isFinite(own.$) && (
         <p className={`nb-tnote nb-towner${(ga.length || gb.length) && myAfter > own.$ + 0.01 && myAfter > myPay + 0.01 ? ' is-over' : ''}`}>
