@@ -57,7 +57,7 @@ export const CALLS = [
   { id: 'trick_direct', fam: 'trick', label: 'Direct snap', short: 'Direct snap', side: null },
 ]
 export const CALL = Object.fromEntries(CALLS.map(c => [c.id, c]))
-export const SPECIAL = { fg: 'Field goal', punt: 'Punt', kneel: 'Kneel', spike: 'Spike it' }
+export const SPECIAL = { fg: 'Field goal', punt: 'Punt', kneel: 'Kneel', spike: 'Spike it', rundown: 'Run it down' }
 export const TEMPO = { hurry: 'No-huddle', huddle: 'Huddle', milk: 'Milk it', timeout: 'Timeout', rundown: 'Run it down' }
 export const DEFS = { blitz: 'Blitz', load: 'Load the box', soft: 'Play it soft' }
 export const DEF_SUB = { blitz: 'Send extra rushers', load: 'Stop the run', soft: 'Drop seven into coverage' }
@@ -131,21 +131,29 @@ export function tempoOptions(s) {
   if (!s.run || s.phase !== 'play') return []
   const k = ['hurry', 'huddle', 'milk']
   if (s.to[s.pos] > 0) k.push('timeout')
-  // run it down: let the clock go to about 0:03, then the timeout (for the kick)
-  const ld = lead(s, s.pos)
-  if (s.to[s.pos] > 0 && s.per === 4 && s.t <= 60 && s.t > 6 && ld <= 0 && ld >= -3 && fgProb(fgDist(s)) >= 0.3) k.push('rundown')
   return k
 }
+// run it down: tied or a field goal down and in range, let the clock go to 0:03 and take the timeout. Nothing is snapped:
+// the next call, the kick, is the last play of the game. (Only what the 40-second play clock allows from the whistle.)
+export const RUNDOWN_TO = 3
+export function canRunDown(s) {
+  const ld = lead(s, s.pos)
+  return s.phase === 'play' && s.run && s.to[s.pos] > 0 && s.per === 4 && s.t <= 40 && s.t > RUNDOWN_TO + 2 && ld <= 0 && ld >= -3 && fgProb(fgDist(s)) >= 0.3
+}
+// a field goal with the clock running: a timeout first when there's one and the seconds are short, or the unit runs on
+const fgTimeout = (s, team) => s.run && s.to[team] > 0 && s.t < 15
 export function callOptions(s) {
   const calls = CALLS.filter(c => !(c.id === 'qb_sneak' && s.ytg > 3) && !(c.id === 'hail_mary' && !(s.t <= 30 && s.yl >= 30))).map(c => c.id)
   if (s.phase === 'try2') return { calls: calls.filter(id => id !== 'hail_mary'), specials: [] }
   const specials = [], ld = lead(s, s.pos), p = fgProb(fgDist(s)), late = s.t <= 300 || s.per > 4
-  const kickable = !s.run || s.t >= 7
+  // (the clock stopped, a timeout to stop it, or time for the unit to run on and get it off)
+  const kickable = !s.run || s.to[s.pos] > 0 || s.t >= 10
   const lastKick = s.per === 4 && ld <= -4 && s.t <= 5
   if (kickable && !lastKick && ((s.down === 4 && p >= 0.05) || (s.t <= 20 && p >= 0.2) || (s.down === 3 && s.t <= 40 && p >= 0.4) || (late && p >= 0.3))) specials.push('fg')
   const behind = ld < 0
   if (s.down === 4 && s.yl >= 30 && !(behind && s.t <= 40)) specials.push('punt')
   if (canKneel(s)) specials.push('kneel')
+  if (canRunDown(s)) specials.push('rundown')
   if (s.run && s.down <= 3 && needTime(s, s.pos) && s.t <= 180) specials.push('spike')
   return { calls, specials }
 }
@@ -331,9 +339,9 @@ export function tempoSecs(k, q = AVG_QB) { const [a, b] = TEMPO_SECS[k]; return 
 function runoff(s, k, r, q) {
   if (!s.run) return 0
   if (k === 'spike') return between(r, 7, 12)                 // the fire drill
-  if (k === 'fgrush') return between(r, 9, 14)                // the kicking unit sprinting on
-  if (k === 'timeout') return between(r, 0.5, 1.5)
-  if (k === 'rundown') return Math.max(0, s.t - between(r, 2, 4))
+  if (k === 'fgrush') { const x = between(r, 9, 14); return s.t >= 10 ? Math.min(x, s.t - 1) : x }   // the kicking unit sprinting on
+  if (k === 'timeout') return Math.min(between(r, 0.5, 1.5), Math.max(0, s.t - 1))   // (called as the whistle goes: a second is left)
+  if (k === 'rundown') return Math.max(0, s.t - RUNDOWN_TO)
   // a hurry-up with the seconds nearly gone gets lined up as fast as a spike would
   if (k === 'hurry' && s.t < 20) return between(r, 7, 12)
   const [a, b] = TEMPO_SECS[k] || TEMPO_SECS.huddle
@@ -403,6 +411,15 @@ export function snap(s, act, def, r, qOff, ev = null, live = null) {
   const off = s.pos
   s.snaps++
   if (s.phase === 'try2') return tryPlay(s, act, def, r, qOff, ev, live)
+  // run it down: the clock to 0:03, the timeout, and the next call is the last one
+  if (act.call === 'rundown') {
+    if (!s.run || s.to[off] <= 0) return s
+    preSnap(s, runoff(s, 'rundown', r, qOff), ev)
+    s.to[off]--; s.run = false; ev && ev.push({ ev: 'timeout', team: off, auto: false, rundown: true })
+    return s
+  }
+  // a kick with the seconds short and a timeout in the pocket: the timeout, then the kick
+  if (act.call === 'fg' && act.tempo !== 'rundown' && fgTimeout(s, off)) act = { ...act, tempo: 'timeout' }
   // before the snap
   const pre = act.call === 'spike' ? 'spike' : act.call === 'fg' && act.tempo !== 'rundown' && act.tempo !== 'timeout' ? 'fgrush' : act.tempo || (s.run ? (needTime(s, off) ? 'hurry' : 'milk') : null)
   if (act.tempo === 'rundown' && s.run && s.to[off] > 0) {
@@ -673,7 +690,7 @@ export function offensePolicy(s, r) {
   // tied or one score down, in range late: run it down and kick it
   if (s.per === 4 && ld >= -3 && ld <= 0 && p >= 0.72 && s.down <= 3) {
     if (s.t <= 8) return { call: 'fg' }
-    if (s.run && s.to[team] > 0 && s.t <= 60) return { tempo: 'rundown', call: 'fg' }
+    if (s.run && s.to[team] > 0 && s.t <= 40) return { tempo: 'rundown', call: 'fg' }
     if (s.run && s.to[team] === 0 && s.t <= 24) return { call: 'fg' }
     if (s.t <= 50) return { tempo: s.run ? 'milk' : null, call: 'rb_middle' }
     // in range with time to spare: take what's there and keep the ball, no rush

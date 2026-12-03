@@ -93,6 +93,7 @@ export function nflCallShares(s, keys) {
   set('rpo_strong', (P + R) * 0.035); set('rpo_weak', (P + R) * 0.035)
   for (const k of ['trick_flea', 'trick_reverse', 'trick_pass', 'trick_direct']) set(k, (P + R) * 0.0025)
   set('spike', base.spike + (s.run && s.t <= 30 && s.to[s.pos] === 0 ? 0.4 : 0)); set('kneel', base.kneel + (canKneel(s) ? 0.9 : 0)); set('fg', base.fg + (s.t <= 5 && fgProb(fgDist(s)) > 0.3 ? 2 : 0)); set('punt', base.punt)
+  set('rundown', 1.5)   // (tied or a kick down, in range late with a timeout: the league runs it down and kicks)
   for (const k of keys) if (!(k in q)) q[k] = 0.001
   return norm(q)
 }
@@ -123,8 +124,8 @@ export function specsFor(s, dec) {
   if (o.need === 'offense') {
     const keys = [...o.calls, ...o.specials]
     const tempo = dec.call === 'spike' ? null : dec.tempo ?? null
-    // pre-snap: the tempo, with the call he made
-    if (o.tempo.length && dec.call !== 'spike' && dec.call !== 'kneel') {
+    // pre-snap: the tempo, with the call he made (running it down snaps nothing: there's no tempo to it)
+    if (o.tempo.length && dec.call !== 'spike' && dec.call !== 'kneel' && dec.call !== 'rundown') {
       out.push({ kind: 'tempo', options: o.tempo.map(k => ({ key: k, label: callLabel(k), dec: { ...dec, tempo: k } })), chosen: tempo || (o.tempo.includes('hurry') ? 'hurry' : o.tempo[0]), q: nflTempoShares(s, o.tempo) })
     }
     out.push({ kind: 'call', options: keys.map(k => ({ key: k, label: callLabel(k), dec: { ...dec, call: k, route: k === dec.call ? dec.route : null, oob: CALL[k] ? dec.oob : false } })), chosen: dec.call, q: nflCallShares(s, keys) })

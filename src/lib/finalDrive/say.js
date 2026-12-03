@@ -93,7 +93,7 @@ export function eventLines(evs, ctx) {
   for (const e of evs) {
     k++
     if (e.ev === 'play') out.push({ kind: 'play', text: playLine(e, ctx, k), e })
-    else if (e.ev === 'timeout') out.push({ kind: 'note', text: `Timeout, ${teamName(e.team === 0 ? ctx.me : ctx.opp)}.` })
+    else if (e.ev === 'timeout') out.push({ kind: 'note', text: e.rundown ? `${teamName(e.team === 0 ? ctx.me : ctx.opp)} lets it run down to 0:03 and takes the timeout.` : `Timeout, ${teamName(e.team === 0 ? ctx.me : ctx.opp)}.` })
     else if (e.ev === 'warning') out.push({ kind: 'note', text: 'Two-minute warning.' })
     else if (e.ev === 'downs') out.push({ kind: 'note', text: `Turnover on downs.` })
     else if (e.ev === 'fg') out.push({ kind: 'play', text: `${teamName(e.team === 0 ? ctx.me : ctx.opp)}'s ${e.dist}-yard field goal is ${e.good ? 'good' : e.miss === 'short' ? 'short' : `no good, ${e.miss ?? 'wide right'}`}.`, e })

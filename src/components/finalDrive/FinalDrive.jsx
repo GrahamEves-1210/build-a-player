@@ -170,7 +170,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
       {o.tempo.map(k => (
         <button key={k} role="radio" aria-checked={tmp === k} className={tmp === k ? 'is-on' : ''} onClick={() => { sfx('tap'); setTempo(k) }}>
           <b>{TEMPO[k].toUpperCase()}</b>
-          <small>{k === 'rundown' ? 'to 0:03, then a timeout' : k === 'timeout' ? `${s.to[0]} left` : (() => { const n = tempoSecs(k, q); return s.t - n <= 0 ? 'clock runs out' : `about ${n}s` })()}</small>
+          <small>{k === 'timeout' ? `${s.to[0]} left` : (() => { const n = tempoSecs(k, q); return s.t - n <= 0 ? 'clock runs out' : `about ${n}s` })()}</small>
         </button>
       ))}
     </div>
@@ -190,7 +190,8 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
         </div>
         {sp.length > 0 && (
           <div className="fd-keys fd-keys--sp">
-            {sp.includes('fg') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('fg')}><b>FIELD GOAL</b><small>{fgDist(s)} yards · {pct(fgProb(fgDist(s)))} to make</small></button>}
+            {sp.includes('fg') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('fg')}><b>FIELD GOAL</b><small>{s.run && s.to[0] > 0 && s.t < 15 ? 'Timeout, then ' : ''}{fgDist(s)} yards · {pct(fgProb(fgDist(s)))} to make</small></button>}
+            {sp.includes('rundown') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('rundown')}><b>RUN IT DOWN</b><small>To 0:03, then a timeout</small></button>}
             {sp.includes('punt') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('punt')}><b>PUNT</b><small>Flip the field</small></button>}
             {sp.includes('spike') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => go({ call: 'spike' })}><b>SPIKE IT</b><small>Stops the clock, uses a down</small></button>}
             {sp.includes('kneel') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('kneel')}><b>KNEEL</b><small>Run the clock</small></button>}
