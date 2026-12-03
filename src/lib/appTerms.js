@@ -105,8 +105,20 @@ function singular(verb, str, at) {
   return ' ' + (up ? one.toUpperCase() : one)
 }
 
-export const sportOfPath = (p = (typeof location !== 'undefined' ? location.pathname : '/')) =>
-  p.startsWith('/bucket') ? 'basketball' : p.startsWith('/baseball') ? 'baseball' : p.startsWith('/soccer') ? 'soccer' : 'football'
+// (the game on screen first: its root marks <html> (lib/sportSwitch.js theme: is-bucket, is-soccer, is-baseball), so a
+// basketball screen is read with the NBA's names whatever the address says. Owner 12-02: an NBA Franchise final in the
+// app read "Toledo 157, Hawai'i 152", the Rockets and the Warriors taken as the college football teams of those names)
+const sportOfRoot = () => {
+  try {
+    const c = document.documentElement.classList
+    return c.contains('is-bucket') ? 'basketball' : c.contains('is-soccer') ? 'soccer' : c.contains('is-baseball') ? 'baseball' : null
+  } catch { return null }
+}
+export function sportOfPath(path) {
+  if (path == null) { const r = typeof document !== 'undefined' ? sportOfRoot() : null; if (r) return r }
+  const p = path ?? (typeof location !== 'undefined' ? location.pathname : '/')
+  return p.startsWith('/bucket') ? 'basketball' : p.startsWith('/baseball') ? 'baseball' : p.startsWith('/soccer') ? 'soccer' : 'football'
+}
 
 const QUICK = /[A-Z]|\ders\b/
 const cache = new Map()
@@ -126,6 +138,8 @@ export function appSafe(text, sport = sportOfPath()) {
   })
   if (T.oneRe) s = s.replace(T.oneRe, (m, name) => `in ${T.one.get(name)}`)
   if (T.nickRe) s = s.replace(T.nickRe, (m, the, name, apos, verb, at, str) => T.nick.get(name) + (apos ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
+  // (a second verb for the same team: "the Warriors lose but lead the series" → "Golden State loses but leads the series")
+  if (s !== text) s = s.replace(/(\b(?:loses|wins|falls|improves|ties|takes) [^.]*?\b(?:but|and) )(lead|trail|tie|take|win|sweep|improve|fall)\b(?= (?:the|to)\b)/g, (m, a, v) => a + singular(' ' + v, '', 0).slice(1))
   for (const [re, to] of TERM_MAP) s = s.replace(re, to)
   if (cache.size > 6000) cache.clear()
   cache.set(ck, s)
