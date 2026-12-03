@@ -313,15 +313,20 @@ function shootoutOf(sh, { rand, mates, foes, N, usName, themName }) {
 // sides' ratings and where it was played)
 function boxOf(m, ctx, rand, events) {
   const u = ctx.usRate ?? {}, t = ctx.themRate ?? {}
-  const edge = ((u.att ?? 80) + (u.def ?? 80) - (t.att ?? 80) - (t.def ?? 80)) * 0.4 + (m.neutral ? 0 : m.home ? 3 : -3)
-  const poss = Math.round(Math.max(30, Math.min(70, 50 + edge + (rand() * 8 - 4))))
+  // (a mismatch keeps the ball like one: Spain had 82% against Costa Rica at the 2022 World Cup; 25-75 at most)
+  const edge = ((u.att ?? 80) + (u.def ?? 80) - (t.att ?? 80) - (t.def ?? 80)) * 0.6 + (m.neutral ? 0 : m.home ? 3 : -3)
+  const poss = Math.round(Math.max(25, Math.min(75, 50 + edge + (rand() * 8 - 4))))
   const mySc = m.mySc ?? 0, opSc = m.oppSc ?? 0
   const theirsOn = Math.max(0, mySc - (m.goals ?? 0))
   const f = (poss - 50) / 50
-  const myShots = (m.shots ?? 0) + theirsOn * 2 + Math.max(2, Math.round(4 + f * 6 + rand() * 5))
-  const opShots = opSc * 2 + Math.max(2, Math.round(5 - f * 6 + rand() * 5))
-  const mySot = Math.min(myShots, (m.sot ?? 0) + theirsOn + intIn(rand, 1, 3))
-  const opSot = Math.min(opShots, opSc + intIn(rand, 1, 3))
+  // shots: about 12 a side and 24 a match (World Cup and top-league averages), more for the side on the ball and the
+  // side that scored; never fewer than the goals plus a few that missed
+  const shotsOf = (sc, ff) => Math.max(sc + 3, Math.round(12 + ff * 10 + (sc - 1.3) * 1.5 + rand() * 6 - 3))
+  const myShots = Math.max((m.shots ?? 0) + theirsOn + 2, shotsOf(mySc, f))
+  const opShots = shotsOf(opSc, -f)
+  // on target: the goals and the keeper's saves (about three a match)
+  const mySot = Math.min(myShots, Math.max((m.sot ?? 0) + theirsOn, mySc) + intIn(rand, 1, 4) + (f > 0.2 ? 1 : 0))
+  const opSot = Math.min(opShots, opSc + intIn(rand, 1, 4) + (f < -0.2 ? 1 : 0))
   const myXg = (m.xg ?? 0) + theirsOn * 0.42 + 0.25 + rand() * 0.6 + Math.max(0, f) * 0.5
   const opXg = opSc * 0.55 + 0.3 + rand() * 0.7 + Math.max(0, -f) * 0.5
   const yel = side => events.filter(e => e.kind === 'yellow' && e.side === side).length
