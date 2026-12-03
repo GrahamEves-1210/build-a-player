@@ -77,7 +77,20 @@ export function scaleTotals(t, u) {
 }
 export function collegeDefense(r2, ovr = null) {
   const sh = twoWayShare(5, true), t = r2?.cfb?.totals ?? {}
-  return { regular: scaleTotals(t.regular ?? r2, sh.def), full: scaleTotals(t.full ?? t.regular ?? r2, sh.def), snaps: sh, ...(ovr != null ? { ovr } : {}) }
+  return { regular: scaleTotals(t.regular ?? r2, sh.def), ccg: scaleTotals(t.throughCCG ?? t.regular ?? r2, sh.def), full: scaleTotals(t.full ?? t.regular ?? r2, sh.def), snaps: sh, ...(ovr != null ? { ovr } : {}), ...(r2?.cfb?.leaders?.boards ? { leaders: defBoards(r2.cfb.leaders.boards, scaleTotals(t.regular ?? r2, sh.def), r2.team?.short ?? '') } : {}) }
 }
+// the FBS leaders on defense with his line at his share of the snaps (the others' are their full seasons): the picks
+// and the passes defended, his place among the top ten (null: outside it)
+function defBoards(boards, reg, team) {
+  return boards.filter(B => B.key === 'seasonINTs' || B.key === 'seasonPD').map(B => {
+    const others = (B.rows ?? []).filter(x => !x.isUser), me = (B.rows ?? []).find(x => x.isUser) ?? { isUser: true, name: '', team }
+    // (on the board only when a man listed is behind him: past the last one listed, his place isn't known)
+    const mine = reg?.[B.key] ?? 0, at = others.filter(x => x.value > mine).length, on = at < others.length
+    const rows = on ? [...others.slice(0, at), { ...me, value: mine }, ...others.slice(at)].slice(0, 10) : others.slice(0, 10)
+    return { key: B.key, label: B.label, rows, rank: on ? at + 1 : null, of: B.of }
+  })
+}
+// his corner's season for the receiver's award vote (utils/cfbSimulation.js opts.twoWayDef): through the title game
+export const twoWayDefOpt = d => (d?.ccg ? { twoWayDef: { t: d.ccg, ovr: d.ovr ?? null } } : {})
 // college upgrade points the same way (1-3 a season: 14/9 of them, rounded)
 export const collegePoints = n => Math.round(n * TW_RATIO)

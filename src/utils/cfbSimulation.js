@@ -1552,6 +1552,9 @@ const POS_UP = { qb: 'QB', rb: 'RB', wr: 'WR', te: 'TE', edge: 'EDGE', dt: 'DT',
 function voteOut(c) { return { name: c.name, team: c.team, teamName: c.teamName, pos: POS_UP[c.sub ?? c.pos], conf: c.conf, year: c.year, isUser: !!c.isUser, line: c.line ?? (c.line = lineText(c.pos, c.t)), stats: c.t } }
 const zRef = list => { const v = list.map(c => c.prod).sort((a, b) => b - a).slice(0, 10); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); return { m, sd: Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1 } }
 
+// (two-way: what his corner's year adds to his Heisman case, dz his year against the top ten corners')
+export const TW_HEIS = { base: 1.6, per: 0.5 }
+export const twoWayHeis = (dz, sd) => Math.max(0, TW_HEIS.base + TW_HEIS.per * dz) * sd
 function runAwards(L, R, cands, rA, user, rD = rA) {
   const every = cands.filter(c => c.t.gp >= 8)
   for (const c of every) { c.prod = production(c.pos, c.t); c.team_ = teamFactor(L, R, c.ti) }
@@ -1599,8 +1602,15 @@ function runAwards(L, R, cands, rA, user, rD = rA) {
     // receiver on a national champion. It takes a historic year on a contender to get him a trip to New York)
     c.heis = ref.qb.m + (c.dz - 1.2) * ref.qb.sd + c.team_ + c.hype + clamp(-3, 5, ((c.ovr ?? 80) - 88) * 0.6) - 28 - (L.teams[c.ti].tier === 'G5' ? 30 : 0)
   }
+  // TWO-WAY (lib/twoWay.js, a WR/DB): his corner's year is on the defense's ballots as its own line (the twin: the Thorpe,
+  // the Bednarik, the Nagurski, All-America at corner), and the Heisman voters read the two together, the way they read
+  // Travis Hunter's 2024 (1,258 yards and 15 touchdowns, 4 picks and 11 breakups: the Heisman, the Biletnikoff and the
+  // Bednarik). A corner's year as good as the country's top ten corners' is about a standard deviation of a
+  // quarterback's case: enough to close a receiver's gap to the quarterbacks, not to hand him the trophy.
+  const twin = defs.find(c => c.twin), off = twin ? all.find(c => c.isUser) : null
+  if (off) off.heis += twoWayHeis(twin.dz, ref.qb.sd)
   // the Heisman: ~930 ballots, 3-2-1 (each voter sees the race a little differently)
-  const field = [...all, ...defs].sort((a, b) => b.heis - a.heis).slice(0, 14)
+  const field = [...all, ...defs.filter(c => !c.twin)].sort((a, b) => b.heis - a.heis).slice(0, 14)
   for (const c of field) { c.pts = 0; c.v1 = 0; c.v2 = 0; c.v3 = 0 }
   for (let v = 0; v < 930; v++) {
     const b = field.map(c => [c.heis + bell(rA) * 9, c]).sort((x, y) => y[0] - x[0])
@@ -2086,7 +2096,11 @@ export function runCFBSimulation(build, types = null, team = null, position = 'q
   // (the build's award line is his games as played: the director's, when it passed them)
   const meCand = candList.find(c => c.isUser)
   if (meCand) { meCand.t = throughCCG; meCand.line = lineText(pos, throughCCG) }
-  const awards = lite ? LITE_AWARDS : runAwards(L, R, candList, seeded(`${seed}|awards`), user, seeded(`${seed}|awards-def`))
+  // (two-way, opts.twoWayDef: { t, ovr }, his corner's season through the title game at his share of the snaps, played on
+  // the same engine as the corner (lib/twoWay.js collegeDefense): on the defense's ballots beside the receiver's line)
+  const twin = !lite && meCand && opts?.twoWayDef?.t ? { key: `${meCand.key}|def`, name: meCand.name, team: meCand.team, teamName: meCand.teamName, conf: meCand.conf, ti: meCand.ti, pos: 'db', sub: 'cb', year: meCand.year, ovr: opts.twoWayDef.ovr ?? meCand.ovr, isUser: true, twin: true, games: [], reg: [], t: { ...opts.twoWayDef.t, sub: 'cb' } } : null
+  if (twin) twin.line = lineText('db', twin.t)
+  const awards = lite ? LITE_AWARDS : runAwards(L, R, twin ? [...candList, twin] : candList, seeded(`${seed}|awards`), user, seeded(`${seed}|awards-def`))
   // the regular season's FBS leaders at his position: every team's starters (the teams the award races skipped get
   // their box scores here, for this list only: each box has its own seeded draw, so nothing above changes). His
   // line is his games as played

@@ -94,7 +94,8 @@ const played = []
       const s = c.seasons.at(-1); seasons++
       if (!['dpoy', 'mip', 'clutch', 'asgMvp', 'cfmvp', 'bestRecord'].every(k => typeof s[k] === 'boolean')) missing++
       if (s.allPro && ![1, 2, 3].includes(s.allNbaTier)) tierless++
-      if (s.award && s.allPro && s.allNbaTier !== 1) mvpNotFirst++
+      // (2026-12-03: an MVP who wasn't booked All-NBA at all is a miss too: the key sat in a comment and no season had it)
+      if (s.award && (!s.allPro || s.allNbaTier !== 1)) mvpNotFirst++
       if (s.dpoy && s.allDef !== 1) dpoyNotFirst++
       if ((s.stats.gp ?? 0) < 65 && (s.dpoy || s.mip || s.clutch || s.allDef)) noGames++
       for (const k of ['dpoy', 'mip', 'clutch', 'smoy', 'roy', 'scoring', 'fmvp', 'cfmvp', 'asgMvp', 'bestRecord']) if (s[k]) won[k]++
@@ -112,6 +113,7 @@ const played = []
   ok(missing === 0, 'every booked season carries the new awards', `${seasons} seasons`)
   ok(tierless === 0, 'every All-NBA season has its team (First, Second, Third)')
   ok(mvpNotFirst === 0, 'an MVP is always First Team All-NBA')
+  ok(won.allNba[1] + won.allNba[2] + won.allNba[3] > 0, 'strong careers make All-NBA teams', `${won.allNba[1]}/${won.allNba[2]}/${won.allNba[3]}`)
   ok(dpoyNotFirst === 0, 'a Defensive Player of the Year is always First Team All-Defensive')
   ok(noGames === 0, 'no ballot award or team under 65 games')
   console.log(`     ${seasons} seasons: MVP ${won.mvp}, DPOY ${won.dpoy}, MIP ${won.mip}, Clutch ${won.clutch}, Sixth Man ${won.smoy}, ROY ${won.roy}, scoring titles ${won.scoring}, Finals MVP ${won.fmvp}, Conf. Finals MVP ${won.cfmvp}, All-Star Game MVP ${won.asgMvp}, best record ${won.bestRecord}, 60 wins ${won.w60}`)

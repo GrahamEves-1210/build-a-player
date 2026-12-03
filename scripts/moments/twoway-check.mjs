@@ -53,7 +53,9 @@ for (let i = 0; i < N; i++) {
     try { c = play(c, seeded(`tw-play-${i}`)) } catch (e) { bad++; console.log('FAILED', two, e.stack); continue }
     console.log(`\n${two ? 'TWO-WAY' : 'WR ONLY'} #${i} types ${c.types.length} ovr ${c.ovr}${two ? ` db ${C.dbOvrOf(c)} value ${C.twoWayValue(c).toFixed(1)}` : ''} stock ${JSON.stringify(stock)} dev earned ${c.dev.points + c.dev.spent} carry ${c.dev.carry ?? 0} legacy ${C.legacyOf(c).score}`)
     for (const s of c.seasons) {
-      console.log(`  ${s.season} ${s.team} ${s.wins}-${s.losses} ovr ${s.ovr}${s.dbOvr ? '/' + s.dbOvr : ''}  ${s.stats.recs} rec ${s.stats.recYds} yds ${s.stats.tds} td${s.def ? `  | ${s.def.tackles} tkl ${s.def.ints} int ${s.def.pbus} pd rtgA ${s.def.rtgA}` : ''}${s.proBowl ? ' PB' : ''}${s.allPro ? ' AP' : ''}${s.award ? ' AWARD' : ''}`)
+      console.log(`  ${s.season} ${s.team} ${s.wins}-${s.losses} ovr ${s.ovr}${s.dbOvr ? '/' + s.dbOvr : ''}  ${s.stats.recs} rec ${s.stats.recYds} yds ${s.stats.tds} td${s.def ? `  | ${s.def.tackles} tkl ${s.def.ints} int ${s.def.pbus} pd rtgA ${s.def.rtgA}` : ''}${s.proBowl ? ' PB' : ''}${s.allPro ? ' AP' : ''}${s.award ? ` ${s.awardName}` : ''}${s.race ? `  vote: ${['MVP', 'OPOY', 'DPOY'].map(A => `${A} ${s.race[A]?.place ?? '-'}`).join(' ')}` : ''}${s.records?.length ? `  records: ${s.records.join(', ')}` : ''}`)
+      // (2026-12-03: a two-way man is on all three ballots, the defense's on his corner's year)
+      if (two && s.race && (!s.race.DPOY || !s.race.MVP || !s.race.OPOY)) { bad++; console.log('  MISSING A BALLOT') }
       if (two && !s.def) { bad++; console.log('  NO DEF LINE') }
     }
     console.log(`  contract $${c.contract?.perYear}M x${c.contract?.years}`)

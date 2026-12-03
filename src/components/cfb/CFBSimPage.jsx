@@ -50,6 +50,8 @@ const POS_AWARD = { qb: ['daveyOBrien'], wr: ['biletnikoff'], rb: ['doakWalker']
 // (a defender's: the best defender's two, then his spot's own; the Outland is a tackle's, the Hendricks an end's, the Thorpe a back's)
 const DEF_AWARDS = { edge: ['bednarik', 'nagurski', 'hendricks'], dt: ['bednarik', 'nagurski', 'outland'], cb: ['bednarik', 'nagurski', 'thorpe'], s: ['bednarik', 'nagurski', 'thorpe'] }
 const posAwards = (pos, sub) => (sub ? DEF_AWARDS[sub] : POS_AWARD[pos]) ?? []
+// (two-way WR/DB: the receiver's award, then the corner's: the Thorpe first, then the best defender's two)
+const awardsOf = (v, pos) => (v.twoWay ? [...POS_AWARD.wr, 'thorpe', 'bednarik', 'nagurski'] : posAwards(pos, v.c.user?.sub))
 const POS_GROUP = { qb: 'Quarterbacks', rb: 'Running backs', wr: 'Wide receivers', te: 'Tight ends', dl: 'Defensive linemen', db: 'Defensive backs' }
 const POS_LONG = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', dl: 'Defensive Line', db: 'Defensive Back' }
 const isDef = pos => pos === 'dl' || pos === 'db'
@@ -102,7 +104,7 @@ function view(r, teams) {
     : c.cfpSeed ? (lastCfp?.round === 'National Championship' ? 'Lost the National Championship' : `Out in the CFP ${lastCfp?.round ?? 'First Round'}`)
     : c.bowl ? `${c.bowl.won ? 'Won' : 'Lost'} the ${c.bowl.bowl ?? c.bowl.label}`
     : 'No Bowl'
-  return { c, team, T, school, conf, reg, post, ccg, after, ranks, finalRank, champs, headline, rec, record: c.record?.final ?? `${r.wins}-${r.losses}`, logo: cfbLogoDark, logoLight: cfbLogo }
+  return { c, team, T, school, conf, reg, post, ccg, after, ranks, finalRank, champs, headline, rec, record: c.record?.final ?? `${r.wins}-${r.losses}`, logo: cfbLogoDark, logoLight: cfbLogo, twoWay: !!r.twoWay }
 }
 
 // a defender's box score line: "2 sacks, 6 tackles, 2.5 TFL, FF" (a quiet day: his tackles)
@@ -306,7 +308,8 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
     <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular ?? r, pos)} />
     {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Defense (CB) · ${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`} line={statLine(r.twoWay.regular, 'db')} />}
   </>
-  const leaders = (L?.boards ?? (L ? [L] : [])).filter(B => B.rows?.length > 0).map(B => (
+  // (two-way: the defense's boards beside the receivers', his picks and breakups at his share of the snaps)
+  const leaders = [...(L?.boards ?? (L ? [L] : [])), ...(r.twoWay?.leaders ?? [])].filter(B => B.rows?.length > 0).map(B => (
     <LeadersList key={B.key ?? B.label} title="FBS Leaders" name={userName}
       board={{ label: B.label, rank: B.rank, rows: B.rows.slice(0, 6).map((x, i) => ({ rank: i + 1, me: x.isUser, name: x.isUser ? userName : x.name, team: x.team, value: h(x.value) })) }} />
   ))
@@ -483,7 +486,7 @@ function awardRows(v, pos, userName, heisman = false) {
   const rows = []
   const h = a.heisman
   if (heisman && h?.winner) rows.push({ name: 'Heisman Trophy', state: h.userWon ? 'WINNER' : h.userFinalist ? 'FINALIST' : h.userPlace ? `${ordinal(h.userPlace).toUpperCase()} IN THE VOTE` : null, won: !!h.userWon, sub: h.userWon ? null : `Won by ${who(h.winner)}` })
-  for (const k of [...posAwards(pos, v.c.user?.sub), 'maxwell', 'walterCamp']) {
+  for (const k of [...awardsOf(v, pos), 'maxwell', 'walterCamp']) {
     const x = a[k]
     if (x?.winner) rows.push({ name: x.award, state: x.userWon ? 'WINNER' : x.userFinalist ? 'FINALIST' : null, won: !!x.userWon, sub: x.userWon ? null : `Won by ${who(x.winner)}` })
   }
@@ -628,7 +631,7 @@ function scouting(r, v, pos, attrMap) {
   const a = v.c.awards ?? {}
   if (a.heisman?.userWon) like.push({ k: 'HARDWARE', text: 'Heisman Trophy winner' })
   else if (a.heisman?.userFinalist) like.push({ k: 'HARDWARE', text: 'Heisman finalist' })
-  else if ((isDef(pos) || pos === 'te') && posAwards(pos, v.c.user?.sub).some(k => a[k]?.userWon)) like.push({ k: 'HARDWARE', text: `${posAwards(pos, v.c.user?.sub).filter(k => a[k]?.userWon).map(k => a[k].award).join(', ')} winner` })
+  else if ((isDef(pos) || pos === 'te' || v.twoWay) && awardsOf(v, pos).some(k => a[k]?.userWon)) like.push({ k: 'HARDWARE', text: `${awardsOf(v, pos).filter(k => a[k]?.userWon).map(k => a[k].award).join(', ')} winner` })
   else if (a.allAmerica?.user === 'first') like.push({ k: 'HARDWARE', text: 'First-team All-American' })
   if (v.team.tier === 'G5') ask.push({ k: 'COMPETITION', text: `Did it against ${v.conf?.short ?? 'Group of Six'} ${isDef(pos) ? 'offenses' : 'defenses'}, not the Power Four` })
   if (!ask.length) ask.push({ k: 'CLEAN REPORT', text: 'Scouts had to look hard for a hole in his game' })
