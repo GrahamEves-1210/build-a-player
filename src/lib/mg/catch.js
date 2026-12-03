@@ -58,6 +58,9 @@ const C_AIR = 1000, C_THROW = 950, C_SET = 800, C_PLAYOUT = 1300, C_ARC = 92
 const C_SPLIT = 104, C_FADE = 12, C_HIP = 24, C_CLEAN = 0.8, C_TACK = 430
 const C_RING = 650, C_R0 = 36, C_R = 11
 const C_TAKEOFF = 170            // a throw that leads him: how long before the ball he leaves his feet
+// what the screen showed counts: a press up to this long after the last frame that drew the ring green is a catch. A phone's
+// touch reaches the page a frame or two behind the picture the thumb went down on (iPhone Safari, player report 12-03)
+const C_SEEN = 50
 const TD_HOLD = 1500             // ms: a touchdown gets its moment. Whatever's left of the drive waits for it
 const TD_STOP = 5.5, SPIKE_AT = 300   // yards he eases up over in the end zone; ms past the goal line before the ball goes up
 // the hand fight at the line eats his first steps; then he's gone
@@ -129,7 +132,7 @@ export function make({ v, seed, game, cast = null, pos = null }) {
       }
       for (let k = 0; k < balls.length; k++) {
         const b = balls[k]
-        if (b.res == null && g.t > b.arrive + win + 40) settle(k, false, 'late')
+        if (b.res == null && g.t > b.arrive + win + (game === 'catch' ? C_SEEN + 10 : 40)) settle(k, false, 'late')
       }
       prompt()
     },
@@ -145,8 +148,10 @@ export function make({ v, seed, game, cast = null, pos = null }) {
       if (off > win + 170) { g.fx.push('h:light'); return }
       const b = balls[k]
       b.pick = side
+      // (the catch: the ring was green on the last picture before the press, so it's in his hands)
+      const seen = game === 'catch' && b.greenAt != null && g.t > b.arrive && g.t - b.greenAt <= C_SEEN
       if (side !== b.side) settle(k, false, 'wrong', off)
-      else settle(k, off <= win, g.t < b.arrive ? 'early' : 'late', off)
+      else settle(k, off <= win || seen, g.t < b.arrive ? 'early' : 'late', seen && off > win ? win : off)
     },
   }
   let promptKey = -1
@@ -643,10 +648,13 @@ function drawCatch(ctx, g, view) {
       ballShadow(ctx, view, air.gx, air.gy, air.lift + up)
       artBall(ctx, air.x, air.y - up, { axis: air.axis, len: air.len * lerp(0.95, 0.72, f), spin: (t - b.from) / 180 })
     }
-    if (age > -C_RING && age < g.win + 40) {
-      const q = tilt(view, cx, spot), ry = q.y - lift2, rate = (C_R0 - C_R) / C_RING, inside = Math.abs(age) <= g.win
+    if (age > -C_RING && age < g.win + C_SEEN) {
+      // the ring stops where the press stopped it: green a catch, red a miss. It never turns green after the press
+      const q = tilt(view, cx, spot), ry = q.y - lift2, rate = (C_R0 - C_R) / C_RING, at = b.res == null ? age : b.at - b.arrive
+      const inside = b.res == null ? Math.abs(age) <= g.win : b.res > 0
+      if (inside && b.res == null) b.greenAt = t
       ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.4)'; circle(ctx, q.x, ry, C_R); ctx.stroke()
-      ctx.lineWidth = inside ? 3 : 2; ctx.strokeStyle = inside ? GOOD : '#fff'; circle(ctx, q.x, ry, Math.max(4, C_R - age * rate)); ctx.stroke()
+      ctx.lineWidth = inside || b.res != null ? 3 : 2; ctx.strokeStyle = inside ? GOOD : b.res != null ? BAD : '#fff'; circle(ctx, q.x, ry, Math.max(4, C_R - at * rate)); ctx.stroke()
     }
   } else if (caught && lead && age < 150) {
     // at the end of his arms
