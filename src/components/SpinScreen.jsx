@@ -602,7 +602,10 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
   // a man spun for another position (owner 12-02: a two-way build's last receiver on the corner's page) has none of
   // this page's ratings: his chips would go in blank (an F that upgrades never move, a defense that never shows up).
   // The reels start over instead
-  const stale = !!selectedQB && !isBaseball && types.every(t => selectedQB.attrs?.[t] === undefined)
+  // (by the pool, not his ratings: a receiver carries Speed, Size and Hands, which a corner has too, so he passed a
+  // ratings check and his Press / Man Coverage chips still went in blank. Owner 12-02, a player's report after the fix)
+  const stale = !!selectedQB && !isBaseball && qbPool?.length > 0 && !qbPool.some(p => p.name === selectedQB.name)
+    && types.some(t => !build?.[t] && selectedQB.attrs?.[t] === undefined)
   useEffect(() => {
     if (!stale) return
     clearAll(); setPhase('idle'); setSelectedQB(null); setExcludedQB(null); setDraggingType(null)
