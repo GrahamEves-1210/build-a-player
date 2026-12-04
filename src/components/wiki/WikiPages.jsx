@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import RatingsTable, { POOLS, RATINGS_AS_OF, RATINGS_DATES, fmtDate, poolCounts, useLazyPools } from '../RatingsTable'
-import { CREATORS } from '../../data/creators'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { BASEBALL_LIVE } from '../../lib/baseballLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
@@ -115,59 +113,6 @@ function RatingsPage({ query, pool }) {
       <h2 id="table">All ratings</h2>
       <RatingsTable key={`${query}|${pool}`} initialQuery={query} initialPool={pool} />
       <p className="wk-hat" style={{ marginTop: 10 }}>Latest change across all pools: {fmtDate(RATINGS_DATES.all)}.</p>
-    </>
-  )
-}
-
-// ── Creators ─────────────────────────────────────────────────────────────────
-const PLAT = { youtube: 'YouTube', tiktok: 'TikTok', x: 'X' }
-function YouTubeEmbed({ item }) {
-  const [on, setOn] = useState(false)
-  return (
-    <div className={`wk-embed${item.short ? ' wk-embed--short' : ''}`}>
-      {on ? (
-        <iframe src={`https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&rel=0`} title={item.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" />
-      ) : (
-        <button type="button" className="wk-thumb" style={{ backgroundImage: `url(https://i.ytimg.com/vi/${item.id}/hqdefault.jpg)` }} onClick={() => setOn(true)} aria-label={`Play ${item.title}`}>
-          <span className="wk-play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
-        </button>
-      )}
-    </div>
-  )
-}
-// Creators appear exactly as listed in data/creators.js: no sorting, no filters. Kept short (owner 11-28: the long
-// intro and the "made a video?" pitch were too much): the creator, his videos, a one-line note at the foot
-function CreatorsPage() {
-  return (
-    <>
-      <p className="wk-lead">Creators who have played Build-A-Player on camera.</p>
-      {CREATORS.map(c => (
-        <article key={c.id} className="wk-cr">
-          <div className="wk-cr-head">
-            <span className="wk-cr-avatar" aria-hidden="true">{c.name.slice(0, 1)}</span>
-            <div className="wk-cr-name"><a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></div>
-            <div className="wk-cr-plats">{[...new Set(c.items.map(i => i.type))].map(p => <span key={p} className={`wk-plat wk-plat--${p}`}>{PLAT[p]}</span>)}</div>
-          </div>
-          {c.items.some(i => i.type === 'youtube') && (
-            <div className="wk-cr-videos">
-              {c.items.filter(i => i.type === 'youtube').map(i => (
-                <div key={i.id} className="wk-cr-video">
-                  <YouTubeEmbed item={i} />
-                  <div className="wk-cr-title"><a href={`https://www.youtube.com/watch?v=${i.id}`} target="_blank" rel="noopener noreferrer">{i.title}</a></div>
-                </div>
-              ))}
-            </div>
-          )}
-          {c.items.some(i => i.type !== 'youtube') && (
-            <div className="wk-cr-links">
-              {c.items.filter(i => i.type !== 'youtube').map(i => (
-                <a key={i.url} className="wk-cr-link" href={i.url} target="_blank" rel="noopener noreferrer"><span className={`wk-plat wk-plat--${i.type}`}>{PLAT[i.type]}</span><span>{i.title}</span></a>
-              ))}
-            </div>
-          )}
-        </article>
-      ))}
-      <p className="wk-hat">Not affiliated with these creators. Their videos and opinions are their own.</p>
     </>
   )
 }

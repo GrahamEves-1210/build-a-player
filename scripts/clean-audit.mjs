@@ -40,7 +40,7 @@ const REVIEWED = new Set([
   // the game's own marks and icons
   '32-0logocutout.png', 'Build-A-Player-3 1.png', 'Transparent_Image-01.png', 'Transparent_Image-02.png', 'android-chrome-192x192.png',
   'android-chrome-512x512.png', 'apple-touch-icon.png', 'bap-mark.webp', 'boot-logo.webp', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon.ico',
-  'logo-v2.png', 'logo-v3.png', 'playmaker-games.png', 'sportsdeck-logo.png', 'bbicon.png', 'badges/app-store.svg',
+  'logo-v2.png', 'logo-v3.png', 'playmaker-games.png', 'playmkr.png', 'sportsdeck-logo.png', 'bbicon.png', 'badges/app-store.svg',
   'logos/Capimages-removebg-preview.png',
   // backgrounds (stadiums and arenas with nothing legible), silhouettes and plain figures
   'baseballbackground.webp', 'bucketbackground.webp', 'court-blacktop1.webp', 'footballbackground.webp', 'footballbackground-blur.webp',
