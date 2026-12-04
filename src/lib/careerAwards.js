@@ -66,13 +66,16 @@ function caseOf(g, t, wins, ovr = 85) {
 // the voters' extra notice for a historic season (a record, or a number only a few have reached)
 function historic(g, t) {
   const v = k => t?.[k] ?? 0
-  if (g === 'rb') return (v('ry') >= 2000 ? 0.32 : v('ry') >= 1850 ? 0.12 : 0) + (v('ry') > RACE_RECORDS.rushYds ? 0.18 : 0) + (v('rtd') + v('rctd') > 28 ? 0.15 : 0)
+  if (g === 'rb') { const td = v('rtd') + v('rctd'); return (v('ry') >= 2000 ? 0.32 : v('ry') >= 1850 ? 0.12 : 0) + (v('ry') > RACE_RECORDS.rushYds ? 0.18 : 0) + (td > 28 ? 0.15 : 0) }
   if (g === 'wr' || g === 'te') return (v('ryd') >= 1850 ? 0.18 : 0) + (v('ryd') > RACE_RECORDS.recYds ? 0.27 : 0) + (v('rctd') >= 20 ? 0.12 : 0)
   if (g === 'edge' || g === 'dt' || g === 'lb') return (v('sck') >= 20 ? 0.3 : v('sck') >= 18 ? 0.12 : 0) + (v('sck') > RACE_RECORDS.sacks ? 0.3 : 0)
   if (g === 'cb' || g === 's') return (v('dint') >= 11 ? 0.08 : 0) + (v('dint') > RACE_RECORDS.ints ? 0.3 : 0)
   if (g === 'qb') return (v('ptd') > RACE_RECORDS.passTDs ? 0.2 : 0) + (v('py') > RACE_RECORDS.passYds ? 0.1 : 0)
   return 0
 }
+// the OPOY voters' eye for a back's touchdowns (2026-12-03, a player: 1,808 yards and 25 touchdowns on a 16-1 team ran
+// second to a 1,433-yard receiver). On the OPOY ballot only: the MVP's voters still want a historic year from a back
+const opoyNotice = (g, t) => { if (g !== 'rb') return 0; const td = (t?.rtd ?? 0) + (t?.rctd ?? 0); return td >= 25 ? 0.2 : td >= 22 ? 0.06 : 0 }
 // (each spot's ratings sit a little differently: a linebacker room grades higher than a secondary)
 const CENTER = { qb: 84, rb: 84, wr: 86, te: 85, edge: 86.5, dt: 84.5, lb: 89.5, cb: 84, s: 84.5 }
 const MVP_LEAN = { qb: 0.45, rb: 0.26, wr: -0.24, te: -0.5, edge: -0.75, dt: -0.75, lb: -0.85, cb: -0.95, s: -1 }
@@ -81,7 +84,8 @@ const DEF_LEAN = { edge: 0.08, dt: 0.08, lb: -0.06, cb: -0.1, s: -0.12 }
 export const awardValue = {
   // (a back gets the voters' look only with a historic year: without one he's a step behind the quarterbacks)
   MVP: x => x.c + (x.w - 10) * 0.05 + (x.g === 'rb' && !x.h ? -0.05 : MVP_LEAN[x.g] ?? -1) + x.h * (x.g === 'qb' || x.g === 'rb' ? 1 : 0.7),
-  OPOY: x => (OFFENSE.has(x.g) ? x.c + (OFF_LEAN[x.g] ?? 0) + x.h : null),
+  // (the OPOY is the year's numbers: the team's record is the MVP's question, not this one's)
+  OPOY: x => (OFFENSE.has(x.g) ? (x.cn ?? x.c) + (OFF_LEAN[x.g] ?? 0) + x.h + opoyNotice(x.g, x.tp ?? x.t) : null),
   DPOY: x => (DEFENSE.has(x.g) ? x.c + (DEF_LEAN[x.g] ?? 0) + x.h * 0.6 : null),
 }
 
@@ -145,7 +149,7 @@ function lineAt(x, k) {
   return out
 }
 const proj = (t, k) => { if (k >= 17 || k <= 0) return t; const m = 17 / k, out = {}; for (const [key, v] of Object.entries(t)) out[key] = v * m; return out }
-const case17 = (g, t, k, w, ovr) => { const p = proj(t, k); return { c: caseOf(g, p, w, ovr), h: historic(g, p) } }
+const case17 = (g, t, k, w, ovr) => { const p = proj(t, k); return { c: caseOf(g, p, w, ovr), cn: caseOf(g, p, 9, ovr), h: historic(g, p), tp: p } }
 
 // The races through k games: { MVP: [rows], OPOY, DPOY } each ranked by the pace each man is on, his place in each.
 // me: { name, team, g, ovr, t (his line so far, case keys), k (his games so far), w (team wins on pace), share (the
@@ -158,10 +162,10 @@ export function racesAt(seasons, me, k, opts = {}) {
     // (on the pace of his team's games: the ones he missed count against it; at the end, what he put up, and the voters
     // want twelve games of it)
     const t = lineAt(x, kk)
-    const { c, h } = case17(x.g, t, kk, x.w, x.ovr)
-    return { name: x.name, team: x.team, g: x.g, t, c: c * (kk >= total ? Math.min(1, x.gp / 12) : 1), h, w: x.w, line: raceLine(x.g, t) }
+    const { c, cn, h, tp } = case17(x.g, t, kk, x.w, x.ovr), gpf = kk >= total ? Math.min(1, x.gp / 12) : 1
+    return { name: x.name, team: x.team, g: x.g, t, c: c * gpf, cn: cn * gpf, h, tp, w: x.w, line: raceLine(x.g, t) }
   })
-  const mine = me ? (() => { const { c, h } = case17(me.g, me.t, Math.max(1, me.k), me.w, me.ovr); return { name: me.name, team: me.team, g: me.g, t: me.t, c: c * (me.share ?? 1), h, w: me.w, line: raceLine(me.g, me.t), me: true } })() : null
+  const mine = me ? (() => { const { c, cn, h, tp } = case17(me.g, me.t, Math.max(1, me.k), me.w, me.ovr); return { name: me.name, team: me.team, g: me.g, t: me.t, tp, c: c * (me.share ?? 1), cn: cn * (me.share ?? 1), h, w: me.w, line: raceLine(me.g, me.t), me: true } })() : null
   // (two-way, lib/twoWay.js: his corner's year beside the receiver's. me.two: { g, t, ovr } on the defense's keys)
   const two = mine && me.two ? (() => { const { c, h } = case17(me.two.g, me.two.t, Math.max(1, me.k), me.w, me.two.ovr ?? me.ovr); return { c: c * (me.share ?? 1), h, line: raceLine(me.two.g, me.two.t), t: me.two.t } })() : null
   const out = {}
@@ -205,7 +209,9 @@ export function seasonVote(seasons, me, seed) {
   // (one man, two awards: the MVP winner is rarely the OPOY too. Only a season far past the field's keeps both;
   // an OPOY he shares stays shared)
   const m = out.MVP.rows[0], o = out.OPOY.rows[0]
-  if (m && o && m.name === o.name && m.team === o.team && out.OPOY.rows[1] && out.OPOY.rows[1].pts < o.pts) {
+  // (a back or receiver who wins the MVP has always won the OPOY too: Faulk, Alexander, Tomlinson, Peterson. Only a
+  // quarterback's MVP sends the OPOY elsewhere)
+  if (m && o && m.g === 'qb' && m.name === o.name && m.team === o.team && out.OPOY.rows[1] && out.OPOY.rows[1].pts < o.pts) {
     const gap = (R.OPOY[0]?.v ?? 0) - (R.OPOY[1]?.v ?? 0)
     if (gap < 0.35 && !(o.me && me?.lock?.OPOY)) {
       const [a, b] = out.OPOY.rows

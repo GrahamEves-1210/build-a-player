@@ -57,6 +57,7 @@ if (NB) {
     ['qb', 'QB 4,700 yds 41 TD 9 INT, 13-4', { passYds: 4700, tds: 41, ints: 9, rushYds: 250, rushTDs: 2 }, 13],
     ['qb', 'QB 5,200 yds 48 TD 8 INT, 14-3', { passYds: 5200, tds: 48, ints: 8, rushYds: 250, rushTDs: 3 }, 14],
     ['rb', 'RB 1,500 rush 14 TD, 10-7', { rushYds: 1500, recYds: 300, rushTDs: 13, recTDs: 1, tds: 14 }, 10],
+    ['rb', 'RB 1,808 rush 25 TD, 16-1 (a player, 12-03: lost the OPOY to a 1,433-yard WR)', { rushYds: 1808, recYds: 300, rushTDs: 22, recTDs: 3, tds: 25 }, 16],
     ['rb', 'RB 2,000 rush 18 TD, 11-6', { rushYds: 2000, recYds: 350, rushTDs: 16, recTDs: 2, tds: 18 }, 11],
     ['rb', 'RB 2,250 rush 22 TD, 12-5', { rushYds: 2250, recYds: 400, rushTDs: 20, recTDs: 2, tds: 22 }, 12],
     ['wr', 'WR 1,400 yds 10 TD 95 rec, 10-7', { recs: 95, recYds: 1400, tds: 10 }, 10],
