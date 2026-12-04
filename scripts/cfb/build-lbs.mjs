@@ -23,6 +23,7 @@ const imp = f => import(pathToFileURL(path.join(ROOT, f)).href)
 const { CFB_TEAMS } = await imp('src/data/cfb-teams.js')
 const { CFB_DLS } = await imp('src/data/cfb-dls.js')
 const { CFB_DBS } = await imp('src/data/cfb-dbs.js')
+const HAND = (await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lbs-hand.mjs')).href)).HAND
 const PHOTOS = fs.existsSync(path.join(DATA, 'photos.json')) ? J('photos.json') : {}
 
 // ── the game's own numbers (src/data/lbs.js, src/utils/simulation.js calcOVRLB, src/utils/cfbOvr.js) ──────────
@@ -149,9 +150,13 @@ for (const m of rows) {
   const avg = Object.values(ev).reduce((a, b) => a + b, 0) / Object.keys(ev).length
   const attrs = {}
   for (const t of TYPES) attrs[t] = t === 'size' ? SIZE(m.a.height ?? 73, m.a.weight ?? 230) : grade(LW * lv + 0.5 * (ev[t] - avg))
+  // the hand-check (scripts/cfb/lbs-hand.mjs): the season's honors the box score can't see
+  const h = HAND.grades[`${m.t.short}|${m.a.displayName}`]
+  if (h) { for (const t of h.traits ?? TYPES.filter(x => x !== 'size')) attrs[t] = Math.max(0, Math.min(11, attrs[t] + h.shift)); h.applied = true }
   m.attrs = attrs
   m.ovr = collegeOVR(calcOVRLB(attrs))
 }
+for (const [k, h] of Object.entries(HAND.grades)) if (!h.applied) console.warn('hand grade for a man not in a slot:', k)
 
 // ── the file ────────────────────────────────────────────────────────────────────────────────────────────────────
 const lineOf = x => (x ? { g: x.g, tk: x.tk, solo: x.solo, sck: x.sck, tfl: x.tfl, pd: x.pd, int: x.int, intYds: x.intYds, intTd: x.intTd, ff: x.ff, fr: x.fr, td: x.td } : null)
@@ -183,7 +188,7 @@ const top = [...rows].sort((a, b) => b.ovr - a.ovr || b.s26.tk - a.s26.tk).slice
 checks.push('//   The top 15 by OVR (2026 line through the regular season):')
 top.forEach((m, i) => checks.push(`//     ${String(i + 1).padStart(2)}. ${m.ovr} ${m.a.displayName} (${m.t.short}, LB${m.depth}): ${m.s26.tk} tackles, ${m.s26.tfl} TFL, ${m.s26.sck} sacks, ${m.s26.int} INT, ${m.s26.pd} PD in ${m.s26.g} games`))
 
-const header = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lbs-header.txt'), 'utf8').replace('{{CHECKS}}', checks.join('\n')).replace('{{ROWS}}', String(rows.length)).replace('{{PHOTOS}}', String(rows.filter(m => PHOTOS[m.a.id]?.file).length))
+const header = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lbs-header.txt'), 'utf8').replace('{{CHECKS}}', checks.join('\n')).replace('{{ROWS}}', String(rows.length)).replace('{{PHOTOS}}', String(rows.filter(m => PHOTOS[m.a.id]?.file).length)).replace('{{HAND}}', HAND.notes())
 const file = `${header}
 export const CFB_LB_TYPES = ${JSON.stringify(TYPES).replace(/,/g, ', ').replace(/"/g, "'")}
 

@@ -39,6 +39,9 @@
 // 6. grade = 6.1 + 1.6 x z (x 0.85 below average) + 0.6 x max(0, z - 1)^2, rounded, 0-11.
 // 7. Size is physical, from ESPN height and weight, on the NFL file's own formula (data/lbs.js lbSizeGrade: 212-252 lb,
 //    70-76 in, half each), off the curve.
+// 8. The hand-check (scripts/cfb/lbs-hand.mjs, 2026-12-04): the season's honors the box score can't see (the Butkus
+//    semifinalists and finalists, the AP midseason All-Americans), each move with its reason:
+{{HAND}}
 // ovr: utils/simulation.js calcOVRLB (LB_ATTR_WEIGHT), then utils/cfbOvr.js collegeOVR, the build's own number.
 //
 // ── Headshots (ESPN only) ───────────────────────────────────────────────────────────────────────────────────────
