@@ -216,11 +216,12 @@ export default function AppTraitAuction({ au, sport, onHome }) {
             {(!FS.fit || sec === 'how') && <>
             <div className="au-hub-sec"><span>HOW IT WORKS</span></div>
             <ol className="au-how">
-              <li><b>1</b>{positions.length > 1 ? 'The room draws the position' : `5 slots · $${BUDGET} to fill them`}</li>
-              {positions.length > 1 && <li><b>2</b>5 slots · ${BUDGET} to fill them</li>}
-              <li><b>{positions.length > 1 ? 3 : 2}</b>Highest bid wins the card</li>
-              <li><b>{positions.length > 1 ? 4 : 3}</b>Fill first, the rest get random cards</li>
-              <li><b>{positions.length > 1 ? 5 : 4}</b>Teammates in one build play a grade better</li>
+              {positions.length > 1 && <li><b>1</b>Everyone builds the same position, picked at random</li>}
+              <li><b>{positions.length > 1 ? 2 : 1}</b>Everyone starts with ${BUDGET} and 5 empty slots</li>
+              <li><b>{positions.length > 1 ? 3 : 2}</b>Bid on grades. Top bid gets it</li>
+              <li><b>{positions.length > 1 ? 4 : 3}</b>Fill all 5 first and it's over. Anyone short gets random grades</li>
+              <li><b>{positions.length > 1 ? 5 : 4}</b>Two guys from the same team? Both go up a grade</li>
+              <li><b>{positions.length > 1 ? 6 : 5}</b>Best overall wins</li>
             </ol>
             </>}
           </div>

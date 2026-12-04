@@ -98,3 +98,17 @@
 .tn-verdict .ag-btn { margin-top: 6px; min-width: 180px; }
 /* the auction's own PLAY AGAIN / HOME: the tournament moves him on by itself */
 .tn-host .au-actions { display: none; }
+
+/* the Rotation Cup (owner 12-04): standing at the panel's right edge, over its corner; big on the champion's verdict */
+.tn-ev { position: relative; }
+.tn-ev-cup { position: absolute; right: 10px; bottom: 6px; height: calc(100% - 12px); max-height: 150px; width: auto; pointer-events: none; z-index: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.tn-ev > :not(.tn-ev-cup) { position: relative; z-index: 1; }
+.tn-ev .tn-ev-head em { margin-right: 64px; }
+.tn-ev .tn-ev-act { margin-right: 58px; }
+.tn-verdict-cup { display: block; height: 220px; width: auto; margin: 0 auto 6px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
+@media (max-width: 1023px) {
+  .ag-mc--au .tn-ev-cup { max-height: 64px; right: 6px; bottom: 4px; }
+  .ag-mc--au .tn-ev .tn-ev-head em { margin-right: 40px; }
+  .ag-mc--au .tn-ev .tn-ev-act { margin-right: 36px; }
+}
+.tn-ev .tn-ev-meta { margin-right: 64px; }

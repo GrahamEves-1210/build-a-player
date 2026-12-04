@@ -73,6 +73,8 @@ export default function TourneyEvent({ where = 'card' }) {
 
   return (
     <section className={`tn-ev tn-ev--${where} is-${v.state}`} aria-label="Daily tournament">
+      {/* the Rotation Cup, the tournament's trophy (owner 12-04; rendered in Blender, ~/Desktop/BAP-Trophy) */}
+      <img className="tn-ev-cup" src="/tourney/cup.webp" alt="" width="694" height="1583" loading="lazy" decoding="async" draggable={false} />
       <header className="tn-ev-head">
         <b>{v.live ? <><i className="tn-dot" aria-hidden="true" />LIVE</> : v.state === 'final' ? 'TOURNAMENT FINAL' : 'DAILY TOURNAMENT'}</b>
         {v.live && <span className="tn-ev-round">{v.round}</span>}
