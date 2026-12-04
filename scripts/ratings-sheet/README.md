@@ -17,7 +17,8 @@ Rows are matched by tab + player name (not team), so:
 
 - **Team changed:** a roster move. The player keeps his grades and moves to that team (his card goes with him).
 - **New row:** a new player (Team, Pos where the tab has it, Player, grades). His ESPN headshot is added; no photo means initials.
-- **Row deleted:** the player is removed from the game.
+- **Removed:** pick **CUT** in the Team dropdown (or delete the row); the player comes out of the game.
+- The current tabs have dropdowns for Team (every team, plus CUT), Pos and every grade down to row 999, so a new row at the bottom gets them too.
 - Two players with the same name on one tab are told apart by team.
 
 Every card is checked to still be spinnable after moves and removals.
