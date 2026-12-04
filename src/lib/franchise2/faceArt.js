@@ -1266,4 +1266,7 @@ export function faceSvg(look, { color = '#d2aa4f', view = 'full', mark = null } 
 }
 
 // a data: URL that encodes only what it must
-export const toUrl = svg => `data:image/svg+xml,${svg.replace(/"/g, "'").replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}`
+// (% first: the browser un-escapes the whole URL once, so a %-escaped picture inside the drawing (a coach's team badge
+// on his cap and chest, coachFace.js teamMark) came out as a bare "<" in its <image href>, the SVG failed to parse and
+// every drawn coach, the GM's own built coach too, showed as a broken picture)
+export const toUrl = svg => `data:image/svg+xml,${svg.replace(/%/g, '%25').replace(/"/g, "'").replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}`
