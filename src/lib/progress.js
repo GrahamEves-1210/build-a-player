@@ -873,7 +873,11 @@ function rateOnline(delta, mode, extra = {}) {
   const was = tierFor(before)[1], now = tierFor(o.rating)[1]
   const up = tierIndex(o.rating) > tierIndex(before), down = tierIndex(o.rating) < tierIndex(before)
   S.lastOnline = { mode, delta: o.rating - before, rating: o.rating, tier: now, up, down, at: Date.now(), ...extra }
-  if (up) toast({ kind: 'online', title: `TIER UP · ${now.toUpperCase()}`, sub: `${o.rating} online rating`, ms: 3200 })
+  // (the Trait Auction and Blacktop show the rating screen, components/app/RatingChange.jsx, which carries the tier
+  // change itself: no toast on top of it)
+  const hasScreen = (mode === 'compete' || mode === 'bt') && !extra.forfeit
+  if (hasScreen) { /* the rating screen says it */ }
+  else if (up) toast({ kind: 'online', title: `TIER UP · ${now.toUpperCase()}`, sub: `${o.rating} online rating`, ms: 3200 })
   else if (down) toast({ kind: 'online', title: `DOWN TO ${now.toUpperCase()}`, sub: `${o.rating} online rating`, ms: 2600 })
   void was
   return o.rating - before

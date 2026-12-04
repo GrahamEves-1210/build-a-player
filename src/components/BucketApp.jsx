@@ -2266,6 +2266,14 @@ export default function BucketApp() {
     return <BlacktopQueue bt={bt} user={user} onBack={() => {}} />
   }
   if (page === 'blacktop-game') {
+    // (both players let the build clock run out: the server skips the game and no match comes, which crashed the
+    // game screen; back to Blacktop with a line that says why)
+    if (!bt.final?.live && (!bt.match || !bt.game)) return (
+      <div className="ag-screen" style={{ display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+        <div><p style={{ fontSize: 16, margin: '0 0 14px' }}>No game: nobody picked a build in time.</p>
+        <button type="button" className="ag-btn btl-btn btl-go" onClick={() => { bt.exit(); setPage('blacktop') }}>BACK TO BLACKTOP</button></div>
+      </div>
+    )
     if (bt.final?.live) return <Suspense fallback={null}><LobbyLive key={bt.final.live} bt={bt} photoOf={livePlayerOf} onMenu={() => { bt.exit(); setPage('blacktop') }} /></Suspense>
     return (
       <>
