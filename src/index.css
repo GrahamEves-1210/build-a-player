@@ -5593,7 +5593,8 @@ a:focus-visible {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 28px; row-gap: 14px;
   margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--bap-hair);
 }
-.sft-maker { display: block; height: 40px; width: auto; opacity: .9; }
+.sft-maker-link { display: block; width: fit-content; }
+.sft-maker { display: block; height: 28px; width: auto; opacity: .9; }
 .sft-legal { margin: 0; max-width: 560px; font-family: var(--bap-body); font-size: var(--bap-b-3); font-weight: 500; line-height: 1.5; color: var(--bap-text-3); }
 .sft-base-end { display: flex; align-items: center; gap: 22px; }
 .sft-legal-links { display: flex; gap: 18px; }
@@ -5629,7 +5630,7 @@ a:focus-visible {
   .sft-link, .sft .sft-link.sft-link--btn { padding: 7px 0 !important; }
   .sft .sft-head + .sft-link { padding-top: 0 !important; }
   .sft-base { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 30px; padding-top: 20px; }
-  .sft-maker { height: 34px; }
+  .sft-maker { height: 24px; }
   .sft-base-end { width: 100%; justify-content: space-between; gap: 16px; }
 }
 .splash-site-footer { padding-left: var(--bap-gut); padding-right: var(--bap-gut); }

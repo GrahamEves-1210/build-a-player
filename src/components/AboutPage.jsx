@@ -29,7 +29,7 @@ export default function AboutPage({ onBack }) {
       </Sec>
 
       <Sec id="a-support" title="From the maker">
-        <P>Build-A-Player is made by Playmaker Games, a small independent studio. Enjoy it? Check out my college basketball game, <Ext href="https://32-0game.com">32-0game.com</Ext>. If you'd like to support the game, <Ext href="https://buymeacoffee.com/32and0">leave a tip here</Ext>. Ideas, bugs or questions: <Mail />.</P>
+        <P>Build-A-Player is made by Playmaker Games (<Ext href="https://playmkr.net">Playmkr</Ext>), a small independent studio. Business: <a href="mailto:contact@playmkr.net">contact@playmkr.net</a>. Enjoy it? Check out my college basketball game, <Ext href="https://32-0game.com">32-0game.com</Ext>. If you'd like to support the game, <Ext href="https://buymeacoffee.com/32and0">leave a tip here</Ext>. Ideas, bugs or questions: <Mail />.</P>
       </Sec>
 
       <Sec id="a-disclaimer" title="Disclaimer">

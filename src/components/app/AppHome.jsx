@@ -881,7 +881,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           <div className={`ovh-modes ag-home--${sport}`} onClick={e => { if (e.target.closest('button')) close() }}>{modes}</div>
           {IS_APP && (
             <div className="ovh-legal">
-              <img className="ag-home-maker" src="/playmaker-games.png" alt="A Playmaker Games game" width="132" height="44" loading="lazy" draggable={false} />
+              <a className="ag-home-maker-link" href="https://playmkr.net" target="_blank" rel="noopener noreferrer" aria-label="Playmkr, the studio behind Build-A-Player"><img className="ag-home-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>
               <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />
             </div>
           )}
@@ -948,7 +948,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       )}
       {footer && <div className="ag-home-site">{footer}</div>}
       {/* the app has no site footer: the maker's logo and the fan-project line on their own */}
-      {IS_APP && <img className="ag-home-maker" src="/playmaker-games.png" alt="A Playmaker Games game" width="132" height="44" loading="lazy" draggable={false} />}
+      {IS_APP && <a className="ag-home-maker-link" href="https://playmkr.net" target="_blank" rel="noopener noreferrer" aria-label="Playmkr, the studio behind Build-A-Player"><img className="ag-home-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>}
       {IS_APP && <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />}
       <Tutorial onGuided={() => onStart('classic', isBaseball ? 'bat' : isSoccer ? 'st' : isBucket ? 'guard' : 'qb')} />
     </div>

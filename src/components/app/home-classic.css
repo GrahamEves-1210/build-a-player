@@ -557,7 +557,7 @@ html.ads-hidden .ag-home.ag-home--classic.ag-home--classic .ag-home-ad { display
 .ag-home.ag-home--classic.ag-home--classic .ag-getapp a { transition: transform var(--press); }
 .ag-home.ag-home--classic.ag-home--classic .agc-howto { transition: background .15s, color .15s, transform var(--press); }
 .ag-home.ag-home--classic.ag-home--classic :is(.ag-mini, .ag-squad, .ag-blacktop, .ag-compete, .ag-resume, .ag-daily-banner, .ag-player-chip, .ag-online-btn) { transition: transform var(--press); }
-.ag-home.ag-home--classic.ag-home--classic .ag-home-maker { display: block; height: 44px; width: auto; margin: 26px auto 0; opacity: .8; }
+.ag-home.ag-home--classic.ag-home--classic .ag-home-maker { display: block; height: 30px; width: auto; margin: 0; opacity: .8; }
 html.is-app .ag-home.ag-home--classic.ag-home--classic > .bap-disclaimer { margin-bottom: calc(var(--app-bottom, 96px) + 12px); }
 .ag-home.ag-home--classic.ag-home--classic .agc-brand { position: relative; }
 .ag-home.ag-home--classic.ag-home--classic .agc-live-count { position: absolute; left: 14px; top: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid var(--ag-line); font-family: var(--ag-font); line-height: 1; color: var(--ag-text); }

@@ -125,6 +125,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
           <div className="sft-col">
             <div className="sft-head">Contact</div>
             <a className="sft-link" href="mailto:buildaplayer@outlook.com">buildaplayer@<wbr />outlook.com</a>
+            <a className="sft-link" href="mailto:contact@playmkr.net">contact@<wbr />playmkr.net</a>
             <button type="button" className="sft-link sft-link--btn" onClick={openFeedback}>Send Feedback</button>
             <a className="sft-link" href={DISCORD_URL} {...EXT}>Discord</a>
           </div>
@@ -133,7 +134,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
       </div>
       {/* (the partner offer is Home's alone, owner 12-01) */}
       <div className="sft-base">
-        <img className="sft-maker" src="/playmaker-games.png" alt="A Playmaker Games game" width="168" height="56" loading="lazy" draggable={false} />
+        <a className="sft-maker-link" href="https://playmkr.net" {...EXT} aria-label="Playmkr, the studio behind Build-A-Player"><img className="sft-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>
         <p className="sft-legal">{`© ${new Date().getFullYear()} Playmaker Games LLC. An independent fan project. Not affiliated with or endorsed by any professional sports league, team or players' association${SOCCER_LIVE ? ', by FIFA or UEFA,' : ','} or by the NCAA, any college conference or any university.`}</p>
         <div className="sft-base-end">
           <nav className="sft-legal-links" aria-label="Legal">
