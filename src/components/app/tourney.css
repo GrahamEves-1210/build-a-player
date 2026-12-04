@@ -112,3 +112,9 @@
   .ag-mc--au .tn-ev .tn-ev-act { margin-right: 36px; }
 }
 .tn-ev .tn-ev-meta { margin-right: 64px; }
+.tn-ev :is(.tn-ev-body, .tn-ev-next) { margin-right: 64px; }
+.tn-ev .tn-ev-champ { overflow-wrap: anywhere; }
+@media (max-width: 1023px) { .ag-mc--au .tn-ev :is(.tn-ev-body, .tn-ev-next) { margin-right: 40px; } }
+.tn-ev > *, .tn-ev-body > *, .tn-ev-stat { min-width: 0; }
+.tn-ev .tn-ev-champ { white-space: normal; line-height: 1; }
+.tn-ev .tn-ev-next { flex-wrap: wrap; row-gap: 2px; }
