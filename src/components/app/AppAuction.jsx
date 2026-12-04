@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { XpIco } from './GainIcons'
-import { POS_INFO, posInfo, AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BUDGET, RESET_SECS, DRAW_STEP_MS, openSlots, maxBid, minNext, canBidOn, lotEnd, spinOf, callOf } from '../../lib/auction'
+import { POS_INFO, posInfo, AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BUDGET, RESET_SECS, DRAW_STEP_MS, openSlots, maxBid, minNext, lotEnd, spinOf, callOf, maxBidLot, canBidLot, lotOpen, lotSlots, withChem } from '../../lib/auction'
 import { COMPETE_REWARDS } from '../../lib/progress'
 import { valToGrade } from '../../utils/simulation'
 import { seededShuffle } from '../../lib/rng'
@@ -32,13 +32,17 @@ const lastName = n => { const w = String(n || '').split(' '); return w.length > 
 
 // The lot: a real player card, the way Salary Cap draws one (his team's colour, the logo faded behind him, the ESPN
 // headshot; no photo, the logo), his name along the bottom
-function LotCard({ kit, lot, className = '' }) {
+function LotCard({ kit, lot, shown = false, className = '' }) {
   const [bad, setBad] = useState(false)
   const src = kit.photo(lot.name, lot.team)
   const [first, ...rest] = lot.name.split(' ')
   const logo = kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)
+  // the rarity frame, once the grade is turned over: A and A+ gold, S its own (cardTier)
+  const tier = shown ? cardTier(lot) : null
   return (
-    <div className={`sc-card sc-card--view au-lc ${className}`} style={{ '--tc': kit.teamColor(lot.team, lot.name) }}>
+    <div className={`sc-card sc-card--view au-lc${tier ? ` is-${tier}` : ''}${lot.pair ? ' is-double' : ''} ${className}`} style={{ '--tc': kit.teamColor(lot.team, lot.name) }}>
+      {lot.pair && <span className="au-lc-dbl" aria-hidden="true" />}
+      {tier && <span className="au-lc-tier" key={tier}>{tier === 's' ? 'S TIER' : 'ELITE'}</span>}
       <div className="sc-card-visual" data-team={lot.team}>
         <img src={logo} alt="" aria-hidden="true" className="sc-card-logo-bg" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />
         {src && !bad
@@ -51,6 +55,94 @@ function LotCard({ kit, lot, className = '' }) {
       </div>
     </div>
   )
+}
+
+// a card's rarity, by its best grade: S, or A / A+ (elite); the rest plain
+const gradeStep = v => Math.max(0, Math.min(11, Math.round(Number(v) || 0)))
+function cardTier(lot) {
+  const g = Math.max(gradeStep(lot?.val), lot?.pair?.val != null ? gradeStep(lot.pair.val) : 0)
+  return lot?.val == null ? null : g >= 11 ? 's' : g >= 9 ? 'elite' : null
+}
+
+// Team chemistry's mark (lib/auctionCore chemOf): two links, on a slot whose player has a teammate in the build.
+// The grade shown beside it is the lifted one
+export function ChemMark({ size = 13 }) {
+  return (
+    <svg className="au-chem" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M6.6 9.4l2.8-2.8M7.1 4.3l1-1a3 3 0 0 1 4.3 4.3l-1 1M8.9 11.7l-1 1a3 3 0 0 1-4.3-4.3l1-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+const chemTitle = (label, w) => `${label}: ${w.name}${w.chem ? ` · team chemistry (${w.chem}): ${valToGrade(w.base)} plays as ${valToGrade(w.val)}` : ''}`
+
+// A rival's bid, live: the amount it went up by pops beside the price (keyed on the bid, so each one plays once)
+function useBidFlash(st) {
+  const [flash, setFlash] = useState(null)
+  const prev = useRef(null)
+  const h = st?.stage === 'lot' ? st.high : null
+  useEffect(() => {
+    if (!h) { prev.current = null; return }
+    const p = prev.current
+    if (!p || p.amount !== h.amount || p.vid !== h.vid) setFlash({ vid: h.vid, amount: h.amount, up: h.amount - (p?.amount ?? 0), k: `${st.n}:${h.vid}:${h.amount}` })
+    prev.current = h
+  }, [h?.vid, h?.amount, st?.n]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setFlash(null); prev.current = null }, [st?.n])
+  return flash
+}
+
+// The end of the auction: each bidder's final build turns over, last place first and the winner last, his OVR
+// counting up and the chemistry links on. About a second a build; a tap skips it; Reduce Motion goes straight on
+const REVEAL_STEP = 1000
+function FinalReveal({ m, ranked, kit, mine, onDone }) {
+  const order = useMemo(() => [...ranked].reverse(), [ranked])
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    if (i >= order.length) { const t = setTimeout(onDone, 1100); return () => clearTimeout(t) }
+    const p = order[i]
+    sfx(p.place === 1 ? 'stamp' : 'flip'); if (p.place === 1) haptic('heavy')
+    const t = setTimeout(() => setI(x => x + 1), REVEAL_STEP)
+    return () => clearTimeout(t)
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  const win = ranked[0]
+  return (
+    <div className="au-fr" role="dialog" aria-label="Final builds" onClick={() => { sfx('tap'); onDone() }}>
+      <div className="au-fr-in">
+        <span className="au-lbl">FINAL BUILDS · ROOM {m.code}</span>
+        <div className="au-fr-rows">
+          {order.map((p, j) => j < i ? (
+            <div key={p.vid} className={`au-fr-row${p.place === 1 ? ' is-first' : ''}${p.vid === mine ? ' is-me' : ''}`}>
+              <span className="au-fr-place">{p.place === 1 ? <IconTrophy size={22} /> : ord(p.place)}</span>
+              <span className="au-fr-who">
+                <span className="au-fr-name"><Pic p={p} me={mine} size={26} /><Name p={p} me={mine} /></span>
+                <span className="au-fr-slots">
+                  {m.types.map((t, k) => {
+                    const w = p.slots[t]
+                    return (
+                      <i key={t} className={w.chem ? 'is-chem' : undefined} style={{ '--g': gradeColor(w.val), '--k': k }} title={chemTitle(kit.attrLabel(t), w)}>
+                        <small>{shortLabel(kit.attrLabel(t))}</small><b>{valToGrade(w.val)}</b>{w.chem && <ChemMark size={12} />}
+                      </i>
+                    )
+                  })}
+                </span>
+              </span>
+              <span className="au-fr-ovr">{p.forfeit ? <b className="is-left">LEFT</b> : <><b><RollingNumber value={p.ovr} from={0} format={ovr1} /></b><small>OVR</small></>}</span>
+            </div>
+          ) : null)}
+        </div>
+        {i >= order.length && win && <span className="au-fr-win"><Name p={win} me={mine} /> takes the room{win.forfeit ? '' : ` at ${ovr1(win.ovr)}`}</span>}
+        <button className="au-fr-skip" onClick={e => { e.stopPropagation(); sfx('tap'); onDone() }}>{i >= order.length ? 'RESULTS' : 'SKIP'}</button>
+      </div>
+    </div>
+  )
+}
+
+// a double, in a line: what it does for this bidder's build (both open, one open and what it replaces, or neither)
+function dblLine(L, vid, lot, kit) {
+  const open = lotOpen(L, vid, lot)
+  if (open.length === 2) return 'Fills both slots'
+  if (!open.length) return 'Both slots already filled'
+  const other = lotSlots(lot).find(t => t !== open[0])
+  return `Fills ${kit.attrLabel(open[0])} · takes ${kit.attrLabel(other)} only if it grades higher`
 }
 
 // The bidding window, draining: the time left is read once, then CSS runs it
@@ -130,6 +222,11 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   const mine = me.vid
   const cheered = useRef(null)
   const [openVid, setOpenVid] = useState(null)
+  // the final builds' reveal: once a room, before the results (FinalReveal)
+  const [revealed, setRevealed] = useState(null)
+  const flash = useBidFlash(st)
+  // a rival's bid: his paddle pops and a tick sounds (mine already made its sound on the tap)
+  useEffect(() => { if (flash && flash.vid !== mine) { sfx('tick'); haptic('light') } }, [flash?.k]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the gavel: a sound when a lot sells, a cheer at the end
   const lastSold = useRef(0)
@@ -163,7 +260,9 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
     if (au.phase !== 'result' || !m || cheered.current === m.code || !au.ranked.length) return
     cheered.current = m.code
     const top = au.ranked[0]
-    setTimeout(() => (top.vid === mine ? victory() : victory({ of: top.cos ?? {} })), 500)
+    // (after the reveal: about a second a build)
+    const wait = reduced() ? 500 : au.ranked.length * REVEAL_STEP + 300
+    setTimeout(() => (top.vid === mine ? victory() : victory({ of: top.cos ?? {} })), wait)
   }, [au.phase, m?.code, au.ranked]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── the queue ──
@@ -202,6 +301,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
 
   // ── the results ──
   if (au.phase === 'result') {
+    if (revealed !== m.code && au.ranked.length && !reduced()) return <FinalReveal m={m} ranked={au.ranked} kit={kit} mine={mine} onDone={() => setRevealed(m.code)} />
     const meR = au.ranked.find(p => p.vid === mine)
     const [xp, coins] = COMPETE_REWARDS[meR?.place] ?? COMPETE_REWARDS[5]
     const closer = au.ranked.find(p => p.closer)
@@ -226,13 +326,14 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
               <span className="au-final-who">
                 <span className="au-final-name"><Name p={p} me={mine} streak={au.streaks?.[p.vid]} />{p.closer && <i className="au-tag">FILLED FIRST</i>}</span>
                 <span className="au-final-traits">
-                  {m.types.map(t => <i key={t} className={p.slots[t].drawn ? 'is-drawn' : undefined} style={{ '--g': gradeColor(p.slots[t].val) }} title={`${kit.attrLabel(t)}: ${p.slots[t].name}${p.slots[t].drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b>{valToGrade(p.slots[t].val)}</b></i>)}
+                  {m.types.map(t => { const w = p.slots[t]; return <i key={t} className={`${w.drawn ? 'is-drawn' : ''}${w.chem ? ' is-chem' : ''}`} style={{ '--g': gradeColor(w.val) }} title={`${chemTitle(kit.attrLabel(t), w)}${w.drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b>{valToGrade(w.val)}</b>{w.chem && <ChemMark size={12} />}</i> })}
                 </span>
               </span>
               <span className="au-final-ovr">{p.forfeit ? <b className="is-left">LEFT</b> : <><b>{ovr1(p.ovr)}</b><small>OVR · ${p.left}</small></>}</span>
             </div>
           ))}
         </div>
+        {au.ranked.some(p => Object.values(p.slots).some(w => w.chem)) && <span className="au-fine au-fine--chem"><ChemMark /> Team chemistry: teammates in one build play a grade better.</span>}
         {closer && <span className="au-fine"><Name p={closer} me={mine} streak={au.streaks?.[closer.vid]} /> filled his build first. The last open slots went to the draw.</span>}
         <div className="cp-actions au-actions">
           <button className="ag-btn" onClick={() => { sfx('tap'); onPlayAgain() }}>PLAY AGAIN</button>
@@ -248,6 +349,9 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   const myOpen = openSlots(L, mine, m.types).length
   const here = new Set(au.present.map(p => p.vid))
   const high = st.stage === 'draw' ? null : st.high
+  // the slots this card is for (a DOUBLE: two), and my build with team chemistry's lift on it
+  const upSlots = onBlock ? lotSlots(lot) : []
+  const myWon = withChem(L.won[mine])
 
   // the paddles: every bidder in the room, his money and how much of his build is in
   // the paddles: every bidder, his money, and his build as it stands (a grade a slot, the slot on the block ringed),
@@ -261,18 +365,21 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           const tag = out ? 'LEFT' : full ? 'DONE' : onBlock && st.passed.includes(p.vid) ? 'PASS' : null
           const other = p.vid !== mine
           const Tag = other ? 'button' : 'div'
+          const wonC = withChem(L.won[p.vid])
+          const popped = flash?.vid === p.vid && st.stage === 'lot'
           return (
             <Tag key={p.vid} role="listitem" {...(other ? { type: 'button', 'aria-expanded': openVid === p.vid, onClick: () => { setOpenVid(v => (v === p.vid ? null : p.vid)); sfx('tap') } } : {})}
-              className={`au-paddle${p.vid === mine ? ' is-me' : ''}${high?.vid === p.vid && st.stage !== 'sold' ? ' is-high' : ''}${out || (!here.has(p.vid) && p.vid !== mine) ? ' is-away' : ''}${openVid === p.vid ? ' is-open' : ''}`}>
+              className={`au-paddle${p.vid === mine ? ' is-me' : ''}${high?.vid === p.vid && st.stage !== 'sold' ? ' is-high' : ''}${popped ? ' is-bid' : ''}${out || (!here.has(p.vid) && p.vid !== mine) ? ' is-away' : ''}${openVid === p.vid ? ' is-open' : ''}`}>
               <span className="au-paddle-top">
                 <Pic p={p} me={mine} size={22} />
                 <span className="au-paddle-name"><Name p={p} me={mine} /></span>
+                {popped && <span className="au-paddle-bid" key={flash.k}>BID ${flash.amount}</span>}
                 <b className="au-paddle-cash">${L.wallets[p.vid]}</b>
               </span>
               <span className="au-grades" aria-label="Build">
                 {m.types.map(t => {
-                  const w = L.won[p.vid]?.[t]
-                  return <i key={t} className={`${w ? 'is-in' : ''}${onBlock && lot.trait === t ? ' is-up' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={kit.attrLabel(t)}>{w ? valToGrade(w.val) : '·'}</i>
+                  const w = wonC[t]
+                  return <i key={t} className={`${w ? 'is-in' : ''}${onBlock && upSlots.includes(t) ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : kit.attrLabel(t)}>{w ? valToGrade(w.val) : '·'}</i>
                 })}
                 {tag && <em>{tag}</em>}
               </span>
@@ -283,10 +390,10 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
       {openVid && nameOf(openVid) && (
         <div className="au-peek" aria-label="His build">
           {m.types.map(t => {
-            const w = L.won[openVid]?.[t]
+            const w = withChem(L.won[openVid])[t]
             return (
-              <span key={t} className={`au-peek-cell${w ? ' is-in' : ''}${onBlock && lot.trait === t ? ' is-up' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined}>
-                <small>{kit.attrLabel(t)}</small><b>{w ? valToGrade(w.val) : '—'}</b><i>{w ? lastName(w.name) : 'OPEN'}</i>
+              <span key={t} className={`au-peek-cell${w ? ' is-in' : ''}${onBlock && upSlots.includes(t) ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : undefined}>
+                <small>{kit.attrLabel(t)}</small><b>{w ? valToGrade(w.val) : '—'}{w?.chem && <ChemMark size={12} />}</b><i>{w ? lastName(w.name) : 'OPEN'}</i>
               </span>
             )
           })}
@@ -304,14 +411,14 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
       </div>
       <div className="au-strip">
         {m.types.map(t => {
-          const w = L.won[mine]?.[t]
-          const up = !w && onBlock && lot.trait === t
+          const w = myWon[t]
+          const up = onBlock && upSlots.includes(t) && (!w || (!!lot.pair && lotOpen(L, mine, lot).length === 1))
           return (
-            <div key={t} className={`au-cell${w ? ' is-in' : ''}${w?.drawn ? ' is-drawn' : ''}${up ? ' is-up' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? `${kit.attrLabel(t)}: ${w.name}` : kit.attrLabel(t)}>
+            <div key={t} className={`au-cell${w ? ' is-in' : ''}${w?.drawn ? ' is-drawn' : ''}${up ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : kit.attrLabel(t)}>
               <span className="au-cell-t">{shortLabel(kit.attrLabel(t))}</span>
-              <b className="au-cell-g">{w ? valToGrade(w.val) : '—'}</b>
-              <span className="au-cell-n">{w ? lastName(w.name) : up ? 'UP NOW' : 'OPEN'}</span>
-              <span className="au-cell-p">{w ? (w.drawn ? 'DRAW' : `$${w.price}`) : ''}</span>
+              <b className="au-cell-g">{w ? valToGrade(w.val) : '—'}{w?.chem && <ChemMark size={14} />}</b>
+              <span className="au-cell-n">{w && up ? 'IF BETTER' : w ? lastName(w.name) : up ? 'UP NOW' : 'OPEN'}</span>
+              <span className="au-cell-p">{w ? (w.drawn ? 'DRAW' : w.dbl && !w.price ? 'DBL' : `$${w.price}`) : ''}</span>
             </div>
           )
         })}
@@ -336,7 +443,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
         <span className="au-dcard-face">
           <small>{shortLabel(kit.attrLabel(t))}</small>
           <span className="au-dcard-pic">{src ? <img src={src} alt="" draggable={false} /> : <img className="is-logo" src={kit.crest ? kit.crest(c.name, c.team) : kit.logo(c.team)} alt="" draggable={false} />}</span>
-          <b>{valToGrade(c.val)}</b>
+          <b>{valToGrade(c.val)}{c.chem && <ChemMark size={12} />}</b>
           <i>{lastName(c.name)}</i>
           {extra}
         </span>
@@ -364,8 +471,9 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                   <span className="au-draw-who"><Pic p={p} me={mine} size={24} /><Name p={p} me={mine} /><small>{n ? `${n} FROM THE DRAW` : 'BUILD FULL'} · ${L.wallets[p.vid]} LEFT</small></span>
                   <span className="au-draw-cards">
                     {m.types.map(t => {
-                      const c = got[t]
-                      const w = L.won[p.vid]?.[t]
+                      const wc = withChem(L.won[p.vid])
+                      const c = got[t] && wc[t]?.name === got[t].name ? wc[t] : got[t]
+                      const w = wc[t]
                       if (c) {
                         const at = 700 + (k++) * DRAW_STEP_MS
                         return (
@@ -398,8 +506,8 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   const call = bidding ? callOf(left) : null
   const total = (st.last ? (m.reset ?? RESET_SECS) : m.bidSecs) * 1000
   const highP = high && nameOf(high.vid)
-  const myMax = maxBid(L, mine, m.types)
-  const mayBid = lot && canBidOn(L, mine, m.types, lot.trait)
+  const myMax = lot ? maxBidLot(L, mine, m.types, lot) : 0
+  const mayBid = lot && canBidLot(L, mine, m.types, lot)
   const passed = st.passed.includes(mine)
   const nextBid = minNext(high)
   // a bigger step when you want it: three over the high bid, if you can afford it
@@ -416,7 +524,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   const note = (txt, cls = '') => <div className={`au-act au-act--note${cls}`}><span>{txt}</span></div>
   if (!lot || st.stage === 'wait') act = note(`Everyone has $${BUDGET} · ${m.types.length} slots to fill`)
   else if (sold) act = note(myDone ? 'Build done' : st.sold ? 'Next card coming up' : 'Back in the deck · next card coming up')
-  else if (!mayBid) act = note(L.won[mine]?.[lot.trait] ? `${kit.attrLabel(lot.trait)} filled · watching this one` : 'Out of money for this one')
+  else if (!mayBid) act = note(lotOpen(L, mine, lot).length ? 'Out of money for this one' : lot.pair ? 'Both slots filled · watching this one' : `${kit.attrLabel(lot.trait)} filled · watching this one`)
   else if (spinning) act = note(lot.known ? 'Back up, grade showing · bidding opens' : 'Bidding opens when the card turns')
   else if (high?.vid === mine) act = note(`Holding at $${high.amount}`, ' is-lead')
   else if (passed) act = note('Out on this one')
@@ -443,21 +551,24 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           {lot ? (
             <div className={`au-lot${spinning && !lot.known ? ' is-pulling' : ''}`} key={lot.n} style={{ '--deck': `${DECK_MS}ms` }}>
               <div className="au-lot-card">
-                <span className="au-lot-n">CARD {st.n || 1}</span>
+                <span className={`au-lot-n${lot.pair ? ' is-double' : ''}`}>CARD {st.n || 1}{lot.pair ? ' · DOUBLE' : ''}</span>
                 {spinning && !lot.known
                   ? <Deck kit={kit} lot={lot} seed={m.seed} />
-                  : <div className="au-card au-card--lot"><div className="au-card-face"><LotCard kit={kit} lot={lot} /></div></div>}
+                  : <div className="au-card au-card--lot"><div className="au-card-face"><LotCard kit={kit} lot={lot} shown={shown} /></div></div>}
                 {sold && <span className={`au-stamp${st.sold ? '' : ' is-pass'}`} key={`s${st.n}`}>{st.sold ? 'SOLD' : 'NO BIDS'}</span>}
               </div>
               <div className="au-lot-info">
-                <b className="au-lot-trait">{kit.attrLabel(lot.trait)}</b>
-                {kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(' · ')}</span>}
+                {lot.pair && <span className="au-lot-dbl">DOUBLE · TWO SLOTS, ONE PRICE</span>}
+                <b className={`au-lot-trait${lot.pair ? ' is-double' : ''}`}>{lot.pair ? <>{kit.attrLabel(lot.trait)}<i> + </i>{kit.attrLabel(lot.pair.trait)}</> : kit.attrLabel(lot.trait)}</b>
+                {lot.pair
+                  ? !sold && <span className="au-lot-covers">{dblLine(L, mine, lot, kit)}</span>
+                  : kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(' · ')}</span>}
                 <div className="au-lot-foot">
                   <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt={lot.team} /></span>
                   <div className={`au-grade${shown ? ' is-open' : ''}${lot.known ? ' is-known' : ''}`} aria-label={shown ? `Grade ${valToGrade(lot.val)}` : 'Grade hidden'}>
                     <div className="au-grade-in">
                       <span className="au-grade-back"><small>GRADE</small>?</span>
-                      {shown && <span className="au-grade-face" style={{ '--g': gradeColor(lot.val) }}><small>GRADE</small>{valToGrade(lot.val)}</span>}
+                      {shown && <span className={`au-grade-face${lot.pair ? ' is-pair' : ''}`} style={{ '--g': gradeColor(lot.val) }}><small>{lot.pair ? 'GRADES' : 'GRADE'}</small>{valToGrade(lot.val)}{lot.pair?.val != null && <em>{valToGrade(lot.pair.val)}</em>}</span>}
                     </div>
                   </div>
                 </div>
@@ -470,10 +581,10 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
             <div className="au-board">
               <div className="au-board-bid">
                 <span className="au-lbl">{sold ? (st.sold ? 'SOLD FOR' : 'NO BIDS') : high ? 'HIGH BID' : 'OPENING BID'}</span>
-                <b className={`au-amt${sold && !st.sold ? ' is-none' : ''}`}>{sold && !st.sold ? '—' : <>${sold ? <RollingNumber value={st.sold.amount} /> : high ? <RollingNumber value={high.amount} /> : 1}</>}</b>
+                <b className={`au-amt${sold && !st.sold ? ' is-none' : ''}`}>{sold && !st.sold ? '—' : <>${sold ? <RollingNumber value={st.sold.amount} /> : high ? <RollingNumber value={high.amount} /> : 1}</>}{!sold && flash && flash.up > 0 && <span className="au-amt-up" key={flash.k}>+{flash.up}</span>}</b>
                 <span className="au-holder">{sold
                   ? (st.sold ? (soldTo ? <><Pic p={soldTo} me={mine} size={20} /><Name p={soldTo} me={mine} /></> : '—') : 'Back in the deck')
-                  : highP ? <><Pic p={highP} me={mine} size={20} /><Name p={highP} me={mine} /></> : 'No bids yet'}</span>
+                  : highP ? <span className="au-holder-in is-flash" key={flash?.k ?? 'h'}><Pic p={highP} me={mine} size={20} /><Name p={highP} me={mine} /></span> : 'No bids yet'}</span>
               </div>
               <div className="au-board-clock" key={sold ? `g${st.n}` : call ?? 'clock'}>
                 {sold

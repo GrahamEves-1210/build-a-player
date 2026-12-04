@@ -9079,3 +9079,89 @@ html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-to
 html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #60E2AA; }
 /* Depth Chart: the SORT BY pill in its stat's colour (owner 12-04: passing blue, rushing green, receiving orange), dark type on it */
 html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: var(--dc-stat, var(--dc-a)) !important; color: #0a0d12 !important; }
+
+/* ── TRAIT AUCTION: card rarity, doubles, team chemistry, live bids, the final reveal (owner 12-04) ── */
+/* the lot card's rarity frame, once its grade is turned over: A / A+ gold, S a white-and-gold double rule */
+.au-screen .sc-card.au-lc.is-elite { border: 3px solid #f2c443; }
+.au-screen .sc-card.au-lc.is-s { border: 3px solid #f4f6fb; box-shadow: inset 0 0 0 3px #f2c443, 0 8px 18px rgba(0,0,0,.5); }
+.au-screen .sc-card.au-lc.is-elite .sc-card-name-wrap { border-top-color: #f2c443; }
+.au-screen .sc-card.au-lc.is-s .sc-card-name-wrap { border-top-color: #f4f6fb; }
+.au-lc-tier { position: absolute; z-index: 6; top: 6px; right: 6px; padding: 3px 6px 2px; border-radius: 3px; background: #f2c443; color: #0b0f1a; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1; }
+.au-lc.is-double .au-lc-tier { top: 12px; }
+.au-lc.is-s .au-lc-tier { background: #f4f6fb; box-shadow: inset 0 0 0 1.5px #f2c443; }
+.au-lc-dbl { position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: 6px; background: var(--au-amber); }
+.au-lot-n.is-double { background: var(--au-amber); color: var(--au-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .au-screen .sc-card.au-lc:is(.is-elite, .is-s) { animation: au-rare .45s .1s cubic-bezier(.2,.9,.3,1.3) both; }
+  html:not(.bap-reduce-motion) .au-lc-tier { animation: au-call .3s .25s cubic-bezier(.2,.9,.25,1.4) both; }
+}
+@keyframes au-rare { 40% { transform: scale(1.06); } }
+
+/* a DOUBLE on the block: its tag, both slot names, both grades */
+.au-lot-dbl { display: inline-block; padding: 3px 7px 2px; border-radius: 3px; background: var(--au-amber); color: var(--au-ink); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; line-height: 1; }
+.au-lot-trait.is-double { font-size: 28px; }
+.au-lot-trait.is-double i { font-style: normal; color: var(--au-amber); }
+.au-grade-face.is-pair { font-size: 26px; grid-auto-flow: row; }
+.au-grade-face.is-pair em { font-style: normal; font-size: 20px; line-height: 1; color: rgba(255,255,255,.85); }
+@media (min-width: 1024px) { .au-lot-trait.is-double { font-size: 36px; } .au-grade-face.is-pair { font-size: 32px; } }
+
+/* team chemistry: the two-link mark beside a lifted grade, in the brand green */
+.au-chem { display: inline-block; flex: none; vertical-align: middle; margin-left: 2px; color: #62E29F; }
+.au-cell-g .au-chem { margin: -4px 0 0 1px; vertical-align: top; }
+.au-grades i.is-chem { box-shadow: inset 0 -2px 0 #62E29F; }
+.au-peek-cell b .au-chem { margin-top: -3px; }
+.au-final-traits i.is-chem { box-shadow: inset 0 -2px 0 #62E29F; }
+.au-dcard-face b .au-chem { margin: -2px 0 0 1px; }
+.au-fine--chem { display: flex; align-items: center; gap: 6px; }
+
+/* a bid, live: the bidder's paddle pops with the amount, his name flashes on the board, the raise rises off the price */
+.au-paddle-bid { flex: none; padding: 2px 5px 1px; border-radius: 3px; background: var(--au-amber); color: var(--au-ink); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; line-height: 1; opacity: 0; }
+.au-amt { position: relative; justify-self: start; }
+.au-amt-up { position: absolute; left: 100%; top: 0; margin-left: 6px; font-family: var(--ag-display); font-size: 22px; line-height: 1; color: var(--au-amber); opacity: 0; }
+.au-holder-in { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .au-paddle.is-bid { animation: au-raise .3s cubic-bezier(.2,.9,.3,1.3); }
+  html:not(.bap-reduce-motion) .au-paddle-bid { animation: au-bidchip 1.3s ease-out both; }
+  html:not(.bap-reduce-motion) .au-amt-up { animation: au-up .9s ease-out both; }
+  html:not(.bap-reduce-motion) .au-holder-in.is-flash { animation: au-flash .7s ease-out both; }
+}
+html.bap-reduce-motion .au-paddle-bid { opacity: 1; }
+@keyframes au-bidchip { 0% { opacity: 0; transform: scale(1.5); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes au-up { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes au-flash { 0% { color: var(--au-amber-hi); transform: translateX(-6px); } 100% { transform: none; } }
+
+/* the final reveal: one build a second, last place first, the winner last */
+.au-fr { min-height: 60vh; display: grid; align-items: start; cursor: pointer; }
+.au-fr-in { display: grid; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 0 calc(var(--web-rail, 0px) + 12px); }
+.au-fr-rows { display: grid; border-top: 1px solid var(--au-line); }
+.au-fr-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--au-line); }
+.au-fr-row.is-first { box-shadow: inset 3px 0 0 var(--au-amber); padding-left: 10px; }
+.au-fr-place { font-family: var(--ag-display); font-size: 24px; line-height: 1; color: var(--au-muted); text-transform: uppercase; }
+.au-fr-row.is-first .au-fr-place { color: var(--au-amber-hi); }
+.au-fr-who { display: grid; gap: 7px; min-width: 0; }
+.au-fr-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--ag-font); font-size: 19px; letter-spacing: 1.2px; line-height: 1; color: var(--au-white); white-space: nowrap; overflow: hidden; }
+.au-fr-name .ntag { font: inherit; }
+.au-fr-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.au-fr-slots i { display: grid; justify-items: center; gap: 2px; padding: 4px 2px 3px; border-radius: 4px; font-style: normal; background: rgba(0,0,0,.3); box-shadow: inset 0 -2px 0 var(--g); min-width: 0; }
+.au-fr-slots i.is-chem { box-shadow: inset 0 -2px 0 var(--g), inset 0 0 0 1.5px #62E29F; }
+.au-fr-slots small { max-width: 100%; font-family: var(--ag-font); font-size: 13px; letter-spacing: .4px; line-height: 1; color: var(--au-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.au-fr-slots b { font-family: var(--ag-display); font-weight: 400; font-size: 20px; line-height: 1; color: var(--g); }
+.au-fr-slots i .au-chem { position: absolute; }
+.au-fr-slots i { position: relative; }
+.au-fr-slots i .au-chem { top: 2px; right: 2px; margin: 0; }
+.au-fr-ovr { display: grid; justify-items: end; gap: 2px; }
+.au-fr-ovr b { font-family: var(--ag-display); font-weight: 400; font-size: 40px; line-height: .9; color: var(--au-white); }
+.au-fr-row.is-first .au-fr-ovr b { color: var(--au-amber-hi); }
+.au-fr-ovr b.is-left { font-size: 20px; color: var(--au-muted); }
+.au-fr-ovr small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--au-muted); }
+.au-fr-win { font-family: var(--ag-display); font-size: 30px; line-height: 1; color: var(--au-amber-hi); text-transform: uppercase; }
+.au-fr-win .ntag { font: inherit; }
+.au-fr-skip { justify-self: start; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--au-line-hi); border-radius: 10px; background: var(--au-panel); color: var(--au-white); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.8px; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .au-fr-row { animation: au-fr-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
+  html:not(.bap-reduce-motion) .au-fr-slots i { animation: au-cell-in .3s calc(120ms + var(--k) * 70ms) cubic-bezier(.2,.9,.3,1.3) both; }
+  html:not(.bap-reduce-motion) .au-fr-row.is-first { animation: au-fr-in .35s cubic-bezier(.2,.9,.3,1.2) both, au-thud .26s .35s ease-out; }
+  html:not(.bap-reduce-motion) .au-fr-win { animation: au-call .35s cubic-bezier(.2,.9,.25,1.4) both; }
+}
+@keyframes au-fr-in { from { opacity: 0; transform: translateY(-10px) scale(1.03); } }
+@media (min-width: 1024px) { .au-fr-name { font-size: 22px; } .au-fr-slots b { font-size: 24px; } .au-fr-ovr b { font-size: 48px; } }

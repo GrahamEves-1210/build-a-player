@@ -204,6 +204,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
               {positions.length > 1 && <li><b>2</b>5 slots · ${BUDGET} to fill them</li>}
               <li><b>{positions.length > 1 ? 3 : 2}</b>Highest bid wins the card</li>
               <li><b>{positions.length > 1 ? 4 : 3}</b>Fill first, the rest get random cards</li>
+              <li><b>{positions.length > 1 ? 5 : 4}</b>Teammates in one build play a grade better</li>
             </ol>
             </>}
           </div>

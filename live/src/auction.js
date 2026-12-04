@@ -13,8 +13,9 @@
 
 import {
   AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BID_SECS, RESET_SECS, SOLD_MS, DRAW_MS, DRAW_STEP_MS, GRACE_MS,
-  AUCTION_POS, AUCTION_ANY, auctionPosFor, auctionCoreKit, freshLedger, canTop, minNext, maxBid, auctionOver, pickLot, takeLot, returnLot,
+  AUCTION_POS, AUCTION_ANY, auctionPosFor, auctionCoreKit, freshLedger, minNext, auctionOver, pickLot, takeLot, returnLot,
   finishedEarly, markCloser, stillBuilding, drawFor, applyDraw, rankAuction, lotEnd, spinOf,
+  canTopLot, maxBidLot, sellLot,
 } from '../../src/lib/auctionCore.js'
 import '../../src/lib/soccerAuction.js'
 import '../../src/lib/collegeAuction.js'   // college football and basketball's kits ('cfb', 'cbb')   // soccer's kit (the striker): added to the rules above
@@ -79,7 +80,10 @@ export class AuctionRoom {
     // a new card's grade stays with the server while it's being bid on (the phones show it
     // face down, so a look at the page or the connection can't give it away). Sold or not,
     // it turns over at the gavel; a card back from the deck was already turned over
-    const lot = s.lot && s.stage === 'lot' && !s.lot.known ? { ...s.lot, val: undefined, vals: undefined, extra: undefined } : s.lot
+    // (a double's second half is face down too)
+    const lot = s.lot && s.stage === 'lot' && !s.lot.known
+      ? { ...s.lot, val: undefined, vals: undefined, extra: undefined, ...(s.lot.pair ? { pair: { trait: s.lot.pair.trait } } : {}) }
+      : s.lot
     return {
       t: 'state', m: this.m, here: this.here(), ranked: this.ranked, ...(this.streaks ? { streaks: this.streaks } : {}),
       st: { n: s.n, stage: s.stage, lot, high: s.high, passed: s.passed, sold: s.sold, draw: s.draw, L: s.L, el: now - s.t0, sinceLast: s.last ? now - s.last : null, sinceSold: s.soldAt ? now - s.soldAt : null },
@@ -110,7 +114,7 @@ export class AuctionRoom {
   could() {
     const { m, st } = this
     const here = new Set(this.here())
-    return m.players.filter(p => here.has(p.vid) && canTop(st.L, p.vid, m.types, st.lot.trait, st.high) && !st.passed.includes(p.vid))
+    return m.players.filter(p => here.has(p.vid) && canTopLot(st.L, p.vid, m.types, st.lot, st.high) && !st.passed.includes(p.vid))
   }
   // nobody left who can bid: the clock doesn't run down for nothing, it's called now
   maybeSettle() {
@@ -125,14 +129,14 @@ export class AuctionRoom {
     if (Date.now() < lotEnd(st, m) - 50 && this.could().length > 0) { this.arm(); return }
     let L = { ...st.L, wallets: { ...st.L.wallets }, won: { ...st.L.won }, log: [...st.L.log] }
     let sold = null
+    // (the sale is the rules' own, lib/auctionCore sellLot: a double fills both halves or replaces a lower card)
     if (st.high) {
       const { vid, amount } = st.high
-      L.wallets[vid] -= amount
-      L.won[vid] = { ...L.won[vid], [st.lot.trait]: { val: st.lot.val, vals: st.lot.vals, extra: st.lot.extra, name: st.lot.name, team: st.lot.team, price: amount } }
+      L = sellLot(L, st.lot, vid, amount)
       sold = { vid, amount }
     } else L = returnLot(L, st.lot, m)
     if (sold) L = markCloser(L, m, sold.vid)
-    L.log = [{ n: st.n, trait: st.lot.trait, name: st.lot.name, val: st.lot.val, vid: sold?.vid ?? null, amount: sold?.amount ?? 0 }, ...L.log].slice(0, 30)
+    L.log = [{ n: st.n, trait: st.lot.trait, ...(st.lot.pair ? { pair: st.lot.pair.trait } : {}), name: st.lot.name, val: st.lot.val, vid: sold?.vid ?? null, amount: sold?.amount ?? 0 }, ...L.log].slice(0, 30)
     Object.assign(st, { stage: 'sold', sold, soldAt: Date.now(), high: null, L })
     this.broadcast()
     // he's filled his build: the rest of the room's open slots go to the draw
@@ -174,8 +178,8 @@ export class AuctionRoom {
     const now = Date.now()
     if (st.stage !== 'lot' || n !== st.n || !Number.isInteger(amount)) return
     if (now < st.t0 + spinOf(st.lot) - 300 || now > lotEnd(st, m) + GRACE_MS) return
-    if (!canTop(st.L, vid, m.types, st.lot.trait, st.high)) return
-    if (amount < minNext(st.high) || amount > maxBid(st.L, vid, m.types)) return
+    if (!canTopLot(st.L, vid, m.types, st.lot, st.high)) return
+    if (amount < minNext(st.high) || amount > maxBidLot(st.L, vid, m.types, st.lot)) return
     st.high = { vid, amount }; st.last = now
     st.passed = st.passed.filter(v => v !== vid)
     this.broadcast()

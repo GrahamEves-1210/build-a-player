@@ -185,7 +185,10 @@ export function pickLot(m, L, kit, n) {
   const one = fresh(r()), two = fresh(r())
   if (!one) return null
   const a = kit.lotOf(one, trait), b = two ? kit.lotOf(two, trait) : a
-  return { n, ...(r() < BETTER_ODDS && b.val > a.val ? b : a) }
+  const pickB = r() < BETTER_ODDS && b.val > a.val
+  // now and then a DOUBLE: the same player's two best slots, sold together (doubleLot, below; its own seeded
+  // number, so the singles come up exactly as they always did)
+  return doubleLot(m, L, kit, n, pickB ? two : one) ?? { n, ...(pickB ? b : a) }
 }
 // a lot up: it's been seen, and never comes up again in this auction (owner 11-26: no repeats)
 export const seenKey = name => name   // a player, whatever the slot: like Salary Cap's board, nobody comes up twice
@@ -234,7 +237,9 @@ export function rankAuction(m, L, kit) {
   if (!m || !L) return []
   return m.players
     .map(p => {
-      const won = L.won[p.vid] ?? {}
+      // (team chemistry: two or more teammates in a build lift each of their slots a grade, withChem below; the
+      // slots carry the lifted grade, its base and chem: true, and the OVR is the lifted build's)
+      const won = withChem(L.won[p.vid] ?? {})
       const slots = Object.fromEntries(m.types.map(k => [k, won[k] ?? { val: FILLER_VAL, name: 'Free agent', price: 0 }]))
       const quit = L.out.includes(p.vid)
       return { ...p, slots, ovr: quit ? -1 : kit.calcOvr(kit.buildOf(won)), left: L.wallets[p.vid] ?? 0, forfeit: quit, closer: L.closer === p.vid }
@@ -276,12 +281,102 @@ export function ledgerOk(prev, next, m, kit) {
       if (!realLot(w, t)) return false
       // a drawn card: free, and exactly the seeded draw for this seat and slot
       if (w.drawn && !had[t]) { dealt ??= drawFor(m, prev, kit); if (Number(w.price) !== 0 || dealt[vid]?.[t]?.name !== w.name) return false }
-      spent += Number(w.price) || 0
+      spent += (Number(w.price) || 0) + (Number(w.sunk) || 0)
     }
-    for (const [t, w] of Object.entries(had)) if (!won[t] || won[t].name !== w.name) return false
+    // a trait once won stays won, except the one a DOUBLE replaced (replacedOk)
+    for (const [t, w] of Object.entries(had)) if (!won[t] || (won[t].name !== w.name && !replacedOk(had, won, t))) return false
     if (BUDGET - wNew !== spent) return false
   }
   if ((prev.out ?? []).some(v => !(next.out ?? []).includes(v))) return false
   return true
 }
 
+
+// ── Team chemistry (owner 12-04) ──────────────────────────────────────────────
+// Two or more teammates in one build (different players, same team) and each of their slots plays a grade better:
+// +1 step on the grade scale (valToGrade: A to A+, A+ to S), never past S. The ledger keeps the real numbers; the
+// lift is worked out from them here, the one place, so the phones' builds and the server's ranking (rankAuction,
+// which the worker books) always agree. (One player's two slots, a DOUBLE, are one man, not teammates: a double
+// alone isn't chemistry, a double and a teammate are.)
+export const GRADE_TOP = 11        // S
+export const CHEM_STEP = 1         // one grade
+const lift = v => (v == null ? v : Math.min(GRADE_TOP, Number(v) + CHEM_STEP))
+// slot → team, for every slot that has chemistry
+export function chemOf(won) {
+  const teams = {}
+  for (const [t, w] of Object.entries(won ?? {})) {
+    if (!w?.team || !w?.name) continue
+    const g = (teams[w.team] ??= { slots: [], names: new Set() })
+    g.slots.push(t); g.names.add(w.name)
+  }
+  const out = {}
+  for (const [team, g] of Object.entries(teams)) if (g.names.size >= 2) for (const t of g.slots) out[t] = team
+  return out
+}
+// the won slots with chemistry's lift on them (val and each trait's number up a grade; base: the grade before it)
+export function withChem(won) {
+  const chem = chemOf(won)
+  if (!Object.keys(chem).length) return won ?? {}
+  const out = { ...won }
+  for (const t of Object.keys(chem)) {
+    const w = won[t]
+    out[t] = { ...w, base: w.val, val: lift(w.val), vals: w.vals ? Object.fromEntries(Object.entries(w.vals).map(([k, v]) => [k, lift(v)])) : w.vals, chem: chem[t] }
+  }
+  return out
+}
+
+// ── Double lots (owner 12-04) ─────────────────────────────────────────────────
+// About one lot in ten is a DOUBLE: one real player's two best slots in this auction (his two highest grades),
+// sold together for one price. The winner gets both: a slot that's open is filled, and if only one of the two is
+// open, the other replaces the card already in that slot when the double's grade there is higher (and leaves it
+// when it isn't). Neither open: he can't bid on it. Seeded on its own number, so every phone and the server deal the
+// same deck. lot.pair is the second half ({ trait, val, vals, extra }); lot.trait / lot.val are the first (the better).
+export const DOUBLE_ODDS = 0.1
+export const lotSlots = lot => (!lot ? [] : lot.pair ? [lot.trait, lot.pair.trait] : [lot.trait])
+// his two best slots, best first (a tie by slot order)
+export function topTwo(kit, pl) {
+  return kit.types.map((t, i) => ({ ...kit.lotOf(pl, t), i })).sort((a, b) => b.val - a.val || a.i - b.i).slice(0, 2).map(({ i, ...c }) => c)
+}
+export function doubleLot(m, L, kit, n, pl) {
+  if (!pl || kit.types.length < 2 || seeded(`${m.seed}:dbl:${n}`)() >= DOUBLE_ODDS) return null
+  const [a, b] = topTwo(kit, pl)
+  const lot = { n, ...a, pair: { trait: b.trait, val: b.val, vals: b.vals, extra: b.extra } }
+  // somebody still in has one of the two open, or it isn't dealt as a double
+  const live = m.players.filter(p => !L.out.includes(p.vid))
+  return live.some(p => lotOpen(L, p.vid, lot).length > 0) ? lot : null
+}
+// the lot's slots this bidder still has open
+export const lotOpen = (L, vid, lot) => lotSlots(lot).filter(t => !L.won[vid]?.[t])
+// a lot's max bid: what he has, less $1 for each open slot this lot won't fill (a double fills two)
+export function maxBidLot(L, vid, types, lot) {
+  const fill = lotOpen(L, vid, lot).length
+  return fill ? Math.max(0, (L.wallets[vid] ?? 0) - (openSlots(L, vid, types).length - fill)) : 0
+}
+export const canBidLot = (L, vid, types, lot) => !L.out.includes(vid) && maxBidLot(L, vid, types, lot) >= 1
+export const canTopLot = (L, vid, types, lot, high) => canBidLot(L, vid, types, lot) && high?.vid !== vid && maxBidLot(L, vid, types, lot) >= minNext(high)
+// The sale, into the ledger (the server's close and the rules check share it). A double's price sits on its first
+// open slot (the other half shows DBL); a replaced card's price is kept as sunk, so the wallet still adds up
+export function sellLot(L, lot, vid, amount) {
+  const had = L.won[vid] ?? {}
+  const mine = { ...had }
+  const card = (h, price, more) => ({ val: h.val, vals: h.vals, extra: h.extra, name: lot.name, team: lot.team, price, ...more })
+  if (!lot.pair) mine[lot.trait] = card(lot, amount)
+  else {
+    const halves = [lot, lot.pair]
+    const open = halves.filter(h => !had[h.trait])
+    open.forEach((h, i) => { mine[h.trait] = card(h, i ? 0 : amount, { dbl: true }) })
+    if (open.length === 1) {
+      const other = halves.find(h => h !== open[0]), old = had[other.trait]
+      if (Number(other.val) > Number(old.val)) mine[other.trait] = card(other, 0, { dbl: true, sunk: (Number(old.price) || 0) + (Number(old.sunk) || 0), replaced: old.name })
+    }
+  }
+  return { ...L, wallets: { ...L.wallets, [vid]: (L.wallets[vid] ?? 0) - amount }, won: { ...L.won, [vid]: mine } }
+}
+// the ledger check's one exception to "a trait once won stays won": a double's half replacing a lower card, its
+// other half filling an open slot in the same sale (the same player), and the old card's money carried as sunk
+function replacedOk(had, won, t) {
+  const w = won[t], old = had[t]
+  if (!w?.dbl || !old || !(Number(w.val) > Number(old.val))) return false
+  if ((Number(w.sunk) || 0) !== (Number(old.price) || 0) + (Number(old.sunk) || 0) || Number(w.price) !== 0) return false
+  return Object.entries(won).some(([k, x]) => k !== t && !had[k] && x?.dbl && x.name === w.name)
+}
