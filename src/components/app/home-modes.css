@@ -92,3 +92,5 @@
   .ag-mc--au.has-tn .tn-ev--card .tn-ev-champ { font-size: 20px; }
   .ag-mc--au.has-tn .tn-ev--card .tn-key { min-height: 38px; padding: 0 16px; font-size: 18px; }
 }
+/* phones, after the final: the next one's label stays, so the clock says what it's counting to */
+@media (max-width: 1023px) { .ag-mc--au.has-tn .tn-ev--card.is-final .tn-ev-stat small { display: flex; font-size: 13px; } }

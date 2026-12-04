@@ -73,8 +73,6 @@ export default function TourneyEvent({ where = 'card' }) {
 
   return (
     <section className={`tn-ev tn-ev--${where} is-${v.state}`} aria-label="Daily tournament">
-      {/* the Rotation Cup, the tournament's trophy (owner 12-04; rendered in Blender, ~/Desktop/BAP-Trophy) */}
-      <img className="tn-ev-cup" src="/tourney/cup.webp" alt="" width="694" height="1583" loading="lazy" decoding="async" draggable={false} />
       <header className="tn-ev-head">
         <b>{v.live ? <><i className="tn-dot" aria-hidden="true" />LIVE</> : v.state === 'final' ? 'TOURNAMENT FINAL' : 'DAILY TOURNAMENT'}</b>
         {v.live && <span className="tn-ev-round">{v.round}</span>}
@@ -82,9 +80,19 @@ export default function TourneyEvent({ where = 'card' }) {
       </header>
       <div className="tn-ev-body">
         {v.state === 'final' ? (
-          <div className="tn-ev-stat is-final">
-            {v.champ ? <><small><IconTrophy size={14} /> CHAMPION</small><b className="tn-ev-champ">{v.champ}</b></> : <b className="tn-ev-champ is-off">{v.off}</b>}
-          </div>
+          // (owner 12-04: after the final the card looks ahead: the next one's sport and clock, laid out like the
+          // countdown before a start; today's result is one line under it)
+          v.next ? (
+            <div className="tn-ev-stat">
+              <small>NEXT · {v.next.sport} · TOMORROW</small>
+              <b className="tn-ev-clock">{v.next.in}</b>
+              <span className="tn-ev-at">{v.next.at}</span>
+            </div>
+          ) : (
+            <div className="tn-ev-stat is-final">
+              {v.champ ? <><small><IconTrophy size={14} /> CHAMPION</small><b className="tn-ev-champ">{v.champ}</b></> : <b className="tn-ev-champ is-off">{v.off}</b>}
+            </div>
+          )
         ) : (
           <div className="tn-ev-stat">
             <small>{v.label}</small>
@@ -100,10 +108,9 @@ export default function TourneyEvent({ where = 'card' }) {
           {Array.from({ length: v.rounds }, (_, k) => <li key={k} className={k + 1 < v.roundN ? 'is-done' : k + 1 === v.roundN ? 'is-now' : ''}>{k + 1 === v.rounds ? 'FINAL' : `ROUND ${k + 1}`}</li>)}
         </ol>
       )}
-      {why ? <p className="tn-ev-meta tn-ev-why" role="status">{why}</p> : <p className="tn-ev-meta">{v.meta}</p>}
-      {v.next && (
-        <div className="tn-ev-next"><span>{v.next.sport} TOMORROW · {v.next.at}</span><b>{v.next.in}</b></div>
-      )}
+      {why ? <p className="tn-ev-meta tn-ev-why" role="status">{why}</p>
+        : v.state === 'final' && v.next ? <p className="tn-ev-meta tn-ev-result">{v.champ ? <><IconTrophy size={13} /> Today: <b>{v.champ}</b> won it</> : <>Today: {String(v.off || 'no result').toLowerCase().replace(/^./, c => c.toUpperCase())}</>}</p>
+        : <p className="tn-ev-meta">{v.meta}</p>}
     </section>
   )
 }

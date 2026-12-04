@@ -5451,10 +5451,10 @@ html.is-bucket .ag-tab:not(.ag-tab--on) .ag-tab-icon { color: rgb(255, 237, 213)
 @keyframes au-hammer {
   0%   { transform: rotate(0); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
   20%  { transform: rotate(-12deg); animation-timing-function: cubic-bezier(.75, 0, .9, .5); }
-  40%  { transform: rotate(45deg); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
-  49%  { transform: rotate(37deg); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  57%  { transform: rotate(45deg); }
-  66%  { transform: rotate(43deg); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  40%  { transform: rotate(40deg); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }   /* (40: the head lands ON the block; 45 sank it through, owner 12-04) */
+  49%  { transform: rotate(33deg); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  57%  { transform: rotate(40deg); }
+  66%  { transform: rotate(39deg); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
   100% { transform: rotate(0); }
 }
 @keyframes au-block { 0% { transform: scale(1); } 35% { transform: scale(1.06, .9); } 100% { transform: scale(1); } }

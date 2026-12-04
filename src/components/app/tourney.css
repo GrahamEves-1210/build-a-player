@@ -99,22 +99,10 @@
 /* the auction's own PLAY AGAIN / HOME: the tournament moves him on by itself */
 .tn-host .au-actions { display: none; }
 
-/* the Rotation Cup (owner 12-04): standing at the panel's right edge, over its corner; big on the champion's verdict */
-.tn-ev { position: relative; }
-.tn-ev-cup { position: absolute; right: 10px; bottom: 6px; height: calc(100% - 12px); max-height: 150px; width: auto; pointer-events: none; z-index: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
-.tn-ev > :not(.tn-ev-cup) { position: relative; z-index: 1; }
-.tn-ev .tn-ev-head em { margin-right: 64px; }
-.tn-ev .tn-ev-act { margin-right: 58px; }
+/* after the final (owner 12-04): the next one's clock up top, today's result one line under it */
+.tn-ev .tn-ev-result { display: flex; align-items: center; gap: 6px; }
+.tn-ev .tn-ev-result svg { color: var(--bap-gold, #f7cf55); flex: none; }
+.tn-ev .tn-ev-result b { color: var(--bap-gold, #f7cf55); font-weight: 700; }
 .tn-verdict-cup { display: block; height: 220px; width: auto; margin: 0 auto 6px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
-@media (max-width: 1023px) {
-  .ag-mc--au .tn-ev-cup { max-height: 64px; right: 6px; bottom: 4px; }
-  .ag-mc--au .tn-ev .tn-ev-head em { margin-right: 40px; }
-  .ag-mc--au .tn-ev .tn-ev-act { margin-right: 36px; }
-}
-.tn-ev .tn-ev-meta { margin-right: 64px; }
-.tn-ev :is(.tn-ev-body, .tn-ev-next) { margin-right: 64px; }
-.tn-ev .tn-ev-champ { overflow-wrap: anywhere; }
-@media (max-width: 1023px) { .ag-mc--au .tn-ev :is(.tn-ev-body, .tn-ev-next) { margin-right: 40px; } }
 .tn-ev > *, .tn-ev-body > *, .tn-ev-stat { min-width: 0; }
 .tn-ev .tn-ev-champ { white-space: normal; line-height: 1; }
-.tn-ev .tn-ev-next { flex-wrap: wrap; row-gap: 2px; }
