@@ -1,5 +1,5 @@
 // THE DAILY TRAIT AUCTION TOURNAMENT, the game's side (the rules: lib/tourneyCore.js; the server: live/src/tourney.js).
-// One store for the whole page: the banner (TourneyBanner.jsx, Home and the Trait Auction lobby) and the overlay that
+// One store for the whole page: the panel in the Trait Auction card and lobby (TourneyEvent.jsx) and the overlay that
 // plays an entrant's rooms (TourneyHost.jsx, mounted once by main.jsx) read the same numbers.
 //   - Anyone: the day's numbers from GET /tourney/info, asked for now and then (more often near the start and while
 //     it runs). Nobody's socket is held open just to watch the banner.
@@ -149,7 +149,8 @@ function tickSub(fn) {
 export const useTick = () => useSyncExternalStore(tickSub, () => tickN)
 
 // the next day's tournament (shown once the day's is over)
-export const tnNext = info => tnPlan(addDay(info?.day ?? nyDay(tnServerNow()), 1))
+// (a dev test tournament's day is its test id, not a date: the next one is worked out from today)
+export const tnNext = info => tnPlan(addDay(/^\d{4}-\d\d-\d\d$/.test(info?.day ?? '') ? info.day : nyDay(tnServerNow()), 1))
 export function clock(ms) {
   const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`

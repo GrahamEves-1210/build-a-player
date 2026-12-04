@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { usePresence, fmtCount } from '../../lib/presence'
 import { useLiveCounts, searching } from '../../lib/liveCounts'
 import { XpIco } from './GainIcons'
@@ -14,7 +14,7 @@ import { guardLeave } from '../../lib/liveLock'
 import './ovh-modes.css'
 import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import SubSeg from './ovh-modes/SubSeg'
-import TourneyBanner from './TourneyBanner'   // the daily tournament (lib/tourney.js)
+import TourneyEvent from './TourneyEvent'   // the daily tournament (lib/tourney.js)
 const AppAuction = lazy(() => import('./AppAuction'))
 
 // TRAIT AUCTION, the mode's own screen (Compete's old place, owner 11-26): the lobby
@@ -107,6 +107,19 @@ export default function AppTraitAuction({ au, sport, onHome }) {
     setJoining(true); sfx('tap')
     import('../../lib/collegeAuctionUi').then(() => au.join(collegeKey)).finally(() => setJoining(false))
   }
+  // TEST VS CPU (dev only; there's no owner check in the game to show it to him on the live site): his seat in the
+  // sport's queue, then two CPU seats this page takes (lib/auctionCpu.js), so the three fill a room at once
+  const cpu = useRef({ want: false, stop: null })
+  const testCpu = () => { sfx('tap'); cpu.current.want = true; au.join(sportKey) }
+  useEffect(() => {
+    const c = cpu.current
+    if (c.want && !c.stop && au.phase === 'queue' && au.link === 'live') {
+      c.want = false; c.stop = () => {}
+      import('../../lib/auctionCpu').then(m => { if (c.stop) c.stop = m.cpuSeats(sportKey, 2) })
+    }
+    if (au.phase === 'idle' || au.phase === 'busy') { c.want = false; c.stop?.(); c.stop = null }
+  }, [au.phase, au.link, sportKey])
+  useEffect(() => () => { cpu.current.stop?.(); cpu.current.stop = null }, [])
   // one queue a sport: the room draws the position (lib/auctionCore auctionPosFor); known once the room's open
   const positions = POS_INFO[sportKey]
   // (shown once the first card's up: before that the room is drawing it, AppAuction PosReveal)
@@ -160,7 +173,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
         </header>
         {inQueue ? <QueueBody au={au} sportName={sportName} /> : <div className="au-hub-body">
           <div className="au-hub-main">
-            <TourneyBanner where="lobby" />
+            <TourneyEvent where="lobby" />
             {/* what the auction is: every position the room can draw, with its five slots (nobody picks: one queue a sport) */}
             {FS.fit && <AuctionRecord />}
             {FS.fit && <SubSeg className="au-subseg" on={sec} onPick={setSec} items={[['room', positions.length > 1 ? 'THE ROOM' : 'POSITION'], ['prizes', 'PRIZES'], ['how', 'HOW IT WORKS']]} />}
@@ -188,6 +201,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
                 <button className="ag-btn au-hub-college" onClick={joinCollege} disabled={joining}><span>COLLEGE AUCTION</span><IconArrow size={18} /></button>
               </div>
             )}
+            {import.meta.env.DEV && <button className="ag-btn ag-btn--ghost au-hub-cpu" onClick={testCpu}>TEST VS CPU</button>}
             {!FS.fit && <AuctionRecord />}
           </div>
           <div className="au-hub-side">

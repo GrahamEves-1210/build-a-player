@@ -1,0 +1,78 @@
+/* MORE WAYS TO PLAY (owner 12-04): Franchise on its row, then Career and the Trait Auction (the auction the wider card,
+   the daily tournament inside it), then a row of three (football: College Football, Salary Cap, the 2M Drill;
+   basketball: College Basketball, Blacktop, Salary Cap). Soccer: Career and the auction, Salary Cap under them.
+   Phones: Career and the auction each a whole row; in the row of three the first card takes the row, the other two
+   share the next. (AppHome AuctionCard, moreRow) */
+
+/* ── the Trait Auction's card: not one button any more (JOIN sits in it): a hit area under it all opens the auction ── */
+.ag-mc.ag-mc--au { cursor: default; }
+.ag-mc--au .ag-mc-hit { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.ag-mc--au .ag-mc-hit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ag-mc.ag-mc--au:active { transform: none; }
+.ag-mc.ag-mc--au:has(> .ag-mc-hit:active) { transform: scale(.98); }
+/* the floor: the name and the gavel on its table (the table was the card's own bottom strip; now the floor's) */
+.ag-mc--au::after { display: none; }
+.ag-au-floor { position: absolute; inset: 0; z-index: 3; display: block; pointer-events: none; }
+.ag-au-floor::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 24%; z-index: 0; background: rgba(0,0,0,.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.ag-au-floor .ag-mc-head { pointer-events: none; }
+.ag-mc--au .tn-tag { margin-top: 2px; }
+
+/* with the tournament: the floor on top, the event panel under it (phones); side by side on a computer */
+.ag-mc.ag-mc--au.has-tn { display: flex; flex-direction: column; min-height: 0; }
+.ag-mc--au.has-tn .ag-au-floor { position: relative; inset: auto; flex: none; height: 132px; }
+.ag-mc--au.has-tn .ag-gavel { height: 78%; right: 4%; bottom: 8%; }
+.ag-mc--au.has-tn .tn-ev--card { margin: 0 10px 10px; }
+
+/* ── the grid ── */
+.ag-cards.ag-cards--au { grid-template-columns: minmax(0, 1fr); }
+.ag-cards--au > .ag-mc { grid-column: 1 / -1; }
+.ag-more.ag-more--three { grid-template-columns: 1fr 1fr; }
+.ag-more--three > :first-child { grid-column: 1 / -1; }
+.ag-more.ag-more--two { grid-template-columns: 1fr 1fr; }
+.ag-more.ag-more--one { grid-template-columns: minmax(0, 1fr); }
+/* (phones) the row's first card on a row of its own: College Football / Basketball, its schools across the foot */
+.ag-more--three > .ag-mc--cfb.ag-mc--cfb-sm { min-height: 150px; }
+/* soccer's Salary Cap alone on its row: the board beside the name */
+.ag-more--one > .ag-mc--salary.is-small .ag-mc-shot { top: 14px; left: 46%; right: 14px; }
+
+/* How to play's picture of Home (SiteFeatures): the auction's card with its panel, the floor over it */
+.hp.hp .hp-home .ag-mc.hp-au { display: flex; flex-direction: column; }
+.hp.hp .hp-home .hp-au .ag-au-floor { position: relative; flex: 1 1 auto; height: auto; min-height: 96px; }
+.hp.hp .hp-home .hp-au .tn-ev { margin: 0 14px 14px; padding: 14px 18px; box-shadow: inset 0 0 0 1px rgba(150,175,225,.2); }
+.hp.hp .hp-home .hp-au .tn-ev-head b { font-size: 24px; }
+.hp.hp .hp-home .hp-au .tn-ev-stat small { font-size: 18px; }
+.hp.hp .hp-home .hp-au .tn-key { min-height: 52px; padding: 0 24px; font-size: 26px; display: inline-flex; align-items: center; }
+
+@media (min-width: 1024px) {
+  html.app-look .ag-cards.ag-cards--au { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  html.app-look .ag-cards--au > .ag-mc { grid-column: auto; }
+  /* the auction beside Career: the floor on the left, the tournament on the right, the card's full height */
+  html.app-look .ag-mc.ag-mc--au.has-tn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); min-height: 226px; }
+  html.app-look .ag-mc--au.has-tn .ag-au-floor { height: auto; }
+  html.app-look .ag-mc--au.has-tn .ag-gavel { height: 62%; right: 6%; bottom: 7%; }
+  html.app-look .ag-mc--au.has-tn .tn-ev--card { margin: 10px 10px 10px 0; gap: 8px; padding: 12px 14px 11px; }
+  /* (the panel is narrow here: the clock on its line, the key across the panel under it) */
+  html.app-look .ag-mc--au.has-tn .tn-ev-body { flex-direction: column; align-items: stretch; gap: 9px; }
+  html.app-look .ag-mc--au.has-tn .tn-ev-clock, html.app-look .ag-mc--au.has-tn .tn-ev-count { font-size: 38px; }
+  html.app-look .ag-mc--au.has-tn .tn-ev-act { align-items: stretch; }
+  html.app-look .ag-mc--au.has-tn .tn-key { width: 100%; min-height: 44px; justify-content: center; }
+  html.app-look .ag-mc--au.has-tn .tn-key.is-in { flex-direction: row; align-items: center; justify-content: space-between; }
+  /* the row of three */
+  html.app-look .ag-more.ag-more--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.app-look .ag-more--three > :first-child { grid-column: auto; }
+  html.app-look .ag-more--three > .ag-mc { min-height: 180px; }
+  html.app-look .ag-more--three > .ag-mc .ag-mc-head b { font-size: 30px; }
+  html.app-look .ag-more--three > .ag-mc .ag-mc-head small { font-size: 17px; }
+  html.app-look .ag-more--three .ag-cfb-l2 { display: block; }
+  html.app-look .ag-more--three .ag-cfb-l2 i { display: none; }
+  /* Salary Cap: its board under the name, tipped, as on the big card */
+  html.app-look .ag-more--three > .ag-mc--salary .ag-mc-shot { top: 78px; left: 18px; right: 18px; }
+  /* the 2M Drill: the scoreboard and the strip of field across the card's foot */
+  html.app-look .ag-more--three .ag-drive { left: 12px; right: 12px; bottom: 12px; width: auto; }
+  html.app-look .ag-more--three .ag-drive-svg { height: 62px; }
+  /* Blacktop: the court and its three games */
+  html.app-look .ag-more--three .ag-paint b { font-size: 30px; }
+  /* soccer's Salary Cap alone on the row */
+  html.app-look .ag-more--one > .ag-mc--salary.is-small { min-height: 150px; }
+  html.app-look .ag-more--one > .ag-mc--salary.is-small .ag-mc-shot { top: 16px; left: 50%; right: 40px; }
+}

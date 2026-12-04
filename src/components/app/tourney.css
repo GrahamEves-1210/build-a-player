@@ -1,64 +1,81 @@
-/* THE DAILY TOURNAMENT: the banner (TourneyBanner.jsx) and its screen (TourneyHost.jsx).
-   The banner is a scoreboard strip: a hard left edge in the auction's amber, the clock big in Anton, labels in Bebas,
-   one key on the right. Flat surface, no glow; the gavel sits faint in the corner as the auction's mark. */
+/* THE DAILY TOURNAMENT: its panel inside the Trait Auction's card and the lobby (TourneyEvent.jsx), the rail tag, and
+   its screen (TourneyHost.jsx).
+   The panel is the auction's event board: the card's draft-night navy a step darker, a hard amber rule on top (the
+   auction's gold, the lot's edge), the name of the event and the day's sport on a header line, the clock big in Anton,
+   one key. Live: the rule and the name go to the game's green. Flat, no glow. */
 
-.tn-banner {
+.tn-ev {
   --tn-amber: #f5b83d;
-  position: relative; overflow: hidden; isolation: isolate;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  margin: 12px 0 4px; padding: 12px 14px 12px 16px;
-  border-radius: var(--bap-r-2, 10px);
-  background: #0d1110;
-  box-shadow: inset 0 0 0 1px var(--bap-rule, rgba(255,255,255,.14)), var(--bap-drop, 0 8px 18px rgba(0,0,0,.35));
+  position: relative; overflow: hidden;
+  display: grid; align-content: start; gap: 9px;
+  padding: 13px 14px 12px;
+  border-radius: 8px;
+  background: #080e1c;
+  box-shadow: inset 0 0 0 1px rgba(150,175,225,.2), 0 6px 16px rgba(0,0,0,.35);
   color: #fff; text-align: left;
 }
-.tn-banner::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tn-amber); }
-.tn-banner.is-live::before { background: var(--bap-accent, #62E29F); }
-.tn-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }
-.tn-eyebrow {
-  display: flex; align-items: center; gap: 7px;
-  font-family: var(--bap-label); font-size: 15px; letter-spacing: var(--bap-track-s, .17em); line-height: 1.1; color: var(--tn-amber);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.tn-ev::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tn-amber); }
+.tn-ev.is-live::before { background: var(--bap-accent, #62E29F); }
+.tn-ev-head { display: flex; align-items: center; gap: 10px; min-width: 0; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.tn-ev-head b {
+  display: flex; align-items: center; gap: 7px; flex: none;
+  font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .14em; line-height: 1; color: var(--tn-amber);
 }
-.tn-banner.is-live .tn-eyebrow { color: var(--bap-accent, #62E29F); }
+.tn-ev.is-live .tn-ev-head b { color: var(--bap-accent, #62E29F); }
+.tn-ev-round { font-family: var(--bap-label); font-size: 16px; letter-spacing: .12em; line-height: 1; color: #fff; white-space: nowrap; }
+.tn-ev-head em {
+  margin-left: auto; flex: none; padding: 3px 7px 2px; border-radius: 3px;
+  font-family: var(--bap-label); font-style: normal; font-size: 15px; letter-spacing: .12em; line-height: 1;
+  color: #0b1222; background: #e9eef8;
+}
 .tn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bap-live, #22c55e); flex: none; }
-.tn-big { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-.tn-big small { font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s, .17em); line-height: 1.05; color: rgba(255,255,255,.66); }
-.tn-clock, .tn-count, .tn-champ {
-  font-family: var(--bap-display); font-weight: 400; font-size: 36px; line-height: 1; letter-spacing: var(--bap-track-d, .02em);
+.tn-ev-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
+.tn-ev-stat { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: 10px; row-gap: 3px; min-width: 0; }
+.tn-ev-stat small { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; font-family: var(--bap-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: rgba(255,255,255,.66); }
+.tn-ev-stat small svg { color: var(--bap-gold, #f7cf55); }
+.tn-ev-clock, .tn-ev-count, .tn-ev-champ {
+  font-family: var(--bap-display); font-weight: 400; font-size: 40px; line-height: .95; letter-spacing: .01em;
   font-variant-numeric: tabular-nums; color: #fff;
 }
-.tn-champ { font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.tn-champ.is-off { font-size: 24px; color: rgba(255,255,255,.78); }
-.tn-big svg { color: var(--bap-gold, #f7cf55); flex: none; }
-.tn-sub { font-family: var(--bap-body); font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.7); }
-.tn-act { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: relative; z-index: 1; }
-.tn-go { min-height: 46px; padding: 0 18px; font-size: 19px; white-space: nowrap; }
-.tn-go.ag-btn--ghost:disabled { font-size: 16px; letter-spacing: 1.4px; }
-.tn-in { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.tn-in b { font-family: var(--bap-label); font-size: 19px; letter-spacing: var(--bap-track-l, .11em); color: var(--bap-accent, #62E29F); white-space: nowrap; }
-.tn-in.is-out b { color: rgba(255,255,255,.7); font-size: 16px; }
-.tn-link { background: none; border: 0; padding: 4px 0; font-family: var(--bap-body); font-size: 13px; color: rgba(255,255,255,.7); text-decoration: underline; cursor: pointer; }
-.tn-why { font-family: var(--bap-body); font-size: 13px; color: #ffb4a8; text-align: right; max-width: 170px; }
-.tn-gavel { position: absolute; right: -14px; bottom: -22px; width: 112px; height: auto; opacity: .1; transform: rotate(-12deg); pointer-events: none; z-index: 0; }
-
-/* a phone: the key under the numbers, full width (the strip stays one block) */
-@media (max-width: 520px) {
-  .tn-banner { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px 14px 16px; }
-  .tn-act { align-items: stretch; }
-  .tn-act .tn-go { width: 100%; }
-  .tn-in { flex-direction: row; align-items: center; justify-content: space-between; }
-  .tn-why { max-width: none; text-align: left; }
-  .tn-clock, .tn-count { font-size: 34px; }
+.tn-ev-at { font-family: var(--bap-label); font-size: 16px; letter-spacing: .1em; color: rgba(255,255,255,.8); white-space: nowrap; }
+.tn-ev-stat.is-final { grid-template-columns: minmax(0, 1fr); }
+.tn-ev-champ { font-size: 34px; color: var(--bap-gold, #f7cf55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tn-ev-champ.is-off { font-size: 26px; color: rgba(255,255,255,.82); }
+.tn-ev-meta { margin: 0; font-family: var(--bap-body); font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.7); }
+.tn-ev-act { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.tn-key.ag-btn { min-height: 46px; padding: 0 20px; font-size: 20px; white-space: nowrap; gap: 6px; }
+.tn-key.is-wait, .tn-key.is-out {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--bap-r-1, 5px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
+  font-family: var(--bap-label); font-size: 16px; letter-spacing: .1em; color: rgba(255,255,255,.75); white-space: nowrap;
 }
-/* the phone app's hub (one screen above the dock): the strip in one line, the key beside the clock */
-html.is-app .ovh-hub .tn-banner { margin: 8px var(--bap-gut, 16px) 2px; padding: 9px 10px 9px 14px; grid-template-columns: minmax(0, 1fr) auto; }
-html.is-app .ovh-hub .tn-banner .tn-sub { display: none; }
-html.is-app .ovh-hub .tn-banner .tn-act { align-items: flex-end; }
-html.is-app .ovh-hub .tn-banner .tn-go { width: auto; min-height: 44px; }
-html.is-app .ovh-hub .tn-banner .tn-clock, html.is-app .ovh-hub .tn-banner .tn-count { font-size: 30px; }
+.tn-key.is-in { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tn-key.is-in b { font-family: var(--bap-display); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: .02em; color: var(--bap-accent, #62E29F); white-space: nowrap; }
+.tn-leave { background: none; border: 0; padding: 4px 0; font-family: var(--bap-body); font-size: 13px; color: rgba(255,255,255,.7); text-decoration: underline; cursor: pointer; }
+.tn-ev-next { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+.tn-ev-next span { font-family: var(--bap-label); font-size: 15px; letter-spacing: .12em; color: rgba(255,255,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tn-ev-next b { font-family: var(--bap-display); font-weight: 400; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+.tn-ev-bracket { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tn-ev-bracket li {
+  padding-top: 6px; border-top: 4px solid rgba(255,255,255,.14);
+  font-family: var(--bap-label); font-size: 13px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tn-ev-bracket li.is-done { border-top-color: rgba(98,226,159,.45); color: rgba(255,255,255,.7); }
+.tn-ev-bracket li.is-now { border-top-color: var(--bap-accent, #62E29F); color: #fff; }
+.tn-ev-why { font-family: var(--bap-body); font-size: 13px; color: #ffb4a8; }
+
+/* inside the Trait Auction's card: the card's tap goes through the panel (it opens the auction); only its keys take a tap */
+.tn-ev--card { pointer-events: none; z-index: 3; }
+.tn-ev--card :is(button, a) { pointer-events: auto; position: relative; z-index: 1; }
 /* in the Trait Auction lobby, under its header */
-.tn-banner--lobby { margin: 0 0 14px; }
+.tn-ev--lobby { margin: 0 0 14px; }
+@media (min-width: 1024px) { .tn-ev--lobby .tn-ev-clock, .tn-ev--lobby .tn-ev-count { font-size: 44px; } }
+
+/* the app hub's rail card: the tournament as one line under the auction's name */
+.tn-tag { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.tn-tag b { display: flex; align-items: center; gap: 5px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .12em; line-height: 1; color: #f5b83d; }
+.tn-tag.is-live b { color: var(--bap-accent, #62E29F); }
+.tn-tag em { font-family: var(--bap-display); font-style: normal; font-size: 18px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
 
 /* ── the tournament's screen ── */
 .tn-host { z-index: 1100; }

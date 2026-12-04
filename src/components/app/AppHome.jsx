@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { teamHint } from '../../lib/teamHint'
@@ -34,8 +34,9 @@ import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   
 import Wordmark from '../Wordmark'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen } from './ovh-home-delight'
 import './ovh-home.css'
-// the daily Trait Auction tournament's banner (football, basketball and soccer Home)
-import TourneyBanner from './TourneyBanner'
+import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
+// the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
+import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
 
 // Home screen — a game main menu. The app and the website (APP_LOOK) both use
 // it in place of the old splash; same callbacks, so nothing else changes.
@@ -302,16 +303,28 @@ export const GavelArt = () => (
     </span>
   </span>
 )
+// Trait Auction's card on Home: the gavel and the lot as before, and the day's tournament as its own panel inside it
+// (TourneyEvent: the clock, JOIN, the round, the champion). The card isn't one button any more, so JOIN can sit in it:
+// a hit area under everything opens the auction, the panel's own keys sit over it. No tournament on the server: the
+// plain card. On the app hub's rail (rail): the tournament as one line under the name
+function AuctionCard({ small = false, rail = false, line, live = 0, onClick }) {
+  const tn = useTourneyShown()
+  const withTn = tn && !rail
+  return (
+    <div className={`ag-way ag-mc ag-mc--auction ag-way--auction ag-mc--au${small ? ' is-small' : ''}${withTn ? ' has-tn' : ''}`}>
+      <button className="ag-mc-hit" onClick={onClick} aria-label="Trait Auction" />
+      <span className="ag-au-floor">
+        <span className="ag-mc-head"><b>TRAIT AUCTION</b>{rail && tn ? <TourneyTag /> : <LiveLine n={live} line={line} />}</span>
+        <GavelArt />
+      </span>
+      {withTn && <TourneyEvent where="card" />}
+    </div>
+  )
+}
 // Squad Builder, football: the whole team, one at each position, side by side
 const TeamRow = () => (
   <span className="ag-team" aria-hidden="true">
     {['rb', 'qb2', 'wr'].map(p => <img key={p} className={`is-${p}`} src={`/modes/fig-${p}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />)}
-  </span>
-)
-// Squad Builder, basketball: the five spots you fill
-const Lineup = () => (
-  <span className="ag-lineup" aria-hidden="true">
-    {['PG', 'SG', 'SF', 'PF', 'C'].map(p => <i key={p}>{p}</i>)}
   </span>
 )
 // Squad Builder, soccer: the team on a pitch, 4-3-3, the front three lit (the spots you build)
@@ -619,47 +632,59 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       <span className="ag-mc-shot" aria-hidden="true"><img src={`/modes/${sp}-salary.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
     </button>
   )
-  // the Trait Auction (football and basketball; Compete's old place, owner 11-26)
-  const auctionCard = (small = false) => onAuction && (
-    <ModeArt small={small} kind="auction" tone="auction" title="TRAIT AUCTION" line={auLine} live={auHere} onClick={onAuction}>
-      <GavelArt />
-    </ModeArt>
-  )
-  const modes = useMemo(() => isSoccer || isBaseball ? (
+  // the Trait Auction: its own card, the daily tournament inside it (AuctionCard)
+  const auctionCard = (small = false) => onAuction && <AuctionCard small={small} line={auLine} live={auHere} onClick={onAuction} />
+  // the third row: three cards side by side on a computer; on a phone the first takes the row, the other two share one
+  const moreRow = list => { const l = list.filter(Boolean); return <div className={`ag-more ag-more--${['', 'one', 'two', 'three'][l.length] ?? 'three'}`}>{l}</div> }
+  const modes = useMemo(() => isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
-      {/* the daily tournament, over the modes (the phone app's hub has it over its rail instead) */}
-      {!compact && !isBaseball && <TourneyBanner />}
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
-      <div className={`ag-cards ag-cards--duo${isSoccer ? ' ag-cards--soccer ag-cards--trio' : ''}`}>
+      <div className="ag-cards ag-cards--duo">
         {onCareer && (
           <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
             <Rafters career={career} sport={sport} />
           </ModeArt>
         )}
         <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>
-          {isBaseball ? <BaseballFees /> : <Fees />}
+          <BaseballFees />
         </ModeArt>
-        {isSoccer && auctionCard(true)}
       </div>
       <div className="ag-more ag-more--one">
-        {onSquad && !isSoccer && (
+        {onSquad && (
           <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}>
-            {isBaseball ? <Diamond /> : <Formation />}
+            <Diamond />
           </ModeArt>
         )}
       </div>
     </section>
+  ) : isSoccer ? (
+    <section className="ag-ways" aria-label="More ways to play">
+      <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
+      {/* soccer: Career and the Trait Auction (the wider card, the daily tournament in it, owner 12-04), Salary Cap under them */}
+      <div className="ag-cards ag-cards--au">
+        {onCareer && (
+          <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
+            <Rafters career={career} sport={sport} />
+          </ModeArt>
+        )}
+        {auctionCard()}
+      </div>
+      {moreRow([
+        <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>
+          <Fees />
+        </ModeArt>,
+      ])}
+    </section>
   ) : (
     <section className="ag-ways" aria-label="More ways to play">
-      {/* the daily tournament, over the modes (the phone app's hub has it over its rail instead) */}
-      {!compact && !isBaseball && <TourneyBanner />}
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
-      {/* football: Franchise on top, College Football beside Career, the Trait Auction in the small row (owner 11-14;
-          the auction took Compete's places 11-26). Basketball the same (owner 11-24): Franchise, Career, then Blacktop
-          and College Basketball, then the Trait Auction and Salary Cap; no Squad Builder */}
-      {!isBucket && (hasFranchise ? <FranchiseCard wide onClick={() => frRef.current?.()} /> : hasCFB && <CFBCard onClick={() => cfbRef.current?.()} />)}
+      {/* football: Franchise on top, then Career and the Trait Auction (the wider card: the daily tournament is in it,
+          owner 12-04), then College Football, Salary Cap and the 2M Drill. Basketball the same: Franchise, Career and
+          the auction, then College Basketball, Blacktop and Salary Cap; no Squad Builder */}
+      {!isBucket && !hasFranchise && hasCFB && <CFBCard onClick={() => cfbRef.current?.()} />}
+      {!isBucket && hasFranchise && <FranchiseCard wide onClick={() => frRef.current?.()} />}
       {isBucket && onNbaFranchise && <NbaFranchiseCard onClick={() => nbaRef.current?.()} />}
-      <div className="ag-cards">
+      <div className="ag-cards ag-cards--au">
         {onCareer && (
           <ModeArt kind="career" tone="career" title="CAREER" tag="POPULAR" line={crLine} color={career?.fit?.color} onClick={onCareer}>
             <Rafters career={career} />
@@ -668,35 +693,29 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               : <Art src="fig-qb" cls="ag-art--hero" />)}
           </ModeArt>
         )}
-        {/* Basketball: Blacktop is the online hub, its 1v1 / 2v2 lobbies and King of the Hill from inside it */}
-        {isBucket && hasCBB && <CBBCard small onClick={() => cbbRef.current?.()} />}
-        {isBucket
-          ? (onBlacktop && (
-            <ModeArt kind="blacktop" tone="blacktop" title="BLACKTOP" tag={IS_APP && modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
-              <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
-              <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
-            </ModeArt>
-          ))
-          : hasFranchise && hasCFB ? <CFBCard small onClick={() => cfbRef.current?.()} />
-          : salaryCard(false)}
-        {!isBucket && auctionCard()}
+        {auctionCard()}
       </div>
-      <div className="ag-more">
-        {isBucket && salaryCard(true)}
-        {isBucket ? auctionCard(true) : hasFranchise ? (hasCFB && salaryCard(true)) : onSquad && (
-          <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}>
-            {isBucket
-              ? <Lineup />
-              : <TeamRow />}
+      {isBucket ? moreRow([
+        hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
+        /* Blacktop is the online hub, its 1v1 / 2v2 lobbies and King of the Hill from inside it */
+        onBlacktop && (
+          <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" tag={IS_APP && modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
+            <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+            <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
           </ModeArt>
-        )}
-        {/* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */}
-        {!isBucket && (onFinalDrive && DRILL_LIVE
-          ? <ModeArt small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); onFinalDrive() }}><DriveArt /></ModeArt>
-          : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
-      </div>
+        ),
+        <Fragment key="salary">{salaryCard(true)}</Fragment>,
+      ]) : moreRow([
+        hasFranchise && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
+        <Fragment key="salary">{salaryCard(true)}</Fragment>,
+        !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
+        /* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */
+        onFinalDrive && DRILL_LIVE
+          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); onFinalDrive() }}><DriveArt /></ModeArt>
+          : <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>,
+      ])}
     </section>
-  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad, compact])
+  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
 
   const stageEl = (extra = null) => (
       <>
@@ -814,7 +833,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     const rail = isSoccer || isBaseball ? [
       onCareer && <ModeArt key="career" small kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}><Rafters career={career} sport={sport} /></ModeArt>,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>{isBaseball ? <BaseballFees /> : <Fees />}</ModeArt>,
-      isSoccer && onAuction && <ModeArt key="auction" small kind="auction" tone="auction" title="TRAIT AUCTION" line={auLine} live={auHere} onClick={onAuction}><GavelArt /></ModeArt>,
+      isSoccer && onAuction && <AuctionCard key="auction" small rail line={auLine} live={auHere} onClick={onAuction} />,
       onSquad && !isSoccer && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}>{isBaseball ? <Diamond /> : <Formation />}</ModeArt>,
     ] : [
       hasFranchise && <FranchiseCard key="fr" onClick={() => frRef.current?.()} />,
@@ -833,7 +852,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       isBucket && hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
       !isBucket && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
       !isBucket && onFinalDrive && DRILL_LIVE && <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={go('drive', onFinalDrive)}><DriveArt /></ModeArt>,
-      onAuction && <ModeArt key="auction" small kind="auction" tone="auction" title="TRAIT AUCTION" line={auLine} live={auHere} onClick={onAuction}><GavelArt /></ModeArt>,
+      onAuction && <AuctionCard key="auction" small rail line={auLine} live={auHere} onClick={onAuction} />,
       <button key="salary" className="ag-way ag-mc ag-mc--salary ag-way--quick is-small" onClick={() => startRef.current('salarycap')}>
         <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
         <span className="ag-mc-shot" aria-hidden="true"><img src={`/modes/${sp}-salary.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
@@ -857,7 +876,6 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           {resumeEl}
           {poolEl}
           {startEl}
-          {!isBaseball && <TourneyBanner />}
           <section className="ovh-rail-wrap" aria-label="More ways to play">
             <div className="ovh-rail-head">
               <h2>MORE WAYS TO PLAY</h2>

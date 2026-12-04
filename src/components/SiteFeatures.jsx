@@ -109,7 +109,16 @@ const ScoreBug = lazy(() => import('./sim/SimKit').then(m => ({ default: m.Score
 
 // Home's MORE WAYS TO PLAY, a few of its cards as they are, drawn at Home's size and shrunk as one (zoom)
 const Card = ({ tone, title, cls = '', children }) => <span className={`ag-mc ag-mc--${tone} ${cls}`}><span className="ag-mc-head"><b>{title}</b></span>{children}</span>
-const Auction = () => <Card tone="auction" title="TRAIT AUCTION"><GavelArt /></Card>
+// (the Trait Auction with its daily tournament panel, as Home's card has it: AppHome AuctionCard, TourneyEvent)
+const Auction = () => (
+  <span className="ag-mc ag-mc--auction ag-mc--au has-tn hp-au">
+    <span className="ag-au-floor"><span className="ag-mc-head"><b>TRAIT AUCTION</b></span><GavelArt /></span>
+    <span className="tn-ev tn-ev--card is-open">
+      <span className="tn-ev-head"><b>DAILY TOURNAMENT</b></span>
+      <span className="tn-ev-body"><span className="tn-ev-stat"><small>EVERY DAY</small><b className="tn-ev-clock">12–1 PM</b><span className="tn-ev-at">ET</span></span></span>
+    </span>
+  </span>
+)
 function Modes({ sport }) {
   if (sport === 'nfl') return (
     <>

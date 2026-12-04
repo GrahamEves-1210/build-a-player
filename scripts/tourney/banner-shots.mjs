@@ -64,10 +64,10 @@ async function view(w, h, phone, app = false) {
 }
 async function open(url) {
   await call('Page.navigate', { url })
-  for (let i = 0; i < 60; i++) { await sleep(500); if (await evaluate(`!!document.querySelector('.tn-banner, .tn-host')`)) break }
+  for (let i = 0; i < 60; i++) { await sleep(500); if (await evaluate(`!!document.querySelector('.ag-ways .tn-ev, .tn-host')`)) break }
   await sleep(800)
 }
-async function shot(name, sel = '.tn-banner') {
+async function shot(name, sel = '.ag-ways .tn-ev') {
   // scrolled to it with the wheel, as a player would get there (the page's own scroller)
   const box = await evaluate(`(() => { const el = document.querySelector('${sel}'); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } })()`)
   await sleep(400)
@@ -84,7 +84,7 @@ for (const [n, w, h, p] of sizes) {
   await view(w, h, p)
   await open(`${SITE}/`)
   const box = await shot(`1-today-${n}`)
-  const t = await text('.tn-banner')
+  const t = await text('.ag-ways .tn-ev')
   const vw = await evaluate('innerWidth')
   ok(!!box && vw === w && box.w <= w, `${n}: today's banner shows, inside the ${vw}px width (${box?.w}px)`)
   console.log('     ', JSON.stringify(t))
@@ -101,17 +101,17 @@ for (const [n, w, h, p] of sizes) {
   await open(`${SITE}/?tntest=${A}&tnuid=me${n}`)
   await evaluate(`localStorage.setItem('bap_dev_id', 'dev-me${n}')`)
   await shot(`2-open-${n}`)
-  const before = await text('.tn-banner')
+  const before = await text('.ag-ways .tn-ev')
   ok(/JOIN/.test(before || '') && /STARTS IN/.test(before || ''), `${n}: open: the clock and JOIN`)
   const m0 = +(before.match(/(\d+) entered/)?.[1] ?? -1)
-  await evaluate(`document.querySelector('.tn-go')?.click()`)
+  await evaluate(`document.querySelector('.tn-key')?.click()`)
   await sleep(2500)
   await shot(`3-joined-${n}`)
-  const after = await text('.tn-banner')
+  const after = await text('.ag-ways .tn-ev')
   const m1 = +(after?.match(/(\d+) entered/)?.[1] ?? -1)
   ok(/YOU'RE IN/.test(after || '') && m1 === m0 + 1, `${n}: joined: YOU'RE IN, ${m0} → ${m1} entered`)
   // the clock ticks down (on the server's time)
-  const c1 = await text('.tn-clock'); await sleep(2100); const c2 = await text('.tn-clock')
+  const c1 = await text('.tn-ev-clock'); await sleep(2100); const c2 = await text('.tn-ev-clock')
   ok(c1 !== c2, `${n}: the countdown runs (${c1} → ${c2})`)
 }
 ba.close()
@@ -124,7 +124,7 @@ for (const [n, w, h, p] of sizes) {
   await view(w, h, p)
   await open(`${SITE}/?tntest=${B}&tnuid=pl${n}`)
   await evaluate(`localStorage.setItem('bap_dev_id', 'dev-pl${n}')`)
-  await evaluate(`document.querySelector('.tn-go')?.click()`)
+  await evaluate(`document.querySelector('.tn-key')?.click()`)
   await sleep(1500)
 }
 await sleep(24000)   // (past the start: the rooms are made and the hub sends each entrant his)
@@ -141,7 +141,7 @@ for (const [n, w, h, p] of sizes) {
   // a watcher (not entered): the banner's live counter
   await open(`${SITE}/?tntest=${B}`)
   await shot(`5-live-${n}`)
-  const lv = await text('.tn-banner')
+  const lv = await text('.ag-ways .tn-ev')
   ok(/LIVE/.test(lv || '') && /REMAINING/.test(lv || ''), `${n}: running: LIVE and the players remaining (${JSON.stringify(lv)})`)
 }
 // 4) the phone app's hub (one screen above the dock)
@@ -149,8 +149,8 @@ await view(390, 844, true, true)
 await evaluate(`localStorage.setItem('bap_onboard_done', '1'); localStorage.setItem('bap_tutorial_done', '1')`)   // (past the first-run tour)
 await open(`${SITE}/?tntest=${B}`)
 await shot('6-app-hub-phone')
-const hubBox = await evaluate(`(() => { const r = document.querySelector('.tn-banner')?.getBoundingClientRect(); return r ? { w: r.width, h: r.height } : null })()`)
-ok(!!hubBox && hubBox.h < 110, `app hub: the banner is one compact strip (${JSON.stringify(hubBox)})`)
+const hubBox = await evaluate(`(() => { const r = document.querySelector('.ovh-rail .tn-tag')?.getBoundingClientRect(); return r ? { w: r.width, h: r.height } : null })()`)
+ok(!!hubBox && hubBox.h < 40, `app hub: the tournament is one line on the rail's auction card (${JSON.stringify(hubBox)})`)
 bb.close()
 // no sideways scroll anywhere
 for (const [n, w, h, p] of sizes) { await view(w, h, p); await open(`${SITE}/?tntest=${B}`); ok(await evaluate('document.scrollingElement.scrollWidth <= innerWidth + 1'), `${n}: no sideways scroll`) }
