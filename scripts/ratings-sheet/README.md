@@ -9,3 +9,15 @@ The ratings editor's Google Sheet ("Build-A-Player Ratings") is built from the r
 3. The .xlsx is uploaded to Google Drive, which converts it to a Sheet.
 
 Edits come back by exporting the Sheet and applying the changed grades to `src/data/*.js` on main and app.
+
+## The Sheet is the source (owner, 2026-12-03)
+
+Whatever is in the Sheet is what the game should have, rosters included, applied without asking and reported after.
+Rows are matched by tab + player name (not team), so:
+
+- **Team changed:** a roster move. The player keeps his grades and moves to that team (his card goes with him).
+- **New row:** a new player (Team, Pos where the tab has it, Player, grades). His ESPN headshot is added; no photo means initials.
+- **Row deleted:** the player is removed from the game.
+- Two players with the same name on one tab are told apart by team.
+
+Every card is checked to still be spinnable after moves and removals.
