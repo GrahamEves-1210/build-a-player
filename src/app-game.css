@@ -9063,4 +9063,7 @@ html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #58E28A; --ag-on: #0612
 /* How to play strip, the fourth panel (owner 12-04: corners and gaps off): one gap both ways, the tiles' corners
    rounded like the other three panels' (8px on screen at the strip's .4 zoom) */
 .hp-home { grid-template-rows: 140px 220px; gap: 15px; }
-.hp.hp .hp-home .ag-mc { border-radius: 20px; }
+.hp.hp .hp-home .ag-mc { margin: 0; border-radius: 30px; }   /* (the wide Franchise card's 8px bottom margin made the row gap twice the column gap) */
+.hp.hp .hp-home .ag-mc--fr::before { display: none; }       /* (its team stripe cut square across the rounded top corners) */
+.hp.hp .hp-pick { clip-path: none; }                         /* (the trait card's clipped corner: rounded like the other panels) */
+.hp.hp .hp-home .ag-mc.ag-mc--fr { margin: 0 !important; height: auto !important; min-height: 0 !important; align-self: stretch; }
