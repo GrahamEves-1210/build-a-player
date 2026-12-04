@@ -9067,3 +9067,10 @@ html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #58E28A; --ag-on: #0612
 .hp.hp .hp-home .ag-mc--fr::before { display: none; }       /* (its team stripe cut square across the rounded top corners) */
 .hp.hp .hp-pick { clip-path: none; }                         /* (the trait card's clipped corner: rounded like the other panels) */
 .hp.hp .hp-home .ag-mc.ag-mc--fr { margin: 0 !important; height: auto !important; min-height: 0 !important; align-self: stretch; }
+/* the menu pages' scrollbar on a computer: a thin thumb on the page's own navy, no light track cutting down the footer */
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) { scrollbar-width: thin; scrollbar-color: rgb(170 196 255 / 0.22) transparent; }
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar { width: 8px; background: transparent; }
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar-track { background: transparent; }
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar-thumb { background: rgb(170 196 255 / 0.22); border-radius: 4px; }
+html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) .ag-home-site.ag-home-site { background: transparent !important; }
+html body .ag-dock-floor { background: #010206; }
