@@ -12,6 +12,7 @@ import { setLiveLock } from '../../lib/liveLock'
 import { setStreak } from '../../lib/winStreak'
 import { Game } from './BtLive'
 import { openNet } from './net'
+import { RatingChangeAfter } from '../app/RatingChange'
 import './btlive.css'
 
 export default function LobbyLive({ bt, photoOf, onMenu }) {
@@ -116,9 +117,13 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
   // says the winner's run when it's three or more
   const runs = bt.streaks ? setup.teams.map((_, t) => Math.max(0, ...(bt.match?.players ?? []).filter((p, i) => !p.bot && (koth ? i === t : p.team === t)).map(p => bt.streaks[p.vid] ?? 0))) : null
   return (
+    <>
+    {/* the final: the online rating's change (RatingChange), over the game's own final */}
+    {over && <RatingChangeAfter mode="bt" label={`BLACKTOP ${title}`} nudge={false} />}
     <Game key={setup.seed} setup={setup} name={setup.looks[setup.me]?.label || 'Guest'} link={link.current} onFinal={onFinal} runs={runs}
       again={asked ? { have: bt.rematchVotes?.size ?? 1, need: koth ? 1 : (bt.match?.players ?? []).filter(p => p.team === team() && !p.bot).length } : null}
       onMenu={() => { if (!over) forfeit(); onMenu() }}
       onRematch={() => { setAsked(true); bt.voteRematch() }} />
+    </>
   )
 }

@@ -1,0 +1,76 @@
+/* ═══ RatingChange: the post-game online rating screen (RatingChange.jsx) ═══
+   Flat: a dark card, the tier's colour on the badge, the name, the bar and the band. No glows, no gradients. */
+.rc-veil {
+  --rc-ink: #0c100e;
+  position: fixed; inset: 0; z-index: 9000;
+  display: grid; place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + var(--web-rail, 0px) + 16px);
+  background: rgba(4, 6, 5, .78);
+  -webkit-tap-highlight-color: transparent;
+}
+.rc-card {
+  --tc: #86ECBA;
+  position: relative; overflow: hidden;
+  width: min(100%, 380px);
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 18px 18px 16px;
+  border-radius: var(--bap-r-2, 8px);
+  background: var(--bap-s1, #131715);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 4px 0 var(--tc);
+  color: var(--ag-text, #eef3f0);
+  transition: box-shadow .3s;
+  cursor: default;
+}
+.rc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.rc-eyebrow { font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 14px; letter-spacing: 2.2px; color: var(--ag-muted, #9aa59f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-who { min-width: 0; flex: none; max-width: 48%; overflow: hidden; }
+.rc-who .ntag { font-size: 13px; }
+
+.rc-rank { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; }
+.rc-badge { position: relative; width: 76px; height: 85px; perspective: 400px; }
+.rc-badge-in { position: absolute; inset: 0; display: grid; place-items: center; }
+.rc-badge.is-strain .rc-badge-in { animation: rc-strain .26s ease-in-out 2; }
+@keyframes rc-strain { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-2deg); } 75% { transform: translateX(2px) rotate(2deg); } }
+.rc-emblem { display: block; }
+.rc-tier { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.rc-tier-name { display: block; font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: 1px; color: var(--tc); transition: color .2s; }
+.rc-num { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.rc-rating { font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-weight: 400; font-size: 54px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.rc-delta { display: inline-block; padding: 3px 8px 1px; border-radius: var(--bap-r-chip, 3px); font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; transform-origin: left center; }
+.rc-delta.is-up { color: #04140a; background: #62E29F; }
+.rc-delta.is-down { color: #fff; background: #d7383b; }
+
+.rc-band { margin: -4px -18px 0; padding: 8px 18px 6px; transform-origin: left center; background: var(--tc); color: #0a0f0c; font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-size: 20px; letter-spacing: 1.4px; text-align: center; }
+.rc-band.is-demo { background: #2a1416; color: #ffb4b4; box-shadow: inset 0 0 0 1px rgba(215,56,59,.6); }
+
+.rc-meter { display: flex; flex-direction: column; gap: 7px; }
+.rc-bar { height: 10px; border-radius: 2px; background: rgba(255,255,255,.09); overflow: hidden; }
+.rc-bar span { display: block; height: 100%; width: 100%; background: var(--tc); transform-origin: left center; }
+.rc-meter-foot { display: flex; justify-content: space-between; gap: 10px; font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 14px; letter-spacing: 1.6px; color: var(--ag-muted, #9aa59f); }
+.rc-meter-foot b { color: #fff; font-weight: 400; }
+
+.rc-ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.rc-ladder i { height: 5px; border-radius: 1px; background: rgba(255,255,255,.1); }
+.rc-ladder i.is-done { background: color-mix(in srgb, var(--rc) 45%, transparent); }
+.rc-ladder i.is-on { background: var(--rc); }
+
+.rc-go { width: 100%; height: 50px; font-size: 19px; margin-top: 2px; }
+
+/* a guest on a result screen: the line that says how to get a rating */
+.rc-nudge { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: var(--bap-r-1, 5px); background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); text-align: left; }
+.rc-nudge > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rc-nudge b { font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-weight: 400; font-size: 15px; letter-spacing: 1.8px; color: var(--ag-text, #eef3f0); }
+.rc-nudge small { font-family: var(--ag-body, system-ui, sans-serif); font-size: 13px; color: var(--ag-muted, #9aa59f); }
+.rc-nudge .ag-btn { flex: none; height: 38px; padding: 0 14px; font-size: 15px; }
+
+/* the small tier chip for headers (Home's player chip, the profile's online line) */
+.ol-tier.ol-tier--sm { padding: 2px 6px 1px; border-radius: var(--bap-r-chip, 2px); font-size: 13px; letter-spacing: 1.2px; line-height: 1.1; background: var(--tc); box-shadow: none; flex: none; }
+
+@media (max-width: 360px) {
+  .rc-rating { font-size: 46px; }
+  .rc-tier-name { font-size: 26px; }
+}
+.pf2-online > span { display: inline-flex; align-items: center; gap: 8px; }
+.ag-player-row .ag-player-tier { align-self: center; }
+/* (a phone's Home header has no room beside the name: the tier shows on Profile and in the lobbies there) */
+@media (max-width: 479px) { .ag-player-row .ag-player-tier { display: none; } }

@@ -3,6 +3,7 @@ import { useProgress, careerRings, careerSeasons, TITLE_LEVELS } from '../../lib
 import { getUsername } from '../../lib/discord'
 import { IconBag, IconMedal, IconCrown, IconArrow } from './icons'
 import { NameTag, AvatarBadge } from './NameTag'
+import { TierBadge } from './RatingChange'
 import { CoinPill } from './AppShop'
 import './profile-v2.css'
 import { IS_APP } from '../../lib/platform'
@@ -56,7 +57,7 @@ export default function AppCareerCard({ user }) {
       <Suspense fallback={<div className="ag-cards-tile" />}><CardsStrip /></Suspense>
       {(p.stats?.online?.played ?? 0) > 0 && (
         <button className="pf2-online" onClick={() => nav('online')}>
-          <span>{p.stats.online.played} ONLINE GAMES · BEST {p.stats.online.best}</span><IconArrow size={13} />
+          <span><TierBadge rating={p.stats.online.rating} /> {p.stats.online.played} ONLINE GAMES · BEST {p.stats.online.best}</span><IconArrow size={13} />
         </button>
       )}
     </section>
