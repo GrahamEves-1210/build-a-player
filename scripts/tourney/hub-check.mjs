@@ -3,7 +3,7 @@
 // every field 1..200 played to one champion, a round moving on once however its results arrive, the prize paid once,
 // a restart mid-round, a room a deploy wiped made again, a stalled room called at its limit, the kill switch.
 //   bash scripts/tourney/run.sh
-import { roomSizes, planRound, roundsFor, roomWinner, tnPlan, tnSport, tnMinute, nyDay, addDay, prizeFor, TN_JOIN_MS, TN_ROOM_MS, TN_MAX_REMAKE } from '../../src/lib/tourneyCore.js'
+import { roomSizes, planRound, roundsFor, roomWinner, tnPlan, tnSport, tnMinute, tnHour, nyDay, addDay, prizeFor, TN_JOIN_MS, TN_ROOM_MS, TN_MAX_REMAKE } from '../../src/lib/tourneyCore.js'
 import { TourneyHub } from '../../live/src/tourney.js'
 
 let fails = 0, checks = 0
@@ -37,15 +37,14 @@ ok(roomWinner([{ vid: 'a', place: 2 }, { vid: 'b', place: 1 }]) === 'b', 'the ro
   for (let k = 0; k < 800; k++, day = addDay(day, 1)) {
     const p = tnPlan(day)
     ok(nyDay(p.startAt) === day, `${day}: starts on its own day`)
-    ok(nyClock(p.startAt) === `12:${String(tnMinute(day)).padStart(2, '0')}`, `${day}: starts at 12:${tnMinute(day)} New York (got ${nyClock(p.startAt)})`)
+    ok(nyClock(p.startAt) === `${String(tnHour(day)).padStart(2, '0')}:00`, `${day}: starts at ${tnHour(day)}:00 New York (got ${nyClock(p.startAt)})`)
     ok(p.openAt === p.startAt - 3600000 && p.announceAt === p.startAt - 600000, `${day}: opens an hour before, posted ten minutes before`)
     ok(tnSport(day) !== tnSport(addDay(day, 1)) && tnSport(day) === tnSport(addDay(day, 3)), `${day}: the sport turns over daily`)
-    minutes.add(tnMinute(day))
+    minutes.add(tnHour(day))
   }
-  ok(minutes.size > 50, `start minutes spread over the hour (${minutes.size} different)`)
+  ok(minutes.size === 12, `start hours spread over 12 PM to 11 PM (${minutes.size} different)`)
   // the clock changes: 2026-03-08 (summer time, UTC-4) and 2026-11-01 (winter time, UTC-5)
-  ok(new Date(tnPlan('2026-03-07').startAt).getUTCHours() === 17 && new Date(tnPlan('2026-03-08').startAt).getUTCHours() === 16, 'March: 5 PM UTC, then 4 PM UTC')
-  ok(new Date(tnPlan('2026-10-31').startAt).getUTCHours() === 16 && new Date(tnPlan('2026-11-01').startAt).getUTCHours() === 17, 'November: 4 PM UTC, then 5 PM UTC')
+  for (const d of ['2026-03-07', '2026-03-08', '2026-10-31', '2026-11-01']) ok(nyClock(tnPlan(d).startAt) === `${String(tnHour(d)).padStart(2, '0')}:00`, `${d} (a clock change): still on its New York hour`)
 }
 
 // ── the hub, on fakes ──

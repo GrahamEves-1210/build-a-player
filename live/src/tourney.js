@@ -69,7 +69,7 @@ export const winnerEmbed = m => ({
   color: GREEN,
   title: `DAILY TOURNAMENT · ${TN_SPORT_NAME[m.sport].toUpperCase()} · CHAMPION`,
   description: `**${esc(m.championName || 'Player')}** won today's Trait Auction tournament: ${m.entrants} players, ${m.round} round${m.round === 1 ? '' : 's'}. ${Number(m.prize).toLocaleString('en-US')} coins.`,
-  footer: { text: 'A new tournament every day between 12 and 1 PM ET at build-a-player.com' },
+  footer: { text: 'A new tournament every day, at a different hour between 12 and 11 PM ET, at build-a-player.com' },
 })
 
 // ── The hub ──────────────────────────────────────────────────────────────────

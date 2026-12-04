@@ -1,7 +1,8 @@
 // THE DAILY TRAIT AUCTION TOURNAMENT: the rules both sides share (the live server's hub, live/src/tourney.js, and the
 // game's banner and screens, lib/tourney.js). Pure: no network, no clocks of its own (every time is passed in).
 //
-//   When   once a day, at a minute between 12:00 and 12:59 PM New York time, picked from the date (the same for
+//   When   once a day, on the hour, at an hour between 12 PM and 11 PM New York time (owner 12-04: a random hour, not
+//          a random minute), picked from the date (the same for
 //          everyone, worked out on any machine); summer and winter time are both handled (nyToUtc).
 //   Sport  turns over every day: football, basketball, soccer, football...
 //   Entry  sign-in only (the prize goes to an account), one entry an account and one a device. Registration opens
@@ -46,10 +47,12 @@ const dayNum = day => { const [y, m, d] = day.split('-').map(Number); return Mat
 const hash = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
 
 export const tnSport = day => TN_SPORTS[((dayNum(day) % 3) + 3) % 3]
-export const tnMinute = day => hash(`bap-tourney:${day}`) % 60
+export const TN_HOURS = [12, 23]   // the first and last start hour, New York time
+export const tnHour = day => TN_HOURS[0] + hash(`bap-tourney:${day}`) % (TN_HOURS[1] - TN_HOURS[0] + 1)
+export const tnMinute = () => 0
 // the day's tournament: { day, sport, startAt, openAt, announceAt } (UTC ms)
 export function tnPlan(day) {
-  const startAt = nyToUtc(day, 12, tnMinute(day))
+  const startAt = nyToUtc(day, tnHour(day), 0)
   return { day, sport: tnSport(day), startAt, openAt: startAt - TN_OPEN_MIN * 60000, announceAt: startAt - TN_ANNOUNCE_MIN * 60000 }
 }
 export const tnId = day => `tourney-${day}`
