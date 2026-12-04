@@ -25,6 +25,7 @@ export function ModesPage({ go }) {
 
       <h2 id="auction">Trait Auction</h2>
       <p>A live auction for {word(AUCTION_MIN)} or {word(AUCTION_SIZE)} players. Each starts with {usd(BUDGET)} and five empty rating slots. Every lot is a real player's grade for one slot, and each bid puts the clock back to {RESET_SECS} seconds. The first player to fill all five slots ends the auction, the others' open slots are filled from the deck, and the best overall wins. Places move the online rating.</p>
+      <p>About one lot in ten is a double: one player's two best grades sold together for one price. With both slots open, both are filled. With one open, it fills that one and takes the other slot only if its grade is higher than the card already there. With neither open, you can't bid. Team chemistry: two or more different players from the same team in one build each play one grade higher (A to A+, A+ to S), and that counts toward the overall.</p>
 
       <h2 id="blacktop">Blacktop</h2>
       <p>Live streetball against other players in basketball: 1v1, 2v2 or King of the Hill. Games go to 11, win by 2, with ones and twos and make-it-take-it. Teams can call plays on both ends as the game goes. A win is worth {signed(btWin)} rating and a loss {signed(btLoss)}.</p>

@@ -5,6 +5,7 @@ import {
   AUCTION_POS, auctionCoreKit, freshLedger, pickLot, takeLot, returnLot, finishedEarly, drawFor, applyDraw,
   rankAuction, ledgerOk, canTop, maxBid, minNext, openSlots, auctionOver, BUDGET,
   auctionPosFor, posOk, drawCard, markCloser, stillBuilding, setGradeTilt, GRADE_TILT,
+  canTopLot, maxBidLot, sellLot,
 } from '../../src/lib/auctionCore.js'
 import '../../src/lib/soccerAuction.js'   // (soccer's kit: the striker)
 import '../../src/lib/collegeAuction.js'   // (college football and basketball's kits: 'cfb', 'cbb')
@@ -47,20 +48,17 @@ for (const [sport, list] of Object.entries(AUCTION_POS)) for (const pos of list)
     // bids: each bidder who can top it bids with a chance, up to a random limit
     let high = null
     for (let round = 0; round < 12; round++) {
-      const can = players.filter(p => canTop(L, p.vid, m.types, lot.trait, high))
+      const can = players.filter(p => canTopLot(L, p.vid, m.types, lot, high))
       if (!can.length) { stats.skips++; break }   // the clock is called at once
       const p = can[Math.floor(r() * can.length)]
       if (r() < 0.45) break
-      const amt = Math.min(maxBid(L, p.vid, m.types), minNext(high) + Math.floor(r() * 3))
+      const amt = Math.min(maxBidLot(L, p.vid, m.types, lot), minNext(high) + Math.floor(r() * 3))
       ok(amt >= minNext(high), 'bid at least the next step')
       high = { vid: p.vid, amount: amt }
     }
     const prev = L
-    L = { ...L, wallets: { ...L.wallets }, won: { ...L.won } }
-    if (high) {
-      L.wallets[high.vid] -= high.amount
-      L.won[high.vid] = { ...L.won[high.vid], [lot.trait]: { val: lot.val, vals: lot.vals, extra: lot.extra, name: lot.name, team: lot.team, price: high.amount } }
-    } else { L = returnLot(L, lot, m); stats.returned++ }
+    if (high) L = sellLot(L, lot, high.vid, high.amount)
+    else { L = returnLot(L, lot, m); stats.returned++ }
     ok(ledgerOk(prev, L, m, kit), `${sport} ${pos} lot ${k}: ledger`)
     for (const p of players) ok(L.wallets[p.vid] >= openSlots(L, p.vid, m.types).length, 'always $1 for every open slot')
     if (high) L = markCloser(L, m, high.vid)
@@ -95,7 +93,7 @@ for (const [sport, list] of Object.entries(AUCTION_POS)) for (const pos of list)
   for (const p of ranked) if (p.ovr >= 99) stats.at99 = (stats.at99 ?? 0) + 1
   ok(ranked.length === n && ranked.every((p, i) => p.place === i + 1), 'ranked')
   ok(ranked.every(p => p.ovr > 0 && p.ovr <= 99), `${sport} ${pos}: OVRs ${ranked.map(p => p.ovr)}`)
-  ok(players.every(p => BUDGET - L.wallets[p.vid] === Object.values(L.won[p.vid]).reduce((a, w) => a + (w.price || 0), 0)), 'wallets match')
+  ok(players.every(p => BUDGET - L.wallets[p.vid] === Object.values(L.won[p.vid]).reduce((a, w) => a + (w.price || 0) + (w.sunk || 0), 0)), 'wallets match')
   stats.auctions++
 }
 // One queue a sport: the room's seed draws the position. Every seat works it out the same (the server's m.pos is what
