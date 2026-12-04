@@ -9034,3 +9034,24 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .cr-past-honors { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .cr-past-honors li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 14px; color: var(--ag-text-2); }
 .cr-past-honors b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; color: var(--ag-text); }
+
+/* Football Home in playmkr.net's palette (owner 12-03, a try): its page gradient, hex for hex, the P's lime
+   (#c7fc0d) as the accent, navy panels and its blue-grey lines and muted type. Football Home only. */
+.ag-home.ag-home--nfl {
+  --bap-accent: #c7fc0d; --bap-accent-ink: #c7fc0d; --bap-on-accent: #040816; --bap-btn-fill: #c7fc0d;
+  --bap-bg: #040816; --bap-s1: #0a1436; --bap-s2: #0f214f; --bap-s3: #142b68;
+  --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(203 216 245 / 0.72);
+  --bap-hair: rgb(170 196 255 / 0.13); --bap-rule: rgb(170 196 255 / 0.22); --bap-line-hi: rgb(170 196 255 / 0.26);
+  --bap-fill: rgb(112 142 216 / 0.07); --bap-fill-hi: rgb(112 142 216 / 0.13);
+  --hm-a: #c7fc0d; --hm-on: #040816;
+  --ag-a1: #c7fc0d; --ag-a2: #c7fc0d; --ag-on: #040816; --ag-accent: #c7fc0d; --ag-grad: #c7fc0d;
+  --ag-bg: #040816; --ag-panel: #0a1436; --ag-panel-2: #0f214f; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
+  --ag-text-2: rgb(203 216 245 / 0.72); --ag-muted: rgb(255 255 255 / 0.9);
+  background: linear-gradient(180deg, #040816 0, #0a1436 240px, #10245e 780px, #132b6e 46%, #0f2259 78%, #070f2c 94%, #040816 100%);
+  background-attachment: local;
+}
+.ag-home.ag-home--nfl .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
+.ag-home.ag-home--nfl .ag-sport { background: #0a1436; }
+.ag-home.ag-home--nfl .ag-stage .ag-positions { background: #0f214f; border-top-color: rgb(170 196 255 / 0.22); }
+/* the dock under football Home: the lime key */
+html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #c7fc0d; --ag-on: #040816; }
