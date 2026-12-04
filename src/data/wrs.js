@@ -294,7 +294,7 @@ const _WRS = [
   { name: 'Jalen McMillan',      short: 'J. McMillan', team: 'TB',  teamName: 'Tampa Bay Buccaneers',  skin: '#b07848', height: 73, weight: 200, starter: false, number: 11,
     attrs: { speed: 7,  bodyControl: 6,  vertical: 6,  routeRunning: 4,  release: 5,  hands: 4,  awareness: 4,  size: 7,  afterCatch: 4  } },
   { name: 'Tez Johnson',         short: 'Tez Johnson', team: 'TB',  teamName: 'Tampa Bay Buccaneers',  skin: '#b07848', height: 69, weight: 173, starter: false, number: 15,
-    attrs: { speed: 9,  bodyControl: 8,  vertical: 6,  routeRunning: 5,  release: 3,  hands: 5,  awareness: 4,  size: 3,  afterCatch: 6  } },
+    attrs: { speed: 9,  bodyControl: 8,  vertical: 6,  routeRunning: 5,  release: 2,  hands: 5,  awareness: 4,  size: 3,  afterCatch: 6  } },
   { name: 'Chris Godwin',        short: 'Godwin',      team: 'TB',  teamName: 'Tampa Bay Buccaneers',  skin: '#5e3c22', height: 73, weight: 209, starter: false, number: 14,
     attrs: { speed: 5,  bodyControl: 6,  vertical: 4,  routeRunning: 3,  release: 5,  hands: 5,  awareness: 6,  size: 7,  afterCatch: 6  } },
   // TEN

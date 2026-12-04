@@ -69,7 +69,7 @@ const _TES = [
   { name: 'Tommy Tremble',     short: 'Tremble',     team: 'CAR', teamName: 'Carolina Panthers',      skin: '#b07848', height: 75, weight: 251, starter: true,  captain: true,  number: 82,
     attrs: { speed: 6, blocking: 7, vertical: 4, routeRunning: 5, strength: 7, hands: 6, awareness: 6, size: 4, afterCatch: 7 } },
   { name: 'Mitchell Evans',        short: 'Evans',        team: 'CAR', teamName: 'Carolina Panthers',      skin: '#f0c4a0', height: 77, weight: 258, starter: false, number: 84,
-    attrs: { speed: 4, blocking: 6, vertical: 4, routeRunning: 5, strength: 6, hands: 4, awareness: 5, size: 9, afterCatch: 3 } },
+    attrs: { speed: 4, blocking: 6, vertical: 4, routeRunning: 5, strength: 6, hands: 6, awareness: 5, size: 9, afterCatch: 3 } },
   { name: 'Darren Waller',         short: 'Waller',       team: 'CAR', teamName: 'Carolina Panthers', skin: '#5e3c22', height: 78, weight: 245, starter: false, number: 88,
     attrs: { speed: 8, blocking: 2, vertical: 6, routeRunning: 6, strength: 4, hands: 7, awareness: 6, size: 9, afterCatch: 6 } },
   // CHI

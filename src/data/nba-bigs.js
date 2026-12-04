@@ -209,7 +209,7 @@ export const NBA_BIG_PLAYERS = [
 
   // ─── OKC ───────────────────────────────────────────────────────
   { name: 'Isaiah Hartenstein', short: 'Hartenstein', team: 'OKC', starter: true, captain: false, number: 55, height: 84, weight: 240, wingspan: 86, skin: '#caa488', position: 'C', faceCenter: [50, 41],
-    attrs: { jumpShot: 1, finishing: 6, rebounding: 9, playmaking: 5, interiorDefense: 5, speed: 3, bounce: 6, size: 8, basketballIQ: 5, clutch: 6 } },
+    attrs: { jumpShot: 1, finishing: 6, rebounding: 10, playmaking: 5, interiorDefense: 5, speed: 3, bounce: 6, size: 8, basketballIQ: 5, clutch: 6 } },
   { name: 'Chet Holmgren', short: 'Holmgren', team: 'OKC', starter: true, captain: false, number: 7, height: 84, weight: 195, wingspan: 90, skin: '#cea894', position: 'C', faceCenter: [49, 41],
     attrs: { jumpShot: 6, finishing: 7, rebounding: 7, playmaking: 4, interiorDefense: 8, speed: 6, bounce: 3, size: 8, basketballIQ: 6, clutch: 3 } },
   { name: 'Aday Mara', short: 'Mara', team: 'OKC', starter: false, captain: false, number: 15, height: 87, weight: 262, wingspan: 90, skin: '#d7ac97', position: 'C', faceCenter: [50, 47],
