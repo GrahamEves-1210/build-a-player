@@ -14,6 +14,7 @@ import { guardLeave } from '../../lib/liveLock'
 import './ovh-modes.css'
 import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import SubSeg from './ovh-modes/SubSeg'
+import TourneyBanner from './TourneyBanner'   // the daily tournament (lib/tourney.js)
 const AppAuction = lazy(() => import('./AppAuction'))
 
 // TRAIT AUCTION, the mode's own screen (Compete's old place, owner 11-26): the lobby
@@ -159,6 +160,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
         </header>
         {inQueue ? <QueueBody au={au} sportName={sportName} /> : <div className="au-hub-body">
           <div className="au-hub-main">
+            <TourneyBanner where="lobby" />
             {/* what the auction is: every position the room can draw, with its five slots (nobody picks: one queue a sport) */}
             {FS.fit && <AuctionRecord />}
             {FS.fit && <SubSeg className="au-subseg" on={sec} onPick={setSec} items={[['room', positions.length > 1 ? 'THE ROOM' : 'POSITION'], ['prizes', 'PRIZES'], ['how', 'HOW IT WORKS']]} />}

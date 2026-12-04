@@ -23,6 +23,8 @@ import { BaseQueue, str, send, parse, accept, key, keyOk, reject } from './queue
 import { competeDelta } from '../../src/lib/rating.js'
 import { bookRatings } from './rating.js'
 import { bookStreaks } from './streak.js'
+// the daily tournament's rooms are these rooms, with a tag (tourneyRoom.js): its five hooks are marked "tournament"
+import { tourneyInit, tourneyRetry, tourneyHello, tourneyFinished, tourneyEmpty, tourneyFetch, tourneyAlarm } from './tourneyRoom.js'
 
 const WAIT_MS = 2400            // the room opens, then the first card is pulled
 const EMPTY_MS = 90000          // everyone gone this long: the auction is called off
@@ -45,6 +47,7 @@ export class AuctionQueue extends BaseQueue {
 export class AuctionRoom {
   constructor(state, env) {
     this.env = env
+    this.state = state          // (tournament: its result is kept in storage)
     this.conns = new Map()      // ws → vid
     this.m = null               // { code, seed, created, sport, pos, types, bidSecs, reset, players }
     this.st = null              // { n, stage: wait|lot|sold|draw|done, lot, t0, last, high, passed, sold, soldAt, draw, L }
@@ -55,8 +58,10 @@ export class AuctionRoom {
   }
   async fetch(req) {
     const url = new URL(req.url)
+    if (url.pathname.startsWith('/t-')) return tourneyFetch(this, url)   // tournament: the hub asking (never a public path)
     if (url.pathname === '/init' && req.method === 'POST') {
       const b = await req.json()
+      if (tourneyRetry(this, b)) return new Response('ok')                // tournament: the hub's retry of a room already made
       if (!validSportPos(b.sport, b.pos)) return new Response('bad', { status: 400 })
       const players = (Array.isArray(b.players) ? b.players : []).slice(0, AUCTION_SIZE)
       if (players.length < AUCTION_MIN) return new Response('bad', { status: 400 })
@@ -67,7 +72,7 @@ export class AuctionRoom {
       this.m = { code: b.code, seed, created: Date.now(), sport: this.kit.sport, pos: this.kit.pos, ...(anyPos ? { anyPos: true } : {}), types: this.kit.types, bidSecs: BID_SECS, reset: RESET_SECS, players }
       this.keys = b.keys || {}
       this.st = { n: 0, stage: 'wait', lot: null, t0: Date.now(), last: 0, high: null, passed: [], sold: null, soldAt: 0, draw: null, L: freshLedger(players) }
-      this.at(WAIT_MS, () => this.nextLot())
+      if (!tourneyInit(this, b)) this.at(WAIT_MS, () => this.nextLot())   // tournament: it waits for its players
       return new Response('ok')
     }
     return accept(this)
@@ -159,7 +164,9 @@ export class AuctionRoom {
     this.ranked = rankAuction(this.m, this.st.L, this.kit)
     this.broadcast()
     this.rate()
+    tourneyFinished(this)                                                 // tournament: the result to the hub
   }
+  async alarm() { return tourneyAlarm(this) }                             // tournament: the start's backup
   // the ratings, as a pool's: by place (an auction is real players only)
   async rate() {
     if (this.rated || !Array.isArray(this.ranked)) return
@@ -196,6 +203,7 @@ export class AuctionRoom {
       if (!keyOk(this.keys, vid, key(msg))) return reject(ws)
       for (const [w, v] of this.conns) if (v === vid && w !== ws) { this.conns.delete(w); try { w.close(1000, 'replaced') } catch {} }
       this.conns.set(ws, vid); this.emptySince = null
+      tourneyHello(this)                                                  // tournament: all in, it starts
       return this.broadcast()
     }
     const vid = this.conns.get(ws); if (!vid) return
@@ -229,7 +237,7 @@ export class AuctionRoom {
     // everyone gone: called off after a while (a reconnect inside it carries on)
     if (!this.conns.size) {
       this.emptySince = Date.now()
-      setTimeout(() => { if (!this.conns.size && this.emptySince && Date.now() - this.emptySince >= EMPTY_MS) { clearTimeout(this.timer); this.m = null } }, EMPTY_MS + 100)
+      setTimeout(() => { if (!this.conns.size && this.emptySince && Date.now() - this.emptySince >= EMPTY_MS) { if (tourneyEmpty(this)) return; clearTimeout(this.timer); this.m = null } }, EMPTY_MS + 100)
     }
   }
 }

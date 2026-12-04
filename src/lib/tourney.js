@@ -1,0 +1,157 @@
+// THE DAILY TRAIT AUCTION TOURNAMENT, the game's side (the rules: lib/tourneyCore.js; the server: live/src/tourney.js).
+// One store for the whole page: the banner (TourneyBanner.jsx, Home and the Trait Auction lobby) and the overlay that
+// plays an entrant's rooms (TourneyHost.jsx, mounted once by main.jsx) read the same numbers.
+//   - Anyone: the day's numbers from GET /tourney/info, asked for now and then (more often near the start and while
+//     it runs). Nobody's socket is held open just to watch the banner.
+//   - An entrant (or someone tapping JOIN): a socket to the hub, which pushes the numbers, his seat and his rooms.
+// Times are the server's: every answer carries its clock, and the countdowns run on it (a phone set five minutes
+// fast still sees the right start).
+
+import { useSyncExternalStore } from 'react'
+import { LIVE_URL, LIVE_HTTP } from './liveUrl'
+import { currentToken } from './supabase'
+import { myDevice } from './live'
+import { tnPlan, nyDay, addDay } from './tourneyCore'
+
+// The game's switch (the server has its own: TOURNEY_LIVE in live/wrangler.toml). false: no banner, no overlay
+export const TOURNEY_LIVE = true
+
+// (dev server only: ?tntest=<id> follows a local server's test tournament, ?tnuid=<id> plays it as that test account)
+const DEV_Q = (() => {
+  if (!import.meta.env.DEV || typeof location === 'undefined') return {}
+  const q = new URLSearchParams(location.search)
+  return { test: q.get('tntest'), uid: q.get('tnuid') }
+})()
+export const TN_DEV_UID = DEV_Q.uid ?? null
+const testQ = DEV_Q.test ? `?test=${encodeURIComponent(DEV_Q.test)}` : ''
+
+const ENTERED_KEY = 'bap_tn_in'   // the day this device entered (the socket opens by itself on a reload)
+const readEntered = () => { try { return localStorage.getItem(ENTERED_KEY) } catch { return null } }
+const writeEntered = day => { try { if (day) localStorage.setItem(ENTERED_KEY, day); else localStorage.removeItem(ENTERED_KEY) } catch {} }
+
+let S = { info: null, skew: 0, me: null, signedIn: false, link: 'off', busy: false, why: null, open: false, seen: null }
+const subs = new Set()
+const set = patch => { S = { ...S, ...patch }; subs.forEach(f => f()) }
+export const tnServerNow = () => Date.now() + S.skew
+const takeClock = now => { if (Number.isFinite(now)) set({ skew: now - Date.now() }) }
+
+// ── the numbers anyone can see ──
+let pollTimer = null, inflight = false
+async function fetchInfo() {
+  if (inflight || !TOURNEY_LIVE) return
+  inflight = true
+  try {
+    const t0 = Date.now()
+    const r = await fetch(`${LIVE_HTTP}/tourney/info${testQ}`, { cache: 'no-store' })
+    if (r.ok) {
+      const j = await r.json()
+      // (half the round trip: the server's clock as it was when its answer left)
+      if (Number.isFinite(j.now)) set({ skew: j.now + (Date.now() - t0) / 2 - Date.now() })
+      onInfo(j)
+    }
+  } catch {} finally { inflight = false }
+  schedulePoll()
+}
+function onInfo(j) {
+  if (!j || j.t !== 'tn' || !j.day) return
+  const { me, signedIn, t, ...info } = j
+  set({ info })
+  // a device that entered today: its line to the hub, by itself
+  if (readEntered() === info.day && !sock && !final(info.status)) connect()
+}
+const final = s => s === 'done' || s === 'cancelled' || s === 'off'
+function schedulePoll() {
+  clearTimeout(pollTimer)
+  if (!subs.size || sock) return
+  const i = S.info, now = tnServerNow()
+  let ms = 5 * 60 * 1000
+  if (i?.status === 'running') ms = 15000
+  else if (i && !final(i.status)) {
+    const to = i.startAt - now
+    ms = to < 0 ? 5000 : to < 75 * 60000 ? 30000 : Math.min(ms, Math.max(5000, i.openAt - now + 500))
+  }
+  // (a tab in the background asks less often)
+  if (typeof document !== 'undefined' && document.hidden) ms = Math.max(ms, 60000)
+  pollTimer = setTimeout(fetchInfo, ms)
+}
+
+// ── an entrant's line to the hub ──
+let sock = null, sockTries = 0, sockTimer = null, wantSock = false
+function connect() {
+  if (sock || !TOURNEY_LIVE) return
+  wantSock = true
+  clearTimeout(pollTimer)
+  set({ link: 'connecting' })
+  let ws
+  try { ws = new WebSocket(`${LIVE_URL}/tourney${testQ}`) } catch { return retrySock() }
+  sock = ws
+  ws.onopen = () => {
+    sockTries = 0; set({ link: 'live' })
+    ws.send(JSON.stringify({ t: 'hello', token: currentToken(), dev: myDevice(), ...(DEV_Q.uid ? { testUid: DEV_Q.uid, testName: DEV_Q.uid.toUpperCase() } : {}) }))
+  }
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data) } catch { return }
+    if (!m || typeof m !== 'object') return
+    takeClock(m.now)
+    if (m.t === 'tn' || m.t === 'joined' || m.t === 'left') onState(m)
+  }
+  ws.onclose = () => { if (sock === ws) sock = null; set({ link: 'off' }); if (wantSock) retrySock(); else schedulePoll() }
+  ws.onerror = () => { try { ws.close() } catch {} }
+}
+function retrySock() { clearTimeout(sockTimer); sockTimer = setTimeout(connect, Math.min(10000, 600 * 2 ** sockTries++)) }
+function disconnect() { wantSock = false; clearTimeout(sockTimer); const w = sock; sock = null; try { w?.close(1000, 'bye') } catch {} set({ link: 'off' }); schedulePoll() }
+function onState(m) {
+  const { me, signedIn, t, ok, why, ...info } = m
+  const patch = { info, me: me ?? null, signedIn: !!signedIn }
+  if (t === 'joined' || t === 'left') { patch.busy = false; patch.why = ok ? null : why ?? null }
+  if (me?.entered) writeEntered(info.day)
+  else if (readEntered() === info.day && signedIn) writeEntered(null)
+  // the overlay comes up by itself when there's a room to play (a new one each round)
+  const code = me?.room?.code
+  if (me?.entered && info.status === 'running' && code && code !== S.seen) { patch.open = true; patch.seen = code }
+  set(patch)
+  // over and nothing left to show: the line can go
+  if (final(info.status) && !S.open) setTimeout(() => { if (final(S.info?.status) && !S.open) disconnect() }, 2000)
+}
+
+// ── what the screens call ──
+export function tnJoin(cos = null) {
+  if (!S.info) return
+  set({ busy: true, why: null })
+  const go = () => { try { sock?.send(JSON.stringify({ t: 'join', dev: myDevice(), cos })) } catch {} }
+  if (sock?.readyState === 1) return go()
+  connect()
+  // sent once the hello's gone (the socket answers the hello with the state first)
+  const wait = setInterval(() => { if (sock?.readyState === 1 && S.link === 'live') { clearInterval(wait); setTimeout(go, 150) } }, 100)
+  setTimeout(() => { clearInterval(wait); if (S.busy) set({ busy: false, why: 'offline' }) }, 10000)
+}
+export function tnLeave() { set({ busy: true }); try { sock?.send(JSON.stringify({ t: 'leave' })) } catch { set({ busy: false }) } }
+export const tnOpen = (on = true) => set({ open: !!on })
+// signed in or out: say hello again, as the new account
+export function tnReconnect() { if (sock) { const w = sock; sock = null; try { w.close(1000, 'account') } catch {} connect() } }
+
+export function useTourney() {
+  const s = useSyncExternalStore(fn => {
+    subs.add(fn)
+    if (subs.size === 1) { if (!S.info) fetchInfo(); else schedulePoll() }
+    return () => { subs.delete(fn); if (!subs.size) clearTimeout(pollTimer) }
+  }, () => S)
+  return s
+}
+// the clock a countdown reads: once a second, only while the page is showing (and only while something's on screen)
+let tickN = 0, tickTimer = null
+const tickFns = new Set()
+function tickSub(fn) {
+  tickFns.add(fn)
+  if (!tickTimer) tickTimer = setInterval(() => { if (typeof document !== 'undefined' && document.hidden) return; tickN++; tickFns.forEach(f => f()) }, 1000)
+  return () => { tickFns.delete(fn); if (!tickFns.size) { clearInterval(tickTimer); tickTimer = null } }
+}
+export const useTick = () => useSyncExternalStore(tickSub, () => tickN)
+
+// the next day's tournament (shown once the day's is over)
+export const tnNext = info => tnPlan(addDay(info?.day ?? nyDay(tnServerNow()), 1))
+export function clock(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`
+}
+export const etTime = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })

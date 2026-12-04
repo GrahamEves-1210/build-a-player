@@ -1,0 +1,95 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useTourney, tnOpen, tnReconnect, TOURNEY_LIVE } from '../../lib/tourney'
+import { TN_SPORT_NAME } from '../../lib/tourneyCore'
+import { useAuction, posInfo } from '../../lib/auction'
+import { useProgress, claimCoinPurchases } from '../../lib/progress'
+import { IconClose, IconTrophy } from './icons'
+import { sfx, victory } from '../../lib/juice'
+import './ovh-modes.css'
+import './tourney.css'
+const AppAuction = lazy(() => import('./AppAuction'))
+
+// THE DAILY TOURNAMENT's own screen, over whatever's on (mounted once, main.jsx): an entrant's rooms, one a round,
+// played on the Trait Auction's own floor (AppAuction) with the hub's seat, and between them where he stands. It comes
+// up by itself when his room is ready (lib/tourney.js); between rooms he can close it and the banner brings it back.
+
+const fmt = n => Number(n || 0).toLocaleString('en-US')
+
+export default function TourneyHost() {
+  const t = useTourney()
+  const prog = useProgress()
+  const uid = prog.user?.id ?? null
+  // signed in or out: the hub hears it from the new account
+  const last = useRef(uid)
+  useEffect(() => { if (last.current !== uid) { last.current = uid; tnReconnect() } }, [uid])
+  if (!TOURNEY_LIVE || !t.open || !t.me?.entered || !t.info) return null
+  return <Host t={t} user={prog.user} />
+}
+
+function Host({ t, user }) {
+  const { info, me } = t
+  const sport = info.sport
+  const sportKey = sport === 'bucket' ? 'bucket' : sport === 'soccer' ? 'soccer' : 'nfl'
+  // soccer's auction cards (the striker) come with its own look
+  const [kit, setKit] = useState(sport !== 'soccer')
+  useEffect(() => { if (sport === 'soccer') import('../../lib/soccerAuctionUi').then(() => setKit(true)).catch(() => setKit(true)) }, [sport])
+  const au = useAuction({ enabled: kit, user, sport: sportKey, seat: me.seat })
+  const room = me.room
+  // into each room once, when the hub has it made: straight in, or after a moment on the last room's result
+  const tried = useRef(new Set())
+  useEffect(() => {
+    if (!kit || !room?.code || room.status !== 'live' || tried.current.has(room.code) || au.match?.code === room.code) return
+    const id = setTimeout(() => { tried.current.add(room.code); au.enterRoom(room.code, room.players) }, au.phase === 'result' ? 6000 : 0)
+    return () => clearTimeout(id)
+  }, [kit, room?.code, room?.status, au.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the champion: the prize is on his account (coin_purchases); collected now, and again in case it lands late
+  const paidAsk = useRef(false)
+  useEffect(() => {
+    if (!me.champion || paidAsk.current) return
+    paidAsk.current = true
+    setTimeout(() => victory(), 300)
+    const ts = [1500, 20000, 60000].map(ms => setTimeout(() => claimCoinPurchases(), ms))
+    return () => ts.forEach(clearTimeout)
+  }, [me.champion])
+
+  const playing = (au.phase === 'auction' || au.phase === 'result') && au.match?.code
+  const inLot = au.phase === 'auction'
+  const roomPos = au.match?.pos && au.st?.n > 0 ? posInfo(au.kit.sport, au.match.pos) : null
+  const sportName = (TN_SPORT_NAME[sport] ?? '').toUpperCase()
+  const close = () => { sfx('tap'); if (!inLot) { au.leave(); tnOpen(false) } }
+
+  // where he stands, between rooms and on a room's result
+  let verdict = null
+  if (me.champion) verdict = { k: 'champ', big: 'CHAMPION', line: `${fmt(info.entrants)} players · ${fmt(info.prize)} coins` }
+  else if (info.status === 'cancelled') verdict = { k: 'out', big: 'CALLED OFF', line: 'No result today' }
+  else if (au.phase === 'result' && room?.status !== 'done') {
+    // the room's just ended and the hub hasn't said yet: what the room's own ranking says
+    const mine = au.ranked.find(p => p.vid === me.seat?.vid)
+    verdict = mine?.place === 1 && !mine.forfeit ? { k: 'through', big: 'YOU GO THROUGH', line: 'Waiting on the other rooms' } : { k: 'out', big: `OUT IN ROUND ${info.round}`, line: `${fmt(info.remaining)} still playing` }
+  } else if (!me.alive) verdict = { k: 'out', big: `OUT IN ROUND ${me.outRound ?? info.round}`, line: `${fmt(info.remaining)} still playing` }
+  else if (room?.status === 'done' && room.won) verdict = { k: 'through', big: `THROUGH TO ROUND ${info.round + 1}`, line: info.roomsLeft ? `Waiting on ${info.roomsLeft} room${info.roomsLeft === 1 ? '' : 's'}` : 'The next round is being drawn' }
+  else if (!room || room.status === 'pending') verdict = { k: 'wait', big: `ROUND ${info.round}`, line: 'Your room is being set' }
+  else if (room.status === 'live' && !playing) verdict = { k: 'wait', big: `ROUND ${info.round}`, line: 'Taking your seat' }
+
+  return (
+    <div className={`ag-screen cp au-screen cp--${sportKey} tn-host${playing ? ' is-live' : ''}`} role="dialog" aria-label="Daily tournament">
+      <div className="ag-screen-head tn-host-head">
+        <div>
+          <span className="ag-eyebrow">DAILY TOURNAMENT · {sportName}{roomPos ? ` · ${roomPos.tag}` : ''}</span>
+          <h1 className="ag-h1">Round {info.round}{info.rounds ? <small> of {info.rounds}</small> : null}</h1>
+        </div>
+        <span className="tn-host-left"><b>{fmt(info.remaining)}</b><small>REMAINING</small></span>
+        {!inLot && <button className="ag-round-btn" onClick={close} aria-label="Close"><IconClose size={16} /></button>}
+      </div>
+      {verdict && (!playing || au.phase === 'result') && (
+        <div className={`tn-verdict is-${verdict.k} ag-pop`}>
+          {verdict.k === 'champ' && <IconTrophy size={28} />}
+          <b>{verdict.big}</b>
+          <span>{verdict.line}</span>
+          {!playing && (verdict.k === 'out' || verdict.k === 'champ') && <button className="ag-btn ag-btn--ghost" onClick={close}>HOME</button>}
+        </div>
+      )}
+      {playing && <Suspense fallback={null}><AppAuction au={au} posName={roomPos?.tag ?? ''} onHome={() => tnOpen(false)} onPlayAgain={() => {}} /></Suspense>}
+    </div>
+  )
+}
