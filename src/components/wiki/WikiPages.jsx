@@ -1,4 +1,4 @@
-import RatingsTable, { POOLS, RATINGS_AS_OF, RATINGS_DATES, fmtDate, poolCounts, useLazyPools } from '../RatingsTable'
+import RatingsTable, { POOLS, RATINGS_DATES, fmtDate, poolCounts, useLazyPools } from '../RatingsTable'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { BASEBALL_LIVE } from '../../lib/baseballLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
@@ -6,73 +6,44 @@ import { CFB_LIVE } from '../../lib/cfbLive'
 import { FRANCHISE_LIVE } from '../../lib/franchiseLive'
 import { BAT_TYPES, PIT_TYPES, MLB_ATTR } from '../../data/mlb-attrs'
 import { Link, andList } from './wikiBits'
-import { GameplayPage, GAMEPLAY_TOC, SeasonsPage, SEASONS_TOC } from './wikiGame'
+import { GameplayPage, GAMEPLAY_TOC } from './wikiGame'
 import { CareerPage, CAREER_TOC } from './wikiCareer'
 import { FranchisePage, FRANCHISE_TOC } from './wikiFranchise'
 import { CollegePage, COLLEGE_TOC } from './wikiCollege'
 import { SoccerPage, SOCCER_TOC } from './wikiSoccer'
 import { ModesPage, MODES_TOC } from './wikiModes'
-import { RewardsPage, REWARDS_TOC, LeaderboardsPage, LEADERBOARDS_TOC } from './wikiRewards'
-import { FaqPage, FAQ_TOC } from './wikiFaq'
-import { SITE_SUMMARY } from '../../lib/siteCopy'
+import { RewardsPage, REWARDS_TOC } from './wikiRewards'
 
-// The wiki's pages. Each is a component plus a table of contents the shell uses for the sidebar and search. Every
-// page is written from the game's own code and reads its numbers from the modules the game runs on, so a change to
-// a price, a rule or a roster shows here on the next build.
-//
-// The switches it reads: a mode's page or section appears when its switch is on, and nothing about a mode that's
-// off shows anywhere, search included. LB_LIVE, OL_LIVE, K_LIVE, SOCCER_LIVE, CFB_LIVE, CBB_LIVE, FRANCHISE_LIVE,
-// BASEBALL_LIVE (lib/*Live.js); CFB_CLOUD / CBB_CLOUD
-// (components/cfb/cfbShared.js, cbb/cbbShared.js) for whether college seasons are saved to the account.
+// The wiki's pages. Each is a component plus its section list, which feeds search. The numbers on the pages are
+// read from the modules the game runs on, so a change to a price, a rule or a roster shows on the next build.
+// A mode's page or section appears only while its switch is on (lib/*Live.js), search included.
+// Trimmed 12-03 (owner: "obviously AI vibe-coded"): Questions, Seasons, Leaderboards and Behind the scenes were
+// folded into Overview, Gameplay, Rewards and Ratings; Wiki.jsx sends their old addresses on.
 
 const sportName = sport => (sport === 'nfl' ? 'Football' : sport === 'soccer' ? 'Soccer' : sport === 'baseball' ? 'Baseball' : 'Basketball')
 const COLLEGE_ON = CFB_LIVE || CBB_LIVE
-const poolName = c => `${sportName(c.sport)} · ${c.label === sportName(c.sport) ? 'forwards and midfielders' : c.label}`
+const poolName = c => `${sportName(c.sport)}: ${c.label === sportName(c.sport) ? 'forwards and midfielders' : c.label}`
 
-// ── Main page ────────────────────────────────────────────────────────────────
+// ── Overview ─────────────────────────────────────────────────────────────────
 function MainPage({ go }) {
-  const counts = poolCounts().filter(c => c.current || c.legends)   // (soccer's pools load with the Ratings page)
   const fbPos = POOLS.filter(p => p.sport === 'nfl').map(p => p.label)
-  const games = ['Build-A-Player (football)', 'Build-A-Bucket (basketball)', ...(SOCCER_LIVE ? ['Soccer'] : []), ...(BASEBALL_LIVE ? ['Baseball'] : [])]
-  const modes = [...(FRANCHISE_LIVE ? ['Franchise'] : []), 'Career', ...(CFB_LIVE ? ['College Football'] : []), ...(CBB_LIVE ? ['College Basketball'] : []), 'Trait Auction', 'Blacktop', 'Salary Cap', 'Squad Builder', 'Depth Chart', 'Daily Challenge', 'Sandbox']
   return (
     <>
-      <table className="wk-infobox">
-        <caption>Build-A-Player</caption>
-        <tbody>
-          <tr><td colSpan={2}><img src="/bap-mark.webp" alt="Build-A-Player logo" /></td></tr>
-          <tr><th>Type</th><td>Free browser game</td></tr>
-          <tr><th>Sports</th><td>{games.map((g, i) => <span key={g}>{i > 0 && <br />}{g}</span>)}</td></tr>
-          <tr><th>Positions</th><td>{fbPos.join(', ')}<br />Guard, Big{SOCCER_LIVE && <><br />Striker</>}{BASEBALL_LIVE && <><br />Batter, Pitcher</>}</td></tr>
-          <tr><th>Modes</th><td>{modes.join(', ')}</td></tr>
-          <tr><th>Developer</th><td>Playmaker Games (independent)</td></tr>
-          <tr><th>Platform</th><td>Web browser</td></tr>
-          <tr><th>Ratings as of</th><td>{fmtDate(RATINGS_AS_OF)}</td></tr>
-          <tr><th>Website</th><td><a href="/">build-a-player.com</a></td></tr>
-        </tbody>
-      </table>
-      <p className="wk-lead">{SITE_SUMMARY}</p>
-      <p>This wiki explains how every part of the game works, written from the game's own code: the spin, the 0–11 scale, the overall formulas, the seasons, every mode, the rewards, and every player's ratings. The numbers on these pages are read from the game itself, so they change when the game does.</p>
+      <p className="wk-lead">Build-A-Player is a free sports game played in the browser. Every rating on a build comes from a different real player: the first wheel lands on a team, the second on one of its players, and the build keeps one of his ratings. Fill every slot and the build gets an overall rating, then plays a season{FRANCHISE_LIVE ? ', a career or a franchise' : ' or a career'}.</p>
 
-      <h2 id="start">Start here</h2>
-      <ul className="wk-start">
-        {PAGES.filter(p => p.slug !== 'main').map(p => <li key={p.slug}><Link go={go} to={p.slug}>{p.title}</Link><span>{p.blurb}</span></li>)}
+      <h2 id="sports">Sports</h2>
+      <ul>
+        <li><b>Football</b> builds an NFL {andList(fbPos)}{CFB_LIVE ? ', and has a college football mode' : ''}.</li>
+        <li><b>Basketball</b>, called Build-A-Bucket and found at <a href="/bucket">/bucket</a>, builds an NBA guard or big{CBB_LIVE ? ', and has a college basketball mode' : ''}.</li>
+        {SOCCER_LIVE && <li><b>Soccer</b>, at <a href="/soccer">/soccer</a>, builds a striker from Champions League players or World Cup legends.</li>}
+        {BASEBALL_LIVE && <li><b>Baseball</b> builds a batter or a pitcher.</li>}
       </ul>
 
-      <h2 id="sports">The sports</h2>
-      <p><b>Build-A-Player</b> is the football game: {andList(POOLS.filter(p => p.sport === 'nfl').map(p => p.plural))}, played through a 17-game NFL season with the playoffs, the Super Bowl and the awards. <b>Build-A-Bucket</b> is basketball, at <a href="/bucket">build-a-player.com/bucket</a>: guards and bigs with ten ratings, an 82-game season, the play-in and four best-of-seven rounds.{SOCCER_LIVE && <> <b>Soccer</b> is at <a href="/soccer">build-a-player.com/soccer</a>: a striker with nine ratings, played through a Champions League campaign or a World Cup.</>}{BASEBALL_LIVE && <> <b>Baseball</b> builds a batter or a pitcher (see <Link go={go} to="baseball">Baseball</Link>).</>}{COLLEGE_ON && <> The <b>college modes</b> ({andList([...(CFB_LIVE ? ['College Football'] : []), ...(CBB_LIVE ? ['College Basketball'] : [])])}) play real college seasons and lead into Career.</>}</p>
+      <h2 id="accounts">Accounts</h2>
+      <p>The game is free and needs no download. Everything can be played as a guest, but only an account earns XP and coins, appears on the leaderboards and keeps builds, seasons and careers across devices.</p>
 
-      <h2 id="numbers">By the numbers</h2>
-      <div className="wk-table-wrap">
-        <table className="wikitable">
-          <thead><tr><th>Pool</th><th className="num">Current players</th><th className="num">All-time legends</th><th>Ratings last changed</th></tr></thead>
-          <tbody>
-            {counts.map(c => <tr key={c.id}><td>{poolName(c)}</td><td className="num">{c.current || '…'}</td><td className="num">{c.legends || '…'}</td><td>{fmtDate(c.updated)}</td></tr>)}
-          </tbody>
-        </table>
-      </div>
-      {counts.some(c => c.sport === 'soccer') && <p>In soccer the two columns are the Champions League pool and the World Cup legends.</p>}
-      <p>Every rating sits on a 0–11 scale shown as letter grades from F to S. The full lists are on the <Link go={go} to="ratings">Ratings</Link> page.</p>
+      <h2 id="start">Getting started</h2>
+      <p><Link go={go} to="gameplay">How to play</Link> covers spinning, the rating scale and how seasons are simulated. <Link go={go} to="ratings">Player ratings</Link> lists every player in the game with his grades.</p>
     </>
   )
 }
@@ -81,8 +52,8 @@ function MainPage({ go }) {
 function BaseballPage() {
   return (
     <>
-      <p className="wk-lead"><b>Baseball</b> builds a batter or a pitcher from real MLB players, nine ratings each, and plays him through a season. A pitcher's pitches are graded only if he throws them, so a pitch spin only lands on a pitcher who has that pitch; Changeup covers his changeup or splitter, whichever is better.</p>
-      <h2 id="ratings">The ratings</h2>
+      <p className="wk-lead">Baseball builds a batter or a pitcher from real MLB players, nine ratings each. A pitch spin only lands on a pitcher who throws that pitch.</p>
+      <h2 id="ratings">Ratings</h2>
       <div className="wk-table-wrap">
         <table className="wikitable">
           <thead><tr><th>Position</th><th>Ratings</th></tr></thead>
@@ -102,54 +73,39 @@ function RatingsPage({ query, pool }) {
   const counts = poolCounts()
   return (
     <>
-      <p className="wk-lead">The full pools the spins draw from. The table reads the game's data files directly, so it changes whenever the ratings do; the dates are the last time each pool's file changed. Tap a column to sort. <b>Avg</b> is the plain average of a player's ratings.</p>
+      <p>Every player the wheels can land on. Click a column to sort. Avg is the plain average of a player's ratings.</p>
+      <h2 id="table" style={{ marginTop: 18 }}>All players</h2>
+      <RatingsTable key={`${query}|${pool}`} initialQuery={query} initialPool={pool} />
+      <p className="wk-note">Last change: {fmtDate(RATINGS_DATES.all)}. Spot a rating that looks wrong? Email <a href="mailto:buildaplayer@outlook.com">buildaplayer@outlook.com</a>.</p>
+
+      <h2 id="how-rated">How players are rated</h2>
+      <p>Every rating is set by hand on the 0–11 scale, position by position. The top of the scale is anchored by the best ever: Dan Marino's arm is an 11, and so are Tom Brady's processing and leadership. Current players are graded against those marks and updated through the season. All-Time pools are picked franchise by franchise.</p>
       <div className="wk-table-wrap">
         <table className="wikitable">
-          <thead><tr><th>Pool</th><th className="num">Current</th><th className="num">All-time</th><th>Last changed</th></tr></thead>
+          <thead><tr><th>Pool</th><th className="num">Current</th><th className="num">All-Time</th><th>Last changed</th></tr></thead>
           <tbody>{counts.map(c => <tr key={c.id}><td>{poolName(c)}</td><td className="num">{c.current || '…'}</td><td className="num">{c.legends || '…'}</td><td>{fmtDate(c.updated)}</td></tr>)}</tbody>
         </table>
       </div>
-      {SOCCER_LIVE && <p>In soccer the two columns are the Champions League pool and the World Cup legends.</p>}
-      <h2 id="table">All ratings</h2>
-      <RatingsTable key={`${query}|${pool}`} initialQuery={query} initialPool={pool} />
-      <p className="wk-hat" style={{ marginTop: 10 }}>Latest change across all pools: {fmtDate(RATINGS_DATES.all)}.</p>
+      {SOCCER_LIVE && <p className="wk-note">In soccer, Current is the Champions League pool and All-Time the World Cup legends.</p>}
     </>
   )
 }
 
-// ── Behind the scenes ────────────────────────────────────────────────────────
-function BehindPage({ go }) {
-  return (
-    <>
-      <h2 id="ratings-from">Where the ratings come from</h2>
-      <p>Every rating is set by hand on the 0–11 scale, position by position, with anchors at the top: Dan Marino's arm is an 11, Tom Brady's processing and leadership are 11s, and current players are graded against those same marks. Current rosters are updated through the season; All-Time pools are picked franchise by franchise. Team grades are fitted to real results: the NFL's 1–10 offense and defense grades, the NBA's ratings out of 100 fitted to the 2025–26 standings{SOCCER_LIVE ? ', the Opta Power Rankings for the soccer clubs' : ''}{COLLEGE_ON ? ', and ESPN\'s power index for the college teams' : ''}.</p>
-      <h2 id="random">How random the game is</h2>
-      <p>Every build deals from its own seed, so reloading in the middle of a spin deals the same player again. The Daily Challenge and the Salary Cap board are <b>seeded</b> the same for everyone, so all players see the same spins. Seasons are played one game at a time at the chances on the <Link go={go} to="seasons">Seasons</Link> page, which is why the same build can go 13–4 one day and 9–8 the next. A result is never changed after the fact: the stories, awards and box scores are read from what the games produced, and a season in progress comes back the same after a reload.</p>
-      <h2 id="stack">What it runs on</h2>
-      <p>Build-A-Player is a React app built with Vite and served from Cloudflare Pages. Accounts, saves and leaderboards are on Supabase, and the live games (the Trait Auction, Blacktop) run on a Cloudflare Worker that checks every result. It is an independent fan project by Playmaker Games LLC, with no tie to the NFL, the NBA, the NCAA{SOCCER_LIVE ? ', FIFA, UEFA' : ''}, their teams{SOCCER_LIVE ? ', clubs' : ''} or players.</p>
-    </>
-  )
-}
-
-// slug, title, the line on the Main Page (blurb), the page, its contents ([id, label, search words])
+// slug, title (the page list), heading (the page's h1, if not the title), description (meta and search), the page,
+// its sections ([id, label, search words])
 export const PAGES = [
-  { slug: 'main', title: 'Main Page', heading: 'Build-A-Player Wiki', description: `How Build-A-Player works: spins, ratings, overall formulas, seasons, Career${FRANCHISE_LIVE ? ', Franchise' : ''}${COLLEGE_ON ? ', the college modes' : ''}${SOCCER_LIVE ? ', soccer' : ''}, every mode, rewards and every player rating.`, Component: MainPage,
-    toc: [['start', 'Start here'], ['sports', 'The sports'], ['numbers', 'By the numbers']] },
-  { slug: 'faq', title: 'Questions', heading: 'Questions about Build-A-Player', blurb: 'Short answers: what the game is, the ratings, the best players, Career, Franchise, playing online.', description: 'Short answers about Build-A-Player: what it is, whether it is free, how the ratings work, the best quarterbacks and NBA players in the game, Career, Franchise and the online modes.', Component: FaqPage, toc: FAQ_TOC },
-  { slug: 'gameplay', title: 'Gameplay', blurb: 'Home, spinning, the 0–11 scale, positions and how the overall is worked out.', description: 'Home and the sport picker, spins and respins, the 0–11 rating scale, every position\'s ratings, and the overall formulas and weights.', Component: GameplayPage, toc: GAMEPLAY_TOC },
-  { slug: 'seasons', title: 'Seasons', blurb: SOCCER_LIVE ? 'How an NFL, NBA or soccer season is simulated, through the playoffs, the knockouts and the awards.' : 'How an NFL or NBA season is simulated, through the playoffs and the awards.', description: 'How a season is simulated: team grades, schedules, win chances, stats, playoffs and awards.', Component: SeasonsPage, toc: SEASONS_TOC },
-  { slug: 'career', title: 'Career', blurb: 'One player from the draft to the Hall of Fame: seasons, trades, contracts, development, legacy.', description: 'Career mode: the face creator, the combine and draft, seasons, trade demands and the deadline, contracts, development points and trait costs, aging, legacy and the Hall of Fame.', Component: CareerPage, toc: CAREER_TOC },
-  ...(FRANCHISE_LIVE ? [{ slug: 'franchise', title: 'Franchise', blurb: 'Run an NFL team: the coach, the cap, re-signing, free agency, scouting and the draft.', description: 'Franchise mode: the coach build, game day, play-callers, Black Monday, contracts and the cap, re-sign talks, free agency, scouting, the draft and potential.', Component: FranchisePage, toc: FRANCHISE_TOC }] : []),
-  ...(COLLEGE_ON ? [{ slug: 'college', title: 'College', blurb: `${andList([...(CFB_LIVE ? ['College Football'] : []), ...(CBB_LIVE ? ['College Basketball'] : [])])}: offers, class years, the season and the draft.`, description: 'The college modes: conferences, offers, class years, upgrade points, the season, awards, draft stock, the transfer portal and Start in College.', Component: CollegePage, toc: COLLEGE_TOC }] : []),
-  ...(SOCCER_LIVE ? [{ slug: 'soccer', title: 'Soccer', blurb: 'The striker\'s nine ratings, the Champions League and World Cup pools, and the season.', description: 'Soccer: the nine striker ratings, the Champions League wheel and season, the World Cup legends, and the soccer modes.', Component: SoccerPage, toc: SOCCER_TOC }] : []),
-  ...(BASEBALL_LIVE ? [{ slug: 'baseball', title: 'Baseball', blurb: 'Batters and pitchers.', description: 'Baseball: batters, pitchers and their ratings.', Component: BaseballPage, toc: [['ratings', 'The ratings', 'batter pitcher']] }] : []),
-  { slug: 'modes', title: 'Modes', blurb: 'The Trait Auction, Blacktop, Salary Cap, Squad Builder, the Depth Chart and Sandbox.', description: 'Current and All-Time, the Trait Auction, Blacktop, Salary Cap, Squad Builder, the Depth Chart mini game and Sandbox.', Component: ModesPage, toc: MODES_TOC },
-  { slug: 'rewards', title: 'Rewards', blurb: 'XP, levels, coins, the Shop, boosts, the Builder Pass, BAP Pro, cards and achievements.', description: 'XP and levels, the Daily tab, coins, the Shop, boosts, the Builder Pass, BAP Pro, cards and sets, and achievements.', Component: RewardsPage, toc: REWARDS_TOC },
-  { slug: 'leaderboards', title: 'Leaderboards', blurb: 'The Ranks tab: online, today\'s boards and records, and profiles.', description: 'The Ranks tab: online boards, today\'s boards, records by sport and position, and profiles.', Component: LeaderboardsPage, toc: LEADERBOARDS_TOC },
-  { slug: 'ratings', title: 'Ratings', blurb: 'Every player in every pool, sortable and searchable.', description: 'Every player rating in the game, current and all-time, sortable and searchable, with the date each pool last changed.', Component: RatingsPage,
-    toc: [['table', 'All ratings', 'players table search sort']] },
-  { slug: 'behind-the-scenes', title: 'Behind the scenes', blurb: 'Where the ratings come from, how random the game is, what it runs on.', description: 'Where the ratings come from, how random the game is, and what Build-A-Player runs on.', Component: BehindPage,
-    toc: [['ratings-from', 'Where the ratings come from', 'anchors Marino Brady'], ['random', 'How random the game is', 'seeded dice seed'], ['stack', 'What it runs on', 'React Vite Cloudflare Supabase']] },
+  { slug: 'main', title: 'Overview', heading: 'Build-A-Player Wiki', description: `How Build-A-Player works: spinning, ratings, seasons, Career${FRANCHISE_LIVE ? ', Franchise' : ''}${COLLEGE_ON ? ', college' : ''}${SOCCER_LIVE ? ', soccer' : ''}, the other modes, rewards and every player's ratings.`, Component: MainPage,
+    toc: [['sports', 'Sports', 'football basketball bucket soccer'], ['accounts', 'Accounts', 'free price guest account sign in save']] },
+  { slug: 'gameplay', title: 'How to play', description: 'How a build works in Build-A-Player: spins and respins, the 0–11 rating scale, each position\'s ratings, the overall rating, and how NFL and NBA seasons are simulated.', Component: GameplayPage, toc: GAMEPLAY_TOC },
+  { slug: 'career', title: 'Career', description: 'Career mode: the draft, seasons, contracts and trades, development, aging, legacy and the Hall of Fame.', Component: CareerPage, toc: CAREER_TOC },
+  ...(FRANCHISE_LIVE ? [{ slug: 'franchise', title: 'Franchise', description: 'Franchise mode: run a real NFL or NBA team. The coach, the season, the staff, the salary cap, free agency, scouting and the draft.', Component: FranchisePage, toc: FRANCHISE_TOC }] : []),
+  ...(COLLEGE_ON ? [{ slug: 'college', title: 'College', description: `${andList([...(CFB_LIVE ? ['College Football'] : []), ...(CBB_LIVE ? ['College Basketball'] : [])])}: offers, class years, the season, awards, the transfer portal and the draft.`, Component: CollegePage, toc: COLLEGE_TOC }] : []),
+  ...(SOCCER_LIVE ? [{ slug: 'soccer', title: 'Soccer', description: 'Soccer: the striker\'s ratings, the Champions League and World Cup pools, and the season.', Component: SoccerPage, toc: SOCCER_TOC }] : []),
+  ...(BASEBALL_LIVE ? [{ slug: 'baseball', title: 'Baseball', description: 'Baseball: batters, pitchers and their ratings.', Component: BaseballPage, toc: [['ratings', 'Ratings', 'batter pitcher']] }] : []),
+  { slug: 'modes', title: 'Other modes', description: 'Current and All-Time, the Trait Auction, Blacktop, Salary Cap, Squad Builder, the Depth Chart and Sandbox.', Component: ModesPage, toc: MODES_TOC },
+  { slug: 'rewards', title: 'Rewards', description: 'XP and levels, the Daily tab, coins and the Shop, the Builder Pass, BAP Pro, cards, achievements and leaderboards.', Component: RewardsPage, toc: REWARDS_TOC },
+  { slug: 'ratings', title: 'Player ratings', description: 'Every player rating in Build-A-Player, current and all-time, sortable and searchable, with how the ratings are set.', Component: RatingsPage,
+    toc: [['table', 'All players', 'players table search sort'], ['how-rated', 'How players are rated', 'anchors Marino Brady hand graded']] },
 ]
 
 export const SEARCH_INDEX = PAGES.flatMap(p => [

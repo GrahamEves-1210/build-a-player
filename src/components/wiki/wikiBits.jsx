@@ -57,4 +57,4 @@ export function useMods(list) {
   const got = list.map(([k, l]) => useMod(k, l)) // eslint-disable-line react-hooks/rules-of-hooks
   return got.every(Boolean) ? got : null
 }
-export const Loading = () => <p className="wk-loading" role="status">Loading the numbers from the game…</p>
+export const Loading = () => <p className="wk-loading" role="status">Loading…</p>
