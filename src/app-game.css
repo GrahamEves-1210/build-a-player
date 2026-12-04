@@ -9036,7 +9036,7 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .cr-past-honors b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; color: var(--ag-text); }
 
 /* The five menu pages (Home, Shop, Daily, Ranks, Profile; owner 12-03/04): playmkr.net's navy, darkened, on every sport;
-   each sport keeps its own accent. Football's green matched to the logo's green (#5BF25F, owner 12-04). */
+   each sport keeps its own accent. */
 .ag-home.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, html body .prf-page.prf-page {
   --bap-bg: #010205; --bap-s1: #030714; --bap-s2: #060c21; --bap-s3: #08112b;
   --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(203 216 245 / 0.72);
@@ -9050,12 +9050,6 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .ag-home.ag-home .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
 .ag-home.ag-home .ag-sport { background: #030714; }
 .ag-home.ag-home .ag-stage .ag-positions { background: #060c21; border-top-color: rgb(170 196 255 / 0.22); }
-.ag-home.ag-home--nfl {
-  --bap-accent: #5BF25F; --bap-accent-ink: #5BF25F; --bap-on-accent: #06120d; --bap-btn-fill: #5BF25F;
-  --hm-a: #5BF25F; --hm-on: #06120d;
-  --ag-a1: #5BF25F; --ag-a2: #5BF25F; --ag-on: #06120d; --ag-accent: #5BF25F; --ag-grad: #5BF25F;
-}
-html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #5BF25F; --ag-on: #06120d; }
 .ag-screen.dv2 :is(.dc-streak-bar, .dc-card) { background: #030714 !important; border-color: rgb(170 196 255 / 0.13) !important; }
 .ag-screen:is(.sh, .lbd-screen, .dv2) .lg-head, .ag-screen:is(.sh, .lbd-screen, .dv2) .ag-screen-head { background: transparent; }
 /* How to play strip, the fourth panel (owner 12-04: corners and gaps off): one gap both ways, the tiles' corners
