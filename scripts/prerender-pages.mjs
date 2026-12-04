@@ -23,10 +23,11 @@ const clean = isClean()
 process.env.NODE_ENV = 'production'
 const { createServer } = await import('vite')
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', mode: 'production' })
-let wiki, legal, copy
+let wiki, legal, copy, faq
 try {
   const m = await vite.ssrLoadModule('/scripts/seo/ssr-entry.jsx')
   wiki = await m.renderWiki()
+  faq = m.homeFaq()
   legal = m.renderLegal()
   copy = m.copy
 } finally { await vite.close() }
@@ -40,8 +41,6 @@ const SHELL = readFileSync('dist/index.html', 'utf8')
 if (!SHELL.includes('<div id="root"></div>')) throw new Error('prerender-pages: dist/index.html has no empty #root (run it once, after the other prerender steps)')
 const crumbsLd = list => ldScript({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) })
-const faqLd = faq => ldScript({ '@context': 'https://schema.org', '@type': 'FAQPage',
-  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
 
 // the shell with one page's head and text. helmet: the page's React side sets its own description and canonical
 // (react-helmet-async), so those carry data-rh and get replaced rather than doubled; the wiki sets its canonical too
@@ -70,10 +69,10 @@ const sitemap = []   // [path, lastmod, changefreq, priority]
 const wikiSrc = lastChanged(['src/components/wiki', 'src/components/RatingsTable.jsx', 'src/data', 'src/lib/siteCopy.js'])
 for (const w of wiki) {
   const crumbs = [['Build-A-Player', '/'], ['Wiki', '/wiki'], ...(w.slug === 'main' ? [] : [[w.title.replace(/ - Build-A-Player Wiki$/, ''), w.path]])]
-  const head = [crumbsLd(crumbs), ...(w.faq ? [faqLd(w.faq)] : [])].join('\n    ')
+  const head = crumbsLd(crumbs)
   const file = w.slug === 'main' ? 'dist/wiki.html' : `dist/wiki/${w.slug}.html`
   write(file, page({ path: w.path, title: w.title, desc: w.description, body: w.html, head, helmet: true, helmetCanonical: true }))
-  sitemap.push([w.path, wikiSrc, w.slug === 'main' || w.slug === 'ratings' ? 'weekly' : 'monthly', w.slug === 'main' ? '0.8' : w.slug === 'faq' ? '0.7' : '0.6'])
+  sitemap.push([w.path, wikiSrc, w.slug === 'main' || w.slug === 'ratings' ? 'weekly' : 'monthly', w.slug === 'main' ? '0.8' : '0.6'])
 }
 
 // ── About, Privacy, Terms ──
@@ -91,7 +90,6 @@ for (const [slug, title, desc, src, prio] of LEGAL) {
 // ── Home ──
 const hasRatings = s => existsSync(`dist/${s}/ratings.html`)
 const wikiLinks = wiki.filter(w => w.slug !== 'main').map(w => `<li><a href="${w.path}">${esc(w.title.replace(/ - Build-A-Player Wiki$/, ''))}</a>: ${esc(w.description)}</li>`).join('\n          ')
-const faq = wiki.find(w => w.faq)?.faq ?? []
 const homeBody = `        <h1>Build-A-Player: Build a Player from Real NFL, NBA &amp; Soccer Stars</h1>
         <p>${esc(SITE_SUMMARY)}</p>
         <h2>How it works</h2>
@@ -111,7 +109,6 @@ const homeBody = `        <h1>Build-A-Player: Build a Player from Real NFL, NBA 
         </ul>
         <h2>Questions</h2>
         ${faq.slice(1, 6).map(([q, a]) => `<h3>${esc(q)}</h3>\n        <p>${esc(a)}</p>`).join('\n        ')}
-        <p><a href="/wiki/faq">More questions</a></p>
         <h2>The wiki</h2>
         <ul>
           ${wikiLinks}

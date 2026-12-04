@@ -45,7 +45,7 @@ const BODY = `<main class="seo-prerender seo-landing">
           ${MODES.map(([n, d]) => `<li><b>${esc(n)}.</b> ${esc(d)}</li>`).join('\n          ')}
         </ul>
         <h2>Learn more</h2>
-        <p><a href="/wiki/seasons">How an NBA season is simulated</a> &middot; <a href="/wiki/ratings">Every player&rsquo;s ratings</a> &middot; <a href="/wiki/faq">Questions</a> &middot; <a href="/wiki/career">Career</a> &middot; <a href="/">Build-A-Player (football)</a></p>
+        <p><a href="/wiki/gameplay#nba">How an NBA season is simulated</a> &middot; <a href="/wiki/ratings">Every player&rsquo;s ratings</a> &middot; <a href="/wiki">Wiki</a> &middot; <a href="/wiki/career">Career</a> &middot; <a href="/">Build-A-Player (football)</a></p>
         <p>${esc(NOT_AFFILIATED)}</p>
       </main>`
 

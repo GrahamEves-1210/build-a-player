@@ -2,20 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import './wiki.css'
 import { PAGES, SEARCH_INDEX, POOLS, useLazyPools } from './WikiPages'
-import { RATINGS_AS_OF, fmtDate } from '../RatingsTable'
-import { SOCCER_LIVE } from '../../lib/soccerLive'
+import { fmtDate } from '../RatingsTable'
 import SiteFooter from '../SiteFooter'
 
-// The Build-A-Player Wiki: its own page, with its own header, search, page
-// tabs and sidebar, and none of the game's chrome. Pages live at /wiki and
+// The Build-A-Player Wiki: its own page, with its own header, search and page
+// list, and none of the game's chrome. Pages live at /wiki and
 // /wiki/<slug>; the shell owns that routing (App only knows "the wiki is open").
 
 const BUILD_DATE = typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : null
 export const wikiPath = slug => (slug === 'main' ? '/wiki' : `/wiki/${slug}`)
+// pages folded into others (12-03): their old addresses open the page that took them in (public/_redirects 301s them too)
+const MOVED = { faq: ['main'], seasons: ['gameplay', 'seasons'], leaderboards: ['rewards', 'leaderboards'], 'behind-the-scenes': ['ratings'] }
 export const slugFromPath = path => {
   const m = /^\/wiki\/?([a-z0-9-]*)/.exec(path || '')
   const s = m?.[1] || 'main'
-  return PAGES.some(p => p.slug === s) ? s : 'main'
+  return PAGES.some(p => p.slug === s) ? s : MOVED[s]?.[0] ?? 'main'
 }
 // a section's heading: some pages load their numbers first, so keep looking for a moment until it's there
 function scrollToId(id, tries = 25) {
@@ -52,8 +53,13 @@ export default function Wiki({ onExit }) {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  // a hash in the URL on arrival (shared section link)
-  useEffect(() => { const h = window.location.hash.slice(1); if (h) setTimeout(() => scrollToId(h), 120) }, []) // eslint-disable-line
+  // a hash in the URL on arrival (shared section link); an old page's address is swapped for the page that has it now
+  useEffect(() => {
+    const old = /^\/wiki\/([a-z0-9-]+)/.exec(window.location.pathname)?.[1]
+    const to = old && !PAGES.some(p => p.slug === old) ? MOVED[old] : null
+    if (to) window.history.replaceState({}, '', wikiPath(to[0]) + window.location.search + (to[1] ? `#${to[1]}` : window.location.hash))
+    const h = window.location.hash.slice(1); if (h) setTimeout(() => scrollToId(h), 120)
+  }, []) // eslint-disable-line
 
   const lazyIn = useLazyPools(search.trim().length >= 2)   // (soccer's players join the search once they load)
   const results = useMemo(() => {
@@ -83,64 +89,44 @@ export default function Wiki({ onExit }) {
       <header className="wk-top">
         <a className="wk-brand" href="/wiki" onClick={e => { e.preventDefault(); go('main') }}>
           <img src="/bap-mark.webp" alt="" />
-          <span><b>Build-A-Player Wiki</b></span>
+          <b>Build-A-Player</b><span>Wiki</span>
         </a>
         <div className="wk-search">
-          <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search the wiki" aria-label="Search the wiki"
+          <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search" aria-label="Search the wiki"
             onKeyDown={e => { if (e.key === 'Escape') setSearch(''); if (e.key === 'Enter' && results) { const r = results.sections[0]; if (r) go(r.slug, { hash: r.anchor || undefined }); else if (results.players[0]) go('ratings', { query: results.players[0].name, pool: results.players[0].pool.id }); else go('ratings', { query: search.trim() }) } }} />
           {results && (
             <div className="wk-search-results" role="listbox">
-              {results.sections.length > 0 && <div className="wk-search-group">Pages and sections</div>}
-              {results.sections.map(r => <button key={`${r.slug}-${r.anchor}`} className="wk-search-hit" onClick={() => go(r.slug, { hash: r.anchor || undefined })}><b>{r.label}</b><small>{r.anchor ? `in ${r.page}` : 'page'}</small></button>)}
+              {results.sections.length > 0 && <div className="wk-search-group">Pages</div>}
+              {results.sections.map(r => <button key={`${r.slug}-${r.anchor}`} className="wk-search-hit" onClick={() => go(r.slug, { hash: r.anchor || undefined })}><b>{r.label}</b>{r.anchor && <small>{r.page}</small>}</button>)}
               {results.players.length > 0 && <div className="wk-search-group">Players</div>}
-              {results.players.map(r => <button key={`${r.pool.id}-${r.name}`} className="wk-search-hit" onClick={() => go('ratings', { query: r.name, pool: r.pool.id })}><b>{r.name}</b><small>{r.team} · {r.pool.label} ratings</small></button>)}
-              {results.sections.length === 0 && results.players.length === 0 && <div className="wk-search-empty">No matches. Try a player, a mode or a stat.</div>}
+              {results.players.map(r => <button key={`${r.pool.id}-${r.name}`} className="wk-search-hit" onClick={() => go('ratings', { query: r.name, pool: r.pool.id })}><b>{r.name}</b><small>{r.team} · {r.pool.label}</small></button>)}
+              {results.sections.length === 0 && results.players.length === 0 && <div className="wk-search-empty">No results.</div>}
             </div>
           )}
         </div>
-        <a className="wk-exit" href="/" onClick={e => { e.preventDefault(); onExit() }}>← Back to the game</a>
-        <button className="wk-burger" onClick={() => setNavOpen(o => !o)} aria-label="Pages and contents" aria-expanded={navOpen}>☰</button>
+        <a className="wk-exit" href="/" onClick={e => { e.preventDefault(); onExit() }}>Back to the game</a>
+        <button className="wk-burger" onClick={() => setNavOpen(o => !o)} aria-label="Pages" aria-expanded={navOpen}>{navOpen ? 'Close' : 'Menu'}</button>
       </header>
 
       <div className="wk-body">
         <aside className={`wk-side${navOpen ? ' is-open' : ''}`}>
-          <nav className="wk-nav" aria-label="Pages">
-            <h4>Pages</h4>
-            <ul>{PAGES.map(p => <li key={p.slug} className={p.slug === page.slug ? 'is-on' : ''}><a href={wikiPath(p.slug)} onClick={e => { e.preventDefault(); go(p.slug) }}>{p.title}</a></li>)}</ul>
-          </nav>
-          {page.toc.length > 0 && (
-            <nav className="wk-nav" aria-label="On this page">
-              <h4>On this page</h4>
-              <ol>{page.toc.map(([id, label]) => <li key={id}><a href={`#${id}`} onClick={e => { e.preventDefault(); setNavOpen(false); setTimeout(() => scrollToId(id), 30); window.history.replaceState({}, '', `${wikiPath(page.slug)}#${id}`) }}>{label}</a></li>)}</ol>
-            </nav>
-          )}
-          <nav className="wk-nav" aria-label="Elsewhere">
-            <h4>Elsewhere</h4>
+          <nav className="wk-nav" aria-label="Wiki pages">
             <ul>
-              <li><a href="/" onClick={e => { e.preventDefault(); onExit() }}>Play Build-A-Player</a></li>
-              <li><a href="/bucket">Play Build-A-Bucket</a></li>
-              {SOCCER_LIVE && <li><a href="/soccer">Play Soccer</a></li>}
-              <li><a href="https://discord.gg/zdZBu2VjUD" target="_blank" rel="noopener noreferrer">Discord</a></li>
-              <li><a href="https://x.com/Build_A_Player" target="_blank" rel="noopener noreferrer">@Build_A_Player on X</a></li>
+              {PAGES.map(p => <li key={p.slug} className={p.slug === page.slug ? 'is-on' : ''}><a href={wikiPath(p.slug)} aria-current={p.slug === page.slug ? 'page' : undefined} onClick={e => { e.preventDefault(); go(p.slug) }}>{p.title}</a></li>)}
+              <li className="wk-nav-game"><a href="/" onClick={e => { e.preventDefault(); onExit() }}>Back to the game</a></li>
             </ul>
           </nav>
         </aside>
 
-        <div className="wk-main">
-          <div className="wk-tabs" role="tablist" aria-label="Wiki pages">
-            {PAGES.map(p => <a key={p.slug} role="tab" aria-selected={p.slug === page.slug} className={p.slug === page.slug ? 'is-on' : ''} href={wikiPath(p.slug)} onClick={e => { e.preventDefault(); go(p.slug) }}>{p.title}</a>)}
-          </div>
+        <main className="wk-main">
           <article className="wk-article">
             <h1 className="wk-h1">{page.heading ?? page.title}</h1>
-            <div className="wk-from">From Build-A-Player Wiki</div>
             <page.Component go={go} query={loc.query} pool={loc.pool} />
             <footer className="wk-foot">
-              <p>This page was last updated on {fmtDate(BUILD_DATE)}. Ratings as of {fmtDate(RATINGS_AS_OF)}; they refresh with every update to the game's data.</p>
-              <p>Build-A-Player is an independent fan project by Playmaker Games LLC and is not affiliated with, endorsed by, or sponsored by the National Football League, the NBA, or any of their member teams, players' associations, or players. Team names, logos, player names and images belong to their respective owners. It is not affiliated with, endorsed by, or sponsored by the NCAA, any college conference, or any university; school names and logos belong to their owners.{SOCCER_LIVE && ' It is not affiliated with, endorsed by, or sponsored by FIFA, UEFA, any league or club, FIFPRO, or any players; club and national team names and crests belong to their owners.'}</p>
-              <p><a href="/" onClick={e => { e.preventDefault(); onExit() }}>Game</a> · <a href="/?about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:buildaplayer@outlook.com">Corrections</a></p>
+              <p>Updated {fmtDate(BUILD_DATE)}. Build-A-Player is an independent fan game, not affiliated with any league, team or player.</p>
             </footer>
           </article>
-        </div>
+        </main>
       </div>
       {/* the site's footer under the wiki, as on every other page (nothing in the app) */}
       <SiteFooter sport="nfl" />

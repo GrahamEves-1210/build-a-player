@@ -45,9 +45,10 @@ export async function renderWiki() {
   return PAGES.map(p => ({
     slug: p.slug, path: wikiPath(p.slug), title: p.slug === 'main' ? 'Build-A-Player Wiki' : `${p.title} - Build-A-Player Wiki`,
     description: p.description, html: renderToStaticMarkup(<WikiArticle page={p} />),
-    faq: p.slug === 'faq' ? faqItems().map(({ q, a }) => [q, a]) : null,
   }))
 }
+// the questions Home's text answers (the wiki has no Questions page since 12-03)
+export const homeFaq = () => faqItems().map(({ q, a }) => [q, a])
 
 export function renderLegal() {
   const r = El => renderToStaticMarkup(<HelmetProvider context={{}}><El onBack={noop} onPrivacy={noop} /></HelmetProvider>)
