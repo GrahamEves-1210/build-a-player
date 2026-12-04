@@ -5,7 +5,8 @@ import { WR_TYPES, WR_ATTR } from '../../data/wrs'
 import { TE_TYPES, TE_ATTR } from '../../data/tes'
 import { DL_TYPES, DL_ATTR } from '../../data/dls'
 import { DB_TYPES, DB_ATTR } from '../../data/dbs'
-import { calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, valToGrade, HEADSHOT_BASE } from '../../utils/simulation'
+import { LB_TYPES, LB_ATTR } from '../../data/lbs'
+import { calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB, valToGrade, HEADSHOT_BASE } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { starsFor, rankFor, barAt, offersFor, startsOver } from './cfbRecruit'
 import { Stars, OfferBoard, CommitBar } from './CFBOffers'
@@ -52,6 +53,7 @@ const POS = {
   // (a defender's spot, edge or tackle, corner or safety, is his Size chip's man's: the NFL build's own, kept as it is)
   dl: { types: DL_TYPES, attr: DL_ATTR, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: collegeArch(getArchetypeDL) },
   db: { types: DB_TYPES, attr: DB_ATTR, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: collegeArch(getArchetypeDB) },
+  lb: { types: LB_TYPES, attr: LB_ATTR, ovr: (b, t) => collegeOVR(calcOVRLB(b, t)), arch: collegeArch(getArchetypeLB) },
 }
 const clamp = (a, b, x) => Math.max(a, Math.min(b, x))
 // (two-way WR/DB, lib/twoWay.js: his card's 14 ratings, the receiver's overall and archetype off the nine WR ones)
@@ -65,7 +67,7 @@ const NO_BOOST = new Set(['size'])   // his frame: the college gap doesn't touch
 // the college build: the NFL build up by the college gap (cfbShared.js collegeGap, the same one the draft takes back
 // off: two steps on every trait, none on Size), plus a returning year's development, capped at S
 export function collegeBuild(build, types, dev = {}, pos = null) {
-  const p = pos ?? (types.includes('arm') ? 'qb' : types.includes('carrying') ? 'rb' : types.includes('blocking') ? 'te' : types.includes('getOff') ? 'dl' : types.includes('zoneIQ') ? 'db' : 'wr')
+  const p = pos ?? (types.includes('arm') ? 'qb' : types.includes('carrying') ? 'rb' : types.includes('blocking') ? 'te' : types.includes('getOff') ? 'dl' : types.includes('zoneIQ') ? 'db' : types.includes('zoneInstincts') ? 'lb' : 'wr')
   return Object.fromEntries(types.map(t => {
     const ch = build[t]
     if (!ch) return [t, ch]
@@ -105,7 +107,7 @@ function playSeason(data, c, s) {
 }
 
 // what a season leaves on his résumé
-const AWARD_KEYS = ['daveyOBrien', 'doakWalker', 'biletnikoff', 'mackey', 'bednarik', 'nagurski', 'outland', 'hendricks', 'thorpe', 'maxwell', 'walterCamp', 'confPOY']
+const AWARD_KEYS = ['daveyOBrien', 'doakWalker', 'biletnikoff', 'mackey', 'bednarik', 'nagurski', 'outland', 'hendricks', 'thorpe', 'butkus', 'maxwell', 'walterCamp', 'confPOY']
 // a season's (or a career's) line, the way his résumé reads it
 const half = x => (Number.isInteger(x) ? x : x.toFixed(1))
 function statText(pos, get) {
@@ -113,6 +115,7 @@ function statText(pos, get) {
   if (pos === 'rb') return `${get('seasonRushYds').toLocaleString()} rush yds, ${get('seasonRushTDs') + get('seasonRecTDs')} TD`
   if (pos === 'dl') return `${half(get('seasonSacks'))} sacks, ${half(get('seasonTFL'))} TFL, ${get('seasonTackles')} tackles`
   if (pos === 'db') return `${get('seasonINTs')} INT, ${get('seasonPD')} passes defended, ${get('seasonTackles')} tackles`
+  if (pos === 'lb') return `${get('seasonTackles')} tackles, ${half(get('seasonTFL'))} TFL, ${half(get('seasonSacks'))} sacks`
   return `${get('seasonRecs')} rec, ${get('seasonRecYds').toLocaleString()} yds, ${get('seasonRecTDs')} TD`
 }
 function summaryOf(r, s, pos, teamsBy) {

@@ -18,23 +18,24 @@ export function loadCFB() {
     import('../data/cfb-tes.js'),
     import('../data/cfb-dls.js'),
     import('../data/cfb-dbs.js'),
-  ]).then(([c, t, p, s, te, dl, db]) => ({
+    import('../data/cfb-lbs.js'),
+  ]).then(([c, t, p, s, te, dl, db, lb]) => ({
     conferences: c.CFB_CONFERENCES,
     teams: t.CFB_TEAMS,
-    pools: { qb: up(p.CFB_QBS), wr: up(p.CFB_WRS), rb: up(p.CFB_RBS), te: up(te.CFB_TES), dl: upDef(dl.CFB_DLS, 'dl', s), db: upDef(db.CFB_DBS, 'db', s) },
+    pools: { qb: up(p.CFB_QBS), wr: up(p.CFB_WRS), rb: up(p.CFB_RBS), te: up(te.CFB_TES), dl: upDef(dl.CFB_DLS, 'dl', s), db: upDef(db.CFB_DBS, 'db', s), lb: upDef(lb.CFB_LBS, 'lb', s) },
     sim: s,
   })).catch(e => { loading = null; throw e })
   return loading
 }
 
 // All-Time: each school's legends at QB, RB and WR (data/cfb-legends.js), the tight end greats (data/cfb-te-legends.js)
-// and the defensive linemen and backs (data/cfb-dl-legends.js, data/cfb-db-legends.js), in the same row shape as the
+// and the defensive linemen, linebackers and backs (data/cfb-dl-legends.js, data/cfb-lb-legends.js, data/cfb-db-legends.js), in the same row shape as the
 // current rosters. Loaded only when an All-Time build asks for them: a current build never pays for the files
 let legends = null
 export function loadCFBLegends() {
   if (legends) return legends
-  legends = Promise.all([import('../data/cfb-legends.js'), import('../data/cfb-te-legends.js'), import('../data/cfb-dl-legends.js'), import('../data/cfb-db-legends.js'), import('../utils/cfbSimulation.js')])
-    .then(([m, te, dl, db, s]) => ({ qb: up(m.CFB_LEGEND_QBS), wr: up(m.CFB_LEGEND_WRS), rb: up(m.CFB_LEGEND_RBS), te: up(te.CFB_LEGEND_TES), dl: upDef(dl.CFB_LEGEND_DLS, 'dl', s), db: upDef(db.CFB_LEGEND_DBS, 'db', s) }))
+  legends = Promise.all([import('../data/cfb-legends.js'), import('../data/cfb-te-legends.js'), import('../data/cfb-dl-legends.js'), import('../data/cfb-db-legends.js'), import('../data/cfb-lb-legends.js'), import('../utils/cfbSimulation.js')])
+    .then(([m, te, dl, db, lb, s]) => ({ qb: up(m.CFB_LEGEND_QBS), wr: up(m.CFB_LEGEND_WRS), rb: up(m.CFB_LEGEND_RBS), te: up(te.CFB_LEGEND_TES), dl: upDef(dl.CFB_LEGEND_DLS, 'dl', s), db: upDef(db.CFB_LEGEND_DBS, 'db', s), lb: upDef(lb.CFB_LEGEND_LBS, 'lb', s) }))
     .catch(e => { legends = null; throw e })
   return legends
 }

@@ -146,7 +146,8 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
   svg = setFill(svg, 'r sock', sockWhite, 'opacity:0.72;')
 
   const jerseyChip = build?.[J]
-  const teamNickname = TEAM_NICKNAMES[jerseyChip?.team] ?? jerseyChip?.team ?? ''
+  // (a college chip, cfb/COLO: the word his school puts across the chest, as the DL and DB figures read it)
+  const teamNickname = TEAM_NICKNAMES[jerseyChip?.team] ?? jerseyChip?.jerseyWord ?? String(jerseyChip?.team ?? '').replace(/^cfb\//, '')
   const helmetTeam = build?.[H]?.team
   const num = jerseyChip?.number ?? ''
   const show = has(J) ? 1 : 0

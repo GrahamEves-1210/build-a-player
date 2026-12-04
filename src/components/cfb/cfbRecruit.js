@@ -28,8 +28,8 @@ function rankIn(stars, t, pos, seed) {
   const [, , best, worst] = BANDS[5 - stars]
   const overall = Math.max(1, Math.round(best + t * (worst - best) + (r() - 0.5) * (worst - best) * 0.08))
   // (how many in a class play the position: a receiver one in six, a tight end one in fourteen, a defensive lineman or
-  // a defensive back one in five, the composite rankings' share)
-  const posRank = Math.max(1, Math.round(overall / (({ qb: 11, wr: 6, rb: 10, te: 14, dl: 5, db: 4.5 })[pos] ?? 10) + r() * 1.2))
+  // a defensive back one in five, a linebacker one in seven, the composite rankings' share)
+  const posRank = Math.max(1, Math.round(overall / (({ qb: 11, wr: 6, rb: 10, te: 14, dl: 5, db: 4.5, lb: 7 })[pos] ?? 10) + r() * 1.2))
   return { overall, posRank }
 }
 
@@ -44,11 +44,12 @@ export function tierOf(t, confTier) {
 // who he'd have to beat at a school: the starter (a receiver: the third starter, the last spot in the three; a defender:
 // the last starter at his spot, an edge the No. 2 end, a corner the No. 2 corner, a tackle or a safety the one there)
 // sub: a defender's spot (cfbShared spotOf)
-const LAST_START = { edge: 2, cb: 2, dt: 1, s: 1 }
+// (a linebacker: the No. 2 linebacker)
+const LAST_START = { edge: 2, cb: 2, dt: 1, s: 1, lb: 2 }
 export function barAt(data, short, pos, sub = null) {
-  const def = pos === 'dl' || pos === 'db'
-  const spot = def ? sub ?? (pos === 'dl' ? 'edge' : 'cb') : null
-  const room = (data.pools[pos] ?? []).filter(p => p.team === short && (!def || (p.subpos ?? (pos === 'dl' ? 'edge' : 'cb')) === spot)).sort((a, b) => (a.depth ?? 9) - (b.depth ?? 9))
+  const def = pos === 'dl' || pos === 'db' || pos === 'lb'
+  const spot = def ? (pos === 'lb' ? 'lb' : sub ?? (pos === 'dl' ? 'edge' : 'cb')) : null
+  const room = (data.pools[pos] ?? []).filter(p => p.team === short && (!def || (p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : 'cb')) === spot)).sort((a, b) => (a.depth ?? 9) - (b.depth ?? 9))
   if (def) return room[(LAST_START[spot] ?? 1) - 1] ?? room[room.length - 1] ?? null
   return (pos === 'wr' ? room[2] ?? room[room.length - 1] : room[0]) ?? null
 }
@@ -83,9 +84,9 @@ const linesCache = new WeakMap()
 function starLines(data, pos) {
   const memo = linesCache.get(data) ?? {}
   if (memo[pos]) return memo[pos]
-  // (a defender: every starter on the line or in the secondary, three a school)
-  const def = pos === 'dl' || pos === 'db'
-  const per = pos === 'wr' || def ? 3 : 1
+  // (a defender: every starter on the line or in the secondary, three a school; the two linebackers)
+  const def = pos === 'dl' || pos === 'db' || pos === 'lb'
+  const per = pos === 'lb' ? 2 : pos === 'wr' || def ? 3 : 1
   const s = (data.pools[pos] ?? []).filter(p => (def ? !!p.slot || p.starter === true : (p.depth ?? 9) <= per)).map(p => p.ovr ?? 0).sort((a, b) => b - a)
   const at = k => s[Math.min(s.length - 1, k * per - 1)] ?? 70
   let n = 0

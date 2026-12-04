@@ -145,7 +145,7 @@
   :where(html.is-app) .cfb-fit .cfb-pos::before { height: 50px; }
   :where(html.is-app) .cfb-fit .cfb-pos-fig { bottom: 40px; height: calc(100% - 48px); }
   :where(html.is-app) .cfb-fit .cfb-pos--wr .cfb-pos-fig, :where(html.is-app) .cfb-fit .cfb-pos--te .cfb-pos-fig { bottom: 38px; height: calc(100% - 44px); }
-  :where(html.is-app) .cfb-fit .cfb-pos--dl .cfb-pos-fig { bottom: 44px; height: calc(100% - 58px); }
+  :where(html.is-app) .cfb-fit .cfb-pos--dl .cfb-pos-fig, :where(html.is-app) .cfb-fit .cfb-pos--lb .cfb-pos-fig { bottom: 44px; height: calc(100% - 58px); }
   :where(html.is-app) .cfb-fit .cfb-pos-txt { left: 7px; right: 5px; bottom: 6px; }
   :where(html.is-app) .cfb-fit .cfb-pos-txt b { font-size: 25px; }
   :where(html.is-app) .cfb-fit .cfb-pos-txt small { font-size: 13px; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -173,7 +173,7 @@ html.is-app .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color: 
 }
 @media (max-width: 760px) {
   :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos .cfb-pos-fig { bottom: 52px; height: calc(100% - 60px); }
-  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos--dl .cfb-pos-fig { bottom: 56px; height: calc(100% - 68px); }
+  :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos--dl .cfb-pos-fig, :where(html.is-app) .cfb-fit .cfb-pos-row:not(:has(> .cbb-pos)) .cfb-pos--lb .cfb-pos-fig { bottom: 56px; height: calc(100% - 68px); }
 }
 
 /* ── Squad Builder (phone): the step's button held at the bottom, its small keys two to a row ── */

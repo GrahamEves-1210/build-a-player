@@ -18,11 +18,12 @@ export const CFB_POS = {
   rb: { label: 'RB', name: 'Running Back', fig: '/rb-silhouette.webp' },
   te: { label: 'TE', name: 'Tight End', fig: '/wr-silhouette.png' },
   dl: { label: 'DL', name: 'Defensive Line', fig: '/dl-silhouette.webp', def: true },
+  lb: { label: 'LB', name: 'Linebacker', fig: '/lb-silhouette.webp', def: true },
   db: { label: 'DB', name: 'Defensive Back', fig: '/db-silhouette.png', def: true },
 }
 // a defender's spot, the word for it (his Size chip's man's: utils/cfbSimulation.js buildSub)
-export const SPOT_LABEL = { edge: 'EDGE', dt: 'DT', cb: 'CB', s: 'S' }
-export const SPOT_NAME = { edge: 'Edge Rusher', dt: 'Defensive Tackle', cb: 'Cornerback', s: 'Safety' }
+export const SPOT_LABEL = { edge: 'EDGE', dt: 'DT', cb: 'CB', s: 'S', lb: 'LB' }
+export const SPOT_NAME = { edge: 'Edge Rusher', dt: 'Defensive Tackle', cb: 'Cornerback', s: 'Safety', lb: 'Linebacker' }
 export const spotOf = (pos, build) => (pos === 'dl' ? (build?.size?.subpos === 'dt' ? 'dt' : 'edge') : pos === 'db' ? (build?.size?.subpos === 's' ? 's' : 'cb') : null)
 
 // The pool a build's wheels deal from: this season's rosters, or each school's legends (data/cfb-legends.js).
@@ -173,9 +174,9 @@ export function photoLookup(pools, base) {
 // same country whoever plays it. seasonData(data, k): season k (0 = the first), the shared data untouched
 const NEXT_CLASS = { FR: 'SO', SO: 'JR', JR: 'SR' }
 const OUT_AFTER = new Set(['SR', 'GR', '5TH'])
-const EARLY_OUT = { qb: 91, rb: 89, wr: 91, te: 92, dl: 91, db: 91 }   // a junior this good goes pro (about the draft board's Day 2 line)
-// (a defender's depth is inside his spot: two edges and a tackle, two corners and a safety start)
-const DEF_SPOTS = { dl: { edge: ['EDGE', 2], dt: ['DT', 1] }, db: { cb: ['CB', 2], s: ['S', 1] } }
+const EARLY_OUT = { qb: 91, rb: 89, wr: 91, te: 92, dl: 91, db: 91, lb: 91 }   // a junior this good goes pro (about the draft board's Day 2 line)
+// (a defender's depth is inside his spot: two edges and a tackle, two linebackers, two corners and a safety start)
+const DEF_SPOTS = { dl: { edge: ['EDGE', 2], dt: ['DT', 1] }, lb: { lb: ['LB', 2] }, db: { cb: ['CB', 2], s: ['S', 1] } }
 const STARTS_AT = { qb: 1, rb: 1, te: 1, wr: 3 }   // (the starters the season sim plays at each offensive spot)
 const NEW_CLASS = ['FR', 'FR', 'RS-FR']
 // (the traits a player steps up after each class year: a signee came in green and grows fastest, a real player a step on his weakest two or three)
@@ -197,7 +198,7 @@ function nextYear(pools, k, sim) {
     const by = {}
     for (const p of list) (by[p.team] ??= []).push(p)
     const out = []
-    const subOf = p => (DEF_SPOTS[pos] ? p.subpos ?? (pos === 'dl' ? 'edge' : 'cb') : pos)
+    const subOf = p => (DEF_SPOTS[pos] ? p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : 'cb') : pos)
     for (const [team, was] of Object.entries(by)) {
       const r = seeded(`cfb-roster-${k}-${pos}-${team}`), redshirt = seeded(`cfb-redshirt-${k}-${pos}-${team}`)
       const room = []
