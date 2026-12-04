@@ -58,9 +58,12 @@ const STAT_LABELS = {
   passingTDs: 'PASSING TDs', passingYards: 'PASSING YDS', rushingYards: 'RUSH YDS',
   rushingTDs: 'RUSH TDs', receivingYards: 'REC YDS', receivingTDs: 'REC TDs',
 }
+// (owner 12-04: one colour per kind of play, not every TD in red: passing blue, rushing green, receiving orange;
+// the touchdowns the deeper shade of their family, the yards the lighter)
 const STAT_COLORS = {
-  passingTDs: '#fca5a5', passingYards: '#93c5fd', rushingYards: '#86efac',
-  rushingTDs: '#fca5a5', receivingYards: '#93c5fd', receivingTDs: '#fca5a5',
+  passingYards: '#93c5fd', passingTDs: '#4f9dff',
+  rushingYards: '#86efac', rushingTDs: '#34d97b',
+  receivingYards: '#fdba74', receivingTDs: '#fb923c',
 }
 
 // ── Leaderboard ───────────────────────────────────────────────────────────
@@ -477,7 +480,7 @@ export default function DepthChart({ onBack, user }) {
 
       <div className="dc-sort-box">
         <span className="dc-sort-by">SORT BY</span>
-        <span key={isReady ? 'empty' : displayStat} className={`dc-sort-val${sortSpinning ? ' dc-sort-val--spin' : ''}${isReady ? ' dc-sort-val--empty' : ''}`} style={isReady ? undefined : { color: STAT_COLORS[displayStat] }}>
+        <span key={isReady ? 'empty' : displayStat} className={`dc-sort-val${sortSpinning ? ' dc-sort-val--spin' : ''}${isReady ? ' dc-sort-val--empty' : ''}`} style={isReady ? undefined : { color: STAT_COLORS[displayStat], '--dc-stat': STAT_COLORS[displayStat] }}>
           {/* (before a round: what starts it, never an empty grey box) */}
           {isReady ? 'PRESS START' : STAT_LABELS[displayStat]}
         </span>

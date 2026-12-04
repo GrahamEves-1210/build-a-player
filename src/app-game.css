@@ -9077,3 +9077,5 @@ html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-to
   --ag-a1: #60E2AA; --ag-a2: #60E2AA; --ag-accent: #60E2AA; --ag-grad: #60E2AA;
 }
 html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #60E2AA; }
+/* Depth Chart: the SORT BY pill in its stat's colour (owner 12-04: passing blue, rushing green, receiving orange), dark type on it */
+html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: var(--dc-stat, var(--dc-a)) !important; color: #0a0d12 !important; }
