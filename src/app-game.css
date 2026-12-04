@@ -9037,15 +9037,15 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 
 /* The five menu pages (Home, Shop, Daily, Ranks, Profile; owner 12-03/04): playmkr.net's navy, darkened, on every sport;
    each sport keeps its own accent. Football's green a touch greener here (#58E28A, owner 12-04). */
-.ag-home.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page.prf-page {
+.ag-home.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, html body .prf-page.prf-page {
   --bap-bg: #010206; --bap-s1: #040919; --bap-s2: #070f27; --bap-s3: #091433;
   --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(203 216 245 / 0.72);
   --bap-hair: rgb(170 196 255 / 0.13); --bap-rule: rgb(170 196 255 / 0.22); --bap-line-hi: rgb(170 196 255 / 0.26);
   --bap-fill: rgb(112 142 216 / 0.07); --bap-fill-hi: rgb(112 142 216 / 0.13);
   --ag-bg: #010206; --ag-panel: #040919; --ag-panel-2: #070f27; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
   --ag-text-2: rgb(203 216 245 / 0.72); --ag-muted: rgb(255 255 255 / 0.9);
-  background: linear-gradient(180deg, #010206 0, #030714 240px, #060d25 780px, #07102b 46%, #060c22 78%, #030611 94%, #010206 100%) !important;
-  background-attachment: local !important;
+  background: linear-gradient(180deg, #010206 0%, #040919 18%, #07102b 50%, #060c22 78%, #030611 94%, #010206 100%) !important;
+  background-attachment: scroll !important;   /* (the page's own box: the gradient stays put while the page scrolls, so the sticky header and the footer sit on the same navy) */
 }
 .ag-home.ag-home .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
 .ag-home.ag-home .ag-sport { background: #040919; }
@@ -9058,3 +9058,5 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #58E28A; --ag-on: #06120d; }
 .ag-screen.dv2 :is(.dc-streak-bar, .dc-card) { background: #040919 !important; border-color: rgb(170 196 255 / 0.13) !important; }
 .ag-screen:is(.sh, .lbd-screen, .dv2) .lg-head, .ag-screen:is(.sh, .lbd-screen, .dv2) .ag-screen-head { background: transparent; }
+/* the footer under a menu page lets the page's navy through (a solid black block before) */
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) :is(.ag-home-site, .splash-site-footer, .sft) { background: transparent !important; }
