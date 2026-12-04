@@ -9035,23 +9035,24 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .cr-past-honors li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 14px; color: var(--ag-text-2); }
 .cr-past-honors b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; color: var(--ag-text); }
 
-/* Football Home in playmkr.net's palette (owner 12-03, a try): its page gradient, hex for hex, the P's lime
-   (#62E29F) as the accent, navy panels and its blue-grey lines and muted type. Football Home only. */
-.ag-home.ag-home--nfl {
-  --bap-accent: #62E29F; --bap-accent-ink: #62E29F; --bap-on-accent: #06120d; --bap-btn-fill: #62E29F;
-  --bap-bg: #010308; --bap-s1: #050b20; --bap-s2: #08122e; --bap-s3: #0b183c;
+/* Home's page (owner 12-03/04): playmkr.net's navy, darkened, on every sport's Home (football, basketball, soccer);
+   each sport keeps its own accent. Football's green a touch greener here (#58E28A, owner 12-04). */
+.ag-home.ag-home {
+  --bap-bg: #010206; --bap-s1: #040919; --bap-s2: #070f27; --bap-s3: #091433;
   --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(203 216 245 / 0.72);
   --bap-hair: rgb(170 196 255 / 0.13); --bap-rule: rgb(170 196 255 / 0.22); --bap-line-hi: rgb(170 196 255 / 0.26);
   --bap-fill: rgb(112 142 216 / 0.07); --bap-fill-hi: rgb(112 142 216 / 0.13);
-  --hm-a: #62E29F; --hm-on: #06120d;
-  --ag-a1: #62E29F; --ag-a2: #62E29F; --ag-on: #06120d; --ag-accent: #62E29F; --ag-grad: #62E29F;
-  --ag-bg: #010308; --ag-panel: #050b20; --ag-panel-2: #08122e; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
+  --ag-bg: #010206; --ag-panel: #040919; --ag-panel-2: #070f27; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
   --ag-text-2: rgb(203 216 245 / 0.72); --ag-muted: rgb(255 255 255 / 0.9);
-  background: linear-gradient(180deg, #010308 0, #040918 240px, #07102c 780px, #081333 46%, #070f28 78%, #030714 94%, #010308 100%);
-  background-attachment: local;
+  background: linear-gradient(180deg, #010206 0, #030714 240px, #060d25 780px, #07102b 46%, #060c22 78%, #030611 94%, #010206 100%) !important;
+  background-attachment: local !important;
 }
-.ag-home.ag-home--nfl .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
-.ag-home.ag-home--nfl .ag-sport { background: #050b20; }
-.ag-home.ag-home--nfl .ag-stage .ag-positions { background: #08122e; border-top-color: rgb(170 196 255 / 0.22); }
-/* the dock under football Home: the lime key */
-html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #62E29F; --ag-on: #06120d; }
+.ag-home.ag-home .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
+.ag-home.ag-home .ag-sport { background: #040919; }
+.ag-home.ag-home .ag-stage .ag-positions { background: #070f27; border-top-color: rgb(170 196 255 / 0.22); }
+.ag-home.ag-home--nfl {
+  --bap-accent: #58E28A; --bap-accent-ink: #58E28A; --bap-on-accent: #06120d; --bap-btn-fill: #58E28A;
+  --hm-a: #58E28A; --hm-on: #06120d;
+  --ag-a1: #58E28A; --ag-a2: #58E28A; --ag-on: #06120d; --ag-accent: #58E28A; --ag-grad: #58E28A;
+}
+html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #58E28A; --ag-on: #06120d; }
