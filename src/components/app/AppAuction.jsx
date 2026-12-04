@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { XpIco } from './GainIcons'
 import { POS_INFO, posInfo, AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BUDGET, RESET_SECS, DRAW_STEP_MS, openSlots, maxBid, minNext, lotEnd, spinOf, callOf, maxBidLot, canBidLot, lotOpen, lotSlots, withChem } from '../../lib/auction'
 import { COMPETE_REWARDS } from '../../lib/progress'
+import { RatingChangeAfter } from './RatingChange'
 import { valToGrade } from '../../utils/simulation'
 import { seededShuffle } from '../../lib/rng'
 import { sfx, haptic, victory } from '../../lib/juice'
@@ -335,6 +336,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
         </div>
         {au.ranked.some(p => Object.values(p.slots).some(w => w.chem)) && <span className="au-fine au-fine--chem"><ChemMark /> Team chemistry: teammates in one build play a grade better.</span>}
         {closer && <span className="au-fine"><Name p={closer} me={mine} streak={au.streaks?.[closer.vid]} /> filled his build first. The last open slots went to the draw.</span>}
+        <RatingChangeAfter mode="compete" label="TRAIT AUCTION" />
         <div className="cp-actions au-actions">
           <button className="ag-btn" onClick={() => { sfx('tap'); onPlayAgain() }}>PLAY AGAIN</button>
           <button className="ag-btn ag-btn--ghost" onClick={() => { au.leave(); onHome() }}>HOME</button>

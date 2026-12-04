@@ -18,6 +18,7 @@ import PassStrip from './PassStrip'
 import { usePresence, fmtCount, crowd } from '../../lib/presence'
 import { CoinPill } from './AppShop'
 import { tierFor } from '../../lib/progress'
+import { TierBadge } from './RatingChange'
 import EmptyState from './EmptyState'
 import { RollingNumber } from './MotionText'
 import { LB_SOON } from '../../lib/lbLive'
@@ -129,6 +130,7 @@ export function PlayerChip({ user, onClick }) {
         <span className="ag-player-row">
           <span className="ag-player-name">{name ? <NameTag self name={name} /> : 'Guest'}</span>
           {name && <span className="ag-player-title">{p.lvl.title}</span>}
+          {name && (p.stats?.online?.played ?? 0) > 0 && <TierBadge rating={p.stats.online.rating} className="ag-player-tier" />}
         </span>
         {name && <span className="ag-xpbar"><span style={{ width: `${Math.max(3, p.lvl.pct * 100)}%` }} /></span>}
         <span className="ag-player-sub">{name ? `${p.lvl.into.toLocaleString()}/${p.lvl.need.toLocaleString()} XP` : 'Sign in to save'}   {/* (no level title: owner 11-25) */}</span>

@@ -18,6 +18,7 @@ import { owns } from '../../lib/progress'
 import { IconClose, IconArrow, IconChat, IconStar, IconSend, IconBasketball, IconVersus, IconEye, IconCheck } from './icons'
 import { NameTag, AvatarBadge, Entrance, StreakFlame } from './NameTag'
 import OnlineRecord, { RatingLine, LinkPill, ModeStats, TierChip } from './OnlineRecord'
+import { RatingChangeAfter } from './RatingChange'
 import { useProgress } from '../../lib/progress'
 import { makeMimics, isTester } from '../../lib/mimic'
 import { useLiveGames, useBlacktopWatch } from '../../lib/blacktopWatch'
@@ -910,6 +911,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
             {mvp && star(mvp, 'MVP', true)}
             {!watch && mine && mine.vid !== game.mvp && star(mine, 'FINAL LINE', false)}
             {!watch && <RatingLine mode="bt" noMvp={!!mvp} />}
+            {!watch && <RatingChangeAfter mode="bt" label="BLACKTOP" />}
             <div className="btg-fin-actions">
               {watch && <button className="ag-btn btl-btn" onClick={() => { sfx('tap'); bt.exit() }}>BACK TO BLACKTOP</button>}
               {!watch && (bt.server || humans > 1) && (
