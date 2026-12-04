@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════════
-// College Football mode: the season engine (mode id 'cfb', positions 'qb' | 'rb' | 'wr' | 'te' | 'dl' | 'db')
+// College Football mode: the season engine (mode id 'cfb', positions 'qb' | 'rb' | 'wr' | 'te' | 'dl' | 'db' | 'lb')
 // ══════════════════════════════════════════════════════════════════════════════
 //
 // runCFBSimulation(build, types, team, position, rngSeed, gameMode, script, opts) → result
@@ -147,7 +147,7 @@
 //   (true sophomore) can't declare.
 // ══════════════════════════════════════════════════════════════════════════════
 
-import { calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB } from './simulation'
+import { calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB } from './simulation'
 import { collegeArchetype } from '../lib/collegeArch'
 import { collegeOVR } from './cfbOvr'
 import { TYPES } from '../data/qbs'
@@ -156,20 +156,23 @@ import { WR_TYPES } from '../data/wrs'
 import { TE_TYPES } from '../data/tes'
 import { DL_TYPES } from '../data/dls'
 import { DB_TYPES } from '../data/dbs'
+import { LB_TYPES } from '../data/lbs'
 import { CFB_CONFERENCES } from '../data/cfb-conferences'
 import { CFB_TEAMS } from '../data/cfb-teams'
 import { CFB_QBS, CFB_RBS, CFB_WRS } from '../data/cfb-players'
 import { CFB_TES } from '../data/cfb-tes'
 import { CFB_DLS } from '../data/cfb-dls'
 import { CFB_DBS } from '../data/cfb-dbs'
+import { CFB_LBS } from '../data/cfb-lbs'
 import { seeded } from '../lib/rng'
 
-export const CFB_TYPES_BY_POS = { qb: TYPES, rb: RB_TYPES, wr: WR_TYPES, te: TE_TYPES, dl: DL_TYPES, db: DB_TYPES }
-const POSITIONS = ['qb', 'rb', 'wr', 'te', 'dl', 'db']
-const DEF = new Set(['dl', 'db'])
+export const CFB_TYPES_BY_POS = { qb: TYPES, rb: RB_TYPES, wr: WR_TYPES, te: TE_TYPES, dl: DL_TYPES, db: DB_TYPES, lb: LB_TYPES }
+const POSITIONS = ['qb', 'rb', 'wr', 'te', 'dl', 'db', 'lb']
+const DEF = new Set(['dl', 'db', 'lb'])
 // a defender's spot: his row's subpos, or (a build) his Size chip's man's, the NFL builders' rule (simulation.js
 // dlBuildSpot, the DB sim's anchor): a lineman is an edge unless the man is a tackle, a back a corner unless a safety
-export const subOf = (pos, x) => (pos === 'dl' ? (String(x ?? '').toLowerCase() === 'dt' ? 'dt' : 'edge') : pos === 'db' ? (String(x ?? '').toLowerCase() === 's' ? 's' : 'cb') : null)
+// (a linebacker has the one spot: LB1 and LB2 are both off-ball linebackers, data/cfb-lbs.js)
+export const subOf = (pos, x) => (pos === 'dl' ? (String(x ?? '').toLowerCase() === 'dt' ? 'dt' : 'edge') : pos === 'db' ? (String(x ?? '').toLowerCase() === 's' ? 's' : 'cb') : pos === 'lb' ? 'lb' : null)
 export const buildSub = (pos, build) => subOf(pos, build?.size?.subpos)
 
 export const CFB_RESEARCH = {
@@ -349,7 +352,7 @@ const corr = (xs, ys) => {
 }
 const PTS_PER_Z = 7.2   // one SD of offense (or defense) is worth ~7 points a game (SP+'s unit spreads)
 const toBuild = (attrs, types) => Object.fromEntries(types.map(t => [t, { type: t, val: attrs?.[t] ?? 5 }]))
-const OVR_FN = { qb: calcOVR, rb: calcOVRRB, wr: calcOVRWR, te: calcOVRTE, dl: calcOVRDL, db: calcOVRDB }
+const OVR_FN = { qb: calcOVR, rb: calcOVRRB, wr: calcOVRWR, te: calcOVRTE, dl: calcOVRDL, db: calcOVRDB, lb: calcOVRLB }
 export function calcCFBOVR(build, types, position) { const p = position ?? 'qb'; return collegeOVR(OVR_FN[p](build, types ?? CFB_TYPES_BY_POS[p])) }
 
 function buildLeague() {
@@ -397,7 +400,7 @@ function buildLeague() {
   const byShort = Object.fromEntries(teams.map(t => [t.short, t]))
   const scale = { offM: so.m, offSD: so.sd, defM: sd.m, defSD: sd.sd, flip, useFPI, k }
 
-  const L = { confs: Object.values(conf), confList: confs, teams, byShort, scale, ...leaguePlayers({ qb: CFB_QBS, rb: CFB_RBS, wr: CFB_WRS, te: CFB_TES, dl: CFB_DLS, db: CFB_DBS }, byShort) }
+  const L = { confs: Object.values(conf), confList: confs, teams, byShort, scale, ...leaguePlayers({ qb: CFB_QBS, rb: CFB_RBS, wr: CFB_WRS, te: CFB_TES, dl: CFB_DLS, db: CFB_DBS, lb: CFB_LBS }, byShort) }
   L.schedule = buildSchedule(L)
   // strength of schedule: the average opponent's FPI-style rating (FCS opponents at their own)
   L.sos = teams.map(t => {
@@ -410,7 +413,7 @@ function buildLeague() {
 // the players: OVR on the football formulas, the depth chart a team, and the teams of the country's best players
 // by grade (the award fields come from these, the build's conference and the top 25)
 // (a defender's depth is inside his spot: EDGE1 and EDGE2, DT1; CB1 and CB2, S1. The starters at each spot: STARTS)
-const STARTS = { edge: 2, dt: 1, cb: 2, s: 1 }
+const STARTS = { edge: 2, dt: 1, cb: 2, s: 1, lb: 2 }
 const isStarter = (p, pos) => (pos === 'wr' ? (p.depth ?? 1) <= 3 : DEF.has(pos) ? (p.depth ?? 1) <= (STARTS[p.sub] ?? 1) : (p.depth ?? 1) <= 1)
 function leaguePlayers(lists, byShort) {
   const prep = (list, pos) => (list ?? []).filter(p => p && p.team && p.attrs).map(p => ({ ...p, pos, ...(DEF.has(pos) ? { sub: subOf(pos, p.subpos) } : {}), ovr: OVR_FN[pos](toBuild(p.attrs, CFB_TYPES_BY_POS[pos]), CFB_TYPES_BY_POS[pos]) ?? 70 }))
@@ -419,11 +422,11 @@ function leaguePlayers(lists, byShort) {
   const empty = () => Object.fromEntries(POSITIONS.map(pos => [pos, []]))
   for (const pos of POSITIONS) for (const p of players[pos]) (depth[p.team] ??= empty())[pos].push(p)
   // (a defender: his spot first, then his depth there)
-  const SUB_ORDER = { edge: 0, dt: 1, cb: 0, s: 1 }
+  const SUB_ORDER = { edge: 0, dt: 1, cb: 0, s: 1, lb: 0 }
   for (const d of Object.values(depth)) for (const pos of POSITIONS) d[pos].sort((a, b) => (DEF.has(pos) ? SUB_ORDER[a.sub] - SUB_ORDER[b.sub] : 0) || (a.depth ?? 99) - (b.depth ?? 99) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || b.ovr - a.ovr)
   const topBy = (pos, n, sub = null) => players[pos].filter(p => isStarter(p, pos) && (!sub || p.sub === sub)).sort((a, b) => b.ovr - a.ovr).slice(0, n)
   const awardTeams = [...new Set([...topBy('qb', 30), ...topBy('rb', 30), ...topBy('wr', 45), ...topBy('te', 20),
-    ...topBy('dl', 30, 'edge'), ...topBy('dl', 15, 'dt'), ...topBy('db', 25, 'cb'), ...topBy('db', 15, 's')].map(p => byShort[p.team]?.idx).filter(i => i != null))]
+    ...topBy('dl', 30, 'edge'), ...topBy('dl', 15, 'dt'), ...topBy('db', 25, 'cb'), ...topBy('db', 15, 's'), ...topBy('lb', 25, 'lb')].map(p => byShort[p.team]?.idx).filter(i => i != null))]
   return { players, depth, awardTeams }
 }
 
@@ -776,6 +779,10 @@ function teRates(v, ovr) {
 const DEF_TEAM = { sck: 1.55, rtfl: 3.45, tk: 65, pbu: 3.3, int: 0.53, qbh: 2.74, ff: 0.75, fr: 0.45 }
 // (what's left for the rest of the defense at the least: nobody takes every sack or every tackle)
 const DEF_REST = { sck: 0.25, rtfl: 0.3, tk: 0.55, pbu: 0.3, int: 0.3, qbh: 0.3, ff: 0.35, fr: 0.4 }
+// (the two linebackers, 2026-12-03, play out of that rest: their plays come from the share the line and the secondary
+// leave, so a lineman's or a back's line reads as it did before they were here. What's left past them, at the least:
+// the nickel, the second safety and tackle, the backups)
+const DEF_REST_LB = { sck: 0.1, rtfl: 0.1, tk: 0.28, pbu: 0.12, int: 0.12, qbh: 0.12, ff: 0.15, fr: 0.2 }
 // an average college starter's traits (B+, 7) read 0.636 on the 0-1 scale: the rates are set against him
 const AVG_N = 7 / 11
 const pw = (x, k) => Math.pow(Math.max(0.05, x) / AVG_N, k)
@@ -832,7 +839,34 @@ function dbRates(v, ovr, sub) {
     fr: (s ? 0.04 : 0.028) * pw(prk, 1.2),
   }
 }
-const RATES = { qb: qbRates, rb: rbRates, wr: wrRates, te: teRates, dl: dlRates, db: dbRates }
+// An off-ball linebacker (data/cfb-lbs.js: LB1 and LB2): the defense's tacklers. His tackles come from Tackling, Range and
+// the read; his tackles for loss from shedding a block and the read; his sacks from his blitz (Pass Rush); his picks and
+// breakups from his drops (Zone Instincts, Range). (An average starter's season, 12 games: about 85 tackles, 7 TFL, 2.5
+// sacks, 1 interception and 4 passes defended; an all-A+ one about 120-140 tackles, 15 TFL, 5-7 sacks and 2-3 picks, the
+// Butkus winners' lines: ESPN's 2024-26 season feeds, every FBS linebacker)
+function lbRates(v, ovr) {
+  const rng = v('range'), sz = v('size'), pwr = v('power'), tkl = v('tackling'), shd = v('blockShed')
+  const zon = v('zoneInstincts'), rsh = v('passRush'), rec = v('playRecognition'), ldr = v('leadership')
+  const tk = tkl * 0.32 + rng * 0.22 + rec * 0.16 + shd * 0.14 + pwr * 0.06 + ldr * 0.06 + sz * 0.04
+  const tfl = shd * 0.28 + rec * 0.22 + rng * 0.14 + pwr * 0.14 + rsh * 0.12 + tkl * 0.10
+  const rush = rsh * 0.55 + rng * 0.15 + pwr * 0.15 + rec * 0.10 + shd * 0.05
+  const intS = zon * 0.50 + rec * 0.25 + rng * 0.15 + ldr * 0.10
+  const pbuS = zon * 0.45 + rng * 0.30 + rec * 0.15 + sz * 0.10
+  const ffS = tkl * 0.30 + pwr * 0.30 + rng * 0.20 + rec * 0.20
+  return {
+    sub: 'lb', ovr, cover: (intS + tk) / 2,
+    // (the best make 120-150, not 180: past about 9 a game every step is worth less)
+    tk: soft(7.1 * pw(tk, 1.4), 9.2, 0.3), solo: 0.48,
+    rtfl: 0.37 * pw(tfl, 1.9),
+    sck: 0.19 * pw(rush, 2.2),
+    pbu: 0.24 * pw(pbuS, 2.0),
+    int: 0.075 * pw(intS, 2.6),
+    qbh: 0.22 * pw(rush, 1.6),
+    ff: 0.08 * pw(ffS, 1.5),
+    fr: 0.04 * pw(rec, 1.2),
+  }
+}
+const RATES = { qb: qbRates, rb: rbRates, wr: wrRates, te: teRates, dl: dlRates, db: dbRates, lb: lbRates }
 // a team with no player in the data at a spot: a player as good as its offense (a defender: its defense)
 const genericAttrs = (types, team, side = 'o') => Object.fromEntries(types.map(t => [t, clamp(1, 11, 5 + ((side === 'd' ? team.d : team.o) / PTS_PER_Z) * 1.3)]))
 
@@ -858,7 +892,7 @@ function defUsage(rates, s26) {
   const mix = (m, real) => m * (1 - w) + real * w
   const pg = k => Math.max(0, s26[k] ?? 0) / gp
   const pbu = Math.max(0, (s26.pd ?? 0) - (s26.int ?? 0)) / gp
-  return { ...rates, sck: mix(rates.sck, pg('sck')), rtfl: mix(rates.rtfl, Math.max(0, pg('tfl') - pg('sck') * 0.9)), tk: mix(rates.tk, pg('tk')), pbu: mix(rates.pbu, pbu), int: mix(rates.int, pg('int')), qbh: mix(rates.qbh, pg('qbh')) }
+  return { ...rates, sck: mix(rates.sck, pg('sck')), rtfl: mix(rates.rtfl, Math.max(0, pg('tfl') - pg('sck') * 0.9)), tk: mix(rates.tk, pg('tk')), pbu: mix(rates.pbu, pbu), int: mix(rates.int, pg('int')), qbh: s26.qbh == null ? rates.qbh : mix(rates.qbh, pg('qbh')) }   // (a linebacker's feed line has no hurries)
 }
 
 // The offense a team takes into a game: who plays QB, RB1, the top three receivers and the tight end
@@ -891,7 +925,7 @@ function unitFor(L, team, user) {
 // The defense a team takes into a game: its two edges and its best tackle, its two corners and its safety. A spot the
 // data has nobody at is a player as good as the defense. The build takes the No. 1 job at his spot (an edge or a
 // corner sorted in with the other starter, as a receiver is with the other two)
-const DEF_SLOTS = [['dl', 'edge', 2], ['dl', 'dt', 1], ['db', 'cb', 2], ['db', 's', 1]]
+const DEF_SLOTS = [['dl', 'edge', 2], ['dl', 'dt', 1], ['lb', 'lb', 2], ['db', 'cb', 2], ['db', 's', 1]]
 function defFor(L, team, user) {
   const d = L.depth[team.short] ?? {}
   const out = {}
@@ -909,8 +943,8 @@ function defFor(L, team, user) {
     }
     out[sub] = list.slice(0, n)
   }
-  // (the order a box score lists them: the line, then the secondary)
-  return [...out.edge, ...out.dt, ...out.cb, ...out.s]
+  // (the order a box score lists them: the line, the linebackers, then the secondary)
+  return [...out.edge, ...out.dt, ...out.lb, ...out.cb, ...out.s]
 }
 
 // One team's box score in one game, built from the score so the lines fit the result:
@@ -1055,8 +1089,8 @@ function defBox(r, unit, ob, my, op, roles) {
   const deal = (k, count, add, half = 0) => {
     if (count <= 0) return
     const w = unit.map((_, i) => rate(k, i))
-    const sum = w.reduce((a, b) => a + b, 0)
-    const den = Math.max(DEF_TEAM[k], sum / (1 - DEF_REST[k]))
+    const sum = w.reduce((a, b) => a + b, 0), front = unit.reduce((a, u, i) => a + (u.rates.sub === 'lb' ? 0 : w[i]), 0)
+    const den = Math.max(DEF_TEAM[k], front / (1 - DEF_REST[k]), sum / (1 - DEF_REST_LB[k]))
     const pickOne = () => { let x = r() * den; for (let i = 0; i < n; i++) { x -= w[i]; if (x < 0) return i } return -1 }
     for (let c = 0; c < count; c++) {
       const i = pickOne()
@@ -1124,7 +1158,7 @@ function defPress(user, replaced) {
     // (a pass rusher is measured against the lesser of the man he replaced and an average starter at his spot: an elite
     // edge gets home where any edge would, on a team that had a good one too. 2026-11-25: an A+ edge at a mid-SEC
     // school had seasons of 4 sacks behind a team that took few)
-    sack: clamp(0.85, 1.4, 1 + ((u.sck ?? 0) - Math.min(b.sck ?? 0, u.sub === 'dt' ? 0.27 : u.sub === 'edge' ? 0.40 : 0.03)) * 0.3 / DEF_TEAM.sck),
+    sack: clamp(0.85, 1.4, 1 + ((u.sck ?? 0) - Math.min(b.sck ?? 0, u.sub === 'dt' ? 0.27 : u.sub === 'edge' ? 0.40 : u.sub === 'lb' ? 0.2 : 0.03)) * 0.3 / DEF_TEAM.sck),
     int: clamp(0.85, 1.35, 1 + ((u.int ?? 0) - (b.int ?? 0)) * 0.6 / DEF_TEAM.int),
     cmp: clamp(-0.02, 0.025, ((u.pbu ?? 0) - (b.pbu ?? 0)) * 0.02),
   }
@@ -1212,8 +1246,9 @@ const publicPoll = p => ({ label: p.label, week: p.week, date: p.date, top25: p.
 // (TE 0.08, 2026-11-13. A defender, 2026-11-25: one of eleven, on his team's defense. An edge rusher moves it most (the
 // pass rush is the defense's premium spot, as the draft pays it), a corner next, then a tackle and a safety; at most
 // 4 points a game, against a quarterback's 10. A 99 edge over an 85 starter is about two points a game)
-const TEAM_SHIFT = { qb: 0.5, rb: 0.10, wr: 0.12, te: 0.08, edge: 0.15, cb: 0.13, dt: 0.12, s: 0.10 }
-const SHIFT_CAP = { qb: 10, rb: 10, wr: 10, te: 10, dl: 4, db: 4 }
+// (an off-ball linebacker, 2026-12-03: about a safety's worth, a little more; the draft pays him like one)
+const TEAM_SHIFT = { qb: 0.5, rb: 0.10, wr: 0.12, te: 0.08, edge: 0.15, cb: 0.13, dt: 0.12, s: 0.10, lb: 0.11 }
+const SHIFT_CAP = { qb: 10, rb: 10, wr: 10, te: 10, dl: 4, db: 4, lb: 4 }
 const ELIGIBLE = new Set(['JR', 'SR', 'GR', 'RS-SO', 'RS-JR', 'RS-SR', 'RS-GR', '5TH', 'RS-5TH'])
 const CLASS_ORDER = ['FR', 'RS-FR', 'SO', 'RS-SO', 'JR', 'RS-JR', 'SR', 'RS-SR', 'GR']
 
@@ -1459,6 +1494,7 @@ const LINE_KEYS = {
   te: ['targets', 'rec', 'recYds', 'recTDs'],
   dl: ['tk', 'solo', 'sck', 'tfl', 'pd', 'qbh', 'int', 'ff', 'fr', 'td'],
   db: ['tk', 'solo', 'sck', 'tfl', 'pd', 'qbh', 'int', 'ff', 'fr', 'td'],
+  lb: ['tk', 'solo', 'sck', 'tfl', 'pd', 'qbh', 'int', 'ff', 'fr', 'td'],
 }
 function lineFor(pos, box, wrSlot = 0) { return pos === 'qb' ? box.qb : pos === 'rb' ? box.rb : pos === 'te' ? box.te : box.wrs[wrSlot] }
 function decorate(pos, line) {
@@ -1499,15 +1535,16 @@ export function cfbSeasonTotals(pos, games, sub = null) {
     catchRate: tgt ? Math.round((rec / tgt) * 1000) / 10 : 0, gp: games.length,
   }
 }
+const sk = x => `${x} sack${x === 1 ? '' : 's'}`
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 function lineText(pos, t) {
   if (pos === 'qb') return `${fmt(t.seasonPassYds)} pass yds, ${t.seasonTDs} TD, ${t.seasonINTs} INT${t.seasonRushYds >= 250 ? `; ${fmt(t.seasonRushYds)} rush yds, ${t.seasonRushTDs} TD` : t.seasonRushTDs >= 3 ? `; ${t.seasonRushTDs} rush TD` : ''}`
   if (pos === 'rb') return `${fmt(t.seasonRushYds)} rush yds, ${t.seasonRushTDs} TD, ${t.seasonYPC.toFixed(1)} a carry${t.seasonRecYds >= 150 ? `; ${t.seasonRecs} rec, ${t.seasonRecYds} yds` : ''}`
   if (pos === 'dl') return `${t.seasonSacks} sacks, ${t.seasonTFL} TFL, ${t.seasonTackles} tackles${t.seasonFF >= 2 ? `, ${t.seasonFF} forced fumbles` : ''}`
   if (pos === 'db') return `${t.seasonINTs} INT, ${t.seasonPD} passes defended, ${t.seasonTackles} tackles${t.seasonDefTDs ? `, ${t.seasonDefTDs} TD` : ''}`
+  if (pos === 'lb') return `${t.seasonTackles} tackles, ${t.seasonTFL} TFL, ${sk(t.seasonSacks)}${t.seasonINTs ? `, ${t.seasonINTs} INT` : ''}${t.seasonFF >= 2 ? `, ${t.seasonFF} forced fumbles` : ''}`
   return `${t.seasonRecs} rec, ${fmt(t.seasonRecYds)} yds, ${t.seasonRecTDs} TD`
 }
-const sk = x => `${x} sack${x === 1 ? '' : 's'}`
 const defGame = g => [g.sck ? sk(g.sck) : null, g.int ? `${g.int} INT` : null, `${g.tk} tackle${g.tk === 1 ? '' : 's'}`, g.tfl && g.tfl !== g.sck ? `${g.tfl} TFL` : null, g.pd - g.int > 0 ? `${g.pd - g.int} PBU` : null, g.ff ? `${g.ff} FF` : null, g.td ? `${g.td} TD` : null].filter(Boolean).join(', ')
 export const CFB_GAME_LINE = {
   qb: g => `${g.comp}/${g.att}, ${g.passYds} yds, ${g.tds} TD${g.ints ? `, ${g.ints} INT` : ''}${g.rushYds >= 40 ? `; ${g.rushYds} rush` : ''}`,
@@ -1515,6 +1552,8 @@ export const CFB_GAME_LINE = {
   wr: g => `${g.rec} rec (${g.targets} tgt), ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}`,
   te: g => `${g.rec} rec (${g.targets} tgt), ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}`,
   dl: defGame, db: defGame,
+  // (a linebacker's game leads with his tackles)
+  lb: g => [`${g.tk} tackle${g.tk === 1 ? '' : 's'}`, g.tfl ? `${g.tfl} TFL` : null, g.sck ? sk(g.sck) : null, g.int ? `${g.int} INT` : null, g.pd - g.int > 0 ? `${g.pd - g.int} PBU` : null, g.ff ? `${g.ff} FF` : null, g.td ? `${g.td} TD` : null].filter(Boolean).join(', '),
 }
 
 // ── Awards ───────────────────────────────────────────────────────────────────
@@ -1534,6 +1573,8 @@ function defProduction(t) {
   const big = n('seasonFF') * 3 + n('seasonFR') * 1.5 + n('seasonDefTDs') * 6
   if (sub === 'edge') return n('seasonSacks') * 4 + n('seasonTFL') * 1.5 + n('seasonQBHits') * 0.4 + n('seasonTackles') * 0.12 + n('seasonPD') * 0.6 + big
   if (sub === 'dt') return (n('seasonSacks') * 4 + n('seasonTFL') * 2 + n('seasonQBHits') * 0.5 + n('seasonTackles') * 0.2 + n('seasonPD') * 0.8 + big) * 1.15
+  // (a linebacker's solid year, about 50: 90 tackles, 8 TFL, 2.5 sacks, an interception, 4 passes defended)
+  if (sub === 'lb') return (n('seasonTackles') * 0.28 + n('seasonTFL') * 1.3 + n('seasonSacks') * 2.5 + n('seasonINTs') * 5 + n('seasonPD') * 0.8 + big) * 0.95
   if (sub === 'cb') return (n('seasonINTs') * 6 + n('seasonPD') * 1.6 + n('seasonTackles') * 0.15 + n('seasonTFL') * 1 + big) * 1.22
   return (n('seasonINTs') * 6 + n('seasonPD') * 1.4 + n('seasonTackles') * 0.22 + n('seasonTFL') * 1.2 + n('seasonSacks') * 2 + big) * 1.12
 }
@@ -1548,7 +1589,7 @@ function teamFactor(L, R, i) {
   const rk = R.final.rank.get(i) ?? 99
   return R.recCCG.w[i] * 4 - R.recCCG.l[i] * 1.5 + (rk <= 4 ? 8 : rk <= 12 ? 4 : rk <= 25 ? 1 : -5) + (R.champs.has(i) ? 3 : 0) + (L.teams[i].tier === 'G5' ? -10 : 0)
 }
-const POS_UP = { qb: 'QB', rb: 'RB', wr: 'WR', te: 'TE', edge: 'EDGE', dt: 'DT', cb: 'CB', s: 'S' }
+const POS_UP = { qb: 'QB', rb: 'RB', wr: 'WR', te: 'TE', edge: 'EDGE', dt: 'DT', cb: 'CB', s: 'S', lb: 'LB' }
 function voteOut(c) { return { name: c.name, team: c.team, teamName: c.teamName, pos: POS_UP[c.sub ?? c.pos], conf: c.conf, year: c.year, isUser: !!c.isUser, line: c.line ?? (c.line = lineText(c.pos, c.t)), stats: c.t } }
 const zRef = list => { const v = list.map(c => c.prod).sort((a, b) => b - a).slice(0, 10); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); return { m, sd: Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1 } }
 
@@ -1583,13 +1624,15 @@ function runAwards(L, R, cands, rA, user, rD = rA) {
   // drive: sacks, tackles for loss, takeaways (defCase: a breakup counts for little), and the voters lean to the men who
   // get after the quarterback (the winners are mostly pass rushers and linebackers; a back about one year in five)
   const zRefOf = (list, f) => { const v = list.map(f).sort((a, b) => b - a).slice(0, 10); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); return { m, sd: Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1 } }
-  const dref = Object.fromEntries(['edge', 'dt', 'cb', 's'].map(k => [k, zRef(defs.filter(c => c.sub === k))]))
-  const cref = Object.fromEntries(['edge', 'dt', 'cb', 's'].map(k => [k, zRefOf(defs.filter(c => c.sub === k), c => defCase(c.t))]))
+  const dref = Object.fromEntries(['edge', 'dt', 'cb', 's', 'lb'].map(k => [k, zRef(defs.filter(c => c.sub === k))]))
+  const cref = Object.fromEntries(['edge', 'dt', 'cb', 's', 'lb'].map(k => [k, zRefOf(defs.filter(c => c.sub === k), c => defCase(c.t))]))
   // (each spot's case on the edges' scale by the ratio of the spot's top ten to the edges' top ten, so a year twice his
   // spot's best reads twice as big wherever he plays. LEAN and BIG, set 2026-11-25 against new-pos-check: across the
   // country an edge wins about 55-60%, then a safety, a corner, a tackle; an A+ build wins it most as an edge, then as a
   // tackle, a corner, a safety. Before, a z-score a spot let a corner's 24 passes defended outrank a 17-sack edge)
-  const LEAN = { edge: 0.86, dt: 0.85, cb: 0.99, s: 0.95 }, BIG = { edge: 3.8, dt: 0.4 }
+  // (a linebacker, 2026-12-03: the Bednarik and the Nagurski go to a linebacker about a year in four, Manti Te'o's 2012
+  // and Luke Kuechly's 2011 among them; LEAN set against new-pos-check so he wins behind the edges)
+  const LEAN = { edge: 0.86, dt: 0.85, cb: 0.99, s: 0.95, lb: 0.95 }, BIG = { edge: 3.8, dt: 0.4, lb: 0.6 }
   for (const c of defs) {
     const r = dref[c.sub] ?? dref.edge
     c.dz = (c.prod - r.m) / r.sd
@@ -1649,18 +1692,20 @@ function runAwards(L, R, cands, rA, user, rD = rA) {
   const nagurski = award('Bronko Nagurski Trophy', defs, best, 5, rD)
   const outland = award('Outland Trophy', defs.filter(c => c.sub === 'dt'), c => c.prod + c.team_ * 0.3, 3, rD)
   const hendricks = award('Ted Hendricks Award', defs.filter(c => c.sub === 'edge'), c => c.prod + c.team_ * 0.2, 3, rD)
+  // (the Butkus Award: the best linebacker, the year first; voters notice a linebacker on a winner)
+  const butkus = award('Butkus Award', defs.filter(c => c.sub === 'lb'), c => c.prod + c.team_ * 0.3, 3, rD)
   const backs = defs.filter(c => c.sub === 'cb' || c.sub === 's')
   const bref = zRef(backs.filter(c => c.sub === 'cb'))
   const thorpe = award('Jim Thorpe Award', backs, c => (c.sub === 'cb' ? c.prod : bref.m + c.dz * bref.sd - 2) + c.team_ * 0.2, 3, rD)
   // All-America and all-conference teams: 1 QB, 2 RBs, 3 WRs and 1 TE a team; on defense two ends, two tackles, two
-  // corners and two safeties (the way the AP and the Walter Camp teams list them)
+  // corners and two safeties (the way the AP and the Walter Camp teams list them), and three linebackers
   // (a tight end's production runs on a smaller scale: his voters' noise is half a receiver's)
   const teamsOf = (pool, dpool, w) => {
     const by = pos => pool.filter(c => c.pos === pos).map(c => [c.prod + c.team_ * w + gauss(rA) * (pos === 'te' ? 1.5 : 3), c]).sort((a, b) => b[0] - a[0]).map(x => x[1])
     const dby = sub => dpool.filter(c => c.sub === sub).map(c => [c.prod + c.team_ * w + gauss(rD) * 3, c]).sort((a, b) => b[0] - a[0]).map(x => x[1])
-    const q = by('qb'), rr = by('rb'), ww = by('wr'), tt = by('te'), ee = dby('edge'), dd = dby('dt'), cc = dby('cb'), ss = dby('s')
-    const first = { qb: q.slice(0, 1), rb: rr.slice(0, 2), wr: ww.slice(0, 3), te: tt.slice(0, 1), dl: [...ee.slice(0, 2), ...dd.slice(0, 2)], db: [...cc.slice(0, 2), ...ss.slice(0, 2)] }
-    const second = { qb: q.slice(1, 2), rb: rr.slice(2, 4), wr: ww.slice(3, 6), te: tt.slice(1, 2), dl: [...ee.slice(2, 4), ...dd.slice(2, 4)], db: [...cc.slice(2, 4), ...ss.slice(2, 4)] }
+    const q = by('qb'), rr = by('rb'), ww = by('wr'), tt = by('te'), ee = dby('edge'), dd = dby('dt'), cc = dby('cb'), ss = dby('s'), ll = dby('lb')
+    const first = { qb: q.slice(0, 1), rb: rr.slice(0, 2), wr: ww.slice(0, 3), te: tt.slice(0, 1), dl: [...ee.slice(0, 2), ...dd.slice(0, 2)], lb: ll.slice(0, 3), db: [...cc.slice(0, 2), ...ss.slice(0, 2)] }
+    const second = { qb: q.slice(1, 2), rb: rr.slice(2, 4), wr: ww.slice(3, 6), te: tt.slice(1, 2), dl: [...ee.slice(2, 4), ...dd.slice(2, 4)], lb: ll.slice(3, 6), db: [...cc.slice(2, 4), ...ss.slice(2, 4)] }
     const has = t => Object.values(t).flat().some(c => c.isUser)
     const out = t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v.map(voteOut)]))
     return { first: out(first), second: out(second), user: has(first) ? 'first' : has(second) ? 'second' : null }
@@ -1680,13 +1725,13 @@ function runAwards(L, R, cands, rA, user, rD = rA) {
       confPOY = { award: poy.award, winner: poy.winner, userWon: poy.userWon }
     }
   }
-  return { heisman, daveyOBrien, doakWalker, biletnikoff, mackey, maxwell, walterCamp, bednarik, nagurski, outland, hendricks, thorpe, allAmerica, allConference, confPOY }
+  return { heisman, daveyOBrien, doakWalker, biletnikoff, mackey, maxwell, walterCamp, bednarik, nagurski, outland, hendricks, thorpe, butkus, allAmerica, allConference, confPOY }
 }
 
 const NO_AWARD = { winner: null, finalists: [], userWon: false, userFinalist: false }
-const NO_TEAM = { qb: [], rb: [], wr: [], te: [], dl: [], db: [] }
+const NO_TEAM = { qb: [], rb: [], wr: [], te: [], dl: [], lb: [], db: [] }
 const LITE_AWARDS = { lite: true, heisman: { ...NO_AWARD, award: 'Heisman Trophy', ballot: [], userPlace: null }, daveyOBrien: NO_AWARD, doakWalker: NO_AWARD, biletnikoff: NO_AWARD, mackey: NO_AWARD, maxwell: NO_AWARD, walterCamp: NO_AWARD,
-  bednarik: NO_AWARD, nagurski: NO_AWARD, outland: NO_AWARD, hendricks: NO_AWARD, thorpe: NO_AWARD,
+  bednarik: NO_AWARD, nagurski: NO_AWARD, outland: NO_AWARD, hendricks: NO_AWARD, thorpe: NO_AWARD, butkus: NO_AWARD,
   allAmerica: { first: NO_TEAM, second: NO_TEAM, user: null }, allConference: null, confPOY: null }
 
 // ── NFL draft stock ──────────────────────────────────────────────────────────
@@ -1696,8 +1741,8 @@ const LITE_AWARDS = { lite: true, heisman: { ...NO_AWARD, award: 'Heisman Trophy
 // ~0.6, the share of starters who are draft-eligible in a given year. A typical draft: ~2 top-10 QBs, 4 in
 // round 1, 8 by the end of Day 2, 14 by Day 3; RBs 1 / 2 / 10 / 22; WRs 2 / 6 / 20 / 36; priority free agents next.
 // (TEs: about 14 drafted a year, 1 in round 1, 6 by the end of Day 2. DL: about 35, 6 in round 1, 16 by Day 2's end;
-// DBs: about 45, 6 in round 1, 19 by Day 2's end: NFL Drafts 2021-25)
-const DRAFT_K = { qb: [3, 7, 13, 23, 48], rb: [2, 3, 17, 37, 70], wr: [3, 10, 33, 60, 100], te: [2, 3, 11, 25, 45], dl: [3, 10, 27, 58, 92], db: [3, 10, 32, 75, 115] }
+// DBs: about 45, 6 in round 1, 19 by Day 2's end; off-ball LBs: about 22, 1-3 in round 1, 8 by Day 2's end: NFL Drafts 2021-25)
+const DRAFT_K = { qb: [3, 7, 13, 23, 48], rb: [2, 3, 17, 37, 70], wr: [3, 10, 33, 60, 100], te: [2, 3, 11, 25, 45], dl: [3, 10, 27, 58, 92], db: [3, 10, 32, 75, 115], lb: [2, 5, 15, 37, 60] }
 function draftCuts(pos) {
   const L = cfbLeague()
   if (L.draftCuts?.[pos]) return L.draftCuts[pos]
@@ -1709,7 +1754,7 @@ function draftCuts(pos) {
   ;(L.draftCuts ??= {})[pos] = cuts
   return cuts
 }
-const PROD_PAR = { qb: 95, rb: 75, wr: 70, te: 34, dl: 50, db: 50 }   // production() of a solid starter's season
+const PROD_PAR = { qb: 95, rb: 75, wr: 70, te: 34, dl: 50, db: 50, lb: 50 }   // production() of a solid starter's season
 // ── The draft board ──
 // The build is ranked against this season's draft-eligible real players at his position (the ones the award
 // races simulated: the country's best, the top 25's and his conference's). Every one of them gets the same
@@ -1729,10 +1774,11 @@ const PROD_PAR = { qb: 95, rb: 75, wr: 70, te: 34, dl: 50, db: 50 }   // product
 // 3-9 Day 2, 10-23 Day 3, 24-40 PFA; WR 1-2 top-10, 3-6 R1, 7-16 Day 2, 17-33 Day 3, 34-55 PFA; TE 1 top-10 (a
 // Pitts or a Bowers), 2 R1, 3-7 Day 2, 8-17 Day 3, 18-30 PFA. DL (edges and tackles on one board, as a draft class
 // reads): 1-2 top-10, 3-6 R1, 7-17 Day 2, 18-36 Day 3, 37-56 PFA; DB (corners and safeties): 1-2 top-10, 3-6 R1, 7-20
-// Day 2, 21-46 Day 3, 47-70 PFA.
+// Day 2, 21-46 Day 3, 47-70 PFA; LB (off-ball: Roquan Smith 8th, Devin White 5th, the rare top-ten ones): 1 top-10, 2-3 R1,
+// 4-10 Day 2, 11-26 Day 3, 27-42 PFA.
 // (QB: the real class this game simulates is deeper at the top than a real year's, so the Day 2 and Day 3
 // lines sit lower than the 2021-25 average: 18 drafted)
-const BOARD_SLOTS = { qb: [2, 5, 10, 21, 36], rb: [1, 3, 11, 26, 45], wr: [3, 7, 19, 38, 62], te: [1, 2, 7, 17, 30], dl: [2, 6, 17, 36, 56], db: [2, 6, 20, 46, 70] }   // (eased a touch, the owner's call: each tier reaches a few spots further down the board)
+const BOARD_SLOTS = { qb: [2, 5, 10, 21, 36], rb: [1, 3, 11, 26, 45], wr: [3, 7, 19, 38, 62], te: [1, 2, 7, 17, 30], dl: [2, 6, 17, 36, 56], db: [2, 6, 20, 46, 70], lb: [1, 3, 10, 26, 42] }   // (eased a touch, the owner's call: each tier reaches a few spots further down the board)
 const BOARD_W = { prod: 2.2, team: 0.7 }   // OVR points a standard deviation
 const MARK_PTS = 5                          // OVR points a mark (a Heisman winner +3, a finalist +1.5)
 const COMP_K = 0.09                         // production a game: the share a standard deviation (7.2 pts) of the defenses faced is worth
@@ -1752,7 +1798,7 @@ function draftBoard(L, R, pos, cands, awards, career = null) {
   if (pool.length < 8 || !pool.some(c => c.isUser)) return null
   const marks = new Map()
   const mark = (who, v) => { if (!who) return; const k = `${who.name}|${who.team}`; marks.set(k, (marks.get(k) ?? 0) + v) }
-  const posAward = { qb: awards.daveyOBrien, rb: awards.doakWalker, wr: awards.biletnikoff, te: awards.mackey, dl: awards.nagurski, db: awards.thorpe }[pos]
+  const posAward = { qb: awards.daveyOBrien, rb: awards.doakWalker, wr: awards.biletnikoff, te: awards.mackey, dl: awards.nagurski, db: awards.thorpe, lb: awards.butkus }[pos]
   mark(awards.heisman.winner, 0.6); for (const f of awards.heisman.finalists) mark(f, 0.3)
   mark(posAward?.winner, 0.35); for (const f of posAward?.finalists ?? []) mark(f, 0.15)
   // (a defender's spot awards count the way the position award does: the Bednarik, the Outland and the Hendricks too)
@@ -1813,11 +1859,12 @@ export function boardNums(pos, t) {
   if (pos === 'rb') return { yds: t.seasonRushYds, td: t.seasonRushTDs + t.seasonRecTDs }
   if (pos === 'dl') return { yds: t.seasonSacks, td: t.seasonTFL }
   if (pos === 'db') return { yds: t.seasonINTs, td: t.seasonPD }
+  if (pos === 'lb') return { yds: t.seasonTackles, td: t.seasonTFL }
   return { yds: t.seasonRecYds, td: t.seasonRecTDs }
 }
 // Where a tier's picks fall in a 7-round, 224-pick draft (32 a round, the draft Career runs), and how wide a
 // projection is there: a top-10 grade is a few picks either way, a Day 3 grade most of a round
-const TOP10_GATE = { s: 11.3, te: 10.5, dt: 11 }
+const TOP10_GATE = { s: 11.3, te: 10.5, dt: 11, lb: 11 }
 const TIER_PICKS = { top10: [1, 10], r1: [11, 32], day2: [33, 96], day3: [97, 224] }
 const TIER_HALF = { top10: 2, r1: 5, day2: 12, day3: 22 }
 const TIER_ORDER = ['top10', 'r1', 'day2', 'day3', 'pfa', 'udfa']
@@ -2107,7 +2154,8 @@ export function runCFBSimulation(build, types = null, team = null, position = 'q
   // (a defender: a board a stat, every FBS starter at his position: a lineman's sacks and TFL, a back's picks, passes
   // defended and tackles. The first is the one his page leads with)
   const LEAD = { qb: [['seasonPassYds', 'PASS YDS']], rb: [['seasonRushYds', 'RUSH YDS']], wr: [['seasonRecYds', 'REC YDS']], te: [['seasonRecYds', 'REC YDS']],
-    dl: [['seasonSacks', 'SACKS'], ['seasonTFL', 'TACKLES FOR LOSS']], db: [['seasonINTs', 'INTERCEPTIONS'], ['seasonPD', 'PASSES DEFENDED'], ['seasonTackles', 'TACKLES']] }
+    dl: [['seasonSacks', 'SACKS'], ['seasonTFL', 'TACKLES FOR LOSS']], db: [['seasonINTs', 'INTERCEPTIONS'], ['seasonPD', 'PASSES DEFENDED'], ['seasonTackles', 'TACKLES']],
+    lb: [['seasonTackles', 'TACKLES'], ['seasonTFL', 'TACKLES FOR LOSS'], ['seasonSacks', 'SACKS']] }
   let leaders = null
   if (!lite) {
     const rest = new Map()
@@ -2164,9 +2212,9 @@ export function runCFBSimulation(build, types = null, team = null, position = 'q
     sbResult = champion ? { won: true, ...pickLine(pos, last) } : { won: false, round: last?.round ?? 'First Round', pwins: playoffRounds.filter(g => g.won).length }
   }
   const defBest = g => (g.sck ?? 0) * 5 + (g.int ?? 0) * 5 + (g.td ?? 0) * 7 + (g.ff ?? 0) * 3.5 + (g.fr ?? 0) * 2 + (g.tfl ?? 0) * 1.2 + (g.qbh ?? 0) * 0.6 + Math.max(0, (g.pd ?? 0) - (g.int ?? 0)) * 1.2 + (g.tk ?? 0) * 0.3
-  const BEST = { qb: g => g.passYds * 0.15 + g.tds * 12 + (g.ints === 0 ? 4 : 0) + (g.rating ?? 0) * 0.1 + Math.max(0, g.rushYds) * 0.1, rb: g => g.rushYds * 0.14 + (g.rushTDs + g.recTDs) * 15 + g.recYds * 0.08 - g.fumbles * 8, wr: g => g.recYds * 0.16 + g.recTDs * 14 + g.rec * 1.5, te: g => g.recYds * 0.16 + g.recTDs * 14 + g.rec * 1.5, dl: defBest, db: defBest }
+  const BEST = { qb: g => g.passYds * 0.15 + g.tds * 12 + (g.ints === 0 ? 4 : 0) + (g.rating ?? 0) * 0.1 + Math.max(0, g.rushYds) * 0.1, rb: g => g.rushYds * 0.14 + (g.rushTDs + g.recTDs) * 15 + g.recYds * 0.08 - g.fumbles * 8, wr: g => g.recYds * 0.16 + g.recTDs * 14 + g.rec * 1.5, te: g => g.recYds * 0.16 + g.recTDs * 14 + g.rec * 1.5, dl: defBest, db: defBest, lb: g => defBest(g) + (g.tk ?? 0) * 0.5 }
   const bestGame = [...games].sort((a, b) => BEST[pos](b) - BEST[pos](a))[0]
-  const arch = collegeArchetype(pos === 'qb' ? getArchetype(ovr, build, types) : pos === 'rb' ? getArchetypeRB(ovr, build, types) : pos === 'te' ? getArchetypeTE(ovr, build, types) : pos === 'dl' ? getArchetypeDL(ovr, build, types) : pos === 'db' ? getArchetypeDB(ovr, build, types) : getArchetypeWR(ovr, build, types))
+  const arch = collegeArchetype(pos === 'qb' ? getArchetype(ovr, build, types) : pos === 'rb' ? getArchetypeRB(ovr, build, types) : pos === 'te' ? getArchetypeTE(ovr, build, types) : pos === 'dl' ? getArchetypeDL(ovr, build, types) : pos === 'db' ? getArchetypeDB(ovr, build, types) : pos === 'lb' ? getArchetypeLB(ovr, build, types) : getArchetypeWR(ovr, build, types))
   const conf = { id: base.confId, short: base.confShort, name: base.confName }
   const standings = R.standings.map(st => ({
     id: st.id, short: st.short, name: st.name, champion: st.champion, title: st.title,

@@ -14,8 +14,9 @@ import { WR_TYPES, WR_ATTR, WR_CATEGORIES } from '../../data/wrs'
 import { TE_TYPES, TE_ATTR, TE_CATEGORIES } from '../../data/tes'
 import { DL_TYPES, DL_ATTR, DL_CATEGORIES } from '../../data/dls'
 import { DB_TYPES, DB_ATTR, DB_CATEGORIES } from '../../data/dbs'
+import { LB_TYPES, LB_ATTR, LB_CATEGORIES } from '../../data/lbs'
 import { collegeHint } from '../../lib/teamHint'
-import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB } from '../../utils/simulation'
+import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
 import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
@@ -68,6 +69,8 @@ const POS = {
   // chip's man's, as the NFL build reads it)
   dl: { types: DL_TYPES, attr: DL_ATTR, cats: DL_CATEGORIES, flags: { isDL: true }, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: collegeArch(getArchetypeDL) },
   db: { types: DB_TYPES, attr: DB_ATTR, cats: DB_CATEGORIES, flags: { isDB: true }, ovr: (b, t) => collegeOVR(calcOVRDB(b, t)), arch: collegeArch(getArchetypeDB) },
+  // (an off-ball linebacker: the NFL LB build's traits, figure and names; one spot, LB1 and LB2 both start)
+  lb: { types: LB_TYPES, attr: LB_ATTR, cats: LB_CATEGORIES, flags: { isLB: true }, ovr: (b, t) => collegeOVR(calcOVRLB(b, t)), arch: collegeArch(getArchetypeLB) },
 }
 const emptyBuild = pos => Object.fromEntries(POS[pos].types.map(t => [t, null]))
 const newSeed = () => ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1
@@ -395,13 +398,13 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // All-Time: the same rows from data/cfb-legends.js, a school's one to three greats at the spot (every one of them
   // is on the wheel: they're all 'starters'), with the years he played there where a current player has his class.
   // The legends don't age with the build's seasons: only the country he plays against does
-  // (a defender: every starter on the line or in the secondary, the two edges and the tackle, the two corners and the
-  // safety; pos is the figure's label there, EDGE or DT as the NFL rows carry it)
-  const rowsOf = useCallback((list, pos) => (list ?? []).filter(p => p.starter === true || (pos === 'wr' && (p.depth ?? 9) <= 3) || ((pos === 'dl' || pos === 'db') && (!!p.slot || (p.depth ?? 9) <= 1))).map(p => {
+  // (a defender: every starter on the line, at linebacker or in the secondary, the two edges and the tackle, the two
+  // linebackers, the two corners and the safety; pos is the figure's label there, EDGE or DT as the NFL rows carry it)
+  const rowsOf = useCallback((list, pos) => (list ?? []).filter(p => p.starter === true || (pos === 'wr' && (p.depth ?? 9) <= 3) || ((pos === 'dl' || pos === 'db' || pos === 'lb') && (!!p.slot || (p.depth ?? 9) <= 1))).map(p => {
     const t = teamsBy[p.team]
     return {
       ...p,
-      ...(pos === 'dl' || pos === 'db' ? { pos: SPOT_LABEL[p.subpos] ?? p.espnPos ?? pos.toUpperCase() } : {}),
+      ...(pos === 'dl' || pos === 'db' || pos === 'lb' ? { pos: SPOT_LABEL[p.subpos] ?? p.espnPos ?? pos.toUpperCase() } : {}),
       team: `cfb/${p.team}`, school: p.team, conf: p.conf ?? t?.conf,
       teamName: t?.name ?? p.teamName ?? p.team,
       color: p.color ?? t?.color, color2: p.color2 ?? t?.color2,

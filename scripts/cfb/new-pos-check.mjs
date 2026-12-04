@@ -1,4 +1,4 @@
-// College Football's newer positions (TE, DL, DB): does a season read like a real one?
+// College Football's newer positions (TE, DL, DB, LB): does a season read like a real one?
 // Run: node scripts/cfb/new-pos-check.mjs [N=40] [teams=OSU,MIZ,BOIS]
 //   (STUB_DIR=<dir> runs the DL/DB rows from stand-ins before src/data's are written: new-pos-load.mjs)
 // For a spun TE, EDGE, DT, CB and S at three grades (every trait C+, B+, A+), N seasons each at each team:
@@ -17,7 +17,7 @@ const N = +(process.argv[2] || 40)
 const TEAMS = (process.argv[3] || 'OSU,MIZ,BOIS').split(',')
 const { vite, sim, stubbed } = await loadEngine()
 const GRADES = { low: 4, mid: 7, high: 10 }
-const SPOTS = [['te', null], ['dl', 'edge'], ['dl', 'dt'], ['db', 'cb'], ['db', 's']]
+const SPOTS = [['te', null], ['dl', 'edge'], ['dl', 'dt'], ['db', 'cb'], ['db', 's'], ['lb', 'lb']]
 const label = (pos, sub) => (sub ?? pos).toUpperCase()
 const buildOf = (pos, val, sub) => Object.fromEntries(sim.CFB_TYPES_BY_POS[pos].map(t => [t, { type: t, val, qbFull: 'Check', team: 'X', ...(t === 'size' ? { subpos: sub ?? undefined } : {}) }]))
 const mean = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0)
@@ -33,6 +33,7 @@ const KEYS = {
   dt: [['sck', 'seasonSacks'], ['tfl', 'seasonTFL'], ['tk', 'seasonTackles'], ['qbh', 'seasonQBHits'], ['pd', 'seasonPD']],
   cb: [['int', 'seasonINTs'], ['pd', 'seasonPD'], ['tk', 'seasonTackles'], ['tfl', 'seasonTFL'], ['td', 'seasonDefTDs']],
   s: [['tk', 'seasonTackles'], ['int', 'seasonINTs'], ['pd', 'seasonPD'], ['tfl', 'seasonTFL'], ['sck', 'seasonSacks']],
+  lb: [['tk', 'seasonTackles'], ['tfl', 'seasonTFL'], ['sck', 'seasonSacks'], ['int', 'seasonINTs'], ['pd', 'seasonPD']],
 }
 const BENCH = {
   te: 'TE1 avg 35-45 rec / 400-500 yds / 3-4 TD; the best 70-100 rec; the TE leader 70-90 rec, 900-1,100 yds',
@@ -40,9 +41,10 @@ const BENCH = {
   dt: 'DT median 1.5 sck / 4 TFL / 33 tk (2025 boxes); a good DT 3-6 sck, 8-12 TFL',
   cb: 'CB median 1 INT / 6 PD / 45 tk (2025 boxes); a CB1 2-4 INT, 8-14 PD; the INT leader 6-8',
   s: 'S1 median 70 tk, 60-90 (2025 boxes), 1-3 INT; the best 100+',
+  lb: 'LB1 (P4 median, 2026 feed) about 85 tk / 7 TFL / 2.5 sck / 1 INT; the best 120-140 tk, 15+ TFL; the tackles leader 140-150',
 }
-const AWARDS = { te: ['mackey'], edge: ['bednarik', 'nagurski', 'hendricks'], dt: ['bednarik', 'nagurski', 'outland'], cb: ['bednarik', 'nagurski', 'thorpe'], s: ['bednarik', 'nagurski', 'thorpe'] }
-const SHORT = { mackey: 'Mackey', bednarik: 'Bednarik', nagurski: 'Nagurski', hendricks: 'Hendricks', outland: 'Outland', thorpe: 'Thorpe' }
+const AWARDS = { te: ['mackey'], edge: ['bednarik', 'nagurski', 'hendricks'], dt: ['bednarik', 'nagurski', 'outland'], cb: ['bednarik', 'nagurski', 'thorpe'], s: ['bednarik', 'nagurski', 'thorpe'], lb: ['bednarik', 'nagurski', 'butkus'] }
+const SHORT = { mackey: 'Mackey', bednarik: 'Bednarik', nagurski: 'Nagurski', hendricks: 'Hendricks', outland: 'Outland', thorpe: 'Thorpe', butkus: 'Butkus' }
 
 console.log(`data: ${stubbed.length ? `STUBS for ${stubbed.join(', ')}` : 'src/data'} · ${N} seasons a row · teams ${TEAMS.join(', ')}`)
 const L = sim.cfbLeague()
@@ -53,7 +55,7 @@ const heisPos = {}
 const leaders = {}         // spot → [national leader's value, a season]
 const poolLines = {}       // spot → band → [totals]
 const poolGames = {}       // spot → [game lines]
-const draftBoards = { dl: [], db: [], te: [] }
+const draftBoards = { dl: [], db: [], te: [], lb: [] }
 const userRows = []
 let t0 = Date.now()
 for (const [pos, sub] of SPOTS) {
@@ -80,7 +82,7 @@ for (const [pos, sub] of SPOTS) {
             const top = pool.filter(c => !c.isUser && (pos === 'te' || c.sub === sp)).map(c => c.t[key]).sort((x, y) => y - x)[0]
             ;(leaders[sp] ??= []).push(top ?? 0)
           }
-          for (const [k, x] of Object.entries(a)) if (x?.winner?.pos && ['bednarik', 'nagurski', 'thorpe', 'outland', 'hendricks', 'mackey'].includes(k)) { (winnersBySpot[k] ??= {})[x.winner.pos] = (winnersBySpot[k][x.winner.pos] ?? 0) + 1 }
+          for (const [k, x] of Object.entries(a)) if (x?.winner?.pos && ['bednarik', 'nagurski', 'thorpe', 'outland', 'hendricks', 'mackey', 'butkus'].includes(k)) { (winnersBySpot[k] ??= {})[x.winner.pos] = (winnersBySpot[k][x.winner.pos] ?? 0) + 1 }
           if (a.heisman?.winner) heisPos[a.heisman.winner.pos] = (heisPos[a.heisman.winner.pos] ?? 0) + 1
           if (r.cfb.draft?.board) draftBoards[pos].push(r.cfb.draft)
         }
@@ -134,7 +136,7 @@ for (const [pos, sub] of SPOTS.slice(1)) {
 // a game's sacks never more than the quarterback took, its INTs never more than he threw
 {
   const r = sim.runCFBSimulation(buildOf('dl', 10, 'edge'), null, 'OSU', 'dl', 'npc-consistency', 'classic', null, { noClass: true, debug: true })
-  const c = r._cands.filter(x => x.team === 'OSU' && (x.pos === 'dl' || x.pos === 'db'))
+  const c = r._cands.filter(x => x.team === 'OSU' && (x.pos === 'dl' || x.pos === 'db' || x.pos === 'lb'))
   const opp = r._cands.filter(x => x.pos === 'qb')
   console.log(`\nconsistency (Ohio State's defense, one season): its starters' sacks ${c.reduce((s, x) => s + x.t.seasonSacks, 0)}, INTs ${c.reduce((s, x) => s + x.t.seasonINTs, 0)} (the rest go to its linebackers); quarterbacks in the award field ${opp.length}`)
 }
@@ -169,14 +171,14 @@ for (const [pos, sub] of SPOTS) {
     console.log(`  ${pad(label(pos, sub), 5)}${pad(g, 5)}${TIERS.map(t => `${t} ${pad(pct(rows.filter(x => x.draft?.tier === t).length, rows.length), 6)}`).join(' ')}  board rank avg ${f1(mean(rows.map(x => x.draft?.boardRank ?? 0)))} of ${f1(mean(rows.map(x => x.draft?.boardOf ?? 0)))}`)
   }
 }
-for (const pos of ['te', 'dl', 'db']) {
+for (const pos of ['te', 'dl', 'db', 'lb']) {
   const b = draftBoards[pos]
   if (!b.length) continue
   const top = b.flatMap(d => (d.board ?? []).filter(x => !x.isUser))
   const r1 = b.map(d => (d.board ?? []).filter(x => x.tier === 'top10' || x.tier === 'r1').length)
   const subs = {}
   if (pos !== 'te') for (const d of b) for (const x of (d.board ?? []).slice(0, 6)) { const p = sim.cfbLeague().players[pos].find(y => y.name === x.name && y.team === x.team); const k = x.isUser ? 'build' : p?.sub ?? '?'; subs[k] = (subs[k] ?? 0) + 1 }
-  console.log(`  ${pos.toUpperCase()} board: ${f1(mean(b.map(d => d.boardOf ?? 0)))} in the class, first-rounders a class ${f1(mean(r1))}; the top six by spot ${Object.entries(subs).map(([k, n]) => `${k} ${n}`).join(', ')}; the No. 1 prospect's ${pos === 'dl' ? 'sacks / TFL' : pos === 'db' ? 'INT / PD' : 'yards / TD'} ${f1(mean(b.map(d => d.board?.[0]?.yds ?? 0)))} / ${f1(mean(b.map(d => d.board?.[0]?.td ?? 0)))}`)
+  console.log(`  ${pos.toUpperCase()} board: ${f1(mean(b.map(d => d.boardOf ?? 0)))} in the class, first-rounders a class ${f1(mean(r1))}; the top six by spot ${Object.entries(subs).map(([k, n]) => `${k} ${n}`).join(', ')}; the No. 1 prospect's ${pos === 'dl' ? 'sacks / TFL' : pos === 'db' ? 'INT / PD' : pos === 'lb' ? 'tackles / TFL' : 'yards / TD'} ${f1(mean(b.map(d => d.board?.[0]?.yds ?? 0)))} / ${f1(mean(b.map(d => d.board?.[0]?.td ?? 0)))}`)
 }
 
 // ── 6. his team ──
