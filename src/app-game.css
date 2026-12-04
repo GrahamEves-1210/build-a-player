@@ -9071,3 +9071,9 @@ html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .p
 html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) .splash-site-footer { background: transparent !important; }
 /* the menu pages' sticky header bar runs the full width (a column-wide dark box sat on the navy before) */
 html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-top, .ag-screen-head) { box-shadow: 0 0 0 100vmax var(--bap-bg) !important; clip-path: inset(0 -100vmax); }
+/* football Home's green half a shade bluer than the game's #62E29F (owner 12-04) */
+.ag-home.ag-home--nfl {
+  --bap-accent: #60E2AA; --bap-accent-ink: #60E2AA; --bap-btn-fill: #60E2AA; --hm-a: #60E2AA;
+  --ag-a1: #60E2AA; --ag-a2: #60E2AA; --ag-accent: #60E2AA; --ag-grad: #60E2AA;
+}
+html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #60E2AA; }
