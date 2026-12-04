@@ -43,7 +43,10 @@ import { countPoster, ONE_PER_DEVICE } from './queue.js'
 import { BtLiveRoom } from './btlive.js'
 import { geoOf, hintFor, withGeo } from './place.js'
 import { KothQueue } from './koth.js'
-export { AuctionQueue, AuctionRoom, CompeteQueue, CompeteRoom, Games, BtLiveRoom, KothQueue }
+// the daily Trait Auction tournament: its hub, a day's bracket (tourney.js)
+import { TourneyHub, handleTourney, tourneyCron } from './tourney.js'
+import { corsFor } from './submit.js'
+export { AuctionQueue, AuctionRoom, CompeteQueue, CompeteRoom, Games, BtLiveRoom, KothQueue, TourneyHub }
 
 const BUILD_SECS = 180
 const PRACTICE_BUILD_SECS = 600
@@ -108,7 +111,8 @@ const reject = ws => { send(ws, { t: 'taken', why: 'seat' }); try { ws.close(100
 
 export default {
   // #leaderboards on Discord: the Daily at midnight New York, the Weekly Cup on Mondays (leaderboards.js, wrangler.toml [triggers])
-  async scheduled(event, env, ctx) { ctx.waitUntil(postLeaderboards(env, new Date(event.scheduledTime))) },
+  // (and the daily tournament's hub, woken so its alarm is set: tourney.js)
+  async scheduled(event, env, ctx) { ctx.waitUntil(postLeaderboards(env, new Date(event.scheduledTime))); ctx.waitUntil(tourneyCron(env)) },
   async fetch(req, env) {
     const url = new URL(req.url)
     if (url.pathname === '/health') return new Response('ok')
@@ -119,6 +123,8 @@ export default {
     if (url.pathname === '/api/reset-request') return handleReset(req, env)
     // friend challenges: a build in, scored here, the result and the ratings when both are in (challenge.js)
     if (url.pathname === '/api/challenge') return handleChallenge(req, env)
+    // the daily tournament's numbers for the banner (anyone, no sign-in)
+    if (url.pathname === '/tourney/info') return handleTourney(req, env, url, { ...corsFor(req), 'Access-Control-Allow-Methods': 'GET, OPTIONS' })
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Build-A-Player live server', { status: 426 })
     if (!originOk(req.headers.get('Origin'))) return new Response('forbidden', { status: 403 })
     if (url.pathname === '/lobby') return env.LOBBY.get(env.LOBBY.idFromName('blacktop')).fetch(req)
@@ -129,6 +135,8 @@ export default {
     if (url.pathname === '/games') return env.GAMES ? env.GAMES.get(env.GAMES.idFromName('blacktop')).fetch(req) : new Response('not found', { status: 404 })
     // how many are waiting in each Compete / Trait Auction queue and Blacktop lobby: numbers only (games.js)
     if (url.pathname === '/counts') return env.GAMES ? env.GAMES.get(env.GAMES.idFromName('blacktop')).fetch(req) : new Response('not found', { status: 404 })
+    // the daily tournament: an entrant's line to the hub (his seat, his rooms)
+    if (url.pathname === '/tourney') return handleTourney(req, env, url, {})
     if (url.pathname === '/auction/q') {
       const sport = url.searchParams.get('sport'), pos = url.searchParams.get('pos')
       if (!validSportPos(sport, pos)) return new Response('bad', { status: 400 })

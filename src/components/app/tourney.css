@@ -1,0 +1,83 @@
+/* THE DAILY TOURNAMENT: the banner (TourneyBanner.jsx) and its screen (TourneyHost.jsx).
+   The banner is a scoreboard strip: a hard left edge in the auction's amber, the clock big in Anton, labels in Bebas,
+   one key on the right. Flat surface, no glow; the gavel sits faint in the corner as the auction's mark. */
+
+.tn-banner {
+  --tn-amber: #f5b83d;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  margin: 12px 0 4px; padding: 12px 14px 12px 16px;
+  border-radius: var(--bap-r-2, 10px);
+  background: #0d1110;
+  box-shadow: inset 0 0 0 1px var(--bap-rule, rgba(255,255,255,.14)), var(--bap-drop, 0 8px 18px rgba(0,0,0,.35));
+  color: #fff; text-align: left;
+}
+.tn-banner::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tn-amber); }
+.tn-banner.is-live::before { background: var(--bap-accent, #62E29F); }
+.tn-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }
+.tn-eyebrow {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--bap-label); font-size: 15px; letter-spacing: var(--bap-track-s, .17em); line-height: 1.1; color: var(--tn-amber);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tn-banner.is-live .tn-eyebrow { color: var(--bap-accent, #62E29F); }
+.tn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bap-live, #22c55e); flex: none; }
+.tn-big { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.tn-big small { font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s, .17em); line-height: 1.05; color: rgba(255,255,255,.66); }
+.tn-clock, .tn-count, .tn-champ {
+  font-family: var(--bap-display); font-weight: 400; font-size: 36px; line-height: 1; letter-spacing: var(--bap-track-d, .02em);
+  font-variant-numeric: tabular-nums; color: #fff;
+}
+.tn-champ { font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tn-champ.is-off { font-size: 24px; color: rgba(255,255,255,.78); }
+.tn-big svg { color: var(--bap-gold, #f7cf55); flex: none; }
+.tn-sub { font-family: var(--bap-body); font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.7); }
+.tn-act { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: relative; z-index: 1; }
+.tn-go { min-height: 46px; padding: 0 18px; font-size: 19px; white-space: nowrap; }
+.tn-go.ag-btn--ghost:disabled { font-size: 16px; letter-spacing: 1.4px; }
+.tn-in { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.tn-in b { font-family: var(--bap-label); font-size: 19px; letter-spacing: var(--bap-track-l, .11em); color: var(--bap-accent, #62E29F); white-space: nowrap; }
+.tn-in.is-out b { color: rgba(255,255,255,.7); font-size: 16px; }
+.tn-link { background: none; border: 0; padding: 4px 0; font-family: var(--bap-body); font-size: 13px; color: rgba(255,255,255,.7); text-decoration: underline; cursor: pointer; }
+.tn-why { font-family: var(--bap-body); font-size: 13px; color: #ffb4a8; text-align: right; max-width: 170px; }
+.tn-gavel { position: absolute; right: -14px; bottom: -22px; width: 112px; height: auto; opacity: .1; transform: rotate(-12deg); pointer-events: none; z-index: 0; }
+
+/* a phone: the key under the numbers, full width (the strip stays one block) */
+@media (max-width: 520px) {
+  .tn-banner { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px 14px 16px; }
+  .tn-act { align-items: stretch; }
+  .tn-act .tn-go { width: 100%; }
+  .tn-in { flex-direction: row; align-items: center; justify-content: space-between; }
+  .tn-why { max-width: none; text-align: left; }
+  .tn-clock, .tn-count { font-size: 34px; }
+}
+/* the phone app's hub (one screen above the dock): the strip in one line, the key beside the clock */
+html.is-app .ovh-hub .tn-banner { margin: 8px var(--bap-gut, 16px) 2px; padding: 9px 10px 9px 14px; grid-template-columns: minmax(0, 1fr) auto; }
+html.is-app .ovh-hub .tn-banner .tn-sub { display: none; }
+html.is-app .ovh-hub .tn-banner .tn-act { align-items: flex-end; }
+html.is-app .ovh-hub .tn-banner .tn-go { width: auto; min-height: 44px; }
+html.is-app .ovh-hub .tn-banner .tn-clock, html.is-app .ovh-hub .tn-banner .tn-count { font-size: 30px; }
+/* in the Trait Auction lobby, under its header */
+.tn-banner--lobby { margin: 0 0 14px; }
+
+/* ── the tournament's screen ── */
+.tn-host { z-index: 1100; }
+.tn-host .tn-host-head { display: flex; align-items: center; gap: 12px; }
+.tn-host .tn-host-head > div:first-child { flex: 1; min-width: 0; }
+.tn-host .ag-h1 small { font-size: .6em; color: rgba(255,255,255,.6); }
+.tn-host-left { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.tn-host-left b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; color: #fff; font-variant-numeric: tabular-nums; }
+.tn-host-left small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s, .17em); color: rgba(255,255,255,.66); }
+.tn-verdict {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  margin: 10px var(--bap-gut, 16px) 14px; padding: 18px 16px;
+  border-radius: var(--bap-r-2, 10px); background: var(--au-panel, #0e1322); box-shadow: inset 0 0 0 1px var(--au-line, rgba(150,175,225,.16));
+}
+.tn-verdict b { font-family: var(--bap-display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: var(--bap-track-d, .02em); color: #fff; }
+.tn-verdict span { font-family: var(--bap-body); font-size: 15px; color: rgba(255,255,255,.72); }
+.tn-verdict.is-through b { color: var(--bap-accent, #62E29F); }
+.tn-verdict.is-champ b { color: var(--bap-gold, #f7cf55); font-size: 44px; }
+.tn-verdict.is-champ svg { color: var(--bap-gold, #f7cf55); }
+.tn-verdict .ag-btn { margin-top: 6px; min-width: 180px; }
+/* the auction's own PLAY AGAIN / HOME: the tournament moves him on by itself */
+.tn-host .au-actions { display: none; }

@@ -31,8 +31,10 @@ export function liveSocket(path, hello, onMsg, onStatus) {
     onStatus?.('connecting')
     ws = new WebSocket(`${LIVE_URL}${path}`)
     // every hello carries this tab's seat key (live/src/queue.js): nobody else can take the seat
+    // (a hello with a key of its own, the daily tournament's seat: lib/tourney.js, that one)
     ws.onopen = () => {
-      tries = 0; onStatus?.('live'); ws.send(JSON.stringify({ ...hello(), key: myVidKey(), token: currentToken() }))
+      const h = hello()
+      tries = 0; onStatus?.('live'); ws.send(JSON.stringify({ ...h, key: h.key || myVidKey(), token: currentToken() }))
       const now = Date.now(), out = held.filter(h => now - h.at < 8000); held = []
       for (const h of out) ws.send(JSON.stringify(h.m))
     }

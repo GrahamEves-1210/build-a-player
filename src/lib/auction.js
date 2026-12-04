@@ -73,14 +73,16 @@ export function auctionKit(sport, pos) {
 // known, the sport's first position until then
 // (the app's sport, or the college one it joined: join('cfb') / join('cbb'), owner 11-27. A college kit is added
 // by lib/collegeAuctionUi.js, which the lobby imports before it joins)
-export function useAuction({ enabled, user, sport }) {
+// (seat: the daily tournament's, { vid, key }, lib/tourney.js: its rooms are entered by code with the hub's seat, not
+// found in a queue; TourneyHost.jsx calls enterRoom)
+export function useAuction({ enabled, user, sport, seat = null }) {
   const [match, setMatch] = useState(null)           // { code, seed, created, sport, pos, anyPos, types, bidSecs, reset, players }
   const [active, setActive] = useState(sport)        // the queue joined: the app's sport or its college one
   const activeRef = useRef(sport); activeRef.current = active
   useEffect(() => { setActive(sport) }, [sport])
   const roomPos = match?.pos ?? null
   const kit = useMemo(() => auctionKit(active, roomPos ?? AUCTION_POS[active]?.[0]), [active, roomPos])
-  const me = useMemo(() => ({ vid: myVid(), dev: myDevice(), name: user ? (getUsername(user) || 'Player') : 'Guest', uid: user?.id ?? null, cos: myCosmetics() }), [user?.id]) // eslint-disable-line
+  const me = useMemo(() => ({ vid: seat?.vid ?? myVid(), dev: myDevice(), name: user ? (getUsername(user) || 'Player') : 'Guest', uid: user?.id ?? null, cos: myCosmetics() }), [user?.id, seat?.vid]) // eslint-disable-line
   // an auction this device left mid-way (reload, the app killed): book the forfeit it was
   useEffect(() => {
     const e = takeEntered('auction'); if (!e) return
@@ -126,9 +128,10 @@ export function useAuction({ enabled, user, sport }) {
   const enterRoom = useCallback((code, players) => {
     qRef.current?.close(); qRef.current = null
     setMatch({ code, players, sport: activeRef.current, pos: null, types: null }); setPhase('auction'); booked.current = null; setStreaks(null)
-    markEntered({ kind: 'auction', code, sport: activeRef.current, pos: AUCTION_ANY, of: players.length })
-    roomRef.current = liveSocket(`/auction/room/${code}`, () => ({ t: 'hello', vid: me.vid }), onRoom, setLink)
-  }, [kit, me.vid, onRoom])
+    if (!seat) markEntered({ kind: 'auction', code, sport: activeRef.current, pos: AUCTION_ANY, of: players.length })
+    roomRef.current?.close()
+    roomRef.current = liveSocket(`/auction/room/${code}`, () => ({ t: 'hello', vid: me.vid, ...(seat?.key ? { key: seat.key } : {}) }), onRoom, setLink)
+  }, [kit, me.vid, onRoom, seat?.key])
 
   const join = useCallback((which = activeRef.current) => {
     if (!enabled) return
@@ -192,5 +195,5 @@ export function useAuction({ enabled, user, sport }) {
     setTimeout(leave, 300)
   }, [phase, leave, me.uid])
 
-  return { phase, queue, waited, link, match, st, now, present, ranked, streaks, me, kit, join, leave, retry, fillNow, bid, pass, forfeit }
+  return { phase, queue, waited, link, match, st, now, present, ranked, streaks, me, kit, join, leave, retry, fillNow, bid, pass, forfeit, enterRoom }
 }

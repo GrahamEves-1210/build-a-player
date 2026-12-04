@@ -33,6 +33,8 @@ import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   
 import Wordmark from '../Wordmark'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen } from './ovh-home-delight'
 import './ovh-home.css'
+// the daily Trait Auction tournament's banner (football, basketball and soccer Home)
+import TourneyBanner from './TourneyBanner'
 
 // Home screen — a game main menu. The app and the website (APP_LOOK) both use
 // it in place of the old splash; same callbacks, so nothing else changes.
@@ -623,6 +625,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   )
   const modes = useMemo(() => isSoccer || isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
+      {/* the daily tournament, over the modes (the phone app's hub has it over its rail instead) */}
+      {!compact && !isBaseball && <TourneyBanner />}
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       <div className={`ag-cards ag-cards--duo${isSoccer ? ' ag-cards--soccer ag-cards--trio' : ''}`}>
         {onCareer && (
@@ -645,6 +649,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     </section>
   ) : (
     <section className="ag-ways" aria-label="More ways to play">
+      {/* the daily tournament, over the modes (the phone app's hub has it over its rail instead) */}
+      {!compact && !isBaseball && <TourneyBanner />}
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       {/* football: Franchise on top, College Football beside Career, the Trait Auction in the small row (owner 11-14;
           the auction took Compete's places 11-26). Basketball the same (owner 11-24): Franchise, Career, then Blacktop
@@ -688,7 +694,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           : <ModeArt small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)}
       </div>
     </section>
-  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
+  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad, compact])
 
   const stageEl = (extra = null) => (
       <>
@@ -849,6 +855,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           {resumeEl}
           {poolEl}
           {startEl}
+          {!isBaseball && <TourneyBanner />}
           <section className="ovh-rail-wrap" aria-label="More ways to play">
             <div className="ovh-rail-head">
               <h2>MORE WAYS TO PLAY</h2>

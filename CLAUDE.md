@@ -67,6 +67,9 @@ code wrapped in Capacitor 8 and built on Codemagic (`APP.md`). Launch steps are 
 - Career (football + basketball, one engine): `src/lib/career.js`, with sport rules in its `SPORT` table.
   Checks are in `scripts/moments/`.
 - Mini games: `src/lib/mg/` canvas engines. The Third & Long art layer is the approved style.
+- Daily Trait Auction tournament: rules `src/lib/tourneyCore.js`, hub `live/src/tourney.js` (its rooms are ordinary
+  auction rooms with a tag: `live/src/tourneyRoom.js`), UI `TourneyBanner.jsx` / `TourneyHost.jsx`. Kill switches:
+  `TOURNEY_LIVE` in `src/lib/tourney.js` and in `live/wrangler.toml` [vars]. Checks: `bash scripts/tourney/run.sh`.
 - Wiki: `src/components/wiki/`. Patch notes: `src/lib/whatsNew.js`.
 - Builder Pass seasons are defined in four places: `src/lib/pass.js`, `server/server.js`,
   `functions/api/create-pass-checkout.js` and `functions/api/stripe-webhook.js`, plus the RevenueCat map.

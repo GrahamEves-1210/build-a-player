@@ -71,6 +71,15 @@ class_name = "KothQueue"
 tag = "v6"
 new_sqlite_classes = ["KothQueue"]
 
+# The daily Trait Auction tournament (src/tourney.js): one hub a day, which makes ordinary auction rooms for its rounds
+[[durable_objects.bindings]]
+name = "TOURNEY"
+class_name = "TourneyHub"
+
+[[migrations]]
+tag = "v7"
+new_sqlite_classes = ["TourneyHub"]
+
 # the shared game rules come from the app (../src): they read import.meta.env
 [define]
 "import.meta.env" = '{"DEV":false,"PROD":true}'
@@ -78,10 +87,16 @@ new_sqlite_classes = ["KothQueue"]
 # The Discord posts to #leaderboards (src/leaderboards.js): just after midnight New York, summer time (4 AM UTC) and
 # winter time (5 AM UTC), and a few runs after in case one fails. Secret: npx wrangler secret put LEADERBOARD_DISCORD_WEBHOOK
 [triggers]
-crons = ["5,25,45 4,5,6 * * *"]
+# The tournament (src/tourney.js): every 10 minutes from 10 AM to 2 PM New York (either clock), so the day's hub is
+# awake and its alarm set before registration opens, even on a day nobody's opened the game yet
+crons = ["5,25,45 4,5,6 * * *", "*/10 14-18 * * *"]
 
 # Supabase, for checking results before they reach the boards (src/submit.js). Both are public;
 # the service key is a secret: npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 [vars]
 SUPABASE_URL = "https://byjazrdwrvsduplxkacr.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_IcPIuNb6jeGIL_ZafEfyWg_sAfrDtGg"
+# The daily tournament's kill switch: "0" and nothing registers or starts, and one under way is called off (deploy
+# after changing it). The game's own switch is TOURNEY_LIVE in src/lib/tourney.js. Its Discord posts go to
+# TOURNEY_DISCORD_WEBHOOK if that secret is set, else #leaderboards (LEADERBOARD_DISCORD_WEBHOOK)
+TOURNEY_LIVE = "1"

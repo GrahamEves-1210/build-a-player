@@ -52,6 +52,8 @@ import { IS_APP, APP_LOOK, APP_PLATFORM, APP_ART } from './lib/platform'
 // App shell (dock, Daily, Cards, shop, toasts). The website loads it too for
 // the app-look home and profile screens (APP_LOOK in lib/platform.js).
 const AppTabBar = (IS_APP || APP_LOOK) ? lazy(() => import('./components/AppTabBar.jsx')) : null
+// the daily Trait Auction tournament's screen: an entrant's rooms, over whatever's on (components/app/TourneyHost.jsx)
+const TourneyHost = (IS_APP || APP_LOOK) ? lazy(() => import('./components/app/TourneyHost.jsx')) : null
 
 if (IS_APP) {
   document.documentElement.classList.add('is-app')
@@ -179,6 +181,7 @@ const start = () => createRoot(document.getElementById('root')).render(
             <UsernamePrompt />
             <PasswordReset />
             {AppTabBar && <Suspense fallback={null}><AppTabBar /></Suspense>}
+            {TourneyHost && <Suspense fallback={null}><TourneyHost /></Suspense>}
           </Suspense>
           <SportWipe />
         </AppMotion>
