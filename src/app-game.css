@@ -9039,19 +9039,19 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
    (#62E29F) as the accent, navy panels and its blue-grey lines and muted type. Football Home only. */
 .ag-home.ag-home--nfl {
   --bap-accent: #62E29F; --bap-accent-ink: #62E29F; --bap-on-accent: #06120d; --bap-btn-fill: #62E29F;
-  --bap-bg: #02040b; --bap-s1: #070f2a; --bap-s2: #0a173a; --bap-s3: #0e1f4c;
+  --bap-bg: #010308; --bap-s1: #050b20; --bap-s2: #08122e; --bap-s3: #0b183c;
   --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(203 216 245 / 0.72);
   --bap-hair: rgb(170 196 255 / 0.13); --bap-rule: rgb(170 196 255 / 0.22); --bap-line-hi: rgb(170 196 255 / 0.26);
   --bap-fill: rgb(112 142 216 / 0.07); --bap-fill-hi: rgb(112 142 216 / 0.13);
   --hm-a: #62E29F; --hm-on: #06120d;
   --ag-a1: #62E29F; --ag-a2: #62E29F; --ag-on: #06120d; --ag-accent: #62E29F; --ag-grad: #62E29F;
-  --ag-bg: #02040b; --ag-panel: #070f2a; --ag-panel-2: #0a173a; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
+  --ag-bg: #010308; --ag-panel: #050b20; --ag-panel-2: #08122e; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
   --ag-text-2: rgb(203 216 245 / 0.72); --ag-muted: rgb(255 255 255 / 0.9);
-  background: linear-gradient(180deg, #02040b 0, #060c22 240px, #09153a 780px, #0b1944 46%, #091435 78%, #04091b 94%, #02040b 100%);
+  background: linear-gradient(180deg, #010308 0, #040918 240px, #07102c 780px, #081333 46%, #070f28 78%, #030714 94%, #010308 100%);
   background-attachment: local;
 }
 .ag-home.ag-home--nfl .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
-.ag-home.ag-home--nfl .ag-sport { background: #070f2a; }
-.ag-home.ag-home--nfl .ag-stage .ag-positions { background: #0a173a; border-top-color: rgb(170 196 255 / 0.22); }
+.ag-home.ag-home--nfl .ag-sport { background: #050b20; }
+.ag-home.ag-home--nfl .ag-stage .ag-positions { background: #08122e; border-top-color: rgb(170 196 255 / 0.22); }
 /* the dock under football Home: the lime key */
 html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #62E29F; --ag-on: #06120d; }
