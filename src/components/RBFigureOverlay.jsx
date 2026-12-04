@@ -161,8 +161,8 @@ export default function RBFigureOverlay({ build }) {
       {/* Jersey number + logos */}
       <svg viewBox="0 0 574 865" preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
-        {/* Chest number */}
-        <FigureChestMarks chip={build?.['size']} place={''} x={285} y={350} size={112} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
+        {/* Chest number (a size down, about the same centre, in line with the other positions', owner 12-04) */}
+        <FigureChestMarks chip={build?.['size']} place={''} x={285} y={343} size={94} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
 
         {/* Left shoulder number */}
         <g transform="translate(133, 159) scale(1.586, 0.317) rotate(59)"

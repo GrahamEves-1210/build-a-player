@@ -31,6 +31,9 @@ const CAPTAIN_AT = 'translate(228 215) rotate(-3) scale(1)'
 // (lib/kitData.js NFL_KITS via figureKit), the city over the number in the cards' lettering (figureMarks), laid onto
 // this chest: the bottom of the neck (the undershirt's foot, y 184) and the width between the shoulder caps (207-384)
 const CHEST = { cx: 296, neckY: 184, w: 177 }
+// the number drawn at 80% of that chest, about its old centre (y 284.7): it read too big against the other positions'
+// figures (owner 12-04)
+const NUM_K = 0.8, NUM_AT = { cx: CHEST.cx, neckY: 184 + 58 * (177 / 102) * (1 - NUM_K), w: 177 * NUM_K }
 // the hands, the forearm and the sleeve cut out of the number, so they stay in front of it, coloured in or not (owner
 // 12-01: "hand svg needs to be above number on Z, before and after colored in")
 const HAND_IDS = ['Left hand', 'Right hand', 'forearm', 'left sleeve']
@@ -194,7 +197,7 @@ export default function QBFigureOverlay({ build, className }) {
           {/* The number in the cards' lettering (lib/jerseyArt.js figureMarks), turned with the chest */}
           {has('size') && (() => {
             const chip = build['size']
-            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: CHEST.cx, neckY: CHEST.neckY, chestW: CHEST.w, id: 'qbf', city: false })   // (no city: the throwing arm crosses the top of the chest)
+            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: NUM_AT.cx, neckY: NUM_AT.neckY, chestW: NUM_AT.w, id: 'qbf', city: false })   // (no city: the throwing arm crosses the top of the chest)
             return m.svg ? <>
               <defs><mask id="qb-num-hands" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
                 <rect width="622" height="844" fill="#fff" /><g fill="#000" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />

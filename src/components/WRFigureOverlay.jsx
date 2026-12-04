@@ -163,8 +163,8 @@ export default function WRFigureOverlay({ build, isTE = false }) {
           {/* Team nickname above number */}
           {/* (the city: drawn with the number, FigureChestMarks) */}
 
-          {/* Chest number */}
-          <FigureChestMarks chip={build?.['size']} place={teamNickname} x={224} y={422} size={128} transform="rotate(3, 224, 422)" id="wrf" cover={shapesOf(PROCESSED_SVG, ['right arm', 'left arm', 'rigth glove', 'left glove', 'ball'])} style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
+          {/* Chest number (a size down, about the same centre: it ran past the chest's edges, owner 12-04) */}
+          <FigureChestMarks chip={build?.['size']} place={teamNickname} x={224} y={411} size={96} transform="rotate(3, 224, 422)" id="wrf" cover={shapesOf(PROCESSED_SVG, ['right arm', 'left arm', 'rigth glove', 'left glove', 'ball'])} style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
         </g>
 
         {/* Captain's patch (Career): upper right chest, the viewer's left */}
