@@ -9222,3 +9222,11 @@ html.bap-reduce-motion .au-paddle-bid { opacity: 1; }
 /* spin screen's trait chips (owner 12-04): the grade colour as a full outline round the chip, not a stripe and a wash down
    the left side */
 html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border: 1.5px solid var(--chip-col) !important; background: var(--ag-panel) !important; }
+/* Home's position bar (owner 12-04): the old hover look is every position's look at rest (a faint rounded block), and
+   hover goes a step further: a brighter block, an edge in the sport's colour and the name in it; pressed, brighter still */
+.ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked)::after { background: rgba(255,255,255,.08); }
+@media (hover: hover) and (pointer: fine) {
+  .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover::after { background: rgba(255,255,255,.15); box-shadow: inset 0 0 0 1.5px var(--hm-a); }
+  .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover { color: var(--hm-a); }
+}
+.ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):active::after { background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1.5px var(--hm-a); }
