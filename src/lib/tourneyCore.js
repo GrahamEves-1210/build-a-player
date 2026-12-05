@@ -46,7 +46,8 @@ export const addDay = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.se
 const dayNum = day => { const [y, m, d] = day.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000) }
 const hash = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
 
-export const tnSport = day => TN_SPORTS[((dayNum(day) % 3) + 3) % 3]
+// football, then basketball, then soccer, and round again: set so 2026-12-05, the first day out, is football (owner 12-05)
+export const tnSport = day => TN_SPORTS[(((dayNum(day) + 1) % 3) + 3) % 3]
 export const TN_HOURS = [12, 23]   // the first and last start hour, New York time
 export const tnHour = day => TN_HOURS[0] + hash(`bap-tourney:${day}`) % (TN_HOURS[1] - TN_HOURS[0] + 1)
 export const tnMinute = () => 0

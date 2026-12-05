@@ -109,6 +109,11 @@ export class TourneyHub {
       if (!p) return false
       this.meta = { ...p, status: 'scheduled', reason: null, round: 0, rounds: 0, entrants: 0, prize: 0, champion: null, championName: null, paid: false, payTries: 0, announced: false, annTries: 0, winPosted: false, winTries: 0, logged: false, startedAt: null, endedAt: null }
       await this.saveMeta()
+    } else if (!test && this.meta.status === 'scheduled' && !this.meta.announced && !this.entrants.size && /^\d{4}-\d{2}-\d{2}$/.test(this.meta.day || '') && Date.now() < this.meta.openAt) {
+      // a day whose doors haven't opened follows the plan as it stands now: the rotation was re-drawn on 12-05 with that
+      // day's hub already made (it had soccer down). Nobody is in and nothing is announced, so it takes the plan's sport and times
+      const p = tnPlan(this.meta.day)
+      if (p.sport !== this.meta.sport || p.startAt !== this.meta.startAt) { Object.assign(this.meta, p); this.ver++; await this.saveMeta() }
     }
     await this.arm()
     return true
