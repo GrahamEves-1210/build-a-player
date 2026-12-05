@@ -220,11 +220,11 @@ function ModeCard({ gold = false, ucl = false, title, line, faces, on, onClick }
 const LiveLine = ({ n, line, dot = true }) => (n > 0 ? <small className={`ag-mc-live${dot ? '' : ' is-type'}`}>{dot ? <i aria-hidden="true" /> : null}{dot ? fmtCount(n) : <b>{fmtCount(n)}</b>} playing</small> : line ? <small>{line}</small> : null)
 
 // A mode's card: its colour, its name, where it stands, and its art (public/modes)
-function ModeArt({ kind, tone, small = false, title, line, live = 0, color, onClick, children, tag = null, soon = false }) {
+function ModeArt({ kind, tone, small = false, title, line, live = 0, color, onClick, children, tag = null, soon = false, dot = true }) {
   // (soon: a mode that's on its way to this sport. It shows, locked, with COMING SOON)
   return (
     <button className={`ag-way ag-mc ag-mc--${tone} ag-way--${kind}${small ? ' is-small' : ''}${color ? ' has-team' : ''}${soon ? ' is-soon' : ''}`} style={color ? { '--team': color } : undefined} onClick={soon ? undefined : onClick} disabled={soon} aria-disabled={soon || undefined}>
-      <span className="ag-mc-head"><b>{title}{soon ? <i className="ag-mc-tag ag-mc-tag--soon"><IconLock size={11} /> COMING SOON</i> : tag && <i className="ag-mc-tag">{tag}</i>}</b>{!soon && <LiveLine n={live} line={line} />}</span>
+      <span className="ag-mc-head"><b>{title}{soon ? <i className="ag-mc-tag ag-mc-tag--soon"><IconLock size={11} /> COMING SOON</i> : tag && <i className="ag-mc-tag">{tag}</i>}</b>{!soon && <LiveLine n={live} line={line} dot={dot} />}</span>
       {children}
     </button>
   )
@@ -700,7 +700,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
         /* Blacktop is the online hub, its 1v1 / 2v2 lobbies and King of the Hill from inside it */
         onBlacktop && (
-          <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" tag={IS_APP && modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
+          <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" dot={false} tag={IS_APP && modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
             <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
             <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
           </ModeArt>
