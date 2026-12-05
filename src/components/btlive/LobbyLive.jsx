@@ -58,7 +58,10 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
     setStreak('blacktop', bt.me?.uid ?? null, 0)
     window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: false, score: null, team: team(), forfeit: true, size } }))
   }
-  const live = !!seat && !over
+  // the room called it while his line was down (nobody's was left in it: a walkout, a forfeit each): over here too
+  const called = line === 'gone' && !!seat && !over
+  useEffect(() => { if (called) forfeit() }, [called]) // eslint-disable-line react-hooks/exhaustive-deps
+  const live = !!seat && !over && !called
   useEffect(() => {
     if (!live) return
     setLiveLock({ title: 'Leave the game?', body: koth ? 'King of the Hill goes on without you. It counts as a loss on your Blacktop record and your online rating.' : 'The game goes on without you and the CPU takes your man. It counts as a loss on your Blacktop record and your online rating.', forfeit: () => forfeit() })
@@ -101,7 +104,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
     }
   }, [seat, photoOf, size])
 
-  if (!setup) {
+  if (!setup || called) {
     return (
       <div className="btlv btlv-menu btlv-wait">
         <header className="btlv-menu-head"><span /><h1>{title}</h1><span className="btlv-tag">{code}</span></header>

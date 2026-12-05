@@ -153,6 +153,101 @@ try {
     clearTimeout(r.showTimer)
   }
 
+  // ── a game that's been booked is never played again. The loop of Nov 27 to Dec 5 2026: a tab left open (in the background)
+  //    on a finished 1v1 dials the room again every two minutes; the room, put to sleep in between, woke with only its
+  //    setup, tipped off a new game for him, and booked a forfeit each time, the man who never showed taking one too ──
+  {
+    const kept = new Map()
+    const state = () => ({ storage: { put: async (k, v) => { kept.set(k, structuredClone(v)) }, get: async k => kept.get(k) ?? null, delete: async k => { kept.delete(k) } }, blockConcurrencyWhile: f => f(), waitUntil: () => {} })
+    const E = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc' }
+    const wake = async () => { const r = new BtLiveRoom(state(), E); await new Promise(res => setTimeout(res, 5)); return r }
+    // (his line says nothing: the CPU has his man, and 20 s of that in all is a forfeit)
+    const away = r => { r.stop(); for (let i = 0; i < 3000 && r.g.phase !== 'over'; i++) r.tickOnce(Date.now() + 60000); r.frame() }
+    const players = [{ vid: 'a', uid: 'ua', name: 'A', team: 0, pos: 'guard', build: liveGrades(null, 'guard', 'z1') }, { vid: 'b', uid: 'ub', name: 'B', team: 1, pos: 'big', build: liveGrades(null, 'big', 'z2'), out: true }]
+    let r = await wake()
+    await r.fetch(new Request('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: 'LIVE05', mode: '1v1', players, keys: { a: 'ka' } }) }))
+    let w = fakeWs()
+    r.onMessage(w, JSON.stringify({ t: 'hello', vid: 'a', key: 'ka' }))
+    ok(!!r.g && r.need === 1, 'the other man never built: he plays the CPU, on his own')
+    booked.length = 0
+    away(r)
+    await new Promise(res => setTimeout(res, 50))
+    const first = booked.filter(x => x.vs).map(x => `${x.vs.user_id}:${x.vs.result}`).sort().join()
+    ok(first === 'ua:forfeit,ub:forfeit', `he goes quiet for 20 s: a forfeit, and the one who never showed has his (${first})`)
+    r.onClose(w)
+    for (let k = 0; k < 3; k++) {
+      // (the room has been put to sleep; his tab dials it again)
+      r = await wake()
+      w = fakeWs()
+      r.onMessage(w, JSON.stringify({ t: 'hello', vid: 'a', key: 'ka' }))
+      if (r.g) { away(r); await new Promise(res => setTimeout(res, 50)); r.onClose(w) }
+      else if (k === 0) ok(w.got.some(m => m.t === 'gone') && !w.got.some(m => m.t === 'seat'), 'the room wakes for his tab\'s next call: no new game, he\'s told it\'s over')
+      clearTimeout(r.showTimer)
+    }
+    await new Promise(res => setTimeout(res, 50))
+    ok(booked.filter(x => x.vs).length === 2 && booked.filter(x => x.rating).length === 2, `three more calls from that tab: nothing more booked (${booked.filter(x => x.vs).length} results, ${booked.filter(x => x.rating).length} ratings)`)
+  }
+  // ── everyone's line drops at once: the room waits before calling it a walkout, and calls it once ──
+  {
+    const kept = new Map()
+    const state = () => ({ storage: { put: async (k, v) => { kept.set(k, structuredClone(v)) }, get: async k => kept.get(k) ?? null, delete: async k => { kept.delete(k) } }, blockConcurrencyWhile: f => f(), waitUntil: () => {} })
+    const E = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc' }
+    const players = [{ vid: 'a', uid: 'ua', name: 'A', team: 0, pos: 'guard', build: liveGrades(null, 'guard', 'w1') }, { vid: 'b', uid: 'ub', name: 'B', team: 1, pos: 'big', build: liveGrades(null, 'big', 'w2') }]
+    const was = BtLiveRoom.WALK_MS
+    BtLiveRoom.WALK_MS = 60
+    let r = new BtLiveRoom(state(), E)
+    await r.fetch(new Request('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: 'LIVE06', mode: '1v1', players, keys: {} }) }))
+    let wa = fakeWs(), wb = fakeWs()
+    r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
+    const seed = r.seed
+    booked.length = 0
+    r.onClose(wa); r.onClose(wb)
+    await new Promise(res => setTimeout(res, 20))
+    ok(!booked.length && !r.loop, 'both lines drop: the clock stops, nothing is booked yet')
+    wa = fakeWs(); r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' }))
+    await new Promise(res => setTimeout(res, 100))
+    ok(!booked.length && r.seed === seed && !!r.loop && r.g.phase !== 'over', 'one is back in time: the same game goes on, nothing booked')
+    r.onClose(wa)
+    await new Promise(res => setTimeout(res, 150))
+    const vs = booked.filter(x => x.vs).map(x => `${x.vs.user_id}:${x.vs.result}`).sort().join()
+    ok(vs === 'ua:forfeit,ub:forfeit' && booked.filter(x => x.rating).length === 2, `nobody comes back: it's a walkout, a forfeit each, once (${vs})`)
+    wa = fakeWs(); r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' }))
+    ok(wa.got.some(m => m.t === 'gone') && !r.loop, 'back after that: it\'s over, the game isn\'t picked up again')
+    r = new BtLiveRoom(state(), E); await new Promise(res => setTimeout(res, 5))
+    wa = fakeWs(); wb = fakeWs()
+    r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
+    await new Promise(res => setTimeout(res, 150))
+    ok(!r.g && wa.got.some(m => m.t === 'gone') && wb.got.some(m => m.t === 'gone') && booked.filter(x => x.vs).length === 2, 'and after a sleep, both back at once: still over, nothing more booked')
+    if (r.g) r.stop()
+    clearTimeout(r.showTimer)
+    BtLiveRoom.WALK_MS = was
+  }
+  // ── a room that lost its game before it was booked (the server restarted under it) still tips off again ──
+  {
+    const kept = new Map()
+    const state = () => ({ storage: { put: async (k, v) => { kept.set(k, structuredClone(v)) }, get: async k => kept.get(k) ?? null, delete: async k => { kept.delete(k) } }, blockConcurrencyWhile: f => f(), waitUntil: () => {} })
+    const E = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc' }
+    const players = [{ vid: 'a', uid: 'ua', name: 'A', team: 0, pos: 'guard', build: liveGrades(null, 'guard', 'v1') }, { vid: 'b', uid: 'ub', name: 'B', team: 1, pos: 'big', build: liveGrades(null, 'big', 'v2') }]
+    let r = new BtLiveRoom(state(), E)
+    await r.fetch(new Request('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: 'LIVE07', mode: '1v1', players, keys: {} }) }))
+    let wa = fakeWs(), wb = fakeWs()
+    r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
+    r.stop(); clearTimeout(r.showTimer)
+    booked.length = 0
+    r = new BtLiveRoom(state(), E); await new Promise(res => setTimeout(res, 5))
+    wa = fakeWs(); wb = fakeWs()
+    r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
+    ok(!!r.g && wa.got.some(m => m.t === 'seat') && !booked.length, 'both dial back in: a game, as before')
+    r.stop(); clearTimeout(r.showTimer)
+    // (a room woken long after it was made: whatever became of its game, there's none to play now)
+    kept.set('made', { ...kept.get('made'), at: Date.now() - 31 * 60 * 1000 })
+    r = new BtLiveRoom(state(), E); await new Promise(res => setTimeout(res, 5))
+    wa = fakeWs(); wb = fakeWs()
+    r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
+    ok(!r.g && wa.got.some(m => m.t === 'gone') && wb.got.some(m => m.t === 'gone'), 'the same room half an hour on: no game, it\'s over')
+    clearTimeout(r.showTimer)
+  }
+
   // ── King of the Hill: its own lobby (three spots, live only), the same build, then a live room in mode koth ──
   {
     const E = env()

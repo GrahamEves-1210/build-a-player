@@ -51,6 +51,8 @@ const CPU_LEVEL = 'pro'
 // away in all (his line quiet, the CPU on his seat) before the game counts as one he left
 const SHOW_MS = 20000
 const AWAY_FORFEIT_TICKS = 20 * HZ
+const STALE_MS = 30 * 60 * 1000   // a queue's room woken this long after it was made has no game left to play
+const WALK_MS = 20000      // a queue's game with nobody's line left in it: this long for one of them to be back, then it's a walkout
 // a room nobody made (a dev link: ?btserver=…&btroom=…) only opens for a page on this machine
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/
 const str = (v, n = 40) => (typeof v === 'string' ? v.slice(0, n) : '')
@@ -76,13 +78,23 @@ const cleanLook = l => ({ photo: /^(https:\/\/|\/)[\w\-./%?=&:]{1,300}$/.test(l?
   skin: /^#[0-9a-f]{6}$/i.test(l?.skin ?? '') ? l.skin : null, num: /^\d{1,2}$/.test(String(l?.num ?? '')) ? String(l.num) : null })
 
 export class BtLiveRoom {
+  static WALK_MS = WALK_MS      // (the checks shorten it)
   constructor(state, env) {
     this.env = env; this.state = state
     this.conns = new Map()        // ws -> vid
     this.made = null              // a room the queue made (koth.js): { code, mode, players, keys }; null: a dev room
     this.booked = null            // the seed of the last game booked (once a game)
-    // (the queue's setup is kept, in case the room is put to sleep between the queue's call and the first hello)
-    state?.blockConcurrencyWhile(async () => { const m = await state.storage.get('made'); if (m) this.setUp(m) })
+    this.closed = false           // a queue's room that's over for good: its game is booked and nobody's in it
+    this.walkTimer = 0
+    // (the queue's setup is kept, in case the room is put to sleep between the queue's call and the first hello.
+    // done: a game of this room's has been booked. A room woken after that never plays another: a tab left open on a
+    // finished game dials it again and again, and each call used to tip off, and book, a new game: Nov 27 to Dec 5 2026.
+    // Nor does one woken long after it was made, whatever became of its game)
+    state?.blockConcurrencyWhile(async () => {
+      const m = await state.storage.get('made'); if (!m) return
+      if (await state.storage.get('done') || Date.now() - (m.at ?? Date.now()) > STALE_MS) { this.closed = true; return }
+      this.setUp(m)
+    })
     this.mode = null              // '1v1' | '2v2' | 'koth' (the first hello sets it)
     this.need = 2                 // people before it starts on its own (every seat, unless a dev link says fewer)
     this.seats = []               // { vid, name, pos, team, slot, build, look, cpu, seat (proto), ws }, in the game's order
@@ -130,6 +142,8 @@ export class BtLiveRoom {
       if (!b || !Array.isArray(b.players)) return new Response('bad', { status: 400 })
       const made = { code: str(b.code, 8), mode: b.mode, players: b.players, keys: b.keys || {}, at: Date.now() }
       await this.state.storage.put('made', made)
+      // (a room that was over, handed out again: a new game from nothing)
+      if (this.closed) { this.closed = false; this.made = null; this.g = null; this.booked = null; this.votes.clear(); try { await this.state.storage.delete('done') } catch {} }
       this.setUp(made)
       return new Response('ok')
     }
@@ -149,10 +163,19 @@ export class BtLiveRoom {
     const st = this.seats.find(x => x.vid === vid)
     if (st && st.ws === ws) st.ws = null
     // nobody left: stop the clock (a room with no one in it costs nothing). A queue's game everyone walked out of
-    // is over for all of them: each one left it
-    if (!this.conns.size) { this.stop(); if (this.made && this.g && this.g.phase !== 'over') this.later(this.book(true)) }
-    else this.rematchCheck()
+    // is over for all of them, each one left it: once none of them has been back for WALK_MS (a line that drops and
+    // dials again, the last man's or all of them at once, is no walkout)
+    if (!this.conns.size) {
+      this.stop()
+      clearTimeout(this.walkTimer); this.walkTimer = 0
+      if (this.made && !this.closed && this.g && this.g.phase !== 'over') {
+        const walk = () => { this.walkTimer = 0; if (!this.conns.size && this.g && this.g.phase !== 'over') this.later(this.book(true)) }
+        if (BtLiveRoom.WALK_MS > 0) this.walkTimer = setTimeout(walk, BtLiveRoom.WALK_MS); else walk()
+      }
+    } else this.rematchCheck()
   }
+  // (kept past a sleep; a room made in a check has no storage)
+  keep(k, v) { try { const p = this.state?.storage?.put?.(k, v); if (p) this.later(p) } catch {} }
   stop() { if (this.loop) { clearTimeout(this.loop); this.loop = 0 } }
   // slow work (Supabase: the ratings, the record) never holds up a tick: it runs on its own, kept alive till it's done
   later(p) { p = Promise.resolve(p).catch(() => {}); try { this.state?.waitUntil?.(p) } catch {} return p }
@@ -213,6 +236,8 @@ export class BtLiveRoom {
   hello(ws, m) {
     const vid = str(m.vid, 64); if (!vid) return
     ws.wire = m.v === WIRE3 ? WIRE3 : m.v === WIRE ? WIRE : 1   // (wire 2: a snapshot every tick, each his own: broadcast; 3: and relay)
+    // its game is booked and done with: nothing here to come back to (his device shows it's over and stops dialing)
+    if (this.closed) { send(ws, { t: 'gone', why: 'over' }); try { ws.close(1000, 'over') } catch {} return }
     if (this.made) {
       // a queue's room: only its three, each with the key he queued with; his build, name and look are already here
       const st = this.seats.find(x => x.vid === vid)
@@ -221,6 +246,7 @@ export class BtLiveRoom {
     } else if (ws.local === false) { send(ws, { t: 'gone', why: 'none' }); return }   // (fetch marks every socket; a headless check's own sockets are let in)
     for (const [w, v] of this.conns) if (v === vid && w !== ws) { this.conns.delete(w); try { w.close(1000, 'replaced') } catch {} }
     this.conns.set(ws, vid)
+    clearTimeout(this.walkTimer); this.walkTimer = 0
     let st = this.seats.find(x => x.vid === vid)
     if (!st) {
       if (this.g) { send(ws, { t: 'gone', why: 'started' }); return }
@@ -362,6 +388,10 @@ export class BtLiveRoom {
     const g = this.g
     if (!g || this.booked === this.seed) return
     this.booked = this.seed
+    // (kept: a room woken from a sleep after this never tips off again. A walkout: over here and now too, the game
+    // isn't picked up by a man who comes back after it's been called)
+    this.keep('done', this.seed)
+    if (walked) this.closed = true
     const people = this.seats.map((x, i) => ({ x, i })).filter(({ x }) => x.uid)
     // (out: he left it, sim.js s.gone, so he could never win it; or his line was gone at the end)
     const teams = g.mode !== 'koth'
