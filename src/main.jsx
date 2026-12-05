@@ -167,12 +167,6 @@ if (!IS_APP) import('./lib/railLayer').then(m => m.startRailLayer()).catch(() =>
 // and measured into --web-rail, which every layout keeps clear of (lib/railWatch.js)
 if (!IS_APP) import('./lib/railWatch').then(m => m.startRailWatch()).catch(() => {})
 // dev server only: ?rail puts a simulated rail on the page and outlines anything left under it (lib/railGuard.js)
-// (dev only, 12-04: three kinds of colour line on the trait cards, one per row, numbered so the owner can pick one)
-if (import.meta.env.DEV && typeof location !== 'undefined') {
-  document.documentElement.classList.add('line-demo')
-  const tag = () => [...document.querySelectorAll('.attr-chip')].filter(el => !el.closest('.hp')).forEach((el, i) => { const v = String(Math.floor(i / 3) % 3 + 1); if (el.dataset.linev !== v) el.dataset.linev = v })
-  new MutationObserver(tag).observe(document.documentElement, { childList: true, subtree: true }); tag()
-}
 if (import.meta.env.DEV && !IS_APP) import('./lib/railGuard').then(m => m.startRailGuard()).catch(() => {})
 
 // The app: jerseys and team tags in place of photos and logos (lib/appArt.js), in before the first picture
