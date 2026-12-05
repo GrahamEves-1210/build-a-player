@@ -281,3 +281,10 @@
 .pro-card .pc-sale { top: -9px; } .pro-card, .pro-card-wrap { overflow: visible !important; }
 /* (phone: the Pro card as far below the Builder Pass as Players of the Day is below it, owner 11-25) */
 @media (max-width: 1023px) { .ag-home .ag-promos .pro-card-wrap { margin-top: 19px; } }
+/* the sale tag centred in the strip and a size up (owner 12-05; it sat small in the top-right corner): its own line
+   under the header, at every width (the header's row has no room for it beside the days and the level) */
+.ps .ps-head { position: relative; }
+.ps .ps-sale { top: auto; right: auto; bottom: 0; left: 50%; transform: translateX(-50%); padding: 7px 14px 5px; font-size: 18px; letter-spacing: 1.6px; line-height: 1; white-space: nowrap; }
+.ps:has(.ps-sale) .ps-head { padding-bottom: 46px; }
+.ps:has(.ps-sale) .ps-head-side { margin-top: 0; }
+@media (min-width: 1024px) { .ps .ps-sale { font-size: 20px; padding: 8px 16px 6px; } .ps:has(.ps-sale) .ps-head { padding-bottom: 50px; } }

@@ -1,4 +1,4 @@
-import { useTourney, useTick, tnServerNow, tnJoin, tnLeave, tnOpen, tnBracket, tnNext, clock, etTime, TOURNEY_LIVE, TN_DEV_UID } from '../../lib/tourney'
+import { useTourney, useTick, tnServerNow, tnJoin, tnLeave, tnOpen, tnBracket, tnNext, clock, tnTime, tnDayWord, TOURNEY_LIVE, TN_DEV_UID } from '../../lib/tourney'
 import { TN_SPORT_NAME } from '../../lib/tourneyCore'
 import { useProgress, myCosmetics } from '../../lib/progress'
 import { IconTrophy } from './icons'
@@ -28,12 +28,12 @@ function tnView(t, signedIn) {
   const sport = (TN_SPORT_NAME[i.sport] ?? '').toUpperCase()
   const prize = fmt(i.prizeMax ?? 10000)
   if (i.status === 'scheduled' || (i.status === 'open' && now < i.openAt)) {
-    return { state: 'scheduled', sport, label: 'STARTS IN', big: clock(i.startAt - now), at: `${etTime(i.startAt)} ET`,
-      meta: `Entry opens ${etTime(i.openAt)} ET · Winner takes ${prize} coins`, key: { kind: 'wait', word: 'OPENS', sub: `${etTime(i.openAt)} ET` } }
+    return { state: 'scheduled', sport, label: 'STARTS IN', big: clock(i.startAt - now), at: tnTime(i.startAt),
+      meta: `Entry opens ${tnTime(i.openAt)} · Winner takes ${prize} coins`, key: { kind: 'wait', word: 'OPENS', sub: tnTime(i.openAt) } }
   }
   if (i.status === 'open') {
     const left = i.startAt - now
-    return { state: 'open', sport, label: left > 0 ? 'STARTS IN' : 'STARTING', big: clock(left), at: `${etTime(i.startAt)} ET`,
+    return { state: 'open', sport, label: left > 0 ? 'STARTS IN' : 'STARTING', big: clock(left), at: tnTime(i.startAt),
       meta: `${fmt(i.entrants)} entered · Rooms of 3 · Winner takes ${prize} coins`,
       key: me?.entered ? { kind: 'in', sub: left > 0 ? `${fmt(i.entrants)} ENTERED` : 'STARTING' }
         : left <= 0 ? { kind: 'wait', word: 'CLOSED', sub: 'STARTING' }
@@ -54,7 +54,7 @@ function tnView(t, signedIn) {
   const champ = i.status === 'done' && i.champion
   return { state: 'final', sport, champ: champ ? i.champion : null, off: champ ? null : i.reason === 'few' ? 'NOT ENOUGH PLAYERS' : i.reason === 'off' ? 'CALLED OFF' : 'NO CHAMPION',
     meta: champ ? `Won a field of ${fmt(i.entrants)} · ${fmt(i.prize ?? i.prizeMax)} coins` : i.reason === 'few' ? 'Not enough entrants to play' : 'No title awarded today',
-    next: { sport: (TN_SPORT_NAME[nx.sport] ?? '').toUpperCase(), at: `${etTime(nx.startAt)} ET`, in: clock(nx.startAt - now) },
+    next: { sport: (TN_SPORT_NAME[nx.sport] ?? '').toUpperCase(), at: tnTime(nx.startAt), day: tnDayWord(nx.startAt, now), in: clock(nx.startAt - now) },
     key: t.me?.champion ? { kind: 'title', word: 'YOUR TITLE', sub: `${fmt(i.prize)} COINS` }
       : (i.rounds ?? i.round) > 0 && i.status === 'done' ? { kind: 'results', word: 'RESULTS', sub: 'TODAY' } : null }
 }
@@ -130,7 +130,7 @@ export default function TourneyEvent({ where = 'card' }) {
           // (owner 12-04: after the final the card looks ahead: the next one's sport and clock, laid out like the
           // countdown before a start; today's result is one line under it)
           <div className="tn-ev-stat">
-            <small>NEXT · {v.next.sport} · TOMORROW</small>
+            <small>NEXT · {v.next.sport} · {v.next.day}</small>
             <b className="tn-ev-clock">{v.next.in}</b>
             <span className="tn-ev-at">{v.next.at}</span>
           </div>

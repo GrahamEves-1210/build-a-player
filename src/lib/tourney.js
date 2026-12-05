@@ -203,4 +203,13 @@ export function clock(ms) {
   const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`
 }
-export const etTime = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
+// a time on the viewer's own clock, with their zone's short name: "5:00 PM EST", "2:00 PM PST", "10:00 PM GMT" (owner 12-05:
+// the times were New York's for everyone). The tournament starts at the same moment everywhere; only the label moves
+export const tnTime = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+// the day a time falls on by the viewer's own calendar: TODAY, TOMORROW, or the weekday (11 PM in New York is already
+// the next morning in Europe)
+export const tnDayWord = (t, now = Date.now()) => {
+  const day = x => { const d = new Date(x); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) }
+  const n = day(t) - day(now)
+  return n <= 0 ? 'TODAY' : n === 1 ? 'TOMORROW' : new Date(t).toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
+}

@@ -65,7 +65,7 @@ export async function postDiscord(env, embed) {
 export const announceEmbed = m => ({
   color: GREEN,
   title: `DAILY TOURNAMENT · ${TN_SPORT_NAME[m.sport].toUpperCase()} · STARTS IN 10 MINUTES`,
-  description: `Today's Trait Auction tournament starts at **${etTime(m.startAt)} ET**. Rooms of three, the winner of each room goes through, and the last one standing takes **${prizeFor(9).toLocaleString('en-US')} coins**.\n\nJoin from the tournament banner on Home at build-a-player.com before the start. Sign in to enter.`,
+  description: `Today's Trait Auction tournament starts at **<t:${Math.floor(m.startAt / 1000)}:t>** your time (${etTime(m.startAt)} ET). Rooms of three, the winner of each room goes through, and the last one standing takes **${prizeFor(9).toLocaleString('en-US')} coins**.\n\nJoin from the tournament banner on Home at build-a-player.com before the start. Sign in to enter.`,
 })
 export const winnerEmbed = m => ({
   color: GREEN,
