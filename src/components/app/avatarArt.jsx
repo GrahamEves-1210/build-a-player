@@ -148,30 +148,52 @@ export const AVATAR_ART = {
       </g>
     </Art>
   ),
-  // Underdog: a little pup in a helmet three sizes too big, the facemask down over his snout, eyes set:
-  // he's playing anyway (owner 12-04)
+  // Underdog: a scrappy mutt with his game face on. One ear hanging, one cocked with a nick in it, a patch over the
+  // set eye and a brow up over the other, eye black, a plaster, a tooth up over the smirk (owner 12-05)
   trenchdog: () => (
     <Art>
-      <Torso c="#dc2626" y={42} />
-      <path fill="#fff" stroke="none" d="M16.4 45.2h15.2v2.2H16.4z" />
-      <path fill="#a8662f" d="M6.6 34c-2.4 4-2.6 9.4-.6 13 3 .6 6.4-2.4 7.4-7.6z" />
-      <path fill="#a8662f" d="M41.4 34c2.4 4 2.6 9.4.6 13-3 .6-6.4-2.4-7.4-7.6z" />
-      <path fill="#1d4ed8" d="M5.4 24C5.4 10.4 13.6 3.4 24 3.4S42.6 10.4 42.6 24v10.6c0 3.4-1.6 5.4-4.4 5.4h-2.4V24.6H12.2V40H9.8c-2.8 0-4.4-2-4.4-5.4z" />
-      <path fill="#1e40af" stroke="none" d="M33.4 5.8c5.8 3 9.2 9 9.2 18.2v10.6c0 3.4-1.6 5.4-4.4 5.4h-2.4V24.6h-1.4c1-8.4-.4-14.6-1-18.8z" />
-      <circle cx="9" cy="31" r="1.6" fill="#0f172a" strokeWidth="1.2" /><circle cx="39" cy="31" r="1.6" fill="#0f172a" strokeWidth="1.2" />
-      <ellipse cx="24" cy="32" rx="11.4" ry="10.2" fill="#d9a066" />
-      <path fill="#c08550" stroke="none" d="M31.6 24.6c2.6 1.8 3.8 4.4 3.8 7.4 0 5.2-3.8 9.4-9 10.2 3.2-2.4 5-6 5-10.2 0-2.8-.2-5.2.2-7.4z" />
-      <ellipse cx="24" cy="35.4" rx="6.8" ry="5" fill="#f3dcbc" />
-      <path fill={K} d="M20.6 30.8h6.8c0 3.2-6.8 3.2-6.8 0z" />
-      <Dot x={22.4} y={31.4} r={0.7} c="#6b7280" />
-      <path fill="none" strokeWidth="2.2" d="m15.6 25.4 4.4 1.2m12.4-1.2-4.4 1.2" />
-      <circle cx="19" cy="28.4" r="2.2" fill="#fff" strokeWidth="1.4" /><circle cx="29" cy="28.4" r="2.2" fill="#fff" strokeWidth="1.4" />
-      <Dot x={19.5} y={28.8} r={1.2} /><Dot x={28.5} y={28.8} r={1.2} />
-      <path fill="#1d4ed8" d="M11.6 24.6h24.8v-1c0-1.2-.8-2-2-2H13.6c-1.2 0-2 .8-2 2z" />
-      <path fill="#fff" strokeWidth="1.2" d="M22.6 3.6h2.8v18h-2.8z" />
-      <path fill="none" stroke="#bfdbfe" strokeWidth="1.6" d="M11.6 10c2-2.4 4.6-4 7.6-4.8" />
-      <g fill="none" stroke={K} strokeWidth="3.4"><path d="M11.6 35h24.8M13.8 39.6h20.4M18 35v6m12-6v6M11.6 32.6v4.6m24.8-4.6v4.6" /></g>
-      <g fill="none" stroke="#e5e7eb" strokeWidth="1.7"><path d="M11.6 35h24.8M13.8 39.6h20.4M18 35v6m12-6v6M11.6 32.6v4.6m24.8-4.6v4.6" /></g>
+      {/* the jersey */}
+      <path fill="#dc2626" d="M4 49c1-5 7.6-8.6 20-8.6s19 3.6 20 8.6z"/>
+      <path fill="#b91c1c" stroke="none" d="M34 42.2c5 1.2 8.4 3.6 9 6.8h-6c0-2.6-1-4.8-3-6.8z"/>
+      <path fill="none" stroke="#fff" strokeWidth="1.8" d="M14.6 42.4c2.6 2.4 5.8 3.6 9.6 3.6s7-1.2 9.6-3.6"/>
+      <g transform="translate(24.4 24.6) rotate(-5) scale(1.05) translate(-24 -25)" strokeWidth="1.9">
+        {/* ears: one hanging, one cocked out to the side with a nick in it */}
+        <path fill="#8a5326" d="M31.2 11.6C32.4 8.4 35 6.2 37.8 5.6l.8 2.2 1.4-2.2c1 .1 1.8.3 2.6.7.8 4.5-1.2 8.9-5 11.3z"/>
+        <path fill="none" strokeWidth="1.1" d="M34.6 11.4c1.9-1.5 3.9-2.3 6-2.3"/>
+        {/* the cowlick, behind the skull */}
+        <path fill="#d9a066" strokeWidth="1.4" d="m19.4 11.4 2.2-6.2 2.2 3.8 2.4-5.6 2.6 8z"/>
+        {/* the head: scruffy at the cheeks */}
+        <path fill="#d9a066" d="M24 9.4c7.4 0 13.4 4.4 14.2 12 1.2 2.2 1.6 4.6 1.2 7l1.8 1.2-2 .8 1.2 1.8-2.2.2c-2 4.2-7.4 6.8-14.2 6.8-8.4 0-14.6-4.6-15.4-10.8-.4-2.4 0-4.8 1.2-7C10.6 13.8 16.6 9.4 24 9.4z"/>
+        <path fill="#c58a52" stroke="none" d="M33.6 12.8c2.6 2 4.2 4.9 4.6 8.6 1.2 2.2 1.6 4.6 1.2 7l1.8 1.2-2 .8 1.2 1.8-2.2.2c-1.3 2.7-4 4.7-7.6 5.9 3.4-2.6 5.4-6.4 5.4-11.2 0-5.6-.8-10.3-2.4-14.3z"/>
+        {/* the patch over one eye */}
+        <ellipse cx="17.2" cy="21" rx="5.7" ry="5.9" transform="rotate(-12 17.2 21)" fill="#8a5326" stroke="none"/>
+        {/* eye black */}
+        <rect x="12" y="27" width="4" height="1.9" rx=".9" transform="rotate(12 14 28)" fill={K} stroke="none"/>
+        <rect x="33.6" y="26.2" width="4.6" height="1.9" rx=".9" transform="rotate(-12 35.9 27.1)" fill={K} stroke="none"/>
+        {/* the muzzle, chin a touch below the jaw */}
+        <path fill="#f3dcbc" strokeWidth="1.3" d="M15.4 30.8c0-3.6 3.4-5.6 8.6-5.6s8.6 2 8.6 5.6c0 5-3.6 8.8-8.6 8.8s-8.6-3.8-8.6-8.8z"/>
+        <path fill="#e6c8a0" stroke="none" d="M29.6 26.4c1.9.9 3 2.4 3 4.4 0 4.2-2.5 7.5-6.3 8.5 2.4-1.9 3.7-4.7 3.7-8.3 0-1.7-.1-3.3-.4-4.6z"/>
+        {/* the other ear hangs down in front of the cheek */}
+        <path fill="#8a5326" d="M12.6 12.2C8.6 11.2 5.2 13.8 4.8 18.6c-.4 5 1 9.4 3.8 12 1.9-1.9 2.8-5.2 3-8.9.2-3.2.9-6.3 2.6-8.8z"/>
+        <path fill="#a8662f" stroke="none" d="M6.2 17.4c.5-1.9 1.9-3.3 3.8-3.8-1.5 1.8-2.2 4.4-2.3 7.6-.1 3 .3 5.5 1.2 7.5-1.8-2.3-3.1-6.5-2.7-11.3z"/>
+        {/* eyes */}
+        <circle cx="17.6" cy="21.6" r="3.3" fill="#fff" strokeWidth="1.3"/>
+        <circle cx="30.4" cy="21.6" r="3.1" fill="#fff" strokeWidth="1.3"/>
+        <circle cx="18.4" cy="22" r="1.9" fill={K} stroke="none"/><circle cx="29.8" cy="22" r="1.9" fill={K} stroke="none"/>
+        <circle cx="17.8" cy="21.3" r=".7" fill="#fff" stroke="none"/><circle cx="29.2" cy="21.3" r=".7" fill="#fff" stroke="none"/>
+        {/* the lid set on one side, the brow up on the other */}
+        <path fill="#8a5326" stroke="none" d="M13.4 16.8 22.2 18.2v2.8L13.4 19.4z"/>
+        <path fill="none" strokeWidth="1.7" d="M13.8 19.3 21.8 20.9"/>
+        <path fill="none" strokeWidth="1.8" d="M27.4 17c1.9-1.3 4.3-1.5 6.4-.4"/>
+        {/* nose, smirk, the tooth */}
+        <path d="M20.2 25.8h7.6c1.1 0 1.6.9 1.1 2-.9 2-2.7 3.2-4.9 3.2s-4-1.2-4.9-3.2c-.5-1.1 0-2 1.1-2z" fill={K} strokeWidth="1"/>
+        <ellipse cx="22.4" cy="27" rx="1.5" ry=".7" fill="#fff" stroke="none" opacity=".5"/>
+        <path fill="none" strokeWidth="1.4" d="M24 31v2.2M18.4 33.6c1.7 1.5 4.4 1.3 5.6-.4 1.3 2.1 4.9 2.3 6.9-1.4"/>
+        <path fill="#fff" strokeWidth="1" d="m19 34 1.2-2.9 1.5 3.2z"/>
+        <circle cx="27.2" cy="35.6" r=".5" fill={K} stroke="none" opacity=".5"/><circle cx="28.8" cy="34.8" r=".5" fill={K} stroke="none" opacity=".5"/><circle cx="28.4" cy="36.6" r=".5" fill={K} stroke="none" opacity=".5"/>
+        {/* the plaster */}
+        <g transform="rotate(24 31 13)"><rect x="27.6" y="11.6" width="6.8" height="2.9" rx="1.4" fill="#f5f5f4" strokeWidth="1.1"/><path fill="#d6d3d1" stroke="none" d="M29.9 12.2h2.2v1.7h-2.2z"/></g>
+      </g>
     </Art>
   ),
 
@@ -437,21 +459,24 @@ export const AVATAR_ART = {
       </g>
     </Art>
   ),
-  // No. 1 Fan: the foam finger, big and up, #1 across the fist, waved so hard it leaves lines (owner 12-04: the finger only)
+  // No. 1 Fan: the foam finger, big and up, #1 across the fist, waved hard, confetti (owner 12-05: the finger only)
   foam: () => (
     <Art>
-      <g fill="none" stroke="#fff" strokeWidth="2" opacity=".85"><path d="M9.4 9.2c-2 2-3 4.4-3.2 7m3.4-1c-.8 1-1.2 2-1.4 3.2M38.6 9.2c2 2 3 4.4 3.2 7m-3.4-1c.8 1 1.2 2 1.4 3.2" /></g>
-      <g stroke="none"><rect x="5" y="27" width="3" height="3" rx=".6" fill="#facc15" transform="rotate(20 6.5 28.5)" /><rect x="40" y="31" width="3" height="3" rx=".6" fill="#f472b6" transform="rotate(-16 41.5 32.5)" /><rect x="8" y="38" width="2.6" height="2.6" rx=".6" fill="#22d3ee" transform="rotate(34 9.3 39.3)" /><rect x="39" y="22" width="2.4" height="2.4" rx=".6" fill="#fff" transform="rotate(12 40.2 23.2)" /></g>
-      <g transform="rotate(6 24 26)">
-        <path fill="#1e3a8a" d="M15.4 40.6h17.2l1 7.8H14.4z" />
-        <path fill="#fff" stroke="none" d="M15 43.4h18l.3 1.8H14.7z" />
-        <path fill="#facc15" d="M19.8 17.6V6.2a4.2 4.2 0 0 1 8.4 0v11.4h2.6a5.6 5.6 0 0 1 5.6 5.6v12a5.6 5.6 0 0 1-5.6 5.6H17.2a5.6 5.6 0 0 1-5.6-5.6v-12a5.6 5.6 0 0 1 5.6-5.6z" />
-        <path fill="#eab308" stroke="none" d="M26 2.6a4.2 4.2 0 0 1 2.2 3.6v11.4H26zM34.8 19.4c1 1 1.6 2.4 1.6 3.8v12a5.6 5.6 0 0 1-5.6 5.6h-2.4a5.6 5.6 0 0 0 5.6-5.6v-12c0-1.4-.4-2.6-1.2-3.6z" />
-        <path fill="#fef3c7" stroke="none" d="M21.4 6.6a2.4 2.4 0 0 1 2.4-2.6v12.6h-2.4z" opacity=".8" />
-        <path fill="none" stroke="#a16207" strokeWidth="1.4" d="M31 21.6h5.2M31 26h5.4M31 30.4h5.4" />
-        <path fill="#facc15" d="M11.4 25.6c0-2.4 1.8-3.6 3.8-3.6h7.4c2.2 0 3.4 1.2 3.4 3 0 1.8-1.2 3-3.4 3h-7.4c-2 0-3.8-.4-3.8-2.4z" />
-        <path fill="#1e3a8a" stroke="none" d="M14.4 30.4h1.7l-.5 8.2h-1.7zm4.2 0h1.7l-.5 8.2h-1.7zM12.6 32.6h8.6v1.5h-8.6zm-.2 3.4h8.6v1.5h-8.6z" />
-        <path fill="#1e3a8a" stroke="none" d="m23.4 31.6 3.8-2h2.4v9.4h-2.8v-6.2l-3.4 1.4z" />
+      <g fill="none" stroke="#fff" strokeWidth="2" opacity=".9"><path d="M11.4 6.6c-1.9 1.7-3 3.9-3.3 6.4M14.2 10.2c-.9.9-1.4 2-1.6 3.2M37.8 4.6c2.1 1.5 3.5 3.6 4.1 6M35.6 8.6c1 .8 1.7 1.8 2.1 3"/></g>
+      <g stroke="none"><rect x="3.6" y="24" width="3" height="3" rx=".6" fill="#facc15" transform="rotate(20 5.1 25.5)"/><rect x="41.6" y="28" width="3" height="3" rx=".6" fill="#f472b6" transform="rotate(-16 43.1 29.5)"/><rect x="5.6" y="36" width="2.6" height="2.6" rx=".6" fill="#22d3ee" transform="rotate(34 6.9 37.3)"/><rect x="42" y="18.6" width="2.4" height="2.4" rx=".6" fill="#fff" transform="rotate(12 43.2 19.8)"/></g>
+      <g transform="rotate(-8 24 30)">
+        <path fill="#facc15" d="M15.4 40.6h17.4l1.2 9.4H14.2z"/>
+        <path fill="#1e3a8a" stroke="none" d="M16 43.6h16.2l.3 2.3H15.7z"/>
+        <path fill="#facc15" d="M19.6 20V7.2a4.4 4.4 0 0 1 8.8 0v11.2c.5-1.5 2.9-1.5 3.3.3.7-1.3 2.9-1 3.2.7.9-1 2.9-.4 2.9 1.4V35a6 6 0 0 1-6 6H16.2a6 6 0 0 1-6-6v-9a6 6 0 0 1 6-6z"/>
+        <path fill="#eab308" stroke="none" d="M26 3.4a4.4 4.4 0 0 1 2.4 3.8v11.2H26zM35.6 20.6c1.3.2 2.2 1 2.2 2.4V35a6 6 0 0 1-6 6h-3a6 6 0 0 0 6-6V22.6c0-.8.3-1.5.8-2z"/>
+        <path fill="#fef9c3" stroke="none" d="M21.2 7.4a2.6 2.6 0 0 1 2.3-2.8v13.8h-2.3z" opacity=".85"/>
+        <path fill="none" strokeWidth="1.4" d="M31.6 18.9v5.1M34.7 19.9v4.9"/>
+        <ellipse cx="12.2" cy="27.8" rx="3.9" ry="5.8" transform="rotate(-16 12.2 27.8)" fill="#facc15"/>
+        <path fill="none" stroke="#fef9c3" strokeWidth="1.2" d="M10.4 25.4c.2-1 .7-1.8 1.4-2.2" opacity=".9"/>
+        <g fill="#1e3a8a" stroke="none" transform="translate(18.2 27.4) skewX(-9)">
+          <path d="M2 0h2.3l-.7 10.4H1.3zM5.9 0h2.3l-.7 10.4H5.2zM.2 2.3h9.4l-.1 2.2H.1zM-.1 6h9.4l-.1 2.2H-.2z"/>
+          <path d="M11.2 2.7 14.6 0h2.5v10.4h-3V3.8l-2.4 1.9z"/>
+        </g>
       </g>
     </Art>
   ),
@@ -499,25 +524,36 @@ export const AVATAR_ART = {
       <circle cx="38" cy="33.6" r="2.8" fill="#f1c27d" />
     </Art>
   ),
-  // ── The daily tournament ─────────────────────────────────────────────────
-  // Gavel Champ: the champion's own. A gold gavel brought down on its block, the swing's arcs behind it, the strike's
-  // burst at the block (owner 12-04: an icon like the rest of the set). Only the tournament's champion has it
+  // Gavel Champ: the champion's own. A gold gavel brought down on its block, the swing's trail behind it, the
+  // strike's lines off the block (owner 12-05: an icon like the rest of the set). Only the tournament's champion has it
   gavelchamp: () => (
-    <Art a="gavel">
-      <g fill="none" stroke="#fff" strokeWidth="2" opacity=".85"><path d="M14.4 8.6c3.6-2.8 8.2-4 12.8-3.4" /><path d="M10.4 15.4c1.2-2.4 2.8-4.4 4.8-6" opacity=".6" /></g>
-      <path fill="#5b2e10" d="M7 39.4h26l1.4 5.2H5.6z" />
-      <path fill="#7a3f17" d="M8.6 36h22.8a2.2 2.2 0 0 1 2.2 2.2v1.2H6.4v-1.2A2.2 2.2 0 0 1 8.6 36z" />
-      <path fill="#a0622d" stroke="none" d="M9 37.4h21.8v.9H9z" />
-      <g transform="rotate(38 20.6 29.8)">
-        <rect x="18.9" y="6.4" width="3.4" height="20.4" rx="1.7" fill="#7a3f17" />
-        <path fill="#9a5b2a" stroke="none" d="M20.9 7.4h.6v18.4h-.6z" />
-        <rect x="9.8" y="24.6" width="21.6" height="10.4" rx="3" fill="#f7cf55" />
-        <path fill="#d9a12a" stroke="none" d="M10.8 31.4h19.6v1.8c0 .6-.4 1-1 1H11.8c-.6 0-1-.4-1-1z" />
-        <path fill="#fff3c4" stroke="none" d="M12.6 26.2h4.2v1.6h-4.2z" />
-        <path fill="#b97f17" d="M14.2 24.6h2.6v10.4h-2.6zm10.2 0H27v10.4h-2.6z" />
+    <Art>
+      {/* the swing's trail */}
+      <g fill="none" stroke="#fff" strokeWidth="2"><path d="M24.6 3.2C17.8 2.6 12 5.4 8.4 10.8" opacity=".9"/><path d="M22.4 7.3c-3.5.2-6.4 1.6-8.6 4" opacity=".5"/></g>
+      {/* the sound block */}
+      <path fill="#6d3814" d="M8 38.6v4.2c0 2.3 6.3 4.1 14 4.1s14-1.8 14-4.1v-4.2z"/>
+      <ellipse cx="22" cy="38.6" rx="14" ry="3.9" fill="#8a4b1f"/>
+      <ellipse cx="22" cy="38.6" rx="9.6" ry="2.3" fill="none" stroke="#a8662f" strokeWidth="1"/>
+      <path fill="none" stroke="#e3ad33" strokeWidth="1.3" d="M9.4 42.4c2.6 1.5 7.2 2.4 12.6 2.4s10-.9 12.6-2.4"/>
+      {/* the strike */}
+      <g fill="none" stroke="#fde68a" strokeWidth="2"><path d="M10.2 32.6 6.6 30.4M8.6 36.6 4.2 36.4M34.6 32.6l3.8-2.2M36.2 36.8l4.4-.4"/></g>
+      {/* the gavel: gold head, wood handle up to the hand */}
+      <g transform="translate(17.5 23.5) rotate(-32)">
+        <path fill="#8a4b1f" d="M5-2.4 26-1.9v3.8L5 2.4z"/>
+        <path fill="none" stroke="#b97a45" strokeWidth="1" d="M9.5-.8H23.5"/>
+        <rect x="24.4" y="-3.3" width="7.4" height="6.6" rx="3.3" fill="#6d3814"/>
+        <path fill="none" stroke="#9a5b2a" strokeWidth="1" d="M27-1.6v3.2M29.2-1.6v3.2"/>
+        {/* head: one outline round the whole of it, thin seams inside */}
+        <g fill="#f7cf55"><rect x="-6.5" y="-12.2" width="13" height="5.2" rx="1.7"/><rect x="-6.5" y="7" width="13" height="5.2" rx="1.7"/><rect x="-5.2" y="-8" width="10.4" height="16"/><rect x="-6.1" y="-2.8" width="12.2" height="5.6" rx="1.2"/><rect x="5" y="-3" width="3" height="6" rx="1"/></g>
+        <g stroke="none"><rect x="-6.5" y="-12.2" width="13" height="5.2" rx="1.7" fill="#fde68a"/><rect x="-6.5" y="7" width="13" height="5.2" rx="1.7" fill="#f7cf55"/><rect x="-5.2" y="-8" width="10.4" height="16" fill="#f7cf55"/><rect x="-6.1" y="-2.8" width="12.2" height="5.6" rx="1.2" fill="#e3ad33"/><rect x="5" y="-2.2" width="2.4" height="4.4" fill="#e3ad33"/>
+          <path fill="#d9a12a" d="M2.8-7h2.4v4.2H2.8zM2.8 2.8h2.4V7H2.8zM3.8 7.8h2.7v2.7c0 .9-.8 1.7-1.7 1.7h-1z"/>
+          <path fill="#c48d1f" d="M3.6-2.8h2.5v5.6H3.6z"/>
+          <path fill="#fff3c4" d="M-3.9-6.6h1.7v3.2h-1.7zM-3.9 3.4h1.7v3.2h-1.7zM-4.9-1.9h3.4v1.2h-3.4z"/>
+          <path fill="#fffbe6" d="M-5-11h4.4v1.3H-5z"/></g>
+        <g fill="none" stroke="#a97812" strokeWidth="1"><path d="M-5.2-7h10.4M-5.2 7h10.4"/></g>
       </g>
-      <g fill="none" stroke="#f7cf55" strokeWidth="2"><path d="M3.6 33.2 6.8 34.8M4.6 28.4l3 2.8M38 33.6l4.4-1.4M37.4 28.8l3.4-2.6" /></g>
-      <g fill="#fff" stroke="none"><path d="m40.6 10.6 1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z" /><path d="m33.6 5 .7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" /></g>
+      {/* sparkle */}
+      <g fill="#fff" stroke="none"><path d="m38.6 19.6 1.2 2.9 2.9 1.2-2.9 1.2-1.2 2.9-1.2-2.9-2.9-1.2 2.9-1.2z"/><path d="m43.4 30.4.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/><path d="m4.6 21.6.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/></g>
     </Art>
   ),
 }
