@@ -110,3 +110,18 @@
 }
 /* phones, after the final: the next one's label stays, so the clock says what it's counting to */
 @media (max-width: 1023px) { .ag-mc--au.has-tn .tn-ev--card.is-final .tn-ev-stat small { display: flex; font-size: 13px; } }
+/* phones (owner 12-04): the college card under the other two; the auction's tournament on the right of its card, as on a
+   computer, the name and gavel on the left, so the panel has the card's full height */
+@media (max-width: 1023px) {
+  .ag-more--three > :first-child { order: 1; }
+  .ag-mc.ag-mc--au.has-tn { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: stretch; min-height: 150px; }
+  .ag-mc--au.has-tn .ag-au-floor { height: auto; min-height: 0; }
+  .ag-mc--au.has-tn .ag-au-floor .ag-mc-head b { white-space: normal; line-height: .95; }
+  .ag-mc--au.has-tn .ag-gavel { height: 52%; right: 6%; bottom: 6%; }
+  .ag-mc--au.has-tn .tn-ev--card { margin: 8px 8px 8px 0; padding: 9px 10px; gap: 7px; justify-content: space-between; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-head { flex-wrap: wrap; gap: 4px 8px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-body { flex-direction: column; align-items: stretch; gap: 7px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-act { align-items: stretch; }
+  .ag-mc--au.has-tn .tn-ev--card :is(.tn-key, .tn-keys) { width: 100%; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-stand { grid-template-areas: 'num' 'tag'; }
+}

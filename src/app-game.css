@@ -9071,12 +9071,12 @@ html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .p
 html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) .splash-site-footer { background: transparent !important; }
 /* the menu pages' sticky header bar runs the full width (a column-wide dark box sat on the navy before) */
 html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-top, .ag-screen-head) { box-shadow: 0 0 0 100vmax var(--bap-bg) !important; clip-path: inset(0 -100vmax); }
-/* football Home's green a shade greener than the game's #62E29F (owner 12-04: back from the yellow try, more green) */
+/* football Home's green a real green (owner 12-04: back from the yellow try, then "try a real green") */
 .ag-home.ag-home--nfl {
-  --bap-accent: #5CE38A; --bap-accent-ink: #5CE38A; --bap-btn-fill: #5CE38A; --hm-a: #5CE38A;
-  --ag-a1: #5CE38A; --ag-a2: #5CE38A; --ag-accent: #5CE38A; --ag-grad: #5CE38A;
+  --bap-accent: #2FD15C; --bap-accent-ink: #2FD15C; --bap-btn-fill: #2FD15C; --hm-a: #2FD15C;
+  --ag-a1: #2FD15C; --ag-a2: #2FD15C; --ag-accent: #2FD15C; --ag-grad: #2FD15C;
 }
-html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #5CE38A; }
+html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #2FD15C; }
 /* Depth Chart: the SORT BY pill in its stat's colour (owner 12-04: passing blue, rushing green, receiving orange), dark type on it */
 html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: var(--dc-stat, var(--dc-a)) !important; color: #0a0d12 !important; }
 
