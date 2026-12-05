@@ -1,3 +1,5 @@
+-- RAN Dec 5 2026: all 174 rows are off the records and the 22 give-backs are in (checked against the live tables).
+-- The editor showed 'relation "loop_rows" does not exist' afterwards; the changes had already been committed. Not to be run again.
 -- Blacktop 1v1: the rest of the two-minute forfeit loop (Nov 27 to Dec 5 2026). The fix went live Dec 5.
 -- 1. Gives back the 22 repeat forfeits the first restore missed (+20 each, never past a player's best rating).
 -- 2. Takes all 174 repeat forfeits off the records. The first restore's deletes never happened: the result
