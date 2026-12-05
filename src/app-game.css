@@ -9230,3 +9230,30 @@ html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout
   .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover { color: var(--hm-a); }
 }
 .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):active::after { background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1.5px var(--hm-a); }
+
+/* ── dev ?chips=1: nine trait-chip looks to pick from (owner 12-04). Each carries its number in its corner ── */
+html.chip-demo .attr-chip { position: relative; }
+html.chip-demo .attr-chip::before { content: attr(data-chipv); position: absolute; top: -8px; left: -8px; z-index: 5; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #02040b; font-family: var(--ag-display); font-size: 14px; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+/* 1: the full outline in the grade's colour */
+html.chip-demo .attr-chip[data-chipv="1"] { border: 1.5px solid var(--chip-col) !important; background: var(--ag-panel) !important; }
+/* 2: a tinted fill, no edge */
+html.chip-demo .attr-chip[data-chipv="2"] { border: 0 !important; background: color-mix(in srgb, var(--chip-col) 20%, #0b1220) !important; }
+/* 3: a bar across the top */
+html.chip-demo .attr-chip[data-chipv="3"] { border: 1px solid rgba(255,255,255,.1) !important; border-top: 4px solid var(--chip-col) !important; background: var(--ag-panel) !important; }
+/* 4: a line under it */
+html.chip-demo .attr-chip[data-chipv="4"] { border: 1px solid rgba(255,255,255,.1) !important; border-bottom: 4px solid var(--chip-col) !important; background: var(--ag-panel) !important; }
+/* 5: the grade's colour as a solid block down the right, the grade in it */
+html.chip-demo .attr-chip[data-chipv="5"] { border: 1px solid rgba(255,255,255,.12) !important; background: linear-gradient(90deg, var(--ag-panel) 0 calc(100% - 64px), var(--chip-col) calc(100% - 64px)) !important; }
+html.chip-demo .attr-chip[data-chipv="5"] .chip-val { background: none !important; box-shadow: none !important; color: #06120d !important; }
+/* 6: a clipped corner in the grade's colour */
+html.chip-demo .attr-chip[data-chipv="6"] { border: 1px solid rgba(255,255,255,.12) !important; background: linear-gradient(135deg, var(--chip-col) 0 16px, var(--ag-panel) 16px) !important; }
+/* 7: a double edge: the colour outside, a hairline inside */
+html.chip-demo .attr-chip[data-chipv="7"] { border: 2px solid var(--chip-col) !important; box-shadow: inset 0 0 0 3px #02040b, inset 0 0 0 4px color-mix(in srgb, var(--chip-col) 55%, transparent) !important; background: var(--ag-panel) !important; }
+/* 8: a solid card in the grade's colour, dark type on it */
+html.chip-demo .attr-chip[data-chipv="8"] { border: 0 !important; background: var(--chip-col) !important; }
+html.chip-demo .attr-chip[data-chipv="8"] :is(.chip-name, .chip-qb) { color: #06120d !important; }
+html.chip-demo .attr-chip[data-chipv="8"] .chip-val { background: #06120d !important; color: var(--chip-col) !important; box-shadow: none !important; }
+/* 9: plain dark card, the grade outlined in its colour, the name in it */
+html.chip-demo .attr-chip[data-chipv="9"] { border: 1px solid rgba(255,255,255,.08) !important; background: #070b14 !important; }
+html.chip-demo .attr-chip[data-chipv="9"] .chip-name { color: var(--chip-col) !important; }
+html.chip-demo .attr-chip[data-chipv="9"] .chip-val { background: transparent !important; box-shadow: inset 0 0 0 2px var(--chip-col) !important; color: var(--chip-col) !important; }
