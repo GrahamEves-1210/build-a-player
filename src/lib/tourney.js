@@ -7,7 +7,7 @@
 // Times are the server's: every answer carries its clock, and the countdowns run on it (a phone set five minutes
 // fast still sees the right start).
 
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, useState, useEffect } from 'react'
 import { LIVE_URL, LIVE_HTTP } from './liveUrl'
 import { currentToken } from './supabase'
 import { myDevice } from './live'
@@ -20,7 +20,7 @@ export const TOURNEY_LIVE = true
 const DEV_Q = (() => {
   if (!import.meta.env.DEV || typeof location === 'undefined') return {}
   const q = new URLSearchParams(location.search)
-  return { test: q.get('tntest'), uid: q.get('tnuid') }
+  return { test: q.get('tntest'), uid: q.get('tnuid'), pp: q.get('tnpp') }   // (tnpp: the bracket's page size, to see the paging)
 })()
 export const TN_DEV_UID = DEV_Q.uid ?? null
 const testQ = DEV_Q.test ? `?test=${encodeURIComponent(DEV_Q.test)}` : ''
@@ -29,7 +29,7 @@ const ENTERED_KEY = 'bap_tn_in'   // the day this device entered (the socket ope
 const readEntered = () => { try { return localStorage.getItem(ENTERED_KEY) } catch { return null } }
 const writeEntered = day => { try { if (day) localStorage.setItem(ENTERED_KEY, day); else localStorage.removeItem(ENTERED_KEY) } catch {} }
 
-let S = { info: null, skew: 0, me: null, signedIn: false, link: 'off', busy: false, why: null, open: false, seen: null }
+let S = { info: null, skew: 0, me: null, signedIn: false, link: 'off', busy: false, why: null, open: false, seen: null, bracket: false }
 const subs = new Set()
 const set = patch => { S = { ...S, ...patch }; subs.forEach(f => f()) }
 export const tnServerNow = () => Date.now() + S.skew
@@ -57,7 +57,9 @@ function onInfo(j) {
   const { me, signedIn, t, ...info } = j
   set({ info })
   // a device that entered today: its line to the hub, by itself
-  if (readEntered() === info.day && !sock && !final(info.status)) connect()
+  // (over, and his seat not known on this page yet: the line once, for his path in the bracket and his title; it
+  // closes again by itself, onState)
+  if (readEntered() === info.day && !sock && (!final(info.status) || !S.me)) connect()
 }
 const final = s => s === 'done' || s === 'cancelled' || s === 'off'
 function schedulePoll() {
@@ -127,6 +129,8 @@ export function tnJoin(cos = null) {
 }
 export function tnLeave() { set({ busy: true }); try { sock?.send(JSON.stringify({ t: 'leave' })) } catch { set({ busy: false }) } }
 export const tnOpen = (on = true) => set({ open: !!on })
+// the bracket sheet (TourneyBracket.jsx, mounted once with the tournament's screen)
+export const tnBracket = (on = true) => set({ bracket: !!on })
 // signed in or out: say hello again, as the new account
 export function tnReconnect() { if (sock) { const w = sock; sock = null; try { w.close(1000, 'account') } catch {} connect() } }
 
@@ -138,6 +142,41 @@ export function useTourney() {
   }, () => S)
   return s
 }
+// ── the bracket: every round's rooms, from the hub (GET /tourney/bracket; usernames only) ──
+// Asked for while the sheet is up: every few seconds while it runs, once when it's over. A big field's rounds come a
+// page of rooms at a time: pages = { round: page } asks for those (his own room's page is the first ask for a round).
+const BR_POLL = 4000
+export function useBracket(on, pages = {}) {
+  const [b, setB] = useState(null)
+  const [err, setErr] = useState(false)
+  const key = JSON.stringify(pages)
+  useEffect(() => {
+    if (!on || !TOURNEY_LIVE) return
+    let dead = false, timer = null
+    const vid = S.me?.seat?.vid
+    const ask = async () => {
+      try {
+        // one call a round asked about (most fields: one call, everything in it)
+        const asks = Object.entries(pages).filter(([, pg]) => pg != null)
+        const base = `${LIVE_HTTP}/tourney/bracket${testQ}${testQ ? '&' : '?'}${vid ? `me=${encodeURIComponent(vid)}` : ''}${testQ && DEV_Q.pp ? `&pp=${encodeURIComponent(DEV_Q.pp)}` : ''}`
+        const urls = asks.length ? asks.map(([r, pg]) => `${base}&r=${r}&page=${pg}`) : [base]
+        const all = await Promise.all(urls.map(u => fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))))
+        if (dead) return
+        const first = all.find(Boolean)
+        if (!first || first.t !== 'tnb') { setErr(true); return }
+        // (the rounds' pages stitched together: each answer brings the round it was asked about)
+        const rooms = { ...first.rooms }
+        all.forEach((j, k) => { const r = asks[k]?.[0]; if (j && r && j.rooms?.[r]) rooms[r] = j.rooms[r] })
+        setB({ ...first, rooms }); setErr(false)
+      } catch { if (!dead) setErr(true) }
+      if (!dead && (!S.info || S.info.status === 'running' || S.info.status === 'open')) timer = setTimeout(ask, document.hidden ? 15000 : BR_POLL)
+    }
+    ask()
+    return () => { dead = true; clearTimeout(timer) }
+  }, [on, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  return { b, err }
+}
+
 // the clock a countdown reads: once a second, only while the page is showing (and only while something's on screen)
 let tickN = 0, tickTimer = null
 const tickFns = new Set()

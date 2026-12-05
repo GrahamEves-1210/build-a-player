@@ -216,7 +216,8 @@ function ModeCard({ gold = false, ucl = false, title, line, faces, on, onClick }
 }
 
 // a live mode's line: how many are in it right now, when any are
-const LiveLine = ({ n, line }) => (n > 0 ? <small className="ag-mc-live"><i aria-hidden="true" />{fmtCount(n)} playing</small> : line ? <small>{line}</small> : null)
+// (dot false: the count in the game's green instead of a live dot; the Trait Auction's card, owner 12-04)
+const LiveLine = ({ n, line, dot = true }) => (n > 0 ? <small className={`ag-mc-live${dot ? '' : ' is-type'}`}>{dot ? <i aria-hidden="true" /> : null}{dot ? fmtCount(n) : <b>{fmtCount(n)}</b>} playing</small> : line ? <small>{line}</small> : null)
 
 // A mode's card: its colour, its name, where it stands, and its art (public/modes)
 function ModeArt({ kind, tone, small = false, title, line, live = 0, color, onClick, children, tag = null, soon = false }) {
@@ -314,7 +315,7 @@ function AuctionCard({ small = false, rail = false, line, live = 0, onClick }) {
     <div className={`ag-way ag-mc ag-mc--auction ag-way--auction ag-mc--au${small ? ' is-small' : ''}${withTn ? ' has-tn' : ''}`}>
       <button className="ag-mc-hit" onClick={onClick} aria-label="Trait Auction" />
       <span className="ag-au-floor">
-        <span className="ag-mc-head"><b>TRAIT AUCTION</b>{rail && tn ? <TourneyTag /> : <LiveLine n={live} line={line} />}</span>
+        <span className="ag-mc-head"><b>TRAIT AUCTION</b>{rail && tn ? <TourneyTag /> : <LiveLine n={live} line={line} dot={false} />}</span>
         <GavelArt />
       </span>
       {withTn && <TourneyEvent where="card" />}

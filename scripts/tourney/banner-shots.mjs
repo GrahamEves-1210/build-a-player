@@ -88,7 +88,7 @@ for (const [n, w, h, p] of sizes) {
   const vw = await evaluate('innerWidth')
   ok(!!box && vw === w && box.w <= w, `${n}: today's banner shows, inside the ${vw}px width (${box?.w}px)`)
   console.log('     ', JSON.stringify(t))
-  ok(/STARTS IN|REMAINING|FINAL|NOT ENOUGH|CALLED OFF/.test(t || ''), `${n}: a clock or a result`)
+  ok(/STARTS IN|LEFT|FINAL|NOT ENOUGH|CALLED OFF/.test(t || ''), `${n}: a clock or a result`)
 }
 
 // 2) entry open: JOIN, tapped, then YOU'RE IN with the count up by one
@@ -137,12 +137,12 @@ for (const [n, w, h, p] of sizes) {
   await sleep(4500)
   await shot(`4-room-${n}`, '.tn-host')
   const t = await text('.tn-host')
-  ok(up && /DAILY TOURNAMENT/.test(t || '') && /REMAINING/.test(t || ''), `${n}: the entrant's room is up by itself, round and remaining on it`)
+  ok(up && /DAILY TOURNAMENT/.test(t || '') && /LEFT/.test(t || ''), `${n}: the entrant's room is up by itself, round and players left on it`)
   // a watcher (not entered): the banner's live counter
   await open(`${SITE}/?tntest=${B}`)
   await shot(`5-live-${n}`)
   const lv = await text('.ag-ways .tn-ev')
-  ok(/LIVE/.test(lv || '') && /REMAINING/.test(lv || ''), `${n}: running: LIVE and the players remaining (${JSON.stringify(lv)})`)
+  ok(/LIVE/.test(lv || '') && /LEFT/.test(lv || ''), `${n}: running: LIVE and the players left (${JSON.stringify(lv)})`)
 }
 // 4) the phone app's hub (one screen above the dock)
 await view(390, 844, true, true)

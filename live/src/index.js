@@ -125,6 +125,7 @@ export default {
     if (url.pathname === '/api/challenge') return handleChallenge(req, env)
     // the daily tournament's numbers for the banner (anyone, no sign-in)
     if (url.pathname === '/tourney/info') return handleTourney(req, env, url, { ...corsFor(req), 'Access-Control-Allow-Methods': 'GET, OPTIONS' })
+    if (url.pathname === '/tourney/bracket') return handleTourney(req, env, url, { ...corsFor(req), 'Access-Control-Allow-Methods': 'GET, OPTIONS' })
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Build-A-Player live server', { status: 426 })
     if (!originOk(req.headers.get('Origin'))) return new Response('forbidden', { status: 403 })
     if (url.pathname === '/lobby') return env.LOBBY.get(env.LOBBY.idFromName('blacktop')).fetch(req)

@@ -28,7 +28,6 @@
   font-family: var(--bap-label); font-style: normal; font-size: 15px; letter-spacing: .12em; line-height: 1;
   color: #0b1222; background: #e9eef8;
 }
-.tn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bap-live, #22c55e); flex: none; }
 .tn-ev-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
 .tn-ev-stat { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: 10px; row-gap: 3px; min-width: 0; }
 .tn-ev-stat small { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; font-family: var(--bap-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: rgba(255,255,255,.66); }
@@ -43,25 +42,67 @@
 .tn-ev-champ.is-off { font-size: 26px; color: rgba(255,255,255,.82); }
 .tn-ev-meta { margin: 0; font-family: var(--bap-body); font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.7); }
 .tn-ev-act { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
-.tn-key.ag-btn { min-height: 46px; padding: 0 20px; font-size: 20px; white-space: nowrap; gap: 6px; }
-.tn-key.is-wait, .tn-key.is-out {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--bap-r-1, 5px);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
-  font-family: var(--bap-label); font-size: 16px; letter-spacing: .1em; color: rgba(255,255,255,.75); white-space: nowrap;
-}
-.tn-key.is-in { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.tn-key.is-in b { font-family: var(--bap-display); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: .02em; color: var(--bap-accent, #62E29F); white-space: nowrap; }
-.tn-leave { background: none; border: 0; padding: 4px 0; font-family: var(--bap-body); font-size: 13px; color: rgba(255,255,255,.7); text-decoration: underline; cursor: pointer; }
 .tn-ev-next { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
 .tn-ev-next span { font-family: var(--bap-label); font-size: 15px; letter-spacing: .12em; color: rgba(255,255,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tn-ev-next b { font-family: var(--bap-display); font-weight: 400; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
-.tn-ev-bracket { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.tn-ev-bracket li {
-  padding-top: 6px; border-top: 4px solid rgba(255,255,255,.14);
-  font-family: var(--bap-label); font-size: 13px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+/* the event key: Home's PLAY key (.ag-start) at the panel's size. A flat slab, the word big in Anton on the left, the
+   detail small on the right; white, green under the pointer. No pill, no arrow. A key that does nothing (opens at,
+   closed, out) is the same slab in outline; YOU'RE IN is the green outline with LEAVE as its own small key beside it */
+.tn-key {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-width: 156px; min-height: 50px; box-sizing: border-box;
+  margin: 0; padding: 10px 14px 8px; border: 0; border-radius: var(--hm-r, 8px);
+  background: #fff; color: #07100c; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease-out, background-color .15s ease;
 }
-.tn-ev-bracket li.is-done { border-top-color: rgba(98,226,159,.45); color: rgba(255,255,255,.7); }
-.tn-ev-bracket li.is-now { border-top-color: var(--bap-accent, #62E29F); color: #fff; }
+.tn-key b { font-family: var(--bap-display); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: .5px; white-space: nowrap; }
+.tn-key small { font-family: var(--bap-body); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; }
+button.tn-key:not(:disabled):active { transform: scale(.985); }
+button.tn-key:focus-visible, .tn-leave:focus-visible, .tn-ev-stand:focus-visible { outline: 3px solid var(--bap-accent, #62E29F); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { button.tn-key:not(:disabled):hover { background: var(--bap-accent, #62E29F); } }
+button.tn-key:disabled { opacity: .55; cursor: default; }
+.tn-key.is-gold { background: var(--bap-gold, #f7cf55); color: var(--bap-on-gold, #1a1405); }
+.tn-key.is-wait { cursor: default; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: rgba(255,255,255,.82); }
+.tn-key.is-wait b { font-size: 26px; }
+.tn-key.is-wait small { color: rgba(255,255,255,.7); }
+.tn-key.is-out b { color: rgba(255,255,255,.62); }
+.tn-key.is-line { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); color: #fff; }
+@media (hover: hover) and (pointer: fine) { button.tn-key.is-line:not(:disabled):hover { background: rgba(255,255,255,.1); } }
+.tn-keys { display: flex; align-items: stretch; gap: 6px; }
+.tn-key.is-in { flex: 1 1 auto; cursor: default; background: rgba(98,226,159,.1); box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); color: var(--bap-accent, #62E29F); }
+.tn-key.is-in small { color: rgba(255,255,255,.78); }
+.tn-leave {
+  flex: none; min-height: 50px; padding: 0 14px; border: 0; border-radius: var(--hm-r, 8px);
+  background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: rgba(255,255,255,.86);
+  font-family: var(--bap-label); font-size: 17px; letter-spacing: .12em; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) { .tn-leave:not(:disabled):hover { background: rgba(255,255,255,.12); } }
+.tn-leave:disabled { opacity: .5; cursor: default; }
+
+/* live: the players left, the panel's big number (27 → 9 LEFT), the rounds under it. One tap opens the bracket */
+.tn-ev-stand {
+  flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'lab tag' 'num num' 'strip strip';
+  align-items: baseline; row-gap: 7px; column-gap: 10px; margin: 0; padding: 9px 11px 10px; border: 0; border-radius: 6px;
+  background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); color: #fff; text-align: left; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease-out;
+}
+.tn-ev-stand:active { transform: scale(.99); }
+@media (hover: hover) and (pointer: fine) { .tn-ev-stand:hover { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(98,226,159,.6); } }
+.tn-ev-stand > small { grid-area: lab; font-family: var(--bap-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: rgba(255,255,255,.66); }
+.tn-ev-stand > em { grid-area: tag; font-style: normal; font-family: var(--bap-label); font-size: 15px; letter-spacing: .14em; line-height: 1; color: var(--bap-accent, #62E29F); border-bottom: 2px solid rgba(98,226,159,.5); padding-bottom: 2px; }
+.tn-left { grid-area: num; display: flex; align-items: baseline; gap: 9px; min-width: 0; font-family: var(--bap-display); font-variant-numeric: tabular-nums; line-height: .9; white-space: nowrap; }
+.tn-left s { text-decoration: none; font-size: 28px; color: rgba(255,255,255,.5); }
+.tn-left .tn-arrow { flex: none; align-self: center; width: 20px; height: 13px; color: rgba(255,255,255,.45); }
+.tn-left b { font-weight: 400; font-size: 50px; color: #fff; }
+.tn-left u { text-decoration: none; font-family: var(--bap-label); font-size: 22px; letter-spacing: .12em; color: var(--bap-accent, #62E29F); }
+/* the rounds: the ones played, the one on now (its rooms decided so far), the final */
+.tn-ev-bracket { grid-area: strip; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.tn-ev-bracket > span { display: grid; gap: 5px; min-width: 0; font-family: var(--bap-label); font-size: 13px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; }
+.tn-ev-bracket > span > i { display: block; height: 4px; background: rgba(255,255,255,.14); }
+.tn-ev-bracket > span > i > i { display: block; width: 0; height: 100%; background: var(--bap-accent, #62E29F); }
+.tn-ev-bracket > .is-done { color: rgba(255,255,255,.72); }
+.tn-ev-bracket > .is-done > i > i { width: 100%; opacity: .5; }
+.tn-ev-bracket > .is-now { color: #fff; }
 .tn-ev-why { font-family: var(--bap-body); font-size: 13px; color: #ffb4a8; }
 
 /* inside the Trait Auction's card: the card's tap goes through the panel (it opens the auction); only its keys take a tap */
@@ -82,9 +123,11 @@
 .tn-host .tn-host-head { display: flex; align-items: center; gap: 12px; }
 .tn-host .tn-host-head > div:first-child { flex: 1; min-width: 0; }
 .tn-host .ag-h1 small { font-size: .6em; color: rgba(255,255,255,.6); }
-.tn-host-left { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.tn-host-left { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; line-height: 1; margin: 0; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .tn-host-left:hover { background: rgba(255,255,255,.07); } }
+.tn-host-left:active { transform: scale(.97); }
 .tn-host-left b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; color: #fff; font-variant-numeric: tabular-nums; }
-.tn-host-left small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s, .17em); color: rgba(255,255,255,.66); }
+.tn-host-left small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s, .17em); color: var(--bap-accent, #62E29F); }
 .tn-verdict {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
   margin: 10px var(--bap-gut, 16px) 14px; padding: 18px 16px;
@@ -106,3 +149,77 @@
 .tn-verdict-cup { display: block; height: 220px; width: auto; margin: 0 auto 6px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
 .tn-ev > *, .tn-ev-body > *, .tn-ev-stat { min-width: 0; }
 .tn-ev .tn-ev-champ { white-space: normal; line-height: 1; }
+
+/* ── the bracket (TourneyBracket.jsx): the app's sheet, the rounds a page each on a phone, side by side on a computer.
+   A room is a scoreboard card: its number and how it stands on top, a row a player, the winner lit, the rest greyed.
+   His own rooms carry a green edge and his row is lit, round after round. */
+.ovh-sheet.tn-br-sheet { background: #0a0f1c; }
+.tn-br-sheet .ovh-sheet-body { padding-bottom: 0; overflow: hidden; }
+.tn-br { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.tn-br-wait { margin: 18px 0; font-family: var(--bap-body); font-size: 15px; color: rgba(255,255,255,.72); }
+.tn-br-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 2px 0 4px; }
+.tn-br-top .tn-left b { font-size: 44px; }
+.tn-br-top .tn-left s { font-size: 26px; }
+.tn-br-now { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; text-align: right; }
+.tn-br-now b { font-family: var(--bap-label); font-weight: 400; font-size: 18px; letter-spacing: .14em; line-height: 1; color: rgba(255,255,255,.8); }
+.tn-br-now b.is-live { color: var(--bap-accent, #62E29F); }
+.tn-br-now b.is-done { color: var(--bap-gold, #f7cf55); }
+.tn-br-now small { font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; line-height: 1.1; color: rgba(255,255,255,.72); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* phones: a round a page (ovh/Pager), the tabs over them */
+.tn-br-pager { flex: 1 1 auto; margin: 0 -16px; }
+.tn-br-pager .ovh-pager-head { margin: 0 16px 10px; }
+.tn-br-pager .ovh-pager-page { box-sizing: border-box; padding: 0 16px 16px; overscroll-behavior-x: auto; }   /* (a sideways swipe on a round goes on to the track: .ovh-scroll's contain held it, so only the tabs turned the page) */
+/* a computer: the columns side by side, each its own scroller */
+.tn-br-tabs { flex: none; }
+.tn-br-wall { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 6px; }
+.tn-br-col { flex: 0 0 286px; min-height: 0; padding: 2px 2px 14px; scroll-snap-align: start; }
+.tn-br-col:last-child { flex-basis: 250px; }
+@media (min-width: 900px) and (hover: hover) {
+  .ovh-sheet.tn-br-sheet { max-width: min(1240px, calc(100vw - 48px)); }
+}
+
+.tn-br-round { display: flex; flex-direction: column; gap: 10px; }
+.tn-br-rhead { position: sticky; top: 0; z-index: 2; background: #0a0f1c; padding-top: 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; row-gap: 4px; column-gap: 10px; padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,.12); }
+.tn-br-round.is-now .tn-br-rhead { border-bottom-color: var(--bap-accent, #62E29F); }
+.tn-br-rhead b { font-family: var(--bap-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .02em; color: #fff; }
+.tn-br-rhead small { grid-column: 1; font-family: var(--bap-label); font-size: 14px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.62); }
+.tn-br-rhead em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-family: var(--bap-label); font-size: 15px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.75); white-space: nowrap; }
+.tn-br-rhead em.is-live { color: var(--bap-accent, #62E29F); }
+.tn-br-rooms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tn-br-room { border-radius: 6px; background: #121a2c; box-shadow: inset 0 0 0 1px rgba(150,175,225,.16); overflow: hidden; }
+.tn-br-room.is-mine { box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+.tn-br-room.is-tbd { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.tn-br-room-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 11px 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.tn-br-room-head b { font-family: var(--bap-label); font-weight: 400; font-size: 16px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.88); }
+.tn-br-room-head em { font-style: normal; font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; line-height: 1; color: rgba(255,255,255,.6); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tn-br-room.is-live .tn-br-room-head em { color: var(--bap-accent, #62E29F); }
+.tn-br-room ul { list-style: none; margin: 0; padding: 0; }
+.tn-br-p { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 11px; border-top: 1px solid rgba(255,255,255,.05); }
+.tn-br-p:first-child { border-top: 0; }
+.tn-br-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15px; font-weight: 600; color: #fff; }
+.tn-br-ovr { flex: none; display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--bap-display); font-size: 18px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.tn-br-ovr small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .08em; color: rgba(255,255,255,.55); }
+.tn-br-tag { flex: none; padding: 3px 6px 2px; border-radius: 3px; font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1; }
+.tn-br-tag.is-w { background: var(--bap-accent, #62E29F); color: #06140c; }
+.tn-br-tag.is-f { color: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.tn-br-p.is-w .tn-br-name { color: #fff; font-weight: 700; }
+.tn-br-p.is-out .tn-br-name, .tn-br-p.is-out .tn-br-ovr { color: rgba(255,255,255,.38); }
+.tn-br-p.is-out .tn-br-ovr small { color: rgba(255,255,255,.3); }
+.tn-br-p.is-me { background: rgba(98,226,159,.12); box-shadow: inset 3px 0 0 var(--bap-accent, #62E29F); }
+.tn-br-p.is-me .tn-br-name { color: var(--bap-accent, #62E29F); }
+.tn-br-p.is-me.is-out .tn-br-name { color: rgba(98,226,159,.6); }
+.tn-br-p.is-tbd .tn-br-name { font-family: var(--bap-label); font-weight: 400; letter-spacing: .14em; color: rgba(255,255,255,.3); }
+.tn-br-more { margin: 2px 0 0; font-family: var(--bap-label); font-size: 14px; letter-spacing: .12em; color: rgba(255,255,255,.55); }
+.tn-br-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tn-br-pages span { font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; color: rgba(255,255,255,.72); white-space: nowrap; }
+.tn-br-pages button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 5px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: #fff; font-family: var(--bap-label); font-size: 15px; letter-spacing: .12em; cursor: pointer; }
+.tn-br-pages button:disabled { opacity: .35; cursor: default; }
+.tn-br-pages button.is-mine { color: var(--bap-accent, #62E29F); box-shadow: inset 0 0 0 1px var(--bap-accent, #62E29F); }
+/* the champion, at the end of the line */
+.tn-br-champ { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 34px; padding: 22px 14px; text-align: center; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.tn-br-champ svg { color: rgba(255,255,255,.35); }
+.tn-br-champ small { font-family: var(--bap-label); font-size: 15px; letter-spacing: .16em; color: rgba(255,255,255,.65); }
+.tn-br-champ b { font-family: var(--bap-display); font-weight: 400; font-size: 34px; line-height: 1; color: rgba(255,255,255,.45); overflow-wrap: anywhere; }
+.tn-br-champ span { font-family: var(--bap-body); font-size: 14px; color: rgba(255,255,255,.7); }
+.tn-br-champ.is-crowned { box-shadow: inset 0 0 0 2px var(--bap-gold, #f7cf55); background: rgba(247,207,85,.06); }
+.tn-br-champ.is-crowned svg, .tn-br-champ.is-crowned b { color: var(--bap-gold, #f7cf55); }
