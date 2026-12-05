@@ -5,6 +5,7 @@ import { useAuction, posInfo } from '../../lib/auction'
 import { useProgress, claimCoinPurchases } from '../../lib/progress'
 import { IconClose, IconTrophy } from './icons'
 import { sfx, victory } from '../../lib/juice'
+import { setLiveLock } from '../../lib/liveLock'
 import './ovh-modes.css'
 import './tourney.css'
 const AppAuction = lazy(() => import('./AppAuction'))
@@ -15,6 +16,7 @@ const TourneyBracket = lazy(() => import('./TourneyBracket'))   // the bracket s
 // up by itself when his room is ready (lib/tourney.js); between rooms he can close it and the banner brings it back.
 
 const fmt = n => Number(n || 0).toLocaleString('en-US')
+const QUIT = new Set()   // the rooms he left on this page (the screen is unmounted when it closes: kept out here)
 
 export default function TourneyHost() {
   const t = useTourney()
@@ -47,7 +49,7 @@ function Host({ t, user }) {
   // into each room once, when the hub has it made: straight in, or after a moment on the last room's result
   const tried = useRef(new Set())
   useEffect(() => {
-    if (!kit || !room?.code || room.status !== 'live' || tried.current.has(room.code) || au.match?.code === room.code) return
+    if (!kit || !room?.code || room.status !== 'live' || tried.current.has(room.code) || QUIT.has(room.code) || !me.alive || au.match?.code === room.code) return
     const id = setTimeout(() => { tried.current.add(room.code); au.enterRoom(room.code, room.players) }, au.phase === 'result' ? 6000 : 0)
     return () => clearTimeout(id)
   }, [kit, room?.code, room?.status, au.phase]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,6 +77,19 @@ function Host({ t, user }) {
   const roomPos = au.match?.pos && au.st?.n > 0 ? posInfo(au.kit.sport, au.match.pos) : null
   const sportName = (TN_SPORT_NAME[sport] ?? '').toUpperCase()
   const close = () => { sfx('tap'); if (!inLot) { au.leave(); tnOpen(false) } }
+  // LEAVE on the floor (AppAuction's LiveLeaveButton): the live game's own sheet asks first; confirmed, his seat is
+  // given up (the room ranks him a forfeit, the hub puts him out at once) and the screen goes (QUIT: never back in)
+  const auRef = useRef(au); auRef.current = au
+  useEffect(() => {
+    if (!inLot) return undefined
+    setLiveLock({
+      title: 'Leave the tournament?',
+      body: `You give up your seat in this room and you're out of today's tournament. It counts as a loss in the Trait Auction.`,
+      leaveLabel: 'LEAVE & FORFEIT',
+      forfeit: () => { const a = auRef.current; if (a.match?.code) QUIT.add(a.match.code); a.forfeit(); tnOpen(false) },
+    })
+    return () => setLiveLock(null)
+  }, [inLot])
 
   // where he stands, between rooms and on a room's result
   let verdict = null
@@ -84,7 +99,7 @@ function Host({ t, user }) {
     // the room's just ended and the hub hasn't said yet: what the room's own ranking says
     const mine = au.ranked.find(p => p.vid === me.seat?.vid)
     verdict = mine?.place === 1 && !mine.forfeit ? { k: 'through', big: 'YOU GO THROUGH', line: 'Waiting on the other rooms' } : { k: 'out', big: `OUT IN ROUND ${info.round}`, line: `${fmt(info.remaining)} still playing` }
-  } else if (!me.alive) verdict = { k: 'out', big: `OUT IN ROUND ${me.outRound ?? info.round}`, line: `${fmt(info.remaining)} still playing` }
+  } else if (!me.alive || (room?.code && QUIT.has(room.code))) verdict = { k: 'out', big: `OUT IN ROUND ${me.outRound ?? info.round}`, line: `${fmt(info.remaining)} still playing` }
   else if (room?.status === 'done' && room.won) verdict = { k: 'through', big: `THROUGH TO ROUND ${info.round + 1}`, line: info.roomsLeft ? `Waiting on ${info.roomsLeft} room${info.roomsLeft === 1 ? '' : 's'}` : 'The next round is being drawn' }
   else if (!room || room.status === 'pending') verdict = { k: 'wait', big: `ROUND ${info.round}`, line: 'Your room is being set' }
   else if (room.status === 'live' && !playing) verdict = { k: 'wait', big: `ROUND ${info.round}`, line: 'Taking your seat' }

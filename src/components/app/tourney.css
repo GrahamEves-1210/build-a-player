@@ -83,11 +83,19 @@ button.tn-key:disabled { opacity: .55; cursor: default; }
 .tn-ev-stand {
   flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'lab tag' 'num num' 'strip strip';
   align-items: baseline; row-gap: 7px; column-gap: 10px; margin: 0; padding: 9px 11px 10px; border: 0; border-radius: 6px;
-  background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); color: #fff; text-align: left; font: inherit; cursor: pointer;
+  background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(98,226,159,.6); color: #fff; text-align: left; font: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease-out;
 }
-.tn-ev-stand:active { transform: scale(.99); }
-@media (hover: hover) and (pointer: fine) { .tn-ev-stand:hover { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(98,226,159,.6); } }
+/* (owner 12-04: the old hover is the key at rest, so it reads as a key; under the pointer the edge goes solid green and
+   BRACKET lights; pressed, by touch or click, the slab takes the green and gives a little) */
+@media (hover: hover) and (pointer: fine) {
+  .tn-ev-stand:hover { background: rgba(98,226,159,.11); box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+  .tn-ev-stand:hover > em { color: #fff; border-bottom-color: var(--bap-accent, #62E29F); }
+  .tn-ev-stand:hover > em::after { transform: translateX(3px); }
+}
+.tn-ev-stand:active { transform: scale(.985); background: rgba(98,226,159,.26); box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+.tn-ev-stand:active > em { color: #fff; border-bottom-color: var(--bap-accent, #62E29F); }
+.tn-ev-stand > em::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 2px 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform-origin: center; rotate: 45deg; vertical-align: middle; transition: transform .15s ease; }
 .tn-ev-stand > small { grid-area: lab; font-family: var(--bap-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: rgba(255,255,255,.66); }
 .tn-ev-stand > em { grid-area: tag; font-style: normal; font-family: var(--bap-label); font-size: 15px; letter-spacing: .14em; line-height: 1; color: var(--bap-accent, #62E29F); border-bottom: 2px solid rgba(98,226,159,.5); padding-bottom: 2px; }
 .tn-left { grid-area: num; display: flex; align-items: baseline; gap: 9px; min-width: 0; font-family: var(--bap-display); font-variant-numeric: tabular-nums; line-height: .9; white-space: nowrap; }
@@ -123,9 +131,15 @@ button.tn-key:disabled { opacity: .55; cursor: default; }
 .tn-host .tn-host-head { display: flex; align-items: center; gap: 12px; }
 .tn-host .tn-host-head > div:first-child { flex: 1; min-width: 0; }
 .tn-host .ag-h1 small { font-size: .6em; color: rgba(255,255,255,.6); }
-.tn-host-left { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; line-height: 1; margin: 0; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-@media (hover: hover) and (pointer: fine) { .tn-host-left:hover { background: rgba(255,255,255,.07); } }
-.tn-host-left:active { transform: scale(.97); }
+/* (owner 12-04: the old hover is the key at rest; the pointer on it, a green edge and the word lit; pressed, the green) */
+.tn-host-left { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; line-height: 1; margin: 0; padding: 5px 9px 6px; border: 0; border-radius: 6px; background: rgba(255,255,255,.07); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  .tn-host-left:hover { background: rgba(98,226,159,.1); box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+  .tn-host-left:hover small { color: #fff; }
+}
+.tn-host-left:active { transform: scale(.97); background: rgba(98,226,159,.26); box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+.tn-host-left:active small { color: #fff; }
+.tn-host-left:focus-visible { outline: 3px solid var(--bap-accent, #62E29F); outline-offset: 2px; }
 .tn-host-left b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; color: #fff; font-variant-numeric: tabular-nums; }
 .tn-host-left small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s, .17em); color: var(--bap-accent, #62E29F); }
 .tn-verdict {
@@ -152,76 +166,104 @@ button.tn-key:disabled { opacity: .55; cursor: default; }
 
 /* the room's verdict, held in its place while the results screen turns the builds over (TourneyHost) */
 .tn-verdict.is-held { visibility: hidden; }
-/* ── the bracket (TourneyBracket.jsx): the app's sheet, the rounds a page each on a phone, side by side on a computer.
-   A room is a scoreboard card: its number and how it stands on top, a row a player, the winner lit, the rest greyed.
-   His own rooms carry a green edge and his row is lit, round after round. */
+/* ── the bracket (TourneyBracket.jsx): a real bracket on one canvas. The rounds are columns left to right, each room a
+   match box (a broadcast scoreboard: the room on a header line, a row a player, the build's OVR in a score cell at the
+   right, the winner's cell lit green), lines from each winner into his room in the next round, the champion with the
+   cup at the end. His boxes carry a green edge and the lines of his path are green; the knocked out are greyed. Flat:
+   no glow, no gradient. Text 13px and up at 100%; the round heads stay readable at any zoom (they're outside it). */
 .ovh-sheet.tn-br-sheet { background: #0a0f1c; }
-.tn-br-sheet .ovh-sheet-body { padding-bottom: 0; overflow: hidden; }
-.tn-br { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.tn-br-sheet .ovh-sheet-body { padding-bottom: 0; overflow: hidden; display: flex; flex-direction: column; }
+.ovh-sheet-body > .tn-br { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .tn-br-wait { margin: 18px 0; font-family: var(--bap-body); font-size: 15px; color: rgba(255,255,255,.72); }
-.tn-br-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 2px 0 4px; }
+.tn-br-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 2px 0 10px; }
 .tn-br-top .tn-left b { font-size: 44px; }
 .tn-br-top .tn-left s { font-size: 26px; }
+@media (max-width: 520px) { .tn-br-top .tn-left b { font-size: 36px; } .tn-br-top .tn-left s { font-size: 22px; } .tn-br-top .tn-left u { font-size: 18px; } }
 .tn-br-now { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; text-align: right; }
 .tn-br-now b { font-family: var(--bap-label); font-weight: 400; font-size: 18px; letter-spacing: .14em; line-height: 1; color: rgba(255,255,255,.8); }
 .tn-br-now b.is-live { color: var(--bap-accent, #62E29F); }
 .tn-br-now b.is-done { color: var(--bap-gold, #f7cf55); }
 .tn-br-now small { font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; line-height: 1.1; color: rgba(255,255,255,.72); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-/* phones: a round a page (ovh/Pager), the tabs over them */
-.tn-br-pager { flex: 1 1 auto; margin: 0 -16px; }
-.tn-br-pager .ovh-pager-head { margin: 0 16px 10px; }
-.tn-br-pager .ovh-pager-page { box-sizing: border-box; padding: 0 16px 16px; overscroll-behavior-x: auto; }   /* (a sideways swipe on a round goes on to the track: .ovh-scroll's contain held it, so only the tabs turned the page) */
-/* a computer: the columns side by side, each its own scroller */
-.tn-br-tabs { flex: none; }
-.tn-br-wall { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 6px; }
-.tn-br-col { flex: 0 0 286px; min-height: 0; padding: 2px 2px 14px; scroll-snap-align: start; }
-.tn-br-col:last-child { flex-basis: 250px; }
-@media (min-width: 900px) and (hover: hover) {
-  .ovh-sheet.tn-br-sheet { max-width: min(1240px, calc(100vw - 48px)); }
-}
+@media (min-width: 900px) and (hover: hover) { .ovh-sheet.tn-br-sheet { max-width: min(1320px, calc(100vw - 48px)); } }
 
-.tn-br-round { display: flex; flex-direction: column; gap: 10px; }
-.tn-br-rhead { position: sticky; top: 0; z-index: 2; background: #0a0f1c; padding-top: 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; row-gap: 4px; column-gap: 10px; padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,.12); }
-.tn-br-round.is-now .tn-br-rhead { border-bottom-color: var(--bap-accent, #62E29F); }
-.tn-br-rhead b { font-family: var(--bap-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .02em; color: #fff; }
-.tn-br-rhead small { grid-column: 1; font-family: var(--bap-label); font-size: 14px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.62); }
-.tn-br-rhead em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-family: var(--bap-label); font-size: 15px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.75); white-space: nowrap; }
-.tn-br-rhead em.is-live { color: var(--bap-accent, #62E29F); }
-.tn-br-rooms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.tn-br-room { border-radius: 6px; background: #121a2c; box-shadow: inset 0 0 0 1px rgba(150,175,225,.16); overflow: hidden; }
-.tn-br-room.is-mine { box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
-.tn-br-room.is-tbd { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
-.tn-br-room-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 11px 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.tn-br-room-head b { font-family: var(--bap-label); font-weight: 400; font-size: 16px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.88); }
-.tn-br-room-head em { font-style: normal; font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; line-height: 1; color: rgba(255,255,255,.6); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tn-br-room.is-live .tn-br-room-head em { color: var(--bap-accent, #62E29F); }
-.tn-br-room ul { list-style: none; margin: 0; padding: 0; }
-.tn-br-p { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 11px; border-top: 1px solid rgba(255,255,255,.05); }
-.tn-br-p:first-child { border-top: 0; }
-.tn-br-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15px; font-weight: 600; color: #fff; }
-.tn-br-ovr { flex: none; display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--bap-display); font-size: 18px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
-.tn-br-ovr small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .08em; color: rgba(255,255,255,.55); }
-.tn-br-tag { flex: none; padding: 3px 6px 2px; border-radius: 3px; font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1; }
-.tn-br-tag.is-w { background: var(--bap-accent, #62E29F); color: #06140c; }
-.tn-br-tag.is-f { color: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-.tn-br-p.is-w .tn-br-name { color: #fff; font-weight: 700; }
-.tn-br-p.is-out .tn-br-name, .tn-br-p.is-out .tn-br-ovr { color: rgba(255,255,255,.38); }
-.tn-br-p.is-out .tn-br-ovr small { color: rgba(255,255,255,.3); }
-.tn-br-p.is-me { background: rgba(98,226,159,.12); box-shadow: inset 3px 0 0 var(--bap-accent, #62E29F); }
-.tn-br-p.is-me .tn-br-name { color: var(--bap-accent, #62E29F); }
-.tn-br-p.is-me.is-out .tn-br-name { color: rgba(98,226,159,.6); }
-.tn-br-p.is-tbd .tn-br-name { font-family: var(--bap-label); font-weight: 400; letter-spacing: .14em; color: rgba(255,255,255,.3); }
-.tn-br-more { margin: 2px 0 0; font-family: var(--bap-label); font-size: 14px; letter-spacing: .12em; color: rgba(255,255,255,.55); }
-.tn-br-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tn-br-pages span { font-family: var(--bap-label); font-size: 14px; letter-spacing: .1em; color: rgba(255,255,255,.72); white-space: nowrap; }
-.tn-br-pages button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 5px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: #fff; font-family: var(--bap-label); font-size: 15px; letter-spacing: .12em; cursor: pointer; }
-.tn-br-pages button:disabled { opacity: .35; cursor: default; }
-.tn-br-pages button.is-mine { color: var(--bap-accent, #62E29F); box-shadow: inset 0 0 0 1px var(--bap-accent, #62E29F); }
-/* the champion, at the end of the line */
-.tn-br-champ { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 34px; padding: 22px 14px; text-align: center; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-.tn-br-champ svg { color: rgba(255,255,255,.35); }
-.tn-br-champ small { font-family: var(--bap-label); font-size: 15px; letter-spacing: .16em; color: rgba(255,255,255,.65); }
-.tn-br-champ b { font-family: var(--bap-display); font-weight: 400; font-size: 34px; line-height: 1; color: rgba(255,255,255,.45); overflow-wrap: anywhere; }
-.tn-br-champ span { font-family: var(--bap-body); font-size: 14px; color: rgba(255,255,255,.7); }
-.tn-br-champ.is-crowned { box-shadow: inset 0 0 0 2px var(--bap-gold, #f7cf55); background: rgba(247,207,85,.06); }
-.tn-br-champ.is-crowned svg, .tn-br-champ.is-crowned b { color: var(--bap-gold, #f7cf55); }
+/* the bar under the canvas: his room, fold, the zoom */
+.tn-br-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -16px; padding: 10px 16px 2px; border-top: 1px solid rgba(255,255,255,.1); }
+.tn-br-zoom, .tn-br-keys { display: flex; gap: 4px; }
+.tn-br-k {
+  min-width: 40px; min-height: 36px; padding: 0 11px; border: 0; border-radius: 5px; margin: 0;
+  background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: #fff;
+  font-family: var(--bap-label); font-size: 16px; letter-spacing: .1em; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tn-br-k:not(:disabled):active { background: rgba(255,255,255,.16); }
+@media (hover: hover) and (pointer: fine) { .tn-br-k:not(:disabled):hover { background: rgba(255,255,255,.12); } }
+.tn-br-k:disabled { opacity: .35; cursor: default; }
+.tn-br-k.is-pct { min-width: 62px; font-variant-numeric: tabular-nums; }
+.tn-br-k.is-mine { color: var(--bap-accent, #62E29F); box-shadow: inset 0 0 0 1px var(--bap-accent, #62E29F); }
+.tn-br-k:focus-visible { outline: 3px solid var(--bap-accent, #62E29F); outline-offset: 2px; }
+
+/* the round heads: over the canvas, moved with its scroll (their type doesn't shrink with the zoom) */
+.tn-br-heads { flex: none; position: relative; height: 46px; overflow: hidden; margin: 0 -16px; border-bottom: 2px solid rgba(255,255,255,.12); }
+.tn-br-head { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding-left: 2px; box-sizing: border-box; min-width: 0; white-space: nowrap; overflow: hidden; }
+.tn-br-head b { font-family: var(--bap-display); font-weight: 400; font-size: 21px; line-height: 1; letter-spacing: .02em; color: #fff; }
+.tn-br-head small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1; color: rgba(255,255,255,.6); }
+.tn-br-head.is-now b, .tn-br-head.is-now small { color: var(--bap-accent, #62E29F); }
+.tn-br-head.is-now { box-shadow: inset 0 -3px 0 var(--bap-accent, #62E29F); }
+.tn-br-head.is-gold b { color: var(--bap-gold, #f7cf55); }
+
+/* the canvas: scrolled both ways by touch, wheel or a mouse drag; zoomed by scaling (its size follows, so it scrolls true) */
+.tn-br-view { flex: 1 1 auto; min-height: 0; margin: 0 -16px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; cursor: grab; scrollbar-width: thin; outline: none; }
+.tn-br-view.is-drag { cursor: grabbing; user-select: none; }
+.tn-br-size { position: relative; }
+.tn-br-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tn-br-lines { position: absolute; left: 0; top: 0; overflow: visible; }
+.tn-br-lines path { fill: none; stroke: rgba(185,200,230,.34); stroke-width: 2; stroke-linejoin: miter; }
+.tn-br-lines path.is-tbd { stroke: rgba(185,200,230,.2); stroke-dasharray: 5 5; }
+.tn-br-lines path.is-mine { stroke: var(--bap-accent, #62E29F); stroke-width: 3; }
+
+/* a room's match box */
+.tn-bx { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 5px; overflow: hidden; background: #131b2d; box-shadow: inset 0 0 0 1px rgba(150,175,225,.2); }
+.tn-bx-h { flex: none; height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; box-sizing: border-box; background: #0e1424; border-bottom: 1px solid rgba(150,175,225,.16); }
+.tn-bx-h b { font-family: var(--bap-label); font-weight: 400; font-size: 14px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.82); white-space: nowrap; }
+.tn-bx-h em { font-style: normal; font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1; color: rgba(255,255,255,.55); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tn-bx.is-live { box-shadow: inset 0 0 0 1px rgba(98,226,159,.55); }
+.tn-bx.is-live .tn-bx-h em { color: var(--bap-accent, #62E29F); }
+.tn-bx-p { flex: none; height: 34px; display: flex; align-items: stretch; border-top: 1px solid rgba(255,255,255,.06); box-sizing: border-box; }
+.tn-bx-h + .tn-bx-p { border-top: 0; }
+.tn-bx-n { flex: 1 1 auto; min-width: 0; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 14px; font-weight: 600; line-height: 33px; color: #fff; }
+.tn-bx-s { flex: none; width: 54px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.05); border-left: 1px solid rgba(255,255,255,.06); font-family: var(--bap-display); font-size: 17px; letter-spacing: .02em; line-height: 1; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; }
+.tn-bx-s.is-f { font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; }
+.tn-bx-p.is-w .tn-bx-n { font-weight: 800; }
+.tn-bx-p.is-w .tn-bx-s { background: var(--bap-accent, #62E29F); color: #06140c; border-left-color: transparent; }
+.tn-bx-p.is-out .tn-bx-n, .tn-bx-p.is-out .tn-bx-s { color: rgba(255,255,255,.36); }
+.tn-bx-p.is-out .tn-bx-s { background: rgba(255,255,255,.025); }
+/* his own: the green edge on his box, his row lit */
+.tn-bx.is-mine { box-shadow: inset 0 0 0 2px var(--bap-accent, #62E29F); }
+.tn-bx-p.is-me { background: rgba(98,226,159,.12); box-shadow: inset 4px 0 0 var(--bap-accent, #62E29F); }
+.tn-bx-p.is-me .tn-bx-n { color: var(--bap-accent, #62E29F); padding-left: 13px; }
+.tn-bx-p.is-me.is-out .tn-bx-n { color: rgba(98,226,159,.6); }
+/* a room still to be drawn */
+.tn-bx.is-tbd { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.tn-bx.is-tbd .tn-bx-h { background: transparent; border-bottom-color: rgba(255,255,255,.08); }
+.tn-bx-p.is-tbd .tn-bx-n { font-family: var(--bap-label); font-weight: 400; font-size: 14px; letter-spacing: .14em; color: rgba(255,255,255,.3); }
+.tn-bx-p.is-tbd .tn-bx-s { background: transparent; }
+
+/* the folded early rounds, a column at the left */
+.tn-br-fold { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.tn-br-fold-r { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.tn-br-fold-r:last-child { border-bottom: 0; }
+.tn-br-fold-r b { font-family: var(--bap-display); font-weight: 400; font-size: 20px; line-height: 1; color: #fff; }
+.tn-br-fold-r small { font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1.1; color: rgba(255,255,255,.62); }
+.tn-br-fold-r em { font-style: normal; font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; color: var(--bap-accent, #62E29F); }
+.tn-br-fold-r em.is-out { color: rgba(98,226,159,.6); }
+.tn-br-fold-r .tn-br-k { margin-top: 4px; }
+
+/* the champion, at the end of the line: the Rotation Cup over his name */
+.tn-br-champ { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 14px 12px 16px; text-align: center; border-radius: 6px; background: #0e1424; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.tn-br-champ img { display: block; height: 150px; width: auto; margin-bottom: 6px; filter: grayscale(1) brightness(.55); opacity: .7; user-select: none; }
+.tn-br-champ small { font-family: var(--bap-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: rgba(255,255,255,.65); }
+.tn-br-champ b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; line-height: 1; color: rgba(255,255,255,.45); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-br-champ span { font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1.1; color: rgba(255,255,255,.62); }
+.tn-br-champ.is-crowned { box-shadow: inset 0 0 0 2px var(--bap-gold, #f7cf55); background: #17150e; }
+.tn-br-champ.is-crowned img { filter: none; opacity: 1; }
+.tn-br-champ.is-crowned b { color: var(--bap-gold, #f7cf55); }
+.tn-br-champ.is-mine b { color: var(--bap-accent, #62E29F); }

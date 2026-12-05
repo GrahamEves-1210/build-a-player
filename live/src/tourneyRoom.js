@@ -65,6 +65,13 @@ function report(env, hub, result, n) {
     .then(r => { if (!r.ok && n < 3) setTimeout(() => report(env, hub, result, n + 1), 2000 * (n + 1)) })
     .catch(() => { if (n < 3) setTimeout(() => report(env, hub, result, n + 1), 2000 * (n + 1)) })
 }
+// a seat left mid-room (LEAVE): the hub puts him out at once (the field's count drops), not when the room ends
+export function tourneyQuit(room, vid) {
+  const tn = room.tn
+  if (!tn || !room.env?.TOURNEY) return
+  const hub = room.env.TOURNEY.get(room.env.TOURNEY.idFromName(tn.hub))
+  hub.fetch('https://tourney/room-quit', { method: 'POST', body: JSON.stringify({ code: room.m.code, r: tn.r, i: tn.i, vid }) }).catch(() => {})
+}
 // the hub's calls: /t-status (how it stands), /t-end (its time's up: called now). A room the server lost (a deploy
 // wiped it before it finished) says so, and the hub makes it again
 export async function tourneyFetch(room, url) {

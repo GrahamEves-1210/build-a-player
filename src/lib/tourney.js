@@ -127,7 +127,16 @@ export function tnJoin(cos = null) {
   const wait = setInterval(() => { if (sock?.readyState === 1 && S.link === 'live') { clearInterval(wait); setTimeout(go, 150) } }, 100)
   setTimeout(() => { clearInterval(wait); if (S.busy) set({ busy: false, why: 'offline' }) }, 10000)
 }
-export function tnLeave() { set({ busy: true }); try { sock?.send(JSON.stringify({ t: 'leave' })) } catch { set({ busy: false }) } }
+// (the line may be down or still saying hello when LEAVE is tapped, a reconnect after a sleep or a bad signal: sent
+// once it's up, as JOIN is; before, a tap with no line just stuck the key, busy for good, and nothing went)
+export function tnLeave() {
+  set({ busy: true, why: null })
+  const go = () => { try { sock.send(JSON.stringify({ t: 'leave' })) } catch { set({ busy: false, why: 'offline' }) } }
+  if (sock?.readyState === 1 && S.link === 'live') return go()
+  connect()
+  const wait = setInterval(() => { if (sock?.readyState === 1 && S.link === 'live') { clearInterval(wait); setTimeout(go, 150) } }, 100)
+  setTimeout(() => { clearInterval(wait); if (S.busy) set({ busy: false, why: 'offline' }) }, 10000)
+}
 export const tnOpen = (on = true) => set({ open: !!on })
 // the bracket sheet (TourneyBracket.jsx, mounted once with the tournament's screen)
 export const tnBracket = (on = true) => set({ bracket: !!on })

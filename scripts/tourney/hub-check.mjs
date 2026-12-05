@@ -188,6 +188,9 @@ function brMatches(hub, b, n, tag) {
       const w = room.p.findIndex(p => p.w)
       ok(x.status === 'done' ? (x.winner ? x.vids[w] === x.winner : w === -1) : w === -1, `${tag} r${r} room ${room.i}: its winner`)
       ok(x.status !== 'done' || room.p.every(p => p.w || p.out), `${tag} r${r} room ${room.i}: the rest are out`)
+      // the line out of the room: the next round's room its winner was actually drawn into, matched by player
+      const nxt = x.status === 'done' && x.winner ? [...hub.rooms.values()].find(y => y.r === r + 1 && y.vids.includes(x.winner)) : null
+      ok(room.nx === (nxt ? nxt.i : null) && room.nk === (nxt ? nxt.vids.indexOf(x.winner) : null), `${tag} r${r} room ${room.i}: its winner's next room and seat (${room.nx}/${room.nk})`)
     }
   }
   // nothing but names: no account ids, seat ids, keys or room codes
@@ -219,6 +222,21 @@ function brMatches(hub, b, n, tag) {
   brMatches(hub, b, 16, 'bracket round 2 drawn')
   ok(b.round === 2 && b.cols.find(c => c.r === 2).drawn && b.rooms[2].list.every(x => x.p.every(p => !p.out)), 'bracket round 2: drawn, nobody out yet')
   const winners1 = new Set(b.rooms[1].list.flatMap(x => x.p.filter(p => p.w).map(p => p.n)))
+  ok(b.rooms[1].list.every(x => x.nx != null && b.rooms[2].list[x.nx].p[x.nk].n === x.p.find(q => q.w).n), 'bracket round 2: every round 1 room\'s line goes to the room its winner is in')
+  ok(b.rooms[2].list.every(x => x.nx === null), 'bracket round 2: no lines out of rooms still playing')
+  // LEAVE mid-room: the room tells the hub, he's out at once (the count drops), the room's result later agrees
+  {
+    const r2 = [...hub.rooms.values()].filter(x => x.r === 2)
+    const room = r2[0], v = room.vids[0], e = hub.entrants.get(hub.byVid.get(v)), before = hub.remaining()
+    const q = body => hub.fetch(new Request('https://tourney/room-quit', { method: 'POST', body: JSON.stringify(body) })).then(r => r.text())
+    ok((await q({ code: 'XXXXXX', r: 2, i: room.i, vid: v })) === 'stale' && e.alive, 'room-quit: a wrong room code changes nothing')
+    ok((await q({ code: room.code, r: 2, i: room.i, vid: r2[1].vids[0] })) === 'stale', 'room-quit: a seat from another room changes nothing')
+    ok((await q({ code: room.code, r: 2, i: room.i, vid: v })) === 'ok' && !e.alive && e.outRound === 2 && hub.remaining() === before - 1, `room-quit: he's out at once (${before} → ${hub.remaining()})`)
+    ok((await q({ code: room.code, r: 2, i: room.i, vid: v })) === 'stale' && hub.remaining() === before - 1, 'room-quit: a repeat changes nothing')
+    const bq = await brOf(hub)
+    const pq = bq.rooms[2].list.find(x => x.i === room.i).p[0]
+    ok(pq.out && pq.f && !pq.w, 'room-quit: the bracket shows him out of his live room')
+  }
   ok(b.rooms[2].list.flatMap(x => x.p.map(p => p.n)).every(n => winners1.has(n)), 'bracket round 2: only round 1\'s winners')
 }
 for (const n of [2, 5, 16, 40, 200]) {

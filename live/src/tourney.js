@@ -211,16 +211,25 @@ export class TourneyHub {
     const drawn = [...byRound.keys()].sort((a, b) => a - b)
     const total = drawn.reduce((n, r) => n + byRound.get(r).length, 0)
     const whole = per === BR_PAGE && total <= BR_WHOLE
-    const nameOf = v => this.entrants.get(this.byVid.get(v))?.name ?? 'Player'
+    const entOf = v => this.entrants.get(this.byVid.get(v))
+    const nameOf = v => entOf(v)?.name ?? 'Player'
+    // where each room's winner went: the next round's room he was drawn into (the hub draws every round afresh, so
+    // the lines of the bracket are the draw's, matched by player). Seat id → its room, a round at a time
+    const seatRoom = new Map()
+    for (const r of drawn) for (const room of byRound.get(r)) room.vids.forEach((v, k) => seatRoom.set(`${r}:${v}`, [room.i, k]))
     const roomOut = room => {
       const place = new Map((room.ranked ?? []).map(p => [p.vid, p]))
+      const nx = room.status === 'done' && room.winner ? seatRoom.get(`${room.r + 1}:${room.winner}`) : undefined
       return {
         i: room.i, s: room.status === 'done' ? 'done' : room.status === 'live' ? 'live' : 'pending',
         at: room.status === 'live' ? room.at : null,
+        nx: nx ? nx[0] : null, nk: nx ? nx[1] : null,    // (the next round's room his winner is in, and his seat there; null: not drawn yet, or no winner)
         p: room.vids.map(v => {
           const x = place.get(v)
-          return { n: nameOf(v), w: room.status === 'done' && room.winner === v, out: room.status === 'done' && room.winner !== v,
-            pl: x?.place ?? null, o: x && x.ovr >= 0 && !x.forfeit ? x.ovr : null, f: !!x?.forfeit }
+          // (a seat that left a live room is out already: the hub was told when he went)
+          const gone = room.status !== 'done' && entOf(v)?.alive === false
+          return { n: nameOf(v), w: room.status === 'done' && room.winner === v, out: (room.status === 'done' && room.winner !== v) || gone,
+            pl: x?.place ?? null, o: x && x.ovr >= 0 && !x.forfeit ? x.ovr : null, f: !!x?.forfeit || gone }
         }),
       }
     }
@@ -263,6 +272,7 @@ export class TourneyHub {
       const ok = await this.roomResult(b)
       return new Response(ok ? 'ok' : 'stale')
     }
+    if (url.pathname === '/room-quit' && req.method === 'POST') return new Response((await this.roomQuit(await req.json().catch(() => null))) ? 'ok' : 'stale')
     if (url.pathname === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 })
       if (!(await this.ensure(day))) return new Response('bad', { status: 400 })
@@ -438,6 +448,19 @@ export class TourneyHub {
     if (!Array.isArray(b.ranked) || b.ranked.some(p => !room.vids.includes(p?.vid))) return false
     await this.resolve(room, b.ranked)
     await this.advance()
+    return true
+  }
+  // a seat left his room mid-way (tourneyRoom.js tourneyQuit): he's out now; the room's result says the same later
+  async roomQuit(b) {
+    const m = this.meta
+    if (!m || m.status !== 'running' || !b || typeof b !== 'object') return false
+    const room = this.rooms.get(roomKey(b.r, b.i))
+    if (!room || room.r !== m.round || room.code !== b.code || room.status === 'done' || !room.vids.includes(b.vid)) return false
+    const e = this.entrants.get(this.byVid.get(b.vid))
+    if (!e || !e.alive) return false
+    e.alive = false; e.outRound = room.r
+    await this.saveEntrants([e])
+    this.push()
     return true
   }
   // a room is in: its winner goes on, the rest are out (a room with no winner puts everyone out)

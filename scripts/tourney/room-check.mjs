@@ -14,8 +14,8 @@ function storage(data = new Map()) {
   return { data, async get(k) { return structuredClone(data.get(k)) }, async put(k, v) { data.set(k, structuredClone(v)) }, async setAlarm(t) { this.alarm = t }, async getAlarm() { return this.alarm ?? null } }
 }
 function env() {
-  const reports = []
-  return { reports, TOURNEY: { idFromName: n => n, get: hub => ({ fetch: async (u, init) => { reports.push({ hub, ...JSON.parse(init.body) }); return new Response('ok') } }) } }
+  const reports = [], quits = []
+  return { reports, quits, TOURNEY: { idFromName: n => n, get: hub => ({ fetch: async (u, init) => { (String(u).endsWith('/room-quit') ? quits : reports).push({ hub, ...JSON.parse(init.body) }); return new Response('ok') } }) } }
 }
 const ws = () => { const w = { got: [], closed: false, send(d) { w.got.push(JSON.parse(d)) }, close() { w.closed = true } }; return w }
 const players = ['ta', 'tb', 'tc'].map(v => ({ vid: v, name: v.toUpperCase(), uid: `u-${v}`, cos: null, streak: 0 }))
@@ -48,6 +48,7 @@ const stop = room => clearTimeout(room.timer)
   const rep = E.reports.at(-1)
   ok(E.reports.length === 1 && rep.code === 'TNA001' && rep.r === 1 && rep.i === 4 && rep.hub === 'tourney-2026-12-04', 'reported to the hub once, with its round and seat in the bracket')
   ok(roomWinner(rep.ranked) === 'ta', `the winner: ta (got ${roomWinner(rep.ranked)})`)
+  ok(E.quits.length === 1 && E.quits[0].vid === 'tb' && E.quits[0].code === 'TNA001' && E.quits[0].r === 1 && E.quits[0].i === 4, 'the one who quit: the hub told at once, his seat and room')
   ok(rep.ranked.filter(p => p.forfeit).map(p => p.vid).sort().join() === 'tb,tc', 'the quitter and the no-show: forfeits')
   ok((await S.get('tn-result'))?.ranked?.length === 3, 'the result kept in storage')
   // evicted after it finished: a fresh object on the same storage still answers with the result

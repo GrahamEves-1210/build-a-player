@@ -23,8 +23,8 @@ import { BaseQueue, str, send, parse, accept, key, keyOk, reject } from './queue
 import { competeDelta } from '../../src/lib/rating.js'
 import { bookRatings } from './rating.js'
 import { bookStreaks } from './streak.js'
-// the daily tournament's rooms are these rooms, with a tag (tourneyRoom.js): its five hooks are marked "tournament"
-import { tourneyInit, tourneyRetry, tourneyHello, tourneyFinished, tourneyEmpty, tourneyFetch, tourneyAlarm } from './tourneyRoom.js'
+// the daily tournament's rooms are these rooms, with a tag (tourneyRoom.js): its hooks are marked "tournament"
+import { tourneyInit, tourneyRetry, tourneyHello, tourneyFinished, tourneyEmpty, tourneyFetch, tourneyAlarm, tourneyQuit } from './tourneyRoom.js'
 
 const WAIT_MS = 2400            // the room opens, then the first card is pulled
 const EMPTY_MS = 90000          // everyone gone this long: the auction is called off
@@ -217,6 +217,7 @@ export class AuctionRoom {
       if (st.L.out.includes(vid) || st.stage === 'done') return
       st.L = { ...st.L, out: [...st.L.out, vid] }
       if (st.high?.vid === vid) st.high = null
+      tourneyQuit(this, vid)                                              // tournament: the hub puts him out now
       // the last bidder left in the room: the auction's his, now (owner 11-27: an auto win). The ones who quit are
       // forfeits, ranked under him whatever their builds
       if (this.m.players.filter(p => !st.L.out.includes(p.vid)).length <= 1) return this.finish()
