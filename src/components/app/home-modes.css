@@ -16,6 +16,8 @@
 .ag-au-floor::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 24%; z-index: 0; background: rgba(0,0,0,.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
 .ag-au-floor .ag-mc-head { pointer-events: none; }
 .ag-mc--au .tn-tag { margin-top: 2px; }
+/* N PLAYING without the live dot: the number in the game's green (owner 12-04) */
+.ag-mc-live.is-type b { font-weight: inherit; color: var(--bap-accent, #62E29F); }
 
 /* with the tournament: the floor on top, the event panel under it (phones); side by side on a computer */
 .ag-mc.ag-mc--au.has-tn { display: flex; flex-direction: column; min-height: 0; }
@@ -55,8 +57,11 @@
   html.app-look .ag-mc--au.has-tn .tn-ev-body { flex-direction: column; align-items: stretch; gap: 9px; }
   html.app-look .ag-mc--au.has-tn .tn-ev-clock, html.app-look .ag-mc--au.has-tn .tn-ev-count { font-size: 38px; }
   html.app-look .ag-mc--au.has-tn .tn-ev-act { align-items: stretch; }
-  html.app-look .ag-mc--au.has-tn .tn-key { width: 100%; min-height: 44px; justify-content: center; }
-  html.app-look .ag-mc--au.has-tn .tn-key.is-in { flex-direction: row; align-items: center; justify-content: space-between; }
+  html.app-look .ag-mc--au.has-tn :is(.tn-key, .tn-keys) { width: 100%; }
+  html.app-look .ag-mc--au.has-tn .tn-left b { font-size: 46px; }
+  /* (YOU'RE IN beside LEAVE is too narrow here for its count: the line under the panel says it) */
+  html.app-look .ag-mc--au.has-tn .tn-key.is-in { min-width: 0; justify-content: flex-start; }
+  html.app-look .ag-mc--au.has-tn .tn-key.is-in small { display: none; }
   /* the row of three */
   html.app-look .ag-more.ag-more--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html.app-look .ag-more--three > :first-child { grid-column: auto; }
@@ -90,7 +95,18 @@
   .ag-mc--au.has-tn .tn-ev--card .tn-ev-stat small { display: none; }
   .ag-mc--au.has-tn .tn-ev--card :is(.tn-ev-clock, .tn-ev-count) { font-size: 26px; line-height: 1; }
   .ag-mc--au.has-tn .tn-ev--card .tn-ev-champ { font-size: 20px; }
-  .ag-mc--au.has-tn .tn-ev--card .tn-key { min-height: 38px; padding: 0 16px; font-size: 18px; }
+  /* the key and the players left at the row's size (the key still the PLAY slab: the word, the detail beside it) */
+  .ag-mc--au.has-tn .tn-ev--card .tn-key { min-width: 0; min-height: 44px; gap: 10px; padding: 8px 11px 6px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-key b { font-size: 23px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-leave { min-height: 44px; padding: 0 10px; font-size: 15px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-stand { grid-template-areas: 'num tag'; align-items: center; padding: 6px 9px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-stand > small { display: none; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-left { gap: 6px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-left s { font-size: 19px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-left .tn-arrow { width: 15px; height: 10px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-left b { font-size: 32px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-left u { font-size: 17px; }
+  .ag-mc--au.has-tn .tn-ev--card .tn-ev-stand > em { font-size: 13px; }
 }
 /* phones, after the final: the next one's label stays, so the clock says what it's counting to */
 @media (max-width: 1023px) { .ag-mc--au.has-tn .tn-ev--card.is-final .tn-ev-stat small { display: flex; font-size: 13px; } }

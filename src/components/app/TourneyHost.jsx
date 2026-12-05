@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { useTourney, tnOpen, tnReconnect, TOURNEY_LIVE } from '../../lib/tourney'
+import { useTourney, tnOpen, tnBracket, tnReconnect, TOURNEY_LIVE } from '../../lib/tourney'
 import { TN_SPORT_NAME } from '../../lib/tourneyCore'
 import { useAuction, posInfo } from '../../lib/auction'
 import { useProgress, claimCoinPurchases } from '../../lib/progress'
@@ -8,6 +8,7 @@ import { sfx, victory } from '../../lib/juice'
 import './ovh-modes.css'
 import './tourney.css'
 const AppAuction = lazy(() => import('./AppAuction'))
+const TourneyBracket = lazy(() => import('./TourneyBracket'))   // the bracket sheet (opened from the panel or this screen)
 
 // THE DAILY TOURNAMENT's own screen, over whatever's on (mounted once, main.jsx): an entrant's rooms, one a round,
 // played on the Trait Auction's own floor (AppAuction) with the hub's seat, and between them where he stands. It comes
@@ -22,8 +23,16 @@ export default function TourneyHost() {
   // signed in or out: the hub hears it from the new account
   const last = useRef(uid)
   useEffect(() => { if (last.current !== uid) { last.current = uid; tnReconnect() } }, [uid])
-  if (!TOURNEY_LIVE || !t.open || !t.me?.entered || !t.info) return null
-  return <Host t={t} user={prog.user} />
+  // (the bracket stays mounted once opened, so its sheet slides back out)
+  const [br, setBr] = useState(false)
+  useEffect(() => { if (t.bracket) setBr(true) }, [t.bracket])
+  if (!TOURNEY_LIVE) return null
+  return (
+    <>
+      {t.open && t.me?.entered && t.info && <Host t={t} user={prog.user} />}
+      {br && <Suspense fallback={null}><TourneyBracket /></Suspense>}
+    </>
+  )
 }
 
 function Host({ t, user }) {
@@ -87,7 +96,7 @@ function Host({ t, user }) {
           <span className="ag-eyebrow">DAILY TOURNAMENT · {sportName}{roomPos ? ` · ${roomPos.tag}` : ''}</span>
           <h1 className="ag-h1">Round {info.round}{info.rounds ? <small> of {info.rounds}</small> : null}</h1>
         </div>
-        <span className="tn-host-left"><b>{fmt(info.remaining)}</b><small>REMAINING</small></span>
+        <button type="button" className="tn-host-left" onClick={() => { sfx('tap'); tnBracket(true) }} aria-label="Open the bracket"><b>{fmt(info.remaining)}</b><small>LEFT · BRACKET</small></button>
         {!inLot && <button className="ag-round-btn" onClick={close} aria-label="Close"><IconClose size={16} /></button>}
       </div>
       {verdict && (!playing || au.phase === 'result') && (

@@ -21,7 +21,7 @@
 //     tournament under way is called off (its rooms finish as ordinary auctions).
 
 import {
-  tnPlan, tnId, nyDay, planRound, roomWinner, prizeFor, roundsFor, TN_SPORT_NAME,
+  tnPlan, tnId, nyDay, planRound, roomWinner, prizeFor, roundsFor, roomSizes, TN_SPORT_NAME,
   TN_JOIN_MS, TN_ROOM_MS, TN_MAX_ENTRANTS, TN_MAX_REMAKE,
 } from '../../src/lib/tourneyCore.js'
 import { whoIs } from './auth.js'
@@ -38,6 +38,8 @@ const MAX_SOCKETS = 6000
 const MSG_LIMIT = 30          // messages a socket may send in MSG_WINDOW
 const MSG_WINDOW = 10 * 1000
 const FINAL = s => s === 'done' || s === 'cancelled'
+const BR_WHOLE = 240          // the bracket comes whole up to this many rooms in all (about 600 players)
+const BR_PAGE = 60            // past that, a round of more rooms than this comes a page at a time
 
 const svc = env => ({ apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' })
 const canBook = env => !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY)
@@ -83,6 +85,8 @@ export class TourneyHub {
     this.rate = new Map()        // ws → { n, t }
     this.lastJoin = new Map()    // uid → ms
     this.pushTimer = null
+    this.ver = 0                 // bumped on every change: the bracket's cached answers go stale with it
+    this.brCache = new Map()     // bracket query → { ver, body }
     state.blockConcurrencyWhile(() => this.load())
   }
   async load() {
@@ -164,12 +168,82 @@ export class TourneyHub {
   stateFor(ws) { const a = ws.deserializeAttachment?.() ?? {}; return { ...this.pub(), me: this.mine(a.uid), signedIn: !!a.uid } }
   // pushed to every socket a moment after a change (a burst of results is one push)
   push() {
+    this.ver++
     if (this.pushTimer) return
     this.pushTimer = setTimeout(() => {
       this.pushTimer = null
       const pub = this.pub(), idx = this.roomIndex()
       for (const ws of this.state.getWebSockets()) { const a = ws.deserializeAttachment?.() ?? {}; sendWs(ws, { ...pub, me: this.mine(a.uid, idx), signedIn: !!a.uid }) }
     }, 700)
+  }
+
+  // ── the bracket (GET /tourney/bracket, no sign-in): every round's rooms, who's in each, how each stands ──
+  // Usernames only: no account ids, seat ids, keys or room codes leave here. A big field comes a page of rooms at a
+  // time (BR_PAGE a round, the round and page asked for); a small one comes whole. `me` (the asker's own seat id,
+  // which only he has) marks his rooms, so his path can be lit; it reveals nothing about anyone else.
+  bracket(q) {
+    const m = this.meta
+    if (!m) return { t: 'tnb', status: 'none' }
+    const askR = Math.max(0, q.get('r') | 0), askPage = Math.max(0, q.get('page') | 0)
+    const meVid = /^t[0-9a-f]{15}$/.test(q.get('me') || '') ? q.get('me') : null
+    // (a local test server only: a smaller page, so a test field of a few dozen shows the paging)
+    const per = testOn(this.env) && +q.get('pp') > 0 ? Math.min(BR_PAGE, +q.get('pp') | 0) : BR_PAGE
+    const ck = `${askR}:${askPage}:${per}`
+    let c = this.brCache.get(ck)
+    if (!c || c.ver !== this.ver) {
+      c = { ver: this.ver, body: this.bracketBody(askR, askPage, per) }
+      if (this.brCache.size > 64) this.brCache.clear()
+      this.brCache.set(ck, c)
+    }
+    // his rooms, round by round: { round: [room, seat] } (worked out per asker; the rest is shared)
+    let mine = null
+    if (meVid && this.byVid.has(meVid)) {
+      mine = {}
+      for (const r of this.rooms.values()) { const k = r.vids.indexOf(meVid); if (k >= 0) mine[r.r] = [r.i, k] }
+    }
+    return { ...c.body, now: Date.now(), mine }
+  }
+  bracketBody(askR, askPage, per = BR_PAGE) {
+    const m = this.meta
+    const byRound = new Map()
+    for (const r of this.rooms.values()) { if (!byRound.has(r.r)) byRound.set(r.r, []); byRound.get(r.r).push(r) }
+    for (const list of byRound.values()) list.sort((a, b) => a.i - b.i)
+    const drawn = [...byRound.keys()].sort((a, b) => a - b)
+    const total = drawn.reduce((n, r) => n + byRound.get(r).length, 0)
+    const whole = per === BR_PAGE && total <= BR_WHOLE
+    const nameOf = v => this.entrants.get(this.byVid.get(v))?.name ?? 'Player'
+    const roomOut = room => {
+      const place = new Map((room.ranked ?? []).map(p => [p.vid, p]))
+      return {
+        i: room.i, s: room.status === 'done' ? 'done' : room.status === 'live' ? 'live' : 'pending',
+        at: room.status === 'live' ? room.at : null,
+        p: room.vids.map(v => {
+          const x = place.get(v)
+          return { n: nameOf(v), w: room.status === 'done' && room.winner === v, out: room.status === 'done' && room.winner !== v,
+            pl: x?.place ?? null, o: x && x.ovr >= 0 && !x.forfeit ? x.ovr : null, f: !!x?.forfeit }
+        }),
+      }
+    }
+    const cols = [], detail = {}
+    for (const r of drawn) {
+      const list = byRound.get(r)
+      const done = list.filter(x => x.status === 'done').length, live = list.filter(x => x.status === 'live').length
+      cols.push({ r, rooms: list.length, done, live, players: list.reduce((n, x) => n + x.vids.length, 0), drawn: true })
+      const pages = Math.ceil(list.length / per)
+      if (whole || list.length <= per) detail[r] = { page: 0, pages: 1, list: list.map(roomOut) }
+      else if (r === askR) { const pg = Math.min(askPage, pages - 1); detail[r] = { page: pg, pages, list: list.slice(pg * per, (pg + 1) * per).map(roomOut) } }
+      else detail[r] = { page: null, pages, list: [] }
+    }
+    // the rounds still to come: how many rooms each will have (the field halves by three)
+    if (m.status === 'running' && drawn.length) {
+      let n = byRound.get(drawn[drawn.length - 1]).length
+      for (let r = drawn[drawn.length - 1] + 1; n > 1; r++) { const k = roomSizes(n).length; cols.push({ r, rooms: k, done: 0, live: 0, players: n, drawn: false }); n = k }
+    }
+    return {
+      t: 'tnb', day: m.day, sport: m.sport, status: m.status, reason: m.reason, round: m.round, rounds: Math.max(m.rounds, cols.length),
+      entrants: m.status === 'running' || FINAL(m.status) ? m.entrants || this.entrants.size : this.entrants.size, remaining: this.remaining(),
+      champion: m.championName, cols, rooms: detail, page: per,
+    }
   }
 
   // ── requests: the banner's numbers, a socket, the cron, a room's result ──
@@ -182,6 +256,7 @@ export class TourneyHub {
     // (a local test server: the whole state, for the checks)
     if (url.pathname === '/info' && testOn(this.env) && url.searchParams.get('debug')) return Response.json({ meta: this.meta, rooms: [...this.rooms.values()], alarm: await this.state.storage.getAlarm(), now: Date.now() })
     if (url.pathname === '/info') { await this.ensure(day); return Response.json(this.pub()) }
+    if (url.pathname === '/bracket') { await this.ensure(day); return Response.json(this.bracket(url.searchParams)) }
     if (url.pathname === '/ensure') { await this.ensure(day); await this.step(); await this.arm(); return Response.json(this.pub()) }
     if (url.pathname === '/room-result' && req.method === 'POST') {
       const b = await req.json().catch(() => null)
@@ -449,6 +524,12 @@ export async function handleTourney(req, env, url, cors) {
   if (url.pathname === '/tourney/info') {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
     const r = await hubOf(env, day).fetch(`https://tourney/info?day=${day}${extra}`)
+    return new Response(r.body, { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors } })
+  }
+  if (url.pathname === '/tourney/bracket') {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+    const q = ['r', 'page', 'me', ...(t ? ['pp'] : [])].filter(k => url.searchParams.get(k)).map(k => `&${k}=${encodeURIComponent(String(url.searchParams.get(k)).slice(0, 24))}`).join('')
+    const r = await hubOf(env, day).fetch(`https://tourney/bracket?day=${day}${extra}${q}`)
     return new Response(r.body, { status: r.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors } })
   }
   if (url.pathname === '/tourney') return hubOf(env, day).fetch(new Request(`https://tourney/ws?day=${day}`, req))

@@ -168,6 +168,84 @@ for (let n = 1; n <= 200; n++) {
   ok(db.posts.filter(p => /CHAMPION/.test(p.embeds[0].title)).length === 1, `n=${n}: one winner post`)
 }
 
+// the bracket the game shows (GET /tourney/bracket): the hub's own rooms, usernames only, paged for a big field
+const brOf = (hub, q = '') => hub.fetch(new Request(`https://tourney/bracket?day=${DAY}${q}`)).then(r => r.json())
+function brMatches(hub, b, n, tag) {
+  const m = hub.meta
+  const rounds = [...new Set([...hub.rooms.values()].map(x => x.r))].sort((a, c) => a - c)
+  ok(b.t === 'tnb' && b.status === m.status && b.round === m.round && b.entrants === n && b.remaining === hub.remaining(), `${tag}: the header is the hub's (${b.status} r${b.round} ${b.remaining}/${b.entrants})`)
+  ok(b.cols.filter(c => c.drawn).map(c => c.r).join() === rounds.join(), `${tag}: every drawn round is there`)
+  for (const r of rounds) {
+    const rr = [...hub.rooms.values()].filter(x => x.r === r).sort((a, c) => a.i - c.i)
+    const col = b.cols.find(c => c.r === r), d = b.rooms[r]
+    ok(col.rooms === rr.length && col.done === rr.filter(x => x.status === 'done').length && col.live === rr.filter(x => x.status === 'live').length, `${tag} r${r}: room counts`)
+    if (!d.list.length) continue
+    for (const room of d.list) {
+      const x = rr.find(y => y.i === room.i)
+      const names = x.vids.map(v => hub.entrants.get(hub.byVid.get(v)).name)
+      ok(room.p.map(p => p.n).join() === names.join(), `${tag} r${r} room ${room.i}: its players, by name`)
+      ok(room.s === (x.status === 'done' ? 'done' : x.status === 'live' ? 'live' : 'pending'), `${tag} r${r} room ${room.i}: its status`)
+      const w = room.p.findIndex(p => p.w)
+      ok(x.status === 'done' ? (x.winner ? x.vids[w] === x.winner : w === -1) : w === -1, `${tag} r${r} room ${room.i}: its winner`)
+      ok(x.status !== 'done' || room.p.every(p => p.w || p.out), `${tag} r${r} room ${room.i}: the rest are out`)
+    }
+  }
+  // nothing but names: no account ids, seat ids, keys or room codes
+  const raw = JSON.stringify(b)
+  const secret = [...hub.entrants.values()].some(e => raw.includes(`"${e.uid}"`) || raw.includes(e.vid) || raw.includes(e.key)) || [...hub.rooms.values()].some(x => raw.includes(`"${x.code}"`))
+  ok(!secret, `${tag}: no ids, seat keys or room codes in it`)
+}
+{
+  // mid-tournament: round 1 half in, then round 2 drawn
+  NOW = plan.openAt + 1000
+  const rooms = fakeRooms(); globalThis.fetch = fakeDb()
+  const hub = await makeHub({ storage: fakeStorage(), rooms })
+  await hub.ensure(DAY)
+  for (let k = 0; k < 16; k++) await hub.join(att(`u${k}`), { dev: `d${k}` })
+  let b = await brOf(hub)
+  ok(b.status === 'open' || b.status === 'scheduled', 'bracket before the start: no rounds yet')
+  ok(b.cols.length === 0, 'bracket before the start: empty')
+  NOW = plan.startAt; await runAlarm(hub); NOW += 1000; await runAlarm(hub)
+  const r1 = [...hub.rooms.values()].filter(x => x.r === 1)
+  for (const r of r1.slice(0, 3)) { const x = rooms.rooms.get(r.code); x.done = rankFor(x); await hub.fetch(new Request('https://tourney/room-result', { method: 'POST', body: JSON.stringify({ code: r.code, r: 1, i: r.i, ranked: x.done }) })) }
+  const me = hub.entrants.get('u4')
+  b = await brOf(hub, `&me=${me.vid}`)
+  brMatches(hub, b, 16, 'bracket mid round 1')
+  ok(b.cols.length === roundsFor(16) && b.cols.filter(c => !c.drawn).length === roundsFor(16) - 1, `bracket mid round 1: the rounds to come are there, not drawn (${b.cols.length})`)
+  { const mr = [...hub.rooms.values()].find(x => x.r === 1 && x.vids.includes(me.vid)); ok(b.mine && b.mine[1][0] === mr.i && b.rooms[1].list.find(x => x.i === mr.i).p[b.mine[1][1]].n === me.name, 'bracket: the asker\'s own room and seat are marked') }
+  ok((await brOf(hub, '&me=tffffffffffffff')).mine === null && (await brOf(hub, '&me=nonsense')).mine === null, 'bracket: a seat id that isn\'t his marks nothing')
+  for (const r of r1.slice(3)) { const x = rooms.rooms.get(r.code); x.done = rankFor(x); await hub.fetch(new Request('https://tourney/room-result', { method: 'POST', body: JSON.stringify({ code: r.code, r: 1, i: r.i, ranked: x.done }) })) }
+  b = await brOf(hub)
+  brMatches(hub, b, 16, 'bracket round 2 drawn')
+  ok(b.round === 2 && b.cols.find(c => c.r === 2).drawn && b.rooms[2].list.every(x => x.p.every(p => !p.out)), 'bracket round 2: drawn, nobody out yet')
+  const winners1 = new Set(b.rooms[1].list.flatMap(x => x.p.filter(p => p.w).map(p => p.n)))
+  ok(b.rooms[2].list.flatMap(x => x.p.map(p => p.n)).every(n => winners1.has(n)), 'bracket round 2: only round 1\'s winners')
+}
+for (const n of [2, 5, 16, 40, 200]) {
+  const { hub } = await field(n, { seed: n + 11 })
+  const b = await brOf(hub)
+  brMatches(hub, b, n, `bracket final n=${n}`)
+  ok(b.status === 'done' && b.champion === hub.meta.championName, `bracket final n=${n}: the champion (${b.champion})`)
+  const last = b.rooms[b.round].list
+  ok(last.length === 1 && last[0].p.find(p => p.w)?.n === b.champion, `bracket final n=${n}: the last room's winner is the champion`)
+}
+{
+  // a big field: paged, small enough to send, his page on request
+  const { hub } = await field(900, { seed: 5 })
+  const b = await brOf(hub)
+  brMatches(hub, b, 900, 'bracket n=900')
+  ok(b.rooms[1].pages === 5 && b.rooms[1].page === null && b.rooms[1].list.length === 0, `bracket n=900: round 1 (300 rooms) waits to be asked for (${b.rooms[1].pages} pages)`)
+  ok(b.rooms[3].list.length === b.cols.find(c => c.r === 3).rooms, 'bracket n=900: a small round comes whole')
+  const p2 = await brOf(hub, '&r=1&page=2')
+  ok(p2.rooms[1].page === 2 && p2.rooms[1].list.length === 60 && p2.rooms[1].list[0].i === 120, 'bracket n=900: page 3 of round 1')
+  brMatches(hub, p2, 900, 'bracket n=900 page 3')
+  const big = JSON.stringify(p2).length
+  ok(big < 60000, `bracket n=900: a page is small (${big} bytes)`)
+  ok((await brOf(hub, '&pp=2')).page === 60, 'bracket: the test page size is ignored off a test server')
+  const pz = await brOf(hub, '&r=1&page=99')
+  ok(pz.rooms[1].page === 4, 'bracket n=900: a page past the end is the last one')
+}
+
 // rooms with nobody coming through (every seat a forfeit)
 {
   const { hub } = await field(30, { noneEvery: 3, seed: 7 })
