@@ -125,3 +125,10 @@
   .ag-mc--au.has-tn .tn-ev--card :is(.tn-key, .tn-keys) { width: 100%; }
   .ag-mc--au.has-tn .tn-ev--card .tn-ev-stand { grid-template-areas: 'num' 'tag'; }
 }
+/* phones (owner 12-05): every More Ways to Play card the height of the bottom one (the college card, 150px): Career and
+   the two small cards came down to it */
+@media (max-width: 1023px) {
+  .ag-cards--au > .ag-mc.ag-mc--career { min-height: 150px; }
+  .ag-more--three > .ag-mc.is-small, .ag-more--three > .ag-mc.ag-way--quick, .ag-more--one > .ag-mc.is-small { min-height: 150px; }
+  .ag-more--three .ag-drive-svg { height: 48px; }   /* (the 2M Drill's field a little shorter, so its board clears the line above it) */
+}
