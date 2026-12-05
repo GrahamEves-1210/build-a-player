@@ -1,3 +1,5 @@
+-- RAN Dec 5 2026: the ratings came back. DO NOT RUN AGAIN (it would add them a second time). Its deletes did nothing
+-- (the result guard turns away deletes from the SQL editor): blacktop_forfeit_cleanup.sql takes the rows off.
 -- Blacktop 1v1: forfeits the server booked on a two-minute loop, Dec 2 to Dec 5 2026 (9 accounts).
 -- Each player keeps the first forfeit of his run; the repeats come off his record and their -20s come back,
 -- never past his own best rating. Run once in the Supabase SQL editor.
