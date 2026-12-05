@@ -9071,12 +9071,16 @@ html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .p
 html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) .splash-site-footer { background: transparent !important; }
 /* the menu pages' sticky header bar runs the full width (a column-wide dark box sat on the navy before) */
 html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-top, .ag-screen-head) { box-shadow: 0 0 0 100vmax var(--bap-bg) !important; clip-path: inset(0 -100vmax); }
-/* football Home's green half a shade bluer than the game's #62E29F (owner 12-04) */
-.ag-home.ag-home--nfl {
-  --bap-accent: #60E2AA; --bap-accent-ink: #60E2AA; --bap-btn-fill: #60E2AA; --hm-a: #60E2AA;
-  --ag-a1: #60E2AA; --ag-a2: #60E2AA; --ag-accent: #60E2AA; --ag-grad: #60E2AA;
+/* TRY (owner 12-04): football in playmkr.net's yellow (#C7FC0D, the P in its logo), Home and the game alike; the other
+   sports keep theirs (their html.is-* blocks set their own accent) */
+html:not(.is-bucket):not(.is-soccer):not(.is-baseball):not(.is-cfb), .bap-sport--nfl, .ag-home.ag-home--nfl {
+  --bap-btn-fill: linear-gradient(135deg, #DBFD5E 0%, #B5EA00 100%);
+  --bap-accent: #C7FC0D; --bap-on-accent: #0d1200; --bap-accent-ink: #C7FC0D; --hm-a: #C7FC0D;
 }
-html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #60E2AA; }
+.ag-home.ag-home--nfl { --ag-a1: #C7FC0D; --ag-a2: #C7FC0D; --ag-accent: #C7FC0D; --ag-grad: #C7FC0D; }
+html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #C7FC0D; }
+html:is(.is-app, .app-look):not(.is-bucket):not(.is-soccer):not(.is-baseball):not(.is-cfb) .grade-toggle-btn.grade-toggle-on { border-color: #C7FC0D !important; background: rgba(199,252,13,.12) !important; color: #C7FC0D !important; }
+html:not(.is-bucket):not(.is-soccer):not(.is-baseball):not(.is-cfb) .nav-grades:not(.is-off) { border-color: #C7FC0D; background: rgba(199,252,13,.12); color: #C7FC0D; }
 /* Depth Chart: the SORT BY pill in its stat's colour (owner 12-04: passing blue, rushing green, receiving orange), dark type on it */
 html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: var(--dc-stat, var(--dc-a)) !important; color: #0a0d12 !important; }
 
