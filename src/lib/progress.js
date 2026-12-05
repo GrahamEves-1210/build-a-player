@@ -904,6 +904,17 @@ function syncRatingSoon() { setTimeout(() => syncRating(), 4000); setTimeout(() 
 export const COMPETE_REWARDS = { 1: [80, 60], 2: [50, 40], 3: [35, 25], 4: [20, 15], 5: [15, 10] }
 // (the amounts: lib/rating.js; the live server books the real rating and syncRating brings it in)
 export { FORFEIT_RATING }
+// A result toast held for the screen's own reveal (the Trait Auction's final builds, AppAuction AuctionResults): out
+// when that screen says it's done (bap:compete-show with the room's code), or after 15s if it never does
+const shownRooms = new Set()
+function holdResultToast(code, note) {
+  if (!code || shownRooms.has(code)) { toast(note); return }
+  let out = false
+  const go = ev => { if (out || (ev && ev.detail?.code !== code)) return; out = true; clearTimeout(t); window.removeEventListener('bap:compete-show', go); toast(note) }
+  const t = setTimeout(() => go(null), 15000)
+  window.addEventListener('bap:compete-show', go)
+}
+if (typeof window !== 'undefined') window.addEventListener('bap:compete-show', e => { if (e.detail?.code) shownRooms.add(e.detail.code) })
 function onCompete(e) {
   const { place, ovr, of = 5, humans = 1, forfeit = false, mode = 'pool' } = e.detail || {}
   if (!place) return
@@ -930,7 +941,10 @@ function onCompete(e) {
   S.bonusXp += xp; tally(xp, 1)
   earn(coins, null, true)
   bumpMissions('compete', { place })
-  toast({ kind: 'xp', title: rewardText(xp, coins) || (place === 1 ? `${what.toUpperCase()} WON` : `${ordinal(place).toUpperCase()} PLACE`), sub: `${mode === 'challenge' ? `${place === 1 ? 'Beat' : 'Lost to'} ${e.detail?.vs ?? 'a friend'}` : place === 1 ? `Won the ${what}` : `${mode === 'auction' ? 'Trait Auction' : 'Compete'} · ${ordinal(place)} place`} · ${delta >= 0 ? '+' : ''}${delta} rating` })
+  const note = { kind: 'xp', title: rewardText(xp, coins) || (place === 1 ? `${what.toUpperCase()} WON` : `${ordinal(place).toUpperCase()} PLACE`), sub: `${mode === 'challenge' ? `${place === 1 ? 'Beat' : 'Lost to'} ${e.detail?.vs ?? 'a friend'}` : place === 1 ? `Won the ${what}` : `${mode === 'auction' ? 'Trait Auction' : 'Compete'} · ${ordinal(place)} place`} · ${delta >= 0 ? '+' : ''}${delta} rating` }
+  // (holdToast: the result screen turns the builds over first; the place stays off the screen until it's done)
+  if (e.detail?.holdToast) holdResultToast(e.detail.code, note)
+  else toast(note)
   emit(); syncRatingSoon()
 }
 

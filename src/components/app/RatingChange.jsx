@@ -202,9 +202,10 @@ export default function RatingChange({ from, to, label = 'ONLINE', onClose }) {
 
 // One per game: the change lastOnline holds, if it came in after this screen opened
 const seen = new Set()
-export function RatingChangeAfter({ mode, label, delay = 1300, nudge = true }) {
+export function RatingChangeAfter({ mode, label, delay = 1300, nudge = true, since = null }) {
   const p = useProgress()
-  const opened = useRef(Date.now())
+  // (since: when the result screen opened, for one that mounts this later, after its own reveal)
+  const opened = useRef(since ?? Date.now())
   const lo = p.lastOnline
   const fresh = !!lo && lo.mode === mode && lo.at >= opened.current - 4000 && !!lo.delta
   const [open, setOpen] = useState(false)

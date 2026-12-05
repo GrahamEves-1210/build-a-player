@@ -180,7 +180,7 @@ export function useAuction({ enabled, user, sport, seat = null }) {
     if (!mine || mine.forfeit) return
     booked.current = match.code
     clearEntered(match.code); releaseLive()
-    window.dispatchEvent(new CustomEvent('bap:compete', { detail: { sport: match.sport, pos: match.pos, place: mine.place, of: ranked.length, ovr: mine.ovr, humans: match.players.length, mode: 'auction' } }))
+    window.dispatchEvent(new CustomEvent('bap:compete', { detail: { sport: match.sport, pos: match.pos, place: mine.place, of: ranked.length, ovr: mine.ovr, humans: match.players.length, mode: 'auction', code: match.code, holdToast: true } }))
   }, [phase, match, ranked, me.vid])
 
   // Leaving mid-auction: the server marks you out, your record takes the forfeit
