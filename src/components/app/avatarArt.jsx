@@ -148,19 +148,18 @@ export const AVATAR_ART = {
       </g>
     </Art>
   ),
-  // Underdog: an emblem (owner 12-05, from his reference). A black dog in profile, head up, on a white disc in a gold
-  // ring, a gold cape off his neck flowing out over the ring. Flat shapes, no outline
+  // Underdog: a flat emblem, no outline (owner 12-05: its own design and colours, not his reference's). A dark dog sat
+  // on his hill against a cream moon, facing out, one ear folded, tail up, a red cape off his neck and out past the moon
   trenchdog: () => (
     <Art>
-      {/* an emblem: a black dog in profile, head up, a gold cape off his neck flowing out over the gold ring */}
+      {/* a night sky, a cream moon, the dog sat on his hill facing it out, one ear folded, tail up, a red cape off his neck */}
       <g stroke="none">
-        <rect width="48" height="48" fill="#0b0b0d"/>
-        <circle cx="24" cy="24" r="18.4" fill="#f4f4f2"/>
-        <path fill="#0c0d10" d="M19.2 22.8C18.8 18.6 19 14.4 20 10.8L21.1 5.2 22.9 8.8 24.5 6.7 25.7 10.3C26.8 10.9 27.8 11.7 28.7 12.5 30.7 12.5 32.8 11.7 34.6 10.5 35.5 9.9 36.7 10.6 36.4 11.7L35.7 13.9C34.3 15.3 32.9 16.5 31.5 17.5 30.7 18.1 30.1 18.9 29.8 19.7 29.9 20.6 30.1 21.4 30.4 22.2 31.2 24.6 31.6 27.2 31.3 30.2 30.9 34 29.8 38 28.4 41.87A18.4 18.4 0 0 1 12.2 38.12C13.4 35.2 15.2 32 16.8 28.6 17.8 26.6 18.6 24.8 19.2 22.8z"/>
-        <path fill="#f4f4f2" d="M29.3 25.6c1 2.4 1 5-.1 7.6.5-2.6.5-5.1.1-7.6z"/>
-        <circle cx="24" cy="24" r="19.7" fill="none" stroke="#f2c443" strokeWidth="2.6"/>
-        <path fill="#f2c443" d="M30.9 21.5c-4.1-.5-8-.2-11.5 1-4.8 1.6-10.4 1.8-17.8-.2v7c6.4 1.2 12.8.2 17.4-2 3.9-1.8 7.8-2.6 11.9-2.8z"/>
-        <path fill="#d9a92c" d="M30.2 21.4l1.7.3.3 3-1.8-.2z"/>
+        <rect width="48" height="48" fill="#1b2f6b"/>
+        <g fill="#fde9c4"><circle cx="6.6" cy="8.4" r=".8"/><circle cx="41.6" cy="6.6" r=".6"/><circle cx="43.4" cy="40.4" r=".7"/><circle cx="5.2" cy="38.6" r=".5"/></g>
+        <circle cx="24" cy="24.5" r="18" fill="#fde9c4"/>
+        <path fill="#0a0f1f" d="M12.1 38H16.6C16.4 35 16.6 32 16.9 29.4 16.7 27 16.9 24.6 17.6 22.4 17.8 21.2 18 20.2 18.1 19.4 17.2 18.6 16.3 17.9 15.4 17.2 14.2 16.4 13 15.4 11.9 14.4 11.3 13.6 11.5 12.6 12.4 12.3 14.4 12.4 16.6 12.2 18.6 11.6 19.4 10.8 20.4 10.2 21.4 9.8L22.4 5.6 24.1 9.3 25.9 6.1 28.7 9.3 27 10.9C28 12.8 28.6 15.4 28.6 18.4 28.6 20 28.8 21.4 29.2 22.6 31 25.4 33 28.8 34 32.4 35.4 31.8 36.8 30.8 37.4 29.2 38.2 30.4 38.2 32.2 37.4 33.8 36.8 34.9 36 35.8 35.1 36.4 35.3 36.9 35.4 37.4 35.5 38H35.9A18 18 0 0 1 12.1 38z"/>
+        <path fill="#e11d48" d="M17.6 20.9C21.4 20.3 25.4 20.5 29 21.5 33.6 22.8 38.8 22.2 46.6 19.6L44.8 22.8 46.8 25.6C39.8 27.8 34 27.4 29.6 25.4 25.6 23.8 21.6 23.3 17.8 23.3z"/>
+        <path fill="#9f1239" d="M16.9 20.7l1.5-.2.3 3-1.6.1z"/>
       </g>
     </Art>
   ),

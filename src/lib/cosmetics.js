@@ -105,7 +105,7 @@ const AV = [
   it('avatar', 'av-zebra',     'Flag on the Play', 0, 600, { art: 'zebra', pal: 'crimson', vault: true }),
   it('avatar', 'av-camera',    'Highlight Reel', 0, 600, { art: 'camera', pal: 'onyx', vault: true }),
   it('avatar', 'av-ankles',    'Ankle Breaker', 0, 600, { art: 'ankles', pal: 'royal' }),
-  it('avatar', 'av-trenchdog', 'Underdog', 0, 650, { art: 'trenchdog', pal: 'onyx' }),   // (id from its first look, Trench Dog)
+  it('avatar', 'av-trenchdog', 'Underdog', 0, 650, { art: 'trenchdog', pal: 'royal' }),   // (id from its first look, Trench Dog)
   it('avatar', 'av-batflip',   'Bat Flip', 1, 1400, { art: 'batflip', pal: 'ice', vault: true }),
   it('avatar', 'av-dino',      'Dino Dunk', 1, 1500, { art: 'dino', pal: 'sunset', vault: true }),
   it('avatar', 'av-buzzer',    'Buzzer Beater', 1, 1700, { art: 'buzzer', pal: 'ice', vault: true }),
