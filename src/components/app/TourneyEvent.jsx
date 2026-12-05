@@ -37,7 +37,7 @@ function tnView(t, signedIn) {
       meta: `${fmt(i.entrants)} entered · Rooms of 3 · Winner takes ${prize} coins`,
       key: me?.entered ? { kind: 'in', sub: left > 0 ? `${fmt(i.entrants)} ENTERED` : 'STARTING' }
         : left <= 0 ? { kind: 'wait', word: 'CLOSED', sub: 'STARTING' }
-        : signedIn ? { kind: 'join', word: 'JOIN', sub: 'FREE ENTRY' } : { kind: 'join', word: 'SIGN IN', sub: 'TO ENTER' } }
+        : signedIn ? { kind: 'join', word: 'JOIN', sub: '' } : { kind: 'join', word: 'SIGN IN', sub: '' } }
   }
   if (i.status === 'running') {
     const rounds = i.rounds ?? 0, roundN = i.round ?? 0
