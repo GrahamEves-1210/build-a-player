@@ -9234,8 +9234,20 @@ html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip .chip-val { align-se
   .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover { color: var(--hm-a); }
 }
 .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):active::after { background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1.5px var(--hm-a); }
-/* trait chips: every card one size, tall enough for a two-line name (AWARENESS/GRIT) and the grade under it; bigger grade (owner 12-04) */
-html.app-look:not(.is-app) .game-layout.ag-drop .spin-panel-scroll { grid-auto-rows: 58px; }
+/* trait chips: same 44px cards; a two-line name (AWARENESS/GRIT) and the grade share the space under it; bigger grade (owner 12-04) */
+html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-name { line-height: 1.05 !important; }
 html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip { justify-content: space-between !important; }
-html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-val { font-size: 22px !important; line-height: 1 !important; }
+html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-val { font-size: 20px !important; line-height: .9 !important; }
+html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip { gap: 0 !important; }
 html:is(.is-app, .app-look) .game-layout:not(.ag-drop) .attr-chip .chip-val { font-size: 26px !important; line-height: 1 !important; }
+/* ── dev only: three kinds of colour line on the trait cards, one kind per row (top, middle, bottom), to pick (owner 12-04) ── */
+html.line-demo.line-demo .attr-chip[data-linev], html.line-demo.line-demo .game-layout.ag-drop .attr-chip[data-linev] { position: relative; overflow: hidden; border-top: 1px solid rgba(255,255,255,.1) !important; }
+html.line-demo.line-demo .attr-chip[data-linev]::after { content: ""; position: absolute; pointer-events: none; background: var(--chip-col); }
+/* 1 TAB: a short thick tab at the top left */
+html.line-demo.line-demo .attr-chip[data-linev="1"]::after { top: 0; left: 8px; width: 26px; height: 4px; border-radius: 0 0 3px 3px; }
+/* 2 HAIRLINE: a thin line the full width */
+html.line-demo.line-demo .attr-chip[data-linev="2"]::after { top: 0; left: 0; right: 0; height: 2px; }
+/* 3 FLOATING: a rounded bar inside the card, clear of the edges */
+html.line-demo.line-demo .attr-chip[data-linev="3"]::after { top: 3px; left: 8px; right: 8px; height: 2px; border-radius: 2px; }
+html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] { padding-top: 6px !important; padding-bottom: 1px !important; }
+html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] .chip-val { line-height: .8 !important; }
