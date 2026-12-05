@@ -9251,3 +9251,7 @@ html.line-demo.line-demo .attr-chip[data-linev="2"]::after { top: 0; left: 0; ri
 html.line-demo.line-demo .attr-chip[data-linev="3"]::after { top: 3px; left: 8px; right: 8px; height: 2px; border-radius: 2px; }
 html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] { padding-top: 6px !important; padding-bottom: 1px !important; }
 html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] .chip-val { line-height: .8 !important; }
+/* phone grid: a long trait name (ROUTE RUNNING, AWARENESS/GRIT, POCKET PRESENCE) a touch smaller so it stays on one line (owner 12-04) */
+html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-name:is(.is-mid, .is-long) { font-size: 9px !important; letter-spacing: 0 !important; white-space: nowrap !important; overflow-wrap: normal !important; }
+html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-name.is-long { font-size: 8.5px !important; }
+html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-name.is-xlong { font-size: 9px !important; white-space: normal !important; }   /* LEADERSHIP/CLUTCH, PERIMETER DEFENSE: too long for one line, two short lines */
