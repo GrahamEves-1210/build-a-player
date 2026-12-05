@@ -683,6 +683,18 @@ export async function fetchWeeklyCup(week = weekOf()) {
   return { rows: [...by.values()].sort((a, b) => b.total - a.total || a.days - b.days || String(a.first).localeCompare(String(b.first))).slice(0, 50) }
 }
 let cupChecking = false
+// The daily tournament's champion avatar (cosmetics av-gavel): anyone who has ever had a tournament prize row owns it, so
+// it follows the account to every device and covers a champion whose prize was collected before the avatar existed
+export const TOURNEY_ITEM = 'av-gavel'
+let tnAvChecked = null
+async function checkTourneyAvatar() {
+  if (!uid || !supabase || S.owned[TOURNEY_ITEM] || tnAvChecked === uid) return
+  tnAvChecked = uid
+  try {
+    const r = await supabase.from('coin_purchases').select('ref').eq('source', 'tourney').limit(1)
+    if (!r.error && r.data?.length && !S.owned[TOURNEY_ITEM]) { S.owned[TOURNEY_ITEM] = Date.now(); emit() }
+  } catch {}
+}
 async function payWeeklyCup() {
   const last = weekOf(keyOfIndex(dayIndex(weekOf()) - 7))
   if (!uid || !supabase || S.cupPaid === last || cupChecking || pulledFor !== uid) return
@@ -1146,7 +1158,7 @@ function switchUser(u) {
   const synced = sync()
   // coins bought on the website land after the wallet is pulled (so a newer remote wallet can't overwrite them)
   const pulled = pullWallet(id)
-  pulled.then(() => { claimCoinPurchases(); payPlayersOfDay(); payWeeklyCup(); loadPassOwners(id); syncRating(id) })
+  pulled.then(() => { claimCoinPurchases(); payPlayersOfDay(); payWeeklyCup(); checkTourneyAvatar(); loadPassOwners(id); syncRating(id) })
   // an invite link this new account came in on, and a friend's reward waiting on a first season (lib/referral.js)
   if (id) pulled.then(() => import('./referral').then(m => m.onSignedIn(u))).catch(() => {})
   Promise.allSettled([synced, pulled]).then(() => settle())
@@ -1248,6 +1260,7 @@ export function lockReason(id) {
   if (i.ach) return `Achievement: ${achById(i.ach)?.title ?? 'reward'}`
   if (i.streak) return `Login streak: ${i.streak} days in a row`
   if (i.cup) return 'Weekly Cup: finish a week in the top 10'
+  if (i.tourney) return 'Win the daily Trait Auction tournament'
   if (i.pass) return `Builder Pass · ${seasonById(i.pass.season)?.name ?? 'Season'} · tier ${i.pass.tier}`
   if (i.pro && !isPro()) return 'BAP Pro members only'
   if (i.vault) return 'Not available right now'
@@ -1322,7 +1335,8 @@ export async function claimCoinPurchases() {
         // (the daily tournament's prize comes this way too: live/src/tourney.js)
         prize = !r.error && !!r.data?.length && r.data.every(x => x.source === 'tourney')
       } catch {}
-      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion' : 'Coins purchased')
+      if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's avatar comes with the prize)
+      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion · the Gavel Champ avatar' : 'Coins purchased')
       if (!invite && !prize) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
     }
     return n

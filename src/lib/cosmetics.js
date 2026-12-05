@@ -83,6 +83,7 @@ const AV = [
   it('avatar', 'av-perfect',   'Perfect Season', 3, 0, { glyph: 'shield', pal: 'gold', anim: 'shine', ach: 'perfect' }),
   it('avatar', 'av-streak',    'Lit',            2, 0, { glyph: 'flame', pal: 'gold', anim: 'flicker', streak: 7 }),
   it('avatar', 'av-cup',       'Cup Contender',  3, 0, { glyph: 'trophy', pal: 'holo', anim: 'holo', cup: true }),
+  it('avatar', 'av-gavel',     'Gavel Champ',    3, 0, { art: 'gavelchamp', pal: 'night', tourney: true }),   // the daily tournament's champion (lib/progress.js TOURNEY_ITEM)
 
   // The illustrated ones: a character or a scene on a colorway (art: a drawing in
   // components/app/avatarArt.jsx, its own chunk). The Rare ones at the top of the
@@ -105,7 +106,7 @@ const AV = [
   it('avatar', 'av-zebra',     'Flag on the Play', 0, 600, { art: 'zebra', pal: 'crimson', vault: true }),
   it('avatar', 'av-camera',    'Highlight Reel', 0, 600, { art: 'camera', pal: 'onyx', vault: true }),
   it('avatar', 'av-ankles',    'Ankle Breaker', 0, 600, { art: 'ankles', pal: 'royal' }),
-  it('avatar', 'av-trenchdog', 'Underdog', 0, 650, { art: 'trenchdog', pal: 'sky' }),   // (id from its first look, Trench Dog)
+  it('avatar', 'av-trenchdog', 'Underdog', 0, 650, { art: 'trenchdog', pal: 'royal' }),   // (id from its first look, Trench Dog)
   it('avatar', 'av-batflip',   'Bat Flip', 1, 1400, { art: 'batflip', pal: 'ice', vault: true }),
   it('avatar', 'av-dino',      'Dino Dunk', 1, 1500, { art: 'dino', pal: 'sunset', vault: true }),
   it('avatar', 'av-buzzer',    'Buzzer Beater', 1, 1700, { art: 'buzzer', pal: 'ice', vault: true }),
@@ -310,7 +311,7 @@ const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]))
 export const itemById = id => (id ? BY_ID[id] ?? null : null)
 export const itemsFor = slot => ITEMS.filter(i => i.slot === slot)
 export const isFree = i => !!i?.free
-export const forSale = i => !!i && !i.ach && !i.free && !i.pass && !i.streak && !i.cup && !i.vault
+export const forSale = i => !!i && !i.ach && !i.free && !i.pass && !i.streak && !i.cup && !i.tourney && !i.vault
 
 // One line of copy for the detail sheet
 export const BLURB = {

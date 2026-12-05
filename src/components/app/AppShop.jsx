@@ -236,7 +236,7 @@ const BOOST_ART = {
 }
 // a slot's items in the shop: vaulted ones (kept for future rewards) only once owned
 const shown = slot => itemsFor(slot).filter(i => !i.vault || owns(i.id))
-const slotOrder = (a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup) - !!(b.ach || b.streak || b.cup)) || (a.rarity - b.rarity) || (a.price - b.price)
+const slotOrder = (a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup || a.tourney) - !!(b.ach || b.streak || b.cup || b.tourney)) || (a.rarity - b.rarity) || (a.price - b.price)
 
 function Boosts({ p, onNeedCoins }) {
   const [msg, setMsg] = useState('')
@@ -291,6 +291,7 @@ function TileState({ item, deal, equipped }) {
   if (item.pass) return <span className="s2-earnby">TIER {item.pass.tier}</span>
   if (item.streak) return <span className="s2-earnby">DAY {item.streak}</span>
   if (item.cup) return <span className="s2-earnby">TOP 10</span>
+  if (item.tourney) return <span className="s2-earnby is-gold">CHAMPION</span>
   if (item.pro) return <span className="s2-earnby is-gold">WITH PRO</span>
   return <span className="s2-price"><span className="coin-ico coin-ico--sm" />{(deal ?? item.price).toLocaleString()}{deal != null && <s>{item.price.toLocaleString()}</s>}</span>
 }
@@ -536,6 +537,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
             <div className="sh-lock"><IconLock size={14} /> {lock.toUpperCase()}</div>
             {ach && <div className="sh-hint">{ach.desc} · {achNow.toLocaleString()}/{ach.goal.toLocaleString()} <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('achievements') }}>VIEW</button></div>}
             {item.pro && <div className="sh-hint">Included with <b>BAP Pro</b>: every Pro Vault look is yours while Pro is on. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pro') }}>SEE PRO</button></div>}
+            {item.tourney && <div className="sh-hint">Win the daily Trait Auction tournament.</div>}
             {item.cup && <div className="sh-hint">Finish a week of Daily Challenges in the Weekly Cup's top 10. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.streak && <div className="sh-hint">Log in {item.streak} days in a row, then claim it on the Daily tab. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.pass && <div className="sh-hint">On the Builder Pass {item.pass.track === 'premium' ? 'premium track' : 'free track'}, tier {item.pass.tier}. Not sold for coins. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pass') }}>OPEN THE PASS</button></div>}

@@ -210,6 +210,7 @@
 .avp-diamond { --avb-bg: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 30%, #ffffff 45%, #93c5fd 60%, #e0f2fe 100%); color: #1e3a8a; --avb-ink: #1e3a8a; --ag-ink: rgba(255,255,255,.8); --avb-ring: linear-gradient(140deg, #fff, #60a5fa); }
 .avp-blackgold { --avb-bg: linear-gradient(140deg, #000, #1f1a0d); color: #f2c94c; --avb-ink: #f2c94c; --avb-ring: linear-gradient(140deg, #fde68a, #b8860b); }
 .avp-sky     { --avb-bg: linear-gradient(160deg, #f0f9ff, #bae6fd 60%, #7dd3fc); --avb-ink: #0c4a6e; }
+.avp-night   { --avb-bg: radial-gradient(circle at 50% 34%, #23468f, #0b1838 58%, #040814); color: #f7cf55; --avb-ink: #f7cf55; --avb-ring: transparent; outline: 2px solid #e8b93e; outline-offset: -2px; }   /* the tournament champion's: the auction-house navy, a gold edge (an opaque ring would cover the navy: .avb isolates) */
 .avp-holo, .ava-holo { background-size: 300% 300% !important; }
 .ava-holo  { background: var(--avb-bg); animation: nt-holo 5s linear infinite; }
 .ava-shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 0 0 / 260% 100%; animation: nfx-sweep 3s ease-in-out infinite; pointer-events: none; }
