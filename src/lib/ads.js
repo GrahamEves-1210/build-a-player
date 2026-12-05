@@ -12,10 +12,35 @@ import { useEffect, useRef } from 'react'
 
 import { IS_APP } from './platform'
 
+// ── The corner video's overlap check (owner 12-05: the live site lagged and its tab sat at gigabytes) ──────────────
+// Playwire's corner video (their pageos build of 2026-12-01) keeps itself clear of "floating" page furniture: four times
+// a second, and on every change to the page, it measures every painted element that sits under a position:fixed box.
+// Our whole screen is one (.ag-home and the other screens are fixed scroll boxes), so on a desktop wide enough for the
+// video (1440px+) it measured all ~1,200 elements of the app each time: about a third of a processor core with the page
+// doing nothing. Their own setting overlapAllowedSelectors names what the video may overlap; with #root in it their walk
+// stops at our app. Measured on the live site in Chrome: idle script 1.7s → 0.2s in every 6s, their script from ~1,900ms
+// to ~20ms in 8s. The video still keeps clear of their own bottom rail, and our pages already leave its corner free.
+// Their settings object can be swapped while their code starts, so it's checked often for the first two minutes and
+// now and then after (a property check: no cost).
+const allowOverlap = () => {
+  try {
+    const cfg = window.ramp?.activeConfig
+    if (!cfg || typeof cfg !== 'object') return
+    const ep = cfg.extra_params
+    if (ep && typeof ep === 'object' && Array.isArray(ep.overlapAllowedSelectors) && ep.overlapAllowedSelectors.length) return
+    cfg.extra_params = { ...(ep && typeof ep === 'object' ? ep : {}), overlapAllowedSelectors: ['#root'] }
+  } catch {}
+}
+if (!IS_APP && typeof window !== 'undefined') {
+  let n = 0
+  const tick = () => { allowOverlap(); setTimeout(tick, ++n < 480 ? 250 : 3000) }
+  tick()
+}
+
 const queue = fn => {
   window.ramp = window.ramp || {}
   window.ramp.que = window.ramp.que || []
-  window.ramp.que.push(fn)
+  window.ramp.que.push(() => { allowOverlap(); return fn() })
 }
 
 // Every ad operation runs one at a time, in order, each finishing (its destroys and adds)
