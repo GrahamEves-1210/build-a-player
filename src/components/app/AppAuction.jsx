@@ -91,48 +91,90 @@ function useBidFlash(st) {
   return flash
 }
 
-// The end of the auction: each bidder's final build turns over, last place first and the winner last, his OVR
-// counting up and the chemistry links on. About a second a build; a tap skips it; Reduce Motion goes straight on
-const REVEAL_STEP = 1000
-function FinalReveal({ m, ranked, kit, mine, onDone }) {
-  const order = useMemo(() => [...ranked].reverse(), [ranked])
-  const [i, setI] = useState(0)
+// The end of the auction, one screen from the first card turned to PLAY AGAIN (owner 12-04: no spoiler, no jump).
+// The rows sit in their final places from the start, face down, and turn over last place first, the winner last,
+// each OVR counting up as it lands. Nothing about where he finished shows until then: the top block holds a "?" in
+// the place's own box, the prize line is held, the result toast waits (lib/progress.js holdToast). When the winner's
+// row is up, the "?" turns over on his place and the buttons come up where SKIP was. Every box keeps its size the
+// whole way, so nothing moves. A tap skips; Reduce Motion, or coming back to it, lands at once
+const REVEAL_STEP = 1000, REVEAL_LEAD = 500, REVEAL_TAIL = 650
+export const releaseResultToast = code => window.dispatchEvent(new CustomEvent('bap:compete-show', { detail: { code } }))
+function AuctionResults({ au, m, kit, mine, intro: intro0, onDone, onHome, onPlayAgain, since }) {
+  const { ranked, me } = au
+  const n = ranked.length
+  const [intro] = useState(intro0)                     // (held: the room's reveal plays once, start to end)
+  const [k, setK] = useState(intro ? 0 : n)            // how many rows are face up (from the bottom)
+  const [done, setDone] = useState(!intro)
   useEffect(() => {
-    if (i >= order.length) { const t = setTimeout(onDone, 1100); return () => clearTimeout(t) }
-    const p = order[i]
-    sfx(p.place === 1 ? 'stamp' : 'flip'); if (p.place === 1) haptic('heavy')
-    const t = setTimeout(() => setI(x => x + 1), REVEAL_STEP)
+    if (done) return
+    if (k >= n) { const t = setTimeout(() => setDone(true), REVEAL_TAIL); return () => clearTimeout(t) }
+    const t = setTimeout(() => {
+      const p = ranked[n - 1 - k]
+      if (p?.place === 1) { sfx('stamp'); haptic('heavy') } else { sfx('flip'); haptic('light') }
+      setK(x => x + 1)
+    }, k === 0 ? REVEAL_LEAD : REVEAL_STEP)
     return () => clearTimeout(t)
-  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
-  const win = ranked[0]
+  }, [k, done]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (done) { releaseResultToast(m.code); onDone() } }, [done]) // eslint-disable-line react-hooks/exhaustive-deps
+  const skip = () => { if (done) return; sfx('tap'); setK(n); setDone(true) }
+
+  const meR = ranked.find(p => p.vid === mine)
+  const [xp, coins] = COMPETE_REWARDS[meR?.place] ?? COMPETE_REWARDS[5]
+  const closer = ranked.find(p => p.closer)
+  const win = done && meR?.place === 1
   return (
-    <div className="au-fr" role="dialog" aria-label="Final builds" onClick={() => { sfx('tap'); onDone() }}>
-      <div className="au-fr-in">
+    <div className={`au-end${done ? ' is-done' : ' is-revealing'}${intro ? ' is-intro' : ''}`} onClick={skip}>
+      <div className={`au-podium${win ? ' is-win' : ''}`}>
         <span className="au-lbl">FINAL BUILDS · ROOM {m.code}</span>
-        <div className="au-fr-rows">
-          {order.map((p, j) => j < i ? (
-            <div key={p.vid} className={`au-fr-row${p.place === 1 ? ' is-first' : ''}${p.vid === mine ? ' is-me' : ''}`}>
-              <span className="au-fr-place">{p.place === 1 ? <IconTrophy size={22} /> : ord(p.place)}</span>
-              <span className="au-fr-who">
-                <span className="au-fr-name"><Pic p={p} me={mine} size={26} /><Name p={p} me={mine} /></span>
-                <span className="au-fr-slots">
-                  {m.types.map((t, k) => {
-                    const w = p.slots[t]
-                    return (
-                      <i key={t} className={w.chem ? 'is-chem' : undefined} style={{ '--g': gradeColor(w.val), '--k': k }} title={chemTitle(kit.attrLabel(t), w)}>
-                        <small>{shortLabel(kit.attrLabel(t))}</small><b>{valToGrade(w.val)}</b>{w.chem && <ChemMark size={12} />}
-                      </i>
-                    )
-                  })}
-                </span>
-              </span>
-              <span className="au-fr-ovr">{p.forfeit ? <b className="is-left">LEFT</b> : <><b><RollingNumber value={p.ovr} from={0} format={ovr1} /></b><small>OVR</small></>}</span>
-            </div>
-          ) : null)}
+        <div className="au-podium-row">
+          {/* (the place and the line under the name are laid out at their final size from the start, held under the
+              "?" and the reveal line, so turning them over moves nothing) */}
+          <b className={`au-podium-place${done ? ' is-up' : ''}`} aria-label={done && meR ? `${ord(meR.place)} place` : 'Turning over the builds'}>
+            <span className="au-held" aria-hidden={!done}>{meR ? ord(meR.place) : '—'}</span>
+            {!done && <span className="au-hold">?</span>}
+          </b>
+          <span className="au-podium-who">
+            <span className="au-podium-name"><NameTag name={me.name} self streak={au.streaks?.[mine]} /></span>
+            <span className={`au-podium-ovr${done ? ' is-up' : ''}`}>
+              <span className="au-held" aria-hidden={!done}>{meR && <><b>{ovr1(meR.ovr)}</b> OVR · ${meR.left} LEFT{meR.place === 1 ? (ranked.every(p => p === meR || p.vid === meR.vid || p.forfeit) ? ' · THE OTHERS LEFT' : ' · BEST BUILD IN THE ROOM') : ` · OF ${n}`}</>}</span>
+              {!done && <span className="au-hold">REVEALING THE BUILDS</span>}
+            </span>
+          </span>
         </div>
-        {i >= order.length && win && <span className="au-fr-win"><Name p={win} me={mine} /> takes the room{win.forfeit ? '' : ` at ${ovr1(win.ovr)}`}</span>}
-        <button className="au-fr-skip" onClick={e => { e.stopPropagation(); sfx('tap'); onDone() }}>{i >= order.length ? 'RESULTS' : 'SKIP'}</button>
+        {meR && <span className={`au-podium-pay gain${done ? ' is-up' : ''}`} aria-hidden={!done}><XpIco /> +{xp} <span className="coin-ico coin-ico--sm" /> +{coins}</span>}
       </div>
+      <div className="au-final">
+        {ranked.map((p, i) => {
+          const up = i >= n - k
+          return (
+            <div key={p.vid} className={`au-final-row${up ? ' is-up' : ' is-down'}${p.vid === mine && up ? ' is-me' : ''}${p.place === 1 ? ' is-first' : ''}`}>
+              <span className="au-final-rank">{p.place === 1 ? <IconTrophy size={18} /> : p.place}</span>
+              <span className="au-final-face" aria-hidden={!up}>
+                <Pic p={p} me={mine} size={32} />
+                <span className="au-final-who">
+                  <span className="au-final-name"><Name p={p} me={mine} streak={au.streaks?.[p.vid]} />{p.closer && <i className="au-tag">FILLED FIRST</i>}</span>
+                  <span className="au-final-traits">
+                    {m.types.map((t, j) => { const w = p.slots[t]; return <i key={t} className={`${w.drawn ? 'is-drawn' : ''}${w.chem ? ' is-chem' : ''}`} style={{ '--g': gradeColor(w.val), '--k': j }} title={`${chemTitle(kit.attrLabel(t), w)}${w.drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b>{valToGrade(w.val)}</b>{w.chem && <ChemMark size={12} />}</i> })}
+                  </span>
+                </span>
+                <span className="au-final-ovr">{p.forfeit ? <b className="is-left">LEFT</b> : <><b>{up && intro ? <RollingNumber value={p.ovr} from={0} format={ovr1} /> : ovr1(p.ovr)}</b><small>OVR · ${p.left}</small></>}</span>
+              </span>
+              {!up && <span className="au-final-back" aria-hidden="true"><i>?</i></span>}
+            </div>
+          )
+        })}
+      </div>
+      {ranked.some(p => Object.values(p.slots).some(w => w.chem)) && <span className="au-fine au-fine--chem"><ChemMark /> Team chemistry: teammates in one build play a grade better.</span>}
+      {closer && <span className="au-fine"><Name p={closer} me={mine} streak={au.streaks?.[closer.vid]} /> filled his build first. The last open slots went to the draw.</span>}
+      <div className="cp-actions au-actions">
+        {done
+          ? <>
+              <button className="ag-btn au-end-btn" onClick={() => { sfx('tap'); onPlayAgain() }}>PLAY AGAIN</button>
+              <button className="ag-btn ag-btn--ghost au-end-btn" onClick={() => { au.leave(); onHome() }}>HOME</button>
+            </>
+          : <button className="ag-btn ag-btn--ghost au-end-skip" onClick={e => { e.stopPropagation(); skip() }}>SKIP</button>}
+      </div>
+      {done && <RatingChangeAfter mode="compete" label="TRAIT AUCTION" since={since} />}
     </div>
   )
 }
@@ -223,8 +265,9 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   const mine = me.vid
   const cheered = useRef(null)
   const [openVid, setOpenVid] = useState(null)
-  // the final builds' reveal: once a room, before the results (FinalReveal)
+  // the final builds' reveal: once a room, on the results screen itself (AuctionResults)
   const [revealed, setRevealed] = useState(null)
+  const resultAt = useRef(null)
   const flash = useBidFlash(st)
   // a rival's bid: his paddle pops and a tick sounds (mine already made its sound on the tap)
   useEffect(() => { if (flash && flash.vid !== mine) { sfx('tick'); haptic('light') } }, [flash?.k]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -258,13 +301,12 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   }, [drawN]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (nowCall) { sfx('tick'); haptic('light') } }, [nowCall])
   useEffect(() => {
-    if (au.phase !== 'result' || !m || cheered.current === m.code || !au.ranked.length) return
+    // (once the reveal has turned the winner over: AuctionResults)
+    if (au.phase !== 'result' || !m || cheered.current === m.code || !au.ranked.length || revealed !== m.code) return
     cheered.current = m.code
     const top = au.ranked[0]
-    // (after the reveal: about a second a build)
-    const wait = reduced() ? 500 : au.ranked.length * REVEAL_STEP + 300
-    setTimeout(() => (top.vid === mine ? victory() : victory({ of: top.cos ?? {} })), wait)
-  }, [au.phase, m?.code, au.ranked]) // eslint-disable-line react-hooks/exhaustive-deps
+    setTimeout(() => (top.vid === mine ? victory() : victory({ of: top.cos ?? {} })), 150)
+  }, [au.phase, m?.code, au.ranked, revealed]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── the queue ──
   if (au.phase === 'queue') {
@@ -302,47 +344,9 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
 
   // ── the results ──
   if (au.phase === 'result') {
-    if (revealed !== m.code && au.ranked.length && !reduced()) return <FinalReveal m={m} ranked={au.ranked} kit={kit} mine={mine} onDone={() => setRevealed(m.code)} />
-    const meR = au.ranked.find(p => p.vid === mine)
-    const [xp, coins] = COMPETE_REWARDS[meR?.place] ?? COMPETE_REWARDS[5]
-    const closer = au.ranked.find(p => p.closer)
-    return (
-      <>
-        <div className={`au-podium ag-pop${meR?.place === 1 ? ' is-win' : ''}`}>
-          <span className="au-lbl">FINAL · ROOM {m.code}</span>
-          <div className="au-podium-row">
-            <b className="au-podium-place">{meR ? ord(meR.place) : '—'}</b>
-            <span className="au-podium-who">
-              <span className="au-podium-name"><NameTag name={me.name} self streak={au.streaks?.[mine]} /></span>
-              {meR && <span className="au-podium-ovr"><b>{ovr1(meR.ovr)}</b> OVR · ${meR.left} LEFT{meR.place === 1 ? (au.ranked.every(p => p === meR || p.vid === meR.vid || p.forfeit) ? ' · THE OTHERS LEFT' : ' · BEST BUILD IN THE ROOM') : ` · OF ${au.ranked.length}`}</span>}
-            </span>
-          </div>
-          {meR && <span className="au-podium-pay gain"><XpIco /> +{xp} <span className="coin-ico coin-ico--sm" /> +{coins}</span>}
-        </div>
-        <div className="au-final">
-          {au.ranked.map((p, i) => (
-            <div key={p.vid} className={`au-final-row ag-pop${p.vid === mine ? ' is-me' : ''}${p.place === 1 ? ' is-first' : ''}`} style={{ '--d': `${120 + i * 70}ms` }}>
-              <span className="au-final-rank">{p.place === 1 ? <IconTrophy size={18} /> : p.place}</span>
-              <Pic p={p} me={mine} size={32} />
-              <span className="au-final-who">
-                <span className="au-final-name"><Name p={p} me={mine} streak={au.streaks?.[p.vid]} />{p.closer && <i className="au-tag">FILLED FIRST</i>}</span>
-                <span className="au-final-traits">
-                  {m.types.map(t => { const w = p.slots[t]; return <i key={t} className={`${w.drawn ? 'is-drawn' : ''}${w.chem ? ' is-chem' : ''}`} style={{ '--g': gradeColor(w.val) }} title={`${chemTitle(kit.attrLabel(t), w)}${w.drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b>{valToGrade(w.val)}</b>{w.chem && <ChemMark size={12} />}</i> })}
-                </span>
-              </span>
-              <span className="au-final-ovr">{p.forfeit ? <b className="is-left">LEFT</b> : <><b>{ovr1(p.ovr)}</b><small>OVR · ${p.left}</small></>}</span>
-            </div>
-          ))}
-        </div>
-        {au.ranked.some(p => Object.values(p.slots).some(w => w.chem)) && <span className="au-fine au-fine--chem"><ChemMark /> Team chemistry: teammates in one build play a grade better.</span>}
-        {closer && <span className="au-fine"><Name p={closer} me={mine} streak={au.streaks?.[closer.vid]} /> filled his build first. The last open slots went to the draw.</span>}
-        <RatingChangeAfter mode="compete" label="TRAIT AUCTION" />
-        <div className="cp-actions au-actions">
-          <button className="ag-btn" onClick={() => { sfx('tap'); onPlayAgain() }}>PLAY AGAIN</button>
-          <button className="ag-btn ag-btn--ghost" onClick={() => { au.leave(); onHome() }}>HOME</button>
-        </div>
-      </>
-    )
+    if (!resultAt.current || resultAt.current.code !== m.code) resultAt.current = { code: m.code, at: Date.now() }
+    return <AuctionResults key={m.code} au={au} m={m} kit={kit} mine={mine} intro={revealed !== m.code && au.ranked.length > 0 && !reduced()}
+      onDone={() => setRevealed(m.code)} onHome={onHome} onPlayAgain={onPlayAgain} since={resultAt.current.at} />
   }
 
   const L = st.L
@@ -553,20 +557,28 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           {lot ? (
             <div className={`au-lot${spinning && !lot.known ? ' is-pulling' : ''}`} key={lot.n} style={{ '--deck': `${DECK_MS}ms` }}>
               <div className={`au-lot-card${lot.pair && !(spinning && !lot.known) ? ' is-pair' : ''}`}>
-                <span className={`au-lot-n${lot.pair ? ' is-double' : ''}`}>CARD {st.n || 1}{lot.pair ? ' · DOUBLE' : ''}</span>
+                <span className={`au-lot-n${lot.pair ? ' is-double' : ''}`}>CARD {st.n || 1}{lot.pair && <b>2 FOR 1</b>}</span>
                 {spinning && !lot.known
                   ? <Deck kit={kit} lot={lot} seed={m.seed} />
                   : lot.pair
-                    // (a DOUBLE, owner 12-04: two cards of their own, one per slot; the second slides out from behind the
-                    // first, each with its slot and, once turned over, its own grade)
-                    ? <div className="au-dbl-pair" key={`d${lot.n}`}>
+                    // (a DOUBLE, owner 12-04: the pulled card splits in two, one card a slot, side by side and tipped
+                    // apart. Each names its slot under it and carries its own grade in the corner, face down until the
+                    // gavel and then turning over one after the other; SOLD lands across both, clear of the tags)
+                    ? <div className={`au-dbl-pair${shown ? ' is-open' : ''}${lot.known ? ' is-known' : ''}`} key={`d${lot.n}`}>
                         {[[lot.trait, lot.val], [lot.pair.trait, lot.pair.val]].map(([tr, v], i) => (
-                          <div key={tr} className={`au-card au-card--lot au-dbl-card is-${i ? 'b' : 'a'}`}>
-                            <div className="au-card-face"><LotCard kit={kit} lot={{ ...lot, pair: null, val: v }} shown={shown} /></div>
-                            <span className="au-dbl-tag">{kit.attrLabel(tr)}{shown && v != null && <b style={{ '--g': gradeColor(v) }}>{valToGrade(v)}</b>}</span>
+                          <div key={tr} className={`au-dbl-card is-${i ? 'b' : 'a'}`} style={v != null ? { '--g': gradeColor(v) } : undefined}>
+                            <div className="au-dbl-in">
+                              <LotCard kit={kit} lot={{ ...lot, pair: null, val: v }} shown={shown} />
+                              <span className="au-dbl-g" aria-label={shown && v != null ? `${kit.attrLabel(tr)} grade ${valToGrade(v)}` : `${kit.attrLabel(tr)} grade hidden`}>
+                                <span className="au-dbl-g-in">
+                                  <i className="au-dbl-g-back">?</i>
+                                  {shown && v != null && <i className="au-dbl-g-face">{valToGrade(v)}</i>}
+                                </span>
+                              </span>
+                            </div>
+                            <span className="au-dbl-tag">{kit.attrLabel(tr)}</span>
                           </div>
                         ))}
-                        <span className="au-dbl-ribbon" aria-hidden="true">2 FOR 1</span>
                       </div>
                     : <div className="au-card au-card--lot"><div className="au-card-face"><LotCard kit={kit} lot={lot} shown={shown} /></div></div>}
                 {sold && <span className={`au-stamp${st.sold ? '' : ' is-pass'}`} key={`s${st.n}`}>{st.sold ? 'SOLD' : 'NO BIDS'}</span>}
@@ -579,12 +591,15 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                   : kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(' · ')}</span>}
                 <div className="au-lot-foot">
                   <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt={lot.team} /></span>
-                  <div className={`au-grade${shown ? ' is-open' : ''}${lot.known ? ' is-known' : ''}`} aria-label={shown ? `Grade ${valToGrade(lot.val)}` : 'Grade hidden'}>
-                    <div className="au-grade-in">
-                      <span className="au-grade-back"><small>GRADE</small>?</span>
-                      {shown && <span className={`au-grade-face${lot.pair ? ' is-pair' : ''}`} style={{ '--g': gradeColor(lot.val) }}><small>{lot.pair ? 'GRADES' : 'GRADE'}</small>{valToGrade(lot.val)}{lot.pair?.val != null && <em>{valToGrade(lot.pair.val)}</em>}</span>}
+                  {/* (a double's grades are on its two cards) */}
+                  {!lot.pair && (
+                    <div className={`au-grade${shown ? ' is-open' : ''}${lot.known ? ' is-known' : ''}`} aria-label={shown ? `Grade ${valToGrade(lot.val)}` : 'Grade hidden'}>
+                      <div className="au-grade-in">
+                        <span className="au-grade-back"><small>GRADE</small>?</span>
+                        {shown && <span className="au-grade-face" style={{ '--g': gradeColor(lot.val) }}><small>GRADE</small>{valToGrade(lot.val)}</span>}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>

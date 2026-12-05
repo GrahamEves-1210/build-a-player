@@ -53,6 +53,15 @@ function Host({ t, user }) {
   }, [me.champion])
 
   const playing = (au.phase === 'auction' || au.phase === 'result') && au.match?.code
+  // the room's result: its verdict waits for the results screen to finish turning the builds over (AppAuction
+  // AuctionResults says so with bap:compete-show), held in its place meanwhile so nothing moves when it comes up
+  const [shownRoom, setShownRoom] = useState(null)
+  useEffect(() => {
+    const on = e => setShownRoom(e.detail?.code ?? null)
+    window.addEventListener('bap:compete-show', on)
+    return () => window.removeEventListener('bap:compete-show', on)
+  }, [])
+  const held = au.phase === 'result' && !!au.match?.code && shownRoom !== au.match.code
   const inLot = au.phase === 'auction'
   const roomPos = au.match?.pos && au.st?.n > 0 ? posInfo(au.kit.sport, au.match.pos) : null
   const sportName = (TN_SPORT_NAME[sport] ?? '').toUpperCase()
@@ -82,7 +91,7 @@ function Host({ t, user }) {
         {!inLot && <button className="ag-round-btn" onClick={close} aria-label="Close"><IconClose size={16} /></button>}
       </div>
       {verdict && (!playing || au.phase === 'result') && (
-        <div className={`tn-verdict is-${verdict.k} ag-pop`}>
+        <div className={`tn-verdict is-${verdict.k}${held ? ' is-held' : ' ag-pop'}`} aria-hidden={held || undefined}>
           {verdict.k === 'champ' && <img className="tn-verdict-cup" src="/tourney/cup.webp" alt="The Rotation Cup" width="694" height="1583" draggable={false} />}
           <b>{verdict.big}</b>
           <span>{verdict.line}</span>

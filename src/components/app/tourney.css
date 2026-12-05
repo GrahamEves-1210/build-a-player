@@ -106,3 +106,6 @@
 .tn-verdict-cup { display: block; height: 220px; width: auto; margin: 0 auto 6px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
 .tn-ev > *, .tn-ev-body > *, .tn-ev-stat { min-width: 0; }
 .tn-ev .tn-ev-champ { white-space: normal; line-height: 1; }
+
+/* the room's verdict, held in its place while the results screen turns the builds over (TourneyHost) */
+.tn-verdict.is-held { visibility: hidden; }

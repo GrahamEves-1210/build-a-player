@@ -9101,9 +9101,7 @@ html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: 
 .au-lot-dbl { display: inline-block; padding: 3px 7px 2px; border-radius: 3px; background: var(--au-amber); color: var(--au-ink); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; line-height: 1; }
 .au-lot-trait.is-double { font-size: 28px; }
 .au-lot-trait.is-double i { font-style: normal; color: var(--au-amber); }
-.au-grade-face.is-pair { font-size: 26px; grid-auto-flow: row; }
-.au-grade-face.is-pair em { font-style: normal; font-size: 20px; line-height: 1; color: rgba(255,255,255,.85); }
-@media (min-width: 1024px) { .au-lot-trait.is-double { font-size: 36px; } .au-grade-face.is-pair { font-size: 32px; } }
+@media (min-width: 1024px) { .au-lot-trait.is-double { font-size: 36px; } }
 
 /* team chemistry: the two-link mark beside a lifted grade, in the brand green */
 .au-chem { display: inline-block; flex: none; vertical-align: middle; margin-left: 2px; color: #62E29F; }
@@ -9130,57 +9128,94 @@ html.bap-reduce-motion .au-paddle-bid { opacity: 1; }
 @keyframes au-up { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 @keyframes au-flash { 0% { color: var(--au-amber-hi); transform: translateX(-6px); } 100% { transform: none; } }
 
-/* the final reveal: one build a second, last place first, the winner last */
-.au-fr { min-height: 60vh; display: grid; align-items: start; cursor: pointer; }
-.au-fr-in { display: grid; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 0 calc(var(--web-rail, 0px) + 12px); }
-.au-fr-rows { display: grid; border-top: 1px solid var(--au-line); }
-.au-fr-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--au-line); }
-.au-fr-row.is-first { box-shadow: inset 3px 0 0 var(--au-amber); padding-left: 10px; }
-.au-fr-place { font-family: var(--ag-display); font-size: 24px; line-height: 1; color: var(--au-muted); text-transform: uppercase; }
-.au-fr-row.is-first .au-fr-place { color: var(--au-amber-hi); }
-.au-fr-who { display: grid; gap: 7px; min-width: 0; }
-.au-fr-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--ag-font); font-size: 19px; letter-spacing: 1.2px; line-height: 1; color: var(--au-white); white-space: nowrap; overflow: hidden; }
-.au-fr-name .ntag { font: inherit; }
-.au-fr-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.au-fr-slots i { display: grid; justify-items: center; gap: 2px; padding: 4px 2px 3px; border-radius: 4px; font-style: normal; background: rgba(0,0,0,.3); box-shadow: inset 0 -2px 0 var(--g); min-width: 0; }
-.au-fr-slots i.is-chem { box-shadow: inset 0 -2px 0 var(--g), inset 0 0 0 1.5px #62E29F; }
-.au-fr-slots small { max-width: 100%; font-family: var(--ag-font); font-size: 13px; letter-spacing: .4px; line-height: 1; color: var(--au-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.au-fr-slots b { font-family: var(--ag-display); font-weight: 400; font-size: 20px; line-height: 1; color: var(--g); }
-.au-fr-slots i .au-chem { position: absolute; }
-.au-fr-slots i { position: relative; }
-.au-fr-slots i .au-chem { top: 2px; right: 2px; margin: 0; }
-.au-fr-ovr { display: grid; justify-items: end; gap: 2px; }
-.au-fr-ovr b { font-family: var(--ag-display); font-weight: 400; font-size: 40px; line-height: .9; color: var(--au-white); }
-.au-fr-row.is-first .au-fr-ovr b { color: var(--au-amber-hi); }
-.au-fr-ovr b.is-left { font-size: 20px; color: var(--au-muted); }
-.au-fr-ovr small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--au-muted); }
-.au-fr-win { font-family: var(--ag-display); font-size: 30px; line-height: 1; color: var(--au-amber-hi); text-transform: uppercase; }
-.au-fr-win .ntag { font: inherit; }
-.au-fr-skip { justify-self: start; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--au-line-hi); border-radius: 10px; background: var(--au-panel); color: var(--au-white); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.8px; cursor: pointer; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.bap-reduce-motion) .au-fr-row { animation: au-fr-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
-  html:not(.bap-reduce-motion) .au-fr-slots i { animation: au-cell-in .3s calc(120ms + var(--k) * 70ms) cubic-bezier(.2,.9,.3,1.3) both; }
-  html:not(.bap-reduce-motion) .au-fr-row.is-first { animation: au-fr-in .35s cubic-bezier(.2,.9,.3,1.2) both, au-thud .26s .35s ease-out; }
-  html:not(.bap-reduce-motion) .au-fr-win { animation: au-call .35s cubic-bezier(.2,.9,.25,1.4) both; }
-}
-@keyframes au-fr-in { from { opacity: 0; transform: translateY(-10px) scale(1.03); } }
-@media (min-width: 1024px) { .au-fr-name { font-size: 22px; } .au-fr-slots b { font-size: 24px; } .au-fr-ovr b { font-size: 48px; } }
 
-/* Trait Auction, a DOUBLE (owner 12-04): two cards, one per slot. They land stacked, the second slides out to the right
-   and both tilt apart, a "2 FOR 1" band snaps across them; each card names its slot and shows its own grade */
-.au-lot-card.is-pair { width: calc(var(--au-cw, 128px) * 1.42); }
-.au-dbl-pair { position: absolute; inset: 0; }
-.au-dbl-card { position: absolute; top: 0; left: 0; width: var(--au-cw, 128px); height: 100%; }
-.au-dbl-card.is-a { z-index: 2; animation: au-dbl-a .55s cubic-bezier(.2,.9,.25,1.15) .15s both; }
-.au-dbl-card.is-b { z-index: 1; animation: au-dbl-b .6s cubic-bezier(.2,.9,.25,1.15) .15s both; }
-@keyframes au-dbl-a { from { transform: none; } to { transform: translateX(-4%) rotate(-6deg); } }
-@keyframes au-dbl-b { from { transform: none; } 60% { transform: translateX(46%) rotate(9deg) translateY(-6px); } to { transform: translateX(42%) rotate(7deg); } }
-.au-dbl-tag { position: absolute; left: 50%; bottom: -10px; z-index: 3; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 2px; border-radius: 4px; background: var(--au-edge, #0b183c); box-shadow: inset 0 0 0 1.5px var(--au-amber, #f7cf55), 0 3px 8px rgba(0,0,0,.45); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1.1; color: #fff; white-space: nowrap; }
-.au-dbl-tag b { font-family: var(--ag-display); font-weight: 400; font-size: 16px; color: var(--g, #fff); animation: au-stamp .3s ease-out both; }
-.au-dbl-ribbon { position: absolute; z-index: 4; left: 50%; top: 42%; transform: translateX(-50%) rotate(-8deg); padding: 4px 12px 3px; background: var(--au-amber, #f7cf55); color: #1d1503; font-family: var(--ag-display); font-size: 18px; letter-spacing: 1px; line-height: 1; box-shadow: 0 4px 10px rgba(0,0,0,.5); animation: au-dbl-band .4s cubic-bezier(.2,.9,.25,1.3) .7s both; }
-@keyframes au-dbl-band { from { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1.8); } to { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .au-dbl-card.is-a { animation-duration: 1ms; } .au-dbl-card.is-b { animation-duration: 1ms; } .au-dbl-ribbon { animation-duration: 1ms; } }
-html.bap-reduce-motion :is(.au-dbl-card, .au-dbl-ribbon) { animation-duration: 1ms !important; animation-delay: 0ms !important; }
-@media (min-width: 1024px) { .au-lot-card.is-pair { --au-cw: 172px; } }
-@media (max-width: 1023px) { .au-lot-card.is-pair { --au-cw: 112px; } .au-lot:has(> .au-lot-card.is-pair) { grid-template-columns: 162px minmax(0, 1fr); } }
-@media (min-width: 1024px) { .au-lot:has(> .au-lot-card.is-pair) { grid-template-columns: 248px minmax(0, 1fr); } }
+
+/* Trait Auction, a DOUBLE (owner 12-04): the pulled card splits into two, one a slot, side by side and tipped apart.
+   CARD n · 2 FOR 1 heads the pair; each card carries its own grade in the corner (face down until the gavel, then the
+   two turn over one after the other) and its slot's name under it; SOLD lands across both cards, clear of both */
+.au-lot { --dw: 76px; --dh: 104px; --dgap: 8px; --dtop: 26px; }
+.au-lot:has(> .au-lot-card.is-pair) { grid-template-columns: calc(var(--dw) * 2 + var(--dgap)) minmax(0, 1fr); }
+.au-lot-card.is-pair { width: calc(var(--dw) * 2 + var(--dgap)); height: calc(var(--dtop) + var(--dh) + 38px); }
+.au-lot-n b { font-weight: 400; margin-left: 6px; padding-left: 6px; box-shadow: inset 1px 0 0 rgba(11,15,26,.35); }
+.au-lot-card.is-pair .au-lot-n { top: 0; left: 0; }
+.au-dbl-pair { position: absolute; left: 0; right: 0; top: var(--dtop); bottom: 0; }
+.au-dbl-card { position: absolute; top: 0; width: var(--dw); display: grid; justify-items: center; align-content: start; gap: 8px; }
+.au-dbl-card.is-a { left: 0; z-index: 2; }
+.au-dbl-card.is-b { right: 0; z-index: 1; }
+.au-dbl-in { position: relative; width: 100%; height: var(--dh); }
+.au-dbl-card.is-a .au-dbl-in { rotate: -3deg; }
+.au-dbl-card.is-b .au-dbl-in { rotate: 3deg; }
+.au-dbl-in .au-lc-tier { display: none; }   /* (the rarity frame says it; the corner is the grade's) */
+.au-screen .au-dbl-in .sc-card.au-lc .sc-card-name-wrap { padding: 4px 3px 5px; }
+.au-screen .au-dbl-in .sc-card.au-lc .sc-card-first { display: none; }
+.au-screen .au-dbl-in .sc-card.au-lc .sc-card-last { font-size: 15px; }
+/* the grade in the corner: a little tile that turns over like the single card's */
+.au-dbl-g { position: absolute; z-index: 7; top: 4px; right: 4px; width: 30px; height: 32px; perspective: 300px; }
+.au-dbl-g-in { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.7,.3,1.2); }
+.au-dbl-pair.is-open .au-dbl-g-in { transform: rotateY(180deg); }
+.au-dbl-pair.is-open .au-dbl-card.is-b .au-dbl-g-in { transition-delay: .35s; }
+.au-dbl-pair.is-known .au-dbl-g-in { transition: none; }
+.au-dbl-g-back, .au-dbl-g-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-family: var(--ag-display); font-style: normal; font-weight: 400; font-size: 20px; line-height: 1; }
+.au-dbl-g-back { color: var(--au-amber-hi); background: var(--au-deep); box-shadow: inset 0 0 0 1.5px var(--au-amber), 0 2px 6px rgba(0,0,0,.5); }
+.au-dbl-g-face { transform: rotateY(180deg); color: #fff; background: color-mix(in srgb, var(--g) 38%, #0b1222); box-shadow: inset 0 0 0 2px var(--g), 0 2px 6px rgba(0,0,0,.5); }
+/* the slot under each card, underlined in its grade's colour once it's turned over */
+.au-dbl-tag { max-width: calc(100% + 6px); padding: 3px 5px 2px; border-radius: 4px; background: var(--au-edge); box-shadow: inset 0 0 0 1px var(--au-line-hi); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; line-height: 1.05; color: var(--au-white); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.au-dbl-pair.is-open .au-dbl-tag { box-shadow: inset 0 -2px 0 var(--g), inset 0 0 0 1px var(--au-line-hi); }
+/* SOLD across both cards, low on the pictures: under the corner grades, over the names, above the slot tags */
+.au-lot-card.is-pair .au-stamp { top: calc(var(--dtop) + var(--dh) * .62); left: -4px; right: -4px; rotate: -4deg; font-size: 30px; padding: 5px 0 3px; }
+.au-lot-card.is-pair .au-stamp.is-pass { font-size: 22px; }
+@media (min-width: 1024px) {
+  .au-lot { --dw: 124px; --dh: 170px; --dgap: 12px; --dtop: 30px; }
+  .au-screen .au-dbl-in .sc-card.au-lc .sc-card-first { display: block; }
+  .au-screen .au-dbl-in .sc-card.au-lc .sc-card-last { font-size: 18px; }
+  .au-dbl-g { top: 6px; right: 6px; width: 40px; height: 44px; }
+  .au-dbl-g-back, .au-dbl-g-face { font-size: 28px; border-radius: 7px; }
+  .au-dbl-tag { font-size: 15px; padding: 4px 8px 3px; }
+  .au-lot-card.is-pair .au-stamp { font-size: 36px; }
+}
+/* the split: the pulled card comes apart into the two, each tipping out to its side; the slot tags come up under them
+   and the 2 FOR 1 lands on the header. One shot each */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .au-dbl-card.is-a { animation: au-dbl-split-a .5s cubic-bezier(.2,.9,.25,1.15) .05s both; }
+  html:not(.bap-reduce-motion) .au-dbl-card.is-b { animation: au-dbl-split-b .5s cubic-bezier(.2,.9,.25,1.15) .05s both; }
+  html:not(.bap-reduce-motion) .au-dbl-card .au-dbl-in { animation: au-dbl-tip .5s cubic-bezier(.2,.9,.25,1.3) .05s both; }
+  html:not(.bap-reduce-motion) .au-dbl-tag { animation: ag-rise .3s cubic-bezier(.2,.9,.25,1) .4s both; }
+  html:not(.bap-reduce-motion) .au-dbl-card.is-b .au-dbl-tag { animation-delay: .48s; }
+  html:not(.bap-reduce-motion) .au-lot-card.is-pair .au-lot-n b { display: inline-block; animation: au-call .35s cubic-bezier(.2,.9,.25,1.4) .45s both; }
+  html:not(.bap-reduce-motion) .au-dbl-pair.is-known .au-dbl-card, html:not(.bap-reduce-motion) .au-dbl-pair.is-known .au-dbl-in { animation-duration: .3s; }
+}
+@keyframes au-dbl-split-a { from { transform: translateX(calc((var(--dw) + var(--dgap)) / 2)); } }
+@keyframes au-dbl-split-b { from { transform: translateX(calc((var(--dw) + var(--dgap)) / -2)); } }
+@keyframes au-dbl-tip { from { rotate: 0deg; } }
+
+/* The end (AppAuction AuctionResults): the results screen turns the builds over in place, last place first. The rows
+   hold their final size face down; the place and the line under the name are held under a "?" at their final size;
+   the prizes wait in their spot; SKIP sits where PLAY AGAIN comes up. Nothing moves when it lands */
+.au-end { display: flex; flex-direction: column; gap: 12px; }
+.au-end.is-revealing { cursor: pointer; }
+.au-podium-place, .au-podium-ovr { position: relative; }
+.au-end.is-revealing .au-held, .au-end.is-revealing .au-podium-pay { visibility: hidden; }
+.au-hold { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--au-muted); }
+.au-podium-place .au-hold { color: var(--au-amber); }
+.au-final-row { position: relative; grid-template-columns: 24px minmax(0, 1fr); }
+.au-final-face { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-width: 0; }
+.au-final-ovr { min-width: 64px; }
+.au-final-row.is-down .au-final-face { visibility: hidden; }
+.au-final-row.is-down .au-final-rank { color: var(--au-muted); }
+.au-final-back {
+  position: absolute; top: 7px; bottom: 7px; left: 36px; right: 2px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; border-radius: 8px;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px), var(--au-edge);
+  box-shadow: inset 0 0 0 1.5px var(--au-line-hi);
+}
+.au-final-back i { font-family: var(--ag-display); font-style: normal; font-size: 28px; line-height: 1; color: var(--au-amber); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .au-end.is-intro .au-final-row.is-up .au-final-face { animation: au-row-turn .45s cubic-bezier(.2,.9,.3,1.15) both; }
+  html:not(.bap-reduce-motion) .au-end.is-intro .au-final-row.is-up .au-final-traits i { animation: au-cell-in .3s calc(180ms + var(--k) * 60ms) cubic-bezier(.2,.9,.3,1.3) both; }
+  html:not(.bap-reduce-motion) .au-end.is-intro .au-final-row.is-up.is-first { animation: au-thud .26s .4s ease-out; }
+  html:not(.bap-reduce-motion) .au-end.is-intro.is-done .au-podium-place { animation: au-row-turn .5s cubic-bezier(.2,.9,.3,1.25) both; }
+  html:not(.bap-reduce-motion) .au-end.is-intro.is-done .au-podium-ovr .au-held { animation: au-fade .35s .15s ease-out both; }
+  html:not(.bap-reduce-motion) .au-end.is-intro.is-done .au-podium-pay { animation: au-stamp .3s .3s ease-out both; }
+  html:not(.bap-reduce-motion) .au-end.is-intro.is-done .au-end-btn { animation: au-fade .3s .25s ease-out both; }
+}
+@keyframes au-row-turn { from { transform: perspective(600px) rotateX(-90deg); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes au-fade { from { opacity: 0; } }
