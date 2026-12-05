@@ -118,12 +118,12 @@ export function AvatarBadge({ cos, uid = null, self = false, name, size = 44, le
   const c = useCosFor({ self, cos, uid })
   const av = itemById(known(c.avatar, 'avatar'))
   const initial = (name || '?').trim().slice(0, 1).toUpperCase()
-  const Art = useArt(av?.art)
+  const Art = useArt(av?.img ? null : av?.art)
   const Glyph = av && !av.art && av.glyph !== 'mono' ? GLYPHS[av.glyph] : null
   return (
     <span className={`avb${av ? ` avp-${av.pal}${av.anim ? ` ava-${av.anim}` : ''}` : ' avp-none'}${className ? ` ${className}` : ''}`} style={{ width: size, height: size, '--avs': `${size}px` }}>
       <span className="avb-ring" aria-hidden="true" />
-      {av?.art ? (Art && <span className="avb-art" aria-hidden="true"><Art /></span>) : Glyph ? <Glyph size={Math.round(size * 0.56)} /> : <span className="avb-init">{initial}</span>}
+      {av?.img ? <span className="avb-art avb-img" aria-hidden="true"><img src={av.img} alt="" loading="lazy" decoding="async" draggable={false} /></span> : av?.art ? (Art && <span className="avb-art" aria-hidden="true"><Art /></span>) : Glyph ? <Glyph size={Math.round(size * 0.56)} /> : <span className="avb-init">{initial}</span>}
       {level != null && <span className="avb-lvl">{level}</span>}
     </span>
   )

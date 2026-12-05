@@ -148,27 +148,28 @@ export const AVATAR_ART = {
       </g>
     </Art>
   ),
-  // Underdog: a scrappy little dog head-on, game face on: a red headband, eye black, brows down, the teeth set,
-  // a taped-up ear (owner 12-04: the caped dog in profile didn't read)
+  // Underdog: a little pup in a helmet three sizes too big, the facemask down over his snout, eyes set:
+  // he's playing anyway (owner 12-04)
   trenchdog: () => (
     <Art>
-      <Torso c="#374151" y={40} />
-      <path fill="#4b5563" stroke="none" d="M20 40.4h8l-1 4.4h-6z" />
-      <path fill="#7c4a24" d="M13.4 14.6c-6.4 1-8.6 10.4-5 17.2 3.6-.4 6-5.6 7-10.8z" />
-      <path fill="#7c4a24" d="M34.6 14.6c6.4 1 8.6 10.4 5 17.2-3.6-.4-6-5.6-7-10.8z" />
-      <g transform="rotate(24 38.6 22.6)"><rect x="35.6" y="20.4" width="6" height="4.4" rx="1" fill="#f5f5f4" strokeWidth="1.4" /><path fill="none" stroke="#a8a29e" strokeWidth="1" d="M37.6 21.6v2M39.6 21.6v2" /></g>
-      <path fill="#c08a52" d="M13 21c0-10 22-10 22 0v7.4C35 36.6 30 41 24 41s-11-4.4-11-12.6z" />
-      <path fill="#a86f3a" stroke="none" d="M30.6 13.6c2.6 1.6 4.4 4.2 4.4 7.4v7.4c0 6-2.6 10-6.4 11.8 2.6-3 3.6-7 3.6-11.8V21c0-3-.6-5.4-1.6-7.4z" />
-      <rect x="12.4" y="16.2" width="23.2" height="5" rx="1.6" fill="#dc2626" />
-      <path fill="none" stroke="#fff" strokeWidth="1.2" d="M13.6 18.7h20.8" />
-      <path fill="none" strokeWidth="2.2" d="m16.4 23.4 5 1.8m10.2-1.8-5 1.8" />
-      <Dot x={19.6} y={26.6} r={1.7} /><Dot x={28.4} y={26.6} r={1.7} />
-      <Dot x={20.1} y={26.1} r={0.6} c="#fff" /><Dot x={28.9} y={26.1} r={0.6} c="#fff" />
-      <path fill={K} stroke="none" d="M17.2 29.2h4.8l-.4 1.4h-4zM26 29.2h4.8l-.4 1.4h-4z" />
-      <ellipse cx="24" cy="34.2" rx="7.2" ry="5.4" fill="#f1d3a8" />
-      <path fill={K} d="M21 30.6h6c0 3-6 3-6 0z" />
-      <path fill="#fff" strokeWidth="1.4" d="M19.6 35.6h8.8l-.6 2.4h-7.6z" />
-      <path fill="none" strokeWidth="1" d="M22 35.8v2M24 35.8v2M26 35.8v2" />
+      <Torso c="#dc2626" y={42} />
+      <path fill="#fff" stroke="none" d="M16.4 45.2h15.2v2.2H16.4z" />
+      <path fill="#a8662f" d="M10 22.6c-5.4 1-7.4 8.4-4.8 13.4 3.2.2 5.8-3.2 7-7.4z" />
+      <path fill="#a8662f" d="M38 22.6c5.4 1 7.4 8.4 4.8 13.4-3.2.2-5.8-3.2-7-7.4z" />
+      <ellipse cx="24" cy="31.4" rx="12" ry="10.6" fill="#d9a066" />
+      <path fill="#c08550" stroke="none" d="M31.6 23.4c3 2 4.4 4.8 4.4 8 0 5.4-4 9.6-9.4 10.4 3.4-2.4 5.4-6 5.4-10.4 0-3-.2-5.6-.4-8z" />
+      <ellipse cx="24" cy="36.4" rx="6.6" ry="4.6" fill="#f3dcbc" />
+      <path fill={K} d="M21.2 32.8h5.6c0 2.6-5.6 2.6-5.6 0z" />
+      <path fill="none" strokeWidth="1.5" d="M24 35.2v1.6m-3 .8c1.4 1 4.6 1 6 0" />
+      <path fill="none" strokeWidth="2.2" d="m15.6 24.6 4.6 1.6m12.2-1.6-4.6 1.6" />
+      <circle cx="18.6" cy="28.2" r="2.4" fill="#fff" strokeWidth="1.4" /><circle cx="29.4" cy="28.2" r="2.4" fill="#fff" strokeWidth="1.4" />
+      <Dot x={19.2} y={28.6} r={1.3} /><Dot x={28.8} y={28.6} r={1.3} />
+      <path fill="#1d4ed8" d="M6.4 22C6.4 9.6 14.2 3.4 24 3.4S41.6 9.6 41.6 22c0 1.2-.4 1.8-1.4 1.8H7.8c-1 0-1.4-.6-1.4-1.8z" />
+      <path fill="#1e40af" stroke="none" d="M32.6 5.8c5.2 2.8 8.8 8 9 15.6 0 1.6-.4 2.4-1.4 2.4h-3c.4-7.6-1.2-13.6-4.6-18z" />
+      <path fill="#fff" strokeWidth="1.2" d="M22.6 3.6h2.8v20.2h-2.8z" />
+      <path fill="none" stroke="#bfdbfe" strokeWidth="1.6" d="M12 10c2-2.4 4.6-4 7.6-4.8" />
+      <path fill="none" stroke={K} strokeWidth="3.6" d="M10.4 30.4c5 5.6 22.2 5.6 27.2 0M12.6 32.4v-8.4m22.8 8.4v-8.4" />
+      <path fill="none" stroke="#d1d5db" strokeWidth="1.8" d="M10.4 30.4c5 5.6 22.2 5.6 27.2 0M12.6 32.4v-8.4m22.8 8.4v-8.4" />
     </Art>
   ),
 
@@ -447,8 +448,8 @@ export const AVATAR_ART = {
       <path fill="#1e3a8a" d="M10 24.2c3.6-1.6 18.4-1.6 22 0l.2 3c-4-1.4-18.4-1.4-22.4 0z" />
       <circle cx="21" cy="12.6" r="2.8" fill="#facc15" />
       <path fill="none" strokeWidth="1.8" d="M15.4 29.4q1.8-2.2 3.6 0m4 0q1.8-2.2 3.6 0" />
-      <path fill="#1e3a8a" stroke="none" d="M12.6 31.4h3.2l-.4 1.2h-3.2zm0 2h3.2l-.4 1.2h-3.2z" />
-      <path fill="#facc15" stroke="none" d="M26.4 31.4h3.2l-.4 1.2H26zm0 2h3.2l-.4 1.2H26z" />
+      <path fill="#1e3a8a" stroke="none" d="M12.2 30.2h3.6l-.5 1.3h-3.6zm.2 2.1h3.6l-.5 1.3h-3.6z" />
+      <path fill="#facc15" stroke="none" d="M26.6 30.2h3.6l-.5 1.3h-3.6zm-.2 2.1H30l-.5 1.3h-3.6z" />
       <path fill="#7f1d1d" d="M17.4 32.8h7.2c0 5.4-7.2 5.4-7.2 0z" />
       <path fill="#f87171" stroke="none" d="M19 36.6c1.2-1 2.8-1 4 0-1.2.8-2.8.8-4 0z" />
       <g transform="rotate(8 37 18)">
@@ -503,36 +504,24 @@ export const AVATAR_ART = {
     </Art>
   ),
   // ── The daily tournament ─────────────────────────────────────────────────
-  // Gavel Champ: the champion's own. The Rotation Cup in gold on the auction-house navy, the gavel brought down
-  // across its foot, the strike's burst behind it. Only the tournament's champion has it (lib/progress.js TOURNEY_ITEM)
+  // Gavel Champ: the champion's own. A gold gavel brought down on its block, the swing's arcs behind it, the strike's
+  // burst at the block (owner 12-04: an icon like the rest of the set). Only the tournament's champion has it
   gavelchamp: () => (
-    <Art>
-      <g fill="none" stroke="#f7cf55" strokeWidth="1.8">
-        <path d="M24 3.4V0M9.6 9.6 7 7m31.4 2.6L41 7M4.4 22H.6m42.8 0h4" />
+    <Art a="gavel">
+      <g fill="none" stroke="#fff" strokeWidth="2" opacity=".85"><path d="M14.4 8.6c3.6-2.8 8.2-4 12.8-3.4" /><path d="M10.4 15.4c1.2-2.4 2.8-4.4 4.8-6" opacity=".6" /></g>
+      <path fill="#5b2e10" d="M7 39.4h26l1.4 5.2H5.6z" />
+      <path fill="#7a3f17" d="M8.6 36h22.8a2.2 2.2 0 0 1 2.2 2.2v1.2H6.4v-1.2A2.2 2.2 0 0 1 8.6 36z" />
+      <path fill="#a0622d" stroke="none" d="M9 37.4h21.8v.9H9z" />
+      <g transform="rotate(38 20.6 29.8)">
+        <rect x="18.9" y="6.4" width="3.4" height="20.4" rx="1.7" fill="#7a3f17" />
+        <path fill="#9a5b2a" stroke="none" d="M20.9 7.4h.6v18.4h-.6z" />
+        <rect x="9.8" y="24.6" width="21.6" height="10.4" rx="3" fill="#f7cf55" />
+        <path fill="#d9a12a" stroke="none" d="M10.8 31.4h19.6v1.8c0 .6-.4 1-1 1H11.8c-.6 0-1-.4-1-1z" />
+        <path fill="#fff3c4" stroke="none" d="M12.6 26.2h4.2v1.6h-4.2z" />
+        <path fill="#b97f17" d="M14.2 24.6h2.6v10.4h-2.6zm10.2 0H27v10.4h-2.6z" />
       </g>
-      <g fill="none" stroke="#fff3c4" strokeWidth="1.2" opacity=".8"><path d="m15.6 4.6-1-2.6m17.8 2.6 1-2.6M5.6 15.4l-3-1.2m39.8 1.2 3-1.2" /></g>
-      <path fill="none" strokeWidth="5" d="M14.6 11.6c-6.4-.4-7 9.2.6 9.8m18.2-9.8c6.4-.4 7 9.2-.6 9.8" />
-      <path fill="none" stroke="#f7cf55" strokeWidth="2.4" d="M14.6 11.6c-6.4-.4-7 9.2.6 9.8m18.2-9.8c6.4-.4 7 9.2-.6 9.8" />
-      <path fill="#f7cf55" d="M12.6 7.4h22.8v4.2c0 8.6-4.8 14.4-11.4 14.4s-11.4-5.8-11.4-14.4z" />
-      <path fill="#d9a12a" stroke="none" d="M28.6 8.4h5.8v3.2c0 7.6-3.8 12.6-9.2 13.4 2.4-2.6 3.4-7 3.4-13.4z" />
-      <path fill="#fff3c4" stroke="none" d="M15.6 9.4h2.6v3c0 3.4.6 6.2 2 8.4-2.8-1.4-4.6-4.6-4.6-8.6z" />
-      <path fill="#62E29F" stroke="none" d="m24 11.6 1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" />
-      <rect x="11.6" y="5.6" width="24.8" height="3.6" rx="1.4" fill="#fde68a" />
-      <path fill="#d9a12a" d="M21.4 25.6h5.2l.8 4.6h-6.8z" />
-      <rect x="17" y="30" width="14" height="3.4" rx="1" fill="#f7cf55" />
-      <rect x="13.4" y="33.2" width="21.2" height="7.6" rx="1.6" fill="#0b183c" />
-      <path fill="#f7cf55" stroke="none" d="M14.4 34.2h19.2v1.4H14.4z" />
-      <g transform="translate(33.4 37.4) rotate(-38)">
-        <rect x="-1.5" y="2.6" width="3" height="13.4" rx="1.5" fill="#9a5b2a" />
-        <rect x="-8.6" y="-4.4" width="17.2" height="8.8" rx="2.2" fill="#7a3f17" />
-        <path fill="#a0622d" stroke="none" d="M-7.4-3.2h14.8v2.4H-7.4z" />
-        <path fill="#f7cf55" strokeWidth="1.4" d="M-6.6-4.4h2.6v8.8h-2.6zM4-4.4h2.6v8.8H4z" />
-      </g>
-      <g fill="#fff" stroke="none">
-        <path d="m9.2 31.6.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
-        <path d="m40 26.4.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
-      </g>
+      <g fill="none" stroke="#f7cf55" strokeWidth="2"><path d="M3.6 33.2 6.8 34.8M4.6 28.4l3 2.8M38 33.6l4.4-1.4M37.4 28.8l3.4-2.6" /></g>
+      <g fill="#fff" stroke="none"><path d="m40.6 10.6 1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z" /><path d="m33.6 5 .7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" /></g>
     </Art>
   ),
-
 }
