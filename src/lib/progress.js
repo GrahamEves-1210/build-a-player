@@ -683,9 +683,9 @@ export async function fetchWeeklyCup(week = weekOf()) {
   return { rows: [...by.values()].sort((a, b) => b.total - a.total || a.days - b.days || String(a.first).localeCompare(String(b.first))).slice(0, 50) }
 }
 let cupChecking = false
-// The daily tournament's champion avatar (cosmetics av-gavel): anyone who has ever had a tournament prize row owns it, so
-// it follows the account to every device and covers a champion whose prize was collected before the avatar existed
-export const TOURNEY_ITEM = 'av-gavel'
+// The daily tournament's champion name effect (cosmetics nfx-crown, Crowned): anyone who has ever had a tournament prize row owns it, so
+// it follows the account to every device and covers a champion whose prize was collected before the effect existed
+export const TOURNEY_ITEM = 'nfx-crown'
 let tnAvChecked = null
 async function checkTourneyAvatar() {
   if (!uid || !supabase || S.owned[TOURNEY_ITEM] || tnAvChecked === uid) return
@@ -1335,8 +1335,8 @@ export async function claimCoinPurchases() {
         // (the daily tournament's prize comes this way too: live/src/tourney.js)
         prize = !r.error && !!r.data?.length && r.data.every(x => x.source === 'tourney')
       } catch {}
-      if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's avatar comes with the prize)
-      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion · the Gavel Champ avatar' : 'Coins purchased')
+      if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's name effect comes with the prize)
+      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion · the Crowned name effect' : 'Coins purchased')
       if (!invite && !prize) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
     }
     return n

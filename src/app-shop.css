@@ -53,6 +53,22 @@
 }
 @keyframes nfx-legend-glow { 0%,100% { filter: drop-shadow(0 0 2px rgba(245,220,138,.55)); } 50% { filter: drop-shadow(0 0 3px #f5dc8a) drop-shadow(0 0 9px rgba(212,175,55,.65)); } }
 @keyframes nfx-sparkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 18% { opacity: 1; transform: scale(1.1) rotate(45deg); } 36% { opacity: 0; transform: scale(.5) rotate(90deg); } 60% { opacity: 0; transform: translate(-4.2em, 1.1em) scale(.4); } 72% { opacity: 1; transform: translate(-4.2em, 1.1em) scale(.9) rotate(45deg); } 84% { opacity: 0; transform: translate(-4.2em, 1.1em) scale(.4) rotate(90deg); } }
+/* Crowned: the daily tournament champion's own (cosmetics nfx-crown; never sold). A gold crown set on the name's first
+   letter, a gold rule under the name with a glint that runs along it */
+.nfx-crown { filter: drop-shadow(0 0 3px rgba(242,196,67,.4)); }
+.nfx-crown::before {
+  content: ''; position: absolute; left: -.24em; top: -.4em; width: .74em; height: .52em; pointer-events: none;
+  background: linear-gradient(180deg, #fff3c4, #f2c443 50%, #b8860b);
+  clip-path: polygon(0 100%, 4% 20%, 29% 56%, 50% 0, 71% 56%, 96% 20%, 100% 100%);
+  transform: rotate(-17deg); transform-origin: 50% 100%;
+  animation: nfx-crown-set 3.6s ease-in-out infinite;
+}
+.nfx-crown::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -.12em; height: .09em; min-height: 2px; border-radius: 1px; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, #fff7d6 50%, transparent 62%) 0 0 / 260% 100%, linear-gradient(90deg, #b8860b, #f2c443 30%, #f2c443 70%, #b8860b);
+  animation: nfx-sweep 2.8s ease-in-out infinite;
+}
+@keyframes nfx-crown-set { 0%, 72%, 100% { transform: rotate(-17deg) translateY(0); } 82% { transform: rotate(-9deg) translateY(-.09em); } 91% { transform: rotate(-19deg) translateY(.01em); } }
 .nfx-glow     { filter: drop-shadow(0 0 5px var(--nt-glow, rgba(255,255,255,.6))) drop-shadow(0 0 1px var(--nt-glow, #fff)); }
 .nfx-shadow   { filter: drop-shadow(2px 2px 0 rgba(0,0,0,.9)); }
 .nfx-outline  { -webkit-text-stroke: .9px rgba(255,255,255,.95); paint-order: stroke fill; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
@@ -111,6 +127,9 @@
 .ntag { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
 .ntag .nt { overflow: hidden; text-overflow: ellipsis; padding: .32em .5em; margin: -.32em -.5em; }
 .ntag .nt::before, .ntag .nt::after { padding: inherit; box-sizing: border-box; }
+.ntag .nfx-crown::before, .ntag .nfx-crown::after { padding: 0; }   /* (not copies of the name: no padding of their own) */
+.ntag .nfx-crown::before { left: .26em; top: -.03em; }
+.ntag .nfx-crown::after { left: .5em; right: .5em; bottom: .2em; }
 .ntag .nfx-legend::before { padding: 0; }
 .ntag .nfx-legend::before { right: .55em; top: .34em; }
 /* a win streak after a name (NameTag streak, StreakFlame): the flame and the count, warm, still */
@@ -213,7 +232,6 @@
 .avp-diamond { --avb-bg: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 30%, #ffffff 45%, #93c5fd 60%, #e0f2fe 100%); color: #1e3a8a; --avb-ink: #1e3a8a; --ag-ink: rgba(255,255,255,.8); --avb-ring: linear-gradient(140deg, #fff, #60a5fa); }
 .avp-blackgold { --avb-bg: linear-gradient(140deg, #000, #1f1a0d); color: #f2c94c; --avb-ink: #f2c94c; --avb-ring: linear-gradient(140deg, #fde68a, #b8860b); }
 .avp-sky     { --avb-bg: linear-gradient(160deg, #f0f9ff, #bae6fd 60%, #7dd3fc); --avb-ink: #0c4a6e; }
-.avp-night   { --avb-bg: radial-gradient(circle at 50% 34%, #23468f, #0b1838 58%, #040814); color: #f7cf55; --avb-ink: #f7cf55; --avb-ring: transparent; outline: 2px solid #e8b93e; outline-offset: -2px; }   /* the tournament champion's: the auction-house navy, a gold edge (an opaque ring would cover the navy: .avb isolates) */
 .avp-holo, .ava-holo { background-size: 300% 300% !important; }
 .ava-holo  { background: var(--avb-bg); animation: nt-holo 5s linear infinite; }
 .ava-shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 0 0 / 260% 100%; animation: nfx-sweep 3s ease-in-out infinite; pointer-events: none; }

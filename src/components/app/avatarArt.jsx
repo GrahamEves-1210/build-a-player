@@ -148,20 +148,19 @@ export const AVATAR_ART = {
       </g>
     </Art>
   ),
-  // Underdog: a flat mark, the way a company would draw its dog (owner 12-05: simple, corporate). No outline: a white
-  // head on a square grid, one ear up and one folded down over its corner, navy eyes and nose
+  // Underdog: an emblem (owner 12-05, from his reference). A black dog in profile, head up, on a white disc in a gold
+  // ring, a gold cape off his neck flowing out over the ring. Flat shapes, no outline
   trenchdog: () => (
     <Art>
-      {/* a flat mark, no outline: a white dog's head on a square grid, one ear up and one folded down over its corner, navy eyes and nose */}
-      <g stroke="none" transform="translate(24 24) scale(.94) translate(-24 -20.4)">
-        <path fill="#fff" d="M12 11h24a2 2 0 0 1 2 2v12.5a14 14 0 0 1-28 0V13a2 2 0 0 1 2-2z"/>
-        <g fill="#93c5fd" stroke="#93c5fd" strokeWidth="2.4" strokeLinejoin="round">
-          <path d="M21.2 11.2H10.2V24.4z"/>
-          <path d="M26.8 11.2h11V1z"/>
-        </g>
-        <circle cx="18.6" cy="24.4" r="2" fill="#172554"/><circle cx="29.4" cy="24.4" r="2" fill="#172554"/>
-        <path fill="#172554" d="M20.8 29h6.4c1 0 1.4.9.8 1.7-1 1.5-2.3 2.4-4 2.4s-3-.9-4-2.4c-.6-.8-.2-1.7.8-1.7z"/>
-        <path fill="none" stroke="#172554" strokeWidth="1.7" strokeLinecap="round" d="M24 33v1.8M21 35.6c1 1.2 2.3 1 3-.8.7 1.8 2 2 3 .8"/>
+      {/* an emblem: a black dog in profile, head up, a gold cape off his neck flowing out over the gold ring */}
+      <g stroke="none">
+        <rect width="48" height="48" fill="#0b0b0d"/>
+        <circle cx="24" cy="24" r="18.4" fill="#f4f4f2"/>
+        <path fill="#0c0d10" d="M19.2 22.8C18.8 18.6 19 14.4 20 10.8L21.1 5.2 22.9 8.8 24.5 6.7 25.7 10.3C26.8 10.9 27.8 11.7 28.7 12.5 30.7 12.5 32.8 11.7 34.6 10.5 35.5 9.9 36.7 10.6 36.4 11.7L35.7 13.9C34.3 15.3 32.9 16.5 31.5 17.5 30.7 18.1 30.1 18.9 29.8 19.7 29.9 20.6 30.1 21.4 30.4 22.2 31.2 24.6 31.6 27.2 31.3 30.2 30.9 34 29.8 38 28.4 41.87A18.4 18.4 0 0 1 12.2 38.12C13.4 35.2 15.2 32 16.8 28.6 17.8 26.6 18.6 24.8 19.2 22.8z"/>
+        <path fill="#f4f4f2" d="M29.3 25.6c1 2.4 1 5-.1 7.6.5-2.6.5-5.1.1-7.6z"/>
+        <circle cx="24" cy="24" r="19.7" fill="none" stroke="#f2c443" strokeWidth="2.6"/>
+        <path fill="#f2c443" d="M30.9 21.5c-4.1-.5-8-.2-11.5 1-4.8 1.6-10.4 1.8-17.8-.2v7c6.4 1.2 12.8.2 17.4-2 3.9-1.8 7.8-2.6 11.9-2.8z"/>
+        <path fill="#d9a92c" d="M30.2 21.4l1.7.3.3 3-1.8-.2z"/>
       </g>
     </Art>
   ),
@@ -497,46 +496,6 @@ export const AVATAR_ART = {
       <Dot x={30.2} y={23.2} r={1.3} c="#fff" />
       <Dot x={39.8} y={19.8} r={1.4} c="#ef4444" />
       <circle cx="38" cy="33.6" r="2.8" fill="#f1c27d" />
-    </Art>
-  ),
-  // Gavel Champ: the champion's own, and it looks the part (owner 12-05: legendary). A gold gavel wearing a crown, a
-  // ruby in its band and a gold pommel, brought down on a gold-rimmed block: the strike's flash behind it, beams out
-  // from the strike. Only the tournament's champion has it (lib/progress.js TOURNEY_ITEM)
-  gavelchamp: () => (
-    <Art>
-      {/* beams out from the strike */}
-      <path fill="#60a5fa" stroke="none" opacity=".17" d="M21.5 36L81.5 37.6L79.6 51zM21.5 36L74.9 63.4L67.3 74.7zM21.5 36L57.7 83.9L46 90.8zM21.5 36L33.3 94.8L19.8 96zM21.5 36L6.6 94.1L-6.1 89.3zM21.5 36L-17.1 81.9L-26.5 72zM21.5 36L-33.2 60.6L-37.4 47.7zM21.5 36L-38.5 34.4L-36.6 21zM21.5 36L-31.9 8.6L-24.3 -2.7zM21.5 36L-14.7 -11.9L-3 -18.8zM21.5 36L9.7 -22.8L23.2 -24zM21.5 36L36.4 -22.1L49.1 -17.3zM21.5 36L60.1 -9.9L69.5 -0zM21.5 36L76.2 11.4L80.4 24.3z"/>
-      {/* the strike's flash, behind the block and the head */}
-      <path fill="#f7cf55" stroke="none" d="M34.4 33.7L27.8 36.4L33.3 40.9L26.3 39.7L28.5 46.5L23.3 41.6L21.5 48.5L19.7 41.6L14.4 46.4L16.6 39.7L9.7 40.9L15.2 36.4L8.6 33.6L15.7 32.8L11.7 27L18.1 30.1L17.9 23L21.5 29.1L25.2 23L25 30.1L31.4 27L27.3 32.9z"/>
-      <path fill="#fff3c4" stroke="none" d="M29.8 36.7L25.5 37.3L27.9 41L23.9 39.2L23.9 43.6L21.5 39.9L19.2 43.6L19.1 39.2L15.2 41L17.5 37.3L13.2 36.7L17.1 34.9L13.8 32L18.2 32.6L16.9 28.4L20.2 31.3L21.5 27.1L22.7 31.3L26 28.4L24.8 32.6L29.1 32L25.9 34.9z"/>
-      {/* the block: gold-rimmed */}
-      <path fill="#6d3814" d="M10.2 39.6v3.6c0 2.1 5.6 3.8 12.6 3.8s12.6-1.7 12.6-3.8v-3.6z"/>
-      <ellipse cx="22.8" cy="39.6" rx="12.6" ry="3.4" fill="#f7cf55"/>
-      <ellipse cx="22.8" cy="39.6" rx="10" ry="2.3" fill="#8a4b1f" strokeWidth="1.1"/>
-      <path fill="none" stroke="#e3ad33" strokeWidth="1.2" d="M11.6 43.4c2.4 1.3 6.4 2 11.2 2s8.8-.7 11.2-2"/>
-      {/* the gavel: gold, crowned, a ruby in its band, a gold pommel */}
-      <g transform="translate(20.6 24.4) rotate(-32) scale(.93)" strokeWidth="2.15">
-        <path fill="#7a2e1a" d="M5-2.4 22.5-2v4L5 2.4z"/>
-        <path fill="none" stroke="#a8502f" strokeWidth="1" d="M9.5-.8H20"/>
-        <g fill="#f7cf55"><rect x="12.6" y="-2.9" width="2.2" height="5.8" rx=".7" strokeWidth="1.2"/><rect x="21.4" y="-3.3" width="6.4" height="6.6" rx="3.3"/></g>
-        <path fill="#fff3c4" stroke="none" d="M23-1.9h2.6v1.1H23z"/>
-        {/* the crown on the head's top end */}
-        <path fill="#f7cf55" d="M-6.2-11.8-7-18.8l3.9 3.2L0-20.2l3.1 4.6L7-18.8l-.8 7z"/>
-        <path fill="#d9a12a" stroke="none" d="M3.6-14.9 7-18.8l-.8 6H3.1z"/>
-        <path fill="#fff3c4" stroke="none" d="M-5.4-13.4-5.8-16.4l1.5 1.3z"/>
-        <g strokeWidth="1"><circle cx="-7" cy="-19" r="1.3" fill="#ef4444"/><circle cx="0" cy="-20.6" r="1.5" fill="#ef4444"/><circle cx="7" cy="-19" r="1.3" fill="#ef4444"/></g>
-        {/* head: one outline round the whole of it */}
-        <g fill="#f7cf55"><rect x="-6.5" y="-12.2" width="13" height="5.2" rx="1.7"/><rect x="-6.5" y="7" width="13" height="5.2" rx="1.7"/><rect x="-5.2" y="-8" width="10.4" height="16"/><rect x="-6.1" y="-2.8" width="12.2" height="5.6" rx="1.2"/><rect x="5" y="-3" width="3" height="6" rx="1"/></g>
-        <g stroke="none"><rect x="-6.5" y="-12.2" width="13" height="5.2" rx="1.7" fill="#fde68a"/><rect x="-6.5" y="7" width="13" height="5.2" rx="1.7" fill="#f7cf55"/><rect x="-5.2" y="-8" width="10.4" height="16" fill="#f7cf55"/><rect x="-6.1" y="-2.8" width="12.2" height="5.6" rx="1.2" fill="#e3ad33"/><rect x="5" y="-2.2" width="2.4" height="4.4" fill="#e3ad33"/>
-          <path fill="#d9a12a" d="M2.8-7h2.4v4.2H2.8zM2.8 2.8h2.4V7H2.8zM3.8 7.8h2.7v2.7c0 .9-.8 1.7-1.7 1.7h-1z"/>
-          <path fill="#c48d1f" d="M3.6-2.8h2.5v5.6H3.6z"/>
-          <path fill="#fff3c4" d="M-3.9-6.6h1.7v3.2h-1.7zM-3.9 3.4h1.7v3.2h-1.7z"/>
-          <path fill="#fffbe6" d="M-5-11h4.4v1.3H-5z"/></g>
-        <g fill="none" stroke="#a97812" strokeWidth="1"><path d="M-5.2-7h10.4M-5.2 7h10.4"/></g>
-        <circle cx="-.6" cy="0" r="2.1" fill="#ef4444" strokeWidth="1.1"/><circle cx="-1.2" cy="-.6" r=".6" fill="#fecaca" stroke="none"/>
-      </g>
-      {/* sparkle */}
-      <g fill="#fff" stroke="none"><path d="m39.6 21.6 1.3 3.1 3.1 1.3-3.1 1.3-1.3 3.1-1.3-3.1-3.1-1.3 3.1-1.3z"/><path fill="#fde68a" d="m43.2 33.4.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/><path d="m5.4 24.6.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/><path fill="#fde68a" d="m29.6 4.6.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></g>
     </Art>
   ),
 }
