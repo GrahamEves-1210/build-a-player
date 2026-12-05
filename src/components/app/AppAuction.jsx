@@ -552,11 +552,23 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
         <div className={`au-block is-${state}`}>
           {lot ? (
             <div className={`au-lot${spinning && !lot.known ? ' is-pulling' : ''}`} key={lot.n} style={{ '--deck': `${DECK_MS}ms` }}>
-              <div className="au-lot-card">
+              <div className={`au-lot-card${lot.pair && !(spinning && !lot.known) ? ' is-pair' : ''}`}>
                 <span className={`au-lot-n${lot.pair ? ' is-double' : ''}`}>CARD {st.n || 1}{lot.pair ? ' · DOUBLE' : ''}</span>
                 {spinning && !lot.known
                   ? <Deck kit={kit} lot={lot} seed={m.seed} />
-                  : <div className="au-card au-card--lot"><div className="au-card-face"><LotCard kit={kit} lot={lot} shown={shown} /></div></div>}
+                  : lot.pair
+                    // (a DOUBLE, owner 12-04: two cards of their own, one per slot; the second slides out from behind the
+                    // first, each with its slot and, once turned over, its own grade)
+                    ? <div className="au-dbl-pair" key={`d${lot.n}`}>
+                        {[[lot.trait, lot.val], [lot.pair.trait, lot.pair.val]].map(([tr, v], i) => (
+                          <div key={tr} className={`au-card au-card--lot au-dbl-card is-${i ? 'b' : 'a'}`}>
+                            <div className="au-card-face"><LotCard kit={kit} lot={{ ...lot, pair: null, val: v }} shown={shown} /></div>
+                            <span className="au-dbl-tag">{kit.attrLabel(tr)}{shown && v != null && <b style={{ '--g': gradeColor(v) }}>{valToGrade(v)}</b>}</span>
+                          </div>
+                        ))}
+                        <span className="au-dbl-ribbon" aria-hidden="true">2 FOR 1</span>
+                      </div>
+                    : <div className="au-card au-card--lot"><div className="au-card-face"><LotCard kit={kit} lot={lot} shown={shown} /></div></div>}
                 {sold && <span className={`au-stamp${st.sold ? '' : ' is-pass'}`} key={`s${st.n}`}>{st.sold ? 'SOLD' : 'NO BIDS'}</span>}
               </div>
               <div className="au-lot-info">
