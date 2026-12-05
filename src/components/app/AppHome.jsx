@@ -845,7 +845,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         </ModeArt>
       ),
       isBucket && onBlacktop && (
-        <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" tag={modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={go('blacktop', onBlacktop)}>
+        <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" dot={false} tag={modeSeen('blacktop') ? null : 'UPDATED'} line={btLine} live={btLive ? 0 : here.blacktop} onClick={go('blacktop', onBlacktop)}>
           <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
           <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
         </ModeArt>
