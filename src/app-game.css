@@ -9222,8 +9222,7 @@ html.bap-reduce-motion .au-paddle-bid { opacity: 1; }
 /* spin screen's trait chips (owner 12-04): the grade colour as a full outline round the chip, not a stripe and a wash down
    the left side */
 /* trait chips: a bar of the grade's colour across the top, the grade centred under the name in the phone grid (owner pick #3, 12-04) */
-html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border: 1px solid rgba(255,255,255,.1) !important; border-top: 4px solid var(--chip-col) !important; border-radius: 6px !important; background: #0b1120 !important; box-shadow: none !important; }
-html:is(.is-app, .app-look) .attr-chip .chip-name { color: rgba(255,255,255,.85) !important; }
+html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border: 1px solid rgba(255,255,255,.1) !important; border-top: 4px solid var(--chip-col) !important; border-radius: 6px !important; background: linear-gradient(90deg, color-mix(in srgb, var(--chip-col) 10%, transparent), transparent 55%), var(--ag-panel) !important; box-shadow: none !important; }   /* the live site's tint */
 html:is(.is-app, .app-look) .attr-chip .chip-val { background: none !important; box-shadow: none !important; color: var(--chip-col) !important; }
 html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip .chip-val { align-self: center !important; padding: 0 !important; margin: 0 !important; min-width: 0 !important; width: auto !important; justify-content: center !important; text-align: center !important; }
 /* Home's position bar (owner 12-04): the old hover look is every position's look at rest (a faint rounded block), and
@@ -9249,7 +9248,7 @@ html.line-demo.line-demo .attr-chip[data-linev="1"]::after { top: 0; left: 8px; 
 html.line-demo.line-demo .attr-chip[data-linev="2"]::after { top: 0; left: 0; right: 0; height: 2px; }
 /* 3 FLOATING: a rounded bar inside the card, clear of the edges */
 html.line-demo.line-demo .attr-chip[data-linev="3"]::after { top: 3px; left: 8px; right: 8px; height: 2px; border-radius: 2px; }
-html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] { padding-top: 6px !important; padding-bottom: 1px !important; }
+html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] { padding-top: 6px !important; padding-bottom: 4px !important; }
 html.line-demo.line-demo .game-layout.ag-drop .spin-panel .attr-chip[data-linev] .chip-val { line-height: .8 !important; }
 /* phone grid: a long trait name (ROUTE RUNNING, AWARENESS/GRIT, POCKET PRESENCE) a touch smaller so it stays on one line (owner 12-04) */
 html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-name:is(.is-mid, .is-long) { font-size: 9px !important; letter-spacing: 0 !important; white-space: nowrap !important; overflow-wrap: normal !important; }
