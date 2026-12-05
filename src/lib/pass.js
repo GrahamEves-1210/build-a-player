@@ -20,8 +20,13 @@ export const PASS_PRICE = '$8.99'
 // A sale on the pass's price in dollars (the coin price doesn't move, and Google Play's price is set in the Play
 // Console): from `start` up to (not including) `end`, days in New York time. The servers charge it by the same days:
 // keep PASS_SALE in step in server/server.js and functions/api/create-pass-checkout.js.
-// Black Friday 2026: half price from Friday Nov 27 through Cyber Monday Nov 30.
-export const PASS_SALE = { label: 'BLACK FRIDAY', off: 50, price: '$4.49', start: '2026-11-25', end: '2026-12-01' }
+// (Black Friday 2026 was half price, Nov 25 through Nov 30.)
+// Season 1's last weeks (owner 12-05): half price for the rest of the season, from Dec 5 up to the season's end (Dec 29).
+export const PASS_SALE = { label: 'REST OF SEASON', off: 50, price: '$4.49', start: '2026-12-05', end: '2026-12-29' }
+// Black Friday's other offer, monthly Pro's first month half off (server/server.js PRO_SALE): its own days, over since
+// Dec 1. Kept apart from the pass's sale so a later pass sale doesn't bring the Pro tags back without the Pro discount
+export const PRO_SALE = { start: '2026-11-25', end: '2026-12-01' }
+export const proSale = day => day >= PRO_SALE.start && day < PRO_SALE.end
 // (dev server only: ?passsale=1 shows the sale before its days, to look at it; checkout still charges by the date)
 const SALE_PREVIEW = typeof location !== 'undefined' && import.meta.env?.DEV && /[?&]passsale=1\b/.test(location.search)
 export const passSale = day => (SALE_PREVIEW || (day >= PASS_SALE.start && day < PASS_SALE.end) ? PASS_SALE : null)
