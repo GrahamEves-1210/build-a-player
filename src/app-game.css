@@ -9184,3 +9184,6 @@ html.bap-reduce-motion :is(.au-dbl-card, .au-dbl-ribbon) { animation-duration: 1
 @media (min-width: 1024px) { .au-lot-card.is-pair { --au-cw: 172px; } }
 @media (max-width: 1023px) { .au-lot-card.is-pair { --au-cw: 112px; } .au-lot:has(> .au-lot-card.is-pair) { grid-template-columns: 162px minmax(0, 1fr); } }
 @media (min-width: 1024px) { .au-lot:has(> .au-lot-card.is-pair) { grid-template-columns: 248px minmax(0, 1fr); } }
+/* spin screen's trait chips (owner 12-04): the grade colour as a full outline round the chip, not a stripe and a wash down
+   the left side */
+html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border: 1.5px solid var(--chip-col) !important; background: var(--ag-panel) !important; }
