@@ -60,8 +60,7 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 
 /* ── Slots ── */
 .f2-hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: contain; border-radius: var(--f2-r); border: 1px solid var(--f2-line); background: #0a0c0f; }
-.f2-slot { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--f2-line); border-left: 4px solid var(--tc, rgba(255,255,255,.18)); border-radius: var(--f2-r); background: var(--f2-panel); color: var(--ag-text); text-align: left; cursor: pointer; }
-.f2-slot.is-empty { border-left-color: rgba(255,255,255,.12); }
+.f2-slot { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--f2-line); border-radius: var(--f2-r); background: var(--f2-panel); color: var(--ag-text); text-align: left; cursor: pointer; }
 .f2-slot-n { font-family: var(--ag-display); font-size: 20px; color: var(--ag-muted); width: 14px; }
 .f2-slot-plus { display: grid; place-items: center; width: 48px; height: 48px; border: 1px dashed rgba(255,255,255,.25); border-radius: 50%; font-family: var(--ag-display); font-size: 26px; color: var(--ag-muted); }
 .f2-slot-txt { flex: 1; display: grid; gap: 3px; min-width: 0; }
@@ -128,7 +127,7 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 @keyframes f2-in { from { transform: scale(1.06); } }
 
 /* ── The hub ── */
-.f2-band { display: grid; gap: 12px; border-left: 4px solid var(--tc); }
+.f2-band { display: grid; gap: 12px; }
 .f2-band-top { display: flex; align-items: center; gap: 12px; }
 .f2-rec { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .f2-rec b { font-family: var(--ag-display); font-weight: 400; font-size: 58px; line-height: .9; color: #fff; font-variant-numeric: tabular-nums; }
@@ -197,8 +196,8 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 .f2-fx i.is-up { color: var(--f2-w); } .f2-fx i.is-down { color: var(--f2-l); }
 
 /* the champion */
-.f2-champ { display: grid; justify-items: center; gap: 6px; text-align: center; border-top: 4px solid var(--tc); }
-.f2-champ.is-mine { border-color: rgba(245,220,138,.6); border-top-color: var(--f2-gold); }
+.f2-champ { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.f2-champ.is-mine { border-color: rgba(245,220,138,.6); }
 .f2-champ-name { font-family: var(--ag-display); font-weight: 400; font-size: 44px; line-height: 1; }
 .f2-champ small { font-family: var(--ag-font); font-size: 16px; letter-spacing: 2px; color: var(--f2-gold); }
 
@@ -237,8 +236,8 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 .f2-mg { width: 100%; }
 .f2-mg-wait { min-height: 60vh; }
 .f2-mresult { display: grid; place-items: center; min-height: 40vh; }
-.f2-final { display: grid; justify-items: center; gap: 12px; padding: 16px; text-align: center; border: 1px solid var(--f2-line); border-top: 4px solid var(--f2-w); border-radius: var(--f2-r); background: var(--f2-panel); }
-.f2-final.is-l { border-top-color: var(--f2-l); } .f2-final.is-t { border-top-color: #cbd5e1; }
+.f2-final { display: grid; justify-items: center; gap: 12px; padding: 16px; text-align: center; border: 1px solid var(--f2-line); border-radius: var(--f2-r); background: var(--f2-panel); }
+.f2-final.is-l { border-color: var(--f2-l); } .f2-final.is-t { border-color: #cbd5e1; }
 .f2-final-top { display: grid; justify-items: center; gap: 10px; }
 .f2-final-score { display: flex; align-items: center; gap: 12px; }
 .f2-final-score span { display: flex; align-items: center; gap: 10px; }
@@ -303,7 +302,6 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 .f2-br-side b { margin-left: auto; font-family: var(--ag-display); font-weight: 400; font-size: 18px; line-height: 1; }
 .f2-br-side.is-w { background: rgba(74,222,128,.12); } .f2-br-side.is-w b { color: var(--f2-w); }
 .f2-br-side.is-l { opacity: .45; }
-.f2-br-side.is-me { box-shadow: inset 3px 0 0 var(--f2-gold); }
 .f2-br-byes { display: flex; align-items: center; gap: 8px; }
 
 /* ── History ── */
@@ -341,11 +339,10 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 .f2-stopn i { font-style: normal; font-family: var(--ag-display); font-size: 13px; }
 .f2-stopn.is-on { background: var(--tc); color: #fff; box-shadow: inset 0 -2px 0 var(--tc2); }
 .f2-stopn.is-done { color: var(--ag-text); }
-.f2-recap { display: grid; justify-items: center; gap: 6px; text-align: center; border-top: 4px solid var(--tc); }
-.f2-recap.is-champ { border-color: rgba(245,220,138,.6); border-top-color: var(--f2-gold); }
+.f2-recap { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.f2-recap.is-champ { border-color: rgba(245,220,138,.6); }
 .f2-recap-fin { display: inline-flex; align-items: center; gap: 6px; font-family: var(--ag-font); font-weight: 400; font-size: 20px; letter-spacing: 2px; color: var(--ag-text-2); }
 .f2-recap.is-champ .f2-recap-fin { color: var(--f2-gold); }
-.f2-mvp { border-left: 4px solid var(--tc); }
 .f2-mvp .ag-eyebrow { color: var(--f2-gold); }
 .f2-mvp-row { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .f2-mvp-txt { display: grid; gap: 4px; min-width: 0; }
@@ -402,10 +399,10 @@ html.bap-reduce-motion .f2-stamp, html.bap-reduce-motion .f2-wk.is-now { animati
 .f2-tick i { width: 26px; font-style: normal; font-family: var(--ag-display); font-size: 15px; color: var(--ag-muted); }
 .f2-tick b { flex: 1; font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .f2-tick small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--ag-muted); }
-.f2-clock { display: grid; justify-items: center; gap: 8px; text-align: center; border-top: 4px solid var(--tc); }
+.f2-clock { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .f2-clock .ag-eyebrow { color: var(--f2-gold); }
 .f2-clock > b { font-family: var(--ag-display); font-weight: 400; font-size: 34px; line-height: 1; }
-.f2-reveal { display: grid; justify-items: center; gap: 6px; text-align: center; border-top: 4px solid var(--tc); }
+.f2-reveal { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .f2-reveal-name { font-family: var(--ag-display); font-weight: 400; font-size: 32px; line-height: 1; color: #fff; }
 .f2-reveal > small { font-family: var(--ag-font); font-size: 15px; letter-spacing: 2px; color: var(--ag-muted); }
 .f2-reveal-was { margin-top: 6px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--ag-muted); }

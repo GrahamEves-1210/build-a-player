@@ -21,7 +21,9 @@ import { CLEAN, IS_APP } from '../../lib/platform'
 
 // a team's full name by its code (the left side: the team object carries only the code), named the way the right side is
 const FULL = { nfl: Object.fromEntries(NFL_T.map(t => [t.short, t.name])), bucket: Object.fromEntries(NBA_T.map(t => [t.short, t.name])) }   // (by sport: WAS is the Commanders in football, the Wizards in basketball)
-const nick = opp => (opp || '').split(' ').slice(-1)[0]
+// (a club of another era keeps its full name in the app, where a bare nickname is read as today's club: lib/era.js isEraClub)
+const isEraClubName = name => !!globalThis.__eraClubs && [...(globalThis.__eraClubs.nfl ?? []), ...(globalThis.__eraClubs.nba ?? [])].some(([place, club]) => `${place} ${club}` === name)
+const nick = opp => (globalThis.__appSafe && isEraClubName(opp) ? opp : (opp || '').split(' ').slice(-1)[0])
 // the score row's place, the way the clean build shows it, with the three long ones in their everyday short form
 // (badge over name on a phone: twelve letters don't fit a third of the card; polish 12-02)
 const LONG = { INDIANAPOLIS: 'Indy', PHILADELPHIA: 'Philly', JACKSONVILLE: 'Jax' }
@@ -215,7 +217,8 @@ export function SeasonStory({ story, pos, sport, name }) {
 // holds its state at the last stop; the games since are looked at again for their milestones, silently), the place is
 // saved at each game and the director's state at each stop, and a moment's outcome as it's chosen (a reload can't
 // roll it again)
-export function useDirectedReveal({ director, pace, onFinal, live = null }) {
+// (hold: a game count the reveal waits at, for as long as it's given: a Career's college moment, components/cfb)
+export function useDirectedReveal({ director, pace, onFinal, live = null, hold = null }) {
   const [k, setK] = useState(() => {
     if (!live || !director) return 0
     const k0 = Math.min(Math.max(0, live.k | 0), director.total)
@@ -233,7 +236,7 @@ export function useDirectedReveal({ director, pace, onFinal, live = null }) {
   const keep = (at, m) => { if (live) saveStop(live, { snap: director.snapshot(), snapK: at, stopIdx: stopIdx.current, moment: m }) }
 
   useEffect(() => {
-    if (!director || moment || done) return
+    if (!director || moment || done || hold === k) return
     const stop = director.stops[stopIdx.current]
     const stopAt = stop ? stop.at : total
     if (k >= stopAt) {
@@ -265,7 +268,7 @@ export function useDirectedReveal({ director, pace, onFinal, live = null }) {
       setK(next)
     }, k === 0 ? 700 : pace)
     return () => clearTimeout(timer.current)
-  }, [k, moment, done, director, pace, tick]) // eslint-disable-line
+  }, [k, moment, done, director, pace, tick, hold]) // eslint-disable-line
 
   const choose = option => {
     const out = director.choose(moment, option)

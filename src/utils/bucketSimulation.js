@@ -148,8 +148,9 @@ export const OVR_WEIGHTS = {
   },
 }
 
-export function calcBucketOVR(build, types, position = 'guard', exact = false) {
-  const W = OVR_WEIGHTS[position] ?? OVR_WEIGHTS.guard
+// (weights: another era's own, lib/era.js hoopWeights: a jump shot was worth less before the three-point line. Today: none)
+export function calcBucketOVR(build, types, position = 'guard', exact = false, weights = null) {
+  const W = weights?.[position] ?? OVR_WEIGHTS[position] ?? OVR_WEIGHTS.guard
   let sum = 0, wt = 0
   for (const t of types) {
     if (!build[t]) continue
@@ -415,7 +416,10 @@ export const perOf = box => uPER(box) * (15 / LG_UPER)
 
 export function runBucketSimulation(build, types, team, position = 'guard', rngSeed = null, gameMode = 'classic', script = null) {
   const rand = rngSeed != null ? seededRandom(rngSeed) : Math.random
-  const ovr = calcBucketOVR(build, types, position)
+  // (team.eraEnv / team.eraGames: a Career in another era, lib/era.js eraSimLay. jump: what a jump shot is worth against
+  // today, 1; tpaK: how many threes the league took against today's; ovrW: that era's OVR weights. Nothing else sets them)
+  const EE = team?.career ? team.eraEnv ?? null : null
+  const ovr = calcBucketOVR(build, types, position, false, EE?.ovrW ?? null)
   const isAllTime = gameMode === 'all-time'
   const simRatings  = isAllTime ? ALLTIME_TEAM_RATINGS : TEAM_RATINGS
   const simConfElite = isAllTime ? ALLTIME_CONF_ELITE : CONF_ELITE
@@ -438,7 +442,7 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   const ovrBoost  = rawDelta >= 0
     ? Math.min(isAllTime ? 0.09 : starMode ? 0.30 : 0.20, rawDelta * (starMode ? 0.32 : 0.20) * boostMult)
     : Math.max(isAllTime ? -0.05 : -0.10, rawDelta * 0.10 * boostMult)
-  const winProb   = Math.min(isAllTime ? 0.91 : 0.87, Math.max(0.12, teamWP + ovrBoost))
+  const winProb   = Math.min(EE?.maxWP ?? (isAllTime ? 0.91 : 0.87), Math.max(0.12, teamWP + ovrBoost))
 
   // Season stat averages (computed from actual build attributes)
   const isBig = position === 'big'
@@ -454,7 +458,13 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   const clt = a.clutch ?? 5
 
   // --- composite raw scores ---
-  const scoringRaw = isBig
+  // (another era: the jumper's share of his scoring cut to EE.jump of it, the rest of that share to finishing and size)
+  const jK = EE ? EE.jump : 1, jB = 0.25 * (1 - jK), jG = 0.32 * (1 - jK)
+  const scoringRaw = EE
+    ? (isBig
+      ? fin * (0.50 + jB * 0.7) + js * 0.25 * jK + pm * 0.15 + clt * 0.10 + sz * jB * 0.3
+      : js * 0.32 * jK + fin * (0.24 + jG * 0.6) + spd * (0.18 + jG * 0.15) + sz * (0.12 + jG * 0.25) + hnd * 0.08 + clt * 0.06)
+    : isBig
     ? fin * 0.50 + js  * 0.25 + pm  * 0.15 + clt * 0.10
     : js  * 0.32 + fin * 0.24 + spd * 0.18 + sz  * 0.12 + hnd * 0.08 + clt * 0.06
   const rebRaw = isBig
@@ -528,7 +538,7 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   // PER needs what the sim doesn't track, so those come from the build: how many of his shots are
   // threes (the jumper), how often he gets to the line (finishing), and the rest typical for a
   // starter or a sub at the position. Shots are solved so they add up to his points at his percentages.
-  const threeShare = js === 0 ? 0 : Math.min(0.62, isBig ? 0.03 + js * 0.03 : 0.18 + js * 0.03)
+  const threeShare = (js === 0 ? 0 : Math.min(0.62, isBig ? 0.03 + js * 0.03 : 0.18 + js * 0.03)) * (EE ? EE.tpaK : 1)
   const ftRate = (isBig ? 0.2 : 0.14) + fin * 0.015
   const makes = 2 * (fgPct / 100) + threeShare * (threePct / 100) + ftRate * (ftPct / 100)
   const fga = makes > 0 ? ppg / makes : 0
@@ -544,7 +554,8 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   let bestGame = null
   const allOpps = [...CONF_TEAMS.east, ...CONF_TEAMS.west].filter(s => s !== team.short)
 
-  for (let i = 0; i < 82; i++) {
+  const seasonGames = team?.career && team.eraGames ? team.eraGames : 82   // (an era's season was as long as it was)
+  for (let i = 0; i < seasonGames; i++) {
     const sg = script?.games[i]
     const w = sg ? sg.won : rand() < winProb
     if (w) { wins++ } else { losses++ }
@@ -629,7 +640,9 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   return {
     ovr, wins, losses, position,
     ppg, rpg, apg, spg, bpg, tov,
-    fgPct, threePct, ftPct, per,
+    fgPct, threePct: EE && !EE.three ? 0 : threePct, ftPct, per,
+    // (threes a game he makes and takes: the shots are solved from his points above)
+    ...(EE ? { tpm: +(fga * threeShare * (threePct / 100)).toFixed(1), tpa: +(fga * threeShare).toFixed(1) } : null),
     games, gameLog, bestGame,
     conference: conf, seed, madePlayoffs,
     standings, playoffRounds, champion, team,

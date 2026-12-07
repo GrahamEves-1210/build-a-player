@@ -17,8 +17,8 @@
 /* the baseball look on the shared pieces: flat, the red marks what is the player's */
 .ag-screen--baseball .sq-tile.is-on .sq-tile-add { border-color: var(--ag-a2); background: color-mix(in srgb, var(--ag-a2) 14%, var(--ag-panel)); }
 .ag-screen--baseball .sq-tile.is-on .sq-tile-n { background: var(--ag-a2); color: #fbf7ee; }
-.ag-screen--baseball .sq-hero { border: 1px solid var(--ag-line); border-left: 6px solid var(--tc); background: var(--ag-panel); border-radius: 6px; }
-.ag-screen--baseball .sq-hero.is-champ { border-color: rgba(242,214,117,.6); border-left-color: var(--tc); box-shadow: none; }
+.ag-screen--baseball .sq-hero { border: 1px solid var(--ag-line); background: var(--ag-panel); border-radius: 6px; }
+.ag-screen--baseball .sq-hero.is-champ { border-color: rgba(242,214,117,.6); box-shadow: none; }
 .ag-screen--baseball .sq-hero-logo { filter: none; }
 .ag-screen--baseball .sq-face.is-mine { box-shadow: 0 0 0 2px var(--ag-a1); }
 .ag-screen--baseball .sq-line.is-award { background: rgba(242,214,117,.06); }
@@ -49,7 +49,7 @@
 .sqb-row-who b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: .7px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sqb-row-who small { font-family: var(--ag-body); font-size: 11px; font-weight: 600; color: var(--ag-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sqb-row-o { font-family: var(--ag-display); font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
-.sqb-row.is-mine { border-left: 3px solid var(--ag-a2); background: color-mix(in srgb, var(--ag-a2) 10%, transparent); }
+.sqb-row.is-mine { background: color-mix(in srgb, var(--ag-a2) 10%, transparent); }
 .sqb-row.is-mine .sqb-row-who b { color: var(--ag-a1); }
 .sqb-row.is-open .sqb-row-who b, .sqb-row.is-open .tk-hs { opacity: .55; }
 .sqb-row.is-picked { border-color: #f3eee3; }
@@ -80,7 +80,7 @@
 .sqb-st-head { min-height: 22px; font-size: 11px; letter-spacing: 1.2px; color: var(--ag-muted); }
 .sqb-st-team { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sqb-st-team b { font-weight: 400; color: var(--ag-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sqb-st-row.is-mine { background: color-mix(in srgb, var(--ag-a2) 14%, transparent); box-shadow: inset 3px 0 0 var(--ag-a2); }
+.sqb-st-row.is-mine { background: color-mix(in srgb, var(--ag-a2) 14%, transparent); }
 .sqb-st-row.is-mine .sqb-st-team b { color: var(--ag-a1); }
 .sqb-st-row.is-cut { border-bottom: 1px dashed var(--ag-line-hi); border-radius: 5px 5px 0 0; }
 .sqb-st-sub { margin-top: 10px; }

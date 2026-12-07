@@ -6,7 +6,7 @@
 // screen, the offseason recap).
 
 import { IS_APP, shareNative } from './platform'
-import { sportOf, careerTotals, legacyOf, legacyTiers, HEADLINE_STATS, STAT_LABEL, AWARD_NAME, awardWord, POS_NAME, POS_LABEL, comebackYear } from './career'
+import { sportOf, careerTotals, legacyOf, legacyTiers, HEADLINE_STATS, STAT_LABEL, AWARD_NAME, awardWord, POS_NAME, POS_LABEL, comebackYear, seasonRecord } from './career'
 // each sport's look on a card: football teal, basketball orange, soccer black and white
 // (a sport that loads on its own brings its own: baseball's ball leather and red stitching, S.card)
 const accentOf = S => S.card?.accent ?? (S.isSoccer ? '#f4f4f5' : S.isBucket ? '#fdba74' : '#86ECBA')
@@ -303,7 +303,8 @@ export async function seasonShareCanvas(c, s, { username } = {}) {
   ctx.strokeStyle = s.champion ? 'rgba(242,214,117,.75)' : 'rgba(255,255,255,.16)'; ctx.lineWidth = 3; ctx.stroke()
   const tn = (s.teamName ?? S.teamOf(s.team).name).toUpperCase()
   text(ctx, tn, W / 2, PY + 70, { font: `${fit(ctx, tn, BEBAS, 38, W - PAD * 2 - 80, 5)}px ${BEBAS}`, color: 'rgba(255,255,255,.62)', align: 'center', spacing: 5 })
-  const rec = S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${s.wins}–${s.losses}`
+  // (traded at the deadline: under the club's name, the club's record, lib/career.js seasonRecord)
+  const rec = S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`
   text(ctx, rec, W / 2, PY + 272, { font: `${fit(ctx, rec, ANTON, 200, W - PAD * 2 - 80)}px ${ANTON}`, color: '#fff', align: 'center' })
   const lost = (s.rounds ?? []).find(r => !r.won)
   const end = S.isSoccer ? (s.trophies?.length ? s.trophies.join(' · ').toUpperCase() : `${s.promoted ? 'PROMOTED · ' : ''}${ordinal(s.pos ?? 0)} IN ${(/^(Premier League|Bundesliga|Championship|Segunda División|2\. Bundesliga)$/.test(s.league ?? '') ? `the ${s.league}` : s.league ?? 'the league').toUpperCase()}`) : s.champion ? `${S.final.toUpperCase()} CHAMPIONS` : lost ? lostIn(lost.round) : s.playoffs ? 'PLAYOFFS' : 'NO PLAYOFFS'

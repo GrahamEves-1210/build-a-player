@@ -4,7 +4,7 @@
    flat, the trophy's football spinning and one line under a bar in the team's colour.
    --fr-team: the saved franchise's team colour (white before there is one). */
 .ag-mc.ag-mc--fr { --fr-team: #f2f4f5; background: #0a0c0f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 8px 18px rgba(0,0,0,.35); }
-.ag-mc--fr::before { content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: 3px; background: var(--fr-team); }
+.ag-mc--fr::before { content: none; }
 .ag-mc--fr .ag-mc-head { top: 14px; }
 .ag-mc--fr .ag-mc-head b { text-shadow: none; color: #f2f4f5; }
 .ag-mc--fr .ag-mc-head b .ag-mc-tag { margin-top: 0; }
@@ -19,7 +19,7 @@
 }
 
 /* the classic Home (Settings → Classic Home): Squad Builder's row, in the mode's own colours */
-.ag-home.ag-home--classic.ag-home--classic .ag-squad.ag-squad--fr { --fr-team: #f2f4f5; border: 0; border-radius: 4px; background: #0a0c0f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 3px 0 var(--fr-team); }
+.ag-home.ag-home--classic.ag-home--classic .ag-squad.ag-squad--fr { --fr-team: #f2f4f5; border: 0; border-radius: 4px; background: #0a0c0f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 .ag-home.ag-home--classic.ag-home--classic .ag-squad.ag-squad--fr::after { content: none; }
 .ag-home.ag-home--classic.ag-home--classic .ag-squad.ag-squad--fr .ag-eyebrow { color: #8b949e; }
 .ag-home.ag-home--classic.ag-home--classic .ag-squad.ag-squad--fr .ag-card-title { color: #f2f4f5; }

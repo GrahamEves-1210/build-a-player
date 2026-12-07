@@ -63,7 +63,7 @@ function view(r, teams) {
   return { c, team, T, school, conf: c.conf ?? null, reg, post, confGames, ncaaGames, nitGames, ranks, finalRank, champs, headline, record: c.record?.final ?? `${r.wins}-${r.losses}`, logo: cbbLogoDark, logoLight: cbbLogo }
 }
 
-const gameLine = g => (g.min == null ? '' : `${g.pts} pts, ${g.reb} reb, ${g.ast} ast${g.stl >= 3 ? `, ${g.stl} stl` : ''}${g.blk >= 3 ? `, ${g.blk} blk` : ''}`)
+export const gameLine = g => (g.min == null ? '' : `${g.pts} pts, ${g.reb} reb, ${g.ast} ast${g.stl >= 3 ? `, ${g.stl} stl` : ''}${g.blk >= 3 ? `, ${g.blk} blk` : ''}`)
 const roundName = g => (isNcaa(g) ? (g.round === 'National Championship' ? 'National Championship' : `NCAA ${g.round}`) : isNit(g) ? g.round : `${g.event} · ${g.round}`)
 const postTag = g => (isNcaa(g) ? ({ 'First Four': 'FIRST 4', 'First Round': '1ST RD', 'Second Round': '2ND RD', 'Sweet 16': 'SWEET 16', 'Elite Eight': 'ELITE 8', 'Final Four': 'FINAL 4', 'National Championship': 'TITLE' })[g.round] : isNit(g) ? 'NIT' : 'CONF T')
 const otTag = g => (g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : '')
@@ -190,17 +190,22 @@ function PrePage({ r, pos, build, types, attrMap, archetype, team, onNext }) {
 }
 
 // ── REGULAR SEASON ──────────────────────────────────────────────────────────
-function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
+// (moments, a Career's college season: { hold, done, onHold }. hold: the number of the game his next moment is in; the
+// season waits there and says so, and the Career's own moment screen plays it: components/cfb/CollegeMoment.jsx)
+function RegPage({ r, v, userName, live, onNext, onGames, plate, moments = null }) {
   const total = v.reg.length
   const run = live && !reduced()
-  const [k, setK] = useState(run ? 0 : total)
+  const held = moments?.hold != null && moments.hold < total ? moments.hold : null
+  const [k0, setK] = useState(run ? 0 : total)
+  const k = held != null ? Math.min(k0, held) : k0
+  useEffect(() => { if (held != null && k === held) moments.onHold?.(held) }, [held, k]) // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(false)   // (no Simulating season beat, owner 11-30)
   useEffect(() => { if (!run) return undefined; const t = setTimeout(() => setLoading(false), 600); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!run || loading || k >= total) return undefined
-    const t = setTimeout(() => { setK(x => x + 1); sfx('tick') }, 230)
+    if (!run || loading || k >= total || k === held) return undefined
+    const t = setTimeout(() => { setK(k + 1); sfx('tick') }, 230)
     return () => clearTimeout(t)
-  }, [run, loading, k, total])
+  }, [run, loading, k, total, held])
   useEffect(() => { onGames?.(k) }, [k]) // eslint-disable-line react-hooks/exhaustive-deps
   const done = k >= total
   const shown = v.reg.slice(0, k)
@@ -235,11 +240,22 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate }) {
 }
 
 // ── CONFERENCE TOURNAMENT ───────────────────────────────────────────────────
-function ConfPage({ v, live, onNext }) {
+function ConfPage({ v, live, onNext, moments = null }) {
   const t = v.c.confTourney
   const games = v.confGames
-  const run = useRun(games, live)
+  const n0 = v.reg.length
+  // (a game's number in his season. A Career's moment, moments: { hold, done, onHold }: the run waits at the game it's
+  // in and says so, the Career's own moment screen plays it (components/cfb/CollegeMoment.jsx), and a game a moment
+  // decided isn't played live again. A run opened from a save, or with motion reduced, picks up at that game)
+  const [from] = useState(() => { const k = moments?.hold != null ? moments.hold - n0 : -1; return k >= 0 && k < games.length && (!live || reduced()) ? k : null })
+  const run = useRun(games, live, from)
   const sp = useSpeed()
+  const nG = n0 + run.gameIdx, held = run.status === 'playing' && moments?.hold === nG, decided = run.status === 'playing' && !held && !!moments?.done?.[nG]
+  useEffect(() => {
+    if (!run.started || !moments) return
+    if (held) moments.onHold?.(nG)
+    else if (decided) run.done()
+  }, [run.started, held, decided, nG]) // eslint-disable-line react-hooks/exhaustive-deps
   const me = v.team.short
   const title = t?.title ?? `${v.conf?.short ?? 'Conference'} Tournament`
   const place = (v.c.myStanding?.teams?.findIndex(x => x.short === me) ?? -1) + 1
@@ -248,7 +264,7 @@ function ConfPage({ v, live, onNext }) {
   if (!games.length) inner = <EndCard tone="miss" eyebrow={title} title={`${v.school(t?.champion)} wins the ${v.conf?.short}`} line={`${v.school(me)} finished ${ordinal(place || 1)} and did not make the bracket`} />
   else if (run.status === 'won') inner = <EndCard tone="champ" eyebrow={title} title={`${v.conf?.short} Tournament champions`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent} · an automatic bid`} />
   else if (run.status === 'out') inner = <EndCard tone="out" eyebrow={title} title={`Out in the ${cur.round === 'Championship' ? 'title game' : String(cur.round).toLowerCase()}`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`} />
-  else inner = !run.started ? <Working label="Championship week" ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
+  else inner = !run.started || held || decided ? <Working label="Championship week" ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   return (
     <SimGrid rail={<>
       {run.ended && <ActionBar><PrimaryButton onClick={onNext}>Selection Sunday</PrimaryButton></ActionBar>}
@@ -311,12 +327,23 @@ function SelPage({ v, onNext }) {
 // ── THE NCAA TOURNAMENT (or the NIT) ────────────────────────────────────────
 const STRIP = [['First Round', '1st rd'], ['Second Round', '2nd rd'], ['Sweet 16', 'Sweet 16'], ['Elite Eight', 'Elite 8'], ['Final Four', 'Final 4'], ['National Championship', 'Title']]
 const STRIP_STAGES = STRIP.map(([round, label]) => ({ id: round, label, test: r => r === round }))
-function PostPage({ v, live, onNext }) {
+function PostPage({ v, live, onNext, moments = null }) {
   const p = v.c.ncaa ?? {}
   const inField = !!p.seed
   const games = inField ? v.ncaaGames : v.nitGames
-  const run = useRun(games, live)
+  const n0 = v.reg.length + v.confGames.length
+  // (a game's number in his season. A Career's moment, moments: { hold, done, onHold }: the run waits at the game it's
+  // in and says so, the Career's own moment screen plays it (components/cfb/CollegeMoment.jsx), and a game a moment
+  // decided isn't played live again. A run opened from a save, or with motion reduced, picks up at that game)
+  const [from] = useState(() => { const k = moments?.hold != null ? moments.hold - n0 : -1; return k >= 0 && k < games.length && (!live || reduced()) ? k : null })
+  const run = useRun(games, live, from)
   const sp = useSpeed()
+  const nG = n0 + run.gameIdx, held = run.status === 'playing' && moments?.hold === nG, decided = run.status === 'playing' && !held && !!moments?.done?.[nG]
+  useEffect(() => {
+    if (!run.started || !moments) return
+    if (held) moments.onHold?.(nG)
+    else if (decided) run.done()
+  }, [run.started, held, decided, nG]) // eslint-disable-line react-hooks/exhaustive-deps
   const fin = p.games?.find(g => g.round === 'National Championship')
   const title = fin && (
     <MatchCard v={v} gold title="National Championship" site="Ford Field, Detroit · Apr 5" a={fin.hi} b={fin.lo} aSeed={fin.hiSeed} bSeed={fin.loSeed} aSc={fin.hiSc} bSc={fin.loSc} winner={fin.winner}
@@ -338,7 +365,7 @@ function PostPage({ v, live, onNext }) {
   // the title won: the net is his to cut down (CutTheNet: the 32-0 game's moment); the button on is there all along
   if (run.status === 'won') inner = <EndCard tone="champ" eyebrow={inField ? 'National Championship' : 'NIT'} title={inField ? 'National champions' : 'NIT champions'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`}>{inField && <CutTheNet team={v.team} color={onDark(v.team)} who={v.userName} live={live} />}</EndCard>
   else if (run.status === 'out') inner = <EndCard tone="out" eyebrow="Season over" title={inField ? (cur.round === 'National Championship' ? 'Lost the title game' : `Out in the ${cur.round}`) : 'Out of the NIT'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.oppSeed ? `No. ${cur.oppSeed} ` : ''}${cur.opponent}`} />
-  else inner = !run.started ? <Working label={inField ? 'The Tournament tips off' : 'The NIT'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
+  else inner = !run.started || held || decided ? <Working label={inField ? 'The Tournament tips off' : 'The NIT'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   const ri = NCAA_ROUNDS.indexOf(cur?.round)
   return (
     <SimGrid rail={<>
@@ -554,7 +581,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
 const PAGES = ['pre', 'reg', 'conf', 'sel', 'post', 'awards', 'draft', 'final']
 const STAGE_WORD = { pre: 'Start', reg: 'Season', conf: 'Conf tourney', sel: 'Selection', post: 'Tournament', awards: 'Wooden', draft: 'Draft', final: 'Report' }
 export default function CBBSimPage({ result: r, pos, userName, teams, archetype, build = null, types = null, attrMap = null, nav = null, photoOf = null,
-  stage: stageIn = 'pre', onStage, onAgain, onDraft = null, onReturn = null, onTransfer = null, nextNote = null, onHome, endActions = null, roleNote = null, seasonNote = null, userYear = null, season = null, rewards = true }) {
+  stage: stageIn = 'pre', onStage, onAgain, onDraft = null, onReturn = null, onTransfer = null, nextNote = null, onHome, endActions = null, roleNote = null, seasonNote = null, userYear = null, season = null, rewards = true, moments = null }) {
   const v = useMemo(() => ({ ...view(r, teams), userName }), [r, teams, userName])
   const pages = useMemo(() => (build ? PAGES : PAGES.slice(1)), [build])
   const start = () => { const id = typeof stageIn === 'string' && pages.includes(stageIn) ? stageIn : pages[0]; return id }
@@ -587,10 +614,10 @@ export default function CBBSimPage({ result: r, pos, userName, teams, archetype,
 
   let el
   if (page === 'pre') el = <PrePage r={r} pos={pos} build={build} types={types} attrMap={attrMap} archetype={archetype} team={team} onNext={() => go('reg')} />
-  else if (page === 'reg') el = <RegPage key="reg" r={r} v={v} userName={userName} live={fresh === 'reg'} onNext={() => go('conf')} onGames={setGamesShown} plate={plate} />
-  else if (page === 'conf') el = <ConfPage key="conf" v={v} live={fresh === 'conf'} onNext={() => go('sel')} />
+  else if (page === 'reg') el = <RegPage key="reg" r={r} v={v} userName={userName} live={fresh === 'reg'} onNext={() => go('conf')} onGames={setGamesShown} plate={plate} moments={moments} />
+  else if (page === 'conf') el = <ConfPage key="conf" v={v} live={fresh === 'conf'} onNext={() => go('sel')} moments={moments} />
   else if (page === 'sel') el = <SelPage v={v} onNext={() => go('post')} />
-  else if (page === 'post') el = <PostPage key="post" v={v} live={fresh === 'post'} onNext={() => go('awards')} />
+  else if (page === 'post') el = <PostPage key="post" v={v} live={fresh === 'post'} onNext={() => go('awards')} moments={moments} />
   else if (page === 'awards') el = <AwardsPage key="awards" v={v} userName={userName} userYear={userYear} photoOf={photoOf} live={fresh === 'awards'} onNext={() => go('draft')} />
   else if (page === 'draft') el = <DraftPage r={r} v={v} pos={pos} userName={userName} userYear={userYear} attrMap={attrMap} onNext={() => go('final')} />
   else el = <FinalPage r={r} v={v} pos={pos} build={build} types={types} attrMap={attrMap} archetype={archetype ?? r.archetype} userName={userName} rewards={rewards} endActions={endActions} seasonNote={seasonNote} onDraft={onDraft} onAgain={onAgain} onReturn={onReturn} onTransfer={onTransfer} nextNote={nextNote} />

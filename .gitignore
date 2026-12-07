@@ -10,3 +10,7 @@ dist
 
 # Mac junk
 .DS_Store
+
+# Career eras: generated QA output and pipeline scratch
+scripts/eras/qa/out/
+scripts/eras/nba/work/

@@ -30,7 +30,8 @@ export const RACE_RECORDS = { rushYds: 2105, recYds: 1964, sacks: 22.5, passTDs:
 
 // ── A season's line, the way the broadcast reads it ──
 export function raceLine(g, t) {
-  const v = k => t?.[k] ?? 0
+  // (whole numbers: an old era's line is converted from the engine's and comes out fractional, "25.0 TD"; sacks keep their halves below)
+  const v = k => (k === 'sck' ? t?.[k] ?? 0 : Math.round(t?.[k] ?? 0))
   switch (g) {
     case 'qb': return `${n0(v('py'))} YDS · ${v('ptd') + v('rtd')} TD · ${v('int')} INT`
     case 'rb': return `${n0(v('ry'))} RUSH YDS · ${v('rtd') + v('rctd')} TD`

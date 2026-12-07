@@ -12,6 +12,7 @@ import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards.js'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs.js'
 import { calcBucketOVR } from '../utils/bucketSimulation.js'
 import { BIRTH_NBA } from '../data/player-ages.js'
+import { eraTableFor, eraHoopPool, eraOfCareer } from './era.js'   // (a Career in another era or on an imported roster: that league's men, lib/era.js)
 import { DUNKS, JUDGE_RANGE } from './mg/dunkcontest.js'
 import { aswOpen, ASW_LEGACY } from './allStarBreak.js'
 export * from './allStarBreak.js'
@@ -36,16 +37,19 @@ export const ROUND_NAME = { r1: 'FIRST ROUND', final: 'FINAL' }
 
 // ── The league's men: one list (a man in both pools once), his age that season, retired men out ──
 let POOL = null
-const pool = () => {
+const pool = (c = null) => {
+  const T = c?.era ? eraTableFor(c) : null
+  if (T) return eraHoopPool(T)
   if (POOL) return POOL
   const seen = new Map()
   for (const p of [...NBA_GUARD_PLAYERS, ...NBA_BIG_PLAYERS]) if (p.attrs && !seen.has(p.name)) seen.set(p.name, p)
   return (POOL = [...seen.values()])
 }
-const ageIn = (name, season) => (BIRTH_NBA[name] ? season - BIRTH_NBA[name] : 27)
+const ageIn = (name, season, p = null) => (p?.era ? p.age : BIRTH_NBA[name] ? season - BIRTH_NBA[name] : 27)
 // his overall, as the league's ratings have it (career.js realOvr: the data's own, or worked out from his grades)
 const OVR = new Map()
 const ovrOf = p => {
+  if (p.era) return p.ovr
   if (!OVR.has(p.name)) {
     const big = NBA_BIG_PLAYERS.includes(p) && !NBA_GUARD_PLAYERS.some(g => g.name === p.name), types = big ? BIG_TYPES : GUARD_TYPES
     let o = p.ovr
@@ -79,7 +83,7 @@ export function threeField(c) {
   const M = mates(c), gone = new Set(c.gone ?? [])
   let cands = []
   for (const [js, age] of [[9, 37], [8, 37], [7, 40], [0, 99]]) {
-    cands = pool().filter(p => p.attrs.jumpShot >= js && !gone.has(p.name) && p.name !== c.name && ageIn(p.name, c.season) <= age)
+    cands = pool(c).filter(p => p.attrs.jumpShot >= js && !gone.has(p.name) && p.name !== c.name && ageIn(p.name, c.season, p) <= age)
     if (cands.length >= 12) break
   }
   // (late in a long career the league's shooters have aged out and the rules widen: still only the best shooters left,
@@ -115,11 +119,11 @@ export function dunkField(c) {
   // the dunk contest with no one to face)
   let cands = []
   for (const [hops, age] of [[2, 33], [2, 35], [1, 35], [1, 38], [0, 99]]) {
-    cands = pool().filter(p => {
+    cands = pool(c).filter(p => {
       const { bounce: b, finishing: f } = p.attrs
       if (hops === 2 && (!(b >= 8 || (b >= 7 && f >= 8)) || b + f < 13)) return false
       if (hops === 1 && (b < 6 || b + f < 11)) return false
-      if (gone.has(p.name) || p.name === c.name || ageIn(p.name, season) > age) return false
+      if (gone.has(p.name) || p.name === c.name || ageIn(p.name, season, p) > age) return false
       // (his own team's man only while he's still on its roster)
       if (mine && teamOf(c, p) === mine && !M.has(p.name)) return false
       return true
@@ -127,7 +131,7 @@ export function dunkField(c) {
     if (cands.length >= DUNK_FIELD - 1) break   // (only widened when short: a field that filled before stays the same)
   }
   // (the weights as they always were; only a field of men the weights all zero out falls back to an even draw)
-  const wt = p => dunkWeight(p, ageIn(p.name, season))
+  const wt = p => dunkWeight(p, ageIn(p.name, season, p))
   const even = cands.filter(p => wt(p) > 0).length < DUNK_FIELD - 1
   const picks = draw(cands, DUNK_FIELD - 1, even ? p => Math.max(0.01, wt(p)) : wt, r, oneMate(c, M))
   const rows = picks.map(p => ({ name: p.name, team: teamOf(c, p), v: (p.attrs.bounce + p.attrs.finishing) / 2, bounce: p.attrs.bounce, fin: p.attrs.finishing, me: false }))
@@ -144,6 +148,7 @@ export const dunkV = c => ((c.build?.finishing?.val ?? 5) + (c.build?.bounce?.va
 // balls) and two deep shots worth three, 27 balls, 40 points, 70 seconds. A make is 51% at an A (Jump Shot 9), three
 // and a half points more each grade, give or take the night (form); the deep shots are harder. Most rounds come in at 16-26,
 // a hot one at 28-31. The order: rack 1, rack 2, the first deep shot, rack 3, the second, racks 4 and 5.
+// (That's today's contest. A Career in another era shoots the one of its year: threeFormat below.)
 export const ORDER = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], ['d', 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], ['d', 1], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]]
 export const makeRate = v => 0.51 + (v - 9) * 0.035
 export function simThree(v, r, { rack = Math.floor(r() * 5), balls = ORDER, clock = 70 } = {}) {
@@ -165,7 +170,36 @@ export function simThree(v, r, { rack = Math.floor(r() * 5), balls = ORDER, cloc
 }
 // the 30-second shoot-off: one rack from the corner, a rack of money balls, a deep shot (19 points at most)
 const SHOOTOFF = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], ['d', 0], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]]
-const simShootoff = (v, r) => simThree(v, r, { rack: 4, balls: SHOOTOFF, clock: 30 })
+
+// ── The contest as it was shot that year (the All-Star Saturday's year: a season's end year, 1996 for 1995-96) ──
+// 1986-2013: five racks of five, the last ball on each a two-point money ball; 25 balls, 30 points, 60 seconds; a tie
+//   went to another full round.
+// 2014-2019: the same, plus one rack of all money balls, the shooter's pick; 34 points, 60 seconds.
+// 2020 on: the two deep shots six feet behind the line, three points each, and 70 seconds (40 points): today's contest,
+//   and its 30-second shoot-off.
+// Today's Career (no era, or an imported roster) always shoots today's.
+const RACK_ORDER = ORDER.filter(([rk]) => rk !== 'd')
+export const THREE_FORMATS = {
+  classic: { id: 'classic', since: 1986, clock: 60, moneyRack: false, deep: false, balls: RACK_ORDER, of: 25, max: 30, hot: 22, cold: 10, rally: 15, so: { balls: RACK_ORDER, clock: 60, rack: null }, soWord: 'another full round' },
+  rack: { id: 'rack', since: 2014, clock: 60, moneyRack: true, deep: false, balls: RACK_ORDER, of: 25, max: 34, hot: 25, cold: 12, rally: 17, so: { balls: RACK_ORDER, clock: 60, rack: 4 }, soWord: 'another full round' },
+  now: { id: 'now', since: 2020, clock: 70, moneyRack: true, deep: true, balls: ORDER, of: 27, max: 40, hot: 28, cold: 14, rally: 19, so: { balls: SHOOTOFF, clock: 30, rack: 4 }, soWord: 'a 30-second shoot-off' },
+}
+// the year a Career's All-Star Saturday falls in: null for today's
+export function threeYear(c) {
+  const e = eraOfCareer(c)
+  if (!e || String(e).startsWith('custom:') || !Number.isFinite(c?.season)) return null
+  return c.season + 1
+}
+export function threeFormat(c) {
+  const y = threeYear(c)
+  return y == null || y >= THREE_FORMATS.now.since ? THREE_FORMATS.now : y >= THREE_FORMATS.rack.since ? THREE_FORMATS.rack : THREE_FORMATS.classic
+}
+// a round in that format (today's: simThree exactly as it always was called)
+export function simThreeIn(F, v, r, opts = {}) {
+  if (F.id === 'now') return simThree(v, r, opts)
+  return simThree(v, r, { balls: F.balls, clock: F.clock, ...opts, ...(F.moneyRack ? {} : { rack: null }) })
+}
+const simShootoff = (F, v, r) => (F.id === 'now' ? simThree(v, r, { rack: 4, balls: SHOOTOFF, clock: 30 }) : simThree(v, r, F.so))
 
 // ── The Dunk Contest: a dunk's attempts and the five judges ──
 // A rival dunks the way an average thumb plays the engine at his grade (scripts/mg/dunks.mjs, measured 11-25 once the
@@ -242,8 +276,8 @@ export function threePlan(c) {
   const field = threeField(c)
   const ev = [], R = tag => seeded(`${c.seed}-asw3-${c.year}-${tag}`)
   let mi = 0, need = null
-  const mineV = threeV(c)
-  const shoot = (s, round) => (s.me ? mine[mi++] : simThree(s.js, R(`${round}-${s.name}`)))
+  const mineV = threeV(c), F = threeFormat(c)
+  const shoot = (s, round) => (s.me ? mine[mi++] : simThreeIn(F, s.js, R(`${round}-${s.name}`)))
   const turnFor = (round, board, slots) => {
     const top = rankBy(board, 'pts')
     const toBeat = round === 'final' ? (top[0]?.pts ?? null) : top.length >= slots ? top[slots - 1].pts : null
@@ -257,7 +291,7 @@ export function threePlan(c) {
     let left = tied
     for (let n = 0; n < 5 && spots > 0; n++) {
       if (left.length <= spots) { through.push(...left); spots = 0; break }
-      const res = left.map(s => ({ s, so: simShootoff(s.me ? mineV : s.js, R(`${tag}-so${n}-${s.name}`)) })).sort((x, y) => y.so.points - x.so.points || y.so.made - x.so.made)
+      const res = left.map(s => ({ s, so: simShootoff(F, s.me ? mineV : s.js, R(`${tag}-so${n}-${s.name}`)) })).sort((x, y) => y.so.points - x.so.points || y.so.made - x.so.made)
       rounds.push(res.map(x => ({ name: x.s.name, me: !!x.s.me, pts: x.so.points, made: x.so.made })))
       const line = res[spots - 1].so.points
       const over = res.filter(x => x.so.points > line).map(x => x.s), at = res.filter(x => x.so.points === line).map(x => x.s)
@@ -293,7 +327,7 @@ export function threePlan(c) {
   const champ = title.through[0]
   ev.push({ kind: 'champ', round: 'final', who: champ, res: champ.res, tie: title.tie, board: rankBy(fin, 'pts') })
   const standings = standingsOf(r1, fin, champ, 'pts')
-  return { field, ev, need: null, r1, finalists, meIn, fin, champ, stage: 'done', standings, place: standings.find(x => x.me)?.place ?? null }
+  return { field, ev, need: null, r1, finalists, meIn, fin, champ, stage: 'done', standings, place: standings.find(x => x.me)?.place ?? null, fmt: F }
 }
 // ── The final standings, the way the league lists them: the champion, the rest of the final by their final score, then
 // everyone else by his first-round score. Equal scores share a place (a tie on the cut line or for the title went to a
@@ -443,8 +477,10 @@ export function withdrawAllStar(c, injury = 'injury') {
 }
 // a round of the 3-Point Contest (raw: the engine's, or simThree's): points, made, the rack he picked
 // (the engine's racks come as five lists of makes and its deep shots as two: the shots in the order he took them)
-const seqOf = raw => (Array.isArray(raw?.seq) ? raw.seq.map(Boolean) : Array.isArray(raw?.racks) && Array.isArray(raw.racks[0]) && Array.isArray(raw.deep)
-  ? [...raw.racks[0], ...raw.racks[1], raw.deep[0], ...raw.racks[2], raw.deep[1], ...raw.racks[3], ...raw.racks[4]].map(Boolean) : null)
+// (a contest from before the deep shots: no deep list, or an empty one, and only the racks)
+const seqOf = raw => (Array.isArray(raw?.seq) ? raw.seq.map(Boolean) : Array.isArray(raw?.racks) && Array.isArray(raw.racks[0]) && Array.isArray(raw.deep) && raw.deep.length
+  ? [...raw.racks[0], ...raw.racks[1], raw.deep[0], ...raw.racks[2], raw.deep[1], ...raw.racks[3], ...raw.racks[4]].map(Boolean)
+  : Array.isArray(raw?.racks) && Array.isArray(raw.racks[0]) ? raw.racks.flat().map(Boolean) : null)
 // (shot: the balls off his hand before the horn, so the call can say he ran out of clock; the shots he never got off
 // aren't misses in his sequence)
 export function recordThree(c, raw, rack, sim = false) {
@@ -453,7 +489,7 @@ export function recordThree(c, raw, rack, sim = false) {
   const keep = { points: raw?.points ?? 0, made: raw?.made ?? 0, of: raw?.of ?? 27, ...(shot != null ? { shot } : {}), rack, deep: typeof raw?.deep === 'number' ? raw.deep : Array.isArray(raw?.deep) ? raw.deep.filter(Boolean).length : 0, timeLeft: raw?.timeLeft ?? null, ...(seq ? { seq } : {}), ...(Array.isArray(raw?.racks) ? { racks: raw.racks.map(x => (Array.isArray(x) ? x.filter(Boolean).length : typeof x === 'number' ? x : 0)) } : {}), ...(sim ? { sim: true } : {}) }
   return withAsw(c, w => ({ ...w, three: { ...w.three, mine: [...(w.three?.mine ?? []), keep], live: null } }))
 }
-export const simThreeFor = (c, rack, tag) => simThree(threeV(c), seeded(`${c.seed}-asw3-me-${c.year}-${tag}`), { rack })
+export const simThreeFor = (c, rack, tag) => simThreeIn(threeFormat(c), threeV(c), seeded(`${c.seed}-asw3-me-${c.year}-${tag}`), { rack })
 // one attempt at a dunk (raw: the engine's): kept as it comes, the dunk booked once it's down or the third is gone
 export function recordAttempt(c, dunkId, raw, sim = false) {
   const w0 = c.active.asw.dunk ?? { mine: [] }
@@ -477,7 +513,7 @@ export function settleLive(c) {
   const w = c.active?.asw
   if (!w) return c
   let n = c
-  if (w.three?.live) { const L = w.three.live; n = recordThree(n, simThree(threeV(c) - 2, seeded(`${c.seed}-asw3-left-${c.year}-${L.round}`), { rack: L.rack }), L.rack, true) }
+  if (w.three?.live) { const L = w.three.live; n = recordThree(n, simThreeIn(threeFormat(c), threeV(c) - 2, seeded(`${c.seed}-asw3-left-${c.year}-${L.round}`), { rack: L.rack }), L.rack, true) }
   // (left before he'd called the dunk, on the board in the game: nothing's been tried yet)
   if (w.dunk?.live) { const L = w.dunk.live; n = withAsw(n, x => ({ ...x, dunk: { ...x.dunk, live: null } })); if (L.dunk) n = recordAttempt(n, L.dunk, { landed: false, quality: 0.2 }) }
   return n
@@ -485,7 +521,8 @@ export function settleLive(c) {
 
 // ── The lines: the way the broadcast calls it ──
 // (short: his name as the field shows it, shortNamer; his last name without one)
-export function threeLine(res, name, round = 'r1', short = null) {
+// (F: the contest's format, threeFormat: what a hot round and a cold one are against the points there were)
+export function threeLine(res, name, round = 'r1', short = null, F = THREE_FORMATS.now) {
   const who = short ?? last(name)
   const seq = res.seq ?? null
   const pts = res.points, rk = res.rack
@@ -493,15 +530,15 @@ export function threeLine(res, name, round = 'r1', short = null) {
     const tail = seq.slice(-15).filter(Boolean).length
     if (tail >= 13) return `${who} hits ${tail} of his last 15 to close out ${round === 'final' ? 'the final' : 'the round'}: ${pts}.`
     const head = seq.slice(0, 10).filter(Boolean).length
-    if (head <= 3 && pts >= 19) return `Starts ${head} for 10, then can't miss. ${who} finishes with ${pts}.`
+    if (head <= 3 && pts >= F.rally) return `Starts ${head} for 10, then can't miss. ${who} finishes with ${pts}.`
   }
-  const money = rk != null && res.racks ? res.racks[rk] : null
+  const money = F.moneyRack && rk != null && res.racks ? res.racks[rk] : null
   if (money === 5) return `${who} goes 5 for 5 on the money rack from ${RACK_WORD[rk]}: ${pts}.`
-  if (res.deep === 2 && pts >= 20) return `Both deep shots go down. ${who} posts ${pts}.`
-  if (res.shot != null && res.shot < (res.of ?? 27)) return `${who} runs out of clock with ${(res.of ?? 27) - res.shot} balls on the rack: ${pts}.`
-  if (pts >= 28) return `${who} catches fire: ${res.made} of ${res.of ?? 27}, ${pts} points.`
-  if (pts <= 14) return `${who} never finds a rhythm. ${res.made} of ${res.of ?? 27}, ${pts} points.`
-  return `${who} puts up ${pts}, ${res.made} of ${res.of ?? 27}.`
+  if (F.deep && res.deep === 2 && pts >= 20) return `Both deep shots go down. ${who} posts ${pts}.`
+  if (res.shot != null && res.shot < (res.of ?? F.of)) return `${who} runs out of clock with ${(res.of ?? F.of) - res.shot} balls on the rack: ${pts}.`
+  if (pts >= F.hot) return `${who} catches fire: ${res.made} of ${res.of ?? F.of}, ${pts} points.`
+  if (pts <= F.cold) return `${who} never finds a rhythm. ${res.made} of ${res.of ?? F.of}, ${pts} points.`
+  return `${who} puts up ${pts}, ${res.made} of ${res.of ?? F.of}.`
 }
 export function dunkLine(x, name, short = null) {
   const who = short ?? last(name), tries = x.tries?.length ?? 1

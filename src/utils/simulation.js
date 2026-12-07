@@ -335,13 +335,16 @@ function buildSchedule(team) {
 
 const DOME_TEAMS = new Set(['ARI','ATL','DAL','DET','HOU','IND','LV','MIN','NO'])
 const COLD_TEAMS = new Set(['BAL','BUF','CHI','CIN','CLE','DEN','GB','KC','NE','NYG','NYJ','PHI','PIT','WAS'])
+// a cold-weather city with no roof. (team.opps / team.wx: a Career in another era hands the sims that season's own
+// clubs, by name, and its own domes and cold cities, lib/era.js eraSimLay; nothing else carries them)
+const coldOpen = (team, homeShort) => (team?.wx ? !team.wx.dome.includes(homeShort) && team.wx.cold.includes(homeShort) : !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort))
 
 // (rand: a seeded draw for a career's playoff game, so a reload plays it in the same weather)
-export function playoffWeather(homeShort, isSuperBowl, rand = Math.random) {
+export function playoffWeather(homeShort, isSuperBowl, rand = Math.random, wx = null) {
   if (isSuperBowl) return 'dome'
-  if (!homeShort || DOME_TEAMS.has(homeShort)) return 'dome'
+  if (!homeShort || (wx ? wx.dome.includes(homeShort) : DOME_TEAMS.has(homeShort))) return 'dome'
   const r = rand()
-  if (COLD_TEAMS.has(homeShort)) {
+  if (wx ? wx.cold.includes(homeShort) : COLD_TEAMS.has(homeShort)) {
     if (r < 0.62) return 'clear'
     if (r < 0.84) return 'snow'
     return 'rain'
@@ -377,7 +380,7 @@ const ALLTIME_SB_POOLS = {
 // makes its own stat line, so the squad shares one record.
 export function scriptNFLSeason(team, isAllTime = false) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const clamp = (lo, hi, v) => Math.min(hi, Math.max(lo, v))
   const scoreOf = (off, def) => Math.max(0, Math.round(20 + (off - def) * 2.4 + randN() * 14))
   const schedule = buildSchedule(team)
@@ -415,7 +418,7 @@ export function scriptNFLSeason(team, isAllTime = false) {
     for (const round of names) {
       const opponent = pick(round === 'Super Bowl' ? sbPool : confPool)
       const home = round !== 'Super Bowl' && (seed <= 2 || (round === 'Wild Card' && seed <= 4) || Math.random() < 0.1)
-      const homeShort = home ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = home ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather = playoffWeather(homeShort, round === 'Super Bowl')
       const opp = oppLookup[opponent] ?? { off: 7, def: 7 }
       const p = clamp(0.12, 0.88, 0.5 + ((team.off + team.def) - (opp.off + opp.def)) * 0.045 + (home ? 0.03 : 0))
@@ -553,7 +556,7 @@ export function calcMVPResult(result, isAllTime = false, teamShort = null) {
 
 export function runSimulation(build, types = TYPES, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVR(build, types)
 
   // Team support factors (off/def each 1–10, 5 = league average)
@@ -662,7 +665,7 @@ export function runSimulation(build, types = TYPES, team = null, isAllTime = fal
 
     // Regular-season weather: cold outdoor venues see adverse conditions ~18% of games
     const homeShort   = home ? (team?.short ?? '') : (oppTeamData?.short ?? '')
-    const badWeather  = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.18
+    const badWeather  = coldOpen(team, homeShort) && Math.random() < 0.18
     const wxCompAdj   = badWeather ? -(0.02 + Math.random() * 0.04) : 0   // wet/icy: −2–6% comp
     const wxYdAdj     = badWeather ? -Math.round(12 + Math.random() * 22) : 0
     const wxIntBoost  = badWeather ? 0.003 : 0
@@ -797,7 +800,7 @@ export function runSimulation(build, types = TYPES, team = null, isAllTime = fal
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent   = sr ? sr.opponent : pick(opponents)
       const pgHome     = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort  = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort  = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather    = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
       const oppTeam    = oppLookup[opponent]
       const oppTeamAvg = ((oppTeam?.off ?? 5.5) + (oppTeam?.def ?? 5.5)) / 2
@@ -1148,7 +1151,7 @@ export function calcOPOYResult(result, isAllTime = false, teamShort = null) {
 
 export function runRBSimulation(build, types = RB_TYPES, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRRB(build, types)
 
   // Use RB-specific offensive ratings: QB is a separate asset in RB mode
@@ -1239,7 +1242,7 @@ export function runRBSimulation(build, types = RB_TYPES, team = null, isAllTime 
 
     // Weather: cold outdoor venue → slippery footing, wet ball
     const homeShort  = home ? (team?.short ?? '') : opponentShort
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.16
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.16
     const wxYpcHit   = badWeather ? (0.15 + Math.random() * 0.20) : 0
     const wxFumble   = badWeather ? 0.022 : 0
 
@@ -1432,7 +1435,7 @@ export function runRBSimulation(build, types = RB_TYPES, team = null, isAllTime 
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -1769,7 +1772,7 @@ export function calcWROPOYResult(result, isAllTime = false, teamShort = null) {
 
 export function runWRSimulation(build, types = WR_TYPES, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRWR(build, types)
 
   const teamOffN = team ? (team.off - 5) / 5 : 0
@@ -1873,7 +1876,7 @@ export function runWRSimulation(build, types = WR_TYPES, team = null, isAllTime 
       : oppOffN * 0.10 + oppDefN * 0.12
 
     const homeShort  = home ? (team?.short ?? '') : (oppTeam?.short ?? '')
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.15
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.15
     const wxCatchHit = badWeather ? 0.04 : 0
     const wxYprHit   = badWeather ? (0.5 + Math.random() * 0.8) : 0
 
@@ -2045,7 +2048,7 @@ export function runWRSimulation(build, types = WR_TYPES, team = null, isAllTime 
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -2349,7 +2352,7 @@ export function calcTEOPOYResult(result, isAllTime = false, teamShort = null) {
 
 export function runTESimulation(build, types = TE_TYPES, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRTE(build, types)
 
   const teamOffN = team ? (team.off - 5) / 5 : 0
@@ -2443,7 +2446,7 @@ export function runTESimulation(build, types = TE_TYPES, team = null, isAllTime 
       : oppOffN * 0.10 + oppDefN * 0.12
 
     const homeShort  = home ? (team?.short ?? '') : (oppTeam?.short ?? '')
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.15
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.15
     const wxCatchHit = badWeather ? 0.03 : 0
     const wxYprHit   = badWeather ? (0.4 + Math.random() * 0.7) : 0
 
@@ -2606,7 +2609,7 @@ export function runTESimulation(build, types = TE_TYPES, team = null, isAllTime 
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -3018,7 +3021,7 @@ function rushSample(lambda, chances = 6) {
 
 export function runDBSimulation(build, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRDB(build) ?? 60
 
   // Anchor on the "size" chip's real position (same anchor the depth chart
@@ -3123,7 +3126,7 @@ export function runDBSimulation(build, team = null, isAllTime = false, script = 
     const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
 
     const homeShort  = home ? (team?.short ?? '') : (oppTeam?.short ?? '')
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.15
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.15
 
     const gameMood    = Math.random()
     const isDud       = gameMood < 0.16
@@ -3232,7 +3235,7 @@ export function runDBSimulation(build, team = null, isAllTime = false, script = 
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -3488,7 +3491,7 @@ export function calcDLDpoyResult(result, isAllTime = false, teamShort = null) {
 
 export function runDLSimulation(build, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRDL(build) ?? 60
 
   // Anchor on the Size chip's real spot (same anchor the depth chart and the
@@ -3622,7 +3625,7 @@ export function runDLSimulation(build, team = null, isAllTime = false, script = 
     const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
 
     const homeShort  = home ? (team?.short ?? '') : (oppTeam?.short ?? '')
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.15
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.15
 
     // A great rusher has fewer off days, and his off days are smaller ones
     const gameMood   = Math.random()
@@ -3721,7 +3724,7 @@ export function runDLSimulation(build, team = null, isAllTime = false, script = 
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -3930,7 +3933,7 @@ export function calcLBDpoyResult(result, isAllTime = false, teamShort = null) {
 
 export function runLBSimulation(build, team = null, isAllTime = false, script = null) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRLB(build) ?? 60
 
   function statVal(attr) { return build[attr]?.val ?? 5 }
@@ -4022,7 +4025,7 @@ export function runLBSimulation(build, team = null, isAllTime = false, script = 
     const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
 
     const homeShort  = home ? (team?.short ?? '') : (oppTeam?.short ?? '')
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.15
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.15
 
     const gameMood   = Math.random()
     const isDud      = gameMood < 0.14
@@ -4117,7 +4120,7 @@ export function runLBSimulation(build, team = null, isAllTime = false, script = 
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -4456,7 +4459,7 @@ export function olSeasonGrades({ pressures = 0, sacks = 0, penalties = 0, pancak
 
 export function runOLSimulation(build, team = null, isAllTime = false) {
   team = ratedTeam(team)   // (ratings that are numbers: see ratedTeam)
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVROL(build) ?? 60
 
   function statVal(attr) { return build[attr]?.val ?? 5 }
@@ -4527,7 +4530,7 @@ export function runOLSimulation(build, team = null, isAllTime = false) {
     const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
 
     const homeShort  = home ? (team?.short ?? '') : (oppTeam?.short ?? '')
-    const badWeather = !DOME_TEAMS.has(homeShort) && COLD_TEAMS.has(homeShort) && Math.random() < 0.15
+    const badWeather = coldOpen(team, homeShort) && Math.random() < 0.15
 
     // A lineman's bad day shows up as MORE pressure allowed, a lockdown day
     // as almost none.
@@ -4648,7 +4651,7 @@ export function runOLSimulation(build, team = null, isAllTime = false) {
     for (const { round, pool } of bracket) {
       const opponent  = pick(pool)
       const pgHome    = Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = playoffWeather(homeShort, round === 'Super Bowl')
 
       const oppTeam    = oppLookup[opponent]
@@ -4789,8 +4792,8 @@ const kLogit = p => Math.log(p / (1 - p))
 const kLateDistance = pw => { const far = Math.min(62, kickTry(pw) + 2); return 27 + Math.floor(Math.random() * (far - 26)) }
 // One game. winP: the team's chance before a ball is kicked. fixed (Squad Builder): { won, mySc, oppSc }, the game
 // as the squad played it; his line is read off that score.
-function kGame(k, { winP = 0.5, offN = 0, homeShort = '', wk = 1, env = null, fixed = null, late = 1 }) {
-  const cond = env ?? kickEnv(homeShort, wk)
+function kGame(k, { winP = 0.5, offN = 0, homeShort = '', wk = 1, env = null, fixed = null, late = 1, wx = null }) {
+  const cond = env ?? (wx ? kickEnv(homeShort, wk, Math.random, wx) : kickEnv(homeShort, wk))
   const kicks = []
   const tryKick = (d, pressure = 0.15, why = null) => {
     const good = Math.random() < kickP(d, k, { yards: cond.yards, pressure })
@@ -4890,7 +4893,7 @@ function clampNum(x, a, b) { return Math.max(a, Math.min(b, x)) }
 const K_BEST = g => g.pts + g.gw * 6 + (g.long >= 55 ? 3 : g.long >= 50 ? 1.5 : 0) - (g.fga - g.fgm) * 5 - (g.xpa - g.xpm) * 4 - g.cost * 6
 
 export function runKSimulation(build, team = null, isAllTime = false, script = null) {
-  const oppLookup = isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME
+  const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRK(build) ?? 60
   const k = kVals(build)
 
@@ -4907,11 +4910,11 @@ export function runKSimulation(build, team = null, isAllTime = false, script = n
     const oppTeam = oppLookup[opponent]
     const oppOffN = oppTeam ? (oppTeam.off - 5) / 5 : 0
     const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
-    const homeShort = home ? (team?.short ?? '') : (oppTeam?.short ?? TEAM_BY_NAME[opponent]?.short ?? '')
+    const homeShort = home ? (team?.short ?? '') : (oppTeam?.short ?? (team?.opps ?? TEAM_BY_NAME)[opponent]?.short ?? '')
     const winP = Math.min(0.88, Math.max(0.14,
       0.50 + teamOffN * 0.24 + teamDefN * 0.20 + (home ? 0.045 : -0.02) + randN() * 0.09 - oppDefN * 0.10 - oppOffN * 0.04 - K_NEUTRAL - (isAllTime ? AT_DIFFICULTY.k.reg : 0)
     ))
-    const g = kGame(k, { winP, offN: teamOffN - oppDefN * 0.35, homeShort, wk: i + 1, fixed: script ? script.games[i] : null })
+    const g = kGame(k, { winP, offN: teamOffN - oppDefN * 0.35, homeShort, wk: i + 1, fixed: script ? script.games[i] : null, wx: team?.wx ?? null })
     g.won ? wins++ : losses++
     return { wk: i + 1, opponent, home, ...g }
   })
@@ -4969,7 +4972,7 @@ export function runKSimulation(build, team = null, isAllTime = false, script = n
       const sr = script?.rounds[playoffRounds.length]   // Squad Builder: the round as the squad played it
       const opponent  = sr ? sr.opponent : pick(pool)
       const pgHome    = sr ? sr.home : Math.random() < pgHomeProb(round)
-      const homeShort = pgHome ? team?.short : TEAM_BY_NAME[opponent]?.short
+      const homeShort = pgHome ? team?.short : (team?.opps ?? TEAM_BY_NAME)[opponent]?.short
       const weather   = sr ? sr.weather : playoffWeather(homeShort, round === 'Super Bowl')
       const oppTeam    = oppLookup[opponent]
       const oppTeamAvg = ((oppTeam?.off ?? 5.5) + (oppTeam?.def ?? 5.5)) / 2
@@ -4980,7 +4983,7 @@ export function runKSimulation(build, team = null, isAllTime = false, script = n
       // January: the conditions are the playoff game's (a Super Bowl is indoors or somewhere warm)
       const env = round === 'Super Bowl' ? { tag: 'dome', yards: 1 }
         : weather === 'snow' ? { tag: 'snow', yards: -4 } : weather === 'rain' ? { tag: 'rain', yards: -2 }
-        : kickEnv(homeShort, 19)
+        : team?.wx ? kickEnv(homeShort, 19, Math.random, team.wx) : kickEnv(homeShort, 19)
       const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
       const g = kGame(k, { winP: pgWinP, offN: teamOffN - oppDefN * 0.35 - 0.1, homeShort, wk: 19, env, fixed: sr ? { won: sr.won, mySc: sr.mySc, oppSc: sr.oppSc, overtime: sr.overtime } : null, late: 1 })
       playoffRounds.push({ round, opponent, home: pgHome, weather, ...g })

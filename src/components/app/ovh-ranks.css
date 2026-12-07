@@ -49,7 +49,7 @@
 .lbd-pod-block {
   width: 100%; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 10px; box-sizing: border-box;
   border-radius: var(--bap-r-1) var(--bap-r-1) 0 0; background: color-mix(in srgb, var(--medal) 13%, var(--bap-s1));
-  border: 1px solid color-mix(in srgb, var(--medal) 40%, transparent); border-bottom: 0; box-shadow: inset 0 3px 0 var(--medal);
+  border: 1px solid color-mix(in srgb, var(--medal) 40%, transparent); border-bottom: 0;
 }
 .lbd-pod-spot--1 .lbd-pod-block { height: 104px; }
 .lbd-pod-spot--2 .lbd-pod-block { height: 84px; }

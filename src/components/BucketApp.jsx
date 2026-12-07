@@ -1059,7 +1059,9 @@ export default function BucketApp() {
     return () => { off = true }
   }, [careerUid])
   const startCareerBuild = useCallback(pos => {
-    handleStart('classic', pos === 'big' ? 'big' : 'guard'); setPage('career-build')
+    // (an old era's league starts loading now, so it's in by the time the build is done)
+    if (careerNew.current?.era && careerNew.current.era !== 'now') import('../lib/career').then(m => m.ensureEra('bucket', careerNew.current.era), () => {})
+    handleStart(careerNew.current?.pool === 'all-time' ? 'all-time' : 'classic', pos === 'big' ? 'big' : 'guard'); setPage('career-build')   // (his build's wheel: today's players or the all-time ones, picked on the way in)
   }, [handleStart])
   // Career opens on its home: the three save slots (CareerIntro)
   const careerNew = useRef((saved?.tk === 'career' && saved.cn) || { slot: 0, name: null })   // (a reload in the middle of the build: its player, from the save)
@@ -1069,9 +1071,22 @@ export default function BucketApp() {
   }, [])
   openCareerRef.current = openCareer
   const enterDraft = useCallback(async () => {
-    const { newCareer, saveCareer } = await import('../lib/career')
+    const { newCareer, saveCareer, ensureEra, eraReady } = await import('../lib/career')
+    // an old era's league is its own download (lib/era.js): the hub's waiting screen while it comes in; if it won't,
+    // back on the finished build with a line saying so, nothing lost
+    const era = careerNew.current.era ?? 'now'
+    if (!eraReady('bucket', era)) {
+      const was = careerRef.current
+      setCareer(undefined); setPage('career')
+      await ensureEra('bucket', era)
+      if (!eraReady('bucket', era)) {
+        setCareer(was ?? null); setPage('career-build')
+        import('../lib/progress').then(m => m.toastNow({ kind: 'xp', title: 'THAT ERA DID NOT LOAD', sub: 'Check the connection and try again', ms: 4200 }), () => {})
+        return
+      }
+    }
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'bucket', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: CBB_LIVE && careerNew.current.start === 'college' ? 'college' : 'draft', spot: careerNew.current.spot ?? null }), sandbox: !!isBucketCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
+    const c = { ...newCareer({ sport: 'bucket', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: CBB_LIVE && careerNew.current.start === 'college' ? 'college' : 'draft', spot: careerNew.current.spot ?? null, era: careerNew.current.era ?? 'now' }), sandbox: !!isBucketCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [user, careerUid, position, build, isBucketCustomMode])
@@ -2286,7 +2301,7 @@ export default function BucketApp() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro sport="bucket" uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, spot, face, number) => { careerNew.current = { slot, name, games, start, spot, face, number }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro sport="bucket" uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, spot, face, number, era = 'now', pool = 'current') => { careerNew.current = { slot, name, games, start, spot, face, number, era, pool }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }

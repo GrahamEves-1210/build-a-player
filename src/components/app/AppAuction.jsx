@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { XpIco } from './GainIcons'
-import { POS_INFO, posInfo, AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BUDGET, RESET_SECS, DRAW_STEP_MS, openSlots, maxBid, minNext, lotEnd, spinOf, callOf, maxBidLot, canBidLot, lotOpen, lotSlots, withChem } from '../../lib/auction'
+import { POS_INFO, posInfo, AUCTION_SIZE, AUCTION_MIN, AUCTION_FILL_SECS, BUDGET, RESET_SECS, DRAW_STEP_MS, openSlots, maxBid, minNext, lotEnd, spinOf, callOf, maxBidLot, canBidLot, lotOpen, lotSlots, withChem, chemOf } from '../../lib/auction'
 import { COMPETE_REWARDS } from '../../lib/progress'
 import { RatingChangeAfter } from './RatingChange'
 import { valToGrade } from '../../utils/simulation'
@@ -76,6 +76,139 @@ export function ChemMark({ size = 13 }) {
 }
 const chemTitle = (label, w) => `${label}: ${w.name}${w.chem ? ` · team chemistry (${w.chem}): ${valToGrade(w.base)} plays as ${valToGrade(w.val)}` : ''}`
 
+// ── Team chemistry, shown (owner 12-06: "it's just a bar over two grades"). The rule is lib/auctionCore's (chemOf,
+// withChem); everything here is worked out on the phone from the ledger every seat already has. A link is one team
+// with two or more different players in a build: a rail under the slots joins them, a line names the team and what
+// it's worth, a lifted grade reads "B+ ▸ A-", and a card on the block that would make a link says so before the bid ──
+const gradeUp = w => !!w?.chem && valToGrade(w.base) !== valToGrade(w.val)
+// a slot's grade; a lifted one shows the card's own grade, then the grade it plays at
+const ChemGrade = ({ w }) => (gradeUp(w) ? <><s>{valToGrade(w.base)}</s><u aria-hidden="true">▸</u>{valToGrade(w.val)}</> : valToGrade(w.val))
+// a build's links, in slot order: the team, its slots, its players, and the OVR it adds (the links are lifted one at
+// a time on the real numbers, so the parts add up to the build's whole gain); up: the slots playing a grade higher
+function chemLinks(kit, types, won) {
+  const chem = chemOf(won)
+  const teams = [...new Set(types.map(t => chem[t]).filter(Boolean))]
+  if (!teams.length) return { links: [], total: 0, up: 0 }
+  const full = withChem(won), cur = { ...won }
+  const base = kit.calcOvr(kit.buildOf(cur))
+  let prev = base
+  const links = teams.map(team => {
+    const slots = types.filter(t => chem[t] === team)
+    for (const t of slots) cur[t] = full[t]
+    const now = kit.calcOvr(kit.buildOf(cur))
+    const l = { team, slots, who: won[slots[0]].name, names: [...new Set(slots.map(t => lastName(won[t].name)))], up: slots.filter(t => gradeUp(full[t])).length, upNames: [...new Set(slots.filter(t => gradeUp(full[t])).map(t => lastName(won[t].name)))], ovr: Math.round((now - prev) * 10) / 10 }
+    prev = now
+    return l
+  })
+  return { links, total: Math.round((prev - base) * 10) / 10, up: links.reduce((n, l) => n + l.up, 0) }
+}
+// the card on the block, for one bidder: the link winning it would make (or join). Only while he has one of its
+// slots open, and only with a different player from the same team in a slot this card can't replace
+function chemPending(L, vid, lot, types) {
+  if (!lot?.team || L.out.includes(vid)) return null
+  const won = L.won[vid] ?? {}, open = lotOpen(L, vid, lot), up = lotSlots(lot)
+  if (!open.length) return null
+  const mates = types.filter(t => !up.includes(t) && won[t]?.team === lot.team && won[t].name !== lot.name)
+  if (!mates.length) return null
+  return { pend: true, team: lot.team, who: lot.name, slots: types.filter(t => mates.includes(t) || open.includes(t)), open, names: [...new Set(mates.map(t => lastName(won[t].name)))], joins: !!chemOf(won)[mates[0]], n: mates.length + open.length }
+}
+// a DOUBLE with one slot open takes his other slot if it grades higher: the link that would end with the card in it
+// (the last of its teammates gone from the build)
+function chemRisk(L, vid, lot, types) {
+  if (!lot?.pair || L.out.includes(vid) || lotOpen(L, vid, lot).length !== 1) return null
+  const won = L.won[vid] ?? {}, chem = chemOf(won)
+  const t = lotSlots(lot).find(x => won[x]), old = won[t]
+  if (!old || !chem[t] || old.name === lot.name || lot.team === chem[t]) return null
+  const left = new Set(types.filter(x => x !== t && chem[x] === chem[t]).map(x => won[x].name))
+  return left.size < 2 ? { team: chem[t], name: lastName(old.name) } : null
+}
+const pendWorth = p => (p.joins ? 'THIS CARD +1 GRADE' : p.n === 2 ? 'BOTH +1 GRADE' : `ALL ${p.n} +1 GRADE`)
+// (a card already at S can't go higher: then the line names who does go up)
+const linkWorth = l => (l.up === l.slots.length ? '+1 GRADE EACH' : l.up ? `${l.upNames.join(' + ')} +1 GRADE` : 'ALREADY AT S')
+const signed1 = n => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(1)}`
+const teamLogo = (kit, l) => (kit.crest ? kit.crest(l.who, l.team) : kit.logo(l.team))
+
+// The rail under a row of slots: each link is a line joining its slots, a tick up into each one. A link the card on
+// the block would make is dashed. Two links whose slots interleave take two lanes (the rail's height never changes)
+function ChemRail({ types, links, pend = null, className = '' }) {
+  const lanes = []
+  const list = [...links, ...(pend ? [pend] : [])].map(l => {
+    const idx = l.slots.map(t => types.indexOf(t)), a = Math.min(...idx), b = Math.max(...idx)
+    // (a card joining a link runs along that link's own lane)
+    const same = l.pend && lanes.find(x => x.team === l.team)
+    const lane = same ? same.lane : lanes.some(x => x.lane === 0 && a <= x.b && b >= x.a) ? 1 : 0
+    lanes.push({ team: l.team, a, b, lane })
+    return { ...l, idx, a, b, lane }
+  })
+  return (
+    <span className={`au-rail ${className}`} style={{ '--n': types.length }} aria-hidden="true">
+      {list.map(l => (
+        <span key={`${l.team}${l.pend ? ':if' : ''}`} className={`au-rail-l${l.pend ? ' is-pend' : ''}`} style={{ gridColumn: `${l.a + 1} / ${l.b + 2}`, '--k': l.b - l.a + 1, '--lane': l.lane }}>
+          {l.idx.map(i => <u key={i} style={{ '--i': i - l.a }} />)}
+        </span>
+      ))}
+    </span>
+  )
+}
+// A link, in a line: the team's logo and name, its players, what it's worth
+function ChemRow({ kit, l, worth, risk = false }) {
+  return (
+    <span className={`au-chemrow${l.pend ? ' is-pend' : ''}`}>
+      {l.pend && <i className="au-chem-if">IF WON</i>}
+      <img src={teamLogo(kit, l)} alt="" draggable={false} />
+      <b>{l.team} TEAMMATES</b>
+      <span>{l.pend ? `with ${l.names.join(' + ')}` : l.names.join(' + ')}</span>
+      <em className={risk ? 'is-risk' : undefined}>{worth ?? (l.pend ? pendWorth(l) : linkWorth(l))}</em>
+    </span>
+  )
+}
+// Under the bidder's own slots. With no link it's one line: what chemistry is, or the link the card on the block would
+// make. With links: the running total (links, slots up a grade, the OVR they add), then a line a link; a card on the
+// block that would make another takes the last line while it's up, so nothing moves during the bidding
+function ChemLines({ kit, chem, pend, risk = null }) {
+  const { links, total, up } = chem
+  if (!links.length) return (
+    <div className="au-chemlines">
+      {pend
+        ? <ChemRow kit={kit} l={pend} />
+        : <span className="au-chemhead"><ChemMark size={13} /><b>CHEMISTRY</b><span>TEAMMATES IN ONE BUILD</span><em>+1 GRADE EACH</em></span>}
+    </div>
+  )
+  const at = pend ? links.findIndex(l => l.team === pend.team) : -1
+  const rows = !pend ? links : links.map((l, i) => (i === (at >= 0 ? at : links.length - 1) ? pend : l))
+  return (
+    <div className="au-chemlines">
+      <span className="au-chemhead is-on">
+        <ChemMark size={13} /><b>CHEMISTRY</b>
+        <span>{links.length} LINK{links.length === 1 ? '' : 'S'} · {up} SLOT{up === 1 ? '' : 'S'} UP A GRADE</span>
+        <strong>{signed1(total)} OVR</strong>
+      </span>
+      {rows.map(l => (risk && !l.pend && l.team === risk.team
+        ? <ChemRow key={l.team} kit={kit} l={l} risk worth={`ENDS IF ${risk.name} IS REPLACED`} />
+        : <ChemRow key={`${l.team}${l.pend ? ':if' : ''}`} kit={kit} l={l} />))}
+    </div>
+  )
+}
+// On the block, beside the card's team: whose teammate this is and what the link is worth. The bidder's own link first
+// (green); else a rival's, by name (what every seat can already see in his build)
+function ChemCue({ mine, rival, rivalP, me }) {
+  if (mine) return (
+    <span className="au-chemcue">
+      <em><ChemMark size={12} />CHEMISTRY</em>
+      <b>TEAMMATE OF {mine.names.join(' + ')}</b>
+      <em>{pendWorth(mine)}</em>
+    </span>
+  )
+  if (rival && rivalP) return (
+    <span className="au-chemcue is-rival">
+      <em><ChemMark size={12} />CHEMISTRY FOR</em>
+      <b><Name p={rivalP} me={me} /> · HAS {rival.names.join(' + ')}</b>
+      <em>{pendWorth(rival)}</em>
+    </span>
+  )
+  return null
+}
+
 // A rival's bid, live: the amount it went up by pops beside the price (keyed on the bid, so each one plays once)
 function useBidFlash(st) {
   const [flash, setFlash] = useState(null)
@@ -122,6 +255,10 @@ function AuctionResults({ au, m, kit, mine, intro: intro0, onDone, onHome, onPla
   const [xp, coins] = COMPETE_REWARDS[meR?.place] ?? COMPETE_REWARDS[5]
   const closer = ranked.find(p => p.closer)
   const win = done && meR?.place === 1
+  // team chemistry, itemised a build (from the room's own ledger): each link and the OVR it added
+  const chemBy = Object.fromEntries(ranked.map(p => [p.vid, p.forfeit ? null : chemLinks(kit, m.types, au.st?.L?.won?.[p.vid] ?? {})]))
+  const first = ranked[0], second = ranked.find(p => p !== first && !p.forfeit)
+  const firstChem = first && !first.forfeit ? chemBy[first.vid]?.total ?? 0 : 0
   return (
     <div className={`au-end${done ? ' is-done' : ' is-revealing'}${intro ? ' is-intro' : ''}`} onClick={skip}>
       <div className={`au-podium${win ? ' is-win' : ''}`}>
@@ -154,8 +291,13 @@ function AuctionResults({ au, m, kit, mine, intro: intro0, onDone, onHome, onPla
                 <span className="au-final-who">
                   <span className="au-final-name"><Name p={p} me={mine} streak={au.streaks?.[p.vid]} />{p.closer && <i className="au-tag">FILLED FIRST</i>}</span>
                   <span className="au-final-traits">
-                    {m.types.map((t, j) => { const w = p.slots[t]; return <i key={t} className={`${w.drawn ? 'is-drawn' : ''}${w.chem ? ' is-chem' : ''}`} style={{ '--g': gradeColor(w.val), '--k': j }} title={`${chemTitle(kit.attrLabel(t), w)}${w.drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b>{valToGrade(w.val)}</b>{w.chem && <ChemMark size={12} />}</i> })}
+                    {m.types.map((t, j) => { const w = p.slots[t]; return <i key={t} className={`${w.drawn ? 'is-drawn' : ''}${w.chem ? ' is-chem' : ''}`} style={{ '--g': gradeColor(w.val), '--k': j }} title={`${chemTitle(kit.attrLabel(t), w)}${w.drawn ? ' (the draw)' : ''}`}>{shortLabel(kit.attrLabel(t))} <b><ChemGrade w={w} /></b></i> })}
                   </span>
+                  {(chemBy[p.vid]?.links ?? []).map(l => (
+                    <span key={l.team} className="au-final-chem" title={l.names.join(' + ')}>
+                      <img src={teamLogo(kit, l)} alt="" draggable={false} /><b>{l.team} TEAMMATES</b><em>{signed1(l.ovr)} OVR</em><span>{l.names.join(' + ')}</span>
+                    </span>
+                  ))}
                 </span>
                 <span className="au-final-ovr">{p.forfeit ? <b className="is-left">LEFT</b> : <><b>{up && intro ? <RollingNumber value={p.ovr} from={0} format={ovr1} /> : ovr1(p.ovr)}</b><small>OVR · ${p.left}</small></>}</span>
               </span>
@@ -164,7 +306,8 @@ function AuctionResults({ au, m, kit, mine, intro: intro0, onDone, onHome, onPla
           )
         })}
       </div>
-      {ranked.some(p => Object.values(p.slots).some(w => w.chem)) && <span className="au-fine au-fine--chem"><ChemMark /> Team chemistry: teammates in one build play a grade better.</span>}
+      {/* (the winner's margin beside what his teammates were worth; held with the places until the reveal is done) */}
+      {firstChem > 0 && second && <span className="au-fine au-fine--chem au-held" aria-hidden={!done}><ChemMark /><span><Name p={first} me={mine} streak={au.streaks?.[first.vid]} /> won by {ovr1(Math.round((first.ovr - second.ovr) * 10) / 10)} OVR, with {signed1(firstChem)} from team chemistry.</span></span>}
       {closer && <span className="au-fine"><Name p={closer} me={mine} streak={au.streaks?.[closer.vid]} /> filled his build first. The last open slots went to the draw.</span>}
       <div className="cp-actions au-actions">
         {done
@@ -358,6 +501,12 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   // the slots this card is for (a DOUBLE: two), and my build with team chemistry's lift on it
   const upSlots = onBlock ? lotSlots(lot) : []
   const myWon = withChem(L.won[mine])
+  // team chemistry: every bidder's links, and the link the card on the block would make for him (once the card has
+  // turned over; nothing a seat can't already see: the builds and the card's team are on every phone)
+  const cardUp = onBlock && (lot.known || au.now >= st.t0 + spinOf(lot))
+  const chemBy = Object.fromEntries(m.players.map(p => [p.vid, chemLinks(kit, m.types, L.won[p.vid] ?? {})]))
+  const pendBy = Object.fromEntries(m.players.map(p => [p.vid, cardUp ? chemPending(L, p.vid, lot, m.types) : null]))
+  const rivalPend = m.players.find(p => p.vid !== mine && pendBy[p.vid])
 
   // the paddles: every bidder in the room, his money and how much of his build is in
   // the paddles: every bidder, his money, and his build as it stands (a grade a slot, the slot on the block ringed),
@@ -383,10 +532,13 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                 <b className="au-paddle-cash">${L.wallets[p.vid]}</b>
               </span>
               <span className="au-grades" aria-label="Build">
-                {m.types.map(t => {
-                  const w = wonC[t]
-                  return <i key={t} className={`${w ? 'is-in' : ''}${onBlock && upSlots.includes(t) ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : kit.attrLabel(t)}>{w ? valToGrade(w.val) : '·'}</i>
-                })}
+                <span className="au-gchips" style={{ '--n': m.types.length }}>
+                  {m.types.map(t => {
+                    const w = wonC[t]
+                    return <i key={t} className={`${w ? 'is-in' : ''}${onBlock && upSlots.includes(t) ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : kit.attrLabel(t)}>{w ? valToGrade(w.val) : '·'}</i>
+                  })}
+                  {(chemBy[p.vid].links.length > 0 || pendBy[p.vid]) && <ChemRail types={m.types} links={chemBy[p.vid].links} pend={pendBy[p.vid]} className="is-mini" />}
+                </span>
                 {tag && <em>{tag}</em>}
               </span>
             </Tag>
@@ -399,10 +551,18 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
             const w = withChem(L.won[openVid])[t]
             return (
               <span key={t} className={`au-peek-cell${w ? ' is-in' : ''}${onBlock && upSlots.includes(t) ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : undefined}>
-                <small>{kit.attrLabel(t)}</small><b>{w ? valToGrade(w.val) : '—'}{w?.chem && <ChemMark size={12} />}</b><i>{w ? lastName(w.name) : 'OPEN'}</i>
+                <small>{kit.attrLabel(t)}</small><b>{w ? <ChemGrade w={w} /> : '—'}</b><i>{w ? lastName(w.name) : 'OPEN'}</i>
               </span>
             )
           })}
+          {(chemBy[openVid]?.links.length > 0 || pendBy[openVid]) && (
+            <span className="au-peek-chem">
+              <ChemRail types={m.types} links={chemBy[openVid].links} pend={pendBy[openVid]} />
+              {chemBy[openVid].links.map(l => <ChemRow key={l.team} kit={kit} l={l} worth={`${signed1(l.ovr)} OVR`} />)}
+              {/* (the link the card on the block would make him: its line only when he has none; else the dashed rail) */}
+              {pendBy[openVid] && !chemBy[openVid].links.length && <ChemRow kit={kit} l={pendBy[openVid]} />}
+            </span>
+          )}
         </div>
       )}
     </div>
@@ -422,13 +582,15 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           return (
             <div key={t} className={`au-cell${w ? ' is-in' : ''}${w?.drawn ? ' is-drawn' : ''}${up ? ' is-up' : ''}${w?.chem ? ' is-chem' : ''}`} style={w ? { '--g': gradeColor(w.val) } : undefined} title={w ? chemTitle(kit.attrLabel(t), w) : kit.attrLabel(t)}>
               <span className="au-cell-t">{shortLabel(kit.attrLabel(t))}</span>
-              <b className="au-cell-g">{w ? valToGrade(w.val) : '—'}{w?.chem && <ChemMark size={14} />}</b>
+              <b className="au-cell-g">{w ? <ChemGrade w={w} /> : '—'}</b>
               <span className="au-cell-n">{w && up ? 'IF BETTER' : w ? lastName(w.name) : up ? 'UP NOW' : 'OPEN'}</span>
               <span className="au-cell-p">{w ? (w.drawn ? 'DRAW' : w.dbl && !w.price ? 'DBL' : `$${w.price}`) : ''}</span>
             </div>
           )
         })}
       </div>
+      <ChemRail types={m.types} links={chemBy[mine].links} pend={pendBy[mine]} />
+      <ChemLines kit={kit} chem={chemBy[mine]} pend={pendBy[mine]} risk={cardUp ? chemRisk(L, mine, lot, m.types) : null} />
     </div>
   )
 
@@ -449,7 +611,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
         <span className="au-dcard-face">
           <small>{shortLabel(kit.attrLabel(t))}</small>
           <span className="au-dcard-pic">{src ? <img src={src} alt="" draggable={false} /> : <img className="is-logo" src={kit.crest ? kit.crest(c.name, c.team) : kit.logo(c.team)} alt="" draggable={false} />}</span>
-          <b>{valToGrade(c.val)}{c.chem && <ChemMark size={12} />}</b>
+          <b>{valToGrade(c.val)}</b>
           <i>{lastName(c.name)}</i>
           {extra}
         </span>
@@ -495,6 +657,16 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                       ) : <span key={t} className="au-dcard is-empty" />
                     })}
                   </span>
+                  {/* (his links, the drawn cards counted: shown once his last card has turned over) */}
+                  {(() => {
+                    const chem = chemLinks(kit, m.types, { ...got, ...L.won[p.vid] })
+                    return chem.links.length > 0 && (
+                      <span className="au-draw-chem" style={{ '--at': `${n ? 700 + k * DRAW_STEP_MS + 300 : 0}ms` }}>
+                        <ChemRail types={m.types} links={chem.links} />
+                        {chem.links.map(l => <ChemRow key={l.team} kit={kit} l={l} worth={`${linkWorth(l)} · ${signed1(l.ovr)} OVR`} />)}
+                      </span>
+                    )
+                  })()}
                 </div>
               )
             })}
@@ -591,6 +763,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                   : kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(' · ')}</span>}
                 <div className="au-lot-foot">
                   <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt={lot.team} /></span>
+                  {!sold && <ChemCue mine={pendBy[mine]} rival={rivalPend && pendBy[rivalPend.vid]} rivalP={rivalPend} me={mine} />}
                   {/* (a double's grades are on its two cards) */}
                   {!lot.pair && (
                     <div className={`au-grade${shown ? ' is-open' : ''}${lot.known ? ' is-known' : ''}`} aria-label={shown ? `Grade ${valToGrade(lot.val)}` : 'Grade hidden'}>

@@ -17,7 +17,7 @@ import {
   GAMES_MODES, gamesMode, setGamesMode, legacyTiers, ensureSport, sportReady, careerBody, bodyText,
   byeNow, byeRest, byeTrain, byeDrill, byeHurt, byeTraits, byeTarget, stepCost, weekOfGame, seasonWeeks, BYE_REST, hoopSpot, hoopSpotOf, spotMove, answerSpotMove,
   breakNow, januaryNow, januaryOffers, attrOf, dbOvrOf, defCareer,
-  canDeadlineTrade, deadlineTrade, deadlineGame, teamRecord, loadDraftClass, draftCall, SKIP_TALK, talkSkipped, raceNow, racePos, raceAward, pressFor, answerPress, pressSaid, ensureLore, loreReady } from '../../lib/career'
+  canDeadlineTrade, deadlineTrade, deadlineGame, teamRecord, loadDraftClass, draftCall, SKIP_TALK, talkSkipped, raceNow, racePos, raceAward, pressFor, answerPress, pressSaid, ensureLore, loreReady, moneyText, earningsText, allTimeFor, eraHasFor, isEraClubName, eraWx, eraWords, clubCode, awardLabel, analyticsFor, bestsFor, seasonRecord, figureBuild } from '../../lib/career'
 import { RACE_SHORT, RACE_NAME, RACE_AWARDS } from '../../lib/careerAwards'
 import { HOOP_SPOTS, HOOP_SPOT_NAME, hoopGroupOf } from '../../lib/hoopSpot'
 import { GAME_LINE } from '../../lib/seasonDirector'
@@ -46,6 +46,66 @@ import ModeSheet from './ovh-modes/ModeSheet'
 import SubSeg from './ovh-modes/SubSeg'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
+import { hasEras, isCustomEra, eraMeta } from '../../lib/eraMeta'
+import EraPick, { PoolSheet, poolChoices, RosterMenu } from './EraPick'   // (a new career's era, its roster files, and the build's pool)
+import { careerEraReady, ensureCareerEra, eraMissing, eraLabel } from '../../lib/career'
+import { loadRoster } from '../../lib/customRosters'
+// A career in another era (lib/era.js): its league is its own download, so a screen that shows one waits for it the
+// way soccer's waits for its sport. ready: it's in (or there's nothing to load); failed: it was asked for and didn't come
+function useCareerEra(c) {
+  const [, bump] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const ready = !c || careerEraReady(c)
+  useEffect(() => {
+    if (ready) return
+    let off = false
+    setFailed(false)
+    ensureCareerEra(c).then(() => { if (!off) { if (!careerEraReady(c)) setFailed(true); bump(x => x + 1) } }, () => { if (!off) setFailed(true) })
+    return () => { off = true }
+  }, [c?.era, c?.sport, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+  return { ready, failed: !ready && failed, retry: () => { setFailed(false); ensureCareerEra(c).then(() => { if (!careerEraReady(c)) setFailed(true); bump(x => x + 1) }, () => setFailed(true)) } }
+}
+// the era on a card's line: the decade, or the roster file's name
+const eraWord = c => {
+  if (!c?.era || c.era === 'now') return null
+  if (!isCustomEra(c.era)) return `the ${c.era}`
+  let E = null
+  try { E = eraMissing(c) ? null : eraLabel(c) } catch {}
+  return E?.name ?? 'custom roster'
+}
+// A career whose league can't be shown: a roster file this device doesn't have (a save from another device), or an
+// era that didn't load. A plain card and the way on, never a crash.
+function EraGate({ c, missing, onRetry, onExit, setCareer }) {
+  const [imp, setImp] = useState(false)
+  const [note, setNote] = useState(null)
+  const S = SPORT[c.sport] ?? SPORT.nfl
+  // the file brought in: it has to be the league he plays in (his club is in it), then the career runs on it
+  const use = id => {
+    if (!id) return
+    const r = loadRoster(id)
+    if (c.team && !r?.teams.some(t => t.id === c.team)) { setNote(`That file has no ${c.team}. Import the roster this career was started on.`); sfx('deny'); return }
+    setCareer({ ...c, era: `custom:${id}` })
+  }
+  return (
+    <div className={`ag-screen ${S.screen} cr`}>
+      <div className="ag-screen-head">
+        <div><span className="ag-eyebrow">CAREER</span><h1 className="ag-h1">{c.name}</h1></div>
+        <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
+      </div>
+      <div className="ag-screen-body">
+        <div className="cr-slot cr-slot--ask">
+          <p>{missing ? 'This career uses a roster file that isn\'t on this device. Import it to continue.' : 'This career\'s league didn\'t load. Check the connection and try again.'}</p>
+          {note && <p className="cr-era-note">{note}</p>}
+          <div className="cr-slot-acts">
+            <button className="ag-btn ag-btn--ghost" onClick={onExit}>BACK</button>
+            {missing ? <button className="ag-btn ag-btn--gold" onClick={() => { setImp(true); setNote(null); sfx('tap') }}>IMPORT THE ROSTER</button> : <button className="ag-btn ag-btn--gold" onClick={onRetry}>TRY AGAIN</button>}
+          </div>
+        </div>
+      </div>
+      {imp && <RosterMenu S={S} view0="import" cur={c.era} builtIn={eraMeta(c.sport, 'now')} onPick={use} onChange={() => {}} onClose={() => setImp(false)} />}
+    </div>
+  )
+}
 import { aswOpen } from '../../lib/allStarBreak'
 import { isTwoWay, TW_LABEL, TW_NAME, TW_DB_ONLY, defLine } from '../../lib/twoWay'
 // ALL-STAR SATURDAY (basketball): the 3-Point and Slam Dunk Contests at the break, their own screens and their engines
@@ -70,8 +130,10 @@ const FacePick = lazy(() => import('../franchise2/FacePick'))
 
 const gradeColor = spectrumColor   // one shade a step (lib/gradeColors.js)   // rounded like the letter (valToGrade)
 // the last name (a suffix rides along: Harrison Jr.)
-const nick = name => { const w = (name || '').split(' '); return w.length > 2 && /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w[w.length - 1]) ? w.slice(-2).join(' ') : w[w.length - 1] }
+const nick = name => { if (globalThis.__appSafe && isEraClubName(name)) return name; const w = (name || '').split(' '); return w.length > 2 && /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w[w.length - 1]) ? w.slice(-2).join(' ') : w[w.length - 1] }
 const money = n => `$${n}M`
+// (a Career in another era prints its money in that year's dollars: lib/career.js moneyText; today's the same "$9.5M")
+const cash = (c, n) => moneyText(c, n)
 // soccer's helpers live in lib/careerSoccer.js (loaded only for soccer); these reach them once it's in
 const sx = () => SPORT.soccer?.x ?? {}
 const wageText = (n, short) => sx().wageText(n, short), soccerCur = short => sx().soccerCur(short), nationName = n => sx().nationName?.(n) ?? n, nationFlag = n => sx().nationFlag(n)
@@ -86,13 +148,14 @@ function useSport(sport) {
   return ready
 }
 // a contract's pay in the sport's own words: football and basketball a year in dollars, soccer a week in pounds or euros
-const pay = (c, n, short = c?.team) => (c?.sport === 'soccer' ? wageText(n, short) : `${money(n)} a year`)
+const pay = (c, n, short = c?.team) => (c?.sport === 'soccer' ? wageText(n, short) : `${cash(c, n)} a year`)
 // (soccer's money is kept in euros and shown in his club's currency, pounds in the Premier League, at one rate:
 // the weekly wage, a deal's total, a fee and what he's earned all go through lib/careerSoccer.js feeText / wageText)
 const feeText = (n, short) => sx().feeText(n, short)
-const earned = (c, n) => (c?.sport === 'soccer' ? feeText(n, c.team) : money(n))
+const earned = (c, n) => (c?.sport === 'soccer' ? feeText(n, c.team) : c?.era ? earningsText(c) : money(n))
 // a season on a card: football's and basketball's year, soccer's 2026-27 (seasonOf, below)
-const seasonText = (c, y) => (c?.sport === 'soccer' ? seasonOf(y) : y)
+const twoYear = S => !!S && (S.isSoccer || (S.isBucket && !!S.era && !S.era.custom))
+const seasonText = (c, y) => (c?.sport === 'soccer' || (c?.sport === 'bucket' && c?.era && !String(c.era).startsWith('custom')) ? seasonOf(y) : y)
 // his frame in the sport's own units: feet, inches and pounds; a footballer's in centimetres and kilos
 const cmOf = inches => Math.round(inches * 2.54), kgOf = lbs => Math.round(lbs * 0.45359)
 const bodyLine = (c, sep = ' · ') => { const b = careerBody(c); return !b ? null : c.sport === 'soccer' ? `${cmOf(b.height)} cm${sep}${kgOf(b.weight)} kg` : bodyText(b, sep) }
@@ -109,12 +172,12 @@ const RUN_DATE = { month: 'short', day: 'numeric' }
 const photoSrc = p => (p ? (String(p).includes('/') ? p : nflHeadshot(p)) : null)
 // (in the app a man with no photo wears his jersey, found by his name: lib/noPhoto.js; football and basketball)
 const artLg = c => (c?.sport === 'bucket' ? 'nba' : c?.sport === 'nfl' || !c?.sport ? 'nfl' : null)
-const picOf = (c, p, team = null) => photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false ? null : team ?? p.team ?? c?.team) : null)
+const picOf = (c, p, team = null) => photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false || c?.era ? null : team ?? p.team ?? c?.team) : null)
 const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#86ECBA', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
 export const legacyColor = c => LEGACY_COLOR[legacyOf(c).tier] ?? '#b9c4bd'
 // his own drawn face (lib/careerFace.js), in his club's colour: never the account's avatar, never a real man's photo
 // his team's mark behind his face (the logo's address: lib/appArt.js draws our badge in its place)
-const teamMarkUrl = c => (c?.team ? (c.sport === 'bucket' ? `/logos/nba/${c.team}.png` : c.sport === 'soccer' ? `/logos/soccer/${c.team}.png` : c.sport === 'baseball' ? `/logos/mlb/${c.team}.png` : `/logos/${c.team}.png`) : null)
+const teamMarkUrl = c => (c?.team ? (c.era ? sportOf(c).logo(c.team) : c.sport === 'bucket' ? `/logos/nba/${c.team}.png` : c.sport === 'soccer' ? `/logos/soccer/${c.team}.png` : c.sport === 'baseball' ? `/logos/mlb/${c.team}.png` : `/logos/${c.team}.png`) : null)
 function CareerFace({ c, size = 34 }) {
   const url = careerFaceUrl(c, size <= 64)
   return (
@@ -182,7 +245,9 @@ const GAMES_WHAT = { advanced: 'Full-screen games', simple: 'Quick tap games', o
 // A career mini game (combine drill, camp drill, playoff moment) in the career's own mode:
 // SIMPLE plays the original quick games, ADVANCED the full-screen ones, OFF simulates it
 // (empty: training camp, played in an empty stadium; the combine's drills are empty on their own, MgStage's EMPTY_GAMES)
-export function CareerGame({ c, setCareer, skipAll = true, ...p }) {
+export function CareerGame({ c, setCareer, skipAll = true, ...p0 }) {
+  // (another era or an imported league: no club mark on the field by its code, which is another club's today, lib/mg/kit.js fieldFor)
+  const p = c.era ? { ...p0, ...(p0.team ? { team: { ...p0.team, noLogo: true } } : null), ...(p0.opp ? { opp: { ...p0.opp, noLogo: true } } : null) } : p0
   const mode = gamesMode(c)
   const onSkipAll = skipAll ? () => setCareer(setGamesMode(c, 'off')) : null
   // (a game that isn't in yet, either kind: played from the grade, so the career never stalls on it)
@@ -193,7 +258,7 @@ export function CareerGame({ c, setCareer, skipAll = true, ...p }) {
 }
 export const gameTitle = (c, game) => (gamesMode(c) === 'simple' ? SIMPLE_GAMES[game]?.title : null) ?? GAMES[game]?.title
 // his position on a card: a basketball career's spot (PG to C), everyone else's position
-const posTag = c => (c.sport === 'bucket' ? hoopSpot(c) : isTwoWay(c) ? TW_LABEL : POS_LABEL[c.pos])
+const posTag = c => (c.sport === 'bucket' ? (c.era ? eraWords(c, hoopSpot(c)) : hoopSpot(c)) : isTwoWay(c) ? TW_LABEL : POS_LABEL[c.pos])
 // Soccer's nationality: all 211 of FIFA's countries, so a sheet in place of a long menu: a search box, then every country under
 // its confederation, flag and name, two to a row on a phone (the one picked marked)
 const CONF_ORDER = [['UEFA', 'EUROPE'], ['CONMEBOL', 'SOUTH AMERICA'], ['CAF', 'AFRICA'], ['AFC', 'ASIA'], ['CONCACAF', 'NORTH AND CENTRAL AMERICA'], ['OFC', 'OCEANIA']]
@@ -252,6 +317,9 @@ function NewSlot({ S, onStart, onCancel }) {
   })
   // (football: the two-way WR/DB is a pick of its own, right after WR: built as a receiver, then the corner's own ratings)
   const posList = S.id === 'nfl' ? S.positions.flatMap(p => (p === 'wr' ? ['wr', 'wrdb'] : [p])) : S.positions
+  // (owner 12-06: football's ten were jammed into one row on a phone, WR/DB running into TE: two rows there, the
+  // offense's five over the line's and the defense's; one row where it fits. career-legacy.css .cr-pos--rows)
+  const posRows = S.id === 'nfl' && posList.length > 6 ? Math.ceil(posList.length / 2) : 0
   // basketball: one of the five spots (a PG, SG or SF is built as a guard, a PF or C as a big), the last one picked
   const [spot, setSpot] = useState(() => {
     let saved = null
@@ -266,7 +334,11 @@ function NewSlot({ S, onStart, onCancel }) {
   }
   const [games, setGames] = useState('advanced')
   const [start, setStart] = useState('draft')   // football QB, WR, RB, TE, DL, LB, DB: straight to the draft, or college first
-  const college = (CFB_LIVE && S.id === 'nfl' && (COLLEGE_POS.includes(pos) || pos === 'wrdb')) || (CBB_LIVE && S.id === 'bucket')
+  // the era the career starts in (football and basketball: lib/eraMeta.js): the 60s, the 90s, today, or a roster file brought in
+  const eras = hasEras(S.id)
+  const [era, setEra] = useState('now')
+  // (college is today's only: no START IN COLLEGE in an old era or on a custom roster)
+  const college = ((CFB_LIVE && S.id === 'nfl' && (COLLEGE_POS.includes(pos) || pos === 'wrdb')) || (CBB_LIVE && S.id === 'bucket')) && (!eras || era === 'now')
   const [nation, setNation] = useState(() => (S.isSoccer ? lastNation() ?? 'ENG' : null))
   const [nationOpen, setNationOpen] = useState(false)
   // his face: a coherent random man to start, keyed by this name step (lib/careerFace.js)
@@ -287,7 +359,7 @@ function NewSlot({ S, onStart, onCancel }) {
   const [numOpen, setNumOpen] = useState(false)
   const numC = { sport: S.id, pos: S.isBucket ? hoopGroupOf(spot) : pos === 'wrdb' ? 'wr' : pos, build: {}, name: `${first} ${last}`.trim() || 'Guest', number }
   return (
-    <form id="cr-new-form" className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number) }}>
+    <form id="cr-new-form" className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number, eras ? era : 'now') }}>
       <span className="ag-eyebrow">POSITION</span>
       {S.isBucket ? <>
         <div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': HOOP_SPOTS.length }}>
@@ -296,9 +368,9 @@ function NewSlot({ S, onStart, onCancel }) {
           ))}
         </div>
         <p className="cr-note">{HOOP_SPOT_NAME[spot]}: built as a {hoopGroupOf(spot)}, and he plays {spot} wherever he goes.</p>
-      </> : <><div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': posList.length + (S.soon?.length ?? 0) }}>
-        {posList.map(p => (
-          <button key={p} type="button" role="radio" aria-checked={pos === p} aria-label={p === 'wrdb' ? TW_NAME : undefined} className={pos === p ? 'is-on' : ''} onClick={() => { setPos(p); sfx('tap') }}>{p === 'wrdb' ? TW_LABEL : POS_LABEL[p]}</button>
+      </> : <><div className={`cr-pos${posRows ? ' cr-pos--rows' : ''}`} role="radiogroup" aria-label="Position" style={{ '--n': posList.length + (S.soon?.length ?? 0), '--half': posRows }}>
+        {posList.map((p, i) => (
+          <button key={p} type="button" role="radio" aria-checked={pos === p} aria-label={p === 'wrdb' ? TW_NAME : undefined} className={`${pos === p ? 'is-on' : ''}${posRows && i >= posRows ? ' is-r2' : ''}${posRows && i === posRows ? ' is-r2s' : ''}`} onClick={() => { setPos(p); sfx('tap') }}>{p === 'wrdb' ? TW_LABEL : POS_LABEL[p]}</button>
         ))}
         {(S.soon ?? []).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={false} disabled className="is-soon">{label}<small>COMING SOON</small></button>)}
       </div>
@@ -334,6 +406,12 @@ function NewSlot({ S, onStart, onCancel }) {
       </button>
       {numOpen && <NumberSheet c={numC} cur={number ?? jerseyOf(numC)} onPick={x => { setNum(x); setNumOpen(false); sfx('tap') }} onClose={() => setNumOpen(false)} />}
       {/* the career's mini games, for the whole career (it can still be changed on the career screen) */}
+      {eras && (
+        <>
+          <span className="ag-eyebrow cr-games-label">ERA</span>
+          <EraPick S={S} value={era} onChange={setEra} />
+        </>
+      )}
       {college && (
         <>
           <span className="ag-eyebrow cr-games-label">START</span>
@@ -373,8 +451,8 @@ function SlotCard({ c, S, onOpen, onDelete }) {
   return (
     <div className="cr-slot">
       <button className="cr-slot-main" onClick={onOpen}>
-        {c.team ? <img src={S.logo(c.team)} alt="" className="cr-slot-logo" /> : <span className="cr-slot-logo cr-slot-pos">{posTag(c)}</span>}
-        <span className="cr-slot-txt"><b>{c.name}</b><small>{posTag(c)}{c.fit ? ` · ${c.sport === 'soccer' ? c.fit.name : nick(c.fit.name)}` : ''} · {where} · age {c.age}</small></span>
+        {c.team ? <img src={(c.era ? sportOf(c) : S).logo(c.team)} alt="" className="cr-slot-logo" /> : <span className="cr-slot-logo cr-slot-pos">{posTag(c)}</span>}
+        <span className="cr-slot-txt"><b>{c.name}</b><small>{posTag(c)}{c.fit ? ` · ${c.sport === 'soccer' ? c.fit.name : nick(c.fit.name)}` : ''}{eraWord(c) ? ` · ${eraWord(c)}` : ''} · {where} · age {c.age}</small></span>
         <span className="cr-slot-ovr"><b>{c.ovr}</b><small>OVR</small></span>
       </button>
       <button className="cr-slot-x" onClick={() => setAsk(true)} aria-label={`Delete ${c.name}'s career`}>DELETE</button>
@@ -392,6 +470,10 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
   // (phone: the saves, the past careers and how it works are three sections under the title; NEW CAREER held at the bottom)
   const F = useFootSlot('cr-foot')
   const [view, setView] = useState('saves')
+  const [poolAsk, setPoolAsk] = useState(null)     // a new career waiting on its build's pool: today's players or the all-time ones
+  // (a save in another era: its league asked for, the cards drawn again once it's in)
+  const [, eraIn] = useState(0)
+  useEffect(() => { let off = false; for (const c of slots ?? []) if (c?.era && !careerEraReady(c)) ensureCareerEra(c).then(() => { if (!off) eraIn(n => n + 1) }, () => {}); return () => { off = true } }, [slots])
   useEffect(() => { let off = false; loadSlots(sport, uid).then(l => { if (off) return; setSlots(l); syncPastCareers(sport, uid, l).then(r => { if (!off) setRuns(r) }, () => {}) }); return () => { off = true } }, [sport, uid])
   if (!ready) return null
   const free = slots ? slots.findIndex(c => !c) : -1   // the next open save
@@ -425,7 +507,11 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
           {!slots ? <SkCards n={3} label="Loading your saves" /> : <>
             {slots.map((c, i) => c && !(fit && naming != null) && <SlotCard key={`c${i}`} c={c} S={S} onOpen={() => onOpen(c)} onDelete={() => { clearCareer(sport, uid, i); setNaming(null); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
             {free < 0 ? <div className="tk-runs-empty">Every save is in use. Delete one to start a new career.</div>
-              : naming === free ? <NewSlot key={`n${free}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number) => onNew(free, name, pos, games, S.isSoccer ? nation : start, spot, face, number)} onCancel={() => setNaming(null)} />
+              : naming === free ? <NewSlot key={`n${free}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number, era = 'now') => {
+                // (football and basketball: the build's pool is asked first, where the position has an all-time pool to offer)
+                const args = [free, name, pos, games, S.isSoccer ? nation : start, spot, face, number], choices = hasEras(S.id) ? poolChoices(S, pos) : null
+                if (choices) setPoolAsk({ args, era, name, choices }); else if (hasEras(S.id)) onNew(...args, era, 'current'); else onNew(...args)
+              }} onCancel={() => setNaming(null)} />
               : fit ? <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); setView('saves'); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>
               : <button className="cr-slot cr-slot--empty" onClick={() => { setNaming(free); sfx('tap') }}><span>+</span> NEW CAREER</button>}
           </>}
@@ -445,11 +531,12 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
               const Row = r.archive ? 'button' : 'div'
               return (
               <Row key={r.at + '-' + i} {...(r.archive ? { type: 'button', onClick: () => { setPast(r); sfx('tap') }, 'aria-label': `Open ${r.name || 'this'} career` } : {})} className={`cr-run${r.hof ? ' is-hof' : ''}${r.archive ? ' is-open' : ''}`}>
-                <span className="cr-run-logo">{r.team ? <img src={S.logo(r.team)} alt="" loading="lazy" /> : <b>{POS_LABEL[r.pos] ?? r.pos}</b>}</span>
+                <span className="cr-run-logo">{r.team && !r.era ? <img src={S.logo(r.team)} alt="" loading="lazy" /> : r.team ? <b>{r.team}</b> : <b>{POS_LABEL[r.pos] ?? r.pos}</b>}</span>
                 <span className="cr-run-name">{r.name || 'Unnamed'}</span>
                 <span className="cr-run-pts"><b>{r.score}</b><small>LEGACY</small></span>
                 <span className="cr-run-chips">
                   <i>{POS_LABEL[r.pos] ?? r.pos}</i>
+                  {r.era && r.era !== 'now' && <i>{isCustomEra(r.era) ? 'CUSTOM ROSTER' : `THE ${String(r.era).toUpperCase()}`}</i>}
                   {r.hof ? <i className="is-hof"><IconCrown size={11} /> {S.isSoccer ? 'LEGEND' : 'HALL OF FAME'}</i> : <i>{String(r.tier).toUpperCase()}</i>}
                   {(r.ranked ?? r.rank <= 15) && <i className="is-rank">NO. {r.rank} ALL-TIME</i>}
                   {r.comeback && <i>COMEBACK</i>}
@@ -462,6 +549,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
           </section>
         )}
         {past && <PastCareer r={past} S={S} onClose={() => setPast(null)} />}
+        {poolAsk && <PoolSheet name={poolAsk.name} choices={poolAsk.choices} onPick={pool => { const a = poolAsk; setPoolAsk(null); onNew(...a.args, a.era, pool) }} onClose={() => setPoolAsk(null)} />}
       </div>
       {F.slot}
     </div>
@@ -507,7 +595,7 @@ function PastCareer({ r, S, onClose }) {
           <span className="cr-past-score"><b>{a.legacy.score}</b><small>LEGACY</small></span>
           <span className="cr-past-tier">
             <b>{String(a.legacy.tier).toUpperCase()}</b>
-            <small>{a.legacy.ranked ? `No. ${a.legacy.rank} ${S.isBucket ? '' : `${POS_LABEL[pos] ?? ''} `}career ever` : `Outside the top ${a.legacy.of}`}</small>
+            <small>{a.legacy.ranked ? `No. ${a.legacy.rank} ${S.isBucket ? '' : `${POS_LABEL[pos] ?? ''} `}career ever` : (a.legacy.of > 1 ? `Outside the top ${a.legacy.of}` : 'Not on the board yet')}</small>
             <small>{a.hof?.in ? `${S.isSoccer ? 'Legend' : 'Hall of Fame'} · ${a.hof.ballot} (${a.hof.pct}%)` : a.hof?.ballot ?? ''}</small>
             <small>Retired at {a.age}{a.college ? ` · ${a.college}` : ''}</small>
           </span>
@@ -525,10 +613,10 @@ function PastCareer({ r, S, onClose }) {
                 {a.seasons.map(s => (
                   <tr key={s.year} className={`cr-seasons-row${s.champion ? ' is-ring' : ''}`}>
                     <th scope="row">{S.isSoccer ? seasonOf(s.season) : s.season}</th>
-                    <td className="cr-seasons-team">{s.team && <img src={S.logo(s.team)} alt={s.team} loading="lazy" />}{S.isSoccer && s.team ? clubWord(S.teamOf(s.team)?.name, true) : null}</td>
+                    <td className="cr-seasons-team">{s.team && (a.era ? <b>{s.team}</b> : <img src={S.logo(s.team)} alt={s.team} loading="lazy" />)}{S.isSoccer && s.team ? clubWord(S.teamOf(s.team)?.name, true) : null}</td>
                     <td>{s.age}</td>
                     <td>{s.ovr}{s.dbOvr ? `/${s.dbOvr}` : ''}</td>
-                    <td>{S.isSoccer && s.draws != null ? `${s.wins}-${s.draws}-${s.losses}` : `${s.wins}-${s.losses}`}</td>
+                    <td>{S.isSoccer && s.draws != null ? `${s.wins}-${s.draws}-${s.losses}` : `${seasonRecord(s).wins}-${seasonRecord(s).losses}`}</td>
                     {cols.map(k => <td key={k}>{s.stats?.[k] == null ? '—' : fmtK(S, k, s.stats[k])}</td>)}
                     {dcols.map(([k], i) => <td key={`d${k}`} className={i ? undefined : 'cr-seasons-def'}>{s.def ? fmt(s.def[k]) : '—'}</td>)}
                     <td className="cr-seasons-ico">{s.champion && <IconRing size={13} />}{s.award && <IconTrophy size={13} />}{s.allPro ? <IconMedal size={13} /> : s.proBowl ? <IconStar size={13} /> : null}</td>
@@ -564,7 +652,7 @@ function Model({ c, devPick }) {
   const tellWhy = t => { const w = upgradeBlock(c, t); if (!w) return; clearTimeout(whyT.current); setWhy({ text: w, k: Date.now() }); whyT.current = setTimeout(() => setWhy(null), 3200); sfx('tap') }
   const cap = captainOf(c)
   // (his figure in his face's skin, so the face and the body match: a career with a face of its own)
-  const shown = useMemo(() => { const b = inTeamColors(c.build, c.fit, jerseyOf(c), cap); const sk = c.face?.skin; return sk && b ? Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v && typeof v === 'object' && 'skinColor' in v ? { ...v, skinColor: sk } : v])) : b }, [c.build, c.fit, c.number, c.team, c.roster, cap.on, cap.years, c.face?.skin]) // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => { const b = c.era ? figureBuild(c, jerseyOf(c), cap) : inTeamColors(c.build, c.fit, jerseyOf(c), cap); const sk = c.face?.skin; return sk && b ? Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v && typeof v === 'object' && 'skinColor' in v ? { ...v, skinColor: sk } : v])) : b }, [c.build, c.fit, c.number, c.team, c.roster, cap.on, cap.years, c.face?.skin]) // eslint-disable-line react-hooks/exhaustive-deps
   const Card = ({ t }) => {
     const ch = c.build[t]
     const maxed = !!ch && maxedTrait(ch.val, ch, t)
@@ -651,9 +739,9 @@ function LegacyMeter({ c, slim = false, onOpen = null }) {
     <div className="cr-legacy">
       <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY TIER · {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> LEGACY PTS</small></b></div>
       <div className="cr-legacy-bar"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
-      <div className="cr-legacy-foot"><span>{L.next ? `${L.next.at - L.score} more points to reach the ${L.next.name} tier` : 'The top tier'}</span><span>{c.sport === 'soccer' ? (L.ranked ? `No. ${L.rank} attacker\u2019s career ever` : `Outside the top ${L.of} attackers ever`) : L.ranked ? `No. ${L.rank} ${POS_LABEL[c.pos]} career ever` : `Outside the top ${L.of} ${POS_LABEL[c.pos]} careers`}</span></div>
+      <div className="cr-legacy-foot"><span>{L.next ? `${L.next.at - L.score} more points to reach the ${L.next.name} tier` : 'The top tier'}</span><span>{c.sport === 'soccer' ? (L.ranked ? `No. ${L.rank} attacker\u2019s career ever` : `Outside the top ${L.of} attackers ever`) : L.ranked ? `No. ${L.rank} ${POS_LABEL[c.pos]} career ever` : (L.of > 1 ? `Outside the top ${L.of} ${POS_LABEL[c.pos]} careers` : 'Not on the board yet')}</span></div>
       {c.sport === 'nfl' && <GoatBoard c={c} L={L} />}
-      {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? 'Finals MVPs, Defensive Player of the Year awards, scoring titles, ' : ''}`}rings, playoff runs, records and the career's numbers: the same formula that scores the all-time greats' real careers.</p>}
+      {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? `${eraHasFor(c, 'fmvp') ? 'Finals MVPs, ' : ''}${eraHasFor(c, 'DPOY') ? 'Defensive Player of the Year awards, ' : ''}scoring titles, ` : ''}`}rings, playoff runs, records and the career's numbers: the same formula that scores the all-time greats' real careers.</p>}
       <Extras c={c} />
     </div>
   )
@@ -737,7 +825,7 @@ function Draft({ c, setCareer }) {
     return (
       <FootSlot.Provider value={F.el}>
       <div className={`ag-screen ${S.screen} cr${F.cls}`}>
-        {head(`${S.ui?.combine ?? (soccer ? 'ACADEMY TRIALS' : 'THE COMBINE')} · ${posTag(c)}`, allDone ? (soccer ? `${nick(c.name)}'s trials` : `${nick(c.name)}'s numbers`) : next.label)}
+        {head(`${S.ui?.combine ?? (soccer ? 'ACADEMY TRIALS' : eraWords(c, 'THE COMBINE'))} · ${posTag(c)}`, allDone ? (soccer ? `${nick(c.name)}'s trials` : `${nick(c.name)}'s numbers`) : next.label)}
         <div className="ag-screen-body">
           {c.college && <p className="cr-note cr-college">Out of {c.sport === 'bucket' ? 'College Basketball' : 'College Football'}: {c.college.seasons?.length ? c.college.line : <>{c.college.schoolName ?? c.college.school}{c.college.line ? ` · ${c.college.line}` : ''}</>}</p>}
           {!allDone && <CareerGame c={c} setCareer={setCareer} skipAll={false} retry redo key={next.id} game={next.id} build={c.build} pos={combinePos(c)} seed={`${c.seed}-cb-${next.id}`} lock={`${c.seed}-cb-${next.id}`} onDone={res => setCareer(recordCombine(c, next.id, res.score, res.raw))} />}
@@ -752,14 +840,14 @@ function Draft({ c, setCareer }) {
           </div>
           {allDone ? (
             <>
-              <p className="cr-note ag-pop">{S.ui?.combineDone ? S.ui.combineDone(c) : canSkipTalk && c.draft.combine.some(d => d.dnp) ? `${c.name} sat out ${c.draft.combine.every(d => d.dnp) ? 'the combine' : 'the rest of the combine'}. Teams go off his ${c.sport === 'bucket' ? 'film and private workouts' : 'tape and his pro day'}, and the projection moved with it. Next: four teams picking near his projected range want a sit-down.` : soccer ? `The scouts saw every trial, and their report moved with it. Next: the coaches and scouts at four clubs want to sit down with ${c.name}.` : `Scouts saw the whole workout, and the projection moved with it. Next: four teams picking near ${c.name}'s projected range want a sit-down.`}</p>
+              <p className="cr-note ag-pop">{S.ui?.combineDone ? S.ui.combineDone(c) : canSkipTalk && c.draft.combine.some(d => d.dnp) ? eraWords(c, `${c.name} sat out ${c.draft.combine.every(d => d.dnp) ? 'the combine' : 'the rest of the combine'}. Teams go off his ${c.sport === 'bucket' ? 'film and private workouts' : 'tape and his pro day'}, and the projection moved with it. Next: four teams picking near his projected range want a sit-down.`) : soccer ? `The scouts saw every trial, and their report moved with it. Next: the coaches and scouts at four clubs want to sit down with ${c.name}.` : `Scouts saw the whole workout, and the projection moved with it. Next: four teams picking near ${c.name}'s projected range want a sit-down.`}</p>
               <Foot><button className={`ag-btn${IS_APP ? ' ag-btn--gold' : ''} tk-intro-go`} onClick={() => { setCareer(setupInterviews({ ...c, step: 'interview' })); setStep('interview'); sfx('tap') }}>{soccer ? 'MEET THE CLUBS' : 'THE INTERVIEWS'} <IconArrow size={16} /></button></Foot>
             </>
           ) : (
             <>
               <p className="cr-note">{soccer ? `${{ 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five' }[c.draft.combine.length] ?? c.draft.combine.length} trials in front of the scouts. Each one can be taken again once, and the better go counts. The trait sets the range; how the trial goes sets the number.` : `${c.draft.combine.length === 2 ? 'Two' : 'Three'} drills, one go each. The trait sets the range; how the drill goes sets the number.`}</p>
-              {canSkipTalk && <p className="cr-note">{c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out: Fernando Mendoza skipped the 2026 combine. Teams go off his college tape and his pro day instead.'} A top pick loses little; a prospect on the fence can slide, and his range gets wider.</p>}
-              <button className="ag-btn ag-btn--ghost" onClick={() => { setCareer(skipCombine(c)); sfx('tap') }}>{S.ui?.combineSkip ?? (soccer ? 'SKIP THE TRIALS' : canSkipTalk ? (c.draft.combine.some(d => d.score != null) ? 'SKIP THE REST' : 'SKIP THE COMBINE') : 'SKIP COMBINE')}</button>
+              {canSkipTalk && <p className="cr-note">{c.era ? eraWords(c, c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out. Teams go off his college tape and his pro day instead.') : c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out: Fernando Mendoza skipped the 2026 combine. Teams go off his college tape and his pro day instead.'} A top pick loses little; a prospect on the fence can slide, and his range gets wider.</p>}
+              <button className="ag-btn ag-btn--ghost" onClick={() => { setCareer(skipCombine(c)); sfx('tap') }}>{S.ui?.combineSkip ?? (soccer ? 'SKIP THE TRIALS' : canSkipTalk ? (c.draft.combine.some(d => d.score != null) ? 'SKIP THE REST' : eraWords(c, 'SKIP THE COMBINE')) : 'SKIP COMBINE')}</button>
             </>
           )}
           {/* the comp, from the start of the pre-draft: who this build plays like */}
@@ -847,9 +935,10 @@ function Draft({ c, setCareer }) {
       <div className="ag-screen-head"><div><span className="ag-eyebrow">DRAFT DAY</span><h1 className="ag-h1">{landed ? (mine?.udfa ? 'Signed' : 'Drafted') : 'On the clock'}</h1></div></div>
       <div className="ag-screen-body">
         <div className="cr-ticker ag-pop">
-          {picks.slice(0, shown).map(p => (
-            <div key={p.o} className={`cr-pick${p.you ? ' is-you' : ''}`}>
-              <span className="cr-pick-n">{p.udfa ? <small>UNDRAFTED</small> : <><small>RD {p.round}</small>{p.slot}</>}</span>
+          {picks.slice(0, shown).map((p, pi) => (
+            <div key={p.terr ? `t${pi}` : p.o} className={`cr-pick${p.you ? ' is-you' : ''}`}>
+              {/* (a territorial pick, basketball through 1965: made before the first round, it has no number) */}
+              <span className="cr-pick-n">{p.udfa ? <small>UNDRAFTED</small> : p.terr ? <small>{p.label ?? 'Territorial pick'}</small> : <><small>RD {p.round}</small>{p.slot}</>}</span>
               <img src={logoFor(p.team)} alt="" />
               <span className="cr-pick-txt">{p.you ? <b><Scramble text={`${c.name} · ${posTag(c)}`} ms={900} /></b> : <><b><Scramble text={p.player} ms={500} /></b><small>{p.pos}{p.col ? ` · ${p.col}` : ''}</small></>}{p.trade && <small className="cr-pick-trade">TRADED UP</small>}</span>
             </div>
@@ -862,9 +951,9 @@ function Draft({ c, setCareer }) {
             <div className="cr-land ag-pop" style={{ '--tc': c.fit.color }}>
               <img src={logoFor(c.team)} alt="" className="cr-land-logo" />
               <div className="cr-land-txt">
-                <span className="ag-eyebrow">{mine.udfa ? 'UNDRAFTED FREE AGENT' : `${pickText(mine.o, c.sport).toUpperCase()} · NO. ${mine.o} OVERALL`}</span>
+                <span className="ag-eyebrow">{mine.udfa ? 'UNDRAFTED FREE AGENT' : `${(c.era && mine.round ? `Round ${mine.round}, Pick ${mine.slot}` : pickText(mine.o, c.sport)).toUpperCase()} · NO. ${mine.o} OVERALL`}</span>
                 <b>{c.fit.name}</b>
-                <small>{S.x?.landText ? S.x.landText(c) : <>Rookie deal: {c.contract.years} yrs · {money(c.contract.perYear)} a year{c.contract.option ? (S.isBucket ? ' · team options' : ' · 5th-year option') : ''}</>}</small>
+                <small>{S.x?.landText ? S.x.landText(c) : <>Rookie deal: {c.contract.years} yrs · {cash(c, c.contract.perYear)} a year{c.contract.option ? (S.isBucket ? ' · team options' : ' · 5th-year option') : ''}</>}</small>
               </div>
             </div>
             <Lineup c={c} />
@@ -981,10 +1070,10 @@ function Lineup({ c }) {
             return <>
               <i className="crl-los" />
               <At p={cbs[0]} slot="CB" col={1} row={1} edge="l" />
-              <At p={edges[0]} slot="LEDGE" col={2} row={1} low={tight} />
+              <At p={edges[0]} slot={`L${eraWords(c, 'EDGE')}`} col={2} row={1} low={tight} />
               <At p={dts[0]} slot="DT1" col={3} row={1} />
               <At p={dts[1]} slot="DT2" col={4} row={1} low={tight} />
-              <At p={edges[1]} slot="REDGE" col={5} row={1} />
+              <At p={edges[1]} slot={`R${eraWords(c, 'EDGE')}`} col={5} row={1} />
               <At p={cbs[1]} slot="CB" col={6} row={1} edge="r" low={tight} />
               <At p={lbs[1]} slot="WILL" col={2} row={2} />
               <At p={lbs[0]} slot="MIKE" col="3 / 5" row={2} />
@@ -1021,14 +1110,14 @@ function Lineup({ c }) {
       <div className="crl-bench">
         <span className="ag-eyebrow">BENCH</span>
         {L.reserves.map((p, i) => (
-          <span key={p.name + i} className={`crl-depth crl-depth--bench${p.you ? ' is-you' : ''}`}><b>{p.you ? c.name : p.name}</b><small>{hoopSpotOf(p)} · age {p.you ? c.age : p.age}</small><em style={{ background: gradeColor(ovrGradeVal(p.ovr)) }}>{p.ovr}</em></span>
+          <span key={p.name + i} className={`crl-depth crl-depth--bench${p.you ? ' is-you' : ''}`}><b>{p.you ? c.name : p.name}</b><small>{eraWords(c, hoopSpotOf(p))} · age {p.you ? c.age : p.age}</small><em style={{ background: gradeColor(ovrGradeVal(p.ovr)) }}>{p.ovr}</em></span>
         ))}
       </div>
       ) : (
       <div className="crl-bench">
-        <span className="ag-eyebrow">DEPTH CHART · {c.pos === 'ol' ? OL_SPOT_NAME[olSpot(c)] : c.pos === 'dl' ? (dlSpot(c) === 'dt' ? 'DEFENSIVE TACKLE' : 'EDGE') : c.pos === 'db' ? (dbSpot(c) === 's' ? 'SAFETY' : 'CORNERBACK') : POS_NAME[c.pos].toUpperCase()}</span>
+        <span className="ag-eyebrow">DEPTH CHART · {c.pos === 'ol' ? OL_SPOT_NAME[olSpot(c)] : c.pos === 'dl' ? (dlSpot(c) === 'dt' ? 'DEFENSIVE TACKLE' : eraWords(c, 'EDGE') === 'DE' ? 'DEFENSIVE END' : 'EDGE') : c.pos === 'db' ? (dbSpot(c) === 's' ? 'SAFETY' : 'CORNERBACK') : POS_NAME[c.pos].toUpperCase()}</span>
         {dc.all.map((p, i) => (
-          <span key={p.name + i} className={`crl-depth${p.you ? ' is-you' : ''}`}><i>{S.isBucket ? i + 1 : `${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? dlSpotLabel(dlSpot(c)) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}${i + 1}`}</i><b>{p.name}</b><small>{p.out ? <em className="crl-out">{p.out}</em> : `${p.ovr} OVR · age ${p.age}`}</small></span>
+          <span key={p.name + i} className={`crl-depth${p.you ? ' is-you' : ''}`}><i>{S.isBucket ? i + 1 : `${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}${i + 1}`}</i><b>{p.name}</b><small>{p.out ? <em className="crl-out">{p.out}</em> : `${p.ovr} OVR · age ${p.age}`}</small></span>
         ))}
       </div>
       )}
@@ -1109,7 +1198,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const pickSub = (t, v) => setSub(o => ({ ...o, [t]: v }))
   const D = useRef(null)
   const boosts = useProgress().boosts ?? {}
-  const ready = useSport(c?.sport ?? 'nfl')
+  // (a career in another era waits for its league; one on a roster file this device doesn't have says so: EraGate)
+  const sportIn = useSport(c?.sport ?? 'nfl'), eraSt = useCareerEra(c), eraGone = !!c?.era && sportIn && eraMissing(c)
+  const ready = sportIn && eraSt.ready && !eraGone
   // the player's own name (picked when the career began); never "You"
   // every change is saved as it lands. A save this device can't keep (its storage full, lib/career.js saveCareer):
   // the screen says so and keeps trying, every few seconds and on every change, until one goes in
@@ -1119,6 +1210,8 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const retrySave = () => { if (cRef.current) setSaveBad(!saveCareer(cRef.current)) }
   useEffect(() => { if (!saveBad) return; const t = setInterval(retrySave, 8000); return () => clearInterval(t) }, [saveBad]) // eslint-disable-line
   useEffect(() => { if (ready && c?.phase === 'season' && c.active && !D.current) D.current = resumeSeason(c) }, [c?.phase, ready]) // eslint-disable-line
+  if (c && sportIn && (eraGone || eraSt.failed)) return <EraGate c={c} missing={eraGone} onRetry={eraSt.retry} onExit={onExit} setCareer={setCareer} />
+  if (c && sportIn && !eraSt.ready) return <div className="ag-screen ag-screen--wait" />
   if (!c || !ready) return null
   const S = sportOf(c), logoFor = S.logo
   const bad = saveBad && <SaveBad signedIn={!!c.uid} onRetry={retrySave} />
@@ -1194,7 +1287,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const brkOn = S.isSoccer && breakNow(c), janOn = S.isSoccer && januaryNow(c) && (januaryOffers(c).length > 0 || !!c.talks)
   const soccerStop = (brkOn && !a.brk.called) || janOn
   const getD = () => { if (!D.current) D.current = resumeSeason(c); return D.current }
-  const teamNick = (c.fit?.name ?? '').split(' ').pop()
+  const teamNick = c.era && globalThis.__appSafe ? c.fit?.name ?? '' : (c.fit?.name ?? '').split(' ').pop()
   const seasonOver = a && a.k >= total && !a.moment && !a.injury && !a.po
   const last = c.seasons[c.seasons.length - 1]
   // soccer, the league done: the season as it's booked (the director's final: the table, the cup, Europe), so the card
@@ -1278,7 +1371,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
               ? <><span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
-              : <span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')} · ` : ''}{c.season}</span>}
+              : <span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')} · ` : ''}{seasonText(c, c.season)}</span>}
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK · ALL SEASONS PLAYED' : `COMEBACK · YEAR ${cb.n} OF ${cb.of}`}</span>}
           </div>
         </div>
@@ -1294,7 +1387,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
 
         {tab === 'season' && c.phase === 'preseason' && (
           <section className="ag-card cr-sec ag-pop">
-            <div className="ag-card-head"><span className="ag-eyebrow">SEASON {S.isSoccer ? seasonOf(c.season) : c.season} · {(S.x?.isDown?.(c) ? S.x.tier2Name(c.team) : c.fit.status).toUpperCase()}</span></div>
+            <div className="ag-card-head"><span className="ag-eyebrow">SEASON {twoYear(S) ? seasonOf(c.season) : c.season} · {(S.x?.isDown?.(c) ? S.x.tier2Name(c.team) : c.fit.status).toUpperCase()}</span></div>
             {/* (soccer: his place and the kick-off first, above the fold; the goals, the ageing and the deal under them) */}
             {lead && preDepth}
             {lead && preGo}
@@ -1351,7 +1444,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
                   <p className="cr-note">{fin ? `${c.fit.name} finish ${ordinalOf(fin.seed)} in ${inLeague(fin.league?.name)}${fin.league?.tier === 2 ? (fin.promoted ? (fin.seed === 1 ? ' and go up as champions' : ' and go up') : promo ? ' and go into the play-offs' : ': no promotion this year') : fin.champion ? ': champions' : fin.relegated ? ` and go down to ${S.x?.tier2Name?.(c.team) ?? 'the second tier'}` : promo && !promo.up ? ': the relegation play-off to come' : ''}. ` : 'The league is in. '}{!nights ? 'No cup final and no European knockouts this year.' : a.out ? `${c.name} is out for the season: the club plays ${nights.what.replace(/^T/, 't')} without him.` : `Still to play: ${nights.what.replace(/^T/, 't')}.`}{nights?.tour ? '' : summerLine(c)}</p>
                   <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{nights && !a.out ? nights.go : 'WRAP THE SEASON'} <IconArrow size={16} /></button></Foot>
                 </> : (() => { const pct = teamRec ? teamRec.wins / Math.max(1, teamRec.wins + teamRec.losses) : wins / Math.max(1, wins + losses); const sport = S.ui?.sportWord ?? (S.isBucket ? 'basketball' : 'football'); return <>
-                  <p className="cr-note">{teamRec ? `The ${teamNick} finish ${teamRec.wins}–${teamRec.losses}. ` : ''}{pct >= 0.58 ? `Playoff ${sport}. Let's see how far it goes.` : pct >= 0.45 ? (S.ui?.bubble ?? (S.isBucket ? 'On the bubble. The play-in might decide it.' : 'On the bubble. The tiebreakers decide it.')) : 'No postseason this year. Book it and move on.'}</p>
+                  <p className="cr-note">{teamRec ? `The ${teamNick} finish ${teamRec.wins}–${teamRec.losses}. ` : ''}{pct >= 0.58 ? `Playoff ${sport}. Let's see how far it goes.` : pct >= 0.45 ? (S.ui?.bubble ?? (S.isBucket && !S.era ? 'On the bubble. The play-in might decide it.' : 'On the bubble. The tiebreakers decide it.')) : 'No postseason this year. Book it and move on.'}</p>
                   <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{pct >= 0.45 ? 'INTO THE PLAYOFFS' : 'WRAP THE SEASON'} <IconArrow size={16} /></button></Foot>
                 </> })()}
               </div>
@@ -1361,7 +1454,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
                 <Chunk key={`c${e.k}`} c={c} e={e} />
               ) : e.g ? (
                 <div key={`g${e.k}`} className="cr-feed-game">
-                  <NowCard game={e.g} pos={c.pos} sport={c.sport} team={{ short: e.g.tm ?? c.team }} logoFor={x => logoFor(S.teams.find(t => t.short === x || t.name === x)?.short ?? x)} idx={e.k - 1} total={total} />
+                  <NowCard game={e.g} pos={c.pos} sport={c.sport} team={c.era ? { short: e.g.tm ?? c.team, name: S.teamOf(e.g.tm ?? c.team).name } : { short: e.g.tm ?? c.team }} logoFor={x => logoFor(S.teams.find(t => t.short === x || t.name === x)?.short ?? x)} idx={e.k - 1} total={total} />
                   {(e.hits?.filter(h => h.big).length > 0 || e.headline?.length > 0) && (
                     <div className="cr-feed-lines">{e.hits?.filter(h => h.big).map(h => <span key={h.id} className="cr-ms"><IconStar size={12} /> {h.label}</span>)}{e.headline?.slice(0, 1).map((t, k) => <span key={k} className="cr-hl">{t}</span>)}</div>
                   )}
@@ -1445,7 +1538,7 @@ function ByeWeek({ c, setCareer, getD }) {
   const traits = game ? byeTraits(c, game).map(t => attrOf(c)?.[t]?.label ?? t) : []
   // (the grade a good rep would go to is A+ or S: it comes one rep in its cost, lib/career.js byeTrain)
   const tgt = game ? byeTarget(c, game) : null, topWk = !!tgt && !(c.build[tgt].faded > 0) && stepCost(c.build[tgt].val, c) > 1
-  const nick = c.fit?.name?.split(' ').pop() ?? 'team'
+  const nick = c.era && globalThis.__appSafe ? c.fit?.name ?? 'team' : c.fit?.name?.split(' ').pop() ?? 'team'
   const coach = BYE_COACH[c.pos] ?? 'position coach'
   const maxed = bodyMaxed(c)
   const train = () => { if (!game || hurt) return; setCareer({ ...c, active: { ...a, bye: { ...a.bye, training: game } } }); sfx('tap') }
@@ -1485,7 +1578,7 @@ function Deadline({ c, setCareer, getD, setD }) {
   const [ask, setAsk] = useState(false)
   const [res, setRes] = useState(null)
   const S = sportOf(c), a = c.active
-  const nick = (c.fit?.name ?? '').split(' ').pop()
+  const nick = c.era && globalThis.__appSafe ? c.fit?.name ?? '' : (c.fit?.name ?? '').split(' ').pop()
   const go = aim => {
     setAsk(false)
     const from = c.team
@@ -1563,11 +1656,11 @@ function Chunk({ c, e }) {
   return (
     <div className="ag-card cr-chunk">
       <div className="cr-chunk-head"><span className="ag-eyebrow">{e.k0 === e.k1 ? `GAME ${e.k0}` : `GAMES ${e.k0}–${e.k1}`}</span><b>{w}–{games.length - w}</b></div>
-      <div className="cr-chunk-strip">{games.map(g => <span key={g.g} className={`${g.won ? 'is-w' : 'is-l'}${g.sat ? ' is-sat' : ''}`} title={`${g.won ? 'W' : 'L'} ${g.mySc}–${g.oppSc} vs ${g.opponent}`}>{g.won ? 'W' : 'L'}</span>)}</div>
+      <div className="cr-chunk-strip">{games.map(g => <span key={g.g} className={`${g.won ? 'is-w' : 'is-l'}${g.sat ? ' is-sat' : ''}`} title={`${g.won ? 'W' : 'L'} ${g.mySc}–${g.oppSc} vs ${clubCode(c, g.opponent)}`}>{g.won ? 'W' : 'L'}</span>)}</div>
       {runs.length > 0 && <div className="cr-chunk-tags">{runs.map(x => <span key={x.t} className="sm-tag">{x.t} · {x.from === x.to ? `GAME ${x.from}` : `GAMES ${x.from}–${x.to}`} · {x.ppg} PPG</span>)}</div>}
       {on.length > 0
-        ? <p className="cr-chunk-line"><b>{avg('pts')}</b> pts · <b>{avg('reb')}</b> reb · <b>{avg('ast')}</b> ast{best && <small>Best night: {GAME_LINE[c.pos]?.(best)} vs {best.opponent}</small>}</p>
-        : <p className="cr-chunk-line"><small>Didn't play: {S.isBucket ? 'out of the rotation' : 'on the bench'}.</small></p>}
+        ? <p className="cr-chunk-line"><b>{avg('pts')}</b> pts · <b>{avg('reb')}</b> reb · <b>{avg('ast')}</b> ast{best && <small>Best night: {GAME_LINE[c.pos]?.(best)} vs {clubCode(c, best.opponent)}</small>}</p>
+        : <p className="cr-chunk-line"><small>{/* (a stretch missed hurt is not a benching: a player's report, 12-06) */}{games.length > 0 && (games.every(g => (g.tags ?? []).some(t => !/^(BENCHED|REST|RESTED|RESTING|LOAD MANAGEMENT|SUSPENDED)$/.test(t))) || (c.injuries ?? []).some(i => i.year === c.year + 1 && !i.played && e.k0 > i.at && e.k0 <= i.at + (i.games ?? 0))) ? 'Didn\'t play: out injured.' : `Didn't play: ${S.isBucket ? 'out of the rotation' : 'on the bench'}.`}</small></p>}
       {(e.hits?.some(h => h.big) || e.headline?.length > 0) && (
         <div className="cr-feed-lines">{e.hits?.filter(h => h.big).map(h => <span key={h.id} className="cr-ms"><IconStar size={12} /> {h.label}</span>)}{e.headline?.slice(-1).map((t, k) => <span key={k} className="cr-hl">{t}</span>)}</div>
       )}
@@ -1631,9 +1724,9 @@ function Analytic({ a, best }) {
   )
 }
 export function Analytics({ c, s }) {
-  const all = seasonAnalytics(c.pos, s)
+  const all = c.era ? analyticsFor(c, s) : seasonAnalytics(c.pos, s)
   if (!all.length) return null
-  const best = c.seasons.length > 1 ? careerBests(c.pos, c.seasons) : {}
+  const best = c.seasons.length > 1 ? (c.era ? bestsFor(c) : careerBests(c.pos, c.seasons)) : {}
   return (
     <div className="crs">
       <span className="ag-eyebrow">THE NUMBERS BEHIND IT</span>
@@ -1643,10 +1736,11 @@ export function Analytics({ c, s }) {
 }
 // the top three by year (a season from before these existed has none)
 function AnalyticsByYear({ c }) {
-  const rows = c.seasons.map(s => ({ s, a: seasonAnalytics(c.pos, s) })).filter(r => r.a.length)
+  const rows = c.seasons.map(s => ({ s, a: c.era ? analyticsFor(c, s) : seasonAnalytics(c.pos, s) })).filter(r => r.a.length)
   if (!rows.length) return null
-  const heads = rows[0].a.slice(0, 3)
-  const best = careerBests(c.pos, c.seasons)
+  // (another era: a stat nobody kept yet has no row that season, so each year's cells are found by the heads' keys)
+  const heads = (c.era ? rows[rows.length - 1] : rows[0]).a.slice(0, 3)
+  const best = c.era ? bestsFor(c) : careerBests(c.pos, c.seasons)
   return (
     <div className="ag-card cr-table crs-table ag-pop" style={{ '--d': '70ms' }}>
       <div className="ag-card-head"><span className="ag-eyebrow">THE NUMBERS BY YEAR</span></div>
@@ -1654,7 +1748,7 @@ function AnalyticsByYear({ c }) {
       {[...rows].reverse().map(({ s, a }) => (
         <div key={s.year} className={`crs-yr${c.sport === 'soccer' ? ' crs-yr--wide' : ''}`}>
           <span>{seasonText(c, s.season)}</span>
-          {a.slice(0, 3).map(x => <span key={x.key} className={`${x.tier ? `is-${x.tier}` : ''}${c.seasons.length > 1 && x.value === best[x.key] ? ' is-best' : ''}`}>{x.text}</span>)}
+          {(c.era ? heads.map(h => a.find(x => x.key === h.key) ?? { key: h.key, text: '—' }) : a.slice(0, 3)).map(x => <span key={x.key} className={`${x.tier ? `is-${x.tier}` : ''}${c.seasons.length > 1 && x.value != null && x.value === best[x.key] ? ' is-best' : ''}`}>{x.text}</span>)}
         </div>
       ))}
     </div>
@@ -1665,11 +1759,11 @@ function AnalyticsByYear({ c }) {
 // (lib/careerAwards.js). The College Football season page's leaders board (simFlow.jsx LeadersBoard), the same rows
 // the Heisman's: the place, the man, his school or team and his line. ──
 const RACE_TAB = { MVP: 'MVP', OPOY: 'OPOY', DPOY: 'DPOY', CPOY: 'COMEBACK', SMOY: 'SIXTH MAN', MIP: 'MOST IMPROVED', CLUTCH: 'CLUTCH' }
-function RaceTabs({ keys, on, onPick }) {
+function RaceTabs({ keys, on, onPick, label = null }) {
   if (keys.length < 2) return null
-  return <div className="cr-race-tabs" role="tablist">{keys.map(k => <button key={k} role="tab" aria-selected={k === on} className={k === on ? 'is-on' : ''} onClick={() => { onPick(k); sfx('tap') }}>{RACE_TAB[k]}</button>)}</div>
+  return <div className="cr-race-tabs" role="tablist">{keys.map(k => <button key={k} role="tab" aria-selected={k === on} className={k === on ? 'is-on' : ''} onClick={() => { onPick(k); sfx('tap') }}>{label?.(k) ?? RACE_TAB[k]}</button>)}</div>
 }
-const raceRow = (c, x, i, value = '') => ({ rank: i + 1, me: !!x.me, name: x.me ? c.name : x.name, team: `${x.team} · ${x.line}`, value })
+const raceRow = (c, x, i, value = '') => ({ rank: i + 1, me: !!x.me, name: x.me ? c.name : x.name, team: `${clubCode(c, x.team)} · ${x.line}`, value })
 function AwardRace({ c, games }) {
   const [pick, setPick] = useState(null)
   const [open, setOpen] = useState(false)
@@ -1678,7 +1772,10 @@ function AwardRace({ c, games }) {
   // (every race, his own first: a two-way man's two, then the MVP's, then the rest; 2026-12-03, a player: all of them
   // through the season, not just his own and the MVP's)
   const own = R.awards ?? [R.award]
-  const keys = [...own, ...RACE_AWARDS.filter(k => !own.includes(k))]
+  // (another era: only the awards that were given that season have a race, lib/career.js raceNow)
+  const keys = [...own, ...RACE_AWARDS.filter(k => !own.includes(k))].filter(k => R.races[k])
+  if (!keys.length) return null
+  const tabOf = k => awardLabel(c, k) ?? RACE_TAB[k]
   const A = keys.includes(pick) ? pick : keys[0]
   const list = R.races[A], at = list.findIndex(x => x.me)
   const rows = list.slice(0, 10).map((x, i) => raceRow(c, x, i))
@@ -1687,8 +1784,8 @@ function AwardRace({ c, games }) {
   // (closed: one thin line, his place in each race he's on the ballot for; open: the tabs and the board)
   const mine = keys.filter(k => R.races[k].some(x => x.me))
   const placeIn = k => ordinalOf(R.races[k].findIndex(x => x.me) + 1)
-  const bar = mine.map(k => <span key={k}><small>{RACE_TAB[k]}{mine.length > 2 ? '' : ' RACE'}</small><b>{placeIn(k)}</b></span>)
-  const word = A === 'MVP' ? 'MVP' : RACE_NAME[A].toLowerCase()
+  const bar = mine.map(k => <span key={k}><small>{tabOf(k)}{mine.length > 2 ? '' : ' RACE'}</small><b>{placeIn(k)}</b></span>)
+  const word = A === 'MVP' ? ({ 'NFL MVP': 'NFL MVP', 'AFL PLAYER OF THE YEAR': 'AFL Player of the Year' }[awardLabel(c, 'MVP')] ?? 'MVP') : RACE_NAME[A].toLowerCase()
   const lead = list[0] ? (list[0].me ? c.name : list[0].name) : null
   if (!open) return (
     <button type="button" className="cr-race-bar" onClick={() => { setOpen(true); sfx('tap') }} aria-expanded="false" aria-label="Open the award races">
@@ -1702,8 +1799,8 @@ function AwardRace({ c, games }) {
         {bar}
         <IconCaret dir="up" size={14} />
       </button>
-      <RaceTabs keys={keys} on={A} onPick={setPick} />
-      <LeadersBoard title={RACE_SHORT[A]} label={`${c.sport === 'bucket' ? 'GAME' : 'WEEK'} ${weekOfGame(c, R.k)}`} rank={at >= 0 ? at + 1 : null} who={c.name} rows={rows} />
+      <RaceTabs keys={keys} on={A} onPick={setPick} label={tabOf} />
+      <LeadersBoard title={awardLabel(c, A) ?? RACE_SHORT[A]} label={`${c.sport === 'bucket' ? 'GAME' : 'WEEK'} ${weekOfGame(c, R.k)}`} rank={at >= 0 ? at + 1 : null} who={c.name} rows={rows} />
       <p className="cr-race-note">{at === 0 ? `${c.name} leads the ${word} race.` : at < 0 ? `${lead} leads the ${word} race.` : at < 5 ? `${c.name} is ${ordinalOf(at + 1)} in the ${word} race.` : `${c.name} is ${ordinalOf(at + 1)}. The voters go by the whole season.`} Ranked on the pace each man is on.</p>
     </div>
   )
@@ -1722,7 +1819,7 @@ function RaceVote({ c, s }) {
   if (!v?.rows?.length) return null
   // (level on points, level in place: a tie at the top is shared, both men co-winners)
   const rows = v.rows.map(x => { const r = raceRow(c, x, v.rows.filter(y => y.pts > x.pts).length, `${x.pts}`); return x.co ? { ...r, team: `CO-WINNER · ${r.team}` } : r })
-  if (v.place > v.rows.length) rows.push({ rank: v.place, me: true, name: c.name, team: `${c.team} · ${v.pts} PTS`, value: `${v.pts}` })
+  if (v.place > v.rows.length) rows.push({ rank: v.place, me: true, name: c.name, team: `${clubCode(c, c.team)} · ${v.pts} PTS`, value: `${v.pts}` })
   const w = v.rows[0], co = v.rows.filter(x => x.co), nm = x => (x.me ? c.name : x.name)
   const him = onIt(A) ? ` ${c.name} ${v.place ? `finishes ${ordinalOf(v.place)}${v.pts ? `, ${v.pts} points` : ''}` : 'gets no votes'}.` : ''
   const note = co.length > 1
@@ -1730,8 +1827,8 @@ function RaceVote({ c, s }) {
     : v.place === 1 ? `${c.name} wins it, with ${w.first} of 50 first-place votes.` : `${nm(w)} wins it.${him}`
   return (
     <div className="cr-race cr-race--vote">
-      <RaceTabs keys={keys} on={A} onPick={setPick} />
-      <LeadersBoard title={RACE_TAB[A]} label="THE VOTE" rank={v.place} who={c.name} rows={rows} />
+      <RaceTabs keys={keys} on={A} onPick={setPick} label={k => awardLabel(c, k, s)} />
+      <LeadersBoard title={awardLabel(c, A, s) ?? RACE_TAB[A]} label="THE VOTE" rank={v.place} who={c.name} rows={rows} />
       <p className="cr-race-note">{note}</p>
     </div>
   )
@@ -1745,7 +1842,7 @@ function Recap({ c, last, user }) {
   if (S.isBaseball) return <Suspense fallback={null}><BaseballRecap c={c} last={last} card={card} shareSeason={shareSeason} /></Suspense>
   return (
     <div className={`ag-card cr-wrap ag-pop${last.champion ? ' is-ring' : ''}`}>
-      <div className="ag-card-head"><span className="ag-eyebrow">{last.season} · {last.wins}–{last.losses}{last.playoffs ? ' · PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
+      <div className="ag-card-head"><span className="ag-eyebrow">{last.season} · {seasonRecord(last).wins}–{seasonRecord(last).losses}{last.playoffs ? ' · PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
       <div className="cr-wrap-stats" style={EXTRA_STATS[c.pos] ? { gridTemplateColumns: 'repeat(3, 1fr)' } : undefined}>{[...HEADLINE_STATS[c.pos], ...(EXTRA_STATS[c.pos] ?? []).filter(k => last.stats[k] != null)].map(k => <span key={k}><b>{fmt(last.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}<span><b>{last.missed}</b><small>GAMES MISSED</small></span></div>
       {last.def && <DefStats d={last.def} snaps={last.snaps} />}
       <div className="cr-badges">
@@ -1807,7 +1904,7 @@ function NumberSheet({ c, cur, onPick, onClose }) {
   const close = useRef(onClose)
   close.current = onClose
   useEffect(() => { const k = e => { if (e.key === 'Escape') close.current() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
-  const spot = c.pos === 'dl' ? dlSpotLabel(dlSpot(c)) : POS_LABEL[c.pos] ?? ''
+  const spot = c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : POS_LABEL[c.pos] ?? ''
   return createPortal(
     <div className="ll-overlay cr-num-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ll-sheet cr-num-sheet" role="dialog" aria-modal="true" aria-labelledby="cr-num-title">
@@ -1894,7 +1991,7 @@ function TradeOverlay({ res, onClose }) {
         <span className="ag-eyebrow">{res.deadline ? 'TRADE DEADLINE' : 'TRADE REQUEST'} · {res.granted ? 'GRANTED' : 'DENIED'}</span>
         <img className="cr-trade-logo" src={S.logo(t.short)} alt="" />
         <h2 className="ag-ring-title">{res.granted ? `TRADED TO THE ${t.name.toUpperCase()}` : 'REQUEST DENIED'}</h2>
-        <span className="ag-ring-score">{res.granted ? (res.deadline ? `${res.c.name} finishes the season with the ${t.nick ?? nick(t.name)}.` : `${res.c.name} reports to the ${t.nick ?? nick(t.name)} for camp.`) : `The ${t.nick ?? nick(t.name)} said no, and the locker room heard about it.`}</span>
+        <span className="ag-ring-score">{res.granted ? (res.deadline ? `${res.c.name} finishes the season with the ${res.c?.era ? nick(t.name) : t.nick ?? nick(t.name)}.` : `${res.c.name} reports to the ${res.c?.era ? nick(t.name) : t.nick ?? nick(t.name)} for camp.`) : `The ${res.c?.era ? nick(t.name) : t.nick ?? nick(t.name)} said no, and the locker room heard about it.`}</span>
         <span className="sm-honor-line">Reputation −2</span>
         <span className="ag-ring-count">TAP TO CONTINUE</span>
       </div>
@@ -1935,7 +2032,7 @@ function Moves({ c, setCareer, forced }) {
         </div>
       )}
       <div className={`ag-card cr-depthnote ag-pop${dc.starter ? ' is-on' : ''}`} style={{ '--d': '70ms' }}>
-        <span className="ag-eyebrow">{c.sport === 'soccer' ? 'SQUAD ROLE' : c.sport === 'bucket' ? `ROLE · ${hoopSpot(c)}` : c.sport === 'baseball' ? 'ROLE' : `DEPTH CHART · ${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? dlSpotLabel(dlSpot(c)) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}`}</span>
+        <span className="ag-eyebrow">{c.sport === 'soccer' ? 'SQUAD ROLE' : c.sport === 'bucket' ? `ROLE · ${eraWords(c, hoopSpot(c))}` : c.sport === 'baseball' ? 'ROLE' : `DEPTH CHART · ${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}`}</span>
         {c.sport === 'soccer'
           ? <p>{dc.starter ? `${c.name} goes into pre-season as the first-choice No. 9.` : `${c.name} goes into pre-season ${soccerRole(c) === 'Rotation' ? 'in the rotation' : 'on the bench'}, behind ${dc.ahead[dc.ahead.length - 1].name}.`}</p>
           : sportOf(c).x?.campLine ? <p>{sportOf(c).x.campLine(c, dc)}</p>
@@ -1978,7 +2075,7 @@ function Contract({ c, setCareer }) {
         <button key={o.team} className={`cr-offer${o.kind === 'contender' ? ' is-contender' : ''}`} onClick={() => { setCareer(openTalks(c, o)); sfx('tap') }}>
           <img src={logoFor(o.team)} alt="" />
           <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small>{o.title != null && <em className="cr-offer-odds">{titlePct(o.title)} to win the title with him · {o.fit.status}</em>}<i>{o.stand ? (o.stand.starter ? 'Would start' : `Backup behind ${o.stand.behind}`) : o.fit.status} · {(o.fit.groups ?? [{ k: 'O-LINE', v: o.fit.ol }, { k: c.pos === 'qb' ? 'WEAPONS' : 'QB', v: c.pos === 'qb' ? o.fit.weapons : o.fit.qb }]).slice(0, 2).map(g => `${g.k.toLowerCase()} ${gradeOf(g.v)}`).join(' · ')}</i></span>
-          <span className="cr-offer-money"><b>{money(o.perYear)}</b><small>× {o.years} {o.years === 1 ? 'YR' : 'YRS'}</small></span>
+          <span className="cr-offer-money"><b>{cash(c, o.perYear)}</b><small>× {o.years} {o.years === 1 ? 'YR' : 'YRS'}</small></span>
         </button>
       ))}
     </div>
@@ -2026,7 +2123,7 @@ function Player({ c, setCareer }) {
 // The whole all-time list, the player slotted in where the legacy puts them
 function RankList({ c, L }) {
   const box = useRef(null), me = useRef(null)
-  const list = ALL_TIME[c.pos] ?? []
+  const list = allTimeFor(c)
   const rows = [...list.slice(0, L.rank - 1).map(x => ({ ...x })), { you: true }, ...list.slice(L.rank - 1).map(x => ({ ...x, rank: x.rank + 1 }))]
   useEffect(() => { const b = box.current, m = me.current; if (b && m) b.scrollTop = m.offsetTop - b.clientHeight / 2 + m.clientHeight / 2 }, [L.rank])
   return (
@@ -2041,7 +2138,7 @@ function RankList({ c, L }) {
 // just ahead of him and the one just behind, each with his legacy points off his real resume, and the whole list a tap away
 function GoatBoard({ c, L }) {
   const [open, setOpen] = useState(false)
-  const list = ALL_TIME[c.pos] ?? []
+  const list = allTimeFor(c)
   if (!list.length) return null
   const above = L.above, below = L.below
   const meRow = <span key="you" className="cr-rank-row is-you"><i>{L.ranked ? L.rank : '—'}</i><b>{c.name}</b><em>{L.score}</em></span>
@@ -2056,7 +2153,7 @@ function GoatBoard({ c, L }) {
           {below && L.ranked && row(below, below.rank + 1)}
         </div>
       )}
-      <button type="button" className="cr-goat-more" onClick={() => { setOpen(!open); sfx('tap') }} aria-expanded={open}>{open ? 'SHOW LESS' : `THE FULL TOP ${L.of}`} <IconCaret dir={open ? 'up' : 'down'} size={13} /></button>
+      <button type="button" className="cr-goat-more" onClick={() => { setOpen(!open); sfx('tap') }} aria-expanded={open}>{open ? 'SHOW LESS' : (L.of > 1 ? `THE FULL TOP ${L.of}` : 'THE BOARD')} <IconCaret dir={open ? 'up' : 'down'} size={13} /></button>
     </div>
   )
 }
@@ -2162,8 +2259,10 @@ function SeasonTable({ c, t }) {
   // a rate over the career: weighted by games, as the seasons carry no attempts to divide by
   const career = k => {
     if (t.stats[k] != null && (!S.rateKeys.includes(k) || S.averages?.[k])) return t.stats[k]
-    const g = c.seasons.reduce((a, s) => a + gamesIn(s), 0)
-    return g ? Math.round((c.seasons.reduce((a, s) => a + (s.stats[k] ?? 0) * gamesIn(s), 0) / g) * 10) / 10 : 0
+    // (another era: a rate nobody kept in his early seasons is averaged over the seasons that kept it)
+    const Ss = c.era ? c.seasons.filter(s => s.stats[k] != null) : c.seasons
+    const g = Ss.reduce((a, s) => a + gamesIn(s), 0)
+    return g ? Math.round((Ss.reduce((a, s) => a + (s.stats[k] ?? 0) * gamesIn(s), 0) / g) * 10) / 10 : 0
   }
   return (
     <div className="ag-card cr-seasons ag-pop">
@@ -2180,8 +2279,8 @@ function SeasonTable({ c, t }) {
                 <th scope="row"><IconArrow size={10} className="cr-seasons-chev" />{s.season}</th>
                 <td className="cr-seasons-team">{s.from && <img src={S.logo(s.from.team)} alt={s.from.team} loading="lazy" />}<img src={S.logo(s.team)} alt={s.team} loading="lazy" /></td>
                 <td>{gamesIn(s)}</td>
-                <td>{s.wins}-{s.losses}</td>
-                {cols.map(k => <td key={k}>{(k === 'grade' || k === 'drops') && s.stats[k] == null ? '—' : fmt(s.stats[k])}</td>)}
+                <td>{seasonRecord(s).wins}-{seasonRecord(s).losses}</td>
+                {cols.map(k => <td key={k}>{(k === 'grade' || k === 'drops' || c.era) && s.stats[k] == null ? '—' : fmt(s.stats[k])}</td>)}
                 {dcols.map(([k], i) => <td key={`d${k}`} className={i ? undefined : 'cr-seasons-def'}>{s.def ? fmt(s.def[k]) : '—'}</td>)}
                 <td className="cr-seasons-ico">{s.champion && <IconRing size={13} />}{s.award && <IconTrophy size={13} />}{s.allPro ? <IconMedal size={13} /> : s.proBowl ? <IconStar size={13} /> : null}</td>
               </tr>,
@@ -2223,7 +2322,7 @@ function CareerTab({ c, L, onDelete, part = null }) {
         <div className="cr-rank">
           <div className="cr-rank-head"><span className="ag-eyebrow">{S.isSoccer ? `GREATEST ATTACKERS · TOP ${L.of}` : `GREATEST ${S.isBucket ? '' : `${POS_LABEL[c.pos]} `}CAREERS · TOP ${L.of}`}</span><small>LEGACY PTS</small></div>
           <RankList c={c} L={L} />
-          {!L.ranked && <small className="cr-rank-note">{L.above.score - L.score + 1} more legacy points to crack the top {L.of}.</small>}
+          {!L.ranked && <small className="cr-rank-note">{L.above.score - L.score + 1} more legacy points to {L.of > 1 ? `crack the top ${L.of}` : 'get on the board'}.</small>}
         </div>
         <RecordChase c={c} />
       </div>}
@@ -2300,8 +2399,8 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
     <section key={s.year} className="ag-card cl-best cl-in" style={{ ...st, '--yc': tcOf(S, s.team) }}>
       <div className="cl-best-head">
         <img src={logoFor(s.team)} alt="" />
-        <span><small>{isBest ? 'BEST SEASON' : 'SEASON'} · {S.isSoccer ? seasonOf(s.season) : s.season}</small><b>{s.teamName ?? S.teamOf(s.team).name}</b><em>Age {s.age} · {s.ovr} OVR · {S.isSoccer ? (s.trophies?.length ? s.trophies.join(', ') : `${ordinalOf(s.pos)} in ${inLeague(s.league)}`) : s.champion ? `${S.final} champions` : s.playoffs ? 'Playoffs' : 'No playoffs'}</em></span>
-        <span className="cl-best-rec"><b>{S.isSoccer ? `${s.wins}–${s.draws}–${s.losses}` : `${s.wins}–${s.losses}`}</b><small>RECORD</small></span>
+        <span><small>{isBest ? 'BEST SEASON' : 'SEASON'} · {twoYear(S) ? seasonOf(s.season) : s.season}</small><b>{s.teamName ?? S.teamOf(s.team).name}</b><em>Age {s.age} · {s.ovr} OVR · {S.isSoccer ? (s.trophies?.length ? s.trophies.join(', ') : `${ordinalOf(s.pos)} in ${inLeague(s.league)}`) : s.champion ? `${S.final} champions` : s.playoffs ? 'Playoffs' : 'No playoffs'}</em></span>
+        <span className="cl-best-rec"><b>{S.isSoccer ? `${s.wins}–${s.draws}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}</b><small>RECORD</small></span>
       </div>
       <div className="cl-big cl-big--sm">{keys.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>
       {rest.length > 0 && <div className="cl-small cl-small--season">{rest.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>}
@@ -2325,7 +2424,7 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
       )}
       <Analytics key={s.year} c={c} s={s} />
       <div className="cl-season-notes">
-        {s.from && <p><b>Traded</b> {`At the deadline, from the ${s.from.teamName}: ${s.from.wins}–${s.from.losses} there, ${s.wins - s.from.wins}–${s.losses - s.from.losses} with the ${(s.teamName ?? '').split(' ').pop()}, who went ${s.from.teamWins}–${s.from.teamLosses}`}</p>}
+        {s.from && <p><b>Traded</b> {`At the deadline, from the ${s.from.teamName}: ${s.from.wins}–${s.from.losses} there, ${s.wins - s.from.wins}–${s.losses - s.from.losses} with the ${c.era ? nick(s.teamName ?? '') : (s.teamName ?? '').split(' ').pop()}, who went ${s.from.teamWins}–${s.from.teamLosses}`}</p>}
         {s.rounds?.length > 0 && <p><b>{S.isSoccer ? 'The big nights' : 'Playoffs'}</b> {s.rounds.map(r => (S.isSoccer ? `${r.won ? 'W' : 'L'} ${tieText(r)} ${r.opponent}` : `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${String(r.opponent ?? '').split(' ').pop()}`)).join(' · ')}</p>}
         {S.isSoccer && s.wc?.called && <p><b>World Cup {s.wc.year}</b> {s.wc.champion ? 'Winners' : s.wc.finish}, {s.wc.goals} {s.wc.goals === 1 ? 'goal' : 'goals'}</p>}
         {S.isSoccer && s.cont?.called && <p><b>{s.cont.short ?? s.cont.name} {s.cont.year}</b> {s.cont.champion ? 'Winners' : s.cont.finish}, {s.cont.goals} {s.cont.goals === 1 ? 'goal' : 'goals'}</p>}
@@ -2361,7 +2460,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
   // who the build plays like: an all-time great first, else the closest today
   const comp = useMemo(() => { const l = compsFor(c, 6, true); return l.find(x => x.era === 'all-time') ?? l[0] ?? null }, [c.build, c.pos, c.sport]) // eslint-disable-line react-hooks/exhaustive-deps
   // the all-time list around him: two above, two below
-  const greats = ALL_TIME[c.pos] ?? []
+  const greats = allTimeFor(c)
   const at = L.rank - 1
   const rows = [...greats.slice(Math.max(0, at - 2), at), { me: true }, ...greats.slice(at, at + 2).map(x => ({ ...x, rank: x.rank + 1 }))]
   const years = !c.seasons.length ? '' : S.isSoccer ? (c.seasons.length === 1 ? seasonOf(c.seasons[0].season) : `${seasonOf(c.seasons[0].season)} TO ${seasonOf(c.seasons[c.seasons.length - 1].season)}`) : `${c.seasons[0].season}–${c.seasons[c.seasons.length - 1].season}`
@@ -2481,10 +2580,10 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
               const ms = marksOf(s).slice(0, 2)
               const back = c.unretired && s.year >= c.unretired.year
               return (
-                <button key={s.year} type="button" aria-pressed={s === open} onClick={() => { setPickedYear(s.year); sfx('tap') }} className={`cl-yr${s === best ? ' is-best' : ''}${s === open ? ' is-open' : ''}${s.champion || (S.isSoccer && s.trophies?.length) ? ' is-ring' : ''}${back ? ' is-cb' : ''}`} style={{ '--yc': tcOf(S, s.team) }} title={`${seasonText(c, s.season)} · ${s.teamName ?? s.team} · ${S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${s.wins}–${s.losses}`}${s.champion ? ' · champions' : ''}${s.award ? ` · ${s.awardName}` : ''}`}>
+                <button key={s.year} type="button" aria-pressed={s === open} onClick={() => { setPickedYear(s.year); sfx('tap') }} className={`cl-yr${s === best ? ' is-best' : ''}${s === open ? ' is-open' : ''}${s.champion || (S.isSoccer && s.trophies?.length) ? ' is-ring' : ''}${back ? ' is-cb' : ''}`} style={{ '--yc': tcOf(S, s.team) }} title={`${seasonText(c, s.season)} · ${s.teamName ?? s.team} · ${S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}${s.champion ? ' · champions' : ''}${s.award ? ` · ${s.awardName}` : ''}`}>
                   <small>{seasonText(c, s.season)}</small>
                   <img src={logoFor(s.team)} alt={s.team} loading="lazy" />
-                  <b>{S.isSoccer ? `${s.stats.goals}G` : `${s.wins}–${s.losses}`}</b>
+                  <b>{S.isSoccer ? `${s.stats.goals}G` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}</b>
                   <i>{ms.length ? ms.map(k => { const Ico = MARKS[k]; return <Ico key={k} size={13} className={`is-${k}`} /> }) : <em />}</i>
                 </button>
               )
@@ -2516,7 +2615,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
           </div>
           <p className="cl-note">{L.ranked ? (L.above ? `${L.above.score - L.score + 1} legacy points from passing ${L.above.name}.` : 'Ahead of every real career at the position.') : `${L.above.score - L.score + 1} legacy points short of the list.`} The greats are scored from their real careers with the same formula.</p>
           {allOpen && c.sport === 'nfl' ? <div className="cr-rank cl-board"><RankList c={c} L={L} /></div> : null}
-          {c.sport === 'nfl' && <button type="button" className="cr-goat-more" onClick={() => { setAllOpen(!allOpen); sfx('tap') }} aria-expanded={allOpen}>{allOpen ? 'SHOW LESS' : `THE FULL TOP ${L.of}`} <IconCaret dir={allOpen ? 'up' : 'down'} size={13} /></button>}
+          {c.sport === 'nfl' && <button type="button" className="cr-goat-more" onClick={() => { setAllOpen(!allOpen); sfx('tap') }} aria-expanded={allOpen}>{allOpen ? 'SHOW LESS' : (L.of > 1 ? `THE FULL TOP ${L.of}` : 'THE BOARD')} <IconCaret dir={allOpen ? 'up' : 'down'} size={13} /></button>}
           {comp && (
             <div className="cl-comp">
               <span className="cl-face">{picOf(c, comp, comp.team ?? false) ? <img src={picOf(c, comp, comp.team ?? false)} alt="" loading="lazy" /> : <span className="crl-init">{initials(comp.name)}</span>}</span>
@@ -2608,13 +2707,13 @@ function Playoffs({ c, setCareer, onBook }) {
   if (step === 'game') return (
     <div className="cr-po">
       <div className="cr-po-head"><span className="ag-eyebrow">{rd.name.toUpperCase()} · vs {rd.oppName.toUpperCase()}</span><small className="cr-po-stakes">{sit.line}{sit.tail ? ` ${sit.tail}` : ''} {stakes}</small></div>
-      <CareerGame weather={c.sport !== 'bucket' ? playoffWeather(rd.home === false ? rd.opp : c.team, rd.name === 'Super Bowl', seeded(`${c.seed}-${c.year}-${po.idx}-wx`)) : null} home={rd.home === false ? 'opp' : 'team'} superBowl={c.sport !== 'bucket' && rd.name === 'Super Bowl' ? romanOf((c.season ?? 2026) - 1965) : null} c={c} setCareer={setCareer} team={c.fit} pos={combinePos(c)} opp={sportOf(c).teamOf(rd.opp)} cast={gameCast(c, rd.opp)} situation={sit} key={`${po.idx}-${game}`} game={game} build={c.build} seed={`${c.seed}-${c.year}-${po.idx}`} lock={`${c.seed}-${c.year}-${po.idx}`} onDone={res => { setCareer(playoffRound(c, res.score, game, res.hit, res.raw ?? null)); setStep('result') }} />
+      <CareerGame weather={c.sport !== 'bucket' ? playoffWeather(rd.home === false ? rd.opp : c.team, rd.name === 'Super Bowl', seeded(`${c.seed}-${c.year}-${po.idx}-wx`), eraWx(c)) : null} home={rd.home === false ? 'opp' : 'team'} superBowl={c.sport !== 'bucket' && rd.name === 'Super Bowl' ? romanOf((c.season ?? 2026) - 1965) : null} c={c} setCareer={setCareer} team={c.fit} pos={combinePos(c)} opp={sportOf(c).teamOf(rd.opp)} cast={gameCast(c, rd.opp)} situation={sit} key={`${po.idx}-${game}`} game={game} build={c.build} seed={`${c.seed}-${c.year}-${po.idx}`} lock={`${c.seed}-${c.year}-${po.idx}`} onDone={res => { setCareer(playoffRound(c, res.score, game, res.hit, res.raw ?? null)); setStep('result') }} />
     </div>
   )
   return (
     <div className="cr-po">
       <div className="ag-card cr-po-card ag-pop">
-        <span className="ag-eyebrow">PLAYOFFS · {rd.name.toUpperCase()}{rd.series ? ' · BEST OF 7' : ''}</span>
+        <span className="ag-eyebrow">PLAYOFFS · {rd.name.toUpperCase()}{rd.series ? ` · BEST OF ${seriesLen(rd)}` : ''}</span>
         <div className="cr-po-match"><img src={logoFor(c.team)} alt={c.team} /><i>vs</i><img src={logoFor(rd.opp)} alt={rd.opp} /></div>
         <small>{rd.home === null ? 'Neutral site' : rd.home ? 'At home' : 'On the road'} · {pct(cardOdds(c, po, gamesMode(c) === 'simple' ? g => !!SIMPLE_GAMES[g] : null, noGames))}% to win the {word}</small>
         <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); if (noGames) { setCareer(playoffRound(c, null)); setStep('result') } else setStep('game') }}>PLAY THE {rd.series ? 'SERIES' : 'GAME'} <IconArrow size={16} /></button></Foot>
@@ -2639,7 +2738,7 @@ export function Talks({ c, setCareer, onSign = null, onClose = null }) {
       <div className="cr-talks-terms">
         {soccer
           ? <><span className="cr-offer-money"><b>{wageText(t.perYear, t.team).replace(' a week', '')}</b><small>A WEEK</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{dealTotal(t)}</b><small>TOTAL</small></span></>
-          : <><span className="cr-offer-money"><b>{money(t.perYear)}</b><small>A YEAR</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{money(r1(t.perYear * t.years))}</b><small>TOTAL</small></span></>}
+          : <><span className="cr-offer-money"><b>{cash(c, t.perYear)}</b><small>A YEAR</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{cash(c, r1(t.perYear * t.years))}</b><small>TOTAL</small></span></>}
       </div>
       {soccer && t.kind === 'bid' && t.fee != null && <p className="cr-note cr-talks-fee">{t.clause === 'release' ? `${t.fit.name} have met his release clause, ${feeText(t.fee, c.team)}. ${c.fit?.name ?? 'His club'} cannot turn it down: the move is his call.` : t.clause === 'relegation' ? `${t.fit.name} have triggered his relegation clause: ${feeText(t.fee, c.team)}. The move is his call.` : `A ${feeText(t.fee, c.team)} fee is agreed with ${c.fit?.name ?? 'his club'}. The terms are his to settle.`}</p>}
       <div className="cr-badges">{(t.noTrade || (soccer && talksClause(c, t) != null)) && <span className="cr-badge is-gold"><IconShield size={12} /> {soccer ? `RELEASE CLAUSE${talksClause(c, t) != null ? ` · ${clauseText(talksClause(c, t), t.team)}` : ''}` : 'NO-TRADE'}</span>}{t.starter && <span className="cr-badge is-gold"><IconStar size={12} /> {soccer ? 'FIRST-TEAM PROMISE' : 'STARTER'}</span>}</div>
@@ -2661,7 +2760,7 @@ export function Talks({ c, setCareer, onSign = null, onClose = null }) {
             })}
           </div>
           <div className="cr-actions">
-            <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { if (onSign) onSign(); else setCareer(acceptTalks(c)); sfx('purchase'); haptic('success') }}>SIGN · {soccer ? wageText(t.perYear, t.team).replace(' a week', ' A WEEK') : money(t.perYear)} × {t.years} {t.years === 1 ? 'YR' : 'YRS'}</button>
+            <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { if (onSign) onSign(); else setCareer(acceptTalks(c)); sfx('purchase'); haptic('success') }}>SIGN · {soccer ? wageText(t.perYear, t.team).replace(' a week', ' A WEEK') : cash(c, t.perYear)} × {t.years} {t.years === 1 ? 'YR' : 'YRS'}</button>
             <button className="ag-btn ag-btn--ghost" onClick={close}>WALK AWAY</button>
           </div>
         </>

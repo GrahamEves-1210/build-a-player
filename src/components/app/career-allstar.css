@@ -20,7 +20,7 @@
 .asw-row-v { font-family: var(--ag-display); font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
 .asw-row.is-wait .asw-row-v { color: rgba(255,255,255,.3); }
 .asw-row.is-wait .asw-row-name { color: var(--ag-muted); }
-.asw-row.is-me { margin: 0 -10px; padding: 6px 10px; border-top-color: transparent; background: color-mix(in srgb, var(--ag-a1) 14%, transparent); box-shadow: inset 3px 0 0 var(--ag-a1); }
+.asw-row.is-me { margin: 0 -10px; padding: 6px 10px; border-top-color: transparent; background: color-mix(in srgb, var(--ag-a1) 14%, transparent); }
 .asw-row.is-up { background: rgba(255,255,255,.07); }
 .asw-row.is-me.is-up { background: color-mix(in srgb, var(--ag-a1) 22%, transparent); }
 .asw-row.is-through .asw-row-v { color: var(--ag-a1); }

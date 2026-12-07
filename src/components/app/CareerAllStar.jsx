@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { noPhotoName } from '../../lib/noPhoto'
 import {
   threePlan, dunkPlan, answerAllStar, withdrawAllStar, recordThree, simThreeFor, recordAttempt, simDunkFor, markLive, settleLive, finishAllStar, aswHurt,
-  unlockAllStar, threeLine, dunkLine, threeV, dunkV, tierOf, dunkById, shortNamer, RACKS, DUNK_TRIES,
+  unlockAllStar, threeLine, dunkLine, threeV, dunkV, tierOf, dunkById, shortNamer, RACKS, DUNK_TRIES, threeFormat,
 } from '../../lib/allStar'
 import { DUNKS } from '../../lib/mg/dunkcontest'
 import { engineFor } from '../../lib/mg'
@@ -23,21 +23,25 @@ import { IconClose } from './icons'
 // Rivals go by last name, as the field's shortNamer gives it ("A. Thompson" when two in a field share one).
 const andList = a => (a.length > 2 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(' and '))
 const TIER_WORD = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD' }
-const photoOf = name => sportOf({ sport: 'bucket' }).photo?.(name) ?? null
+// (c: a Career in another era reads that season's own photos, the same man's, and no kit by a code)
+let ERA_C = null   // (the career on screen, set by the screens below as they render)
+const photoOf = name => sportOf(ERA_C?.era ? ERA_C : { sport: 'bucket' }).photo?.(name) ?? null
 const initials = n => String(n ?? '?').split(' ').map(w => w[0]).slice(0, 2).join('')
 
 // a man on the board: his ESPN headshot (or his initials), his own drawn face for the player
 function Head({ row, face }) {
   if (row.me) return <span className="asw-head is-me">{face}</span>
-  const src = photoOf(row.name) ?? noPhotoName(row.name, 'nba', row.team ?? null)
+  const src = photoOf(row.name) ?? noPhotoName(row.name, 'nba', ERA_C?.era ? null : row.team ?? null)
   return <span className="asw-head">{src ? <img src={src} alt="" loading="lazy" /> : <b>{initials(row.name)}</b>}</span>
 }
 
 // The card that opens the night: the invitations (both, one, or hurt and out)
 export function AllStarInvite({ c, setCareer, getD }) {
+  ERA_C = c
   const w = c.active.asw, inv = w.inv
   const hurt = aswHurt(c, getD())
   const both = inv.three && inv.dunk
+  const F = threeFormat(c)   // (the 3-Point Contest as it was shot that year)
   const go = pick => { setCareer(answerAllStar(c, pick)); sfx(pick.three || pick.dunk ? 'whistle' : 'tap'); haptic('medium') }
   if (hurt) return (
     <div className="sm-moment asw-invite ag-pop">
@@ -53,11 +57,11 @@ export function AllStarInvite({ c, setCareer, getD }) {
       <h3 className="sm-moment-title">{both ? 'Two invitations' : inv.three ? '3-Point Contest' : 'Slam Dunk Contest'}</h3>
       <p className="sm-moment-body">{both
         ? `The league wants ${c.name} on Saturday night twice: the 3-Point Contest, then the Slam Dunk Contest. Eight shooters in one, four dunkers in the other.`
-        : inv.three ? `The league invites ${c.name} to the 3-Point Contest on All-Star Saturday. Eight of the best shooters in the league, 27 balls, 70 seconds; the top three go to the final.`
+        : inv.three ? `The league invites ${c.name} to the 3-Point Contest on All-Star Saturday. Eight of the best shooters in the league, ${F.of} balls, ${F.clock} seconds; the top three go to the final.`
         : `The league invites ${c.name} to the Slam Dunk Contest on All-Star Saturday. Four dunkers, five judges, two dunks in the first round and two in the final.`}</p>
       <div className="sm-options">
         {both && <button className="sm-option" onClick={() => go({ three: true, dunk: true })}><b>Enter both</b><small>The 3-Point Contest first, then the dunk contest to close the night.</small></button>}
-        {inv.three && <button className="sm-option" onClick={() => go({ three: true })}><b>{both ? '3-Point Contest only' : 'Accept'}</b><small>Five racks and two deep shots. He picks where the money rack goes.</small></button>}
+        {inv.three && <button className="sm-option" onClick={() => go({ three: true })}><b>{both ? '3-Point Contest only' : 'Accept'}</b><small>{F.deep ? 'Five racks and two deep shots. He picks where the money rack goes.' : F.moneyRack ? 'Five racks of five. He picks where the money rack goes.' : 'Five racks of five, the last ball on each a two-point money ball.'}</small></button>}
         {inv.dunk && <button className="sm-option" onClick={() => go({ dunk: true })}><b>{both ? 'Slam Dunk Contest only' : 'Accept'}</b><small>He picks every dunk: easy, medium or hard. Three tries to land each one.</small></button>}
         <button className="sm-option" onClick={() => go({})}><b>Pass</b><small>Rest over the break. No effect on his season.</small></button>
       </div>
@@ -141,9 +145,10 @@ function Stage({ c, game, def, v, seed, onDone }) {
 
 // ════ The 3-Point Contest ════
 const THREE_PACE = e => (e.kind === 'cut' ? 3200 : e.kind === 'round' ? 1100 : 2000)
-function threeEvText(e, sn, P = null) {
-  if (e.kind === 'round') return e.round === 'final' ? 'The final. The lowest first-round score shoots first.' : 'Eight shooters. 27 balls, 70 seconds, 40 points on the rack.'
-  if (e.kind === 'shoot') return threeLine(e.res, e.who.name, e.round, sn(e.who.name))
+// (F: the contest as it was shot that year, lib/allStar.js threeFormat)
+function threeEvText(e, sn, P = null, F) {
+  if (e.kind === 'round') return e.round === 'final' ? 'The final. The lowest first-round score shoots first.' : `Eight shooters. ${F.of} balls, ${F.clock} seconds, ${F.max} points on the rack.`
+  if (e.kind === 'shoot') return threeLine(e.res, e.who.name, e.round, sn(e.who.name), F)
   if (e.kind === 'cut') {
     const t = e.tie
     const so = t?.rounds?.length ? ` ${andList(t.rounds[0].map(x => sn(x.name)))} tie for the last spot; the shoot-off goes ${t.rounds[t.rounds.length - 1].map(x => `${sn(x.name)} ${x.pts}`).join(', ')}.` : ''
@@ -153,7 +158,7 @@ function threeEvText(e, sn, P = null) {
   }
   if (e.kind === 'champ') {
     const t = e.tie
-    const so = t?.rounds?.length ? ` It took a 30-second shoot-off: ${t.rounds[t.rounds.length - 1].map(x => `${sn(x.name)} ${x.pts}`).join(', ')}.` : ''
+    const so = t?.rounds?.length ? ` It took ${F.soWord}: ${t.rounds[t.rounds.length - 1].map(x => `${sn(x.name)} ${x.pts}`).join(', ')}.` : ''
     const fl = P?.standings ? finishLine(P.standings, P.field.find(x => x.me)?.name, sn) : ''
     return `${e.who.name} wins the 3-Point Contest with ${e.res.points} in the final.${so}${fl ? ` ${fl}` : ''}`
   }
@@ -165,7 +170,9 @@ function ThreeContest({ c, setCareer, face, onNext }) {
   const mine = c.active.asw.three?.mine ?? []
   const lastMe = P.ev.reduce((k, e, i) => (e.kind === 'shoot' && e.me ? i + 1 : k), 0)
   const R = useReveal(P.ev, mine.length ? lastMe : 0, THREE_PACE)
-  const [rack, setRack] = useState(4)
+  const F = threeFormat(c)   // (the contest as it was shot that year: no money rack before 2014, no deep shots before 2020)
+  const [rack0, setRack] = useState(4)
+  const rack = F.moneyRack ? rack0 : null
   const [playing, setPlaying] = useState(null)
   const mode = gamesMode(c), live = mode !== 'off' && !!engineFor('three-contest')
   const cheered = useRef(false)
@@ -190,12 +197,14 @@ function ThreeContest({ c, setCareer, face, onNext }) {
     setPlaying({ round: need.round, rack, toBeat: need.toBeat })
   }
   const done = res => { const p = playing; setPlaying(null); setCareer(recordThree(c, res?.raw ?? { points: 0, made: 0 }, p.rack)) }
-  if (playing) return <Stage c={c} game="three-contest" v={threeV(c)} seed={`${c.seed}-asw3-${c.year}-${playing.round}`} def={{ title: '3-POINT CONTEST', moneyRack: playing.rack, round: playing.round === 'final' ? 'final' : 'first', label: c.name, toBeat: playing.toBeat }} onDone={done} />
+  if (playing) return <Stage c={c} game="three-contest" v={threeV(c)} seed={`${c.seed}-asw3-${c.year}-${playing.round}`} def={{ title: '3-POINT CONTEST', moneyRack: playing.rack, ...(F.id === 'now' ? {} : { fmt: { clock: F.clock, moneyRack: F.moneyRack, deep: F.deep } }), round: playing.round === 'final' ? 'final' : 'first', label: c.name, toBeat: playing.toBeat }} onDone={done} />
   if (R.shown === 0) return (
     <div className="ag-card asw-card ag-pop">
       <span className="ag-eyebrow">ALL-STAR SATURDAY · 3-POINT CONTEST · THE FIELD</span>
       <h3 className="asw-title">Eight shooters</h3>
-      <p className="cr-note">Five racks of five around the arc, four balls worth a point and a two-point money ball on each; one rack, his pick, is all money balls. Two deep shots worth three. The top three go to the final.</p>
+      <p className="cr-note">{F.deep ? 'Five racks of five around the arc, four balls worth a point and a two-point money ball on each; one rack, his pick, is all money balls. Two deep shots worth three. The top three go to the final.'
+        : F.moneyRack ? `Five racks of five around the arc, four balls worth a point and a two-point money ball on each; one rack, his pick, is all money balls. ${F.clock} seconds on the clock. The top three go to the final.`
+        : `Five racks of five around the arc, four balls worth a point and a two-point money ball on each, ${F.max} points in all. ${F.clock} seconds on the clock. The top three go to the final.`}</p>
       <Board rows={P.field} face={face} title="THE SHOOTERS" sn={sn} bare />
       <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { R.setShown(1); sfx('whistle') }}>TO THE FLOOR <IconArrow size={16} /></button>
     </div>
@@ -210,16 +219,16 @@ function ThreeContest({ c, setCareer, face, onNext }) {
         <div key={R.shown} className={`asw-call${e.me ? ' is-me' : ''}${e.kind === 'champ' ? ' is-champ' : ''}`}>
           {e.kind === 'shoot' && <span className="asw-call-pts">{e.res.points}</span>}
           {e.kind === 'champ' && <span className="asw-call-pts is-gold"><IconTrophy size={26} /></span>}
-          <p>{threeEvText(e, sn, P)}</p>
+          <p>{threeEvText(e, sn, P, F)}</p>
         </div>
       )}
       {need && (
         <div className="asw-turn">
           <span className="ag-eyebrow">{need.label} · {c.name.toUpperCase()} SHOOTS</span>
-          <h3 className="asw-title">Pick the money rack</h3>
+          <h3 className="asw-title">{F.moneyRack ? 'Pick the money rack' : `Five racks, ${F.clock} seconds`}</h3>
           <p className="cr-note">{need.round === 'final' ? (need.toBeat != null ? `${need.toBeat} is the score to beat for the title.` : 'He shoots first in the final. Set the number.') : need.toBeat != null ? `Third place has ${need.toBeat}. ${need.toBeat + 1} puts him in the final outright; a tie means a shoot-off.` : rows[0]?.v != null ? `${sn(rows[0].name)} leads with ${rows[0].v}. The top three go to the final.` : 'He shoots first. Set the number.'}</p>
-          <RackPick value={rack} onPick={i => { setRack(i); sfx('tap') }} />
-          <button className="ag-btn ag-btn--gold tk-intro-go" onClick={shoot}>SHOOT · MONEY RACK {RACKS[rack]} <IconArrow size={16} /></button>
+          {F.moneyRack && <RackPick value={rack} onPick={i => { setRack(i); sfx('tap') }} />}
+          <button className="ag-btn ag-btn--gold tk-intro-go" onClick={shoot}>{F.moneyRack ? <>SHOOT · MONEY RACK {RACKS[rack]}</> : 'SHOOT'} <IconArrow size={16} /></button>
           {live ? <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(recordThree(c, simThreeFor(c, rack, need.round), rack, true)) }}>SKIP · SIMULATE HIS ROUND</button>
             : <small className="asw-sim">Mini Games are off: his round is simulated from his Jump Shot.</small>}
         </div>
@@ -428,6 +437,7 @@ function DunkContest({ c, setCareer, face, onNext }) {
 
 // ════ The night, in order ════
 export default function AllStarSaturday({ c, setCareer, getD, face }) {
+  ERA_C = c
   const w = c.active.asw
   // (a game left before it finished, a reload or a closed app: counted the Career way, then the night goes on)
   const boot = useRef(!!(w.three?.live || w.dunk?.live))

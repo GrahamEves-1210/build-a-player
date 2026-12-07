@@ -1,0 +1,196 @@
+/* ═══ CAREER'S ERA (EraPick.jsx) ═══════════════════════════════════════════════════════════════════════════════
+   A three-way switch (60s, 90s, TODAY) over one plate that is the chosen era. Each era is dressed in its own print,
+   flat techniques only: the 60s a newspaper page (paper, ink, a coarse halftone, a box score), the 90s a satin jacket
+   (hard teal and purple blocks, slanted numerals on a hard shadow, a sawtooth hem), today the game's own panel, held
+   by its hairline and its type (no coloured edge strips anywhere: owner 12-06). The plate is one height in every
+   state. Changing era is one hard wipe, 200ms, or the plate following the finger; both off with Reduce Motion.
+   Under it the ROSTER row and its menu, which is the More sheet's own classes (app-game.css .ag-menu). Text 13px up.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+.era {
+  --era-slab: Rockwell, 'Rockwell Nova', 'Roboto Slab', 'American Typewriter', Georgia, 'Times New Roman', serif;
+  --era-green: var(--bap-accent, #62E29F);
+  --era-n: 4;                       /* the stamp's characters (1966: 4, 1965-66: 7): it sizes itself to fit */
+  display: flex; flex-direction: column; min-width: 0;
+}
+
+/* ── the switch: three equal segments, the decade over its season; the one that's on wears its plate's own material ── */
+.era-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-radius: var(--bap-r-1, 10px); background: var(--bap-s3, #1a2030); box-shadow: inset 0 0 0 1px var(--bap-hair, rgb(255 255 255 / .13)); overflow: hidden; }
+.era-seg-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 56px; padding: 0 2px;
+  border: 0; border-left: 1px solid var(--bap-hair, rgb(255 255 255 / .13)); border-radius: 0; background: none; color: #eef3f0;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.era-seg-btn:first-child { border-left: 0; }
+.era-seg-btn b { font-family: var(--ag-font); font-weight: 400; font-size: 24px; letter-spacing: 1.6px; line-height: 1; white-space: nowrap; }
+.era-seg-btn small { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; line-height: 1; white-space: nowrap; color: var(--bap-text-3, rgb(255 255 255 / .7)); }
+@media (hover: hover) and (pointer: fine) { .era-seg-btn:not(.is-on):hover { background: rgb(255 255 255 / .06); } }
+.era-seg-btn.is-on, .era-seg-btn.is-on + .era-seg-btn { border-left-color: transparent; }
+.era-seg-btn.is-on small { color: inherit; opacity: .78; }
+.era-seg-btn--60s.is-on { background: #e9e2d0; color: #17130e; }
+.era-seg-btn--90s.is-on { background: #0a8f8a; color: #fff; }
+.era-seg-btn--now.is-on { background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06140c); }
+.era-seg-btn:focus { outline: none; }
+.era-seg-btn:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+
+/* ── the plate ── */
+.era-stage { position: relative; z-index: 1; margin-top: 8px; container-type: inline-size; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.era-stage.is-steps { cursor: pointer; }
+.era-track { position: relative; will-change: transform; }
+/* (the era beside it, while the plate is dragged) */
+.era-plate.is-peek { position: absolute; top: 0; width: 100%; }
+.era-plate.is-peek--r { left: 100%; }
+.era-plate.is-peek--l { right: 100%; }
+/* the way to the era before and after, at the plate's edges (a mouse; a finger taps a half or swipes) */
+.era-nudge { position: absolute; z-index: 3; top: 50%; width: 28px; height: 48px; margin-top: -24px; padding: 0; display: none; place-items: center; border: 0; background: rgb(8 10 14 / .78); color: #fff; cursor: pointer; }
+.era-nudge--l { left: 0; border-radius: 0 6px 6px 0; }
+.era-nudge--r { right: 0; border-radius: 6px 0 0 6px; }
+.era-nudge:disabled { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) { .era-stage.is-steps { --edge: 24px; } .era-nudge { display: grid; opacity: .55; transition: opacity .12s; } .era-stage:hover .era-nudge, .era-nudge:focus-visible { opacity: 1; } }
+.era-plate { position: relative; isolation: isolate; display: grid; height: 178px; overflow: hidden; box-sizing: border-box; text-align: left; }
+.era-plate.is-out { position: absolute; inset: 0; z-index: 0; }
+.era-plate.is-in { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .era-plate.is-in--r { animation: era-wipe-r .2s linear both; }
+  html:not(.bap-reduce-motion) .era-plate.is-in--l { animation: era-wipe-l .2s linear both; }
+}
+@keyframes era-wipe-r { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes era-wipe-l { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.era-stamp, .era-league, .era-count, .era-names { display: block; min-width: 0; }
+.era-stamp { font-family: var(--ag-display); font-weight: 400; line-height: .86; white-space: nowrap; font-size: 56px; font-size: min(92px, calc(54cqw / (var(--era-n) * .49))); }
+.era-count b { font-weight: inherit; }
+.era-names { display: flex; flex-wrap: wrap; overflow: hidden; white-space: nowrap; text-transform: uppercase; }
+.era-names i { font-style: inherit; }
+.era-names i + i::before { content: '·'; margin: 0 .5em; }
+.era-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.era-art i { position: absolute; display: block; }
+
+/* ── 1960s: newsprint ── */
+.era-plate--60s {
+  --ink: #17130e; --paper: #e9e2d0; --spot: #c3281c; --box: 128px;
+  grid-template: 'league' auto 'stamp' 1fr 'names' auto / minmax(0, 1fr);
+  padding: 9px calc(14px + var(--edge, 0px)) 0; border-radius: 2px; background: var(--paper); color: var(--ink); font-family: var(--era-slab);
+}
+/* the masthead: the league, a double rule, a registration mark */
+.era-plate--60s .era-league { grid-area: league; display: flex; align-items: center; gap: 10px; margin: 3px 26px 0 0; font-weight: 700; font-size: 15px; letter-spacing: 2.4px; line-height: 1; white-space: nowrap; }
+.era-plate--60s .era-league::after { content: ''; flex: 1; height: 3px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.era-plate--60s::after {
+  content: ''; position: absolute; right: 12px; top: 11px; width: 15px; height: 15px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%;
+  background: linear-gradient(var(--ink), var(--ink)) center / 1.5px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat;
+}
+/* the year, in ink, its red plate a hair out of register */
+.era-plate--60s .era-stamp { grid-area: stamp; align-self: center; margin-top: 4px; letter-spacing: 1px; text-shadow: 3px 2px 0 var(--spot); font-size: min(92px, calc((100cqw - 54px - var(--box) - 2 * var(--edge, 0px)) / (var(--era-n) * .49))); }
+/* the halftone: three steps of one coarse screen, heaviest at the edge */
+.era-plate--60s .era-art { left: auto; right: 0; top: 38px; bottom: 37px; width: 46%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); }
+.era-plate--60s .era-art i { top: 0; bottom: 0; --d: 1.2px; background: radial-gradient(circle, var(--ink) 0 var(--d), transparent calc(var(--d) + .5px)) right 0 top 0 / 8px 8px, radial-gradient(circle, var(--ink) 0 var(--d), transparent calc(var(--d) + .5px)) right 4px top 4px / 8px 8px; }
+.era-plate--60s .era-art i:nth-child(1) { left: 0; right: 66.6%; }
+.era-plate--60s .era-art i:nth-child(2) { left: 33.4%; right: 33.3%; --d: 1.9px; }
+.era-plate--60s .era-art i:nth-child(3) { left: 66.7%; right: 0; --d: 2.6px; }
+/* the box score: CLUBS .... 24 / GAMES .... 14, on the paper, over the screen */
+.era-plate--60s .era-count { grid-area: stamp; align-self: center; justify-self: end; display: grid; gap: 5px; width: var(--box); box-sizing: border-box; margin-top: 4px; padding: 8px 9px 7px; background: var(--paper); border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 700; font-size: 14px; letter-spacing: 1.2px; line-height: 1; }
+.era-plate--60s .era-count span { display: flex; align-items: baseline; gap: 5px; }
+.era-plate--60s .era-count span::after { content: ''; order: 1; flex: 1; border-bottom: 2px dotted var(--ink); transform: translateY(-2px); }
+.era-plate--60s .era-count b { order: 2; font-size: 16px; }
+.era-plate--60s .era-names { grid-area: names; height: 29px; margin-bottom: 9px; padding-top: 9px; box-sizing: border-box; border-top: 3px double var(--ink); font-weight: 700; font-size: 13px; letter-spacing: .7px; line-height: 17px; }
+
+/* ── 1990s: the satin jacket ── */
+.era-plate--90s {
+  --teal: #0a8f8a; --teal-hi: #37dccb; --purple: #5c2a9c; --blk: #0c0a14;
+  grid-template: 'stamp side' 1fr 'names names' auto / minmax(0, 1fr) auto;
+  background: var(--blk); color: #fff; border-radius: 0;
+}
+.era-plate--90s .era-art { bottom: 30px; }
+.era-plate--90s .era-art i { inset: 0; }
+.era-plate--90s .era-art i:nth-child(1) { background: var(--teal); clip-path: polygon(0 0, 60% 0, 41% 100%, 0 100%); }
+.era-plate--90s .era-art i:nth-child(2) { background: var(--purple); clip-path: polygon(60% 0, 73% 0, 54% 100%, 41% 100%); }
+.era-plate--90s .era-art i:nth-child(3) { background: #fff; clip-path: polygon(73% 0, 75% 0, 56% 100%, 54% 100%); }
+.era-plate--90s .era-stamp { grid-area: stamp; align-self: center; padding-left: calc(16px + var(--edge, 0px)); font-style: italic; letter-spacing: 1px; transform: skewX(-8deg); transform-origin: left bottom; text-shadow: 4px 4px 0 var(--blk); font-size: min(92px, calc(56cqw / (var(--era-n) * .49))); }
+.era-plate--90s .era-league { grid-area: side; align-self: start; justify-self: end; margin: 22px calc(14px + var(--edge, 0px)) 0 0; font-family: var(--ag-display); font-style: italic; font-size: 30px; line-height: 1; letter-spacing: 1px; color: var(--teal-hi); white-space: nowrap; }
+.era-plate--90s .era-count { grid-area: side; align-self: end; justify-self: end; margin: 0 calc(14px + var(--edge, 0px)) 22px 0; display: grid; gap: 5px; text-align: right; font-family: var(--ag-font); font-size: 18px; letter-spacing: 1.8px; line-height: 1; white-space: nowrap; }
+/* the hem: black, its sawtooth biting up into the blocks */
+.era-plate--90s .era-names { grid-area: names; position: relative; isolation: isolate; height: 35px; margin: -8px 0 7px; padding: 17px calc(16px + var(--edge, 0px)) 0; box-sizing: border-box; font-family: var(--ag-font); font-size: 16px; letter-spacing: 2px; line-height: 18px; color: var(--teal-hi); }
+.era-plate--90s .era-names::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 8L7 0l7 8z' fill='%230c0a14'/%3E%3C/svg%3E") left top / 14px 8px repeat-x, linear-gradient(var(--blk), var(--blk)) left 8px / 100% 100% no-repeat; }
+.era-plate--90s .era-names i + i::before { content: '/'; margin: 0 .55em; color: #9a6ee0; }
+
+/* ── today: the game's own panel ── */
+.era-plate--now, .era-plate--custom {
+  grid-template: 'stamp side' 1fr 'names names' auto / minmax(0, 1fr) auto;
+  border-radius: var(--bap-r-1, 10px); background: rgb(0 0 0 / .36); color: #fff;
+  box-shadow: inset 0 0 0 1px var(--bap-rule, rgb(255 255 255 / .16));
+}
+.era-plate--now .era-stamp { grid-area: stamp; align-self: center; padding-left: calc(16px + var(--edge, 0px)); letter-spacing: 1px; }
+.era-plate--now .era-league { grid-area: side; align-self: start; justify-self: end; margin: 26px calc(16px + var(--edge, 0px)) 0 0; font-family: var(--ag-font); font-size: 30px; line-height: 1; letter-spacing: 2.4px; color: var(--era-green); white-space: nowrap; }
+.era-plate--now .era-count { grid-area: side; align-self: end; justify-self: end; margin: 0 calc(16px + var(--edge, 0px)) 20px 0; display: grid; gap: 5px; text-align: right; font-family: var(--ag-font); font-size: 18px; letter-spacing: 1.8px; line-height: 1; color: rgb(255 255 255 / .9); white-space: nowrap; }
+.era-plate--now .era-names { grid-area: names; height: 28px; margin-bottom: 8px; padding: 9px calc(16px + var(--edge, 0px)) 0; box-sizing: border-box; border-top: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); font-family: var(--ag-font); font-size: 15px; letter-spacing: 2px; line-height: 18px; color: var(--bap-text-3, rgb(255 255 255 / .7)); }
+.era-plate--now .era-names i + i::before { color: var(--era-green); }
+
+/* ── a roster file as the era: its name, CUSTOM ROSTER, its clubs and players ── */
+.era-plate--custom { grid-template: 'league' auto 'stamp' 1fr 'count' auto / minmax(0, 1fr); padding: 18px 16px 0; }
+.era-plate--custom .era-league { grid-area: league; font-family: var(--ag-font); font-size: 17px; letter-spacing: 2.6px; line-height: 1; color: var(--era-green); }
+.era-plate--custom .era-stamp { grid-area: stamp; align-self: center; font-size: 30px; font-size: clamp(22px, calc((100cqw - 32px) * 3.5 / var(--era-n)), 40px); line-height: 1.04; letter-spacing: .6px; text-transform: uppercase; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.era-plate--custom .era-count { grid-area: count; display: flex; gap: 18px; height: 36px; margin: 0 -16px; padding: 9px 16px 0; box-sizing: border-box; border-top: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); font-family: var(--ag-font); font-size: 16px; letter-spacing: 2px; line-height: 18px; color: rgb(255 255 255 / .9); }
+
+/* ── under the plate: one row, the roster in use (the form's own field row: JERSEY NUMBER's) ── */
+.era-roster { margin-top: 8px; }
+.era-roster-k { flex: none; font-family: var(--ag-font); font-size: 15px; letter-spacing: 2px; line-height: 1; color: var(--bap-text-3, rgb(255 255 255 / .7)); }
+.era-roster .cr-nation-go { flex: none; display: inline-flex; align-items: center; gap: 5px; }
+.era-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ═══ THE ROSTER MENU: the More sheet's own classes (ag-menu…); these are only what goes inside it ═══════════════ */
+.era-menu { --era-a: var(--bap-accent-ink, var(--bap-accent, #62E29F)); }
+.era-mrow.is-on .bap-row-title, .era-mrow.is-on .ag-mrow-ico { color: var(--era-a); }
+.era-mrow-dot { display: block; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--bap-text-3, rgb(255 255 255 / .5)); border-radius: 50%; }
+.era-say { margin: 0 0 4px; font-family: var(--ag-body); font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--bap-text-2, rgb(255 255 255 / .9)); max-width: 52ch; }
+.era-steps .ag-step { align-items: start; }
+.era-steps .ag-step-num { padding-top: 2px; }
+.era-steps .ag-step-txt { gap: 10px; min-width: 0; }
+.era-steps .ag-step.is-wait .ag-step-num, .era-steps .ag-step.is-wait .ag-step-title { color: var(--bap-text-3, rgb(255 255 255 / .55)); }
+.era-key { width: 100%; height: 52px; }
+.era-found { font-family: var(--ag-font); font-size: 18px; letter-spacing: 1.6px; line-height: 1.2; text-transform: uppercase; color: var(--era-a); }
+.era-problems { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: rgb(255 255 255 / .92); overflow-wrap: anywhere; }
+.era-note { color: #ff8a8a; }
+.era-file-in { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.era-paste { display: grid; gap: 8px; }
+.era-paste textarea { width: 100%; min-height: 104px; box-sizing: border-box; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.era-paste .ag-btn { height: 48px; }
+.era-link { align-self: flex-start; height: 44px; padding: 0; border: 0; background: none; color: var(--era-a); font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.era-link--foot { margin-top: 2px; }
+:is(.era-link, .era-row-acts button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 2px; }
+@media (hover: hover) and (pointer: fine) { .era-link:hover { text-decoration: underline; text-underline-offset: 4px; } }
+.era-saved { display: flex; flex-direction: column; }
+.era-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; padding: 8px 0 2px; border-bottom: 1px solid var(--bap-hair, rgb(255 255 255 / .08)); }
+.era-row-txt { flex: 1 1 170px; min-width: 0; }
+@media (max-width: 520px) { .era-row-txt { flex-basis: 100%; } .era-row { padding-top: 10px; } }
+.era-row-txt b, .era-row--ask > b { display: block; font-family: var(--ag-font); font-weight: 400; font-size: 20px; letter-spacing: 1px; line-height: 1.1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.era-row-txt small { display: block; margin-top: 3px; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--bap-text-3, rgb(226 236 231 / .62)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.era-row-acts { flex: none; display: flex; gap: 4px; margin-left: -8px; }
+.era-row-acts button { height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; color: #fff; font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.era-row-acts button.is-del { color: #ff8a8a; }
+.era-row--ask { justify-content: space-between; }
+.era-row--ask > b { flex: 1 1 170px; min-width: 0; }
+.era-guide { display: grid; gap: 10px; padding: 2px 0 6px; }
+.era-guide p { margin: 0; font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.45; color: rgb(255 255 255 / .86); }
+.era-guide dl { margin: 0; display: grid; gap: 7px; }
+.era-guide dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
+.era-guide dt { font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.2px; line-height: 1.2; color: #fff; }
+.era-guide dt small { display: block; font-size: 13px; letter-spacing: 1px; color: var(--bap-text-3, rgb(226 236 231 / .72)); }
+.era-guide dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; color: var(--bap-text-3, rgb(226 236 231 / .72)); overflow-wrap: anywhere; }
+
+/* ═══ the build's pool (ModeSheet) ═══════════════════════════════════════════════════════════════════════════════ */
+.era-sheet { --era-a: var(--bap-accent-ink, var(--bap-accent, #62E29F)); }
+.era-sheet .ovh-sheet-title small { color: var(--era-a); }
+.era-pool { display: flex; flex-direction: column; border-radius: var(--bap-r-1, 10px); box-shadow: inset 0 0 0 1px var(--ovh-hair, rgb(255 255 255 / .12)); background: rgb(0 0 0 / .28); overflow: hidden; }
+.era-pool-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 88px; padding: 14px 16px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.era-pool-row + .era-pool-row { border-top: 1px solid var(--ovh-hair, rgb(255 255 255 / .12)); }
+.era-pool-row > span { min-width: 0; }
+.era-pool-row b { display: block; font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .6px; }
+.era-pool-row small { display: block; margin-top: 8px; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.8px; line-height: 1.1; text-transform: uppercase; color: var(--ovh-text-2, rgb(226 236 231 / .7)); }
+.era-pool-row svg { flex: none; color: var(--era-a); }
+.era-pool-row:active { background: rgb(255 255 255 / .06); }
+.era-pool-row:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .era-pool-row:hover { background: rgb(255 255 255 / .05); } }
+
+/* (a career whose roster file isn't here: the line under the card's words, EraGate in AppCareer.jsx) */
+.cr-era-note { color: #ff8a8a !important; }
+
+/* (a narrow phone: the box score a little smaller, so the year keeps its size) */
+@container (max-width: 300px) { .era-plate--60s { --box: 100px; padding-left: 10px; padding-right: 10px; } .era-plate--60s .era-count { padding: 7px 6px 6px; font-size: 13px; letter-spacing: .4px; } .era-plate--60s .era-count b { font-size: 14px; } }

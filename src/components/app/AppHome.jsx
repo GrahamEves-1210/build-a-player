@@ -275,7 +275,7 @@ export function Rafters({ career, sport = null }) {
     if (!career) { setHof(null); return }
     let live = true
     // (soccer's career module loads on its own: the legacy is read once it's in)
-    import('../../lib/career').then(m => m.ensureSport(career.sport ?? 'nfl').then(() => { if (live) setHof(m.hofProgress(career)) }), () => {})
+    import('../../lib/career').then(m => m.ensureSport(career.sport ?? 'nfl').then(() => m.ensureCareerEra(career)).then(() => { if (live && m.careerEraReady(career) && !m.eraMissing(career)) setHof(m.hofProgress(career)) }), () => {})   // (a career in another era: once its league is in, lib/era.js)
     return () => { live = false }
   }, [career])
   const flags = [
@@ -687,7 +687,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       {isBucket && onNbaFranchise && <NbaFranchiseCard onClick={() => nbaRef.current?.()} />}
       <div className="ag-cards ag-cards--au">
         {onCareer && (
-          <ModeArt kind="career" tone="career" title="CAREER" tag="POPULAR" line={crLine} color={career?.fit?.color} onClick={onCareer}>
+          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} line={crLine} color={career?.fit?.color} onClick={onCareer}>
             <Rafters career={career} />
             {!isBucket && (career?.build
               ? <Suspense fallback={null}><CareerFigure c={career} /></Suspense>

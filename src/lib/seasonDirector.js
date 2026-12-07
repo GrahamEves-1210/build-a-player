@@ -110,9 +110,12 @@ export const setMomentsOff = off => { try { localStorage.setItem(MOMENTS_OFF_KEY
 // locked: no moments, and the season stays exactly the one simulated (Salary Cap: its score and
 // stats went on the day's board when it was locked in, and View Results replays that same season)
 // onFinal (soccer's Career): the booked season again from the games as played (the table, the awards)
+// judge (a Career in another era): a game line read on today's scale, where the big-game and quiet-game bars are
 // oppName: how an opponent reads in a headline (the one-off baseball page: a club's nickname, not its code)
-export function createDirector({ sport, pos, build, team, simFn, base, seed = Math.random().toString(36).slice(2, 8), name = 'Guest', attrMap = {}, types = [], always = false, locked = false, recordBook = null, careerMarks = null, deals = null, made = null, injuryOdds = null, onFinal = null, oppName = null, career = null, pre = null }) {
+export function createDirector({ sport, pos, build, team, simFn, base, seed = Math.random().toString(36).slice(2, 8), name = 'Guest', attrMap = {}, types = [], always = false, locked = false, recordBook = null, careerMarks = null, deals = null, made = null, injuryOdds = null, onFinal = null, oppName = null, career = null, pre = null, records = null, teamRecords = null, clubName = null, judge = null, say = null, shape = null }) {
   const isBucket = sport === 'bucket'
+  // (say: a Career in another era, lib/era.js eraSay: a headline in the words of that season)
+  const sayIt = t => (say ? say(t) : t)
   // soccer: a match can be drawn, a season is 34-38 matchweeks, and the table counts points
   const isSoccer = sport === 'soccer'
   const X = OWN[sport] ?? null
@@ -151,7 +154,8 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
   stops.push({ i: stops.length, at: total, kind: 'playoffs', total })
   // (the clean build, lib/appTerms.js, names teams by their place: it gets the full name, which it can always read,
   // where a nickname alone may be one two schools share, like Tigers)
-  const fullNames = globalThis.__appClean === true && !isSoccer
+  // (a Career in another era, clubName: in the app a bare nickname would be read as TODAY's club, Colts as Indianapolis)
+  const fullNames = (globalThis.__appClean === true || (!!globalThis.__appSafe && !!clubName)) && !isSoccer
   const teamNick = (fullNames && team?.name ? team.name : X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Your team'
   const r = seeded(`director-${seed}`)
   // Injury cards are rare in a one-off season: decided up front, one at most, so they aren't simply
@@ -210,7 +214,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
     const runs = [run]
     const draw = j => runs[j] ?? (runs[j] = runWith(mods, `${key}-s${j}`))
     const val = g => lean * score(g)   // (higher reads the way the stretch leans)
-    const fits = g => (lean > 0 ? !BUST_GAME[pos]?.(g) : !BIG_GAME[pos]?.(g))
+    const fits = g => (lean > 0 ? !BUST_GAME[pos]?.(judge ? judge(g) : g) : !BIG_GAME[pos]?.(judge ? judge(g) : g))
     const all = [draw(0), draw(1)].flatMap(x => x.games.map(score)).filter(Number.isFinite)
     const mean = all.reduce((s, v) => s + v, 0) / Math.max(1, all.length)
     const sd = Math.sqrt(all.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, all.length))
@@ -249,6 +253,8 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       }
     }
     if (D.calmed) calm(from)
+    // (shape: a Career in another era holds the season under the ceilings of that day, lib/era.js eraShape)
+    if (shape) shape(D.games, from, D.locked)
   }
   // Quiet runs nobody labelled (Career). A defender's line, and a receiver's, is lopsided: most games are quiet and
   // the season's numbers come in a few big ones, so three quiet games in a row turned up three to five times as
@@ -356,10 +362,10 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
     const last = ctx.last
     const noInjury = (rated || !always) && ([...D.used].some(id => INJURY_CARDS.has(id)) || !(stop.kind === 'playoffs' ? playoffInjury : seasonInjury))
     const m = pickScenario({
-      noInjury, sport, pos, stop, ctx, build: applyMods(build, team, D.cum).build, types, attrMap, seed, teamNick, name, team: applyMods(build, team, D.cum).team, deals: D.deals,
+      noInjury, sport, pos, stop, ctx, build: applyMods(build, team, D.cum).build, types, attrMap, seed, teamNick, name, team: applyMods(build, team, D.cum).team, deals: D.deals, clubName,
       career: D.career && hasLife(sport) ? D.career(k, k < total ? D.games[k] : null) : null,
       next: stop.kind !== 'playoffs' && k < total ? D.games[k] : null,
-      used: D.used, lastBig: !!(last && !last.sat && BIG_GAME[pos]?.(last)), lastBust: !!(last && !last.sat && BUST_GAME[pos]?.(last)),
+      used: D.used, lastBig: !!(last && !last.sat && BIG_GAME[pos]?.(judge ? judge(last) : last)), lastBust: !!(last && !last.sat && BUST_GAME[pos]?.(judge ? judge(last) : last)),
     })
     if (!m) return null
     D.used.add(m.id)
@@ -394,7 +400,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       }
       if (o.sit) { for (let i = at + 1; i < Math.min(total, at + 1 + o.sit); i++) sitGame(i, o.sitTag || 'INJURED'); resplice(at + 1) }
       D.moments.push({ stop: moment.stop, moment, option, outcome })
-      D.headlines.push({ at: at + 1, text: headlineFor({ type: 'moment', label: outcome.line }, r) })
+      D.headlines.push({ at: at + 1, text: sayIt(headlineFor({ type: 'moment', label: outcome.line }, r)) })
       return outcome
     }
     if (e.gamble) {
@@ -424,7 +430,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       resplice(at)
     }
     D.moments.push({ stop: moment.stop, moment, option, outcome })
-    D.headlines.push({ at, text: headlineFor({ type: 'moment', label: outcome?.line ?? `${name}'s call: ${option.label.toLowerCase()}` }, r) })
+    D.headlines.push({ at, text: sayIt(headlineFor({ type: 'moment', label: outcome?.line ?? `${name}'s call: ${option.label.toLowerCase()}` }, r)) })
     return outcome
   }
 
@@ -460,7 +466,8 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
   const mdefs = [...(MILESTONES[sport]?.common ?? []), ...(MILESTONES[sport]?.[pos] ?? [])]
   // the record book: the league's marks, or a career's own where it already broke them
   // (soccer's are by league: the Premier League's mark is the Premier League's; a defender's, by his spot as well)
-  const recs = recordsFor(sport, pos, recSpot(pos, build)).filter(rec => !rec.lg || rec.lg === team?.league).map(rec => (recordBook?.[rec.id] && recordBook[rec.id].value > rec.value ? { ...rec, value: recordBook[rec.id].value, holder: recordBook[rec.id].holder } : rec))
+  // (records / teamRecords: a Career in another era hands in the marks that stood that season, lib/era.js eraRecords)
+  const recs = (records ?? recordsFor(sport, pos, recSpot(pos, build))).filter(rec => !rec.lg || rec.lg === team?.league).map(rec => (recordBook?.[rec.id] && recordBook[rec.id].value > rec.value ? { ...rec, value: recordBook[rec.id].value, holder: recordBook[rec.id].holder } : rec))
   D.observe = k => {
     const ctx = D.ctxAt(k)
     const fresh = []
@@ -508,16 +515,16 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       // '5 winless' under a block that ended in a win read wrong)
       if (ctx.streak === 0) D.headlines = D.headlines.filter(h => h.run !== 'streak' || h.at < k - 4)
       if (ctx.skid === 0) D.headlines = D.headlines.filter(h => h.run !== 'skid' || h.at < k - 4)
-      if (ctx.streak >= 3 && ctx.streak % 2 === 1) D.headlines.push({ at: k, run: 'streak', text: headlineFor({ type: 'streak', name, team: teamNick, n: ctx.streak, soccer: isSoccer }, r) })
-      else if (ctx.skid >= 3 && ctx.skid % 2 === 1) D.headlines.push({ at: k, run: 'skid', text: headlineFor({ type: 'skid', name, team: teamNick, n: ctx.skid, soccer: isSoccer }, r) })
-      else if (BIG_GAME[pos]?.(g)) D.headlines.push({ at: k, text: headlineFor({ type: 'big', name, team: teamNick, opp, label: GAME_LINE[pos]?.(g) ?? '', pos, gw: !!g.gw, soccer: isSoccer }, r) })
-      else if (!g.won && BUST_GAME[pos]?.(g)) D.headlines.push({ at: k, text: headlineFor({ type: 'bust', name, team: teamNick, opp, pos, soccer: isSoccer }, r) })
+      if (ctx.streak >= 3 && ctx.streak % 2 === 1) D.headlines.push({ at: k, run: 'streak', text: sayIt(headlineFor({ type: 'streak', name, team: teamNick, n: ctx.streak, soccer: isSoccer }, r)) })
+      else if (ctx.skid >= 3 && ctx.skid % 2 === 1) D.headlines.push({ at: k, run: 'skid', text: sayIt(headlineFor({ type: 'skid', name, team: teamNick, n: ctx.skid, soccer: isSoccer }, r)) })
+      else if (BIG_GAME[pos]?.(judge ? judge(g) : g)) D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'big', name, team: teamNick, opp, label: GAME_LINE[pos]?.(g) ?? '', pos, gw: !!g.gw, soccer: isSoccer }, r)) })
+      else if (!g.won && BUST_GAME[pos]?.(judge ? judge(g) : g)) D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'bust', name, team: teamNick, opp, pos, soccer: isSoccer }, r)) })
     }
-    for (const f of fresh) if (!f.quiet) D.headlines.push({ at: k, text: headlineFor({ type: f.record ? 'record' : 'milestone', name, team: teamNick, opp, label: f.label, soccer: isSoccer }, r) })
+    for (const f of fresh) if (!f.quiet) D.headlines.push({ at: k, text: sayIt(headlineFor({ type: f.record ? 'record' : 'milestone', name, team: teamNick, opp, label: f.label, soccer: isSoccer }, r)) })
     const need = X?.lines ? X.lines.clinch : isBucket ? 50 : 10, left = total - k
     if (isSoccer) return fresh   // (no playoff line to clinch: the table says it)
-    if (!D.seen.has('clinch') && ctx.wins >= need) { D.seen.add('clinch'); D.headlines.push({ at: k, text: headlineFor({ type: 'clinch', name, team: teamNick }, r) }) }
-    if (!D.seen.has('out') && ctx.wins + left < (X?.lines ? X.lines.out : isBucket ? 38 : 8)) { D.seen.add('out'); D.headlines.push({ at: k, text: headlineFor({ type: 'out', name, team: teamNick }, r) }) }
+    if (!D.seen.has('clinch') && ctx.wins >= need) { D.seen.add('clinch'); D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'clinch', name, team: teamNick }, r)) }) }
+    if (!D.seen.has('out') && ctx.wins + left < (X?.lines ? X.lines.out : isBucket ? 38 : 8)) { D.seen.add('out'); D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'out', name, team: teamNick }, r)) }) }
     return fresh
   }
 
@@ -618,7 +625,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       const v = rec.get ? rec.get(all) : all[rec.stat]
       if (v != null && v > rec.value) out.push({ ...rec, raw: v, got: `${typeof v === 'number' ? v.toLocaleString('en-US') : v}${rec.pct ? '%' : ''}`, value: `${rec.value.toLocaleString('en-US')}${rec.pct ? '%' : ''}` })
     }
-    for (const rec of RECORDS[sport]?.team ?? []) if (rec.statFn?.({ ...run, ...t })) out.push({ ...rec, got: `${t.wins}-${t.losses}` })
+    for (const rec of teamRecords ?? RECORDS[sport]?.team ?? []) if (rec.statFn?.({ ...run, ...t })) out.push({ ...rec, got: `${t.wins}-${t.losses}` })
     return out
   }
   return D

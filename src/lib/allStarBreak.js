@@ -2,6 +2,7 @@
 // a night left open, what the season keeps. Light on purpose: no engine and no contest (those are lib/allStar.js, which
 // the screen loads), so the season code never carries a canvas game in its bundle.
 import { seeded } from './rng.js'
+import { eraTableFor, eraHas, eraOfCareer } from './era.js'   // (a Career in another era: no contest before there was one, lib/era.js)
 
 const gradeVal = (c, t) => Math.round(c.build?.[t]?.val ?? 0)
 export const THREE_GRADE = 9          // A
@@ -19,9 +20,14 @@ export function allStarGame(c) {
 }
 
 // ── Who gets asked ──
+// (the years a Career in another era has no contest: the league dropped the dunk contest in 1998 and the lockout
+// took the whole of All-Star weekend in 1999; the year is the season's end year)
+const NOT_HELD = { three: [1999], dunk: [1998, 1999] }
+const heldIn = (c, what) => { const e = eraOfCareer(c); return !e || String(e).startsWith('custom:') || !Number.isFinite(c?.season) || !NOT_HELD[what].includes(c.season + 1) }
 export function invitesFor(c) {
   const js = gradeVal(c, 'jumpShot'), fin = gradeVal(c, 'finishing'), bo = gradeVal(c, 'bounce')
-  return { three: js >= THREE_GRADE, dunk: fin + bo >= DUNK_SUM, js, fin, bounce: bo }
+  const T = c?.era ? eraTableFor(c) : null
+  return { three: js >= THREE_GRADE && eraHas(T, 'three') && heldIn(c, 'three'), dunk: fin + bo >= DUNK_SUM && eraHas(T, 'dunk') && heldIn(c, 'dunk'), js, fin, bounce: bo }
 }
 
 // ── The hooks lib/career.js calls ──

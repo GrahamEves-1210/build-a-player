@@ -37,12 +37,16 @@ const EXTRA = {
       ['Chicago', 'Zephyrs'], ['San Diego', 'Rockets'], ['OKC', 'Thunder'], ['LA', 'Lakers'], ['L.A.', 'Lakers'], ['L.A.', 'Clippers'], ['GS', 'Warriors']],
   },
 }
+if (typeof globalThis !== 'undefined') globalThis.__eraClubsChanged = () => built.clear()
 function teamRules(sport) {
   if (built.has(sport)) return built.get(sport)
   const full = new Map(), nick = new Map(), clash = new Set()
   for (const lg of SPORT_LEAGUES[sport] ?? []) {
     for (const [name, place] of Object.entries(EXTRA[lg]?.nick ?? {})) if (!nick.has(name)) nick.set(name, place)
     for (const [place, name] of EXTRA[lg]?.full ?? []) full.set(`${place} ${name}`, place)
+    // (a Career in another era, lib/era.js noteClubs: that league's clubs by their full names, each at its city then:
+    // the Baltimore Colts are Baltimore, the San Francisco Warriors San Francisco)
+    for (const [place, name] of globalThis.__eraClubs?.[lg] ?? []) if (!full.has(`${place} ${name}`)) full.set(`${place} ${name}`, place)
     const seenHere = new Map()
     for (const t of Object.values(INDEX.teams[lg] ?? {})) {
       const [, , place, name] = t

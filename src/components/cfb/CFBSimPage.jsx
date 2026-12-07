@@ -116,7 +116,7 @@ const defLine = g => {
     g.tfl && g.tfl > (g.sck ?? 0) ? `${h(g.tfl)} TFL` : null, (g.pd ?? 0) - (g.int ?? 0) > 0 ? `${g.pd - g.int} PBU` : null, g.ff ? `${g.ff > 1 ? `${g.ff} ` : ''}FF` : null, g.fr ? 'FR' : null, !g.int && g.td ? 'TD' : null]
   return bits.filter(Boolean).join(', ')
 }
-const gameLine = (g, pos) => {
+export const gameLine = (g, pos) => {
   if (pos === 'qb' && g.att === 0 && !g.rushAtt) return 'Did not play'
   if ((pos === 'wr' || pos === 'te') && g.targets === 0) return 'No targets'
   if (isDef(pos)) return g.tk != null ? defLine(g) : ''
@@ -288,18 +288,25 @@ function PrePage({ r, pos, build, types, attrMap, archetype, team, onNext }) {
 }
 
 // ── REGULAR SEASON ──────────────────────────────────────────────────────────
-function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStory, plate }) {
+// (moments, a Career's college season: { hold, done, onHold }. hold: the number of the game his next moment is in (0 the
+// opener, the postseason counted on); the season waits there and says so (onHold) and the Career's own moment screen
+// plays it (components/cfb/CollegeMoment.jsx); done: the games a moment already decided, which aren't played live again)
+function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStory, plate, moments = null }) {
+  const held = moments?.hold != null && moments.hold < v.reg.length ? moments.hold : null
   // the season plays out a week at a time when it's new (Reduce Motion, or coming back to it: all at once)
   const [director] = useState(() => (live && !reduced()
     ? createDirector({ sport: 'cfb', pos, build: {}, team: v.team, simFn: () => r, base: { ...r, games: v.reg.map(g => dirGame(pos, g)) }, locked: true, seed: String(r.seed ?? 'cfb'), name: userName })
     : null))
-  const dr = useDirectedReveal({ director, pace: 300, onFinal: f => onStory?.(f?.story ?? null) })
+  const dr = useDirectedReveal({ director, pace: 300, onFinal: f => onStory?.(f?.story ?? null), hold: held })
+  // (a moment rewrote a game: the director reads the season as it now stands from there on)
+  useEffect(() => { if (director && moments) v.reg.forEach((g, i) => { if (i >= dr.k) director.games[i] = { ...dirGame(pos, g) } }) }, [r]) // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(false)   // (no Simulating season beat, owner 11-30)
   useEffect(() => { if (!director) return undefined; const t = setTimeout(() => setLoading(false), 600); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const weeks = director ? dr.k : v.reg.length
+  const weeks = director ? dr.k : held ?? v.reg.length
   useEffect(() => { if (director && dr.k > 0) sfx('tick') }, [dr.k]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onWeeks?.(weeks) }, [weeks]) // eslint-disable-line react-hooks/exhaustive-deps
-  const done = !director || dr.done
+  useEffect(() => { if (held != null && weeks === held && !loading) moments.onHold?.(held) }, [held, weeks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const done = (!director || dr.done) && held == null
   const shown = v.reg.slice(0, weeks)
   const w = shown.filter(g => g.won).length, l = shown.length - w
   // the polls so far: through the week just played
@@ -344,15 +351,23 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
 }
 
 // ── CONFERENCE CHAMPIONSHIP ─────────────────────────────────────────────────
-function CcgPage({ v, pos, live, onNext }) {
+function CcgPage({ v, pos, live, onNext, moments = null }) {
   const s = v.c.myStanding
   const t0 = s?.title ?? null
   const me = v.team.short
   const g = v.ccg
   const sp = useSpeed()
+  // (his title game's number in his season, and whether his moment is in it: components/cfb/CollegeMoment.jsx)
+  const nG = v.reg.length, held = !!g && moments?.hold === nG
   // only his own title game plays; the conference's, when he's not in it, is a result (no game to sit through)
-  const [status, setStatus] = useState(g && live && !reduced() ? 'pre' : 'done')
+  const [status, setStatus] = useState(g && (held || (live && !reduced())) ? 'pre' : 'done')
   useEffect(() => { if (status !== 'pre') return undefined; const t = setTimeout(() => setStatus('playing'), 500); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the moment's game: the season waits for it, and once it's played the final is the one it came to, not a live game)
+  useEffect(() => {
+    if (status !== 'playing' || !moments) return
+    if (held) moments.onHold?.(nG)
+    else if (moments.done?.[nG]) setStatus('done')
+  }, [status, held]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!g && !t0) return null
   const title = g?.title ?? t0?.title ?? `${v.conf?.short ?? 'Conference'} Championship`
   const confShort = v.conf?.short ?? 'conference'
@@ -361,7 +376,7 @@ function CcgPage({ v, pos, live, onNext }) {
   const done = status === 'done'
   const table = <ConfTable v={v} title={`${confShort} standings`} sub={done ? 'Final' : 'Regular season'} rows={confRows(v, done)} />
   let inner
-  if (!done) inner = status === 'pre' ? <Working label="Championship week" ms={500} /> : <LiveGame v={v} g={g} onDone={() => setStatus('done')} {...sp} />
+  if (!done) inner = status === 'pre' || held || moments?.done?.[nG] ? <Working label="Championship week" ms={500} /> : <LiveGame v={v} g={g} onDone={() => setStatus('done')} {...sp} />
   else if (!g) inner = <EndCard tone="miss" eyebrow={title} title={`${v.school(t0.winner)} wins the ${confShort}`} line={`${v.school(me)} finished ${ordinal(place || 1)} in the ${confShort}`} />
   else if (g.won) inner = <EndCard tone="champ" eyebrow={title} title={`${confShort} champions`} line={`${g.mySc}–${g.oppSc}${otTag(g)} vs ${v.school(g.oppShort)}`} />
   else inner = <EndCard tone="out" eyebrow={title} title="Lost the title game" line={`${g.mySc}–${g.oppSc}${otTag(g)} vs ${v.school(g.oppShort)}`} />
@@ -417,11 +432,21 @@ function SelPage({ v, onNext }) {
 }
 
 // ── THE PLAYOFF or THE BOWL ─────────────────────────────────────────────────
-function PostPage({ v, pos, live, onNext }) {
+function PostPage({ v, pos, live, onNext, moments = null }) {
   const games = v.after
   const cfp = !!v.c.cfpSeed
-  const run = useRun(games, live)
+  // (a game's number in his season; a Career's moment waiting in one of these games picks the run up there)
+  const n0 = v.reg.length + (v.ccg ? 1 : 0)
+  const [from] = useState(() => { const k = moments?.hold != null ? moments.hold - n0 : -1; return k >= 0 && k < games.length ? k : null })
+  const run = useRun(games, live, from)
   const sp = useSpeed()
+  const nG = n0 + run.gameIdx, held = run.status === 'playing' && moments?.hold === nG, decided = run.status === 'playing' && !held && !!moments?.done?.[nG]
+  // (the moment's game: the run waits for it; once it's played its final stands and the run moves on, no live game)
+  useEffect(() => {
+    if (!run.started || !moments) return
+    if (held) moments.onHold?.(nG)
+    else if (decided) run.done()
+  }, [run.started, held, decided, nG]) // eslint-disable-line react-hooks/exhaustive-deps
   const fin = v.c.playoff?.games?.find(g => g.round === 'National Championship')
   const bowlName = g => g.bowl ?? g.label ?? 'Bowl'
   const titleCard = fin ? (
@@ -454,7 +479,7 @@ function PostPage({ v, pos, live, onNext }) {
     const title = !cfp ? `Lost the ${bowlName(cur)}` : cur.round === 'National Championship' ? 'Lost the title game' : 'Eliminated'
     inner = <EndCard tone="out" eyebrow={cfp && cur.round !== 'National Championship' ? roundName(cur, v) : 'Season over'} title={title} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${v.school(cur.oppShort)}`} />
   } else {
-    inner = !run.started ? <Working label={cfp ? 'Entering the Playoff' : 'Bowl season'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
+    inner = !run.started || held || decided ? <Working label={cfp ? 'Entering the Playoff' : 'Bowl season'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   }
   const bowl = v.c.bowl
   const ri = Math.max(0, CFP_ROUNDS.indexOf(cur?.round))
@@ -791,7 +816,7 @@ const STAGE_WORD = { pre: 'Start', reg: 'Season', ccg: 'Title game', sel: 'Selec
 // roleNote beside his name, userYear his class (the mode's build has none), season the year on the graphic,
 // rewards false when the season isn't booked here, no build: no pre-season page)
 export default function CFBSimPage({ result: r, pos, userName, teams, archetype, build = null, types = null, attrMap = null, nav = null, story: storyIn = null, onStory, photoOf = null,
-  stage: stageIn = 0, onStage, onAgain, onDraft, onReturn = null, onTransfer = null, returnNote = null, nextNote = null, onHome, endActions = null, roleNote = null, seasonNote = null, userYear = null, season = null, rewards = true }) {
+  stage: stageIn = 0, onStage, onAgain, onDraft, onReturn = null, onTransfer = null, returnNote = null, nextNote = null, onHome, endActions = null, roleNote = null, seasonNote = null, userYear = null, season = null, rewards = true, moments = null }) {
   const v = useMemo(() => ({ ...view(r, teams), userName }), [r, teams, userName])
   const titleWeek = !!(v.ccg || v.c.myStanding?.title)
   const pages = useMemo(() => [build ? 'pre' : null, 'reg', titleWeek ? 'ccg' : null, 'sel', 'post', 'awards', 'draft', 'final'].filter(Boolean), [build, titleWeek])
@@ -833,10 +858,10 @@ export default function CFBSimPage({ result: r, pos, userName, teams, archetype,
 
   let el
   if (page === 'pre') el = <PrePage r={r} pos={pos} build={build} types={types} attrMap={attrMap} archetype={archetype} team={team} onNext={() => go('reg')} />
-  else if (page === 'reg') el = <RegPage key="reg" r={r} v={v} pos={pos} userName={userName} live={fresh === 'reg'} nextLabel={regNext} onNext={() => go(after('reg'))} onWeeks={setWeeks} onStory={s => { setStory(s); onStory?.(s) }} plate={plate} />
-  else if (page === 'ccg') el = <CcgPage key="ccg" v={v} pos={pos} live={fresh === 'ccg'} onNext={() => go('sel')} />
+  else if (page === 'reg') el = <RegPage key="reg" r={r} v={v} pos={pos} userName={userName} live={fresh === 'reg'} nextLabel={regNext} onNext={() => go(after('reg'))} onWeeks={setWeeks} onStory={s => { setStory(s); onStory?.(s) }} plate={plate} moments={moments} />
+  else if (page === 'ccg') el = <CcgPage key="ccg" v={v} pos={pos} live={fresh === 'ccg'} onNext={() => go('sel')} moments={moments} />
   else if (page === 'sel') el = <SelPage v={v} onNext={() => go('post')} />
-  else if (page === 'post') el = <PostPage key="post" v={v} pos={pos} live={fresh === 'post'} onNext={() => go('awards')} />
+  else if (page === 'post') el = <PostPage key="post" v={v} pos={pos} live={fresh === 'post'} onNext={() => go('awards')} moments={moments} />
   else if (page === 'awards') el = <AwardsPage key="awards" v={v} pos={pos} userName={userName} userYear={userYear} photoOf={photoOf} live={fresh === 'awards'} onNext={() => go('draft')} />
   else if (page === 'draft') el = <DraftPage r={r} v={v} pos={pos} userName={userName} userYear={userYear} attrMap={attrMap} onNext={() => go('final')} />
   else el = <FinalPage r={r} v={v} pos={pos} build={build} types={types} attrMap={attrMap} archetype={archetype ?? r.archetype} userName={userName} story={story} rewards={rewards} endActions={endActions} seasonNote={seasonNote} onDraft={onDraft} onAgain={onAgain} onReturn={onReturn} onTransfer={onTransfer} returnNote={returnNote} nextNote={nextNote} />

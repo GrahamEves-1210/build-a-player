@@ -2,19 +2,17 @@
    colours, white type, 13px and up. No card grids: the deal is two lists side by side, the gauge one bar. */
 .tr { display: grid; gap: 10px; align-content: start; }
 .tr-hint, .tr-shut, .tr-bad { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.35; color: var(--fk-mute); }
-.tr-shut { padding: 12px 14px; background: var(--fk-g1); color: var(--fk-text); box-shadow: inset 3px 0 0 var(--fk-ag-mid); }
+.tr-shut { padding: 12px 14px; background: var(--fk-g1); color: var(--fk-text); }
 .tr-bad { color: #ff8a8c; }
 
 /* the Team tab's entry and the Season tab's note */
-.tr-strip { box-shadow: inset 4px 0 0 var(--tca, #fff); }
 .tr-strip em, .tr-notice em { font-style: normal; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .tr-strip-n { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; background: #fff; color: #0b0c0e; font-family: var(--fk-d); font-size: 18px; }
-.tr-notice { box-shadow: inset 4px 0 0 var(--tca, #fff); }
 .tr-notice > span { flex: 1; min-width: 0; display: grid; gap: 4px; line-height: 1.05; }
 .tr-notice b { font-size: 18px; }
 
 /* an offer */
-.tr-offer { display: grid; gap: 10px; padding: 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.tr-offer { display: grid; gap: 10px; padding: 12px; background: var(--fk-g1); }
 .tr-offer-h, .tr-with { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .tr-offer-h > span, .tr-with > span { display: grid; gap: 3px; min-width: 0; line-height: 1.1; }
 .tr-offer-h small, .tr-with small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
@@ -29,7 +27,7 @@
 
 /* the deal: what each side sends */
 .tr-deal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-.tr-side { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 8px; background: var(--fk-g2); box-shadow: inset 0 3px 0 var(--tca, #fff); }
+.tr-side { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 8px; background: var(--fk-g2); }
 .tr-side h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; font-family: var(--fk-d); font-weight: 400; font-size: 15px; letter-spacing: .4px; text-transform: uppercase; color: #fff; }
 .tr-empty { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-dim); }
 .tr-a { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 34px; padding: 4px 6px; background: var(--fk-g3); }
@@ -38,7 +36,7 @@
 .tr-a em { flex: none; font-style: normal; font-family: var(--fk-d); font-size: 17px; color: #fff; }
 .tr-a button { flex: none; width: 30px; height: 30px; margin: -2px -4px -2px 0; border: 0; background: none; color: var(--fk-mute); font-size: 22px; line-height: 1; cursor: pointer; }
 .tr-a.is-pk b { font-weight: 600; }
-.tr-a.is-new { box-shadow: inset 3px 0 0 var(--fk-w); }
+.tr-a.is-new { background: color-mix(in srgb, var(--fk-w) 16%, var(--fk-g3)); }
 .tr-a.is-gone { opacity: .6; }
 .tr-a.is-gone b { text-decoration: line-through; }
 
@@ -57,7 +55,7 @@
 html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 
 /* the cap after it */
-.tr-cap { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 12px; background: var(--fk-g1); box-shadow: inset 3px 0 0 #fff; }
+.tr-cap { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 12px; background: var(--fk-g1); }
 .tr-cap span { display: grid; line-height: 1.1; }
 .tr-cap small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .tr-cap b { font-family: var(--fk-d); font-weight: 400; font-size: 18px; color: #fff; }
@@ -71,9 +69,6 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 .tr-said .fk-stamp { flex: none; }
 .tr-said b { font-family: var(--fk-b); font-weight: 700; font-size: 15px; line-height: 1.3; color: #fff; }
 .tr-said small { font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.3; color: var(--fk-mute); }
-.tr-said.is-yes { box-shadow: inset 4px 0 0 var(--fk-w); }
-.tr-said.is-no { box-shadow: inset 4px 0 0 var(--fk-l); }
-.tr-said.is-counter { box-shadow: inset 4px 0 0 #fff; }
 .tr-counter { display: grid; gap: 8px; padding: 10px; background: var(--fk-g1); }
 
 /* the lists to pick from */
@@ -93,7 +88,7 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 
 /* the teams to call */
 .tr-teams { display: grid; gap: 4px; }
-.tr-team { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto 14px; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border: 0; background: var(--fk-g1); color: #fff; text-align: left; cursor: pointer; box-shadow: inset 3px 0 0 var(--tca, #fff); }
+.tr-team { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto 14px; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border: 0; background: var(--fk-g1); color: #fff; text-align: left; cursor: pointer; }
 .tr-team b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-d); font-weight: 400; font-size: 18px; text-transform: uppercase; }
 .tr-team span { font-family: var(--fk-d); font-size: 16px; color: var(--fk-mute); }
 .tr-team small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); white-space: nowrap; }
@@ -104,12 +99,11 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 .tr-year { display: grid; gap: 4px; }
 .tr-yr { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--fk-g1); font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.3; color: var(--fk-text); }
 .tr-yr > span { flex: 1; min-width: 0; }
-.tr-yr.is-me { box-shadow: inset 3px 0 0 #fff; }
 
 /* the trade finder (Finder.jsx): its two ways in on the trades screen, the block, a deal it found */
 .tr-find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .tr-find .fh-row { padding: 12px 10px 12px 14px; gap: 6px; }
-.tf-block { display: grid; gap: 4px; padding: 10px 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.tf-block { display: grid; gap: 4px; padding: 10px 12px; background: var(--fk-g1); }
 .tf-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 2px; font-family: var(--fk-d); font-weight: 400; font-size: 18px; letter-spacing: .4px; text-transform: uppercase; color: #fff; }
 .tf-h b { font-weight: 400; }
 .tf-h .fd-link { min-height: 32px; padding: 0 2px; font-family: var(--fk-b); font-weight: 700; font-size: 14px; letter-spacing: .2px; text-transform: none; color: var(--fk-text); }
@@ -118,7 +112,7 @@ html.bap-reduce-motion .tr-gauge-bar i { transition: none; }
 .tf-opt button { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 2px; background: var(--fk-g2); border: 0; box-shadow: inset 0 0 0 1px var(--fk-line); color: var(--fk-mute); font-family: var(--fk-d); font-size: 14px; letter-spacing: .3px; white-space: nowrap; cursor: pointer; }
 .tf-opt button.is-on { background: #fff; color: #0b0c0e; box-shadow: none; }
 .tf-fold .fk-fold-b { display: grid; gap: 6px; }
-.tf-deal { display: grid; gap: 8px; padding: 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.tf-deal { display: grid; gap: 8px; padding: 12px; background: var(--fk-g1); }
 .tf-deal .tr-offer-h > span { flex: 1; }
 .tf-deal-r { flex: none; font-style: normal; font-family: var(--fk-f); font-size: 17px; letter-spacing: .8px; color: var(--fk-text); white-space: nowrap; }
 .tf-deal .tr-acts { grid-template-columns: 2fr 1fr; }

@@ -188,14 +188,26 @@ export const TIER_WORD = { low: 'BELOW AVERAGE', avg: 'AVERAGE', good: 'GOOD', e
 
 // Every analytic for one season, most important first ([] for a season from before these existed).
 // `mark` is where the value sits on its bar (avg 40, elite 85).
-export function seasonAnalytics(pos, s) {
+// lens (a Career in another era, lib/era.js eraLens): the league average and the elite mark are today's league's, so
+// each is turned into that season's the way the stat boundary turns the numbers themselves ({ of: key => a multiplier,
+// { add }, null (no fair conversion: the number without a bar) or false (a stat nobody kept yet: no row), say: text }).
+export function seasonAnalytics(pos, s, lens = null) {
   const defs = pos === 'dl' ? DL_DEFS[s?.spot === 'dt' ? 'dt' : 'edge'] : DEFS[pos]
   if (!s?.adv || !defs) return []
   const graded = enough(pos, s)
-  return defs.filter(d => d.get(s) != null).map(d => {
+  const conv = d => {
+    if (!lens || d.avg == null) return d
+    const k = lens.of(d.key, pos)
+    if (k == null) return { ...d, avg: null, elite: null }
+    const f = typeof k === 'number' ? v => v * k : v => v + k.add
+    return { ...d, avg: f(d.avg), elite: f(d.elite) }
+  }
+  const num = v => typeof v === 'number' && Number.isFinite(v)
+  return defs.filter(d => d.get(s) != null && !(lens && (!num(d.get(s)) || lens.of(d.key, pos) === false))).map(d0 => {
+    const d = conv(d0)
     const value = d.get(s)
-    const out = { key: d.key, label: d.label, says: d.says, value, text: d.fmt(value), avg: d.avg, elite: d.elite, low: !!d.low, avgText: d.avg != null ? d.fmt(d.avg) : null, eliteText: d.elite != null ? d.fmt(d.elite) : null, tier: null, mark: null }
-    if (d.avg == null || !graded) return out
+    const out = { key: d.key, label: lens ? lens.say(d.label) : d.label, says: lens ? lens.say(d.says) : d.says, value, text: d.fmt(value), avg: d.avg, elite: d.elite, low: !!d.low, avgText: d.avg != null ? d.fmt(d.avg) : null, eliteText: d.elite != null ? d.fmt(d.elite) : null, tier: null, mark: null }
+    if (d.avg == null || !graded || (lens && d.elite === d.avg)) return out
     const at = (value - d.avg) / (d.elite - d.avg)    // 0 the league average, 1 elite (works both ways round for low-is-better)
     out.tier = at >= 1 ? 'elite' : at >= 0.33 ? 'good' : at >= -0.25 ? 'avg' : 'low'
     out.mark = Math.max(3, Math.min(100, 40 + at * 45))
@@ -204,9 +216,9 @@ export function seasonAnalytics(pos, s) {
 }
 
 // this season's best-ever marks across the career, for the stats that have a better direction
-export function careerBests(pos, seasons) {
+export function careerBests(pos, seasons, lensOf = null) {
   const best = {}
-  for (const s of seasons) for (const a of seasonAnalytics(pos, s)) {
+  for (const s of seasons) for (const a of seasonAnalytics(pos, s, lensOf ? lensOf(s) : null)) {
     if (a.avg == null) continue
     if (best[a.key] == null || (a.low ? a.value < best[a.key] : a.value > best[a.key])) best[a.key] = a.value
   }

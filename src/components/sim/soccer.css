@@ -34,11 +34,9 @@
 .so-table td.so-c-team > span > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--bap-body); font-size: 14.5px; font-weight: 600; color: var(--bap-text-1); }
 .so-table .so-c-pts { padding-right: 12px; color: var(--bap-text-1); }
 .so-table tr.is-us td { background: color-mix(in srgb, var(--bap-accent) 10%, transparent); color: var(--bap-text-1); }
-.so-table tr.is-us td:first-child { box-shadow: inset 4px 0 0 var(--bap-accent); }
 .so-table tr.is-ucl td:first-child { box-shadow: inset 3px 0 0 var(--bap-win); }
 .so-table tr.is-uel td:first-child { box-shadow: inset 3px 0 0 var(--bap-gold); }
 .so-table tr.is-down td:first-child { box-shadow: inset 3px 0 0 var(--bap-loss); }
-.so-table tr.is-us.is-ucl td:first-child, .so-table tr.is-us.is-uel td:first-child, .so-table tr.is-us.is-down td:first-child { box-shadow: inset 4px 0 0 var(--bap-accent); }
 @media (max-width: 380px) { .so-table th, .so-table td { padding-left: 3px; padding-right: 3px; } }
 .so-zone-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.2px; color: var(--bap-text-3); text-transform: uppercase; }
 .so-zone-key span { display: inline-flex; align-items: center; gap: 6px; }
@@ -49,7 +47,7 @@
 .so-fx { margin: 0; padding: 0; list-style: none; }
 .so-fx-row {
   display: grid; grid-template-columns: 40px 16px minmax(0, 1fr) auto; grid-template-areas: 'comp ha opp score' 'comp ha line rt';
-  align-items: center; gap: 4px 8px; min-height: 54px; padding: 8px 12px 8px 14px; border-top: 1px solid var(--bap-hair); box-shadow: inset 4px 0 0 var(--c, var(--bap-hair));
+  align-items: center; gap: 4px 8px; min-height: 54px; padding: 8px 12px 8px 14px; border-top: 1px solid var(--bap-hair);
 }
 .so-fx-row:first-child { border-top: 0; }
 .so-fx-row.is-w { --c: var(--bap-win); } .so-fx-row.is-l { --c: var(--bap-loss); } .so-fx-row.is-d { --c: var(--bap-tie); }
@@ -73,7 +71,7 @@
 .so-race-n { font-family: var(--bap-display); font-weight: 400; font-size: 19px; color: var(--bap-text-1); }
 .so-race-gap { padding: 4px; text-align: center; letter-spacing: 4px; font-family: var(--bap-label); font-size: 14px; color: var(--bap-text-3); border-top: 1px solid var(--bap-hair); }
 .so-award { display: flex; flex-direction: column; gap: 10px; padding: 14px; animation: sk-in .25s ease-out both; }
-.so-award.is-won { box-shadow: inset 0 3px 0 var(--bap-gold), inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
+.so-award.is-won { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
 .so-award-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .so-award-head b { font-family: var(--bap-display); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .3px; text-transform: uppercase; color: var(--bap-text-1); }
 .so-award.is-won .so-award-head b { color: var(--bap-gold); }
@@ -104,7 +102,7 @@
 }
 /* the line-up note (the final's walk-out) */
 .smd-pre { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 16px 18px; border-radius: var(--bap-r-2); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-rule); text-align: center; animation: sk-in .25s ease-out both; }
-.smd-pre.is-final { box-shadow: inset 0 3px 0 var(--bap-gold), inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
+.smd-pre.is-final { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
 .smd-pre-kicker { font-family: var(--bap-label); font-size: 15px; letter-spacing: 2.2px; color: var(--bap-text-3); text-transform: uppercase; }
 .smd-pre-label { font-family: var(--bap-display); font-size: 30px; line-height: 1; letter-spacing: .4px; color: var(--bap-text-1); text-transform: uppercase; }
 .smd-pre.is-final .smd-pre-label { color: var(--bap-gold); font-size: 40px; }
@@ -130,7 +128,7 @@
 .smd-pens-last { margin: 0; font-family: var(--bap-body); font-size: 14px; font-weight: 500; color: var(--bap-text-2); }
 .smd-pens-last.is-his { color: var(--bap-text-1); font-weight: 700; }
 /* his line, live */
-.smd-his { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 4px 0 0 var(--bap-accent), inset 0 0 0 1px var(--bap-hair); }
+.smd-his { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
 .smd-his-name { font-family: var(--bap-label); font-size: 16px; letter-spacing: 1.6px; color: var(--bap-text-1); text-transform: uppercase; }
 .smd-his-dnp { font-family: var(--bap-body); font-size: 14.5px; font-weight: 500; color: var(--bap-text-2); }
 .smd-his-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -155,7 +153,7 @@
 .smd-ev-min { font-family: var(--bap-label); font-size: 15px; letter-spacing: .6px; line-height: 1.3; color: var(--bap-text-3); font-variant-numeric: tabular-nums; }
 .smd-ev-mark { display: grid; place-items: center; height: 19px; }
 .smd-ev-txt { min-width: 0; }
-.smd-ev.is-his { box-shadow: inset 4px 0 0 var(--bap-accent); color: var(--bap-text-1); font-weight: 600; }
+.smd-ev.is-his { color: var(--bap-text-1); font-weight: 600; }
 .smd-ev.is-goal { color: var(--bap-text-1); font-weight: 700; }
 .smd-ev.is-goal.is-his { background: var(--bap-fill); }
 .smd-ev-score { display: inline-block; margin-right: 7px; padding: 1px 6px 0; border-radius: var(--bap-r-chip); background: var(--bap-text-1); color: var(--bap-bg); font-family: var(--bap-display); font-weight: 400; font-size: 14px; }

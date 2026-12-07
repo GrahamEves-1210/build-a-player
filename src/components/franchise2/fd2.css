@@ -20,7 +20,7 @@
 .fd-award-face { position: relative; display: grid; gap: 3px; }
 .fd-award-face > small { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: .2px; color: var(--fk-mute); }
 .fd-award-face .fk-stamp { position: absolute; right: 8px; top: -2px; }
-.fd-coy { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tc); }
+.fd-coy { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--fk-g1); }
 .fd-coy span { display: grid; line-height: 1.05; }
 .fd-coy small, .fd-coy em { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: .2px; color: var(--fk-mute); font-style: normal; }
 .fd-coy b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; }
@@ -40,7 +40,7 @@
 .fd-delta { display: grid; place-items: center; font-family: var(--fk-d); font-size: 22px; background: var(--fk-g1); }
 .fd-delta.is-up { color: var(--fk-w); } .fd-delta.is-down { color: var(--fk-l); }
 .fd-day { display: grid; gap: 3px; animation: fk-up .25s ease-out both; }
-.fd-wire-deal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc); }
+.fd-wire-deal { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--fk-g1); }
 .fd-wire-deal span { display: grid; min-width: 0; line-height: 1.1; }
 .fd-wire-deal b { font-family: var(--fk-d); font-weight: 400; font-size: 17px; }
 .fd-wire-deal small { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: .2px; color: var(--fk-mute); }
@@ -90,14 +90,13 @@
 .fd-bar-rec { display: grid; align-content: center; justify-items: end; padding-right: 8px; background: var(--fk-g1); line-height: 1; }
 .fd-bar-rec b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; font-variant-numeric: tabular-nums; }
 .fd-bar-rec small { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
-.fd-bar.is-me .fd-bar-rec { box-shadow: inset -3px 0 0 #fff; }
 .fd-lead { display: grid; gap: 3px; animation: fk-up .3s var(--d, 0ms) ease-out both; }
 .fd-lead-row { display: grid; grid-template-columns: 22px 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 8px; background: var(--fk-g1); border: 0; color: var(--fk-text); text-align: left; cursor: pointer; }
 .fd-lead-row i { font-style: normal; font-family: var(--fk-d); font-size: 14px; color: var(--fk-dim); }
 .fd-lead-row b { font-family: var(--fk-d); font-weight: 400; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-lead-row span { font-family: var(--fk-d); font-size: 18px; font-variant-numeric: tabular-nums; }
-.fd-lead-row.is-me { box-shadow: inset 3px 0 0 #fff; }
-.fd-wire { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc, var(--fk-g4)); animation: fk-up .25s var(--d, 0ms) ease-out both; }
+.fd-lead-row.is-me { background: var(--fk-g2); }
+.fd-wire { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: var(--fk-g1); animation: fk-up .25s var(--d, 0ms) ease-out both; }
 .fd-wire > span { display: grid; gap: 4px; min-width: 0; justify-items: start; }
 .fd-wire b { font-family: var(--fk-f); font-weight: 400; font-size: 18px; letter-spacing: 0.6px; line-height: 1.15; color: var(--fk-text); }
 .fd-wire.is-big b { font-family: var(--fk-d); font-size: 20px; letter-spacing: .2px; }
@@ -113,7 +112,6 @@
 .fd-game b { font-family: var(--fk-f); font-weight: 400; font-size: 17px; letter-spacing: 1px; }
 .fd-game strong { font-family: var(--fk-d); font-weight: 400; font-size: 22px; font-variant-numeric: tabular-nums; }
 .fd-game .is-l { color: var(--fk-dim); }
-.fd-game .is-w { box-shadow: inset 3px 0 0 var(--tc); }
 .fd-game small { padding: 0 4px; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-dim); }
 .fd-game.is-me { box-shadow: inset 0 0 0 1px #fff; }
 .fd-bracket { display: grid; gap: 8px; }
@@ -127,7 +125,6 @@
 .fd-br-side b { font-family: var(--fk-f); font-weight: 400; font-size: 16px; letter-spacing: 1px; }
 .fd-br-side strong { font-family: var(--fk-d); font-weight: 400; font-size: 18px; }
 .fd-br-side.is-l { color: var(--fk-dim); }
-.fd-br-side.is-w { box-shadow: inset 3px 0 0 var(--tc); }
 .fd-br-side.is-me b { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── The hall ────────────────────────────────────────────────────────────── */
@@ -153,8 +150,6 @@
 .fd-year b { font-family: var(--fk-d); font-weight: 400; font-size: 26px; }
 .fd-year em { font-style: normal; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
 .fd-year i { font-style: normal; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-gold-hi); }
-.fd-year.is-div, .fd-year.is-wc, .fd-year.is-conf, .fd-year.is-sb { box-shadow: inset 0 3px 0 var(--tc); }
-.fd-year.is-champ { box-shadow: inset 0 3px 0 var(--fk-gold); }
 .fd-year.is-champ em { color: var(--fk-gold-hi); }
 .fd-jerseys { display: flex; flex-wrap: wrap; gap: 6px; }
 .fd-jersey { display: grid; justify-items: center; width: 88px; padding: 10px 0 8px; background: var(--tc); color: var(--tct); clip-path: polygon(22% 0, 78% 0, 100% 16%, 90% 30%, 90% 100%, 10% 100%, 10% 30%, 0 16%); line-height: 1; }
@@ -177,19 +172,19 @@
 .fd-champ-row b { font-family: var(--fk-d); font-weight: 400; font-size: 18px; }
 .fd-champ-row span { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 15px; letter-spacing: .2px; color: var(--fk-mute); }
 .fd-champ-row em { grid-column: 3 / 5; font-style: normal; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-dim); }
-.fd-champ-row.is-me { box-shadow: inset 3px 0 0 var(--fk-gold); }
+.fd-champ-row.is-me { background: var(--fk-g2); }
 .fd-manage { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
 .fd-manage .is-danger { color: var(--fk-l); }
 
 html.bap-reduce-motion :is(.fd-ap, .fd-deal, .fd-day, .fd-offer, .fd-div, .fd-bar-fill::before, .fd-lead, .fd-wire) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.fd-ap, .fd-deal, .fd-day, .fd-offer, .fd-div, .fd-lead, .fd-wire) { animation: none !important; } .fd-bar-fill::before { animation: none !important; } }
-.fd-award-line { display: block; padding: 5px 10px; background: var(--fk-ink); box-shadow: inset 3px 0 0 var(--tc); font-family: var(--fk-d); font-size: 18px; letter-spacing: .4px; color: #fff; }
+.fd-award-line { display: block; padding: 5px 10px; background: var(--fk-ink); font-family: var(--fk-d); font-size: 18px; letter-spacing: .4px; color: #fff; }
 .fd :is(b, strong) { text-transform: uppercase; }
 .fd .fk-l3-ovr.is-stat { width: auto; min-width: calc(var(--h) * .82); padding: 0 8px; }
 .fd .fk-l3-ovr.is-stat b { font-size: min(calc(var(--h) * .42), 30px); }
-.fd-in-team { background: var(--fk-g2); box-shadow: inset 0 -3px 0 var(--tc); }
+.fd-in-team { background: var(--fk-g2); }
 .fd-in-team b { color: #fff; }
-.fd-offer.is-win { background: var(--fk-g3); color: #fff; box-shadow: inset 6px 0 0 var(--tc), inset 0 0 0 2px #fff; }
+.fd-offer.is-win { background: var(--fk-g3); color: #fff; box-shadow: inset 0 0 0 2px #fff; }
 
 /* ── Layout and navigation (the UX pass, 11-15) ─────────────────────────── */
 .fd-narrow { max-width: 760px; width: 100%; margin: 0 auto; }
@@ -267,9 +262,7 @@ html.bap-reduce-motion :is(.fd-ap, .fd-deal, .fd-day, .fd-offer, .fd-div, .fd-ba
 .fd-past-row b { font-family: var(--fk-d); font-weight: 400; font-size: 20px; font-variant-numeric: tabular-nums; }
 .fd-past-row em { min-width: 0; font-style: normal; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
 .fd-past-row i { font-style: normal; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: #fff; white-space: nowrap; }
-.fd-past-row:not(.is-out) { box-shadow: inset 3px 0 0 var(--tc); }
 .fd-past-row:not(.is-out) em { color: #fff; }
-.fd-past-row.is-champ { box-shadow: inset 3px 0 0 var(--fk-gold); }
 .fd-past-row.is-champ em { color: var(--fk-gold-hi); }
 
 /* A team's page (TeamPage.jsx): its numbers a game, each with its league rank; the top five in green, the bottom

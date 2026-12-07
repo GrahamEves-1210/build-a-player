@@ -10,14 +10,18 @@ import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards.js'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs.js'
 import { calcBucketOVR } from '../utils/bucketSimulation.js'
 import { BIRTH_NBA } from '../data/player-ages.js'
+import { eraTableFor, eraHoopPool, toModern } from './era.js'   // (a Career in another era or on an imported roster: that league's men, lib/era.js)
 
 export const EAST = new Set(['ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DET', 'IND', 'MIA', 'MIL', 'NYK', 'ORL', 'PHI', 'TOR', 'WAS'])
 export const confOf = s => (EAST.has(s) ? 'E' : 'W')
+const confOfNow = confOf
 export const ASG_BAR = 29
 const r10 = v => Math.round(v * 10) / 10
 
 let POOL = null
-const pool = () => {
+const pool = (c = null) => {
+  const T = c?.era ? eraTableFor(c) : null
+  if (T) return eraHoopPool(T)
   if (POOL) return POOL
   const seen = new Map()
   for (const p of [...NBA_GUARD_PLAYERS, ...NBA_BIG_PLAYERS]) if (p.attrs && !seen.has(p.name)) seen.set(p.name, p)
@@ -25,6 +29,7 @@ const pool = () => {
 }
 const OVR = new Map()
 const ovrOf = p => {
+  if (p.era) return p.ovr
   if (!OVR.has(p.name)) {
     const big = NBA_BIG_PLAYERS.includes(p) && !NBA_GUARD_PLAYERS.some(g => g.name === p.name), types = big ? BIG_TYPES : GUARD_TYPES
     let o = p.ovr
@@ -33,7 +38,7 @@ const ovrOf = p => {
   }
   return OVR.get(p.name)
 }
-const isBig = p => NBA_BIG_PLAYERS.includes(p) && !NBA_GUARD_PLAYERS.some(g => g.name === p.name)
+const isBig = p => (p.era ? /^(PF|C)$/.test(p.position ?? '') : NBA_BIG_PLAYERS.includes(p) && !NBA_GUARD_PLAYERS.some(g => g.name === p.name))
 
 // his season to the break: the games he played through game k, his team's record through it
 export function lineAt(D, k) {
@@ -54,8 +59,10 @@ export function asgGame(c, me = null) {
   const r = seeded(`${c.seed}-asg-${c.year}`)
   const season = c.season ?? 2026, gone = new Set(c.gone ?? [])
   const teamOf = p => c.dealt?.[p.name] ?? p.team
+  const T = c.era ? eraTableFor(c) : null
+  const confOf = T ? s => (/^E/i.test(T.teamOf(s).conf ?? '') ? 'E' : 'W') : confOfNow
   const myConf = confOf(c.team)
-  const men = pool().filter(p => !gone.has(p.name) && p.name !== c.name && (BIRTH_NBA[p.name] ? season - BIRTH_NBA[p.name] : 27) <= 39 && teamOf(p))
+  const men = pool(c).filter(p => !gone.has(p.name) && p.name !== c.name && (p.era ? p.age : BIRTH_NBA[p.name] ? season - BIRTH_NBA[p.name] : 27) <= 39 && teamOf(p))
   const side = k => {
     const list = men.filter(p => confOf(teamOf(p)) === k).map(p => ({ name: p.name, team: teamOf(p), o: ovrOf(p) + r() * 3, big: isBig(p) }))
       .sort((a, b) => b.o - a.o).slice(0, me && k === myConf ? 11 : 12)
@@ -64,7 +71,8 @@ export function asgGame(c, me = null) {
   }
   const E = side('E'), W = side('W')
   // the score: the modern game's, East and West a few points apart now and then a blowout
-  const base = 165 + Math.floor(r() * 26)
+  // (another era's game: at the scoring of the day, about a tenth over a league night's)
+  const base = T?.era?.env?.ppg ? Math.round(T.era.env.ppg * 1.1) + Math.floor(r() * 20) : 165 + Math.floor(r() * 26)
   const gap = Math.round((r() - 0.5) * 26)
   const pts = { E: base + Math.max(0, gap), W: base + Math.max(0, -gap) }
   if (pts.E === pts.W) pts[r() < 0.5 ? 'E' : 'W'] += 2
@@ -100,19 +108,24 @@ export function asgBeat(c, D, k, { at, hurt = null, first = true, count = 0 } = 
   const a = c.active
   if (a.asg || a.po || k !== at) return null
   const L = lineAt(D, k)
-  const v = asgVote(c.pos, L)
+  const T = c.era ? eraTableFor(c) : null
+  // (another era: his line read on today's scale, where the bar is)
+  const v = asgVote(c.pos, T?.modern ? { ...L, ...toModern(T, { ppg: L.ppg, rpg: L.rpg, apg: L.apg }, { pos: c.pos }) } : L)
   const sel = L.gp >= Math.ceil(k * 0.5) && v >= ASG_BAR
   const starter = sel && v >= ASG_BAR + 5
   const me = sel && !hurt ? { starter, o: 80 + Math.min(14, (v - ASG_BAR) * 1.5), ppg: L.ppg } : null
   const box = asgGame(c, me)
-  const cf = confOf(c.team) === 'E' ? 'Eastern' : 'Western'
+  const east = T ? /^E/i.test(T.teamOf(c.team).conf ?? '') : confOf(c.team) === 'E'
+  // (before 1970-71 the league's halves were divisions)
+  const Conf = T?.era && !T.era.custom && T.era.season <= 1970 ? 'Division' : 'Conference'
+  const cf = east ? 'Eastern' : 'Western'
   const nth = count + 1
   const notes = []
   if (sel) {
-    const how = starter ? `an All-Star starter for the ${cf} Conference` : `an All-Star, a reserve for the ${cf} Conference`
+    const how = starter ? `an All-Star starter for the ${cf} ${Conf}` : `an All-Star, a reserve for the ${cf} ${Conf}`
     notes.push({ note: `${c.name} is named ${how}${first ? ' for the first time' : `, his ${ord(nth)} selection`}: ${L.ppg} points, ${L.rpg} rebounds and ${L.apg} assists a game at the break.${hurt ? ` The ${hurt} keeps him out of the game.` : ''}`, noteKind: 'ALL-STAR' })
   } else if (v >= ASG_BAR - 4 && L.gp >= Math.ceil(k * 0.5)) {
-    notes.push({ note: `${c.name} is left off the ${cf} Conference All-Star team. ${L.ppg} points a game wasn't enough with the coaches.`, noteKind: 'ALL-STAR' })
+    notes.push({ note: `${c.name} is left off the ${cf} ${Conf} All-Star team. ${L.ppg} points a game wasn't enough with the coaches.`, noteKind: 'ALL-STAR' })
   }
   const mine = (box.E.concat(box.W)).find(x => x.me)
   const score = `${box.win === 'E' ? `East ${box.e}, West ${box.w}` : `West ${box.w}, East ${box.e}`}`

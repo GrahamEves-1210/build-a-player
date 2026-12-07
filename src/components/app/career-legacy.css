@@ -288,7 +288,7 @@ button.cr-devnote--go { width: 100%; min-height: 44px; text-align: left; cursor:
 .cr-talks-fee { margin: 0; }
 
 /* a save that didn't go in on this device (AppCareer SaveBad): pinned over the top of every Career screen */
-.cr-savebad { position: fixed; z-index: 1100; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--bap-r-1); background: #2b1416; border: 1px solid rgba(229,56,59,.5); border-left: 4px solid #e5383b; font-size: 14px; line-height: 1.35; color: #fff; }
+.cr-savebad { position: fixed; z-index: 1100; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 12px; right: 12px; max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--bap-r-1); background: #2b1416; border: 1px solid rgba(229,56,59,.5); font-size: 14px; line-height: 1.35; color: #fff; }
 .cr-savebad span { display: grid; gap: 2px; min-width: 0; }
 .cr-savebad b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: .6px; text-transform: uppercase; }
 .cr-savebad button { flex: none; min-height: 40px; padding: 0 12px; border-radius: var(--bap-r-1); border: 1px solid rgba(255,255,255,.5); background: transparent; color: #fff; font-family: var(--ag-font); font-size: 15px; letter-spacing: .8px; cursor: pointer; }
@@ -298,7 +298,16 @@ button.cr-devnote--go { width: 100%; min-height: 44px; text-align: left; cursor:
 
 /* design wave 2: the legacy screen's panels flat (a tint of their colour, no washes or halos); the numbers stay the
    strongest stat strip on the site */
-.cl-hero { background: color-mix(in srgb, var(--ag-gold-hi) 7%, var(--bap-s1)); box-shadow: inset 3px 0 0 var(--bap-gold); }
-.cl-hero.is-hof { box-shadow: inset 3px 0 0 var(--bap-gold), inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 55%, transparent); }
+.cl-hero { background: color-mix(in srgb, var(--ag-gold-hi) 7%, var(--bap-s1)); }
+.cl-hero.is-hof { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 55%, transparent); }
 .cl-best { background: color-mix(in srgb, var(--yc, var(--bap-accent)) 8%, var(--bap-s1)); }
 .cl-back { background: color-mix(in srgb, var(--ag-gold-hi) 6%, var(--bap-s1)); }
+
+/* New Career, football's positions on a phone: two rows (QB RB WR WR/DB TE over OL DL LB DB K), each label with room
+   and a 46px key; the same segmented look. One row from 600px up, where the ten fit (owner 12-06) */
+@media (max-width: 599px) {
+  .cr-pos.cr-pos--rows { grid-template-columns: repeat(var(--half), minmax(0, 1fr)); }
+  .cr.cr-intro .cr-slot--new .cr-pos.cr-pos--rows button { height: 46px; font-size: 18px; letter-spacing: 1px; }
+  .cr-pos.cr-pos--rows button.is-r2 { border-top: 1px solid var(--bap-hair); }
+  .cr-pos.cr-pos--rows button.is-r2s { border-left: 0; }
+}

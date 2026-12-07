@@ -19,6 +19,10 @@
 //             pools: { qb, rb, wr, te, dl, db } rosters in place of the data's (College Football mode's later seasons: cfbShared seasonData)
 //             season: the year it's played (2026 default; the draft line's year follows it); choice: the class is the build's own
 //             and going or staying is the player's call (College Football mode's class years: components/cfb/cfbClass.js)
+//             odds: each of his games carries winP, the chance his team wins it (a Career's college moments: lib/collegeMoments.js)
+//   script    may also be { at: { [n]: { mySc, oppSc, ot, up } } }: only his n-th game (0 the opener, the postseason counted on
+//             from the regular season) is forced, every other game plays as it would; up: what he did in the play that
+//             decided it, at least that much in his line ({ tds: 1 }, { sck: 1 }): a Career's college moments
 //
 // THE RESULT (football's contract first, so SimPage, the saves and lib/seasonDirector read it unchanged):
 // {
@@ -1285,7 +1289,7 @@ function userFrom(L, build, types, team, position, opts) {
 }
 
 // ── The season ───────────────────────────────────────────────────────────────
-function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = false }) {
+function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = false, odds = false }) {
   const n = L.teams.length
   const idx = s => L.byShort[s]?.idx ?? -1
   const me = user ? idx(user.team) : -1
@@ -1323,6 +1327,9 @@ function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = fal
       const my = splitPoints(r, f.mySc), op = splitPoints(r, f.oppSc)
       res = i === me ? { a: my, b: op, ot: f.ot ?? 0 } : { a: op, b: my, ot: f.ot ?? 0 }
     } else res = playGame(r, A, B, site)
+    if (f?.up) res.up = f.up
+    // (odds: the chance his team wins this game, from the two teams as they are: 300 games of it on its own seed)
+    if (mine && odds) { const rp = seeded(`${seed}|odds|${key}`); let w = 0; for (let n = 0; n < 300; n++) { const g = playGame(rp, A, B, site); if ((g.a.pts > g.b.pts) === (i === me)) w++ } res.p = w / 300 }
     const sA = site === 'a' ? 1 : site === 'b' ? -1 : 0
     record(i, j, res.a.pts, res.b.pts, sA, conf, fcs?.rating ?? 0)
     if (j >= 0) record(j, i, res.b.pts, res.a.pts, -sA, conf)
@@ -1350,7 +1357,7 @@ function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = fal
         const oi = meA ? j : i
         myGames.push({
           g, week: w, opp, oi, fcs: !!fcs, home: g.site === (meA ? 'a' : 'b'), neutral: g.site === 'n', confGame: g.conf,
-          my, op, ot: res.ot, myRank: before.rank.get(me) ?? null, oppRank: oi >= 0 ? before.rank.get(oi) ?? null : null,
+          my, op, ot: res.ot, up: res.up ?? null, p: res.p ?? null, myRank: before.rank.get(me) ?? null, oppRank: oi >= 0 ? before.rank.get(oi) ?? null : null,
           oppRec: oi >= 0 ? `${S.w[oi] - (op.pts > my.pts ? 1 : 0)}-${S.l[oi] - (op.pts > my.pts ? 0 : 1)}` : null,
         })
       }
@@ -1394,7 +1401,7 @@ function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = fal
       ccgs.push(title)
       if (a === me || b === me) {
         const meA = a === me, oi = meA ? b : a
-        myCCG = { title: title.title, opp: L.teams[oi], oi, my: meA ? res.a : res.b, op: meA ? res.b : res.a, ot: res.ot, oppSeedRank: preCCG.rank.get(oi) }
+        myCCG = { title: title.title, opp: L.teams[oi], oi, my: meA ? res.a : res.b, op: meA ? res.b : res.a, ot: res.ot, up: res.up ?? null, p: res.p ?? null, oppSeedRank: preCCG.rank.get(oi) }
       }
     }
     champs.set(champ, c)
@@ -1429,7 +1436,7 @@ function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = fal
     cfpGames.push(rec)
     if (hi === me || lo === me) {
       const meHi = hi === me, oi = meHi ? lo : hi
-      myCFP.push({ ...meta, opp: L.teams[oi], oi, my: meHi ? res.a : res.b, op: meHi ? res.b : res.a, ot: res.ot, home: !!homeHi && meHi, neutral: !homeHi, mySeed: seedOf.get(me), oppSeed: seedOf.get(oi) })
+      myCFP.push({ ...meta, opp: L.teams[oi], oi, my: meHi ? res.a : res.b, op: meHi ? res.b : res.a, ot: res.ot, up: res.up ?? null, p: res.p ?? null, home: !!homeHi && meHi, neutral: !homeHi, mySeed: seedOf.get(me), oppSeed: seedOf.get(oi) })
     }
     return win
   }
@@ -1474,7 +1481,7 @@ function simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite = fal
     bowls.push({ bowl, site, date, a: L.teams[x].short, b: L.teams[y].short, aSc: res.a.pts, bSc: res.b.pts, ot: res.ot, winner: L.teams[win].short })
     if (x === me || y === me) {
       const meA = x === me, oi = meA ? y : x
-      myBowl = { round: 'Bowl', bowl, site, date, opp: L.teams[oi], oi, my: meA ? res.a : res.b, op: meA ? res.b : res.a, ot: res.ot, neutral: true, home: false }
+      myBowl = { round: 'Bowl', bowl, site, date, opp: L.teams[oi], oi, my: meA ? res.a : res.b, op: meA ? res.b : res.a, ot: res.ot, up: res.up ?? null, p: res.p ?? null, neutral: true, home: false }
     }
   }
 
@@ -1945,6 +1952,8 @@ function draftStock(pos, ovr, t, awards, year, board = null, career = null, noCl
 // ── The forced results reader (scripts and the director's games) ─────────────
 function forcedReader(script) {
   if (!script) return null
+  // (sparse: only the games named, by his game's number; the rest play as they would)
+  if (script.at) { let n = 0; return { next() { const g = script.at[n++]; return g ? fixWon({ mySc: g.mySc, oppSc: g.oppSc, ot: g.ot ?? 0, up: g.up ?? null }) : null } } }
   const reg = (script.games ?? []).map(g => ({ mySc: g.mySc, oppSc: g.oppSc, ot: g.ot ?? 0, won: g.won }))
   const post = (script.postseason ?? script.rounds ?? []).map(g => ({ mySc: g.mySc, oppSc: g.oppSc, ot: g.ot ?? 0 }))
   let i = 0, j = 0
@@ -1987,7 +1996,7 @@ export function runCFBSimulation(build, types = null, team = null, position = 'q
   const keepLines = !!script?.keepLines
   const forced = forcedReader(script)
   const lite = !!opts?.lite
-  const R = simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite })
+  const R = simulateSeason(L, { seed, leagueSeed, user, teamAdj, forced, lite, odds: !!opts?.odds })
   const me = R.me
   // his season's form, on his own lines only (the results above are already played): most years near his level, and
   // a hot year runs further up than a cold one runs down, so the 2,000-yard, 25-touchdown seasons happen (owner 11-27:
@@ -2106,18 +2115,32 @@ export function runCFBSimulation(build, types = null, team = null, position = 'q
 
   // ── the build's games in football's shape ──
   const regLines = userGames.slice(0, R.myGames.length)
+  // (a forced game's `up`: what he did in the play that decided it is in his line, at least that much; a sack is a
+  // tackle for loss and a tackle, an interception a pass defended)
+  const upLine = (ln, up) => {
+    if (!up || !ln) return ln
+    const o = { ...ln }
+    for (const [k, v] of Object.entries(up)) if (v > 0 && o[k] != null) o[k] = Math.max(o[k], v)
+    if (o.tfl != null) o.tfl = Math.max(o.tfl, o.sck ?? 0)
+    if (o.pd != null) o.pd = Math.max(o.pd, o.int ?? 0)
+    if (o.tk != null) o.tk = Math.max(o.tk, Math.ceil(o.tfl ?? 0), o.int ?? 0)
+    if (o.solo != null) o.solo = Math.min(Math.max(o.solo, Math.ceil(o.sck ?? 0)), o.tk)
+    return o
+  }
   let games = R.myGames.map((m, k) => {
-    const ln = keepLines && script.games?.[k] ? pickLine(pos, script.games[k]) : regLines[k]?.line ?? {}
+    const ln = keepLines && script.games?.[k] ? pickLine(pos, script.games[k]) : upLine(regLines[k]?.line, m.up) ?? {}
     return {
       wk: k + 1, opponent: m.opp.name, oppShort: m.fcs ? m.opp.short.replace('fcs:', '') : m.opp.short, home: m.home, neutral: m.neutral, confGame: !!m.confGame, fcs: m.fcs,
       won: m.my.pts > m.op.pts, mySc: m.my.pts, oppSc: m.op.pts, ot: m.ot,
       ...ln,
       meta: { week: m.week, label: `Week ${m.week}`, date: dateOf(m.week), myRank: m.myRank, oppRank: m.oppRank, oppRec: m.oppRec, oppConf: m.fcs ? 'FCS' : m.opp.confShort },
+      // (odds: a Career's college moments want the rivalry game too)
+      ...(m.p != null ? { winP: m.p, ...(!m.fcs && [...CONF_RIVALS, ...NC_RIVALS].some(([x, y]) => pairKey(x, y) === pairKey(base.short, m.opp.short)) ? { rival: true } : {}) } : {}),
     }
   })
   const postGame = (x, ln, extra = {}) => ({
     opponent: x.opp.name, oppShort: x.opp.short, home: !!x.home, neutral: !x.home, won: x.my.pts > x.op.pts, mySc: x.my.pts, oppSc: x.op.pts, ot: x.ot, overtime: x.ot > 0,
-    ...ln, ...extra,
+    ...upLine(ln, x.up), ...extra, ...(x.p != null ? { winP: x.p } : {}),
   })
   const postLines = userGames.slice(R.myGames.length).map(u => u.line)
   const postseason = []

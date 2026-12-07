@@ -4,8 +4,8 @@
 /* ── The stretch card ── */
 /* the six opponents: week, team, record, the line (the recap's rows, the same grid) */
 .lt-opps { display: grid; gap: 3px; }
-.lt-opp { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: 'w t r' 'w l l'; align-items: center; gap: 2px 8px; min-height: 52px; padding: 6px 10px; background: var(--fk-g2); color: #fff; box-shadow: inset 4px 0 0 var(--tc, var(--fk-g4)); }
-.lt-opp.is-bye { grid-template-areas: 'w t'; grid-template-columns: 44px 1fr; box-shadow: inset 4px 0 0 var(--fk-g4); }
+.lt-opp { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: 'w t r' 'w l l'; align-items: center; gap: 2px 8px; min-height: 52px; padding: 6px 10px; background: var(--fk-g2); color: #fff; }
+.lt-opp.is-bye { grid-template-areas: 'w t'; grid-template-columns: 44px 1fr; }
 .lt-opp.is-bye b { font-family: var(--fk-d); font-weight: 400; font-size: 17px; color: var(--fk-mute); text-transform: uppercase; }
 .lt-opp-wk { grid-area: w; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .lt-opp-t { grid-area: t; display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -35,10 +35,8 @@
 .lt-rec-all b { font-family: var(--fk-d); font-weight: 400; font-size: 30px; color: #fff; font-variant-numeric: tabular-nums; }
 .lt-rec-all small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .lt-games { display: grid; gap: 3px; }
-.lt-game { display: grid; grid-template-columns: 52px 86px minmax(0, 1fr) 14px; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border: 0; background: var(--fk-g2); color: #fff; text-align: left; cursor: pointer; box-shadow: inset 4px 0 0 var(--fk-t); }
+.lt-game { display: grid; grid-template-columns: 52px 86px minmax(0, 1fr) 14px; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border: 0; background: var(--fk-g2); color: #fff; text-align: left; cursor: pointer; }
 .lt-game:disabled { cursor: default; }
-.lt-game.is-w { box-shadow: inset 4px 0 0 var(--fk-w); }
-.lt-game.is-l { box-shadow: inset 4px 0 0 var(--fk-l); }
 .lt-game-wk { display: grid; gap: 2px; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); line-height: 1; }
 .lt-game-wk em { justify-self: start; padding: 2px 4px; background: #fff; color: #0b0c0e; font-style: normal; font-weight: 700; font-size: 11px; letter-spacing: .3px; }
 .lt-game-opp { display: flex; align-items: center; gap: 5px; min-width: 0; }
@@ -46,7 +44,7 @@
 .lt-game-opp b { font-family: var(--fk-d); font-weight: 400; font-size: 17px; }
 .lt-game-sc { display: grid; gap: 2px; min-width: 0; line-height: 1.15; }
 .lt-game-sc b { font-family: var(--fk-d); font-weight: 400; font-size: 18px; font-variant-numeric: tabular-nums; }
-.lt-game.is-bye { cursor: default; box-shadow: inset 4px 0 0 var(--fk-g4); min-height: 40px; }
+.lt-game.is-bye { cursor: default; min-height: 40px; }
 .lt-game.is-bye .lt-game-opp b { font-family: var(--fk-d); font-weight: 400; font-size: 15px; color: var(--fk-mute); text-transform: uppercase; white-space: nowrap; }
 .lt-game.is-w .lt-game-sc b { color: #7ff0a6; } .lt-game.is-l .lt-game-sc b { color: #ff9a9c; }
 .lt-game-sc small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-b); font-size: 13px; color: var(--fk-mute); }
@@ -54,8 +52,8 @@
 @media (hover: hover) and (pointer: fine) { .lt-game:not(:disabled):hover { background: var(--fk-g3); } }
 .lt-sec { display: grid; gap: 6px; min-width: 0; }
 .lt-line { margin: 0; padding: 8px 10px; background: var(--fk-g2); font-family: var(--fk-b); font-size: 15px; line-height: 1.35; color: var(--fk-text); }
-.lt-line.is-inj { box-shadow: inset 3px 0 0 var(--fk-l); }
-.lt-wire { display: flex; align-items: center; gap: 10px; box-shadow: inset 3px 0 0 var(--tc, var(--fk-g4)); }
+.lt-line.is-inj { background: color-mix(in srgb, var(--fk-l) 14%, var(--fk-g2)); }
+.lt-wire { display: flex; align-items: center; gap: 10px; }
 .lt-wire .fk-logo { flex: none; }
 
 /* ── The offseason ── */

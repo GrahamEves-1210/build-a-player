@@ -77,11 +77,12 @@ export const K_WINDY = new Set(['BUF', 'CHI', 'CLE', 'NYG', 'NYJ', 'NE', 'KC', '
 export const K_ENV = { dome: 1, altitude: 3, wind: -2.5, rain: -2, snow: -4, cold: -1.5 }
 export const K_ENV_WORD = { dome: 'indoors', altitude: 'a mile high', wind: 'swirling wind', rain: 'rain', snow: 'snow', cold: 'bitter cold', clear: 'a clear day' }
 // the conditions for a game at homeShort in week wk (1-based; playoffs 19+): { tag, yards }
-export function kickEnv(homeShort, wk = 1, rand = Math.random) {
-  if (K_DOMES.has(homeShort)) return { tag: 'dome', yards: K_ENV.dome }
+// (wx: another era's own domes and cold cities, lib/era.js eraSimLay; today's sets otherwise)
+export function kickEnv(homeShort, wk = 1, rand = Math.random, wx = null) {
+  if (wx ? wx.dome.includes(homeShort) : K_DOMES.has(homeShort)) return { tag: 'dome', yards: K_ENV.dome }
   const late = wk >= 11, u = rand()
   if (homeShort === 'DEN') return late && u < 0.18 ? { tag: 'snow', yards: K_ENV.snow + K_ENV.altitude } : { tag: 'altitude', yards: K_ENV.altitude }
-  if (K_COLD.has(homeShort) && late) {
+  if ((wx ? wx.cold.includes(homeShort) : K_COLD.has(homeShort)) && late) {
     if (u < 0.10) return { tag: 'snow', yards: K_ENV.snow }
     if (u < (K_WINDY.has(homeShort) ? 0.42 : 0.26)) return { tag: 'wind', yards: K_ENV.wind }
     if (u < 0.62) return { tag: 'cold', yards: K_ENV.cold }

@@ -326,11 +326,12 @@ export function runSteps(stages, games, gameIdx, status, hasBye = false, titleId
 // a run of games played live one after another, until the team loses or the run ends (a conference tournament, the
 // CFP, the NCAA Tournament, the NIT, a bowl). status: playing | out | won | none. Nothing moves on by itself (owner
 // 11-30): each final holds on its "Next up" key, and the tap goes straight on to the next game
-export function useRun(games, live) {
+// (from: a run picked up at that game, played whatever the motion setting: a Career's college moment is waiting there)
+export function useRun(games, live, from = null) {
   const lastI = games.length - 1
-  const play = live && !reduced() && games.length > 0
+  const play = from != null ? games.length > 0 : live && !reduced() && games.length > 0
   const end = () => (games[lastI]?.won ? 'won' : 'out')
-  const [gameIdx, setGameIdx] = useState(play ? 0 : Math.max(0, lastI))
+  const [gameIdx, setGameIdx] = useState(play ? Math.max(0, Math.min(lastI, from ?? 0)) : Math.max(0, lastI))
   const [status, setStatus] = useState(play ? 'playing' : games.length ? end() : 'none')
   const [started, setStarted] = useState(!play)
   useEffect(() => { if (!play) return undefined; const t = setTimeout(() => setStarted(true), 500); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps

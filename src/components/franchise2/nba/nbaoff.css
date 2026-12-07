@@ -15,7 +15,7 @@
 .nbo-nologo { display: inline-block; width: 20px; height: 20px; }
 
 /* awards */
-.nbo-champ { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--fk-gold); }
+.nbo-champ { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 12px; background: var(--fk-g1); }
 .nbo-champ span { display: grid; gap: 2px; }
 .nbo-champ b { font-family: var(--fk-d); font-weight: 400; font-size: 20px; text-transform: uppercase; color: #fff; }
 .nbo-champ small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; color: var(--fk-mute); }
@@ -24,13 +24,13 @@
 .nbo-aw { display: grid; gap: 4px; min-width: 0; }
 .nbo-aw-k { font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .3px; text-transform: uppercase; color: var(--fk-gold); }
 .nbo-aw-line { margin: 0; padding: 6px 10px; background: var(--fk-g1); font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-text); }
-.nbo-aw.is-me .nbo-aw-line { box-shadow: inset 3px 0 0 var(--tca, #fff); }
+.nbo-aw.is-me .nbo-aw-line { background: var(--fk-g2); }
 .nbo-tl { display: grid; gap: 8px; }
 .nbo-tl-team { display: grid; gap: 3px; }
 .nbo-tl-team > b { font-family: var(--fk-b); font-weight: 700; font-size: 13px; text-transform: uppercase; color: var(--fk-mute); }
 .nbo-tl-team ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .nbo-tl-team li, .nbo-dev-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; background: var(--fk-g1); box-sizing: border-box; }
-.nbo-tl-team li.is-me, .nbo-dev-list li.is-me { box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.nbo-tl-team li.is-me, .nbo-dev-list li.is-me { background: var(--fk-g2); }
 .nbo-tl-team li > span, .nbo-dev-list li > span { display: grid; gap: 1px; min-width: 0; }
 .nbo-tl-team li b, .nbo-dev-list li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-b); font-weight: 700; font-size: 15px; color: #fff; }
 .nbo-tl-team li small, .nbo-dev-list li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
@@ -54,7 +54,7 @@
 /* the lottery */
 .nbo-odds { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .nbo-odds li { display: grid; grid-template-columns: 34px minmax(0, 1fr) 64px; align-items: center; gap: 8px; min-height: 46px; padding: 4px 10px; background: var(--fk-g1); box-sizing: border-box; }
-.nbo-odds li.is-me { box-shadow: inset 4px 0 0 var(--tca, #fff); background: var(--fk-g2); }
+.nbo-odds li.is-me { background: var(--fk-g2); }
 .nbo-odds li > i { font-style: normal; font-family: var(--fk-d); font-size: 20px; color: var(--fk-mute); text-align: center; }
 .nbo-odds li > span { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .nbo-odds li > span > span { display: grid; gap: 1px; min-width: 0; }
@@ -72,7 +72,7 @@
 .nbo-odds li > em.nbo-odds-to.is-down { color: var(--fk-mute); }
 .nbo-lot-why { margin: 4px 0 12px; padding: 0; list-style: none; display: grid; gap: 2px; }
 .nbo-lot-why li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; background: var(--fk-g1); font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.3; color: #fff; }
-.nbo-lot-why li.is-me { box-shadow: inset 4px 0 0 var(--tca, #fff); background: var(--fk-g2); }
+.nbo-lot-why li.is-me { background: var(--fk-g2); }
 .nbo-lot-why li > span { min-width: 0; }
 .nbo-odds li.nbo-odds-h > *, .nbo-odds li.nbo-odds-h > i, .nbo-odds li.nbo-odds-h > em { font-family: var(--fk-b); font-weight: 700; font-size: 13px; color: var(--fk-mute); }
 .nbo-lot-slot { display: grid; gap: 4px; }
@@ -86,7 +86,7 @@
 .nb-lot-face .nbo-lot-move { display: grid; justify-items: end; gap: 1px; flex: none; margin-left: auto; font-family: var(--fk-b); font-weight: 700; font-size: 13px; line-height: 1.15; white-space: nowrap; }
 
 /* the draft */
-.nbo-pick { display: grid; gap: 8px; padding: 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.nbo-pick { display: grid; gap: 8px; padding: 12px; background: var(--fk-g1); }
 .nbo-pick.is-me { background: var(--fk-g2); outline: 2px solid var(--tca, #fff); outline-offset: -2px; }
 .nbo-pick-h { display: flex; align-items: center; gap: 12px; }
 .nbo-pick-h > span { display: grid; gap: 2px; }
@@ -130,17 +130,16 @@
 .nbo-rs-if b { color: #fff; font-weight: 700; }
 
 /* free agency */
-.nbo-done { display: grid; gap: 2px; padding: 10px 12px; background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--fk-w); font-family: var(--fk-b); }
+.nbo-done { display: grid; gap: 2px; padding: 10px 12px; background: var(--fk-g2); font-family: var(--fk-b); }
 .nbo-done b { font-weight: 700; font-size: 13px; letter-spacing: .4px; color: var(--fk-w); }
 .nbo-done span { font-weight: 600; font-size: 15px; color: #fff; }
-.nbo-done.is-quiet { box-shadow: inset 4px 0 0 var(--fk-mute); }
 .nbo-done.is-quiet b { color: var(--fk-mute); }
 .nbo-filter { display: grid; gap: 6px; }
 .nbo-filter .nb-by { flex-wrap: nowrap; }
 .nbo-filter .nb-by button { flex: 1 1 0; min-width: 0; padding: 0 4px; min-height: 40px; }
 .nbo-filter .nbo-fits button { flex: 1 1 0; font-size: 14px; }
 .nbo-fa-list { display: grid; gap: 3px; }
-.nbo-fa { display: grid; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--tc, #555); }
+.nbo-fa { display: grid; background: var(--fk-g1); }
 .nbo-fa.is-open { background: var(--fk-g2); }
 .nbo-fa-row, .nbo-minrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 12px 6px 14px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
 .nbo-minrow { background: var(--fk-g1); cursor: default; }
@@ -185,7 +184,7 @@
 .nbo-hon .fk-fold-b { display: grid; gap: 10px; }
 .nbo-hon-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .nbo-hon-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px; background: var(--fk-g1); }
-.nbo-hon-list li.is-me { box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.nbo-hon-list li.is-me { background: var(--fk-g2); }
 .nbo-hon-list li > span { display: grid; gap: 1px; min-width: 0; }
 .nbo-hon-list small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; color: var(--fk-gold); text-transform: uppercase; }
 .nbo-hon-list b { font-family: var(--fk-b); font-weight: 700; font-size: 15px; color: #fff; }
@@ -209,7 +208,7 @@
 
 /* the spring's coaching changes on the awards stop (NbaOffseason.jsx CoachMoves) */
 .nbo-coach-moves { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.nbo-coach-moves li { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc, var(--fk-g4)); font-family: var(--fk-b); font-size: 14px; line-height: 1.2; }
+.nbo-coach-moves li { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 10px; background: var(--fk-g1); font-family: var(--fk-b); font-size: 14px; line-height: 1.2; }
 .nbo-coach-moves li span { flex: 1; min-width: 0; }
 .nbo-coach-moves li small { flex: none; font-family: var(--fk-f); font-size: 13px; letter-spacing: .6px; color: var(--fk-mute); }
 
@@ -228,9 +227,8 @@
 /* THE SCOUTING REPORT (owner-approved player report 12-02): plays like, strengths, ceiling and floor */
 .nb-pros-txt[data-tap] { cursor: pointer; }
 .nb-pros-txt small.nb-pros-like { color: var(--fk-text); font-weight: 600; }
-.nb-pros.is-gen { box-shadow: inset 3px 0 0 var(--fk-gold); }
 .nb-pros.is-gen .nb-pros-like { color: var(--fk-gold-hi); }
-.nb-scout-gen { display: grid; gap: 2px; margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--fk-gold); background: var(--fk-g1); }
+.nb-scout-gen { display: grid; gap: 2px; margin: 0 0 10px; padding: 8px 12px; background: var(--fk-g1); }
 .nb-scout-gen b { font-family: var(--fk-f); font-weight: 400; font-size: 18px; letter-spacing: .04em; color: var(--fk-gold-hi); }
 .nb-scout-gen span { font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-text); }
 .nb-scout-like { display: grid; gap: 1px; padding: 0 0 10px; border-bottom: 1px solid var(--fk-line); }

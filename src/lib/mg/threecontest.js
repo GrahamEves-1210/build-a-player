@@ -7,8 +7,12 @@
 // top of the jump. The green is wider for a better jump shooter, tighter from deep. The clock runs from the whistle
 // while he picks up, shoots and runs rack to rack (that part's automatic, and it costs time): a quick, clean release
 // is time saved. A ball counts if it's off his hand before the clock hits zero.
-// def = { moneyRack 0-4 (default 4), round 'first' | 'final', label (his name on the board), toBeat (the final's score to beat) }
+// def = { moneyRack 0-4 (default 4), round 'first' | 'final', label (his name on the board), toBeat (the final's score to beat),
+//   fmt: the contest as it was shot in another year (a Career in another era, lib/allStar.js threeFormat):
+//   { clock (seconds), moneyRack: false (before 2014: no rack of all money balls), deep: false (before 2020: no deep
+//   shots, the gold stands off the floor) }; none, today's }
 // done = outcome(points / 40, points >= (toBeat ?? 20), note, { points, made, of: 27, shot, racks, deep, timeLeft })
+//   (another year's: points / the most there were, of: 25, deep: [])
 import { clamp, lerp, prog, easeOut, easeInOut, rngOf, outcome, layer, text, rr, circle, basketball, particles, nudge, reduceMotion, GOOD, BAD, GOLD, DISPLAY, LABEL, faceHair } from './kit.js'
 import { pose, mixPose, copyPose, newPose, easedState, easedPose, smoothT, CLK, paintRoom, paintLines, paintHoop, rimHalf, netOf, ballAt, athleteFront, frontRun, project, aimCam, PT, FIG_FT, RIM_R, RIM_Y, BALL_R, SKINS, HANDS, crowdUp, camFlashes, boardFlash, warmCrowd, lightFx, R_UP, R_HEAD, R_HIPS } from './meter.js'
 
@@ -53,14 +57,17 @@ const thOf = (s, k) => s.th + k * s.dth
 const atTh = (th, D, out) => { out.x = D * Math.sin(th); out.z = -D * Math.cos(th); return out }
 // the run from one spot to the next: from where he took its last ball, a jog round the arc
 const P0 = { x: 0, z: 0 }, P1 = { x: 0, z: 0 }
-const MOVES = SPOTS.slice(0, -1).map((s, i) => {
-  atTh(thOf(s, s.n - 1), s.D, P0); atTh(SPOTS[i + 1].th, SPOTS[i + 1].D, P1)
-  return Math.round(1100 + Math.hypot(P1.x - P0.x, P1.z - P0.z) * 130)
-})
+const runMs = (a, b) => { atTh(thOf(a, a.n - 1), a.D, P0); atTh(b.th, b.D, P1); return Math.round(1100 + Math.hypot(P1.x - P0.x, P1.z - P0.z) * 130) }
+const MOVES = SPOTS.slice(0, -1).map((s, i) => runMs(s, SPOTS[i + 1]))
+// (no deep shots: the run from the spot before one to the spot after it)
+const moveMs = (from, to) => (to === from + 1 ? MOVES[from] : runMs(SPOTS[from], SPOTS[to]))
 
 export function make({ v = 9, seed = 1, def = null } = {}) {
   const D0 = def ?? {}
-  const moneyRack = Number.isInteger(D0.moneyRack) ? clamp(D0.moneyRack, 0, 4) : 4
+  const F = D0.fmt ?? null
+  const hasDeep = !F || F.deep !== false
+  const CLK_MS = F && Number.isFinite(F.clock) ? F.clock * 1000 : CLOCK
+  const moneyRack = F && F.moneyRack === false ? null : Number.isInteger(D0.moneyRack) ? clamp(D0.moneyRack, 0, 4) : 4
   const final = D0.round === 'final'
   const toBeat = Number.isFinite(D0.toBeat) ? D0.toBeat : null
   const label = String(D0.label ?? '').trim().toUpperCase() || 'GUEST'
@@ -70,6 +77,7 @@ export function make({ v = 9, seed = 1, def = null } = {}) {
   const pOf = (m, tau) => clamp(tau / m.fill, 0, 1) ** CURVE
   const balls = []
   SPOTS.forEach((s, si) => {
+    if (s.kind === 'deep' && !hasDeep) return
     for (let k = 0; k < s.n; k++) {
       const kind = s.kind === 'deep' ? 'deep' : s.r === moneyRack || k === 4 ? 'money' : 'reg'
       const half = half0 * (kind === 'deep' ? DEEP_GREEN : 1)
@@ -90,7 +98,7 @@ export function make({ v = 9, seed = 1, def = null } = {}) {
   const g = {
     t: 0, game: GAME, zones: 'none', fx: [], done: null, outro: 2300, stamp: null,
     balls, reps: balls, k: 0, rep: balls[0], last: null, held: false, v, half0,
-    moneyRack, final, toBeat, label, clock: CLOCK, clockAt: null, horned: false, hornAt: null, whistled: false, tock: 5,
+    moneyRack, final, toBeat, label, hasDeep, clockMs: CLK_MS, clock: CLK_MS, clockAt: null, horned: false, hornAt: null, whistled: false, tock: 5,
     move: null, streak: 0, points: 0, made: 0, pOf,
     hotAt: null, hotWord: null, roarAt: null, popAt: null, popBall: null,
     hud: { prompt: 'HOLD TO SHOOT', dots: null, hot: false },
@@ -100,7 +108,7 @@ export function make({ v = 9, seed = 1, def = null } = {}) {
       const t = g.t
       if (!g.whistled && t >= START) { g.whistled = true; g.fx.push('whistle', 'h:light') }
       if (!g.horned) {
-        g.clock = g.clockAt != null ? g.clockAt : clamp(CLOCK - (t - START), 0, CLOCK)
+        g.clock = g.clockAt != null ? g.clockAt : clamp(CLK_MS - (t - START), 0, CLK_MS)
         // the last five seconds, out loud
         if (g.clockAt == null && g.tock > 0 && g.clock <= g.tock * 1000) { g.fx.push('tick'); g.tock-- }
         if (g.clock <= 0) horn()
@@ -174,7 +182,7 @@ export function make({ v = 9, seed = 1, def = null } = {}) {
     const n = balls[m.i + 1]
     if (n.si === m.si) { n.pickAt = g.t; n.readyAt = g.t + PICK }
     else {
-      g.move = { from: m.si, to: n.si, at: g.t + 180, until: g.t + 180 + MOVES[m.si] }
+      g.move = { from: m.si, to: n.si, at: g.t + 180, until: g.t + 180 + moveMs(m.si, n.si) }
       n.pickAt = g.move.until; n.readyAt = g.move.until + FIRST
     }
     g.k = n.i; g.rep = n
@@ -209,12 +217,13 @@ export function make({ v = 9, seed = 1, def = null } = {}) {
   }
   function finish() {
     const racks = [0, 1, 2, 3, 4].map(ri => balls.filter(b => b.rack === ri).map(b => !!b.res?.in))
-    const deep = [0, 1].map(d => !!balls.find(b => b.deep === d)?.res?.in)
-    const points = g.points, made = g.made
+    const deep = hasDeep ? [0, 1].map(d => !!balls.find(b => b.deep === d)?.res?.in) : []
+    const points = g.points, made = g.made, of = balls.length
+    const most = balls.reduce((a, b) => a + b.pts, 0)
     const timeLeft = g.clockAt != null ? Math.round(g.clockAt) / 1000 : 0
     const hit = points >= (toBeat ?? 20)
     const shot = balls.filter(b => b.res).length   // (off his hand before the horn)
-    g.done = outcome(points / 40, hit, `${points} points, ${made} of 27`, { points, made, of: 27, shot, racks, deep, timeLeft })
+    g.done = outcome(points / most, hit, `${points} points, ${made} of ${of}`, { points, made, of, shot, racks, deep, timeLeft })
     g.hud.prompt = null; g.hud.hot = false
     const lastIn = g.last?.res?.in
     // (at the horn, the horn first: the score lands a beat after it)
@@ -591,6 +600,7 @@ export function draw(ctx, g, view) {
   ORDER.push({ z: zr + RIM_R, k: 'rimBack' }, { z: zr - RIM_R, k: 'rimFront' }, { z: CAM.zs, k: 'him' })
   for (let si = 0; si < SPOTS.length; si++) {
     const s = SPOTS[si], p = rackSpot(s, s.kind === 'deep' ? 0 : 2)
+    if (s.kind === 'deep' && !g.hasDeep) continue   // (before the deep shots: no stands on the floor)
     project(cam, p.x, 0, p.z)
     // (a rack's always behind him: he jogs past the one he's leaving, never through it)
     if (PT.z > 3) ORDER.push({ z: Math.max(PT.z + 0.4, CAM.zs + 0.05), k: 'rack', si })
@@ -744,14 +754,15 @@ function scoreboard(ctx, view, g, HOT) {
   if (g.toBeat != null) {
     text(ctx, 'TO BEAT', w - 46, y + 40, { font: LABEL, size: 15, align: 'right', color: 'rgba(255,255,255,.7)', track: 0.5 })
     text(ctx, String(g.toBeat), w - 12, y + 40, { font: DISPLAY, size: 26, align: 'right', color: g.points >= g.toBeat ? GOOD : GOLD })
-  } else text(ctx, `${g.made} OF 27`, w - 12, y + 40, { font: LABEL, size: 17, align: 'right', color: 'rgba(255,255,255,.7)', track: 0.5 })
+  } else text(ctx, `${g.made} OF ${g.balls.length}`, w - 12, y + 40, { font: LABEL, size: 17, align: 'right', color: 'rgba(255,255,255,.7)', track: 0.5 })
   // the racks
   const R = 4.6, step = 10.4, gap = 10
-  const widths = SPOTS.map(s => (s.n - 1) * step + R * 2)
-  let x = w / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (SPOTS.length - 1)) / 2
+  const spots = g.hasDeep ? SPOTS : SPOTS.filter(s => s.kind !== 'deep')
+  const widths = spots.map(s => (s.n - 1) * step + R * 2)
+  let x = w / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (spots.length - 1)) / 2
   const cy = y + 66
   let bi = 0
-  SPOTS.forEach((s, si) => {
+  spots.forEach((s, si) => {
     for (let k = 0; k < s.n; k++, bi++) {
       const b = g.balls[bi], cx = x + R + k * step
       const doneB = b.landed && b.res

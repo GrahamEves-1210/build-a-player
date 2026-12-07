@@ -41,11 +41,11 @@
 .fd-eyebrow { font-family: var(--fd-lab); font-size: 14px; letter-spacing: .17em; color: var(--fd-t3); }
 
 /* ── the menu ── */
-.fd-today { border: 1px solid var(--fd-rule); border-top: 3px solid var(--fd-acc); border-radius: 10px; background: var(--fd-s1); padding: 16px; margin-bottom: 12px; }
+.fd-today { border: 1px solid var(--fd-rule); border-radius: 10px; background: var(--fd-s1); padding: 16px; margin-bottom: 12px; }
 .fd-today-kind { font-family: var(--fd-disp); font-size: 34px; line-height: 1; margin: 6px 0 2px; }
 .fd-today-big { font-family: var(--fd-lab); font-size: 23px; letter-spacing: .1em; color: var(--fd-acc); }
 .fd-today-game { font-size: 14px; color: var(--fd-t2); margin-top: 6px; }
-.fd-today-spot { display: grid; gap: 2px; margin: 12px 0 14px; padding: 10px 12px; border-left: 2px solid var(--fd-rule); font-size: 14px; color: var(--fd-t2); }
+.fd-today-spot { display: grid; gap: 2px; margin: 12px 0 14px; padding: 10px 12px; font-size: 14px; color: var(--fd-t2); }
 .fd-today-spot b { color: var(--fd-t1); font-weight: 600; }
 .fd-today-done { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .fd-today-done span { font-family: var(--fd-lab); font-size: 16px; letter-spacing: .15em; color: var(--fd-t3); }
@@ -111,10 +111,10 @@
 @keyframes fd-stamp { 0% { opacity: 0; transform: scale(1.6) } 35% { opacity: 1; transform: scale(1) } 80% { opacity: 1 } 100% { opacity: 0 } }
 
 .fd-result { min-height: 0; margin: 10px 0; padding: 12px 14px 12px 16px; border: 0; border-radius: var(--fd-rad); background: var(--fd-s1); box-shadow: inset 0 0 0 1px var(--fd-rule); }
-.fd-result.is-snap { box-shadow: inset 0 0 0 1px var(--fd-rule), inset 4px 0 0 var(--fd-acc); }
-.fd-result.is-win { box-shadow: inset 0 0 0 1px var(--fd-rule), inset 4px 0 0 var(--fd-g); }
-.fd-result.is-loss { box-shadow: inset 0 0 0 1px var(--fd-rule), inset 4px 0 0 var(--fd-r); }
-.fd-result.is-flat { box-shadow: inset 0 0 0 1px var(--fd-rule), inset 4px 0 0 var(--fd-t3); }
+.fd-result.is-snap { box-shadow: inset 0 0 0 1px var(--fd-rule); }
+.fd-result.is-win { box-shadow: inset 0 0 0 1px var(--fd-rule); }
+.fd-result.is-loss { box-shadow: inset 0 0 0 1px var(--fd-rule); }
+.fd-result.is-flat { box-shadow: inset 0 0 0 1px var(--fd-rule); }
 .fd-result-idle { margin: 0; color: var(--fd-t2); font-size: 15px; }
 .fd-result-idle small { color: var(--fd-t3); font-size: 13px; margin-left: 6px; }
 .fd-ban { font-family: var(--fd-disp); font-size: 30px; letter-spacing: .01em; line-height: 1.05; margin-bottom: 6px; animation: fd-in .3s ease-out both; }
@@ -181,7 +181,7 @@
 .fd-men { display: grid; border-radius: var(--fd-rad); background: var(--fd-s2); box-shadow: inset 0 0 0 1px var(--fd-rule); margin-bottom: 8px; overflow: hidden; }
 .fd-man { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--fd-hair); }
 .fd-man:first-child { border-top: 0; }
-.fd-man.is-on { background: color-mix(in srgb, var(--fd-acc) 11%, var(--fd-s2)); box-shadow: inset 4px 0 0 var(--fd-acc); }
+.fd-man.is-on { background: color-mix(in srgb, var(--fd-acc) 11%, var(--fd-s2)); }
 .fd-man-main { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 8px; padding: 8px 10px; border: 0; background: transparent; text-align: left; min-width: 0; }
 .fd-man-pos { grid-row: span 2; align-self: center; display: grid; place-items: center; width: 34px; height: 26px; border-radius: 7px; background: var(--fd-s3); font-family: var(--fd-lab); font-size: 15px; letter-spacing: .1em; color: var(--fd-t2); }
 .fd-man.is-on .fd-man-pos { background: var(--fd-acc); color: var(--fd-on-acc); }
@@ -221,7 +221,7 @@
 .fd-score { font-family: var(--fd-disp); font-size: 64px; font-weight: 400; line-height: .9; color: var(--fd-acc); min-width: 84px; text-align: center; }
 .fd-scorecard p { margin: 4px 0 0; font-size: 15px; }
 .fd-scorecard small { display: block; margin-top: 4px; font-size: 13px; color: var(--fd-t3); }
-.fd-vs, .fd-coach, .fd-worst { padding: 12px 14px; border-left: 3px solid var(--fd-rule); margin-bottom: 12px; }
+.fd-vs, .fd-coach, .fd-worst { padding: 12px 14px; border: 1px solid var(--fd-rule); margin-bottom: 12px; }
 .fd-vs-big, .fd-coach-name { font-family: var(--fd-disp); font-size: 28px; line-height: 1.05; margin: 4px 0; }
 .fd-coach-name { color: var(--fd-acc); }
 .fd-vs p, .fd-coach p, .fd-worst p { margin: 4px 0 0; font-size: 14px; color: var(--fd-t2); line-height: 1.4; }
@@ -273,22 +273,21 @@
    chyron with its tone on the edge, the final a broadcast bug ── */
 .fd .fd-sb, .fd .fd-result, .fd .fd-dock, .fd .fd-pbp, .fd .fd-final, .fd .fd-scorecard, .fd .fd-vs, .fd .fd-coach, .fd .fd-worst, .fd .fd-break, .fd .fd-fieldwrap { border-radius: 4px; }
 .fd .fd-sb { background: #05070a; }
-.fd .fd-result { border-left: 5px solid var(--fd-t4); padding-left: 14px; }
-.fd .fd-result.is-win { border-left-color: var(--fd-g); } .fd .fd-result.is-loss { border-left-color: var(--fd-r); } .fd .fd-result.is-flat { border-left-color: var(--fd-t2); } .fd .fd-result.is-snap { border-left-color: var(--fd-acc); }
+
 .fd .fd-ban { text-transform: uppercase; }
 .fd .fd-ask { padding-bottom: 8px; border-bottom: 2px solid var(--fd-acc); }
 .fd .fd-key { position: relative; border-radius: 4px; padding-left: 14px; box-shadow: inset 0 0 0 1px var(--fd-rule); }
-.fd .fd-key::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--fd-t4); }
+.fd .fd-key::before { content: none; }
 .fd .fd-key--sp::before { background: var(--fd-acc); }
 @media (hover: hover) and (pointer: fine) { .fd .fd-key:hover:not(:disabled)::before { background: var(--fd-acc); } }
 .fd .fd-key--fam { text-align: left; padding-left: 16px; background: var(--fd-s2); }
 .fd .fd-key--fam b { font-size: 26px; }
 .fd .fd-snap, .fd .fd-cta { border-radius: 4px; }
 .fd .fd-chip, .fd .fd-mini, .fd .fd-route, .fd .fd-toggle, .fd .fd-seg, .fd .fd-seg button, .fd .fd-man, .fd .fd-man-main, .fd .fd-topbtn, .fd .fd-speed, .fd .fd-speed button { border-radius: 4px; }
-.fd .fd-man.is-on { box-shadow: inset 4px 0 0 var(--fd-acc), inset 0 0 0 1px color-mix(in srgb, var(--fd-acc) 60%, transparent); }
+.fd .fd-man.is-on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fd-acc) 60%, transparent); }
 .fd .fd-final { text-align: left; padding: 0; overflow: hidden; }
 .fd .fd-final-head { padding: 12px 16px; background: #05070a; border-bottom: 1px solid var(--fd-rule); }
-.fd .fd-final.is-win .fd-final-head { box-shadow: inset 6px 0 0 var(--fd-g); } .fd .fd-final.is-loss .fd-final-head { box-shadow: inset 6px 0 0 var(--fd-r); }
+
 .fd .fd-final-score { justify-content: flex-start; padding: 10px 16px 4px; }
 .fd .fd-final .fd-strip { justify-content: flex-start; padding: 0 16px 14px; }
 

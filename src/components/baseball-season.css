@@ -20,7 +20,7 @@
 @media (hover: hover) and (pointer: fine) { .bbs-top-back:hover { border-color: var(--bb-cream); } }
 
 /* the scorebug */
-.bbs-hero { border-radius: 4px; overflow: hidden; background: var(--bb-panel); border-left: 6px solid var(--team-color, var(--bb-red)); }
+.bbs-hero { border-radius: 4px; overflow: hidden; background: var(--bb-panel); }
 .bbs-hero-team { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px 14px 12px 12px; }
 .bbs-hero-logo { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 6px; background: var(--bb-cream); }
 .bbs-hero-team small { display: block; font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 14px; letter-spacing: 2px; color: var(--bb-muted); }
@@ -96,8 +96,8 @@ html:not(.bap-reduce-motion) .bbs-stage.is-new { animation: bbs-drop .4s cubic-b
 .bbs-stats small { font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 12px; letter-spacing: 1.4px; color: var(--bb-muted); white-space: nowrap; }
 
 /* the All-Star break */
-.bbs-asg { display: grid; gap: 3px; padding: 12px 14px; border-radius: 4px; background: var(--bb-panel); border-left: 4px solid var(--bb-line-hi); }
-.bbs-asg.is-in { border-left-color: var(--bb-gold); }
+.bbs-asg { display: grid; gap: 3px; padding: 12px 14px; border-radius: 4px; background: var(--bb-panel); }
+.bbs-asg.is-in { box-shadow: inset 0 0 0 1px var(--bb-gold); }
 .bbs-asg b { font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 22px; letter-spacing: .4px; }
 .bbs-asg.is-in b { color: var(--bb-gold); }
 .bbs-asg span { font-size: 14px; color: var(--bb-muted); }
@@ -109,10 +109,9 @@ html:not(.bap-reduce-motion) .bbs-stage.is-new { animation: bbs-drop .4s cubic-b
 .bbs-table .bbs-c-team { text-align: left; }
 .bbs-table td.bbs-c-team { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .bbs-table tr.is-us td { background: color-mix(in srgb, var(--bb-red) 16%, transparent); font-weight: 800; color: var(--bb-on-red); }
-.bbs-table tr.is-us td:first-child { box-shadow: inset 3px 0 0 var(--bb-red); }
 .bbs-field { list-style: none; margin: 0; padding: 0; }
 .bbs-field li { display: grid; grid-template-columns: 22px 20px 1fr 40px 60px; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid var(--bb-line); font-size: 14px; }
-.bbs-field li.is-us { background: color-mix(in srgb, var(--bb-red) 16%, transparent); box-shadow: inset 3px 0 0 var(--bb-red); font-weight: 800; }
+.bbs-field li.is-us { background: color-mix(in srgb, var(--bb-red) 16%, transparent); font-weight: 800; }
 .bbs-field li.is-out { color: var(--bb-faint); }
 .bbs-field-seed { font-family: var(--ag-display, Impact, sans-serif); font-size: 16px; text-align: center; }
 .bbs-field-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -122,8 +121,7 @@ li.bbs-field-note { display: block; padding: 8px 4px 0; border: 0; font-size: 13
 
 /* a series */
 .bbs-series { border-radius: 4px; background: var(--bb-panel); overflow: hidden; }
-.bbs-series-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; border-left: 4px solid var(--bb-loss); }
-.bbs-series.is-won .bbs-series-head { border-left-color: var(--bb-win); }
+.bbs-series-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; }
 .bbs-series-teams { display: flex; align-items: center; gap: 8px; }
 .bbs-series-teams b { font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 34px; line-height: 1; }
 .bbs-series-teams em { font-style: normal; color: var(--bb-faint); }
@@ -157,7 +155,7 @@ li.bbs-field-note { display: block; padding: 8px 4px 0; border: 0; font-size: 13
 .bbs-award.is-won .bbs-award-tag { background: var(--bb-gold); color: var(--bb-ink); }
 .bbs-race { list-style: none; margin: 0; padding: 0; }
 .bbs-race li { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 5px 2px; font-size: 14px; border-top: 1px solid var(--bb-line); }
-.bbs-race li.is-us { background: color-mix(in srgb, var(--bb-red) 16%, transparent); box-shadow: inset 3px 0 0 var(--bb-red); font-weight: 800; }
+.bbs-race li.is-us { background: color-mix(in srgb, var(--bb-red) 16%, transparent); font-weight: 800; }
 .bbs-race-rk { font-family: var(--ag-display, Impact, sans-serif); text-align: center; color: var(--bb-muted); }
 .bbs-race-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bbs-race-line { font-size: 12.5px; color: var(--bb-muted); white-space: nowrap; }
@@ -175,7 +173,7 @@ li.bbs-field-note { display: block; padding: 8px 4px 0; border: 0; font-size: 13
 
 /* the final report */
 .bbs-final { display: grid; gap: 12px; }
-.bbs-final-head { display: grid; gap: 4px; padding: 14px; border-radius: 4px; background: var(--bb-panel); border-left: 6px solid var(--team-color, var(--bb-red)); }
+.bbs-final-head { display: grid; gap: 4px; padding: 14px; border-radius: 4px; background: var(--bb-panel); }
 .bbs-final-head small { font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 14px; letter-spacing: 1.6px; color: var(--bb-muted); }
 .bbs-final-head b { font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: .4px; }
 .bbs-final-head.is-champ b { color: var(--bb-gold); }

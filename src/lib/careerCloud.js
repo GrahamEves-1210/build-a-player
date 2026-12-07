@@ -18,9 +18,12 @@ const sportKey = (sport, slot = 0) => (slot ? `${sport}#${slot}` : sport)
 // App binaries from before the DL crash on a DL career, and they read only the rows above.
 // A DL career saves to its own row, which they never see. An LB or an OL career goes in the same row (they crash on it too).
 const lineKey = (sport, slot = 0) => `dl:${sportKey(sport, slot)}`
+// A career in another era, or on an imported roster (c.era: lib/era.js), the same way: its own row ('era:nfl#1'), so a
+// build from before eras never opens one as today's league and writes over it.
+const eraKey = (sport, slot = 0) => `era:${sportKey(sport, slot)}`
 const rowOf = c => ({
   user_id: c.uid,
-  sport: c.pos === 'dl' || c.pos === 'lb' || c.pos === 'ol' ? lineKey(c.sport, c.slot) : sportKey(c.sport, c.slot),
+  sport: c.era ? eraKey(c.sport, c.slot) : c.pos === 'dl' || c.pos === 'lb' || c.pos === 'ol' ? lineKey(c.sport, c.slot) : sportKey(c.sport, c.slot),
   data: c,
   updated_at: new Date(c.updatedAt || Date.now()).toISOString(),
 })
@@ -88,7 +91,7 @@ if (typeof window !== 'undefined') {
 export async function fetchCloudCareer(sport, uid, slot = 0) {
   if (!supabase || !uid) return undefined
   try {
-    const q = signedIn(uid).then(ok => (!ok ? undefined : supabase.from('careers').select('data').eq('user_id', uid).in('sport', [sportKey(sport, slot), lineKey(sport, slot)])
+    const q = signedIn(uid).then(ok => (!ok ? undefined : supabase.from('careers').select('data').eq('user_id', uid).in('sport', [sportKey(sport, slot), lineKey(sport, slot), eraKey(sport, slot)])
       .then(({ data, error }) => (error ? undefined : (data ?? []).reduce((keep, r) => (!keep || (r.data?.updatedAt ?? 0) > (keep.updatedAt ?? 0) ? r.data : keep), null)))))
     const timeout = new Promise(res => setTimeout(() => res(undefined), FETCH_TIMEOUT_MS))
     return await Promise.race([q, timeout])
@@ -97,11 +100,11 @@ export async function fetchCloudCareer(sport, uid, slot = 0) {
 
 // Every slot in one request (the career screen): [career | null, …] by slot, or undefined when the
 // cloud couldn't be reached (then the local copies stand).
-const slotOfKey = k => Number(String(k).replace(/^dl:/, '').split('#')[1] ?? 0)
+const slotOfKey = k => Number(String(k).replace(/^(dl|era):/, '').split('#')[1] ?? 0)
 export async function fetchCloudCareers(sport, uid, n) {
   if (!supabase || !uid) return undefined
   try {
-    const keys = Array.from({ length: n }, (_, i) => [sportKey(sport, i), lineKey(sport, i)]).flat()
+    const keys = Array.from({ length: n }, (_, i) => [sportKey(sport, i), lineKey(sport, i), eraKey(sport, i)]).flat()
     const q = signedIn(uid).then(ok => (!ok ? undefined : supabase.from('careers').select('sport,data').eq('user_id', uid).in('sport', keys)
       .then(({ data, error }) => {
         if (error) return undefined
@@ -125,7 +128,7 @@ export function deleteCloudCareer(sport, uid, slot = 0) {
   const prev = pending.get(k)
   if (prev) { clearTimeout(prev.timer); pending.delete(k) }
   try {
-    supabase.from('careers').delete().eq('user_id', uid).in('sport', [sportKey(sport, slot), lineKey(sport, slot)])
+    supabase.from('careers').delete().eq('user_id', uid).in('sport', [sportKey(sport, slot), lineKey(sport, slot), eraKey(sport, slot)])
       .then(({ error }) => { if (error) console.warn('[career cloud] delete failed:', error.code, error.message) }, () => {})
   } catch {}
 }

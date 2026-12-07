@@ -239,12 +239,12 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 @media (hover: hover) and (pointer: fine) { :is(button, a).bap-row:hover { background: rgba(255,255,255,.04); } }
 .bap-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .bap-row--tall { min-height: 64px; }
-.bap-row--stripe { padding-left: 16px; box-shadow: inset 4px 0 0 var(--c); }
+.bap-row--stripe { padding-left: 16px; }
 .bap-row.is-w { --c: var(--bap-win); }
 .bap-row.is-l { --c: var(--bap-loss); }
 .bap-row.is-t { --c: var(--bap-tie); }
 .bap-row.is-me { --c: var(--bap-accent); background: color-mix(in srgb, var(--bap-accent) 10%, transparent); }
-.bap-row.is-gold { --c: var(--bap-gold); }
+.bap-row.is-gold { --c: var(--bap-gold); background: color-mix(in srgb, var(--bap-gold) 8%, transparent); }
 .bap-row-res { min-width: 24px; text-align: center; font-family: var(--bap-display); font-size: 24px; line-height: 1; color: var(--c); }   /* W / L */
 .bap-row-rank { min-width: 22px; text-align: center; font-family: var(--bap-display); font-size: 20px; line-height: 1; color: var(--bap-text-3); font-variant-numeric: tabular-nums; }
 .bap-row-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }

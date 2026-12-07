@@ -11,6 +11,10 @@ import { loadCBB } from '../../lib/cbbLoad'
 import { sfx } from '../../lib/juice'
 import { IconClose } from '../app/icons'
 import CBBSimPage from './CBBSimPage'
+import { forcedOf } from '../../lib/collegeMoments'
+import CollegeMoment, { useCollegeMoments } from '../cfb/CollegeMoment'
+import { gameLine } from './CBBSimPage'
+import { cbbLogoDark } from './cbbShared'
 import { CBB_POS, classLabel, seasonEvent, collegeGap, photoLookup, seasonData, registerLogos } from './cbbShared'
 import { CLASSES, CLASS_NAME, classAt, seasonsFrom, canDeclare, canComeBack, isUnder, classAge, draftAge, upgradePoints } from './cbbClass'
 import CBBOffseason from './CBBOffseason'
@@ -38,6 +42,9 @@ import { collegeArch } from '../../lib/collegeArch'
 // nudging his draft stock a little (lib/career.js stockOf).
 //
 // The college phase lives on the career save (c.phase 'college', c.college), so leaving and coming back picks it
+// MOMENTS (2026-12-06, football's: components/cfb/CareerCollege.jsx): the pro Career's moment in his college games, the
+// rivalry game, his conference tournament's title game, every NCAA Tournament game (lib/collegeMoments.js). A season
+// begun with them (s.mo) keeps the ones played (s.mom) and is played again with those games on those scores.
 // up at the same screen. A season is kept as its seed and inputs, not its result: the engine is deterministic, so
 // it's played again on the way back in. This file and the CBB data load only for a career in college (AppCareer.jsx: lazy).
 const ovrOf = pos => (b, t) => collegeOVR(calcBucketOVR(b, t, pos))
@@ -77,7 +84,8 @@ function careerBefore(data, c, s) {
     totals: prior.map(x => x.totals ?? {}),
   }
 }
-function playSeason(data, c, s) {
+export function playSeason(data, c, s) {
+  const force = forcedOf(s.mom)   // (his moments' games, on the scores they came to)
   const P = POS[c.pos]
   const team = data.teams.find(t => t.short === s.school)
   const career = s.role !== 'bench' ? careerBefore(data, c, s) : null
@@ -86,7 +94,7 @@ function playSeason(data, c, s) {
   const k = Math.max(0, (c.college?.seasons ?? []).findIndex(x => x.seed === s.seed))
   const sd = s.adv ? seasonData(data, k) : data
   const b = collegeBuild(c.build, P.types, s.dev)
-  return { ...data.sim.runCBBSimulation(b, P.types, team, c.pos, s.seed, 'career', null, { name: c.name, year: s.simYear, season: 2026 + k, ...(s.role === 'bench' ? { role: 'bench' } : {}), ...(s.spot ? { spot: s.spot } : {}), ...(career ? { career } : {}), ...(k ? { pools: sd.pools } : {}) }), ovr: P.ovr(b, P.types) }   // (the college overall the recruiting card and the offseason show)
+  return { ...data.sim.runCBBSimulation(b, P.types, team, c.pos, s.seed, 'career', null, { name: c.name, year: s.simYear, season: 2026 + k, odds: true, ...(force ? { force } : {}), ...(s.role === 'bench' ? { role: 'bench' } : {}), ...(s.spot ? { spot: s.spot } : {}), ...(career ? { career } : {}), ...(k ? { pools: sd.pools } : {}) }), ovr: P.ovr(b, P.types) }   // (the college overall the recruiting card and the offseason show)
 }
 
 // what a season leaves on his résumé
@@ -177,7 +185,8 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
 
   const si = col.seasons.length - 1
   const cur = col.seasons[si] ?? null
-  const result = useMemo(() => (data && cur ? playSeason(data, c, cur) : null), [data, cur?.seed, cur?.school, cur?.role]) // eslint-disable-line react-hooks/exhaustive-deps
+  const result = useMemo(() => (data && cur ? playSeason(data, c, cur) : null), [data, cur?.seed, cur?.school, cur?.role, cur?.mom]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cm = useCollegeMoments(c, cur, result)
 
   const put = college => setCareer({ ...c, college: { ...col, ...college } })
   // a new season at a school: kept as its seed and inputs; booked for XP like any college season
@@ -189,7 +198,7 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
     const last = col.seasons[k - 1]
     // (an underclassman has to beat the starter, unless the job was already his there; a junior or senior plays)
     const starts = legacy ? startsOver(bar, ovr, k) : !isUnder(cls) || (last && last.school === short && last.role !== 'bench') || !bar || ovr > (bar.ovr ?? 0)
-    const s = { school: short, schoolName: teamsBy[short]?.school ?? short, seed: `${c.seed}-cbb-${k}-${short}`, cls, simYear: legacy ? SIM_YEAR[k] : cls, role: starts ? 'starter' : 'bench', dev, view: 0, spot, ...(legacy ? {} : { adv: true }) }
+    const s = { school: short, schoolName: teamsBy[short]?.school ?? short, seed: `${c.seed}-cbb-${k}-${short}`, cls, simYear: legacy ? SIM_YEAR[k] : cls, role: starts ? 'starter' : 'bench', dev, view: 0, mo: 1, spot, ...(legacy ? {} : { adv: true }) }
     const seasons = [...col.seasons, s]
     // (the points he didn't spend this offseason stay in the bank)
     put({ stage: 'season', seasons, ...(legacy ? {} : { cls0 }), bank: col.off ? col.off.left : col.bank ?? 0, off: null })
@@ -260,7 +269,7 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
           userYear={cur.cls} season={2026 + si} rewards={false}
           stage={cur.view ?? 0}
           onStage={k => put({ seasons: col.seasons.map((s, i) => (i === si ? { ...s, view: k } : s)) })}
-          onHome={onExit}
+          onHome={onExit} moments={cm.moments}
           endActions={(
             <div className="cfbs-actions cfbr-decide">
               {eligible && <button className="cfbs-btn is-main is-draft" onClick={() => { put({ seasons: keepSummary() }); setExit(true); sfx('tap') }}>ENTER THE NBA DRAFT<small>The college boost comes off · then the combine</small></button>}
@@ -269,6 +278,11 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
                 : <p className="cfbs-note">{legacy ? 'Two seasons in: the draft is next.' : 'Out of eligibility: the draft is next.'}</p>}
             </div>
           )} />
+        {cm.n != null && (
+          <CollegeMoment key={`${cur.seed}-${cm.n}`} c={c} setCareer={setCareer} s={cur} result={result} n={cm.n} build={collegeBuild(c.build, P.types, cur.dev)}
+            team={teamsAll[cur.school] ?? { short: cur.school }} oppOf={short => teamsAll[short] ?? null} logo={cbbLogoDark} lineOf={gameLine}
+            onResolve={(n, e) => put({ seasons: col.seasons.map((s, i) => (i === si ? { ...s, mom: { ...(s.mom ?? {}), [n]: e } } : s)) })} onClose={cm.close} />
+        )}
         {exit && (
           <div className="cfbd-overlay" role="dialog" aria-modal="true" aria-label="Enter the NBA Draft">
             <div className="cfbd">

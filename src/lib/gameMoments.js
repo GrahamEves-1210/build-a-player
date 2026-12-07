@@ -25,7 +25,8 @@ export const pc = p => `${Math.round(p * 100)}%`
 // read, where a nickname alone may be one two schools share, Tigers, or a plain word, Tide)
 const nick = s => (globalThis.__appSafe ? String(s || '') : String(s || '').split(' ').slice(-1)[0])
 // basketball games carry the opponent's abbreviation: show the team
-const nbaName = s => NBA_TEAMS.find(t => t.short === s)?.name ?? s
+// (c.clubName: a Career in another era names that season's club, lib/era.js: SEA is the SuperSonics, never a code)
+const nbaName = (s, c = null) => c?.clubName?.(s) ?? NBA_TEAMS.find(t => t.short === s)?.name ?? s
 // a number in [lo, hi], fixed for this moment (seeded by the context's rng)
 const rr = (c, lo, hi) => lo + Math.floor(c.r() * (hi - lo + 1))
 
@@ -524,9 +525,30 @@ const NBA = {
     const drive = odds(c, 0.5, big ? ['finishing', 'size', 'bounce'] : ['finishing', 'handles', 'speed'], 0.04)
     const ot = clamp(0.5 + (c.val('clutch') - 6) * 0.02, 0.4, 0.6)
     const opp = g.oppSc, my2 = opp - 2
+    // (before the three-point line, c.noThree: nothing from the floor wins it outright. The jumper ties it, or the drive
+    // draws the foul)
+    if (c.noThree) {
+      const jumper = odds(c, big ? 0.36 : 0.46, ['jumpShot', 'clutch'], 0.04), foul = 0.16
+      const tie = (p, how) => [{ p: p * ot, ...win(g, opp + 5, opp + 3, { pts: 6 }, `${how} to tie it, then ${c.name} takes over in overtime. ${c.nick} win ${score(opp + 5, opp + 3)}.`, 'OVERTIME WIN') },
+        { p: p * (1 - ot), ...loss(g, opp + 2, opp + 6, { pts: 4 }, `${how} to tie it, but they pull away in overtime. ${score(opp + 2, opp + 6)}.`, 'OVERTIME LOSS') }]
+      return {
+        title: 'Down 2, last possession',
+        body: `${score(my2, opp)} against the ${nbaName(g.opponent, c)}. 0:08 left, ${c.nick} ball out of the timeout, and the play is drawn up for ${c.name}.`,
+        options: [
+          { id: 'jumper', label: 'Pull up for the tie', o: { p: jumper.p * ot },
+            outcomes: [...tie(jumper.p, 'A jumper from the top of the key'), { p: 1 - jumper.p, ...loss(g, my2, opp, {}, `Front rim. ${c.nick} lose ${score(my2, opp)}.`, 'MISSED AT THE BUZZER') }],
+            sub: `Win ${pc(jumper.p * ot)}. Make the jumper ${pc(jumper.p)}${jumper.why ? ` (his ${jumper.why})` : ''}, then win overtime (${pc(ot)}).` },
+          { id: 'drive', label: 'Attack the rim, look for the foul', o: { p: drive.p * (foul + (1 - foul) * ot) },
+            outcomes: [{ p: drive.p * foul, ...win(g, opp + 1, opp, { pts: 3 }, `Layup through the contact, and the free throw. ${c.nick} win ${score(opp + 1, opp)}.`, 'THREE-POINT PLAY') },
+              ...tie(drive.p * (1 - foul), 'Layup'),
+              { p: 1 - drive.p, ...loss(g, my2, opp, {}, `Walled up at the rim. ${c.nick} lose ${score(my2, opp)}.`, 'BLOCKED') }],
+            sub: `Win ${pc(drive.p * (foul + (1 - foul) * ot))}. Score ${pc(drive.p)}${drive.why ? ` (his ${drive.why})` : ''}: one in six draws the foul and wins it at the line, the rest go to overtime (${pc(ot)}).` },
+        ],
+      }
+    }
     return {
       title: 'Down 2, last possession',
-      body: `${score(my2, opp)} against the ${nbaName(g.opponent)}. 0:08 left, ${c.nick} ball out of the timeout, and the play is drawn up for ${c.name}.`,
+      body: `${score(my2, opp)} against the ${nbaName(g.opponent, c)}. 0:08 left, ${c.nick} ball out of the timeout, and the play is drawn up for ${c.name}.`,
       options: [
         { id: 'three', label: 'Pull up from three for the win', o: three,
           outcomes: [{ p: three.p, ...win(g, opp + 1, opp, { pts: 3 }, `Rise and fire. Splash. ${c.nick} win ${score(opp + 1, opp)} at the buzzer.`, 'BUZZER BEATER') },
@@ -546,9 +568,17 @@ const NBA = {
     // look (40%): half of those a three to win, half a two to force overtime.
     const ftTraits = ['clutch', 'jumpShot'].filter(t => c.T.has(t))
     const ft = clamp(0.66 + ftTraits.reduce((a, t) => a + (c.val(t) - 6), 0) * 0.025, 0.45, 0.92)
-    const opp = g.oppSc, T = nbaName(g.opponent)
+    const opp = g.oppSc, T = nbaName(g.opponent, c)
     const tree = (p, mine) => {
       const add = n => (mine ? { pts: n } : {})
+      // (before the three-point line: up 3 with nine seconds left is over; up 2, their last shot can only tie it)
+      if (c.noThree) return outs([
+        { p: p * p, ...win(g, opp + 4, opp, add(2), `${mine ? 'Two free throws, ice cold' : 'The shooter hits both'}. ${c.nick} win ${score(opp + 4, opp)}.`, 'ICED IT AT THE LINE') },
+        { p: 2 * p * (1 - p), ...win(g, opp + 3, opp, add(1), `${mine ? 'Split them' : 'He splits them'}. Three up with no time for two baskets. ${score(opp + 3, opp)}.`, 'HELD ON') },
+        { p: (1 - p) * (1 - p) * 0.7, ...win(g, opp + 2, opp, {}, `${mine ? 'Missed both' : 'He misses both'}, but their last shot rims out. ${score(opp + 2, opp)}.`, 'SURVIVED') },
+        { p: (1 - p) * (1 - p) * 0.15, ...win(g, opp + 8, opp + 6, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it at the horn, and ${c.nick} win it in overtime. ${score(opp + 8, opp + 6)}.`, 'OVERTIME WIN') },
+        { p: (1 - p) * (1 - p) * 0.15, ...loss(g, opp + 6, opp + 9, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it, and win in overtime. ${score(opp + 6, opp + 9)}.`, 'OVERTIME LOSS') },
+      ])
       return outs([
         { p: p * p, ...win(g, opp + 4, opp, add(2), `${mine ? 'Two free throws, ice cold' : 'The shooter hits both'}. ${c.nick} win ${score(opp + 4, opp)}.`, 'ICED IT AT THE LINE') },
         { p: 2 * p * (1 - p) * 0.85, ...win(g, opp + 3, opp, add(1), `${mine ? 'Split them' : 'He splits them'}. Their three at the buzzer is off. ${score(opp + 3, opp)}.`, 'HELD ON') },
@@ -558,7 +588,7 @@ const NBA = {
         { p: (1 - p) * (1 - p) * 0.1, ...loss(g, opp + 6, opp + 9, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it, and win in overtime. ${score(opp + 6, opp + 9)}.`, 'OVERTIME LOSS') },
       ])
     }
-    const winOf = p => p * p + 2 * p * (1 - p) * 0.85 + (1 - p) * (1 - p) * 0.7
+    const winOf = p => (c.noThree ? p * p + 2 * p * (1 - p) + (1 - p) * (1 - p) * 0.85 : p * p + 2 * p * (1 - p) * 0.85 + (1 - p) * (1 - p) * 0.7)
     const why = ftTraits.map(t => `${c.L(t)} ${valToGrade(c.val(t))}`).join(', ')
     return {
       title: 'Up 2, they have to foul',
@@ -581,8 +611,8 @@ function nbaBlowout(c, g, ahead) {
   const my = g.mySc + add.pts
   return {
     title: ahead ? `Up ${m} in the 4th` : `Down ${m} in the 4th`,
-    body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nbaName(g.opponent)}. The starters are coming out. Does ${c.name} stay in and keep the numbers coming, or sit?`
-                : `${score(g.mySc, g.oppSc)}, the ${nbaName(g.opponent)} are cruising. The bench is warming up.`,
+    body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nbaName(g.opponent, c)}. The starters are coming out. Does ${c.name} stay in and keep the numbers coming, or sit?`
+                : `${score(g.mySc, g.oppSc)}, the ${nbaName(g.opponent, c)} are cruising. The bench is warming up.`,
     options: [
       { id: 'stay', label: 'Stay in, keep cooking',
         effect: { outcomes: [{ p: 0.92, good: true, line: `Another ${add.pts} points, ${add.reb} boards, ${add.ast} assists on his line.`, tag: 'GARBAGE TIME', game: { add, my } },
@@ -625,7 +655,7 @@ NFL.k = {
     const k = kOf(c), env = kEnv(g), opp = nick(g.opponent)
     if (d <= 3 && c.r() < 0.72) {
       // the last snap: three points win it (down 1 or 2) or tie it (down 3)
-      const far = Math.max(40, Math.min(60, kickTry(k.power) + 3))
+      const far = c.kFar ? Math.max(38, Math.min(c.kFar, kickTry(k.power) + 3)) : Math.max(40, Math.min(60, kickTry(k.power) + 3))
       const dist = rr(c, 34, far), near = Math.max(24, dist - rr(c, 5, 8))
       const pNow = kickP(dist, k, { ...env, pressure: 1 }), pNear = kickP(near, k, { ...env, pressure: 1 })
       const ot = d === 3, my = g.mySc + 3, otWin = 0.5
@@ -696,7 +726,8 @@ NFL.k = {
   protect: (c, g, m) => {
     if (!kOpen(g)) return null
     const k = kOf(c), env = kEnv(g), opp = nick(g.opponent)
-    const dist = rr(c, 46, Math.max(48, Math.min(58, kickTry(k.power) + 3)))
+    // (c.kFar: a Career in another era, the farthest a leg of that day was sent out from, lib/era.js)
+    const dist = c.kFar ? Math.min(c.kFar, rr(c, 46, Math.max(48, Math.min(58, kickTry(k.power) + 3)))) : rr(c, 46, Math.max(48, Math.min(58, kickTry(k.power) + 3)))
     const p = kickP(dist, k, { ...env, pressure: 0.7 })
     const hold = teamHold(c), holdShort = clamp(hold - 0.12, 0.15, 0.7), holdPin = clamp(hold + 0.12, 0.25, 0.85), holdUp = m >= 4 ? 1 : clamp(hold + 0.24, 0.45, 0.93)
     const my = g.mySc + 3, ls = [g.mySc, g.oppSc + 7], ls3 = [my, g.oppSc + 7]
@@ -727,7 +758,7 @@ NFL.k = {
 function kBlowout(c, g, ahead) {
   if (!ahead || !kOpen(g)) return null
   const k = kOf(c), env = kEnv(g), opp = nick(g.opponent)
-  const dist = Math.min(66, kickTry(k.power) + rr(c, 2, 5))
+  const dist = c.kFar ? Math.min(c.kFar + 2, kickTry(k.power) + rr(c, 2, 5)) : Math.min(66, kickTry(k.power) + rr(c, 2, 5))
   const p = kickP(dist, k, { ...env, pressure: 0.2 })
   const my = g.mySc + 3
   return {
@@ -771,10 +802,18 @@ export function gameMoment(c, g) {
     card = set?.[state]?.(c, g, d) ?? null
   }
   if (!card) return null
+  // (football before 1974, c.noOT: a regular-season game level at the gun was a tie. No card offers overtime: an option
+  // that plays for it is off the card, and a card left with one choice isn't dealt)
+  if (c.noOT && !isB) {
+    const ot = o => /overtime|\bOT\b/i.test(JSON.stringify([o.label, o.sub, o.effect ?? o.outcomes]))
+    const keep = card.options.filter(o => !ot(o))
+    if (keep.length < 2) return null
+    card = { ...card, options: keep }
+  }
   // the game it happens in
   let tag = ''
   if (!isB) { const roll = c.r(); let acc = 0; for (const [t, w] of FLAVOR_NFL) { acc += w; if (roll < acc) { tag = t; break } } }
-  const where = isB ? `GAME ${g.g} · ${g.home ? 'VS' : 'AT'} ${nick(nbaName(g.opponent)).toUpperCase()}` : `WEEK ${g.wk} · ${g.home ? 'VS' : 'AT'} ${nick(g.opponent).toUpperCase()}`
+  const where = isB ? `GAME ${g.g} · ${g.home ? 'VS' : 'AT'} ${nick(nbaName(g.opponent, c)).toUpperCase()}` : `WEEK ${g.wk} · ${g.home ? 'VS' : 'AT'} ${nick(g.opponent).toUpperCase()}`
   return {
     id: `game-${state}`, inGame: true,
     kicker: [tag, where].filter(Boolean).join(' · '),

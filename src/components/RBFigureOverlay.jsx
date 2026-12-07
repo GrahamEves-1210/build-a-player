@@ -201,7 +201,7 @@ export default function RBFigureOverlay({ build }) {
         <CaptainPatch cap={captainIn(build)} color={tc('size')} color2={build?.['size']?.teamColor2} transform={CAPTAIN_AT} />
 
         {/* Team logo — left shoulder */}
-        {has('size') && (
+        {has('size') && build['size'].team && (
           <image
             href={`/logos/${build['size'].team}.png`}
             x="101" y="172" width="40" height="40"

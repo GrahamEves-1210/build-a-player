@@ -61,11 +61,14 @@ export const kSeasonScore = s => {
 }
 
 // ── The building ────────────────────────────────────────────────────────────
-export function kHome(short) {
-  if (K_DOMES.has(short)) return { tag: 'dome', v: 9, word: 'Indoors' }
+// (wx: a Career in another era hands in that season's own domes and cold cities, lib/era.js eraSimLay: the Astrodome
+// from 1968, never today's building under a code that meant another club)
+export function kHome(short, wx = null) {
+  const dome = wx ? wx.dome.includes(short) : K_DOMES.has(short), cold = wx ? wx.cold.includes(short) : K_COLD.has(short)
+  if (dome) return { tag: 'dome', v: 9, word: 'Indoors' }
   if (short === 'DEN') return { tag: 'altitude', v: 10, word: 'A mile high' }
-  if (K_WINDY.has(short)) return { tag: 'wind', v: 3, word: 'Open air, cold and wind' }
-  if (K_COLD.has(short)) return { tag: 'cold', v: 4, word: 'Open air, cold Decembers' }
+  if (K_WINDY.has(short) && (!wx || cold)) return { tag: 'wind', v: 3, word: 'Open air, cold and wind' }
+  if (cold) return { tag: 'cold', v: 4, word: 'Open air, cold Decembers' }
   return { tag: 'clear', v: 6, word: 'Open air, mild' }
 }
 export const kFitNote = f => (f.home === 'dome' ? 'Half his games are indoors: no wind, a dry ball. The best home a kicker can have.'
@@ -103,9 +106,12 @@ export function kAfterSeason(c, s, f, { nick = 'team', totals = null } = {}) {
   const games = [...(f.games ?? []).filter(g => !g.sat), ...(f.playoffRounds ?? [])]
   for (const g of games) for (const x of g.kicks ?? []) { if (x.good) { streak++; if (streak > best) best = streak } else streak = 0 }
   const st = s.stats ?? {}
+  // (another era: the job is judged on today's scale, where the bars are: 62% was a good leg in 1966. And the
+  // franchise's and the league's marks here are today's books: not chased in another time)
+  const jPct = s.eq?.stats?.fgPct ?? st.fgPct
   const notes = [], records = []
   // franchise records: his longest for this team, and his points for it
-  const fr = kFranchise(s.team)
+  const fr = c.era ? { long: 999, longBy: '', points: 0, pointsBy: '' } : kFranchise(s.team)
   const teamLong = { ...(k0.teamLong ?? {}) }, teamPts = { ...(k0.teamPts ?? {}) }
   const hadLong = Math.max(teamLong[s.team] ?? 0, fr.long)
   if ((st.long ?? 0) > hadLong && st.long >= 50) notes.push(`${nick} record: a ${st.long}-yard field goal${fr.longBy && !(teamLong[s.team] > fr.long) ? ` (was ${fr.long}, ${fr.longBy})` : ''}`)
@@ -115,14 +121,14 @@ export function kAfterSeason(c, s, f, { nick = 'team', totals = null } = {}) {
   if (fr.points && before <= fr.points && teamPts[s.team] > fr.points) notes.push(`${nick} all-time leading scorer: ${teamPts[s.team].toLocaleString()} points (was ${fr.points.toLocaleString()}, ${fr.pointsBy})`)
   if (best >= 20 && best > (k0.bestStreak ?? 0) && best % 5 === 0) notes.push(`${best} field goals in a row`)
   // the league's career marks: the season he goes past one
-  if (totals) for (const m of K_CAREER_MARKS) {
+  if (totals && !c.era) for (const m of K_CAREER_MARKS) {
     const v = m.get(totals, { bestStreak: best }) ?? 0
     if (v > m.value && !(k0.marks ?? []).includes(m.id)) records.push(m)
   }
   // the job: a bad year puts him on notice, and a second one (or a truly bad one) gets him released.
   // Released: his deal is torn up, his own team doesn't call, and what's out there is a one-year deal and a camp battle
-  const bad = (st.fga ?? 0) >= 15 && (st.fgPct < 76 || (st.cost ?? 0) >= 3 && st.fgPct < 82)
-  const awful = (st.fga ?? 0) >= 15 && st.fgPct < 70
+  const bad = (st.fga ?? 0) >= 15 && (jPct < 76 || (st.cost ?? 0) >= 3 && jPct < 82)
+  const awful = (st.fga ?? 0) >= 15 && jPct < 70
   const hot = bad ? (k0.hot ?? 0) + 1 : Math.max(0, (k0.hot ?? 0) - 1)
   const r = seeded(`${c.seed}-kcut-${c.year}`)
   // (a rookie deal buys a little patience; so does a name)
@@ -153,7 +159,7 @@ export function kMarket(c, list, { mk, fitAt, value, top, r }) {
     return list.filter(o => o.kind !== 'stay').map((o, i) => ({ ...o, kind: 'camp', years: 1, perYear: r10(Math.max(0.9, Math.min(o.perYear, lo * (i ? 1.15 : 1)))), pitch: i ? 'One year, a little more money, and a rookie in camp to beat out.' : 'One year at the minimum and a camp competition. Win the job and it is his.' }))
   }
   const last = c.seasons[c.seasons.length - 1]
-  const good = last && kSeasonScore(last) >= 0.6 && (last.stats?.fgPct ?? 0) >= 86
+  const good = last && kSeasonScore(last) >= 0.6 && (last.eq?.stats?.fgPct ?? last.stats?.fgPct ?? 0) >= 86
   if (good && c.age <= 35 && (k.tagged ?? 0) < 2 && r() < 0.5) {
     const stay = list.find(o => o.kind === 'stay')
     return [
@@ -233,7 +239,7 @@ export const K_EVENTS = [
   { id: 'coach-fired', w: 2, when: c => c.seasons[c.seasons.length - 1]?.wins <= 6, text: t => `The ${t} fire the head coach after a lost season. A new staff decides who kicks.`, apply: () => ({ nextMods: { off: -0.5, def: -0.5 } }) },
   { id: 'defense-up', w: 2, text: t => `The ${t} spend big on defense. More close games, and more of them decided by three.`, apply: () => ({ nextMods: { def: 1 } }) },
   { id: 'k-coach', w: 2, good: true, when: c => c.age <= 31, text: (t, c) => `${c.name} spends the spring with a private kicking coach. Shorter steps, the same plant every time.`, apply: c => ({ dev: { ...c.dev, points: c.dev.points + 1 } }) },
-  { id: 'k-camp-leg', w: 3, bad: true, when: c => (c.seasons[c.seasons.length - 1]?.stats?.fgPct ?? 100) < 82, text: t => `The ${t} bring a rookie kicker to camp. A competition, the coach says.`, apply: c => ({ rep: Math.max(1, (c.rep ?? 5) - 1) }) },
+  { id: 'k-camp-leg', w: 3, bad: true, when: c => ((c.seasons[c.seasons.length - 1]?.eq?.stats ?? c.seasons[c.seasons.length - 1]?.stats)?.fgPct ?? 100) < 82, text: t => `The ${t} bring a rookie kicker to camp. A competition, the coach says.`, apply: c => ({ rep: Math.max(1, (c.rep ?? 5) - 1) }) },
   { id: 'k-turf', w: 1, text: t => `New turf goes in at the ${t}' stadium. The footing on the hashes is firm again.`, apply: () => ({}) },
   { id: 'captain', w: 2, when: c => c.rep >= 8, text: t => `The ${t} vote him a special teams captain.`, apply: c => ({ rep: Math.min(10, c.rep + 1) }) },
   { id: 'quiet', w: 3, text: () => `A quiet offseason. Three hundred balls a week on an empty field, and camp opens.`, apply: () => ({}) },

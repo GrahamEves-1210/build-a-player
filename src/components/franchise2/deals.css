@@ -12,7 +12,7 @@
 .dl-last i { font-style: normal; color: var(--fk-mute); }
 
 /* the talks: his number, the patience, what the agent said */
-.dl-table { display: grid; gap: 8px; padding: 10px 12px; background: var(--fk-g1); box-shadow: inset 3px 0 0 #fff; }
+.dl-table { display: grid; gap: 8px; padding: 10px 12px; background: var(--fk-g1); }
 .dl-num { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 18px; }
 .dl-num-h { flex: 1 0 100%; font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .4px; color: var(--fk-mute); }
 .dl-pat { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -33,7 +33,7 @@
 .dl-over .fk-actbar { width: 100%; }
 .dl-gone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: var(--fk-g1); }
 .dl-gone b { font-family: var(--fk-d); font-weight: 400; font-size: 17px; }
-.dl-coachup { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc, #fff); }
+.dl-coachup { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: var(--fk-g1); }
 .dl-coachup span { display: grid; line-height: 1.1; }
 .dl-coachup small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .dl-coachup b { font-family: var(--fk-d); font-weight: 400; font-size: 17px; }
@@ -55,7 +55,7 @@
 .dl-seg button.is-on { background: var(--fk-brushed); color: var(--fk-ag-ink); }
 .dl-sum { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
 .dl-sum b { font-family: var(--fk-d); font-weight: 400; font-size: 16px; color: #fff; }
-.dl-cap { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 12px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc, #fff); }
+.dl-cap { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 12px; background: var(--fk-g1); }
 .dl-cap span { display: grid; line-height: 1.05; }
 .dl-cap small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
 .dl-cap b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; color: #fff; font-variant-numeric: tabular-nums; }
@@ -99,9 +99,8 @@
 .dl-standing { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--fk-g2); }
 .dl-standing small { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .dl-standing b { font-family: var(--fk-d); font-weight: 400; font-size: 24px; letter-spacing: .4px; }
-.dl-standing.is-w { box-shadow: inset 4px 0 0 var(--fk-w); } .dl-standing.is-w b { color: var(--fk-w); }
-.dl-standing.is-l { box-shadow: inset 4px 0 0 var(--fk-l); } .dl-standing.is-l b { color: #ff8a8c; }
-.dl-standing.is-n { box-shadow: inset 4px 0 0 #fff; }
+.dl-standing.is-w b { color: var(--fk-w); }
+.dl-standing.is-l b { color: #ff8a8c; }
 @media (max-width: 560px) { .dl-standing { flex-direction: column; align-items: flex-start; gap: 2px; } }
 .dl-side-go { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
 .dl-side-go > :only-child { grid-column: 1 / -1; }
@@ -122,7 +121,7 @@
 /* the starters who'd walk, named, before free agency opens */
 .fk-actbar.dl-walk { grid-auto-flow: row; gap: 10px; }
 .dl-walk .fd-two { grid-template-columns: 1fr; }
-.dl-walk-t { display: grid; gap: 4px; padding: 8px 12px; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--fk-l); }
+.dl-walk-t { display: grid; gap: 4px; padding: 8px 12px; background: var(--fk-g1); }
 .dl-walk-t b { font-family: var(--fk-d); font-weight: 400; font-size: 20px; letter-spacing: .3px; color: #ff8a8c; }
 .dl-walk-t span { font-family: var(--fk-b); font-size: 14px; line-height: 1.35; color: var(--fk-text); }
 

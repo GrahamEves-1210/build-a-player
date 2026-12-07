@@ -66,6 +66,8 @@ import { track } from './lib/track'
 const CAREER_POS = ['qb', 'rb', 'wr', 'te', 'db', 'dl', ...(LB_LIVE ? ['lb'] : []), ...(OL_LIVE ? ['ol'] : []), ...(K_LIVE ? ['k'] : [])]   // (SPORT.nfl.positions in lib/career.js, which loads on its own)
 // START IN COLLEGE is QB, WR, RB, TE, DL, LB and DB (College Football's rosters, AppCareer.jsx COLLEGE_POS): a switch on the build
 // page to another position after picking it goes to the draft (it crashed CareerCollege, which has no other positions)
+// a new Career's build spins today's players or the all-time ones (the pick is made as the career is: components/app/EraPick.jsx)
+const careerPoolMode = cn => (cn?.pool === 'all-time' ? 'all-time' : 'classic')
 const collegeStartFor = (cn, pos) => CFB_LIVE && cn.start === 'college' && ['qb', 'wr', 'rb', 'te', 'dl', 'lb', 'db'].includes(pos)
 import { blockReason, buildSig, markPlayed } from './lib/saveGuard'
 import { readLive, startLive, bookLive, clearLive } from './lib/seasonLive'
@@ -796,10 +798,12 @@ export default function App() {
   }, [careerUid])
   const startCareerBuild = useCallback(pos => {
     const p = CAREER_POS.includes(pos) ? pos : 'qb'
-    handleStart('classic', p); setPage('career-build')
+    // (an old era's league starts loading now, so it's in by the time the build is done)
+    if (careerNew.current?.era && careerNew.current.era !== 'now') import('./lib/career').then(m => m.ensureEra('nfl', careerNew.current.era), () => {})
+    handleStart(careerPoolMode(careerNew.current), p); setPage('career-build')   // (his build's wheel: today's players or the all-time ones, picked on the way in)
   }, [handleStart])
   // Career opens on its home: the three save slots (CareerIntro)
-  const careerNew = useRef((_saved?.tk === 'career' && _saved.cn) || { slot: 0, name: null })   // (a reload in the middle of the build: its player, from the save)
+  const careerNew = useRef((_saved?.tk === 'career' && _saved.cn) || { slot: 0, name: null })   // (a reload in the middle of the build: its player, from the save; its era and its wheel's pool with him)
   const openCareer = useCallback(() => {
     setPage('career-intro')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -811,14 +815,27 @@ export default function App() {
     const cn = careerNew.current, tw = await import('./lib/twoWay')
     if (cn.twoWay && position === 'wr') {
       careerNew.current = { ...cn, wrBuild: build }
-      handleStart('classic', 'db'); setPage('career-build'); setBuild(tw.carriedDbBuild(build))
+      handleStart(careerPoolMode(cn), 'db'); setPage('career-build'); setBuild(tw.carriedDbBuild(build))
       return
     }
     const two = !!cn.twoWay && position === 'db' && !!cn.wrBuild
     const pos = two ? 'wr' : position, b = two ? tw.unionBuild(cn.wrBuild, build) : build
-    const { newCareer, saveCareer } = await import('./lib/career')
+    const { newCareer, saveCareer, ensureEra, eraReady } = await import('./lib/career')
+    // an old era's league is its own download (lib/era.js): the hub's waiting screen while it comes in; if it won't,
+    // back on the finished build with a line saying so, nothing lost
+    const era = careerNew.current.era ?? 'now'
+    if (!eraReady('nfl', era)) {
+      const was = careerRef.current
+      setCareer(undefined); setPage('career')
+      await ensureEra('nfl', era)
+      if (!eraReady('nfl', era)) {
+        setCareer(was ?? null); setPage('career-build')
+        import('./lib/progress').then(m => m.toastNow({ kind: 'xp', title: 'THAT ERA DID NOT LOAD', sub: 'Check the connection and try again', ms: 4200 }), () => {})
+        return
+      }
+    }
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', twoWay: two }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
+    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', twoWay: two, era: careerNew.current.era ?? 'now' }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     try { localStorage.removeItem('bap_progress') } catch {}   // the build is the career's now: a reload lands on Home, not the build page
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1552,7 +1569,7 @@ export default function App() {
     // (a new Career's build switches in place: going home dropped the career, so RB couldn't be picked)
     onSwitchPosition: (pos) => guardLeave(() => {
       try { localStorage.setItem('lastPosition', pos) } catch {}
-      if (page === 'career-build' && CAREER_POS.includes(pos)) { handleStart('classic', pos); setPage('career-build') }
+      if (page === 'career-build' && CAREER_POS.includes(pos)) { handleStart(careerPoolMode(careerNew.current), pos); setPage('career-build') }
       else handleHome()
     }),
     onSubscribe: async () => {
@@ -1919,7 +1936,7 @@ export default function App() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face, number) => { careerNew.current = { slot, name, games, start, face, number, ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face, number, era = 'now', pool = 'current') => { careerNew.current = { slot, name, games, start, face, number, era, pool, ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }

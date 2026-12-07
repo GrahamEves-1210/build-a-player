@@ -10,7 +10,11 @@
 //   script    unused (football's signature kept)
 //   opts      { name, year ('FR'…'SR', the build's class), season (2026 = the 2026-27 season), role ('bench': he comes
 //             off the bench behind the school's starter), career (his earlier college seasons, for the draft board),
-//             pools ({ guard, big } rosters in place of the data's: a later season, cbbShared seasonData) }
+//             pools ({ guard, big } rosters in place of the data's: a later season, cbbShared seasonData),
+//             odds (each of his games carries winP, the chance his team wins it), force ({ [n]: { mySc, oppSc, ot, up } }:
+//             his n-th game, 0 the opener and the postseason counted on from the regular season, ends on that score,
+//             every other game as it would; up: at least that much in his line, { pts, reb }. A Career's college
+//             moments: lib/collegeMoments.js) }
 //
 // THE RESULT
 // {
@@ -336,7 +340,7 @@ function seedOrder(size) { let s = [1]; while (s.length < size) { const n = s.le
 const ROUND_NAMES = n => ['Championship', 'Semifinal', 'Quarterfinal', 'Second Round', 'First Round'].slice(0, n).reverse()
 
 // ── The season ───────────────────────────────────────────────────────────────
-function simulate(L, { seed, user, season }) {
+function simulate(L, { seed, user, season, force = null, odds = false }) {
   const r = seeded(`cbb-season-${seed}`)
   const T = L.teams, N = T.length
   const S = T.map(() => ({ w: 0, l: 0, cw: 0, cl: 0, wab: 0, n: 0 }))
@@ -364,7 +368,7 @@ function simulate(L, { seed, user, season }) {
   }
   const reg = [], post = []
   const meets = new Map(), mkey = (a, b) => (a < b ? a * 1000 + b : b * 1000 + a)
-  let phase = 'reg'
+  let phase = 'reg', myN = 0
   const play = (a, b, site, meta = {}) => {
     const hfa = site === 'a' ? HFA : site === 'b' ? -HFA : 0
     const pace = gauss(r) * 3.5
@@ -375,14 +379,27 @@ function simulate(L, { seed, user, season }) {
     while (sa === sb) { ot++; sa += Math.max(2, Math.round(8 + gauss(r) * 3)); sb += Math.max(2, Math.round(8 + gauss(r) * 3)) }
     // his game: his line drawn, then fitted to the final (lib/scoreShare.js). A huge night lifts his team's score with
     // him (he's why they scored it, and it can be why they won); what still doesn't fit comes off his line
-    let myLine = null
+    let myLine = null, winP = null
     if (user && (a === user.idx || b === user.idx)) {
       const me = a === user.idx, my = me ? sa : sb, op = me ? sb : sa
       const mg = (my - op >= 22 ? 0.86 : 1) * (1 + ot * 0.1)
       myLine = gameLine(user.r, user.line, T[me ? b : a].d + adj[me ? b : a].d, mg)
-      const fit = fitShare({ pts: myLine.pts, ast: myLine.ast, usual: user.line.ppg * mg, my, opp: op })
-      fitGameLine(myLine, fit)
-      if (me) sa = fit.team; else sb = fit.team
+      // (a forced final, force: the game was drawn all the same, so every game after it is the one it always was;
+      // the score is the one given, his line fits it, and what he did in the play that decided it is in the line)
+      const f = force?.[myN++] ?? null
+      if (f) {
+        ot = f.ot ?? 0
+        if (me) { sa = f.mySc; sb = f.oppSc } else { sb = f.mySc; sa = f.oppSc }
+        while (f.up?.pts > myLine.pts) { myLine.pts += 2; myLine.fgm++; myLine.fga++ }
+        if (f.up?.reb > myLine.reb) myLine.reb = f.up.reb
+        fitGameLine(myLine, fitShare({ pts: myLine.pts, ast: myLine.ast, usual: user.line.ppg * mg, my: f.mySc, opp: f.oppSc, lift: false }))
+      } else {
+        const fit = fitShare({ pts: myLine.pts, ast: myLine.ast, usual: user.line.ppg * mg, my, opp: op })
+        fitGameLine(myLine, fit)
+        if (me) sa = fit.team; else sb = fit.team
+      }
+      // (odds: the chance his team wins it, the two teams' strength and the floor on the final margin's spread)
+      if (odds) { const mu = (T[a].o + adj[a].o - T[b].d - adj[b].d) - (T[b].o + adj[b].o - T[a].d - adj[a].d) + hfa; winP = phi((me ? mu : -mu) / (SD * Math.SQRT2)) }
     }
     const aw = sa > sb
     // wins above bubble, for the committee and the voters
@@ -398,7 +415,7 @@ function simulate(L, { seed, user, season }) {
       const me = a === user.idx, opp = me ? b : a, mySc = me ? sa : sb, oppSc = me ? sb : sa, won = mySc > oppSc
       const row = {
         opponent: T[opp].school, oppShort: T[opp].short, home: (me && site === 'a') || (!me && site === 'b'), neutral: site === 'n', confGame: !!meta.conf, won, mySc, oppSc, ot,
-        ...myLine,
+        ...myLine, ...(winP != null ? { winP: Math.round(winP * 1000) / 1000, ...(RIVALS.some(([x, y]) => (x === T[a].short && y === T[b].short) || (y === T[a].short && x === T[b].short)) ? { rival: true } : {}) } : {}),
         meta: { date: dateOf(meta.day ?? 0, season), day: meta.day ?? 0, myRank: rank[user.idx] ?? null, oppRank: rank[opp] ?? null, oppRec: `${S[opp].w - (won ? 0 : 1)}-${S[opp].l - (won ? 1 : 0)}`, oppConf: T[opp].confShort, event: meta.event ?? null },
         ...(meta.round ? { round: meta.round, event: meta.event, region: meta.region ?? null, mySeed: meta.seeds?.[user.idx] ?? null, oppSeed: meta.seeds?.[opp] ?? null, site: meta.siteName ?? null } : {}),
       }
@@ -918,7 +935,7 @@ export function runCBBSimulation(build, types = null, team = null, position = 'g
     idx: T.idx, pos, ovr, role, attrs, natPos: spot ?? natPosOf(attrs, pos), name: opts.name ?? 'Guest', year: opts.year ?? 'FR', season,
     shift: clamp(-3, 9, delta * 0.22), line: lineOf(attrs, pos, role === 'bench' ? 17 : 32.5), r: seeded(`cbb-user-${seed}`), barKey: bar ? `${bar.name}|${bar.team}` : null,
   }
-  const R = simulate(L, { seed, user, season })
+  const R = simulate(L, { seed, user, season, force: opts.force ?? null, odds: !!opts.odds })
   const confGames = R.post.filter(g => g.event !== 'NCAA Tournament' && g.event !== 'NIT')
   const totals = { regular: cbbSeasonTotals(R.reg), throughConf: cbbSeasonTotals([...R.reg, ...confGames]), full: cbbSeasonTotals([...R.reg, ...R.post]) }
   user.totals = { gp: totals.throughConf.gp, ppg: totals.throughConf.ppg, rpg: totals.throughConf.rpg, apg: totals.throughConf.apg, spg: totals.throughConf.spg, bpg: totals.throughConf.bpg }

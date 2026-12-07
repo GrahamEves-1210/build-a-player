@@ -5,7 +5,6 @@
 
 /* the season */
 .nb-sims { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
-.nb-ddl { border-left: 4px solid var(--fk-gold); }
 .nb-rung { grid-template-columns: 22px 26px 1fr auto; height: 38px; }
 .nb-rung span { display: flex; align-items: baseline; gap: 10px; }
 .nb-rung span small { min-width: 30px; text-align: right; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
@@ -22,7 +21,7 @@
 .nb-asg-confs { display: grid; gap: 14px; }
 .nb-asg-conf { display: grid; gap: 3px; min-width: 0; }
 .nb-asg-conf > small { margin-top: 4px; font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .3px; text-transform: uppercase; color: var(--fk-mute); }
-.nb-asg-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px 0 8px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc); }
+.nb-asg-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px 0 8px; background: var(--fk-g1); }
 .nb-asg-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-b); font-weight: 700; font-size: 15px; color: #fff; }
 .nb-asg-row span { font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nb-asg-row.is-me { background: var(--tc); box-shadow: inset 0 -3px 0 var(--tc2); }
@@ -46,7 +45,7 @@
 .nb-ser.is-big .nb-ser-t { height: 52px; }
 .nb-ser.is-big .nb-ser-t b { font-size: 21px; }
 .nb-ser.is-big .nb-ser-t em { font-size: 28px; }
-.nb-finals { padding: 10px; background: var(--fk-g1); box-shadow: inset 0 3px 0 var(--fk-gold); }
+.nb-finals { padding: 10px; background: var(--fk-g1); }
 .nb-finals > small { color: #fff !important; font-size: 14px !important; }
 .nb-ser-note { margin: 2px 0 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-text); }
 .nb-confs { display: grid; gap: 16px; }
@@ -57,7 +56,7 @@
 .nb-champ-fin { display: grid; gap: 6px; }
 .nb-champ-fin > small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .3px; color: var(--fk-mute); }
 .nb-champ-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px; }
-.nb-champ-games span { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--tc); font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: #fff; white-space: nowrap; }
+.nb-champ-games span { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: var(--fk-g2); font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: #fff; white-space: nowrap; }
 .nb-champ-games b { font-family: var(--fk-d); font-weight: 400; font-size: 14px; color: var(--fk-mute); }
 .nb-champ-mvp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; background: var(--tc); color: var(--tct); box-shadow: inset 0 -4px 0 var(--tc2); }
 .nb-champ-mvp span { display: grid; gap: 2px; min-width: 0; line-height: 1.15; }
@@ -107,7 +106,7 @@
 .nb-run b { font-family: var(--fk-d); font-weight: 400; font-size: 18px; letter-spacing: .4px; text-transform: uppercase; }
 .nb-flow span { font-size: 13px; }
 .nb-ldrs { display: grid; gap: 3px; }
-.nb-ldr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 38px; padding: 4px 10px; background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--tc); }
+.nb-ldr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 38px; padding: 4px 10px; background: var(--fk-g2); }
 .nb-ldr > b { font-family: var(--fk-d); font-weight: 400; font-size: 16px; color: #fff; }
 .nb-ldr > span { min-width: 0; font-family: var(--fk-b); font-weight: 600; font-size: 15px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-ls { margin: 0; }
@@ -142,7 +141,7 @@
 .nb-bx-name b { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: 14px; }
 .nb-bx-name small { display: block; margin-top: 1px; font-weight: 600; font-size: 13px; color: var(--fk-mute); line-height: 1; }
 .nb-bx tbody th.nb-bx-name { padding-top: 3px; padding-bottom: 3px; }
-.nb-bx tr.is-mine .nb-bx-name { box-shadow: inset 4px 0 0 var(--tca, #fff), 1px 0 0 var(--fk-line2); padding-left: 10px; }
+.nb-bx tr.is-mine .nb-bx-name { box-shadow: 1px 0 0 var(--fk-line2); padding-left: 10px; background: var(--fk-g3); }
 .nb-bx-sec th, .nb-bx-sec td { height: 26px; background: var(--fk-g3) !important; font-weight: 700; font-size: 13px; letter-spacing: .3px; text-transform: uppercase; color: var(--fk-mute) !important; }
 .nb-bx td.is-pts { font-weight: 800; }
 .nb-bx .nb-bx-dnp { text-align: left; color: var(--fk-mute); font-weight: 600; }
@@ -214,8 +213,8 @@
 .nb-tman span { justify-self: end; font-size: 13px; color: var(--fk-mute); }
 .nb-tman em { grid-column: 1 / -1; font-style: normal; font-weight: 500; font-size: 13px; color: var(--fk-mute); }
 .nb-tman.is-on { background: #f4f5f7; color: #0b0c0e; } .nb-tman.is-on :is(span, em) { color: #333; }
-.nb-why { margin: 0; padding: 10px 12px; background: rgba(229,56,59,.14); border-left: 3px solid var(--fk-l); font-family: var(--fk-b); font-weight: 600; font-size: 14px; }
-.nb-ok { margin: 0; padding: 10px 12px; background: rgba(31,193,96,.14); border-left: 3px solid var(--fk-w); font-family: var(--fk-b); font-weight: 600; font-size: 14px; }
+.nb-why { margin: 0; padding: 10px 12px; background: rgba(229,56,59,.14); font-family: var(--fk-b); font-weight: 600; font-size: 14px; }
+.nb-ok { margin: 0; padding: 10px 12px; background: rgba(31,193,96,.14); font-family: var(--fk-b); font-weight: 600; font-size: 14px; }
 
 /* the league */
 .nb-seg, .fh-seg.nb-seg { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
@@ -259,7 +258,7 @@
 .nb-rec.is-tap { cursor: pointer; }
 .nb-rec b { color: #fff; }
 .nb-rec u { margin-top: 4px; padding-top: 5px; border-top: 1px solid var(--fk-line2); text-decoration: none; font-family: var(--fk-b); font-weight: 600; font-size: 13px; line-height: 1.25; color: var(--fk-mute); }
-.nb-rec.is-nba { box-shadow: inset 0 -2px 0 var(--fk-gold); }
+.nb-rec.is-nba { box-shadow: inset 0 0 0 1px var(--fk-gold); }
 .nb-rec.is-nba u { color: var(--fk-gold); }
 .nb-rec em { white-space: normal; flex-wrap: wrap; row-gap: 0; line-height: 1.2; }
 .nb-rec em span { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
@@ -304,7 +303,7 @@
 .nb-made li .fk-logo { grid-area: l; }
 .nb-made li b { grid-area: b; font-family: var(--fk-b); font-weight: 700; font-size: 15px; }
 .nb-made li small { grid-area: s; font-family: var(--fk-b); font-size: 13px; color: var(--fk-mute); }
-.nb-made li.is-me { box-shadow: inset 4px 0 0 var(--tca, #fff); }
+.nb-made li.is-me { background: var(--fk-g2); }
 .nb-fa-row { display: grid; gap: 6px; }
 @media (min-width: 640px) { .nb-fa-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 .nb-deal { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; position: sticky; top: 98px; z-index: 3; background: var(--fk-ink); }
@@ -312,7 +311,7 @@
 .nb-deal > .nb-why { background: #3a1416; }
 .nb-deal > .tr-said { padding: 8px 10px; }
 .nb-deal > .tr-said .fk-stamp { font-size: 15px; }
-.nb-deal-side { display: grid; gap: 4px; align-content: start; padding: 8px 10px; background: var(--fk-g2); box-shadow: inset 0 3px 0 var(--tca, #fff); }
+.nb-deal-side { display: grid; gap: 4px; align-content: start; padding: 8px 10px; background: var(--fk-g2); }
 .nb-deal-h { display: flex; align-items: center; gap: 6px; }
 .nb-deal-h { min-width: 0; }
 .nb-deal-h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fk-d); font-weight: 400; font-size: 15px; text-transform: uppercase; }
@@ -323,7 +322,7 @@
 .nb-mine { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* (the trade screen: the partner's line, the deal's cap hits, a man's injury, the counter; the value bar and the
    answer are the football screen's, trades.css) */
-.nb-twith { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--fk-g2); box-shadow: inset 3px 0 0 var(--tca, #fff); }
+.nb-twith { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--fk-g2); }
 .nb-twith > span { display: grid; gap: 2px; min-width: 0; }
 .nb-twith small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .3px; color: var(--fk-mute); }
 .nb-twith b { font-family: var(--fk-d); font-weight: 400; font-size: 18px; text-transform: uppercase; color: #fff; }
@@ -333,7 +332,7 @@
 .nb-tman.is-on em.is-inj { color: #b3261e; }
 .nb-tnote { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 13px; line-height: 1.35; color: var(--fk-mute); }
 .nb-towner.is-over { color: #ffb4a8; }
-.nb-counter { display: grid; gap: 6px; padding: 10px 12px; background: var(--fk-g2); border-left: 3px solid var(--fk-gold); }
+.nb-counter { display: grid; gap: 6px; padding: 10px 12px; background: var(--fk-g2); }
 .nb-counter p { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; }
 .nb-tcounter { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.35; color: #fff; }
 .nb-tman:disabled { opacity: .5; cursor: default; }
@@ -343,9 +342,9 @@
 .nb-deal-gauge .tr-gauge-h { display: block; text-align: center; }
 .nb-deal-gauge .tr-gauge-h b { font-size: 15px; }
 .nb-deal-gauge .tr-gauge-bar { height: 10px; }
-.nb-deal-note { margin: 0; padding: 8px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--fk-ag-mid); font-family: var(--fk-b); font-weight: 600; font-size: 13px; line-height: 1.3; color: var(--fk-text); }
+.nb-deal-note { margin: 0; padding: 8px 10px; background: var(--fk-g1); font-family: var(--fk-b); font-weight: 600; font-size: 13px; line-height: 1.3; color: var(--fk-text); }
 .nb-tpick { display: grid; gap: 4px; }
-.nb-tprot { display: grid; gap: 6px; padding: 8px 10px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 #f4f5f7; }
+.nb-tprot { display: grid; gap: 6px; padding: 8px 10px 10px; background: var(--fk-g1); }
 .nb-tprot-o { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .nb-tprot-o button { min-height: 40px; padding: 0 6px; border: 1px solid rgba(196,201,208,.3); background: var(--fk-g2); color: #fff; font-family: var(--fk-b); font-weight: 700; font-size: 13px; cursor: pointer; }
 .nb-tprot-o button.is-on { background: #f4f5f7; color: #0b0c0e; }
@@ -382,7 +381,7 @@
 :is(.nb-setup, .nb-staff) .fk-l3-ovr.is-stat small { font-size: max(12px, calc(var(--h) * .19)); }
 
 /* a save that didn't go through */
-.nb-savebad { display: flex; align-items: center; gap: 12px; margin: 10px 16px 0; padding: 10px 12px; background: rgba(229,56,59,.16); border-left: 4px solid var(--fk-l); font-family: var(--fk-b); font-size: 14px; line-height: 1.35; color: #fff; }
+.nb-savebad { display: flex; align-items: center; gap: 12px; margin: 10px 16px 0; padding: 10px 12px; background: rgba(229,56,59,.16); font-family: var(--fk-b); font-size: 14px; line-height: 1.35; color: #fff; }
 .nb-savebad span { display: grid; gap: 2px; }
 .nb-savebad b { font-weight: 700; font-size: 15px; }
 .nb-savebad button { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: #fff; font-family: var(--fk-b); font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -427,7 +426,7 @@
 .nb-pos-opt.is-now { border-color: rgba(196,201,208,.55); background: transparent; cursor: default; }
 .nb-pos-opt.is-on { background: var(--tc); color: var(--tct); border-color: var(--tc); box-shadow: inset 0 -3px 0 var(--tc2); }
 .nb-pos-opt.is-on i { color: inherit; }
-.nb-confirm { display: grid; gap: 8px; padding: 10px 12px; background: var(--fk-g2); border-left: 3px solid var(--fk-gold); }
+.nb-confirm { display: grid; gap: 8px; padding: 10px 12px; background: var(--fk-g2); }
 .nb-confirm p { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 14px; line-height: 1.35; }
 /* the extension offer: free agency's steppers, the chance he signs read live */
 .nb-xo .nb-xo-note { color: var(--fk-gold); }
@@ -458,7 +457,6 @@
 .nb-deal-yr span { font-weight: 600; color: var(--fk-mute); }
 .nb-deal-yr b { font-weight: 700; color: #fff; }
 .nb-deal-yr em { justify-self: end; font-style: normal; font-weight: 700; font-size: 13px; text-transform: uppercase; color: var(--fk-mute); }
-.nb-deal-yr.is-opt { box-shadow: inset 3px 0 0 var(--fk-gold); }
 .nb-deal-yr.is-opt em { color: var(--fk-gold); }
 .nb-car tr.is-now td { color: #fff; font-weight: 700; }
 .nb-car tfoot td { border-top: 2px solid rgba(196,201,208,.4); color: #fff; font-weight: 700; }
@@ -518,7 +516,7 @@ button.nb-st-row.is-me { color: var(--tct); }
 .fk-stamp.is-big.nb-fate { justify-self: start; margin: 14px 4px 22px; font-size: 40px; }
 .nb-fate .nb-nw { white-space: nowrap; }
 .nb-top-abbr { font-family: var(--fk-d); font-weight: 400; font-size: 17px; letter-spacing: .5px; color: var(--tct); }
-.fh-row.nb-trade-shut { cursor: default; box-shadow: inset 4px 0 0 var(--fk-g4); }
+.fh-row.nb-trade-shut { cursor: default; }
 .fh-row.nb-trade-shut b { color: var(--fk-mute); }
 button.nb-sch-row { width: 100%; border: 0; color: inherit; text-align: left; cursor: pointer; }
 button.nb-sch-row:active { background: var(--fk-g3); }
@@ -549,7 +547,7 @@ button.nb-sch-row:active { background: var(--fk-g3); }
 :is(.nb, .nb-sheet, .nb-setup, .nb-gd) :is(.fsu-cc-ovr, .fk-l3-ovr.is-stat, .fsu-chy-ovr) > small { font-size: 13px; }
 
 /* a league team's trade call (NbaHub TradeCall): the caller's colour down the left edge, the offer, three answers */
-.nb-call { display: grid; gap: 10px; margin: 0 0 14px; padding: 12px; background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--tca, var(--fk-gold)); }
+.nb-call { display: grid; gap: 10px; margin: 0 0 14px; padding: 12px; background: var(--fk-g2); }
 .nb-call-top { display: flex; align-items: center; gap: 10px; }
 .nb-call-top span { display: grid; gap: 1px; }
 .nb-call-top small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; letter-spacing: .4px; color: var(--fk-mute); }

@@ -25,10 +25,10 @@
 .fsu-steps { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; }
 /* 0. FULL or LIGHT: two plain rows */
 .fsu-pace { display: flex; flex-direction: column; gap: 10px; }
-.fsu-pace-row { display: grid; gap: 6px; width: 100%; padding: 16px 16px 18px; border: 0; background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--fk-g4); color: #fff; text-align: left; cursor: pointer; }
+.fsu-pace-row { display: grid; gap: 6px; width: 100%; padding: 16px 16px 18px; border: 0; background: var(--fk-g1); color: #fff; text-align: left; cursor: pointer; }
 .fsu-pace-row b { font-family: var(--fk-d); font-weight: 400; font-size: 30px; letter-spacing: .5px; line-height: 1; }
 .fsu-pace-row span { font-family: var(--fk-b); font-size: 16px; line-height: 1.35; color: var(--fk-text); }
-.fsu-pace-row.is-on { background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--fk-ag), inset 0 0 0 1px rgba(196,201,208,.3); }
+.fsu-pace-row.is-on { background: var(--fk-g2); box-shadow: inset 0 0 0 1px rgba(196,201,208,.3); }
 @media (hover: hover) and (pointer: fine) { .fsu-pace-row:hover { background: var(--fk-g2); } }
 .fsu-pace-note { margin: 0; font-family: var(--fk-b); font-size: 14px; color: var(--fk-mute); }
 .fsu-steps li {
@@ -57,8 +57,7 @@
 .fsu-div-lbl { font-size: 14px; letter-spacing: 0.6px; color: var(--fk-mute); }
 .fsu-div-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .fsu-tm {
-  display: grid; justify-items: center; gap: 2px; padding: 9px 0 7px; border: 0; background: var(--fk-g1); color: var(--fk-mute); cursor: pointer;
-  box-shadow: inset 0 -3px 0 var(--tc, var(--fk-g3)); font: inherit; font-size: 14px; letter-spacing: 0.6px;
+  display: grid; justify-items: center; gap: 2px; padding: 9px 0 7px; border: 0; background: var(--fk-g1); color: var(--fk-mute); cursor: pointer; font: inherit; font-size: 14px; letter-spacing: 0.6px;
 }
 .fsu-tm small { font-size: 14px; }
 .fsu-tm.is-on { background: var(--tc); color: var(--tct); box-shadow: inset 0 -3px 0 var(--tc2); }
@@ -79,9 +78,9 @@
 .fsu-pos { display: grid; gap: 4px; }
 .fsu-pos-row {
   display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 10px; height: 58px; padding: 0 6px 0 12px;
-  background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--fk-g3);
+  background: var(--fk-g1);
 }
-.fsu-pos-row.is-on { background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--tc, #fff); }
+.fsu-pos-row.is-on { background: var(--fk-g2); }
 .fsu-pos-k { display: grid; line-height: 1; }
 .fsu-pos-k b { font-family: var(--fk-d); font-weight: 400; font-size: 28px; color: #fff; }
 .fsu-pos-k small { display: none; }
@@ -120,7 +119,7 @@
 .fsu-nums button { height: 44px; border: 0; background: var(--fk-g1); color: var(--fk-mute); font-family: var(--fk-d); font-size: 22px; cursor: pointer; font-variant-numeric: tabular-nums; }
 .fsu-nums button.is-on { background: var(--tc, #fff); color: var(--tct, #0b0c0e); box-shadow: inset 0 -3px 0 var(--tc2, transparent); }
 .fsu-nums .fsu-nums-more { font-family: var(--fk-f); font-size: 16px; letter-spacing: 1px; }
-.fsu-deal { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px 10px; background: var(--fk-g1); box-shadow: inset 3px 0 0 var(--tc, #fff); }
+.fsu-deal { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px 10px; background: var(--fk-g1); }
 
 /* ── The coach spin ────────────────────────────────────────────────────── */
 .fsu-chy-ovr { display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--fk-d); font-size: 24px; }
@@ -140,7 +139,7 @@
 .fsu-lines { display: grid; gap: 4px; }
 .fsu-line {
   display: flex; align-items: center; gap: 10px; width: 100%; height: 52px; padding: 0 12px 0 14px; border: 0; text-align: left; font: inherit; color: #fff;
-  background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--fk-g3);
+  background: var(--fk-g1);
 }
 .fsu-line-lbl { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1; }
 .fsu-line-lbl b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 17px; letter-spacing: 1.6px; color: var(--fk-mute); }
@@ -149,7 +148,7 @@
 .fsu-line-v b { min-width: 34px; text-align: right; font-family: var(--fk-d); font-weight: 400; font-size: 30px; }
 .fsu-line-v small { width: 18px; font-family: var(--fk-d); font-size: 15px; color: var(--fk-dim); }
 .fsu-line-v b.is-dash { color: var(--fk-g4); }
-.fsu-line.is-in { background: var(--fk-g2); box-shadow: inset 4px 0 0 var(--tc, #fff); }
+.fsu-line.is-in { background: var(--fk-g2); }
 .fsu-line.is-in .fsu-line-lbl b { color: #fff; }
 .fsu-line.is-in .fsu-line-lbl small { color: var(--fk-mute); }
 .fsu-lines.is-choosing .fsu-line.is-in { opacity: .5; }
@@ -167,7 +166,7 @@
 .fsu-opts { display: grid; gap: 6px; }
 .fsu-opt {
   display: grid; gap: 3px; padding: 13px 34px 11px 14px; border: 0; text-align: left; font: inherit; color: #fff; cursor: pointer; line-height: 1;
-  background: var(--fk-g1); box-shadow: inset 4px 0 0 var(--fk-g3); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  background: var(--fk-g1); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
   animation: fk-in .3s var(--d, 0ms) both;
 }
 .fsu-opt b { font-family: var(--fk-d); font-weight: 400; font-size: 27px; letter-spacing: .3px; }
@@ -272,7 +271,7 @@ html.bap-reduce-motion :is(.fsu-body, .fsu-div, .fsu-empty, .fsu-line, .fsu-line
 .fsu-del-b { min-height: 36px; padding: 0 14px; border: 0; background: var(--fk-g1); color: var(--fk-mute); font: inherit; font-size: 14px; letter-spacing: .6px; cursor: pointer; }
 .fsu-del-b:hover { color: #fff; }
 .fsu-del-b.is-danger { background: #c8102e; color: #fff; }
-.fsu-squad { width: 100%; height: 88px; margin-top: 18px; background: var(--fk-g1); box-shadow: inset 0 0 0 1px rgba(217,165,32,.45), inset 0 -4px 0 #d9a520; }   /* (Squad Builder: a slot's slab, in gold, owner 11-25) */
+.fsu-squad { width: 100%; height: 88px; margin-top: 18px; background: var(--fk-g1); box-shadow: inset 0 0 0 1px rgba(217,165,32,.45); }   /* (Squad Builder: a slot's slab, in gold, owner 11-25) */
 .fsu-squad .fsu-slot-n { background: #d9a520; color: #1d1503; font-size: 30px; }
 .fsu-squad .fsu-slot-txt b { font-size: 30px; }
 .fsu-squad .fsu-slot-txt em { color: #e9c35a; }

@@ -374,7 +374,7 @@ function bkRates(d) {
   Rk.ot = w10 / Math.max(1e-9, w10 + l10)
   return Rk
 }
-const bkFull = d => bkCount(bkRates(d), 0, BK_POS, BK_POS)
+const bkFull = (d, n = BK_POS) => bkCount(bkRates(d), 0, n, n)
 const BK = {
   iso: { s: 'u', reps: 1, late: [-3, 2] }, 'half-court': { s: 'u', reps: 1, late: [-3, 2] }, 'post-up': { s: 'u', reps: 1, late: [-3, 2] },
   'clutch-shot': { s: 'u', reps: 1, late: [-3, 0], only: true, last: true }, 'free-throws': { s: 'u', reps: 1, late: [-2, 3], only: true },
@@ -441,9 +441,11 @@ const bkSealed = (b, o, hit) => hit && b.k === 2 && b.m + (o.u ?? 0) - (o.t ?? 0
 const bkW = (Rk, b, hit) => bkPlay(b, hit, null).reduce((s, o) => s + o.p * (bkSealed(b, o, hit) ? 1 : bkAfter(Rk, b, o)), 0)
 function bkModel(ctx) {
   const { pool, used, hOf } = ctx
-  const d = solve(bkFull, ctx.pGame, -1.2, 0.55)
+  // (a college game, ctx.poss: 68 trips a side over two 20-minute halves, so the checkpoints' clocks run a little longer)
+  const N = ctx.poss ?? BK_POS, cs = N === BK_POS ? 1 : 2400 / N / BK_SEC
+  const d = solve(x => bkFull(x, N), ctx.pGame, -1.2, 0.55)
   const Rk = bkRates(d)
-  const mk = (game, k, m, clock, p, reps) => { const b = { p, game, k, m, clock, reps, h: hOf(game) }; b.wHit = bkW(Rk, b, true); b.wMiss = bkW(Rk, b, false); return b }
+  const mk = (game, k, m, clock, p, reps) => { const b = { p, game, k, m, clock: k < 2 ? Math.round(clock * cs) : clock, reps, h: hOf(game) }; b.wHit = bkW(Rk, b, true); b.wMiss = bkW(Rk, b, false); return b }
   const branchesOf = memo1((k, key) => {
     const m = Number(key)
     let fit = pool.filter(g => BK[g] && (k === 2 ? !!BK[g].late && inR(m, ...BK[g].late) : !BK[g].only && (k === 0 || inR(m, -8, 8))))
@@ -456,7 +458,7 @@ function bkModel(ctx) {
   const delta = (Rp, n) => { const A = bkPts(Rp.u, n, Rp.cu), B = bkPts(Rp.t, n, Rp.ct), out = new Map(); for (let x = 0; x < A.length; x++) if (A[x] > 1e-13) for (let y = 0; y < B.length; y++) if (B[y] > 1e-13) add(out, x - y, A[x] * B[y]); return out }
   const build = dp => {
     const Rp = { u: bkSide(dp), t: bkSide(-dp), cu: {}, ct: {} }
-    const init = new Map([...delta(Rp, BK_POS - BK_REM[0])].map(([m, p]) => [String(m), p]))
+    const init = new Map([...delta(Rp, N - BK_REM[0])].map(([m, p]) => [String(m), p]))
     const k1 = delta(Rp, BK_REM[0] - BK_REM[1]), k2 = delta(Rp, BK_REM[1] - BK_REM[2])
     const kern = D => memoK(key => { const m = Number(key), out = []; for (const [x, p] of D) out.push([String(m + x), p]); return out })
     return { init, kernels: [kern(k1), kern(k2)], Rp }
@@ -467,8 +469,8 @@ function bkModel(ctx) {
     path(dp, r) {
       const U = bkSide(dp), T = bkSide(-dp), at = []
       let mine = 0, opp = 0
-      for (let i = 0; i < BK_POS - 1; i++) {
-        if (i === BK_POS - BK_REM[0] || i === BK_POS - BK_REM[1]) at.push({ key: String(mine - opp), mine, opp })
+      for (let i = 0; i < N - 1; i++) {
+        if (i === N - BK_REM[0] || i === N - BK_REM[1]) at.push({ key: String(mine - opp), mine, opp })
         mine += drawPair(r, U); opp += drawPair(r, T)
       }
       at.push({ key: String(mine - opp), mine, opp })
@@ -503,13 +505,14 @@ function bkRest(Rk, b, o, r) {
   if (m2 === 0) { if (r() < Rk.ot) add2.u += 2; else add2.t += 2; m2 = add2.u - add2.t + b.m + (o.u ?? 0) - (o.t ?? 0) }
   return { u: add2.u, t: add2.t, ot, last }
 }
-function bkSit(b, ids, mine, opp) {
+function bkSit(b, ids, mine, opp, half = false) {
   const { us, them } = ids, t = b.game, late = b.k === 2
   const clockText = b.clock < 10 ? b.clock.toFixed(1) : mmss(b.clock)
   const tail = BK[t].s === 't' ? (t === 'board' ? 'The shot goes up.' : mine >= opp ? `${them} has the ball. ${us} needs a stop.` : `${them} has the ball. ${us} needs a stop to get it back.`)
     : t === 'clutch-shot' ? (late ? 'One shot left.' : 'The shot clock is winding down.') : t === 'free-throws' ? 'Two shots at the line.'
     : t === 'fast-break' ? 'A steal, and they’re running.' : t === 'half-court' && late ? 'One possession. Get a bucket.' : ''
-  return { us, them, mine, opp, hoops: true, clock: b.clock, clockText, period: '4TH', line: `${where(us, them, mine, opp)}, ${clockText} left in the 4th.`, tail }
+  // (half: a college game, two halves)
+  return { us, them, mine, opp, hoops: true, clock: b.clock, clockText, period: half ? '2ND' : '4TH', line: `${where(us, them, mine, opp)}, ${clockText} left in the ${half ? 'second half' : '4th'}.`, tail }
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -896,7 +899,7 @@ const SOLVED = new Map(), PLANS = new Map()
 const keep = (M, id, v) => { if (M.size > 80) M.delete(M.keys().next().value); M.set(id, v); return v }
 // the model and the lean (the same for every seed with these teams, this build, these plays)
 function solved(ctx) {
-  const id = JSON.stringify([ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null])
+  const id = JSON.stringify([ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.poss ?? null])
   if (SOLVED.has(id)) return SOLVED.get(id)
   const M = MODELS[ctx.sport](ctx)
   const hSim = b => b.h
@@ -909,7 +912,7 @@ const FB_REPS = new Set(['hot-read', 'gap', 'jump-route', 'zone-drop', 'hit-stic
 // a field goal try's distance, the way the league's tries fall (the long one: a drive that stalled out at 50-plus)
 const KICK_D = [[22, 0.1], [27, 0.12], [33, 0.14], [38, 0.14], [43, 0.15], [47, 0.14], [51, 0.12], [55, 0.09]]
 export function planMoment(ctx) {
-  const id = JSON.stringify([ctx.seed, ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.gameNo ?? null, ctx.us, ctx.them])
+  const id = JSON.stringify([ctx.seed, ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.gameNo ?? null, ctx.us, ctx.them, ctx.poss ?? null])
   if (PLANS.has(id)) return PLANS.get(id)
   const { M, dPre, all } = solved(ctx)
   const r = seeded(`ig-${ctx.seed}`)
@@ -923,7 +926,7 @@ export function planMoment(ctx) {
     if (FB_REPS.has(b.game)) sit.reps = b.i === 22 && b.clock < 60 ? 3 : rr() < 0.5 ? 3 : 4
     // his kicks: the distances the drives ended at (the extra point is the 33-yard try)
     if (b.kicks) sit.kicks = b.kicks.map(x => ({ d: x.xp ? 33 : x.long ? 50 + Math.floor(rr() * 9) : drawPair(rr, KICK_D) + Math.floor(rr() * 4), xp: !!x.xp }))
-  } else if (ctx.sport === 'hoops') { sit = bkSit(b, ids, mine, opp); if (BK[b.game].opts) sit.reps = b.reps }
+  } else if (ctx.sport === 'hoops') { sit = bkSit(b, ids, mine, opp, !!ctx.poss && ctx.poss !== BK_POS); if (BK[b.game].opts) sit.reps = b.reps }
   else if (ctx.sport === 'soccer') sit = scSit(b, ids, mine, opp, at[k].leg1, at[k].legs === 2 && at[k].leg === 1, { us: ctx.usName ?? ctx.us, them: ctx.themName ?? ctx.them })
   else {
     // the inning to his moment, at-bat by at-bat: the runs before it are on the board (his side's or theirs)
@@ -956,7 +959,7 @@ export function playMoment(plan, hit, F = null, raw = null) {
     if (!rest.ot && mine + rest.u === opp + rest.t) { const w = r() < M.R.ot, by = r() < 0.6 ? 3 : 6; if (w) rest.u += by; else rest.t += by; rest.ot = w ? 'w' : 'l' }
     mine += rest.u; opp += rest.t
     const tds = o.tag === 'td' || o.tag === 'td2' || o.tag === 'tdx' ? Math.max(1, Math.floor((o.u ?? 0) / 6)) : 0
-    return { mine, opp, won: mine > opp, note: fbNote(M.R, ids, rest, o), got: o.u ?? 0, gave: o.t ?? 0, tds, tag: o.tag }
+    return { mine, opp, won: mine > opp, note: fbNote(M.R, ids, rest, o), got: o.u ?? 0, gave: o.t ?? 0, tds, tag: o.tag, ot: rest.ot ? 1 : 0 }
   }
   if (ctx.sport === 'hoops') {
     const list = bkPlay(b, hit, F), o = pickW(r() * list.reduce((s, x) => s + x.p, 0), list)
@@ -965,7 +968,7 @@ export function playMoment(plan, hit, F = null, raw = null) {
     const ot = rest.ot ? (rest.ot > 1 ? `${WORDS[rest.ot]} overtimes` : 'overtime') : null
     const note = ot ? (mine > opp ? `Won it in ${ot}.` : `Lost it in ${ot}.`)
       : b.k === 2 && rest.last ? `${rest.last.side === 'u' ? ctx.us : ctx.them} ${rest.last.ft ? `made ${rest.last.x === 2 ? 'both' : 'one'} at the line` : rest.last.x === 3 ? 'hit a three at the buzzer' : 'scored at the buzzer'}.` : null
-    return { mine, opp, won: mine > opp, note, got: o.u ?? 0, gave: o.t ?? 0 }
+    return { mine, opp, won: mine > opp, note, got: o.u ?? 0, gave: o.t ?? 0, ot: rest.ot ?? 0 }
   }
   if (ctx.sport === 'soccer') {
     const scored = F?.pts != null ? F.pts : hit ? 1 : 0

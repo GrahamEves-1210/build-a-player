@@ -236,7 +236,7 @@ export function phaseOf(stop) {
   return f < 0.3 ? 'early' : f < 0.55 ? 'mid' : f < 0.8 ? 'late' : 'stretch'
 }
 
-function context({ sport, pos, stop, ctx, build, types, attrMap, teamNick, name, seed, team, lastBig, lastBust, deals = null, career = null, next = null }) {
+function context({ sport, pos, stop, ctx, build, types, attrMap, teamNick, name, seed, team, lastBig, lastBust, deals = null, career = null, next = null, clubName = null }) {
   const isBucket = sport === 'bucket'
   // soccer: a draw is a point, the table is points a game (2+ a title race, about 1 a relegation scrap)
   const isSoccer = sport === 'soccer'
@@ -270,6 +270,12 @@ function context({ sport, pos, stop, ctx, build, types, attrMap, teamNick, name,
   const soccer = isSoccer ? { alive: true, clinched: false, eliminated: false, bubble: false, contender: k >= 5 && ppg >= 2.05, struggling: k >= 5 && ppg <= 1.05, rec: `${wins}–${draws}–${losses}`, g: n => n, unitWord: 'matches', bench: !!team?.bench, draws, ppg } : {}
   return {
     team: team?.short ?? null,
+    old: !!team?.eraOld,
+    // (...by the year: before(2009) is true in a season before 2009 (football: the year; basketball: the year the season ends); never today)
+    before: y => team?.eraYear != null && team.eraYear < y,
+    noThree: !!team?.eraEnv && !team.eraEnv.three, noOT: !!team?.noOT,   // (...before the three-point line; before overtime)
+    wx: team?.wx ?? null, towns: team?.towns ?? null, kFar: team?.kFar ?? null,   // (...that season's own domes, cold cities and the towns its clubs played in)
+    clubName,                    // (...and name a club of that season by its code: basketball's games carry the code)         // (a Career in another era, lib/era.js: a card can keep a present-day phrase off it)
     deals,                       // Career: () => who the front office can trade for (see career.js dealsFor)
     // Career: where the career stands (career.js lifeView), the game coming up, and his last few games
     cr: career, next, played, sumLast: (key, n) => played.slice(-n).reduce((s, g) => s + (g[key] ?? 0), 0),
@@ -281,7 +287,7 @@ function context({ sport, pos, stop, ctx, build, types, attrMap, teamNick, name,
     contender: pace >= (isBucket ? 54 : 11.5), struggling: k >= 3 && pace <= (isBucket ? 33 : 6.5),
     last: ctx.last, lastWon: !!ctx.last?.won, lastBig, lastBust,
     // (the clean build: the full name, which lib/appTerms.js turns into the place; a bare shared nickname can't say which school)
-    opp: globalThis.__appSafe ? (ctx.last?.opponent || 'them') : (ctx.last?.opponent || 'them').split(' ').slice(-1)[0],
+    opp: globalThis.__appSafe ? (clubName?.(ctx.last?.opponent) ?? ctx.last?.opponent ?? 'them') : (clubName?.(ctx.last?.opponent) ?? ctx.last?.opponent ?? 'them').split(' ').slice(-1)[0],
     side: onDef ? 'defense' : 'offense', other: onDef ? 'offense' : 'defense',
     sideKey: onDef ? 'def' : 'off', otherKey: onDef ? 'off' : 'def',
     g: n => (isBucket ? Math.max(2, Math.round(n * 4)) : n),        // a football "week" in basketball games
@@ -328,7 +334,13 @@ export const INJURY = [
       }
     } },
   { id: 'concussion', at: ['early', 'mid', 'late'], w: 1, when: c => !c.isBucket,
-    make: c => ({ kicker: 'INJURY REPORT', title: 'In the concussion protocol',
+    make: c => (c.before(2009) ? { kicker: 'INJURY REPORT', title: 'A concussion',
+      // (before the league had a protocol, 2009: the team doctor's call, and the player's word)
+      body: `${c.name} took a shot to the head on Sunday and says he is fine. The team doctor can let him play next week, or hold him out one more.`,
+      options: [
+        o('clear', 'Play next week', gam(0.8, { sit: 1, tag: 'CONCUSSION' }, 'One week out, then back to normal.', { sit: 3, tag: 'CONCUSSION' }, 'The headaches come back in practice. Three weeks out.')),
+        o('wait', 'Take the extra week', { sit: 2, tag: 'CONCUSSION' }, 'Two weeks out. He comes back clear.'),
+      ] } : { kicker: 'INJURY REPORT', title: 'In the concussion protocol',
       body: `A helmet-to-helmet hit on Sunday. ${c.name} cleared the first tests. The doctors can sign off this week, or hold him one more.`,
       options: [
         o('clear', 'Clear it and play', gam(0.8, { sit: 1, tag: 'PROTOCOL' }, 'One week out, then back to normal.', { sit: 3, tag: 'PROTOCOL' }, 'The symptoms come back in practice. Three weeks out.')),
@@ -337,7 +349,7 @@ export const INJURY = [
   { id: 'wear', at: ['late', 'stretch'], w: 2, when: c => c.alive && c.roleHas('legs'),
     make: c => ({ kicker: 'STRETCH RUN', title: 'The body is wearing down',
       body: c.isSoccer ? `Match after match, and every defender in the league kicking him. Nothing's torn, everything hurts. Manage it match by match, or rest now and be right for the knockouts.`
-        : `${c.isBucket ? 'Sixty games' : 'Thirteen weeks'} of hits. Nothing's torn, everything hurts. Manage it week to week, or rest now and be right for the playoffs.`,
+        : `${c.isBucket ? 'Game after game' : 'Week after week'} of hits. Nothing's torn, everything hurts. Manage it ${c.isBucket ? 'night by night' : 'week to week'}, or rest now and be right for the playoffs.`,
       options: [
         o('manage', 'Manage it, keep playing', { attr: c.R('legs', -2), tag: 'WORN DOWN' }, c.isSoccer ? 'Slower the rest of the way, the knockouts included.' : 'Slower the rest of the way, playoffs included.'),
         o('rest', 'Rest now', { sit: c.g(1), tag: 'RESTED', then: { attr: c.R('legs', 1) } }, c.isSoccer ? 'A match off, then the legs come back.' : 'A week off, then the legs come back.'),
@@ -459,7 +471,10 @@ const DL = [
 // picked joins the roster (career.js), and the fine print is what that does to the team.
 const LB_TARGETS = d => LBS.map(p => ({ ...p, group: 'lb', role: 'linebacker', ovr: d.ovr('lb', p) })).sort((a, b) => b.ovr - a.ovr)
 function careerDeadline(c, d) {
-  const lists = c.pos === 'lb'
+  // (d.pool: a Career in another era hands in that season's men, lib/era.js eraDealPool; today's pools otherwise)
+  const P = d.pool ?? null, sub = (list, sp) => (list ?? []).filter(p => (p.subpos ?? 'cb') === sp)
+  const lists = P ? (c.pos === 'lb' ? [P.lb ?? [], sub(P.dl, 'edge')] : c.pos === 'dl' ? [sub(P.dl, 'edge'), sub(P.dl, 'dt')] : c.isDef ? [sub(P.db, 'cb'), sub(P.db, 's')] : [[...(P.wr ?? []), ...(P.te ?? [])].sort((a, b) => b.ovr - a.ovr), P.ol ?? []])
+    : c.pos === 'lb'
     ? [LB_TARGETS(d), DLS.filter(p => p.subpos !== 'dt').map(p => ({ ...p, group: 'dl', role: 'edge rusher', ovr: d.ovr('dl', p) })).sort((a, b) => b.ovr - a.ovr)]
     : c.pos === 'dl'
     ? ['edge', 'dt'].map(sp => DLS.filter(p => p.subpos === sp).map(p => ({ ...p, group: 'dl', role: sp === 'dt' ? 'defensive tackle' : 'edge rusher', ovr: d.ovr('dl', p) })).sort((a, b) => b.ovr - a.ovr))
@@ -469,7 +484,7 @@ function careerDeadline(c, d) {
   const a = dealTarget(c.r, lists[0], c.team, { ok: d.ok })
   const b = dealTarget(c.r, lists[1], c.team, { ok: d.ok, not: a?.name })
   if (!a || !b) return null
-  const from = p => p.teamName ?? p.team
+  const from = p => p.teamName ?? (c.clubName ? clubNick(c, p.team) : p.team)
   const joins = p => (p.group === 'ol' ? `${last(p.name)} takes over at ${p.pos} the rest of the way.` : p.group === 'db' || p.group === 'dl' || p.group === 'lb' ? `${last(p.name)} lines up at ${p.role} the rest of the way.` : `${last(p.name)} is a new target at ${p.role} the rest of the way.`)
   return { kicker: 'TRADE DEADLINE', title: 'The GM has one pick to spend',
     body: `${c.nick} are buying, and there's one pick to spend. Two calls are live: ${a.name} from the ${from(a)} or ${b.name} from the ${from(b)}. The GM asks the leaders.`,
@@ -516,11 +531,12 @@ const NBA_ALL = [
   { id: 'nba-deadline', at: ['mid', 'late'], w: 3, when: c => c.alive,
     make: c => {
       const d = c.deals?.()
-      const star = dealTarget(c.r, NBA_SCORERS, c.team, { ok: d?.ok })
-      const stop = dealTarget(c.r, NBA_STOPPERS, c.team, { lo: 76, ok: d?.ok, not: star?.name })
+      const eraMen = d?.pool ? [...(d.pool.guard ?? []), ...(d.pool.big ?? [])].sort((a, b) => b.ovr - a.ovr) : null
+      const star = dealTarget(c.r, eraMen ?? NBA_SCORERS, c.team, { ok: d?.ok })
+      const stop = dealTarget(c.r, eraMen ?? NBA_STOPPERS, c.team, { lo: 76, ok: d?.ok, not: star?.name })
       if (!star || !stop) return null
       return { kicker: 'TRADE DEADLINE', title: 'The front office calls',
-        body: `Two deals on the table. ${star.name} from ${star.team} for next year's picks, or ${stop.name} from ${stop.team} for the bench. Or stand pat.`,
+        body: c.clubName ? `Two deals on the table. ${star.name} from the ${clubNick(c, star.team)} for next year's picks, or ${stop.name} from the ${clubNick(c, stop.team)} for the bench. Or stand pat.` : `Two deals on the table. ${star.name} from ${star.team} for next year's picks, or ${stop.name} from ${stop.team} for the bench. Or stand pat.`,
         options: [
           o('rental', `Trade for ${star.name}`, dealFx(d, star, { off: 2 }), `${star.name} is a second scorer the rest of the way.`),
           o('depth', `Trade for ${stop.name}`, dealFx(d, stop, { def: 1.5 }), `${stop.name} takes the other team's best player in the fourth quarter.`),
@@ -530,7 +546,7 @@ const NBA_ALL = [
   { id: 'nba-clinched', at: ['late', 'stretch'], w: 5, when: c => c.clinched && c.left >= 5,
     make: c => ({ kicker: 'CLINCHED', title: 'Rest for the playoffs?', body: `${c.nick} have a playoff spot. ${c.left} games left.`,
       options: [
-        o('rest', 'Load management', { sit: 4, tag: 'LOAD MANAGEMENT', then: { attr: c.R('legs', 1) } }, 'Four nights off. Fresh for the playoffs.'),
+        o('rest', c.old ? 'A few nights off' : 'Load management', { sit: 4, tag: c.old ? 'RESTING' : 'LOAD MANAGEMENT', then: { attr: c.R('legs', 1) } }, 'Four nights off. Fresh for the playoffs.'),
         o('seed', 'Chase the top seed', gam(0.8, {}, 'Played every night, healthy.', { attr: c.R('legs', -2), tag: 'BANGED UP' }, 'Banged up in a game that didn\'t matter. He carries it into the playoffs.')),
       ] }) },
   { id: 'nba-eliminated', at: ['late', 'stretch'], w: 6, when: c => c.eliminated && c.left >= 4,
@@ -583,7 +599,7 @@ const K = [
         o('honest', 'Give his real range', { attr: { accuracy: 1 }, window: 4, tag: 'INSIDE HIS RANGE' }, 'Fewer long attempts, more makeable ones.'),
         o('long', 'Add five yards', gam(kOdds(c, 'power', 0.28), { attr: { power: 1 }, window: 4, tag: 'GREEN LIGHT' }, 'He makes the long ones. The coach sends him out from farther.', { attr: { accuracy: -1, clutch: -1 }, window: 3, tag: 'OUT OF RANGE' }, 'Two misses from too far out. The coach stops trusting his range.')),
       ] }) },
-  { id: 'k-cold', at: ['late', 'stretch'], w: 3, when: c => K_COLD.has(c.team) && !K_DOMES.has(c.team),
+  { id: 'k-cold', at: ['late', 'stretch'], w: 3, when: c => (c.old && c.wx ? c.wx.cold.includes(c.team) : K_COLD.has(c.team) && !K_DOMES.has(c.team)),
     make: c => ({ kicker: 'DECEMBER', title: 'Cold-weather games',
       body: `The remaining home games are outdoors in the cold. A cold ball is harder and travels shorter, and the wind in this stadium pushes kicks wide.`,
       options: [
@@ -772,9 +788,12 @@ const chaseNow = c => {
   return { ...ch, gap: ch.value - (ch.before + done), pace: done / c.played.length }
 }
 const fmtN = n => Math.round(n).toLocaleString('en-US')
+// (a Career in another era: a club named by its code in a card, as that season's nickname)
+const clubNick = (c, short) => { const n = c.clubName?.(short) ?? short; return globalThis.__appSafe ? n : String(n).split(' ').slice(-1)[0] }
 // December in a cold, open stadium (the home team's): where a late-season game can turn on the weather
 const COLD_HOME = { BUF: 'Orchard Park', GB: 'Green Bay', CHI: 'Chicago', CLE: 'Cleveland', PIT: 'Pittsburgh', NE: 'Foxborough', DEN: 'Denver', KC: 'Kansas City', CIN: 'Cincinnati', NYJ: 'East Rutherford', NYG: 'East Rutherford', PHI: 'Philadelphia', BAL: 'Baltimore', WAS: 'Landover' }
-const coldCity = c => (upcoming(c) && c.next.wk >= 14 ? COLD_HOME[c.next.home ? c.team : c.cr.opp.short] ?? null : null)
+// (another era, c.towns: that season's cold open stadiums by the town each club played in then, lib/era.js eraSimLay)
+const coldCity = c => (c.old && c.towns ? (upcoming(c) && c.next.wk >= c.total - 3 ? c.towns[c.next.home ? c.team : c.cr.opp.short] ?? null : null) : upcoming(c) && c.next.wk >= 14 ? COLD_HOME[c.next.home ? c.team : c.cr.opp.short] ?? null : null)
 
 const LIFE_NFL = [
   { id: 'rk-wall', at: ['late', 'stretch'], w: 4, when: c => c.cr.rookie && plays(c) && c.k >= 12 && c.left >= 2 && c.roleHas('legs') && c.roleHas('mind'),
@@ -828,14 +847,14 @@ const LIFE_NFL = [
         o('small', 'Cut it down', { attr: mix(c.R1('nerve', 1), c.R1('make', -1)), window: 3, tag: 'KEEPING IT SIMPLE' }, 'Fewer calls, played fast.'),
         o('all', 'Take all of it', gam(0.5, { attr: c.R('make', 1), window: 3, tag: 'READY FOR IT' }, 'Nothing was too big for him.', { attr: c.R1('nerve', -2), window: 2, tag: 'PRESSING' }, 'Too much, too soon. He presses for two weeks.')),
       ] } } },
-  { id: 'short-week', at: ['early', 'mid', 'late'], w: 1, when: c => plays(c) && c.k >= 1 && !c.cr.afterBye && c.roleHas('legs') && c.roleHas('mind'),
+  { id: 'short-week', at: ['early', 'mid', 'late'], w: 1, when: c => plays(c) && c.k >= 1 && !c.cr.afterBye && c.roleHas('legs') && c.roleHas('mind') && !c.before(2006),
     make: c => ({ kicker: 'SHORT WEEK', title: 'Sunday to Thursday',
       body: `Four days to get a body right and learn a game plan. There isn't time for both, and the staff leaves it to ${c.name}.`,
       options: [
         o('body', 'Get in the cold tub and sleep', { attr: mix(c.R('legs', 1), c.R1('mind', -1)), window: 1, tag: 'THURSDAY NIGHT' }, 'His legs are back by kickoff. He is light on the plan.'),
         o('film', 'Stay late on the game plan', { attr: mix(c.R1('mind', 2), c.R('legs', -1)), window: 1, tag: 'THURSDAY NIGHT' }, 'He knows every call. His legs are still Sunday\'s.'),
       ] }) },
-  { id: 'prime-time', at: ['mid', 'late', 'stretch'], w: 1, when: c => (c.contender || c.bubble) && c.k >= 4 && starts(c) && c.roleHas('mind') && c.roleHas('nerve'),
+  { id: 'prime-time', at: ['mid', 'late', 'stretch'], w: 1, when: c => (c.contender || c.bubble) && c.k >= 4 && starts(c) && c.roleHas('mind') && c.roleHas('nerve') && !c.before(2006),   // (flexible scheduling: 2006)
     make: c => ({ kicker: 'PRIME TIME', title: 'Flexed to Sunday night',
       body: `The ${c.nick} are ${c.rec}, and the league moves their game to Sunday night. The network wants ${c.name} for its sit-down on Saturday.`,
       options: [
@@ -1120,11 +1139,13 @@ const LIFE_DL = [
 ]
 const LIFE_LB = [
   { id: 'lb-dot', at: ['early', 'mid'], w: 4, when: c => starts(c) && c.cr.year >= 2 && c.k >= 2 && !!top(c.cr.room) && c.T.has('playRecognition') && c.T.has('tackling'),
-    make: c => { const lb = top(c.cr.room); return { kicker: 'THE GREEN DOT', title: 'The radio helmet',
-      body: `The green dot is on ${lb.name}'s helmet this season: he gets the call from the sideline and sets the defense. The coordinator wants to move it to ${c.name}.`,
+    // (before 2008 no defender wore a radio: the calls came in by hand signal, and one man in the huddle made them)
+    make: c => { const lb = top(c.cr.room), old = c.before(2008), tag = old ? 'CALLING THE DEFENSE' : 'GREEN DOT'; return { kicker: old ? 'THE DEFENSIVE CALLS' : 'THE GREEN DOT', title: old ? 'Calling the defense' : 'The radio helmet',
+      body: old ? `${lb.name} calls the defense this season: he takes the signal from the sideline and sets the huddle. The coordinator wants to give the calls to ${c.name}.`
+        : `The green dot is on ${lb.name}'s helmet this season: he gets the call from the sideline and sets the defense. The coordinator wants to move it to ${c.name}.`,
       options: [
-        o('take', 'Take the green dot', gam(pOf(c, 0.5, ['playRecognition', 'leadership'], 0.06), { team: { def: 1 }, tag: 'GREEN DOT' }, 'The defense lines up right and plays fast.',
-          { attr: { playRecognition: -1 }, team: { def: -0.5 }, window: 3, tag: 'GREEN DOT' }, 'Late checks, eleven men looking at him. Three rough weeks.')),
+        o('take', old ? 'Take the calls' : 'Take the green dot', gam(pOf(c, 0.5, ['playRecognition', 'leadership'], 0.06), { team: { def: 1 }, tag }, 'The defense lines up right and plays fast.',
+          { attr: { playRecognition: -1 }, team: { def: -0.5 }, window: 3, tag }, 'Late checks, eleven men looking at him. Three rough weeks.')),
         o('leave', 'Leave it where it is', { attr: { tackling: 1 }, window: 3 }, `${last(lb.name)} talks. He hits.`),
       ] } } },
   { id: 'lb-role', at: ANY, w: 3, when: c => starts(c) && c.k >= 2 && c.T.has('passRush') && c.T.has('zoneInstincts'),
@@ -1218,7 +1239,8 @@ const LIFE_NBA = [
         o('rest', 'Sit a couple of nights', { sit: 2, tag: 'REST', then: { attr: c.R('legs', 1), window: 10 } }, 'Two games in a suit. Then his legs are back.'),
         o('push', 'Play through it', gam(0.5, { xp: 20 }, 'He played through it. The coaches noticed.', { attr: c.R('legs', -1), window: 15, tag: 'ROOKIE WALL' }, 'It caught up with him. Heavy legs for weeks.')),
       ] }) },
-  { id: 'nba-road-trip', at: ANY, w: 2, when: c => c.k >= 8 && c.left >= 10 && c.roleHas('legs'),
+  // (resting a healthy man on a back-to-back, a minutes limit for a veteran, the shot chart's long twos: the 2010s' game)
+  { id: 'nba-road-trip', at: ANY, w: 2, when: c => c.k >= 8 && c.left >= 10 && c.roleHas('legs') && !c.before(2012),
     make: c => ({ kicker: 'SCHEDULE', title: 'Five games in seven nights',
       body: `A road trip with two back-to-backs. The training staff wants ${c.name} to sit one of the five.`,
       options: [
@@ -1239,7 +1261,7 @@ const LIFE_NBA = [
         o('score', 'Look for his own shot', { attr: mix(c.R1('feel', 1), c.R1('make', -1)), window: 12, tag: 'INSTANT OFFENSE' }, 'Shots go up the minute he checks in.'),
         o('run', 'Get the second unit going', { attr: mix(c.R1('make', 1), c.R1('feel', -1)), window: 12, tag: 'RUNNING THE SECOND UNIT' }, 'Everyone else eats first.'),
       ] }) },
-  { id: 'nba-vet-minutes', at: ['early', 'mid'], w: 3, when: c => c.cr.vet && starts(c) && c.roleHas('legs') && c.roleHas('make'),
+  { id: 'nba-vet-minutes', at: ['early', 'mid'], w: 3, when: c => c.cr.vet && starts(c) && c.roleHas('legs') && c.roleHas('make') && !c.before(2012),
     make: c => ({ kicker: 'VETERAN', title: 'A minutes limit',
       body: `${c.name} is ${c.cr.age} and in his ${nth(c.cr.year)} season. The staff wants to hold him to 30 minutes a night and sit him on back-to-backs.`,
       options: [
@@ -1256,7 +1278,7 @@ const LIFE_NBA = [
       ] } } },
 ]
 const LIFE_GUARD = [
-  { id: 'g-shots', at: ANY, w: 3, when: c => plays(c) && c.k >= 8 && c.T.has('jumpShot') && c.T.has('finishing'),
+  { id: 'g-shots', at: ANY, w: 3, when: c => plays(c) && c.k >= 8 && c.T.has('jumpShot') && c.T.has('finishing') && !c.before(2010),
     make: c => ({ kicker: 'SHOT CHART', title: 'Too many long twos',
       body: `The coaches put ${c.name}'s shot chart on the screen: a cluster of pull-ups a step inside the line. They want those to become threes or layups.`,
       options: [
@@ -1276,7 +1298,7 @@ const LIFE_GUARD = [
       body: `The coach wants ball pressure for 94 feet, and he wants it from ${c.name}: turn the other team's guard twice before half court, every trip.`,
       options: [
         o('press', 'Pick up full court', { attr: mix({ perimeterDefense: 1 }, c.R1('legs', -1)), team: { def: 0.5 }, window: 10, tag: 'BALL PRESSURE' }, 'Their offense starts late. His legs are gone by the fourth.'),
-        o('save', 'Save his legs for offense', { attr: c.R1('feel', 1), team: { def: -0.5 }, window: 10 }, 'He picks up at the three-point line. His shot stays fresh.'),
+        o('save', 'Save his legs for offense', { attr: c.R1('feel', 1), team: { def: -0.5 }, window: 10 }, 'He picks up at the top of the key. His shot stays fresh.'),
       ] }) },
   { id: 'g-lob', at: ANY, w: 3, when: c => starts(c) && c.k >= 8 && !!top(c.cr.men('big')) && c.T.has('passing') && c.T.has('finishing'),
     make: c => { const big = top(c.cr.men('big')); return { kicker: 'TWO-MAN GAME', title: 'The big man wants the ball',
