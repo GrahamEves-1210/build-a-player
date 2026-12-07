@@ -368,7 +368,7 @@ export function livePlay(F, o) {
     const cv = nearest(w.aim, DEF)
     if (cv.i >= 0 && cv.d < 3.2 && w.d > 15) { const dm = M[cv.i]; ax += ((ax - dm.x) / (cv.d || 1)) * 0.8; ay += ((ay - dm.y) / (cv.d || 1)) * 0.4 }
     const ux = (ax - p.x) / (w.d || 1), uy = (ay - p.y) / (w.d || 1)
-    const ea = gs() * sig * (w.d > 22 ? 1.45 : 1), ec = gs() * sig * 0.75
+    const ea = gs() * sig * (w.d > 22 ? 1.45 : w.d > 11 ? 1.25 : 1), ec = gs() * sig * (w.d > 11 && w.d <= 22 ? 0.95 : 0.75)
     let lx = ax + ux * ea - uy * ec, ly = ay + uy * ea + ux * ec
     const dd = hyp(lx - p.x, ly - p.y)
     if (dd > tooFar) { lx = p.x + (lx - p.x) * tooFar / dd; ly = p.y + (ly - p.y) * tooFar / dd }
@@ -503,9 +503,9 @@ export function livePlay(F, o) {
         if (!e.drv) e.drv = drvOf(d)
         ax = e.drv.x; ay = e.drv.y
         const diff = (o2.R.runBlock ?? o2.R.block) - 0.5 * (d.R.shed + d.R.str) + e.bonus + (o2.role === 'wr' ? -0.5 : o2.role === 'ol' ? 0.15 : 0) + (def === 'load' ? -0.18 : def === 'soft' ? 0.15 : 0)
-        v = clip(0.7 + (Math.abs(d.x - laneX) < 5 && designedRun() ? 0.55 : 0) + 0.75 * diff + e.n * 1.05, -1.3, 2.5)
+        v = clip(0.7 + (Math.abs(d.x - laneX) < 5 && designedRun() ? 0.55 : 0) + 0.75 * diff + e.n * 1.45, -1.7, 2.5)
         const near = hyp(c.x - d.x, c.y - d.y)
-        lam = (e.kind === 'open' ? 1.1 : d.role === 'dl' ? 0.28 : 0.34) * Math.exp(-0.9 * diff) * (near < 3.2 ? 2.4 : 1)
+        lam = (e.kind === 'open' ? 1.1 : d.role === 'dl' ? 0.6 : 0.3) * Math.exp(-0.9 * diff) * (near < 3.2 ? (d.role === 'dl' ? 1.5 : 1.3) : 1)
         if (t - e.t0 > 3.8) lam = 5
         // (a block is won in the first couple of steps; nobody is driven ten yards, and once the ball is by them it's over)
         v *= clip(1.35 - (t - e.t0) / 1.8, 0.12, 1)
@@ -655,6 +655,8 @@ export function livePlay(F, o) {
     if (dist > 3 && Math.abs(vx) > 2 && (m.x - c.x) * vx < 0) px -= Math.sign(vx) * 0.7
     // beaten and behind the play: he chases, but in his own lane, and a big man doesn't sprint forty yards
     const behindIt = (c.y - m.y) * gd > 5 && vy * gd > 4 && !m.last
+    // (well behind a play that's gone: he pulls up, he doesn't join a line of men running after it)
+    if (behindIt && (c.y - m.y) * gd > 9) { go(m, m.x + rx * 0.08, m.y + ry * 0.08, 2.2, false); m.look = c; return }
     if (behindIt) { const slow = m.top < hyp(vx, vy) - 0.6; if (slow) go(m, m.x + rx * 0.3, m.y + ry * 0.3, sp * (m.role === 'dl' ? 0.45 : 0.7), false); else go(m, c.x + clip(m.x - c.x, -7, 7) * 0.6, c.y - gd * 1.5, sp, false); m.look = c; return }
     // two men already have him: the rest come to balance around it, they don't jump on the pile
     if (dist < 5 && c.side !== m.side) { let ahead = 0; for (const k of (m.side === 'd' ? DEF : OFF)) { if (k === m.i) continue; const om = M[k]; if (om.dn <= tNow && hyp(om.x - c.x, om.y - c.y) < Math.min(dist, 2.6)) ahead++ } if (ahead >= 2) { go(m, c.x - (rx / dist) * 3.4, c.y - (ry / dist) * 3.4, Math.min(sp, hyp(vx, vy) + 1.5), true); m.look = c; return } }
@@ -669,7 +671,7 @@ export function livePlay(F, o) {
     if (m.role === 'qb' && c.i !== QB) { go(m, m.x + (c.x - m.x) * 0.15, m.y + (c.y - m.y) * 0.08, 2.5); m.look = c; return }
     const gdir = c.side === 'o' ? dir : -dir
     const far = hyp(m.x - c.x, m.y - c.y)
-    if ((c.y - m.y) * gdir > (m.role === 'ol' ? 4.5 : 9) && c.vy * gdir > 3) { go(m, m.x + (c.x - m.x) * 0.3, m.y + (c.y - m.y) * 0.3, m.top * (m.role === 'ol' ? 0.4 : 0.65), false); m.look = c; return }      // (a lineman trails the play; he isn't going to catch it)
+    if ((c.y - m.y) * gdir > (m.role === 'ol' ? 4.5 : 9) && c.vy * gdir > 3) { const far = (c.y - m.y) * gdir > 9; go(m, m.x + (c.x - m.x) * (far ? 0.08 : 0.3), m.y + (c.y - m.y) * (far ? 0.08 : 0.3), far ? 2 : m.top * (m.role === 'ol' ? 0.4 : 0.65), false); m.look = c; return }      // (a lineman trails the play; he isn't going to catch it)
     let best = -1, bd = 9
     for (const k of (c.side === 'o' ? DEF : OFF)) {
       const dm = M[k]
@@ -913,7 +915,8 @@ export function livePlay(F, o) {
     const t = tNow
     const c = ballMan()
     const cf = fwd(c)
-    const declared = cf > -1.6 || (carrier >= 0 && (c.vy * dir) > 3) || hyp(c.x - m.x, c.y - m.y) < 4.5 || !designedRun()
+    // (a backer scrapes at his depth until the back commits to a hole: he doesn't meet him in the backfield)
+    const declared = cf > -0.5 || hyp(c.x - m.x, c.y - m.y) < 3.6 || !designedRun()
     const z = zone.get(m.i)
     if (designedRun() && declared) { pursue(m, c); return }
     // the fit: downhill to his gap as the ball flows, the force man outside it, the deep man waiting his turn
@@ -922,7 +925,7 @@ export function livePlay(F, o) {
     const force = (m.role === 'cb' || m.role === 'nb' || m.role === 's') && (m.x - ballX) * out > 4 && !z?.deep
     if (force) { go(m, flow + out * 3, fy(Math.max(1.2, cf + 2)), m.top * 0.9, true); m.look = c; return }
     if (z?.deep || m.role === 's') { go(m, flow + clip(m.x - flow, -6, 6) * 0.6, fy(Math.max(6, fwd(m) - 0.5)), m.top * 0.7, true); m.look = c; return }
-    go(m, clip(flow + m.gap * 0.6, flow - 5, flow + 5), fy(designedRun() ? 3.5 : 2.8), m.top * (designedRun() ? 0.72 : 0.7), true); m.look = c
+    go(m, clip(flow + m.gap * 0.6, flow - 5, flow + 5), fy(designedRun() ? 5.6 : 2.8), m.top * (designedRun() ? 0.7 : 0.7), true); m.look = c
     void t
   }
   // the ball's up: the men who can get there go to the ball; the next ones go to the man catching it
@@ -957,7 +960,7 @@ export function livePlay(F, o) {
     const tau = m.react * 0.6 + 0.3
     let px = hp.x + hp.vx * tau, py = hp.y + hp.vy * tau
     // the break: he's a beat behind it by the route against his feet (that's the separation), then he drives
-    if (w.broke && m.brkAt == null) m.brkAt = w.brokeT + clip(0.13 + 0.2 * (w.R.skill - m.R.cover) + gs() * 0.09, 0.03, 0.6)
+    if (w.broke && m.brkAt == null) m.brkAt = w.brokeT + clip(0.08 + 0.2 * (w.R.skill - m.R.cover) + gs() * 0.09, 0.02, 0.6)
     if (w.broke && t < m.brkAt) { px = m.x + (m.hx ?? 0) * 3; py = m.y + (m.hy ?? dir) * 3; go(m, px, py, m.top * 0.8, false, m.mode); m.look = w; return }
     const inside = (ballX - w.x) > 0 ? 1 : -1
     const gapY = fwd(m) - fwd(w)
@@ -1104,6 +1107,9 @@ export function livePlay(F, o) {
     const el = t - SNAP
     // (pressure takes a beat to register: the rusher he sees late is on him before he can do anything about it)
     if (pressT < 0.55) { if (pressSince < 0) pressSince = t } else pressSince = -1
+    // the pocket has broken (a rusher is loose, still a few steps off) and there's a way out: a quarterback with
+    // legs leaves now, with room to get going, not when the man is on him
+    if (pressFrom && !pressFrom.eng && pressT > 0.42 && pressT < 1.05 && !pressFrom.flee && t > SNAP + 1.3 && plan === 'pass' && !boot) { pressFrom.flee = true; if (openGrass(p) && r() < 0.34 + 0.4 * Q.legs + 0.1 * Q.pm) { startScramble(p); return } }
     const pressured = pressT < 0.55 && t - pressSince > 0.2 - 0.1 * Q.pp
     if (t < startT + 0.45 && pressT > 0.4) return
     if (plan === 'hail') { if (el > 3.0 || pressured) { const j = ELIG.filter(i => M[i].rname === 'hail').sort((a, b) => fwd(M[b]) - fwd(M[a]))[0]; if (j != null) wind(j, t); else throwAway() } return }
@@ -1122,7 +1128,7 @@ export function livePlay(F, o) {
     // the progression: first read to the checkdown, a beat a read
     if (!readOrder.length) readOrder = progression()
     if (readT0 === 0) { readT0 = t; readNoise = gs() * 0.16 * (1 - 0.45 * Q.pr); readBlind = r() < 0.2 - 0.14 * Q.vi }
-    const readDur = clip(0.8 - 0.2 * Q.pr, 0.45, 1.05)
+    const readDur = clip(0.86 - 0.2 * Q.pr, 0.48, 1.1)
     const nR = readOrder.length
     if (!nR) { if (pressured) feelIt(p); return }
     const j = readOrder[readK % nR]
@@ -1141,7 +1147,7 @@ export function livePlay(F, o) {
     if (pressured) {
       // the play is long dead and they're on him: it goes into the seats, or he goes down with it
       if (el > 3.3 && t - feelT > 0.2) { feelT = t; if (r() < 0.55 + 0.2 * Q.pr) { windup = { away: true, at: t + 0.14 }; return } }
-      // a lane and the legs to use it: some quarterbacks are gone before they look for the hot man
+      // (kept for the progression) a lane and the legs to use it: some quarterbacks are gone before they look for the hot man
       if (t - feelT > 0.22 && pressT < 0.5 && openGrass(p) && r() < 0.5 + 0.35 * Q.legs) { feelT = t; startScramble(p); return }
       // hot: the best man open right now, or he has to do something about the rusher
       // (with the man a step away there's no throw to make: he ducks it, runs, or goes down)
@@ -1297,8 +1303,8 @@ export function livePlay(F, o) {
     const out = L.x < 0.15 || L.x > W - 0.15 || (L.y - goalY) * dir > 10
     // (the longer it hangs, the more of a play a defender near it can make, and the harder it is to bring in)
     const hang = clip((Tf - 0.9) / 1.2, 0, 1)
-    const D2 = [...DEF].map(k => ({ k, d: hyp((M[k].x - L.x) * 0.72, M[k].y - L.y) })).filter(c => M[c.k].dn <= t && !M[c.k].eng && c.d < 1.8 + 1.5 * hang).sort((a, b) => a.d - b.d)[0]
-    const rq = R ? clip(1 - R.d / 1.8, 0, 1) : 0, dq = D ? clip(1 - D.d / 1.8, 0, 1) : D2 ? clip(1 - D2.d / (1.8 + 1.5 * hang), 0, 1) * 0.75 : 0
+    const D2 = [...DEF].map(k => ({ k, d: hyp((M[k].x - L.x) * 0.72, M[k].y - L.y) })).filter(c => M[c.k].dn <= t && !M[c.k].eng && c.d < (Tf > 0.55 ? 2.7 : 1.8) + 1.5 * hang).sort((a, b) => a.d - b.d)[0]
+    const rq = R ? clip(1 - R.d / 1.8, 0, 1) : 0, dq = D ? clip(1 - D.d / 1.8, 0, 1) : D2 ? clip(1 - D2.d / ((Tf > 0.55 ? 2.7 : 1.8) + 1.5 * hang), 0, 1) * (Tf > 0.55 && hang < 0.3 ? 1.1 : 0.8) : 0
     if (!D && D2) D = D2
     if (out && !R) { ball.st = 'loose'; res.why = 'over'; blowDead('inc'); return }
     if (plan === 'hail') {
@@ -1328,7 +1334,7 @@ export function livePlay(F, o) {
     const pBreak = sd * (front ? 0.5 : 0.68)
     if (u < pInt) return intercept(D.k)
     if (u < pInt + pBreak || !R) { ball.st = 'loose'; ball.x1 += (r() - 0.5) * 3; res.why = 'pbu'; res.by = dm.name; pbuBy = D.k; blowDead('inc'); return }
-    if (r() < hands * (rq > 0.4 ? 0.9 + 0.06 * rq : 0.2 + 1.7 * rq) * (1 - 0.5 * sd)) return catchBy(R.k)
+    if (r() < hands * (rq > 0.4 ? 0.9 + 0.06 * rq : 0.2 + 1.7 * rq) * (1 - (Tf < 0.55 ? 0.42 : hang > 0.3 ? 0.72 : 0.95) * sd)) return catchBy(R.k)
     ball.st = 'loose'; res.why = rq > 0.55 && sd < 0.12 && hang < 0.3 ? 'drop' : sd >= 0.25 ? 'pbu' : 'over'; res.by = res.why === 'pbu' ? dm.name : res.why === 'drop' ? rm.name : null; if (res.why === 'pbu') pbuBy = D.k; blowDead('inc')
   }
   const catchBy = k => {
@@ -1394,7 +1400,7 @@ export function livePlay(F, o) {
       // once there's a carrier past the mesh, the other side chases him and his own side blocks for him
       if (c && !(designedRun() && c.side === 'o' && fwd(c) < -1.2 && t < SNAP + 2.4)) {
         // (a quarterback breaking the pocket: the coverage has its back to him for a beat)
-        if (m.side !== c.side && c.i === QB && qbState === 'scramble' && !rush.has(m.i) && t < scrT + 0.45 + m.react) { defense(m); continue }
+        if (m.side !== c.side && c.i === QB && qbState === 'scramble' && !rush.has(m.i) && t < scrT + 0.95 + m.react) { defense(m); continue }
         if (m.side !== c.side) { if (m.side === 'o' || rush.has(m.i) || t > m.keyT) { const far = hyp(m.x - c.x, m.y - c.y); pursue(m, c, far > 22 && !m.last ? 0.8 : 1); continue } }
         else if (c.i !== passer || qbState === 'scramble' && fwd(c) > 0) { escort(m, c); continue }
       }
