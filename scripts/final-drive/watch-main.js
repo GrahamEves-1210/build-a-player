@@ -6,17 +6,38 @@ import * as D from '/src/lib/finalDrive/drives.js'
 import * as PL from '/src/lib/finalDrive/plays.js'
 import * as SIM from '/src/lib/finalDrive/sim22.js'
 import * as LV from '/src/lib/finalDrive/live22.js'
+import * as KICK from '/src/lib/finalDrive/kick22.js'
 import { drawField } from '/src/components/finalDrive/FieldView.jsx'
 
 const cur = { play: null, F: null, drive: null, s: null, res: null }
-function play({ call = 'quick_strong', seed = 1, def = 'soft', look = null, tid = null, yl = 60, ytg = 10, down = 1, drive = 0, ballX = 26.67, oob = false, offTeam = 0, t = 100 } = {}) {
+// a kick on the live bodies: call 'punt' (net = yl's spot: e.g. punt with ytg as the net) or 'ko' / 'ko-tb' / 'ko-td' /
+// 'onside' (yl: the receiving team's spot after the return)
+function kick({ call, seed = 1, yl = 60, ytg = 40, drive = 0 }) {
+  const d = D.ALL[drive % D.ALL.length], s = E.startState(d)
+  let F, anim
+  if (call === 'punt') {
+    s.yl = yl; s.pos = 0
+    const men = PL.lineup(d)
+    F = SIM.formation({ offTeam: 0, losY: 100 - yl, ballX: 26.67, drive: d, men, qbName: 'Guest', look: 'light', kind: 'punt', seed })
+    anim = KICK.puntPlay(F, { ev: 'punt', team: 0, net: ytg, tb: ytg >= yl }, { seed })
+  } else {
+    const e = call === 'onside' ? { ev: 'onside', team: 0, got: seed % 2 === 0, yl: seed % 2 === 0 ? 52 : 48 } : call === 'ko-tb' ? { ev: 'kickoff', team: 0, yl: 65, tb: true } : call === 'ko-td' ? { ev: 'kickoff', team: 0, ret: 'td' } : { ev: 'kickoff', team: 0, yl, tb: false }
+    F = KICK.kickFormation({ k: 0, drive: d, onside: call === 'onside' })
+    anim = KICK.kickChoreograph(F, e, { seed })
+    s.phase = 'kick'
+  }
+  Object.assign(cur, { play: { ...anim, F, key: seed }, F, drive: d, s, res: { kind: call, why: anim.why, misses: anim.misses } })
+  return { res: cur.res, tag: anim.tag, T: anim.T, n: anim.frames.length, routes: '', cov: 'kick', me: d.me, opp: d.opp }
+}
+function play(args = {}) { if (/^(punt|ko|onside)/.test(args.call ?? '')) return kick(args); return play0(args) }
+function play0({ call = 'quick_strong', seed = 1, def = 'soft', look = null, tid = null, yl = 60, ytg = 10, down = 1, drive = 0, ballX = 26.67, oob = false, offTeam = 0, t = 100, mine: mine0 = null } = {}) {
   const d = D.ALL[drive % D.ALL.length], s = E.startState(d)
   s.yl = yl; s.ytg = Math.min(ytg, yl); s.down = down; s.t = t; s.pos = offTeam
   s.look = look ?? (def === 'blitz' ? 'blitz' : def === 'load' ? 'load' : seed % 2 ? 'shell' : 'light')
   const men = PL.withConcept(PL.lineup(d), s, { ballX, seed })
   const F = SIM.formation({ offTeam, losY: offTeam === 0 ? 100 - yl : yl, ballX, drive: d, men, qbName: 'Guest', look: offTeam === 0 ? s.look : 'light', kind: call === 'fg' ? 'fg' : 'normal', under: call === 'qb_sneak' || call === 'spike' || call === 'kneel', seed })
   F.toGo = s.ytg < s.yl ? s.ytg : null
-  const mine = offTeam === 0
+  const mine = mine0 ?? offTeam === 0
   const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl, ytg: s.ytg, down, oob, mine, routeOf: mine ? Object.fromEntries(men.map(m => [m.id, m.route])) : null, tid, seed, t, clock: oob ? 'stop' : null, fg: call === 'fg' ? { good: seed % 3 !== 0, miss: seed % 2 ? 'wide right' : 'short' } : null })
   Object.assign(cur, { play: { ...anim, F, key: seed }, F, drive: d, s, res })
   return { res, tag: anim.tag, T: anim.T, n: anim.frames.length, routes: men.map(m => `${m.id}:${m.route}`).join(' '), cov: res.cov, me: d.me, opp: d.opp }

@@ -72,7 +72,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
         const a = fr[f - 3][i], b = fr[f][i], va = hyp(a.vx, a.vy), vb = hyp(b.vx, b.vy)
         if (va > 4.5 && vb > 4.5 && !a.e && !b.e && Math.abs(wrapA(Math.atan2(b.vy, b.vx) - Math.atan2(a.vy, a.vx))) > 1.2) cutHere = true
         const p = fr[f - 1][i]
-        if (Math.abs(hyp(b.vx, b.vy) - hyp(p.vx, p.vy)) / DT > 16 && !b.dn && !p.dn && f < iT - 1 && !(b.p === 6 || b.p === 7)) burst++   // (a tackle is a collision: the two men in it excepted)
+        if (Math.abs(hyp(b.vx, b.vy) - hyp(p.vx, p.vy)) / DT > 16 && !b.dn && !p.dn && f < iT - 1 && !(b.p === 6 || b.p === 7)) { burst++; if (process.env.BURST) console.log('burst', tag, L[i].role, i, f, (Math.abs(hyp(b.vx, b.vy) - hyp(p.vx, p.vy)) / DT).toFixed(0), p.e, b.e, p.p, b.p) }   // (a tackle is a collision: the two men in it excepted)
         if (vb > 5.2 && b.a != null && Math.abs(wrapA(b.a - Math.atan2(b.vy, b.vx))) > 1.9) slideT += DT; else slideT = Math.max(0, slideT - DT)
         if (slideT > 0.5) { slide++; slideT = -9 }
         // standing still while the play is on (a quarterback in the pocket and after his throw, a man in a block, a receiver sat down in a zone excepted)
@@ -143,6 +143,14 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
     // the swarm at the whistle
     if (anim.tackler >= 0) { let c8 = 0; for (let i = 0; i < n; i++) if (L[i].side === 'd' && hyp(fr[iT][i].x - fr[iT][c].x, fr[iT][i].y - fr[iT][c].y) < 4) c8++; sums.swarm += c8; sums.swarmN++; if (c8 >= 7) hit('22 seven or more defenders within four yards at the whistle', tag) }
     if (run && call !== 'qb_sneak' && anim.T - SNAP < 1.5 && res.y <= 1) hit('23 a run buried inside a second and a half', tag)
+    // a trailing chain: men behind him (relative to the way he's going) running his line after him, a second at a time
+    { let worst = 0
+      for (let f = f0 >= 0 ? f0 + 15 : iT; f <= iT; f += 6) { const p = fr[f][c], v = hyp(p.vx, p.vy); if (v < 5) continue
+        const ux = p.vx / v, uy = p.vy / v; let k = 0
+        for (let i = 0; i < n; i++) { if (i === c) continue; const q = fr[f][i], dx = q.x - p.x, dy = q.y - p.y, along = dx * ux + dy * uy, across = Math.abs(-dx * uy + dy * ux), vq = hyp(q.vx, q.vy)
+          if (along < -1 && along > -12 && across < 2.5 + -along * 0.25 && vq > 4 && (q.vx * ux + q.vy * uy) / vq > 0.85) k++ }
+        worst = Math.max(worst, k) }
+      sums.chain = (sums.chain ?? 0) + worst; if (worst >= 5) hit('25 a chain of five or more men trailing the ball carrier', tag) }
   }
   // ── a throw that is caught or picked with nobody near where it comes down ──
   if (res.kind === 'int') { const f = nb.findIndex((b, k2) => k2 > iS + 5 && b.held != null && L[b.held].side === 'd'); if (f > 3) { const b0 = nb[f - 3], who = nb[f].held; if (hyp(fr[f - 3][who].x - b0.x, fr[f - 3][who].y - b0.y) > 4) hit('24 a pick by a man who was not there', tag) } }
@@ -150,6 +158,6 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
 const rows = Object.entries(F).sort((a, b) => a[0].localeCompare(b[0]))
 console.log(`\n── faults over ${snaps} live snaps (every call x soft/load/blitz x ${NS}) ──`)
 for (const [k, v] of rows) console.log(`${String(v).padStart(4)}  ${(100 * v / snaps).toFixed(0).padStart(3)}%  ${k}   e.g. ${EX[k].slice(0, 3).join(' ')}`)
-console.log(`overlap pair-seconds a snap ${(sums.overlapPairSec / snaps).toFixed(2)} · defenders within 4 yds at the tackle ${(sums.swarm / Math.max(1, sums.swarmN)).toFixed(2)} · time to throw ${(sums.ttt / Math.max(1, sums.tttN)).toFixed(2)} s`)
+console.log(`overlap pair-seconds a snap ${(sums.overlapPairSec / snaps).toFixed(2)} · defenders within 4 yds at the tackle ${(sums.swarm / Math.max(1, sums.swarmN)).toFixed(2)} · time to throw ${(sums.ttt / Math.max(1, sums.tttN)).toFixed(2)} s · trailing men (worst moment, per carry) ${((sums.chain ?? 0) / Math.max(1, sums.swarmN)).toFixed(2)}`)
 if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify({ snaps, F, EX, sums }, null, 1))
 await server.close()

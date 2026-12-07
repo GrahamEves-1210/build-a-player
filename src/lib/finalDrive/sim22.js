@@ -171,6 +171,8 @@ export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'li
     A.x = clip(A.x - sg * need * wa / (wa + wb), 1, FIELD_W - 1); B.x = clip(B.x + sg * need * wb / (wa + wb), 1, FIELD_W - 1)
     A.x0 = A.x; B.x0 = B.x
   }
+  // (no two men on one side in the same number: a kicking unit pulls men from all over the roster)
+  for (const side of ['o', 'd']) { const all = new Set(list.filter(m => m.side === side).map(m => m.num)), seen = new Set(); list.forEach((m, i) => { if (m.side !== side || !m.num) return; if (seen.has(m.num)) { for (let k = 1; k < 60 && all.has(m.num); k++) m.num = String(numberFor(`${offTeam}${side}${i}${k}`, m.role === 'k' ? 'K' : m.role === 'ol' ? 'OL' : m.role === 'rb' ? 'RB' : m.role === 'te' ? 'TE' : 'WR')); all.add(m.num) } seen.add(m.num) }) }
   return { list, dir, losY, ballX, offTeam }
 }
 

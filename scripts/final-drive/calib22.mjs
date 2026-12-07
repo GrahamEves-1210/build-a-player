@@ -101,7 +101,8 @@ row('out of bounds, told to, near the sideline', '50%+', '-', pct(B.oobG, B.oobW
 row('bodies within 2.5 yd of the tackle, 0.9 s on', '3-4', '-', f2(B.pile, B.pileN, 1) + ' · 5+: ' + pct(B.pile5, B.pileN))
 for (const c of ['screen', 'quick', 'mid', 'deep']) { const a = A.cls[c] ?? {}, b = B.cls[c] ?? {}; row(`  ${c}: comp % · yds/catch · int %`, '', `${pct(a.comp, a.att)} ${f2(a.y, a.comp, 1)} ${pct(a.int, a.att)} (${a.att ?? 0})`, `${pct(b.comp, b.att)} ${f2(b.y, b.comp, 1)} ${pct(b.int, b.att)}  (${b.att ?? 0})`) }
 
-// ── drives: team 0's first possession by where it starts, rolled and live ──
+// ── drives: team 0's first possession by where it starts, rolled and live (the player's side calls its pass game
+// the way the game does: the concept for the down, distance and look, as FinalDrive sets it each snap) ──
 function games(live) {
   const bk = {}
   let W = 0
@@ -109,7 +110,7 @@ function games(live) {
     const d = D.ALL[(g * 7) % D.ALL.length], r = E.rngOf(50000 + g), s = E.startState(d)
     const men = PL.lineup(d)
     const roll = live ? LV.liveRoller({
-      formOf: (act, st) => SIM.formation({ offTeam: st.pos, losY: st.pos === 0 ? 100 - st.yl : st.yl, ballX: 26.67, drive: d, men, qbName: 'Guest', look: st.look || 'light', kind: 'normal', under: act.call === 'qb_sneak', seed: st.snaps }),
+      formOf: (act, st) => SIM.formation({ offTeam: st.pos, losY: st.pos === 0 ? 100 - st.yl : st.yl, ballX: 26.67, drive: d, men: st.pos === 0 ? PL.withConcept(men, st, { ballX: 26.67, seed: E.hashStr(`${d.id}|${st.snaps}|${st.look}`) }) : men, qbName: 'Guest', look: st.look || 'light', kind: 'normal', under: act.call === 'qb_sneak', seed: st.snaps }),
       seedOf: (act, st, df) => E.hashStr(`${d.id}|${st.snaps}|${st.t}|${act.call}|${df}`),
     }) : null
     const key = d.yl >= 75 ? 'own 25 or deeper' : d.yl >= 60 ? 'own 26-40' : d.yl >= 40 ? 'own 41 - their 40' : 'inside their 40'

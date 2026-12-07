@@ -36,11 +36,11 @@ for (let g = 0; g < N; g++) {
   if (kind === 'touchback') { if (k === 0 ? carrierEnd.y < 100 : carrierEnd.y > 0) fail('touchback outside the end zone', k, carrierEnd.y.toFixed(1)); if (losY(s) !== (k === 0 ? 65 : 35)) fail('touchback spot', losY(s)); continue }
   const want = losY(s)
   const err = Math.max(Math.abs(carrierEnd.y - want), Math.abs(ballEnd.y - want)); maxErr = Math.max(maxErr, err)
-  if (err > 0.05) fail(kind, 'k' + k, 'animation ends at', carrierEnd.y.toFixed(1), 'next snap at', want)
+  if (err > 0.05) fail(kind, 'k' + k, 'animation ends at', carrierEnd.y.toFixed(1), 'next snap at', want, process.env.WHY ? JSON.stringify({ g, why: c.why, misses: c.misses, late: c.late, T: +c.T.toFixed(2), carrier: c.carrier, tackler: c.tackler }) : '')
   if (kind === 'onside-got' ? F.list[c.carrier].side !== 'o' : F.list[c.carrier].side !== 'd') fail('wrong side has it', kind)
   if (kind === 'return' || kind === 'safety-return') {
     if ((ballLand.y - want) * F.dir < 0) fail('return ran the wrong way', kind, k, ballLand.y.toFixed(1), want)
-    const t = c.frames[fT][c.tackler]; if (Math.hypot(t.x - carrierEnd.x, t.y - carrierEnd.y) > 3.7) fail('tackler not on him', kind)
+    const t = c.frames[fT][c.tackler]; if (!t || Math.hypot(t.x - carrierEnd.x, t.y - carrierEnd.y) > 3.7) fail('tackler not on him', kind, process.env.WHY ? JSON.stringify({ g, why: c.why, late: c.late, misses: c.misses, d: t ? +Math.hypot(t.x - carrierEnd.x, t.y - carrierEnd.y).toFixed(1) : null, T: +c.T.toFixed(2), end: +carrierEnd.y.toFixed(1), want }) : '')
   }
 }
 console.log(kinds)

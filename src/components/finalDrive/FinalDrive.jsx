@@ -22,7 +22,7 @@ import FieldView, { badgeSrc } from './FieldView'
 import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
 import { liveRoller, livePlay } from '../../lib/finalDrive/live22'
-import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
+import { kickFormation, kickChoreograph, puntPlay } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
 const ROUND = { R: null, W: 'Wild Card', D: 'Divisional round', C: 'Conference Championship', S: 'Super Bowl' }
@@ -353,6 +353,8 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       const { anim } = livePlay(F, { call, def: 'soft', yl: F.offTeam === 0 ? 100 - F.losY : F.losY, ytg: 10, down: 1, mine: F.offTeam === 0, fg: P.ev === 'fg' ? { good: !!P.good, miss: P.miss ?? null } : null, seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}|${call}`) })
       return { ...anim, F, s0, key: ++playKey.current, celebrate: false }
     }
+    // a punt: on the same live bodies, the net the engine's
+    if (P.ev === 'punt') { const a = puntPlay(F, P, { seed: hashStr(`${runRef.current.drive.id}|p|${s0.snaps}|${s0.t}`) }); return { ...a, F, s0, key: ++playKey.current, celebrate: false } }
     const routeOf = Object.fromEntries(men.map(m => [m.id, m.route]))
     const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf, oob: !!dec?.oob, action: dec?.route ? (dec.route.roll ? 'boot' : dec.route.pa ? 'pa' : 'none') : null, actionLoc: dec?.route?.loc ?? null })
     const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)

@@ -40,9 +40,11 @@ const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) 
 const EX = 0.55, BODY = 1.12
 const bodyD = (dx, dy) => hyp(dx * EX, dy)
 // top speed, burst, brake and cut by position (yards a second; Next Gen's game speeds top out around 9-10)
-const TOP = { wr: 9.3, cb: 9.3, nb: 9.15, s: 9.05, rb: 9.1, te: 8.4, lb: 8.5, qb: 7.5, dl: 7.1, ol: 6.0, k: 6.5 }
-const ACC = { wr: 7.6, cb: 7.6, nb: 7.6, s: 7.3, rb: 8.0, te: 6.6, lb: 7.0, qb: 6.6, dl: 6.6, ol: 5.2, k: 6 }
-const LAT = { wr: 12.5, cb: 12.5, nb: 12.5, s: 12, rb: 13, te: 10.5, lb: 10.5, qb: 10.5, dl: 9.5, ol: 8, k: 9 }
+// (the kick units: the coverage and the return men are special teamers, the front of the return team its tight ends
+// and backers)
+const TOP = { cov: 9.0, blk: 8.5, ret: 9.2, wr: 9.3, cb: 9.3, nb: 9.15, s: 9.05, rb: 9.1, te: 8.4, lb: 8.5, qb: 7.5, dl: 7.1, ol: 6.0, k: 6.5 }
+const ACC = { cov: 7.4, blk: 7.0, ret: 8.0, wr: 7.6, cb: 7.6, nb: 7.6, s: 7.3, rb: 8.0, te: 6.6, lb: 7.0, qb: 6.6, dl: 6.6, ol: 5.2, k: 6 }
+const LAT = { cov: 11.5, blk: 10.5, ret: 13, wr: 12.5, cb: 12.5, nb: 12.5, s: 12, rb: 13, te: 10.5, lb: 10.5, qb: 10.5, dl: 9.5, ol: 8, k: 9 }
 // how far along a route (yards) before it's ready to be thrown: the top of the stem, the break made
 const READY = { go: 14, post: 15, corner: 13.5, seam: 12.5, wheel: 13, dig: 13.5, cross: 10, comeback: 16, out: 6.2, slant: 3.0, hitch: 6.0, stick: 5.2, drag: 5, flat: 2.6, angle: 4.5, screen: 5.6, hail: 30 }
 const SETTLE = new Set(['hitch', 'stick', 'comeback', 'screen'])
@@ -86,13 +88,14 @@ export function livePlay(F, o) {
   })
   const idx = f => M.filter(f).map(m => m.i)
   const OL = idx(m => m.side === 'o' && m.role === 'ol')
-  const QB = M.findIndex(m => m.side === 'o' && m.role === 'qb')
+  const QB = M.findIndex(m => m.side === 'o' && (m.role === 'qb' || (o.kick && m.role === 'k')))
   const RB = M.findIndex(m => m.side === 'o' && m.role === 'rb')
   const ELIG = idx(m => m.side === 'o' && (m.role === 'wr' || m.role === 'te' || m.role === 'rb'))
   const OFF = idx(m => m.side === 'o'), DEF = idx(m => m.side === 'd')
   const DL = idx(m => m.side === 'd' && m.role === 'dl'), LB = idx(m => m.side === 'd' && m.role === 'lb')
   const CB = idx(m => m.side === 'd' && m.role === 'cb'), NB = idx(m => m.side === 'd' && m.role === 'nb'), SS = idx(m => m.side === 'd' && m.role === 's')
   const qbm = M[QB]
+  let pinY = null, pinX = 0, retI = -1, whoGets = -1, tLand = 99, goT = 99, forcedMiss = 0, forcedLate = 0
 
   // ── the call ──
   let plan = 'pass'
@@ -107,6 +110,9 @@ export function livePlay(F, o) {
   else if (callId === 'trick_direct') plan = 'direct'
   // the snaps nobody runs a play on: the spike, the kneel, the field goal (the kick itself is the engine's: o.fg)
   if (callId === 'spike' || callId === 'kneel' || callId === 'fg') plan = callId
+  // a kickoff or a punt (o.kick): the same men and the same physics, the kick's result the engine's (see liveKick)
+  const KP = o.kick ?? null, kickPlan = !!KP
+  if (KP) plan = KP.kind === 'punt' ? 'punt' : 'ko'
   const still = plan === 'spike' || plan === 'kneel' || plan === 'fg'
   const KICK = idx0(list, m => m.side === 'o' && m.role === 'k')
   // the play side, across the screen (+1: toward x = 53): strong is the offense's right
@@ -147,7 +153,7 @@ export function livePlay(F, o) {
     rpoMan = cand[0] ?? ELIG.find(i => M[i].role !== 'rb')
     for (const i of ELIG) M[i].rname = i === rpoMan ? 'slant' : null
   }
-  if (isRun || plan === 'sneak' || still) for (const i of ELIG) M[i].rname = null
+  if (isRun || plan === 'sneak' || still || kickPlan) for (const i of ELIG) M[i].rname = null
   // the target the player picked (a man to throw to), or none: the quarterback reads it out
   let forced = -1
   if (o.tid != null) forced = M.findIndex(m => m.side === 'o' && m.f.id === o.tid)
@@ -181,7 +187,8 @@ export function livePlay(F, o) {
 
   // ── the defense's call: the front, the coverage behind it and who comes ──
   let cov
-  if (plan === 'hail') cov = 'prevent'
+  if (kickPlan) cov = 'kick'
+  else if (plan === 'hail') cov = 'prevent'
   else if (yl <= 6) cov = def === 'blitz' ? 'c0' : 'c1'
   else if (def === 'blitz') { const u = r(); cov = u < 0.22 ? 'c0' : u < 0.78 ? 'c1' : 'fz' }
   else if (def === 'load') cov = r() < 0.55 ? 'c3' : 'c1'
@@ -244,7 +251,7 @@ export function livePlay(F, o) {
     rs.forEach((d, k) => { const m = M[d]; m.edge = k === 0 ? -1 : k === rs.length - 1 ? 1 : 0; m.laneX = m.x - ballX }) }
   // how each defender sees it: his reaction, when he keys run or pass, how long a fake holds him
   let runAction = isRun || plan === 'rpo' || plan === 'flea' || pa || boot   // what the backfield shows first
-  const fakeEnd = pa || boot ? SNAP + 0.8 : plan === 'flea' ? SNAP + 1.05 : 0
+  const fakeEnd = pa || boot ? SNAP + 0.8 : plan === 'flea' ? SNAP + 1.05 : plan === 'reverse' ? SNAP + 1.1 : 0
   for (const d of DEF) {
     const m = M[d]
     const box = m.role === 'lb' || m.role === 'nb' || (m.role === 's' && fwd(m) < 9)
@@ -265,11 +272,13 @@ export function livePlay(F, o) {
 
   // ── the run's design ──
   const laneW = { outside: 10.5, tackle: 6.4, inside: 2.9, middle: 0.9, qb: 4.4, sneak: 0 }
-  const laneX = plan === 'reverse' ? clip(ballX - S * 13, 3, W - 3) : clip(ballX + S * (laneW[runCls] ?? 2.9), 2.5, W - 2.5)
+  const laneX = plan === 'reverse' ? clip(ballX + S * 13, 3, W - 3) : clip(ballX + S * (laneW[runCls] ?? 2.9), 2.5, W - 2.5)
   let carrierPlan = -1
   if (plan === 'run') carrierPlan = runCls === 'qb' ? QB : RB >= 0 ? RB : QB
   if (plan === 'direct') carrierPlan = RB >= 0 ? RB : QB
-  if (plan === 'reverse') carrierPlan = ELIG.filter(i => M[i].role === 'wr').sort((a, b) => (M[b].x - M[a].x) * S)[0] ?? RB
+  // (the end-around: the line blocks it as a run to the play side, the back fakes the other way, and the receiver from
+  // the back side comes behind the quarterback at full speed for the ball)
+  if (plan === 'reverse') carrierPlan = ELIG.filter(i => M[i].role === 'wr' && (M[i].x - ballX) * S < -1).sort((a, b) => Math.abs(M[a].x - ballX) - Math.abs(M[b].x - ballX))[0] ?? ELIG.filter(i => M[i].role === 'wr').sort((a, b) => (M[a].x - M[b].x) * S)[0] ?? RB
   if (plan === 'rpo') carrierPlan = RB
 
   // ── state through the snap ──
@@ -281,7 +290,7 @@ export function livePlay(F, o) {
   let everEscaped = false, rpoPull = null, handedOff = false, pressT = 9, pressFrom = null, moves = 0, moveUntil = 0, flushed = false
   let passer = QB, everCrossed = false, broke = 0, caughtAt = -1, drag = null, pbuBy = -1
   const designedRun = () => isRun || plan === 'sneak' || (plan === 'rpo' && rpoPull === false)
-  let catchSpot = null, kicked = false
+  let catchSpot = null, kicked = false, booted = false
   // the quarterback's drop: how deep, when he's set
   const fDepth = forced >= 0 ? DEPTH[M[forced].rname] ?? 6 : Math.max(...routeRunners.map(i => DEPTH[M[i].rname] ?? 6), 0)
   const quickCall = cls === 'quick' && forced < 0
@@ -302,7 +311,7 @@ export function livePlay(F, o) {
   const tooFar = q.reach ?? 52
   const vBall = d => (plan === 'hail' ? 15.5 + 2 * Q.arm : (23.5 + 3.2 * Q.arm) * (d < 12 ? 1 : d < 25 ? 0.92 : 0.8))
   const ballIs = i => ball.st === 'held' && ball.h === i
-  const ballMan = () => (carrier >= 0 ? M[carrier] : ball.st === 'held' && ball.h >= 0 ? M[ball.h] : ball.st === 'air' && ball.kind === 'toss' ? M[ball.to] : M[carrierPlan >= 0 && isRun ? carrierPlan : passer])
+  const ballMan = () => (kickPlan && carrier < 0 && retI >= 0 ? M[retI] : carrier >= 0 ? M[carrier] : ball.st === 'held' && ball.h >= 0 ? M[ball.h] : ball.st === 'air' && ball.kind === 'toss' ? M[ball.to] : M[carrierPlan >= 0 && isRun ? carrierPlan : passer])
   const free = m => !m.eng && m.dn <= tNow
   // where a route runner will be in tau seconds if he keeps on his route
   const predict = (j, tau) => {
@@ -368,7 +377,10 @@ export function livePlay(F, o) {
     const cv = nearest(w.aim, DEF)
     if (cv.i >= 0 && cv.d < 3.2 && w.d > 15) { const dm = M[cv.i]; ax += ((ax - dm.x) / (cv.d || 1)) * 0.8; ay += ((ay - dm.y) / (cv.d || 1)) * 0.4 }
     const ux = (ax - p.x) / (w.d || 1), uy = (ay - p.y) / (w.d || 1)
-    const ea = gs() * sig * (w.d > 22 ? 1.45 : w.d > 11 ? 1.25 : 1), ec = gs() * sig * (w.d > 11 && w.d <= 22 ? 0.95 : 0.75)
+    // (by how far down the field it's going, not how far it travels: a hitch is a rhythm throw he makes in his sleep,
+    // a ball into the second level has to fit over the backers and under the safety)
+    const airD = fwd({ y: ay })
+    const ea = gs() * sig * (airD > 19 ? 1.45 : airD > 9 ? 1.55 : 0.8), ec = gs() * sig * (airD > 19 ? 0.75 : airD > 9 ? 1.25 : 0.6)
     let lx = ax + ux * ea - uy * ec, ly = ay + uy * ea + ux * ec
     const dd = hyp(lx - p.x, ly - p.y)
     if (dd > tooFar) { lx = p.x + (lx - p.x) * tooFar / dd; ly = p.y + (ly - p.y) * tooFar / dd }
@@ -399,6 +411,12 @@ export function livePlay(F, o) {
     const nx0 = d.x - o2.x, ny0 = d.y - o2.y, L = hyp(nx0, ny0) || 1
     const e = { o: oi, d: di, kind, t0: tNow, bonus, n: gs() * 0.4, clock: -Math.log(1 - r() * 0.999), nx: nx0 / L, ny: ny0 / L, cx: (o2.x + d.x) / 2, cy: (o2.y + d.y) / 2, vx: (o2.vx + d.vx) / 2, vy: (o2.vy + d.vy) / 2, drv, dbl: -1 }
     o2.eng = e; d.eng = e; eng.push(e)
+    // (a run block lost on the first step: the man across from him shoots the gap or knifes inside him and is in the
+    // backfield as the ball gets there; the better his get-off and hands against the blocker's, the more often)
+    if (kind === 'run' && d.role === 'dl' && tNow - SNAP < 0.7 && designedRun()) {
+      const pen = clip(0.07 + 0.06 * (d.R.shed + d.R.rush) / 2 - 0.06 * (o2.R.runBlock ?? o2.R.block) + (def === 'load' ? 0.03 : def === 'blitz' ? 0.045 : 0) + (o2.role !== 'ol' ? 0.05 : 0), 0.03, 0.22)
+      if (r() < pen) { e.pen = true; e.clock = 0.14 + r() * 0.16 }
+    }
     return e
   }
   const release = (e, beat = 0) => { if (globalThis.__LVDBG) console.log("release", tNow.toFixed(2), e.o, e.d, e.kind, beat, e.clock.toFixed(3), new Error().stack.split("\n")[2].trim().slice(0, 60))
@@ -412,7 +430,7 @@ export function livePlay(F, o) {
     }
     const k = eng.indexOf(e); if (k >= 0) eng.splice(k, 1)
   }
-  const canEngage = (b, d) => !kicked && !b.eng && !d.eng && free(b) && free(d) && !(d.lastShed > tNow - 0.9) && bodyD(d.x - b.x, d.y - b.y) < BODY * 1.32
+  const canEngage = (b, d) => !kicked && !(drag && (drag.k === d.i || drag.c === d.i || drag.k === b.i || drag.c === b.i)) && !b.eng && !d.eng && free(b) && free(d) && !(d.lastShed > tNow - 0.9) && bodyD(d.x - b.x, d.y - b.y) < BODY * 1.32
   // pass protection: every lineman the rusher across from him, the spare man the next threat or a double team, the back the free blitzer
   const passPro = () => {
     const rushers = [...rush].sort((a, b) => M[a].x - M[b].x)
@@ -474,7 +492,7 @@ export function livePlay(F, o) {
     }
   }
   // the way a run block drives its man: away from the hole, and off the ball
-  const drvOf = d => { const sx = d.x >= laneX ? 1 : -1; const L = hyp(sx * 0.85, dir * 0.5); return { x: (sx * 0.85) / L, y: (dir * 0.5) / L } }
+  const drvOf = (d, b) => { const sx = d.x >= laneX ? 1 : -1, gy = b && b.side === 'd' ? -dir : dir; const L = hyp(sx * 0.85, 0.5); return { x: (sx * 0.85) / L, y: (gy * 0.5) / L } }
   const blocks = () => {
     const t = tNow
     for (const e of eng.slice()) {
@@ -495,17 +513,17 @@ export function livePlay(F, o) {
         lam = 1.3 * Math.exp(1.0 * diff) * (dbl ? 0.25 : 1) * (1 + 1.1 * held) * (def === 'blitz' ? 1.1 : def === 'soft' ? 0.92 : 1) * (pa || plan === 'flea' ? 1.12 : 1)
         if (plan === 'screen' && t > SNAP + 1.45) lam = 6
         if (plan === 'fg') v *= 0.4      // (a field-goal line is shoulder to shoulder and gives a yard, not a pocket)
-        if (kicked) { lam = 8; v = 0 }
+        if (kicked || booted) { lam = 8; v = 0 }
         if (ball.st === 'air' && ball.kind !== 'toss' || (carrier >= 0 && (carrier !== passer || fwd(M[carrier]) > 0))) lam = Math.max(lam, 1.6)
         wantNx = -ax; wantNy = -ay
       } else {
         const c = ballMan()
-        if (!e.drv) e.drv = drvOf(d)
+        if (!e.drv) e.drv = drvOf(d, o2)
         ax = e.drv.x; ay = e.drv.y
-        const diff = (o2.R.runBlock ?? o2.R.block) - 0.5 * (d.R.shed + d.R.str) + e.bonus + (o2.role === 'wr' ? -0.5 : o2.role === 'ol' ? 0.15 : 0) + (def === 'load' ? -0.18 : def === 'soft' ? 0.15 : 0)
-        v = clip(0.7 + (Math.abs(d.x - laneX) < 5 && designedRun() ? 0.55 : 0) + 0.75 * diff + e.n * 1.45, -1.7, 2.5)
+        const diff = (o2.R.runBlock ?? o2.R.block) - 0.5 * (d.R.shed + d.R.str) + e.bonus + (o2.role === 'wr' ? -0.5 : o2.role === 'ol' ? 0.15 : 0) + (def === 'load' ? -0.18 : def === 'soft' ? 0.02 : 0)
+        v = clip(0.35 + (Math.abs(d.x - laneX) < 5 && designedRun() ? 0.55 : 0) + 0.75 * diff + e.n * 1.45, -1.7, 2.5)
         const near = hyp(c.x - d.x, c.y - d.y)
-        lam = (e.kind === 'open' ? 1.1 : d.role === 'dl' ? 0.6 : 0.3) * Math.exp(-0.9 * diff) * (near < 3.2 ? (d.role === 'dl' ? 1.5 : 1.3) : 1)
+        lam = (e.kind === 'open' ? 1.1 : d.role === 'dl' ? 0.85 : 0.3) * Math.exp(-0.9 * diff) * (near < 3.2 ? (d.role === 'dl' ? 1.5 : 1.3) : 1)
         if (t - e.t0 > 3.8) lam = 5
         // (a block is won in the first couple of steps; nobody is driven ten yards, and once the ball is by them it's over)
         v *= clip(1.35 - (t - e.t0) / 1.8, 0.12, 1)
@@ -513,8 +531,9 @@ export function livePlay(F, o) {
         wantNx = ax; wantNy = ay
       }
       // (nobody is beaten on the first step: the fight has to be had first)
-      if (t - e.t0 > (e.kind === 'pass' ? 0.6 : e.kind === 'open' ? 0.25 : 0.55) || lam > 1.5) e.clock -= lam * DT
-      if (e.clock <= 0) { release(e, e.kind === 'pass' ? 0.55 : 0.3); continue }
+      if (e.pen) { lam = Math.max(lam, 1); v = -3.4 }
+      if (t - e.t0 > (e.kind === 'pass' ? 0.6 : e.kind === 'open' ? 0.22 : e.pen ? 0.14 : 0.55) || lam > 1.5) e.clock -= lam * DT
+      if (e.clock <= 0) { release(e, e.kind === 'pass' ? 0.55 : e.pen ? 0.5 : 0.3); continue }
       // the pair moves as one, a man's push at a time
       const dvx = ax * v - e.vx, dvy = ay * v - e.vy, dl = hyp(dvx, dvy), cap = 5 * DT
       e.vx += dl > cap ? dvx * cap / dl : dvx; e.vy += dl > cap ? dvy * cap / dl : dvy
@@ -590,7 +609,7 @@ export function livePlay(F, o) {
     const opp = m.side === 'o' ? DEF : OFF
     const f = m.side === 'o' ? fwd(m) : -99
     const behind = m.side === 'o' && f < -0.4
-    const designed = designedRun() && behind && c === carrierPlan && tNow < SNAP + 2.6
+    const designed = designedRun() && behind && c === carrierPlan && tNow < SNAP + (plan === 'reverse' ? 4 : 2.6)
     const tau = 0.6
     const sl = m.x < MID ? m.x : W - m.x, slDir = m.x < MID ? -1 : 1
     const toStick = m.side === 'o' ? Math.min(ytg, yl) - f : 99
@@ -598,6 +617,13 @@ export function livePlay(F, o) {
     // how soon the nearest man with a shot gets to him: he feels that
     let heat = 9
     for (const k of opp) { const dm = M[k]; if (!free(dm)) continue; heat = Math.min(heat, Math.max(0, hyp(dm.x - m.x, dm.y - m.y) - 1) / dm.top) }
+    // (a kick return the engine spotted short of where he is: close to it with nobody on him, he cuts back into the
+    // nearest man chasing him, the way a returner trying to make one more man miss does)
+    let seek = null
+    if (kickPlan && !KP.probe && KP.stop != null && c === retI) {
+      const rem = (m.y - KP.stop) * dir
+      if (rem < 9) { let bd = 9e9; for (const k of OFF) { const dm = M[k]; if (!free(dm)) continue; const d = hyp(dm.x - m.x, dm.y - m.y); if (d < bd) { bd = d; seek = dm } } if (bd < 2.2 + rem * 0.3) seek = null }
+    }
     let best = -Infinity, bh = null
     for (let hi = -8; hi <= 8; hi++) {
       const h = hi * 0.21
@@ -605,11 +631,17 @@ export function livePlay(F, o) {
       const ux = Math.sin(h) * (gdir > 0 ? 1 : -1), uy = Math.cos(h) * gdir
       const v = m.top * 0.95
       const px = m.x + ux * v * tau, py = m.y + uy * v * tau
-      let sc = (py - m.y) * gdir * (behind ? 1.6 : 1)
+      // (a quarterback breaking the pocket gets outside it before he turns up: straight ahead is the pile he just left)
+      const qbOut = m.role === 'qb' && everEscaped && behind && tNow < scrT + 1.0
+      let sc = (py - m.y) * gdir * (qbOut ? 0.55 : behind ? 1.6 : 1)
       let danger = 0
       for (const k of opp) {
-        const dm = M[k]
-        if (dm.dn > tNow) continue
+        const dm0 = M[k]
+        if (dm0.dn > tNow) continue
+        // (he reads a picture a beat old: a man closing fast is closer than he looks, and the better his vision the
+        // fresher it is)
+        const hs = HIST[k], lagF = Math.max(1, Math.round((0.2 - 0.07 * (m.R.vision ?? 0)) / DT)), hp = !dm0.eng && hs.length > lagF ? hs[hs.length - lagF] : null
+        const dm = hp ? { x: hp.x, y: hp.y, eng: dm0.eng, react: dm0.react, top: dm0.top, stun: dm0.stun } : dm0
         const dd = hyp(dm.x - px, dm.y - py)
         if (dm.eng) { const wall = m.role === 'qb' && behind ? 2.9 : 1.5; if (dd < wall) danger += (wall - dd) * (wall > 2 ? 1.5 : 1); continue }
         const mg = dm.react * 0.4 + Math.max(0, dd - 1.2) / dm.top + (dm.stun > tNow ? dm.stun - tNow : 0) - tau
@@ -626,16 +658,29 @@ export function livePlay(F, o) {
       if (px < 0.7 || px > W - 0.7) sc += wantOut && !behind ? 1.6 : -6
       if (wantOut && !behind && !designed) sc += slDir * ux * (heat < 0.9 || toStick <= 0 ? 6 : 3) * (sl < 20 ? 1 : 0.4) + (sl < 9 ? slDir * ux * 6 : 0)
       if (wantIn && sl < 5) sc -= slDir * ux * 1.5
+      // past the line a back gets north: the yards are in front of him, and when he's about to be hit he lowers his
+      // shoulder and falls forward rather than running across the field into it
+      if (!behind && !(wantOut && sl < 20)) sc -= Math.abs(ux) * (heat < 0.6 ? 1.6 : 0.8) * (m.role === 'qb' ? 0.6 : 1)
+      if (!behind && heat < 0.28) sc += uy * gdir * 2.2
       // the sticks and the goal line: a yard away he goes and gets it
       if (toStick > 0 && toStick < 2.5 && heat < 0.5) sc += uy * gdir * 1.2
-      if (designed) sc -= Math.abs(px - laneX) * (f < -2.2 ? 0.6 : 0.28)
+      if (designed) sc -= Math.abs(px - laneX) * (f < -2.2 ? 1.1 : 0.5)
       // a quarterback getting out: around the pile, not into it, away from the man who flushed him
       // a quarterback getting out: away from the man who flushed him for his first steps, then the first daylight
-      if (m.role === 'qb' && everEscaped && f < 0 && tNow < scrT + 0.6) { m.esc ??= pressFrom ? (Math.sign(m.x - pressFrom.x) || 1) : (m.x < MID ? 1 : -1); sc += ux * m.esc * 1.6 }
+      if (m.role === 'qb' && everEscaped && f < 0 && tNow < scrT + 1.0) { m.esc ??= pressFrom ? (Math.sign(m.x - pressFrom.x) || 1) : (m.x < MID ? 1 : -1); sc += ux * m.esc * 1.6 }
+      if (seek) { const dx = seek.x - m.x, dy = seek.y - m.y, dl = hyp(dx, dy) || 1; sc += (ux * dx + uy * dy) / dl * 4 }
       if (sc > best) { best = sc; bh = { x: ux, y: uy } }
     }
     m.hd = bh
-    go(m, m.x + bh.x * 7, m.y + bh.y * 7, m.top, false)
+    // (and he doesn't outrun his own spot: with the coverage still well off it he's patient, setting up his blocks)
+    let pace = m.top
+    if (kickPlan && !KP.probe && KP.stop != null && c === retI) {
+      const rem = (m.y - KP.stop) * dir
+      let tc = 9e9; for (const k of OFF) { const dm = M[k]; if (dm.dn > tNow) continue; tc = Math.min(tc, hyp(dm.x - m.x, dm.y - KP.stop) / dm.top) }
+      if (rem > 0 && rem / m.top < tc - 0.25) pace = clip(rem / Math.max(0.3, tc - 0.25), rem < 1.5 ? 0.8 : 2.4, m.top)
+      else if (rem <= 0 && tc > 0.4) pace = 0.8
+    }
+    go(m, m.x + bh.x * 7, m.y + bh.y * 7, pace, false)
   }
 
   // ── pursuit: the angle to where he will be, from the side he came from ──
@@ -656,8 +701,9 @@ export function livePlay(F, o) {
     // beaten and behind the play: he chases, but in his own lane, and a big man doesn't sprint forty yards
     const behindIt = (c.y - m.y) * gd > 5 && vy * gd > 4 && !m.last
     // (well behind a play that's gone: he pulls up, he doesn't join a line of men running after it)
-    if (behindIt && (c.y - m.y) * gd > 9) { go(m, m.x + rx * 0.08, m.y + ry * 0.08, 2.2, false); m.look = c; return }
-    if (behindIt) { const slow = m.top < hyp(vx, vy) - 0.6; if (slow) go(m, m.x + rx * 0.3, m.y + ry * 0.3, sp * (m.role === 'dl' ? 0.45 : 0.7), false); else go(m, c.x + clip(m.x - c.x, -7, 7) * 0.6, c.y - gd * 1.5, sp, false); m.look = c; return }
+    // (and the further behind, the less of it: a jog in his own lane, then a walk; nobody forms a line up the field)
+    if (behindIt && (c.y - m.y) * gd > 9) { const gap = (c.y - m.y) * gd; go(m, m.x + Math.sign(rx) * 0.4, m.y + gd * 3, gap > 15 ? 1.1 : gap > 12 ? 1.8 : 2.6, false); m.look = c; return }
+    if (behindIt) { const slow = m.top < hyp(vx, vy) + 0.3; if (slow) go(m, m.x + Math.sign(rx) * 0.6, m.y + gd * 3, sp * (m.role === 'dl' || m.role === 'lb' ? 0.35 : 0.55), false); else go(m, clip(px, m.x - 6, m.x + 6), py, sp, false); m.look = c; return }
     // two men already have him: the rest come to balance around it, they don't jump on the pile
     if (dist < 5 && c.side !== m.side) { let ahead = 0; for (const k of (m.side === 'd' ? DEF : OFF)) { if (k === m.i) continue; const om = M[k]; if (om.dn <= tNow && hyp(om.x - c.x, om.y - c.y) < Math.min(dist, 2.6)) ahead++ } if (ahead >= 2) { go(m, c.x - (rx / dist) * 3.4, c.y - (ry / dist) * 3.4, Math.min(sp, hyp(vx, vy) + 1.5), true); m.look = c; return } }
     const near = dist < 3.2
@@ -671,7 +717,7 @@ export function livePlay(F, o) {
     if (m.role === 'qb' && c.i !== QB) { go(m, m.x + (c.x - m.x) * 0.15, m.y + (c.y - m.y) * 0.08, 2.5); m.look = c; return }
     const gdir = c.side === 'o' ? dir : -dir
     const far = hyp(m.x - c.x, m.y - c.y)
-    if ((c.y - m.y) * gdir > (m.role === 'ol' ? 4.5 : 9) && c.vy * gdir > 3) { const far = (c.y - m.y) * gdir > 9; go(m, m.x + (c.x - m.x) * (far ? 0.08 : 0.3), m.y + (c.y - m.y) * (far ? 0.08 : 0.3), far ? 2 : m.top * (m.role === 'ol' ? 0.4 : 0.65), false); m.look = c; return }      // (a lineman trails the play; he isn't going to catch it)
+    if ((c.y - m.y) * gdir > (m.role === 'ol' ? 4.5 : 9) && c.vy * gdir > 3) { const gap = (c.y - m.y) * gdir, far = gap > 9; go(m, m.x + (far ? Math.sign(c.x - m.x) * 0.4 : (c.x - m.x) * 0.3), m.y + (far ? gdir * 3 : (c.y - m.y) * 0.3), far ? (gap > 15 ? 1.1 : 1.8) : m.top * (m.role === 'ol' ? 0.4 : 0.65), false); m.look = c; return }      // (a lineman trails the play; he isn't going to catch it)
     let best = -1, bd = 9
     for (const k of (c.side === 'o' ? DEF : OFF)) {
       const dm = M[k]
@@ -739,10 +785,21 @@ export function livePlay(F, o) {
       return
     }
     // the back: the mesh, the fake, his protection, his route
+    // the keeper: the back is his lead blocker, through the hole first, the first man to show up in it is his
+    if (m.i === RB && plan === 'run' && carrierPlan === QB) {
+      const c = qbm
+      if (fwd(m) < 0.5 && !m.leadT) { go(m, laneX + (c.x - laneX) * 0.15, fy(1.2), m.top * 0.92, false); m.look = { x: laneX, y: fy(4) } }
+      m.leadT = m.leadT || (fwd(m) >= 0.5 ? t : 0)
+      let best = -1, bd = 7.5
+      for (const k of DEF) { const dm = M[k]; if (!free(dm)) continue; const d = hyp(dm.x - laneX, (dm.y - fy(2.5)) * 0.8); if (d < bd && fwd(dm) > -0.5) { bd = d; best = k } }
+      if (best >= 0 && (m.leadT || hyp(M[best].x - m.x, M[best].y - m.y) < 3)) { const dm = M[best]; go(m, dm.x + (c.x - dm.x) * 0.2, dm.y + (c.y - dm.y) * 0.2, m.top, false); m.look = dm; if (canEngage(m, dm)) engage(m.i, best, 'run', 0.1 + gs() * 0.3, null); return }
+      if (m.leadT) { go(m, laneX, fy(Math.max(3, fwd(m) + 2)), m.top * 0.8, false); m.look = c }
+      return
+    }
     if (m.i === RB && (isRun || plan === 'rpo' || plan === 'flea' || pa || boot) && !ballIs(RB) && t < SNAP + 1.1 && carrier !== RB) {
       if (plan === 'run' && runCls === 'outside') { go(m, ballX + S * 8, fy(-5.6), m.top, false); m.look = qbm; return }
       const mesh = { x: qbm.f.x0 + S * 0.3, y: fy(-3.5) }
-      if (plan === 'reverse') { go(m, ballX + S * 5, fy(0.4), m.top * 0.8, false); return }
+      if (plan === 'reverse') { go(m, ballX - S * 4, fy(0.4), m.top * 0.85, false); m.look = { x: ballX - S * 4, y: fy(3) }; return }
       if (!m.meshed && hyp(mesh.x - m.x, mesh.y - m.y) > 0.9) { go(m, mesh.x, mesh.y, m.top * 0.85, false); m.look = { x: laneX, y: fy(1) }; return }
       m.meshed = true
       go(m, laneX, fy(isRun || plan === 'rpo' ? 0 : 0.2), isRun || plan === 'rpo' ? m.top : m.top * 0.7, false); return
@@ -781,7 +838,12 @@ export function livePlay(F, o) {
     if (plan === 'reverse' && m.i === carrierPlan) return reverseMan(m)
     go(m, m.x, m.y, 0)
   }
-  const reverseMan = m => { if (handedOff) { go(m, laneX, fy(-3), m.top, false); return } go(m, qbm.x + S * 0.4, fy(-7), m.top, hyp(qbm.x - m.x, qbm.y - m.y) < 4); m.look = qbm }
+  const reverseMan = m => {
+    if (handedOff) { go(m, laneX, fy(-3), m.top, false); return }
+    // (he comes flat behind the line, then a yard behind the quarterback at full speed: the ball's put in his belly as he goes by)
+    const far = (qbm.x - m.x) * S > 1.5
+    go(m, far ? qbm.x + S * 1.5 : qbm.x + S * 6, far ? fy(Math.max(-6.4, fwd(qbm) - 1.1 - Math.abs(qbm.x - m.x) * 0.12)) : fy(-6.3), m.top, false); m.look = qbm
+  }
 
   const routeRun = m => {
     const t = tNow
@@ -896,7 +958,8 @@ export function livePlay(F, o) {
   }
   const rushMove = m => {
     const t = tNow
-    const tg = ballMan()
+    // (the end-around: the back's fake is the flow he reads, and the edge who bites on it squeezes down after it)
+    const tg = plan === 'reverse' && carrier < 0 && !ballIs(carrierPlan) && t < m.biteEnd && RB >= 0 ? M[RB] : ballMan()
     // the kick is away (or the ball is spiked, the knee is down): nobody runs through the holder
     if (kicked || (plan === 'spike' && thrownAt >= 0)) { go(m, m.x + m.vx * 0.2, m.y + m.vy * 0.2, Math.max(0, hyp(m.vx, m.vy) - 9 * DT)); m.look = { x: ball.x, y: ball.y }; return }
     if (designedRun() && t > m.keyT) { pursue(m, tg, 1); return }
@@ -911,20 +974,37 @@ export function livePlay(F, o) {
     const d = hyp(tg.x - m.x, tg.y - m.y)
     go(m, ax, ay, d < 3 ? Math.min(m.top, hyp(tg.vx, tg.vy) + 4) : m.top, false); m.look = tg
   }
+  const misfit = (m, c) => {
+    if (!designedRun() || m.side !== 'd' || m.role === 'dl' || rush.has(m.i) || zone.get(m.i)?.deep || fwd(m) > 9) return false
+    const t = tNow, cf = fwd(c)
+    if (m.misfit === undefined) { if (cf < -1.5) return false; m.misfit = r() < clip(0.33 - 0.1 * m.R.read, 0.14, 0.45) ? t : false }
+    if (m.misfit === false || t > m.misfit + 0.45 || cf > 2.5) return false
+    const sx = Math.sign(c.vx) || S
+    go(m, c.x + c.vx * 0.9 + sx * 2.6, fy(Math.max(cf + 1.5, fwd(m) - 1)), m.top, false); m.look = c
+    return true
+  }
   const runFit = m => {
     const t = tNow
-    const c = ballMan()
+    const c = plan === 'reverse' && carrier < 0 && !ballIs(carrierPlan) && t < m.biteEnd && RB >= 0 ? M[RB] : ballMan()
     const cf = fwd(c)
     // (a backer scrapes at his depth until the back commits to a hole: he doesn't meet him in the backfield)
     const declared = cf > -0.5 || hyp(c.x - m.x, c.y - m.y) < 3.6 || !designedRun()
     const z = zone.get(m.i)
-    if (designedRun() && declared) { pursue(m, c); return }
+    if (designedRun() && declared) {
+      // (not every fit is right: a backer who reads the flow a hair late, or trusts it too much, fills over the top
+      // of the block and the back cuts behind him; the better his eyes, the rarer)
+      if (misfit(m, c)) return
+      pursue(m, c); return
+    }
     // the fit: downhill to his gap as the ball flows, the force man outside it, the deep man waiting his turn
     const flow = c.x + c.vx * 0.5
     const out = Math.sign(laneX - ballX) || S
     const force = (m.role === 'cb' || m.role === 'nb' || m.role === 's') && (m.x - ballX) * out > 4 && !z?.deep
     if (force) { go(m, flow + out * 3, fy(Math.max(1.2, cf + 2)), m.top * 0.9, true); m.look = c; return }
-    if (z?.deep || m.role === 's') { go(m, flow + clip(m.x - flow, -6, 6) * 0.6, fy(Math.max(6, fwd(m) - 0.5)), m.top * 0.7, true); m.look = c; return }
+    // (the deep man: once he has run he comes downhill to fill the alley at seven or eight, he doesn't wait at twelve;
+    // a safety in the box fits like a backer)
+    if (z?.deep) { go(m, flow + clip(m.x - flow, -6, 6) * 0.5, fy(Math.max(9, fwd(m) - 1.5)), m.top * 0.75, true); m.look = c; return }
+    if (m.role === 's') { go(m, clip(flow + m.gap * 0.5, flow - 6, flow + 6), fy(Math.max(4.5, Math.min(fwd(m), cf + 4))), m.top * 0.85, true); m.look = c; return }
     go(m, clip(flow + m.gap * 0.6, flow - 5, flow + 5), fy(designedRun() ? 5.6 : 2.8), m.top * (designedRun() ? 0.7 : 0.7), true); m.look = c
     void t
   }
@@ -1032,6 +1112,7 @@ export function livePlay(F, o) {
   const decide = () => {
     const t = tNow
     if (whistle >= 0) return
+    if (kickPlan) return kickDecide()
     if (ball.st === 'held' && ball.h === -1 && t >= SNAP) { toss(-1, snapTo, plan === 'direct' ? 0.34 : plan === 'sneak' ? 0.1 : 0.2, 0.08) }
     if (plan === 'sneak' || ball.st !== 'held') return
     const h = ball.h
@@ -1060,7 +1141,7 @@ export function livePlay(F, o) {
       return
     }
     if (plan === 'reverse' && h === RB && handedOff) { const c = M[carrierPlan]; if (hyp(c.x - M[RB].x, c.y - M[RB].y) < 2.4) { ball.h = carrierPlan; carrier = carrierPlan; runAction = true } else if (t > SNAP + 2.3) carrier = RB; return }
-    if (isRun && h === carrierPlan && carrier < 0) { if (h !== QB || t > SNAP + 0.5) carrier = h; return }
+    if (isRun && h === carrierPlan && carrier < 0) { if (h !== QB || t > SNAP + 0.3) carrier = h; return }
     // the RPO: his read at the mesh is the conflict defender
     if (plan === 'rpo' && rpoPull == null && h === QB && t > SNAP + 0.62) {
       const cands = [...LB, ...NB]
@@ -1103,7 +1184,7 @@ export function livePlay(F, o) {
     }
     if (pressT < 0.55) res.press = true
     if (windup) { if (t >= windup.at) { if (windup.away) throwAway(); else throwBall(windup.j, windup.kind); windup = null } return }
-    const startT = plan === 'flea' ? SNAP + 1.6 : plan === 'wrpass' ? SNAP + 1.05 : plan === 'screen' ? SNAP + 1.75 : boot ? SNAP + 1.5 : Math.max(setAt, SNAP + 1.25)
+    const startT = plan === 'flea' ? SNAP + 1.6 : plan === 'wrpass' ? SNAP + 1.05 : plan === 'screen' ? SNAP + 1.75 : boot ? SNAP + 1.5 : quickCall ? setAt - 0.05 : Math.max(setAt, SNAP + 1.25)
     const el = t - SNAP
     // (pressure takes a beat to register: the rusher he sees late is on him before he can do anything about it)
     if (pressT < 0.55) { if (pressSince < 0) pressSince = t } else pressSince = -1
@@ -1111,7 +1192,8 @@ export function livePlay(F, o) {
     // legs leaves now, with room to get going, not when the man is on him
     if (pressFrom && !pressFrom.eng && pressT > 0.42 && pressT < 1.05 && !pressFrom.flee && t > SNAP + 1.3 && plan === 'pass' && !boot) { pressFrom.flee = true; if (openGrass(p) && r() < 0.34 + 0.4 * Q.legs + 0.1 * Q.pm) { startScramble(p); return } }
     const pressured = pressT < 0.55 && t - pressSince > 0.2 - 0.1 * Q.pp
-    if (t < startT + 0.45 && pressT > 0.4) return
+    // (a quick call is a rhythm throw: the ball comes out as the back foot hits on the three-step drop)
+    if (t < startT + (quickCall ? 0.02 : 0.45) && pressT > 0.4) return
     if (plan === 'hail') { if (el > 3.0 || pressured) { const j = ELIG.filter(i => M[i].rname === 'hail').sort((a, b) => fwd(M[b]) - fwd(M[a]))[0]; if (j != null) wind(j, t); else throwAway() } return }
     if (plan === 'screen') { const j = RB >= 0 ? RB : ELIG[0]; if (ready(j) || pressured) wind(j, t); return }
     // the man the player picked: when his route is there (or the rush makes it now)
@@ -1137,6 +1219,9 @@ export function livePlay(F, o) {
     // (the call's first read he throws in rhythm; the back is the outlet, not the plan)
     const dj = DEPTH[M[j].rname] ?? 6
     let thr = WANT(dj) * (readK === 0 ? 0.8 : 1) + (dj < 7 && !quickCall && !second && M[j].role !== 'rb' ? 0.24 : 0) - 0.2 * late - (pressured ? 0.28 : 0) - (second ? 0.12 : 0) + ((M[j].role === 'rb' || M[j].rname === 'flat') && el < (boot ? 2.9 : 3.2) && !quickCall ? 9 : 0)
+    // (third and long, fourth down: a ball short of the sticks is a punt; he looks for the man past them first)
+    const sticks = (o.down ?? 1) >= 3 && ytg >= 3 && ytg < yl
+    if (sticks && dj + 1.5 < ytg && M[j].role !== 'rb' || sticks && M[j].role === 'rb' && ytg > 4) thr += (o.down === 4 ? 0.55 : 0.3) * (pressured ? 0.4 : 1) * (el > 3.2 ? 0.5 : 1)
     if ((ready(j) || predictReady(j, 0.2)) && M[j].job === 'route') {
       const w = windowOf(j, readBlind)
       // a shot play is a shot: one-on-one down the field he lets it go and lets his man make a play
@@ -1164,7 +1249,7 @@ export function livePlay(F, o) {
     if (el > 3.2 + 0.25 * Q.pp && t - feelT > 0.2) {
       feelT = t
       let best = -1, bm = -0.12
-      for (const k of readOrder) { if (!ready(k) || M[k].job !== 'route') continue; const w = windowOf(k, false); if (w.m > bm && w.d <= tooFar) { bm = w.m; best = k } }
+      for (const k of readOrder) { if (!ready(k) || M[k].job !== 'route') continue; const w = windowOf(k, false), short = (o.down ?? 1) >= 3 && ytg >= 3 && ytg < yl && fwd(w.aim) + 1 < ytg ? (o.down === 4 ? 0.35 : 0.15) : 0; if (w.m - short > bm && w.d <= tooFar) { bm = w.m - short; best = k } }
       if (best >= 0) { wind(best, t); return }
       if (el > 3.6) {
         if (openGrass(p) && r() < 0.8 + 0.2 * Q.legs) startScramble(p)
@@ -1192,7 +1277,7 @@ export function livePlay(F, o) {
       return
     }
     if (out && r() < 0.5 + 0.2 * Q.pr) { windup = { away: true, at: t + 0.12 }; return }
-    if (pressT < 0.55 && openGrass(p) && r() < 0.7 + 0.3 * Q.legs + 0.1 * Q.pm) { startScramble(p); return }
+    if (pressT < 0.55 && openGrass(p) && r() < 0.58 + 0.3 * Q.legs + 0.1 * Q.pm) { startScramble(p); return }
     if (pressT > 0.3 && r() < 0.25 + 0.15 * Q.pr) windup = { away: true, at: t + 0.16 }
   }
 
@@ -1219,18 +1304,39 @@ export function livePlay(F, o) {
       const head = cs > 0.5 ? ((m.x - c.x) * c.vx + (m.y - c.y) * c.vy) / ((hyp(m.x - c.x, m.y - c.y) || 1) * cs) : 0.5      // 1: square in front of him
       // the angle he hits him at: square is a form tackle; from the side at a sprint is a dive at his legs
       const closing = hyp(m.vx - c.vx, m.vy - c.vy)
-      let p = 0.945 + 0.03 * head + 0.13 * (m.R.tackle - 0.55 * c.R.elus - 0.45 * (c.R.yac ?? 0)) + 0.07 * Math.max(0, near - 1) - Math.min(0.08, 0.02 * Math.max(0, closing - 7)) - (cs > 6 && Math.abs(head) < 0.35 ? 0.04 : 0) + (m.role === 'dl' || m.role === 'lb' ? 0.03 : 0) - (m.stun > t ? 0.2 : 0) - (near <= 1 && cs > 4.5 && c.side === 'o' && !designedRun() ? 0.04 : 0)
-      if (m.eng) p = 0.16 + 0.05 * m.R.tackle
+      let p = 0.93 + 0.03 * head + 0.13 * (m.R.tackle - 0.55 * c.R.elus - 0.45 * (c.R.yac ?? 0)) + 0.07 * Math.max(0, near - 1) - Math.min(0.08, 0.02 * Math.max(0, closing - 7)) - (cs > 6 && Math.abs(head) < 0.35 ? 0.04 : 0) + (m.role === 'dl' || m.role === 'lb' ? 0.03 : 0) - (m.stun > t ? 0.2 : 0) - (near <= 1 && cs > 4.5 && c.side === 'o' ? (designedRun() ? 0.05 : 0.04) : 0) - (near <= 1 && cs > 5.5 && (m.role === 's' || m.role === 'cb' || m.role === 'nb') && fwd(c) > 4 ? (m.last ? 0.17 : 0.1) : 0)
+      // (a man in a block reaches off it for a back going by him at the line: the shed and the grab)
+      if (m.eng) p = (designedRun() && c.side === 'o' && fwd(c) < 1.5 ? 0.26 : 0.16) + 0.05 * m.R.tackle + 0.06 * (m.R.shed ?? 0)
       if (c.i === QB && qbState === 'scramble' && t < scrT + 1.0) p -= 0.45      // (he slips the first hand on him)
       if (inPocket) p = 0.8 - 0.12 * Q.legs - 0.07 * Q.pp - 0.06 * Q.sz + 0.05 * m.R.tackle - (m.eng ? (t - SNAP > 3.2 ? 0.3 : 0.55) : 0)
       if (c.side === 'd') p += 0.05
-      if (r() < clip(p, 0.08, 0.97)) {
+      // (a kick return ends where the engine spotted it: well short of there he slips the hand on him, at it he's down;
+      // a return all the way breaks every one)
+      let force = 0
+      if (kickPlan && !KP.probe && c.side === 'd' && holder === retI) {
+        if (KP.td) force = -1
+        else if (KP.stop != null) { const rem = (c.y - KP.stop) * dir; force = rem > 3.2 ? -1 : 1; if (force > 0) p = rem < 1.2 ? 1 : Math.max(p, 0.9) }
+        if (force < 0) forcedMiss++
+      }
+      if (force >= 0 && (p >= 1 || r() < clip(p, 0.08, 0.97))) {
         tackler = k; carrier = holder
         if (m.eng) release(m.eng)
-        // the wrap and the drag-down: a back keeps his legs going, a man met square goes down where he is
-        const vf = c.vy * gdir
-        const fight = clip(0.25 + 0.2 * (c.R.yac ?? 0) + 0.1 * gs() + (designedRun() && c.role !== 'qb' ? 0.34 : 0), 0.08, 0.8) * (head > 0.55 ? 0.55 : 1) * (near > 1 ? 0.7 : 1) * (inPocket ? 0.4 : 1)
-        drag = { c: holder, k, until: t + fight, vx: c.vx * 0.55 + m.vx * 0.2, vy: (Math.max(vf, head > 0.55 ? 0.6 : 1.4) * (designedRun() ? 0.95 : 0.6)) * gdir + m.vy * 0.15 }
+        // the wrap and the drag-down: he's carried on by what he brought into it (his speed going forward, less
+        // what the tackler brings the other way) and then by his legs, until the man on him (and whoever comes to
+        // help) gets him on the ground. A back running downhill falls forward for a yard or two; one met square by a
+        // man coming downhill is stopped where he is; one hauled down from behind drags him a step or two.
+        const vf = Math.max(0, c.vy * gdir), mAgainst = Math.max(0, -m.vy * gdir)
+        const sq = head > 0.55 ? 1 : head > 0.1 ? 0.5 : 0, fromBehind = head < -0.3
+        const cStr = (c.R.str + (c.R.yac ?? 0)) / 2
+        const rb = designedRun() && c.role !== 'qb'
+        const big = m.role === 'dl' ? 1 : m.role === 'lb' ? 0.45 : 0
+        const legs = c.role === 'qb' ? 0.6 : rb ? 2.3 : c.role === 'te' ? 1.1 : 0.6
+        // (and no two are alike: some are wrapped and planted, some carry a man for three yards)
+        const luck = gs()
+        const drive = clip((legs + 0.75 * cStr - 0.55 * m.R.tackle + 0.75 * luck) * (1 - 0.4 * sq) * (1 - 0.35 * big) * (c.side === 'o' && fwd(c) < 0.3 ? 0.45 : 1) * (fromBehind ? 1.25 : 1) * (inPocket ? 0.3 : 1), 0.15, 3.2)
+        const decel = Math.max(2.5, 4.2 - 1.2 * luck) + 4 * sq + 0.8 * mAgainst - 1.6 * cStr + 3.5 * big + (inPocket ? 6 : 0)
+        const hold = clip(0.62 + 0.16 * cStr - 0.1 * m.R.tackle + 0.16 * luck + 0.08 * gs() - 0.1 * sq + (rb ? 0.08 : 0), 0.2, 0.85) * (inPocket ? 0.6 : 1)
+        drag = { c: holder, k, t0: t, until: t + hold, u: vf * (c.side === 'o' && fwd(c) < 0 ? 0.7 : 1) + (rb && fwd(c) >= 0 ? 0.3 * Math.abs(c.vx) : 0), lat: c.vx, drive, decel, gdir }
         c.pose = 7; m.pose = 6
         return
       }
@@ -1246,15 +1352,27 @@ export function livePlay(F, o) {
   // the tackle itself: the two of them go to the ground together over a few tenths
   const dragDown = () => {
     if (!drag) return
-    const t = tNow, c = M[drag.c], m = M[drag.k]
-    drag.vx *= 0.9; drag.vy *= 0.9
-    c.vx += (drag.vx - c.vx) * 0.35; c.vy += (drag.vy - c.vy) * 0.35; c.x = clip(c.x + c.vx * DT, -1, W + 1); c.y += c.vy * DT
+    const t = tNow, c = M[drag.c], m = M[drag.k], gd = drag.gdir
+    // (more men on him: the pile stops sooner)
+    let help = 0
+    for (const k of (c.side === 'o' ? DEF : OFF)) { if (k === drag.k) continue; const o2 = M[k]; if (o2.dn <= t && hyp(o2.x - c.x, o2.y - c.y) < 1.7) help += o2.eng ? 0.5 : 1 }
+    const dv = (drag.decel + 5 * help) * DT
+    const want = drag.drive * (help ? 0.45 : 1) * (t > drag.until - 0.12 ? 0.4 : 1)
+    drag.u = drag.u > want ? Math.max(want, drag.u - dv) : Math.min(want, drag.u + 2 * DT)
+    drag.lat *= 0.86
+    const stopAt = kickPlan && !KP.probe && KP.stop != null && drag.c === retI
+    if (help && !stopAt) drag.until = Math.min(drag.until, t + 0.3)
+    // (on the engine's spot: still short of it, he's falling forward onto it; a step past it, he's driven back onto it)
+    if (stopAt) { const rem = (c.y - KP.stop) * dir; if (rem > 0.03) drag.u = Math.max(drag.u, Math.min(2.2, 0.9 + rem)); else if (rem < -0.03) drag.u = -Math.min(2.4, 0.5 + -rem * 3); drag.u = rem > 0 ? Math.min(drag.u, rem / DT) : Math.max(drag.u, rem / DT); drag.until = Math.max(drag.until, t + DT) }
+    c.vx = drag.lat; c.vy = drag.u * gd; c.x = clip(c.x + c.vx * DT, -1, W + 1); c.y += c.vy * DT
     const ox = m.x - c.x, oy = m.y - c.y, L = hyp(ox, oy) || 1, pull = Math.min(3.5 * DT, Math.max(0, L - 0.8))
     m.vx += (c.vx - (ox / L) * pull / DT - m.vx) * 0.35; m.vy += (c.vy - (oy / L) * pull / DT - m.vy) * 0.35; m.x += m.vx * DT; m.y += m.vy * DT
     m.a = wrapA(m.a + clip(wrapA(Math.atan2(-oy, -ox) - m.a), -8 * DT, 8 * DT))
     if (c.x < 0 || c.x > W) { drag = null; blowDead('oob'); return }
     if (c.side === 'o' && (c.y - goalY) * dir >= 0) { drag = null; blowDead('td'); return }
-    if (t >= drag.until) { c.dn = 99; m.dn = 99; drag = null; blowDead('tackle') }
+    if (c.side === 'd' && (c.y - ownGoalY) * -dir >= 0) { drag = null; blowDead('td'); return }
+    if (stopAt && ((Math.abs((c.y - KP.stop) * dir) <= 0.04 && (hyp(m.x - c.x, m.y - c.y) < 1.8 || t - drag.t0 > 2.5)) || t - drag.t0 > 4)) { c.y = KP.stop; c.vx = 0; c.vy = 0; pinY = KP.stop; pinX = c.x; c.dn = 99; m.dn = 99; drag = null; blowDead('tackle'); return }
+    if (t >= drag.until && !stopAt) { c.dn = 99; m.dn = 99; drag = null; blowDead('tackle') }
   }
   // the ball in the air: a hand on it on the way, then the catch point
   const flight = () => {
@@ -1267,6 +1385,7 @@ export function livePlay(F, o) {
     ball.z = ball.z0 + (ball.z1 - ball.z0) * f + (G / 2) * tt * Math.max(0, Tf - tt) * (ball.arc ?? 1)
     if (ball.kind === 'toss') { if (f >= 1) { ball.st = 'held'; ball.h = ball.to; if (isRun && ball.to === carrierPlan) carrier = ball.to } return }
     if (ball.kind === 'away') { if (f >= 1) { ball.st = 'loose'; res.why = 'away'; blowDead('inc') } return }
+    if (ball.kind === 'boot') { if (f >= 1) kickDown(); return }
     if (ball.kind === 'kick') { if (f >= 1) { ball.st = 'loose'; ball.x1 = ball.x; ball.y1 = ball.y; blowDead('fg') } return }
     if (f < 0.93) {
       for (const k of DEF) {
@@ -1280,7 +1399,8 @@ export function livePlay(F, o) {
         ball.tried.add(k)
         if (!sees && !atLine) continue
         const u = r()
-        const pInt = atLine ? 0.012 : (m.role === 'lb' || m.role === 'dl' ? 0.07 : 0.14) * (1 + 0.3 * (m.R.hands ?? 0)), pTip = atLine ? 0.08 : 0.13
+        // (a screen is lofted over the rush and caught behind it: a hand gets on one now and then, a pick is rare)
+        const pInt = (atLine ? 0.012 : (m.role === 'lb' || m.role === 'dl' ? 0.07 : 0.14) * (1 + 0.3 * (m.R.hands ?? 0))) * (plan === 'screen' ? 0.25 : 1), pTip = atLine ? 0.08 : 0.13
         if (u < pInt) { intercept(k); return }
         if (u < pInt + pTip) { ball.st = 'loose'; ball.x1 = ball.x + (r() - 0.5) * 4; ball.y1 = ball.y + (r() - 0.5) * 4; res.why = atLine ? 'batted' : 'tipped'; res.by = m.name; pbuBy = k; blowDead('inc', t + 0.35); return }
       }
@@ -1302,7 +1422,8 @@ export function livePlay(F, o) {
     let D = cands.filter(c => !c.o).sort((a, b) => a.d - b.d)[0]
     const out = L.x < 0.15 || L.x > W - 0.15 || (L.y - goalY) * dir > 10
     // (the longer it hangs, the more of a play a defender near it can make, and the harder it is to bring in)
-    const hang = clip((Tf - 0.9) / 1.2, 0, 1)
+    // (a ball that hangs is a lob down the field; a line drive to the wide side that's a beat longer in the air isn't)
+    const hang = clip((Tf - 0.9) / 1.2, 0, 1) * (fwd(L) > 15 ? 1 : 0.25)
     const D2 = [...DEF].map(k => ({ k, d: hyp((M[k].x - L.x) * 0.72, M[k].y - L.y) })).filter(c => M[c.k].dn <= t && !M[c.k].eng && c.d < (Tf > 0.55 ? 2.7 : 1.8) + 1.5 * hang).sort((a, b) => a.d - b.d)[0]
     const rq = R ? clip(1 - R.d / 1.8, 0, 1) : 0, dq = D ? clip(1 - D.d / 1.8, 0, 1) : D2 ? clip(1 - D2.d / ((Tf > 0.55 ? 2.7 : 1.8) + 1.5 * hang), 0, 1) * (Tf > 0.55 && hang < 0.3 ? 1.1 : 0.8) : 0
     if (!D && D2) D = D2
@@ -1330,7 +1451,7 @@ export function livePlay(F, o) {
     const edge = 0.25 * ((dm.R.cover ?? 0) - (rm ? (rm.R.jump ?? 0) * 0.6 + rm.R.hands * 0.4 : 0))
     const sd = clip(dq ** 1.4 / (dq ** 1.4 + rq ** 1.4 + 0.04) + edge * 0.5, 0, 1) * (sees ? 1 : 0.45)
     const u = r()
-    const pInt = (sd * (front ? 0.34 : 0.1) + 0.12 * hang * sd) * (dm.role === 'lb' ? 0.7 : 1) * (1 + 0.35 * (dm.R.hands ?? 0)) * (sees ? 1 : 0)
+    const pInt = (sd * (front ? 0.34 : 0.1) + 0.12 * hang * sd) * (dm.role === 'lb' ? 0.7 : 1) * (fwd(L) < 1 ? 0.3 : 1) * (1 + 0.35 * (dm.R.hands ?? 0)) * (sees ? 1 : 0)
     const pBreak = sd * (front ? 0.5 : 0.68)
     if (u < pInt) return intercept(D.k)
     if (u < pInt + pBreak || !R) { ball.st = 'loose'; ball.x1 += (r() - 0.5) * 3; res.why = 'pbu'; res.by = dm.name; pbuBy = D.k; blowDead('inc'); return }
@@ -1369,8 +1490,131 @@ export function livePlay(F, o) {
     if (wantIn && c.side === 'o' && fwd(c) > 0 && (c.x < 1.6 || c.x > W - 1.6) && nd.d < 3) { c.slide = true; c.dn = 99; blowDead('slide') }
   }
 
+  // ── kickoffs and punts: the kick, the catch, and every man's job until there's a ball carrier ──
+  const kickIt = k => {
+    const L = KP.land, x0 = plan === 'ko' ? ballX : k.x, y0 = plan === 'ko' ? losY : k.y + dir * 0.6
+    Object.assign(ball, { st: 'air', kind: 'boot', x0, y0, z0: plan === 'ko' ? 0.2 : 1.6, x1: L.x, y1: L.y, z1: KP.kind === 'onside' ? 0 : 1.6, t0: tNow, t1: tNow + KP.hang, tgt: -1, tried: new Set(), arc: KP.kind === 'onside' ? 0.35 : 1, x: x0, y: y0, z: 0.2 })
+    booted = true; thrownAt = tNow; k.pose = 2; k.poseT = tNow + 0.4
+    tLand = tNow + KP.hang
+    // (the 2025 kickoff: nobody on either side moves until it comes down; an onside kick, the free kick after a safety
+    // and a punt, everyone goes with the kick)
+    goT = plan === 'ko' && KP.kind !== 'onside' && !KP.free ? tLand - 0.05 : tNow
+  }
+  const kickDown = () => {
+    const t = tNow
+    if (KP.kind === 'onside') { ball.st = 'loose'; ball.x1 = ball.x; ball.y1 = ball.y; return }
+    if (KP.kind === 'punt' && KP.tb) { ball.st = 'loose'; ball.x1 = ball.x; ball.y1 = ball.y + dir * 2; blowDead('tb'); return }
+    const rm = M[retI]
+    ball.st = 'held'; ball.h = retI; carrier = retI; caughtAt = t
+    // (a touchback is caught and taken to a knee; a fair catch is caught and that's where it's spotted)
+    if (KP.kind === 'tb' || KP.fair) { rm.dn = 99; blowDead(KP.kind === 'tb' ? 'tb' : 'fair') }
+  }
+  const kickDecide = () => {
+    const t = tNow, k = M[QB]
+    if (plan === 'ko') { if (!booted && hyp(k.x - ballX, k.y - losY) < 0.75) kickIt(k) }
+    else {
+      if (ball.st === 'held' && ball.h === -1 && t >= SNAP) toss(-1, QB, 0.72, 0.12)
+      // (snap to kick, about two seconds: the catch, two steps, the drop)
+      if (!booted && ball.st === 'held' && ball.h === QB && t >= SNAP + 2.0) kickIt(k)
+    }
+    // an onside kick: the man the engine gave it to gets there and falls on it
+    if (KP.kind === 'onside' && booted && ball.st === 'loose' && whoGets >= 0) {
+      const g = M[whoGets]
+      if (hyp(g.x - KP.land.x, g.y - KP.land.y) < 0.35) { g.x = KP.land.x; g.y = KP.land.y; g.vx = 0; g.vy = 0; g.dn = 99; ball.st = 'held'; ball.h = whoGets; carrier = whoGets; blowDead('rec') }
+    }
+    // a return at its spot: the nearest man on him brings him down there
+    if (carrier === retI && retI >= 0 && KP.stop != null && !KP.probe && !drag && whistle < 0) {
+      const c = M[carrier], rem = (c.y - KP.stop) * dir
+      if (rem <= 1.5 && rem > -0.8) {
+        let b = -1, bd = rem <= 0.25 ? 3.4 : 2.2
+        for (const i of OFF) { const m = M[i]; if (m.dn > t || m.eng) continue; const d = hyp(m.x - c.x, m.y - c.y); if (d < bd) { bd = d; b = i } }
+        if (b >= 0) { tackler = b; drag = { c: carrier, k: b, t0: t, until: t + 0.3, u: Math.max(0, -c.vy * dir), lat: c.vx, drive: 1.2, decel: 6, gdir: -dir }; c.pose = 7; M[b].pose = 6 }
+        else if (rem <= 0.25) forcedLate++
+      }
+    }
+  }
+  const kickMan = (m, c) => {
+    const t = tNow, L = KP.land, rm = M[retI]
+    m.look = ball.st === 'air' ? { x: ball.x, y: ball.y } : c ?? rm ?? M[QB]
+    // with the ball caught: the coverage runs him down and the return team blocks for him, as on any play
+    if (c) { if (m.side !== c.side) pursue(m, c, 1); else escort(m, c); return }
+    const ta = Math.max(0.05, tLand - t)
+    // the returner: under it, there as it comes down
+    if (m.i === retI && KP.kind !== 'onside') {
+      if (!booted) { go(m, m.x, m.y, 0); return }
+      const tx = KP.kind === 'punt' && KP.tb ? clip(L.x, 3, W - 3) : L.x, ty = KP.kind === 'punt' && KP.tb ? goalY - dir * 2 : L.y
+      const d = hyp(tx - m.x, ty - m.y); go(m, tx, ty, Math.min(m.top, d / ta * 1.15 + 0.4), true); return
+    }
+    if (m.i === QB) {
+      // the kicker's run-up and the punter's catch and drop; after it, the last man back
+      if (plan === 'ko' && !booted) { go(m, ballX - 0.15, losY - dir * 0.2, m.top * 0.95, false); m.look = { x: ballX, y: losY }; return }
+      if (!booted) { go(m, m.x, m.y, 0); m.look = { x: ballX, y: losY }; return }
+      if (t > goT + 0.4) go(m, m.x + (L.x - m.x) * 0.3, m.y + dir * 6, m.top * 0.55, false); else go(m, m.x, m.y + dir * 0.5, 2)
+      return
+    }
+    if (KP.kind === 'onside') {
+      if (!booted || t < goT) { go(m, m.x, m.y, 0); return }
+      if (m.i === whoGets) { go(m, L.x, L.y, m.top, true); return }
+      const d = hyp(L.x - m.x, L.y - m.y), win = (m.side === 'o') === !!KP.got
+      go(m, L.x + (m.x - L.x) / (d || 1) * (win ? 1.4 : 2), L.y + (m.y - L.y) / (d || 1) * (win ? 1.4 : 2), m.top * (win ? 0.95 : 0.85), true); return
+    }
+    if (plan === 'ko') {
+      if (!booted || t < goT) { go(m, m.x, m.y, 0); return }
+      if (m.side === 'o') { go(m, clip(m.f.x0 + (L.x - m.f.x0) * 0.35, 2, W - 2), L.y, m.top, false); m.look = rm; return }
+      if (m.role === 'ret') { go(m, clip(L.x + (m.x < L.x ? -2.5 : 2.5), 2, W - 2), L.y - dir * 5, m.top * 0.8, true); return }
+      const tg = m.kt != null ? M[m.kt] : null
+      if (!tg) { go(m, m.x, m.y - dir * 3, m.top * 0.6, true); return }
+      const ux = rm.x - tg.x, uy = rm.y - tg.y, ul = hyp(ux, uy) || 1
+      go(m, tg.x + ux / ul * 1.5, tg.y + uy / ul * 1.5, m.top * 0.9, false); m.look = tg
+      if (canEngage(m, tg)) engage(m.i, tg.i, 'open', gs() * 0.3, { x: 0, y: -dir })
+      return
+    }
+    // ── the punt ──
+    if (t < SNAP) { go(m, m.x, m.y, 0); return }
+    if (m.side === 'o') {
+      if (m.role === 'wr') { go(m, clip(m.x + (L.x - m.x) * 0.06, 2, W - 2), L.y + dir * 2, m.top, false); m.look = rm; return }      // (the gunners: down the field at the snap)
+      if (!booted) {
+        let d = null, dd = 6
+        for (const k of DEF) { const dm = M[k]; if (!dm.prush || !free(dm)) continue; const x = hyp(dm.x - m.x, dm.y - m.y); if (x < dd) { dd = x; d = dm } }
+        if (d) { const gx = M[QB].x - d.x, gy = M[QB].y - d.y, gl = hyp(gx, gy) || 1; go(m, d.x + gx / gl * 1.1, d.y + gy / gl * 1.1, 4.4, true, 'shuf'); m.look = d; if (canEngage(m, d)) engage(m.i, d.i, 'pass', 0.25 + gs() * 0.15) }
+        else { go(m, m.f.x0, fy(fwd({ y: m.f.y0 }) - 0.8), 3, true, 'shuf') }
+        return
+      }
+      if (t < goT + 0.25) { go(m, m.x, m.y + dir, 2); return }
+      go(m, clip(m.f.x0 + (L.x - m.f.x0) * 0.4, 2, W - 2), L.y, m.top, false); m.look = rm; return
+    }
+    // the return team: the rush, the vise on the gunners, the wall
+    if (m.prush) {
+      if (!booted) { go(m, M[QB].x, M[QB].y, m.top, false); m.look = M[QB]; return }
+      go(m, m.x + (L.x - m.x) * 0.15, m.y + dir * 10, m.top * 0.65, false); return
+    }
+    if (m.role === 'cb') {
+      let g = null, gd = 99
+      for (const i of OFF) { const w = M[i]; if (w.role !== 'wr') continue; const d = hyp(w.x - m.x, w.y - m.y); if (d < gd) { gd = d; g = w } }
+      if (g) { go(m, g.x + (g.x < MID ? 0.7 : -0.7), g.y + dir * 1.3, m.top, false); m.look = g; if (canEngage(m, g)) engage(m.i, g.i, 'open', 0.15 + gs() * 0.3, { x: 0, y: -dir }) }
+      return
+    }
+    if (!booted) { go(m, m.x, m.y, 0); return }
+    go(m, clip(L.x + (m.x < L.x ? -6 : 6), 2, W - 2), L.y - dir * 11, m.top * 0.8, true)
+  }
+  if (kickPlan) {
+    const L = KP.land
+    if (plan === 'ko') {
+      retI = idx(m => m.side === 'd' && m.role === 'ret').sort((a, b) => hyp(M[a].x - L.x, M[a].y - L.y) - hyp(M[b].x - L.x, M[b].y - L.y))[0] ?? -1
+      const covs = idx(m => m.side === 'o' && m.role === 'cov').sort((a, b) => M[a].x - M[b].x)
+      const blks = idx(m => m.side === 'd' && m.role === 'blk').sort((a, b) => M[a].x - M[b].x)
+      blks.forEach((b, j) => { M[b].kt = covs[Math.min(covs.length - 1, Math.round(j * (covs.length - 1) / Math.max(1, blks.length - 1)))] })
+    } else {
+      retI = SS.slice().sort((a, b) => fwd(M[b]) - fwd(M[a]))[0] ?? DEF[DEF.length - 1]
+      const lbs = LB.slice().sort((a, b) => Math.abs(M[a].x - ballX) - Math.abs(M[b].x - ballX))
+      for (const d of [...DL, ...lbs.slice(0, 2)]) M[d].prush = true
+    }
+    if (KP.kind === 'onside') { const pool = KP.got ? OFF.filter(i => i !== QB) : DEF; whoGets = pool.slice().sort((a, b) => hyp(M[a].x - L.x, M[a].y - L.y) - hyp(M[b].x - L.x, M[b].y - L.y))[0] }
+  }
+
   // ── set it up ──
-  if (isRun || plan === 'rpo') runBlock()
+  if (kickPlan) { /* (the kick units' jobs are in kickMan) */ }
+  else if (isRun || plan === 'rpo') runBlock()
   else if (plan !== 'sneak') passPro()
   for (const b of OL) M[b].job = isRun || plan === 'rpo' ? 'rb' : 'pp'
   for (const i of ELIG) if (M[i].rname && M[i].job !== 'pp' && M[i].job !== 'stalk') M[i].job = 'route'
@@ -1392,6 +1636,9 @@ export function livePlay(F, o) {
       if (m.poseT != null && t > m.poseT) { m.pose = 0; m.poseT = null }
       else if (m.poseT == null && m.pose !== 6 && m.pose !== 7 && m.pose !== 4 && m.pose !== 5) m.pose = 0
       if (!live) { after(m, c); continue }
+      if (kickPlan) { if (drag && (m.i === drag.c || m.i === drag.k)) continue; if (m.i === carrier) { runner(m.i, m.side === 'o' ? dir : -dir); continue } if (m.eng) continue; kickMan(m, c); continue }
+      // (the end-around's man is in jet motion as the ball is snapped)
+      if (t < SNAP && plan === 'reverse' && m.i === carrierPlan && t > SNAP - 0.45) { go(m, m.x + S * 5, fy(Math.max(-1.2, fwd(m) - 0.4)), m.top * 0.8, false); m.look = qbm; continue }
       if (t < SNAP) { go(m, m.x, m.y, 0); m.look = { x: m.x, y: m.y + (m.side === 'o' ? dir : -dir) * 10 }; continue }
       if (drag && (m.i === drag.c || m.i === drag.k)) continue
       if (m.i === carrier) { runner(m.i, m.side === 'o' ? dir : -dir); continue }
@@ -1401,7 +1648,7 @@ export function livePlay(F, o) {
       if (c && !(designedRun() && c.side === 'o' && fwd(c) < -1.2 && t < SNAP + 2.4)) {
         // (a quarterback breaking the pocket: the coverage has its back to him for a beat)
         if (m.side !== c.side && c.i === QB && qbState === 'scramble' && !rush.has(m.i) && t < scrT + 0.95 + m.react) { defense(m); continue }
-        if (m.side !== c.side) { if (m.side === 'o' || rush.has(m.i) || t > m.keyT) { const far = hyp(m.x - c.x, m.y - c.y); pursue(m, c, far > 22 && !m.last ? 0.8 : 1); continue } }
+        if (m.side !== c.side) { if (m.side === 'o' || rush.has(m.i) || t > m.keyT) { if (misfit(m, c)) continue; const far = hyp(m.x - c.x, m.y - c.y); pursue(m, c, far > 22 && !m.last ? 0.8 : 1); continue } }
         else if (c.i !== passer || qbState === 'scramble' && fwd(c) > 0) { escort(m, c); continue }
       }
       if (m.side === 'o') offense(m); else defense(m)
@@ -1431,7 +1678,8 @@ export function livePlay(F, o) {
   const frames = [], balls = []
   const HIST = M.map(() => [])
   let lastHeld = null, handT = null
-  for (let step = 0; step < 15 / DT; step++) {
+  const tMax = kickPlan ? 21 : 15
+  for (let step = 0; step < tMax / DT; step++) {
     tNow = step * DT
     const t = tNow
     if (whistle >= 0 && t > whistle + POST) break
@@ -1455,13 +1703,15 @@ export function livePlay(F, o) {
     // bodies don't pass through bodies
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
       const A = M[a], B = M[b]
+      if ((pinY != null || (kickPlan && drag && drag.c === retI)) && (a === carrier || b === carrier || a === tackler || b === tackler)) continue
       if ((A.eng && A.eng === B.eng) || (drag && ((a === drag.c && b === drag.k) || (b === drag.c && a === drag.k))) || (whistle >= 0 && ((a === carrier && b === tackler) || (b === carrier && a === tackler)))) continue
       const dx = B.x - A.x, dy = B.y - A.y
       if (Math.abs(dy) > BODY || Math.abs(dx) > BODY / EX) continue
       const d = bodyD(dx, dy)
       if (d >= BODY || d < 1e-6) continue
       // (a ball carrier is the one man who slips between bodies: he gives way, they don't)
-      const cr = whistle < 0 && (a === carrier || b === carrier)
+      // (a ball carrier is the one man who slips between bodies, though not through two men locked up in a block)
+      const cr = whistle < 0 && (a === carrier || b === carrier) && !(a === carrier ? B : A).eng
       if (cr && d >= BODY * 0.62) continue
       const push = Math.min(0.09, ((cr ? BODY * 0.62 : BODY) - d) / 2), L = hyp(dx, dy) || 1, ux = dx / L, uy = dy / L
       const wa = A.eng || A.dn > t ? 0.25 : 1, wb = B.eng || B.dn > t ? 0.25 : 1
@@ -1478,11 +1728,18 @@ export function livePlay(F, o) {
         for (const k of readOrder) { if (M[k].job !== 'route' || fwd(M[k]) < 2) continue; const w = windowOf(k, false); if (w.m > bm && w.d < 30) { bm = w.m; best = k } }
         if (best >= 0 && bm > 0.45 && r() < 0.1 + 0.1 * Q.pm) { carrier = -1; qbState = 'drop'; throwBall(best, 'pass') }
       }
+      // out of the pocket, still behind the line, and the rush closing on him: he throws it out of bounds rather than
+      // take the sack (he's outside the tackle box, so it's legal)
+      if (qbState === 'scramble' && carrier === QB && fwd(qbm) < -1 && !windup && !drag && Math.abs(qbm.x - ballX) > 4 && !qbm.awayTried) {
+        const nd = nearest(qbm, DEF)
+        if (nd.d < 2.0) { qbm.awayTried = true; if (r() < 0.3 + 0.2 * Q.pr) { carrier = -1; qbState = 'drop'; throwAway() } }
+      }
     } else if (ball.st === 'air') flight()
     for (const m of M) face(m)
     // (whatever shoved him this frame, a man covers a man's ground in it and no more)
     for (const m of M) { if (m.px != null) { const mx = m.x - m.px, my = m.y - m.py, ml = hyp(mx, my), cap = 11.6 * DT; if (ml > cap) { m.x = m.px + mx * cap / ml; m.y = m.py + my * cap / ml } } m.px = m.x; m.py = m.y }
     for (let i = 0; i < n; i++) { const m = M[i]; HIST[i].push({ x: m.x, y: m.y, vx: m.vx, vy: m.vy }); if (HIST[i].length > 30) HIST[i].shift() }
+    if (pinY != null && carrier >= 0) { const pc = M[carrier]; pc.x = pinX; pc.y = pinY; pc.vx = 0; pc.vy = 0 }
     frames.push(M.map(m => ({ x: m.x, y: m.y, vx: m.vx, vy: m.vy, i: m.i, a: m.a, dn: m.dn > t ? 1 : 0, e: m.eng ? 1 : 0, p: m.pose | 0 })))
     let bx = ball.x, by = ball.y, bz = ball.z, held = null, air = false, loose = false
     if (ball.st !== 'held') lastHeld = null
@@ -1502,9 +1759,16 @@ export function livePlay(F, o) {
       bx = ball.lx + (ball.x1 - ball.lx) * k * 0.3; by = ball.ly + (ball.y1 - ball.ly) * k * 0.3; bz = Math.max(0, (ball.z ?? 1) * (1 - k)); loose = true
     }
     balls.push({ x: bx, y: by, h: bz, held, air, loose })
-    if (whistle < 0 && step === Math.round(14.2 / DT) - 1) blowDead('time')
+    if (whistle < 0 && step === Math.round((tMax - 0.8) / DT) - 1) blowDead('time')
   }
 
+  if (kickPlan) {
+    const T = whistle >= 0 ? whistle : frames.length * DT
+    const fi = Math.min(frames.length - 1, Math.round(T / DT)), cc = carrier >= 0 ? frames[fi][carrier] : null
+    const tagK = outcome === 'td' ? 'TOUCHDOWN' : KP.kind === 'onside' ? (KP.got ? 'RECOVERED' : 'NOT THIS TIME') : outcome === 'tb' ? 'TOUCHBACK' : outcome === 'fair' ? 'FAIR CATCH' : 'TACKLED'
+    return { res: { kick: true, natY: cc ? cc.y : null, misses: forcedMiss, late: forcedLate, outcome, T },
+      anim: { frames, ball: balls, T, tag: tagK, endX: cc ? clip(cc.x, 0, W) : MID, carrier, tackler, dir, list, td: outcome === 'td', tBall: Math.min(tLand, T), snapT: SNAP, caughtAt, live: true, kick: true, why: outcome, misses: forcedMiss, late: forcedLate } }
+  }
   // ── the result, in the engine's terms ──
   const T = whistle >= 0 ? whistle : frames.length * DT
   const c = carrier >= 0 ? M[carrier] : null
@@ -1595,4 +1859,26 @@ export function liveRoller({ formOf, seedOf, last = {} }) {
   }
   fn.last = last
   return fn
+}
+
+// A kick on the live bodies: the engine has already said how it comes out (a touchback, the spot of a return, a return
+// all the way, an onside kick and who has it, a punt's net), so the field plays it with the same men, physics and
+// tackling as a snap, and a return ends where the engine spotted it. A few versions of the return are played and the
+// one that gets there most naturally (on the spot, with the man on him, the fewest tackles slipped) is the one shown.
+//   KP: { kind: 'ko' | 'onside' | 'tb' | 'punt', land: {x, y}, hang, stop: spotY | null, td, got, fair, tb }
+export function liveKick(F, KP, { seed = 1, tries = 10, most = 30 } = {}) {
+  const yl = F.dir > 0 ? 100 - F.losY : F.losY
+  const one = sd => livePlay(F, { call: 'kick', def: 'soft', yl, ytg: 10, down: 1, mine: false, seed: sd, kick: KP })
+  if (KP.stop == null && !KP.td) return one(seed >>> 0)
+  let best = null, bs = Infinity
+  for (let j = 0; j < most && (j < tries || bs >= 1000); j++) {
+    const out = one((seed + j * 7919) >>> 0), { res, anim } = out
+    let ok
+    if (KP.td) ok = res.outcome === 'td'
+    else { const f = anim.frames[Math.min(anim.frames.length - 1, Math.round(anim.T / DT))], c = f[anim.carrier], tk = anim.tackler >= 0 ? f[anim.tackler] : null; ok = res.outcome === 'tackle' && Math.abs(c.y - KP.stop) < 0.05 && tk && hyp(tk.x - c.x, tk.y - c.y) < 3.2 }
+    const sc = (ok ? 0 : 1000) + res.misses * 2 + res.late
+    if (sc < bs) { bs = sc; best = out }
+    if (sc === 0) break
+  }
+  return best
 }
