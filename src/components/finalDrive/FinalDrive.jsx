@@ -21,7 +21,7 @@ import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines
 import FieldView, { badgeSrc } from './FieldView'
 import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
-import { liveRoller } from '../../lib/finalDrive/live22'
+import { liveRoller, livePlay } from '../../lib/finalDrive/live22'
 import { kickFormation, kickChoreograph } from '../../lib/finalDrive/kick22'
 import { load as loadStore, update as updateStore, payDaily } from '../../lib/finalDrive/store'
 
@@ -346,6 +346,13 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     }
     const F = formFor(s0, kind, under)
     if (!F) return null
+    // the spike, the kneel and the field goal (or the extra point): the same live bodies as every other snap, so
+    // nobody jumps and the line plays it out; what the kick did is the engine's
+    if (P.ev === 'fg' || (P.ev === 'play' && (P.kind === 'spike' || P.kind === 'kneel'))) {
+      const call = P.ev === 'fg' ? 'fg' : P.kind
+      const { anim } = livePlay(F, { call, def: 'soft', yl: F.offTeam === 0 ? 100 - F.losY : F.losY, ytg: 10, down: 1, mine: F.offTeam === 0, fg: P.ev === 'fg' ? { good: !!P.good, miss: P.miss ?? null } : null, seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}|${call}`) })
+      return { ...anim, F, s0, key: ++playKey.current, celebrate: false }
+    }
     const routeOf = Object.fromEntries(men.map(m => [m.id, m.route]))
     const c = choreograph(F, evs, { seed: hashStr(`${runRef.current.drive.id}|${s0.snaps}|${s0.t}`), target: dec?.to ?? null, routeOf, oob: !!dec?.oob, action: dec?.route ? (dec.route.roll ? 'boot' : dec.route.pa ? 'pa' : 'none') : null, actionLoc: dec?.route?.loc ?? null })
     const td = ev.some(e => e.ev === 'score' && e.pts === 6 && e.team === 0)

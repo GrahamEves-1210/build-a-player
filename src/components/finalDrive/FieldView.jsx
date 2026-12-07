@@ -116,7 +116,7 @@ const SKIN = ['#8d5a3b', '#5e3c22', '#7a5030', '#9a6840', '#5e3c22', '#a87548', 
 
 // one man from above, at (cx, cy), facing ang (screen radians, 0 = right). R: his size. The parts in the order the
 // camera sees them: shadow, legs, arms, the pads and jersey, the number on his back, the helmet over it.
-function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, down = false, mine = false, ball = false, stance = false, skin = '#8d5a3b' }) {
+function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, down = false, mine = false, ball = false, stance = false, skin = '#8d5a3b', pose = 0, wave = 0 }) {
   const lw = Math.max(1.1, R * 0.12)
   ctx.save(); ctx.translate(cx, cy)
   // the player's own QB: the accent ring on the turf under him
@@ -143,7 +143,21 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
     ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, R * 0.15, 0, Math.PI * 2); ctx.fill()
     ctx.lineWidth = lw; ctx.strokeStyle = INK
   }
-  arm(-1, -sw, false); arm(1, sw, ball)
+  // what his hands are doing (the live snap says): straight, slim arms from the pads, never a bent elbow
+  //   1 hands on his man (a block, a wrap) · 2 the throw · 3 going up for the ball · 4 the scorer · 5 "incomplete"
+  const reach = (sx, hx, hy) => {
+    ctx.strokeStyle = INK; ctx.lineWidth = R * 0.34; ctx.beginPath(); ctx.moveTo(sx * R * 0.82, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
+    ctx.strokeStyle = kit.fill; ctx.lineWidth = R * 0.34 - lw * 2; ctx.beginPath(); ctx.moveTo(sx * R * 0.82, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, R * 0.15, 0, Math.PI * 2); ctx.fill()
+    ctx.lineWidth = lw; ctx.strokeStyle = INK
+  }
+  if (down) { arm(-1, -sw, false); arm(1, sw, ball) }
+  else if (pose === 1 || pose === 6) { reach(-1, -R * 0.5, -R * 0.98); reach(1, R * 0.5, -R * 0.98) }
+  else if (pose === 3) { reach(-1, -R * 0.34, -R * 1.08); reach(1, R * 0.34, -R * 1.08) }
+  else if (pose === 2) { arm(-1, 0, false); reach(1, R * 0.62, -R * 1.12) }
+  else if (pose === 4) { reach(-1, -R * 0.92, -R * 0.86); reach(1, R * 0.92, -R * 0.86) }
+  else if (pose === 5) { const w = Math.sin(wave * 9) * 0.5 + 0.5; reach(-1, -R * (0.95 + 0.5 * w), -R * (0.55 - 0.45 * w)); reach(1, R * (0.95 + 0.5 * w), -R * (0.55 - 0.45 * w)) }
+  else { arm(-1, -sw, false); arm(1, sw, ball) }
   // the pads and the jersey over them, the trim on the shoulders
   ctx.fillStyle = kit.fill; ctx.beginPath(); ctx.roundRect(-R * 1.18, -R * 0.45, R * 2.36, R * 1.25, R * 0.5); ctx.fill(); ctx.stroke()
   ctx.strokeStyle = kit.rim; ctx.lineWidth = Math.max(1.2, R * 0.13)
@@ -193,9 +207,9 @@ export default function FieldView({ s, drive, form, play, playKey, speed = 1, on
       if (skipRef) skipRef.current = () => { S.skip = true }
       const rate = 1 / (P.speed === 2 ? 0.5 : 1)
       let t = P.play ? ((now - S.t0) / 1000) * rate : 0
-      const end = P.play ? P.play.T + 0.9 : 0
+      const end = P.play ? P.play.T + (P.play.live ? 1.35 : 0.9) : 0
       if (P.play && (S.skip || t >= end)) { t = end; if (!S.done) { S.done = true; P.onDone?.() } }
-      draw(ctx, W, H, P, t, S)
+      drawField(ctx, W, H, P, t, S)
     }
     raf = requestAnimationFrame(frame)
     return () => { alive = false; cancelAnimationFrame(raf) }
@@ -222,7 +236,7 @@ export default function FieldView({ s, drive, form, play, playKey, speed = 1, on
   return <canvas ref={ref} className="fd-canvas" onClick={tap} aria-label="The field" />
 }
 
-function draw(ctx, W, H, P, t, S) {
+export function drawField(ctx, W, H, P, t, S) {
   const { s, drive, form, play } = P
   const margin = 2.2
   // px a yard: across, the whole width; along, stretched so about 46 yards fill the height (the men get room)
@@ -233,10 +247,16 @@ function draw(ctx, W, H, P, t, S) {
   const los = form?.losY ?? 50
   // the camera: ahead of the ball before the snap, on the ball during the play
   let want = los + dir * (form?.kick ? Math.min(visible * 0.36, 20) : visible * 0.12)
-  const fi = play ? Math.min(play.frames.length - 1, Math.max(0, Math.round(t / DT))) : -1
+  // (the snap is simulated thirty times a second; the field draws between two of them, so it moves at the screen's rate)
+  const ff = play ? Math.min(play.frames.length - 1, Math.max(0, t / DT)) : -1
+  const fi = play ? Math.floor(ff) : -1, fj = play ? Math.min(play.frames.length - 1, fi + 1) : -1, fu = play ? ff - fi : 0
+  const mix = (a, b) => a + (b - a) * fu
+  const mixA = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * fu }
+  let ballNow = null
   if (play) {
-    const b = play.ball[fi]
-    want = (b?.y ?? los) + dir * visible * 0.12
+    const b0 = play.ball[fi], b1 = play.ball[fj]
+    ballNow = b0 && b1 && b0.held === b1.held && !!b0.air === !!b1.air ? { ...b0, x: mix(b0.x, b1.x), y: mix(b0.y, b1.y), h: mix(b0.h ?? 0, b1.h ?? 0) } : b0
+    want = (ballNow?.y ?? los) + dir * visible * 0.12
   }
   // (before the snap the far end zone shows only a few yards of itself: the play and the field behind it fill the view)
   const edge = play ? 12 : 5
@@ -341,18 +361,40 @@ function draw(ctx, W, H, P, t, S) {
   // on his back. Each faces the way he moves (and keeps facing it when he stops).
   const [kitA, kitB] = kits(drive)
   const offKit = form.offTeam === 0 ? kitA : kitB, defKit = form.offTeam === 0 ? kitB : kitA
-  const R = Math.max(10, Math.min(14, k * 1.55))
-  const fr = play ? play.frames[fi] : null
+  const R = Math.max(9.2, Math.min(13.5, k * 1.4))
+  const fr = play ? play.frames[fi] : null, fr2 = play ? play.frames[fj] : null
+  // between plays nobody teleports: from where the last snap left them, the men hustle to where the next one lines up
+  const now = typeof performance !== 'undefined' ? performance.now() : 0
+  const sig = `${form.offTeam}|${form.losY}|${form.ballX}|${form.kick ? 1 : 0}|${form.list.length}`
+  const keyOf = (m, i) => `${m.side === 'o' ? form.offTeam : 1 - form.offTeam}|${m.role}|${m.num}|${m.name || i}`
+  if (!play && S.sig !== sig) {
+    if (S.spots && !form.kick && S.spotsAt && now - S.spotsAt < 4000) {
+      let far = 0
+      for (let i = 0; i < form.list.length; i++) { const m = form.list[i], p0 = S.spots.get(keyOf(m, i)); if (p0) far = Math.max(far, Math.hypot(p0.x - m.x0, p0.y - m.y0)) }
+      S.walk = far > 1.5 ? { t0: now, dur: Math.max(900, Math.min(1900, 800 + far * 32)), from: S.spots } : null
+    } else S.walk = null
+    S.sig = sig
+  }
+  if (play) { S.sig = null; S.walk = null }
+  const walkU = !play && S.walk ? Math.min(1, (now - S.walk.t0) / S.walk.dur) : 1
+  if (walkU >= 1) S.walk = null
+  const spots = play ? new Map() : null
   const after = play && t > play.T
   const fallen = after && play.tackler >= 0
   const order = form.list.map((m, i) => i).sort((a, b) => (fr ? fr[b].y - fr[a].y : form.list[b].y0 - form.list[a].y0) * dir)
-  const ballNow = play ? play.ball[fi] : null
   const cum = play ? strideOf(play) : null
   if (!play || S.faceKey !== P.playKey) { S.face = []; S.faceKey = P.playKey }
   const labels = [], tokBoxes = []
   for (const i of order) {
     const m = form.list[i]
-    const p = fr ? fr[i] : { x: m.x0, y: m.y0, vx: 0, vy: 0 }
+    let p = fr ? fr[i] : { x: m.x0, y: m.y0, vx: 0, vy: 0 }
+    if (fr && fr2 !== fr) { const q = fr2[i]; p = { ...p, x: mix(p.x, q.x), y: mix(p.y, q.y), a: p.a != null && q.a != null ? mixA(p.a, q.a) : p.a } }
+    let walking = false
+    if (S.walk) {
+      const p0 = S.walk.from.get(keyOf(m, i))
+      if (p0) { const e = walkU * walkU * (3 - 2 * walkU), dx = m.x0 - p0.x, dy = m.y0 - p0.y; walking = walkU < 0.94 && Math.hypot(dx, dy) > 1; p = { x: p0.x + dx * e, y: p0.y + dy * e, vx: walking ? dx : 0, vy: walking ? dy : 0, a: walking ? Math.atan2(dy, dx) : undefined, dist: Math.hypot(dx, dy) * e } }
+    }
+    if (spots) spots.set(keyOf(m, i), { x: p.x, y: p.y })
     const kit = m.side === 'o' ? offKit : defKit
     const cx = X(p.x), cy = Y(p.y)
     if (cy < -R * 3 || cy > H + R * 3) continue
@@ -366,12 +408,13 @@ function draw(ctx, W, H, P, t, S) {
     if (p.a != null) { ang = Math.atan2(-Math.sin(p.a) * ky, Math.cos(p.a) * k); S.face[i] = ang }
     else if (v > 0.8) { ang = Math.atan2(-p.vy * ky, p.vx * k); S.face[i] = ang }
     const down = !!p.dn || (fallen && (i === play.tackler || i === play.carrier)) || (play && play.tag === 'SACKED' && after && (i === play.carrier || i === play.tackler))
-    const phase = cum ? (cum[fi]?.[i] ?? 0) / 1.8 * Math.PI * 2 : 0
-    drawMan(ctx, cx, cy, R, ang, kit, { num: m.num, phase, run: v > 0.8 && !down, down, mine: !!m.mine, ball: !!(ballNow && ballNow.held === i), stance: !play && (m.role === 'ol' || m.role === 'dl'), skin: SKIN[hashStr(`${m.num}${m.side}${m.name || ''}`) % SKIN.length] })
+    const phase = cum ? (mix(cum[fi]?.[i] ?? 0, cum[fj]?.[i] ?? 0)) / 1.8 * Math.PI * 2 : walking ? (p.dist ?? 0) / 1.8 * Math.PI * 2 : 0
+    drawMan(ctx, cx, cy, R, ang, kit, { num: m.num, phase, run: (v > 0.8 || walking) && !down, down, mine: !!m.mine, ball: !!(ballNow && ballNow.held === i), stance: !play && !walking && (m.role === 'ol' || m.role === 'dl'), skin: SKIN[hashStr(`${m.num}${m.side}${m.name || ''}`) % SKIN.length], pose: play && !after ? (p.p | 0) : play ? ((p.p | 0) === 4 || (p.p | 0) === 5 ? p.p : 0) : 0, wave: t })
     // names: everyone's before the snap, the ball carrier's during and after it
     const showName = m.name && m.role !== 'ol' && m.role !== 'dl' && (!play ? true : (ballNow?.held === i || (after && (play.carrier === i || play.tackler === i))))
     if (showName) labels.push({ cx, cy, name: m.name, below: m.side === 'o' ? dir > 0 : dir < 0, prio: play && play.carrier === i ? 0 : m.mine ? 1 : m.side === 'o' ? 2 : 3 })
   }
+  if (spots) { S.spots = spots; S.spotsAt = now }
   // the names, where they fit: the ball carrier's first, then the offense's, then the defense's; one that would sit on
   // another (or on a man) tries the other side of him, and is left off if that's taken too
   ctx.font = `600 ${W < 500 ? 13 : 14}px ${BODY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
@@ -391,7 +434,7 @@ function draw(ctx, W, H, P, t, S) {
     }
   }
   // the ball: on the ground before the snap, in the air (with its shadow), loose on the turf
-  if (!play) drawBall(ctx, X(form.ballX), Y(los) + dir * 0, k, 0)
+  if (!play) { if (walkU >= 1) drawBall(ctx, X(form.ballX), Y(los) + dir * 0, k, 0) }
   else if (ballNow && ballNow.held == null) {
     const lift = (ballNow.h ?? 0) * k * 0.55
     if (ballNow.air) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X(ballNow.x), Y(ballNow.y), k * 0.5, k * 0.3, 0, 0, Math.PI * 2); ctx.fill() }
@@ -399,7 +442,7 @@ function draw(ctx, W, H, P, t, S) {
   }
   // what happened, by the spot, once it's over
   if (play && after && play.tag) {
-    const b = play.ball[fi]
+    const b = ballNow ?? play.ball[fi]
     const big = play.tag === 'TOUCHDOWN' || play.tag === "IT'S GOOD"
     ctx.font = `${big ? 22 : 15}px ${LABEL}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     const word = play.tag

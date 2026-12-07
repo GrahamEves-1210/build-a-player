@@ -35,7 +35,7 @@ export const ROUTE_SHAPES = {
   drag: [[0, 0], [1.2, 1.6], [6, 3], [19, 3.5]],
   flat: [[0, 0], [-3, 1], [-9, 2.5]],
   angle: [[0, 0], [2.5, 0.5], [1.5, 4], [6, 6]],
-  screen: [[0, 0], [-2, -1.5], [-5, -2]],
+  screen: [[0, 0], [-2.5, 0.7], [-6.5, 2.8]],
   block: [[0, 0], [0, 0.6]],
 }
 // which way is "in" for a man: toward the ball (a back offset to the strong side runs his flat to the strong side)
@@ -103,7 +103,7 @@ export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'li
   const list = []
   const at = (x, back) => ({ x: clip(x, 1, FIELD_W - 1), y: losY - dir * back })
   // (each man's own wobble: his spot, and his route's stem and break this snap)
-  const add = (side, role, p, o) => { const x = role === 'ol' || role === 'qb' || role === 'k' ? o.x : clip(o.x + jig(side === 'd' ? 1.1 : 0.9), 1, FIELD_W - 1), y = role === 'ol' || role === 'dl' || role === 'qb' || role === 'k' ? o.y : o.y + jig(side === 'd' ? (role === 's' ? 2 : 0.9) : 0.3); list.push({ side, role, name: p?.name ?? null, num: String(p?.num ?? ''), ...o, x, y, x0: x, y0: y, jit: { d: 0.86 + rj() * 0.28, l: 0.8 + rj() * 0.45 }, lag: rj() * 0.3 }) }
+  const add = (side, role, p, o) => { const x = role === 'ol' || role === 'qb' || role === 'k' ? o.x : clip(o.x + jig(role === 'dl' ? 0.25 : side === 'd' ? 1.0 : 0.9), 1, FIELD_W - 1), y = role === 'ol' || role === 'dl' || role === 'qb' || role === 'k' ? o.y : o.y + jig(side === 'd' ? (role === 's' ? 2 : 0.9) : 0.3); list.push({ side, role, name: p?.name ?? null, num: String(p?.num ?? ''), ...o, x, y, x0: x, y0: y, jit: { d: 0.86 + rj() * 0.28, l: 0.8 + rj() * 0.45 }, lag: rj() * 0.3 }) }
   // the line: center over the ball, splits a little over two yards
   ;[-2, -1, 0, 1, 2].forEach((k, i) => add('o', 'ol', { num: OL_NUMS[i] }, { ...at(ballX + k * 2.9 * R, 0.9), slot: k }))
   if (kind === 'fg' || kind === 'punt') {
@@ -120,16 +120,16 @@ export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'li
     const slotX = sd => (wide(sd) > 0 ? Math.max(ballX + 8, FIELD_W - 15) : Math.min(ballX - 8, 15))
     O.elig.forEach(p => {
       // the back: offset to the side his release goes to (a flood's flat from the flooded side), behind the QB under center
-      if (p.pos === 'RB') { add('o', 'rb', p, { ...at(under ? ballX : ballX + wide(p.side) * 3.3, under ? 6.5 : 5.4), id: p.id, route: p.route }); return }
+      if (p.pos === 'RB') { add('o', 'rb', p, { ...at(under ? ballX : ballX + wide(p.side) * 2.8, under ? 6.5 : 5.5), id: p.id, route: p.route }); return }
       const n = used[p.side]++
       // the first man to a side is out wide; the next is the slot, or a tight end on the line; a third (trips) the
       // other of those two, or between the slot and the tackle
-      const te = ballX + wide(p.side) * 7.3, sl = slotX(p.side), had = spots[p.side]
+      const te = ballX + wide(p.side) * 8.8, sl = slotX(p.side), had = spots[p.side]
       let x, back
       if (n === 0) { x = wide(p.side) > 0 ? FIELD_W - 7 : 7; back = 1 }
       else if (p.pos === 'TE' && !had.includes('te')) { x = te; back = 0.9; had.push('te') }
       else if (!had.includes('slot')) { x = sl; back = 1.6; had.push('slot') }
-      else { x = had.includes('te') ? te + wide(p.side) * 1.6 : (sl + te) / 2; back = had.includes('te') ? 1.4 : 1.5 }
+      else { x = had.includes('te') ? te + wide(p.side) * 2.8 : (sl + te) / 2; back = had.includes('te') ? 1.5 : 1.5 }
       add('o', p.pos === 'TE' ? 'te' : 'wr', p, { ...at(x, back), id: p.id, route: p.route, wideSide: p.side })
     })
     add('o', 'qb', O.qb, { ...at(ballX, under ? 2.7 : 5), id: 'qb', mine: offTeam === 0 })
@@ -141,7 +141,7 @@ export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'li
   const wideL = recs.filter(m => m.x < MID).sort((a, b) => a.x - b.x)[0], wideR = recs.filter(m => m.x >= MID).sort((a, b) => b.x - a.x)[0]
   const outside = [wideL, wideR].filter(Boolean)
   const slot = recs.filter(m => !outside.includes(m)).sort((a, b) => Math.abs(b.x - MID) - Math.abs(a.x - MID))[0]
-  ; [-4.4, -1.5, 1.5, 4.4].forEach((k, i) => add('d', 'dl', D.dl[i], { ...dd(ballX + k * R, 1.05), gap: k }))
+  ; [-6.9, -1.6, 3.3, 6.9].forEach((k, i) => add('d', 'dl', D.dl[i], { ...dd(ballX + k * R, 1.3), gap: k }))
   const cbDepth = look === 'shell' ? 7.5 : look === 'light' ? 5.5 : 1.6
   // two corners every snap: on the men out wide, or out at the numbers when nobody's there
   for (let i = 0; i < 2; i++) { const m = outside[i]; const x = m ? m.x + (m.x < MID ? 0.8 : -0.8) : (outside[0] && outside[0].x < MID ? FIELD_W - 8 : 8); add('d', 'cb', D.cb[i], { ...dd(x, cbDepth), cover: m?.id ?? null }) }
@@ -149,16 +149,27 @@ export function formation({ offTeam, losY, ballX, drive, men, qbName, look = 'li
     for (let i = 0; i < 3; i++) add('d', 'lb', D.lb[i], dd(ballX + (i - 1) * 4.5, kind === 'punt' ? 5 : 1.6))
     add('d', 's', D.s[0], dd(MID, kind === 'punt' ? 42 : 3)); add('d', 's', D.s[1], dd(ballX + 6, 2.5))
   } else if (look === 'load') {
-    ;[-3.2, 0, 3.2].forEach((k, i) => add('d', 'lb', D.lb[i], dd(ballX + k * R, 4.6)))
+    ;[-4.6, 0, 4.6].forEach((k, i) => add('d', 'lb', D.lb[i], dd(ballX + k * R, 4.6)))
     add('d', 's', D.s[0], dd(ballX + 6.5 * R, 6)); add('d', 's', D.s[1], dd(MID, 13.5))
   } else if (look === 'blitz') {
-    ;[-2.4, 2.4].forEach((k, i) => add('d', 'lb', D.lb[i], dd(ballX + k * R, 2.4)))
+    ;[-4.2, 0.9].forEach((k, i) => add('d', 'lb', D.lb[i], dd(ballX + k * R, 2.9)))
     add('d', 'nb', D.cb[2], dd(slot ? slot.x + (slot.x < MID ? 1.2 : -1.2) : ballX - 8, 2.2))
     add('d', 's', D.s[0], dd(MID + 3, 8)); add('d', 's', D.s[1], dd(MID - 2, 14))
   } else {
-    ;[-2.6, 2.6].forEach((k, i) => add('d', 'lb', D.lb[i], dd(ballX + k * R, 5.2)))
+    ;[-3.2, 3.2].forEach((k, i) => add('d', 'lb', D.lb[i], dd(ballX + k * R, 5.2)))
     add('d', 'nb', D.cb[2], dd(slot ? slot.x + (slot.x < MID ? 1 : -1) : ballX - 8, look === 'shell' ? 6 : 4.5))
     add('d', 's', D.s[0], dd(MID - 10, look === 'shell' ? 14 : 12)); add('d', 's', D.s[1], dd(MID + 10, look === 'shell' ? 14 : 12))
+  }
+  // nobody lines up on top of anybody: men who would be shoulder into shoulder slide apart along the line (the
+  // five linemen, the quarterback and the kicker stay where the ball puts them)
+  if (kind === 'normal') for (let it = 0; it < 6; it++) for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
+    const A = list[a], B = list[b], dx = B.x - A.x, dy = B.y - A.y
+    if (Math.hypot(dx * 0.55, dy) >= 1.3) continue
+    const fixed = m => m.role === 'ol' || m.role === 'qb' || m.role === 'k' || m.role === 'dl'
+    const need = (Math.sqrt(Math.max(0, 1.69 - dy * dy)) / 0.55 - Math.abs(dx)) + 0.05, sg = dx >= 0 ? 1 : -1
+    const wa = fixed(A) ? 0 : 1, wb = fixed(B) ? 0 : 1; if (!wa && !wb) continue
+    A.x = clip(A.x - sg * need * wa / (wa + wb), 1, FIELD_W - 1); B.x = clip(B.x + sg * need * wb / (wa + wb), 1, FIELD_W - 1)
+    A.x0 = A.x; B.x0 = B.x
   }
   return { list, dir, losY, ballX, offTeam }
 }

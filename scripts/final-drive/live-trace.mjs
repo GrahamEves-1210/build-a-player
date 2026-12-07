@@ -20,6 +20,6 @@ console.log('tag', anim.tag, 'T', anim.T.toFixed(2), 'carrier', anim.carrier, F.
 const ab = r => ({ ol: 'O', qb: 'Q', rb: 'R', wr: 'W', te: 'T', dl: 'd', lb: 'l', cb: 'c', nb: 'n', s: 's' }[r] ?? '?')
 for (let f = 0; f < anim.frames.length; f += +every) {
   const fr = anim.frames[f], b = anim.ball[f]
-  console.log(`t=${(f / 30).toFixed(2)} ball ${b.x.toFixed(1)},${(b.y - 40).toFixed(1)} h${b.h.toFixed(1)}${b.held != null ? ' held ' + ab(F.list[b.held].role) + b.held : b.air ? ' air' : b.loose ? ' loose' : ''}  ` + fr.map((p, i) => `${ab(F.list[i].role)}${i}:${p.x.toFixed(0)},${(p.y - 40).toFixed(0)}${p.dn ? '_' : ''}`).join(' '))
+  console.log(`t=${(f / 30).toFixed(2)} ball ${b.x.toFixed(1)},${(b.y - 40).toFixed(1)} h${b.h.toFixed(1)}${b.held != null ? ' held ' + ab(F.list[b.held].role) + b.held : b.air ? ' air' : b.loose ? ' loose' : ''}  ` + fr.map((p, i) => `${ab(F.list[i].role)}${i}:${p.x.toFixed(0)},${(p.y - 40).toFixed(0)}${p.dn ? '_' : ''}${p.e ? '*' : ''}`).join(' '))
 }
 await server.close()
