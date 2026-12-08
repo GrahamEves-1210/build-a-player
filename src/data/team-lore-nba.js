@@ -401,7 +401,7 @@ export const NBA_LORE = {
     },
     g: {
       guard: [L('Tony Parker', 'was the MVP of the 2007 Finals', { n: 9, ret: true, rings: 4 }), L('Manu Ginobili', 'won four championships, most of them coming off the bench', { n: 20, ret: true, rings: 4 }), L('George Gervin', 'won four scoring titles', { n: 44, ret: true })],
-      wing: [L('Kawhi Leonard', 'was the MVP of the 2014 Finals', { rings: 1 }), L('Sean Elliott', 'hit the shot they call the Memorial Day Miracle in 1999', { n: 32, ret: true, rings: 1 })],
+      wing: [L('Kawhi Leonard', 'was the MVP of the 2014 Finals', { rings: 1 }), L('Sean Elliott', 'hit the corner three that won Game 2 of the 1999 West finals', { n: 32, ret: true, rings: 1 })],
       big: [L('Tim Duncan', 'won five championships and three Finals MVP awards', { n: 21, ret: true, rings: 5, dr: 'with the first pick in 1997' }), L('David Robinson', 'was the league MVP in 1995 and scored 71 points in a game', { n: 50, ret: true, rings: 2, dr: 'with the first pick in 1987' }), L('Victor Wembanyama', 'was the Rookie of the Year in 2024', { n: 1, on: 'was the Rookie of the Year here in 2024', dr: 'with the first pick in 2023' })],
     },
     rec: { pts: ['Tim Duncan', 26496] },

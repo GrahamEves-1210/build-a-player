@@ -62,7 +62,7 @@ export const NFL_LORE = {
       wr: [L('Mark Clayton', 'caught 18 touchdown passes in 1984'), L('Paul Warfield', 'averaged more than 20 yards a catch for his career and is in the Hall of Fame')],
       ol: [L('Dwight Stephenson', 'made five straight Pro Bowls at center and is in the Hall of Fame'), L('Larry Little', 'pulled in front of the backs on the perfect-season team and is in the Hall of Fame')],
       dl: [L('Jason Taylor', 'was the Defensive Player of the Year in 2006')],
-      lb: [L('Zach Thomas', 'made seven Pro Bowls and is in the Hall of Fame'), L('Nick Buoniconti', 'ran the defense they called the No-Name Defense')],
+      lb: [L('Zach Thomas', 'made seven Pro Bowls and is in the Hall of Fame'), L('Nick Buoniconti', 'ran the defense on the unbeaten 1972 team')],
       db: [L('Jake Scott', 'was the MVP of Super Bowl VII'), L('Dick Anderson', 'was the Defensive Player of the Year in 1973')],
     },
     rec: { passYds: ['Dan Marino', 61361] },
@@ -326,7 +326,7 @@ export const NFL_LORE = {
       qb: [L('Ken Stabler', 'was the league MVP in 1974 and won Super Bowl XI', { rings: 1 }), L('Jim Plunkett', 'won two Super Bowls with the Raiders', { rings: 2 }), L('Rich Gannon', 'was the league MVP in 2002')],
       rb: [L('Marcus Allen', 'was the MVP of Super Bowl XVIII and the league MVP in 1985', { rings: 1 })],
       wr: [L('Tim Brown', 'caught 1,070 passes as a Raider'), L('Fred Biletnikoff', 'was the MVP of Super Bowl XI', { rings: 1 }), L('Cliff Branch', 'won three Super Bowls with the Raiders', { rings: 3 })],
-      te: [L('Dave Casper', 'made the catch they call the Ghost to the Post'), L('Todd Christensen', 'led the league in catches twice')],
+      te: [L('Dave Casper', 'made the game-tying catch in the double-overtime playoff win at Baltimore in 1977'), L('Todd Christensen', 'led the league in catches twice')],
       ol: [L('Gene Upshaw', 'played in Super Bowls in three different decades', { rings: 2 }), L('Jim Otto', 'started every game for 15 seasons at center')],
       dl: [L('Howie Long', 'made eight Pro Bowls', { rings: 1 })],
       lb: [L('Ted Hendricks', 'won three Super Bowls with the Raiders', { rings: 3 }), L('Rod Martin', 'intercepted three passes in Super Bowl XV')],
@@ -359,7 +359,7 @@ export const NFL_LORE = {
   DAL: {
     town: 'Dallas',
     mark: 'The Cowboys won three Super Bowls in four seasons, from 1992 through 1995.',
-    ache: 'The Cowboys lost the 1981 NFC Championship Game in San Francisco on the play they call The Catch.',
+    ache: 'The Cowboys lost the 1981 NFC Championship Game in San Francisco on a touchdown catch in the last minute.',
     rivals: {
       PHI: 'Cowboys and Eagles have played twice a year since Dallas came into the league in 1960.',
       WAS: 'Cowboys against Washington goes back to 1960, the year Dallas came into the league.',
@@ -433,7 +433,7 @@ export const NFL_LORE = {
       rb: [L('John Riggins', 'was the MVP of Super Bowl XVII', { n: 44, rings: 1 }), L('Larry Brown', 'was the league MVP in 1972')],
       wr: [L('Art Monk', 'won three Super Bowls here and is in the Hall of Fame', { n: 81, rings: 3 }), L('Charley Taylor', 'retired as the league\'s all-time leader in catches')],
       te: [L('Chris Cooley', 'caught 429 passes for the franchise')],
-      ol: [L('Russ Grimm', 'anchored the line they called the Hogs', { rings: 3 }), L('Joe Jacoby', 'went undrafted and won three Super Bowls at tackle', { rings: 3 })],
+      ol: [L('Russ Grimm', 'anchored the offensive line', { rings: 3 }), L('Joe Jacoby', 'went undrafted and won three Super Bowls at tackle', { rings: 3 })],
       dl: [L('Ryan Kerrigan', 'had 95.5 sacks for Washington'), L('Charles Mann', 'won two Super Bowls at defensive end', { rings: 2 })],
       lb: [L('London Fletcher', 'played in every game for 16 seasons'), L('Chris Hanburger', 'made nine Pro Bowls at linebacker')],
       db: [L('Darrell Green', 'played 20 seasons, every one of them for Washington', { n: 28, ret: true, rings: 2 })],
@@ -458,7 +458,7 @@ export const NFL_LORE = {
       ol: [L('Olin Kreutz', 'made six Pro Bowls at center'), L('Jimbo Covert', 'protected the blind side for the 1985 champions and is in the Hall of Fame', { rings: 1 })],
       dl: [L('Richard Dent', 'was the MVP of Super Bowl XX', { rings: 1 }), L('Dan Hampton', 'made the Pro Bowl at both end and tackle', { rings: 1 })],
       lb: [L('Dick Butkus', 'made eight Pro Bowls in nine seasons', { n: 51, ret: true }), L('Mike Singletary', 'was the Defensive Player of the Year twice', { n: 50, rings: 1 }), L('Brian Urlacher', 'was the Defensive Player of the Year in 2005', { n: 54 })],
-      db: [L('Charles Tillman', 'forced fumbles with a punch that carries his nickname, the Peanut Punch'), L('Gary Fencik', 'intercepted 38 passes for the Bears', { rings: 1 })],
+      db: [L('Charles Tillman', 'forced 44 fumbles by punching the ball out'), L('Gary Fencik', 'intercepted 38 passes for the Bears', { rings: 1 })],
     },
     rec: { passYds: ['Jay Cutler', 23443], rushYds: ['Walter Payton', 16726] },
   },
@@ -506,7 +506,7 @@ export const NFL_LORE = {
   },
   MIN: {
     town: 'Minnesota',
-    mark: 'The Vikings of the 1970s were built on a defensive line they called the Purple People Eaters.',
+    mark: 'The Vikings of the 1970s were built on one of the great defensive lines in league history.',
     ache: 'The 1998 Vikings went 15-1, set the league scoring record and lost the NFC Championship Game at home in overtime.',
     rivals: {
       GB: 'Vikings and Packers have played twice a year since Minnesota came into the league in 1961.',
@@ -528,7 +528,7 @@ export const NFL_LORE = {
   // ── NFC South ─────────────────────────────────────────────────────────────
   ATL: {
     town: 'Atlanta',
-    mark: 'The 1998 Falcons, the team they called the Dirty Birds, won the NFC Championship Game on the road in overtime.',
+    mark: 'The 1998 Falcons won the NFC Championship Game on the road in overtime.',
     ache: 'The Falcons led Super Bowl LI 28-3 in the third quarter and lost in overtime.',
     rivals: {
       NO: 'Falcons and Saints have been rivals since New Orleans came into the league in 1967.',
@@ -660,7 +660,7 @@ export const NFL_LORE = {
     g: {
       qb: [L('Joe Montana', 'won four Super Bowls and never threw an interception in any of them', { n: 16, ret: true, rings: 4 }), L('Steve Young', 'threw six touchdown passes in Super Bowl XXIX', { n: 8, ret: true, rings: 1 })],
       rb: [L('Frank Gore', 'ran for 11,073 yards as a 49er', { n: 21 }), L('Roger Craig', 'was the first player with 1,000 yards rushing and 1,000 receiving in one season', { rings: 3 })],
-      wr: [L('Jerry Rice', 'won three Super Bowls here and retired with every major receiving record', { n: 80, ret: true, rings: 3 }), L('Dwight Clark', 'made the play they call The Catch', { n: 87, ret: true, rings: 2 }), L('Terrell Owens', 'caught 20 passes in one game in 2000')],
+      wr: [L('Jerry Rice', 'won three Super Bowls here and retired with every major receiving record', { n: 80, ret: true, rings: 3 }), L('Dwight Clark', 'caught the winning touchdown in the 1981 NFC Championship Game', { n: 87, ret: true, rings: 2 }), L('Terrell Owens', 'caught 20 passes in one game in 2000')],
       te: [L('George Kittle', 'had 1,377 receiving yards in 2018, the record for a tight end at the time', { n: 85 }), L('Brent Jones', 'won three Super Bowls at tight end', { rings: 3 })],
       ol: [L('Joe Staley', 'made six Pro Bowls at left tackle'), L('Bob St. Clair', 'made five Pro Bowls at tackle and is in the Hall of Fame', { n: 79, ret: true })],
       dl: [L('Bryant Young', 'played 14 seasons, every one for the 49ers, and is in the Hall of Fame', { rings: 1 }), L('Nick Bosa', 'was the Defensive Player of the Year in 2022', { n: 97, on: 'has been the Defensive Player of the Year here' })],
@@ -671,7 +671,7 @@ export const NFL_LORE = {
   },
   SEA: {
     town: 'Seattle',
-    mark: 'The Seahawks defense they called the Legion of Boom allowed the fewest points in the league four years in a row, from 2012 through 2015.',
+    mark: 'The Seahawks defense allowed the fewest points in the league four years in a row, from 2012 through 2015.',
     ache: 'The Seahawks had the ball at the one-yard line with a chance to win Super Bowl XLIX and threw an interception.',
     rivals: {
       SF: 'Seahawks and 49ers played for the NFC title in the 2013 season, and it ended on a tipped pass in the end zone.',
@@ -679,7 +679,7 @@ export const NFL_LORE = {
     },
     g: {
       qb: [L('Russell Wilson', 'won Super Bowl XLVIII in his second season', { n: 3, rings: 1 }), L('Matt Hasselbeck', 'took the Seahawks to their first Super Bowl')],
-      rb: [L('Shaun Alexander', 'scored 28 touchdowns in 2005 and was the league MVP'), L('Marshawn Lynch', 'made the run they call the Beast Quake in the 2010 playoffs', { rings: 1 })],
+      rb: [L('Shaun Alexander', 'scored 28 touchdowns in 2005 and was the league MVP'), L('Marshawn Lynch', 'broke nine tackles on a 67-yard touchdown run in the 2010 playoffs', { rings: 1 })],
       wr: [L('Steve Largent', 'retired with the league records for catches, yards and touchdown catches', { n: 80, ret: true })],
       ol: [L('Walter Jones', 'made nine Pro Bowls at left tackle', { n: 71, ret: true })],
       dl: [L('Cortez Kennedy', 'was the Defensive Player of the Year in 1992 on a team that won two games', { n: 96, ret: true })],

@@ -148,7 +148,7 @@ export const RESUMES = {
     R('Bruce Smith', 19, 11, 8, 2, 0, 10, { sacks: 200 }),
     R('Aaron Donald', 10, 10, 8, 3, 1, 5, { sacks: 111 }),
     R('Deacon Jones', 14, 8, 5, 2, 0, 3, { sacks: 173.5 }),
-    R('Mean Joe Greene', 13, 10, 5, 2, 4, 8, { sacks: 77.5 }),
+    R('Joe Greene', 13, 10, 5, 2, 4, 8, { sacks: 77.5 }),
     R('JJ Watt', 12, 5, 5, 3, 0, 7, { sacks: 114.5 }),
     R('Alan Page', 15, 9, 5, 1, 1, 10, { sacks: 148.5 }),
     R('Merlin Olsen', 15, 14, 5, 0, 0, 6, { sacks: 91 }),

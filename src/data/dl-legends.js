@@ -219,7 +219,7 @@ const _DL_LEGENDS = [
     attrs: { getOff: 7, speed: 5, powerMoves: 9, finesseMoves: 5, strength: 9, playRecognition: 8, bend: 6, blockShed: 9 } },
   { name: "Brandon Graham", short: "Graham", team: 'PHI', teamName: "Philadelphia Eagles", pos: 'EDGE', subpos: 'edge', skin: '#5e3c22', height: 74, weight: 265, number: 55, starter: true, years: "2010-25",
     attrs: { getOff: 9, speed: 6, powerMoves: 9, finesseMoves: 6, strength: 10, playRecognition: 8, bend: 9, blockShed: 9 } },
-  { name: "Mean Joe Greene", short: "Greene", team: 'PIT', teamName: "Pittsburgh Steelers", pos: 'DT', subpos: 'dt', skin: '#5e3c22', height: 76, weight: 275, number: 75, starter: true, years: "1969-81",
+  { name: "Joe Greene", short: "Greene", team: 'PIT', teamName: "Pittsburgh Steelers", pos: 'DT', subpos: 'dt', skin: '#5e3c22', height: 76, weight: 275, number: 75, starter: true, years: "1969-81",
     attrs: { getOff: 10, speed: 6, powerMoves: 11, finesseMoves: 5, strength: 11, playRecognition: 10, bend: 9, blockShed: 10 } },
   { name: "L.C. Greenwood", short: "Greenwood", team: 'PIT', teamName: "Pittsburgh Steelers", pos: 'EDGE', subpos: 'edge', skin: '#5e3c22', height: 78, weight: 245, number: 68, starter: true, years: "1969-81",
     attrs: { getOff: 9, speed: 6, powerMoves: 10, finesseMoves: 6, strength: 10, playRecognition: 9, bend: 10, blockShed: 9 } },

@@ -602,13 +602,13 @@ export const SOCCER_LORE = {
   LYO: {
     town: 'Lyon', lg: [7, 2008], eu: [0, null],
     mark: 'Lyon won seven league titles in a row from 2002 to 2008.',
-    rivals: { OLM: 'Lyon against Marseille is the match they call the Olympico.' },
+    rivals: { OLM: 'Lyon against Marseille is one of the biggest rivalries in France.' },
     g: { st: [L('Fleury Di Nallo', 'scored 222 goals for Lyon'), L('Alexandre Lacazette', 'scored more than 200 goals for Lyon across two spells'), L('Sonny Anderson', 'was the league\'s top scorer in 2000 and 2001'), L('Karim Benzema', 'came through the academy and was the league\'s top scorer at 20')] },
   },
   OLM: {
     town: 'Marseille', lg: [9, 2010], eu: [1, 1993],
     mark: 'Marseille won the Champions League in 1993, the first French club to do it.',
-    rivals: { PSG: 'Marseille against Paris is the Classique, the biggest match in France.', LYO: 'Marseille against Lyon is the match they call the Olympico.' },
+    rivals: { PSG: 'Marseille against Paris is the Classique, the biggest match in France.', LYO: 'Marseille against Lyon is one of the biggest rivalries in France.' },
     g: { st: [L('Jean-Pierre Papin', 'was the league\'s top scorer five seasons in a row and won the Ballon d\'Or in 1991'), L('Josip Skoblar', 'scored 44 league goals in 1970-71'), L('Didier Drogba', 'scored 32 goals in his one season here')] },
   },
   NIC: {

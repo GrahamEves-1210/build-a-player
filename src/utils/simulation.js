@@ -2889,7 +2889,7 @@ const ALLTIME_DPOY_POOL = [
   // Watt is labelled EDGE but keeps the interior stat line he has always drawn here
   { name: 'J.J. Watt',         team: 'HOU', pos: 'EDGE', tier: 'A', weight: 14, statsAs: 'DT' },
   { name: 'Ray Lewis',         team: 'BAL', pos: 'LB',   tier: 'B', weight: 10 },
-  { name: 'Mean Joe Greene',   team: 'PIT', pos: 'DT',   tier: 'B', weight: 8  },
+  { name: 'Joe Greene',   team: 'PIT', pos: 'DT',   tier: 'B', weight: 8  },
   { name: 'Deacon Jones',      team: 'LAR', pos: 'EDGE', tier: 'B', weight: 8  },
 ]
 

@@ -155,7 +155,7 @@ export function make({ v, seed, def, cast }) {
       const why = !lastMiss ? '' : lastMiss.kind === 'bait' ? ' · took the fake' : lastMiss.kind === 'early' ? ' · went early' : lastMiss.kind === 'late' ? ' · too slow' : lastMiss.how === 'pick' ? ' · picked off' : lastMiss.how === 'charge' ? ' · charge' : ' · blocked'
       const outs = misses.filter(p => p.res.kind === 'late').length
       g.done = outcome(hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, hit ? `${made} of ${rounds} breaks` : `${made} of ${rounds}${why}`, { made, of: rounds }, !hit && outs > 0 && outs >= misses.length)
-      const tw = hit ? (made === rounds ? 'SHOWTIME' : 'ON THE RUN') : 'NO EASY ONES'
+      const tw = hit ? (made === rounds ? 'ALL THE WAY' : 'ON THE RUN') : 'NO EASY ONES'
       g.later = { text: tw, good: hit, at: g.t + res.beat - 200, size: tw.length > 10 ? 34 : 44 }
       g.outro = res.beat + 1100
     }

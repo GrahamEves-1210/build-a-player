@@ -31,7 +31,7 @@ export const ALLTIME_TEAM_RATINGS = {
   CHA: { off: 79, def: 75 }, // Mourning / Larry Johnson era — fun but not deep
   CHI: { off: 90, def: 93 }, // Jordan two three-peats — top-3 dynasty in NBA history
   CLE: { off: 84, def: 82 }, // LeBron eras: 2007 / 2016 champion / multiple Finals runs
-  DET: { off: 82, def: 90 }, // Bad Boys + 2004 Pistons — historically elite defense
+  DET: { off: 82, def: 90 }, // late-80s + 2004 Pistons — historically elite defense
   IND: { off: 83, def: 85 }, // Reggie Miller / Paul George era — top East contender
   MIA: { off: 87, def: 87 }, // LeBron/Wade/Bosh two-peat + Wade 2006 — back-to-back champs
   MIL: { off: 85, def: 83 }, // Kareem era + Giannis 2021 championship
@@ -46,7 +46,7 @@ export const ALLTIME_TEAM_RATINGS = {
   GSW: { off: 95, def: 87 }, // 73-9 Warriors + Curry dynasty — greatest offense in NBA history
   HOU: { off: 87, def: 86 }, // Hakeem two-peat + Twin Towers + Harden MVP era
   LAC: { off: 82, def: 80 }, // CP3 / Blake Griffin / DeAndre — perennial contender era
-  LAL: { off: 93, def: 88 }, // Showtime + Kobe/Shaq three-peat + LeBron — most titles in NBA
+  LAL: { off: 93, def: 88 }, // 1980s + Kobe/Shaq three-peat + LeBron — most titles in NBA
   MEM: { off: 79, def: 83 }, // Grit-and-grind era — Gasol/Randolph excellent defense (peak ~57W)
   MIN: { off: 83, def: 80 }, // Kevin Garnett era — best team that never reached Finals
   NOP: { off: 80, def: 79 }, // Chris Paul era + Anthony Davis — brief windows of excellence (peak ~56W)

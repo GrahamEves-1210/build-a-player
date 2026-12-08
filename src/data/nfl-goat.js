@@ -147,7 +147,7 @@ export const NFL_GOAT = {
     { rank: 2, name: 'Reggie White', team: 'PHI', years: '1985–2000', rings: 1, pos: 'EDGE', sacks: 198 },
     { rank: 3, name: 'Bruce Smith', team: 'BUF', years: '1985–2003', rings: 0, pos: 'EDGE', sacks: 200 },
     { rank: 4, name: 'Aaron Donald', team: 'LAR', years: '2014–2023', rings: 1, pos: 'DT', sacks: 111 },
-    { rank: 5, name: 'Mean Joe Greene', team: 'PIT', years: '1969–1981', rings: 4, pos: 'DT', sacks: 78.5 },
+    { rank: 5, name: 'Joe Greene', team: 'PIT', years: '1969–1981', rings: 4, pos: 'DT', sacks: 78.5 },
     { rank: 6, name: 'Deacon Jones', team: 'LAR', years: '1961–1974', rings: 0, pos: 'EDGE', sacks: 173.5 },
     { rank: 7, name: 'JJ Watt', team: 'HOU', years: '2011–2022', rings: 0, pos: 'EDGE', sacks: 114.5 },
     { rank: 8, name: 'Merlin Olsen', team: 'LAR', years: '1962–1976', rings: 0, pos: 'DT', sacks: 94 },
