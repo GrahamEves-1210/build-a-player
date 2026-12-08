@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import { eraBriefing, eraLeagueYear, eraHistory } from '../../lib/eraTimeline'
 import './career-era.css'
 
+const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
 const mvpText = (list, two) => list.filter(m => m.names.length).map(m => ({ k: two && m.lg ? `MVP · ${m.lg}` : 'MVP', v: m.names.join(' and '), me: m.me }))
 // his season in one line: the club and its record, how far it went, his biggest honor
 function hisLine(c, s, finalName) {
@@ -46,12 +47,22 @@ export function EraYear({ c, s }) {
     <section className="ag-card cr-lg ag-pop" style={{ '--d': '80ms' }}>
       <div className="cr-lg-head"><span className="ag-eyebrow">THE YEAR IN THE LEAGUE · {y.label}</span></div>
       <dl className="cr-lg-rows">{rows.map(r => <div key={r.k} className={r.me ? 'is-me' : ''}><dt>{r.k}</dt><dd>{r.logo && <img src={r.logo} alt="" />}{r.v}</dd></div>)}</dl>
+      {y.leaders?.rows.length > 0 && <Leaders L={y.leaders} />}
       {y.events.length > 0 && <Block title="DURING THE SEASON" list={y.events} />}
       {y.marks.length > 0 && <Block title="THE RECORD BOOK" list={y.marks} />}
       {y.farewells.length > 0 && <Block title="LAST SEASONS" list={y.farewells} />}
     </section>
   )
 }
+// the league's leaders in his number that season, his line where it ranks (a gap before his row when he's outside the top)
+const Leaders = ({ L }) => (
+  <div className="cr-lg-block">
+    <span className="cr-lg-sub">LEAGUE LEADERS · {L.title}</span>
+    <ol className="cr-lg-lead">
+      {L.rows.map((r, i) => <li key={`${r.rank}-${r.name}`} className={`${r.me ? 'is-me' : ''}${i > 0 && r.rank > L.rows[i - 1].rank + 1 ? ' is-gap' : ''}`}><i>{r.rank}</i><b>{r.name}</b>{r.team && <small>{r.team}</small>}<em>{r.val} <small>{L.unit}</small></em></li>)}
+    </ol>
+  </div>
+)
 const Block = ({ title, list }) => <div className="cr-lg-block"><span className="cr-lg-sub">{title}</span><ul className="cr-lg-list">{list.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
 
 export function EraHistory({ c, finalName = null }) {
@@ -65,6 +76,12 @@ export function EraHistory({ c, finalName = null }) {
         {[...H].reverse().map(h => {
           const me = hisLine(c, h.s, finalName), y = h.year, two = (y?.mvp.length ?? 0) > 1
           const rows = y ? rowsOf(y, two, c.sport) : []
+          // (the league's leader in his number, and where he finished in it)
+          const L = y?.leaders, top = L?.rows[0], mine = L?.rows.find(r => r.me)
+          // (basketball's leader is the scoring title's man: one row, his average and where he finished)
+          const st = rows.find(r => r.k === 'SCORING TITLE'), v = `${top?.name} ${top?.val}${mine && !top?.me ? ` · ${c.name} ${ordinal(mine.rank)}` : ''}`
+          if (top && st && st.v === top.name) st.v = v
+          else if (top) rows.push({ k: L.title, v, me: !!top.me })
           const notes = [...h.brief, ...(y?.events ?? []), ...(y?.marks ?? []), ...(y?.farewells ?? []).slice(0, 2)]
           return (
             <li key={h.s.season} className="cr-lg-year">

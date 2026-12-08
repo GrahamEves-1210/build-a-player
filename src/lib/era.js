@@ -1078,8 +1078,20 @@ export function eraRealSeasons(S, seasons, { mine = null, hoop = false } = {}) {
   const pct = short => { const t = S.teams.find(x => x.short === short), g = t ? (t.w ?? 0) + (t.l ?? 0) + (t.t ?? 0) : 0; return g ? ((t.w ?? 0) + (t.t ?? 0) / 2) / g : null }
   const r1 = x => Math.round(x * 10) / 10
   const H0 = D.honors?.[E.season - 1] ?? {}, L0 = D.lines?.[E.season - 1] ?? {}
-  return seasons.map(x => {
-    const i = idx.get(x.name), l = i != null ? L[i] : null, p = x.team !== mine ? pct(x.team) : null
+  // (and the honors he really won that season: the voters of the day weigh in for the man who really won, lib/careerAwards.js REAL_EDGE)
+  const H1 = D.honors?.[E.season] ?? {}
+  const isI = (v, i) => (Array.isArray(v) ? v.includes(i) : v === i)
+  const tierIn = (teams, i) => { const k = (teams ?? []).findIndex(t => t?.includes(i)); return k < 0 ? 0 : k + 1 }
+  const realOf = (i, team) => {
+    if (i == null) return null
+    const out = hoop
+      ? { MVP: isI(H1.mvp, i), DPOY: isI(H1.dpoy, i), SMOY: isI(H1.smoy, i), allNba: tierIn(H1.allNba, i), allDef: tierIn(H1.allDef, i) }
+      : { MVP: isI(leagueOf(S, team) === 'AFL' ? H1.aflMvp : H1.mvp, i), OPOY: isI(H1.opoy, i), DPOY: isI(H1.dpoy, i), ROY: isI(leagueOf(S, team) === 'AFL' ? H1.aflRoy : H1.oroy, i) || isI(H1.droy, i) }
+    return Object.values(out).some(Boolean) ? out : null
+  }
+  return seasons.map(x0 => {
+    const i = idx.get(x0.name), rv = realOf(i, x0.team), x = rv ? { ...x0, real: rv } : x0
+    const l = i != null ? L[i] : null, p = x.team !== mine ? pct(x.team) : null
     const w = p != null ? Math.round(N * p) : x.w
     if (!l) return w === x.w ? x : { ...x, w }
     const gp = clamp(Math.round((l[0] ?? 0) * N / G), 0, N)
@@ -1095,6 +1107,21 @@ export function eraRealSeasons(S, seasons, { mine = null, hoop = false } = {}) {
     if (!t) return { ...x, w }
     return { ...x, t: { ...x.t, ...t }, gp, w }
   })
+}
+
+// the line of the man who really won a basketball honor that season (key: 'mvp', 'scoring'), on today's scale the way
+// the player's own is read, with his club's real record: { name, ppg, rpg, apg, gp, w }, or null (today, an import, no line)
+export function eraRealLine(S, key) {
+  const E = S?.era
+  if (!E || E.custom || !S.isBucket) return null
+  const D = E.data, K = ratios(S), H = D.honors?.[E.season] ?? {}
+  const i = Array.isArray(H[key]) ? H[key][0] : H[key], l = i != null ? D.lines?.[E.season]?.[i] : null
+  if (!l || !K) return null
+  let p = null
+  for (const g of S.groups) { p = (S.pool[g] ?? []).find(x => x.i === i); if (p) break }
+  const t = p ? S.teams.find(x => x.short === p.team) : null, g = t ? (t.w ?? 0) + (t.l ?? 0) : 0
+  const r1 = x => Math.round(x * 10) / 10, big = !!p && (S.pool.big ?? []).includes(p)
+  return { name: D.nameIn(i, E.season), big, ppg: r1(l[2] / K.pts), rpg: r1(l[3] / (big ? K.rebBig : K.reb)), apg: r1(l[4] / K.ast), gp: clamp(Math.round((l[0] ?? 0) * NOW.bucket.games / eraGames(S)), 0, NOW.bucket.games), w: g ? Math.round(NOW.bucket.games * (t.w ?? 0) / g) : 41 }
 }
 
 // ── what existed when ────────────────────────────────────────────────────────

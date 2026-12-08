@@ -5,6 +5,7 @@ import { boot, buildFor } from './drive.mjs'
 const B = await boot(), { C, E, seeded } = B
 const args = process.argv.slice(2)
 let hit = 0, all = 0
+const tally = {}
 const out = []
 for (const [sport, era] of [['nfl', '60s'], ['nfl', '90s'], ['bucket', '60s'], ['bucket', '90s']]) {
   if (args[0] && args[0] !== sport) continue
@@ -28,18 +29,24 @@ for (const [sport, era] of [['nfl', '60s'], ['nfl', '90s'], ['bucket', '60s'], [
         const w = A => v[A]?.rows?.find(r => !r.me)?.name ?? '-'
         const real = E.leagueOf(T, team) === 'AFL' ? H.aflMvp : H.mvp, ok = w('MVP') === nm(real)
         n++; if (ok) h++
+        for (const [A, k] of [['OPOY', 'opoy'], ['DPOY', 'dpoy']]) if (H[k] != null && E.eraHas(T, A)) { tally[A] ??= [0, 0]; tally[A][1]++; if (w(A) === nm(H[k])) tally[A][0]++ }
         line = `${y} MVP ${w('MVP')}${ok ? '' : `  (real: ${nm(real)})`} | OPOY ${w('OPOY')} (${nm(H.opoy)}) | DPOY ${w('DPOY')} (${nm(H.dpoy)})`
       } else {
-        const v = C.__race.hoopAwards(c2, { gp: 0, ppg: 0, rpg: 0, apg: 0 }, { wins: 0 }, 0, true)
+        const v = C.__race.hoopAwards(c2, { gp: 0, ppg: 0, rpg: 0, apg: 0 }, { wins: 0 }, [], false)
         const w = A => (v?.[A]?.rows ?? v?.[A])?.find?.(r => !r.me)?.name ?? '-'
-        const ok = w('MVP') === nm(H.mvp)
-        n++; if (ok) h++
-        line = `${y} MVP ${w('MVP')}${ok ? '' : `  (real: ${nm(H.mvp)})`} | DPOY ${w('DPOY')} (${nm(H.dpoy)})`
+        // (basketball's MVP isn't a ballot here: the league's is the real one unless he wins it. The teams and the DPOY are)
+        const ok = H.dpoy == null || w('DPOY') === nm(H.dpoy)
+        if (H.dpoy != null) { n++; if (ok) h++ }
+        const first = (v.allNba?.rows ?? []).slice(0, 5).map(r => r.name), real1 = (H.allNba?.[0] ?? []).map(i => nm(i))
+        const all = (v.allNba?.rows ?? []).slice(0, 5 * (H.allNba?.length ?? 0)).map(r => r.name), realAll = (H.allNba ?? []).flat().map(i => nm(i))
+        tally.nba1 ??= [0, 0]; tally.nba1[0] += first.filter(x => real1.includes(x)).length; tally.nba1[1] += real1.length
+        tally.nbaAll ??= [0, 0]; tally.nbaAll[0] += all.filter(x => realAll.includes(x)).length; tally.nbaAll[1] += realAll.length
+        line = `${y} DPOY ${w('DPOY')}${ok ? '' : `  (real: ${nm(H.dpoy)})`} | All-NBA 1st ${first.filter(x => real1.includes(x)).length}/${real1.length}: ${first.join(', ')}`
       }
     } catch (e) { line = `${y} ERR ${e.message}` }
     out.push(`${sport}/${era} ${line}`); console.log(`${sport}/${era} ${line}`)
   }
   console.log(`${sport}/${era}: the real MVP won ${h} of ${n}`); hit += h; all += n
 }
-console.log(`ALL: ${hit}/${all}`)
+console.log(`ALL: ${hit}/${all}`, JSON.stringify(tally))
 await B.server.close(); process.exit(0)

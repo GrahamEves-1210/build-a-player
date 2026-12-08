@@ -33,3 +33,14 @@
   .cr-lg-year { grid-template-columns: 1fr; gap: 6px; }
   .cr-lg-y { font-size: 20px; }
 }
+
+/* the league leaders: rank, name and club, the number on the right; his row in the accent, a gap before it when he's
+   outside the top five */
+.cr-lg-lead { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--ag-line); }
+.cr-lg-lead li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--ag-line); font-family: var(--ag-body); font-size: 14px; color: var(--ag-text); }
+.cr-lg-lead li.is-gap { margin-top: 10px; border-top: 1px solid var(--ag-line); }
+.cr-lg-lead i { font-style: normal; font-family: var(--ag-font); font-size: 14px; color: var(--ag-muted); }
+.cr-lg-lead b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-lg-lead small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--ag-muted); }
+.cr-lg-lead em { font-style: normal; font-family: var(--ag-font); font-size: 15px; letter-spacing: .6px; text-align: right; }
+.cr-lg-lead li.is-me b, .cr-lg-lead li.is-me em { color: var(--ag-accent, #62E29F); }

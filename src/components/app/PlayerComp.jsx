@@ -29,7 +29,9 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   const topPic = (APP_ART && top.number != null && (c.sport === 'bucket' || c.sport === 'nfl') ? noPhoto({ name: top.name, team: top.team, number: top.number }, lg) : null) ?? photoSrc(top.photo) ?? (c.sport === 'bucket' || c.sport === 'nfl' ? noPhotoName(top.name, c.sport === 'bucket' ? 'nba' : 'nfl', top.team) : null)
   // (soccer: the club's town, not its bare code: owner 12-02)
   const teamWord = t => (c.sport === 'soccer' ? clubWord(sportOf(c).teamOf?.(t)?.name, true) ?? t : t)
-  const era = x => (x.era === 'current' ? `TODAY · ${teamWord(x.team)}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
+  // (a career in another era: the league he's compared to is that season's, not today's: "1966 · SF")
+  const old = c.era === '60s' || c.era === '90s', now = !old ? 'TODAY' : c.sport === 'bucket' ? `${c.season}-${String((c.season + 1) % 100).padStart(2, '0')}` : String(c.season)
+  const era = x => (x.era === 'current' ? `${now} · ${teamWord(x.team)}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
   const mine = col ?? lastName(who).toUpperCase()
   const his = lastName(top.name).toUpperCase()
   // a long last name (Gilgeous-Alexander, Antetokounmpo) needs the one-column table with wide columns

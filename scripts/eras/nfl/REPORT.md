@@ -309,8 +309,8 @@ prints every relocation and expansion.
 ## Appendix A: validation output (`validate.py`)
 
 ```
-FILE nfl-60s.json: 2429537 bytes (2.43 MB), gzip 571866 bytes
-FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
+FILE nfl-60s.json: 2475947 bytes (2.48 MB), gzip 587003 bytes
+FILE nfl-90s.json: 2901508 bytes (2.90 MB), gzip 710750 bytes
 
 == 1. STRUCTURE ==
 60s: 5518 players, 24794 season rows, 677 team-seasons; teams per season 1966:24 1967:25 1968:26 1970:26 1976:28 1990:28
@@ -361,28 +361,28 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
     TE: John Mackey BAL 90, Fred Arbanas KC 90, Mike Ditka CHI 88, Pete Retzlaff PHI 87, Jackie Smith STL 87
     OL: Jim Parker BAL 94, Forrest Gregg GB 94, Ron Mix SD 92, Mick Tingelhoff MIN 90, Jon Morris BOS 90
     DL: Deacon Jones LA 99, Willie Davis GB 93, Bob Lilly DAL 93, Merlin Olsen LA 91, Buck Buchanan KC 91
-    LB: Ray Nitschke GB 95, Chuck Howley DAL 95, Bobby Bell KC 95, Nick Buoniconti BOS 94, Sam Huff WAS 92
-    DB: Herb Adderley GB 96, Willie Brown DEN 94, Willie Wood GB 90, Mel Renfro DAL 90, Larry Wilson STL 90
+    LB: Ray Nitschke GB 95, Chuck Howley DAL 95, Bobby Bell KC 95, Nick Buoniconti BOS 94, Dick Butkus CHI 94
+    DB: Herb Adderley GB 96, Willie Wood GB 90, Willie Brown DEN 90, Mel Renfro DAL 90, Larry Wilson STL 90
     K: Lou Groza CLE 89, Jim Bakken STL 87, Mike Mercer KC 73, Bruce Gossett LA 71, Mike Clark PIT 70
   1967
     QB: Johnny Unitas BAL 95, Daryle Lamonica OAK 95, Sonny Jurgensen WAS 92, Len Dawson KC 92, Joe Namath NYJ 92
     RB: Leroy Kelly CLE 92, Jim Nance BOS 92, Gale Sayers CHI 92, Emerson Boozer NYJ 92, Mike Garrett KC 90
     WR: Otis Taylor KC 92, Lance Alworth SD 92, Homer Jones NYG 92, George Sauer NYJ 92, Don Maynard NYJ 92
     TE: John Mackey BAL 90, Billy Cannon OAK 90, Jackie Smith STL 87, Willie Frazier SD 86, Aaron Thomas NYG 86
-    OL: Forrest Gregg GB 94, Ron Mix SD 92, Walt Sweeney SD 90, Ralph Neely DAL 90, Jim Tyrer KC 90
+    OL: Forrest Gregg GB 93, Ron Mix SD 92, Walt Sweeney SD 90, Ralph Neely DAL 90, Jim Tyrer KC 90
     DL: Deacon Jones LA 99, Willie Davis GB 93, Bob Lilly DAL 93, Merlin Olsen LA 91, Buck Buchanan KC 91
-    LB: Tommy Nobis ATL 95, Chuck Howley DAL 95, Bobby Bell KC 95, Dave Robinson GB 93, Nick Buoniconti BOS 92
-    DB: Willie Wood GB 90, Willie Brown OAK 90, Miller Farr HOU 90, Lem Barney DET 90, Larry Wilson STL 90
+    LB: Tommy Nobis ATL 95, Bobby Bell KC 95, Dick Butkus CHI 94, Chuck Howley DAL 94, Dave Robinson GB 93
+    DB: Herb Adderley GB 92, Willie Wood GB 90, Willie Brown OAK 90, Miller Farr HOU 90, Lem Barney DET 90
     K: George Blanda OAK 90, Jan Stenerud KC 89, Lou Groza CLE 87, Jim Bakken STL 87, Mike Mercer BUF 72
   1972
-    QB: Billy Kilmer WAS 92, Joe Namath NYJ 90, Earl Morrall MIA 90, Norm Snead NYG 88, John Hadl SD 88
+    QB: Billy Kilmer WAS 92, Joe Namath NYJ 90, Earl Morrall MIA 90, Roger Staubach DAL 88, Norm Snead NYG 88
     RB: Larry Brown WAS 95, O.J. Simpson BUF 93, Mercury Morris MIA 91, Calvin Hill DAL 91, Ron Johnson NYG 87
     WR: John Gilliam MIN 92, Harold Jackson PHI 92, Gene Washington SF 92, Otis Taylor KC 91, Fred Biletnikoff OAK 90
     TE: Ted Kwalick SF 90, Charlie Sanders DET 88, Raymond Chester OAK 87, Bob Trumpy CIN 86, Rich Caster NYJ 85
     OL: Larry Little MIA 92, Ron Yary MIN 91, Rayfield Wright DAL 91, John Niland DAL 90, Gene Upshaw OAK 90
-    DL: Joe Greene PIT 98, Deacon Jones SD 98, Claude Humphrey ATL 95, Carl Eller MIN 93, Bill Stanfill MIA 93
-    LB: Dick Butkus CHI 99, Dave Wilcox SF 94, Chris Hanburger WAS 94, Ted Hendricks BAL 93, Andy Russell PIT 91
-    DB: Jimmy Johnson SF 91, Willie Brown OAK 90, Mel Renfro DAL 90, Ken Houston HOU 90, Ken Ellis GB 90
+    DL: Joe Greene PIT 98, Claude Humphrey ATL 95, Carl Eller MIN 93, Bill Stanfill MIA 93, Alan Page MIN 91
+    LB: Dick Butkus CHI 99, Dave Wilcox SF 94, Chris Hanburger WAS 94, Willie Lanier KC 93, Jack Ham PIT 93
+    DB: Willie Brown OAK 90, Mel Renfro DAL 90, Ken Ellis GB 90, Jimmy Johnson SF 90, Dick Anderson MIA 90
     K: Jan Stenerud KC 92, Garo Yepremian MIA 90, George Blanda OAK 88, Chester Marcol GB 88, Jim Bakken STL 87
   1973
     QB: Roger Staubach DAL 92, Roman Gabriel PHI 90, John Hadl LA 90, Ken Stabler OAK 88, Bob Griese MIA 88
@@ -390,9 +390,9 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
     WR: Harold Jackson LA 92, Harold Carmichael PHI 92, John Gilliam MIN 91, Paul Warfield MIA 90, Ron Shanklin PIT 87
     TE: Charlie Sanders DET 89, Ted Kwalick SF 88, Charle Young PHI 88, Riley Odoms DEN 86, Bob Trumpy CIN 86
     OL: Larry Little MIA 92, Ron Yary MIN 91, Rayfield Wright DAL 91, Tom Mack LA 90, Reggie McKenzie BUF 90
-    DL: Joe Greene PIT 95, Claude Humphrey ATL 95, Deacon Jones SD 94, Alan Page MIN 94, Carl Eller MIN 93
-    LB: Isiah Robertson LA 94, Chris Hanburger WAS 94, Lee Roy Jordan DAL 92, Ted Hendricks BAL 91, Willie Lanier KC 90
-    DB: Willie Brown OAK 94, Mel Renfro DAL 93, Dick Anderson MIA 93, Robert James BUF 90, Lem Barney DET 90
+    DL: Joe Greene PIT 95, Claude Humphrey ATL 95, Alan Page MIN 94, Jack Youngblood LA 93, Carl Eller MIN 92
+    LB: Jack Ham PIT 94, Isiah Robertson LA 94, Willie Lanier KC 93, Lee Roy Jordan DAL 92, Chris Hanburger WAS 92
+    DB: Mel Renfro DAL 93, Dick Anderson MIA 93, Willie Brown OAK 91, Mel Blount PIT 91, Robert James BUF 90
     K: Jan Stenerud KC 92, Garo Yepremian MIA 90, George Blanda OAK 88, Jim Bakken STL 87, Bruce Gossett SF 73
   1978
     QB: Terry Bradshaw PIT 94, Roger Staubach DAL 92, Fran Tarkenton MIN 90, Bob Griese MIA 88, Archie Manning NO 88
@@ -401,27 +401,27 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
     TE: Dave Casper OAK 90, Henry Childs NO 87, Riley Odoms DEN 86, Billy Joe DuPree DAL 85, Russ Francis NE 84
     OL: John Hannah NE 97, Mike Webster PIT 92, Dan Dierdorf STL 92, Leon Gray NE 90, Larry Little MIA 90
     DL: Jack Youngblood LA 96, Randy White DAL 91, Louie Kelcher SD 90, Lee Roy Selmon TB 90, Larry Brooks LA 90
-    LB: Randy Gradishar DEN 98, Jack Ham PIT 97, Robert Brazile HOU 96, Brad Van Pelt NYG 91, Ted Hendricks OAK 90
-    DB: Louis Wright DEN 94, Mike Haynes NE 93, Ken Houston WAS 91, Willie Buchanon GB 90, Thom Darden CLE 90
+    LB: Randy Gradishar DEN 98, Jack Ham PIT 97, Robert Brazile HOU 96, Jack Lambert PIT 96, Ted Hendricks OAK 92
+    DB: Louis Wright DEN 94, Mike Haynes NE 93, Mel Blount PIT 92, Willie Buchanon GB 90, Thom Darden CLE 90
     K: Mark Moseley WAS 92, Jan Stenerud KC 92, Garo Yepremian MIA 90, Pat Leahy NYJ 88, Rolf Benirschke SD 87
   1984
     QB: Dan Marino MIA 96, Joe Montana SF 94, John Elway DEN 89, Neil Lomax STL 88, Dave Krieg SEA 88
     RB: Walter Payton CHI 95, Eric Dickerson RAM 93, Marcus Allen RAI 90, John Riggins WAS 90, Tony Dorsett DAL 88
     WR: Roy Green STL 92, Art Monk WAS 92, Mark Clayton MIA 90, Mark Duper MIA 89, James Lofton GB 89
     TE: Kellen Winslow SD 92, Ozzie Newsome CLE 90, Todd Christensen RAI 89, Doug Cosbie DAL 87, Steve Jordan MIN 85
-    OL: Dwight Stephenson MIA 96, Russ Grimm WAS 91, Mike Webster PIT 90, Mike Munchak HOU 90, John Hannah NE 90
-    DL: Lawrence Taylor NYG 99, Howie Long RAI 94, Dan Hampton CHI 93, Randy White DAL 91, Mark Gastineau NYJ 91
-    LB: Mike Singletary CHI 97, Clay Matthews Jr. CLE 96, Rod Martin RAI 91, Steve Nelson NE 90, Mike Merriweather PIT 90
-    DB: Mike Haynes RAI 94, Kenny Easley SEA 93, Michael Downs DAL 90, Mark Haynes NYG 90, Louis Wright DEN 90
+    OL: Dwight Stephenson MIA 96, Anthony Muñoz CIN 96, John Hannah NE 93, Russ Grimm WAS 91, Mike Webster PIT 90
+    DL: Lawrence Taylor NYG 99, Howie Long RAI 94, Richard Dent CHI 93, Dan Hampton CHI 93, Rickey Jackson NO 92
+    LB: Mike Singletary CHI 97, Clay Matthews Jr. CLE 96, Karl Mecklenburg DEN 93, Rod Martin RAI 91, Harry Carson NYG 91
+    DB: Mike Haynes RAI 94, Ronnie Lott SF 93, Kenny Easley SEA 93, Michael Downs DAL 90, Mark Haynes NYG 90
     K: Nick Lowery KC 93, Morten Andersen NO 93, Mark Moseley WAS 92, Norm Johnson SEA 91, Gary Anderson PIT 90
   1986
     QB: John Elway DEN 96, Dan Marino MIA 94, Tommy Kramer MIN 93, Joe Montana SF 93, Jay Schroeder WAS 88
     RB: Eric Dickerson RAM 94, Walter Payton CHI 92, Joe Morris NYG 90, George Rogers WAS 90, Roger Craig SF 89
     WR: Jerry Rice SF 98, Al Toon NYJ 90, Mark Duper MIA 89, Cris Collinsworth CIN 89, Steve Largent SEA 88
     TE: Todd Christensen RAI 90, Mark Bavaro NYG 90, Steve Jordan MIN 86, Kellen Winslow SD 86, Ozzie Newsome CLE 85
-    OL: Dwight Stephenson MIA 96, Joe Jacoby WAS 92, Russ Grimm WAS 90, Dennis Harrah RAM 90, Bill Fralic ATL 90
-    DL: Reggie White PHI 99, Lawrence Taylor NYG 99, Rickey Jackson NO 96, Michael Carter SF 92, Rulon Jones DEN 90
-    LB: Mike Singletary CHI 97, Karl Mecklenburg DEN 96, Wilber Marshall CHI 90, Harry Carson NYG 90, Frank Bush HOU 89
+    OL: Dwight Stephenson MIA 96, Anthony Muñoz CIN 94, Joe Jacoby WAS 92, Bruce Matthews HOU 91, Russ Grimm WAS 90
+    DL: Reggie White PHI 99, Lawrence Taylor NYG 99, Rickey Jackson NO 96, Bruce Smith BUF 96, Michael Carter SF 92
+    LB: Mike Singletary CHI 97, Karl Mecklenburg DEN 96, Harry Carson NYG 91, Wilber Marshall CHI 90, Frank Bush HOU 89
     DB: Ronnie Lott SF 98, LeRoy Irvin RAM 91, Hanford Dixon CLE 90, Deron Cherry KC 90, Darrell Green WAS 90
     K: Nick Lowery KC 93, Morten Andersen NO 93, Gary Anderson PIT 90, Rolf Benirschke SD 87, Ray Wersching SF 86
   1995
@@ -429,88 +429,88 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
     RB: Barry Sanders DET 96, Emmitt Smith DAL 95, Marshall Faulk IND 93, Ricky Watters PHI 91, Natrone Means SD 88
     WR: Jerry Rice SF 98, Cris Carter MIN 95, Michael Irvin DAL 94, Herman Moore DET 94, Carl Pickens CIN 94
     TE: Shannon Sharpe DEN 92, Ben Coates NE 90, Wesley Walls NO 85, Tony McGee CIN 85, Mark Chmura GB 85
-    OL: Randall McDaniel MIN 94, Dermontti Dawson PIT 92, Nate Newton DAL 90, Larry Allen DAL 90, Willie Roaf NO 89
-    DL: Reggie White GB 99, Bruce Smith BUF 99, Chris Doleman ATL 97, Bryce Paup BUF 97, John Randle MIN 94
-    LB: Ken Norton SF 90, Junior Seau SD 90, Bryan Cox MIA 90, Winston Moss SEA 89, William Thomas PHI 89
-    DB: Darren Woodson DAL 94, Aeneas Williams ARI 94, Eric Allen NO 92, Terry McDaniel OAK 91, Tim McDonald SF 90
+    OL: Larry Allen DAL 95, Willie Roaf NO 94, Randall McDaniel MIN 94, Bruce Matthews HOU 93, Dermontti Dawson PIT 92
+    DL: Reggie White GB 99, Bruce Smith BUF 97, John Randle MIN 94, Bryce Paup BUF 94, Michael Strahan NYG 93
+    LB: Junior Seau SD 96, Ken Norton SF 90, Bryan Cox MIA 90, Winston Moss SEA 89, William Thomas PHI 89
+    DB: Deion Sanders DAL 95, Darren Woodson DAL 94, Aeneas Williams ARI 94, Rod Woodson PIT 92, Tim McDonald SF 90
     K: Jason Elam DEN 94, Pete Stoyanovich MIA 92, Jason Hanson DET 92, Morten Andersen ATL 90, Steve Christie BUF 89
   1998
     QB: Steve Young SF 96, John Elway DEN 95, Randall Cunningham MIN 92, Brett Favre GB 92, Steve McNair TEN 89
     RB: Terrell Davis DEN 95, Barry Sanders DET 95, Marshall Faulk IND 93, Emmitt Smith DAL 92, Jamal Anderson ATL 90
     WR: Randy Moss MIN 96, Cris Carter MIN 94, Terrell Owens SF 93, O.J. McDuffie MIA 93, Jimmy Smith JAX 93
     TE: Shannon Sharpe DEN 93, Tony Gonzalez KC 90, Ben Coates NE 89, Wesley Walls CAR 87, Rickey Dudley OAK 86
-    OL: Tony Boselli JAX 99, Larry Allen DAL 98, Bruce Matthews TEN 97, Randall McDaniel MIN 94, Dermontti Dawson PIT 92
-    DL: Reggie White GB 99, Michael Strahan NYG 99, Chris Doleman SF 96, John Randle MIN 94, La'Roi Glover NO 92
-    LB: Junior Seau SD 99, Zach Thomas MIA 95, Mo Lewis NYJ 95, Marvin Jones NYJ 92, Jessie Tuggle ATL 92
-    DB: Deion Sanders DAL 99, Charles Woodson OAK 96, Ty Law NE 95, Rod Woodson BAL 92, Rodney Harrison SD 91
+    OL: Tony Boselli JAX 99, Larry Allen DAL 98, Orlando Pace STL 96, Willie Roaf NO 94, Jonathan Ogden BAL 94
+    DL: Michael Strahan NYG 99, Reggie White GB 94, John Randle MIN 94, Bruce Smith BUF 94, Warren Sapp TB 92
+    LB: Junior Seau SD 99, Zach Thomas MIA 95, Ray Lewis BAL 95, Mo Lewis NYJ 95, Derrick Brooks TB 95
+    DB: Deion Sanders DAL 97, Ty Law NE 95, Charles Woodson OAK 92, Rodney Harrison SD 91, Sam Madison MIA 90
     K: Jason Elam DEN 94, Adam Vinatieri NE 94, Jason Hanson DET 92, Jeff Wilkins STL 91, Gary Anderson MIN 91
   2000
     QB: Peyton Manning IND 92, Brian Griese DEN 92, Rich Gannon OAK 90, Daunte Culpepper MIN 90, Kurt Warner STL 89
     RB: Marshall Faulk STL 96, Edgerrin James IND 92, Emmitt Smith DAL 91, Eddie George TEN 90, Robert Smith MIN 88
     WR: Randy Moss MIN 99, Terrell Owens SF 97, Torry Holt STL 94, Muhsin Muhammad CAR 94, Marvin Harrison IND 94
     TE: Tony Gonzalez KC 96, Wesley Walls CAR 87, Shannon Sharpe BAL 86, Chad Lewis PHI 86, Rickey Dudley OAK 85
-    OL: Willie Roaf NO 99, Jonathan Ogden BAL 99, Larry Allen DAL 98, Bruce Matthews TEN 94, Tom Nalen DEN 90
-    DL: Warren Sapp TB 94, Jason Taylor MIA 94, La'Roi Glover NO 93, Hugh Douglas PHI 92, Ted Washington BUF 90
-    LB: Ray Lewis BAL 99, Junior Seau SD 99, Derrick Brooks TB 97, Mo Lewis NYJ 90, Jeremiah Trotter PHI 90
-    DB: Sam Madison MIA 94, Rod Woodson BAL 94, Charles Woodson OAK 94, Deion Sanders WAS 93, Samari Rolle TEN 90
+    OL: Willie Roaf NO 99, Jonathan Ogden BAL 99, Larry Allen DAL 98, Walter Jones SEA 96, Orlando Pace STL 96
+    DL: Michael Strahan NYG 96, Warren Sapp TB 94, Jason Taylor MIA 94, La'Roi Glover NO 93, Hugh Douglas PHI 92
+    LB: Ray Lewis BAL 99, Junior Seau SD 98, Derrick Brooks TB 97, Brian Urlacher CHI 93, Mo Lewis NYJ 91
+    DB: Sam Madison MIA 94, Champ Bailey WAS 91, Brian Dawkins PHI 91, Samari Rolle TEN 90, Rod Woodson BAL 90
     K: Jason Elam DEN 94, Adam Vinatieri NE 94, Jason Hanson DET 92, Phil Dawson CLE 91, Matt Stover BAL 91
   2004
     QB: Peyton Manning IND 95, Daunte Culpepper MIN 92, Tom Brady NE 91, Donovan McNabb PHI 90, Trent Green KC 89
     RB: LaDainian Tomlinson SD 96, Curtis Martin NYJ 92, Edgerrin James IND 90, Shaun Alexander SEA 88, Corey Dillon NE 88
     WR: Randy Moss MIN 95, Muhsin Muhammad CAR 95, Marvin Harrison IND 95, Chad Johnson CIN 95, Torry Holt STL 93
     TE: Tony Gonzalez KC 96, Antonio Gates SD 94, Jason Witten DAL 91, Jeremy Shockey NYG 88, Alge Crumpler ATL 87
-    OL: Walter Jones SEA 99, Willie Roaf KC 98, Willie Anderson CIN 95, Alan Faneca PIT 95, Brian Waters KC 92
-    DL: Julius Peppers CAR 99, Dwight Freeney IND 98, Richard Seymour NE 93, Kevin Williams MIN 92, Warren Sapp OAK 91
-    LB: Ray Lewis BAL 99, Derrick Brooks TB 98, James Farrior PIT 93, Takeo Spikes BUF 91, Tedy Bruschi NE 90
-    DB: Champ Bailey DEN 99, Ed Reed BAL 97, Brian Dawkins PHI 94, Charles Woodson OAK 93, Aeneas Williams STL 92
+    OL: Walter Jones SEA 99, Willie Roaf KC 97, Willie Anderson CIN 95, Orlando Pace STL 95, Jonathan Ogden BAL 95
+    DL: Julius Peppers CAR 99, Dwight Freeney IND 98, Terrell Suggs BAL 94, Richard Seymour NE 93, Michael Strahan NYG 92
+    LB: Ray Lewis BAL 99, Derrick Brooks TB 98, Tedy Bruschi NE 94, James Farrior PIT 93, Brian Urlacher CHI 92
+    DB: Champ Bailey DEN 99, Ed Reed BAL 97, Brian Dawkins PHI 93, Troy Polamalu PIT 90, Ronde Barber TB 90
     K: Jason Elam DEN 94, Adam Vinatieri NE 94, Jason Hanson DET 92, Phil Dawson CLE 91, Jeff Wilkins STL 91
   2007
     QB: Tom Brady NE 98, Peyton Manning IND 91, Drew Brees NO 91, Brett Favre GB 91, Kurt Warner ARI 90
     RB: LaDainian Tomlinson SD 96, Adrian Peterson MIN 94, Brian Westbrook PHI 90, Ronnie Brown MIA 88, Frank Gore SF 88
     WR: Randy Moss NE 99, Terrell Owens DAL 97, Wes Welker NE 95, T.J. Houshmandzadeh CIN 95, Steve Smith Sr. CAR 95
     TE: Tony Gonzalez KC 95, Jason Witten DAL 94, Antonio Gates SD 92, Jeremy Shockey NYG 87, Heath Miller PIT 86
-    OL: Walter Jones SEA 98, Alan Faneca PIT 95, Steve Hutchinson MIN 94, Larry Allen SF 93, Jason Peters BUF 92
-    DL: Shawne Merriman SD 98, DeMarcus Ware DAL 98, Jared Allen KC 96, Kevin Williams MIN 93, Patrick Kerney SEA 91
-    LB: Patrick Willis SF 96, Lofa Tatupu SEA 90, Keith Bulluck TEN 90, Gary Brackett IND 90, DeMeco Ryans HOU 90
-    DB: Ed Reed BAL 96, Bob Sanders IND 93, Sean Taylor WAS 91, Troy Polamalu PIT 90, Champ Bailey DEN 90
+    OL: Walter Jones SEA 98, Alan Faneca PIT 95, Steve Hutchinson MIN 94, Jonathan Ogden BAL 94, Joe Thomas CLE 93
+    DL: Shawne Merriman SD 98, DeMarcus Ware DAL 98, Jared Allen KC 96, James Harrison PIT 96, Kevin Williams MIN 93
+    LB: Patrick Willis SF 96, Ray Lewis BAL 94, DeMeco Ryans HOU 94, Brian Urlacher CHI 92, Derrick Brooks TB 91
+    DB: Ed Reed BAL 96, Champ Bailey DEN 95, Bob Sanders IND 93, Charles Woodson GB 92, Sean Taylor WAS 91
     K: Rob Bironas TEN 94, Stephen Gostkowski NE 93, Jason Elam DEN 93, Adam Vinatieri IND 93, Robbie Gould CHI 92
   2013
     QB: Peyton Manning DEN 95, Aaron Rodgers GB 94, Nick Foles PHI 93, Drew Brees NO 93, Cam Newton CAR 93
     RB: Marshawn Lynch SEA 94, Adrian Peterson MIN 93, LeSean McCoy PHI 92, Jamaal Charles KC 92, Matt Forte CHI 89
     WR: Calvin Johnson DET 99, A.J. Green CIN 96, Pierre Garcon WAS 94, Josh Gordon CLE 94, Demaryius Thomas DEN 94
     TE: Rob Gronkowski NE 96, Jason Witten DAL 93, Jimmy Graham NO 92, Antonio Gates SD 89, Vernon Davis SF 87
-    OL: Joe Thomas CLE 98, Jason Peters PHI 94, Tyron Smith DAL 92, Ryan Kalil CAR 90, Marshal Yanda BAL 90
-    DL: JJ Watt HOU 99, Julius Peppers CHI 97, Robert Mathis IND 94, Ndamukong Suh DET 94, Mario Williams BUF 93
-    LB: Luke Kuechly CAR 99, NaVorro Bowman SF 96, Karlos Dansby ARI 94, DeMeco Ryans PHI 93, Lavonte David TB 91
-    DB: Richard Sherman SEA 97, Aqib Talib NE 97, Darrelle Revis TB 94, Patrick Peterson ARI 92, Earl Thomas SEA 92
+    OL: Joe Thomas CLE 98, Jason Peters PHI 94, Tyron Smith DAL 92, Marshal Yanda BAL 92, Ryan Kalil CAR 90
+    DL: JJ Watt HOU 99, Terrell Suggs BAL 94, Robert Mathis IND 94, Ndamukong Suh DET 94, Cameron Jordan NO 93
+    LB: Luke Kuechly CAR 99, NaVorro Bowman SF 96, Patrick Willis SF 94, Karlos Dansby ARI 94, Lawrence Timmons PIT 91
+    DB: Richard Sherman SEA 97, Darrelle Revis TB 94, Patrick Peterson ARI 92, Earl Thomas SEA 92, Champ Bailey DEN 92
     K: Matt Prater DEN 95, Dan Bailey DAL 95, Rob Bironas TEN 94, Justin Tucker BAL 94, Stephen Gostkowski NE 93
 
 == 4. CAREER ARCS (season:team OVR) ==
   Joe Namath (QB, b.1943, draft [1965, 1, 'NYJ']): 1966:NYJ 90 1967:NYJ 92 1968:NYJ 94 1969:NYJ 90 1970:NYJ 83 1971:NYJ 82 1972:NYJ 90 1973:NYJ 83 1974:NYJ 83 1975:NYJ 80 1976:NYJ 77 1977:LA 76
-  Roger Staubach (QB, b.1942, draft [1964, 129, 'DAL']): 1969:DAL 71 1970:DAL 75 1971:DAL 92 1972:DAL 77 1973:DAL 92 1974:DAL 86 1975:DAL 88 1976:DAL 88 1977:DAL 88 1978:DAL 92 1979:DAL 92
+  Roger Staubach (QB, b.1942, draft [1964, 129, 'DAL']): 1969:DAL 71 1970:DAL 75 1971:DAL 92 1972:DAL 88 1973:DAL 92 1974:DAL 86 1975:DAL 88 1976:DAL 88 1977:DAL 88 1978:DAL 92 1979:DAL 92
   Walter Payton (RB, b.1954, draft [1975, 4, 'CHI']): 1975:CHI 84 1976:CHI 95 1977:CHI 97 1978:CHI 95 1979:CHI 95 1980:CHI 95 1981:CHI 91 1982:CHI 89 1983:CHI 92 1984:CHI 95 1985:CHI 95 1986:CHI 92 1987:CHI 88
   Joe Montana (QB, b.1956, draft [1979, 82, 'SF']): 1979:SF 74 1980:SF 86 1981:SF 93 1982:SF 93 1983:SF 94 1984:SF 94 1985:SF 93 1986:SF 93 1987:SF 94 1988:SF 94 1989:SF 96 1990:SF 96
   Jerry Rice (WR, b.1962, draft [1985, 16, 'SF']): 1985:SF 86 1986:SF 98 1987:SF 99 1988:SF 98 1989:SF 98 1990:SF 98
-  Lawrence Taylor (DL, b.1959, draft [1981, 2, 'NYG']): 1981:NYG 96 1982:NYG 99 1983:NYG 99 1984:NYG 99 1985:NYG 99 1986:NYG 99 1987:NYG 90 1988:NYG 99 1989:NYG 99 1990:NYG 90
-  Peyton Manning (QB, b.1976, draft [1998, 1, 'IND']): 1998:IND 77 1999:IND 92 2000:IND 92 2001:IND 88 2002:IND 88 2003:IND 95 2004:IND 95 2005:IND 93 2006:IND 93 2007:IND 91 2008:IND 95 2009:IND 95 2010:IND 89 2011:IND 77 2012:DEN 92 2013:DEN 95 2014:DEN 88 2015:DEN 74
-  Tom Brady (QB, b.1977, draft [2000, 199, 'NE']): 2000:NE 73 2001:NE 91 2002:NE 90 2003:NE 92 2004:NE 91 2005:NE 95 2006:NE 94 2007:NE 98 2008:NE 77 2009:NE 92 2010:NE 98 2011:NE 96 2012:NE 96 2013:NE 92 2014:NE 91 2015:NE 93 2016:NE 96 2017:NE 98 2018:NE 91 2019:NE 90
+  Lawrence Taylor (DL, b.1959, draft [1981, 2, 'NYG']): 1981:NYG 96 1982:NYG 99 1983:NYG 99 1984:NYG 99 1985:NYG 99 1986:NYG 99 1987:NYG 96 1988:NYG 99 1989:NYG 99 1990:NYG 95
+  Peyton Manning (QB, b.1976, draft [1998, 1, 'IND']): 1998:IND 77 1999:IND 92 2000:IND 92 2001:IND 88 2002:IND 88 2003:IND 95 2004:IND 95 2005:IND 93 2006:IND 93 2007:IND 91 2008:IND 95 2009:IND 95 2010:IND 89 2011:IND 85 2012:DEN 92 2013:DEN 95 2014:DEN 88 2015:DEN 74
+  Tom Brady (QB, b.1977, draft [2000, 199, 'NE']): 2000:NE 73 2001:NE 91 2002:NE 90 2003:NE 92 2004:NE 91 2005:NE 95 2006:NE 94 2007:NE 98 2008:NE 88 2009:NE 92 2010:NE 98 2011:NE 96 2012:NE 96 2013:NE 92 2014:NE 91 2015:NE 93 2016:NE 96 2017:NE 98 2018:NE 91 2019:NE 90
   Randy Moss (WR, b.1977, draft [1998, 21, 'MIN']): 1998:MIN 96 1999:MIN 94 2000:MIN 99 2001:MIN 96 2002:MIN 96 2003:MIN 99 2004:MIN 95 2005:OAK 87 2006:OAK 80 2007:NE 99 2008:NE 97 2009:NE 93 2010:TEN 78 2012:SF 77
-  Ray Lewis (LB, b.1975, draft [1996, 26, 'BAL']): 1996:BAL 81 1997:BAL 90 1998:BAL 90 1999:BAL 98 2000:BAL 99 2001:BAL 99 2002:BAL 88 2003:BAL 99 2004:BAL 99 2005:BAL 88 2006:BAL 89 2007:BAL 89 2008:BAL 89 2009:BAL 98 2010:BAL 90 2011:BAL 89 2012:BAL 88
+  Ray Lewis (LB, b.1975, draft [1996, 26, 'BAL']): 1996:BAL 89 1997:BAL 95 1998:BAL 95 1999:BAL 98 2000:BAL 99 2001:BAL 99 2002:BAL 92 2003:BAL 99 2004:BAL 99 2005:BAL 92 2006:BAL 94 2007:BAL 94 2008:BAL 94 2009:BAL 95 2010:BAL 94 2011:BAL 93 2012:BAL 92
   LaDainian Tomlinson (RB, b.1979, draft [2001, 5, 'SD']): 2001:SD 85 2002:SD 95 2003:SD 96 2004:SD 96 2005:SD 96 2006:SD 98 2007:SD 96 2008:SD 92 2009:SD 87 2010:NYJ 83 2011:NYJ 79
-  Ed Reed (DB, b.1978, draft [2002, 24, 'BAL']): 2002:BAL 88 2003:BAL 90 2004:BAL 97 2005:BAL 88 2006:BAL 96 2007:BAL 96 2008:BAL 96 2009:BAL 90 2010:BAL 95 2011:BAL 90 2012:BAL 89 2013:NYJ 91
+  Ed Reed (DB, b.1978, draft [2002, 24, 'BAL']): 2002:BAL 89 2003:BAL 94 2004:BAL 97 2005:BAL 93 2006:BAL 96 2007:BAL 96 2008:BAL 96 2009:BAL 92 2010:BAL 95 2011:BAL 92 2012:BAL 91 2013:NYJ 88
   Aaron Donald (DL, b.1991, draft [2014, 13, 'STL']): 2014:STL 96 2015:STL 98 2016:LA 98 2017:LA 97 2018:LA 99 2019:LA 99
 
 == 5. DRAFT CLASSES: first 10 picks, rookie-year overall -> peak overall in the file ==
   1966 (159 rows in file): 1 ATL Tommy Nobis (LB) 89 -> 95; 2 LA Tom Mack (T) 82 -> 90; 3 PIT Dick Leftridge (RB) 72 -> 72; 4 PHI Randy Beisler (DE) 75 -> 81; 5 DAL John Niland (G) 81 -> 90; 6 WAS Charlie Gogolak (K) 68 -> 68; 7 MIN Jerry Shay (T) 74 -> 79; 8 STL Carl McAdams (LB) 74 in 1968 -> 76; 9 GB Jim Grabowski (RB) 73 -> 81; 10 NYG Francis Peay (T) 71 -> 76
   1970 (232 rows in file): 1 PIT Terry Bradshaw (QB) 71 -> 94; 2 GB Mike McCoy (DT) 76 -> 83; 3 CLE Mike Phipps (QB) 69 -> 80; 4 BOS Phil Olsen (DT) 73 in 1971 -> 78; 5 BUF Al Cowlings (LB) 76 -> 83; 6 PHI Steve Zabel (TE) 72 -> 85; 7 CIN Mike Reid (DT) 80 -> 90; 8 STL Larry Stegent (RB) no kept roster season; 9 SF Cedrick Hardman (DE) 78 -> 87; 10 NO Ken Burrough (WR) 77 -> 92
-  1975 (233 rows in file): 1 ATL Steve Bartkowski (QB) 73 -> 90; 2 DAL Randy White (DT) 85 -> 91; 3 BAL Ken Huff (G) 69 -> 80; 4 CHI Walter Payton (RB) 84 -> 97; 5 CLE Mack Mitchell (DE) 74 -> 79; 6 HOU Robert Brazile (LB) 79 -> 96; 7 NO Larry Burton (WR) 73 -> 77; 8 SD Gary Johnson (DT) 85 -> 93; 9 LA Mike Fanning (DT) 74 -> 83; 10 SF Jimmy Webb (DT) 74 -> 80
-  1981 (229 rows in file): 1 NO George Rogers (RB) 91 -> 91; 2 NYG Lawrence Taylor (LB) 96 -> 99; 3 NYJ Freeman McNeil (RB) 78 -> 92; 4 SEA Kenny Easley (DB) 84 -> 93; 5 STL E.J. Junior (LB) 69 -> 90; 6 GB Rich Campbell (QB) 61 -> 66; 7 TB Hugh Green (LB) 71 -> 88; 8 SF Ronnie Lott (DB) 95 -> 98; 9 LA Mel Owens (LB) 72 -> 88; 10 CIN David Verser (WR) 71 -> 75
+  1975 (233 rows in file): 1 ATL Steve Bartkowski (QB) 73 -> 90; 2 DAL Randy White (DT) 85 -> 91; 3 BAL Ken Huff (G) 69 -> 80; 4 CHI Walter Payton (RB) 84 -> 97; 5 CLE Mack Mitchell (DE) 74 -> 79; 6 HOU Robert Brazile (LB) 86 -> 96; 7 NO Larry Burton (WR) 73 -> 77; 8 SD Gary Johnson (DT) 85 -> 93; 9 LA Mike Fanning (DT) 74 -> 83; 10 SF Jimmy Webb (DT) 74 -> 80
+  1981 (229 rows in file): 1 NO George Rogers (RB) 91 -> 91; 2 NYG Lawrence Taylor (LB) 96 -> 99; 3 NYJ Freeman McNeil (RB) 78 -> 92; 4 SEA Kenny Easley (DB) 84 -> 93; 5 STL E.J. Junior (LB) 78 -> 90; 6 GB Rich Campbell (QB) 61 -> 66; 7 TB Hugh Green (LB) 71 -> 88; 8 SF Ronnie Lott (DB) 95 -> 98; 9 LA Mel Owens (LB) 72 -> 88; 10 CIN David Verser (WR) 71 -> 75
   1983 (243 rows in file): 1 BAL John Elway (QB) 82 -> 98; 2 RAM Eric Dickerson (RB) 92 -> 94; 3 SEA Curt Warner (RB) 82 -> 87; 4 DEN Chris Hinton (T) 85 -> 89; 5 SD Billy Ray Smith Jr. (LB) 70 -> 86; 6 CHI Jimbo Covert (T) 83 -> 90; 7 KC Todd Blackledge (QB) 67 -> 72; 8 PHI Michael Haddix (RB) 73 -> 79; 9 HOU Bruce Matthews (G) 85 -> 98; 10 NYG Terry Kinard (DB) 78 -> 85
-  1996 (254 rows in file): 1 NYJ Keyshawn Johnson (WR) 83 -> 89; 2 JAX Kevin Hardy (LB) 78 -> 90; 3 ARI Simeon Rice (DE) 84 -> 91; 4 BAL Jonathan Ogden (T) 85 -> 99; 5 NYG Cedric Jones (DE) 74 -> 80; 6 STL Lawrence Phillips (RB) 74 -> 79; 7 NE Terry Glenn (WR) 83 -> 88; 8 CAR Tim Biakabutuka (RB) 74 -> 84; 9 OAK Rickey Dudley (TE) 81 -> 86; 10 CIN Willie Anderson (T) 83 -> 95
-  1998 (241 rows in file): 1 IND Peyton Manning (QB) 77 -> 95; 2 SD Ryan Leaf (QB) 65 -> 71; 3 ARI Andre Wadsworth (DE) 77 -> 82; 4 OAK Charles Woodson (DB) 96 -> 99; 5 CHI Curtis Enis (RB) 74 -> 80; 6 STL Grant Wistrom (DE) 76 -> 85; 7 NO Kyle Turley (T) 70 -> 90; 8 DAL Greg Ellis (DE) 78 -> 86; 9 JAX Fred Taylor (RB) 83 -> 88; 10 BAL Duane Starks (DB) 74 -> 80
-  2001 (246 rows in file): 1 ATL Michael Vick (QB) 77 -> 90; 2 ARI Leonard Davis (T) 78 -> 85; 3 CLE Gerard Warren (DT) 79 -> 84; 4 CIN Justin Smith (DE) 79 -> 91; 5 SD LaDainian Tomlinson (RB) 85 -> 98; 6 NE Richard Seymour (DE) 82 -> 93; 7 SF Andre Carter (DE) 80 -> 85; 8 CHI David Terrell (WR) 73 -> 78; 9 SEA Koren Robinson (WR) 78 -> 85; 10 GB Jamal Reynolds (DE) 72 -> 72
+  1996 (254 rows in file): 1 NYJ Keyshawn Johnson (WR) 83 -> 89; 2 JAX Kevin Hardy (LB) 78 -> 90; 3 ARI Simeon Rice (DE) 84 -> 91; 4 BAL Jonathan Ogden (T) 92 -> 99; 5 NYG Cedric Jones (DE) 74 -> 80; 6 STL Lawrence Phillips (RB) 74 -> 79; 7 NE Terry Glenn (WR) 83 -> 88; 8 CAR Tim Biakabutuka (RB) 74 -> 84; 9 OAK Rickey Dudley (TE) 81 -> 86; 10 CIN Willie Anderson (T) 83 -> 95
+  1998 (241 rows in file): 1 IND Peyton Manning (QB) 77 -> 95; 2 SD Ryan Leaf (QB) 65 -> 71; 3 ARI Andre Wadsworth (DE) 77 -> 82; 4 OAK Charles Woodson (DB) 92 -> 99; 5 CHI Curtis Enis (RB) 74 -> 80; 6 STL Grant Wistrom (DE) 76 -> 85; 7 NO Kyle Turley (T) 70 -> 91; 8 DAL Greg Ellis (DE) 78 -> 86; 9 JAX Fred Taylor (RB) 83 -> 88; 10 BAL Duane Starks (DB) 74 -> 80
+  2001 (246 rows in file): 1 ATL Michael Vick (QB) 77 -> 90; 2 ARI Leonard Davis (T) 78 -> 85; 3 CLE Gerard Warren (DT) 79 -> 84; 4 CIN Justin Smith (DE) 80 -> 93; 5 SD LaDainian Tomlinson (RB) 85 -> 98; 6 NE Richard Seymour (DE) 84 -> 93; 7 SF Andre Carter (DE) 80 -> 84; 8 CHI David Terrell (WR) 73 -> 78; 9 SEA Koren Robinson (WR) 78 -> 85; 10 GB Jamal Reynolds (DE) 72 -> 72
   2004 (255 rows in file): 1 SD Eli Manning (QB) 69 -> 88; 2 OAK Robert Gallery (T) 73 -> 79; 3 ARI Larry Fitzgerald (WR) 85 -> 96; 4 NYG Philip Rivers (QB) 67 -> 92; 5 WAS Sean Taylor (DB) 86 -> 91; 6 CLE Kellen Winslow Jr. (TE) 73 -> 85; 7 DET Roy Williams (WR) 81 -> 87; 8 ATL DeAngelo Hall (DB) 73 -> 87; 9 JAX Reggie Williams (WR) 73 -> 83; 10 HOU Dunta Robinson (DB) 75 -> 85
-  2011 (254 rows in file): 1 CAR Cam Newton (QB) 89 -> 96; 2 DEN Von Miller (LB) 94 -> 97; 3 BUF Marcell Dareus (DT) 76 -> 92; 4 CIN A.J. Green (WR) 91 -> 96; 5 ARI Patrick Peterson (DB) 90 -> 96; 6 ATL Julio Jones (WR) 88 -> 97; 7 SF Aldon Smith (DE) 75 -> 90; 8 TEN Jake Locker (QB) 71 -> 76; 9 DAL Tyron Smith (T) 82 -> 93; 10 JAX Blaine Gabbert (QB) 71 -> 76
+  2011 (254 rows in file): 1 CAR Cam Newton (QB) 89 -> 96; 2 DEN Von Miller (LB) 94 -> 97; 3 BUF Marcell Dareus (DT) 78 -> 91; 4 CIN A.J. Green (WR) 91 -> 96; 5 ARI Patrick Peterson (DB) 90 -> 96; 6 ATL Julio Jones (WR) 88 -> 97; 7 SF Aldon Smith (DE) 75 -> 91; 8 TEN Jake Locker (QB) 71 -> 76; 9 DAL Tyron Smith (T) 82 -> 93; 10 JAX Blaine Gabbert (QB) 71 -> 76
 
 == 6. ERA TREND: league-average QB accuracy / legs (starters), K power / accuracy, OL starter weight and size ==
   1966 qbAcc 5.4 qbLegs 4.4 qbOVR 84 | kPow 1.4 kAcc 1.2 kOVR 70 | olWt 252 olSize 0.0 | env cmp% 49.5 fg% 54.6 ppg 22.0
@@ -564,15 +564,15 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
      2019: starters 77/81/84/86/89 max 95 | rest 71/74/76/78/79
   OL today: starters 72/75/78/83/86 max 97 | rest (n=0) -
      1966: starters 72/75/78/83/89 max 94 | rest 66/70/71/72/73
-     1978: starters 72/75/78/83/86 max 97 | rest 66/70/71/72/72
+     1978: starters 72/75/78/82/87 max 97 | rest 66/70/71/72/73
      1990: starters 72/75/78/82/87 max 99 | rest 68/70/71/72/73
-     1995: starters 72/75/78/82/86 max 94 | rest 66/70/71/72/73
-     2007: starters 72/75/78/82/88 max 98 | rest 68/70/71/72/73
-     2019: starters 71/75/78/83/87 max 97 | rest 66/69/71/72/73
+     1995: starters 72/75/78/82/86 max 95 | rest 66/70/71/72/73
+     2007: starters 72/75/78/82/87 max 98 | rest 68/70/71/72/73
+     2019: starters 71/75/78/83/87 max 97 | rest 66/69/71/72/72
   DL today: starters 76/80/83/86/90 max 99 | rest (n=24) 74/75/77/78/79
      1966: starters 76/80/83/86/90 max 99 | rest 72/75/77/78/79
-     1978: starters 76/80/83/85/89 max 96 | rest 72/75/77/78/79
-     1990: starters 76/80/83/85/89 max 99 | rest 74/75/77/78/79
+     1978: starters 76/80/83/85/88 max 96 | rest 72/75/77/78/78
+     1990: starters 76/80/83/85/90 max 99 | rest 74/75/77/78/79
      1995: starters 77/80/83/85/89 max 99 | rest 74/75/77/78/79
      2007: starters 76/80/83/86/89 max 98 | rest 72/75/77/78/79
      2019: starters 76/80/83/86/90 max 99 | rest 74/75/77/78/78
@@ -580,15 +580,15 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
      1966: starters 77/79/82/88/90 max 95 | rest 69/71/72/77/79
      1978: starters 76/79/82/88/89 max 98 | rest 69/71/72/77/79
      1990: starters 77/79/82/86/89 max 97 | rest 67/71/72/77/79
-     1995: starters 77/79/82/88/89 max 90 | rest 69/71/72/77/79
-     2007: starters 76/79/83/88/88 max 96 | rest 67/71/72/77/79
+     1995: starters 77/79/83/88/89 max 96 | rest 69/71/72/77/79
+     2007: starters 76/80/83/88/89 max 96 | rest 67/71/72/77/79
      2019: starters 75/79/82/88/90 max 96 | rest 69/70/72/77/79
   DB today: starters 74/78/82/85/90 max 99 | rest (n=3) 75/75/75/76/76
      1966: starters 74/78/81/85/90 max 96 | rest 68/71/74/75/75
      1978: starters 74/78/81/84/86 max 94 | rest 68/71/74/75/75
      1990: starters 74/78/81/85/88 max 99 | rest 69/72/74/75/75
-     1995: starters 74/78/81/83/88 max 94 | rest 71/71/74/75/75
-     2007: starters 74/78/81/85/87 max 96 | rest 70/71/74/75/75
+     1995: starters 74/78/81/83/88 max 95 | rest 71/71/74/75/75
+     2007: starters 72/78/80/85/87 max 96 | rest 70/72/74/75/75
      2019: starters 74/78/82/83/89 max 96 | rest 69/72/74/75/75
   K today: starters 75/77/82/94/95 max 99 | rest (n=0) -
      1966: starters 66/68/69/70/73 max 89 | rest -
@@ -599,7 +599,7 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
      2019: starters 72/80/81/85/91 max 93 | rest -
 
 == 8. HONOURS CHECK (the season's real honours against that season's ratings) ==
-  allPro1 1274 | allPro1 at 90+ 1251 | dpoy 45 | mvp 50 | mvp under 95 1 | opoy 44
+  allPro1 1274 | allPro1 at 90+ 1252 | dpoy 45 | mvp 50 | mvp under 95 1 | opoy 44
   misses: 0
 
 == 10. HONOURS GO TO THE RIGHT MAN (side of the ball in the file; club and position on the award line from the build) ==
@@ -628,11 +628,11 @@ FILE nfl-90s.json: 2839373 bytes (2.84 MB), gzip 690413 bytes
   first-round picks with no row in their draft year (did not play that season, or not in the roster file): 44 1966 8 STL Carl McAdams; 1966 12 CHI George Rice; 1967 11 SF Cas Banaszek; 1967 20 BAL Jim Detwiler; 1969 10 LA Jim Seymour; 1969 18 SD Bob Babich; 1970 4 BOS Phil Olsen; 1970 8 STL Larry Stegent; 1971 23 SF Tim Anderson; 1971 26 BAL Leonard Dunlap; 1972 4 STL Bobby Moore; 1972 25 MIA Mike Kadish; 1973 18 SF Mike Holmes; 1973 22 CLE Pete Adams; 1973 23 OAK Ray Guy; 1973 25 SD Johnny Rodgers; 1974 1 DAL Ed Jones; 1974 7 STL J. V. Cain; 1976 19 MIA Kim Bokamper; 1977 17 CLE Robert Jackson; 1977 26 BAL Randy Burke; 1978 15 STL Steve Little; 1978 20 LA Elvis Peacock; 1979 1 BUF Tom Cousineau; 1979 11 NO Russell Erxleben; 1980 4 GB Bruce Clark; 1981 13 MIA David Overstreet; 1981 17 PIT Keith Gary; 1981 28 BUF Booker Moore; 1983 14 BUF Jim Kelly; 1983 20 SD Gary Anderson; 1984 6 SD Mossy Cade; 1984 8 IND Leonard Coleman; 1984 13 MIN Keith Millard; 1986 1 TB Bo Jackson; 1986 23 RAM Mike Schad; 1986 24 RAI Bob Buczkowski; 1987 6 STL Kelly Stouffer; 1990 11 RAI Anthony Smith; 1999 29 MIN Dimitrius Underwood; 2006 17 MIN Chad Greenway; 2013 7 ARI Jonathan Cooper; 2015 3 JAX Dante Fowler; 2015 7 CHI Kevin White
 
 == 9. ROOKIE YEAR -> PEAK (first overall picks, then famous names) ==
-  first overall, 60s: 1966 Tommy Nobis 89 -> 95 (1967); 1967 Bubba Smith 81 -> 90 (1971); 1968 Ron Yary 81 -> 91 (1971); 1969 O.J. Simpson 80 -> 95 (1973); 1970 Terry Bradshaw 71 -> 94 (1978); 1971 Jim Plunkett 81 -> 86 (1973); 1972 Walt Patulski 74 -> 79 (1974); 1973 John Matuszak 76 -> 82 (1976); 1974 Ed Jones: not kept; 1975 Steve Bartkowski 73 -> 90 (1980); 1976 Lee Roy Selmon 84 -> 93 (1979); 1977 Ricky Bell 79 -> 84 (1979); 1978 Earl Campbell 90 -> 95 (1979); 1979 Tom Cousineau 86 in 1983 -> 86 (1983); 1980 Billy Sims 90 -> 90 (1980); 1981 George Rogers 91 -> 91 (1981); 1982 Kenneth Sims 77 -> 83 (1984); 1983 John Elway 82 -> 98 (1987); 1984 Irving Fryar 76 -> 87 (1985); 1985 Bruce Smith 87 -> 99 (1987); 1986 Bo Jackson 83 in 1987 -> 92 (1989); 1987 Vinny Testaverde 70 -> 76 (1990); 1988 Aundray Bruce 71 -> 72 (1989); 1989 Troy Aikman 71 -> 78 (1990); 1990 Jeff George 75 -> 75 (1990)
-  first overall, 90s: 1995 Ki-Jana Carter 72 -> 78 (2001); 1996 Keyshawn Johnson 83 -> 89 (1998); 1997 Orlando Pace 82 -> 99 (1999); 1998 Peyton Manning 77 -> 95 (2003); 1999 Tim Couch 72 -> 77 (2002); 2000 Courtney Brown 75 -> 82 (2003); 2001 Michael Vick 77 -> 90 (2010); 2002 David Carr 72 -> 80 (2004); 2003 Carson Palmer 70 -> 91 (2005); 2004 Eli Manning 69 -> 88 (2008); 2005 Alex Smith 72 -> 92 (2017); 2006 Mario Williams 85 -> 94 (2008); 2007 JaMarcus Russell 68 -> 73 (2009); 2008 Jake Long 85 -> 90 (2010); 2009 Matthew Stafford 72 -> 88 (2014); 2010 Sam Bradford 73 -> 79 (2013); 2011 Cam Newton 89 -> 96 (2015); 2012 Andrew Luck 87 -> 92 (2014); 2013 Eric Fisher 75 -> 83 (2016); 2014 Jadeveon Clowney 75 -> 87 (2016); 2015 Jameis Winston 82 -> 91 (2019); 2016 Jared Goff 71 -> 88 (2018); 2017 Myles Garrett 85 -> 93 (2018); 2018 Baker Mayfield 76 -> 80 (2019); 2019 Kyler Murray 76 -> 76 (2019)
-  famous, 60s: Joe Namath 1966:90 -> 94 (1968), last 1977:76 at 34; Gale Sayers 1966:92 -> 92 (1966), last 1970:83 at 27; Dick Butkus 1966:90 -> 99 (1968), last 1973:88 at 30; O.J. Simpson 1969:80 -> 95 (1973), last 1979:76 at 32; Mean Joe Greene: not found; Terry Bradshaw 1970:71 -> 94 (1978), last 1983:72 at 34; Franco Harris 1972:87 -> 92 (1976), last 1983:83 at 33; Jack Lambert 1974:81 -> 99 (1976), last 1984:88 at 32; Walter Payton 1975:84 -> 97 (1977), last 1987:88 at 33; Earl Campbell 1978:90 -> 95 (1979), last 1985:78 at 30; Tony Dorsett 1977:84 -> 91 (1981), last 1988:82 at 34; Joe Montana 1979:74 -> 96 (1989), last 1990:96 at 34; Lawrence Taylor 1981:96 -> 99 (1982), last 1990:90 at 31; Ronnie Lott 1981:95 -> 98 (1986), last 1990:97 at 31; Eric Dickerson 1983:92 -> 94 (1986), last 1990:82 at 29; Dan Marino 1983:89 -> 96 (1984), last 1990:89 at 28; John Elway 1983:82 -> 98 (1987), last 1990:96 at 30; Jerry Rice 1985:86 -> 99 (1987), last 1990:98 at 27; Reggie White 1985:88 -> 99 (1986), last 1990:99 at 28; Bruce Smith 1985:87 -> 99 (1987), last 1990:99 at 27; Barry Sanders 1989:94 -> 96 (1990), last 1990:96 at 22; Deion Sanders 1989:88 -> 88 (1989), last 1990:88 at 23; Emmitt Smith 1990:91 -> 91 (1990), last 1990:91 at 21; Mike Singletary 1981:79 -> 98 (1985), last 1990:90 at 31; Anthony Muñoz 1980:86 -> 99 (1982), last 1990:99 at 32; Randy White 1975:85 -> 91 (1978), last 1988:83 at 35; Alan Page 1967:84 -> 96 (1971), last 1981:85 at 36; Ken Stabler (drafted 1968, first season in file 1970: 71) peak 95 (1974); Steve Largent 1976:85 -> 92 (1979), last 1989:81 at 34; Kellen Winslow 1979:80 -> 93 (1980), last 1987:89 at 29
-  famous, 90s: Peyton Manning 1998:77 -> 95 (2003), last 2015:74 at 39; Tom Brady 2000:73 -> 98 (2007), last 2019:90 at 42; Randy Moss 1998:96 -> 99 (2000), last 2012:77 at 35; Ray Lewis 1996:81 -> 99 (2000), last 2012:88 at 37; LaDainian Tomlinson 2001:85 -> 98 (2006), last 2011:79 at 32; Ed Reed 2002:88 -> 97 (2004), last 2013:91 at 34; Aaron Donald 2014:96 -> 99 (2018), last 2019:99 at 28; Terrell Owens 1996:81 -> 97 (2000), last 2010:87 at 36; Marvin Harrison 1996:81 -> 95 (1999), last 2008:83 at 36; Jonathan Ogden 1996:85 -> 99 (2000), last 2007:89 at 33; Charles Woodson 1998:96 -> 99 (2009), last 2015:95 at 38; Brian Urlacher 2000:89 -> 99 (2001), last 2012:88 at 34; Drew Brees 2001:72 -> 94 (2011), last 2019:90 at 40; Aaron Rodgers 2005:72 -> 97 (2014), last 2019:91 at 35; Adrian Peterson 2007:94 -> 97 (2012), last 2019:83 at 34; Calvin Johnson 2007:85 -> 99 (2011), last 2015:92 at 29; Larry Fitzgerald 2004:85 -> 96 (2008), last 2019:88 at 36; Troy Polamalu 2003:75 -> 94 (2010), last 2014:88 at 33; Julius Peppers 2002:88 -> 99 (2004), last 2018:86 at 38; DeMarcus Ware 2005:86 -> 98 (2007), last 2016:95 at 34; JJ Watt 2011:86 -> 99 (2012), last 2019:95 at 30; Rob Gronkowski 2010:87 -> 99 (2011), last 2018:93 at 29; Patrick Mahomes 2017:75 -> 95 (2018), last 2019:90 at 23; Russell Wilson 2012:87 -> 92 (2015), last 2019:91 at 30; Von Miller 2011:94 -> 97 (2012), last 2019:95 at 30; Luke Kuechly 2012:88 -> 99 (2013), last 2019:90 at 28; Darrelle Revis 2007:87 -> 97 (2014), last 2017:75 at 32; Tony Gonzalez 1997:83 -> 96 (1999), last 2013:87 at 37; Champ Bailey 1999:85 -> 99 (2004), last 2013:88 at 35; Joe Thomas 2007:89 -> 98 (2009), last 2017:88 at 32
-  men 36 or older at their best rating in the file (not kickers): 24 Babe Parilli 1966 age 37 QB 88; Bob Young 1979 age 36 OL 90; Doug Atkins 1966 age 36 DL 88; Ken Riley 1983 age 36 DB 90; Roger Staubach 1978 age 36 QB 92; Roger Staubach 1979 age 37 QB 92; Rod Woodson 2002 age 37 DB 99; Bruce Matthews 1998 age 37 OL 97; Bruce Matthews 1999 age 38 OL 97; Bubby Brister 1998 age 36 QB 73; Rich Gannon 2002 age 36 QB 95; Kevin Mawae 2008 age 37 OL 90; Reggie White 1998 age 36 DL 99; Warren Moon 1995 age 38 QB 88; Warren Moon 1997 age 40 QB 88; Dave Krieg 1995 age 36 QB 80; Wade Wilson 1995 age 36 QB 72; Darrell Green 1996 age 36 DB 89; Darrell Green 1997 age 37 DB 89; Steve Young 1998 age 36 QB 96; Peyton Manning 2013 age 37 QB 95; Jeff Garcia 2007 age 37 QB 88; Tom Brady 2017 age 40 QB 98; Ben Roethlisberger 2018 age 36 QB 92
+  first overall, 60s: 1966 Tommy Nobis 89 -> 95 (1967); 1967 Bubba Smith 81 -> 90 (1971); 1968 Ron Yary 81 -> 91 (1971); 1969 O.J. Simpson 80 -> 95 (1973); 1970 Terry Bradshaw 71 -> 94 (1978); 1971 Jim Plunkett 81 -> 86 (1973); 1972 Walt Patulski 74 -> 79 (1974); 1973 John Matuszak 76 -> 82 (1976); 1974 Ed Jones: not kept; 1975 Steve Bartkowski 73 -> 90 (1980); 1976 Lee Roy Selmon 84 -> 93 (1979); 1977 Ricky Bell 79 -> 84 (1979); 1978 Earl Campbell 90 -> 95 (1979); 1979 Tom Cousineau 86 in 1983 -> 86 (1983); 1980 Billy Sims 90 -> 90 (1980); 1981 George Rogers 91 -> 91 (1981); 1982 Kenneth Sims 77 -> 83 (1984); 1983 John Elway 82 -> 98 (1987); 1984 Irving Fryar 76 -> 87 (1985); 1985 Bruce Smith 90 -> 99 (1987); 1986 Bo Jackson 83 in 1987 -> 92 (1989); 1987 Vinny Testaverde 70 -> 76 (1990); 1988 Aundray Bruce 71 -> 72 (1989); 1989 Troy Aikman 71 -> 78 (1990); 1990 Jeff George 75 -> 75 (1990)
+  first overall, 90s: 1995 Ki-Jana Carter 72 -> 78 (2001); 1996 Keyshawn Johnson 83 -> 89 (1998); 1997 Orlando Pace 90 -> 99 (1999); 1998 Peyton Manning 77 -> 95 (2003); 1999 Tim Couch 72 -> 77 (2002); 2000 Courtney Brown 75 -> 82 (2003); 2001 Michael Vick 77 -> 90 (2010); 2002 David Carr 72 -> 80 (2004); 2003 Carson Palmer 70 -> 91 (2005); 2004 Eli Manning 69 -> 88 (2008); 2005 Alex Smith 72 -> 92 (2017); 2006 Mario Williams 85 -> 94 (2008); 2007 JaMarcus Russell 68 -> 73 (2009); 2008 Jake Long 85 -> 90 (2010); 2009 Matthew Stafford 72 -> 88 (2014); 2010 Sam Bradford 73 -> 79 (2013); 2011 Cam Newton 89 -> 96 (2015); 2012 Andrew Luck 87 -> 92 (2014); 2013 Eric Fisher 75 -> 83 (2016); 2014 Jadeveon Clowney 75 -> 87 (2016); 2015 Jameis Winston 82 -> 91 (2019); 2016 Jared Goff 71 -> 88 (2018); 2017 Myles Garrett 85 -> 93 (2018); 2018 Baker Mayfield 76 -> 80 (2019); 2019 Kyler Murray 76 -> 76 (2019)
+  famous, 60s: Joe Namath 1966:90 -> 94 (1968), last 1977:76 at 34; Gale Sayers 1966:92 -> 92 (1966), last 1970:83 at 27; Dick Butkus 1966:94 -> 99 (1968), last 1973:91 at 30; O.J. Simpson 1969:80 -> 95 (1973), last 1979:76 at 32; Joe Greene 1969:91 -> 98 (1972), last 1981:85 at 34; Terry Bradshaw 1970:71 -> 94 (1978), last 1983:72 at 34; Franco Harris 1972:87 -> 92 (1976), last 1983:83 at 33; Jack Lambert 1974:90 -> 99 (1976), last 1984:90 at 32; Walter Payton 1975:84 -> 97 (1977), last 1987:88 at 33; Earl Campbell 1978:90 -> 95 (1979), last 1985:78 at 30; Tony Dorsett 1977:84 -> 91 (1981), last 1988:82 at 34; Joe Montana 1979:74 -> 96 (1989), last 1990:96 at 34; Lawrence Taylor 1981:96 -> 99 (1982), last 1990:95 at 31; Ronnie Lott 1981:95 -> 98 (1986), last 1990:96 at 31; Eric Dickerson 1983:92 -> 94 (1986), last 1990:82 at 29; Dan Marino 1983:89 -> 96 (1984), last 1990:89 at 28; John Elway 1983:82 -> 98 (1987), last 1990:96 at 30; Jerry Rice 1985:86 -> 99 (1987), last 1990:98 at 27; Reggie White 1985:93 -> 99 (1986), last 1990:99 at 28; Bruce Smith 1985:90 -> 99 (1987), last 1990:99 at 27; Barry Sanders 1989:94 -> 96 (1990), last 1990:96 at 22; Deion Sanders 1989:88 -> 92 (1990), last 1990:92 at 23; Emmitt Smith 1990:91 -> 91 (1990), last 1990:91 at 21; Mike Singletary 1981:85 -> 98 (1985), last 1990:93 at 31; Anthony Muñoz 1980:92 -> 99 (1982), last 1990:99 at 32; Randy White 1975:85 -> 91 (1978), last 1988:83 at 35; Alan Page 1967:84 -> 96 (1971), last 1981:85 at 36; Ken Stabler (drafted 1968, first season in file 1970: 71) peak 95 (1974); Steve Largent 1976:85 -> 92 (1979), last 1989:81 at 34; Kellen Winslow 1979:80 -> 93 (1980), last 1987:89 at 29
+  famous, 90s: Peyton Manning 1998:77 -> 95 (2003), last 2015:74 at 39; Tom Brady 2000:73 -> 98 (2007), last 2019:90 at 42; Randy Moss 1998:96 -> 99 (2000), last 2012:77 at 35; Ray Lewis 1996:89 -> 99 (2000), last 2012:92 at 37; LaDainian Tomlinson 2001:85 -> 98 (2006), last 2011:79 at 32; Ed Reed 2002:89 -> 97 (2004), last 2013:88 at 34; Aaron Donald 2014:96 -> 99 (2018), last 2019:99 at 28; Terrell Owens 1996:81 -> 97 (2000), last 2010:87 at 36; Marvin Harrison 1996:81 -> 95 (1999), last 2008:83 at 36; Jonathan Ogden 1996:92 -> 99 (2000), last 2007:94 at 33; Charles Woodson 1998:92 -> 99 (2009), last 2015:89 at 38; Brian Urlacher 2000:93 -> 99 (2001), last 2012:92 at 34; Drew Brees 2001:72 -> 94 (2011), last 2019:90 at 40; Aaron Rodgers 2005:72 -> 97 (2014), last 2019:91 at 35; Adrian Peterson 2007:94 -> 97 (2012), last 2019:83 at 34; Calvin Johnson 2007:85 -> 99 (2011), last 2015:92 at 29; Larry Fitzgerald 2004:85 -> 96 (2008), last 2019:88 at 36; Troy Polamalu 2003:84 -> 94 (2010), last 2014:88 at 33; Julius Peppers 2002:90 -> 99 (2004), last 2018:86 at 38; DeMarcus Ware 2005:89 -> 98 (2007), last 2016:88 at 34; JJ Watt 2011:86 -> 99 (2012), last 2019:95 at 30; Rob Gronkowski 2010:87 -> 99 (2011), last 2018:93 at 29; Patrick Mahomes 2017:75 -> 95 (2018), last 2019:90 at 23; Russell Wilson 2012:87 -> 92 (2015), last 2019:91 at 30; Von Miller 2011:94 -> 97 (2012), last 2019:95 at 30; Luke Kuechly 2012:93 -> 99 (2013), last 2019:95 at 28; Darrelle Revis 2007:87 -> 97 (2014), last 2017:75 at 32; Tony Gonzalez 1997:83 -> 96 (1999), last 2013:87 at 37; Champ Bailey 1999:85 -> 99 (2004), last 2013:92 at 35; Joe Thomas 2007:93 -> 98 (2009), last 2017:91 at 32
+  men 36 or older at their best rating in the file (not kickers): 17 Babe Parilli 1966 age 37 QB 88; Bob Young 1979 age 36 OL 90; Doug Atkins 1966 age 36 DL 89; Ken Riley 1983 age 36 DB 90; Roger Staubach 1978 age 36 QB 92; Roger Staubach 1979 age 37 QB 92; Bubby Brister 1998 age 36 QB 73; Rich Gannon 2002 age 36 QB 95; Warren Moon 1995 age 38 QB 88; Warren Moon 1997 age 40 QB 88; Dave Krieg 1995 age 36 QB 80; Wade Wilson 1995 age 36 QB 72; Steve Young 1998 age 36 QB 96; Peyton Manning 2013 age 37 QB 95; Jeff Garcia 2007 age 37 QB 88; Tom Brady 2017 age 40 QB 98; Ben Roethlisberger 2018 age 36 QB 92
 
 == RESULT ==
 all hard checks passed (team counts, games played, row integrity, keep minimums, starter counts, ratings 0-11, an MVP and a champion every season, 150+ draft rows a year)
@@ -668,13 +668,15 @@ peak-OVR fit dl: n=243 (legends 105, today 138) r2=0.68 mae=2.99 | legends mae 3
 peak-OVR fit lb: n=197 (legends 116, today 81) r2=0.74 mae=2.70 | legends mae 2.33 bias +0.49 | today mae 3.23 bias -0.70
 peak-OVR fit db: n=220 (legends 111, today 109) r2=0.64 mae=2.99 | legends mae 3.06 bias +0.39 | today mae 2.91 bias -0.39
 reshaping to today's distribution, mean move (OVR points) starters/backups: qb +2.4/+0.0 rb +0.7/-1.9 wr +2.1/+2.3 te +3.5/+1.8 ol +0.5/-4.2 dl +1.6/-0.7 lb -2.3/-7.2 db +1.0/-3.2
-honours and age rules: 36 or older, under his best 41, card stints seen only at 35+ (no anchor) 8, first team raised to the season's best 12, held under the first team 9, legend anchor seasons 790, legend without a first-team honour held under his card 903, lifted into the top group 129, raised to the honour floor 876, rookie / second-year step 4852
+line and defense arcs: a dip between two of his own seasons eased 203, a two-year dip between his own seasons eased 51, legend away from his card club held to the honours ceiling 154
+line and defense careers: past his prime, a point a year 719, the climb to his best, 3 a year at most (a rookie 6) 506
+honours and age rules: 36 or older, under his best 39, card stints seen only at 35+ (no anchor) 8, first team raised to the season's best 12, held under the first team 9, legend anchor seasons 790, legend without a first-team honour held under his card 797, lifted into the top group 167, raised to the honour floor 876, rookie / second-year step 4852
 solver: target OVR hit exactly on 56623 rows, off by 1 on 0, by 2+ on 0
 card stints whose only seasons in the data are at 35 or older (no anchor, judged on the season): 10: Peyton Manning QB DEN (card 88, 2012-2015 at 36-39); Joe Montana QB KC (card 86, 1993-1994 at 37-38); Brett Favre QB MIN (card 86, 2009-2010 at 39-40); Steve Smith Sr. WR BAL (card 93, 2014-2016 at 35-37); Pete Retzlaff TE PHI (card 87, 1966-1966 at 35-35); Doug Atkins DL CHI (card 98, 1966-1966 at 36-36); Gino Marchetti DL IND (card 91, 1966-1966 at 39-39); Sam Mills LB CAR (card 93, 1995-1997 at 36-38); Lou Groza K CLE (card 96, 1966-1967 at 42-43); George Blanda K LV (card 90, 1967-1975 at 39-47)
 legend anchors: 828 legend stints have a season in the files; 828 reach the legend ratings in their best season (on the card exactly, or above it in an honoured season); mean |OVR gap| of the rest 0.00
 honours whose club / side of the ball does not fit the matched man: 15
-src/data/eras/nfl-60s.json: 2429537 bytes, 5518 players, 24794 season rows, 5650 draft rows
-src/data/eras/nfl-90s.json: 2839373 bytes, 6786 players, 29243 season rows, 6332 draft rows
+src/data/eras/nfl-60s.json: 2475947 bytes, 5518 players, 24794 season rows, 5650 draft rows
+src/data/eras/nfl-90s.json: 2901508 bytes, 6786 players, 29243 season rows, 6332 draft rows
 ```
 
 ## Appendix C: lists

@@ -128,8 +128,11 @@ def main():
                 card = r['pin'][0]['ovr'] if (r.get('pin') and r['pin'][2]) else 0
                 # an MVP season reads 95+ (and above the man's own card), a player of the year 93+, a first-team All-Pro 90+
                 # a line or defense legend's card belongs to his honoured seasons: without a first-team honour he is not at it
+                # (a step under the card, by how far under a first team the season was: a 98's Pro Bowl years are 93s,
+                # not the 89 a 90's are. Until 12-08 the ceilings were 90 / 89 / 88 for every card, and a 98 safety
+                # read 89 89 90 89 88 and then 98: Ronnie Lott 1982-86)
                 if card and g in ('ol', 'dl', 'lb', 'db') and not (r['ap1'] or r['mvp'] or r['poy']) and not r.get('anchor'):
-                    ceil = 90.0 if r['ap2'] else 89.0 if r['pb'] else 88.0
+                    ceil = max(90.0 if r['ap2'] else 89.0 if r['pb'] else 88.0, card - (4 if r['ap2'] else 5 if r['pb'] else 7))
                     if r['fin'] > ceil: r['fin'] = ceil; hstat['legend without a first-team honour held under his card'] += 1
                 isaw = r['aw']
                 want = max(95.0, card + 2) if (r['mvp'] or r['amvp']) else max(93.0, card + 1) if isaw else float(r['title']) if r['title'] else 90.0 if r['ap1'] else (88.0 if g == 'qb' else 0) if (r['pb'] and (card or g == 'qb')) else 0
@@ -218,6 +221,36 @@ def main():
                 young = [x['fin'] for yy, x in L if M.age(p, yy) < 36]
                 ref = max(young) if young else (min(91.0, r['pin'][0]['ovr']) if r.get('pin') else None)      # (first seen at 36+: a very good old player, no more)
                 if ref is not None and r['fin'] > ref - 2 - (ag - 36): r['fin'] = ref - 2 - (ag - 36); hstat['36 or older, under his best'] += 1
+    # ── a line or defense man's arc climbs and fades like a career (fifth pass, 12-08) ──────────────────────────────
+    # Honours are all the evidence there is for these men, and a ballot is a step function: Lott 88 to 98 in one year,
+    # Ray Lewis three 89s and then a 98 at 34, Reggie White a 99 at 36 on a Defensive Player of the Year. So:
+    #   (d) past his prime (PEAK_AGE's end, plus a year) he fades a point a year from the best he was in it: an honour
+    #       late in his career is a great old player's year, not a new peak (the honour rules below still put a first
+    #       team in his season's top group). The season that reads his card is never touched.
+    #   (e) on the way up, a healthy season is at most 3 under the one after it: the climb to the card is a climb.
+    fade = collections.Counter()
+    for i, L in byp.items():
+        p = db.people[i]
+        if not all(r['g'] in ('ol', 'dl', 'lb', 'db') for y, r in L): continue
+        L = sorted(L, key=lambda t: t[0])
+        hi = model.PEAK_AGE[L[0][1]['g']][1]
+        prime = [r['fin'] for y, r in L if M.age(p, y) <= hi + 1]
+        if prime:
+            ref = max(prime)
+            for y, r in L:
+                over = M.age(p, y) - hi - 1
+                # (a first team stays a first team's season: 90 at least, the honour floor)
+                cap = max(ref - over, 90.0 if (r.get('ap1') or r.get('mvp') or r.get('poy')) else 0.0)
+                if over > 0 and not r.get('anchor') and r['fin'] > cap: r['fin'] = cap; fade['past his prime, a point a year'] += 1
+        cards = [e['ovr'] for e in p.x.get('leg', []) if e.get('pos') in ('ol', 'dl', 'lb', 'db') and not e.get('open')]
+        if cards:
+            for k in range(len(L) - 2, -1, -1):
+                (y, r), (y2, r2) = L[k], L[k + 1]
+                if y2 != y + 1 or hurt(p, y) or M.age(p, y2) > hi + 1: continue
+                # (his first season in the league: a rookie's step, 6 at most: Ray Lewis was a starter at 21, not an 81)
+                step = 6 if y == p.first else 3
+                if r['fin'] < r2['fin'] - step: r['fin'] = r2['fin'] - step; fade['the climb to his best, 3 a year at most (a rookie 6)'] += 1
+    log('line and defense careers: ' + ', '.join('%s %d' % kv for kv in sorted(fade.items())))
     # first team inside the top N, player of the year top three, MVP on top (after the age rules, so it is what the file says)
     for y in range(1966, 2020):
         mult = 2 if y <= 1969 else 1

@@ -16,7 +16,7 @@ import { SIMPLE_GAMES } from './minigamesSimple'
 import { queueCloudSave, fetchCloudCareer, fetchCloudCareers, deleteCloudCareer, fetchCloudHistory, pushCloudHistory } from './careerCloud'
 import { createDirector } from './seasonDirector'
 import { nflSchedule, nbaSchedule } from './leagueSchedule'
-import { leagueSeasons, racesAt, seasonVote, comebackVote, reserveSeasons, sixthVote, caseKeys, RACE_AWARDS, hoopSeasons, hoopVotes, hoopDefOf, hoopAllNba } from './careerAwards'
+import { leagueSeasons, racesAt, seasonVote, comebackVote, reserveSeasons, sixthVote, caseKeys, RACE_AWARDS, hoopSeasons, hoopVotes, hoopDefOf, hoopAllNba, raceLine, eraRookieBeats } from './careerAwards'
 import {
   runSimulation, runRBSimulation, runWRSimulation, runTESimulation, runDBSimulation, runDLSimulation, runLBSimulation, runOLSimulation, runKSimulation,
   calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDB, calcOVRDL, calcOVRLB, calcOVROL, calcOVRK, dlBuildSpot, olBuildSpot, olGradeOf, olProtectorCase, lbStyle,
@@ -71,7 +71,7 @@ import { seasonRaw, seasonAnalytics, careerBests } from './careerStats'
 import { HOOP_SPOTS, hoopSpotsOf, leanSpot } from './hoopSpot'
 import { isTwoWay, TW_TYPES, TW_ATTR, TW_LABEL, dbBuildOf, wrBuildOf, twoWayShare, scaledPoints, defTotals, DEF_KEYS } from './twoWay'
 // (a career in another time, or on an imported roster: lib/era.js lays that league over the tables below)
-import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons } from './era.js'
+import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons, eraRealLine } from './era.js'
 import { ERA_META } from './eraMeta.js'
 export { eraReady, ensureEra, eraMissing, careerEraReady, ensureCareerEra }
 
@@ -592,6 +592,12 @@ export const SPORT = {
     award: (c, f, s) => {
       const r = seeded(`${c.seed}-mvp-${c.year}`)
       const score = s.ppg + s.apg * 1.5 + s.rpg * 0.75 + (f.wins - 55) * 0.25
+      // (an old era: the rival is the man who really won it that season, his real line and his club's real record on
+      // today's scale, with the voters' notice of the day (HOOP_REAL_EDGE): he has to out-play Jordan's 1988, not a draw)
+      const R = c.era ? eraRealLine(sportOf(c), 'mvp') : null
+      // (never below HOOP_REAL_FLOOR: Unseld's 1969 and Russell's were won on the boards, the defense and the wins, more
+      // than a line on today's scale shows)
+      if (R) return f.wins >= 48 && s.ppg >= 20 && score > Math.max(HOOP_REAL_FLOOR, R.ppg + R.apg * 1.5 + R.rpg * 0.75 + (R.w - 55) * 0.25 + HOOP_REAL_EDGE)
       const u = clamp(r(), 0.001, 0.999), rival = 54 + 6 * Math.log(u / (1 - u))
       return f.wins >= 48 && s.ppg >= 20 && score > rival
     },
@@ -613,6 +619,9 @@ export const SPORT = {
     // minimum for a stat title)
     scoringTitle: (c, s) => {
       const gp = s?.stats?.gp ?? 0, ppg = s?.stats?.ppg ?? 0
+      // (an old era: the man who really led the league that season, his average on today's scale: past it, the title)
+      const R = c.era ? eraRealLine(eraTableFor({ ...c, season: s?.season ?? c.season, phase: 'season' }) ?? sportOf(c), 'scoring') : null
+      if (R) return gp >= 58 && ppg > R.ppg
       if (gp < 58 || ppg < 24) return false
       const u = clamp(seeded(`${c.seed}-scoring-${s.year}`)(), 0.001, 0.999)
       return ppg > 28.5 + Math.log(u / (1 - u))
@@ -632,6 +641,8 @@ export const SPORT = {
     primeNote: pos => { const S = SPORT.bucket; return `Speed, bounce and size can be trained until ${S.trainUntil() + 1} (the last year at double the cost); finishing, handles, rebounding and defense until ${LADDER.bucket.guard.techAt[1]}, the shot and the head for good. ${fadeNote('bucket', pos ?? 'guard')} Big injuries and a fragile body can cost him a grade.` },
   },
 }
+// (an old era's MVP vote: the real winner's case is this far ahead of his line, the voters' notice of the day)
+const HOOP_REAL_EDGE = 2, HOOP_REAL_FLOOR = 48
 // (basketball's All-Star / All-NBA vote: see SPORT.bucket.proBowl)
 function hoopVote(pos, s, c) {
   const wins = c?.active?.final?.wins ?? 41
@@ -647,6 +658,27 @@ const rosterKey = c => (c?.era ? eraRosterKey(c) : c?.sport)
 // a career in the real league of another time (not an imported roster, which runs on today's rules): its era, else null
 const oldEra = c => { const E = c?.era ? sportOf(c).era : null; return E && !E.custom ? E : null }
 export const eraHasFor = (c, what) => eraHas(sportOf(c), what)
+// the regular season over, in an old era: in or out by that season's own format (two conference winners in 1966, not a
+// bubble and tiebreakers), and who took his group if he didn't. { made, text } or null (today, an import)
+export function eraSeasonOver(c, wins) {
+  const S = sportOf(c)
+  if (!oldEra(c)) return null
+  let st = null
+  try { st = eraStandings(S, c, wins) } catch { return null }
+  if (!st) return null
+  // (by its full name of that season, which the clean build turns into its town of the day: Baltimore's, never Indianapolis)
+  const nick = t => nickOf(S, t)
+  const lg = leagueOf(S, c.team), conf = S.teamOf(c.team)?.conf
+  const group = lg ? `the ${lg === 'AFL' ? 'younger league' : 'older league'}` : conf && !/^(NFL|NBA|AFL|League)$/i.test(conf) ? `the ${conf}` : 'the league'
+  // (only the division or conference winners went on, as in 1966: the one that took his)
+  const me = S.teamOf(c.team), divOf = x => `${x.conf}|${x.div}`, divs = new Set(st.rows.map(divOf))
+  const winnersOnly = divs.size > 1 && st.seeds.length === divs.size
+  if (st.made) return { made: true, text: winnersOnly && me?.div ? `The ${nick(c.team)} win the ${me.div}. Into the playoffs.` : st.seed === 1 ? `The best record in ${group}. Into the playoffs.` : `Into the playoffs: the No. ${st.seed} seed in ${group}.` }
+  const won = winnersOnly ? st.rows.find(x => divOf(x) === `${me?.conf}|${me?.div}`) : null
+  if (won && me?.div) return { made: false, text: `The ${nick(won.short)} took the ${me.div}, and only the ${/conference/i.test(me.div) ? 'conference' : 'division'} winners play on. No postseason this year.` }
+  const cut = st.seeds[st.seeds.length - 1]
+  return { made: false, text: cut ? `${group[0].toUpperCase()}${group.slice(1)}'s last spot went to the ${nick(cut.short)}. No postseason this year.` : 'No postseason this year.' }
+}
 // THE CLUB'S RECORD IN A BOOKED SEASON. A season keeps his own record (s.wins, s.losses: what the voters and his legacy
 // read). Traded at the deadline, that is two clubs' games; the row beside the new club's mark shows that club's record
 // (its games before he got there, then his: s.from.teamWins), the way a standings line would.
@@ -1526,7 +1558,9 @@ export function spotMove(c) {
   // (only ever one spot from where he started, owner 11-14: a PG can go to SG and back, never on to SF; the start is
   // homeSpot, set at the first move)
   const from = hoopSpot(c), home = HOOP_SPOTS.indexOf(c.homeSpot ?? from), at = HOOP_SPOTS.indexOf(from)
-  const asks = [home - 1, home, home + 1].filter(i => i >= 0 && i < HOOP_SPOTS.length && i !== at).map(i => {
+  // (before the five positions, 1980: a move inside one of the three, a guard's or a forward's, is no move at all)
+  const word = x => eraWords(c, x)
+  const asks = [home - 1, home, home + 1].filter(i => i >= 0 && i < HOOP_SPOTS.length && i !== at && word(HOOP_SPOTS[i]) !== word(from)).map(i => {
     const to = HOOP_SPOTS[i], dc = depthChart({ ...c, spot: to, lastRole: null })
     // (the man he'd start over there: the best of the rest at that spot)
     const over = dc.all.find(p => !p.you) ?? null
@@ -1795,7 +1829,9 @@ const rookieName = (r, g = null) => nameFor({ u: r, pick: a => a[Math.floor(r() 
 // (the clean build, lib/appTerms.js installed: the full name, which the filter always turns into the place: a nickname two
 // schools share, "the Bulldogs", can't say which, owner 12-01)
 const fullNames = () => !!globalThis.__appSafe
-const nickOf = (S, short) => (fullNames() ? S.teamOf(short).name : S.teamOf(short).nick ?? nick(S.teamOf(short).name))   // (a team's own nickname when it has one: the Red Sox, the Blue Jays)
+// (an old era: always the full name of that season, which the clean build turns into its town of the day; a bare
+// nickname reads as today's town there, the 1966 Patriots as New England)
+const nickOf = (S, short) => (fullNames() || (S.era && !S.era.custom) ? S.teamOf(short).name : S.teamOf(short).nick ?? nick(S.teamOf(short).name))   // (a team's own nickname when it has one: the Red Sox, the Blue Jays)
 // The offseason on your team: everyone a year older, some better, some done;
 // players leave, retire, get signed and drafted. Returns the new roster and
 // the moves, in the order they'd hit the news.
@@ -3757,7 +3793,10 @@ export function raceNow(c, games) {
   if (old) {
     const kk = Math.max(1, Math.min(17, Math.round(k * old)))
     const meE = raceMe(c, toModern(S, sumGames(c.pos, mineG), { pos: c.pos }), kk, games.filter(g => g.won).length * old, ballotShare(mineG.length * old, k * old), false, null)
-    const races = shownVote(S, Object.fromEntries(Object.entries(racesAt(raceSeasons(c), meE, kk)).filter(([A]) => eraHas(S, A))))
+    const races0 = shownVote(S, Object.fromEntries(Object.entries(racesAt(raceSeasons(c), meE, kk)).filter(([A]) => eraHas(S, A))))
+    // (his own row: his own line, as the games have it)
+    const mineL = raceLine(raceGroup(c), caseKeys(c.pos, sumGames(c.pos, mineG)))
+    const races = Object.fromEntries(Object.entries(races0).map(([A, rows]) => [A, Array.isArray(rows) ? rows.map(x => (x.me && x.g === raceGroup(c) ? { ...x, line: mineL } : x)) : rows]))
     return { award: eraHas(S, raceAward(c)) ? raceAward(c) : 'MVP', k, races }
   }
   const me = raceMe(c, sumGames(c.pos, mineG), Math.max(1, k), games.filter(g => g.won).length, ballotShare(mineG.length, k), false, isTwoWay(c) ? defSum(mineG) : null)
@@ -3872,7 +3911,9 @@ export function bookSeason(c) {
   // (football's skill players and defenders: the vote, lib/careerAwards.js. A back, a receiver or a defender who wins
   // the MVP has it as his award, with his own one if he won both)
   const vote0 = racePos(c) ? raceVote(jc, jS, jf.wins, share, f.games ?? []) : null
-  const vote = vote0 && M ? shownVote(S, Object.fromEntries(Object.entries(vote0).filter(([A]) => has(A)))) : vote0
+  // (his own row reads his own line as it was booked, not his line taken to today's scale and back: 6 picks, not 5)
+  const ownLine = row => (row?.me && !isTwoWay(c) && row.g === raceGroup(c) ? { ...row, line: raceLine(row.g, caseKeys(c.pos, stats)) } : row)
+  const vote = vote0 && M ? Object.fromEntries(Object.entries(shownVote(S, Object.fromEntries(Object.entries(vote0).filter(([A]) => has(A))))).map(([A, v]) => [A, v && Array.isArray(v.rows) ? { ...v, rows: v.rows.map(ownLine) } : v])) : vote0
   const own = vote?.[raceAward(c)] ? can('award') && vote[raceAward(c)].place === 1 : false
   const mvpToo = vote && c.pos !== 'qb' ? can('award') && vote.MVP.place === 1 : false
   // (two-way: the Defensive Player of the Year too, on the corner's year)
@@ -3973,6 +4014,9 @@ export function bookSeason(c) {
   const perf = seasonScore(c.pos, s)
   // the smaller honors: best rookie, and the MVP of the final (the quarterback's unless he sat; never a kicker's or an offensive lineman's)
   if (!S.isSoccer && !S.isBaseball) s.roy = c.pos !== 'k' && c.seasons.length === 0 && can('honor') && perf >= 0.55   // (baseball votes its own: lib/careerBaseball.js)
+  // (an old era: the real Rookie of the Year's season stands in his way, lib/careerAwards.js eraRookieBeats / era.js eraRealLine)
+  if (s.roy && s.eq && racePos(c) && !isTwoWay(c)) s.roy = eraRookieBeats(raceSeasons(c), { ...raceMe(c, s.eq.stats, 17, s.eq.wins ?? 9, 1, true), share: 1 })
+  else if (s.roy && s.eq && S.isBucket) { const R = eraRealLine(S, 'roy'), mine = s.eq?.stats ?? {}; s.roy = !R || hoopAllNba({ ...mine, g: c.pos, w: s.eq?.wins ?? 41 }) > hoopAllNba({ ...R, g: R.big ? 'big' : 'guard' }) + 1 }
   const finLine = po?.line?.find(x => x.name === S.final)
   if (!S.isSoccer && !S.isBaseball) s.fmvp = eraHas(S, 'fmvp') && !!po?.won && !!finLine && !finLine.sat && seeded(`${c.seed}-fmvp-${c.year}`)() < (c.role === 'Backup' ? 0.05 : c.pos === 'k' || c.pos === 'ol' ? 0 : c.pos === 'qb' ? 0.85 : perf >= 0.7 ? 0.8 : perf >= 0.45 ? 0.45 : 0.1)
   // a development point a year; one more for an award (MVP, OPOY, DPOY, Rookie of the Year), one more for All-Pro / All-NBA
@@ -4070,7 +4114,8 @@ function leagueNews(c, league) {
     if (!N || N === S) return []
     const out = [], heirs = new Set()
     for (const t of S.teams) { const nx = eraNextClub(S, t.short); heirs.add(nx.short); if (nx.moved && t.short !== c.team) out.push(eraMoveLine(nx.moved)) }
-    for (const t of N.teams) if (!heirs.has(t.short)) out.push(`The ${S.league === 'NBA' ? 'NBA' : 'league'} adds a team: the ${t.name}.`)
+    // (in the two-league years, which of the two: Cincinnati went into the younger one in 1968)
+    for (const t of N.teams) if (!heirs.has(t.short)) { const lg = leagueOf(N, t.short); out.push(lg ? `The ${lg === 'AFL' ? 'younger' : 'older'} league adds a team: the ${t.name}.` : `The ${S.league === 'NBA' ? 'NBA' : 'league'} adds a team: the ${t.name}.`) }
     const steps = S.teams.filter(t => t.short !== c.team).map(t => { const b = N.teamOf(eraNextClub(S, t.short).short); return { t, d: b.off + b.def - t.off - t.def } }).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, Math.max(1, 3 - out.length))
     return [...out, ...steps.map(({ t, d }) => `The ${nickOf(S, t.short)} ${d > 0 ? (d > 2 ? 'reload: one of the big winners of the offseason' : 'get better on paper') : (d < -2 ? 'lose a lot of talent. A long year ahead' : 'take a step back')}.`)].slice(0, 5)
   }
@@ -4396,7 +4441,7 @@ const EVENTS = {
     { id: 'rift', w: 2, bad: true, when: c => c.rep <= 4, text: t => `Teammates haven't forgotten last year. The ${t} locker room is split, and the coaches notice.`, apply: c => ({ nextMods: { off: -0.5, def: -0.5 }, rep: Math.max(1, c.rep - 1) }) },
     { id: 'camp-tweak', w: 2, bad: true, text: () => `A hamstring tweak in OTAs. Nothing serious, but it lingers into the season.`, apply: c => ({ durability: r10(Math.max(1, c.durability - 0.4)) }) },
     { id: 'line-rebuilt', w: 2, text: t => `The ${t} lose two starting linemen in free agency. The rebuild up front starts now.`, apply: () => ({ nextMods: { off: -0.75 } }) },
-    { id: 'division-loads', w: 2, when: c => !!divRival(c), text: (t, c) => { const d = divRival(c); return `The ${d.nick} go all in: two stars signed in a week. The ${d.div} got harder, and so did the road to January for the ${t}.` }, apply: () => ({ nextMods: { def: -0.5 } }) },
+    { id: 'division-loads', w: 2, when: c => !!divRival(c), text: (t, c) => { const d = divRival(c); return `The ${oldEra(c) ? d.name : d.nick} go all in: two stars signed in a week. The ${d.div} got harder, and so did the road to January for the ${t}.` }, apply: () => ({ nextMods: { def: -0.5 } }) },
     { id: 'quiet', w: 3, text: () => `A quiet offseason at the facility. Camp opens, and the grind begins.`, apply: () => ({}) },
   ],
   bucket: [

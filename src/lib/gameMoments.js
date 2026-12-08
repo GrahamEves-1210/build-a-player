@@ -614,7 +614,7 @@ function nbaBlowout(c, g, ahead) {
     body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nbaName(g.opponent, c)}. The starters are coming out. Does ${c.name} stay in and keep the numbers coming, or sit?`
                 : `${score(g.mySc, g.oppSc)}, the ${nbaName(g.opponent, c)} are cruising. The bench is warming up.`,
     options: [
-      { id: 'stay', label: 'Stay in, keep cooking',
+      { id: 'stay', label: c.old ? 'Stay in, keep scoring' : 'Stay in, keep cooking',   // (an old era: not today's slang)
         effect: { outcomes: [{ p: 0.92, good: true, line: `Another ${add.pts} points, ${add.reb} boards, ${add.ast} assists on his line.`, tag: 'GARBAGE TIME', game: { add, my } },
           { p: 0.08, good: false, line: `${add.pts} more points, then he landed wrong on a meaningless rebound. Out the next three.`, tag: 'HURT IN GARBAGE TIME', game: { add, my }, sit: 3, sitTag: 'INJURED' }] },
         sub: `+${add.pts} pts, ${add.reb} reb, ${add.ast} ast tonight. 8% chance he gets hurt and misses three games.` },

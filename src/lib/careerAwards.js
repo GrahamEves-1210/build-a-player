@@ -152,6 +152,21 @@ function lineAt(x, k) {
 const proj = (t, k) => { if (k >= 17 || k <= 0) return t; const m = 17 / k, out = {}; for (const [key, v] of Object.entries(t)) out[key] = v * m; return out }
 const case17 = (g, t, k, w, ovr) => { const p = proj(t, k); return { c: caseOf(g, p, w, ovr), cn: caseOf(g, p, 9, ovr), h: historic(g, p), tp: p } }
 
+// AN OLD ERA'S VOTERS (lib/era.js eraRealSeasons: x.real, the honors a man really won that season). The voters of the
+// day saw things a line can't carry (the team he lifted, the games he decided, a lineman's or a defender's year before
+// the league kept the numbers), so the man who really won it has their notice: his case at least REAL_EDGE past the
+// best of the men who didn't win it. He is still beaten by a season past his on the numbers, the player's above all;
+// nobody is handed an award the voters didn't give, and a today's career has no x.real (nothing here changes for it).
+export const REAL_EDGE = 0.07
+function realEdge(list, A, edge = REAL_EDGE, real = x => x.real?.[A]) {
+  const won = list.filter(x => !x.me && real(x))
+  if (!won.length) return list
+  const best = Math.max(-Infinity, ...list.filter(x => !x.me && !real(x)).map(x => x.v))
+  if (!Number.isFinite(best)) return list
+  // (two men who shared it really, kept level: a dead heat on the ballot, both winners)
+  const bar = Math.max(best + edge, ...(won.length > 1 ? won.map(x => x.v) : []))
+  return list.map(x => (!x.me && real(x) ? { ...x, v: won.length > 1 ? bar : Math.max(x.v, bar) } : x))
+}
 // The races through k games: { MVP: [rows], OPOY, DPOY } each ranked by the pace each man is on, his place in each.
 // me: { name, team, g, ovr, t (his line so far, case keys), k (his games so far), w (team wins on pace), share (the
 // share of the games he played: the voters want twelve of seventeen), gate / lock ({ MVP, OPOY }: the owner's rules,
@@ -164,7 +179,7 @@ export function racesAt(seasons, me, k, opts = {}) {
     // want twelve games of it)
     const t = lineAt(x, kk)
     const { c, cn, h, tp } = case17(x.g, t, kk, x.w, x.ovr), gpf = kk >= total ? Math.min(1, x.gp / 12) : 1
-    return { name: x.name, team: x.team, g: x.g, t, c: c * gpf, cn: cn * gpf, h, tp, w: x.w, line: raceLine(x.g, t) }
+    return { name: x.name, team: x.team, g: x.g, t, c: c * gpf, cn: cn * gpf, h, tp, w: x.w, line: raceLine(x.g, t), ...(x.real ? { real: x.real } : {}) }
   })
   const mine = me ? (() => { const { c, cn, h, tp } = case17(me.g, me.t, Math.max(1, me.k), me.w, me.ovr); return { name: me.name, team: me.team, g: me.g, t: me.t, tp, c: c * (me.share ?? 1), cn: cn * (me.share ?? 1), h, w: me.w, line: raceLine(me.g, me.t), me: true } })() : null
   // (two-way, lib/twoWay.js: his corner's year beside the receiver's. me.two: { g, t, ovr } on the defense's keys)
@@ -172,7 +187,7 @@ export function racesAt(seasons, me, k, opts = {}) {
   const out = {}
   for (const A of RACE_AWARDS) {
     const meRow = mine && two ? twoWayRow(A, mine, two, me.two.g) : mine
-    const list = [...rows, ...(meRow ? [meRow] : [])].map(x => ({ ...x, v: awardValue[A](x) })).filter(x => x.v != null)
+    const list = realEdge([...rows, ...(meRow ? [meRow] : [])].map(x => ({ ...x, v: awardValue[A](x) })).filter(x => x.v != null), A)
     list.sort((a, b) => b.v - a.v)
     // (the owner's rules on top: a season short of the bar can't be first, the best rival's case is ahead of his
     // (gate[A] false: a quarterback's MVP bar, lib/career.js); one that clears a lock can't be out-voted)
@@ -182,6 +197,16 @@ export function racesAt(seasons, me, k, opts = {}) {
   }
   // (the OPOY's first: the MVP's winner is on that ballot too, the voters just rarely give a man both)
   return out
+}
+// AN OLD ERA'S ROOKIE OF THE YEAR (football): the man who really won it that season (x.real.ROY) is on the ballot with
+// his real line; the player's rookie year has to read REAL_EDGE past his on the same ballot's scale (the offense's
+// OPOY case, the defense's DPOY case). true: the player's year is the better one, or the real winner isn't in the
+// field (no line to read); false: the real winner's was.
+export function eraRookieBeats(seasons, me) {
+  const A = DEFENSE.has(me.g) ? 'DPOY' : 'OPOY'
+  const list = racesAt(seasons.map(x => (x.real ? { ...x, real: { ROY: x.real.ROY } } : x)), me, 17)[A] ?? []
+  const roy = list.find(x => !x.me && x.real?.ROY), mine = list.find(x => x.me)
+  return !roy || !mine || mine.v > roy.v + REAL_EDGE
 }
 // The vote, at the end of the regular season: 50 ballots, each man's case through each voter's own eyes, 10-5-4-3-1.
 // Returns { [award]: { rows: [{ name, team, g, line, pts, first, me, co }] (the top ten), place (his), pts, co } }
@@ -214,7 +239,9 @@ export function seasonVote(seasons, me, seed) {
   // quarterback's MVP sends the OPOY elsewhere)
   if (m && o && m.g === 'qb' && m.name === o.name && m.team === o.team && out.OPOY.rows[1] && out.OPOY.rows[1].pts < o.pts) {
     const gap = (R.OPOY[0]?.v ?? 0) - (R.OPOY[1]?.v ?? 0)
-    if (gap < 0.35 && !(o.me && me?.lock?.OPOY)) {
+    // (an old era's MVP who really won both keeps both: Stabler '74, Marino '84, Manning '04, Mahomes '18)
+    const both = !!R.OPOY.find(x => !x.me && x.name === o.name && x.team === o.team)?.real?.OPOY
+    if (gap < 0.35 && !(o.me && me?.lock?.OPOY) && !both) {
       const [a, b] = out.OPOY.rows
       out.OPOY = finish([{ ...b, pts: a.pts, first: a.first }, { ...a, pts: b.pts, first: b.first }, ...out.OPOY.rows.slice(2)], out.OPOY)
     }
@@ -373,15 +400,34 @@ export function hoopVotes(seasons, me, seed) {
   const out = {}
   for (const A of HOOP_RACES) {
     // (most improved: a real jump, three points a night or more, and never a man who was already a star (All-NBA, or 23 a night, the year before))
-    const list = pool.filter(x => A !== 'MIP' || (x.prev && !x.prev.allNba && x.prev.ppg < 23 && x.ppg - x.prev.ppg >= 3))
+    const list = realEdge(pool.filter(x => A !== 'MIP' || (x.prev && !x.prev.allNba && x.prev.ppg < 23 && x.ppg - x.prev.ppg >= 3))
       .map(x => ({ ...x, line: A === 'DPOY' ? hoopDefLine(x) : A === 'MIP' ? `+${r1(x.ppg - x.prev.ppg)} PPG · ${hoopLine(x)}` : hoopLine(x), v: hoopCase[A](x) }))
-      .filter(x => x.v != null).sort((a, b) => b.v - a.v)
+      .filter(x => x.v != null), A, A === 'DPOY' ? 0.9 : 1.5).sort((a, b) => b.v - a.v)
     out[A] = list.length ? ballot(list, `${seed}-${A}`, A === 'DPOY' ? 0.45 : A === 'MIP' ? 0.9 : 0.7, 10) : null
   }
   // the teams: each man's case through the voters' eyes (one seeded read a man), five to a team
   const r = seeded(`hoop-teams-${seed}`)
-  const team = (val, spread, size) => pool.map(x => ({ ...x, v: val(x) + spread * gauss(r) })).sort((a, b) => b.v - a.v).slice(0, size)
-  const nba = team(hoopAllNba, 1.2, 15), def = team(hoopCase.DPOY, 0.35, 10)
+  // (an old era: the men really named to a team are ranked by their real tier ahead of the men who weren't, each tier
+  // realEdge past the next; the player still goes where his own case puts him)
+  // The player is placed by his own case against each man's own (a real member's with a little of the voters' notice,
+  // edge / 2): a season past a real Third-Teamer's is on the team, the real men in their real order around him.
+  const team = (val, spread, size, key, edge) => {
+    const rows = pool.map(x => ({ ...x, v: val(x) + spread * gauss(r) }))
+    if (rows.some(x => !x.me && x.real?.[key])) {
+      const mine = rows.find(x => x.me), others = rows.filter(x => !x.me)
+      const tiers = [...new Set(others.filter(x => x.real?.[key]).map(x => x.real[key]))].sort((a, b) => b - a)
+      let lifted = others
+      for (const t of tiers) lifted = realEdge(lifted, key, edge, x => (x.real?.[key] ?? 0) === t || ((x.real?.[key] ?? 0) > 0 && x.real[key] < t))
+      lifted.sort((a, b) => b.v - a.v)
+      if (mine) {
+        const nat = new Map(others.map(x => [x, x.v])), ahead = lifted.filter(x => (nat.get(others.find(o => o.name === x.name && o.team === x.team)) ?? x.v) + (x.real?.[key] ? edge / 2 : 0) > mine.v).length
+        lifted.splice(ahead, 0, mine)
+      }
+      return lifted.slice(0, size)
+    }
+    return rows.sort((a, b) => b.v - a.v).slice(0, size)
+  }
+  const nba = team(hoopAllNba, 1.2, 15, 'allNba', 2.5), def = team(hoopCase.DPOY, 0.35, 10, 'allDef', 0.8)
   const tierOf = rows => { const i = rows.findIndex(x => x.me); return i < 0 ? 0 : 1 + Math.floor(i / 5) }
   const keep = (rows, line) => rows.map(x => ({ name: x.name, team: x.team, g: x.g, line: line(x), ...(x.me ? { me: true } : {}) }))
   out.allNba = { tier: tierOf(nba), rows: keep(nba, hoopLine) }

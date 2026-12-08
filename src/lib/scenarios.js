@@ -902,7 +902,8 @@ const LIFE_QB = [
           { attr: { processing: -1 }, team: { off: -0.5 }, window: 3, tag: 'TOO MUCH AT THE LINE' }, 'Burned timeouts and delay flags for three weeks.')),
         o('run', 'Run what is called', { attr: { accuracy: 1 }, window: 3 }, 'One job: throw it. He plays fast.'),
       ] }) },
-  { id: 'qb-wristband', at: ['early', 'mid', 'late'], w: 4, when: c => starts(c) && c.cr.rookie && c.T.has('processing') && c.T.has('pocket-presence') && c.T.has('playmaking'),
+  { id: 'qb-wristband', at: ['early', 'mid', 'late'], w: 4, when: c => starts(c) && c.cr.rookie && !c.before(1990) &&   // (the play-call wristband: a 1990s quarterback's, not a 1966 rookie's)
+    c.T.has('processing') && c.T.has('pocket-presence') && c.T.has('playmaking'),
     make: c => ({ kicker: 'ROOKIE YEAR', title: 'The wristband',
       body: `The full call sheet runs to 160 plays. For a rookie quarterback, the staff can cut it to the 40 on ${c.name}'s wristband.`,
       options: [
@@ -1014,7 +1015,8 @@ const LIFE_WR = [
         o('fight', 'Keep going up for it', { attr: mix({ bodyControl: 1 }, c.R1('legs', -1)), window: 3, tag: 'PHYSICAL' }, 'He wins the ball in the air and pays for it on the ground.'),
         o('early', 'Win earlier in the route', { attr: { routeRunning: 1, bodyControl: -1 }, window: 3 }, 'More separation at the break. Fewer jump balls.'),
       ] }) },
-  { id: 'wr-slot', at: ['early', 'mid', 'late'], w: 2, when: c => starts(c) && c.k >= 2 && c.T.has('afterCatch') && c.T.has('speed') && c.T.has('release'),
+  { id: 'wr-slot', at: ['early', 'mid', 'late'], w: 2, when: c => starts(c) && c.k >= 2 && !c.before(1980) &&   // (the slot against the nickel: an 80s game plan)
+    c.T.has('afterCatch') && c.T.has('speed') && c.T.has('release'),
     make: c => ({ kicker: 'GAME PLAN', title: 'A few weeks in the slot',
       body: `The coordinator wants ${c.name} inside for a stretch: option routes against nickel corners and linebackers. Shorter throws, more of them, and no deep ball.`,
       options: [
@@ -1119,7 +1121,8 @@ const LIFE_OL = [
     } },
 ]
 const LIFE_DL = [
-  { id: 'dl-pitch', at: ['mid', 'late', 'stretch'], w: 3, when: c => starts(c) && c.k >= 4 && c.T.has('getOff') && c.T.has('blockShed') && c.roleHas('legs'),
+  { id: 'dl-pitch', at: ['mid', 'late', 'stretch'], w: 3, when: c => starts(c) && c.k >= 4 && !c.before(1990) &&   // (a rotation on the line, a snap count: the 90s on)
+    c.T.has('getOff') && c.T.has('blockShed') && c.roleHas('legs'),
     make: c => ({ kicker: 'ROTATION', title: 'A pitch count',
       body: `The line coach wants to hold ${c.name} to 45 snaps a game: off the field for a series a half, fresh on third down. He has never liked coming out.`,
       options: [
@@ -1225,7 +1228,7 @@ const LIFE_NBA = [
     make: c => {
       const them = c.cr.opp.nick
       return { kicker: `RIVALRY · ${c.next.home ? 'VS' : 'AT'} ${them.toUpperCase()}`, title: `${them} next`,
-        body: `${rivalLine(c)} The ${c.nick} are ${c.rec}. At shootaround a reporter asks ${c.name} what the ${them} mean to this team.`,
+        body: `${rivalLine(c)} The ${c.nick} are ${c.rec}. ${c.before(1972) ? 'Before practice' : 'At shootaround'} a reporter asks ${c.name} what the ${them} mean to this team.`,
         options: [
           o('talk', 'Give them a headline', gam(pOf(c, 0.5, ROLE[c.pos].nerve), { attr: c.R('make', 1), window: 3, tag: 'BACKED IT UP' }, 'He said it, then played like it.',
             { attr: c.R1('nerve', -1), window: 3, tag: 'BULLETIN BOARD' }, `The ${them} had the quote up in their locker room. He pressed.`)),
@@ -1323,7 +1326,7 @@ const LIFE_BIG = [
         o('careful', 'Play it straight up', { attr: { interiorDefense: -1, rebounding: 1 }, window: 10, tag: 'PLAYING CAREFUL' }, 'He stays on the floor. He gives up a few at the rim.'),
         o('contest', 'Keep going after every shot', gam(0.5, { attr: { interiorDefense: 1 }, window: 10, tag: 'RIM PROTECTOR' }, 'Clean blocks, and the whistle stays quiet.', { attr: { finishing: -1, rebounding: -1 }, window: 8, tag: 'FOUL TROUBLE' }, 'Two fouls in the first six minutes, again. He never finds a rhythm.')),
       ] }) },
-  { id: 'b-switch', at: ANY, w: 3, when: c => starts(c) && c.k >= 8 && c.T.has('rebounding') && c.T.has('speed'),
+  { id: 'b-switch', at: ANY, w: 3, when: c => starts(c) && c.k >= 8 && c.T.has('rebounding') && c.T.has('speed') && !c.before(2010),   // (switching everything: a 2010s scheme)
     make: c => ({ kicker: 'SCHEME', title: 'Switch everything',
       body: `The coach wants to switch every screen. That leaves ${c.name} on a guard 25 feet from the basket, with nobody behind him at the rim.`,
       options: [

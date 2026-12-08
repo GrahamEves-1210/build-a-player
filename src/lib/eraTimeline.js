@@ -156,10 +156,13 @@ function clubLines(c, y) {
   if (!T || !P || y <= D.first) return []
   const out = [], heirs = new Set()
   for (const t of P.teams) { const nx = eraNextClub(P, t.short); heirs.add(nx.short); if (nx.moved) out.push(eraMoveLine(nx.moved)) }
-  const fresh = T.teams.filter(t => !heirs.has(t.short)).map(t => `the ${t.name}`)
+  const fresh0 = T.teams.filter(t => !heirs.has(t.short)), fresh = fresh0.map(t => `the ${t.name}`)
   if (fresh.length) {
     const who = listText(fresh)
-    out.unshift(`${who[0].toUpperCase()}${who.slice(1)} join the league${MERGED[c.sport].has(y) ? '' : ', stocked through an expansion draft'}. ${T.teams.length} clubs in all.`)
+    // (the two-league seasons: which of the two they joined, and the clubs between them: Cincinnati went into the younger one in 1968)
+    const lgs = [...new Set(fresh0.map(t => leagueOf(T, t.short)))], two = lgs[0] != null
+    const into = two && lgs.length === 1 ? `the ${lgs[0] === 'AFL' ? 'younger' : 'older'} league` : 'the league'
+    out.unshift(`${who[0].toUpperCase()}${who.slice(1)} join ${into}${MERGED[c.sport].has(y) ? '' : ', stocked through an expansion draft'}. ${T.teams.length} clubs ${two ? 'between the two' : 'in all'}.`)
   }
   return out
 }
@@ -274,7 +277,48 @@ export function eraLeagueYear(c, s) {
     marks.push(`${line}.`)
   }
   const events = EVENTS[c.sport].filter(e => e[0] === y && typeof e[1] === 'number').map(e => e[2])
-  return { y, label: eraYearLabel(c, y), champ, mvp, fmvp, scoring, marks, farewells: farewells(c, y), events }
+  return { y, label: eraYearLabel(c, y), champ, mvp, fmvp, scoring, marks, farewells: farewells(c, y), events, leaders: leadersOf(c, s, T, y) }
+}
+
+// ── the league leaders that season, with him among them ──────────────────────
+// The real leaders in the number his position is judged on (scoring for basketball; passing, rushing or receiving
+// yards for football), from the file's own lines, and his booked line ranked among them where it falls (he played
+// that season; the men below him are moved down one). Basketball by points a game among the men who played enough
+// games for the title (58 of 82 on that season's schedule, as the scoring title is judged); football by the season's
+// totals. null for a position the file keeps no line for (the line, the defense, the kicker).
+const LEAD = {
+  bucket: { k: 2, mine: 'ppg', title: 'SCORING', unit: 'PPG', dec: true },
+  qb: { k: 2, mine: 'passYds', title: 'PASSING YARDS', unit: 'YDS' },
+  rb: { k: 5, mine: 'rushYds', title: 'RUSHING YARDS', unit: 'YDS' },
+  wr: { k: 8, mine: 'recYds', title: 'RECEIVING YARDS', unit: 'YDS' },
+  te: { k: 8, mine: 'recYds', title: 'RECEIVING YARDS', unit: 'YDS' },
+}
+function leadersOf(c, s, T, y, top = 5) {
+  const L0 = LEAD[c.sport === 'bucket' ? 'bucket' : c.pos], D = T.era.data, lines = D.lines?.[y]
+  if (!L0 || !lines) return null
+  const G = T.era.format?.games ?? (c.sport === 'bucket' ? 82 : 14), minG = c.sport === 'bucket' ? Math.ceil(58 * G / 82) : 0
+  const teamOf = new Map((D.seasons[y] ?? []).map(r => [r[0], r[1]]))
+  // (1966-69: his own league's leaders; a quarterback's own club's real passer was the job he had)
+  const lg = leagueOf(T, s.team), inLg = i => !lg || leagueOf(T, teamOf.get(i)) === lg
+  const ownQb = i => c.pos === 'qb' && teamOf.get(i) === s.team
+  const rows = Object.entries(lines).filter(([i, l]) => (l?.[0] ?? 0) >= minG && typeof l[L0.k] === 'number' && l[L0.k] > 0 && inLg(Number(i)) && !ownQb(Number(i)))
+    .map(([i, l]) => ({ name: D.nameIn(Number(i), y), team: teamOf.get(Number(i)) ?? null, v: l[L0.k] }))
+    .sort((a, b) => b.v - a.v)
+  const v = s.stats?.[L0.mine], gp = c.sport === 'bucket' ? s.stats?.gp ?? 0 : 99
+  if (!rows.length) return null
+  const fmt = x => (L0.dec ? (Math.round(x * 10) / 10).toFixed(1) : Math.round(x).toLocaleString('en-US'))
+  const code = t => (t ? T.teamOf(t)?.code ?? t : null)
+  const out = rows.map(x => ({ name: x.name, team: code(x.team), val: fmt(x.v), v: x.v }))
+  let me = null
+  if (typeof v === 'number' && v > 0 && gp >= minG) {
+    const at = out.findIndex(x => x.v < v), rank = at < 0 ? out.length + 1 : at + 1
+    me = { name: c.name, team: code(s.team), val: fmt(v), rank, me: true }
+    out.splice(rank - 1, 0, me)
+  }
+  const ranked = out.map((x, i) => ({ rank: i + 1, name: x.name, team: x.team, val: x.val, ...(x.me ? { me: true } : {}) }))
+  const shown = ranked.slice(0, top)
+  if (me && me.rank > top) shown.push(ranked[me.rank - 1])
+  return { title: L0.title, unit: L0.unit, rows: shown }
 }
 
 // ── the Career tab: every season he lived through, the league's and his ──────
