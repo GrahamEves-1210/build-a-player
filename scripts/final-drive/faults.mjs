@@ -56,7 +56,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
   { let ps = 0
     for (let f = iS; f <= iT; f += 2) for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
       if ((a === anim.carrier && b === anim.tackler) || (b === anim.carrier && a === anim.tackler)) continue
-      if (hyp(fr[f][a].x - fr[f][b].x, fr[f][a].y - fr[f][b].y) < 1.0) { ps += 2 * DT; if (process.env.OVL) { const k = [L[a].side + L[a].role + (a === anim.carrier ? 'C' : '') + (fr[f][a].e ? 'E' : '') + (fr[f][a].dn ? 'D' : ''), L[b].side + L[b].role + (b === anim.carrier ? 'C' : '') + (fr[f][b].e ? 'E' : '') + (fr[f][b].dn ? 'D' : '')].sort().join('-') + (anim.tackler >= 0 && fr[f][anim.tackler].p === 6 ? ' tackling' : ''); (globalThis.OV ??= {})[k] = (globalThis.OV[k] || 0) + 2 * DT } } }
+      if (hyp(fr[f][a].x - fr[f][b].x, fr[f][a].y - fr[f][b].y) < 1.0) { ps += 2 * DT; if (process.env.OVL && (!process.env.OVTAG || process.env.OVTAG === tag)) { const k = [L[a].side + L[a].role + (a === anim.carrier ? 'C' : '') + (fr[f][a].e ? 'E' : '') + (fr[f][a].dn ? 'D' : ''), L[b].side + L[b].role + (b === anim.carrier ? 'C' : '') + (fr[f][b].e ? 'E' : '') + (fr[f][b].dn ? 'D' : '')].sort().join('-') + (anim.tackler >= 0 && fr[f][anim.tackler].p === 6 ? ' tackling' : ''); (globalThis.OV ??= {})[k] = (globalThis.OV[k] || 0) + 2 * DT } } }
     sums.overlapPairSec += ps
     if (ps > 3) hit('03 bodies overlapping (3+ pair-seconds under a yard apart)', tag) }
   // ── the line as one blob a second in: 5+ pairs under 1.2 yards in the box ──
@@ -74,13 +74,13 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
         const p = fr[f - 1][i]
         if (Math.abs(hyp(b.vx, b.vy) - hyp(p.vx, p.vy)) / DT > 16 && !b.dn && !p.dn && f < iT - 1 && !(b.p === 6 || b.p === 7)) { burst++; if (process.env.BURST) console.log('burst', tag, L[i].role, i, f, (Math.abs(hyp(b.vx, b.vy) - hyp(p.vx, p.vy)) / DT).toFixed(0), p.e, b.e, p.p, b.p) }   // (a tackle is a collision: the two men in it excepted)
         if (vb > 5.2 && b.a != null && Math.abs(wrapA(b.a - Math.atan2(b.vy, b.vx))) > 1.9) slideT += DT; else slideT = Math.max(0, slideT - DT)
-        if (slideT > 0.5) { slide++; slideT = -9 }
+        if (slideT > 0.5) { slide++; slideT = -9; if (process.env.WHY) console.log('slide', tag, L[i].side + L[i].role, i, (f * DT).toFixed(2), 'v', vb.toFixed(1), 'T', anim.T.toFixed(2), b.e, b.dn, b.p, i === anim.carrier) }
         // standing still while the play is on (a quarterback in the pocket and after his throw, a man in a block, a receiver sat down in a zone excepted)
         if (i !== qb && !b.e && !b.dn && vb < 0.25 && f > iS + 18) stillT += DT; else stillT = 0
-        if (stillT > 1.6 && L[i].role !== 'wr' && L[i].role !== 'te') { frozen++; stillT = -99 }
+        if (stillT > 1.6 && L[i].role !== 'wr' && L[i].role !== 'te') { frozen++; stillT = -99; if (process.env.WHY) console.log('frozen', tag, L[i].side + L[i].role, i, 'f', f, (f * DT).toFixed(2), 'T', anim.T.toFixed(2), b.x.toFixed(1), fwd(b.y).toFixed(1)) }
       }
       if (cutHere) cut++
-      const fl = Math.min(fr.length - 1, iT + Math.round(1.0 / DT)); if (fl > iT + 20 && sp(fl, i) > 3.5) late++
+      const fl = Math.min(fr.length - 1, iT + Math.round(1.0 / DT)); if (fl > iT + 20 && sp(fl, i) > 3.5) { late++; if (process.env.WHY) console.log('late', tag, L[i].side + L[i].role, i, sp(fl, i).toFixed(1), anim.tag) }
     }
     if (cut >= 2) hit('05 instant cuts at speed (2+ men turn 70 degrees in a tenth of a second)', tag)
     if (burst >= 3) hit('06 impossible bursts or stops (16+ yd/s2)', tag)
@@ -148,7 +148,9 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
       for (let f = f0 >= 0 ? f0 + 15 : iT; f <= iT; f += 6) { const p = fr[f][c], v = hyp(p.vx, p.vy); if (v < 5) continue
         const ux = p.vx / v, uy = p.vy / v; let k = 0
         for (let i = 0; i < n; i++) { if (i === c) continue; const q = fr[f][i], dx = q.x - p.x, dy = q.y - p.y, along = dx * ux + dy * uy, across = Math.abs(-dx * uy + dy * ux), vq = hyp(q.vx, q.vy)
-          if (along < -1 && along > -12 && across < 2.5 + -along * 0.25 && vq > 4 && (q.vx * ux + q.vy * uy) / vq > 0.85) k++ }
+          if (along < -1 && along > -12 && across < 2.5 + -along * 0.25 && vq > 4 && (q.vx * ux + q.vy * uy) / vq > 0.85) { k++; if (process.env.WHY) (globalThis.CH ??= []).push(`${L[i].side}${L[i].role}@${along.toFixed(0)}v${vq.toFixed(1)}`) } }
+        if (process.env.WHY && k >= 5) console.log('chain', tag, (f * DT).toFixed(2), 'v', v.toFixed(1), globalThis.CH.join(' '))
+        globalThis.CH = []
         worst = Math.max(worst, k) }
       sums.chain = (sums.chain ?? 0) + worst; if (worst >= 5) hit('25 a chain of five or more men trailing the ball carrier', tag) }
   }

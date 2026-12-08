@@ -31,7 +31,7 @@ function tally(S, p, s, anim, F, oob) {
   }
   if (y >= s.yl && p.kind !== 'int') S.td++
   if (!anim) return
-  if (anim.tBall > anim.snapT && p.kind === 'pass' && !p.away) { S.ttt += anim.tBall - anim.snapT; S.tttN++ }
+  if (anim.tBall > anim.snapT && p.kind === 'pass' && !p.away) { S.ttt += anim.tBall - anim.snapT; S.tttN++; if (!globalThis.__MINE) { S.tttA = (S.tttA ?? 0) + anim.tBall - anim.snapT; S.tttAN = (S.tttAN ?? 0) + 1 } }
   if (p.kind === 'run' || p.comp) { S.touch++; S.brk += p.broke ?? 0 }
   if (p.kind === 'run' && anim.carrier >= 0) { const dir = F.dir; for (let f = 0; f < anim.frames.length; f++) if ((anim.frames[f][anim.carrier].y - F.losY) * dir >= 0 && anim.ball[f].held === anim.carrier) { S.los += f / 30 - anim.snapT; S.losN++; break } }
   if (oob && (p.kind === 'run' || p.comp || p.kind === 'scramble') && anim.carrier >= 0) { let near = false; for (let f = Math.round((anim.caughtAt > 0 ? anim.caughtAt : anim.snapT + 1) * 30); f < anim.frames.length && f <= anim.T * 30; f++) { const q = anim.frames[f][anim.carrier]; if ((q.x < 8 || q.x > 45.33) && (q.y - F.losY) * F.dir > 0) near = true } if (near) { S.oobW++; if (p.oob) S.oobG++ } }
@@ -67,6 +67,7 @@ for (let g = 0; g < N; g++) {
   const t0 = performance.now()
   const { res, anim } = LV.livePlay(F, { call, def, q: qAvg, yl: s.yl, ytg: s.ytg, down: s.down, oob: !!pol.oob, mine, routeOf: mine ? Object.fromEntries(men.map(m => [m.id, m.route])) : null, tid, action: mine && C0.fam === 'pass' ? (C0.roll ? 'boot' : C0.pa ? 'pa' : null) : null, actionLoc: C0.loc ?? null, seed: 777 + g })
   B.ms += performance.now() - t0
+  globalThis.__MINE = mine && !!tid
   tally(B, res, s, anim, F, !!pol.oob)
   if (res.comp && res.kind === 'pass') { const k = res.cls ?? '?'; const e = ((globalThis.YAC ??= {})[k] ??= { n: 0, air: 0, yac: 0, h: [0, 0, 0, 0, 0], rt: {} }); const y = Math.min(res.y, s.yl), yac = y - (res.air ?? 0); e.n++; e.air += res.air ?? 0; e.yac += yac; e.h[yac <= 0 ? 0 : yac <= 3 ? 1 : yac <= 7 ? 2 : yac <= 14 ? 3 : 4]++; const rr = (e.rt[res.rt ?? '?'] ??= [0, 0]); rr[0]++; rr[1] += yac }
   if (res.kind === 'scramble') { (globalThis.SCR ??= []).push([Math.min(res.y, s.yl), res.oob ? 'oob' : anim.tag, +(anim.T - anim.snapT).toFixed(1), res.scrAt ?? null, s.ytg]) }
@@ -98,6 +99,7 @@ console.log('   avg yards in each: rolled ' + A.rh.map((v, k) => (v ? A.rby[k] /
 row('seconds per play (snap to whistle)', NFL.dur, f2(A.dur, A.n, 1), f2(B.dur, B.n, 1))
 row('touchdowns per snap', '-', pct(A.td, A.n), pct(B.td, B.n))
 row('time to throw', NFL.ttt, '-', f2(B.ttt, B.tttN) + ' s')
+row("  the QB's own reads (not a called throw)", NFL.ttt, '-', f2(B.tttA, B.tttAN) + ' s')
 row('pressure rate (per dropback)', NFL.press, '-', pct(B.press, B.drop))
 row('broken tackles per touch', NFL.brk, '-', f2(B.brk, B.touch))
 row('back reaches the line (after snap)', '1.6-1.9 s', '-', f2(B.los, B.losN) + ' s')
