@@ -1,0 +1,35 @@
+/* A Career in another era: the league around him (CareerEraLeague.jsx). Flat, set like a league's printed notes:
+   the season's facts in small caps on one line, the rows as label and value, the years down the left. */
+.cr-lg { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cr-lg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cr-lg-head small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--ag-muted); }
+.cr-lg-mast { display: flex; flex-wrap: wrap; gap: 4px 0; font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.2px; color: var(--ag-text); line-height: 1.15; }
+.cr-lg-mast span + span::before { content: '·'; margin: 0 8px; color: var(--ag-muted); }
+.cr-lg-list { margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 6px; font-family: var(--ag-body); font-size: 14px; line-height: 1.45; color: var(--ag-text); }
+.cr-lg-list li::marker { color: var(--ag-muted); }
+.cr-lg-list--sm { font-size: 13px; gap: 4px; color: var(--ag-muted); }
+.cr-lg-quiet { margin: 0; font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); }
+.cr-lg-rows { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--ag-line); }
+.cr-lg-rows > div { display: grid; grid-template-columns: minmax(104px, 34%) 1fr; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--ag-line); }
+.cr-lg-rows dt { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; color: var(--ag-muted); }
+.cr-lg-rows dd { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: var(--ag-text); min-width: 0; }
+.cr-lg-rows dd img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.cr-lg-rows > div.is-me dd { color: var(--ag-accent, #62E29F); }
+.cr-lg-rows--sm > div { padding: 4px 0; }
+.cr-lg-rows--sm dt { font-size: 13px; }
+.cr-lg-rows--sm dd { font-size: 13px; }
+.cr-lg-block { display: flex; flex-direction: column; gap: 6px; }
+.cr-lg-sub { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; color: var(--ag-muted); }
+
+/* the history: one season a row, the year down the left */
+.cr-lg-years { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.cr-lg-year { display: grid; grid-template-columns: 78px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ag-line); }
+.cr-lg-year:first-child { border-top: 0; padding-top: 2px; }
+.cr-lg-y { font-family: var(--ag-display, var(--ag-font)); font-size: 22px; line-height: 1; color: var(--ag-text); letter-spacing: .3px; }
+.cr-lg-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cr-lg-me { margin: 0; font-family: var(--ag-body); font-size: 14px; line-height: 1.4; color: var(--ag-text); }
+.cr-lg-me .is-ring { color: var(--ag-accent, #62E29F); font-weight: 700; }
+@media (max-width: 420px) {
+  .cr-lg-year { grid-template-columns: 1fr; gap: 6px; }
+  .cr-lg-y { font-size: 20px; }
+}
