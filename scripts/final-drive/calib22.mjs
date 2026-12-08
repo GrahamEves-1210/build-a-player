@@ -15,7 +15,7 @@ const mk = () => ({ n: 0, drop: 0, sack: 0, sackY: 0, scr: 0, scrY: 0, away: 0, 
 function tally(S, p, s, anim, F, oob) {
   S.n++; S.dur += p.dur ?? 5
   const y = Math.min(p.y || 0, s.yl)
-  if (p.kind === 'run') { S.runs++; S.ry += y; if (y <= 0) S.r0++; if (y >= 10) S.r10++; const b = y <= 0 ? 0 : y <= 3 ? 1 : y <= 6 ? 2 : y <= 9 ? 3 : y <= 19 ? 4 : 5; S.rh[b]++ }
+  if (p.kind === 'run') { S.runs++; S.ry += y; if (y <= 0) S.r0++; if (y >= 10) S.r10++; const b = y <= 0 ? 0 : y <= 3 ? 1 : y <= 6 ? 2 : y <= 9 ? 3 : y <= 19 ? 4 : 5; S.rh[b]++; (S.rby ??= [0, 0, 0, 0, 0, 0])[b] += y }
   else {
     S.drop++
     if (p.press) S.press++
@@ -37,7 +37,7 @@ function tally(S, p, s, anim, F, oob) {
   if (oob && (p.kind === 'run' || p.comp || p.kind === 'scramble') && anim.carrier >= 0) { let near = false; for (let f = Math.round((anim.caughtAt > 0 ? anim.caughtAt : anim.snapT + 1) * 30); f < anim.frames.length && f <= anim.T * 30; f++) { const q = anim.frames[f][anim.carrier]; if ((q.x < 8 || q.x > 45.33) && (q.y - F.losY) * F.dir > 0) near = true } if (near) { S.oobW++; if (p.oob) S.oobG++ } }
   if (anim.carrier >= 0 && anim.tackler >= 0) { const f = Math.min(anim.frames.length - 1, Math.round((anim.T + 0.9) * 30)), c = anim.frames[f][anim.carrier]; let nb = 0; for (let i = 0; i < 22; i++) if (Math.hypot(anim.frames[f][i].x - c.x, anim.frames[f][i].y - c.y) < 2.5) nb++; S.pile += nb; S.pileN++; if (nb > 4) S.pile5++ }
 }
-const A = mk(), B = mk()
+const A = mk(), B = mk(), RC = {}
 let bad = 0
 for (let g = 0; g < N; g++) {
   const d = D.ALL[(g * 13) % D.ALL.length], r = E.rngOf(9000 + g), s = E.startState(d)
@@ -68,6 +68,9 @@ for (let g = 0; g < N; g++) {
   const { res, anim } = LV.livePlay(F, { call, def, q: qAvg, yl: s.yl, ytg: s.ytg, down: s.down, oob: !!pol.oob, mine, routeOf: mine ? Object.fromEntries(men.map(m => [m.id, m.route])) : null, tid, action: mine && C0.fam === 'pass' ? (C0.roll ? 'boot' : C0.pa ? 'pa' : null) : null, actionLoc: C0.loc ?? null, seed: 777 + g })
   B.ms += performance.now() - t0
   tally(B, res, s, anim, F, !!pol.oob)
+  if (res.comp && res.kind === 'pass') { const k = res.cls ?? '?'; const e = ((globalThis.YAC ??= {})[k] ??= { n: 0, air: 0, yac: 0, h: [0, 0, 0, 0, 0], rt: {} }); const y = Math.min(res.y, s.yl), yac = y - (res.air ?? 0); e.n++; e.air += res.air ?? 0; e.yac += yac; e.h[yac <= 0 ? 0 : yac <= 3 ? 1 : yac <= 7 ? 2 : yac <= 14 ? 3 : 4]++; const rr = (e.rt[res.rt ?? '?'] ??= [0, 0]); rr[0]++; rr[1] += yac }
+  if (res.kind === 'scramble') { (globalThis.SCR ??= []).push([Math.min(res.y, s.yl), res.oob ? 'oob' : anim.tag, +(anim.T - anim.snapT).toFixed(1), res.scrAt ?? null, s.ytg]) }
+  if (res.kind === 'run') { const e = (RC[call] ??= { n: 0, y: 0, h: [0, 0, 0, 0, 0, 0], d: {} }), y = Math.min(res.y, s.yl); e.n++; e.y += y; e.h[y <= 0 ? 0 : y <= 3 ? 1 : y <= 6 ? 2 : y <= 9 ? 3 : y <= 19 ? 4 : 5]++; e.d[def] = (e.d[def] || 0) + 1 }
   for (let f = 1; f < anim.frames.length && bad < 5; f++) for (let i = 0; i < 22; i++) { const a = anim.frames[f - 1][i], b = anim.frames[f][i]; if (Math.hypot(b.x - a.x, b.y - a.y) * 30 > 12.5) { bad++; console.log('too fast', call, F.list[i].role, g, f); break } }
 }
 const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '-'), f2 = (a, b, d = 2) => (b ? (a / b).toFixed(d) : '-')
@@ -91,6 +94,7 @@ row('runs for no gain or a loss', NFL.r0, pct(A.r0, A.runs), pct(B.r0, B.runs))
 row('10+ yard runs', NFL.r10, pct(A.r10, A.runs), pct(B.r10, B.runs))
 row('runs: <=0 | 1-3 | 4-6 | 7-9 | 10-19 | 20+', '', '', '')
 console.log('   rolled ' + A.rh.map(v => pct(v, A.runs)).join(' | ') + '\n   LIVE   ' + B.rh.map(v => pct(v, B.runs)).join(' | '))
+console.log('   avg yards in each: rolled ' + A.rh.map((v, k) => (v ? A.rby[k] / v : 0).toFixed(1)).join(' | ') + ' · LIVE ' + B.rh.map((v, k) => (v ? B.rby[k] / v : 0).toFixed(1)).join(' | '))
 row('seconds per play (snap to whistle)', NFL.dur, f2(A.dur, A.n, 1), f2(B.dur, B.n, 1))
 row('touchdowns per snap', '-', pct(A.td, A.n), pct(B.td, B.n))
 row('time to throw', NFL.ttt, '-', f2(B.ttt, B.tttN) + ' s')
@@ -140,4 +144,7 @@ if (NG > 0) {
   for (const k of ['own 25 or deeper', 'own 26-40', 'own 41 - their 40', 'inside their 40']) { const x = a.bk[k], y = b.bk[k]; if (!x || !y) continue; row(k, x.n, `${pct(x.td, x.n)} ${pct(x.fg, x.n)} ${pct(x.td + x.fg, x.n)}`, `${pct(y.td, y.n)} ${pct(y.fg, y.n)} ${pct(y.td + y.fg, y.n)}`) }
   row('games won', '', pct(a.W, 1), pct(b.W, 1))
 }
+if (process.env.YAC && globalThis.YAC) for (const [k, e] of Object.entries(globalThis.YAC)) console.log(`   yac ${k.padEnd(7)} n${e.n} air ${(e.air / e.n).toFixed(1)} yac ${(e.yac / e.n).toFixed(1)}  <=0|1-3|4-7|8-14|15+ ` + e.h.map(v => (100 * v / e.n).toFixed(0)).join('|') + '  ' + Object.entries(e.rt).sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([r, [n, y]]) => `${r} ${n}:${(y / n).toFixed(1)}`).join(' '))
+if (process.env.SCR && globalThis.SCR) { const a = globalThis.SCR; const h = {}; for (const [y] of a) { const b = y <= 0 ? '<=0' : y <= 3 ? '1-3' : y <= 6 ? '4-6' : y <= 9 ? '7-9' : y <= 19 ? '10-19' : '20+'; h[b] = (h[b] || 0) + 1 } console.log('   scrambles', a.length, JSON.stringify(h), 'ends', JSON.stringify(a.reduce((o, r) => (o[r[1]] = (o[r[1]] || 0) + 1, o), {})), 'left at', (a.reduce((x, r) => x + (r[3] ?? 0), 0) / a.length).toFixed(2)) }
+if (process.env.RUNCALLS) for (const [k, e] of Object.entries(RC).sort((a, b) => b[1].n - a[1].n)) console.log(`   ${k.padEnd(18)} n${String(e.n).padStart(4)} ypc ${(e.y / e.n).toFixed(2)}  ` + e.h.map(v => (100 * v / e.n).toFixed(0).padStart(3)).join(' ') + '  ' + JSON.stringify(e.d))
 await server.close()

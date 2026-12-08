@@ -56,7 +56,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
   { let ps = 0
     for (let f = iS; f <= iT; f += 2) for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
       if ((a === anim.carrier && b === anim.tackler) || (b === anim.carrier && a === anim.tackler)) continue
-      if (hyp(fr[f][a].x - fr[f][b].x, fr[f][a].y - fr[f][b].y) < 1.0) ps += 2 * DT }
+      if (hyp(fr[f][a].x - fr[f][b].x, fr[f][a].y - fr[f][b].y) < 1.0) { ps += 2 * DT; if (process.env.OVL) { const k = [L[a].side + L[a].role + (a === anim.carrier ? 'C' : '') + (fr[f][a].e ? 'E' : '') + (fr[f][a].dn ? 'D' : ''), L[b].side + L[b].role + (b === anim.carrier ? 'C' : '') + (fr[f][b].e ? 'E' : '') + (fr[f][b].dn ? 'D' : '')].sort().join('-') + (anim.tackler >= 0 && fr[f][anim.tackler].p === 6 ? ' tackling' : ''); (globalThis.OV ??= {})[k] = (globalThis.OV[k] || 0) + 2 * DT } } }
     sums.overlapPairSec += ps
     if (ps > 3) hit('03 bodies overlapping (3+ pair-seconds under a yard apart)', tag) }
   // ── the line as one blob a second in: 5+ pairs under 1.2 yards in the box ──
@@ -136,7 +136,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
       let back = 0, stood = 0
       for (let f = f0 + 6; f <= iT; f++) { const p = fr[f][c]; if (fwd(p.y) > 1 && p.vy * dir < -2.5) back += DT; if (hyp(p.vx, p.vy) < 1.2 && L[c].role !== 'qb') stood += DT }
       if (back > 0.4) hit('19 the carrier runs backwards past the line', tag)
-      if (stood > 0.5 && call !== 'qb_sneak') hit('20 the carrier stands still with the ball', tag)
+      if (stood > 0.5 && call !== 'qb_sneak') { hit('20 the carrier stands still with the ball', tag); if (process.env.OVL) { const st = []; for (let f = f0 + 6; f <= iT; f++) { const p = fr[f][c]; if (hyp(p.vx, p.vy) < 1.2) st.push(`${(f * DT).toFixed(2)}${p.p === 7 ? 'w' : ''}@${fwd(p.y).toFixed(1)}`) } console.log('STOOD', tag, L[c].role, 'T', anim.T.toFixed(2), st.join(' ')) } }
       // told to get out of bounds, near the sideline, and stayed in to be tackled
       if (oob && res.kind !== 'sack' && !res.oob && !res.td) { let near = false; for (let f = f0; f <= iT; f++) { const x = fr[f][c].x; if ((x < 4 || x > W - 4) && fwd(fr[f][c].y) > 0) near = true } if (near && iT - f0 > 20) hit('21 near the sideline needing the clock, tackled in bounds', tag) }
     }
@@ -160,4 +160,5 @@ console.log(`\n── faults over ${snaps} live snaps (every call x soft/load/bl
 for (const [k, v] of rows) console.log(`${String(v).padStart(4)}  ${(100 * v / snaps).toFixed(0).padStart(3)}%  ${k}   e.g. ${EX[k].slice(0, 3).join(' ')}`)
 console.log(`overlap pair-seconds a snap ${(sums.overlapPairSec / snaps).toFixed(2)} · defenders within 4 yds at the tackle ${(sums.swarm / Math.max(1, sums.swarmN)).toFixed(2)} · time to throw ${(sums.ttt / Math.max(1, sums.tttN)).toFixed(2)} s · trailing men (worst moment, per carry) ${((sums.chain ?? 0) / Math.max(1, sums.swarmN)).toFixed(2)}`)
 if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify({ snaps, F, EX, sums }, null, 1))
+if (process.env.OVL) console.log(Object.entries(globalThis.OV ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${k} ${v.toFixed(1)}`).join('\n'))
 await server.close()

@@ -56,4 +56,6 @@ const hh = {}; for (const r of rows) if (r.yAtHit != null) { const b = Math.floo
 console.log('first contact yard (where the tackle that ended it began):', Object.keys(hh).sort((a, b) => a - b).map(k => `${k}:${hh[k]}`).join(' '))
 const big = rows.filter(r => r.y >= 10)
 console.log('10+ runs', big.length, 'tackler roles', JSON.stringify(big.reduce((a, r) => (a[r.tkRole] = (a[r.tkRole] || 0) + 1, a), {})), 'hit at', avg(big.filter(r => r.yAtHit != null).map(r => r.yAtHit)), 'behind share', pct(big.filter(r => r.behindHit).length, big.length), 'y', big.map(r => r.y).sort((a, b) => a - b).join(','))
+const dh = {}; for (const r of rows) if (r.drag != null) { const b = Math.max(-1, Math.min(6, Math.round(r.drag))); dh[b] = (dh[b] || 0) + 1 }
+console.log('yards after first contact:', Object.keys(dh).sort((a, b) => a - b).map(k => `${k}:${pct(dh[k], rows.length)}`).join(' '))
 await server.close()
