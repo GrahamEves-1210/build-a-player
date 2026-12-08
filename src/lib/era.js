@@ -264,6 +264,10 @@ function buildTable(sport, era, D, y, key) {
     const m = poolMan(sport, D, row, row[1], shownOf.get(row[0]))
     // (a man listed twice in a season, a quarterback who also kicked: once in each room, his first row's age)
     if (!m || !pool[m.g] || pool[m.g].some(x => x.name === m.p.name)) continue
+    // (gp: the games he really played that season, where it was under three quarters of the schedule: a year mostly lost
+    // to an injury, or a man signed late. The file's gp; career.js depthChart and the bench read it)
+    const gp = D.gp?.[y]?.[row[0]]
+    if (gp != null) m.p.gp = gp
     if (ages.has(m.p.name)) { m.p.era = true; pool[m.g].push(m.p); continue }
     m.p.era = true
     pool[m.g].push(m.p); ages.set(m.p.name, m.p.age); rows.set(m.p.name, m.p)
@@ -383,8 +387,13 @@ export function eraNextClub(S, short) {
 // (a club whose "city" is a name, the Capital Bullets, reads right this way too: "become the Capital Bullets")
 // (the same nickname in a new city is a move, "move to Atlanta"; a new name for a region, Golden State, New England, is not)
 const REGION = /^(New England|Golden State|Capital|Kansas City-Omaha|Tennessee|Carolina|Minnesota|Arizona|Utah|Indiana|Texas|Florida|Tampa Bay)$/
-export const eraMoveLine = m => (!m ? null : m.sameCity ? `The ${m.from} take a new name: the ${m.to}.` : m.gone || m.was !== m.nick ? `The ${m.from} move to ${m.city} as the ${m.nick}.` : REGION.test(m.city) || REGION.test(m.from.slice(0, -m.was.length - 1)) ? `The ${m.from} become the ${m.to}.` : `The ${m.from} move to ${m.city}.`)
+// (the clean build names a club by its place: a bare nickname there read as today's club, "as LA")
+export const eraMoveLine = m => (!m ? null : m.sameCity ? (globalThis.__appSafe ? `The ${m.from} take a new name.` : `The ${m.from} take a new name: the ${m.to}.`) : m.gone || m.was !== m.nick ? (globalThis.__appSafe || m.was === m.nick ? `The ${m.from} move to ${m.city}.` : `The ${m.from} move to ${m.city} as the ${m.nick}.`) : REGION.test(m.city) || REGION.test(m.from.slice(0, -m.was.length - 1)) ? `The ${m.from} become the ${m.to}.` : `The ${m.from} move to ${m.city}.`)
 
+// (a man arriving from basketball's other league: the file's aba, his ABA seasons by the year each ended. He played
+// in it the season before he arrives, or he is back in the NBA after his years there)
+const fromABA = (D, i, y) => { const a = D.aba?.[i]; return a && y - 1 >= a[0] && y - 1 <= a[1] }
+const hadRow = (D, i, y) => { for (let s = D.first; s <= y; s++) if ((D.seasons[s] ?? []).some(r => r[0] === i)) return true; return false }
 // What really changed on a club between two seasons, for the offseason's MOVES cards: who came (drafted, or from
 // which club) and who left (to which club, or out of the league).
 export function eraMoves(S, short, nextShort, roster, old, label, me = null) {
@@ -401,6 +410,11 @@ export function eraMoves(S, short, nextShort, roster, old, label, me = null) {
     if (i == null || from === short || p.name === me) continue
     const d = drafted.get(i), lbl = label(g, p)
     if (from == null && d) moves.push({ kind: 'draft', pos: g, label: lbl, text: `Drafted ${lbl} ${p.name} in round ${d[1]}${D.players[i]?.col ? ` out of ${D.players[i].col}` : ''}`.replace(/\.?$/, '.'), p })
+    // (basketball's other league, 1967-68 to 1975-76: Rick Barry back in 1972-73, Julius Erving and Moses Malone after the
+    // merger of 1976)
+    else if (from == null && fromABA(D, i, y + 1)) moves.push({ kind: 'sign', pos: g, label: lbl, text: `${lbl} ${p.name} ${hadRow(D, i, y) ? 'is back in the NBA after his years in the rival league' : 'comes over from the rival league'}.`, p })
+    // (back after a year or more off every roster: hurt, or away; Tiny Archibald to Boston in 1978)
+    else if (from == null && hadRow(D, i, y - 1)) { let k = 1; while (y - k >= D.first && !(D.seasons[y - k] ?? []).some(r => r[0] === i)) k++; moves.push({ kind: 'sign', pos: g, label: lbl, text: `${lbl} ${p.name} joins the team after ${k === 1 ? 'a season' : `${k} seasons`} away.`, p }) }
     else if (from == null) moves.push({ kind: 'sign', pos: g, label: lbl, text: `${lbl} ${p.name} joins the team${p.age <= 24 ? ' as a rookie' : ''}.`, p })
     else moves.push({ kind: 'sign', pos: g, label: lbl, text: `${lbl} ${p.name} arrives from the ${nameOfClub(S, from) ?? 'league'}.`, p })
   }
@@ -528,7 +542,9 @@ export function hoopEnv(S) {
   if (!E || E.custom || !S.isBucket) return null
   const three = E.format.threePoint !== false && (E.env.tpa ?? 0) > 0
   const tpaK = three ? clamp((E.env.tpa ?? 0) / NOW.bucket.tpa, 0, 1.1) : 0
-  const jump = three ? r10(0.55 + 0.45 * Math.min(1, tpaK)) : 0.3
+  // (from a third with no line, rising with the threes the league took: 0.45 in 1979-80's 2.8 a night, 0.55 by 1990, 0.72
+  // in 1996, 0.96 in 2020. It used to step from 0.3 to 0.6 the night the line came in, every shooter's overall with it)
+  const jump = three ? Math.round((0.3 + 0.7 * Math.min(1, tpaK) ** 0.6) * 100) / 100 : 0.3
   // (maxWP: a club's best nights. 70 wins happened once before 1996: the cap on a game's odds sits a little under today's)
   return { jump, tpaK: Math.round(tpaK * 100) / 100, three, ovrW: hoopWeights(jump), maxWP: 0.77 }
 }
@@ -892,16 +908,33 @@ function fbToEra(K, pos, f) {
 // still goes in; from 50 about one in four of today's makes). A kick that won the game stays good: the result stands.
 // (how far out a kicker was sent: about 44 yards when the league made half its kicks, 55 in the mid-nineties, 60 today)
 const kRange = K => Math.round(44 + 16 * clamp(((K?.FG ?? 1) - 0.6) / 0.4, 0, 1) ** 2)
+// (the league's extra-point rate that season: the kick from the 2-yard line, about 96% in the sixties, 99% by the
+// late nineties, all but automatic by 2014; from 2015 the 33-yarder of today, about 94%: the sim's own)
+const PAT = [[1966, 0.965], [1974, 0.97], [1980, 0.975], [1985, 0.985], [1995, 0.99], [2005, 0.993], [2014, 0.996]]
+const patRate = y => { if (y >= 2015) return 0.94; let k = 0; while (k < PAT.length - 2 && PAT[k + 1][0] <= y) k++; const [a, va] = PAT[k], [b, vb] = PAT[k + 1]; return va + (vb - va) * clamp((y - a) / (b - a), 0, 1) }
 function kToEra(K, f) {
-  if (K.FG >= 0.995 && Math.abs(K.T - 1) < SCORE_GAP && !K.noOT) return f
+  if (K.FG >= 0.995 && Math.abs(K.T - 1) < SCORE_GAP && !K.noOT && K.season >= 2015) return f
   // (the extra points move with the league's touchdowns, and the final with both: his club's score is never under his own points)
+  // (the extra point of the day: from the 2-yard line until 2015, a kick of about 20 yards, made at that season's
+  // rate, PAT_RATE. The touchdowns, and so the tries, move with the league's scoring. A game his kick decided by a
+  // point keeps the sim's tries as they were: the result never moves)
   const xp = (g, i) => {
-    if (Math.abs(K.T - 1) < SCORE_GAP || typeof g.mySc !== 'number' || g.mySc === g.oppSc) return g
-    const xpm = frac(`${i}|xpm|${g.xpm}|${g.opponent}`, (g.xpm ?? 0) * K.T), xpa = Math.max(xpm, frac(`${i}|xpa|${g.xpa}|${g.opponent}`, (g.xpa ?? 0) * K.T))
-    const out = { ...g, ...(g.xpm != null ? { xpm } : {}), ...(g.xpa != null ? { xpa } : {}) }
-    if (g.pts != null) out.pts = 3 * (g.fgm ?? 0) + (g.xpm != null ? xpm : 0)
-    ;[out.mySc, out.oppSc] = fbScore(g.mySc, g.oppSc, K.T, g.mySc > g.oppSc, 3 * (g.fgm ?? 0) + 7 * (g.xpm != null ? xpm : 0))
-    return out
+    if (typeof g.mySc !== 'number' || g.xpa == null) return g
+    const scale = Math.abs(K.T - 1) >= SCORE_GAP && g.mySc !== g.oppSc
+    const xpa = scale ? frac(`${i}|xpa|${g.xpa}|${g.opponent}`, (g.xpa ?? 0) * K.T) : g.xpa
+    const rate = patRate(K.season)
+    let xpm = 0
+    for (let j = 0; j < xpa; j++) if ((hashN(`${i}|pat|${j}|${g.opponent}|${xpa}`) % 1000) / 1000 < rate) xpm++
+    const out = { ...g, xpa, xpm }
+    if (scale) {
+      if (g.pts != null) out.pts = 3 * (g.fgm ?? 0) + xpm
+      ;[out.mySc, out.oppSc] = fbScore(g.mySc, g.oppSc, K.T, g.mySc > g.oppSc, 3 * (g.fgm ?? 0) + 7 * xpm)
+      return out
+    }
+    const d = xpm - (g.xpm ?? 0), my = g.mySc + d
+    if (!d) return g
+    if (Math.sign(my - g.oppSc) !== Math.sign(g.mySc - g.oppSc)) return g
+    return { ...out, mySc: my, ...(g.pts != null ? { pts: g.pts + d } : {}) }
   }
   // (before 1974 there was no overtime in the regular season. The sim's overtime games keep their results, said the way
   // they could have gone: his overtime winner is the kick at the gun, a game lost after his tying kick is a late loss)
@@ -934,7 +967,7 @@ function kToEra(K, f) {
   })
   const sum = k => games.reduce((s, g) => s + (g[k] ?? 0), 0), fgm = sum('fgm'), fga = sum('fga')
   const r50 = games.flatMap(g => g.kicks ?? []).filter(k => k.d >= 50)
-  const out = { ...f, games, seasonFGM: fgm, seasonFGA: fga, seasonFGPct: fga ? +(fgm / fga * 100).toFixed(1) : 0, seasonLong: Math.max(0, ...games.map(g => g.long ?? 0)), seasonPoints: sum('pts'), season50M: r50.filter(k => k.good).length, season50A: r50.length }
+  const out = { ...f, games, seasonFGM: fgm, seasonFGA: fga, ...(f.seasonXPA != null ? { seasonXPM: sum('xpm'), seasonXPA: sum('xpa') } : {}), seasonFGPct: fga ? +(fgm / fga * 100).toFixed(1) : 0, seasonLong: Math.max(0, ...games.map(g => g.long ?? 0)), seasonPoints: sum('pts'), season50M: r50.filter(k => k.good).length, season50A: r50.length }
   if (f.bestGame) out.bestGame = games.find(g => g.wk === f.bestGame.wk) ?? f.bestGame
   return out
 }
@@ -1025,6 +1058,43 @@ export function shownVote(S, vote) {
   const out = {}
   for (const [A, v] of Object.entries(vote)) out[A] = Array.isArray(v) ? rows(v) : v && typeof v === 'object' && Array.isArray(v.rows) ? { ...v, rows: rows(v.rows) } : v
   return out
+}
+
+// ── the league's seasons on the ballots ─────────────────────────────────────
+// The award races and the teams (lib/careerAwards.js leagueSeasons, hoopSeasons) draw every other man's season from his
+// rating. In an old era a man with a real line that season brings it instead, read onto today's scale the way his own
+// is (THE STAT BOUNDARY): Marino's 5,084 yards in 1984, Simpson's 2,003 in 1973, Jordan's 37.1 a night in 1986-87, and
+// his club's real record. So the voters see the season the league really saw, and the man who really won it is the
+// one in his way (the races still vote; nothing is handed out). Men without a line (linemen, defenders, a back who
+// barely played) keep the drawn one. mine: his club (its wins are his season's, not the file's).
+export function eraRealSeasons(S, seasons, { mine = null, hoop = false } = {}) {
+  const E = S?.era
+  if (!E || E.custom || !Array.isArray(seasons)) return seasons
+  const D = E.data, L = D.lines?.[E.season], K = ratios(S)
+  if (!L || !K) return seasons
+  const idx = new Map()
+  for (const g of S.groups) for (const p of S.pool[g] ?? []) if (p.i != null && !idx.has(p.name)) idx.set(p.name, p.i)
+  const G = eraGames(S), N = hoop ? NOW.bucket.games : NOW.nfl.games
+  const pct = short => { const t = S.teams.find(x => x.short === short), g = t ? (t.w ?? 0) + (t.l ?? 0) + (t.t ?? 0) : 0; return g ? ((t.w ?? 0) + (t.t ?? 0) / 2) / g : null }
+  const r1 = x => Math.round(x * 10) / 10
+  const H0 = D.honors?.[E.season - 1] ?? {}, L0 = D.lines?.[E.season - 1] ?? {}
+  return seasons.map(x => {
+    const i = idx.get(x.name), l = i != null ? L[i] : null, p = x.team !== mine ? pct(x.team) : null
+    const w = p != null ? Math.round(N * p) : x.w
+    if (!l) return w === x.w ? x : { ...x, w }
+    const gp = clamp(Math.round((l[0] ?? 0) * N / G), 0, N)
+    if (hoop) {
+      const rb = x.g === 'big' ? K.rebBig : K.reb, was = L0[i]
+      const prev = was ? { ppg: r1(was[2] / K.pts), rpg: r1(was[3] / rb), apg: r1(was[4] / K.ast), allNba: (H0.allNba ?? []).some(t => t?.includes(i)) } : x.prev
+      return { ...x, ppg: r1(l[2] / K.pts), rpg: r1(l[3] / rb), apg: r1(l[4] / K.ast), gp, w, prev }
+    }
+    const m = (v, k) => Math.round((v ?? 0) / (K[k] || 1) * K.gk)
+    const t = x.g === 'qb' ? { py: m(l[2], 'P'), ptd: m(l[3], 'T'), int: m(l[4], 'I'), ry: m(l[5], 'R'), rtd: m(l[6], 'T') }
+      : x.g === 'rb' ? { ry: m(l[5], 'R'), ryd: m(l[8], 'P'), rtd: m(l[6], 'T'), rctd: m(l[9], 'T'), rc: m(l[7], 'AC') }
+      : x.g === 'wr' || x.g === 'te' ? { rc: m(l[7], 'AC'), ryd: m(l[8], 'P'), rctd: m(l[9], 'T') } : null
+    if (!t) return { ...x, w }
+    return { ...x, t: { ...x.t, ...t }, gp, w }
+  })
 }
 
 // ── what existed when ────────────────────────────────────────────────────────
@@ -1192,6 +1262,8 @@ const LOG = {
   apg: [[1965, 11.5, 'Oscar Robertson'], [1979, 13.4, 'Kevin Porter'], [1985, 13.9, 'Isiah Thomas'], [1990, 14.5, 'John Stockton']],
 }
 const LINE_COL = { nfl: { passyds: 2, passtd: 3, rushyds: 5, rushtd: 6, recyds: 8, recs: 7, rectd: 9 }, bucket: { ppg: 2, rpg: 3, apg: 4 } }
+// (lib/eraTimeline.js: the marks as they fell, for the league's year in review)
+export const eraRecordLog = () => LOG
 // every year a holder line names, a span by its LAST year ("1960-69" is 1969, "1983-2001" is 2001)
 const yearsIn = text => { const out = [], t = String(text ?? ''); for (const m of t.matchAll(/\b(1[89]\d\d|20\d\d)(?:\s*[-–]\s*(\d{2,4}))?/g)) { out.push(Number(m[1])); if (m[2]) out.push(m[2].length === 2 ? Number(m[1].slice(0, 2) + m[2]) : Number(m[2])) } return out }
 export function eraRecords(S, list, pos) {
@@ -1315,7 +1387,7 @@ const WORDS = {
     [1980, /\bthrees\b/g, 'jumpers'], [1980, /from three\b/g, 'from outside'], [1980, /behind the (?:three-point )?line/g, 'from the top of the key'], [1980, /\bfrom deep\b/g, 'from outside'],
     [2012, /sit him on back-to-backs/gi, 'give him a night off'], [2012, /sit one of the five/gi, 'rest one of the starters'], [2012, /Switch everything/g, 'Fight over every screen'], [2012, /We switch everything[^?]*\?/g, 'We ask every man to guard his own. Can you?'],
     [2012, /DROP COVERAGE/g, 'SAGGING DEFENSE'], [2012, /STRETCH BIG/g, 'SHOOTING BIG MAN'], [2005, /RIM PROTECTOR/g, 'SHOT BLOCKER'], [2005, /Rim protector/g, 'Shot blocker'], [2005, /rim protector/g, 'shot blocker'], [2005, /rim protection/g, 'shot blocking'],
-    [2000, /Player development coach/g, 'Assistant coach'], [2005, /A new performance staff/g, 'A new trainer'], [2005, /performance staff/g, 'trainers'], [1981, /Triple-double/g, '10-10-10 night'], [1981, /triple-double/g, '10-10-10 night'],
+    [2000, /Player development coach/g, 'Assistant coach'], [2005, /A new performance staff/g, 'A new trainer'], [2005, /performance staff/g, 'trainers'], [1981, /Triple-double/g, '10-10-10 night'], [1981, /triple-double/g, '10-10-10 night'], [1981, /TRIPLE-DOUBLES/g, '10-10-10 NIGHTS'], [1981, /DOUBLE-DOUBLES/g, '10-10 NIGHTS'],
     [1980, /step out to the line/g, 'pop out to the elbow'], [1980, /hit a three at the buzzer/g, 'scored on a three-point play at the buzzer'], [1975, /The agent wants the extension done now\./g, 'He wants a new contract before camp.'],
     [1985, /torn ACL/g, 'torn knee ligaments'], [1985, /TORN ACL/g, 'TORN KNEE LIGAMENTS'], [1985, /MCL sprain/g, 'sprained knee'], [1985, /MCL SPRAIN/g, 'SPRAINED KNEE'], [1985, /torn meniscus/g, 'torn knee cartilage'], [1985, /TORN MENISCUS/g, 'TORN KNEE CARTILAGE'], [1990, /plantar fasciitis/g, 'bruised heel'], [1990, /PLANTAR FASCIITIS/g, 'BRUISED HEEL'], [1990, /Plantar fasciitis/g, 'Bruised heel'],
     [1980, /\b[PS]G(\d)?\b/g, 'G$1'], [1980, /\b[SP]F(\d)?\b/g, 'F$1'], [1980, /\b(?:point|shooting) guard\b/g, 'guard'], [1980, /\b(?:small|power) forward\b/g, 'forward'],

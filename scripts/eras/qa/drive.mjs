@@ -10,6 +10,9 @@ export async function boot() {
   const AS = await server.ssrLoadModule('/src/lib/allStar.js')
   const { seeded } = await server.ssrLoadModule('/src/lib/rng.js')
   const load = p => server.ssrLoadModule(p)
+  // (the era files, in hand before any career is played: without them an era career stands on today's clubs, the
+  // pending table, and is drafted by Toronto in 1965)
+  for (const sport of ['nfl', 'bucket']) for (const era of ['60s', '90s']) if (E.hasEraFile(sport, era)) await C.ensureEra(sport, era)
   return { server, C, E, AS, seeded, load }
 }
 export const POS = { nfl: ['qb', 'rb', 'wr', 'te', 'ol', 'dl', 'lb', 'db', 'k'], bucket: ['guard', 'big'] }

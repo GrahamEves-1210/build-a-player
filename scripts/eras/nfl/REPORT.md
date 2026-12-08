@@ -108,6 +108,21 @@ on their own evidence with the age fade and read 89 at most unless honoured that
 in the build log, Appendix B). Where the rules meet: a legend's one anchor season can sit above his honours that year (Tedy Bruschi
 reads 98 in one season and 90 in his other Pro Bowl / second-team years).
 
+## Fourth pass (arcs that read like careers, games played)
+
+- **Line and defense arcs** (`build.py`, after the honours rules): a healthy season between two of a man's own reads at
+  most 4 under the lower of them, two such seasons in a row at most 5; a legend's season with a club he has no card for
+  keeps the honours ceiling (second team 90, Pro Bowl 89, none 88). Seasons 6+ under both neighbours (a saw) across both
+  files: 99 for ol/dl/lb/db before, 0 after (Butkus 1971 90 → 95, Lawrence Taylor 1987 90 → 95, Bruce Smith 1989
+  90 → 95, Deacon Jones in San Diego 1972 98 → 90). A real year out hurt (under 60% of the schedule where the games are
+  known) keeps its dip: Ray Lewis 2002 and 2005.
+- **A skill man's missed season** (under 40% of the schedule or none) is read off the years around it the same way:
+  Peyton Manning 2011 77 → 85, Andrew Luck 2017 77 → 87.
+- **`gp`** (new top-level key): `{ "<season>": { "<players index>": games } }` for every row where the man played under
+  three quarters of the schedule (0 for a skill man with no games). The engine marks the season and hands the job to the
+  man behind a starter who really missed it (`lib/career.js`).
+- Section 8 (honours) still 0 misses.
+
 ## Re-run
 
 ```

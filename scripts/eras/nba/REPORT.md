@@ -21,6 +21,15 @@ The Wikipedia check is separate and optional (it needs the network):
 `bash scripts/eras/nba/wiki_fetch.sh <folder>` saves each season's season, Finals and playoffs page (one request every
 3 seconds, backing off on an error), then `python3 scripts/eras/nba/wiki_verify.py <folder>` compares them with the files.
 
+## Games played and the rival league (later pass)
+
+- **`gp`**: `{ "<season>": { "<players index>": games } }`, every kept row where the man played under three quarters of
+  the schedule (Bird 1988-89: 6, Kobe 2014-15 absent from the file, Grant Hill 2002 and 2003). In an era career a man
+  who played under half the season is listed behind the healthy men at his spot.
+- **`aba`**: `{ "<players index>": [first, last] }`, a man's ABA seasons by the year each ended (from the totals file's
+  `lg`), so the offseason cards say who came over from the rival league in 1976 (Erving, Malone, Gervin) and who came
+  back from it (Rick Barry 1972-73).
+
 ## Method
 
 1. **Lines.** One line per player-season (the full-season row; a traded player sits on the club he finished with).

@@ -70,7 +70,12 @@ def ovr_exact(group, vals):
 
 
 STAT = ['g', 'gs', 'mp', 'fg', 'fga', 'x3p', 'x3pa', 'ft', 'fta', 'orb', 'trb', 'ast', 'stl', 'blk', 'pf', 'pts']
-tot_rows = [r for r in read('nba_Player_Totals.csv') if r['lg'] == 'NBA' and int(r['season']) >= MODEL_FIRST]
+_tot_all = read('nba_Player_Totals.csv')
+tot_rows = [r for r in _tot_all if r['lg'] == 'NBA' and int(r['season']) >= MODEL_FIRST]
+# the seasons a man played in the ABA (1968-1976, by the year they ended): his first and last, for the offseason cards
+ABA_SEASONS = collections.defaultdict(set)
+for r in _tot_all:
+    if r['lg'] == 'ABA': ABA_SEASONS[r['player_id']].add(int(r['season']))
 adv_rows = [r for r in read('nba_Advanced.csv') if r['lg'] == 'NBA' and int(r['season']) >= MODEL_FIRST]
 career = {r['player_id']: r for r in read('nba_Player_Career_Info.csv')}
 exp_of = {(r['player_id'], int(r['season'])): num(r['experience']) for r in read('nba_Player_Season_Info.csv') if r['lg'] == 'NBA'}
@@ -1194,6 +1199,9 @@ def build_era(era, first, last):
                 rows.append([idx(pid), tid, pos, st, jersey(pid, s, tid), int(PS[(pid, s)]['age'] or 0)] + attrs)
                 kept.append(pid)
         out['seasons'][S] = rows
+        # a season mostly missed (hurt, away, or signed late): the games he really played, under three quarters of the schedule
+        gpm = {str(idx(pid)): int(PS[(pid, s)]['g']) for pid in kept if (PS[(pid, s)]['g'] or 0) < 0.75 * out['format'][S]['games']}
+        if gpm: out.setdefault('gp', {})[S] = gpm
         kset = set(kept)
         # honors
         H = {}
@@ -1255,6 +1263,9 @@ def build_era(era, first, last):
         got = [[max(a, min(mine)), min(b, max(mine)), nm] for a, b, nm in spans if mine and any(a <= ss <= b for ss in mine)]
         if got:
             out['aka'][str(pidx[pid])] = got
+    # (aba: { "<players index>": [first, last] }, the ABA seasons of a man in this file, by the year each ended)
+    aba = {str(i): [min(ABA_SEASONS[pid]), max(ABA_SEASONS[pid])] for pid, i in pidx.items() if ABA_SEASONS.get(pid)}
+    if aba: out['aba'] = aba
     return out
 
 

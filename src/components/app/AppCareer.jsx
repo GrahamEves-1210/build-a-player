@@ -49,6 +49,8 @@ import { CBB_LIVE } from '../../lib/cbbLive'
 import { hasEras, isCustomEra, eraMeta } from '../../lib/eraMeta'
 import EraPick, { PoolSheet, poolChoices, RosterMenu } from './EraPick'   // (a new career's era, its roster files, and the build's pool)
 import { careerEraReady, ensureCareerEra, eraMissing, eraLabel } from '../../lib/career'
+import { eraInSeason, hasEraTimeline } from '../../lib/eraTimeline'
+import { EraBriefing, EraYear, EraHistory } from './CareerEraLeague'   // (an old era's league around him: lib/eraTimeline.js)
 import { loadRoster } from '../../lib/customRosters'
 // A career in another era (lib/era.js): its league is its own download, so a screen that shows one waits for it the
 // way soccer's waits for its sport. ready: it's in (or there's nothing to load); failed: it was asked for and didn't come
@@ -452,7 +454,7 @@ function SlotCard({ c, S, onOpen, onDelete }) {
     <div className="cr-slot">
       <button className="cr-slot-main" onClick={onOpen}>
         {c.team ? <img src={(c.era ? sportOf(c) : S).logo(c.team)} alt="" className="cr-slot-logo" /> : <span className="cr-slot-logo cr-slot-pos">{posTag(c)}</span>}
-        <span className="cr-slot-txt"><b>{c.name}</b><small>{posTag(c)}{c.fit ? ` · ${c.sport === 'soccer' ? c.fit.name : nick(c.fit.name)}` : ''}{eraWord(c) ? ` · ${eraWord(c)}` : ''} · {where} · age {c.age}</small></span>
+        <span className="cr-slot-txt"><b>{c.name}</b><small>{posTag(c)}{c.fit ? ` · ${c.sport === 'soccer' || (c.era && globalThis.__appSafe) ? c.fit.name : nick(c.fit.name)}` : ''}{eraWord(c) ? ` · ${eraWord(c)}` : ''} · {where} · age {c.age}</small></span>
         <span className="cr-slot-ovr"><b>{c.ovr}</b><small>OVR</small></span>
       </button>
       <button className="cr-slot-x" onClick={() => setAsk(true)} aria-label={`Delete ${c.name}'s career`}>DELETE</button>
@@ -1184,6 +1186,16 @@ function PressCard({ c, q, onAnswer }) {
 }
 
 // ── Hub ─────────────────────────────────────────────────────────────────────
+// an old era's season feed with the league's own news in it, at the week it happened (lib/eraTimeline.js eraInSeason:
+// shown only, never saved on the career; today's careers get their feed as it is)
+function leagueFeed(c, a, total) {
+  if (!c.era) return a.feed
+  const L = eraInSeason(c, a.k, total)
+  if (!L.length) return a.feed
+  const out = [...a.feed]
+  for (const n of L) { let i = out.length; while (i > 0 && (out[i - 1].k ?? 0) > n.k) i--; out.splice(i, 0, n) }
+  return out
+}
 export default function AppCareer({ career: c, setCareer, user, onNewBuild, onExit }) {
   const [tab, setTab] = useState('season')
   const [faceOpen, setFaceOpen] = useState(false)   // his face's editor
@@ -1399,6 +1411,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {!lead && preGo}
           </section>
         )}
+        {tab === 'season' && c.phase === 'preseason' && c.era && <EraBriefing c={c} />}
 
         {tab === 'season' && c.phase === 'season' && a && (
           <section className="cr-sec">
@@ -1450,7 +1463,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
               </div>
             )}
             <div className="cr-feed">
-              {[...a.feed].reverse().map((e, i) => e.chunk ? (
+              {[...leagueFeed(c, a, total)].reverse().map((e, i) => e.chunk ? (
                 <Chunk key={`c${e.k}`} c={c} e={e} />
               ) : e.g ? (
                 <div key={`g${e.k}`} className="cr-feed-game">
@@ -1478,7 +1491,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         {fit && tab !== 'season' && <SubSeg on={sub[tab]} onPick={v => pickSub(tab, v)} items={{
           player: [['traits', 'TRAITS', canSpend ? c.dev.points : null], ['profile', 'PROFILE'], ['comp', 'COMPS']],
           team: [['lineup', S.isSoccer ? 'THE XI' : 'DEPTH CHART'], ['fit', 'TEAM FIT']],
-          career: [['legacy', 'LEGACY'], ['seasons', 'SEASONS'], ['story', 'THE STORY']],
+          career: [['legacy', 'LEGACY'], ['seasons', 'SEASONS'], ['story', 'THE STORY'], ...(c.era && hasEraTimeline(c) ? [['history', 'LEAGUE']] : [])],
         }[tab]} />}
         {tab === 'player' && (fit ? <>{sub.player === 'traits' && model}{sub.player === 'profile' && <Player c={c} setCareer={setCareer} />}{sub.player === 'comp' && <Comp c={c} />}</> : <>{lead && model}<Player c={c} setCareer={setCareer} /><Comp c={c} /></>)}
         {tab === 'team' && (fit ? (sub.team === 'fit' ? <TeamFit c={c} /> : <Lineup c={c} />) : <><Lineup c={c} /><TeamFit c={c} /></>)}
@@ -1689,6 +1702,7 @@ function Offseason({ c, setCareer, last, setTab, user }) {
         {steps.map(([id, label0], i) => { const label = c.sport === 'soccer' ? ({ contract: 'WINDOW', moves: 'SQUAD', camp: 'PRE-SEASON' })[id] ?? label0 : label0; return <button key={id} role="tab" aria-selected={i === idx} className={`cr-step${i === idx ? ' is-on' : i < idx ? ' is-done' : ''}`} disabled={i > idx} onClick={() => go(id)}>{i < idx ? <IconCheck size={11} /> : <span>{i + 1}</span>} {label}</button> })}
       </div>
       {steps[idx][0] === 'recap' && <Recap c={c} last={last} user={user} />}
+      {steps[idx][0] === 'recap' && c.era && <EraYear c={c} s={last} />}
       {steps[idx][0] === 'moves' && <Moves c={c} setCareer={setCareer} forced={forced} />}
       {steps[idx][0] === 'camp' && <Camp c={c} setCareer={setCareer} />}
       {steps[idx][0] === 'contract' && <Contract c={c} setCareer={setCareer} />}
@@ -1842,7 +1856,7 @@ function Recap({ c, last, user }) {
   if (S.isBaseball) return <Suspense fallback={null}><BaseballRecap c={c} last={last} card={card} shareSeason={shareSeason} /></Suspense>
   return (
     <div className={`ag-card cr-wrap ag-pop${last.champion ? ' is-ring' : ''}`}>
-      <div className="ag-card-head"><span className="ag-eyebrow">{last.season} · {seasonRecord(last).wins}–{seasonRecord(last).losses}{last.playoffs ? ' · PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
+      <div className="ag-card-head"><span className="ag-eyebrow">{seasonText(c, last.season)} · {seasonRecord(last).wins}–{seasonRecord(last).losses}{last.playoffs ? ' · PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
       <div className="cr-wrap-stats" style={EXTRA_STATS[c.pos] ? { gridTemplateColumns: 'repeat(3, 1fr)' } : undefined}>{[...HEADLINE_STATS[c.pos], ...(EXTRA_STATS[c.pos] ?? []).filter(k => last.stats[k] != null)].map(k => <span key={k}><b>{fmt(last.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}<span><b>{last.missed}</b><small>GAMES MISSED</small></span></div>
       {last.def && <DefStats d={last.def} snaps={last.snaps} />}
       <div className="cr-badges">
@@ -1865,7 +1879,7 @@ function Recap({ c, last, user }) {
       <Analytics c={c} s={last} />
       {!last.sb && last.rounds?.length > 0 && <p className="cr-note">Playoffs: {last.rounds.map(r => `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${nick(r.opponent)}`).join(' · ')}</p>}
       {last.goals.length > 0 && <div className="cr-goals"><span className="ag-eyebrow">GOALS · {met}/{last.goals.length}{last.goodYear ? ' · +1 DEV POINT' : ''}</span>{last.goals.map(g => <span key={g.k} className={`cr-goal${g.met ? ' is-met' : ' is-miss'}`}>{g.met ? <IconCheck size={11} /> : null} {g.label}</span>)}</div>}
-      <button className="ag-btn ag-btn--ghost cl-season-share" onClick={shareSeason} disabled={card.busy}>{card.busy ? 'MAKING THE CARD…' : `SHARE THE ${last.season} SEASON`}</button>
+      <button className="ag-btn ag-btn--ghost cl-season-share" onClick={shareSeason} disabled={card.busy}>{card.busy ? 'MAKING THE CARD…' : `SHARE THE ${seasonText(c, last.season)} SEASON`}</button>
       {card.img && <img src={card.img} alt={`${c.name}'s ${last.season} season card`} className="cl-preview" />}
       {card.img && <a className="ag-btn ag-btn--ghost cl-season-share" href={card.img} download={`season-${last.season}.png`}>SAVE THE IMAGE</a>}
       {card.failed && <p className="cr-note">{card.img ? "Couldn't open sharing here. Save the image instead." : "Couldn't make the card. Try again."}</p>}
@@ -2335,6 +2349,7 @@ function CareerTab({ c, L, onDelete, part = null }) {
           <ul className="cr-bul">{[...c.decisions.map(d => ({ ...d, kind: 'd' })), ...c.events.map(e => ({ ...e, kind: 'e' }))].sort((a, b) => b.year - a.year).map((x, i) => <li key={i}>{x.kind === 'd' ? <IconShield size={12} /> : <IconHelmet size={12} />} <small>Y{x.year}</small> {withLegacy(x.text)}</li>)}</ul>
         </div>
       )}
+      {on('history') && c.era && hasEraTimeline(c) && <EraHistory c={c} />}
       {on('story') && <div className="cr-delete ag-pop">
         {ask ? (
           <><p>Delete <b>{c.name}</b>'s career? This can't be undone, and the slot opens up for a new one.</p>

@@ -71,7 +71,7 @@ import { seasonRaw, seasonAnalytics, careerBests } from './careerStats'
 import { HOOP_SPOTS, hoopSpotsOf, leanSpot } from './hoopSpot'
 import { isTwoWay, TW_TYPES, TW_ATTR, TW_LABEL, dbBuildOf, wrBuildOf, twoWayShare, scaledPoints, defTotals, DEF_KEYS } from './twoWay'
 // (a career in another time, or on an imported roster: lib/era.js lays that league over the tables below)
-import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP } from './era.js'
+import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons } from './era.js'
 import { ERA_META } from './eraMeta.js'
 export { eraReady, ensureEra, eraMissing, careerEraReady, ensureCareerEra }
 
@@ -1011,7 +1011,7 @@ const pastCap = (sport, g, name, yrs, room = 0) => yrs > 0 && ageOf(sport, name,
 // how many seasons past the first a roster is for (in the offseason, the one coming up)
 // (an old era: 0, always. Each season's roster is that season's real one, read off its own table: rosterKey)
 const rosterYrs = c => (oldEra(c) ? 0 : Math.max(0, (c.season ?? FIRST_SEASON) + (c.phase === 'offseason' ? 1 : 0) - FIRST_SEASON))
-const man = (S, pos, p, yrs = 0) => ({ name: p.name, pos, ovr: S.realOvr(pos, p), age: ageOf(S.key ?? S.id, p.name, yrs), photo: p.headshot ? nflHeadshot(p.headshot) : S.photo(p.name), slot: p.pos ?? p.subpos ?? (S.era ? p.position : null) ?? null, from: p.team, ...(pos === 'dl' || pos === 'lb' ? { height: p.height, weight: p.weight, size: p.attrs?.size } : {}) })
+const man = (S, pos, p, yrs = 0) => ({ name: p.name, pos, ovr: S.realOvr(pos, p), age: ageOf(S.key ?? S.id, p.name, yrs), photo: p.headshot ? nflHeadshot(p.headshot) : S.photo(p.name), slot: p.pos ?? p.subpos ?? (S.era ? p.position : null) ?? null, from: p.team, ...(pos === 'dl' || pos === 'lb' ? { height: p.height, weight: p.weight, size: p.attrs?.size } : {}), ...(p.gp != null ? { gp: p.gp } : {}) })
 const byOvr = (a, b) => b.ovr - a.ovr
 // (an empty room, or one whose men have no overall on record, grades as an average one: never NaN)
 const avgOvr = list => { const v = list.map(p => p?.ovr).filter(Number.isFinite); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 72 }
@@ -1413,7 +1413,10 @@ export function depthChart(c, roster = c.roster ?? (c.team ? rosterOf(c, c.team)
   const me = { name: c.name, pos: c.pos, ovr: c.ovr, age: c.age, you: true, ...(hoop ? { slot: mySpot } : {}) }
   // last year's starter keeps it in a tie; the coaches trust a good name (+1) and doubt a bad one (−1)
   const trust = (c.rep ?? 5) >= 8 ? 1 : (c.rep ?? 5) <= 3 ? -1 : 0
-  const edge = p => p.ovr + (p.you ? (c.contract?.starter ? 99 : (c.lastRole === 'Starter' ? 2 : 0) + trust) : 0)
+  // (an old era, basketball: a real man who played under half the season that year, hurt or signed late, isn't the one
+  // starting at his spot; he's listed behind the healthy men. Football's version is the bench's: eraHurtAhead)
+  const gone = p => (hoop && !p.you && p.gp != null && oldEra(c) && p.gp < 0.5 * eraGames(S) ? 30 : 0)
+  const edge = p => p.ovr - gone(p) + (p.you ? (c.contract?.starter ? 99 : (c.lastRole === 'Starter' ? 2 : 0) + trust) : 0)
   let all = [...group, me].sort((a, b) => edge(b) - edge(a))
   const b = c.phase === 'season' && c.active?.benched
   if (b && !b.bench && b.weeks < 99 && (c.active.k ?? 0) > b.weeks) {
@@ -1635,7 +1638,9 @@ const fitFor = (c, short = c.team) => teamFit(short, c.pos, { roster: c.roster, 
 // (with the season's schedule on it, football and basketball: scheduleFor)
 // (an era season: that season's clubs by name and its own weather for the football sims, its length and how much a
 // jump shot is worth for basketball's: lib/era.js eraSimLay)
-function simTeam(c, fit) { const S = sportOf(c), t = S.teamOf(c.team), sc = scheduleFor(c); const out0 = soundTeam(S.simTeam(t, fit, c.nextMods ?? {}, c), t), lay = S.era ? eraSimLay(S) : null, out = lay ? { ...out0, ...lay } : out0; return sc ? { ...out, schedule: sc } : out }
+// (twoPt, an old era's football: a two-point try was there that season, from 1994 and in the AFL of 1966-69; the
+// kicker's sim reads it, utils/simulation.js kGame)
+function simTeam(c, fit) { const S = sportOf(c), t = S.teamOf(c.team), sc = scheduleFor(c); const out0 = soundTeam(S.simTeam(t, fit, c.nextMods ?? {}, c), t), lay = S.era ? eraSimLay(S) : null, out = lay ? { ...out0, ...lay, ...(lay.eraOld && !S.isBucket ? { twoPt: S.era.season >= 1994 || leagueOf(S, c.team) === 'AFL' } : {}) } : out0; return sc ? { ...out, schedule: sc } : out }
 // The season's schedule, drawn the way the league draws it (lib/leagueSchedule.js): football's division games home and
 // away, its rotations and same-place games, a bye; basketball's 82. Last season's finish (the same-place games) is read
 // off each team's rating and the league's moves. (2026-11-16: the sims drew 21 opponents and kept 17, and every re-run
@@ -2910,7 +2915,7 @@ export function startSeason(c) {
   const seed = `${c.seed}-y${c.year + 1}`
   // Football, not the starter: how many weeks until the job comes your way
   const plain = posSim(c)
-  let weeks = 0, share = null
+  let weeks = 0, share = null, realHurt = null
   if (!dc.starter && !S.isBucket && !S.isSoccer && !S.x?.start) {
     const rr = seeded(`${c.seed}-bench-${c.year}`)
     const ahead = dc.ahead[dc.ahead.length - 1]
@@ -2919,6 +2924,13 @@ export function startSeason(c) {
     const frac = gap <= 2 ? 0.18 + rr() * 0.22 : gap <= 6 ? (rr() < 0.5 ? 0.4 + rr() * 0.35 : 1) : (rr() < 0.45 ? 0.35 + rr() * 0.45 : 1)
     // (the job goes to the next man up: with a backup still ahead of you, it isn't coming)
     weeks = dc.idx > dc.starters ? T : Math.max(1, Math.min(T, Math.round(frac * T)))
+    // (an old era: the man whose job it is really missed most of that season, the file's gp. The job comes when he went
+    // down, a seeded week inside the games he did play, for as long as he was really out: Montana's 1986, Unitas's 1968)
+    // (under 60% of the season: a man who played 10 of 14 may have lost his job, not his knee; that one stays the coach's call)
+    if (oldEra(c) && c.pos !== 'k' && dc.idx === dc.starters && ahead?.gp != null && ahead.gp < 0.6 * eraGames(S)) {
+      const played = Math.round(ahead.gp * T / eraGames(S)), missed = T - played
+      if (missed >= 2) { const at = Math.max(1, Math.min(played, Math.floor(seeded(`${c.seed}-realhurt-${c.year}`)() * (played + 1)))); weeks = at; realHurt = { wks: at + missed >= T ? 0 : missed } }
+    }
     // everyone but a quarterback still plays until then, at a share of the snaps
     const u = backupShare(c.pos, dc.idx - dc.starters)
     if (u > 0) share = { u, weeks }
@@ -2948,7 +2960,8 @@ export function startSeason(c) {
     // why the job comes your way (when it does): he gets hurt, he plays his way out, or he's dealt
     // (an old era: the man ahead of him is a real one, and nothing is made up about him. The coach makes a change: "X
     // is named the starter. Y goes to the bench.")
-    if (weeks < D.total && !oldEra(c)) {
+    if (realHurt && weeks < D.total) benched.why = { kind: 'hurt', what: 'goes down with an injury', wks: realHurt.wks, real: true }
+    else if (weeks < D.total && !oldEra(c)) {
       const rw = seeded(`${c.seed}-why-${c.year}`)
       const x = rw(), left = D.total - weeks
       const HURT = [['tears his ACL', 0], ['breaks his leg', 0], ['ruptures his Achilles', 0], ['breaks his collarbone', 8], ['sprains his knee (MCL)', 5], ['has a high ankle sprain', 4], ['tears his hamstring', 6], ['breaks his hand', 4]]
@@ -3681,7 +3694,7 @@ const raceKeep = (id, v) => { if (RACE_MEMO.size > 12) RACE_MEMO.delete(RACE_MEM
 function raceSeasons(c) {
   const id = `${c.seed}|${c.year}|${c.team}|${c.pos}|${rosterYrs(c)}`
   if (RACE_MEMO.has(id)) return RACE_MEMO.get(id)
-  return raceKeep(id, leagueSeasons(raceField(c), `${c.seed}-${c.year}`))
+  return raceKeep(id, eraRealSeasons(sportOf(c), leagueSeasons(raceField(c), `${c.seed}-${c.year}`), { mine: c.team }))
 }
 function raceField(c) {
   const S = sportOf(c), ix = castIndex(S), mine = raceGroup(c), field = []
@@ -3808,7 +3821,7 @@ function hoopAwards(c, stats, f, started, ok) {
   const last = prev && prev.year === c.year && (ps?.gp ?? 0) >= 25 ? { ppg: ps.ppg ?? 0, rpg: ps.rpg ?? 0, apg: ps.apg ?? 0, allNba: !!prev.allPro } : null
   const a = valsOf(c.build), big = c.pos === 'big'
   const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: f.wins, gp: stats.gp ?? 0, d: hoopDefOf(big, a), clutch: a.clutch ?? 5, close: Math.round(closeNet(started) * 0.5 * 10) / 10, prev: last, ok }
-  return hoopVotes(hoopSeasons(hoopField(c, f.wins), `${c.seed}-${c.year}`), me, `${c.seed}-${c.year}-hoops`)
+  return hoopVotes(eraRealSeasons(sportOf(c), hoopSeasons(hoopField(c, f.wins), `${c.seed}-${c.year}`), { mine: c.team, hoop: true }), me, `${c.seed}-${c.year}-hoops`)
 }
 // the league's best record: his team's wins against his conference's table (the sim's) and the other conference's best,
 // drawn the way the sim draws a conference (utils/bucketSimulation.js simConferenceStandings), seeded. A tie is shared.
@@ -4890,7 +4903,11 @@ export const retireAge = c => {
   const S = sportOf(c)
   if (S.isSoccer) return 34 + ((c.durability ?? 5) >= 6 ? 1 : 0) + ((c.ovr ?? 0) >= 88 ? 1 : 0) + ((c.durability ?? 5) >= 8.5 ? 1 : 0)   // (34-37: the body and the level)
   if (S.x?.retireAge) return S.x.retireAge(c)
-  const base = S.isBucket ? 38 : ({ qb: 42, rb: 33, wr: 36, te: 36, db: 35, dl: 37, lb: 36, ol: 37, k: 43 })[c.pos] ?? 36
+  const base0 = S.isBucket ? 38 : ({ qb: 42, rb: 33, wr: 36, te: 36, db: 35, dl: 37, lb: 36, ol: 37, k: 43 })[c.pos] ?? 36
+  // (an old era: careers ran shorter. In the files a long career (the 90th percentile) ended about two years sooner in
+  // 1966-79 than from 1995: basketball's guards at 34, not 36; receivers at 33, not 35. Two years off to 1979, one to
+  // 1989; kickers and quarterbacks lasted as long then as now: Blanda kicked at 48)
+  const E0 = oldEra(c), base = base0 - (E0 && c.pos !== 'k' && c.pos !== 'qb' ? (E0.year <= 1979 ? 2 : E0.year <= 1989 ? 1 : 0) : 0)
   // (a kicker: two more years while he is still good; his body isn't what ends it)
   return base + (c.pos === 'k' ? ((c.ovr ?? 0) >= 86 ? 2 : 0) : (c.ovr ?? 0) >= 90 && (c.durability ?? 5) >= 7 ? 2 : 0)
 }

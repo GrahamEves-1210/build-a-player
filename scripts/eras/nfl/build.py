@@ -146,6 +146,56 @@ def main():
                 for r in rest:
                     lim = best['fin'] - (0 if r['hon'] else 1)
                     if r['fin'] > lim: r['fin'] = lim; hstat['held under the first team'] += 1
+    # ── a line or defense man's arc reads like a career, not like a ballot (fourth pass) ──────────────────────────────
+    # No stat line says how good a lineman or a defender was, so the honours rules above set his seasons: a first team at
+    # the card, a second team at 90, a Pro Bowl 89, nothing 88. On their own they make a saw (Butkus 99 99 99 90 99,
+    # Lawrence Taylor 99 in 1986 and 1988 and 90 in 1987, Bruce Smith 99 99 90 99). A great player does not lose two
+    # grades in the one year a voter picked someone else and get them back the next. So:
+    #   (a) a healthy season between two of his own reads at most 4 under the lower of them, two such seasons in a row at
+    #       most 5 (a real year out hurt, under 60% of the schedule where the games are known, keeps its dip: Ray Lewis
+    #       2002 and 2005);
+    #   (b) a legend's season with a club he has no card for keeps the same honours ceiling his card seasons have (Deacon
+    #       Jones in San Diego at 33 was a Pro Bowl end, not the 98 of his Rams prime);
+    #   (c) a skill man's season he barely played (under 40% of the schedule, or not at all) is read off the years around
+    #       it the same way (a): Manning's 2011 was a 77 on no line, the year between an 89 and a 92.
+    def hurt(p, y):
+        g_ = (p.st.get(y) or {}).get('g')
+        return bool(g_) and g_ < 0.6 * sched(y)
+    def out(p, y, g):
+        st = p.st.get(y) or {}
+        return g in ('qb', 'rb', 'wr', 'te') and (st.get('g') or 0) < 0.4 * sched(y)
+    smooth = collections.Counter()
+    byp0 = collections.defaultdict(dict)
+    for (y, fr), rows in A.rows.items():
+        for r in rows:
+            if r['g'] != 'k' and not r.get('dual') and 'fin' in r: byp0[r['p'].i][y] = r
+    for i, Y in byp0.items():
+        p = db.people[i]
+        cards = [e['ovr'] for e in p.x.get('leg', []) if e.get('pos') in ('ol', 'dl', 'lb', 'db') and not e.get('open')]
+        for y, r in Y.items():
+            if cards and r['g'] in ('ol', 'dl', 'lb', 'db') and not (r.get('pin') and r['pin'][2]) and not (r.get('ap1') or r.get('mvp') or r.get('poy')):
+                ceil = 90.0 if r.get('ap2') else 89.0 if r.get('pb') else 88.0
+                if r['fin'] > ceil: r['fin'] = ceil; smooth['legend away from his card club held to the honours ceiling'] += 1
+        line = all(r['g'] in ('ol', 'dl', 'lb', 'db') for r in Y.values())
+        for _ in range(2):
+            for y in sorted(Y):
+                a, b, r = Y.get(y - 1), Y.get(y + 1), Y[y]
+                if not a or not b: continue
+                # (a back, a receiver, a quarterback: his seasons come from his line. Only a year he barely played, under
+                # 40% of the schedule or not at all (Manning's 2011, Luck's 2017), is read off the years around it: he was
+                # still the player he was, on the shelf. The file's gp says he missed it)
+                if not line and not out(p, y, r['g']): continue
+                if line and hurt(p, y): continue
+                lo = min(a['fin'], b['fin']) - 4.0
+                if r['fin'] < lo: r['fin'] = lo; smooth['a dip between two of his own seasons eased'] += 1
+            # (two healthy years in a row between two of his own: at most 5 under the lower of those)
+            for y in (sorted(Y) if line else []):
+                a, b, c_, d_ = Y.get(y - 1), Y[y], Y.get(y + 1), Y.get(y + 2)
+                if not a or not c_ or not d_ or hurt(p, y) or hurt(p, y + 1): continue
+                lo = min(a['fin'], d_['fin']) - 5.0
+                for r in (b, c_):
+                    if r['fin'] < lo: r['fin'] = lo; smooth['a two-year dip between his own seasons eased'] += 1
+    log('line and defense arcs: ' + ', '.join('%s %d' % kv for kv in sorted(smooth.items())))
     # ── rookies sit under their peak, second-year men a little under, and nobody is at his best at 36 ──
     byp = collections.defaultdict(list)
     for (y, fr), rows in A.rows.items():
@@ -331,7 +381,7 @@ def emit(db, M, A, G, today, era, y0, y1):
         e = M.env[y]
         out['env'][Y] = {'ppg': round(e['ppg'], 1), 'passYpg': round(e['passYpg'], 1), 'rushYpg': round(e['rushYpg'], 1), 'cmpPct': round(e['cmpPct'], 1), 'passAttPg': round(e['passAttPg'], 1),
                          'rushAttPg': round(e['rushAttPg'], 1), 'intPct': round(e['intPct'], 2), 'sackPg': round(e['sackPg'], 2), 'fgPct': round(e['fgPct'], 1), 'ypc': round(e['ypc'], 2)}
-        rows = []; lines = {}
+        rows = []; lines = {}; gpm = {}
         for t in teams:
             for r in A.rows[(y, t['fr'])]:
                 p = r['p']; i = idx(p); g = r['g']
@@ -352,7 +402,12 @@ def emit(db, M, A, G, today, era, y0, y1):
                     gs = st.get('gs') if g in ('qb', 'rb', 'wr', 'te') and y >= 1970 else None
                     if st.get('g', 0) > f['games']: info['g_capped'] += 1
                     lines[str(i)] = [int(min(st.get('g', 0), f['games'])), int(gs) if gs is not None else -1, int(st.get('py', 0)), int(st.get('ptd', 0)), int(st.get('pint', 0)), int(st.get('ry', 0)), int(st.get('rtd', 0)), int(st.get('rec', 0)), int(st.get('recy', 0)), int(st.get('rectd', 0))]
+                # (a season mostly missed: the games he really played, where the record has them, under three quarters of the schedule)
+                gm = (p.st.get(y) or {}).get('g')
+                if not gm and g in ('qb', 'rb', 'wr', 'te') and not r.get('moved'): gm = 0      # (the game logs have every snap a skill man played: none is none)
+                if gm is not None and gm < 0.75 * f['games'] and str(i) not in gpm: gpm[str(i)] = int(min(gm, f['games']))
         out['seasons'][Y] = rows; out['lines'][Y] = lines
+        if gpm: out.setdefault('gp', {})[Y] = gpm
     # honours (only men who are in the file)
     for y in range(y0, y1 + 1):
         Y = str(y); aw = db.awards.get(y, {}); h = {}

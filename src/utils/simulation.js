@@ -4792,7 +4792,8 @@ const kLogit = p => Math.log(p / (1 - p))
 const kLateDistance = pw => { const far = Math.min(62, kickTry(pw) + 2); return 27 + Math.floor(Math.random() * (far - 26)) }
 // One game. winP: the team's chance before a ball is kicked. fixed (Squad Builder): { won, mySc, oppSc }, the game
 // as the squad played it; his line is read off that score.
-function kGame(k, { winP = 0.5, offN = 0, homeShort = '', wk = 1, env = null, fixed = null, late = 1, wx = null }) {
+// (noTwo: a Career in another era, a season before the two-point try: every touchdown is kicked, utils' team.twoPt)
+function kGame(k, { winP = 0.5, offN = 0, homeShort = '', wk = 1, env = null, fixed = null, late = 1, wx = null, noTwo = false }) {
   const cond = env ?? (wx ? kickEnv(homeShort, wk, Math.random, wx) : kickEnv(homeShort, wk))
   const kicks = []
   const tryKick = (d, pressure = 0.15, why = null) => {
@@ -4824,7 +4825,8 @@ function kGame(k, { winP = 0.5, offN = 0, homeShort = '', wk = 1, env = null, fi
     const misses = poissonSample(Math.max(0, 1.9 * (1 - kickP(44, k, { yards: cond.yards })) * 0.9))
     for (let i = 0; i < misses; i++) { const d = Math.min(kickTry(k.power) + 2, 38 + Math.floor(Math.random() * 22)); kicks.push({ d, good: false }) }
     xpa = tds; xpm = best?.left === 6 ? Math.max(0, tds - 1) : tds
-    if (best?.left === 1) { xpa = Math.max(0, tds - 1); xpm = xpa; two = 1 }
+    if (best?.left === 1 && noTwo) { if (tds > 0) { xpa = tds; xpm = tds - 1 } }   // (no try for two: a missed kick and a safety make the odd point)
+    else if (best?.left === 1) { xpa = Math.max(0, tds - 1); xpm = xpa; two = 1 }
     won = fixed.won; margin = fixed.mySc - fixed.oppSc
     // a one-score win he kicked in: sometimes the last of them was the winner
     if (won && margin <= 3 && made > 0 && Math.random() < 0.45) { const last = [...kicks].reverse().find(x => x.good); if (last) { last.why = 'win'; gw = 1; ca = 1; cm = 1; tag = 'GAME-WINNER' } }
@@ -4842,7 +4844,7 @@ function kGame(k, { winP = 0.5, offN = 0, homeShort = '', wk = 1, env = null, fi
   const reach = kickTry(k.power) + Math.round(cond.yards)
   for (let i = 0; i < tries; i++) { const d = kickDistance(); if (d <= reach) tryKick(d) }
   for (let i = 0; i < tds; i++) {
-    if (Math.random() < 0.05) { if (Math.random() < 0.47) two++; continue }
+    if (!noTwo && Math.random() < 0.05) { if (Math.random() < 0.47) two++; continue }
     xpa++; if (Math.random() < xpP(k, { yards: cond.yards })) xpm++
   }
   const missedFG = kicks.filter(x => !x.good).length, made50 = kicks.filter(x => x.good && x.d >= 50).length
@@ -4896,6 +4898,7 @@ export function runKSimulation(build, team = null, isAllTime = false, script = n
   const oppLookup = team?.opps ?? (isAllTime ? ALLTIME_BY_NAME : TEAM_BY_NAME)
   const ovr = calcOVRK(build) ?? 60
   const k = kVals(build)
+  const noTwo = !!team?.eraOld && team.twoPt === false   // (an old era's season before the two-point try)
 
   const teamOffN = team ? (team.off - 5) / 5 : 0
   const teamDefN = team ? (team.def - 5) / 5 : 0
@@ -4914,7 +4917,7 @@ export function runKSimulation(build, team = null, isAllTime = false, script = n
     const winP = Math.min(0.88, Math.max(0.14,
       0.50 + teamOffN * 0.24 + teamDefN * 0.20 + (home ? 0.045 : -0.02) + randN() * 0.09 - oppDefN * 0.10 - oppOffN * 0.04 - K_NEUTRAL - (isAllTime ? AT_DIFFICULTY.k.reg : 0)
     ))
-    const g = kGame(k, { winP, offN: teamOffN - oppDefN * 0.35, homeShort, wk: i + 1, fixed: script ? script.games[i] : null, wx: team?.wx ?? null })
+    const g = kGame(k, { winP, offN: teamOffN - oppDefN * 0.35, homeShort, wk: i + 1, fixed: script ? script.games[i] : null, wx: team?.wx ?? null, noTwo })
     g.won ? wins++ : losses++
     return { wk: i + 1, opponent, home, ...g }
   })
@@ -4985,7 +4988,7 @@ export function runKSimulation(build, team = null, isAllTime = false, script = n
         : weather === 'snow' ? { tag: 'snow', yards: -4 } : weather === 'rain' ? { tag: 'rain', yards: -2 }
         : team?.wx ? kickEnv(homeShort, 19, Math.random, team.wx) : kickEnv(homeShort, 19)
       const oppDefN = oppTeam ? (oppTeam.def - 5) / 5 : 0
-      const g = kGame(k, { winP: pgWinP, offN: teamOffN - oppDefN * 0.35 - 0.1, homeShort, wk: 19, env, fixed: sr ? { won: sr.won, mySc: sr.mySc, oppSc: sr.oppSc, overtime: sr.overtime } : null, late: 1 })
+      const g = kGame(k, { winP: pgWinP, offN: teamOffN - oppDefN * 0.35 - 0.1, homeShort, wk: 19, env, fixed: sr ? { won: sr.won, mySc: sr.mySc, oppSc: sr.oppSc, overtime: sr.overtime } : null, late: 1, noTwo })
       playoffRounds.push({ round, opponent, home: pgHome, weather, ...g })
       if (g.won) pwins++
       else { eliminated = round; break }
