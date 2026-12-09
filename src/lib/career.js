@@ -597,7 +597,7 @@ export const SPORT = {
       const R = c.era ? eraRealLine(sportOf(c), 'mvp') : null
       // (never below HOOP_REAL_FLOOR: Unseld's 1969 and Russell's were won on the boards, the defense and the wins, more
       // than a line on today's scale shows)
-      if (R) return f.wins >= 48 && s.ppg >= 20 && score > Math.max(HOOP_REAL_FLOOR, R.ppg + R.apg * 1.5 + R.rpg * 0.75 + (R.w - 55) * 0.25 + HOOP_REAL_EDGE)
+      if (R) return f.wins >= 48 && s.ppg >= 20 && score - (eraTire(c)?.MVP ?? 0) > Math.max(HOOP_REAL_FLOOR, R.ppg + R.apg * 1.5 + R.rpg * 0.75 + (R.w - 55) * 0.25 + HOOP_REAL_EDGE)
       const u = clamp(r(), 0.001, 0.999), rival = 54 + 6 * Math.log(u / (1 - u))
       return f.wins >= 48 && s.ppg >= 20 && score > rival
     },
@@ -2664,7 +2664,8 @@ export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest
     // (basketball: his spot, PG to C; one that doesn't go with the builder he used, or none, is the one his build leans to)
     ...(S.isBucket ? { spot: HOOP_SPOTS.includes(spot) && hoopSpotsOf(pos).includes(spot) ? spot : leanSpot(build, pos) } : {}),
     ...(body ? { body: { height: body.height, weight: body.weight } } : {}),
-    age: (S.isSoccer ? 17 : S.isBucket ? 19 : 21) + Math.floor(r() * 2), year: 0, season: season0, ...(eraId ? { era: eraId } : {}),
+    // (basketball before the hardship rule of 1971: a man came out after four years of college, at 21 or 22, never 19)
+    age: (S.isSoccer ? 17 : S.isBucket ? (eraId && !eraId.startsWith('custom:') && season0 < 1971 ? 21 : 19) : 21) + Math.floor(r() * 2), year: 0, season: season0, ...(eraId ? { era: eraId } : {}),
     ...(S.x?.newCareer?.(nation) ?? {}),
     phase: start === 'college' ? 'college' : 'draft', step: 'combine',
     draft: { combine: drills, interviews: [], picks: null, pick: null, persona: null },
@@ -2952,7 +2953,7 @@ function careerMarksFor(c) {
 }
 // who's in the playoffs: today the table's own rule; an era's season by its real format and that season's standings (lib/era.js)
 const madeFn = c => { const S = sportOf(c); return S.era ? f => eraMade(S, c, f?.wins ?? 0) : S.made }
-const director = (c, team, base, seed, simFn = simFor(c), build = c.active?.dirBuild ?? c.build) => createDirector({ sport: c.sport, pos: c.pos, build, team: onSchedule(c, team, base), simFn, base, seed, name: c.name, attrMap: attrOf(c), types: c.types, always: true, injuryOdds: injuryOdds(c), recordBook: c.recordBook ?? null, careerMarks: careerMarksFor(c), deals: () => dealsFor(c), career: (k, g) => lifeView(c, k, g), made: madeFn(c), pre: dealtPre(c), ...(oldEra(c) ? { records: recsFor(c), teamRecords: eraTeamRecords(sportOf(c)), clubName: short => eraClubName(sportOf(c), short), say: t => eraSay(sportOf(c), t), shape: eraShape(sportOf(c), c.pos), judge: g => toModern(sportOf(c), g, { games: false, pos: c.pos }), ...(sportOf(c).isBucket ? { oppName: g => nick(eraClubName(sportOf(c), g.opponent) ?? g.opponent) } : {}) } : {}), ...(sportOf(c).x?.onFinal ? { onFinal: (f, t, games) => sportOf(c).x.onFinal(f, t, games, base) } : {}) })
+const director = (c, team, base, seed, simFn = simFor(c), build = c.active?.dirBuild ?? c.build) => createDirector({ sport: c.sport, pos: c.pos, build, team: onSchedule(c, team, base), simFn, base, seed, name: c.name, attrMap: attrOf(c), types: c.types, always: true, injuryOdds: injuryOdds(c), recordBook: c.recordBook ?? null, careerMarks: careerMarksFor(c), deals: () => dealsFor(c), career: (k, g) => lifeView(c, k, g), made: madeFn(c), pre: dealtPre(c), ...(oldEra(c) ? { records: recsFor(c), teamRecords: eraTeamRecords(sportOf(c)), clubName: short => eraClubName(sportOf(c), short), say: t => eraSay(sportOf(c), t), shape: eraShape(sportOf(c), c.pos, careerTotals(c).stats), judge: g => toModern(sportOf(c), g, { games: false, pos: c.pos }), ...(sportOf(c).isBucket ? { oppName: g => nick(eraClubName(sportOf(c), g.opponent) ?? g.opponent) } : {}) } : {}), ...(sportOf(c).x?.onFinal ? { onFinal: (f, t, games) => sportOf(c).x.onFinal(f, t, games, base) } : {}) })
 // (a deadline trade: the new team's record over the games before he got there, so its record decides the playoffs)
 const dealtPre = c => { const d = c.active?.deadline; return d?.granted && d.pre ? { k: d.k, wins: d.pre.wins, losses: d.pre.losses } : null }
 export function startSeason(c) {
@@ -3777,6 +3778,30 @@ const sumGames = (pos, games) => { const out = {}; for (const g of games) for (c
 // 40-plus touchdowns and a big yardage year on a top seed, or a true dual-threat season (2026-11-12), and 50 total
 // touchdowns on a winner is the MVP 95 times in 100 (2026-11-13); a tight end past the yards and touchdown records
 // on a winner: nobody out-votes that. In the race (k < 17) the rules read the pace he's on.
+// THE VOTERS OF THE DAY (an old era only). A great build kept at the top won every honor every year: 16 All-Defensive
+// First Teams, 16 All-NBA First Teams, eight MVPs, ten Defensive Player awards, where the most any man ever had is 9,
+// 13, 6 and 3 (the files' own honors and the real lists). The voters of every era looked elsewhere once a man had a
+// shelf of them (Jordan's 1993, Chamberlain's and Russell's years after their MVPs, the All-Pro teams that went to
+// the next man), so past a great career's count his case is read a little lower each time: he still wins it with a
+// season far past the field's. Today's careers: as they were. [soft: the count where it starts, step: per one past it]
+const ERA_TIRE = {
+  nfl: { MVP: [2, 0.14], OPOY: [2, 0.1], DPOY: [2, 0.2] },
+  bucket: { MVP: [4, 2.5], DPOY: [2, 0.9], allNba: [7, 1.6], allDef: [5, 1.0] },
+}
+// how many he has (from the seasons booked): his ballots' first places, basketball's honors by their own marks
+const eraHonorCount = (c, A) => (c.seasons ?? []).filter(s => (c.sport === 'bucket'
+  ? (A === 'MVP' ? s.award : A === 'DPOY' ? s.dpoy : A === 'allNba' ? s.allPro && s.allNbaTier === 1 : A === 'allDef' ? s.allDef === 1 : false)
+  : A === 'MVP' ? s.mvp || (c.pos === 'qb' && s.award) : s.race?.[A]?.place === 1)).length
+export const eraTire = c => {
+  if (!oldEra(c)) return null
+  const T = ERA_TIRE[c.sport]
+  return T ? Object.fromEntries(Object.entries(T).map(([A, [soft, step]]) => [A, Math.max(0, eraHonorCount(c, A) - soft + 1) * step])) : null
+}
+// the bar honors (football's All-Pro and Pro Bowl, no ballot to finish on): past a great career's count, each one
+// harder to keep, seeded by the season. [soft, keep] by position (the most a man at his spot had: Otto's and Rice's
+// ten All-Pro teams, Munoz's nine, Brown's eight; the Pro Bowl's 14 and 15)
+const ERA_FIRSTS = { qb: 5, rb: 6, wr: 7, te: 5, ol: 7, dl: 6, lb: 6, db: 5, k: 3 }
+const eraKeeps = (c, key, soft) => { const n = (c.seasons ?? []).filter(s => s[key]).length; return n < soft || seeded(`${c.seed}-tire-${key}-${c.year}`)() < 0.5 ** (n - soft + 1) }
 function raceMe(c, st, k, wins, share, final = false, defSt = null) {
   const t = caseKeys(c.pos, st), m = final || k >= 17 ? 1 : 17 / Math.max(1, k)
   const w = Math.round(wins * m), td = ((st.tds ?? 0) + (st.rushTDs ?? 0)) * m, py = (st.passYds ?? 0) * m, ry = (st.rushYds ?? 0) * m, ints = (st.ints ?? 0) * m
@@ -3788,7 +3813,8 @@ function raceMe(c, st, k, wins, share, final = false, defSt = null) {
   if (c.pos === 'te') lock.OPOY = (st.recYds ?? 0) * m > 1416 && (st.recTDs ?? st.tds ?? 0) * m > 18 && w >= 10
   // (two-way, lib/twoWay.js: his corner's line beside the receiver's, on a corner's keys: careerAwards.js twoWayRow)
   const two = isTwoWay(c) ? { g: 'cb', t: caseKeys('db', defSt ?? {}), ovr: dbOvrOf(c) } : null
-  return { name: c.name, team: c.team, g: raceGroup(c), ovr: c.ovr, t, k, w, share, gate, lock, ...(two ? { two } : {}) }
+  const dock = eraTire(c)
+  return { name: c.name, team: c.team, g: raceGroup(c), ovr: c.ovr, t, k, w, share, gate, lock, ...(two ? { two } : {}), ...(dock ? { dock } : {}) }
 }
 // a two-way man's defense from the games he played (g.def), on the ballot's keys
 const defSum = games => sumGames('db', games.map(g => g.def ?? {}))
@@ -3873,7 +3899,7 @@ function hoopAwards(c, stats, f, started, ok) {
   const ps = prev?.eq?.stats ?? prev?.stats
   const last = prev && prev.year === c.year && (ps?.gp ?? 0) >= 25 ? { ppg: ps.ppg ?? 0, rpg: ps.rpg ?? 0, apg: ps.apg ?? 0, allNba: !!prev.allPro } : null
   const a = valsOf(c.build), big = c.pos === 'big'
-  const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: f.wins, gp: stats.gp ?? 0, d: hoopDefOf(big, a), clutch: a.clutch ?? 5, close: Math.round(closeNet(started) * 0.5 * 10) / 10, prev: last, ok }
+  const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: f.wins, gp: stats.gp ?? 0, d: hoopDefOf(big, a), clutch: a.clutch ?? 5, close: Math.round(closeNet(started) * 0.5 * 10) / 10, prev: last, ok, ...(eraTire(c) ? { dock: eraTire(c) } : {}) }
   return hoopVotes(eraRealSeasons(sportOf(c), hoopSeasons(hoopField(c, f.wins), `${c.seed}-${c.year}`), { mine: c.team, hoop: true }), me, `${c.seed}-${c.year}-hoops`)
 }
 // the league's best record: his team's wins against his conference's table (the sim's) and the other conference's best,
@@ -3954,7 +3980,8 @@ export function bookSeason(c) {
   const shared = [...(own && vote[raceAward(c)].co ? [S.awardName[c.pos]] : []), ...(mvpToo && vote.MVP.co ? ['MVP'] : []), ...(twDpoy && vote.DPOY.co ? ['DPOY'] : []), ...(cpoy && vote.CPOY?.co ? ['CPOY'] : []), ...(smoy && sixth.co ? ['SMOY'] : []), ...[['DPOY', dpoy], ['MIP', mip], ['CLUTCH', clutch]].filter(([A, w]) => w && hoops[A].co).map(([A]) => A)]
   // All-Pro / All-NBA. Basketball: the fifteen-man vote (lib/careerAwards.js hoopVotes, 65 games), and the MVP always on
   // its First Team. Football: the season's bar at his spot, and an award winner close to it
-  const allPro = hoops ? !!(can('first') && (award || hoops.allNba.tier > 0)) : !!((can('first') && S.allPro[c.pos](jS, jc)) || (award && S.allProNear[c.pos](jS, jc)))
+  // (an old era, football: past a great career's count of All-Pro teams and Pro Bowls, each harder to keep: eraKeeps)
+  const allPro = hoops ? !!(can('first') && (award || hoops.allNba.tier > 0)) : !!((can('first') && S.allPro[c.pos](jS, jc)) || (award && S.allProNear[c.pos](jS, jc))) && (!M || eraKeeps(c, 'allPro', ERA_FIRSTS[c.pos] ?? 6))
   const missed = (f.story?.sat ?? 0)
   const rounds = (po?.line ?? []).map(x => ({ round: x.name, opponent: x.oppName, won: x.won, mySc: x.mySc, oppSc: x.oppSc, series: !!x.series }))
   const fin = rounds.find(x => x.round === S.final)
@@ -3963,7 +3990,7 @@ export function bookSeason(c) {
     wins: myW, losses: myL, playoffs: (S.era ? !!f.playoffs : S.made(f)) && !(po?.line?.[0]?.name === 'Play-In' && !po.line[0].won), champion: !!po?.won, rounds, sb: fin ? { won: fin.won, mySc: fin.mySc, oppSc: fin.oppSc, series: fin.series } : null,
     ...(dl ? { from: { team: dl.from, teamName: dl.fromName, games: dl.k, wins: dl.there?.wins ?? 0, losses: dl.there?.losses ?? 0, teamWins: f.wins, teamLosses: f.losses } } : {}),
     stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(twDpoy ? { twDpoy: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(hoopRace && Object.keys(hoopRace).length ? { race: hoopRace } : {}), ...(smoy ? { smoy: true } : {}), // (basketball: the All-Star teams named at the break: lib/allStarGame.js)
-    proBowl: c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](jS, jc)) || award || allPro),
+    proBowl: c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](jS, jc) && (!M || eraKeeps(c, 'proBowl', 11))) || award || allPro),
     // (an old era: the same season on today's scale, kept beside it: what seasonScore, the legacy and next year's ballots read)
     ...(M ? { eq: { stats: Object.fromEntries(Object.entries(jS).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 10) / 10 : v])), wins: Math.round(myW * (jf.wins || 1) / (f.wins || 1)) || 0 } } : {}),
     // (2026-12-03, a player: MVP and great seasons, never All-NBA. Since 11-24 this key sat inside the comment above, so no
@@ -4106,7 +4133,7 @@ function maybeShoeDeal(c) {
   if (!tier && (c.rep ?? 5) >= 7 && last && (seasonScore(c.pos, last) >= 0.6 || star) && r() < 0.35) next = 'deal'
   else if (tier === 'deal' && (c.rep ?? 5) >= 9 && star && r() < 0.3) next = 'signature'
   if (!next) return c
-  const what = oldEra(c) && oldEra(c).year < 1985 ? (next === 'signature' ? 'a national endorsement and his name on a shoe' : 'a shoe endorsement') : S.isSoccer ? (next === 'signature' ? 'his own signature boot' : 'a boot deal with a global brand') : next === 'signature' ? (S.isBucket ? 'his own signature shoe' : 'his own signature cleat') : (S.isBucket ? 'a national shoe deal' : 'a national shoe and apparel deal')
+  const what = oldEra(c) && oldEra(c).year < 1985 ? (next === 'signature' ? 'a national endorsement and his name on a shoe' : 'a shoe endorsement') : S.isSoccer ? (next === 'signature' ? 'his own signature boot' : 'a boot deal with a global brand') : next === 'signature' ? (oldEra(c) ? (S.isBucket ? 'a signature shoe deal' : 'a signature cleat deal') : S.isBucket ? 'his own signature shoe' : 'his own signature cleat') : (S.isBucket ? 'a national shoe deal' : 'a national shoe and apparel deal')
   const bump = SHOE[next].legacy
   return {
     ...c, shoe: { tier: next, year: c.year + 1, perYear: SHOE[next].perYear },

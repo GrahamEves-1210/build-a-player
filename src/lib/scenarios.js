@@ -404,7 +404,7 @@ const NFL_ALL = [
     } },
   { id: 'deadline-sell', at: ['mid'], w: 5, when: c => c.struggling,
     make: c => ({ kicker: 'TRADE DEADLINE', title: 'The sell-off',
-      body: `${c.nick} are moving veterans for picks. The team gets worse now. Ride it out, or ask to be moved too?`,
+      body: c.old ? `${c.nick} are ${c.rec}, and the front office is dealing veterans for draft choices. A thinner club the rest of the way. Ride it out, or ask to be moved too?` : `${c.nick} are moving veterans for picks. The team gets worse now. Ride it out, or ask to be moved too?`,
       options: [
         o('ride', 'Ride it out', { team: { off: -1.5, def: -1.5 } }, 'A thinner roster the rest of the way.'),
         o('out', 'Ask to be moved too', gam(0.4, { team: { off: -1.5, def: -1.5 }, xp: 40 }, 'They say no, but the front office respects it.', { team: { off: -2, def: -2 }, tag: 'ROOM TURNED' }, 'It leaked. The locker room turns on him.')),
@@ -486,6 +486,15 @@ function careerDeadline(c, d) {
   if (!a || !b) return null
   const from = p => p.teamName ?? (c.clubName ? clubNick(c, p.team) : p.team)
   const joins = p => (p.group === 'ol' ? `${last(p.name)} takes over at ${p.pos} the rest of the way.` : p.group === 'db' || p.group === 'dl' || p.group === 'lb' ? `${last(p.name)} lines up at ${p.role} the rest of the way.` : `${last(p.name)} is a new target at ${p.role} the rest of the way.`)
+  // (an old era: a deal in the season was rare, a veteran for a draft choice, and the coach ran the club's trades;
+  // today's lines stay as they were)
+  if (c.old) return { kicker: 'TRADE DEADLINE', title: 'One deal before the deadline',
+    body: `${c.nick} are ${c.rec} and in the race. The front office can make one deal before the deadline, a draft choice for ${a.name} of the ${from(a)} or for ${b.name} of the ${from(b)}, and the coach wants the veterans' read.`,
+    options: [
+      o('deal-a', `Trade for ${a.name}`, dealFx(d, a), joins(a)),
+      o('deal-b', `Trade for ${b.name}`, dealFx(d, b), joins(b)),
+      o('stand', 'Keep the draft choice', { team: { off: 0.5, def: 0.5 } }, 'No deal. The club finishes the season with the men who started it.'),
+    ] }
   return { kicker: 'TRADE DEADLINE', title: 'The GM has one pick to spend',
     body: `${c.nick} are buying, and there's one pick to spend. Two calls are live: ${a.name} from the ${from(a)} or ${b.name} from the ${from(b)}. The GM asks the leaders.`,
     options: [
@@ -540,7 +549,7 @@ const NBA_ALL = [
         options: [
           o('rental', `Trade for ${star.name}`, dealFx(d, star, { off: 2 }), `${star.name} is a second scorer the rest of the way.`),
           o('depth', `Trade for ${stop.name}`, dealFx(d, stop, { def: 1.5 }), eraMen ? `${stop.name} gives the second unit a veteran's minutes the rest of the way.` : `${stop.name} takes the other team's best player in the fourth quarter.`),   // (an old era's man is any good player of that season, not a stopper)
-          o('pat', 'Stand pat', { team: { off: 0.5, def: 0.5 } }, 'Chemistry intact.'),
+          o('pat', 'Stand pat', { team: { off: 0.5, def: 0.5 } }, c.old ? 'No deal. The club finishes the season with the men who started it.' : 'Chemistry intact.'),
         ] }
     } },
   { id: 'nba-clinched', at: ['late', 'stretch'], w: 5, when: c => c.clinched && c.left >= 5,

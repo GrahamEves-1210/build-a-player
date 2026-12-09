@@ -4329,6 +4329,9 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .crl-at.is-l .crl-man { align-items: flex-start; text-align: left; }
 .crl-at.is-r .crl-man { align-items: flex-end; text-align: right; }
 .crl-at.is-l .crl-man > b, .crl-at.is-r .crl-man > b { max-width: 150%; }
+/* (a long last name on the formation, Houshmandzadeh: a point smaller, and a wide receiver's runs toward the middle) */
+.crl-form .crl-man > b.is-long { font-size: 13px; letter-spacing: -.2px; }
+.crl-at.is-l .crl-man > b.is-long, .crl-at.is-r .crl-man > b.is-long { max-width: 230%; }
 /* room for every name on one line: no drop, bigger men */
 @container (min-width: 520px) {
   .crl-at.is-low .crl-man > b { margin-top: 5px; }

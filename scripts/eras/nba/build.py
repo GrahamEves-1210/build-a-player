@@ -1169,7 +1169,7 @@ def build_era(era, first, last):
             by = int(c['birth_date'][:4]) if c.get('birth_date') and c['birth_date'] != 'NA' else None
             nm = ST.NAME.get(pid) or PS[(pid, BY_PLAYER[pid][-1])]['name']
             pidx[pid] = len(players)
-            players.append({'id': pid, 'n': nm, 'ht': int(num(c.get('ht_in_in')) or 0) or None, 'wt': int(num(c.get('wt')) or 0) or None, 'by': by,
+            players.append({'id': pid, 'n': nm, 'ht': int(num(c.get('ht_in_in')) or 0) or None, 'wt': int(num(c.get('wt')) or 0) or None, 'by': by, **({'bd': c['birth_date'][5:10]} if len(c.get('birth_date') or '') >= 10 else {}),
                             'hof': 1 if c.get('hof') == 'TRUE' else 0, 'col': college_now_then(college_of(pid), d[0] if d else BY_PLAYER[pid][0] - 1), 'd': [d[0], d[1], d[2]] if d else None})
         return pidx[pid]
 

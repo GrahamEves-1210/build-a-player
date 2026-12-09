@@ -64,9 +64,22 @@ export function registerEraData(sport, era, raw) { DATA[dk(sport, era)] = prepar
 // club by its FULL name in that build (isEraClub: lib/career.js nick, AppCareer.jsx nick), so the place is the era's.
 const CLUB_NAMES = new Set()
 export const isEraClub = name => CLUB_NAMES.has(name)
+// Two clubs of one city in a season (the Giants and the Jets, the Rams and the Raiders or the Chargers, the Lakers and
+// the Clippers, the Knicks and the Nets in 1976-77) would both read "New York": the club that was there first keeps
+// the city, the other takes what the clean build already uses for a second club of a city (the Clippers' "LA", the
+// soccer clubs' colour: "Manchester (Red)"), or where it really played (the New York Nets on Long Island).
+// Only an era's own tables name the club this way: its full name carries a word joiner (U+2060, nothing on screen)
+// after the city, so the term map (lib/appTerms.js) knows it's the era's club. Today's "New York Jets" is today's
+// text, whatever was loaded before it.
+const SAME_CITY = {
+  nfl: { 'New York Jets': 'New York (Green)', 'Los Angeles Raiders': 'Los Angeles (Black)', 'Los Angeles Chargers': 'LA' },
+  nba: { 'Los Angeles Clippers': 'LA', 'New York Nets': 'Long Island' },
+}
+const JOIN = '\u2060'
+const clubFull = (sport, city, name) => (SAME_CITY[sport === 'bucket' || sport === 'nba' ? 'nba' : 'nfl'][`${city} ${name}`] ? `${city}${JOIN} ${name}` : `${city} ${name}`)
 function noteClubs(sport, D) {
   const lg = sport === 'bucket' ? 'nba' : 'nfl', G = (globalThis.__eraClubs ??= { nfl: [], nba: [] })
-  for (const y of Object.keys(D.teams)) for (const t of D.teams[y]) { const full = `${t.city} ${t.name}`; if (CLUB_NAMES.has(full)) continue; CLUB_NAMES.add(full); G[lg].push([t.city, t.name]) }
+  for (const y of Object.keys(D.teams)) for (const t of D.teams[y]) { const full = clubFull(sport, t.city, t.name); if (CLUB_NAMES.has(full)) continue; CLUB_NAMES.add(full); const place = SAME_CITY[lg][`${t.city} ${t.name}`]; G[lg].push(place ? [`${t.city}${JOIN}`, t.name, place] : [t.city, t.name]) }
   globalThis.__eraClubsChanged?.()
 }
 export const eraData = (sport, era) => DATA[dk(sport, era)] ?? null
@@ -227,13 +240,13 @@ export const eraCode = (S, short) => (S?.era && !S.era.custom ? CODE[S.id]?.[sho
 export const eraClubName = (S, short) => (S?.era ? S.teams.find(t => t.short === short)?.name ?? S.era.find?.(short)?.name ?? null : null)
 function teamsOf(sport, raw, rated) {
   const B = H.SPORT[sport], sh = baseShape(sport)
-  const teams = raw.map((t, i) => ({ short: t.id, code: CODE[sport]?.[t.id] ?? t.id, name: `${t.city} ${t.name}`, city: t.city, nick: t.name, color: t.color ?? '#333333', color2: t.color2 ?? '#ffffff', conf: t.conf ?? null, div: t.div ?? null, fr: t.fr ?? null, w: t.w ?? null, l: t.l ?? null, t: t.t ?? 0, off: rated[i].off, def: rated[i].def }))
+  const teams = raw.map((t, i) => ({ short: t.id, code: CODE[sport]?.[t.id] ?? t.id, name: clubFull(sport, t.city, t.name), city: t.city, nick: t.name, color: t.color ?? '#333333', color2: t.color2 ?? '#ffffff', conf: t.conf ?? null, div: t.div ?? null, fr: t.fr ?? null, w: t.w ?? null, l: t.l ?? null, t: t.t ?? 0, off: rated[i].off, def: rated[i].def }))
   if (sport === 'bucket' && teams.every(t => t.div && String(t.div).slice(0, 4) === String(t.conf).slice(0, 4))) for (const t of teams) { t.conf = /division/i.test(t.div) ? t.div : `${t.div} Division`; t.div = null }
   const by = new Map(teams.map(t => [t.short, t]))
   // today's mark only on a club whose city and name are still today's (the 1966 Packers; never the Baltimore Colts')
   // Every other club gets a lettermark in its own colors (an image, so every <img> a screen already has shows it):
   // never a later club's mark. logoReal: the real mark or null, for a screen that draws its own fallback.
-  const logoReal = short => { const t = by.get(short); return t?.fr && sh.names[t.fr] === t.name ? B.logo(t.fr) : null }
+  const logoReal = short => { const t = by.get(short); return t?.fr && sh.names[t.fr] === `${t.city} ${t.nick}` ? B.logo(t.fr) : null }
   const logo = short => logoReal(short) ?? letterMark(by.get(short)?.code ?? short, by.get(short)?.color, by.get(short)?.color2)
   return { teams, by, logo, logoReal }
 }
@@ -373,7 +386,7 @@ export function eraNextClub(S, short) {
   if (y >= D.last) return { short, moved: null }
   const now = (D.teams[y] ?? []).find(t => t.id === short), next = D.teams[y + 1] ?? []
   if (!now) return { short, moved: null }
-  const line = (to, gone = false) => ({ short: to.id, moved: to.city !== now.city || to.name !== now.name ? { from: `${now.city} ${now.name}`, to: `${to.city} ${to.name}`, city: to.city, nick: to.name, was: now.name, sameCity: to.city === now.city, gone } : null })
+  const line = (to, gone = false) => ({ short: to.id, moved: to.city !== now.city || to.name !== now.name ? { from: clubFull(S.id, now.city, now.name), to: clubFull(S.id, to.city, to.name), city: to.city, nick: to.name, was: now.name, sameCity: to.city === now.city, gone } : null })
   const same = next.find(t => t.id === short)
   if (same) return line(same)
   const fr = now.fr && next.find(t => t.fr === now.fr)
@@ -396,6 +409,15 @@ const fromABA = (D, i, y) => { const a = D.aba?.[i]; return a && y - 1 >= a[0] &
 const hadRow = (D, i, y) => { for (let s = D.first; s <= y; s++) if ((D.seasons[s] ?? []).some(r => r[0] === i)) return true; return false }
 // What really changed on a club between two seasons, for the offseason's MOVES cards: who came (drafted, or from
 // which club) and who left (to which club, or out of the league).
+// A man's age when he retired: from his birthday where the file has it (bd, MM-DD), on the first of July after his
+// last season (football's season of y: 1 July y+1; basketball's, which the file keys by the year it ends: 1 July y).
+// The season's own age is his age as the season began, a year short for a man who had a birthday in it: "George
+// Blanda retires at 47" (he was 48 when he retired in August 1976). No birthday: the season's age.
+export function eraRetireAge(D, i, y, fallback) {
+  const p = D?.players?.[i]
+  if (!p?.by || !p.bd) return fallback
+  return (D.sport === 'bucket' || D.sport === 'nba' ? y : y + 1) - p.by - (p.bd > '07-01' ? 1 : 0)
+}
 export function eraMoves(S, short, nextShort, roster, old, label, me = null) {
   const E = S.era, D = E.data, y = E.season
   if (y >= D.last) return []
@@ -431,7 +453,7 @@ export function eraMoves(S, short, nextShort, roster, old, label, me = null) {
     const aba = D.aba?.[i], rival = to == null && aba && aba[0] <= y + 2 && y + 1 <= aba[1]   // (Barry sat out a season in court before he played in it)
     if (rival) moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} jumps to the rival league.`, p })
     else if (back) moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} will miss next season.`, p })
-    else if (to == null) moves.push({ kind: 'retire', pos: g, label: lbl, text: p.age >= 30 ? `${p.name} retires at ${p.age}.` : `${p.name} is out of the league.`, p })
+    else if (to == null) { const at = eraRetireAge(D, i, y, p.age); moves.push({ kind: 'retire', pos: g, label: lbl, text: at >= 30 ? `${p.name} retires at ${at}.` : `${p.name} is out of the league.`, p }) }
     // (a man the front office dealt for in the season: the league's own history takes him back where he really played)
     else moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} ${was.has(i) && was.get(i) !== short && was.get(i) === to ? 'goes back to' : 'goes to'} the ${nameOfClub(N, to) ?? 'league'}.`, p })
   }
@@ -618,8 +640,31 @@ function eraDraftRules(B, T) {
     // today's window for his overall, moved onto that draft's size (a 14-club first round is 14 picks long)
     stock: (ovr, pos, c) => { const I = info(), w = B.draft.stock(ovr, pos, c); return I ? [I.scale(w[0]), Math.max(I.scale(w[0]), I.scale(w[1]))] : w },
     // (money stays in today's dollars inside the engine; no team option on a rookie deal before there was one)
-    rookie: o => { const I = info(), k = B.draft.rookie(I ? I.unscale(o) : o); return { ...k, option: !!k.option && year >= optionFrom } },
+    rookie: o => { const I = info(), k = B.draft.rookie(I ? I.unscale(o) : o), pay = T.isBucket ? hoopRookiePay(T, o, I?.n1 ?? 14, year) : null; return { ...k, ...(pay != null ? { perYear: pay } : {}), option: !!k.option && year >= optionFrom } },
   }
+}
+// A basketball rookie's deal before 1985, in the dollars of his draft: today's scale moved onto the old money put a
+// first pick at $17,000 in 1965 and a second-rounder at $5,300, under the league's own floor. What they drew: the
+// top pick about one and a half times the average man (1965-66: $25-30,000), then the rival league's bidding war (Hayes
+// $440,000 over four years in 1968, Abdul-Jabbar $1.4M over five in 1969, Lanier and Maravich in 1970), the merger's
+// easing (1977), Bird's $650,000 a year in 1979, Olajuwon's and Jordan's near a million in 1984. The rest of the first
+// round by its place in it; later rounds at about the league's minimum ($7,000 in the sixties, $65,000 by 1984).
+// [year, the first pick's pay a year] and [year, the minimum]; held in today's money inside the engine (eraToday).
+const HOOP_ROOKIE_TOP = [[1960, 20000], [1965, 28000], [1967, 60000], [1968, 110000], [1969, 250000], [1975, 350000], [1977, 250000], [1979, 500000], [1982, 650000], [1984, 1000000]]
+const HOOP_MIN = [[1960, 6000], [1965, 7000], [1970, 13500], [1976, 30000], [1980, 40000], [1984, 65000]]
+const lerpYear = (L, y) => { if (y <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (y <= L[i][0]) { const [y0, v0] = L[i - 1], [y1, v1] = L[i]; return v0 + (v1 - v0) * (y - y0) / (y1 - y0) } return L[L.length - 1][1] }
+function hoopRookiePay(T, o, n1, year) {
+  if (T.era?.custom || year >= 1985 || !(o >= 1)) return null
+  const top = lerpYear(HOOP_ROOKIE_TOP, year), floor = lerpYear(HOOP_MIN, year)
+  const share = o === 1 ? 1 : o <= n1 ? 0.75 - 0.4 * (o - 2) / Math.max(1, n1 - 2) : o <= 2 * n1 ? 0.28 : 0
+  return Math.round(eraToday(T.id, Math.max(floor, top * share), year) * 100) / 100
+}
+// that season's dollars → $M in today's money (eraDollars turned round)
+export function eraToday(sport, d, year) {
+  const v = d / 1e6 / moneyFactor(sport, year), P = PIVOT[sport]
+  if (!P || !(v > 0)) return v
+  const k = spreadOf(sport, year, v < P)
+  return k === 1 ? v : P * Math.pow(v / P, 1 / k)
 }
 
 // ── the standings and the playoffs ───────────────────────────────────────────
@@ -816,12 +861,56 @@ function softCaps(K, pos, games) { squeeze(K, pos, games, () => true) }
 // nobody had (27 sacks, 22 interceptions). So the ceiling is held on the season the director holds, every time it
 // re-draws: the games already played stand, the ones to come are squeezed. A kicker: his season's percentage held
 // under what the best legs of the day made (the league's, and about 20 points).
-export function eraShape(S, pos) {
+// THE CAREERS OF THE DAY. A great build kept at the top for fifteen or twenty seasons piled up more than anyone of
+// the era ever had (62,000 passing yards by 1985, when Tarkenton's 47,003 was the record; 60 interceptions by a
+// linebacker, whose record is Shinnick's 37; 38,000 points by 1984, Chamberlain's 31,419 the most). So a career is
+// held near the best of the day the way a season is: once his total passes nine tenths of the most any man of that
+// time had, what he adds counts about a third. The record can still fall, by a little, at the end of a great career.
+// [game key, his career total's key, the mark] by position; the marks: [from season, the most any man had then]
+// (the record holder's final total, the level that was there to chase). Basketball's by the year the season ended.
+const CAREER_CAPS = {
+  qb: [['passYds', 'passYds', 'passyds'], ['tds', 'tds', 'passtd']],
+  rb: [['rushYds', 'rushYds', 'rushyds'], ['rushTDs', 'tds', 'rbtd']],
+  wr: [['recYds', 'recYds', 'recyds'], ['rec', 'recs', 'recs'], ['recTDs', 'tds', 'rectd']],
+  te: [['recYds', 'recYds', 'te-recyds'], ['rec', 'recs', 'te-recs'], ['recTDs', 'tds', 'te-rectd']],
+  db: [['ints', 'ints', 'ints']], lb: [['ints', 'ints', 'lb-ints'], ['sacks', 'sacks', 'lb-sacks']], dl: [['sacks', 'sacks', 'sacks']],
+  guard: [['pts', 'pts', 'pts'], ['reb', 'reb', 'g-reb'], ['ast', 'ast', 'ast']], big: [['pts', 'pts', 'pts'], ['reb', 'reb', 'reb'], ['ast', 'ast', 'b-ast']],
+}
+const CAREER_MARK = {
+  passyds: [[1950, 40239], [1975, 47003], [1995, 61361], [2007, 71838], [2015, 71940], [2018, 80358], [2021, 89214]],   // (Unitas, Tarkenton, Marino, Favre, Manning, Brees, Brady)
+  passtd: [[1950, 290], [1975, 342], [1995, 420], [2007, 508], [2015, 539], [2018, 571], [2021, 649]],
+  rushyds: [[1950, 12312], [1984, 16726], [2002, 18355]], rbtd: [[1950, 126], [1997, 145], [2002, 175]],   // (Brown, Payton, Allen, Smith)
+  recyds: [[1950, 11834], [1986, 12146], [1987, 13089], [1991, 14004], [1995, 22895]], recs: [[1950, 649], [1987, 819], [1992, 940], [1995, 1549]], rectd: [[1950, 100], [1992, 197]],   // (Maynard, Joiner, Largent, Lofton, Rice; Charley Taylor, Monk)
+  'te-recyds': [[1950, 7980], [2001, 10060], [2006, 15127]], 'te-recs': [[1950, 662], [2001, 815], [2006, 1325]], 'te-rectd': [[1950, 47], [2001, 62], [2006, 111]],   // (Newsome, Sharpe, Gonzalez)
+  ints: [[1950, 79], [1979, 81]], 'lb-ints': [[1950, 37]], 'lb-sacks': [[1950, 132.5], [1999, 160]], sacks: [[1950, 173.5], [1999, 198], [2003, 200]],   // (Tunnell, Krause; Shinnick; Taylor, Greene; Jones, White, Smith)
+  pts: [[1950, 31419], [1984, 38387], [2023, 42184]], reb: [[1950, 23924]], ast: [[1950, 9887], [1991, 10141], [1995, 15806]],   // (Chamberlain, Abdul-Jabbar, James; Robertson, Johnson, Stockton)
+  'g-reb': [[1950, 7804], [2008, 8725]], 'b-ast': [[1950, 5660]],   // (a guard's boards: Robertson's, Kidd's, Westbrook's; a big man's assists: Abdul-Jabbar's)
+}
+const CAREER_AT = 0.9, CAREER_SLOPE = 0.33
+const careerMark = (id, y) => { const L = CAREER_MARK[id]; let v = null; for (const [yr, n] of L ?? []) if (yr <= y) v = n; return v }
+function careerSqueeze(pos, games, open, before, y) {
+  for (const [gk, ck, id] of CAREER_CAPS[pos] ?? []) {
+    const mark = careerMark(id, y)
+    if (!mark) continue
+    const live = games.map((g, i) => i).filter(i => games[i] && !games[i].sat && (games[i][gk] ?? 0) > 0)
+    const F = live.filter(i => !open(i)).reduce((s, i) => s + games[i][gk], 0), U = live.filter(open).reduce((s, i) => s + games[i][gk], 0)
+    const room = Math.max(0, mark * CAREER_AT - (before?.[ck] ?? 0) - F)
+    if (U <= room || U <= 0) continue
+    const k = (room + (U - room) * CAREER_SLOPE) / U
+    for (const i of live.filter(open)) {
+      const g = games[i], v = g[gk] * k
+      games[i] = { ...g, [gk]: gk === 'sacks' ? Math.round(v * 2) / 2 : Math.abs(g[gk]) >= 20 ? Math.round(v) : frac(`ccap|${gk}|${g.wk}|${g[gk]}|${g.opponent}`, v) }
+    }
+  }
+}
+// before: his career totals before this season (lib/career.js careerTotals stats)
+export function eraShape(S, pos, before = null) {
   const K = ratios(S)
-  if (!K || S.isBucket) return null
+  if (!K) return null
+  if (S.isBucket) return before ? (games, from = 0, locked = []) => careerSqueeze(pos, games, i => i >= from && !locked.includes(i), before, S.era.season) : null
   return (games, from = 0, locked = []) => {
     const open = i => i >= from && !locked.includes(i)
-    if (pos !== 'k') { squeeze(K, pos, games, open); return }
+    if (pos !== 'k') { squeeze(K, pos, games, open); if (before) careerSqueeze(pos, games, open, before, K.season); return }
     const lg = (S.era.env?.fgPct ?? NOW.nfl.fgPct), top = Math.min(96, lg + 20)
     const tot = () => games.reduce((a, g) => (g && !g.sat ? [a[0] + (g.fgm ?? 0), a[1] + (g.fga ?? 0)] : a), [0, 0])
     let [m, a] = tot()

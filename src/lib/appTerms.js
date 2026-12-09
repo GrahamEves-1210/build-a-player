@@ -46,7 +46,8 @@ function teamRules(sport) {
     for (const [place, name] of EXTRA[lg]?.full ?? []) full.set(`${place} ${name}`, place)
     // (a Career in another era, lib/era.js noteClubs: that league's clubs by their full names, each at its city then:
     // the Baltimore Colts are Baltimore, the San Francisco Warriors San Francisco)
-    for (const [place, name] of globalThis.__eraClubs?.[lg] ?? []) if (!full.has(`${place} ${name}`)) full.set(`${place} ${name}`, place)
+    // (an era's second club of a city, lib/era.js SAME_CITY: its own place, "New York (Green)", on its era-only name)
+    for (const [place, name, own] of globalThis.__eraClubs?.[lg] ?? []) if (!full.has(`${place} ${name}`)) full.set(`${place} ${name}`, own ?? place)
     const seenHere = new Map()
     for (const t of Object.values(INDEX.teams[lg] ?? {})) {
       const [, , place, name] = t

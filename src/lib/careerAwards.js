@@ -187,7 +187,8 @@ export function racesAt(seasons, me, k, opts = {}) {
   const out = {}
   for (const A of RACE_AWARDS) {
     const meRow = mine && two ? twoWayRow(A, mine, two, me.two.g) : mine
-    const list = realEdge([...rows, ...(meRow ? [meRow] : [])].map(x => ({ ...x, v: awardValue[A](x) })).filter(x => x.v != null), A)
+    // (an old era: his case read lower once he has a shelf of this award, me.dock: lib/career.js eraTire)
+    const list = realEdge([...rows, ...(meRow ? [meRow] : [])].map(x => ({ ...x, v: x.me && me?.dock?.[A] && awardValue[A](x) != null ? awardValue[A](x) - me.dock[A] : awardValue[A](x) })).filter(x => x.v != null), A)
     list.sort((a, b) => b.v - a.v)
     // (the owner's rules on top: a season short of the bar can't be first, the best rival's case is ahead of his
     // (gate[A] false: a quarterback's MVP bar, lib/career.js); one that clears a lock can't be out-voted)
@@ -401,7 +402,7 @@ export function hoopVotes(seasons, me, seed) {
   for (const A of HOOP_RACES) {
     // (most improved: a real jump, three points a night or more, and never a man who was already a star (All-NBA, or 23 a night, the year before))
     const list = realEdge(pool.filter(x => A !== 'MIP' || (x.prev && !x.prev.allNba && x.prev.ppg < 23 && x.ppg - x.prev.ppg >= 3))
-      .map(x => ({ ...x, line: A === 'DPOY' ? hoopDefLine(x) : A === 'MIP' ? `+${r1(x.ppg - x.prev.ppg)} PPG · ${hoopLine(x)}` : hoopLine(x), v: hoopCase[A](x) }))
+      .map(x => ({ ...x, line: A === 'DPOY' ? hoopDefLine(x) : A === 'MIP' ? `+${r1(x.ppg - x.prev.ppg)} PPG · ${hoopLine(x)}` : hoopLine(x), v: x.me && x.dock?.[A] && hoopCase[A](x) != null ? hoopCase[A](x) - x.dock[A] : hoopCase[A](x) }))
       .filter(x => x.v != null), A, A === 'DPOY' ? 0.9 : 1.5).sort((a, b) => b.v - a.v)
     out[A] = list.length ? ballot(list, `${seed}-${A}`, A === 'DPOY' ? 0.45 : A === 'MIP' ? 0.9 : 0.7, 10) : null
   }
@@ -412,7 +413,7 @@ export function hoopVotes(seasons, me, seed) {
   // The player is placed by his own case against each man's own (a real member's with a little of the voters' notice,
   // edge / 2): a season past a real Third-Teamer's is on the team, the real men in their real order around him.
   const team = (val, spread, size, key, edge) => {
-    const rows = pool.map(x => ({ ...x, v: val(x) + spread * gauss(r) }))
+    const rows = pool.map(x => ({ ...x, v: val(x) + spread * gauss(r) - (x.me ? x.dock?.[key] ?? 0 : 0) }))
     if (rows.some(x => !x.me && x.real?.[key])) {
       const mine = rows.find(x => x.me), others = rows.filter(x => !x.me)
       const tiers = [...new Set(others.filter(x => x.real?.[key]).map(x => x.real[key]))].sort((a, b) => b - a)

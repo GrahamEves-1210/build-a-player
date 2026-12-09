@@ -401,7 +401,7 @@ def emit(db, M, A, G, today, era, y0, y1):
                     if sp: aka[str(index[p.i])] = sp
             col, ch = LG.college_then(p.col or '', p.draft[0] if p.draft else (p.first or 0))
             if ch: info['college_then'][(p.col, col)] += 1
-            players.append({'id': pid(p, used), 'n': nm, 'ht': p.ht, 'wt': p.wt, 'by': p.by, 'hof': p.hof, 'col': col or '', 'd': d})
+            players.append({'id': pid(p, used), 'n': nm, 'ht': p.ht, 'wt': p.wt, 'by': p.by, **({'bd': p.bdate[5:10]} if len(p.bdate or '') >= 10 else {}), 'hof': p.hof, 'col': col or '', 'd': d})   # (bd: the birthday, MM-DD: an age at a retirement)
         return index[p.i]
     out = {'v': 1, 'sport': 'nfl', 'era': era, 'first': y0, 'last': y1, 'attrs': {g: types[g] for g in ORDER}, 'teams': {}, 'format': {}, 'env': {}, 'players': players, 'seasons': {}, 'draft': {}, 'honors': {}, 'lines': {}}
     for y in range(y0, y1 + 1):

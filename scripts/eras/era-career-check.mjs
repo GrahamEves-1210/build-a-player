@@ -142,7 +142,7 @@ for (const sport of ['nfl', 'bucket']) for (const era of ['60s', '90s']) {
     : [[1968, /Seattle SuperSonics/], [1968, /San Diego Rockets/], [1981, /Dallas Mavericks/], [1996, /Toronto Raptors/], [1996, /Vancouver Grizzlies/], [2005, /Charlotte Bobcats/], [2009, /Oklahoma City Thunder/], [1969, /Atlanta Hawks/], [1967, /Chicago Bulls/]]
   if (src === 'real') for (const [y, re] of SPOTS) if (y >= D.first && y <= D.last) ok(club(y, re), sport, era, 'club missing in', y, String(re))
   // logos: today's mark only on a club that is still that club
-  for (const y of [D.first, Math.min(D.last, D.first + 18)]) { const T = E.eraTable(sport, era, y); for (const t of T.teams) { const real = T.logoReal(t.short), today = C.SPORT[sport].teams.find(x => x.short === t.fr); ok(!real || today?.name === t.name, sport, y, 'a later club\'s mark on', t.name, real); ok(typeof T.logo(t.short) === 'string', sport, y, 'no logo or lettermark for', t.name) } }
+  for (const y of [D.first, Math.min(D.last, D.first + 18)]) { const T = E.eraTable(sport, era, y); for (const t of T.teams) { const real = T.logoReal(t.short), today = C.SPORT[sport].teams.find(x => x.short === t.fr); ok(!real || today?.name === t.name.replace('\u2060', ''), sport, y, 'a later club\'s mark on', t.name, real); ok(typeof T.logo(t.short) === 'string', sport, y, 'no logo or lettermark for', t.name) } }
   // legends arrive when they did, and grow
   // (by the man, not the name: Lew Alcindor in 1970 is Kareem Abdul-Jabbar)
   const ovrIn = (name, y) => { const T = E.eraTable(sport, era, y), i = D.names.indexOf(name); for (const g of T.groups) { const p = T.pool[g].find(x => x.i === i); if (p) return T.realOvr(g, p) } return null }

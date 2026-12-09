@@ -11,7 +11,7 @@
 // The screens: the preseason's LEAGUE card (eraBriefing), the season feed's league notes (eraInSeason), the
 // offseason recap's year in review (eraLeagueYear) and the Career tab's LEAGUE HISTORY (eraHistory). Today's careers
 // and imported rosters get null from every one of them.
-import { eraTable, eraData, eraNextClub, eraMoveLine, eraPlayoffFormat, leagueOf, eraRecordLog } from './era.js'
+import { eraTable, eraData, eraNextClub, eraMoveLine, eraPlayoffFormat, leagueOf, eraRecordLog, eraRetireAge } from './era.js'
 
 const OLD = new Set(['60s', '90s'])
 const oldCareer = c => !!c && OLD.has(c.era) && (c.sport === 'nfl' || c.sport === 'bucket') && !!eraData(c.sport, c.era)
@@ -193,7 +193,7 @@ function farewells(c, y) {
     if (l.y !== y || !sp.great(i)) continue
     const name = D.nameIn(i, y)
     if (name === c.name) continue
-    out.push({ name, age: l.age, peak: D.peak.get(i) ?? 0 })
+    out.push({ name, age: eraRetireAge(D, i, l.y, l.age), peak: D.peak.get(i) ?? 0 })
   }
   return out.sort((a, b) => b.peak - a.peak).slice(0, 4).map(x => (x.age >= 30 ? `${x.name} retires at ${x.age}.` : `${x.name} has played his last season in the league.`))
 }

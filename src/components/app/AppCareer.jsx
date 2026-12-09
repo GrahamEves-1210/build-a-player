@@ -1017,20 +1017,23 @@ function Lineup({ c }) {
   const L = useMemo(() => lineup(c), [c.roster, c.ovr, c.name, c.lastRole, c.contract, c.pos, c.active?.k]) // eslint-disable-line
   if (S.isBaseball) return <Suspense fallback={null}><BaseballLineup c={c} /></Suspense>
   const dc = L.depth
-  const Man = ({ p, slot }) => { if (!p) return <span className="crl-man is-empty" />; const age = p.you ? c.age : p.age; return (
+  // (on the formation, the player's name as the teammates' are: his whole name when it fits a spot, else his last name,
+  // the way a broadcast's graphic sets it: "COLE NORWO..." was cut off)
+  const fieldName = p => (p.you ? (c.name.length <= 9 ? c.name : nick(c.name)) : nick(p.name))
+  const Man = ({ p, slot, field }) => { if (!p) return <span className="crl-man is-empty" />; const age = p.you ? c.age : p.age; return (
     <span className={`crl-man${p.you ? ' is-you' : ''}`}>
       <span className="crl-face">
         {p.you ? <CareerFace c={c} size={S.isBucket || S.isSoccer ? 48 : 34} /> : picOf(c, p) ? <img src={picOf(c, p)} alt="" loading="lazy" /> : <span className="crl-init">{initials(p.name)}</span>}
         <i style={{ background: gradeColor(ovrGradeVal(p.ovr)) }}>{p.ovr}</i>
       </span>
-      {p.you ? <b className="cr-me-name" style={{ color: legacyColor(c) }}>{c.name}</b> : <b>{S.isBucket || S.isSoccer ? shortName(p.name) : nick(p.name)}</b>}
+      {p.you ? <b className={`cr-me-name${field && fieldName(p).length > 10 ? ' is-long' : ''}`} style={{ color: legacyColor(c) }}>{field ? fieldName(p) : c.name}</b> : <b className={field && nick(p.name).length > 10 ? 'is-long' : undefined}>{S.isBucket || S.isSoccer ? shortName(p.name) : nick(p.name)}</b>}
       {(!S.isBucket || slot) && <small>{slot}</small>}
       {/* the starters' ages, like the bench's */}
       {age != null && <small className="crl-age">{S.isSoccer ? (p.rookie && age <= 20 ? 'ACADEMY · AGE ' : 'AGE ') : p.rookie ? (S.isBucket ? 'ROOKIE · AGE ' : 'ROOKIE ') : 'AGE '}{age}</small>}
     </span>
   ) }
   // a man in the formation: his place on the field; `low` drops his name a line, so the names along a crowded line of scrimmage clear each other
-  const At = ({ p, slot, col, row, low, edge }) => (p ? <span className={`crl-at${low ? ' is-low' : ''}${edge ? ` is-${edge}` : ''}`} style={{ gridColumn: col, gridRow: row }}><Man p={p} slot={slot} /></span> : null)
+  const At = ({ p, slot, col, row, low, edge }) => (p ? <span className={`crl-at${low ? ' is-low' : ''}${edge ? ` is-${edge}` : ''}`} style={{ gridColumn: col, gridRow: row }}><Man p={p} slot={slot} field /></span> : null)
   const last = dc.ahead[dc.ahead.length - 1]
   if (S.isSoccer) {
     const role = soccerRole(c)
@@ -1068,7 +1071,7 @@ function Lineup({ c }) {
             while (cbs.length > 2) ss.push(cbs.pop()); while (ss.length > 2) cbs.push(ss.pop())
             const front = [cbs[0], edges[0], dts[0], dts[1], edges[1], cbs[1]]
             const lbs = L.lb ?? [], back = lbs.length ? 3 : 2
-            const tight = front.some(p => p && (p.you ? c.name : nick(p.name)).length > 8)
+            const tight = front.some(p => p && fieldName(p).length > 8)
             return <>
               <i className="crl-los" />
               <At p={cbs[0]} slot="CB" col={1} row={1} edge="l" />

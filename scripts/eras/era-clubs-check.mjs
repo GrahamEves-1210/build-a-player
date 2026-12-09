@@ -22,11 +22,15 @@ for (const sport of ['nfl', 'bucket']) for (const era of ['60s', '90s']) {
     const word = sport === 'nfl' ? 'football' : 'basketball', seen = new Set()
     let n = 0
     for (const y of Object.keys(D.teams)) for (const t of D.teams[y]) {
-      const full = `${t.city} ${t.name}`; if (seen.has(full)) continue; seen.add(full); n++
+      // (a second club of a city: the era's own name, with a word joiner after the city, reads by its own place:
+      // lib/era.js SAME_CITY, "New York (Green)", "LA")
+      const own = (globalThis.__eraClubs?.[sport === 'nfl' ? 'nfl' : 'nba'] ?? []).find(x => x[2] && `${x[0].replace('\u2060', '')} ${x[1]}` === `${t.city} ${t.name}`)
+      const full = own ? `${own[0]} ${own[1]}` : `${t.city} ${t.name}`; if (seen.has(full)) continue; seen.add(full); n++
+      const place = own?.[2] ?? t.city
       const out = T.appSafe(`Drafted by the ${full}.`, word)
-      if (!out.includes(t.city) || out.includes(t.name)) fail(sport, era, 'term map:', full, '->', out)
+      if (!out.includes(place) || out.includes(t.name)) fail(sport, era, 'term map:', full, '->', out)
       const line = T.appSafe(`${full} · the ${era}`, word)
-      if (!line.startsWith(t.city)) fail(sport, era, 'term map (card line):', full, '->', line)
+      if (!line.startsWith(place)) fail(sport, era, 'term map (card line):', full, '->', line)
     }
     console.log(`${sport} ${era}: ${n} club names through the term map`)
   }
@@ -69,7 +73,7 @@ for (const sport of ['nfl', 'bucket']) for (const era of ['60s', '90s']) {
         const c = { ...c0, season, team: t.short, phase: 'preseason' }
         const roster = C.makeRoster(t.short, C.sportKey(c)), fit = C.teamFit(t.short, pos, { roster, name: c.name, sport: C.sportKey(c) })
         // the team card: the file's name and colours
-        if (fit.name !== full) fail(sport, era, y, t.short, 'team card name', fit.name, '!=', full)
+        if (fit.name.replace('\u2060', '') !== full) fail(sport, era, y, t.short, 'team card name', fit.name, '!=', full)
         if ((f.color && fit.color !== f.color) || (f.color2 && fit.color2 !== f.color2)) fail(sport, era, y, t.short, 'team card colours', fit.color, fit.color2, 'file', f.color, f.color2)
         // the logo: today's mark only where the city AND the name are still today's (by the franchise's code); a lettermark otherwise
         const logo = S.logo(t.short), frNow = f.fr ? NOW[f.fr] : null, keep = !!frNow && frNow.name === full
@@ -85,12 +89,12 @@ for (const sport of ['nfl', 'bucket']) for (const era of ['60s', '90s']) {
           const dome = lay.wx.dome.includes(t.short), home = fit.home
           if ((home === 'dome') !== dome) fail(sport, era, y, t.short, full, 'kicker home', home, 'era dome', dome)
           // the sims' opponents by name: this season's club
-          const o = lay.opps[full]; if (!o || o.short !== t.short) fail(sport, era, y, t.short, 'sim opponent table', full)
+          const o = lay.opps[t.name] ?? lay.opps[full]; if (!o || o.short !== t.short) fail(sport, era, y, t.short, 'sim opponent table', full)
           // a dateline: a town that is right for that club that season
           const town = lay.towns?.[t.short]
           if (town && ((town === 'East Rutherford' && !((f.name === 'Giants' && y >= 1976) || (f.name === 'Jets' && y >= 1984))) || (town === 'Landover' && y < 1997) || (town === 'Foxborough' && (f.city !== 'New England' || y < 1971)) || (town === 'Orchard Park' && y < 1973) || (town === 'Baltimore' && f.city !== 'Baltimore'))) fail(sport, era, y, t.short, 'cold-game town', town)
         } else {
-          if (E.eraClubName(S, t.short) !== full) fail(sport, era, y, t.short, 'club name by code', E.eraClubName(S, t.short))
+          if (String(E.eraClubName(S, t.short)).replace('\u2060', '') !== full) fail(sport, era, y, t.short, 'club name by code', E.eraClubName(S, t.short))
           if (/^(NOJ|KCO|KCK|SDR|SDC|NYN|WSB|BRK|CHO|NOH|NOK|CHH)$/.test(E.eraCode(S, t.short))) fail(sport, era, y, t.short, 'printed by its file id', E.eraCode(S, t.short))
         }
       }
