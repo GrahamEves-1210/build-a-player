@@ -48,7 +48,7 @@ function page({ path, title, desc, body, head = '', helmet = false, helmetCanoni
   let html = SHELL
   const rh = helmet ? ' data-rh="true"' : ''
   const sub = (re, v) => { if (!re.test(html)) throw new Error(`prerender-pages: nothing matched ${re}`); html = html.replace(re, () => v) }
-  sub(/<html lang="en">/, `<html lang="en" data-site-title="${escAttr(SITE_TITLE)}">`)
+  sub(/<html lang="en"( translate="no")?>/, `<html lang="en" translate="no" data-site-title="${escAttr(SITE_TITLE)}">`)
   sub(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
   sub(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escAttr(desc)}"${rh} />\n    <link rel="canonical" href="${SITE}${path}"${helmetCanonical ? rh : ''} />`)
   sub(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escAttr(title)}" />`)

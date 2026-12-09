@@ -1,7 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
   <head>
     <meta charset="UTF-8" />
+    <!-- No browser translation: Chrome's Translate swaps the page's text for its own <font> wrappers behind React's
+         back, and the next screen change throws (removeChild / insertBefore: "Something broke") or leaves scores and
+         ratings stale. Players on an Italian or Spanish phone had it on automatically (feedback 12-09) -->
+    <meta name="google" content="notranslate" />
     <!-- Boot guard. If the app's files fail to load (a browser holding a bad
          cached copy, e.g. the HTML fallback stored as a script; an old service
          worker) or the app never starts, it repairs itself, no clicks:

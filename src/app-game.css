@@ -2777,6 +2777,11 @@ html.has-rail:not(.is-app) .gd-final .fk-actbar.gd-go { bottom: 8px; }
       (html.has-rail, set by lib/railWatch.js) */
 html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal-overlay, .htp-overlay, .share-overlay) { overflow-y: auto; align-items: flex-start; }
 html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal-overlay, .htp-overlay, .share-overlay) > * { margin-top: auto; margin-bottom: auto; }
+/*    Sign in and Feedback with no rail as well: an iPad on its side is 768 x 535 or so (the page is laid out 768 wide),
+      and Feedback centred there had its close key above the top of the screen, out of reach (feedback 12-09: "Idk how
+      to get rid of this screen") */
+html:not(.is-app) .auth-overlay { overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; }
+html:not(.is-app) .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
 /* 3. A page that ends with the site footer (the season pages, the build screen) and is not an app-look screen, which
       pads for the rail itself: the footer brings the rail's room. The wiki scrolls itself: the same at its end */
 html:not(.is-app) .splash-site-footer:not(.ag-home *, .ag-screen *) { border-bottom: var(--web-rail, 0px) solid transparent; }

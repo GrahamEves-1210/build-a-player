@@ -217,7 +217,13 @@ export function simStreetball({ teams, seed = 'x', goal = 21, winBy = 2, cap = 2
     const cs = passes.length > 0 && (shot === 'arc' || shot === 'mid')
     // the read: how the defense's call meets the play
     // (tuned so every call has a matchup it wins and one it loses)
-    const arcRead = (dfc === 'sag' ? .07 : dfc === 'press' ? -.13 : dfc === 'help' ? .02 : 0) + (off === 'pullup' ? -.05 : 0)
+    // (a press is a man up on him: every jumper he takes is contested, the pull-up from the elbow as much as the three,
+    // and how much by the man's own defense (player feedback 12-09: "pressed up on him and he still hits it"; the
+    // mid-range jumper used to go in as if nobody had called anything). The three's part came down a little so a
+    // press is worth what it was overall: the drive and the post still beat it)
+    const pressD = dfc === 'press' ? (d.R.def - 5) / 6 : 0
+    const arcRead = (dfc === 'sag' ? .07 : dfc === 'press' ? -(.10 + .03 * pressD) : dfc === 'help' ? .02 : 0) + (off === 'pullup' ? -.05 : 0)
+    const midRead = dfc === 'press' && shot === 'mid' ? -(.065 + .04 * pressD) : 0
     const inRead = (dfc === 'help' ? (off === 'pass' ? .1 : -.16) : dfc === 'sag' ? .1 : dfc === 'press' && off === 'post' ? .08 : 0)
       + (off === 'drive' ? .24 : off === 'post' ? .2 : off === 'pass' ? .03 : 0)
     const callFor = off === 'drive' ? (R.speed - d.R.speed) / 30 : off === 'post' ? (R.size - d.R.size) / 18 : off === 'pullup' ? (R.js - 6) / 40 : 0
@@ -241,7 +247,7 @@ export function simStreetball({ teams, seed = 'x', goal = 21, winBy = 2, cap = 2
     const q = Q_MID + (q0 + edge - contest + iq + handle - Q_MID) * RATING_GAP
     const lockPen = Math.max(0, (d.R.lock - 1) * .08)
     const spArc = clamp((q + (cs ? csBonus(R) : 0) + dime - lockPen + arcRead * 1.6 + (off === 'pullup' ? callFor : 0)) * (R.big ? .58 : .65), .08, .6)
-    const spIn = clamp(q + (cs ? csBonus(R) : passes.length ? .07 : 0) + dime + (shot === 'dunk' ? .06 : 0) - lockPen * .75 + inRead + (off === 'drive' || off === 'post' || off === 'pullup' ? callFor : 0), .2, .95)
+    const spIn = clamp(q + (cs ? csBonus(R) : passes.length ? .07 : 0) + dime + (shot === 'dunk' ? .06 : 0) - lockPen * .75 + inRead + midRead + (off === 'drive' || off === 'post' || off === 'pullup' ? callFor : 0), .2, .95)
     stats[shooter.id].fga++
     if (isArc) stats[shooter.id].tpa++
     const common = { handler: handler.id, passes, defId: d.id, entry, shot, cs, call: off, dcall: dfc }
