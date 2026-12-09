@@ -28,7 +28,7 @@ for (let seed = +from; seed < +from + +NS; seed++) {
     }
   }
   if (process.env.WHO && +process.env.TRACE === seed) { const i = +process.env.WHO; for (let f = 0; f < anim.frames.length; f += 6) { const q = anim.frames[f][i]; console.log((f / 30).toFixed(2), F.list[i].role, q.x.toFixed(1), ((q.y - F.losY) * F.dir).toFixed(1), Math.hypot(q.vx, q.vy).toFixed(1)) } }
-  out.push(`${seed}:${res.kind}${res.comp ? "+" : ""}:${res.y}:${res.cov}:${(anim.T - 0.5).toFixed(1)}s${res.broke ? ':b' + res.broke : ''}`)
+  out.push(`${seed}:${res.kind}${res.comp ? "+" : ""}:${res.y}:${res.cov}:${(anim.T - 0.5).toFixed(1)}s${res.broke ? ":b" + res.broke : ""}${res.scrWhy ? ":" + res.scrWhy : ""}${res.kind === "pass" && !res.away ? "@" + (anim.tBall - anim.snapT).toFixed(2) + (res.how ? ":" + res.how : "") : ""}`)
 }
 console.log(out.join('  '))
 await server.close()
