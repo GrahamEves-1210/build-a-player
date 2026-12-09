@@ -40,8 +40,10 @@ for (let g = 0; g < N; g++) {
   const { res } = LV.livePlay(F, { call, def: s.def, q: qAvg, yl: s.yl, ytg: s.ytg, down: s.down, oob: !!pol.oob, mine, routeOf: mine ? Object.fromEntries(men.map(m => [m.id, m.route])) : null, tid, action: mine ? (C0.roll ? 'boot' : C0.pa ? 'pa' : null) : null, actionLoc: C0.loc ?? null, seed: 777 + g })
   if (res.wm == null || res.away || (res.kind !== 'pass' && res.kind !== 'int')) continue
   const mi = MB.findIndex((v, i) => res.wm >= v && res.wm < MB[i + 1]), di = DB.findIndex((v, i) => res.wd >= v && res.wd < DB[i + 1])
+  if (res.csep != null) { const sb = res.csep < 1 ? 0 : res.csep < 2 ? 1 : res.csep < 3 ? 2 : res.csep < 5 ? 3 : 4, ee = ((globalThis.CS ??= {})[DB[di]] ??= [0, 1, 2, 3, 4].map(() => [0, 0, 0])); ee[sb][0]++; if (res.comp) ee[sb][1]++; if (res.kind === 'int') ee[sb][2]++ }
   const e = T[di][mi]; e.n++; if (res.kind === 'int') e.i++; else if (res.comp) { e.c++; e.y += Math.min(res.y, s.yl) }
 }
 console.log('depth \\ margin  ' + MB.slice(1).map((v, i) => `${MB[i]}..${v}`.padStart(17)).join(''))
 DB.slice(1).forEach((v, di) => console.log(`${DB[di]}..${v}`.padEnd(16) + T[di].map(e => (e.n ? `${e.n} ${(100 * e.c / e.n).toFixed(0)}% ${(e.y / e.n).toFixed(1)} ${(100 * e.i / e.n).toFixed(0)}` : '-').padStart(17)).join('')))
+if (globalThis.CS) { console.log('by defender distance to the catch point (<1 | 1-2 | 2-3 | 3-5 | 5+): n comp% int%'); for (const [k, a] of Object.entries(globalThis.CS)) console.log(`  depth from ${k}`.padEnd(18) + a.map(([n, c, i]) => (n ? `${n} ${(100 * c / n).toFixed(0)}% ${(100 * i / n).toFixed(0)}` : '-').padStart(14)).join('')) }
 await server.close()
