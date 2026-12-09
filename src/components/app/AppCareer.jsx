@@ -955,7 +955,7 @@ function Draft({ c, setCareer }) {
               <div className="cr-land-txt">
                 <span className="ag-eyebrow">{mine.udfa ? 'UNDRAFTED FREE AGENT' : `${(c.era && mine.round ? `Round ${mine.round}, Pick ${mine.slot}` : pickText(mine.o, c.sport)).toUpperCase()} · NO. ${mine.o} OVERALL`}</span>
                 <b>{c.fit.name}</b>
-                <small>{S.x?.landText ? S.x.landText(c) : <>Rookie deal: {c.contract.years} yrs · {cash(c, c.contract.perYear)} a year{c.contract.option ? (S.isBucket ? ' · team options' : ' · 5th-year option') : ''}</>}</small>
+                <small>{S.x?.landText ? S.x.landText(c) : <>Rookie deal: {c.contract.years} {c.contract.years === 1 ? 'yr' : 'yrs'} · {cash(c, c.contract.perYear)} a year{c.contract.option ? (S.isBucket ? ' · team options' : ' · 5th-year option') : ''}</>}</small>
               </div>
             </div>
             <Lineup c={c} />

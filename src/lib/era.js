@@ -21,6 +21,7 @@
 //   Money is kept in today's dollars inside the engine (contracts, market, earnings, the legacy's earnings term) and
 //   turned into the year's dollars only where it is printed: eraMoney / moneyText.
 import { seeded } from './rng'
+import { installPlainText } from './plainText'
 import { loadRoster } from './customRosters'
 import { calcBucketOVR, OVR_WEIGHTS } from '../utils/bucketSimulation'
 
@@ -81,6 +82,8 @@ function noteClubs(sport, D) {
   const lg = sport === 'bucket' ? 'nba' : 'nfl', G = (globalThis.__eraClubs ??= { nfl: [], nba: [] })
   for (const y of Object.keys(D.teams)) for (const t of D.teams[y]) { const full = clubFull(sport, t.city, t.name); if (CLUB_NAMES.has(full)) continue; CLUB_NAMES.add(full); const place = SAME_CITY[lg][`${t.city} ${t.name}`]; G[lg].push(place ? [`${t.city}${JOIN}`, t.name, place] : [t.city, t.name]) }
   globalThis.__eraClubsChanged?.()
+  // (the website: the joiner never reaches the page, lib/plainText.js)
+  if (CLUB_NAMES.size) installPlainText()
 }
 export const eraData = (sport, era) => DATA[dk(sport, era)] ?? null
 export const hasEraFile = (sport, era) => !!FILES[fileOf(sport, era)] || !!DATA[dk(sport, era)]
@@ -640,8 +643,20 @@ function eraDraftRules(B, T) {
     // today's window for his overall, moved onto that draft's size (a 14-club first round is 14 picks long)
     stock: (ovr, pos, c) => { const I = info(), w = B.draft.stock(ovr, pos, c); return I ? [I.scale(w[0]), Math.max(I.scale(w[0]), I.scale(w[1]))] : w },
     // (money stays in today's dollars inside the engine; no team option on a rookie deal before there was one)
-    rookie: o => { const I = info(), k = B.draft.rookie(I ? I.unscale(o) : o), pay = T.isBucket ? hoopRookiePay(T, o, I?.n1 ?? 14, year) : null; return { ...k, ...(pay != null ? { perYear: pay } : {}), option: !!k.option && year >= optionFrom } },
+    // (and as long as the deals of the day ran: eraRookieYears)
+    rookie: o => { const I = info(), k = B.draft.rookie(I ? I.unscale(o) : o), pay = T.isBucket ? hoopRookiePay(T, o, I?.n1 ?? 14, year) : null, yrs = eraRookieYears(T, o, I?.n1 ?? (T.isBucket ? 14 : 26), year); return { ...k, ...(pay != null ? { perYear: pay } : {}), ...(yrs ? { years: yrs, left: yrs } : {}), option: !!k.option && year >= optionFrom } },
   }
+}
+// HOW LONG A ROOKIE SIGNED FOR. Football before free agency's first rules (1977): a one-year deal with the club's option
+// year behind it for most, two years for the early rounds; four-year rookie deals came with the eighties. Basketball
+// before the rival league (1967): one or two years, the first round two; the bidding war's multi-year deals after it
+// (Hayes four, Abdul-Jabbar five) are the table's own. null: the table's own length.
+function eraRookieYears(T, o, n1, year) {
+  // (o 0: a territorial pick, basketball through 1965, a first-rounder's deal)
+  if (T.era?.custom || !(o >= 0)) return null
+  if (!T.isBucket && year <= 1976) return o <= 2 * n1 ? 2 : 1
+  if (T.isBucket && year <= 1966) return o <= n1 ? 2 : 1
+  return null
 }
 // A basketball rookie's deal before 1985, in the dollars of his draft: today's scale moved onto the old money put a
 // first pick at $17,000 in 1965 and a second-rounder at $5,300, under the league's own floor. What they drew: the
@@ -800,9 +815,13 @@ function ratios(S) {
   const inc = clamp((100 - (e.cmpPct ?? n.cmpPct)) / (100 - n.cmpPct), 0.5, 2) * A
   // (ID: a defender's interceptions. The league threw twice as many, but the best ball hawks of the day took nine or ten,
   // not twice today's leaders' count: most of the swing, not all of it)
-  // (QR: quarterbacks ran far less: Bobby Douglass's 968 yards in 1972 stood 34 years. About half of today's, rising)
-  return (E.K = { G, gk: n.games / G, P, C, A, T, I, ID: I ** 0.7, QR: clamp(0.5 + (E.season - 1966) * 0.009, 0.5, 1), season: E.season, noOT: E.season < SINCE.nfl.overtime, R, RA, SK, AC: A * C, PB: inc, FG: q(e.fgPct, n.fgPct), Y: q(e.ypc, n.ypc), one: 1 })
+  // (QR: quarterbacks ran far less: Bobby Douglass's 968 yards in 1972 stood 34 years. The top runners at the spot
+  // made 300 to 450 a year in the late sixties and 450 to 650 in the late nineties (Cunningham, Young, McNair), where
+  // today's make 800 to 1,200: under half of today's then, about three fifths by 2000, all of it from Vick's years on)
+  return (E.K = { G, gk: n.games / G, P, C, A, T, I, ID: I ** 0.7, QR: lerpQR(E.season), season: E.season, noOT: E.season < SINCE.nfl.overtime, R, RA, SK, AC: A * C, PB: inc, FG: q(e.fgPct, n.fgPct), Y: q(e.ypc, n.ypc), one: 1 })
 }
+const QR_AT = [[1966, 0.42], [1985, 0.5], [2000, 0.58], [2010, 0.75], [2018, 1]]
+const lerpQR = y => { let k = 0; while (k < QR_AT.length - 2 && QR_AT[k + 1][0] <= y) k++; const [a, va] = QR_AT[k], [b, vb] = QR_AT[k + 1]; return va + (vb - va) * clamp((y - a) / (b - a), 0, 1) }
 // which multiplier a number takes, by its name: a game line's, a season line's (lib/career.js seasonStats) and the
 // award ballots' short keys (lib/careerAwards.js)
 const FB_KEY = {
@@ -869,7 +888,7 @@ function softCaps(K, pos, games) { squeeze(K, pos, games, () => true) }
 // [game key, his career total's key, the mark] by position; the marks: [from season, the most any man had then]
 // (the record holder's final total, the level that was there to chase). Basketball's by the year the season ended.
 const CAREER_CAPS = {
-  qb: [['passYds', 'passYds', 'passyds'], ['tds', 'tds', 'passtd']],
+  qb: [['passYds', 'passYds', 'passyds'], ['tds', 'tds', 'passtd'], ['rushYds', 'rushYds', 'qb-rush', 0.15]],
   rb: [['rushYds', 'rushYds', 'rushyds'], ['rushTDs', 'tds', 'rbtd']],
   wr: [['recYds', 'recYds', 'recyds'], ['rec', 'recs', 'recs'], ['recTDs', 'tds', 'rectd']],
   te: [['recYds', 'recYds', 'te-recyds'], ['rec', 'recs', 'te-recs'], ['recTDs', 'tds', 'te-rectd']],
@@ -884,24 +903,52 @@ const CAREER_MARK = {
   'te-recyds': [[1950, 7980], [2001, 10060], [2006, 15127]], 'te-recs': [[1950, 662], [2001, 815], [2006, 1325]], 'te-rectd': [[1950, 47], [2001, 62], [2006, 111]],   // (Newsome, Sharpe, Gonzalez)
   ints: [[1950, 79], [1979, 81]], 'lb-ints': [[1950, 37]], 'lb-sacks': [[1950, 132.5], [1999, 160]], sacks: [[1950, 173.5], [1999, 198], [2003, 200]],   // (Tunnell, Krause; Shinnick; Taylor, Greene; Jones, White, Smith)
   pts: [[1950, 31419], [1984, 38387], [2023, 42184]], reb: [[1950, 23924]], ast: [[1950, 9887], [1991, 10141], [1995, 15806]],   // (Chamberlain, Abdul-Jabbar, James; Robertson, Johnson, Stockton)
+  'qb-rush': [[1950, 3128], [1972, 3674], [1992, 4928], [2011, 6109]],   // (a quarterback's rushing yards: Rote, Tarkenton, Cunningham, Vick)
+  fgm: [[1950, 335], [1983, 373], [1995, 383], [2000, 538], [2006, 565], [2018, 599]],   // (Blanda, Stenerud, Lowery, G. Anderson, M. Andersen, Vinatieri)
   'g-reb': [[1950, 7804], [2008, 8725]], 'b-ast': [[1950, 5660]],   // (a guard's boards: Robertson's, Kidd's, Westbrook's; a big man's assists: Abdul-Jabbar's)
 }
 const CAREER_AT = 0.9, CAREER_SLOPE = 0.33
 const careerMark = (id, y) => { const L = CAREER_MARK[id]; let v = null; for (const [yr, n] of L ?? []) if (yr <= y) v = n; return v }
 function careerSqueeze(pos, games, open, before, y) {
-  for (const [gk, ck, id] of CAREER_CAPS[pos] ?? []) {
+  // (a quarterback's running, past the mark, counts less again: the legs go before the arm)
+  for (const [gk, ck, id, slope = CAREER_SLOPE] of CAREER_CAPS[pos] ?? []) {
     const mark = careerMark(id, y)
     if (!mark) continue
     const live = games.map((g, i) => i).filter(i => games[i] && !games[i].sat && (games[i][gk] ?? 0) > 0)
     const F = live.filter(i => !open(i)).reduce((s, i) => s + games[i][gk], 0), U = live.filter(open).reduce((s, i) => s + games[i][gk], 0)
     const room = Math.max(0, mark * CAREER_AT - (before?.[ck] ?? 0) - F)
     if (U <= room || U <= 0) continue
-    const k = (room + (U - room) * CAREER_SLOPE) / U
+    const k = (room + (U - room) * slope) / U
     for (const i of live.filter(open)) {
       const g = games[i], v = g[gk] * k
       games[i] = { ...g, [gk]: gk === 'sacks' ? Math.round(v * 2) / 2 : Math.abs(g[gk]) >= 20 ? Math.round(v) : frac(`ccap|${gk}|${g.wk}|${g[gk]}|${g.opponent}`, v) }
     }
   }
+}
+// A KICKER (the same holds, on his field goals): past nine tenths of the most any kicker of the day made in a season
+// (Turner's 34 in 1968, Akers's 44 in 2011), or had in a career (Stenerud's 373, Vinatieri's 599), the kicks still to
+// come go away, made and missed alike (the drive ended another way: his percentage holds). Never a kick that won or
+// tied a game, or one a moment decided.
+function dropKicks(games, open, room, slope, tag) {
+  const live = games.map((g, i) => i).filter(i => games[i] && !games[i].sat && Array.isArray(games[i].kicks) && (games[i].fgm ?? 0) > 0)
+  const F = live.filter(i => !open(i)).reduce((s, i) => s + games[i].fgm, 0), U = live.filter(open).reduce((s, i) => s + games[i].fgm, 0)
+  const left = Math.max(0, room - F)
+  if (U <= left || U <= 0) return
+  const drop = 1 - (left + (U - left) * slope) / U
+  for (const i of live.filter(open)) {
+    const g = games[i], last = g.gw ? g.kicks.map(k => !!k.good).lastIndexOf(true) : -1
+    const kicks = g.kicks.filter((k, j) => k.why || j === last || (hashN(`${tag}|${g.wk}|${j}|${k.d}|${g.opponent}`) % 1000) / 1000 >= drop)
+    if (kicks.length === g.kicks.length) continue
+    const fgm = kicks.filter(k => k.good).length, lost = (g.fgm ?? 0) - fgm
+    games[i] = { ...g, kicks, fgm, fga: Math.max(fgm, (g.fga ?? 0) - (g.kicks.length - kicks.length)), pts: Math.max(0, (g.pts ?? 0) - 3 * lost), long: Math.max(0, ...kicks.filter(k => k.good).map(k => k.d)) }
+  }
+}
+const K_SLOPE = 0.2
+function kSqueeze(games, open, before, y) {
+  const season = markAt('kfg', y, 30)
+  dropKicks(games, open, season * 0.9, 0.25, 'kcap')
+  const mark = before ? careerMark('fgm', y) : null
+  if (mark) dropKicks(games, open, mark * CAREER_AT - (before.fgm ?? 0), K_SLOPE, 'kccap')
 }
 // before: his career totals before this season (lib/career.js careerTotals stats)
 export function eraShape(S, pos, before = null) {
@@ -911,6 +958,7 @@ export function eraShape(S, pos, before = null) {
   return (games, from = 0, locked = []) => {
     const open = i => i >= from && !locked.includes(i)
     if (pos !== 'k') { squeeze(K, pos, games, open); if (before) careerSqueeze(pos, games, open, before, K.season); return }
+    kSqueeze(games, open, before, K.season)
     const lg = (S.era.env?.fgPct ?? NOW.nfl.fgPct), top = Math.min(96, lg + 20)
     const tot = () => games.reduce((a, g) => (g && !g.sat ? [a[0] + (g.fgm ?? 0), a[1] + (g.fga ?? 0)] : a), [0, 0])
     let [m, a] = tot()

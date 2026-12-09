@@ -78,8 +78,10 @@ export { eraReady, ensureEra, eraMissing, careerEraReady, ensureCareerEra }
 export const CAREER_V = 1
 const FIRST_SEASON = 2026
 export const MAX_SEASONS = 20
-// (a kicker's career runs longer than anyone's: Andersen kicked 25 seasons, Vinatieri 24)
-export const maxSeasons = c => (c?.pos === 'k' ? 24 : MAX_SEASONS)
+// (a kicker's career runs longer than anyone's: Andersen kicked 25 seasons, Vinatieri 24. A kicker who came in by
+// 1979: Groza's 21 and Stenerud's 19 the longest of the specialists, 20)
+const kFrom = c => (c?.era && oldEra(c) ? c.seasons?.[0]?.season ?? oldEra(c).season : null)
+export const maxSeasons = c => (c?.pos === 'k' ? (kFrom(c) != null && kFrom(c) <= 1979 ? 20 : 24) : MAX_SEASONS)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const r10 = v => Math.round(v * 10) / 10
 const avgAttr = p => { const v = Object.values(p.attrs || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 }
@@ -3792,10 +3794,22 @@ const ERA_TIRE = {
 const eraHonorCount = (c, A) => (c.seasons ?? []).filter(s => (c.sport === 'bucket'
   ? (A === 'MVP' ? s.award : A === 'DPOY' ? s.dpoy : A === 'allNba' ? s.allPro && s.allNbaTier === 1 : A === 'allDef' ? s.allDef === 1 : false)
   : A === 'MVP' ? s.mvp || (c.pos === 'qb' && s.award) : s.race?.[A]?.place === 1)).length
+// THE MOST OF THE DAY. Past the soft count the case is read lower; at the most any man of his time had, the voters
+// look elsewhere: the next one goes to someone else. (1966 on: three AP MVPs (Unitas), six NBA MVPs and ten All-NBA
+// First Teams (Abdul-Jabbar, West); 1995 on: Manning's five, Jordan's five, James's thirteen First Teams.) By the era
+// he started in.
+const ERA_BEST = {
+  nfl: { '60s': { MVP: 3 }, '90s': { MVP: 5 } },
+  bucket: { '60s': { MVP: 6, allNba: 10 }, '90s': { MVP: 5, allNba: 13 } },
+}
+const ERA_WALL = 100
+export const eraWalled = (c, A) => { const b = oldEra(c) ? ERA_BEST[c.sport]?.[c.era]?.[A] : null; return b != null && eraHonorCount(c, A) >= b }
 export const eraTire = c => {
   if (!oldEra(c)) return null
   const T = ERA_TIRE[c.sport]
-  return T ? Object.fromEntries(Object.entries(T).map(([A, [soft, step]]) => [A, Math.max(0, eraHonorCount(c, A) - soft + 1) * step])) : null
+  // (the All-NBA wall is the First Team's only: he can still make the Second, hoopAwards. An MVP is always on the
+  // First Team, so at that wall the MVP is past him too)
+  return T ? Object.fromEntries(Object.entries(T).map(([A, [soft, step]]) => [A, Math.max(0, eraHonorCount(c, A) - soft + 1) * step + (A !== 'allNba' && (eraWalled(c, A) || (A === 'MVP' && c.sport === 'bucket' && eraWalled(c, 'allNba'))) ? ERA_WALL : 0)])) : null
 }
 // the bar honors (football's All-Pro and Pro Bowl, no ballot to finish on): past a great career's count, each one
 // harder to keep, seeded by the season. [soft, keep] by position (the most a man at his spot had: Otto's and Rice's
@@ -3814,6 +3828,8 @@ function raceMe(c, st, k, wins, share, final = false, defSt = null) {
   // (two-way, lib/twoWay.js: his corner's line beside the receiver's, on a corner's keys: careerAwards.js twoWayRow)
   const two = isTwoWay(c) ? { g: 'cb', t: caseKeys('db', defSt ?? {}), ovr: dbOvrOf(c) } : null
   const dock = eraTire(c)
+  // (an old era: at the most MVPs any man of his time had, no season locks another)
+  if (dock?.MVP >= ERA_WALL) lock.MVP = false
   return { name: c.name, team: c.team, g: raceGroup(c), ovr: c.ovr, t, k, w, share, gate, lock, ...(two ? { two } : {}), ...(dock ? { dock } : {}) }
 }
 // a two-way man's defense from the games he played (g.def), on the ballot's keys
@@ -3900,7 +3916,14 @@ function hoopAwards(c, stats, f, started, ok) {
   const last = prev && prev.year === c.year && (ps?.gp ?? 0) >= 25 ? { ppg: ps.ppg ?? 0, rpg: ps.rpg ?? 0, apg: ps.apg ?? 0, allNba: !!prev.allPro } : null
   const a = valsOf(c.build), big = c.pos === 'big'
   const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: f.wins, gp: stats.gp ?? 0, d: hoopDefOf(big, a), clutch: a.clutch ?? 5, close: Math.round(closeNet(started) * 0.5 * 10) / 10, prev: last, ok, ...(eraTire(c) ? { dock: eraTire(c) } : {}) }
-  return hoopVotes(eraRealSeasons(sportOf(c), hoopSeasons(hoopField(c, f.wins), `${c.seed}-${c.year}`), { mine: c.team, hoop: true }), me, `${c.seed}-${c.year}-hoops`)
+  const out = hoopVotes(eraRealSeasons(sportOf(c), hoopSeasons(hoopField(c, f.wins), `${c.seed}-${c.year}`), { mine: c.team, hoop: true }), me, `${c.seed}-${c.year}-hoops`)
+  // (an old era: at the most All-NBA First Teams any man of his time had, the Second Team's first place)
+  if (out.allNba?.tier === 1 && eraWalled(c, 'allNba')) {
+    const rows = [...out.allNba.rows], i = rows.findIndex(x => x.me), m = rows.splice(i, 1)[0]
+    rows.splice(Math.min(5, rows.length), 0, m)
+    out.allNba = { tier: 2, rows }
+  }
+  return out
 }
 // the league's best record: his team's wins against his conference's table (the sim's) and the other conference's best,
 // drawn the way the sim draws a conference (utils/bucketSimulation.js simConferenceStandings), seeded. A tie is shared.
@@ -4699,7 +4722,7 @@ export function signOffer(c, o) {
   return {
     ...c, team: o.team, roster, ...(change ? { kept: keepRoster(c) } : {}), fit: teamFit(o.team, c.pos, { roster, league: c.league, name: c.name, sport: rosterKey(c), yrs: rosterYrs(c), spot: lineSpot(c) }), offers: null, talks: null, tradeAsked: false, lastRole: change ? null : c.lastRole, ...(change && c.off ? { off: { ...c.off, moves: [] } } : {}),
     contract: { kind: change ? 'fa' : 'ext', years: o.years, left: o.years, perYear: o.perYear, noTrade: !!o.noTrade, starter: !!o.starter },
-    decisions: [...c.decisions, { year: c.year + 1, text: `${change ? 'Signed with' : 'Re-signed with'} the ${o.fit.name}: ${o.years} yrs, ${moneyText(c, o.perYear, c.season + 1)} a year${extras.length ? ` (${extras.join(', ')})` : ''}` }],
+    decisions: [...c.decisions, { year: c.year + 1, text: `${change ? 'Signed with' : 'Re-signed with'} the ${o.fit.name}: ${o.years} ${o.years === 1 ? 'yr' : 'yrs'}, ${moneyText(c, o.perYear, c.season + 1)} a year${extras.length ? ` (${extras.join(', ')})` : ''}` }],
   }
 }
 // ── Talks: sit down with one team and push. Leverage (the last two seasons,
@@ -4993,8 +5016,10 @@ export const retireAge = c => {
   const base0 = S.isBucket ? 38 : ({ qb: 42, rb: 33, wr: 36, te: 36, db: 35, dl: 37, lb: 36, ol: 37, k: 43 })[c.pos] ?? 36
   // (an old era: careers ran shorter. In the files a long career (the 90th percentile) ended about two years sooner in
   // 1966-79 than from 1995: basketball's guards at 34, not 36; receivers at 33, not 35. Two years off to 1979, one to
-  // 1989; kickers and quarterbacks lasted as long then as now: Blanda kicked at 48)
-  const E0 = oldEra(c), base = base0 - (E0 && c.pos !== 'k' && c.pos !== 'qb' ? (E0.year <= 1979 ? 2 : E0.year <= 1989 ? 1 : 0) : 0)
+  // 1989; quarterbacks lasted as long then as now: Blanda threw at 48)
+  // (a kicker who came in by 1979 was gone sooner: Stenerud at 42 the longest, most of the good ones by 38-40. One who
+  // came in later: Vinatieri's 24 seasons and Andersen's 25 the outliers, Stover's 20, Hanson's 21, Elam's 17 the rule)
+  const E0 = oldEra(c), base = base0 - (E0 && c.pos !== 'qb' ? (c.pos === 'k' ? (kFrom(c) <= 1979 ? 3 : 2) : E0.year <= 1979 ? 2 : E0.year <= 1989 ? 1 : 0) : 0)
   // (a kicker: two more years while he is still good; his body isn't what ends it)
   return base + (c.pos === 'k' ? ((c.ovr ?? 0) >= 86 ? 2 : 0) : (c.ovr ?? 0) >= 90 && (c.durability ?? 5) >= 7 ? 2 : 0)
 }

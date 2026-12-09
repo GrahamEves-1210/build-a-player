@@ -12,6 +12,7 @@ import INDEX from '../data/jersey-index.json'
 // ── league marks: lib/termMap.js (shared with the clean build's HTML, scripts/clean-dist.mjs)
 import { TERM_MAP as ALL_TERMS, DISCLAIMER, LEAGUE_NAME } from './termMap'
 import { CLEAN, IS_APP } from './platform'
+import { plain } from './plainText'
 // (the clean build's extra rules only in the clean build: the app's own copy stays as it was; the leagues' names
 // themselves only change in the app: the website may name the NFL and the NBA for information, owner 12-01)
 export const TERM_MAP = (CLEAN ? ALL_TERMS : ALL_TERMS.filter(r => !r[2])).filter(r => IS_APP || r[2] !== LEAGUE_NAME)
@@ -130,7 +131,9 @@ export function sportOfPath(path) {
 
 const QUICK = /[A-Z]|\ders\b/
 const cache = new Map()
-export function appSafe(text, sport = sportOfPath()) {
+// (an era's second club of a city: its word joiner read for the place, then gone from the words, lib/plainText.js)
+export const appSafe = (text, sport = sportOfPath()) => plain(appSafe0(text, sport))
+function appSafe0(text, sport) {
   if (typeof text !== 'string' || text.length < 2 || !QUICK.test(text)) return text
   const ck = sport + '\u0001' + text
   const hit = cache.get(ck)

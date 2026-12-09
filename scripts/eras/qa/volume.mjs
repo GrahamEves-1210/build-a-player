@@ -6,7 +6,7 @@ import { boot, play, POS } from './drive.mjs'
 const [sport, era, nArg = '6', posArg, floorsArg = '10,9,7'] = process.argv.slice(2)
 const n = Number(nArg), floors = floorsArg.split(',').map(Number)
 const B = await boot(), { C } = B
-const KEYS = { qb: ['passYds', 'tds', 'ints'], rb: ['rushYds', 'rushTDs'], wr: ['recs', 'recYds', 'recTDs'], te: ['recs', 'recYds', 'recTDs'], dl: ['sacks'], lb: ['ints', 'sacks', 'tackles'], db: ['ints', 'pds', 'pbus'], ol: [], k: ['fgm'], guard: ['pts', 'reb', 'ast'], big: ['pts', 'reb', 'blk'] }
+const KEYS = { qb: ['passYds', 'tds', 'ints', 'rushYds'], rb: ['rushYds', 'rushTDs'], wr: ['recs', 'recYds', 'recTDs'], te: ['recs', 'recYds', 'recTDs'], dl: ['sacks'], lb: ['ints', 'sacks', 'tackles'], db: ['ints', 'pds', 'pbus'], ol: [], k: ['fgm'], guard: ['pts', 'reb', 'ast'], big: ['pts', 'reb', 'blk'] }
 const HON = sport === 'bucket' ? ['awards', 'allPros', 'allNba1', 'allDef1', 'allDef2', 'proBowls', 'dpoys', 'scoring', 'rings'] : ['awards', 'allPros', 'proBowls', 'rings']
 const out = []
 for (const pos of POS[sport]) {
