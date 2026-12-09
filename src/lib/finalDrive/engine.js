@@ -727,7 +727,11 @@ export function offensePolicy(s, r) {
   let call = sampleCall(s, r)
   // behind late with no timeouts: a run that stays in bounds is time it never gets back
   if (ld < 0 && s.per === 4 && s.t <= 75 && s.to[team] === 0 && CALL[call]?.fam === 'run') call = r() < 0.5 ? 'quick_strong' : 'quick_weak'
-  return { tempo, call, oob: hurry && s.t <= 150 && ld <= 0 }
+  const oob = hurry && s.t <= 150 && ld <= 0
+  // (with the clock to stop, a run up the middle is one that stays in bounds: the run that's called is the one built to
+  // get outside, a toss or an off-tackle to the field, and the back takes it out)
+  if (oob && (call === 'rb_middle' || /^rb_inside_/.test(call)) && r() < 0.6) call = (r() < 0.55 ? 'rb_out_' : 'rb_tackle_') + (r() < 0.55 ? 'strong' : 'weak')
+  return { tempo, call, oob }
 }
 
 // ── advancing through the parts nobody calls: CPU tries and kicks, and the CPU's possessions ────────────────────

@@ -34,6 +34,8 @@ function tally(S, p, s, anim, F, oob) {
   if (anim.tBall > anim.snapT && p.kind === 'pass' && !p.away) { S.ttt += anim.tBall - anim.snapT; S.tttN++; if (!globalThis.__MINE) { S.tttA = (S.tttA ?? 0) + anim.tBall - anim.snapT; S.tttAN = (S.tttAN ?? 0) + 1 } }
   if (p.kind === 'run' || p.comp) { S.touch++; S.brk += p.broke ?? 0 }
   if (p.kind === 'run' && anim.carrier >= 0) { const dir = F.dir; for (let f = 0; f < anim.frames.length; f++) if ((anim.frames[f][anim.carrier].y - F.losY) * dir >= 0 && anim.ball[f].held === anim.carrier) { S.los += f / 30 - anim.snapT; S.losN++; break } }
+  // yards before first contact (a defender's body on him, blocked or not, once he has it) and after it (Next Gen's split)
+  if (p.kind === 'run' && anim.carrier >= 0) { const dir = F.dir, c = anim.carrier, iT = Math.min(anim.frames.length - 1, Math.round(anim.T * 30)); let yb = null; for (let f = 16; f <= iT && yb == null; f++) { if (anim.ball[f].held !== c) continue; const q = anim.frames[f][c]; for (let i = 0; i < 22; i++) { if (F.list[i].side !== 'd' || anim.frames[f][i].dn) continue; const o = anim.frames[f][i]; if (Math.hypot((o.x - q.x) * 0.55, o.y - q.y) < 1.15) { yb = (q.y - F.losY) * dir; break } } } const yy = Math.min(p.y, s.yl); if (yb == null) yb = yy; yb = Math.min(yb, yy); S.ybc = (S.ybc ?? 0) + yb; S.yac = (S.yac ?? 0) + (yy - yb); S.ybcN = (S.ybcN ?? 0) + 1 }
   if (oob && (p.kind === 'run' || p.comp || p.kind === 'scramble') && anim.carrier >= 0) { let near = false; for (let f = Math.round((anim.caughtAt > 0 ? anim.caughtAt : anim.snapT + 1) * 30); f < anim.frames.length && f <= anim.T * 30; f++) { const q = anim.frames[f][anim.carrier]; if ((q.x < 8 || q.x > 45.33) && (q.y - F.losY) * F.dir > 0) near = true } if (near) { S.oobW++; if (p.oob) S.oobG++ } }
   if (anim.carrier >= 0 && anim.tackler >= 0) { const f = Math.min(anim.frames.length - 1, Math.round((anim.T + 0.9) * 30)), c = anim.frames[f][anim.carrier]; let nb = 0; for (let i = 0; i < 22; i++) if (Math.hypot(anim.frames[f][i].x - c.x, anim.frames[f][i].y - c.y) < 2.5) nb++; S.pile += nb; S.pileN++; if (nb > 4) S.pile5++ }
 }
@@ -102,6 +104,7 @@ row('time to throw', NFL.ttt, '-', f2(B.ttt, B.tttN) + ' s')
 row("  the QB's own reads (not a called throw)", NFL.ttt, '-', f2(B.tttA, B.tttAN) + ' s')
 row('pressure rate (per dropback)', NFL.press, '-', pct(B.press, B.drop))
 row('broken tackles per touch', NFL.brk, '-', f2(B.brk, B.touch))
+row('rush yards before / after first contact', '1.5-2 / 2.8-3.0', '-', f2(B.ybc, B.ybcN) + ' / ' + f2(B.yac, B.ybcN))
 row('back reaches the line (after snap)', '1.6-1.9 s', '-', f2(B.los, B.losN) + ' s')
 row('out of bounds, told to, near the sideline', '50%+', '-', pct(B.oobG, B.oobW) + ' (' + B.oobW + ')')
 row('bodies within 2.5 yd of the tackle, 0.9 s on', '3-4', '-', f2(B.pile, B.pileN, 1) + ' · 5+: ' + pct(B.pile5, B.pileN))
