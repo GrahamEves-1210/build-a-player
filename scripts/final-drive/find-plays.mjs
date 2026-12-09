@@ -11,12 +11,12 @@ globalThis.__LVDBG = !!process.env.DBG
 const [call, def = 'soft', NS = '60', from = '1'] = process.argv.slice(2)
 const out = []
 for (let seed = +from; seed < +from + +NS; seed++) {
-  const yl = 60, d = D.ALL[process.env.ROT ? (seed * 7) % D.ALL.length : 0], s = E.startState(d), ballX = 26.67
-  s.yl = yl; s.ytg = 10; s.down = 1; s.t = 100; s.pos = 0
+  const yl = +(process.env.YL ?? 60), d = D.ALL[process.env.ROT ? (seed * 7) % D.ALL.length : 0], s = E.startState(d), ballX = 26.67
+  s.yl = yl; s.ytg = Math.min(10, yl); s.down = 1; s.t = 100; s.pos = 0
   s.look = def === 'blitz' ? 'blitz' : def === 'load' ? 'load' : seed % 2 ? 'shell' : 'light'
   const men = PL.withConcept(PL.lineup(d), s, { ballX, seed })
   const F = SIM.formation({ offTeam: 0, losY: 100 - yl, ballX, drive: d, men, qbName: 'Guest', look: s.look, kind: 'normal', under: call === 'qb_sneak', seed })
-  const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl, ytg: 10, down: 1, mine: true, routeOf: Object.fromEntries(men.map(m => [m.id, m.route])), tid: null, seed, t: 100 })
+  const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl, ytg: Math.min(10, yl), down: 1, mine: true, routeOf: Object.fromEntries(men.map(m => [m.id, m.route])), tid: null, seed, t: 100 })
   if (process.env.TRACE && +process.env.TRACE === seed) {
     const L = F.list, dir = F.dir, c = anim.carrier, ab = r => ({ ol: 'O', qb: 'Q', rb: 'R', wr: 'W', te: 'T', dl: 'd', lb: 'l', cb: 'c', nb: 'n', s: 's' }[r] ?? '?')
     console.log(JSON.stringify(res).slice(0, 200), 'carrier', c, 'tackler', anim.tackler)

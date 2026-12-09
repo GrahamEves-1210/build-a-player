@@ -22,7 +22,7 @@ for (const call of CALLS) for (const def of (process.env.DEFS ?? 'soft,load,blit
   const ballX = [23.58, 26.67, 29.75][k % 3]
   const men = PL.withConcept(PL.lineup(d), s, { ballX, seed })
   const F = SIM.formation({ offTeam: 0, losY: 40, ballX, drive: d, men, qbName: 'Guest', look: s.look, kind: 'normal', under: false, seed })
-  const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl: 60, ytg: 10, down: 1, mine: k % 2 === 0, routeOf: null, seed })
+  const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl: 60, ytg: 10, down: 1, mine: k % 2 === 0, routeOf: null, seed, oob: !!process.env.OOB })
   if (res.kind !== 'run') continue
   const L = F.list, fr = anim.frames, c = anim.carrier, dir = F.dir
   const fwd = y => (y - 40) * dir
@@ -38,7 +38,7 @@ for (const call of CALLS) for (const def of (process.env.DEFS ?? 'soft,load,blit
   let close = 0; if (fLos >= 0) for (let i = 0; i < 22; i++) if (L[i].side === 'd' && !fr[fLos][i].e && hyp(fr[fLos][i].x - fr[fLos][c].x, fr[fLos][i].y - fr[fLos][c].y) < 3) close++
   const hv = fTk >= 3 ? fr[fTk - 3][c] : null
   const tkp = tk >= 0 && fTk >= 0 ? fr[fTk][tk] : null, cp = fTk >= 0 ? fr[fTk][c] : null
-  rows.push({ behindHit: tkp && cp ? (tkp.y - cp.y) * dir < -0.3 : false, ang: hv ? Math.abs(Math.atan2(hv.vx, hv.vy * dir)) * 57.3 : null, vfHit: hv ? hv.vy * dir : null, call, def, y: res.y, tLos: fLos >= 0 ? fLos * DT - 0.5 : null, vLos, tkRole: tk >= 0 ? L[tk].role : '-', tkBlocked, yAtHit, drag: yAtHit != null ? res.y - yAtHit : null, tHit: fTk >= 0 ? fTk * DT - 0.5 : null, broke: res.broke ?? 0, alive, close, out: anim.tag })
+  rows.push({ behindHit: tkp && cp ? (tkp.y - cp.y) * dir < -0.3 : false, ang: hv ? Math.abs(Math.atan2(hv.vx, hv.vy * dir)) * 57.3 : null, vfHit: hv ? hv.vy * dir : null, call, def, y: res.y, tLos: fLos >= 0 ? fLos * DT - 0.5 : null, vLos, tkRole: tk >= 0 ? L[tk].role : '-', tkBlocked, yAtHit, drag: yAtHit != null ? res.y - yAtHit : null, tHit: fTk >= 0 ? fTk * DT - 0.5 : null, broke: res.broke ?? 0, alive, close, out: anim.tag, endSl: Math.min(fr[iT][c].x, 53.33 - fr[iT][c].x) })
 }
 const pct = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '-')
 const avg = (xs) => xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(2) : '-'
@@ -48,6 +48,7 @@ console.log('                          ypc   <=0    1-3    4-6    7-9  10-19    
 summ('ALL', rows)
 for (const [k, v] of Object.entries(by('call'))) summ(k, v)
 for (const [k, v] of Object.entries(by('def'))) summ(k, v)
+console.log('end: ' + JSON.stringify(rows.reduce((a, r) => (a[r.out] = (a[r.out] || 0) + 1, a), {})) + ' · ends within 5 yd of the sideline ' + pct(rows.filter(r => r.endSl < 5).length, rows.length))
 console.log('\ntackler role (share · avg yards · was blocked first)')
 for (const [k, v] of Object.entries(by('tkRole'))) console.log(`  ${k.padEnd(4)} ${pct(v.length, rows.length).padStart(6)}  y ${avg(v.map(r => r.y))}  blocked ${pct(v.filter(r => r.tkBlocked).length, v.length)}  hitAt ${avg(v.filter(r => r.yAtHit != null).map(r => r.yAtHit))}`)
 const s13 = rows.filter(r => r.y >= 1 && r.y <= 3)
