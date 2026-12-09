@@ -65,7 +65,7 @@ export function CareerPage({ go }) {
 
       <h2 id="legacy">Legacy and the Hall of Fame</h2>
       <p>Legacy adds up seasons played, Pro Bowl or All-Star selections, All-Pro or All-NBA teams, awards, titles, playoff runs, records and career stats. The same formula scores the real greats, so a finished career ranks against them at his position. {Word(C.LEGACY_TIERS.length)} tiers run from {C.LEGACY_TIERS[0]?.[1]} to {C.LEGACY_TIERS[C.LEGACY_TIERS.length - 1]?.[1]}.</p>
-      <p>At retirement the Hall of Fame vote is held. Eighty percent of the vote puts him in, and 93% makes him a first-ballot pick.</p>
+      <p>At retirement his case goes to the Hall of Fame. Like the real halls, the committee never publishes a vote count: he is elected or he is not, and the strongest cases go in with the first class he is eligible for.</p>
 
       {SOCCER_LIVE && (
         <>

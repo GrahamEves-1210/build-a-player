@@ -409,7 +409,7 @@ export function eraMoves(S, short, nextShort, roster, old, label, me = null) {
     const i = N.era.rows.get(p.name)?.i, from = was.get(i)
     if (i == null || from === short || p.name === me) continue
     const d = drafted.get(i), lbl = label(g, p)
-    if (from == null && d) moves.push({ kind: 'draft', pos: g, label: lbl, text: `Drafted ${lbl} ${p.name} in round ${d[1]}${D.players[i]?.col ? ` out of ${D.players[i].col}` : ''}`.replace(/\.?$/, '.'), p })
+    if (from == null && d) moves.push({ kind: 'draft', pos: g, label: lbl, text: `Drafted ${lbl} ${p.name} in round ${d[1]}${D.players[i]?.col ? ` out of ${schoolName(D.players[i].col)}` : ''}`.replace(/\.?$/, '.'), p })
     // (basketball's other league, 1967-68 to 1975-76: Rick Barry back in 1972-73, Julius Erving and Moses Malone after the
     // merger of 1976)
     else if (from == null && fromABA(D, i, y + 1)) moves.push({ kind: 'sign', pos: g, label: lbl, text: `${lbl} ${p.name} ${hadRow(D, i, y) ? 'is back in the NBA after his years in the rival league' : 'comes over from the rival league'}.`, p })
@@ -425,8 +425,15 @@ export function eraMoves(S, short, nextShort, roster, old, label, me = null) {
     const to = will.get(i)
     if (to === nextShort) continue
     const lbl = label(g, p)
-    if (to == null) moves.push({ kind: 'retire', pos: g, label: lbl, text: p.age >= 30 ? `${p.name} retires at ${p.age}.` : `${p.name} is out of the league.`, p })
-    else moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} goes to the ${nameOfClub(N, to) ?? 'league'}.`, p })
+    // (a man missing from next season who plays again later was hurt or away for a year, not retired: Grant Hill's
+    // lost 2003-04, a lineman's season on injured reserve)
+    const back = to == null && [y + 2, y + 3].some(s => (D.seasons[s] ?? []).some(r => r[0] === i))
+    const aba = D.aba?.[i], rival = to == null && aba && aba[0] <= y + 2 && y + 1 <= aba[1]   // (Barry sat out a season in court before he played in it)
+    if (rival) moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} jumps to the rival league.`, p })
+    else if (back) moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} will miss next season.`, p })
+    else if (to == null) moves.push({ kind: 'retire', pos: g, label: lbl, text: p.age >= 30 ? `${p.name} retires at ${p.age}.` : `${p.name} is out of the league.`, p })
+    // (a man the front office dealt for in the season: the league's own history takes him back where he really played)
+    else moves.push({ kind: 'leave', pos: g, label: lbl, text: `${p.name} ${was.has(i) && was.get(i) !== short && was.get(i) === to ? 'goes back to' : 'goes to'} the ${nameOfClub(N, to) ?? 'league'}.`, p })
   }
   return moves
 }
@@ -579,7 +586,7 @@ export function eraDraftInfo(S) {
   for (const [src, r] of [...raw.map(r => ['', r]), ...(afl ?? []).map(r => ['AFL', r])]) {
     const team = clubOf(r[2]), lg = src || (afl ? 'NFL' : twice ? (team ? leagueOf(S, team) : null) ?? 'NFL' : '')
     // (a territorial pick, basketball through 1965: before the first round, no number)
-    const row = { o: r[0], round: r[1], ...(r[0] === 0 ? { terr: true, label: 'Territorial pick' } : {}), team, player: r[3] >= 0 ? D.nameIn(r[3], E.season) : r[4], pos: nfl ? String(r[5] ?? '').toUpperCase() : String(posOf.get(r[3]) ?? ''), col: (nfl ? r[6] : r[5]) ?? null, lg }
+    const row = { o: r[0], round: r[1], ...(r[0] === 0 ? { terr: true, label: 'Territorial pick' } : {}), team, player: r[3] >= 0 ? D.nameIn(r[3], E.season) : r[4], pos: nfl ? String(r[5] ?? '').toUpperCase() : String(posOf.get(r[3]) ?? ''), col: schoolName((nfl ? r[6] : r[5]) ?? null), lg }
     if (row.player) (boards[lg] ??= []).push(row)
   }
   for (const list of Object.values(boards)) {
@@ -1129,7 +1136,7 @@ export function eraRealLine(S, key) {
 // Basketball: the year the season ended.)
 const SINCE = {
   nfl: { OPOY: 1972, DPOY: 1971, CPOY: 1972, PROTECTOR: 2025, freeAgency: 1993, rookieScale: 2011, combine: 1982, shoe: 1985, overtime: 1974 },
-  bucket: { DPOY: 1983, SMOY: 1983, MIP: 1986, CLUTCH: 2023, allNba3: 1989, allDef: 1969, fmvp: 1969, cfmvp: 2022, three: 1986, dunk: 1984, freeAgency: 1989, rookieScale: 1996, minGames: 2024, combine: 2000, shoe: 1973, steals: 1974, fivePos: 1980 },
+  bucket: { DPOY: 1983, SMOY: 1983, MIP: 1986, CLUTCH: 2023, allNba3: 1989, allDef: 1969, fmvp: 1969, cfmvp: 2022, three: 1986, dunk: 1984, freeAgency: 1989, rookieScale: 1996, minGames: 2024, combine: 2000, shoe: 1973, steals: 1974, turnovers: 1978, fivePos: 1980 },
 }
 export const eraHas = (S, what) => { const E = S?.era; if (!E || E.custom) return true; const y = SINCE[S.id]?.[what]; return y == null || E.season >= y }
 
@@ -1149,8 +1156,33 @@ export function moneyFactor(sport, year) {
   const [y0, v0] = L[i], [y1, v1] = L[i + 1], t = (y - y0) / (y1 - y0 || 1)
   return Math.exp(Math.log(v0) + (Math.log(v1) - Math.log(v0)) * t) / CAP_NOW[sport]
 }
+// How far a star's pay stood from the average man's, against today's. The levels above set the average; the top of the
+// scale moved on its own. Football before free agency (1993) was flat: the reserve clause and the Rozelle rule held a
+// star to four to six times the average (1970: about $25,000 the average, $100-150,000 a top quarterback, Namath's
+// $427,000 over three years in 1965 and his $250,000 a year from 1972 the outliers; 1980: $79,000 and about $500,000),
+// where today's top deal is ten to fifteen times it. Basketball the other way: the rival league's bidding (1967-76)
+// paid its stars eight to ten times the average (1970: about $35,000 the average; Abdul-Jabbar's $1.4M over five
+// years in 1969, Maravich's $1.9M over five in 1970), easing back to today's spread by the cap of 1984. As a power on
+// a deal's multiple of today's average (PIVOT, $M): 1 is today's spread; football's floor rises with it (the
+// minimum was $9-12,000 in 1970, not a sixth of the average), and basketball's floor too (a rookie or a twelfth man
+// drew $7-10,000 in the 1960s, about half the average, never a few thousand). Below the average: LOW.
+const PIVOT = { nfl: 5, bucket: 12 }
+const SPREAD = { nfl: [[1976, 0.7], [1993, 1]], bucket: [[1976, 1.35], [1985, 1]] }
+const LOW = { nfl: SPREAD.nfl, bucket: [[1976, 0.6], [1985, 1]] }
+function spreadOf(sport, year, low = false) {
+  const L = (low ? LOW : SPREAD)[sport]; if (!L) return 1
+  if (year <= L[0][0]) return L[0][1]
+  if (year >= L[1][0]) return L[1][1]
+  return L[0][1] + (L[1][1] - L[0][1]) * (year - L[0][0]) / (L[1][0] - L[0][0])
+}
+const spread = (sport, m, year) => {
+  const P = PIVOT[sport]
+  if (!P || !(m > 0)) return m
+  const x = m / P, k = spreadOf(sport, year, x < 1)
+  return k === 1 ? m : P * Math.pow(x, k)
+}
 // $M in today's money → that season's dollars, as a number
-export const eraDollars = (S, m, year = S?.era?.year) => (S?.era && !S.era.custom ? (m ?? 0) * 1e6 * moneyFactor(S.id, year) : (m ?? 0) * 1e6)
+export const eraDollars = (S, m, year = S?.era?.year) => (S?.era && !S.era.custom ? spread(S.id, m ?? 0, year) * 1e6 * moneyFactor(S.id, year) : (m ?? 0) * 1e6)
 // ...and as it's said: "$45,000", "$1.2M"
 export function dollarText(d) {
   const a = Math.abs(d)
@@ -1362,7 +1394,7 @@ export function eraLens(S) {
   if (E.lens) return E.lens
   const y = E.season, g = 1 / K.gk, has = k => eraHas(S, k)
   const T = S.isBucket ? {
-    per: 1, fg: K.fg, ft: K.ft, three: K.three ? clamp(K.tp, 0.7, 1.1) : false, astTov: has('steals') ? null : false, tov: has('steals') ? 1 : false, stocks: has('steals') ? null : false,
+    per: 1, fg: K.fg, ft: K.ft, three: K.three ? clamp(K.tp, 0.7, 1.1) : false, astTov: has('turnovers') ? null : false, tov: has('turnovers') ? 1 : false,   // (turnovers were first kept in 1977-78) stocks: has('steals') ? null : false,
   } : {
     rating: { add: -(NOW_RATING - eraLeagueRating(S)) }, sackPct: K.SK / K.A, ya: K.P / K.A, cmp: K.C, tdPct: K.T / K.A, intPct: K.I / K.A,
     scrimG: K.R, touchG: K.RA, ypTouch: K.Y, recG: K.AC, ypc: K.Y, fp: y >= 1990 ? null : false,
@@ -1383,6 +1415,16 @@ export function eraAward(S, team, A) {
   return lg === 'AFL' ? 'AFL PLAYER OF THE YEAR' : lg === 'NFL' ? 'NFL MVP' : null
 }
 
+// a school as the files spell it, said the way it's known (the football file puts "University of" in front of colleges
+// that never took it, and has the Pacific twice over)
+const SCHOOL = { 'University of U. of Pacific': 'Pacific', 'U. of Pacific': 'Pacific', 'University of Cheyney': 'Cheyney State', 'University of Millersville': 'Millersville',
+  'University of Shippensburg': 'Shippensburg', 'University of Clarion': 'Clarion', 'University of Sonoma State': 'Sonoma State', 'University of Ottawa (Kans.)': 'Ottawa (Kan.)', 'Ohio U.': 'Ohio', 'Southern U.': 'Southern',
+  'Maryland Univ. (Eastern Shore)': 'Maryland-Eastern Shore', 'Boston Univ.': 'Boston University', 'New Mexico Highlands Univ.': 'New Mexico Highlands', 'Elizabeth City State Univ': 'Elizabeth City State',
+  'Illinois (never played college football, was a basketball player)': 'Illinois', 'University of the Pacific (United States)': 'Pacific', 'Central State University, Oh': 'Central State (Ohio)',
+  'Oklahoma State University–Stillwater': 'Oklahoma State', 'Concordia (QB)': 'Concordia (Que.)' }
+// (two schools in the file, "Delta State University; Mississippi Gulf Coast CC": the first, the one he is listed from)
+// (and the long forms as the box scores print them: "University of Akron" is Akron, "Grambling State University" Grambling State)
+export const schoolName = col => (col ? SCHOOL[col] ?? String(col).split(';')[0].trim().replace(/^University of (?:the )?(?!(?:Tampa|New Haven|St\. Thomas|Detroit Mercy|Maine|Rochester|Bridgeport|Baltimore|the District of Columbia)\b)/, '').replace(/ State University$/, ' State') : col)
 // ── the deadline: who can come ───────────────────────────────────────────────
 // The trade cards' candidates (lib/scenarios.js) are today's men. In an era they are that season's: every other club's
 // real players (his own league's, before the merger), each as the cards read one: { name, team, group, role, ovr, attrs, ... }.
@@ -1423,15 +1465,16 @@ const WORDS = {
   nfl: [
     [1994, /every call goes through the middle linebacker's helmet/gi, 'every call comes in from the sideline by hand'], 
     [2009, /concussion protocol/gi, 'the doctors'], [2009, /cleared the first tests/g, 'seen the team doctor'],
-    [1987, /SUNDAY NIGHT/g, 'SUNDAY'], [1987, /Sunday night/g, 'Sunday'], [2006, /THURSDAY NIGHT/g, 'THURSDAY'], [1970, /PRIME TIME/g, 'NATIONAL TV'], [2006, /Flexed/g, 'Moved'], [2006, /flexed/g, 'moved'],
+    [1987, /SUNDAY NIGHT/g, 'SUNDAY'], [1987, /Sunday night/g, 'Sunday'], [2006, /THURSDAY NIGHT/g, 'SUNDAY'], [1970, /PRIME TIME/g, 'NATIONAL TV'], [2006, /Flexed/g, 'Moved'], [2006, /flexed/g, 'moved'],
     [2024, /The onside kick has been declared/g, 'They line up for the onside kick'], [1995, /\bOTAs\b/g, 'spring workouts'],
     [1975, /in the shotgun/g, 'under center'], [1975, /from the shotgun/g, 'from under center'], [1995, /wide-zone/g, 'sweep'], [1990, /veteran schedule: Wednesdays off/g, 'veteran\'s schedule: a lighter Wednesday'],
     [1973, /on the JUGS machine after practice/g, 'catching balls after practice'], [1973, /on the JUGS machine/g, 'catching extra balls'], [1973, /JUGS machine/g, 'extra work'], [1976, /turf toe/g, 'sprained toe'], [1976, /TURF TOE/g, 'SPRAINED TOE'], [1976, /Turf toe/g, 'Sprained toe'], [1990, /high ankle sprain/g, 'sprained ankle'], [1990, /HIGH ANKLE SPRAIN/g, 'SPRAINED ANKLE'], [1990, /High ankle sprain/g, 'Sprained ankle'],
     [1985, /TORN ACL/g, 'TORN KNEE LIGAMENTS'], [1985, /Torn ACL/g, 'Torn knee ligaments'], [1985, /MCL SPRAIN/g, 'SPRAINED KNEE'], [1985, /TORN MENISCUS/g, 'TORN KNEE CARTILAGE'], [1985, /Torn meniscus/g, 'Torn knee cartilage'], [1995, /LISFRANC FRACTURE/g, 'BROKEN FOOT'], [1990, /PLANTAR FASCIITIS/g, 'BRUISED HEEL'], [1990, /Plantar fasciitis/g, 'Bruised heel'],
     [2006, /FLEXED OUT/g, 'SPLIT OUT'], [1995, /The run fits get loose/g, 'The run defense gets loose'], [1990, /a three-technique/g, 'a tackle'], [1970, /Offensive coordinator/g, 'Offensive coach'], [1970, /Defensive coordinator/g, 'Defensive coach'],
     [1992, /TARGET SHARE/g, 'PASSES HIS WAY'], [1992, /TARGETS \/ GAME/g, 'PASSES HIS WAY / GAME'], [1992, /YARDS \/ TARGET/g, 'YARDS / PASS HIS WAY'], [1992, /\btargets\b/g, 'passes thrown his way'], [1985, /long snapper/g, 'center'], [1985, /A new strength staff/g, 'A new trainer'], [1985, /The strength staff wants/g, 'The trainer wants'], [1985, /strength staff/g, 'trainers'], [1990, /goes to a silent count/g, 'has to go on the ball'], [1985, /\bon tape\b/g, 'on film'], [1985, /watches tape/g, 'watches film'],
-    [1970, /special teams coach\b/g, 'kicking coach'], [1985, /special teams coordinator/g, 'kicking coach'], [1970, /offensive coordinator/g, 'offensive coach'], [1970, /\bThe coordinator\b/g, 'The offensive coach'], [1970, /\bthe coordinator\b/g, 'the offensive coach'], [1990, /spends the spring with a private kicking coach/g, 'spends the spring kicking on his own'], [2010, /on the third day/g, 'in the late rounds'],
+    [1970, /special teams coach\b/g, 'kicking coach'], [1985, /special teams coordinator/g, 'kicking coach'], [1970, /offensive coordinator/g, 'offensive coach'], [1970, /defensive coordinator/g, 'defensive coach'], [1970, /\bThe coordinator\b/g, 'The offensive coach'], [1970, /\bthe coordinator\b/g, 'the offensive coach'], [1990, /spends the spring with a private kicking coach/g, 'spends the spring kicking on his own'], [2010, /on the third day/g, 'in the late rounds'],
     [1975, /The agent wants an extension now\./g, 'He wants a new contract before camp.'], [1985, /torn ACL/g, 'torn knee ligaments'], [1985, /MCL sprain/g, 'sprained knee'], [1985, /torn meniscus/g, 'torn knee cartilage'], [1995, /Lisfranc fracture/g, 'broken foot'], [1990, /plantar fasciitis/g, 'bruised heel'], [1985, /Special teams coordinator/g, 'Kicking coach'],
+    [1980, /He works the slot\./g, 'He lines up on the other side.'], [1980, /can move him inside, away from the matchup/g, 'can flip him to the other side, away from the matchup'], [1980, /Move inside, away from him/g, 'Flip to the other side'],
     [2005, /edge rushers/g, 'defensive ends'], [2005, /edge rusher/g, 'defensive end'], [2005, /\bEDGE(\d)?\b/g, 'DE$1'],
     [1993, /in free agency/g, 'in trades'], [1993, /two stars signed in a week/g, 'two trades in a week'], [1993, /spend big/g, 'deal for help'],
     [1982, /Sat out the combine and worked out at his pro day/g, 'Sat out the scouts\' workouts'], [1982, /^Pro day$/g, 'Sat out'], [1982, /his (?:college )?tape and his pro day/g, 'his college film'],

@@ -539,7 +539,7 @@ const NBA_ALL = [
         body: c.clubName ? `Two deals on the table. ${star.name} from the ${clubNick(c, star.team)} for next year's picks, or ${stop.name} from the ${clubNick(c, stop.team)} for the bench. Or stand pat.` : `Two deals on the table. ${star.name} from ${star.team} for next year's picks, or ${stop.name} from ${stop.team} for the bench. Or stand pat.`,
         options: [
           o('rental', `Trade for ${star.name}`, dealFx(d, star, { off: 2 }), `${star.name} is a second scorer the rest of the way.`),
-          o('depth', `Trade for ${stop.name}`, dealFx(d, stop, { def: 1.5 }), `${stop.name} takes the other team's best player in the fourth quarter.`),
+          o('depth', `Trade for ${stop.name}`, dealFx(d, stop, { def: 1.5 }), eraMen ? `${stop.name} gives the second unit a veteran's minutes the rest of the way.` : `${stop.name} takes the other team's best player in the fourth quarter.`),   // (an old era's man is any good player of that season, not a stopper)
           o('pat', 'Stand pat', { team: { off: 0.5, def: 0.5 } }, 'Chemistry intact.'),
         ] }
     } },
@@ -1044,7 +1044,8 @@ const LIFE_TE = [
         o('stay', 'Stay in and block', { attr: { blocking: 1, routeRunning: -1 }, team: { off: 0.5 }, tag: 'IN-LINE' }, 'The backs find room. He runs fewer routes.'),
         o('route', 'Ask to stay in the pattern', { attr: { routeRunning: 1 }, team: { off: -0.5 } }, 'His catches keep coming. The run game stays stuck.'),
       ] }) },
-  { id: 'te-flex', at: ['early', 'mid'], w: 3, when: c => starts(c) && !!c.cr.men('te')[0] && c.T.has('routeRunning') && c.T.has('blocking') && c.T.has('strength'),
+  { id: 'te-flex', at: ['early', 'mid'], w: 3, when: c => starts(c) && !c.before(1980) &&   // (the move tight end, split out and in the slot: an 80s idea)
+    !!c.cr.men('te')[0] && c.T.has('routeRunning') && c.T.has('blocking') && c.T.has('strength'),
     make: c => { const te2 = c.cr.men('te')[0]; return { kicker: 'TWO TIGHT ENDS', title: 'In line, or split out',
       body: `The offense is going to two tight ends: ${c.name} and ${te2.name}. One lines up next to the tackle. The other moves around the formation.`,
       options: [
@@ -1144,7 +1145,7 @@ const LIFE_LB = [
   { id: 'lb-dot', at: ['early', 'mid'], w: 4, when: c => starts(c) && c.cr.year >= 2 && c.k >= 2 && !!top(c.cr.room) && c.T.has('playRecognition') && c.T.has('tackling'),
     // (before 2008 no defender wore a radio: the calls came in by hand signal, and one man in the huddle made them)
     make: c => { const lb = top(c.cr.room), old = c.before(2008), tag = old ? 'CALLING THE DEFENSE' : 'GREEN DOT'; return { kicker: old ? 'THE DEFENSIVE CALLS' : 'THE GREEN DOT', title: old ? 'Calling the defense' : 'The radio helmet',
-      body: old ? `${lb.name} calls the defense this season: he takes the signal from the sideline and sets the huddle. The coordinator wants to give the calls to ${c.name}.`
+      body: old ? `${lb.name} calls the defense this season: he takes the signal from the sideline and sets the huddle. The defensive coordinator wants to give the calls to ${c.name}.`
         : `The green dot is on ${lb.name}'s helmet this season: he gets the call from the sideline and sets the defense. The coordinator wants to move it to ${c.name}.`,
       options: [
         o('take', old ? 'Take the calls' : 'Take the green dot', gam(pOf(c, 0.5, ['playRecognition', 'leadership'], 0.06), { team: { def: 1 }, tag }, 'The defense lines up right and plays fast.',

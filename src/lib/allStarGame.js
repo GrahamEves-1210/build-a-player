@@ -128,9 +128,11 @@ export function asgBeat(c, D, k, { at, hurt = null, first = true, count = 0 } = 
     notes.push({ note: `${c.name} is left off the ${cf} ${Conf} All-Star team. ${L.ppg} points a game wasn't enough with the coaches.`, noteKind: 'ALL-STAR' })
   }
   const mine = (box.E.concat(box.W)).find(x => x.me)
+  // ("1 assist", not "1 assists": an old era's line; today's careers keep their saved wording as it was)
+  const one = n => n === 1 && !!T?.era && !T.era.custom
   const score = `${box.win === 'E' ? `East ${box.e}, West ${box.w}` : `West ${box.w}, East ${box.e}`}`
   const mvp = box.mvp === c.name ? `${c.name} is the MVP` : `${box.mvp} is the MVP`
-  notes.push({ note: `${score}. ${mine ? `${c.name}: ${mine.pts} points, ${mine.reb} rebounds and ${mine.ast} assists in ${mine.min} minutes. ` : ''}${mvp}.`, noteKind: 'ALL-STAR GAME', asg: 1 })
+  notes.push({ note: `${score}. ${mine ? `${c.name}: ${mine.pts} ${one(mine.pts) ? 'point' : 'points'}, ${mine.reb} ${one(mine.reb) ? 'rebound' : 'rebounds'} and ${mine.ast} ${one(mine.ast) ? 'assist' : 'assists'} in ${mine.min} minutes. ` : ''}${mvp}.`, noteKind: 'ALL-STAR GAME', asg: 1 })
   return { set: { asg: { at: k, sel, ...(starter && { starter: 1 }), line: L, ...(hurt && { hurt }), box } }, notes }
 }
 const ord = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`

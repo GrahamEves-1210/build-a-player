@@ -34,6 +34,7 @@ html.bap-reduce-motion .cl-in { animation-name: cl-fade; }
 .cl-hof { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--bap-r-1); border: 1px solid var(--ag-line-hi); color: var(--ag-text-2); background: rgba(0,0,0,.22); }
 .cl-hof svg { flex: none; }
 .cl-hof b { flex: 1; min-width: 0; font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1.6px; line-height: 1.1; }
+.cl-hof b .cl-hof-sub { display: block; margin-top: 4px; font-family: var(--ag-body); font-size: 13px; letter-spacing: .2px; line-height: 1.25; text-transform: none; opacity: .85; }
 .cl-hof em { display: flex; flex-direction: column; align-items: flex-end; font-style: normal; font-family: var(--ag-display); font-size: 22px; line-height: 1; }
 .cl-hof em small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; opacity: .8; }
 .cl-hof.is-in { color: #1d1503; border-color: transparent; background: var(--bap-gold); box-shadow: none; }

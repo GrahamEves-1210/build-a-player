@@ -48,7 +48,7 @@ import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { hasEras, isCustomEra, eraMeta } from '../../lib/eraMeta'
 import EraPick, { PoolSheet, poolChoices, RosterMenu } from './EraPick'   // (a new career's era, its roster files, and the build's pool)
-import { careerEraReady, ensureCareerEra, eraMissing, eraLabel, eraSeasonOver, seriesLen } from '../../lib/career'
+import { careerEraReady, ensureCareerEra, eraMissing, eraLabel, eraSeasonOver, seriesLen, twoWide, oldEraSeason, hofLine, dealTotalText } from '../../lib/career'
 import { eraInSeason, hasEraTimeline } from '../../lib/eraTimeline'
 import { EraBriefing, EraYear, EraHistory } from './CareerEraLeague'   // (an old era's league around him: lib/eraTimeline.js)
 import { loadRoster } from '../../lib/customRosters'
@@ -598,7 +598,7 @@ function PastCareer({ r, S, onClose }) {
           <span className="cr-past-tier">
             <b>{String(a.legacy.tier).toUpperCase()}</b>
             <small>{a.legacy.ranked ? `No. ${a.legacy.rank} ${S.isBucket ? '' : `${POS_LABEL[pos] ?? ''} `}career ever` : (a.legacy.of > 1 ? `Outside the top ${a.legacy.of}` : 'Not on the board yet')}</small>
-            <small>{a.hof?.in ? `${S.isSoccer ? 'Legend' : 'Hall of Fame'} · ${a.hof.ballot} (${a.hof.pct}%)` : a.hof?.ballot ?? ''}</small>
+            <small>{a.hof?.in ? (S.isSoccer ? `Legend · ${a.hof.ballot}` : (() => { const h = hofLine(S.isBucket ? 'bucket' : S.isBaseball ? 'baseball' : 'nfl', a.hof, a.seasons?.[a.seasons.length - 1]?.season); return !h ? `Hall of Fame · ${a.hof.ballot} (${a.hof.pct}%)` : `${h.head.replace('HALL OF FAME', 'Hall of Fame').replace('CLASS OF', 'class of')} · ${h.sub.split(' · ')[0]}` })()) : a.hof?.ballot ?? ''}</small>
             <small>Retired at {a.age}{a.college ? ` · ${a.college}` : ''}</small>
           </span>
         </section>
@@ -1077,9 +1077,10 @@ function Lineup({ c }) {
               <At p={dts[1]} slot="DT2" col={4} row={1} low={tight} />
               <At p={edges[1]} slot={`R${eraWords(c, 'EDGE')}`} col={5} row={1} />
               <At p={cbs[1]} slot="CB" col={6} row={1} edge="r" low={tight} />
-              <At p={lbs[1]} slot="WILL" col={2} row={2} />
-              <At p={lbs[0]} slot="MIKE" col="3 / 5" row={2} />
-              <At p={lbs[2]} slot="SAM" col={5} row={2} />
+              {/* (before 1980 the box scores and the programs read left, middle and right linebacker) */}
+              <At p={lbs[1]} slot={(oldEraSeason(c) ?? 9999) < 1980 ? 'LLB' : 'WILL'} col={2} row={2} />
+              <At p={lbs[0]} slot={(oldEraSeason(c) ?? 9999) < 1980 ? 'MLB' : 'MIKE'} col="3 / 5" row={2} />
+              <At p={lbs[2]} slot={(oldEraSeason(c) ?? 9999) < 1980 ? 'RLB' : 'SAM'} col={5} row={2} />
               <At p={ss[0]} slot="S" col={2} row={back} />
               <At p={ss[1]} slot="S" col={5} row={back} />
             </>
@@ -1090,6 +1091,32 @@ function Lineup({ c }) {
           {/* PG, SG and SF on the first row, PF and C on the second, each under his spot (lib/career.js hoopLineup) */}
           <div className="crl-row">{L.guard.map(p => <Man key={p.name} p={p} slot={eraWords(c, p.slot ?? 'G')} />)}</div>
           <div className="crl-row">{L.big.map(p => <Man key={p.name} p={p} slot={eraWords(c, p.slot ?? 'F/C')} />)}</div>
+        </div>
+      ) : twoWide(c) ? (
+        // the base offense of the day (before 1990), seen from behind it: the split end on the line to the left, the five
+        // linemen and the tight end, the flanker off the line to the right, the quarterback under center and two backs.
+        // Before 1978 the pro set's words (split end, flanker, halfback and fullback, side by side); then the I, the
+        // fullback in front of the tailback, and the receivers called receivers
+        <div className="crl-field crl-form crl-form--off">
+          {(() => {
+            const pro = (oldEraSeason(c) ?? 9999) < 1978
+            return <>
+              <i className="crl-los" />
+              <At p={L.wr[0]} slot={pro ? 'SE' : 'WR'} col={1} row={1} edge="l" />
+              {L.ol.map((p, i) => <At key={p.name} p={p} slot={p.slot ?? ['LT', 'LG', 'C', 'RG', 'RT'][i]} col={i + 2} row={1} low={i % 2 === 0} />)}
+              <At p={L.te[0]} slot="TE" col={7} row={1} />
+              <At p={L.wr[1]} slot={pro ? 'FL' : 'WR'} col={8} row={2} edge="r" />
+              <At p={L.qb[0]} slot="QB" col={4} row={2} />
+              {pro ? <>
+                <At p={L.rb[0]} slot="HB" col={3} row={3} />
+                <At p={L.fb?.[0]} slot="FB" col={5} row={3} />
+              </> : <>
+                <At p={L.fb?.[0]} slot="FB" col={4} row={3} />
+                <At p={L.rb[0]} slot="RB" col={4} row={4} />
+              </>}
+              {c.pos === 'k' && L.k?.[0] && <At p={L.k[0]} slot="K" col={6} row={pro ? 4 : 5} />}
+            </>
+          })()}
         </div>
       ) : (
         // 11 personnel, seen from behind the offense: a receiver split wide on each side, the
@@ -2444,7 +2471,7 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
       <Analytics key={s.year} c={c} s={s} />
       <div className="cl-season-notes">
         {s.from && <p><b>Traded</b> {`At the deadline, from the ${s.from.teamName}: ${s.from.wins}–${s.from.losses} there, ${s.wins - s.from.wins}–${s.losses - s.from.losses} with the ${c.era ? nick(s.teamName ?? '') : (s.teamName ?? '').split(' ').pop()}, who went ${s.from.teamWins}–${s.from.teamLosses}`}</p>}
-        {s.rounds?.length > 0 && <p><b>{S.isSoccer ? 'The big nights' : 'Playoffs'}</b> {s.rounds.map(r => (S.isSoccer ? `${r.won ? 'W' : 'L'} ${tieText(r)} ${r.opponent}` : `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${String(r.opponent ?? '').split(' ').pop()}`)).join(' · ')}</p>}
+        {s.rounds?.length > 0 && <p><b>{S.isSoccer ? 'The big nights' : 'Playoffs'}</b> {s.rounds.map(r => (S.isSoccer ? `${r.won ? 'W' : 'L'} ${tieText(r)} ${r.opponent}` : `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${nick(String(r.opponent ?? ''))}`)).join(' · ')}</p>}
         {S.isSoccer && s.wc?.called && <p><b>World Cup {s.wc.year}</b> {s.wc.champion ? 'Winners' : s.wc.finish}, {s.wc.goals} {s.wc.goals === 1 ? 'goal' : 'goals'}</p>}
         {S.isSoccer && s.cont?.called && <p><b>{s.cont.short ?? s.cont.name} {s.cont.year}</b> {s.cont.champion ? 'Winners' : s.cont.finish}, {s.cont.goals} {s.cont.goals === 1 ? 'goal' : 'goals'}</p>}
         {S.isSoccer && s.moved && <p><b>January</b> {s.moved.loan ? `On loan at ${s.moved.toName} from ${s.moved.fromName}` : `Signed for ${s.moved.toName} from ${s.moved.fromName}`}</p>}
@@ -2484,11 +2511,15 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
   const rows = [...greats.slice(Math.max(0, at - 2), at), { me: true }, ...greats.slice(at, at + 2).map(x => ({ ...x, rank: x.rank + 1 }))]
   // (an era's basketball career by its seasons, 1995-96 TO 2013-14, as the league writes them)
   const years = !c.seasons.length ? '' : S.isSoccer || (c.sport === 'bucket' && c.era && !String(c.era).startsWith('custom')) ? (c.seasons.length === 1 ? seasonOf(c.seasons[0].season) : `${seasonOf(c.seasons[0].season)} TO ${seasonOf(c.seasons[c.seasons.length - 1].season)}`) : `${c.seasons[0].season}–${c.seasons[c.seasons.length - 1].season}`
-  const teams = t.teams.map(s => ({ s, n: c.seasons.filter(x => x.team === s).length }))
+  const teams0 = t.teams.map(s => ({ s, n: c.seasons.filter(x => x.team === s).length }))
+  // (an old era: a club that moved or took a new name is one team, said by each of its names: the Warriors of San
+  // Francisco, then Golden State)
+  const heir = sh => { let x = sh; for (const [a, b] of c.relocations ?? []) if (a === x) x = b; return x }
+  const teams = c.relocations?.length ? [...new Set(teams0.map(x => heir(x.s)))].map(h => ({ s: h, names: teams0.filter(x => heir(x.s) === h).map(x => c.seasons.find(y => y.team === x.s)?.teamName ?? S.teamOf(x.s).name) })) : teams0
   const pick = c.draft?.pick
   const story = [
     S.isSoccer ? (pick?.team ? `Signed his first contract at ${S.teamOf(pick.team).name}, aged ${c.seasons[0]?.age ?? 17}.` : null) : pick ? `Drafted No. ${pick.o} overall in ${c.seasons[0]?.season ?? c.season}.` : null,
-    S.isSoccer ? (teams.length === 1 ? `One club, start to finish: ${S.teamOf(teams[0].s).name}.` : `${teams.length} clubs.`) : teams.length === 1 ? `One team, start to finish: the ${S.teamOf(teams[0].s).name}.` : `${teams.length} teams.`,
+    S.isSoccer ? (teams.length === 1 ? `One club, start to finish: ${S.teamOf(teams[0].s).name}.` : `${teams.length} clubs.`) : teams.length === 1 ? `One team, start to finish: the ${teams[0].names?.length > 1 ? teams[0].names.join(', then the ') : S.teamOf(teams[0].s).name}.` : `${teams.length} teams.`,
     S.isSoccer && t.caps ? `${t.caps} caps and ${t.intlGoals} goals for ${theNation(c.nation)}.` : null,
     c.unretired && cb ? `Came out of retirement at ${c.unretired.age} for ${cb.played} more ${cb.played === 1 ? 'season' : 'seasons'}.` : null,
     `Retired${c.unretired ? ' for good' : ''} at ${c.age}.`,
@@ -2550,8 +2581,9 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
           {c.hof && (
             <div className={`cl-hof${c.hof.in ? ' is-in' : ''}`}>
               <IconCrown size={17} />
-              <b>{S.isSoccer ? c.hof.ballot.toUpperCase() : c.hof.in ? `HALL OF FAME · ${c.hof.ballot.toUpperCase()}` : c.hof.ballot.toUpperCase()}</b>
-              {!S.isSoccer && (c.hof.in || L.score >= 140) && <em>{c.hof.pct}%<small>OF THE VOTE</small></em>}
+              {(() => { const h = hofLine(c.sport, c.hof, c.seasons[c.seasons.length - 1]?.season); return h ? <b>{h.head}<small className="cl-hof-sub">{h.sub}</small></b> : <b>{c.hof.in && !S.isSoccer ? `HALL OF FAME · ${c.hof.ballot.toUpperCase()}` : c.hof.ballot.toUpperCase()}</b> })()}
+              {/* (baseball's writers publish their vote; Canton's and Springfield's committees never have) */}
+              {S.isBaseball && (c.hof.in || L.score >= 140) && <em>{c.hof.pct}%<small>OF THE VOTE</small></em>}
             </div>
           )}
           <p className="cl-story">{story}</p>
@@ -2673,6 +2705,10 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
 }
 
 // ── Playoffs: a round, its moment, the result ────────────────────────────────
+// a series that went long, said the way it's said ("won it in seven"): the last two games of a best of five or seven,
+// the third of a best of three; the winner's count says how long it was
+const GAMES_WORD = ['', '', 'two', 'three', 'four', 'five', 'six', 'seven']
+const seriesWent = x => { const need = Math.max(x.mySc, x.oppSc), n = x.mySc + x.oppSc, full = 2 * need - 1; return (need >= 3 && n >= full - 1) || (need === 2 && n === 3) ? GAMES_WORD[n] ?? null : null }
 function Playoffs({ c, setCareer, onBook }) {
   const S = sportOf(c), logoFor = S.logo
   const po = c.active.po
@@ -2715,7 +2751,7 @@ function Playoffs({ c, setCareer, onBook }) {
               ))}
             </div>
             <b>{x.won ? (x.name === S.final ? 'Champions.' : `Through to the ${po.rounds[po.rounds.findIndex(r => r.name === x.name) + 1]?.name ?? 'next round'}.`) : `Season over in the ${x.name}.`}</b>
-            <small>{GAME_LINE[c.pos]?.(x) ?? ''}{x.perGame ? ' a game' : ''} · {x.auto ? (x.series && Math.min(x.mySc, x.oppSc) >= 2 ? `${x.won ? 'won it' : 'lost it'} in ${['six', 'seven'][Math.min(x.mySc, x.oppSc) - 2]}` : x.won ? 'never in doubt' : 'never close') : `the moment went ${!(x.hit ?? x.score >= 0.5) ? 'wrong' : x.score >= 0.85 ? 'perfectly' : 'right'}`}{x.swing ? <> · {x.swing}</> : null}</small>
+            <small>{GAME_LINE[c.pos]?.(x) ?? ''}{x.perGame ? ' a game' : ''} · {x.auto ? (x.series && seriesWent(x) ? `${x.won ? 'won it' : 'lost it'} in ${seriesWent(x)}` : x.won ? 'never in doubt' : 'never close') : `the moment went ${!(x.hit ?? x.score >= 0.5) ? 'wrong' : x.score >= 0.85 ? 'perfectly' : 'right'}`}{x.swing ? <> · {x.swing}</> : null}</small>
           </div>
         )}
         {po.stage === 'done'
@@ -2758,7 +2794,7 @@ export function Talks({ c, setCareer, onSign = null, onClose = null }) {
       <div className="cr-talks-terms">
         {soccer
           ? <><span className="cr-offer-money"><b>{wageText(t.perYear, t.team).replace(' a week', '')}</b><small>A WEEK</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{dealTotal(t)}</b><small>TOTAL</small></span></>
-          : <><span className="cr-offer-money"><b>{cash(c, t.perYear)}</b><small>A YEAR</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{cash(c, r1(t.perYear * t.years))}</b><small>TOTAL</small></span></>}
+          : <><span className="cr-offer-money"><b>{cash(c, t.perYear)}</b><small>A YEAR</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{dealTotalText(c, t.perYear, t.years)}</b><small>TOTAL</small></span></>}
       </div>
       {soccer && t.kind === 'bid' && t.fee != null && <p className="cr-note cr-talks-fee">{t.clause === 'release' ? `${t.fit.name} have met his release clause, ${feeText(t.fee, c.team)}. ${c.fit?.name ?? 'His club'} cannot turn it down: the move is his call.` : t.clause === 'relegation' ? `${t.fit.name} have triggered his relegation clause: ${feeText(t.fee, c.team)}. The move is his call.` : `A ${feeText(t.fee, c.team)} fee is agreed with ${c.fit?.name ?? 'his club'}. The terms are his to settle.`}</p>}
       <div className="cr-badges">{(t.noTrade || (soccer && talksClause(c, t) != null)) && <span className="cr-badge is-gold"><IconShield size={12} /> {soccer ? `RELEASE CLAUSE${talksClause(c, t) != null ? ` · ${clauseText(talksClause(c, t), t.team)}` : ''}` : 'NO-TRADE'}</span>}{t.starter && <span className="cr-badge is-gold"><IconStar size={12} /> {soccer ? 'FIRST-TEAM PROMISE' : 'STARTER'}</span>}</div>

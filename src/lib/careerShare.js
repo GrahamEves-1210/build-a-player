@@ -6,7 +6,7 @@
 // screen, the offseason recap).
 
 import { IS_APP, shareNative } from './platform'
-import { sportOf, careerTotals, legacyOf, legacyTiers, HEADLINE_STATS, STAT_LABEL, AWARD_NAME, awardWord, POS_NAME, POS_LABEL, comebackYear, seasonRecord } from './career'
+import { sportOf, careerTotals, legacyOf, legacyTiers, HEADLINE_STATS, STAT_LABEL, AWARD_NAME, awardWord, POS_NAME, POS_LABEL, comebackYear, seasonRecord, hofLine } from './career'
 // each sport's look on a card: football teal, basketball orange, soccer black and white
 // (a sport that loads on its own brings its own: baseball's ball leather and red stitching, S.card)
 const accentOf = S => S.card?.accent ?? (S.isSoccer ? '#f4f4f5' : S.isBucket ? '#fdba74' : '#86ECBA')
@@ -210,7 +210,7 @@ export async function careerShareCanvas(c, { username } = {}) {
   const RY = PY + PH + 28
   if (c.hof?.in) {
     box(ctx, PAD, RY, W - PAD * 2, 96, 48); ctx.fillStyle = goldGrad(ctx, PAD, W - PAD); ctx.fill()
-    const s = S.isSoccer ? c.hof.ballot.toUpperCase() : `HALL OF FAME · ${c.hof.ballot.toUpperCase()}`
+    const s = S.isSoccer ? c.hof.ballot.toUpperCase() : hofLine(c.sport, c.hof, c.seasons?.[c.seasons.length - 1]?.season)?.head ?? 'HALL OF FAME'
     const fs = fit(ctx, s, BEBAS, 52, W - PAD * 2 - 160, 4)
     ctx.font = `${fs}px ${BEBAS}`; const sw = ctx.measureText(s).width + s.length * 4
     icon(ctx, 'crown', W / 2 - sw / 2 - 30, RY + 27, 42, '#1d1503')

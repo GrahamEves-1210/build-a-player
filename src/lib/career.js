@@ -765,6 +765,8 @@ const fmtStat = v => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(
 // an old era's career reads it in that season's dollars ("$45,000"): lib/era.js eraMoney. season: the career's year
 // the money is for (a past season's pay: that season's dollars).
 export const moneyText = (c, m, season = c?.season) => { const S = sportOf(c); return S.era && !S.era.custom ? eraMoney(S, m, season) : `$${m}M` }
+// (a deal's whole value: its years at that season's yearly figure, so the total is always the year times the years)
+export const dealTotalText = (c, perYear, years, season = c?.season) => { const S = sportOf(c); return S.era && !S.era.custom ? dollarText(eraDollars(S, perYear, season) * years) : `$${Math.round(perYear * years * 10) / 10}M` }
 // (the same for a list of seasons' pay added up, each in its own year's dollars)
 export const earningsText = c => { const S = sportOf(c); if (!S.era || S.era.custom) return `$${c.earnings ?? 0}M`; const paid = (c.seasons ?? []).reduce((s, x) => s + (x.pay != null ? eraDollars(S, x.pay, x.season) : 0), 0); return dollarText(paid) }
 export const CAREER_SLOTS = 5
@@ -1433,6 +1435,16 @@ function dlFront(room, spot = null) {
   for (const p of sorted) if (men.length < want && !men.includes(p)) men.push(p)
   return men
 }
+// Football's base offense of the day: before 1990 two receivers started (a split end and a flanker, with a tight end and
+// two backs: the pro set, then the I); the third receiver was a reserve who came on for passing downs. From the 1990s the
+// three-receiver set was an every-down look. (Today's careers: three, as always.)
+// A first-round pick's deal before the rookie wage scale (football, 2011): the top of the draft was paid about twice
+// what it is now against the league's money (1995: Ki-Jana Carter's $19.2M over seven years, 7% of a $37.1M cap;
+// today's first pick about 4%), and in the bidding war of 1965-66 more. Old eras only.
+const rookieDeal = (c, S, o) => { const d = S.draft.rookie(o), E = oldEra(c); return E && c.sport === 'nfl' && E.season < 2011 && o <= 32 ? { ...d, perYear: Math.round(d.perYear * 1.8 * 10) / 10 } : d }
+export const oldEraSeason = c => oldEra(c)?.season ?? null
+export const twoWide = c => c?.sport === 'nfl' && (oldEra(c)?.season ?? 9999) < 1990
+const startersAt = (c, S, g) => (g === 'wr' && twoWide(c) ? 2 : S.starters[g])
 export function depthChart(c, roster = c.roster ?? (c.team ? rosterOf(c, c.team) : null)) {
   const S = sportOf(c)
   // DBs: only the players at his spot (corners with corners, safeties with safeties), two start; a line the same (edges, tackles)
@@ -1462,7 +1474,7 @@ export function depthChart(c, roster = c.roster ?? (c.team ? rosterOf(c, c.team)
     all.splice(him && w?.kind !== 'traded' ? at : Math.min(at, all.length), 0, me)
   }
   const idx = all.findIndex(p => p.you)
-  const starters = own ? own.starters : db || dl ? 2 : ol || hoop ? 1 : S.starters[c.pos]
+  const starters = own ? own.starters : db || dl ? 2 : ol || hoop ? 1 : startersAt(c, S, c.pos)
   return { all, idx, starters, starter: idx < starters, ahead: all.slice(0, idx), label: own ? own.label(idx + 1) : hoop ? `${mySpot}${idx + 1}` : ol ? `${olSpot(c)}${idx + 1}` : dl ? `${dlSpotLabel(dlSpot(c))}${idx + 1}` : db ? `${dbSpot(c) === 's' ? 'S' : 'CB'}${idx + 1}` : S.depthLabel(c.pos, idx + 1) }
 }
 // The starters, you in your spot if you've won it
@@ -1471,7 +1483,9 @@ export function lineup(c, roster = c.roster ?? (c.team ? rosterOf(c, c.team) : n
   const dc = depthChart(c, roster)
   if (S.isBucket && !S.x?.depth) return hoopLineup(c, roster, dc)
   const out = {}
-  for (const g of S.groups) out[g] = g === c.pos ? dc.all.slice(0, dc.starters) : (roster?.[g] ?? []).slice(0, S.starters[g])
+  for (const g of S.groups) out[g] = g === c.pos ? dc.all.slice(0, dc.starters) : (roster?.[g] ?? []).slice(0, startersAt(c, S, g))
+  // (the second back: the fullback beside the starter, in the years of the two-back sets)
+  if (twoWide(c)) out.fb = (c.pos === 'rb' ? dc.all : roster?.rb ?? []).filter(p => !p.you && !out.rb?.includes(p)).slice(0, 1)   // (never him: a backup back is a backup)
   // DBs: his spot's two starters (him among them if he's won it) and the other spot's two
   // (four different players always: a spot with nobody left at it borrows the next best DB,
   // and a name already shown isn't shown again; older saves can have both)
@@ -1513,7 +1527,7 @@ export function lineup(c, roster = c.roster ?? (c.team ? rosterOf(c, c.team) : n
     out.ol = line.map((p, i) => p ?? (left.length ? { ...left.shift(), slot: OL_SPOTS[i] } : null)).filter(Boolean)
   }
   // everyone not starting, all positions, best first (basketball's bench)
-  const reserves = S.groups.flatMap(g => (g === c.pos ? dc.all : roster?.[g] ?? []).slice(S.starters[g])).sort((a, b) => b.ovr - a.ovr)
+  const reserves = S.groups.flatMap(g => (g === c.pos ? dc.all : roster?.[g] ?? []).slice(startersAt(c, S, g))).sort((a, b) => b.ovr - a.ovr)
   return { ...out, bench: dc.all.slice(dc.starters), reserves, depth: dc }
 }
 // Basketball's five, PG to C: the starter at his spot (him, once he's won it), then the other four from the rest of
@@ -2374,7 +2388,7 @@ function nflDraft(c) {
   const picks = [...before, me]
   const roster = makeRoster(team, sportKey(c))
   const fit = teamFit(team, c.pos, { roster, name: c.name, sport: sportKey(c), spot: lineSpot(c) })
-  const contract = udfa ? { kind: 'rookie', years: 3, left: 3, perYear: 0.9, option: false, udfa: true } : S.draft.rookie(p.o)
+  const contract = udfa ? { kind: 'rookie', years: 3, left: 3, perYear: 0.9, option: false, udfa: true } : rookieDeal(c, S, p.o)
   const met = (c.draft.interviews ?? []).some(x => x.team === team && !talkSkipped(x))
   const lbl = udfa ? null : pickLabel(p.o, c.sport)
   const text = udfa ? `Went undrafted. Signed with the ${fit.name} as a free agent the night the draft ended` : `Drafted in round ${lbl.round}, pick ${lbl.slot} (No. ${p.o} overall) by the ${fit.name}${met ? ' (they interviewed him)' : ''}`
@@ -2735,7 +2749,7 @@ function runDraftAsIs(c) {
   picks.push(udfa ? { o: last + 1, round: S.draft.rounds, slot: 0, team: mine.team, you: true, udfa: true } : { o: mine.o, ...pickLabel(mine.o, sportKey(c)), team: mine.team, you: true, trade: !!mine.trade })
   const roster = makeRoster(mine.team, sportKey(c))
   const fit = teamFit(mine.team, c.pos, { roster, name: c.name, sport: sportKey(c), spot: lineSpot(c) })
-  const contract = udfa ? { kind: 'rookie', years: 3, left: 3, perYear: 0.9, option: false, udfa: true } : S.draft.rookie(mine.o)
+  const contract = udfa ? { kind: 'rookie', years: 3, left: 3, perYear: 0.9, option: false, udfa: true } : rookieDeal(c, S, mine.o)
   const met = (c.draft.interviews ?? []).some(x => x.team === mine.team)
   const lbl = pickLabel(mine.o, sportKey(c))
   return { ...c, phase: 'draft', step: 'day', draft: { ...c.draft, picks, pick: picks[picks.length - 1] }, team: mine.team, roster, fit, contract, decisions: [...c.decisions, udfa ? { year: 1, text: `Went undrafted. Signed with the ${fit.name} as a free agent the night the draft ended` } : { year: 1, text: `${mine.trade ? 'Traded up and drafted' : 'Drafted'} in round ${lbl.round}, pick ${lbl.slot} (No. ${mine.o} overall) by the ${fit.name}${met ? ' (they interviewed him)' : ''}` }] }
@@ -2770,7 +2784,7 @@ function eraDraft(c) {
   const me = udfa ? { o: board[board.length - 1].o + 1, round: I.rounds, slot: 0, team, you: true, udfa: true } : { o: mine.o, round: mine.round, slot: mine.slot, team, you: true, ...(lg ? { league: lg } : {}) }
   const roster = makeRoster(team, sportKey(c))
   const fit = teamFit(team, c.pos, { roster, name: c.name, sport: sportKey(c), spot: lineSpot(c) })
-  const contract = udfa ? { kind: 'rookie', years: 3, left: 3, perYear: 0.9, option: false, udfa: true } : S.draft.rookie(mine.o)
+  const contract = udfa ? { kind: 'rookie', years: 3, left: 3, perYear: 0.9, option: false, udfa: true } : rookieDeal(c, S, mine.o)
   const met = (c.draft.interviews ?? []).some(x => x.team === team && !talkSkipped(x))
   const text = udfa ? `Went undrafted. Signed with the ${fit.name} as a free agent the night the draft ended` : `Drafted in round ${mine.round}, pick ${mine.slot} (No. ${mine.o} overall) by the ${fit.name}${met ? ' (they interviewed him)' : ''}`
   return { ...c, phase: 'draft', step: 'day', draft: { ...c.draft, picks: [...before, me], pick: me }, team, roster, fit, contract, decisions: [...c.decisions, ...(c.draft.sat ? [{ year: 1, text: 'Sat out the combine and worked out at his pro day' }] : []), { year: 1, text }] }
@@ -2881,7 +2895,7 @@ function lifeView(c, k, game = null) {
   return {
     year: c.year + 1, rookie: c.seasons.length === 0 && !c.unretired, age: c.age, vet: c.age >= S.declineAt(c.pos), ovr: c.ovr, rep: c.rep ?? 5,
     contractYear: c.contract?.left === 1, news, captain: news.includes('captain'),
-    newTeam: !!last && last.team !== c.team, last: last ? { wins: last.wins, losses: last.losses, playoffs: !!last.playoffs, champion: !!last.champion } : null,
+    newTeam: !!last && last.team !== c.team && !(c.relocated?.from === last.team && c.relocated?.to === c.team), last: last ? { wins: last.wins, losses: last.losses, playoffs: !!last.playoffs, champion: !!last.champion } : null,
     role, depth: Math.max(0, dc.idx - dc.starters), share: a.share?.u ?? null,
     took: took ? { from: b.behind, why: b.why?.kind ?? 'benched', wks: b.why?.wks ?? 0, since: k - b.weeks } : null,
     ahead: starter ? lite(starter) : null, push: push ? lite(push) : null,
@@ -3636,7 +3650,7 @@ export function playoffRound(c, score, game = null, hit = score >= 0.5, pts = nu
   let line
   if (S.isBucket) {
     // a series the winner was expected to take goes four or five; an even one, six or seven
-    if (rd.series) { const fav = won ? rd.p : 1 - rd.p, len = fav >= 0.8 ? [0, 0, 1, 1] : fav >= 0.55 ? [1, 2, 2, 3] : [2, 3, 3], other = len[Math.floor(r() * len.length)]; mySc = ser ? ser.my : won ? 4 : other; oppSc = ser ? ser.opp : won ? other : 4 }
+    if (rd.series) { const need = (seriesLen(rd) + 1) / 2, fav = won ? rd.p : 1 - rd.p, len = need !== 4 ? [...Array(need).keys()] : fav >= 0.8 ? [0, 0, 1, 1] : fav >= 0.55 ? [1, 2, 2, 3] : [2, 3, 3], other = len[Math.floor(r() * len.length)]; mySc = ser ? ser.my : won ? need : other; oppSc = ser ? ser.opp : won ? other : need }   // (a best of three or five ends at two or three: 1977's first round, 1995's)
     else if (auto) { const gap = 15 + Math.floor(r() * 16); if (won) { mySc = Math.round(100 + score * 12 + r() * 10); oppSc = Math.max(80, mySc - gap) } else { oppSc = Math.round(104 + r() * 16); mySc = Math.max(80, oppSc - gap) } }
     const st0 = seasonStats(c.pos, f)
     // a series is four to seven games: the average barely moves off the season's (0.85–1.15×), never past a real ceiling
@@ -4937,7 +4951,8 @@ export function nextSeason(c) {
   const E = oldEra(c), at = { ...c, phase: 'preseason', season: c.season + 1 }
   const club = E ? eraNextClub(S, c.team).short : c.team
   const ovr = ovrOf(c.pos, build, sportKey(at))
-  const n = { ...c, ...dura, age, year: c.year + 1, season: c.season + 1, build, ovr, phase: 'preseason', offers: null, aging: notes, off: null, traded: false, ...(E ? { team: club, roster: c.roster?.team === club ? c.roster : makeRoster(club, rosterKey(at), 0, []), dealt: {}, gone: [] } : {}) }
+  // (a club that moved or took a new name is still his club: San Francisco's Warriors as Golden State in 1971, no "new team" card)
+  const n = { ...c, ...dura, age, year: c.year + 1, season: c.season + 1, build, ovr, phase: 'preseason', offers: null, aging: notes, off: null, traded: false, ...(E ? { team: club, ...(club !== c.team ? { relocated: { from: c.team, to: club }, relocations: [...(c.relocations ?? []), [c.team, club]] } : {}), roster: c.roster?.team === club ? c.roster : makeRoster(club, rosterKey(at), 0, []), dealt: {}, gone: [] } : {}) }
   return { ...n, fit: fitFor(n) }
 }
 export const canRetire = c => c.age >= 29 || c.seasons.length >= 8
@@ -5135,6 +5150,20 @@ function hofVote(c, L) {
   const pct = clamp(Math.round(20 + (L.score - 100) * 0.55 + (r() - .5) * 8) - (c.pos === 'k' ? 12 : 0), 2, 99)
   const inn = pct >= 80
   return { in: inn, pct, ballot: inn ? (pct >= 93 ? 'First ballot' : pct >= 86 ? 'Second ballot' : 'Inducted in year 4') : L.score >= 140 ? 'Finalist, not inducted' : 'Not on the ballot' }
+}
+// The Hall of Fame the way it is really announced: no percentage (Canton's selection committee and Springfield's honors
+// committee never publish one), the class it goes in with and the try it took. Football: eligible five full seasons
+// after the last one (the last season played in 1983: the class of 1989); basketball the same until the four-year rule
+// (2018: the class of 2020 took men whose last season ended in 2016). { head, sub } or null (soccer, or not in)
+const HOF_TRY = { 'First ballot': 1, 'Second ballot': 2, 'Inducted in year 4': 4 }
+export function hofLine(sport, hof, lastSeason) {
+  if (!hof?.in || (sport !== 'nfl' && sport !== 'bucket')) return null
+  const n = HOF_TRY[hof.ballot] ?? 1, bucket = sport === 'bucket'
+  const end = lastSeason == null ? null : bucket ? lastSeason + 1 : lastSeason
+  const first = end == null ? null : bucket ? end + (end >= 2014 ? 4 : 5) : end + 6
+  const cls = first == null ? null : first + n - 1
+  const tries = bucket ? ['First year eligible', 'Second year eligible', null, 'Fourth year eligible'] : ['First ballot', 'Second year eligible', null, 'Fourth year eligible']
+  return { head: cls ? `HALL OF FAME · CLASS OF ${cls}` : 'HALL OF FAME', sub: `${tries[n - 1]} · elected by the ${bucket ? 'Hall\'s honors committee' : 'selection committee'}` }
 }
 // The greats, scored from their real resumes (data/legacy-resumes.js) with the
 // same legacyScore a career gets: where a career lands among them. Records: the

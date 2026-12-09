@@ -96,10 +96,13 @@ const VERB = { are: 'is', were: 'was', have: 'has', do: 'does', go: 'goes' }
 const VERBS = ['are', 'were', 'have', 'win', 'lose', 'beat', 'keep', 'take', 'make', 'move', 'host', 'face', 'need', 'hold', 'lead',
   'go', 'do', 'look', 'play', 'come', 'get', 'open', 'close', 'visit', 'head', 'fall', 'rally', 'pull', 'edge', 'clinch', 'finish',
   'enter', 'trail', 'sit', 'stay', 'want', 'add', 'own', 'improve', 'drop', 'reach', 'miss', 'climb', 'slip', 'sweep', 'advance',
-  'stun', 'hang', 'cruise', 'try', 'send', 'sign', 'give',
+  'stun', 'hang', 'cruise', 'try', 'send', 'sign', 'give', 'reload', 'bring', 'redesign', 'build', 'rebuild', 'bottle', 'shut', 'hire', 'search', 'become', 'spend', 'put',
   // (the front office's: "the Magic offer Carter for Robinson" → "Orlando offers ...")
   'offer', 'ask', 'agree', 'call', 'trade', 'draft', 'deal', 'buy', 'sell', 'acquire', 'waive', 'release', 'claim', 'hire', 'fire', 'decline', 'accept', 'match', 'select', 'extend', 'turn', 'shoot', 'run', 'start', 'end', 'split', 'snap']
 const VERB_RE = `( (?:${VERBS.join('|')}|${VERBS.join('|').toUpperCase()})\\b(?! (?:coach|coaches|COACH|COACHES|office|OFFICE)\\b))?`
+// a nickname said in front of a part of the team ("the Steelers offense", "the Eagles coaching staff"): a place takes the
+// possessive there ("Pittsburgh's offense"), never the bare name ("Pittsburgh offense")
+const UNIT = /^ (?:offense|defense|offensive|defensive|coaching|coach|coaches|staff|front office|front seven|locker room|playbook|secondary|pass rush|run game|running game|passing game|sideline|fans|crowd|bench|backfield|receivers|linebackers|quarterback|beat writers|faithful|OFFENSE|DEFENSE)\b/
 const MODAL = /\b(will|would|can|could|to|did|does|do|should|might|may|must|let|lets|help|helps|watch|see|saw|made|make|makes)\s+(?:the\s+)?$/i
 function singular(verb, str, at) {
   if (!verb) return ''
@@ -138,10 +141,10 @@ export function appSafe(text, sport = sportOfPath()) {
   if (T.fullRe) s = s.replace(T.fullRe, (m, as, the, name, apos, verb, at, str) => {
     const place = T.full.get(name), up = !/[a-z]/.test(name)
     const lead = as ? (up ? 'IN ' : 'in ') : ''
-    return lead + place + (apos ? (up ? "'S" : "'s") + (verb ?? '') : singular(verb, str, at + (as ? as.length + 1 : 0) + (the ? the.length + 1 : 0)))
+    return lead + place + (apos || (the && !verb && UNIT.test(str.slice(at + m.length))) ? (up ? "'S" : "'s") + (verb ?? '') : singular(verb, str, at + (as ? as.length + 1 : 0) + (the ? the.length + 1 : 0)))
   })
   if (T.oneRe) s = s.replace(T.oneRe, (m, name) => `in ${T.one.get(name)}`)
-  if (T.nickRe) s = s.replace(T.nickRe, (m, the, name, apos, verb, at, str) => T.nick.get(name) + (apos ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
+  if (T.nickRe) s = s.replace(T.nickRe, (m, the, name, apos, verb, at, str) => T.nick.get(name) + (apos || (the && !verb && UNIT.test(str.slice(at + m.length))) ? (/[a-z]/.test(name) ? "'s" : "'S") + (verb ?? '') : singular(verb, str, at)))
   // (a second verb for the same team: "the Warriors lose but lead the series" → "Golden State loses but leads the series")
   if (s !== text) s = s.replace(/(\b(?:loses|wins|falls|improves|ties|takes) [^.]*?\b(?:but|and) )(lead|trail|tie|take|win|sweep|improve|fall)\b(?= (?:the|to)\b)/g, (m, a, v) => a + singular(' ' + v, '', 0).slice(1))
   for (const [re, to] of TERM_MAP) s = s.replace(re, to)

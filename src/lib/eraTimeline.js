@@ -50,13 +50,13 @@ const EVENTS = {
     [1994, 'pre', 'A salary cap, at $34.6 million a club.'],
     [1994, 'pre', 'The two-point conversion: after a touchdown, a play from the 2-yard line for two. Kickoffs move back to the 30.'],
     [1995, 'pre', 'Carolina and Jacksonville join, stocked through an expansion draft. Los Angeles loses both its clubs: one moves to St. Louis, the other goes back to Oakland.'],
-    [1996, 'pre', 'Cleveland keeps its club\'s name, colours and records for a new club to come.'],
+    [1996, 'pre', 'Cleveland keeps its club\'s name, colors and records for a new club to come.'],
     [1999, 'pre', 'Instant replay returns, with a coach\'s challenge.'],
     [2002, 'pre', 'The league realigns into eight divisions of four.'],
     [2004, 'pre', 'Officials are told to call illegal contact downfield to the letter: five yards and an automatic first down.'],
     [2006, 'pre', 'Paul Tagliabue retires. Roger Goodell is the new commissioner.'],
     [2010, 'pre', 'Playoff overtime changes: a field goal on the first possession no longer ends it.'],
-    [2011, 'pre', 'A lockout through the spring and summer ends in a ten-year labour deal: a rookie wage scale, and fewer padded practices. Kickoffs move up to the 35.'],
+    [2011, 'pre', 'A lockout through the spring and summer ends in a ten-year labor deal: a rookie wage scale, and fewer padded practices. Kickoffs move up to the 35.'],
     [2012, 'pre', 'The playoff overtime rule now covers every game.'],
     [2015, 'pre', 'The extra point is snapped from the 15: a 33-yard kick. The defense can return a blocked try or a turnover for two points.'],
     [2016, 'pre', 'A touchback on a kickoff comes out to the 25.'],
@@ -162,7 +162,8 @@ function clubLines(c, y) {
     // (the two-league seasons: which of the two they joined, and the clubs between them: Cincinnati went into the younger one in 1968)
     const lgs = [...new Set(fresh0.map(t => leagueOf(T, t.short)))], two = lgs[0] != null
     const into = two && lgs.length === 1 ? `the ${lgs[0] === 'AFL' ? 'younger' : 'older'} league` : 'the league'
-    out.unshift(`${who[0].toUpperCase()}${who.slice(1)} join ${into}${MERGED[c.sport].has(y) ? '' : ', stocked through an expansion draft'}. ${T.teams.length} clubs ${two ? 'between the two' : 'in all'}.`)
+    // (no verb after the clubs' names: "the Charlotte Bobcats join" reads "Charlotte join" where clubs go by their cities)
+    out.unshift(`New in ${into} this season${MERGED[c.sport].has(y) ? '' : ', stocked through an expansion draft'}: ${who}. ${T.teams.length} clubs ${two ? 'between the two' : 'in all'}.`)
   }
   return out
 }
@@ -176,9 +177,12 @@ function arrivals(c, y, T) {
     if (f.y !== y || !sp.great(i) || p.d?.[0] !== draftY) continue
     const name = D.nameIn(i, y), club = clubName(T, f.team)
     if (!club || name === c.name) continue
-    out.push({ name, club, peak: D.peak.get(i) ?? 0 })
+    // (the file keeps a man's last club of the season: a rookie dealt in his first year (Billups, drafted by Boston in
+    // 1997, a Raptor by February) or before it (Bryant, drafted by Charlotte) is told by both)
+    const drafted = p.d?.[2] && p.d[2] !== f.team ? clubName(T, p.d[2]) : null
+    out.push({ name, club, drafted, peak: D.peak.get(i) ?? 0 })
   }
-  return out.sort((a, b) => b.peak - a.peak).slice(0, 3).map(x => `${x.name} begins his career with the ${x.club}.`)
+  return out.sort((a, b) => b.peak - a.peak).slice(0, 3).map(x => (x.drafted ? `${x.name} begins his career: drafted by the ${x.drafted}, he finishes his rookie year with the ${x.club}.` : `${x.name} begins his career with the ${x.club}.`))
 }
 // the greats whose last season was y (not the file's last: it can't say who played on)
 function farewells(c, y) {
