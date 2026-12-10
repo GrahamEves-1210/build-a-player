@@ -10,6 +10,7 @@ const D = await server.ssrLoadModule('/src/lib/finalDrive/drives.js')
 const PL = await server.ssrLoadModule('/src/lib/finalDrive/plays.js')
 const SIM = await server.ssrLoadModule('/src/lib/finalDrive/sim22.js')
 const LV = await server.ssrLoadModule('/src/lib/finalDrive/live22.js')
+if (process.env.TUNE) globalThis.__TUNE = JSON.parse(process.env.TUNE)
 globalThis.__LVDBG = !!process.env.DBG
 const N = +(process.argv[2] ?? 1500), NG = +(process.argv[3] ?? 300)
 const ONLY = process.env.ONLY || null

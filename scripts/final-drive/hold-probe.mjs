@@ -9,6 +9,7 @@ const D = await server.ssrLoadModule('/src/lib/finalDrive/drives.js')
 const PL = await server.ssrLoadModule('/src/lib/finalDrive/plays.js')
 const SIM = await server.ssrLoadModule('/src/lib/finalDrive/sim22.js')
 const LV = await server.ssrLoadModule('/src/lib/finalDrive/live22.js')
+for (const k of ['LAM', 'HELD', 'TUNE']) if (process.env[k]) globalThis['__' + k] = k === 'TUNE' ? JSON.parse(process.env[k]) : +process.env[k]
 const N = +(process.argv[2] ?? 9000)
 const qAvg = E.qbMods(null)
 if (process.env.CNT) globalThis.__CNT = {}

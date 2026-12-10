@@ -41,7 +41,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
   snaps++
   const tag = `${call}:${seed}:${def}${tid ? ':' + tid : ''}`
   const L = Fm.list, n = L.length, fr = anim.frames, nb = anim.ball, dir = Fm.dir
-  if (process.env.ONLY === tag) { const c0 = anim.carrier; console.log(JSON.stringify(res)); if (c0 >= 0) { const pts = []; for (let f = 0; f < fr.length; f += 6) pts.push(`${(f * DT).toFixed(1)}:${fr[f][c0].x.toFixed(1)},${((fr[f][c0].y - losY) * dir).toFixed(1)}`); console.log(L[c0].role, 'tackler', anim.tackler, pts.join(' ')) } }
+  if (process.env.ONLY === tag) { const c0 = anim.carrier; console.log(JSON.stringify(res)); if (c0 >= 0) { const pts = []; for (let f = 0; f < fr.length; f += 6) pts.push(`${(f * DT).toFixed(1)}:${fr[f][c0].x.toFixed(1)},${((fr[f][c0].y - losY) * dir).toFixed(1)}`); console.log(L[c0].role, 'tackler', anim.tackler, pts.join(' ')); if (anim.tackler >= 0) { const tk = anim.tackler, tp = []; for (let f = 0; f < fr.length; f += 6) tp.push(`${(f * DT).toFixed(1)}:${fr[f][tk].x.toFixed(1)},${((fr[f][tk].y - losY) * dir).toFixed(1)}`); console.log('tackler', L[tk].side + L[tk].role, tp.join(' ')) } } }
   const fwd = y => (y - losY) * dir
   const iT = Math.min(fr.length - 1, Math.round(anim.T / DT))
   const qb = L.findIndex(m => m.side === 'o' && m.role === 'qb')
@@ -139,7 +139,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
       if (back > 0.4) hit('19 the carrier runs backwards past the line', tag)
       if (stood > 0.5 && call !== 'qb_sneak') { hit('20 the carrier stands still with the ball', tag); if (process.env.OVL) { const st = []; for (let f = f0 + 6; f <= iT; f++) { const p = fr[f][c]; if (hyp(p.vx, p.vy) < 1.2) st.push(`${(f * DT).toFixed(2)}${p.p === 7 ? 'w' : ''}@${fwd(p.y).toFixed(1)}`) } console.log('STOOD', tag, L[c].role, 'T', anim.T.toFixed(2), st.join(' ')) } }
       // told to get out of bounds, near the sideline, and stayed in to be tackled
-      if (oob && res.kind !== 'sack' && !res.oob && !res.td) { let near = false; for (let f = f0; f <= iT; f++) { const x = fr[f][c].x; if ((x < 4 || x > W - 4) && fwd(fr[f][c].y) > 0) near = true } if (near && iT - f0 > 20) hit('21 near the sideline needing the clock, tackled in bounds', tag) }
+      if (oob && res.kind !== 'sack' && !res.oob && !res.td) { let near = false, hitF = iT; for (let f = f0 + 1; f <= iT; f++) if (fr[f][c].p === 7) { hitF = f; break } for (let f = f0; f <= hitF; f++) { const x = fr[f][c].x; if ((x < 4 || x > W - 4) && fwd(fr[f][c].y) > 0) near = true } if (process.env.ONLY === tag) console.log('caught', (f0 * DT).toFixed(2), 'hit', (hitF * DT).toFixed(2), 'x at hit', fr[hitF][c].x.toFixed(1)); if (near && hitF - f0 > 20) hit('21 near the sideline needing the clock, tackled in bounds', tag) }
     }
     // the swarm at the whistle
     if (anim.tackler >= 0) { let c8 = 0; for (let i = 0; i < n; i++) if (L[i].side === 'd' && hyp(fr[iT][i].x - fr[iT][c].x, fr[iT][i].y - fr[iT][c].y) < 4) c8++; sums.swarm += c8; sums.swarmN++; if (c8 >= 7) hit('22 seven or more defenders within four yards at the whistle', tag) }

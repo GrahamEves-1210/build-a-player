@@ -9,9 +9,11 @@ const D = await server.ssrLoadModule('/src/lib/finalDrive/drives.js')
 const PL = await server.ssrLoadModule('/src/lib/finalDrive/plays.js')
 const SIM = await server.ssrLoadModule('/src/lib/finalDrive/sim22.js')
 const LV = await server.ssrLoadModule('/src/lib/finalDrive/live22.js')
+for (const k of ['LAM', 'HELD', 'TUNE']) if (process.env[k]) globalThis['__' + k] = k === 'TUNE' ? JSON.parse(process.env[k]) : +process.env[k]
 const N = +(process.argv[2] ?? 6000)
 const qAvg = E.qbMods(null)
 const mine = !process.env.ROLLED
+if (process.env.LAM) globalThis.__LAM = +process.env.LAM; if (process.env.HELD) globalThis.__HELD = +process.env.HELD
 const T = { drop: 0, sack: 0, sackY: 0, pk: [0, 0], esc: [0, 0], away: 0, awayK: {}, scr: 0, scrY: 0, att: 0, comp: 0, y: 0, ttt: 0, tttN: 0, int: 0 }
 const by = {}, row = k => (by[k] ??= { att: 0, comp: 0, y: 0, ttt: 0, tp: 0, tpc: 0, why: {}, rk: {} })
 const rt = {}, RT = process.env.ROUTE, rd = { n: 0, bins: {}, crd: [], tp: [0, 0], cl: [0, 0], why: {}, brk: [], tf: [], lae: [], cra: [], wby: {}, csep: [] }
@@ -49,6 +51,7 @@ for (let g = 0; g < N; g++) {
     const rk = res.how ?? '?'; const e = (B.rk[rk] ??= [0, 0]); e[0]++; if (res.comp) e[1]++
   }
   if (RT && (res.rt === RT || (RT === 'all' && res.rt && res.rt !== 'screen'))) { rd.n++; const wb = res.wm < -0.2 ? 'a<-.2' : res.wm < 0 ? 'b<0' : res.wm < 0.15 ? 'c<.15' : res.wm < 0.35 ? 'd<.35' : 'e>=.35'; const e = (rd.bins[wb] ??= [0, 0]); e[0]++; if (res.comp) e[1]++; const pe = res.tp ? rd.tp : rd.cl; pe[0]++; if (res.comp) pe[1]++; if (!res.comp) rd.why[res.why ?? res.kind] = (rd.why[res.why ?? res.kind] || 0) + 1; if (res.crd != null) rd.crd.push(res.crd); rd.brk.push(res.brk); rd.tf.push(res.tf); rd.lae.push(res.lae); rd.cra.push(res.cra); const wb2 = (rd.wby[res.wby ?? '-'] ??= [0, 0]); wb2[0]++; if (res.comp) wb2[1]++; if (!res.tp) rd.csep.push([res.csep, res.comp ? 1 : 0, res.crd]); else { const pb = res.kd === 'duck' ? 'duck' : res.pt < 0.2 ? 'pt<.2' : res.pt < 0.4 ? 'pt<.4' : 'pt<.6'; const e = ((rd.pb ??= {})[pb + (res.mv ? '+mv' : '')] ??= [0, 0, 0]); e[0]++; if (res.comp) e[1]++; e[2] += res.sig } }
+  if (RT && res.wm != null && res.rt && res.rt !== 'screen') { const db = res.wd < 3 ? 'd<3' : res.wd < 7 ? 'd<7' : res.wd < 12 ? 'd<12' : res.wd < 18 ? 'd<18' : 'd18+', wb = res.wm < -0.2 ? 'a' : res.wm < 0 ? 'b' : res.wm < 0.15 ? 'c' : res.wm < 0.35 ? 'd' : res.wm < 0.7 ? 'e' : 'f'; const e = ((rd.dw ??= {})[(process.env.HOW ? (res.how ?? '?').replace(/^read(\d)$/, 'r$1') + (res.tp ? 'P' : 'C') : res.tp ? 'P' : 'C') + ' ' + db + ' ' + wb] ??= [0, 0]); e[0]++; if (res.comp) e[1]++ }
   const re = (rt[res.rt ?? '?'] ??= [0, 0, 0]); re[0]++; if (res.comp) { re[1]++; re[2] += res.y }
   if (call !== 'screen') { T.ttt += tt; T.tttN++ }
 }
@@ -60,3 +63,4 @@ for (const [k, B] of Object.entries(by).sort((a, b) => b[1].att - a[1].att)) con
 console.log('routes: ' + Object.entries(rt).sort((a, b) => b[1][0] - a[1][0]).map(([k, [a, c, y]]) => `${k} ${a} ${(100 * c / a).toFixed(0)}% ${(y / a).toFixed(1)}`).join(' · '))
 if (RT) { const med = a => { const b = a.filter(x => x != null).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)].toFixed(2) : '-' }; console.log(`${RT}: ${rd.n} · by window ${Object.entries(rd.bins).sort().map(([k, [a, c]]) => `${k} ${a} ${p(c, a)}`).join(' · ')} · pressured ${rd.tp[0]} ${p(rd.tp[1], rd.tp[0])} clean ${rd.cl[0]} ${p(rd.cl[1], rd.cl[0])} · inc ${JSON.stringify(rd.why)} · receiver from ball at catch (median) ${med(rd.crd)} · <1: ${p(rd.crd.filter(x => x < 1).length, rd.crd.length)} >2: ${p(rd.crd.filter(x => x > 2).length, rd.crd.length)} · thrown s after break (median) ${med(rd.brk)} · flight ${med(rd.tf)} · throw error (median) ${med(rd.lae)} · receiver off the aim point ${med(rd.cra)}`); console.log('  closest at window: ' + Object.entries(rd.wby).sort((a, b) => b[1][0] - a[1][0]).map(([k, [a, c]]) => `${k} ${a} ${p(c, a)}`).join(' · ')); const sb = {}; for (const [cs, c, cr] of rd.csep) { const k = cs < 1 ? '<1' : cs < 2 ? '1-2' : cs < 3 ? '2-3' : '3+'; const e = (sb[k] ??= [0, 0]); e[0]++; e[1] += c } console.log('  pressured by how close: ' + Object.entries(rd.pb ?? {}).sort().map(([k, [a, c, sg]]) => `${k} ${a} ${p(c, a)} sig ${(sg / a).toFixed(2)}`).join(' · ')); console.log('  clean throws by nearest defender to the ball at the catch: ' + Object.entries(sb).sort().map(([k, [a, c]]) => `${k} ${a} ${p(c, a)}`).join(' · ')) }
 await server.close()
+if (rd.dw) { const rows = {}; for (const [k, [a, c]] of Object.entries(rd.dw)) { const [pc, db, wb] = k.split(' '); (rows[pc + ' ' + db] ??= {})[wb] = `${wb}:${a}/${(100 * c / a).toFixed(0)}%` } console.log('comp by depth x window at release (a<-.2 b<0 c<.15 d<.35 e<.7 f>=.7), C clean / P pressured:'); for (const k of Object.keys(rows).sort()) console.log('  ' + k.padEnd(9) + Object.keys(rows[k]).sort().map(w => rows[k][w]).join('  ')) }

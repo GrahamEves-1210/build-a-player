@@ -8,6 +8,7 @@ const D = await server.ssrLoadModule('/src/lib/finalDrive/drives.js')
 const PL = await server.ssrLoadModule('/src/lib/finalDrive/plays.js')
 const SIM = await server.ssrLoadModule('/src/lib/finalDrive/sim22.js')
 const LV = await server.ssrLoadModule('/src/lib/finalDrive/live22.js')
+for (const k of ['LAM', 'HELD', 'TUNE']) if (process.env[k]) globalThis['__' + k] = k === 'TUNE' ? JSON.parse(process.env[k]) : +process.env[k]
 const NG = +(process.argv[2] ?? 4000), band = process.argv[3] ?? 'mid', only = process.argv[4]
 const inBand = yl => band === 'own25' ? yl >= 75 : band === 'own26-40' ? yl >= 60 && yl < 75 : band === 'mid' ? yl >= 40 && yl < 60 : yl < 40
 const qAvg = E.qbMods(null)
