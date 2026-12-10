@@ -41,6 +41,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
   snaps++
   const tag = `${call}:${seed}:${def}${tid ? ':' + tid : ''}`
   const L = Fm.list, n = L.length, fr = anim.frames, nb = anim.ball, dir = Fm.dir
+  if (process.env.ONLY === tag) { const c0 = anim.carrier; console.log(JSON.stringify(res)); if (c0 >= 0) { const pts = []; for (let f = 0; f < fr.length; f += 6) pts.push(`${(f * DT).toFixed(1)}:${fr[f][c0].x.toFixed(1)},${((fr[f][c0].y - losY) * dir).toFixed(1)}`); console.log(L[c0].role, 'tackler', anim.tackler, pts.join(' ')) } }
   const fwd = y => (y - losY) * dir
   const iT = Math.min(fr.length - 1, Math.round(anim.T / DT))
   const qb = L.findIndex(m => m.side === 'o' && m.role === 'qb')
