@@ -54,11 +54,11 @@
 export const WC_LEGEND_NATIONS = [
   { short: 'BRA', name: "Brazil", color: '#FEDD00', color2: '#009C3B', att: 100, def: 100, ovr: 100, group: 'A', rank: 1, titles: 5 },
   { short: 'GER', name: "Germany", color: '#FFFFFF', color2: '#000000', att: 97, def: 98, ovr: 98, group: 'D', rank: 2, titles: 4 },
-  { short: 'ARG', name: "Argentina", color: '#75AADB', color2: '#FFFFFF', att: 98, def: 98, ovr: 98, group: 'B', rank: 3, titles: 3 },
+  { short: 'ARG', name: "Argentina", color: '#75AADB', color2: '#FFFFFF', att: 99, def: 99, ovr: 99, group: 'B', rank: 3, titles: 3 },
   { short: 'ITA', name: "Italy", color: '#0066CC', color2: '#FFFFFF', att: 96, def: 98, ovr: 97, group: 'E', rank: 4, titles: 4 },
-  { short: 'FRA', name: "France", color: '#002654', color2: '#ED2939', att: 99, def: 97, ovr: 98, group: 'C', rank: 5, titles: 2 },
-  { short: 'ENG', name: "England", color: '#FFFFFF', color2: '#CE1124', att: 93, def: 94, ovr: 94, group: 'F', rank: 6, titles: 1 },
-  { short: 'ESP', name: "Spain", color: '#C60B1E', color2: '#FFC400', att: 93, def: 94, ovr: 94, group: 'G', rank: 7, titles: 2 },
+  { short: 'FRA', name: "France", color: '#002654', color2: '#ED2939', att: 99, def: 98, ovr: 99, group: 'C', rank: 5, titles: 2 },
+  { short: 'ENG', name: "England", color: '#FFFFFF', color2: '#CE1124', att: 92, def: 94, ovr: 93, group: 'F', rank: 6, titles: 1 },
+  { short: 'ESP', name: "Spain", color: '#C60B1E', color2: '#FFC400', att: 92, def: 94, ovr: 93, group: 'G', rank: 7, titles: 2 },
   { short: 'NED', name: "Netherlands", color: '#FF6200', color2: '#1E2846', att: 93, def: 93, ovr: 93, group: 'H', rank: 8, titles: 0 },
   { short: 'URU', name: "Uruguay", color: '#55B5E5', color2: '#FFFFFF', att: 92, def: 92, ovr: 92, group: 'I', rank: 9, titles: 2 },
   { short: 'SWE', name: "Sweden", color: '#FECC02', color2: '#006AA7', att: 90, def: 89, ovr: 90, group: 'J', rank: 10, titles: 0 },
@@ -134,9 +134,9 @@ export const WC_LEGENDS = [
 
   // ─── ARG ────────────────────────────────────────────────────────────────────
   { name: "Lionel Messi", short: "Messi", team: 'ARG', nation: 'ARG', number: 10, height: 67, weight: 148, age: 25, foot: 'left', skin: '#bb866f', espn: 45843, starter: false, position: 'ST', role: 'SS', years: '2005–2026', peak: 2012,
-    attrs: { pace: 10, finishing: 11, shotPower: 10, dribbling: 11, passing: 11, positioning: 10, heading: 3, size: 2, composure: 11 } },
+    attrs: { pace: 10, finishing: 11, shotPower: 10, dribbling: 11, passing: 11, positioning: 11, heading: 3, size: 2, composure: 11 } },
   { name: "Diego Maradona", short: "Maradona", team: 'ARG', nation: 'ARG', number: 10, height: 65, weight: 154, age: 26, foot: 'left', skin: '#a2735e', espn: null, starter: false, position: 'ST', role: 'AM', years: '1977–1994', peak: 1986,
-    attrs: { pace: 9, finishing: 10, shotPower: 10, dribbling: 11, passing: 11, positioning: 9, heading: 3, size: 2, composure: 11 } },
+    attrs: { pace: 9, finishing: 11, shotPower: 10, dribbling: 11, passing: 11, positioning: 10, heading: 3, size: 2, composure: 11 } },
   { name: "Gabriel Batistuta", short: "Batistuta", team: 'ARG', nation: 'ARG', number: 9, height: 73, weight: 183, age: 29, foot: 'right', skin: '#c58f83', espn: null, starter: true, position: 'ST', role: 'ST', years: '1991–2002', peak: 1998,
     attrs: { pace: 8, finishing: 10, shotPower: 11, dribbling: 6, passing: 5, positioning: 10, heading: 9, size: 9, composure: 9 } },
   { name: "Ángel Di María", short: "Di María", team: 'ARG', nation: 'ARG', number: 11, height: 70, weight: 165, age: 26, foot: 'left', skin: '#b88a7a', espn: null, starter: false, position: 'ST', role: 'RW', years: '2008–2024', peak: 2014,
@@ -162,13 +162,13 @@ export const WC_LEGENDS = [
 
   // ─── FRA ────────────────────────────────────────────────────────────────────
   { name: "Zinedine Zidane", short: "Zidane", team: 'FRA', nation: 'FRA', number: 10, height: 73, weight: 176, age: 26, foot: 'right', skin: '#ae8071', espn: null, starter: false, position: 'ST', role: 'AM', years: '1994–2006', peak: 1998,
-    attrs: { pace: 6, finishing: 8, shotPower: 9, dribbling: 11, passing: 10, positioning: 8, heading: 9, size: 8, composure: 11 } },
+    attrs: { pace: 6, finishing: 9, shotPower: 9, dribbling: 11, passing: 10, positioning: 9, heading: 9, size: 8, composure: 11 } },
   { name: "Kylian Mbappé", short: "Mbappé", team: 'FRA', nation: 'FRA', number: 10, height: 70, weight: 163, age: 28, foot: 'right', skin: '#9a6142', espn: 231388, starter: true, position: 'ST', role: 'ST', years: '2017–2026', peak: 2026,
     attrs: { pace: 11, finishing: 11, shotPower: 10, dribbling: 11, passing: 9, positioning: 11, heading: 4, size: 5, composure: 11 } },
   { name: "Thierry Henry", short: "Henry", team: 'FRA', nation: 'FRA', number: 12, height: 74, weight: 183, age: 27, foot: 'right', skin: '#765144', espn: null, starter: false, position: 'ST', role: 'ST', years: '1997–2010', peak: 2004,
     attrs: { pace: 11, finishing: 10, shotPower: 9, dribbling: 10, passing: 9, positioning: 10, heading: 6, size: 9, composure: 10 } },
   { name: "Michel Platini", short: "Platini", team: 'FRA', nation: 'FRA', number: 10, height: 70, weight: 161, age: 29, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'AM', years: '1976–1987', peak: 1984,
-    attrs: { pace: 5, finishing: 10, shotPower: 10, dribbling: 9, passing: 10, positioning: 9, heading: 6, size: 5, composure: 10 } },
+    attrs: { pace: 5, finishing: 11, shotPower: 10, dribbling: 9, passing: 11, positioning: 10, heading: 7, size: 5, composure: 11 } },
   { name: "Antoine Griezmann", short: "Griezmann", team: 'FRA', nation: 'FRA', number: 7, height: 69, weight: 161, age: 27, foot: 'left', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'SS', years: '2014–2024', peak: 2018,
     attrs: { pace: 7, finishing: 9, shotPower: 8, dribbling: 9, passing: 9, positioning: 9, heading: 6, size: 4, composure: 10 } },
   { name: "Olivier Giroud", short: "Giroud", team: 'FRA', nation: 'FRA', number: 9, height: 76, weight: 201, age: 32, foot: 'left', skin: '#b87d69', espn: 88965, starter: false, position: 'ST', role: 'ST', years: '2011–2024', peak: 2018,
@@ -176,7 +176,7 @@ export const WC_LEGENDS = [
 
   // ─── ENG ────────────────────────────────────────────────────────────────────
   { name: "Harry Kane", short: "Kane", team: 'ENG', nation: 'ENG', number: 9, height: 74, weight: 190, age: 30, foot: 'right', skin: '#ae8071', espn: 142200, starter: true, position: 'ST', role: 'ST', years: '2015–2026', peak: 2023,
-    attrs: { pace: 4, finishing: 11, shotPower: 10, dribbling: 7, passing: 10, positioning: 11, heading: 9, size: 10, composure: 11 } },
+    attrs: { pace: 4, finishing: 11, shotPower: 10, dribbling: 7, passing: 10, positioning: 10, heading: 9, size: 10, composure: 10 } },
   { name: "David Beckham", short: "Beckham", team: 'ENG', nation: 'ENG', number: 7, height: 72, weight: 165, age: 24, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'RW', years: '1996–2009', peak: 1999,
     attrs: { pace: 6, finishing: 7, shotPower: 10, dribbling: 6, passing: 10, positioning: 6, heading: 5, size: 6, composure: 9 } },
   { name: "Wayne Rooney", short: "Rooney", team: 'ENG', nation: 'ENG', number: 10, height: 69, weight: 183, age: 25, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'ST', years: '2003–2018', peak: 2010,
@@ -186,7 +186,7 @@ export const WC_LEGENDS = [
   { name: "Michael Owen", short: "Owen", team: 'ENG', nation: 'ENG', number: 10, height: 68, weight: 154, age: 22, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'ST', years: '1998–2008', peak: 2001,
     attrs: { pace: 10, finishing: 10, shotPower: 7, dribbling: 8, passing: 5, positioning: 10, heading: 6, size: 3, composure: 9 } },
   { name: "Jude Bellingham", short: "Bellingham", team: 'ENG', nation: 'ENG', number: 10, height: 73, weight: 163, age: 21, foot: 'right', skin: '#885c4d', espn: 291281, starter: false, position: 'ST', role: 'AM', years: '2020–2026', peak: 2024,
-    attrs: { pace: 7, finishing: 9, shotPower: 8, dribbling: 10, passing: 9, positioning: 9, heading: 8, size: 6, composure: 10 } },
+    attrs: { pace: 7, finishing: 9, shotPower: 8, dribbling: 9, passing: 9, positioning: 9, heading: 8, size: 6, composure: 10 } },
 
   // ─── ESP ────────────────────────────────────────────────────────────────────
   { name: "Andrés Iniesta", short: "Iniesta", team: 'ESP', nation: 'ESP', number: 6, height: 67, weight: 150, age: 26, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'CM', years: '2006–2018', peak: 2010,
@@ -198,7 +198,7 @@ export const WC_LEGENDS = [
   { name: "Fernando Torres", short: "Torres", team: 'ESP', nation: 'ESP', number: 9, height: 73, weight: 172, age: 24, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'ST', years: '2003–2014', peak: 2008,
     attrs: { pace: 10, finishing: 9, shotPower: 7, dribbling: 8, passing: 6, positioning: 9, heading: 7, size: 7, composure: 8 } },
   { name: "Lamine Yamal", short: "Yamal", team: 'ESP', nation: 'ESP', number: 19, height: 70, weight: 168, age: 19, foot: 'left', skin: '#876054', espn: 362150, starter: false, position: 'ST', role: 'RW', years: '2023–2026', peak: 2026,
-    attrs: { pace: 10, finishing: 9, shotPower: 9, dribbling: 11, passing: 11, positioning: 9, heading: 3, size: 6, composure: 10 } },
+    attrs: { pace: 10, finishing: 9, shotPower: 9, dribbling: 11, passing: 10, positioning: 8, heading: 3, size: 6, composure: 9 } },
   { name: "Pedri", short: "Pedri", team: 'ESP', nation: 'ESP', number: 20, height: 69, weight: 150, age: 24, foot: 'right', skin: '#bc8f79', espn: 250465, starter: false, position: 'ST', role: 'CM', years: '2021–2026', peak: 2026,
     attrs: { pace: 6, finishing: 6, shotPower: 5, dribbling: 10, passing: 10, positioning: 5, heading: 3, size: 3, composure: 9 } },
 
@@ -236,7 +236,7 @@ export const WC_LEGENDS = [
   { name: "Tomas Brolin", short: "Brolin", team: 'SWE', nation: 'SWE', number: 11, height: 70, weight: 168, age: 25, foot: 'right', skin: '#dfac9c', espn: null, starter: false, position: 'ST', role: 'SS', years: '1990–1995', peak: 1994,
     attrs: { pace: 7, finishing: 8, shotPower: 8, dribbling: 8, passing: 8, positioning: 8, heading: 5, size: 6, composure: 8 } },
   { name: "Alexander Isak", short: "Isak", team: 'SWE', nation: 'SWE', number: 9, height: 75, weight: 161, age: 26, foot: 'right', skin: '#94604e', espn: 235662, starter: false, position: 'ST', role: 'ST', years: '2017–2026', peak: 2025,
-    attrs: { pace: 9, finishing: 10, shotPower: 7, dribbling: 9, passing: 6, positioning: 9, heading: 7, size: 7, composure: 9 } },
+    attrs: { pace: 9, finishing: 9, shotPower: 7, dribbling: 9, passing: 6, positioning: 9, heading: 7, size: 7, composure: 9 } },
   { name: "Viktor Gyökeres", short: "Gyökeres", team: 'SWE', nation: 'SWE', number: 17, height: 74, weight: 196, age: 27, foot: 'right', skin: '#bd8a78', espn: 258906, starter: false, position: 'ST', role: 'ST', years: '2019–2026', peak: 2025,
     attrs: { pace: 9, finishing: 9, shotPower: 9, dribbling: 6, passing: 5, positioning: 9, heading: 8, size: 10, composure: 9 } },
 

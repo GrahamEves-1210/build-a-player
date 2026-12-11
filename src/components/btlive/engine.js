@@ -1882,7 +1882,20 @@ export function createEngine({ setup, els, on, net = null }) {
   // the floor: the court picture with its own lines painted out and a real half court painted on (court.js)
   const floorImg = els.world?.querySelector('img')
   if (floorImg) {
-    const paint = () => { if (dead) return; try { const cv = paintCourt(floorImg); cv.className = 'btlv-floor'; els.world.appendChild(cv); floorImg.style.display = 'none' } catch (e) { console.warn('court', e) } }
+    const paint = () => {
+      if (dead) return
+      try {
+        const cv = paintCourt(floorImg); cv.className = 'btlv-floor'
+        // if the browser still loses the floor's canvas (a GPU reset: the court went black on a Chromebook, 12-10), the
+        // court picture shows under it until the canvas is back, then the floor is painted on it again
+        cv.addEventListener('contextlost', () => { floorImg.style.display = '' })
+        cv.addEventListener('contextrestored', () => {
+          if (dead) return
+          try { cv.getContext('2d', { willReadFrequently: true }).drawImage(paintCourt(floorImg), 0, 0); floorImg.style.display = 'none' } catch (e) { console.warn('court', e) }
+        })
+        els.world.appendChild(cv); floorImg.style.display = 'none'
+      } catch (e) { console.warn('court', e) }
+    }
     if (floorImg.complete && floorImg.naturalWidth) paint(); else floorImg.addEventListener('load', paint, { once: true })
   }
   if (els.root) els.root.dataset.stick = ONE ? 'one' : 'two'

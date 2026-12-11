@@ -370,9 +370,12 @@ function paintLines(ctx, px, W, H) {
 // one is kept, so a rematch on the same court doesn't paint it again
 let last = null
 const copy = cv => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c }
+// the floor handed to the page: kept in memory, not on the graphics chip (willReadFrequently), so a GPU reset can't wipe
+// it (a Chromebook's court went black mid-game, 12-10: a GPU canvas comes back from a lost context blank)
+const keep = cv => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d', { willReadFrequently: true }).drawImage(cv, 0, 0); return c }
 export function paintCourt(img) {
   const name = (img.currentSrc || img.src || '').split('/').pop().split(/[.?#]/)[0]
-  if (last && last.src === (img.currentSrc || img.src) && last.w === img.naturalWidth) return copy(last.cv)
+  if (last && last.src === (img.currentSrc || img.src) && last.w === img.naturalWidth) return keep(last.cv)
   const O = OLDS[name] || OLDS['court-blacktop1'], th = THEME[name] || {}
   const px = img.naturalWidth / C.W, sc = img.naturalWidth / O.w
   const W = img.naturalWidth, H0 = img.naturalHeight, H = Math.round(C.H * px)
@@ -394,7 +397,7 @@ export function paintCourt(img) {
   paintFills(out, tex, orig, sc, O, th, px)
   paintLines(ctx, px, W, H)
   last = { src: img.currentSrc || img.src, w: img.naturalWidth, cv: out }
-  return copy(out)
+  return keep(out)
 }
 
 // The hoop, on the game's canvas (k: px a foot), drawn from above: the stanchion's arm out over the baseline, the

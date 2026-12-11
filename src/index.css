@@ -1727,6 +1727,9 @@ a:focus-visible {
 }
 
 .spin-panel-scroll::-webkit-scrollbar { width: 3px; }
+/* grades switched off: a full-width row over the chips, with the way back on it */
+.spin-grades-off { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1.5px solid #f87171; background: rgba(248,113,113,.12); color: #f87171; font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 15px; letter-spacing: 1.2px; cursor: pointer; }
+.spin-grades-off b { font-weight: 400; color: #fff; }
 .spin-panel-scroll::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
 .spin-panel-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 2px; }
 

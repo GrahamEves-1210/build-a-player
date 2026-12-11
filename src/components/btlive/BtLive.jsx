@@ -73,18 +73,26 @@ export default function BtLive({ pools, user }) {
   useLayoutEffect(() => (phone() ? adsOffHere() : undefined), [])
   const name = getUsername(user) || 'Guest'
   const presets = useMemo(() => PRESETS.map(([pos, n]) => { const p = pools[pos]?.find(x => x.name === n); return p ? { pos, p, ovr: ovrOf(p, pos) } : null }).filter(Boolean), [pools])
+  // every player the CPUs can be is a build he can pick too (a player saw a CPU he couldn't pick, 12-11): the
+  // featured builds first, the rest of each pool under them, best overall first
+  const everyone = useMemo(() => {
+    const seen = new Set(presets.map(x => x.p.name))
+    const rest = ['guard', 'big'].flatMap(pos => (pools[pos] ?? []).filter(p => { if (seen.has(p.name)) return false; seen.add(p.name); return true }).map(p => ({ pos, p, ovr: ovrOf(p, pos), more: true })))
+    return [...presets, ...rest.sort((a, b) => b.ovr - a.ovr || a.p.name.localeCompare(b.p.name))]
+  }, [presets, pools])
+  const [open, setOpen] = useState({})            // which pools are shown whole (ALL GUARDS / ALL BIGS)
   const kept = useMemo(() => { try { return JSON.parse(localStorage.getItem(KEEP) || '{}') } catch { return {} } }, [])
   const [mode, setMode] = useState(() => modeKey(q.get('mode') || q.get('size') || kept.mode || kept.size))
   const size = MODES[mode].perTeam
   const [level, setLevel] = useState(() => { const v = q.get('level') || kept.level; return LEVEL_KEYS.includes(v) ? v : 'pro' })
-  const [pick, setPick] = useState(() => { const v = q.get('pick') || kept.pick; return presets.some(x => x.p.name === v) ? v : presets[0]?.p.name })
+  const [pick, setPick] = useState(() => { const v = q.get('pick') || kept.pick; return everyone.some(x => x.p.name === v) ? v : presets[0]?.p.name })
   const [game, setGame] = useState(null)          // { key, setup }: a game in progress
   const [view, setView] = useState(() => (q.get('view') === 'controls' ? 'controls' : 'menu'))   // the menu, or CONTROLS
   const [stick] = useState(() => (['one', 'two'].includes(q.get('stick')) ? q.get('stick') : readStick()))
   useEffect(() => { try { localStorage.setItem(KEEP, JSON.stringify({ mode, level, pick })) } catch {} }, [mode, level, pick])
 
   const start = (seed = null) => {
-    const mine = presets.find(x => x.p.name === pick) ?? presets[0]
+    const mine = everyone.find(x => x.p.name === pick) ?? presets[0]
     if (!mine) return
     const sd = seed || q.get('seed') || `p${Date.now().toString(36)}`
     const r = seeded(`btlive-${sd}`)
@@ -122,7 +130,7 @@ export default function BtLive({ pools, user }) {
   // DEV: online against a local referee (wrangler dev): ?btserver=ws://localhost:8787&btroom=TEST01 (net.js)
   const netCfg = useMemo(() => netFromUrl(q), [q])
   if (netCfg && presets.length) {
-    const mine = presets.find(x => x.p.name === pick) ?? presets[0]
+    const mine = everyone.find(x => x.p.name === pick) ?? presets[0]
     return <Online cfg={netCfg} q={q} mine={mine} pools={pools} mode={mode} name={name} stick={stick} />
   }
 
@@ -130,7 +138,12 @@ export default function BtLive({ pools, user }) {
 
   if (view === 'controls') return <Controls onBack={() => { sfx('back'); setView('menu') }} />
 
-  const groups = [['GUARDS', presets.filter(x => x.pos === 'guard')], ['BIGS', presets.filter(x => x.pos === 'big')]]
+  const groups = [['GUARDS', 'guard'], ['BIGS', 'big']].map(([label, pos]) => {
+    const all = everyone.filter(x => x.pos === pos), more = all.filter(x => x.more).length
+    // a pool shown whole, or the featured builds plus the one he picked from the rest
+    const list = open[pos] ? all : all.filter(x => !x.more || x.p.name === pick)
+    return [label, list, pos, more]
+  })
   return (
     <div className="btlv btlv-menu">
       <header className="btlv-menu-head">
@@ -145,7 +158,7 @@ export default function BtLive({ pools, user }) {
         </section>
         <section>
           <h2>BUILD</h2>
-          {groups.map(([label, list]) => (
+          {groups.map(([label, list, pos, more]) => (
             <div key={label} className="btlv-builds">
               <h3>{label}</h3>
               {list.map(x => (
@@ -156,6 +169,7 @@ export default function BtLive({ pools, user }) {
                   <b className="btlv-build-ovr">{x.ovr}</b>
                 </button>
               ))}
+              {more > 0 && <button className="btlv-more" aria-expanded={!!open[pos]} onClick={() => { sfx('tap'); setOpen(o => ({ ...o, [pos]: !o[pos] })) }}>{open[pos] ? `FEATURED ${label} ONLY` : `ALL ${label} · ${more} MORE`}</button>}
             </div>
           ))}
         </section>

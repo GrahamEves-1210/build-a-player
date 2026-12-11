@@ -1014,6 +1014,13 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
           {isDone && selectedQB && (
             hasAvailableChips ? (
               <>
+                {/* grades switched off by the player (the navbar's GRADES switch, kept on this device): say so on the card
+                    and put the way back right here, so the grey chips never read as missing ratings (player report 12-10) */}
+                {hideGrades && !forceHide && (
+                  <button type="button" className="spin-grades-off" onClick={() => setGradesHidden(false)}>
+                    <span>GRADES ARE OFF</span><b>SHOW GRADES</b>
+                  </button>
+                )}
                 {(isLite || types.length <= 4)
                   ? types.filter(t => !build[t] && gives(t)).map(t => {
                       const meta = attrMap[t]
