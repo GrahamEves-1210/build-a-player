@@ -37,6 +37,7 @@ for (let g = 0; g < N; g++) {
   const { res, anim } = LV.livePlay(F, { call, def: s.def, q: qAvg, yl: s.yl, ytg: s.ytg, down: s.down, oob: !!pol.oob, mine, routeOf: mine ? Object.fromEntries(men.map(m => [m.id, m.route])) : null, tid: null, seed: 777 + g })
   if (res.kind === 'run' && !res.esc) continue
   T.drop++
+  { const cl0 = call === 'screen' ? 'screen' : C0.cls, e = ((T.bc ??= {})[cl0] ??= { n: 0, sack: 0, sT: 0, away: 0, scr: 0, press: 0 }); e.n++; if (res.press) e.press++; if (res.kind === 'sack') { e.sack++; e.sT += anim.T - anim.snapT } else if (res.away) e.away++; else if (res.kind === 'scramble') e.scr++ }
   { const o2 = res.kind === 'sack' ? 'sack' : res.kind === 'scramble' ? 'scr' : res.away ? 'away' : res.kind === 'run' ? 'run' : res.tp ? 'throw-p' : 'throw'; if (o2 === 'throw-p' && res.press) { const hw = (T.hw ??= {}); const e = (hw[(res.how ?? '?').replace(/read\d/, 'read')] ??= [0, 0]); e[0]++; if (res.comp) e[1]++ } const pk = res.press ? 'pressured' : 'clean'; ((T.po ??= {})[pk] ??= {})[o2] = (T.po[pk][o2] || 0) + 1 }
   if (res.kind === 'sack') { T.sack++; T.sackY += res.y; const b = res.esc ? T.esc : T.pk; b[0]++; b[1] += res.y; continue }
   if (res.kind === 'scramble') { T.scr++; T.scrY += Math.min(res.y, s.yl); continue }
@@ -57,6 +58,7 @@ for (let g = 0; g < N; g++) {
 }
 const p = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '-'), f = (a, b, d = 1) => (b ? (a / b).toFixed(d) : '-')
 console.log(`dropbacks ${T.drop} · sacks ${p(T.sack, T.drop)} (${f(-T.sackY, T.sack)} yd: pocket ${T.pk[0]} ${f(-T.pk[1], T.pk[0])} · after escaping ${T.esc[0]} ${f(-T.esc[1], T.esc[0])}) · scrambles ${p(T.scr, T.drop)} (${f(T.scrY, T.scr)}) · away ${p(T.away, T.drop)} ${JSON.stringify(T.awayK)} · ttt non-screen ${f(T.ttt, T.tttN, 2)}`)
+console.log('  dropbacks by call class (n, pressured, sack @t, away, scr): ' + Object.entries(T.bc).map(([k, e]) => `${k} ${e.n} ${p(e.press, e.n)} ${p(e.sack, e.n)} @${f(e.sT, e.sack, 2)} ${p(e.away, e.n)} ${p(e.scr, e.n)}`).join(' · '))
 for (const [pk, o2] of Object.entries(T.po)) { const n = Object.values(o2).reduce((a, b) => a + b, 0); console.log(`  ${pk} dropbacks ${n} (${p(n, T.drop)}): ` + Object.entries(o2).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${p(v, n)}`).join(' · ')) }
 console.log('  pressured throws by path: ' + Object.entries(T.hw ?? {}).sort((a, b) => b[1][0] - a[1][0]).map(([k, [a, c]]) => `${k} ${a} ${p(c, a)}`).join(' · '))
 for (const [k, B] of Object.entries(by).sort((a, b) => b[1].att - a[1].att)) console.log(`${k.padEnd(14)} att ${String(B.att).padStart(5)} comp ${p(B.comp, B.att).padStart(6)} ypa ${f(B.y, B.att, 2)} ttt ${f(B.ttt, B.att, 2)} press-throws ${p(B.tp, B.att)} (${p(B.tpc, B.tp)}) inc ${JSON.stringify(B.why)} reads ${Object.entries(B.rk).sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([r, [a, c]]) => `${r} ${a} ${p(c, a)}`).join(' · ')}`)

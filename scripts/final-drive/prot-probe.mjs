@@ -38,7 +38,7 @@ for (let g = 0; g < N; g++) {
   press++
   add('P:def:' + s.def); add('P:cls:' + C0.cls); add('P:k:' + P.k); add('P:kr:' + P.k + ':' + P.rr + '/' + P.br); add('P:nr:' + P.nr); add('P:cov:' + P.cov); add('P:rb:' + P.rb); add('P:inDrop:' + P.inDrop)
   add('P:t:' + (P.t < 1.5 ? 'a<1.5' : P.t < 2.0 ? 'b<2.0' : P.t < 2.5 ? 'c<2.5' : P.t < 3.0 ? 'd<3.0' : P.t < 3.5 ? 'e<3.5' : 'f>=3.5'))
-  add('P:out:' + out); add('P:k:' + P.k + ':' + out)
+  add('P:out:' + out); add('P:k:' + P.k + ':' + out); add('P:tout:' + (P.t < 2.0 ? 'a<2.0' : P.t < 2.5 ? 'b<2.5' : P.t < 3.0 ? 'c<3.0' : 'd>=3.0') + ':' + out); add('P:cout:' + C0.cls + ':' + out)
   add('Pt', P.t)
 }
 const pc = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '-')
@@ -46,6 +46,8 @@ console.log(`${mine ? 'concept' : 'call routes'} dropbacks ${drop} · pressured 
 const grp = pre => Object.entries(C).filter(([k]) => k.startsWith(pre)).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k.slice(pre.length)} ${v}`).join(' · ')
 for (const g2 of ['def:', 'cls:', 'out:', 'P:def:', 'P:cls:', 'P:t:', 'P:k:', 'P:nr:', 'P:cov:', 'P:rb:', 'P:inDrop:', 'P:out:']) console.log(`${g2.padEnd(10)} ${grp(g2).split(' · ').filter(x => !x.includes(':')).join(' · ')}`)
 console.log('P:kr:     ' + grp('P:kr:').split(' · ').slice(0, 16).join(' · '))
+console.log('P:t x out ' + grp('P:tout:').split(' · ').sort().join(' · '))
+console.log('P:cls x out ' + grp('P:cout:').split(' · ').sort().join(' · '))
 console.log('P:k:out   ' + grp('P:k:').split(' · ').filter(x => x.split(':').length === 2).join(' · '))
 { const B = globalThis.__BEAT, bins = {}; for (const [ts, te, rr, br, df] of B) { const k = rr + '/' + br; const e = (bins[k] ??= { n: 0, ts: 0, te: 0, df: 0, early: 0 }); e.n++; e.ts += ts; e.te += te; e.df += df; if (ts < 2.5) e.early++ }
   console.log(`beats (pass-pro blocks lost before the ball's out) ${B.length} per dropback ${(B.length / drop).toFixed(2)}: ` + Object.entries(bins).sort((a, b) => b[1].n - a[1].n).map(([k, e]) => `${k} ${e.n} (snap+${(e.ts / e.n).toFixed(2)} s, held ${(e.te / e.n).toFixed(2)} s, diff ${(e.df / e.n).toFixed(2)}, <2.5s ${e.early})`).join(' · ')) }

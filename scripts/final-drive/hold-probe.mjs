@@ -45,6 +45,7 @@ for (let g = 0; g < N; g++) {
   if (res.kind === 'run') continue
   const T = S[mine && tid ? 'called' : 'read']
   T.drop++
+  { const ck = call === 'screen' ? 'screen' : (C0.cls ?? '?') + (C0.pa ? '-pa' : C0.roll ? '-boot' : ''); const e = ((T.dc ??= {})[ck] ??= { n: 0, sack: 0, scr: 0, away: 0 }); e.n++; if (res.kind === 'sack') e.sack++; else if (res.kind === 'scramble') e.scr++; else if (res.away) e.away++ }
   const y = Math.min(res.y || 0, s.yl)
   if (res.kind === 'sack') { T.sw[(res.scrWhy ?? 'pocket') + (res.stuck ? '-stuck' : '')] = (T.sw[(res.scrWhy ?? 'pocket') + (res.stuck ? '-stuck' : '')] || 0) + 1; T.sack++; T.sackY += res.y; T.sackT += anim.T - anim.snapT; T.b[Math.max(0, bOf(anim.T - anim.snapT))].sack++; continue }
   if (res.kind === 'scramble') { T.scr++; T.scrY += y; T.why[res.scrWhy ?? '?'] = (T.why[res.scrWhy ?? '?'] || 0) + 1; T.b[Math.max(0, bOf((res.scrAt ?? 2)))].scr++; continue }
@@ -70,6 +71,7 @@ for (const [k, T] of Object.entries(S)) {
   T.b.forEach((B, i) => console.log(`  ${(BK[i][0] + '-' + (BK[i][1] > 50 ? '' : BK[i][1])).padEnd(10)} ${String(B.att).padStart(5)} ${p(B.att, T.att).padStart(6)} ${p(B.comp, B.att).padStart(6)} ${f(B.y, B.att).padStart(6)} ${f(B.adot, B.comp, 1).padStart(6)} ${p(B.int, B.att).padStart(5)}  | ${String(B.sack).padStart(5)} ${String(B.scr).padStart(4)}`))
   console.log('  by read thrown to (att comp% YPA): ' + Object.entries(T.rk).sort().map(([r, [a, c, y]]) => `${r}: ${a} ${p(c, a)} ${f(y, a)}`).join(' · '))
   console.log('  by call (att comp% YPA ttt): ' + Object.entries(T.cc).sort().map(([r, c]) => `${r}: ${c.att} ${p(c.comp, c.att)} ${f(c.y, c.att)} ${f(c.ttt, c.att)}`).join(' · '))
+  console.log('  dropbacks by call (n sack scr away): ' + Object.entries(T.dc ?? {}).sort().map(([r, c]) => `${r}: ${c.n} ${p(c.sack, c.n)} ${p(c.scr, c.n)} ${p(c.away, c.n)}`).join(' · '))
   console.log('  by coverage (att comp% YPA ttt): ' + Object.entries(T.cov).sort().map(([r, c]) => `${r}: ${c.att} ${p(c.comp, c.att)} ${f(c.y, c.att)} ${f(c.ttt, c.att)}`).join(' · '))
 }
 if (globalThis.RTS) console.log(Object.entries(globalThis.RTS).sort((a, b) => b[1][0] - a[1][0]).map(([k, [a, c, y]]) => `${k} ${a} ${(100 * c / a).toFixed(0)}% ${(y / a).toFixed(1)}`).join(' · '))

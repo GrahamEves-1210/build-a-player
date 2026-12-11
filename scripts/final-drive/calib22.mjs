@@ -20,7 +20,7 @@ function tally(S, p, s, anim, F, oob) {
   else {
     S.drop++
     if (p.press) S.press++
-    if (anim) { const sd = globalThis.__MINE ? 'called' : 'read', o = p.kind === 'sack' ? (p.esc ? 'sack-esc' : 'sack-pocket') : p.kind === 'scramble' ? 'scramble' : p.away ? 'away' : p.kind === 'int' ? 'int' : p.comp ? 'comp' : 'inc'; const e = ((S.sd ??= {})[sd] ??= {}); e[o] = (e[o] || 0) + 1; e.n = (e.n || 0) + 1; if (p.kind === 'sack') e[o + 'Y'] = (e[o + 'Y'] || 0) + p.y; if (p.away) { const k = (S.awk ??= {}); k[p.awayK ?? '?'] = (k[p.awayK ?? '?'] || 0) + 1 } }
+    if (anim) { const sd = globalThis.__MINE ? 'called' : 'read', o = p.kind === 'sack' ? (p.esc ? 'sack-esc' : 'sack-pocket') : p.kind === 'scramble' ? 'scramble' : p.away ? 'away' : p.kind === 'int' ? 'int' : p.comp ? 'comp' : 'inc'; const e = ((S.sd ??= {})[sd] ??= {}); e[o] = (e[o] || 0) + 1; e.n = (e.n || 0) + 1; if (p.kind === 'sack') e[o + 'Y'] = (e[o + 'Y'] || 0) + p.y; if (o === 'inc' || o === 'int') { const w = (e.why ??= {}); w[p.why ?? '?'] = (w[p.why ?? '?'] || 0) + 1 } if (p.away) { const k = (S.awk ??= {}); k[p.awayK ?? '?'] = (k[p.awayK ?? '?'] || 0) + 1 } }
     if (p.kind === 'sack') { S.sack++; S.sackY += p.y }
     else if (p.kind === 'scramble') { S.scr++; S.scrY += y }
     else if (p.away) S.away++
@@ -110,7 +110,7 @@ row('rush yards before / after first contact', '1.5-2 / 2.8-3.0', '-', f2(B.ybc,
 row('back reaches the line (after snap)', '1.6-1.9 s', '-', f2(B.los, B.losN) + ' s')
 row('out of bounds, told to, near the sideline', '50%+', '-', pct(B.oobG, B.oobW) + ' (' + B.oobW + ')')
 row('bodies within 2.5 yd of the tackle, 0.9 s on', '3-4', '-', f2(B.pile, B.pileN, 1) + ' · 5+: ' + pct(B.pile5, B.pileN))
-for (const [sd, e] of Object.entries(B.sd ?? {})) console.log(`  ${sd} dropbacks ${e.n}: ` + ['comp', 'inc', 'int', 'away', 'scramble', 'sack-pocket', 'sack-esc'].map(k => `${k} ${pct(e[k] || 0, e.n)}` + (k.startsWith('sack') ? ` (${f2(-(e[k + 'Y'] || 0), e[k] || 0, 1)} yd)` : '')).join(' · ') + ` · comp/att ${pct(e.comp || 0, (e.comp || 0) + (e.inc || 0) + (e.int || 0))}`)
+for (const [sd, e] of Object.entries(B.sd ?? {})) console.log(`  ${sd} dropbacks ${e.n}: ` + ['comp', 'inc', 'int', 'away', 'scramble', 'sack-pocket', 'sack-esc'].map(k => `${k} ${pct(e[k] || 0, e.n)}` + (k.startsWith('sack') ? ` (${f2(-(e[k + 'Y'] || 0), e[k] || 0, 1)} yd)` : '')).join(' · ') + ` · comp/att ${pct(e.comp || 0, (e.comp || 0) + (e.inc || 0) + (e.int || 0))}` + (e.why ? '\n     incompletions per attempt: ' + Object.entries(e.why).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, (e.comp || 0) + (e.inc || 0) + (e.int || 0))}`).join(' · ') : ''))
 if (B.awk) console.log('  thrown away from: ' + Object.entries(B.awk).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · '))
 for (const c of ['screen', 'quick', 'mid', 'deep']) { const a = A.cls[c] ?? {}, b = B.cls[c] ?? {}; row(`  ${c}: comp % · yds/catch · int %`, '', `${pct(a.comp, a.att)} ${f2(a.y, a.comp, 1)} ${pct(a.int, a.att)} (${a.att ?? 0})`, `${pct(b.comp, b.att)} ${f2(b.y, b.comp, 1)} ${pct(b.int, b.att)}  (${b.att ?? 0})`) }
 
