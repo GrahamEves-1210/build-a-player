@@ -222,10 +222,11 @@ export function simStreetball({ teams, seed = 'x', goal = 21, winBy = 2, cap = 2
     // mid-range jumper used to go in as if nobody had called anything). The three's part came down a little so a
     // press is worth what it was overall: the drive and the post still beat it)
     const pressD = dfc === 'press' ? (d.R.def - 5) / 6 : 0
-    const arcRead = (dfc === 'sag' ? .07 : dfc === 'press' ? -(.10 + .03 * pressD) : dfc === 'help' ? .02 : 0) + (off === 'pullup' ? -.05 : 0)
+    const arcRead = (dfc === 'sag' ? .09 : dfc === 'press' ? -(.10 + .03 * pressD) : dfc === 'help' ? .02 : 0) + (off === 'pullup' ? -.05 : 0)
     const midRead = dfc === 'press' && shot === 'mid' ? -(.065 + .04 * pressD) : 0
-    const inRead = (dfc === 'help' ? (off === 'pass' ? .1 : -.16) : dfc === 'sag' ? .1 : dfc === 'press' && off === 'post' ? .08 : 0)
-      + (off === 'drive' ? .24 : off === 'post' ? .2 : off === 'pass' ? .03 : 0)
+    // (sagging off gives him room to shoot it but sits in the driving lane: a drive into a sag is walled off)
+    const inRead = (dfc === 'help' ? (off === 'pass' ? .1 : -.16) : dfc === 'sag' ? (shot === 'drive' ? -.1 : shot === 'mid' ? .1 : shot === 'post' ? 0 : .06) : dfc === 'press' && off === 'post' ? .08 : 0)
+      + (off === 'drive' ? .16 : off === 'post' ? .16 : off === 'pass' ? .03 : 0)
     const callFor = off === 'drive' ? (R.speed - d.R.speed) / 30 : off === 'post' ? (R.size - d.R.size) / 18 : off === 'pullup' ? (R.js - 6) / 40 : 0
     // How good a look it is, on one scale for every shot: a jumper on his Jump Shot, a
     // layup/drive/dunk on his Finishing, a post shot (hook or fade) half and half.
@@ -237,8 +238,15 @@ export function simStreetball({ teams, seed = 'x', goal = 21, winBy = 2, cap = 2
     const inside = !isArc && shot !== 'mid'
     const q0 = shot === 'arc' || shot === 'mid' ? look(R.js) : shot === 'post' ? (look(R.js) + look(R.fin)) / 2 : look(R.fin)
     // his man's defense contests it: Perimeter D mostly jumpers, Interior D mostly the rim
-    const dRate = (d.R.def - 5) / 6
-    const contest = inside ? dRate * (d.R.big ? .10 : .06) : dRate * (d.R.big ? .045 : .09)
+    // (player reports 12-11: "S tier defense and a B+ jump shot still hits fadeaway threes", "rim running is too OP".
+    // Measured from a B, his own rating: an S takes about 10 points off a B+ shooter's three and his pull-up, a C gives
+    // about 6 back; a drive meets the man who stays in front of it, a big's Interior D most of all. A B on a B plays
+    // as before. scripts/blacktop-contest-probe.mjs)
+    const dRate = (d.R.def - 6) / 5
+    const contest = shot === 'drive' ? .01 + dRate * (d.R.big ? .15 : .11)
+      : inside ? (d.R.big ? .017 : .01) + dRate * (d.R.big ? .12 : .07)
+      : shot === 'mid' ? .015 + dRate * (d.R.big ? .055 : .075)
+      : (d.R.big ? .0075 : .015) + dRate * (d.R.big ? .06 : .105)
     const edge = inside ? sizeEdge * (shot === 'post' ? .14 : .12) + (shot === 'post' ? 0 : speedEdge * .08) : sizeEdge * .04 + speedEdge * .03
     const iq = (R.iq - 5) / 6 * .015
     const handle = shot === 'drive' ? (R.handles - 5) / 6 * .03 : 0
