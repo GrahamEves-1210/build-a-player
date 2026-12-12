@@ -46,18 +46,23 @@ export default function AdConsentPrompt({ user }) {
   }
 
   return (
-    <div className="auth-overlay adc-overlay" onClick={e => { if (e.target === e.currentTarget && !busy) setOpen(false) }}>
-      <div className="auth-modal adc-modal" role="dialog" aria-modal="true" aria-labelledby="adc-title">
-        <button type="button" className="auth-close" aria-label="Close" onClick={() => setOpen(false)} disabled={busy}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-        </button>
-        <div className="auth-logo adc-title" id="adc-title">Relevant ads</div>
-        <p className="adc-copy">Share a scrambled (hashed) version of your account email with our ad partner so the ads you see are more relevant. Your email itself is never shared, and the game works the same either way.</p>
-        <p className="adc-copy adc-note">You can change this any time in Profile.</p>
-        {err && <div className="auth-error" role="alert">{err}</div>}
+    <div className="adc-overlay" onClick={e => { if (e.target === e.currentTarget && !busy) setOpen(false) }}>
+      <div className="adc-modal" role="dialog" aria-modal="true" aria-labelledby="adc-title">
+        <div className="adc-site"><img src="/apple-touch-icon.png" alt="" width="28" height="28" /><span>build-a-player.com</span></div>
+        <h2 className="adc-title" id="adc-title">build-a-player.com asks for your consent to use your personal data to:</h2>
+        <div className="adc-purpose">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" /></svg>
+          <span>Personalised advertising</span>
+        </div>
+        <div className="adc-purpose">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" /></svg>
+          <span>Share a hashed (one-way scrambled) version of your account email with our ad partner</span>
+        </div>
+        <p className="adc-copy">Your email address itself is never shared, and the game works the same either way. You can change this at any time in Profile. <a href="/privacy" target="_blank" rel="noopener">Learn more</a></p>
+        {err && <div className="adc-error" role="alert">{err}</div>}
         <div className="adc-btns">
-          <button type="button" className="adc-btn" onClick={() => choose(true)} disabled={busy}>Allow</button>
-          <button type="button" className="adc-btn" onClick={() => choose(false)} disabled={busy}>No thanks</button>
+          <button type="button" className="adc-btn" onClick={() => choose(false)} disabled={busy}>Do not consent</button>
+          <button type="button" className="adc-btn" onClick={() => choose(true)} disabled={busy}>Consent</button>
         </div>
       </div>
     </div>
