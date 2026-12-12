@@ -50,8 +50,8 @@ export default function AdConsentPrompt({ user }) {
       <div className="adc-modal" role="dialog" aria-modal="true" aria-labelledby="adc-title">
         <div className="adc-site"><img src="/apple-touch-icon.png" alt="" width="28" height="28" /><span>build-a-player.com</span></div>
         <h2 className="adc-title" id="adc-title">Help keep Build-A-Player free</h2>
-        <p className="adc-lead">Ads pay for the game. If you allow it, we send our ad partner a scrambled code made from your email, never the email itself, so the ads you see fit you better.</p>
-        <p className="adc-copy">Nothing else changes, and you can turn it off any time in Profile. <a href="/privacy" target="_blank" rel="noopener">Learn more</a></p>
+        <p className="adc-lead">Share a scrambled (hashed) version of your account email with our ad partner so the ads you see are more relevant. Your email itself is never shared, and the game works the same either way.</p>
+        <p className="adc-copy">You can change this any time in Profile. <a href="/privacy" target="_blank" rel="noopener">Learn more</a></p>
         {err && <div className="adc-error" role="alert">{err}</div>}
         <div className="adc-btns">
           <button type="button" className="adc-btn" onClick={() => choose(false)} disabled={busy}>No thanks</button>
