@@ -54,7 +54,7 @@ export default function AdConsentPrompt({ user }) {
         <p className="adc-copy">You can change this any time in Profile. <a href="/privacy" target="_blank" rel="noopener">Learn more</a></p>
         {err && <div className="adc-error" role="alert">{err}</div>}
         <div className="adc-btns">
-          <button type="button" className="adc-btn" onClick={() => choose(false)} disabled={busy}>No thanks</button>
+          <button type="button" className="adc-btn adc-btn-alt" onClick={() => choose(false)} disabled={busy}>No thanks</button>
           <button type="button" className="adc-btn" onClick={() => choose(true)} disabled={busy}>Allow</button>
         </div>
       </div>
