@@ -1,16 +1,16 @@
 import { Helmet } from 'react-helmet-async'
 import LegalShell, { Sec, P, L, Mail, Ext } from './LegalShell'
-import { AD_EMAIL_LIVE } from '../lib/adConsent'
+import { AD_EMAIL_LIVE, AD_EMAIL_DATE } from '../lib/adConsent'
 
 
 export default function PrivacyPage({ onBack }) {
   return (
-    <LegalShell eyebrow="BUILD-A-PLAYER" title="Privacy Policy" updated="Last updated October 25, 2026" onBack={onBack}>
+    <LegalShell eyebrow="BUILD-A-PLAYER" title="Privacy Policy" updated={AD_EMAIL_LIVE ? `Last updated ${AD_EMAIL_DATE}` : "Last updated October 25, 2026"} onBack={onBack}>
       <Helmet><title>Privacy Policy - Build-A-Player</title><meta name="description" content="How Build-A-Player collects, uses and protects your information, and how to delete your account." /></Helmet>
       <Sec id="p-summary" title="The short version">
         <L items={[
           'We collect what the game needs to save your progress, run leaderboards and online games, and fix bugs.',
-          'We never sell your personal information.',
+          AD_EMAIL_LIVE ? 'We never sell your personal information. The one thing we share for ads is optional: if you say yes, a hashed version of your email goes to our ad partner, Playwire.' : 'We never sell your personal information.',
           'Your username, look and results are public on leaderboards and in online games. Your email is not.',
           'You can delete your account and its data at any time, right in the game.',
         ]} />
@@ -36,7 +36,7 @@ export default function PrivacyPage({ onBack }) {
           'To fix bugs and make the game better.',
           'To email you about your account and, now and then, about the game. Ask us and we\'ll stop the game emails.',
         ]} />
-        <P>We don't sell or rent your personal information, and we don't use it to build advertising profiles.</P>
+        <P>{AD_EMAIL_LIVE ? "We don't sell or rent your personal information. Only if you opt in to relevant ads (see Ads and cookies) is a hashed version of your email shared with Playwire to make the ads you see more relevant." : "We don't sell or rent your personal information, and we don't use it to build advertising profiles."}</P>
       </Sec>
 
       <Sec id="p-public" title="What other players see">
@@ -58,7 +58,7 @@ export default function PrivacyPage({ onBack }) {
           <><Ext href="https://stripe.com/privacy">Stripe</Ext>: payments on the website and in the iOS app</>,
           <><Ext href="https://policies.google.com/privacy">Google Play</Ext> and <Ext href="https://www.revenuecat.com/privacy">RevenueCat</Ext>: payments in the Android app</>,
           <><Ext href="https://policies.google.com/privacy">Google</Ext>: Analytics, Ad Manager and AdMob</>,
-          <><Ext href="https://www.playwire.com/privacy-policy">Playwire (Ramp)</Ext>: website ads</>,
+          <><Ext href="https://www.playwire.com/privacy-policy">Playwire (Ramp)</Ext>: website ads{AD_EMAIL_LIVE ? ', and a hashed email for players who opt in to relevant ads' : ''}</>,
           <>Discord and Apple: only if you sign in with them</>,
         ]} />
         <P>We may also share information if the law requires it, or to protect players and the Service from fraud or abuse.</P>

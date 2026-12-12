@@ -12,6 +12,8 @@ import { IS_APP } from './platform'
 // and the privacy policy paragraph stays hidden. (?adconsent=1 turns it on for testing, localhost only;
 // it sticks for the tab, ?adconsent=0 ends it.)
 export const AD_EMAIL_LIVE = false
+// the privacy policy's "Last updated" date while it's on: set it to the day it goes live
+export const AD_EMAIL_DATE = 'December 22, 2026'
 
 const devOn = () => {
   try {

@@ -51,7 +51,7 @@ export default function AdConsentPrompt({ user }) {
       <div className="adc-modal" role="dialog" aria-modal="true" aria-labelledby="adc-title">
         <div className="adc-mark"><Wordmark /></div>
         <h2 className="adc-title" id="adc-title">Help keep Build-A-Player free</h2>
-        <p className="adc-lead">Share a scrambled (hashed) version of your account email with our ad partner so the ads you see are more relevant. Your email itself is never shared, and the game works the same either way.</p>
+        <p className="adc-lead">Share a scrambled (hashed) version of your account email with our ad partner, Playwire, so the ads you see are more relevant. Your email itself is never shared, and the game works the same either way.</p>
         <p className="adc-copy">You can change this any time in Profile. <a href="/privacy" target="_blank" rel="noopener">Learn more</a></p>
         {err && <div className="adc-error" role="alert">{err}</div>}
         <div className="adc-btns">
@@ -81,7 +81,7 @@ export function AdConsentToggle({ user }) {
   return (
     <div className="adc-setting">
       <button type="button" className={`sx-row adc-row${on ? ' is-on' : ''}`} role="switch" aria-checked={on} onClick={flip} disabled={busy || (!email && !on)}>
-        <span className="sx-txt"><b>Relevant ads</b><small>{email ? 'Share a hashed (scrambled) version of your email with our ad partner. Your email itself is never shared.' : 'Add an email to use this.'}</small></span>
+        <span className="sx-txt"><b>Relevant ads</b><small>{email ? 'Share a hashed (scrambled) version of your email with our ad partner, Playwire. Your email itself is never shared.' : 'Add an email to use this.'}</small></span>
         <span className="ag-sound-switch" aria-hidden="true"><span className="ag-sound-knob" /></span>
       </button>
       {err && <div className="auth-error" role="alert">{err}</div>}
