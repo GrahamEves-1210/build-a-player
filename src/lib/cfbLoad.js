@@ -19,10 +19,11 @@ export function loadCFB() {
     import('../data/cfb-dls.js'),
     import('../data/cfb-dbs.js'),
     import('../data/cfb-lbs.js'),
-  ]).then(([c, t, p, s, te, dl, db, lb]) => ({
+    import('../data/cfb-ols.js'),
+  ]).then(([c, t, p, s, te, dl, db, lb, ol]) => ({
     conferences: c.CFB_CONFERENCES,
     teams: t.CFB_TEAMS,
-    pools: { qb: up(p.CFB_QBS), wr: up(p.CFB_WRS), rb: up(p.CFB_RBS), te: up(te.CFB_TES), dl: upDef(dl.CFB_DLS, 'dl', s), db: upDef(db.CFB_DBS, 'db', s), lb: upDef(lb.CFB_LBS, 'lb', s) },
+    pools: { qb: up(p.CFB_QBS), wr: up(p.CFB_WRS), rb: up(p.CFB_RBS), te: up(te.CFB_TES), dl: upDef(dl.CFB_DLS, 'dl', s), db: upDef(db.CFB_DBS, 'db', s), lb: upDef(lb.CFB_LBS, 'lb', s), ol: upDef(ol.CFB_OLS, 'ol', s) },
     sim: s,
   })).catch(e => { loading = null; throw e })
   return loading
@@ -35,7 +36,7 @@ let legends = null
 export function loadCFBLegends() {
   if (legends) return legends
   legends = Promise.all([import('../data/cfb-legends.js'), import('../data/cfb-te-legends.js'), import('../data/cfb-dl-legends.js'), import('../data/cfb-db-legends.js'), import('../data/cfb-lb-legends.js'), import('../utils/cfbSimulation.js')])
-    .then(([m, te, dl, db, lb, s]) => ({ qb: up(m.CFB_LEGEND_QBS), wr: up(m.CFB_LEGEND_WRS), rb: up(m.CFB_LEGEND_RBS), te: up(te.CFB_LEGEND_TES), dl: upDef(dl.CFB_LEGEND_DLS, 'dl', s), db: upDef(db.CFB_LEGEND_DBS, 'db', s), lb: upDef(lb.CFB_LEGEND_LBS, 'lb', s) }))
+    .then(([m, te, dl, db, lb, s]) => ({ qb: up(m.CFB_LEGEND_QBS), wr: up(m.CFB_LEGEND_WRS), rb: up(m.CFB_LEGEND_RBS), te: up(te.CFB_LEGEND_TES), dl: upDef(dl.CFB_LEGEND_DLS, 'dl', s), db: upDef(db.CFB_LEGEND_DBS, 'db', s), lb: upDef(lb.CFB_LEGEND_LBS, 'lb', s), ol: [] }))
     .catch(e => { legends = null; throw e })
   return legends
 }

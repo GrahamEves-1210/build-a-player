@@ -15,8 +15,9 @@ import { TE_TYPES, TE_ATTR, TE_CATEGORIES } from '../../data/tes'
 import { DL_TYPES, DL_ATTR, DL_CATEGORIES } from '../../data/dls'
 import { DB_TYPES, DB_ATTR, DB_CATEGORIES } from '../../data/dbs'
 import { LB_TYPES, LB_ATTR, LB_CATEGORIES } from '../../data/lbs'
+import { OL_TYPES, OL_ATTR, OL_CATEGORIES } from '../../data/ols'
 import { collegeHint } from '../../lib/teamHint'
-import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB } from '../../utils/simulation'
+import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, calcOVROL, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB, getArchetypeOL } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
 import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
@@ -65,6 +66,8 @@ const POS = {
   wr: { types: WR_TYPES, attr: WR_ATTR, cats: WR_CATEGORIES, flags: { isWR: true }, ovr: (b, t) => collegeOVR(calcOVRWR(b, t)), arch: collegeArch(getArchetypeWR) },
   rb: { types: RB_TYPES, attr: RB_ATTR, cats: undefined, flags: { isRB: true }, ovr: (b, t) => collegeOVR(calcOVRRB(b, t)), arch: collegeArch(getArchetypeRB) },
   te: { types: TE_TYPES, attr: TE_ATTR, cats: TE_CATEGORIES, flags: { isTE: true }, ovr: (b, t) => collegeOVR(calcOVRTE(b, t)), arch: collegeArch(getArchetypeTE) },
+  // (the offensive line: the NFL OL build's traits, figure and names; five spots, his Size chip's man's is his)
+  ol: { types: OL_TYPES, attr: OL_ATTR, cats: OL_CATEGORIES, flags: { isOL: true }, ovr: (b, t) => collegeOVR(calcOVROL(b, t)), arch: collegeArch(getArchetypeOL) },
   // (defenders: the NFL builders' traits, figure and names. His spot, edge or tackle, corner or safety, is his Size
   // chip's man's, as the NFL build reads it)
   dl: { types: DL_TYPES, attr: DL_ATTR, cats: DL_CATEGORIES, flags: { isDL: true }, ovr: (b, t) => collegeOVR(calcOVRDL(b, t)), arch: collegeArch(getArchetypeDL) },
@@ -127,7 +130,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
         ) : <span className="tab-pill tab-pill-qb active nav-pos-trigger nav-pos-trigger--static cfb-nav-pill">{pill}</span>}
         {open && onSwitch && (
           <div className="nav-pos-menu">
-            {Object.keys(CFB_POS).filter(p => p !== pos).map(p => (
+            {Object.keys(CFB_POS).filter(p => p !== pos && !(era === 'alltime' && p === 'ol')).map(p => (
               <button key={p} className="nav-pos-item" onClick={() => { setOpen(false); onSwitch(p) }}>
                 <span className="nav-pos-badge" style={{ '--pos-col': '#ffffff' }}>{CFB_POS[p].label}</span>
                 {CFB_POS[p].name}
@@ -188,7 +191,7 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
         </div>
         <h2 className="cfb-label">PICK A POSITION</h2>
         <div className="cfb-pos-row" role="list">
-          {Object.entries(CFB_POS).flatMap(([k, p]) => (k === 'wr' ? [[k, p], ['wrdb', { ...p, label: TW_LABEL, name: 'Two-way' }]] : [[k, p]])).map(([k, p]) => (
+          {Object.entries(CFB_POS).filter(([k]) => !(era === 'alltime' && k === 'ol')).flatMap(([k, p]) => (k === 'wr' ? [[k, p], ['wrdb', { ...p, label: TW_LABEL, name: 'Two-way' }]] : [[k, p]])).map(([k, p]) => (
             <button key={k} role="listitem" className={`cfb-pos cfb-pos--${k === 'wrdb' ? 'wr' : k}`} onClick={() => { sfx('tap'); onPick(k) }}>
               <img className="cfb-pos-fig" src={p.fig} alt="" draggable={false} />
               <span className="cfb-pos-txt"><b>{p.label}</b><small>{p.name.toUpperCase()}</small></span>
@@ -404,7 +407,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     const t = teamsBy[p.team]
     return {
       ...p,
-      ...(pos === 'dl' || pos === 'db' || pos === 'lb' ? { pos: SPOT_LABEL[p.subpos] ?? p.espnPos ?? pos.toUpperCase() } : {}),
+      ...(pos === 'dl' || pos === 'db' || pos === 'lb' ? { pos: SPOT_LABEL[p.subpos] ?? p.espnPos ?? pos.toUpperCase() } : pos === 'ol' ? { pos: p.subpos ?? 'OL' } : {}),
       team: `cfb/${p.team}`, school: p.team, conf: p.conf ?? t?.conf,
       teamName: t?.name ?? p.teamName ?? p.team,
       color: p.color ?? t?.color, color2: p.color2 ?? t?.color2,
@@ -480,7 +483,8 @@ export default function CFBMode({ user, onHome, onCareer }) {
     tainted.current = sandboxOn
   }, [sandboxOn])
   // (a new build from the first screen takes its switch; Reset and a new build off the season page stay in the pool they're in)
-  const start = (p, e = era) => { setEra(e); setPickEra(e); freshBuild(p); setPhase('build'); window.scrollTo(0, 0) }
+  // (the line has this season's rosters only: no All-Time offensive linemen yet, so an OL build is a Current one)
+  const start = (p, e = era) => { if (p === 'ol' && e === 'alltime') e = 'current'; setEra(e); setPickEra(e); freshBuild(p); setPhase('build'); window.scrollTo(0, 0) }
   const resume = () => { setPickEra(era); setPhase(result ? 'season' : 'build'); window.scrollTo(0, 0) }
   const reset = useCallback(() => { freshBuild(twoWay ? 'wrdb' : pos); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.game-page-scroll')?.scrollTo({ top: 0, behavior: 'instant' }) }, [freshBuild, pos, twoWay])
 

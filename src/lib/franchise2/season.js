@@ -297,8 +297,8 @@ function oneKicker(F, s) {
   if (!ks[0].in) { const reg = ks.find(p => p.in && !p.tmpk); if (reg) keep.add(reg) }
   for (const p of ks) {
     if (keep.has(p)) continue
-    const c = cutMan(F, p.i, s)
-    if (c && !p.fl && F.phase !== 'off') { delete p.tmpk; (F.fa ??= []).push(p) }
+    delete p.tmpk
+    cutMan(F, p.i, s)   // (on the street in the season: contracts.js cutMan)
   }
   if (keep.size === 1) delete ks[0].tmpk
 }

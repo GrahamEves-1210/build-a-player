@@ -29,7 +29,7 @@ function rankIn(stars, t, pos, seed) {
   const overall = Math.max(1, Math.round(best + t * (worst - best) + (r() - 0.5) * (worst - best) * 0.08))
   // (how many in a class play the position: a receiver one in six, a tight end one in fourteen, a defensive lineman or
   // a defensive back one in five, a linebacker one in seven, the composite rankings' share)
-  const posRank = Math.max(1, Math.round(overall / (({ qb: 11, wr: 6, rb: 10, te: 14, dl: 5, db: 4.5, lb: 7 })[pos] ?? 10) + r() * 1.2))
+  const posRank = Math.max(1, Math.round(overall / (({ qb: 11, wr: 6, rb: 10, te: 14, ol: 3.5, dl: 5, db: 4.5, lb: 7 })[pos] ?? 10) + r() * 1.2))
   return { overall, posRank }
 }
 
@@ -47,6 +47,8 @@ export function tierOf(t, confTier) {
 // (a linebacker: the No. 2 linebacker)
 const LAST_START = { edge: 2, cb: 2, dt: 1, s: 1, lb: 2 }
 export function barAt(data, short, pos, sub = null) {
+  // (a lineman: the starter at his spot, the one he'd have to beat out)
+  if (pos === 'ol') { const room = (data.pools.ol ?? []).filter(p => p.team === short && (p.subpos ?? 'LT') === (sub ?? 'LT')).sort((a, b) => (a.depth ?? 9) - (b.depth ?? 9)); return room[0] ?? null }
   const def = pos === 'dl' || pos === 'db' || pos === 'lb'
   const spot = def ? (pos === 'lb' ? 'lb' : sub ?? (pos === 'dl' ? 'edge' : 'cb')) : null
   const room = (data.pools[pos] ?? []).filter(p => p.team === short && (!def || (p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : 'cb')) === spot)).sort((a, b) => (a.depth ?? 9) - (b.depth ?? 9))
@@ -85,8 +87,8 @@ function starLines(data, pos) {
   const memo = linesCache.get(data) ?? {}
   if (memo[pos]) return memo[pos]
   // (a defender: every starter on the line or in the secondary, three a school; the two linebackers)
-  const def = pos === 'dl' || pos === 'db' || pos === 'lb'
-  const per = pos === 'lb' ? 2 : pos === 'wr' || def ? 3 : 1
+  const def = pos === 'dl' || pos === 'db' || pos === 'lb' || pos === 'ol'
+  const per = pos === 'ol' ? 5 : pos === 'lb' ? 2 : pos === 'wr' || def ? 3 : 1
   const s = (data.pools[pos] ?? []).filter(p => (def ? !!p.slot || p.starter === true : (p.depth ?? 9) <= per)).map(p => p.ovr ?? 0).sort((a, b) => b - a)
   const at = k => s[Math.min(s.length - 1, k * per - 1)] ?? 70
   let n = 0

@@ -394,6 +394,15 @@ export function cutRoom(F, p, short = F.team) {
   const spot = p.y > 0 ? restOf53(n - 1, yr) - restOf53(n, yr) : 0
   return r1((p.y > 0 ? p.$ ?? 0 : 0) - cutCost(p).dead - spot)
 }
+// One of the GM's builds let go (released, or let walk by the club another drafted him to) is a free agent like any
+// man (player feedback 2026-12-10: a drafted Sandbox prospect released "just disappeared"): his time as the GM's
+// build ends there (his career page reads RELEASED or GONE), he keeps his face and number (ob), any club can sign him
+export function freeBuild(F, p, released = false) {
+  if (p?.b == null) return
+  const B = F.builds?.[p.b]
+  if (B) { B.done = F.year; B.left = 1; if (released) B.rel = 1; if (p.nu == null && B.num != null) p.nu = B.num }
+  p.ob = p.b; delete p.b
+}
 export function cutMan(F, id, short = F.team) {
   const t = F.teams[short], p = t.r.find(x => x.i === id)
   if (!p) return null
@@ -402,7 +411,10 @@ export function cutMan(F, id, short = F.team) {
   if (c.dead > 0) (t.dead ??= []).push([p.n, c.dead])
   // the wire has it; in the offseason he's a free agent the market can sign
   F.news = [...(F.news ?? []), { k: 'cut', tag: 'RELEASED', s: short, text: `${TEAM[short]?.nick ?? short} release ${p.n}`, y: F.year, wk: F.wk }].slice(-40)
+  freeBuild(F, p, true)
   if (F.phase === 'off' && Array.isArray(F.fa) && !p.fl) { p.$ = marketValue(p, F.year + 1); p.y = termFor(p); p.g = 0; delete p.rc; delete p.op; delete p.sc; F.fa.push(p) }
+  // (in the season he's on the street: any club can sign him, the GM's included; street.js)
+  else if (F.phase !== 'off' && !p.fl) { F.fa ??= []; if (!F.fa.includes(p)) F.fa.push(p) }
   return { p, ...c }
 }
 // Getting under the cap (a league team, by the start of the new league year): first restructures, the way NFL

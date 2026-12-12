@@ -17,14 +17,16 @@ export const CFB_POS = {
   wr: { label: 'WR', name: 'Wide Receiver', fig: '/wr-silhouette.png' },
   rb: { label: 'RB', name: 'Running Back', fig: '/rb-silhouette.webp' },
   te: { label: 'TE', name: 'Tight End', fig: '/wr-silhouette.png' },
+  ol: { label: 'OL', name: 'Offensive Line', fig: '/ol-silhouette.webp' },
   dl: { label: 'DL', name: 'Defensive Line', fig: '/dl-silhouette.webp', def: true },
   lb: { label: 'LB', name: 'Linebacker', fig: '/lb-silhouette.webp', def: true },
   db: { label: 'DB', name: 'Defensive Back', fig: '/db-silhouette.png', def: true },
 }
 // a defender's spot, the word for it (his Size chip's man's: utils/cfbSimulation.js buildSub)
-export const SPOT_LABEL = { edge: 'EDGE', dt: 'DT', cb: 'CB', s: 'S', lb: 'LB' }
-export const SPOT_NAME = { edge: 'Edge Rusher', dt: 'Defensive Tackle', cb: 'Cornerback', s: 'Safety', lb: 'Linebacker' }
-export const spotOf = (pos, build) => (pos === 'dl' ? (build?.size?.subpos === 'dt' ? 'dt' : 'edge') : pos === 'db' ? (build?.size?.subpos === 's' ? 's' : 'cb') : null)
+export const SPOT_LABEL = { edge: 'EDGE', dt: 'DT', cb: 'CB', s: 'S', lb: 'LB', LT: 'LT', LG: 'LG', C: 'C', RG: 'RG', RT: 'RT' }
+export const SPOT_NAME = { edge: 'Edge Rusher', dt: 'Defensive Tackle', cb: 'Cornerback', s: 'Safety', lb: 'Linebacker', LT: 'Left Tackle', LG: 'Left Guard', C: 'Center', RG: 'Right Guard', RT: 'Right Tackle' }
+const OL_SPOT = new Set(['LT', 'LG', 'C', 'RG', 'RT'])
+export const spotOf = (pos, build) => (pos === 'dl' ? (build?.size?.subpos === 'dt' ? 'dt' : 'edge') : pos === 'db' ? (build?.size?.subpos === 's' ? 's' : 'cb') : pos === 'ol' ? (OL_SPOT.has(build?.size?.subpos) ? build.size.subpos : 'LT') : null)
 
 // The pool a build's wheels deal from: this season's rosters, or each school's legends (data/cfb-legends.js).
 // Only the wheels change: the offers, the season against today's schools and the draft are the same either way.
@@ -128,7 +130,8 @@ export function seasonEvent(r, pos, sandbox = false, pool = 'current') {
 // the jump to the pros takes it off (Enter the NFL Draft). Two steps on every trait (A+ to A-, B to C+),
 // physical, skill and mental alike (the owner's rule, 2026-11-10; it was a full letter, three steps, for a day);
 // Size is his height and weight, the same at both levels
-export const collegeGap = (pos, t) => (t === 'size' ? 0 : 2)
+// (his frame and his arms are his: a lineman's Length stays with his Size)
+export const collegeGap = (pos, t) => (t === 'size' || t === 'length' ? 0 : 2)
 
 // The college season's draft projection, as the picks a Career's draft starts from (lib/career.js stockOf reads
 // c.college.proj): the projection's own pick range; an undrafted grade is the last picks of the seventh round
@@ -174,9 +177,10 @@ export function photoLookup(pools, base) {
 // same country whoever plays it. seasonData(data, k): season k (0 = the first), the shared data untouched
 const NEXT_CLASS = { FR: 'SO', SO: 'JR', JR: 'SR' }
 const OUT_AFTER = new Set(['SR', 'GR', '5TH'])
-const EARLY_OUT = { qb: 91, rb: 89, wr: 91, te: 92, dl: 91, db: 91, lb: 91 }   // a junior this good goes pro (about the draft board's Day 2 line)
+const EARLY_OUT = { qb: 91, rb: 89, wr: 91, te: 92, ol: 92, dl: 91, db: 91, lb: 91 }   // a junior this good goes pro (about the draft board's Day 2 line)
 // (a defender's depth is inside his spot: two edges and a tackle, two linebackers, two corners and a safety start)
-const DEF_SPOTS = { dl: { edge: ['EDGE', 2], dt: ['DT', 1] }, lb: { lb: ['LB', 2] }, db: { cb: ['CB', 2], s: ['S', 1] } }
+// (the line's are its five spots, a starter at each)
+const DEF_SPOTS = { dl: { edge: ['EDGE', 2], dt: ['DT', 1] }, lb: { lb: ['LB', 2] }, db: { cb: ['CB', 2], s: ['S', 1] }, ol: { LT: ['LT', 1], LG: ['LG', 1], C: ['C', 1], RG: ['RG', 1], RT: ['RT', 1] } }
 const STARTS_AT = { qb: 1, rb: 1, te: 1, wr: 3 }   // (the starters the season sim plays at each offensive spot)
 const NEW_CLASS = ['FR', 'FR', 'RS-FR']
 // (the traits a player steps up after each class year: a signee came in green and grows fastest, a real player a step on his weakest two or three)
@@ -198,7 +202,7 @@ function nextYear(pools, k, sim) {
     const by = {}
     for (const p of list) (by[p.team] ??= []).push(p)
     const out = []
-    const subOf = p => (DEF_SPOTS[pos] ? p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : 'cb') : pos)
+    const subOf = p => (DEF_SPOTS[pos] ? p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : pos === 'ol' ? 'LT' : 'cb') : pos)
     for (const [team, was] of Object.entries(by)) {
       const r = seeded(`cfb-roster-${k}-${pos}-${team}`), redshirt = seeded(`cfb-redshirt-${k}-${pos}-${team}`)
       const room = []
@@ -249,7 +253,7 @@ function nextYear(pools, k, sim) {
       room.sort((a, b) => rank(b) - rank(a) || (a.depth ?? 9) - (b.depth ?? 9))
       if (DEF_SPOTS[pos]) {
         // (each spot's own depth chart: EDGE1 and EDGE2, DT1; CB1 and CB2, S1)
-        for (const [sub, [tag, n]] of Object.entries(DEF_SPOTS[pos])) room.filter(p => subOf(p) === sub).forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i < n, slot: i < n ? `${tag}${i + 1}` : null }))
+        for (const [sub, [tag, n]] of Object.entries(DEF_SPOTS[pos])) room.filter(p => subOf(p) === sub).forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i < n, slot: i < n ? (pos === 'ol' ? tag : `${tag}${i + 1}`) : null }))
       } else room.forEach((p, i) => out.push({ ...p, depth: i + 1, starter: i === 0 }))
     }
     return [pos, out]

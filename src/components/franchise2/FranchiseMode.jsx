@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { createFranchise, loadFranchise, saveFranchise, saveSetup, clearFranchise, SLOTS_N, TEAM, recText, records, addProspect, finishCoach, keptCoach, FIRST_YEAR, POS, lightInit, setRules } from '../../lib/franchise2'
+import { createFranchise, loadFranchise, saveFranchise, saveSetup, clearFranchise, SLOTS_N, TEAM, recText, records, addProspect, setProspectOpen, finishCoach, keptCoach, FIRST_YEAR, POS, lightInit, setRules } from '../../lib/franchise2'
 import { FRANCHISE_CARD_KEY } from '../../lib/franchiseLive'
 import { getUsername } from '../../lib/discord'
 import { sfx, haptic } from '../../lib/juice'
@@ -124,6 +124,6 @@ export default function FranchiseMode({ user, onHome, onBuild, built, onBuiltTak
   if (!F && setup) return <Setup setup={setup} owner={owner} put={putSetup} onBuild={buildOut} onStart={start} onBack={toSlots} />
   if (!F) return <Slots owner={owner} onOpen={open} onHome={onHome} onSquad={onSquad} />
   const naming = F.builds.findIndex(b => b.prospect && b.unnamed)
-  if (naming >= 0) return <ProspectNamer F={F} B={F.builds[naming]} owner={owner} onDone={(name, face) => { act(X => { const B = X.builds[naming]; B.name = name; if (face) B.face = face; delete B.unnamed; for (const x of X.dc ?? []) if (x.b === naming) x.n = name }); sfx('claim') }} />
+  if (naming >= 0) return <ProspectNamer F={F} B={F.builds[naming]} owner={owner} onDone={(name, face, open) => { act(X => { const B = X.builds[naming]; B.name = name; if (face) B.face = face; delete B.unnamed; for (const x of X.dc ?? []) if (x.b === naming) x.n = name; setProspectOpen(X, naming, !!open) }); sfx('claim') }} />
   return <Suspense fallback={<FranchiseWait kind="hub" />}><Hub F={F} act={act} owner={owner} onHome={() => { flush(); onHome?.() }} onSlots={toSlots} onDelete={remove} onBuild={buildOut} /></Suspense>
 }

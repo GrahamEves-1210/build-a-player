@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   TEAM, POS_LABEL, gradeOf, realOf, jersey, groupOf, GROUP, capSheet, cutCost, leagueStats, statLine, CAREER_KEYS, CAREER_LABEL,
-  ratingsOf, marketKey, MARKET_LABEL, AWARD_SHORT, placeOf, slotName, cutMan, MIN, cutRoom, capYear, setRating,
+  ratingsOf, marketKey, MARKET_LABEL, AWARD_SHORT, placeOf, slotName, cutMan, waiverClaim, MIN, cutRoom, capYear, setRating,
 } from '../../lib/franchise2'
 import { GradePick, useGradeEdit } from './GradePick'
 import { genFace } from '../../lib/franchise2/faces'
@@ -189,7 +189,7 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
         {canCut && act && (
           <div className="fd-cut">
             {sure
-              ? <Go onClick={() => { act(X => cutMan(X, p.i)); sfx('swap'); haptic('medium'); onClose() }} sub={`${cut.dead > 0 ? `${money(cut.dead)} DEAD MONEY` : 'NO DEAD MONEY'}${room.nocap ? '' : saves > 0 ? ` · SAVES ${money(saves)}` : saves < 0 ? ` · COSTS ${money(-saves)}` : ''}`}>RELEASE {String(p.n).split(' ').slice(-1)[0].toUpperCase()}</Go>
+              ? <Go onClick={() => { act(X => { const c = cutMan(X, p.i); if (c?.p) waiverClaim(X, c.p) }); sfx('swap'); haptic('medium'); onClose() }} sub={`${cut.dead > 0 ? `${money(cut.dead)} DEAD MONEY` : 'NO DEAD MONEY'}${room.nocap ? '' : saves > 0 ? ` · SAVES ${money(saves)}` : saves < 0 ? ` · COSTS ${money(-saves)}` : ''}`}>RELEASE {String(p.n).split(' ').slice(-1)[0].toUpperCase()}</Go>
               : <Go ghost disabled={!!cutWhy} onClick={() => { if (cutWhy) return; setSure(true); sfx('deny') }} sub={cutWhy ?? cutSub}>RELEASE</Go>}
           </div>
         )}

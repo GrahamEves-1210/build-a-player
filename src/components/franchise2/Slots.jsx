@@ -8,6 +8,7 @@ import { Chyron, KLogo, fkVars, Go } from './kit'
 import { NameForm } from './Setup'
 import TrophyTurn from './TrophyTurn'
 import './setup.css'
+import './fd.css'
 
 // The mode's first screen: the three save slots, each a team's slab (its record, the year, rings) or an empty one.
 // A save that's there (a franchise or a setup) has DELETE SAVE under it, asked twice (owner 11-15: it was only in History).
@@ -89,14 +90,26 @@ export function Slots({ owner, onOpen, onHome, onSquad = null, lg = null }) {
 
 // Sandbox's ADD A PROSPECT, back from the build page: he's in this year's class; name him (a prospect has no
 // number until he's drafted and signs).
+// WHERE HE GOES (player feedback 2026-12-10): held for the GM's own pick (the way it always was), or into the draft
+// like any man, where the league's clubs take him where their boards have him (lib/franchise2/draft.js addProspect)
 export function ProspectNamer({ F, B, owner, onDone }) {
   const taken = useMemo(() => new Map(), [])
+  const [open, setOpen] = useState(false)
+  const nick = TEAM[F.team]?.nick ?? F.team
+  const where = F.dr && F.dr.ph !== 'pre' ? null : (
+    <>
+      <span className="fsu-lbl">THE DRAFT<small>{open ? 'Any club can take him where his grade puts him' : `Only the ${nick} can take him`}</small></span>
+      <div className="fd-seg fsu-where" role="radiogroup" aria-label="Where he goes in the draft">
+        {[[false, `${nick} only`], [true, 'Real draft order']].map(([v, l]) => <button key={l} type="button" role="radio" aria-checked={open === v} className={open === v ? 'is-on' : ''} onClick={() => { setOpen(v); sfx('tap') }}>{l}</button>)}
+      </div>
+    </>
+  )
   return (
     <div className="fk-root fsu fsu-sheet" role="dialog" aria-label="Name the prospect">
       <div className="fsu-body">
         <div>
           <Chyron team={F.team} tag="DRAFT CLASS" title="Name the prospect" sub="SANDBOX" />
-          <NameForm pos={B.pos} build={B.build} team={F.team} taken={taken} owner={owner} showNum={false} faceKey={`${F.seed}-prospect-${F.builds.indexOf(B)}`} cta="Add him to the class" onDone={x => onDone(x.name, x.face)} />
+          <NameForm pos={B.pos} build={B.build} team={F.team} taken={taken} owner={owner} showNum={false} faceKey={`${F.seed}-prospect-${F.builds.indexOf(B)}`} cta="Add him to the class" extra={where} onDone={x => onDone(x.name, x.face, open)} />
         </div>
       </div>
     </div>

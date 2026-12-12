@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TEAM, POS_LABEL, campCuts, campCut, cutCost, cutRoom, capSheet, capOver, capCuts, capCut } from '../../lib/franchise2'
+import { TEAM, POS_LABEL, campCuts, campCut, cutCost, cutRoom, capSheet, capOver, capCuts, capCut, waiverClaim } from '../../lib/franchise2'
 import { sfx, haptic } from '../../lib/juice'
 import { Chyron, Go, ActionBar } from './kit'
 import { Man, CapBar, PlayerPage, money } from './dparts'
@@ -25,7 +25,8 @@ export function CutDown({ F, act, owner, onDone }) {
   const savesText = v => (v > 0 ? `saves ${money(v)} in cap room` : v < 0 ? `costs ${money(-v)} in cap room` : 'no cap savings')
   const release = () => {
     if (!man) return
-    act(X => (campCuts(X).some(r => r.men.some(p => p.i === man.i)) ? campCut(X, man.i) : capCut(X, man.i)))
+    // (he goes on waivers: a club he'd play for claims him, or he's on the street; lib/franchise2/street.js waiverClaim)
+    act(X => { const c = campCuts(X).some(r => r.men.some(p => p.i === man.i)) ? campCut(X, man.i) : capCut(X, man.i); if (c?.p) waiverClaim(X, c.p); return c })
     setPick(null); sfx('swap'); haptic('medium')
   }
   return (

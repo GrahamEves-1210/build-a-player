@@ -828,8 +828,10 @@ function deptFilm(F, n) {
 
 // ── Sandbox: a build into the class ──────────────────────────────────────────
 // The player's own build as a prospect (the build page's Sandbox: ADD A PROSPECT). He knows him: every rating is known.
-// The media sees him as he is; the league's teams leave him for the player (he's his to take).
-export function addProspect(F, b, { col = null } = {}) {
+// The media sees him as he is. HELD (the first way): the league's teams leave him for the player (he's his to take).
+// OPEN (od, player feedback 2026-12-10: "an option where he doesn't always go to my team"): he's in the draft like
+// any man, and the league's clubs take him where their boards have him; the player can still take him first.
+export function addProspect(F, b, { col = null, open = false } = {}) {
   const B = F.builds[b]
   const T = TYPES_OF[B.pos]
   const vals = T.map(t => B.build?.[t]?.val ?? 5)
@@ -840,9 +842,17 @@ export function addProspect(F, b, { col = null } = {}) {
     i: Math.max(0, ...F.dc.map(p => p.i)) + 1, n: B.name ?? `${POS_LABEL[B.pos]} Prospect`, p: B.pos, ...(sp && { s: sp }), ag: 21, o, pk: clamp(o, 99, o + ROOM(21)),
     col, ht: h0, wt: w0, nu: B.num ?? 0, a: enc(vals), k: '2'.repeat(T.length), kc: 1, ch: 1, z: 7 + b * 131, sv: 0, cl: 1, b,
   }
+  if (open) x.od = 1
   F.dc.push(x)
-  F.board = [x.i, ...F.board.filter(id => id !== x.i)]
+  if (!open) F.board = [x.i, ...F.board.filter(id => id !== x.i)]
   return x
+}
+// HELD or OPEN, changed while he's still in the class (before draft night)
+export function setProspectOpen(F, b, open) {
+  const x = F.dc.find(y => y.b === b)
+  if (!x || (F.dr && F.dr.ph !== 'pre')) return false
+  if (open) { x.od = 1; F.board = F.board.filter(id => id !== x.i) } else { delete x.od; F.board = [x.i, ...F.board.filter(id => id !== x.i)] }
+  return true
 }
 
 // ── The draft ────────────────────────────────────────────────────────────────
@@ -937,7 +947,7 @@ function cpuPickOne(F) {
   for (const pk of F.dr.picks) if (pk.s === s) { const g = gKey({ p: pk.p, s: pk.sp }); took[g] = (took[g] ?? 0) + 1 }
   const ctx = { need: needsOf(F, s), hunt: qbHunt(F, s), rd, at, took }
   let best = null, bv = -1e9
-  for (const x of F.dc) { if (x.b != null) continue; const v = cpuValue(F, s, x, ctx); if (v > bv) { bv = v; best = x } }
+  for (const x of F.dc) { if (x.b != null && !x.od) continue; const v = cpuValue(F, s, x, ctx); if (v > bv) { bv = v; best = x } }
   if (!best) { F.dr.at++; return null }
   return take(F, s, best)
 }
@@ -1090,6 +1100,6 @@ export const heightText = h => `${Math.floor(h / 12)}-${h % 12}`
 
 // ── Saving the class ─────────────────────────────────────────────────────────
 // (o is read back from his ratings; the media's read is drawn from z)
-const DK = ['i', 'n', 'p', 's', 'ag', 'pk', 'col', 'ht', 'wt', 'nu', 'a', 'k', 'kc', 'ch', 'z', 'sv', 'cl', 'b', 'hb']
+const DK = ['i', 'n', 'p', 's', 'ag', 'pk', 'col', 'ht', 'wt', 'nu', 'a', 'k', 'kc', 'ch', 'z', 'sv', 'cl', 'b', 'hb', 'od']
 export const packClass = dc => (dc ?? []).map(x => { const a = DK.map(k => x[k] ?? null); while (a.length && a[a.length - 1] === null) a.pop(); return a })
 export const unpackClass = rows => (rows ?? []).map(a => { const x = {}; DK.forEach((k, j) => { if (a[j] != null) x[k] = a[j] }); x.o = ovrV(x.p, dec(x.a)); return x })

@@ -568,7 +568,7 @@ function execute(F, a, b, aMen, aPk, bMen, bPk, user) {
   for (const k of aPk) setOwner(F, k, b)
   for (const k of bPk) setOwner(F, k, a)
   // (the men released to make room: on the street, where any team can sign them)
-  for (const [s, men] of [[a, cutA], [b, cutB]]) for (const p of men) { const c = cutMan(F, p.i, s); if (c && F.phase !== 'off') (F.fa ??= []).push(p) }
+  for (const [s, men] of [[a, cutA], [b, cutB]]) for (const p of men) cutMan(F, p.i, s)   // (on the street in the season: contracts.js cutMan)
   for (const s of [a, b]) { try { fixNumbers(F, s) } catch { /* (a number is cosmetic) */ } }
   F.trl = [...(F.trl ?? []).filter(d => d.ly >= ly - 1), { ly, y: F.year, wk: F.wk, ph: F.phase, a, b, ag: aMen.map(p => p.n), bg: bMen.map(p => p.n), ak: aPk, bk: bPk, gv, t: line, ...(user && { u: 1 }) }]
   const big = [...aMen, ...bMen].some(p => p.o >= 88) || [...aPk, ...bPk].some(k => parsePick(k).r === 1)

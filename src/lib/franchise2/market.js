@@ -17,7 +17,7 @@
 //          The men still unsigned stay on the street (street.js): the GM can sign one any week, on a one-year deal.
 import { SHORTS, POS, MIN, TEAM, lineup, makeGen, fillUp, foOf } from './league'
 import { depthChart, groupOf, GROUP, backupsOf } from './roster'
-import { cutCost, cutMan, askOf, marketValue, signDeal, extendDeal, capRoom, canSign, optionDue, pickUpOption, declineOption, optionPrice, termFor, tagPrice, minimumFor, capComply, makeRoom, roomAhead, marketLines } from './contracts'
+import { cutCost, cutMan, askOf, marketValue, signDeal, extendDeal, capRoom, canSign, optionDue, pickUpOption, declineOption, optionPrice, termFor, tagPrice, minimumFor, capComply, makeRoom, roomAhead, marketLines, freeBuild } from './contracts'
 import { coachOf, recruits } from './coach'
 import { worthOf, signTerms, startsFor } from './deals'
 import { standings } from './standings'
@@ -90,7 +90,7 @@ export function openResign(F) {
           if (canSign(F, tg, s)) { signDeal(p, { $: tg, y: 1, g: tg }); p.tx = (p.tx ?? 0) + 1; t.tag = yr; F.ext.push([p.i, p.n, p.p, s, tg, 1, p.o, 'tag']); continue }
         }
       }
-      t.r = t.r.filter(x => x !== p); F.fa.push(p)
+      t.r = t.r.filter(x => x !== p); freeBuild(F, p); F.fa.push(p)
     }
   }
   // the player's front office restructures to get his team under the new league year's cap
@@ -117,8 +117,8 @@ export function resignOne(F, id, keep, terms = null) {
   if (keep) { signDeal(p, terms ? { $: terms.$, y: terms.y } : resignAsk(p, F)); return done('kept') }
   done('gone')
   t.r = t.r.filter(x => x !== p)
-  if (p.b == null) F.fa.push(p)
-  else { F.builds[p.b].done = F.year; F.builds[p.b].left = 1 }
+  // (one of his builds let walk goes to the market too, a free agent like any man: contracts.js freeBuild)
+  freeBuild(F, p); F.fa.push(p)
   return 'gone'
 }
 // the starters whose deals are up and who'd walk if the player moved on now (the re-sign screen asks first)

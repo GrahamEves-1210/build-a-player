@@ -599,9 +599,11 @@ export default function CBBSimPage({ result: r, pos, userName, teams, archetype,
     document.querySelector('.simp-page')?.scrollTo({ top: 0, behavior: 'instant' })
     window.scrollTo({ top: 0, behavior: 'instant' })
     sfx('tap')
-    setFresh(id); setPage(id); onStage?.(id)
+    // (the regular season is saved as seen only once it has played out, below: a page left or reloaded part of the way
+    // through plays it again from its button instead of opening on every game at once. Player report 2026-12-10)
+    setFresh(id); setPage(id); if (id !== 'reg') onStage?.(id)
   }
-  useEffect(() => { if (page === 'reg' && gamesShown >= v.reg.length && typeof stageIn !== 'string') onStage?.('reg') }, [page, gamesShown]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (page === 'reg' && gamesShown >= v.reg.length) onStage?.('reg') }, [page, gamesShown]) // eslint-disable-line react-hooks/exhaustive-deps
   const late = page === 'awards' || page === 'draft' || page === 'final' || page === 'post' || page === 'sel'
   const apNow = page === 'pre' ? v.ranks[0]?.ap
     : page === 'reg' ? (() => { const sh = v.reg.slice(0, gamesShown); const day = sh.length ? sh[sh.length - 1].meta?.day ?? 0 : -1; const ps = (v.c.ap ?? []).filter(p => p.day <= day && !/^final/i.test(p.label)); return ps[ps.length - 1]?.myRank ?? null })()

@@ -23,7 +23,7 @@ export function CollegePage({ go }) {
       {CFB_LIVE && (
         <>
           <h2 id="cfb">College Football</h2>
-          <p>Positions are QB, RB, WR, TE, DL, LB and DB. The first wheel lands on a conference and the second on one of its starters, from {n0(fbs)} FBS teams; All-Time deals each school's legends. His first school comes from ten scholarship offers.</p>
+          <p>Positions are QB, RB, WR, TE, OL, DL, LB and DB. The first wheel lands on a conference and the second on one of its starters, from {n0(fbs)} FBS teams; All-Time deals each school's legends (offensive linemen are Current only). His first school comes from ten scholarship offers.</p>
           <p>The season is twelve games with the AP Top 25 each week, then conference title games, bowls and the 12-team College Football Playoff. The awards include the Heisman, the major position awards and the All-America teams. After each season a scouting report projects where he would go in the draft.</p>
           <p>Between seasons he can return, transfer through the portal, or, once his junior year is done, enter the NFL Draft. Entering the draft starts a new Career with every trait but Size two grades lower.</p>
         </>

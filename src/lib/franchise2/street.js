@@ -17,12 +17,12 @@
 // gone: the market's own last-day floor is 82%, market.js FLOOR_DAY), never under the minimum. It has to fit the cap,
 // and in the season a room past its limit releases its lowest-rated man (trades.js releasesFor: the screen names him
 // before the GM signs). The week's front-office card about a veteran still unsigned (season.js) signs at the same price.
-import { TEAM } from './league'
+import { TEAM, SHORTS, MAX } from './league'
 import { groupOf, GROUP, fixNumbers } from './roster'
-import { marketValue, marketLines, minimumFor, signDeal, capYear, cutMan, askOf } from './contracts'
+import { marketValue, marketLines, minimumFor, signDeal, capYear, cutMan, askOf, canSign } from './contracts'
 import { rivalsFor, pitchOf, standingOf, fitOf, teamView, roomLeft, offersOut } from './market'
 import { releasesFor, capAfter } from './trades'
-import { draftDone } from './draft'
+import { draftDone, draftOrder } from './draft'
 import { addNews } from './news'
 import { r1 } from './rng'
 
@@ -76,7 +76,7 @@ export function signStreet(F, id) {
   const c = streetCheck(F, id)
   if (!c.ok) return { ok: false, text: c.text }
   const t = F.teams[F.team], p = c.p
-  for (const x of c.cut) { const r = cutMan(F, x.i); if (r && F.phase !== 'off') (F.fa ??= []).push(x) }
+  for (const x of c.cut) cutMan(F, x.i)   // (each goes on the street: contracts.js cutMan)
   F.fa = F.fa.filter(x => x !== p)
   signDeal(p, { $: c.deal.$, y: 1 })
   delete p.cc; delete p.tmpk
@@ -88,6 +88,45 @@ export function signStreet(F, id) {
   const text = `${nick(F.team)} sign ${posTxt(p)} ${p.n} to a one-year, $${c.deal.$} million deal`
   addNews(F, { k: 'sign', tag: 'SIGNED', s: F.team, text })
   return { ok: true, text, p, deal: c.deal, cut: c.cut }
+}
+
+// ── Waivers ──────────────────────────────────────────────────────────────────
+// A man the GM lets go while the street is open (the season, the cut-down) goes on waivers first, the NFL's way
+// (player feedback 2026-12-10: a released build "didn't go to any other team"): the league's clubs in waiver order
+// (the draft order, the worst record first) put in a claim if he'd play for them, a better man than the last one in
+// his room, and his deal fits their cap. The club that claims him takes on what's left of his contract (his bonus
+// stays dead money on the books he was cut from), and a room past its limit lets its lowest man go. Nobody claims
+// him: he's a free agent, on the street for any club (the GM's too). Returns the club that claimed him, or null.
+export function waiverClaim(F, p) {
+  if (!p || p.fl || !(F.fa ?? []).includes(p) || marketWindow(F).k !== 'street') return null
+  let order
+  try { order = draftOrder(F) } catch { order = [...SHORTS] }
+  const g = groupOf(p)
+  const base = r1(Math.max(minimumFor(p.ag, capYear(F)), (p.$ ?? 0) - (F.phase === 'off' ? 0 : p.g ?? 0)))
+  for (const s of order) {
+    if (s === F.team || p.ag > 33) continue
+    const t = F.teams[s]
+    const room = t.r.filter(x => !x.fl && groupOf(x) === g)
+    const last = room.filter(x => x.b == null).sort((a, b) => a.o - b.o)[0]
+    if (room.length && (!last || p.o < last.o + 2)) continue
+    if (!canSign(F, base, s)) continue
+    // (his room at its limit: the lowest man there goes, a filler first)
+    const at = t.r.filter(x => x.p === p.p)
+    if (at.length >= MAX[p.p]) {
+      const low = [...at].filter(x => x.b == null).sort((a, b) => (b.fl ?? 0) - (a.fl ?? 0) || a.o - b.o)[0]
+      if (!low) continue
+      if (low.fl) t.r = t.r.filter(x => x !== low)
+      else cutMan(F, low.i, s)
+    }
+    F.fa = F.fa.filter(x => x !== p)
+    p.$ = base; p.g = 0; delete p.sc; delete p.cc; delete p.tmpk
+    if (!(p.y > 0)) p.y = 1
+    t.r.push(p)
+    try { fixNumbers(F, s) } catch { /* (a number is cosmetic) */ }
+    addNews(F, { k: 'sign', tag: 'CLAIMED', s, text: `${nick(s)} claim ${posTxt(p)} ${p.n} off waivers from the ${nick(F.team)}` })
+    return s
+  }
+  return null
 }
 
 // ── The list, a man at a time ────────────────────────────────────────────────

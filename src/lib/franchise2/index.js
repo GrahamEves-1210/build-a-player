@@ -98,7 +98,7 @@ export function createFranchise(setup) {
     for (const p of t.r.filter(x => x.p === 'k' && x.b == null)) {
       cutMan(F, p.i)
       p.$ = marketValue(p, F.year); p.y = termFor(p); p.g = 0; delete p.rc; delete p.op; delete p.sc
-      F.fa = [...(F.fa ?? []), p]
+      F.fa = [...(F.fa ?? []).filter(x => x !== p), p]
     }
   }
   F.lastStarters = Object.values(lineup(t)).map(p => p.i)

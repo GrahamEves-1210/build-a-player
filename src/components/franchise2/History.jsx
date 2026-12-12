@@ -147,7 +147,9 @@ const LBL = { py: 'YDS', ptd: 'TD', ry: 'YDS', rtd: 'TD', ryd: 'YDS', rctd: 'TD'
 const LBL1 = { sn: 'SNAP', sa: 'SACK ALLOWED', sck: 'SACK', fga: 'FG TRY' }
 function BuildCareer({ F, B, owner, onOpen }) {
   const idx = F.builds.indexOf(B)
-  const p = B.done ? null : F.teams[F.team].r.find(x => x.b === idx)
+  // (a Sandbox prospect another club drafted plays there: his line is read from wherever he is)
+  const p = B.done ? null : F.teams[F.team].r.find(x => x.b === idx) ?? Object.values(F.teams).flatMap(t => t.r).find(x => x.b === idx)
+  const away = B.draft?.[2] && B.draft[2] !== F.team ? B.draft[2] : null
   const tot = {}
   for (const c of B.car) for (const [k, v] of Object.entries(c.st ?? {})) tot[k] = (tot[k] ?? 0) + v
   if (p && F.phase !== 'off') { const st = memoF(F, 'lstats', warmKey(F), () => { try { return leagueStats(F) } catch { return {} } })[String(p.i)] ?? {}; for (const k of MAIN[B.pos] ?? []) tot[k] = (tot[k] ?? 0) + (st[k] ?? 0) }
@@ -159,7 +161,7 @@ function BuildCareer({ F, B, owner, onOpen }) {
   const seasons = B.car.length + (p && F.phase !== 'off' ? 1 : 0)
   return (
     <div className="fd-build">
-      <LowerThird name={B.name ?? POS_LABEL[B.pos]} pos={POS_LABEL[B.pos]} num={B.num} ovr={ovrOf(B.pos, B.build)} photo={buildFaceUrl(B, teamKit(F.team) ?? TEAM[F.team]?.color)} team={F.team} mine={owner || 'GM'} line={`${seasons} ${seasons === 1 ? 'SEASON' : 'SEASONS'}${B.done ? ' · RETIRED' : B.left ? ' · GONE' : ''}`} onClick={p ? () => onOpen(p.i) : undefined} />
+      <LowerThird name={B.name ?? POS_LABEL[B.pos]} pos={POS_LABEL[B.pos]} num={B.num} ovr={ovrOf(B.pos, B.build)} photo={buildFaceUrl(B, teamKit(F.team) ?? TEAM[F.team]?.color)} team={F.team} mine={owner || 'GM'} line={`${seasons} ${seasons === 1 ? 'SEASON' : 'SEASONS'}${B.rel ? ' · RELEASED' : B.left ? ' · GONE' : B.done ? ' · RETIRED' : away ? ` · DRAFTED BY ${TEAM[away].nick.toUpperCase()}` : ''}`} onClick={p ? () => onOpen(p.i) : undefined} />
       <div className="fd-build-row">
         <span className="fd-build-tot">{line}</span>
         <span className="fd-build-hon">

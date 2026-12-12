@@ -57,9 +57,11 @@ function Shop({ F, owner, st, up, make, onOpen, onMan }) {
   const key = `${give.pl.join(',')}|${give.pk.join(',')}`
   const R = useMemo(() => (n ? shopOffers(F, give) : null), [F, rev, key]) // eslint-disable-line react-hooks/exhaustive-deps
   const picking = st.pick || !n
+  // (on the list, every tap adds or takes off one more and the list stays open: SEE THE OFFERS closes it. The × on
+  // the block, with the offers showing, takes him off and the offers are read again)
   const tap = (k, v) => {
     if (!has(give, k, v) && n >= TRADE_MAX) { sfx('deny'); return }
-    up({ give: flip(give, k, v), done: null, n: PAGE }); sfx('tap'); if (!st.pick) toTop()
+    up({ give: flip(give, k, v), done: null, n: PAGE, ...(picking && { pick: true }) }); sfx('tap')
   }
   const men = give.pl.map(id => A.men.find(x => x.p.i === id)?.p).filter(Boolean)
   const kinds = R ? new Set(R.list.map(o => o.k)) : new Set()
@@ -68,7 +70,7 @@ function Shop({ F, owner, st, up, make, onOpen, onMan }) {
     <>
       <section className="tf-block" style={fkVars(F.team)}>
         <h3 className="tf-h"><b>On the block</b>{n > 0 && <button type="button" className="fd-link" onClick={() => { up({ pick: !st.pick }); sfx('tap'); toTop() }}>{picking ? 'Done' : 'Add or change'}</button>}</h3>
-        {!n && <p className="tr-hint">Pick a player or a pick to shop.</p>}
+        {!n && <p className="tr-hint">Tap the players and picks to shop together, {TRADE_MAX} at most.</p>}
         {men.map(p => <span key={p.i} className="tr-a"><i>{posText(p)}</i><b>{p.n}</b><em>{p.o}</em><button type="button" aria-label={`Take ${p.n} off the block`} onClick={() => tap('pl', p.i)}>×</button></span>)}
         {give.pk.map(k => <span key={k} className="tr-a is-pk"><i>PICK</i><b>{A.picks.find(x => x.k === k)?.text ?? k}</b><button type="button" aria-label="Take the pick off the block" onClick={() => tap('pk', k)}>×</button></span>)}
       </section>

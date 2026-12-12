@@ -13,10 +13,11 @@ import WRFigureOverlay from '../WRFigureOverlay'
 import DLFigureOverlay from '../DLFigureOverlay'
 import DBFigureOverlay from '../DBFigureOverlay'
 import LBFigureOverlay from '../LBFigureOverlay'
+import OLFigureOverlay from '../OLFigureOverlay'
 import FootballLive from '../sim/FootballLive'
 import { SimGrid, ActionBar, PrimaryButton, Working, OvrPlate, BuildRows, SectionHead, RecordHero, PulseFrame, Ticker, MilestoneList, WeekStrip, GameList, LeadersList, PlayoffPath, EndCard, StoryList } from '../sim/SimKit'
 import { CollegeFrame, CollegePre, PollChart, SeasonLine, CollegeSchedule, KeyGames, LogTable, ConfTable, MatchCard, Bracket, runSteps, useRun, SelectionHero, FieldList, Top25, VoteCeremony, HonorList, DraftStock, CollegeFinal, reduced, ordinal } from '../sim/College'
-import { valToGrade } from '../../utils/simulation'
+import { valToGrade, olGradeOf } from '../../utils/simulation'
 import { createDirector, registerDirector } from '../../lib/seasonDirector'
 import { useTapGuard } from '../../lib/tapGuard'
 import { useRailOn } from '../../lib/ads'
@@ -47,15 +48,15 @@ import { cfbLogo, cfbLogoDark, CFB_POS, SPOT_LABEL, pickOf, projText } from './c
 
 const n = v => (v == null || Number.isNaN(+v) ? '–' : Math.round(+v).toLocaleString())
 const f1 = v => (v == null || Number.isNaN(+v) ? '–' : (+v).toFixed(1))
-const POS_AWARD = { qb: ['daveyOBrien'], wr: ['biletnikoff'], rb: ['doakWalker'], te: ['mackey'] }
+const POS_AWARD = { qb: ['daveyOBrien'], wr: ['biletnikoff'], rb: ['doakWalker'], te: ['mackey'], ol: ['outland'] }
 // (a defender's: the best defender's two, then his spot's own; the Outland is a tackle's, the Hendricks an end's, the Thorpe a back's,
 // the Butkus a linebacker's)
 const DEF_AWARDS = { edge: ['bednarik', 'nagurski', 'hendricks'], dt: ['bednarik', 'nagurski', 'outland'], cb: ['bednarik', 'nagurski', 'thorpe'], s: ['bednarik', 'nagurski', 'thorpe'], lb: ['bednarik', 'nagurski', 'butkus'] }
-const posAwards = (pos, sub) => (sub ? DEF_AWARDS[sub] : POS_AWARD[pos]) ?? []
+const posAwards = (pos, sub) => (sub && isDef(pos) ? DEF_AWARDS[sub] : POS_AWARD[pos]) ?? []
 // (two-way WR/DB: the receiver's award, then the corner's: the Thorpe first, then the best defender's two)
 const awardsOf = (v, pos) => (v.twoWay ? [...POS_AWARD.wr, 'thorpe', 'bednarik', 'nagurski'] : posAwards(pos, v.c.user?.sub))
-const POS_GROUP = { qb: 'Quarterbacks', rb: 'Running backs', wr: 'Wide receivers', te: 'Tight ends', dl: 'Defensive linemen', lb: 'Linebackers', db: 'Defensive backs' }
-const POS_LONG = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', dl: 'Defensive Line', lb: 'Linebacker', db: 'Defensive Back' }
+const POS_GROUP = { qb: 'Quarterbacks', rb: 'Running backs', wr: 'Wide receivers', te: 'Tight ends', ol: 'Offensive linemen', dl: 'Defensive linemen', lb: 'Linebackers', db: 'Defensive backs' }
+const POS_LONG = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', ol: 'Offensive Line', dl: 'Defensive Line', lb: 'Linebacker', db: 'Defensive Back' }
 const isDef = pos => pos === 'dl' || pos === 'db' || pos === 'lb'
 // half sacks print as halves (1.5), everything else as a whole number
 const h = v => (v == null || Number.isNaN(+v) ? '–' : Number.isInteger(+v) ? (+v).toLocaleString() : (+v).toFixed(1))
@@ -72,16 +73,17 @@ const CFB_COUNTS = {
   dl: { seasonSacks: 'sacks', seasonTFL: 'tfl', seasonTackles: 'tackles', seasonQBHits: 'qbHits', seasonFF: 'ff', seasonFR: 'fr', seasonPBUs: 'pbus' },
   db: { seasonINTs: 'ints', seasonPBUs: 'pbus', seasonTackles: 'tackles', seasonTFL: 'tfl', seasonFF: 'ff', seasonPickSixes: 'pickSixes' },
   lb: { seasonTackles: 'tackles', seasonTFL: 'tfl', seasonSacks: 'sacks', seasonINTs: 'ints', seasonPBUs: 'pbus', seasonFF: 'ff', seasonFR: 'fr', seasonPickSixes: 'pickSixes' },
+  ol: { seasonPressures: 'pressures', seasonSacksAllowed: 'sacks', seasonPenalties: 'penalties', seasonPancakes: 'pancakes' },
 }
 // the director's headlines and milestones read football's game keys (lib/seasonDirector.js BIG_GAME, GAME_LINE,
 // seasonFacts MILESTONES): a defender's college line carries them too, for the director only (pbus there is his
 // passes defended, the count a milestone names)
-const dirGame = (pos, g) => (isDef(pos) ? { ...g, sacks: g.sck ?? 0, tackles: g.tk ?? 0, qbHits: g.qbh ?? 0, pbus: g.pd ?? 0, ints: g.int ?? 0, pickSixes: g.int ? g.td ?? 0 : 0, safeties: 0 } : g)
+const dirGame = (pos, g) => (pos === 'ol' ? { ...g, pancakes: g.pnk ?? 0, sacks: g.sk ?? 0, pressures: g.prs ?? 0, penalties: g.pen ?? 0 } : isDef(pos) ? { ...g, sacks: g.sck ?? 0, tackles: g.tk ?? 0, qbHits: g.qbh ?? 0, pbus: g.pd ?? 0, ints: g.int ?? 0, pickSixes: g.int ? g.td ?? 0 : 0, safeties: 0 } : g)
 registerDirector('cfb', { counts: CFB_COUNTS, lines: { clinch: 99, out: -99 }, nick: t => t?.mascot ?? t?.school ?? t?.name, totals: () => {} })
 const weekNo = label => (/^pre/i.test(label) ? 0 : /^final/i.test(label) ? 99 : Number(String(label).replace(/\D+/g, '')) || 0)
 const pollShort = label => (/^pre/i.test(label) ? 'PRE' : /^final/i.test(label) ? 'FINAL' : `W${weekNo(label)}`)
 const isCfp = g => !!g.round && g.round !== 'Bowl' && g.round !== 'Conference Championship'
-const yardsOf = (g, pos) => (pos === 'qb' ? (g.passYds ?? 0) + (g.rushYds ?? 0) : pos === 'rb' ? (g.rushYds ?? 0) + (g.recYds ?? 0) : isDef(pos) ? defScore(g) : (g.recYds ?? 0))
+const yardsOf = (g, pos) => (pos === 'ol' ? (g.pnk ?? 0) * 1.5 - (g.sk ?? 0) * 4 - (g.prs ?? 0) * 1.2 - (g.pen ?? 0) * 2 : pos === 'qb' ? (g.passYds ?? 0) + (g.rushYds ?? 0) : pos === 'rb' ? (g.rushYds ?? 0) + (g.recYds ?? 0) : isDef(pos) ? defScore(g) : (g.recYds ?? 0))
 // a defender's day, as a coordinator grades the tape: the sacks and the takeaways first
 const defScore = g => (g.sck ?? 0) * 5 + (g.int ?? 0) * 5 + (g.td ?? 0) * 7 + (g.ff ?? 0) * 3.5 + (g.fr ?? 0) * 2 + (g.tfl ?? 0) * 1.2 + (g.qbh ?? 0) * 0.6 + Math.max(0, (g.pd ?? 0) - (g.int ?? 0)) * 1.2 + (g.tk ?? 0) * 0.3
 
@@ -120,6 +122,8 @@ export const gameLine = (g, pos) => {
   if (pos === 'qb' && g.att === 0 && !g.rushAtt) return 'Did not play'
   if ((pos === 'wr' || pos === 'te') && g.targets === 0) return 'No targets'
   if (isDef(pos)) return g.tk != null ? defLine(g) : ''
+  // (a lineman's day: what he gave up, then what he finished)
+  if (pos === 'ol') return g.prs != null ? [g.sk ? `${g.sk} sack${g.sk === 1 ? '' : 's'} allowed` : 'No sacks allowed', `${g.prs} pressure${g.prs === 1 ? '' : 's'}`, g.pnk ? `${g.pnk} pancake${g.pnk === 1 ? '' : 's'}` : null, g.pen ? `${g.pen} flag${g.pen === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') : ''
   if (pos === 'qb') return g.att != null ? `${g.comp}/${g.att}, ${n(g.passYds)} yds, ${g.tds ?? 0} TD${g.ints ? `, ${g.ints} INT` : ''}${g.rushTDs ? ` · ${g.rushTDs} rush TD` : ''}` : ''
   if (pos === 'rb') return g.carries != null ? `${g.carries} car, ${n(g.rushYds)} yds, ${(g.rushTDs ?? 0) + (g.recTDs ?? 0)} TD${g.recYds ? ` · ${n(g.recYds)} rec yds` : ''}` : ''
   return g.rec != null ? `${g.rec} rec, ${n(g.recYds)} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}` : ''
@@ -159,6 +163,7 @@ function statLine(t, pos) {
   if (pos === 'dl') return [gp, ['SCK', h(t.seasonSacks)], ['TFL', h(t.seasonTFL)], ['TKL', n(t.seasonTackles)], ['HURR', n(t.seasonQBHits)], ['FF', n(t.seasonFF)]]
   if (pos === 'db') return [gp, ['INT', n(t.seasonINTs)], ['PD', n(t.seasonPD)], ['TKL', n(t.seasonTackles)], ['TFL', h(t.seasonTFL)], ['FF', n(t.seasonFF)]]
   if (pos === 'lb') return [gp, ['TKL', n(t.seasonTackles)], ['TFL', h(t.seasonTFL)], ['SCK', h(t.seasonSacks)], ['INT', n(t.seasonINTs)], ['PD', n(t.seasonPD)]]
+  if (pos === 'ol') return [gp, ['GRADE', n(t.seasonGrade)], ['SACKS', n(t.seasonSacksAllowed)], ['PRESS', n(t.seasonPressures)], ['PNK', n(t.seasonPancakes)], ['FLAGS', n(t.seasonPenalties)]]
   return [gp, ['REC', n(t.seasonRecs)], ['YDS', n(t.seasonRecYds)], ['TD', n(t.seasonRecTDs)], ['YPR', f1(t.seasonYPR)], ['LNG', n(t.seasonLong)]]
 }
 
@@ -175,6 +180,20 @@ function keyCards(games, v, pos) {
   ].filter(Boolean).map(x => ({ ...x, when: `Wk ${weekNo(x.g.meta?.label ?? x.g.wk)}`, opp: <>{x.g.meta?.oppRank ? <em>{x.g.meta.oppRank}</em> : null}{v.school(x.g.oppShort)}</>, line: gameLine(x.g, pos) }))
 }
 
+// his line through the games played so far, in the season* keys statLine and BoxLog read (the regular season as it
+// plays out, and a Career's season waiting on a moment: player feedback 2026-12-10, "see my stats during the season")
+const DEF_POS = new Set(['dl', 'db', 'lb'])
+function soFar(games, pos) {
+  const sum = k => games.reduce((a, g) => a + (+g?.[k] || 0), 0)
+  const long = () => Math.max(0, ...games.map(g => g?.long ?? 0))
+  if (pos === 'ol') { const gp = games.length, prs = sum('prs'), sk = sum('sk'), pnk = sum('pnk'), pen = sum('pen'), snaps = sum('snaps'); const g = olGradeOf({ pressures: prs, sacks: sk, penalties: pen, pancakes: pnk * 13 / Math.max(1, gp), sets: Math.max(1, snaps * 0.5), rbwr: gp ? sum('rbw') / gp : 70 }); return { seasonGrade: gp ? Math.round(g.grade) : null, seasonSacksAllowed: sk, seasonPressures: prs, seasonPancakes: pnk, seasonPenalties: pen, seasonSnaps: snaps, gp } }
+  if (DEF_POS.has(pos)) return { seasonTackles: sum('tk'), seasonSolo: sum('solo'), seasonSacks: sum('sck'), seasonTFL: sum('tfl'), seasonPD: sum('pd'), seasonQBHits: sum('qbh'), seasonINTs: sum('int'), seasonFF: sum('ff'), gp: games.length }
+  if (pos === 'qb') { const c = sum('comp'), a = sum('att'); return { seasonPassYds: sum('passYds'), seasonTDs: sum('tds'), seasonINTs: sum('ints'), seasonRushYds: sum('rushYds'), seasonRushTDs: sum('rushTDs'), seasonAttempts: a, seasonCompletions: c, seasonCompPct: a ? Math.round((c / a) * 1000) / 10 : 0, gp: games.length } }
+  if (pos === 'rb') { const car = sum('carries'), ry = sum('rushYds'); return { seasonRushYds: ry, seasonRushTDs: sum('rushTDs'), seasonCarries: car, seasonYPC: car ? Math.round((ry / car) * 100) / 100 : 0, seasonRecYds: sum('recYds'), seasonRecTDs: sum('recTDs'), seasonRecs: sum('recs'), seasonLong: long(), gp: games.length } }
+  const rec = sum('rec'), yds = sum('recYds')
+  return { seasonRecs: rec, seasonRecYds: yds, seasonRecTDs: sum('recTDs'), seasonTargets: sum('targets'), seasonYPR: rec ? Math.round((yds / rec) * 10) / 10 : 0, seasonLong: long(), gp: games.length }
+}
+
 // ── his game log: the box score line, game by game, with the totals ──
 const LOG = {
   qb: [['C/ATT', g => (g.att != null ? `${g.comp}/${g.att}` : '–')], ['YDS', g => n(g.passYds)], ['TD', g => n(g.tds)], ['INT', g => n(g.ints)], ['RUSH', g => n(g.rushYds)], ['RTD', g => n(g.rushTDs)]],
@@ -184,6 +203,7 @@ const LOG = {
   dl: [['TK', g => n(g.tk)], ['SOLO', g => n(g.solo)], ['SCK', g => h(g.sck)], ['TFL', g => h(g.tfl)], ['QBH', g => n(g.qbh)], ['FF', g => n(g.ff)]],
   db: [['TK', g => n(g.tk)], ['SOLO', g => n(g.solo)], ['INT', g => n(g.int)], ['PD', g => n(g.pd)], ['TFL', g => h(g.tfl)], ['FF', g => n(g.ff)]],
   lb: [['TK', g => n(g.tk)], ['SOLO', g => n(g.solo)], ['TFL', g => h(g.tfl)], ['SCK', g => h(g.sck)], ['INT', g => n(g.int)], ['PD', g => n(g.pd)]],
+  ol: [['SNAPS', g => n(g.snaps)], ['SCK', g => n(g.sk)], ['PRESS', g => n(g.prs)], ['PNK', g => n(g.pnk)], ['FLAGS', g => n(g.pen)]],
 }
 function BoxLog({ games, v, pos, totals, sub = null }) {
   const cols = LOG[pos]
@@ -192,6 +212,7 @@ function BoxLog({ games, v, pos, totals, sub = null }) {
     : pos === 'dl' ? [n(totals?.seasonTackles), n(totals?.seasonSolo), h(totals?.seasonSacks), h(totals?.seasonTFL), n(totals?.seasonQBHits), n(totals?.seasonFF)]
     : pos === 'db' ? [n(totals?.seasonTackles), n(totals?.seasonSolo), n(totals?.seasonINTs), n(totals?.seasonPD), h(totals?.seasonTFL), n(totals?.seasonFF)]
     : pos === 'lb' ? [n(totals?.seasonTackles), n(totals?.seasonSolo), h(totals?.seasonTFL), h(totals?.seasonSacks), n(totals?.seasonINTs), n(totals?.seasonPD)]
+    : pos === 'ol' ? [n(totals?.seasonSnaps), n(totals?.seasonSacksAllowed), n(totals?.seasonPressures), n(totals?.seasonPancakes), n(totals?.seasonPenalties)]
     : [n(totals?.seasonTargets), n(totals?.seasonRecs), n(totals?.seasonRecYds), n(totals?.seasonRecTDs), n(totals?.seasonLong)]
   return (
     <LogTable sub={sub} lead={['WK', 'OPP']} cols={['RES', ...cols.map(([k]) => k)]}
@@ -269,6 +290,7 @@ function Figure({ pos, build, team }) {
   const mono = Object.fromEntries(Object.entries(build).map(([k, x]) => [k, x ? { ...x, teamColor: team.color, teamColor2: team.color2, team: `cfb/${team.short}`, jerseyWord: String(team.school ?? team.short).toUpperCase() } : x]))
   // (the defenders: the NFL season page's own figures, DL's, LB's and DB's, in school colours)
   if (pos === 'dl') return <div className="simp-team-model" style={{ aspectRatio: '912 / 1496', width: 230 }}><img src="/dl-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><DLFigureOverlay build={mono} /></div>
+  if (pos === 'ol') return <div className="simp-team-model" style={{ aspectRatio: '888 / 1289', width: 256 }}><img src="/ol-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><OLFigureOverlay build={mono} /></div>
   if (pos === 'lb') return <div className="simp-team-model" style={{ aspectRatio: '1005 / 1267', width: 290 }}><img src="/lb-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><LBFigureOverlay build={mono} /></div>
   if (pos === 'db') return <div className="simp-team-model simp-team-model--db"><img src="/db-silhouette.png" alt="" className="simp-sil-ghost" draggable={false} style={{ filter: 'brightness(0.35)' }} /><DBFigureOverlay build={mono} /></div>
   if (pos === 'wr' || pos === 'te') return <div className="simp-team-model simp-team-model--rb"><img src="/wr-silhouette.png" alt="" className="simp-sil-ghost" draggable={false} style={{ filter: 'brightness(0.55)' }} /><WRFigureOverlay build={mono} /></div>
@@ -328,10 +350,14 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
       board={{ label: B.label, rank: B.rank, rows: B.rows.slice(0, 6).map((x, i) => ({ rank: i + 1, me: x.isUser, name: x.isUser ? userName : x.name, team: x.team, value: h(x.value) })) }} />
   ))
   const rows = v.reg.map((g, i) => (i < weeks ? gameRow(g, v, pos, i) : upRow(g, v, i)))
+  // (while the season plays: his line and his game log so far)
+  const run = !done && weeks > 0 ? soFar(shown, pos) : null
+  const runLine = run ? <SeasonLine color={onDark(v.team)} lead={1} title="Season so far" sub={`${userName} · Through week ${lastWk || weeks}`} line={statLine(run, pos)} /> : null
   return (
     <SimGrid rail={<>
       {done && <ActionBar><PrimaryButton onClick={onNext}>{nextLabel}</PrimaryButton></ActionBar>}
       {!done && plate && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
+      {runLine && <div className="sk-desk">{runLine}</div>}
       {done && <div className="sk-desk">{line}</div>}
       {done && <div className="sk-desk sk-sec">{leaders}</div>}
     </>}>
@@ -341,7 +367,9 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
       {director && <Ticker items={dr.headlines} />}
       <WeekStrip games={v.reg.map((g, i) => ({ won: g.won, wk: weekNo(g.meta?.label ?? g.wk) || i }))} revealed={weeks} total={total} />
       {director && <MilestoneList items={dr.fresh} />}
+      {runLine && <div className="sk-phone sk-sec">{runLine}</div>}
       <CollegeSchedule rows={rows} shown={weeks} total={total} live={!done} />
+      {run && <BoxLog games={shown} v={v} pos={pos} totals={run} sub={`${userName} · So far`} />}
       <PollChart ranks={polls} moves short={pollShort} />
       {done && <div className="sk-phone sk-sec">{line}{leaders}</div>}
       {done && <KeyGames v={v} cards={keyCards(v.reg, v, pos)} />}
@@ -613,6 +641,17 @@ const SCOUT = {
     playRecognition: ['Diagnoses run and pass fast and is first to the ball', 'False steps against play action and misdirection'],
     leadership: ['Runs the defense: makes the calls and the checks before the snap', 'Not yet the voice of the defense before the snap'],
   },
+  ol: {
+    size: ['A big, thick frame that holds the point of attack', 'Light for the position: power rushers walk him back'],
+    length: ['Long arms: lands his punch first and keeps rushers off his chest', 'Short arms: longer rushers get into his body'],
+    anchor: ['Sinks his hips and stops the bull rush cold', 'Gets pushed into the quarterback\'s lap by power'],
+    passPro: ['Patient, quiet hands in pass protection: rarely beaten clean', 'Opens the gate early; edge rushers win around him'],
+    runBlock: ['Gets movement at the point of attack and drives men off the ball', 'Struggles to move defenders in the run game'],
+    mobility: ['Light feet: reaches the outside zone and climbs to the second level', 'Heavy-footed on the move; misses at the second level'],
+    blitzPickup: ['Sees the stunt and the blitz and passes them off cleanly', 'Loses track of games up front and late blitzers'],
+    discipline: ['Clean: rarely flagged for holding or a false start', 'Too many flags: holds when he gets beaten'],
+    pancake: ['A finisher: plays through the whistle and puts men on the ground', 'Gets to his man but doesn\'t finish blocks'],
+  },
   db: {
     speed: ['Recovery speed to stay on top of vertical routes', 'Gets beaten over the top by speed receivers'],
     size: ['Length to contest at the catch point and to tackle bigger backs', 'Smaller frame: bigger receivers box him out'],
@@ -663,6 +702,12 @@ function scouting(r, v, pos, attrMap) {
     if ((t.seasonSacks ?? 0) >= 5) like.push({ k: 'PASS RUSH', text: `${h(t.seasonSacks)} sacks off the blitz` })
     if ((t.seasonINTs ?? 0) >= 2) like.push({ k: 'COVERAGE', text: `${n(t.seasonINTs)} interceptions and ${n(t.seasonPD)} passes defended` })
     if ((t.seasonFF ?? 0) >= 3) like.push({ k: 'TAKEAWAYS', text: `${n(t.seasonFF)} forced fumbles` })
+  } else if (pos === 'ol') {
+    if ((t.seasonGrade ?? 0) >= 84) like.push({ k: 'GRADE', text: `${n(t.seasonGrade)} grade on tape: ${n(t.seasonSacksAllowed)} sack${t.seasonSacksAllowed === 1 ? '' : 's'} allowed all season` })
+    else if ((t.seasonSacksAllowed ?? 9) === 0 && (t.gp ?? 0) >= 10) like.push({ k: 'PASS PRO', text: 'Did not allow a sack' })
+    if ((t.seasonPancakes ?? 0) >= 45) like.push({ k: 'RUN GAME', text: `${n(t.seasonPancakes)} knockdowns` })
+    if ((t.seasonSacksAllowed ?? 0) >= 5) ask.push({ k: 'PASS PRO', text: `${n(t.seasonSacksAllowed)} sacks allowed` })
+    if ((t.seasonPenalties ?? 0) >= 8) ask.push({ k: 'PENALTIES', text: `${n(t.seasonPenalties)} flags` })
   } else if (pos === 'db') {
     const sf = v.c.user?.sub === 's'
     if ((t.seasonINTs ?? 0) >= 5) like.push({ k: 'PRODUCTION', text: `${n(t.seasonINTs)} interceptions and ${n(t.seasonPD)} passes defended` })
@@ -681,7 +726,7 @@ function scouting(r, v, pos, attrMap) {
   const a = v.c.awards ?? {}
   if (a.heisman?.userWon) like.push({ k: 'HARDWARE', text: 'Heisman Trophy winner' })
   else if (a.heisman?.userFinalist) like.push({ k: 'HARDWARE', text: 'Heisman finalist' })
-  else if ((isDef(pos) || pos === 'te' || v.twoWay) && awardsOf(v, pos).some(k => a[k]?.userWon)) like.push({ k: 'HARDWARE', text: `${awardsOf(v, pos).filter(k => a[k]?.userWon).map(k => a[k].award).join(', ')} winner` })
+  else if ((isDef(pos) || pos === 'te' || pos === 'ol' || v.twoWay) && awardsOf(v, pos).some(k => a[k]?.userWon)) like.push({ k: 'HARDWARE', text: `${awardsOf(v, pos).filter(k => a[k]?.userWon).map(k => a[k].award).join(', ')} winner` })
   else if (a.allAmerica?.user === 'first') like.push({ k: 'HARDWARE', text: 'First-team All-American' })
   if (v.team.tier === 'G5') ask.push({ k: 'COMPETITION', text: `Did it against ${v.conf?.short ?? 'Group of Six'} ${isDef(pos) ? 'offenses' : 'defenses'}, not the Power Four` })
   if (!ask.length) ask.push({ k: 'CLEAN REPORT', text: 'Scouts had to look hard for a hole in his game' })
@@ -703,9 +748,9 @@ function DraftPage({ r, v, pos, userName, userYear, attrMap, onNext }) {
   const headline = d.eligible === false ? 'Not draft-eligible yet' : d.label
   const t = v.c.totals?.throughCCG ?? {}
   const mine = pos === 'qb' ? { yds: t.seasonPassYds, td: (t.seasonTDs ?? 0) + (t.seasonRushTDs ?? 0) } : pos === 'rb' ? { yds: t.seasonRushYds, td: (t.seasonRushTDs ?? 0) + (t.seasonRecTDs ?? 0) }
-    : pos === 'dl' ? { yds: t.seasonSacks, td: t.seasonTFL } : pos === 'db' ? { yds: t.seasonINTs, td: t.seasonPD } : pos === 'lb' ? { yds: t.seasonTackles, td: t.seasonTFL } : { yds: t.seasonRecYds, td: t.seasonRecTDs }
+    : pos === 'dl' ? { yds: t.seasonSacks, td: t.seasonTFL } : pos === 'db' ? { yds: t.seasonINTs, td: t.seasonPD } : pos === 'lb' ? { yds: t.seasonTackles, td: t.seasonTFL } : pos === 'ol' ? { yds: t.seasonGrade, td: t.seasonSacksAllowed } : { yds: t.seasonRecYds, td: t.seasonRecTDs }
   // (the board's two numbers: a lineman's sacks and TFL, a back's interceptions and passes defended, a linebacker's tackles and TFL)
-  const [c1, c2] = pos === 'dl' ? ['SCK', 'TFL'] : pos === 'db' ? ['INT', 'PD'] : pos === 'lb' ? ['TKL', 'TFL'] : ['YDS', 'TD']
+  const [c1, c2] = pos === 'dl' ? ['SCK', 'TFL'] : pos === 'db' ? ['INT', 'PD'] : pos === 'lb' ? ['TKL', 'TFL'] : pos === 'ol' ? ['GRADE', 'SCK'] : ['YDS', 'TD']
   const row = (x, k, gap = false) => {
     const y = x.isUser ? { ...x, ...mine, name: userName, year: userYear ?? null, tier: d.tier } : x
     return { key: `${k}${gap ? 'g' : ''}`, gap, rank: k, me: !!x.isUser, short: y.team, name: x.isUser ? <NameTag name={userName} self /> : y.name, sub: `${v.school(y.team)}${y.year ? ` · ${y.year}` : ''}`, c1: y.yds != null ? h(y.yds) : '–', c2: y.td != null ? h(y.td) : '–', proj: TIER_SHORT[y.tier] ?? '–' }
@@ -741,6 +786,7 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
       : pos === 'dl' ? [[h(t.seasonSacks), 'SACKS'], [h(t.seasonTFL), 'TFL'], [n(t.seasonTackles), 'TKL']]
       : pos === 'db' ? [[n(t.seasonINTs), 'INT'], [n(t.seasonPD), 'PD'], [n(t.seasonTackles), 'TKL']]
       : pos === 'lb' ? [[n(t.seasonTackles), 'TKL'], [h(t.seasonTFL), 'TFL'], [h(t.seasonSacks), 'SACKS']]
+      : pos === 'ol' ? [[n(t.seasonGrade), 'GRADE'], [n(t.seasonSacksAllowed), 'SACKS ALLOWED'], [n(t.seasonPancakes), 'PANCAKES']]
       : [[n(t.seasonRecs), 'REC'], [n(t.seasonRecYds), 'YDS'], [n(t.seasonRecTDs), 'TD']]
     return {
       sport: 'nfl', name: userName || 'Guest',
@@ -835,12 +881,14 @@ export default function CFBSimPage({ result: r, pos, userName, teams, archetype,
     document.querySelector('.simp-page')?.scrollTo({ top: 0, behavior: 'instant' })
     window.scrollTo({ top: 0, behavior: 'instant' })
     sfx('tap')
-    setFresh(id); setPage(id); onStage?.(id)
+    // (the regular season is saved as seen only once it has played out, below: a page left or reloaded part of the way
+    // through plays it again from its button instead of opening on every game at once. Player report 2026-12-10)
+    setFresh(id); setPage(id); if (id !== 'reg') onStage?.(id)
   }
   const after = id => pages[pages.indexOf(id) + 1]
   // a season opened from an older save's number (or a Career's first look) is saved by its page once the
   // regular season has played out, so coming back doesn't play it again
-  useEffect(() => { if (page === 'reg' && weeks >= v.reg.length && typeof stageIn !== 'string') onStage?.('reg') }, [page, weeks]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (page === 'reg' && weeks >= v.reg.length) onStage?.('reg') }, [page, weeks]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the team bar's line: the conference and where the poll has them
   const late = page === 'awards' || page === 'draft' || page === 'final'

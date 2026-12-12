@@ -267,7 +267,7 @@ const sameFace = (a, b) => !!a && FACE_KEYS.every(k => a[k] === b.face[k])
 // may wear and nobody on the team has. His rookie deal shows under it: the slot his OVR goes at in the draft.
 //   used for the setup's builds and for Sandbox's prospects (FranchiseMode: NameSheet)
 const RANGE = { qb: '0-19', ol: '50-79', dl: '50-79, 90-99', lb: '0-59, 90-99', db: '0-49', k: '0-49, 90-99' }
-export function NameForm({ pos, build, team, taken, owner, slot, init, cta, onDone, faceKey, showNum = true }) {
+export function NameForm({ pos, build, team, taken, owner, slot, init, cta, onDone, faceKey, showNum = true, extra = null }) {
   const [first, setFirst] = useState(() => init?.first ?? '')
   const [last, setLast] = useState(() => init?.last ?? '')
   const free = useMemo(() => freeNumbers(pos, taken), [pos, taken])
@@ -317,6 +317,7 @@ export function NameForm({ pos, build, team, taken, owner, slot, init, cta, onDo
           <Fact v={`${deal.y} YRS`} label={deal.opt ? '+ 5TH-YEAR OPTION' : 'ROOKIE DEAL'} size={28} />
         </div>
       )}
+      {extra}
       <div className="fsu-acts">{!ok && <p className="fsu-hint">Give him a first and last name to sign him.</p>}<Go onClick={() => ok && onDone({ name: `${first.trim()} ${last.trim()}`, first: first.trim(), last: last.trim(), num, face })} disabled={!ok}>{cta}</Go></div>
     </div>
   )

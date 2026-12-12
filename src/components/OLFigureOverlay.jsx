@@ -159,7 +159,8 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
   svg = setFill(svg, 'r shoe', tc('mobility'), 'opacity:0.78;')
 
   const jerseyChip = build?.[J]
-  const teamNickname = TEAM_NICKNAMES[jerseyChip?.team] ?? jerseyChip?.team ?? ''
+  // (a college chip's team is 'cfb/ALA': the school's word across the chest, as the LB and DB figures read it)
+  const teamNickname = TEAM_NICKNAMES[jerseyChip?.team] ?? jerseyChip?.jerseyWord ?? String(jerseyChip?.team ?? '').replace(/^cfb\//, '')
   const helmetTeam = build?.[H]?.team
   const num = jerseyChip?.number ?? ''
   const show = has(J) ? 1 : 0

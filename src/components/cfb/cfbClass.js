@@ -32,7 +32,7 @@ export const draftAge = cls => 19 + classIdx(cls)
 // 1: any other season, a year as the backup included.
 // r: a season's result (cfbSimulation runCFBSimulation, or a backup year: asBackup below)
 const HONORS = ['daveyOBrien', 'doakWalker', 'biletnikoff', 'mackey', 'bednarik', 'nagurski', 'outland', 'hendricks', 'thorpe', 'butkus', 'maxwell', 'walterCamp', 'confPOY']
-export const POINT_MARKS = { qb: 'a 3,500-yard or 32-touchdown season', rb: 'a 1,200-yard or 14-touchdown season', wr: 'a 1,000-yard or 10-touchdown season', te: 'a 650-yard or 7-touchdown season', dl: 'an 8-sack or 15-TFL season', db: 'a 4-interception or 12-pass-defended season', lb: 'a 110-tackle or 14-TFL season' }
+export const POINT_MARKS = { qb: 'a 3,500-yard or 32-touchdown season', rb: 'a 1,200-yard or 14-touchdown season', wr: 'a 1,000-yard or 10-touchdown season', te: 'a 650-yard or 7-touchdown season', ol: 'an 85 grade or a season without a sack allowed', dl: 'an 8-sack or 15-TFL season', db: 'a 4-interception or 12-pass-defended season', lb: 'a 110-tackle or 14-TFL season' }
 export function upgradePoints(r, pos) {
   const c = r?.cfb ?? {}
   const a = c.awards ?? {}
@@ -49,6 +49,7 @@ export function upgradePoints(r, pos) {
     const mark = pos === 'qb' ? (n('seasonPassYds') >= 3500 ? `${n('seasonPassYds').toLocaleString()} passing yards` : n('seasonTDs') + n('seasonRushTDs') >= 32 ? `${n('seasonTDs') + n('seasonRushTDs')} touchdowns` : null)
       : pos === 'rb' ? (n('seasonRushYds') >= 1200 ? `${n('seasonRushYds').toLocaleString()} rushing yards` : n('seasonRushTDs') + n('seasonRecTDs') >= 14 ? `${n('seasonRushTDs') + n('seasonRecTDs')} touchdowns` : null)
       : pos === 'te' ? (n('seasonRecYds') >= 650 ? `${n('seasonRecYds').toLocaleString()} receiving yards` : n('seasonRecTDs') >= 7 ? `${n('seasonRecTDs')} touchdown catches` : null)
+      : pos === 'ol' ? (n('seasonGrade') >= 85 ? `an ${n('seasonGrade')} grade` : n('gp') >= 10 && n('seasonSacksAllowed') === 0 ? 'no sacks allowed' : null)
       : pos === 'dl' ? (n('seasonSacks') >= 8 ? `${n('seasonSacks')} sacks` : n('seasonTFL') >= 15 ? `${n('seasonTFL')} tackles for loss` : null)
       : pos === 'lb' ? (n('seasonTackles') >= 110 ? `${n('seasonTackles')} tackles` : n('seasonTFL') >= 14 ? `${n('seasonTFL')} tackles for loss` : null)
       : pos === 'db' ? (n('seasonINTs') >= 4 ? `${n('seasonINTs')} interceptions` : n('seasonPD') >= 12 ? `${n('seasonPD')} passes defended` : null)
@@ -68,6 +69,7 @@ const LINE_KEYS = {
   dl: ['tk', 'solo', 'sck', 'tfl', 'pd', 'qbh', 'int', 'ff', 'fr', 'td'],
   db: ['tk', 'solo', 'sck', 'tfl', 'pd', 'qbh', 'int', 'ff', 'fr', 'td'],
   lb: ['tk', 'solo', 'sck', 'tfl', 'pd', 'qbh', 'int', 'ff', 'fr', 'td'],
+  ol: ['snaps', 'prs', 'sk', 'pnk', 'pen', 'rbw'],
 }
 function backupLine(g, pos, rnd) {
   const blow = Math.abs((g.mySc ?? 0) - (g.oppSc ?? 0)) >= 21   // the starters sit in a blowout
@@ -84,6 +86,11 @@ function backupLine(g, pos, rnd) {
     const recs = Math.floor(rnd() * 2.4)
     const rushYds = Math.round(carries * ypc)
     return { carries, rushYds, rushTDs: rnd() < 0.2 + (blow ? 0.15 : 0) && td ? 1 : 0, ypc: +(rushYds / carries).toFixed(1), recs, recYds: recs * Math.round(5 + rnd() * 5), recTDs: 0, fumbles: 0, long: Math.max(3, Math.round(Math.max(1, ypc) * (1.6 + rnd() * 2))) }
+  }
+  if (pos === 'ol') {
+    // (a backup lineman: the field-goal unit, a series when a starter is banged up, the fourth quarter of a rout)
+    const snaps = Math.round((blow ? 18 : 0) + (rnd() < 0.25 ? 8 + rnd() * 10 : rnd() * 4))
+    return { snaps, prs: snaps >= 10 && rnd() < 0.35 ? 1 : 0, sk: 0, pnk: snaps >= 10 && rnd() < 0.4 ? 1 : 0, pen: rnd() < 0.03 ? 1 : 0, rbw: 68 }
   }
   if (pos === 'dl' || pos === 'db' || pos === 'lb') {
     // (a backup defender rotates in: a lineman gets a series a quarter, a back the dime package and the second half of a
@@ -105,6 +112,7 @@ function totalsOf(gs, pos) {
   const max = k => gs.reduce((a, g) => Math.max(a, g[k] ?? 0), 0)
   if (pos === 'qb') { const att = sum('att'), comp = sum('comp'); return { seasonPassYds: sum('passYds'), seasonTDs: sum('tds'), seasonINTs: sum('ints'), seasonCompletions: comp, seasonAttempts: att, seasonCompPct: att ? Math.round(comp / att * 1000) / 10 : 0, seasonRushYds: sum('rushYds'), seasonRushTDs: sum('rushTDs'), gp: gs.filter(g => g.att || g.rushAtt).length } }
   if (pos === 'rb') { const car = sum('carries'); return { seasonCarries: car, seasonRushYds: sum('rushYds'), seasonRushTDs: sum('rushTDs'), seasonYPC: car ? Math.round(sum('rushYds') / car * 10) / 10 : 0, seasonRecs: sum('recs'), seasonRecYds: sum('recYds'), seasonRecTDs: sum('recTDs'), seasonLong: max('long'), gp: gs.filter(g => g.carries).length } }
+  if (pos === 'ol') return { seasonSnaps: sum('snaps'), seasonPressures: sum('prs'), seasonSacksAllowed: sum('sk'), seasonPancakes: sum('pnk'), seasonPenalties: sum('pen'), seasonGrade: null, gp: gs.filter(g => g.snaps).length }
   if (pos === 'dl' || pos === 'db' || pos === 'lb') return { seasonTackles: sum('tk'), seasonSolo: sum('solo'), seasonSacks: sum('sck'), seasonTFL: sum('tfl'), seasonPD: sum('pd'), seasonQBHits: sum('qbh'), seasonINTs: sum('int'), seasonFF: sum('ff'), seasonFR: sum('fr'), seasonDefTDs: sum('td'), gp: gs.filter(g => g.tk || g.pd || g.sck).length }
   const rec = sum('rec'); return { seasonTargets: sum('targets'), seasonRecs: rec, seasonRecYds: sum('recYds'), seasonRecTDs: sum('recTDs'), seasonYPR: rec ? Math.round(sum('recYds') / rec * 10) / 10 : 0, seasonLong: max('long'), gp: gs.filter(g => g.targets).length }
 }
@@ -138,9 +146,10 @@ export function asBackup(r, pos, seed, starter, ovr) {
 // older saves, which keep the starter's year the engine was told)
 export function backupSeason(sim, pools, types, team, pos, seed, { ovr, cls = null, build = null, name = null, season = null, usePools = false } = {}) {
   // (a defender sits behind the men at his own spot: build's Size chip, cfbShared spotOf; the engine plays the No. 1 there)
-  const def = pos === 'dl' || pos === 'db' || pos === 'lb'
-  const spot = def ? (pos === 'lb' ? 'lb' : pos === 'dl' ? (build?.size?.subpos === 'dt' ? 'dt' : 'edge') : (build?.size?.subpos === 's' ? 's' : 'cb')) : null
-  const room = (pools[pos] ?? []).filter(p => p.team === (team?.short ?? team) && (!def || (p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : 'cb')) === spot)).sort((a, b) => (a.depth ?? 9) - (b.depth ?? 9))
+  const def = pos === 'dl' || pos === 'db' || pos === 'lb' || pos === 'ol'
+  const OLS = ['LT', 'LG', 'C', 'RG', 'RT']
+  const spot = def ? (pos === 'lb' ? 'lb' : pos === 'ol' ? (OLS.includes(build?.size?.subpos) ? build.size.subpos : 'LT') : pos === 'dl' ? (build?.size?.subpos === 'dt' ? 'dt' : 'edge') : (build?.size?.subpos === 's' ? 's' : 'cb')) : null
+  const room = (pools[pos] ?? []).filter(p => p.team === (team?.short ?? team) && (!def || (p.subpos ?? (pos === 'dl' ? 'edge' : pos === 'lb' ? 'lb' : pos === 'ol' ? 'LT' : 'cb')) === spot)).sort((a, b) => (a.depth ?? 9) - (b.depth ?? 9))
   const one = room[0]
   const bar = (pos === 'wr' ? room[2] ?? room[room.length - 1] : def && (spot === 'edge' || spot === 'cb' || spot === 'lb') ? room[1] ?? one : one) ?? null
   const sb = Object.fromEntries(types.map(t => [t, { type: t, val: one?.attrs?.[t] ?? 5, qbFull: one?.name, team: one?.team, ...(t === 'size' && def && pos !== 'lb' ? { subpos: spot, height: one?.height, weight: one?.weight } : {}) }]))
