@@ -78,6 +78,7 @@ import SiteFooter from './components/SiteFooter'
 import SiteFeatures from './components/SiteFeatures'
 import { IS_APP, APP_LOOK } from './lib/platform'
 import { restorePro } from './lib/webCheckout'
+import AdConsentPrompt from './components/AdConsentPrompt'   // RELEVANT ADS on the classic look's Home (AppHomeSwitch has it on today's)
 import AppHome from './components/app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
 import { finishDiscordSignIn, getUsername } from './lib/discord'
 import { dailyState, setDailySpins, forfeitDaily } from './lib/progress'
@@ -1921,6 +1922,7 @@ export default function App() {
         onVersus={startVersus}
       />
       )}
+      {!IS_APP && !APP_LOOK && <AdConsentPrompt user={user} />}
       </>
     )
   }

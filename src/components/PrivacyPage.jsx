@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async'
 import LegalShell, { Sec, P, L, Mail, Ext } from './LegalShell'
+import { AD_EMAIL_LIVE } from '../lib/adConsent'
 
 
 export default function PrivacyPage({ onBack }) {
@@ -45,6 +46,7 @@ export default function PrivacyPage({ onBack }) {
       <Sec id="p-ads" title="Ads and cookies">
         <P>The website uses cookies and similar storage for analytics (Google Analytics) and advertising. You can block cookies in your browser settings, but some features may stop working.</P>
         <P>All or partial advertising on this Website or App is managed by Playwire LLC. If Playwire publisher advertising services are used, Playwire LLC may collect and use certain aggregated and anonymized data for advertising purposes. To learn more about the types of data collected, how data is used and your choices as a user, please visit <Ext href="https://www.playwire.com/privacy-policy">https://www.playwire.com/privacy-policy</Ext>.</P>
+        {AD_EMAIL_LIVE && <P><strong>Relevant ads (optional).</strong> On the website, players who opt in have a hashed version of their email address (scrambled one way, so the email can't be read back from it) shared with Playwire to show more relevant ads. It's off unless you say yes, and you can turn it off at any time in your profile.</P>}
         <P>Video ads that pay coins are optional and only play when you tap to watch one. They're served by Google (Google Ad Manager on the website, Google AdMob in the app), which may collect device and ad-interaction data under Google's own policy. The app does not track you across other companies' apps and websites.</P>
       </Sec>
 

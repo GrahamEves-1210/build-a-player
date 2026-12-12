@@ -114,6 +114,7 @@ import FriendsSection from './app/FriendsSection'
 import InviteCoins from './app/InviteCoins'
 import PassStrip from './app/PassStrip'
 import { contactEmailOf, saveContactEmail } from '../lib/contactEmail'
+import { AdConsentToggle } from './AdConsentPrompt'
 import TrophyCase from './app/TrophyCase'
 import './app/profile-v2.css'
 import DeleteAccount from './DeleteAccount'
@@ -1718,6 +1719,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
             </form>
           )}
           {emailSuccess && <div className="prf-pw-success">Email saved.</div>}
+          {!IS_APP && <AdConsentToggle user={user} />}
           {!showPwForm ? (
             <button className="prf-changepw-btn" onClick={() => { setShowPwForm(true); setPwError(null); setPwSuccess(false) }}>Change Password</button>
           ) : (
