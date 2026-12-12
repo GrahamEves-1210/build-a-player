@@ -9,10 +9,11 @@
 }
 .adc-site { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 14px; color: #5f6368; }
 .adc-site img { border-radius: 6px; }
-.adc-title { margin: 0 0 16px; font-family: inherit; font-size: 20px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-transform: none; color: #202124; }
+.adc-title { margin: 0 0 12px; font-family: inherit; font-size: 20px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-transform: none; color: #202124; }
 .adc-purpose { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-top: 1px solid #dadce0; font-size: 14px; line-height: 1.45; color: #202124; }
 .adc-purpose svg { flex: none; color: #5f6368; }
 .adc-purpose + .adc-copy { border-top: 1px solid #dadce0; padding-top: 14px; }
+.adc-lead { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: #3c4043; }
 .adc-copy { margin: 0 0 20px; font-size: 13px; line-height: 1.5; color: #5f6368; }
 .adc-copy a { color: #1a73e8; text-decoration: none; }
 .adc-copy a:hover { text-decoration: underline; }
