@@ -171,7 +171,7 @@ export function GameLog({ games, total, isOL, isK = false, isDB, isDL, isLB = fa
   }, [games.length])
   // the player scrolls it: stop following; scroll back to the bottom to follow again
   const userMoved = () => { follow.current = false }
-  const statFor = g => g.sat ? 'DNP' : (isK ? `${g.fgm}/${g.fga} FG · ${g.xpm}/${g.xpa} XP` : isOL ? `${g.pancakes} pnk · ${g.sacks} sck` : isLB ? `${g.tackles} tkl · ${g.sacks} sck` : isDL ? `${g.sacks} sck · ${g.tackles} tkl` : isDB ? `${g.tackles} tkl · ${g.ints} int` : (isWR || isTE) ? `${g.rec} rec · ${g.recYds} yds` : isRB ? `${g.rushYds} rush · ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds · ${g.tds} td`)
+  const statFor = g => g.sat ? 'DNP' : (isK ? `${g.fgm}/${g.fga} FG · ${g.xpm}/${g.xpa} XP` : isOL ? `${g.pancakes} pnk · ${g.sacks} sck` : isLB ? `${g.tackles} tkl · ${g.sacks} sck` : isDL ? `${g.sacks} sck · ${g.tackles} tkl` : isDB ? `${g.tackles} tkl · ${g.ints} int` : (isWR || isTE) ? `${g.rec} rec · ${g.recYds} yds` : isRB ? `${g.rushYds} rush · ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds · ${g.tds} td${qbRun(g)}`)
   return (
     <div className="sm-log-wrap">
       <div className="sm-log-head"><span>SCHEDULE</span><span>{games.length}/{total}</span></div>
@@ -205,11 +205,13 @@ export function GameLog({ games, total, isOL, isK = false, isDB, isDL, isLB = fa
   )
 }
 
+// a quarterback's legs in a game-log line: the yards when they mattered (20 or more), a rushing touchdown always
+export const qbRun = g => `${(g.rushYds ?? 0) >= 20 ? ` · ${g.rushYds} rush` : ''}${g.rushTDs ? ` · ${g.rushTDs} rush td` : ''}`
 // Your line in a playoff game, whatever the position (the round carries its own stats)
 export function poLine(r) {
   if (typeof r.line === 'string' && r.line) return r.line   // (a line already written: College Football's defenders)
   if (r.fga != null && r.xpa != null) return `${r.fgm ?? 0}/${r.fga} FG${r.long ? ` (long ${r.long})` : ''} · ${r.xpm ?? 0}/${r.xpa} XP · ${r.pts ?? 0} pts${r.gw ? ' · game-winner' : ''}`
-  if (r.passYds != null) return `${r.passYds} pass yds · ${r.tds ?? 0} TD · ${r.ints ?? 0} INT${r.rating != null ? ` · ${Math.round(r.rating)} rtg` : ''}`
+  if (r.passYds != null) return `${r.passYds} pass yds · ${r.tds ?? 0} TD · ${r.ints ?? 0} INT${r.rushYds ? ` · ${r.rushYds} rush yds` : ''}${r.rushTDs ? ` · ${r.rushTDs} rush TD` : ''}${r.rating != null ? ` · ${Math.round(r.rating)} rtg` : ''}`
   if (r.carries != null) return `${r.carries} car · ${r.rushYds ?? 0} rush yds · ${r.recs ?? 0} rec · ${r.recYds ?? 0} rec yds · ${(r.rushTDs ?? 0) + (r.recTDs ?? 0)} TD`
   if (r.targets != null) return `${r.rec ?? 0} rec · ${r.recYds ?? 0} yds · ${r.recTDs ?? 0} TD · ${r.targets} tgt`
   // (a lineman first: his round carries the hits he allowed too, which read as a pass rusher's line below)

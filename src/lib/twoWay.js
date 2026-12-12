@@ -48,9 +48,14 @@ export const unionBuild = (wr, db) => ({ ...wrBuildOf(wr), ...Object.fromEntries
 // Snaps. Nobody plays every snap both ways: a two-way starter gets a share of each side, more of both in college
 // (Travis Hunter's 2024 at Colorado: about 85% of each side; an NFL team splits him, most of his work on offense).
 // A durable body carries more of the load.
-export function twoWayShare(dur = 5, college = false) {
+// (the pros: a star receiver is the offense's first job. 2026-12-11, a player: "a 99 overall WR/DB in the league but I
+// can't get more than 5 targets a game". His share of the offense climbs with his receiver's rating: every snap at 97
+// or better, a WR1's 8 to 11 targets; about halfway to every snap at 91. ovr: his receiver's rating; null, as before)
+export function twoWayShare(dur = 5, college = false, ovr = null) {
   const d = Math.max(1, Math.min(10, dur ?? 5))
-  return college ? { off: 0.8 + 0.01 * d, def: 0.68 + 0.012 * d } : { off: 0.62 + 0.014 * d, def: 0.36 + 0.022 * d }
+  if (college) return { off: 0.8 + 0.01 * d, def: 0.68 + 0.012 * d }
+  const off0 = 0.62 + 0.014 * d, star = ovr == null ? 0 : Math.max(0, Math.min(1, (ovr - 85) / 12))
+  return { off: Math.round((off0 + star * (1 - off0)) * 1000) / 1000, def: 0.36 + 0.022 * d }
 }
 // development points: the same growth a rating as a one-way player's, with the fraction carried to next time
 export function scaledPoints(dev, n) {

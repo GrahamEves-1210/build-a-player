@@ -33,7 +33,8 @@ export function raceLine(g, t) {
   // (whole numbers: an old era's line is converted from the engine's and comes out fractional, "25.0 TD"; sacks keep their halves below)
   const v = k => (k === 'sck' ? t?.[k] ?? 0 : Math.round(t?.[k] ?? 0))
   switch (g) {
-    case 'qb': return `${n0(v('py'))} YDS · ${v('ptd') + v('rtd')} TD · ${v('int')} INT`
+    // (a quarterback's legs on their own: his passing touchdowns, then his rushing, 2026-12-11 "show rushing stats for QBs")
+    case 'qb': return `${n0(v('py'))} YDS · ${v('ptd')} TD · ${v('int')} INT${v('ry') >= 100 || v('rtd') ? ` · ${n0(v('ry'))} RUSH${v('rtd') ? ` · ${v('rtd')} RUSH TD` : ''}` : ''}`
     case 'rb': return `${n0(v('ry'))} RUSH YDS · ${v('rtd') + v('rctd')} TD`
     case 'wr': case 'te': return `${v('rc')} REC · ${n0(v('ryd'))} YDS · ${v('rctd')} TD`
     case 'edge': case 'dt': return `${Math.round(v('sck') * 2) / 2} SACKS · ${v('tfl')} TFL${v('ff') ? ` · ${v('ff')} FF` : ''}`

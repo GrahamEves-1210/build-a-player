@@ -1229,7 +1229,11 @@ function keptRoster(c, short) {
 const keepRoster = c => (c.team && c.roster?.team === c.team ? { ...(c.kept ?? {}), [c.team]: { roster: c.roster, yrs: rosterYrs(c) } } : c.kept)
 // a team's roster as this career sees it: years older, and without anyone who's retired
 // who's gone from a team's real roster: the retired, and anyone the front office dealt for (he's on the career's team now)
-const outOf = (c, short = null) => [...(c.gone ?? []), ...Object.entries(c.dealt ?? {}).filter(([, t]) => t !== short).map(([n]) => n)]
+// (and anyone on a roster this career holds for another team: his own team's, or one he played for and left. A real man
+// his team signed in free agency was still on his old club's roster too, 2026-12-11, a player: "Wemby is both on my team
+// and still on the Spurs", and twice on the Defensive Player ballot)
+const heldElsewhere = (c, short) => [c.roster, ...(oldEra(c) ? [] : Object.values(c.kept ?? {}).map(k => k?.roster))].filter(ro => ro?.team && ro.team !== short).flatMap(rosterNames)
+const outOf = (c, short = null) => [...(c.gone ?? []), ...Object.entries(c.dealt ?? {}).filter(([, t]) => t !== short).map(([n]) => n), ...heldElsewhere(c, short)]
 const rosterOf = (c, short) => (oldEra(c) ? null : keptRoster(c, short)) ?? makeRoster(short, rosterKey(c), rosterYrs(c), outOf(c, short))
 const rosterFor = (c, short = c.team) => (c.roster?.team === short ? c.roster : rosterOf(c, short))
 // The real men in a Key Moment: both teams' starters by group, each with his number, skin, last name and
@@ -2262,21 +2266,35 @@ const GROUP_STARTERS = { qb: 1, rb: 1, wr: 3, te: 1, ot: 2, og: 2, c: 1, edge: 2
 const DRAFTEES = DRAFT_2026.map(x => x[3])
 // the player's spot on a draft board
 export const draftGroup = c => (c.pos === 'ol' ? REAL_GROUP[olSpot(c)] ?? 'ot' : c.pos === 'dl' ? (dlSpot(c) === 'dt' ? 'dt' : 'edge') : c.pos === 'db' ? dbSpot(c) : c.pos)
-let ND_PICKS = null
-function nflPicks() {
-  if (ND_PICKS) return ND_PICKS
+// THE ORDER, a career's own (2026-12-11, players: "you pretty much end up on the same teams every time"): last season
+// played again for each career, the way any season could have gone. Each team's real 2025 record regressed halfway to
+// .500 is its strength (about half of a season's record is the bounces), seventeen games rolled on it, worst record
+// first and the ties by the coin. The bad teams are still mostly the bad teams; which of them picks first changes career to career. The real
+// draftees stay with the teams that took them: each real pick is that team's pick in its round, wherever the order put it
+// (a team that really picked twice in a round takes the nearest free slot, the way the trade moved it).
+const ND_PICKS = new Map()
+function nflPicks(seed = null) {
+  const k = seed ?? ''
+  if (ND_PICKS.has(k)) return ND_PICKS.get(k)
   const key = s => { const x = lastSeason(s) ?? { w: 8, l: 9, t: 0, end: 'MISSED PLAYOFFS' }; return [ND_END[x.end] ?? 0, (x.w + x.t / 2) / Math.max(1, x.w + x.l + x.t)] }
   const tie = s => { const i = ND_TIE.indexOf(s); return i < 0 ? 99 : i }
-  const order = NFL_TEAMS.map(t => t.short).sort((a, b) => { const A = key(a), B = key(b); return A[0] - B[0] || A[1] - B[1] || tie(a) - tie(b) || (a < b ? -1 : 1) })
+  let order = NFL_TEAMS.map(t => t.short).sort((a, b) => { const A = key(a), B = key(b); return A[0] - B[0] || A[1] - B[1] || tie(a) - tie(b) || (a < b ? -1 : 1) })
+  if (seed != null) {
+    const r = seeded(`${seed}-nd-order`)
+    const won = Object.fromEntries(order.map(s => { const p = 0.5 + (key(s)[1] - 0.5) * 0.5; let w = 0; for (let i = 0; i < 17; i++) if (r() < p) w++; return [s, w + r() * 0.5] }))
+    order = [...order].sort((a, b) => won[a] - won[b])
+  }
   const picks = Array.from({ length: ND_LAST }, (_, i) => ({ o: i + 1, team: order[i % ND_N], real: null }))
   for (const [n, team, pos, name, school] of DRAFT_2026) {
-    let o = ndSlot(n)
-    const base = Math.floor((o - 1) / ND_N) * ND_N
-    // (two real picks on one of our slots: the next free one in the round)
-    for (let d = 0; d < ND_N && picks[o - 1].real; d++) o = base + 1 + ((o - base) % ND_N)
-    if (!picks[o - 1].real) picks[o - 1] = { o, team, real: { name, g: REAL_GROUP[pos] ?? 'lb', school, rank: o } }
+    const at = ndSlot(n), base = Math.floor((at - 1) / ND_N) * ND_N
+    // (his team's own pick in that round; taken already, or the real order: the free slot nearest the real one)
+    let o = seed != null ? base + 1 + order.indexOf(team) : at
+    if (picks[o - 1].real) { const free = Array.from({ length: ND_N }, (_, j) => base + 1 + j).filter(x => !picks[x - 1].real).sort((a, b) => Math.abs(a - at) - Math.abs(b - at)); if (!free.length) continue; o = free[0] }
+    picks[o - 1] = { o, team, real: { name, g: REAL_GROUP[pos] ?? 'lb', school, rank: at } }
   }
-  return (ND_PICKS = picks)
+  if (ND_PICKS.size > 8) ND_PICKS.delete(ND_PICKS.keys().next().value)
+  ND_PICKS.set(k, picks)
+  return picks
 }
 // a team's needs before the draft, 0 (none) to 4 (a hole), by board spot, and whether it has its quarterback
 const ND_NEED = {}
@@ -2327,7 +2345,7 @@ function makeGen(seed) {
 }
 // the made-up class ranked around the real one: the real men hold their real picks' ranks, the rest fill the gaps
 function nflBoard(c) {
-  const real = new Set(nflPicks().filter(p => p.real).map(p => p.o)), h = hashN(c.seed)
+  const real = new Set(nflPicks(c.seed).filter(p => p.real).map(p => p.real.rank)), h = hashN(c.seed)
   const gen = genClass(c.seed).map((x, i) => ({ ...x, id: i + 1, s: x.v + (GROUP_VALUE[x.g] ?? 0) + ndBell(h, i * 3) })).sort((a, b) => b.s - a.s)
   let rank = 0
   for (const x of gen) { do rank++; while (real.has(rank)); x.rank = rank }
@@ -2336,7 +2354,7 @@ function nflBoard(c) {
 // The night: the picks in order until a team takes him. Returns { mine: the pick (null: undrafted), ticker: the
 // picks before his, rank: his place on the board }
 function nflNight(c) {
-  const g = draftGroup(c), picks = nflPicks(), board = nflBoard(c)
+  const g = draftGroup(c), picks = nflPicks(c.seed), board = nflBoard(c)
   const r = seeded(`nfldraft-${c.seed}`)
   const { lo, hi } = stockOf(c)
   const rank = clamp(Math.round(lo + (hi - lo) * (r() + r()) / 2), 1, 260)
@@ -2532,7 +2550,7 @@ export function setupInterviews(c) {
   if (c.sport === 'nfl' && !c.era) {
     // football: the teams picking around his range that need his spot (a quarterback isn't brought in by a team
     // with its own, unless he's a Day 3 arm); the window widens until there are four
-    const g = draftGroup(c), picks = nflPicks()
+    const g = draftGroup(c), picks = nflPicks(c.seed)
     const w = t => { const n = nflNeeds(t); return g === 'qb' && n.franchise && lo <= 96 ? 0.02 : Math.pow(0.3 + (n.need[g] ?? 0), 1.5) }
     teams = []
     for (let pad = 4; teams.length < 4 && pad < 240; pad += 8) {
@@ -2855,7 +2873,7 @@ export const twoWayValue = c => { const o = c.ovr ?? 0, d = dbOvrOf(c) ?? 0; ret
 // The game's defense rides on it as g.def. Everyone else: his position's sim.
 const posSim = c => (isTwoWay(c) ? twoWaySim(c) : sportOf(c).sim(c.pos))
 function twoWaySim(c) {
-  const sh = twoWayShare(c.durability, false), off = SPORT.nfl.sim('wr')
+  const sh = twoWayShare(c.durability, false, c.ovr), off = SPORT.nfl.sim('wr')
   return (b, t, seed) => {
     const r = off(wrBuildOf(b), t, seed)
     const db = dbBuildOf(b)
@@ -3464,7 +3482,12 @@ function buildBracket(c, f) {
   const pool = conf => S.teams.map(t => S.teamOf(t.short)).filter(t => t.conf === conf && t.short !== c.team).map(lg).sort((a, b) => (strength(b) + r() * 1.5) - (strength(a) + r() * 1.5))
   const confs = [...new Set(S.teams.map(t => S.teamOf(t.short).conf))]
   const same = pool(mine.conf), other = pool(confs.find(x => x !== mine.conf) ?? mine.conf)
-  const myStr = strength(c.simTeam ?? mine)
+  // (football: his team as it really played. The roster's rating alone read a 14-3 team built around a 99 quarterback as
+  // a 1.5 and sent it into the playoffs at 21% a game; the record is half the read, the way the lines are set: a win
+  // over .500 about half a point of strength, around the league's middle)
+  const str0 = strength(c.simTeam ?? mine), others = [...same, ...other]
+  const mid = others.reduce((t, x) => t + strength(x), 0) / Math.max(1, others.length)
+  const myStr = !S.isBucket && !S.era && S.id === 'nfl' && f.wins != null ? 0.5 * str0 + 0.5 * (mid + ((f.wins ?? 8.5) - 8.5) * 0.45) : str0
   const seed = f.seed ?? 4
   // (an era's season: his road by that year's format, lib/era.js eraPlayoffPlan: the rounds by their names then, the
   // clubs that finished ahead of and behind him, series as long as each round was)
@@ -3506,20 +3529,44 @@ function buildBracket(c, f) {
     plan.push({ opp: other[Math.floor(r() * 3)], home: null })
     return plan
   })()
+  // Football: the NFL's own bracket (2026-12-11, players: "over 80% to win, then lost the Super Bowl three years in a
+  // row"; the No. 1 seed drew the conference's best team in the Divisional Round and won it all one year in six). The
+  // conference seeded 1 to 7 with him at his seed (the bye is the 1; the rest by his record) and the rest in the order
+  // above. Wild Card: 2 v 7, 3 v 6, 4 v 5. Divisional: the 1 hosts the lowest seed left, the other two meet. Then the
+  // conference final, the higher seed at home, and the Super Bowl against one of the other conference's best. The other
+  // games go to the higher seed about three times in five (the Wild Card's home teams since 2020).
+  const fb = (() => {
+    if (S.isBucket || eplan || S.id !== 'nfl') return null
+    const w = f.wins ?? 0, s = f.hasBye ? 1 : w >= 13 ? 2 : w >= 12 ? 3 : w >= 11 ? 4 : w >= 10 ? 5 : w >= 9 ? 6 : 7
+    const order = [...same]
+    order.splice(s - 1, 0, null)
+    const conf = k => order[k - 1] ?? same[same.length - 1]
+    const fav = (a, b) => (r() < 0.6 ? Math.min(a, b) : Math.max(a, b))
+    const plan = [], left = [1]
+    for (const [a, b] of [[2, 7], [3, 6], [4, 5]]) {
+      if (a === s || b === s) { plan.push({ opp: conf(a + b - s), home: s === a }); left.push(s) } else left.push(fav(a, b))
+    }
+    left.sort((a, b) => a - b)
+    const top = [1, left[3]], mid = [left[1], left[2]], mine = top.includes(s) ? top : mid, them = top.includes(s) ? mid : top
+    const o2 = mine[0] === s ? mine[1] : mine[0], o3 = fav(...them)
+    plan.push({ opp: conf(o2), home: s < o2 }, { opp: conf(o3), home: s < o3 }, { opp: other[Math.floor(r() * 3)], home: null })
+    return plan
+  })()
   const rounds = names.map((name, i) => {
     const fin = eplan ? !!eplan[i].fin : name === S.final, playIn = !eplan && name === 'Play-In'
     const ri = S.isBucket ? (playIn ? -1 : i - (seed >= 7 ? 1 : 0)) : i   // the round inside the main bracket
     const eLen = eplan && S.isBucket ? eplan[i].bestOf ?? 7 : 7
-    const opp = eplan ? lg(S.teamOf(eplan[i].opp)) : hoops ? hoops[i].opp : fin ? other[Math.floor(r() * 3)] : fresh(same, Math.min(same.length - 1, (f.hasBye ? ri : ri + 1) * 2 + Math.floor(r() * 2)))
+    const opp = eplan ? lg(S.teamOf(eplan[i].opp)) : hoops ? hoops[i].opp : fb?.[i] ? fb[i].opp : fin ? other[Math.floor(r() * 3)] : fresh(same, Math.min(same.length - 1, (f.hasBye ? ri : ri + 1) * 2 + Math.floor(r() * 2)))
     met.add(opp.short)
-    const home = eplan ? eplan[i].home : hoops ? hoops[i].home : fin ? null : f.hasBye ? true : i === 0 && f.wins >= 11   // (the No. 1 seed, the one with the bye, is at home until the Super Bowl: its conference championship read as a road game, a player's report 12-06)
+    const home = eplan ? eplan[i].home : hoops ? hoops[i].home : fb?.[i] ? fb[i].home : fin ? null : f.hasBye ? true : i === 0 && f.wins >= 11   // (the No. 1 seed, the one with the bye, is at home until the Super Bowl: its conference championship read as a road game, a player's report 12-06)
     // (a true star tilts a series or a playoff game more: up to +0.07 more at 99)
     const base = 0.5 + (myStr - strength(opp)) * 0.08 + (home ? 0.06 : home === false ? -0.03 : 0) + ((c.ovr - 76) / 100) * 0.35 + Math.max(0, c.ovr - 95) * 0.018
     // p is the chance to win the round, the one the card shows and playoffRound uses. Football: the game.
     // Basketball: the series, from the chance to win one game of it (a best of seven turns a 65% team
     // into an 80% one; the best teams there are, the '96 Bulls or the '17 Warriors, about 95%)
     const eOdds = b => Math.round(bestOf(eLen, clamp(0.5 + (b - 0.5) * 0.5, 0.22, 0.78)) * 100) / 100   // (a best of three or five: the same game, a shorter series)
-    const p = S.isBucket ? (eLen !== 7 ? eOdds(base) : bucketRoundOdds(base, !playIn)) : clamp(Math.round(base * 100) / 100, 0.18, 0.84)
+    // (football's final: two of the best teams there are. The biggest Super Bowl favourites were about three in four)
+    const p = S.isBucket ? (eLen !== 7 ? eOdds(base) : bucketRoundOdds(base, !playIn)) : clamp(Math.round(base * 100) / 100, fin ? 0.25 : 0.18, fin ? 0.75 : 0.84)
     // close: the game comes down to the end. Every round has its moment; in football only a close one can
     // deal a last-play moment (playoffGame). Basketball rolls it too (the draw stays the same) and ignores it
     const close = r() < closeChance(p)
@@ -3764,7 +3811,14 @@ function raceField(c) {
     if (ro.lb?.length) add('lb', top(ro.lb, 1))
     const db = top(ro.db, 6); add('cb', db.filter(p => dbOf(p) === 'cb').slice(0, 2)); add('s', db.filter(p => dbOf(p) === 's').slice(0, 1))
   }
-  return field
+  return oneEach(c, field)
+}
+// one line a man on a ballot: a man on two rosters (an older save's free-agent signing, still on his old club's) is
+// counted once, on his team now (his career's team first)
+function oneEach(c, field) {
+  const at = new Map()
+  for (const x of field) { const y = at.get(x.name); if (!y || (x.team === c.team && y.team !== c.team)) at.set(x.name, x) }
+  return at.size === field.length ? field : field.filter(x => at.get(x.name) === x)
 }
 // his line on the ballot's keys, from games (the season so far: the feed's games he played)
 const RACE_GAME = {
@@ -3885,7 +3939,7 @@ function sixthField(c) {
     const bench = [...gs.slice(S.starters.guard).map(p => ({ p, g: 'guard' })), ...bs.slice(S.starters.big).map(p => ({ p, g: 'big' }))].sort((a, b) => byOvr(a.p, b.p))[0]
     if (bench) out.push({ name: bench.p.name, team: t.short, g: bench.g, ovr: bench.p.ovr ?? 75, str: (tm.off ?? 5.5) + (tm.def ?? 5.5) + (c.league?.[t.short]?.off ?? 0) + (c.league?.[t.short]?.def ?? 0) })
   }
-  return out
+  return oneEach(c, out)
 }
 function sixthMan(c, stats, wins, starts) {
   const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: wins, gp: stats.gp ?? 0, starts }
@@ -3905,7 +3959,7 @@ function hoopField(c, wins) {
     const ranks = [...five.map(x => x.p.ovr ?? 75), ...(mine ? [c.ovr] : [])].sort((a, b) => b - a)
     for (const { p, g } of five) out.push({ name: p.name, team: t.short, g, ovr: p.ovr ?? 75, attrs: ix.get(p.name)?.attrs ?? null, lead: ranks.indexOf(p.ovr ?? 75), str, ...(mine ? { w: wins } : {}) })
   }
-  return out
+  return oneEach(c, out)
 }
 const valsOf = b => Object.fromEntries(Object.entries(b ?? {}).map(([k, v]) => [k, v?.val ?? 5]))
 // his close games: the ones decided by five or fewer, wins less losses (the games he played)
@@ -4038,7 +4092,7 @@ export function bookSeason(c) {
   if (isTwoWay(c)) {
     const d = defTotals(f.games), dbC = { ...c, pos: 'db', build: dbBuildOf(c.build) }
     s.def = { ...d, ...(d.tgtA ? { rtgA: ratingAllowed(d) } : {}) }
-    s.dbOvr = dbOvrOf(c); s.snaps = twoWayShare(c.durability)
+    s.dbOvr = dbOvrOf(c); s.snaps = twoWayShare(c.durability, false, c.ovr)
     s.proBowl = s.proBowl || (can('honor') && (S.proBowl.db(s.def, dbC) || twoWayPB(s.stats.recYds ?? 0, d)))
     s.allPro = s.allPro || (can('first') && S.allPro.db(s.def, dbC))
   }

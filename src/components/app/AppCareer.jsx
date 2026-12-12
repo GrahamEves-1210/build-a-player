@@ -1311,7 +1311,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
       season: s.season, team: (s.teamName ?? '').toUpperCase(),
       title: s.award && s.champion ? `${awardTitle(s)} + ${S.ui?.champ ?? (S.isBucket ? 'CHAMPION' : 'SUPER BOWL')}` : s.award ? awardTitle(s) : S.ui?.champs ? S.ui.champs : S.isBucket ? 'NBA CHAMPIONS' : 'SUPER BOWL CHAMPIONS',
       sub: s.award ? `${{ MVP: 'Most Valuable Player', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', PROTECTOR: 'Protector of the Year', 'CY YOUNG': 'The Cy Young Award', 'MVP + CY YOUNG': 'The MVP and the Cy Young', 'MVP + OPOY': 'Most Valuable Player and Offensive Player of the Year', 'MVP + DPOY': 'Most Valuable Player and Defensive Player of the Year' }[s.awardName] ?? s.awardName}${s.shared?.length ? ' (shared)' : ''}${s.champion ? ', and a ring' : ''}` : `${s.wins}–${s.losses}, then all the way`,
-      line: HEADLINE_STATS[c.pos].map(k => `${fmtK(S, k, s.stats[k])} ${STAT_LABEL[k]}`).join(' · '),
+      line: [...HEADLINE_STATS[c.pos], ...(c.pos === 'qb' ? EXTRA_STATS.qb.filter(k => s.stats[k]) : [])].map(k => `${fmtK(S, k, s.stats[k])} ${STAT_LABEL[k]}`).join(' · '),
     })
     else sfx('complete')
   }

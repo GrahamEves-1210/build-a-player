@@ -848,14 +848,21 @@ export function runSimulation(build, types = TYPES, team = null, isAllTime = fal
         if (finalMy === finalOpp) { pgOT = true; if (won) finalMy += 3; else finalOpp += 3 }
       }
 
-      playoffRounds.push({ round, opponent, home: pgHome, weather, mySc: sr ? sr.mySc : finalMy, oppSc: sr ? sr.oppSc : finalOpp, won, overtime: sr ? sr.overtime : pgOT, passYds: pgYds, tds: pgTDs, ints: pgINTs, rating: pgRtg })
+      // (his legs in a playoff game: his season's rushing a game, moved by the day, read off the line above so no new
+      // dice are rolled; a rushing touchdown only where the final has room for it. 2026-12-11: "show rushing stats for QBs")
+      const pgMy = sr ? sr.mySc : finalMy, gpN = Math.max(1, games.length), dayU = ((pgYds * 7 + pgAtts * 13) % 100) / 100
+      const pgRushYds = Math.max(0, Math.round((seasonRushYds / gpN) * (0.7 + 0.6 * dayU)))
+      const rtdRate = seasonRushTDs / gpN
+      let pgRushTDs = Math.floor(rtdRate) + (((pgYds * 3 + pgComp) % 100) / 100 < rtdRate % 1 ? 1 : 0)
+      while (pgRushTDs > 0 && 6 * (pgTDs + pgRushTDs) > pgMy) pgRushTDs--
+      playoffRounds.push({ round, opponent, home: pgHome, weather, mySc: pgMy, oppSc: sr ? sr.oppSc : finalOpp, won, overtime: sr ? sr.overtime : pgOT, passYds: pgYds, tds: pgTDs, ints: pgINTs, rating: pgRtg, rushYds: pgRushYds, rushTDs: pgRushTDs })
       if (won) { pwins++ } else { eliminated = round; break }
     }
 
     if (pwins === winsNeeded) {
       // (the Super Bowl box is his line from the game the bracket shows, the way every other position's is)
       const sbGame = playoffRounds[playoffRounds.length - 1]
-      sbResult = { won: true, passYds: sbGame.passYds, tds: sbGame.tds, ints: sbGame.ints, rating: sbGame.rating }
+      sbResult = { won: true, passYds: sbGame.passYds, tds: sbGame.tds, ints: sbGame.ints, rating: sbGame.rating, rushYds: sbGame.rushYds, rushTDs: sbGame.rushTDs }
     } else {
       sbResult = { won: false, round: eliminated, pwins }
     }

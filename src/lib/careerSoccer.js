@@ -434,7 +434,18 @@ export function soccerOffers(c) {
   const interest = {}
   for (const x of c.draft.interviews ?? []) if (x.answer != null) interest[x.team] = (interest[x.team] ?? 0) + x.a[x.answer].stock
   const pool = CLUB_RANK.slice(lo, Math.min(CLUB_RANK.length, hi)).map(t => ({ t, k: Math.pow(r(), 1 / (1 + Math.max(0, interest[t] ?? 0) * 1.5)) * (interest[t] < 0 ? 0.5 : 1) }))
-  const picks = pool.sort((a, b) => b.k - a.k).slice(0, 3).map(x => x.t).sort((a, b) => CLUB_RANK.indexOf(a) - CLUB_RANK.indexOf(b))
+  // (a club a level down calls too, 2026-12-11, players: "a chance to play on worse teams": the way a top academy
+  // prospect hears from a smaller club offering first-team football. One of the three, its own dice, never below the
+  // Late bloomer's clubs)
+  const top3 = pool.sort((a, b) => b.k - a.k).slice(0, 3).map(x => x.t)
+  const down = (() => {
+    const n = CLUB_RANK.length, k = n / 96, i = ACADEMY.findIndex(t => t[1] === tierName), nx = ACADEMY[i + 1]
+    if (!nx) return null
+    const lo2 = Math.min(n - 1, Math.max(hi, Math.round(nx[2] * k))), hi2 = Math.min(n, Math.max(lo2 + 4, Math.round(nx[3] * k)))
+    const list = CLUB_RANK.slice(lo2, hi2).filter(t => !top3.includes(t) && (interest[t] ?? 0) >= 0)
+    return list.length ? list[Math.floor(seeded(`draft2-${c.seed}-down`)() * list.length)] : null
+  })()
+  const picks = (down ? [...top3.slice(0, 2), down] : top3).sort((a, b) => CLUB_RANK.indexOf(a) - CLUB_RANK.indexOf(b))
   const offers = picks.map((t, i) => {
     const fit = teamFit(t, c.pos, { name: c.name, sport: 'soccer' })
     const stand = standAt(c, t)
