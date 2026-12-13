@@ -5,11 +5,11 @@
 every team had its own idea: "too stylized and specific to team: subtle details and a consistent format, easy to read."
 That first pass is in git (commit "Letter marks, first pass").
 
-- **Letters**: the kit's block alphabet (`scripts/logos/kit.mjs`: our own, straight lines and 45-degree corners, no font),
+- **Letters**: the kit's block alphabet (`src/lib/letterMark.js`: our own, straight lines and 45-degree corners, no font),
   untouched, leaning 10 degrees. Three letters at one size, two letters at a larger one.
 - **Colour**: the letters in the team's colour; a white keyline and a dark edge round the whole word (white reads on the
   app's dark, the edge on white); counters take the keyline.
 - **The one detail**: a bar under the word in the team's second colour, broken once near its front end.
 - No logo, mascot, symbol or wordmark of any team or league, and nothing drawn from one.
-- `viewBox="0 0 512 512"`, transparent, paths only, about 1.6 KB each. Colours per team are the table in build.mjs.
+- `viewBox="0 0 512 512"`, transparent, paths only, about 1.6 KB each. Colours per team are the table in src/lib/letterMark.js.
 - Look at the set: `node scripts/logos/sheet.cjs <out.png>` (every mark big and small, on dark and on white).

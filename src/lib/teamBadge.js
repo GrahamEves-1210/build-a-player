@@ -12,6 +12,7 @@
 // Enamel and metal: a lit rim, a dark keyline that keeps a navy badge off a dark screen, a soft sheen across the top.
 // Drawn 40px or under (a list row, a scoreboard) the sheen and the fine work drop out and the letters grow
 // (a media query inside the SVG picks, so one picture serves every size).
+import { letterMarkSvg } from './letterMark.js'
 import { draw as drawPatch } from './badgeConcepts/patch.js'
 import { NFL_LOOKS, NBA_LOOKS, SOC_KITS } from './teamLooks.js'
 import { norm, lum, contrast, dist, shade, mix, readOn } from './artColor.js'
@@ -363,6 +364,9 @@ const prep = (league, team, colors) => {
 }
 // the badge's drawing on its own (100 × 100 units), for a picture that sets it in a corner (lib/jerseyArt.js)
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
+  // (an NFL team's letter mark, lib/letterMark.js, set in the top of the 100-unit box so a jersey can stand over its corner)
+  const lm = league === 'nfl' ? letterMarkSvg(team) : null
+  if (lm) return `<g transform="translate(-4 -20) scale(${(108 / 512).toFixed(4)})">${lm.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`
   if (league === 'nfl') return `<g transform="translate(50 50) scale(1.06) translate(-50 -50)">${drawPatch(team, { size: 200 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`   // (the flat direction here too: the jersey cards' corner badge)
   const [kind, look, t] = prep(league, team, colors)
   return badge(kind, look, t, 'c' + hid(league, team, colors, small) + '_', small)

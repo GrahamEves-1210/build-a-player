@@ -1,13 +1,12 @@
-// The letter marks' shared kit (public/logos/letters/*.svg): one block alphabet drawn here from straight lines and
-// 45-degree corners, so all 32 marks come from the same hand. Nothing here is a font or traced from one: every glyph
-// is a few polygons on a grid, worked out below. A mark starts from word() and is then designed on its own (cuts,
-// joins, stretched strokes, the team's colours): scripts/logos/STYLE.md has the rules.
+// The letter marks: an NFL team's code as its mark, one format for all 32 (the owner, 2026-12-13: "subtle details and a
+// consistent format, easy to read"). Used where the game draws a team's badge (lib/appArt.js teamMark) and written to
+// public/logos/letters/<CODE>.svg by scripts/logos/build.mjs.
+//   letterMarkSvg(code)   the SVG, or null for a code that isn't an NFL team's
+// The format: our own block letters (below: straight lines and 45-degree corners, no font), leaning 10 degrees, in the
+// team's colour; a white keyline and a dark edge round the whole word (white reads on the game's dark, the edge on
+// white); one bar under the word in the team's second colour, broken once near its front end. No logo, mascot or symbol.
 //
-//   glyph(ch, { w, h, s, c })  → [contour, ...]   contour = [[x, y], ...], origin top left, y down; counters are extra
-//                                                 contours (fill-rule evenodd)
-//   word(code, opts)           → { d, width, height, letters: [{ ch, x, w, contours }] }   laid out left to right
-//   pathOf(contours)           → an SVG path d
-//   move / scaleX helpers for a mark's own edits
+// ── The alphabet ──
 const r1 = v => Math.round(v * 10) / 10
 export const pathOf = cs => cs.map(c => 'M' + c.map(p => `${r1(p[0])} ${r1(p[1])}`).join('L') + 'Z').join('')
 export const move = (cs, dx, dy = 0) => cs.map(c => c.map(([x, y]) => [x + dx, y + dy]))
@@ -93,4 +92,62 @@ export function place(width, height, { cx = 256, cy = 256 } = {}) {
   // skewX(-10) about the baseline: x' = x + (height - y) * tan
   const tx = cx - (width + lean) / 2, ty = cy - height / 2
   return { tx: r1(tx), ty: r1(ty), transform: `translate(${r1(tx)} ${r1(ty)}) translate(0 ${height}) skewX(-${SLANT}) translate(0 ${-height})` }
+}
+
+// ── The mark ──
+// fill (the letters), pop (the bar), edge (the dark outline; near-black unless the team has a dark colour of its own).
+// From data/nfl-teams.js; where its second colour is black, the bar takes the team's other known colour or the fill.
+const INK = '#0B0D10'
+export const LETTER_TEAMS = {
+  ARI: ['#97233F', '#FFB612'], ATL: ['#A71930', '#A5ACAF'], BAL: ['#241773', '#9E7C0C'], BUF: ['#00338D', '#C60C30'],
+  CAR: ['#0085CA', '#BFC0BF'], CHI: ['#C83803', '#FFFFFF', '#0B162A'], CIN: ['#FB4F14', '#FFFFFF', '#000000'], CLE: ['#FF3C00', '#FFFFFF', '#311D00'],
+  DAL: ['#003594', '#869397'], DEN: ['#FB4F14', '#FFFFFF', '#002244'], DET: ['#0076B6', '#B0B7BC'], GB: ['#203731', '#FFB612'],
+  HOU: ['#002244', '#A71930'], IND: ['#002C5F', '#A2AAAD'], JAX: ['#006778', '#D7A22A'], KC: ['#E31837', '#FFB81C'],
+  LV: ['#A5ACAF', '#FFFFFF', '#000000'], LAC: ['#0080C6', '#FFC20E'], LAR: ['#003594', '#FFA300'], MIA: ['#008E97', '#F26A24'],
+  MIN: ['#4F2683', '#FFC62F'], NE: ['#002244', '#B0B7BC'], NO: ['#D3BC8D', '#FFFFFF', '#101820'], NYG: ['#0B2265', '#A71930'],
+  NYJ: ['#125740', '#FFFFFF'], PHI: ['#004C54', '#A5ACAF'], PIT: ['#FFB612', '#FFFFFF', '#101820'], SF: ['#AA0000', '#B3995D'],
+  SEA: ['#002244', '#69BE28'], TB: ['#D50A0A', '#FF7900', '#34302B'], TEN: ['#4B92DB', '#C8102E', '#0C2340'], WAS: ['#773242', '#FFB612'],
+}
+const KEY = 16, EDGE = 8          // the white keyline (16 closes the 30-wide slots in A, H and U cleanly), and the dark edge outside it
+const BAR = { gap: 30, h: 18, cut: 0.82, slit: 14 }   // the bar: under the baseline, broken once at 82% of its length
+// The bays: the half-closed insides of C, G, S, E, F, A, H and U (the C's bowl, the E's slots, the A's legs). The keyline
+// only reaches 16 into them, which left a dark square in the middle (the owner, 12-13: "Cs have a square in them"), so
+// they are filled with the keyline, as the closed counters of O, D and B are. Open sides (T, L, V, Y, K, X) stay open.
+function bays(l, { h, s }) {
+  const { w, x } = l, m0 = (h - s) / 2, m1 = (h + s) / 2, b1 = h * 0.56 + s * 0.8
+  const R = (x0, y0, x1, y1) => [[x + x0, y0], [x + x1, y0], [x + x1, y1], [x + x0, y1]]
+  switch (l.ch) {
+    case 'C': case 'G': return [R(s, s, w, h - s)]
+    case 'S': return [R(s, s, w, m0), R(0, m1, w - s, h - s)]
+    case 'E': return [R(s, s, w, m0), R(s, m1, w, h - s)]
+    case 'F': return [R(s, s, w, m0)]
+    case 'A': return [R(s, b1, w - s, h)]
+    case 'H': return [R(s, 0, w - s, m0), R(s, m1, w - s, h)]
+    case 'U': return [R(s, 0, w - s, h - s)]
+    default: return []
+  }
+}
+
+const MADE = new Map()
+export function letterMarkSvg(code) {
+  const team = LETTER_TEAMS[code]
+  if (!team) return null
+  if (MADE.has(code)) return MADE.get(code)
+  const [fill, pop, edge = INK] = team
+  const W = word(code)
+  // the word's silhouette (outer contours and the bays: counters fill with the keyline, so nothing closes to a hairline)
+  const outer = pathOf([...W.letters.map(l => l.contours[0]), ...W.letters.flatMap(l => bays(l, W.o))])
+  const y0 = W.height + BAR.gap, y1 = y0 + BAR.h, xc = W.width * BAR.cut
+  const bar = pathOf([[[0, y0], [xc - BAR.slit, y0], [xc - BAR.slit, y1], [0, y1]], [[xc, y0], [W.width, y0], [W.width, y1], [xc, y1]]])
+  const sil = outer + pathOf([[[0, y0], [W.width, y0], [W.width, y1], [0, y1]]])
+  // centred on what is drawn: the lean runs the top to the right, the bar sits under the baseline
+  const lean = Math.tan(SLANT * Math.PI / 180)
+  const left = Math.min(0, -(y1 - W.height) * lean), right = W.width + W.height * lean
+  const T = `translate(${r1(256 - (left + right) / 2)} ${r1(256 - y1 / 2)}) translate(0 ${W.height}) skewX(-${SLANT}) translate(0 ${-W.height})`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g transform="${T}">` +
+    `<path d="${sil}" fill="${edge}" stroke="${edge}" stroke-width="${(KEY + EDGE) * 2}" stroke-linejoin="miter" stroke-miterlimit="2"/>` +
+    `<path d="${sil}" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="${KEY * 2}" stroke-linejoin="miter" stroke-miterlimit="2"/>` +
+    `<path d="${W.d}" fill="${fill}" fill-rule="evenodd"/><path d="${bar}" fill="${pop === '#FFFFFF' ? fill : pop}"/></g></svg>`
+  MADE.set(code, svg)
+  return svg
 }
