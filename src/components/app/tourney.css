@@ -160,7 +160,6 @@ button.tn-key:disabled { opacity: .55; cursor: default; }
 .tn-ev .tn-ev-result { display: flex; align-items: center; gap: 6px; }
 .tn-ev .tn-ev-result svg { color: var(--bap-gold, #f7cf55); flex: none; }
 .tn-ev .tn-ev-result b { color: var(--bap-gold, #f7cf55); font-weight: 700; }
-.tn-verdict-cup { display: block; height: 220px; width: auto; margin: 0 auto 6px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
 .tn-ev > *, .tn-ev-body > *, .tn-ev-stat { min-width: 0; }
 .tn-ev .tn-ev-champ { white-space: normal; line-height: 1; }
 
@@ -257,13 +256,11 @@ button.tn-key:disabled { opacity: .55; cursor: default; }
 .tn-br-fold-r em.is-out { color: rgba(98,226,159,.6); }
 .tn-br-fold-r .tn-br-k { margin-top: 4px; }
 
-/* the champion, at the end of the line: the Rotation Cup over his name */
+/* the champion, at the end of the line: his name */
 .tn-br-champ { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 14px 12px 16px; text-align: center; border-radius: 6px; background: #0e1424; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.tn-br-champ img { display: block; height: 150px; width: auto; margin-bottom: 6px; filter: grayscale(1) brightness(.55); opacity: .7; user-select: none; }
 .tn-br-champ small { font-family: var(--bap-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: rgba(255,255,255,.65); }
 .tn-br-champ b { font-family: var(--bap-display); font-weight: 400; font-size: 28px; line-height: 1; color: rgba(255,255,255,.45); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tn-br-champ span { font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; line-height: 1.1; color: rgba(255,255,255,.62); }
 .tn-br-champ.is-crowned { box-shadow: inset 0 0 0 2px var(--bap-gold, #f7cf55); background: #17150e; }
-.tn-br-champ.is-crowned img { filter: none; opacity: 1; }
 .tn-br-champ.is-crowned b { color: var(--bap-gold, #f7cf55); }
 .tn-br-champ.is-mine b { color: var(--bap-accent, #62E29F); }

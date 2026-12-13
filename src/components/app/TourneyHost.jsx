@@ -116,7 +116,6 @@ function Host({ t, user }) {
       </div>
       {verdict && (!playing || au.phase === 'result') && (
         <div className={`tn-verdict is-${verdict.k}${held ? ' is-held' : ' ag-pop'}`} aria-hidden={held || undefined}>
-          {verdict.k === 'champ' && <img className="tn-verdict-cup" src="/tourney/cup.webp" alt="The Rotation Cup" width="694" height="1583" draggable={false} />}
           <b>{verdict.big}</b>
           <span>{verdict.line}</span>
           {!playing && (verdict.k === 'out' || verdict.k === 'champ') && <button className="ag-btn ag-btn--ghost" onClick={close}>HOME</button>}

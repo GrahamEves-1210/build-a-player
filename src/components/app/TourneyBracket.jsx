@@ -7,7 +7,7 @@ import './tourney.css'
 
 // THE DAILY TOURNAMENT's bracket (owner 12-04): a real bracket, the rounds as columns left to right, each room a match
 // box (its players, the builds' OVRs, the winner's score lit), a line from each room's winner into the room of the
-// next round he was drawn into, the final, then the champion with the Rotation Cup. The hub draws every round afresh
+// next round he was drawn into, the final, then the champion. The hub draws every round afresh
 // (tourneyCore planRound), so the lines are the draw's: the hub sends, for each decided room, the next round's room and
 // seat its winner landed in (GET /tourney/bracket nx, nk), and each round is ordered by the rooms it feeds so the lines
 // never cross. A round not drawn yet: its rooms as empty boxes, dashed lines from the rooms that will fill them.
@@ -19,7 +19,7 @@ import './tourney.css'
 
 const fmt = n => Number(n || 0).toLocaleString('en-US')
 // the canvas's measures (px at 100%)
-const BW = 220, HEAD = 30, ROW = 34, VG = 16, CG = 60, PAD = 16, STUB = 168, CHW = 210, CHH = 286
+const BW = 220, HEAD = 30, ROW = 34, VG = 16, CG = 60, PAD = 16, STUB = 168, CHW = 210, CHH = 130
 const CH_IN = 70                        // the champion's name line, up from his card's foot: the final's line comes in there
 const boxH = n => HEAD + n * ROW
 const FOLD_AT = 9                       // a decided round of more rooms than this starts folded
@@ -348,7 +348,6 @@ function Champ({ b, c }) {
   const crowned = done && !!b.champion
   return (
     <div className={`tn-br-champ${crowned ? ' is-crowned' : ''}${c.mine ? ' is-mine' : ''}`} style={{ left: c.x, top: c.y, width: CHW, height: CHH }}>
-      <img src="/tourney/cup.webp" alt="The Rotation Cup" width="694" height="1583" draggable={false} />
       <small>CHAMPION</small>
       <b>{done ? b.champion ?? 'NONE' : 'TBD'}</b>
       <span>{done ? (b.champion ? `${fmt(b.entrants)} PLAYERS · ${b.round} ROUND${b.round === 1 ? '' : 'S'}` : 'NO ROOM HAD A WINNER') : `${fmt(b.remaining)} STILL STANDING`}</span>
