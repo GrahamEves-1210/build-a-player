@@ -51,7 +51,7 @@ const G = {
   P: ({ w, h, s, c }) => { const ci = inner(c, s), m = h * 0.6
     return [[[0, 0], [w - c, 0], [w, c], [w, m - c], [w - c, m], [s, m], [s, h], [0, h]], [[s, s], [w - s - ci, s], [w - s, s + ci], [w - s, m - s - ci], [w - s - ci, m - s], [s, m - s]]] },
   R: ({ w, h, s, c }) => { const ci = inner(c, s), m = h * 0.58
-    return [[[0, 0], [w - c, 0], [w, c], [w, m - c], [w - c, m], [w, h], [w - s * 1.25, h], [w - c - s * 1.25, m], [s, m], [s, h], [0, h]],
+    return [[[0, 0], [w - c, 0], [w, c], [w, m - c], [w - c, m], [w, h], [w - s * 1.25, h], [Math.max(s, w - c - s * 1.25), m], [s, m], [s, h], [0, h]],
       [[s, s], [w - s - ci, s], [w - s, s + ci], [w - s, m - s - ci], [w - s - ci, m - s], [s, m - s]]] },
   S: ({ w, h, s, c }) => { const ci = inner(c, s), t = h * 0.13, m0 = (h - s) / 2, m1 = (h + s) / 2
     return [[[c, 0], [w - c, 0], [w, c], [w, s + t], [w - s, s + t], [w - s, s + ci], [w - s - ci, s], [s + ci, s], [s, s + ci], [s, m0 - ci], [s + ci, m0], [w - c, m0], [w, m0 + c],
