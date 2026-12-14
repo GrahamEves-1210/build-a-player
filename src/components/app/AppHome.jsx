@@ -35,6 +35,7 @@ import Wordmark from '../Wordmark'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen } from './ovh-home-delight'
 import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
+import './app-brand.css'    // the app icon's quadrants in the hub (the app only: html.is-app)
 // the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
 import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
 

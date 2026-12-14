@@ -18,6 +18,8 @@ workflows:
     scripts:
       - name: Install packages
         script: npm ci
+      - name: App icon and splash from assets/ (so the native output never has to be committed)
+        script: npm run assets:app
       - name: Build the web app and copy it into the native projects
         script: npm run build:app
       - name: Apply App Store signing
@@ -47,6 +49,8 @@ workflows:
     scripts:
       - name: Install packages
         script: npm ci
+      - name: App icon and splash from assets/ (so the native output never has to be committed)
+        script: npm run assets:app
       - name: Build the web app and copy it into the native projects
         script: npm run build:app
       - name: Build the signed .aab

@@ -42,6 +42,7 @@ const REVIEWED = new Set([
   'android-chrome-512x512.png', 'apple-touch-icon.png', 'bap-mark.webp', 'boot-logo.webp', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon.ico',
   'logo-v2.png', 'logo-v3.png', 'playmaker-games.png', 'playmkr.png', 'sportsdeck-logo.png', 'bbicon.png', 'badges/app-store.svg',
   'logos/Capimages-removebg-preview.png',
+  'brand/sil-nfl.webp', 'brand/sil-bucket.webp', 'brand/sil-soccer.webp',   // (12-14: the app icon's own player silhouettes, cut from assets/icon-source.png)
   // backgrounds (stadiums and arenas with nothing legible), silhouettes and plain figures
   'baseballbackground.webp', 'bucketbackground.webp', 'court-blacktop1.webp', 'footballbackground.webp', 'footballbackground-blur.webp',
   'footballbackground-soft.webp', 'soccerbackground.webp', 'soccerbackground-nolights.webp', 'basketballsilhouette.png', 'basketballsilhouetteheadless.png',

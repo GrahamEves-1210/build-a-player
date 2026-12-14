@@ -80,7 +80,10 @@ Then choose the TestFlight build and **Submit for Review**.
   The build number goes up automatically.
 - **A new App Store version** (1.0 → 1.1): change `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`
   and `versionName` in `android/app/build.gradle`.
-- **New icon or splash:** replace the files in `assets/`, run `npm run assets:app` and commit.
+- **New icon or splash:** replace the files in `assets/` and commit them. Codemagic runs `npm run assets:app` on every
+  build, so the iOS and Android icon and splash files are made there (no generated output to commit).
+  The icon: `icon-only.png` (1024, full-bleed, no transparency: iOS and the old Android icon), `icon-background.png`
+  (Android's adaptive icon, the same full-bleed art), `icon-foreground.png` (empty), `icon-source.png` (the cut-out master).
 
 ## Android (Google Play)
 
