@@ -220,11 +220,11 @@ function ModeCard({ gold = false, ucl = false, title, line, faces, on, onClick }
 const LiveLine = ({ n, line, dot = true }) => (n > 0 ? <small className={`ag-mc-live${dot ? '' : ' is-type'}`}>{dot ? <i aria-hidden="true" /> : null}{dot ? fmtCount(n) : <b>{fmtCount(n)}</b>} playing</small> : line ? <small>{line}</small> : null)
 
 // A mode's card: its colour, its name, where it stands, and its art (public/modes)
-function ModeArt({ kind, tone, small = false, title, line, live = 0, color, onClick, children, tag = null, soon = false, dot = true }) {
+function ModeArt({ kind, tone, small = false, title, line, live = 0, color, onClick, children, tag = null, tagCls = '', soon = false, dot = true }) {
   // (soon: a mode that's on its way to this sport. It shows, locked, with COMING SOON)
   return (
     <button className={`ag-way ag-mc ag-mc--${tone} ag-way--${kind}${small ? ' is-small' : ''}${color ? ' has-team' : ''}${soon ? ' is-soon' : ''}`} style={color ? { '--team': color } : undefined} onClick={soon ? undefined : onClick} disabled={soon} aria-disabled={soon || undefined}>
-      <span className="ag-mc-head"><b>{title}{soon ? <i className="ag-mc-tag ag-mc-tag--soon"><IconLock size={11} /> COMING SOON</i> : tag && <i className="ag-mc-tag">{tag}</i>}</b>{!soon && <LiveLine n={live} line={line} dot={dot} />}</span>
+      <span className="ag-mc-head"><b>{title}{soon ? <i className="ag-mc-tag ag-mc-tag--soon"><IconLock size={11} /> COMING SOON</i> : tag && <i className={`ag-mc-tag${tagCls ? ` ${tagCls}` : ''}`}>{tag}</i>}</b>{!soon && <LiveLine n={live} line={line} dot={dot} />}</span>
       {children}
     </button>
   )
@@ -687,7 +687,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       {isBucket && onNbaFranchise && <NbaFranchiseCard onClick={() => nbaRef.current?.()} />}
       <div className="ag-cards ag-cards--au">
         {onCareer && (
-          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} line={crLine} color={career?.fit?.color} onClick={onCareer}>
+          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={onCareer}>
             <Rafters career={career} />
             {!isBucket && (career?.build
               ? <Suspense fallback={null}><CareerFigure c={career} /></Suspense>
@@ -712,7 +712,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
         /* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */
         onFinalDrive && DRILL_LIVE
-          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); onFinalDrive() }}><DriveArt /></ModeArt>
+          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive-upd') ? null : 'UPDATED'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() }}><DriveArt /></ModeArt>
           : <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>,
       ])}
     </section>
@@ -852,7 +852,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       ),
       isBucket && hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
       !isBucket && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
-      !isBucket && onFinalDrive && DRILL_LIVE && <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive') ? null : 'NEW'} line="Today's drive · Daily" onClick={go('drive', onFinalDrive)}><DriveArt /></ModeArt>,
+      !isBucket && onFinalDrive && DRILL_LIVE && <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive-upd') ? null : 'UPDATED'} line="Today's drive · Daily" onClick={go('drive-upd', onFinalDrive)}><DriveArt /></ModeArt>,
       onAuction && <AuctionCard key="auction" small rail line={auLine} live={auHere} onClick={onAuction} />,
       <button key="salary" className="ag-way ag-mc ag-mc--salary ag-way--quick is-small" onClick={() => startRef.current('salarycap')}>
         <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
