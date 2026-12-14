@@ -95,8 +95,12 @@ export function collegeColors(colors) {
 const KEY = 16, EDGE = 8
 const BAR = { gap: 28, h: 18, cuts: [0.18, 0.82], slit: 14 }
 const MADE = new Map()
+// codes that spell a school's whole name (and so read as its own wordmark) are drawn as a short score-bug code
+// instead (owner 12-14: "is DUKE allowed with all 4 of those letters?")
+const SHORT = { DUKE: 'DUK', ARMY: 'ARM', NAVY: 'NAV', IOWA: 'IOW', YALE: 'YAL', UTAH: 'UTA', OHIO: 'OHI', RICE: 'RIC', TROY: 'TRO', ELON: 'ELO', KENT: 'KEN', IONA: 'ION', PITT: 'PIT', PENN: 'PEN' }
 export function collegeMarkSvg(code, colors) {
-  const t = String(code ?? '').toUpperCase()
+  const c0 = String(code ?? '').toUpperCase()
+  const t = SHORT[c0] ?? c0
   const col = collegeColors(colors)
   if (!/^[A-Z]{2,5}$/.test(t) || !col) return null
   const key = t + col.fill + col.pop
