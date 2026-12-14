@@ -2986,6 +2986,30 @@ a:focus-visible {
   opacity: 0.85;
 }
 
+/* The quarterback lit from the Blender model (lib/qb3d.js). The paint goes straight over the unlit figure, cut
+   to its outline; then the model's light, its key light, its shine, and the parts paint never colours. */
+.player-qbfig--3d {
+  opacity: 1;
+  mix-blend-mode: normal !important;
+  -webkit-mask: url(/qb3d/base.webp) center / contain no-repeat;
+  mask: url(/qb3d/base.webp) center / contain no-repeat;
+}
+.player-qbfig--3d path[fill="url(#helm-gloss)"] { display: none; }
+.qb3d-l {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+}
+.qb3d-l--shade { mix-blend-mode: multiply; }
+.qb3d-l--lift  { mix-blend-mode: color-dodge; }
+.qb3d-l--shine { mix-blend-mode: screen; }
+
 /* RB figure */
 .player-rbfig {
   transform: none;

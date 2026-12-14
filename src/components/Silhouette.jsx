@@ -34,6 +34,7 @@ function lightenHex(hex, amt) {
   return `rgb(${r},${g},${b})`
 }
 import QBFigureOverlay from './QBFigureOverlay'
+import { QB3D_LIVE, QB3D } from '../lib/qb3d'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
 import DBFigureOverlay from './DBFigureOverlay'
@@ -521,6 +522,8 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   // LB is drawn on the DL figure for now (LB PLACEHOLDER above): everything figure-related follows DL
   const isDL = isDLPos || isLB
   const isStriker = isSoccer && !isBaseball   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
+  // the quarterback figure, lit from the Blender model (lib/qb3d.js)
+  const qb3d = QB3D_LIVE && !isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isLB && !isBucket
   const figW   = isStriker ? ST_FIG_W : isBucket ? BUCKET_FIG_W : isK ? K_FIG_W : isLB ? LB_FIG_W : isDL ? DL_FIG_W : isOL ? OL_FIG_W : isDB ? DB_FIG_W : (isRB || isWR || isTE ? RB_FIG_W : FIG_W)
   const figH   = isStriker ? ST_FIG_H : isBucket ? BUCKET_FIG_H : isK ? K_FIG_H : isLB ? LB_FIG_H : isDL ? DL_FIG_H : isOL ? OL_FIG_H : isDB ? DB_FIG_H : (isRB || isWR || isTE ? RB_FIG_H : FIG_H)
   const zones  = isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
@@ -998,6 +1001,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
               : isDB ? '/db-silhouette.png'
               : (isWR || isTE) ? '/wr-silhouette.png'
               : isRB ? '/rb-silhouette.webp'
+              : qb3d ? QB3D.base
               : '/qb-silhouette.webp'
           }
           alt=""
@@ -1105,7 +1109,13 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           )
         })()}
         </div>
-        {!isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isBucket && <QBFigureOverlay build={build} className="player-qbfig" />}
+        {!isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isBucket && <QBFigureOverlay build={build} className={qb3d ? 'player-qbfig player-qbfig--3d' : 'player-qbfig'} />}
+        {qb3d && (<>
+          <img src={QB3D.shade} alt="" className="qb3d-l qb3d-l--shade" draggable={false} />
+          <img src={QB3D.lift} alt="" className="qb3d-l qb3d-l--lift" draggable={false} />
+          <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
+          <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
+        </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>
             <KFigureOverlay build={build} />
