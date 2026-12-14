@@ -58,6 +58,12 @@ const QUICKR = new Set(['hitch', 'slant', 'out', 'stick']), LOWR = new Set(['dra
 // the read's depth, high to low (the progression), and the window he wants before he lets it go
 const DEPTH = { go: 30, post: 22, corner: 18, seam: 22, wheel: 20, dig: 14, cross: 9, comeback: 13, out: 6, slant: 6, hitch: 6, stick: 5, drag: 3, flat: 2, angle: 5, screen: -1, hail: 40 }
 const WANT = d => (d >= 17 ? 0.42 : d >= 9 ? 0.14 : 0.16)
+// a pass rusher's chance a second of winning a rep against an average set, by how long the ball has been snapped:
+// almost nothing through the set and the hand fight (a lost block in the first two seconds is rare), building from
+// two seconds as the counters come, and fast once the quarterback holds it past the two and a half his drop is timed
+// for (the per-second rate, times his card against the blocker's: pass 14)
+const RUSH_H = globalThis.__RUSHH ?? [[0, 0], [0.9, 0.008], [1.6, 0.05], [2.0, 0.2], [2.4, 0.5], [2.8, 0.9], [3.2, 1.4], [3.7, 2.1], [4.5, 3.1]]
+const rushH = tp => { if (tp <= 0) return 0; for (let k = 1; k < RUSH_H.length; k++) { const [a, ha] = RUSH_H[k - 1], [b, hb] = RUSH_H[k]; if (tp <= b) return ha + (hb - ha) * (tp - a) / (b - a) } return RUSH_H[RUSH_H.length - 1][1] }
 
 const idx0 = (list, f) => list.findIndex(f)
 // what a man carries through a cut of this many radians, as a share of his top speed: a speed cut he rolls through;
@@ -152,6 +158,9 @@ export function livePlay(F, o) {
       if (m.role === 'rb') { m.rname = cls === 'mid' ? 'angle' : 'flat'; continue }
       const opts = T[Math.abs(m.x - ballX) > 12 ? 0 : 1]
       m.rname = opts[Math.floor(r() * opts.length)]
+      // (the comeback on the call sheet is the two-minute one: a twelve-yard stem and back to ten, on time off the drop,
+      // not the fifteen-yard one a man runs off a seven-step drop)
+      if (m.rname === 'comeback' && !(TU.cb15)) m.cb12 = true
     }
   }
   if (boot) for (const i of ELIG) {
@@ -188,7 +197,8 @@ export function livePlay(F, o) {
       let inward = inwardOf(m.f, ballX)
       if (boot && m.rname === 'cross') inward = Math.sign(bootSide)
       if (boot && m.bootFlat) inward = -Math.sign(bootSide)
-      m.wps = routePts(m.rname, m.x, m.y, dir, inward, null, m.f.jit)
+      m.wps = routePts(m.rname, m.x, m.y, dir, inward, m.cb12 ? 12 * (m.f.jit?.d ?? 1) : null, m.f.jit)
+      if (m.cb12) m.rdy = Math.min(READY.comeback * 0.8 * (m.f.jit?.d ?? 1), Math.max(4.5, yl + 2.5))
       // (a dig is run behind the hook defenders, not into them: the stem goes to thirteen or so, past where a backer
       // dropping to his hook can wall it, and the break comes flat across in front of the safeties, on time for a
       // ball out of a five-step drop before the pocket goes)
@@ -354,6 +364,9 @@ export function livePlay(F, o) {
     else { const tD = cls === 'deep' ? 24 : cls === 'mid' ? 12 : 9, low = i => (LOWR.has(M[i].rname) ? 7 : 0); o2 = o2.sort((a, b) => (M[a].role === 'rb') - (M[b].role === 'rb') || Math.abs(dOf(M[a].rname) - tD) + low(a) - Math.abs(dOf(M[b].rname) - tD) - low(b) || dOf(M[b].rname) - dOf(M[a].rname)) }
     // (third and long, fourth down: the men who get past the sticks are the reads; the ones short of them are what's
     // left when those aren't there)
+    // (a progression is built on levels: the same route run on both sides is one look, the side he's working, and the
+    // other one comes after the next level down, not before it)
+    if (!boot && !quickCall) { const seen = new Set(), first = [], dup = []; for (const i of o2) { const rn = M[i].rname; if (M[i].role !== 'rb' && seen.has(rn)) dup.push(i); else { seen.add(rn); first.push(i) } } if (dup.length) { const rb = first.filter(i => M[i].role === 'rb'); o2 = [...first.filter(i => M[i].role !== 'rb'), ...dup, ...rb] } }
     if ((o.down ?? 1) >= 3 && ytg >= 3 && ytg < yl && !boot) o2 = o2.map((i, k) => [i, k + (M[i].role === 'rb' ? 50 : 0) + (dOf(M[i].rname) + 1 < ytg ? 8 : 0)]).sort((a, b) => a[1] - b[1]).map(a => a[0])
     // (inside the twelve his eyes go to the end zone first: the man who can score it, then what's underneath)
     if (yl <= 12 && !boot) o2 = o2.map((i, k) => [i, k + (M[i].role === 'rb' ? 50 : 0) + (dOf(M[i].rname) < yl - 0.5 ? ((o.down ?? 1) >= 3 ? 8 : 3) : 0)]).sort((a, b) => a[1] - b[1]).map(a => a[0])
@@ -366,7 +379,10 @@ export function livePlay(F, o) {
   const tooFar = q.reach ?? 52
   // (a ball driven into the second level comes out at fifty-odd miles an hour and gets there on a line; a deep ball is
   // put up with air under it)
-  const vBall = d => (plan === 'hail' ? 15.5 + 2 * Q.arm : (24 + 3.2 * Q.arm) * (d < 14 ? 1 : d < 26 ? 0.99 : 0.86))
+  // (a ball thrown to a man coming back to it or breaking across, the comeback, the out, the dig, is driven on a line
+  // however far it goes; only the ball over the top is put up with air under it)
+  const LOFT = new Set(['go', 'post', 'corner', 'seam', 'wheel', 'hail'])
+  const vBall = (d, rn = null) => (plan === 'hail' ? 15.5 + 2 * Q.arm : (24 + 3.2 * Q.arm) * (d < 14 ? 1 : d < 26 || (rn && !LOFT.has(rn) && !TU.loft) ? 0.99 : 0.86))
   const ballIs = i => ball.st === 'held' && ball.h === i
   const ballMan = () => (kickPlan && carrier < 0 && retI >= 0 ? M[retI] : carrier >= 0 ? M[carrier] : ball.st === 'held' && ball.h >= 0 ? M[ball.h] : ball.st === 'air' && ball.kind === 'toss' ? M[ball.to] : M[carrierPlan >= 0 && isRun ? carrierPlan : passer])
   const free = m => !m.eng && m.dn <= tNow
@@ -420,7 +436,7 @@ export function livePlay(F, o) {
   // (lead: the beat before it's out of his hand; at the release itself there's none)
   const windowOf = (j, blind = false, from = M[passer], lead = 0.16) => {
     let aim = predict(j, 0.8), Tf = 0.8, d = 0
-    for (let k = 0; k < 3; k++) { d = hyp(aim.x - from.x, aim.y - from.y); Tf = d / vBall(d) + lead; aim = predict(j, Tf) }
+    for (let k = 0; k < 3; k++) { d = hyp(aim.x - from.x, aim.y - from.y); Tf = d / vBall(d, M[j].rname) + lead; aim = predict(j, Tf) }
     aim = { x: clip(aim.x, 0.8, W - 0.8), y: aim.y }
     d = hyp(aim.x - from.x, aim.y - from.y)
     let m = 9, nc = 0, by = -1, byL = 0
@@ -449,7 +465,7 @@ export function livePlay(F, o) {
     return { m, aim, Tf, d, nc, by, byL }
   }
   const nearest = (p, pool, exclude = -1) => { let b = -1, bd = Infinity; for (const k of pool) { if (k === exclude) continue; const m = M[k]; if (!free(m)) continue; const d = hyp(m.x - p.x, m.y - p.y); if (d < bd) { bd = d; b = k } } return { i: b, d: bd } }
-  const ready = j => M[j].ran >= rdyOf(M[j].rname) + 0.2
+  const ready = j => M[j].ran >= (M[j].rdy ?? rdyOf(M[j].rname)) + 0.2
   const blowDead = (why, t = tNow) => { if (whistle < 0) { whistle = t; outcome = why } }
 
   // the throw: release, the spot it comes down (ahead of the man, plus his error), the arc
@@ -495,7 +511,7 @@ export function livePlay(F, o) {
     const dd = hyp(lx - p.x, ly - p.y)
     if (dd > tooFar) { lx = p.x + (lx - p.x) * tooFar / dd; ly = p.y + (ly - p.y) * tooFar / dd }
     const D = hyp(lx - p.x, ly - p.y)
-    const Tf = Math.max(0.18, D / vBall(D))
+    const Tf = Math.max(0.18, D / vBall(D, M[j].rname))
     Object.assign(ball, { st: 'air', kind: 'pass', x0: p.x + ux * 0.5, y0: p.y + uy * 0.5, z0: 2.1, x1: lx, y1: ly, z1: bad === 'high' ? 2.75 : bad === 'low' ? 0.15 : 1.4, t0: tNow, t1: tNow + Tf, tgt: j, tried: new Set(), arc: 1, x: p.x + ux * 0.5, y: p.y + uy * 0.5, z: 2.1, bad })
     if (bad) res.bad = bad
     res.csl = +Math.min(lx, W - lx).toFixed(1)
@@ -537,7 +553,7 @@ export function livePlay(F, o) {
     const o2 = M[oi], d = M[di]
     if (o2.eng || d.eng || o2.dn > tNow || d.dn > tNow) return null
     const nx0 = d.x - o2.x, ny0 = d.y - o2.y, L = hyp(nx0, ny0) || 1
-    const e = { o: oi, d: di, kind, t0: tNow, bonus, n: gs() * 0.4, clock: -Math.log(1 - r() * 0.999), nx: nx0 / L, ny: ny0 / L, cx: (o2.x + d.x) / 2, cy: (o2.y + d.y) / 2, vx: (o2.vx + d.vx) / 2, vy: (o2.vy + d.vy) / 2, drv, dbl: -1 }
+    const e = { o: oi, d: di, kind, t0: tNow, bonus, n: gs() * 0.4, clock: -Math.log(1 - r() * 0.999), mv: kind === 'pass' ? tNow + 0.3 + r() * 0.25 : 0, bull: -1, beat: null, nx: nx0 / L, ny: ny0 / L, cx: (o2.x + d.x) / 2, cy: (o2.y + d.y) / 2, vx: (o2.vx + d.vx) / 2, vy: (o2.vy + d.vy) / 2, drv, dbl: -1 }
     o2.eng = e; d.eng = e; eng.push(e)
     // (a run block lost on the first step: the man across from him shoots the gap or knifes inside him and is in the
     // backfield as the ball gets there; the better his get-off and hands against the blocker's, the more often)
@@ -555,10 +571,13 @@ export function livePlay(F, o) {
       // the rusher's move wins: he's by a shoulder, the blocker a step behind him
       o2.stun = tNow + beat
       d.won = tNow
+      // (a pass rusher who wins is by the blocker's shoulder already moving: he comes out of the move at speed, and
+      // the man he beat is turned and chasing, not squared up to take him on again)
+      if (e.kind === 'pass') { d.burst = tNow + 0.5; o2.beatBy = d.i; o2.beatT = tNow }
     }
     const k = eng.indexOf(e); if (k >= 0) eng.splice(k, 1)
   }
-  const canEngage = (b, d) => !kicked && !(drag && (drag.k === d.i || drag.c === d.i || drag.k === b.i || drag.c === b.i)) && !b.eng && !d.eng && free(b) && free(d) && !(d.lastShed > tNow - 0.9) && bodyD(d.x - b.x, d.y - b.y) < BODY * 1.32
+  const canEngage = (b, d) => !kicked && !(drag && (drag.k === d.i || drag.c === d.i || drag.k === b.i || drag.c === b.i)) && !b.eng && !d.eng && free(b) && free(d) && !(d.lastShed > tNow - 0.9) && !(b.beatBy === d.i && tNow - b.beatT < 1.4) && bodyD(d.x - b.x, d.y - b.y) < BODY * 1.32
   // pass protection: every lineman the rusher across from him, the spare man the next threat or a double team, the back the free blitzer
   const passPro = () => {
     // (the pickup that's missed: a blitz is built to put one more man on the quarterback than the protection can see, and
@@ -577,6 +596,19 @@ export function livePlay(F, o) {
     const rushers = [...rush].filter(d => !M[d].unblk).sort((a, b) => M[a].x - M[b].x)
     const ol = OL.slice().sort((a, b) => M[a].x - M[b].x)
     const taken = new Set()
+    // (man protection across the front: every down lineman to the blocker across from him, the five matched so no
+    // two take the same man and nobody reaches past the man next to him; the one left over is the spare)
+    { const dls = rushers.filter(d => M[d].role === 'dl'), cost = (b, d) => Math.abs(M[d].x - M[b].x)
+      let bestC = Infinity, bestA = null
+      const dfs = (k, used, acc, A) => {
+        if (acc >= bestC) return
+        if (k === dls.length) { bestC = acc; bestA = A.slice(); return }
+        for (const b of ol) { if (used.has(b)) continue; const c = cost(b, dls[k]); if (c > 3.6) continue; used.add(b); A.push([b, dls[k]]); dfs(k + 1, used, acc + c, A); A.pop(); used.delete(b) }
+        A.push(null); dfs(k + 1, used, acc + 4, A); A.pop()
+      }
+      if (dls.length <= 6) dfs(0, new Set(), 0, [])
+      if (bestA) for (const a of bestA) if (a) { blockOf.set(a[0], a[1]); taken.add(a[1]) }
+    }
     for (const pass of [0, 1]) for (const b of ol) {
       if (blockOf.has(b)) continue
       let best = -1, bd = pass ? 9 : 3.6
@@ -594,6 +626,36 @@ export function livePlay(F, o) {
       else if (def === 'blitz' || r() < 0.2) { M[RB].job = 'pp'; M[RB].scanUntil = SNAP + 0.75 }      // (the check before he releases)
     }
     res.free = rushers.filter(d => !taken.has(d)).length
+    // the twist: two men next to each other up front trade gaps; one crashes into the gap beside him, the other
+    // waits a beat and loops around behind him. The two blockers pass them off (the man in front of the crasher lets
+    // him go to his neighbour and takes the looper coming around); a line that sees it late follows the crasher with
+    // both and the looper comes clean until somebody finds him
+    if ((plan === 'pass' || plan === 'flea') && !pa && !boot) {
+      const dl = rushers.filter(d => M[d].role === 'dl' && !M[d].unblk).sort((a, b) => M[a].x - M[b].x)
+      const pS = (TU.st ?? 1) * (def === 'soft' ? 0.17 : def === 'load' ? 0.12 : 0.07)
+      if (dl.length >= 4 && r() < pS) {
+        const bOf = d => [...blockOf.entries()].find(([, v]) => v === d)?.[0]
+        const pairs = []
+        // (two men side by side, over two blockers side by side)
+        for (let k = 0; k + 1 < dl.length; k++) { const a = dl[k], b = dl[k + 1], ba = bOf(a), bb = bOf(b); if (ba != null && bb != null && M[ba].role === 'ol' && M[bb].role === 'ol' && Math.abs(M[ba].x - M[bb].x) < 6.0 && Math.abs(M[a].x - M[b].x) < 5.2) pairs.push([a, b]) }
+        if (pairs.length) {
+          const ends = pairs.filter(([a, b]) => M[a].edge || M[b].edge)
+          const [a, b] = ends.length && r() < 0.6 ? ends[Math.floor(r() * ends.length)] : pairs[Math.floor(r() * pairs.length)]
+          // (with an end in it the end crashes inside and the tackle loops out to the edge; two tackles, either way)
+          const C = M[a].edge ? a : M[b].edge ? b : r() < 0.5 ? a : b, Lp = C === a ? b : a
+          const oC = bOf(C), oL = bOf(Lp), mc = M[C], ml = M[Lp]
+          const lane0 = mc.laneX, edge0 = mc.edge
+          mc.edge = 0; mc.laneX = ml.laneX; mc.crash = oL
+          ml.loop = { t: SNAP + 0.5 + r() * 0.15, laneX: lane0, edge: edge0, x: mc.x }
+          const pk = ((M[oC].R.pickup ?? 0) + (M[oL].R.pickup ?? 0)) / 2
+          const ok = r() < clip((TU.sok ?? 0.68) + 0.22 * pk, 0.4, 0.92)
+          if (ok) { blockOf.set(oC, Lp); blockOf.set(oL, C); M[Lp].blk = oC; M[C].blk = oL }
+          else { blockOf.set(oL, { help: C }); ml.unblk = true; ml.unblkT = SNAP + 1.6 + r() * 0.4; ml.blk = null }
+          res.stunt = ok ? 'picked' : 'beat'
+          if (globalThis.__PROT) res.__st = { C, L: Lp, oC, oL, Q: passer }
+        }
+      }
+    }
     for (const [b, d] of blockOf) if (typeof d === 'number') M[d].blk = b
   }
   const runBlock = () => {
@@ -649,20 +711,42 @@ export function livePlay(F, o) {
         const L = hyp(gx - d.x, gy - d.y) || 1; ax = (gx - d.x) / L; ay = (gy - d.y) / L
         const dbl = e.dbl > t
         const diff = d.R.rush - o2.R.block + (o2.role === 'rb' ? 0.8 : o2.role === 'te' ? 0.45 : o2.role === 'wr' ? 1.2 : 0) + (d.role === 'dl' ? 0 : -0.2) + e.bonus
-        const held = Math.max(0, t - SNAP - 2.1)
-        v = clip((d.edge ? 1.7 : 1.0) + 1.3 * Math.max(0, 1 - (t - e.t0) / 0.9) + 0.55 * diff + e.n * 0.55 + 0.3 * held, -0.3, 2.8) * (dbl ? 0.4 : 1)
+        const held = Math.max(0, t - SNAP - 2.1), tp = t - SNAP
+        // (the pocket's shape: the blocker gives ground to his set point and then anchors; the push that's left is the
+        // rusher's power against his anchor, a bull rush when he's chosen one, and the pocket shrinking as the down goes)
+        const anc = o2.role === 'ol' ? (o2.R.anchor ?? o2.R.str ?? 0) : o2.role === 'te' ? (o2.R.str ?? 0) - 0.3 : (o2.R.str ?? 0) - 0.6
+        const bull = e.bull > t ? clip(0.9 + 0.6 * ((d.R.str ?? 0) - anc), 0.2, 1.8) : 0
+        const setOK = o2.role === 'ol' && fwd(o2) <= -1.5
+        v = clip((d.edge ? 1.7 : setOK ? 0.25 : 1.0) + 1.3 * Math.max(0, 1 - (t - e.t0) / 0.9) + (setOK && !d.edge ? 0.3 : 0.55) * diff + e.n * 0.55 + 0.3 * held + bull - (setOK ? 0.35 * anc : 0), -0.3, 2.8) * (dbl ? 0.4 : 1)
         // (a lineman sets: off the ball and back to his depth in the first second whoever is winning, so there's a pocket)
         if (o2.role === 'ol' && t - SNAP < 1.6 && fwd(o2) > -1.3 && !(pa && t < SNAP + 0.45)) v = Math.max(v, 1.1)
-        // (how often the rusher wins it: a good pass set holds most reps for the two and a half seconds a drop is timed
-        // for; after that the pocket goes fast, and a quarterback who holds it is the one who gets hit)
-        lam = (TU.lam ?? 1.1) * Math.exp(1.0 * diff) * (dbl ? 0.25 : 1) * (1 + 4 * held + (TU.h2 ?? 0) * held * held) * (def === 'blitz' ? 1.1 : def === 'soft' ? 0.92 : 1) * (pa || plan === 'flea' ? 1.12 : 1)
-        // (the scramble drill: the quarterback has left the spot the rusher was working to, and the blocker stays on him,
-        // between him and where the quarterback has gone)
-        if (qbState === 'scramble' && whistle < 0 && fwd(tg) <= 0) lam *= 0.55 / (1 + 1.1 * held)
+        // the forced ends of a block (the screen lets them go, the kick is up, the ball is out or the man is past the line)
+        lam = 0
         if (plan === 'screen' && t > SNAP + 1.2 - 0.05) lam = 6
         if (plan === 'fg') v *= 0.4      // (a field-goal line is shoulder to shoulder and gives a yard, not a pocket)
         if (kicked || booted) { lam = 8; v = 0 }
         if (ball.st === 'air' && ball.kind !== 'toss' || (carrier >= 0 && (carrier !== passer || fwd(M[carrier]) > 0))) lam = Math.max(lam, 1.6)
+        // the rush itself: a move every half second or so, after the first punch and hand fight. Each one is his card
+        // (pass rush, the bend for a speed rush, the strength for power) against the blocker's set; early in the down a
+        // set blocker wins nearly all of them, and the longer it goes the more a move gets home (the counter off the
+        // first move, the blocker's feet going dead, the quarterback's depth), so most pressure comes at and after the
+        // two and a half seconds a drop is timed for. A bull rush doesn't beat the man: it walks him back into the pocket.
+        if (!lam && plan !== 'fg' && t >= e.mv) {
+          const gap = 0.42 + r() * 0.36
+          const mvK = d.edge ? (d.R.bend ?? d.R.agi ?? 0) * 0.25 : 0
+          const k = Math.exp((TU.pk ?? 1.15) * diff + mvK) * (dbl ? 0.2 : 1) * (d.edge ? (TU.pe ?? 1.25) : (TU.pi ?? 0.8)) * (def === 'blitz' ? 1.1 : def === 'soft' ? 0.92 : 1) * (pa || plan === 'flea' ? 1.12 : 1)
+            * (o2.role === 'ol' && !setOK && tp > 0.9 ? 1.4 : 1)
+          let h = rushH(tp) * k * (TU.ph ?? 1.85)
+          // (the scramble drill: the quarterback has left the spot the rusher was working to, and the blocker stays on him,
+          // between him and where the quarterback has gone)
+          if (qbState === 'scramble' && whistle < 0 && fwd(tg) <= 0) h *= 0.55 / (1 + 1.1 * held)
+          const pw = 1 - Math.exp(-h * gap)
+          // (a power rusher, or an interior man who has been stoned, goes to the bull rush now and then)
+          const pBull = d.edge ? 0.12 + 0.1 * clip((d.R.str ?? 0) - (d.R.bend ?? 0), -1, 1) : 0.3 + 0.12 * clip(d.R.str ?? 0, -1, 1)
+          if (tp > 0.7 && r() < pBull) { e.bull = t + 0.55; if (r() < pw * 0.45) e.beat = 'bull' }
+          else if (r() < pw) e.beat = d.edge ? (r() < 0.55 ? 'speed' : r() < 0.6 ? 'rip' : 'spin') : (r() < 0.5 ? 'swim' : r() < 0.6 ? 'rip' : 'spin')
+          e.mv = t + gap
+        }
         wantNx = -ax; wantNy = -ay
       } else {
         const c = ballMan()
@@ -684,6 +768,7 @@ export function livePlay(F, o) {
       // (nobody is beaten on the first step: the fight has to be had first)
       if (e.pen) { lam = Math.max(lam, 1); v = -3.4 }
       if (t - e.t0 > (e.kind === 'pass' ? 0.6 : e.kind === 'open' ? 0.22 : e.pen ? 0.14 : 0.55) || lam > 1.5) e.clock -= lam * DT
+      if (e.beat) { e.clock = 0; if (globalThis.__MOVES) globalThis.__MOVES.push([+(t - SNAP).toFixed(2), e.beat, d.role + (d.edge ? 'E' : ''), e.d, e.o, passer]) }
       if (e.clock <= 0) { if (globalThis.__BEAT && e.kind === 'pass' && plan === 'pass' && !(ball.st === 'air' || carrier >= 0)) globalThis.__BEAT.push([+(t - SNAP).toFixed(2), +(t - e.t0).toFixed(2), d.role + (d.edge ? 'E' : ''), o2.role, +(d.R.rush - o2.R.block).toFixed(2)]); release(e, e.kind === 'pass' ? 0.55 : e.pen ? 0.5 : 0.3); continue }
       // the pair moves as one, a man's push at a time
       const dvx = ax * v - e.vx, dvy = ay * v - e.vy, dl = hyp(dvx, dvy), cap = 5 * DT
@@ -698,6 +783,15 @@ export function livePlay(F, o) {
       { const sx = d.x - o2.x, sy = d.y - o2.y, sl = hyp(sx, sy), mn = 1.1; if (sl < mn) { const ux = sl > 1e-6 ? sx / sl : e.nx, uy = sl > 1e-6 ? sy / sl : e.ny, pu = (mn - sl) / 2; o2.x -= ux * pu; o2.y -= uy * pu; d.x += ux * pu; d.y += uy * pu } }
       // (the fight is where the two men are: it can't run ahead of them)
       { const mx = (o2.x + d.x) / 2 - e.cx, my = (o2.y + d.y) / 2 - e.cy, ml = hyp(mx, my); if (ml > 0.45) { e.cx += mx * (1 - 0.45 / ml); e.cy += my * (1 - 0.45 / ml) } }
+    }
+    // (two fights side by side are shoulder to shoulder, not inside each other: the pocket squeezes, it doesn't stack)
+    for (let a = 0; a < eng.length; a++) for (let b = a + 1; b < eng.length; b++) {
+      const A = eng[a], B = eng[b]
+      if (A.kind !== 'pass' || B.kind !== 'pass') continue
+      for (const i of [A.o, A.d]) for (const k of [B.o, B.d]) {
+        const p = M[i], q = M[k], dx = q.x - p.x, dy = q.y - p.y, dl = hyp(dx, dy)
+        if (dl < 1.05) { const ux = dl > 1e-6 ? dx / dl : 1, uy = dl > 1e-6 ? dy / dl : 0, pu = (1.05 - dl) / 2; p.x -= ux * pu; p.y -= uy * pu; q.x += ux * pu; q.y += uy * pu; A.cx -= ux * pu * 0.5; A.cy -= uy * pu * 0.5; B.cx += ux * pu * 0.5; B.cy += uy * pu * 0.5 }
+      }
     }
   }
 
@@ -733,10 +827,12 @@ export function livePlay(F, o) {
     let ax = (wx - m.vx) / DT, ay = (wy - m.vy) / DT
     if (sp > 0.6) {
       const ux = m.vx / sp, uy = m.vy / sp
-      const al = clip(ax * ux + ay * uy, -m.brake, m.acc * (1 - 0.72 * Math.min(1, sp / m.top)))
+      // (a rusher coming out of the move that beat his man is already driving: he gets to speed in a couple of steps)
+      const bu = m.burst > t
+      const al = clip(ax * ux + ay * uy, -m.brake, m.acc * (bu ? 1.8 : 1) * (1 - (bu ? 0.45 : 0.72) * Math.min(1, sp / m.top)))
       const lt = clip(-ax * uy + ay * ux, -m.lat, m.lat)
       ax = al * ux - lt * uy; ay = al * uy + lt * ux
-    } else { const al = hyp(ax, ay); if (al > m.acc) { ax *= m.acc / al; ay *= m.acc / al } }
+    } else { const ac = m.acc * (m.burst > t ? 1.8 : 1), al = hyp(ax, ay); if (al > ac) { ax *= ac / al; ay *= ac / al } }
     m.vx += ax * DT; m.vy += ay * DT
     m.x = clip(m.x + m.vx * DT, -2.5, W + 2.5); m.y += m.vy * DT
   }
@@ -976,7 +1072,7 @@ export function livePlay(F, o) {
         let d = typeof b === 'number' ? M[b] : null
         // nobody to block (his man dropped out, or he was the spare): the nearest man coming free, or help next door
         if (!d || !rush.has(d.i) || d.dn > t) {
-          let fr = -1, fd = 7; for (const k of rush) { const dm = M[k]; if (!free(dm) || (dm.unblk && t < SNAP + 0.85) || [...blockOf.values()].some(v => v === k && M[k].eng)) continue; const dd = hyp(dm.x - m.x, dm.y - m.y); if (dd < fd && fwd(dm) < 3) { fd = dd; fr = k } }
+          let fr = -1, fd = 7; for (const k of rush) { const dm = M[k]; if (!free(dm) || (dm.unblk && t < (dm.unblkT ?? SNAP + 0.85)) || [...blockOf.values()].some(v => v === k && M[k].eng)) continue; const dd = hyp(dm.x - m.x, dm.y - m.y); if (dd < fd && fwd(dm) < 3) { fd = dd; fr = k } }
           if (fr >= 0 && (M[fr].won || ![...blockOf.entries()].some(([bb, v]) => v === fr && bb !== m.i && free(M[bb])))) { blockOf.set(m.i, fr); d = M[fr] }
         }
         const depth = Math.abs(m.x - ballX) > 4.5 ? 3.4 : Math.abs(m.x - ballX) > 1.5 ? 2.2 : 1.9
@@ -991,7 +1087,8 @@ export function livePlay(F, o) {
           if (near < 4.2) go(m, ix, fy(Math.max(pa ? Math.min(fwd({ y: iy }), -0.8 * Math.min(depth, 0.9 + (t - SNAP) * 2.4)) : fwd({ y: iy }), -(depth + 1.8))), 4.6, true, 'shuf')
           else go(m, m.f.x0 + (d.x - m.f.x0) * 0.45, setY, 4.2, true, 'shuf')
           m.look = d
-          if (canEngage(m, d)) engage(m.i, d.i, 'pass', gs() * 0.15)
+          // (a looper picked up on the move: the blocker is catching him, not set for him)
+          if (canEngage(m, d)) engage(m.i, d.i, 'pass', gs() * 0.15 + (d.loop && t > d.loop.t ? 0.25 : 0))
         } else {
           let h = b?.help != null ? M[b.help] : null
           // (his help gone or never there: he finds the nearest fight next to him and gets a hand on that one)
@@ -1037,7 +1134,7 @@ export function livePlay(F, o) {
     if (m.job === 'pp' || ((m.role === 'te' || m.role === 'rb') && !m.rname && !isRun && plan !== 'sneak')) {
       const d = blockOf.get(m.i)
       let tg = typeof d === 'number' ? M[d] : null
-      if (!tg) { const nf = nearest(m, [...rush].filter(k => !M[k].eng && !(M[k].unblk && t < SNAP + 0.85) && (M[k].won || M[k].role !== 'dl'))); if (nf.i >= 0 && nf.d < 9) tg = M[nf.i] }
+      if (!tg) { const nf = nearest(m, [...rush].filter(k => !M[k].eng && !(M[k].unblk && t < (M[k].unblkT ?? SNAP + 0.85)) && (M[k].won || M[k].role !== 'dl'))); if (nf.i >= 0 && nf.d < 9) tg = M[nf.i] }
       if (tg && free(tg) && hyp(tg.x - qbm.x, tg.y - qbm.y) < 13) {
         const p = M[passer]
         // (between his man and the quarterback, a body's width off him: not standing on him while he can't get his hands on him)
@@ -1137,7 +1234,7 @@ export function livePlay(F, o) {
       // (the back corner of the end zone: nowhere left to run, he settles and works back to the ball)
       if ((m.y - goalY) * dir > 5.5 && (m.x + ux * 3 < 1.5 || m.x + ux * 3 > W - 1.5)) { go(m, clip(m.x, 1.5, W - 1.5), Math.min((m.y - goalY) * dir, 8) * dir + goalY, 2.6, true, 'shuf'); m.look = M[passer]; return }
       go(m, m.x + ux * 8, m.y + uy * 8, m.top * 0.97, false)
-      if (fwd(m) > 0 && m.ran > rdyOf(m.rname) + 1) m.look = M[passer]
+      if (fwd(m) > 0 && m.ran > (m.rdy ?? rdyOf(m.rname)) + 1) m.look = M[passer]
       return
     }
     const p = m.wps[m.wp]
@@ -1227,9 +1324,22 @@ export function livePlay(F, o) {
     if (qbState === 'thrown' || (carrier >= 0 && carrier !== passer)) { pursue(m, tg, 0.82); return }
     // his lane: an end runs the arc to the quarterback's depth and keeps the edge; inside men come straight; a
     // free man closes under control so he doesn't run by him
+    // (the twist: the crasher goes hard across his neighbour's face; the looper sits a beat, comes around behind him and
+    // takes the crasher's old lane)
+    if (m.loop && !m.eng && whistle < 0 && qbState !== 'thrown') {
+      // (a jab step to hold his man, then off the ball a step while the crasher goes by in front of him)
+      if (t < m.loop.t) { if (m.loop.y0 == null) m.loop.y0 = fwd(m); go(m, m.x, fy(m.loop.y0 + (t > SNAP + 0.25 ? 0.9 : 0)), 2.8, true, 'shuf'); m.look = tg; return }
+      if (m.loop.edge != null) { m.edge = m.loop.edge; m.laneX = m.loop.laneX; m.loop.edge = null }
+      // (around behind him to the gap he left, then home)
+      if (!m.loop.done) { const lx = ballX + m.laneX; if (Math.abs(m.x - lx) > 0.8 && t < m.loop.t + 0.8) { go(m, lx, fy(Math.max(-0.5, Math.min(fwd(m), 0.8))), m.top, false); m.look = tg; return } m.loop.done = true }
+    }
+    if (m.crash != null && !m.eng && t < SNAP + 0.9) { const ob = M[m.crash]; go(m, ob.x + (m.x < ob.x ? -0.5 : 0.5), ob.y + dir * 0.3, m.top, false); m.look = ob; return }
     let ax = tg.x + tg.vx * 0.2, ay = tg.y + tg.vy * 0.2
     const above = fwd(m) - fwd(tg)
-    if (m.edge && above > 2.2 && qbState !== 'scramble') { ax = tg.x + m.edge * 3.6; ay = tg.y + dir * 0.4 }
+    // (a man who has just beaten his block flattens to the quarterback: the arc and the lane were how he got there)
+    const beatHim = m.won > 0 && t - m.won < 1.6
+    if (beatHim) { ax = tg.x + tg.vx * 0.3; ay = tg.y + tg.vy * 0.3 }
+    else if (m.edge && above > 2.2 && qbState !== 'scramble') { ax = tg.x + m.edge * 3.6; ay = tg.y + dir * 0.4 }
     else if (!m.edge && above > 3.5) ax = ballX + m.laneX * 0.7 + (tg.x - ballX) * 0.5
     if (boot && t < SNAP + 0.8 && Math.sign(m.x - ballX) === Math.sign(bootSide)) { ax = ballX - bootSide; ay = fy(-2) }
     const d = hyp(tg.x - m.x, tg.y - m.y)
@@ -1412,7 +1522,7 @@ export function livePlay(F, o) {
   }
 
   // ── the quarterback's clock and his decisions ──
-  const predictReady = (j, tau) => { const m = M[j]; return m.ran + hyp(m.vx, m.vy) * tau >= rdyOf(m.rname) - 0.5 }
+  const predictReady = (j, tau) => { const m = M[j]; return m.ran + hyp(m.vx, m.vy) * tau >= (m.rdy ?? rdyOf(m.rname)) - 0.5 }
   // a lane up through the line: nobody, blocked or not, in the way between him and a couple of yards past it
   const laneUp = p => [0, -1.5, 1.5, -3, 3].some(ox => laneAt(p, ox))
   const laneAt = (p, ox) => { for (const f of [fwd(p) + 2.5, -1, 1.5]) { if (f < fwd(p)) continue; const q = { x: p.x + ox * clip((f - fwd(p)) / 3, 0, 1), y: fy(f) }; for (const k of DEF) { const dm = M[k]; if (dm.dn > tNow) continue; if (hyp(dm.x - q.x, (dm.y - q.y) * 1.2) < (dm.eng ? 1.8 : 2.8)) return false } for (const k of OL) { const om = M[k]; if (bodyD(om.x - q.x, om.y - q.y) < 1.25) return false } } return true }      // (his own linemen are bodies in the way too)
@@ -1541,6 +1651,9 @@ export function livePlay(F, o) {
     if (h !== passer || carrier >= 0) return
     // the rush he feels: how soon the nearest man who's free (or driving his blocker into his lap) gets to him
     pressT = 9; pressFrom = null
+    // (the pressure a charting service would credit: a rusher within a couple of yards of him, or driving his blocker
+    // into his lap, while he still has it; a stat only, the quarterback acts on what he feels below)
+    if (!res.pr2 && fwd(p) < 0) for (const d of rush) { const dm = M[d]; if (dm.dn > t) continue; const dd = hyp(dm.x - p.x, dm.y - p.y); if (dd < (dm.eng ? 1.6 : 2.2)) { res.pr2 = +(t - SNAP).toFixed(2); break } }
     for (const d of DEF) {
       const dm = M[d]
       if (dm.dn > t || (!rush.has(d) && fwd(dm) > 3)) continue
@@ -1570,7 +1683,7 @@ export function livePlay(F, o) {
       // (the hot throw: the first man in his progression who's open now, the sight route before the back; not just
       // whoever is most open, which is always the back in the flat)
       if (forced < 0 && pressT < 0.7 && (pressFrom.won || pressFrom.blk == null || !free(M[pressFrom.blk])) && r() < 0.3 + 0.3 * Q.pr) { let best = -1, bm = 0.15; for (const k of readOrder) { if (!(ready(k) || predictReady(k, 0.15)) || M[k].job !== 'route') continue; const w = windowOf(k, readBlind); if (w.m > bm && w.d <= tooFar) { bm = w.m; best = k; break } } if (best >= 0) { wind(best, t, 'flee-hot'); windup.at += 0.04; return } }
-      { const L = laneScan(p).best; if (L.reach > 0 && L.mg > -0.05 && r() < (forced >= 0 ? 0.3 : 0.5) + 0.3 * Q.legs + 0.1 * Q.pm) { p.lane = L; startScramble(p, 'flee'); return } }
+      { const L = laneScan(p).best; if (L.reach > 0 && L.mg > -0.05 && r() < (forced >= 0 ? 0.3 : (TU.fl ?? 0.5)) + 0.3 * Q.legs + 0.1 * Q.pm) { p.lane = L; startScramble(p, 'flee'); return } }
       feelIt(p)
     }
     const pressured = pressT < 0.55 && t - pressSince > 0.2 - 0.1 * Q.pp
@@ -1603,6 +1716,7 @@ export function livePlay(F, o) {
     if (!nR) { if (pressured) feelIt(p); return }
     const j = readOrder[readK % nR]
     const second = readK >= nR
+    if (globalThis.__QBT && Math.round(el / DT) % 6 === 0) (res.__qbt ??= []).push([+el.toFixed(2), readK, M[j]?.rname, +pressT.toFixed(2), ready(j) ? 1 : 0, +windowOf(j, false).m.toFixed(2), pressured ? 'P' : '', ...readOrder.map(k => M[k].rname + ':' + (ready(k) ? windowOf(k, false).m.toFixed(1) : '-'))])
     const sticks = (o.down ?? 1) >= 3 && ytg >= 3 && ytg < yl
     // (his drop and the hitch at the top of it: the ball doesn't come out before his feet are set, rhythm throw or not)
     // (the quick game: the three-step drop and the hitch, the ball out a bit under two seconds in)
@@ -1637,7 +1751,10 @@ export function livePlay(F, o) {
       const fade = yl <= 12 && dOf(M[j].rname) >= yl && M[j].role !== 'rb' && w.nc <= 1 && w.m > -0.35
       // (under pressure he needs the man open: the short one he can put on him in a crowd, the one down the field he can't)
       const okP = !pressured || w.m + readNoise * 0.5 > (fwd(w.aim) < 7 ? -0.1 : 0.15)
-      if (w.d <= tooFar && okP && (shot || fade || v >= aspOf(j)) && !(rising && !shot && into < readDur * 2)) { wind(j, t, shot ? 'shot' : fade ? 'fade' : 'read' + readK); return }
+      // (and the clear-out on a quick call has to be clear of everybody: he isn't holding a three-step drop to throw a
+      // fifty-fifty ball down the sideline)
+      const clearOut = !quickCall || dOf(M[j].rname) <= 9 || fade || w.m > (TU.qd ?? 0.3)
+      if (w.d <= tooFar && okP && clearOut && (shot || fade || v >= aspOf(j)) && !(rising && !shot && into < readDur * 2)) { wind(j, t, shot ? 'shot' : fade ? 'fade' : 'read' + readK); return }
     }
     if (pressured) {
       // hot: the best man open right now (with the man a step away there's no throw to make: he ducks it, runs, or
@@ -1645,7 +1762,7 @@ export function livePlay(F, o) {
       // (the most he can get from the men open right now, not just whoever is most open: a back still behind the line
       // is a loss, and he'd rather put it away)
       let best = -1, bv = asp
-      if (pressT > 0.3) for (const k of readOrder) { if (!(ready(k) || predictReady(k, 0.2)) || M[k].job !== 'route') continue; const w = windowOf(k, readBlind); if (w.m + readNoise * 0.5 <= (fwd(w.aim) < 7 ? -0.1 : 0.15)) continue; const v = evOf(k, w, !TU.hotc) - aspOf(k) + asp; if (v > bv) { bv = v; best = k } }
+      if (pressT > (TU.hp ?? 0.15)) for (const k of readOrder) { if (!(ready(k) || predictReady(k, 0.2)) || M[k].job !== 'route') continue; const w = windowOf(k, readBlind); if (w.m + readNoise * 0.5 <= (fwd(w.aim) < 7 ? -0.1 : 0.15)) continue; const v = evOf(k, w, !TU.hotc) - aspOf(k) + asp; if (v > bv) { bv = v; best = k } }
       // (his eyes were somewhere else: getting them and his feet to the hot man takes a beat, less for a quick processor;
       // the man he was already looking at comes out at once)
       // (but finding him with a man coming at him is not a given: the one he was looking at he can let go now; anyone else
@@ -1657,7 +1774,7 @@ export function livePlay(F, o) {
       // (a man open he hasn't found isn't a reason to put it in the seats: he's dealing with the rush, eyes still downfield)
       if (missed) { feelIt(p, true); return }
       // nobody, the play long dead and they're on him: it goes into the seats, or he goes down with it
-      if (el > 2.6 && t - feelT > 0.2) { feelT = t; if (r() < (0.12 + 0.1 * Q.pr + (wantOut ? 0.12 : 0)) * moneyDown) { windup = { away: true, at: t + 0.14 }; return } }
+      if (el > (TU.awt ?? 2.6) && t - feelT > 0.2) { feelT = t; if (r() < ((TU.aw ?? 0.24) + 0.1 * Q.pr + (wantOut ? 0.12 : 0)) * moneyDown) { windup = { away: true, at: t + 0.14 }; return } }
       // (kept for the progression) a lane and the legs to use it: some quarterbacks are gone before they look for the hot man
       if (t - feelT > 0.22 && pressT < 0.5 && t - lookT > 0.15) { lookT = t; const L = laneScan(p).best; if (L.reach > 0 && L.mg > -0.05) { if (r() < 0.5 + 0.35 * Q.legs) { feelT = t; p.lane = L; startScramble(p, 'hot'); return } } }
       feelIt(p)
@@ -1669,7 +1786,10 @@ export function livePlay(F, o) {
     // (a read whose man is still coming out of his break gets the rest of its beat)
     const jm = M[readOrder[readK % nR]]
     const hold = jm && jm.job === 'route' && !ready(jm.i) && predictReady(jm.i, 0.3) ? 0.2 : 0
-    if (t - readT0 > readDur + hold && (ready(j) || t - readT0 > readDur + 0.4)) { readK++; readT0 = t; readNoise = gs() * 0.16 * (1 - 0.45 * Q.pr); readBlind = r() < 0.2 - 0.14 * Q.vi }
+    // (off play-action the first look is a timing throw: there at the top of the drop or he's gone from it, he doesn't
+    // stand and wait on a man still running his stem)
+    const look0 = pa && readK === 0
+    if (look0 ? t - readT0 > (TU.pa0 ?? 0.6) : t - readT0 > readDur + hold && (ready(j) || t - readT0 > readDur + 0.4)) { readK++; readT0 = t; readNoise = gs() * 0.16 * (1 - 0.45 * Q.pr); readBlind = r() < 0.2 - 0.14 * Q.vi }
     // through his reads: the best of what's there, as he gets back to it
     if (second) {
       let best = -1, bv = -9
@@ -1677,20 +1797,26 @@ export function livePlay(F, o) {
       if (best >= 0 && bv >= asp + 0.6) { wind(best, t, 'second'); return }
     }
     // nothing there and grass in front of him, the middle emptied out by the coverage: a quarterback with legs takes it
-    if (el > 2.7 && (readK >= 2 || el > 3.1) && pressT > 0.5 && t - feelT > 0.22 && t - lookT > 0.2 && nearest(p, DEF).d > 2.2) { lookT = t; const L = laneScan(p).best; if (globalThis.__LS) globalThis.__LS.push([L.reach, L.mg]); if (L.reach > 3 && L.mg > 0 && r() < 0.4 + 0.3 * Q.legs) { p.lane = L; startScramble(p, 'reads'); return } }
+    if (el > 2.7 && (readK >= 2 || el > 3.1) && pressT > 0.5 && t - feelT > 0.22 && t - lookT > 0.2 && nearest(p, DEF).d > 2.2) { lookT = t; const L = laneScan(p).best; if (globalThis.__LS) globalThis.__LS.push([L.reach, L.mg]); if (L.reach > 3 && L.mg > 0 && r() < (TU.sr0 ?? 0.4) + (TU.sr1 ?? 0.3) * Q.legs) { p.lane = L; startScramble(p, 'reads'); return } }
     // (the coverage has held: nobody he likes, the pocket starting to go and a way out of it to the side; a
     // quarterback with legs doesn't wait for the sack)
     if (el > 3.2 && pressT > 0.45 && t - feelT > 0.22 && t - lookT > 0.2) { lookT = t; const L = laneScan(p).best; if (L.reach > 0.5 && L.mg > 0 && r() < 0.45 + 0.3 * Q.legs) { p.lane = L; startScramble(p, 'cover'); return } }
     // through his reads and the clock in his head has gone off: the best of what's there, his legs, or put it away
-    if (el > 3.6 + 0.3 * Q.pp && t - feelT > 0.2) {
+    // (the quick game and the play-action are over sooner: he takes what's there and gets on to the next snap)
+    const clockT = (sticks && TU.skc ? (TU.ck ?? 3.6) : quickCall ? (TU.ckq ?? 2.9) : pa ? (TU.ckp ?? 3.0) : (TU.ck ?? 3.6)) + 0.3 * Q.pp
+    if (el > clockT && t - feelT > 0.2) {
       feelT = t
-      let best = -1, bm = -0.04
-      for (const k of readOrder) { if (!ready(k) || M[k].job !== 'route') continue; const w = windowOf(k, false), short = sticks && fwd(w.aim) + 1 < ytg ? (o.down === 4 ? 0.35 : 0.15) : 0; if (w.m - short > bm && w.d <= tooFar) { bm = w.m - short; best = k } }
+      // (the most open man, but on a money down the man past the sticks first: a completion short of them on third or
+      // fourth down is a punt or the ball over on downs)
+      // (on fourth down there's no throwing it away: the drive is over either way, so the best chance he has goes up)
+      let best = -1, bm = sticks && o.down === 4 ? -9 : -0.04
+      for (const k of readOrder) { if (!ready(k) || M[k].job !== 'route') continue; const w = windowOf(k, false), short = sticks && fwd(w.aim) + 1 < ytg ? (o.down === 4 ? (TU.sk4 ?? 0.35) : (TU.sk3 ?? 0.15)) : 0; if (w.m - short > bm && w.d <= tooFar) { bm = w.m - short; best = k } }
       if (best >= 0) { wind(best, t, 'clock'); return }
-      if (el > 4.0) {
+      // (nothing there and the clock in his head long gone: his legs if there's a lane, or it goes away)
+      if (el > Math.min(4.0, clockT + (TU.cka ?? 0.5))) {
         const L = laneScan(p).best
         if (L.reach > 0 && L.mg > 0 && r() < 0.8 + 0.2 * Q.legs) { p.lane = L; startScramble(p, 'clock') }
-        else if (r() < (0.45 + 0.2 * Q.pr) * moneyDown) windup = { away: true, at: t + 0.14, why: 'clock' }
+        else if (r() < (0.45 + 0.2 * Q.pr) * (o.down === 4 && ytg < yl ? 0.25 : 1.6)) windup = { away: true, at: t + 0.14, why: 'clock' }
       }
     }
   }
@@ -1789,7 +1915,7 @@ export function livePlay(F, o) {
       if (m.eng) p = (designedRun() && c.side === 'o' && fwd(c) < 1.5 ? 0.2 : 0.16) + 0.05 * m.R.tackle + 0.06 * (m.R.shed ?? 0)
       if (c.i === QB && qbState === 'scramble' && t < scrT + 1.0) p -= 0.45      // (he slips the first hand on him)
       if (dive) p = 0.18 + 0.08 * m.R.tackle - 0.08 * (c.R.elus ?? 0) - 0.04 * (c.R.spd ?? 0)
-      if (inPocket) p = (TU.ptk ?? 0.65) - 0.12 * Q.legs - 0.07 * Q.pp - 0.06 * Q.sz + 0.05 * m.R.tackle - (m.eng ? (t - SNAP > 3.2 ? 0.3 : 0.55) : 0)
+      if (inPocket) p = (TU.ptk ?? 0.8) - 0.12 * Q.legs - 0.07 * Q.pp - 0.06 * Q.sz + 0.05 * m.R.tackle - (m.eng ? (t - SNAP > 3.2 ? 0.3 : 0.55) : 0)
       if (c.side === 'd') p += 0.05
       // (a kick return ends where the engine spotted it: well short of there he slips the hand on him, at it he's down;
       // a return all the way breaks every one)

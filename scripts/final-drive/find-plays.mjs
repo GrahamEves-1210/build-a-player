@@ -16,7 +16,7 @@ for (let seed = +from; seed < +from + +NS; seed++) {
   s.look = def === 'blitz' ? 'blitz' : def === 'load' ? 'load' : seed % 2 ? 'shell' : 'light'
   const men = PL.withConcept(PL.lineup(d), s, { ballX, seed })
   const F = SIM.formation({ offTeam: 0, losY: 100 - yl, ballX, drive: d, men, qbName: 'Guest', look: s.look, kind: 'normal', under: call === 'qb_sneak', seed })
-  const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl, ytg: Math.min(10, yl), down: 1, mine: true, routeOf: Object.fromEntries(men.map(m => [m.id, m.route])), tid: null, seed, t: 100 })
+  const { res, anim } = LV.livePlay(F, { call, def, q: E.qbMods(null), yl, ytg: Math.min(10, yl), down: 1, mine: process.env.MINE !== '0', routeOf: process.env.MINE === '0' ? null : Object.fromEntries(men.map(m => [m.id, m.route])), tid: null, seed, t: 100 })      // (MINE=0: the call sheet's own routes)
   if (process.env.TRACE && +process.env.TRACE === seed) {
     const L = F.list, dir = F.dir, c = anim.carrier, ab = r => ({ ol: 'O', qb: 'Q', rb: 'R', wr: 'W', te: 'T', dl: 'd', lb: 'l', cb: 'c', nb: 'n', s: 's' }[r] ?? '?')
     console.log(JSON.stringify(res).slice(0, 200), 'carrier', c, 'tackler', anim.tackler)
@@ -28,7 +28,7 @@ for (let seed = +from; seed < +from + +NS; seed++) {
     }
   }
   if (process.env.WHO && +process.env.TRACE === seed) { const i = +process.env.WHO; for (let f = 0; f < anim.frames.length; f += 6) { const q = anim.frames[f][i]; console.log((f / 30).toFixed(2), F.list[i].role, q.x.toFixed(1), ((q.y - F.losY) * F.dir).toFixed(1), Math.hypot(q.vx, q.vy).toFixed(1)) } }
-  out.push(`${seed}:${res.kind}${res.comp ? "+" : ""}:${res.y}:${res.cov}:${(anim.T - 0.5).toFixed(1)}s${res.broke ? ":b" + res.broke : ""}${res.scrWhy ? ":" + res.scrWhy : ""}${res.kind === "pass" && !res.away ? "@" + (anim.tBall - anim.snapT).toFixed(2) + (res.how ? ":" + res.how : "") + (res.rt ? ":" + res.rt : "") : ""}`)
+  out.push(`${res.stunt ? "ST-" + res.stunt + ":" : ""}${res.pr2 != null ? "pr" + res.pr2 + ":" : ""}${seed}:${res.kind}${res.comp ? "+" : ""}:${res.y}:${res.cov}:${(anim.T - 0.5).toFixed(1)}s${res.broke ? ":b" + res.broke : ""}${res.scrWhy ? ":" + res.scrWhy : ""}${res.kind === "pass" && !res.away ? "@" + (anim.tBall - anim.snapT).toFixed(2) + (res.how ? ":" + res.how : "") + (res.rt ? ":" + res.rt : "") : ""}`)
 }
 console.log(out.join('  '))
 await server.close()

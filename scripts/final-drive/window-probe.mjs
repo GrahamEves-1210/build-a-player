@@ -27,6 +27,7 @@ for (let g = 1; g < N; g += 2) {
   if (!E.CALL[call]) continue
   E.rollPlay(call, s, s.def, qAvg, r, !!pol.oob)
   if (E.CALL[call].fam !== 'pass' || call === 'screen' || call === 'hail_mary') continue
+  if (process.env.CALL && call !== process.env.CALL) continue      // (one call only)
   const ballX = [23.58, 26.67, 29.75][g % 3]
   const men = PL.withConcept(PL.lineup(d), s, { ballX, seed: g })
   const F = SIM.formation({ offTeam: 0, losY: 100 - s.yl, ballX, drive: d, men, qbName: 'Guest', look: s.look || 'light', kind: 'normal', under: false, seed: g })

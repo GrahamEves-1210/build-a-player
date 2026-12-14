@@ -43,6 +43,7 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
   const L = Fm.list, n = L.length, fr = anim.frames, nb = anim.ball, dir = Fm.dir
   if (process.env.ONLY === tag) { const c0 = anim.carrier; console.log(JSON.stringify(res)); if (c0 >= 0) { const pts = []; for (let f = 0; f < fr.length; f += 6) pts.push(`${(f * DT).toFixed(1)}:${fr[f][c0].x.toFixed(1)},${((fr[f][c0].y - losY) * dir).toFixed(1)}`); console.log(L[c0].role, 'tackler', anim.tackler, pts.join(' ')); if (anim.tackler >= 0) { const tk = anim.tackler, tp = []; for (let f = 0; f < fr.length; f += 6) tp.push(`${(f * DT).toFixed(1)}:${fr[f][tk].x.toFixed(1)},${((fr[f][tk].y - losY) * dir).toFixed(1)}`); console.log('tackler', L[tk].side + L[tk].role, tp.join(' ')) } } }
   const fwd = y => (y - losY) * dir
+  if (process.env.OLD === tag) for (let f = 0; f < fr.length; f += 6) console.log(((f + 1) * DT - (anim.snapT ?? 0.5)).toFixed(2), L.map((m, i) => m.role === 'ol' || (m.side === 'd' && m.role !== 'cb' && m.role !== 's') || m.role === 'qb' ? `${m.side}${m.role}${i}:${fr[f][i].x.toFixed(1)},${fwd(fr[f][i].y).toFixed(1)}${fr[f][i].e ? '*' : ''}` : '').filter(Boolean).join(' '))      // (pass 14 diag: the line and the rush, frame by frame)
   const iT = Math.min(fr.length - 1, Math.round(anim.T / DT))
   const qb = L.findIndex(m => m.side === 'o' && m.role === 'qb')
   const SNAP = anim.snapT ?? 0.28, iS = Math.round(SNAP / DT)
@@ -109,9 +110,10 @@ for (const call of CALLS) for (const def of DEFS) for (let k = 0; k < NS; k++) {
       if (ttt > 4.6) hit('14 held the ball 4.6+ seconds and still threw from the pocket', tag)
       if (ttt < 0.9 && call !== 'screen' && !/^rpo/.test(call)) hit('15 threw it inside 0.9 seconds', tag)
       // the pocket: the five linemen a second and a half in (or at the throw) should be behind the line, in an arc
+      // (not on a bootleg: the line blocks the run fake the other way and the quarterback leaves the pocket by design; pass 14)
       const fp = Math.min(tEnd, Math.round((SNAP + 1.5) / DT)); let deep = 0, ol = 0
       for (let i = 0; i < n; i++) if (L[i].role === 'ol') { ol++; if (fwd(fr[fp][i].y) < -1.2) deep++ }
-      if (ol && deep < 3 && call !== 'screen' && !/^rpo|trick/.test(call) && ttt > 1.4) hit('16 no pocket: the line never sets back', tag)
+      if (ol && deep < 3 && call !== 'screen' && !/^rpo|trick|roll/.test(call) && ttt > 1.4) hit('16 no pocket: the line never sets back', tag)
       // the target at the release: covered tight while another man is wide open
       const tg = res.to ? L.findIndex(m => m.side === 'o' && m.name === res.to) : -1
       if (tg >= 0 && !tid) {
