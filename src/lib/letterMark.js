@@ -97,7 +97,7 @@ export function place(width, height, { cx = 256, cy = 256 } = {}) {
 // ── The mark ──
 // fill (the letters), pop (the bar), edge (the dark outline; near-black unless the team has a dark colour of its own).
 // From data/nfl-teams.js; where its second colour is black, the bar takes the team's other known colour or the fill.
-const INK = '#0B0D10'
+export const INK = '#0B0D10'
 export const LETTER_TEAMS = {
   ARI: ['#97233F', '#FFB612'], ATL: ['#A71930', '#A5ACAF'], BAL: ['#241773', '#9E7C0C'], BUF: ['#00338D', '#C60C30'],
   CAR: ['#0085CA', '#BFC0BF'], CHI: ['#C83803', '#FFFFFF', '#0B162A'], CIN: ['#FB4F14', '#FFFFFF', '#000000'], CLE: ['#FF3C00', '#FFFFFF', '#311D00'],
@@ -108,12 +108,12 @@ export const LETTER_TEAMS = {
   NYJ: ['#125740', '#FFFFFF'], PHI: ['#004C54', '#A5ACAF'], PIT: ['#FFB612', '#FFFFFF', '#101820'], SF: ['#AA0000', '#B3995D'],
   SEA: ['#002244', '#69BE28'], TB: ['#D50A0A', '#FF7900', '#34302B'], TEN: ['#4B92DB', '#C8102E', '#0C2340'], WAS: ['#773242', '#FFB612'],
 }
-const KEY = 16, EDGE = 8          // the white keyline (16 closes the 30-wide slots in A, H and U cleanly), and the dark edge outside it
-const BAR = { gap: 30, h: 18, cut: 0.82, slit: 14 }   // the bar: under the baseline, broken once at 82% of its length
+export const KEY = 16, EDGE = 8          // the white keyline (16 closes the 30-wide slots in A, H and U cleanly), and the dark edge outside it
+export const BAR = { gap: 30, h: 18, cut: 0.82, slit: 14 }   // the bar: under the baseline, broken once at 82% of its length
 // The bays: the half-closed insides of C, G, S, E, F, A, H and U (the C's bowl, the E's slots, the A's legs). The keyline
 // only reaches 16 into them, which left a dark square in the middle (the owner, 12-13: "Cs have a square in them"), so
 // they are filled with the keyline, as the closed counters of O, D and B are. Open sides (T, L, V, Y, K, X) stay open.
-function bays(l, { h, s }) {
+export function bays(l, { h, s }) {
   const { w, x } = l, m0 = (h - s) / 2, m1 = (h + s) / 2, b1 = h * 0.56 + s * 0.8
   const R = (x0, y0, x1, y1) => [[x + x0, y0], [x + x1, y0], [x + x1, y1], [x + x0, y1]]
   switch (l.ch) {

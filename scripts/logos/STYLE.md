@@ -13,3 +13,6 @@ That first pass is in git (commit "Letter marks, first pass").
 - No logo, mascot, symbol or wordmark of any team or league, and nothing drawn from one.
 - `viewBox="0 0 512 512"`, transparent, paths only, about 1.6 KB each. Colours per team are the table in src/lib/letterMark.js.
 - Look at the set: `node scripts/logos/sheet.cjs <out.png>` (every mark big and small, on dark and on white).
+- **NBA** (`src/lib/letterMarkNba.js`, `node scripts/logos/build-nba.mjs` into `public/logos/letters/nba/`, sheet `node scripts/logos/sheet-nba.mjs <out.png>`):
+  the same marks with one basketball touch: the bar has round ends and its break near the front end is a ball, a round
+  dot in the second colour. Two wide letters (MEM, GSW, WAS) scale the whole mark down to stay on the canvas.
