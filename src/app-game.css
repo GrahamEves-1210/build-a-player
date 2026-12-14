@@ -4692,7 +4692,7 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
 .ag-potd-crown { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; color: #1d1503; background: linear-gradient(135deg, #f5dc8a, #d4af37); box-shadow: 0 4px 12px rgba(212,175,55,.3); }
 .ag-potd-titles { display: grid; gap: 1px; }
 .ag-potd-title { font-family: var(--ag-display); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .4px; color: #fff; }
-.ag-potd-pay { font-family: var(--ag-body); font-size: 11.5px; font-weight: 600; color: var(--ag-gold-hi); }
+.ag-potd-pay { font-family: var(--ag-font); font-size: 14px; line-height: 1; letter-spacing: 1.6px; margin-top: 3px; color: var(--ag-gold-hi); }   /* (a label, not a sentence: each card's coins carry the amounts) */
 .ag-potd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ag-potd-row { display: grid; grid-template-columns: 22px auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--ag-line); }
 .ag-potd-row.is-1 { border-color: rgba(212,175,55,.6); background: linear-gradient(90deg, rgba(212,175,55,.16), transparent 75%); }

@@ -288,3 +288,39 @@
 .ps:has(.ps-sale) .ps-head { padding-bottom: 46px; }
 .ps:has(.ps-sale) .ps-head-side { margin-top: 0; }
 @media (min-width: 1024px) { .ps .ps-sale { font-size: 20px; padding: 8px 16px 6px; } .ps:has(.ps-sale) .ps-head { padding-bottom: 50px; } }
+
+/* ── BAP Pro on Home (Promos.jsx ProCard home): a store item, the Builder Pass's pair. The same flat panel and
+   hairline, the name set like BUILDER PASS, the line under it like the season line, the perks as ruled lines,
+   the price in the display type and the key. The key is its one gold. (The Shop keeps .pro-card above.) */
+.pro-item {
+  position: relative; display: grid; gap: 14px; align-content: start;
+  width: 100%; padding: 14px; border: 0; border-radius: var(--bap-r-1, 5px); text-align: left; cursor: pointer;
+  background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair);
+  color: var(--ag-text); font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--press);
+}
+.pro-item:active { transform: scale(.985); }
+.ag-home .pro-item { border-radius: 10px; }   /* (as the pass beside it: .ag-home .ps) */
+.pro-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pro-item .pc-sale { top: -9px; right: 14px; }
+.pi-head { display: grid; gap: 4px; }
+.pi-name { font-family: var(--ag-display); font-weight: 400; font-size: 34px; line-height: .95; letter-spacing: .01em; color: var(--ag-text); }
+.pi-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.6px; color: var(--bap-text-3); }
+.pi-sub em { font-style: normal; color: var(--bap-text-1); }
+.pi-perks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; border-top: 1px solid var(--bap-hair); }
+.pi-perks > span { padding: 10px 0 9px; border-bottom: 1px solid var(--bap-hair); font-family: var(--ag-font); font-size: 17px; line-height: 1; letter-spacing: 1.4px; color: var(--bap-text-1, #fff); white-space: nowrap; }
+.pi-buy { display: grid; gap: 10px; }
+.pi-price { display: flex; align-items: baseline; gap: 5px; }
+.pi-price b { font-family: var(--ag-display); font-weight: 400; font-size: 30px; line-height: 1; color: var(--ag-text); }
+.pi-price small { font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.5px; color: var(--bap-text-3); }
+.pi-go.bap-btn { grid-column: 1 / -1; display: flex; width: 100%; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .pro-item:hover .pi-go { background: var(--bap-gold-hi); } }
+@media (prefers-reduced-motion: reduce) { .pro-item { transition: none; } .pro-item:active { transform: none; } }
+/* a computer: the column beside the Builder Pass, as tall as it; the name at the pass's size there */
+@media (min-width: 1024px) {
+  html.app-look .ag-home .ag-promos .pro-card-wrap, html.app-look .ag-home .ag-promos .pro-item { height: 100%; }
+  html.app-look .ag-home .ag-promos .pro-item { grid-template-rows: auto 1fr auto; }
+  html.app-look .ag-home .ag-promos .pi-perks { align-self: start; grid-template-columns: 1fr; }
+  html.app-look .ag-home .ag-promos .pi-perks > span { padding: 12px 0 11px; font-size: 18px; }
+}

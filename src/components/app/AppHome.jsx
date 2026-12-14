@@ -4,7 +4,7 @@ import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashSc
 import { teamHint } from '../../lib/teamHint'
 import { getUsername } from '../../lib/discord'
 import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, POTD_COINS } from '../../lib/progress'
-import { IconProfile, IconGear, IconBaseball, IconPlay, IconCrown, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret } from './icons'
+import { IconProfile, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret } from './icons'
 import { sfx } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
@@ -416,11 +416,10 @@ function PlayersOfDay() {
   return (
     <section className="ag-potd" aria-label="Players of the Day">
       <div className="ag-potd-head">
-        <span className="ag-potd-crown"><IconCrown size={18} /></span>
         <span className="ag-potd-titles">
           <span className="ag-eyebrow">TODAY · EVERY MODE</span>
           <h2 className="ag-potd-title">PLAYERS OF THE DAY</h2>
-          <small className="ag-potd-pay">Top {POTD_COINS.length} at midnight ET win {POTD_COINS.map(n => n.toLocaleString()).join(' / ')} coins</small>
+          <small className="ag-potd-pay">TOP {POTD_COINS.length} PAID AT MIDNIGHT ET</small>
         </span>
       </div>
       {!rows ? (
@@ -455,7 +454,7 @@ const PromosOnce = memo(function Promos() {
   return (
     <div className="ag-promos">
       <PassStrip />
-      <ProCard />
+      <ProCard home />
     </div>
   )
 })
