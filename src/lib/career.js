@@ -1392,7 +1392,19 @@ export function numberRule(c) {
   const r = E && E.season <= 2020 ? ({ qb: [[1, 19]], k: [[1, 19]], rb: [[20, 49]], db: [[20, 49]], lb: E.season >= 1984 ? [[50, 59], [90, 99]] : [[50, 59]], ol: [[50, 79]], wr: E.season >= 2004 ? [[10, 19], [80, 89]] : [[80, 89]], te: [[80, 89]], dl: E.season >= 1979 ? [[60, 79], [90, 99]] : [[60, 79]] })[c.pos] : NFL_NUMS[c.pos === 'dl' && dlSpot(c) === 'edge' ? 'edge' : c.pos]
   return { nums: r.flatMap(numSpan), text: r.map(([a, b]) => `${a} to ${b}`).join(' or ') }
 }
+// His number is his on the team he's settled on (c.numTeam: he picked it there, or wore it there through a season):
+// a man who joins later in a signing, a trade or the draft takes another, as real rosters do (2026-12-14, a player:
+// "you shouldn't be forced to pick a new number because another player joining the roster has the same number").
+// Only a move of his own sends him to the picker. (A career saved before c.numTeam: settled once he's played a season there.)
+export const numberHeld = c => c?.number != null && !!c.team && (c.numTeam !== undefined ? c.numTeam === c.team : c.seasons?.at(-1)?.team === c.team)
+// at the season's end: the number he wore there is settled on that team (a pick still owed stays owed)
+function settleNumber(c) {
+  if (!c.team) return {}
+  if (c.number == null) return { number: jerseyOf(c), numTeam: c.team }
+  return numberHeld(c) || !numberClash(c) ? { numTeam: c.team } : {}
+}
 // the numbers the real men on a team wear (the data's own): number → his name
+// (his own team, his number settled there: a newcomer wearing it isn't counted, he's the one who changes)
 export function takenNumbers(c, short = c.team) {
   const out = new Map()
   if (!short) return out
@@ -1402,6 +1414,7 @@ export function takenNumbers(c, short = c.team) {
   // (LB still hidden: the team's backers straight from the data; soccer: the wingers and midfielders around the No. 9)
   if (S.slots?.ol && !ro.lb) { const gone = outOf(c, short); (S.pool.lb ?? []).filter(p => p.team === short && !gone.includes(p.name)).forEach(add) }
   if (S.x?.castMates) S.x.castMates(short).forEach(add)
+  if (short === c.team && numberHeld(c)) out.delete(String(c.number))
   return out
 }
 // the number he wears: his pick while it's legal and free, else the next free legal one
@@ -1417,7 +1430,7 @@ export function jerseyOf(c, taken = takenNumbers(c)) {
 export const numberClash = c => (c.number != null && c.team ? takenNumbers(c).get(String(c.number)) ?? null : null)
 // after the draft or the signing, and in the offseason: never mid-season
 export const canChangeNumber = c => !!c?.team && (c.phase === 'preseason' || c.phase === 'offseason')
-export const setNumber = (c, n) => ({ ...c, number: n })
+export const setNumber = (c, n) => ({ ...c, number: n, numTeam: c.team ?? null })
 // Where you stand at your spot: the group best-first with you in it. Last
 // year's starter keeps the job in a tie (+2), a starter guarantee keeps it.
 // A DB's spot: a corner or a safety (his build says which); the depth chart is that spot's
@@ -3964,12 +3977,25 @@ function hoopField(c, wins) {
 const valsOf = b => Object.fromEntries(Object.entries(b ?? {}).map(([k, v]) => [k, v?.val ?? 5]))
 // his close games: the ones decided by five or fewer, wins less losses (the games he played)
 const closeNet = games => games.filter(g => g.mySc != null && Math.abs(g.mySc - g.oppSc) <= 5).reduce((n, g) => n + (g.won ? 1 : -1), 0)
+// THE VOTERS' MEMORY, basketball's Defensive Player and Clutch (today's careers; an old era's DPOY is ERA_TIRE's). Each
+// season stood alone, so a build at the top of the league won them year on year: 2026-12-14, a player: "It's too easy
+// to earn DPOYs and CPOYs" (a strong guard 4 DPOYs a career and up to 14 straight, an elite one up to 8 Clutch awards,
+// where the most DPOYs any man has is 4 (Mutombo, Wallace, Gobert) and nobody has won the Clutch award twice). The
+// voters look for a new name once a man has one: his case is read lower for each he's won (HOOP_TIRE, per award), so
+// a repeat takes a season well past the field's, and a fourth or fifth DPOY is a career of them. [per one won]
+// (past the record's four: the step again for each, so a fifth DPOY is a once-in-a-generation career)
+const HOOP_TIRE = { DPOY: 0.75, CLUTCH: 2.8 }
+const hoopDock = c => {
+  const era = eraTire(c), won = k => (c.seasons ?? []).filter(s => s[k]).length, d = won('dpoy')
+  const out = { ...(era ?? {}), ...(era?.DPOY != null ? {} : { DPOY: (d + Math.max(0, d - 3)) * HOOP_TIRE.DPOY }), CLUTCH: (era?.CLUTCH ?? 0) + won('clutch') * HOOP_TIRE.CLUTCH }
+  return Object.values(out).some(Boolean) ? out : null
+}
 function hoopAwards(c, stats, f, started, ok) {
   const prev = c.seasons[c.seasons.length - 1]
   const ps = prev?.eq?.stats ?? prev?.stats
   const last = prev && prev.year === c.year && (ps?.gp ?? 0) >= 25 ? { ppg: ps.ppg ?? 0, rpg: ps.rpg ?? 0, apg: ps.apg ?? 0, allNba: !!prev.allPro } : null
   const a = valsOf(c.build), big = c.pos === 'big'
-  const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: f.wins, gp: stats.gp ?? 0, d: hoopDefOf(big, a), clutch: a.clutch ?? 5, close: Math.round(closeNet(started) * 0.5 * 10) / 10, prev: last, ok, ...(eraTire(c) ? { dock: eraTire(c) } : {}) }
+  const me = { name: c.name, team: c.team, g: c.pos, ppg: stats.ppg ?? 0, rpg: stats.rpg ?? 0, apg: stats.apg ?? 0, spg: stats.spg ?? 0, bpg: stats.bpg ?? 0, w: f.wins, gp: stats.gp ?? 0, d: hoopDefOf(big, a), clutch: a.clutch ?? 5, close: Math.round(closeNet(started) * 0.5 * 10) / 10, prev: last, ok, ...(hoopDock(c) ? { dock: hoopDock(c) } : {}) }
   const out = hoopVotes(eraRealSeasons(sportOf(c), hoopSeasons(hoopField(c, f.wins), `${c.seed}-${c.year}`), { mine: c.team, hoop: true }), me, `${c.seed}-${c.year}-hoops`)
   // (an old era: at the most All-NBA First Teams any man of his time had, the Second Team's first place)
   if (out.allNba?.tier === 1 && eraWalled(c, 'allNba')) {
@@ -4151,7 +4177,7 @@ export function bookSeason(c) {
   const vow = pressVow(c, perf)
   const rep = clamp(c.rep + (s.goals.filter(g => g.met).length >= 2 ? 1 : 0) + (s.champion ? 1 : 0) - (perf < 0.25 ? 1 : 0) + vow, 1, 10)
   const lastRole = S.isSoccer ? ((s.stats.starts ?? 0) >= (f.games?.length ?? 38) / 2 ? 'Starter' : 'Backup') : benched < (myW + myL || 17) / 2 ? 'Starter' : 'Backup'
-  let next = { ...c, recordBook, phase: 'offseason', seasons: [...c.seasons.map(x => (x.race && Object.values(x.race).some(v => v?.rows?.length > 1) ? { ...x, race: shortVote(x.race) } : x)), s], contract, dev, rep, lastRole, active: null, simTeam: null, goals: [], earnings: r10(c.earnings + c.contract.perYear + (c.shoe?.perYear ?? 0)), nextMods: null, talks: null, tradeAsked: false, ...healDurability(c) }
+  let next = { ...c, recordBook, phase: 'offseason', seasons: [...c.seasons.map(x => (x.race && Object.values(x.race).some(v => v?.rows?.length > 1) ? { ...x, race: shortVote(x.race) } : x)), s], contract, dev, rep, lastRole, active: null, simTeam: null, goals: [], earnings: r10(c.earnings + c.contract.perYear + (c.shoe?.perYear ?? 0)), nextMods: null, talks: null, tradeAsked: false, ...healDurability(c), ...settleNumber(c) }
   if (vow) next = { ...next, events: [...next.events, { year: c.year + 1, text: vow > 0 ? `${c.name} put himself on the record before the season and backed it up. His word carries more now.` : `${c.name} put himself on the record before the season and didn't back it up. The quote followed him all year.` }] }
   if (S.x?.afterSeason) next = S.x.afterSeason(next, s)
   // a kicker's year: his streak of makes, the franchise's records and the league's career marks, and whether he keeps the job

@@ -360,7 +360,9 @@ export const hoopDefOf = (big, attrs) => hoopRaw(big, attrs).d
 const GUARD_DEF = 2.1
 export const hoopCase = {
   // (a stopper on the perimeter is read on his own scale: his steals and the man he guards, not the blocks a big gets)
-  DPOY: x => x.d + 1.15 * (x.spg ?? 0) + 1.5 * (x.bpg ?? 0) + (x.g === 'big' ? 0.08 * (x.rpg ?? 0) : GUARD_DEF + 0.9 * (x.spg ?? 0)) + ((x.w ?? 41) - 41) * 0.035,
+  // (and a guard's blocks count for less: a stopper's are help-side extras, the rim is a big's job (2026-12-14: a long
+  // guard build's 1.4 a night out-voted every big, up to 14 straight))
+  DPOY: x => x.d + 1.15 * (x.spg ?? 0) + (x.g === 'big' ? 1.5 * (x.bpg ?? 0) + 0.08 * (x.rpg ?? 0) : 1.1 * (x.bpg ?? 0) + GUARD_DEF + 0.9 * (x.spg ?? 0)) + ((x.w ?? 41) - 41) * 0.035,
   // (the voters want a jump into a real role: a man now scoring 20 beats one now scoring 10 on the same jump)
   MIP: x => (x.prev ? (x.ppg - x.prev.ppg) + 0.45 * ((x.rpg ?? 0) - (x.prev.rpg ?? 0)) + 0.6 * ((x.apg ?? 0) - (x.prev.apg ?? 0)) + 0.1 * (x.ppg - 15) + ((x.w ?? 41) - 41) * 0.02 : null),
   // (the ball's in a guard's hands at the end: every winner so far has been one)
