@@ -82,7 +82,11 @@ export function useAuction({ enabled, user, sport, seat = null }) {
   useEffect(() => { setActive(sport) }, [sport])
   const roomPos = match?.pos ?? null
   const kit = useMemo(() => auctionKit(active, roomPos ?? AUCTION_POS[active]?.[0]), [active, roomPos])
-  const me = useMemo(() => ({ vid: seat?.vid ?? myVid(), dev: myDevice(), name: user ? (getUsername(user) || 'Player') : 'Guest', uid: user?.id ?? null, cos: myCosmetics() }), [user?.id, seat?.vid]) // eslint-disable-line
+  // your look travels with you (the queue seats, the entrance): re-read when you change it (the hook lives for the
+  // whole visit, so a memo without it kept the look the page opened with: a new entrance never played)
+  const [cosV, setCosV] = useState(0)
+  useEffect(() => { const on = () => setCosV(v => v + 1); window.addEventListener('bap:cosmetics', on); return () => window.removeEventListener('bap:cosmetics', on) }, [])
+  const me = useMemo(() => ({ vid: seat?.vid ?? myVid(), dev: myDevice(), name: user ? (getUsername(user) || 'Player') : 'Guest', uid: user?.id ?? null, cos: myCosmetics() }), [user?.id, seat?.vid, cosV]) // eslint-disable-line
   // an auction this device left mid-way (reload, the app killed): book the forfeit it was
   useEffect(() => {
     const e = takeEntered('auction'); if (!e) return
@@ -141,7 +145,7 @@ export function useAuction({ enabled, user, sport, seat = null }) {
     setActive(which)
     setPhase('queue'); setMatch(null); setSt(null); setQueue([]); setStartsAt(null)
     // (streak: a guest's own win streak, which only his phone keeps; an account's is the server's)
-    qRef.current = liveSocket(`/auction/q?sport=${which}&pos=${AUCTION_ANY}`, () => ({ t: 'hello', ...me, streak: localStreak('auction', me.uid) }), msg => {
+    qRef.current = liveSocket(`/auction/q?sport=${which}&pos=${AUCTION_ANY}`, () => ({ t: 'hello', ...me, cos: myCosmetics(), streak: localStreak('auction', me.uid) }), msg => {
       if (msg.t === 'queue') { setQueue(msg.list ?? []); setStartsAt(msg.startsIn == null ? null : Date.now() + msg.startsIn) }
       else if (msg.t === 'match' && msg.players?.some(p => p.vid === me.vid)) enterRoom(msg.code, msg.players)
     }, setLink)
