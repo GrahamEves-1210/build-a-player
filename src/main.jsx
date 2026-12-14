@@ -167,6 +167,8 @@ if (!IS_APP) import('./lib/railLayer').then(m => m.startRailLayer()).catch(() =>
 // and measured into --web-rail, which every layout keeps clear of (lib/railWatch.js)
 if (!IS_APP) import('./lib/railWatch').then(m => m.startRailWatch()).catch(() => {})
 // dev server only: ?rail puts a simulated rail on the page and outlines anything left under it (lib/railGuard.js)
+// dev server only: the new app icon's look on the website's Home too, to see it on localhost (components/app/app-brand.css)
+if (import.meta.env.DEV) document.documentElement.classList.add('dev-brand')
 if (import.meta.env.DEV && !IS_APP) import('./lib/railGuard').then(m => m.startRailGuard()).catch(() => {})
 
 // The app: jerseys and team tags in place of photos and logos (lib/appArt.js), in before the first picture
