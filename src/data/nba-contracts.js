@@ -34,9 +34,9 @@ export const NBA_DEALS = {
   "RayJ Dennis": { t: 'ATL', tw: 1, ys: 2, b: 1, sg: 2025, g: 0 },
   "Rafael Castro": { t: 'ATL', tw: 1, ys: 0, b: 0, sg: 2026, g: 0 },
   // ─── BKN
-  "Michael Porter Jr.": { t: 'BKN', s: [40.806], ng: 1, ys: 8, b: 7, sg: 2021, x: 2021, dr: [2018,1,14,"DEN"] },
+  "Michael Porter Jr.": { t: 'NOP', s: [40.806], ng: 1, ys: 8, b: 7, sg: 2021, x: 2021, dr: [2018,1,14,"DEN"] },
   "Julius Randle": { t: 'BKN', s: [33.333,35.802], o: 'P2027', ys: 12, b: 1, sg: 2025 },
-  "Terance Mann": { t: 'BKN', s: [15.5,16.0], ys: 7, b: 4, sg: 2024, x: 2024, dr: [2019,2,48,"LAC"] },
+  "Terance Mann": { t: 'NOP', s: [15.5,16.0], ys: 7, b: 4, sg: 2024, x: 2024, dr: [2019,2,48,"LAC"] },
   "Day'Ron Sharpe": { t: 'BKN', s: [10.0,10.0], o: 'T2027', ys: 5, b: 3, sg: 2026, dr: [2021,1,29,"PHX"] },
   "Moritz Wagner": { t: 'BKN', s: [9.268,9.732], ys: 8, b: 0, sg: 2026, dr: [2018,1,25,"LAL"] },
   "Mikel Brown Jr.": { t: 'BKN', s: [8.787,9.226,9.666,12.256], o: 'T2028', rs: 1, ys: 0, b: 0, sg: 2026, dr: [2026,1,6,"BKN"] },
@@ -354,9 +354,9 @@ export const NBA_DEALS = {
   "Rocco Zikarsky": { t: 'MIN', tw: 1, ys: 1, b: 1, sg: 2025, dr: [2025,2,45,"CHI"], g: 0 },
   // ─── NOP
   "Zion Williamson": { t: 'NOP', s: [42.167,44.887], ys: 7, b: 6, sg: 2022, x: 2022, dr: [2019,1,1,"NOP"] },
-  "Jordan Poole": { t: 'NOP', s: [34.045], ys: 7, b: 7, sg: 2022, x: 2022, dr: [2019,1,28,"GSW"] },
+  "Jordan Poole": { t: 'BKN', s: [34.045], ys: 7, b: 7, sg: 2022, x: 2022, dr: [2019,1,28,"GSW"] },
   "Dejounte Murray": { t: 'NOP', s: [32.785,30.752], o: 'P2027', ys: 10, b: 9, sg: 2023, x: 2023, dr: [2016,1,29,"SAS"] },
-  "Trey Murphy III": { t: 'NOP', s: [27.0,29.0,31.0], ys: 5, b: 5, sg: 2024, x: 2024, dr: [2021,1,17,"MEM"], rt: 'NOP' },
+  "Trey Murphy III": { t: 'BKN', s: [27.0,29.0,31.0], ys: 5, b: 5, sg: 2024, x: 2024, dr: [2021,1,17,"MEM"], rt: 'NOP' },
   "Herbert Jones": { t: 'NOP', s: [14.899,20.858,22.527,24.196], o: 'P2029', ys: 5, b: 3, sg: 2025, dr: [2021,2,35,"NOP"] },
   "Jeremiah Fears": { t: 'NOP', s: [7.896,8.272,10.505], o: 'T2027', rs: 1, ys: 1, b: 1, sg: 2025, dr: [2025,1,7,"NOP"] },
   "Bennedict Mathurin": { t: 'NOP', s: [7.805,8.195], o: 'P2027', ys: 4, b: 0, sg: 2026, dr: [2022,1,6,"IND"] },
