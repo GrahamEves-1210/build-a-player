@@ -7636,10 +7636,12 @@ html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-na
 @media (max-width: 520px) { .ag-cfb-l2 { display: block; } .ag-cfb-l2 i { display: none; } }
 .ag-cfb-l2 i { font-style: normal; }
 /* NEW / POPULAR on Home's cards: the sport's own colour, not gold (owner 11-25) */
-.ag-home .ag-mc-tag:not(.ag-mc-tag--soon) { background: rgba(0,0,0,.55); color: var(--hm-a); box-shadow: inset 0 0 0 1.5px var(--hm-a); padding: 3px 7px 1px; }
+/* every Home card tag (NEW, UPDATED, POPULAR, NOW WITH ERAS…) is the gold slanted plate (owner 12-14) */
 /* Career's NOW WITH ERAS: a solid gold plate like the card's RINGS / MVPS / HOF banners, slanted, a size up (owner 12-14: "different and stand out more") */
-.ag-home .ag-mc-tag.ag-mc-tag--eras, .ag-mc-tag.ag-mc-tag--eras { background: #f5c542; color: #14110a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); padding: 5px 11px 3px; font-size: 17px; letter-spacing: 1.6px; transform: skewX(-10deg); transform-origin: left center; }
-html.app-look .ag-mc-tag.ag-mc-tag--eras { font-size: 18px; }
+.ag-mc-tag:not(.ag-mc-tag--soon) { background: #f5c542; color: #14110a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); padding: 5px 11px 3px; font-size: 17px; letter-spacing: 1.6px; transform: skewX(-10deg); transform-origin: left center; }
+html.app-look .ag-mc-tag:not(.ag-mc-tag--soon) { font-size: 18px; }
+/* the small cards keep it compact so it never pushes the card's line into its art */
+.ag-mc.is-small .ag-mc-tag:not(.ag-mc-tag--soon), html.app-look .ag-mc.is-small .ag-mc-tag:not(.ag-mc-tag--soon) { font-size: 13px; padding: 3px 8px 1px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.22); }
 @media (max-width: 1023px) { .ag-stage .ag-positions { height: 60px !important; } .ag-figure { bottom: 70px; } .ag-platform { bottom: 56px; } }   /* (the position bar a little taller on a phone, owner 11-25) */
 /* Home: one corner radius everywhere, the Franchise card's (owner 11-25, "just try it") */
 .ag-home { --hm-r: 10px; }
