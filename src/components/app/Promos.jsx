@@ -33,7 +33,7 @@ export function ProCard({ delay, home = false }) {
   const amount = yearly || (store[PRO_PLAN_ID.month] ?? PRO_PRICE.month)
   const sale = !PLAY_BILLING && proSale(dayKey()) && <i className="pc-sale">BLACK FRIDAY · 1ST MONTH 50% OFF</i>
   // Home: a store item beside the Builder Pass, in its language: the name big, what it is under it, the perks as
-  // ruled lines, the price and the one key. The key is the only gold.
+  // ruled lines, the price and the one key; a gold edge and the gold name mark it as the premium item.
   if (home) return (
     <div className="pro-card-wrap">
       <button className="pro-item ag-pop" onClick={() => nav('pro')}>

@@ -4687,17 +4687,15 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
 .nav-grades.is-off { border-color: #f87171; background: rgba(248,113,113,.12); color: #f87171; }
 /* website: the App Store badge under the menu */
 /* Players of the Day (AppHome): the top three by XP earned today */
-.ag-potd { display: grid; gap: 10px; margin: 14px 14px 4px; padding: 14px; border-radius: 18px; border: 1.5px solid rgba(212,175,55,.45); background: radial-gradient(110% 80% at 0% 0%, rgba(212,175,55,.16), transparent 60%), var(--ag-panel); }
-.ag-potd-head { display: flex; align-items: center; gap: 10px; }
-.ag-potd-crown { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; color: #1d1503; background: linear-gradient(135deg, #f5dc8a, #d4af37); box-shadow: 0 4px 12px rgba(212,175,55,.3); }
-.ag-potd-titles { display: grid; gap: 1px; }
-.ag-potd-title { font-family: var(--ag-display); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .4px; color: #fff; }
-.ag-potd-pay { font-family: var(--ag-font); font-size: 14px; line-height: 1; letter-spacing: 1.6px; margin-top: 3px; color: var(--ag-gold-hi); }   /* (a label, not a sentence: each card's coins carry the amounts) */
+.ag-potd { display: grid; gap: 10px; margin: 14px 14px 4px; padding: 14px; border-radius: 18px; border: 1.5px solid rgba(212,175,55,.45); background: var(--ag-panel); }   /* (flat: no wash, owner 12-14) */
+.ag-potd-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }   /* (phone: the title, the payout label under it) */
+.ag-potd-title { font-family: var(--ag-display); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: .4px; color: #fff; }
+.ag-potd-pay { font-family: var(--ag-font); font-size: 14px; line-height: 1; letter-spacing: 1.6px; color: var(--ag-gold-hi); white-space: nowrap; }   /* (a label, not a sentence: each card's coins carry the amounts) */
 .ag-potd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ag-potd-row { display: grid; grid-template-columns: 22px auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--ag-line); }
-.ag-potd-row.is-1 { border-color: rgba(212,175,55,.6); background: linear-gradient(90deg, rgba(212,175,55,.16), transparent 75%); }
+.ag-potd-row.is-1 { border-color: rgba(212,175,55,.6); background: rgba(212,175,55,.07); }
 .ag-potd-row.is-me { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ag-a1) 60%, transparent); }
-.ag-potd-rank { font-family: var(--ag-display); font-weight: 400; font-size: 22px; line-height: 1; text-align: center; color: var(--ag-muted); }
+.ag-potd-rank { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1; text-align: center; color: var(--ag-muted); }
 .ag-potd-row.is-1 .ag-potd-rank { color: var(--ag-gold-hi); }
 .ag-potd-row.is-2 .ag-potd-rank { color: #d6dde3; }
 .ag-potd-row.is-3 .ag-potd-rank { color: #d39a66; }
@@ -5523,8 +5521,7 @@ html.bap-reduce-motion .pl-fb { offset-distance: 50%; }
 }
 @keyframes lv-star-in { from { opacity: 0; transform: scale(.2) rotate(-200deg); } }
 @keyframes lv-star-turn { to { transform: rotate(360deg); } }
-.ag-potd-row.is-1 .ag-potd-rank { display: grid; place-items: center; color: #3b2604; background: url(/fx/star.webp) center / contain no-repeat; text-shadow: 0 1px 0 rgba(255,243,196,.6); }
-.ag-potd-row.is-1 .ag-potd-rank { width: 36px; height: 36px; font-size: 17px; padding-top: 4px; justify-self: center; }
+/* (#1: the gold numeral itself, no star behind it: owner 12-14) */
 
 /* streak rewards: the preview grows with its tile (phones keep the small one; desktop tiles are wide) */
 .ag-streak-track .ag-milestone { container-type: inline-size; }
@@ -5905,6 +5902,11 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
   html.app-look .ag-potd-name { grid-column: 1 / -1; }
   html.app-look .ag-potd-xp { justify-items: start; order: 5; }
   html.app-look .ag-potd-prize { order: 6; justify-self: end; align-self: end; }
+  /* one title line, the payout label set to its right */
+  html.app-look .ag-potd-head { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 16px; }
+  html.app-look .ag-potd-title { font-size: 28px; }
+  html.app-look .ag-potd-pay { font-size: 16px; }
+  html.app-look .ag-potd-rank { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .ag-figure, .ag-stage-word { animation: none; } }
 html.bap-reduce-motion .ag-figure, html.bap-reduce-motion .ag-stage-word { animation: none; }

@@ -179,7 +179,7 @@
 .ovh-legal .bap-disclaimer { margin: 0; text-align: center; font-size: 13px; }
 /* the day's top five */
 .ovh-sheet--potd .ag-potd { margin: 0; }
-.ovh-sheet--potd :is(.ag-potd-crown, .ag-potd-titles > :not(.ag-potd-pay)) { display: none; }
+.ovh-sheet--potd .ag-potd-title { display: none; }   /* (the sheet has the title; the board keeps when it pays) */
 
 /* ── the bonus ball ── */
 .ovh-ball {

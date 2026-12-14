@@ -416,11 +416,8 @@ function PlayersOfDay() {
   return (
     <section className="ag-potd" aria-label="Players of the Day">
       <div className="ag-potd-head">
-        <span className="ag-potd-titles">
-          <span className="ag-eyebrow">TODAY · EVERY MODE</span>
-          <h2 className="ag-potd-title">PLAYERS OF THE DAY</h2>
-          <small className="ag-potd-pay">TOP {POTD_COINS.length} PAID AT MIDNIGHT ET</small>
-        </span>
+        <h2 className="ag-potd-title">PLAYERS OF THE DAY</h2>
+        <small className="ag-potd-pay">TOP {POTD_COINS.length} PAID AT MIDNIGHT ET</small>
       </div>
       {!rows ? (
         failed ? <p className="ag-potd-mine">Today's board didn't load. It'll try again in a minute.</p>
