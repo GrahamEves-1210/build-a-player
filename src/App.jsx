@@ -668,7 +668,7 @@ export default function App() {
 
   // 2 Minute Drill's test FILL (owner 11-30): every empty slot filled at once from today's QBs, for testing the drive
   // fast. Testers only (dev, the demo account) or ?fill on the address
-  const showDriveFill = false   // (owner 12-01: "remove fill button for 2min drill")
+  const showDriveFill = isTester(user) || (typeof window !== 'undefined' && /[?&]fill\b/.test(window.location.search))   // (back 12-14, owner: "add fill button back for 2m drill")
   const driveFill = useCallback(() => {
     const pool = QBS.filter(q => q.attrs)
     setBuild(prev => {
