@@ -1,8 +1,9 @@
-// Soccer's letter marks: a club's code as its mark, the football marks' format (lib/letterMark.js, STYLE.md) with one
-// difference for the sport (owner, 12-13: "same process, slight difference"): the letters stand upright, as a club
-// crest does, and the bar under the word is broken once at its centre, like the halfway line. Everything else is the
-// family's: our own block letters, the club's colour, a white keyline and a dark edge round the whole word, the bar in
-// the club's second colour. Nations keep their flags (lib/flagArt.js). No crest, symbol or wordmark of any club.
+// Soccer's letter marks: a club's code as its mark, in the football marks' family (lib/letterMark.js, STYLE.md): our own
+// block letters in the club's colour, a white keyline and a dark edge round the whole word. Soccer's own idea (owner,
+// 12-14: "get a little more creative in how they differ"): the supporters' scarf. Where the other sports have a bar,
+// the club's scarf runs under the word, knitted blocks of its two colours with a short fringe at each end; the letters
+// stand upright with their corners eased, like a printed shirt name; the plate's corners are rounded to match.
+// Nations keep their flags (lib/flagArt.js). No crest, symbol or wordmark of any club.
 //   soccerMarkSvg(code, colors)   colors: the club's [home, second] (data/jersey-index.json teams.soc); null without
 // Written to public/logos/letters/soccer/<CODE>.svg by scripts/logos/build-soccer.mjs.
 import { glyph, pathOf, move, SIZE } from './letterMark.js'
@@ -131,28 +132,85 @@ export function soccerColors(code, colors) {
   return pale(fill) ? [fill, fill, lum(pop) < 0.12 ? pop : INK] : [fill, pop]
 }
 
+// The scarf: the club's second colour, as it is (white included), for the stripes. White, a colour too close to the
+// letters' and black-and-white clubs (FIX, whose bar was grey) all knit as white stripes; black is the family's ink.
+const SCARF_FIX = { VAL: '#F18A00' }
+function scarfColor(code, colors, fill) {
+  if (SCARF_FIX[code]) return SCARF_FIX[code]
+  const cs = (colors ?? []).slice(0, 2).filter(Boolean).map(c => norm(c).toUpperCase())
+  let b = cs.find(c => dist(c, fill) >= 60) ?? '#FFFFFF'
+  if (lum(b) > 0.8) b = '#FFFFFF'
+  if (b === '#000000') b = INK
+  return b
+}
+
+// Kit lettering: the block letters with their corners eased (a printed shirt name, not a cut stencil); the shapes
+// underneath stay the family's, so the plate and its pockets are worked out from them as before.
+const EASE = 7
+function roundedPathOf(contours, r = EASE) {
+  return contours.map(c0 => {
+    // (a glyph can repeat a point where a corner closes to nothing: those go, or the easing has no direction there)
+    const c = c0.filter((v, i) => { const p = c0[(i + c0.length - 1) % c0.length]; return Math.hypot(v[0] - p[0], v[1] - p[1]) > 0.5 })
+    const n = c.length, seg = []
+    for (let i = 0; i < n; i++) {
+      const p = c[(i + n - 1) % n], v = c[i], q = c[(i + 1) % n]
+      const l1 = Math.hypot(p[0] - v[0], p[1] - v[1]), l2 = Math.hypot(q[0] - v[0], q[1] - v[1])
+      const d1 = Math.min(r, l1 / 2), d2 = Math.min(r, l2 / 2)
+      const a = [v[0] + (p[0] - v[0]) * d1 / l1, v[1] + (p[1] - v[1]) * d1 / l1], b = [v[0] + (q[0] - v[0]) * d2 / l2, v[1] + (q[1] - v[1]) * d2 / l2]
+      seg.push(`${i ? 'L' : 'M'}${r1(a[0])} ${r1(a[1])}Q${r1(v[0])} ${r1(v[1])} ${r1(b[0])} ${r1(b[1])}`)
+    }
+    return seg.join('') + 'Z'
+  }).join('')
+}
+
+// The supporters' scarf in place of the bar: a knitted band in the letters' colour with blocks of the second colour
+// set into it (a rail of the letters' colour along both edges, so white stripes still read as one band on the white
+// plate), and a short fringe at each end, three strands. The plate takes the whole band, so the fringe's gaps are white.
 const KEY = 16, EDGE = 8
-const BAR = { gap: 30, h: 18, slit: 16 }
+const SCARF = { gap: 26, h: 48, rail: 7, fringe: 24, strands: 3, block: 72 }
+function scarf(width, y0) {
+  const { h, rail, fringe, strands, block } = SCARF, y1 = y0 + h
+  const R = (x0, a, x1, b) => [[x0, a], [x1, a], [x1, b], [x0, b]]
+  const body0 = fringe - 1, body1 = width - fringe + 1
+  let n = Math.max(5, Math.round((body1 - body0) / block)); if (n % 2 === 0) n++
+  const bw = (body1 - body0) / n
+  const knit = [R(body0, y0, body1, y1)], stripes = []
+  for (let i = 1; i < n; i += 2) stripes.push(R(body0 + i * bw, y0 + rail, body0 + (i + 1) * bw, y1 - rail))
+  // the fringe: strands as tall as the gaps between them are wide enough for the keyline to show white
+  const sh = (h - (strands - 1) * 7) / strands
+  for (let k = 0; k < strands; k++) { const a = y0 + k * (sh + 7), b = a + sh
+    knit.push(R(0, a, fringe, b), R(width - fringe, a, width, b)) }
+  return { knit, stripes, y1 }
+}
+
 const MADE = new Map()
 export function soccerMarkSvg(code, colors) {
   code = String(code ?? '').toUpperCase()
   if (!/^[A-Z0-9]{2,4}$/.test(code)) return null
   const col = soccerColors(code, colors)
   if (!col) return null
-  const key = code + col.join('')
+  const [fill, , keyline = '#FFFFFF'] = col
+  const stripe = scarfColor(code, colors, fill)
+  const key = code + col.join('') + stripe
   if (MADE.has(key)) return MADE.get(key)
-  const [fill, pop, keyline = '#FFFFFF'] = col
   const W = word(code)
   const shapes = [...W.letters.map(l => l.contours[0]), ...W.letters.flatMap(l => bays(l, W.o))]
-  const outer = pathOf([...shapes, ...pockets(shapes, W.height)])
-  const y0 = W.height + BAR.gap, y1 = y0 + BAR.h, xc = W.width / 2
-  const bar = pathOf([[[0, y0], [xc - BAR.slit / 2, y0], [xc - BAR.slit / 2, y1], [0, y1]], [[xc + BAR.slit / 2, y0], [W.width, y0], [W.width, y1], [xc + BAR.slit / 2, y1]]])
-  const sil = outer + pathOf([[[0, y0], [W.width, y0], [W.width, y1], [0, y1]]])
-  const T = `translate(${r1(256 - W.width / 2)} ${r1(256 - y1 / 2)})`
+  const y0 = W.height + SCARF.gap, S = scarf(W.width, y0)
+  // the plate runs straight from the word's foot to the scarf's ends (no dark wedge under an end V, Y or A), and the
+  // scarf counts in the pockets, so the notch under a 4's arm fills down to it
+  const band = [[0, y0], [W.width, y0], [W.width, S.y1], [0, S.y1]], foot = spans(shapes, W.height - 40)
+  const wedge = []
+  if (foot.length && foot[0][0] > 0.5) wedge.push([[foot[0][0], W.height - 40], [foot[0][0], y0], [0, y0]])
+  if (foot.length && foot[foot.length - 1][1] < W.width - 0.5) { const x = foot[foot.length - 1][1]; wedge.push([[x, W.height - 40], [W.width, y0], [x, y0]]) }
+  const all = [...shapes, ...wedge, band]
+  const sil = pathOf([...all, ...pockets(all, S.y1)])
+  const letters = roundedPathOf(W.letters.flatMap(l => l.contours))
+  const T = `translate(${r1(256 - W.width / 2)} ${r1(256 - S.y1 / 2)})`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g transform="${T}">` +
-    `<path d="${sil}" fill="${INK}" stroke="${INK}" stroke-width="${(KEY + EDGE) * 2}" stroke-linejoin="miter" stroke-miterlimit="2"/>` +
-    `<path d="${sil}" fill="${keyline}" stroke="${keyline}" stroke-width="${KEY * 2}" stroke-linejoin="miter" stroke-miterlimit="2"/>` +
-    `<path d="${W.d}" fill="${fill}" fill-rule="evenodd"/><path d="${bar}" fill="${pop}"/></g></svg>`
+    `<path d="${sil}" fill="${INK}" stroke="${INK}" stroke-width="${(KEY + EDGE) * 2}" stroke-linejoin="round"/>` +
+    `<path d="${sil}" fill="${keyline}" stroke="${keyline}" stroke-width="${KEY * 2}" stroke-linejoin="round"/>` +
+    `<path d="${letters}" fill="${fill}" fill-rule="evenodd"/><path d="${roundedPathOf(S.knit, 3)}" fill="${fill}"/>` +
+    (stripe === fill ? '' : `<path d="${roundedPathOf(S.stripes, 2)}" fill="${stripe}"/>`) + `</g></svg>`
   MADE.set(key, svg)
   return svg
 }

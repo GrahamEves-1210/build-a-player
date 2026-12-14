@@ -16,3 +16,7 @@ That first pass is in git (commit "Letter marks, first pass").
 - **NBA** (`src/lib/letterMarkNba.js`, `node scripts/logos/build-nba.mjs` into `public/logos/letters/nba/`, sheet `node scripts/logos/sheet-nba.mjs <out.png>`):
   the same marks with one basketball touch: the bar has round ends and its break near the front end is a ball, a round
   dot in the second colour. Two wide letters (MEM, GSW, WAS) scale the whole mark down to stay on the canvas.
+- **Soccer** (`src/lib/soccerLetterMark.js`, `node scripts/logos/build-soccer.mjs` into `public/logos/letters/soccer/`, sheet
+  `node scripts/logos/sheet-soccer.mjs <out.png>`): upright letters with eased corners (shirt lettering) on a round-cornered
+  plate, and a supporters' scarf in place of the bar: blocks of the club's second colour knitted into a band of the
+  letters' colour, a three-strand fringe at each end. White and black-and-white clubs knit white stripes.
