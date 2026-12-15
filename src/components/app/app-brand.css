@@ -59,7 +59,7 @@
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn::after {
     content: ''; position: absolute; z-index: -1; inset: auto; transform: none; border-radius: 0;
-    top: -4%; bottom: -4%; right: 5%; width: 44%;
+    top: 9%; bottom: 9%; right: 6%; width: 40%;   /* the whole figure inside the tile (it ran past the top and bottom, owner 12-15) */
     background: #fff !important; opacity: 0;
     -webkit-mask: var(--q-sil) right center / contain no-repeat; mask: var(--q-sil) right center / contain no-repeat;
     transition: opacity .18s ease; pointer-events: none;
@@ -72,9 +72,6 @@
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn > :not(.ag-sport-tag) { position: relative; z-index: 1; }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on .ag-sport-tag { background: #0b0c0e; color: #f5c842; }
 
-  /* the pool under the stage: its two cards cut like the icon's top pair, the gutter between them its own */
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-modes > .ag-mode:first-child { border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small) !important; }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-modes > .ag-mode:last-child { border-radius: var(--q-small) var(--q-big) var(--q-small) var(--q-big) !important; }
 
 
 /* soccer: the Daily drop's gift in the soccer quadrant's blue (owner 12-14), white type on it; PLAY stays white like the other sports (owner 12-15) */
@@ -90,3 +87,11 @@
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #2C6CE6 !important; color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #6E9DF2 !important; }
+
+/* soccer's PLAY lights up like basketball's (owner 12-15): white at rest, the picked pool's colour on hover, the
+   club cup's blue or the World Championship's gold */
+@media (hover: hover) and (pointer: fine) {
+  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover { background: #2C6CE6; color: #fff; }
+  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover :is(b, small) { color: #fff; }
+  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start.is-gold:hover { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); color: #1d1503; }
+}
