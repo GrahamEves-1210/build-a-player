@@ -264,7 +264,9 @@ export default function QBFigureOverlay({ build, className }) {
           {is3d && has('arm') && has('accuracy') && (<>
             {/* (kept to the hand and the arm themselves: past their edges it showed as a strap over the jersey) */}
             <defs><mask id="qb3d-wrist-m" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
-              <g fill="#fff" stroke="#fff" strokeWidth="1.2" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
+              <g fill="#fff" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
+              {/* (and the hairline between the two shapes, edge to edge along the limb's own outline: nothing past it) */}
+              <path fill="#fff" d="M366 224.2L370 225.8L372 226.6L378 227.4L377 259.7L372 258.4L367 257L365 256.1L362 254.2Z" />
             </mask></defs>
             <path d="M373 219Q374.5 242 365 264" fill="none" stroke={armSk()} strokeWidth="8" strokeLinecap="butt" mask="url(#qb3d-wrist-m)" />
           </>)}
