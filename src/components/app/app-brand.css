@@ -88,13 +88,7 @@
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #6E9DF2 !important; }
 
-/* soccer's PLAY lights up like basketball's (owner 12-15): white at rest, the picked pool's colour on hover, the
-   club cup's blue or the World Championship's gold */
-@media (hover: hover) and (pointer: fine) {
-  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover { background: #2C6CE6; color: #fff; }
-  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover :is(b, small) { color: #fff; }
-  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start.is-gold:hover { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); color: #1d1503; }
-}
+
 /* football's and basketball's figures sit lower, so the head and arm clear the tile's top (owner 12-15) */
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl::after { top: 12%; bottom: -12%; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket::after { top: 16%; bottom: -16%; right: -4%; left: 4%; }

@@ -5734,8 +5734,8 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-start.is-gold:focus-visible { outline-color: #f7cf55; }
 /* PLAY stays white; its hover is the picked pool's colour */
 @media (hover: hover) and (pointer: fine) {
-  .ag-start:hover { background: var(--hm-a); }
-  .ag-start.is-gold:hover { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); }
+  .ag-start:hover { background: #fff; box-shadow: inset 0 0 0 3px var(--hm-a); }   /* (stays white, the sport's colour as its edge, owner 12-15) */
+  .ag-start.is-gold:hover { background: #fff; box-shadow: inset 0 0 0 3px #f0bd2e; }
 }
 
 /* continue a build: the same weight as a row */
@@ -6640,8 +6640,8 @@ html.ag-sport-leaving .ag-home.ag-home--classic.ag-home--classic .agc-sport.agc-
 /* (the World Cup card is gold like every sport's all-time card, owner 11-25) */
 .ag-home--soccer .ag-mode--gold { background: linear-gradient(135deg, rgba(245,200,66,.2), rgba(184,134,11,.1)), #15110a; }
 .ag-home--soccer .ag-mode--gold.is-on { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); color: #1d1503; }
-.ag-home--soccer .ag-start { background: #f2f2ee; color: #0b0c0e; }
-@media (hover: hover) and (pointer: fine) { .ag-home--soccer .ag-start:hover { background: #d9d9d5; } }
+.ag-home--soccer .ag-start { background: #fff; color: #0b0c0e; }
+
 .ag-home--soccer .ag-mc--career { background: linear-gradient(100deg, rgba(8,9,11,.78) 30%, rgba(8,9,11,.12)), url('/soccerbackground-nolights.webp') center 44% / cover no-repeat, #0e0f11; }
 .ag-home--soccer .ag-mc--career.has-team { background: linear-gradient(120deg, var(--team), color-mix(in srgb, var(--team) 40%, #05090c)); }
 .ag-home--soccer .ag-rafters { left: 46%; right: 6%; gap: 9px; }
