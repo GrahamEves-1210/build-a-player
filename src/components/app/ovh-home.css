@@ -347,3 +347,32 @@ html.is-app .ovh-sides .ovh-side { width: auto; flex-direction: row; gap: 8px; p
   background: linear-gradient(180deg, #34405a 0%, #1d2638 60%, #141b29 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3); }
 html.is-app .ovh-sides .ovh-side-ico { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: #f4c24f; }
 html.is-app .ovh-sides .ovh-side-lbl { padding: 0; background: none; font-style: italic; font-size: 17px; }
+/* the app's Home keeps only the stage, its word and the figure: the positions moved into the Setup sheet (a swipe on
+   the stage still steps through them) */
+html.is-app .ovh-hub .ag-stage .ag-positions { display: none; }
+html.is-app .apl-swap { font-family: var(--ag-font); font-size: 12px; letter-spacing: 1.4px; color: rgba(226, 236, 231, .6); }
+/* the Setup sheet */
+html.is-app .aps { display: grid; gap: 10px; padding: 4px 2px 8px; }
+html.is-app .aps-h { margin: 8px 0 0; font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1.6px; color: rgba(226, 236, 231, .7); }
+html.is-app .aps .ag-sport { margin: 0; }
+html.is-app .aps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html.is-app .aps-grid--2 { grid-template-columns: 1fr 1fr; }
+html.is-app .aps-btn {
+  height: 48px; border: 0; color: #fff; font-family: var(--ag-font); font-size: 20px; letter-spacing: 1px; font-style: italic;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .26);
+  display: grid; place-items: center; line-height: 1;
+}
+html.is-app .aps-btn small { font-size: 11px; letter-spacing: 1.2px; color: rgba(226, 236, 231, .6); font-style: normal; }
+html.is-app .aps-btn:disabled { opacity: .45; }
+html.is-app .aps-btn.is-on { background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #06140c); }
+html.is-app .aps-btn.is-gold.is-on { background: linear-gradient(180deg, #ffe08a, #e0a820); color: #2a1d00; }
+html.is-app .aps-done { margin-top: 10px; width: 100%; min-height: 52px; }
+html.is-app .aps .ag-sport-soon { display: none; }
+/* the stage as the Home's hero card: corners cut on the slant, a double rim round it like the bar's HOME */
+html.is-app .ovh-hub .ag-stage { --cut: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+  clip-path: var(--cut); border-radius: 0 !important; margin-left: 8px; margin-right: 8px; }
+html.is-app .ovh-hub .ag-stage::after {
+  content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; clip-path: var(--cut);
+  box-shadow: inset 0 0 0 2px #8193ad, inset 0 0 0 4px #070b12, inset 0 0 0 6px #3f5679;
+}

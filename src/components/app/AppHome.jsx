@@ -872,10 +872,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const poolName = isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'
   const playRowEl = (
     <div className={`apl${pool === 'all-time' ? ' is-gold' : ''}`}>
-      <button className="apl-pool" onClick={() => { sfx('tap'); haptic('light'); pickPool(pool === 'all-time' ? 'classic' : 'all-time') }} aria-label={`Player pool: ${poolName}. Tap to switch`}>
+      <button className="apl-pool" onClick={() => { sfx('tap'); haptic('light'); setSheet('setup') }} aria-label={`${posShort}, ${poolName}. Change the sport, position or players`}>
         <small>{posShort}</small>
         <b>{poolName}</b>
-        <span className="apl-swap" aria-hidden="true">⇄</span>
+        <span className="apl-swap" aria-hidden="true">CHANGE</span>
       </button>
       <button className="apl-play" onClick={() => start(pool)}><b>PLAY</b></button>
       <button className="apl-lvl" onClick={() => { sfx('tap'); nav('profile') }} aria-label={`Level ${prog.lvl.level}`}>
@@ -930,7 +930,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               <div className="ag-brand"><img src="/bap-mark.webp" alt="Build-A-Player" className="ag-brand-mark" draggable={false} /></div>
             </>
           )}
-          <SportOnce sport={sport} />
+          {!IS_APP && <SportOnce sport={sport} />}
           {stageEl(IS_APP
             ? <div className="ovh-sides ovh-sides--r"><PotdButton onClick={() => setSheet('potd')} /></div>
             : (
@@ -968,6 +968,30 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </div>
         )}
         <BonusBall sport={sport} />
+        {/* the app: the sport, the position and the players live behind the PLAY row's left plate (owner 12-15: a
+            simpler Home, nothing taken away) */}
+        {IS_APP && (
+          <HomeSheet open={sheet === 'setup'} onClose={close} title="Setup" className="ovh-sheet--setup">
+            <div className="aps">
+              <h3 className="aps-h">SPORT</h3>
+              <SportOnce sport={sport} />
+              <h3 className="aps-h">POSITION</h3>
+              <div className="aps-grid">
+                {positions.map(o => (
+                  <button key={o.pos} className={`aps-btn${o.pos === position ? ' is-on' : ''}`} disabled={o.locked} onClick={() => { sfx('tap'); haptic('light'); pick(o.pos) }}>
+                    {o.label}{o.locked && <small>{o.soon ? 'SOON' : ''}</small>}
+                  </button>
+                ))}
+              </div>
+              <h3 className="aps-h">PLAYERS</h3>
+              <div className="aps-grid aps-grid--2">
+                <button className={`aps-btn${pool === 'classic' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('classic') }}>{isSoccer ? SOCCER_POOL.current.label : 'CURRENT'}</button>
+                <button className={`aps-btn is-gold${pool === 'all-time' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('all-time') }}>{isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'}</button>
+              </div>
+              <button className="ag-btn aps-done" onClick={() => { sfx('tap'); close() }}>DONE</button>
+            </div>
+          </HomeSheet>
+        )}
         <HomeSheet open={sheet === 'modes'} onClose={close} title="All modes" className="ovh-sheet--modes">
           <div className={`ovh-modes ag-home--${sport}`} onClick={e => { if (e.target.closest('button')) close() }}>{modes}</div>
           {IS_APP && (

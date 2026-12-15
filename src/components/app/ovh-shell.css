@@ -116,74 +116,77 @@ html.is-app .ovh-root-x { display: none !important; }
   html.is-app .ag-screen.ovh-sticky > .ag-screen-head .ag-h1 { font-size: clamp(24px, 7.2vw, var(--bap-d-1, 36px)); }
 }
 
-/* ── The bar, game-menu style (owner 12-15, app only; after his reference): every tab its own slanted metal plate
-   with a dark seam between them, a bright bevel on the plate's top edge and a dark foot; the side tabs big filled
-   icons; HOME wider and raised in the middle, its top corners cut, a rim round it (green when it's the page), its
-   word in italic under the icon. Red counts on the icons for what's waiting. No glows: depth from the shading. ── */
-html.is-app { --ovh-bar-bg: #070a10; }
-html.is-app.ovh-shell.ovh-shell.ovh-shell { --ag-dock-h: 66px; }
+/* ── The bar (owner 12-15, app only; matched to his reference): one gunmetal bar the width of the screen, a bright
+   bevel along its top edge, the side tabs' icons standing straight on it with thin slanted seams between them, and
+   in the middle a tall hexagon standing up out of the bar, a double rim round a dark-blue face (the rim green on
+   Home), the icon and HOME in italic on it. Red counts on the icons. No glows: the depth is shading. ── */
+html.is-app { --ovh-bar-bg: #0b0f17; }
+html.is-app.ovh-shell.ovh-shell.ovh-shell { --ag-dock-h: 64px; }
 html.is-app .ovh-tabbar {
-  grid-template-columns: 1fr 1fr 1.42fr 1fr 1fr; column-gap: 5px;
-  padding: 6px 0 var(--ovh-pad); overflow: visible;
-  background: linear-gradient(180deg, #121926 0%, #070a10 100%);
-  border-top: 0; box-shadow: 0 -1px 0 rgba(0, 0, 0, .9), 0 -14px 28px rgba(0, 0, 0, .55);
+  grid-template-columns: 1fr 1fr 1.36fr 1fr 1fr; column-gap: 0;
+  padding: 0 0 var(--ovh-pad); overflow: visible;
+  background: linear-gradient(180deg, #4a5466 0px, #2a3140 2px, #1c222d 22%, #11151d 70%, #090c12 100%);
+  border-top: 0; box-shadow: 0 -1px 0 #05070b, 0 -12px 26px rgba(0, 0, 0, .5);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html.is-app .ovh-tab { padding: 0; color: #aeb9cb; }
+html.is-app .ovh-tab { padding: 0; color: #c9d3e2; }
 html.is-app .ovh-tab-lit { display: none; }
-/* a side tab: the slanted plate behind it */
 html.is-app .ovh-tab-body { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
-html.is-app .ovh-tab-body::before {
-  content: ''; position: absolute; inset: 0 -3px; z-index: -1;
-  transform: skewX(-14deg);
-  background: linear-gradient(180deg, #3a4559 0%, #283244 22%, #1b2332 70%, #141a26 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .32), inset 0 -2px 0 rgba(0, 0, 0, .5), 0 2px 4px rgba(0, 0, 0, .6);
-  border-radius: 2px;
-}
-/* the outermost plates run off the screen's edges */
-html.is-app .ovh-tab:first-child .ovh-tab-body::before { left: -24px; }
-html.is-app .ovh-tab:last-child .ovh-tab-body::before { right: -24px; }
 html.is-app .ovh-tab-body .ovh-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-html.is-app .ovh-tab-body .ovh-tab-icon { width: 40px; height: 38px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+html.is-app .ovh-tab-body .ovh-tab-icon { width: 42px; height: 40px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .6)); }
 html.is-app .ovh-tab:active .ovh-tab-body { transform: translateY(1px); }
-/* the lit side tab: a brighter plate, the icon white with the sport's green */
-html.is-app .ovh-tab:not(.ovh-tab--home).is-on { color: #fff; }
+/* the thin slanted seams between the side tabs */
+html.is-app .ovh-tab:not(.ovh-tab--home):not(:last-child):not(:nth-child(2))::after {
+  content: ''; position: absolute; right: 0; top: 12px; bottom: 10px; width: 1.5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .06)); transform: skewX(-22deg);
+}
+html.is-app .ovh-tab:nth-child(4)::before {
+  content: ''; position: absolute; left: 0; top: 12px; bottom: 10px; width: 1.5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .06)); transform: skewX(22deg);
+}
+/* the lit side tab: the icon full colour on a soft lighter patch of the bar, a short green line under it */
 html.is-app .ovh-tab:not(.ovh-tab--home).is-on .ovh-tab-body::before {
-  background: linear-gradient(180deg, #56657f 0%, #3b475e 25%, #273144 75%, #1c2332 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -3px 0 var(--fb-green), 0 2px 4px rgba(0, 0, 0, .6);
+  content: ''; position: absolute; inset: 6px 12% 6px; z-index: -1; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02));
+}
+html.is-app .ovh-tab:not(.ovh-tab--home).is-on .ovh-tab-body::after {
+  content: ''; position: absolute; left: 34%; right: 34%; bottom: 3px; height: 3px; border-radius: 2px; background: var(--fb-green);
 }
 html.is-app .ovh-tab-badge, html.is-app .ovh-tab-tag {
   top: -6px; left: auto; right: -10px; min-width: 22px; height: 22px; border-radius: 11px; font-size: 13px;
   box-shadow: 0 0 0 2px #fff, 0 2px 3px rgba(0, 0, 0, .6);
 }
 
-/* HOME: the raised plate, a rim round a dark-blue body */
-html.is-app .ovh-tab--home { z-index: 2; align-self: end; height: calc(100% + 26px); margin-top: -26px; padding: 0; }
+/* HOME: the tall hexagon standing out of the bar, a double rim (bright outside, dark line, then the face) */
+html.is-app .ovh-tab--home { z-index: 2; align-self: end; height: calc(100% + 30px); margin-top: -30px; padding: 0 3px; }
 html.is-app .ovh-home-plate {
-  --cut: polygon(18% 0, 82% 0, 100% 24%, 100% 100%, 0 100%, 0 24%);
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  width: 100%; height: 100%; padding-top: 4px;
-  clip-path: var(--cut);
-  background: linear-gradient(180deg, #8ea3c4 0%, #4b5a75 100%);   /* the rim */
-  color: #e6edf7;
+  --hex: polygon(22% 0, 78% 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 100%; height: 100%; padding-top: 6px;
+  clip-path: var(--hex);
+  background: linear-gradient(180deg, #d9e4f2 0%, #8193ad 45%, #4a5873 100%);   /* the outer rim */
+  color: #eaf1fb;
 }
-html.is-app .ovh-home-plate::before {
-  content: ''; position: absolute; inset: 3px 3px 0; z-index: 0; clip-path: var(--cut);
-  background: linear-gradient(180deg, #2e3a52 0%, #1b2436 50%, #121927 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18);
+html.is-app .ovh-home-plate::before {   /* the dark line between the rims */
+  content: ''; position: absolute; inset: 2.5px 2.5px 0; z-index: 0; clip-path: var(--hex); background: #070b12;
+}
+html.is-app .ovh-home-plate::after {    /* the face: an inner rim of the accent, then dark blue */
+  content: ''; position: absolute; inset: 5px 5px 0; z-index: 0; clip-path: var(--hex);
+  background: radial-gradient(120% 70% at 50% 0%, #2f4364 0%, #18233a 55%, #0e1524 100%);
+  box-shadow: inset 0 0 0 2px #3f5679;
 }
 html.is-app .ovh-home-plate > * { position: relative; z-index: 1; }
-html.is-app .ovh-tab--home .ovh-tab-icon { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
-html.is-app .ovh-tab--home .ovh-tab-label { font-size: 17px; letter-spacing: 1.4px; color: #fff; transform: skewX(-10deg); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
-html.is-app .ovh-tab--home.is-on .ovh-home-plate { background: linear-gradient(180deg, #b6f5d6 0%, var(--fb-green) 55%, #138a5a 100%); }
+html.is-app .ovh-tab--home .ovh-tab-icon { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .6)); }
+html.is-app .ovh-tab--home .ovh-tab-label { font-size: 17px; letter-spacing: 1.2px; color: #fff; font-style: italic; text-shadow: 0 2px 0 rgba(0, 0, 0, .7); }
+html.is-app .ovh-tab--home.is-on .ovh-home-plate { background: linear-gradient(180deg, #d4ffe9 0%, var(--fb-green) 45%, #0f7a50 100%); }
+html.is-app .ovh-tab--home.is-on .ovh-home-plate::after { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fb-green) 55%, #0e1524); }
 html.is-app .ovh-tab--home.is-on .ovh-tab-icon { color: var(--fb-green); }
 html.is-app .ovh-tab--home:active .ovh-home-plate { transform: translateY(2px); }
-/* each side tab its own colour, like a game menu's icons (shop gold, daily sky, ranks silver, profile white) */
+/* each side tab's icon in its own colour (Shop gold, Daily sky, Ranks silver, Profile white) */
 html.is-app .ovh-tabbar .ovh-tab:nth-child(1) .ovh-tab-icon { color: #f4c24f; }
 html.is-app .ovh-tabbar .ovh-tab:nth-child(2) .ovh-tab-icon { color: #7cc8ff; }
 html.is-app .ovh-tabbar .ovh-tab:nth-child(4) .ovh-tab-icon { color: #c9d4e6; }
 html.is-app .ovh-tabbar .ovh-tab:nth-child(5) .ovh-tab-icon { color: #e7edf6; }
-html.is-app .ovh-tab:not(.ovh-tab--home):not(.is-on) .ovh-tab-icon { opacity: .78; }
 
 /* ═══ The app's screens, one kit (owner 12-15, app only): titles leaning forward with a hard drop shadow, primary keys
    cut on the slant with a bevel, segmented tabs as slanted plates. The website keeps its own. ═══ */
