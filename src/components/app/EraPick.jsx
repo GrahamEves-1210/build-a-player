@@ -24,6 +24,9 @@ import { EASE_OUT } from '../../lib/motion'
 import './era-pick.css'
 import CommunityRosters from './CommunityRosters'
 
+// the league line in words the app's name filter keeps (it turns NFL / NBA into a bare PRO)
+const LEAGUE_WORD = { NFL: 'PRO FOOTBALL', 'NFL / AFL': 'PRO FOOTBALL, TWO LEAGUES', NBA: 'PRO BASKETBALL' }
+
 // CAREER'S ERA (football and basketball): when the career starts. A three-way switch (60s, 90s, TODAY) over one plate
 // that is the chosen era, dressed in that era's own print (the 60s a newspaper page, the 90s a satin jacket, today the
 // game's own panel). The plate is a control too: a tap on its left or right half, or a swipe, steps the era, and it
@@ -74,7 +77,7 @@ function Plate({ S, era, roster, className = '', ...rest }) {
   return (
     <div className={`era-plate era-plate--${era} ${className}`} style={{ '--era-n': String(m.stamp).length }} {...rest}>
       <span className="era-art" aria-hidden="true"><i /><i /><i /></span>
-      <span className="era-league">{m.league}</span>
+      <span className="era-league">{LEAGUE_WORD[m.league] ?? m.league}</span>
       <span className="era-stamp" data-stamp={m.stamp}>{m.stamp}</span>
       <span className="era-count"><span><b>{m.clubs}</b> TEAMS</span><span><b>{m.games}</b> GAMES</span></span>
       {names.length > 0 && <span className="era-names">{names.map(n => <i key={n}>{n}</i>)}</span>}

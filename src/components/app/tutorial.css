@@ -124,7 +124,7 @@ html.is-bucket .qc-sheet .ag-cta { background: linear-gradient(135deg, #fdba74, 
 
 /* the pointing hand (Tutorial.jsx Hand): under the button to tap, fingertip on it; comes in, taps twice, rests,
    taps once more after a pause (three rounds at most, then still); never takes a tap itself */
-.tut-hand { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; width: 54px; height: 73px;
+.tut-hand { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; width: 54px; height: 79px;
   transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .tut-hand svg { display: block; transform-origin: 30% 8%; animation: tut-hand-in .3s cubic-bezier(.2, .8, .2, 1) both, tut-hand-tap 3.6s .3s ease-in-out 3 both; }
 .tut-hand-tap { position: absolute; left: 5px; top: -4px; width: 22px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .55);

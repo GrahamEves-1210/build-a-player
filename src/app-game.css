@@ -9244,6 +9244,8 @@ html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip { gap: 0
 html:is(.is-app, .app-look) .game-layout:not(.ag-drop) .attr-chip .chip-val { font-size: 26px !important; line-height: 1 !important; }
 /* trait chips: a thin line of the grade's colour straight across the top (owner pick, 12-04) */
 html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { position: relative; overflow: hidden; border-top: 1px solid var(--ag-line, rgba(255,255,255,.1)) !important; }
+/* the trait chip wears a thin outline in its grade's colour (owner 12-15) */
+html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border: 1px solid var(--chip-col, var(--ag-line)) !important; }
 html:is(.is-app, .app-look) .attr-chip::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--chip-col); pointer-events: none; }
 html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip { padding-top: 6px !important; padding-bottom: 4px !important; }
 html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-val { line-height: .8 !important; }

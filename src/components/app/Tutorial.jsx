@@ -410,14 +410,14 @@ function Tour({ sport }) {
 // with its dark offset shadow. It sits under the button to tap, comes in, taps twice and then stays still; it taps
 // once more only after a few seconds with nothing tapped (three times at most), and leaves when the step moves on.
 const handOn = () => IS_APP || (import.meta.env.DEV && document.documentElement.classList.contains('dev-brand'))
-const HAND = 'M93 8 118 0 140 88 162 80 170 92 190 78 205 88 230 78 260 92 272 200 252 230 252 250 275 252 272 310 150 328 135 275 80 178 105 150 100 110Z'
+const HAND = 'M93 8 118 0 140 88 162 80 170 92 190 78 205 88 230 78 260 92 272 200 270 250 275 252 272 310 150 328 135 275 80 178 105 150 100 110Z'
 function Hand({ r, step }) {
   if (!r || !handOn()) return null
   // the fingertip lands a little inside the button's lower half, centred
   const x = r.left + r.width / 2, y = r.top + Math.min(r.height * 0.62, r.height - 8)
   return (
     <div className="tut-hand" key={step} style={{ transform: `translate(${x - 16}px, ${y - 2}px)` }} aria-hidden="true">
-      <svg viewBox="30 -10 260 350" width="54" height="73">
+      <svg viewBox="30 -10 260 380" width="54" height="79">
         <path d={HAND} transform="translate(-44 34)" fill="rgba(4,8,6,.55)" />
         <path d={HAND} fill="#fff" stroke="rgba(4,8,6,.35)" strokeWidth="4" strokeLinejoin="round" />
       </svg>
@@ -478,6 +478,12 @@ function Coach({ sport }) {
   const [bh, setBh] = useState(160)
   useLayoutEffect(() => { const h = bubble.current?.offsetHeight; if (h && Math.abs(h - bh) > 1) setBh(h) })
   const mem = useRef({ t0: Date.now(), seen: false, chips: false, picks: 0, scrolled: {} })
+  const [pressed, setPressed] = useState(null)
+  useEffect(() => {
+    const down = e => setPressed(e.target instanceof Element ? e.target : null)
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [])
   const view = useTracked(() => {
     const m = mem.current
     const { step, a } = readStep(m)
@@ -498,6 +504,7 @@ function Coach({ sport }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   const step = view.key
+  useEffect(() => { setPressed(null) }, [step])
   // the dock, More and anything else that leaves the game ask first (lib/liveLock.js, the live games' guard, with
   // nothing to forfeit); Back too. Off once the season is on screen: the tutorial has done its job by then
   const guarded = step !== 'season' && step !== 'gone'
@@ -522,12 +529,16 @@ function Coach({ sport }) {
   const pad = 6
   // where the hand points: the first trait on the pick step (the step's outline is all of them), the team list's
   // big SPIN on the team step (a team in Pick), else the step's own button; none on the season's last card or while it's quiet
-  const handR = step === 'pick' ? (document.querySelector('.drop-sheet:not(.is-open)') ? r : firstShown('.attr-chip')?.r)
-    : step === 'team' ? (firstShown('.tpm-card .spin-btn:not([disabled])') ?? firstShown('.tpm-team-btn'))?.r ?? null
-    : (step === 'spin' || step === 'more' || step === 'sim') ? r : null
+  const hit = step === 'pick' ? (document.querySelector('.drop-sheet:not(.is-open)') ? view.hit : firstShown('.attr-chip'))
+    : step === 'team' ? (firstShown('.tpm-card .spin-btn:not([disabled])') ?? firstShown('.tpm-team-btn'))
+    : (step === 'spin' || step === 'more' || step === 'sim') ? view.hit : null
+  // once the thing it points at is pressed, the hand goes (it never chases a trait flying to its slot); a new target
+  // or the next step brings it back
+  const tapped = pressed && ((step === 'pick' && pressed.closest?.('.attr-chip')) || (hit?.el && (hit.el === pressed || hit.el.contains(pressed) || pressed.contains(hit.el))))
+  const handR = tapped ? null : hit?.el === view.hit?.el ? r : hit?.r ?? null
   // a prompt under the target moves down clear of the hand, when the screen has the room
   if (p && p.below && handR && handOn()) {
-    const handFoot = handR.top + Math.min(handR.height * 0.62, handR.height - 8) + 75
+    const handFoot = handR.top + Math.min(handR.height * 0.62, handR.height - 8) + 84
     if (p.pos.top < handFoot && handFoot + bh <= (view.floor ?? window.innerHeight) - 8) p = { ...p, pos: { ...p.pos, top: handFoot } }
   }
   return (
