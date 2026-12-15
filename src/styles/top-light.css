@@ -50,7 +50,6 @@ html:is(.is-app, .app-look) .cat-pill.active { border-top-color: color-mix(in sr
 html:is(.is-app, .app-look) .hw-tracker-pills { border-top-color: var(--tl-edge); box-shadow: 0 4px 28px rgba(0, 0, 0, .5); }
 html:is(.is-app, .app-look) .ag-sandbox-main { border-top-color: var(--tl-edge); }
 html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-color: rgba(255, 236, 170, .85); }
-html:is(.is-app, .app-look):not([data-sport="baseball"]) :not(.tpm-overlay *).reels-wrap:not(.rs-on) .reel-outer:not(.reel-locked) { border-top-color: color-mix(in srgb, color-mix(in srgb, var(--ag-a1) 50%, #fff) 70%, transparent) !important; }
 html:is(.is-app, .app-look) .rcf-cta.is-locked { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--rcf-rule); }
 html.is-app.ovh-shell .ovh-bf-opts:not(.is-on) { border-top-color: var(--tl-edge); }
 html:is(.is-app, .app-look) .navbar .tab-pill.nav-pos-trigger { border-top-color: rgba(255, 255, 255, .42); }
@@ -75,7 +74,6 @@ html:is(.is-app, .app-look) .cr-sv-slot.is-empty .cr-sv-n { box-shadow: var(--tl
 
 /* Simulate Season's team picker: the card and its reel frame (neutral borders here) */
 html:is(.is-app, .app-look) .tpm-card { border-top-color: var(--tl-edge) !important; }
-html:is(.is-app, .app-look) .tpm-overlay .reel-outer:not(.reel-locked) { border-top-color: var(--tl-edge) !important; }
 html:is(.is-app, .app-look) .sk-moment-opts { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }
 
 /* ── Profile: the computer's side menu (a bordered panel) ── */
@@ -91,3 +89,9 @@ html:is(.is-app, .app-look) .pf2-sidenav { border-top-color: var(--tl-edge); }
 html:is(.is-app, .app-look) .ag-streak-track .ag-milestone { border-top-color: var(--tl-edge) !important; }
 html:is(.is-app, .app-look) .ag-streak-track .ag-milestone.is-reached { border-top-color: color-mix(in srgb, #ff8c3c 45%, #fff) !important; }
 html:is(.is-app, .app-look) .dv3-week-row { border-top-color: var(--tl-edge); }
+
+/* (owner 12-15) no top light on the wheels (the spin reels, the team picker's reel): removed above. */
+/* the spun player's card on the build screen: its own light, brighter than a panel's (a lit team-colour plate) */
+html:is(.is-app, .app-look) .spin-panel .qb-reveal-card.qb-reveal-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32) !important; }
+/* the trait chips: their thin grade-coloured outline lightens along the top, a light tint of its own colour */
+html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border-top-color: color-mix(in srgb, var(--chip-col, #888) 45%, #fff) !important; }
