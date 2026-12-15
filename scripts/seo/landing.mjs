@@ -12,8 +12,8 @@ function examples(sport, names) {
     const p = sport.people.find(pp => pp.name === n)
     if (!p) continue
     const x = p.primary
-    const best = topOf(x).slice(0, 3).map(e => `${sport.attr[e.t].label} ${letter(e.g)}`).join(', ')
-    out.push(`<li><a href="${sport.path}/ratings/${p.slug}">${esc(p.name)}</a> (${esc(x.teamName)}${x.kind === 'legend' ? ', legend' : ''}, ${esc(x.posShort)}): ${esc(best)}</li>`)
+    // (names only: no grades and no ratings pages, owner 12-15)
+    out.push(`<li>${esc(p.name)} (${esc(x.teamName)}${x.kind === 'legend' ? ', legend' : ''}, ${esc(x.posShort)})</li>`)
   }
   return out.join('\n          ')
 }
@@ -53,7 +53,6 @@ export async function soccerLanding({ title, desc }) {
         <ul>
           ${examples(s, ['Kylian Mbappé', 'Erling Haaland', 'Harry Kane', 'Lamine Yamal', 'Pelé', 'Ronaldo'])}
         </ul>
-        <p><a href="/soccer/ratings">Every soccer player&rsquo;s ratings</a></p>
         <h2>Questions</h2>
         ${faqHtml(faq)}
       </main>`

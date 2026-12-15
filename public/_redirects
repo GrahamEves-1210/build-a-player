@@ -1,7 +1,12 @@
 /wiki/faq /wiki 301
 /wiki/seasons /wiki/gameplay 301
 /wiki/leaderboards /wiki/rewards 301
-/wiki/behind-the-scenes /wiki/ratings 301
+/wiki/behind-the-scenes /wiki 301
+/wiki/ratings /wiki 301
+/soccer/ratings /soccer 301
+/soccer/ratings/* /soccer 301
+/baseball/ratings /baseball 301
+/baseball/ratings/* /baseball 301
 /wiki/creators /wiki 301
 /wiki/creators/ /wiki 301
 /* /index.html 200
