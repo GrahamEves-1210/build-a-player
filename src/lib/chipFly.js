@@ -39,7 +39,7 @@ export function flyChipTo(dot) {
 // the spot it was struck and springs back with a touch of overshoot, flat (no turn), while the hit limb lights up: a
 // wash of colour runs out through the body from the impact point, held inside the figure's outline, and fades.
 // (Silhouette.jsx calls this when flyChipTo says the chip went to the figure)
-export const LAND_MS = 330
+export const LAND_MS = 210
 export function impactTilt(fig, dot, color = '#62e29f') {
   if (!fig || !dot || typeof fig.animate !== 'function') return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
@@ -70,34 +70,40 @@ export function impactTilt(fig, dot, color = '#62e29f') {
 // the light running through the body: a disc of the grade's colour growing from the hit, masked to the figure's own
 // outline (its biggest image), then gone
 function wash(fig, x, y, color) {
-  const imgs = [...fig.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth && i.getBoundingClientRect().width > 0)
-  const base = imgs.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
-  if (!base) return
+  const imgs = [...fig.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth && i.offsetWidth > 0)
+  const base = imgs.sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0]
+  if (!base || !base.parentElement) return
+  // laid out in the image's own box, beside it (the figure is drawn scaled: screen measurements put it off the body);
+  // the hit point carried into that box's own units
   const fr = fig.getBoundingClientRect(), br = base.getBoundingClientRect()
+  const k = br.width / base.offsetWidth || 1
+  x = (x + fr.left - br.left) / k; y = (y + fr.top - br.top) / k
   const box = document.createElement('div')
   const src = `url("${base.currentSrc || base.src}")`
-  // the mask drawn the way the image is (object-fit contain, centred, on the 3D figure): else it sits off the body
+  // the mask drawn the way the image is (object-fit contain, centred, on the 3D figure)
   const cs = getComputedStyle(base)
   const fit = cs.objectFit === 'contain' || cs.objectFit === 'cover' ? cs.objectFit : '100% 100%'
   const pos = cs.objectPosition || 'center'
   Object.assign(box.style, {
-    position: 'absolute', left: `${br.left - fr.left}px`, top: `${br.top - fr.top}px`, width: `${br.width}px`, height: `${br.height}px`,
-    pointerEvents: 'none', zIndex: '60', overflow: 'hidden',
+    position: 'absolute', left: `${base.offsetLeft}px`, top: `${base.offsetTop}px`, width: `${base.offsetWidth}px`, height: `${base.offsetHeight}px`,
+    pointerEvents: 'none', zIndex: '60', overflow: 'hidden', transform: cs.transform !== 'none' ? cs.transform : '', transformOrigin: cs.transformOrigin,
     WebkitMaskImage: src, maskImage: src, WebkitMaskSize: fit, maskSize: fit, WebkitMaskPosition: pos, maskPosition: pos, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
   })
-  const r = Math.max(br.width, br.height) * 0.5
+  const W = base.offsetWidth, H = base.offsetHeight
+  const r = Math.max(W, H) * 0.5
   const disc = document.createElement('div')
   Object.assign(disc.style, {
-    position: 'absolute', left: `${x - (br.left - fr.left) - r}px`, top: `${y - (br.top - fr.top) - r}px`, width: `${r * 2}px`, height: `${r * 2}px`,
-    borderRadius: '50%', background: `radial-gradient(circle, ${color} 0%, ${color} 35%, transparent 70%)`,
+    position: 'absolute', left: `${x - r}px`, top: `${y - r}px`, width: `${r * 2}px`, height: `${r * 2}px`,
+    borderRadius: '50%', background: `radial-gradient(circle, ${color} 0%, ${color} 48%, transparent 72%)`,
   })
   box.appendChild(disc)
-  fig.appendChild(box)
+  base.parentElement.appendChild(box)
   const a = disc.animate([
-    { transform: 'scale(0.1)', opacity: 0.75 },
-    { transform: 'scale(0.55)', opacity: 0.6, offset: 0.35 },
+    { transform: 'scale(0.22)', opacity: 0.95 },
+    { transform: 'scale(0.55)', opacity: 0.85, offset: 0.3 },
+    { transform: 'scale(0.95)', opacity: 0.45, offset: 0.65 },
     { transform: 'scale(1.25)', opacity: 0 },
-  ], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' })
+  ], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' })
   a.onfinish = a.oncancel = () => box.remove()
 }
 
@@ -118,7 +124,7 @@ function fly(p, to, endScale) {
     { transform: 'translate(0, 0) scale(1)', opacity: 1 },
     { transform: `translate(${tx * 0.55}px, ${ty * 0.55}px) scale(${(1 + endScale) / 2.2})`, opacity: 0.95, offset: 0.55 },
     { transform: `translate(${tx}px, ${ty}px) scale(${endScale})`, opacity: 0 },
-  ], { duration: 420, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' })
+  ], { duration: 260, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' })
   a.onfinish = a.oncancel = () => ghost.remove()
 }
 
@@ -133,6 +139,6 @@ function ring(dot) {
     { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
     { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.62 },
     { transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0 },
-  ], { duration: 640, easing: 'linear' })
+  ], { duration: 400, easing: 'linear' })
   a.onfinish = a.oncancel = () => r.remove()
 }
