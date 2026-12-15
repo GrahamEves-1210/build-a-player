@@ -278,7 +278,7 @@ function BaseballSoon({ title, onBack }) {
   return (
     <div className="ag-screen ag-screen--baseball bb-soon">
       <div className="bb-soon-inner">
-        <span className="bb-soon-tag">BASEBALL · COMING SOON</span>
+        <span className="bb-soon-tag">BASEBALL · CHRISTMAS EVE</span>
         <h1 className="bb-soon-title">{title}</h1>
         <button className="bb-soon-back" onClick={onBack}>BACK TO HOME</button>
       </div>

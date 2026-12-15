@@ -196,7 +196,7 @@ function SportSwitch({ sport }) {
         <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon) go(id) }}>
           {tag && <i className="ag-sport-tag">{tag}</i>}
           <span className="ag-sport-ico">{soon && sport !== id ? <IconLock size={15} /> : <Icon size={20} />}</span>
-          <span className="ag-sport-txt"><b>{label}</b>{soon && sport !== id && <small className="ag-sport-soon">COMING SOON</small>}</span>
+          <span className="ag-sport-txt"><b>{label}</b>{soon && sport !== id && <small className="ag-sport-soon">{id === 'baseball' ? 'CHRISTMAS EVE' : 'COMING SOON'}</small>}</span>
         </button>
       ))}
     </div>

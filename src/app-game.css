@@ -9340,3 +9340,5 @@ html:is(.is-app, .app-look):not(.x) .game-layout.ag-drop .spin-panel .attr-chip 
 html:is(.is-app, .app-look):not(.x) .game-layout.ag-drop .spin-panel .attr-chip .chip-text { width: 100% !important; flex: 0 0 auto !important; text-align: center !important; align-items: center !important; }
 html:is(.is-app, .app-look):not(.x) .game-layout.ag-drop .spin-panel .attr-chip .chip-name { display: block !important; width: 100% !important; text-align: center !important; margin: 0 !important; }
 html:is(.is-app, .app-look):not(.x) .game-layout.ag-drop .spin-panel .attr-chip .chip-val { width: 21px !important; height: 21px !important; min-width: 21px !important; font-size: 11px !important; flex: 0 0 auto !important; }
+/* baseball's date under its name (CHRISTMAS EVE, owner 12-15): a touch tighter so it sits inside the tile on a phone */
+.ag-sport-btn--baseball .ag-sport-soon { letter-spacing: .08em; }
