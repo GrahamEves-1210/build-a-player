@@ -50,7 +50,7 @@ export function impactTilt(fig, dot) {
   const sx = push(nx), sy = push(ny)
   // pushed back from the hit, in depth: the whole figure turns as one flat card about its own middle (left/right hit
   // turns it about the upright axis, high/low hit about the level one) and comes straight back. No lean, no wobble.
-  const at = k => `perspective(900px) rotateY(${(sx * 13 * k).toFixed(2)}deg) rotateX(${(-sy * 9 * k).toFixed(2)}deg)`
+  const at = k => `perspective(900px) rotateY(${(sx * 4 * k).toFixed(2)}deg) rotateX(${(-sy * 2.5 * k).toFixed(2)}deg)`
   // the figure is several stacked siblings (base image, paint overlay, the 3D light layers): every one of them moves
   // together about the same point, while the dots, lines and cards stay put
   const parts = [...(fig.parentElement?.children || [fig])].filter(el =>
