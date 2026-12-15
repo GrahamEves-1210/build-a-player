@@ -436,7 +436,7 @@ function AppPassWeb({ onClose }) {
         </div>
 
         {!bp.owned && sells && !bp.over && (
-          <div className="bp-buy ag-pop" style={{ '--d': '60ms' }}>
+          <div className="bp-buy ag-pop">
             <span className="bp-buy-txt">
               <span className="ag-eyebrow">PREMIUM TRACK</span>
               <b>{value.items} pass-only items · {value.coins.toLocaleString()} coins</b>

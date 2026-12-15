@@ -184,7 +184,7 @@ function Card({ c, data, color, i, small = false }) {
   const team = (data.teamBy ??= new Map(data.teams.map(t => [t.short, t]))).get(player.team)
   const c1 = player.color || team?.color || color || '#2a3038', c2 = player.color2 || team?.color2 || '#000000'
   return (
-    <div className={`ag-ct ag-rar-${rank}${owned ? '' : ' is-locked'}`} style={{ '--tc': c1, '--tc2': c2, '--d': `${Math.min(i, 30) * 22}ms` }}>
+    <div className={`ag-ct ag-rar-${rank}${owned ? '' : ' is-locked'}`} style={{ '--tc': c1, '--tc2': c2 }}>
       <div className="ag-ct-photo">
         {owned && player.number != null && <span className="ag-ct-num">{player.number}</span>}
         <img className="ag-ct-logo" src={data.logo(player.team)} alt="" loading="lazy" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />
@@ -206,7 +206,7 @@ function SetTile({ s, onOpen, i }) {
   const done = s.owned === s.total
   const cls = `ag-set${s.kind === 'team' ? '' : ' ag-set--text'}${done ? ' is-complete' : ''}${s.owned === 0 ? ' is-empty' : ''}${s.gold ? ' ag-set--gold' : ''}${s.purple ? ' ag-set--purple' : ''}`
   return (
-    <button className={cls} style={{ '--tc': s.color ?? (s.gold ? '#D4AF37' : s.purple ? '#a855f7' : 'var(--fb-btn-top)'), '--d': `${Math.min(i, 16) * 18}ms` }} onClick={onOpen}>
+    <button className={cls} style={{ '--tc': s.color ?? (s.gold ? '#D4AF37' : s.purple ? '#a855f7' : 'var(--fb-btn-top)') }} onClick={onOpen}>
       {s.kind === 'team'
         ? <><img src={s.logo} alt={s.short} className="ag-set-tile-logo" loading="lazy" /></>
         : <><span className="ag-set-kind-title">{s.title}</span><span className="ag-set-kind-sub">{s.sub}</span></>}
@@ -318,7 +318,7 @@ export default function AppCards({ sport: startSport, onClose }) {
       </div>
 
       <div className="ag-screen-body">
-        <div className="ag-card ag-coll-sum ag-pop" style={{ '--d': '0ms' }}>
+        <div className="ag-card ag-coll-sum ag-pop">
           <div className="ag-coll-main">
             <span className="ag-coll-num">{totals.owned}<small>/{totals.total}</small></span>
             <span className="ag-coll-bar"><span style={{ width: `${totals.total ? (totals.owned / totals.total) * 100 : 0}%` }} /></span>
@@ -351,7 +351,7 @@ export default function AppCards({ sport: startSport, onClose }) {
         {data && !openSet && recent.length === 0 && <EmptyState kind="cards" title="No cards yet">Every player revealed in a spin lands here.</EmptyState>}
 
         {data && !openSet && recent.length > 0 && (
-          <section className="ag-pop" style={{ '--d': '40ms' }}>
+          <section className="ag-pop">
             <div className="ag-row-head"><SectionHead>Recent pulls</SectionHead></div>
             <div className="ag-recent">
               {recent.map((c, i) => <Card key={c.key} c={c} data={data[c.sport]} i={i} small />)}
@@ -360,7 +360,7 @@ export default function AppCards({ sport: startSport, onClose }) {
         )}
 
         {data && openSet ? (
-          <section className="ag-set-view ag-pop" style={{ '--d': '0ms' }}>
+          <section className="ag-set-view ag-pop">
             <button className="ag-set-back" onClick={() => setOpen(null)}><IconArrow size={16} style={{ transform: 'rotate(180deg)' }} /> ALL SETS</button>
             <div className="ag-set-head" style={{ '--tc': openSet.color ?? (openSet.gold ? '#D4AF37' : openSet.purple ? '#a855f7' : 'var(--fb-btn-top)') }}>
               {openSet.logo ? <img src={openSet.logo} alt="" className="ag-set-logo" /> : <span className="ag-set-logo ag-set-logo--icon">{openSet.gold ? <IconCrown size={22} /> : <IconStar size={22} />}</span>}
@@ -379,7 +379,7 @@ export default function AppCards({ sport: startSport, onClose }) {
           </section>
         ) : data && (
           <>
-            <div className="ag-chips ag-chips--scroll ag-pop" style={{ '--d': '70ms' }}>
+            <div className="ag-chips ag-chips--scroll ag-pop">
               {KINDS.map(k => <button key={k.id} className={`ag-chip${kind === k.id ? ' is-on' : ''}`} onClick={() => setKind(k.id)}>{k.label}</button>)}
             </div>
             {shown.map(g => (

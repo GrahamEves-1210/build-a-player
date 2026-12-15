@@ -52,7 +52,7 @@ export function ProCard({ delay, home = false }) {
   )
   return (
     <div className="pro-card-wrap">
-      <button className="pro-card ag-pop" style={delay ? { '--d': delay } : undefined} onClick={() => nav('pro')}>
+      <button className="pro-card ag-pop" onClick={() => nav('pro')}>
         {/* Black Friday (lib/pass.js PRO_SALE's days): monthly Pro's first month half off on Stripe; Google Play has no sale */}
         {sale}
         <span className="pc-main">

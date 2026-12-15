@@ -224,7 +224,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
         ) : view === 'howto' ? (
           <div className="ag-steps">
             {STEPS.map((s, i) => (
-              <div key={s.title} className="ag-step ag-pop" style={{ '--d': `${i * 60}ms` }}>
+              <div key={s.title} className="ag-step ag-pop">
                 <span className="ag-step-num">{i + 1}</span>
                 <span className="ag-step-txt">
                   <span className="ag-step-title">{s.title}</span>
@@ -232,7 +232,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
                 </span>
               </div>
             ))}
-            <button className="ag-btn ag-cta ag-pop" style={{ '--d': '260ms' }} onClick={go(() => nav('play'))}>START DRAFTING</button>
+            <button className="ag-btn ag-cta ag-pop" onClick={go(() => nav('play'))}>START DRAFTING</button>
           </div>
         ) : (
           <>

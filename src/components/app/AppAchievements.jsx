@@ -59,7 +59,7 @@ export default function AppAchievements({ onClose }) {
         </span>
       </div>
       {waiting.length > 0 && (
-        <button className="ach-claimall ag-pop" style={{ '--d': '60ms' }} onClick={claimAll}>
+        <button className="ach-claimall ag-pop" onClick={claimAll}>
           <span><b>{waiting.length} {waiting.length === 1 ? 'REWARD' : 'REWARDS'} WAITING</b><small>{p.signedIn ? <><span className="gain"><XpIco /> +{waitXp.toLocaleString()}</span>{waitCoins ? <> · <span className="gain"><span className="coin-ico coin-ico--sm" /> +{waitCoins.toLocaleString()}</span></> : null}</> : 'Sign in to collect them'}</small></span>
           <span className="ach-claimall-go">{p.signedIn ? 'CLAIM ALL' : 'SIGN IN'}</span>
         </button>
@@ -75,7 +75,7 @@ export default function AppAchievements({ onClose }) {
             const Glyph = GLYPHS[a.glyph] ?? GLYPHS.star
             const item = a.item ? itemById(a.item) : null
             return (
-              <div key={a.id} className={`ach-row ag-pop${unlocked ? (claimed ? ' is-done' : ' is-claim') : ''}`} style={{ '--d': `${i * 30}ms` }}>
+              <div key={a.id} className={`ach-row ag-pop${unlocked ? (claimed ? ' is-done' : ' is-claim') : ''}`}>
                 <span className="ach-ico">{claimed ? <IconCheck size={20} /> : <Glyph size={22} />}</span>
                 <span className="ach-txt">
                   <span className="ach-title">{a.title}</span>

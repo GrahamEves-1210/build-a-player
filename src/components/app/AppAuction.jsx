@@ -468,7 +468,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
         </div>
         <div className="cp-seats au-seats">
           {seats.map((p, i) => (
-            <div key={i} className={`cp-seat ent-host${p ? '' : ' is-open'}${p?.vid === mine ? ' is-me' : ''}`} style={{ '--d': `${i * 50}ms` }}>
+            <div key={i} className={`cp-seat ent-host${p ? '' : ' is-open'}${p?.vid === mine ? ' is-me' : ''}`}>
               {p && <Entrance key={p.vid} cos={p.cos} />}
               {p ? <Pic p={p} me={mine} /> : <span className="cp-av">?</span>}
               <span className="cp-seat-name">{p ? <Name p={p} me={mine} /> : 'Open seat'}</span>

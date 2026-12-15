@@ -127,7 +127,7 @@ function LiveCorner({ n }) {
 
 function Hud({ user }) {
   return (
-    <div className="agc-hud ag-pop" style={{ '--d': '0ms' }}>
+    <div className="agc-hud ag-pop">
       <PlayerChip user={user} onClick={() => nav('profile')} />
       <CoinPill className="ag-hud-coins" />
       {/* the old Leaderboards button: today's Ranks page (the dock's Ranks tab) */}
@@ -143,7 +143,7 @@ function SportSwitch({ sport }) {
   // (three sports once soccer is on: SPORTS in AppHome)
   const three = SPORTS.length > 2
   return (
-    <div className={`agc-sport agc-sport--${sport}${three ? ' agc-sport--three' : ''}${SPORTS.length > 3 ? ' agc-sport--four' : ''} ag-pop`} style={{ '--d': '30ms', ...(three ? { '--si': Math.max(0, SPORTS.findIndex(s => s.id === sport)) } : {}) }} role="tablist" aria-label="Sport">
+    <div className={`agc-sport agc-sport--${sport}${three ? ' agc-sport--three' : ''}${SPORTS.length > 3 ? ' agc-sport--four' : ''} ag-pop`} style={{ ...(three ? { '--si': Math.max(0, SPORTS.findIndex(s => s.id === sport)) } : {}) }} role="tablist" aria-label="Sport">
       <span className="agc-sport-thumb" aria-hidden="true" />
       {SPORTS.map(({ id, label, Icon, soon }) => (
         <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon) go(id) }}>
@@ -234,7 +234,7 @@ function CareerArt() {
 
 function ModeCard({ tone, title, badge, onClick, mark: Mark, isNew, delay }) {
   return (
-    <button className={`ag-mode${tone ? ` ag-mode--${tone}` : ''} ag-pop`} style={{ '--d': delay }} onClick={onClick}>
+    <button className={`ag-mode${tone ? ` ag-mode--${tone}` : ''} ag-pop`} onClick={onClick}>
       {Mark && <span className="agc-mode-mark"><Mark size={92} /></span>}
       {isNew && <span className="agc-mode-new">NEW</span>}
       <span className="agc-mode-title">{title}</span>
@@ -262,7 +262,7 @@ function PlayersOfDay() {
   const t = myToday()
   const inTop = !!rows?.some(r => r.id === me)
   return (
-    <section className="agc-potd ag-pop" style={{ '--d': '420ms' }} aria-label="Players of the Day">
+    <section className="agc-potd ag-pop" aria-label="Players of the Day">
       <div className="agc-potd-head">
         <span className="agc-potd-crown"><IconCrown size={18} /></span>
         <span className="agc-potd-titles">
@@ -389,7 +389,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           <SportSwitch sport={sport} />
         </div>
 
-        <div className="agc-brand ag-pop" style={{ '--d': '60ms' }}>
+        <div className="agc-brand ag-pop">
           <OnlineNow />
           <img src="/bap-mark.webp" alt="" className="agc-brand-mark" draggable={false} />
           <div className="agc-wordmark">
@@ -401,7 +401,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
         </div>
 
         {/* Character-select stage under stadium lights */}
-        <div className="agc-stage ag-pop" style={{ '--d': '120ms' }}>
+        <div className="agc-stage ag-pop">
           <div className="agc-stage-photo" />
           <div className="agc-stage-beam" />
           <div className={`agc-figure agc-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position}>
@@ -422,7 +422,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
         </div>
 
         {/* Position select */}
-        <div className={`ag-positions${isBucket || isSoccer || isBaseball ? ' ag-positions--two' : ''} ag-pop`} style={{ '--d': '180ms' }} role="tablist" aria-label="Position">
+        <div className={`ag-positions${isBucket || isSoccer || isBaseball ? ' ag-positions--two' : ''} ag-pop`} role="tablist" aria-label="Position">
           {positions.map(o => {
             const on = o.pos === position
             if (o.disabled) {
@@ -446,7 +446,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
 
         {/* a build in progress: PLAY is Home now, so it waits here, right above the modes */}
         {resume && (
-          <button className="ag-resume ag-resume--top ag-pop" style={{ '--d': '200ms' }} onClick={resume.onClick}>
+          <button className="ag-resume ag-resume--top ag-pop" onClick={resume.onClick}>
             <span className="ag-resume-icon"><IconPlay size={18} /></span>
             <span className="ag-card-txt">
               <span className="ag-eyebrow">BUILD IN PROGRESS</span>
@@ -465,7 +465,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
         <div className="ag-extras">
           {/* College Football: a football mode, first and full width (logos only: lib/cfbLive.js) */}
           {!isBucket && !isSoccer && !isBaseball && onCFB && (
-            <button className="ag-way ag-mc ag-mc--cfb ag-cfb--classic ag-pop" style={{ '--d': '240ms', gridColumn: '1 / -1' }} onClick={onCFB}>
+            <button className="ag-way ag-mc ag-mc--cfb ag-cfb--classic ag-pop" style={{ gridColumn: '1 / -1' }} onClick={onCFB}>
               <span className="ag-mc-head"><b>COLLEGE FOOTBALL</b><small>Conference spin · Heisman race</small></span>
               <span className="ag-cfb-band" aria-hidden="true">
                 {CFB_CARD_SCHOOLS.map(sc => <img key={sc} src={`/logos/cfb/${sc}.png`} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
@@ -474,7 +474,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           )}
           {/* College Basketball: the same card on basketball's Home (logos only: lib/cbbLive.js) */}
           {isBucket && onCBB && (
-            <button className="ag-way ag-mc ag-mc--cfb ag-mc--cbb ag-cfb--classic ag-pop" style={{ '--d': '240ms', gridColumn: '1 / -1' }} onClick={onCBB}>
+            <button className="ag-way ag-mc ag-mc--cfb ag-mc--cbb ag-cfb--classic ag-pop" style={{ gridColumn: '1 / -1' }} onClick={onCBB}>
               <span className="ag-mc-head"><b>COLLEGE BASKETBALL</b><small>Conference spin · March Madness</small></span>
               <span className="ag-cfb-band" aria-hidden="true">
                 {CBB_CARD_LOGOS.map(sc => <img key={sc} src={sc} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
@@ -484,7 +484,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           {/* Basketball: Blacktop is the online hub — 3v3 lobbies, and 1v1 from inside it.
               Styled like the Blacktop menu it opens: the orange 3V3 / 1V1 tags, warm panel, orange go */}
           {isBucket && onBlacktop && (
-            <button className={`ag-blacktop ag-blacktop--menu ag-pop${btLive ? ' is-live' : ''}`} style={{ '--d': '250ms' }} onClick={onBlacktop}>
+            <button className={`ag-blacktop ag-blacktop--menu ag-pop${btLive ? ' is-live' : ''}`} onClick={onBlacktop}>
               <BlacktopArt />
               <LiveCorner n={btLive ? 0 : here.blacktop} />
               <span className="ag-bt-tags" aria-hidden="true"><span className="bt-mode-tag">2V2</span><span className="bt-mode-tag">3V3</span></span>
@@ -496,7 +496,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
             </button>
           )}
           {onCareer && (
-            <button className={`ag-crmode ag-pop${career ? ' is-live' : ''}`} style={{ '--d': '260ms' }} onClick={onCareer}>
+            <button className={`ag-crmode ag-pop${career ? ' is-live' : ''}`} onClick={onCareer}>
               <CareerArt />
               <span className="ag-card-txt">
                 <span className="ag-eyebrow">{career ? `${career.sport === 'bucket' ? (career.pos === 'big' ? 'BIG' : 'GUARD') : career.pos.toUpperCase()} · ${career.phase === 'college' ? 'IN COLLEGE' : career.phase === 'draft' ? (career.sport === 'soccer' ? 'ACADEMY' : 'DRAFT DAY') : career.phase === 'retired' ? 'CAREER OVER' : `YEAR ${career.year + 1} · AGE ${career.age}`}` : 'MULTI-SEASON · SAVES AS YOU GO'}</span>
@@ -506,7 +506,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
             </button>
           )}
           {onAuction && (
-            <button className="ag-compete ag-way--auction ag-pop" style={{ '--d': '300ms' }} onClick={onAuction}>
+            <button className="ag-compete ag-way--auction ag-pop" onClick={onAuction}>
               <GavelArt />
               <LiveCorner n={cpHere} />
               <span className="ag-card-txt">
@@ -521,7 +521,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           )}
           {/* Franchise (football, lib/franchiseLive.js): while its switch is on, its row takes SQUAD BUILDER's place */}
           {onFranchise && !isBucket && !isSoccer && !isBaseball ? <FranchiseCardClassic onClick={onFranchise} /> : onSquad && (
-          <button className={`ag-squad ag-pop${squad ? ' is-live' : ''}`} style={{ '--d': '350ms' }} onClick={onSquad}>
+          <button className={`ag-squad ag-pop${squad ? ' is-live' : ''}`} onClick={onSquad}>
             <SquadArt />
             <span className="ag-card-txt">
               <span className="ag-eyebrow">{!squad ? 'ONE SEASON · YOUR SQUAD'
@@ -538,7 +538,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           )}
           {isSoccer || isBaseball ? (
             !soon?.salary && (
-              <button className="ag-mini ag-mini--purple ag-pop" style={{ '--d': '380ms', gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
+              <button className="ag-mini ag-mini--purple ag-pop" style={{ gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
                 <span className="ag-mini-flag">DAILY</span>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
                 <span className="ag-mini-sub">{isBaseball ? 'Build on a budget' : 'Build a striker on a budget'}</span>
@@ -546,7 +546,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
             )
           ) : isBucket ? (
             <>
-              <button className="ag-mini ag-mini--purple ag-pop" style={{ '--d': '380ms', gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
+              <button className="ag-mini ag-mini--purple ag-pop" style={{ gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
                 <span className="ag-mini-flag">DAILY</span>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
                 <span className="ag-mini-sub">Build on a budget</span>
@@ -554,12 +554,12 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
             </>
           ) : (
             <>
-              <button className="ag-mini ag-mini--purple ag-pop" style={{ '--d': '330ms' }} onClick={() => start('salarycap')}>
+              <button className="ag-mini ag-mini--purple ag-pop" onClick={() => start('salarycap')}>
                 <span className="ag-mini-flag">DAILY</span>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
                 <span className="ag-mini-sub">Build a QB on a budget</span>
               </button>
-              <button className="ag-mini ag-pop" style={{ '--d': '360ms' }} onClick={onDepthChart}>
+              <button className="ag-mini ag-pop" onClick={onDepthChart}>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconClipboard size={17} /> THE DEPTH CHART</span>
                 <span className="ag-mini-sub" style={{ color: '#fbbf24' }}>Sort the stars by the stat</span>
               </button>
