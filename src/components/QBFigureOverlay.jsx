@@ -266,9 +266,9 @@ export default function QBFigureOverlay({ build, className }) {
             <defs><mask id="qb3d-wrist-m" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
               <g fill="#fff" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
               {/* (and the hairline between the two shapes, edge to edge along the limb's own outline: nothing past it) */}
-              <path fill="#fff" d="M366 224.2L370 225.8L372 226.6L378 227.4L377 259.7L372 258.4L367 257L365 256.1L362 254.2Z" />
+              <path fill="#fff" d="M358.2 221.8L358.0 253.0L362.5 254.5L365.0 257.0L379.8 260.8L379.8 227.8L374.0 226.2L370.8 226.0Z" />
             </mask></defs>
-            <path d="M373 219Q374.5 242 365 264" fill="none" stroke={armSk()} strokeWidth="8" strokeLinecap="butt" mask="url(#qb3d-wrist-m)" />
+            <path d="M369 216Q370.5 242 361 266" fill="none" stroke={armSk()} strokeWidth="18" strokeLinecap="butt" mask="url(#qb3d-wrist-m)" />
           </>)}
           {is3d && has('size') && (() => {
             const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
