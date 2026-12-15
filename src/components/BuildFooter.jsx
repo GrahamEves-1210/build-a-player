@@ -4,7 +4,8 @@
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
 import './buildFooter.css'
 import './app/ovh-build.css'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { easeOut } from '../lib/useCountUp'
 import OvhSheet from './app/ovh/Sheet'
 import { IconSliders } from './app/icons'
 import { IS_APP } from '../lib/platform'
@@ -50,6 +51,38 @@ function OvrRing({ ovr, filled, total }) {
   )
 }
 
+// The OVR as a pick lands (owner 12-15): it counts from the old number to the new one, and the change rises off it
+// ("+3", or "−2" when a weak trait pulls it down). Waits for the chip to land first (lib/chipFly LAND_MS)
+function OvrTick({ value }) {
+  const [v, setV] = useState(value)
+  const [delta, setDelta] = useState(null)   // { n, k }
+  const prev = useRef(value)
+  useEffect(() => {
+    const from = prev.current
+    prev.current = value
+    if (value == null || from == null || value === from) { setV(value); return }
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('bap-reduce-motion')) { setV(value); return }
+    let raf, t0
+    const wait = setTimeout(() => {
+      setDelta({ n: value - from, k: performance.now() })
+      const step = now => {
+        t0 ??= now
+        const t = Math.min(1, (now - t0) / 520)
+        setV(Math.round(from + (value - from) * easeOut(t)))
+        if (t < 1) raf = requestAnimationFrame(step)
+      }
+      raf = requestAnimationFrame(step)
+    }, 300)
+    return () => { clearTimeout(wait); cancelAnimationFrame(raf); setV(value) }
+  }, [value])
+  return (
+    <>
+      <span className="rcf-ovr-num">{v ?? '--'}</span>
+      {delta && delta.n !== 0 && <span key={delta.k} className={`rcf-ovr-delta${delta.n < 0 ? ' is-down' : ''}`} aria-hidden="true">{delta.n > 0 ? `+${delta.n}` : `−${-delta.n}`}</span>}
+    </>
+  )
+}
+
 function ShareIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -77,7 +110,7 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
         <div className={`rcf-ovr${shown ? '' : ' is-empty'}`}>
           <OvrRing ovr={ovr} filled={filled} total={total} />
           <div className="rcf-ovr-in">
-            <span key={shown ?? 'none'} className="rcf-ovr-num">{shown ?? '--'}</span>
+            <OvrTick value={shown} />
             <span className="rcf-ovr-lbl">OVR</span>
           </div>
         </div>

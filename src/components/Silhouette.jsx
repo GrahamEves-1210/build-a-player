@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useLayoutEffect, useEffect, useCallback, useMemo } from 'react'
 import { flyChipTo, impactTilt, LAND_MS } from '../lib/chipFly'
+import { spectrumColor } from '../lib/gradeColors'
 import { ATTR, TYPES, CATEGORIES, QB_PHYSICALS } from '../data/qbs'
 import { RB_CATEGORIES, RB_PHYSICALS } from '../data/rbs'
 import { WR_CATEGORIES, WR_PHYSICALS } from '../data/wrs'
@@ -591,7 +592,9 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
     // as it lands (on the figure, or on the phone's top bar; a dragged chip lands at once), the figure takes the hit
     // from that slot's side. Not cancelled when the build changes again: a later re-render must not eat the hit
     clearTimeout(tiltTimer.current)
-    tiltTimer.current = setTimeout(() => impactTilt(tiltRef.current, dot), where === 'figure' ? LAND_MS : where === 'bar' ? LAND_MS + 120 : 0)
+    const v = build[filled[0]]?.val ?? build[filled[0]]?.value
+    const col = typeof v === 'number' ? spectrumColor(v) : undefined
+    tiltTimer.current = setTimeout(() => impactTilt(tiltRef.current, dot, col), where === 'figure' ? LAND_MS : where === 'bar' ? LAND_MS + 120 : 0)
   }, [build])
   useEffect(() => () => clearTimeout(tiltTimer.current), [])
   useLayoutEffect(() => { onDropRef.current = onDrop }, [onDrop])
@@ -1165,7 +1168,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
           <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
           {QB3D_DIM.map(k => <img key={k} src={`/qb3d/dim-${k}.webp`} alt="" className={`qb3d-l qb3d-dim${build?.[k] ? ' qb3d-dim--off' : ''}`} draggable={false} />)}
-            <img src="/qb3d/dim-ball.webp" alt="" className={`qb3d-l qb3d-dim qb3d-dim--ball${build?.arm ? ' qb3d-dim--off' : ''}`} draggable={false} />
+            <img src="/qb3d/dim-ball.webp" alt="" className={`qb3d-l qb3d-dim qb3d-dim--ball${build?.accuracy ? ' qb3d-dim--off' : ''}`} draggable={false} />
         </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>

@@ -35,36 +35,66 @@ export function flyChipTo(dot) {
   return 'figure'
 }
 
-// The figure takes the hit as the chip lands: it tips away from the spot it was struck, a few degrees, and springs
-// straight back (Silhouette.jsx calls this when flyChipTo says the chip went to the figure)
+// The figure takes the hit as the chip lands (owner 12-15, in place of the tilt): it's nudged a few pixels away from
+// the spot it was struck and springs back with a touch of overshoot, flat (no turn), while the hit limb lights up: a
+// wash of colour runs out through the body from the impact point, held inside the figure's outline, and fades.
+// (Silhouette.jsx calls this when flyChipTo says the chip went to the figure)
 export const LAND_MS = 330
-export function impactTilt(fig, dot) {
+export function impactTilt(fig, dot, color = '#62e29f') {
   if (!fig || !dot || typeof fig.animate !== 'function') return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   const f = fig.getBoundingClientRect(), d = dot.getBoundingClientRect()
   if (!f.width || !f.height) return
-  const nx = Math.max(-1, Math.min(1, ((d.left + d.width / 2) - (f.left + f.width / 2)) / (f.width / 2)))
-  const ny = Math.max(-1, Math.min(1, ((d.top + d.height / 2) - (f.top + f.height / 2)) / (f.height / 2)))
+  const cx = d.left + d.width / 2, cy = d.top + d.height / 2
+  const nx = Math.max(-1, Math.min(1, (cx - (f.left + f.width / 2)) / (f.width / 2)))
+  const ny = Math.max(-1, Math.min(1, (cy - (f.top + f.height / 2)) / (f.height / 2)))
   // a slot near the middle still gives a clear knock: at least half strength on each axis
   const push = v => Math.sign(v || 1) * Math.max(0.5, Math.abs(v))
   const sx = push(nx), sy = push(ny)
-  // pushed back from the hit, in depth: the whole figure turns as one flat card about its own middle (left/right hit
-  // turns it about the upright axis, high/low hit about the level one) and comes straight back. No lean, no wobble.
-  const at = k => `perspective(900px) rotateY(${(sx * 4 * k).toFixed(2)}deg) rotateX(${(-sy * 2.5 * k).toFixed(2)}deg)`
+  const at = k => `translate(${(-sx * 4 * k).toFixed(2)}px, ${(-sy * 3 * k).toFixed(2)}px)`
   // the figure is several stacked siblings (base image, paint overlay, the 3D light layers): every one of them moves
-  // together about the same point, while the dots, lines and cards stay put
+  // together, while the dots, lines and cards stay put
   const parts = [...(fig.parentElement?.children || [fig])].filter(el =>
     !/^(STYLE|BUTTON|SCRIPT)$/.test(el.tagName) && !el.matches('.cz-layer, .cz-lines-svg') && el.getBoundingClientRect().width > 0)
-  const px = f.left + f.width * 0.5, py = f.top + f.height * 0.5
-  const frames = [
-    { transform: at(0), offset: 0 },
-    { transform: at(1), offset: 0.3, easing: 'ease-in-out' },
-    { transform: at(0), offset: 1 },
-  ]
   for (const el of parts) {
-    const r = el.getBoundingClientRect()
-    el.animate(frames.map(k => ({ ...k, transformOrigin: `${px - r.left}px ${py - r.top}px` })), { duration: 380, easing: 'ease-out' })
+    el.animate([
+      { transform: at(0) },
+      { transform: at(1), offset: 0.22, easing: 'ease-out' },
+      { transform: at(-0.3), offset: 0.6, easing: 'ease-in-out' },
+      { transform: at(0) },
+    ], { duration: 360 })
   }
+  wash(fig, cx - f.left, cy - f.top, color)
+}
+
+// the light running through the body: a disc of the grade's colour growing from the hit, masked to the figure's own
+// outline (its biggest image), then gone
+function wash(fig, x, y, color) {
+  const imgs = [...fig.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth && i.getBoundingClientRect().width > 0)
+  const base = imgs.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
+  if (!base) return
+  const fr = fig.getBoundingClientRect(), br = base.getBoundingClientRect()
+  const box = document.createElement('div')
+  const src = `url("${base.currentSrc || base.src}")`
+  Object.assign(box.style, {
+    position: 'absolute', left: `${br.left - fr.left}px`, top: `${br.top - fr.top}px`, width: `${br.width}px`, height: `${br.height}px`,
+    pointerEvents: 'none', zIndex: '60', overflow: 'hidden',
+    WebkitMaskImage: src, maskImage: src, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
+  })
+  const r = Math.max(br.width, br.height) * 0.5
+  const disc = document.createElement('div')
+  Object.assign(disc.style, {
+    position: 'absolute', left: `${x - (br.left - fr.left) - r}px`, top: `${y - (br.top - fr.top) - r}px`, width: `${r * 2}px`, height: `${r * 2}px`,
+    borderRadius: '50%', background: `radial-gradient(circle, ${color} 0%, ${color} 35%, transparent 70%)`,
+  })
+  box.appendChild(disc)
+  fig.appendChild(box)
+  const a = disc.animate([
+    { transform: 'scale(0.1)', opacity: 0.75 },
+    { transform: 'scale(0.55)', opacity: 0.6, offset: 0.35 },
+    { transform: 'scale(1.25)', opacity: 0 },
+  ], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' })
+  a.onfinish = a.oncancel = () => box.remove()
 }
 
 function fly(p, to, endScale) {
