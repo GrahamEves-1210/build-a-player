@@ -577,7 +577,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   useLayoutEffect(() => { boundsRef.current = stFit ? { ...bounds, scale: stFit.s, fx: stFit.ox, fy: stFit.oy } : bounds }, [bounds, stFit])
   useLayoutEffect(() => { activeDragRef.current = activeDrag }, [activeDrag])
   // a tapped chip flies to its spot: the slot that just filled (lib/chipFly.js; a dragged chip has its own drop)
-  const layerRef = useRef(null), tiltRef = useRef(null)
+  const layerRef = useRef(null), tiltRef = useRef(null), tiltTimer = useRef(0)
   const prevBuildRef = useRef(build)
   useEffect(() => {
     const prev = prevBuildRef.current
@@ -586,12 +586,14 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
     const filled = Object.keys(build).filter(t => build[t] && !prev[t])
     if (filled.length !== 1) return
     const dot = layerRef.current?.querySelector(`.cz-dot[data-zone="${filled[0]}"]`)
+    if (!dot) return
     const where = flyChipTo(dot)
-    if (!where) return
-    // as it lands (on the figure, or on the phone's top bar), the figure takes the hit from that slot's side
-    const id = setTimeout(() => impactTilt(tiltRef.current, dot), where === 'figure' ? LAND_MS : LAND_MS + 120)
-    return () => clearTimeout(id)
+    // as it lands (on the figure, or on the phone's top bar; a dragged chip lands at once), the figure takes the hit
+    // from that slot's side. Not cancelled when the build changes again: a later re-render must not eat the hit
+    clearTimeout(tiltTimer.current)
+    tiltTimer.current = setTimeout(() => impactTilt(tiltRef.current, dot), where === 'figure' ? LAND_MS : where === 'bar' ? LAND_MS + 120 : 0)
   }, [build])
+  useEffect(() => () => clearTimeout(tiltTimer.current), [])
   useLayoutEffect(() => { onDropRef.current = onDrop }, [onDrop])
   useLayoutEffect(() => { zonesRef.current = zones }, [zones])
 

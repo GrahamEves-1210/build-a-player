@@ -39,22 +39,35 @@ export function flyChipTo(dot) {
 // straight back (Silhouette.jsx calls this when flyChipTo says the chip went to the figure)
 export const LAND_MS = 330
 export function impactTilt(fig, dot) {
-  if (!fig || !dot) return
+  if (!fig || !dot || typeof fig.animate !== 'function') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   const f = fig.getBoundingClientRect(), d = dot.getBoundingClientRect()
   if (!f.width || !f.height) return
   const nx = Math.max(-1, Math.min(1, ((d.left + d.width / 2) - (f.left + f.width / 2)) / (f.width / 2)))
   const ny = Math.max(-1, Math.min(1, ((d.top + d.height / 2) - (f.top + f.height / 2)) / (f.height / 2)))
-  // a slot near the middle still gives a clear knock: at least 40% of full strength on each axis
-  const push = v => Math.sign(v || 1) * Math.max(0.4, Math.abs(v))
-  const ry = push(nx) * 8, rx = -push(ny) * 6
-  const at = (k, sc) => `perspective(900px) rotateX(${(rx * k).toFixed(2)}deg) rotateY(${(ry * k).toFixed(2)}deg) scale(${sc})`
-  fig.animate([
-    { transform: at(0, 1) },
-    { transform: at(1, 0.985), offset: 0.22 },
-    { transform: at(-0.28, 1.004), offset: 0.58 },
-    { transform: at(0.08, 1), offset: 0.8 },
-    { transform: at(0, 1) },
-  ], { duration: 460, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' })
+  // a slot near the middle still gives a clear knock: at least half strength on each axis
+  const push = v => Math.sign(v || 1) * Math.max(0.5, Math.abs(v))
+  const sx = push(nx), sy = push(ny)
+  // pushed away from the hit: leans over (rotateZ), turns (rotateY), rocks back or forward (rotateX), and gives a
+  // few px, pivoting at the feet so it reads as the body taking the blow
+  const at = k => `perspective(700px) translate(${(-sx * 6 * k).toFixed(1)}px, ${(1.5 * Math.abs(k)).toFixed(1)}px) ` +
+    `rotateZ(${(-sx * 4.5 * k).toFixed(2)}deg) rotateY(${(sx * 14 * k).toFixed(2)}deg) rotateX(${(-sy * 10 * k).toFixed(2)}deg)`
+  // the figure is several stacked siblings (base image, paint overlay, the 3D light layers): every one of them moves
+  // together about the same point, while the dots, lines and cards stay put
+  const parts = [...(fig.parentElement?.children || [fig])].filter(el =>
+    !/^(STYLE|BUTTON|SCRIPT)$/.test(el.tagName) && !el.matches('.cz-layer, .cz-lines-svg') && el.getBoundingClientRect().width > 0)
+  const px = f.left + f.width * 0.5, py = f.top + f.height * 0.92
+  const frames = [
+    { transform: at(0), offset: 0 },
+    { transform: at(1), offset: 0.18, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+    { transform: at(-0.3), offset: 0.55, easing: 'ease-in-out' },
+    { transform: at(0.1), offset: 0.8 },
+    { transform: at(0), offset: 1 },
+  ]
+  for (const el of parts) {
+    const r = el.getBoundingClientRect()
+    el.animate(frames.map(k => ({ ...k, transformOrigin: `${px - r.left}px ${py - r.top}px` })), { duration: 520, easing: 'linear' })
+  }
 }
 
 function fly(p, to, endScale) {
