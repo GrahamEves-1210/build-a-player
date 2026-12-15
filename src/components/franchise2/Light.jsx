@@ -187,7 +187,7 @@ export function LightOffseason({ F, act, owner, onBuild }) {
       <nav className="fd-stops lt-stops" aria-label="Offseason steps">
         <span className="fd-stops-h"><b>Offseason</b><small>Step {i + 1} of {STEPS.length}: {STEPS[i]}</small></span>
         <ol>
-          {STEPS.map((n, j) => <li key={n} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}><i>{j < i ? '✓' : j + 1}</i><span>{n}</span></li>)}
+          {STEPS.map((n, j) => <li key={n} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}><span>{n}</span></li>)}
         </ol>
       </nav>
       <div className="fd-off-main lt-off-main">

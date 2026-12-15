@@ -75,7 +75,7 @@ export default function NbaSetup({ setup, owner, put, onStart, onBack, onBuild }
           {closing ? <IconClose size={16} /> : <IconCaret dir="left" size={18} />}
         </button>
         <ol className="fsu-steps" aria-label="New franchise">
-          {STEPS.map(([k, label], i) => <li key={k} className={i < at ? 'is-done' : i === at ? 'is-on' : ''}><b>{i + 1}</b>{label}</li>)}
+          {STEPS.map(([k, label], i) => <li key={k} className={i === at ? 'is-on' : undefined}>{label}</li>)}
         </ol>
       </div>
       <div className="fsu-body" key={naming ? `n-${naming}` : step}>

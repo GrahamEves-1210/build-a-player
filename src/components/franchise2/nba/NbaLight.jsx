@@ -267,7 +267,7 @@ function Summer({ F, act, owner, onBuild = null }) {
     <div className="nb-off lt-off">
       <nav className="nbo-steps nl-steps" aria-label="Offseason steps">
         {LIGHT_STEPS.map((n, j) => (
-          <span key={n} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}><i>{j < i ? '✓' : j + 1}</i>{n}</span>
+          <span key={n} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}>{n}</span>
         ))}
       </nav>
       <div className="lt-off-main">

@@ -29,7 +29,7 @@ export default function Offseason({ F, act, owner, onBuild, foot }) {
       <nav className="fd-stops" aria-label="Offseason steps">
         <span className="fd-stops-h"><b>Offseason</b><small>Step {i + 1} of {STOPS.length}: {STOPS[i]?.[1]}</small></span>
         <ol>
-          {STOPS.map(([k, n], j) => <li key={k} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}><i>{j < i ? '✓' : j + 1}</i><span>{n}</span></li>)}
+          {STOPS.map(([k, n], j) => <li key={k} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}><span>{n}</span></li>)}
         </ol>
       </nav>
       <div className={`fd-off-grid${side ? ' has-side' : ''}${F.stage === 'fa' ? ' is-fa' : ''}`}>

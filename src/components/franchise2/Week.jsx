@@ -502,7 +502,7 @@ function MomentCall({ F, mv, owner, onCall, onSim }) {
             {qb && <ManL3 F={F} p={qb} team={F.team} owner={owner} size="s" line="On a pass" />}
             {rb && <ManL3 F={F} p={rb} team={F.team} owner={owner} size="s" line="On a run" />}
           </div>
-          <button type="button" className="gd-sim" onClick={() => onSim(calls[0])}>Let the sim play this snap</button>
+          <button type="button" className="gd-sim" onClick={() => onSim(calls[0])}>Let the offense run it</button>
         </>
       ) : (
         <>
@@ -519,7 +519,7 @@ function MomentCall({ F, mv, owner, onCall, onSim }) {
           </div>
           {lb && <ManL3 F={F} p={lb} team={F.team} owner={owner} size="s" line="Read the back, fill the hole" />}
           <Go onClick={() => onCall('stop')}>{simple ? 'Play it' : 'Take the field'}</Go>
-          <button type="button" className="gd-sim" onClick={() => onSim('stop')}>Let the sim play this snap</button>
+          <button type="button" className="gd-sim" onClick={() => onSim('stop')}>Let the defense play it</button>
         </>
       )}
     </section>
