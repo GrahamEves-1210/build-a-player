@@ -1,4 +1,5 @@
 ﻿import { useRef, useEffect, useLayoutEffect, useMemo, useCallback, useState } from 'react'
+import { noteChipTap } from '../lib/chipFly'
 import { isGuided } from './app/Tutorial'
 import { QBS, ATTR, TYPES, CATEGORIES, QB_PHYSICALS, LITE_TYPES } from '../data/qbs'
 import { TEAMS } from '../data/nfl-teams'
@@ -447,7 +448,7 @@ function Chip({ type, spin = null, sandbox = false, meta, val, selectedQB, dragg
       className={`attr-chip attr-chip-${type}${draggingType === type ? ' chip-dragging' : ''}`}
       style={{ '--chip-col': hideGrades ? '#64748b' : gradeColor(val), '--chip-team': selectedQB.color }}
       draggable
-      onClick={() => onChipTap && onChipTap(chipData)}
+      onClick={e => { if (!onChipTap) return; noteChipTap(e.currentTarget); onChipTap(chipData) }}
       onDragStart={e => {
         e.dataTransfer.effectAllowed = 'move'
         e.dataTransfer.setData('text/plain', type)

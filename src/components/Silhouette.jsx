@@ -1,4 +1,5 @@
 ﻿import { useState, useRef, useLayoutEffect, useEffect, useCallback, useMemo } from 'react'
+import { flyChipTo, impactTilt, LAND_MS } from '../lib/chipFly'
 import { ATTR, TYPES, CATEGORIES, QB_PHYSICALS } from '../data/qbs'
 import { RB_CATEGORIES, RB_PHYSICALS } from '../data/rbs'
 import { WR_CATEGORIES, WR_PHYSICALS } from '../data/wrs'
@@ -34,6 +35,7 @@ function lightenHex(hex, amt) {
   return `rgb(${r},${g},${b})`
 }
 import QBFigureOverlay from './QBFigureOverlay'
+import { QB3D_LIVE, QB3D } from '../lib/qb3d'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
 import DBFigureOverlay from './DBFigureOverlay'
@@ -266,6 +268,38 @@ function useFigureBounds(ref, figW, figH) {
   return bounds
 }
 
+// The player on a filled card: first name small over the last name, which is sized to fill the card's width
+// (owner 12-15: "fill the red white attribute blocks more dynamically"). The size goes in --fit; the first name
+// follows it (index.css .cz-qb-name--fit)
+function CZName({ full }) {
+  const words = (full ?? '').split(' ')
+  const first = words[0], last = words.slice(1).join(' ') || first
+  const boxRef = useRef(null), lastRef = useRef(null)
+  useLayoutEffect(() => {
+    const box = boxRef.current, ln = lastRef.current
+    if (!box || !ln) return
+    const fit = () => {
+      const cs = getComputedStyle(box)
+      const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.parentElement?.clientHeight || 0
+      if (w <= 0 || !h) return
+      let fs = Math.min(h * 0.5, 34)
+      box.style.setProperty('--fit', `${fs}px`)
+      for (let i = 0; i < 30 && ln.scrollWidth > w + 0.5 && fs > 6; i++) { fs *= 0.94; box.style.setProperty('--fit', `${fs}px`) }
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [full])
+  return (
+    <span ref={boxRef} className="cz-qb-name cz-qb-name--fit">
+      {last !== first && <span className="cz-first">{first}</span>}
+      <span ref={lastRef} className="cz-last">{last}</span>
+    </span>
+  )
+}
+
 function CZCard({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invisible, isMobile, attrMap = ATTR, logoDir = '/logos/', league = 'nfl' }) {
   const meta  = attrMap[zone.type]
   const data  = build[zone.type]
@@ -292,10 +326,8 @@ function CZCard({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invi
             size={isMobile ? 26 : 53}
             logoDir={logoDir}
           />
-          <span className="cz-qb-name">
-            <span>{data.qbFull.split(' ')[0]}</span>
-            <span>{data.qbFull.split(' ').slice(1).join(' ')}</span>
-          </span>
+          <CZName full={data.qbFull} />
+          {data.number != null && data.number !== '' && <span className="cz-num" style={{ color: data.teamColor }} aria-hidden="true">{data.number}</span>}
         </div>
       )}
       {!filled && (
@@ -521,6 +553,8 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   // LB is drawn on the DL figure for now (LB PLACEHOLDER above): everything figure-related follows DL
   const isDL = isDLPos || isLB
   const isStriker = isSoccer && !isBaseball   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
+  // the quarterback figure, lit from the Blender model (lib/qb3d.js)
+  const qb3d = QB3D_LIVE && !isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isLB && !isBucket
   const figW   = isStriker ? ST_FIG_W : isBucket ? BUCKET_FIG_W : isK ? K_FIG_W : isLB ? LB_FIG_W : isDL ? DL_FIG_W : isOL ? OL_FIG_W : isDB ? DB_FIG_W : (isRB || isWR || isTE ? RB_FIG_W : FIG_W)
   const figH   = isStriker ? ST_FIG_H : isBucket ? BUCKET_FIG_H : isK ? K_FIG_H : isLB ? LB_FIG_H : isDL ? DL_FIG_H : isOL ? OL_FIG_H : isDB ? DB_FIG_H : (isRB || isWR || isTE ? RB_FIG_H : FIG_H)
   const zones  = isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
@@ -542,6 +576,22 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   const zonesRef = useRef(zones)
   useLayoutEffect(() => { boundsRef.current = stFit ? { ...bounds, scale: stFit.s, fx: stFit.ox, fy: stFit.oy } : bounds }, [bounds, stFit])
   useLayoutEffect(() => { activeDragRef.current = activeDrag }, [activeDrag])
+  // a tapped chip flies to its spot: the slot that just filled (lib/chipFly.js; a dragged chip has its own drop)
+  const layerRef = useRef(null), tiltRef = useRef(null)
+  const prevBuildRef = useRef(build)
+  useEffect(() => {
+    const prev = prevBuildRef.current
+    prevBuildRef.current = build
+    if (!build || !prev || prev === build) return
+    const filled = Object.keys(build).filter(t => build[t] && !prev[t])
+    if (filled.length !== 1) return
+    const dot = layerRef.current?.querySelector(`.cz-dot[data-zone="${filled[0]}"]`)
+    const where = flyChipTo(dot)
+    if (!where) return
+    // as it lands (on the figure, or on the phone's top bar), the figure takes the hit from that slot's side
+    const id = setTimeout(() => impactTilt(tiltRef.current, dot), where === 'figure' ? LAND_MS : LAND_MS + 120)
+    return () => clearTimeout(id)
+  }, [build])
   useLayoutEffect(() => { onDropRef.current = onDrop }, [onDrop])
   useLayoutEffect(() => { zonesRef.current = zones }, [zones])
 
@@ -986,7 +1036,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           )
         })()}
 
-        <div ref={isBucket ? figureRef : undefined} style={{ position: 'absolute', inset: 0, ...(isBucket ? { pointerEvents: 'none' } : {}) }}>
+        <div ref={el => { tiltRef.current = el; if (isBucket && figureRef) { if (typeof figureRef === 'function') figureRef(el); else figureRef.current = el } }} style={{ position: 'absolute', inset: 0, ...(isBucket ? { pointerEvents: 'none' } : {}) }}>
         <img
           src={
             isBucket
@@ -998,6 +1048,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
               : isDB ? '/db-silhouette.png'
               : (isWR || isTE) ? '/wr-silhouette.png'
               : isRB ? '/rb-silhouette.webp'
+              : qb3d ? QB3D.base
               : '/qb-silhouette.webp'
           }
           alt=""
@@ -1105,7 +1156,13 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           )
         })()}
         </div>
-        {!isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isBucket && <QBFigureOverlay build={build} className="player-qbfig" />}
+        {!isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isBucket && <QBFigureOverlay build={build} className={qb3d ? 'player-qbfig player-qbfig--3d' : 'player-qbfig'} />}
+        {qb3d && (<>
+          <img src={QB3D.shade} alt="" className="qb3d-l qb3d-l--shade" draggable={false} />
+          <img src={QB3D.lift} alt="" className="qb3d-l qb3d-l--lift" draggable={false} />
+          <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
+          <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
+        </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>
             <KFigureOverlay build={build} />
@@ -1175,7 +1232,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         </svg>}
 
         {/* Dots + cards */}
-        {!modelOnly && <div className="cz-layer" style={{ zIndex: 10 }}>
+        {!modelOnly && <div ref={layerRef} className="cz-layer" style={{ zIndex: 10 }}>
           {zones.filter(z => types.includes(z.type)).map(zone => {
             const hiddenFromTab = !(isLite || isK) && !complete && (!activeCategory || !categoryTypes?.includes(zone.type))
             const p = zonePosMap[zone.type]
@@ -1184,6 +1241,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
                 {p && !zone.noDot && (
                   <div
                     className={['cz-dot', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
+                    data-zone={zone.type}
                     style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }}
                   />
                 )}

@@ -88,7 +88,6 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
             {stats.map(([k, v]) => (
               <span key={k} className="rcf-stat rcf-stat--size"><b>{v ?? '--'}</b><small>{k}</small></span>
             ))}
-            {!complete && <span className="rcf-stat rcf-stat--traits"><b>{filled}/{total}</b><small>Traits</small></span>}
           </div>
         </div>
         {inSheet && (

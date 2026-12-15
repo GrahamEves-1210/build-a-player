@@ -1,0 +1,19 @@
+// ── QB3D_LIVE: the build screen's quarterback, lit from the Blender model ─────────────────────────────────────
+// The figure is painted exactly as before (QBFigureOverlay: helmet, chest, sleeves, skin, pants, socks, shoes,
+// numbers, team marks). With this on, that paint goes over the model's unlit figure instead of the flat black
+// picture, and the model's own light and shine are laid over it, so every build is lit the way the model is.
+// The layers (public/qb3d/, 1244x1688, the same framing as /qb-silhouette.webp) are stacked in this order:
+//   base   the unlit figure                                   (the picture the paint goes over)
+//   shade  how much light each spot gets, up to full strength  (multiply)
+//   lift   the extra where the key light is stronger than that (color-dodge)
+//   shine  gloss: helmet, visor, shoes, ball                   (screen)
+//   hard   parts the paint never colours: cage, bumper, clips, laces, buckle
+// Dev server only: it is always off in the production build. Flip the line below to `true` to ship it.
+export const QB3D_LIVE = !!import.meta.env?.DEV
+export const QB3D = {
+  base: '/qb3d/base.webp',
+  shade: '/qb3d/shade.webp',
+  lift: '/qb3d/lift.webp',
+  shine: '/qb3d/shine.webp',
+  hard: '/qb3d/hard.webp',
+}
