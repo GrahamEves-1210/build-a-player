@@ -34,7 +34,7 @@
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl { --q: var(--q-nfl); --q-ink: var(--fb-on, #06140c); --q-sil: url(/brand/sil-nfl.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket { --q: var(--q-bucket); --q-ink: #1c0a02; --q-sil: url(/brand/sil-bucket.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer { --q: var(--q-soccer); --q-ink: #fff; --q-sil: url(/brand/sil-soccer.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--baseball { border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08); background: #0c0f14 !important; }
+  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--baseball { --q: #c8102e; --q-ink: #fff; border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }   /* (baseball in its red, like the others in theirs: owner 12-15)
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn:not(.is-soon) .ag-sport-ico { color: var(--q); }
 
   /* the sport you're on (and, while a switch goes, the one it's going to): filled, its player from the icon */
@@ -111,3 +111,7 @@
 :is(html.is-app.ag-sport-leaving[data-sport-to="bucket"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="bucket"] .ag-home) .ag-sport .ag-sport-btn--bucket.ag-sport-btn,
 :is(html.is-app.ag-sport-leaving[data-sport-to="soccer"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="soccer"] .ag-home) .ag-sport .ag-sport-btn--soccer.ag-sport-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
 :is(html.is-app.ag-sport-leaving .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving .ag-home) .ag-sport .ag-sport-btn.is-on:not(.ag-sport-btn--x):not([class*="--x"]) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1.5px color-mix(in srgb, var(--q) 34%, transparent) !important; }
+/* switching to baseball: its tile fills in its red like the others' (and keeps the top light) */
+:is(html.is-app.ag-sport-leaving[data-sport-to="baseball"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="baseball"] .ag-home) .ag-sport .ag-sport-btn--baseball.ag-sport-btn { background: var(--q) !important; color: var(--q-ink) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
+:is(html.is-app.ag-sport-leaving[data-sport-to="baseball"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="baseball"] .ag-home) .ag-sport .ag-sport-thumb { background: #c8102e !important; }
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--baseball::after { display: none; }   /* (no player cut-out for baseball yet: without one the white layer covered the whole tile pink) */

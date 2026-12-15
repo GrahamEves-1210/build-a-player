@@ -76,9 +76,9 @@ html:is(.is-app, .app-look).is-baseball[data-spot="classic"] { --spot1: #f3eee3;
 .ag-home--baseball .ag-sport { background: #10151f; }
 .ag-home--baseball .ag-stage .ag-positions { background: #141a27; }
 .ag-home--baseball .ag-stage .ag-pos { color: #f3eee3; }
-.ag-home--baseball .ag-mode { background: #121825; }
-.ag-home--baseball .ag-mode.is-on { background: var(--hm-a); color: var(--hm-on); }
-.ag-home--baseball .ag-start { background: #f3eee3; color: #0b1019; }
+.ag-home--baseball .ag-mode:not(.ag-mode--gold) { background: #121825; }
+.ag-home--baseball .ag-mode.is-on:not(.ag-mode--gold) { background: var(--hm-a); color: var(--hm-on); }   /* (All-Time keeps the shared gold, like every sport: owner 12-15) */
+.ag-home--baseball .ag-start:not(.is-gold) { background: #f3eee3; color: #0b1019; }
 @media (hover: hover) and (pointer: fine) { .ag-home--baseball .ag-start:not(.is-gold):hover { background: #c8102e; color: #fbf7ee; } }
 .ag-home--baseball .ag-mc--career { background: linear-gradient(100deg, rgba(9,13,22,.92) 30%, rgba(9,13,22,.38)), url('/baseballbackground.webp') center 40% / cover no-repeat, #0d121c; }
 .ag-home--baseball .ag-mc--career.has-team { background: var(--team); }

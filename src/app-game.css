@@ -9320,3 +9320,5 @@ html:is(.is-app, .app-look) .ag-home .ag-sport-thumb { box-shadow: inset 0 1px 0
 /* the build tray's grades read like the attribute card's (owner 12-15: its letters were 10-11px): the same 34px badge,
    15px bold letter */
 html:is(.is-app, .app-look) .panel-right .simp-grade-circle { width: 34px !important; height: 34px !important; min-width: 34px !important; font-size: 15px !important; font-weight: 800 !important; letter-spacing: 0 !important; }
+/* four live sports (baseball on): four equal tiles; the narrow fourth was for the locked "coming" tile */
+.ag-home .ag-sport.ag-sport--four:not(:has(.ag-sport-btn.is-soon)) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
