@@ -89,10 +89,7 @@ const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c],
   <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
 ])
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
-// the far sleeve ends on a flatter, higher line than the drawn cap (owner 12-15: like the near one, a little more arm
-// showing; the model's cap is cut on the same line): skin below it, the stripes above it
-const FAR_CUFF = 'M385 224Q418 203 458 186'
-const FAR_BARE = FAR_CUFF + 'L458 320L385 320Z', FAR_SIDE = FAR_CUFF + 'L458 100L385 100Z'
+const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
 // the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
 const NEAR_CUFF = 'M150 230Q182 248 222 236'   // bows down and out, the opposite way to the far cuff (owner 12-15)
 // (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
@@ -265,14 +262,10 @@ export default function QBFigureOverlay({ build, className }) {
             return <>
               <defs>
                 <clipPath id="qb3d-far-cap" clipPathUnits="userSpaceOnUse"><path d={far} /></clipPath>
-                <clipPath id="qb3d-far-side" clipPathUnits="userSpaceOnUse"><path d={FAR_SIDE} /></clipPath>
                 <clipPath id="qb3d-near-cap" clipPathUnits="userSpaceOnUse"><path d={near} /></clipPath>
                 <clipPath id="qb3d-near-side" clipPathUnits="userSpaceOnUse"><path d={NEAR_SIDE} /></clipPath>
               </defs>
-              <path d={FAR_BARE} fill={armSk()} clipPath="url(#qb3d-far-cap)" />
-              {/* (and the hairline where the drawn cap used to end) */}
-              <path d="M443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03" fill="none" stroke={armSk()} strokeWidth="2.6" />
-              <g clipPath="url(#qb3d-far-cap)"><g clipPath="url(#qb3d-far-side)">{cuffStrokes(bands, kit.body, cuff)}</g></g>
+              <g clipPath="url(#qb3d-far-cap)">{cuffStrokes(bands, kit.body, cuff)}</g>
               {/* the near sleeve: the far sleeve's stripes mirrored across the chest (and down to that lower shoulder), so most of them sit behind the ball */}
               {/* below the near cuff the arm is bare: skin, like the hands */}
               <path d={NEAR_BARE} fill={armSk()} clipPath="url(#qb3d-near-cap)" />
@@ -318,7 +311,7 @@ export default function QBFigureOverlay({ build, className }) {
           </g>
 
           {/* Right shoulder number (viewer right, QB left arm) */}
-          <g transform="translate(409, 136.5) scale(1.6, 0.32) rotate(-84)"
+          <g transform={`translate(${is3d ? 417 : 409}, 136.5) scale(1.6, 0.32) rotate(-84)`}
              style={{ opacity: has('size') ? 1 : 0, transition: 'opacity 0.5s ease' }}>
             <text
               x="0" y="0"
