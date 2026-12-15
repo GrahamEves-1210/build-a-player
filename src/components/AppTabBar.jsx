@@ -154,8 +154,6 @@ export default function AppTabBar() {
     if (kind) openReview(kind)
     else setScreen(null)
   }
-  // dev server only: the review screen once on Home, to look at it (owner 12-15: "show review popup on local now");
-  // clear localStorage bap_review_demo to see it again
   useEffect(() => {
     // (What's New about to open on Home chains it instead)
     if (!REVIEW_ON || state.page !== 'splash' || !firstReviewDue() || (playedBefore && !whatsNewSeen())) return
