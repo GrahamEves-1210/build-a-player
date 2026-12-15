@@ -65,7 +65,7 @@
 .ob-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .ob-copy { padding: 0 20px 4px; }
 .ob-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--ob-label); font-size: 15px; letter-spacing: 2.6px; color: var(--ob-accent); margin-bottom: 6px; }
-.ob-eyebrow i { width: 18px; height: 3px; background: var(--ob-accent); transform: skewX(-20deg); }
+
 .ob-h1 { margin: 0; font-family: var(--ob-display); font-weight: 400; font-size: clamp(40px, 12.4vw, 54px); line-height: .98; letter-spacing: .5px; text-transform: uppercase; }
 .ob-h1-line { display: block; }
 .ob-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .04em; margin-right: .22em; }
@@ -108,7 +108,7 @@
 .ob-hand-card b { font-family: var(--ob-label); font-weight: 400; font-size: 13px; letter-spacing: 1.6px; color: var(--ob-t3); white-space: nowrap; margin-top: -4px; }
 .ob-hand-card--d0 { width: 118px; }
 .ob-hand-card--d0 img { width: 132px; height: 132px; }
-.ob-hand-card--d0 b { color: #fff; font-size: 16px; letter-spacing: 2px; border-bottom: 3px solid var(--ob-accent); padding-bottom: 1px; }
+.ob-hand-card--d0 b { color: #fff; font-size: 16px; letter-spacing: 2px; padding-bottom: 1px; }
 .ob-hand-card--d1 { width: 84px; }
 .ob-hand-card--d1 img { width: 96px; height: 96px; filter: brightness(.82) drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
 .ob-hand-card--d2 { width: 70px; }
@@ -240,7 +240,6 @@
 .ob-finish::before { content: ''; position: absolute; left: 0; right: 0; top: -40px; height: 80px; background: var(--ob-accent); transform: skewY(-6deg); }
 .ob-finish-in { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; max-width: 560px; padding: 0 24px; }
 .ob-finish-ball { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ob-on); color: var(--ob-accent); margin-bottom: 12px; }
-.ob-finish-in::after { content: ''; display: block; width: 72px; height: 6px; margin-top: 14px; background: var(--ob-on); transform: skewX(-20deg); }
 .ob-finish-mask { display: block; overflow: hidden; padding-bottom: .04em; }
 .ob-finish-name { display: block; font-family: var(--ob-display); font-weight: 400; font-size: clamp(30px, 9vw, 40px); line-height: 1; letter-spacing: .5px; }
 .ob-finish-line { display: block; font-family: var(--ob-display); font-weight: 400; font-size: clamp(46px, 14.5vw, 66px); line-height: .98; letter-spacing: .5px; }

@@ -375,21 +375,7 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 }
 @media (hover: hover) and (pointer: fine) { .ag-menu-links button:hover { color: var(--bap-text-1); } }
 
-/* How to play: numbered lines (the Auction's how-it-works), not a stack of cards */
-.ag-steps { display: flex; flex-direction: column; gap: 0; }
-.ag-step {
-  display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 12px;
-  padding: 12px 2px;
-  border-top: 1px solid var(--bap-hair);
-}
-.ag-step:first-child { border-top: 0; }
-.ag-step-num {
-  font-family: var(--ag-display); font-size: 34px; line-height: .9; text-align: center;
-  color: var(--bap-accent-ink);
-}
-.ag-step-txt { display: flex; flex-direction: column; gap: 4px; }
-.ag-step-title { font-family: var(--ag-font); font-size: 21px; color: #fff; letter-spacing: 2px; line-height: 1; }
-.ag-step-body { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-2); }
+
 .ag-cta { width: 100%; height: 56px; margin-top: 10px; font-size: var(--bap-l-1, 25px); letter-spacing: 2.4px; }
 
 /* ═══ Home (game main menu) ═══════════════════════════════════════════════ */
@@ -2986,9 +2972,8 @@ html.app-look:not(.is-app) .ag-home { padding-bottom: calc(var(--ag-dock-h) + 20
 .ag-pro-hero span { font-family: var(--ag-body); font-size: 14px; color: var(--bap-text-3); }
 /* the perks as a plain bullet list */
 .ag-pro-perks { display: flex; flex-direction: column; gap: 0; margin: 2px 0; padding: 0; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); list-style: none; overflow: hidden; }
-.ag-pro-perk { padding: 11px 14px 11px 32px; line-height: 1.35; border-top: 1px solid var(--bap-hair); position: relative; }
+.ag-pro-perk { padding: 11px 14px; line-height: 1.35; border-top: 1px solid var(--bap-hair); position: relative; }
 .ag-pro-perk:first-child { border-top: 0; }
-.ag-pro-perk::before { content: ''; position: absolute; left: 14px; top: 17px; width: 6px; height: 6px; background: var(--bap-gold); }
 .ag-pro-perk::marker { content: ''; }
 .ag-pro-check { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #1a1000; background: linear-gradient(135deg, #f5dc8a, #d4af37); font-weight: 800; }
 .ag-pro-perk b { font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 1.4px; color: var(--ag-text); }
@@ -3111,7 +3096,7 @@ html.app-look:not(.is-app) .spin-respin-half { font-size: 15px !important; lette
 .ol-mode { display: flex; flex-direction: column; gap: 8px; }
 .ol-mode.is-full { padding: 12px; border-radius: 14px; border: 1.5px solid var(--ag-line); background: var(--ag-panel); }
 .ol-mode-head { display: flex; align-items: center; gap: 9px; }
-.ol-mode-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--ag-a1) 14%, transparent); color: var(--ag-a1); border: 1px solid var(--ag-line-hi); flex: none; }
+.ol-mode-ico { width: 22px; height: 30px; display: grid; place-items: center; color: var(--ag-a1); flex: none; }
 .ol-mode-title { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
 .ol-mode-title b { font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 2px; color: var(--ag-text); }
 .ol-mode-title small { font-family: var(--ag-body); font-size: 11px; color: var(--ag-muted); }
@@ -3151,7 +3136,9 @@ html.app-look:not(.is-app) .spin-respin-half { font-size: 15px !important; lette
 .ol-empty b { color: var(--ag-text); }
 .ol-note { margin: 0; font-family: var(--ag-body); font-size: 12.5px; color: var(--ag-muted); }
 .ol-note button { background: none; border: 0; padding: 0; color: var(--ag-a1); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
-.ol-how ul { margin: 6px 0 0; padding-left: 16px; font-family: var(--ag-body); font-size: 12.5px; color: var(--ag-muted); line-height: 1.6; }
+.ol-how ul { margin: 6px 0 0; padding: 0; list-style: none; font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); line-height: 1.5; }
+.ol-how li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 7px 0; border-bottom: 1px solid var(--ag-line); }
+.ol-how li:last-child { border-bottom: 0; }
 .ol-how b { color: var(--ag-text); }
 .ol-play { display: grid; gap: 8px; }
 /* result screens: the rating line and the callouts */
@@ -8560,7 +8547,7 @@ html:is(.is-app, .ag-page) .prf-actions { gap: 8px; }
 .ag-screen.ol .ol-note { font-size: 14px; color: var(--bap-text-3); }
 .ag-screen.ol .ol-note button { color: var(--bap-accent-ink); }
 .ag-screen.ol .ol-how > .ag-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 15px; letter-spacing: 2.6px; color: var(--bap-text-1); }
-.ag-screen.ol .ol-how > .ag-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--bap-hair); }
+
 .ag-screen.ol .ol-how ul { margin: 10px 0 0; font-size: 14px; color: var(--bap-text-3); line-height: 1.6; }
 .ag-screen.ol .ol-play .ag-btn { min-height: 54px; font-size: 21px; }
 @media (min-width: 1024px) { html.app-look .ag-screen.ol .ol-body { padding: 0 var(--bap-gut); } }

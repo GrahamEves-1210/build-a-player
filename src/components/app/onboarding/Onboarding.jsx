@@ -41,13 +41,13 @@ const TROPHY = '/trophy.webp'               // (the clean build draws its own cu
 const BEATS = [
   { id: 'open', bg: 'BUILD', eyebrow: null, lines: [['REAL', 'STARS.'], [{ t: 'ONE', a: 1 }, { t: 'PLAYER.', a: 1 }]],
     body: "Today's rosters and the all-time greats, rated trait by trait." },
-  { id: 'spin', bg: 'SPIN', eyebrow: 'STEP 1 · THE SPIN', lines: [['SPIN', 'FOR'], [{ t: 'A', a: 1 }, { t: 'STAR', a: 1 }]],
+  { id: 'spin', bg: 'SPIN', eyebrow: null, lines: [['SPIN', 'FOR'], [{ t: 'A', a: 1 }, { t: 'STAR', a: 1 }]],
     body: 'First a team, then a player off its roster. Some spins land Mahomes. Some land the backup.' },
-  { id: 'draft', bg: 'DRAFT', eyebrow: 'STEP 2 · THE DRAFT', lines: [['TAKE', 'THE'], [{ t: 'BEST', a: 1 }, { t: 'TRAIT', a: 1 }]],
+  { id: 'draft', bg: 'DRAFT', eyebrow: null, lines: [['TAKE', 'THE'], [{ t: 'BEST', a: 1 }, { t: 'TRAIT', a: 1 }]],
     body: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
-  { id: 'play', bg: 'PLAY', eyebrow: 'STEP 3 · THE SEASON', lines: [['PLAY', 'IT'], [{ t: 'OUT', a: 1 }]],
+  { id: 'play', bg: 'PLAY', eyebrow: null, lines: [['PLAY', 'IT'], [{ t: 'OUT', a: 1 }]],
     body: 'Sim a full season with your build. Win the title, or go back and build a better one.' },
-  { id: 'sport', bg: 'SPORT', eyebrow: 'LAST STEP', lines: [['PICK', 'A'], [{ t: 'SPORT', a: 1 }]],
+  { id: 'sport', bg: 'SPORT', eyebrow: null, lines: [['PICK', 'A'], [{ t: 'SPORT', a: 1 }]],
     body: 'Each sport has its own rosters, modes and leaderboards. Switch any time from Home.' },
 ]
 
@@ -66,7 +66,7 @@ const SPORT_STARS = {
   bucket: ['nba/3975', 'nba/5104157', 'nba/4594268'],
   soccer: ['soccer/fmr-737066', 'soccer/fmr-701154', 'soccer/fmr-194165'],
 }
-const SPORT_LINE = { nfl: 'QB · RB · WR · TE · OL · DEF', bucket: 'GUARDS · BIGS', soccer: 'STRIKERS · THE NO. 9' }
+const SPORT_LINE = { nfl: 'QB / RB / WR / TE / OL / DEF', bucket: 'GUARDS / BIGS', soccer: 'STRIKERS, THE NO. 9' }
 const SPORT_BALL = { nfl: BallFootball, bucket: BallBasketball, soccer: BallSoccer }
 // the finish card's line: the draft's for football and basketball, the whistle's for soccer
 // (owner 11-30: the finish speaks to the player: YOU'RE ON THE CLOCK)
@@ -137,9 +137,11 @@ function Headline({ lines, delay = 0, reduce }) {
 function Copy({ beat, eyebrow, delay, reduce }) {
   return (
     <div className="ob-copy">
-      <motion.div className="ob-eyebrow" initial={{ opacity: 0, x: reduce ? 0 : -14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, delay, ease: EASE_OUT }}>
-        <i aria-hidden="true" />{eyebrow ?? beat.eyebrow}
-      </motion.div>
+      {(eyebrow ?? beat.eyebrow) && (
+        <motion.div className="ob-eyebrow" initial={{ opacity: 0, x: reduce ? 0 : -14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45, delay, ease: EASE_OUT }}>
+          {eyebrow ?? beat.eyebrow}
+        </motion.div>
+      )}
       <Headline lines={beat.lines} delay={delay + 0.05} reduce={reduce} />
       <motion.p className="ob-body" initial={{ opacity: 0, y: reduce ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: delay + 0.32, ease: EASE_OUT }}>
         {beat.body}
@@ -265,7 +267,7 @@ function SpinBeat({ active, reduce }) {
           {lit && (
             <motion.div key={qb.key} className="ob-third" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
               <motion.span className="ob-third-tag" initial={reduce ? { opacity: 0 } : { x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.32, ease: EASE_OUT }}>
-                {qb.city.toUpperCase()} · QB · #{qb.no}
+                {qb.city.toUpperCase()}, QB, #{qb.no}
               </motion.span>
               <motion.span className="ob-third-name" initial={reduce ? { opacity: 0 } : { clipPath: 'inset(0 100% 0 0)' }} animate={reduce ? { opacity: 1 } : { clipPath: 'inset(0 0% 0 0)' }}
                 transition={{ duration: 0.42, delay: reduce ? 0 : 0.08, ease: [0.65, 0, 0.35, 1] }}>
@@ -403,7 +405,7 @@ function DraftBeat({ active, reduce, name }) {
         </div>
         <div className="ob-plate-id">
           {/* the build is labelled by its player: the username, or Guest */}
-          <span className="ob-plate-eyebrow">{name.toUpperCase()} · QB</span>
+          <span className="ob-plate-eyebrow">{name.toUpperCase()}, QB</span>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={done ? 'a' : 'b'} className="ob-plate-title" initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
               {done ? 'ELITE DUAL THREAT' : 'DRAFT IN PROGRESS'}
@@ -420,7 +422,7 @@ function DraftBeat({ active, reduce, name }) {
 const MODES = [
   { id: 'season', t: 'SIMULATE SEASON', s: '17 GAMES AND THE PLAYOFFS' },
   { id: 'career', t: 'CAREER', s: 'DRAFT DAY TO THE HALL OF FAME' },
-  { id: 'blacktop', t: 'BLACKTOP', s: '1V1 · 2V2 · KING OF THE HILL', live: true },
+  { id: 'blacktop', t: 'BLACKTOP', s: '1V1, 2V2, KING OF THE HILL', live: true },
   { id: 'auction', t: 'TRAIT AUCTION', s: 'BID LIVE · DAILY TOURNAMENT', live: true },   // (Franchise is off in the app since 12-01)
 ]
 
@@ -493,7 +495,7 @@ function PlayBeat({ active, reduce }) {
         <div className="ob-result-copy">
           <span className="ob-result-lbl">REGULAR SEASON</span>
           <span className="ob-record"><b>{wins}</b><i>-</i><b>{losses}</b></span>
-          <motion.span className="ob-result-meta" initial={{ opacity: 0 }} animate={phase >= 3 ? { opacity: 1 } : undefined} transition={{ duration: 0.3, delay: reduce ? 0 : 0.15 }}>NO. 1 SEED · PLAYOFFS 3-0</motion.span>
+          <motion.span className="ob-result-meta" initial={{ opacity: 0 }} animate={phase >= 3 ? { opacity: 1 } : undefined} transition={{ duration: 0.3, delay: reduce ? 0 : 0.15 }}>NO. 1 SEED, PLAYOFFS 3-0</motion.span>
           <motion.span className="ob-champ" initial={{ opacity: 0, scale: reduce ? 1 : 1.6 }} animate={phase >= 3 ? { opacity: 1, scale: 1 } : undefined}
             transition={{ duration: reduce ? 0.3 : 0.3, delay: reduce ? 0 : 0.12, ease: [0.3, 0, 0.2, 1] }}>CHAMPIONS</motion.span>
         </div>
@@ -558,7 +560,7 @@ function Onboarding({ onStart, onClose }) {
   const sports = useMemo(() => SPORTS.filter(s => !s.soon && SPORT_BALL[s.id]), [])
   const soccer = sports.some(s => s.id === 'soccer')
   const stars = useMemo(() => STARS.map(p => (p.soccer && !soccer ? STAR_NO_SOCCER : p)), [soccer])
-  const sportsLine = sports.map(s => s.label).join(' · ')
+  const sportsLine = sports.map(s => s.label).join(', ')
   const [i, setI] = useState(readStep)
   const [dir, setDir] = useState(1)
   const [ready, setReady] = useState(false)       // the loading screen is gone: the beat can play
@@ -743,7 +745,7 @@ function Onboarding({ onStart, onClose }) {
           initial={{ opacity: 0, y: reduce ? 0 : 16 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.45, delay: i === 0 && !reduce ? 1.5 : 0, ease: EASE_OUT }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={last ? 'start' : i === 0 ? 'first' : 'next'} initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -8 }} transition={{ duration: 0.18 }}>
-              {last ? 'START YOUR FIRST BUILD' : i === 0 ? 'GET STARTED' : 'NEXT'}
+              {last ? 'BUILD A PLAYER' : i === 0 ? 'GET STARTED' : 'NEXT'}
             </motion.span>
           </AnimatePresence>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

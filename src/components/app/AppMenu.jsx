@@ -39,11 +39,11 @@ const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }
 // BAP Pro: Stripe on the web (the app opens the checkout in the phone's browser),
 // monthly or yearly. The Builder Pass is its own thing (lib/pass.js)
 const PRO_PERKS = [
-  ['No ads', 'Every page on the website'],
-  ['+50% coins from every game', 'Seasons, the Trait Auction and Blacktop. It stacks with Coin Rush'],
-  ['The Pro Vault, included', 'Four members-only looks, yours while you\'re Pro: Diamond, Pro Aura, Pro Holo and Supernova'],
-  ['Double the daily drop', 'The shop\'s free daily coins, doubled'],
-  ['Pro badge and Discord role', 'Next to your name on the leaderboards, and a Pro role in the Discord (link Discord on your profile)'],
+  ['No ads', 'On the website'],
+  ['+50% coins', 'Seasons, the Trait Auction and Blacktop, on top of Coin Rush'],
+  ['The Pro Vault', 'Diamond, Pro Aura, Pro Holo and Supernova'],
+  ['Double the daily drop', null],
+  ['Pro badge and Discord role', 'Link Discord on the profile'],
 ]
 
 function ProView({ onVault }) {
@@ -79,7 +79,7 @@ function ProView({ onVault }) {
     const r = await restorePro()
     setBusy(false)
     if (r === 'due') setDue(true)
-    else if (r === 'none') setErr('No Pro payment found for this account. If you paid while signed in to another account, sign in to that one.')
+    else if (r === 'none') setErr('No Pro membership on this account. If you paid on another account, sign in to that one.')
     else if (r === 'error') setErr('That didn\'t work. Try again in a minute.')
   }
   return (
@@ -87,7 +87,7 @@ function ProView({ onVault }) {
       <div className={`ag-pro-hero ag-pop${pro ? ' is-on' : ''}`}>
         <span className="ag-pro-crown"><IconCrown size={30} /></span>
         <b>BAP PRO</b>
-        <span>{pro ? 'Active — thanks for backing the game.' : due ? 'Paused — your last payment didn\'t go through.' : 'Cancel anytime'}</span>
+        <span>{pro ? 'Active' : due ? 'Paused. The last payment didn\'t go through.' : 'Cancel anytime'}</span>
       </div>
       {!pro && !due && sellsHere() && (
         <div className="ag-pro-plans" role="radiogroup" aria-label="Plan">
@@ -99,14 +99,14 @@ function ProView({ onVault }) {
           <button role="radio" aria-checked={plan === 'year'} className={`ag-pro-plan${plan === 'year' ? ' is-on' : ''}`} onClick={() => setPlan('year')}>
             <i>MOST POPULAR</i><small>YEARLY</small>
             {leadMo
-              ? <><b>{yearMo}</b><span>a month, billed {price.year} yearly · save {PRO_PRICE.save}</span></>
-              : <><b>{price.year}</b><span>a year{yearMo ? ` (${yearMo}/mo)` : ''} · save {PRO_PRICE.save}</span></>}
+              ? <><b>{yearMo}</b><span>a month, billed {price.year} yearly, save {PRO_PRICE.save}</span></>
+              : <><b>{price.year}</b><span>a year{yearMo ? ` (${yearMo}/mo)` : ''}, save {PRO_PRICE.save}</span></>}
           </button>
         </div>
       )}
       <ul className="ag-pro-perks">
         {PRO_PERKS.map(([t, d]) => (
-          <li key={t} className="ag-pro-perk"><b>{t}</b> <small>{d}</small></li>
+          <li key={t} className="ag-pro-perk"><b>{t}</b>{d && <> <small>{d}</small></>}</li>
         ))}
       </ul>
       {pro ? (
@@ -122,7 +122,7 @@ function ProView({ onVault }) {
         </>
       ) : sellsHere() ? (
         <>
-          <button className="ag-btn ag-pro-cta" onClick={subscribe} disabled={busy}>{busy ? 'OPENING CHECKOUT…' : `GO PRO — ${plan === 'year' ? (leadMo ? `${yearMo}/MO, BILLED YEARLY` : `${price.year}/YR`) : `${price.month}/MO`}`}</button>
+          <button className="ag-btn ag-pro-cta" onClick={subscribe} disabled={busy}>{busy ? 'OPENING CHECKOUT…' : `GO PRO: ${plan === 'year' ? (leadMo ? `${yearMo}/MO, BILLED YEARLY` : `${price.year}/YR`) : `${price.month}/MO`}`}</button>
           <p className="ag-pro-note">{PLAY_BILLING ? 'Paid through Google Play. Pro carries over to the website on this account. ' : IS_APP ? 'Opens a secure Stripe checkout on build-a-player.com. Pro carries over to the app on this account. ' : ''}Renews automatically at {plan === 'year' ? `${price.year} a year` : `${price.month} a month`} until you cancel. Cancel anytime; Pro stays on until the end of the period you've paid for.</p>
           {!PLAY_BILLING && <p className="ag-pro-note">Already paid and Pro isn't on? <button className="ag-chip" style={{ marginLeft: 4 }} onClick={restore} disabled={busy}>{busy ? 'CHECKING…' : 'RESTORE PRO'}</button></p>}
         </>
@@ -132,12 +132,6 @@ function ProView({ onVault }) {
   )
 }
 
-const STEPS = [
-  { title: 'SPIN',     body: 'Spin for a random team, then a random player from it.' },
-  { title: 'PICK',     body: 'Take one trait from that player — their arm, speed, hands…' },
-  { title: 'BUILD',    body: 'Keep spinning until every slot on your player is filled.' },
-  { title: 'SIMULATE', body: 'Play the season. Make the playoffs, win the award, chase the ring.' },
-]
 
 // a line on the More sheet: the glyph, the name, what's there at the right (a date, a handle), the chevron.
 // One list (the Ranks row), no tinted tiles, no sentence under the name (design wave 1)
@@ -152,7 +146,7 @@ function Row({ Icon, title, end, onClick, tone = '' }) {
 }
 
 export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
-  const [view, setViewNow] = useState(initialView)       // 'menu' | 'howto' | 'pro' | 'settings'
+  const [view, setViewNow] = useState(initialView)       // 'menu' | 'pro' | 'settings'
   const [dir, setDir] = useState(1)
   const setView = v => { setDir(v === 'menu' ? -1 : 1); setViewNow(v) }
   const from = IS_APP ? 'bottom' : 'top'   // the website's sheet drops from the top (app-game.css)
@@ -197,7 +191,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
   const grab = <div className="ag-menu-grab" onPointerDown={startDrag} aria-hidden="true" />
   return createPortal(
     <motion.div className="ag-menu-overlay" {...overlayMotion} onClick={e => e.target === e.currentTarget && onClose()}>
-      <motion.div ref={sheetRef} className={`ag-menu ag-menu--${sport}`} role="dialog" aria-label={view === 'howto' ? 'How to play' : view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}
+      <motion.div ref={sheetRef} className={`ag-menu ag-menu--${sport}`} role="dialog" aria-label={view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}
         {...sheetMotion(from)} {...dragProps}
         animate={{ y: 0, ...(height != null ? { height } : null), transition: { y: sheetMotion(from).animate.transition, height: reduce ? { duration: 0 } : SPRING_PANEL } }}>
         <div ref={innerRef}>
@@ -209,8 +203,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
             </button>
           )}
           <div className="bap-titlebar-txt">
-            <span className="bap-eyebrow">{view === 'menu' ? 'BUILD-A-PLAYER' : 'MORE'}</span>
-            <h2 className="bap-title ag-menu-title">{view === 'howto' ? 'How to play' : view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}</h2>
+            <h2 className="bap-title ag-menu-title">{view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}</h2>
           </div>
           <button className="bap-iconbtn" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>
         </div>
@@ -221,19 +214,6 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
           <AppSettings signedIn={signedIn} onFeedback={openFeedback} onClose={onClose} />
         ) : view === 'pro' ? (
           <ProView onVault={go(() => nav('shop:vault'))} />
-        ) : view === 'howto' ? (
-          <div className="ag-steps">
-            {STEPS.map((s, i) => (
-              <div key={s.title} className="ag-step ag-pop">
-                <span className="ag-step-num">{i + 1}</span>
-                <span className="ag-step-txt">
-                  <span className="ag-step-title">{s.title}</span>
-                  <span className="ag-step-body">{s.body}</span>
-                </span>
-              </div>
-            ))}
-            <button className="ag-btn ag-cta ag-pop" onClick={go(() => nav('play'))}>START DRAFTING</button>
-          </div>
         ) : (
           <>
             <SectionHead small>Play</SectionHead>
@@ -272,7 +252,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
               <span className="ag-sound-state">{cb ? 'ON' : 'OFF'}</span>
             </button>
             <button className="ag-row-btn" onClick={() => setView('settings')}>
-              <IconGear size={18} /><span className="ag-sound-lbl">SETTINGS · HELP · ACCOUNT</span>
+              <IconGear size={18} /><span className="ag-sound-lbl">SETTINGS</span>
             </button>
             {/* testing tool: only in a local dev build, never for players */}
             {import.meta.env.DEV && IS_APP && (
