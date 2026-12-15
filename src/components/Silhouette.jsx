@@ -550,7 +550,9 @@ function BaseballSilhouette(props) {
   return <SilhouetteFigure {...props} {...mapped} isBucket activeDrag={activeDrag ? { ...activeDrag, type: to(activeDrag.type) } : activeDrag} />
 }
 
-function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategoryChange, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, categoriesData = CATEGORIES, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
+function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, onCategoryChange, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, categoriesData = CATEGORIES, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
+  // (the build the figure paints: the one passed in, a tapped chip's slot held back until the chip lands, below)
+  const [build, setBuild] = useState(buildIn)
   // LB is drawn on the DL figure for now (LB PLACEHOLDER above): everything figure-related follows DL
   const isDL = isDLPos || isLB
   const isStriker = isSoccer && !isBaseball   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
@@ -579,23 +581,24 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   useLayoutEffect(() => { activeDragRef.current = activeDrag }, [activeDrag])
   // a tapped chip flies to its spot: the slot that just filled (lib/chipFly.js; a dragged chip has its own drop)
   const layerRef = useRef(null), tiltRef = useRef(null), tiltTimer = useRef(0)
-  const prevBuildRef = useRef(build)
+  // The figure shows a new trait only when its chip lands (owner 12-15: the colour filled in before the chip hit):
+  // a tapped chip's slot is painted LAND_MS later, as the hit lands; anything else (a drag, a reset, a reload) at once
+  const prevBuildRef = useRef(buildIn)
   useEffect(() => {
     const prev = prevBuildRef.current
-    prevBuildRef.current = build
-    if (!build || !prev || prev === build) return
-    const filled = Object.keys(build).filter(t => build[t] && !prev[t])
-    if (filled.length !== 1) return
-    const dot = layerRef.current?.querySelector(`.cz-dot[data-zone="${filled[0]}"]`)
-    if (!dot) return
-    const where = flyChipTo(dot)
-    // as it lands (on the figure, or on the phone's top bar; a dragged chip lands at once), the figure takes the hit
-    // from that slot's side. Not cancelled when the build changes again: a later re-render must not eat the hit
+    prevBuildRef.current = buildIn
     clearTimeout(tiltTimer.current)
-    const v = build[filled[0]]?.val ?? build[filled[0]]?.value
+    if (!buildIn || !prev || prev === buildIn) { setBuild(buildIn); return }
+    const filled = Object.keys(buildIn).filter(t => buildIn[t] && !prev[t])
+    const dot = filled.length === 1 ? layerRef.current?.querySelector(`.cz-dot[data-zone="${filled[0]}"]`) : null
+    if (!dot) { setBuild(buildIn); return }
+    const where = flyChipTo(dot)
+    const v = buildIn[filled[0]]?.val ?? buildIn[filled[0]]?.value
     const col = typeof v === 'number' ? spectrumColor(v) : undefined
-    tiltTimer.current = setTimeout(() => impactTilt(tiltRef.current, dot, col), where === 'figure' ? LAND_MS : where === 'bar' ? LAND_MS + 120 : 0)
-  }, [build])
+    const wait = where === 'figure' ? LAND_MS : where === 'bar' ? LAND_MS + 120 : 0
+    if (!wait) { setBuild(buildIn); impactTilt(tiltRef.current, dot, col); return }
+    tiltTimer.current = setTimeout(() => { setBuild(buildIn); impactTilt(tiltRef.current, dot, col) }, wait)
+  }, [buildIn])
   useEffect(() => () => clearTimeout(tiltTimer.current), [])
   useLayoutEffect(() => { onDropRef.current = onDrop }, [onDrop])
   useLayoutEffect(() => { zonesRef.current = zones }, [zones])

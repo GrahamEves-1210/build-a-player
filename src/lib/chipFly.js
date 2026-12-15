@@ -76,10 +76,14 @@ function wash(fig, x, y, color) {
   const fr = fig.getBoundingClientRect(), br = base.getBoundingClientRect()
   const box = document.createElement('div')
   const src = `url("${base.currentSrc || base.src}")`
+  // the mask drawn the way the image is (object-fit contain, centred, on the 3D figure): else it sits off the body
+  const cs = getComputedStyle(base)
+  const fit = cs.objectFit === 'contain' || cs.objectFit === 'cover' ? cs.objectFit : '100% 100%'
+  const pos = cs.objectPosition || 'center'
   Object.assign(box.style, {
     position: 'absolute', left: `${br.left - fr.left}px`, top: `${br.top - fr.top}px`, width: `${br.width}px`, height: `${br.height}px`,
     pointerEvents: 'none', zIndex: '60', overflow: 'hidden',
-    WebkitMaskImage: src, maskImage: src, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
+    WebkitMaskImage: src, maskImage: src, WebkitMaskSize: fit, maskSize: fit, WebkitMaskPosition: pos, maskPosition: pos, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
   })
   const r = Math.max(br.width, br.height) * 0.5
   const disc = document.createElement('div')
