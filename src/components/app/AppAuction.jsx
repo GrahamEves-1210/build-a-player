@@ -463,7 +463,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           <span className="ag-eyebrow">FINDING AN AUCTION, {posName}</span>
           <b className="cp-count">{n}<i>/{AUCTION_SIZE}</i></b>
           <span className="cp-sub">{n >= AUCTION_SIZE ? 'Starting…' : n < AUCTION_MIN ? 'Waiting for another bidder.' : `Starts in ${Math.max(0, AUCTION_FILL_SECS - au.waited)}s with ${n}, or as soon as a third is in.`}</span>
-          <LinkPill link={au.link} onRetry={au.retry} room={`${{ bucket: 'BASKETBALL', soccer: 'SOCCER' }[kit.sport] ?? 'FOOTBALL'} AUCTION`} />
+          <LinkPill link={au.link} onRetry={au.retry} room={`${{ bucket: 'BASKETBALL', soccer: 'SOCCER', baseball: 'BASEBALL' }[kit.sport] ?? 'FOOTBALL'} AUCTION`} />
           <span className="cp-sub cp-sub--room">Friends find you by picking the same sport and position.</span>
         </div>
         <div className="cp-seats au-seats">
@@ -760,7 +760,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                 <b className={`au-lot-trait${lot.pair ? ' is-double' : ''}`}>{lot.pair ? <>{kit.attrLabel(lot.trait)}<i> + </i>{kit.attrLabel(lot.pair.trait)}</> : kit.attrLabel(lot.trait)}</b>
                 {lot.pair
                   ? !sold && <span className="au-lot-covers">{dblLine(L, mine, lot, kit)}</span>
-                  : kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(', ')}</span>}
+                  : kit.slotTraits(lot.trait, lot.name).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait, lot.name).join(', ')}</span>}
                 <div className="au-lot-foot">
                   <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt={lot.team} /></span>
                   {!sold && <ChemCue mine={pendBy[mine]} rival={rivalPend && pendBy[rivalPend.vid]} rivalP={rivalPend} me={mine} />}

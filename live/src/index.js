@@ -22,7 +22,7 @@
 // can take a seat in the stands of one (Room.watch). A spectator only ever gets
 // what everyone in the game already sees, and nothing they send does anything.
 
-import { AuctionQueue, AuctionRoom, validSportPos } from './auction.js'
+import { AuctionQueue, AuctionRoom, validSportPos, auctionSports } from './auction.js'
 import { CompeteQueue, CompeteRoom, validCompete } from './compete.js'
 import { handleChallenge } from './challenge.js'
 import { competeQueue } from '../../src/lib/competeCore.js'
@@ -127,6 +127,8 @@ export default {
     // the daily tournament's numbers for the banner (anyone, no sign-in)
     if (url.pathname === '/tourney/info') return handleTourney(req, env, url, { ...corsFor(req), 'Access-Control-Allow-Methods': 'GET, OPTIONS' })
     if (url.pathname === '/tourney/bracket') return handleTourney(req, env, url, { ...corsFor(req), 'Access-Control-Allow-Methods': 'GET, OPTIONS' })
+    // the sports the Trait Auction runs here (anyone, no sign-in): the phones offer a sport's auction only when it's listed
+    if (url.pathname === '/auction/sports') return new Response(JSON.stringify({ sports: auctionSports() }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } })
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Build-A-Player live server', { status: 426 })
     if (!originOk(req.headers.get('Origin'))) return new Response('forbidden', { status: 403 })
     if (url.pathname === '/lobby') return env.LOBBY.get(env.LOBBY.idFromName('blacktop')).fetch(req)

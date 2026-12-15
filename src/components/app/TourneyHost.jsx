@@ -40,10 +40,13 @@ export default function TourneyHost() {
 function Host({ t, user }) {
   const { info, me } = t
   const sport = info.sport
-  const sportKey = sport === 'bucket' ? 'bucket' : sport === 'soccer' ? 'soccer' : 'nfl'
-  // soccer's auction cards (the striker) come with its own look
-  const [kit, setKit] = useState(sport !== 'soccer')
-  useEffect(() => { if (sport === 'soccer') import('../../lib/soccerAuctionUi').then(() => setKit(true)).catch(() => setKit(true)) }, [sport])
+  const sportKey = ['bucket', 'soccer', 'baseball'].includes(sport) ? sport : 'nfl'
+  // soccer's auction cards (the striker) and baseball's (the batter, the pitcher) come with their own look
+  const [kit, setKit] = useState(sport !== 'soccer' && sport !== 'baseball')
+  useEffect(() => {
+    const load = sport === 'soccer' ? import('../../lib/soccerAuctionUi') : sport === 'baseball' ? import('../../lib/baseballAuctionUi') : null
+    load?.then(() => setKit(true)).catch(() => setKit(true))
+  }, [sport])
   const au = useAuction({ enabled: kit, user, sport: sportKey, seat: me.seat })
   const room = me.room
   // into each room once, when the hub has it made: straight in, or after a moment on the last room's result
