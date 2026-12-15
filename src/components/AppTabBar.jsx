@@ -85,7 +85,7 @@ function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
       {/* HOME: a raised plate with cut top corners, the icon and the word on it; the side tabs are icons (owner 12-15) */}
       <span className={home ? 'ovh-home-plate' : 'ovh-tab-body'}>
         <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
-          {art ?? <Glyph size={home ? 30 : 28} />}
+          {art ?? <Icon size={home ? 36 : 32} />}
           {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
         </span>
         <span className="ovh-tab-label">{label}</span>

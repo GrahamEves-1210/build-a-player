@@ -314,7 +314,7 @@ html.is-app .apt-pip {
 html.is-app .apt-panel--pass .apt-pip { right: 22px; }
 
 /* the PLAY row: the pool, PLAY, the level */
-html.is-app .apl { display: grid; grid-template-columns: 1fr 1.5fr 1fr; align-items: stretch; gap: 6px; margin: 6px 0 4px; height: 74px; }
+html.is-app .apl { display: grid; grid-template-columns: 1fr 1.5fr 1fr; align-items: stretch; gap: 6px; margin: 6px 10px 4px; height: 74px; }
 html.is-app .apl > button { position: relative; border: 0; padding: 0; color: #fff; }
 html.is-app .apl-pool, html.is-app .apl-lvl {
   display: grid; align-content: center; justify-items: center; gap: 3px;
@@ -341,3 +341,9 @@ html.is-app .apl-lvl-ring {
 }
 html.is-app .apl-lvl-ring b { font-family: var(--ag-font); font-weight: 400; font-size: 20px; line-height: 1; }
 html.is-app .apl-lvl small { font-family: var(--ag-body); font-size: 12px; font-weight: 700; color: rgba(226, 236, 231, .72); line-height: 1; }
+/* the stage's corner key (Players of the Day) as a slanted plate with the word on it, like the bar's */
+html.is-app .ovh-sides .ovh-side { width: auto; flex-direction: row; gap: 8px; padding: 8px 14px 8px 12px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: linear-gradient(180deg, #34405a 0%, #1d2638 60%, #141b29 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3); }
+html.is-app .ovh-sides .ovh-side-ico { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: #f4c24f; }
+html.is-app .ovh-sides .ovh-side-lbl { padding: 0; background: none; font-style: italic; font-size: 17px; }
