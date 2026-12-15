@@ -236,7 +236,7 @@ function SalaryBoard({ title, rows, budget = null }) {
       {rows === null && <SkRows n={5} avatar={false} label="Loading the leaderboard" />}
       {rows !== null && rows.length === 0 && <div className="sc-lb-empty">No builds yet. Be the first!</div>}
       {rows !== null && rows.map((r, i) => (
-        <div key={i} className={`sc-lb-row${i === 0 ? ' sc-lb-row--top' : ''}`} style={{ animationDelay: `${i * 0.04}s` }}>
+        <div key={i} className={`sc-lb-row${i === 0 ? ' sc-lb-row--top' : ''}`}>
           <div className="sc-lb-row-main">
             <span className="sc-lb-rank">{i + 1}</span>
             <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Guest'}</span>

@@ -782,7 +782,7 @@ function CourtVisual({ play, myColor, oppColor, myName, oppName, possession, dis
 // ─── App look: both builds side by side, headed by each player ────────────────
 function LookBuilds({ sides, delay = 0 }) {
   return (
-    <div className="ag-card v1g-builds ag-pop" style={{ '--d': `${delay}ms` }}>
+    <div className="ag-card v1g-builds ag-pop">
       {sides.map((s, t) => (
         <div key={t} className={`v1g-builds-col bt-t${t}`}>
           <div className="v1g-build-head"><WhoAv who={s.who} team={t} size={22} /><WhoName who={s.who} short /></div>
@@ -1123,7 +1123,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
             <div className="v1g-reveal-top">
               <div className="bt-reveal-grid">
                 {sides.map((s, t) => (
-                  <div key={t} className={`bt-squad bt-t${t} v1g-side ag-pop`} style={{ '--d': `${t * 160}ms` }}>
+                  <div key={t} className={`bt-squad bt-t${t} v1g-side ag-pop`}>
                     <WhoAv who={s.who} team={t} size={58} />
                     <span className="bt-squad-p-txt"><b><WhoName who={s.who} /></b><small>{s.pos === 'big' ? 'BIG' : 'GUARD'}</small></span>
                     <span className="v1g-ovr">{s.ovr}<small>OVR</small></span>
@@ -1214,7 +1214,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
             </div>
             <RatingLine mode="h2h" />
           </div>
-          <div className="ag-card bt-box v1g-box ag-pop" style={{ '--d': '120ms' }}>
+          <div className="ag-card bt-box v1g-box ag-pop">
             <div className="bt-box-head"><span>BOX SCORE</span><span>PTS</span><span>FG</span><span>2PT</span><span>STL</span><span>BLK</span></div>
             {order.map(t => { const s = stats[t]; return (
               <div key={t} className={`bt-box-row bt-t${t}`}>
@@ -1224,7 +1224,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
             ) })}
           </div>
           {order.map((t, i) => (
-            <div key={t} className={`ag-card v1g-build-card bt-t${t}${i === 0 ? ' is-winner' : ''} ag-pop`} style={{ '--d': `${200 + i * 80}ms` }}>
+            <div key={t} className={`ag-card v1g-build-card bt-t${t}${i === 0 ? ' is-winner' : ''} ag-pop`}>
               <div className="v1g-build-head">
                 <WhoAv who={sides[t].who} team={t} size={28} />
                 <WhoName who={sides[t].who} />
@@ -1233,7 +1233,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
               <BuildCompact build={sides[t].build} types={sides[t].types} position={sides[t].pos} />
             </div>
           ))}
-          <div className="bt-result-actions ag-pop" style={{ '--d': '360ms' }}>
+          <div className="bt-result-actions ag-pop">
             {channel && oppExited ? (
               <div className="v1g-left"><WhoName who={oppWho} />left the blacktop. Match over.</div>
             ) : (
@@ -1256,7 +1256,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
           <span className="vr-header-label">{(IS_APP || APP_LOOK) ? 'BLACKTOP 1V1' : 'HEAD TO HEAD'}</span>
         </div>
         <div className="vr-grid">
-          <div className="vr-side bvr-reveal-side" style={{ animationDelay: '0.1s' }}>
+          <div className="vr-side bvr-reveal-side">
             <div className="vr-you-tag">{position === 'big' ? 'BIG' : 'GUARD'}</div>
             <BucketModelFigure
               build={myData.build}
@@ -1270,7 +1270,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
           <div className="vr-vs-col">
             <div className="bvr-tipoff-text">FIRST<br/>TO<br/>11</div>
           </div>
-          <div className="vr-side bvr-reveal-side" style={{ animationDelay: '0.25s' }}>
+          <div className="vr-side bvr-reveal-side">
             <div className="vr-you-tag">{oppPosition === 'big' ? 'BIG' : 'GUARD'}</div>
             <BucketModelFigure
               build={oppData.build}

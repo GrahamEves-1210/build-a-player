@@ -204,12 +204,11 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
   font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-2); line-height: 1; letter-spacing: 2.5px;
   text-transform: uppercase; color: var(--bap-text-1); white-space: nowrap;
 }
-.bap-sechead::after { content: ''; order: 2; flex: 1; min-width: 16px; height: 2px; background: var(--bap-line-hi); }
+.bap-sechead::after { content: ''; order: 2; flex: 1; min-width: 16px; }   /* a spacer only: the end items sit on the right, no rule after the title */
 .bap-sechead > :is(b, .bap-sechead-n) { order: 3; font-family: var(--bap-display); font-weight: 400; font-size: .74em; letter-spacing: 0; color: var(--bap-text-3); font-variant-numeric: tabular-nums; }
 .bap-sechead > :is(a, button, .bap-sechead-end) { order: 3; }
 /* the small one, inside a panel or between lists (Blacktop's RECENT GAMES) */
 .bap-sechead--sm { gap: 10px; margin: 0; font-size: 15px; letter-spacing: 2.6px; }
-.bap-sechead--sm::after { height: 1px; background: var(--bap-hair); }
 @media (min-width: 1024px) { .bap-sechead:not(.bap-sechead--sm) { margin: 14px 0 16px; font-size: 28px; } }
 
 /* ═══ PANEL: a flat surface. Level 1 by default; raised for one on top of another; accent for the picked one ═══ */

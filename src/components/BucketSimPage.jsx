@@ -505,7 +505,7 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
   }, [search, pickPool])
 
   const cardStyle = result
-    ? { '--tpm-color': result.color, borderColor: result.color + '55', boxShadow: `0 0 32px ${result.color}22, 0 32px 80px rgba(0,0,0,0.55)` }
+    ? { '--tpm-color': result.color, borderColor: result.color + '55', boxShadow: '0 32px 80px rgba(0,0,0,0.55)' }
     : undefined
 
   return (
