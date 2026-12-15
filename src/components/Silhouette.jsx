@@ -1,4 +1,5 @@
 ﻿import { useState, useRef, useLayoutEffect, useEffect, useCallback, useMemo } from 'react'
+import { flyChipTo } from '../lib/chipFly'
 import { ATTR, TYPES, CATEGORIES, QB_PHYSICALS } from '../data/qbs'
 import { RB_CATEGORIES, RB_PHYSICALS } from '../data/rbs'
 import { WR_CATEGORIES, WR_PHYSICALS } from '../data/wrs'
@@ -545,6 +546,18 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   const zonesRef = useRef(zones)
   useLayoutEffect(() => { boundsRef.current = stFit ? { ...bounds, scale: stFit.s, fx: stFit.ox, fy: stFit.oy } : bounds }, [bounds, stFit])
   useLayoutEffect(() => { activeDragRef.current = activeDrag }, [activeDrag])
+  // a tapped chip flies to its spot: the slot that just filled (lib/chipFly.js; a dragged chip has its own drop)
+  const layerRef = useRef(null)
+  const prevBuildRef = useRef(build)
+  useEffect(() => {
+    const prev = prevBuildRef.current
+    prevBuildRef.current = build
+    if (!build || !prev || prev === build) return
+    const filled = Object.keys(build).filter(t => build[t] && !prev[t])
+    if (filled.length !== 1) return
+    const dot = layerRef.current?.querySelector(`.cz-dot[data-zone="${filled[0]}"]`)
+    flyChipTo(dot)
+  }, [build])
   useLayoutEffect(() => { onDropRef.current = onDrop }, [onDrop])
   useLayoutEffect(() => { zonesRef.current = zones }, [zones])
 
@@ -1185,7 +1198,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         </svg>}
 
         {/* Dots + cards */}
-        {!modelOnly && <div className="cz-layer" style={{ zIndex: 10 }}>
+        {!modelOnly && <div ref={layerRef} className="cz-layer" style={{ zIndex: 10 }}>
           {zones.filter(z => types.includes(z.type)).map(zone => {
             const hiddenFromTab = !(isLite || isK) && !complete && (!activeCategory || !categoryTypes?.includes(zone.type))
             const p = zonePosMap[zone.type]
@@ -1194,6 +1207,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
                 {p && !zone.noDot && (
                   <div
                     className={['cz-dot', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
+                    data-zone={zone.type}
                     style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }}
                   />
                 )}

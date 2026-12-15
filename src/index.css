@@ -3133,6 +3133,10 @@ a:focus-visible {
   z-index: 20;
 }
 
+/* a tapped chip on its way to the figure (lib/chipFly.js): solid, so it reads over the figure; the ring flashes once */
+.chip-fly { background: #121820; border-color: rgba(255,255,255,0.12); box-shadow: 0 6px 18px rgba(0,0,0,0.5); cursor: default; }
+.cz-drop-zone--tap { animation: none; opacity: 0; }
+
 .cz-can-drop {
   box-shadow: 0 0 20px rgba(232, 25, 44, 0.55);
 }
