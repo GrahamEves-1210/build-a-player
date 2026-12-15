@@ -789,10 +789,10 @@ export function figureMarks({ league = 'nfl', team = '', colors, number = '', pl
   if (cut === 'tank') {
     const round = (kit.tank?.neck ?? kit.neck) === 'round'
     const p = kit.place ? chestPlace(kit.place) : ''
-    const wy = round ? 69 : 75, ny = p ? wy + 46 : 104
+    const wy = round ? 69 : 75, ny = p ? wy + 41 : 100
     // (cleaner than the card's at the figure's size, owner 12-01 "kinda looks cartoonish": thin outlines, no second ring)
     if (p) marks += archWord('mono', p, 100, wy, 22, 80, 100, { fill: kit.num, line: numLine, lw: 2.2, track: 7, sx: 1.12 })
-    if (n) marks += word('mono', n, 100, ny, p ? 54 : 60, 88, { fill: kit.num, line: numLine, lw: 2.6, track: 5, stretch: 1.2, id: u + 'n' })   // (bigger, closer to football's chest numbers, owner 12-15)
+    if (n) marks += word('mono', n, 100, ny, p ? 41 : 46, 70, { fill: kit.num, line: numLine, lw: 2.4, track: 5, stretch: 1.2, id: u + 'n' })
   } else {
     const S = CUTS[cut], [nx, ny, nh, nw] = S.num3 ?? S.num
     const wl = kit.place && CHEST3[cut] ? CHEST3[cut][5] : 0
