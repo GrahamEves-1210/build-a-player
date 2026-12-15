@@ -123,7 +123,7 @@ function PosBadge({ position }) {
 function BucketBuildExpand({ build, position, row }) {
   const types = position === 'big' ? BIG_TYPES : GUARD_TYPES
   const slots = types.filter(k => build?.[k])
-  if (!slots.length) return <div className="lb-expand-empty">Build data unavailable</div>
+  if (!slots.length) return <div className="lb-expand-empty">No build details</div>
 
   const { ppg, rpg, apg, fg_pct, three_pct, wins, losses, champion, archetype, team_short } = row
   const teamColor = TEAM_COLOR[team_short] ?? '#888'
@@ -137,15 +137,10 @@ function BucketBuildExpand({ build, position, row }) {
       </div>
       <div className="lb-bucket-stat-line">
         <span>{ppg} PPG</span>
-        <span className="lb-stat-dot">·</span>
         <span>{rpg} RPG</span>
-        <span className="lb-stat-dot">·</span>
         <span>{apg} APG</span>
-        <span className="lb-stat-dot">·</span>
         <span>{fg_pct}% FG</span>
-        <span className="lb-stat-dot">·</span>
         <span>{three_pct}% 3P</span>
-        <span className="lb-stat-dot">·</span>
         <span>{wins}W {losses}L</span>
       </div>
       <div className="simp-attr-table lb-attr-table">
@@ -453,8 +448,7 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
         {loading ? <LBSpinner /> : (
           <div className="lb-list">
             {display.flatMap((row, i) => {
-              const delay  = { animationDelay: `${i * 30}ms` }
-              const topCls = i < 3 ? ` lb-row-top${i + 1}` : ''
+                            const topCls = i < 3 ? ` lb-row-top${i + 1}` : ''
               const metric = metrics.find(m => m.key === sortKey)
               const adAfter = !adsDisabled && (i + 1) % 10 === 0
               const adEl = adAfter
@@ -466,7 +460,7 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
               // ── Empty slot ──────────────────────────────────────────────────
               if (!row) {
                 rowEl = (
-                  <div key={`empty-${i}`} className={`lb-row lb-row-empty${topCls}`} style={delay}>
+                  <div key={`empty-${i}`} className={`lb-row lb-row-empty${topCls}`}>
                     <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                     <div className="lb-row-info">
                       <div className="lb-row-name-line">
@@ -483,18 +477,17 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                 const isYou  = row.uid === meId
                 const isPlus = plusSet.has(row.uid)
                 rowEl = (
-                  <div key={row.uid} className={`lb-row${topCls}${isYou ? ' lb-row-you' : ''}`} style={delay}>
+                  <div key={row.uid} className={`lb-row${topCls}${isYou ? ' lb-row-you' : ''}`}>
                     <RankBadge rank={i + 1} />
                     <div className="lb-row-info">
                       <div className="lb-row-name-line">
-                        <span className="lb-username">{<LbName name={row.username ?? 'Anonymous'} uid={row.uid ?? row.user_id} />}</span>
+                        <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} />}</span>
                         {isPlus && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                        {isYou  && <span className="lb-you">you</span>}
                       </div>
                       <div className="lb-row-sub">
                         {/* (basketball seasons don't record playoff trips: no playoffs count here) */}
-                        {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''}
-                        · {row.count} season{row.count !== 1 ? 's' : ''}
+                        {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}
+                        , {row.count} season{row.count !== 1 ? 's' : ''}
                       </div>
                     </div>
                     <span className="lb-row-val">{val}</span>
@@ -509,22 +502,21 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                 const tierColor = row.goatRank <= 5 ? '#f59e0b' : row.goatRank <= 15 ? '#a855f7' : row.goatRank <= 35 ? '#3b82f6' : '#22c55e'
                 const isExpanded = expanded === row.id
                 rowEl = (
-                  <div key={row.id} className={`lb-row lb-row-expandable${topCls}${isYou ? ' lb-row-you' : ''}`} style={delay}>
+                  <div key={row.id} className={`lb-row lb-row-expandable${topCls}${isYou ? ' lb-row-you' : ''}`}>
                     <div className="lb-row-main" onClick={() => row.build && toggleExpand(row.id)}>
                       <div className="lb-rank-badge lb-rank-n" style={{ background: tierColor, color: '#111', fontWeight: 900, fontSize: 13 }}>
                         #{row.goatRank}
                       </div>
                       <div className="lb-row-info">
                         <div className="lb-row-name-line">
-                          <span className="lb-username">{<LbName name={row.username ?? 'Anonymous'} uid={row.uid ?? row.user_id} />}</span>
+                          <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} />}</span>
                           <PosBadge position={row.position} />
                           {row.champion && <span className="lb-champ-icon"><IconTrophy size="1em" className="ico-inline ico-gold" /></span>}
-                          {isYou && <span className="lb-you">you</span>}
                         </div>
                         <div className="lb-row-sub">
                           <span style={{ color: tc, fontWeight: 700 }}>{row.team_short}</span>
-                          {row.archetype && <> · <span>{row.archetype}</span></>}
-                          {' · OVR '}{row.ovr}
+                          {row.archetype && <>, <span>{row.archetype}</span></>}
+                          {', OVR '}{row.ovr}
                         </div>
                       </div>
                       <div className="lb-row-right">
@@ -546,20 +538,19 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                 const tc         = TEAM_COLOR[row.team_short] ?? '#888'
                 const isExpanded = expanded === row.id
                 rowEl = (
-                  <div key={row.id} className={`lb-row lb-row-expandable${topCls}${isYou ? ' lb-row-you' : ''}`} style={delay}>
+                  <div key={row.id} className={`lb-row lb-row-expandable${topCls}${isYou ? ' lb-row-you' : ''}`}>
                     <div className="lb-row-main" onClick={() => row.build && toggleExpand(row.id)}>
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name-line">
-                          <span className="lb-username">{<LbName name={row.username ?? 'Anonymous'} uid={row.uid ?? row.user_id} />}</span>
+                          <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} />}</span>
                           <PosBadge position={row.position} />
                           {row.champion && <span className="lb-champ-icon"><IconTrophy size="1em" className="ico-inline ico-gold" /></span>}
-                          {isYou && <span className="lb-you">you</span>}
                         </div>
                         <div className="lb-row-sub">
                           <span style={{ color: tc, fontWeight: 700 }}>{row.team_short}</span>
-                          {row.archetype && <> · <span>{row.archetype}</span></>}
-                          {' · '}{row.wins}W {row.losses}L
+                          {row.archetype && <>, <span>{row.archetype}</span></>}
+                          {', '}{row.wins}W {row.losses}L
                         </div>
                       </div>
                       <div className="lb-row-right">

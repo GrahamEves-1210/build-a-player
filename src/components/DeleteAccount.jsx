@@ -23,7 +23,7 @@ export default function DeleteAccount({ onDeleted }) {
       try { localStorage.removeItem('bap_subscribed'); localStorage.removeItem('bap_ads_off') } catch {}
       onDeleted?.()
     } catch (e) {
-      setError(e.message)
+      setError('Couldn\'t delete the account. Try again.')
       setBusy(false)
     }
   }

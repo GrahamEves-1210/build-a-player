@@ -33,9 +33,8 @@ export default class ErrorBoundary extends Component {
     return (
       <div className="inf-crash" role="alert">
         <div className="inf-crash-card">
-          <div className="inf-crash-kicker">FUMBLE</div>
           <div className="inf-crash-title">Something broke</div>
-          <p className="inf-crash-sub">Your progress is saved on this device. A reload usually fixes it.</p>
+          <p className="inf-crash-sub">Progress is saved. A reload usually fixes it.</p>
           <button className="inf-btn" onClick={() => healAndReload(this.state.error, { force: true })}>RELOAD</button>
           <button className="inf-link" onClick={() => { window.location.href = '/' }}>Back to home</button>
         </div>

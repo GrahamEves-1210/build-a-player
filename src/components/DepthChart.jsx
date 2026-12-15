@@ -145,12 +145,12 @@ function LeaderboardDropdown({ onClose }) {
           ))}
         </div>
         {rows !== null && rows.length === 0 && (
-          <div className="dc-lb-empty">{period === 'week' ? 'No streaks yet this week' : 'No scores yet. Be the first'}</div>
+          <div className="dc-lb-empty">{period === 'week' ? 'No streaks yet this week' : 'No scores yet'}</div>
         )}
         {rows !== null && rows.slice(0, visibleCount).map((r, i) => (
           <div key={i} className={`dc-lb-row${i === 0 ? ' dc-lb-row--top' : ''}`}>
             <span className="dc-lb-rank">{i + 1}</span>
-            <span className="dc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Anonymous'}</span>
+            <span className="dc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Guest'}</span>
             <span className="dc-lb-streak" style={{ color: streakColor(r.streak) }}>{r.streak}</span>
           </div>
         ))}
@@ -369,7 +369,7 @@ export default function DepthChart({ onBack, user }) {
   async function handleStreakEnd(s) {
     if (s < 1) return
     if (user) {
-      submitStreak(s, getUsername(user) || 'Anonymous')
+      submitStreak(s, getUsername(user) || 'Guest')
     } else if (supabase) {
       // Ask for a name when the streak would make either board (all-time or this week).
       const [allTime, thisWeek] = await Promise.all([fetchTopStreaks('all'), fetchTopStreaks('week')])
@@ -382,7 +382,7 @@ export default function DepthChart({ onBack, user }) {
   }
 
   function handlePromptSubmit() {
-    submitStreak(promptStreak, promptName.trim() || 'Anonymous')
+    submitStreak(promptStreak, promptName.trim() || 'Guest')
     setPromptStreak(null)
   }
 
@@ -451,7 +451,6 @@ export default function DepthChart({ onBack, user }) {
         </button>
 
         <div className="dc-title-block">
-          <span className="dc-eyebrow">MINI GAME</span>
           <div className="dc-title">THE DEPTH CHART</div>
         </div>
 
@@ -497,7 +496,7 @@ export default function DepthChart({ onBack, user }) {
         )}
         {phase === 'wrong'    && <span className="dc-msg-wrong">{timedOut.current ? 'Out of time' : 'Wrong order'}</span>}
         {phase === 'revealing'&& <span className="dc-msg-reveal">Correct order revealed</span>}
-        {phase === 'correct'  && <span className="dc-msg-correct">Correct — keep the streak going</span>}
+        {phase === 'correct'  && <span className="dc-msg-correct">Correct</span>}
       </div>
 
       {/* ── Cards ───────────────────────────────────────────────────── */}
@@ -585,10 +584,10 @@ export default function DepthChart({ onBack, user }) {
         <div className="dc-prompt-backdrop">
           <div className="dc-prompt">
             <div className="dc-prompt-title">STREAK OF {promptStreak}</div>
-            <div className="dc-prompt-sub">Enter your name for the leaderboard</div>
+            <div className="dc-prompt-sub">Name for the leaderboard</div>
             <input
               className="dc-prompt-input"
-              placeholder="Your name"
+              placeholder="Name"
               maxLength={20}
               value={promptName}
               onChange={e => setPromptName(e.target.value)}

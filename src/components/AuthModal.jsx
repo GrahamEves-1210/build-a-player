@@ -114,7 +114,7 @@ export default function AuthModal({ onClose, onAuth }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!supabase) { setError('Auth not configured yet. Add Supabase credentials to .env.local.'); return }
+    if (!supabase) { setError('Sign in isn\'t available right now. Try again later.'); return }
     if (!username.trim()) { setError('Please enter a username.'); return }
     if (!/^[a-zA-Z0-9_-]+$/.test(username.trim())) {
       setError('Username can only contain letters, numbers, underscores, and hyphens.')
@@ -139,7 +139,7 @@ export default function AuthModal({ onClose, onAuth }) {
           error.message === 'Invalid login credentials' ? 'Username or password is incorrect.' :
           error.message.toLowerCase().includes('not confirmed') ? 'Account sign-up is not complete. Please try creating your account again.' :
           error.message.toLowerCase().includes('validate email') ? 'Username can only contain letters, numbers, underscores, and hyphens.' :
-          error.message
+          'Couldn\'t sign in. Try again.'
         )
         setLoading(false)
         return
@@ -156,7 +156,7 @@ export default function AuthModal({ onClose, onAuth }) {
       if (error) {
         setError(error.message.includes('already registered')
           ? 'That username is already taken.'
-          : error.message)
+          : /password/i.test(error.message) ? 'Password must be at least 6 characters.' : 'Couldn\'t create the account. Try again.')
         setLoading(false)
         return
       }

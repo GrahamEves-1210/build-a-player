@@ -30,7 +30,7 @@ export default function PasswordReset() {
     setBusy(true); setError(null)
     const { error: err } = await supabase.auth.updateUser({ password: pw })
     setBusy(false)
-    if (err) { setError(/expired|invalid|session/i.test(err.message) ? 'This link has expired. Ask for a new one from Sign In → Forgot password.' : err.message); return }
+    if (err) { setError(/expired|invalid|session/i.test(err.message) ? 'This link has expired. Ask for a new one from Sign In → Forgot password.' : 'Couldn\'t save the password. Try again.'); return }
     setDone(true)
   }
   return (

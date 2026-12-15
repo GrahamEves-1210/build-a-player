@@ -266,7 +266,7 @@ function SoccerSoon({ title, onBack }) {
   return (
     <div className="ag-screen ag-screen--soccer sc-soon">
       <div className="sc-soon-inner">
-        <span className="sc-soon-tag">SOCCER · COMING SOON</span>
+        <span className="sc-soon-tag">SOCCER, COMING SOON</span>
         <h1 className="sc-soon-title">{title}</h1>
         <button className="sc-soon-back" onClick={onBack}>BACK TO HOME</button>
       </div>
@@ -275,7 +275,7 @@ function SoccerSoon({ title, onBack }) {
 }
 
 // /soccer's search and link-preview tags (scripts/prerender-soccer.mjs bakes the same into soccer.html)
-const SOCCER_TITLE = 'Build-A-Player Soccer: Build a Striker — Soccer Player Creator & Simulator'
+const SOCCER_TITLE = 'Build-A-Player Soccer: Build a Striker | Soccer Player Creator & Simulator'
 // (the description is the site's one description of the game, soccer's line: lib/siteCopy.js)
 const soccerHead = (
   <Helmet>
@@ -888,7 +888,7 @@ export default function SoccerApp() {
       {!parked && soccerHead}
       {!parked && <Navbar {...navbarProps} />}
       <div className="game-page-scroll">
-        {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER · {squadSpotLabel(squad, squadBuilding.current)} · PLAYER {Math.min(squad.slots.length, squad.slots.length - squadLeft + 1)} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
+        {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER, {squadSpotLabel(squad, squadBuilding.current)}, PLAYER {Math.min(squad.slots.length, squad.slots.length - squadLeft + 1)} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
         {IS_APP && !drop && <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={SOCCER_ATTR} onFlip={flip} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
         {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={build} types={activeTypes} attrMap={SOCCER_ATTR} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
         <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' ? ' alltime-mode soccer-wc' : ''}`}>
@@ -1034,7 +1034,7 @@ export default function SoccerApp() {
             onAuction={IS_APP || APP_LOOK ? () => setPage('auction') : null}
             soon={{ career: !SOCCER_MODES.career, salary: !SOCCER_MODES.salary, squad: !SOCCER_MODES.squad }}
             faces={HOME_FACES}
-            resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `ST · ${SOCCER_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
+            resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `ST, ${SOCCER_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
             footer={IS_APP ? null : <><SiteFeatures sport="soccer" /><SiteFooter sport="soccer" home /></>}
             renderBucketFigure={renderSoccerFigure}
           />

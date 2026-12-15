@@ -182,7 +182,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
         chRef.current = null
         gameChannel = rt.channel(chName + '-g')
       }
-      setStatus('Opponent connected!')
+      setStatus('Opponent connected')
       joinSoon({ code, role: 'host', oppId: opp.vid, oppName: opp.name, oppCos: opp.cos ?? null, channel: gameChannel, matchType: 'friend' }, 500)
     }
 
@@ -246,7 +246,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
         chRef.current = null
         gameChannel = rt.channel(chName + '-g')
       }
-      setStatus('Connected!')
+      setStatus('Connected')
       joinSoon({ code, role: 'guest', oppId: opp.vid, oppName: opp.name, oppCos: opp.cos ?? null, channel: gameChannel, matchType: 'friend' }, 500)
     }
 
@@ -280,24 +280,24 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
     })
 
     setTimeout(() => {
-      if (!done) { setError('Room not found — check the code.'); setScreen('menu'); abandon() }
+      if (!done) { setError('Room not found. Check the code.'); setScreen('menu'); abandon() }
     }, 25000)
   }
 
   function etaLabel(secs, qSize, rate) {
-    if (qSize >= 2) return 'Opponent found — connecting…'
-    if (rate === null) return 'Checking queue activity…'
+    if (qSize >= 2) return 'Opponent found. Connecting…'
+    if (rate === null) return 'Searching…'
     // rate = unique users/min in last 30 min (proxy for arrival rate)
     // expected wait ≈ 1 / rate minutes; clamp to sensible display
     if (rate === 0) {
-      if (secs < 10) return 'You may be the first one here — hang tight'
-      return 'Very quiet right now · Wait or try later'
+      if (secs < 10) return 'Searching…'
+      return 'Few players online right now'
     }
     const estWaitMin = 1 / rate // minutes until someone likely joins
     if (estWaitMin < 0.5) return `Est. wait: ~${Math.round(estWaitMin * 60)}s`
     if (estWaitMin < 2)   return `Est. wait: ~${Math.round(estWaitMin)} min`
-    if (estWaitMin < 5)   return `Est. wait: ${Math.floor(estWaitMin)}–${Math.ceil(estWaitMin)} min · Low traffic`
-    return `Slow queue · Est. ${Math.round(estWaitMin)} min wait`
+    if (estWaitMin < 5)   return `Est. wait: ${Math.floor(estWaitMin)}–${Math.ceil(estWaitMin)} min`
+    return `Est. wait: ~${Math.round(estWaitMin)} min`
   }
 
   // ── RANDOM matchmaking ──────────────────────────────────────────────────────
@@ -331,7 +331,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
       done = true
       clearInterval(searchTimerRef.current)
       clearInterval(heartbeatTimer)
-      setStatus('Match found!')
+      setStatus('Match found')
       rt.removeChannel(ch)
       chRef.current = null  // clear so abandon() on unmount is a no-op
 
@@ -480,10 +480,10 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
       from_id: user.id, from_username: myName,
       to_id: target.user_id, to_username: target.username, status: 'pending',
     })
-    if (insErr) { setFriendSearchMsg(`Error: ${insErr.message}`); return }
+    if (insErr) { setFriendSearchMsg('Couldn\'t send the request. Try again.'); return }
     setFriendSearchResult(null)
     setFriendSearch('')
-    setFriendSearchMsg('Request sent!')
+    setFriendSearchMsg('Request sent')
   }
 
   async function respondToRequest(reqId, accept) {
@@ -513,7 +513,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
       rt.removeChannel(ch)
       chRef.current = null
       const gameChannel = rt.channel(chName + '-g')
-      setStatus(`${friend.username} joined!`)
+      setStatus(`${friend.username} joined`)
       joinSoon({ code, role: 'host', oppId: opp.vid, oppName: opp.name, oppCos: opp.cos ?? null, channel: gameChannel, matchType: 'friend' }, 500)
     }
 
@@ -570,7 +570,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
         chRef.current = null
         gameChannel = rt.channel(chName + '-g')
       }
-      setStatus('Connected!')
+      setStatus('Connected')
       joinSoon({ code, role: 'guest', oppId: opp.vid, oppName: opp.name, oppCos: opp.cos ?? null, channel: gameChannel, matchType: 'friend' }, 500)
     }
     ch.on('presence', { event: 'join' }, ({ newPresences }) => {
@@ -619,7 +619,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
     return (
       <div className="ag-screen ag-screen--bucket v1 btl btl-lobby">
         <header className="btl-top">
-          <div className="btl-top-txt"><span className="btl-eyebrow">BLACKTOP · 1V1 · FIRST TO 11</span><h1 className="btl-h1">{title}</h1></div>
+          <div className="btl-top-txt"><span className="btl-eyebrow">FIRST TO 11</span><h1 className="btl-h1">{title}</h1></div>
           <button className="ag-round-btn btl-x" onClick={back} aria-label="Back to Blacktop"><IconClose size={16} /></button>
         </header>
         <div className="btl-body">
@@ -632,11 +632,11 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
                 timer={screen === 'searching' ? `${Math.floor(searchSecs / 60)}:${String(searchSecs % 60).padStart(2, '0')}` : null}
                 code={screen === 'host' && !found ? myCode : null} onCopy={() => navigator.clipboard?.writeText(myCode)}
                 left={<VersusSpot who={{ name: myName || 'Guest', self: true }} team={0}
-                  sub={user ? `${vsRecord?.wins ?? 0}W – ${vsRecord?.losses ?? 0}L · 1V1` : 'GUEST · 1V1'} />}
+                  sub={user ? `${vsRecord?.wins ?? 0}W – ${vsRecord?.losses ?? 0}L` : 'GUEST'} />}
                 right={found
-                  ? <VersusSpot who={{ name: found.name || 'Guest', cos: found.cos, uid: found.uid }} team={1} sub="READY · 1V1" />
+                  ? <VersusSpot who={{ name: found.name || 'Guest', cos: found.cos, uid: found.uid }} team={1} sub="READY" />
                   : <OpenSpot title={screen === 'searching' ? 'SEARCHING…' : screen === 'host' ? 'WAITING ON A FRIEND' : 'CONNECTING…'}
-                      sub={screen === 'searching' ? 'PICKUP · 1V1' : screen === 'host' ? 'FRIEND · 1V1' : 'FRIEND · 1V1'} />}
+                      sub={screen === 'searching' ? 'PICKUP' : 'FRIEND'} />}
                 hint={screen === 'searching' && !found ? etaLabel(searchSecs, queueSize, activityRate) : status} />
               {error && <div className="btl-error">{error}</div>}
               {!found && <button className="ag-btn btl-btn btl-btn--line" onClick={cancel}>CANCEL</button>}
@@ -666,7 +666,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
         {LOOK ? (
           <div className="vl1-head">
             {on3v3 && <button className="vl1-back" onClick={() => { abandon(); on3v3() }}>← BLACKTOP</button>}
-            <span className="ag-eyebrow">BLACKTOP · FIRST TO 11</span>
+            <span className="ag-eyebrow">FIRST TO 11</span>
             <div className="versus-lobby-title vl1-title">1V1</div>
           </div>
         ) : (
@@ -702,7 +702,6 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
             </button>
           </div>
         </div>
-        {!LOOK && <div className="versus-lobby-sub">Build your player · Face off</div>}
         {!LOOK && <div className="vlh-stat-card">
           <div className="vlh-stat-left">
             <div className="vlh-stat-name">
@@ -896,9 +895,9 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
 
               {/* Friends list */}
               <div>
-                <div className="vlf-section-label">FRIENDS {friends.length > 0 && `· ${friends.length}`}</div>
+                <div className="vlf-section-label">FRIENDS {friends.length > 0 && `(${friends.length})`}</div>
                 {friendsLoading && <SkRows n={3} rank={false} avatar={false} label="Loading friends" className="vlf-sk" />}
-                {!friendsLoading && friends.length === 0 && <div className="vlf-status-msg">No friends yet — add someone above</div>}
+                {!friendsLoading && friends.length === 0 && <div className="vlf-status-msg">No friends yet</div>}
                 {friends.map(f => (
                   <div key={f.id} className="vlf-friend-row">
                     <div className="vlf-friend-name">{f.username}</div>

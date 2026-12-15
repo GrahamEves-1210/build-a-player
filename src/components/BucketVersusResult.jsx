@@ -80,16 +80,16 @@ function BuildCompact({ build, types, position = 'guard' }) {
 // ─── Play text templates ───────────────────────────────────────────────────────
 const T = {
   // (1v1: nobody to pass, so never a catch-and-shoot or a spot-up)
-  score2Arc:   n => pick([`${n} pulls up — TWO!`, `${n} step-back — SPLASH!`, `${n} fires — GOOD!`, `${n} jab step, rises — TWO!`, `${n} off the dribble — GOOD!`]),
-  score1Post:  n => pick([`${n} backs it down — bucket.`, `${n} hook shot — one.`, `${n} fadeaway — ONE.`, `${n} drop step — one.`]),
-  score1Ath:   n => pick([`${n} SLAMS it home!`, `${n} THROWS IT DOWN!`, `${n} skies — FINISH!`, `${n} DUNKS IT!`]),
-  score1Mid:   n => pick([`${n} — mid range.`, `${n} pull-up — one.`, `${n} hits the mid.`, `${n} step-back mid.`]),
-  score1Elbow: n => pick([`${n} — elbow J.`, `${n} turnaround — ONE.`, `${n} elbow fadeaway.`, `${n} posts and fades.`]),
-  score1:      n => pick([`${n} with the layup.`, `${n} floats it in.`, `${n} off the glass.`, `${n} scoops it up.`, `${n} finger roll — one.`]),
-  block:       n => pick([`${n} REJECTS IT!`, `${n} PINS IT!`, `${n} — MASSIVE SWAT!`, `${n} STUFFS IT!`]),
-  steal:       n => pick([`${n} picks the pocket!`, `${n} reads it — STEAL!`, `${n} swipes it clean!`]),
+  score2Arc:   n => pick([`${n} pulls up. TWO!`, `${n} step-back. SPLASH!`, `${n} fires. GOOD!`, `${n} jab step, rises. TWO!`, `${n} off the dribble. GOOD!`]),
+  score1Post:  n => pick([`${n} backs it down. Bucket.`, `${n} hook shot. One.`, `${n} fadeaway. ONE.`, `${n} drop step. One.`]),
+  score1Ath:   n => pick([`${n} SLAMS it home!`, `${n} THROWS IT DOWN!`, `${n} skies. FINISH!`, `${n} DUNKS IT!`]),
+  score1Mid:   n => pick([`${n} from mid range.`, `${n} pull-up. One.`, `${n} hits the mid.`, `${n} step-back mid.`]),
+  score1Elbow: n => pick([`${n} elbow jumper.`, `${n} turnaround. ONE.`, `${n} elbow fadeaway.`, `${n} posts and fades.`]),
+  score1:      n => pick([`${n} with the layup.`, `${n} floats it in.`, `${n} off the glass.`, `${n} scoops it up.`, `${n} finger roll. One.`]),
+  block:       n => pick([`${n} REJECTS IT!`, `${n} PINS IT!`, `${n} with a MASSIVE SWAT!`, `${n} STUFFS IT!`]),
+  steal:       n => pick([`${n} picks the pocket!`, `${n} reads it. STEAL!`, `${n} swipes it clean!`]),
   miss:        n => pick([`${n} misses.`, `${n} shot rattles out.`, `${n} can't convert.`, `${n} shot short.`]),
-  miss2:       n => pick([`${n} — step-back no good.`, `${n} pull-up rattles out.`, `${n} fires from deep — off.`, `${n} three is no good.`]),
+  miss2:       n => pick([`${n} step-back, no good.`, `${n} pull-up rattles out.`, `${n} fires from deep. Off.`, `${n} three is no good.`]),
   checkup:     () => pick(['Check ball.', 'Ball checked up.', 'Back to top.', 'Check.']),
 }
 
@@ -225,7 +225,7 @@ function generateNextPlay(consts, gsRef, myAdj, oppAdj, idRef, myCall = null, op
       newPlays.push({ id: idRef.current++, who: turn, type, pts, text: T[type]('__NAME__'), myPts: newMyPts, oppPts: newOppPts, big, ...callTag })
       const scorerPts = isMe ? newMyPts : newOppPts
       const msKey = `${isMe ? 'me' : 'opp'}-${scorerPts}`
-      const msText = { 5: '__NAME__ — 5!', 7: '__NAME__ with 7 — heating up.', 9: '__NAME__ RUNS IT UP — 9!', 10: 'GAME POINT — __NAME__ needs ONE!' }
+      const msText = { 5: '__NAME__ has 5!', 7: '__NAME__ with 7. Heating up.', 9: '__NAME__ RUNS IT UP. 9!', 10: 'GAME POINT. __NAME__ needs ONE!' }
       if (msText[scorerPts] && !shown.has(msKey)) {
         shown.add(msKey)
         newPlays.push({ id: idRef.current++, who: null, milestoneFor: isMe ? 'me' : 'opp', type: 'milestone', pts: 0, text: msText[scorerPts], myPts: newMyPts, oppPts: newOppPts, big: scorerPts >= 9 })
@@ -738,13 +738,13 @@ function CourtVisual({ play, myColor, oppColor, myName, oppName, possession, dis
             <div className={`bvr-pa-ring${dispPossession === 'me' ? ' bvr-pa-ring--ball' : ''}`} style={{
               '--pc': myColor,
               boxShadow: dispPossession === 'me'
-                ? `0 0 0 4px ${myColor}, 0 0 20px ${myColor}aa, 0 0 6px ${myColor}`
+                ? `0 0 0 4px ${myColor}`
                 : `0 0 0 1px ${myColor}33`,
             }}>
               <QBAvatar who={mySlot ?? null} photo={mySlot?.photo ?? null} team={mySlot?.team ?? null}
                 color={null} size={48} logoDir="/logos/nba/" faceCenter={mySlot?.faceCenter} />
             </div>
-            <span className="bvr-pa-label" style={{ color: myColor }}>{(myName || 'ME').substring(0, 10)}</span>
+            <span className="bvr-pa-label" style={{ color: myColor }}>{(myName || 'Guest').substring(0, 10)}</span>
           </div>
 
           {/* Opponent */}
@@ -752,7 +752,7 @@ function CourtVisual({ play, myColor, oppColor, myName, oppName, possession, dis
             <div className={`bvr-pa-ring${dispPossession === 'opp' ? ' bvr-pa-ring--ball' : ''}`} style={{
               '--pc': oppColor,
               boxShadow: dispPossession === 'opp'
-                ? `0 0 0 4px ${oppColor}, 0 0 20px ${oppColor}aa, 0 0 6px ${oppColor}`
+                ? `0 0 0 4px ${oppColor}`
                 : `0 0 0 1px ${oppColor}33`,
             }}>
               <QBAvatar who={oppSlot ?? null} photo={oppSlot?.photo ?? null} team={oppSlot?.team ?? null}
@@ -782,7 +782,7 @@ function CourtVisual({ play, myColor, oppColor, myName, oppName, possession, dis
 // ─── App look: both builds side by side, headed by each player ────────────────
 function LookBuilds({ sides, delay = 0 }) {
   return (
-    <div className="ag-card v1g-builds ag-pop" style={{ '--d': `${delay}ms` }}>
+    <div className="ag-card v1g-builds ag-pop">
       {sides.map((s, t) => (
         <div key={t} className={`v1g-builds-col bt-t${t}`}>
           <div className="v1g-build-head"><WhoAv who={s.who} team={t} size={22} /><WhoName who={s.who} short /></div>
@@ -1119,11 +1119,11 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
       return (
         <div key="reveal" className="ag-screen ag-screen--bucket bt-game v1g-game">
           <div className="bt-reveal">
-            <span className="ag-eyebrow">BLACKTOP · 1V1 · FIRST TO 11</span>
+            <span className="ag-eyebrow">FIRST TO 11</span>
             <div className="v1g-reveal-top">
               <div className="bt-reveal-grid">
                 {sides.map((s, t) => (
-                  <div key={t} className={`bt-squad bt-t${t} v1g-side ag-pop`} style={{ '--d': `${t * 160}ms` }}>
+                  <div key={t} className={`bt-squad bt-t${t} v1g-side ag-pop`}>
                     <WhoAv who={s.who} team={t} size={58} />
                     <span className="bt-squad-p-txt"><b><WhoName who={s.who} /></b><small>{s.pos === 'big' ? 'BIG' : 'GUARD'}</small></span>
                     <span className="v1g-ovr">{s.ovr}<small>OVR</small></span>
@@ -1203,11 +1203,10 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
       <div key="result" className="ag-screen ag-screen--bucket bt-game v1g-game">
         <div className="ag-screen-body">
           <div className={`bt-result-hero ${won ? 'is-win' : 'is-loss'} ag-pop`}>
-            <span className="ag-eyebrow">{won ? 'BLACKTOP · 1V1 · W' : 'BLACKTOP · 1V1 · L'}</span>
             <div className="v1g-winner">
               <WhoAv who={champ} team={won ? 0 : 1} size={64} />
               <h1 className="ag-h1"><WhoName who={champ} /></h1>
-              <span className="v1g-took">{oppExited && won && myScore < 11 ? 'TAKES IT · THE OTHER SIDE LEFT' : 'TAKES IT'}</span>
+              <span className="v1g-took">{oppExited && won && myScore < 11 ? 'TAKES IT, OPPONENT LEFT' : 'TAKES IT'}</span>
             </div>
             <div className="bt-final"><b className="bt-t0">{myScore}</b><span>–</span><b className="bt-t1">{oppScore}</b></div>
             <div className="bt-final-teams">
@@ -1215,7 +1214,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
             </div>
             <RatingLine mode="h2h" />
           </div>
-          <div className="ag-card bt-box v1g-box ag-pop" style={{ '--d': '120ms' }}>
+          <div className="ag-card bt-box v1g-box ag-pop">
             <div className="bt-box-head"><span>BOX SCORE</span><span>PTS</span><span>FG</span><span>2PT</span><span>STL</span><span>BLK</span></div>
             {order.map(t => { const s = stats[t]; return (
               <div key={t} className={`bt-box-row bt-t${t}`}>
@@ -1225,7 +1224,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
             ) })}
           </div>
           {order.map((t, i) => (
-            <div key={t} className={`ag-card v1g-build-card bt-t${t}${i === 0 ? ' is-winner' : ''} ag-pop`} style={{ '--d': `${200 + i * 80}ms` }}>
+            <div key={t} className={`ag-card v1g-build-card bt-t${t}${i === 0 ? ' is-winner' : ''} ag-pop`}>
               <div className="v1g-build-head">
                 <WhoAv who={sides[t].who} team={t} size={28} />
                 <WhoName who={sides[t].who} />
@@ -1234,12 +1233,12 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
               <BuildCompact build={sides[t].build} types={sides[t].types} position={sides[t].pos} />
             </div>
           ))}
-          <div className="bt-result-actions ag-pop" style={{ '--d': '360ms' }}>
+          <div className="bt-result-actions ag-pop">
             {channel && oppExited ? (
               <div className="v1g-left"><WhoName who={oppWho} />left the blacktop. Match over.</div>
             ) : (
               <button className="ag-btn" onClick={() => { handleRematch(); sfx('tap') }} disabled={myRematchReady}>
-                {myRematchReady ? `WAITING ON ${firstName(oppName) || 'THEM'} · ${votes}/2` : `RUN IT BACK${votes ? ` · ${votes}/2` : ''}`}
+                {myRematchReady ? `WAITING ON ${firstName(oppName) || 'THEM'} (${votes}/2)` : `RUN IT BACK${votes ? ` (${votes}/2)` : ''}`}
               </button>
             )}
             <button className="ag-btn ag-btn--ghost" onClick={handleExit}>LEAVE THE BLACKTOP</button>
@@ -1257,7 +1256,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
           <span className="vr-header-label">{(IS_APP || APP_LOOK) ? 'BLACKTOP 1V1' : 'HEAD TO HEAD'}</span>
         </div>
         <div className="vr-grid">
-          <div className="vr-side bvr-reveal-side" style={{ animationDelay: '0.1s' }}>
+          <div className="vr-side bvr-reveal-side">
             <div className="vr-you-tag">{position === 'big' ? 'BIG' : 'GUARD'}</div>
             <BucketModelFigure
               build={myData.build}
@@ -1271,7 +1270,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
           <div className="vr-vs-col">
             <div className="bvr-tipoff-text">FIRST<br/>TO<br/>11</div>
           </div>
-          <div className="vr-side bvr-reveal-side" style={{ animationDelay: '0.25s' }}>
+          <div className="vr-side bvr-reveal-side">
             <div className="vr-you-tag">{oppPosition === 'big' ? 'BIG' : 'GUARD'}</div>
             <BucketModelFigure
               build={oppData.build}
@@ -1362,7 +1361,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
         {milestone && (milestone.myPts >= 10 || milestone.oppPts >= 10) && (
           <div className="bvr-toast bvr-toast--milestone">
             <span className="bvr-toast-text">{resolveText(milestone)}</span>
-            <span className="bvr-toast-score">{myScore} — {oppScore}</span>
+            <span className="bvr-toast-score">{myScore}-{oppScore}</span>
           </div>
         )}
         {/* In-game adjustment buttons */}
@@ -1397,7 +1396,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
               <div
                 key={p.id}
                 className={`bvr-play bvr-play--${p.who ?? 'marker'}${p.big ? ' bvr-play--big' : ''}${isMiss ? ' bvr-play--miss' : ''}${isEvent ? ' bvr-play--event' : ''}${isScore ? ' bvr-play--score' : ''}`}
-                style={{ opacity: i === 0 ? 1 : Math.max(0.06, 1 - i * 0.28), borderLeftColor: p.who ? dotColor : 'transparent', background: isScore ? `${dotColor}2e` : undefined }}
+                style={{ opacity: i === 0 ? 1 : Math.max(0.06, 1 - i * 0.28), background: isScore ? `${dotColor}2e` : undefined }}
               >
                 {p.who && (
                   <QBAvatar
@@ -1457,10 +1456,9 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
       <div id="ramp-cntr1-bvr-result" className="bvr-ad-slot" />
       <div className="vr-header">
         <span className={`vr-header-label vr-header-label--result ${isWin ? 'vr-win' : 'vr-loss'}`}>
-          {isWin ? 'YOU WIN' : 'YOU LOSE'}
+          {`${isWin ? myName : oppName} WINS`}
         </span>
         {(IS_APP || APP_LOOK) && <RatingLine mode="h2h" />}
-        <div className="bvr-result-flavor">1v1 · First to 11</div>
       </div>
 
       <div className="vr-game-score">
@@ -1500,7 +1498,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
       <div className="vr-actions">
         {channel ? (
           oppExited ? (
-            <div className="vr-opp-exited">Opponent left — match over.</div>
+            <div className="vr-opp-exited">Opponent left. Match over.</div>
           ) : myRematchReady ? (
             <button className="vr-btn vr-btn--primary vr-btn--waiting" disabled>
               Waiting for {oppName}…

@@ -9,7 +9,7 @@ import { SITE_SUMMARY, SITE_DESC, MODES } from '../lib/siteCopy'
 
 export default function AboutPage({ onBack }) {
   return (
-    <LegalShell eyebrow="ABOUT" title="Build-A-Player" onBack={onBack} wide>
+    <LegalShell title="Build-A-Player" onBack={onBack} wide>
       <Helmet><title>About Build-A-Player</title><meta name="description" content={SITE_DESC} /></Helmet>
       <Sec id="a-what">
         <div className="lg-about-hero">

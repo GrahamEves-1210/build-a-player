@@ -62,7 +62,7 @@ const LOOK = {
     teams: [['BUF', 'Buffalo'], ['PHI', 'Philadelphia'], ['KC', 'Kansas City'], ['DET', 'Detroit'], ['DEN', 'Denver']],
     players: [['Garrett', 'Nussmeier'], ['Justin', 'Fields'], ['Patrick', 'Mahomes'], ['Garrett', 'Nussmeier'], ['Justin', 'Fields']],
     tag: 'KC', color: '#E31837', name: 'Patrick Mahomes', pos: 'QB', posColor: '#fb923c', traits: [['ARM', 'A+'], ['SIZE', 'B']],
-    bug: { label: 'Championship', sym: 'vs', away: { short: 'KC', color: '#E31837', score: 31, me: true }, home: { short: 'PHI', color: '#004C54', score: 24 }, clock: 'Final', result: 'Champions · 31–24' },
+    bug: { label: 'Championship', sym: 'vs', away: { short: 'KC', color: '#E31837', score: 31, me: true }, home: { short: 'PHI', color: '#004C54', score: 24 }, clock: 'Final', result: 'Champions, 31–24' },
     modes: 'nfl',
   },
   bucket: {
@@ -70,7 +70,7 @@ const LOOK = {
     teams: [['DEN', 'Denver'], ['BOS', 'Boston'], ['GSW', 'Golden State'], ['MEM', 'Memphis'], ['MIA', 'Miami']],
     players: [['Brandon', 'Williams'], ['Moses', 'Moody'], ['Stephen', 'Curry'], ['Brandon', 'Williams'], ['Moses', 'Moody']],
     tag: 'GSW', color: '#1D428A', name: 'Stephen Curry', pos: 'PG', posColor: '#7dd3fc', traits: [['JUMP SHOT', 'S'], ['SIZE', 'C']],
-    bug: { label: 'Finals · Game 6', sym: '@', away: { short: 'BOS', color: '#007A33', score: 109 }, home: { short: 'GSW', color: '#1D428A', score: 118, me: true }, clock: 'Final', result: 'Won · 118–109' },
+    bug: { label: 'Finals Game 6', sym: '@', away: { short: 'BOS', color: '#007A33', score: 109 }, home: { short: 'GSW', color: '#1D428A', score: 118, me: true }, clock: 'Final', result: 'Won, 118–109' },
     modes: 'bucket',
   },
   soccer: {
@@ -78,7 +78,7 @@ const LOOK = {
     teams: [['ARS', 'Islington'], ['BVB', 'Dortmund'], ['FCB', 'Munich (Red)'], ['BAR', 'Barcelona'], ['PSG', 'Paris']],
     players: [['Luis', 'Díaz'], ['Jamal', 'Musiala'], ['Harry', 'Kane'], ['Michael', 'Olise'], ['Luis', 'Díaz']],
     tag: 'FCB', color: '#DC052D', name: 'Harry Kane', pos: 'ST', posColor: '#DC052D', traits: [['FINISHING', 'S'], ['PACE', 'C']],
-    bug: { label: 'Cup Final', sym: 'v', away: { short: 'FCB', color: '#DC052D', score: 3, me: true }, home: { short: 'RMA', color: '#FFFFFF', score: 1 }, clock: 'Full time', result: 'Champions · 3–1' },
+    bug: { label: 'Cup Final', sym: 'v', away: { short: 'FCB', color: '#DC052D', score: 3, me: true }, home: { short: 'RMA', color: '#FFFFFF', score: 1 }, clock: 'Full time', result: 'Champions, 3–1' },
     modes: 'soccer',
   },
 }
@@ -160,7 +160,6 @@ export default function SiteFeatures({ sport = 'nfl', className = '' }) {
             </div>
           </div>
           <b className="hp-cap">Spin a team</b>
-          <small>Then a player off its roster</small>
         </li>
         <li className="hp-step hp-step--pick">
           <div className="hp-pic hp-pick" aria-hidden="true" style={{ '--qb-bg': L.color }}>
@@ -177,7 +176,6 @@ export default function SiteFeatures({ sport = 'nfl', className = '' }) {
             ))}
           </div>
           <b className="hp-cap">Take one trait from each</b>
-          <small>The best thing each player does</small>
         </li>
         <li className="hp-step hp-step--play">
           <div className="hp-pic hp-final" aria-hidden="true">
@@ -186,14 +184,12 @@ export default function SiteFeatures({ sport = 'nfl', className = '' }) {
             </Suspense>
           </div>
           <b className="hp-cap">Play it out</b>
-          <small>Sim a full season with your build</small>
         </li>
         <li className="hp-step hp-step--more">
           <div className="hp-pic hp-modes" aria-hidden="true">
             <div className={`hp-home ag-home--${L.modes}`}><Modes sport={L.modes} /></div>
           </div>
           <b className="hp-cap">More ways to play</b>
-          <small>Every game earns XP and coins</small>
         </li>
       </ol>
     </section>

@@ -82,7 +82,7 @@ export default function FeedbackModal({ user, isBucket, position, onClose }) {
         {sent ? (
           <div className="fb-sent">
             <div className="fb-sent-title">Feedback sent</div>
-            <p className="fb-sent-body">Thanks — every message gets read.</p>
+            <p className="fb-sent-body">Thanks. Every message gets read.</p>
             <button className="auth-submit" onClick={onClose}>Done</button>
           </div>
         ) : (
@@ -118,7 +118,7 @@ export default function FeedbackModal({ user, isBucket, position, onClose }) {
 
             {error && <div className="auth-error">{error}</div>}
             <button className="auth-submit" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send Feedback'}</button>
-            <p className="fb-public">Feedback is also posted in our Discord's #suggestions-discussion with your username. Your email never is.</p>
+            <p className="fb-public">Posted in our Discord with the username. Email stays private.</p>
           </form>
         )}
         <p className="fb-email">Or email us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>

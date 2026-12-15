@@ -35,7 +35,7 @@ import QBFigureOverlay from './QBFigureOverlay'
 import SiteFooter from './SiteFooter'
 import FootballLive from './sim/FootballLive'
 // the 2026 season's Super Bowl, on its title-game card (Feb. 14, 2027, SoFi Stadium)
-const SUPER_BOWL = { name: 'Super Bowl LXI', venue: 'SoFi Stadium · Inglewood, Calif.' }
+const SUPER_BOWL = { name: 'Super Bowl LXI', venue: 'SoFi Stadium, Inglewood, Calif.' }
 import MVPModal from './MVPModal'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 // The app's season screen (moments, week strip, bracket, rewards, story) runs
@@ -91,7 +91,7 @@ function WRDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
   const labels = ['WR1', 'WR2', 'WR3', 'WR4']
   const rows = merged.slice(0, 4)
 
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: labels[i] }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: labels[i] }))} />
 }
 
 function TEDepthChart({ team, build, types, isAllTime = false, userName = 'Guest' }) {
@@ -116,7 +116,7 @@ function TEDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
   const labels = ['TE1', 'TE2', 'TE3']
   const rows = merged.slice(0, 3)
 
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: labels[i] }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: labels[i] }))} />
 }
 
 function RBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest' }) {
@@ -142,7 +142,7 @@ function RBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
   const labels = ['RB1', 'RB2', 'RB3']
   const rows = merged.slice(0, 3)
 
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: labels[i] }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: labels[i] }))} />
 }
 
 function DBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest' }) {
@@ -185,7 +185,7 @@ function DBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
     ...cornerRows.map((row, i) => ({ ...row, label: `CB${i + 1}` })),
   ]
 
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
 }
 
 // The whole line: the team's real EDGEs and DTs, best first. The build's spot comes from
@@ -214,7 +214,7 @@ function DLDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
   }
   const rows = [...group('edge', ['LEDGE', 'REDGE']), ...group('dt', ['DT1', 'DT2'])]
 
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
 }
 
 // The team's real linebackers, best first: the build takes one of the three spots by OVR
@@ -232,7 +232,7 @@ function LBDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
     }))
   const labels = ['MIKE', 'WILL', 'SAM']
   const rows = [...real, userRow].sort((x, y) => y.ovr - x.ovr || (x.isUser ? 1 : -1)).map((row, i) => ({ ...row, label: labels[i] }))
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
 }
 
 // The kicker room: the build has the job, the team's real kicker behind him
@@ -241,7 +241,7 @@ function KDepthChart({ team, build, types, isAllTime = false, userName = 'Guest'
   const real = (isAllTime ? K_LEGENDS : KS).filter(d => d.team === team.short).sort((x, y) => y.ovr - x.ovr).slice(0, 1)
     .map(d => ({ name: d.name, ovr: d.ovr, isUser: false, photo: nflHeadshot(d.headshot ?? HEADSHOTS[d.name]), teamColor: team.color, teamShort: d.team, number: d.number }))
   const rows = [{ name: userName, ovr: calcOVRK(build, types), isUser: true, photo: userPhoto, teamColor: team.color, teamShort: team.short }, ...real].map((row, i) => ({ ...row, label: `K${i + 1}` }))
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Depth Chart, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
 }
 
 // Your build takes over the real starter's spot on the picked team's line — the
@@ -289,7 +289,7 @@ function OLDepthChart({ team, build, types, isAllTime = false, userName = 'Guest
     } : null
   }).filter(Boolean)
 
-  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Offensive Line · ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
+  return <DepthView title={`${isAllTime ? 'All-Time ' : ''}Offensive Line, ${team.short}`} rows={rows.map((row, i) => ({ ...row, label: row.label }))} />
 }
 
 
@@ -364,14 +364,14 @@ function ScreenBuild({ result, build, types, kind, onNext, isSalaryMode = false,
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext} data-whistle>Kick off the season</PrimaryButton></ActionBar>
-      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b></span>{momentsPill}</div>}
       {depth && <div className="sk-desk">{depth}</div>}
     </>} mainLabel="Kickoff" tabs={IS_APP && [
       { key: 'build', label: 'The build', desk: 'main', node: <section className="sk-sec"><SectionHead small className="is-bare">The build</SectionHead><BuildRows rows={kitRows(filled)} reveal={rowsVisible} /></section> },
       depth && { key: 'depth', label: 'Depth chart', node: <div className="sk-phone">{depth}</div> },
     ]}>
       <div className="sk-phone">{plate}</div>
-      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b></span>{momentsPill}</div>}
       {team && <FigureStage><TeamFigure kind={kind} team={team} build={build} /></FigureStage>}
       {/* (the website: the page as it was before the app overhaul) */}
       {!IS_APP && depth && <div className="sk-phone">{depth}</div>}
@@ -387,7 +387,7 @@ function ScreenBuild({ result, build, types, kind, onNext, isSalaryMode = false,
 
 // ── Screen 2: the regular season ─────────────────────────────────────────────
 // his line in a schedule row
-const lineFor = (g, kind) => g.sat ? 'Did not play' : (kind === 'k' ? `${g.fgm}/${g.fga} FG · ${g.xpm}/${g.xpa} XP` : kind === 'ol' ? `${g.pancakes} pnk · ${g.sacks} sck allowed` : kind === 'lb' ? `${g.tackles} tkl · ${g.sacks} sck` : kind === 'dl' ? `${g.sacks} sck · ${g.tackles} tkl` : kind === 'db' ? `${g.tackles} tkl · ${g.ints} int` : (kind === 'wr' || kind === 'te') ? `${g.rec} rec · ${g.recYds} yds` : kind === 'rb' ? `${g.rushYds} rush · ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds · ${g.tds} td${qbRun(g)}`)
+const lineFor = (g, kind) => g.sat ? 'Did not play' : (kind === 'k' ? `${g.fgm}/${g.fga} FG, ${g.xpm}/${g.xpa} XP` : kind === 'ol' ? `${g.pancakes} pnk, ${g.sacks} sck allowed` : kind === 'lb' ? `${g.tackles} tkl, ${g.sacks} sck` : kind === 'dl' ? `${g.sacks} sck, ${g.tackles} tkl` : kind === 'db' ? `${g.tackles} tkl, ${g.ints} int` : (kind === 'wr' || kind === 'te') ? `${g.rec} rec, ${g.recYds} yds` : kind === 'rb' ? `${g.rushYds} rush, ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds, ${g.tds} td${qbRun(g)}`)
 const TEAM_OF = Object.fromEntries(TEAMS.map(t => [t.name, t]))
 // an opponent the way the broadcast says it in a schedule: the nickname (New York Giants: Giants)
 const nickOf = name => (name ?? '').split(' ').slice(-1)[0]
@@ -403,7 +403,7 @@ function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill
   return (
     <>
       <SectionHead end={momentsPill}>Regular season</SectionHead>
-      <RecordHero w={w} l={games.length - w} label={games.length < total ? `Week ${games.length} of ${total}` : `Final · ${total} games`} sub={sub} tone={tone} />
+      <RecordHero w={w} l={games.length - w} label={games.length < total ? `Week ${games.length} of ${total}` : `Final, ${total} games`} sub={sub} tone={tone} />
       {children}
       <WeekStrip games={all} revealed={games.length} total={total} />
       {after}
@@ -447,7 +447,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
   if (phase === 'loading') return <Working label="Simulating season" />
   const shown = director ? dr.games : games.slice(0, revealed)
   const total = director ? dr.total : games.length
-  const sub = final ? (final.playoffs ? (final.hasBye ?? hasBye ? 'Playoff bound · first-round bye' : 'Playoff bound') : 'Missed the playoffs') : null
+  const sub = final ? (final.playoffs ? (final.hasBye ?? hasBye ? 'Playoff bound, first-round bye' : 'Playoff bound') : 'Missed the playoffs') : null
   const tone = final ? (final.playoffs ? 'w' : 'l') : null
   const leaderPos = kind
   return (
@@ -480,7 +480,7 @@ const SHEET_LEAD = { qb: 'yds', rb: 'rushYds', wr: 'recYds', te: 'recYds', db: '
 function NflSheet({ kind, r, build, userName, director = null, pool = null }) {
   const cols = statCols(kind, r)
   const board = useMemo(() => (director && pool ? leaderBoard({ sport: 'nfl', pos: kind, pool, seed: director.seed, you: { name: userName, team: r.team?.short, value: leaderValue(r, kind) }, league: r.team?.isAllTime ? LEAGUE[kind] : null, lines: nflAwardLeaderLines(seasonAward(r, kind)) }) : null), [r]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'} · ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
+  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'}, ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
 }
 // the league's leaders at his position, with his place (worked out once)
 function NflLeaders({ pos, pool, seed, name, team, value, award = null }) {
@@ -593,13 +593,13 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
     const r = playoffRounds[gameIdx]
     const sb = r.round === 'Super Bowl'
     inner = <>
-      <EndCard tone="out" eyebrow="Season over" title={sb ? 'Lost the Super Bowl' : `Out in the ${r.round}`} line={`${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''} ${r.home || sb ? 'vs' : 'at'} ${r.opponent}`} />
+      <EndCard tone="out" title={sb ? 'Lost the Super Bowl' : `Out in the ${r.round}`} line={`${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''} ${r.home || sb ? 'vs' : 'at'} ${r.opponent}`} />
       <ActionBar><PrimaryButton onClick={onNext}>{nextLabel}</PrimaryButton></ActionBar>
     </>
   } else if (status === 'between') {
     const r = playoffRounds[gameIdx]
     const next = playoffRounds[gameIdx + 1]
-    inner = <Between eyebrow={`${r.round} · Final`} result={`W ${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''}`} line="Advancing" next={next ? `Next up · ${next.round}` : null} />
+    inner = <Between eyebrow={`${r.round}, Final`} result={`W ${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''}`} line="Advancing" next={next ? `Next up: ${next.round}` : null} />
   } else if (!started) {
     inner = <Working label="Entering the playoffs" ms={500} />
   } else {
@@ -621,12 +621,12 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
 
   return (
     <SimGrid rail={<>
-      {!IS_APP && plays && status !== 'champion' && status !== 'eliminated' && <PlayByPlay rows={plays.rows} title={`Scoring plays · ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
+      {!IS_APP && plays && status !== 'champion' && status !== 'eliminated' && <PlayByPlay rows={plays.rows} title={`Scoring plays, ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
       {!IS_APP && logRounds.length > 0 && <GameList title="Playoff run" rows={playoffRows(logRounds)} />}
       {/* the playoffs' ad stays put through every game, the between-games and the end (owner 11-14) */}
       {!adsDisabled && <div id="ramp-cntr1-plf" className="plf-banner-ad" style={{ minHeight: 0 }} />}
     </>} mainLabel="Game" tabs={IS_APP && [
-      plays && status !== 'champion' && status !== 'eliminated' && { key: 'plays', label: 'Scoring', node: <PlayByPlay rows={plays.rows} title={`Scoring plays · ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} /> },
+      plays && status !== 'champion' && status !== 'eliminated' && { key: 'plays', label: 'Scoring', node: <PlayByPlay rows={plays.rows} title={`Scoring plays, ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} /> },
       logRounds.length > 0 && { key: 'run', label: 'Playoff run', node: <GameList title="Playoff run" rows={playoffRows(logRounds)} /> },
     ]}>
       <SectionHead>Playoffs</SectionHead>
@@ -687,7 +687,7 @@ function goatRows({ withYou, rank, byRank, team, userName, buildPhoto }) {
       rank: r, me, goat: !me && r === 1, color: NFL_TEAM[short]?.color,
       avatar: <QBAvatar photo={me ? buildPhoto : (e ? nflHeadshot(e.headshot ?? HEADSHOTS[e.name]) : null)} team={short} color={me ? team?.color : NFL_TEAM[short]?.color} size={me ? 48 : 40} who={me ? null : e} />,
       name: me ? <NameTag name={userName} self /> : (e?.name ?? '—'),
-      meta: me ? `${short ?? ''} · this season` : [short, e?.years].filter(Boolean).join(' · '),
+      meta: me ? `${short ?? ''}, this season` : [short, e?.years].filter(Boolean).join(', '),
     }
   })
 }
@@ -746,7 +746,7 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
 
 // ── Screen 5: the final report ────────────────────────────────────────────────
 // his Super Bowl line, as a strip
-const sbItems = (kind, s) => kind === 'k' ? [[`${s.fgm ?? 0}/${s.fga ?? 0}`, 'FG'], [s.long || '–', 'Long'], [s.pts ?? 0, s.gw ? 'Pts · winner' : 'Pts']]
+const sbItems = (kind, s) => kind === 'k' ? [[`${s.fgm ?? 0}/${s.fga ?? 0}`, 'FG'], [s.long || '–', 'Long'], [s.pts ?? 0, s.gw ? 'Pts, winner' : 'Pts']]
   : kind === 'ol' ? [[s.sacks ?? 0, 'Sacks allowed'], [s.pressures ?? 0, 'Pressures'], [s.pancakes ?? 0, 'Pancakes']]
   : kind === 'lb' ? [[s.tackles ?? 0, 'Tkl'], [s.sacks ?? 0, 'Sacks'], [s.ints ?? 0, 'INT'], [s.pds ?? 0, 'PD']]
   : kind === 'dl' ? [[s.sacks ?? 0, 'Sacks'], [s.tfl ?? 0, 'TFL'], [s.tackles ?? 0, 'Tkl'], [s.qbHits ?? 0, 'QB hits']]
@@ -757,14 +757,14 @@ const sbItems = (kind, s) => kind === 'k' ? [[`${s.fgm ?? 0}/${s.fga ?? 0}`, 'FG
 // a quarterback's legs in it, as a second strip under the passing (the way a box score splits them)
 const SbRush = ({ kind, s }) => (kind === 'qb' && s?.rushYds != null ? <div style={{ marginTop: 14 }}><StatStrip items={[[s.rushYds, 'Rush yds'], [s.rushTDs ?? 0, 'Rush TD']]} size={26} /></div> : null)
 // his best game, in a line
-const bestLine = (kind, b) => kind === 'k' ? `${b.fgm}/${b.fga} FG${b.long ? ` · long ${b.long}` : ''} · ${b.pts} pts${b.gw ? ' · kicked the game-winner' : ''}`
-  : kind === 'ol' ? `${b.sacks} sack${b.sacks !== 1 ? 's' : ''} allowed · ${b.pressures} pressure${b.pressures !== 1 ? 's' : ''} · ${b.pancakes} pancake${b.pancakes !== 1 ? 's' : ''}${b.penalties > 0 ? ` · ${b.penalties} PEN` : ''}`
-  : kind === 'lb' ? `${b.tackles} tkl · ${b.tfl} TFL${b.sacks > 0 ? ` · ${b.sacks} sack${b.sacks !== 1 ? 's' : ''}` : ''}${b.ints > 0 ? ` · ${b.ints} INT${b.pickSixes > 0 ? ` (${b.pickSixes} TD)` : ''}` : ''}${b.ff > 0 ? ` · ${b.ff} FF` : ''}`
-  : kind === 'dl' ? `${b.sacks} sack${b.sacks !== 1 ? 's' : ''} · ${b.tfl} TFL · ${b.tackles} tkl${b.ff > 0 ? ` · ${b.ff} FF` : ''}${b.safeties > 0 ? ` · ${b.safeties} SFTY` : ''}`
-  : kind === 'db' ? `${b.ints > 0 ? `${b.ints} INT${b.pickSixes > 0 ? ` (${b.pickSixes} TD)` : ''} · ` : ''}${b.pbus} PBU · ${b.tackles} tkl${b.tfl > 0 ? ` · ${b.tfl} TFL` : ''}`
-  : kind === 'rb' ? `${b.rushYds} rush yds · ${b.rushTDs + b.recTDs} TD${b.recYds > 0 ? ` · ${b.recYds} rec yds` : ''}${b.fumbles > 0 ? ' · 1 FUM' : ''}`
-  : (kind === 'wr' || kind === 'te') ? `${b.rec} rec · ${b.recYds} yds${b.recTDs > 0 ? ` · ${b.recTDs} TD` : ''}`
-  : `${b.passYds} yds · ${b.tds} TD · ${b.ints} INT${b.rushYds > 0 ? ` · ${b.rushYds} rush yds` : ''}${b.rushTDs > 0 ? ` · ${b.rushTDs} rush TD` : ''} · ${b.rating} RTG`
+const bestLine = (kind, b) => kind === 'k' ? `${b.fgm}/${b.fga} FG${b.long ? `, long ${b.long}` : ''}, ${b.pts} pts${b.gw ? ', kicked the game-winner' : ''}`
+  : kind === 'ol' ? `${b.sacks} sack${b.sacks !== 1 ? 's' : ''} allowed, ${b.pressures} pressure${b.pressures !== 1 ? 's' : ''}, ${b.pancakes} pancake${b.pancakes !== 1 ? 's' : ''}${b.penalties > 0 ? `, ${b.penalties} PEN` : ''}`
+  : kind === 'lb' ? `${b.tackles} tkl, ${b.tfl} TFL${b.sacks > 0 ? `, ${b.sacks} sack${b.sacks !== 1 ? 's' : ''}` : ''}${b.ints > 0 ? `, ${b.ints} INT${b.pickSixes > 0 ? ` (${b.pickSixes} TD)` : ''}` : ''}${b.ff > 0 ? `, ${b.ff} FF` : ''}`
+  : kind === 'dl' ? `${b.sacks} sack${b.sacks !== 1 ? 's' : ''}, ${b.tfl} TFL, ${b.tackles} tkl${b.ff > 0 ? `, ${b.ff} FF` : ''}${b.safeties > 0 ? `, ${b.safeties} SFTY` : ''}`
+  : kind === 'db' ? `${b.ints > 0 ? `${b.ints} INT${b.pickSixes > 0 ? ` (${b.pickSixes} TD)` : ''}, ` : ''}${b.pbus} PBU, ${b.tackles} tkl${b.tfl > 0 ? `, ${b.tfl} TFL` : ''}`
+  : kind === 'rb' ? `${b.rushYds} rush yds, ${b.rushTDs + b.recTDs} TD${b.recYds > 0 ? `, ${b.recYds} rec yds` : ''}${b.fumbles > 0 ? ', 1 FUM' : ''}`
+  : (kind === 'wr' || kind === 'te') ? `${b.rec} rec, ${b.recYds} yds${b.recTDs > 0 ? `, ${b.recTDs} TD` : ''}`
+  : `${b.passYds} yds, ${b.tds} TD, ${b.ints} INT${b.rushYds > 0 ? `, ${b.rushYds} rush yds` : ''}${b.rushTDs > 0 ? `, ${b.rushTDs} rush TD` : ''}, ${b.rating} RTG`
 
 function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mvpWon = false, protWon = false, userName = 'Guest', isSalaryMode = false }) {
   const { ovr, wins, losses, playoffs, sbResult, bestGame, team } = result
@@ -827,7 +827,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       </> },
       result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="nfl" /> },
     ]} railTab={IS_APP ? 'Legacy' : null}>
-      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''} · ${wins}–${losses}`} title={title}
+      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''}, ${wins}–${losses}`} title={title}
         line={lastPo ? `${lastPo.won ? 'W' : 'L'} ${lastPo.mySc}–${lastPo.oppSc}${lastPo.overtime ? ' OT' : ''} ${lastPo.home || /^super bowl/i.test(lastPo.round) ? 'vs' : 'at'} ${lastPo.opponent}` : null}
         record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophy.webp' : null}>
         <div className="sk-result-bottom">

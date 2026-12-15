@@ -438,12 +438,12 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
   const them = { short: oppShort, logo: `/logos/nba/${oppShort}.png`, color: oppColor, seed: oppSeed ? `#${oppSeed}` : null, score: oppScore }
   return (
     <>
-      <ScoreBug label={`${seriesName} · Game ${gameNum}`} info={isHome ? `Home · ${myShort}` : `Away · at ${oppShort}`} title={seriesName === 'NBA Finals'}
+      <ScoreBug label={`${seriesName}, Game ${gameNum}`} info={isHome ? `Home, ${myShort}` : `Away, at ${oppShort}`} title={seriesName === 'NBA Finals'}
         away={isHome ? them : me} home={isHome ? me : them}
-        phase={phase} clock={phase === 'live' ? `Q${q + 1} · ${Math.floor(qSec / 60)}:${String(qSec % 60).padStart(2, '0')}` : phase === 'post' ? 'Final' : null}
+        phase={phase} clock={phase === 'live' ? `Q${q + 1} ${Math.floor(qSec / 60)}:${String(qSec % 60).padStart(2, '0')}` : phase === 'post' ? 'Final' : null}
         progress={phase === 'post' ? 1 : progress}
-        evt={visEvt ? `${visEvt.pts >= 3 ? '3PT' : visEvt.pts >= 2 ? '2PT' : 'FT'} · ${visEvt.team === 'me' ? myShort : oppShort}` : null}
-        result={`${won ? 'Won' : 'Lost'} · ${myFinal}–${oppFinal}`} win={won} />
+        evt={visEvt ? `${visEvt.pts >= 3 ? '3PT' : visEvt.pts >= 2 ? '2PT' : 'FT'}, ${visEvt.team === 'me' ? myShort : oppShort}` : null}
+        result={`${won ? 'Won' : 'Lost'}, ${myFinal}–${oppFinal}`} win={won} />
     </>
   )
 }
@@ -505,7 +505,7 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
   }, [search, pickPool])
 
   const cardStyle = result
-    ? { '--tpm-color': result.color, borderColor: result.color + '55', boxShadow: `0 0 32px ${result.color}22, 0 32px 80px rgba(0,0,0,0.55)` }
+    ? { '--tpm-color': result.color, borderColor: result.color + '55', boxShadow: '0 32px 80px rgba(0,0,0,0.55)' }
     : undefined
 
   return (
@@ -721,7 +721,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext} data-whistle>Tip off the season</PrimaryButton></ActionBar>
-      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b></span>{momentsPill}</div>}
     </>} mainLabel="Tip-off" tabs={IS_APP && [{ key: 'build', label: 'The build', desk: 'main', node: (
       <section className="sk-sec">
         <SectionHead small className="is-bare">The build</SectionHead>
@@ -734,7 +734,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
       </section>
     ) }]}>
       <div className="sk-phone">{plate}</div>
-      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b></span>{momentsPill}</div>}
       {team && <FigureStage><BucketModelFigure build={build} team={team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} /></FigureStage>}
       {/* (the website: the page as it was before the app overhaul) */}
       {!IS_APP && (
@@ -766,7 +766,7 @@ function StatCard({ r, name, board = null }) {
     { label: 'Per game', cells: { gp, pts: n(r.ppg)?.toFixed(1), reb: n(r.rpg)?.toFixed(1), ast: n(r.apg)?.toFixed(1), stl: n(r.spg)?.toFixed(1), blk: n(r.bpg)?.toFixed(1), tov: n(r.tov)?.toFixed(1), fg: pct(r.fgPct), tp: pct(r.threePct), ft: pct(r.ftPct), per: r.per } },
   ]
   const tag = board?.rank ? { text: board.rank === 1 ? 'Leads the league in scoring' : `No. ${board.rank} in the league in scoring`, top: board.rank === 1 } : null
-  return <StatSheet name={name} meta={`${r.team?.short ?? '—'} · ${r.position === 'big' ? 'Big' : 'Guard'}`} cols={cols} rows={rows} lead="pts" per={6} tags={tag ? [tag] : []} color={r.team?.color} />
+  return <StatSheet name={name} meta={`${r.team?.short ?? '—'}, ${r.position === 'big' ? 'Big' : 'Guard'}`} cols={cols} rows={rows} lead="pts" per={6} tags={tag ? [tag] : []} color={r.team?.color} />
 }
 
 // ─── Screen 1: Regular Season ─────────────────────────────────────────────────
@@ -792,7 +792,7 @@ function Stretch({ games, from, to }) {
   const avg = k => (slice.reduce((s, g) => s + (g[k] ?? 0), 0) / slice.length).toFixed(1)
   return (
     <div className="bap-panel sk-stretch">
-      <span className="bap-eyebrow">{slice.length >= 10 ? 'Last 10 games' : `First ${slice.length} ${slice.length === 1 ? 'game' : 'games'}`} · {from + 1}–{to}</span>
+      <span className="bap-eyebrow">{slice.length >= 10 ? 'Last 10 games' : `First ${slice.length} ${slice.length === 1 ? 'game' : 'games'}`}, {from + 1}–{to}</span>
       <StatStrip items={[[`${w}–${slice.length - w}`, 'Record', w >= slice.length - w ? 'w' : 'l'], [avg('pts'), 'PPG'], [avg('reb'), 'RPG'], [avg('ast'), 'APG']]} size={26} />
     </div>
   )
@@ -854,12 +854,12 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   const total = director ? dr.total : games.length
   const w = shown.filter(g => g.won).length
   // (while the games come in, the conference holds the line the seed will take: the chart under it never moves)
-  const seedLabel = !allDone ? `${CONF_LABEL[conference] ?? ''} Conference` : madePlayoffs ? (playinRound ? `Through the play-in · #${seed} seed` : `#${seed} seed · ${CONF_LABEL[conference] ?? ''}`) : rawSeed <= 10 ? `Play-in · #${rawSeed}` : 'Missed the playoffs'
+  const seedLabel = !allDone ? `${CONF_LABEL[conference] ?? ''} Conference` : madePlayoffs ? (playinRound ? `Through the play-in, #${seed} seed` : `#${seed} seed, ${CONF_LABEL[conference] ?? ''}`) : rawSeed <= 10 ? `Play-in, #${rawSeed}` : 'Missed the playoffs'
   const mvp  = awards?.mvp
   const dpoy = awards?.dpoy
   const awardRows = [
-    awardsPhase >= 2 && awardRow('mvp', 'Most Valuable Player', mvp, mvp && `${mvp.ppg} PPG · ${mvp.rpg} RPG · ${mvp.apg} APG`, awards?.mvpPlace, userName),
-    awardsPhase >= 4 && awardRow('dpoy', 'Defensive Player of the Year', dpoy, dpoy && `${dpoy.spg} SPG · ${dpoy.bpg} BPG`, awards?.dpoyPlace, userName),
+    awardsPhase >= 2 && awardRow('mvp', 'Most Valuable Player', mvp, mvp && `${mvp.ppg} PPG, ${mvp.rpg} RPG, ${mvp.apg} APG`, awards?.mvpPlace, userName),
+    awardsPhase >= 4 && awardRow('dpoy', 'Defensive Player of the Year', dpoy, dpoy && `${dpoy.spg} SPG, ${dpoy.bpg} BPG`, awards?.dpoyPlace, userName),
   ].filter(Boolean)
   return (
     <SimGrid rail={<>
@@ -876,7 +876,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       allDone && { key: 'table', label: 'Table', desk: 'main', node: <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} /> },
     ]}>
       <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
-      <RecordHero w={w} l={shown.length - w} label={allDone ? `Final · ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
+      <RecordHero w={w} l={shown.length - w} label={allDone ? `Final, ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
       {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={70} total={dr.total} playoffWins={44} /></PulseFrame>}
       {director && <Ticker items={dr.headlines} />}
       {/* only the moments get a card: a card per game flashed by too fast to read */}
@@ -995,7 +995,7 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
       rank: r, me, goat: !me && r === 1, color: TEAM_MAP[short]?.color,
       avatar: <GoatAvatar entry={e ?? {}} isPlayer={me} playerTeam={team?.short} playerTeamColor={team?.color} size={me ? 48 : 40} photo={iqPhoto} />,
       name: me ? <NameTag name={userName} self /> : (e?.name ?? '—'),
-      meta: me ? `${short ?? ''} · this season` : [short, e?.rings ? `${e.rings} ${e.rings === 1 ? 'ring' : 'rings'}` : null].filter(Boolean).join(' · '),
+      meta: me ? `${short ?? ''}, this season` : [short, e?.rings ? `${e.rings} ${e.rings === 1 ? 'ring' : 'rings'}` : null].filter(Boolean).join(', '),
     }
   }).reverse() : null
   const key = <PrimaryButton onClick={onNext}>Final report</PrimaryButton>
@@ -1085,7 +1085,7 @@ const CONF_TEAMS_LISTS = {
 }
 
 function generateConfBracket(standings, myShort, playoffRounds) {
-  const get = s => ({ ...(standings[s - 1] ?? { short: '???', wins: 30 }), seed: s })
+  const get = s => ({ ...(standings[s - 1] ?? { short: '—', wins: 30 }), seed: s })
   const simGame = (aAdv = 0) => (0.38 + aAdv + Math.random() * 0.24) > 0.50
 
   // Use standings positions directly for seeds 7 and 8 — this matches what simPlayoffs uses
@@ -1122,7 +1122,7 @@ function generateConfBracket(standings, myShort, playoffRounds) {
   }
 
   const seeds = [get(1),get(2),get(3),get(4),get(5),get(6), playin7, playin8]
-  const byS = s => seeds.find(t => t.seed === s) ?? { short: '???', seed: s }
+  const byS = s => seeds.find(t => t.seed === s) ?? { short: '—', seed: s }
 
   const simMatchup = (a, b) => {
     const adv = ((b.seed ?? 5) - (a.seed ?? 5)) / 20
@@ -1222,8 +1222,8 @@ function FullBracket({ myConf, confBracket, otherBracket, myShort, mySeed, teamC
   }
 
   function TeamRow({ team, winner, seriesDone, isMyTeam, isActive, visible, parallelWins, isFinalsRow }) {
-    if (!visible || !team || team.short === '???') {
-      return <div className="brk2-team brk2-team-tbd"><span className="brk2-abbr">TBD</span></div>
+    if (!visible || !team || team.short === '—') {
+      return <div className="brk2-team brk2-team-tbd"><span className="brk2-abbr">—</span></div>
     }
     const eliminated = seriesDone && winner?.short !== team.short
     const advancing  = seriesDone && winner?.short === team.short
@@ -1426,7 +1426,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const playinRound = playoffRounds.find(r => r.type === 'playin' && r.advanced)
   const seed = playinRound?.newSeed ?? rawSeed
   const teamColor = team?.color ?? '#fb923c'
-  const teamShort = team?.short ?? 'YOU'
+  const teamShort = team?.short ?? 'TEAM'
 
   const [allScores] = useState(() =>
     playoffRounds.map(r =>
@@ -1518,7 +1518,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
     return (
       <SimGrid>
         <SectionHead>Play-in tournament</SectionHead>
-        <EndCard tone="out" eyebrow="Season over" title="Out in the play-in" line={playinEliminatedRound.opponent?.short ? `Lost to ${playinEliminatedRound.opponent.short}` : 'Better luck next season'} />
+        <EndCard tone="out" title="Out in the play-in" line={playinEliminatedRound.opponent?.short ? `Lost to ${playinEliminatedRound.opponent.short}` : 'Season over'} />
         <ActionBar><PrimaryButton onClick={onNext}>See the summary</PrimaryButton></ActionBar>
       </SimGrid>
     )
@@ -1538,7 +1538,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
       <SimGrid mainLabel="Tip-off" railTab={IS_APP ? 'Bracket' : null} rail={<FullBracket myConf={conf} confBracket={confBracket} otherBracket={otherBracket} myShort={teamShort} mySeed={seed} teamColor={teamColor} activeRoundIdx={-1} activeGames={[]} />}>
         <SectionHead>{isAllTime ? 'All-Time playoffs' : 'Playoffs'}</SectionHead>
         <div className="bap-panel bap-panel--raised sk-tip">
-          <span className="bap-eyebrow">{CONF_LABEL[conf] ?? ''} Conference · First round</span>
+          <span className="bap-eyebrow">{CONF_LABEL[conf] ?? ''} Conference, First round</span>
           <span className="sk-tip-seed">#{seed} seed</span>
           <span className="sk-tip-team"><img src={`/logos/nba/${teamShort}.png`} alt="" /><b>{team?.name ?? teamShort}</b></span>
         </div>
@@ -1737,7 +1737,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
         newLogEntries.push({
           roundIdx: round.roundIndex ?? rIdx,
           roundName: round.name,
-          oppShort: round.opponent?.short ?? '???',
+          oppShort: round.opponent?.short ?? '—',
           gameNum: gIdx + 1,
           won,
           ...stats,
@@ -1806,7 +1806,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
     setPlayoffGameLog(prev => [...prev, {
       roundIdx: currentRound.roundIndex ?? roundIdx,
       roundName: currentRound.name,
-      oppShort: currentRound.opponent?.short ?? '???',
+      oppShort: currentRound.opponent?.short ?? '—',
       gameNum: gameIdx + 1,
       won,
       ...stats,
@@ -1877,20 +1877,20 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
           onClose={() => setRingOpen(false)} />
       )}
       {status === 'eliminated' && endScore && (
-        <EndCard tone="out" eyebrow="Season over" title={currentRound.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${currentRound.name}`} line={`Lost the series ${endScore.myW}–${endScore.oppW} vs ${lastOpp}`} />
+        <EndCard tone="out" title={currentRound.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${currentRound.name}`} line={`Lost the series ${endScore.myW}–${endScore.oppW} vs ${lastOpp}`} />
       )}
       {status !== 'champion' && status !== 'eliminated' && (currentScore || isBetween) && (
         <>
           <div className="sk-seriesbar">
             <span className="sk-seriesbar-txt">
               <span className="sk-seriesbar-round">{currentRound.name}</span>
-              <span className="sk-seriesbar-opp">vs {oppShort}{currentRound.opponent?.seed ? ` · #${currentRound.opponent.seed} seed` : ''}</span>
+              <span className="sk-seriesbar-opp">vs {oppShort}{currentRound.opponent?.seed ? `, #${currentRound.opponent.seed} seed` : ''}</span>
             </span>
             <span style={{ display: 'flex', alignItems: 'center' }}><SeriesPips games={currentRound.games.slice(0, gameIdx)} /><span className="sk-seriesbar-score">{prevW}–{prevL}</span></span>
           </div>
           {isBetween ? (
-            <Between eyebrow={`${currentRound.name} · Series final`} result={`W ${prevW}–${prevL}`} line="Advancing"
-              next={nextRound ? `Next up · ${nextRound.name}${nextRound.opponent?.short ? ` vs ${nextRound.opponent.short}` : ''}` : null} />
+            <Between eyebrow={`${currentRound.name}, Series final`} result={`W ${prevW}–${prevL}`} line="Advancing"
+              next={nextRound ? `Next up: ${nextRound.name}${nextRound.opponent?.short ? ` vs ${nextRound.opponent.short}` : ''}` : null} />
           ) : (
             <NBAPlayoffGame
               key={`${roundIdx}-${gameIdx}`}
@@ -1950,8 +1950,8 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
     : champion ? 'NBA champions' : lastSeries ? (lastSeries.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${lastSeries.name}`) : 'Season over'
   const filled = types.filter(t => build[t])
   const awardRows = awards ? [
-    awardRow('mvp', 'Most Valuable Player', awards.mvp, awards.mvp && `${awards.mvp.ppg} PPG · ${awards.mvp.rpg} RPG · ${awards.mvp.apg} APG`, awards.mvpPlace, userName),
-    awardRow('dpoy', 'Defensive Player of the Year', awards.dpoy, awards.dpoy && `${awards.dpoy.spg} SPG · ${awards.dpoy.bpg} BPG`, awards.dpoyPlace, userName),
+    awardRow('mvp', 'Most Valuable Player', awards.mvp, awards.mvp && `${awards.mvp.ppg} PPG, ${awards.mvp.rpg} RPG, ${awards.mvp.apg} APG`, awards.mvpPlace, userName),
+    awardRow('dpoy', 'Defensive Player of the Year', awards.dpoy, awards.dpoy && `${awards.dpoy.spg} SPG, ${awards.dpoy.bpg} BPG`, awards.dpoyPlace, userName),
   ].filter(Boolean) : []
   const seriesRows = seriesRounds.map((r, i) => {
     const w = r.games.filter(g => g === 'W').length, l = r.games.filter(g => g === 'L').length
@@ -1966,7 +1966,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
         <div className="bap-list">
           <div className={`bap-row bap-row--stripe sk-lead${goatRank ? ' is-gold' : ''}`}>
             <span className="bap-row-rank">{goatRank ? `#${goatRank}` : '—'}</span>
-            <span className="bap-row-main"><span className="sk-lead-name">{goatRank ? 'Top 75 players of all time' : 'Outside the all-time top 75'}</span><span className="bap-row-sub">All-time rank{goatRank ? ` · ${goatRank <= 5 ? 'Legend' : goatRank <= 15 ? 'Elite' : goatRank <= 35 ? 'Great' : 'Qualified'}` : ''}</span></span>
+            <span className="bap-row-main"><span className="sk-lead-name">{goatRank ? 'Top 75 players of all time' : 'Outside the all-time top 75'}</span><span className="bap-row-sub">All-time rank{goatRank ? `, ${goatRank <= 5 ? 'Legend' : goatRank <= 15 ? 'Elite' : goatRank <= 35 ? 'Great' : 'Qualified'}` : ''}</span></span>
             <span />
           </div>
         </div>
@@ -1988,12 +1988,12 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
       (seriesRows.length > 0 || bestGame) && { key: 'games', label: 'Games', desk: 'main', node: <>
         {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}
         {bestGame && (
-          <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts · ${bestGame.reb} reb · ${bestGame.ast} ast`, upcoming: '' }]} />
+          <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts, ${bestGame.reb} reb, ${bestGame.ast} ast`, upcoming: '' }]} />
         )}
       </> },
       result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="bucket" /> },
     ]}>
-      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''} · ${wins}–${losses}`} title={title}
+      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''}, ${wins}–${losses}`} title={title}
         line={champion && lastSeries ? `${lastSeries.wins}–${lastSeries.losses} vs ${lastSeries.opponent?.short ?? ''} in the Finals` : lastSeries ? `${lastSeries.wins ?? lastSeries.games.filter(g => g === 'W').length}–${lastSeries.losses ?? lastSeries.games.filter(g => g === 'L').length} vs ${lastSeries.opponent?.short ?? ''}` : null}
         record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophybasketball.webp' : null}>
         <div className="sk-result-bottom">
@@ -2013,7 +2013,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
         <StatCard r={result} name={userName} />
         {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}
         {bestGame && (
-          <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts · ${bestGame.reb} reb · ${bestGame.ast} ast`, upcoming: '' }]} />
+          <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts, ${bestGame.reb} reb, ${bestGame.ast} ast`, upcoming: '' }]} />
         )}
         {result.story && <StoryList story={result.story} sport="bucket" />}
       </>}

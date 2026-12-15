@@ -49,7 +49,7 @@ export default function SharedBuildPage({ build, types, onPlay, attrMap = null, 
 
         {/* OVR hero */}
         <div className="shv-hero">
-          <div className="shv-ovr-num" style={{ color, textShadow: `0 0 40px ${color}44` }}>
+          <div className="shv-ovr-num" style={{ color }}>
             {ovr ?? '--'}
           </div>
           <div className="shv-ovr-lbl">OVR</div>
@@ -91,7 +91,6 @@ export default function SharedBuildPage({ build, types, onPlay, attrMap = null, 
 
         {/* CTA */}
         <div className="shv-cta-block">
-          <div className="shv-cta-label">Think you can do better?</div>
           <button className="sim-btn" onClick={onPlay} style={{ marginTop: 0 }}>
             Build Your Own →
           </button>

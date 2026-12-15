@@ -206,7 +206,6 @@ export function ChampCard({ title, sub, trophy, popped, onPop, cta, onNext }) {
         : <button className="plf-champ-bottle" onClick={onPop} aria-label="Pop champagne">🍾</button>}
       <div className="plf-champ-label">{title}</div>
       <div className="plf-champ-sub">{sub}</div>
-      {!popped && <div className="plf-champ-tap-hint">tap the bottle</div>}
       <button key={popped ? 'popped' : 'ready'} className={`simp-cta${popped ? ' simp-cta-in plf-report-reveal' : ''}`} onClick={onNext}>{cta}</button>
     </div>
   )
@@ -340,7 +339,7 @@ export function GamesSwitch({ mode, modes, onPick, title = 'KEY MOMENTS', what =
 export function LeadersBoard({ label, rows, rank, who, title = 'LEAGUE LEADERS' }) {
   return (
     <div className="sm-leaders ag-pop">
-      <div className="sm-leaders-head"><span className="ag-eyebrow">{title} · {label}</span>{rank ? <span className="sm-leaders-rank">{who}: #{rank}</span> : null}</div>
+      <div className="sm-leaders-head"><span className="ag-eyebrow">{title}, {label}</span>{rank ? <span className="sm-leaders-rank">{who}: #{rank}</span> : null}</div>
       {rows.map((r, i) => (
         <div key={i} className={`sm-leader${r.me ? ' is-me' : ''}`}>
           <span className="sm-leader-n">{r.rank ?? i + 1}</span>

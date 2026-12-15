@@ -5,8 +5,8 @@ import { SOCCER_LIVE } from '../lib/soccerLive'
 
 export default function TermsPage({ onBack }) {
   return (
-    <LegalShell eyebrow="BUILD-A-PLAYER" title="Terms of Service" updated="Effective December 1, 2026" onBack={onBack}>
-      <Helmet><title>Terms of Service - Build-A-Player</title><meta name="description" content="The terms for playing Build-A-Player: accounts, purchases, online play and conduct." /></Helmet>
+    <LegalShell title="Terms of Service" updated="Effective December 1, 2026" onBack={onBack}>
+      <Helmet><title>Terms of Service | Build-A-Player</title><meta name="description" content="The terms for playing Build-A-Player: accounts, purchases, online play and conduct." /></Helmet>
       <Sec id="t-summary" title="The short version">
         <L items={[
           SOCCER_LIVE ? 'Build-A-Player is a free fan-made game. It isn\'t connected to the NFL, the NBA, FIFA, UEFA, their teams, clubs or players.' : 'Build-A-Player is a free fan-made game. It isn\'t connected to the NFL, the NBA, their teams or players.',

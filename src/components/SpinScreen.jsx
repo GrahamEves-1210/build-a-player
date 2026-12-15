@@ -948,7 +948,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
                 {!soloTeam && !teamLock && <div className="spin-respin-divider" />}
                 {soloTeam ? null : qbRespinUsed >= maxPlayerRespin && canEarn ? (
                   <button className="spin-respin-half spin-respin-player spin-respin-earn" onClick={earnRespin} disabled={adBusy}>
-                    {adBusy ? 'LOADING…' : 'WATCH VIDEO'} <span className="spin-btn-badge">AD · +1</span>
+                    {adBusy ? 'LOADING…' : 'WATCH VIDEO'} <span className="spin-btn-badge">AD +1</span>
                   </button>
                 ) : <button
                   className={`spin-respin-half spin-respin-player${qbRespinUsed >= maxPlayerRespin ? ' spin-respin-used' : ''}`}
@@ -1064,7 +1064,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
           {complete && (
             <div className="spin-hint-text" style={{ color: 'var(--accent)', paddingTop: 4 }}>
               {/* (soccer: the button under it says what's next, the season, the career or the next player) */}
-              All {types.length} slots filled{isSoccer ? '' : ' — simulate your season'}
+              All {types.length} slots filled
             </div>
           )}
         </div>

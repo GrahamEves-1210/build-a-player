@@ -933,7 +933,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
               </label>
               <div className="sil-sandbox-info" onClick={e => e.stopPropagation()}>
                 <button className="sil-sandbox-info-btn" type="button">?</button>
-                <div className="sil-sandbox-tooltip">Customize your build and player ratings.<br />Sandbox results aren't saved to your profile or the leaderboard.</div>
+                <div className="sil-sandbox-tooltip">Sandbox results don't count on the profile or leaderboards.</div>
               </div>
             </div>
           </div>

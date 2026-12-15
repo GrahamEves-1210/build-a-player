@@ -5,8 +5,8 @@ import { AD_EMAIL_LIVE, AD_EMAIL_DATE } from '../lib/adConsent'
 
 export default function PrivacyPage({ onBack }) {
   return (
-    <LegalShell eyebrow="BUILD-A-PLAYER" title="Privacy Policy" updated={AD_EMAIL_LIVE ? `Last updated ${AD_EMAIL_DATE}` : "Last updated October 25, 2026"} onBack={onBack}>
-      <Helmet><title>Privacy Policy - Build-A-Player</title><meta name="description" content="How Build-A-Player collects, uses and protects your information, and how to delete your account." /></Helmet>
+    <LegalShell title="Privacy Policy" updated={AD_EMAIL_LIVE ? `Last updated ${AD_EMAIL_DATE}` : "Last updated October 25, 2026"} onBack={onBack}>
+      <Helmet><title>Privacy Policy | Build-A-Player</title><meta name="description" content="How Build-A-Player collects, uses and protects your information, and how to delete your account." /></Helmet>
       <Sec id="p-summary" title="The short version">
         <L items={[
           'We collect what the game needs to save your progress, run leaderboards and online games, and fix bugs.',

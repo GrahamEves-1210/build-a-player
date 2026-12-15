@@ -155,7 +155,7 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
   const [away, home] = homeMe ? [they, me] : [me, they]
   const pensLine = story.shootout ? `${story.shootout.my}–${story.shootout.opp} on penalties` : ''
   // the line under the score: FT and the score as the board reads it (left side first), extra time and penalties after
-  const post = m.shootout ? `FT · ${pensLine}` : m.et ? 'FT · after extra time' : 'FT'
+  const post = m.shootout ? `FT, ${pensLine}` : m.et ? 'FT, after extra time' : 'FT'
   const ftScore = homeMe ? `${m.oppSc}–${m.mySc}` : `${m.mySc}–${m.oppSc}`
   const live = stage === 'live' && !ft
   const statusTxt = inPens ? 'PENALTIES' : clock.phase === 'pre' ? 'KICK-OFF' : period === 1 ? '1ST HALF' : period === 2 ? '2ND HALF' : 'EXTRA TIME'
@@ -195,13 +195,13 @@ export function MatchCentre({ item, ctx, play, speed, paused, onSpeed, onPause, 
       <div className="smd-main">
       <ScoreBug sym="v" label={item.label} info={item.kicker} title={!!item.final}
         away={away} home={home} phase={ft ? 'post' : 'live'}
-        clock={ft ? post : inPens ? `Penalties · ${lastKick ? `${lastKick.my}–${lastKick.opp}` : '0–0'}` : `${statusTxt} · ${clock.phase === 'pre' ? "0'" : beat?.lbl ?? ''}`}
+        clock={ft ? post : inPens ? `Penalties, ${lastKick ? `${lastKick.my}–${lastKick.opp}` : '0–0'}` : `${statusTxt}, ${clock.phase === 'pre' ? "0'" : beat?.lbl ?? ''}`}
         progress={inPens || ft ? 1 : Math.max(0, i) / Math.max(1, story.beats.length - 1)}
         evt={live && inPens && !lastKick ? 'The shootout' : null}
         pop={!live ? null : inPens
-          ? (lastKick ? { key: `k${pk}`, me: lastKick.side === 'me', right: (lastKick.side === 'me') === homeMe, text: `${lastKick.scored ? '▲ PEN' : '✗ PEN'} · ${lastKick.his ? N : lastKick.who ?? (lastKick.side === 'me' ? us.short : them.short)}` } : null)
-          : (lastGoal ? { key: `g${evs.indexOf(lastGoal)}`, me: lastGoal.side === 'me', right: (lastGoal.side === 'me') === homeMe, text: `▲ GOAL · ${lastGoal.his ? N : lastGoal.who ?? (lastGoal.side === 'me' ? us.short : them.short)} ${story.beats[lastGoal.b]?.lbl ?? ''}`.trim() } : null)}
-        result={`${post} · ${ftScore}`} win={res === 'D' ? null : res === 'W'} />
+          ? (lastKick ? { key: `k${pk}`, me: lastKick.side === 'me', right: (lastKick.side === 'me') === homeMe, text: `${lastKick.scored ? '▲ PEN' : '✗ PEN'}, ${lastKick.his ? N : lastKick.who ?? (lastKick.side === 'me' ? us.short : them.short)}` } : null)
+          : (lastGoal ? { key: `g${evs.indexOf(lastGoal)}`, me: lastGoal.side === 'me', right: (lastGoal.side === 'me') === homeMe, text: `▲ GOAL, ${lastGoal.his ? N : lastGoal.who ?? (lastGoal.side === 'me' ? us.short : them.short)} ${story.beats[lastGoal.b]?.lbl ?? ''}`.trim() } : null)}
+        result={`${post}, ${ftScore}`} win={res === 'D' ? null : res === 'W'} />
       {story.shootout && (inPens || ft) && (
         <div className="smd-pens" aria-label="Penalty shootout">
           <span className="smd-pens-h">PENALTIES</span>
@@ -308,11 +308,11 @@ function MatchBox({ m, story, item, us, them, N, onClose, logo }) {
       </div>
     )
   }
-  const res = m.shootout ? `${m.mySc}–${m.oppSc} · ${m.shootout.my}–${m.shootout.opp} pens` : m.et ? 'after extra time' : ''
+  const res = m.shootout ? `${m.mySc}–${m.oppSc}, ${m.shootout.my}–${m.shootout.opp} pens` : m.et ? 'after extra time' : ''
   const extra = m.app ? `${N}: ${m.goals ?? 0} G, ${m.assists ?? 0} A, ${m.shots ?? 0} shots (${m.sot ?? 0} on target), ${(m.xg ?? 0).toFixed(2)} xG${m.bcm ? `, ${m.bcm} big ${m.bcm === 1 ? 'chance' : 'chances'} missed` : ''}.` : `${N} didn't play.`
   return (
     <BoxSheet r={{ team: us.short, roster: [] }} sport="soccer" box={{ reg: [{ s: {}, us: {}, them: {} }] }} g={{ i: 0, opp: them.short, home: !!m.home && !m.neutral, vs: m.neutral || m.home ? 'v' : 'at', my: m.mySc, op: m.oppSc, where: item.label, oppName: them.name }}
-      owner={N} onClose={onClose} rows={story.box.rows} status={`Full time${res ? ` · ${res}` : ''}`} story={extra}
+      owner={N} onClose={onClose} rows={story.box.rows} status={`Full time${res ? `, ${res}` : ''}`} story={extra}
       opp={{ r: { roster: [] }, game: { s: {} } }} table={table} nick={s => (s === us.short ? us.name : them.name)} logo={logo} className="smd-box" />
   )
 }

@@ -5,6 +5,8 @@ import { TYPES } from '../data/qbs'
 import { RB_TYPES } from '../data/rbs'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 import { RatingLine } from './app/OnlineRecord'
+import { supabase } from '../lib/supabase'
+import { getUsername } from '../lib/discord'
 
 // Only the host actually runs runSimulation() (which uses Math.random()
 // internally) and broadcasts the full result over `channel`. The guest never
@@ -14,6 +16,12 @@ import { RatingLine } from './app/OnlineRecord'
 // (and did) disagree about who actually won.
 export default function VersusResult({ myData, oppData, position, gameMode, role, channel, vsFinalResult, onResult, onRematch, onExit }) {
   const [phase, setPhase]     = useState('reveal')   // reveal → sim → result
+  // the player is labelled by username (or Guest), never "You"
+  const [selfName, setSelfName] = useState(myData.name || '')
+  useEffect(() => {
+    if (myData.name || !supabase) return
+    supabase.auth.getSession().then(({ data }) => { const n = getUsername(data?.session?.user); if (n) setSelfName(n) }).catch(() => {})
+  }, [myData.name])
   const [winner, setWinner]   = useState(null)        // 'me' | 'opp'
   const [myStats, setMyStats]   = useState(null)
   const [oppStats, setOppStats] = useState(null)
@@ -101,7 +109,7 @@ export default function VersusResult({ myData, oppData, position, gameMode, role
         {phase === 'sim'    && <span className="vr-header-label vr-header-label--sim">SIMULATING SEASON…</span>}
         {phase === 'result' && (
           <span className={`vr-header-label vr-header-label--result ${winner === 'me' ? 'vr-win' : 'vr-loss'}`}>
-            {winner === 'me' ? 'YOU WIN' : 'YOU LOSE'}
+            {`${winner === 'me' ? (selfName || 'Guest') : (oppData.name ?? 'Opponent')} WINS`}
           </span>
         )}
         {phase === 'result' && (IS_APP || APP_LOOK) && <RatingLine mode="h2h" />}
@@ -112,7 +120,7 @@ export default function VersusResult({ myData, oppData, position, gameMode, role
 
         {/* MY SIDE */}
         <div className={`vr-side vr-side--me ${phase === 'result' ? (winner === 'me' ? 'vr-side--winner' : 'vr-side--loser') : ''}`}>
-          <div className="vr-you-tag">YOU</div>
+          <div className="vr-you-tag">{selfName || 'Guest'}</div>
 
           <div className="vr-model-wrap">
             <Silhouette
@@ -124,7 +132,7 @@ export default function VersusResult({ myData, oppData, position, gameMode, role
             />
           </div>
 
-          <div className="vr-player-name">{myQB?.name ?? 'Your Player'}</div>
+          <div className="vr-player-name">{myQB?.name ?? ''}</div>
           <div className="vr-team-name">{myQB?.teamName ?? myQB?.team ?? ''}</div>
           <div className="vr-ovr-badge">{myOVR ?? '—'}</div>
 

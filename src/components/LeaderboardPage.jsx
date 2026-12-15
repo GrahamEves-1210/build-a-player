@@ -211,7 +211,7 @@ function ChevronIcon({ open }) {
 
 function BuildExpand({ build, types = TYPES, attrMap = ATTR }) {
   const slots = types.filter(k => build[k])
-  if (slots.length === 0) return <div className="lb-expand-empty">Build data unavailable</div>
+  if (slots.length === 0) return <div className="lb-expand-empty">No build details</div>
   return (
     <div className="simp-attr-table lb-attr-table">
       {slots.map(k => {
@@ -391,7 +391,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins,
           losses: u.losses,
           rings: u.rings,
@@ -421,7 +421,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
       for (const data of results) {
         for (const u of data) {
           if (!byUid.has(u.user_id)) {
-            byUid.set(u.user_id, { uid: u.user_id, username: u.username || `Player_${u.user_id.slice(0, 5)}`, wins: 0, losses: 0, rings: 0, count: 0, totalOvr: 0 })
+            byUid.set(u.user_id, { uid: u.user_id, username: u.username || 'Guest', wins: 0, losses: 0, rings: 0, count: 0, totalOvr: 0 })
           }
           const r = byUid.get(u.user_id)
           r.wins     += u.wins ?? 0
@@ -488,7 +488,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, yds: u.total_pass_yds, tds: u.total_tds,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -516,7 +516,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, yds: u.total_pass_yds, tds: u.total_tds,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -569,7 +569,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, yds: u.total_pass_yds, tds: u.total_tds,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -593,7 +593,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, recYds: u.total_pass_yds, tds: u.total_tds, recs: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -616,7 +616,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, recYds: u.total_pass_yds, tds: u.total_tds, recs: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -639,7 +639,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, tackles: u.total_pass_yds, ints: u.total_tds, pbus: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -664,7 +664,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, recYds: u.total_pass_yds, tds: u.total_tds, recs: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -721,7 +721,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, recYds: u.total_pass_yds, tds: u.total_tds, recs: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -778,7 +778,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, tackles: u.total_pass_yds, ints: u.total_tds, pbus: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -830,7 +830,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
     const games = u.wins + u.losses
     return {
       uid: u.user_id,
-      username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+      username: u.username || 'Guest',
       wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
       count: u.sims_count, totalOvr: u.total_ovr, tackles: u.total_pass_yds, sacks: u.total_tds, tfl: u.total_ints,
       avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -906,7 +906,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         const games = u.wins + u.losses
         return {
           uid: u.user_id,
-          username: u.username || `Player_${u.user_id.slice(0, 5)}`,
+          username: u.username || 'Guest',
           wins: u.wins, losses: u.losses, rings: u.rings, playoffApps: u.playoff_apps,
           count: u.sims_count, totalOvr: u.total_ovr, pancakes: u.total_pass_yds, sacks: u.total_tds, pressures: u.total_ints,
           avgOvr: u.sims_count > 0 ? +(u.total_ovr / u.sims_count).toFixed(1) : 0,
@@ -970,7 +970,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           const byUid = new Map()
           for (const r of data ?? []) {
             if (!r.user_id) continue
-            const u = byUid.get(r.user_id) ?? { uid: r.user_id, username: r.username || `Player_${r.user_id.slice(0, 5)}`, count: 0 }
+            const u = byUid.get(r.user_id) ?? { uid: r.user_id, username: r.username || 'Guest', count: 0 }
             u.count++
             byUid.set(r.user_id, u)
           }
@@ -983,7 +983,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
     }
     const classicCol = isDB ? 'classic_dpoys' : isRB ? 'classic_opoys' : 'classic_mvps'
     const alltimeCol = isDB ? 'alltime_dpoys' : isRB ? 'alltime_opoys' : 'alltime_mvps'
-    const toRow = (r, col) => ({ uid: r.id, username: r.username || `Player_${r.id.slice(0, 5)}`, count: r[col] ?? 0 })
+    const toRow = (r, col) => ({ uid: r.id, username: r.username || 'Guest', count: r[col] ?? 0 })
     const classicQ = supabase
       .from('accounts')
       .select(`id, username, ${classicCol}`)
@@ -1027,7 +1027,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         if (!byUid.has(row.user_id)) {
           byUid.set(row.user_id, {
             uid: row.user_id,
-            username: row.username || `Player_${row.user_id.slice(0, 5)}`,
+            username: row.username || 'Guest',
             wins: 0, losses: 0, rings: 0, count: 0,
           })
         }
@@ -1054,9 +1054,9 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
         if (error) { console.error('[all-awards] query error:', error); setAllAwardsLoading(false); return }
         // DL's DPOYs aren't on accounts: added on top, with a row for a player who only has those
         const counted = (data ?? [])
-          .map(r => ({ uid: r.id, username: r.username || `Player_${r.id.slice(0, 5)}`, count: (r.classic_mvps ?? 0) + (r.classic_opoys ?? 0) + (r.classic_dpoys ?? 0) + (dlDpoys.get(r.id) ?? 0) }))
+          .map(r => ({ uid: r.id, username: r.username || 'Guest', count: (r.classic_mvps ?? 0) + (r.classic_opoys ?? 0) + (r.classic_dpoys ?? 0) + (dlDpoys.get(r.id) ?? 0) }))
         const seen = new Set(counted.map(r => r.uid))
-        const rows = [...counted, ...[...dlDpoys].filter(([uid]) => !seen.has(uid)).map(([uid, count]) => ({ uid, username: `Player_${uid.slice(0, 5)}`, count }))]
+        const rows = [...counted, ...[...dlDpoys].filter(([uid]) => !seen.has(uid)).map(([uid, count]) => ({ uid, username: 'Guest', count }))]
           .sort((a, b) => b.count - a.count)
           .slice(0, 50)
         setAllAwardsRows(rows)
@@ -1086,7 +1086,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           if (!byUid.has(row.user_id)) {
             byUid.set(row.user_id, {
               uid: row.user_id,
-              username: row.username || `Player_${row.user_id.slice(0, 5)}`,
+              username: row.username || 'Guest',
               wins: 0, losses: 0, rings: 0, count: 0, mvps: 0,
             })
           }
@@ -1279,7 +1279,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
             <button role="tab" aria-selected={friendsOnly} className={`lb-main-seg-btn ${friendsOnly ? 'lb-main-seg-active' : ''}`} onClick={() => setFriendsOnly(true)}>Friends</button>
           </div>
         )}
-        {friendsOnly && friendIds && friendIds.size <= 1 && <p className="lb-friends-empty">No friends yet: add some from Profile → Friends, or tap a name on any board.</p>}
+        {friendsOnly && friendIds && friendIds.size <= 1 && <p className="lb-friends-empty">No friends yet</p>}
         {onPositionChange && (
           <div className="lb-main-seg lb-pos-switcher">
             <button
@@ -1417,7 +1417,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
             <>
               <div className="lb-header">
                 <div className="lb-title lb-title-daily">Daily Leaderboard</div>
-                <div className="lb-subtitle">All modes combined · resets midnight EST</div>
+                <div className="lb-subtitle">Resets at midnight EST</div>
                 <div className="lb-header-line lb-header-line-daily" />
               </div>
               <div className="lb-tabs-scroll">
@@ -1434,7 +1434,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
               {allDailyLoading ? (
                 <LBSpinner />
               ) : allDailyRows.length === 0 ? (
-                <div className="lb-loading lb-legends-empty">No sims today yet — be the first!</div>
+                <div className="lb-loading lb-legends-empty">No sims today yet</div>
               ) : (
                 <div className="lb-list" key={allDailyMetric}>
                   {slots.map((row, i) =>
@@ -1442,23 +1442,22 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <div
                         key={row.uid}
                         className={`lb-row lb-row-daily ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                        style={{ animationDelay: `${i * 35}ms` }}
+                       
                       >
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
                           <div className="lb-row-name">
                             {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                             {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                            {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                          </div>
+                                                      </div>
                           <div className="lb-row-sub">
-                            {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} sim{row.count !== 1 ? 's' : ''}
+                            {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} sim{row.count !== 1 ? 's' : ''}
                           </div>
                         </div>
                         <div className="lb-row-val">{row[allDailyMetric]}</div>
                       </div>
                     ) : (
-                      <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-daily" style={{ animationDelay: `${i * 35}ms` }}>
+                      <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-daily">
                         <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                         <div className="lb-row-info"><div className="lb-row-name lb-empty-name">——</div></div>
                         <div className="lb-row-val lb-empty-val">—</div>
@@ -1483,7 +1482,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
             <>
               <div className="lb-header">
                 <div className="lb-title lb-title-daily">Daily Leaderboard</div>
-                <div className="lb-subtitle">{isOL ? 'OL current · resets midnight EST' : isDL ? 'DL current · resets midnight EST' : isDB ? 'DB current · resets midnight EST' : isTE ? 'TE current · resets midnight EST' : isWR ? 'WR current · resets midnight EST' : isRB ? 'RB current · resets midnight EST' : 'QB current · resets midnight EST'}</div>
+                <div className="lb-subtitle">Resets at midnight EST</div>
                 <div className="lb-header-line lb-header-line-daily" />
               </div>
               <div className="lb-tabs-scroll">
@@ -1500,7 +1499,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
               {dailyLoading ? (
                 <LBSpinner />
               ) : dailyRows.length === 0 ? (
-                <div className="lb-loading lb-legends-empty">No sims today yet — be the first!</div>
+                <div className="lb-loading lb-legends-empty">No sims today yet</div>
               ) : (
                 <div className="lb-list" key={dailyMetric}>
                   {slots.map((row, i) =>
@@ -1508,23 +1507,22 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <div
                         key={row.uid}
                         className={`lb-row lb-row-daily ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                        style={{ animationDelay: `${i * 35}ms` }}
+                       
                       >
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
                           <div className="lb-row-name">
                             {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                             {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                            {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                          </div>
+                                                      </div>
                           <div className="lb-row-sub">
-                            {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} sim{row.count !== 1 ? 's' : ''}
+                            {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} sim{row.count !== 1 ? 's' : ''}
                           </div>
                         </div>
                         <div className="lb-row-val">{row[dailyMetric]}</div>
                       </div>
                     ) : (
-                      <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-daily" style={{ animationDelay: `${i * 35}ms` }}>
+                      <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-daily">
                         <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                         <div className="lb-row-info"><div className="lb-row-name lb-empty-name">——</div></div>
                         <div className="lb-row-val lb-empty-val">—</div>
@@ -1542,7 +1540,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title">All-Mode Leaderboard</div>
-              <div className="lb-subtitle">QB + RB + WR + TE + DB + DL{OL_LIVE ? ' + OL' : ''} combined · career stats · all players ranked</div>
               <div className="lb-header-line" />
             </div>
 
@@ -1577,16 +1574,15 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${Math.min(i, 20) * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={c?.username || row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
-                        {c ? <div className="lb-row-sub">{c.wins}W · {c.losses}L · {c.rings} ring{c.rings !== 1 ? 's' : ''} · {c.count} season{c.count !== 1 ? 's' : ''}</div> : null}
+                                                  </div>
+                        {c ? <div className="lb-row-sub">{c.wins}W, {c.losses}L, {c.rings} ring{c.rings !== 1 ? 's' : ''}, {c.count} season{c.count !== 1 ? 's' : ''}</div> : null}
                       </div>
                       <div className="lb-row-val">{row.count}</div>
                     </div>
@@ -1603,17 +1599,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -1621,7 +1616,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -1632,17 +1627,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                 )}
                 {myAllEntry && !myAllInTop20 && (
                   <>
-                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span> · RANK #{myAllRank}</div>
+                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span>, RANK #{myAllRank}</div>
                     <div className="lb-row lb-row-me">
                       <RankBadge rank={myAllRank} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={myAllEntry.username} uid={myAllEntry.uid ?? myAllEntry.user_id} />}
                           {plusUids.has(myAllEntry.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          <span className="lb-you">you</span>
                         </div>
                         <div className="lb-row-sub">
-                          {myAllEntry.wins}W · {myAllEntry.losses}L · {myAllEntry.rings} ring{myAllEntry.rings !== 1 ? 's' : ''} · {myAllEntry.count} season{myAllEntry.count !== 1 ? 's' : ''}
+                          {myAllEntry.wins}W, {myAllEntry.losses}L, {myAllEntry.rings} ring{myAllEntry.rings !== 1 ? 's' : ''}, {myAllEntry.count} season{myAllEntry.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeAllMetric.fmt(myAllEntry[allMetric])}</div>
@@ -1658,9 +1652,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title">{isOL ? 'OL Leaderboard' : isDL ? 'DL Leaderboard' : isDB ? 'DB Leaderboard' : isTE ? 'TE Leaderboard' : isWR ? 'WR Leaderboard' : isRB ? 'RB Leaderboard' : 'Leaderboard'}</div>
-              <div className="lb-subtitle">
-                {isOL ? 'OL mode · career stats · all players ranked' : isDL ? 'DL mode · career stats · all players ranked' : isDB ? 'DB mode · career stats · all players ranked' : isTE ? 'TE mode · career stats · all players ranked' : isWR ? 'WR mode · career stats · all players ranked' : isRB ? 'RB mode · career stats · all players ranked' : 'Career stats · all players ranked'}
-              </div>
               <div className={`lb-header-line${(isDB || isDL || isOL) ? ' lb-header-line-wr' : isTE ? ' lb-header-line-wr' : isWR ? ' lb-header-line-wr' : isRB ? ' lb-header-line-rb' : ''}`} />
             </div>
 
@@ -1695,16 +1686,15 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                   <div
                     key={row.uid}
                     className={`lb-row${(isDB || isDL || isOL) ? ' lb-row-wr' : isRB ? ' lb-row-rb' : ''} ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                    style={{ animationDelay: `${Math.min(i, 20) * 35}ms` }}
+                   
                   >
                     <RankBadge rank={i + 1} />
                     <div className="lb-row-info">
                       <div className="lb-row-name">
                         {<LbName name={c?.username || row.username} uid={row.uid ?? row.user_id} />}
                         {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                        {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                      </div>
-                      {c ? <div className="lb-row-sub">{c.wins}W · {c.losses}L · {c.rings} ring{c.rings !== 1 ? 's' : ''} · {c.count} season{c.count !== 1 ? 's' : ''}</div> : null}
+                                              </div>
+                      {c ? <div className="lb-row-sub">{c.wins}W, {c.losses}L, {c.rings} ring{c.rings !== 1 ? 's' : ''}, {c.count} season{c.count !== 1 ? 's' : ''}</div> : null}
                     </div>
                     <div className="lb-row-val">{row.count}</div>
                   </div>
@@ -1721,17 +1711,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row${(isWR || isTE || isDB || isDL || isOL) ? ' lb-row-wr' : isRB ? ' lb-row-rb' : ''} ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -1739,7 +1728,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className={`lb-row lb-row-empty${(isWR || isTE || isDB || isDL || isOL) ? ' lb-row-wr' : isRB ? ' lb-row-rb' : ''}`} style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className={`lb-row lb-row-empty${(isWR || isTE || isDB || isDL || isOL) ? ' lb-row-wr' : isRB ? ' lb-row-rb' : ''}`}>
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -1750,17 +1739,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                 )}
                 {isWR && myWREntry && !myWRInTop20 && (
                   <>
-                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span> · RANK #{myWRRank}</div>
+                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span>, RANK #{myWRRank}</div>
                     <div className="lb-row lb-row-wr lb-row-me">
                       <RankBadge rank={myWRRank} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={myWREntry.username} uid={myWREntry.uid ?? myWREntry.user_id} />}
                           {plusUids.has(myWREntry.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          <span className="lb-you">you</span>
                         </div>
                         <div className="lb-row-sub">
-                          {myWREntry.wins}W · {myWREntry.losses}L · {myWREntry.rings} ring{myWREntry.rings !== 1 ? 's' : ''} · {myWREntry.count} season{myWREntry.count !== 1 ? 's' : ''}
+                          {myWREntry.wins}W, {myWREntry.losses}L, {myWREntry.rings} ring{myWREntry.rings !== 1 ? 's' : ''}, {myWREntry.count} season{myWREntry.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeWRMetric.fmt(myWREntry[wrMetric])}</div>
@@ -1769,17 +1757,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                 )}
                 {isTE && myTEEntry && !myTEInTop20 && (
                   <>
-                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span> · RANK #{myTERank}</div>
+                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span>, RANK #{myTERank}</div>
                     <div className="lb-row lb-row-wr lb-row-me">
                       <RankBadge rank={myTERank} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={myTEEntry.username} uid={myTEEntry.uid ?? myTEEntry.user_id} />}
                           {plusUids.has(myTEEntry.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          <span className="lb-you">you</span>
                         </div>
                         <div className="lb-row-sub">
-                          {myTEEntry.wins}W · {myTEEntry.losses}L · {myTEEntry.rings} ring{myTEEntry.rings !== 1 ? 's' : ''} · {myTEEntry.count} season{myTEEntry.count !== 1 ? 's' : ''}
+                          {myTEEntry.wins}W, {myTEEntry.losses}L, {myTEEntry.rings} ring{myTEEntry.rings !== 1 ? 's' : ''}, {myTEEntry.count} season{myTEEntry.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeTEMetric.fmt(myTEEntry[teMetric])}</div>
@@ -1788,17 +1775,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                 )}
                 {isDB && myDBEntry && !myDBInTop20 && (
                   <>
-                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span> · RANK #{myDBRank}</div>
+                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span>, RANK #{myDBRank}</div>
                     <div className="lb-row lb-row-wr lb-row-me">
                       <RankBadge rank={myDBRank} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={myDBEntry.username} uid={myDBEntry.uid ?? myDBEntry.user_id} />}
                           {plusUids.has(myDBEntry.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          <span className="lb-you">you</span>
                         </div>
                         <div className="lb-row-sub">
-                          {myDBEntry.wins}W · {myDBEntry.losses}L · {myDBEntry.rings} ring{myDBEntry.rings !== 1 ? 's' : ''} · {myDBEntry.count} season{myDBEntry.count !== 1 ? 's' : ''}
+                          {myDBEntry.wins}W, {myDBEntry.losses}L, {myDBEntry.rings} ring{myDBEntry.rings !== 1 ? 's' : ''}, {myDBEntry.count} season{myDBEntry.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeDBMetric.fmt(myDBEntry[dbMetric])}</div>
@@ -1807,17 +1793,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                 )}
                 {isDL && myDLEntry && !myDLInTop20 && (
                   <>
-                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span> · RANK #{myDLRank}</div>
+                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span>, RANK #{myDLRank}</div>
                     <div className="lb-row lb-row-wr lb-row-me">
                       <RankBadge rank={myDLRank} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={myDLEntry.username} uid={myDLEntry.uid ?? myDLEntry.user_id} />}
                           {plusUids.has(myDLEntry.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          <span className="lb-you">you</span>
                         </div>
                         <div className="lb-row-sub">
-                          {myDLEntry.wins}W · {myDLEntry.losses}L · {myDLEntry.rings} ring{myDLEntry.rings !== 1 ? 's' : ''} · {myDLEntry.count} season{myDLEntry.count !== 1 ? 's' : ''}
+                          {myDLEntry.wins}W, {myDLEntry.losses}L, {myDLEntry.rings} ring{myDLEntry.rings !== 1 ? 's' : ''}, {myDLEntry.count} season{myDLEntry.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeDLMetric.fmt(myDLEntry[dlMetric])}</div>
@@ -1826,17 +1811,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                 )}
                 {isOL && myOLEntry && !myOLInTop20 && (
                   <>
-                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span> · RANK #{myOLRank}</div>
+                    <div className="lb-you-sep"><span className="un-keep">{(getUsername(currentUser) || 'Guest').toUpperCase()}</span>, RANK #{myOLRank}</div>
                     <div className="lb-row lb-row-wr lb-row-me">
                       <RankBadge rank={myOLRank} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={myOLEntry.username} uid={myOLEntry.uid ?? myOLEntry.user_id} />}
                           {plusUids.has(myOLEntry.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          <span className="lb-you">you</span>
                         </div>
                         <div className="lb-row-sub">
-                          {myOLEntry.wins}W · {myOLEntry.losses}L · {myOLEntry.rings} ring{myOLEntry.rings !== 1 ? 's' : ''} · {myOLEntry.count} season{myOLEntry.count !== 1 ? 's' : ''}
+                          {myOLEntry.wins}W, {myOLEntry.losses}L, {myOLEntry.rings} ring{myOLEntry.rings !== 1 ? 's' : ''}, {myOLEntry.count} season{myOLEntry.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeOLMetric.fmt(myOLEntry[olMetric])}</div>
@@ -1853,7 +1837,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title">{isOL ? 'OL Builds' : isDL ? 'DL Builds' : isDB ? 'DB Builds' : isTE ? 'TE Builds' : isWR ? 'WR Builds' : isRB ? 'RB Builds' : 'Builds'}</div>
-              <div className="lb-subtitle">{isOL ? 'OL mode · best and worst builds' : isDL ? 'DL mode · best and worst builds' : isDB ? 'DB mode · best and worst builds' : isTE ? 'TE mode · best and worst builds' : isWR ? 'WR mode · best and worst builds' : isRB ? 'RB mode · best and worst builds' : 'Best and worst builds'}</div>
               <div className={`lb-header-line${(isWR || isTE || isDB || isDL || isOL) ? ' lb-header-line-wr' : isRB ? ' lb-header-line-rb' : ''}`} />
             </div>
 
@@ -1877,19 +1860,19 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
             ) : (
               <div className="lb-list" key={`${isOL ? 'ol-' : isDL ? 'dl-' : isDB ? 'db-' : isTE ? 'te-' : isWR ? 'wr-' : isRB ? 'rb-' : ''}builds-${buildsTab}`}>
                 {friendsOnly && friendIds && !(isOL ? olBuildSlots : isDL ? dlBuildSlots : isDB ? dbBuildSlots : isTE ? teBuildSlots : isWR ? wrBuildSlots : isRB ? rbBuildSlots : qbBuildSlots).length && (
-                  <p className="lb-friends-empty">No builds from you or your friends on this board yet: it keeps the top {buildsTab === 'best' ? 200 : 20}.</p>
+                  <p className="lb-friends-empty">No builds from friends on this board</p>
                 )}
                 {(isOL ? olBuildSlots : isDL ? dlBuildSlots : isDB ? dbBuildSlots : isTE ? teBuildSlots : isWR ? wrBuildSlots : isRB ? rbBuildSlots : qbBuildSlots).map((row, i) =>
                   row ? (
-                    <div key={i} className="lb-expand-wrap" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={i} className="lb-expand-wrap">
                       <div
                         className={`lb-row lb-row-clickable ${expandedIdx === i ? 'lb-row-expanded' : ''}`}
                         onClick={() => toggleExpand(i)}
                       >
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
-                          <div className="lb-row-name">{<LbName name={row.username || '—'} uid={row.uid ?? row.user_id} />}</div>
-                          <div className="lb-row-sub">{row.wins}W · {row.losses}L</div>
+                          <div className="lb-row-name">{<LbName name={row.username || 'Guest'} uid={row.uid ?? row.user_id} />}</div>
+                          <div className="lb-row-sub">{row.wins}W, {row.losses}L</div>
                         </div>
                         <div className="lb-row-ovr">
                           <span className="lb-ovr-lbl">OVR</span>
@@ -1908,7 +1891,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       )}
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -1927,7 +1910,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title lb-title-legends">All-Time Leaderboard</div>
-              <div className="lb-subtitle">All-Time mode · career stats · all players ranked</div>
               <div className="lb-header-line lb-header-line-legends" />
             </div>
 
@@ -1958,17 +1940,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <div
                         key={row.uid}
                         className={`lb-row lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                        style={{ animationDelay: `${i * 35}ms` }}
+                       
                       >
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
                           <div className="lb-row-name">
                             {<LbName name={career?.username || row.username} uid={row.uid ?? row.user_id} />}
-                            {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                          </div>
+                                                      </div>
                           {career && (
                             <div className="lb-row-sub">
-                              {career.wins}W · {career.losses}L · {career.rings} ring{career.rings !== 1 ? 's' : ''} · {career.count} season{career.count !== 1 ? 's' : ''}
+                              {career.wins}W, {career.losses}L, {career.rings} ring{career.rings !== 1 ? 's' : ''}, {career.count} season{career.count !== 1 ? 's' : ''}
                             </div>
                           )}
                         </div>
@@ -1989,23 +1970,22 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">{activeLegendMetric.fmt(row[legendMetric])}</div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-legends" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-legends">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -2023,7 +2003,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title lb-title-wr">WR All-Time Leaderboard</div>
-              <div className="lb-subtitle">All-Time WR mode · career stats · all players ranked</div>
               <div className="lb-header-line lb-header-line-wr" />
             </div>
 
@@ -2051,17 +2030,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row lb-row-wr lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -2069,7 +2047,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -2088,7 +2066,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title lb-title-wr">TE All-Time Leaderboard</div>
-              <div className="lb-subtitle">All-Time TE mode · career stats · all players ranked</div>
               <div className="lb-header-line lb-header-line-wr" />
             </div>
 
@@ -2116,17 +2093,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row lb-row-wr lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -2134,7 +2110,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -2152,7 +2128,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title lb-title-wr">DB All-Time Leaderboard</div>
-              <div className="lb-subtitle">All-Time DB mode · career stats · all players ranked</div>
               <div className="lb-header-line lb-header-line-wr" />
             </div>
 
@@ -2180,17 +2155,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row lb-row-wr lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -2198,7 +2172,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -2216,7 +2190,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title lb-title-wr">DL All-Time Leaderboard</div>
-              <div className="lb-subtitle">All-Time DL mode · career stats · all players ranked</div>
               <div className="lb-header-line lb-header-line-wr" />
             </div>
 
@@ -2244,17 +2217,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row lb-row-wr lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -2262,7 +2234,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-wr">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
@@ -2280,7 +2252,6 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
           <>
             <div className="lb-header">
               <div className="lb-title lb-title-legends">RB All-Time Leaderboard</div>
-              <div className="lb-subtitle">All-Time RB mode · career stats · all players ranked</div>
               <div className="lb-header-line lb-header-line-rb" />
             </div>
 
@@ -2309,17 +2280,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                         <div
                           key={row.uid}
                           className={`lb-row lb-row-rb lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                          style={{ animationDelay: `${i * 35}ms` }}
+                         
                         >
                           <RankBadge rank={i + 1} />
                           <div className="lb-row-info">
                             <div className="lb-row-name">
                               {<LbName name={career?.username || row.username} uid={row.uid ?? row.user_id} />}
-                              {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                            </div>
+                                                          </div>
                             {career && (
                               <div className="lb-row-sub">
-                                {career.wins}W · {career.losses}L · {career.rings} ring{career.rings !== 1 ? 's' : ''} · {career.count} season{career.count !== 1 ? 's' : ''}
+                                {career.wins}W, {career.losses}L, {career.rings} ring{career.rings !== 1 ? 's' : ''}, {career.count} season{career.count !== 1 ? 's' : ''}
                               </div>
                             )}
                           </div>
@@ -2327,7 +2297,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                         </div>
                       )
                     })() : (
-                      <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-rb lb-row-legends" style={{ animationDelay: `${i * 35}ms` }}>
+                      <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-rb lb-row-legends">
                         <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                         <div className="lb-row-info"><div className="lb-row-name lb-empty-name">——</div></div>
                         <div className="lb-row-val lb-empty-val">—</div>
@@ -2345,17 +2315,16 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <div
                       key={row.uid}
                       className={`lb-row lb-row-rb lb-row-legends ${currentUser && row.uid === currentUser.id ? 'lb-row-me' : ''} ${i < 3 ? `lb-row-top${i + 1}` : ''}`}
-                      style={{ animationDelay: `${i * 35}ms` }}
+                     
                     >
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
                           {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
-                          {currentUser && row.uid === currentUser.id && <span className="lb-you">you</span>}
-                        </div>
+                                                  </div>
                         <div className="lb-row-sub">
-                          {row.wins}W · {row.losses}L · {row.rings} ring{row.rings !== 1 ? 's' : ''} · {row.count} season{row.count !== 1 ? 's' : ''}
+                          {row.wins}W, {row.losses}L, {row.rings} ring{row.rings !== 1 ? 's' : ''}, {row.count} season{row.count !== 1 ? 's' : ''}
                         </div>
                       </div>
                       <div className="lb-row-val">
@@ -2363,7 +2332,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       </div>
                     </div>
                   ) : (
-                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-rb" style={{ animationDelay: `${i * 35}ms` }}>
+                    <div key={`empty-${i}`} className="lb-row lb-row-empty lb-row-rb">
                       <div className="lb-rank-badge lb-rank-n">{i + 1}</div>
                       <div className="lb-row-info">
                         <div className="lb-row-name lb-empty-name">——</div>
