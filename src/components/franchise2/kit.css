@@ -22,7 +22,7 @@
   --fk-chrome: #dde1e6;
   --fk-brushed: #cfd4da;
   --fk-steel: #15181c;
-  --fk-ag-rule: linear-gradient(90deg, rgba(214,219,225,.75) 0%, rgba(176,183,192,.38) 50%, rgba(176,183,192,.07) 100%);
+  --fk-ag-rule: linear-gradient(rgba(196,201,208,.4), rgba(196,201,208,.4));   /* (one flat hairline colour, drawn as an image so it sits under a background colour) */
   --fk-d: var(--bap-display, 'BAP Anton', 'Anton', Impact, sans-serif);
   --fk-f: var(--bap-label, 'BAP Bebas', 'Bebas Neue', Impact, sans-serif);
   --fk-b: var(--bap-body, 'Outfit', system-ui, sans-serif);   /* labels and sentences: the site's body font */
@@ -57,7 +57,7 @@
 .fk-chy--ink .fk-chy-tag { background: var(--fk-ag-ink); color: var(--fk-ag-hi); }
 .fk-chy--w .fk-chy-slab { --tc: var(--fk-w); --tct: #04130a; --tc2: rgba(0,0,0,.25); }
 .fk-chy--l.fk-chy-x .fk-chy-slab, .fk-chy--loss .fk-chy-slab { --tc: var(--fk-l); --tct: #fff; --tc2: rgba(0,0,0,.25); }
-.fk-chy--gold .fk-chy-slab { background: linear-gradient(180deg, var(--fk-gold-hi) 0 50%, var(--fk-gold) 50% 100%); color: #1a1405; box-shadow: inset 0 -3px 0 var(--fk-gold-lo); }
+.fk-chy--gold .fk-chy-slab { background: var(--fk-gold); color: #1a1405; box-shadow: inset 0 -3px 0 var(--fk-gold-lo); }
 .fk-chy--gold .fk-chy-tag { background: #1a1405; color: var(--fk-gold-hi); }
 @keyframes fk-wipe { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
 
@@ -119,7 +119,7 @@
 .fk-l3 {
   --h: 72px; --sw: 84px;
   position: relative; display: flex; align-items: stretch; width: 100%; height: var(--h); padding: 0; border: 0; text-align: left; color: #fff;
-  background: var(--fk-g2); font: inherit; overflow: hidden; animation: fk-in .32s calc(var(--d, 0ms)) cubic-bezier(.2,.9,.25,1) both;
+  background: var(--fk-g2); font: inherit; overflow: hidden;
 }
 .fk-l3--s { --h: 56px; --sw: 64px; }
 .fk-l3--l { --h: 116px; --sw: 132px; }
@@ -140,8 +140,7 @@
 .fk-l3-name.is-long b { font-size: calc(var(--h) * .28); } .fk-l3-name.is-xlong b { font-size: calc(var(--h) * .23); }
 .fk-l3--l .fk-l3-name.is-long b { font-size: 23px; } .fk-l3--l .fk-l3-name.is-xlong b { font-size: 19px; }
 .fk-l3--s .fk-l3-name.is-long b { font-size: 17px; } .fk-l3--s .fk-l3-name.is-xlong b { font-size: 15px; }
-.fk-l3-meta { display: flex; align-items: center; gap: 0; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .1px; text-transform: uppercase; color: var(--fk-mute); }
-.fk-l3-meta > span + span::before { content: '·'; margin: 0 6px; color: var(--fk-dim); }
+.fk-l3-meta { display: flex; align-items: center; gap: 0 12px; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .1px; text-transform: uppercase; color: var(--fk-mute); }
 .fk-l3-mine { flex: none; color: #fff; }
 .fk-l3-mine b { font-weight: inherit; }
 /* (a phone: a row with its own line keeps the star and drops the GM's name, so the line is read in full; the big
@@ -156,7 +155,6 @@
 .fk-l3-ovr small { margin-top: 2px; font-family: var(--fk-b); font-weight: 700; font-size: max(12px, calc(var(--h) * .19)); letter-spacing: 0; text-transform: uppercase; color: #3d424a; }
 .fk-l3-ovr.is-stat { background: var(--fk-ink); color: #fff; }
 .fk-l3-ovr.is-stat small { color: var(--fk-mute); }
-.fk-l3.is-mine .fk-l3-bar { box-shadow: inset 0 3px 0 #fff; }
 @keyframes fk-in { from { opacity: 0; transform: translateX(-14px); } }
 
 /* ── Big numbers ────────────────────────────────────────────────────────── */
@@ -186,7 +184,7 @@
 .fk-stamp--bust { background: var(--fk-l); }
 .fk-stamp--solid { background: var(--fk-g4); }
 .fk-stamp--ink { background: var(--fk-ink); box-shadow: inset 0 0 0 2px #fff; }
-.fk-stamp--gold { background: linear-gradient(180deg, var(--fk-gold-hi) 0 50%, var(--fk-gold) 50% 100%); color: #1a1405; }
+.fk-stamp--gold { background: var(--fk-gold); color: #1a1405; }
 @keyframes fk-slam { 0% { opacity: 0; transform: rotate(-16deg) scale(2.7); } 70% { opacity: 1; transform: rotate(-4deg) scale(.94); } 85% { transform: rotate(-5deg) scale(1.04); } 100% { transform: rotate(-5deg) scale(1); } }
 
 /* ── Meter ──────────────────────────────────────────────────────────────── */
@@ -286,14 +284,14 @@ button.fk-slab { cursor: pointer; }
 
 .fk-banner {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 92px; padding: 10px 6px 26px;
-  background: var(--tc); color: var(--tct); text-align: center; box-shadow: inset 0 4px 0 var(--tc2);
+  background: var(--tc); color: var(--tct); text-align: center;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 16px), 0 100%);
   animation: fk-bannerdrop .5s cubic-bezier(.3,1.35,.5,1) both; transform-origin: top;
 }
 .fk-banner-year { font-family: var(--fk-d); font-size: 22px; line-height: 1; }
 .fk-banner-title { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-weight: 400; font-size: 13px; letter-spacing: .2px; line-height: 1.05; }
 .fk-banner-rec { font-family: var(--fk-d); font-size: 14px; opacity: .8; }
-.fk-banner.is-gold { background: linear-gradient(180deg, var(--fk-gold-hi) 0 50%, var(--fk-gold) 50% 100%); color: #1a1405; box-shadow: inset 0 4px 0 var(--fk-gold-lo); }
+.fk-banner.is-gold { background: var(--fk-gold); color: #1a1405; }
 @keyframes fk-bannerdrop { from { transform: translateY(-110%); } }
 
 .fk-bump { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; overflow: hidden; pointer-events: auto; }
@@ -307,7 +305,7 @@ button.fk-slab { cursor: pointer; }
 @keyframes fk-bumptxt { 0%, 18% { opacity: 0; transform: translateX(-40px); } 34%, 70% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateX(40px); } }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
-.fk-sec { display: grid; gap: 0; min-width: 0; animation: fk-up .3s var(--d, 0ms) ease-out both; }
+.fk-sec { display: grid; gap: 0; min-width: 0; }
 .fk-sec-body { display: grid; gap: 3px; min-width: 0; padding-top: 3px; }
 @keyframes fk-up { from { opacity: 0; transform: translateY(8px); } }
 
@@ -520,14 +518,13 @@ html.bap-reduce-motion .fk-fold-h i { transition: none; }
   :is(.fk-root, .fk) .fd-past-row { grid-template-columns: 40px 54px minmax(0, 1fr); padding: 5px 10px; }
   :is(.fk-root, .fk) .fd-past-row i { grid-column: 3; }
   /* a row's own line (a coordinator's numbers, a man's age and role, a winner's team, a contract) read whole instead
-     of cut: when it doesn't fit beside the position it drops to a row of its own (its dot clipped off the start), and
+     of cut: when it doesn't fit beside the position it drops to a row of its own (its gap clipped off the start), and
      the row grows to hold it; a row that fits looks as it did */
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l):has(.fk-l3-line) { height: auto; min-height: var(--h); }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l):has(.fk-l3-line) .fk-l3-bar { padding-top: 6px; padding-bottom: 6px; clip-path: inset(0 0 0 4px); }
-  :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) { flex-wrap: wrap; row-gap: 2px; margin-left: -14px; white-space: normal; }
+  :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) { flex-wrap: wrap; gap: 2px 0; margin-left: -14px; white-space: normal; }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) > span { position: relative; margin-left: 14px; }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) > span:not(.fk-l3-line) { white-space: nowrap; }
-  :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) > span + span::before { position: absolute; left: -9px; margin: 0; }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta > .fk-l3-line { flex: 0 1 auto; min-width: 0; overflow: visible; white-space: normal; line-height: 1.15; text-wrap: balance; }
   /* a button with a line: the label (and its arrow) on top, the line under it, both whole */
   :is(.fk-root, .fk) .fk-go:has(> small) { flex-wrap: wrap; align-content: center; row-gap: 1px; column-gap: 8px; }

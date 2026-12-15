@@ -51,7 +51,7 @@ export function Man({ F, p, s, owner, size = 'm', line, stat, onClick, className
   return <LowerThird name={p.n} pos={posText(p)} num={jersey(F, p)} ovr={stat ? null : p.o} stat={stat} photo={faceFor(F, p, s, size === 's')} team={s} mine={p.b != null ? owner || 'GM' : null} line={line} size={size} onClick={onClick} className={className} delay={delay} />
 }
 // a deal in a few words: $12.5M · 3 YRS
-export const dealText = p => (p.y > 0 ? `${money(p.$)} · ${p.y}\u00a0${p.y === 1 ? 'YR' : 'YRS'}` : 'DEAL UP')   // (a no-break space: 4 YRS never splits)
+export const dealText = p => (p.y > 0 ? `${money(p.$)}, ${p.y}\u00a0${p.y === 1 ? 'YR' : 'YRS'}` : 'DEAL UP')   // (a no-break space: 4 YRS never splits)
 
 // ── The cap: one bar ─────────────────────────────────────────────────────────
 // the men's deals, the dead money, the rest of the 53, and what's left; the room big
@@ -153,9 +153,9 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
         </div>
         {/* what the scouts say about him (his hidden potential, never a number: potential.js), last season's line in the offseason */}
         <div className="dl-about dl-page-scout"><ScoutNote p={p} own={mine} />{F.phase === 'off' && <LastLine F={F} p={p} />}</div>
-        {p.in ? <div className="fd-hurt"><Tag tone="inj">{p.ij?.l ? `${String(p.ij.l).toUpperCase()}${F.phase === 'done' || F.phase === 'off' ? ` · ${hurtText(F, p, outText)}` : ''}` : hurtText(F, p, outText)}</Tag></div> : null}
+        {p.in ? <div className="fd-hurt"><Tag tone="inj">{p.ij?.l ? `${String(p.ij.l).toUpperCase()}${F.phase === 'done' || F.phase === 'off' ? `, ${hurtText(F, p, outText)}` : ''}` : hurtText(F, p, outText)}</Tag></div> : null}
         <div className="fd-h">RATINGS</div>
-        {edit.on && <p className="gpk-note">Sandbox · tap a grade to change it</p>}
+        {edit.on && <p className="gpk-note">Sandbox: tap a grade to change it</p>}
         <Grades F={F} p={p} edit={edit} />
         {edit.open && <GradePick pick={{ ...edit.open, val: traitsFor(F, p)[edit.open.key]?.val ?? 5 }} onClose={() => edit.setOpen(null)}
           onPick={(k, v) => edit.run(X => setRating(X, p.i, k, v))} />}
@@ -176,7 +176,7 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
                     <tr key={`${r.y}-${r.s}`} className={r.live ? 'is-live' : ''}>
                       <td>{r.y}</td><td><KLogo s={r.s} size={18} /></td><td>{r.gp}</td>
                       {r.v.map((v, j) => <td key={j}>{Number(v).toLocaleString('en-US')}</td>)}
-                      <td className="fd-hon">{[...r.aw.map(a => CODE_NAME[a] ?? a), r.hon ? HON[r.hon] : null].filter(Boolean).join(' · ')}</td>
+                      <td className="fd-hon">{[...r.aw.map(a => CODE_NAME[a] ?? a), r.hon ? HON[r.hon] : null].filter(Boolean).join(', ')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -189,7 +189,7 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
         {canCut && act && (
           <div className="fd-cut">
             {sure
-              ? <Go onClick={() => { act(X => { const c = cutMan(X, p.i); if (c?.p) waiverClaim(X, c.p) }); sfx('swap'); haptic('medium'); onClose() }} sub={`${cut.dead > 0 ? `${money(cut.dead)} DEAD MONEY` : 'NO DEAD MONEY'}${room.nocap ? '' : saves > 0 ? ` · SAVES ${money(saves)}` : saves < 0 ? ` · COSTS ${money(-saves)}` : ''}`}>RELEASE {String(p.n).split(' ').slice(-1)[0].toUpperCase()}</Go>
+              ? <Go onClick={() => { act(X => { const c = cutMan(X, p.i); if (c?.p) waiverClaim(X, c.p) }); sfx('swap'); haptic('medium'); onClose() }} sub={`${cut.dead > 0 ? `${money(cut.dead)} DEAD MONEY` : 'NO DEAD MONEY'}${room.nocap ? '' : saves > 0 ? `, SAVES ${money(saves)}` : saves < 0 ? `, COSTS ${money(-saves)}` : ''}`}>RELEASE {String(p.n).split(' ').slice(-1)[0].toUpperCase()}</Go>
               : <Go ghost disabled={!!cutWhy} onClick={() => { if (cutWhy) return; setSure(true); sfx('deny') }} sub={cutWhy ?? cutSub}>RELEASE</Go>}
           </div>
         )}

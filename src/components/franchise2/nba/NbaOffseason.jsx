@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import {
   TEAM, STEPS, STEP_NAME, nextStep, manOf, teamOfMan, AWARD_FULL, seasonText, nick, FINISH_TEXT, onClock, available, makePick, draftTo,
   rangeOf, scout, starProspect, resignMine, signFA, faNext, campCheck, CAP_SIM, ROSTER_MAX, draftOrder, addNews, teamOptions, setOption, answerSheet, minPool, signMin, tenderQO, pullFA,
-  records, recText, NC, campInvite, campInviteOk, SCOUT_CARRY, canSandbox, addSandboxProspect, slotOdds, lotteryLines,
+  records, recText, NC, campInvite, campInviteOk, canSandbox, addSandboxProspect, slotOdds, lotteryLines,
 } from '../../../lib/franchise2/nba'
 import { cleanName, nameOk } from '../../../lib/franchise2/identity'
 import { manPhoto } from './NbaBuilds'
@@ -129,7 +129,7 @@ function DevRow({ F, x }) {
   return (
     <li style={s ? fkVars(s) : undefined} {...tap(x[0])}>
       {s ? <KLogo s={s} size={20} /> : <i className="nbo-nologo" />}
-      <span><b>{p?.n ?? '-'}</b><small>{p ? `${p.p} · AGE ${p.ag}` : ''}</small></span>
+      <span><b>{p?.n ?? '-'}</b><small>{p ? `${p.p}, AGE ${p.ag}` : ''}</small></span>
       <em className={ch > 0 ? 'is-up' : ch < 0 ? 'is-dn' : ''}>{`${x[1]} → ${x[2]}`}</em>
     </li>
   )
@@ -142,7 +142,7 @@ export function Development({ F, open = false }) {
   const ret = (D.rt ?? []).map(i => (F.retired ?? []).find(r => r.i === i)).filter(Boolean)
   const up = (D.m ?? []).filter(x => x[2] > x[1]).length, dn = (D.m ?? []).filter(x => x[2] < x[1]).length
   return (
-    <Fold className="nbo-dev" open={open} title="Player development" right={`${nick(F.team)}: ${up} up · ${dn} down`}>
+    <Fold className="nbo-dev" open={open} title="Player development" right={`${nick(F.team)}: ${up} up, ${dn} down`}>
       <p className="nbo-note">{`Everyone is a year older for ${seasonText(D.y + 1)}: young men grew, veterans slipped, and ${ret.length ? 'some retired' : 'the league moved on'}.`}</p>
       <div className="nbo-dev-box">
         <b>{TEAM[F.team].nick}</b>
@@ -153,7 +153,7 @@ export function Development({ F, open = false }) {
       {ret.length > 0 && (
         <div className="nbo-dev-box">
           <b>Retired</b>
-          <ol className="nbo-dev-list">{ret.map(r => <li key={r.i} style={r.s ? fkVars(r.s) : undefined} {...tap(r.i)}>{r.s ? <KLogo s={r.s} size={20} /> : <i className="nbo-nologo" />}<span><b>{r.n}</b><small>{`AGE ${r.ag} · ${r.yrs} ${r.yrs === 1 ? 'SEASON' : 'SEASONS'}${r.t?.[0] ? ` · ${(r.t[1] / r.t[0]).toFixed(1)} PPG` : ''}`}</small></span><em>{r.o ?? ''}</em></li>)}</ol>
+          <ol className="nbo-dev-list">{ret.map(r => <li key={r.i} style={r.s ? fkVars(r.s) : undefined} {...tap(r.i)}>{r.s ? <KLogo s={r.s} size={20} /> : <i className="nbo-nologo" />}<span><b>{r.n}</b><small>{`AGE ${r.ag}, ${r.yrs} ${r.yrs === 1 ? 'SEASON' : 'SEASONS'}${r.t?.[0] ? `, ${(r.t[1] / r.t[0]).toFixed(1)} PPG` : ''}`}</small></span><em>{r.o ?? ''}</em></li>)}</ol>
         </div>
       )}
     </Fold>
@@ -173,7 +173,7 @@ export function MyRetired({ F, owner }) {
         {ret.map(r => (
           <li key={r.i} style={fkVars(F.team)} {...tap(r.i)}>
             <KLogo s={F.team} size={20} />
-            <span><b>{r.n}</b><small>{`AGE ${r.ag} · ${r.yrs} ${r.yrs === 1 ? 'SEASON' : 'SEASONS'}${r.b != null ? ` · ${String(owner || F.owner || 'Guest').toUpperCase()}'S BUILD` : ''}`}</small></span>
+            <span><b>{r.n}</b><small>{`AGE ${r.ag}, ${r.yrs} ${r.yrs === 1 ? 'SEASON' : 'SEASONS'}${r.b != null ? `, ${String(owner || F.owner || 'Guest').toUpperCase()}'S BUILD` : ''}`}</small></span>
             <em>{r.o ?? ''}</em>
           </li>
         ))}
@@ -204,7 +204,7 @@ export function Awards({ F, act, go, done = false, next = 'The draft lottery' })
   return (
     <section className="nb-aw">
       <Chyron team={F.team} tag={seasonText(h.y)} title={`${nick(F.team)} ${h.w}-${h.l}`} sub={(FINISH_TEXT[h.finish] ?? '').toUpperCase()} />
-      {h.champ && <p className="nbo-champ" style={fkVars(h.champ)}><KLogo s={h.champ} size={30} /><span><b>{TEAM[h.champ].name}</b><small>{`NBA CHAMPIONS${h.ru ? ` · BEAT THE ${TEAM[h.ru].nick.toUpperCase()} IN THE FINALS` : ''}`}</small></span></p>}
+      {h.champ && <p className="nbo-champ" style={fkVars(h.champ)}><KLogo s={h.champ} size={30} /><span><b>{TEAM[h.champ].name}</b><small>{`NBA CHAMPIONS${h.ru ? `, BEAT THE ${TEAM[h.ru].nick.toUpperCase()} IN THE FINALS` : ''}`}</small></span></p>}
       <Chyron tone="ink" size="s" title="The awards" sub={seasonText(h.y)} />
       <div className="nbo-awards">
         {list.map(([k, w]) => {
@@ -236,7 +236,7 @@ function CoachOfYear({ F, c }) {
   return (
     <div className={`nbo-aw${c.s === F.team ? ' is-me' : ''}`} style={fkVars(c.s)}>
       <small className="nbo-aw-k">Coach of the Year</small>
-      <LowerThird name={c.n} pos="HC" photo={nbaCoachPhoto(man, c.s)} team={c.s} size="s" mine={hc?.mine ? F.owner : undefined} line={`${TEAM[c.s].name.toUpperCase()} · ${c.rec}`} />
+      <LowerThird name={c.n} pos="HC" photo={nbaCoachPhoto(man, c.s)} team={c.s} size="s" mine={hc?.mine ? F.owner : undefined} line={`${TEAM[c.s].name.toUpperCase()}, ${c.rec}`} />
     </div>
   )
 }
@@ -271,7 +271,7 @@ export function AwardTeams({ F, y, title, teams, names, k = 'ALL', me = F.team }
               return (
                 <li key={x.i} className={x.s === me ? 'is-me' : ''} style={x.s ? fkVars(x.s) : undefined} {...tap(x.i)}>
                   {x.s ? <KLogo s={x.s} size={22} /> : <i className="nbo-nologo" />}
-                  <span><b>{x.n}</b><small>{[p?.p ?? x.p, TEAM[x.s]?.short].filter(Boolean).join(' · ')}</small></span>
+                  <span><b>{x.n}</b><small>{[p?.p ?? x.p, TEAM[x.s]?.short].filter(Boolean).join(', ')}</small></span>
                   <em>{statLine(F, x.i, y, k, x)}</em>
                 </li>
               )
@@ -315,14 +315,14 @@ function Lottery({ F, go, done = false }) {
   const over = k >= n
   const parts = mine.map(x => `${x.s !== F.team ? `${TEAM[x.s].short} PICK ` : ''}${over ? `NO. ${x.to}` : `${x.odds.toFixed(1)}% FOR NO. 1`}`)
   if (gave) parts.push(`OWN PICK TO ${TEAM[owner(F.team)].short}`)
-  const sub = `${nick(F.team).toUpperCase()}: ${parts.length ? parts.join(' · ') : 'NOT IN THE LOTTERY'}`
+  const sub = `${nick(F.team).toUpperCase()}: ${parts.length ? parts.join(', ') : 'NOT IN THE LOTTERY'}`
   return (
     <section className="nb-lot">
       <Chyron team={F.team} title={`${L.y} Draft Lottery`} sub={sub} />
-      {is321(L) && <p className="nbo-lot-rule">3-2-1 LOTTERY · THE THREE WORST RECORDS HOLD TWO BALLS</p>}
+      {is321(L) && <p className="nbo-lot-rule">3-2-1 LOTTERY, THE THREE WORST RECORDS HOLD TWO BALLS</p>}
       {(k < 0 || done) && (
         <>
-          <Chyron tone="ink" size="s" title="The odds" sub={`${n} TEAMS · ${is321(L) ? `${L.balls ?? L.lottery.reduce((a, x) => a + (x.balls ?? 0), 0)} BALLS` : `${(L.balls ?? 1000).toLocaleString('en-US')} COMBINATIONS`} · ${all ? `ALL ${n} PICKS DRAWN` : `THE TOP ${drawn} PICKS DRAWN`}`} />
+          <Chyron tone="ink" size="s" title="The odds" sub={`${n} TEAMS, ${is321(L) ? `${L.balls ?? L.lottery.reduce((a, x) => a + (x.balls ?? 0), 0)} BALLS` : `${(L.balls ?? 1000).toLocaleString('en-US')} COMBINATIONS`}, ${all ? `ALL ${n} PICKS DRAWN` : `THE TOP ${drawn} PICKS DRAWN`}`} />
           {is321(L) && <BallsNote L={L} />}
           <OddsTable F={F} L={L} owner={owner} drawn={done} />
           {!done && <ActionBar><Go onClick={() => { setK(0); sfx('whistle') }}>Open the envelopes</Go></ActionBar>}
@@ -352,7 +352,7 @@ function Lottery({ F, go, done = false }) {
       {over && <LotteryLines F={F} L={L} owner={owner} />}
       {over && !done && (
         <>
-          <Chyron tone="ink" size="s" title="The odds" sub={`WHERE EACH TEAM WENT IN · ${n} TEAMS`} />
+          <Chyron tone="ink" size="s" title="The odds" sub={`WHERE EACH TEAM WENT IN, ${n} TEAMS`} />
           <OddsTable F={F} L={L} owner={owner} drawn />
           <ActionBar><Go onClick={go}>Draft night</Go></ActionBar>
         </>
@@ -377,7 +377,7 @@ function OddsTable({ F, L, owner, drawn = false }) {
       {pre.map(x => (
         <li key={x.s} className={owner(x.s) === F.team ? 'is-me' : ''} style={fkVars(x.s)}>
           <i>{x.from}</i>
-          <span><KLogo s={x.s} size={22} /><span><b>{TEAM[x.s].nick}</b><small>{[recText(R[x.s]), x.balls != null && is321(L) ? `${x.balls} ${x.balls === 1 ? 'BALL' : 'BALLS'}` : null].filter(Boolean).join(' · ')}</small>{ownTag(x) && <small>{ownTag(x)}</small>}</span></span>
+          <span><KLogo s={x.s} size={22} /><span><b>{TEAM[x.s].nick}</b><small>{[recText(R[x.s]), x.balls != null && is321(L) ? `${x.balls} ${x.balls === 1 ? 'BALL' : 'BALLS'}` : null].filter(Boolean).join(', ')}</small>{ownTag(x) && <small>{ownTag(x)}</small>}</span></span>
           <em>{`${x.odds.toFixed(1)}%`}</em>
           {P && <em className="nbo-odds-t4">{`${t4(x).toFixed(1)}%`}</em>}
           {drawn && <em className={`nbo-odds-to${x.to < x.from ? ' is-up' : x.to > x.from ? ' is-down' : ''}`}>{x.to}</em>}
@@ -445,7 +445,7 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
   return (
     <section className="nb-draft">
       <Chyron team={pk?.t ?? F.team} tag={pk ? `NO. ${pk.n}` : 'DONE'} title={pk ? `${TEAM[pk.t].nick} on the clock` : 'The draft is over'}
-        sub={pk ? `ROUND ${pk.r}${pk.o !== pk.t ? ` · FROM ${TEAM[pk.o].short}` : ''} · ${mineLeft.length ? `${nick(F.team).toUpperCase()} PICK ${mineLeft.map(p => p.n).join(', ')}` : `${nick(F.team).toUpperCase()}: NO PICKS LEFT`}` : `${made.length} PICKS · ${made.filter(m => m.t === F.team).length} FOR THE ${nick(F.team).toUpperCase()}`} />
+        sub={pk ? `ROUND ${pk.r}${pk.o !== pk.t ? `, FROM ${TEAM[pk.o].short}` : ''}, ${mineLeft.length ? `${nick(F.team).toUpperCase()} PICK ${mineLeft.map(p => p.n).join(', ')}` : `${nick(F.team).toUpperCase()}: NO PICKS LEFT`}` : `${made.length} PICKS, ${made.filter(m => m.t === F.team).length} FOR THE ${nick(F.team).toUpperCase()}`} />
       {last && <PickCard F={F} m={last} />}
       {earlier.length > 0 && (
         <details className="nbo-recent">
@@ -454,8 +454,8 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
         </details>
       )}
       {pk && !made.length && onBuild && <SandboxBox F={F} act={act} onBuild={onBuild} />}
-      {pk && <button type="button" className="fh-textbtn nbo-skipdraft" onClick={skip}>{made.length ? 'Auto-draft the rest' : 'Skip the draft · auto-draft every pick'}</button>}
-      {pk && mine && <p className="nbo-note">{`The ${nick(F.team)} are on the clock. ${(F.sp ?? 0) > 0 ? `${F.sp} scouting ${F.sp === 1 ? 'report' : 'reports'} left${F.sp > SCOUT_CARRY ? ` (only ${SCOUT_CARRY} carry over to next year's class)` : ''}. ` : ''}Pick a man from the board, or take the best available: ${starred.length ? 'the top of the starred board' : 'the top of the consensus board (star men to set a board of the team’s own)'}.`}</p>}
+      {pk && <button type="button" className="fh-textbtn nbo-skipdraft" onClick={skip}>{made.length ? 'Auto-draft the rest' : 'Auto-draft every pick'}</button>}
+      {pk && mine && <p className="nbo-note">{`The ${nick(F.team)} are on the clock.`}</p>}
       <div className="nb-by" role="tablist">
         {pk && <button type="button" role="tab" aria-selected={show === 'board'} className={show === 'board' ? 'is-on' : ''} onClick={() => setShow('board')}>Big board</button>}
         <button type="button" role="tab" aria-selected={show === 'mine'} className={show === 'mine' ? 'is-on' : ''} onClick={() => setShow('mine')}>{`Starred${starred.length ? ` (${starred.length})` : ''}`}</button>
@@ -464,14 +464,14 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
       {show !== 'made' && (
         <div className="nb-board">
           {(show === 'mine' ? starred : board).slice(0, 40).map(p => <Prospect key={p.i} F={F} p={p} act={act} sel={sel === p.i} onPick={pk && mine ? () => { setSel(p.i); sfx('tap') } : null} />)}
-          {show === 'mine' && !starred.length && <p className="nbo-note">Star men on the Big board. Best available takes the top of the starred list, in the order they were starred.</p>}
+          {show === 'mine' && !starred.length && <p className="nbo-note">Star men on the Big board.</p>}
         </div>
       )}
       {/* (the latest pick first while the draft is on; once it's over, the round in pick order, No. 1 at the top) */}
       {show === 'made' && <ol className="nb-made">{(pk ? made.slice().reverse() : made.slice().sort((a, b) => a.n - b.n)).map(m => <MadeRow key={m.n} F={F} m={m} />)}</ol>}
       {pk && mine && selP && (
         <ActionBar className="nbo-confirm">
-          <p className="nbo-confirm-q">{`No. ${pk.n}: ${selP.n}`}<small>{`${selP.p} · AGE ${draftAge(selP)} · ${htText(selP.ht)} · ${selP.c} · OVR ${selP.o} · ${rangeOf(selP).text}`}</small></p>
+          <p className="nbo-confirm-q">{`No. ${pk.n}: ${selP.n}`}<small>{`${selP.p}, AGE ${draftAge(selP)}, ${htText(selP.ht)}, ${selP.c}, OVR ${selP.o}, ${rangeOf(selP).text}`}</small></p>
           <div className="nbo-two">
             <Go ghost onClick={() => { setSel(null); sfx('back') }}>Back</Go>
             <Go disabled={!armed} onClick={() => pick(selP.i)}>{`Draft ${lastName(selP.n)}`}</Go>
@@ -499,14 +499,14 @@ function SandboxBox({ F, act, onBuild }) {
     <div className="nbo-sbx is-locked">
       <b className="nbo-sbx-h">Sandbox</b>
       <button type="button" className="nbo-sbx-add is-locked" aria-disabled="true" onClick={() => sfx('deny')}>Add a prospect</button>
-      <p className="nbo-note">Turn Sandbox on in the Settings tab and a build can go into the draft class.</p>
+      <p className="nbo-note">Sandbox only. Turn it on in Settings.</p>
     </div>
   )
   if (!on) return null
   const ok = nameOk(first, last)
   return (
     <div className="nbo-sbx">
-      <b className="nbo-sbx-h">{`Sandbox${fresh.length ? ` · ${fresh.length} in the class` : ''}`}</b>
+      <b className="nbo-sbx-h">{`Sandbox${fresh.length ? `, ${fresh.length} in the class` : ''}`}</b>
       {wait ? (
         <form className="nbo-sbx-name" onSubmit={e => e.preventDefault()}>
           <span className="nbo-note">{`Name the ${F.sbp.spot ?? (F.sbp.pos === 'big' ? 'big' : 'guard')} for the board.`}</span>
@@ -538,10 +538,10 @@ function PickCard({ F, m }) {
     <div className={`nbo-pick${me ? ' is-me' : ''}`} style={fkVars(m.t)}>
       <div className="nbo-pick-h">
         <KLogo s={m.t} size={36} />
-        <span><small>{`NO. ${m.n} · ROUND ${m.r}${m.o && m.o !== m.t ? ` · FROM ${TEAM[m.o].short}` : ''}${me ? ` · ${String(F.owner || 'Guest').toUpperCase()}'S PICK` : ''}`}</small><b>{`The ${TEAM[m.t].name} select`}</b></span>
+        <span><small>{`NO. ${m.n}, ROUND ${m.r}${m.o && m.o !== m.t ? `, FROM ${TEAM[m.o].short}` : ''}${me ? `, ${String(F.owner || 'Guest').toUpperCase()}'S PICK` : ''}`}</small><b>{`The ${TEAM[m.t].name} select`}</b></span>
       </div>
       <div className="nbo-pick-man" {...tap(m.i)}>
-        <span><b>{p.n}</b><small>{`${p.p} · AGE ${inClass ? draftAge(p) : p.ag} · ${htText(p.ht)} · ${p.c ?? ''}`}</small></span>
+        <span><b>{p.n}</b><small>{`${p.p}, AGE ${inClass ? draftAge(p) : p.ag}, ${htText(p.ht)}, ${p.c ?? ''}`}</small></span>
         <span className="nbo-pick-gr">{R && <b>{R.text}</b>}<small>{`OVR ${p.o}`}</small></span>
       </div>
     </div>
@@ -554,7 +554,7 @@ function MadeRow({ F, m }) {
     <li className={m.t === F.team ? 'is-me' : ''} style={fkVars(m.t)} {...tap(m.i)}>
       <i>{m.n}</i><KLogo s={m.t} size={22} />
       <b>{p?.n ?? m.n2}</b>
-      <small>{[m.o && m.o !== m.t ? `VIA ${TEAM[m.o].short}` : null, p?.p, p?.c].filter(Boolean).join(' · ')}</small>
+      <small>{[m.o && m.o !== m.t ? `VIA ${TEAM[m.o].short}` : null, p?.p, p?.c].filter(Boolean).join(', ')}</small>
       {p && <span className="nbo-made-o">{p.o}</span>}
     </li>
   )
@@ -569,8 +569,8 @@ export function Prospect({ F, p, act, onPick, sel = false }) {
   return (
     <div className={`nb-pros${sel ? ' is-sel' : ''}${p.gen ? ' is-gen' : ''}`}>
       <span className="nb-pros-rk">{p.rank}</span>
-      <span className="nb-pros-txt" {...tap(p.i)}><b>{p.n}</b><small>{p.p} · {draftAge(p)} · {htText(p.ht)} · {p.c}{p.sb ? ' · SANDBOX' : ''}</small><small className="nb-pros-like">{likeLine(F, p)}</small></span>
-      <span className="nb-pros-gr"><b>{R.text}</b><small>{`${p.sc >= 2 ? R.tag : p.sc === 1 ? 'SCOUTED' : 'CEILING'} · ${p.o} TODAY`}</small></span>
+      <span className="nb-pros-txt" {...tap(p.i)}><b>{p.n}</b><small>{p.p}, {draftAge(p)}, {htText(p.ht)}, {p.c}{p.sb ? ', SANDBOX' : ''}</small><small className="nb-pros-like">{likeLine(F, p)}</small></span>
+      <span className="nb-pros-gr"><b>{R.text}</b><small>{`${p.sc >= 2 ? R.tag : p.sc === 1 ? 'SCOUTED' : 'CEILING'}, ${p.o} TODAY`}</small></span>
       <span className="nb-pros-acts">
         <button type="button" aria-pressed={star} className={star ? 'is-on' : ''} onClick={() => { act(X => { starProspect(X, p.i) }); sfx('tap') }} aria-label="Star">★</button>
         {canScout && p.sc < 2 && (F.sp ?? 0) > 0 && <button type="button" onClick={() => { act(X => { scout(X, p.i) }); sfx('flip') }}>Scout</button>}
@@ -585,7 +585,7 @@ function DraftDone({ F }) {
   const mine = made.filter(m => m.t === F.team)
   return (
     <section className="nb-draft">
-      <Chyron team={F.team} tag={y} title="The draft" sub={`${made.length} PICKS · ${mine.length} FOR THE ${nick(F.team).toUpperCase()}`} />
+      <Chyron team={F.team} tag={y} title="The draft" sub={`${made.length} PICKS, ${mine.length} FOR THE ${nick(F.team).toUpperCase()}`} />
       {mine.map(m => <PickCard key={m.n} F={F} m={m} />)}
       <ol className="nb-made">{made.map(m => <MadeRow key={m.n} F={F} m={m} />)}</ol>
     </section>
@@ -636,12 +636,12 @@ function Resign({ F, act, go, owner }) {
         const x = seasonOf(F, p.i, F.year)
         return (
           <div key={p.i} className="nbo-rs">
-            <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" mine={p.b != null ? owner : null} line={`AGE ${p.ag}${x ? ` · ${f1(per(x, 'pts'))} PPG` : ''}`} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
+            <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" mine={p.b != null ? owner : null} line={`AGE ${p.ag}${x ? `, ${f1(per(x, 'pts'))} PPG` : ''}`} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
             <div className="nbo-rs-facts">
               <span><small>Asks</small><b>{d ? `${money(d.$)} × ${yrs(d.y)}` : 'To test the market'}</b></span>
               <span><small>Rights</small><b>{rt ? RIGHTS[rt] : 'None'}</b></span>
               <span><small>Cap hold</small><b>{free ? 'No cap' : money(hold)}</b></span>
-              <span><small>Status</small><b>{p.rfa ? `Restricted · ${p.qtw ? 'Two-way QO' : `QO ${money(p.qo)}`}` : 'Unrestricted'}</b></span>
+              <span><small>Status</small><b>{p.rfa ? `Restricted, ${p.qtw ? 'Two-way QO' : `QO ${money(p.qo)}`}` : 'Unrestricted'}</b></span>
             </div>
             <ul className="nbo-rs-if">
               <li><b>Keep:</b> {d ? (c?.ok ? `${money(d.$)} a season for ${d.y} ${d.y === 1 ? 'year' : 'years'}${rt ? `; with ${RIGHTS[rt]} ${RIGHTS_SAYS[rt]}` : ''}.` : `not possible: ${c?.why ?? 'no deal'}.`) : 'he wants to see what the market offers.'}</li>
@@ -667,7 +667,7 @@ export function KeptList({ F, kept, title }) {
   return (
     <div className="nbo-dev-box">
       <b>{title}</b>
-      <ol className="nbo-dev-list">{kept.map(p => <li key={p.i} style={fkVars(F.team)} {...tap(p.i)}><KLogo s={F.team} size={20} /><span><b>{p.n}</b><small>{`${p.p} · AGE ${p.ag} · OVR ${p.o}`}</small></span><em>{p.y ? `${money(p.$)} × ${p.y}` : ''}</em></li>)}</ol>
+      <ol className="nbo-dev-list">{kept.map(p => <li key={p.i} style={fkVars(F.team)} {...tap(p.i)}><KLogo s={F.team} size={20} /><span><b>{p.n}</b><small>{`${p.p}, AGE ${p.ag}, OVR ${p.o}`}</small></span><em>{p.y ? `${money(p.$)} × ${p.y}` : ''}</em></li>)}</ol>
     </div>
   )
 }
@@ -746,8 +746,8 @@ function FreeAgency({ F, act, go }) {
     <section className="nb-fa">
       <CapBar F={F} />
       <Chyron team={F.team} tag={day >= days ? 'LATE' : `DAY ${day + 1} OF ${days}`} title="Free agency"
-        sub={`${(F.fa ?? []).length} ON THE MARKET · ${std} UNDER CONTRACT${std > ROSTER_MAX ? ` · CUT TO ${ROSTER_MAX} AT CAMP` : ''}`} />
-      <p className="nbo-note">{day >= days ? `The ${days} days of free agency are done. The men still out there sign on the spot, at their ask.` : bids ? `Make offers. Each man answers when day ${day + 1} is played and takes the best offer he has, from any team.` : `Day ${day + 1} of ${days}. A man signs at his ask.`}</p>
+        sub={`${(F.fa ?? []).length} ON THE MARKET, ${std} UNDER CONTRACT${std > ROSTER_MAX ? `, CUT TO ${ROSTER_MAX} AT CAMP` : ''}`} />
+      <p className="nbo-note">{day >= days ? `Free agency is over. The men still out there sign at their ask.` : bids ? `Offers are answered when day ${day + 1} is played.` : `Day ${day + 1} of ${days}. A man signs at his ask.`}</p>
       {news && (
         <div className={`nbo-done${news.k === 'pull' ? ' is-quiet' : ''}`} style={fkVars(F.team)} role="status">
           <b>{news.k === 'sign' ? 'SIGNED' : news.k === 'offer' ? 'OFFER IN' : 'OFFER PULLED'}</b>
@@ -757,7 +757,7 @@ function FreeAgency({ F, act, go }) {
       {(F.off?.fres ?? []).length > 0 && (
         <div className="nbo-dev-box">
           <b>{`The ${poss(nick(F.team))} offers on day ${day}`}</b>
-          <ol className="nbo-dev-list">{F.off.fres.map(([i, s]) => { const p = manOf(F, i); return <li key={i} style={s ? fkVars(s) : undefined} {...tap(i)}>{s ? <KLogo s={s} size={20} /> : <i className="nbo-nologo" />}<span><b>{p?.n ?? '-'}</b><small>{s === F.team ? `SIGNED WITH THE ${nick(F.team).toUpperCase()}` : s ? `CHOSE THE ${TEAM[s].nick.toUpperCase()}` : 'STILL DECIDING · THE OFFER STANDS'}</small></span><em>{s && p?.y ? `${money(p.$)} × ${p.y}` : ''}</em></li> })}</ol>
+          <ol className="nbo-dev-list">{F.off.fres.map(([i, s]) => { const p = manOf(F, i); return <li key={i} style={s ? fkVars(s) : undefined} {...tap(i)}>{s ? <KLogo s={s} size={20} /> : <i className="nbo-nologo" />}<span><b>{p?.n ?? '-'}</b><small>{s === F.team ? `SIGNED WITH THE ${nick(F.team).toUpperCase()}` : s ? `CHOSE THE ${TEAM[s].nick.toUpperCase()}` : 'STILL DECIDING, THE OFFER STANDS'}</small></span><em>{s && p?.y ? `${money(p.$)} × ${p.y}` : ''}</em></li> })}</ol>
         </div>
       )}
       {sheets.map(({ q, p }) => (
@@ -778,7 +778,7 @@ function FreeAgency({ F, act, go }) {
       </div>
       <div className="nbo-fa-list">
         {shown.map(({ p, d, c }) => <FaRow key={p.i} F={F} p={p} d={d} c={c} open={open === p.i} onOpen={() => { setOpen(o => (o === p.i ? null : p.i)); setWhy(null); sfx('tap') }} bids={bids} onSign={sign} onOffer={offer} onPull={pull} />)}
-        {!shown.length && <p className="nbo-note">{fits ? `Nobody on the market fits under the ${poss(nick(F.team))} cap or exceptions now. Tap the filter to see everyone, or look at the minimum deals below.` : 'Nobody left at this spot.'}</p>}
+        {!shown.length && <p className="nbo-note">{fits ? `Nobody on the market fits under the ${poss(nick(F.team))} cap or exceptions now.` : 'Nobody left at this spot.'}</p>}
       </div>
       {why && <p className="nb-why">{why}</p>}
       <MinDeals F={F} act={act} />
@@ -800,7 +800,7 @@ function FaRow({ F, p, d, c, open, onOpen, bids, onSign, onOffer, onPull }) {
         <span className="nbo-ovr">{p.o}</span>
         <span className="nbo-fa-who">
           <b>{p.n}</b>
-          <small><span>{`${p.p} · AGE ${p.ag} · ${was && TEAM[was] ? TEAM[was].short : 'NO TEAM'}`}</span>{rfa && <em className="nbo-rfa">RFA</em>}{pend && <em className="nbo-pend">OFFER IN</em>}</small>
+          <small><span>{`${p.p}, AGE ${p.ag}, ${was && TEAM[was] ? TEAM[was].short : 'NO TEAM'}`}</span>{rfa && <em className="nbo-rfa">RFA</em>}{pend && <em className="nbo-pend">OFFER IN</em>}</small>
         </span>
         <span className="nbo-fa-ask"><b>{money(d.$)}</b><small>{c.ok ? yrs(d.y) : 'NO FIT'}</small></span>
       </button>
@@ -851,7 +851,7 @@ export function Wire({ F, all = false }) {
       <Chyron tone="ink" size="s" title="Around the league" sub={`${list.length} ${list.length === 1 ? 'SIGNING' : 'SIGNINGS'} ON ${on === 0 ? 'THE OPENING' : `DAY ${on}`}`} />
       {days.length > 1 && <div className="nb-by">{days.map(k => <button key={k} type="button" className={k === on ? 'is-on' : ''} onClick={() => { setD(k); setMore(false); sfx('tap') }}>{k === 0 ? 'Opening' : `Day ${k}`}</button>)}</div>}
       <ol className="nbo-dev-list">
-        {cut.map(({ x, p }) => <li key={x[1]} className={x[2] === F.team ? 'is-me' : ''} style={fkVars(x[2])} {...tap(x[1])}><KLogo s={x[2]} size={20} /><span><b>{p.n}</b><small>{`${p.p} · OVR ${p.o}${p.was && p.was !== x[2] && TEAM[p.was] ? ` · FROM ${TEAM[p.was].short}` : ''}`}</small></span><em>{x[4] ? `${money(x[3])} × ${x[4]}` : ''}</em></li>)}
+        {cut.map(({ x, p }) => <li key={x[1]} className={x[2] === F.team ? 'is-me' : ''} style={fkVars(x[2])} {...tap(x[1])}><KLogo s={x[2]} size={20} /><span><b>{p.n}</b><small>{`${p.p}, OVR ${p.o}${p.was && p.was !== x[2] && TEAM[p.was] ? `, FROM ${TEAM[p.was].short}` : ''}`}</small></span><em>{x[4] ? `${money(x[3])} × ${x[4]}` : ''}</em></li>)}
       </ol>
       {!all && list.length > 8 && <button type="button" className="fh-textbtn" onClick={() => setMore(v => !v)}>{more ? 'Show fewer' : `Show all ${list.length}`}</button>}
     </section>
@@ -896,7 +896,7 @@ export function Camp({ F, act, go, owner }) {
   const over = std.length - ROSTER_MAX
   return (
     <section className="nb-camp">
-      <Chyron team={F.team} title="Training camp" sub={`${std.length} STANDARD · ${tw.length} TWO-WAY · ${ROSTER_MAX} AND 3 ON OPENING NIGHT`} />
+      <Chyron team={F.team} title="Training camp" sub={`${std.length} STANDARD, ${tw.length} TWO-WAY, ${ROSTER_MAX} AND 3 ON OPENING NIGHT`} />
       <CapBar F={F} />
       {!chk.ok && <p className="nb-why">{over > 0 ? `${std.length} standard contracts: waive ${over} ${over === 1 ? 'man' : 'men'} to get to ${ROSTER_MAX}.` : chk.why}</p>}
       {chk.short && <p className="nbo-note">{`${chk.why}. The front office fills the last spot once the season is under way.`}</p>}
@@ -906,7 +906,7 @@ export function Camp({ F, act, go, owner }) {
           const c = CAP_SIM.cutCost(F, p)
           return (
             <div key={p.i} className={`nbo-camp${sel === p.i ? ' is-sel' : ''}`}>
-              <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" mine={p.b != null ? owner : null} line={`AGE ${p.ag}${p.rk === F.year + 1 ? ' · ROOKIE' : ''}`} onClick={page(p.i)} />
+              <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" mine={p.b != null ? owner : null} line={`AGE ${p.ag}${p.rk === F.year + 1 ? ', ROOKIE' : ''}`} onClick={page(p.i)} />
               <div className="nbo-camp-cost">
                 <span><span>{dealText(p)}</span><b className={c?.total > 0 ? 'is-dead' : ''}>{c?.total > 0 ? `${money(c.total)} DEAD IF WAIVED` : 'NO DEAD MONEY'}</b></span>
                 <button type="button" className={sel === p.i ? 'is-on' : ''} aria-pressed={sel === p.i} onClick={() => { setSel(s => (s === p.i ? null : p.i)); sfx('tap') }}>{sel === p.i ? 'Selected' : 'Waive'}</button>
@@ -916,7 +916,7 @@ export function Camp({ F, act, go, owner }) {
         })}
       </div>
       {tw.length > 0 && <Chyron tone="ink" size="s" title="Two-way" sub={`${tw.length} OF 3`} />}
-      {tw.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag} · TWO-WAY`} onClick={page(p.i)} />)}
+      {tw.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag}, TWO-WAY`} onClick={page(p.i)} />)}
       {man ? (
         <ActionBar className="nbo-confirm">
           <p className="nbo-confirm-q">{`Waive ${man.n}?`}<small>{dead > 0 ? (cost.years > 1 ? `Dead money: ${money(cost.now ?? dead)} this season, ${money(dead)} over ${cost.years} seasons` : `Dead money: ${money(dead)} this season`) : 'No dead money: nothing left on his deal is guaranteed'}{canStretch ? `. Stretched: ${money(costS.now)} a season for ${costS.years} seasons` : ''}</small></p>
@@ -943,7 +943,7 @@ function TeamOptions({ F, act }) {
       <Chyron tone="ink" size="s" title="Team options" sub={`${F.year + 1}-${String((F.year + 2) % 100).padStart(2, '0')} SEASON`} />
       {due.map(({ p }) => (
         <div key={p.i} className="nb-fa-row">
-          <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag} · ${money(p.sc?.[0] ?? p.$)}${p.optd === 1 ? ' · PICKED UP' : p.optd === 0 ? ' · DECLINED' : ''}`} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
+          <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag}, ${money(p.sc?.[0] ?? p.$)}${p.optd === 1 ? ', PICKED UP' : p.optd === 0 ? ', DECLINED' : ''}`} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
           <span className="nb-fa-acts">
             <button type="button" className={p.optd === 1 ? 'is-go' : ''} onClick={() => { act(X => { setOption(X, p.i, true) }); sfx('tap') }}>Pick it up</button>
             <button type="button" className={p.optd === 0 ? 'is-go' : ''} onClick={() => { act(X => { setOption(X, p.i, false) }); sfx('tap') }}>Decline</button>
@@ -965,20 +965,20 @@ function MinDeals({ F, act, open = false }) {
   if (!men.length && !done && !invite) return null
   return (
     <section className="nbo-min">
-      <Chyron tone="ink" size="s" title="Minimum deals" sub={open ? `${F.teams[F.team].r.filter(p => !p.tw).length} OF 14 SIGNED: FILL THE ROSTER` : 'VETERANS WHO TAKE THE MINIMUM · THEY SIGN ON THE SPOT'} />
+      <Chyron tone="ink" size="s" title="Minimum deals" sub={open ? `${F.teams[F.team].r.filter(p => !p.tw).length} OF 14 SIGNED: FILL THE ROSTER` : 'VETERANS WHO TAKE THE MINIMUM, THEY SIGN ON THE SPOT'} />
       {done && <div className="nbo-done" style={fkVars(F.team)} role="status"><b>SIGNED</b><span>{`${done} signs a one-year minimum deal.`}</span></div>}
       {men.map(p => (
         <div key={p.i} className="nbo-minrow">
           <span className="nbo-ovr">{p.o}</span>
-          <span className="nbo-fa-who" {...tap(p.i)}><b>{p.n}</b><small><span>{`${p.p} · AGE ${p.ag} · ${p.ys ?? 0} YRS IN THE LEAGUE${p.was && TEAM[p.was] ? ` · ${TEAM[p.was].short}` : ''}`}</span></small></span>
+          <span className="nbo-fa-who" {...tap(p.i)}><b>{p.n}</b><small><span>{`${p.p}, AGE ${p.ag}, ${p.ys ?? 0} YRS IN THE LEAGUE${p.was && TEAM[p.was] ? `, ${TEAM[p.was].short}` : ''}`}</span></small></span>
           <button type="button" onClick={() => { const r = act(X => signMin(X, p.i)); setWhy(r?.ok ? null : r?.why ?? null); if (r?.ok) setDone(p.n); sfx(r?.ok ? 'claim' : 'deny') }}>Sign</button>
         </div>
       ))}
-      {invite && <p className="nbo-note">No free agent left can sign for the minimum. A camp invite is an undrafted man on a one-year, non-guaranteed minimum deal.</p>}
+      {invite && <p className="nbo-note">No free agent left signs for the minimum.</p>}
       {invite && (
         <div className="nbo-minrow">
           <span className="nbo-ovr">+</span>
-          <span className="nbo-fa-who"><b>Camp invite</b><small><span>UNDRAFTED · NON-GUARANTEED</span></small></span>
+          <span className="nbo-fa-who"><b>Camp invite</b><small><span>UNDRAFTED, NON-GUARANTEED</span></small></span>
           <button type="button" onClick={() => { const r = act(X => campInvite(X)); setWhy(r?.ok ? null : r?.why ?? null); if (r?.ok) setDone(r.man?.n ?? 'A camp invite'); sfx(r?.ok ? 'claim' : 'deny') }}>Sign</button>
         </div>
       )}

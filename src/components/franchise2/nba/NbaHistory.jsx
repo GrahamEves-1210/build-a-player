@@ -36,12 +36,12 @@ function History({ F, onSlots, onDelete }) {
       </div>
       {v === 'wall' && (
         <>
-          <Chyron team={F.team} title="The wall" sub={`${F.owner.toUpperCase()} · GENERAL MANAGER`} />
+          <Chyron team={F.team} title="The wall" sub={`${F.owner.toUpperCase()}, GENERAL MANAGER`} />
           {!H.length && <p className="fh-next-note">The first season goes up here when it ends.</p>}
           <div className="nb-wall-banners">
-            {H.slice().reverse().map((h, k) => <Banner key={h.y} year={seasonText(h.y)} title={(h.finish === 'champ' ? 'NBA CHAMPIONS' : FINISH_TEXT[h.finish] ?? '').toUpperCase()} rec={`${h.w}-${h.l}${h.seed ? ` · NO. ${h.seed} SEED` : ''}`} team={h.s} gold={h.finish === 'champ'} delay={k * 50} />)}
+            {H.slice().reverse().map((h, k) => <Banner key={h.y} year={seasonText(h.y)} title={(h.finish === 'champ' ? 'NBA CHAMPIONS' : FINISH_TEXT[h.finish] ?? '').toUpperCase()} rec={`${h.w}-${h.l}${h.seed ? `, NO. ${h.seed} SEED` : ''}`} team={h.s} gold={h.finish === 'champ'} delay={k * 50} />)}
           </div>
-          {H.length > 0 && <Chyron tone="ink" size="s" title="League honors" sub="EVERY SEASON'S AWARDS" />}
+          {H.length > 0 && <Chyron tone="ink" size="s" title="League honors" />}
           {H.slice().reverse().map((h, k) => <Honors key={h.y} F={F} h={h} open={k === 0} />)}
         </>
       )}
@@ -100,7 +100,7 @@ function Records({ F }) {
               <small>{label}</small>
               <b>{x ? recordValue(k, x.v) : '-'}</b>
               <em><span>{x ? x.n : 'No mark yet'}</span>{x && when(book, x.y) && <i>{when(book, x.y)}</i>}</em>
-              {real && <u>{past ? (x.n === real[1] ? `NBA record · ${recordValue(k, real[0])} going into ${seasonText(FIRST_YEAR)}` : `NBA record · past ${real[1]}'s ${recordValue(k, real[0])}`) : `NBA record ${recordValue(k, real[0])} · ${real[1]}, ${real[2]}`}</u>}
+              {real && <u>{past ? (x.n === real[1] ? `NBA record, ${recordValue(k, real[0])} going into ${seasonText(FIRST_YEAR)}` : `NBA record, past ${real[1]}'s ${recordValue(k, real[0])}`) : `NBA record ${recordValue(k, real[0])}, ${real[1]}, ${real[2]}`}</u>}
             </div>
           )
         })}
@@ -134,7 +134,7 @@ function Hall({ F }) {
   const inNow = r => (hallClass(r) ?? 9999) <= F.year
   const jerseys = (F.retired ?? []).filter(r => r.num != null && (r.b != null || (r.gm && hallOfFamer(r))))
   const whole = r => r.rc || !((r.yrs ?? 0) > (r.y ?? FIRST_YEAR) - FIRST_YEAR + 1)
-  const line = r => { const [gp, pts, reb, ast] = r.t ?? []; const f = x => (x / gp).toFixed(1); return [`${r.yrs} ${r.yrs === 1 ? 'SEASON' : 'SEASONS'}`, gp && whole(r) ? `${f(pts)} PTS · ${f(reb)} REB · ${f(ast)} AST` : null].filter(Boolean).join(' · ') }
+  const line = r => { const [gp, pts, reb, ast] = r.t ?? []; const f = x => (x / gp).toFixed(1); return [`${r.yrs} ${r.yrs === 1 ? 'SEASON' : 'SEASONS'}`, gp && whole(r) ? `${f(pts)} PTS, ${f(reb)} REB, ${f(ast)} AST` : null].filter(Boolean).join(', ') }
   const row = r => (
     <li key={r.i} className={r.gm || r.b != null ? 'is-me' : ''} style={r.s && TEAM[r.s] ? fkVars(r.s) : undefined} {...tapMan(page, F, r.i)}>
       {r.s && TEAM[r.s] ? <KLogo s={r.s} size={24} /> : <i className="nbo-nologo" />}
@@ -176,14 +176,14 @@ function Honors({ F, h, open }) {
           return (
             <li key={k} className={w.s === F.team ? 'is-me' : ''} style={w.s && TEAM[w.s] ? fkVars(w.s) : undefined} {...tapMan(page, F, w.i)}>
               {w.s && TEAM[w.s] ? <KLogo s={w.s} size={24} /> : <i className="nbo-nologo" />}
-              <span><small>{AW_LABEL[k] ?? k}</small><b>{w.n}</b><em>{[p?.p ?? w.p, line].filter(Boolean).join(' · ')}</em></span>
+              <span><small>{AW_LABEL[k] ?? k}</small><b>{w.n}</b><em>{[p?.p ?? w.p, line].filter(Boolean).join(', ')}</em></span>
             </li>
           )
         })}
         {h.coy && (
           <li className={h.coy.s === F.team ? 'is-me' : ''} style={TEAM[h.coy.s] ? fkVars(h.coy.s) : undefined}>
             <KLogo s={h.coy.s} size={24} />
-            <span><small>Coach of the Year</small><b>{h.coy.n}</b><em>{`HC · ${h.coy.s} · ${h.coy.rec}`}</em></span>
+            <span><small>Coach of the Year</small><b>{h.coy.n}</b><em>{`HC, ${h.coy.s}, ${h.coy.rec}`}</em></span>
           </li>
         )}
       </ul>

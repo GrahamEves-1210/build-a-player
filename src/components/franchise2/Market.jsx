@@ -31,8 +31,8 @@ const useWide = () => {
 export function MarketStrip({ F, onOpen }) {
   const W = marketWindow(F), men = W.k === 'shut' ? [] : marketMen(F)
   const best = men.reduce((a, p) => (!a || p.o > a.o ? p : a), null)
-  const head = W.k === 'market' ? `Free agency · day ${F.fad} of ${FA_DAYS}` : W.k === 'next' ? `${men.length} headed for the market` : W.k === 'shut' ? 'Market closed' : men.length ? `${men.length} on the street` : 'Nobody on the street'
-  const line = W.k === 'market' ? `${men.length} on the market` : W.k !== 'street' || !W.open ? W.why : best ? `Best available: ${posText(best)} ${best.n} · ${best.o}` : 'One-year deals, any week'
+  const head = W.k === 'market' ? `Free agency, day ${F.fad} of ${FA_DAYS}` : W.k === 'next' ? `${men.length} headed for the market` : W.k === 'shut' ? 'Market closed' : men.length ? `${men.length} on the street` : 'Nobody on the street'
+  const line = W.k === 'market' ? `${men.length} on the market` : W.k !== 'street' || !W.open ? W.why : best ? `Best available: ${posText(best)} ${best.n}, ${best.o}` : 'One-year deals, any week'
   return (
     <button type="button" className="fh-row tr-strip mk-strip" style={fkVars(F.team)} onClick={onOpen}>
       <span><small>Free agents</small><b>{head}</b><em>{line}</em></span>
@@ -68,7 +68,7 @@ export default function MarketScreen({ F, act, owner, onBack, back = 'Depth char
     if (out?.ok) { setDone({ text: out.text, cut: out.cut ?? [] }); setSel(null); sfx('claim'); haptic('success'); toTop() } else { sfx('deny'); haptic('medium') }
   }
   const year = capYear(F)
-  const sub = W.k === 'shut' ? 'CLOSED' : W.k === 'next' ? `${men.length} HEADED FOR THE MARKET` : W.k === 'market' ? `DAY ${F.fad} OF ${FA_DAYS} · ${men.length} ON THE MARKET` : men.length ? `${men.length} UNSIGNED · ONE-YEAR DEALS` : 'NOBODY IS UNSIGNED'
+  const sub = W.k === 'shut' ? 'CLOSED' : W.k === 'next' ? `${men.length} HEADED FOR THE MARKET` : W.k === 'market' ? `DAY ${F.fad} OF ${FA_DAYS}, ${men.length} ON THE MARKET` : men.length ? `${men.length} UNSIGNED, ONE-YEAR DEALS` : 'NOBODY IS UNSIGNED'
   // a phone: the signing is its own screen; a wide screen: beside the list
   if (row && !wide) return (
     <div className="fd fk fd-narrow mk">
@@ -85,7 +85,7 @@ export default function MarketScreen({ F, act, owner, onBack, back = 'Depth char
       {done && (
         <div className="tr-said is-yes" role="status">
           <Stamp kind="w">SIGNED</Stamp>
-          <span><b>{done.text}</b>{done.cut.length > 0 && <small>{done.cut.map(p => `${posText(p)} ${p.n} released`).join(' · ')}</small>}</span>
+          <span><b>{done.text}</b>{done.cut.length > 0 && <small>{done.cut.map(p => `${posText(p)} ${p.n} released`).join(', ')}</small>}</span>
         </div>
       )}
       {W.k !== 'shut' && W.k !== 'market' && (
@@ -100,7 +100,7 @@ export default function MarketScreen({ F, act, owner, onBack, back = 'Depth char
             </div>
             {rows.length === 0 && <div className="fd-none">{men.length ? `NOBODY AT ${FA_FILTERS.find(x => x[0] === f)?.[1]}` : 'NOBODY IS UNSIGNED'}</div>}
             {rows.slice(0, n).map((r, j) => <MarketCard key={r.p.i} F={F} r={r} W={W} owner={owner} on={sel === r.p.i} delay={Math.min(j, 8) * 25} onClick={() => pick(r.p.i)} />)}
-            {rows.length > n && <button type="button" className="dl-more" onClick={() => { setN(v => v + PAGE); sfx('tap') }}>SHOW {Math.min(PAGE, rows.length - n)} MORE · {rows.length - n} LEFT</button>}
+            {rows.length > n && <button type="button" className="dl-more" onClick={() => { setN(v => v + PAGE); sfx('tap') }}>SHOW {Math.min(PAGE, rows.length - n)} MORE, {rows.length - n} LEFT</button>}
           </div>
           {wide && street && (
             <div className="dl-fa-side">
@@ -164,8 +164,8 @@ function SignPanel({ F, owner, row, side = false, onBack, sign, setPage }) {
       )}
       {row.cut.length > 0 && <p className="mk-note">{row.cut.map(x => `${posText(x)} ${x.n} (${x.o})`).join(' and ')} {row.cut.length === 1 ? 'is' : 'are'} released to make the roster spot.</p>}
       {!row.sign && <p className="mk-note is-no">{row.text}</p>}
-      {side ? <div className="dl-side-go"><Go onClick={() => sign(row)} disabled={!row.sign} sub={`1 YEAR · ${money(row.ask.$)}`}>Sign {lastName}</Go></div>
-        : <ActionBar><Go onClick={() => sign(row)} disabled={!row.sign} sub={`1 YEAR · ${money(row.ask.$)}`}>Sign {lastName}</Go></ActionBar>}
+      {side ? <div className="dl-side-go"><Go onClick={() => sign(row)} disabled={!row.sign} sub={`1 YEAR, ${money(row.ask.$)}`}>Sign {lastName}</Go></div>
+        : <ActionBar><Go onClick={() => sign(row)} disabled={!row.sign} sub={`1 YEAR, ${money(row.ask.$)}`}>Sign {lastName}</Go></ActionBar>}
     </section>
   )
 }

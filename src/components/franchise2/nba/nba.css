@@ -364,6 +364,7 @@
 /* (a build's line, REPLACES BRUNSON 90 · PICK 30 · $3.0M, runs onto a second line at any width rather than lose its money) */
 .nb-build-row .fk-l3:not(.fk-l3--l) { height: auto; min-height: var(--h); }
 .nb-build-row .fk-l3:not(.fk-l3--l) .fk-l3-meta { display: block; padding: 1px 0; white-space: normal; line-height: 1.25; }
+.nb-build-row .fk-l3:not(.fk-l3--l) .fk-l3-meta > span + span { margin-left: 8px; }
 .nb-build-row .fk-l3:not(.fk-l3--l) .fk-l3-bar { padding-top: 4px; padding-bottom: 4px; }
 .nb-build-cap { margin: 0; font-family: var(--fk-b); font-weight: 600; font-size: 13px; line-height: 1.35; color: var(--fk-mute); }
 .nb-build-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -499,7 +500,6 @@ button.nb-st-row.is-me { color: var(--tct); }
    no separator dot leading it */
 @media (max-width: 520px) {
   :is(.nb-sheet, .fsu-nameform) .fk-l3--l .fk-l3-mine { flex-basis: 100%; }
-  :is(.nb-sheet, .fsu-nameform) .fk-l3--l .fk-l3-meta > .fk-l3-mine::before { content: none; }
 }
 .nb .fh-mu-t b.is-long { font-size: 21px; }
 .nb .fh-mu-t b.is-xlong { font-size: 17px; }
@@ -536,9 +536,8 @@ button.nb-sch-row:active { background: var(--fk-g3); }
   /* (a block line, not the kit's wrapping row: its hanging indent pushed the line's start under the slab, "LGEOUS-ALEXANDER") */
   :is(.nb-setup .fst-car, .nb-staff.fst-car, .nb-build-row) .fk-l3:not(.fk-l3--l) .fk-l3-meta.fk-l3-meta { margin-left: 0; }
   :is(.nb-setup .fst-car, .nb-staff.fst-car, .nb-build-row) .fk-l3:not(.fk-l3--l) .fk-l3-meta.fk-l3-meta > span { position: static; margin-left: 0; }
-  :is(.nb-setup .fst-car, .nb-staff.fst-car, .nb-build-row) .fk-l3:not(.fk-l3--l) .fk-l3-meta.fk-l3-meta > span + span::before { position: static; margin: 0 6px; }
+  :is(.nb-setup .fst-car, .nb-staff.fst-car, .nb-build-row) .fk-l3:not(.fk-l3--l) .fk-l3-meta.fk-l3-meta > span + span { margin-left: 8px; }
   .nb-staff .fk-l3--l .fk-l3-line { flex-basis: 100%; }
-  .nb-staff .fk-l3--l .fk-l3-meta > .fk-l3-line::before { content: none; }
 }
 /* the PLAYERS step's REPLACES line: a long name gives way, his OVR never does (GILGEOUS-ALEXANDER 96) */
 .fsu-pos-st b.nb-repl { display: flex; gap: 6px; overflow: visible; }

@@ -108,7 +108,7 @@ function Play({ F, plan, onDone }) {
 // the moment's line, from what happened on the board (moments.js momentText)
 function momentLine(F, mo, row) {
   const t = momentText(F, row)
-  return `${mo.left ? 'Left before it finished: counted as a miss. ' : ''}${t ?? ''}`
+  return `${mo.left ? 'Not finished: ruled a miss. ' : ''}${t ?? ''}`
 }
 
 // the box score from the hub (NbaGameDay.jsx NbaBoxSheet): both teams, the starters, the bench, who didn't play

@@ -56,7 +56,7 @@ export default function TeamTab({ F, act, owner, go = null, onGo, onSeason }) {
         return {
           id: p.i, i, starts, hurt: !!p.in, fill: !!p.fl && !starts, slot: p.in ? 'OUT' : slot, shop: canTrade && p.b == null && !p.fl,
           name: p.n, pos: posText(p), num: jersey(F, p), ovr: p.o, photo: faceFor(F, p, F.team, size === 's'), mine: p.b != null ? owner || 'GM' : null,
-          line: p.in ? hurtText(F, p, outText) : p.rk === F.year ? `ROOKIE · ${dealText(p)}` : dealText(p), size,
+          line: p.in ? hurtText(F, p, outText) : p.rk === F.year ? `ROOKIE, ${dealText(p)}` : dealText(p), size,
         }
       })
       rooms[k].short = C[k].filter(p => !p.in).length < GROUP[k].n
@@ -89,10 +89,10 @@ export default function TeamTab({ F, act, owner, go = null, onGo, onSeason }) {
     return () => document.removeEventListener('pointerdown', off, true)
   }, [pick])
   // (the header, the cap and the staff change only with the franchise: a tap on a row leaves them be)
-  const chyron = <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)} · DEFENSE ${sideGrade(st.def)}`} />
+  const chyron = <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)}, DEFENSE ${sideGrade(st.def)}`} />
   const top = useMemo(() => (
     <>
-      {!fit && <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)} · DEFENSE ${sideGrade(st.def)}`} />}
+      {!fit && <Chyron team={F.team} title="DEPTH CHART" right={`${st.ovr} OVR`} sub={`OFFENSE ${sideGrade(st.off)}, DEFENSE ${sideGrade(st.def)}`} />}
       <div className="fd-team-top">
         <CapBar F={F} onClick={() => { setCap(true); sfx('tap') }} />
         <StaffStrip F={F} onOpen={() => { setStaff(true); sfx('tap') }} />
@@ -169,7 +169,7 @@ function CapScreen({ F, owner, act, onBack, page, setPage }) {
   return (
     <div className="fd fk fd-narrow">
       <BackBar label="Depth chart" title="Salary cap" onBack={onBack} />
-      <Chyron team={F.team} title="THE CAP" tag={c.year} sub={`${TEAM[F.team].nick.toUpperCase()} · ${paid.length} UNDER CONTRACT`} />
+      <Chyron team={F.team} title="THE CAP" tag={c.year} sub={`${TEAM[F.team].nick.toUpperCase()}, ${paid.length} UNDER CONTRACT`} />
       <div className="fd-capbig" style={fkVars(F.team)}>
         {c.nocap ? <BigNum v="OFF" label="SALARY CAP" size={76} /> : <BigNum v={Math.abs(c.room) < 10 ? (Math.round(Math.abs(c.room) * 10) / 10).toFixed(1) : Math.round(Math.abs(c.room))} label={c.room < 0 ? '$M OVER THE CAP' : '$M CAP ROOM'} count={Math.abs(c.room) >= 10} size={76} tone={c.room < 0 ? 'l' : undefined} />}
         <span className="fd-capbig-r"><BigNum v={Math.round(c.used)} label="$M USED" size={34} /><BigNum v={share} label="% ON THE TOP 3" size={34} /></span>
@@ -183,7 +183,7 @@ function CapScreen({ F, owner, act, onBack, page, setPage }) {
       {c.dead > 0 && <div className="fd-line"><b>Dead money (released or traded players)</b><span>{money(c.dead)}</span></div>}
       <div className="fd-line"><b>Rest of the 53: {Math.max(0, 53 - paid.length)} more roster spots, the punter, long snapper and practice squad</b><span>{money(c.rest)}</span></div>
       {!c.nocap && <div className="fd-line"><b>{c.room < 0 ? 'Over the cap' : 'Cap room'}</b><span>{c.room < 0 ? `-${money(-c.room)}` : money(c.room)}</span></div>}
-      {!c.nocap && <p className="fd-cap-note">Room left unused at the end of the season carries over to next year's cap, up to a tenth of the cap.</p>}
+      {!c.nocap && <p className="fd-cap-note">Unused room carries over to next year's cap.</p>}
       <Chyron tone="ink" size="s" title="BIGGEST CAP HITS" />
       {top.map((p, i) => <Man key={p.i} F={F} p={p} s={F.team} owner={owner} size="s" stat={{ v: money(p.$), label: `${p.y} ${p.y === 1 ? 'YR' : 'YRS'}` }} line={p.rc ? 'ROOKIE DEAL' : null} onClick={() => setPage(p.i)} delay={i * 30} />)}
       {c.dead > 0 && (

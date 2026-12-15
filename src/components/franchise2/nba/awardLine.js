@@ -31,21 +31,21 @@ const keptLine = w => (Array.isArray(w?.l) && w.l[0] ? Object.fromEntries(RS_K.m
 export function statLine(F, i, y, k, w = null) {
   const kept = keptLine(w)
   if (k === 'FMVP' || k === 'ECF' || k === 'WCF') {
-    if (kept) return `${f1(per(kept, 'pts'))} PTS · ${f1(per(kept, 'reb'))} REB · ${f1(per(kept, 'ast'))} AST IN THE ${k === 'FMVP' ? 'FINALS' : 'SERIES'}`
+    if (kept) return `${f1(per(kept, 'pts'))} PTS, ${f1(per(kept, 'reb'))} REB, ${f1(per(kept, 'ast'))} AST IN THE ${k === 'FMVP' ? 'FINALS' : 'SERIES'}`
     // (the series itself while the bracket is still up; his whole postseason from his career row after)
     const S = y === F.year ? (k === 'FMVP' ? F.po?.all?.[3]?.[0] : (F.po?.all?.[2] ?? []).find(C => C.c === (k === 'ECF' ? 'E' : 'W'))) : null
     const x = S?.st?.[i]
-    if (x?.gp) return `${f1(per(x, 'pts'))} PTS · ${f1(per(x, 'reb'))} REB · ${f1(per(x, 'ast'))} AST IN THE ${k === 'FMVP' ? 'FINALS' : 'SERIES'}`
+    if (x?.gp) return `${f1(per(x, 'pts'))} PTS, ${f1(per(x, 'reb'))} REB, ${f1(per(x, 'ast'))} AST IN THE ${k === 'FMVP' ? 'FINALS' : 'SERIES'}`
     const po = y === F.year ? F.ps?.[i] : null
-    if (po?.gp) return `${f1(per(po, 'pts'))} PTS · ${f1(per(po, 'reb'))} REB · ${f1(per(po, 'ast'))} AST IN THE PLAYOFFS`
+    if (po?.gp) return `${f1(per(po, 'pts'))} PTS, ${f1(per(po, 'reb'))} REB, ${f1(per(po, 'ast'))} AST IN THE PLAYOFFS`
     const c = seasonOf(F, i, y)?.po
-    return c?.[0] ? `${f1(c[1] / c[0])} PTS · ${f1(c[2] / c[0])} REB · ${f1(c[3] / c[0])} AST IN THE PLAYOFFS` : ''
+    return c?.[0] ? `${f1(c[1] / c[0])} PTS, ${f1(c[2] / c[0])} REB, ${f1(c[3] / c[0])} AST IN THE PLAYOFFS` : ''
   }
   const x = kept ?? seasonOf(F, i, y)
   if (!x?.gp || (x.noDef && (k === 'DPOY' || k === 'DEF'))) return ''
-  if (k === 'DPOY' || k === 'DEF') return `${f1(per(x, 'reb'))} REB · ${f1(per(x, 'stl'))} STL · ${f1(per(x, 'blk'))} BLK`
-  const base = `${f1(per(x, 'pts'))} PTS · ${f1(per(x, 'reb'))} REB · ${f1(per(x, 'ast'))} AST`
-  if (k === 'CLUTCH' && x.cp) return `${base} · ${x.cp} CLUTCH PTS`
-  if (k === '6MOY' && x.gs != null) return `${base} · ${x.gp - x.gs} GAMES OFF THE BENCH`
+  if (k === 'DPOY' || k === 'DEF') return `${f1(per(x, 'reb'))} REB, ${f1(per(x, 'stl'))} STL, ${f1(per(x, 'blk'))} BLK`
+  const base = `${f1(per(x, 'pts'))} PTS, ${f1(per(x, 'reb'))} REB, ${f1(per(x, 'ast'))} AST`
+  if (k === 'CLUTCH' && x.cp) return `${base}, ${x.cp} CLUTCH PTS`
+  if (k === '6MOY' && x.gs != null) return `${base}, ${x.gp - x.gs} GAMES OFF THE BENCH`
   return base
 }

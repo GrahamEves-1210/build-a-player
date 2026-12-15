@@ -236,8 +236,7 @@
 .nb-scout-like b { font-family: var(--fk-d); font-weight: 400; font-size: 26px; line-height: 1.1; text-transform: uppercase; color: #fff; }
 .nb-scout-like em, .nb-scout-row em { font-style: normal; font-family: var(--fk-b); font-weight: 600; font-size: 13px; color: var(--fk-mute); }
 .nb-scout-str { margin: 0; padding: 10px 0; list-style: none; display: grid; gap: 6px; border-bottom: 1px solid var(--fk-line); }
-.nb-scout-str li { position: relative; padding-left: 14px; font-family: var(--fk-b); font-weight: 600; font-size: 15px; color: var(--fk-text); }
-.nb-scout-str li::before { content: ''; position: absolute; left: 0; top: .45em; width: 6px; height: 6px; background: var(--fb-green); }
+.nb-scout-str li { position: relative; font-family: var(--fk-b); font-weight: 600; font-size: 15px; color: var(--fk-text); }
 .nb-scout-fc { display: grid; }
 .nb-scout-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--fk-line); }
 .nb-scout-row > span { display: grid; gap: 2px; min-width: 0; }

@@ -75,7 +75,7 @@ export default function NbaSetup({ setup, owner, put, onStart, onBack, onBuild }
           {closing ? <IconClose size={16} /> : <IconCaret dir="left" size={18} />}
         </button>
         <ol className="fsu-steps" aria-label="New franchise">
-          {STEPS.map(([k, label], i) => <li key={k} className={i < at ? 'is-done' : i === at ? 'is-on' : ''}><b>{i + 1}</b>{label}</li>)}
+          {STEPS.map(([k, label], i) => <li key={k} className={i === at ? 'is-on' : undefined}>{label}</li>)}
         </ol>
       </div>
       <div className="fsu-body" key={naming ? `n-${naming}` : step}>
@@ -96,10 +96,10 @@ export default function NbaSetup({ setup, owner, put, onStart, onBack, onBuild }
 function TeamWall({ pick, onPick }) {
   return (
     <div className="fsu-wall">
-      <Chyron tone="ink" title="Pick a team" sub="30 TEAMS · 6 DIVISIONS" />
+      <Chyron tone="ink" title="Pick a team" />
       {Object.entries(CONF_DIVS).map(([c, ds]) => ds.map((d, i) => (
         <div key={d} className="fsu-div" style={{ '--d': `${i * 30}ms` }}>
-          <span className="fsu-div-lbl">{`${CONF_NAME[c]} · ${d}`.toUpperCase()}</span>
+          <span className="fsu-div-lbl">{`${CONF_NAME[c]}, ${d}`.toUpperCase()}</span>
           <div className="fsu-div-row nb-div-row">
             {DIVS[d].map(s => (
               <button key={s} type="button" className={`fsu-tm${pick === s ? ' is-on' : ''}`} style={fkVars(s)} onClick={() => onPick(s)} aria-label={TEAM[s].name}>
@@ -128,7 +128,7 @@ function TeamCard({ s, onPick, onGo }) {
     <div className="fsu-card" key={s}>
       <div className="fsu-card-nav">
         <button type="button" onClick={() => onPick(prev)} aria-label={TEAM[prev].name}><IconCaret dir="left" size={14} /><KLogo s={prev} size={22} />{prev}</button>
-        <span>{`${CONF_OF[s] === 'E' ? 'EAST' : 'WEST'} · ${DIV_OF[s].toUpperCase()}`}</span>
+        <span>{`${CONF_OF[s] === 'E' ? 'EAST' : 'WEST'}, ${DIV_OF[s].toUpperCase()}`}</span>
         <button type="button" onClick={() => onPick(next)} aria-label={TEAM[next].name}>{next}<KLogo s={next} size={22} /><IconCaret dir="right" size={14} /></button>
       </div>
       {/* (last season on the slab, football's card: the record, how it ended) */}

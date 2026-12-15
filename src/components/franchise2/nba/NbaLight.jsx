@@ -74,7 +74,7 @@ export function StretchCard({ F, play, simToEnd, onTrades }) {
       </div>
       {ddlIn && (
         <button type="button" className="fh-row nb-ddl" onClick={onTrades}>
-          <span><small>Trade deadline</small><b>{dateText(F, F.ddl)} · {F.day === F.ddl ? 'today: trades go through until tonight' : L.k === 0 ? 'after the next stretch' : 'after this stretch'}</b></span>
+          <span><small>Trade deadline</small><b>{dateText(F, F.ddl)}, {F.day === F.ddl ? 'today: trades go through until tonight' : L.k === 0 ? 'after the next stretch' : 'after this stretch'}</b></span>
           <i className="fh-row-go" aria-hidden="true">›</i>
         </button>
       )}
@@ -158,7 +158,7 @@ export function StretchRecap({ F, act, owner, onTrades }) {
           {X.wire.map(x => <p key={x.text} className="lt-line lt-wire" style={x.s ? fkVars(x.s) : undefined}>{x.s && <KLogo s={x.s} size={20} />}<span>{x.text}</span></p>)}
         </div>
       )}
-      <Fold className="nl-results" title="Every result" right={`${X.rows.length} games · ${X.w}-${X.l}`}>
+      <Fold className="nl-results" title="Every result" right={`${X.rows.length} games, ${X.w}-${X.l}`}>
         <div className="lt-games" role="list">
           {X.rows.map(r => {
             const b = boxOf(F, r)
@@ -194,7 +194,7 @@ export function PoLight({ F, act, owner }) {
   const sim = () => { act(X => lightRound(X)); sfx('whistle'); haptic('medium'); toTop() }
   const rest = () => { act(X => { lightRest(X) }); sfx('flip'); toTop() }
   const opp = S ? (S.hi === F.team ? S.lo : S.hi) : mine ? (mine.h === F.team ? mine.a : mine.h) : null
-  const status = S ? (S.g.length ? `Series ${S.wh}-${S.wl}` : `Best of seven · ${S.hi === F.team ? 'home court' : `the ${nick(S.hi)} have home court`}`) : bye ? 'Into the first round: the play-in sets the 7 and 8 seeds' : mine ? (mine.k === '78' ? 'For the No. 7 seed · the loser plays again' : 'Win or go home') : 'Out of the postseason'
+  const status = S ? (S.g.length ? `Series ${S.wh}-${S.wl}` : `Best of seven, ${S.hi === F.team ? 'home court' : `the ${nick(S.hi)} have home court`}`) : bye ? 'Into the first round: the play-in sets the 7 and 8 seeds' : mine ? (mine.k === '78' ? 'For the No. 7 seed, the loser plays again' : 'Win or go home') : 'Out of the postseason'
   return (
     <>
       <RoundDone F={F} owner={owner} />
@@ -267,7 +267,7 @@ function Summer({ F, act, owner, onBuild = null }) {
     <div className="nb-off lt-off">
       <nav className="nbo-steps nl-steps" aria-label="Offseason steps">
         {LIGHT_STEPS.map((n, j) => (
-          <span key={n} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}><i>{j < i ? '✓' : j + 1}</i>{n}</span>
+          <span key={n} className={j === i ? 'is-on' : j < i ? 'is-done' : ''} aria-current={j === i ? 'step' : undefined}>{n}</span>
         ))}
       </nav>
       <div className="lt-off-main">
@@ -296,7 +296,7 @@ function LotteryLine({ F }) {
           return (
             <li key={x.s} className={o === F.team ? 'is-me' : ''} style={fkVars(x.s)}>
               <KLogo s={x.s} size={20} />
-              <span><b>{`No. ${x.to}: ${TEAM[x.s].nick}`}</b><small>{[x.to < x.from ? `UP FROM ${x.from}` : x.to > x.from ? `DOWN FROM ${x.from}` : `STAYED AT ${x.from}`, `${x.odds.toFixed(1)}% FOR NO. 1`, o !== x.s ? `PICK OWNED BY ${TEAM[o].short}` : null].filter(Boolean).join(' · ')}</small></span>
+              <span><b>{`No. ${x.to}: ${TEAM[x.s].nick}`}</b><small>{[x.to < x.from ? `UP FROM ${x.from}` : x.to > x.from ? `DOWN FROM ${x.from}` : `STAYED AT ${x.from}`, `${x.odds.toFixed(1)}% FOR NO. 1`, o !== x.s ? `PICK OWNED BY ${TEAM[o].short}` : null].filter(Boolean).join(', ')}</small></span>
             </li>
           )
         })}
@@ -321,8 +321,8 @@ function Resign({ F, act, owner }) {
       <Development F={F} />
       {ret.length > 0 && <p className="lt-line">{ret.map(r => `${r.n} retires at ${r.ag} after ${r.yrs} ${r.yrs === 1 ? 'season' : 'seasons'}.`).join(' ')}</p>}
       <CapBar F={F} />
-      <Chyron team={F.team} title="Re-sign" right={list.length || null} sub={list.length ? 'SET TO THE FRONT OFFICE’S CALL · CHANGE ANY OF THEM' : 'NO DEALS ARE UP'} />
-      {list.length > 0 && <p className="nbo-note">{`Keep a man and he signs at his ask, with his rights. A tendered qualifying offer keeps a restricted man restricted: the ${nick(F.team)} can match any offer sheet. Let a man go and his cap hold comes off the books.`}</p>}
+      <Chyron team={F.team} title="Re-sign" right={list.length || null} sub={list.length ? 'SET TO THE FRONT OFFICE’S CALL, CHANGE ANY OF THEM' : 'NO DEALS ARE UP'} />
+      {list.length > 0 && <p className="nbo-note">{`With a qualifying offer tendered, the ${nick(F.team)} can match any offer sheet.`}</p>}
       <div className="nl-list">
       {list.map(({ p, d, c, rfa }) => {
         const call = callOf(F, p)
@@ -330,7 +330,7 @@ function Resign({ F, act, owner }) {
         const can = !!d && !!c?.ok
         return (
           <div key={p.i} className={`lt-pick${call === 'go' ? ' is-off' : ''}`}>
-            <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} mine={p.b != null ? owner : null} size="s" line={[`AGE ${p.ag}`, rt ? RIGHTS[rt] : null, p.rfa ? 'RFA' : null].filter(Boolean).join(' · ')} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
+            <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} mine={p.b != null ? owner : null} size="s" line={[`AGE ${p.ag}`, rt ? RIGHTS[rt] : null, p.rfa ? 'RFA' : null].filter(Boolean).join(', ')} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
             <div className={`lt-seg${rfa ? ' nl-seg3' : ''}`} role="radiogroup" aria-label={p.n}>
               <button type="button" role="radio" aria-checked={call === 'keep'} className={call === 'keep' ? 'is-on' : ''} disabled={!can} onClick={() => call !== 'keep' && set(p, 'keep')}>
                 <span>{can ? 'Keep' : d ? 'Can’t keep' : 'Wants the market'}</span>{d && <small>{`${money(d.$)} × ${d.y}`}</small>}
@@ -374,7 +374,7 @@ function Market({ F, act, owner }) {
     <section className="nb-fa">
       <CapBar F={F} />
       <ResignLines F={F} />
-      <Chyron team={F.team} title="Free agency" right={fits.length || null} sub={`THE BEST FITS FOR THE ${nick(F.team).toUpperCase()} · FAIR IS HIS ASK, STRONG IS 10% MORE`} />
+      <Chyron team={F.team} title="Free agency" right={fits.length || null} sub={`THE BEST FITS FOR THE ${nick(F.team).toUpperCase()}`} />
       <div className="nl-list">
       {fits.map(x => {
         const { p } = x
@@ -390,7 +390,7 @@ function Market({ F, act, owner }) {
         const pick = v => setChoice(x, { ...c, ...v })
         return (
           <div key={p.i} className={`lt-pick${out ? ' is-out' : ''}`}>
-            <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={was && TEAM[was] ? was : F.team} size="s" line={[`AGE ${p.ag}`, x.role >= 1 ? 'WOULD START' : x.role >= 0.5 ? 'ROTATION' : 'DEPTH', sheet ? `RFA · ${TEAM[p.fr].short} CAN MATCH` : null].filter(Boolean).join(' · ')} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
+            <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={was && TEAM[was] ? was : F.team} size="s" line={[`AGE ${p.ag}`, x.role >= 1 ? 'WOULD START' : x.role >= 0.5 ? 'ROTATION' : 'DEPTH', sheet ? `RFA, ${TEAM[p.fr].short} CAN MATCH` : null].filter(Boolean).join(', ')} onClick={open ? () => { open(p.i); sfx('tap') } : undefined} />
             <div className="lt-terms">
               <div className="lt-seg" role="radiogroup" aria-label={`Offer to ${p.n}`}>
                 <button type="button" role="radio" aria-checked={!c.s} className={!c.s ? 'is-on' : ''} onClick={() => { if (c.s) { pick({ s: 0 }); sfx('tap') } }}>Fair</button>
@@ -404,14 +404,13 @@ function Market({ F, act, owner }) {
             </div>
             {capped && <p className="lt-odds">{`The most the ${nick(F.team)} can offer him now.`}</p>}
             <button type="button" className={`lt-offer${out ? ' is-on' : ''} is-${tone}`} onClick={() => toggle(x, want)} aria-pressed={!!out}>
-              <b>{out ? 'Offer made' : sheet ? 'Offer sheet' : 'Offer'}</b><small>{word}</small><span>{money(o.$)} · {yrs(o.y)}</span>
+              <b>{out ? 'Offer made' : sheet ? 'Offer sheet' : 'Offer'}</b><small>{word}</small><span>{money(o.$)}, {yrs(o.y)}</span>
             </button>
           </div>
         )
       })}
       </div>
       {!fits.length && <p className="nbo-note">{`Nobody on the market fits under the ${nick(F.team)} cap and exceptions now. Minimum deals are at camp.`}</p>}
-      <p className="nbo-note">Other teams bid too. Each man signs where the offer adds up best for him: the money, the years, a winner, a role. Every offer is checked against the cap when he decides.</p>
       <ActionBar><Go onClick={finish} sub={nOff ? `${nOff} ${nOff === 1 ? 'OFFER' : 'OFFERS'}` : 'NO OFFERS'}>Finish free agency</Go></ActionBar>
     </section>
   )
@@ -433,7 +432,7 @@ function ResignLines({ F }) {
   const gone = r.filter(x => x[1] === 'gone' && !x[2]).length, lost = r.filter(x => x[1] === 'gone' && x[2]).length
   return (
     <section className="lt-sec">
-      <h3 className="fh-h"><b>Re-sign</b><span>{`${r.filter(x => x[1] === 'kept').length} kept · ${gone} let go${lost ? ` · ${lost} couldn't be kept` : ''}`}</span></h3>
+      <h3 className="fh-h"><b>Re-sign</b><span>{`${r.filter(x => x[1] === 'kept').length} kept, ${gone} let go${lost ? `, ${lost} couldn't be kept` : ''}`}</span></h3>
       {rows.map(([x, t]) => <p key={x[0]} className="lt-line">{t}</p>)}
     </section>
   )
@@ -450,7 +449,7 @@ function MarketDone({ F, act, owner }) {
   const go = () => { act(X => { lightCamp(X) }); sfx('whistle'); haptic('medium'); toTop() }
   return (
     <section className="nb-fa">
-      <Chyron team={F.team} title="Free agency" tag="CLOSED" sub={`${mine.length} ${mine.length === 1 ? 'SIGNING' : 'SIGNINGS'} FOR THE ${nick(F.team).toUpperCase()} · SIX DAYS PLAYED`} />
+      <Chyron team={F.team} title="Free agency" tag="CLOSED" sub={`${mine.length} ${mine.length === 1 ? 'SIGNING' : 'SIGNINGS'} FOR THE ${nick(F.team).toUpperCase()}, SIX DAYS PLAYED`} />
       <ResignLines F={F} />
       <section className="lt-sec">
         <h3 className="fh-h"><b>{`The ${nick(F.team)}${/s$/.test(nick(F.team)) ? "'" : "'s"} offers`}</b><span>{res.length || 'None'}</span></h3>
@@ -472,7 +471,7 @@ function MarketDone({ F, act, owner }) {
         <section className="lt-sec">
           <h3 className="fh-h"><b>Around the league</b><span>The biggest deals</span></h3>
           <ol className="nbo-dev-list">
-            {big.map(d => <li key={d.p.i} style={fkVars(d.s)} {...tap(d.p.i)}><KLogo s={d.s} size={20} /><span><b>{d.p.n}</b><small>{`${d.p.p} · OVR ${d.p.o}`}</small></span><em>{`${money(d.$)} × ${d.y}`}</em></li>)}
+            {big.map(d => <li key={d.p.i} style={fkVars(d.s)} {...tap(d.p.i)}><KLogo s={d.s} size={20} /><span><b>{d.p.n}</b><small>{`${d.p.p}, OVR ${d.p.o}`}</small></span><em>{`${money(d.$)} × ${d.y}`}</em></li>)}
           </ol>
         </section>
       )}

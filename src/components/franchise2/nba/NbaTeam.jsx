@@ -17,8 +17,8 @@ import SubSeg from '../../app/ovh-modes/SubSeg'
 
 // THE TEAM: the rotation (the order the coach plays them in: the first five start), the cap, the two-way men,
 // a man's page (his deal, his career, move him in the rotation, waive him) and trades.
-const ppg = (F, p, all = false) => { const x = F.ss?.[p.i]; if (!x?.gp) return null; const f = k => (x[k] / x.gp).toFixed(1); return all ? `${f('pts')} PPG · ${f('reb')} RPG · ${f('ast')} APG` : `${f('pts')} PPG · ${p.g === 'big' ? `${f('reb')} RPG` : `${f('ast')} APG`}` }
-export const dealText = p => (p.tw ? 'TWO-WAY' : p.y > 0 ? `${money(p.$)} · ${p.y}\u00a0${p.y === 1 ? 'YR' : 'YRS'}${p.opt ? ` · ${p.opt.k === 'P' ? 'PLAYER' : 'TEAM'} OPTION` : ''}` : 'DEAL UP')
+const ppg = (F, p, all = false) => { const x = F.ss?.[p.i]; if (!x?.gp) return null; const f = k => (x[k] / x.gp).toFixed(1); return all ? `${f('pts')} PPG, ${f('reb')} RPG, ${f('ast')} APG` : `${f('pts')} PPG, ${p.g === 'big' ? `${f('reb')} RPG` : `${f('ast')} APG`}` }
+export const dealText = p => (p.tw ? 'TWO-WAY' : p.y > 0 ? `${money(p.$)}, ${p.y}\u00a0${p.y === 1 ? 'YR' : 'YRS'}${p.opt ? `, ${p.opt.k === 'P' ? 'PLAYER' : 'TEAM'} OPTION` : ''}` : 'DEAL UP')
 
 export default function NbaTeam({ F, act, owner, view, setView }) {
   const [man, setMan] = useState(null)
@@ -45,11 +45,11 @@ export default function NbaTeam({ F, act, owner, view, setView }) {
       {(!fit || part === 'rot') && tw.length > 0 && (
         <>
           <Chyron tone="ink" size="s" title="Two-way contracts" sub={`${tw.length} OF 3`} />
-          <div className="nb-rot">{tw.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag} · TWO-WAY`} onClick={() => setMan(p.i)} />)}</div>
+          <div className="nb-rot">{tw.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={`AGE ${p.ag}, TWO-WAY`} onClick={() => setMan(p.i)} />)}</div>
         </>
       )}
       {(!fit || part === 'office') && <Fold title="Draft picks" right={`${picksOf(F, F.team).filter(p => p.r === 1).length} firsts`}>
-        <ul className="nb-picks">{picksOf(F, F.team).map(p => <li key={`${p.y}${p.r}${p.o}`}>{pickText(F, p)}{p.sw ? ` · ${swapNote(p)}` : ''}</li>)}</ul>
+        <ul className="nb-picks">{picksOf(F, F.team).map(p => <li key={`${p.y}${p.r}${p.o}`}>{pickText(F, p)}{p.sw ? `, ${swapNote(p)}` : ''}</li>)}</ul>
       </Fold>}
       {man != null && <PlayerSheet F={F} act={act} id={man} owner={owner} onClose={() => setMan(null)} />}
     </div>
@@ -62,9 +62,9 @@ export function CapBar({ F, s = F.team }) {
   const holds = F.phase === 'off' && !F.noCap ? (c.holds ?? []).reduce((a, h) => a + h.$, 0) : 0
   const top = Math.max(c.a2 * 1.06, c.pay * 1.03)
   const at = v => `${Math.min(100, (v / top) * 100)}%`
-  const OVER = { under: `${money(c.room)} in cap room`, cap: 'Over the cap', tax: `In the tax · ${money(c.bill)} luxury tax`, a1: `Over the first apron · ${money(c.bill)} luxury tax`, a2: `Over the second apron · ${money(c.bill)} luxury tax` }
+  const OVER = { under: `${money(c.room)} in cap room`, cap: 'Over the cap', tax: `In the tax, ${money(c.bill)} luxury tax`, a1: `Over the first apron, ${money(c.bill)} luxury tax`, a2: `Over the second apron, ${money(c.bill)} luxury tax` }
   // (NO SALARY CAP: the payroll and nothing to measure it against: no lines, no room to count, no tax)
-  if (F.noCap) return <section className="nb-cap is-under"><div className="nb-cap-h"><b>{money(c.pay)}</b><span>No salary cap · no limit</span></div></section>
+  if (F.noCap) return <section className="nb-cap is-under"><div className="nb-cap-h"><b>{money(c.pay)}</b><span>No salary cap</span></div></section>
   return (
     <section className={`nb-cap is-${c.over}`}>
       <div className="nb-cap-h"><b>{money(c.pay)}</b><span>{OVER[c.over]}</span></div>
@@ -213,7 +213,7 @@ function Trades({ F, act, onBack }) {
       <BackBar label={fs ? 'Trade finder' : 'Teams'} title={`Trade with the ${TEAM[them].nick}`} onBack={() => { setThem(null); reset() }} />
       <div className="nb-twith" style={fkVars(them)}>
         <KLogo s={them} size={36} />
-        <span><small>{CAP_SIM.SIT_TEXT[sit]} · {F.noCap ? 'NO SALARY CAP' : CAP_SIM.OVER_TEXT[cs.over]}</small><b>{TEAM[them].name}</b><em>Payroll {money(cs.pay)}{F.noCap ? '' : cs.room > 0 ? ` · ${money(cs.room)} in cap room` : cs.over === 'cap' ? ` · ${money(cs.toTax)} under the tax` : cs.over === 'tax' ? ` · ${money(cs.toA1)} under the first apron` : cs.over === 'a1' ? ` · ${money(cs.toA2)} under the second apron` : ''}</em></span>
+        <span><small>{CAP_SIM.SIT_TEXT[sit]}, {F.noCap ? 'NO SALARY CAP' : CAP_SIM.OVER_TEXT[cs.over]}</small><b>{TEAM[them].name}</b><em>Payroll {money(cs.pay)}{F.noCap ? '' : cs.room > 0 ? `, ${money(cs.room)} in cap room` : cs.over === 'cap' ? `, ${money(cs.toTax)} under the tax` : cs.over === 'tax' ? `, ${money(cs.toA1)} under the first apron` : cs.over === 'a1' ? `, ${money(cs.toA2)} under the second apron` : ''}</em></span>
       </div>
       {Number.isFinite(own.$) && (
         <p className={`nb-tnote nb-towner${(ga.length || gb.length) && myAfter > own.$ + 0.01 && myAfter > myPay + 0.01 ? ' is-over' : ''}`}>
@@ -240,7 +240,7 @@ function Trades({ F, act, onBack }) {
           <div className="tr-acts tr-acts--2"><Go onClick={takeCounter}>Accept the counter</Go><Go ghost onClick={workFrom}>Work from it</Go></div>
         </div>
       )}
-      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX · OVERRULES THEIR FRONT OFFICE</small></div>}
+      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX</small></div>}
       {tpe.length > 0 && <p className="nb-tnote">{TEAM[F.team].nick} trade exception{tpe.length > 1 ? 's' : ''}: {tpe.map(x => `${money(x.$)} (${x.n})`).join(', ')}. One can take in a player's salary with nothing going back.</p>}
       <div className="nb-by" role="tablist">
         {S.map(([s], k) => <button key={s} type="button" role="tab" aria-selected={side === k} className={side === k ? 'is-on' : ''} onClick={() => { setSide(k); sfx('tap') }}>{TEAM[s].nick} send</button>)}
@@ -251,10 +251,10 @@ function Trades({ F, act, onBack }) {
           const av = p.inj?.g > 0 ? availOf(F, p, s0) : null
           return (
             <button key={p.i} type="button" disabled={!!no} className={`nb-tman${sel.includes(p.i) ? ' is-on' : ''}`} onClick={() => tog(sel, set, p.i)} aria-pressed={sel.includes(p.i)}>
-              <b>{p.n}</b><span>{p.p} · {p.o} OVR · AGE {p.ag}</span>
+              <b>{p.n}</b><span>{p.p}, {p.o} OVR, AGE {p.ag}</span>
               {/* (a veteran on a one-year minimum counts at the two-year veteran's minimum: the row says why the two differ) */}
-              <em>{no ? teamWords(no) : `${dealText(p)}${!p.tw && p.y > 0 ? ` · CAP HIT ${money(hit(p))}${hit(p) < (p.$ ?? 0) - 0.04 ? ' (VETERAN MINIMUM)' : ''}` : ''}`}</em>
-              {av && <em className="is-inj">{av.season ? 'OUT FOR THE SEASON' : CAP_SIM.outText(p)} · {String(p.inj.k).toUpperCase()}</em>}
+              <em>{no ? teamWords(no) : `${dealText(p)}${!p.tw && p.y > 0 ? `, CAP HIT ${money(hit(p))}${hit(p) < (p.$ ?? 0) - 0.04 ? ' (VETERAN MINIMUM)' : ''}` : ''}`}</em>
+              {av && <em className="is-inj">{av.season ? 'OUT FOR THE SEASON' : CAP_SIM.outText(p)}, {String(p.inj.k).toUpperCase()}</em>}
             </button>
           )
         })}

@@ -33,7 +33,7 @@ const CATS = [
   ['face', 'FACE', [['SHAPE', [['pick', 'head', 'FACE SHAPE', FACE_HEAD, 'head'], ['slider', 'wt'], ['slider', 'jaw'], ['slider', 'chn'], ['slider', 'chk']]], ['EXPRESSION', [['pick', 'expr', 'EXPRESSION', FACE_EXPR, 'head']]]]],
   ['eyes', 'EYES', [['EYES', [['pick', 'eyes', 'EYES', FACE_EYES, 'eyes'], ['swatch', 'iris', 'EYE COLOUR', FACE_IRIS], ['slider', 'esz'], ['slider', 'esp']]],
     ['BROWS', [['pick', 'brows', 'BROWS', FACE_BROWS, 'eyes'], ['slider', 'brh']]]]],
-  ['nose', 'NOSE · MOUTH', [['NOSE', [['pick', 'nose', 'NOSE', FACE_NOSE, 'nose'], ['slider', 'nsw'], ['slider', 'nsl']]],
+  ['nose', 'NOSE AND MOUTH', [['NOSE', [['pick', 'nose', 'NOSE', FACE_NOSE, 'nose'], ['slider', 'nsw'], ['slider', 'nsl']]],
     ['MOUTH', [['pick', 'mouth', 'MOUTH', FACE_MOUTH, 'mouth'], ['slider', 'lip'], ['slider', 'mw']]]]],
   ['hair', 'HAIR', [['STYLE', [['pick', 'hair', 'HAIR STYLE', PLAYER_HAIR, 'hair']]], ['COLOUR', [['swatch', 'hc', 'HAIR COLOUR', PLAYER_HC]]]]],
   ['beard', 'BEARD', [['BEARD', [['pick', 'beard', 'BEARD', FACE_BEARD, 'low']]], ['MOUSTACHE', [['pick', 'stache', 'MOUSTACHE', FACE_STACHE, 'mouth']]]]],

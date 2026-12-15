@@ -70,7 +70,7 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
   // today: the day the next night is played (the deadline card's "today"); his game number when he plays tonight
   const ng = F.phase === 'season' ? nextMine(F) : null
   const inBreak = F.phase === 'season' && F.asb && F.day >= F.asb[0] && F.day <= F.asb[1]
-  const sub = F.phase === 'season' ? `${dateText(F, Math.min(F.day, F.days - 1))} · ${inBreak ? 'All-Star break' : !ng ? 'Regular season' : ng.d === F.day ? `Game ${gameNo(F, ng)}` : 'No game today'}`
+  const sub = F.phase === 'season' ? `${dateText(F, Math.min(F.day, F.days - 1))}, ${inBreak ? 'All-Star break' : !ng ? 'Regular season' : ng.d === F.day ? `Game ${gameNo(F, ng)}` : 'No game today'}`
     : off ? 'Offseason' : F.phase === 'post' ? 'Regular season over' : F.phase === 'playin' ? 'Play-in' : F.phase === 'playoffs' ? ROUND_NAME[F.po.rd].toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase()).replace(/^Nba /, 'NBA ') : 'Season over'
   return (
     <FootSlot.Provider value={FS.el}>
@@ -82,13 +82,13 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
           <span className="fh-top-logo"><TopLogo s={F.team} /></span>
           <span className="fh-top-txt">
             <b>{t.name}</b>
-            <small>{seasonText(F.year)} · {sub}{light ? ' · Light' : ''}</small>
+            <small>{seasonText(F.year)}, {sub}{light ? ', Light' : ''}</small>
           </span>
           <button className="fh-x" onClick={onHome} aria-label="Leave Franchise"><IconClose size={16} /><span>Exit</span></button>
         </header>
         {saveBad && (
           <div className="nb-savebad" role="alert">
-            <span><b>This league isn't saving</b>This device's browser storage is full, so recent changes aren't saved. Deleting a save that isn't needed frees the space; it keeps trying.</span>
+            <span><b>Not saved</b>Recent changes aren't saved. Delete a save you don't need to make room.</span>
             <button type="button" onClick={onRetry}>Try again</button>
           </div>
         )}
@@ -240,7 +240,7 @@ function TradeCall({ F, act, onCounter }) {
   const left = F.phase === 'season' && o.until != null ? Math.max(0, Math.min(o.until, F.ddl ?? o.until) - (F.day ?? 0)) : null
   return (
     <section className="nb-call" style={fkVars(o.s)} aria-label="Trade offer">
-      <div className="nb-call-top"><KLogo s={o.s} size={36} /><span><small>{`TRADE CALL${left != null ? ` · ${left === 0 ? 'ANSWER TONIGHT' : `${left + 1} DAYS TO ANSWER`}` : ''}`}</small><b>{`${TEAM[o.s].name}`}</b></span></div>
+      <div className="nb-call-top"><KLogo s={o.s} size={36} /><span><small>{`TRADE CALL${left != null ? `, ${left === 0 ? 'ANSWER TONIGHT' : `${left + 1} DAYS TO ANSWER`}` : ''}`}</small><b>{`${TEAM[o.s].name}`}</b></span></div>
       <p>{NBA.teamWords(CAP_SIM.offerText(F, o))}</p>
       <div className="nb-call-acts">
         <Go onClick={() => answer(true)}>Accept</Go>
@@ -259,7 +259,7 @@ function NextGame({ F, R, act, play, onTrades, onSim, asStop = null }) {
   // (his team's 82 are played and the league has nights left: an old save's schedule; the season still has to finish)
   if (!g) return (
     <section className="fh-next">
-      <div className="fh-next-h"><b>{dateText(F, Math.min(F.day, F.days - 1))}</b><span>{recText(R[F.team])} · Regular season</span></div>
+      <div className="fh-next-h"><b>{dateText(F, Math.min(F.day, F.days - 1))}</b><span>{recText(R[F.team])}, Regular season</span></div>
       <p className="fh-next-note">The {nick(F.team)} have played all {R[F.team].g} games. The league's regular season ends {dateText(F, F.days - 1)}.</p>
       <Foot><div className="fh-go">
         <Go onClick={() => onSim(F.days, 'Sim to the end of the regular season')}>Sim to the end</Go>
@@ -275,7 +275,7 @@ function NextGame({ F, R, act, play, onTrades, onSim, asStop = null }) {
   const sub = s => `${seedIn(F, R, s) ? `${ORD(seedIn(F, R, s))} in the ${CONF_OF[s] === 'E' ? 'East' : 'West'}` : ''}`
   return (
     <section className="fh-next">
-      <div className="fh-next-h"><b>{dateText(F, g.d)}</b><span>Game {gameNo(F, g)} · {home ? 'Home' : 'Away'}{b2b ? ' · 2nd of a back-to-back' : ''}</span></div>
+      <div className="fh-next-h"><b>{dateText(F, g.d)}</b><span>Game {gameNo(F, g)}, {home ? 'Home' : 'Away'}{b2b ? ', 2nd of a back-to-back' : ''}</span></div>
       <div className="fh-mu">
         {[g.a, g.h].map((s, k) => (
           <div key={s} className={`fh-mu-t${s === F.team ? ' is-me' : ''}`} style={fkVars(s)}>
@@ -284,7 +284,7 @@ function NextGame({ F, R, act, play, onTrades, onSim, asStop = null }) {
         )).reduce((a, x, i) => (i ? [...a, <span key="m" className="fh-mu-mid">at</span>, x] : [x]), [])}
       </div>
       <p className="fh-line">{kind}</p>
-      {ddl && F.ddl - F.day <= 14 && <button type="button" className="fh-row nb-ddl" onClick={onTrades}><span><small>Trade deadline</small><b>{dateText(F, F.ddl)} · {F.ddl - F.day === 0 ? 'today' : `${F.ddl - F.day} days`}</b></span><i className="fh-row-go" aria-hidden="true">›</i></button>}
+      {ddl && F.ddl - F.day <= 14 && <button type="button" className="fh-row nb-ddl" onClick={onTrades}><span><small>Trade deadline</small><b>{dateText(F, F.ddl)}, {F.ddl - F.day === 0 ? 'today' : `${F.ddl - F.day} days`}</b></span><i className="fh-row-go" aria-hidden="true">›</i></button>}
       <Foot><div className="fh-go">
         {asStop === 'to' ? <Go onClick={() => onSim(F.asb[0], 'To the All-Star break')}>To the All-Star break</Go>
           : asStop === 'game' ? null : <Go onClick={play}>Play game {gameNo(F, g)}</Go>}
@@ -322,13 +322,13 @@ function AllStarCard({ F, onPlay = null }) {
       <div key={i} className={`nb-asg-row${t === F.team ? ' is-me' : ''}${g?.mvp === i ? ' is-mvp' : ''}`} style={t ? fkVars(t) : undefined} {...tapMan(open, F, i)}>
         {t ? <KLogo s={t} size={22} /> : <i />}
         <b>{p.n}</b>
-        <span>{g?.mvp === i ? 'MVP · ' : ''}{p.p}{r?.gp ? ` · ${(r.pts / r.gp).toFixed(1)} PPG` : ''}</span>
+        <span>{g?.mvp === i ? 'MVP, ' : ''}{p.p}{r?.gp ? `, ${(r.pts / r.gp).toFixed(1)} PPG` : ''}</span>
       </div>
     )
   }
   return (
     <section className="fh-next nb-asg" aria-label="All-Star Game">
-      <div className="fh-next-h"><b>All-Star Game</b><span>{dateText(F, allStarDay(F))} · {g ? 'Final' : 'Sunday'}</span></div>
+      <div className="fh-next-h"><b>All-Star Game</b><span>{dateText(F, allStarDay(F))}, {g ? 'Final' : 'Sunday'}</span></div>
       {g && (
         <div className="nb-asg-score" role="status" aria-label={`East ${g.E}, West ${g.W}`}>
           {confs.map(c => <span key={c} className={g.s === c ? 'is-win' : 'is-lost'}><small>{AS_CONF[c]}</small><b>{g[c]}</b></span>)}
@@ -358,7 +358,7 @@ function Glance({ F, R }) {
   const OVER = { under: 'under the cap', cap: 'over the cap', tax: 'in the tax', a1: 'over the first apron', a2: 'over the second apron' }
   return (
     <section className="fh-glance" aria-label={TEAM[F.team].nick}>
-      <span><small>Record</small><b>{recText(r)}</b><em>{r.g ? `${ORD(seed)} in the ${CONF_OF[F.team] === 'E' ? 'East' : 'West'}${r.st && Math.abs(r.st) >= 2 ? ` · ${streakText(r)}` : ''}` : CONF_NAME[CONF_OF[F.team]]}</em></span>
+      <span><small>Record</small><b>{recText(r)}</b><em>{r.g ? `${ORD(seed)} in the ${CONF_OF[F.team] === 'E' ? 'East' : 'West'}${r.st && Math.abs(r.st) >= 2 ? `, ${streakText(r)}` : ''}` : CONF_NAME[CONF_OF[F.team]]}</em></span>
       <span><small>Team OVR</small><b>{teamOvr(F, F.team)}</b><em>{ORD(SHORTS.slice().sort((a, b) => teamOvr(F, b) - teamOvr(F, a)).indexOf(F.team) + 1)} in the NBA</em></span>
       <span><small>Payroll</small><b>{money(cap.pay)}</b><em>{F.noCap ? 'no cap' : OVER[cap.over]}</em></span>
     </section>
@@ -404,7 +404,7 @@ function Strip({ F, owner }) {
   const [all, setAll] = useState(false)
   return (
     <div className="fh-strip-wrap">
-      <h3 className="fh-h"><b>Schedule</b><button type="button" className="nb-h-link" onClick={() => { setAll(true); sfx('tap') }}>Full schedule · {G.filter(g => g.hs != null).length} of 82 ›</button></h3>
+      <h3 className="fh-h"><b>Schedule</b><button type="button" className="nb-h-link" onClick={() => { setAll(true); sfx('tap') }}>Full schedule ({G.filter(g => g.hs != null).length} of 82) ›</button></h3>
       {all && <NbaSchedule F={F} owner={owner} onClose={() => setAll(false)} />}
       <div className="fh-strip">
         {shown.map(g => {
@@ -428,7 +428,7 @@ function SeasonOver({ F, R, act }) {
   const fate = seed <= 6 ? 'Into the playoffs' : seed <= 10 ? 'Into the play-in' : 'Out of the postseason'
   return (
     <section className="fh-next">
-      <div className="fh-next-h"><b>Regular season over</b><span>{recText(r)} · {ORD(seed)} in the {CONF_OF[F.team] === 'E' ? 'East' : 'West'}</span></div>
+      <div className="fh-next-h"><b>Regular season over</b><span>{recText(r)}, {ORD(seed)} in the {CONF_OF[F.team] === 'E' ? 'East' : 'West'}</span></div>
       <Stamp kind={seed <= 10 ? 'w' : 'l'} big className="nb-fate"><span>{fate.toUpperCase().split(' ').map((w, k) => <span key={k} className="nb-nw">{k ? ' ' : ''}{w}</span>)}</span></Stamp>
       <Foot><div className="fh-go"><Go onClick={() => { act(X => { startPostseason(X) }); sfx('whistle') }}>{seed <= 10 ? 'Start the postseason' : 'Watch the postseason'}</Go></div></Foot>
     </section>
@@ -437,7 +437,7 @@ function SeasonOver({ F, R, act }) {
 
 // what a play-in game is for, the way the league puts it: the 7-8 loser gets a second chance; 9-10 and the last game
 // for the No. 8 seed end a season
-const PI_STAKES = { 78: 'For the No. 7 seed · the loser plays again', 910: 'Win or go home · the winner plays for the No. 8 seed', last: 'For the No. 8 seed · win or go home' }
+const PI_STAKES = { 78: 'For the No. 7 seed, the loser plays again', 910: 'Win or go home, the winner plays for the No. 8 seed', last: 'For the No. 8 seed, win or go home' }
 function PoCard({ F, act, play }) {
   const P = F.po
   const mine = myPoGame(F)
@@ -545,7 +545,7 @@ function Champions({ F, act }) {
       <TeamSlab s={champ} size="l" sub="NBA CHAMPIONS" />
       {me && <Stamp kind="gold" big>CHAMPIONS</Stamp>}
       <div className="nb-champ-fin">
-        <small>NBA FINALS · {n === 4 ? 'A SWEEP' : `IN ${n} GAMES`}</small>
+        <small>NBA FINALS, {n === 4 ? 'A SWEEP' : `IN ${n} GAMES`}</small>
         <div className="nb-champ-games">
           {fin.g.map((x, i) => { const aw = x.h === fin.hi ? fin.lo : fin.hi, wonBy = x.hs > x.as ? x.h : aw; return <span key={i} style={fkVars(wonBy)}><b>G{i + 1}</b>{wonBy} {Math.max(x.hs, x.as)}-{Math.min(x.hs, x.as)}{x.ot ? ` ${x.ot > 1 ? `${x.ot}OT` : 'OT'}` : ''}</span> })}
         </div>
@@ -553,7 +553,7 @@ function Champions({ F, act }) {
       {mvp && (
         <div className="nb-champ-mvp" style={fkVars(champ)}>
           <KLogo s={champ} size={36} />
-          <span><small>Finals MVP</small><b>{mvp.n}</b>{ml && <em>{per('pts')} PPG · {per('reb')} RPG · {per('ast')} APG</em>}</span>
+          <span><small>Finals MVP</small><b>{mvp.n}</b>{ml && <em>{per('pts')} PPG, {per('reb')} RPG, {per('ast')} APG</em>}</span>
         </div>
       )}
       {mine && <p className="fh-next-note">{mine}.</p>}
@@ -580,8 +580,8 @@ function ScoutRow({ F, act }) {
       {open && createPortal(
         <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && setOpen(false)}>
           <div className="fk fk-root nb-sheet" role="dialog" aria-label="Draft board" style={fkVars(F.team)}>
-            <div className="nb-sheet-top"><b>{F.year + 1} big board · {F.sp ?? 0} reports</b><button className="fk-x" onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
-            <p className="nb-sec-note">{`Reports are for the ${F.year + 1} class. Only ${NBA.SCOUT_CARRY} carry over past the draft, and the staff holds ${NBA.SCOUT_MAX} at most.`}</p>
+            <div className="nb-sheet-top"><b>{F.year + 1} big board, {F.sp ?? 0} reports</b><button className="fk-x" onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
+            <p className="nb-sec-note">{`Reports on the ${F.year + 1} class.`}</p>
             <div className="nb-board">{(F.dc ?? []).slice(0, 40).map(p => <Prospect key={p.i} F={F} p={p} act={act} />)}</div>
           </div>
         </div>, document.body)}

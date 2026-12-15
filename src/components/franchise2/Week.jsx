@@ -233,7 +233,7 @@ export default function Gameday({ F, act, start, onDone, owner }) {
   const ballSide = atMoment ? (mv.ball === 'us' ? F.team : mv.opp) : sit?.off
   const poss = ballSide ? (ballSide === h ? 'h' : 'a') : null
   const label = po ? (rd === 3 ? 'SB' : ['WC', 'DIV', 'CONF'][rd]) : `WK ${wk}`
-  const kindTxt = po ? (rd === 3 ? `SUPER BOWL ${romanOf(F.year - 1965)}` : rd === 2 ? `${CONF_OF[F.team]} CHAMPIONSHIP` : `${ROUNDS[rd]} ROUND`) : `WEEK ${wk}${DIV_OF[tl.opp] === DIV_OF[F.team] ? ' · DIVISION' : ''}`
+  const kindTxt = po ? (rd === 3 ? `SUPER BOWL ${romanOf(F.year - 1965)}` : rd === 2 ? `${CONF_OF[F.team]} CHAMPIONSHIP` : `${ROUNDS[rd]} ROUND`) : `WEEK ${wk}${DIV_OF[tl.opp] === DIV_OF[F.team] ? ', DIVISION' : ''}`
   // (the clock on the bug: a quarter's last tick is its 0:00, overtime's periods the right length: plays.js whenOf)
   const [nowQ, nowClock] = whenOf(tt, po).split(' ')
   const status = fin ? (row?.ot ? 'FINAL/OT' : 'FINAL') : `${nowQ} ${nowClock}`
@@ -349,7 +349,7 @@ function PlayByPlay({ F, tl, T }) {
     const yds = (res === 'T' ? 100 : at) - y0
     const plays = Math.max(1, Math.round((t1 - t0) / 27))
     const end = res === 'E' && t1 >= 3600 ? 'End of regulation' : null
-    list.push({ t: t1, key: `d${t0}`, s, word: end ?? RES_WORD[res] ?? 'Drive', txt: score?.[3] ?? null, sub: res === 'K' ? null : `${plays} ${plays === 1 ? 'play' : 'plays'} · ${yds} yds · ${mmss(t1 - t0)}`, kind: res })
+    list.push({ t: t1, key: `d${t0}`, s, word: end ?? RES_WORD[res] ?? 'Drive', txt: score?.[3] ?? null, sub: res === 'K' ? null : `${plays} ${plays === 1 ? 'play' : 'plays'}, ${yds} yds, ${mmss(t1 - t0)}`, kind: res })
   }
   for (const p of tl.kp) if (p[2] === 0 && p[0] <= T) list.push({ t: p[0] + 0.5, key: `k${p[0]}`, s: p[1] ? F.team : tl.opp, word: 'Key moment', txt: p[3], kind: 'key' })
   // (an old game, played before the drives were kept: the scoring plays)
@@ -406,7 +406,7 @@ const scaleLine = (x, f) => Object.fromEntries(Object.entries(x ?? {}).map(([k, 
 function Box({ F, row, tl, T, fin, status, owner }) {
   const B = useMemo(() => (row ? gameBox(F, row) : null), [row]) // eslint-disable-line react-hooks/exhaustive-deps
   const a = tl.opp
-  if (row && !B) return <div className="gd-list gd-box"><p className="gd-note">No box score was kept for games played before this update.</p></div>
+  if (row && !B) return <div className="gd-list gd-box"><p className="gd-note">No box score for this game.</p></div>
   if (!row || !B) {
     // the drives so far: the time with the ball, the scores, the turnovers, the punts
     const dr = (tl.dr ?? []).filter(d => d[1] <= T)
@@ -482,7 +482,7 @@ function MomentCall({ F, mv, owner, onCall, onSim }) {
   const lb = !off ? ctlFor(F, mv, 'stop') : null
   return (
     <section className="gd-call" onClick={e => e.stopPropagation()}>
-      <Chyron team={ballTeam} tag={`${mv.period === 'OT' ? 'OT' : `Q${mv.period[0]}`} ${mv.clock}`} title={SNAP_KIND[mv.kind]} sub={`${TEAM[ballTeam].nick} ball · ${where}`} />
+      <Chyron team={ballTeam} tag={`${mv.period === 'OT' ? 'OT' : `Q${mv.period[0]}`} ${mv.clock}`} title={SNAP_KIND[mv.kind]} sub={`${TEAM[ballTeam].nick} ball, ${where}`} />
       <div className="fg-dd"><b>{DOWN[mv.down]} &amp; {mv.goal ? 'GOAL' : mv.d}</b><span>{mv.goal ? 'GOAL TO GO' : `AT THE ${mv.spotTxt}`}<small>{mv.clock} LEFT IN THE {mv.period === 'OT' ? 'OVERTIME' : `${mv.period} QUARTER`}</small></span></div>
       {off ? (
         <>
@@ -502,7 +502,7 @@ function MomentCall({ F, mv, owner, onCall, onSim }) {
             {qb && <ManL3 F={F} p={qb} team={F.team} owner={owner} size="s" line="On a pass" />}
             {rb && <ManL3 F={F} p={rb} team={F.team} owner={owner} size="s" line="On a run" />}
           </div>
-          <button type="button" className="gd-sim" onClick={() => onSim(calls[0])}>Let the sim play this snap</button>
+          <button type="button" className="gd-sim" onClick={() => onSim(calls[0])}>Let the offense run it</button>
         </>
       ) : (
         <>
@@ -519,7 +519,7 @@ function MomentCall({ F, mv, owner, onCall, onSim }) {
           </div>
           {lb && <ManL3 F={F} p={lb} team={F.team} owner={owner} size="s" line="Read the back, fill the hole" />}
           <Go onClick={() => onCall('stop')}>{simple ? 'Play it' : 'Take the field'}</Go>
-          <button type="button" className="gd-sim" onClick={() => onSim('stop')}>Let the sim play this snap</button>
+          <button type="button" className="gd-sim" onClick={() => onSim('stop')}>Let the defense play it</button>
         </>
       )}
     </section>
@@ -578,7 +578,7 @@ function Final({ F, row, news, owner, onDone }) {
   return (
     <section className="gd-final" onClick={e => e.stopPropagation()}>
       <div className="gd-fin">
-        <div className="gd-fin-h" style={{ '--n': n }}><span>{tag}{row.ot ? ' · OT' : ''}</span>{Array.from({ length: n }, (_, i) => <span key={i}>{i === 4 ? 'OT' : i + 1}</span>)}<span>T</span></div>
+        <div className="gd-fin-h" style={{ '--n': n }}><span>{tag}{row.ot ? '/OT' : ''}</span>{Array.from({ length: n }, (_, i) => <span key={i}>{i === 4 ? 'OT' : i + 1}</span>)}<span>T</span></div>
         <div style={{ '--n': n }}>{T(a, qa, sa, !row.t && sa < sh)}</div>
         <div style={{ '--n': n }}>{T(h, qh, sh, !row.t && sh < sa)}</div>
       </div>
@@ -602,7 +602,7 @@ function Final({ F, row, news, owner, onDone }) {
       )}
       {news.some(x => x.k === 'inj' || x.k === 'sign') && (
         <div className="fg-tags">
-          {news.filter(x => x.k === 'inj').map(x => <Tag key={x.pid} tone="inj">{x.n.toUpperCase()}{x.what ? ` (${String(x.what).toUpperCase()})` : ''} · {x.se ? 'OUT FOR THE SEASON' : x.wk >= 4 ? `INJURED RESERVE · ${x.wk} WEEKS` : `OUT ${x.wk} ${x.wk === 1 ? 'WEEK' : 'WEEKS'}`}</Tag>)}
+          {news.filter(x => x.k === 'inj').map(x => <Tag key={x.pid} tone="inj">{x.n.toUpperCase()}{x.what ? ` (${String(x.what).toUpperCase()})` : ''}, {x.se ? 'OUT FOR THE SEASON' : x.wk >= 4 ? `INJURED RESERVE, ${x.wk} WEEKS` : `OUT ${x.wk} ${x.wk === 1 ? 'WEEK' : 'WEEKS'}`}</Tag>)}
           {news.filter(x => x.k === 'sign').map(x => <Tag key={x.pid} tone="line">SIGNED {x.n.toUpperCase()} OFF THE PRACTICE SQUAD</Tag>)}
         </div>
       )}

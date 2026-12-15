@@ -82,7 +82,7 @@ export function NbaBuildsStep({ S, go, owner, onBuild, onNext }) {
   const nick = TEAM[S.team].nick
   return (
     <div className="fsu-builds">
-      <Chyron team={S.team} tag={picks.length ? String(picks.length) : undefined} title="Build your players" sub="ROOKIES · REPLACE A STARTER AT EACH POSITION" />
+      <Chyron team={S.team} tag={picks.length ? String(picks.length) : undefined} title="Rookie builds" />
       <div className="fsu-pos">
         {SPOTS.map(spot => {
           const on = !!at(spot), m = five[spot]
@@ -116,7 +116,7 @@ export function NbaBuildsStep({ S, go, owner, onBuild, onNext }) {
           return (
             <div key={p.id} className="nb-build-row">
               <LowerThird name={B.name} pos={p.spot} num={B.num} ovr={o} photo={faceOf(B, S.team)} team={S.team} mine={owner}
-                line={`${r ? `REPLACES ${r} · ` : ''}PICK ${slot} · ${money(Array.isArray(deal) ? deal[0] : deal)}`} onClick={() => go({ naming: p.id }, 'tap')} delay={k * 40} />
+                line={`${r ? `REPLACES ${r}, ` : ''}PICK ${slot}, ${money(Array.isArray(deal) ? deal[0] : deal)}`} onClick={() => go({ naming: p.id }, 'tap')} delay={k * 40} />
               {room && <p className="nb-build-cap">{room}</p>}
               {notes[p.id] && <p className="nb-build-cap">{notes[p.id]}</p>}
               <span className="nb-fa-acts"><button type="button" onClick={() => build(p)}>Rebuild</button></span>
@@ -125,9 +125,9 @@ export function NbaBuildsStep({ S, go, owner, onBuild, onNext }) {
         })}
       </div>
       <div className="fsu-acts">
-        {done ? <Go onClick={() => { onNext(); haptic('medium') }}>{ordered.length ? 'Next: your coach' : 'No builds · to your coach'}</Go>
-          : unnamed ? <Go onClick={() => go({ naming: unnamed.id }, 'tap')}>Name your {unnamed.spot}</Go>
-            : <Go onClick={() => build(next)}>Build your {next.spot}</Go>}
+        {done ? <Go onClick={() => { onNext(); haptic('medium') }}>{ordered.length ? 'Next: head coach' : 'Skip to the head coach'}</Go>
+          : unnamed ? <Go onClick={() => go({ naming: unnamed.id }, 'tap')}>Name the {unnamed.spot}</Go>
+            : <Go onClick={() => build(next)}>Build the {next.spot}</Go>}
       </div>
     </div>
   )
@@ -176,14 +176,14 @@ export function NbaNameStep({ S, id, owner, onDone }) {
         <input className="fsu-in" value={last} onChange={e => setLast(cleanName(e.target.value))} placeholder="LAST" autoComplete="off" autoCapitalize="words" spellCheck={false} aria-label="Last name" />
         <button type="button" className="fsu-rand" onClick={() => { const n = randomFirstLast({ first, last }); setFirst(n.first); setLast(n.last); sfx('tap') }} aria-label="Random name"><IconSpin size={18} /></button>
       </div>
-      <span className="fsu-lbl">NUMBER<small>0-99 · NOT WORN ON THE {TEAM[S.team].nick.toUpperCase()}</small></span>
+      <span className="fsu-lbl">NUMBER<small>0-99, NOT WORN ON THE {TEAM[S.team].nick.toUpperCase()}</small></span>
       <div className="fsu-nums" role="radiogroup" aria-label="Jersey number">
         {shown.map(n => <button key={n} type="button" role="radio" aria-checked={num === n} className={num === n ? 'is-on' : ''} onClick={() => { setNum(n); sfx('tap') }}>{n}</button>)}
         {!all && free.length > shown.length && <button type="button" className="fsu-nums-more" onClick={() => setAll(true)}>ALL</button>}
       </div>
       <div className="fsu-deal">
         <Fact v={`NO. ${slot}`} label="DRAFT SLOT" size={28} />
-        <Fact v={money(Array.isArray(deal) ? deal[0] : deal)} label="ROOKIE SCALE · 4 YRS" size={28} />
+        <Fact v={money(Array.isArray(deal) ? deal[0] : deal)} label="ROOKIE SCALE, 4 YRS" size={28} />
       </div>
       <div className="fsu-acts">{!ok && <p className="fsu-hint">Give him a first and last name to sign him.</p>}<Go onClick={() => ok && onDone({ name: `${first.trim()} ${last.trim()}`, num, face })} disabled={!ok}>Sign him</Go></div>
     </div>

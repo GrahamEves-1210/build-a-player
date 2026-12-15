@@ -27,7 +27,7 @@ const queryOf = q => ({ pos: q.pos, ...(q.o && { minO: q.o }), ...(AGE_Q[q.a] ??
 const nick = s => TEAM[s]?.nick ?? s
 const pkI = e => (typeof e === 'number' ? e : e?.i ?? null)
 const entryText = (F, e) => { const k = F.picks?.[pkI(e)]; return k ? pickText(F, e?.top ? { ...k, pr: { top: e.top } } : k) : '' }
-const dealLine = p => (p.y > 0 ? `${money(p.$)} · ${p.y} ${p.y === 1 ? 'YR' : 'YRS'}` : 'DEAL UP')
+const dealLine = p => (p.y > 0 ? `${money(p.$)}, ${p.y} ${p.y === 1 ? 'YR' : 'YRS'}` : 'DEAL UP')
 // (why a man can't go, short enough for his bar)
 const lockLine = w => { const d = w.match(/until (\w+) (\d+)/); return d ? `NOT TRADABLE UNTIL ${d[1].slice(0, 3).toUpperCase()} ${d[2]}` : /no-trade/.test(w) ? 'NO-TRADE CLAUSE' : /own build/.test(w) ? 'FRANCHISE BUILD' : 'NOT TRADABLE NOW' }
 const toTop = () => { try { const b = document.querySelector('.fh-scroll'); if (b) requestAnimationFrame(() => b.scrollTo({ top: 0 })) } catch { /* (no scroll box) */ } }
@@ -92,7 +92,7 @@ function Shop({ F, st, up, make, onOpen, onMan }) {
               const on = ga.includes(p.i), why = CAP_SIM.whyNot(F, F.team, p)
               return (
                 <div key={p.i} className={`tr-pick-man${on ? ' is-on' : ''}${why ? ' is-off' : ''}`}>
-                  <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={why ? lockLine(why) : `AGE ${p.ag} · ${dealLine(p)}`} onClick={why ? undefined : () => tap('ga', p.i)} />
+                  <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" line={why ? lockLine(why) : `AGE ${p.ag}, ${dealLine(p)}`} onClick={why ? undefined : () => tap('ga', p.i)} />
                   {on && <span className="tr-check" aria-label="On the block">✓</span>}
                 </div>
               )
@@ -102,7 +102,7 @@ function Shop({ F, st, up, make, onOpen, onMan }) {
           <div className="tr-picks">
             {picks.map(k => (
               <button key={k.i} type="button" className={`tr-pk${pa.includes(k.i) ? ' is-on' : ''}`} onClick={() => tap('pa', k.i)} aria-pressed={pa.includes(k.i)}>
-                <b>{k.y} · RD {k.r}</b><small>{k.o !== F.team ? `FROM ${k.o}` : k.n ? `NO. ${k.n}` : 'OWN PICK'}</small>
+                <b>{k.y}, RD {k.r}</b><small>{k.o !== F.team ? `FROM ${k.o}` : k.n ? `NO. ${k.n}` : 'OWN PICK'}</small>
               </button>
             ))}
             {!picks.length && <p className="tr-hint">No picks left to trade</p>}
@@ -144,7 +144,7 @@ function Find({ F, st, up, make, onOpen, onMan }) {
       <div className="tf-opt nb-tf-pos" role="radiogroup" aria-label="Position">
         {FIND_POS.map(p => <button key={p} type="button" role="radio" aria-checked={q.pos === p} className={q.pos === p ? 'is-on' : ''} onClick={() => setQ({ pos: p })}>{p}</button>)}
       </div>
-      <Fold title="Filters" right={filters.length ? filters.join(' · ') : 'ANY RATING, AGE, SALARY'} className="tf-fold">
+      <Fold title="Filters" right={filters.length ? filters.join(', ') : 'ANY RATING, AGE, SALARY'} className="tf-fold">
         {row('OVR', OVRS, 'o')}
         {row('AGE', AGES, 'a')}
         {row('SALARY', PAYS, 'm')}
@@ -161,7 +161,7 @@ function Find({ F, st, up, make, onOpen, onMan }) {
             <Fold key={`${q.pos}-${R.list.length ? 1 : 0}`} title="Not available" right={R.no.length} open={!R.list.length} className="tf-fold">
               {R.no.slice(0, 8).map(r => (
                 <div key={r.p.i} className="tf-no" style={fkVars(r.s)}>
-                  <LowerThird name={r.p.n} pos={r.p.p} num={r.p.num} ovr={r.p.o} photo={manPhoto(F, r.p)} team={r.s} size="s" line={`${nick(r.s).toUpperCase()} · AGE ${r.p.ag}`} onClick={() => onMan(r.p.i)} />
+                  <LowerThird name={r.p.n} pos={r.p.p} num={r.p.num} ovr={r.p.o} photo={manPhoto(F, r.p)} team={r.s} size="s" line={`${nick(r.s).toUpperCase()}, AGE ${r.p.ag}`} onClick={() => onMan(r.p.i)} />
                   <p>{teamWords(r.text)}</p>
                 </div>
               ))}
@@ -175,7 +175,7 @@ function Find({ F, st, up, make, onOpen, onMan }) {
 }
 
 function More({ left, onClick }) {
-  return <div className="nb-by nb-tf-more"><button type="button" onClick={() => { onClick(); sfx('tap') }}>{`Show ${Math.min(PAGE, left)} more · ${left} left`}</button></div>
+  return <div className="nb-by nb-tf-more"><button type="button" onClick={() => { onClick(); sfx('tap') }}>{`Show ${Math.min(PAGE, left)} more, ${left} left`}</button></div>
 }
 
 // ── One deal the finder found ────────────────────────────────────────────────
@@ -206,7 +206,7 @@ function Found({ F, d, g, sit, man = null, make, onOpen, onMan, year }) {
         </>
       ) : (
         <div className="tf-cost">
-          {theirs.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={s} size="s" line={`AGE ${p.ag} · ${dealLine(p)}`} onClick={() => onMan(p.i)} />)}
+          {theirs.map(p => <LowerThird key={p.i} name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={s} size="s" line={`AGE ${p.ag}, ${dealLine(p)}`} onClick={() => onMan(p.i)} />)}
           {pk(d.pb)}
         </div>
       )}
@@ -214,7 +214,7 @@ function Found({ F, d, g, sit, man = null, make, onOpen, onMan, year }) {
       <div className="tf-nums">
         <span className={Math.abs(g.lean) < 0.08 ? 'is-even' : ''}><small>VALUE</small><b>{leanShort(F, s, g.lean)}</b></span>
         {!F.noCap && <span><small>PAYROLL AFTER</small><b>{money(pay)}</b></span>}
-        {cut.length > 0 && <span className="tf-cut"><small>ROSTER SPOT</small><b>{cut.map(x => `${nick(x.s)} waive ${x.n}`).join(' · ')}</b></span>}
+        {cut.length > 0 && <span className="tf-cut"><small>ROSTER SPOT</small><b>{cut.map(x => `${nick(x.s)} waive ${x.n}`).join(', ')}</b></span>}
       </div>
       <div className="tr-acts tr-acts--2">
         <Go onClick={() => make(d)}>{man ? 'Make the trade' : 'Accept'}</Go>

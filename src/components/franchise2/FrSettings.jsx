@@ -57,7 +57,7 @@ export default function FrSettings({ rules, onRules, nick, capWhat, note = null,
         {note}
       </section>
       <section className="fr-set-sec">
-        <Chyron tone="ink" size="s" title="THIS DEVICE" />
+        <Chyron tone="ink" size="s" title="DISPLAY" />
         <div className="fr-rules">
           <Switch mode={simple ? 'on' : 'off'} modes={ONOFF} what={SIMPLE_WHAT} title="Simple UI" sub="for slower phones and laptops"
             onPick={m => setSimpleUI(m === 'on')} cls={CLS} />

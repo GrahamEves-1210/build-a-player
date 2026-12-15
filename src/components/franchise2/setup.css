@@ -33,16 +33,13 @@
 .fsu-pace-note { margin: 0; font-family: var(--fk-b); font-size: 14px; color: var(--fk-mute); }
 .fsu-steps li {
   display: flex; align-items: baseline; gap: 5px; min-width: 0; padding: 6px 0 5px 7px; overflow: hidden; white-space: nowrap;
-  font-size: 14px; letter-spacing: 0.6px; color: var(--fk-dim); background: var(--fk-g1); box-shadow: inset 0 -3px 0 var(--fk-g3);
+  font-size: 14px; letter-spacing: 0.6px; color: var(--fk-dim);
 }
-.fsu-steps li b { font-family: var(--fk-d); font-weight: 400; font-size: 13px; letter-spacing: 0; }
-.fsu-steps li.is-done { color: var(--fk-ag); box-shadow: inset 0 -3px 0 var(--fk-ag-mid); }
-.fsu-steps li.is-on { color: var(--fk-ag-ink); background: var(--fk-chrome); box-shadow: inset 0 -3px 0 var(--fk-ag-lo); }
-/* (a phone, with the wider side gutter: the number over the word, so PLAYERS fits whole at 360) */
+.fsu-steps li.is-on { color: #fff; }
+/* (a phone: tighter, so PLAYERS fits whole at 360) */
 @media (max-width: 560px) {
   .fsu-steps { gap: 2px; }
-  .fsu-steps li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 40px; padding: 0 0 3px 6px; font-size: 13px; letter-spacing: 0.3px; line-height: 1; }
-  .fsu-steps li b { font-size: 13px; line-height: 1; }
+  .fsu-steps li { padding: 6px 0 5px 4px; font-size: 13px; letter-spacing: 0.3px; }
 }
 
 .fsu-body { max-width: 600px; margin: 0 auto; padding-top: 14px; animation: fsu-in .26s cubic-bezier(.2,.9,.25,1) both; }
@@ -53,7 +50,7 @@
 .fsu-lbl small { font-size: 14px; letter-spacing: 0.6px; color: var(--fk-dim); }
 
 /* ── The team wall ─────────────────────────────────────────────────────── */
-.fsu-div { display: grid; gap: 5px; animation: fsu-in .3s calc(var(--d, 0ms)) both; }
+.fsu-div { display: grid; gap: 5px; }
 .fsu-div-lbl { font-size: 14px; letter-spacing: 0.6px; color: var(--fk-mute); }
 .fsu-div-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .fsu-tm {
@@ -96,7 +93,7 @@
 .fsu-blist { display: grid; gap: 6px; }
 .fsu-empty {
   display: flex; align-items: stretch; height: 64px; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; text-align: left; font: inherit;
-  box-shadow: inset 0 0 0 1px var(--fk-line2); animation: fk-in .3s var(--d, 0ms) both;
+  box-shadow: inset 0 0 0 1px var(--fk-line2);
 }
 .fsu-empty-pos { display: grid; place-items: center; width: 72px; background: var(--fk-g3); font-family: var(--fk-d); font-size: 26px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 .fsu-empty-txt { flex: 1; display: grid; align-content: center; gap: 2px; padding-left: 10px; line-height: 1; }
@@ -152,7 +149,7 @@
 .fsu-line.is-in .fsu-line-lbl b { color: #fff; }
 .fsu-line.is-in .fsu-line-lbl small { color: var(--fk-mute); }
 .fsu-lines.is-choosing .fsu-line.is-in { opacity: .5; }
-.fsu-line.is-offer { cursor: pointer; background: var(--fk-g2); box-shadow: inset 0 0 0 2px var(--tc, #fff); animation: fk-in .26s var(--d, 0ms) both; }
+.fsu-line.is-offer { cursor: pointer; background: var(--fk-g2); box-shadow: inset 0 0 0 2px var(--tc, #fff); }
 .fsu-line.is-offer .fsu-line-lbl b { color: #fff; }
 .fsu-line.is-offer .fsu-line-lbl small { color: var(--fk-text); }
 .fsu-line.is-offer:active { transform: translateY(1px); }
@@ -167,7 +164,7 @@
 .fsu-opt {
   display: grid; gap: 3px; padding: 13px 34px 11px 14px; border: 0; text-align: left; font: inherit; color: #fff; cursor: pointer; line-height: 1;
   background: var(--fk-g1); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  animation: fk-in .3s var(--d, 0ms) both;
+
 }
 .fsu-opt b { font-family: var(--fk-d); font-weight: 400; font-size: 27px; letter-spacing: .3px; }
 .fsu-opt small { font-size: 15px; letter-spacing: 0.6px; color: var(--fk-mute); }
@@ -178,7 +175,6 @@
 /* (a phone: the head coach's style on a row of its own; a long one wrapped under HC and led with a stray dot) */
 @media (max-width: 520px) {
   .fsu-who-prev.fk-l3--l .fk-l3-line { flex-basis: 100%; }
-  .fsu-who-prev.fk-l3--l .fk-l3-meta > .fk-l3-line::before { content: none; }
 }
 .fsu-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 /* a build's faces (NameForm): eight and MORE, three across on a phone; on a computer as many as fit at about 120 px */
@@ -187,12 +183,12 @@
 /* (a drawn face is framed the way an ESPN headshot is: the square fills the box, the head centred near the top) */
 .fsu-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .fsu-face.is-on { background: var(--tc); box-shadow: inset 0 0 0 3px #fff; }
-.fsu-face-more { display: grid; place-items: center; align-content: center; gap: 4px; color: #0b0d10; font-size: 16px; letter-spacing: 0.8px; background: linear-gradient(180deg, #f2f4f6 0%, #c9ced4 48%, #e6e9ec 52%, #aab0b7 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25); }   /* (the face pages' MORE: chrome like the mode's buttons, so it reads as a button; owner 11-18) */
+.fsu-face-more { display: grid; place-items: center; align-content: center; gap: 4px; color: #0b0d10; font-size: 16px; letter-spacing: 0.8px; background: var(--fk-chrome); }   /* (the face pages' MORE: chrome like the mode's buttons, so it reads as a button; owner 11-18) */
 .fsu-face-more small { color: #0b0d10; font-weight: 700; }
-@media (hover: hover) and (pointer: fine) { .fsu-face-more:hover { background: linear-gradient(180deg, #ffffff 0%, #d6dadf 50%, #b9bfc5 100%); } }
+@media (hover: hover) and (pointer: fine) { .fsu-face-more:hover { background: #eef0f2; } }
 
 /* ── The coach card ────────────────────────────────────────────────────── */
-.fsu-cc { background: var(--fk-g1); animation: fk-in .34s var(--d, 0ms) both; }
+.fsu-cc { background: var(--fk-g1); }
 .fsu-cc-top { display: flex; align-items: stretch; height: 150px; box-shadow: inset 0 -3px 0 var(--tc2, #fff); }
 .fsu-cc.is-small .fsu-cc-top { height: 86px; }
 .fsu-cc-slab { position: relative; flex: none; width: 112px; overflow: hidden; background: var(--tc); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
@@ -213,7 +209,7 @@
 .fsu-cc-ovr > small { font-size: 16px; letter-spacing: 2px; color: #4a4f57; }
 .fsu-cc.is-small .fsu-cc-ovr { width: 70px; }
 .fsu-cc-lines { display: grid; gap: 12px; padding: 14px 14px 16px; }
-.fsu-cc-line { display: grid; gap: 3px; animation: fk-in .3s var(--d, 0ms) both; }
+.fsu-cc-line { display: grid; gap: 3px; }
 .fsu-cc-from { display: inline-flex; align-items: center; gap: 5px; justify-self: end; font-size: 13px; letter-spacing: 0.6px; color: var(--fk-dim); }
 
 @media (min-width: 900px) {
@@ -250,7 +246,7 @@ html.bap-reduce-motion :is(.fsu-body, .fsu-div, .fsu-empty, .fsu-line, .fsu-line
 .fsu-hero-turn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: transparent; pointer-events: none; }
 .fsu-slot {
   position: relative; display: flex; align-items: center; gap: 0; height: 104px; padding: 0; border: 0; overflow: hidden; text-align: left; font: inherit; cursor: pointer;
-  background: var(--tc, var(--fk-g1)); color: var(--tct, #fff); box-shadow: inset 0 -4px 0 var(--tc2, var(--fk-g3)); animation: fk-in .32s var(--d, 0ms) both;
+  background: var(--tc, var(--fk-g1)); color: var(--tct, #fff); box-shadow: inset 0 -4px 0 var(--tc2, var(--fk-g3));
 }
 .fsu-slot.is-empty { background: transparent; box-shadow: inset 0 0 0 1px rgba(196,201,208,.34); }
 /* (the slot's number: a chrome tab, the mode's frame around the team's slab) */

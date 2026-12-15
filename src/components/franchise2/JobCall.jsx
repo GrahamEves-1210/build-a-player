@@ -13,7 +13,7 @@ export default function JobCall({ F, TEAM, take, rec, ovr, league = 'NFL' }) {
   const pick = s => { take(s); sfx(s ? 'whistle' : 'tap'); haptic('medium'); try { document.querySelector('.fh-scroll')?.scrollTo(0, 0) } catch { /* */ } }
   return (
     <section className="jc" aria-label={fired ? 'Fired' : 'A job offer'}>
-      <Chyron team={J.from} tone={fired ? 'l' : undefined} size="l" title={fired ? 'FIRED' : 'PERMISSION TO INTERVIEW'} sub={`${from.name.toUpperCase()} · ${J.rec}`} />
+      <Chyron team={J.from} tone={fired ? 'l' : undefined} size="l" title={fired ? 'FIRED' : 'PERMISSION TO INTERVIEW'} sub={`${from.name.toUpperCase()}, ${J.rec}`} />
       <p className="jc-lede">
         {fired
           ? `The ${from.nick} have fired head coach ${name} after a ${J.rec} season${J.yrs > 1 ? `, his ${ord(J.yrs)} with the team` : ''}. ${J.offers.length > 1 ? `${J.offers.length} teams with an opening have called about the job` : 'One team with an opening has called about the job'}.`
@@ -23,13 +23,12 @@ export default function JobCall({ F, TEAM, take, rec, ovr, league = 'NFL' }) {
         {J.offers.map(s => (
           <div key={s} className="jc-team" style={fkVars(s)}>
             <span className="jc-logo"><KLogo s={s} size={44} /></span>
-            <span className="jc-txt"><b>{TEAM[s].name}</b><small>{`${rec(s)} LAST SEASON · TEAM OVR ${ovr(s)}`}</small></span>
+            <span className="jc-txt"><b>{TEAM[s].name}</b><small>{`${rec(s)} LAST SEASON, TEAM OVR ${ovr(s)}`}</small></span>
             <Go onClick={() => pick(s)}>Take the job</Go>
           </div>
         ))}
       </div>
       {!fired && <button type="button" className="fh-textbtn jc-stay" onClick={() => pick(null)}>{`Stay with the ${from.nick}`}</button>}
-      <p className="jc-note">{`The players stay with the team they're signed to: a new job means a new ${league} roster, its staff and its cap.`}</p>
     </section>
   )
 }

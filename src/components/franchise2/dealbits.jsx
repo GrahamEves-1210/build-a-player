@@ -32,7 +32,7 @@ export function LastLine({ F, p, className = '' }) {
   return (
     <span className={`dl-last ${className}`}>
       <KLogo s={L.team} size={18} />
-      <span><i>{year} · {L.gp} G</i> {statLine(p, L.t)}</span>
+      <span><i>{year}, {L.gp} G</i> {statLine(p, L.t)}</span>
     </span>
   )
 }
@@ -63,7 +63,7 @@ export function Terms({ o, set, lo, hi }) {
           {BONUS.map(([k], j) => <button key={k} type="button" role="radio" aria-checked={o.b === j} className={o.b === j ? 'is-on' : ''} onClick={() => { set({ ...o, b: j }); sfx('tap') }}>{k}</button>)}
         </div>
       </div>
-      <p className="dl-sum"><span>TOTAL <b>{money(o.$ * o.y)}</b></span><span>BONUS <b>{money(bonusOf(o))}</b></span><span>{o.b ? 'MORE GUARANTEED · MORE DEAD MONEY IF CUT' : 'THE USUAL SHARE'}</span></p>
+      <p className="dl-sum"><span>TOTAL <b>{money(o.$ * o.y)}</b></span><span>BONUS <b>{money(bonusOf(o))}</b></span><span>{o.b ? 'MORE GUARANTEED, MORE DEAD MONEY IF CUT' : 'THE USUAL SHARE'}</span></p>
     </div>
   )
 }
@@ -90,9 +90,9 @@ export function ExtTalks({ F, act, p }) {
   const [o, setO] = useState(null)
   const e = extOk(F, p)
   const t = e.t
-  if (!e.ok && !t) return e.why ? <p className="dl-ext-why">{`EXTENSION · ${e.why}`}</p> : null
+  if (!e.ok && !t) return e.why ? <p className="dl-ext-why">{`EXTENSION: ${e.why}`}</p> : null
   if (t?.st === 1) return <p className="dl-ext-done"><b>EXTENDED</b>{`${t.c.y} new ${t.c.y === 1 ? 'year' : 'years'} at ${money(t.c.$)} a year, ${money(t.c.$ * t.c.y)} in all`}</p>
-  if (t?.st === 2) return <p className="dl-ext-why">{`EXTENSION · ${SAY.hold.toUpperCase()}`}</p>
+  if (t?.st === 2) return <p className="dl-ext-why">{`EXTENSION: ${SAY.hold.toUpperCase()}`}</p>
   if (!on || !t || !o) {
     const begin = () => { const x = act(X => openExt(X, p.i)); if (x) setO({ $: r1(Math.max(minimumFor(p.ag, F.year + 1), x.c.$ * 0.93)), y: x.c.y, b: 0 }); setOn(true); sfx('tap') }
     return <div className="dl-ext"><Go ghost onClick={begin} sub={`${p.y} ${p.y === 1 ? 'YEAR' : 'YEARS'} LEFT ON HIS DEAL`}>Offer an extension</Go></div>
@@ -114,10 +114,10 @@ export function ExtTalks({ F, act, p }) {
       </div>
       <p className={`dl-say is-${t.say}`}>{SAY[t.say]}</p>
       <Terms o={o} set={setO} lo={minimumFor(p.ag, F.year + 1)} hi={r1(Math.max(t.c.$ * 1.25, t.d * 1.25))} />
-      <p className="dl-meet">{`THE NEW MONEY STARTS IN ${F.year + p.y}${worthOf(p, o) >= t.d * 0.995 ? ' · AT HIS NUMBER: HE SIGNS' : ''}`}</p>
+      <p className="dl-meet">{`THE NEW MONEY STARTS IN ${F.year + p.y}${worthOf(p, o) >= t.d * 0.995 ? ', AT HIS NUMBER: HE SIGNS' : ''}`}</p>
       <div className="dl-alt">
-        <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)} · ${money(o.$ * o.y)}` : 'NOT ENOUGH ROOM NEXT YEAR'}>Make the offer</Go>
-        <Go ghost onClick={take} disabled={!fitsAsk} sub={`${money(t.c.$)} · ${yrs(t.c.y)}`}>Sign at his number</Go>
+        <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)}, ${money(o.$ * o.y)}` : 'NOT ENOUGH ROOM NEXT YEAR'}>Make the offer</Go>
+        <Go ghost onClick={take} disabled={!fitsAsk} sub={`${money(t.c.$)}, ${yrs(t.c.y)}`}>Sign at his number</Go>
       </div>
     </section>
   )

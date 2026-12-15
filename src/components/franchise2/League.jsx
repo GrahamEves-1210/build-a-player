@@ -56,13 +56,13 @@ function Standings({ F, onTeam }) {
       <div className="fd-cols">
       {DIVISIONS.filter(d => d.conf === conf).map((d, di) => (
         <section key={d.name} className="fd-div" style={{ '--d': `${di * 50}ms` }}>
-          <div className="fd-room-h"><b>{d.name.toUpperCase()}</b><small>W-L · DIV</small></div>
+          <div className="fd-room-h"><b>{d.name.toUpperCase()}</b><small>W-L / DIV</small></div>
           {S.div[d.name].map((s, i) => {
             const r = S.R[s], k = Math.max(0.1, pct(s))
             return (
               <button type="button" key={s} className={`fd-bar${s === F.team ? ' is-me' : ''}`} style={{ ...fkVars(s), '--k': k, '--d': `${di * 50 + i * 40}ms` }} onClick={() => onTeam(s)} aria-label={`${TEAM[s].nick}: roster and team stats`}>
                 <span className="fd-bar-fill"><KLogo s={s} size={26} /><b>{TEAM[s].nick.toUpperCase()}</b>{i === 0 && r.w + r.l + r.t > 0 && <em>1</em>}</span>
-                <span className="fd-bar-rec"><b>{recText(r)}</b><small>{r.dw}-{r.dl}{r.dt ? `-${r.dt}` : ''}{r.strk ? ` · ${streakText(r.strk)}` : ''}</small></span>
+                <span className="fd-bar-rec"><b>{recText(r)}</b><small>{r.dw}-{r.dl}{r.dt ? `-${r.dt}` : ''}{r.strk ? `, ${streakText(r.strk)}` : ''}</small></span>
               </button>
             )
           })}
@@ -140,7 +140,7 @@ function Scores({ F }) {
             <div key={i} className={`fd-game${me ? ' is-me' : ''}`} aria-label={scoreText(g)}>
               <span className={aw ? 'is-w' : 'is-l'} style={fkVars(g.a)}><KLogo s={g.a} size={24} /><b /><strong>{g.as}</strong></span>
               <span className={hw ? 'is-w' : 'is-l'} style={fkVars(g.h)}><KLogo s={g.h} size={24} /><b /><strong>{g.hs}</strong></span>
-              <small>{g.ot ? 'F/OT' : 'FINAL'}{DIV_OF[g.h] === DIV_OF[g.a] ? ' · DIV' : ''}</small>
+              <small>{g.ot ? 'F/OT' : 'FINAL'}{DIV_OF[g.h] === DIV_OF[g.a] ? ', DIV' : ''}</small>
             </div>
           )
         })}

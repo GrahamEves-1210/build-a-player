@@ -73,7 +73,7 @@ export function CoachSpin({ S, go, onDone, onKeep, lg = FB_COACH }) {
   const grade = coachGrade(Object.fromEntries(CTYPES.filter(t => cb.lines[t]).map(t => [t, cb.lines[t].v])))
   return (
     <div className="fsu-cspin">
-      <Chyron team={team} tag={`${Math.min(5, filled + (cb.cur ? 1 : 0)) || 1}/5`} title="Build your coach" sub="TAKE ONE RATING FROM EACH COACH" right={grade != null ? <span className="fsu-chy-ovr">{grade}<small>GRADE</small></span> : null} />
+      <Chyron team={team} tag={`${Math.min(5, filled + (cb.cur ? 1 : 0)) || 1}/5`} title="Build the head coach" sub="TAKE ONE RATING FROM EACH COACH" right={grade != null ? <span className="fsu-chy-ovr">{grade}<small>GRADE</small></span> : null} />
       <div className="fsu-reel reels-row">
         <SlotReel label="HEAD COACHES" items={items} spinning={spinning} idle={false} locked={!!landed}
           getDisplay={c => c.name.toUpperCase()} getSub={c => TEAM[c.team]?.name.toUpperCase()}
@@ -102,7 +102,7 @@ export function CoachSpin({ S, go, onDone, onKeep, lg = FB_COACH }) {
       </div>
       <div className="fsu-acts">
         {done ? <Go onClick={onDone}>Pick a style</Go>
-          : landed ? <Go ghost onClick={respin} disabled={cb.rs >= RESPINS}><IconSpin size={16} /> RESPIN · {Math.max(0, RESPINS - cb.rs)}</Go>
+          : landed ? <Go ghost onClick={respin} disabled={cb.rs >= RESPINS}><IconSpin size={16} /> RESPIN {Math.max(0, RESPINS - cb.rs)}</Go>
             : <Go onClick={spin} disabled={spinning}>{spinning ? 'Spinning' : filled ? 'Spin again' : 'Spin'}</Go>}
         {own && !done && !landed && <Go ghost onClick={onKeep} disabled={spinning}>Keep {lastOf(own.name)}</Go>}
       </div>
@@ -162,7 +162,7 @@ export function CoachWho({ S, go, owner, onDone, lg = FB_COACH }) {
   const name = `${first} ${last}`.trim()
   return (
     <div className="fsu-who">
-      <Chyron team={S.team} title="Your coach" />
+      <Chyron team={S.team} title="Head coach" />
       <LowerThird className="fsu-who-prev" size="l" name={name || 'Head Coach'} pos="HC" team={S.team} photo={coachFace(c, S.team, lg)} stat={{ v: coachGrade(Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t]?.v]))), label: 'GRADE' }} line={STYLES[c.style]?.name} />
       <div className="fsu-name">
         <input className="fsu-in" value={first} onChange={e => set({ first: cleanName(e.target.value) })} placeholder="FIRST" autoComplete="off" autoCapitalize="words" spellCheck={false} aria-label="Coach's first name" />
@@ -231,7 +231,7 @@ export function CoachReveal({ S, owner, onStart, onRules, lg = FB_COACH, capWhat
   const from = kept ? null : Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t] ? [S.cb.lines[t].from, S.cb.lines[t].t] : null]))
   return (
     <div className="fsu-reveal">
-      <Chyron team={S.team} title={`${TEAM[S.team].nick} ${kept ? 'keep' : 'hire'} ${lastOf(name)}`} sub={kept ? (real?.since < kept.y ? `HEAD COACH SINCE ${real.since}` : 'HEAD COACH · FIRST SEASON') : real ? lg.hireSub(real) : 'HEAD COACH'} />
+      <Chyron team={S.team} title={`${TEAM[S.team].nick} ${kept ? 'keep' : 'hire'} ${lastOf(name)}`} sub={kept ? (real?.since < kept.y ? `HEAD COACH SINCE ${real.since}` : 'HEAD COACH, FIRST SEASON') : real ? lg.hireSub(real) : 'HEAD COACH'} />
       <CoachCard c={card} team={S.team} from={from} lg={lg} />
       {children}
       {/* (the league rules, kept for the save and changed any time on the hub: Rules.jsx) */}
