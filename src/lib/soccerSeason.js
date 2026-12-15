@@ -1,7 +1,7 @@
 // Soccer's season: the story cards (lib/scenarios.js) and the in-match moments (lib/gameMoments.js), registered when
 // soccer loads (lib/careerSoccer.js imports this). Its own file, so football and basketball never download it.
 import { registerScenarios, o, gam, mix, INJURY, PO_INJURY } from './scenarios'
-import { registerMoments, odds, sub, score, pc, outs } from './gameMoments'
+import { registerMoments, odds, sub, score, outs, oddsWord } from './gameMoments'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SOCCER: a striker's season (c.nick is the club's full name)
@@ -184,16 +184,16 @@ function soccerMoment(c, g) {
     const eq = Math.round((1 - second.p) * 0.3 * 100) / 100
     return { title: `A goal up, ${nth(at)} minute`, body: `${score(g.mySc, g.oppSc)} against ${opp}, and they're throwing everyone forward. The ball is cleared to him.`, options: [
       { id: 'hold', label: 'Hold it up in the corner', outcomes: [{ p: hold.p, ...fcStay(g.mySc, g.oppSc, {}, `He wins a corner, then a throw, then a free kick. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'SAW IT OUT', true) }, { p: 1 - hold.p, ...fcStay(g.mySc, g.mySc, {}, `Muscled off it, and they break to equalise. ${score(g.mySc, g.mySc)}.`, 'LATE EQUALISER CONCEDED') }],
-        sub: `${pc(hold.p)}${hold.why ? ` (his ${hold.why})` : ''}: the win. Otherwise they equalise.` },
+        sub: `${oddsWord(hold.p)}${hold.why ? ` (his ${hold.why})` : ''}: the win. Otherwise they equalise.` },
       { id: 'second', label: 'Run at goal for the second', outcomes: [{ p: second.p, ...fcWin(g.mySc + 1, g.oppSc, goal(0.38), `Away on his own, and he finishes it. ${c.nick} win ${score(g.mySc + 1, g.oppSc)}.`, 'PUT IT AWAY') }, { p: eq, ...fcStay(g.mySc, g.mySc, missed(0.38, true, true), `Saved, and they go straight up the other end. ${score(g.mySc, g.mySc)}.`, 'LATE EQUALISER CONCEDED') }, { p: Math.max(0, 1 - second.p - eq), ...fcStay(g.mySc, g.oppSc, missed(0.38, true, true), `Saved, but they can't find an equaliser. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'HELD ON', true) }],
-        sub: `${pc(second.p)}${second.why ? ` (his ${second.why})` : ''}: a second goal. ${pc(eq)} they break and equalise.` },
+        sub: `${oddsWord(second.p)}${second.why ? ` (his ${second.why})` : ''}: a second goal. Push too far and they break and equalise.` },
     ] }
   }
   if (m >= 3) {
     const stay = odds(c, 0.32, ['finishing', 'positioning'])
     return { title: `${score(g.mySc, g.oppSc)} up, the board goes up`, body: `${c.nick} are cruising against ${opp}. The manager wants to bring him off and rest his legs.`, options: [
       { id: 'stay', label: 'Ask to stay on', outcomes: outs([{ p: stay.p * 0.95, ...fcStay(g.mySc + 1, g.oppSc, goal(0.25), `One more for the season: ${score(g.mySc + 1, g.oppSc)}.`, 'ANOTHER ONE', true) }, { p: (1 - stay.p) * 0.95, ...fcStay(g.mySc, g.oppSc, {}, 'Nothing more in it, but he played the full ninety.', 'FULL NINETY', true) }, { p: 0.05, good: false, line: 'A knock in the last minute. He misses the next two.', tag: 'HURT LATE ON', game: { add: {} }, sit: 2, sitTag: 'INJURED' }]),
-        sub: `${pc(stay.p * 0.95)}: another goal. 5% he picks up a knock and misses two matches.` },
+        sub: `${oddsWord(stay.p * 0.95)}: another goal. A small risk he picks up a knock and misses two matches.` },
       { id: 'off', label: 'Come off, save the legs', effect: { outcomes: [{ p: 1, good: true, line: 'A standing ovation, and his feet up.', tag: 'RESTED', game: { add: {} } }] }, sub: 'Nothing more tonight, no risk.' },
     ] }
   }

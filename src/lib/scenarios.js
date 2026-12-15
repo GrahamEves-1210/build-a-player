@@ -204,8 +204,9 @@ const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s)
 export function describe(e, c, scope = '') {
   if (!e || !Object.keys(e).filter(k => k !== 'line' && k !== 'tag').length) return 'Nothing changes.'
   if (e.gamble) {
-    const p = Math.round(e.gamble.p * 100)
-    return `${p}%: ${lc(describe(e.gamble.hit, c, scope))} · ${100 - p}%: ${lc(describe(e.gamble.miss, c, scope))}`
+    const p = e.gamble.p
+    const how = p >= 0.75 ? 'Most likely' : p >= 0.55 ? 'Probably' : p >= 0.45 ? 'A coin flip' : p >= 0.25 ? 'Maybe' : 'A long shot'
+    return `${how}: ${lc(describe(e.gamble.hit, c, scope))}. If not: ${lc(describe(e.gamble.miss, c, scope))}`
   }
   const parts = []
   // a Career deal: the team's grades, recalculated with him on the roster
@@ -213,8 +214,10 @@ export function describe(e, c, scope = '') {
   for (const [t, d] of Object.entries(e.attr || {})) if (d) parts.push(`${sign(d)} ${c.L(t)}`)
   // (soccer in football's words: a match, the attack, the defence)
   const fc = !!c?.isSoccer, game1 = fc ? 'match' : 'game', games = fc ? 'matches' : 'games'
-  if (e.team?.off) parts.push(`${fc ? 'team attack' : 'team offense'} ${sign(e.team.off)}`)
-  if (e.team?.def) parts.push(`${fc ? 'team defence' : 'team defense'} ${sign(e.team.def)}`)
+  // (the team's change in words, no numbers: a lift, a big lift, a hit)
+  const teamWord = (v, side) => (v > 0 ? `${v >= 1 ? 'a big lift' : 'a lift'} for the ${side}` : `${v <= -1 ? 'a big hit' : 'a hit'} to the ${side}`)
+  if (e.team?.off) parts.push(teamWord(e.team.off, fc ? 'attack' : 'offense'))
+  if (e.team?.def) parts.push(teamWord(e.team.def, fc ? 'defence' : 'defense'))
   let s = parts.join(', ')
   if (e.trade && !s) s = fc ? 'joins the squad; the team grades hold' : 'joins the roster; the team grades hold'
   if (s && e.window) s += ` for ${e.window} ${e.window === 1 ? game1 : games}`
@@ -222,8 +225,8 @@ export function describe(e, c, scope = '') {
   if (s && scope) s += ` ${scope}`
   if (e.sit) s += `${s ? '; ' : ''}miss ${e.sit === 1 ? `the next ${game1}` : `the next ${e.sit} ${games}`}`
   if (e.then) s += `${s ? ', then ' : ''}${lc(describe(e.then, c))}`
-  if (e.dur) s += `${s ? ' · ' : ''}${sign(e.dur)} durability (for good)`
-  if (e.xp) s += `${s ? ' · ' : ''}+${e.xp} XP`
+  if (e.dur) s += `${s ? ', ' : ''}${sign(e.dur)} durability (for good)`
+  if (e.xp) s += `${s ? ', ' : ''}+${e.xp} XP`
   return cap(s || 'Nothing changes.')
 }
 const isEmpty = e => !e || !Object.keys(e).filter(k => k !== 'tag').length
