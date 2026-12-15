@@ -9283,6 +9283,14 @@ html:is(.is-app, .app-look) .ovh-sheet { border-top-color: rgba(255, 255, 255, .
 html:is(.is-app, .app-look) .pf2-card { border-top-color: rgba(255, 255, 255, .2); }
 html:is(.is-app, .app-look) .auth-modal { border-top-color: rgba(255, 255, 255, .24); }
 html:is(.is-app, .app-look) .ag-mc { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 8px 18px rgba(0, 0, 0, .35); }
-html:is(.is-app, .app-look) .ag-stage .ag-pos:not(.ag-pos--on) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
-html:is(.is-app, .app-look) .ag-stage .ag-pos--on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+/* the position keys: the light goes on the tile you see (the key's ::after, 3px inside the key), and on the sliding
+   block behind the picked one (its colour sits in its content box, 3px in): never on the key's own outer box */
+html:is(.is-app, .app-look) .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked)::after { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .17); }
+html:is(.is-app, .app-look) .ag-stage .ag-positions::before, html:is(.is-app, .app-look) .ag-side-panel::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0 1px, rgba(255, 255, 255, .12) 1px, rgba(255, 255, 255, 0) 55%) content-box, var(--hm-a) content-box;
+}
 html:is(.is-app, .app-look) .coin-pill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+/* the sport buttons: the top light on each tile, brighter on the lit one (the thumb that slides under it) */
+html:is(.is-app, .app-look) .ag-home .ag-sport-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+html:is(.is-app, .app-look) .ag-home .ag-sport-btn.is-on { box-shadow: none; }
+html:is(.is-app, .app-look) .ag-home .ag-sport-thumb { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 10px 14px -10px rgba(255, 255, 255, .22); }

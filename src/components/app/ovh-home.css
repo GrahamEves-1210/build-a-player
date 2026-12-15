@@ -403,3 +403,31 @@ html.is-app .ag-home.aps-sport, html.is-app .ag-home.aps-sport .ag-sport { backg
 html.is-app .ag-home.aps-sport .ag-sport { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-auto-rows: 60px; gap: 8px !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
 html.is-app .ag-home.aps-sport .ag-sport-btn { height: 60px !important; min-width: 0; }
 html.is-app .ag-home.aps-sport .ag-sport-thumb { display: none !important; }
+
+/* ── The top light on the app's slanted plates, done properly (owner 12-15: "the picker ones look awful"): a 1px line
+   brightest across the middle and fading out before the slanted ends (a full-width bar read as a grey stripe), with a
+   faint sheen just under it; no inset bars. ── */
+html.is-app {
+  --tl-line: linear-gradient(90deg, rgba(255,255,255,0) 6%, rgba(255,255,255,.3) 24%, rgba(255,255,255,.3) 76%, rgba(255,255,255,0) 94%);
+  --tl-line-hi: linear-gradient(90deg, rgba(255,255,255,0) 6%, rgba(255,255,255,.55) 24%, rgba(255,255,255,.55) 76%, rgba(255,255,255,0) 94%);
+  --tl-sheen: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 40%);
+  --plate: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%);
+}
+html.is-app .aps-btn, html.is-app .ag-seg button {
+  box-shadow: none;
+  background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), var(--plate);
+}
+html.is-app .aps-btn.is-on { background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .aps-btn.is-gold.is-on { background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #ffe08a, #e0a820); }
+html.is-app .ag-seg button.is-on { background: none; }
+html.is-app .ag-seg .ag-seg-pill { box-shadow: none; background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .apt-coins.coin-pill, html.is-app .apt-streak {
+  box-shadow: none; background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #2b3a52 0%, #19233a 55%, #121a2b 100%);
+}
+html.is-app .apt-panel, html.is-app .apl-pool, html.is-app .apl-lvl {
+  box-shadow: none; background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #24314a 0%, #172033 60%, #111827 100%);
+}
+html.is-app .apl-play { box-shadow: none; background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .apl.is-gold .apl-play { background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #ffe08a, #e0a820); }
+html.is-app .ovh-sides .ovh-side { box-shadow: none; background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #34405a 0%, #1d2638 60%, #141b29 100%); }
+html.is-app .ag-btn:not(.ag-btn--ghost):not(.ag-btn--quiet):not(.ag-btn--sm) { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), var(--ag-btn-bg, var(--bap-btn-fill, var(--ag-a1))); }
