@@ -89,7 +89,10 @@ const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c],
   <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
 ])
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
-const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
+// the far sleeve ends on a flatter, higher line than the drawn cap (owner 12-15: like the near one, a little more arm
+// showing; the model's cap is cut on the same line): skin below it, the stripes above it
+const FAR_CUFF = 'M385 224Q418 203 458 186'
+const FAR_BARE = FAR_CUFF + 'L458 320L385 320Z', FAR_SIDE = FAR_CUFF + 'L458 100L385 100Z'
 // the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
 const NEAR_CUFF = 'M150 230Q182 248 222 236'   // bows down and out, the opposite way to the far cuff (owner 12-15)
 // (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
@@ -135,6 +138,8 @@ export default function QBFigureOverlay({ build, className }) {
   const sk  = (s) => warmSkin(build?.[s]?.skinColor  ?? 'transparent')
   const has = (s) => !!build?.[s]
   const kb = (s) => kitOf(build?.[s])?.body ?? tc(s)
+  // the bare arm is one arm with its hand: the hand's skin once the hands are coloured, so no line shows at the wrist
+  const armSk = () => (has('accuracy') ? sk('accuracy') : sk('arm'))
 
   const css = `
     /* Decision Making (football-iq): chin = skin darkened + blur, neck = skin */
@@ -163,7 +168,7 @@ export default function QBFigureOverlay({ build, className }) {
 
     /* Arm (arm-strength): sleeve = white, shoulders = team color — jersey texture */
     #qb-fg [id="left sleeve"] {
-      fill: ${has('arm') ? (className?.includes('player-qbfig--3d') ? sk('arm') : '#d8d8d8') : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
+      fill: ${has('arm') ? (className?.includes('player-qbfig--3d') ? armSk() : '#d8d8d8') : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
       transition: fill .5s ease; filter: brightness(0.92);
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
@@ -260,16 +265,22 @@ export default function QBFigureOverlay({ build, className }) {
             return <>
               <defs>
                 <clipPath id="qb3d-far-cap" clipPathUnits="userSpaceOnUse"><path d={far} /></clipPath>
+                <clipPath id="qb3d-far-side" clipPathUnits="userSpaceOnUse"><path d={FAR_SIDE} /></clipPath>
                 <clipPath id="qb3d-near-cap" clipPathUnits="userSpaceOnUse"><path d={near} /></clipPath>
                 <clipPath id="qb3d-near-side" clipPathUnits="userSpaceOnUse"><path d={NEAR_SIDE} /></clipPath>
               </defs>
-              <g clipPath="url(#qb3d-far-cap)">{cuffStrokes(sleeveBands(kit), kit.body, cuff)}</g>
+              <path d={FAR_BARE} fill={armSk()} clipPath="url(#qb3d-far-cap)" />
+              {/* (and the hairline where the drawn cap used to end) */}
+              <path d="M443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03" fill="none" stroke={armSk()} strokeWidth="2.6" />
+              <g clipPath="url(#qb3d-far-cap)"><g clipPath="url(#qb3d-far-side)">{cuffStrokes(bands, kit.body, cuff)}</g></g>
               {/* the near sleeve: the far sleeve's stripes mirrored across the chest (and down to that lower shoulder), so most of them sit behind the ball */}
               {/* below the near cuff the arm is bare: skin, like the hands */}
-              <path d={NEAR_BARE} fill={sk('arm')} clipPath="url(#qb3d-near-cap)" />
+              <path d={NEAR_BARE} fill={armSk()} clipPath="url(#qb3d-near-cap)" />
               <g clipPath="url(#qb3d-near-cap)"><g clipPath="url(#qb3d-near-side)">{cuffStrokes(bands, kit.body, NEAR_CUFF)}</g></g>
             </>
           })()}
+          {/* hand and bare arm are one limb: the seam between the two drawn parts is closed in skin (owner 12-15) */}
+          {is3d && has('arm') && has('accuracy') && <path d="M371.5 228Q373.5 242 367 255" fill="none" stroke={armSk()} strokeWidth="5" strokeLinecap="butt" />}
           {is3d && has('size') && (() => {
             const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
             if (!kit?.collar || !chest || !neck || kit.collar.toLowerCase() === kit.body.toLowerCase()) return null
