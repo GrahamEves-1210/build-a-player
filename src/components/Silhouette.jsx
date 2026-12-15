@@ -50,6 +50,7 @@ import { FillerHead, fitsFiller, FIG_NECK } from '../lib/fillerHead'
 import { PhotoHead, photoId, NECKFIT_DEV, FIG_NECK as NECK_FIT_PT } from '../lib/neckFit'
 import BucketFigureOverlay, { warmSkin, DEFAULT_SKIN } from './BucketFigureOverlay'
 import { SOCCER_SILHOUETTE, SOCCER_AS_BUCKET, soccerAsBucketBuild } from '../lib/soccerUi'
+import PitcherFigureOverlay from './PitcherFigureOverlay'
 import StrikerFigureOverlay, { ST_FIG_W, ST_FIG_H, strikerArtMask } from './StrikerFigureOverlay'
 import { BASEBALL_SILHOUETTE, BASEBALL_AS_BUCKET } from '../lib/baseballUi'
 
@@ -450,7 +451,7 @@ const STRIKER_ZONES = [
   { type: 'bounce',           ax:  98, ay:  868, side: 'left',  row: 2 },
   { type: 'size',             ax: 410, ay:  765, side: 'left',  row: 3, noDot: true },
 ]
-const ST_BOX = { l: 13, r: 971, t: 106, b: 1459 }   // the figure inside its art
+const ST_BOX_ = { l: 13, r: 971, t: 106, b: 1459 }   // the figure inside its art
 // desk: the website from a tablet up (cards scale with the figure, 2.1x its px-per-art-px, up to 1.1), the right
 // column clear of the ball; deskTight: the same on a narrow stage (an iPad, a small window), the columns closer in
 // and the right one ending above the ball, which lets him stand larger: whichever draws him bigger is used;
@@ -458,7 +459,7 @@ const ST_BOX = { l: 13, r: 971, t: 106, b: 1459 }   // the figure inside its art
 // they never stack onto each other, a size up on a wide one); phone: a phone in the classic look.
 // colL / colR: the art-x of the left column's inner edge and the right column's; cardW / cardH: a card's CSS size
 // (empty and filled heights); the rows: the art-y of each card's middle.
-const ST_LAYOUT = {
+const ST_LAYOUT_ = {
   desk:  { colL: 300, colR: 1000, cardW: 211, cardH: [100, 92], k: 2.1, kMax: 1.1, padX: 6, padY: 6,
            left: [330, 600, 1122, 1352], right: [185, 477, 769, 1061, 1353] },
   deskTight: { colL: 346, colR: 880, cardW: 211, cardH: [100, 92], k: 2.1, kMax: 1.1, padX: 6, padY: 6,
@@ -470,7 +471,38 @@ const ST_LAYOUT = {
 }
 // where the art sits in the wrap (W x H): `s` px per art px, the art's corner at (ox, oy); `k` the cards' scale,
 // xL / xR the columns' inner edges in px
-function strikerFit(W, H, mode) {
+// ── The pitcher's own figure and layout (baseball; public/pitcher-silhouette.png, the parts:
+// src/assets/pit-figure-color.svg), placed the striker's way. He is at release, as wide as he is tall: the throwing
+// arm up to the left, the glove arm out to the right, the drive leg trailing to the bottom left corner and the
+// landing foot in the bottom right. The left column stands outside the ball hand and stops above the trailing leg;
+// the right column stands outside the glove arm and stops above the landing foot.
+//   left, top to bottom:  Fastball (the ball), Velocity (the throwing arm), Composure (the chest), Changeup (the drive foot)
+//   right:                Control (his head), Curveball (the glove arm), Slider (the glove), Stamina (the legs), Cutter (the landing foot)
+// The build arrives under the basketball keys (BASEBALL_AS_BUCKET.pit).
+const PIT_ZONES = [
+  { type: 'passing',          ax: 232, ay:  380, side: 'left',  row: 0 },
+  { type: 'handles',          ax: 305, ay:  500, side: 'left',  row: 1 },
+  { type: 'clutch',           ax: 468, ay:  565, side: 'left',  row: 2 },
+  { type: 'jumpShot',         ax:  62, ay: 1088, side: 'left',  row: 3 },
+  { type: 'basketballIQ',     ax: 588, ay:  400, side: 'right', row: 0 },
+  { type: 'perimeterDefense', ax: 838, ay:  575, side: 'right', row: 1 },
+  { type: 'finishing',        ax: 770, ay:  665, side: 'right', row: 2 },
+  { type: 'size',             ax: 720, ay:  860, side: 'right', row: 3 },
+  { type: 'speed',            ax: 935, ay: 1122, side: 'right', row: 4 },
+]
+const PIT_BOX = { l: 15, r: 1010, t: 299, b: 1160 }
+const PIT_DESK = { colL: 190, colR: 935, cardW: 211, cardH: [100, 92], k: 1.6, kMax: 1.1, padX: 6, padY: 6,
+                   left: [385, 555, 725, 895], right: [300, 470, 640, 810, 980] }
+const PIT_LAYOUT = {
+  desk: PIT_DESK, deskTight: PIT_DESK,
+  app:   { colL: 190, colR: 930, cardW: 100, cardH: [48, 46], k: 3.07, kMax: 1.2, padX: 3, padY: 4,
+           left: [385, 550, 715, 880], right: [300, 465, 630, 795, 960] },
+  phone: { colL: 190, colR: 930, cardW: 86, cardH: [54, 62], k: 2.9, kMax: 1.1, padX: 3, padY: 4,
+           left: [340, 525, 710, 895], right: [250, 435, 620, 805, 990] },
+}
+const PIT_FIT = { ST_BOX: PIT_BOX, ST_LAYOUT: PIT_LAYOUT }
+const OWN_ZONES = new Set()   // the figures laid out this way (filled below)
+function strikerFit(W, H, mode, { ST_BOX = ST_BOX_, ST_LAYOUT = ST_LAYOUT_ } = {}) {
   const fh = ST_BOX.b - ST_BOX.t, fw = ST_BOX.r - ST_BOX.l
   if (mode === 'model') {   // just him, as large as his box allows
     const s = Math.min(W / fw, H / fh)
@@ -494,6 +526,7 @@ function strikerFit(W, H, mode) {
   return { s, k, ox, oy, xL: ox + L.colL * s, xR: ox + L.colR * s, L }
 }
 
+OWN_ZONES.add(STRIKER_ZONES).add(PIT_ZONES)
 const BUCKET_BIG_ZONES = [
   { type: 'basketballIQ',   ax: 415, ay:   -5, side: 'left',  cy: 0.015 },
   { type: 'clutch',         ax: 440, ay:  180, side: 'left',  cy: 0.690 },
@@ -551,10 +584,11 @@ function BaseballSilhouette(props) {
   return <SilhouetteFigure {...props} {...mapped} isBucket activeDrag={activeDrag ? { ...activeDrag, type: to(activeDrag.type) } : activeDrag} />
 }
 
-function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategoryChange, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, categoriesData = CATEGORIES, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
+function SilhouetteFigure({ baseballPos = null, build, activeDrag, onDrop, activeCategory, onCategoryChange, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, categoriesData = CATEGORIES, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
   // LB is drawn on the DL figure for now (LB PLACEHOLDER above): everything figure-related follows DL
   const isDL = isDLPos || isLB
-  const isStriker = isSoccer && !isBaseball   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
+  const isPit = isBaseball && baseballPos === 'pit'   // the pitcher: his own art, laid out the striker's way
+  const isStriker = (isSoccer && !isBaseball) || isPit   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
   // the quarterback figure, lit from the Blender model (lib/qb3d.js)
   const qb3d = QB3D_LIVE && !isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isLB && !isBucket
   // the RB, WR/TE and OL figures, lit from their models the same way (lib/fig3d.js)
@@ -562,7 +596,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   const fig3dBase = fig3d && <img src={`${fig3d.dir}/base.webp`} alt="" className="qb3d-l fig3d-base" draggable={false} />
   const figW   = isStriker ? ST_FIG_W : isBucket ? BUCKET_FIG_W : isK ? K_FIG_W : isLB ? LB_FIG_W : isDL ? DL_FIG_W : isOL ? OL_FIG_W : isDB ? DB_FIG_W : (isRB || isWR || isTE ? RB_FIG_W : FIG_W)
   const figH   = isStriker ? ST_FIG_H : isBucket ? BUCKET_FIG_H : isK ? K_FIG_H : isLB ? LB_FIG_H : isDL ? DL_FIG_H : isOL ? OL_FIG_H : isDB ? DB_FIG_H : (isRB || isWR || isTE ? RB_FIG_H : FIG_H)
-  const zones  = isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
+  const zones  = isPit ? PIT_ZONES : isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
   const silRef = useRef(null)
   // kitTeam ({ short, color, color2 }, basketball): the figure wears that one team's uniform, whoever the traits came
   // from (a Franchise build is the franchise team's player: BucketApp's nbafranchise-build). The cards keep their men.
@@ -575,7 +609,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   // the striker is placed by his own fit, not the contain-fit + CSS scale the other figures use: the art's px size
   // and corner come from strikerFit (`bounds` still gives the wrap's W and H). The drop test reads them off boundsRef.
   const stMode = !isStriker ? null : modelOnly ? 'model' : !isMobile ? 'desk' : (IS_APP || APP_LOOK) ? 'app' : 'phone'
-  const stFit = useMemo(() => (stMode && bounds ? strikerFit(bounds.W, bounds.H, stMode) : null), [stMode, bounds])
+  const stFit = useMemo(() => (stMode && bounds ? strikerFit(bounds.W, bounds.H, stMode, isPit ? PIT_FIT : undefined) : null), [stMode, bounds, isPit])
   const activeDragRef = useRef(activeDrag)
   const onDropRef = useRef(onDrop)
   const zonesRef = useRef(zones)
@@ -628,8 +662,8 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
       if (!zone) return
       const dist = Math.sqrt((figX - zone.ax) ** 2 + (figY - zone.ay) ** 2)
       // (the striker: a drop on the trait's own card counts too. Size has no dot to aim at, and his dots are small targets)
-      const onOwnCard = zonesRef.current === STRIKER_ZONES && !!e.target?.closest?.(`.cz-type-${zone.type}`)
-      if ((dist <= 80 && !zone.noDot) || onOwnCard || (zone.noDot && zonesRef.current !== STRIKER_ZONES && dist <= 80)) onDropRef.current(ad.type)
+      const onOwnCard = OWN_ZONES.has(zonesRef.current) && !!e.target?.closest?.(`.cz-type-${zone.type}`)
+      if ((dist <= 80 && !zone.noDot) || onOwnCard || (zone.noDot && !OWN_ZONES.has(zonesRef.current) && dist <= 80)) onDropRef.current(ad.type)
     }
     el.addEventListener('dragover', onDragOver)
     el.addEventListener('drop', onDropNative)
@@ -1047,7 +1081,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         <img
           src={
             isBucket
-              ? (isBaseball ? (bucketPhoto ? BASEBALL_SILHOUETTE.headless : BASEBALL_SILHOUETTE.src) : isStriker ? SOCCER_SILHOUETTE.src : bucketPhoto ? '/basketballsilhouetteheadless.png' : '/basketballsilhouette.png')
+              ? (isPit ? BASEBALL_SILHOUETTE.pit : isBaseball ? (bucketPhoto ? BASEBALL_SILHOUETTE.headless : BASEBALL_SILHOUETTE.src) : isStriker ? SOCCER_SILHOUETTE.src : bucketPhoto ? '/basketballsilhouetteheadless.png' : '/basketballsilhouette.png')
               : isK ? K_SILHOUETTE
               : isLB ? LB_SILHOUETTE
               : isDL ? '/dl-silhouette.webp'
@@ -1062,7 +1096,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           className={`sil-img${fig3d ? ' sil-img--3d' : ''}${(isRB || isWR || isTE) ? ' sil-img--rb' : ''}${isBucket ? ' sil-img--bucket' : ''}${complete ? ' sil-img--done' : ''}`}
           draggable={false}
           style={
-            isStriker  ? (stFit ? { position: 'absolute', ...stBox, objectFit: 'fill', ...strikerArtMask(build) } : { visibility: 'hidden' })
+            isStriker  ? (stFit ? { position: 'absolute', ...stBox, objectFit: 'fill', ...(isPit ? null : strikerArtMask(build)) } : { visibility: 'hidden' })
             : isBucket ? { transform: `scale(${bucketScale})`, transformOrigin: 'center center' }
             : (isWR || isTE) ? { transform: wrTransform, transformOrigin: 'center center', filter: complete ? 'none' : 'brightness(0.55) drop-shadow(0 0 2px rgba(255,255,255,0.60)) drop-shadow(0 0 0.5px rgba(255,255,255,0.92))' }
             : isRB     ? { transform: `scale(${rbScale})`, transformOrigin: 'center center' }
@@ -1074,7 +1108,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
             : undefined
           }
         />
-        {isStriker && stFit && <StrikerFigureOverlay build={build} logoDir={logoDirProp} box={stBox} />}
+        {isStriker && stFit && (isPit ? <PitcherFigureOverlay build={build} logoDir={logoDirProp} box={stBox} /> : <StrikerFigureOverlay build={build} logoDir={logoDirProp} box={stBox} />)}
         {isBucket && !isStriker && (appBucket
           // the overlay's viewBox is cropped for the website's 1.1× figure; match the app's scale
           // (zIndex 5: the scale makes this its own layer, which would otherwise sit under
