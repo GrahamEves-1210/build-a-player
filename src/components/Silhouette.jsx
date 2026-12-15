@@ -35,7 +35,7 @@ function lightenHex(hex, amt) {
   return `rgb(${r},${g},${b})`
 }
 import QBFigureOverlay from './QBFigureOverlay'
-import { QB3D_LIVE, QB3D } from '../lib/qb3d'
+import { QB3D_LIVE, QB3D, QB3D_DIM } from '../lib/qb3d'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
 import DBFigureOverlay from './DBFigureOverlay'
@@ -1164,6 +1164,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           <img src={QB3D.lift} alt="" className="qb3d-l qb3d-l--lift" draggable={false} />
           <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
           <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
+          {QB3D_DIM.map(k => <img key={k} src={`/qb3d/dim-${k}.webp`} alt="" className={`qb3d-l qb3d-dim${build?.[k] ? ' qb3d-dim--off' : ''}`} draggable={false} />)}
         </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>

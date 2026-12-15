@@ -3009,6 +3009,9 @@ a:focus-visible {
 .qb3d-l--shade { mix-blend-mode: multiply; }
 .qb3d-l--lift  { mix-blend-mode: color-dodge; }
 .qb3d-l--shine { mix-blend-mode: screen; }
+/* a part with no colour yet is a dark silhouette: black over it, gone once its slot is filled (lib/qb3d.js) */
+.qb3d-dim { opacity: 0.66; transition: opacity .5s ease; }
+.qb3d-dim--off { opacity: 0; }
 
 /* RB figure */
 .player-rbfig {

@@ -8,6 +8,7 @@
 //   lift   the extra where the key light is stronger than that (color-dodge)
 //   shine  gloss: helmet, visor, shoes, ball                   (screen)
 //   hard   parts the paint never colours: cage, bumper, clips, laces, buckle
+//   dim-*  black over each slot's parts until that slot is filled
 // Dev server only: it is always off in the production build. Flip the line below to `true` to ship it.
 export const QB3D_LIVE = !!import.meta.env?.DEV
 export const QB3D = {
@@ -17,3 +18,6 @@ export const QB3D = {
   shine: '/qb3d/shine.webp',
   hard: '/qb3d/hard.webp',
 }
+// dim-<slot>.webp: black over the parts one trait slot colours. Each sits over the lit figure until its slot is
+// filled, so a part with no colour yet is a dark silhouette, not a lit black uniform (owner 12-15)
+export const QB3D_DIM = ['processing', 'size', 'arm', 'accuracy', 'legs']
