@@ -1,11 +1,12 @@
 /* ═══ THE APP'S MARK IN ITS HOME (new app logo, owner 12-14) ══════════════════
    The app icon is four rounded quadrants on black gutters: football green, basketball orange, soccer blue (and
    baseball red). Home's hub speaks the same language, in the app only (html.is-app: the live website never sees it):
-   - the sport switch is the quadrants: each sport its own tile on a black gutter, cut like its quadrant (a big
-     curve at the outer corner and at the one that faces the middle, tight corners on the other two); the sport
+   - the sport switch is the quadrants: each sport its own tile on a black gutter, cut like its quadrant (big curves
+     top left and bottom right, tight corners on the other two); the sport
      you're on is filled with its colour and carries its player from the icon, the others are its colour, dark
-   - the stage under it takes the same cut as the lit tile, so the switch and the stage read as one piece
-   - MORE WAYS TO PLAY wears the mark itself, the sport you're on lit
+   - CURRENT / ALL-TIME are cut like the icon's top pair
+   - every tile has the same cut (football's) and its figure in the same place, the same size (owner 12-15)
+   - soccer's colour on its Home is the quadrant's blue, used where football uses green and basketball orange
    Silhouettes: public/brand/sil-*.webp, cut from the icon (assets/icon-source.png). NB the hub is zoomed .8
    (ovh-home.css), so sizes here show a fifth smaller. */
 
@@ -34,8 +35,8 @@
     transition: background-color .18s ease, color .18s ease;
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl { --q: var(--q-nfl); --q-ink: #06140c; --q-sil: url(/brand/sil-nfl.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket { --q: var(--q-bucket); --q-ink: #1c0a02; --q-sil: url(/brand/sil-bucket.webp); border-radius: var(--q-small) var(--q-big) var(--q-small) var(--q-big); }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer { --q: var(--q-soccer); --q-ink: #fff; --q-sil: url(/brand/sil-soccer.webp); border-radius: var(--q-small) var(--q-big) var(--q-small) var(--q-big); }
+  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket { --q: var(--q-bucket); --q-ink: #1c0a02; --q-sil: url(/brand/sil-bucket.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
+  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer { --q: var(--q-soccer); --q-ink: #fff; --q-sil: url(/brand/sil-soccer.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--baseball { border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08); background: #0c0f14 !important; }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn:not(.is-soon) .ag-sport-ico { color: var(--q); }
 
@@ -58,18 +59,16 @@
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn::after {
     content: ''; position: absolute; z-index: -1; inset: auto; transform: none; border-radius: 0;
-    top: var(--sil-y, -8%); right: var(--sil-x, -4%); width: 160%; height: 260%;
+    top: -4%; bottom: -4%; right: 5%; width: 44%;
     background: #fff !important; opacity: 0;
-    -webkit-mask: var(--q-sil) right top / auto 100% no-repeat; mask: var(--q-sil) right top / auto 100% no-repeat;
+    -webkit-mask: var(--q-sil) right center / contain no-repeat; mask: var(--q-sil) right center / contain no-repeat;
     transition: opacity .18s ease; pointer-events: none;
   }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket::after { --sil-y: -90%; --sil-x: -94%; }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { --sil-y: -150%; --sil-x: -6%; }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: .3; }
+  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: .42; }
   :is(html.is-app.ag-sport-leaving .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: 0; }
   :is(html.is-app.ag-sport-leaving[data-sport-to="nfl"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="nfl"] .ag-home) .ag-sport .ag-sport-btn--nfl::after,
   :is(html.is-app.ag-sport-leaving[data-sport-to="bucket"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="bucket"] .ag-home) .ag-sport .ag-sport-btn--bucket::after,
-  :is(html.is-app.ag-sport-leaving[data-sport-to="soccer"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="soccer"] .ag-home) .ag-sport .ag-sport-btn--soccer::after { opacity: .3; }
+  :is(html.is-app.ag-sport-leaving[data-sport-to="soccer"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="soccer"] .ag-home) .ag-sport .ag-sport-btn--soccer::after { opacity: .42; }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn > :not(.ag-sport-tag) { position: relative; z-index: 1; }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on .ag-sport-tag { background: #0b0c0e; color: #f5c842; }
 
@@ -77,16 +76,20 @@
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-modes > .ag-mode:first-child { border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small) !important; }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-modes > .ag-mode:last-child { border-radius: var(--q-small) var(--q-big) var(--q-small) var(--q-big) !important; }
 
-  /* MORE WAYS TO PLAY: the mark, the sport you're on lit */
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ovh-rail-head h2 { display: flex; align-items: center; gap: 9px; }
-  html.dev-brand .ag-home .ag-ways-label::before { content: ''; flex: none; display: inline-block; width: 20px; height: 20px; margin-right: -4px; background: var(--q-mark) center / contain no-repeat; }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ovh-rail-head h2::before { content: ''; flex: none; width: 18px; height: 18px; background: var(--q-mark) center / contain no-repeat; }
-  :is(html.is-app .ag-home--nfl.ovh-hub, html.dev-brand .ag-home--nfl) { --q-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M 4.6 0 H 9.9 A 1.4 1.4 0 0 1 11.3 1.4 V 6.7 A 4.6 4.6 0 0 1 6.7 11.3 H 1.4 A 1.4 1.4 0 0 1 0 9.9 V 4.6 A 4.6 4.6 0 0 1 4.6 0 Z' fill='%2362E29F'/%3E%3Cpath d='M 14.1 0 H 19.4 A 4.6 4.6 0 0 1 24 4.6 V 9.9 A 1.4 1.4 0 0 1 22.6 11.3 H 17.3 A 4.6 4.6 0 0 1 12.7 6.7 V 1.4 A 1.4 1.4 0 0 1 14.1 0 Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M 1.4 12.7 H 6.7 A 4.6 4.6 0 0 1 11.3 17.3 V 22.6 A 1.4 1.4 0 0 1 9.9 24 H 4.6 A 4.6 4.6 0 0 1 0 19.4 V 14.1 A 1.4 1.4 0 0 1 1.4 12.7 Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M 17.3 12.7 H 22.6 A 1.4 1.4 0 0 1 24 14.1 V 19.4 A 4.6 4.6 0 0 1 19.4 24 H 14.1 A 1.4 1.4 0 0 1 12.7 22.6 V 17.3 A 4.6 4.6 0 0 1 17.3 12.7 Z' fill='%23fff' fill-opacity='.22'/%3E%3C/svg%3E"); }
-  :is(html.is-app .ag-home--bucket.ovh-hub, html.dev-brand .ag-home--bucket) { --q-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M 4.6 0 H 9.9 A 1.4 1.4 0 0 1 11.3 1.4 V 6.7 A 4.6 4.6 0 0 1 6.7 11.3 H 1.4 A 1.4 1.4 0 0 1 0 9.9 V 4.6 A 4.6 4.6 0 0 1 4.6 0 Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M 14.1 0 H 19.4 A 4.6 4.6 0 0 1 24 4.6 V 9.9 A 1.4 1.4 0 0 1 22.6 11.3 H 17.3 A 4.6 4.6 0 0 1 12.7 6.7 V 1.4 A 1.4 1.4 0 0 1 14.1 0 Z' fill='%23F97316'/%3E%3Cpath d='M 1.4 12.7 H 6.7 A 4.6 4.6 0 0 1 11.3 17.3 V 22.6 A 1.4 1.4 0 0 1 9.9 24 H 4.6 A 4.6 4.6 0 0 1 0 19.4 V 14.1 A 1.4 1.4 0 0 1 1.4 12.7 Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M 17.3 12.7 H 22.6 A 1.4 1.4 0 0 1 24 14.1 V 19.4 A 4.6 4.6 0 0 1 19.4 24 H 14.1 A 1.4 1.4 0 0 1 12.7 22.6 V 17.3 A 4.6 4.6 0 0 1 17.3 12.7 Z' fill='%23fff' fill-opacity='.22'/%3E%3C/svg%3E"); }
-  :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --q-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M 4.6 0 H 9.9 A 1.4 1.4 0 0 1 11.3 1.4 V 6.7 A 4.6 4.6 0 0 1 6.7 11.3 H 1.4 A 1.4 1.4 0 0 1 0 9.9 V 4.6 A 4.6 4.6 0 0 1 4.6 0 Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M 14.1 0 H 19.4 A 4.6 4.6 0 0 1 24 4.6 V 9.9 A 1.4 1.4 0 0 1 22.6 11.3 H 17.3 A 4.6 4.6 0 0 1 12.7 6.7 V 1.4 A 1.4 1.4 0 0 1 14.1 0 Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M 1.4 12.7 H 6.7 A 4.6 4.6 0 0 1 11.3 17.3 V 22.6 A 1.4 1.4 0 0 1 9.9 24 H 4.6 A 4.6 4.6 0 0 1 0 19.4 V 14.1 A 1.4 1.4 0 0 1 1.4 12.7 Z' fill='%232F6FE4'/%3E%3Cpath d='M 17.3 12.7 H 22.6 A 1.4 1.4 0 0 1 24 14.1 V 19.4 A 4.6 4.6 0 0 1 19.4 24 H 14.1 A 1.4 1.4 0 0 1 12.7 22.6 V 17.3 A 4.6 4.6 0 0 1 17.3 12.7 Z' fill='%23fff' fill-opacity='.22'/%3E%3C/svg%3E"); }
 
 /* soccer: PLAY and the Daily drop's gift in the soccer quadrant's blue (owner 12-14), white type on it */
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold) { background: var(--q-soccer) !important; color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold) :is(b, small) { color: #fff !important; }
 @media (hover: hover) and (pointer: fine) { :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover { background: #1853c2 !important; } }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-side--drop.is-ready :is(.ovh-side-ico, .ovh-side-lbl) { background: var(--q-soccer) !important; color: #fff !important; }
+
+/* soccer's Home: the blue is its colour, where football's Home uses green and basketball's orange (owner 12-15): the
+   selected pool card, the position chip, PLAY, the Daily gift, ALL MODES and the dock while Home is up. White type on
+   the blue fills; the lighter ink for blue words on the dark. */
+:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) {
+  --bap-accent: #2C6CE6; --bap-btn-fill: #2C6CE6; --bap-on-accent: #fff; --bap-accent-ink: #6E9DF2;
+}
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #2C6CE6; --hm-on: #fff; --q-soccer: #2C6CE6; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mode.is-on { background: #2C6CE6 !important; color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mode.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #6E9DF2 !important; }
