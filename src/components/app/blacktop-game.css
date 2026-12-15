@@ -434,7 +434,7 @@ html:is(.is-app, .app-look) .btg.btg-wait { padding-left: 10px; padding-right: 1
   html:not(.bap-reduce-motion) .btg-bug-state { animation: btg-rise var(--bt-med) var(--bt-out) both; }
   html:not(.bap-reduce-motion) .btg-rv-team { animation: btg-slide-l var(--bt-slow) var(--bt-out) both; }
   html:not(.bap-reduce-motion) .btg-rv-team.bt-t1 { animation-name: btg-slide-r; animation-delay: 120ms; }
-  html:not(.bap-reduce-motion) .btg-rv-p { animation: btg-rise var(--bt-med) var(--bt-out) both; animation-delay: calc(260ms + var(--i, 0) * 70ms); }
+  html:not(.bap-reduce-motion) .btg-rv-p { animation: btg-rise var(--bt-med) var(--bt-out) both; animation-delay: 260ms; }
   html:not(.bap-reduce-motion) .btg-rv-vs { animation: btg-stamp var(--bt-med) var(--bt-snap) 420ms both; }
   html:not(.bap-reduce-motion) .btg-fin { animation: btg-rise var(--bt-slow) var(--bt-out) both; }
   html:not(.bap-reduce-motion) .btg-fin-tag { animation: btg-wipe var(--bt-slow) var(--bt-out) 120ms both; }
