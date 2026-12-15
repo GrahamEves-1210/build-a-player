@@ -6,6 +6,7 @@ import { IconDiscord } from './Navbar'
 import { LIVE_HTTP } from '../lib/liveUrl'
 import { nameFlagged } from '../lib/chat'
 import Wordmark from './Wordmark'
+import { IS_APP } from '../lib/platform'
 
 // Supabase requires an email internally — we derive one from the username silently
 const toEmail = (username) => `${username.trim().toLowerCase()}@buildaplayer.app`
@@ -295,6 +296,9 @@ export default function AuthModal({ onClose, onAuth }) {
         </form>
         )}
         </>)}
+        {/* the app: a guest's Profile tab opens this sheet, so settings and sound are reachable from it too (Home v2 has
+            no gear, owner 12-15) */}
+        {IS_APP && <button type="button" className="auth-forgot auth-settings" onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:menu')), 0) }}>Settings and sound</button>}
       </div>
     </div>
   )
