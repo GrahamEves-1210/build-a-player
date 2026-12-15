@@ -88,6 +88,8 @@ const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c],
   <path key={`o${i}`} d={d} fill="none" stroke={c} strokeWidth={b * 2} strokeLinejoin="round" />,
   <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
 ])
+// (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
+const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
 // the near shoulder shows as a narrow strip beside the ball, its cuff out of sight: the same bands run straight across it
 const NEAR = { tip: [201, 251], up: [-0.45, -0.893] }
 const nearBand = ([a, b, c], i) => {
@@ -255,7 +257,7 @@ export default function QBFigureOverlay({ build, className }) {
           </>}
           {is3d && has('arm') && (() => {
             const kit = kitOf(build['arm']), bands = sleeveBands(kit).map(([o, e, c]) => [o + 14, e + 14, c])
-            const far = pathD(BASE_SVG, 'Left shoulder'), near = pathD(BASE_SVG, 'right shoulder'), cuff = pathD(BASE_SVG, 'left sleeve')
+            const far = pathD(BASE_SVG, 'Left shoulder'), near = pathD(BASE_SVG, 'right shoulder'), cuff = FAR_CUFF
             if (!bands.length || !far || !cuff) return null
             return <>
               <defs>
@@ -277,7 +279,7 @@ export default function QBFigureOverlay({ build, className }) {
           {/* The number in the cards' lettering (lib/jerseyArt.js figureMarks), turned with the chest */}
           {has('size') && (() => {
             const chip = build['size']
-            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: NUM_AT.cx, neckY: NUM_AT.neckY, chestW: NUM_AT.w, id: 'qbf', city: false })   // (no city: the throwing arm crosses the top of the chest)
+            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: NUM_AT.cx, neckY: NUM_AT.neckY, chestW: NUM_AT.w, id: 'qbf', city: false, bold: is3d ? 2.2 : 0 })   // (no city: the throwing arm crosses the top of the chest)
             return m.svg ? <>
               <defs><mask id="qb-num-hands" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
                 <rect width="622" height="844" fill="#fff" /><g fill="#000" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />

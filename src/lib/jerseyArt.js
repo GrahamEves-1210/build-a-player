@@ -778,7 +778,7 @@ export function figureKit(league, team, colors, place = '') {
   if (league === 'soc' && SOC_KITS[team]) kit.pat = SOC_KITS[team]
   return kit
 }
-export function figureMarks({ league = 'nfl', team = '', colors, number = '', place = '', cx, neckY, chestW, id = 'fm', city = true }) {
+export function figureMarks({ league = 'nfl', team = '', colors, number = '', place = '', cx, neckY, chestW, id = 'fm', city = true, bold = 0 }) {   // bold: the card's number weight is 2.2 (the 3D QB asks for it)
   const cut = cutOf(league)
   const kit = figureKit(league, team, colors, city ? place : '')
   const n = String(number ?? '').slice(0, 2)
@@ -799,7 +799,7 @@ export function figureMarks({ league = 'nfl', team = '', colors, number = '', pl
     // (cleaner than the card's at the figure's size, owner 12-01 "kinda looks cartoonish": thin outline, no extra weight)
     if (wl) marks += chestWord(kit.place, CHEST3[cut][0], CHEST3[cut][1], CHEST3[cut][2], CHEST3[cut][3], { arc: CHEST3[cut][4], fill: kit.num, line: kit.pat || kit.face === 'soc' ? (lum(kit.num) > 0.5 ? '#111111' : '#ffffff') : null, lw: kit.face === 'soc' ? 1.4 : 0.9, stem: 1.7, min: 0 })
     if (n) marks += word(kit.face ?? 'num', n, nx, ny + 1 + wl, nh * (wl ? 0.98 : 1.06), nw * 1.04,
-      { fill: kit.num, bold: 0, line: numLine, lw: kit.face === 'soc' ? 6 : kit.pat ? 3 : 2.2, track: -4, id: u + 'n' })   // (the digits closer than the card's, owner 12-01: "jersey nums too far apart")
+      { fill: kit.num, bold, line: numLine, lw: kit.face === 'soc' ? 6 : kit.pat ? 3 : 2.2, track: -4, id: u + 'n' })   // (the digits closer than the card's, owner 12-01: "jersey nums too far apart")
   }
   const R = FIG_REF[cut], neck = cut === 'tank' && (kit.tank?.neck ?? kit.neck) === 'round' ? R.neckR : R.neck
   const s = chestW / R.w
