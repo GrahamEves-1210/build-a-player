@@ -30,6 +30,7 @@ import './app-game.css'
 import './styles/bap-ui.css'   // the design system: --bap-* tokens and .bap-* primitives (DESIGN-SYSTEM.md)
 import './styles/sim-dialogs.css'   // Simulate Season's team picker and award popups, as they were (the season pages are the sim kit's)
 import './styles/native-app.css'   // the phone app only (html.is-app): safe corners, no web tells
+import './components/app/skeleton.css'   // loading placeholders and their per-block shine (components/app/Skeleton.jsx), every screen's
 // Football and basketball are two games: a visit loads only the one it's on (and, on Home, warms the others for a
 // switch: lib/sportSwitch.js)
 const LOAD = {

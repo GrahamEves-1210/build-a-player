@@ -5,6 +5,7 @@ import { SOCCER_ATTR } from '../../data/soccer-attrs'
 import { valToGrade } from '../../utils/simulation'
 import { IconSoccer, IconTrophy } from './icons'
 import { spectrumColor } from '../../lib/gradeColors'
+import { SkRows } from './Skeleton'
 
 // Profile → SOCCER: the player's soccer career, the way the BASKETBALL section shows basketball's
 // (ProfilePage's prf- cards). CHAMPIONS LEAGUE and WORLD CUP side by side, like Current and All-Time.
@@ -55,6 +56,7 @@ export default function SoccerCareer({ user, show = true }) {
   if (rows === undefined) return (
     <div className={`prf-card ${anim}`} style={{ animationDelay: '0.25s' }}>
       <div className="prf-card-hd"><span className="prf-card-title">Career</span></div>
+      <SkRows n={4} rank={false} avatar={false} label="Loading career" className="prf-sk" />
     </div>
   )
 

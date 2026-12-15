@@ -617,7 +617,7 @@ export function bucketSeasonCard({ result, build = {}, types = [], attrMap = {},
     ribbons: [champion && 'NBA CHAMPS', mvp && 'MVP', dpoy && 'DPOY'].filter(Boolean),
     team: team ? { name: team.name, short: team.short, color: team.color, color2: team.color2, logo: `/logos/nba/${team.short}.png` } : null,
     stats: statsOf([[one(result?.ppg), 'PPG'], [one(result?.rpg), 'RPG'], [one(result?.apg), 'APG']]),
-    chips: types.filter(t => build[t]).map(t => ({ label: attrMap[t]?.label ?? t, name: build[t].qbFull || build[t].qb || build[t].name, photo: build[t].photo, faceCenter: build[t].faceCenter, val: build[t].val })),
+    chips: types.filter(t => build[t]).map(t => ({ label: attrMap[t]?.label ?? t, name: build[t].qbFull || build[t].qb || build[t].name, photo: build[t].photo, faceCenter: build[t].faceCenter, val: build[t].colVal ?? build[t].val })),
   }
 }
 

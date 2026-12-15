@@ -131,7 +131,7 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
   )
   // loading: the player's own name and the board's unit, the rank and the number held as blocks
   if (!board) return (
-    <section className="lbd-me lbd-me--sk" aria-hidden="true">
+    <section className="lbd-me lbd-me--sk sk-piece-row" aria-hidden="true">
       <i className="lbd-sk lbd-sk-me-rank" />
       <span className="lbd-me-mid">
         <span className="lbd-me-who"><AvatarBadge self name={name} size={26} /><NameTag name={name} self link={false} /></span>
@@ -195,8 +195,8 @@ function Row({ r, i, me, style, tierSub, prizes }) {
 // A board: a list with one ad slot that never remounts (it stays put in the DOM; rows take
 // their places around it with `order`), so switching boards doesn't throw the ad away
 // The board while it loads: the real head, the real rows' plates and heights (the top three's too), the rank numbers
-// themselves, and blocks where the face, the name and the number go. One soft sweep runs over it a few times, then it
-// rests (Ranks CSS: lbd-skel); it's gone the moment the rows land, which take exactly its place.
+// themselves, and blocks where the face, the name and the number go. Each block shines on its own, a beat later per
+// row and per piece, a few passes and then still (skeleton.css); it's gone the moment the rows land, which take exactly its place.
 const SK_W = [58, 46, 66, 52, 40, 62, 49, 56, 44, 60]
 function BoardSkeleton({ unit, prizes }) {
   return (
@@ -204,7 +204,7 @@ function BoardSkeleton({ unit, prizes }) {
       <div className="lbd-head" style={{ order: -1 }}><span>PLAYER</span><span>{unit}</span></div>
       <div className="lbd-skel" role="status" aria-label="Loading the board" style={{ order: 0 }}>
         {SK_W.map((w, i) => (
-          <div key={i} className={`lbd-row lbd-row--${Math.min(i + 1, 4)}`} aria-hidden="true">
+          <div key={i} className={`lbd-row lbd-row--${Math.min(i + 1, 4)} sk-piece-row`} aria-hidden="true" style={{ '--sk-d': `${i * 90}ms` }}>
             <span className="lbd-rank">{i + 1}</span>
             <i className="lbd-sk lbd-sk-av" />
             <span className="lbd-name"><i className="lbd-sk lbd-sk-name" style={{ width: `${w}%` }} /></span>
@@ -255,7 +255,7 @@ function RecordRow({ b, opts, wait, onOpen, style }) {
   const { res: board } = useBoard(b.id, opts, wait)
   const top = board?.rows?.[0]
   return (
-    <button className={`lbd-rec${board == null ? ' is-loading' : ''}`} style={style} onClick={() => { onOpen(b); sfx('tap') }}>
+    <button className={`lbd-rec${board == null ? ' is-loading sk-piece-row' : ''}`} style={style} onClick={() => { onOpen(b); sfx('tap') }}>
       <span className="lbd-rec-label">{b.label}</span>
       <span className="lbd-rec-holder">
         {board == null ? <><i className="lbd-sk lbd-sk-rec-av" /><i className="lbd-sk lbd-sk-rec-name" /></>

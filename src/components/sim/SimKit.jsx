@@ -513,7 +513,7 @@ export function StandingsTable({ title, rows, lines = {} }) {
 }
 
 // Award winners as rows (the league's MVP, DPOY…): the award, the face or logo, the winner, his line. his: he won it
-// rows: [{ key, award, avatar, name (node), line, his }]
+// rows: [{ key, award, avatar, name (node), line, his, place }] (place: his finish in the race when he didn't win it)
 export function AwardRows({ title = 'Season Awards', rows }) {
   if (!rows?.length) return null
   return (
@@ -523,7 +523,7 @@ export function AwardRows({ title = 'Season Awards', rows }) {
         {rows.map(r => (
           <div key={r.key} className={cx('bap-row bap-row--stripe bap-row--tall sk-award-row', r.his ? 'is-gold' : '')}>
             <span className="sk-award-av">{r.avatar}</span>
-            <span className="bap-row-main"><span className="bap-row-sub sk-award-what">{r.award}</span><span className="sk-award-who">{r.name}</span>{r.line && <span className="sk-award-line">{r.line}</span>}</span>
+            <span className="bap-row-main"><span className="bap-row-sub sk-award-what">{r.award}</span><span className="sk-award-who">{r.name}</span>{r.line && <span className="sk-award-line">{r.line}</span>}{r.place && <span className="sk-award-line sk-award-place">{r.place}</span>}</span>
             {r.his ? <span className="bap-chip bap-chip--gold">WON</span> : <span />}
           </div>
         ))}

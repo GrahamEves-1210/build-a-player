@@ -91,7 +91,7 @@ export function SeasonShareSheet({ card, onClose, what = 'season' }) {
         <div className={`ss-preview ss-preview--${format}`}>
           {img
             ? <img key={img.url} src={img.url} alt={`${card.name}'s season card`} className="ss-img" draggable={false} />
-            : <div className="ss-skel" aria-label="Making the card" />}
+            : <div className="ss-skel sk-shine" aria-label="Making the card" />}
         </div>
         <div className="ss-actions">
           {canShare && (

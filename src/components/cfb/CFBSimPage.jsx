@@ -363,7 +363,7 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
     </>}>
       <SectionHead>Regular season</SectionHead>
       <RecordHero w={w} l={l} label={weeks < total ? `Week ${lastWk || 0} · ${weeks} of ${total} games` : `Final · ${total} games`} sub={sub} tone={done ? (bowlEligible ? 'w' : 'l') : null} />
-      <PulseFrame><Pulse games={shown} total={total} playoffWins={10} /></PulseFrame>
+      <PulseFrame><Pulse games={shown} all={v.reg} pace={director ? 300 : null} total={total} playoffWins={10} /></PulseFrame>
       {director && <Ticker items={dr.headlines} />}
       <WeekStrip games={v.reg.map((g, i) => ({ won: g.won, wk: weekNo(g.meta?.label ?? g.wk) || i }))} revealed={weeks} total={total} />
       {director && <MilestoneList items={dr.fresh} />}

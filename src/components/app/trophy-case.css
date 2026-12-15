@@ -137,6 +137,8 @@ html.is-bucket .tc-row::before { background: linear-gradient(180deg, rgba(255,24
 
 /* ── Motion: a shelf lights up as it comes into view ─────────────────────── */
 .tc-shelf:not(.is-on) .tc-item { opacity: 0; }
+/* (loading: the dim trophies stand on their shelves with a shining block for each count; they light up once it lands) */
+.tc-cab.is-wait .tc-shelf:not(.is-on) .tc-item { opacity: 1; }
 .tc-shelf.is-on .tc-item { animation: tc-in .3s ease-out backwards; animation-delay: var(--d, 0ms); }
 /* the light catching the metal, once */
 .tc-sweep { transform: translateX(0) skewX(-18deg); opacity: .85; animation: tc-sweep .95s cubic-bezier(.4,.05,.3,1) var(--sd, .3s) both; }
@@ -149,10 +151,8 @@ html.is-bucket .tc-row::before { background: linear-gradient(180deg, rgba(255,24
   position: absolute; z-index: 5; inset: 0;
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
-.tc-wait span { width: 7px; height: 7px; border-radius: 50%; background: var(--ag-gold-hi, #f2d675); animation: tc-dot 1s ease-in-out infinite; }
-.tc-wait span:nth-child(2) { animation-delay: .15s; }
-.tc-wait span:nth-child(3) { animation-delay: .3s; }
-@keyframes tc-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+/* (loading: each trophy's count is a block with its own shine, skeleton.css; the trophies stand dim behind them) */
+.tc-sk-n { display: inline-block; width: 24px; height: 1em; vertical-align: top; border-radius: 3px; }
 .tc-wait--err { flex-direction: column; gap: 10px; background: rgba(0,0,0,.45); }
 .tc-wait--err p { margin: 0; font-size: 13px; font-weight: 600; color: var(--ag-muted, rgba(216,243,220,.78)); }
 .tc-wait--inline { position: static; padding: 14px 0 6px; }
@@ -373,7 +373,7 @@ html.is-bucket .tc-sheet { background: radial-gradient(90% 46% at 50% 0%, rgba(2
 @media (prefers-reduced-motion: reduce) {
   .tc-shelf.is-on .tc-item, .tc-rail.is-on .tc-card, .tc-trait, .tc-mini-item, .tc-hero .tc-hero-art { animation-name: tc-fade; }
   .tc-sheet { animation-name: tc-fade; }
-  .tc-sweep, .tc-wait span { animation: none; }
+  .tc-sweep { animation: none; }
   .tc-sweep { display: none; }
   .tc-item:not(:disabled):active, .tc-card:not(:disabled):active, .tc-retry:not(:disabled):active, .tc-close:not(:disabled):active { transform: none; }
   .tc-item .tc-art { transition: none; }

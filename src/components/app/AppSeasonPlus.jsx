@@ -232,6 +232,7 @@ export function useDirectedReveal({ director, pace, onFinal, live = null, hold =
   const [done, setDone] = useState(false)
   const stopIdx = useRef(live && director ? live.stopIdx | 0 : 0)
   const timer = useRef(null)
+  const lastAt = useRef(null)   // when the last game came in (the frame's time)
   const total = director?.total ?? 0
   const keep = (at, m) => { if (live) saveStop(live, { snap: director.snapshot(), snapK: at, stopIdx: stopIdx.current, moment: m }) }
 
@@ -255,7 +256,16 @@ export function useDirectedReveal({ director, pace, onFinal, live = null, hold =
       }
       return
     }
-    timer.current = setTimeout(() => {
+    // the next game on a frame, an even beat: `pace` after the last game came in (not after this render, which let the
+    // render's own time pile onto the gap, and a timer landing between frames made the gaps 67 and 84 ms by turns).
+    // Half a frame early counts, so a 70 ms pace is every 4th frame at 60 Hz, every 8th at 120
+    const wait = k === 0 ? 700 : pace
+    const now = performance.now()
+    const from = k > 0 && lastAt.current != null && now - lastAt.current < wait ? lastAt.current : now
+    const due = from + wait - 8
+    const frame = t => {
+      if (t < due) { timer.current = requestAnimationFrame(frame); return }
+      lastAt.current = t
       const next = k + 1
       const hits = director.observe(next)
       if (hits.length) {
@@ -266,8 +276,9 @@ export function useDirectedReveal({ director, pace, onFinal, live = null, hold =
       }
       if (live) savePos(live, { k: next })
       setK(next)
-    }, k === 0 ? 700 : pace)
-    return () => clearTimeout(timer.current)
+    }
+    timer.current = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(timer.current)
   }, [k, moment, done, director, pace, tick, hold]) // eslint-disable-line
 
   const choose = option => {

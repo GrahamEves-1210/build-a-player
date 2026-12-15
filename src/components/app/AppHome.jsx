@@ -20,6 +20,7 @@ import { CoinPill } from './AppShop'
 import { tierFor } from '../../lib/progress'
 import { TierBadge } from './RatingChange'
 import EmptyState from './EmptyState'
+import { skDelay } from './Skeleton'
 import { RollingNumber } from './MotionText'
 import { LB_SOON } from '../../lib/lbLive'
 import { OL_SOON } from '../../lib/olLive'
@@ -422,7 +423,13 @@ function PlayersOfDay() {
       </div>
       {!rows ? (
         failed ? <p className="ag-potd-mine">Today's board didn't load. It'll try again in a minute.</p>
-          : <ol className="ag-potd-list" aria-hidden="true">{POTD_COINS.map((_, i) => <li key={i} className="ag-potd-row is-wait" />)}</ol>
+          : <ol className="ag-potd-list" aria-hidden="true">{POTD_COINS.map((_, i) => <li key={i} className={`ag-potd-row is-wait is-${i + 1} sk-piece-row`} style={skDelay(i)}>
+                <span className="ag-potd-rank">{i + 1}</span>
+                <i className="sk-b potd-sk-av" />
+                <span className="ag-potd-name"><i className="sk-b potd-sk-name" style={{ width: `${[64, 52, 70, 46, 58][i]}%` }} /></span>
+                <span className="ag-potd-prize"><i className="sk-b potd-sk-prize" /></span>
+                <span className="ag-potd-xp"><i className="sk-b potd-sk-xp" /><i className="sk-b potd-sk-g" /></span>
+              </li>)}</ol>
       ) : rows.length ? (
         <ol className="ag-potd-list">
           {rows.map((r, i) => (
@@ -436,6 +443,7 @@ function PlayersOfDay() {
           ))}
         </ol>
       ) : <EmptyState kind="podium" small title="Nobody on the board yet">Play anything today to take #1.</EmptyState>}
+      {!rows && !failed && <p className="ag-potd-mine" aria-hidden="true"><i className="sk-b potd-sk-mine" style={skDelay(5)} /></p>}
       {rows && !inTop && (
         <p className="ag-potd-mine">{me
           ? <>{getUsername(p.user) || 'Player'} today: <b>{t.xp.toLocaleString()} XP</b> · {t.g} {t.g === 1 ? 'game' : 'games'}{rows.length === POTD_COINS.length ? <> · {Math.max(0, (rows[rows.length - 1].cos.today.xp ?? 0) - t.xp + 1).toLocaleString()} XP to make the top {POTD_COINS.length}</> : null}</>

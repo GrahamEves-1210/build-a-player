@@ -10,6 +10,7 @@ import { OneOnOneOptions } from './app/AppBlacktop'
 import { IconClose, IconCheck } from './app/icons'
 import { myCosmetics } from '../lib/progress'
 import { seedCos } from '../lib/peopleCos'
+import { SkRows } from './app/Skeleton'
 import { VersusSpot, OpenSpot, VersusBoard, uidFromVsId } from './app/Blacktop1v1'
 
 const rt = rtSupabase || supabase
@@ -896,7 +897,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
               {/* Friends list */}
               <div>
                 <div className="vlf-section-label">FRIENDS {friends.length > 0 && `· ${friends.length}`}</div>
-                {friendsLoading && <div className="vlf-status-msg">Loading…</div>}
+                {friendsLoading && <SkRows n={3} rank={false} avatar={false} label="Loading friends" className="vlf-sk" />}
                 {!friendsLoading && friends.length === 0 && <div className="vlf-status-msg">No friends yet — add someone above</div>}
                 {friends.map(f => (
                   <div key={f.id} className="vlf-friend-row">

@@ -22,6 +22,12 @@
 .crr-row.is-own .crr-by { color: var(--era-a); }
 .crr-dl { min-width: 64px; font-family: var(--ag-display); font-size: 22px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .crr-row.is-open .crr-txt b { color: var(--era-a); }
+/* loading: the table itself with blocks where the names and the counts go (same row height: nothing moves) */
+.crr-sk-rank { opacity: .45; }
+.sk .crr-main { cursor: default; }
+.crr-sk-name { height: 17px; max-width: 260px; }
+.crr-sk-sub { height: 11px; max-width: 300px; margin-top: 8px; }
+.crr-sk-dl { width: 44px; height: 19px; margin-left: auto; }
 .crr-acts { margin: -6px 0 4px 40px; }
 
 .crr-panel { display: grid; gap: 10px; padding: 2px 0 14px 48px; }

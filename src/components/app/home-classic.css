@@ -614,7 +614,6 @@ html.is-app .ag-home.ag-home--classic.ag-home--classic :is(.bt-art-net, .bt-art-
 .ag-home.ag-home--classic.ag-home--classic .agc-potd-row { grid-template-columns: 22px auto minmax(0, 1fr) auto auto; }
 .ag-home.ag-home--classic.ag-home--classic .agc-potd-prize { display: inline-flex; align-items: center; gap: 4px; font-family: var(--ag-font); font-size: 15px; letter-spacing: .5px; color: var(--ag-gold-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ag-home.ag-home--classic.ag-home--classic .agc-potd-row.is-wait { min-height: 52px; }
-.ag-home.ag-home--classic.ag-home--classic .agc-potd-row.is-wait::before { content: ''; grid-column: 1 / -1; height: 11px; width: 55%; border-radius: 2px; background: rgba(255,255,255,.07); }
 
 
 /* the classic Home, soccer: the pitch on the stage, white for the accent */

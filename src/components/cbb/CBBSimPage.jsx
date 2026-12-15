@@ -226,7 +226,7 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate, moments = null 
     </>}>
       <SectionHead>Regular season</SectionHead>
       <RecordHero w={w} l={l} label={k < total ? `Game ${k} of ${total}` : `Final · ${total} games`} />
-      <PulseFrame><Pulse games={shown} total={total} playoffWins={20} /></PulseFrame>
+      <PulseFrame><Pulse games={shown} all={v.reg} pace={230} total={total} playoffWins={20} /></PulseFrame>
       {run && <Ticker items={wire} />}
       <WeekStrip games={v.reg.map(g => ({ won: g.won }))} revealed={k} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
       <MilestoneList items={miles} />

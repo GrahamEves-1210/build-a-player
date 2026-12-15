@@ -251,7 +251,7 @@ export default function TrophyCase({ user }) {
         {hw && <span className="tc-count" aria-label={`${won} of ${all.length} trophies`}><b>{won}</b>/{all.length}</span>}
       </div>
 
-      <div className="tc-cab">
+      <div className={`tc-cab${ready ? '' : ' is-wait'}`}>
         {list.map((shelf, si) => (
           <div key={shelf.id} className={`tc-shelf${shelfOn[si] != null ? ' is-on' : ''}`} data-wave={si} ref={el => { shelfRefs.current[si] = el }}>
             <div className="tc-row" style={{ '--cols': shelf.items.length }}>
@@ -268,7 +268,7 @@ export default function TrophyCase({ user }) {
                       <TrophyArt kind={t.art} gem={t.gem} tier={t.tier} shine={lit && shelfOn[si] != null ? 1 : 0} />
                     </span>
                     <span className="tc-tag">
-                      <b>{lit ? (t.word || fmt(t.n)) : '–'}</b>
+                      <b>{ready ? (lit ? (t.word || fmt(t.n)) : '–') : <i className="sk-b tc-sk-n" style={{ '--sk-d': `${(si * 3 + i) * 70}ms` }} />}</b>
                       <small>{t.label}</small>
                     </span>
                   </button>
@@ -277,7 +277,7 @@ export default function TrophyCase({ user }) {
             </div>
           </div>
         ))}
-        {!ready && <div className="tc-wait" aria-label="Loading trophies"><span /><span /><span /></div>}
+        {!ready && <span className="sk" role="status" aria-label="Loading trophies" />}
         {hw === null && (
           <div className="tc-wait tc-wait--err" role="status">
             <p>Couldn't load trophies.</p>
@@ -290,7 +290,7 @@ export default function TrophyCase({ user }) {
         <span className="ag-eyebrow">BEST BUILDS</span>
         <small>TOP OVR AT EACH POSITION</small>
       </div>
-      {best === undefined && <div className="tc-rail" aria-label="Loading best builds"><span className="tc-card-ghost" /><span className="tc-card-ghost" /><span className="tc-card-ghost" /></div>}
+      {best === undefined && <div className="tc-rail" role="status" aria-label="Loading best builds">{[0, 1, 2].map(i => <span key={i} className="tc-card-ghost sk-shine" style={{ '--sk-d': `${i * 110}ms` }} />)}</div>}
       {best === null && <p className="tc-note">Couldn't load builds. <button type="button" className="tc-link" onClick={load}>Retry</button></p>}
       {best && eras.length === 0 && <p className="tc-note">No saved seasons yet.</p>}
       {eras.map(([label, rows], w) => (

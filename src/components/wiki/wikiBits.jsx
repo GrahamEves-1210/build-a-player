@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { valToGrade } from '../../utils/simulation'
+import { SkLines } from '../app/Skeleton'
 
 // Small pieces the wiki's pages share: links between pages, number formats, a weights table, and useMod, which
 // loads a heavy module of the game (Career, Franchise, soccer) only on the page that reads numbers from it, so the
@@ -57,4 +58,4 @@ export function useMods(list) {
   const got = list.map(([k, l]) => useMod(k, l)) // eslint-disable-line react-hooks/rules-of-hooks
   return got.every(Boolean) ? got : null
 }
-export const Loading = () => <p className="wk-loading" role="status">Loading…</p>
+export const Loading = () => <SkLines n={7} head label="Loading" className="wk-loading" />

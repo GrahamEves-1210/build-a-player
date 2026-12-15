@@ -1,6 +1,33 @@
-/* Skeletons (components/app/Skeleton.jsx): flat grey blocks, one slow fade for the whole group */
-.sk { width: 100%; animation: sk-fade 1.5s ease-in-out infinite; }
-.sk-b { display: block; flex: none; border-radius: 4px; background: rgba(255, 255, 255, .09); }
+/* Skeletons (components/app/Skeleton.jsx): flat blocks shaped like the content that's on its way, so nothing jumps
+   when it lands. Loaded once for the whole site (main.jsx), so any screen's own placeholder blocks can share the shine.
+
+   THE SHINE: each block has its own faint highlight crossing it (a background-position move on that block alone),
+   started a beat later per row and per piece, so the rows read as separate items loading rather than one sheet.
+   It only exists while something is loading (the blocks are gone when the data lands), it runs a handful of passes
+   (about 12 s) and then rests still (no endless loop), it stops under a skill game and in any rested FX area
+   ([data-fx-off], lib/fxPause.js), and Reduce Motion gets still blocks from the start.
+   Colours: --sk-fill (the block) and --sk-hl (the highlight); a light page (the wiki) sets darker ones. */
+:root { --sk-fill: rgba(255, 255, 255, .085); --sk-hl: rgba(255, 255, 255, .11); }
+
+/* the shine on any placeholder block: ours (.sk-b), a screen's own ghost blocks (.sk-shine), the leaderboards' */
+.sk-b, .sk-shine, .lbd-screen .lbd-sk {
+  background-image: linear-gradient(100deg, transparent 34%, var(--sk-hl) 50%, transparent 66%);
+  background-size: 300% 100%; background-repeat: no-repeat; background-position: 100% 0;
+  animation: sk-shine 1.5s cubic-bezier(.45, 0, .3, 1) calc(var(--sk-d, 0ms) + var(--sk-p, 0ms)) 8 both;
+}
+/* (100% puts the band just off the block's left edge, 0% just off its right: one pass, then a short rest) */
+@keyframes sk-shine { 0% { background-position: 100% 0; } 72%, 100% { background-position: 0% 0; } }
+/* the pieces of one row start a beat apart, left to right */
+:is(.sk-row, .sk-card, .sk-piece-row) > :nth-child(2), .sk-card > span > :nth-child(2) { --sk-p: 70ms; }
+:is(.sk-row, .sk-card, .sk-piece-row) > :nth-child(3) { --sk-p: 140ms; }
+:is(.sk-row, .sk-card, .sk-piece-row) > :nth-child(4) { --sk-p: 210ms; }
+:is(.sk-row, .sk-card, .sk-piece-row) > :nth-child(5) { --sk-p: 280ms; }
+html.mg-live :is(.sk-b, .sk-shine, .lbd-sk) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .sk-b, .sk-shine, .lbd-screen .lbd-sk { animation: none; background-image: none; } }
+html.bap-reduce-motion :is(.sk-b, .sk-shine, .lbd-screen .lbd-sk) { animation: none; background-image: none; }
+
+.sk { width: 100%; }
+.sk-b { display: block; flex: none; border-radius: 4px; background-color: var(--sk-fill); }
 .sk-rows { display: grid; gap: 8px; }
 .sk-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
 .sk-rank { width: 16px; height: 14px; }
@@ -14,7 +41,13 @@
 .sk-card > span { flex: 1; min-width: 0; }
 .sk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .sk-chip { width: 96px; height: 34px; border-radius: 6px; }
-@keyframes sk-fade { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
-html.bap-reduce-motion .sk { animation: none; }
 .sk-gap { margin-top: 10px; }
+/* a paragraph's worth of lines (SkLines) */
+.sk-lines { display: grid; gap: 10px; padding: 6px 0; }
+.sk-lines .sk-line { height: 13px; }
+.sk-lines .sk-line--head { height: 22px; margin-bottom: 6px; }
+/* bare rows: no tint behind them, for a screen whose own rows are plain lines */
+.sk-rows--bare .sk-row { background: none; border-radius: 0; padding: 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+
+/* the light wiki */
+.wk { --sk-fill: rgba(20, 30, 25, .08); --sk-hl: rgba(255, 255, 255, .75); }

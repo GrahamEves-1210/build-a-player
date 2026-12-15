@@ -8,6 +8,7 @@ import { listRosters, loadRoster, validateRoster, MAX_BYTES } from '../../lib/cu
 import { SectionHead } from '../ui/Bap'
 import { IconDoc, IconArrow } from './icons'
 import { sfx } from '../../lib/juice'
+import { skDelay } from './Skeleton'
 import './community-rosters.css'
 
 const SHOWN = 8
@@ -106,7 +107,20 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
 
   return (
     <div className="crr">
-      {list.state === 'loading' && <p className="era-say crr-quiet">Loading the list...</p>}
+      {list.state === 'loading' && (
+        <div className="crr-table sk" role="status" aria-label="Loading the list">
+          <div className="crr-head" aria-hidden="true"><span>#</span><span>ROSTER</span><span>DOWNLOADS</span></div>
+          {[62, 48, 70, 55, 44].map((w, i) => (
+            <div key={i} className="crr-row" aria-hidden="true" style={skDelay(i)}>
+              <div className="crr-main sk-piece-row">
+                <span className="crr-rank crr-sk-rank">{i + 1}</span>
+                <span className="crr-txt"><i className="sk-b crr-sk-name" style={{ width: `${w}%` }} /><i className="sk-b crr-sk-sub" style={{ width: `${w + 14}%` }} /></span>
+                <span className="crr-dl"><i className="sk-b crr-sk-dl" /></span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {(list.state === 'missing' || list.state === 'error') && (
         <div className="crr-off" role="status">
           <b>{list.state === 'missing' ? 'Community rosters aren\'t available yet' : 'Community rosters could not be loaded'}</b>

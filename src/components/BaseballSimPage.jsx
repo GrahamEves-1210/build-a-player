@@ -603,6 +603,8 @@ function ScreenSeason({ r, v, pos, onNext, onDone, userName, adsDisabled, seen, 
   const rv = dr ? { n: dr.k, phase: dr.done ? 'done' : dr.k === 0 ? 'loading' : 'playing', done: dr.done } : sr
   // (the director's games, read the way the page reads a game)
   const dg = useMemo(() => (dr ? dr.games.map((g, i) => gameOf(g, i, total)) : null), [dr?.k, dr?.done]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the whole season, for the pulse's scale: set before the first game, so it never jumps as they come in)
+  const allG = useMemo(() => (dr?.all ? dr.all.map((g, i) => gameOf(g, i, total)) : v.games), [dr?.k, dr?.done, v.games]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (rv.done) onDone?.() }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (rv.done && !adsDisabled && window.innerWidth <= 768) rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-square' }]) }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
   const k = useStaged(rv.done, [2700, 3050, 3700, 4300, 4900], seen)
@@ -631,7 +633,7 @@ function ScreenSeason({ r, v, pos, onNext, onDone, userName, adsDisabled, seen, 
           <div className="simp-eyebrow">Regular Season</div>
           <div className="simp-live-record"><span className="slr-w">{W}</span><span className="slr-sep">–</span><span className="slr-l">{shown.length - W}</span></div>
           <div className="bbs-live-sub">{rv.done ? `${total} GAMES · ${v.made ? (v.divChamp ? `${lgDiv} CHAMPIONS` : 'A WILD CARD') : `${ordinal(v.divRank ?? 0)} IN THE ${lgDiv}`}`.toUpperCase() : `${month} · ${total - shown.length} games left`}</div>
-          <Pulse games={shown} total={total} playoffWins={Math.round((87 * total) / 162)} />
+          <Pulse games={shown} all={allG} pace={dr ? 35 : Math.max(20, Math.round(5600 / Math.max(1, total)))} total={total} playoffWins={Math.round((87 * total) / 162)} />
           <WireLine items={wire} />
           {dr && M && <M.MomentsLayer dr={dr} userName={userName} />}
           <div className="bsim-season-dots bbs-dots">{shown.map((g, i) => <span key={i} className={`bsim-sdot bsim-sdot--${g.won ? 'w' : 'l'}`} />)}</div>
@@ -1054,7 +1056,7 @@ export default function BaseballSimPage({ result, build, types, pos = 'bat', poo
     <ScreenBuild key="build" r={r} build={build} types={types} arch={arch} onNext={next} />,
     director && M && !seen.season
       ? <M.DirectedReveal key="season-dr" director={director} pace={35} onFinal={handleFinal} live={kept && !keptDone ? kept : null}>
-          {dr => <ScreenSeason r={r} v={v} pos={pos} onNext={next} userName={userName} adsDisabled={adsDisabled} seen={false} dr={dr} M={M} />}
+          {dr => <ScreenSeason r={r} v={v} pos={pos} onNext={next} userName={userName} adsDisabled={adsDisabled} seen={false} dr={{ ...dr, all: director.games }} M={M} />}
         </M.DirectedReveal>
       : keptDir && !(director && M) ? null   // (the director still loading: never the plain season, which would book the unsteered one)
       : <ScreenSeason key="season" r={r} v={v} pos={pos} onNext={next} onDone={() => { setPlayed(true); if (!director) book(result) }} userName={userName} adsDisabled={adsDisabled} seen={!!seen.season} />,

@@ -1,5 +1,6 @@
 // ─── NBA Simulation Engine ────────────────────────────────────────────────────
 import { fitShare } from '../lib/scoreShare'
+import { bucketSeasonAwards } from '../lib/bucketAwards'
 
 const EAST = new Set(['ATL','BOS','BKN','CHA','CHI','CLE','DET','IND','MIA','MIL','NYK','ORL','PHI','TOR','WAS'])
 const WEST = new Set(['DAL','DEN','GSW','HOU','LAC','LAL','MEM','MIN','NOP','OKC','PHX','POR','SAC','SAS','UTA'])
@@ -605,35 +606,10 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   const playinResult = playoffRounds.find(r => r.type === 'playin')
   const madePlayoffs = seed <= 6 || (seed <= 10 && playinResult?.advanced === true)
 
-  // MVP: highest stat score among player + candidate pool wins
-  // Score = PPG + APG×1.5 + RPG×0.75
-  const mvpScore = (p, a, r) => p + a * 1.5 + r * 0.75
-  const playerMvpScore = mvpScore(ppg, apg, rpg)
-
-  const classicCandidates = [
-    mvpScore(31 + rand() * 4, 5  + rand() * 3, 4  + rand() * 2),  // SGA
-    mvpScore(26 + rand() * 4, 8  + rand() * 3, 11 + rand() * 3),  // Jokic
-    mvpScore(29 + rand() * 4, 8  + rand() * 3, 8  + rand() * 2),  // Luka
-    mvpScore(23 + rand() * 5, 3  + rand() * 2, 10 + rand() * 3),  // Wemby
-    mvpScore(27 + rand() * 4, 5  + rand() * 3, 11 + rand() * 2),  // Giannis
-  ]
-
-  const alltimeCandidates = [
-    mvpScore(30 + rand() * 5, 5  + rand() * 3, 6  + rand() * 2),  // Jordan
-    mvpScore(26 + rand() * 4, 7  + rand() * 3, 7  + rand() * 2),  // LeBron
-    mvpScore(19 + rand() * 4, 11 + rand() * 3, 7  + rand() * 2),  // Magic
-    mvpScore(23 + rand() * 5, 6  + rand() * 2, 9  + rand() * 3),  // Bird
-    mvpScore(25 + rand() * 4, 3  + rand() * 2, 13 + rand() * 3),  // Kareem
-  ]
-
-  const candidatePool = isAllTime ? alltimeCandidates : classicCandidates
-  const topCandidateScore = Math.max(...candidatePool)
-  const mvp = madePlayoffs && playerMvpScore > topCandidateScore
-
-  // DPOY: truly elite defensive stats — rare, ~8-15% of seasons
-  const dpoyScore = spg * 10 + bpg * 8 + (seed <= 4 ? 4 : seed <= 8 ? 2 : 0)
-  const dpoyThreshold = 26 + rand() * 10
-  const dpoy = dpoyScore >= dpoyThreshold && !mvp
+  // MVP and DPOY: the league's races (lib/bucketAwards.js), the same ones the season page shows
+  const awards = bucketSeasonAwards({ ppg, rpg, apg, spg, bpg, wins, team, madePlayoffs }, { allTime: isAllTime })
+  const mvp = awards.mvp.isPlayer === true
+  const dpoy = awards.dpoy.isPlayer === true
 
   const finalsRound = playoffRounds.find(r => r.type === 'series' && r.roundIndex === 3)
   const finalsOpp = finalsRound?.opponent?.short ?? null

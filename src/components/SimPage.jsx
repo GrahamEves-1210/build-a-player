@@ -465,7 +465,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
     ]}>
       {/* (the milestones under the W/L strip, owner 11-30) */}
       <SeasonBoard schedule={!IS_APP} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
-        {director && <PulseFrame><Pulse games={dr.games} total={dr.total} playoffWins={10} /></PulseFrame>}
+        {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={240} total={dr.total} playoffWins={10} /></PulseFrame>}
         {director && <Ticker items={dr.headlines} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}
         {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}

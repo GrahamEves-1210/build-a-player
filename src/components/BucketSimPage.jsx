@@ -22,6 +22,7 @@ import { buildBody } from './ReportCard'
 import { leaderBoard } from '../lib/seasonFacts'
 import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import { bucketSeasonCard } from '../utils/seasonCard'
+import { bucketSeasonAwards, placeWord } from '../lib/bucketAwards'
 import SiteFooter from './SiteFooter'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 // The app's season screen runs on the website too (site ads and promo stay)
@@ -727,7 +728,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
         <BuildRows reveal={rowsVisible} rows={filled.map(t => {
           const meta = attrMap[t] ?? { label: t, hex: '#888' }
           const data = build[t]
-          const displayVal = t === 'size' ? Math.min(11, data.val + 1) : data.val
+          const displayVal = data.colVal ?? (t === 'size' ? Math.min(11, data.val + 1) : data.val)   // (colVal: a Salary Cap pick's column grade, the scout's)
           return { key: t, label: meta.label, name: data.qbFull, val: displayVal, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
         })} />
       </section>
@@ -742,7 +743,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
           <BuildRows reveal={rowsVisible} rows={filled.map(t => {
             const meta = attrMap[t] ?? { label: t, hex: '#888' }
             const data = build[t]
-            const displayVal = t === 'size' ? Math.min(11, data.val + 1) : data.val
+            const displayVal = data.colVal ?? (t === 'size' ? Math.min(11, data.val + 1) : data.val)   // (colVal: a Salary Cap pick's column grade, the scout's)
             return { key: t, label: meta.label, name: data.qbFull, val: displayVal, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
           })} />
         </section>
@@ -798,8 +799,9 @@ function Stretch({ games, from, to }) {
 }
 
 
-const awardRow = (key, award, x, line) => x && ({
-  key, award, his: !!x.isPlayer, line,
+// place: his finish in the race when someone else won it (2 = 2nd)
+const awardRow = (key, award, x, line, place = null, who = 'Guest') => x && ({
+  key, award, his: !!x.isPlayer, line, place: !x.isPlayer && place ? `${who} finished ${placeWord(place)}` : null,
   name: x.isPlayer ? <NameTag name={x.name} self /> : x.name,
   avatar: <img src={`/logos/nba/${x.team}.png`} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />,
 })
@@ -850,12 +852,13 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   const shown = director ? dr.games : games.slice(0, revealed)
   const total = director ? dr.total : games.length
   const w = shown.filter(g => g.won).length
-  const seedLabel = !allDone ? null : madePlayoffs ? (playinRound ? `Through the play-in · #${seed} seed` : `#${seed} seed · ${CONF_LABEL[conference] ?? ''}`) : rawSeed <= 10 ? `Play-in · #${rawSeed}` : 'Missed the playoffs'
+  // (while the games come in, the conference holds the line the seed will take: the chart under it never moves)
+  const seedLabel = !allDone ? `${CONF_LABEL[conference] ?? ''} Conference` : madePlayoffs ? (playinRound ? `Through the play-in · #${seed} seed` : `#${seed} seed · ${CONF_LABEL[conference] ?? ''}`) : rawSeed <= 10 ? `Play-in · #${rawSeed}` : 'Missed the playoffs'
   const mvp  = awards?.mvp
   const dpoy = awards?.dpoy
   const awardRows = [
-    awardsPhase >= 2 && awardRow('mvp', 'Most Valuable Player', mvp, mvp && `${mvp.ppg} PPG · ${mvp.rpg} RPG · ${mvp.apg} APG`),
-    awardsPhase >= 4 && awardRow('dpoy', 'Defensive Player of the Year', dpoy, dpoy && `${dpoy.spg} SPG · ${dpoy.bpg} BPG`),
+    awardsPhase >= 2 && awardRow('mvp', 'Most Valuable Player', mvp, mvp && `${mvp.ppg} PPG · ${mvp.rpg} RPG · ${mvp.apg} APG`, awards?.mvpPlace, userName),
+    awardsPhase >= 4 && awardRow('dpoy', 'Defensive Player of the Year', dpoy, dpoy && `${dpoy.spg} SPG · ${dpoy.bpg} BPG`, awards?.dpoyPlace, userName),
   ].filter(Boolean)
   return (
     <SimGrid rail={<>
@@ -873,7 +876,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
     ]}>
       <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
       <RecordHero w={w} l={shown.length - w} label={allDone ? `Final · ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
-      {director && <PulseFrame><Pulse games={dr.games} total={dr.total} playoffWins={44} /></PulseFrame>}
+      {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={70} total={dr.total} playoffWins={44} /></PulseFrame>}
       {director && <Ticker items={dr.headlines} />}
       {/* only the moments get a card: a card per game flashed by too fast to read */}
       {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
@@ -1946,8 +1949,8 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
     : champion ? 'NBA champions' : lastSeries ? (lastSeries.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${lastSeries.name}`) : 'Season over'
   const filled = types.filter(t => build[t])
   const awardRows = awards ? [
-    awardRow('mvp', 'Most Valuable Player', awards.mvp, awards.mvp && `${awards.mvp.ppg} PPG · ${awards.mvp.rpg} RPG · ${awards.mvp.apg} APG`),
-    awardRow('dpoy', 'Defensive Player of the Year', awards.dpoy, awards.dpoy && `${awards.dpoy.spg} SPG · ${awards.dpoy.bpg} BPG`),
+    awardRow('mvp', 'Most Valuable Player', awards.mvp, awards.mvp && `${awards.mvp.ppg} PPG · ${awards.mvp.rpg} RPG · ${awards.mvp.apg} APG`, awards.mvpPlace, userName),
+    awardRow('dpoy', 'Defensive Player of the Year', awards.dpoy, awards.dpoy && `${awards.dpoy.spg} SPG · ${awards.dpoy.bpg} BPG`, awards.dpoyPlace, userName),
   ].filter(Boolean) : []
   const seriesRows = seriesRounds.map((r, i) => {
     const w = r.games.filter(g => g === 'W').length, l = r.games.filter(g => g === 'L').length
@@ -1975,7 +1978,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
           <BuildRows rows={filled.map(t => {
             const meta = attrMap[t] ?? { label: t, hex: '#888' }
             const data = build[t]
-            return { key: t, label: meta.label, name: data.qbFull, val: data.val, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
+            return { key: t, label: meta.label, name: data.qbFull, val: data.colVal ?? data.val, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
           })} />
         </section>
       )}
@@ -2173,68 +2176,17 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
   const director = useMemo(() => (APP_SIM && (simFn || isSalaryMode) && initialScreen === 0 && !baseResult?.story && baseResult?.games?.length)
     ? (d => (kept?.snap && !kept.booked ? d.restore(kept.snap) : d))(createDirector({ sport: 'bucket', pos: position, build, team: baseResult.team, simFn: simFn ?? (() => baseResult), locked: isSalaryMode, base: baseResult, name: userName, attrMap: BUCKET_ATTR, types, ...(kept?.seed && !kept.booked ? { seed: kept.seed } : {}) }))
     : null, []) // eslint-disable-line
-  const handleFinal = final => { setLive(final); onFinal?.(final) }
+  // (the booked season carries the awards its final numbers earn: the moments can move his line and record)
+  const awarded = f => { if (!f) return f; const a = bucketSeasonAwards(f, { allTime: gameMode === 'all-time', name: userName }); return { ...f, mvp: !!a.mvp.isPlayer, dpoy: !!a.dpoy.isPlayer } }
+  const handleFinal = final => { const f = awarded(final); setLive(f); onFinal?.(f) }
   // leaving mid-season still books it; `leaving` keeps that from sending you back here, onto the final report
   // (useOnLeave: only a real leave, not React's development double mount, which finalized the director on its first
   // render and froze the booked season before the moments changed it: the 53–29 ticker over a 56–26 final report)
-  useOnLeave(() => { if (director && !director.finalized) onFinal?.(director.finalize(), { leaving: true }) })
+  useOnLeave(() => { if (director && !director.finalized) onFinal?.(awarded(director.finalize()), { leaving: true }) })
 
-  // Compute awards once — result is stable after sim runs
-  const awards = useMemo(() => {
-    if (!result) return null
-    const { ppg, rpg, apg, spg, bpg, ovr, team } = result
-    const isAllTime = gameMode === 'all-time'
-    const rb = (lo, hi) => parseFloat((lo + Math.random() * (hi - lo)).toFixed(1))
-    const mvpScore = (p, r, a) => p * 2.0 + r * 1.0 + a * 1.5
-    const MVP_POOL = isAllTime ? [
-      { name: 'Michael Jordan',    short: 'Jordan',   team: 'CHI', ppg: rb(31,35), rpg: rb(5,6),   apg: rb(5,6)   },
-      { name: 'LeBron James',      short: 'LeBron',   team: 'MIA', ppg: rb(27,30), rpg: rb(7,9),   apg: rb(7,9)   },
-      { name: 'Wilt Chamberlain',  short: 'Wilt',     team: 'PHI', ppg: rb(38,50), rpg: rb(22,27), apg: rb(2,4)   },
-      { name: 'Kareem Abdul-Jabbar', short: 'Kareem', team: 'LAL', ppg: rb(28,35), rpg: rb(13,17), apg: rb(3,5)   },
-      { name: 'Magic Johnson',     short: 'Magic',    team: 'LAL', ppg: rb(20,23), rpg: rb(6,8),   apg: rb(10,13) },
-      { name: 'Larry Bird',        short: 'Bird',     team: 'BOS', ppg: rb(27,30), rpg: rb(9,11),  apg: rb(6,7)   },
-      { name: 'Oscar Robertson',   short: 'Oscar',    team: 'MIL', ppg: rb(28,31), rpg: rb(10,13), apg: rb(10,12) },
-      { name: 'Shaquille O\'Neal', short: 'Shaq',     team: 'LAL', ppg: rb(27,30), rpg: rb(12,14), apg: rb(3,4)   },
-      { name: 'Hakeem Olajuwon',   short: 'Hakeem',   team: 'HOU', ppg: rb(24,27), rpg: rb(12,14), apg: rb(3,4)   },
-      { name: 'Moses Malone',      short: 'Moses',    team: 'HOU', ppg: rb(27,31), rpg: rb(13,15), apg: rb(1,2)   },
-    ] : [
-      { name: 'Nikola Jokic',            short: 'Jokic',   team: 'DEN', ppg: rb(26,30), rpg: rb(11,14), apg: rb(9,12)  },
-      { name: 'Shai Gilgeous-Alexander', short: 'SGA',     team: 'OKC', ppg: rb(29,33), rpg: rb(4,6),   apg: rb(5,7)   },
-      { name: 'Giannis Antetokounmpo',   short: 'Giannis', team: 'MIA', ppg: rb(28,32), rpg: rb(10,13), apg: rb(5,7), mult: 0.35 },
-      { name: 'Luka Doncic',             short: 'Luka',    team: 'LAL', ppg: rb(26,30), rpg: rb(8,10),  apg: rb(8,11)  },
-      { name: 'Victor Wembanyama',       short: 'Wemby',   team: 'SAS', ppg: rb(24,28), rpg: rb(9,12),  apg: rb(3,5)   },
-    ]
-    const topScore = Math.max(...MVP_POOL.map(c => mvpScore(c.ppg, c.rpg, c.apg)))
-    const myScore = mvpScore(ppg, rpg, apg)
-    let mvp
-    if (myScore >= topScore) {
-      mvp = { name: userName, short: userName, team: team?.short, ppg, rpg, apg, isPlayer: true }
-    } else {
-      const playerEntry = { name: userName, short: userName, team: team?.short, ppg, rpg, apg, isPlayer: true }
-      // (only a line that beats his can take it from him: owner 12-02, 32/13/9 lost to Magic's 22/7/9)
-      const allMVP = [...MVP_POOL.filter(c => mvpScore(c.ppg, c.rpg, c.apg) > myScore), playerEntry].map(c => ({ ...c, w: Math.pow(Math.max(0, mvpScore(c.ppg, c.rpg, c.apg)), 2.5) }))
-      const totalW = allMVP.reduce((s, c) => s + c.w, 0)
-      let rand = Math.random() * totalW; mvp = allMVP[0]
-      for (const c of allMVP) { rand -= c.w; if (rand <= 0) { mvp = c; break } }
-    }
-    const playerDPOY = ovr >= 80 && bpg >= 2.8 && spg >= 1.5
-    const dpoy = playerDPOY
-      ? { name: userName, short: userName, team: team?.short, spg, bpg, isPlayer: true }
-      : isAllTime
-        ? (() => {
-            const DPOY_POOL = [
-              { name: 'Hakeem Olajuwon', short: 'Hakeem', team: 'HOU', spg: rb(1.6,2.0), bpg: rb(3.7,4.2) },
-              { name: 'Bill Russell',    short: 'Russell', team: 'BOS', spg: rb(1.8,2.2), bpg: rb(4.5,5.5) },
-              { name: 'David Robinson', short: 'Robinson', team: 'SAS', spg: rb(1.7,1.9), bpg: rb(3.8,4.5) },
-              { name: 'Dikembe Mutombo', short: 'Mutombo', team: 'DEN', spg: rb(0.5,0.7), bpg: rb(3.0,3.5) },
-              { name: 'Gary Payton',    short: 'Payton',   team: 'SEA', spg: rb(1.8,2.3), bpg: rb(0.2,0.4) },
-              { name: 'Ben Wallace',    short: 'Wallace',  team: 'DET', spg: rb(1.2,1.6), bpg: rb(3.0,3.7) },
-            ]
-            return DPOY_POOL[Math.floor(Math.random() * DPOY_POOL.length)]
-          })()
-        : { name: 'Victor Wembanyama', short: 'Wembanyama', team: 'SAS', spg: rb(1.2, 1.6), bpg: rb(3.2, 3.8) }
-    return { mvp, dpoy }
-  }, [result?.wins, result?.ppg, result?.story]) // eslint-disable-line
+  // The season's awards: the league's MVP and DPOY races (lib/bucketAwards.js, the same ones the sim books as
+  // result.mvp / result.dpoy), with his finish when he didn't win. Seeded from the season: the same season, the same race
+  const awards = useMemo(() => (result ? bucketSeasonAwards(result, { allTime: gameMode === 'all-time', name: userName }) : null), [result?.wins, result?.ppg, result?.rpg, result?.apg, result?.spg, result?.bpg, result?.madePlayoffs, result?.story]) // eslint-disable-line
 
   const advancePage = () => {
     tapGuard.mark()

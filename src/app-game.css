@@ -1963,6 +1963,10 @@ html:is(.is-app, .app-look) .about-section-title { font-family: var(--ag-font) !
 .ag-recent { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
 .ag-recent::-webkit-scrollbar { display: none; }
 .ag-recent .ag-ct { flex: 0 0 74px; animation: none; }
+/* loading (AppCards): the recent strip's cards and the set chips as blocks, each with its own shine (skeleton.css) */
+.ag-cards-sk-head { width: 130px; height: 18px; }
+.ag-recent .ag-cards-sk-ct { flex: 0 0 74px; aspect-ratio: 5 / 7; border-radius: 12px; }
+.ag-cards-sk-chips .sk-chip { width: 84px; height: 36px; border-radius: 999px; }
 .ag-recent .ag-ct-name { font-size: 13px; }
 .ag-recent .ag-ct-rar { font-size: 10px; letter-spacing: 1px; }
 .ag-chips--scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
@@ -2202,6 +2206,12 @@ html:is(.is-app, .app-look) .vmb-title { font-family: var(--ag-font) !important;
 .sm-pulse-po { stroke: rgba(212,175,55,.5); stroke-width: 1; stroke-dasharray: 3 4; }
 .sm-pulse-line { fill: none; stroke: var(--ag-a1); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .sm-pulse-dot { fill: #fff; stroke: var(--ag-a1); stroke-width: 2; }
+/* (the point glides to each game and the newest stretch draws in over the reveal's pace: simFlow Pulse) */
+.sm-pulse.is-glide .sm-pulse-dot { transition: transform var(--pulse-ms, 0ms) linear; }
+.sm-pulse.is-glide .sm-pulse-seg { stroke-dasharray: var(--seg) var(--seg); animation: sm-pulse-seg var(--pulse-ms, 0ms) linear both; }
+@keyframes sm-pulse-seg { from { stroke-dashoffset: var(--seg); } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .sm-pulse.is-glide .sm-pulse-dot, .sm-pulse.is-glide .sm-pulse-seg { transition: none; animation: none; stroke-dasharray: none; } }
+html.bap-reduce-motion .sm-pulse.is-glide .sm-pulse-dot, html.bap-reduce-motion .sm-pulse.is-glide .sm-pulse-seg { transition: none; animation: none; stroke-dasharray: none; }
 
 .sm-wire {
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -5348,13 +5358,11 @@ html:is(.is-app, .app-look) .reels-wrap.rs-holo .reel-outer { border-width: 2px 
 }
 .ss-skel {
   height: 100%; max-width: 100%; border-radius: 14px; aspect-ratio: 9 / 16;
-  background: linear-gradient(110deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%) 0 0 / 200% 100%;
-  animation: ss-shimmer 1.4s linear infinite;
+  background-color: rgba(255,255,255,.05);   /* (its shine: .sk-shine, skeleton.css) */
 }
 .ss-preview--square .ss-skel { aspect-ratio: 1; height: auto; width: min(100%, 54dvh, 480px); }
 .ss-preview--story .ss-skel { width: auto; }
 @keyframes ss-in { from { opacity: 0; transform: scale(.98); } }
-@keyframes ss-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .ss-actions { display: flex; gap: 8px; }
 .ss-go { flex: 1; }
 .ss-note { min-height: 18px; margin: 8px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--ag-muted); }
@@ -5856,7 +5864,18 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-potd-list { display: grid; gap: 6px; }
 .ag-potd-row { grid-template-columns: 26px auto minmax(0, 1fr) auto auto; }
 .ag-potd-row.is-wait { min-height: 52px; }
-.ag-potd-row.is-wait::before { content: ''; grid-column: 1 / -1; height: 11px; width: 55%; border-radius: 2px; background: rgba(255,255,255,.07); }
+/* loading: the real row with blocks where the face, the name, the coins and the XP go (same sizes: nothing moves
+   when the names land; home-classic.css's rows use the same blocks) */
+:is(.ag-potd-row, .agc-potd-row).is-wait :is(.ag-potd-rank, .agc-potd-rank) { opacity: .45; }
+.potd-sk-av { width: 36px; height: 36px; border-radius: 30%; }
+.potd-sk-name { height: 14px; min-width: 56px; max-width: 150px; margin: 3px 0; }
+html.app-look .ag-potd-row .potd-sk-name { margin: 4px 0 5px; }
+.potd-sk-prize { width: 40px; height: 14px; margin: 2px 0; }
+.potd-sk-xp { width: 54px; height: 21px; }
+.potd-sk-g { width: 42px; height: 11px; margin-top: 5px; }
+.potd-sk-mine { display: inline-block; vertical-align: middle; width: min(320px, 70%); height: 12px; }
+html.app-look .ag-potd-xp .potd-sk-xp { width: 64px; }
+html.app-look .ag-potd-row .potd-sk-av { margin: 2px 2px 2px 4px; }   /* (the face sits in its ring on the desktop cards) */
 .ag-potd-prize { display: inline-flex; align-items: center; gap: 4px; font-family: var(--ag-font); font-size: 15px; letter-spacing: .5px; color: var(--ag-gold-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ag-potd-xp b { font-size: 21px; }
 .ag-potd-title { margin: 0; }
@@ -6222,11 +6241,11 @@ html:is(.is-app, .app-look) .spin-panel-scroll { scrollbar-color: auto; scrollba
 @media (hover: hover) and (pointer: fine) { .lbd-rec:not(:disabled):hover .lbd-rec-label { color: var(--ag-a1); } }
 
 /* Loading (AppLeaderboards.jsx BoardSkeleton): the real rows, heads and strip with blocks where the data goes, so
-   nothing moves when it lands. Blocks are the system's fill; one soft sweep crosses them four times (about 10 s),
-   then they rest, still (no endless loop). Reduce Motion: still from the start. */
+   nothing moves when it lands. Blocks are the system's fill, each with its own shine (skeleton.css: a beat later per
+   row and per piece, a few passes, then still). Reduce Motion: still from the start. */
 .lbd-me { min-height: 71px; }   /* (the strip is one height whatever it holds: ranked, not ranked, loading) */
 .lbd-me-off { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.6px; color: var(--bap-text-3); white-space: nowrap; }
-.lbd-screen .lbd-sk { display: block; flex: none; margin: 0; border-radius: 3px; background: var(--bap-fill-hi); }
+.lbd-screen .lbd-sk { display: block; flex: none; margin: 0; border-radius: 3px; background-color: var(--bap-fill-hi); }
 .lbd-sk-av { width: 32px; height: 32px; border-radius: var(--bap-r-1, 5px) !important; }
 .lbd-sk-name { min-width: 64px; max-width: 170px; height: 13px; }
 .lbd-sk-sub { width: 46px; height: 13px; }
@@ -6247,15 +6266,6 @@ html:is(.is-app, .app-look) .spin-panel-scroll { scrollbar-color: auto; scrollba
 .lbd-screen .lbd-sk-rec-val { width: 44px; height: 28px; margin-bottom: 2px; }
 .lbd-rec.is-loading { position: relative; overflow: hidden; }
 .lbd-rec-dash { font-weight: 400; color: var(--bap-text-4); }
-/* the sweep: a faint band, moved by transform only (no repaint), four passes and done */
-.lbd-skel::after, .lbd-me--sk::after, .lbd-rec.is-loading::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(100deg, transparent 28%, rgba(255,255,255,.065) 50%, transparent 72%);
-  transform: translateX(-100%); animation: lbd-sweep 2.4s cubic-bezier(.45, 0, .25, 1) .2s 4 both;
-}
-@keyframes lbd-sweep { 0% { transform: translateX(-100%); } 62%, 100% { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .lbd-skel::after, .lbd-me--sk::after, .lbd-rec.is-loading::after { display: none; } }
-html.bap-reduce-motion :is(.lbd-skel, .lbd-me--sk, .lbd-rec.is-loading)::after { display: none; }
 /* a board being refreshed under its old rows: one small word in the head; a refresh that failed: a retry */
 .lbd-head { line-height: 18px; }
 .lbd-upd { display: inline; margin-left: 12px; font-style: normal; font-size: 13px; line-height: 18px; letter-spacing: 1.6px; color: var(--bap-text-3); }

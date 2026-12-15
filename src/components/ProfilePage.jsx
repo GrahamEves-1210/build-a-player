@@ -3,16 +3,11 @@ import { motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../lib/motion'
 import { sfx, haptic } from '../lib/juice'
 import './app/ovh-hub.css'
+import { SkRows } from './app/Skeleton'
 
+// (loading: the career's rows held as blocks, so the card doesn't jump when they land)
 function PrfSpinner() {
-  return (
-    <div className="lb-spinner-wrap">
-      <svg className="lb-spinner" viewBox="0 0 36 36">
-        <circle className="lb-spinner-track" cx="18" cy="18" r="14" fill="none" strokeWidth="3" />
-        <circle className="lb-spinner-arc" cx="18" cy="18" r="14" fill="none" strokeWidth="3" />
-      </svg>
-    </div>
-  )
+  return <SkRows n={4} rank={false} avatar={false} label="Loading career" className="prf-sk" />
 }
 
 function FootballIcon() {

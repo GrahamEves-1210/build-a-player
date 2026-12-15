@@ -106,3 +106,11 @@ export function salTypesFor(player, col) {
   return playerPosGroup(player) === 'big' ? col.bigTypes : col.guardTypes
 }
 
+// A board player's value in his column (his attrs there are that column's traits: Size & Athleticism is speed, bounce
+// and size, Playmaking a guard's handles and passing): their average. The scout's grade and the build's grade in the
+// season both read it, so a pick shows one grade everywhere. null: no traits
+export function salColVal(player) {
+  const v = Object.values(player?.attrs ?? {}).filter(x => typeof x === 'number')
+  return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null
+}
+

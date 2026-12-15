@@ -516,7 +516,7 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
     ] : null}>
       <SectionHead end={momentsPill}>{isWc ? `Group ${r.conference}` : isUcl ? 'League phase' : lg.name ?? 'The league'}</SectionHead>
       <RecordHero w={W} draws={D} l={L} label={`${W * 3 + D} pts · ${total - shown.length > 0 ? `${total - shown.length} ${isWc ? 'to play' : 'matches left'}` : isWc ? 'the group is done' : isUcl ? 'the league phase is done' : 'full time on the season'}`} />
-      {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
+      {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} all={games} pace={dr ? 150 : isUcl ? 700 : Math.round(5600 / Math.max(1, total))} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
       <Ticker items={wire} />
       {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="moment" />}
       <WeekStrip tieWord="D" games={stripOf(games)} revealed={shown.length} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
@@ -763,7 +763,7 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
       <SimGrid rail={counted > 0 ? <section className="sk-sec"><SectionHead small count={`${counted}/${total}`}>{isWc ? 'The group games' : 'Match by match'}</SectionHead><Fixtures list={shown} pool={pool} initial={8} /></section> : null}>
         <SectionHead>{isWc ? `Group ${r.conference}` : 'League phase'}</SectionHead>
         <RecordHero w={W} draws={D} l={L} label={`${W * 3 + D} pts · ${total - counted > 0 ? `${total - counted} ${isWc ? 'to play' : 'matches left'}` : isWc ? 'the group is done' : 'the league phase is done'}`} />
-        {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
+        {!isWc && <PulseFrame keys={['Knockout pace', 'Level']}><Pulse games={shown} all={games} total={total} step={g => (resultOf(g) === 'W' ? 1 : resultOf(g) === 'D' ? 0 : -1)} need={Math.round(total * 0.3)} /></PulseFrame>}
         <Ticker items={wire} />
         {momentsLayer && cloneElement(momentsLayer, { part: 'moment' })}
         <WeekStrip tieWord="D" games={stripOf(games.slice(0, total))} revealed={counted} total={total} />

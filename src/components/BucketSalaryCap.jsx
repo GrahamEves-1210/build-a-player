@@ -49,7 +49,7 @@ import { getUsername } from '../lib/discord'
   );
 */
 
-import { BUCKET_SAL_POOL as ALL_PLAYERS, GOAT_SALARY_PLAYERS, SAL_COLS, playerPosGroup, salTypesFor as typesFor } from '../data/nba-salary'
+import { BUCKET_SAL_POOL as ALL_PLAYERS, GOAT_SALARY_PLAYERS, SAL_COLS, playerPosGroup, salTypesFor as typesFor, salColVal } from '../data/nba-salary'
 import './app/ovh-cap.css'
 export { SAL_COLS }
 
@@ -243,11 +243,10 @@ function isNearBlack(hex) {
 }
 
 // ─── Grade helpers ────────────────────────────────────────────────────────────
+// (the same value the build shows for this pick in the season: salColVal)
 function calcGrade(player) {
-  const vals = Object.values(player.attrs ?? {})
-  if (!vals.length) return 'C'
-  const avg = vals.reduce((s, v) => s + v, 0) / vals.length
-  return valToGrade(avg)
+  const v = salColVal(player)
+  return v == null ? 'C' : valToGrade(v)
 }
 
 function gradeColor(g) {
@@ -866,10 +865,12 @@ export default function BucketSalaryCap({ onConfirm, onBack, user, initialDateSt
       // Always use guard-key names as canonical keys so the build is consistent
       // regardless of which position mode the user started in. Values fall back
       // to the big-type attr when a player doesn't have the guard-type attr.
+      // colVal: his grade in this column, the scout's (the season's build rows show it; val stays the trait for the sim)
+      const colVal = salColVal(p)
       col.guardTypes.forEach(type => {
         const val = p.attrs[type] ?? col.bigTypes.map(t => p.attrs[t]).find(v => v != null) ?? 5
         build[type] = {
-          type, val,
+          type, val, ...(colVal != null ? { colVal } : {}),
           qb: p.short ?? p.name, qbFull: p.name,
           teamColor: p.teamColor, teamColor2: p.teamColor2,
           team: p.team, captain: p.captain ?? false,

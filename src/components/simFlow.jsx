@@ -51,15 +51,19 @@ export function useSeasonReveal(total, { pace = 60, instant = false } = {}) {
   useEffect(() => {
     if (instant) return
     if (!total) { setPhase('done'); return }
-    let k = 0, t
-    const next = () => {
-      k++
-      setN(k)
-      if (k >= total) { setPhase('done'); return }
-      t = setTimeout(next, pace)
+    // one game on a frame, an even beat: `pace` after the last one came in (half a frame early counts), so the
+    // render's own time never piles onto the gap (lib: useDirectedReveal keeps the same beat)
+    let k = 0, raf, last = -Infinity
+    const frame = t => {
+      if (t - last >= pace - 8) {
+        last = t; k++
+        setN(k)
+        if (k >= total) { setPhase('done'); return }
+      }
+      raf = requestAnimationFrame(frame)
     }
-    t = setTimeout(next, 0)
-    return () => clearTimeout(t)
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return { n, phase, done: phase === 'done' }
 }
@@ -243,25 +247,44 @@ export function WireLine({ items }) {
 // The season pulse (basketball's): games over .500, the playoff line, the current point
 // (step: what a game adds to the line, a win +1 and a loss -1; soccer's draw 0. need: the line's own level, else the
 // pace to `playoffWins`)
-export function Pulse({ games, total, playoffWins, step = null, need = null }) {
-  const pts = useMemo(() => {
-    let d = 0
-    return games.map((g, i) => { d += step ? step(g) : g.won ? 1 : -1; return [i + 1, d] })
-  }, [games]) // eslint-disable-line react-hooks/exhaustive-deps
+// all: the whole season's games when they're known (the director's, or the season already played): the scale is set
+// from them before the first game, so it never moves as the games come in (it only ever grows, if a moment re-plays the
+// rest of the season higher than it was). Without them the scale still only grows. pace: ms a game is revealed in; the
+// point glides to each game and the newest stretch of the line draws over that time
+export function Pulse({ games, total, playoffWins, step = null, need = null, all = null, pace = null }) {
   const W = 320, H = 72, pad = 6
-  const maxAbs = Math.max(4, ...pts.map(p => Math.abs(p[1])))
+  const stepOf = g => (step ? step(g) : g.won ? 1 : -1)
+  const n = games.length
+  // the running line over the shown games (games are only ever appended: the line is extended, not rebuilt)
+  const run = useRef({ src: null, d: [] })
+  if (run.current.src !== games[0] || run.current.d.length > n) run.current = { src: games[0], d: [] }
+  { const d = run.current.d; for (let i = d.length; i < n; i++) d.push((d[i - 1] ?? 0) + stepOf(games[i])) }
+  const ds = run.current.d
+  const needD = need ?? playoffWins * 2 - total
+  // the scale: the whole season's furthest point from .500 (or the shown games'), the playoff line, a little headroom
+  let far = 0
+  { let d = 0; for (const g of (all && all.length >= n ? all : games)) { d += stepOf(g); if (Math.abs(d) > far) far = Math.abs(d) } }
+  for (let i = 0; i < n; i++) if (Math.abs(ds[i]) > far) far = Math.abs(ds[i])
+  const want = Math.max(4, Math.ceil(Math.max(far, Math.abs(needD)) * 1.12))
+  const top = useRef(0)
+  if (want > top.current) top.current = want
+  const maxAbs = top.current
   const x = i => pad + (i / total) * (W - pad * 2)
   const y = d => H / 2 - (d / maxAbs) * (H / 2 - pad)
-  const path = pts.length ? 'M' + pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' L') : ''
-  const last = pts[pts.length - 1]
-  // the pace needed to reach the playoff line by season's end
-  const needD = need ?? playoffWins * 2 - total
+  // the line up to the game before the newest (memoised: it only changes when a game comes in or the scale grows)
+  const body = useMemo(() => (n > 1 ? 'M' + ds.slice(0, n - 1).map((d, i) => `${x(i + 1).toFixed(1)},${y(d).toFixed(1)}`).join(' L') : ''), [n, maxAbs, total, games[0]]) // eslint-disable-line react-hooks/exhaustive-deps
+  const px = n ? x(n) : 0, py = n ? y(ds[n - 1]) : 0
+  const qx = n > 1 ? x(n - 1) : px, qy = n > 1 ? y(ds[n - 2]) : py
+  const len = Math.hypot(px - qx, py - qy)
+  const glide = pace ? { '--pulse-ms': `${Math.max(0, Math.round(pace))}ms` } : null
   return (
-    <svg className="sm-pulse" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg className={`sm-pulse${glide ? ' is-glide' : ''}`} style={glide} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
       <line x1={pad} x2={W - pad} y1={H / 2} y2={H / 2} className="sm-pulse-zero" />
       <line x1={pad} x2={W - pad} y1={y(needD)} y2={y(needD)} className="sm-pulse-po" />
-      {path && <path d={path} className="sm-pulse-line" />}
-      {last && <circle cx={x(last[0])} cy={y(last[1])} r="3.5" className="sm-pulse-dot" />}
+      {body && <path d={body} className="sm-pulse-line" />}
+      {/* the newest game's stretch, drawn in over the pace (keyed: a fresh draw each game) */}
+      {n > 1 && <line key={n} x1={qx} y1={qy} x2={px} y2={py} className="sm-pulse-line sm-pulse-seg" style={{ '--seg': len.toFixed(2) }} />}
+      {n > 0 && <circle cx="0" cy="0" r="3.5" className="sm-pulse-dot" style={{ transform: `translate(${px.toFixed(2)}px, ${py.toFixed(2)}px)` }} />}
     </svg>
   )
 }

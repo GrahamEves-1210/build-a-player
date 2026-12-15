@@ -230,7 +230,7 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
           <div className="share-card-preview-wrap">
             {cardDataUrl
               ? <img src={cardDataUrl} alt="Build card" className="share-card-preview" />
-              : <div className="share-card-preview-skeleton" />
+              : <div className="share-card-preview-skeleton sk-shine" />
             }
             {cardDataUrl && (
               <button className="share-card-download" onClick={handleDownload} title="Download image">

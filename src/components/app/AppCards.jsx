@@ -10,7 +10,8 @@ import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { K_LIVE } from '../../lib/kLive'
 import { BASEBALL_LIVE } from '../../lib/baseballLive'
 import { BASEBALL_MODES } from '../../lib/baseballUi'
-import EmptyState, { PassLoader } from './EmptyState'
+import EmptyState from './EmptyState'
+import { SkChips, skDelay } from './Skeleton'
 
 // Card binder (dock → Cards). Every player a spin lands on is collected, across
 // every position, both eras and both sports, into one collection. Sets are the
@@ -339,7 +340,13 @@ export default function AppCards({ sport: startSport, onClose }) {
           {readyToClaim > 0 && <button className="ag-btn ag-btn--gold ag-coll-ready" onClick={() => setOpen(readySets[0].id)}><IconGift size={16} /> {readyToClaim} SET{readyToClaim > 1 ? 'S' : ''} COMPLETE</button>}
         </div>
 
-        {!data && <PassLoader label="Loading cards" />}
+        {!data && (Object.keys(p.cards).length ? (
+          <section className="sk" role="status" aria-label="Loading cards">
+            <div className="ag-row-head"><i className="sk-b ag-cards-sk-head" /></div>
+            <div className="ag-recent" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} className="sk-b ag-cards-sk-ct" style={skDelay(i)} />)}</div>
+            <SkChips n={5} className="sk-gap ag-cards-sk-chips" />
+          </section>
+        ) : <SkChips n={5} className="ag-cards-sk-chips" label="Loading cards" />)}
 
         {data && !openSet && recent.length === 0 && <EmptyState kind="cards" title="No cards yet">Every player revealed in a spin lands here.</EmptyState>}
 

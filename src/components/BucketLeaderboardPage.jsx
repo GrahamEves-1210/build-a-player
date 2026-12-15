@@ -12,6 +12,7 @@ import { rampAdd } from '../lib/ads'
 import { NameTag } from './app/NameTag'
 import { IS_APP as _LB_APP, APP_LOOK as _LB_LOOK } from '../lib/platform'
 import { IconTrophy } from './app/icons'
+import { SkRows } from './app/Skeleton'
 // App look: every name on the board wears that player's look (looked up by account id)
 const LbName = ({ name, uid }) => ((_LB_APP || _LB_LOOK) ? <NameTag name={name} uid={uid} className="lb-ntag" /> : <>{name}</>)
 
@@ -92,15 +93,9 @@ function RankBadge({ rank }) {
   return <div className={`lb-rank-badge lb-rank-${rank <= 3 ? rank : 'n'}`}>{rank}</div>
 }
 
+// (loading: a board's rows held as blocks)
 function LBSpinner() {
-  return (
-    <div className="lb-spinner-wrap">
-      <svg className="lb-spinner" viewBox="0 0 36 36">
-        <circle className="lb-spinner-track" cx="18" cy="18" r="14" fill="none" strokeWidth="3" />
-        <circle className="lb-spinner-arc"   cx="18" cy="18" r="14" fill="none" strokeWidth="3" />
-      </svg>
-    </div>
-  )
+  return <SkRows n={8} label="Loading the board" className="prf-sk" />
 }
 
 function ChevronIcon({ open }) {

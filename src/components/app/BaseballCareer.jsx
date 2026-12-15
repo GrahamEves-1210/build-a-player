@@ -6,6 +6,7 @@ import { valToGrade } from '../../utils/simulation'
 import { IconBaseball, IconTrophy, IconRing, IconMedal, IconStar } from './icons'
 import './baseball-career.css'
 import { spectrumColor } from '../../lib/gradeColors'
+import { SkRows } from './Skeleton'
 
 // Profile → BASEBALL: the player's baseball career, the way the BASKETBALL section shows basketball's
 // (ProfilePage's prf- cards). Batter and pitcher, Current and All-Time, each on its own tab like football's
@@ -102,6 +103,7 @@ export default function BaseballCareer({ user, show = true }) {
   if (rows === undefined) return (
     <div className={`prf-card ${anim}`} style={{ animationDelay: '0.25s' }}>
       <div className="prf-card-hd"><span className="prf-card-title">Career</span></div>
+      <SkRows n={4} rank={false} avatar={false} label="Loading career" className="prf-sk" />
     </div>
   )
 
