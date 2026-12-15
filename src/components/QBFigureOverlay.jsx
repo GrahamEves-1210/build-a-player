@@ -4,6 +4,7 @@ import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import { figureKit, figureMarks } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
+import { kitOf, sleeveBands, cuffStrokes } from '../lib/kitStripes'
 
 // The figure is 330 KB: its own file, fetched the first time a QB figure shows
 const scopeSvg = svgRaw => {
@@ -76,19 +77,7 @@ const pathD = (svg, id) => {
 // The cards' sleeve stripes (lib/kitData.js: bands listed from the cuff up) on the 3D figure's shoulder caps, and the
 // cards' collar trim round the neck (owner 12-15: "more like the jersey assets, with the shoulder stripes").
 // Each band is [from, to, colour] in figure units up the sleeve from its cuff.
-const sleeveBands = kit => {
-  const [kind, ...cols] = kit?.sleeve ?? ['none']
-  if (kind !== 'stripes' || !cols.length) return []
-  const w = cols.length >= 3 ? 4.5 : 5.5, gap = cols.length >= 3 ? 0 : 3.6
-  let o = 7
-  return cols.map(c => { const b = [o, o + w, c]; o += w + gap; return b })
-}
-// the far sleeve's cuff is the top edge of the undersleeve: bands are strokes of that outline, widest first, each
-// followed by the jersey colour up to its near edge, all cut to the shoulder cap
-const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c], i) => [
-  <path key={`o${i}`} d={d} fill="none" stroke={c} strokeWidth={b * 2} strokeLinejoin="round" />,
-  <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
-])
+// (sleeveBands and cuffStrokes: lib/kitStripes.jsx, shared with the other lit figures)
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
 const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
 // the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
@@ -96,7 +85,6 @@ const NEAR_CUFF = 'M150 230Q182 248 222 236'   // bows down and out, the opposit
 // (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
 const NEAR_BARE = NEAR_CUFF + 'L222 300L150 300Z'
 const NEAR_SIDE = NEAR_CUFF + 'L222 100L150 100Z'
-const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 // Teams whose helmet color differs from their primary team color
@@ -167,7 +155,7 @@ export default function QBFigureOverlay({ build, className }) {
     /* Arm (arm-strength): sleeve = white, shoulders = team color — jersey texture */
     #qb-fg [id="left sleeve"] {
       fill: ${has('arm') ? (className?.includes('player-qbfig--3d') ? armSk() : '#d8d8d8') : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
-      transition: fill .5s ease; filter: brightness(0.92);
+      transition: fill .5s ease; filter: ${className?.includes('player-qbfig--3d') ? 'none' : 'brightness(0.92)'};   /* (the lit figure: the bare arm is the hand's own colour, no step at the wrist) */
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
       fill: ${kb('arm')} !important; stroke: none !important;
@@ -274,7 +262,18 @@ export default function QBFigureOverlay({ build, className }) {
             </>
           })()}
           {/* hand and bare arm are one limb: the seam between the two drawn parts is closed in skin (owner 12-15) */}
-          {is3d && has('arm') && has('accuracy') && <path d="M371.5 228Q373.5 242 367 255" fill="none" stroke={armSk()} strokeWidth="5" strokeLinecap="butt" />}
+          {is3d && has('arm') && has('accuracy') && (<>
+            {/* (kept to the hand and the arm themselves: past their edges it showed as a strap over the jersey) */}
+            <defs><mask id="qb3d-wrist-m" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
+              <g fill="#fff" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
+              {/* (and the hairline between the two shapes, edge to edge along the limb's own outline: nothing past it) */}
+              <path fill="#fff" d="M358.2 221.8L358.0 253.0L362.5 254.5L365.0 257.0L379.8 260.8L379.8 227.8L374.0 226.2L370.8 226.0Z" />
+            </mask></defs>
+            <path d="M369 216Q370.5 242 361 266" fill="none" stroke={armSk()} strokeWidth="18" strokeLinecap="butt" mask="url(#qb3d-wrist-m)" />
+            {/* the underside as one straight edge from the hand to the forearm (owner 12-15: "this is not a straight line"): the
+                shallow hollow where the hand's outline meets the arm's is filled up to the chord between them */}
+            <path d="M346 249L380 257L380 260.5L346 252Z" fill={armSk()} />
+          </>)}
           {is3d && has('size') && (() => {
             const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
             if (!kit?.collar || !chest || !neck || kit.collar.toLowerCase() === kit.body.toLowerCase()) return null

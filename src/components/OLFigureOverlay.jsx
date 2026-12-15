@@ -5,6 +5,8 @@ import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
+import { paint3d, mask3d } from '../lib/fig3d'
+import { kitOf, sleeveBands, cuffStrokes } from '../lib/kitStripes'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The lineman's figure (public/ol-silhouette.webp), set in a wide two-point pass set: the team colors laid over
@@ -26,6 +28,11 @@ const LIP2_D = pathD('lip2')
 // the bare arm's top edge and the jersey's side edge (all off the art's own paths and outline)
 const SLEEVE_L = 'M174.5 228L166 240L159 250L155 260L152 270L151 280L147 290L145 300L143 310L145 320L145.5 324.5L149.5 331.5L156 338L161 342L170 348L175 351L180.5 354.5L187 358.5L196.5 364.5L205 371.5L210.5 376L216.5 382L221.5 389L228.5 401.5L232 409L232.5 402L230.5 391L228.5 383.5L222 364.5L219.5 357.5L213.5 341L209 328L202 310.5L195 290.5L188 274L183 260.5L178 242.5L175 233Z'
 const SLEEVE_R = 'M641 236.5L647 240L653 250L658 260L660 270L664 280L666 290L667 300L667 310L666 320L664 330L661.5 334.5L658.5 338L654 343.5L648 347.5L637.5 355L630.5 358L626 360L619 364L612.5 368.5L604.5 372.5L599.5 376.5L596 380L589 385.5L585.5 390L582 395.5L578.5 399.5L574.5 406L570.5 412.5L568.5 416.5L566 422L565 426.5L565.5 423.5L572 406.5L578 392L589 374.5L600 353.5L614 327L622 306.5L625.5 297L635 271.5L639 256L641 247Z'
+
+// each sleeve's hem: the stretch of its outline that crosses the arm (the lit figure's sleeve stripes follow it)
+const hemOf = (d, from, to) => 'M' + d.slice(d.indexOf('L' + from) + 1, d.indexOf('L' + to) + to.length + 1)
+const HEM_L = hemOf(SLEEVE_L, '145.5 324.5', '232 409')
+const HEM_R = hemOf(SLEEVE_R, '661.5 334.5', '565 426.5')
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -78,7 +85,7 @@ function lipTint(hex) {
 //   runBlock     pants (second color) + the thigh stripe (team color)
 //   pancake      nothing on the figure
 //   mobility     shoes
-export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge = null }) {
+export default function OLFigureOverlay({ build, fig3d = null, numberNudgePx = null, nameNudge = null }) {
   const numSvgRef = useRef(null)
   const [unitsPerPx, setUnitsPerPx] = useState(1)
   useLayoutEffect(() => {
@@ -166,8 +173,8 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
   const show = has(J) ? 1 : 0
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       <svg ref={numSvgRef} viewBox={`0 0 ${FIG_W} ${FIG_H}`} preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
@@ -177,14 +184,20 @@ export default function OLFigureOverlay({ build, numberNudgePx = null, nameNudge
         </defs>
 
         {/* The short sleeves, the jersey's color */}
-        <path d={SLEEVE_L} style={{ fill: kb(J), opacity: 0.76 }} />
-        <path d={SLEEVE_R} style={{ fill: kb(J), opacity: 0.76 }} />
+        <path d={SLEEVE_L} style={{ fill: kb(J), opacity: fig3d ? 1 : 0.76 }} />
+        <path d={SLEEVE_R} style={{ fill: kb(J), opacity: fig3d ? 1 : 0.76 }} />
+        {/* The lit figure: the card kit's sleeve stripes above each hem, as on the quarterback */}
+        {fig3d && has(J) && (() => { const kit = kitOf(build[J]), bands = sleeveBands(kit, 1.5); return bands.length ? (<>
+          <defs><clipPath id="ol3d-sl"><path d={SLEEVE_L} /></clipPath><clipPath id="ol3d-sr"><path d={SLEEVE_R} /></clipPath></defs>
+          <g clipPath="url(#ol3d-sl)">{cuffStrokes(bands, kit.body, HEM_L)}</g>
+          <g clipPath="url(#ol3d-sr)">{cuffStrokes(bands, kit.body, HEM_R)}</g>
+        </>) : null })()}
 
         {/* The chest: the nickname under the V collar, the number below it, between his arms; he's square to the camera */}
         <g clipPath="url(#ol-jersey-clip)">
           <g transform={`translate(${nudgeX}, ${nudgeY})`}>
             {/* (the city: drawn with the number, FigureChestMarks) */}
-            <FigureChestMarks chip={jerseyChip} place={teamNickname} x={402} y={592} size={214} id="olf" />
+            <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={jerseyChip} place={teamNickname} x={402} y={592} size={214} id="olf" />
             {/* Captain's patch (Career): upper right chest, the viewer's left */}
             <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
           </g>

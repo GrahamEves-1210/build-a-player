@@ -1,20 +1,24 @@
 import svgRaw from '../assets/wr-figure-color.svg?raw'
+import teSvgRaw from '../assets/te-figure-color.svg?raw'   // the same paint moved onto the tight end's thicker build (3D figure only)
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 import FigureChestMarks, { shapesOf } from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
+import { paint3d, mask3d } from '../lib/fig3d'
+import { kitOf, sleeveBands } from '../lib/kitStripes'
 import { APP_ART } from '../lib/platform'
 
-const PROCESSED_SVG = (() => {
-  let html = svgRaw
-  html = html.replace('<svg width="568" height="975"',
-    '<svg id="wr-fg" width="568" height="975" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet"')
-  return html
-})()
+const processed = raw => raw.replace('<svg width="568" height="975"',
+  '<svg id="wr-fg" width="568" height="975" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet"')
+const WR_SVG = processed(svgRaw)
+const TE_SVG = processed(teSvgRaw)
 
 // the captain's patch (Career): upper right chest, the viewer's left; CaptainPatch's units, 24x32
 const CAPTAIN_AT = 'translate(187 281) rotate(3) scale(0.9)'
+
+// Helmets without a standalone logo mark (same list as the other figures; the app's art badges every helmet)
+const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -46,7 +50,7 @@ function darkenColor(hex, factor = 0.6) {
   return `rgb(${Math.round(r * factor)},${Math.round(g * factor)},${Math.round(b * factor)})`
 }
 
-export default function WRFigureOverlay({ build, isTE = false }) {
+export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
   // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
   const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
@@ -55,6 +59,8 @@ export default function WRFigureOverlay({ build, isTE = false }) {
   const sk  = (s) => build?.[s]?.skinColor  ?? 'transparent'
   const has = (s) => !!build?.[s]
 
+  // the tight end's own, thicker figure exists only as a 3D model: everywhere else he is drawn on the receiver's
+  const PROCESSED_SVG = isTE && fig3d ? TE_SVG : WR_SVG
   let svg = PROCESSED_SVG
 
   // ── BALL — remove stroke outline; keep d, strip stroke attrs
@@ -87,7 +93,8 @@ export default function WRFigureOverlay({ build, isTE = false }) {
   // ── SIZE: jersey team color; stripes black
   svg = setFill(svg, 'jersey',        kb('size'),  'opacity:0.75;')
   svg = setFill(svg, 'jersey2',       kb('size'),  'opacity:0.75;')
-  svg = setFill(svg, 'arm stripe',    has('size') ? '#111111' : 'transparent')
+  // (the lit figure: the sleeve trim in the card kit's own sleeve stripe, black where the kit has none)
+  svg = setFill(svg, 'arm stripe',    has('size') ? ((fig3d && sleeveBands(kitOf(build?.['size']))[0]?.[2]) || '#111111') : 'transparent')
   svg = setFill(svg, 'neck stripe',   has('size') ? '#111111' : 'transparent')
   svg = setFill(svg, 'neck stripe 2', has('size') ? '#111111' : 'transparent')
 
@@ -138,8 +145,8 @@ export default function WRFigureOverlay({ build, isTE = false }) {
   const teamNickname = TEAM_NICKNAMES[build?.['size']?.team] ?? build?.['size']?.jerseyWord ?? String(build?.['size']?.team ?? '').replace(/^cfb\//, '')
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       {/* The collar band (owner 12-01: "can you really not see the neck stripe"): the art has no band of its own, so one is
           drawn round the V, a thin strip in the card's collar colour on the jersey just outside the dark neck pieces,
@@ -164,8 +171,16 @@ export default function WRFigureOverlay({ build, isTE = false }) {
           {/* (the city: drawn with the number, FigureChestMarks) */}
 
           {/* Chest number (a size down, about the same centre: it ran past the chest's edges, owner 12-04) */}
-          <FigureChestMarks chip={build?.['size']} place={teamNickname} x={224} y={411} size={96} transform="rotate(3, 224, 422)" id="wrf" cover={shapesOf(PROCESSED_SVG, ['right arm', 'left arm', 'rigth glove', 'left glove', 'ball'])} style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
+          <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={build?.['size']} place={teamNickname} x={224} y={411} size={96} transform="rotate(3, 224, 422)" id="wrf" cover={shapesOf(PROCESSED_SVG, ['right arm', 'left arm', 'rigth glove', 'left glove', 'ball'])} style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
         </g>
+
+        {/* The lit figure: the team's logo on the side of the shell he shows, cut to the helmet, as on the quarterback */}
+        {fig3d && has('awareness') && build.awareness.team && !String(build.awareness.team).startsWith('cfb/') && !NO_HELMET_LOGO.has(build.awareness.team) && (<>
+          <defs><clipPath id="wr3d-helmet" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['helmet']) }} /></defs>
+          <g clipPath="url(#wr3d-helmet)" style={{ pointerEvents: 'none' }}>
+            <image href={`/logos/${build.awareness.team}.png`} x="-19" y="-19" width="38" height="38" transform="translate(301 168) rotate(12) scale(.86, 1)" />
+          </g>
+        </>)}
 
         {/* Captain's patch (Career): upper right chest, the viewer's left */}
         <CaptainPatch cap={captainIn(build)} color={tc('size')} color2={build?.['size']?.teamColor2} transform={CAPTAIN_AT} />

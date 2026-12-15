@@ -62,7 +62,7 @@ export function impactTilt(fig, dot, color = '#62e29f') {
       { transform: at(1), offset: 0.22, easing: 'ease-out' },
       { transform: at(-0.3), offset: 0.6, easing: 'ease-in-out' },
       { transform: at(0) },
-    ], { duration: 360 })
+    ], { duration: 360, composite: 'add' })   // added to the figure's own scale, never in place of it
   }
   wash(fig, cx - f.left, cy - f.top, color)
 }

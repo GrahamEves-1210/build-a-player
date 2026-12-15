@@ -2,6 +2,9 @@ import svgRaw from '../assets/rb-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import FigureChestMarks from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
+import { paint3d, mask3d } from '../lib/fig3d'
+import { kitOf, sleeveBands } from '../lib/kitStripes'
+import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 
 const PROCESSED_SVG = (() => {
@@ -16,6 +19,9 @@ const PROCESSED_SVG = (() => {
 
 // the captain's patch (Career): upper right chest, the viewer's left; CaptainPatch's units, 24x32
 const CAPTAIN_AT = 'translate(213 220) rotate(-6) scale(1.1)'
+
+const pathD = id => svgRaw.match(new RegExp(`id="${id}"[^>]*? d="([^"]+)"`))?.[1] ?? ''
+const COLLAR_D = pathD('neck stripe'), JERSEY_D = pathD('jersey')
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 const WHITE = 'rgba(255,255,255,0.72)'
@@ -61,7 +67,7 @@ function reddenSkin(hex) {
   return `rgb(${Math.min(255, r + 12)},${Math.max(0, g - 5)},${Math.max(0, b - 5)})`
 }
 
-export default function RBFigureOverlay({ build }) {
+export default function RBFigureOverlay({ build, fig3d = null }) {
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
   // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
   const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
@@ -107,7 +113,9 @@ export default function RBFigureOverlay({ build }) {
 
   // ── SIZE: jersey; shoulder always black; neck stripe always black
   svg = setFill(svg, 'jersey',      kb('size'))
-  svg = setFill(svg, 'shoulder',    has('size') ? '#111111' : 'transparent')
+  // (the lit figure: the sleeve trim in the card kit's own sleeve stripe, black where the kit has none)
+  const kit3 = fig3d ? kitOf(build?.['size']) : null
+  svg = setFill(svg, 'shoulder',    has('size') ? (sleeveBands(kit3)[0]?.[2] ?? '#111111') : 'transparent')
   svg = setFill(svg, 'neck stripe', 'transparent')   // (the art's neck stripe takes in the neck: none, owner 12-01)
 
   // ── FIXED WHITE (size area)
@@ -155,14 +163,19 @@ export default function RBFigureOverlay({ build }) {
   }
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       {/* Jersey number + logos */}
       <svg viewBox="0 0 574 865" preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
+        {/* The lit figure: the card kit's collar trim round the V, as on the quarterback */}
+        {fig3d && kit3?.collar && kit3.collar.toLowerCase() !== kit3.body.toLowerCase() && (<>
+          <defs><clipPath id="rb3d-jersey"><path d={JERSEY_D} /></clipPath></defs>
+          <path d={COLLAR_D} fill="none" stroke={kit3.collar} strokeWidth="8" strokeLinejoin="round" clipPath="url(#rb3d-jersey)" />
+        </>)}
         {/* Chest number (a size down, about the same centre, in line with the other positions', owner 12-04) */}
-        <FigureChestMarks chip={build?.['size']} place={''} x={285} y={343} size={94} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
+        <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={build?.['size']} place={fig3d ? (NFL_CHEST_PLACE[build?.['size']?.team] ?? build?.['size']?.jerseyWord ?? '') : ''} x={285} y={343} size={94} transform="rotate(-6, 285, 355)" id="rbf" style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
 
         {/* Left shoulder number */}
         <g transform="translate(133, 159) scale(1.586, 0.317) rotate(59)"
@@ -212,7 +225,7 @@ export default function RBFigureOverlay({ build }) {
       </svg>
 
       {/* Helmet gloss + face shadow */}
-      {has('vision') && (
+      {has('vision') && !fig3d && (
         <svg viewBox="0 0 574 865" preserveAspectRatio="xMidYMid meet"
              style={{ ...SVG_STYLE, zIndex: 3, pointerEvents: 'none' }} aria-hidden="true">
           <defs>
