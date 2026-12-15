@@ -311,7 +311,7 @@ export default function QBFigureOverlay({ build, className }) {
           </g>
 
           {/* Right shoulder number (viewer right, QB left arm) */}
-          <g transform={`translate(${is3d ? 417 : 409}, 136.5) scale(1.6, 0.32) rotate(-84)`}
+          <g transform={`translate(${is3d ? 405 : 409}, ${is3d ? 140.5 : 136.5}) scale(1.6, 0.32) rotate(-84)`}
              style={{ opacity: has('size') ? 1 : 0, transition: 'opacity 0.5s ease' }}>
             <text
               x="0" y="0"
