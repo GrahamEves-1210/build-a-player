@@ -16,6 +16,7 @@
 
 import { send, str } from './queue.js'
 
+const LEAVE_DAY = 24 * 60 * 60 * 1000, LEAVE_FREE = 2, LEAVE_MS = 5 * 60 * 1000, LEAVE_MAX = 30 * 60 * 1000   // (the leavers' cooldown)
 const STALE_MS = 2 * 60 * 1000     // a game that hasn't checked in for two minutes is gone
 const PER_SIZE = 12                // the most one mode lists
 const MAX_GAMES = 120
@@ -39,6 +40,24 @@ export class Games {
       this.counts = (await state.storage.get('counts')) || {}
     })
   }
+  // Leaving games early (12-15, owner: "repeated quitting/leaving mid-game earns a short queue cooldown"). The third
+  // early exit inside a day sits him out LEAVE_MS from that exit, each one after it LEAVE_MS more (at most LEAVE_MAX).
+  // Keys: u:<account>, v:<device's seat id>
+  async leaves(k) { const now = Date.now(); return ((await this.state.storage.get(`lv:${k}`)) || []).filter(t => now - t < LEAVE_DAY) }
+  async leave(keys) {
+    for (const k of keys.filter(k => typeof k === 'string' && /^[uv]:[\w-]{1,64}$/.test(k)).slice(0, 8)) {
+      const list = [...(await this.leaves(k)), Date.now()].slice(-20)
+      await this.state.storage.put(`lv:${k}`, list)
+    }
+  }
+  async cooldown(keys) {
+    let until = 0
+    for (const k of keys.filter(k => typeof k === 'string' && /^[uv]:[\w-]{1,64}$/.test(k)).slice(0, 4)) {
+      const list = await this.leaves(k)
+      if (list.length >= LEAVE_FREE + 1) until = Math.max(until, list[list.length - 1] + Math.min(LEAVE_MAX, LEAVE_MS * (list.length - LEAVE_FREE)))
+    }
+    return until > Date.now() ? until : 0
+  }
   async fetch(req) {
     const url = new URL(req.url)
     // a Room, about its game (only ever from inside: the Worker sends the public here as sockets)
@@ -52,6 +71,17 @@ export class Games {
       const b = await req.json().catch(() => null)
       if (b && typeof b.key === 'string' && COUNT_KEY.test(b.key)) await this.setCount(b.key, b.n)
       return new Response('ok')
+    }
+    // Blacktop Live's leavers (btlive.js book, only from inside): each early exit kept a day; and a lobby asking how
+    // long a man still has to wait before he can take a seat (cooldown)
+    if (url.pathname === '/leave' && req.method === 'POST') {
+      const b = await req.json().catch(() => null)
+      if (b && Array.isArray(b.keys)) await this.leave(b.keys)
+      return new Response('ok')
+    }
+    if (url.pathname === '/cooldown' && req.method === 'POST') {
+      const b = await req.json().catch(() => null)
+      return Response.json({ until: b && Array.isArray(b.keys) ? await this.cooldown(b.keys) : 0 })
     }
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('watch list', { status: 426 })
     const [client, server] = Object.values(new WebSocketPair())

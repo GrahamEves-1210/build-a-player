@@ -24,7 +24,7 @@ import { calcBucketOVR } from '../../utils/bucketSimulation'
 import { BUCKET_ATTR } from '../../data/nba-attrs'
 import { GUARD_KEYS, BIG_KEYS, LEVELS, RULES, MODES, MODE_KEYS, modeKey } from '../../lib/btlive/index.js'
 import { createEngine } from './engine'
-import { openNet, netFromUrl } from './net'
+import { openNet, netFromUrl, NET_Q } from './net'
 import { BtBox } from './BtBox'
 import { saveBtGame } from '../../lib/btHistory'
 import './btlive.css'
@@ -233,6 +233,16 @@ const gradesOf = b => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v
 
 // DEV: a seat in a game on a local referee. The referee runs the game; this device moves its own player and times
 // its own meter (engine.js, net.js). Two pages on the same room code play each other.
+// Before the tip: how good each man's line is (his own measured here, net.js quality; the others' as their devices
+// said, the room passes them on: nq). WEAK / GOOD / EXCELLENT, plain
+export function NetBadges({ net, nq, names, me }) {
+  const [own, setOwn] = useState(() => net?.quality?.() ?? 'GOOD')
+  useEffect(() => { if (!net?.quality) return; const t = setInterval(() => setOwn(net.quality()), 1000); return () => clearInterval(t) }, [net])
+  const rows = (names ?? []).map((n, i) => ({ n, q: i === me ? own : NET_Q[nq?.[i]] ?? null })).filter(r => r.n && r.q)
+  if (!rows.length) rows.push({ n: 'CONNECTION', q: own })
+  return <ul className="btlv-netlist">{rows.map((r, i) => <li key={i}><span>{r.n}</span><b data-q={r.q}>{r.q}</b></li>)}</ul>
+}
+
 function Online({ cfg, q, mine, pools, mode, name, stick }) {
   const [seat, setSeat] = useState(null)
   const [wait, setWait] = useState(null)
@@ -254,8 +264,9 @@ function Online({ cfg, q, mine, pools, mode, name, stick }) {
       onState: st => { setLine(st); if (st === 'open') L.eng?.resync() },
       onMsg: m => {
         if (m.t === 'pong') return L.net.pong(m)
-        if (m.t === 'seat') { setSeat(old => (old && old.seed === m.seed && old.i === m.i ? old : m)); setAgain(null); return }
+        if (m.t === 'seat') { L.seated = true; setSeat(old => (old && old.seed === m.seed && old.i === m.i ? old : m)); setAgain(null); return }
         if (m.t === 'wait') return setWait(m)
+        if (m.t === 'nq') { if (!L.seated) setWait(w => (w ? { ...w, nq: m.q, names: m.names ?? w.names, i: m.i } : w)); return }
         if (m.t === 'again') return setAgain(m)
         if (m.t === 'gone') return setLine(`gone: ${m.why || ''}`)
         if (L.eng) L.eng.onNet(m); else { L.queue.push(m); if (L.queue.length > 30) L.queue.shift() }
@@ -288,6 +299,7 @@ function Online({ cfg, q, mine, pools, mode, name, stick }) {
           <p className="btlv-wait-big">{line === 'open' ? 'WAITING FOR PLAYERS' : line.toUpperCase()}</p>
           <p className="btlv-wait-n">{MODES[modeKey(wait?.mode ?? mode)].label}</p>
           {wait && <p className="btlv-wait-n">{wait.have} OF {wait.need} IN</p>}
+          {line === 'open' && <NetBadges net={link.current?.net} nq={wait?.nq} names={wait?.names} me={wait?.i ?? -1} />}
           {line === 'open' && <button className="btlv-ghost" onClick={() => link.current?.net.send({ t: 'start' })}>START WITH CPUS</button>}
         </div>
       </div>
@@ -357,13 +369,14 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
       <div className="btlv-bug">
         <button className="btlv-quit" onClick={() => { sfx('tap'); setAsk(true) }} aria-label="Leave the game">QUIT</button>
         <div className="btlv-bug-sides" ref={set('sides')} />
-        <div className="btlv-bug-clock"><small>SHOT CLOCK</small><b ref={set('clock')} />{link && <i className="btlv-net" ref={set('net')} aria-label="Weak connection" />}</div>
+        <div className="btlv-bug-clock"><small>SHOT CLOCK</small><b ref={set('clock')} /></div>
         <button className="btlv-quit btlv-boxbtn" onClick={openBox} aria-label="Box score">BOX</button>
         <p className="btlv-bug-note"><span ref={set('note')} /><span className="btlv-bug-goal">FIRST TO {RULES.goal} · WIN BY {RULES.winBy}</span></p>
       </div>
       <div className="btlv-stage">
         <div className="btlv-court" ref={set('court')}>
           <div className="btlv-world" ref={set('world')}><img src={court.src} alt="" draggable={false} /></div>
+          {link && <p className="btlv-net" ref={set('net')} role="status" />}
           <canvas ref={set('canvas')} />
         </div>
       </div>

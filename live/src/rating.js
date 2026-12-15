@@ -8,12 +8,20 @@ const svc = env => ({ apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bea
 export const canBook = env => !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY)
 
 // [{ vid, uid, delta }] → { vid: { rating, delta } } for the ones booked
-export async function bookRatings(env, list) {
+// (mode, e.g. 'blacktop': each change is also kept with its mode, for the Blacktop weekly board, through
+// bump_rating_mode, supabase/blacktop_weekly.sql. Until that's run it's not there: plain bump_rating, as before)
+let noModeUntil = 0
+export async function bookRatings(env, list, mode = null) {
   const out = {}
   if (!canBook(env)) return out
   await Promise.all(list.filter(x => x.uid && Math.round(x.delta)).map(async x => {
     try {
-      const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_rating`, { method: 'POST', headers: svc(env), body: JSON.stringify({ p_user: x.uid, p_delta: Math.round(x.delta) }) })
+      const plain = () => fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_rating`, { method: 'POST', headers: svc(env), body: JSON.stringify({ p_user: x.uid, p_delta: Math.round(x.delta) }) })
+      let r
+      if (mode && Date.now() > noModeUntil) {
+        r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_rating_mode`, { method: 'POST', headers: svc(env), body: JSON.stringify({ p_user: x.uid, p_delta: Math.round(x.delta), p_mode: mode }) })
+        if (r.status === 404) { noModeUntil = Date.now() + 10 * 60 * 1000; r = await plain() }
+      } else r = await plain()
       const j = r.ok ? await r.json().catch(() => null) : null
       const row = Array.isArray(j) ? j[0] : j
       if (row && Number.isFinite(row.rating)) out[x.vid] = { rating: row.rating, delta: Math.round(x.delta) }

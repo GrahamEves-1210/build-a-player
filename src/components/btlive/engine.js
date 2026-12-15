@@ -4,7 +4,7 @@
 // React state per frame: it draws on a canvas and writes the few bits of the HUD that change straight to the DOM.
 import { paintCourt, drawHoop, drawHoopShadow, VIEW_LIFT, HOOP_LIFT, RIM_DRAW } from './court.js'
 import { createGame, step, cpuInput, passTarget, meterQuality, meterGrade, meterSpec, moveLocal, moveInput, moveQueued, shotKindAt, shotWindow, referee as ref, HZ, COURT, T, MOVES, MOVE_KEYS, gticks, createGesture, createTaps } from '../../lib/btlive/index.js'
-import { applySnap, lerpAt, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot } from '../../lib/btlive/proto.js'
+import { applySnap, lerpAt, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot, AWAY_MS } from '../../lib/btlive/proto.js'
 import { DT } from '../../lib/btlive/tune.js'
 import { drawFigure, drawHands, drawShadow, pointAt, lookOf, ballHz } from './figure.js'
 import { createPoser } from './pose.js'
@@ -77,6 +77,9 @@ export function createEngine({ setup, els, on, net = null }) {
     E: new Float32Array(N * 2 + 3), raw: new Float32Array(N * 2 + 3), vel: new Float32Array(N * 2 + 3), over: 0,
     // this device's own steal swipe and jump, shown at once (the referee's word on them comes a round trip later)
     swT: -1e9, jmp: null, swN: 0,
+    // taking it back as his own screen has it (clr: { pn, x, y, at, ok }: behind the arc with the ball in possession pn;
+    // ok: the referee has said so too)
+    clr: null,
     // the other men as their own devices have them (wire 3: the referee passes each one on as it hears it): RP, the
     // latest per man; ros/rlate/ron: how late those come (as the snapshots'); rj: too uneven to draw from (the
     // snapshots then, a beat behind); swO: when each one's swipe was shown off it; vk: the tick the man with the ball
@@ -155,6 +158,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   // the few people watching by the fence: they get up for a big play (arms up; the biggest, a hop too)
   const cheer = (amt = 1) => { CROWD.t0 = clockNow; CROWD.amt = amt }
+  const clearedFx = () => { for (const f of fx) if (f.clr) f.dur = Math.min(f.dur, clockNow - f.t0 + 250) }
   function onEvents() {
     const P = s.players
     for (const e of s.events) {
@@ -209,7 +213,7 @@ export function createEngine({ setup, els, on, net = null }) {
       // a stop: no check, his side takes it back past the arc (the arc pulses for a few seconds, then stays lit till
       // it's done; not if he secured it behind the arc already, the same tick)
       else if (e.e === 'clear') { if (s.mustClear === e.team) { say('TAKE IT BACK', COURT.rim.x, 37.6, '#fff', false, 1300); fx[fx.length - 1].clr = true } }
-      else if (e.e === 'cleared') { for (const f of fx) if (f.clr) f.dur = Math.min(f.dur, clockNow - f.t0 + 250) }
+      else if (e.e === 'cleared') clearedFx()
       // in before his side took it back: waved off
       else if (e.e === 'waved') { sfx('whistle'); fx.push({ rim: 'make', t0: clockNow, dur: 300 }); say('NO BASKET', COURT.rim.x, 1.6, '#fff', true, 1500); say('DIDN\'T TAKE IT BACK', COURT.rim.x, 22, 'rgba(255,255,255,.85)', false, 1600) }
       else if (e.e === 'release') { if (e.pid !== me || levels[me]) sfx('btrelease', 0.6) }        // his own sounds as he lets go (letGo)
@@ -260,7 +264,9 @@ export function createEngine({ setup, els, on, net = null }) {
   // my meter: it starts when the shot has started (the simulation's word, or online this device's), on the clock of the press
   function meterWatch() {
     const p = s.players[me]
-    if (p.act === 'gather' && !meter.on && !levels[me]) {
+    // (online only this device's own shot runs it, once: NB.local. The referee's word that he's still rising, while his
+    // release is on its way, is that same shot: the owner, 12-15, "the shot meter plays out twice")
+    if (p.act === 'gather' && !meter.on && !levels[me] && (!online || NB.local?.act === 'gather')) {
       meter.on = true; meter.fake = false; meter.spec = p.shot.spec; meter.read = p.shot.read; meter.q = null; meter.grade = null; meter.rel = null; meter.side = 0; meter.dy = 0
       meter.base = null                                          // (the window moves with the shot now: sim.js shotWindow)
       meter.t0 = clockNow - H.aT0 < 220 ? H.aT0 : clockNow - STEP
@@ -358,8 +364,13 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     if (NB.local?.act === 'follow' && NB.lt >= NB.local.until) { NB.local = null; if (p.act === 'follow') p.act = 'free' }
     jmpApply(p)
-    if (live && NB.wasLive) moveLocal(s, me, { mx: H.mx, my: H.my })
+    if (live && NB.wasLive) moveLocal(s, me, { mx: H.mx, my: H.my }, 0.2)
     mvSave(p)
+    // taken back: the moment his own screen has him behind the arc with it, it shows here, and his word goes with it
+    if (has && NB.wasLive && s.mustClear === p.team && !NB.clr && ref.behindArc(p.x, p.y, T.clearPast)) {
+      NB.clr = { pn: s.possN, x: r2(p.x), y: r2(p.y), at: clockNow, ok: false }
+      s.mustClear = null; clearedFx(); sendNow()
+    }
     // held past the end of the meter: it goes, late
     if (meter.on && !meter.grade && clockNow - meter.t0 >= meter.spec.total) letGo(meter.t0 + meter.spec.total)
     // the stick, his spot and what he's doing every tick they change (and a word every quarter second regardless); a
@@ -367,7 +378,7 @@ export function createEngine({ setup, els, on, net = null }) {
     if (NB.edge) sendIn()
     else {
       const sig = sigOf(p)
-      if (sig !== NB.sent || NB.rel || NB.lt - NB.sentT >= 9) sendIn(sig)
+      if (sig !== NB.sent || NB.rel || (NB.clr && !NB.clr.ok) || NB.lt - NB.sentT >= 9) sendIn(sig)
     }
     meterWatch()
     hud()
@@ -382,6 +393,7 @@ export function createEngine({ setup, els, on, net = null }) {
     // (his latest flicks only while they can still be a move: a message that carries them may be dropped, the next one has them)
     if (NB.lt - NB.dT <= HZ) m.d = NB.d
     if (NB.rel) m.rel = NB.rel
+    if (NB.clr && !NB.clr.ok) m.cl = [NB.clr.pn, NB.clr.x, NB.clr.y]
     // (the tick the man with the ball is drawn at: his own device's word carried on, or the snapshots')
     const vk = NB.vkx ?? NB.rk
     if (vk != null) m.vk = Math.floor(vk)
@@ -473,6 +485,18 @@ export function createEngine({ setup, els, on, net = null }) {
     else if (NB.mv.hand != null && !NB.mv.burst && NB.mv.mqT < 0 && NB.lt - (NB.lastMv ?? -99) > HZ * 0.6) NB.mv.hand = p.hand
     mvLoad(p)
     if (NB.rel && m.a?.[me] >= NB.rel.sn) NB.rel = null
+    // the referee still has him rising with a shot this device has already let go (or faked): its word on the release
+    // is on the way. That's the same shot, not a new one: no second meter, he's coming down here
+    if (!NB.local && NB.rel && p.act === 'gather') { p.act = NB.rel.q === -1 ? 'free' : 'follow'; p.shot = null }
+    // taking it back: his screen's word stands until the referee's says the same (or the possession is over); a word
+    // the referee never takes (over a second and a round trip) is let go, and TAKE IT BACK is up again
+    const C = NB.clr
+    if (C) {
+      if (s.possN !== C.pn || !mine) NB.clr = null
+      else if (s.mustClear !== p.team) C.ok = true
+      else if (!C.ok && clockNow - C.at < 1000 + Math.min(1500, net.stats?.rtt || 0)) s.mustClear = null
+      else NB.clr = null
+    }
     const pos = new Float32Array(N * 2)
     m.p.forEach((a, i) => { pos[i * 2] = a[0]; pos[i * 2 + 1] = a[1] })
     NB.buf.push({ k: m.k, p: pos, b: [m.b.x, m.b.y, m.b.z] })
@@ -554,18 +578,22 @@ export function createEngine({ setup, els, on, net = null }) {
       const jx = tx - (NB.T[i * 2] + NB.TV[i * 2] * dt), jy = ty - (NB.T[i * 2 + 1] + NB.TV[i * 2 + 1] * dt)
       const fresh = use ? q.fresh : 0
       if (use) q.fresh = false
-      const absorb = use !== NB.mode[i] || fresh
+      // (off the snapshots too: a stalled line's backlog landing at once moves him farther in a frame than a man can go:
+      // eased in like any correction, never a jump on the screen)
+      const fcap = 0.03 * dt + 0.12
+      const absorb = use !== NB.mode[i] || fresh || (!use && live && NB.wasT && dt > 0 && Math.hypot(jx, jy) > fcap)
       let ex = NB.ER[i * 2] * Math.exp(-dt / 100), ey = NB.ER[i * 2 + 1] * Math.exp(-dt / 100)
-      if (absorb) { ex -= jx; ey -= jy }
-      if (Math.hypot(ex, ey) > 6) ex = ey = 0                       // (a reset: shown as it is)
+      if (absorb) { ex -= jx; ey -= jy; if (!use) { vx = NB.TV[i * 2]; vy = NB.TV[i * 2 + 1] } }
+      if (Math.hypot(ex, ey) > (live ? 12 : 6)) ex = ey = 0         // (a reset: shown as it is)
       if (Math.abs(ex) < 0.02 && Math.abs(ey) < 0.02) ex = ey = 0      // (too small to see)
       // (and never farther in a frame than a man can go: the rest is eased in after, while the ball's live)
-      const px = NB.DP[i * 2], py = NB.DP[i * 2 + 1], sx = tx + ex - px, sy = ty + ey - py, sl = Math.hypot(sx, sy), cap = 0.03 * dt + 0.12
-      if (live && ex !== 0 && sl > cap && sl < 6) { ex = px + sx * cap / sl - tx; ey = py + sy * cap / sl - ty }
+      const px = NB.DP[i * 2], py = NB.DP[i * 2 + 1], sx = tx + ex - px, sy = ty + ey - py, sl = Math.hypot(sx, sy), cap = fcap
+      if (live && ex !== 0 && sl > cap && sl < 12) { ex = px + sx * cap / sl - tx; ey = py + sy * cap / sl - ty }
       NB.ER[i * 2] = ex; NB.ER[i * 2 + 1] = ey
       NB.T[i * 2] = tx; NB.T[i * 2 + 1] = ty; NB.TV[i * 2] = vx; NB.TV[i * 2 + 1] = vy; NB.mode[i] = use
       DX[i] = tx + ex; DY[i] = ty + ey; NB.DP[i * 2] = DX[i]; NB.DP[i * 2 + 1] = DY[i]
     }
+    NB.wasT = live
   }
   // (never drawn at a position that isn't one: the last good one instead; the owner, 11-27, "jumped to top left corner")
   const GD = new Float32Array(N * 2).fill(NaN)
@@ -1591,13 +1619,15 @@ export function createEngine({ setup, els, on, net = null }) {
     }
   }
 
-  // online: a small dot by the shot clock, only when the line is bad (amber: slow or uneven, red: nothing coming in)
+  // online: how good his line is, in the court's corner: WEAK / GOOD / EXCELLENT (net.js quality, the last few seconds),
+  // RECONNECTING while it's down or has said nothing for over 1.5 s (the game goes on: the CPU keeps his man meanwhile)
   function netDot(t) {
     const el = els.net
     if (!el) return
-    const rtt = net.stats?.rtt || 0, quiet = NB.heardAt ? t - NB.heardAt : 0, behind = NB.lag ?? 0
-    const q = quiet > 700 || rtt > 350 ? 'bad' : rtt > 180 || behind > 180 ? 'warn' : ''
-    if (el.dataset.q !== q) el.dataset.q = q
+    const quiet = NB.heardAt ? t - NB.heardAt : 0
+    const down = !net.stats?.open || quiet > 1500
+    const q = down ? 'DOWN' : net.quality?.() ?? 'GOOD'
+    if (el.dataset.q !== q) { el.dataset.q = q; el.textContent = down ? 'RECONNECTING' : q }
   }
   // DEV: how long each frame's work takes and how far apart frames come (a ring, no garbage)
   const PERF = new Float32Array(240), GAP = new Float32Array(240); let pn = 0
@@ -1917,7 +1947,9 @@ export function createEngine({ setup, els, on, net = null }) {
     // online: a message from the referee (BtLive routes them here)
     onNet(m) { if (m.t === 's') onSnap(m); else if (m.t === 'p') onPos(m) },
     // online: the line came back; take the referee's word for this player's spot (the CPU had him while he was gone)
-    resync() { NB.wasLive = false; NB.local = null; NB.mv.hand = null },
+    // A line that was down only briefly (under AWAY_MS: the referee kept his man on his last word, no CPU) picks up where
+    // it was: his own man, his shot and his meter carry on, nothing snaps back
+    resync() { if ((net?.stats?.down ?? Infinity) < AWAY_MS) return; NB.wasLive = false; NB.local = null; NB.mv.hand = null; NB.clr = null },
     // DEV: where each player was drawn on the last frame (feet)
     get evlog() { return EVLOG },
     // DEV: the builds sheet (scout.js)
@@ -1932,6 +1964,9 @@ export function createEngine({ setup, els, on, net = null }) {
     get layout() { return LAY },
     get drawn() { return Array.from(DX, (x, i) => [x, DY[i]]) },
     get netInfo() { return { k: NB.lastK, rk: NB.rk, buf: NB.buf.length, off: NB.off, rel: NB.rel, local: NB.local?.act ?? null, lt: NB.lt, n: NB.n } },
+    // DEV: his own meter (net-lag counts how often it runs for one shot) and the arc (where he takes it back)
+    get meterInfo() { return { on: meter.on, t0: meter.t0, grade: meter.grade, gradeAt: meter.gradeAt } },
+    behindArc: (x, y) => ref.behindArc(x, y, T.clearPast),
     pause(on = true) { pausedBy = on; paused = on || document.hidden; last = performance.now() },
     // DEV: the CPU plays the person's player (a level name), or hands him back (null)
     auto(level) { levels[me] = level || null },

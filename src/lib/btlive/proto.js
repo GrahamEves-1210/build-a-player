@@ -18,6 +18,8 @@
 //            the newest last, MOVE_KEEP of them at most; the last one is flick number m). rel: the release of his
 //            shot as his own device timed it (sn: his A-press count when that shot started, q: quality 0-1); sent
 //            again with every message until the referee says it has it (ack)
+//            cl: [pn, x, y] (12-15): his device had him behind the arc with the ball at x, y while his side owed the
+//            clear in possession pn; sent with every message till the snapshots say it counted (sim.js clearClaim)
 //     ping   { c }                                             (pong { c, k }: the round trip, and the referee's tick)
 //     start  {}                                                practice: start now, CPUs in the empty seats
 //     again  {}                                                a rematch: same seats, same people, same CPUs, a new
@@ -45,7 +47,7 @@ export const SNAP_ACT = PF.length + PI.length     // where a snapshot's row for 
 
 // A seat's input as it comes in, and the input the step gets from it each tick
 // (sk: the newest snapshot his device has, wire 2, -1 none; vk: the tick his screen drew the others at, null: an old device)
-export const seatNew = () => ({ k: -1, mx: 0, my: 0, pos: null, h: 0, n: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], d: [], last: 0, rel: null, relDone: 0, gatherSn: null, heard: 0, sk: -1, vk: null })
+export const seatNew = () => ({ cl: null, k: -1, mx: 0, my: 0, pos: null, h: 0, n: [0, 0, 0, 0, 0], used: [0, 0, 0, 0, 0], d: [], last: 0, rel: null, relDone: 0, gatherSn: null, heard: 0, sk: -1, vk: null })
 const num = (v, lo, hi, d = 0) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d)
 export function seatMsg(seat, m, now) {
   if (!Number.isInteger(m.k) || m.k <= seat.k) return false                 // old or repeated
@@ -72,6 +74,12 @@ export function seatMsg(seat, m, now) {
     }
     if (seat.d.length > MOVE_KEEP) seat.d.splice(0, seat.d.length - MOVE_KEEP)
   }
+  // his device had him behind the arc with the ball while his side owed the clear (cl: [possession number, x, y]):
+  // kept for the step (sim.js clearClaim), only for a spot near where this same message has him
+  if (Array.isArray(m.cl) && Number.isInteger(m.cl[0]) && seat.pos && (!seat.cl || seat.cl.pn !== m.cl[0])) {
+    const x = +m.cl[1], y = +m.cl[2]
+    if (Number.isFinite(x) && Number.isFinite(y) && Math.hypot(x - seat.pos.x, y - seat.pos.y) <= T.clearTol) seat.cl = { pn: m.cl[0], x, y }
+  }
   // (q -1: SHOOT tapped, a pump fake)
   if (m.rel && Number.isInteger(m.rel.sn) && m.rel.sn > seat.relDone) seat.rel = { sn: m.rel.sn, q: +m.rel.q === -1 ? -1 : num(m.rel.q, 0, 1), e: Number.isFinite(+m.rel.e) && m.rel.e !== null ? num(m.rel.e, 0, 5000) : null, w: Number.isFinite(+m.rel.w) && m.rel.w !== null ? num(m.rel.w, 0, 1000) : null }
   return true
@@ -79,7 +87,7 @@ export function seatMsg(seat, m, now) {
 // The input for this tick. Every press makes its own edge (a press that came in while the button already showed as
 // held is let go for one tick first), so a tap that fell between two ticks still happens.
 export function seatInput(seat, s, i) {
-  const out = { mx: seat.mx, my: seat.my, pos: seat.pos, q: null, t: s.tick, dx: 0, dy: 0 }
+  const out = { mx: seat.mx, my: seat.my, pos: seat.pos, q: null, t: s.tick, dx: 0, dy: 0, cl: seat.cl }
   let bits = 0
   for (let b = 0; b < 2; b++) {
     const bit = 1 << b, was = seat.last & bit

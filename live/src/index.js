@@ -28,6 +28,7 @@ import { handleChallenge } from './challenge.js'
 import { competeQueue } from '../../src/lib/competeCore.js'
 import { Games } from './games.js'
 import { postLeaderboards } from './leaderboards.js'
+import { payBlacktopWeek } from './btweek.js'   // the Blacktop weekly board's top 3 (supabase/blacktop_weekly.sql)
 import { cleanBuild } from '../../src/lib/blacktopCore.js'
 import { playOut } from '../../src/lib/blacktopPlay.js'
 import { blacktopDelta } from '../../src/lib/rating.js'
@@ -112,7 +113,7 @@ const reject = ws => { send(ws, { t: 'taken', why: 'seat' }); try { ws.close(100
 export default {
   // #leaderboards on Discord: the Daily at midnight New York, the Weekly Cup on Mondays (leaderboards.js, wrangler.toml [triggers])
   // (and the daily tournament's hub, woken so its alarm is set: tourney.js)
-  async scheduled(event, env, ctx) { ctx.waitUntil(postLeaderboards(env, new Date(event.scheduledTime))); ctx.waitUntil(tourneyCron(env)) },
+  async scheduled(event, env, ctx) { ctx.waitUntil(postLeaderboards(env, new Date(event.scheduledTime))); ctx.waitUntil(tourneyCron(env)); ctx.waitUntil(payBlacktopWeek(env, new Date(event.scheduledTime))) },
   async fetch(req, env) {
     const url = new URL(req.url)
     if (url.pathname === '/health') return new Response('ok')
@@ -365,6 +366,13 @@ export class Lobby {
       // the same account (another phone, another tab) or the same device already has a spot here
       const why = want && this.clash(me)
       if (why) return send(ws, { t: 'bumped', why })
+      // a man who's left too many live games early today sits out a few minutes first (games.js cooldown; btlive.js
+      // books the exits, a stall that came back in time never counts)
+      if (want && this.size !== 3 && this.env.GAMES) {
+        const keys = [me.uid && `u:${me.uid}`, `v:${me.vid}`].filter(Boolean)
+        const until = await this.env.GAMES.get(this.env.GAMES.idFromName('blacktop')).fetch('https://games/cooldown', { method: 'POST', body: JSON.stringify({ keys }) }).then(r => r.json()).then(j => +j.until || 0).catch(() => 0)
+        if (until > Date.now()) return send(ws, { t: 'bumped', why: 'cooldown', mins: Math.max(1, Math.ceil((until - Date.now()) / 60000)) })
+      }
       // out of any spot, and any spot held for me, before the new one
       this.drop(me.vid)
       if (want) T.spots[want] = { ...me, at: Date.now(), pos: posFor(this.slots.find(sl => sl.id === want), m.pos) }
@@ -669,7 +677,7 @@ export class Room {
     m.settled = true
     const people = this.humans().filter(p => p.uid)
     const out = new Set(m.final.afk ?? [])
-    const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.vid, uid: p.uid, delta: blacktopDelta({ won: g.winner === p.team, mvp: g.mvp === p.vid, forfeit: out.has(p.vid) }) })))
+    const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.vid, uid: p.uid, delta: blacktopDelta({ won: g.winner === p.team, mvp: g.mvp === p.vid, forfeit: out.has(p.vid) }) })), 'blacktop')
     await bookVs(this.env, people.map(p => ({ uid: p.uid, result: out.has(p.vid) ? 'forfeit' : g.winner === p.team ? 'win' : 'loss', position: p.pos, match_type: `${m.size}v${m.size}` })))
     if (Object.keys(ratings).length) this.broadcast({ t: 'rated', ratings })
     await this.bookStreaksFor(g.winner, out)

@@ -1328,16 +1328,18 @@ export async function claimCoinPurchases() {
     const n = !error && typeof data === 'number' ? data : 0
     if (n > 0) {
       // what just came in: invite rewards (lib/referral.js) come this way too, and say so
-      let invite = false, prize = false
+      let invite = false, prize = false, btweek = false
       try {
         const r = await supabase.from('coin_purchases').select('source').gte('claimed_at', new Date(Date.now() - 120000).toISOString()).limit(20)
         invite = !r.error && !!r.data?.length && r.data.every(x => x.source === 'referral')
         // (the daily tournament's prize comes this way too: live/src/tourney.js)
         prize = !r.error && !!r.data?.length && r.data.every(x => x.source === 'tourney')
+        // (and the Blacktop weekly board's top 3: live/src/btweek.js, supabase/blacktop_weekly.sql)
+        btweek = !r.error && !!r.data?.length && r.data.every(x => x.source === 'btweek')
       } catch {}
       if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's name effect comes with the prize)
-      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion · the Crowned name effect' : 'Coins purchased')
-      if (!invite && !prize) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
+      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion · the Crowned name effect' : btweek ? 'Blacktop · top 3 this week' : 'Coins purchased')
+      if (!invite && !prize && !btweek) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
     }
     return n
   } catch { return 0 } finally { claiming = false }

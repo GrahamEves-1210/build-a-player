@@ -726,7 +726,7 @@ head('King of the Hill online: the room (QUIT, gone too long, a man who never ca
     const calls = []
     globalThis.fetch = async (url, o) => { const b = JSON.parse(o.body); calls.push([url.split('/').pop(), b]); return { ok: true, json: async () => [{ rating: 800 + (b.p_delta ?? 0) }] } }
     await r.book()
-    const delta = Object.fromEntries(calls.filter(c => c[0] === 'bump_rating').map(([, b]) => [b.p_user, b.p_delta]))
+    const delta = Object.fromEntries(calls.filter(c => /^bump_rating/.test(c[0])).map(([, b]) => [b.p_user, b.p_delta]))
     const res = Object.fromEntries(calls.filter(c => c[0] === 'vs_results').map(([, b]) => [b.user_id, b.result]))
     const uw = r.seats[r.g.winner].uid, uk = r.seats[k].uid, uo = r.seats.find((x, i) => i !== k && i !== r.g.winner).uid
     ok(delta[uw] === 20 && delta[uo] === -12 && delta[uk] === -20, `booked: the winner +20, the other -12, the man who left -20 (${JSON.stringify(delta)})`)

@@ -218,7 +218,7 @@ function BoardSkeleton({ unit, prizes }) {
 }
 
 function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onEveryone, skip = 0 }) {
-  const prizes = boardId === 'potd' || boardId === 'cup'
+  const prizes = boardId === 'potd' || boardId === 'cup' || boardId === 'btw'
   if (board == null) return <BoardSkeleton unit={unit} prizes={prizes} />
   if (board.error) return (
     <Empty center className="lbd-empty" title="Board didn't load" line="Check your connection, then try again.">
@@ -313,7 +313,7 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
   const dataSport = onGrid && !hasGrid(boardSport) ? 'nfl' : boardSport
   const opts = { sport: dataSport, position, uid, friendIds: friendsOn ? friendIds ?? [] : undefined }
   const isBlacktop = picked?.id === 'bt'
-  const current = isBlacktop ? { ...picked, id: btMode } : picked
+  const current = isBlacktop ? { ...picked, id: btMode, unit: blacktopModes().find(m => m.id === btMode)?.unit ?? picked.unit } : picked
   // (Friends on before the friends list is in: loading, not an empty board)
   const waitFriends = friendsOn && friendIds == null
   const { res: board, busy, failed, retry } = useBoard(current?.id, opts, waitFriends)
@@ -339,7 +339,7 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
   const pickTab = id => { if (id === tab && !open) return; setTab(id); setOpen(null); sfx('tap'); haptic('light'); scrollRef.current?.scrollTo({ top: 0 }) }
   // the top three on a podium over the list (a board with at least three, not the records' overview)
   const podium = !overview && board && !board.error && board.rows.length >= 3
-  const prizes = current?.id === 'potd' || current?.id === 'cup'
+  const prizes = current?.id === 'potd' || current?.id === 'cup' || current?.id === 'btw'
 
   return (
     <div className="ag-screen lbd-screen hub-fit">
@@ -459,7 +459,7 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
   const dataSport = onGrid && !hasGrid(boardSport) ? 'nfl' : boardSport
   const opts = { sport: dataSport, position, uid, friendIds: friendsOn ? friendIds ?? [] : undefined }
   const isBlacktop = picked?.id === 'bt'
-  const current = isBlacktop ? { ...picked, id: btMode } : picked
+  const current = isBlacktop ? { ...picked, id: btMode, unit: blacktopModes().find(m => m.id === btMode)?.unit ?? picked.unit } : picked
   // (Friends on before the friends list is in: loading, not an empty board)
   const waitFriends = friendsOn && friendIds == null
   const { res: board, busy, failed, retry } = useBoard(current?.id, opts, waitFriends)

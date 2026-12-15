@@ -74,6 +74,8 @@ const BtLive = lazy(() => import('./btlive/BtLive'))
 // Blacktop's 1V1, 2V2 and KING OF THE HILL online: the lobby and the build as players know them, then played live
 // with the builds the lobby made (components/btlive/LobbyLive.jsx)
 const LobbyLive = lazy(() => import('./btlive/LobbyLive'))
+// the tip-off card before an online Blacktop game (the matchup, each man's build, the head to head)
+import BlacktopTip from './app/BlacktopIntro'
 const livePlayerOf = (() => { let m = null; return n => { if (!m) { m = new Map(); for (const pos of ['guard', 'big']) for (const p of LIVE_POOLS[pos]) m.set(p.name, p) } return m.get(n) ?? null } })()
 // (the old King of the Hill page, a star picked from a list, is gone since 11-27: its link opens the Blacktop hub)
 const KOTH_OPEN = BT_LIVE_OPEN && /[?&]koth=1\b/.test(window.location.search)
@@ -2289,7 +2291,8 @@ export default function BucketApp() {
         <button type="button" className="ag-btn btl-btn btl-go" onClick={() => { bt.exit(); setPage('blacktop') }}>BACK TO BLACKTOP</button></div>
       </div>
     )
-    if (bt.final?.live) return <Suspense fallback={null}><LobbyLive key={bt.final.live} bt={bt} photoOf={livePlayerOf} onMenu={() => { bt.exit(); setPage('blacktop') }} /></Suspense>
+    // (the tip-off card first, app/BlacktopIntro.jsx: it plays before this device dials the live room, so no game runs under it)
+    if (bt.final?.live) return <BlacktopTip key={bt.final.live} bt={bt} preload={() => import('./btlive/LobbyLive')}><Suspense fallback={null}><LobbyLive key={bt.final.live} bt={bt} photoOf={livePlayerOf} onMenu={() => { bt.exit(); setPage('blacktop') }} /></Suspense></BlacktopTip>
     return (
       <>
         <BlacktopGame bt={bt} user={user} photoFor={p => livePhoto(p.build?.basketballIQ ? { name: p.build.basketballIQ.qbFull, photo: p.build.basketballIQ.photo } : null)} onOpenChat={openBtChat} unread={btUnread} />

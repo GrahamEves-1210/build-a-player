@@ -10,14 +10,25 @@
 // Needs the dev server and the referee running:
 //   npx vite --port 5391 --strictPort      (cd live && npx wrangler dev --port 8791)
 //   node scripts/btlive/net-lag.mjs --lag=150-400 --jit=60 --drop=0.05 --secs=60 [--shots=DIR]
+// Bad wifi as a WebSocket really gets it (TCP: never lost, never out of order; a lost packet holds the line up while
+// it's sent again, and now and then the whole line stops dead, then everything held lands at once):
+//   node scripts/btlive/net-lag.mjs --tcp --lag=70-230 --jit=40 --loss=0.04 --stall=500 --every=5000 --secs=90
+// ...and it also counts what a player on that line complains about:
+//   - his own meter running more than once for one SHOOT press (meterDup), a grade shown twice (gradeDup)
+//   - taking it back: from his own screen having him behind the arc to his screen dropping TAKE IT BACK (clearShown)
+//     and to the referee's word that it counted (clearRef); a touch of the arc and straight back in that the referee
+//     never counted (clearMissed); a basket waved off after his own screen had him past the arc (wavedAfterClear)
+//   - his own man moved by anything but his own stick in play (ownSnaps), events heard twice (dupEvents)
 import { launch, sleep } from '../rail-audit/cdp.mjs'
 import { writeFileSync, mkdirSync } from 'node:fs'
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d }
 const VITE = arg('vite', 'http://localhost:5391'), WS = arg('ws', 'ws://localhost:8791')
 const LAG = arg('lag', '0-0'), JIT = arg('jit', '0'), DROP = arg('drop', '0'), SECS = +arg('secs', '60'), SHOTS = arg('shots', '')
+const DROPS = +arg('drops', '0')   // (--drops=MS: each line goes down for MS now and then, as a phone losing signal: it must pick up where it was)
+const TCP = process.argv.includes('--tcp'), LOSS = arg('loss', '0'), STALL = arg('stall', '0'), EVERY = arg('every', '5000')
 const room = 'L' + Math.random().toString(36).slice(2, 7).toUpperCase()
-const url = v => `${VITE}/bucket?btlive=1&btserver=${encodeURIComponent(WS)}&btroom=${room}&btvid=${v}&mode=1v1&stick=one&btlag=${LAG}&btjit=${JIT}&btdrop=${DROP}`
+const url = v => `${VITE}/bucket?btlive=1&btserver=${encodeURIComponent(WS)}&btroom=${room}&btvid=${v}&mode=1v1&stick=one&btlag=${LAG}&btjit=${JIT}&btdrop=${DROP}${TCP ? `&bttcp=1&btloss=${LOSS}&btstall=${STALL}&btevery=${EVERY}` : ''}`
 
 // the bot, on each page: plays (drives at the rim and shoots, flicks moves; on defense stays between his man and the
 // rim, swipes at varied distances, goes up at the release he sees) and writes down what it saw
@@ -25,6 +36,9 @@ const BOT = `(() => {
   const R = { mine: [], seen: [], own: [], drawn: [], snaps: 0, frames: 0, lat: { shot: [], move: [], steal: [], jump: [] }, taps: [], jumps: [], rels: [], b0: null, t0: 0, rk: [] }
   const reach = 3.9
   let lastTap = -1e9, lastFlick = -1e9, shootAt = 0, upAt = 0, jumpedFor = new Set(), pend = [], lastDraw = null, lastT = 0, lastSq = 0, wasLive = false
+  // (the complaints: his meter, taking it back, his own man, events twice)
+  R.meter = { starts: 0, dup: 0, grades: 0, gradeDup: 0, presses: 0 }; R.clears = []; R.ownSnaps = 0; R.ownLog = []; R.dupEv = 0; R.waved = 0; R.wavedAfter = 0
+  let mOn = false, mPress = -1, mGradeAt = 0, mGrades = 0, clr = null, ownLast = null, seenSq = new Set(), outT = 0
   const rim = { x: 28, y: 5.25 }
   function frame() {
     const eng = window.__btlive
@@ -32,6 +46,9 @@ const BOT = `(() => {
     const s = eng.state, me = eng.me, o = 1 - me, P = s.players, p = P[me], q = P[o], now = performance.now(), wall = performance.timeOrigin + now
     const net = window.__btnet
     if (!R.b0 && s.phase === 'live') { R.b0 = { bin: net.stats.bin, bout: net.stats.bout }; R.s0 = net.stats.sent; R.t0 = now }
+    if (eng !== R.eng) { R.eng = eng; lastSq = 0; seenSq = new Set(); mPress = -1; mOn = false; ownLast = null; clr = null }
+    // (a game over: run it back, so a long run keeps playing)
+    if (s.phase === 'over' && now - (R.againAt || 0) > 3000) { R.againAt = now; R.games = (R.games || 0) + (R.overSeen === s ? 0 : 1); R.overSeen = s; net.send({ t: 'again' }) }
     const dr = eng.drawn, live = s.phase === 'live'
     R.frames++
     // every man drawn, and his own man, at a real spot on the court (the owner, 11-27: "jumped to top left corner")
@@ -46,6 +63,28 @@ const BOT = `(() => {
     if (ni.rk != null && ni.k >= 0) R.rk.push(ni.k - ni.rk)
     if (lastDraw && live && wasLive) { const d = Math.hypot(dr[o][0] - lastDraw[0], dr[o][1] - lastDraw[1]); if (d > 0.6 + 35 * (now - lastT) / 1000) { R.snaps++; (R.snapLog ??= []).push({ d: +d.toFixed(2), dt: Math.round(now - lastT), act: q.act, ph: s.phase, near: eng.near, ball: s.ball.st }) } }
     lastDraw = [dr[o][0], dr[o][1]]; lastT = now; wasLive = live
+    // his meter: each time it starts, a SHOOT press of its own since the last one (else it's the same shot again)
+    {
+      const mi = eng.meterInfo, pn = ni.n[0]
+      if (mi.on && !mOn) { R.meter.starts++; if (pn === mPress) { R.meter.dup++; (R.dupLog ??= []).push({ t: Math.round(now - R.t0), rel: ni.rel, local: ni.local, act: p.act }) } mPress = pn; mGrades = 0 }
+      mOn = mi.on
+      if (mi.grade && mi.gradeAt !== mGradeAt) { mGradeAt = mi.gradeAt; R.meter.grades++; if (++mGrades > 1) R.meter.gradeDup++ }
+    }
+    // his own man in play: only his stick moves him (a jump farther in a frame than he can run is the line's doing)
+    if (live && ownLast && ownLast[2] && now - ownLast[3] < 100) { const d = Math.hypot(p.x - ownLast[0], p.y - ownLast[1]); if (d > 0.6 + 40 * (now - ownLast[3]) / 1000) { R.ownSnaps++; R.ownLog.length < 6 && R.ownLog.push({ d: +d.toFixed(2), ph: s.phase }) } }
+    ownLast = [p.x, p.y, live, now]
+    // taking it back: his own screen has him behind the arc with the ball while his side still owes it
+    {
+      const has = s.ball.st === 'held' && s.ball.holder === me
+      const owe = clr && !clr.end
+      if (live && has && s.mustClear === p.team && !clr) clr = { pn: s.possN, start: now, cross: null, shown: null, ref: null }
+      if (clr && !clr.end) {
+        if (clr.cross == null && has && eng.behindArc(p.x, p.y)) clr.cross = now
+        if (clr.cross != null && clr.shown == null && (s.mustClear !== p.team || s.possN !== clr.pn)) clr.shown = now
+        if (s.possN !== clr.pn || !live) { clr.end = now; R.clears.push(clr); clr = null }
+      }
+      void owe
+    }
     // what was pressed, till his own screen shows it
     {
       const q = P[o], sw = eng.anim?.[o]?.swipe
@@ -58,8 +97,11 @@ const BOT = `(() => {
     for (const x of pend.splice(0)) { if (x.done()) R.lat[x.k].push(now - x.t); else if (now - x.t < 1500) pend.push(x) }
     // what the referee said happened, as it comes in
     for (const e of eng.evlog) {
-      if (e.sq <= lastSq) continue
-      lastSq = e.sq
+      if (seenSq.has(e.sq) && e.sq > lastSq) R.dupEv++
+      if (e.sq <= lastSq) { continue }
+      lastSq = e.sq; seenSq.add(e.sq)
+      if (e.e === 'cleared' && e.team === p.team && clr && clr.ref == null) clr.ref = now
+      if (e.e === 'waved' && e.pid === me) { R.waved++; const c = clr ?? R.clears.at(-1); if (c && c.cross != null) R.wavedAfter++ }
       if (e.e === 'release' && e.pid === o) R.rels.push({ k: e.k })
       if ((e.e === 'swipe' || e.e === 'steal') && e.pid === me) {
         const t = R.taps.find(x => x.srv == null && !x.none)
@@ -76,7 +118,11 @@ const BOT = `(() => {
     if (live) {
       const has = s.ball.st === 'held' && s.ball.holder === me
       const def = p.team !== s.poss
-      if (has) {
+      if (has && clr && clr.cross == null && p.act === 'free') {
+        // owes a clear: out to just past the arc, then (cross set) straight back in to the rim
+        const dx = p.x - rim.x, dy = p.y - rim.y, d = Math.hypot(dx, dy) || 1
+        eng.stick(dx / d, dy / d)
+      } else if (has) {
         const dx = rim.x - p.x, dy = rim.y - p.y, d = Math.hypot(dx, dy) || 1
         const w = Math.sin(now / 500) * 0.7
         eng.stick(dx / d - dy / d * w, dy / d + dx / d * w)
@@ -130,6 +176,8 @@ while (Date.now() - t0 < SECS * 1000) {
   await sleep(SHOTS ? 2500 : 1000)
   if (SHOTS) for (let i = 0; i < pages.length; i++) writeFileSync(`${SHOTS}/p${i}-${String(n).padStart(2, '0')}.jpg`, await pages[i].screenshot(null, 'jpeg'))
   n++
+  // (one line at a time goes down and comes back: net.js drop)
+  if (DROPS && n % 17 === 8) await pages[(n / 17 | 0) % 2].evaluate(`(window.__botR.drops = (window.__botR.drops || 0) + 1, window.__btnet.drop(${DROPS}), 1)`)
 }
 const errs = pages.map(c => c.errors.slice(0, 3))
 const res = await Promise.all(pages.map(c => c.evaluate('window.__botDone()')))
@@ -148,7 +196,7 @@ function behind(own, drawn) {
 }
 const med = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return Math.round(b[Math.floor(b.length / 2)]) }
 const p95 = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return Math.round(b[Math.floor(b.length * 0.95)]) }
-const out = { lag: LAG, jit: JIT, drop: DROP, secs: Math.round(res[0].secs) }
+const out = { lag: LAG, jit: JIT, drop: DROP, ...(TCP ? { tcp: 1, loss: LOSS, stall: STALL, every: EVERY } : {}), secs: Math.round(res[0].secs) }
 const lat = {}; for (const k of ['shot', 'move', 'steal', 'jump']) { const all = res.flatMap(r => r.lat[k]); lat[k] = `${med(all)} ms (p95 ${p95(all)}, n ${all.length})` }
 out.latency = lat
 const b0 = behind(res[0].own, res[1].drawn), b1 = behind(res[1].own, res[0].drawn)
@@ -187,6 +235,14 @@ function visErr(own, drawn) {
   return { mean: +mean.toFixed(2), turnPeak: peak.length ? +(peak.reduce((x, y) => x + y, 0) / peak.length).toFixed(2) : null, turns: peak.length }
 }
 out.visualErrFt = [visErr(res[0].own, res[1].drawn), visErr(res[1].own, res[0].drawn)]
+// the complaints
+const M = res.map(r => r.meter)
+out.meter = { starts: M.map(m => m.starts), meterDup: M.map(m => m.dup), gradeDup: M.map(m => m.gradeDup), dupLog: res.map(r => (r.dupLog || []).slice(0, 3)) }
+const C = res.flatMap(r => r.clears).filter(c => c.cross != null)
+const sh = C.filter(c => c.shown != null).map(c => c.shown - c.cross), rf = C.filter(c => c.ref != null).map(c => c.ref - c.cross)
+out.clear = { crossed: C.length, clearShown: `${med(sh)} ms (p95 ${p95(sh)}, n ${sh.length})`, clearRef: `${med(rf)} ms (p95 ${p95(rf)}, n ${rf.length})`,
+  clearMissed: C.filter(c => c.ref == null).length, waved: res.reduce((a, r) => a + r.waved, 0), wavedAfterClear: res.reduce((a, r) => a + r.wavedAfter, 0) }
+out.games = res.map(r => r.games || 0); out.drops = res.map(r => r.drops || 0); out.ownSnaps = res.map(r => r.ownSnaps); out.ownLog = res.map(r => r.ownLog.slice(0, 3)); out.dupEvents = res.map(r => r.dupEv)
 out.bytesPerSec = { down: res.map(r => Math.round(r.bin)), up: res.map(r => Math.round(r.bout)) }
 out.msgsUpPerSec = res.map(r => Math.round(r.sentRate))
 out.rtt = res.map(r => r.rtt)

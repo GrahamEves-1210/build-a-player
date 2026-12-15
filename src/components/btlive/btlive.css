@@ -124,11 +124,21 @@ html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavio
 .btlv-bug-clock b { font-family: var(--num); font-weight: 400; font-size: 26px; line-height: 1; min-height: 26px; font-variant-numeric: tabular-nums; }
 .btlv-bug-clock b.is-idle { color: var(--faint); }
 .btlv-bug-clock b.is-low { color: var(--t1); }
-/* online: the line's dot, only when it's bad (engine.js netDot): amber slow or uneven, red nothing coming in */
+/* online: how good his line is (engine.js netDot: WEAK / GOOD / EXCELLENT, RECONNECTING while it's down), small in the
+   court's top corner, never over the play; only WEAK and RECONNECTING take a colour */
 .btlv-bug-clock { position: relative; }
-.btlv-net { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; display: none; }
-.btlv-net[data-q='warn'] { display: block; background: #f2b33d; }
-.btlv-net[data-q='bad'] { display: block; background: #ff5a5a; }
+.btlv-net { position: absolute; top: 8px; left: 10px; z-index: 2; margin: 0; padding: 3px 7px; border-radius: 4px; background: rgba(5, 7, 10, .55);
+  font-size: 13px; letter-spacing: 1.6px; line-height: 1; color: var(--muted); pointer-events: none; white-space: nowrap; }
+.btlv-net:empty { display: none; }
+.btlv-net::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: currentColor; }
+.btlv-net[data-q='EXCELLENT']::before, .btlv-net[data-q='GOOD']::before { background: #62E29F; }
+.btlv-net[data-q='WEAK'] { color: #f2b33d; }
+.btlv-net[data-q='DOWN'] { color: #ff8a8a; }
+/* before the tip: each man's line */
+.btlv-netlist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; min-width: 220px; }
+.btlv-netlist li { display: flex; justify-content: space-between; gap: 18px; font-size: 13px; letter-spacing: 1.6px; color: var(--muted); }
+.btlv-netlist b { font-weight: 400; color: var(--text); }
+.btlv-netlist b[data-q='WEAK'] { color: #f2b33d; }
 .btlv .btlv-bug-note { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 0 12px; border-top: 1px solid var(--line); background: none; box-shadow: none; font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--muted); white-space: nowrap; min-width: 0; }
 .btlv-bug-note > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .btlv-bug-goal { flex: none; color: var(--muted); }

@@ -19,6 +19,7 @@ import { SOCCER_MODES_DB } from './soccerAwards'
 import { BASEBALL_LIVE } from './baseballLive'
 import { BASEBALL_MODES as BASEBALL_READY } from './baseballUi'
 import { BASEBALL_MODES_DB, rowBaseballTags } from './baseballAwards'
+import { fetchBlacktopWeek, fmtGain, BTW_SHOWN } from './btWeek'
 
 const TTL = 2 * 60 * 1000
 const MAX_ROWS = 50
@@ -449,6 +450,7 @@ const BOARDS = {
   bt2: { load: ctx => blacktopBoard(ctx, '2v2') },
   bt3: { load: ctx => blacktopBoard(ctx, '3v3') },
   btk: { load: ctx => blacktopBoard(ctx, 'koth') },
+  btw: { scope: () => weekOf(), load: blacktopWeekBoard },
   daily: { load: dailyBoard },
   potd: { load: potdBoard },
   cup: { load: cupBoard },
@@ -506,7 +508,8 @@ export function todayBoards() {
 }
 // Blacktop's own choice: the total, or one size of game
 // (3v3 is gone from the hub, 11-26: its board, bt3, still loads for a saved link; King of the Hill took its tab)
-export const blacktopModes = () => [{ id: 'bt', label: 'Total' }, { id: 'bt1', label: '1v1' }, { id: 'bt2', label: '2v2' }, { id: 'btk', label: 'KOTH' }]
+// (This Week, owner 12-15: rating gained in Blacktop this week, the top 5, the top 3 paid: lib/btWeek.js)
+export const blacktopModes = () => [{ id: 'bt', label: 'Total' }, { id: 'bt1', label: '1v1' }, { id: 'bt2', label: '2v2' }, { id: 'btk', label: 'KOTH' }, { id: 'btw', label: 'This Week', unit: 'ONLINE RATING' }]
 // Soccer's records: real football numbers, by pool (TOP DIVISIONS = 'soccer-classic', WORLD CUP = 'soccer-all-time')
 const TD = 'CHAMPIONS LEAGUE', WC = 'WORLD CUP'
 function soccerRecords() {
@@ -680,6 +683,14 @@ async function blacktopBoard(ctx, mode) {
   const all = onlyAmong([...by.values()].filter(o => o.w > 0).sort((a, b) => b.w - a.w || a.l - b.l), ctx)
     .map(o => ({ uid: o.uid, name: o.name, value: o.w, sub: `${o.w}-${o.l}` }))
   return { list: all, mine: mineInList(all, ctx.uid) }
+}
+
+// Blacktop this week: rating gained in Blacktop games since Monday (New York), the top 5 shown, the top 3 paid
+// (lib/btWeek.js). Until supabase/blacktop_weekly.sql is run: an empty board, not an error
+async function blacktopWeekBoard(ctx) {
+  const r = await fetchBlacktopWeek(weekOf())
+  const all = onlyAmong(r.rows, ctx).map(x => ({ uid: x.uid, name: x.name, value: x.gain, display: fmtGain(x.gain), sub: plural(x.games, 'game'), coins: ctx.ids ? null : x.coins }))
+  return { list: all.slice(0, BTW_SHOWN), mine: mineInList(all, ctx.uid) }
 }
 
 // The records that take a real career to hold: rates, over everyone with enough seasons to count

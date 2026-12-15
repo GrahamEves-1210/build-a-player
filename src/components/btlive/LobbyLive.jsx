@@ -10,7 +10,7 @@ import { LIVE_URL } from '../../lib/blacktopServer'
 import { currentToken } from '../../lib/supabase'
 import { setLiveLock } from '../../lib/liveLock'
 import { setStreak } from '../../lib/winStreak'
-import { Game } from './BtLive'
+import { Game, NetBadges } from './BtLive'
 import { openNet } from './net'
 import { RatingChangeAfter } from '../app/RatingChange'
 import './btlive.css'
@@ -25,6 +25,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
   const [line, setLine] = useState('connecting')
   const [over, setOver] = useState(false)
   const [asked, setAsked] = useState(false)
+  const [nq, setNq] = useState(null)               // the room's word on each man's line before the tip ({ q, names, i })
   const link = useRef(null)
   const seatRef = useRef(null); seatRef.current = seat
   const booked = useRef(null)
@@ -38,7 +39,9 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
         if (m.t === 'pong') return L.net.pong(m)
         if (m.t === 'seat') { setSeat(old => (old && old.seed === m.seed && old.i === m.i ? old : m)); return }
         if (m.t === 'streaks') { bt.noteStreaks?.(m.streaks); return }
-        if (m.t === 'wait' || m.t === 'again' || m.t === 'rated') return
+        // (before the tip only: in the game the court's corner has his own)
+        if (m.t === 'wait' || m.t === 'nq') { if (m.q && !seatRef.current) setNq({ q: m.q, names: m.names, i: m.i }); return }
+        if (m.t === 'again' || m.t === 'rated') return
         if (m.t === 'requeue' || m.t === 'gone' || m.t === 'taken') { L.net.close(); setLine('gone'); return }
         if (L.eng) L.eng.onNet(m); else { L.queue.push(m); if (L.queue.length > 30) L.queue.shift() }
       },
@@ -111,6 +114,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
         <div className="btlv-wait-body">
           <p className="btlv-wait-big">{line === 'gone' ? 'THIS GAME IS OVER' : line === 'open' ? 'TIPPING OFF' : 'CONNECTING'}</p>
           <p className="btlv-wait-n">{(bt.match?.players ?? []).map(p => p.name || 'Guest').join(' · ')}</p>
+          {line === 'open' && <NetBadges net={link.current?.net} nq={nq?.q} names={nq?.names} me={nq?.i ?? -1} />}
           {line === 'gone' && <button className="btlv-ghost" onClick={onMenu}>BACK TO BLACKTOP</button>}
         </div>
       </div>

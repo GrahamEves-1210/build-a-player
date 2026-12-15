@@ -50,6 +50,8 @@ const CPU_LEVEL = 'pro'
 // before the game starts without him (the CPU plays his seat, and it's a forfeit for him); and how long a man can be
 // away in all (his line quiet, the CPU on his seat) before the game counts as one he left
 const SHOW_MS = 20000
+// (12-15: in one go, not in all. A line that stalls and comes back inside the window, however often, never counts as
+// leaving; one gone for the whole window has left: his loss, booked here)
 const AWAY_FORFEIT_TICKS = 20 * HZ
 const STALE_MS = 30 * 60 * 1000   // a queue's room woken this long after it was made has no game left to play
 const WALK_MS = 20000      // a queue's game with nobody's line left in it: this long for one of them to be back, then it's a walkout
@@ -188,6 +190,15 @@ export class BtLiveRoom {
   // Not at the tip: a device whose screen isn't up yet keeps the first messages in a short queue, for the snapshots)
   probe(now) {
     for (const x of this.seats) if (x.ws && x.vid) send(x.ws, { t: 'sp', c: now })
+    this.lines()
+  }
+  // each man's line as his device has it (nq), to every screen: before the tip each one shows them all
+  lines(force = false) {
+    const now = Date.now()
+    if (!force && now - (this.nqAt ?? 0) < 900) return
+    this.nqAt = now
+    const q = this.seats.map(x => (x.vid && x.ws ? x.nq ?? null : null)), names = this.seats.map(x => (x.vid ? x.name : null))
+    for (const [w, vid] of this.conns) send(w, { t: 'nq', q, names, i: this.seats.findIndex(x => x.vid === vid) })
   }
   setupFor(i) {
     const M = MODES[this.mode]
@@ -203,6 +214,8 @@ export class BtLiveRoom {
       send(ws, { t: 'pong', c: m.c, k: this.g?.tick ?? 0 })
       // (r: the round trip his device last measured, ms, for the lag compensation; only until the room times its own)
       if (st && !st.rttOwn && Number.isFinite(m.r) && m.r > 0) this.rtt(st, m.r)
+      // (q: how good his line is as his device measures it, 0 WEAK, 1 GOOD, 2 EXCELLENT: passed on to everyone)
+      if (st && Number.isInteger(m.q) && m.q >= 0 && m.q <= 2 && st.nq !== m.q) { st.nq = m.q; this.lines() }
       return
     }
     // the answer to the room's own probe (sp, below): the round trip as the room times it, what the rewind goes by.
@@ -274,6 +287,7 @@ export class BtLiveRoom {
       // (a queue's room has its three seats named from the start: who's in is whose device is here)
       const have = this.seats.filter(x => (this.made ? x.ws : x.vid)).length
       for (const [w] of this.conns) send(w, { t: 'wait', need: this.need, have, mode: this.mode })
+      this.lines(true)
       if (have >= this.need) this.begin()
       return
     }
@@ -352,7 +366,7 @@ export class BtLiveRoom {
     const inputs = this.seats.map((x, i) => {
       const live = x.vid && !x.out && now - x.seat.heard < AWAY_MS
       if (L) L.on[i] = live ? 1 : 0
-      if (live) return seatInput(x.seat, g, i)
+      if (live) { x.awayT = 0; return seatInput(x.seat, g, i) }
       if (x.vid && !x.out) x.awayT = (x.awayT ?? 0) + 1
       return cpuInput(g, i, CPU_LEVEL)
     })
@@ -393,11 +407,21 @@ export class BtLiveRoom {
     this.keep('done', this.seed)
     if (walked) this.closed = true
     const people = this.seats.map((x, i) => ({ x, i })).filter(({ x }) => x.uid)
-    // (out: he left it, sim.js s.gone, so he could never win it; or his line was gone at the end)
+    // (out: he left it, sim.js s.gone, so he could never win it; or his line was gone at the end for the whole
+    // reconnect window. A line only stalled at the final, still inside its window, is no leaver: AWAY_FORFEIT_TICKS)
     const teams = g.mode !== 'koth'
-    const out = ({ x, i }) => walked || !!g.gone?.[i] || !!x.out || !x.ws
+    const left = ({ x, i }) => !!g.gone?.[i] || !!x.out || (!x.ws && (x.awayT ?? 0) > AWAY_FORFEIT_TICKS)
+    const out = p => walked || left(p)
     const won = p => !walked && g.phase === 'over' && !out(p) && (teams ? g.winner === p.x.team : g.winner === p.i)
-    const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.x.vid, uid: p.x.uid, delta: blacktopDelta({ won: won(p), forfeit: out(p) }) })))
+    // a man still in whose side was cut short by his own teammate leaving (2v2: the CPU had that man) loses no rating
+    const cut = p => teams && !walked && !out(p) && !won(p) && this.seats.some((o, j) => o !== p.x && o.team === p.x.team && o.vid && left({ x: o, i: j }))
+    const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.x.vid, uid: p.x.uid, delta: cut(p) ? 0 : blacktopDelta({ won: won(p), forfeit: out(p) }) })), 'blacktop')
+    // the leavers, for the lobby's cooldown (games.js: a few early exits in a day, a short wait before the next seat).
+    // Not a walkout of everyone at once (the room's line or the server's), never a stall inside the window
+    if (!walked && this.env?.GAMES) {
+      const keys = this.seats.map((x, i) => ({ x, i })).filter(p => p.x.vid && !p.x.cpu && left(p)).flatMap(({ x }) => [x.uid && `u:${x.uid}`, `v:${x.vid}`].filter(Boolean))
+      if (keys.length) { try { const ns = this.env.GAMES; await ns.get(ns.idFromName('blacktop')).fetch('https://games/leave', { method: 'POST', body: JSON.stringify({ keys }) }) } catch {} }
+    }
     await bookVs(this.env, people.map(p => ({ uid: p.x.uid, result: out(p) ? 'forfeit' : won(p) ? 'win' : 'loss', position: p.x.pos, match_type: this.mode })))
     if (Object.keys(ratings).length) for (const [w] of this.conns) send(w, { t: 'rated', ratings })
     // the win streaks (streak.js), guests' too (worked out, never saved): King of the Hill's sides are the men

@@ -1323,10 +1323,27 @@ export function step(s, inputs) {
   return s
 }
 
+// Online: taking it back where the man's own screen had him. His device says it had him behind the arc with the ball
+// in this possession (inp.cl: proto.js seatMsg); it counts if the referee has him within T.clearTol of that spot (a
+// line's worth: his word comes a beat late, and a quick touch of the arc can fall between two of the referee's ticks)
+function clearClaim(s, h, inp) {
+  const c = inp?.cl
+  return !!c && c.pn === s.possN && ref.behindArc(c.x, c.y, T.clearPast) && Math.hypot(c.x - h.x, c.y - h.y) <= T.clearTol
+}
+function clearCheck(s, inputs, claimOnly) {
+  const b = s.ball
+  if (b.st !== 'held' || s.mustClear == null) return
+  const h = s.players[b.holder]
+  if (s.mustClear !== h.team) return
+  if ((!claimOnly && ref.behindArc(h.x, h.y, T.clearPast)) || clearClaim(s, h, inputs?.[h.i])) { s.mustClear = null; s.events.push({ e: 'cleared', pid: h.i, team: h.team }) }
+}
+
 function tick(s, inputs) {
   s.tick++
   if (s.phase !== 'live') { betweenPlays(s); return s }
   const P = s.players
+  // (his device's word that he took it back counts before anything he does this tick: a shot right after it)
+  clearCheck(s, inputs, true)
   for (const p of P) timers(p, s)
   for (const p of P) if (p.act === 'gather' && p.shot) shotWindow(s, p)
   // everyone's buttons in turn, starting with a different man each tick: two things on the same tick (a swipe and a
@@ -1353,7 +1370,7 @@ function tick(s, inputs) {
       return s
     }
     // taken back: behind the arc with it, both feet (King of the Hill: then he's the king)
-    if (s.mustClear === h.team && ref.behindArc(h.x, h.y, T.clearPast)) { s.mustClear = null; s.events.push({ e: 'cleared', pid: h.i, team: h.team }) }
+    clearCheck(s, inputs, false)
   }
   if (b.st === 'held' || b.st === 'pass') {
     if (--s.clock <= 0) {
@@ -1371,7 +1388,9 @@ function tick(s, inputs) {
 // Online, on a player's own device: his own body moves now, with the same rules as the step (speed, the ball, a
 // dribble move's burst, rising for a shot), against everyone else where the screen has them (they don't give way here; the
 // referee settles real contact). Nothing else in the state changes.
-export function moveLocal(s, i, inp) {
+// (push: the most another man shoves him in one tick on the device; the others there are the referee's word, which
+// can land a long way at once on a bad line: never a jolt to his own man from that)
+export function moveLocal(s, i, inp, push = Infinity) {
   const p = s.players[i]
   sane(p)
   burstTick(p)
@@ -1384,8 +1403,8 @@ export function moveLocal(s, i, inp) {
     let dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy)
     if (d >= R2) continue
     if (d < 0.001) { dx = 1; dy = 0; d = 1 }
-    const nx = dx / d, ny = dy / d
-    p.x += nx * (R2 - d); p.y += ny * (R2 - d)
+    const nx = dx / d, ny = dy / d, f = Math.min(R2 - d, push)
+    p.x += nx * f; p.y += ny * f
     const v = p.vx * nx + p.vy * ny
     if (v < 0 && p.burst <= 0) { p.vx -= nx * v; p.vy -= ny * v }
   }

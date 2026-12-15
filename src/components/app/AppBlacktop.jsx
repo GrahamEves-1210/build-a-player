@@ -27,6 +27,7 @@ import { motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import BlacktopSheet from './BlacktopSheet'
 import BlacktopRecent from './BlacktopRecent'
+import BlacktopWeek from './BlacktopWeek'   // THIS WEEK: rating gained in Blacktop, the top 5, the top 3 paid (owner 12-15)
 import './blacktop-theme.css'
 import './blacktop-lobby.css'
 import { spectrumColor } from '../../lib/gradeColors'
@@ -220,7 +221,7 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
           {!FS.fit && <><div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div>
           <BlacktopRecent /></>}
           {FS.fit && <div className="btl-fit-sec">
-            {sec === 'record' && <><div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div><BlacktopRecent /></>}
+            {sec === 'record' && <><div className="btl-record"><ModeStats mode={mode.key === '1v1' && !onJoin1v1 ? 'h2hB' : mode.stats} /></div><BlacktopWeek /><BlacktopRecent /></>}
             {sec === 'live' && <LiveGames live={live} onWatch={onWatch} />}
             {sec === 'live' && !(onWatch && liveN) && <p className="btl-empty-note">No games on right now. Join a lobby and be the first.</p>}
             {sec === 'court' && <CourtPicker />}
@@ -228,6 +229,7 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
           </div>}
         </div>
         {!FS.fit && <div className="btl-hub-side">
+          <BlacktopWeek />
           <LiveGames live={live} onWatch={onWatch} />
           <CourtPicker />
           {rules}
@@ -487,7 +489,7 @@ export function BlacktopQueue({ bt, user, onBack }) {
             ))}
             {!koth && <span className="btl-vs" aria-hidden="true">VS</span>}
           </div>
-          {first && bt.bumped && <div className="btl-bumped">{bt.bumped === 'account' ? `${bt.me.name} already has a spot in this lobby on another device or tab.` : bt.bumped === 'device' ? 'This device already has a spot in this lobby, in another tab.' : bt.bumped === 'update' ? 'King of the Hill needs the latest version of the app. Update it, then come back.' : 'Someone grabbed that spot first. Pick another.'}</div>}
+          {first && bt.bumped && <div className="btl-bumped">{bt.bumped === 'account' ? `${bt.me.name} already has a spot in this lobby on another device or tab.` : bt.bumped === 'device' ? 'This device already has a spot in this lobby, in another tab.' : bt.bumped === 'update' ? 'King of the Hill needs the latest version of the app. Update it, then come back.' : String(bt.bumped).startsWith('cooldown:') ? `${bt.me?.name || 'Guest'} left too many games early today. Seats open again in ${String(bt.bumped).slice(9)} min.` : 'Someone grabbed that spot first. Pick another.'}</div>}
           {first && tester && !koth && <button className="ag-btn btl-btn btl-test" onClick={testFill} disabled={filling.current}>TEST · FILL WITH PLAYERS</button>}
           <div className="btl-board-foot" role="status">
             {!mySlot

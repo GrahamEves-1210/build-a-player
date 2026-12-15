@@ -174,7 +174,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
       // (go: a full lobby's MATCH FOUND count, the ms left as the server sent it: when it runs out on this clock)
       if (m.t === 'lobby') { const at = Date.now(); setSpots(m.spots ?? {}); setTables(Array.isArray(m.tables) ? m.tables.map(x => (x.go != null ? { ...x, goEnds: at + x.go } : x)) : null); setLobbyHere(m.here ?? []); return }
       // why: null (someone took it first), 'account' / 'device' (this account or device has a spot here already)
-      if (m.t === 'bumped') { setBumped(m.why || true); setTimeout(() => setBumped(false), 3200); return }
+      if (m.t === 'bumped') { setBumped(m.why === 'cooldown' ? `cooldown:${m.mins | 0}` : m.why || true); setTimeout(() => setBumped(false), m.why === 'cooldown' ? 6000 : 3200); return }
       if (m.t === 'match') return enterRoom(m.code, m.players, !!m.players.filter(p => p.bot).length)
       if (m.t === 'chat') {
         if (blockedIds().has(m.uid)) return

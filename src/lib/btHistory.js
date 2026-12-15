@@ -9,6 +9,7 @@
 //            is silent: signed out, offline or no table just means the device's list carries on alone.
 import { useEffect, useSyncExternalStore } from 'react'
 import { supabase, storedUid } from './supabase'
+import { noteH2H } from './btRivals'
 
 const KEY = 'bap_bt_recent'
 const ROW = 'bt:recent'
@@ -72,6 +73,7 @@ export async function saveBtGame(setup, res) {
   const uid = storedUid()
   const g = recordOf(setup, res, uid)
   writeAll(tidy([g, ...readAll()]))
+  noteH2H(g)   // (and to his head-to-head ledger, the tip-off card's series: lib/btRivals.js)
   window.dispatchEvent(new Event(EVT))
   if (uid && g.online && (await uidNow()) === uid) push(uid)
 }
