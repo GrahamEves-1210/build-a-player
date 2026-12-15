@@ -121,3 +121,25 @@ html.is-bucket .tut-bubble--above .tut-bubble-arrow { background: rgb(18,12,8); 
 html.is-bucket .qc-sheet { background: #120d09; border-top-color: var(--ag-a1, #f97316); }
 html.is-bucket .qc-sheet .ag-cta { background: linear-gradient(135deg, #fdba74, #ea580c); color: #1c0a02; }
 @media (min-width: 700px) { .qc-sheet { border: 1.5px solid var(--ag-a1, var(--fb-green)); } }
+
+/* the pointing hand (Tutorial.jsx Hand): under the button to tap, fingertip on it; comes in, taps twice, rests,
+   taps once more after a pause (three rounds at most, then still); never takes a tap itself */
+.tut-hand { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; width: 54px; height: 73px;
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.tut-hand svg { display: block; transform-origin: 30% 8%; animation: tut-hand-in .3s cubic-bezier(.2, .8, .2, 1) both, tut-hand-tap 3.6s .3s ease-in-out 3 both; }
+.tut-hand-tap { position: absolute; left: 5px; top: -4px; width: 22px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .55);
+  opacity: 0; animation: tut-hand-ring 3.6s .3s ease-out 3; }
+@keyframes tut-hand-in { from { opacity: 0; transform: translate(18px, 22px); } }
+@keyframes tut-hand-tap {
+  0%, 30%, 100% { transform: none; }
+  6%, 20% { transform: translate(1px, 5px) scale(.94); }
+  12% { transform: none; }
+}
+@keyframes tut-hand-ring {
+  0%, 5% { opacity: 0; transform: scale(.6); }
+  7% { opacity: 1; transform: scale(.8); }
+  12% { opacity: 0; transform: scale(1.5); }
+  19% { opacity: 1; transform: scale(.8); }
+  26%, 100% { opacity: 0; transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) { .tut-hand svg, .tut-hand-tap { animation: none; } .tut-hand { transition: none; } }

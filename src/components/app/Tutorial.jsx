@@ -406,6 +406,26 @@ function Tour({ sport }) {
   )
 }
 
+// ── The pointing hand (app only; the dev server's app preview too): the flat white hand from the owner's reference
+// with its dark offset shadow. It sits under the button to tap, comes in, taps twice and then stays still; it taps
+// once more only after a few seconds with nothing tapped (three times at most), and leaves when the step moves on.
+const handOn = () => IS_APP || (import.meta.env.DEV && document.documentElement.classList.contains('dev-brand'))
+const HAND = 'M93 8 118 0 140 88 162 80 170 92 190 78 205 88 230 78 260 92 272 200 252 230 252 250 275 252 272 310 150 328 135 275 80 178 105 150 100 110Z'
+function Hand({ r, step }) {
+  if (!r || !handOn()) return null
+  // the fingertip lands a little inside the button's lower half, centred
+  const x = r.left + r.width / 2, y = r.top + Math.min(r.height * 0.62, r.height - 8)
+  return (
+    <div className="tut-hand" key={step} style={{ transform: `translate(${x - 16}px, ${y - 2}px)` }} aria-hidden="true">
+      <svg viewBox="30 -10 260 350" width="54" height="73">
+        <path d={HAND} transform="translate(-44 34)" fill="rgba(4,8,6,.55)" />
+        <path d={HAND} fill="#fff" stroke="rgba(4,8,6,.35)" strokeWidth="4" strokeLinejoin="round" />
+      </svg>
+      <span className="tut-hand-tap" />
+    </div>
+  )
+}
+
 // ── Coach marks for the guided game ───────────────────────────────────────────
 const COPY = sport => {
   const fc = sport === 'soccer'
@@ -495,17 +515,28 @@ function Coach({ sport }) {
   const c = copy[step]
   const showBubble = c && !hidden[step]
   const r = view.r
-  const p = showBubble && r ? placeClear(r, view.floor ?? window.innerHeight, bh, c.above) : null
+  let p = showBubble && r ? placeClear(r, view.floor ?? window.innerHeight, bh, c.above) : null
   // nowhere to put the prompt clear of its target (a short screen, the attribute buttons filling it):
   // no prompt then, just the outline and the small skip pill, so every button stays tappable
   const noRoom = showBubble && r && !p
   const pad = 6
+  // where the hand points: the first trait on the pick step (the step's outline is all of them), the team list's
+  // big SPIN on the team step (a team in Pick), else the step's own button; none on the season's last card or while it's quiet
+  const handR = step === 'pick' ? (document.querySelector('.drop-sheet:not(.is-open)') ? r : firstShown('.attr-chip')?.r)
+    : step === 'team' ? (firstShown('.tpm-card .spin-btn:not([disabled])') ?? firstShown('.tpm-team-btn'))?.r ?? null
+    : (step === 'spin' || step === 'more' || step === 'sim') ? r : null
+  // a prompt under the target moves down clear of the hand, when the screen has the room
+  if (p && p.below && handR && handOn()) {
+    const handFoot = handR.top + Math.min(handR.height * 0.62, handR.height - 8) + 75
+    if (p.pos.top < handFoot && handFoot + bh <= (view.floor ?? window.innerHeight) - 8) p = { ...p, pos: { ...p.pos, top: handFoot } }
+  }
   return (
     <div className="tut-coach" aria-live="polite">
       {showBubble && r && !noRoom && (
         <div className={`tut-hole tut-hole--coach${c.dim ? '' : ' tut-hole--clear'}`} aria-hidden="true"
           style={{ transform: `translate(${r.left - pad}px, ${r.top - pad}px)`, width: r.width + pad * 2, height: r.height + pad * 2, ...(view.animate ? {} : { transition: 'none' }) }} />
       )}
+      <Hand r={handR} step={step} />
       {showBubble && !noRoom ? (
         <div ref={bubble} className={`tut-bubble${p ? (p.side ? '' : p.below ? ' tut-bubble--below' : ' tut-bubble--above') : ' tut-bubble--dock'}`}
           style={p?.pos} role="dialog" aria-label={`Tutorial step ${c.n} of 4: ${c.title}`}>

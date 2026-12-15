@@ -15,7 +15,7 @@ import { rampAdd } from '../../lib/ads'
 import { NameTag, AvatarBadge } from './NameTag'
 import { ProCard } from './Promos'
 import PassStrip from './PassStrip'
-import { usePresence, fmtCount, crowd } from '../../lib/presence'
+import { usePresence, fmtCount, crowd, presenceFast } from '../../lib/presence'
 import { CoinPill } from './AppShop'
 import { tierFor } from '../../lib/progress'
 import { TierBadge } from './RatingChange'
@@ -145,11 +145,19 @@ export function PlayerChip({ user, onClick }) {
 }
 
 // players online right now, website and app (lib/presence.js); nothing until a real count is in
+// the full number, every 5 s while Home is up (owner 12-15), beside a small two-player mark (not a green dot)
+const fmtFull = n => Math.round(n).toLocaleString('en-US')
 function OnlineNow() {
+  useEffect(() => { presenceFast(true); return () => presenceFast(false) }, [])
   const real = crowd(usePresence()?.total ?? 0)
   if (!real) return null
   const n = real + 100   // the splash count reads +100 (owner's call: the live count runs low)
-  return <span className="ag-live-count" aria-label={`${n} players online`}><i aria-hidden="true" /><RollingNumber value={n} format={fmtCount} /> online</span>
+  return (
+    <span className="ag-live-count" aria-label={`${n} players online now`}>
+      <svg className="ag-live-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6" /><path d="M2 20c0-4 3.1-6.6 7-6.6s7 2.6 7 6.6z" /><circle cx="17" cy="8.5" r="2.9" opacity=".7" /><path d="M15.6 13.6c.5-.1 1-.2 1.5-.2 3 0 5 2.1 5 5.6h-4.7c0-2.2-.7-4-1.8-5.4z" opacity=".7" /></svg>
+      <RollingNumber value={n} format={fmtFull} /> online now
+    </span>
+  )
 }
 
 function Hud({ user }) {

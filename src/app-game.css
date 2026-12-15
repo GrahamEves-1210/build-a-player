@@ -5684,9 +5684,10 @@ html.ag-sport-leaving .ag-home-inner > *:not(.ag-sport):not(.ag-hud) { opacity: 
 }
 @keyframes ag-fig-in { from { opacity: 0; translate: var(--from, 14px) 0; } }
 .ag-platform { bottom: 48px; }
-.ag-stage .ag-live-count { position: absolute; left: 12px; top: 12px; bottom: auto; z-index: 5; display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--ag-body); font-size: 16px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.ag-stage .ag-live-count { position: absolute; left: 12px; top: 12px; bottom: auto; z-index: 5; display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--ag-body); font-size: 18px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
 .ag-stage .ag-howto { position: absolute; right: 10px; top: 9px; z-index: 5; margin: 0; background: rgba(0,0,0,.55); }
 html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: none; animation: none; }
+.ag-live-count .ag-live-ico { flex: none; width: 1.1em; height: 1.1em; fill: currentColor; margin-top: -1px; }
 .ag-stage .ag-positions {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
   display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; height: 52px; padding: 0; overflow: hidden;
@@ -5887,7 +5888,7 @@ html.app-look .ag-potd-row .potd-sk-av { margin: 2px 2px 2px 4px; }   /* (the fa
 @media (min-width: 1024px) {
   html.app-look .ag-sport { margin: 0; border-radius: var(--hm-r); }
   html.app-look .ag-stage { border-radius: var(--hm-r); }
-  html.app-look .ag-stage .ag-live-count { left: 14px; top: 14px; font-size: 18px; }
+  html.app-look .ag-stage .ag-live-count { left: 14px; top: 14px; font-size: 20px; }
   html.app-look .ag-modes { padding: 0; }
   html.app-look .ag-mode { min-height: 134px; }
   html.app-look .ag-mode-faces { height: 84px; }
@@ -6987,7 +6988,7 @@ html.bap-reduce-motion .ag-side-track { transition: none; }
   .ag-stage .ag-pos-label { font-size: 21px; }
   .ag-stage .ag-pos--soon .ag-pos-label { font-size: 17px; }
   .ag-side-word { font-size: 13px; }
-  .ag-stage .ag-live-count { font-size: 14px; }
+  .ag-stage .ag-live-count { font-size: 15.5px; }
   .ag-figure { bottom: 64px; }
   .ag-figure:not(.ag-figure--nba) { bottom: calc(64px + var(--fig-h) * var(--fig-o, 0)); }
   .ag-platform { bottom: 50px; }

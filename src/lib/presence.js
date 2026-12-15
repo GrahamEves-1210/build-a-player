@@ -8,6 +8,7 @@ import { liveKind } from './live'
 // how many are in them. Nothing shows until a real count comes back.
 
 const EVERY_MS = 60000
+const FAST_MS = 5000
 let counts = null                 // { total, areas: { home, compete, blacktop, … } }
 const listeners = new Set()
 let started = false, lastArea = null, timer = null
@@ -47,6 +48,14 @@ export function startPresence() {
   // a move to another mode checks in straight away (so the counts follow)
   window.addEventListener('bap:page', () => { setTimeout(() => { if (area() !== lastArea) ping() }, 1200) })
   void timer
+}
+
+// Home shows the count as it moves (owner 12-15): while Home is up, check in every 5 s instead of every minute
+let fastN = 0, fastT = null
+export function presenceFast(on) {
+  fastN = Math.max(0, fastN + (on ? 1 : -1))
+  if (fastN && !fastT) fastT = setInterval(ping, FAST_MS)
+  if (!fastN && fastT) { clearInterval(fastT); fastT = null }
 }
 
 export function usePresence() {
