@@ -11,6 +11,7 @@
 import { letterMarkSvg } from './letterMark'
 import { soccerMarkSvg } from './soccerLetterMark'
 import { nbaLetterMarkSvg } from './letterMarkNba'
+import { mlbLetterMarkSvg } from './letterMarkMlb'
 import { collegeMarkSvg } from './collegeMark'
 import INDEX from '../data/jersey-index.json'
 import { jerseySvg, svgUri, kitOf, setJersey3d, simpleJerseys } from './jerseyArt'
@@ -103,7 +104,7 @@ export function appTile(src) {
 // Over 60px it carries its place on a ribbon (owner 11-30: more than "MIN"): the city, the school, the club's town.
 // (an NFL team's is its letter mark, lib/letterMark.js: the owner, 12-13, on the letter-logos branch; an NBA team's too, lib/letterMarkNba.js. A coach's keeps
 // the badge, which carries his HC plate; a college's is its letter mark too, lib/collegeMark.js)
-const teamMark = ({ league, team, colors, badge }) => (league === 'nfl' && !badge && letterMarkSvg(team)) || (league === 'nba' && !badge && nbaLetterMarkSvg(team)) || ((league === 'cfb' || league === 'cbb') && !badge && collegeMarkSvg(team, colors)) || (league === 'soc' && !badge && soccerMarkSvg(team, colors)) || teamBadgeSvg({ league, team, colors, chip: badge, place: colors?.[2] ?? '' })
+const teamMark = ({ league, team, colors, badge }) => (league === 'nfl' && !badge && letterMarkSvg(team)) || (league === 'nba' && !badge && nbaLetterMarkSvg(team)) || (league === 'mlb' && !badge && mlbLetterMarkSvg(team)) || ((league === 'cfb' || league === 'cbb') && !badge && collegeMarkSvg(team, colors)) || (league === 'soc' && !badge && soccerMarkSvg(team, colors)) || teamBadgeSvg({ league, team, colors, chip: badge, place: colors?.[2] ?? '' })
 
 // the build figure's red attribute cards: the die-cut jersey on its own (owner 11-29: "I like A"; before, the art from
 // before the redesign, lib/jerseyArtClassic.js), its slot-card drawing at the card's 40px

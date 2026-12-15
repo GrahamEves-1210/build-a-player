@@ -15,6 +15,7 @@
 import { letterMarkSvg } from './letterMark.js'
 import { soccerMarkSvg } from './soccerLetterMark.js'
 import { nbaLetterMarkSvg } from './letterMarkNba.js'
+import { mlbLetterMarkSvg } from './letterMarkMlb.js'
 import { collegeMarkSvg } from './collegeMark.js'
 import { draw as drawPatch } from './badgeConcepts/patch.js'
 import { NFL_LOOKS, NBA_LOOKS, SOC_KITS } from './teamLooks.js'
@@ -368,7 +369,7 @@ const prep = (league, team, colors) => {
 // the badge's drawing on its own (100 × 100 units), for a picture that sets it in a corner (lib/jerseyArt.js)
 export function badgeBody({ league = 'nfl', team = '', colors, small = false } = {}) {
   // (an NFL or NBA team's letter mark, lib/letterMark.js and letterMarkNba.js, set in the top of the 100-unit box so a jersey can stand over its corner)
-  const lm = league === 'nfl' ? letterMarkSvg(team) : league === 'nba' ? nbaLetterMarkSvg(team) : league === 'cfb' || league === 'cbb' ? collegeMarkSvg(team, colors) : league === 'soc' ? soccerMarkSvg(team, colors) : null
+  const lm = league === 'nfl' ? letterMarkSvg(team) : league === 'nba' ? nbaLetterMarkSvg(team) : league === 'mlb' ? mlbLetterMarkSvg(team) : league === 'cfb' || league === 'cbb' ? collegeMarkSvg(team, colors) : league === 'soc' ? soccerMarkSvg(team, colors) : null
   if (lm) return `<g transform="translate(-4 -20) scale(${(108 / 512).toFixed(4)})">${lm.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`
   if (league === 'nfl') return `<g transform="translate(50 50) scale(1.06) translate(-50 -50)">${drawPatch(team, { size: 200 }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`   // (the flat direction here too: the jersey cards' corner badge)
   const [kind, look, t] = prep(league, team, colors)
