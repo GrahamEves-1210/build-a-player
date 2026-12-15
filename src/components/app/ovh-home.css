@@ -370,12 +370,29 @@ html.is-app .aps-btn.is-gold.is-on { background: linear-gradient(180deg, #ffe08a
 html.is-app .aps-done { margin-top: 10px; width: 100%; min-height: 52px; }
 html.is-app .aps .ag-sport-soon { display: none; }
 /* the stage as the Home's hero card: corners cut on the slant, a double rim round it like the bar's HOME */
-html.is-app .ovh-hub .ag-stage { --cut: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-  clip-path: var(--cut); border-radius: 0 !important; margin-left: 8px; margin-right: 8px; }
+/* the hero card: rounded, an even double rim (steel, a dark line, the sport's green), the position on a slanted
+   banner in its top-left corner, the online count in the bottom-left, Players of the Day top-right, the figure big */
+html.is-app .ovh-hub .ag-stage { border-radius: 14px !important; overflow: hidden; margin-left: 8px; margin-right: 8px; }
 html.is-app .ovh-hub .ag-stage::after {
-  content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; clip-path: var(--cut);
-  box-shadow: inset 0 0 0 2px #8193ad, inset 0 0 0 4px #070b12, inset 0 0 0 6px #3f5679;
+  content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #7d8796, inset 0 0 0 4px #05080b, inset 0 0 0 5.5px color-mix(in srgb, var(--fb-green) 55%, #1b2a33);
 }
+html.is-app .ovh-hub .ag-stage .ag-stage-word { display: none; }
+html.is-app .apx-banner {
+  position: absolute; left: 0; top: 16px; z-index: 5; display: flex; align-items: baseline; gap: 10px;
+  padding: 8px 22px 7px 16px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fb-green) 92%, #fff) 0%, var(--fb-green) 55%, color-mix(in srgb, var(--fb-green) 70%, #000) 100%);
+  color: var(--fb-on, #06140c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+html.is-app .apx-banner b { font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 26px; letter-spacing: .8px; line-height: 1; }
+html.is-app .apx-banner small { font-family: var(--ag-font); font-style: italic; font-size: 14px; letter-spacing: 1.2px; opacity: .7; }
+html.is-app .ag-home--bucket .apx-banner { background: linear-gradient(180deg, #fdba74, #ea580c); }
+html.is-app .ovh-hub .ag-stage .ag-live-count { top: auto !important; bottom: 14px; left: 16px !important; transform: none !important; font-size: 15px; z-index: 5; }
+html.is-app .ovh-hub .ovh-sides--r { top: 16px; right: 0; }
+html.is-app .ovh-hub .ovh-sides .ovh-side { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); padding-left: 20px; }
+/* the figure stands lower and bigger now the positions moved off the stage */
+html.is-app .ovh-hub .ag-stage .ag-figure { bottom: 30px !important; scale: 1.34; transform-origin: 50% 100%; }
+html.is-app .ovh-hub .ag-stage .ag-platform { bottom: 12px !important; }
 /* the Setup sheet's sport switch: Home's own classes, without Home's full-screen box */
 html.is-app .ag-home.aps-sport { position: static; inset: auto; z-index: auto; overflow: visible; padding: 0; background: none; min-height: 0; height: auto; }
 html.is-app .ag-home.aps-sport, html.is-app .ag-home.aps-sport .ag-sport { background: none !important; box-shadow: none !important; }

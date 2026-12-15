@@ -769,6 +769,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           <div className="ag-stage-photo" />
           <div className="ag-stage-beam" />
           <span key={posWord} className="ag-stage-word" style={{ '--len': posWord.length }} aria-hidden="true">{posWord}</span>
+          {/* the app: the position on a slanted title banner in the hero's corner (owner 12-15) */}
+          {IS_APP && <span key={`b-${posWord}`} className="apx-banner"><b>{posWord}</b></span>}
           <OnlineNow />
           {/* the website doesn't open the tutorial by itself (cleared browser data
               would bring it back every visit): it's here when someone wants it */}
