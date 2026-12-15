@@ -154,7 +154,7 @@ export default function QBFigureOverlay({ build, className }) {
     /* Arm (arm-strength): sleeve = white, shoulders = team color — jersey texture */
     #qb-fg [id="left sleeve"] {
       fill: ${has('arm') ? (className?.includes('player-qbfig--3d') ? armSk() : '#d8d8d8') : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
-      transition: fill .5s ease; filter: brightness(0.92);
+      transition: fill .5s ease; filter: ${className?.includes('player-qbfig--3d') ? 'none' : 'brightness(0.92)'};   /* (the lit figure: the bare arm is the hand's own colour, no step at the wrist) */
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
       fill: ${kb('arm')} !important; stroke: none !important;
@@ -261,7 +261,13 @@ export default function QBFigureOverlay({ build, className }) {
             </>
           })()}
           {/* hand and bare arm are one limb: the seam between the two drawn parts is closed in skin (owner 12-15) */}
-          {is3d && has('arm') && has('accuracy') && <path d="M371.5 228Q373.5 242 367 255" fill="none" stroke={armSk()} strokeWidth="5" strokeLinecap="butt" />}
+          {is3d && has('arm') && has('accuracy') && (<>
+            {/* (kept to the hand and the arm themselves: past their edges it showed as a strap over the jersey) */}
+            <defs><mask id="qb3d-wrist-m" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
+              <g fill="#fff" stroke="#fff" strokeWidth="1.2" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
+            </mask></defs>
+            <path d="M373 219Q374.5 242 365 264" fill="none" stroke={armSk()} strokeWidth="8" strokeLinecap="butt" mask="url(#qb3d-wrist-m)" />
+          </>)}
           {is3d && has('size') && (() => {
             const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
             if (!kit?.collar || !chest || !neck || kit.collar.toLowerCase() === kit.body.toLowerCase()) return null
