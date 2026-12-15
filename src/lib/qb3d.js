@@ -10,6 +10,7 @@
 //   dim    the bare (unpainted) figure taken down to the old silhouette's near-black (multiply; QB3DDim cuts the
 //          painted parts and the ball out of it)
 //   hard   parts the paint never colours: cage, bumper, clips, laces, buckle
+//   dim-*  black over each slot's parts until that slot is filled
 // Dev server only: it is always off in the production build. Flip the line below to `true` to ship it.
 export const QB3D_LIVE = !!import.meta.env?.DEV
 export const QB3D = {
@@ -17,6 +18,8 @@ export const QB3D = {
   shade: '/qb3d/shade.webp',
   lift: '/qb3d/lift.webp',
   shine: '/qb3d/shine.webp',
-  dim: '/qb3d/dim.webp',
   hard: '/qb3d/hard.webp',
 }
+// dim-<slot>.webp: black over the parts one trait slot colours. Each sits over the lit figure until its slot is
+// filled, so a part with no colour yet is a dark silhouette, not a lit black uniform (owner 12-15)
+export const QB3D_DIM = ['processing', 'size', 'arm', 'accuracy', 'legs']
