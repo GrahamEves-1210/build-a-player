@@ -13433,12 +13433,7 @@ button.cr-attr-add:active { transform: scale(.96); }
   font-weight: 700;
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
-  gap: 0;
-}
-.lb-stat-dot {
-  color: var(--text-4);
-  margin: 0 5px;
-  font-weight: 400;
+  gap: 4px 12px;
 }
 
 /* ─── Sandbox Warning Modal ──────────────────────────────────────────────────── */
