@@ -71,7 +71,7 @@ import { seasonRaw, seasonAnalytics, careerBests } from './careerStats'
 import { HOOP_SPOTS, hoopSpotsOf, leanSpot } from './hoopSpot'
 import { isTwoWay, TW_TYPES, TW_ATTR, TW_LABEL, dbBuildOf, wrBuildOf, twoWayShare, scaledPoints, defTotals, DEF_KEYS } from './twoWay'
 // (a career in another time, or on an imported roster: lib/era.js lays that league over the tables below)
-import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons, eraRealLine } from './era.js'
+import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons, eraRealLine, customHoopEnv, customHoopBars } from './era.js'
 import { ERA_META } from './eraMeta.js'
 export { eraReady, ensureEra, eraMissing, careerEraReady, ensureCareerEra }
 
@@ -600,8 +600,9 @@ export const SPORT = {
       // (never below HOOP_REAL_FLOOR: Unseld's 1969 and Russell's were won on the boards, the defense and the wins, more
       // than a line on today's scale shows)
       if (R) return f.wins >= 48 && s.ppg >= 20 && score - (eraTire(c)?.MVP ?? 0) > Math.max(HOOP_REAL_FLOOR, R.ppg + R.apg * 1.5 + R.rpg * 0.75 + (R.w - 55) * 0.25 + HOOP_REAL_EDGE)
-      const u = clamp(r(), 0.001, 0.999), rival = 54 + 6 * Math.log(u / (1 - u))
-      return f.wins >= 48 && s.ppg >= 20 && score > rival
+      // (an imported league: its own best season's bar, customHoopBars)
+      const bar = barsFor(c), u = clamp(r(), 0.001, 0.999), rival = 54 + (bar?.mvp ?? 0) + 6 * Math.log(u / (1 - u))
+      return f.wins >= 48 && s.ppg >= 20 + (bar?.ppg ?? 0) && score > rival
     },
     seasonScore: (pos, s) => { const st = s.stats; return pos === 'guard' ? st.ppg / 30 * .45 + st.apg / 10 * .25 + s.wins / 60 * .3 : st.ppg / 28 * .45 + st.rpg / 13 * .25 + s.wins / 60 * .3 },
     // Basketball's legacy weighs the peak (owner, 2026-11-30: "MVPs, averages, etc. should have a larger factor"; a 7-MVP
@@ -624,9 +625,11 @@ export const SPORT = {
       // (an old era: the man who really led the league that season, his average on today's scale: past it, the title)
       const R = c.era ? eraRealLine(eraTableFor({ ...c, season: s?.season ?? c.season, phase: 'season' }) ?? sportOf(c), 'scoring') : null
       if (R) return gp >= 58 && ppg > R.ppg
-      if (gp < 58 || ppg < 24) return false
+      // (an imported league: its own scoring leader's bar, customHoopBars)
+      const lift = barsFor(c)?.ppg ?? 0
+      if (gp < 58 || ppg < 24 + lift) return false
       const u = clamp(seeded(`${c.seed}-scoring-${s.year}`)(), 0.001, 0.999)
-      return ppg > 28.5 + Math.log(u / (1 - u))
+      return ppg > 28.5 + lift + Math.log(u / (1 - u))
     },
     // in the bracket (a top-10 seed) on a near-.500 record (40-42 and up): no 30-win team gets in
     made: f => (f.playoffRounds?.length ?? 0) > 0 && (f.wins ?? 0) >= 40,
@@ -646,9 +649,11 @@ export const SPORT = {
 // (an old era's MVP vote: the real winner's case is this far ahead of his line, the voters' notice of the day)
 const HOOP_REAL_EDGE = 2, HOOP_REAL_FLOOR = 48
 // (basketball's All-Star / All-NBA vote: see SPORT.bucket.proBowl)
+// (an imported league: read against its own bar, lib/era.js customHoopBars; today's and an old era's: as it always was)
+const barsFor = c => (c?.era ? customHoopBars(sportOf(c)) : null)
 function hoopVote(pos, s, c) {
   const wins = c?.active?.final?.wins ?? 41
-  return (s.ppg ?? 0) + (pos === 'guard' ? (s.apg ?? 0) + 0.7 * (s.rpg ?? 0) : 0.8 * (s.rpg ?? 0) + 0.8 * (s.apg ?? 0)) + 0.15 * (wins - 41)
+  return (s.ppg ?? 0) + (pos === 'guard' ? (s.apg ?? 0) + 0.7 * (s.rpg ?? 0) : 0.8 * (s.rpg ?? 0) + 0.8 * (s.apg ?? 0)) + 0.15 * (wins - 41) - (barsFor(c)?.vote ?? 0)
 }
 export const sportOf = c => (c?.era ? eraTableFor(c) ?? eraPending(c.sport) : null) ?? SPORT[c?.sport] ?? SPORT.nfl
 // a table by its key: a sport id, or an era season's ('nfl@60s@1971': lib/era.js)
@@ -688,9 +693,11 @@ export const seasonRecord = s => (s?.from?.teamWins != null ? { wins: s.from.tea
 // an award by the name it had that season (an old era's two-league years), or null: the screens' own word
 export const awardLabel = (c, A, s = null) => (s ? (A === 'MVP' ? s.mvpAs ?? null : null) : oldEra(c) ? eraAward(sportOf(c), c.team, A) : null)
 // the analytics page (lib/careerStats.js), an old era's season graded against its own league
-const lensAt = (c, s) => { if (!oldEra(c)) return null; const T = eraTableFor({ ...c, season: s?.season ?? c.season, phase: 'season' }); return T?.era && !T.era.custom ? eraLens(T) : null }
+// (an imported basketball league: today's bars, the 3-point ones at the league's own 3P%, lib/era.js customHoopEnv)
+const customLens = c => { const env = c?.era ? customHoopEnv(sportOf(c)) : null; return env && env.tp !== 1 ? { of: key => (key === 'three' ? env.tp : 1), say: t => t } : null }
+const lensAt = (c, s) => { if (!oldEra(c)) return customLens(c); const T = eraTableFor({ ...c, season: s?.season ?? c.season, phase: 'season' }); return T?.era && !T.era.custom ? eraLens(T) : null }
 export const analyticsFor = (c, s) => seasonAnalytics(c.pos, s, lensAt(c, s))
-export const bestsFor = c => careerBests(c.pos, c.seasons, oldEra(c) ? s => lensAt(c, s) : null)
+export const bestsFor = c => careerBests(c.pos, c.seasons, oldEra(c) || customLens(c) ? s => lensAt(c, s) : null)
 // a club's code as it is printed (an old era: the code of the day, lib/era.js eraCode; today: the code itself)
 export const clubCode = (c, short) => (c?.era ? eraCode(sportOf(c), short) : short)
 export const isEraClubName = isEraClub
@@ -3636,6 +3643,9 @@ function momentCtx(c, po, allow, only = null) {
   const ctx = { sport, seed: `${c.seed}-${c.year}-${po.idx}`, pGame: Math.round((st ? st.g : rd.p) * 1000) / 1000, pool, used: po.line.map(x => x.game).filter(Boolean), hOf: g => momentHitRate(c, g), us: clubCode(c, c.team), them: clubCode(c, rd.opp) }
   if (sport === 'soccer') { ctx.legs = rd.legs ?? 1; ctx.home = rd.home ?? null; ctx.usName = rd.intl ? S.x?.nationName?.(c.nation) ?? c.nation : S.teamOf?.(c.team)?.name ?? null; ctx.themName = rd.intl ? rd.oppName : S.teamOf?.(rd.opp)?.name ?? null; if (rd.intl) { ctx.us = c.nation } }   // (the tie's line names the clubs: 'Brighton scored late', not 'BHA')
   if (st) { const n = st.a + st.b + 1, hosts = SERIES_HOSTS[seriesLen(rd)] ?? SERIES_HOSTS[7]; ctx.gameNo = n; if (sport === 'baseball') ctx.home = rd.home === false ? !hosts.includes(n) : hosts.includes(n) }
+  // (an imported league's own shooting: the threes its possessions bring, lib/era.js customHoopEnv. Today: left off)
+  const k3 = sport === 'hoops' && S.era?.custom ? customHoopEnv(S)?.k3 : null
+  if (k3 != null && k3 !== 1) ctx.three = k3
   return { ctx, st }
 }
 // the round's moment as planned: { plan (lib/inGame.js), st (a series: the score going into his game) }. game: the play

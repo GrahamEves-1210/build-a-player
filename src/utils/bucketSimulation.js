@@ -417,7 +417,8 @@ export const perOf = box => uPER(box) * (15 / LG_UPER)
 export function runBucketSimulation(build, types, team, position = 'guard', rngSeed = null, gameMode = 'classic', script = null) {
   const rand = rngSeed != null ? seededRandom(rngSeed) : Math.random
   // (team.eraEnv / team.eraGames: a Career in another era, lib/era.js eraSimLay. jump: what a jump shot is worth against
-  // today, 1; tpaK: how many threes the league took against today's; ovrW: that era's OVR weights. Nothing else sets them)
+  // today, 1; tpaK: how many threes the league took against today's; ovrW: that era's OVR weights. An imported league's
+  // (customHoopEnv) is today's game, jump 1 and tpaK 1, with pts: its own shooting's points a night)
   const EE = team?.career ? team.eraEnv ?? null : null
   const ovr = calcBucketOVR(build, types, position, false, EE?.ovrW ?? null)
   const isAllTime = gameMode === 'all-time'
@@ -561,7 +562,8 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
     if (w) { wins++ } else { losses++ }
     gameLog.push(w ? 'W' : 'L')
 
-    const loserBase = 94 + Math.floor(rand() * 22)
+    // (an imported league, lib/era.js customHoopEnv: its own shooting moves a night's scoring, EE.pts a side)
+    const loserBase = 94 + Math.floor(rand() * 22) + (EE?.pts ?? 0)
     const margin    = 3  + Math.floor(rand() * 17)
     let mySc  = sg ? sg.mySc : w ? loserBase + margin : loserBase
     const oppSc = sg ? sg.oppSc : w ? loserBase : loserBase + margin

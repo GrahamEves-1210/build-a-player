@@ -274,6 +274,7 @@ function context({ sport, pos, stop, ctx, build, types, attrMap, teamNick, name,
     // (...by the year: before(2009) is true in a season before 2009 (football: the year; basketball: the year the season ends); never today)
     before: y => team?.eraYear != null && team.eraYear < y,
     noThree: !!team?.eraEnv && !team.eraEnv.three, noOT: !!team?.noOT,   // (...before the three-point line; before overtime)
+    three: Number.isFinite(team?.eraEnv?.k3) ? team.eraEnv.k3 : 1,         // (...an imported league's threes a night against today's, lib/era.js customHoopEnv)
     wx: team?.wx ?? null, towns: team?.towns ?? null, kFar: team?.kFar ?? null,   // (...that season's own domes, cold cities and the towns its clubs played in)
     clubName,                    // (...and name a club of that season by its code: basketball's games carry the code)         // (a Career in another era, lib/era.js: a card can keep a present-day phrase off it)
     deals,                       // Career: () => who the front office can trade for (see career.js dealsFor)

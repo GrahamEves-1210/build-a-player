@@ -10,7 +10,7 @@ import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards.js'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs.js'
 import { calcBucketOVR } from '../utils/bucketSimulation.js'
 import { BIRTH_NBA } from '../data/player-ages.js'
-import { eraTableFor, eraHoopPool, toModern } from './era.js'   // (a Career in another era or on an imported roster: that league's men, lib/era.js)
+import { eraTableFor, eraHoopPool, toModern, customHoopBars, customHoopEnv } from './era.js'   // (a Career in another era or on an imported roster: that league's men, lib/era.js)
 
 export const EAST = new Set(['ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DET', 'IND', 'MIA', 'MIL', 'NYK', 'ORL', 'PHI', 'TOR', 'WAS'])
 export const confOf = s => (EAST.has(s) ? 'E' : 'W')
@@ -72,7 +72,8 @@ export function asgGame(c, me = null) {
   const E = side('E'), W = side('W')
   // the score: the modern game's, East and West a few points apart now and then a blowout
   // (another era's game: at the scoring of the day, about a tenth over a league night's)
-  const base = T?.era?.env?.ppg ? Math.round(T.era.env.ppg * 1.1) + Math.floor(r() * 20) : 165 + Math.floor(r() * 26)
+  // (an imported league: today's game at its own shooting, twice its night's points shift: lib/era.js customHoopEnv)
+  const base = T?.era?.env?.ppg ? Math.round(T.era.env.ppg * 1.1) + Math.floor(r() * 20) : 165 + Math.floor(r() * 26) + 2 * (customHoopEnv(T)?.pts ?? 0)
   const gap = Math.round((r() - 0.5) * 26)
   const pts = { E: base + Math.max(0, gap), W: base + Math.max(0, -gap) }
   if (pts.E === pts.W) pts[r() < 0.5 ? 'E' : 'W'] += 2
@@ -110,7 +111,8 @@ export function asgBeat(c, D, k, { at, hurt = null, first = true, count = 0 } = 
   const L = lineAt(D, k)
   const T = c.era ? eraTableFor(c) : null
   // (another era: his line read on today's scale, where the bar is)
-  const v = asgVote(c.pos, T?.modern ? { ...L, ...toModern(T, { ppg: L.ppg, rpg: L.rpg, apg: L.apg }, { pos: c.pos }) } : L)
+  // (an imported league: against its own bar, lib/era.js customHoopBars)
+  const v = asgVote(c.pos, T?.modern ? { ...L, ...toModern(T, { ppg: L.ppg, rpg: L.rpg, apg: L.apg }, { pos: c.pos }) } : L) - (customHoopBars(T)?.vote ?? 0)
   const sel = L.gp >= Math.ceil(k * 0.5) && v >= ASG_BAR
   const starter = sel && v >= ASG_BAR + 5
   const me = sel && !hurt ? { starter, o: 80 + Math.min(14, (v - ASG_BAR) * 1.5), ppg: L.ppg } : null

@@ -24,6 +24,7 @@ import { seeded } from './rng'
 import { installPlainText } from './plainText'
 import { loadRoster } from './customRosters'
 import { calcBucketOVR, OVR_WEIGHTS } from '../utils/bucketSimulation'
+import { hoopSeasons, hoopAllNba } from './careerAwards'
 
 // ── the data ─────────────────────────────────────────────────────────────────
 // (import.meta.glob: only the files that exist are offered, each its own chunk, fetched on first use)
@@ -316,7 +317,8 @@ function customTable(sport, era) {
   const R = customData(sport, era)
   if (!R) return null
   const B = H.SPORT[sport], nfl = sport === 'nfl'
-  const raw = R.teams.map(t => ({ id: t.id, fr: null, city: t.city, name: t.name, conf: t.conf, div: t.div, color: t.color, color2: t.color2, w: 1, l: 1 }))
+  // (no records: each club is rated off its own roster below, customRatings, and the standings read that)
+  const raw = R.teams.map(t => ({ id: t.id, fr: null, city: t.city, name: t.name, conf: t.conf, div: t.div, color: t.color, color2: t.color2, w: null, l: null }))
   const { teams, by, logo, logoReal } = teamsOf(sport, raw, ratedTeams(sport, raw))
   const pool = Object.fromEntries(B.groups.map(g => [g, []])), ages = new Map(), rows = new Map()
   for (const q of R.players ?? []) {
@@ -344,11 +346,132 @@ function customTable(sport, era) {
   }
   Object.defineProperties(T, { rounds: { get: () => eraPlayoffFormat(T, T.teams[0].short).names, enumerable: true }, final: { get: () => eraPlayoffFormat(T, T.teams[0].short).final, enumerable: true } })
   if (T.isBucket) for (const g of ['guard', 'big']) for (const p of pool[g]) p.ovr = T.realOvr(g, p)
+  customRatings(T)
+  if (T.isBucket) T.era.hoop = customHoopEnv(T)
   CUSTOM.set(key, T)
   return T
 }
+
+// ── an imported league read off its ratings ──────────────────────────────────
+// (Until 2026-12-15 every club of an imported league was rated the league's middle, its file having no records, and a
+// basketball league played today's shooting whatever its men could do: a league of F jumpers took 37 threes a night.)
+// A club's offense and defense: its rotation's ratings against this league's middle, on today's scale (a club as far
+// above this league's middle as today's best club is above today's sits where today's best club does; four clubs
+// that read alike stay alike).
+const sumW = (list, f, w) => { let a = 0, b = 0; list.forEach((p, i) => { const k = w(i); a += f(p) * k; b += k }); return b ? a / b : 0 }
+const hoopSides = (p, big) => {
+  const v = k => p.attrs?.[k] ?? 3
+  const js = v('jumpShot'), fin = v('finishing'), pm = v('playmaking'), hnd = v('handles'), pas = v('passing'), iq = v('basketballIQ'), clt = v('clutch'), spd = v('speed'), sz = v('size'), bnc = v('bounce')
+  // (the blends the season sim reads a man with: his scoring and his passing; his defense at the rim or on the ball)
+  const score = big ? fin * 0.5 + js * 0.25 + pm * 0.15 + clt * 0.1 : js * 0.32 + fin * 0.24 + spd * 0.18 + sz * 0.12 + hnd * 0.08 + clt * 0.06
+  const pass = big ? pm * 0.5 + iq * 0.35 + pas * 0.15 : pas * 0.5 + iq * 0.35 + hnd * 0.15
+  const def = big ? v('interiorDefense') * 0.45 + v('rebounding') * 0.3 + sz * 0.15 + bnc * 0.1 : v('perimeterDefense') * 0.55 + iq * 0.15 + spd * 0.15 + sz * 0.15
+  return { off: score + 0.35 * pass, def }
+}
+// football: the starters by their overalls (the quarterback counts most, as he does in the sims)
+const FB_SIDE = { off: [['qb', 1, 3], ['rb', 1, 1], ['wr', 3, 1], ['te', 1, 0.8], ['ol', 5, 0.8]], def: [['dl', 4, 1], ['lb', 3, 0.9], ['db', 4, 1]] }
+function sideRows(T) {
+  return T.teams.map(t => {
+    const room = g => (T.pool[g] ?? []).filter(p => p.team === t.short && p.attrs).map(p => ({ p, o: T.realOvr(g, p) })).sort((a, b) => b.o - a.o)
+    if (T.isBucket) {
+      // (the five who start and the four off the bench, a bench man at half a starter's minutes)
+      const g = room('guard'), b = room('big'), five = [...g.slice(0, 3).map(x => [x, false]), ...b.slice(0, 2).map(x => [x, true])]
+      const bench = [...g.slice(3).map(x => [x, false]), ...b.slice(2).map(x => [x, true])].sort((x, y) => y[0].o - x[0].o).slice(0, 4)
+      const all = [...five, ...bench], w = i => (i < five.length ? 1 : 0.5)
+      return { off: sumW(all, ([x, big]) => hoopSides(x.p, big).off, w), def: sumW(all, ([x, big]) => hoopSides(x.p, big).def, w) }
+    }
+    const side = list => { const all = list.flatMap(([g, n, k]) => room(g).slice(0, n).map(x => [x.o, k])); return sumW(all, x => x[0], i => all[i][1]) }
+    return { off: side(FB_SIDE.off), def: side(FB_SIDE.def) }
+  })
+}
+// (how far apart today's clubs' rosters read, by the same measure: one of today's spreads is one of today's rating spreads)
+const SIDE_SD = {}
+const sideSpread = sport => {
+  if (SIDE_SD[sport]) return SIDE_SD[sport]
+  const rows = sideRows(H.SPORT[sport]), sd = k => { const v = rows.map(r => r[k]), m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1 }
+  return (SIDE_SD[sport] = { off: sd('off'), def: sd('def') })
+}
+function customRatings(T) {
+  const sh = baseShape(T.id), rows = sideRows(T), now = sideSpread(T.id)
+  for (const k of ['off', 'def']) {
+    const v = rows.map(r => r[k]), m = v.reduce((a, b) => a + b, 0) / (v.length || 1)
+    T.teams.forEach((t, i) => { t[k] = clamp(r10(sh[k].m + clamp((v[i] - m) / now[k], -2.6, 2.6) * sh[k].sd), 1, 10) })
+  }
+}
+// THE LEAGUE'S SHOOTING (basketball). How many threes this league's men take and make against today's, read the way
+// the box-score engine reads a man (lib/teamSeason.js bkSkills: a jumper's share of his shots and his make rate; an F
+// jumper still lets one fly at the end of the clock now and then): each club's rotation by its minutes, by its shots.
+// What it moves: the nightly scores (pts: a team's points a night against today's, the threes gone or added less the
+// long twos taken in their place), the late-game possessions in the moments (k3: threes made a night against today's)
+// and the 3-point bars on his analytics page (tp: the league's 3P% against today's). His own line is his own ratings'.
+const NOW_FGA = 88.5, LONG_TWO = 0.42
+function leagueShooting(pool, teamIds) {
+  let use = 0, att = 0, made = 0
+  for (const short of teamIds) for (const [g, n] of [['guard', 5], ['big', 4]]) {
+    const big = g === 'big'
+    for (const p of (pool[g] ?? []).filter(x => x.team === short && x.attrs).sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0)).slice(0, n)) {
+      const v = k => p.attrs?.[k] ?? 3, js = v('jumpShot')
+      const scoring = big ? v('finishing') * 0.5 + js * 0.25 + v('playmaking') * 0.15 + v('clutch') * 0.1 : js * 0.32 + v('finishing') * 0.24 + v('speed') * 0.18 + v('size') * 0.12 + v('handles') * 0.08 + v('clutch') * 0.06
+      const u = Math.max(big ? 5 : 4, (big ? -2 : -3.5) + scoring * (big ? 3.5 : 4))
+      const ts = js <= 0 ? 0.015 : Math.min(0.68, big ? 0.08 + js * 0.035 : 0.24 + js * 0.035)
+      const p3 = js <= 0 ? 0.15 : clamp((big ? 12 : 15) + js * 2.25 + (js >= 2 ? 3 : 0) + v('basketballIQ') * 0.25 + v('speed') * 0.15 + v('size') * 0.1, 0, big ? 41 : 45) / 100
+      use += u; att += u * ts; made += u * ts * p3
+    }
+  }
+  return { share: use ? att / use : 0, tp: att ? made / att : 0 }
+}
+// THE BARS A SEASON IS HELD TO (basketball). Today's MVP, scoring-title and All-Star bars are set against today's league
+// (lib/career.js SPORT.bucket: a ~54 MVP case, a ~28.5 scoring title, 29 for an All-Star). An imported league's are moved
+// by how its starters' seasons read against today's, the same way (lib/careerAwards.js hoopSeasons on each league's
+// three best guards and two best bigs a club): its best MVP case, its scoring leader, its 24th-best All-Star case. A
+// league of F jumpers scores less up and down the floor, so its bars come down with it; a league of A+ shooters, up.
+// { mvp, ppg, vote }: points to add to each bar (0 for today's)
+const BARS = new Map()
+function barsOf(T) {
+  const field = []
+  for (const t of T.teams) {
+    const tm = T.teamOf(t.short), str = (tm.off ?? 5.5) + (tm.def ?? 5.5)
+    const top = (g, n) => (T.pool[g] ?? []).filter(p => p.team === t.short && p.attrs).map(p => ({ p, g, o: T.realOvr(g, p) })).sort((a, b) => b.o - a.o).slice(0, n)
+    const five = [...top('guard', 3), ...top('big', 2)], ranks = five.map(x => x.o).sort((a, b) => b - a)
+    for (const x of five) field.push({ name: x.p.name, team: t.short, g: x.g, ovr: x.o, attrs: x.p.attrs, lead: ranks.indexOf(x.o), str })
+  }
+  const acc = { mvp: 0, ppg: 0, vote: 0 }, N = 8
+  for (let i = 0; i < N; i++) {
+    const ss = hoopSeasons(field, `bars-${i}`)
+    acc.mvp += Math.max(...ss.map(x => x.ppg + x.apg * 1.5 + x.rpg * 0.75 + (x.w - 55) * 0.25)) / N
+    acc.ppg += Math.max(...ss.filter(x => x.gp >= 58).map(x => x.ppg)) / N
+    acc.vote += (ss.map(hoopAllNba).sort((a, b) => b - a)[23] ?? 0) / N
+  }
+  return acc
+}
+export function customHoopBars(T) {
+  if (!T?.isBucket || !T.era?.custom) return null
+  if (BARS.has(T.key)) return BARS.get(T.key)
+  if (!BARS.has('now')) BARS.set('now', barsOf(H.SPORT.bucket))
+  const now = BARS.get('now'), me = barsOf(T), r1 = x => Math.round(x * 10) / 10
+  const out = { mvp: r1(clamp(me.mvp - now.mvp, -18, 18)), ppg: r1(clamp(me.ppg - now.ppg, -12, 12)), vote: r1(clamp(me.vote - now.vote, -14, 14)) }
+  BARS.set(T.key, out)
+  return out
+}
+let NOW_SHOT = null
+export function customHoopEnv(T) {
+  if (!T?.isBucket || !T.era?.custom) return null
+  if (T.era.hoop) return T.era.hoop
+  const B = H.SPORT.bucket
+  if (!NOW_SHOT) { const pool = { guard: B.pool.guard.map(p => ({ ...p, ovr: B.realOvr('guard', p) })), big: B.pool.big.map(p => ({ ...p, ovr: B.realOvr('big', p) })) }; NOW_SHOT = leagueShooting(pool, B.teams.map(t => t.short)) }
+  const me = leagueShooting(T.pool, T.teams.map(t => t.short)), now = NOW_SHOT
+  // (a night's points: the threes and the long twos that take their place; never more than about a dozen either way)
+  const night = x => NOW_FGA * (x.share * 3 * x.tp + (1 - x.share) * 2 * LONG_TWO)
+  const pts = Math.round(clamp(night(me) - night(now), -14, 12))
+  const k3 = clamp((me.share * me.tp) / Math.max(0.01, now.share * now.tp), 0, 1.5)
+  return {
+    custom: true, three: true, jump: 1, tpaK: 1, pts, k3: Math.round(k3 * 100) / 100, tp: Math.round((me.tp / Math.max(0.01, now.tp)) * 100) / 100,
+    // (the shown numbers: threes a club takes a night, at what percentage; today's beside them)
+    tpa: r10(NOW_FGA * me.share), nowTpa: r10(NOW_FGA * now.share), tpPct: me.tp, nowTp: now.tp,
+  }
+}
 // (a roster file changed or removed on this device: its league is read again)
-export const forgetCustom = () => CUSTOM.clear()
+export const forgetCustom = () => { CUSTOM.clear(); for (const k of [...BARS.keys()]) if (k !== 'now') BARS.delete(k) }
 
 // ── a real club's roster that season ─────────────────────────────────────────
 // Every man is a real one off that season's rows: the best `keep` of each room (the line by its five spots, two ends
@@ -554,7 +677,8 @@ export function eraSimLay(S) {
   const E = S?.era
   if (!E) return null
   if (E.lay) return E.lay
-  if (S.isBucket) return (E.lay = E.custom ? {} : { eraGames: eraGames(S), eraEnv: hoopEnv(S), eraOld: true, eraYear: E.season })
+  // (an imported league: today's game, the league's own shooting, customHoopEnv)
+  if (S.isBucket) return (E.lay = E.custom ? { eraEnv: customHoopEnv(S) } : { eraGames: eraGames(S), eraEnv: hoopEnv(S), eraOld: true, eraYear: E.season })
   const opps = Object.fromEntries(S.teams.map(t => [t.name, { short: t.short, name: t.name, off: t.off, def: t.def }]))
   const y = E.custom ? 2026 : E.season
   const dome = S.teams.filter(t => DOMES.some(([c, a, b]) => t.city === c && y >= a && y <= b)).map(t => t.short)

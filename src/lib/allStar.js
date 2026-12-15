@@ -146,14 +146,17 @@ export const dunkV = c => ((c.build?.finishing?.val ?? 5) + (c.build?.bounce?.va
 // ── A round of the 3-Point Contest, simulated ──
 // Five racks of five (four balls a point, the fifth a two-point money ball; one rack the shooter picks is all money
 // balls) and two deep shots worth three, 27 balls, 40 points, 70 seconds. A make is 51% at an A (Jump Shot 9), three
-// and a half points more each grade, give or take the night (form); the deep shots are harder. Most rounds come in at 16-26,
+// and a half points more each grade (faster below a C+: makeRate), give or take the night (form); the deep shots are harder. Most rounds come in at 16-26,
 // a hot one at 28-31. The order: rack 1, rack 2, the first deep shot, rack 3, the second, racks 4 and 5.
 // (That's today's contest. A Career in another era shoots the one of its year: threeFormat below.)
 export const ORDER = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], ['d', 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], ['d', 1], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]]
-export const makeRate = v => 0.51 + (v - 9) * 0.035
+// (below a C+ the rate falls away faster, to about one in eight at an F: a man who doesn't shoot threes in games, racing
+// a clock off a rack, makes a handful and scores about four. 2026-12-15, an imported league of F jumpers: the old line
+// gave them 20% and seven or eight a round, and a 15% floor under the form. Nothing at C+ and up moved)
+export const makeRate = v => (v >= 5 ? 0.51 + (v - 9) * 0.035 : 0.37 - (5 - v) * 0.05)
 export function simThree(v, r, { rack = Math.floor(r() * 5), balls = ORDER, clock = 70 } = {}) {
   const form = gauss(r) * 0.03, pace = 1 + gauss(r) * 0.045
-  const p = clamp(makeRate(v) + form, 0.15, 0.8), pd = clamp(p - 0.13, 0.05, 0.7)
+  const p = clamp(makeRate(v) + form, v >= 5 ? 0.15 : 0.06, 0.8), pd = clamp(p - 0.13, v >= 5 ? 0.05 : 0.03, 0.7)
   let t = 0, points = 0, made = 0, prevRack = null
   const seq = [], racks = [0, 0, 0, 0, 0], rackPts = [0, 0, 0, 0, 0], deep = []
   for (const [rk, i] of balls) {

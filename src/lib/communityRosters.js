@@ -10,13 +10,6 @@ const COLS = 'id, sport, name, owner, owner_name, created_at, updated_at, downlo
 const sportKey = s => (s === 'bucket' || s === 'nba' ? 'nba' : 'nfl')
 const TITLE_RE = /^[A-Za-z0-9À-ſ][A-Za-z0-9À-ſ' .&-]*$/
 
-// (dev only: localStorage bap_crfix = 1 shows a filled list with a signed-in owner, for screenshots before the SQL is
-// run. Production never loads it: import.meta.env.DEV is false there and the import is dropped)
-const fixture = () => {
-  if (!import.meta.env.DEV) return null
-  try { return localStorage.getItem('bap_crfix') === '1' ? import('./communityRostersFixture.js') : null } catch { return null }
-}
-
 // a table that isn't there yet (the SQL not run): PostgREST's "not in the schema cache", or Postgres' "no such table"
 const missing = e => e && (e.code === 'PGRST205' || e.code === '42P01' || /community_rosters/.test(e.message ?? '') && /schema cache|does not exist/.test(e.message ?? ''))
 const say = (e, fallback) => {
@@ -37,8 +30,6 @@ export function checkName(raw) {
 
 // who's signed in here: { id, name } or null
 export async function whoAmI() {
-  const f = await fixture()
-  if (f) return f.ME
   if (!supabase) return null
   try {
     const { data } = await supabase.auth.getSession()
@@ -49,8 +40,6 @@ export async function whoAmI() {
 
 // the list for a sport, most downloads first → { state: 'ok', rows } | { state: 'missing' } | { state: 'error' }
 export async function listCommunity(sport) {
-  const f = await fixture()
-  if (f) return { state: 'ok', rows: f.rows(sportKey(sport)) }
   if (!supabase) return { state: 'missing' }
   try {
     const { data, error } = await supabase.from('community_rosters').select(COLS).eq('sport', sportKey(sport))
@@ -62,17 +51,13 @@ export async function listCommunity(sport) {
 
 // one roster's file, checked → { ok, roster, summary, errors, warnings }
 export async function fetchCommunity(row) {
-  const f = await fixture()
   let file = null
-  if (f) file = f.file(row)
-  else {
-    if (!supabase) return { ok: false, errors: ['Community rosters aren\'t available yet.'], warnings: [] }
-    try {
-      const { data, error } = await supabase.from('community_rosters').select('roster').eq('id', row.id).maybeSingle()
-      if (error || !data) return { ok: false, errors: [error ? 'This roster could not be loaded. Try again.' : 'This roster was deleted.'], warnings: [] }
-      file = data.roster
-    } catch { return { ok: false, errors: ['This roster could not be loaded. Try again.'], warnings: [] } }
-  }
+  if (!supabase) return { ok: false, errors: ['Community rosters aren\'t available yet.'], warnings: [] }
+  try {
+    const { data, error } = await supabase.from('community_rosters').select('roster').eq('id', row.id).maybeSingle()
+    if (error || !data) return { ok: false, errors: [error ? 'This roster could not be loaded. Try again.' : 'This roster was deleted.'], warnings: [] }
+    file = data.roster
+  } catch { return { ok: false, errors: ['This roster could not be loaded. Try again.'], warnings: [] } }
   // (played under the name it's listed as, and credited to the player who shared it when his name reads as one)
   const base = file && typeof file === 'object' && !Array.isArray(file) ? file : {}
   const tries = [{ ...base, name: row.name, author: row.owner_name }, { ...base, name: row.name }, base]
@@ -89,8 +74,6 @@ export async function countDownload(row) {
   let seen = []
   try { seen = JSON.parse(localStorage.getItem(COUNTED) ?? '[]'); if (!Array.isArray(seen)) seen = [] } catch {}
   if (seen.includes(row.id)) return null
-  const f = await fixture()
-  if (f) return f.count(row)
   if (!supabase) return null
   try {
     const { data, error } = await supabase.rpc('increment_roster_download', { rid: row.id, device: devId() })
@@ -107,8 +90,6 @@ export async function shareRoster(sport, name, roster) {
   const v = validateRoster({ ...roster, name: n.name })
   if (!v.ok) throw new Error(v.errors[0] ?? 'This roster did not pass its checks.')
   if (v.roster.sport !== sportKey(sport)) throw new Error('This roster is for another sport.')
-  const f = await fixture()
-  if (f) return f.add(v.roster, n.name)
   if (!supabase) throw new Error('Community rosters aren\'t available yet.')
   const { data, error } = await supabase.from('community_rosters').insert({ sport: v.roster.sport, name: n.name, roster: v.roster }).select(COLS).single()
   if (error) throw new Error(missing(error) ? 'Community rosters aren\'t available yet.' : say(error, 'The roster was not shared. Try again.'))
@@ -126,16 +107,14 @@ export async function editRoster(row, { name, roster } = {}) {
     patch.roster = v.roster
   }
   if (!Object.keys(patch).length) return row
-  const f = await fixture()
-  if (f) return f.edit(row, patch)
+  if (!supabase) throw new Error('Community rosters aren\'t available yet.')
   const { data, error } = await supabase.from('community_rosters').update(patch).eq('id', row.id).select(COLS).maybeSingle()
   if (error || !data) throw new Error(say(error, 'The change was not saved. Try again.'))
   return data
 }
 
 export async function deleteRoster(row) {
-  const f = await fixture()
-  if (f) return f.remove(row)
+  if (!supabase) throw new Error('Community rosters aren\'t available yet.')
   const { error } = await supabase.from('community_rosters').delete().eq('id', row.id)
   if (error) throw new Error('The roster was not deleted. Try again.')
   return true

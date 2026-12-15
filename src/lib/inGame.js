@@ -339,8 +339,11 @@ function fbNote(R, ids, res, pick) {
 // BASKETBALL: 96 possessions a side, each worth 0 to 3
 // ═════════════════════════════════════════════════════════════════════════════
 const BK_POS = 96, BK_SEC = 2880 / BK_POS
-function bkSide(d) {
-  const e = Math.exp(clamp(d, -1.2, 0.55)), p3 = 0.12 * e, p2 = 0.38 * e, p1 = 0.045
+// (k3: the threes a league makes a night against today's, 1. An imported league of poor shooters makes fewer (lib/era.js
+// customHoopEnv): the trips that would have been a three are mostly a long two, about three in four of them going in as
+// often; nothing moves at 1)
+function bkSide(d, k3 = 1) {
+  const e = Math.exp(clamp(d, -1.2, 0.55)), p3 = 0.12 * e * k3, p2 = (0.38 + (k3 === 1 ? 0 : 0.12 * (1 - k3) * 0.75)) * e, p1 = 0.045
   return [[3, p3], [2, p2], [1, p1], [0, 1 - p3 - p2 - p1]]
 }
 const BK_FT = [[2, 0.6], [1, 0.34], [0, 0.06]], BK_HEAVE = [[3, 0.05], [2, 0.08], [0, 0.87]]
@@ -366,15 +369,15 @@ function bkCount(Rk, m, a, b) {
   }
   return w + tie * Rk.ot
 }
-function bkRates(d) {
-  const Rk = { u: bkSide(d), t: bkSide(-d), cu: {}, ct: {}, d }
+function bkRates(d, k3 = 1) {
+  const Rk = { u: bkSide(d, k3), t: bkSide(-d, k3), cu: {}, ct: {}, d }
   // overtime: five minutes, ten possessions a side; level again, again
   Rk.ot = 0.5
   const w10 = bkCount({ ...Rk, ot: 0 }, 0, 10, 10), l10 = bkCount({ ...Rk, u: Rk.t, t: Rk.u, cu: Rk.ct, ct: Rk.cu, ot: 0 }, 0, 10, 10)
   Rk.ot = w10 / Math.max(1e-9, w10 + l10)
   return Rk
 }
-const bkFull = (d, n = BK_POS) => bkCount(bkRates(d), 0, n, n)
+const bkFull = (d, n = BK_POS, k3 = 1) => bkCount(bkRates(d, k3), 0, n, n)
 const BK = {
   iso: { s: 'u', reps: 1, late: [-3, 2] }, 'half-court': { s: 'u', reps: 1, late: [-3, 2] }, 'post-up': { s: 'u', reps: 1, late: [-3, 2] },
   'clutch-shot': { s: 'u', reps: 1, late: [-3, 0], only: true, last: true }, 'free-throws': { s: 'u', reps: 1, late: [-2, 3], only: true },
@@ -442,9 +445,9 @@ const bkW = (Rk, b, hit) => bkPlay(b, hit, null).reduce((s, o) => s + o.p * (bkS
 function bkModel(ctx) {
   const { pool, used, hOf } = ctx
   // (a college game, ctx.poss: 68 trips a side over two 20-minute halves, so the checkpoints' clocks run a little longer)
-  const N = ctx.poss ?? BK_POS, cs = N === BK_POS ? 1 : 2400 / N / BK_SEC
-  const d = solve(x => bkFull(x, N), ctx.pGame, -1.2, 0.55)
-  const Rk = bkRates(d)
+  const N = ctx.poss ?? BK_POS, cs = N === BK_POS ? 1 : 2400 / N / BK_SEC, k3 = Number.isFinite(ctx.three) ? clamp(ctx.three, 0, 1.5) : 1
+  const d = solve(x => bkFull(x, N, k3), ctx.pGame, -1.2, 0.55)
+  const Rk = bkRates(d, k3)
   const mk = (game, k, m, clock, p, reps) => { const b = { p, game, k, m, clock: k < 2 ? Math.round(clock * cs) : clock, reps, h: hOf(game) }; b.wHit = bkW(Rk, b, true); b.wMiss = bkW(Rk, b, false); return b }
   const branchesOf = memo1((k, key) => {
     const m = Number(key)
@@ -457,7 +460,7 @@ function bkModel(ctx) {
   })
   const delta = (Rp, n) => { const A = bkPts(Rp.u, n, Rp.cu), B = bkPts(Rp.t, n, Rp.ct), out = new Map(); for (let x = 0; x < A.length; x++) if (A[x] > 1e-13) for (let y = 0; y < B.length; y++) if (B[y] > 1e-13) add(out, x - y, A[x] * B[y]); return out }
   const build = dp => {
-    const Rp = { u: bkSide(dp), t: bkSide(-dp), cu: {}, ct: {} }
+    const Rp = { u: bkSide(dp, k3), t: bkSide(-dp, k3), cu: {}, ct: {} }
     const init = new Map([...delta(Rp, N - BK_REM[0])].map(([m, p]) => [String(m), p]))
     const k1 = delta(Rp, BK_REM[0] - BK_REM[1]), k2 = delta(Rp, BK_REM[1] - BK_REM[2])
     const kern = D => memoK(key => { const m = Number(key), out = []; for (const [x, p] of D) out.push([String(m + x), p]); return out })
@@ -467,7 +470,7 @@ function bkModel(ctx) {
   return {
     d, R: Rk, branchesOf, E,
     path(dp, r) {
-      const U = bkSide(dp), T = bkSide(-dp), at = []
+      const U = bkSide(dp, k3), T = bkSide(-dp, k3), at = []
       let mine = 0, opp = 0
       for (let i = 0; i < N - 1; i++) {
         if (i === N - BK_REM[0] || i === N - BK_REM[1]) at.push({ key: String(mine - opp), mine, opp })
@@ -899,7 +902,7 @@ const SOLVED = new Map(), PLANS = new Map()
 const keep = (M, id, v) => { if (M.size > 80) M.delete(M.keys().next().value); M.set(id, v); return v }
 // the model and the lean (the same for every seed with these teams, this build, these plays)
 function solved(ctx) {
-  const id = JSON.stringify([ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.poss ?? null])
+  const id = JSON.stringify([ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.poss ?? null, ...(ctx.three != null ? [ctx.three] : [])])
   if (SOLVED.has(id)) return SOLVED.get(id)
   const M = MODELS[ctx.sport](ctx)
   const hSim = b => b.h
@@ -912,7 +915,7 @@ const FB_REPS = new Set(['hot-read', 'gap', 'jump-route', 'zone-drop', 'hit-stic
 // a field goal try's distance, the way the league's tries fall (the long one: a drive that stalled out at 50-plus)
 const KICK_D = [[22, 0.1], [27, 0.12], [33, 0.14], [38, 0.14], [43, 0.15], [47, 0.14], [51, 0.12], [55, 0.09]]
 export function planMoment(ctx) {
-  const id = JSON.stringify([ctx.seed, ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.gameNo ?? null, ctx.us, ctx.them, ctx.poss ?? null])
+  const id = JSON.stringify([ctx.seed, ctx.sport, ctx.pGame, ctx.pool, ctx.used, ctx.pool.map(g => Math.round(ctx.hOf(g) * 1000)), ctx.legs ?? null, ctx.home ?? null, ctx.gameNo ?? null, ctx.us, ctx.them, ctx.poss ?? null, ...(ctx.three != null ? [ctx.three] : [])])
   if (PLANS.has(id)) return PLANS.get(id)
   const { M, dPre, all } = solved(ctx)
   const r = seeded(`ig-${ctx.seed}`)

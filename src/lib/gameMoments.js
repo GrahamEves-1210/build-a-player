@@ -579,6 +579,21 @@ const NBA = {
         { p: (1 - p) * (1 - p) * 0.15, ...win(g, opp + 8, opp + 6, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it at the horn, and ${c.nick} win it in overtime. ${score(opp + 8, opp + 6)}.`, 'OVERTIME WIN') },
         { p: (1 - p) * (1 - p) * 0.15, ...loss(g, opp + 6, opp + 9, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it, and win in overtime. ${score(opp + 6, opp + 9)}.`, 'OVERTIME LOSS') },
       ])
+      // (an imported league that can't shoot, c.three under 1: their three to tie or win comes less often; down two
+      // they go for the two and overtime instead)
+      const k3 = Number.isFinite(c.three) ? clamp(c.three, 0, 1.5) : 1
+      if (k3 !== 1) {
+        const tie3 = Math.min(0.5, 0.15 * k3), win3 = Math.min(0.5, 0.2 * k3), ot = 0.1 + 0.2 - win3
+        return outs([
+          { p: p * p, ...win(g, opp + 4, opp, add(2), `${mine ? 'Two free throws, ice cold' : 'The shooter hits both'}. ${c.nick} win ${score(opp + 4, opp)}.`, 'ICED IT AT THE LINE') },
+          { p: 2 * p * (1 - p) * (1 - tie3), ...win(g, opp + 3, opp, add(1), `${mine ? 'Split them' : 'He splits them'}. Their three at the buzzer is off. ${score(opp + 3, opp)}.`, 'HELD ON') },
+          { p: 2 * p * (1 - p) * tie3, ...loss(g, opp + 7, opp + 10, add(3), `${mine ? 'Split them' : 'He splits them'}, they hit a three to force overtime, and they win it there. ${score(opp + 7, opp + 10)}.`, 'OVERTIME LOSS') },
+          { p: (1 - p) * (1 - p) * 0.7, ...win(g, opp + 2, opp, {}, `${mine ? 'Missed both' : 'He misses both'}, but their last shot rims out. ${score(opp + 2, opp)}.`, 'SURVIVED') },
+          { p: (1 - p) * (1 - p) * win3, ...loss(g, opp + 2, opp + 3, {}, `${mine ? 'Missed both' : 'He misses both'}, and they hit a three at the buzzer. ${c.nick} lose ${score(opp + 2, opp + 3)}.`, 'MISSED AT THE LINE') },
+          { p: (1 - p) * (1 - p) * ot / 2, ...win(g, opp + 8, opp + 6, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it at the horn, and ${c.nick} win it in overtime. ${score(opp + 8, opp + 6)}.`, 'OVERTIME WIN') },
+          { p: (1 - p) * (1 - p) * ot / 2, ...loss(g, opp + 6, opp + 9, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it, and win in overtime. ${score(opp + 6, opp + 9)}.`, 'OVERTIME LOSS') },
+        ])
+      }
       return outs([
         { p: p * p, ...win(g, opp + 4, opp, add(2), `${mine ? 'Two free throws, ice cold' : 'The shooter hits both'}. ${c.nick} win ${score(opp + 4, opp)}.`, 'ICED IT AT THE LINE') },
         { p: 2 * p * (1 - p) * 0.85, ...win(g, opp + 3, opp, add(1), `${mine ? 'Split them' : 'He splits them'}. Their three at the buzzer is off. ${score(opp + 3, opp)}.`, 'HELD ON') },
@@ -588,7 +603,10 @@ const NBA = {
         { p: (1 - p) * (1 - p) * 0.1, ...loss(g, opp + 6, opp + 9, {}, `${mine ? 'Missed both' : 'He misses both'}, they tie it, and win in overtime. ${score(opp + 6, opp + 9)}.`, 'OVERTIME LOSS') },
       ])
     }
-    const winOf = p => (c.noThree ? p * p + 2 * p * (1 - p) + (1 - p) * (1 - p) * 0.85 : p * p + 2 * p * (1 - p) * 0.85 + (1 - p) * (1 - p) * 0.7)
+    const k3w = Number.isFinite(c.three) ? clamp(c.three, 0, 1.5) : 1
+    const winOf = p => (c.noThree ? p * p + 2 * p * (1 - p) + (1 - p) * (1 - p) * 0.85
+      : k3w !== 1 ? p * p + 2 * p * (1 - p) * (1 - Math.min(0.5, 0.15 * k3w)) + (1 - p) * (1 - p) * (0.7 + (0.3 - Math.min(0.5, 0.2 * k3w)) / 2)
+      : p * p + 2 * p * (1 - p) * 0.85 + (1 - p) * (1 - p) * 0.7)
     const why = ftTraits.map(t => `${c.L(t)} ${valToGrade(c.val(t))}`).join(', ')
     return {
       title: 'Up 2, they have to foul',
