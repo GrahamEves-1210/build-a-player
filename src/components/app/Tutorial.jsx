@@ -554,7 +554,7 @@ function Coach({ sport }) {
           </div>
         </div>
       ) : step !== 'gone' && (
-        <button type="button" className="tut-skip tut-skip--pill" onClick={() => askQuit()}>Guided game · Quit tutorial</button>
+        <button type="button" className="tut-skip tut-skip--pill" onClick={() => askQuit()}>Quit tutorial</button>
       )}
     </div>
   )

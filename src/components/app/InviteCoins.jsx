@@ -30,7 +30,7 @@ export default function InviteCoins({ name = 'Guest', panel = false }) {
           <span className="sh-chest"><IconSend size={22} /></span>
           <span>
             <span className="sh-free-title">INVITE A FRIEND</span>
-            <span className="sh-free-sub">Sign in to get an invite link · {coins} coins each</span>
+            <span className="sh-free-sub">Sign in for an invite link. {coins} coins each</span>
           </span>
           <span className="sh-free-go is-quiet">SIGN IN</span>
         </button>
@@ -52,8 +52,8 @@ export default function InviteCoins({ name = 'Guest', panel = false }) {
     t.current = setTimeout(() => setSaid(''), 2600)
   }
   const sub = full
-    ? `${cap} of ${cap} friends played a season · invite rewards are maxed`
-    : `${coins} coins each when a friend plays a first season · ${paid} of ${cap} paid`
+    ? `${cap} of ${cap} friends played a season. Invite rewards maxed`
+    : `${coins} coins each when a friend plays a first season. ${paid} of ${cap} paid`
   return wrap(
     <>
       <button className={`sh-free sh-invite${full ? ' is-claimed' : ''}`} onClick={go} aria-label={full ? 'Invite rewards maxed' : `Share ${name}'s invite link`}>
