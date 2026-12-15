@@ -33,6 +33,7 @@ import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
 import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   // (the card only: the mode itself loads when it's opened)
 import Wordmark from '../Wordmark'
+import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
@@ -158,6 +159,13 @@ function OnlineNow() {
       <RollingNumber value={n} format={fmtFull} /> online
     </span>
   )
+}
+
+// the same count for the app's hero card (it sits in the card's caption there)
+function useOnline() {
+  useEffect(() => { if (!IS_APP) return; presenceFast(true); return () => presenceFast(false) }, [])
+  const real = crowd(usePresence()?.total ?? 0)
+  return real ? real + 100 : 0
 }
 
 function Hud({ user }) {
@@ -759,7 +767,30 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     </section>
   ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
 
-  const stageEl = (extra = null) => (
+  // the app: the hero is a featured card that swipes between the build, Players of the Day and the missions (AppHero)
+  const online = useOnline()
+  const figureEl = (
+    <>
+      <span className="ag-stage-photo" />
+      <span className={`ag-figure ag-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position} style={{ '--from': `${dir.current * 14}px` }}>
+        {isBucket || isSoccer || isBaseball
+          ? renderBucketFigure?.(position, ready, fast || picked)
+          : (
+            <>
+              <img src={fig.src} alt="" draggable={false} className="ag-figure-base" style={fig.scale !== 1 ? { transform: `scale(${fig.scale})` } : undefined} />
+              <StackedSilhouette position={position} attrs={SPLASH_ATTRS[position]} ready={ready} fast={fast || picked} />
+            </>
+          )}
+      </span>
+      <span className="ag-platform"><span className="ag-platform-ring" /></span>
+    </>
+  )
+  const heroFaces = (pool === 'all-time' ? facesGreat : facesNow)?.slice(0, 3).map(f => <img key={f.id} src={f.team ? teamHint(hsUrl(f.id), f.team) : hsUrl(f.id)} alt="" width="96" height="70" decoding="async" draggable={false} />)
+  const heroPool = isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : `${pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'} ${(PLURAL[position] ?? '').toUpperCase()}`   // (soccer's pool names are long enough alone)
+  const stageEl = (extra = null) => IS_APP && compact ? (
+    <AppHero sport={sport} title={posWord} figure={figureEl} faces={heroFaces} poolTitle={heroPool} online={online} gold={pool === 'all-time'}
+      onSetup={() => setSheet('setup')} onPotd={() => setSheet('potd')} onDaily={() => nav('daily')} />
+  ) : (
       <>
         {/* Character-select stage under stadium lights: swipe it, or tap a position */}
         <div className="ag-stage"
@@ -934,7 +965,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           )}
           {!IS_APP && <SportOnce sport={sport} />}
           {stageEl(IS_APP
-            ? <div className="ovh-sides ovh-sides--r"><PotdButton onClick={() => setSheet('potd')} /></div>
+            ? null
             : (
               <>
                 <div className="ovh-sides ovh-sides--l"><DropButton /></div>
