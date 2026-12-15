@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   TEAM, CTYPES, STYLES, cLetter, coachGrade, rOf, staffOf, staffMen, callerOf, setCalls, cvOf, hotSeat, myOpenings, fireMine, shortlist,
-  interviewCoach, interviewsLeft, interviewView, offerCoach, gradesKnown, offerWhy, closeCarousel, setCarStep, moveText, IV_N, records, recText, FREE_SIT,
-  promiseOf, brokeWord, PROMISE_CHEM,
+  interviewCoach, interviewsLeft, interviewView, offerCoach, gradesKnown, offerWhy, closeCarousel, setCarStep, moveText, IV_N, records, recText,
+  promiseOf, brokeWord,
 } from '../../lib/franchise2'
 import { letterColor } from '../../lib/gradeColors'
 import { sfx, haptic } from '../../lib/juice'
-import { Chyron, LowerThird, Stamp, Go, KLogo, Tag, fkVars, splitName, reduced, BackBar, ActionBar } from './kit'
+import { Chyron, LowerThird, Stamp, Go, KLogo, fkVars, splitName, reduced, BackBar, ActionBar } from './kit'
 import { coachPhoto } from './coachFace'
 import { chipCls } from './bits'
 import './staff.css'
@@ -141,7 +141,7 @@ export function CallPick({ F, act }) {
           return (
             <button key={who} type="button" role="radio" aria-checked={on} disabled={!c} className={on ? 'is-on' : ''} style={fkVars(F.team)} onClick={() => flip(who)}>
               <small>{JOB[who]}</small><b>{c ? lastOf(c.n) : 'OPEN'}</b><i style={r && !on ? { color: letterColor(cLetter(r[j])) } : undefined}>{r ? cLetter(r[j]) : '-'}</i>
-              <em>{!c ? '' : on ? 'CALLS PLAYS' : `GAME MGMT +${FREE_SIT}`}</em>
+              <em>{!c ? '' : on ? 'CALLS PLAYS' : 'MANAGES THE GAME'}</em>
             </button>
           )
         })}
@@ -149,10 +149,10 @@ export function CallPick({ F, act }) {
       {ask && pr ? (
         <div className="fst-promise" role="alert">
           <b>{pr.n} was promised the {SIDE_WORD[side].toLowerCase()}'s play-calling through the {pr.y} season.</b>
-          <span>Taking it back now costs {PROMISE_CHEM} points of team chemistry, and coordinators around the league will trust the team's promises less for two hiring cycles.</span>
+          <span>Taking it back now hurts team chemistry, and coordinators around the league will trust the team's promises less.</span>
           <div className="fd-two"><Go onClick={() => take('hc')}>Take the calls back</Go><Go ghost onClick={() => { setAsk(false); sfx('back') }}>Keep the promise</Go></div>
         </div>
-      ) : <p className="fst-note">The play-caller's grade runs the {SIDE_WORD[side].toLowerCase()}. The coach not calling plays gets +{FREE_SIT} in game management.{pr ? ` ${pr.n} was promised the calls through the ${pr.y} season.` : ''}</p>}
+      ) : <p className="fst-note">The play-caller runs the {SIDE_WORD[side].toLowerCase()}; the coach not calling plays manages the game.{pr ? ` ${pr.n} was promised the calls through the ${pr.y} season.` : ''}</p>}
       {oc.c && <p className="fst-other">{SIDE_WORD[other]}: {JOB[oc.who]} {lastOf(oc.c.n)} calls it{or ? <>, <i style={{ color: letterColor(cLetter(or[oj])) }}>{cLetter(or[oj])}</i></> : null}</p>}
     </section>
   )
@@ -239,7 +239,7 @@ function MyCalls({ F, act }) {
   const fire = k => { act(X => fireMine(X, k)); setAsk(null); sfx('stamp'); haptic('heavy') }
   return (
     <section className="fst-mine">
-      <Chyron team={F.team} size="s" title="YOUR COORDINATORS" right="KEEP OR FIRE" />
+      <Chyron team={F.team} size="s" title="COORDINATORS" right="KEEP OR FIRE" />
       {hot && <HotSeat F={F} hot={hot} />}
       {['oc', 'dc'].map(k => {
         const c = M[k], g = gone.find(e => e.role === k)
@@ -283,11 +283,11 @@ function Hires({ F, onNext }) {
       </div>
       {moves.length > 0 && (
         <>
-          <Chyron tone="ink" size="s" title="NEW STAFFS" sub="COORDINATORS LET GO BY A NEW HEAD COACH" />
+          <Chyron tone="ink" size="s" title="NEW STAFFS" />
           {moves.map(e => <Wire key={e.id} F={F} e={e} />)}
         </>
       )}
-      <ActionBar><Go onClick={onNext} sub={myOpenings(F).length ? `${myOpenings(F).length === 2 ? 'TWO JOBS' : 'ONE JOB'} TO FILL` : null}>Next: Your staff</Go></ActionBar>
+      <ActionBar><Go onClick={onNext} sub={myOpenings(F).length ? `${myOpenings(F).length === 2 ? 'TWO JOBS' : 'ONE JOB'} TO FILL` : null}>Next: Staff</Go></ActionBar>
     </div>
   )
 }
@@ -310,7 +310,7 @@ function MyStaff({ F, act, owner, onSearch }) {
   const hiring = k => Object.keys(F.staff ?? {}).filter(s => s !== F.team && !staffOf(F, s)?.[k]).length
   return (
     <div className="fst-car">
-      <Chyron team={F.team} size="l" title="YOUR STAFF" tag={F.year + 1} sub={`${TEAM[F.team].nick.toUpperCase()}, HEAD COACH ${lastOf(F.coach?.name ?? owner)}`} />
+      <Chyron team={F.team} size="l" title="STAFF" tag={F.year + 1} sub={`${TEAM[F.team].nick.toUpperCase()}, HEAD COACH ${lastOf(F.coach?.name ?? owner)}`} />
       {hot && <HotSeat F={F} hot={hot} />}
       {left.map(e => (
         <div key={`l-${e.id}`} className="fst-gone" style={fkVars(e.to ?? F.team)}>
@@ -350,7 +350,7 @@ function Search({ F, act, owner, k, onBack }) {
   if (sel != null) return <Interview key={sel} F={F} act={act} owner={owner} k={k} id={sel} onBack={() => { setSel(null); sfx('back') }} onDone={onBack} />
   return (
     <div className="fst-car">
-      <BackBar label="Your staff" title={`${JOB[k]} search`} onBack={onBack} />
+      <BackBar label="Staff" title={`${JOB[k]} search`} onBack={onBack} />
       <Chyron team={F.team} title={`${JOB[k]} SEARCH`} right={`${left} OF ${IV_N} INTERVIEWS LEFT`} sub={`${JOB_LONG[k]}`} />
       {list.map((c, i) => {
         const seen = c.home || iv.includes(c.i), known = gradesKnown(F, c, k)
@@ -397,7 +397,7 @@ function Interview({ F, act, owner, k, id, onBack, onDone }) {
           </div>
           {own ? (
             <>
-              <Chyron tone="ink" size="s" title={`YOUR OFFER: WHO CALLS THE ${SIDE_WORD[side]}`} />
+              <Chyron tone="ink" size="s" title={`THE OFFER: WHO CALLS THE ${SIDE_WORD[side]}`} />
               <div className="fst-call fst-call--two" role="radiogroup" aria-label="Who calls the plays">
                 <button type="button" role="radio" aria-checked={calls} className={calls ? 'is-on' : ''} style={fkVars(F.team)} onClick={() => { setCalls2(true); sfx('tap') }}><small>{JOB[k]}</small><b>{lastOf(c.n)}</b><i style={calls ? undefined : { color: letterColor(cLetter(V.r[j])) }}>{cLetter(V.r[j])}</i><em>HE CALLS PLAYS</em></button>
                 <button type="button" role="radio" aria-checked={!calls} className={!calls ? 'is-on' : ''} style={fkVars(F.team)} onClick={() => { setCalls2(false); sfx('tap') }}><small>HC</small><b>{hcName}</b><i style={!calls ? undefined : { color: letterColor(cLetter(F.coach?.r?.[j])) }}>{cLetter(F.coach?.r?.[j])}</i><em>HC KEEPS THE CALLS</em></button>
@@ -405,7 +405,7 @@ function Interview({ F, act, owner, k, id, onBack, onDone }) {
               <p className="fst-note">{V.wants ? 'He wants to call plays. Other teams can offer him that.' : 'He will take the job either way.'}{calls ? ` Hiring him with the calls is a promise through the ${F.year + 1} season: taking them back sooner costs team chemistry and the team's word with coordinators.` : ''}</p>
               {brokeWord(F) && <p className="fst-note is-warn">Coordinators remember {F.brk.n} losing the calls he was promised: the play-calling in this offer counts for less.</p>}
             </>
-          ) : <p className="fst-other">YOUR OFFER: HE CALLS THE {SIDE_WORD[side]}</p>}
+          ) : <p className="fst-other">THE OFFER: HE CALLS THE {SIDE_WORD[side]}</p>}
           <ActionBar><Go onClick={offer}>Offer the job</Go></ActionBar>
         </>
       )}
@@ -442,7 +442,7 @@ function OfferResult({ F, k, res, onDone }) {
   const why = whyText(F, res)
   return (
     <div className="fst-car">
-      <BackBar label={won ? 'Your staff' : 'Candidates'} title={c.n} onBack={onDone} />
+      <BackBar label={won ? 'Staff' : 'Candidates'} title={c.n} onBack={onDone} />
       <section className={`fst-verdict${won ? ' is-won' : ''}`} style={fkVars(res.to)}>
         <TeamMark s={res.to} size={44} />
         <span>
@@ -460,7 +460,7 @@ function OfferResult({ F, k, res, onDone }) {
             <div key={b.s} className={`fst-offer${mine ? ' is-mine' : ''}${win ? ' is-win' : ''}`} style={{ ...fkVars(b.s), '--d': `${i * 70}ms` }}>
               <TeamMark s={b.s} size={34} />
               <span className="fst-offer-t">
-                <b>{TEAM[b.s].nick.toUpperCase()}{mine && <Tag tone="team">YOUR OFFER</Tag>}</b>
+                <b>{TEAM[b.s].nick.toUpperCase()}</b>
                 <small>{lastRec(F, b.s)} LAST SEASON, {b.calls ? `He calls the ${word}` : `Head coach calls the ${word}`}</small>
               </span>
               {win && <span className="fst-offer-pick">HIS PICK</span>}
@@ -468,7 +468,7 @@ function OfferResult({ F, k, res, onDone }) {
           )
         })}
       </div>
-      <ActionBar><Go onClick={onDone}>{won ? 'Back to your staff' : 'Back to the candidates'}</Go></ActionBar>
+      <ActionBar><Go onClick={onDone}>{won ? 'Back to the staff' : 'Back to the candidates'}</Go></ActionBar>
     </div>
   )
 }

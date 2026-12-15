@@ -38,11 +38,11 @@ export function LeagueRules({ value, onChange, nick, className = '', capWhat = C
         extra={!owned && !value.sandbox ? lockTag(`${priceOf(SANDBOX_ITEM).toLocaleString()} COINS`) : null}
         onPick={m => { if (m === 'on' && !owned) { setAsk(true); sfx('tap'); return } onChange(m === 'on' ? { sandbox: true } : { sandbox: false, ...(!value.inj && { inj: true }) }) }}
         cls={!owned && !value.sandbox ? { ...CLS, root: 'fr-rule is-locked' } : CLS} />}
-      <Switch mode={value.cap ? 'on' : 'off'} modes={ONOFF} what={capWhat} title="Salary cap" sub="across the league"
+      <Switch mode={value.cap ? 'on' : 'off'} modes={ONOFF} what={capWhat} title="Salary cap"
         onPick={m => onChange({ cap: m === 'on' })} cls={CLS} />
-      {value.job != null && <Switch mode={value.job ? 'on' : 'off'} modes={ONOFF} what={JOB_WHAT} title="Job security" sub="the head coach's job"
+      {value.job != null && <Switch mode={value.job ? 'on' : 'off'} modes={ONOFF} what={JOB_WHAT} title="Job security"
         onPick={m => onChange({ job: m === 'on' })} cls={CLS} />}
-      <Switch mode={value.inj ? 'on' : 'off'} modes={ONOFF} what={INJ_WHAT} title="Injuries" sub={sbx ? 'across the league, a Sandbox rule' : 'across the league'}
+      <Switch mode={value.inj ? 'on' : 'off'} modes={ONOFF} what={INJ_WHAT} title="Injuries" sub={sbx ? 'a Sandbox rule' : undefined}
         extra={injLocked ? lockTag('SANDBOX') : null}
         onPick={m => { if (m === 'off' && injLocked) { sfx('deny'); if (!owned) setAsk(true); return } onChange({ inj: m === 'on' }) }}
         cls={injLocked ? { ...CLS, root: 'fr-rule is-locked' } : CLS} />

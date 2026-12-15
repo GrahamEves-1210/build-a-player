@@ -139,7 +139,7 @@ function ProspectCard({ F, act, id, onClose, onDraft, draftLabel }) {
             <span className="dr-gr"><small>CONSENSUS</small><b>{rank ? `NO. ${rank}` : '—'}</b><em>{rank ? projText(rank) : ''}</em></span>
             <span className="dr-gr"><small>SCOUTED</small><b>{Math.round(knownShare(x) * 100)}%</b><Known x={x} /></span>
           </div>
-          {(gradeOf(v.my) === 'S' || gradeOf(v.hi) === 'S') && <p className="dr-key">S is the top grade, above A+: a 97+ player, the best in the league at his spot.</p>}
+          {(gradeOf(v.my) === 'S' || gradeOf(v.hi) === 'S') && <p className="dr-key">S is the top grade, above A+.</p>}
           {groups.map(([k, list]) => (
             <div key={k} className="dr-traits">
               <span className="dr-traits-h">{KIND_LABEL[k]}{k === 'm' && <em>{v.kc ? `, ${CHAR_TEXT[x.ch]}` : ', CHARACTER UNKNOWN'}</em>}</span>
@@ -201,7 +201,7 @@ function ProspectCard({ F, act, id, onClose, onDraft, draftLabel }) {
               {springOn(F) && x.b == null && !x.kc && <Go ghost disabled={visitsLeft(F) < 1} onClick={() => doScout(X => interview(X, x.i))} sub={`${visitsLeft(F)} ${visitsLeft(F) === 1 ? 'VISIT' : 'VISITS'} LEFT`}>TOP-30 VISIT</Go>}
             </>
           )}
-          <button type="button" className={`dr-board-btn${on ? ' is-on' : ''}`} onClick={() => { act(X => star(X, x.i)); sfx('slot') }}>{on ? '★ ON OUR BOARD' : '☆ ADD TO OUR BOARD'}</button>
+          <button type="button" className={`dr-board-btn${on ? ' is-on' : ''}`} onClick={() => { act(X => star(X, x.i)); sfx('slot') }}>{on ? '★ ON THE BOARD' : '☆ ADD TO THE BOARD'}</button>
         </div>
       </div>
     </div>,
@@ -226,7 +226,7 @@ const filterBy = (F, list, f) => { if (f === 'all') return list; if (f === NEED)
 // THE CLASS's order: the media's big board (RANK), our own grades (GRADE: only what our scouts have seen; a man we
 // haven't scouted has no grade of ours, so he goes to the bottom in the big board's order), or by POSITION (each
 // room together, our graded men first). Draft night's BEST AVAILABLE keeps its own order (sortBy 'ours').
-const SORTS = [['rank', 'BIG BOARD'], ['grade', 'OUR GRADE'], ['pos', 'POSITION']]
+const SORTS = [['rank', 'BIG BOARD'], ['grade', 'SCOUTS\' GRADE'], ['pos', 'POSITION']]
 const scouted = x => x.b != null || !!x.kc || /[12]/.test(x.k)
 function classOrder(F, list, how, ranks) {
   if (how === 'rank') return list
@@ -260,7 +260,7 @@ function ClassList({ F, act, open, sortBy = 'consensus' }) {
           {SORTS.map(([k, n]) => <button key={k} type="button" role="radio" aria-checked={how === k} className={how === k ? 'is-on' : ''} onClick={() => { setHow(k); setMore(30); tap() }}>{n}</button>)}
         </div>
       )}
-      {how === 'grade' && sortBy !== 'ours' && <p className="dr-sort-note">Graded by our scouts only. Men we haven't scouted are at the bottom, in big-board order. S is the top grade, above A+.</p>}
+      {how === 'grade' && sortBy !== 'ours' && <p className="dr-sort-note">Graded by the scouts. Unscouted men are last.</p>}
       <div className="dr-list">
         {shown.map((x, i) => (
           <Fragment key={x.i}>
@@ -358,7 +358,7 @@ function Saturday({ F, act, open }) {
       )}
       {moves.length > 0 && (
         <section className="dr-sec">
-          <Chyron title="STOCK WATCH" tone="ink" size="s" sub="THE CONSENSUS BOARD THIS WEEK" />
+          <Chyron title="STOCK WATCH" tone="ink" size="s" />
           <div className="dr-list">
             {moves.map(e => (
               <Prospect key={e.x.i} F={F} x={e.x} act={act} onOpen={open} starOk={false}
@@ -397,7 +397,7 @@ function Spring({ F, act, open }) {
   return (
     <>
       <section className="dr-sec">
-        <Chyron title="THE COMBINE" tag="40" tone="ink" sub="FASTEST 40-YARD DASH TIMES" />
+        <Chyron title="THE COMBINE" tag="40" tone="ink" sub="40-YARD DASH" />
         <div className="dr-list">
           {fast.map((e, i) => <Prospect key={e.x.i} F={F} x={e.x} act={act} rank={ranks.get(e.x.i)} onOpen={open} delay={i * 60} right={<span className="dr-time"><b>{e.c.f40.toFixed(2)}</b><small>SEC</small></span>} />)}
         </div>
@@ -442,7 +442,7 @@ export function ScoutRoom({ F, act, onPick }) {
   const [open, setOpen] = useState(null)
   useEffect(() => { act(X => { syncScouts(X); if (springOn(X) && !X.sc?.cmb) runCombine(X) }) }, [spring]) // eslint-disable-line react-hooks/exhaustive-deps
   const onBoard = F.board.filter(id => F.dc.some(x => x.i === id)).length
-  const tabs = [[spring ? 'spring' : 'week', spring ? 'COMBINE' : 'SATURDAY'], ['board', 'OUR BOARD'], ['class', 'THE CLASS'], ['mock', 'MOCK']]
+  const tabs = [[spring ? 'spring' : 'week', spring ? 'COMBINE' : 'SATURDAY'], ['board', 'DRAFT BOARD'], ['class', 'THE CLASS'], ['mock', 'MOCK']]
   return (
     <>
       <ScoutTop F={F} act={act} />
@@ -453,7 +453,7 @@ export function ScoutRoom({ F, act, onPick }) {
       {tab === 'spring' && <Spring F={F} act={act} open={setOpen} />}
       {tab === 'board' && <OurBoard F={F} act={act} open={setOpen} />}
       {tab === 'class' && <ClassList F={F} act={act} open={setOpen} />}
-      {tab === 'mock' && <><Chyron title={`MOCK DRAFT ${mockVersion(F)}`} tone="ink" size="s" sub="THE MEDIA'S FIRST ROUND" /><Mock F={F} open={setOpen} /></>}
+      {tab === 'mock' && <><Chyron title={`MOCK DRAFT ${mockVersion(F)}`} tone="ink" size="s" /><Mock F={F} open={setOpen} /></>}
       {open != null && <ProspectCard F={F} act={act} id={open} onClose={() => setOpen(null)} onDraft={onPick} />}
     </>
   )
@@ -498,12 +498,12 @@ function DraftWeek({ F, act, onBuild }) {
         {mine.map(at => <span key={at} className="dr-chip"><small>RD {roundOf(at)}</small><b>{at + 1}</b></span>)}
       </div>
       <section className="dr-sec">
-        <Chyron title={F.board.length ? 'OUR BOARD' : 'CONSENSUS BOARD'} tone="ink" size="s" sub="TOP 5" />
+        <Chyron title={F.board.length ? 'DRAFT BOARD' : 'CONSENSUS BOARD'} tone="ink" size="s" sub="TOP 5" />
         <div className="dr-list">{top.map((x, i) => <Prospect key={x.i} F={F} x={x} rank={F.board.length ? i + 1 : ranks.get(x.i)} onOpen={() => setRoom(true)} delay={i * 50} />)}</div>
       </section>
       {sandbox && (
         <section className="dr-sec dr-sandbox">
-          <Chyron title="SANDBOX" tone="ink" size="s" sub="A BUILD INTO THE CLASS" />
+          <Chyron title="SANDBOX" tone="ink" size="s" />
           <button type="button" className={`dr-add${add ? ' is-on' : ''}`} aria-expanded={add} onClick={() => { setAdd(!add); tap() }}>{add ? 'Pick his position' : '+ Add a prospect'}</button>
           {add && <div className="dr-addpos">{POS.map(p => <button key={p} type="button" onClick={() => { tap(); onBuild({ id: 'prospect', pos: p, n: 1, of: 1 }) }}>{POS_LABEL[p]}</button>)}</div>}
         </section>
@@ -511,9 +511,9 @@ function DraftWeek({ F, act, onBuild }) {
       {/* (not in Sandbox: the same button, locked, so the feature is there to see) */}
       {!sandbox && (
         <section className="dr-sec dr-sandbox is-locked">
-          <Chyron title="SANDBOX" tone="ink" size="s" sub="A BUILD INTO THE CLASS" />
+          <Chyron title="SANDBOX" tone="ink" size="s" />
           <button type="button" className="dr-add is-locked" aria-disabled="true" onClick={() => sfx('deny')}><LockIcon />Add a prospect</button>
-          <p className="dr-lockline">A Sandbox feature. Turn Sandbox on in the Settings tab, and a build can go into the draft class.</p>
+          <p className="dr-lockline">Sandbox only. Turn it on in Settings.</p>
         </section>
       )}
       <ActionBar>
@@ -599,7 +599,7 @@ function DraftNight({ F, act, gm, light = false }) {
           </div>
           {offers && <Offers F={F} offers={offers} onTake={trade} />}
           <div className="dr-tabs is-small" role="tablist">
-            {[['board', 'OUR BOARD'], ['best', 'BEST AVAILABLE']].map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'is-on' : ''} onClick={() => { setF(k); tap() }}>{n}</button>)}
+            {[['board', 'DRAFT BOARD'], ['best', 'BEST AVAILABLE']].map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'is-on' : ''} onClick={() => { setF(k); tap() }}>{n}</button>)}
           </div>
           {f === 'board' ? <OurBoard F={F} act={act} open={setOpen} fixed /> : <ClassList F={F} act={act} open={setOpen} sortBy="ours" />}
           {open != null && <ProspectCard F={F} act={act} id={open} onClose={() => setOpen(null)} onDraft={take} draftLabel={`DRAFT HIM AT NO. ${at + 1}`} />}
@@ -737,7 +737,7 @@ function ClassRecap({ F, act, owner }) {
       </div>
       {n > rv.mine.length && rv.grade && (
         <div className="dr-score">
-          <span className="dr-gr is-true"><small>OUR SCOUTING</small><b>{rv.grade}</b></span>
+          <span className="dr-gr is-true"><small>SCOUTING</small><b>{rv.grade}</b></span>
           <span className="dr-gr"><small>THE MEDIA</small><b>{rv.mediaGrade}</b></span>
           <span className="dr-gr"><small>MISSED BY</small><b>{rv.myErr}</b><em>OVR A PICK</em></span>
         </div>

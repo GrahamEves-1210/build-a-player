@@ -10,7 +10,6 @@ import './franchise-card.css'
 // championship trophy the GM is after, spinning (public/franchise/art), and one line: the job, or, once there's a franchise on this
 // device, where it stands (the note the mode leaves when it saves: franchiseCard).
 
-const OPEN = 'Be the GM'
 
 // a finger or a pointer on the card: the mode and its engine start loading before the tap lands
 let warmed = false
@@ -57,7 +56,7 @@ export default function FranchiseCard({ onClick, wide = false }) {
   const [c] = useState(franchiseCard)
   return (
     <button className={`ag-way ag-mc ag-mc--fr${wide ? ' ag-mc--fr-wide' : ' is-small'}`} style={c?.color ? { '--fr-team': c.color } : undefined} onClick={onClick} {...WARM}>
-      <span className="ag-mc-head"><b>FRANCHISE</b><small>{c?.line ?? OPEN}</small></span>
+      <span className="ag-mc-head"><b>FRANCHISE</b>{c?.line && <small>{c.line}</small>}</span>
       <Art />
     </button>
   )
@@ -70,9 +69,8 @@ export function FranchiseCardClassic({ onClick }) {
     <button className="ag-squad ag-squad--fr ag-pop" style={{ '--d': '350ms', ...(c?.color ? { '--fr-team': c.color } : null) }} onClick={onClick} {...WARM}>
       <Art />
       <span className="ag-card-txt">
-        <span className="ag-eyebrow">{c?.line ? c.line.toUpperCase() : 'BE THE GM · EVERY SEASON'}</span>
+        {c?.line && <span className="ag-eyebrow">{c.line.toUpperCase()}</span>}
         <span className="ag-card-title">FRANCHISE</span>
-        <span className="ag-card-sub">{c ? 'The front office is as it was left.' : 'Take over a team as its GM. Build the players you want; its real roster fills every other spot.'}</span>
       </span>
     </button>
   )
@@ -84,7 +82,7 @@ export function NbaFranchiseCard({ onClick }) {
   const [c] = useState(nbaFranchiseCard)
   return (
     <button className="ag-way ag-mc ag-mc--fr ag-mc--fr-wide" style={c?.color ? { '--fr-team': c.color } : undefined} onClick={onClick} onPointerDown={warmNba} onFocus={warmNba}>
-      <span className="ag-mc-head"><b>FRANCHISE</b><small>{c?.line ?? OPEN}</small></span>
+      <span className="ag-mc-head"><b>FRANCHISE</b>{c?.line && <small>{c.line}</small>}</span>
       <Art art={NBA_FRANCHISE_ART} turn={NBA_FRANCHISE_TURN} />
     </button>
   )

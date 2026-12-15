@@ -36,7 +36,7 @@ export function Slots({ owner, onOpen, onHome, onSquad = null, lg = null }) {
     <div className="fk-root fsu fsu-slots">
       <div className="fsu-top">
         <button type="button" className="fsu-x" onClick={onHome} aria-label="Home"><IconClose size={16} /></button>
-        <span className="fsu-slots-gm">{owner.toUpperCase()}, GENERAL MANAGER</span>
+        <span className="fsu-slots-gm">GM {owner.toUpperCase()}</span>
       </div>
       <div className="fsu-body">
         <div>
@@ -47,7 +47,7 @@ export function Slots({ owner, onOpen, onHome, onSquad = null, lg = null }) {
               <TrophyTurn base={TURN.hero} turns={24} className="fsu-hero-turn" replay={hero} />
             </div>
           )}
-          <Chyron tone="ink" size="l" title="Franchise" sub="THREE SAVE SLOTS" />
+          <Chyron tone="ink" size="l" title="Franchise" />
           {rows.map(({ i, s }) => {
             const t = s?.team ? T[s.team] : null
             const name = t ? `${t.nick} save` : 'setup'
@@ -59,7 +59,7 @@ export function Slots({ owner, onOpen, onHome, onSquad = null, lg = null }) {
                 <span className="fsu-slot-txt">
                   <small>{t ? t.name.replace(` ${t.nick}`, '').toUpperCase() : s?.setup ? 'NEW FRANCHISE' : 'SLOT ' + (i + 1)}</small>
                   <b>{t ? t.nick.toUpperCase() : s?.setup ? 'SETTING UP' : 'EMPTY'}</b>
-                  <em>{s?.setup ? 'PICK UP WHERE YOU LEFT IT' : s ? lg ? lg.where(s) : `${s.year}, ${s.rec}, ${s.phase === 'season' ? `WEEK ${(s.wk ?? 0) + 1}` : s.phase === 'playoffs' ? 'PLAYOFFS' : 'OFFSEASON'}${s.rings ? `, ${s.rings} RING${s.rings > 1 ? 'S' : ''}` : ''}${s.light ? ', LIGHT' : ''}${s.sandbox ? ', SANDBOX' : ''}` : 'START A FRANCHISE'}</em>
+                  <em>{s?.setup ? 'SETUP NOT FINISHED' : s ? lg ? lg.where(s) : `${s.year}, ${s.rec}, ${s.phase === 'season' ? `WEEK ${(s.wk ?? 0) + 1}` : s.phase === 'playoffs' ? 'PLAYOFFS' : 'OFFSEASON'}${s.rings ? `, ${s.rings} RING${s.rings > 1 ? 'S' : ''}` : ''}${s.light ? ', LIGHT' : ''}${s.sandbox ? ', SANDBOX' : ''}` : 'START A FRANCHISE'}</em>
                 </span>
               </button>
               {s && (sure === i
@@ -77,7 +77,6 @@ export function Slots({ owner, onOpen, onHome, onSquad = null, lg = null }) {
               <span className="fsu-slot-n" aria-hidden="true">+</span>
               <span className="fsu-slot-txt">
                 <b>SQUAD BUILDER</b>
-                <em>BUILD A WHOLE TEAM · PLAY A SEASON</em>
               </span>
               <span className="fsu-squad-go" aria-hidden="true">›</span>
             </button>
