@@ -24,6 +24,7 @@ const ALL_QB_PHYS = { ...QB_LEGEND_PHYSICALS, ...QB_PHYSICALS }
 const ALL_RB_PHYS = { ...RB_LEGEND_PHYSICALS, ...RB_PHYSICALS }
 const ALL_WR_PHYS = { ...WR_LEGEND_PHYSICALS, ...WR_PHYSICALS }
 import QBAvatar from './QBAvatar'
+import { SlotCard, SLOT_STYLE, tierOf } from './SlotStyles'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 import AppSandbox from './app/AppSandbox'
 
@@ -301,7 +302,12 @@ function CZName({ full }) {
   )
 }
 
-function CZCard({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invisible, isMobile, attrMap = ATTR, logoDir = '/logos/', league = 'nfl' }) {
+function CZCard(props) {
+  // (dev only: the three trial looks, SlotStyles.jsx)
+  if (SLOT_STYLE) return <SlotCard style={SLOT_STYLE} attrMap={ATTR} logoDir="/logos/" league="nfl" {...props} />
+  return <CZCardClassic {...props} />
+}
+function CZCardClassic({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invisible, isMobile, attrMap = ATTR, logoDir = '/logos/', league = 'nfl' }) {
   const meta  = attrMap[zone.type]
   const data  = build[zone.type]
   const filled = !!data
@@ -654,6 +660,7 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
   const bucketPhoto = isStriker ? null : isBucket ? (headUrl ? headUrl : usesDrawnHead(build['basketballIQ']?.photo) ? drawnHead : (build['basketballIQ']?.photo || null)) : null
   // the figure scales that make it fill the build screen; a model fits its box as-is
   const appBucket = (IS_APP || APP_LOOK) && isBucket && isMobile && !modelOnly
+  const slotSport = isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'basketball' : 'football'
   // (the model keeps the build screen's bucket scale: the jersey overlay and the face
   // are drawn against the figure at that size, so changing it alone splits the layers)
   const bucketScale = appBucket ? APP_BKT.scale : BUCKET_FIGURE_SCALE
@@ -959,7 +966,7 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
         </div>
       )}
 
-      <div className={`sil-wrap${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
+      <div className={`sil-wrap${SLOT_STYLE ? ` slots-${SLOT_STYLE} slots-sport-${slotSport}` : ''}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',
@@ -1231,8 +1238,8 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
             return (
               <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>
                 {/* a dark line under the coloured one, so it reads over the field and the crowd (owner 12-15) */}
-                <path d={d} stroke="rgba(4,6,10,.6)" strokeWidth="0.75" strokeLinejoin="round" strokeLinecap="round" fill="none" />
-                <path d={d} stroke={isBaseball ? '#c8102e' : isSoccer ? '#f4f4f5' : isBucket ? '#f97316' : '#e8192c'} strokeWidth="0.32" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+                <path className="cz-line-under" d={d} stroke="rgba(4,6,10,.6)" strokeWidth="0.75" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+                <path className="cz-line" d={d} stroke={isBaseball ? '#c8102e' : isSoccer ? '#f4f4f5' : isBucket ? '#f97316' : '#e8192c'} strokeWidth="0.32" strokeLinejoin="round" strokeLinecap="round" fill="none" />
               </g>
             )
           })}
@@ -1249,6 +1256,7 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
                   <div
                     className={['cz-dot', build[zone.type] && 'cz-dot--on', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
                     data-zone={zone.type}
+                    data-tier={SLOT_STYLE && build[zone.type] ? tierOf(build[zone.type].val ?? build[zone.type].value) : undefined}
                     style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }}
                   />
                 )}
@@ -1267,6 +1275,7 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
                   attrMap={attrMap}
                   logoDir={logoDirProp ?? (isBucket ? '/logos/nba/' : '/logos/')}
                   league={isSoccer || isBaseball ? null : isBucket ? 'nba' : 'nfl'}
+                  sport={isK ? 'k' : slotSport}
                 />
               </div>
             )
