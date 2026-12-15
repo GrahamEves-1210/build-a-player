@@ -269,6 +269,9 @@ export default function QBFigureOverlay({ build, className }) {
               <path fill="#fff" d="M358.2 221.8L358.0 253.0L362.5 254.5L365.0 257.0L379.8 260.8L379.8 227.8L374.0 226.2L370.8 226.0Z" />
             </mask></defs>
             <path d="M369 216Q370.5 242 361 266" fill="none" stroke={armSk()} strokeWidth="18" strokeLinecap="butt" mask="url(#qb3d-wrist-m)" />
+            {/* the underside as one straight edge from the hand to the forearm (owner 12-15: "this is not a straight line"): the
+                shallow hollow where the hand's outline meets the arm's is filled up to the chord between them */}
+            <path d="M346 249L380 257L380 260.5L346 252Z" fill={armSk()} />
           </>)}
           {is3d && has('size') && (() => {
             const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
