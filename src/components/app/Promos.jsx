@@ -31,7 +31,7 @@ export function ProCard({ delay, home = false }) {
   // website: the yearly plan's monthly figure, with what's billed; apps: the monthly plan as billed
   const yearly = !IS_APP && perMonth(PRO_PRICE.year)
   const amount = yearly || (store[PRO_PLAN_ID.month] ?? PRO_PRICE.month)
-  const sale = !PLAY_BILLING && proSale(dayKey()) && <i className="pc-sale">BLACK FRIDAY · 1ST MONTH 50% OFF</i>
+  const sale = !PLAY_BILLING && proSale(dayKey()) && <i className="pc-sale">1ST MONTH 50% OFF</i>
   // Home: a store item beside the Builder Pass, in its language: the name big, what it is under it, the perks as
   // ruled lines, the price and the one key; a gold edge and the gold name mark it as the premium item.
   if (home) return (
@@ -57,7 +57,7 @@ export function ProCard({ delay, home = false }) {
         {sale}
         <span className="pc-main">
           <span className="pc-title"><IconCrown size={20} />BAP PRO</span>
-          <ul className="pc-perks">{PERKS.map(t => <li key={t}>{t}</li>)}</ul>
+          <span className="pc-perks">{PERKS.join(', ')}</span>
         </span>
         <span className="pc-side">
           <span className="pc-price"><b>{amount}</b><small>/mo</small></span>

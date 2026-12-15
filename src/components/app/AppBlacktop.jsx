@@ -142,8 +142,8 @@ function HubLive(props) {
 // build, then played live (Blacktop Live: components/btlive/LobbyLive.jsx). 3v3 is gone (owner 11-26): its record and boards stay for the games already played.
 const HUB_MODES = [
   { key: '1v1', tag: '1V1', line: 'GUARD OR BIG', count: 'bt:1', stats: 'bt1' },
-  { key: '2v2', tag: '2V2', line: '1 GUARD · 1 BIG', count: 'bt:2', stats: 'bt2' },
-  { key: 'koth', tag: 'KING OF THE HILL', line: '3 PLAYERS · EVERY MAN FOR HIMSELF', count: 'bt:koth', stats: 'btk', wide: true },
+  { key: '2v2', tag: '2V2', line: '1 GUARD, 1 BIG', count: 'bt:2', stats: 'bt2' },
+  { key: 'koth', tag: 'KING OF THE HILL', line: '3 PLAYERS, EVERY MAN FOR HIMSELF', count: 'bt:koth', stats: 'btk', wide: true },
 ]
 const HUB_MODE_KEY = 'bap_bt_mode'   // the game picked last time (this browser only; an old '3', 3v3, opens 1v1)
 export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth = null, onPickup, onFriend, onJoinCode, onBack, notice = null, onNotice = null, onPractice = null, onWatch = null, rating = 800, live = {}, onCourt = 0, waiting = null }) {
@@ -162,14 +162,14 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
   const rules = (
     <details className="btl-rules" open={FS.fit || undefined}>
       <summary>HOUSE RULES</summary>
-      <ol>
-        <li><span>Real players only. A 1v1 starts when both spots are taken, a 2v2 when all four are, King of the Hill when the third man is in. PRACTICE is your own run against CPUs: pick the game, your player and the level.</span></li>
+      <ul>
+        <li><span>A 1v1 starts when both spots are taken, a 2v2 when all four are, King of the Hill when the third man is in. PRACTICE is your own run against CPUs: pick the game, your player and the level.</span></li>
         <li><span>In a 1v1 you take your spot as a guard or a big; a 2v2 squad is a guard and a big. The spot you take is the build you make. In King of the Hill you pick your player and play him at his own ratings.</span></li>
         <li><span>1v1 and 2v2: 3:00 to build. Leave or go quiet and the blacktop builds for you, with the ratings off.</span></li>
         <li><span>King of the Hill: two play, one sits. Score and you stay on; get a stop and the crown is yours. Leaving counts as a loss.</span></li>
         <li><span>First to <b>11</b>, 1s and 2s, win by 2. Make it, take it.</span></li>
         <li><span>Chat is filtered, and anyone can be reported.</span></li>
-      </ol>
+      </ul>
     </details>
   )
   return (
@@ -179,7 +179,6 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
         <div className="btl-stage-floor" aria-hidden="true"><img src={court.src} alt="" draggable={false} /></div>
         <div className="btl-stage-in">
           <div className="btl-stage-top">
-            <span className="btl-eyebrow">ONLINE · FIRST TO 11</span>
             <button className="ag-round-btn btl-x" onClick={onBack} aria-label="Home"><IconClose size={16} /></button>
           </div>
           <h1 className="btl-title">Blacktop</h1>
@@ -403,7 +402,6 @@ export function BlacktopQueue({ bt, user, onBack }) {
     <div className="ag-screen ag-screen--bucket bt-lobby btl btl-lobby">
       <header className="btl-top">
         <div className="btl-top-txt">
-          <span className="btl-eyebrow">BLACKTOP · FIRST TO 11</span>
           <h1 className="btl-h1">{koth ? 'King of the Hill' : `${size}v${size} lobby`}</h1>
         </div>
         <button className="ag-round-btn btl-x" onClick={() => { (bt.leaveLobby ?? bt.leave)(); onBack() }} aria-label="Leave the lobby"><IconClose size={16} /></button>
@@ -431,7 +429,7 @@ export function BlacktopQueue({ bt, user, onBack }) {
         <section key={L.id} className={`btl-board${full ? ' is-full' : ''}${multi ? ' is-multi' : ''}${fresh ? ' is-fresh' : ''}`}>
           <div className="btl-board-lines" aria-hidden="true" />
           {/* (more than one lobby: each is named, the empty one last, for whoever wants a table of his own) */}
-          {multi && <p className="btl-board-label"><b>{fresh ? 'NEW LOBBY' : `LOBBY ${L.id}`}</b>{fresh && <small>TAKE A SPOT</small>}{bt.myTable === L.id && <small className="is-mine">YOURS</small>}</p>}
+          {multi && <p className="btl-board-label"><b>{fresh ? 'NEW LOBBY' : `LOBBY ${L.id}`}</b>{fresh && <small>TAKE A SPOT</small>}</p>}
           <div className="btl-board-head">
             <span className="btl-count"><b>{taken}</b><i>/{ROOM_SIZE}</i><small>SPOTS<br />TAKEN</small></span>
             {/* a pip a spot: the left side's, then the right side's */}
@@ -466,8 +464,8 @@ export function BlacktopQueue({ bt, user, onBack }) {
                   // a 1v1 spot: open, you take it as a guard or a big
                   if (sl.pos === 'any' && !h) return (
                     <div key={sl.id} className="btl-seat is-open btl-seat--pick">
-                      <button className="btl-seat-half" onClick={() => tap(sl, 'guard')}><span className="btl-seat-plus">+</span><span className="btl-seat-txt"><span className="btl-seat-name">GUARD</span><span className="btl-seat-role">PG · SG · SF</span></span></button>
-                      <button className="btl-seat-half is-big" onClick={() => tap(sl, 'big')}><span className="btl-seat-plus">+</span><span className="btl-seat-txt"><span className="btl-seat-name">BIG</span><span className="btl-seat-role">PF · C</span></span></button>
+                      <button className="btl-seat-half" onClick={() => tap(sl, 'guard')}><span className="btl-seat-plus">+</span><span className="btl-seat-txt"><span className="btl-seat-name">GUARD</span><span className="btl-seat-role">PG / SG / SF</span></span></button>
+                      <button className="btl-seat-half is-big" onClick={() => tap(sl, 'big')}><span className="btl-seat-plus">+</span><span className="btl-seat-txt"><span className="btl-seat-name">BIG</span><span className="btl-seat-role">PF / C</span></span></button>
                     </div>
                   )
                   const pos = sl.pos === 'any' ? h?.pos : sl.pos
@@ -480,7 +478,7 @@ export function BlacktopQueue({ bt, user, onBack }) {
                       {h && <i className="btl-seat-in" aria-hidden="true" />}
                       <span className="btl-seat-txt">
                         <span className="btl-seat-name">{h ? <NameTag name={h.name} cos={h.cos} uid={h.uid ?? null} self={me} streak={h.streak} /> : `JOIN AS ${role}`}</span>
-                        <span className="btl-seat-role">{h ? role : pos === 'big' ? 'PF · C' : 'PG · SG · SF'}{me && <em>TAP TO LEAVE</em>}</span>
+                        <span className="btl-seat-role">{h ? role : pos === 'big' ? 'PF / C' : 'PG / SG / SF'}{me && <em>TAP TO LEAVE</em>}</span>
                       </span>
                     </button>
                   )
@@ -489,14 +487,14 @@ export function BlacktopQueue({ bt, user, onBack }) {
             ))}
             {!koth && <span className="btl-vs" aria-hidden="true">VS</span>}
           </div>
-          {first && bt.bumped && <div className="btl-bumped">{bt.bumped === 'account' ? `${bt.me.name} already has a spot in this lobby on another device or tab.` : bt.bumped === 'device' ? 'This device already has a spot in this lobby, in another tab.' : bt.bumped === 'update' ? 'King of the Hill needs the latest version of the app. Update it, then come back.' : String(bt.bumped).startsWith('cooldown:') ? `${bt.me?.name || 'Guest'} left too many games early today. Seats open again in ${String(bt.bumped).slice(9)} min.` : 'Someone grabbed that spot first. Pick another.'}</div>}
+          {first && bt.bumped && <div className="btl-bumped">{bt.bumped === 'account' ? `${bt.me.name} already has a spot in this lobby ` : bt.bumped === 'device' ? 'A spot in this lobby is already taken from here.' : bt.bumped === 'update' ? 'King of the Hill needs the latest app. Update it, then come back.' : String(bt.bumped).startsWith('cooldown:') ? `${bt.me?.name || 'Guest'} left too many games early today. Seats open again in ${String(bt.bumped).slice(9)} min.` : 'Someone grabbed that spot first. Pick another.'}</div>}
           {first && tester && !koth && <button className="ag-btn btl-btn btl-test" onClick={testFill} disabled={filling.current}>TEST · FILL WITH PLAYERS</button>}
           <div className="btl-board-foot" role="status">
             {!mySlot
               ? <span className="btl-hint"><b>{full ? 'FULL' : 'TAKE AN OPEN SPOT'}</b>{first && waiting > 0 && <small>{waiting} WATCHING</small>}</span>
               : full
-                ? <span className="btl-tip"><b>TIP-OFF</b><small>LACING UP…</small></span>
-                : <span className="btl-hint"><b>{ROOM_SIZE - seated} TO GO</b><small>STARTS AT {ROOM_SIZE}/{ROOM_SIZE} · REAL PLAYERS ONLY</small></span>}
+                ? <span className="btl-tip"><b>TIP-OFF</b><small>STARTING</small></span>
+                : <span className="btl-hint"><b>{ROOM_SIZE - seated} TO GO</b><small>STARTS AT {ROOM_SIZE}/{ROOM_SIZE}</small></span>}
           </div>
         </section>
           )
@@ -616,14 +614,14 @@ export function BlacktopChat({ bt, user, onClose, mode = 'blacktop', title = 'TE
         </div>
       )}
       <div className="btl-chat-list" ref={listRef}>
-        {bt.chat.length === 0 && <div className="btl-chat-empty"><IconChat size={24} /><span>{mode === 'blacktop-lobby' ? 'SAY WHAT\'S UP TO THE LOBBY' : 'SAY WHAT\'S UP TO YOUR SQUAD'}</span></div>}
+        {bt.chat.length === 0 && <div className="btl-chat-empty"><IconChat size={24} /><span>NO MESSAGES YET</span></div>}
         {bt.chat.map((m, i) => {
           const mine = m.from === bt.me.vid
           const prev = bt.chat[i - 1]
           const grouped = prev && prev.from === m.from && m.ts - prev.ts < 60000
           return (
             <div key={m.id} className={`btl-msg${mine ? ' is-me' : ''}${grouped ? ' is-grouped' : ''}`} onContextMenu={e => { e.preventDefault(); if (!mine) setMenu(m) }}>
-              {!grouped && !mine && <span className="btl-msg-name" onClick={() => setMenu(m)}><NameTag name={m.name} cos={m.cos} />{m.all && mode !== 'blacktop-lobby' && <i> · ALL</i>}</span>}
+              {!grouped && !mine && <span className="btl-msg-name" onClick={() => setMenu(m)}><NameTag name={m.name} cos={m.cos} />{m.all && mode !== 'blacktop-lobby' && <i>, ALL</i>}</span>}
               <span className="btl-msg-text">{m.text}</span>
             </div>
           )
@@ -649,13 +647,13 @@ export function BlacktopChat({ bt, user, onClose, mode = 'blacktop', title = 'TE
             <li>No links. Messages are filtered.</li>
             <li>Press and hold (or right-click) a message to report or block someone.</li>
           </ul>
-          <p>Breaking the rules gets you muted or banned. <a href="/terms" target="_blank" rel="noreferrer">Terms</a> · <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('bap:menu'))}>Contact us</button></p>
-          <button className="ag-btn ag-cta btl-btn" onClick={agree}>I AGREE · LET ME CHAT</button>
+          <p>Breaking the rules gets you muted or banned. <a href="/terms" target="_blank" rel="noreferrer">Terms</a> <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('bap:menu'))}>Contact us</button></p>
+          <button className="ag-btn ag-cta btl-btn" onClick={agree}>I AGREE</button>
         </div>
       ) : <>
         <div className="btl-quick">{QUICK.map(q => <button key={q} className="ag-chip" onClick={() => send(q)}>{q}</button>)}</div>
         <form className="btl-chat-form" onSubmit={e => { e.preventDefault(); send(text) }}>
-          <input ref={inputRef} value={text} onChange={e => { setText(e.target.value); bt.typing?.() }} maxLength={120} placeholder={mode === 'blacktop-lobby' ? 'Message the lobby…' : 'Message your squad…'} enterKeyHint="send" autoComplete="off" />
+          <input ref={inputRef} value={text} onChange={e => { setText(e.target.value); bt.typing?.() }} maxLength={120} placeholder={mode === 'blacktop-lobby' ? 'Message the lobby…' : 'Message the squad…'} enterKeyHint="send" autoComplete="off" />
           <button className="btl-send" type="submit" disabled={!text.trim()} aria-label="Send"><IconSend size={20} /></button>
         </form>
       </>}
@@ -665,8 +663,8 @@ export function BlacktopChat({ bt, user, onClose, mode = 'blacktop', title = 'TE
 
 // the server had to change the build he made (blacktopCore courtChanges): one plain line why, never a silent 67
 const courtNote = c => (!c ? null : c.built
-  ? "Your build didn't reach the court, so the blacktop built one for you."
-  : `${c.free} of your picks didn't reach the court, so free agents play ${c.free === 1 ? 'that spot' : 'those spots'}.`)
+  ? "The build didn't reach the court, so the blacktop built one."
+  : `${c.free} ${c.free === 1 ? 'pick' : 'picks'} didn't reach the court, so free agents play ${c.free === 1 ? 'that spot' : 'those spots'}.`)
 
 // Every player's build in the game, grade by grade, with the points they have so far: on the game screen
 // itself, under the play-by-play (line: { [id]: { pts, run } }, as of what's been shown)
@@ -693,7 +691,7 @@ const BuildsRow = memo(function BuildsRow({ p, me, hasLine, pts, run }) {
   return (
     <div className={`btg-builds-p${me ? ' is-me' : ''}`}>
       <span className="btg-builds-who">
-        <span className="btg-builds-id"><b>{asBot(p) ? p.name : <NameTag name={p.name} cos={p.cos} self={me} streak={p.streak} />}</b><small>{arch && <><em>{arch}</em> · </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small></span>
+        <span className="btg-builds-id"><b>{asBot(p) ? p.name : <NameTag name={p.name} cos={p.cos} self={me} streak={p.streak} />}</b><small>{arch && <><em>{arch}</em>, </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small></span>
         {hasLine && <span className={`btg-builds-n${run >= 2 ? ' is-hot' : ''}`}>{pts}<small>PTS</small></span>}
         <span className="btg-builds-n is-ovr">{ovr ?? '–'}<small>OVR</small></span>
       </span>
@@ -841,7 +839,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
       <div className="ag-screen ag-screen--bucket bt-game btg btg-reveal">
         {watch && <WatchBar bt={bt} />}
         <div className="btg-rv">
-          <div className="btg-rv-top"><b>BLACKTOP · FIRST TO 11</b><span>{size}V{size}</span></div>
+          <div className="btg-rv-top"><b>BLACKTOP, FIRST TO 11</b><span>{size}V{size}</span></div>
           <div className="btg-rv-grid">
             {squads.map((sq, t) => (
               <div key={t} className={`btg-rv-team bt-t${t}`}>
@@ -851,7 +849,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
                     <Av name={p.name} bot={asBot(p)} team={t} size={40} cos={p.cos} self={p.id === bt.me.vid} />
                     <span className="btg-rv-txt">
                       <b><Who p={p} meVid={bt.me.vid} plate streak={runOf(bt, p)} />{captainOf(match, t)?.vid === p.id && <i>C</i>}</b>
-                      <small>{archOf(p) && <><em>{archOf(p)}</em> · </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small>
+                      <small>{archOf(p) && <><em>{archOf(p)}</em>, </>}{p.pos === 'big' ? 'BIG' : 'GUARD'}</small>
                     </span>
                     <span className="btg-rv-ovr">{liveOvr(p) ?? '–'}<small>OVR</small></span>
                   </div>
@@ -882,7 +880,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
           <div className="btg-star-id">
             <span className="btg-star-lbl">{label}</span>
             <span className="btg-star-name"><Who p={p} meVid={bt.me.vid} plate link={watch} streak={runOf(bt, p)} /></span>
-            <span className="btg-star-sub">{names[p.team]} · {p.pos === 'big' ? 'BIG' : 'GUARD'}</span>
+            <span className="btg-star-sub">{names[p.team]}, {p.pos === 'big' ? 'BIG' : 'GUARD'}</span>
           </div>
           <div className="btg-stats">
             {[['PTS', s.pts], ['FG', `${s.fgm ?? 0}/${s.fga ?? 0}`], ['AST', s.ast], ['REB', s.reb], ['STL', s.stl], ['BLK', s.blk]].map(([k, v]) => <span key={k} className={v === 0 ? 'is-zero' : ''}>{v ?? 0}<small>{k}</small></span>)}
@@ -899,7 +897,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
             <div className={`btg-fin ${won || watch ? 'is-win' : 'is-loss'}`}>
               <div className="btg-fin-top">
                 <span className="btg-fin-tag">FINAL</span>
-                <span className="btg-fin-sub">BLACKTOP · FIRST TO 11</span>
+
                 {!watch && <span className="btg-fin-wl" aria-label={won ? 'Win' : 'Loss'}>{won ? 'W' : 'L'}</span>}
               </div>
               {[0, 1].map(t => (
@@ -918,7 +916,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
               {watch && <button className="ag-btn btl-btn" onClick={() => { sfx('tap'); bt.exit() }}>BACK TO BLACKTOP</button>}
               {!watch && (bt.server || humans > 1) && (
                 <button className="ag-btn btl-btn" onClick={() => { bt.voteRematch(); sfx('tap') }} disabled={bt.rematchVotes.has(bt.me.vid)}>
-                  {bt.rematchVotes.has(bt.me.vid) ? `WAITING FOR ${bt.server ? 'THE SQUAD' : 'SQUADS'} · ${votes}/${humans}` : `RUN IT BACK${humans > 1 && votes ? ` · ${votes}/${humans}` : ''}`}
+                  {bt.rematchVotes.has(bt.me.vid) ? `WAITING FOR ${bt.server ? 'THE SQUAD' : 'SQUADS'}, ${votes}/${humans}` : `RUN IT BACK${humans > 1 && votes ? `, ${votes}/${humans}` : ''}`}
                 </button>
               )}
               {!watch && <button className="ag-btn btl-btn btl-btn--line" onClick={bt.exit}>LEAVE THE BLACKTOP</button>}
@@ -964,9 +962,9 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
       const mates = game.teams[myTeam].filter(p => p.id !== h)
       // a pass says what the teammate does with it (the engine plays exactly that): a shooter catches and shoots
       const opts = [...offCallsFor(size).filter(c => c !== 'pass'), ...mates.map(p => ({ v: `pass:${p.id}`, label: 'PASS →', sub: firstName(p.name) }))]   // what he does with it, the play decides
-      callBar = <CallBar glide key={calling.pn} offense head="BALL IN HAND · CALL IT" options={opts} picked={bt.myCalls?.[calling.pn] ?? null} onPick={pick} />
-    } else if (dfd === bt.me.vid) callBar = <CallBar glide key={calling.pn} offense={false} head={`GUARDING ${firstName(nm(h))} · CALL IT`} options={defCallsFor(size)} picked={bt.myCalls?.[calling.pn] ?? null} onPick={pick} />
-    else onBall = `${firstName(nm(h))} HAS THE BALL · ${firstName(nm(dfd))} IS ON HIM`
+      callBar = <CallBar glide key={calling.pn} offense head="BALL IN HAND. CALL IT" options={opts} picked={bt.myCalls?.[calling.pn] ?? null} onPick={pick} />
+    } else if (dfd === bt.me.vid) callBar = <CallBar glide key={calling.pn} offense={false} head={`GUARDING ${firstName(nm(h))}. CALL IT`} options={defCallsFor(size)} picked={bt.myCalls?.[calling.pn] ?? null} onPick={pick} />
+    else onBall = `${firstName(nm(h))} HAS THE BALL, ${firstName(nm(dfd))} IS ON HIM`
   }
   const side = t => <BugTeam t={t} name={names[t]} pts={score[t]} lead={score[t] > score[1 - t]} ball={!over && play?.poss === t} mine={myTeam === t} from={pipFrom.current[t]} />
 
@@ -997,7 +995,7 @@ export function BlacktopGame({ bt, user, photoFor, onOpenChat, unread }) {
           {/* the lower third: the play that just happened */}
           {now
             ? <div className={`btg-l3 bt-t${now.team}${now.big ? ' is-big' : ''}${now.type === 'milestone' ? ' is-ms' : ''}`} aria-live="polite"><div key={now.id} className="btg-l3-in" style={{ display: 'contents' }}><span className="btg-l3-tag">{playTag(now)}</span><span className="btg-l3-text">{now.text}</span></div></div>
-            : <div className="btg-l3 is-idle"><span /><span className="btg-l3-text">1s AND 2s · MAKE IT, TAKE IT</span></div>}
+            : <div className="btg-l3 is-idle"><span /><span className="btg-l3-text">1s AND 2s. MAKE IT, TAKE IT</span></div>}
         </div>
         <div className="btg-side">
           {!watch && <EmoteBar emotes={EMOTES} onEmote={bt.emote} />}
