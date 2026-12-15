@@ -158,19 +158,19 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
   // (phone, app overhaul: the pool and the positions on one screen; the conferences and the recent seasons are sections under them)
   const fit = usePhoneFit()
   const [more, setMore] = useState('confs')
-  const poolTag = progress && poolOf(progress.pool) === 'alltime' ? ' · All-Time' : ''
-  const clsTag = progress?.cls0 != null ? ` · ${CLASS_NAME[classAt(progress.cls0, progress.history?.length ?? 0)]}` : ''
+  const poolTag = progress && poolOf(progress.pool) === 'alltime' ? ', All-Time' : ''
+  const clsTag = progress?.cls0 != null ? `, ${CLASS_NAME[classAt(progress.cls0, progress.history?.length ?? 0)]}` : ''
   // (a season still being played: no record yet, and it isn't in Recent Seasons until it's over. The season is saved as it's
   // simulated, so the home card used to show the final record before he'd played it: the owner, 2026-11-12)
   const playing = !!progress?.result && !progress.off?.open && progress.stage !== 'final'
   const past = playing ? seasons.slice(1) : seasons
   const resumeLine = progress && (progress.result
-    ? `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}${clsTag} · ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? ' · in season' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
-    : `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag} · ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${progress.twoWay ? TW_TYPES.length : POS[progress.pos].types.length} traits`)
+    ? `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}${clsTag}, ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? '' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
+    : `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}, ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${progress.twoWay ? TW_TYPES.length : POS[progress.pos].types.length} traits`)
   return (
     <div className={`ag-screen cfb-screen cfb-entry${fit ? ' ovh-fit cfb-fit' : ''}`}>
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">FOOTBALL</span><h1 className="ag-h1">College Football</h1></div>
+        <div><h1 className="ag-h1">College Football</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Home"><IconClose size={16} /></button>
       </div>
       <div className="ag-screen-body">
@@ -211,14 +211,14 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
             )) : <SkChips n={10} label="Loading the conferences" />}
           </div>
         </section>}
-        {fit && more === 'past' && past.length === 0 && <p className="cr-note ovh-empty">A season goes here once it's played: the school, the record and what it won.</p>}
+        {fit && more === 'past' && past.length === 0 && <p className="cr-note ovh-empty">No seasons yet</p>}
         {(!fit || more === 'past') && past.length > 0 && (
           <section className="cfb-past" aria-label="Recent seasons">
             <h2 className="cfb-label">RECENT SEASONS</h2>
             {past.slice(0, 5).map(s => (
               <div key={s.at} className="cfb-past-row">
                 <img src={cfbLogoDark(s.team)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
-                <span className="cfb-past-main"><b>{s.teamName} {s.record}</b><small>{s.pos.toUpperCase()} · {s.ovr} OVR{s.finalRank ? ` · Final No. ${s.finalRank}` : ''}</small></span>
+                <span className="cfb-past-main"><b>{s.teamName} {s.record}</b><small>{s.pos.toUpperCase()}, {s.ovr} OVR{s.finalRank ? `, Final No. ${s.finalRank}` : ''}</small></span>
                 <span className="cfb-past-tags">{s.pool === 'alltime' && <i className="is-at">ALL-TIME</i>}{s.sandbox && <i className="is-sb">SANDBOX</i>}{s.title && <i className="is-gold">NATIONAL CHAMPS</i>}{s.heisman && <i>HEISMAN</i>}{!s.title && s.cfp && <i>CFP</i>}</span>
               </div>
             ))}
@@ -241,7 +241,7 @@ const cleanName = v => v.replace(/[^A-Za-zÀ-ſ' .-]/g, '').replace(/\s+/g, ' ')
 // college seasons and, through Enter the NFL Draft, his Career's; left empty, he goes by the username
 // cls / onCls (the first school only): his class, the four-way switch under the name. compete: an upperclassman plays
 // wherever he signs (a job to win in camp); an underclassman behind a better starter is that school's backup
-function OffersScreen({ eyebrow, title, name, pos, ovr, card, stock, offers, teamsBy, confOf, current = null, onCommit, onClose, onAny, nameValue = '', onName = null, cls = null, onCls = null, compete = true }) {
+function OffersScreen({ eyebrow = null, title, name, pos, ovr, card, stock, offers, teamsBy, confOf, current = null, onCommit, onClose, onAny, nameValue = '', onName = null, cls = null, onCls = null, compete = true }) {
   const [picked, setPicked] = useState(null)
   const sel = picked ? offers.find(o => o.short === picked) : null
   const schoolOf = short => String(teamsBy[short]?.school ?? short).toUpperCase()
@@ -250,15 +250,15 @@ function OffersScreen({ eyebrow, title, name, pos, ovr, card, stock, offers, tea
   return (
     <div className="ag-screen cfb-screen cfbr cfbo">
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">{eyebrow}</span><h1 className="ag-h1">{title}</h1></div>
+        <div>{eyebrow && <span className="ag-eyebrow">{eyebrow}</span>}<h1 className="ag-h1">{title}</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Back"><IconClose size={16} /></button>
       </div>
       <div className="ag-screen-body">
         <section className="cfbr-card">
-          <div className="cfbr-who"><small>{CFB_POS[pos].name.toUpperCase()}{current ? ` · ${String(teamsBy[current]?.school ?? current).toUpperCase()}` : ''}</small>{onName
+          <div className="cfbr-who"><small>{CFB_POS[pos].name.toUpperCase()}{current ? `, ${String(teamsBy[current]?.school ?? current).toUpperCase()}` : ''}</small>{onName
             ? (
               <div className="cfbr-name">
-                <span id="cfbr-name-l">NAME YOUR PLAYER</span>
+                <span id="cfbr-name-l">NAME THE PLAYER</span>
                 <div className="cfbr-name-row">
                 <input className="cfbr-name-in" aria-labelledby="cfbr-name-l" value={nameValue} onChange={e => onName(cleanName(e.target.value))} placeholder="TYPE A NAME" autoComplete="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done" aria-label="Player name" onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
                 <svg className="cfbr-name-pen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
@@ -615,20 +615,20 @@ export default function CFBMode({ user, onHome, onCareer }) {
   if (!data || (era === 'alltime' && !legends)) {
     return (
       <div className="ag-screen cfb-screen cfb-loading">
-        <div className="ag-screen-head"><div><span className="ag-eyebrow">FOOTBALL</span><h1 className="ag-h1">College Football</h1></div><button className="ag-round-btn" onClick={close} aria-label="Home"><IconClose size={16} /></button></div>
-        <p className="cfb-wait">{failed ? 'College Football didn\'t load. Check the connection and open it again.' : era === 'alltime' && data ? 'Loading the legends…' : 'Loading the rosters…'}</p>
+        <div className="ag-screen-head"><div><h1 className="ag-h1">College Football</h1></div><button className="ag-round-btn" onClick={close} aria-label="Home"><IconClose size={16} /></button></div>
+        <p className="cfb-wait">{failed ? 'Couldn\'t connect. Try again.' : era === 'alltime' && data ? 'Loading the legends…' : 'Loading the rosters…'}</p>
       </div>
     )
   }
   if (phase === 'season' && result && moving && portal) {
     return (
       <>
-        <OffersScreen eyebrow={`${who.toUpperCase()} · TRANSFER PORTAL`} title="Transfer" name={who} pos={pos} ovr={portal.ovr}
+        <OffersScreen title="Transfer" name={who} pos={pos} ovr={portal.ovr}
           card={portal.card} stock={portal.stock} offers={portal.offers} teamsBy={teamsBy} confOf={confOf} current={result.team?.short} compete={!isUnder(classAt(cls0, history.length + 1))}
           onCommit={short => { sfx('whistle'); another(schools.find(t => t.short === short) ?? teamsBy[short]) }}
           onClose={() => setMoving(false)}
           onAny={sandboxOn ? () => setAnyMove(true) : null} />
-        {anyMove && <TeamPickerModal onSelect={another} onCancel={() => setAnyMove(false)} build={nextBuild} anyTeam teams={schools.filter(t => t.short !== result.team?.short)} teamOf={c => c.school} eyebrow="College Football · Transfer" />}
+        {anyMove && <TeamPickerModal onSelect={another} onCancel={() => setAnyMove(false)} build={nextBuild} anyTeam teams={schools.filter(t => t.short !== result.team?.short)} teamOf={c => c.school} eyebrow="Transfer" />}
       </>
     )
   }
@@ -651,13 +651,13 @@ export default function CFBMode({ user, onHome, onCareer }) {
   if (phase === 'build' && offering && recruit) {
     return (
       <>
-        <OffersScreen eyebrow={`${who.toUpperCase()} · RECRUITING`} title="Offers" name={who} nameValue={playerName} onName={setPlayerName} pos={pos} ovr={ovrNow}
+        <OffersScreen title="Offers" name={who} nameValue={playerName} onName={setPlayerName} pos={pos} ovr={ovrNow}
           card={recruit.card} offers={recruit.offers} teamsBy={teamsBy} confOf={confOf}
           cls={classAt(cls0, 0)} onCls={setCls0} compete={!isUnder(classAt(cls0, 0))}
           onCommit={short => { sfx('whistle'); teamPicked(schools.find(t => t.short === short) ?? teamsBy[short]) }}
           onClose={() => setOffering(false)}
           onAny={sandboxOn ? () => setPicker(true) : null} />
-        {picker && <TeamPickerModal onSelect={teamPicked} onCancel={() => setPicker(false)} build={build} isPlus={sandboxOn} teams={schools} teamOf={c => c.school} eyebrow="College Football · Simulate Season" />}
+        {picker && <TeamPickerModal onSelect={teamPicked} onCancel={() => setPicker(false)} build={build} isPlus={sandboxOn} teams={schools} teamOf={c => c.school} eyebrow="College Football" />}
       </>
     )
   }
@@ -672,8 +672,8 @@ export default function CFBMode({ user, onHome, onCareer }) {
           story={story} onStory={setStory} photoOf={photoOf}
           key={result.seed}
           userYear={cls} season={2026}
-          roleNote={result.role === 'backup' ? `${CLASS_NAME[cls]} · backup to ${result.starterName ?? 'the starter'}` : `${CLASS_NAME[cls]} · ${P.arch(P.ovr(build, P.types), build, P.types)}`}
-          seasonNote={[era === 'alltime' ? 'All-Time build' : null, `${CLASS_NAME[cls]} season`, history.length ? (history[history.length - 1].school === result.team?.short ? `back at ${result.team?.school ?? result.team?.name}` : `transferred from ${history[history.length - 1].schoolName}`) : null].filter(Boolean).join(' · ')}
+          roleNote={result.role === 'backup' ? `${CLASS_NAME[cls]}, backup to ${result.starterName ?? 'the starter'}` : `${CLASS_NAME[cls]}, ${P.arch(P.ovr(build, P.types), build, P.types)}`}
+          seasonNote={[era === 'alltime' ? 'All-Time build' : null, `${CLASS_NAME[cls]} season`, history.length ? (history[history.length - 1].school === result.team?.short ? `back at ${result.team?.school ?? result.team?.name}` : `transferred from ${history[history.length - 1].schoolName}`) : null].filter(Boolean).join(', ')}
           onAgain={() => { setPickEra(era); setPhase('pick'); window.scrollTo(0, 0) }}
           onDraft={canDeclare(cls) ? () => setDrafting(true) : null}
           onReturn={canReturn ? () => openOff('return') : null}

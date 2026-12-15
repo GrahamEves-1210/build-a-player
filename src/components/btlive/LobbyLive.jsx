@@ -67,7 +67,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
   const live = !!seat && !over && !called
   useEffect(() => {
     if (!live) return
-    setLiveLock({ title: 'Leave the game?', body: koth ? 'King of the Hill goes on without you. It counts as a loss on your Blacktop record and your online rating.' : 'The game goes on without you and the CPU takes your man. It counts as a loss on your Blacktop record and your online rating.', forfeit: () => forfeit() })
+    setLiveLock({ title: 'Leave the game?', body: koth ? 'King of the Hill plays on without him. It counts as a loss on the Blacktop record and the online rating.' : 'The CPU takes his man for the rest of the game. It counts as a loss on the Blacktop record and the online rating.', forfeit: () => forfeit() })
     const un = e => { e.preventDefault(); e.returnValue = '' }
     window.addEventListener('beforeunload', un)
     return () => { setLiveLock(null); window.removeEventListener('beforeunload', un) }
@@ -84,7 +84,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
     const pts = (res.stats ?? []).map(s => s?.pts ?? 0)
     const mvp = size === 2 && pts.length > 0 && pts[i] === Math.max(...pts) && pts[i] > 0
     const xp = (won ? 40 : 15) + (mvp ? 20 : 0), coins = (won ? 35 : 15) + (mvp ? 10 : 0)
-    const label = koth ? (won ? 'King of the Hill win' : 'King of the Hill game') : won ? (mvp ? 'Blacktop win · MVP' : 'Blacktop win') : 'Blacktop game'
+    const label = koth ? (won ? 'King of the Hill win' : 'King of the Hill game') : won ? (mvp ? 'Blacktop win, MVP' : 'Blacktop win') : 'Blacktop game'
     window.dispatchEvent(new CustomEvent('bap:xp', { detail: { xp, coins, label } }))
     window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won, mvp, line: res.stats?.[i] ?? null, bots: false, score: res.score, team: koth ? i : t, size } }))
     bt.finish()
@@ -113,7 +113,7 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
         <header className="btlv-menu-head"><span /><h1>{title}</h1><span className="btlv-tag">{code}</span></header>
         <div className="btlv-wait-body">
           <p className="btlv-wait-big">{line === 'gone' ? 'THIS GAME IS OVER' : line === 'open' ? 'TIPPING OFF' : 'CONNECTING'}</p>
-          <p className="btlv-wait-n">{(bt.match?.players ?? []).map(p => p.name || 'Guest').join(' · ')}</p>
+          <p className="btlv-wait-n">{(bt.match?.players ?? []).map(p => p.name || 'Guest').join(', ')}</p>
           {line === 'open' && <NetBadges net={link.current?.net} nq={nq?.q} names={nq?.names} me={nq?.i ?? -1} />}
           {line === 'gone' && <button className="btlv-ghost" onClick={onMenu}>BACK TO BLACKTOP</button>}
         </div>

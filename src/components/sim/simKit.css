@@ -64,34 +64,13 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-head-name.is-long { font-size: 26px; }
 @media (min-width: 1024px) { .sk-head-name.is-long { font-size: 36px; } }
 
-/* the season as a track: nodes on one rail, done (filled, a check), on (lit in the sport's colour), ahead (muted, numbered) */
-.sk-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 2px 0 0; padding: 0; list-style: none; min-width: 0; }
-.sk-steps > li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; text-align: center; }
-/* the rail into each node from the one before it */
-.sk-steps > li + li::before { content: ''; position: absolute; top: 12px; right: 50%; width: 100%; height: 2px; background: var(--bap-rule); transform: translateY(-50%); }
-.sk-steps > li.is-done + li::before { background: var(--bap-accent); }
-.sk-step-node {
-  position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%;
-  border: 2px solid var(--bap-rule); background: var(--bap-bg); color: var(--bap-text-3);
-  font-family: var(--bap-display); font-size: 13px; line-height: 1;
-}
-.sk-step-node svg { width: 14px; height: 14px; }
-.sk-steps > li.is-done .sk-step-node { border-color: var(--bap-accent); background: var(--bap-accent); color: var(--bap-on-accent); }
-.sk-steps > li.is-on .sk-step-node { border-color: var(--bap-accent); color: var(--bap-accent-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bap-accent) 22%, transparent); }
-.sk-step-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-transform: uppercase; }
-.sk-steps > li.is-done .sk-step-lbl { color: var(--bap-text-2); }
+/* the season's stages as plain words: the one on in white, the rest dim */
+.sk-steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 0; padding: 0; list-style: none; min-width: 0; }
+.sk-steps > li { min-width: 0; }
+.sk-step-lbl { font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-transform: uppercase; white-space: nowrap; }
 .sk-steps > li.is-on .sk-step-lbl { color: var(--bap-text-1); }
-/* a phone with more stages than fit (the college seasons): the nodes carry the track, only the stage on is named */
-@media (max-width: 640px) {
-  .sk-steps.is-dense .sk-step-lbl { visibility: hidden; }
-  .sk-steps.is-dense > li.is-on .sk-step-lbl { visibility: visible; overflow: visible; }
-  .sk-steps.is-dense > li.is-on:first-child { align-items: flex-start; }
-  .sk-steps.is-dense > li.is-on:last-child { align-items: flex-end; }
-}
 @media (min-width: 1024px) {
   .sk-head .bap-eyebrow { font-size: 15px; }
-  .sk-step-node { width: 28px; height: 28px; font-size: 15px; }
-  .sk-steps > li + li::before { top: 14px; }
   .sk-step-lbl { font-size: 15px; letter-spacing: 1.8px; }
   .sk-grade small { font-size: 14px; }
   .sk-grade b { width: 32px; height: 32px; font-size: 16px; }
@@ -105,7 +84,6 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-five-spot { font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.6px; line-height: 1; color: var(--bap-text-3); }
 .sk-five-p.is-me .sk-five-name { color: var(--bap-text-1); }
 .sk-five-p.is-me .sk-five-spot { color: var(--bap-accent-ink); }
-.sk-five-p.is-me .sk-five-name { box-shadow: inset 0 -2px 0 var(--bap-accent); padding-bottom: 3px; }
 
 /* what shows on one size only (a block that sits in the rail on a computer and in the column on a phone) */
 @media (min-width: 1024px) { .sk-phone { display: none !important; } }
@@ -652,7 +630,7 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
 .sk-ss-table + .sk-ss-table { border-top: 1px solid var(--bap-rule); }
 .sk-ss-table col, .sk-ss-table th, .sk-ss-table td { padding: 0; }
 .sk-ss-table thead th { height: 30px; padding: 0 8px; vertical-align: bottom; padding-bottom: 6px; font-family: var(--bap-label); font-weight: 400; font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-align: right; text-transform: uppercase; white-space: nowrap; border-bottom: 1px solid var(--bap-hair); }
-.sk-ss-table thead th.is-lead { color: var(--bap-text-1); box-shadow: inset 0 -2px 0 var(--team, var(--bap-accent)); }
+.sk-ss-table thead th.is-lead { color: var(--bap-text-1); }
 .sk-ss-rowlbl { width: 74px; text-align: left !important; padding-left: 14px !important; }
 .sk-ss-table tbody th.sk-ss-rowlbl { font-family: var(--bap-label); font-weight: 400; font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-transform: uppercase; white-space: nowrap; }
 .sk-ss-table tbody td { height: 44px; padding: 0 8px; font-family: var(--bap-display); font-weight: 400; font-size: 24px; line-height: 1; color: var(--bap-text-1); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

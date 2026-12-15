@@ -27,7 +27,10 @@ export function useCollegeMoments(c, s, result) {
   return { moments, n, close: () => setOpen(null) }
 }
 
-const pct = x => Math.min(99, Math.max(1, Math.round(x * 100)))
+// the stakes and the matchup in a coach's words, not the engine's odds
+const ifMade = x => (x >= 0.995 ? 'they win the game' : x >= 0.75 ? 'they should win it' : x >= 0.5 ? 'it swings their way' : 'they stay in it')
+const ifMissed = x => (x <= 0.005 ? 'they lose it' : x <= 0.25 ? 'they are in deep trouble' : x <= 0.5 ? 'it is an uphill fight' : 'they can still win it')
+const billing = x => (x >= 0.65 ? 'favored' : x >= 0.45 ? 'a toss-up' : 'the underdog')
 const WON = { title: () => 'National champions.', 'conf-title': s => `${s.name.replace(/ (Championship|final)$/, '')} champions.`, bowl: s => `${s.name} champions.`, cfp: () => 'Advancing.', ncaa: () => 'Advancing.', nit: () => 'NIT champions.' }
 const LOST = { title: () => 'Lost the title game.', 'conf-title': () => 'Lost the title game.', bowl: s => `Lost the ${s.name}.`, cfp: () => 'Eliminated.', ncaa: () => 'Eliminated.', nit: () => 'Lost the NIT final.' }
 
@@ -53,7 +56,7 @@ export default function CollegeMoment({ c, setCareer, s, result, n, build, team,
   const vsName = `${g.meta?.oppRank ? `NO. ${g.meta.oppRank} ` : g.oppSeed ? `NO. ${g.oppSeed} SEED ` : ''}${String(oppName).toUpperCase()}`
   const frame = body => (
     <div className="ag-screen cfb-screen cfbm" role="dialog" aria-modal="true" aria-label={name}>
-      <div className="ag-screen-head"><div><span className="ag-eyebrow">{String(c.name).toUpperCase()} · {String(team.school ?? team.short).toUpperCase()}</span><h1 className="ag-h1">{name}</h1></div></div>
+      <div className="ag-screen-head"><div><span className="ag-eyebrow">{String(team.school ?? team.short).toUpperCase()}</span><h1 className="ag-h1">{name}</h1></div></div>
       <div className="ag-screen-body"><div className="cr-po">{body}</div></div>
     </div>
   )
@@ -63,7 +66,7 @@ export default function CollegeMoment({ c, setCareer, s, result, n, build, team,
     return frame(
       <>
         <div className={`ag-card cr-po-result ag-pop${g.won ? ' is-w' : ' is-l'}`}>
-          <span className="ag-eyebrow">FINAL{g.ot ? ` · ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}</span>
+          <span className="ag-eyebrow">FINAL{g.ot ? `/${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}</span>
           <div className="cr-po-board">
             {[[team, g.mySc, g.won], [opp, g.oppSc, !g.won]].map(([t, sc, up]) => (
               <div key={t.short} className={`cr-po-side${up ? ' is-up' : ''}`} style={{ '--tc': t.color ?? '#26302c' }}>
@@ -73,14 +76,14 @@ export default function CollegeMoment({ c, setCareer, s, result, n, build, team,
             ))}
           </div>
           <b>{head}</b>
-          <small>{lineOf(g)} · the moment went {!entry.hit ? 'wrong' : entry.score >= 0.85 ? 'perfectly' : 'right'}{entry.note ? <> · {entry.note}</> : null}</small>
+          <small>{lineOf(g)}{entry.note ? <>. {entry.note}</> : null}</small>
         </div>
         <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('tap'); onClose() }}>BACK TO THE SEASON <IconArrow size={16} /></button>
       </>,
     )
   }
   if (!pl) return null
-  const stakes = `Land it: ${pl.hit >= 0.995 ? 'they win the game' : `about ${pct(pl.hit)}% to win`}. Miss it: ${pl.miss <= 0.005 ? 'they lose it' : `about ${pct(pl.miss)}%`}.`
+  const stakes = `Make the play and ${ifMade(pl.hit)}. Miss it and ${ifMissed(pl.miss)}.`
   if (step === 'game') return frame(
     <>
       <div className="cr-po-head"><span className="ag-eyebrow">VS {vsName}</span><small className="cr-po-stakes">{pl.sit.line}{pl.sit.tail ? ` ${pl.sit.tail}` : ''} {stakes}</small></div>
@@ -93,7 +96,7 @@ export default function CollegeMoment({ c, setCareer, s, result, n, build, team,
     <div className="ag-card cr-po-card ag-pop">
       <span className="ag-eyebrow">VS {vsName}</span>
       <div className="cr-po-match"><img src={logo(team.short)} alt={team.short} /><i>vs</i><img src={logo(opp.short)} alt={opp.short} /></div>
-      <small>{where} · {pct(pl.all)}% to win the game</small>
+      <small>{where}, {billing(pl.all)}</small>
       <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); setStep('game') }}>PLAY THE GAME <IconArrow size={16} /></button>
     </div>,
   )

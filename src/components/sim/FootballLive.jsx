@@ -19,12 +19,12 @@ const clockOf = (gs, ot) => {
   const isOT = ot && gs >= GAME_SECS
   const q = isOT ? 4 : Math.min(3, Math.floor(gs / 900))
   const left = isOT ? Math.max(0, OT_EXTRA - (gs - GAME_SECS)) : 900 - (gs % 900)
-  return { q, label: `${isOT ? 'OT' : `Q${q + 1}`} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }
+  return { q, label: `${isOT ? 'OT' : `Q${q + 1}`} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }
 }
 const playWord = e => (e.label === 'TD + 2PT' ? 'touchdown, two-point try good' : e.label === 'TD' ? (e.pts === 6 ? 'touchdown, extra point no good' : 'touchdown') : e.label === 'FG' ? 'field goal' : e.label === 'SAFETY' ? 'safety' : 'score')
 
 // playsInto: the page shows the scoring plays itself (the side rail on a computer): it's handed { rows, phase, label }
-export default function FootballLive({ round, opponent, home, weather = null, mySc, oppSc, won, overtime, team, opp = null, isFinal, titleGame = null, onDone, speed = 1, paused = false, onSpeed, onPause, words = {}, neutral = null, playsInto = null, nextLabel = null, doneLabel = 'Continue' }) {
+export default function FootballLive({ round, opponent, home, weather = null, mySc, oppSc, won, overtime, team, opp = null, isFinal, titleGame = null, onDone, speed = 1, paused = false, onSpeed, onPause, words = {}, neutral = null, playsInto = null, nextLabel = null, doneLabel = 'Continue', userName = null }) {
   const W = { final: 'Super Bowl', champ: 'Champions', win: 'Advancing', loss: 'Eliminated', ...words }
   const oppTeam = TEAM_BY_NAME[opponent]
   const O = { name: opponent, short: opp?.short ?? oppTeam?.short ?? opponent.split(' ').slice(-1)[0].slice(0, 4).toUpperCase(), logo: opp?.logo ?? oppTeam?.logo ?? null, color: opp?.color ?? oppTeam?.color ?? '#888' }
@@ -81,13 +81,13 @@ export default function FootballLive({ round, opponent, home, weather = null, my
     return () => clearInterval(S.iv)
   }, [phase, speed, paused])
 
-  const me = { short: team?.short ?? 'YOU', logo: team?.logo, color: team?.color, score: score.my, me: true }
+  const me = { short: team?.short ?? String(userName || 'Guest').toUpperCase(), logo: team?.logo, color: team?.color, score: score.my, me: true }
   const them = { short: O.short, logo: O.logo, color: O.color, score: score.opp }
   const ck = clockOf(gs, overtime)
   const progress = overtime && gs >= GAME_SECS ? (gs - GAME_SECS) / (OT_EXTRA - 1) : gs / (GAME_SECS - 1)
   const last = shown[shown.length - 1]
   const isNeutral = neutral ?? round === W.final
-  const info = [isNeutral ? 'Neutral site' : home ? 'Home' : 'Away', weather ? WEATHER[weather] ?? weather : null].filter(Boolean).join(' · ')
+  const info = [isNeutral ? 'Neutral site' : home ? 'Home' : 'Away', weather ? WEATHER[weather] ?? weather : null].filter(Boolean).join(', ')
   let runMy = 0, runOpp = 0
   const rows = shown.map((e, i) => {
     if (e.team === 'me') runMy += e.pts; else runOpp += e.pts
@@ -101,10 +101,10 @@ export default function FootballLive({ round, opponent, home, weather = null, my
       <ScoreBug
         label={titleGame?.name ?? round} sub={titleGame?.venue ?? null} info={info} title={!!titleGame}
         away={home ? them : me} home={home ? me : them} sym={isNeutral ? 'vs' : '@'}
-        phase={phase} clock={phase === 'live' ? (otBreak ? 'End of regulation' : ck.label) : phase === 'post' ? `Final${overtime ? ' · OT' : ''}` : null}
+        phase={phase} clock={phase === 'live' ? (otBreak ? 'End of regulation' : ck.label) : phase === 'post' ? `Final${overtime ? '/OT' : ''}` : null}
         progress={phase === 'post' ? 1 : progress}
-        pop={phase === 'live' && last ? { key: shown.length, me: last.team === 'me', right: (last.team === 'me') === !!home, text: `▲ ${last.label || (last.pts === 8 ? 'TD + 2PT' : last.pts >= 6 ? 'TD' : 'FG')} · ${last.team === 'me' ? me.short : them.short}` } : null}
-        result={`${post} · ${mySc}–${oppSc}${overtime ? ' OT' : ''}`} win={won}
+        pop={phase === 'live' && last ? { key: shown.length, me: last.team === 'me', right: (last.team === 'me') === !!home, text: `▲ ${last.team === 'me' ? me.short : them.short} ${last.label || (last.pts === 8 ? 'TD + 2PT' : last.pts >= 6 ? 'TD' : 'FG')}` } : null}
+        result={`${post} ${mySc}–${oppSc}${overtime ? ' OT' : ''}`} win={won}
       />
       <LiveControls phase={phase} won={won} nextLabel={nextLabel} doneLabel={doneLabel} onDone={() => done.current?.()}>
         <SpeedControl steps={FOOTBALL_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={finish} skipLabel={['Skip', 'to final']} />

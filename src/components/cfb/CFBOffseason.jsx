@@ -4,8 +4,7 @@ import { valToGrade } from '../../utils/simulation'
 import { gradeColor } from '../RatingsTable'
 import { IconClose } from '../app/icons'
 import { sfx } from '../../lib/juice'
-import { CFB_POS } from './cfbShared'
-import { CLASS_NAME, POINT_MARKS } from './cfbClass'
+import { CLASS_NAME } from './cfbClass'
 import { CommitBar } from './CFBOffers'
 
 // ── THE OFFSEASON: a college season's upgrade points, spent on his traits before the next one ──
@@ -33,16 +32,15 @@ export default function CFBOffseason({ career: c, onCareer, who, pos, school, cl
     if (M.canUpgrade(c, t)) { onCareer(M.spendDev(c, t)); setWhy(null); sfx('claim'); return }
     tell(pts <= 0 ? 'No upgrade points left.' : M.upgradeBlock(c, t) ?? 'That trait can’t go up right now.')
   }
-  const rule = [[3, 'National honors: the Heisman ceremony, All-America, a national award or conference Player of the Year'], [2, `${POINT_MARKS[pos].charAt(0).toUpperCase() + POINT_MARKS[pos].slice(1)}, ten wins, a conference title or the Playoff`], [1, 'Any other season']]
   return (
     <div className="ag-screen cfb-screen cfbr cfbu">
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">{who.toUpperCase()} · {CFB_POS[pos].label} · {String(school ?? '').toUpperCase()}</span><h1 className="ag-h1">Offseason</h1></div>
+        <div><span className="ag-eyebrow">{who.toUpperCase()}</span><h1 className="ag-h1">Offseason</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Back"><IconClose size={16} /></button>
       </div>
       <div className="ag-screen-body">
         <section className="cfbr-card cfbu-card">
-          <div className="cfbr-who"><small>{CLASS_NAME[cls].toUpperCase()} SEASON · {String(earned.why).toUpperCase()}</small><b>+{earned.pts} {earned.pts === 1 ? 'Upgrade Point' : 'Upgrade Points'}</b></div>
+          <div className="cfbr-who"><small>{CLASS_NAME[cls].toUpperCase()} SEASON, {String(earned.why).toUpperCase()}</small><b>+{earned.pts} {earned.pts === 1 ? 'Upgrade Point' : 'Upgrade Points'}</b></div>
           <div className="cfbr-rank">
             <span><b>{pts}</b><small>{pts === 1 ? 'POINT' : 'POINTS'} TO SPEND</small></span>
             <span><b>{ovr}{ovrWas != null && ovr !== ovrWas ? <i className="cfbu-up"> +{ovr - ovrWas}</i> : null}</b><small>OVR</small></span>
@@ -61,20 +59,14 @@ export default function CFBOffseason({ career: c, onCareer, who, pos, school, cl
                 <button type="button" key={t} className={`cr-trait${can ? ' can-up' : ''}`} onClick={() => tap(t)} aria-label={`${attr?.[t]?.label ?? t}, ${valToGrade(val(t))}${can ? ', raise it' : ''}`}>
                   <span className="cr-trait-av">{photoOr(ch.photo, ch, 'cfb') ? <img src={photoOr(ch.photo, ch, 'cfb')} alt="" /> : null}</span>
                   <span className="cr-trait-txt"><b>{(attr?.[t]?.label ?? t).replace('/', '/​')}</b><small>{nick(ch.qbFull) || '—'}{ch.upgraded ? ` +${ch.upgraded}` : ''}</small>{maxed ? <em className="cr-trait-max">MAXED</em> : null}</span>
-                  <span className="cr-trait-g" style={{ background: gradeColor(val(t)) }}>{valToGrade(val(t))}{can && cost > 1 ? ` · ${cost} PTS` : ''}</span>
+                  <span className="cr-trait-g" style={{ background: gradeColor(val(t)) }}>{valToGrade(val(t))}{can && cost > 1 ? `, ${cost} PTS` : ''}</span>
                 </button>
               )
             })}
           </div>
           {why ? <p key={why.k} className="cr-why" role="status">{why.text}</p>
-            : <p className="cfbs-note">{pts > 0 ? 'Tap a trait to raise it a grade. A+ to S costs 2 points.' : 'Every point is spent.'}{pts > 0 ? ' Points he keeps carry to next offseason.' : ''}</p>}
+            : <p className="cfbs-note">{pts > 0 ? 'Tap a trait to raise it a grade.' : 'Every point is spent.'}</p>}
           {onReset && <button type="button" className="cfbs-btn cfbu-reset" onClick={() => { sfx('tap'); setWhy(null); onReset() }}>UNDO THIS OFFSEASON'S UPGRADES</button>}
-        </section>
-        <section>
-          <h2 className="cfb-label">HOW POINTS ARE EARNED</h2>
-          <table className="cfbd-table cfbu-rule">
-            <tbody>{rule.map(([n, text]) => <tr key={n} className={earned.pts === n ? 'is-on' : undefined}><td className="is-g">{n}</td><td>{text}</td></tr>)}</tbody>
-          </table>
         </section>
         <CommitBar label={cta} on onGo={onGo} />
       </div>

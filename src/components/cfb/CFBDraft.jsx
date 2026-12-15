@@ -3,8 +3,7 @@ import { valToGrade } from '../../utils/simulation'
 import { IconClose } from '../app/icons'
 import { sfx } from '../../lib/juice'
 import { accountId } from '../../lib/supabase'
-import { CFB_POS, SPOT_LABEL, spotOf, collegeGap, draftProj, projText } from './cfbShared'
-import { CLASS_NAME } from './cfbClass'
+import { collegeGap, draftProj, projText } from './cfbShared'
 
 // ── ENTER THE NFL DRAFT: a finished college season becomes a new football Career ──
 // Same position, same build, with the jump to the pros taken off his ratings first: every trait,
@@ -55,7 +54,7 @@ export default function CFBDraft({ build, types, twoWay = false, pos, result, us
   const c = result.cfb ?? {}
   const school = result.team?.school ?? result.team?.name
   const years = history.length + 1
-  const line = [years > 1 ? `${years} college seasons` : null, c.record?.final ?? `${result.wins}-${result.losses}`, (c.apPath?.length && c.apPath[c.apPath.length - 1].rank) ? `Final No. ${c.apPath[c.apPath.length - 1].rank}` : null, c.awards?.heisman?.userWon ? 'Heisman Trophy' : c.awards?.heisman?.userFinalist ? 'Heisman finalist' : null, c.draft?.label ?? null].filter(Boolean).join(' · ')
+  const line = [years > 1 ? `${years} college seasons` : null, c.record?.final ?? `${result.wins}-${result.losses}`, (c.apPath?.length && c.apPath[c.apPath.length - 1].rank) ? `Final No. ${c.apPath[c.apPath.length - 1].rank}` : null, c.awards?.heisman?.userWon ? 'Heisman Trophy' : c.awards?.heisman?.userFinalist ? 'Heisman finalist' : null, c.draft?.label ?? null].filter(Boolean).join(', ')
   const proj = draftProj(c.draft)
   const go = () => {
     if (!M || slot == null || busy) return
@@ -74,10 +73,10 @@ export default function CFBDraft({ build, types, twoWay = false, pos, result, us
     <div className="cfbd-overlay" role="dialog" aria-modal="true" aria-label="Enter the NFL Draft">
       <div className="cfbd">
         <div className="cfbd-head">
-          <div><small>{SPOT_LABEL[spotOf(pos, build)] ?? CFB_POS[pos].label} · {school}{cls ? ` · ${CLASS_NAME[cls]}` : ''}</small><h2>Enter the NFL Draft</h2></div>
+          <div><h2>Enter the NFL Draft</h2></div>
           <button className="ag-round-btn" onClick={onCancel} aria-label="Close"><IconClose size={16} /></button>
         </div>
-        <p className="cfbd-why"><b>The jump to the pros.</b> {pos === 'dl' || pos === 'db' || pos === 'lb' ? 'NFL linemen, backs and receivers' : pos === 'ol' ? 'NFL pass rushers and defensive tackles' : 'NFL defenders'} are bigger, faster and smarter than anyone he saw on Saturdays, so his ratings come down before the combine: <b>every trait drops two grades</b> (an A+ becomes an A-); {pos === 'ol' ? 'his size and his length are his' : 'his size is his size'}. He earns it back in the league the way every Career player does.{c.draft ? <> <b>His draft stock goes with him:</b> {String(c.draft.label).replace(/^Projected /, '').replace(/^./, x => x.toUpperCase())} ({projText(c.draft)}). The combine and the interviews can still move it a little.</> : null}</p>
+        <p className="cfbd-why"><b>Every trait drops two grades before the combine.</b>{c.draft ? <> Draft stock: {String(c.draft.label).replace(/^Projected /, '').replace(/^./, x => x.toUpperCase())} ({projText(c.draft)}).</> : null}</p>
         {!M ? <p className="cfbd-wait">Loading Career…</p> : (
           <>
             <table className="cfbd-table">
@@ -85,7 +84,7 @@ export default function CFBDraft({ build, types, twoWay = false, pos, result, us
               <tbody>
                 {types.filter(t => build[t]).map(t => (
                   <tr key={t}>
-                    <td>{label(t)}<small>{t === 'size' ? 'His frame · no change' : 'Down two grades'}</small></td>
+                    <td>{label(t)}<small>{t === 'size' ? 'His frame, no change' : 'Down two grades'}</small></td>
                     <td className="is-g">{valToGrade(build[t].val)}</td>
                     <td className="is-arrow" aria-hidden="true">→</td>
                     <td className="is-g is-new">{valToGrade(after[t].val)}</td>
@@ -94,18 +93,18 @@ export default function CFBDraft({ build, types, twoWay = false, pos, result, us
               </tbody>
             </table>
             <div className="cfbd-slots">
-              <span className="cfbd-slots-hd">{full ? 'EVERY CAREER SLOT IS FULL · PICK ONE TO REPLACE' : `CAREER SLOT ${(slot ?? 0) + 1}`}</span>
+              <span className="cfbd-slots-hd">{full ? 'EVERY CAREER SLOT IS FULL. PICK ONE TO REPLACE' : `CAREER SLOT ${(slot ?? 0) + 1}`}</span>
               {full && slots.map((s, i) => (
                 <button key={i} className={`cfbd-slot${slot === i ? ' is-on' : ''}`} onClick={() => setSlot(i)} aria-pressed={slot === i}>
-                  <b>SLOT {i + 1}</b><span>{s.name} · {M.POS_LABEL?.[s.pos] ?? s.pos.toUpperCase()} · {s.phase === 'retired' ? 'Retired' : s.phase === 'draft' ? 'Draft day' : `Year ${(s.year ?? 0) + 1}`}</span>
+                  <b>SLOT {i + 1}</b><span>{s.name}, {M.POS_LABEL?.[s.pos] ?? s.pos.toUpperCase()}, {s.phase === 'retired' ? 'Retired' : s.phase === 'draft' ? 'Draft day' : `Year ${(s.year ?? 0) + 1}`}</span>
                   <i>{slot === i ? 'REPLACE' : ''}</i>
                 </button>
               ))}
               {full && slot != null && <p className="cfbd-warn">Slot {slot + 1}'s career is deleted for good.</p>}
             </div>
-            {sandbox && <p className="cfbd-note">Built in Sandbox, so this career is a Sandbox career: it's tagged SANDBOX and earns no XP or rewards.</p>}
+            {sandbox && <p className="cfbd-note">Sandbox career: no XP or rewards.</p>}
             <div className="cfbd-actions">
-              <button className="cfbs-btn is-main" disabled={slot == null || busy} onClick={go}>{full && slot != null ? `REPLACE SLOT ${slot + 1} · ENTER THE DRAFT` : 'ENTER THE DRAFT'}</button>
+              <button className="cfbs-btn is-main" disabled={slot == null || busy} onClick={go}>{full && slot != null ? `REPLACE SLOT ${slot + 1} AND ENTER THE DRAFT` : 'ENTER THE DRAFT'}</button>
               <button className="cfbs-btn" onClick={onCancel}>NOT YET</button>
             </div>
           </>

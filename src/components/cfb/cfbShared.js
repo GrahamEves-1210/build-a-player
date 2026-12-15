@@ -148,7 +148,7 @@ export function projText(draft) {
   const p = pickOf(draft)
   if (!Array.isArray(p)) return 'Undrafted'
   const a = Math.ceil(p[0] / 32), b = Math.ceil(p[1] / 32)
-  return `${a === b ? `Round ${a}` : `Rounds ${a}-${b}`} · ${p[0] === p[1] ? `Pick ${p[0]}` : `Picks ${p[0]}-${p[1]}`}`
+  return `${a === b ? `Round ${a}` : `Rounds ${a}-${b}`}, ${p[0] === p[1] ? `Pick ${p[0]}` : `Picks ${p[0]}-${p[1]}`}`
 }
 
 // a real player's headshot by name and school (the Heisman ceremony, the draft board): pools from lib/cfbLoad.js

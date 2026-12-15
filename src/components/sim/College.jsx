@@ -99,7 +99,7 @@ export function PollChart({ ranks, final = false, moves = false, every = 3, shor
   const showVal = i => i === 0 || i === pts.length - 1 || i === bestAt
   return (
     <section className="sk-sec">
-      <SectionHead small end={<span className="col-poll-now">{now ? `${final ? 'Final · ' : ''}No. ${now}` : final ? 'Final · NR' : 'Unranked'}</span>}>AP Top 25</SectionHead>
+      <SectionHead small end={<span className="col-poll-now">{now ? `${final ? 'Final ' : ''}No. ${now}` : 'Unranked'}</span>}>AP Top 25</SectionHead>
       <div className="bap-panel col-poll">
         <svg viewBox={`0 0 ${W} ${H + 16}`} role="img" aria-label={`AP poll: ${ranks.map(r => `${r.label} ${r.ap ? `No. ${r.ap}` : 'unranked'}`).join(', ')}`}>
           {[1, 10, 25].map(rk => (
@@ -144,8 +144,8 @@ export function SeasonLine({ title = 'Season stats', sub, line, more = null, col
   const all = [...line, ...(more ?? [])]
   const cols = all.map(([k], i) => ({ key: `c${i}`, label: k }))
   const cells = Object.fromEntries(all.map(([, v], i) => [`c${i}`, v]))
-  const [who, ...rest] = String(sub ?? '').split(' · ')
-  return <StatSheet title={title} name={who} meta={rest.join(' · ') || null} cols={cols} rows={[{ label: rowLabel, cells }]} lead={`c${lead}`} per={per} color={color} />
+  const [who, ...rest] = (Array.isArray(sub) ? sub : [sub]).filter(Boolean)
+  return <StatSheet title={title} name={who} meta={rest.join(', ') || null} cols={cols} rows={[{ label: rowLabel, cells }]} lead={`c${lead}`} per={per} color={color} />
 }
 
 // The schedule: the kit's game rows. rows: GameList rows (the page builds them). A long one (basketball's 31) shows
@@ -178,7 +178,7 @@ export function KeyGames({ v, cards }) {
           <div key={k} className={cx('bap-row bap-row--stripe col-key', g.won ? 'is-w' : 'is-l')}>
             <Logo v={v} short={g.oppShort} size={34} />
             <span className="bap-row-main">
-              <span className={cx('col-key-k', !g.won && 'is-l')}>{k} · {when}</span>
+              <span className={cx('col-key-k', !g.won && 'is-l')}>{k}, {when}</span>
               <span className="col-key-opp">{opp}</span>
               <span className="col-key-line">{line}</span>
             </span>
@@ -253,7 +253,7 @@ export function ConfTable({ v, title, sub = null, rows }) {
 // (abbr: true for the logo alone; a function for a short word beside it, a soccer club's town)
 export function MatchRow({ v, short, seed, sc, win, abbr = false, tbd = false }) {
   const me = short === v.team.short
-  if (tbd) return <div className="col-mrow is-tbd"><span className="col-mrow-name">TBD</span><b /></div>
+  if (tbd) return <div className="col-mrow is-tbd"><span className="col-mrow-name">To be decided</span><b /></div>
   return (
     <div className={cx('col-mrow', win && 'is-win', me && 'is-me')}>
       {seed != null && <em>{seed}</em>}
@@ -403,10 +403,10 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
     <>
       <ScoreBug label={label} sub={sub} info={info} title={title}
         away={homeOpp ? theirs : mine} home={homeOpp ? mine : theirs} sym={g.neutral ? 'vs' : '@'}
-        phase={phase} clock={phase === 'live' ? (brk ? (half === 0 ? 'Halftime' : 'End of regulation') : `${period} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`) : phase === 'post' ? `Final${g.ot ? ` · ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}` : null}
+        phase={phase} clock={phase === 'live' ? (brk ? (half === 0 ? 'Halftime' : 'End of regulation') : `${period} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`) : phase === 'post' ? `Final${g.ot ? `/${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}` : null}
         progress={phase === 'post' ? 1 : sec / Math.max(1, tl.len - 1)}
-        evt={phase === 'live' && lastMake ? `${lastMake.pts >= 3 ? '3PT' : lastMake.pts >= 2 ? '2PT' : 'FT'} · ${lastMake.team === 'me' ? mine.short : theirs.short}` : null}
-        result={`${g.won ? 'Won' : 'Lost'} · ${g.mySc}–${g.oppSc}${g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}`} win={!!g.won} />
+        evt={phase === 'live' && lastMake ? `${lastMake.team === 'me' ? mine.short : theirs.short} ${lastMake.pts >= 3 ? '3PT' : lastMake.pts >= 2 ? '2PT' : 'FT'}` : null}
+        result={`${g.won ? 'Won' : 'Lost'} ${g.mySc}–${g.oppSc}${g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}`} win={!!g.won} />
       <LiveControls phase={phase} won={!!g.won} nextLabel={nextLabel} onDone={() => doneRef.current?.()}>
         <SpeedControl steps={HOOPS_SPEEDS} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} onSkip={() => { sfx('tap'); finish() }} skipLabel={['Skip', 'to final']} />
       </LiveControls>
@@ -419,7 +419,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
 export function SelectionHero({ eyebrow, big, note, tone = 'in' }) {
   return (
     <div className={cx('bap-panel bap-panel--raised col-sel', `is-${tone}`)}>
-      <span className="bap-eyebrow">{eyebrow}</span>
+      {eyebrow && <span className="bap-eyebrow">{eyebrow}</span>}
       <span className="col-sel-big">{big}</span>
       <p className="col-sel-note">{note}</p>
     </div>
@@ -507,7 +507,7 @@ export function VoteCeremony({ h, v, head, userName, userYear, photoOf, live, on
   return (
     <section className={cx('col-vote', phase === 2 && 'is-done')} aria-label={head.title}>
       <div className="col-vote-hd"><b>{head.title}</b><small>{head.city}</small></div>
-      <div className="col-vote-bar"><span>{phase === 0 ? 'The finalists' : phase === 1 ? 'Counting the ballots' : 'The vote'}</span><small>{fin.length} finalists · {head.sub}</small></div>
+      <div className="col-vote-bar"><span>{phase === 0 ? 'The finalists' : phase === 1 ? 'Counting the ballots' : 'The vote'}</span><small>{fin.length} finalists, {head.sub}</small></div>
       <p className="col-vote-call" aria-live="polite">{phase === 2
         ? <>{head.goesTo} <b>{nameOf(w)}</b>, {v.school(w.team)}.</>
         : phase === 1 ? 'The ballots are in.' : head.call}</p>
@@ -518,7 +518,7 @@ export function VoteCeremony({ h, v, head, userName, userYear, photoOf, live, on
             <Face v={v} short={f.team} photo={f.isUser ? null : photoOf(f)} />
             <span className="col-vote-who">
               <b>{f.isUser ? <NameTag name={userName} self /> : f.name}</b>
-              <small><Logo v={v} short={f.team} size={18} />{f.pos} · {v.school(f.team)}{cls(f) ? ` · ${cls(f)}` : ''}</small>
+              <small><Logo v={v} short={f.team} size={18} />{f.pos}, {v.school(f.team)}{cls(f) ? `, ${cls(f)}` : ''}</small>
             </span>
             <span className="col-vote-pts">{phase > 0 ? <><b>{n0((f.pts ?? 0) * p)}</b><small>PTS</small></> : null}</span>
             <span className="col-vote-line">{f.line}</span>

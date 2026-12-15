@@ -124,14 +124,14 @@ export const gameLine = (g, pos) => {
   if (isDef(pos)) return g.tk != null ? defLine(g) : ''
   // (a lineman's day: what he gave up, then what he finished)
   if (pos === 'ol') return g.prs != null ? [g.sk ? `${g.sk} sack${g.sk === 1 ? '' : 's'} allowed` : 'No sacks allowed', `${g.prs} pressure${g.prs === 1 ? '' : 's'}`, g.pnk ? `${g.pnk} pancake${g.pnk === 1 ? '' : 's'}` : null, g.pen ? `${g.pen} flag${g.pen === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') : ''
-  if (pos === 'qb') return g.att != null ? `${g.comp}/${g.att}, ${n(g.passYds)} yds, ${g.tds ?? 0} TD${g.ints ? `, ${g.ints} INT` : ''}${g.rushTDs ? ` · ${g.rushTDs} rush TD` : ''}` : ''
-  if (pos === 'rb') return g.carries != null ? `${g.carries} car, ${n(g.rushYds)} yds, ${(g.rushTDs ?? 0) + (g.recTDs ?? 0)} TD${g.recYds ? ` · ${n(g.recYds)} rec yds` : ''}` : ''
+  if (pos === 'qb') return g.att != null ? `${g.comp}/${g.att}, ${n(g.passYds)} yds, ${g.tds ?? 0} TD${g.ints ? `, ${g.ints} INT` : ''}${g.rushTDs ? `, ${g.rushTDs} rush TD` : ''}` : ''
+  if (pos === 'rb') return g.carries != null ? `${g.carries} car, ${n(g.rushYds)} yds, ${(g.rushTDs ?? 0) + (g.recTDs ?? 0)} TD${g.recYds ? `, ${n(g.recYds)} rec yds` : ''}` : ''
   return g.rec != null ? `${g.rec} rec, ${n(g.recYds)} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}` : ''
 }
 // a postseason game's name: the title game, the CFP round (and its bowl), the bowl
 const roundName = (g, v) => (g.round === 'Conference Championship' ? (g.title ?? `${v.conf?.short ?? 'Conference'} Championship`)
   : g.round === 'National Championship' ? 'CFP National Championship'
-  : isCfp(g) ? `CFP ${g.round}${g.bowl ? ` · ${g.bowl}` : ''}`
+  : isCfp(g) ? `CFP ${g.round}${g.bowl ? `, ${g.bowl}` : ''}`
   : (g.bowl ?? g.label ?? 'Bowl'))
 // a postseason game's tag in a schedule row (the row's first column is narrow: the round in a word)
 const postWhen = g => (g.round === 'Conference Championship' ? 'CCG' : g.round === 'National Championship' ? 'TITLE' : isCfp(g) ? ({ 'First Round': 'CFP R1', Quarterfinal: 'CFP QF', Semifinal: 'CFP SF' })[g.round] ?? 'CFP' : 'BOWL')
@@ -273,7 +273,7 @@ function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause, next = null }
       opp={{ name: v.school(g.oppShort), short: g.oppShort, logo: v.logo(g.oppShort), color: onDark(opp) }}
       isFinal={fin} onDone={onDone} nextLabel={next ? roundName(next, v).replace(/^CFP /, '') : null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
       words={{ champ: ccg ? `${v.conf?.short ?? 'Conference'} champions` : g.round === 'National Championship' ? 'National champions' : `Won the ${bowl}`, win: 'Advancing', loss: ccg ? 'Lost the title game' : isCfp(g) ? 'Eliminated' : `Lost the ${bowl}` }}
-      titleGame={g.round === 'National Championship' ? { name: round, venue: [g.site ?? 'Allegiant Stadium, Las Vegas', g.date ?? 'Jan 25, 2027'].join(' · ') } : null}
+      titleGame={g.round === 'National Championship' ? { name: round, venue: [g.site ?? 'Allegiant Stadium, Las Vegas', g.date ?? 'Jan 25, 2027'].join(', ') } : null}
     />
   )
 }
@@ -341,8 +341,8 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
   const sub = done ? (bowlEligible ? 'Bowl eligible' : 'Six wins makes a team bowl eligible') : null
   // (two-way WR/DB: his corner's season under the receiver's, lib/twoWay.js collegeDefense)
   const line = <>
-    <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular ?? r, pos)} />
-    {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Defense (CB) · ${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`} line={statLine(r.twoWay.regular, 'db')} />}
+    <SeasonLine color={onDark(v.team)} lead={1} sub={[userName, 'Regular season']} line={statLine(v.c.totals?.regular ?? r, pos)} />
+    {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={[userName, 'Defense (CB)', `${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`]} line={statLine(r.twoWay.regular, 'db')} />}
   </>
   // (two-way: the defense's boards beside the receivers', his picks and breakups at his share of the snaps)
   const leaders = [...(L?.boards ?? (L ? [L] : [])), ...(r.twoWay?.leaders ?? [])].filter(B => B.rows?.length > 0).map(B => (
@@ -352,7 +352,7 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
   const rows = v.reg.map((g, i) => (i < weeks ? gameRow(g, v, pos, i) : upRow(g, v, i)))
   // (while the season plays: his line and his game log so far)
   const run = !done && weeks > 0 ? soFar(shown, pos) : null
-  const runLine = run ? <SeasonLine color={onDark(v.team)} lead={1} title="Season so far" sub={`${userName} · Through week ${lastWk || weeks}`} line={statLine(run, pos)} /> : null
+  const runLine = run ? <SeasonLine color={onDark(v.team)} lead={1} title="Season so far" sub={[userName, `Through week ${lastWk || weeks}`]} line={statLine(run, pos)} /> : null
   return (
     <SimGrid rail={<>
       {done && <ActionBar><PrimaryButton onClick={onNext}>{nextLabel}</PrimaryButton></ActionBar>}
@@ -362,14 +362,14 @@ function RegPage({ r, v, pos, userName, live, nextLabel, onNext, onWeeks, onStor
       {done && <div className="sk-desk sk-sec">{leaders}</div>}
     </>}>
       <SectionHead>Regular season</SectionHead>
-      <RecordHero w={w} l={l} label={weeks < total ? `Week ${lastWk || 0} · ${weeks} of ${total} games` : `Final · ${total} games`} sub={sub} tone={done ? (bowlEligible ? 'w' : 'l') : null} />
+      <RecordHero w={w} l={l} label={weeks < total ? `Week ${lastWk || 0}, ${weeks} of ${total} games` : `Final, ${total} games`} sub={sub} tone={done ? (bowlEligible ? 'w' : 'l') : null} />
       <PulseFrame><Pulse games={shown} all={v.reg} pace={director ? 300 : null} total={total} playoffWins={10} /></PulseFrame>
       {director && <Ticker items={dr.headlines} />}
       <WeekStrip games={v.reg.map((g, i) => ({ won: g.won, wk: weekNo(g.meta?.label ?? g.wk) || i }))} revealed={weeks} total={total} />
       {director && <MilestoneList items={dr.fresh} />}
       {runLine && <div className="sk-phone sk-sec">{runLine}</div>}
       <CollegeSchedule rows={rows} shown={weeks} total={total} live={!done} />
-      {run && <BoxLog games={shown} v={v} pos={pos} totals={run} sub={`${userName} · So far`} />}
+      {run && <BoxLog games={shown} v={v} pos={pos} totals={run} sub={`${userName}, so far`} />}
       <PollChart ranks={polls} moves short={pollShort} />
       {done && <div className="sk-phone sk-sec">{line}{leaders}</div>}
       {done && <KeyGames v={v} cards={keyCards(v.reg, v, pos)} />}
@@ -400,13 +400,13 @@ function CcgPage({ v, pos, live, onNext, moments = null }) {
   const title = g?.title ?? t0?.title ?? `${v.conf?.short ?? 'Conference'} Championship`
   const confShort = v.conf?.short ?? 'conference'
   const place = (s?.teams?.findIndex(x => x.short === me) ?? -1) + 1
-  const site = [g?.site, g?.date].filter(Boolean).join(' · ') || null
+  const site = [g?.site, g?.date].filter(Boolean).join(', ') || null
   const done = status === 'done'
   const table = <ConfTable v={v} title={`${confShort} standings`} sub={done ? 'Final' : 'Regular season'} rows={confRows(v, done)} />
   let inner
   if (!done) inner = status === 'pre' || held || moments?.done?.[nG] ? <Working label="Championship week" ms={500} /> : <LiveGame v={v} g={g} onDone={() => setStatus('done')} {...sp} />
-  else if (!g) inner = <EndCard tone="miss" eyebrow={title} title={`${v.school(t0.winner)} wins the ${confShort}`} line={`${v.school(me)} finished ${ordinal(place || 1)} in the ${confShort}`} />
-  else if (g.won) inner = <EndCard tone="champ" eyebrow={title} title={`${confShort} champions`} line={`${g.mySc}–${g.oppSc}${otTag(g)} vs ${v.school(g.oppShort)}`} />
+  else if (!g) inner = <EndCard tone="miss" title={`${v.school(t0.winner)} wins the ${confShort}`} line={`${v.school(me)} finished ${ordinal(place || 1)} in the ${confShort}`} />
+  else if (g.won) inner = <EndCard tone="champ" title={`${confShort} champions`} line={`${g.mySc}–${g.oppSc}${otTag(g)} vs ${v.school(g.oppShort)}`} />
   else inner = <EndCard tone="out" eyebrow={title} title="Lost the title game" line={`${g.mySc}–${g.oppSc}${otTag(g)} vs ${v.school(g.oppShort)}`} />
   return (
     <SimGrid rail={<>
@@ -419,7 +419,7 @@ function CcgPage({ v, pos, live, onNext, moments = null }) {
         <section className="sk-sec">
           <SectionHead small end={v.conf?.name ? <span className="col-sub">{v.conf.name}</span> : null}>The title game</SectionHead>
           <MatchCard v={v} title={title} site={site} a={t0.a} b={t0.b} aSc={t0.aSc} bSc={t0.bSc} winner={t0.winner}
-            foot={`${v.school(t0.winner)} · ${confShort} champions`} />
+            foot={`${v.school(t0.winner)}, ${confShort} champions`} />
           {g && <p className="col-note"><b>{v.userName}:</b> {gameLine(g, pos)}</p>}
         </section>
       )}
@@ -453,7 +453,7 @@ function SelPage({ v, onNext }) {
       <SelectionHero eyebrow={c.cfpSeed ? 'College Football Playoff' : 'Bowl season'} big={big} note={note} tone={c.cfpSeed ? 'in' : 'out'} />
       <section className="sk-sec">
         <SectionHead small count="12">The Playoff field</SectionHead>
-        <FieldList v={v} label="The 12-team field" field={field.map(f => ({ ...f, sub: `${f.rec} · ${f.conf}` }))} />
+        <FieldList v={v} label="The 12-team field" field={field.map(f => ({ ...f, sub: `${f.rec}, ${f.conf}` }))} />
       </section>
     </SimGrid>
   )
@@ -478,8 +478,8 @@ function PostPage({ v, pos, live, onNext, moments = null }) {
   const fin = v.c.playoff?.games?.find(g => g.round === 'National Championship')
   const bowlName = g => g.bowl ?? g.label ?? 'Bowl'
   const titleCard = fin ? (
-    <MatchCard v={v} gold title="CFP National Championship" site={[fin.site, fin.date].filter(Boolean).join(' · ')} a={fin.hi} b={fin.lo} aSeed={fin.hiSeed} bSeed={fin.loSeed} aSc={fin.hiSc} bSc={fin.loSc} winner={fin.winner}
-      foot={`${v.school(fin.winner)} · National champions`} />
+    <MatchCard v={v} gold title="CFP National Championship" site={[fin.site, fin.date].filter(Boolean).join(', ')} a={fin.hi} b={fin.lo} aSeed={fin.hiSeed} bSeed={fin.loSeed} aSc={fin.hiSc} bSc={fin.loSc} winner={fin.winner}
+      foot={`${v.school(fin.winner)}, National champions`} />
   ) : null
   const playoff = (
     <section className="sk-sec">
@@ -493,7 +493,7 @@ function PostPage({ v, pos, live, onNext, moments = null }) {
     return (
       <SimGrid rail={<ActionBar><PrimaryButton onClick={onNext}>The Heisman</PrimaryButton></ActionBar>}>
         <SectionHead>Bowl season</SectionHead>
-        <EndCard tone="miss" eyebrow="Bowl season" title="No bowl" line={wins >= 6 ? `${v.record}: bowl eligible, but no bowl took them` : `${v.record}: six wins makes a team bowl eligible`} />
+        <EndCard tone="miss" title="No bowl" line={wins >= 6 ? `${v.record}: bowl eligible, but no bowl took them` : `${v.record}: six wins makes a team bowl eligible`} />
         <p className="col-note"><b>{v.school(v.team.short)}</b> stayed home for the bowls.</p>
         {playoff}
       </SimGrid>
@@ -502,10 +502,10 @@ function PostPage({ v, pos, live, onNext, moments = null }) {
   const cur = run.cur
   let inner
   if (run.status === 'won') {
-    inner = <EndCard tone="champ" eyebrow={cfp ? 'CFP National Championship' : bowlName(cur)} title={cfp ? 'National champions' : `${bowlName(cur)} champions`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${v.school(cur.oppShort)}`} />
+    inner = <EndCard tone="champ" title={cfp ? 'National champions' : `${bowlName(cur)} champions`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${v.school(cur.oppShort)}`} />
   } else if (run.status === 'out') {
     const title = !cfp ? `Lost the ${bowlName(cur)}` : cur.round === 'National Championship' ? 'Lost the title game' : 'Eliminated'
-    inner = <EndCard tone="out" eyebrow={cfp && cur.round !== 'National Championship' ? roundName(cur, v) : 'Season over'} title={title} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${v.school(cur.oppShort)}`} />
+    inner = <EndCard tone="out" eyebrow={cfp && cur.round !== 'National Championship' ? roundName(cur, v) : null} title={title} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${v.school(cur.oppShort)}`} />
   } else {
     inner = !run.started || held || decided ? <Working label={cfp ? 'Entering the Playoff' : 'Bowl season'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   }
@@ -527,7 +527,7 @@ function PostPage({ v, pos, live, onNext, moments = null }) {
       {cfp && <PlayoffPath steps={runSteps(CFP_STAGES, games, run.gameIdx, run.status, !!v.c.cfpSeed && v.c.cfpSeed <= 4, 'nc')} />}
       {inner}
       {run.ended && !cfp && bowl && (
-        <MatchCard v={v} title={bowlName(bowl)} site={[bowl.site, bowl.date].filter(Boolean).join(' · ')} a={v.team.short} b={bowl.oppShort} aSc={bowl.mySc} bSc={bowl.oppSc} winner={bowl.won ? v.team.short : bowl.oppShort} />
+        <MatchCard v={v} title={bowlName(bowl)} site={[bowl.site, bowl.date].filter(Boolean).join(', ')} a={v.team.short} b={bowl.oppShort} aSc={bowl.mySc} bSc={bowl.oppSc} winner={bowl.won ? v.team.short : bowl.oppShort} />
       )}
       {run.ended && playoff}
     </SimGrid>
@@ -668,7 +668,7 @@ function scouting(r, v, pos, attrMap) {
   const u = v.c.user ?? {}
   const attrs = u.attrs ?? {}
   const rows = (u.types ?? Object.keys(attrs)).filter(t => attrs[t] != null && SCOUT[pos]?.[t]).map(t => ({ t, val: attrs[t] })).sort((a, b) => b.val - a.val)
-  const lab = x => `${String(attrMap?.[x.t]?.label ?? x.t).toUpperCase()} · ${valToGrade(x.val)}`
+  const lab = x => `${String(attrMap?.[x.t]?.label ?? x.t).toUpperCase()}: ${valToGrade(x.val)}`
   const like = [], ask = []
   const strong = rows.filter(x => x.val >= 8).slice(0, 3)
   for (const x of strong.length ? strong : rows.slice(0, 1)) like.push({ k: lab(x), text: SCOUT[pos][x.t][0] })
@@ -753,18 +753,18 @@ function DraftPage({ r, v, pos, userName, userYear, attrMap, onNext }) {
   const [c1, c2] = pos === 'dl' ? ['SCK', 'TFL'] : pos === 'db' ? ['INT', 'PD'] : pos === 'lb' ? ['TKL', 'TFL'] : pos === 'ol' ? ['GRADE', 'SCK'] : ['YDS', 'TD']
   const row = (x, k, gap = false) => {
     const y = x.isUser ? { ...x, ...mine, name: userName, year: userYear ?? null, tier: d.tier } : x
-    return { key: `${k}${gap ? 'g' : ''}`, gap, rank: k, me: !!x.isUser, short: y.team, name: x.isUser ? <NameTag name={userName} self /> : y.name, sub: `${v.school(y.team)}${y.year ? ` · ${y.year}` : ''}`, c1: y.yds != null ? h(y.yds) : '–', c2: y.td != null ? h(y.td) : '–', proj: TIER_SHORT[y.tier] ?? '–' }
+    return { key: `${k}${gap ? 'g' : ''}`, gap, rank: k, me: !!x.isUser, short: y.team, name: x.isUser ? <NameTag name={userName} self /> : y.name, sub: `${v.school(y.team)}${y.year ? `, ${y.year}` : ''}`, c1: y.yds != null ? h(y.yds) : '–', c2: y.td != null ? h(y.td) : '–', proj: TIER_SHORT[y.tier] ?? '–' }
   }
   const rows = board.map((x, i) => row(x, i + 1))
   if (rank != null && rank > board.length) rows.push(row({ team: v.team.short, isUser: true }, rank, true))
   return (
     <SimGrid rail={cta}>
       <DraftStock v={v} title="NFL Draft stock"
-        who={`${userName} · ${SPOT_LABEL[v.c.user?.sub] ?? label} · ${v.school(v.team.short)}${userYear ? ` · ${userYear}` : ''}`}
+        who={`${userName}, ${SPOT_LABEL[v.c.user?.sub] ?? label}`}
         headline={headline}
-        proj={`${d.eligible === false ? noYear(d.note) : pick ? projText(d) : 'Not projected to be drafted'}${d.eligible !== false && d.note ? ` · ${noYear(d.note)}` : ''}`}
+        proj={`${d.eligible === false ? noYear(d.note) : pick ? projText(d) : 'Not projected to be drafted'}${d.eligible !== false && d.note ? `, ${noYear(d.note)}` : ''}`}
         track={[1, 2, 3, 4, 5, 6, 7, 8].map(k => ({ label: k === 8 ? 'UDFA' : `RD ${k}`, on: on(k) }))}
-        nums={[[rank ? `No. ${rank}` : '–', `${label} board${d.boardOf ? ` · of ${d.boardOf}` : ''}`], [overall ? `No. ${overall}` : 'NR', 'Big board'], [r.ovr, 'College OVR']]}
+        nums={[[rank ? `No. ${rank}` : '–', `${label} board${d.boardOf ? ` (${d.boardOf})` : ''}`], [overall ? `No. ${overall}` : 'NR', 'Big board'], [r.ovr, 'College OVR']]}
         notes={notes}
         board={{ group: POS_GROUP[pos], cols: [c1, c2], rows }} />
     </SimGrid>
@@ -790,10 +790,10 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
       : [[n(t.seasonRecs), 'REC'], [n(t.seasonRecYds), 'YDS'], [n(t.seasonRecTDs), 'TD']]
     return {
       sport: 'nfl', name: userName || 'Guest',
-      tag: [SPOT_LABEL[c.user?.sub] ?? CFB_POS[pos].label, 'COLLEGE FOOTBALL'].join('  ·  '),
+      tag: `COLLEGE FOOTBALL ${SPOT_LABEL[c.user?.sub] ?? CFB_POS[pos].label}`,
       hero: { value: r.ovr ?? '–', label: 'OVR' },
       sub: archetype && !/remaining$/.test(archetype) ? archetype : null,
-      record: v.record, headline: v.headline.toUpperCase().replace(/ — /, ' · '),
+      record: v.record, headline: v.headline.toUpperCase().replace(/\s*—\s*/g, ', '),
       tier: v.champs ? 'champ' : c.cfpSeed ? 'playoffs' : 'miss',
       ribbons: [v.champs && 'NATIONAL CHAMPS', c.awards?.heisman?.userWon && 'HEISMAN'].filter(Boolean),
       team: { name: v.team.school ?? v.team.name, short: v.team.short, color: v.team.color, color2: v.team.color2, logo: cfbLogo(v.team.short) },
@@ -815,8 +815,8 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
   const note = [nextNote, !onReturn ? returnNote : null, d && d.eligible !== false ? `Draft stock: ${projText(d)}.` : null].filter(Boolean).join(' ')
   return (
     <>
-      <CollegeFinal tone={tone} eyebrow={[school, `${v.record} season`, seasonNote].filter(Boolean).join(' · ')} title={v.headline.replace(/ — /, ' · ')}
-        line={[c.confChamp ? `${v.conf?.short ?? 'Conference'} champions` : null, lastPost ? `${lastPost.won ? 'W' : 'L'} ${lastPost.mySc}–${lastPost.oppSc}${otTag(lastPost)} vs ${v.school(lastPost.oppShort)}` : null].filter(Boolean).join(' · ') || null}
+      <CollegeFinal tone={tone} eyebrow={school} title={v.headline.replace(/\s*—\s*/g, ', ')}
+        line={[c.confChamp ? `${v.conf?.short ?? 'Conference'} champions` : null, lastPost ? `${lastPost.won ? 'W' : 'L'} ${lastPost.mySc}–${lastPost.oppSc}${otTag(lastPost)} vs ${v.school(lastPost.oppShort)}` : null].filter(Boolean).join(', ') || null}
         record={v.record} ovr={r.ovr} note={endActions ? null : note || null} ways={ways} endActions={endActions} onShare={() => { sfx('tap'); setSharing(true) }} promo={!IS_APP}
         rail={<>
           <HonorList title="Honors" sub={userName} rows={honors} />
@@ -830,11 +830,11 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, stor
         </>}>
         {/* the result first, then what the season earned */}
         {rewards && <SeasonRewards result={r} />}
-        <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full, pos)} />
-        {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={`${userName} · Defense (CB) · ${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`} line={statLine(r.twoWay.full, 'db')} />}
+        <SeasonLine color={onDark(v.team)} lead={1} sub={[userName, v.post.length ? 'With the postseason' : 'Full season']} line={statLine(full, pos)} />
+        {r.twoWay && <SeasonLine color={onDark(v.team)} lead={1} sub={[userName, 'Defense (CB)', `${Math.round(r.twoWay.snaps.def * 100)}% of the snaps`]} line={statLine(r.twoWay.full, 'db')} />}
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, pos, i))} />}
         <PollChart ranks={v.ranks} final moves short={pollShort} />
-        <BoxLog games={[...v.reg, ...v.post]} v={v} pos={pos} totals={full} sub={`${userName} · Every game`} />
+        <BoxLog games={[...v.reg, ...v.post]} v={v} pos={pos} totals={full} sub={`${userName}, every game`} />
         {best && <GameList title="Best game" rows={[{ ...gameRow(best, v, pos, 0), key: 'best', when: `WK ${weekNo(best.meta?.label ?? best.wk)}` }]} />}
         {story && <StoryList story={story} sport="nfl" />}
       </CollegeFinal>
@@ -901,7 +901,7 @@ export default function CFBSimPage({ result: r, pos, userName, teams, archetype,
   const confShort = v.conf?.short ?? ''
   const team = v.team
   const regNext = pages.includes('ccg') ? (v.ccg ? `${confShort} Championship` : 'Championship week') : 'Selection Day'
-  const who = page === 'pre' ? seasonNote : [userName, SPOT_LABEL[v.c.user?.sub] ?? CFB_POS[pos].label, roleNote ?? archetype ?? r.archetype].filter(Boolean).join(' · ')
+  const who = page === 'pre' ? seasonNote : [userName, SPOT_LABEL[v.c.user?.sub] ?? CFB_POS[pos].label, roleNote ?? archetype ?? r.archetype].filter(Boolean).join(', ')
   const plate = <OvrPlate ovr={r.ovr} pos={POS_LONG[pos] ?? CFB_POS[pos]?.label} title={archetype ?? r.archetype} />
 
   let el
@@ -916,10 +916,10 @@ export default function CFBSimPage({ result: r, pos, userName, teams, archetype,
 
   const words = pages.map(p => (p === 'post' ? (v.c.cfpSeed ? 'Playoff' : 'Bowl') : STAGE_WORD[p]))
   return (
-    <CollegeFrame v={v} stage={page} brand={`College Football · ${season_} season`} sandbox={!!r.sandbox} nav={nav} onHome={onHome}
+    <CollegeFrame v={v} stage={page} brand={`${season_} College Football season`} sandbox={!!r.sandbox} nav={nav} onHome={onHome}
       stages={words} at={idx} champ={v.champs && late}
       onBack={page === 'awards' || page === 'draft' ? () => { const to = pages[idx - 1]; setFresh(null); setPage(to); onStage?.(to) } : null}
-      eyebrow={[confShort, apLine].filter(Boolean).join(' · ')} role={who}
+      eyebrow={[confShort, apLine].filter(Boolean).join(', ')} role={who}
       grades={[...(team.off != null ? [['OFF', offDefGrade(team.off)]] : []), ...(team.def != null ? [['DEF', offDefGrade(team.def)]] : [])]}
       onClickCapture={tapGuard.onClickCapture}>
       {el}
