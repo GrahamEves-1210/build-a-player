@@ -1165,6 +1165,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
           <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
           {QB3D_DIM.map(k => <img key={k} src={`/qb3d/dim-${k}.webp`} alt="" className={`qb3d-l qb3d-dim${build?.[k] ? ' qb3d-dim--off' : ''}`} draggable={false} />)}
+            <img src="/qb3d/dim-ball.webp" alt="" className={`qb3d-l qb3d-dim qb3d-dim--ball${build?.arm ? ' qb3d-dim--off' : ''}`} draggable={false} />
         </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>

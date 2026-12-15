@@ -48,14 +48,14 @@ export function impactTilt(fig, dot) {
   // a slot near the middle still gives a clear knock: at least half strength on each axis
   const push = v => Math.sign(v || 1) * Math.max(0.5, Math.abs(v))
   const sx = push(nx), sy = push(ny)
-  // pushed away from the hit: one flat lean about the feet and straight back (owner 12-15: no 3D turn, no wobble)
-  // few px, pivoting at the feet so it reads as the body taking the blow
-  const at = k => `translate(${(-sx * 5 * k).toFixed(1)}px, ${(-sy * 3 * k).toFixed(1)}px) rotate(${(-sx * 4 * k).toFixed(2)}deg)`
+  // pushed back from the hit, in depth: the whole figure turns as one flat card about its own middle (left/right hit
+  // turns it about the upright axis, high/low hit about the level one) and comes straight back. No lean, no wobble.
+  const at = k => `perspective(900px) rotateY(${(sx * 13 * k).toFixed(2)}deg) rotateX(${(-sy * 9 * k).toFixed(2)}deg)`
   // the figure is several stacked siblings (base image, paint overlay, the 3D light layers): every one of them moves
   // together about the same point, while the dots, lines and cards stay put
   const parts = [...(fig.parentElement?.children || [fig])].filter(el =>
     !/^(STYLE|BUTTON|SCRIPT)$/.test(el.tagName) && !el.matches('.cz-layer, .cz-lines-svg') && el.getBoundingClientRect().width > 0)
-  const px = f.left + f.width * 0.5, py = f.top + f.height * 0.92
+  const px = f.left + f.width * 0.5, py = f.top + f.height * 0.5
   const frames = [
     { transform: at(0), offset: 0 },
     { transform: at(1), offset: 0.3, easing: 'ease-in-out' },
