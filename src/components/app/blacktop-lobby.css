@@ -553,3 +553,6 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
 .btl-body { padding-left: var(--bap-gut); padding-right: var(--bap-gut); }
 /* the close key: the system's (level 2, a hairline, no drop) */
 .btl .ag-round-btn.btl-x, .btl-sheet .ag-round-btn.btl-x { background: var(--bap-s2); box-shadow: inset 0 0 0 1px var(--bap-hair); }
+/* a 1v1 open spot (GUARD / BIG stacked) on Team B at desktop width: the wide screen's two-column seat rule had squeezed
+   BIG into a bare + square beside GUARD (owner 12-15) */
+.btl-team .btl-seat.btl-seat--pick, .btl-team.bt-t1 .btl-seat.btl-seat--pick { grid-template-columns: 1fr; padding: 6px; min-height: 0; }
