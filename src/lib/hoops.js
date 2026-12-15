@@ -27,29 +27,29 @@ const v = (b, k, d = 5) => (b?.[k]?.val ?? d)
 
 // ── Play text ────────────────────────────────────────────────────────────────
 const T = {
-  arc:      ['{n} pulls up — TWO!', '{n} step-back — SPLASH!', '{n} fires — GOOD!', '{n} rises up — TWO!', '{n} lets it fly — GOT IT!'],
+  arc:      ['{n} pulls up. TWO!', '{n} step-back. SPLASH!', '{n} fires. GOOD!', '{n} rises up. TWO!', '{n} lets it fly. GOT IT!'],
   // catch-and-shoot: the jumper straight off a pass (only ever with a passer)
-  arca:     ['{a} kicks it out, {n} catch and shoot — SPLASH!', '{a} finds {n} spotting up — TWO!', '{a} swings it, {n} fires off the catch — GOOD!', '{n} catches from {a} and lets it go — TWO!'],
-  mida:     ['{a} to {n} — catch and shoot, one.', '{n} off the catch from {a} — one.', '{a} finds {n} at the elbow — knocks it down.'],
-  missc:    ['{n} off the catch — no good.', '{d} closes out on {n} — off the rim.', '{n} catch and shoot — rattles out.', '{d} runs at {n} — short.'],
-  dunk:     ['{n} SLAMS it home!', '{n} THROWS IT DOWN!', '{n} skies — FINISH!', '{n} HAMMERS IT!'],
-  dunka:    ['{a} lobs it — {n} THROWS IT DOWN!', '{a} drops it off, {n} SLAMS!', '{a} to {n} — ALLEY-OOP!'],
-  post:     ['{n} backs it down — bucket.', '{n} hook shot — one.', '{n} drop step — one.', '{n} fadeaway — ONE.'],
-  mid:      ['{n} — mid range.', '{n} pull-up — one.', '{n} hits the mid.', '{n} elbow J — one.'],
-  layup:    ['{n} with the layup.', '{n} floats it in.', '{n} off the glass.', '{n} finger roll — one.', '{n} scoops it up.'],
-  layupa:   ['{a} finds {n} cutting — one.', '{a} threads it, {n} lays it in.', '{a} drops it to {n} — bucket.'],
-  drive:    ['{n} gets to the rim — one.', '{n} blows by {d} — one.', '{n} beats {d} off the dribble.', '{n} to the rack — one.'],
-  drivea:   ['{a} hits {n} on the move — one.', '{a} to {n} — straight to the rim.'],
-  miss:     ['{n} misses.', '{n} rattles out.', "{n} can't convert.", '{n} — short.', '{n} off the iron.', '{d} contests — no good.'],
-  miss2:    ['{n} — step-back no good.', '{n} from deep — off.', '{n} pull-up rattles out.', '{n} fires — no.', '{d} runs {n} off the line — miss.'],
-  block:    ['{d} REJECTS {n}!', '{d} PINS IT on {n}!', '{d} — MASSIVE SWAT!', '{d} STUFFS {n}!'],
-  steal:    ['{d} picks {n}\'s pocket!', '{d} reads it — STEAL!', '{d} swipes it from {n}!', '{d} jumps the lane!'],
+  arca:     ['{a} kicks it out, {n} catches and shoots. SPLASH!', '{a} finds {n} spotting up. TWO!', '{a} swings it, {n} fires off the catch. GOOD!', '{n} catches from {a} and lets it go. TWO!'],
+  mida:     ['{a} to {n}, catch and shoot. One.', '{n} off the catch from {a}. One.', '{a} finds {n} at the elbow. Knocks it down.'],
+  missc:    ['{n} off the catch. No good.', '{d} closes out on {n}. Off the rim.', '{n} catch and shoot. Rattles out.', '{d} runs at {n}. Short.'],
+  dunk:     ['{n} SLAMS it home!', '{n} THROWS IT DOWN!', '{n} skies and FINISHES!', '{n} HAMMERS IT!'],
+  dunka:    ['{a} lobs it, {n} THROWS IT DOWN!', '{a} drops it off, {n} SLAMS!', '{a} to {n}. ALLEY-OOP!'],
+  post:     ['{n} backs it down. Bucket.', '{n} hook shot. One.', '{n} drop step. One.', '{n} fadeaway. ONE.'],
+  mid:      ['{n} from mid range.', '{n} pull-up. One.', '{n} hits the mid.', '{n} elbow J. One.'],
+  layup:    ['{n} with the layup.', '{n} floats it in.', '{n} off the glass.', '{n} finger roll. One.', '{n} scoops it up.'],
+  layupa:   ['{a} finds {n} cutting. One.', '{a} threads it, {n} lays it in.', '{a} drops it to {n}. Bucket.'],
+  drive:    ['{n} gets to the rim. One.', '{n} blows by {d}. One.', '{n} beats {d} off the dribble.', '{n} to the rack. One.'],
+  drivea:   ['{a} hits {n} on the move. One.', '{a} to {n}, straight to the rim.'],
+  miss:     ['{n} misses.', '{n} rattles out.', "{n} can't convert.", '{n} comes up short.', '{n} off the iron.', '{d} contests. No good.'],
+  miss2:    ['{n} step-back, no good.', '{n} from deep. Off.', '{n} pull-up rattles out.', '{n} fires. No good.', '{d} runs {n} off the line. Miss.'],
+  block:    ['{d} REJECTS {n}!', '{d} PINS IT on {n}!', '{d} with a MASSIVE SWAT!', '{d} STUFFS {n}!'],
+  steal:    ['{d} picks {n}\'s pocket!', '{d} reads it. STEAL!', '{d} swipes it from {n}!', '{d} jumps the lane!'],
   // a steal that cut off the play that was called: the feed says what it was
-  steal_drive:  ['{n} drives — {d} strips him!', '{n} attacks, {d} pokes it loose!', '{n} puts it on the floor — {d} picks him clean!'],
-  steal_pullup: ['{n} rises — {d} swipes it on the way up!', '{n} sets to shoot, {d} gets a hand on it!'],
-  steal_post:   ['{n} backs in — {d} digs it out!', '{n} posts up, {d} reaches in and takes it!'],
-  steal_pass:   ['{n} looks to pass — {d} jumps the lane!', 'The pass from {n} is picked off by {d}!'],
-  oreb:     ['{n} cleans the glass — second chance.', '{n} tips it out — ball stays.', '{n} skies for the board.'],
+  steal_drive:  ['{n} drives, {d} strips him!', '{n} attacks, {d} pokes it loose!', '{n} puts it on the floor, {d} picks him clean!'],
+  steal_pullup: ['{n} rises, {d} swipes it on the way up!', '{n} sets to shoot, {d} gets a hand on it!'],
+  steal_post:   ['{n} backs in, {d} digs it out!', '{n} posts up, {d} reaches in and takes it!'],
+  steal_pass:   ['{n} looks to pass, {d} jumps the lane!', 'The pass from {n} is picked off by {d}!'],
+  oreb:     ['{n} cleans the glass. Second chance.', '{n} tips it out. Ball stays alive.', '{n} skies for the board.'],
   dreb:     ['{n} grabs the rebound.', '{n} boxes out and secures it.', '{n} pulls it down.'],
   check:    ['Check ball.', 'Ball checked up.', 'Back to the top.', 'Check.'],
 }
@@ -282,8 +282,8 @@ export function simStreetball({ teams, seed = 'x', goal = 21, winBy = 2, cap = 2
       push('score', { team: poss, pid: shooter.id, pid2: assist?.id, ...common, made: true, pts, text: say(r, key, { n: shooter.name, a: assist?.name, d: d.name }), big, arc: isArc })
       // milestones
       const s = score[poss]
-      const ms = s >= goal - 1 && !milestones.has(`${poss}-gp`) ? `GAME POINT — ${teamLabel(sides, poss, names)} needs ONE!`
-        : s === Math.floor(goal / 2) && !milestones.has(`${poss}-half`) ? `${teamLabel(sides, poss, names)} to ${s} — halfway there.`
+      const ms = s >= goal - 1 && !milestones.has(`${poss}-gp`) ? `GAME POINT. ${teamLabel(sides, poss, names)} needs one.`
+        : s === Math.floor(goal / 2) && !milestones.has(`${poss}-half`) ? `${teamLabel(sides, poss, names)} gets to ${s}.`
         : null
       if (ms) { milestones.add(s >= goal - 1 ? `${poss}-gp` : `${poss}-half`); push('milestone', { team: poss, text: ms, big: s >= goal - 1 }) }
       if (over()) break

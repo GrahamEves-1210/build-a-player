@@ -46,7 +46,9 @@ const win = (g, my, opp, add, line, tag) => ({ good: true, line, tag, game: { wo
 const loss = (g, my, opp, add, line, tag) => ({ good: false, line, tag, game: { won: false, my, opp, add } })
 export const score = (my, opp) => `${my}–${opp}`
 // fine print: the headline chance, why, and what each side means
-export const sub = (o, good, bad) => `${pc(o.p)}${o.why ? ` (his ${o.why})` : ''}: ${good}${bad ? `. Otherwise ${bad}` : ''}.`
+// a chance in words, the way a broadcaster would put it (no percentages on the card)
+export const oddsWord = p => (p >= 0.75 ? 'Likely' : p >= 0.55 ? 'Better than even' : p >= 0.45 ? 'A coin flip' : p >= 0.25 ? 'An outside shot' : 'A long shot')
+export const sub = (o, good, bad) => `${oddsWord(o.p)}${o.why ? ` (his ${o.why})` : ''}: ${good}${bad ? `. Otherwise ${bad}` : ''}.`
 
 // Merge outcome lists, dropping the ones that can't happen
 export const outs = list => list.filter(o => o.p > 0.001)
@@ -94,8 +96,8 @@ const NFL = {
               { p: 1 - pFG, ...loss(g, g.mySc, g.oppSc, { passYds: rr(c, 10, 30) }, `Never got in range. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }]
             : [{ p: pFG, ...win(g, myFG, g.oppSc, { passYds: rr(c, 30, 48) }, `Into range, and the kick is good as time expires. ${c.nick} win ${score(myFG, g.oppSc)}.`, 'WALK-OFF FIELD GOAL') },
               { p: 1 - pFG, ...loss(g, g.mySc, g.oppSc, { passYds: rr(c, 10, 30) }, `${fg.p > 0.5 ? 'In range, and the kick hooks wide' : 'Never got in range'}. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }],
-          sub: ot ? `${pc(pFG * otWin)} to win in OT${fg.why ? ` (his ${fg.why})` : ''}: get in range (${pc(fg.p)}), make it, then win overtime. Safest way to keep it alive.`
-                  : `${pc(pFG)}${fg.why ? ` (his ${fg.why})` : ''}: get in range (${pc(fg.p)}) and the kicker makes it (86%).` })
+          sub: ot ? `${oddsWord(pFG * otWin)} to win in overtime${fg.why ? ` (his ${fg.why})` : ''}: get in range, make the kick, then win overtime. The safest way to keep it alive.`
+                  : `${oddsWord(pFG)}${fg.why ? ` (his ${fg.why})` : ''}: get in range and the kicker makes it.` })
       }
       return { title: `Down ${d}, last drive`, body: `${g.home ? 'Home' : 'On the road'} against the ${nick(g.opponent)}, ${score(g.mySc, g.oppSc)}. 1:52 left, ball at his own 25, one timeout. How does ${c.name} go get it?`, options }
     },
@@ -117,12 +119,12 @@ const NFL = {
               { p: pick * holdShort, ...win(g, g.mySc, g.oppSc, { ints: 1 }, `Picked off, but the defense bails him out on a short field. ${score(g.mySc, g.oppSc)}.`, 'DEFENSE BAILED HIM OUT') },
               { p: pick * (1 - holdShort), ...loss(g, ...lossScore, { ints: 1 }, `Picked off at midfield. They score four plays later. ${c.nick} lose ${score(...lossScore)}.`, 'BLEW THE LEAD') },
             ]),
-            sub: `Win ${pc(thr.p + inc * hold + pick * holdShort)}. Convert ${pc(thr.p)}${thr.why ? ` (his ${thr.why})` : ''}; a miss leaves it to the defense, and 18% of misses are picks.` },
+            sub: `${oddsWord(thr.p + inc * hold + pick * holdShort)} to win. Convert it${thr.why ? ` (his ${thr.why})` : ''} and it's over; a miss leaves it to the defense, and a bad one gets picked.` },
           { id: 'run', label: 'Hand it off, punt, trust the defense', o: { p: hold + 0.05 },
             outcomes: [
               { p: clamp(hold + 0.05, 0, 1), ...win(g, g.mySc, g.oppSc, {}, `Run, punt, and the defense gets the stop. ${c.nick} win ${score(g.mySc, g.oppSc)}.`) },
               { p: 1 - clamp(hold + 0.05, 0, 1), ...loss(g, ...lossScore, {}, `Run, punt, and they march 80 yards for the winner. ${score(...lossScore)}.`, 'BLEW THE LEAD') }],
-            sub: `Win ${pc(hold + 0.05)}: no risk of a pick, it's all on the defense.` },
+            sub: `${oddsWord(hold + 0.05)} to win: no risk of a pick, it's all on the defense.` },
         ],
       }
     },
@@ -166,14 +168,14 @@ const NFL = {
               { p: miss * (1 - fumble) * hold, ...win(g, g.mySc, g.oppSc, { rushYds: rr(c, 5, 10), carries: 3 }, `Three and out, but the defense holds. ${c.nick} win ${score(g.mySc, g.oppSc)}.`) },
               { p: miss * (1 - fumble) * (1 - hold), ...loss(g, ...ls, { rushYds: rr(c, 5, 10), carries: 3 }, `Three and out, and they go the length of the field. ${score(...ls)}.`, 'BLEW THE LEAD') },
             ]),
-            sub: `Win ${pc(pound.p + miss * (1 - fumble) * hold + miss * fumble * Math.max(0.1, hold - 0.2))}. Two first downs ${pc(pound.p)}${pound.why ? ` (his ${pound.why})` : ''}; fumble risk ${pc(fumble)} on a miss.` },
+            sub: `${oddsWord(pound.p + miss * (1 - fumble) * hold + miss * fumble * Math.max(0.1, hold - 0.2))} to win. Two first downs end it${pound.why ? ` (his ${pound.why})` : ''}; every carry is a fumble risk.` },
           { id: 'outside', label: 'Bounce it outside, try to end it', o: outside,
             outcomes: outs([
               { p: outside.p, ...win(g, g.mySc + 7, g.oppSc, { rushYds: rr(c, 34, 60), rushTDs: 1, carries: 2 }, `Bounced it, turned the corner, gone. ${c.nick} win ${score(g.mySc + 7, g.oppSc)}.`, 'PUT IT AWAY') },
               { p: (1 - outside.p) * hold, ...win(g, g.mySc, g.oppSc, { rushYds: -2, carries: 3 }, `Strung out for a loss, punt, and the defense holds. ${score(g.mySc, g.oppSc)}.`) },
               { p: (1 - outside.p) * (1 - hold), ...loss(g, ...ls, { rushYds: -2, carries: 3 }, `Strung out for a loss, and the clock stopped. They drive for the winner. ${score(...ls)}.`, 'BLEW THE LEAD') },
             ]),
-            sub: `Win ${pc(outside.p + (1 - outside.p) * hold)}. Break it ${pc(outside.p)}${outside.why ? ` (his ${outside.why})` : ''} for a touchdown; otherwise it's on the defense with more time left.` },
+            sub: `${oddsWord(outside.p + (1 - outside.p) * hold)} to win. Break it${outside.why ? ` (his ${outside.why})` : ''} for a touchdown; otherwise it's on the defense with more time left.` },
         ],
       }
     },
@@ -194,7 +196,7 @@ const NFL = {
           { id: 'sit', label: 'Find the soft spot, set up the last play', o: { p: sit.p * team },
             outcomes: [{ p: sit.p * team, ...win(g, my, g.oppSc, { rec: 1, recYds: 18, targets: 2 }, `18 yards to the 12, then the quarterback finds the tight end. ${c.nick} win ${score(my, g.oppSc)}.`, 'GAME-WINNING DRIVE') },
               { p: 1 - sit.p * team, ...loss(g, g.mySc, g.oppSc, { rec: sit.p > 0.5 ? 1 : 0, recYds: sit.p > 0.5 ? 18 : 0, targets: 1 }, `Got them closer, but the last throw fell incomplete. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }],
-            sub: `${pc(sit.p * team)}: he gets open (${pc(sit.p)}${sit.why ? `, his ${sit.why}` : ''}), then the offense has to finish (${pc(team)}).` },
+            sub: `${oddsWord(sit.p * team)}: he gets open${sit.why ? ` (his ${sit.why})` : ''}, then the offense has to finish.` },
         ],
       }
     },
@@ -212,12 +214,12 @@ const NFL = {
               { p: (1 - opt.p) * hold, ...win(g, g.mySc, g.oppSc, { targets: 1 }, `Incomplete, punt, and the defense holds. ${score(g.mySc, g.oppSc)}.`) },
               { p: (1 - opt.p) * (1 - hold), ...loss(g, ...ls, { targets: 1 }, `Incomplete, punt, and they drive for the winner. ${c.nick} lose ${score(...ls)}.`, 'BLEW THE LEAD') },
             ]),
-            sub: `Win ${pc(opt.p + (1 - opt.p) * hold)}. Convert ${pc(opt.p)}${opt.why ? ` (his ${opt.why})` : ''}; a miss leaves it to the defense.` },
+            sub: `${oddsWord(opt.p + (1 - opt.p) * hold)} to win. Convert it${opt.why ? ` (his ${opt.why})` : ''} and it's over; a miss leaves it to the defense.` },
           { id: 'clear', label: 'Clear out, let them run it', o: { p: 0.4 + 0.6 * hold },
             outcomes: [{ p: 0.4, ...win(g, g.mySc, g.oppSc, {}, `The run picks it up. Kneel. ${score(g.mySc, g.oppSc)}.`, 'ICED IT') },
               { p: 0.6 * hold, ...win(g, g.mySc, g.oppSc, {}, `Short of the sticks, punt, defense holds. ${score(g.mySc, g.oppSc)}.`) },
               { p: 0.6 * (1 - hold), ...loss(g, ...ls, {}, `Short, punt, and they go 80 yards. ${score(...ls)}.`, 'BLEW THE LEAD') }],
-            sub: `Win ${pc(0.4 + 0.6 * hold)}: the run converts 40% of the time, then it's on the defense. No catch for him.` },
+            sub: `${oddsWord(0.4 + 0.6 * hold)} to win: the run converts less than half the time, then it's on the defense. No catch for him.` },
         ],
       }
     },
@@ -238,7 +240,7 @@ const NFL = {
               { p: (1 - jump.p) * (1 - bigPlay), ...win(g, g.mySc, g.oppSc, { tackles: 1 }, `He double-moved him, but the safety saved it and they ran out of time. ${score(g.mySc, g.oppSc)}.`, 'SURVIVED') },
               { p: (1 - jump.p) * bigPlay, ...loss(g, ...ls, {}, `The double move got him. Touchdown. ${c.nick} lose ${score(...ls)}.`, 'BEATEN DEEP') },
             ]),
-            sub: `Win ${pc(jump.p + (1 - jump.p) * (1 - bigPlay))}. Pick it ${pc(jump.p)}${jump.why ? ` (his ${jump.why})` : ''}; guess wrong and it's usually a touchdown.` },
+            sub: `${oddsWord(jump.p + (1 - jump.p) * (1 - bigPlay))} to win. Jump it and pick it${jump.why ? ` (his ${jump.why})` : ''}; guess wrong and it's usually a touchdown.` },
           { id: 'safe', label: 'Keep it in front, tackle', o: safe,
             outcomes: [{ p: safe.p, ...win(g, g.mySc, g.oppSc, { pbus: 1, tackles: 2 }, `Everything underneath, tackled in bounds, clock runs out. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'CLOSED IT OUT') },
               { p: 1 - safe.p, ...loss(g, ...ls, { tackles: 1 }, `Death by short passes. They score with 0:06 left. ${score(...ls)}.`, 'BLEW THE LEAD') }],
@@ -260,11 +262,11 @@ const NFL = {
               { p: strip.p * (1 - team - 0.15), ...loss(g, g.mySc, g.oppSc, { ff: 1, tackles: 1 }, `Forced it, but the offense couldn't finish. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') },
               { p: 1 - strip.p, ...loss(g, g.mySc, g.oppSc + 3, {}, `Missed the tackle reaching for the ball. They kick a field goal. ${score(g.mySc, g.oppSc + 3)}.`, 'MISSED TACKLE') },
             ]),
-            sub: `Win ${pc(strip.p * (team + 0.15))}. Strip it ${pc(strip.p)}${strip.why ? ` (his ${strip.why})` : ''} for a short field; reach and miss and they add a field goal.` },
+            sub: `${oddsWord(strip.p * (team + 0.15))} to win. Strip it${strip.why ? ` (his ${strip.why})` : ''} for a short field; reach and miss and they add a field goal.` },
           { id: 'stop', label: 'Play it straight, get the stop', o: { p: stop.p * team },
             outcomes: [{ p: stop.p * team, ...win(g, my, g.oppSc, { tackles: 2 }, `Three and out. The offense goes 70 yards. ${c.nick} win ${score(my, g.oppSc)}.`, 'COMEBACK') },
               { p: 1 - stop.p * team, ...loss(g, g.mySc, g.oppSc, { tackles: 2 }, `${stop.p > 0.5 ? 'Got the stop, but the drive stalled' : 'They picked up the first down and kneeled'}. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }],
-            sub: `${pc(stop.p * team)}: the stop (${pc(stop.p)}${stop.why ? `, his ${stop.why}` : ''}), then the offense has to score (${pc(team)}).` },
+            sub: `${oddsWord(stop.p * team)}: get the stop${stop.why ? ` (his ${stop.why})` : ''}, then the offense has to score.` },
         ],
       }
     },
@@ -281,11 +283,11 @@ const NFL = {
             outcomes: [{ p: solo.p * (team + 0.12), ...win(g, my, g.oppSc, { pancakes: 1 }, `He never touched the quarterback. Touchdown with 0:09 left. ${c.nick} win ${score(my, g.oppSc)}.`, 'GAME-WINNING DRIVE') },
               { p: solo.p * (1 - team - 0.12), ...loss(g, g.mySc, g.oppSc, {}, `He won his block, but the drive stalled. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') },
               { p: 1 - solo.p, ...loss(g, g.mySc, g.oppSc, { sacks: 1, pressures: 1 }, `Beaten around the edge. Strip-sack. ${c.nick} lose ${score(g.mySc, g.oppSc)}.`, 'SACK ALLOWED') }],
-            sub: `Win ${pc(solo.p * (team + 0.12))}. Win the block ${pc(solo.p)}${solo.why ? ` (his ${solo.why})` : ''}: five receivers out, a better shot; lose it and it's a sack.` },
+            sub: `${oddsWord(solo.p * (team + 0.12))} to win. Win the block${solo.why ? ` (his ${solo.why})` : ''}: five receivers out, a better shot; lose it and it's a sack.` },
           { id: 'chip', label: 'Ask for a chip from the back', o: { p: chip * team },
             outcomes: [{ p: chip * team, ...win(g, my, g.oppSc, {}, `With help, the pocket held. Touchdown. ${c.nick} win ${score(my, g.oppSc)}.`, 'GAME-WINNING DRIVE') },
               { p: 1 - chip * team, ...loss(g, g.mySc, g.oppSc, {}, `Clean pocket, but one fewer receiver and nobody open. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }],
-            sub: `Win ${pc(chip * team)}: no sack risk, but four receivers instead of five.` },
+            sub: `${oddsWord(chip * team)} to win: no sack risk, but four receivers instead of five.` },
         ],
       }
     },
@@ -303,12 +305,12 @@ const NFL = {
               { p: (1 - drive.p) * hold, ...win(g, g.mySc, g.oppSc, {}, `Stalled, punt, and the defense holds. ${score(g.mySc, g.oppSc)}.`) },
               { p: (1 - drive.p) * (1 - hold), ...loss(g, ...ls, {}, `Stalled, punt, and they drive for the winner. ${score(...ls)}.`, 'BLEW THE LEAD') },
             ]),
-            sub: `Win ${pc(drive.p + (1 - drive.p) * hold)}. Two first downs ${pc(drive.p)}${drive.why ? ` (his ${drive.why})` : ''}.` },
+            sub: `${oddsWord(drive.p + (1 - drive.p) * hold)} to win. Two first downs end it${drive.why ? ` (his ${drive.why})` : ''}.` },
           { id: 'pass', label: 'Surprise them with play-action', o: { p: 0.45 + 0.55 * hold },
             outcomes: [{ p: 0.45, ...win(g, g.mySc, g.oppSc, {}, `Play-action, wide open, first down. Kneel. ${score(g.mySc, g.oppSc)}.`, 'ICED IT') },
               { p: 0.55 * hold, ...win(g, g.mySc, g.oppSc, {}, `Incomplete, punt, defense holds. ${score(g.mySc, g.oppSc)}.`) },
               { p: 0.55 * (1 - hold), ...loss(g, ...ls, { pressures: 1 }, `Incomplete, the clock stopped, and they drove for the winner. ${score(...ls)}.`, 'BLEW THE LEAD') }],
-            sub: `Win ${pc(0.45 + 0.55 * hold)}: catches them off guard 45% of the time, and an incompletion stops the clock.` },
+            sub: `${oddsWord(0.45 + 0.55 * hold)} to win: it catches them off guard about half the time, and an incompletion stops the clock.` },
         ],
       }
     },
@@ -356,7 +358,7 @@ const DL_PROTECT = {
             { p: (1 - rush.p) * (1 - burned), ...win(g, g.mySc, g.oppSc, { qbHits: 1 }, `Got there a beat late and hit him as he threw. It sailed, and the clock ran out. ${score(g.mySc, g.oppSc)}.`, 'HURRIED IT') },
             { p: (1 - rush.p) * burned, ...loss(g, ...ls, {}, `Rushed past him. He stepped up through the lane that opened and ran it in. ${c.nick} lose ${score(...ls)}.`, 'LOST CONTAIN') },
           ]),
-          sub: `Win ${pc(rush.p + (1 - rush.p) * (1 - burned))}. Strip-sack ${pc(rush.p)}${rush.why ? ` (his ${rush.why})` : ''}; miss it and the lane he needs is usually wide open.` },
+          sub: `${oddsWord(rush.p + (1 - rush.p) * (1 - burned))} to win. Get the strip-sack${rush.why ? ` (his ${rush.why})` : ''}; miss it and the lane he needs is usually wide open.` },
         { id: 'lane', label: 'Stay in the lane, collapse the pocket', o: lane,
           outcomes: [{ p: lane.p, ...win(g, g.mySc, g.oppSc, { qbHits: 1, pbus: 1, tackles: 1 }, `Nowhere to step, nowhere to run. ${c.name} got a hand on the last throw. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'CLOSED IT OUT') },
             { p: 1 - lane.p, ...loss(g, ...ls, { tackles: 1 }, `He had all day behind a pocket that never broke. They score with 0:09 left. ${score(...ls)}.`, 'BLEW THE LEAD') }],
@@ -398,14 +400,14 @@ const DL_COMEBACK = {
         { id: 'stuff', label: 'Win the gap, stack it up', o: { p: stuff.p * team },
           outcomes: [{ p: stuff.p * team, ...win(g, my, g.oppSc, { tackles: 1 }, `No gain. Ball back, and the offense goes 58 yards. ${c.nick} win ${score(my, g.oppSc)}.`, 'FOURTH-DOWN STOP') },
             { p: 1 - stuff.p * team, ...loss(g, g.mySc, g.oppSc, { tackles: 1 }, `${stuff.p > 0.5 ? 'He got the stop, but the offense couldn\'t cash it' : 'They got the yard and kneeled'}. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }],
-          sub: `${pc(stuff.p * team)}: the stop (${pc(stuff.p)}${stuff.why ? `, his ${stuff.why}` : ''}), then the offense has to score (${pc(team)}).` },
+          sub: `${oddsWord(stuff.p * team)}: get the stop${stuff.why ? ` (his ${stuff.why})` : ''}, then the offense has to score.` },
         { id: 'shoot', label: 'Time the snap count and shoot it', o: { p: shoot.p * (team + 0.1) },
           outcomes: outs([
             { p: shoot.p * (team + 0.1), ...win(g, my, g.oppSc, { tackles: 1, tfl: 1 }, `Off on the first sound. ${c.name} dropped him for a loss of three, and the short field did the rest. ${c.nick} win ${score(my, g.oppSc)}.`, 'FOURTH-DOWN STOP') },
             { p: shoot.p * (0.9 - team), ...loss(g, g.mySc, g.oppSc, { tackles: 1, tfl: 1 }, `Dropped him for a loss, but the offense couldn't finish. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') },
             { p: 1 - shoot.p, ...loss(g, g.mySc, g.oppSc, {}, `Jumped it. Neutral zone, first down, game over. ${score(g.mySc, g.oppSc)}.`, 'OFFSIDES') },
           ]),
-          sub: `Win ${pc(shoot.p * (team + 0.1))}. Beat the snap ${pc(shoot.p)}${shoot.why ? ` (his ${shoot.why})` : ''} for a better field; jump it and they get the first down for free.` },
+          sub: `${oddsWord(shoot.p * (team + 0.1))} to win. Beat the snap${shoot.why ? ` (his ${shoot.why})` : ''} for a better field; jump it and they get the first down for free.` },
       ],
     }
   },
@@ -425,7 +427,7 @@ const DL_COMEBACK = {
         { id: 'steady', label: 'Stay square, force the punt', o: { p: steady.p * team },
           outcomes: [{ p: steady.p * team, ...win(g, g.mySc + 7, g.oppSc, { tackles: 1 }, `Three and out, a short punt, and the offense only needed 40. ${c.nick} win ${score(g.mySc + 7, g.oppSc)}.`, 'COMEBACK') },
             { p: 1 - steady.p * team, ...loss(g, g.mySc, g.oppSc, { tackles: 1 }, `${steady.p > 0.5 ? 'He got them to punt, but the offense stalled' : 'They moved the chains and bled it out'}. ${score(g.mySc, g.oppSc)}.`, 'COMEBACK FALLS SHORT') }],
-          sub: `${pc(steady.p * team)}: the stop (${pc(steady.p)}${steady.why ? `, his ${steady.why}` : ''}), then the offense has to score (${pc(team)}).` },
+          sub: `${oddsWord(steady.p * team)}: get the stop${steady.why ? ` (his ${steady.why})` : ''}, then the offense has to score.` },
       ],
     }
   },
@@ -451,7 +453,7 @@ const LB_COVER = (c, g, m) => {
           { p: (1 - jump.p) * (1 - burned), ...win(g, g.mySc, g.oppSc, { tackles: 1 }, `He broke it outside instead, but the safety came down and made the tackle. Clock ran out. ${score(g.mySc, g.oppSc)}.`, 'SURVIVED') },
           { p: (1 - jump.p) * burned, ...loss(g, ...ls, {}, `He broke it outside, behind ${c.name}, and nobody was there. Touchdown. ${c.nick} lose ${score(...ls)}.`, 'GUESSED WRONG') },
         ]),
-        sub: `Win ${pc(jump.p + (1 - jump.p) * (1 - burned))}. Pick it ${pc(jump.p)}${jump.why ? ` (his ${jump.why})` : ''}; guess wrong and it's usually a touchdown.` },
+        sub: `${oddsWord(jump.p + (1 - jump.p) * (1 - burned))} to win. Jump it and pick it${jump.why ? ` (his ${jump.why})` : ''}; guess wrong and it's usually a touchdown.` },
       { id: 'wall', label: 'Wall off the middle, rally and tackle', o: wall,
         outcomes: [{ p: wall.p, ...win(g, g.mySc, g.oppSc, { pds: 1, tackles: 2 }, `Took away the middle, tackled everything in bounds, and the clock ran out. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'CLOSED IT OUT') },
           { p: 1 - wall.p, ...loss(g, ...ls, { tackles: 1 }, `They took the checkdowns all the way down the field and scored with 0:06 left. ${score(...ls)}.`, 'BLEW THE LEAD') }],
@@ -488,7 +490,7 @@ function blowout(c, g, ahead) {
   return {
     title: ahead ? `Up ${m} in the 4th` : `Down ${m} in the 4th`,
     body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nick(g.opponent)}. The game is over. The coach asks ${c.name} whether he wants to come out or keep adding to his season.`
-                : `${score(g.mySc, g.oppSc)}, the ${nick(g.opponent)} are running away with it. Garbage time is still numbers on the stat sheet.`,
+                : `${score(g.mySc, g.oppSc)}, the ${nick(g.opponent)} are running away with it. It's garbage time, but the stats still count.`,
     options: [
       { id: 'stay', label: stayLabel,
         effect: { outcomes: outs([
@@ -496,7 +498,7 @@ function blowout(c, g, ahead) {
           { p: (1 - hurt) * pickRisk, good: false, line: `${pad.passYds} yds, no touchdown, and a pick.`, tag: 'GARBAGE TIME', game: { add: { ...pad, tds: 0, ints: 1 } } },
           { p: hurt, good: false, line: `${statsTxt}, then he took a shot on a meaningless snap. Out next week.`, tag: 'HURT IN GARBAGE TIME', game: { add: pad, my: padMy }, sit: 1, sitTag: 'INJURED' },
         ]) },
-        sub: `${statsTxt} on his season${pickRisk ? ', 45% with a pick' : ''}. ${pc(hurt)} chance he gets hurt and misses next week.` },
+        sub: `${statsTxt} on his season${pickRisk ? ', with a real chance of a pick' : ''}. A risk of getting hurt and missing next week.` },
       { id: 'rest', label: 'Come out, save it for next week',
         effect: { outcomes: [{ p: 1, good: true, line: 'He watches the rest from the sideline, healthy.', tag: 'RESTED', game: { add: {} } }] },
         sub: 'No more stats tonight, no risk.' },
@@ -537,12 +539,12 @@ const NBA = {
         options: [
           { id: 'jumper', label: 'Pull up for the tie', o: { p: jumper.p * ot },
             outcomes: [...tie(jumper.p, 'A jumper from the top of the key'), { p: 1 - jumper.p, ...loss(g, my2, opp, {}, `Front rim. ${c.nick} lose ${score(my2, opp)}.`, 'MISSED AT THE BUZZER') }],
-            sub: `Win ${pc(jumper.p * ot)}. Make the jumper ${pc(jumper.p)}${jumper.why ? ` (his ${jumper.why})` : ''}, then win overtime (${pc(ot)}).` },
+            sub: `${oddsWord(jumper.p * ot)} to win. Make the jumper${jumper.why ? ` (his ${jumper.why})` : ''}, then win overtime.` },
           { id: 'drive', label: 'Attack the rim, look for the foul', o: { p: drive.p * (foul + (1 - foul) * ot) },
             outcomes: [{ p: drive.p * foul, ...win(g, opp + 1, opp, { pts: 3 }, `Layup through the contact, and the free throw. ${c.nick} win ${score(opp + 1, opp)}.`, 'THREE-POINT PLAY') },
               ...tie(drive.p * (1 - foul), 'Layup'),
               { p: 1 - drive.p, ...loss(g, my2, opp, {}, `Walled up at the rim. ${c.nick} lose ${score(my2, opp)}.`, 'BLOCKED') }],
-            sub: `Win ${pc(drive.p * (foul + (1 - foul) * ot))}. Score ${pc(drive.p)}${drive.why ? ` (his ${drive.why})` : ''}: one in six draws the foul and wins it at the line, the rest go to overtime (${pc(ot)}).` },
+            sub: `${oddsWord(drive.p * (foul + (1 - foul) * ot))} to win. Score${drive.why ? ` (his ${drive.why})` : ''}: now and then it draws the foul and wins it at the line, the rest go to overtime.` },
         ],
       }
     }
@@ -558,7 +560,7 @@ const NBA = {
           outcomes: [{ p: drive.p * ot, ...win(g, opp + 5, opp + 3, { pts: 6 }, `Layup to tie it, then ${c.name} takes over in overtime. ${c.nick} win ${score(opp + 5, opp + 3)}.`, 'OVERTIME WIN') },
             { p: drive.p * (1 - ot), ...loss(g, opp + 2, opp + 6, { pts: 4 }, `Layup to tie it, but they pull away in overtime. ${score(opp + 2, opp + 6)}.`, 'OVERTIME LOSS') },
             { p: 1 - drive.p, ...loss(g, my2, opp, {}, `Walled up at the rim. ${c.nick} lose ${score(my2, opp)}.`, 'BLOCKED') }],
-          sub: `Win ${pc(drive.p * ot)}. Score the tie ${pc(drive.p)}${drive.why ? ` (his ${drive.why})` : ''}, then win overtime (${pc(ot)}).` },
+          sub: `${oddsWord(drive.p * ot)} to win. Score the tie${drive.why ? ` (his ${drive.why})` : ''}, then win overtime.` },
       ],
     }
   },
@@ -613,9 +615,9 @@ const NBA = {
       body: `${score(opp + 2, opp)} over the ${T}, 0:09 left. They're going to foul whoever catches the inbound. ${c.name}, or the team's best free-throw shooter?`,
       options: [
         { id: 'me', label: 'Get me the ball', outcomes: tree(ft, true),
-          sub: `Win ${pc(winOf(ft))}: two free throws at ${pc(ft)} each${why ? ` (his ${why})` : ''}, and the points are yours.` },
+          sub: `${oddsWord(winOf(ft))} to win: two free throws${why ? ` (his ${why})` : ''}, and the points go on his line.` },
         { id: 'mate', label: 'Get it to the best shooter', outcomes: tree(0.86, false),
-          sub: `Win ${pc(winOf(0.86))}: an 86% shooter takes them. No points for ${c.name}.` },
+          sub: `${oddsWord(winOf(0.86))} to win: a good free-throw shooter takes them. No points for ${c.name}.` },
       ],
     }
   },
@@ -629,13 +631,13 @@ function nbaBlowout(c, g, ahead) {
   const my = g.mySc + add.pts
   return {
     title: ahead ? `Up ${m} in the 4th` : `Down ${m} in the 4th`,
-    body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nbaName(g.opponent, c)}. The starters are coming out. Does ${c.name} stay in and keep the numbers coming, or sit?`
+    body: ahead ? `${score(g.mySc, g.oppSc)} over the ${nbaName(g.opponent, c)}. The starters are coming out. Does ${c.name} stay in and add to his line, or sit?`
                 : `${score(g.mySc, g.oppSc)}, the ${nbaName(g.opponent, c)} are cruising. The bench is warming up.`,
     options: [
       { id: 'stay', label: c.old ? 'Stay in, keep scoring' : 'Stay in, keep cooking',   // (an old era: not today's slang)
         effect: { outcomes: [{ p: 0.92, good: true, line: `Another ${add.pts} points, ${add.reb} boards, ${add.ast} assists on his line.`, tag: 'GARBAGE TIME', game: { add, my } },
           { p: 0.08, good: false, line: `${add.pts} more points, then he landed wrong on a meaningless rebound. Out the next three.`, tag: 'HURT IN GARBAGE TIME', game: { add, my }, sit: 3, sitTag: 'INJURED' }] },
-        sub: `+${add.pts} pts, ${add.reb} reb, ${add.ast} ast tonight. 8% chance he gets hurt and misses three games.` },
+        sub: `+${add.pts} pts, ${add.reb} reb, ${add.ast} ast tonight. A risk of getting hurt and missing three games.` },
       { id: 'rest', label: 'Sit, save the legs',
         effect: { outcomes: [{ p: 1, good: true, line: 'Towel on the shoulders, healthy.', tag: 'RESTED', game: { add: {} } }] },
         sub: 'No more stats tonight, no risk.' },
@@ -692,14 +694,14 @@ NFL.k = {
         options: [
           { id: 'now', label: `Kick it from ${dist}`, o: { p: whole(pNow) },
             outcomes: outs(from(1, pNow, dist)),
-            sub: `${pc(whole(pNow))} to win. He makes it from ${dist} ${pc(pNow)} of the time with the game on it (his ${kWhy(c, 'power', 'accuracy', 'clutch')})${ot ? ', then overtime is a coin flip' : ''}.` },
+            sub: `${oddsWord(whole(pNow))} to win. A ${dist}-yarder with the game on it (his ${kWhy(c, 'power', 'accuracy', 'clutch')})${ot ? ', then overtime is a coin flip' : ''}.` },
           { id: 'closer', label: 'One more play, then kick', o: { p: pCloser },
             outcomes: outs([
               ...from(0.66, pNear, near),
               ...from(0.22, pNow, dist),
               { p: 0.12, ...kLoss(g.mySc, g.oppSc, null, `A sack on the extra play, and the clock ran out before the field goal team could set. ${c.nick} lose ${score(g.mySc, g.oppSc)}.`, 'NEVER GOT THE KICK OFF') },
             ]),
-            sub: `${pc(pCloser)} to win. Two times in three it's a ${near}-yarder (${pc(pNear)}); one in eight the clock runs out with him on the sideline.` },
+            sub: `${oddsWord(pCloser)} to win. Usually it's a ${near}-yarder; sometimes the clock runs out with him on the sideline.` },
         ],
       }
     }
@@ -731,13 +733,13 @@ NFL.k = {
             { p: pRec * (1 - after) - (otLoss[0]?.p ?? 0), ...kLoss(g.mySc, g.oppSc, null, `Recovered at the 46, the first one the ${opp} have given up all year. The drive died at the 30. ${c.nick} lose ${score(g.mySc, g.oppSc)}.`, 'ONSIDE KICK RECOVERED') },
             { p: 1 - pRec, ...kLoss(g.mySc, g.oppSc, null, `A good hop, but their hands team was waiting. The ${opp} fall on it and kneel three times. ${score(g.mySc, g.oppSc)}.`, 'ONSIDE KICK FAILS') },
           ]),
-          sub: `${pc(pRec * after)} to win. ${pc(pRec)} to get it back (his ${kWhy(c, 'accuracy')}; the league recovers about one in fifteen). With the ball they win it ${pc(after)} of the time.` },
+          sub: `${oddsWord(pRec * after)} to win. Onside kicks rarely work (his ${kWhy(c, 'accuracy')}), and with the ball back the offense still has to score.` },
         { id: 'deep', label: 'Kick it deep, hope for a fumble', o: { p: deep },
           outcomes: outs([
             { p: deep, ...kWin(deepMy, g.oppSc, d <= 2 ? oneFG : { add: { xpa: 1, xpm: 1, pts: 1 } }, `The return man put it on the ground at the 24 and the ${c.nick} fell on it. ${d <= 2 ? `${c.name} was good from ${fgDist} with 0:02 left` : 'Touchdown two plays later'}. ${score(deepMy, g.oppSc)}.`, 'STOLE IT') },
             { p: 1 - deep, ...kLoss(g.mySc, g.oppSc, null, `Touchback. Three kneel-downs and the clock ran out. ${score(g.mySc, g.oppSc)}.`, 'RAN OUT OF TIME') },
           ]),
-          sub: `Under 1% to win: with no timeouts left, the ${opp} take a knee three times. It takes a fumble.` },
+          sub: `Almost no chance to win: with no timeouts left, the ${opp} take a knee three times. It takes a fumble.` },
       ],
     }
   },
@@ -762,13 +764,13 @@ NFL.k = {
             { p: (1 - p) * holdShort, ...kWin(g.mySc, g.oppSc, kKick(dist, false), `Wide from ${dist}. The defense bailed him out with a stop at midfield. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'SURVIVED THE MISS') },
             { p: (1 - p) * (1 - holdShort), ...kLoss(...ls, kKick(dist, false, { cost: 1 }), `Wide from ${dist}, a short field, and the ${opp} punched it in. ${c.nick} lose ${score(...ls)}.`, 'THE MISS COST THEM') },
           ]),
-          sub: `${pc(pKick)} to win. He's ${pc(p)} from ${dist} here (his ${kWhy(c, 'power', 'accuracy', 'clutch')}). A miss is a short field for them.` },
+          sub: `${oddsWord(pKick)} to win. A ${dist}-yarder (his ${kWhy(c, 'power', 'accuracy', 'clutch')}). A miss is a short field for them.` },
         { id: 'punt', label: 'No: punt it and pin them', o: { p: holdPin },
           outcomes: outs([
             { p: holdPin, ...kWin(g.mySc, g.oppSc, { add: {} }, `Downed at the 6. Ninety-four yards was too far to go. ${c.nick} win ${score(g.mySc, g.oppSc)}.`, 'PINNED THEM DEEP') },
             { p: 1 - holdPin, ...kLoss(...ls, null, `Pinned at the 6, and the ${opp} went the length of the field. ${c.nick} lose ${score(...ls)}.`, 'BLEW THE LEAD') },
           ]),
-          sub: `${pc(holdPin)} to win: the defense has to hold with a long field behind them.` },
+          sub: `${oddsWord(holdPin)} to win: the defense has to hold with a long field behind them.` },
       ],
     }
   },
@@ -788,7 +790,7 @@ function kBlowout(c, g, ahead) {
           { p, good: true, line: `Good from ${dist}, with room to spare. ${c.nick} win ${score(my, g.oppSc)}.`, tag: `${dist}-YARDER`, game: { my, ...kKick(dist, true, { ca: 0, cm: 0 }) } },
           { p: 1 - p, good: false, line: `Short from ${dist}. Nothing lost but the percentage.`, tag: 'LONG TRY', game: kKick(dist, false, { ca: 0 }) },
         ]),
-        sub: `${pc(p)} from ${dist} (his ${kWhy(c, 'power', 'accuracy')}). A miss counts against his percentage and changes nothing else.` },
+        sub: `${oddsWord(p)} from ${dist} (his ${kWhy(c, 'power', 'accuracy')}). A miss counts against his field goal percentage and changes nothing else.` },
       { id: 'knee', label: 'Take the knee',
         effect: { outcomes: [{ p: 1, good: true, line: 'A knee, and into the locker room with the lead.', game: { add: {} } }] },
         sub: 'No kick, no miss on his line.' },
@@ -805,7 +807,7 @@ export function gameMoment(c, g) {
   if (MOMENTS[c.sport]) {
     const card = MOMENTS[c.sport](c, g)
     if (!card) return null
-    return { id: card.id ?? `game-fc-${card.title.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`, inGame: true, kicker: card.kicker ?? `${g.stage === 'md' || g.comp === 'ucl' ? `MATCHDAY ${g.md ?? g.wk}` : g.round ? String(g.round).toUpperCase() : `MATCHWEEK ${g.wk}`} · ${g.home ? 'V' : 'AT'} ${String(g.oppName ?? g.opponent).toUpperCase()}`, title: card.title, body: card.body,
+    return { id: card.id ?? `game-fc-${card.title.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`, inGame: true, kicker: card.kicker ?? `${g.stage === 'md' || g.comp === 'ucl' ? `MATCHDAY ${g.md ?? g.wk}` : g.round ? String(g.round).toUpperCase() : `MATCHWEEK ${g.wk}`}, ${g.home ? 'V' : 'AT'} ${String(g.oppName ?? g.opponent).toUpperCase()}`, title: card.title, body: card.body,
       options: card.options.map(o => ({ id: o.id, label: o.label, sub: o.sub, effect: o.effect ?? { outcomes: o.outcomes } })) }
   }
   const isB = c.isBucket
@@ -831,10 +833,10 @@ export function gameMoment(c, g) {
   // the game it happens in
   let tag = ''
   if (!isB) { const roll = c.r(); let acc = 0; for (const [t, w] of FLAVOR_NFL) { acc += w; if (roll < acc) { tag = t; break } } }
-  const where = isB ? `GAME ${g.g} · ${g.home ? 'VS' : 'AT'} ${nick(nbaName(g.opponent, c)).toUpperCase()}` : `WEEK ${g.wk} · ${g.home ? 'VS' : 'AT'} ${nick(g.opponent).toUpperCase()}`
+  const where = isB ? `GAME ${g.g}, ${g.home ? 'VS' : 'AT'} ${nick(nbaName(g.opponent, c)).toUpperCase()}` : `WEEK ${g.wk}, ${g.home ? 'VS' : 'AT'} ${nick(g.opponent).toUpperCase()}`
   return {
     id: `game-${state}`, inGame: true,
-    kicker: [tag, where].filter(Boolean).join(' · '),
+    kicker: [tag, where].filter(Boolean).join(', '),
     title: card.title, body: card.body,
     options: card.options.map(o => ({ id: o.id, label: o.label, sub: o.sub, effect: o.effect ?? { outcomes: o.outcomes } })),
   }

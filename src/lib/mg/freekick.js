@@ -285,7 +285,7 @@ export function draw(ctx, g, view) {
   // (the words sit low, clear of the taker)
   const tipY = view.h - 70
   if (g.phase === 'set') tip(ctx, view, 'WAIT FOR THE WHISTLE', tipY)
-  else if (dr && !g.res) tip(ctx, view, g.k.timed === 'green' ? `${dr.label} · CLEAN STRIKE` : dr.label, tipY, 15)
+  else if (dr && !g.res) tip(ctx, view, g.k.timed === 'green' ? `${dr.label}, CLEAN STRIKE` : dr.label, tipY, 15)
   else if (g.k.phase === 'idle' && g.st.on) {
     const rd = readStroke(g.st, C, { foot: g.foot, power: FK_POWER })
     if (rd.type) tip(ctx, view, rd.label, tipY, 15)
@@ -294,7 +294,7 @@ export function draw(ctx, g, view) {
     const b = P(C, g.bx, 0.11, g.bz), to = P(C, g.sgn * (POST - 0.55), 1.9, 0)
     const hinted = g.hint != null && g.t - g.hint < 2400
     if (drawnSoFar() < 2 || hinted) ghostStroke(ctx, { x: b.x, y: b.y }, { x: to.x, y: to.y }, g.foot * 0.18, hinted ? (g.t - g.hint) % 1700 : g.t - WHISTLE - 300)
-    tip(ctx, view, hinted ? 'DRAW IT FROM THE BALL UP TO THE GOAL' : 'DRAW IT TO YOUR SPOT · BEND IT TO CURL IT', tipY, 14)
+    tip(ctx, view, hinted ? 'DRAW IT FROM THE BALL UP TO THE GOAL' : 'DRAW IT TO YOUR SPOT, BEND IT TO CURL IT', tipY, 14)
   }
   placeStamp(g.stamp, view)
 }

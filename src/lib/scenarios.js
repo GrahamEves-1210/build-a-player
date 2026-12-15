@@ -204,8 +204,9 @@ const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s)
 export function describe(e, c, scope = '') {
   if (!e || !Object.keys(e).filter(k => k !== 'line' && k !== 'tag').length) return 'Nothing changes.'
   if (e.gamble) {
-    const p = Math.round(e.gamble.p * 100)
-    return `${p}%: ${lc(describe(e.gamble.hit, c, scope))} · ${100 - p}%: ${lc(describe(e.gamble.miss, c, scope))}`
+    const p = e.gamble.p
+    const how = p >= 0.75 ? 'Most likely' : p >= 0.55 ? 'Probably' : p >= 0.45 ? 'A coin flip' : p >= 0.25 ? 'Maybe' : 'A long shot'
+    return `${how}: ${lc(describe(e.gamble.hit, c, scope))}. If not: ${lc(describe(e.gamble.miss, c, scope))}`
   }
   const parts = []
   // a Career deal: the team's grades, recalculated with him on the roster
@@ -213,8 +214,10 @@ export function describe(e, c, scope = '') {
   for (const [t, d] of Object.entries(e.attr || {})) if (d) parts.push(`${sign(d)} ${c.L(t)}`)
   // (soccer in football's words: a match, the attack, the defence)
   const fc = !!c?.isSoccer, game1 = fc ? 'match' : 'game', games = fc ? 'matches' : 'games'
-  if (e.team?.off) parts.push(`${fc ? 'team attack' : 'team offense'} ${sign(e.team.off)}`)
-  if (e.team?.def) parts.push(`${fc ? 'team defence' : 'team defense'} ${sign(e.team.def)}`)
+  // (the team's change in words, no numbers: a lift, a big lift, a hit)
+  const teamWord = (v, side) => (v > 0 ? `${v >= 1 ? 'a big lift' : 'a lift'} for the ${side}` : `${v <= -1 ? 'a big hit' : 'a hit'} to the ${side}`)
+  if (e.team?.off) parts.push(teamWord(e.team.off, fc ? 'attack' : 'offense'))
+  if (e.team?.def) parts.push(teamWord(e.team.def, fc ? 'defence' : 'defense'))
   let s = parts.join(', ')
   if (e.trade && !s) s = fc ? 'joins the squad; the team grades hold' : 'joins the roster; the team grades hold'
   if (s && e.window) s += ` for ${e.window} ${e.window === 1 ? game1 : games}`
@@ -222,8 +225,8 @@ export function describe(e, c, scope = '') {
   if (s && scope) s += ` ${scope}`
   if (e.sit) s += `${s ? '; ' : ''}miss ${e.sit === 1 ? `the next ${game1}` : `the next ${e.sit} ${games}`}`
   if (e.then) s += `${s ? ', then ' : ''}${lc(describe(e.then, c))}`
-  if (e.dur) s += `${s ? ' · ' : ''}${sign(e.dur)} durability (for good)`
-  if (e.xp) s += `${s ? ' · ' : ''}+${e.xp} XP`
+  if (e.dur) s += `${s ? ', ' : ''}${sign(e.dur)} durability (for good)`
+  if (e.xp) s += `${s ? ', ' : ''}+${e.xp} XP`
   return cap(s || 'Nothing changes.')
 }
 const isEmpty = e => !e || !Object.keys(e).filter(k => k !== 'tag').length
@@ -783,7 +786,7 @@ const EDGE = {
   db: { up: { tgtA: 1, pbus: 1 }, upTxt: 'a pass broken up on third down', dn: { tgtA: 2, cmpA: 2, ydsA: 46 }, dnTxt: 'two catches for 46 yards given up' },
 }
 // an inGame card: the kicker names the game; a risk (the traits set the odds) and a safe choice that changes nothing
-const gameKicker = (c, flavor) => [flavor, `WEEK ${c.next.wk} · ${c.next.home ? 'VS' : 'AT'} ${c.cr.opp.nick.toUpperCase()}`].filter(Boolean).join(' · ')
+const gameKicker = (c, flavor) => [flavor, `WEEK ${c.next.wk}, ${c.next.home ? 'VS' : 'AT'} ${c.cr.opp.nick.toUpperCase()}`].filter(Boolean).join(', ')
 const risk = (id, label, od, good, bad, goodSub, badSub) => ({ id, label, sub: oddsSub(od, goodSub, badSub), effect: { outcomes: [{ p: od.p, good: true, ...good }, { p: 1 - od.p, good: false, ...bad }] } })
 const safe = (id, label, line, text) => ({ id, label, sub: text, effect: { outcomes: [{ p: 1, good: true, line, game: { add: {} } }] } })
 const upcoming = c => !!c.next && !c.next.sat && !!c.cr.opp
@@ -1238,7 +1241,7 @@ const LIFE_NBA = [
   { id: 'rival-night', at: ANY, w: 3, when: c => !!rivalLine(c) && starts(c) && c.k >= 6 && c.roleHas('nerve') && c.roleHas('make'),
     make: c => {
       const them = c.cr.opp.nick
-      return { kicker: `RIVALRY · ${c.next.home ? 'VS' : 'AT'} ${them.toUpperCase()}`, title: `${them} next`,
+      return { kicker: `RIVALRY, ${c.next.home ? 'VS' : 'AT'} ${them.toUpperCase()}`, title: `${them} next`,
         body: `${rivalLine(c)} The ${c.nick} are ${c.rec}. ${c.before(1972) ? 'Before practice' : 'At shootaround'} a reporter asks ${c.name} what the ${them} mean to this team.`,
         options: [
           o('talk', 'Give them a headline', gam(pOf(c, 0.5, ROLE[c.pos].nerve), { attr: c.R('make', 1), window: 3, tag: 'BACKED IT UP' }, 'He said it, then played like it.',

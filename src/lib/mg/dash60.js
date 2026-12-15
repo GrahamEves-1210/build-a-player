@@ -90,7 +90,7 @@ export function make({ v, seed, pos, capOverride }) {
     const react = g.firstPress != null ? g.firstPress - g.goAt : 9999
     const parts = [gaveUp ? 'Pulled up' : react < 260 ? 'Great start' : react < 400 ? 'Clean start' : 'Slow start']
     if (g.falses) parts.push(g.falses > 1 ? `${g.falses} false starts` : 'False start')
-    g.done = outcome(score, hit, [gaveUp ? null : `${secs.toFixed(2)}s`, ...parts].filter(Boolean).join(' · '), { secs: Math.round(secs * 100) / 100 })
+    g.done = outcome(score, hit, [gaveUp ? null : `${secs.toFixed(2)}s`, ...parts].filter(Boolean).join(', '), { secs: Math.round(secs * 100) / 100 })
     g.finalSecs = secs
     g.hud.prompt = null; g.padLit = null
     g.stamp = { text: gaveUp ? 'PULLED UP' : hit ? 'PLUS RUNNER' : 'TOO SLOW', good: hit, at: g.t, size: 46 }

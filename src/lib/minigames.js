@@ -23,10 +23,10 @@ import { seeded } from './rng.js'
 export const GAMES = {
   // ── QB ──
   'hot-read':    { kind: 'reaction', traits: ['processing', 'vision'], title: 'HOT READ', how: 'Four snaps, three receivers. One comes open in green: tap him before the window shuts. Red is covered: never throw it there.', rounds: 4 },
-  'bomb':        { kind: 'power', traits: ['arm'], title: 'BOMB IT', how: 'Hold to load the deep shot. Let go near the top: a stronger arm gets a bigger window. Double tap to pump fake.' },
+  'bomb':        { kind: 'power', traits: ['arm'], title: 'BOMB IT', how: 'Hold to load the deep shot. Let go near the top: a big arm gives him more room. Double tap to pump fake.' },
   'escape':      { kind: 'lanes', traits: ['legs'], title: 'ESCAPE', how: 'The pocket collapses from one side. Escape the other way, three times.' },
   'sneak':       { kind: 'timing', traits: ['size'], title: 'SNEAK', how: 'Fourth and inches. Hit the snap window and punch it in.' },
-  'two-minute':  { kind: 'sequence', traits: ['leadership', 'processing'], title: 'TWO-MINUTE DRILL', how: 'Four play calls, each against the play clock. More Composure, more time to call it.' },
+  'two-minute':  { kind: 'sequence', traits: ['leadership', 'processing'], title: 'TWO-MINUTE DRILL', how: 'Four play calls, each against the play clock. A calm quarterback gets more time to call it.' },
   'goal-line':   { kind: 'route', anyPos: true, traits: ['accuracy', 'routeRunning', 'hands'], title: 'FOURTH & GOAL', how: 'Fourth and goal at the five. Tap CUT as the ring closes on the spot, then press the side the ball is thrown to. At quarterback: press where the ball goes.' },
   'third-long':  { kind: 'route', traits: ['accuracy', 'arm'], title: 'THIRD & LONG', how: 'Pick the route, then hit the throw window. The deeper the route, the tighter the window, the bigger the play. Double tap to pump fake.' },
   'audible':     { kind: 'audible', traits: ['processing', 'vision'], title: 'AUDIBLE', how: 'Read the look. Pick the counter before the play clock runs out.' },
@@ -58,10 +58,10 @@ export const GAMES = {
   'onside':      { kind: 'kick', traits: ['accuracy', 'clutch'], title: 'ONSIDE KICK', how: 'Behind late, they need the ball back. Set the distance (it has to go 10 yards), drive the top of the ball into the turf as the ring closes, then go up for it as it comes down. It rarely works.' },
   // ── Combine ── (a lineman's: the 40 off Mobility, the bench off Anchor, the cone off Mobility)
   'forty':       { kind: 'dash', traits: ['legs', 'speed', 'getOff', 'range', 'mobility'], title: '40-YARD DASH', how: 'Wait for the gun (jump it and that is a false start), then alternate LEFT and RIGHT as fast as possible. Same foot twice is a stumble. Speed makes every step longer.' },
-  'velo':        { kind: 'velo', traits: ['arm'], title: 'THROWING VELOCITY', how: 'Three throws. Hold to wind up and let go inside the small green window. It moves every throw and the wind-up gets faster. A stronger arm gets a bigger window.' },
+  'velo':        { kind: 'velo', traits: ['arm'], title: 'THROWING VELOCITY', how: 'Three throws. Hold to wind up and let go inside the small green window. It moves every throw and the wind-up gets faster. A big arm gives him more room.' },
   'acc':         { kind: 'routes', traits: ['accuracy'], title: 'ACCURACY DRILL', how: 'Throw to receivers on four routes: slant, out, post, go. Tap to throw. The ball takes a moment to get there, so lead him: it has to land while he\'s open (the bright part of the route). Accuracy keeps him open longer.' },
   'cone':        { kind: 'cone', traits: ['elusiveness', 'routeRunning', 'fluidity', 'bend', 'mobility'], title: '3-CONE DRILL', how: 'Six cuts. An arrow flashes: hit that direction before the window shuts. Wrong way or late is a slip. The windows get shorter.' },
-  'gauntlet':    { kind: 'gauntlet', traits: ['hands', 'zoneInstincts'], title: 'GAUNTLET', how: 'Balls come down two lanes, faster and closer together. Catch each one in the green zone at the bottom. Hands make the zone bigger.' },
+  'gauntlet':    { kind: 'gauntlet', traits: ['hands', 'zoneInstincts'], title: 'GAUNTLET', how: 'Balls come down two lanes, faster and closer together. Catch each one in the green zone at the bottom. Sure hands make it easier.' },
   'bench':       { kind: 'bench', traits: ['strength', 'power', 'anchor'], title: 'BENCH PRESS', how: 'Tap fast to drive the bar up to lockout. Every rep gets heavier. As many reps as possible in 12 seconds.' },
   // ── Basketball ──
   'iso':         { kind: 'lanes', need: 2, traits: ['handles', 'speed', 'playmaking'], title: 'ISO', how: 'He’s overplaying a side. Cross over and attack the other way, three times. Win two of three.', cue: 'DEFENDER' },
@@ -80,8 +80,8 @@ export const GAMES = {
   // ── Basketball combine ──
   'sprint':      { kind: 'dash', traits: ['speed'], title: '3/4-COURT SPRINT', how: 'Wait for the whistle (go early and it is a false start), then alternate LEFT and RIGHT as fast as possible. Same foot twice is a stumble. Speed makes every step longer.', unit: 'FT', dist: 75 },
   'lane':        { kind: 'cone', traits: ['speed', 'perimeterDefense'], title: 'LANE AGILITY', how: 'Six cuts around the lane. An arrow flashes: hit that direction before the window shuts. Wrong way or late is a slip.' },
-  'spot':        { kind: 'aim', traits: ['jumpShot'], title: 'SPOT-UP SHOOTING', how: 'Four spots around the arc. Tap to lock the shot left to right, then again to lock the arc. A better jumper makes the rim bigger.', noun: 'SHOT' },
-  'vert':        { kind: 'velo', traits: ['bounce'], title: 'MAX VERTICAL', how: 'Three jumps. Hold to load, and let go inside the small green window. It moves every jump. More bounce, bigger window.', noun: 'JUMP' },
+  'spot':        { kind: 'aim', traits: ['jumpShot'], title: 'SPOT-UP SHOOTING', how: 'Four spots around the arc. Tap to lock the shot left to right, then again to lock the arc. A pure shooter has more room for error.', noun: 'SHOT' },
+  'vert':        { kind: 'velo', traits: ['bounce'], title: 'MAX VERTICAL', how: 'Three jumps. Hold to load, and let go inside the small green window. It moves every jump. A better leaper has more room for error.', noun: 'JUMP' },
   'nbench':      { kind: 'bench', load: 0.62, traits: ['size'], title: 'BENCH PRESS', how: 'Tap fast to drive the bar up to lockout. Every rep gets heavier. As many reps as possible in 12 seconds.' },
   // ── Soccer: the striker ──
   'penalty':     { kind: 'penalty', traits: ['finishing', 'composure'], title: 'PENALTY KICK', how: 'Twelve yards. Pick a corner with the stick, then hold SHOOT to start the run-up and let go to set the power: too much and it’s over the bar. STUTTER in the run-up and a keeper who’s guessing goes early: then put it the other way. Tap SHOOT at the strike for a perfect penalty.' },
@@ -177,21 +177,21 @@ export const routes = v => [                               // zone multiplier, v
 ]
 // the two-minute drill's calls: situation, three plays, which one's right
 export const DRILL_CALLS = [
-  { s: '1st & 10 · 1:52 · down 6 · 2 timeouts', a: ['Deep shot', 'Quick out to the sideline', 'Draw play'], c: 1 },
-  { s: '2nd & 4 · 1:10 · down 6 · 1 timeout', a: ['Spike it', 'Slant over the middle', 'Screen'], c: 1 },
-  { s: '1st & 10 · 0:41 · down 6 · no timeouts · ball on the 30', a: ['Run it', 'Sideline throw', 'Hail Mary'], c: 1 },
-  { s: '3rd & 2 · 0:19 · down 6 · ball on the 8', a: ['Fade to the corner', 'QB sneak', 'Spike it'], c: 0 },
-  { s: '2nd & 10 · 0:48 · down 2 · field-goal range', a: ['Deep shot', 'Safe throw, stay in range', 'Take a knee'], c: 1 },
-  { s: '1st & 10 · 0:12 · tied · no timeouts · ball on the 35', a: ['Run the clock out', 'One shot to the end zone', 'Spike it'], c: 1 },
+  { s: '1st & 10, 1:52, down 6, 2 timeouts', a: ['Deep shot', 'Quick out to the sideline', 'Draw play'], c: 1 },
+  { s: '2nd & 4, 1:10, down 6, 1 timeout', a: ['Spike it', 'Slant over the middle', 'Screen'], c: 1 },
+  { s: '1st & 10, 0:41, down 6, no timeouts, ball on the 30', a: ['Run it', 'Sideline throw', 'Hail Mary'], c: 1 },
+  { s: '3rd & 2, 0:19, down 6, ball on the 8', a: ['Fade to the corner', 'QB sneak', 'Spike it'], c: 0 },
+  { s: '2nd & 10, 0:48, down 2, field-goal range', a: ['Deep shot', 'Safe throw, stay in range', 'Take a knee'], c: 1 },
+  { s: '1st & 10, 0:12, tied, no timeouts, ball on the 35', a: ['Run the clock out', 'One shot to the end zone', 'Spike it'], c: 1 },
 ]
 // the audible's looks: what the defense shows, three plays, the counter
 export const LOOKS = [
-  { s: 'SIX IN THE BOX · SAFETIES DEEP', a: ['Inside run', 'Deep post', 'Quick screen'], c: 1, why: 'Two deep safeties leave the middle soft: the post.' },
-  { s: 'BLITZ · CORNERS PRESSED · ONE SAFETY', a: ['Seven-step drop', 'Hot route slant', 'Toss sweep'], c: 1, why: 'Against a blitz, get the ball out: the hot route.' },
-  { s: 'EIGHT IN THE BOX · ONE HIGH', a: ['Inside run', 'Play-action deep', 'Draw'], c: 1, why: 'A stacked box begs for play-action over the top.' },
-  { s: 'COVER 2 · SOFT CORNERS', a: ['Go route', 'Out route to the sideline', 'Fade'], c: 1, why: 'Soft corners under Cover 2: the sideline out.' },
-  { s: 'NICKEL · LIGHT BOX · TWO HIGH', a: ['Power run', 'Deep shot', 'Bubble screen'], c: 0, why: 'A light box: run it down their throat.' },
-  { s: 'COVER 0 · EVERYONE BLITZING', a: ['Screen', 'Deep shot to the single', 'Draw'], c: 1, why: 'No safety help: take the one-on-one deep.' },
+  { s: 'SIX IN THE BOX, SAFETIES DEEP', a: ['Inside run', 'Deep post', 'Quick screen'], c: 1, why: 'Two deep safeties leave the middle soft: the post.' },
+  { s: 'BLITZ, CORNERS PRESSED, ONE SAFETY', a: ['Seven-step drop', 'Hot route slant', 'Toss sweep'], c: 1, why: 'Against a blitz, get the ball out: the hot route.' },
+  { s: 'EIGHT IN THE BOX, ONE HIGH', a: ['Inside run', 'Play-action deep', 'Draw'], c: 1, why: 'A stacked box begs for play-action over the top.' },
+  { s: 'COVER 2, SOFT CORNERS', a: ['Go route', 'Out route to the sideline', 'Fade'], c: 1, why: 'Soft corners under Cover 2: the sideline out.' },
+  { s: 'NICKEL, LIGHT BOX, TWO HIGH', a: ['Power run', 'Deep shot', 'Bubble screen'], c: 0, why: 'A light box: run it down their throat.' },
+  { s: 'COVER 0, EVERYONE BLITZING', a: ['Screen', 'Deep shot to the single', 'Draw'], c: 1, why: 'No safety help: take the one-on-one deep.' },
 ]
 // one playoff moment per round, seeded, never the same twice in a run
 // A playoff moment's game fits the moment: the game's situation comes first, then a game for it.

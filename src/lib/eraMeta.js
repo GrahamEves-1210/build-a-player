@@ -5,7 +5,7 @@
 export const ERA_IDS = ['60s', '90s', 'now']
 export const ERA_META = {
   nfl: {
-    '60s': { year: 1966, stamp: '1966', decade: '60s', league: 'NFL · AFL', clubs: 24, games: 14, line: 'Two leagues, one new title game', names: ['Starr', 'Unitas', 'Namath', 'Butkus', 'Sayers', 'Deacon Jones'] },
+    '60s': { year: 1966, stamp: '1966', decade: '60s', league: 'NFL / AFL', clubs: 24, games: 14, line: 'Two leagues, one new title game', names: ['Starr', 'Unitas', 'Namath', 'Butkus', 'Sayers', 'Deacon Jones'] },
     '90s': { year: 1995, stamp: '1995', decade: '90s', league: 'NFL', clubs: 30, games: 16, line: 'Dallas, San Francisco and Green Bay on top', names: ['Favre', 'Emmitt', 'Rice', 'Deion', 'Barry', 'Reggie White'] },
     now: { year: 2026, stamp: '2026', decade: 'Today', league: 'NFL', clubs: 32, games: 17, line: 'Today\'s league', names: [] },
   },

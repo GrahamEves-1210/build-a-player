@@ -110,24 +110,24 @@ const MISSIONS = {
   spins12:   { tier: 0, goal: 12, xp: 50,  text: 'Spin 12 players',              on: { spin: () => 1 } },
   cards3:    { tier: 0, goal: 3,  xp: 60,  text: 'Collect 3 new cards',          on: { card: d => d.isNew ? 1 : 0 } },
   alltime1:  { tier: 0, goal: 1,  xp: 50,  text: 'Play an All-Time season',      on: { season: d => d.mode === 'all-time' ? 1 : 0 } },
-  bucket1:   { tier: 0, goal: 1,  xp: 50,  text: 'Play a Build-A-Bucket season', on: { season: d => d.sport === 'bucket' ? 1 : 0 } },
+  bucket1:   { tier: 0, goal: 1,  xp: 50,  text: 'Play a basketball season', on: { season: d => d.sport === 'bucket' ? 1 : 0 } },
   daily1:    { tier: 0, goal: 1,  xp: 60,  text: 'Play the Daily Challenge',     on: { season: d => d.daily ? 1 : 0 } },
-  compete1:  { tier: 0, goal: 1,  xp: 70,  text: 'Play a Compete pool',          on: { compete: () => 1 } },
+  compete1:  { tier: 0, goal: 1,  xp: 70,  text: 'Play a Trait Auction',          on: { compete: () => 1 } },
   online1:   { tier: 0, goal: 1,  xp: 60,  text: 'Play any online game',         on: { compete: () => 1, bt: () => 1, h2hAny: () => 1 } },
   seasons4:  { tier: 1, goal: 4,  xp: 100, text: 'Simulate 4 seasons',           on: { season: () => 1 } },
   playoffs1: { tier: 1, goal: 1,  xp: 80,  text: 'Make the playoffs',            on: { season: d => d.playoffs ? 1 : 0 } },
   ovr85:     { tier: 1, goal: 1,  xp: 90,  text: 'Build an 85+ OVR player',      on: { season: d => d.ovr >= 85 ? 1 : 0 } },
   winning2:  { tier: 1, goal: 2,  xp: 90,  text: 'Post 2 winning seasons',       on: { season: d => (winningSeason(d) ? 1 : 0) } },
   epic1:     { tier: 1, goal: 1,  xp: 80,  text: 'Pull an Epic or Legend card',  on: { card: d => d.rank >= 2 ? 1 : 0 } },
-  top3:      { tier: 1, goal: 1,  xp: 100, text: 'Finish top 3 in a Compete pool', on: { compete: d => d.place <= 3 ? 1 : 0 } },
+  top3:      { tier: 1, goal: 1,  xp: 100, text: 'Finish top 3 in a Trait Auction', on: { compete: d => d.place <= 3 ? 1 : 0 } },
   bt1:       { tier: 1, goal: 1,  xp: 90,  text: 'Play a Blacktop game',         on: { bt: () => 1 } },
   h2h1:      { tier: 1, goal: 1,  xp: 90,  text: 'Play a Blacktop 1v1',      on: { h2h: () => 1 } },
-  compete2:  { tier: 1, goal: 2,  xp: 110, text: 'Play 2 Compete pools',         on: { compete: () => 1 } },
+  compete2:  { tier: 1, goal: 2,  xp: 110, text: 'Play 2 Trait Auctions',         on: { compete: () => 1 } },
   ring1:     { tier: 2, goal: 1,  xp: 150, text: 'Win a championship',           on: { season: d => d.champion ? 1 : 0 } },
   ovr90:     { tier: 2, goal: 1,  xp: 140, text: 'Build a 90+ OVR player',       on: { season: d => d.ovr >= 90 ? 1 : 0 } },
   award1:    { tier: 2, goal: 1,  xp: 130, text: 'Win a season award',           on: { season: d => d.award ? 1 : 0 } },
   legend1:   { tier: 2, goal: 1,  xp: 120, text: 'Pull a Legend card',           on: { card: d => d.rank >= 3 ? 1 : 0 } },
-  cpwin1:    { tier: 2, goal: 1,  xp: 160, text: 'Win a Compete pool',           on: { compete: d => d.place === 1 ? 1 : 0 } },
+  cpwin1:    { tier: 2, goal: 1,  xp: 160, text: 'Win a Trait Auction',           on: { compete: d => d.place === 1 ? 1 : 0 } },
   btwin1:    { tier: 2, goal: 1,  xp: 150, text: 'Win a Blacktop game',          on: { bt: d => d.won ? 1 : 0 } },
   h2hwin1:   { tier: 2, goal: 1,  xp: 150, text: 'Win a Blacktop 1v1',       on: { h2h: d => d.won ? 1 : 0 } },
 }
@@ -282,7 +282,7 @@ const listeners = new Set()
 // XP and levels need an account (app and website): a guest stays unranked
 export const xpOpen = () => !!uid
 // "+60 XP · +40 COINS" with whatever this player can actually earn ('' if nothing)
-export const rewardText = (xp, coins) => [xp && xpOpen() ? `+${xp} XP` : '', coins && walletOpen() ? `+${coins} COINS` : ''].filter(Boolean).join(' · ')
+export const rewardText = (xp, coins) => [xp && xpOpen() ? `+${xp} XP` : '', coins && walletOpen() ? `+${coins} COINS` : ''].filter(Boolean).join(', ')
 // Today's tally for Player of the Day (on the public profile, accounts.cos.today):
 // the XP earned today playing (games, live play, missions, the login), and the games
 // finished. One-time claims (achievements, streak milestones, sets) don't count.
@@ -347,7 +347,7 @@ export const FREEZE_PRICE = 250, FREEZE_MAX = 2
 export function buyFreeze() {
   const st = S.streak
   if (!walletOpen()) return { ok: false, reason: 'Sign in to buy one' }
-  if ((st.freezes ?? 0) >= FREEZE_MAX) return { ok: false, reason: `You can hold ${FREEZE_MAX}` }
+  if ((st.freezes ?? 0) >= FREEZE_MAX) return { ok: false, reason: `${FREEZE_MAX} is the most to hold` }
   if (S.coins < FREEZE_PRICE) return { ok: false, reason: `Need ${(FREEZE_PRICE - S.coins).toLocaleString()} more coins` }
   S.coins -= FREEZE_PRICE
   st.freezes = (st.freezes ?? 0) + 1
@@ -390,7 +390,7 @@ function rollDay() {
     st.last = k
     st.best = Math.max(st.best, st.count)
     S.bonusXp += LOGIN_XP; tally(LOGIN_XP)
-    if (uid) toast({ kind: 'streak', title: st.count > 1 ? `${st.count}-DAY STREAK` : st.lost && IS_APP ? `${st.lost.count}-DAY STREAK BROKE` : 'DAILY LOGIN', sub: saved ? `Streak freeze used${saved > 1 ? ' ×2' : ''} · +${LOGIN_XP} XP` : st.lost && IS_APP && streakLost() ? 'Bring it back on the Daily tab' : `+${LOGIN_XP} XP` })
+    if (uid) toast({ kind: 'streak', title: st.count > 1 ? `${st.count}-DAY STREAK` : st.lost && IS_APP ? `${st.lost.count}-DAY STREAK BROKE` : 'DAILY LOGIN', sub: saved ? `Streak freeze used${saved > 1 ? ' ×2' : ''}, +${LOGIN_XP} XP` : st.lost && IS_APP && streakLost() ? 'Bring it back on the Daily tab' : `+${LOGIN_XP} XP` })
     changed = true
   }
   if (S.day?.key !== k) {
@@ -572,13 +572,13 @@ async function postDaily(ovr, pos, mode, build) {
   if (dailyScouted(S.dc.key)) {
     S.dc.posted = false
     S.dc.why = 'scouted'
-    toast({ kind: 'xp', title: 'DAILY NOT POSTED', sub: "Today's Daily was already played on this device" })
+    toast({ kind: 'xp', title: 'DAILY NOT POSTED', sub: "Today's Daily was already played on this phone or computer" })
     return emit()
   }
   // checked by the live server (the day's own spins, the real OVR) on its way to the board
   const key = S.dc.key
   const { error } = await saveDaily({
-    day: key, user_id: uid, username: getUsername(user) || 'Player', ovr, ovr_exact: dailyExactOf(key, ovr, build), position: pos, mode, build,
+    day: key, user_id: uid, username: getUsername(user) || 'Guest', ovr, ovr_exact: dailyExactOf(key, ovr, build), position: pos, mode, build,
   })
   if (S.dc?.key !== key) return
   if (!error || error.code === '23505') { S.dc.posted = true; S.dc.why = null; S.dc.retry = null; return emit() }   // 23505: already posted today
@@ -645,7 +645,7 @@ async function payPlayersOfDay() {
     const i = r.rows.findIndex(x => x.id === uid)
     if (i >= 0) {
       earn(POTD_COINS[i], null, true)
-      toast({ kind: 'coins', title: `PLAYER OF THE DAY · ${['1ST', '2ND', '3RD', '4TH', '5TH'][i]}`, sub: `+${POTD_COINS[i]} coins for yesterday` })
+      toast({ kind: 'coins', title: `PLAYER OF THE DAY, ${['1ST', '2ND', '3RD', '4TH', '5TH'][i]}`, sub: `+${POTD_COINS[i]} coins for yesterday` })
     }
     emit()
   } finally { potdChecking = false }
@@ -709,7 +709,7 @@ async function payWeeklyCup() {
       earn(CUP_COINS[i], null, true)
       if (!S.owned[CUP_ITEM]) S.owned[CUP_ITEM] = Date.now()
       S.cupWon = { week: last, place: i + 1 }
-      toast({ kind: 'coins', title: `WEEKLY CUP · #${i + 1}`, sub: `+${CUP_COINS[i].toLocaleString()} coins and the Cup Contender avatar` })
+      toast({ kind: 'coins', title: `WEEKLY CUP, #${i + 1}`, sub: `+${CUP_COINS[i].toLocaleString()} coins and the Cup Contender avatar` })
     }
     S.walletAt = Date.now()
     emit()
@@ -754,7 +754,7 @@ function onSeason(e) {
     const k = dayKey(0)
     if (S.salInf?.key !== k) S.salInf = { key: k, n: 0 }
     if (S.salInf.n >= INFINITE_PAID) {
-      toast({ kind: 'xp', title: 'INFINITE · JUST FOR FUN', sub: `XP and coins pay on your first ${INFINITE_PAID} Infinite plays a day` })
+      toast({ kind: 'xp', title: 'INFINITE PLAY', sub: `XP and coins pay on the first ${INFINITE_PAID} Infinite plays a day` })
       lastSeason = null; emit(); return
     }
     S.salInf.n++
@@ -889,7 +889,7 @@ function rateOnline(delta, mode, extra = {}) {
   // change itself: no toast on top of it)
   const hasScreen = (mode === 'compete' || mode === 'bt') && !extra.forfeit
   if (hasScreen) { /* the rating screen says it */ }
-  else if (up) toast({ kind: 'online', title: `TIER UP · ${now.toUpperCase()}`, sub: `${o.rating} online rating`, ms: 3200 })
+  else if (up) toast({ kind: 'online', title: `TIER UP: ${now.toUpperCase()}`, sub: `${o.rating} online rating`, ms: 3200 })
   else if (down) toast({ kind: 'online', title: `DOWN TO ${now.toUpperCase()}`, sub: `${o.rating} online rating`, ms: 2600 })
   void was
   return o.rating - before
@@ -953,7 +953,7 @@ function onCompete(e) {
   S.bonusXp += xp; tally(xp, 1)
   earn(coins, null, true)
   bumpMissions('compete', { place })
-  const note = { kind: 'xp', title: rewardText(xp, coins) || (place === 1 ? `${what.toUpperCase()} WON` : `${ordinal(place).toUpperCase()} PLACE`), sub: `${mode === 'challenge' ? `${place === 1 ? 'Beat' : 'Lost to'} ${e.detail?.vs ?? 'a friend'}` : place === 1 ? `Won the ${what}` : `${mode === 'auction' ? 'Trait Auction' : 'Compete'} · ${ordinal(place)} place`} · ${delta >= 0 ? '+' : ''}${delta} rating` }
+  const note = { kind: 'xp', title: rewardText(xp, coins) || (place === 1 ? `${what.toUpperCase()} WON` : `${ordinal(place).toUpperCase()} PLACE`), sub: `${mode === 'challenge' ? `${place === 1 ? 'Beat' : 'Lost to'} ${e.detail?.vs ?? 'a friend'}` : place === 1 ? `Won the ${what}` : `${mode === 'auction' ? 'Trait Auction' : 'Pool'}, ${ordinal(place)} place`}, ${delta >= 0 ? '+' : ''}${delta} rating` }
   // (holdToast: the result screen turns the builds over first; the place stays off the screen until it's done)
   if (e.detail?.holdToast) holdResultToast(e.detail.code, note)
   else toast(note)
@@ -1017,7 +1017,7 @@ function onH2H(e) {
   // (a head-to-head played phone to phone: the live server never sees it, so it's on the
   // record but doesn't move the online rating, which only the server books)
   const h = S.stats.h2h
-  if (result !== 'walkover') toast({ kind: 'online', title: `${sport === 'bucket' ? 'BLACKTOP' : 'FOOTBALL'} 1V1 · ${won ? 'W' : 'L'}`, sub: h.streak >= 2 ? `${h.streak} straight` : won ? 'On the 1v1 record' : 'Run it back' })
+  if (result !== 'walkover') toast({ kind: 'online', title: `${sport === 'bucket' ? 'BLACKTOP' : 'FOOTBALL'} 1V1 ${won ? 'WIN' : 'LOSS'}`, sub: h.streak >= 2 ? `${h.streak} straight` : won ? 'On the 1v1 record' : 'Run it back' })
   // (the missions are Blacktop 1v1s: a football 1v1 is on the record but doesn't count toward them)
   bumpMissions('h2hAny', { won }); if (sport === 'bucket') bumpMissions('h2h', { won }); if (result !== 'forfeit') tally(0, 1)
   emit()
@@ -1261,7 +1261,7 @@ export function lockReason(id) {
   if (i.streak) return `Login streak: ${i.streak} days in a row`
   if (i.cup) return 'Weekly Cup: finish a week in the top 10'
   if (i.tourney) return 'Win the daily Trait Auction tournament'
-  if (i.pass) return `Builder Pass · ${seasonById(i.pass.season)?.name ?? 'Season'} · tier ${i.pass.tier}`
+  if (i.pass) return `Builder Pass ${seasonById(i.pass.season)?.name ?? 'Season'}, tier ${i.pass.tier}`
   if (i.pro && !isPro()) return 'BAP Pro members only'
   if (i.vault) return 'Not available right now'
   return null
@@ -1270,7 +1270,7 @@ export function buy(id) {
   if (!walletOpen()) return { ok: false, reason: 'Sign in to use coins' }
   const i = itemById(id)
   if (!i || !forSale(i)) return { ok: false, reason: 'Not for sale' }
-  if (owns(id)) return { ok: false, reason: 'Already yours' }
+  if (owns(id)) return { ok: false, reason: 'Owned' }
   const lock = lockReason(id)
   if (lock) return { ok: false, reason: lock }
   const price = priceOf(id)
@@ -1338,7 +1338,7 @@ export async function claimCoinPurchases() {
         btweek = !r.error && !!r.data?.length && r.data.every(x => x.source === 'btweek')
       } catch {}
       if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's name effect comes with the prize)
-      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion · the Crowned name effect' : btweek ? 'Blacktop · top 3 this week' : 'Coins purchased')
+      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion, with the Crowned name effect' : btweek ? 'Top 3 in Blacktop this week' : 'Coins purchased')
       if (!invite && !prize && !btweek) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
     }
     return n

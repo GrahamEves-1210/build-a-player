@@ -208,18 +208,18 @@ const GRID = {
   nfl: {
     daily: 'qb_salary_cap_plays', infinite: 'qb_salary_infinite_plays', cols: 'user_id,username,overall_score,pass_yds,pass_tds,ints',
     tie: r => [(r.pass_tds ?? 0) - (r.ints ?? 0), r.pass_yds ?? 0],
-    sub: r => (r.pass_yds == null ? null : `${display(r.pass_yds)} YDS · ${r.pass_tds ?? 0} TD`),
+    sub: r => (r.pass_yds == null ? null : `${display(r.pass_yds)} YDS, ${r.pass_tds ?? 0} TD`),
   },
   bucket: {
     daily: 'salary_cap_plays', infinite: 'salary_infinite_plays', cols: 'user_id,username,overall_score,ppg,apg,rpg',
     tie: r => [(r.ppg ?? 0) + (r.apg ?? 0) + (r.rpg ?? 0), 0],
-    sub: r => (r.ppg == null ? null : `${r.ppg} PPG · ${r.rpg ?? 0} RPG · ${r.apg ?? 0} APG`),
+    sub: r => (r.ppg == null ? null : `${r.ppg} PPG, ${r.rpg ?? 0} RPG, ${r.apg ?? 0} APG`),
   },
   // (supabase/soccer_salary.sql; goals and assists are the board's stat line, SoccerSalaryCap.jsx)
   soccer: {
     daily: 'soccer_salary_cap_plays', infinite: 'soccer_salary_infinite_plays', cols: 'user_id,username,overall_score,goals,assists',
     tie: r => [(r.goals ?? 0) + (r.assists ?? 0), r.goals ?? 0],
-    sub: r => (r.goals == null ? null : `${r.goals} G · ${r.assists ?? 0} A`),
+    sub: r => (r.goals == null ? null : `${r.goals} G, ${r.assists ?? 0} A`),
   },
   // baseball (supabase/baseball_salary.sql): batters only, one board a day like basketball's (the rows' pos is
   // always 'bat'); HR and RBI are the board's stat line, BaseballSalaryCap.jsx's. Only once its Salary Cap is on:
@@ -227,7 +227,7 @@ const GRID = {
   ...(BASEBALL_LIVE && BASEBALL_READY.salary ? { baseball: {
     daily: 'baseball_salary_cap_plays', infinite: 'baseball_salary_infinite_plays', cols: 'user_id,username,overall_score,hr,rbi',
     tie: r => [(r.hr ?? 0) * 3 + (r.rbi ?? 0), r.hr ?? 0],
-    sub: r => (r.hr == null ? null : `${r.hr} HR · ${r.rbi ?? 0} RBI`),
+    sub: r => (r.hr == null ? null : `${r.hr} HR, ${r.rbi ?? 0} RBI`),
   } } : {}),
 }
 // (a board kept by position reads only the position being looked at)
@@ -390,14 +390,14 @@ async function bbSeasonBoard(ctx, which, stat) {
     .order(s.col, { ascending: !!s.asc }).order('created_at', { ascending: true }).limit(200))
   const list = onePerPlayer((data ?? []).map(r => ({
     uid: r.user_id, name: r.username, value: Number(r[s.col]), display: s.fmt(r[s.col]),
-    sub: [r.team_short, r.wins == null ? null : `${r.wins}-${r.losses ?? 0}`, r.champion ? 'WS' : null].filter(Boolean).join(' · ') || null,
+    sub: [r.team_short, r.wins == null ? null : `${r.wins}-${r.losses ?? 0}`, r.champion ? 'WS' : null].filter(Boolean).join(', ') || null,
   })))
   return { list, mine: mineInList(list, ctx.uid) }
 }
 async function bbOvrBoard(ctx, which) {
   const { data } = await read(() => bbRows(ctx, which, 'user_id,username,ovr,wins,losses,champion').not('ovr', 'is', null)
     .order('ovr', { ascending: false }).order('wins', { ascending: false }).limit(200))
-  const list = onePerPlayer((data ?? []).map(r => ({ uid: r.user_id, name: r.username, value: r.ovr, sub: [r.wins == null ? null : `${r.wins}-${r.losses ?? 0}`, r.champion ? 'WS' : null].filter(Boolean).join(' · ') || null })))
+  const list = onePerPlayer((data ?? []).map(r => ({ uid: r.user_id, name: r.username, value: r.ovr, sub: [r.wins == null ? null : `${r.wins}-${r.losses ?? 0}`, r.champion ? 'WS' : null].filter(Boolean).join(', ') || null })))
   return { list, mine: mineInList(list, ctx.uid) }
 }
 async function gridBestBoard(ctx) {
@@ -547,17 +547,17 @@ function baseballRecords(pos) {
         { id: id('bb-hr'), label: 'Most Home Runs', unit: 'HR', group, note: 'ONE SEASON' },
         { id: id('bb-rbi'), label: 'Most RBI', unit: 'RBI', group, note: 'ONE SEASON' },
         ...(at ? [] : [{ id: id('bb-hits'), label: 'Most Hits', unit: 'H', group, note: 'ONE SEASON' }]),
-        { id: id('bb-ops'), label: 'Best OPS', unit: 'OPS', group, note: 'ONE SEASON · 100+ HITS' },
+        { id: id('bb-ops'), label: 'Best OPS', unit: 'OPS', group, note: 'ONE SEASON, 100+ HITS' },
       ] : [
         { id: id('bb-cy'), label: 'Most Cy Youngs', unit: 'AWARDS', group },
         { id: id('bb-k'), label: 'Most Strikeouts', unit: 'K', group, note: 'ONE SEASON' },
         { id: id('bb-w'), label: 'Most Wins', unit: 'W', group, note: 'ONE SEASON' },
-        { id: id('bb-era'), label: 'Best ERA', unit: 'ERA', group, note: 'ONE SEASON · 162+ IP' },
+        { id: id('bb-era'), label: 'Best ERA', unit: 'ERA', group, note: 'ONE SEASON, 162+ IP' },
       ]),
       { id: id('bb-war'), label: 'Best WAR', unit: 'WAR', group, note: 'ONE SEASON' },
       { id: id('bb-ovr'), label: 'Best OVR', unit: 'OVR', group },
       { id: at ? 'winsAll' : 'wins', label: 'Most Team Wins', unit: 'WINS', group, note: BOTH },
-      ...(at ? [] : [{ id: 'winPct', label: 'Best Win %', unit: 'WIN %', group, note: `${MIN_SEASONS}+ SEASONS · ${BOTH}` }]),
+      ...(at ? [] : [{ id: 'winPct', label: 'Best Win %', unit: 'WIN %', group, note: `${MIN_SEASONS}+ SEASONS, ${BOTH}` }]),
     ]
   }
   // (Salary Cap is batters only: its Infinite record sits with the batters' records)

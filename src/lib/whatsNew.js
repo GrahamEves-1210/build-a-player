@@ -25,7 +25,7 @@ const DEC_2 = {
         'All 22 players run each snap live, and the booth calls every tackle, breakup, drop and sack',
         'Read the defense\'s look and call a run, pass, RPO or trick play, with timeouts, the sideline and the field goal unit in hand',
         'Every drive is graded against how NFL play-callers handled the same spot',
-        'A day streak to keep alive, your best score to chase, and 2x speed',
+        'A day streak, a best score to chase, and 2x speed',
       ],
     },
     {
@@ -48,7 +48,7 @@ const DEC_2 = {
       name: 'Franchise',
       items: [
         'Franchise Sandbox: edit any player\'s ratings from his player page (tap a grade), turn injuries off, and force through a trade the other team turned down',
-        'A Settings tab: salary cap, job security, Sandbox and a Simple UI for slower devices',
+        'A Settings tab: salary cap, job security, Sandbox and a simpler look for older phones and computers',
         'The coaching carousel: turn Job security off in Settings and your head coach can be fired after a bad stretch, or hired away by another team after a winning run',
         'NBA: the All-Stars named at midseason',
         'Football: extension talks during the season',
@@ -77,7 +77,7 @@ const DEC_2 = {
     {
       name: 'Performance',
       items: [
-        'Lower memory use: jerseys and badges load as they come into view and are cleared when you leave a screen',
+        'Screens run smoother: jerseys and badges show up as they scroll into view',
         'Smoother play over long sessions',
       ],
     },
@@ -120,7 +120,7 @@ const NOV_26 = {
       ],
     },
     {
-      name: 'NEW: Blacktop Overhaul',
+      name: 'New: Blacktop Overhaul',
       items: [
         'You control your player now: move, dribble, shoot, block and steal yourself, in real time on the stick',
         'Play 1v1, 2v2 or King of the Hill against the CPU in Practice, at four levels, as any of 37 stars',
@@ -170,9 +170,9 @@ const NOV_26 = {
     {
       name: 'Fixes',
       items: [
-        'Career progress is no longer lost on a refresh',
-        'The game no longer crashes in an open tab after an update',
-        'Simulate Season keeps the same team after a reload mid-spin',
+        'Career progress is kept when the page reloads',
+        'The game no longer stops working when left open overnight',
+        'Simulate Season keeps the same team if the page reloads mid-spin',
       ],
     },
   ],
@@ -199,7 +199,7 @@ const NOV_18 = {
         'Re-sign your players, then bid in a three-day free agency against the other 31 teams',
         'League teams cut their overpaid veterans before free agency, so the market is real names',
         'The draft: scout the class all season, the Senior Bowl, the combine, visits, and seven rounds on draft night',
-        'Late-round gems and early busts happen by chance, not a set number each year',
+        'Late-round gems and early busts come from the players themselves, not a set number each year',
         'Awards, All-Pros, Coach of the Year, franchise records and a History tab with every team\'s real past: Super Bowl wins and the last ten seasons',
         'Around the League follows the whole league, from the preseason picks to each week\'s scores and big games',
         'In Light: adjust re-sign offers (his ask or 5% to 10% under, and 1 to 5 years) and free agent offers (Fair or Strong, 1 to 5 years)',
@@ -211,7 +211,7 @@ const NOV_18 = {
       items: [
         'Award races all season: MVP, OPOY and DPOY in football, with a top-ten board week by week and a 50-voter ballot at the end',
         'Comeback Player of the Year (football) and Sixth Man of the Year (basketball)',
-        'The race sits in a thin bar above your schedule; tap it to open the board',
+        'The award race sits in a thin bar above the schedule; tap it to open the board',
         'The draft now uses the real 2026 order and class, team needs and positional value',
         'Interviews can be skipped, and you can sit out the combine',
         'Real NFL schedules: division games home and away and the league\'s rotation; the NBA plays 82',
@@ -248,10 +248,10 @@ const NOV_18 = {
       items: [
         'Blacktop: the build page spins the right pool (an All-Time build no longer turns every pick into a 67)',
         'Blacktop lobby: one spot per player, so the same player can no longer hold both sides',
-        'Basketball Daily: a reload keeps your run instead of starting over',
+        'Basketball Daily: the run is kept if the page reloads',
         'The spun player card stops above the bottom ad, and on Mac only the ad takes clicks',
         'iPad: basketball build page trait cards no longer stack on each other',
-        'All-Time season leaders no longer list you 50th',
+        'All-Time season leaders show the right rank',
         'Ratings updated: 46 grades on 18 players',
       ],
     },
@@ -274,7 +274,7 @@ const NOV_10 = {
         'Player classes checked against real rosters',
         'The Playoff bracket fills in below the live games as you play',
         'College Football Sandbox is a 5,000-coin unlock',
-        'Draft stock reads your rating and your season against the other players at your position, weighed by the defenses you faced',
+        'Draft stock weighs the rating and the season against the other players at the position, and the defenses faced',
         'Stats reflect the schedule: an SEC slate is tougher to throw on than a MAC one',
         'The Heisman race goes to the best players on the best teams, receivers included',
         'Bowl, playoff and Super Bowl names are bigger on the live game card',
@@ -322,8 +322,8 @@ const NOV_10 = {
         'Added Start in College for QB, RB and WR: pick from school offers, play a season or two, then enter the draft',
         'In college the build plays two grades higher on every trait except Size',
         'Teams now rise and fall more over the years',
-        'Team ratings now come from the roster, so a team\'s offense and defense match its unit grades, and every team has a coaching grade',
-        'Contender, In the mix and Rebuilding now follow those ratings',
+        'A team\'s offense and defense now match its unit grades, and every team has a coaching grade',
+        'Contender, In the mix and Rebuilding now follow those grades',
         'Hot streaks and cold stretches now always show in the stats, and they last 4 games (8 in basketball)',
         'RBs, WRs and TEs land on teams with a good quarterback and line more often',
         'New starters entering the league are now rated like today\'s starters, so the league no longer fills up with bad quarterbacks',
@@ -334,7 +334,7 @@ const NOV_10 = {
         'Height and weight now show in Career',
         'Durability no longer drops every season: most knocks heal over the offseason',
         'Change the jersey number after the draft or in any offseason',
-        'The win chance shown in the playoffs is now the real chance',
+        'The playoff matchups show each team\'s real chances',
         'Every basketball playoff series and every football playoff game now has a key moment',
         'A last-shot moment in a series now decides that game, not the whole series',
         'Football\'s last-play moments now only come up when the game is close at the end',
@@ -348,7 +348,7 @@ const NOV_10 = {
         'Throwing Velocity has a new look: a radar board, a real net and target, and a QB who reacts to each throw',
         'Bench Press has a new look: side-on in the combine hall, with a spotter, scouts and the prospects reacting to the set',
         'Throwing games: receivers with strong hands and body control come down with more contested catches',
-        'Bomb It and Third & Long: after the catch, receivers can juke the first tackler (more often with a better After Catch rating, up to 40%) for a first down or a touchdown, and a double tap is a pump fake that makes the defenders bite',
+        'Bomb It and Third & Long: after the catch, receivers can juke the first tackler (more often with a better After Catch rating) for a first down or a touchdown, and a double tap is a pump fake that makes the defenders bite',
         'Linemen keep their feet and hands moving through the play',
         'After a touchdown, defenders no longer all strike the same pose at the same moment',
         'Player names on the field are drawn in the same retro pixels as the players',
@@ -430,9 +430,9 @@ const NOV_10 = {
       name: 'Fixes',
       items: [
         'Fixed Blacktop 1v1 games not counting toward the Blacktop 1v1 missions',
-        'Fixed a Career season playing with no scores after the save was opened on an older version of the game: the season starts over from Week 1 and the career is kept',
-        'Fixed league leaders always showing you at No. 8',
-        'Fixed an offensive lineman reading "undefined sacks allowed" in a Career playoff game',
+        'Fixed a Career season playing with no scores: the season starts over from Week 1 and the career is kept',
+        'Fixed league leaders always showing the player at No. 8',
+        'Fixed an offensive lineman\'s sacks allowed missing in a Career playoff game',
         'Fixed the All-Time Offensive Line season page listing the team’s current line: it now lines up the franchise’s legends',
         'Fixed playoff games ending in a tie with no overtime',
         'Fixed the QB Super Bowl Performance box not matching the Super Bowl line in the game log',
@@ -612,10 +612,10 @@ const NOV_5 = {
     {
       name: 'Home',
       items: [
-        'Home UI redesign',
+        'A new Home screen',
         'New mode cards',
         'Coming back from a mode now keeps your spot',
-        'Faster first load',
+        'The game opens faster',
       ],
     },
     {
@@ -630,7 +630,7 @@ const NOV_5 = {
       items: [
         'Players of the Day now pays 1,000 / 750 / 500 / 350 / 200 coins',
         'Weekly Cup now pays 5,000 / 2,000 / 1,000, then 500 for 4th to 10th',
-        'Fixed a bug that could change your coins when a save didn\'t go through',
+        'Fixed coins changing when a save didn\'t go through',
         'Boosts now cost 100 / 75 / 50 coins',
       ],
     },

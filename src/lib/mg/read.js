@@ -282,7 +282,7 @@ export function make({ v, seed, def, game, cast }) {
   function word(kind, k, ms) {
     const rep = g.rep
     if (game === 'rim-protect' && kind === 'good') return ms <= rep.T * 0.72 ? 'BLOCKED' : 'CONTESTED'
-    if (jumpy && kind === 'far') return `BIG GAIN · ${rep.gainYd} YDS`
+    if (jumpy && kind === 'far') return `BIG GAIN, ${rep.gainYd} YDS`
     if (jumpy && kind === 'good') return rep.how === 'pick' ? 'PICK' : rep.how === 'swat' ? 'KNOCKED OUT' : rep.gainYd > 0 ? `${rep.gainYd} YARD GAIN` : rep.gainYd < 0 ? `${-rep.gainYd} YARD LOSS` : 'TACKLE'
     if (game === 'pnr') {
       if (kind === 'good') return k === 1 ? 'DUNK' : pnrThree(g.rep, k, g.t - g.rep.at) ? 'THREE' : 'BUCKET'
@@ -345,7 +345,7 @@ export function make({ v, seed, def, game, cast }) {
       const hit = made >= rounds - 1 && !(game === 'hot-read' && shown(plan).ints > 0)
       const baited = misses.some(p => p.res.kind === 'bait')
       g.done = outcome(hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit,
-        hit ? `${made} of ${rounds} reads` : baited ? `${made} of ${rounds} · took the bait` : `${made} of ${rounds}${NOTES[misses[misses.length - 1].res.kind] ? ` · ${NOTES[misses[misses.length - 1].res.kind]}` : ''}`,
+        hit ? `${made} of ${rounds} reads` : baited ? `${made} of ${rounds}, took the bait` : `${made} of ${rounds}${NOTES[misses[misses.length - 1].res.kind] ? `, ${NOTES[misses[misses.length - 1].res.kind]}` : ''}`,
         { made, of: rounds, ...shown(plan) }, !hit && outs > 0 && outs >= misses.length)
       const tw = hit ? W.win : W.lose
       g.later = { text: tw, good: hit, at: g.t + rep.res.beat - 120, size: tw.length > 11 ? 32 : 46 }

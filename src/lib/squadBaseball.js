@@ -524,7 +524,7 @@ export function baseballSeason(squad, seed) {
 // every game as one list, in order: the regular season (G1–G162), then October
 export function baseballSchedule(r) {
   const rd = r.rounds ?? []
-  const row = (x, i, po) => ({ i, po, opp: x[0], home: !!x[1], my: x[2], op: x[3], won: x[2] > x[3], inn: x[4], wo: x[5], sp: x[6], date: x[7], ...(po ? { ri: x[8], gm: x[9], label: `${rd[x[8]]?.short ?? 'PS'} · G${x[9]}`, round: rd[x[8]]?.name ?? 'Postseason' } : { label: `G${i + 1}` }), ...(x[4] > 9 && { ot: x[4] - 9 }) })
+  const row = (x, i, po) => ({ i, po, opp: x[0], home: !!x[1], my: x[2], op: x[3], won: x[2] > x[3], inn: x[4], wo: x[5], sp: x[6], date: x[7], ...(po ? { ri: x[8], gm: x[9], label: `${rd[x[8]]?.short ?? 'PS'}, G${x[9]}`, round: rd[x[8]]?.name ?? 'Postseason' } : { label: `G${i + 1}` }), ...(x[4] > 9 && { ot: x[4] - 9 }) })
   return [...(r.g ?? []).map((x, i) => row(x, i, false)), ...(r.pg ?? []).map((x, i) => row(x, i, true))]
 }
 // every game's box score, played again from the result: each man's line ({ k → line }), the score checked

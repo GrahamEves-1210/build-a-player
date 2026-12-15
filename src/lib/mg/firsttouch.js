@@ -35,7 +35,7 @@ export function make({ v, seed }) {
     // the passes
     k: 0, passAt: Infinity, arriveAt: Infinity, touch: null, passes,
     dust: particles(16, 2),
-    hud: { prompt: 'KEEP IT UP · THE FOOT IT DROPS TO', dots: null },
+    hud: { prompt: 'KEEP IT UP, THE FOOT IT DROPS TO', dots: null },
     tick(dt) {
       g.t += dt
       if (g.t - g.litAt > 110) g.padLit = null
@@ -92,7 +92,7 @@ export function make({ v, seed }) {
     g.phase = 'gap'; g.nextPart = g.t + 1300; g.upsWhy = word
     g.stamp = { text: word, good: g.ups >= 10, at: g.t, size: 38, ms: 1100 }
   }
-  function startPasses() { g.part = 'control'; g.hud.dots = passes.map(() => null); g.hud.prompt = 'KILL IT DEAD · THE FOOT IT COMES TO'; nextPass() }
+  function startPasses() { g.part = 'control'; g.hud.dots = passes.map(() => null); g.hud.prompt = 'KILL IT DEAD, THE FOOT IT COMES TO'; nextPass() }
   function nextPass() {
     const p = passes[g.k]
     g.phase = 'pass'; g.touch = null; g.rolling = false
@@ -119,7 +119,7 @@ export function make({ v, seed }) {
   }
   function finish() {
     const pts = g.ups + g.ctrl * PER_BALL, hit = pts >= NEED, max = MAX_UPS + BALLS * PER_BALL
-    g.done = outcome(hit ? 0.5 + 0.5 * (pts - NEED) / (max - NEED) : 0.45 * pts / NEED, hit, `${g.ups} keep-ups · ${g.ctrl} of ${BALLS} controlled`, { ups: g.ups, made: g.ctrl, dead: g.dead, of: BALLS, pts })
+    g.done = outcome(hit ? 0.5 + 0.5 * (pts - NEED) / (max - NEED) : 0.45 * pts / NEED, hit, `${g.ups} keep-ups, ${g.ctrl} of ${BALLS} controlled`, { ups: g.ups, made: g.ctrl, dead: g.dead, of: BALLS, pts })
     g.phase = 'over'; g.pads = null
     g.stamp = { text: hit ? (pts >= max - 2 ? 'SILKY' : 'GOOD FEET') : 'NOT ENOUGH', good: hit, at: g.t, size: 44 }
   }

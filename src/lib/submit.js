@@ -21,8 +21,9 @@ async function viaServer(kind, payload) {
     // an older server (426), or one without its service key (503): the old way
     if ([404, 405, 426, 503].includes(r.status)) return null
     const j = await r.json().catch(() => ({}))
-    if (r.status === 422) return { rejected: true, error: j.error ?? 'not accepted' }
-    return { ok: !!j.ok, code: j.code ?? null, error: j.ok ? null : (j.message ?? j.error ?? `error ${r.status}`) }
+    // (a failure's message is what a screen may show: plain words, not the server's)
+    if (r.status === 422) return { rejected: true, error: j.error ?? 'not accepted' }   // (kept as sent: lib/progress.js dailyWhy reads it)
+    return { ok: !!j.ok, code: j.code ?? null, error: j.ok ? null : 'Couldn’t save the result. Try again.' }
   } catch { return null }
 }
 

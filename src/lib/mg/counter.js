@@ -366,7 +366,7 @@ export function draw(ctx, g, view) {
     const p = P(C, g.cb.x, 2.35, g.cb.z)
     if (p.ok) callout(ctx, g.goes === 'ball' ? 'HE’S STEPPED UP: SQUARE IT' : 'HE’S DROPPED OFF: SHOOT', p.x, p.y - 8)
   }
-  if (!g.act && !g.res && g.t < 2600) tip(ctx, view, 'HE STEPS UP: PASS · HE DROPS OFF: SHOOT', undefined, 13)
+  if (!g.act && !g.res && g.t < 2600) tip(ctx, view, 'HE STEPS UP: PASS. HE DROPS OFF: SHOOT', undefined, 13)
   else if (!g.act && !g.res && !g.k.drawing && g.t < 4600) {
     // the first one: the stroke that's a shot, and the line under it
     tip(ctx, view, 'SHOOT IT OR PASS TO SQUARE IT', undefined, 14)

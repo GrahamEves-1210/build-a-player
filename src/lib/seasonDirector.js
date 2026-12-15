@@ -66,7 +66,7 @@ const FORM = {
 export const GAME_LINE = {
   qb: g => `${g.passYds} yds, ${g.tds} TD`, rb: g => `${g.rushYds} rush yds, ${g.rushTDs + (g.recTDs ?? 0)} TD${g.retTDs ? ', kick return TD' : ''}`,
   // (a two-way player's defense rides on the game as g.def: lib/career.js twoWaySim)
-  wr: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}${g.retTDs ? ', kick return TD' : ''}${g.def && !g.sat ? ` · ${g.def.tackles} TKL${g.def.ints ? `, ${g.def.ints} INT` : ''}${g.def.pbus ? `, ${g.def.pbus} PD` : ''}` : ''}`, te: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}`,
+  wr: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}${g.retTDs ? ', kick return TD' : ''}${g.def && !g.sat ? `, ${g.def.tackles} TKL${g.def.ints ? `, ${g.def.ints} INT` : ''}${g.def.pbus ? `, ${g.def.pbus} PD` : ''}` : ''}`, te: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}`,
   db: g => `${g.tackles} TKL${g.ints ? `, ${g.ints} INT` : ''}${g.pbus ? `, ${g.pbus} PD` : ''}`, dl: g => `${g.sacks} sack${g.sacks === 1 ? '' : 's'}, ${g.tackles} TKL${g.ff ? `, ${g.ff} FF` : ''}`,
   lb: g => `${g.tackles} TKL${g.sacks ? `, ${g.sacks} sack${g.sacks === 1 ? '' : 's'}` : ''}${g.ints ? `, ${g.ints} INT` : ''}${g.ff ? `, ${g.ff} FF` : ''}`,
   // (a Career playoff game keeps a lineman's sacks as sacksA: read either, never "undefined sacks allowed")
@@ -156,7 +156,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
   // where a nickname alone may be one two schools share, like Tigers)
   // (a Career in another era, clubName: in the app a bare nickname would be read as TODAY's club, Colts as Indianapolis)
   const fullNames = (globalThis.__appClean === true || (!!globalThis.__appSafe && !!clubName)) && !isSoccer
-  const teamNick = (fullNames && team?.name ? team.name : X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Your team'
+  const teamNick = (fullNames && team?.name ? team.name : X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Guest'
   const r = seeded(`director-${seed}`)
   // Injury cards are rare in a one-off season: decided up front, one at most, so they aren't simply
   // whichever card is left at a stop. (Career: injuryOdds, from the player's durability; without them, as before)

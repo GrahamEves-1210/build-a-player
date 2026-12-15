@@ -55,7 +55,7 @@ export function make({ v, seed, cast = null, situation = null }) {
     who: { me: manOf(cast, 'us', 'st', 0), gk: manOf(cast, 'them', 'gk', 0), mates: [manOf(cast, 'us', 'st', 1), manOf(cast, 'us', 'st', 2)] },
     dirt: particles(30, 5), nudge: nudge(),
     // (the words go over the controls, in the picture: the HUD's own line would sit on the STUTTER button and the keys)
-    hud: { prompt: null }, say: shootout ? 'SHOOTOUT · WAIT FOR THE WHISTLE' : 'WAIT FOR THE WHISTLE',
+    hud: { prompt: null }, say: shootout ? 'SHOOTOUT, WAIT FOR THE WHISTLE' : 'WAIT FOR THE WHISTLE',
     tick(dt) {
       g.t += dt
       const o = padStick(g.ctl)

@@ -36,7 +36,11 @@ export async function submitChallenge(id, build) {
   const sent = Object.fromEntries(Object.entries(build).filter(([, c]) => c).map(([t, c]) => [t, { qbFull: c.qbFull, team: c.team, spin: c.spin ?? null }]))
   const r = await fetch(`${HTTP}/api/challenge`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ id, build: sent }) })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw Object.assign(new Error(r.status === 503 || r.status === 404 ? 'Challenges aren’t open on the server yet' : j.error ?? `error ${r.status}`), { row: j.row ?? null })
+  // (the worker's short codes, in plain words for the player)
+  const say = r.status === 503 ? 'Challenges aren’t open yet' : r.status === 404 ? 'That challenge is gone' : r.status === 401 ? 'Sign in to play a challenge'
+    : j.error === 'already in' ? 'This build is already in' : j.error === 'expired' ? 'This challenge has expired' : /^challenge is /.test(j.error ?? '') ? 'This challenge is closed'
+    : 'Couldn’t send the build. Try again.'
+  if (!r.ok) throw Object.assign(new Error(say), { row: j.row ?? null })
   return j.row
 }
 

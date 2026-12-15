@@ -62,7 +62,7 @@ export function make({ v, seed, cast = null, situation = null, game = 'at-bat', 
     ctl: padCtl(), vh: 640,
     who: { me, pit: pm, c: cast?.them?.bat?.find(m => m.role === 'C') ?? manOf(cast, 'them', 'bat', 1), mates: [1, 2, 3, 4, 5].map(i => manOf(cast, 'us', 'bat', i)), field: [1, 2, 3, 4, 5, 6, 7].map(i => manOf(cast, 'them', 'bat', i)) },
     nudge: nudge(),
-    hud: hudB(tee ? 'ZONE ON IT · POWER AS IT GETS THERE' : walk ? 'TWO STRIKES: PROTECT THE PLATE' : 'MOVE THE ZONE · SWING AS IT ARRIVES'),
+    hud: hudB(tee ? 'ZONE ON IT, POWER AS IT GETS THERE' : walk ? 'TWO STRIKES: PROTECT THE PLATE' : 'MOVE THE ZONE, SWING AS IT ARRIVES'),
     tick(dt) {
       g.t += dt
       const o = padStick(g.ctl)
@@ -205,7 +205,7 @@ export function make({ v, seed, cast = null, situation = null, game = 'at-bat', 
     const best = Math.round(g.bestEv ?? 0), target = Math.round(bbTarget('exitVelo', pos === 'pit' ? 'pit' : 'bat', v))
     const score = clamp(0.5 + (best - target) / 16, 0, 1), hit = best >= target
     const hard = g.evs.filter(e => e >= 95).length
-    g.done = outcome(score, hit, `${Math.round(best)} mph best · ${hard} of ${g.rounds} hit 95+`, { mph: Math.round(best), dist: g.bestDist ?? 0, made: hard, of: g.rounds, evs: g.evs })
+    g.done = outcome(score, hit, `${Math.round(best)} mph best, ${hard} of ${g.rounds} hit 95+`, { mph: Math.round(best), dist: g.bestDist ?? 0, made: hard, of: g.rounds, evs: g.evs })
     g.doneAt = g.t; g.outro = 1900
     g.stamp = { text: hit ? 'BARRELED UP' : 'MORE BAT SPEED', good: hit, at: g.t, size: 40 }
     g.fx.push(hit ? 'h:success' : 'h:heavy')
@@ -215,7 +215,7 @@ export function make({ v, seed, cast = null, situation = null, game = 'at-bat', 
     let hit, score
     if (walk) { hit = walkoffWin || (R.kind === 'HR'); score = hit ? clamp(0.72 + (R.kind === 'HR' ? 0.28 : R.kind === '2B' || R.kind === '3B' ? 0.16 : 0.1), 0, 1) : R.kind === 'BB' ? 0.42 : R.out ? (R.kind === 'K' ? 0.05 : 0.18) : 0.4 }
     else { hit = !R.out || R.runs > 0; score = { HR: 1, '3B': 0.9, '2B': 0.85, '1B': 0.72, BB: 0.6, SF: 0.58 }[R.kind] ?? (R.runs > 0 ? 0.55 : R.kind === 'K' ? 0.05 : 0.2) }
-    const note = (walkoffWin ? String(R.call).replace(/: (a run scores|\d runs score)$/, ': the winning run scores') : R.call) + (R.ev ? ` · ${R.ev} mph off the bat${R.dist && !['GO', 'DP', 'FC'].includes(R.kind) ? `, ${R.dist} ft` : ''}` : '')
+    const note = (walkoffWin ? String(R.call).replace(/: (a run scores|\d runs score)$/, ': the winning run scores') : R.call) + (R.ev ? `, ${R.ev} mph off the bat${R.dist && !['GO', 'DP', 'FC'].includes(R.kind) ? `, ${R.dist} ft` : ''}` : '')
     // the run's in: on the board now
     if (g.sit && R.runs) g.sit.mine += R.runs
     g.done = outcome(score, hit, note, { result: R.kind, runs: R.runs, pts: R.runs, ev: R.ev, la: R.la, dist: R.dist, pitches: g.n + (R.kind === 'BB' || R.kind === 'K' ? 0 : 1), count: `${g.count.b}-${g.count.s}`, walkoff: walkoffWin, outs: R.out ? (R.kind === 'DP' ? 2 : 1) : 0, final: g.sit ? { mine: g.sit.mine, opp: g.sit.opp } : null })
@@ -462,7 +462,7 @@ function drawHud(ctx, g, view, C) {
   }
   if (g.done && g.res) {
     const R = g.res
-    if (R.ev) text(ctx, `${R.ev} MPH · ${R.la}° · ${R.dist} FT`, w / 2, view.h - 196, { font: LABEL, size: 14, track: 1, color: 'rgba(242,242,238,.8)' })
+    if (R.ev) text(ctx, `${R.ev} MPH, ${R.la}°, ${R.dist} FT`, w / 2, view.h - 196, { font: LABEL, size: 14, track: 1, color: 'rgba(242,242,238,.8)' })
   }
   if (g.tee && g.done) radar(ctx, w / 2, view.h - 160, g.bestEv, { label: 'EXIT VELO', w: 120 })
   placeStamp(g.stamp, view)

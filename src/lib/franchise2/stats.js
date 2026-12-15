@@ -184,9 +184,9 @@ function teamNumbers(F, R) {
 }
 const statTxt = (k, v) => (k === 'ypp' || k === 'ypc' || k.endsWith('pg') ? (Math.round(v * 10) / 10).toFixed(1) : k === 'diff' && v > 0 ? `+${v}` : String(v))
 const TEAM_LEADS = [
-  { k: 'py', label: 'PASS YDS', txt: t => `${t.ptd ?? 0} TD · ${t.int ?? 0} INT` },
-  { k: 'ry', label: 'RUSH YDS', txt: t => `${t.ra ? (Math.round((t.ry / t.ra) * 10) / 10).toFixed(1) : '0.0'} YPC · ${t.rtd ?? 0} TD` },
-  { k: 'ryd', label: 'REC YDS', txt: t => `${t.rc ?? 0} REC · ${t.rctd ?? 0} TD` },
+  { k: 'py', label: 'PASS YDS', txt: t => `${t.ptd ?? 0} TD, ${t.int ?? 0} INT` },
+  { k: 'ry', label: 'RUSH YDS', txt: t => `${t.ra ? (Math.round((t.ry / t.ra) * 10) / 10).toFixed(1) : '0.0'} YPC, ${t.rtd ?? 0} TD` },
+  { k: 'ryd', label: 'REC YDS', txt: t => `${t.rc ?? 0} REC, ${t.rctd ?? 0} TD` },
   { k: 'tk', label: 'TACKLES', txt: t => `${t.tfl ?? 0} FOR LOSS` },
   { k: 'sck', label: 'SACKS', txt: t => `${t.qbh ?? 0} QB HITS` },
   { k: 'dint', label: 'INT', txt: t => `${t.pbu ?? 0} PASSES DEFENSED` },
@@ -240,7 +240,7 @@ export function gameBox(F, row) {
   const bx = row.bx
   // the men as they lined up that day (their places kept with the box: a man hurt or gone since still has his line)
   const roster = []
-  if (bx.ro) for (const [id, [pos, d, sub, b]] of Object.entries(bx.ro)) { const p = who(F, id); roster.push({ k: `p${id}`, n: p?.n ?? '?', pos, d, ...(sub && { sub }), ...(b != null && { s: String(b) }) }) }
+  if (bx.ro) for (const [id, [pos, d, sub, b]] of Object.entries(bx.ro)) { const p = who(F, id); roster.push({ k: `p${id}`, n: p?.n ?? 'Former player', pos, d, ...(sub && { sub }), ...(b != null && { s: String(b) }) }) }
   else {
     roster.push(...boxRoster(F, F.team))
     const have = new Set(roster.map(p => p.k.slice(1)))
@@ -254,7 +254,7 @@ export function gameBox(F, row) {
   const us = { ...bx.u, td: tds(1), fg: fgs(1) }, them = { ...bx.o, td: tds(0), fg: fgs(0) }
   // the other team's men: their lines from the same game, kept with it (box.js; an old save's, kept on load)
   const opp = oppUnpack(bx.ox)
-  const oppRoster = opp.map(({ id, pos, d, sub }) => { const p = who(F, id); return { k: `p${id}`, n: p?.n ?? '?', pos, d, ...(sub && { sub }) } })
+  const oppRoster = opp.map(({ id, pos, d, sub }) => { const p = who(F, id); return { k: `p${id}`, n: p?.n ?? 'Former player', pos, d, ...(sub && { sub }) } })
   const oppS = Object.fromEntries(opp.map(({ id, line }) => [`p${id}`, line]))
   oppRoster.sort((a, b) => (a.d ?? 9) - (b.d ?? 9))
   const kick = [0, 1].map(i => { const k = bx.kk?.[i], p = bx.kid?.[i] != null ? who(F, bx.kid[i]) : null; return k && p ? { n: p.n, line: k } : null })

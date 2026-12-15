@@ -664,7 +664,7 @@ export function draw(ctx, g, view) {
   // the first chance: how it's drawn, off to the right of the screen, and the line under it
   if (!g.res && !g.shot && !g.pass && g.phase === 'live' && g.k.phase === 'idle') {
     g.ghostAt ??= g.t
-    if (g.t - g.ghostAt < 5200) tip(ctx, view, 'RUN AT HIM · HOLD SHOOT, AIM, LET GO', view.keys ? view.h - 100 : view.h - 232, 14)
+    if (g.t - g.ghostAt < 5200) tip(ctx, view, 'RUN AT HIM, HOLD SHOOT, AIM, LET GO', view.keys ? view.h - 100 : view.h - 232, 14)
   }
   shotHud(ctx, view, g.k, { t: g.t, y: view.keys ? view.h - 70 : view.h - 186 })
   drawControls(ctx, view, g)
@@ -683,7 +683,7 @@ function drawControls(ctx, view, g) {
     ctx.fillStyle = 'rgba(6,8,10,.78)'; rr(ctx, 8, y - 15, view.w - 16, 30, 4); ctx.fill()
     keyCap(ctx, 34, y, 'ARROWS'); text(ctx, 'MOVE', 60, y + 1, { size: 13, align: 'left', track: 1 })
     keyCap(ctx, 140, y, 'SPACE'); text(ctx, 'SHOOT', 178, y + 1, { size: 13, align: 'left', track: 1 })
-    keyCap(ctx, 248, y, 'E'); text(ctx, 'CHIP · CURL', 264, y + 1, { size: 13, align: 'left', track: 1 })
+    keyCap(ctx, 248, y, 'E'); text(ctx, 'CHIP, CURL', 264, y + 1, { size: 13, align: 'left', track: 1 })
     return
   }
   const ax = c.tid != null ? c.ox : B.stick.x, ay = c.tid != null ? c.oy : B.stick.y, R = B.stick.R

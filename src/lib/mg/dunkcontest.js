@@ -649,7 +649,7 @@ const BW = { x: 0, y: 0 }
 const TIER_INK = { easy: GOOD, medium: GOLD, hard: BAD }
 const TIER_WORD = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD' }
 // what he has to time on a dunk, in order: TAKEOFF · WINDMILL · FINISH
-const stepsLine = S => ['TAKEOFF', ...S.moves.map(m => m.noun), 'FINISH'].join('  ·  ')
+const stepsLine = S => ['TAKEOFF', ...S.moves.map(m => m.noun), 'FINISH'].join(', ')
 // a line of words cut to fit, the broadcast's line under the board (at most n lines)
 function wrapLines(ctx, str, w, n) {
   const words = String(str).split(' '), out = []
@@ -672,7 +672,7 @@ function board(ctx, g, view, G) {
   ctx.fillStyle = 'rgba(6,10,12,.74)'; ctx.fillRect(0, 48, 186, 48)
   ctx.fillStyle = view.accent; ctx.fillRect(0, 48, 3, 48)
   text(ctx, 'CALL THE DUNK', 12, 62, { font: DISPLAY, size: 20, align: 'left', color: '#fff' })
-  text(ctx, `ATTEMPT ${g.attempt} OF ${g.tries}${g.need ? `  ·  NEEDS ${g.need}` : ''}`, 12, 84, { font: LABEL, size: 16, align: 'left', color: g.need ? GOLD : 'rgba(255,255,255,.72)', track: 1 })
+  text(ctx, `ATTEMPT ${g.attempt} OF ${g.tries}${g.need ? `, NEEDS ${g.need}` : ''}`, 12, 84, { font: LABEL, size: 16, align: 'left', color: g.need ? GOLD : 'rgba(255,255,255,.72)', track: 1 })
   // (on a computer: the keys, top right)
   if (keys) { keyCap(ctx, view.w - 96, 66, 'ARROWS'); text(ctx, 'CHOOSE', view.w - 68, 72, { font: LABEL, size: 15, align: 'left', color: 'rgba(255,255,255,.8)', track: 1 }) }
   // the board, down to the floor (a short picture packs it tighter)
@@ -715,7 +715,7 @@ function board(ctx, g, view, G) {
   for (const ln of wrapLines(ctx, D.line, view.w - 30, n)) { text(ctx, ln, view.w / 2, ly, { font: BODY, size: 14, color: 'rgba(255,255,255,.86)' }); ly += 16 }
   ctx.fillStyle = view.accent; rr(ctx, go.x, go.y, go.w, go.h, 6); ctx.fill()
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(go.x + 6, go.y + go.h - 3, go.w - 12, 3)
-  const label = `GO  ·  ${D.name.toUpperCase()}`
+  const label = `GO: ${D.name.toUpperCase()}`
   text(ctx, label, keys ? go.x + 16 : go.x + go.w / 2, go.y + go.h / 2 + 1, { font: DISPLAY, size: label.length > 22 ? 18 : 21, align: keys ? 'left' : 'center', color: '#10161a' })
   if (keys) keyCap(ctx, go.x + go.w - 46, go.y + go.h / 2, 'SPACE')
   g.menu = { rows, go }
@@ -1012,7 +1012,7 @@ export function draw(ctx, g, view) {
     // (a miss: how many he has left at it)
     if (!landed && g.loop) {
       const left = g.tries - g.attempt
-      const line = left > 0 ? `MISS  ·  ${left === 1 ? 'ONE TRY' : left === 2 ? 'TWO TRIES' : `${left} TRIES`} LEFT` : 'MISS  ·  NO TRIES LEFT'
+      const line = left > 0 ? `MISS, ${left === 1 ? 'ONE TRY' : left === 2 ? 'TWO TRIES' : `${left} TRIES`} LEFT` : 'MISS, NO TRIES LEFT'
       if (t - g.doneAt > 420) text(ctx, line, 180, view.h - 66, { font: LABEL, size: 17, color: left > 0 ? '#fff' : BAD, track: 1.5 })
     }
   }
@@ -1044,11 +1044,11 @@ function tryCard(ctx, g, view, G) {
   ctx.font = `34px ${DISPLAY}`
   const ns = ctx.measureText(name).width > w - 36 ? 28 : 34
   text(ctx, name, x + 18, y + 62, { font: DISPLAY, size: ns, align: 'left', color: '#fff' })
-  text(ctx, `${TIER_WORD[D.tier]}  ·  ${stepsLine(g.S)}`, x + 18, y + 94, { font: LABEL, size: 15, align: 'left', color: TIER_INK[D.tier], track: 1 })
+  text(ctx, `${TIER_WORD[D.tier]}: ${stepsLine(g.S)}`, x + 18, y + 94, { font: LABEL, size: 15, align: 'left', color: TIER_INK[D.tier], track: 1 })
   ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x + 18, y + 112, w - 36, 1)
   // what it's worth on this try, and what it needs
   text(ctx, `JUDGES ${lo}-${hi}`, x + 18, y + 132, { font: DISPLAY, size: 22, align: 'left', color: '#fff' })
-  text(ctx, miss ? `LANDED ON THIS TRY  ·  ${miss === 1 ? 'ONE MISS' : 'TWO MISSES'} COST ${5 * miss}` : 'LANDED ON THE FIRST TRY', x + 18, y + 154, { font: LABEL, size: 13, align: 'left', color: 'rgba(255,255,255,.7)', track: 0.5 })
+  text(ctx, miss ? `LANDED ON THIS TRY. ${miss === 1 ? 'ONE MISS' : 'TWO MISSES'} COST ${5 * miss}` : 'LANDED ON THE FIRST TRY', x + 18, y + 154, { font: LABEL, size: 13, align: 'left', color: 'rgba(255,255,255,.7)', track: 0.5 })
   if (g.need) {
     const can = g.need <= hi
     text(ctx, `NEEDS ${g.need}`, x + 18, y + 186, { font: DISPLAY, size: 22, align: 'left', color: can ? GOLD : BAD })

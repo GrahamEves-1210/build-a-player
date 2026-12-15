@@ -32,7 +32,7 @@ export function make({ v, seed, pos = null }) {
       g.t += dt
       const o = padStick(g.ctl)
       if (g.phase === 'roll' || g.phase === 'field') { g.aim.x = clamp(g.aim.x + o.x * 7 * dt / 1000, -6, 6); g.aim.y = clamp(o.y, -1, 1) }
-      if (g.phase === 'roll' && g.t - g.at >= 1500) { g.phase = 'field'; g.at = g.t; g.fx.push('catchball'); g.hud.prompt = 'HOLD THROW · LET GO AT THE TOP' }
+      if (g.phase === 'roll' && g.t - g.at >= 1500) { g.phase = 'field'; g.at = g.t; g.fx.push('catchball'); g.hud.prompt = 'HOLD THROW, LET GO AT THE TOP' }
       // held too long: he's let it go flat-footed
       if (g.phase === 'hop' && g.t - g.holdAt >= LATE) release()
       if (g.phase === 'flight' && g.t >= g.throw.arrive) arrive()
@@ -74,7 +74,7 @@ export function make({ v, seed, pos = null }) {
     const best = Math.max(...g.reads), need = g.mark
     const hit = best >= need
     const score = clamp(0.5 + (best - need) / 6 + (g.onLine - 1.5) * 0.06, 0, 1)
-    g.done = outcome(score, hit, `${Math.round(best)} mph best · ${g.onLine} of ${g.reps} on line`, { mph: Math.round(best), best, made: g.onLine, of: g.reps, reads: g.reads })
+    g.done = outcome(score, hit, `${Math.round(best)} mph best, ${g.onLine} of ${g.reps} on line`, { mph: Math.round(best), best, made: g.onLine, of: g.reps, reads: g.reads })
     g.doneAt = g.t
     g.stamp = { text: hit ? (best >= need + 3 ? 'A CANNON' : 'PLUS ARM') : 'BELOW THE MARK', good: hit, at: g.t, size: 42 }
     g.fx.push(hit ? 'h:success' : 'h:heavy')
@@ -138,7 +138,7 @@ export function draw(ctx, g, view) {
 function drawHud(ctx, g, view) {
   const { w, h } = view
   ctx.fillStyle = 'rgba(6,9,13,.86)'; rr(ctx, 8, 50, 160, 34, 4); ctx.fill()
-  text(ctx, `THROW ${Math.min(g.rep + 1, g.reps)} OF ${g.reps} · ${g.onLine} ON LINE`, 16, 60, { font: LABEL, size: 12, align: 'left', track: 0.8, color: 'rgba(242,242,238,.75)' })
+  text(ctx, `THROW ${Math.min(g.rep + 1, g.reps)} OF ${g.reps}, ${g.onLine} ON LINE`, 16, 60, { font: LABEL, size: 12, align: 'left', track: 0.8, color: 'rgba(242,242,238,.75)' })
   text(ctx, g.reads.length ? `BEST ${Math.round(Math.max(...g.reads))} MPH` : `MARK ${Math.round(g.mark)} MPH`, 16, 75, { font: DISPLAY, size: 13, align: 'left' })
   // the gun, reading as it goes
   radar(ctx, w - 50, 67, g.throw && (g.phase === 'flight' || g.phase === 'call') ? g.throw.mph : null, { w: 76 })

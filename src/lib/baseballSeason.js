@@ -4,7 +4,7 @@
 // a hitting streak, the dog days, an innings limit, clinching and elimination, and October. The moments: a late at-bat
 // with the game on it, a jam to escape with a lead, the ninth inning of a save, and a no-hitter through seven.
 import { registerScenarios, o, gam, mix } from './scenarios'
-import { registerMoments, odds, sub, score, pc } from './gameMoments'
+import { registerMoments, odds, sub, score, oddsWord } from './gameMoments'
 import { MLB_TEAMS } from '../data/mlb-teams'
 import * as MB from '../data/mlb-batters'
 import * as MP from '../data/mlb-pitchers'
@@ -206,7 +206,7 @@ function batterMoment(c, g) {
         { id: 'fly', label: 'Get the run in: a fly ball to the outfield', outcomes: [
           { p: fly.p * tieP, ...fin(g.oppSc + 1, g.oppSc, { ...pa, rbi: 1, sf: 1, ab: 0 }, `A sacrifice fly ties it. ${us} win it in the ninth, ${g.oppSc + 1}-${g.oppSc}.`, 'SAC FLY', true) },
           { p: fly.p * (1 - tieP), ...fin(g.oppSc, g.oppSc + 1, { ...pa, rbi: 1, sf: 1, ab: 0 }, `A sacrifice fly ties it, but the ${opp} score again in the ninth. ${us} lose ${g.oppSc}-${g.oppSc + 1}.`, 'SAC FLY', true) },
-          { p: 1 - fly.p, ...fin(g.mySc, g.oppSc, { ...pa, k: 1 }, `He strikes out. The runners stay put: ${us} lose ${g.mySc}-${g.oppSc}.`, 'STRANDED', false) }], sub: `${pc(fly.p)}${fly.why ? ` (his ${fly.why})` : ''}: the tying run scores. Then it’s a coin flip.` },
+          { p: 1 - fly.p, ...fin(g.mySc, g.oppSc, { ...pa, k: 1 }, `He strikes out. The runners stay put: ${us} lose ${g.mySc}-${g.oppSc}.`, 'STRANDED', false) }], sub: `${oddsWord(fly.p)}${fly.why ? ` (his ${fly.why})` : ''}: the tying run scores. Then it’s a coin flip.` },
         { id: 'gap', label: 'Look for one to drive into the gap', outcomes: [
           { p: gap.p, ...fin(g.oppSc + 1, g.oppSc, { ...pa, h: 1, d: 1, rbi: 2 }, `A double to the wall. Both runs score: ${us} win ${g.oppSc + 1}-${g.oppSc}.`, 'GO-AHEAD DOUBLE', true) },
           { p: 1 - gap.p, ...fin(g.mySc, g.oppSc, { ...pa, k: 1 }, `He chases a slider in the dirt. ${us} lose ${g.mySc}-${g.oppSc}.`, 'STRUCK OUT', false) }], sub: sub(gap, 'the lead', 'the defeat stands') },
@@ -216,7 +216,7 @@ function batterMoment(c, g) {
   if (Math.abs(m) >= 7 && g.won) {
     return { id: 'game-bb-blowout', title: `Up ${g.mySc}-${g.oppSc} in the 7th`, body: `The ${us} are rolling against the ${opp}. The manager wants to get the regulars off their feet.`,
       options: [
-        { id: 'stay', label: 'Stay in for another at-bat', effect: { outcomes: [{ p: 0.6, good: true, line: 'One more at-bat, and a single to right.', tag: 'STAYED IN', game: { add: { pa: 1, ab: 1, h: 1 } } }, { p: 0.36, good: true, line: 'One more at-bat, a fly ball to center.', tag: 'STAYED IN', game: { add: { pa: 1, ab: 1 } } }, { p: 0.04, good: false, line: 'He tweaks a hamstring running out a ground ball. Out the next week.', tag: 'HURT LATE', game: { add: { pa: 1, ab: 1 } }, sit: 6, sitTag: 'INJURED' }] }, sub: '60%: another hit tonight. 4% he tweaks something and misses a week.' },
+        { id: 'stay', label: 'Stay in for another at-bat', effect: { outcomes: [{ p: 0.6, good: true, line: 'One more at-bat, and a single to right.', tag: 'STAYED IN', game: { add: { pa: 1, ab: 1, h: 1 } } }, { p: 0.36, good: true, line: 'One more at-bat, a fly ball to center.', tag: 'STAYED IN', game: { add: { pa: 1, ab: 1 } } }, { p: 0.04, good: false, line: 'He tweaks a hamstring running out a ground ball. Out the next week.', tag: 'HURT LATE', game: { add: { pa: 1, ab: 1 } }, sit: 6, sitTag: 'INJURED' }] }, sub: 'Better than even: another hit tonight. A small risk he tweaks something and misses a week.' },
         { id: 'sit', label: 'Take a seat', effect: { outcomes: [{ p: 1, good: true, line: 'A seat in the dugout and fresh legs tomorrow.', tag: 'RESTED', game: { add: {} } }] }, sub: 'Nothing more tonight, no risk.' },
       ] }
   }
@@ -235,7 +235,7 @@ function pitcherMoment(c, g) {
         { id: 'go', label: 'Stay in and go for it', outcomes: [
           { p: go.p, ...fin(my, Math.min(g.oppSc, my - 1), add, `A no-hitter. ${c.name} gets the last out on a fly ball to center, and the dugout empties.`, 'NO-HITTER', true) },
           { p: (1 - go.p) * 0.93, ...fin(Math.max(my, 2), Math.min(g.oppSc, 1), { outs: Math.max(0, 25 - g.outs), ha: 1 }, `A clean single with one out in the ninth. The crowd stands and applauds him anyway: ${us} win ${Math.max(my, 2)}-${Math.min(g.oppSc, 1)}.`, 'BROKEN UP IN THE 9TH', false) },
-          { p: (1 - go.p) * 0.07, ...fin(Math.max(my, 2), Math.min(g.oppSc, 1), { outs: Math.max(0, 23 - g.outs), ha: 1 }, 'The no-hitter goes in the eighth, and his forearm is tight after 118 pitches. He misses a start.', 'ARM FATIGUE', false), sit: 6, sitTag: 'INJURED LIST' }], sub: `${pc(go.p)}${go.why ? ` (his ${go.why})` : ''}: the no-hitter. A small chance the pitch count costs him a start.` },
+          { p: (1 - go.p) * 0.07, ...fin(Math.max(my, 2), Math.min(g.oppSc, 1), { outs: Math.max(0, 23 - g.outs), ha: 1 }, 'The no-hitter goes in the eighth, and his forearm is tight after 118 pitches. He misses a start.', 'ARM FATIGUE', false), sit: 6, sitTag: 'INJURED LIST' }], sub: `${oddsWord(go.p)}${go.why ? ` (his ${go.why})` : ''}: the no-hitter. A small chance the pitch count costs him a start.` },
         { id: 'pen', label: 'Hand it to the bullpen', outcomes: [{ p: 1, good: true, line: `The bullpen takes it from there. ${us} win ${my}-${Math.min(g.oppSc, my - 1)}, and his arm is fresh for his next start.`, tag: 'PULLED AT 101', game: { won: true, my, opp: Math.min(g.oppSc, my - 1), add: { w: g.w ? 0 : 1 } } }], sub: 'The win, a healthy arm, no no-hitter.' },
       ] }
   }
@@ -271,7 +271,7 @@ function baseballMoment(c, g) {
   if (!g || g.sat) return null
   const card = c.pos === 'pit' ? pitcherMoment(c, g) : batterMoment(c, g)
   if (!card) return null
-  return { ...card, kicker: `GAME ${g.g} · ${g.home ? 'VS' : 'AT'} ${String(nickOf(g.opponent)).toUpperCase()}` }
+  return { ...card, kicker: `GAME ${g.g}, ${g.home ? 'VS' : 'AT'} ${String(nickOf(g.opponent)).toUpperCase()}` }
 }
 
 registerScenarios('baseball', {

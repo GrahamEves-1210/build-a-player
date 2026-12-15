@@ -57,7 +57,7 @@ const BK_GUARD = new Set(['PG', 'SG', 'SF'])
 export const attrKeys = (sport, pos) => (sportKey(sport) === 'nba' ? (BK_GUARD.has(String(pos).toUpperCase()) ? GUARD_TYPES : BK_POS.includes(String(pos).toUpperCase()) ? BIG_TYPES : null) : FB_TYPES[String(pos).toLowerCase()] ?? null)
 export const ROSTER_GUIDE = {
   nfl: { positions: FB_POS, subs: FB_SUB, need: 'Every team: 2 qb, 2 rb, 4 wr, 2 te, 5 ol (one each of LT, LG, C, RG, RT), 5 dl (2 edge and 2 dt at least), 4 lb, 5 db (2 cb and 2 s at least), 1 k.', attrs: FB_POS.map(p => [p, FB_TYPES[p]]) },
-  nba: { positions: BK_POS, subs: {}, need: 'Every team: 5 or more from PG, SG and SF, and 4 or more from PF and C.', attrs: [['PG · SG · SF', GUARD_TYPES], ['PF · C', BIG_TYPES]] },
+  nba: { positions: BK_POS, subs: {}, need: 'Every team: 5 or more from PG, SG and SF, and 4 or more from PF and C.', attrs: [['PG / SG / SF', GUARD_TYPES], ['PF / C', BIG_TYPES]] },
 }
 
 // ── THE WORD FILTER ───────────────────────────────────────────────────
@@ -133,17 +133,17 @@ export function validateRoster(json) {
   if (typeof json === 'string') {
     if (json.length > MAX_BYTES) { err('This file is over 1.5 MB. A roster file has to be smaller than that.'); return done() }
     if (!json.trim()) { err('There is nothing here. Choose a roster file or paste its text.'); return done() }
-    try { d = JSON.parse(json) } catch { err('This is not a roster file: the text is not valid JSON. Check for a missing comma, quote or bracket.'); return done() }
+    try { d = JSON.parse(json) } catch { err('This file isn’t a Build-A-Player roster. Something in the text is broken: look for a missing comma, quote or bracket.'); return done() }
   } else {
     let size = 0
-    try { size = JSON.stringify(json)?.length ?? 0 } catch { err('This is not a roster file.'); return done() }
+    try { size = JSON.stringify(json)?.length ?? 0 } catch { err('This file isn’t a Build-A-Player roster.'); return done() }
     if (size > MAX_BYTES) { err('This file is over 1.5 MB. A roster file has to be smaller than that.'); return done() }
   }
-  if (!isObj(d)) { err('This is not a roster file: it has to be one object with "format", "sport", "name", "teams" and "players".'); return done() }
-  if (own(d, 'format') !== ROSTER_FORMAT) { err(`This is not a roster file: "format" has to be "${ROSTER_FORMAT}".`); return done() }
-  if (own(d, 'v') !== ROSTER_V) { err(`This roster file is version ${shown(own(d, 'v'))}. This game reads version ${ROSTER_V}.`); return done() }
+  if (!isObj(d)) { err('This file isn’t a Build-A-Player roster. Start from a roster saved out of the game.'); return done() }
+  if (own(d, 'format') !== ROSTER_FORMAT) { err('This file isn’t a Build-A-Player roster.'); return done() }
+  if (own(d, 'v') !== ROSTER_V) { err('This roster file is from an older game and can’t be read. Save it out of the game again.'); return done() }
   const sport = own(d, 'sport') === 'nfl' || own(d, 'sport') === 'nba' ? d.sport : null
-  if (!sport) { err('"sport" has to be "nfl" or "nba".'); return done() }
+  if (!sport) { err('The roster has to say its sport: "nfl" or "nba".'); return done() }
 
   // the file's own name, and who made it
   let name = ''
@@ -158,7 +158,7 @@ export function validateRoster(json) {
   let author = ''
   const rawAuthor = own(d, 'author')
   if (rawAuthor != null && rawAuthor !== '') {
-    if (typeof rawAuthor !== 'string') err('"author" has to be text.')
+    if (typeof rawAuthor !== 'string') err('The author has to be a name.')
     else {
       author = tidy(rawAuthor, 40)
       if (author.length > 24) err('The author\'s name is too long: 24 characters at most.')
@@ -169,15 +169,15 @@ export function validateRoster(json) {
 
   // TEAMS
   const rawTeams = own(d, 'teams'), rawPlayers = own(d, 'players')
-  if (!Array.isArray(rawTeams)) { err('"teams" has to be a list of teams.'); return done() }
-  if (!Array.isArray(rawPlayers)) { err('"players" has to be a list of players.'); return done() }
+  if (!Array.isArray(rawTeams)) { err('The roster has no teams.'); return done() }
+  if (!Array.isArray(rawPlayers)) { err('The roster has no players.'); return done() }
   if (rawTeams.length < 4 || rawTeams.length > 40) { err(`A roster has 4 to 40 teams. This one has ${rawTeams.length}.`); if (rawTeams.length > 40) return done() }
   if (rawPlayers.length > 40 * MAX_PER_TEAM) { err(`This file has ${rawPlayers.length} players. ${40 * MAX_PER_TEAM} is the most a roster can hold.`); return done() }
   const teams = [], byId = new Map()
   const text = (t, key, who, { need = false, max = 24, min = 2 } = {}) => {
     const v = own(t, key)
     if (v == null || v === '') { if (need) err(`${who} needs a "${key}".`); return '' }
-    if (typeof v !== 'string') { err(`${who}: "${key}" has to be text.`); return '' }
+    if (typeof v !== 'string') { err(`${who}: "${key}" has to be words.`); return '' }
     const s = tidy(v, max + 8)
     if (s.length < min || s.length > max) { err(`${who}: "${key}" has to be ${min} to ${max} characters.`); return '' }
     if (!TITLE_RE.test(s)) { err(`${who}: "${key}" can only use letters, numbers, spaces and . ' - &`); return '' }
@@ -186,11 +186,11 @@ export function validateRoster(json) {
   }
   rawTeams.forEach((t, i) => {
     const n = `Team ${i + 1}`
-    if (!isObj(t)) { err(`${n} is not a team: it has to be an object with "id", "name" and "conf".`); return }
+    if (!isObj(t)) { err(`${n} isn’t set up as a team. Each team needs an "id", a "name" and a "conf".`); return }
     const rawId = own(t, 'id')
     const id = typeof rawId === 'string' && /^[A-Za-z]{2,4}$/.test(rawId.trim()) ? rawId.trim().toUpperCase() : null
-    if (!id) { err(`${n}: "id" has to be 2 to 4 letters, like CHI. It is ${shown(rawId)}.`); return }
-    if (byId.has(id)) { err(`Two teams have the id ${id}. Every team needs its own.`); return }
+    if (!id) { err(`${n}: the team code ("id") has to be 2 to 4 letters, like CHI. It is ${shown(rawId)}.`); return }
+    if (byId.has(id)) { err(`Two teams use the code ${id}. Every team needs its own.`); return }
     const who = `Team ${id}`
     const team = { id, city: text(t, 'city', who), name: text(t, 'name', who, { need: true }), conf: text(t, 'conf', who, { need: true, max: 16, min: 1 }), div: text(t, 'div', who, { max: 16, min: 1 }), color: '#3a4048', color2: '#ffffff' }
     for (const key of ['color', 'color2']) {
@@ -210,7 +210,7 @@ export function validateRoster(json) {
   const posOf = raw => { if (typeof raw !== 'string') return null; const p = raw.trim(); return sport === 'nba' ? (BK_POS.includes(p.toUpperCase()) ? p.toUpperCase() : null) : (FB_POS.includes(p.toLowerCase()) ? p.toLowerCase() : null) }
   rawPlayers.forEach((p, i) => {
     const n = `Player ${i + 1}`
-    if (!isObj(p)) { err(`${n} is not a player: it has to be an object with "name", "team", "pos" and "attrs".`); return }
+    if (!isObj(p)) { err(`${n} isn’t set up as a player. Each player needs a "name", a "team", a "pos" and "attrs".`); return }
     const rawN = own(p, 'name')
     if (typeof rawN !== 'string' || !rawN.trim()) { err(`${n} needs a "name".`); return }
     const nm = tidy(rawN, 40), who = `${shown(nm)}`
@@ -218,7 +218,7 @@ export function validateRoster(json) {
     if (!NAME_RE.test(nm)) { err(`${n} (${who}): a name can only use letters, spaces and . ' -`); return }
     if (!cleanWords(nm)) { err(`${n}: his name has a word this game does not allow.`); return }
     const rawT = own(p, 'team'), tid = typeof rawT === 'string' ? rawT.trim().toUpperCase() : null
-    if (!tid || !byId.has(tid)) { err(`${nm}: his "team" is ${shown(rawT)}, which is not one of this roster's team ids.`); return }
+    if (!tid || !byId.has(tid)) { err(`${nm}: his "team" is ${shown(rawT)}, which isn’t one of this roster's team codes.`); return }
     const pos = posOf(own(p, 'pos'))
     if (!pos) { err(`${nm} (${tid}): "pos" is ${shown(own(p, 'pos'))}. It has to be one of ${(sport === 'nba' ? BK_POS : FB_POS).join(', ')}.`); return }
     let sub = ''
@@ -239,7 +239,7 @@ export function validateRoster(json) {
       if (x == null) { err(`${nm} (${tid}): "${key}" has to be ${what}, a whole number. It is ${shown(v)}.`); bad = true } else out[key] = x
     }
     const keys = attrKeys(sport, pos), rawA = own(p, 'attrs')
-    if (rawA != null && !isObj(rawA)) { err(`${nm} (${tid}): "attrs" has to be an object of ratings.`); return }
+    if (rawA != null && !isObj(rawA)) { err(`${nm} (${tid}): "attrs" has to hold his ratings.`); return }
     const wrong = rawA ? Object.keys(rawA).filter(k => !keys.includes(k)) : []
     if (wrong.length) { err(`${nm} (${tid}): ${wrong.length === 1 ? `"${shown(wrong[0])}" is not a rating` : `${wrong.slice(0, 3).map(k => `"${shown(k)}"`).join(', ')}${wrong.length > 3 ? ` and ${wrong.length - 3} more are not ratings` : ' are not ratings'}`} for a ${pos}. A ${pos}'s are ${keys.join(', ')}.`); bad = true }
     for (const k of keys) {
@@ -315,7 +315,7 @@ export function saveRoster(roster) {
   const v = validateRoster(roster)
   if (!v.ok) throw new Error(v.errors[0] ?? 'This roster did not pass its checks.')
   const st = store()
-  if (!st) throw new Error('This browser is not letting the game save anything, so the roster was not kept.')
+  if (!st) throw new Error('Saving is turned off here, so the roster wasn’t kept.')
   const r = v.roster, index = readIndex()
   const was = index.find(x => x.sport === r.sport && x.name.toLowerCase() === r.name.toLowerCase())
   if (!was && index.length >= MAX_SAVED) throw new Error(`${MAX_SAVED} rosters are saved already. Delete one to make room.`)
@@ -327,7 +327,7 @@ export function saveRoster(roster) {
     st.setItem(INDEX_KEY, JSON.stringify([...index.filter(x => x.id !== id), { id, sport: r.sport, name: r.name, author: r.author, teams: r.teams.length, players: r.players.length, at: Date.now() }]))
   } catch {
     if (!was) { try { st.removeItem(keyOf(id)) } catch {} }
-    throw new Error('This device is out of room for another roster. Delete a saved roster and try again.')
+    throw new Error('There’s no room for another roster. Delete a saved one and try again.')
   }
   return id
 }

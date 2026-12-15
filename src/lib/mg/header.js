@@ -133,7 +133,7 @@ export function make({ v, seed, cast = null, situation = null }) {
     g.apex = near ? 3.0 : 4.6
     g.free = g.sep > 1.3; g.sepX = g.sep
     g.fx.push('tap')
-    g.hud.prompt = g.free ? 'LOST HIS MARKER · HEAD IT AS THE RING CLOSES' : 'HEAD IT AS THE RING CLOSES'
+    g.hud.prompt = g.free ? 'LOST HIS MARKER, HEAD IT AS THE RING CLOSES' : 'HEAD IT AS THE RING CLOSES'
     g.hud.hot = g.free
   }
   function head() {

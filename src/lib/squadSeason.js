@@ -468,7 +468,7 @@ export function fbMore(pos, t = {}) {
     case 'db': return [`${g('p6')} PICK-6`, `${g('tfl')} TFL`]
     case 'dl': return [`${g('ff')} FF`, `${g('fr')} FR`, `${g('pbu')} PBU`]
     case 'lb': return [`${g('tfl')} TFL`, `${g('qbh')} QBH`, `${g('ff')} FF`]
-    case 'ol': { const gr = olGrades(t); return [`${g('pen')} PEN (${g('hold')} HOLD, ${g('fst')} FS)`, `${g('qbha')} QB HITS`, `PASS ${gr.pass} · RUN ${gr.run}`, `${g('sn').toLocaleString()} SNAPS`] }
+    case 'ol': { const gr = olGrades(t); return [`${g('pen')} PEN (${g('hold')} HOLD, ${g('fst')} FS)`, `${g('qbha')} QB HITS`, `PASS ${gr.pass}, RUN ${gr.run}`, `${g('sn').toLocaleString()} SNAPS`] }
     default: return []
   }
 }
@@ -956,7 +956,7 @@ export function scheduleOf(r) {
     const roundName = i => { const x = r.rounds?.[i]; return x?.type === 'playin' ? 'PLAY-IN' : (x?.name ?? 'PLAYOFFS').toUpperCase() }
     return [
       ...unpackGames(r.g).map((g, i) => ({ i, po: false, label: `G${i + 1}`, opp: g.o, home: !!g.h, won: g.my > g.op, my: g.my, op: g.op, ot: g.ot ?? 0 })),
-      ...unpackGames(r.pg).map((g, i) => ({ i, po: true, label: g.pi ? 'PLAY-IN' : `${roundName(g.r)} · G${g.gm}`, round: roundName(g.r), gm: g.gm, opp: g.o, home: !!g.h, won: g.my > g.op, my: g.my, op: g.op, ot: g.ot ?? 0 })),
+      ...unpackGames(r.pg).map((g, i) => ({ i, po: true, label: g.pi ? 'PLAY-IN' : `${roundName(g.r)}, G${g.gm}`, round: roundName(g.r), gm: g.gm, opp: g.o, home: !!g.h, won: g.my > g.op, my: g.my, op: g.op, ot: g.ot ?? 0 })),
     ]
   }
   return [

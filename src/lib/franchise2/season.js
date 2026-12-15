@@ -155,14 +155,14 @@ function finishUserGame(F, { g }, S, ms = [], pre = null) {
   // (the season's lines: the player's men in F.ss, theirs in the league's, box.js)
   recordBox(F, B, po)
   // the builds' lines (one line each), and the day's best line on the team (the broadcast's player of the game)
-  const lineOf = p => fbLine(p.pos, box[p.k] ?? {}).slice(0, 3).filter(([, v]) => v).map(pairText).join(' · ')
+  const lineOf = p => fbLine(p.pos, box[p.k] ?? {}).slice(0, 3).filter(([, v]) => v).map(pairText).join(', ')
   // (a build who played always has his line, a quiet day's zeros included: a lineman's sacks allowed always show)
-  const buildLine = p => { const L = fbLine(p.pos, box[p.k] ?? {}).slice(0, 3), nz = L.filter(([, v]) => v); return (p.pos === 'ol' ? L.slice(0, 2) : nz.length ? nz : L.slice(0, 2)).map(pairText).join(' · ') }
+  const buildLine = p => { const L = fbLine(p.pos, box[p.k] ?? {}).slice(0, 3), nz = L.filter(([, v]) => v); return (p.pos === 'ol' ? L.slice(0, 2) : nz.length ? nz : L.slice(0, 2)).map(pairText).join(', ') }
   const lines = roster.filter(p => p.s != null).map(p => ({ b: +p.s, pid: +p.k.slice(1), line: buildLine(p) }))
   // (the kicking: the season's lines, and a build at K gets his line from the game: "2/3 FG · 4/4 XP · LONG 51")
   addKickStats(F, S)
   { const kid = S.G.kid?.[side], kp = kid != null ? F.teams[F.team].r.find(p => p.i === kid) : null
-    if (kp?.b != null) lines.push({ b: kp.b, pid: kp.i, line: kickLine(S.kk?.[side]) || '0 FG · 0 XP' }) }
+    if (kp?.b != null) lines.push({ b: kp.b, pid: kp.i, line: kickLine(S.kk?.[side]) || '0 FG, 0 XP' }) }
   const star = topLine(roster, box)
   const bx = boxOf(S)
   const row = {
@@ -491,9 +491,9 @@ export function fxList(F, ev, i) {
   if (fx.sit) out.push([`${last(P(fx.sit))} OUT 1 WEEK`, 'out'])
   if (fx.start) out.push([`${last(P(fx.start))} STARTS`, 'up'])
   if (fx.ovr) out.push([`${last(P(fx.ovr[0]))} +${fx.ovr[1]} OVR`, 'up'])
-  if (fx.pay) out.push([`${Math.min(5, ev.ask.y)}-YR EXTENSION · $${ev.ask.$}M A YEAR`, 'up'])
-  if (fx.trade) { const g = P(ev.get), m = P(ev.give); out.push([`GET ${last(g)} · ${g?.o} OVR · AGE ${g?.ag}`, 'up'], [`GIVE ${last(m)} · ${m?.o} OVR · AGE ${m?.ag}`, 'down']) }
-  if (fx.sign) { const p = P(fx.sign); out.push([`${last(p)} · ${p?.o} OVR · $${ev.cost}M`, 'up']); if (ev.cut != null) out.push([`RELEASE ${last(P(ev.cut))}`, 'down']) }
+  if (fx.pay) out.push([`${Math.min(5, ev.ask.y)}-YR EXTENSION, $${ev.ask.$}M A YEAR`, 'up'])
+  if (fx.trade) { const g = P(ev.get), m = P(ev.give); out.push([`GET ${last(g)}, ${g?.o} OVR, AGE ${g?.ag}`, 'up'], [`GIVE ${last(m)}, ${m?.o} OVR, AGE ${m?.ag}`, 'down']) }
+  if (fx.sign) { const p = P(fx.sign); out.push([`${last(p)}, ${p?.o} OVR, $${ev.cost}M`, 'up']); if (ev.cut != null) out.push([`RELEASE ${last(P(ev.cut))}`, 'down']) }
   if (fx.sp) out.push([`+${fx.sp} SCOUTING DAYS`, 'up'])
   if (fx.chem) out.push([`CHEMISTRY ${fx.chem > 0 ? '+' : ''}${fx.chem}`, fx.chem > 0 ? 'up' : 'down'])
   if (!out.length) out.push(['NO CHANGE', 'flat'])

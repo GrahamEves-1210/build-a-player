@@ -145,8 +145,8 @@ export function rollInjuries(F, short, R) {
 export function outText(p) {
   if (!p?.in) return ''
   if (p.ij?.se) return 'OUT FOR SEASON'
-  if (p.ij?.pup) return `PUP · ${p.in} ${p.in === 1 ? 'WEEK' : 'WEEKS'}`
-  return p.in >= 4 ? `IR · ${p.in} WEEKS` : `OUT ${p.in} ${p.in === 1 ? 'WEEK' : 'WEEKS'}`
+  if (p.ij?.pup) return `PUP, ${p.in} ${p.in === 1 ? 'WEEK' : 'WEEKS'}`
+  return p.in >= 4 ? `IR, ${p.in} WEEKS` : `OUT ${p.in} ${p.in === 1 ? 'WEEK' : 'WEEKS'}`
 }
 // the new season: a man whose torn ACL or Achilles runs past the summer starts it on PUP for what's left
 export function carryInjury(p) {

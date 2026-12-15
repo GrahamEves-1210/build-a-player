@@ -16,5 +16,5 @@ export async function saveContactEmail(email) {
   if (!validEmail(e)) return 'Enter a valid email address.'
   if (!supabase) return 'Not connected. Try again in a moment.'
   const { error } = await supabase.auth.updateUser({ data: { contact_email: e } })
-  return error ? error.message : null
+  return error ? 'Couldn’t save. Try again.' : null
 }
