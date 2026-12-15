@@ -3,7 +3,7 @@
    flat techniques only: the 60s a newspaper page (paper, ink, a coarse halftone, a box score), the 90s a satin jacket
    (hard teal and purple blocks, slanted numerals on a hard shadow, a sawtooth hem), today the game's own panel, held
    by its hairline and its type (no coloured edge strips anywhere: owner 12-06). The plate is one height in every
-   state. Changing era is one hard wipe, 200ms, or the plate following the finger; both off with Reduce Motion.
+   state. Changing era is one hard wipe, 200ms (the old plate cut back as the new comes, never under it), or the plate following the finger; both off with Reduce Motion.
    Under it the ROSTER row and its menu, which is the More sheet's own classes (app-game.css .ag-menu). Text 13px up.
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 .era {
@@ -52,9 +52,14 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not(.bap-reduce-motion) .era-plate.is-in--r { animation: era-wipe-r .2s linear both; }
   html:not(.bap-reduce-motion) .era-plate.is-in--l { animation: era-wipe-l .2s linear both; }
+  /* the plate before gives way at the same edge, so nothing of it shows through today's see-through panel */
+  html:not(.bap-reduce-motion) .era-plate.is-out--r { animation: era-wipe-out-r .2s linear both; }
+  html:not(.bap-reduce-motion) .era-plate.is-out--l { animation: era-wipe-out-l .2s linear both; }
 }
 @keyframes era-wipe-r { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes era-wipe-l { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes era-wipe-out-r { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes era-wipe-out-l { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
 .era-stamp, .era-league, .era-count, .era-names { display: block; min-width: 0; }
 .era-stamp { font-family: var(--ag-display); font-weight: 400; line-height: .86; white-space: nowrap; font-size: 56px; font-size: min(92px, calc(54cqw / (var(--era-n) * .49))); }
 .era-count b { font-weight: inherit; }
@@ -114,7 +119,7 @@
 /* ── today: the game's own panel ── */
 .era-plate--now, .era-plate--custom {
   grid-template: 'stamp side' 1fr 'names names' auto / minmax(0, 1fr) auto;
-  border-radius: var(--bap-r-1, 10px); background: rgb(0 0 0 / .36); color: #fff;
+  border-radius: var(--bap-r-1, 10px); background: #0b0e14; color: #fff;   /* solid (was black at .36): a see-through plate made its wipe edge invisible, so TODAY looked faster than the other eras (owner 12-15) */
   box-shadow: inset 0 0 0 1px var(--bap-rule, rgb(255 255 255 / .16));
 }
 .era-plate--now .era-stamp { grid-area: stamp; align-self: center; padding-left: calc(16px + var(--edge, 0px)); letter-spacing: 1px; }
@@ -130,9 +135,14 @@
 .era-plate--custom .era-count { grid-area: count; display: flex; gap: 18px; height: 36px; margin: 0 -16px; padding: 9px 16px 0; box-sizing: border-box; border-top: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); font-family: var(--ag-font); font-size: 16px; letter-spacing: 2px; line-height: 18px; color: rgb(255 255 255 / .9); }
 
 /* ── under the plate: one row, the roster in use (the form's own field row: JERSEY NUMBER's) ── */
-.era-roster { margin-top: 8px; }
+/* (the whole row is the button: a tap anywhere on it opens the roster menu) */
+.era-roster { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 8px; padding: 0 14px 0 16px; box-sizing: border-box; border: 0; border-radius: var(--bap-r-1, 10px); background: var(--bap-s3, #1a2030); box-shadow: inset 0 0 0 1px var(--bap-hair, rgb(255 255 255 / .13)); color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.era-roster b { flex: 1; min-width: 0; font-family: var(--ag-font); font-weight: 400; font-size: 22px; letter-spacing: 1.2px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.era-roster svg { flex: none; color: var(--era-green); }
+.era-roster:active { background: rgb(255 255 255 / .08); }
+.era-roster:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .era-roster:hover { background: rgb(255 255 255 / .06); } }
 .era-roster-k { flex: none; font-family: var(--ag-font); font-size: 15px; letter-spacing: 2px; line-height: 1; color: var(--bap-text-3, rgb(255 255 255 / .7)); }
-.era-roster .cr-nation-go { flex: none; display: inline-flex; align-items: center; gap: 5px; }
 .era-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ═══ THE ROSTER MENU: the More sheet's own classes (ag-menu…); these are only what goes inside it ═══════════════ */
@@ -140,6 +150,11 @@
 .era-mrow.is-on .bap-row-title, .era-mrow.is-on .ag-mrow-ico { color: var(--era-a); }
 .era-mrow-dot { display: block; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--bap-text-3, rgb(255 255 255 / .5)); border-radius: 50%; }
 .era-say { margin: 0 0 4px; font-family: var(--ag-body); font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--bap-text-2, rgb(255 255 255 / .9)); max-width: 52ch; }
+.era-imp { display: grid; gap: 8px; }
+.era-imp > .era-link { justify-self: start; }
+.era-imp-res { display: grid; gap: 10px; padding: 12px 0 4px; border-top: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); }
+.era-imp-res > b { font-family: var(--ag-font); font-weight: 400; font-size: 20px; letter-spacing: 1.2px; line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+.era-imp-body { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-3, rgb(226 236 231 / .72)); }
 .era-steps .ag-step { align-items: start; }
 .era-steps .ag-step-num { padding-top: 2px; }
 .era-steps .ag-step-txt { gap: 10px; min-width: 0; }

@@ -11,7 +11,7 @@ import {
   startSeason, resumeSeason, advanceWeek, chooseMoment, resolveInjury, hotHand, canHotHand, hotHandOn, hotGames, finishRegular, playoffRound, bookSeason, recordCombine, skipCombine, spendDev, demandTrade, TRADE_ODDS, nextSeason,
   OFF_STEPS, offStep, campDrill, CAMP_LEGACY, dbSpot, dlSpot, dlSpotLabel, olSpot, OL_SPOT_NAME, combinePos, lineup, depthChart, gradeOf, gradeOfOvr, ovrGradeVal, SPORT, sportOf,
   openTalks, ask, closeTalks, acceptTalks, ASKS, askOdds, leverageOf, canPushMoney,
-  retire, canRetire, mustRetire, careerTotals, legacyOf, ALL_TIME, STAT_LABEL, HEADLINE_STATS, EXTRA_STATS, AWARD_NAME, awardWord, awardTitle, careerRecordsFor, seasonRecordsFor, MAX_SEASONS, retireReason, goalsFor, stockText, pickText, loadSlots, maxedTrait, trainWindow, ladderNote, specialtyNote, specialtyOf, GOAL_POINT_AT, canUpgrade, upgradeCost, trainable, vetWork, bodyWork, canBodyWork, bodyCost, bodyMaxed, BODY_MAX, upgradeBlock, legacyExtras,
+  retire, canRetire, mustRetire, careerTotals, legacyOf, ALL_TIME, STAT_LABEL, HEADLINE_STATS, EXTRA_STATS, AWARD_NAME, awardWord, awardTitle, careerRecordsFor, seasonRecordsFor, retireReason, goalsFor, stockText, pickText, loadSlots, maxedTrait, trainWindow, ladderNote, specialtyNote, specialtyOf, GOAL_POINT_AT, canUpgrade, upgradeCost, trainable, vetWork, bodyWork, canBodyWork, bodyCost, bodyMaxed, BODY_MAX, upgradeBlock, legacyExtras,
   compsFor, seasonScore, unretire, canUnretire, comebackYear, COMEBACK_SEASONS, inTeamColors, captainOf, roundOdds, playoffGame, playoffPlan, cardOdds, gameCast,
   jerseyOf, numberRule, takenNumbers, numberClash, canChangeNumber, setNumber,
   GAMES_MODES, gamesMode, setGamesMode, legacyTiers, ensureSport, sportReady, careerBody, bodyText,
@@ -437,27 +437,44 @@ function NewSlot({ S, onStart, onCancel }) {
     </form>
   )
 }
-function SlotCard({ c, S, onOpen, onDelete }) {
+// A save slot, on Franchise's pattern (franchise2/Slots.jsx): the slot's number on a tab, the career on his team's
+// colours (his name, where he is, his OVR and the club's mark), DELETE SAVE under it and asked twice; an empty slot a
+// hairline outline that starts a career in it.
+function SlotCard({ i, c, S, onOpen, onNew, onDelete }) {
   const [ask, setAsk] = useState(false)
-  const L = legacyOf(c)
-  const where = c.phase === 'college' ? `In college: ${c.college?.seasons?.length ? `${c.college.seasons[c.college.seasons.length - 1].schoolName ?? c.college.seasons[c.college.seasons.length - 1].school} · ${CLASS_WORD[c.college.seasons[c.college.seasons.length - 1].cls] ?? ''}` : 'Recruiting'}` : c.phase === 'draft' ? (c.sport === 'soccer' ? 'Academy prospect' : 'Draft prospect') : c.phase === 'retired' ? `Retired · ${L.tier}` : `Year ${c.year + 1} · ${seasonText(c, c.season)}`
-  if (ask) return (
-    <div className="cr-slot cr-slot--ask">
-      <p>Delete <b>{c.name}</b>'s career? This can't be undone.</p>
-      <div className="cr-slot-acts">
-        <button className="ag-btn" onClick={() => setAsk(false)}>KEEP IT</button>
-        <button className="ag-btn cr-del" onClick={() => { onDelete(); sfx('deny') }}>DELETE</button>
-      </div>
+  if (!c) return (
+    <div className="cr-sv" style={{ '--d': `${i * 50}ms` }}>
+      <button type="button" className="cr-sv-slot is-empty" onClick={() => { sfx('tap'); onNew() }} aria-label={`Slot ${i + 1}: empty. Start a career`}>
+        <span className="cr-sv-n">{i + 1}</span>
+        <span className="cr-sv-txt"><small>SLOT {i + 1}</small><b>EMPTY</b><em>START A CAREER</em></span>
+      </button>
     </div>
   )
+  const L = legacyOf(c)
+  const where = c.phase === 'college' ? `In college: ${c.college?.seasons?.length ? `${c.college.seasons[c.college.seasons.length - 1].schoolName ?? c.college.seasons[c.college.seasons.length - 1].school} · ${CLASS_WORD[c.college.seasons[c.college.seasons.length - 1].cls] ?? ''}` : 'Recruiting'}` : c.phase === 'draft' ? (c.sport === 'soccer' ? 'Academy prospect' : 'Draft prospect') : c.phase === 'retired' ? `Retired · ${L.tier}` : `Year ${c.year + 1} · ${seasonText(c, c.season)}`
+  const club = c.fit ? (c.sport === 'soccer' || (c.era && globalThis.__appSafe) ? c.fit.name : nick(c.fit.name)) : null
+  // (his team's colour, the type in whichever of white or near-black reads on it; no team yet: the plain slab)
+  const tv = c.team && c.fit ? teamVars(c.fit) : null
+  const style = tv ? { ...tv, '--tct': lum(tv['--tc']) > 0.62 ? '#0b0c0e' : '#fff' } : undefined
   return (
-    <div className="cr-slot">
-      <button className="cr-slot-main" onClick={onOpen}>
-        {c.team ? <img src={(c.era ? sportOf(c) : S).logo(c.team)} alt="" className="cr-slot-logo" /> : <span className="cr-slot-logo cr-slot-pos">{posTag(c)}</span>}
-        <span className="cr-slot-txt"><b>{c.name}</b><small>{posTag(c)}{c.fit ? ` · ${c.sport === 'soccer' || (c.era && globalThis.__appSafe) ? c.fit.name : nick(c.fit.name)}` : ''}{eraWord(c) ? ` · ${eraWord(c)}` : ''} · {where} · age {c.age}</small></span>
-        <span className="cr-slot-ovr"><b>{c.ovr}</b><small>OVR</small></span>
+    <div className="cr-sv" style={{ '--d': `${i * 50}ms` }}>
+      <button type="button" className={`cr-sv-slot${tv ? ' is-team' : ''}`} style={style} onClick={onOpen} aria-label={`Slot ${i + 1}: ${c.name}, ${posTag(c)}, ${c.ovr} overall. Continue`}>
+        <span className="cr-sv-n">{i + 1}</span>
+        <span className="cr-sv-txt">
+          <small>{[posTag(c), club, eraWord(c)].filter(Boolean).join(' · ').toUpperCase()}</small>
+          <b>{String(c.name).toUpperCase()}</b>
+          <em>{where.toUpperCase()} · AGE {c.age}</em>
+        </span>
+        {c.team ? <img src={(c.era ? sportOf(c) : S).logo(c.team)} alt="" className="cr-sv-logo" /> : null}
+        <span className="cr-sv-ovr"><b>{c.ovr}</b><small>OVR</small></span>
       </button>
-      <button className="cr-slot-x" onClick={() => setAsk(true)} aria-label={`Delete ${c.name}'s career`}>DELETE</button>
+      {ask
+        ? <div className="cr-sv-del is-sure" role="group" aria-label="Delete save">
+            <span>Delete {c.name}'s career for good?</span>
+            <button type="button" className="cr-sv-del-b" onClick={() => { setAsk(false); sfx('tap') }} autoFocus>KEEP</button>
+            <button type="button" className="cr-sv-del-b is-danger" onClick={() => { onDelete(); sfx('deny') }}>DELETE</button>
+          </div>
+        : <div className="cr-sv-del"><button type="button" className="cr-sv-del-b" onClick={() => { setAsk(true); sfx('tap') }} aria-label={`Delete ${c.name}'s career`}>DELETE SAVE</button></div>}
     </div>
   )
 }
@@ -469,7 +486,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
   const [past, setPast] = useState(null)           // the past career open in full
   const [slots, setSlots] = useState(null)
   const [naming, setNaming] = useState(null)       // the empty slot being named
-  // (phone: the saves, the past careers and how it works are three sections under the title; NEW CAREER held at the bottom)
+  // (phone: the saves and the past careers are two sections under the title; NEW CAREER held at the bottom)
   const F = useFootSlot('cr-foot')
   const [view, setView] = useState('saves')
   const [poolAsk, setPoolAsk] = useState(null)     // a new career waiting on its build's pool: today's players or the all-time ones
@@ -479,19 +496,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
   useEffect(() => { let off = false; loadSlots(sport, uid).then(l => { if (off) return; setSlots(l); syncPastCareers(sport, uid, l).then(r => { if (!off) setRuns(r) }, () => {}) }); return () => { off = true } }, [sport, uid])
   if (!ready) return null
   const free = slots ? slots.findIndex(c => !c) : -1   // the next open save
-  const steps = S.ui?.introSteps ?? [
-    ['Build', 'Name your player and build them from traits, the same spins as a normal game. That build is who you take into the league.'],
-    ['The draft', 'Combine drills, then interviews with the teams picking near his slot. His stock moves, draft day decides where he lands, and the team around him matters.'],
-    ['The career', `Season after season, ${S.isBucket ? 'game by game' : 'week by week'}: decisions, injuries, a ${S.isBucket ? 'rotation' : 'depth chart'} to win. Every offseason the roster turns over and the league moves.`],
-    ['Legacy', 'Contracts, free agency, trade demands, retirement. Awards, records, the Hall of Fame, and where the career ranks among the greatest ever.'],
-  ]
   const fit = F.fit, v = fit ? view : null, on = k => !v || v === k
-  const hero = (
-    <div className="cr-intro-hero ag-pop" style={{ '--d': '60ms' }}>
-      <span className="cr-intro-kicker">ONE PLAYER. A WHOLE CAREER.</span>
-      <p>Up to {MAX_SEASONS} seasons, saved every step so you can leave and come back. {S.ui?.posLine ?? (S.isSoccer ? 'A striker. Goalkeepers are coming soon.' : S.isBucket ? 'PG, SG, SF, PF or C.' : `${S.positions.slice(0, -1).map(p => POS_LABEL[p]).join(', ')} or ${POS_LABEL[S.positions[S.positions.length - 1]]}.`)}</p>
-    </div>
-  )
   return (
     <FootSlot.Provider value={F.el}>
     <div className={`ag-screen ${S.screen} cr cr-intro${F.cls}`}>
@@ -500,30 +505,25 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
         <button className="ag-round-btn" onClick={onClose} aria-label="Home"><IconClose size={16} /></button>
       </div>
       {fit && <div className="ovh-top cr-intro-top">
-        <SubSeg on={view} onPick={setView} items={[['saves', 'SAVES', slots ? `${slots.filter(Boolean).length}/${slots.length}` : null], ['past', 'PAST CAREERS', runs.length || null], ['how', 'HOW IT WORKS']]} />
+        <SubSeg on={view} onPick={setView} items={[['saves', 'SAVES', slots ? `${slots.filter(Boolean).length}/${slots.length}` : null], ['past', 'PAST CAREERS', runs.length || null]]} />
       </div>}
       <div className="ag-screen-body">
-        {on('saves') && <section className="cr-slots ag-pop">
-          {/* five slots: the saves he has, then one way to start the next (not a column of empty slots) */}
-          {!fit && <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && !fit && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS · {runs.length}</button>}</div>}
-          {!slots ? <SkCards n={3} label="Loading your saves" /> : <>
-            {slots.map((c, i) => c && !(fit && naming != null) && <SlotCard key={`c${i}`} c={c} S={S} onOpen={() => onOpen(c)} onDelete={() => { clearCareer(sport, uid, i); setNaming(null); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
-            {free < 0 ? <div className="tk-runs-empty">Every save is in use. Delete one to start a new career.</div>
-              : naming === free ? <NewSlot key={`n${free}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number, era = 'now') => {
+        {on('saves') && <section className="cr-slots cr-svs ag-pop">
+          {/* the five slots listed out, Franchise's way: each save, or an empty slot to start one in */}
+          {!fit && naming == null && <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS · {runs.length}</button>}</div>}
+          {!slots ? <SkCards n={3} label="Loading your saves" />
+            : naming != null ? <NewSlot key={`n${naming}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number, era = 'now') => {
                 // (football and basketball: the build's pool is asked first, where the position has an all-time pool to offer)
-                const args = [free, name, pos, games, S.isSoccer ? nation : start, spot, face, number], choices = hasEras(S.id) ? poolChoices(S, pos) : null
+                const args = [naming, name, pos, games, S.isSoccer ? nation : start, spot, face, number], choices = hasEras(S.id) ? poolChoices(S, pos) : null
                 if (choices) setPoolAsk({ args, era, name, choices }); else if (hasEras(S.id)) onNew(...args, era, 'current'); else onNew(...args)
               }} onCancel={() => setNaming(null)} />
-              : fit ? <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); setView('saves'); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>
-              : <button className="cr-slot cr-slot--empty" onClick={() => { setNaming(free); sfx('tap') }}><span>+</span> NEW CAREER</button>}
-          </>}
+            : <>
+              {slots.map((c, i) => <SlotCard key={`s${i}${c ? 'c' : 'e'}`} i={i} c={c} S={S} onOpen={() => onOpen(c)} onNew={() => { setNaming(i); haptic('light') }} onDelete={() => { clearCareer(sport, uid, i); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
+              {free < 0 && <p className="cr-note cr-svs-full">Every slot is in use. Delete a save to start a new career.</p>}
+              {fit && free >= 0 && <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>}
+            </>}
         </section>}
         {fit && v !== 'saves' && slots && free >= 0 && <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); setView('saves'); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>}
-        {(!fit || (v === 'saves' && naming == null)) && hero}
-        {fit && v === 'how' && hero}
-        {on('how') && <ol className="tk-steps ag-pop" style={{ '--d': '80ms' }}>
-          {steps.map(([t, d], i) => <li key={t}><span className="tk-step-n">{i + 1}</span><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
-        </ol>}
         {v === 'past' && runs.length === 0 && <p className="cr-note ovh-empty">A career that's retired goes here, with its legacy and where it ranks.</p>}
         {on('past') && runs.length > 0 && (
           <section className="tk-runs cr-past-list ag-pop" style={{ '--d': '160ms' }}>

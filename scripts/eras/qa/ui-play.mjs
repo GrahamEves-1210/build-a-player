@@ -23,7 +23,7 @@ const goal = s0.seasons + Number(playArg)
 console.log('start', JSON.stringify(s0), 'goal', goal)
 await shot('loaded')
 // (the save slots: open his)
-await B.evaluate(`(() => { const el = [...document.querySelectorAll('.cr-slot, .cr-slot-main, [class*=cr-slot]')].find(e => /COLE NORWOOD/i.test(e.innerText)); (el?.querySelector('button') ?? el)?.click(); return !!el })()`)
+await B.evaluate(`(() => { const el = [...document.querySelectorAll('.cr-sv-slot, .cr-slot, .cr-slot-main')].find(e => /COLE NORWOOD/i.test(e.innerText)); (el?.querySelector('button') ?? el)?.click(); return !!el })()`)
 await sleep(3000)
 let last = '', same = 0, steps = 0, shotsAt = new Set()
 const SKIP = /SHARE|SAVE THE IMAGE|SAVES|MENU|BACK|CLOSE|SETTINGS|UNRETIRE|NEW CAREER|^$|HOW TO|NO COMMENT/i

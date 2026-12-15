@@ -22,6 +22,7 @@ import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
 import { SectionHead } from '../ui/Bap'
 import { EASE_OUT } from '../../lib/motion'
 import './era-pick.css'
+import CommunityRosters from './CommunityRosters'
 
 // CAREER'S ERA (football and basketball): when the career starts. A three-way switch (60s, 90s, TODAY) over one plate
 // that is the chosen era, dressed in that era's own print (the 60s a newspaper page, the 90s a satin jacket, today the
@@ -92,7 +93,9 @@ export default function EraPick({ S, value, onChange }) {
   const curRoster = rosterOf(cur), idx = ERA_IDS.indexOf(cur)   // (idx -1: a roster file is in use, no era is on)
   const lastEra = useRef('now')
   if (idx >= 0) lastEra.current = cur
-  // the wipe: the plate before stays under the new one while it comes across (from the side the switch moved from).
+  // the wipe: the plate before stays under the new one while it comes across (from the side the switch moved from),
+  // cut back as the new one comes, so the two never overlap (today's plate is see-through: the 60s paper or the 90s
+  // jacket used to show through it, the two years on top of each other).
   // It never holds a tap up: a second pick part-way through starts a new one from where things are
   const [wipe, setWipe] = useState(null)   // { from: era, dir: 'r' | 'l', n }
   const box = useRef(null)
@@ -188,7 +191,7 @@ export default function EraPick({ S, value, onChange }) {
       </div>
       <div className={`era-stage${idx >= 0 ? ' is-steps' : ''}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="era-track" ref={track}>
-          {wipe && <Plate key={`o${wipe.n}`} S={S} era={wipe.from} roster={rosterOf(wipe.from)} className="is-out" aria-hidden="true" />}
+          {wipe && <Plate key={`o${wipe.n}`} S={S} era={wipe.from} roster={rosterOf(wipe.from)} className={`is-out is-out--${wipe.dir}`} aria-hidden="true" />}
           <Plate key={`p${cur}`} S={S} era={cur} roster={curRoster} className={wipe ? `is-in is-in--${wipe.dir}` : ''} onAnimationEnd={e => { if (e.target === e.currentTarget) setWipe(null) }} />
           {peek && <Plate key={`k${peek.era}`} S={S} era={peek.era} roster={null} className={`is-peek is-peek--${peek.side}`} aria-hidden="true" />}
         </div>
@@ -197,10 +200,10 @@ export default function EraPick({ S, value, onChange }) {
           <button type="button" className="era-nudge era-nudge--r" tabIndex={-1} disabled={idx === ERA_IDS.length - 1} aria-label="The era after" onClick={() => step(1)}><Chev d={1} /></button>
         </>}
       </div>
-      <button type="button" className="cr-nation cr-name-in era-roster" aria-haspopup="dialog" aria-label={`Roster: ${curRoster ? curRoster.name : 'Built-in'}. Change`} onClick={() => { setMenu('menu'); sfx('tap') }}>
+      <button type="button" className="era-roster" aria-haspopup="dialog" aria-label={`Roster: ${curRoster ? curRoster.name : 'Default'}. Change roster`} onClick={() => { setMenu('menu'); sfx('tap') }}>
         <span className="era-roster-k">ROSTER</span>
-        <b>{curRoster ? curRoster.name : 'Built-in'}</b>
-        <span className="cr-nation-go">CHANGE <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="5 9 12 16 19 9" /></svg></span>
+        <b>{curRoster ? curRoster.name : 'Default'}</b>
+        <Chev d={1} />
       </button>
       {menu && <RosterMenu S={S} view0={menu} cur={cur} builtIn={eraMeta(S.id, lastEra.current)}
         onPick={id => { setRosters(listRosters(S.id)); pick(id ? `custom:${id}` : lastEra.current) }}
@@ -226,7 +229,7 @@ const VIEW = {     // (the More sheet's: a view comes in from the side it was op
   show: { opacity: 1, x: 0, transition: { duration: 0.22, ease: EASE_OUT } },
   leave: d => ({ opacity: 0, x: d * -18, transition: { duration: 0.14 } }),
 }
-const TITLE = { menu: 'Roster', import: 'Import a roster', manage: 'Manage rosters', guide: 'Make a roster file' }
+const TITLE = { menu: 'Roster', import: 'Community rosters', manage: 'Manage rosters', guide: 'Make a roster file' }
 const RowChev = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19" /></svg>
 
 // The sheet is the More menu's own (AppMenu.jsx: ag-menu-overlay, ag-menu, its title bar, its lists and rows), so it
@@ -295,7 +298,6 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
             </button>
           )}
           <div className="bap-titlebar-txt">
-            <span className="bap-eyebrow">{view === 'menu' ? `CAREER · ${sportWord.toUpperCase()}` : 'ROSTER'}</span>
             <h2 className="bap-title ag-menu-title">{TITLE[view]}</h2>
           </div>
           <button type="button" className="bap-iconbtn" onClick={close} aria-label="Close"><IconClose size={18} /></button>
@@ -305,61 +307,42 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
             {view === 'menu' && <>
               <SectionHead small>Play with</SectionHead>
               <div className="bap-list ag-mlist" role="radiogroup" aria-label="Roster">
-                {row('built', { on: !isCustomEra(cur), title: 'Built-in', end: `${builtIn.league} ${builtIn.stamp}`, onClick: () => choose(null), more: { role: 'radio', 'aria-checked': !isCustomEra(cur) } })}
+                {row('built', { on: !isCustomEra(cur), title: 'Default', end: `${builtIn.league} ${builtIn.stamp}`, onClick: () => choose(null), more: { role: 'radio', 'aria-checked': !isCustomEra(cur) } })}
                 {saved.map(r => row(r.id, { on: cur === `custom:${r.id}`, title: r.name, end: `${r.teams} TEAMS · ${r.players} PLAYERS`, onClick: () => choose(r.id), more: { role: 'radio', 'aria-checked': cur === `custom:${r.id}` } }))}
               </div>
               <SectionHead small>Roster files</SectionHead>
               <div className="bap-list ag-mlist">
-                {row('imp', { Icon: IconDoc, title: 'Import a roster file', chev: true, onClick: () => setView('import') })}
+                {row('imp', { Icon: IconDoc, title: 'Community rosters', chev: true, onClick: () => setView('import') })}
                 {saved.length > 0 && row('man', { Icon: IconGear, title: 'Manage rosters', end: `${saved.length} OF ${MAX_SAVED}`, chev: true, onClick: () => setView('manage') })}
-                {row('tpl', { Icon: IconArrow, title: 'Get the template', end: '.JSON', onClick: () => { giveFile(rosterTemplate(sport), rosterFileName(`${sport} template`)); sfx('tap') } })}
                 {row('how', { Icon: IconQuestion, title: 'How to make a roster file', chev: true, onClick: () => setView('guide') })}
               </div>
             </>}
-            {view === 'import' && <>
-              <p className="era-say">Play a career in a league someone made: custom teams and players, shared as a file.</p>
-              <div className="ag-steps era-steps">
-                <div className="ag-step">
-                  <span className="ag-step-num">1</span>
-                  <span className="ag-step-txt">
-                    <span className="ag-step-title">Pick the .json file</span>
-                    <input ref={fileRef} className="era-file-in" type="file" accept=".json,application/json,text/plain" onChange={onFile} tabIndex={-1} aria-hidden="true" />
-                    <button type="button" className={`ag-btn era-key${res?.ok ? ' ag-btn--ghost' : ''}`} onClick={() => fileRef.current?.click()}>{res ? 'PICK ANOTHER FILE' : 'CHOOSE FILE'}</button>
-                    <button type="button" className="era-link" aria-expanded={paste} onClick={() => { setPaste(v => !v); sfx('tap') }}>or paste it {paste ? '−' : '+'}</button>
-                    {paste && (
-                      <span className="era-paste">
-                        <textarea className="cr-name-in" value={text} onChange={e => setText(e.target.value)} placeholder={'{ "format": "bap-roster", "v": 1, ... }'} aria-label="Roster JSON" spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" rows={4} />
-                        <button type="button" className="ag-btn ag-btn--ghost" disabled={!text.trim()} onClick={() => check(text, 'Pasted text')}>CHECK IT</button>
-                      </span>
-                    )}
-                  </span>
+            {view === 'import' && <CommunityRosters sport={sport} sportWord={sportWord} close={close} install={r => { const id = saveRoster(r); haptic('medium'); onPick(id); close() }} fileFlow={<div className="era-imp">
+              <input ref={fileRef} className="era-file-in" type="file" accept=".json,application/json,text/plain" onChange={onFile} tabIndex={-1} aria-hidden="true" />
+              <button type="button" className={`ag-btn era-key${res?.ok ? ' ag-btn--ghost' : ''}`} onClick={() => fileRef.current?.click()}>{res ? 'PICK ANOTHER FILE' : 'CHOOSE A .JSON FILE'}</button>
+              <button type="button" className="era-link" aria-expanded={paste} onClick={() => { setPaste(v => !v); sfx('tap') }}>or paste it {paste ? '−' : '+'}</button>
+              {paste && (
+                <span className="era-paste">
+                  <textarea className="cr-name-in" value={text} onChange={e => setText(e.target.value)} placeholder={'{ "format": "bap-roster", "v": 1, ... }'} aria-label="Roster JSON" spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" rows={4} />
+                  <button type="button" className="ag-btn ag-btn--ghost" disabled={!text.trim()} onClick={() => check(text, 'Pasted text')}>CHECK IT</button>
+                </span>
+              )}
+              {res && (
+                <div className="era-imp-res" ref={resRef} aria-live="polite">
+                  <b>{res.ok ? res.summary.name : res.errors.length === 1 ? '1 problem to fix' : `${res.errors.length} problems to fix`}</b>
+                  {res.ok && <>
+                    <span className="era-found">{res.summary.teams} teams · {res.summary.players} players · {sportWord}{res.summary.author ? ` · by ${res.summary.author}` : ''}</span>
+                    {res.warnings.map((w, i) => <span key={i} className="era-imp-body">{w}</span>)}
+                    {note && <span className="era-imp-body era-note">{note}</span>}
+                    <button type="button" className="ag-btn era-key" onClick={saveAndUse}>SAVE AND USE</button>
+                  </>}
+                  {!res.ok && <>
+                    <ul className="era-problems">{res.errors.slice(0, SHOWN).map((x, i) => <li key={i}>{x}</li>)}</ul>
+                    {res.errors.length > SHOWN && <span className="era-imp-body">and {res.errors.length - SHOWN} more</span>}
+                  </>}
                 </div>
-                <div className={`ag-step${res ? '' : ' is-wait'}`} ref={resRef} aria-live="polite">
-                  <span className="ag-step-num">2</span>
-                  <span className="ag-step-txt">
-                    <span className="ag-step-title">{!res ? 'What\'s in it' : res.ok ? res.summary.name : res.errors.length === 1 ? '1 problem to fix' : `${res.errors.length} problems to fix`}</span>
-                    {!res && <span className="ag-step-body">The teams and players in the file show here.</span>}
-                    {res?.ok && <>
-                      <span className="era-found">{res.summary.teams} teams · {res.summary.players} players · {sportWord}{res.summary.author ? ` · by ${res.summary.author}` : ''}</span>
-                      {res.warnings.map((w, i) => <span key={i} className="ag-step-body">{w}</span>)}
-                    </>}
-                    {res && !res.ok && <>
-                      <ol className="era-problems">{res.errors.slice(0, SHOWN).map((x, i) => <li key={i}>{x}</li>)}</ol>
-                      {res.errors.length > SHOWN && <span className="ag-step-body">and {res.errors.length - SHOWN} more</span>}
-                    </>}
-                  </span>
-                </div>
-                <div className={`ag-step${res?.ok ? '' : ' is-wait'}`}>
-                  <span className="ag-step-num">3</span>
-                  <span className="ag-step-txt">
-                    <span className="ag-step-title">Save it and play</span>
-                    {note && <span className="ag-step-body era-note">{note}</span>}
-                    <button type="button" className="ag-btn era-key" disabled={!res?.ok} onClick={saveAndUse}>SAVE AND USE</button>
-                  </span>
-                </div>
-              </div>
-              <button type="button" className="era-link era-link--foot" onClick={() => setView('guide')}>How to make a roster file</button>
-            </>}
+              )}
+            </div>} />}
             {view === 'manage' && <>
               <SectionHead small end={`${saved.length} OF ${MAX_SAVED}`}>Saved on this device</SectionHead>
               {saved.length === 0 && <p className="era-say">No roster files saved.</p>}

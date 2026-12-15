@@ -3,7 +3,7 @@
 import { sheet, walk, crawl, screen, seed, playBuild, sleep } from './flow.mjs'
 
 // the dock and the way home are every screen's: the crawler leaves them (and rows of the same kind) alone
-const SKIP = /^(ag-tab|ag-play|ag-round-btn|ntag-link|ps-tile|splash-site-footer-link|pp-banner|cr-slot-x|sc-card|dc-back-btn)\|/
+const SKIP = /^(ag-tab|ag-play|ag-round-btn|ntag-link|ps-tile|splash-site-footer-link|pp-banner|cr-sv-del-b|sc-card|dc-back-btn)\|/
 // what tells one step of a Career from the next: the blocks on the screen, and the open cards
 const CAREER_MARKS = [['.sm-moment', 'decision card'], ['@struct', '.ag-screen-body'], ['@struct', '.ag-screen-body > .cr-sec']]
 // a Career moves on with its gold button, a card's options, or a plain button when that is all there is
@@ -11,8 +11,8 @@ const CAREER_PRI = ['.sm-option', '.ag-screen .ag-btn--gold:not(:disabled)', '.a
 const NAMES = ['Cole Norwood', 'Deon Price', 'Mack Tully', 'Jay Ellis', 'Rico Banks']   // (seed.js names its saves by slot)
 const openCareer = async (ctx, i) => {
   await ctx.click('.ag-mc--career', 1200)
-  if (!await ctx.waitFor('.cr-slot-main', 12000)) return false
-  return ctx.eval(`(async () => { const b = [...document.querySelectorAll('.cr-slot-main')].find(x => x.innerText.includes(${JSON.stringify(NAMES[i])})); if (!b) return false; b.click(); await new Promise(r => setTimeout(r, 2200)); return true })()`)
+  if (!await ctx.waitFor('.cr-sv-slot:not(.is-empty)', 12000)) return false
+  return ctx.eval(`(async () => { const b = [...document.querySelectorAll('.cr-sv-slot:not(.is-empty)')].find(x => x.innerText.toUpperCase().includes(${JSON.stringify(NAMES[i])}.toUpperCase())); if (!b) return false; b.click(); await new Promise(r => setTimeout(r, 2200)); return true })()`)
 }
 // each seeded save: open it, audit it (the first one's tabs and sheets too), then play on from it for a while
 const careers = (sport, pos, wants, steps = 5) => async ctx => {
@@ -35,9 +35,9 @@ export const MODES = [
   { group: 'career', name: 'football Career: the save list, a new career (name, position, games), the build', path: '/', run: async ctx => {
     await ctx.click('.ag-mc--career', 1800)
     await ctx.audit('Career: no saves yet')
-    if (await ctx.click('.cr-slot--empty', 1000)) {
+    if (await ctx.click('.cr-sv-slot.is-empty', 1000)) {
       await ctx.audit('Career: new career form')
-      await crawl(ctx, 'Career: new career form', { enter: async () => { await ctx.open('/'); await ctx.click('.ag-mc--career', 1800); await ctx.click('.cr-slot--empty', 1000) }, skip: SKIP, depth: 1, perClass: 3 })
+      await crawl(ctx, 'Career: new career form', { enter: async () => { await ctx.open('/'); await ctx.click('.ag-mc--career', 1800); await ctx.click('.cr-sv-slot.is-empty', 1000) }, skip: SKIP, depth: 1, perClass: 3 })
       // on to the build screen it sends you to
       if (await ctx.click('.ag-screen .ag-btn--gold:not(:disabled)', 1500)) await ctx.audit('Career: new career > next step')
       if (await ctx.has('.sim-btn, .rcf-cta')) { if (await playBuild(ctx)) { await ctx.audit('Career: build complete (GO TO THE COMBINE)'); if (await ctx.click('.sim-btn, .rcf-cta', 2000)) await ctx.audit('Career: after the build') } }

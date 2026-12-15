@@ -1,0 +1,45 @@
+/* COMMUNITY ROSTERS (CommunityRosters.jsx): a standings table inside the roster menu. Rank, name over who and when,
+   downloads on the right; ruled rows, no cards. Inherits the menu's --era-a accent (era-pick.css). */
+.crr { display: grid; gap: 6px; }
+.crr-quiet { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-3, rgb(226 236 231 / .72)); }
+.crr-off { display: grid; gap: 2px; padding: 12px 0 10px; border-top: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); border-bottom: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); }
+.crr-off b { font-family: var(--ag-font); font-weight: 400; font-size: 20px; letter-spacing: 1.2px; line-height: 1.15; text-transform: uppercase; color: #fff; }
+
+.crr-table { display: flex; flex-direction: column; margin-bottom: 8px; }
+.crr-head, .crr-main { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.crr-head { padding: 0 0 6px; border-bottom: 1px solid var(--bap-hair, rgb(255 255 255 / .16)); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgb(226 236 231 / .62)); }
+.crr-head span:last-child { text-align: right; }
+.crr-row { border-bottom: 1px solid var(--bap-hair, rgb(255 255 255 / .08)); }
+.crr-main { width: 100%; min-height: 62px; padding: 9px 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.crr-main:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .crr-main:hover .crr-txt b { color: var(--era-a); } }
+.crr-rank { font-family: var(--ag-display); font-size: 24px; line-height: 1; text-align: center; color: var(--bap-text-3, rgb(226 236 231 / .62)); font-variant-numeric: tabular-nums; }
+.crr-row.is-top .crr-rank { color: var(--era-a); }
+.crr-txt { min-width: 0; }
+.crr-txt b { display: block; font-family: var(--ag-font); font-weight: 400; font-size: 20px; letter-spacing: 1px; line-height: 1.1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crr-txt small { display: block; margin-top: 3px; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--bap-text-3, rgb(226 236 231 / .62)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crr-by { color: var(--bap-text-2, rgb(255 255 255 / .9)); }
+.crr-row.is-own .crr-by { color: var(--era-a); }
+.crr-dl { min-width: 64px; font-family: var(--ag-display); font-size: 22px; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.crr-row.is-open .crr-txt b { color: var(--era-a); }
+.crr-acts { margin: -6px 0 4px 40px; }
+
+.crr-panel { display: grid; gap: 10px; padding: 2px 0 14px 48px; }
+@media (max-width: 420px) { .crr-panel { padding-left: 0; } .crr-acts { margin-left: 40px; } }
+.crr-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.crr-ask b { font-family: var(--ag-font); font-weight: 400; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+.crr-note { font-family: var(--ag-body); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.crr-field { display: grid; gap: 6px; }
+.crr-field > span { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgb(226 236 231 / .72)); }
+.crr-field input { width: 100%; box-sizing: border-box; }
+.crr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.crr-btns .ag-btn { height: 48px; }
+
+.crr-share { display: grid; gap: 12px; padding: 4px 0 8px; }
+.crr-picks { display: flex; flex-direction: column; border-top: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); }
+.crr-pick { display: grid; gap: 3px; min-height: 56px; padding: 9px 0 9px 14px; border: 0; border-bottom: 1px solid var(--bap-hair, rgb(255 255 255 / .1)); border-left: 3px solid transparent; background: none; color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.crr-pick.is-on { border-left-color: var(--era-a); }
+.crr-pick b { font-family: var(--ag-font); font-weight: 400; font-size: 18px; letter-spacing: 1px; line-height: 1.1; text-transform: uppercase; }
+.crr-pick small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--bap-text-3, rgb(226 236 231 / .62)); }
+.crr-pick:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.crr-file { padding-top: 6px; }

@@ -25,7 +25,7 @@ const scan = () => B.evaluate(`(() => {
 })()`)
 await B.goto(`http://localhost:${port}${path}`)
 await sleep(7000)
-await B.evaluate(`(() => { const el = [...document.querySelectorAll('button, [role=button], .cr-slot, .cr-slot-main, [class*=cr-slot]')].find(e => /COLE NORWOOD/i.test(e.innerText) && !/DELETE/.test(e.innerText)); (el?.querySelector('button') ?? el)?.click(); return !!el })()`)
+await B.evaluate(`(() => { const el = [...document.querySelectorAll('.cr-sv-slot, button, [role=button], .cr-slot, .cr-slot-main')].find(e => /COLE NORWOOD/i.test(e.innerText) && !/DELETE/.test(e.innerText)); (el?.querySelector('button') ?? el)?.click(); return !!el })()`)
 await sleep(3500)
 await shot('open')
 const seen = []
