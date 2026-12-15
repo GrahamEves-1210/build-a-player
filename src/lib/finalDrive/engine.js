@@ -645,6 +645,19 @@ export function cpuDefTimeout(s, defTeam) {
   // behind: stop it inside 2:30 when they can't get it back otherwise; tied: only inside the last minute
   return ld < 0 ? s.t <= 160 : s.t <= 50
 }
+// the player's own team on the clock (owner 12-15: "not taking timeouts when necessary"): the staff calls it as the
+// whistle goes, the way a sideline does, never on a clock that's already stopped (an incompletion, out of bounds late,
+// a score, the warning; a first down doesn't stop it). On defense, the same call the CPU defense makes. With the ball:
+// behind or tied in the last minute, or two scores down inside 2:30, the same spots the play-caller stops it in, but
+// never when a makeable kick ties or wins it (there the clock is a friend: run it down and kick)
+export function ownTimeout(s, team) {
+  if (!s.run || s.phase !== 'play' || s.to[team] <= 0 || s.over || s.t <= 0) return false
+  if (s.pos !== team) return cpuDefTimeout(s, team)
+  const ld = lead(s, team)
+  if (ld > 0 || (s.per < 4)) return false
+  if (ld >= -3 && fgProb(fgDist(s)) >= 0.5) return false
+  return s.t <= 60 || (ld <= -9 && s.t <= 150)
+}
 export function takeTimeout(s, team, ev) { if (s.to[team] <= 0 || !s.run) return false; s.to[team]--; s.run = false; ev && ev.push({ ev: 'timeout', team, auto: true }); return true }
 
 // ── a sensible NFL play-caller: the CPU offense, and both teams' calls in the grader's simulated games ────────

@@ -113,16 +113,19 @@ function strideOf(play) {
   STRIDE.set(play, s)
   return s
 }
+// how big each man draws, by his spot (owner 12-15: "OL looks smaller"): the linemen the biggest bodies on the field,
+// then the tight ends and backers, the backs and the quarterback, the receivers and the secondary the leanest
+const BUILD = { ol: 1.14, dl: 1.11, blk: 1.06, te: 1.05, lb: 1.04, cov: 1, qb: 0.98, rb: 0.97, k: 0.92, s: 0.95, wr: 0.93, cb: 0.92, nb: 0.92, ret: 0.93 }
 const SKIN = ['#8d5a3b', '#5e3c22', '#7a5030', '#9a6840', '#5e3c22', '#a87548', '#c09060', '#f0c4a0']
 
 // one man from above, at (cx, cy), facing ang (screen radians, 0 = right). R: his size. The parts in the order the
 // camera sees them: shadow, legs, arms, the pads and jersey, the number on his back, the helmet over it.
-function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, down = false, mine = false, ball = false, stance = false, skin = '#8d5a3b', pose = 0, wave = 0 }) {
+function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, down = false, mine = false, ball = false, ballR = R, stance = false, skin = '#8d5a3b', pose = 0, wave = 0 }) {
   const lw = Math.max(1.1, R * 0.12)
   ctx.save(); ctx.translate(cx, cy)
   // the player's own QB: the accent ring on the turf under him
   if (mine) { ctx.strokeStyle = fbGreen(); ctx.lineWidth = Math.max(2, R * 0.2); ctx.beginPath(); ctx.ellipse(0, R * 0.15, R * 1.55, R * 1.35, 0, 0, Math.PI * 2); ctx.stroke() }
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(R * 0.18, R * 0.3, R * 1.3, R * 1.0, 0, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(R * 0.18, R * 0.3, R * 1.2, R * 0.94, 0, 0, Math.PI * 2); ctx.fill()
   ctx.rotate(ang + Math.PI / 2)
   // (in here -y is the way he faces, +x his right)
   ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round'
@@ -138,17 +141,17 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   // arms: swinging against the legs; the ball tucked on the carrier's right
   // (slim and tucked in under the pads: only the forearm and the hand show past the front of them, no elbows)
   const arm = (sx, fwd, tuck) => {
-    const hx = sx * R * (tuck ? 0.55 : 0.8), hy = tuck ? -R * 0.5 : down ? -R * 0.95 : -R * 0.42 - Math.max(0, fwd) * R * 0.32
-    ctx.strokeStyle = INK; ctx.lineWidth = R * 0.34; ctx.beginPath(); ctx.moveTo(sx * R * 0.82, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
-    ctx.strokeStyle = kit.fill; ctx.lineWidth = R * 0.34 - lw * 2; ctx.beginPath(); ctx.moveTo(sx * R * 0.82, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
+    const hx = sx * R * (tuck ? 0.52 : 0.74), hy = tuck ? -R * 0.5 : down ? -R * 0.95 : -R * 0.42 - Math.max(0, fwd) * R * 0.32
+    ctx.strokeStyle = INK; ctx.lineWidth = R * 0.34; ctx.beginPath(); ctx.moveTo(sx * R * 0.74, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
+    ctx.strokeStyle = kit.fill; ctx.lineWidth = R * 0.34 - lw * 2; ctx.beginPath(); ctx.moveTo(sx * R * 0.74, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
     ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, R * 0.15, 0, Math.PI * 2); ctx.fill()
     ctx.lineWidth = lw; ctx.strokeStyle = INK
   }
   // what his hands are doing (the live snap says): straight, slim arms from the pads, never a bent elbow
   //   1 hands on his man (a block, a wrap) · 2 the throw · 3 going up for the ball · 4 the scorer · 5 "incomplete"
   const reach = (sx, hx, hy) => {
-    ctx.strokeStyle = INK; ctx.lineWidth = R * 0.34; ctx.beginPath(); ctx.moveTo(sx * R * 0.82, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
-    ctx.strokeStyle = kit.fill; ctx.lineWidth = R * 0.34 - lw * 2; ctx.beginPath(); ctx.moveTo(sx * R * 0.82, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
+    ctx.strokeStyle = INK; ctx.lineWidth = R * 0.34; ctx.beginPath(); ctx.moveTo(sx * R * 0.74, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
+    ctx.strokeStyle = kit.fill; ctx.lineWidth = R * 0.34 - lw * 2; ctx.beginPath(); ctx.moveTo(sx * R * 0.74, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
     ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, R * 0.15, 0, Math.PI * 2); ctx.fill()
     ctx.lineWidth = lw; ctx.strokeStyle = INK
   }
@@ -159,12 +162,13 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   else if (pose === 4) { reach(-1, -R * 0.92, -R * 0.86); reach(1, R * 0.92, -R * 0.86) }
   else if (pose === 5) { const w = Math.sin(wave * 9) * 0.5 + 0.5; reach(-1, -R * (0.95 + 0.5 * w), -R * (0.55 - 0.45 * w)); reach(1, R * (0.95 + 0.5 * w), -R * (0.55 - 0.45 * w)) }
   else { arm(-1, -sw, false); arm(1, sw, ball) }
-  // the pads and the jersey over them, the trim on the shoulders
-  ctx.fillStyle = kit.fill; ctx.beginPath(); ctx.roundRect(-R * 1.18, -R * 0.45, R * 2.36, R * 1.25, R * 0.5); ctx.fill(); ctx.stroke()
+  // the pads and the jersey over them, the trim on the shoulders (owner 12-15: shoulders a little narrower, the back
+  // a little smaller)
+  ctx.fillStyle = kit.fill; ctx.beginPath(); ctx.roundRect(-R * 1.07, -R * 0.43, R * 2.14, R * 1.1, R * 0.46); ctx.fill(); ctx.stroke()
   ctx.strokeStyle = kit.rim; ctx.lineWidth = Math.max(1.2, R * 0.13)
-  ctx.beginPath(); ctx.moveTo(-R * 0.98, -R * 0.36); ctx.lineTo(-R * 0.98, R * 0.6); ctx.moveTo(R * 0.98, -R * 0.36); ctx.lineTo(R * 0.98, R * 0.6); ctx.stroke()
+  ctx.beginPath(); ctx.moveTo(-R * 0.88, -R * 0.34); ctx.lineTo(-R * 0.88, R * 0.48); ctx.moveTo(R * 0.88, -R * 0.34); ctx.lineTo(R * 0.88, R * 0.48); ctx.stroke()
   ctx.lineWidth = lw; ctx.strokeStyle = INK
-  if (ball) { drawBall(ctx, R * 0.66, -R * 0.62, R * 0.42, -0.5); ctx.lineWidth = lw; ctx.strokeStyle = INK }   // (the same ball as in the air, lib below)
+  if (ball) { drawBall(ctx, R * 0.62, -R * 0.6, ballR * 0.42, -0.5); ctx.lineWidth = lw; ctx.strokeStyle = INK }   // (the same ball as in the air, lib below)
   // the helmet: the shell, the stripe front to back, the cage at the front
   const hr = R * 0.6
   ctx.fillStyle = kit.helmet; ctx.beginPath(); ctx.ellipse(0, -R * 0.25, hr, hr * 1.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
@@ -174,8 +178,8 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   ctx.restore()
   // the number on his back, kept upright to read at a glance (behind the helmet, on the pads)
   if (num) {
-    const bx = cx - Math.cos(ang) * R * 0.58, by = cy - Math.sin(ang) * R * 0.58
-    ctx.font = `${Math.round(R * 0.88)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    const bx = cx - Math.cos(ang) * R * 0.52, by = cy - Math.sin(ang) * R * 0.52
+    ctx.font = `${Math.round(R * 0.84)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.lineWidth = Math.max(2, R * 0.26); ctx.lineJoin = 'round'
     ctx.strokeStyle = lum(kit.fill) > 0.58 ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.6)'; ctx.strokeText(num, bx, by + R * 0.05)
     ctx.fillStyle = inkOn(kit.fill) === '#ffffff' ? '#ffffff' : '#0b0f0c'; ctx.fillText(num, bx, by + R * 0.05)
@@ -382,10 +386,25 @@ export function drawField(ctx, W, H, P, t, S) {
   const spots = play ? new Map() : null
   const after = play && t > play.T
   const fallen = after && play.tackler >= 0
-  const order = form.list.map((m, i) => i).sort((a, b) => (fr ? fr[b].y - fr[a].y : form.list[b].y0 - form.list[a].y0) * dir)
+  // (painted back to front: down the screen whichever way the offense goes)
+  const order = form.list.map((m, i) => i).sort((a, b) => (fr ? fr[b].y - fr[a].y : form.list[b].y0 - form.list[a].y0))
   const cum = play ? strideOf(play) : null
   if (!play || S.faceKey !== P.playKey) { S.face = []; S.faceKey = P.playKey }
   const labels = [], tokBoxes = []
+  // the ball not in a man's hands takes its place among the men each frame, by where it is over the turf and how
+  // high: on the ground it sorts by its spot; in the air it rises over the men below its flight, and a ball under
+  // shoulder height goes under a man standing on it (a carried ball draws with its carrier, inside drawMan)
+  const looseBall = !play ? (walkU >= 1 ? { x: form.ballX, y: los, h: 0, ground: true } : null) : ballNow && ballNow.held == null ? ballNow : null
+  const ballKey = looseBall ? Y(looseBall.y) + ((looseBall.h ?? 0) - 1.6) * ky * 1.2 : Infinity
+  let ballDrawn = !looseBall
+  const paintBall = () => {
+    ballDrawn = true
+    const b = looseBall
+    if (b.ground) { drawBall(ctx, X(b.x), Y(b.y), k, 0); return }
+    const lift = (b.h ?? 0) * k * 0.55
+    if (b.air) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X(b.x), Y(b.y), k * 0.42, k * 0.26, 0, 0, Math.PI * 2); ctx.fill() }
+    drawBall(ctx, X(b.x), Y(b.y) - lift, k, play.dir > 0 ? 0 : Math.PI, 1 + (b.h ?? 0) * 0.05)
+  }
   for (const i of order) {
     const m = form.list[i]
     let p = fr ? fr[i] : { x: m.x0, y: m.y0, vx: 0, vy: 0 }
@@ -398,8 +417,10 @@ export function drawField(ctx, W, H, P, t, S) {
     if (spots) spots.set(keyOf(m, i), { x: p.x, y: p.y })
     const kit = m.side === 'o' ? offKit : defKit
     const cx = X(p.x), cy = Y(p.y)
+    if (!ballDrawn && ballKey < cy) paintBall()
     if (cy < -R * 3 || cy > H + R * 3) continue
-    tokBoxes.push({ x0: cx - R * 1.1, x1: cx + R * 1.1, y0: cy - R * 1.1, y1: cy + R * 1.1 })
+    const Rm = R * (BUILD[m.role] ?? 1)
+    tokBoxes.push({ x0: cx - Rm * 1.1, x1: cx + Rm * 1.1, y0: cy - Rm * 1.1, y1: cy + Rm * 1.1 })
     // facing: where he's going; before the snap (and standing still from the start), square to the other team
     // (screen space: y grows down the screen, the field's y up it)
     const v = Math.hypot(p.vx ?? 0, p.vy ?? 0)
@@ -410,11 +431,12 @@ export function drawField(ctx, W, H, P, t, S) {
     else if (v > 0.8) { ang = Math.atan2(-p.vy * ky, p.vx * k); S.face[i] = ang }
     const down = !!p.dn || (fallen && (i === play.tackler || i === play.carrier)) || (play && play.tag === 'SACKED' && after && (i === play.carrier || i === play.tackler))
     const phase = cum ? (mix(cum[fi]?.[i] ?? 0, cum[fj]?.[i] ?? 0)) / 1.8 * Math.PI * 2 : walking ? (p.dist ?? 0) / 1.8 * Math.PI * 2 : 0
-    drawMan(ctx, cx, cy, R, ang, kit, { num: m.num, phase, run: (v > 0.8 || walking) && !down, down, mine: !!m.mine, ball: !!(ballNow && ballNow.held === i), stance: !play && !walking && (m.role === 'ol' || m.role === 'dl'), skin: SKIN[hashStr(`${m.num}${m.side}${m.name || ''}`) % SKIN.length], pose: play && !after ? (p.p | 0) : play ? ((p.p | 0) === 4 || (p.p | 0) === 5 ? p.p : 0) : 0, wave: t })
+    drawMan(ctx, cx, cy, Rm, ang, kit, { num: m.num, phase, run: (v > 0.8 || walking) && !down, down, mine: !!m.mine, ball: !!(ballNow && ballNow.held === i), ballR: R, stance: !play && !walking && (m.role === 'ol' || m.role === 'dl'), skin: SKIN[hashStr(`${m.num}${m.side}${m.name || ''}`) % SKIN.length], pose: play && !after ? (p.p | 0) : play ? ((p.p | 0) === 4 || (p.p | 0) === 5 ? p.p : 0) : 0, wave: t })
     // names: everyone's before the snap, the ball carrier's during and after it
     const showName = m.name && m.role !== 'ol' && m.role !== 'dl' && (!play ? true : (ballNow?.held === i || (after && (play.carrier === i || play.tackler === i))))
     if (showName) labels.push({ cx, cy, name: m.name, below: m.side === 'o' ? dir > 0 : dir < 0, prio: play && play.carrier === i ? 0 : m.mine ? 1 : m.side === 'o' ? 2 : 3 })
   }
+  if (!ballDrawn) paintBall()
   if (spots) { S.spots = spots; S.spotsAt = now }
   // the names, where they fit: the ball carrier's first, then the offense's, then the defense's; one that would sit on
   // another (or on a man) tries the other side of him, and is left off if that's taken too
@@ -433,13 +455,6 @@ export function drawField(ctx, W, H, P, t, S) {
       ctx.fillStyle = '#fff'; ctx.fillText(L.name, L.cx, ty)
       break
     }
-  }
-  // the ball: on the ground before the snap, in the air (with its shadow), loose on the turf
-  if (!play) { if (walkU >= 1) drawBall(ctx, X(form.ballX), Y(los) + dir * 0, k, 0) }
-  else if (ballNow && ballNow.held == null) {
-    const lift = (ballNow.h ?? 0) * k * 0.55
-    if (ballNow.air) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X(ballNow.x), Y(ballNow.y), k * 0.5, k * 0.3, 0, 0, Math.PI * 2); ctx.fill() }
-    drawBall(ctx, X(ballNow.x), Y(ballNow.y) - lift, k, play.dir > 0 ? 0 : Math.PI, 1 + (ballNow.h ?? 0) * 0.05)
   }
   // what happened, by the spot, once it's over
   if (play && after && play.tag) {
@@ -464,14 +479,14 @@ export function drawField(ctx, W, H, P, t, S) {
   }
 }
 // the ball (owner 12-01: "make it our own"): deep brown leather, a lit side, the laces as short white stitches across a
-// seam, and a thin band of the game's green near each tip
+// seam, and a thin white stripe near each tip (owner 12-15: a little smaller, no green on it)
 function drawBall(ctx, x, y, k, ang = 0, sc = 1) {
-  const L = Math.max(6, k * 0.95) * sc, Wd = Math.max(3.6, k * 0.58) * sc
+  const L = Math.max(5.2, k * 0.8) * sc, Wd = Math.max(3.1, k * 0.49) * sc
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang)
   ctx.fillStyle = '#5e2d13'; ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.fill()
   ctx.fillStyle = 'rgba(255,214,170,.22)'; ctx.beginPath(); ctx.ellipse(-Wd * 0.3, -L * 0.1, Wd * 0.45, L * 0.7, 0, 0, Math.PI * 2); ctx.fill()
   ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.clip()
-  ctx.strokeStyle = fbGreen(); ctx.lineWidth = Math.max(1, L * 0.09)
+  ctx.strokeStyle = '#f6efe4'; ctx.lineWidth = Math.max(0.9, L * 0.07)
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-Wd, s * L * 0.68); ctx.lineTo(Wd, s * L * 0.68); ctx.stroke() }
   ctx.restore()
   ctx.strokeStyle = '#f6efe4'; ctx.lineWidth = Math.max(0.8, Wd * 0.14)

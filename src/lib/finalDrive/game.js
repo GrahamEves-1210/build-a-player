@@ -1,7 +1,7 @@
 // Final Drive: the game loop around the engine. Team 0's decisions go in (applyDecision), everything nobody
 // calls is played by the engine's NFL play-caller, and playOut finishes a game the same way for the grader.
 import {
-  needs, snap, doTry, kickoff, autoAdvance, offensePolicy, defensePolicy, lookOf, cpuDefTimeout, takeTimeout,
+  needs, snap, doTry, kickoff, autoAdvance, offensePolicy, defensePolicy, lookOf, cpuDefTimeout, takeTimeout, ownTimeout,
   cpuTry, cpuKick, AVG_QB, tempoOptions, callOptions, canOnside,
 } from './engine'
 
@@ -35,10 +35,14 @@ export function applyDecision(s, dec, r, q0, { defOverride = null, live = null }
     const def = defOverride ?? s.def ?? defensePolicy(s, r)
     snap(s, { tempo: dec.tempo, call: dec.call, oob: !!dec.oob, route: dec.route || null, to: dec.to || null, tid: dec.tid ?? null }, def, r, q0, ev, live)
     if (!s.over && s.phase === 'play' && s.pos === 0 && cpuDefTimeout(s, 1)) takeTimeout(s, 1, ev)
+    // (and the player's own sideline stops it when the drive needs it: engine.js ownTimeout)
+    if (!s.over && s.phase === 'play' && s.pos === 0 && ownTimeout(s, 0)) takeTimeout(s, 0, ev)
   } else if (need === 'defense') {
     if (dec.timeout && s.run && s.to[0] > 0) { s.to[0]--; s.run = false; ev.push({ ev: 'timeout', team: 0, auto: false }) }
     const off = offensePolicy(s, r)
     snap(s, off, dec.def || 'soft', r, AVG_QB, ev, live)
+    // behind with the other side running it: the player's sideline stops it as the whistle goes
+    if (!s.over && s.phase === 'play' && s.pos === 1 && ownTimeout(s, 0)) takeTimeout(s, 0, ev)
   } else if (need === 'try') doTry(s, dec.pat === 'two' ? 'two' : 'xp', r, ev)
   else if (need === 'kick') kickoff(s, dec.kick === 'onside' ? 'onside' : 'deep', r, ev)
   autoAdvance(s, r, ev)
