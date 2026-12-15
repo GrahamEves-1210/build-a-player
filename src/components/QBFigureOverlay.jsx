@@ -90,15 +90,6 @@ const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c],
 ])
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
 const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
-// the near shoulder shows as a narrow strip beside the ball. That arm points away to the side, so its cuff is seen
-// almost edge on, lying along the strip: the bands run the strip's length, counted in from its outer edge
-const NEAR = { at: [163, 154], along: [0.435, 0.9], out: [-0.9, 0.435], wide: 15, k: 0.55 }
-const nearBand = ([a, b, c], i) => {
-  const [x0, y0] = NEAR.at, [ux, uy] = NEAR.along, [nx, ny] = NEAR.out
-  const pt = (t, d) => `${(x0 + ux * t + nx * d).toFixed(1)} ${(y0 + uy * t + ny * d).toFixed(1)}`
-  const d0 = NEAR.wide - NEAR.k * a, d1 = NEAR.wide - NEAR.k * b
-  return <path key={i} d={`M${pt(-20, d0)}L${pt(130, d0)}L${pt(130, d1)}L${pt(-20, d1)}Z`} fill={c} />
-}
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -267,7 +258,8 @@ export default function QBFigureOverlay({ build, className }) {
                 <clipPath id="qb3d-near-cap" clipPathUnits="userSpaceOnUse"><path d={near} /></clipPath>
               </defs>
               <g clipPath="url(#qb3d-far-cap)">{cuffStrokes(sleeveBands(kit), kit.body, cuff)}</g>
-              <g clipPath="url(#qb3d-near-cap)">{bands.map(nearBand)}</g>
+              {/* the near sleeve: the far sleeve's stripes mirrored across the chest (and down to that lower shoulder), so most of them sit behind the ball */}
+              <g clipPath="url(#qb3d-near-cap)"><g transform="translate(592 22) scale(-1 1)">{cuffStrokes(bands, kit.body, cuff)}</g></g>
             </>
           })()}
           {is3d && has('size') && (() => {
