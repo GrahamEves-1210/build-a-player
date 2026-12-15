@@ -807,7 +807,7 @@ export function gameMoment(c, g) {
   if (MOMENTS[c.sport]) {
     const card = MOMENTS[c.sport](c, g)
     if (!card) return null
-    return { id: card.id ?? `game-fc-${card.title.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`, inGame: true, kicker: card.kicker ?? `${g.stage === 'md' || g.comp === 'ucl' ? `MATCHDAY ${g.md ?? g.wk}` : g.round ? String(g.round).toUpperCase() : `MATCHWEEK ${g.wk}`} · ${g.home ? 'V' : 'AT'} ${String(g.oppName ?? g.opponent).toUpperCase()}`, title: card.title, body: card.body,
+    return { id: card.id ?? `game-fc-${card.title.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`, inGame: true, kicker: card.kicker ?? `${g.stage === 'md' || g.comp === 'ucl' ? `MATCHDAY ${g.md ?? g.wk}` : g.round ? String(g.round).toUpperCase() : `MATCHWEEK ${g.wk}`}, ${g.home ? 'V' : 'AT'} ${String(g.oppName ?? g.opponent).toUpperCase()}`, title: card.title, body: card.body,
       options: card.options.map(o => ({ id: o.id, label: o.label, sub: o.sub, effect: o.effect ?? { outcomes: o.outcomes } })) }
   }
   const isB = c.isBucket
@@ -833,10 +833,10 @@ export function gameMoment(c, g) {
   // the game it happens in
   let tag = ''
   if (!isB) { const roll = c.r(); let acc = 0; for (const [t, w] of FLAVOR_NFL) { acc += w; if (roll < acc) { tag = t; break } } }
-  const where = isB ? `GAME ${g.g} · ${g.home ? 'VS' : 'AT'} ${nick(nbaName(g.opponent, c)).toUpperCase()}` : `WEEK ${g.wk} · ${g.home ? 'VS' : 'AT'} ${nick(g.opponent).toUpperCase()}`
+  const where = isB ? `GAME ${g.g}, ${g.home ? 'VS' : 'AT'} ${nick(nbaName(g.opponent, c)).toUpperCase()}` : `WEEK ${g.wk}, ${g.home ? 'VS' : 'AT'} ${nick(g.opponent).toUpperCase()}`
   return {
     id: `game-${state}`, inGame: true,
-    kicker: [tag, where].filter(Boolean).join(' · '),
+    kicker: [tag, where].filter(Boolean).join(', '),
     title: card.title, body: card.body,
     options: card.options.map(o => ({ id: o.id, label: o.label, sub: o.sub, effect: o.effect ?? { outcomes: o.outcomes } })),
   }

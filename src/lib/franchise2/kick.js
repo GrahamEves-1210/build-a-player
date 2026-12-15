@@ -51,5 +51,5 @@ export function addKickStats(F, S) {
 export function kickLine(k) {
   if (!k) return ''
   const [fga, fgm, xpa, xpm, lg] = k
-  return [fga ? `${fgm}/${fga} FG` : null, xpa ? `${xpm}/${xpa} XP` : null, fgm && lg ? `LONG ${lg}` : null].filter(Boolean).join(' · ')
+  return [fga ? `${fgm}/${fga} FG` : null, xpa ? `${xpm}/${xpa} XP` : null, fgm && lg ? `LONG ${lg}` : null].filter(Boolean).join(', ')
 }

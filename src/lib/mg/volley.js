@@ -39,7 +39,7 @@ export function make({ v, seed, cast = null, situation = null }) {
     touch: null, bl: null, shot: null, res: null, why: '', endAt: null, popAt: null, doneAt: null, ctl: padCtl(), vh: 640,
     who: { me: manOf(cast, 'us', 'st', 0), gk: manOf(cast, 'them', 'gk', 0), def: manOf(cast, 'them', 'cb', 0) },
     dirt: particles(24, 4), nudge: nudge(),
-    hud: { prompt: 'GET UNDER IT · LET GO OF SHOOT AS IT ARRIVES' },
+    hud: { prompt: 'GET UNDER IT, LET GO OF SHOOT AS IT ARRIVES' },
     tick(dt) {
       g.t += dt
       const s = dt / 1000, o = padStick(g.ctl)

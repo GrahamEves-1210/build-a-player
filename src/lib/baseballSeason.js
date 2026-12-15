@@ -271,7 +271,7 @@ function baseballMoment(c, g) {
   if (!g || g.sat) return null
   const card = c.pos === 'pit' ? pitcherMoment(c, g) : batterMoment(c, g)
   if (!card) return null
-  return { ...card, kicker: `GAME ${g.g} · ${g.home ? 'VS' : 'AT'} ${String(nickOf(g.opponent)).toUpperCase()}` }
+  return { ...card, kicker: `GAME ${g.g}, ${g.home ? 'VS' : 'AT'} ${String(nickOf(g.opponent)).toUpperCase()}` }
 }
 
 registerScenarios('baseball', {

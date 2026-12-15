@@ -114,7 +114,7 @@ function makeSeal({ v, seed, pos, cast }) {
     const score = held ? clamp(0.5 + 0.5 * share, 0.5, 1) : clamp(g.back * 0.46, 0, 0.46)
     g.held = held; g.doneAt = g.t
     g.yards = held ? Math.round(9 + share * 24) : 0
-    g.done = outcome(score, held, held ? `Held the edge · +${g.yards} yds` : 'Shed · tackled', { made: held ? 1 : 0, of: 1 })
+    g.done = outcome(score, held, held ? `Held the edge, +${g.yards} yds` : 'Shed and tackled', { made: held ? 1 : 0, of: 1 })
     g.hud.prompt = null; g.hud.hot = false
     g.stamp = held ? { text: 'HELD THE EDGE', good: true, at: g.t + 120, size: 40 } : { text: 'SHED', good: false, at: g.t + 120, size: 50 }
     if (held) { g.fx.push('stamp', 'h:heavy'); g.popAt = g.t }
@@ -185,7 +185,7 @@ function makeSneak({ v, seed }) {
         g.fx.push('deny', 'h:heavy')
         if (g.falses >= 3) {
           g.phase = 'drive'; g.snapAt = g.t; g.doneAt = g.t
-          g.done = outcome(0, false, 'False start · turned over', { margin: -1 })
+          g.done = outcome(0, false, 'False start, turned over', { margin: -1 })
           g.hud.prompt = null
           g.stamp = { text: 'FALSE START', good: false, at: g.t, size: 44, y: 200 }
           return
@@ -209,7 +209,7 @@ function makeSneak({ v, seed }) {
     const spare = (DRIVE_MS - (g.t - g.snapAt)) / 1000
     const score = clamp(0.5 + (spare / 1.6) * 0.5, 0, 1)
     g.won = true; g.doneAt = g.t
-    g.done = outcome(score, true, `Punched it in · ${spare.toFixed(1)} s to spare${g.falses ? ' · false start' : ''}`, { margin: spare, pts: 7 })   // (a touchdown: 7 on the board, whatever the score was)
+    g.done = outcome(score, true, `Punched it in with ${spare.toFixed(1)} s to spare${g.falses ? ', after a false start' : ''}`, { margin: spare, pts: 7 })   // (a touchdown: 7 on the board, whatever the score was)
     g.hud.prompt = null; g.hud.hot = false
     g.stamp = { text: 'TOUCHDOWN', good: true, at: g.t + 100, size: 56, y: 420 }
     g.popAt = g.t; g.fx.push('stamp', 'h:heavy')
@@ -218,7 +218,7 @@ function makeSneak({ v, seed }) {
     const score = clamp(g.b / g.need, 0, 1) * 0.46
     g.doneAt = g.t
     g.vel = -0.45
-    g.done = outcome(score, false, `Stuffed${g.falses ? ' · false start' : ''}`, { margin: g.b - g.need })
+    g.done = outcome(score, false, `Stuffed${g.falses ? ', after a false start' : ''}`, { margin: g.b - g.need })
     g.hud.prompt = null; g.hud.hot = false
     g.stamp = { text: 'STUFFED', good: false, at: g.t + 100, size: 60, y: 420 }
   }

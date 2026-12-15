@@ -1029,7 +1029,7 @@ export function acceptTrade(F, o) {
   F.dr.tr.push({ at: F.dr.at, up: o.k === 'up' ? F.team : o.with, down: o.k === 'up' ? o.with : F.team, got: o.k === 'up' ? o.give : o.get, mine: 1 })
   return true
 }
-export const pickLabel = at => `RD ${roundOf(at)} · NO. ${at + 1}`
+export const pickLabel = at => `RD ${roundOf(at)}, NO. ${at + 1}`
 
 // ── After the draft ──────────────────────────────────────────────────────────
 // How good our scouting was: our grade on each man we took against the truth, and the media's against it.

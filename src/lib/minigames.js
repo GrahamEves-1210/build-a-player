@@ -177,21 +177,21 @@ export const routes = v => [                               // zone multiplier, v
 ]
 // the two-minute drill's calls: situation, three plays, which one's right
 export const DRILL_CALLS = [
-  { s: '1st & 10 · 1:52 · down 6 · 2 timeouts', a: ['Deep shot', 'Quick out to the sideline', 'Draw play'], c: 1 },
-  { s: '2nd & 4 · 1:10 · down 6 · 1 timeout', a: ['Spike it', 'Slant over the middle', 'Screen'], c: 1 },
-  { s: '1st & 10 · 0:41 · down 6 · no timeouts · ball on the 30', a: ['Run it', 'Sideline throw', 'Hail Mary'], c: 1 },
-  { s: '3rd & 2 · 0:19 · down 6 · ball on the 8', a: ['Fade to the corner', 'QB sneak', 'Spike it'], c: 0 },
-  { s: '2nd & 10 · 0:48 · down 2 · field-goal range', a: ['Deep shot', 'Safe throw, stay in range', 'Take a knee'], c: 1 },
-  { s: '1st & 10 · 0:12 · tied · no timeouts · ball on the 35', a: ['Run the clock out', 'One shot to the end zone', 'Spike it'], c: 1 },
+  { s: '1st & 10, 1:52, down 6, 2 timeouts', a: ['Deep shot', 'Quick out to the sideline', 'Draw play'], c: 1 },
+  { s: '2nd & 4, 1:10, down 6, 1 timeout', a: ['Spike it', 'Slant over the middle', 'Screen'], c: 1 },
+  { s: '1st & 10, 0:41, down 6, no timeouts, ball on the 30', a: ['Run it', 'Sideline throw', 'Hail Mary'], c: 1 },
+  { s: '3rd & 2, 0:19, down 6, ball on the 8', a: ['Fade to the corner', 'QB sneak', 'Spike it'], c: 0 },
+  { s: '2nd & 10, 0:48, down 2, field-goal range', a: ['Deep shot', 'Safe throw, stay in range', 'Take a knee'], c: 1 },
+  { s: '1st & 10, 0:12, tied, no timeouts, ball on the 35', a: ['Run the clock out', 'One shot to the end zone', 'Spike it'], c: 1 },
 ]
 // the audible's looks: what the defense shows, three plays, the counter
 export const LOOKS = [
-  { s: 'SIX IN THE BOX · SAFETIES DEEP', a: ['Inside run', 'Deep post', 'Quick screen'], c: 1, why: 'Two deep safeties leave the middle soft: the post.' },
-  { s: 'BLITZ · CORNERS PRESSED · ONE SAFETY', a: ['Seven-step drop', 'Hot route slant', 'Toss sweep'], c: 1, why: 'Against a blitz, get the ball out: the hot route.' },
-  { s: 'EIGHT IN THE BOX · ONE HIGH', a: ['Inside run', 'Play-action deep', 'Draw'], c: 1, why: 'A stacked box begs for play-action over the top.' },
-  { s: 'COVER 2 · SOFT CORNERS', a: ['Go route', 'Out route to the sideline', 'Fade'], c: 1, why: 'Soft corners under Cover 2: the sideline out.' },
-  { s: 'NICKEL · LIGHT BOX · TWO HIGH', a: ['Power run', 'Deep shot', 'Bubble screen'], c: 0, why: 'A light box: run it down their throat.' },
-  { s: 'COVER 0 · EVERYONE BLITZING', a: ['Screen', 'Deep shot to the single', 'Draw'], c: 1, why: 'No safety help: take the one-on-one deep.' },
+  { s: 'SIX IN THE BOX, SAFETIES DEEP', a: ['Inside run', 'Deep post', 'Quick screen'], c: 1, why: 'Two deep safeties leave the middle soft: the post.' },
+  { s: 'BLITZ, CORNERS PRESSED, ONE SAFETY', a: ['Seven-step drop', 'Hot route slant', 'Toss sweep'], c: 1, why: 'Against a blitz, get the ball out: the hot route.' },
+  { s: 'EIGHT IN THE BOX, ONE HIGH', a: ['Inside run', 'Play-action deep', 'Draw'], c: 1, why: 'A stacked box begs for play-action over the top.' },
+  { s: 'COVER 2, SOFT CORNERS', a: ['Go route', 'Out route to the sideline', 'Fade'], c: 1, why: 'Soft corners under Cover 2: the sideline out.' },
+  { s: 'NICKEL, LIGHT BOX, TWO HIGH', a: ['Power run', 'Deep shot', 'Bubble screen'], c: 0, why: 'A light box: run it down their throat.' },
+  { s: 'COVER 0, EVERYONE BLITZING', a: ['Screen', 'Deep shot to the single', 'Draw'], c: 1, why: 'No safety help: take the one-on-one deep.' },
 ]
 // one playoff moment per round, seeded, never the same twice in a run
 // A playoff moment's game fits the moment: the game's situation comes first, then a game for it.

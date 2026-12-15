@@ -1492,7 +1492,7 @@ export function depthChart(c, roster = c.roster ?? (c.team ? rosterOf(c, c.team)
   if (b && !b.bench && b.weeks < 99 && (c.active.k ?? 0) > b.weeks) {
     const w = b.why
     const back = w?.kind === 'hurt' && w.wks && c.active.k > b.weeks + w.wks   // healthy again: your backup now
-    const note = !w || back ? null : w.kind === 'hurt' ? (w.wks ? `INJURED · OUT ${w.wks} WKS` : 'INJURED · OUT FOR THE SEASON') : w.kind === 'traded' ? 'TRADED' : 'BENCHED'
+    const note = !w || back ? null : w.kind === 'hurt' ? (w.wks ? `INJURED, OUT ${w.wks} WKS` : 'INJURED, OUT FOR THE SEASON') : w.kind === 'traded' ? 'TRADED' : 'BENCHED'
     const him = all.find(p => p.name === b.behind)
     all = all.filter(p => !p.you && !(w?.kind === 'traded' && p === him))
     const at = Math.max(0, him ? all.indexOf(him) : 0)
@@ -2123,10 +2123,10 @@ const drillValue = (id, v, score, raw, pos) => {
     // soccer's academy trial: 30 metres from a standing start, the slalom's clean touches, five shots at the corners
     case 'sprint30': { const s = raw?.secs ?? dashTarget(id, pos, v) + 0.06 - run * 0.12; return { text: `${s.toFixed(2)}s`, pct: pc((dashTypical(id, pos) - s) / 0.14) } }
     // (a clean run at a B is about 5.8 seconds; every heavy touch or clipped pole costs time)
-    case 'slalom': { const of = raw?.of ?? 6, m = cnt(of, 2), s = raw?.secs ?? 7.2 - t * 2.4 + (of - m) * 0.35 - run * 0.25; return { text: `${s.toFixed(2)}s · ${m}/${of} clean`, pct: pc((6.1 - s) / 0.6) } }
+    case 'slalom': { const of = raw?.of ?? 6, m = cnt(of, 2), s = raw?.secs ?? 7.2 - t * 2.4 + (of - m) * 0.35 - run * 0.25; return { text: `${s.toFixed(2)}s, ${m}/${of} clean`, pct: pc((6.1 - s) / 0.6) } }
     case 'finishing': { const of = raw?.of ?? 5, m = cnt(of); return { text: `${m} of ${of} on target`, pct: pc((m / of - 0.55) * 2.4) } }
     // (keep-ups, then the coach's driven balls killed dead: a point a keep-up, three a ball, 15 a pass, 21 the most)
-    case 'first-touch': { const of = raw?.of ?? 3, m = cnt(of), u = raw?.ups ?? Math.round(clamp(2 + t * 8 + run * 8, 0, 12)); return { text: `${u} keep-ups · ${m}/${of} controlled`, pct: pc((u + m * 3 - 14) / 6) } }
+    case 'first-touch': { const of = raw?.of ?? 3, m = cnt(of), u = raw?.ups ?? Math.round(clamp(2 + t * 8 + run * 8, 0, 12)); return { text: `${u} keep-ups, ${m}/${of} controlled`, pct: pc((u + m * 3 - 14) / 6) } }
     // (a registered sport's own drills: baseball's showcase, lib/careerBaseball.js)
     default: return DRILLS_X[id] ? DRILLS_X[id](v, score, raw, pos) : { text: '—', pct: 0 }
   }
@@ -2628,7 +2628,7 @@ export function bodyOf(build, pos, sport = 'nfl') {
 }
 // the build's body, as a broadcast reads it: 6'2" · 215 (null: no bio)
 export const careerBody = c => c?.body ?? bodyOf(c?.build, c?.pos, c?.sport)
-export const bodyText = (b, sep = ' · ') => (b ? `${Math.floor(b.height / 12)}'${b.height % 12}"${sep}${b.weight}` : null)
+export const bodyText = (b, sep = ', ') => (b ? `${Math.floor(b.height / 12)}'${b.height % 12}"${sep}${b.weight}` : null)
 // Weight on height at his position: a straight line through the position's real players (today's and
 // all-time, an edge against edges and a tackle against tackles, a corner against corners and a safety
 // against safeties), and how far off it a man usually sits (sd)
@@ -3133,7 +3133,7 @@ export function advanceWeek(c, D) {
         : w.kind === 'traded' ? `The ${nickOf(S, c.team)} trade ${b.behind} to the ${nickOf(S, w.to)}. ${c.name} is the starter.`
         : c.pos === 'k' ? `The ${nickOf(S, c.team)} release ${b.behind} after two missed kicks in a loss. ${c.name} is the kicker.`
         : `${b.behind} is benched after a rough stretch. ${c.name} is the starter.`
-      feed.push({ k, note, noteKind: w?.kind === 'hurt' ? 'INJURY · DEPTH CHART' : 'DEPTH CHART' })
+      feed.push({ k, note, noteKind: w?.kind === 'hurt' ? 'INJURY, DEPTH CHART' : 'DEPTH CHART' })
     }
     const bt = S.x?.beat ? S.x.beat({ ...c, active: { ...a, ...beats } }, D, k) : null
     if (bt) { for (const x of bt.notes ?? []) told.push({ k, ...x }); Object.assign(beats, bt.set ?? {}); if (bt.stop) halt = true }
@@ -5305,7 +5305,7 @@ export function hofLine(sport, hof, lastSeason) {
   const first = end == null ? null : bucket ? end + (end >= 2014 ? 4 : 5) : end + 6
   const cls = first == null ? null : first + n - 1
   const tries = bucket ? ['First year eligible', 'Second year eligible', null, 'Fourth year eligible'] : ['First ballot', 'Second year eligible', null, 'Fourth year eligible']
-  return { head: cls ? `HALL OF FAME · CLASS OF ${cls}` : 'HALL OF FAME', sub: `${tries[n - 1]} · elected by the ${bucket ? 'Hall\'s honors committee' : 'selection committee'}` }
+  return { head: cls ? `HALL OF FAME, CLASS OF ${cls}` : 'HALL OF FAME', sub: `${tries[n - 1]}, elected by the ${bucket ? 'Hall\'s honors committee' : 'selection committee'}` }
 }
 // The greats, scored from their real resumes (data/legacy-resumes.js) with the
 // same legacyScore a career gets: where a career lands among them. Records: the

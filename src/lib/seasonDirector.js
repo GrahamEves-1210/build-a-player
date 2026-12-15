@@ -66,7 +66,7 @@ const FORM = {
 export const GAME_LINE = {
   qb: g => `${g.passYds} yds, ${g.tds} TD`, rb: g => `${g.rushYds} rush yds, ${g.rushTDs + (g.recTDs ?? 0)} TD${g.retTDs ? ', kick return TD' : ''}`,
   // (a two-way player's defense rides on the game as g.def: lib/career.js twoWaySim)
-  wr: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}${g.retTDs ? ', kick return TD' : ''}${g.def && !g.sat ? ` · ${g.def.tackles} TKL${g.def.ints ? `, ${g.def.ints} INT` : ''}${g.def.pbus ? `, ${g.def.pbus} PD` : ''}` : ''}`, te: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}`,
+  wr: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}${g.retTDs ? ', kick return TD' : ''}${g.def && !g.sat ? `, ${g.def.tackles} TKL${g.def.ints ? `, ${g.def.ints} INT` : ''}${g.def.pbus ? `, ${g.def.pbus} PD` : ''}` : ''}`, te: g => `${g.rec} rec, ${g.recYds} yds${g.recTDs ? `, ${g.recTDs} TD` : ''}`,
   db: g => `${g.tackles} TKL${g.ints ? `, ${g.ints} INT` : ''}${g.pbus ? `, ${g.pbus} PD` : ''}`, dl: g => `${g.sacks} sack${g.sacks === 1 ? '' : 's'}, ${g.tackles} TKL${g.ff ? `, ${g.ff} FF` : ''}`,
   lb: g => `${g.tackles} TKL${g.sacks ? `, ${g.sacks} sack${g.sacks === 1 ? '' : 's'}` : ''}${g.ints ? `, ${g.ints} INT` : ''}${g.ff ? `, ${g.ff} FF` : ''}`,
   // (a Career playoff game keeps a lineman's sacks as sacksA: read either, never "undefined sacks allowed")

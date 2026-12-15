@@ -94,7 +94,7 @@ export function make({ v, seed, cast = null, situation = null, game = 'strike-ou
     reps: game === 'bullpen' ? 8 : drill ? 5 : 0, rep: 0, reads: [], made: 0, target: null,
     ctl: padCtl(), vh: 640, nudge: nudge(),
     who: { me, c: manOf(cast, 'us', 'bat', 1) ?? null },
-    hud: hudB(drill ? (game === 'bullpen' ? 'PUT THE TARGET ON HIS GLOVE' : 'HOLD PITCH · LET GO AT THE TOP') : 'PICK A PITCH · SET THE GLOVE'),
+    hud: hudB(drill ? (game === 'bullpen' ? 'PUT THE TARGET ON HIS GLOVE' : 'HOLD PITCH, LET GO AT THE TOP') : 'PICK A PITCH, SET THE GLOVE'),
     tick(dt) {
       g.t += dt
       const o = padStick(g.ctl)
@@ -260,7 +260,7 @@ export function make({ v, seed, cast = null, situation = null, game = 'strike-ou
     else { hit = R.out && !R.runs; score = hit ? (K ? clamp(0.85 + (R.looking ? 0.1 : 0.05), 0, 1) : 0.58) : R.kind === 'BB' ? 0.25 : 0.1 }
     const word = jam ? (hit ? (R.kind === 'DP' ? 'DOUBLE PLAY' : 'ESCAPED') : R.word) : hit ? (K ? R.word : `${R.word}`) : R.word
     // the inning, play by play: what the runners did is in each line
-    const note = g.plays.join(' · ') + (hit && !jam && !K && g.bases.on[2] ? ' · the runner holds at third' : '')
+    const note = g.plays.join('. ') + (hit && !jam && !K && g.bases.on[2] ? '. The runner holds at third' : '')
     if (g.sit && R.runs) g.sit.opp += R.runs
     g.done = outcome(score, hit, note || null, { result: R.kind, runs: R.runs, pts: R.runs, ks: g.ks, pitches: g.n, outs: g.outs - g.bases.outs, final: g.sit ? { mine: g.sit.mine, opp: g.sit.opp } : null })
     g.doneAt = g.t
@@ -419,7 +419,7 @@ function drawHud(ctx, g, view, C, B) {
   if (g.sit) scorebug(ctx, view, { ...g.sit, balls: Math.min(3, g.count.b), strikes: Math.min(2, g.count.s), outs: Math.min(2, g.outs), on: g.bases.on, usCol: view.colors.us, themCol: view.colors.them, usHome: g.sit.half === 'T' })
   else {
     ctx.fillStyle = 'rgba(6,9,13,.86)'; rr(ctx, 8, 50, 160, 34, 4); ctx.fill()
-    const label = g.game === 'bullpen' ? `PITCH ${Math.min(g.rep + 1, g.reps)} OF ${g.reps} · ${g.pts ?? 0} PTS` : `${g.game === 'spin' ? 'SLIDER' : 'FASTBALL'} ${Math.min(g.rep + 1, g.reps)} OF ${g.reps}`
+    const label = g.game === 'bullpen' ? `PITCH ${Math.min(g.rep + 1, g.reps)} OF ${g.reps}, ${g.pts ?? 0} PTS` : `${g.game === 'spin' ? 'SLIDER' : 'FASTBALL'} ${Math.min(g.rep + 1, g.reps)} OF ${g.reps}`
     text(ctx, label, 16, 60, { font: LABEL, size: 12, align: 'left', track: 0.8, color: 'rgba(242,242,238,.75)' })
     const best = g.reads.length ? (g.game === 'bullpen' ? null : Math.max(...g.reads)) : null
     const avg = g.reads.length && g.game === 'spin' ? Math.round(g.reads.reduce((s2, x) => s2 + x, 0) / g.reads.length / 10) * 10 : null
@@ -430,7 +430,7 @@ function drawHud(ctx, g, view, C, B) {
   if (g.game === 'bullpen' && g.target) { const X = T.X(g.target.x), Y = T.Y(g.target.y); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.strokeRect(X - 9, Y - 9, 18, 18) }
   // the hitter: his name, what he does
   if (!g.drill && B.man?.name && g.phase === 'set' && g.n === 0) {
-    const prof = B.prof, line = `${prof.hot.toUpperCase().replace('-', ' ')} IS HIS ZONE${prof.chases ? ` · CHASES THE ${prof.chases === 'SL' ? 'SLIDER' : 'CHANGEUP'}` : ''}`
+    const prof = B.prof, line = `${prof.hot.toUpperCase().replace('-', ' ')} IS HIS ZONE${prof.chases ? `, CHASES THE ${prof.chases === 'SL' ? 'SLIDER' : 'CHANGEUP'}` : ''}`
     ctx.fillStyle = 'rgba(6,9,13,.82)'; rr(ctx, 8, 90, 214, 30, 4); ctx.fill()
     text(ctx, B.man.name, 16, 100, { font: DISPLAY, size: 12, align: 'left' })
     text(ctx, line, 16, 113, { font: LABEL, size: 10.5, align: 'left', color: 'rgba(242,242,238,.72)', track: 0.6 })
@@ -444,7 +444,7 @@ function drawHud(ctx, g, view, C, B) {
     ctx.fillStyle = 'rgba(6,9,13,.86)'; rr(ctx, w / 2 - tw / 2, y - 16, tw, 32, 4); ctx.fill()
     ctx.fillStyle = call.good ? GOOD : call.good === false ? BAD : GOLD; ctx.fillRect(w / 2 - tw / 2, y + 13, tw, 3)
     text(ctx, word, w / 2, y + 1, { font: DISPLAY, size: 20 })
-    if (g.pitch && !call.gun) text(ctx, `${PITCH_INFO[g.pitch.type].short} ${Math.round(g.pitch.mph)} MPH${g.pitch.perfect ? ' · PERFECT RELEASE' : ''}`, w / 2, y + 26, { font: LABEL, size: 12, color: 'rgba(242,242,238,.72)', track: 1 })
+    if (g.pitch && !call.gun) text(ctx, `${PITCH_INFO[g.pitch.type].short} ${Math.round(g.pitch.mph)} MPH${g.pitch.perfect ? ', PERFECT RELEASE' : ''}`, w / 2, y + 26, { font: LABEL, size: 12, color: 'rgba(242,242,238,.72)', track: 1 })
   }
   // the radar board, live as the pitch goes in (the showcase's gun reads on every one)
   if (g.pitch && (g.phase === 'flight' || g.phase === 'call') && g.game !== 'spin') radar(ctx, 52, h - 214 + (g.drill ? 0 : 40), g.phase === 'call' || g.t - g.relAt > 120 ? g.pitch.mph : null, { w: 76 })

@@ -113,7 +113,7 @@ export function make({ v, seed }) {
     const slack = 0.7, range = 1.2
     const score = clamp((clean + slack + range * 0.5 - secs) / range, 0, 1), hit = score >= 0.5
     const made = g.cuts.filter(c => c.res).length
-    g.done = outcome(score, hit, `${secs.toFixed(2)}s · ${made} of ${N} clean`, { secs, made, of: N })
+    g.done = outcome(score, hit, `${secs.toFixed(2)}s, ${made} of ${N} clean`, { secs, made, of: N })
     g.phase = 'done'
     g.stamp = { text: hit ? (score >= 0.85 ? 'QUICK FEET' : 'GOOD TIME') : 'TOO SLOW', good: hit, at: g.t + OFFICIAL_MS, size: 46 }
     g.outro = 2400 + OFFICIAL_MS

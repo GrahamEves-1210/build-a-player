@@ -34,12 +34,12 @@ export function raceLine(g, t) {
   const v = k => (k === 'sck' ? t?.[k] ?? 0 : Math.round(t?.[k] ?? 0))
   switch (g) {
     // (a quarterback's legs on their own: his passing touchdowns, then his rushing, 2026-12-11 "show rushing stats for QBs")
-    case 'qb': return `${n0(v('py'))} YDS · ${v('ptd')} TD · ${v('int')} INT${v('ry') >= 100 || v('rtd') ? ` · ${n0(v('ry'))} RUSH${v('rtd') ? ` · ${v('rtd')} RUSH TD` : ''}` : ''}`
-    case 'rb': return `${n0(v('ry'))} RUSH YDS · ${v('rtd') + v('rctd')} TD`
-    case 'wr': case 'te': return `${v('rc')} REC · ${n0(v('ryd'))} YDS · ${v('rctd')} TD`
-    case 'edge': case 'dt': return `${Math.round(v('sck') * 2) / 2} SACKS · ${v('tfl')} TFL${v('ff') ? ` · ${v('ff')} FF` : ''}`
-    case 'lb': return `${v('tk')} TKL · ${Math.round(v('sck') * 2) / 2} SACKS${v('dint') ? ` · ${v('dint')} INT` : ''}`
-    default: return `${v('dint')} INT · ${v('pbu')} PD · ${v('tk')} TKL`
+    case 'qb': return `${n0(v('py'))} YDS, ${v('ptd')} TD, ${v('int')} INT${v('ry') >= 100 || v('rtd') ? `, ${n0(v('ry'))} RUSH${v('rtd') ? `, ${v('rtd')} RUSH TD` : ''}` : ''}`
+    case 'rb': return `${n0(v('ry'))} RUSH YDS, ${v('rtd') + v('rctd')} TD`
+    case 'wr': case 'te': return `${v('rc')} REC, ${n0(v('ryd'))} YDS, ${v('rctd')} TD`
+    case 'edge': case 'dt': return `${Math.round(v('sck') * 2) / 2} SACKS, ${v('tfl')} TFL${v('ff') ? `, ${v('ff')} FF` : ''}`
+    case 'lb': return `${v('tk')} TKL, ${Math.round(v('sck') * 2) / 2} SACKS${v('dint') ? `, ${v('dint')} INT` : ''}`
+    default: return `${v('dint')} INT, ${v('pbu')} PD, ${v('tk')} TKL`
   }
 }
 // his Career line on the case's keys (lib/career.js seasonStats names)
@@ -99,7 +99,7 @@ export const awardValue = {
 export const TW_MVP_DEF = 0.8, TW_DEF_FLOOR = 0.3
 function twoWayRow(A, mine, two, dg) {
   if (A === 'DPOY') return { ...mine, g: dg, t: two.t, c: two.c, h: two.h, line: two.line }
-  if (A === 'MVP') return { ...mine, c: mine.c + TW_MVP_DEF * Math.max(0, two.c - TW_DEF_FLOOR), h: mine.h + two.h * 0.5, line: `${mine.line} · ${two.t?.dint ?? 0} INT` }
+  if (A === 'MVP') return { ...mine, c: mine.c + TW_MVP_DEF * Math.max(0, two.c - TW_DEF_FLOOR), h: mine.h + two.h * 0.5, line: `${mine.line}, ${two.t?.dint ?? 0} INT` }
   return mine
 }
 
@@ -321,7 +321,7 @@ export function reserveSeasons(field, seed) {
     return { ...x, ...t, gp, w }
   })
 }
-export const benchLine = x => `${x.ppg} PPG · ${x.rpg} RPG · ${x.apg} APG`
+export const benchLine = x => `${x.ppg} PPG, ${x.rpg} RPG, ${x.apg} APG`
 // me: { name, team, g, ppg, rpg, apg, spg, bpg, w, gp, starts } (on the ballot only off the bench, 65 games or more)
 export function sixthVote(seasons, me, seed) {
   const ok = x => (x.gp ?? 0) >= 65 && (x.starts ?? 0) * 2 < (x.gp ?? 0)
@@ -370,8 +370,8 @@ export const hoopCase = {
 }
 // the All-NBA case: the All-Star / All-NBA vote's own read (lib/career.js hoopVote: points, assists and boards, the wins)
 export const hoopAllNba = x => (x.ppg ?? 0) + (x.g === 'guard' ? (x.apg ?? 0) + 0.7 * (x.rpg ?? 0) : 0.8 * (x.rpg ?? 0) + 0.8 * (x.apg ?? 0)) + 0.15 * ((x.w ?? 41) - 41)
-export const hoopLine = x => `${x.ppg} PPG · ${x.rpg} RPG · ${x.apg} APG`
-const hoopDefLine = x => `${x.spg} SPG · ${x.bpg} BPG · ${x.rpg} RPG`
+export const hoopLine = x => `${x.ppg} PPG, ${x.rpg} RPG, ${x.apg} APG`
+const hoopDefLine = x => `${x.spg} SPG, ${x.bpg} BPG, ${x.rpg} RPG`
 const r1 = v => Math.round(v * 10) / 10
 // field: [{ name, team, g ('guard' | 'big'), ovr, attrs, lead (his rank on his team: 0 its best man), str (team off + def),
 // w (his own team only: its real wins) }]
@@ -405,7 +405,7 @@ export function hoopVotes(seasons, me, seed) {
   for (const A of HOOP_RACES) {
     // (most improved: a real jump, three points a night or more, and never a man who was already a star (All-NBA, or 23 a night, the year before))
     const list = realEdge(pool.filter(x => A !== 'MIP' || (x.prev && !x.prev.allNba && x.prev.ppg < 23 && x.ppg - x.prev.ppg >= 3))
-      .map(x => ({ ...x, line: A === 'DPOY' ? hoopDefLine(x) : A === 'MIP' ? `+${r1(x.ppg - x.prev.ppg)} PPG · ${hoopLine(x)}` : hoopLine(x), v: x.me && x.dock?.[A] && hoopCase[A](x) != null ? hoopCase[A](x) - x.dock[A] : hoopCase[A](x) }))
+      .map(x => ({ ...x, line: A === 'DPOY' ? hoopDefLine(x) : A === 'MIP' ? `+${r1(x.ppg - x.prev.ppg)} PPG, ${hoopLine(x)}` : hoopLine(x), v: x.me && x.dock?.[A] && hoopCase[A](x) != null ? hoopCase[A](x) - x.dock[A] : hoopCase[A](x) }))
       .filter(x => x.v != null), A, A === 'DPOY' ? 0.9 : 1.5).sort((a, b) => b.v - a.v)
     out[A] = list.length ? ballot(list, `${seed}-${A}`, A === 'DPOY' ? 0.45 : A === 'MIP' ? 0.9 : 0.7, 10) : null
   }

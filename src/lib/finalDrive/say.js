@@ -126,8 +126,8 @@ export function banner(evs) {
   if (evs.some(e => e.ev === 'downs')) return { big: 'TURNOVER ON DOWNS', tone: mine ? 'loss' : 'win' }
   if (p.kind === 'spike') return { big: 'CLOCK STOPPED', tone: 'flat' }
   if (p.kind === 'kneel') return { big: 'KNEEL', tone: 'flat' }
-  if (p.kind === 'sack') return { big: `SACKED · ${p.y}`, tone: mine ? 'loss' : 'win' }
+  if (p.kind === 'sack') return { big: `SACKED, ${p.y}`, tone: mine ? 'loss' : 'win' }
   if (p.kind === 'pass' && !p.comp) return { big: p.away ? 'THROWN AWAY' : 'INCOMPLETE', tone: mine ? 'flat' : 'win' }
   const y = p.y ?? 0
-  return { big: `${y > 0 ? '+' : ''}${y} ${Math.abs(y) === 1 ? 'YARD' : 'YARDS'}${p.first ? ' · FIRST DOWN' : ''}`, tone: mine ? (y > 0 ? 'win' : 'loss') : (y > 0 ? 'loss' : 'win') }
+  return { big: `${y > 0 ? '+' : ''}${y} ${Math.abs(y) === 1 ? 'YARD' : 'YARDS'}${p.first ? ', FIRST DOWN' : ''}`, tone: mine ? (y > 0 ? 'win' : 'loss') : (y > 0 ? 'loss' : 'win') }
 }

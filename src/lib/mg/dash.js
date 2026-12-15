@@ -129,7 +129,7 @@ export function make({ v, seed, game, pos, capOverride }) {
     const react = g.firstPress != null ? g.firstPress - g.goAt : 9999
     const parts = [gaveUp ? 'Pulled up' : react < 260 ? 'Great start' : react < 400 ? 'Clean start' : 'Slow start']
     if (g.falses) parts.push(g.falses > 1 ? `${g.falses} false starts` : 'False start')
-    g.done = outcome(score, hit, [gaveUp ? null : `${secs.toFixed(2)}s`, ...parts].filter(Boolean).join(' · '), { secs })
+    g.done = outcome(score, hit, [gaveUp ? null : `${secs.toFixed(2)}s`, ...parts].filter(Boolean).join(', '), { secs })
     g.finalSecs = secs
     g.hud.prompt = null; g.padLit = null
     // (the time is on the clock, in the result's colour: the stamp only says what it means)

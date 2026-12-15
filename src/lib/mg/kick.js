@@ -680,6 +680,6 @@ function drawOnside(ctx, g, view) {
   if (g.phase === 'strike') { const p = P(C, 0, 0, 0.3); ring(p.x, p.y, 8, Math.max(0, g.ring()) * 34) }
   if (g.phase === 'hop' && g.leap == null) ring(q.x, q.y, 10, clamp((g.hopAt() - g.t) / (ON_HOP * 0.78), 0, 1) * 38)
   topStrip(ctx, view)
-  text(ctx, 'DECLARED · BALL ON THE 34', 14, 64, { size: 13, align: 'left', track: 1.4, color: 'rgba(255,255,255,.86)' })
+  text(ctx, 'DECLARED, BALL ON THE 34', 14, 64, { size: 13, align: 'left', track: 1.4, color: 'rgba(255,255,255,.86)' })
   vignette(ctx, view)
 }

@@ -293,7 +293,7 @@ function drawHud(ctx, g, view) {
   // the lead, and the battery's numbers the coach gave him
   ctx.fillStyle = 'rgba(6,9,13,.82)'; rr(ctx, w - 134, 50, 126, 46, 4); ctx.fill()
   text(ctx, `LEAD ${Math.round(g.lead / 0.3048)} FT`, w - 14, 61, { font: DISPLAY, size: 13, align: 'right', color: g.lead > 4.2 ? GOLD : '#f2f2ee' })
-  text(ctx, `${g.lefty ? 'LEFTY' : 'RIGHTY'} · POP ${g.pop.toFixed(2)}`, w - 14, 77, { font: LABEL, size: 11, align: 'right', track: 0.8, color: 'rgba(242,242,238,.7)' })
+  text(ctx, `${g.lefty ? 'LEFTY' : 'RIGHTY'}, POP ${g.pop.toFixed(2)}`, w - 14, 77, { font: LABEL, size: 11, align: 'right', track: 0.8, color: 'rgba(242,242,238,.7)' })
   text(ctx, `PITCH ${Math.min(g.pitchN + 1, g.pitches)} OF ${g.pitches}`, w - 14, 89, { font: LABEL, size: 10, align: 'right', track: 0.8, color: 'rgba(242,242,238,.55)' })
   if (g.call && g.t - g.callAt < 1100 && !g.res) {
     const y = h - 200
@@ -302,7 +302,7 @@ function drawHud(ctx, g, view) {
     ctx.fillStyle = 'rgba(6,9,13,.86)'; rr(ctx, w / 2 - tw / 2, y - 15, tw, 30, 4); ctx.fill()
     text(ctx, g.call.word, w / 2, y + 1, { font: DISPLAY, size: 18, color: g.call.good ? GOOD : '#f2f2ee' })
   }
-  if (g.done && g.res?.jump != null) text(ctx, `JUMP ${g.res.jump.toFixed(2)} · TO SECOND ${g.res.runT?.toFixed(2) ?? '--'} · POP ${g.pop.toFixed(2)}`, w / 2, h - 196, { font: LABEL, size: 13, track: 1, color: 'rgba(242,242,238,.8)' })
+  if (g.done && g.res?.jump != null) text(ctx, [`JUMP ${g.res.jump.toFixed(2)}`, g.res.runT != null ? `TO SECOND ${g.res.runT.toFixed(2)}` : null, `POP ${g.pop.toFixed(2)}`].filter(Boolean).join(', '), w / 2, h - 196, { font: LABEL, size: 13, track: 1, color: 'rgba(242,242,238,.8)' })
   placeStamp(g.stamp, view)
   promptB(ctx, view, g)
   drawPads(ctx, view, g.ctl, { move: 'LEAD', S: 'GO', P: 'BACK' }, !g.done && !g.res)

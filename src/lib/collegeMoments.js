@@ -37,7 +37,7 @@ function regSlot(reg) {
 // a postseason game's name, and whether it has a moment
 function postSlot(g, hoops) {
   if (hoops) {
-    if (ncaa(g)) return { kind: g.round === 'National Championship' ? 'title' : 'ncaa', name: g.round === 'National Championship' ? 'National Championship' : `NCAA Tournament · ${g.round}` }
+    if (ncaa(g)) return { kind: g.round === 'National Championship' ? 'title' : 'ncaa', name: g.round === 'National Championship' ? 'National Championship' : `NCAA Tournament, ${g.round}` }
     if (g.round === 'Championship') return { kind: 'conf-title', name: `${g.event} final` }
     if (g.event === 'NIT' && /Championship/.test(g.round ?? '')) return { kind: 'nit', name: 'NIT Championship' }
     return null

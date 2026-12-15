@@ -167,7 +167,7 @@ export async function careerShareCanvas(c, { username } = {}) {
   topLine(ctx, 'CAREER', [cb ? 'COMEBACK' : null, c.sandbox ? 'SANDBOX' : null].filter(Boolean), accent)
   const y0 = c.seasons[0]?.season, y1 = c.seasons[c.seasons.length - 1]?.season
   const years = !c.seasons.length ? '' : S.isSoccer ? (y0 === y1 ? seasonOf(y0) : `${seasonOf(y0)} TO ${seasonOf(y1)}`) : `${y0}–${y1}`
-  nameBlock(ctx, c.name, `${POS_NAME[c.pos].toUpperCase()} · ${years}`, accent)
+  nameBlock(ctx, c.name, `${POS_NAME[c.pos].toUpperCase()}, ${years}`, accent)
 
   // the legacy: the tier, the points, the ladder
   const PY = 600, PH = 290
@@ -282,7 +282,7 @@ export async function careerShareCanvas(c, { username } = {}) {
 // ── One season (the offseason recap) ────────────────────────────────────────
 // The name beside the team's logo, the record and how it ended, the three
 // big numbers, then the honors won (else the overall, the goals, the role).
-const lostIn = r => `LOST · ${r.toUpperCase()}${/round|final|championship|bowl|play-in/i.test(r) ? '' : ' ROUND'}`
+const lostIn = r => `LOST IN THE ${r.toUpperCase()}${/round|final|championship|bowl|play-in/i.test(r) ? '' : ' ROUND'}`
 export async function seasonShareCanvas(c, s, { username } = {}) {
   await fontsReady()
   const S = sportOf(c)
@@ -295,7 +295,7 @@ export async function seasonShareCanvas(c, s, { username } = {}) {
   // the team's logo, top right, beside the name
   const logo = await loadImage(S.logo(s.team))
   if (logo) { const sz = 200, r = Math.min(sz / logo.width, sz / logo.height); ctx.drawImage(logo, W - PAD - logo.width * r, 196 + (sz - logo.height * r) / 2, logo.width * r, logo.height * r) }
-  nameBlock(ctx, c.name, `${POS_NAME[c.pos].toUpperCase()} · AGE ${s.age}`, accent, W - PAD * 2 - 240)
+  nameBlock(ctx, c.name, `${POS_NAME[c.pos].toUpperCase()}, AGE ${s.age}`, accent, W - PAD * 2 - 240)
 
   // the record, and how the season ended
   const PY = 600, PH = 420
@@ -308,7 +308,7 @@ export async function seasonShareCanvas(c, s, { username } = {}) {
   const rec = S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`
   text(ctx, rec, W / 2, PY + 272, { font: `${fit(ctx, rec, ANTON, 200, W - PAD * 2 - 80)}px ${ANTON}`, color: '#fff', align: 'center' })
   const lost = (s.rounds ?? []).find(r => !r.won)
-  const end = S.isSoccer ? (s.trophies?.length ? s.trophies.join(' · ').toUpperCase() : `${s.promoted ? 'PROMOTED · ' : ''}${ordinal(s.pos ?? 0)} IN ${(/^(Premier League|Bundesliga|Championship|Segunda División|2\. Bundesliga)$/.test(s.league ?? '') ? `the ${s.league}` : s.league ?? 'the league').toUpperCase()}`) : s.champion ? `${S.final.toUpperCase()} CHAMPIONS` : lost ? lostIn(lost.round) : s.playoffs ? 'PLAYOFFS' : 'NO PLAYOFFS'
+  const end = S.isSoccer ? (s.trophies?.length ? s.trophies.join(', ').toUpperCase() : `${s.promoted ? 'PROMOTED, ' : ''}${ordinal(s.pos ?? 0)} IN ${(/^(Premier League|Bundesliga|Championship|Segunda División|2\. Bundesliga)$/.test(s.league ?? '') ? `the ${s.league}` : s.league ?? 'the league').toUpperCase()}`) : s.champion ? `${S.final.toUpperCase()} CHAMPIONS` : lost ? lostIn(lost.round) : s.playoffs ? 'PLAYOFFS' : 'NO PLAYOFFS'
   const ef = fit(ctx, end, BEBAS, 48, W - PAD * 2 - 140, 4)
   if (s.champion) { ctx.font = `${ef}px ${BEBAS}`; const ew = ctx.measureText(end).width + end.length * 4; icon(ctx, S.isSoccer ? 'trophy' : 'ring', W / 2 - ew / 2 - 36, PY + 334, 42, GOLD) }
   text(ctx, end, W / 2 + (s.champion ? 24 : 0), PY + 370, { font: `${ef}px ${BEBAS}`, color: s.champion ? GOLD : 'rgba(255,255,255,.72)', align: 'center', spacing: 4 })

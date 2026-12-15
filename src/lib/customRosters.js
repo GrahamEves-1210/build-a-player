@@ -57,7 +57,7 @@ const BK_GUARD = new Set(['PG', 'SG', 'SF'])
 export const attrKeys = (sport, pos) => (sportKey(sport) === 'nba' ? (BK_GUARD.has(String(pos).toUpperCase()) ? GUARD_TYPES : BK_POS.includes(String(pos).toUpperCase()) ? BIG_TYPES : null) : FB_TYPES[String(pos).toLowerCase()] ?? null)
 export const ROSTER_GUIDE = {
   nfl: { positions: FB_POS, subs: FB_SUB, need: 'Every team: 2 qb, 2 rb, 4 wr, 2 te, 5 ol (one each of LT, LG, C, RG, RT), 5 dl (2 edge and 2 dt at least), 4 lb, 5 db (2 cb and 2 s at least), 1 k.', attrs: FB_POS.map(p => [p, FB_TYPES[p]]) },
-  nba: { positions: BK_POS, subs: {}, need: 'Every team: 5 or more from PG, SG and SF, and 4 or more from PF and C.', attrs: [['PG · SG · SF', GUARD_TYPES], ['PF · C', BIG_TYPES]] },
+  nba: { positions: BK_POS, subs: {}, need: 'Every team: 5 or more from PG, SG and SF, and 4 or more from PF and C.', attrs: [['PG / SG / SF', GUARD_TYPES], ['PF / C', BIG_TYPES]] },
 }
 
 // ── THE WORD FILTER ───────────────────────────────────────────────────

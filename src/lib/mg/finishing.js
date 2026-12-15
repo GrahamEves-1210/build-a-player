@@ -40,7 +40,7 @@ export function make({ v, seed }) {
     t: 0, game: 'finishing', zones: 'none', stick: true, pads: null, fx: [], done: null, outro: 1900, stamp: null,
     shots, i: 0, R, made: 0, k, broken: {}, phase: 'set', at: 700, shot: null, nextAt: null, rollAt: null, doneAt: null,
     ctl: padCtl(), vh: 640, st: stroke(), lastView: null, camX: lensOf(shots[0].spot).x, camZ: lensOf(shots[0].spot).z, camYaw: lensOf(shots[0].spot).yaw,
-    hud: { prompt: 'FIVE BALLS · THREE IN THE TARGET', dots: shots.map(() => null) },
+    hud: { prompt: 'FIVE BALLS, THREE IN THE TARGET', dots: shots.map(() => null) },
     tick(dt) {
       g.t += dt
       const o = padStick(g.ctl), sh = shots[g.i]
@@ -240,7 +240,7 @@ export function draw(ctx, g, view) {
   if (b && b.z <= 0.05) ball(ctx, C, b.x, b.y, b.z, b.spin)
   if (g.phase === 'aim' && g.k.drawn && g.k.phase === 'strike') aimMark(ctx, C, g.k.drawn.x, g.k.drawn.y)
   else if (g.phase === 'aim') { const a = g.k.aim; aimMark(ctx, C, a.x * (POST - 0.7), g.k.type === 'low' ? 0.25 : lerp(0.3, BAR - 0.45, (a.y + 1) / 2)) }
-  text(ctx, `BALL ${Math.min(g.i + 1, N)} OF ${N} · ${sh.spot.name}`, 12, 60, { font: LABEL, size: 16, align: 'left', track: 0.6, color: 'rgba(255,255,255,.85)' })
+  text(ctx, `BALL ${Math.min(g.i + 1, N)} OF ${N}, ${sh.spot.name}`, 12, 60, { font: LABEL, size: 16, align: 'left', track: 0.6, color: 'rgba(255,255,255,.85)' })
   strokeTrail(ctx, g.st, g.t, { C, k: g.k, foot: 1, base: sh.spot.roll ? 'volley' : 'driven', chipP: 0.12 })
   // the first ball: a stroke drawn off the ball to the lit target, and the line under it
   if (g.phase === 'aim' && g.i === 0 && g.k.phase === 'idle' && !g.st.on) {

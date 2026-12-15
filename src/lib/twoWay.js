@@ -69,7 +69,7 @@ export function defTotals(games) {
   for (const g of games ?? []) if (g?.def && !g.sat) for (const k of DEF_KEYS) t[k] += g.def[k] ?? 0
   return t
 }
-export const defLine = d => (d ? `${d.tackles ?? 0} TKL · ${d.ints ?? 0} INT · ${d.pbus ?? 0} PD` : '')
+export const defLine = d => (d ? `${d.tackles ?? 0} TKL, ${d.ints ?? 0} INT, ${d.pbus ?? 0} PD` : '')
 
 // College Football (components/cfb): his corner's season, played on College Football's engine as the corner the same
 // season at the same school, then cut to his share of the defense's snaps (counts only: the rates stay his)

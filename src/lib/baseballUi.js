@@ -49,8 +49,8 @@ export const BASEBALL_SLOTS = {
 
 // ── Positions: the build is a batter or a pitcher; every player also has his real role ──
 export const BASEBALL_POS = {
-  bat: { key: 'bat', label: 'BATTER', word: 'Batter', short: 'BAT', sub: 'C · IF · OF · DH', plural: 'hitters', roles: ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'] },
-  pit: { key: 'pit', label: 'PITCHER', word: 'Pitcher', short: 'PIT', sub: 'SP · RP · CL', plural: 'pitchers', roles: ['SP', 'RP', 'CL'] },
+  bat: { key: 'bat', label: 'BATTER', word: 'Batter', short: 'BAT', sub: 'C / IF / OF / DH', plural: 'hitters', roles: ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'] },
+  pit: { key: 'pit', label: 'PITCHER', word: 'Pitcher', short: 'PIT', sub: 'SP / RP / CL', plural: 'pitchers', roles: ['SP', 'RP', 'CL'] },
 }
 export const baseballPosOf = p => (p === 'pit' ? 'pit' : 'bat')
 

@@ -786,7 +786,7 @@ const EDGE = {
   db: { up: { tgtA: 1, pbus: 1 }, upTxt: 'a pass broken up on third down', dn: { tgtA: 2, cmpA: 2, ydsA: 46 }, dnTxt: 'two catches for 46 yards given up' },
 }
 // an inGame card: the kicker names the game; a risk (the traits set the odds) and a safe choice that changes nothing
-const gameKicker = (c, flavor) => [flavor, `WEEK ${c.next.wk} · ${c.next.home ? 'VS' : 'AT'} ${c.cr.opp.nick.toUpperCase()}`].filter(Boolean).join(' · ')
+const gameKicker = (c, flavor) => [flavor, `WEEK ${c.next.wk}, ${c.next.home ? 'VS' : 'AT'} ${c.cr.opp.nick.toUpperCase()}`].filter(Boolean).join(', ')
 const risk = (id, label, od, good, bad, goodSub, badSub) => ({ id, label, sub: oddsSub(od, goodSub, badSub), effect: { outcomes: [{ p: od.p, good: true, ...good }, { p: 1 - od.p, good: false, ...bad }] } })
 const safe = (id, label, line, text) => ({ id, label, sub: text, effect: { outcomes: [{ p: 1, good: true, line, game: { add: {} } }] } })
 const upcoming = c => !!c.next && !c.next.sat && !!c.cr.opp
@@ -1241,7 +1241,7 @@ const LIFE_NBA = [
   { id: 'rival-night', at: ANY, w: 3, when: c => !!rivalLine(c) && starts(c) && c.k >= 6 && c.roleHas('nerve') && c.roleHas('make'),
     make: c => {
       const them = c.cr.opp.nick
-      return { kicker: `RIVALRY · ${c.next.home ? 'VS' : 'AT'} ${them.toUpperCase()}`, title: `${them} next`,
+      return { kicker: `RIVALRY, ${c.next.home ? 'VS' : 'AT'} ${them.toUpperCase()}`, title: `${them} next`,
         body: `${rivalLine(c)} The ${c.nick} are ${c.rec}. ${c.before(1972) ? 'Before practice' : 'At shootaround'} a reporter asks ${c.name} what the ${them} mean to this team.`,
         options: [
           o('talk', 'Give them a headline', gam(pOf(c, 0.5, ROLE[c.pos].nerve), { attr: c.R('make', 1), window: 3, tag: 'BACKED IT UP' }, 'He said it, then played like it.',

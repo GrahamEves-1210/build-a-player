@@ -1146,7 +1146,7 @@ function drawControls(ctx, view, g, U) {
   text(ctx, 'PASS', C.pass.x, C.pass.y + 1, { font: DISPLAY, size: 15, color: pl ? '#06100c' : '#fff' })
   ctx.globalAlpha = 1
   if (g.phase === 'set' && !g.done) prompt(ctx, view, 'GET A BUCKET', view.h - 168)
-  else if (g.phase === 'live' && g.t - g.liveAt < 2200) prompt(ctx, view, 'CHANGE SIDES TO CROSS · ROLL THE STICK TO SPIN', view.h - 168, 13)
+  else if (g.phase === 'live' && g.t - g.liveAt < 2200) prompt(ctx, view, 'CHANGE SIDES TO CROSS, ROLL THE STICK TO SPIN', view.h - 168, 13)
 }
 const nearRim = g => { const H = g.men[g.h]; return Math.hypot(H.x, H.z) <= LAYUP_D }
 function prompt(ctx, view, str, y, size = 18) {

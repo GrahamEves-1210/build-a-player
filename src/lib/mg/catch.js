@@ -684,7 +684,7 @@ function drawCatch(ctx, g, view) {
   // what the play is, while they're set
   if (t >= b.t0 && !on) {
     const dn = ['1ST', '2ND', '3RD', '4TH'][downOf(balls, i) - 1] ?? '4TH', spotText = G > 50 ? `OWN ${100 - Math.round(G)}` : G < 50 ? `OPP ${Math.round(G)}` : 'MIDFIELD'
-    const say = `${dn} & ${G < 10 ? 'GOAL' : 10}  ·  ${spotText}`
+    const say = `${dn} & ${G < 10 ? 'GOAL' : 10}, ${spotText}`
     ctx.fillStyle = '#060a0c'; rr(ctx, w / 2 - 92, 54, 184, 28, 4); ctx.fill()
     text(ctx, say, w / 2, 69, { size: 17, track: 1.2 })
   }

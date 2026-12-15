@@ -87,23 +87,23 @@ const MESH = [[0, 'cross'], [2, 'cross']]
 // w: who gets the ball: 0 1 2 receivers, 3 the back. kind: catch, swat, pick, run, stuff, sack, spike, kick.
 // gain: where he's brought down. Short plays look short.
 export const LOOKS = [
-  { id: 'zero', form: 'zero', s: 'COVER 0', sub: 'NO SAFETY · SEVEN COMING', why: 'No safety and seven coming.|Get it out now. The slant beats press.',
+  { id: 'zero', form: 'zero', s: 'COVER 0', sub: 'NO SAFETY, SEVEN COMING', why: 'No safety and seven coming.|Get it out now. The slant beats press.',
     a: [P('QUICK SLANT', true, 'catch', 'BIG GAIN', 1, 'slant', { gain: 18 }), P('FOUR VERTS', false, 'sack', 'SACKED', 0, 'go', { sk: VERTS }), P('INSIDE ZONE', false, 'stuff', 'STUFFED', 3, 'inside')] },
-  { id: 'light', form: 'light', s: 'LIGHT BOX', sub: 'SIX IN THE BOX · TWO DEEP', why: 'Six in the box and two deep.|The numbers are there. Run it.',
+  { id: 'light', form: 'light', s: 'LIGHT BOX', sub: 'SIX IN THE BOX, TWO DEEP', why: 'Six in the box and two deep.|The numbers are there. Run it.',
     a: [P('INSIDE ZONE', true, 'run', 'BIG GAIN', 3, 'inside', { gain: 13 }), P('FOUR VERTS', false, 'pick', 'PICKED OFF', 1, 'seam', { sk: VERTS }), P('FADE', false, 'swat', 'INCOMPLETE', 0, 'fade')] },
-  { id: 'eight', form: 'eight', s: 'EIGHT IN THE BOX', sub: 'ONE HIGH · PRESS CORNERS', why: 'Eight up and one deep.|Fake the run and throw over the top.',
+  { id: 'eight', form: 'eight', s: 'EIGHT IN THE BOX', sub: 'ONE HIGH, PRESS CORNERS', why: 'Eight up and one deep.|Fake the run and throw over the top.',
     a: [P('PLAY ACTION', true, 'catch', 'BIG GAIN', 1, 'post', { gain: 27 }), P('POWER', false, 'stuff', 'STUFFED', 3, 'power'), P('DRAW', false, 'stuff', 'STUFFED', 3, 'draw')] },
-  { id: 'cover2', form: 'cover2', s: 'COVER 2', sub: 'CORNERS SQUAT · TWO DEEP', why: 'Corners sit in the flat, safeties split deep.|Smash drops it in the hole between them.',
+  { id: 'cover2', form: 'cover2', s: 'COVER 2', sub: 'CORNERS SQUAT, TWO DEEP', why: 'Corners sit in the flat, safeties split deep.|Smash drops it in the hole between them.',
     a: [P('SMASH', true, 'catch', 'BIG GAIN', 1, 'corner', { gain: 19, sk: [[1, 'corner'], [0, 'hitch']] }), P('QUICK OUT', false, 'pick', 'PICKED OFF', 0, 'out'), P('HITCH', false, 'swat', 'INCOMPLETE', 0, 'hitch')] },
-  { id: 'cover3', form: 'cover3', s: 'COVER 3', sub: 'SOFT CORNERS · ONE HIGH', why: 'Corners bail and give up eight yards.|Take the hitch every time.',
+  { id: 'cover3', form: 'cover3', s: 'COVER 3', sub: 'SOFT CORNERS, ONE HIGH', why: 'Corners bail and give up eight yards.|Take the hitch every time.',
     a: [P('HITCH', true, 'catch', 'GOOD GAIN', 0, 'hitch', { gain: 9 }), P('GO ROUTE', false, 'swat', 'INCOMPLETE', 2, 'go'), P('POWER', false, 'stuff', 'STUFFED', 3, 'power')] },
-  { id: 'cover1', form: 'cover1', s: 'COVER 1', sub: 'MAN UP · PRESS CORNERS', why: 'Man across the board.|Crossers run them into each other.',
+  { id: 'cover1', form: 'cover1', s: 'COVER 1', sub: 'MAN UP, PRESS CORNERS', why: 'Man across the board.|Crossers run them into each other.',
     a: [P('MESH', true, 'catch', 'BIG GAIN', 0, 'cross', { gain: 14, sk: MESH }), P('HITCH', false, 'swat', 'INCOMPLETE', 2, 'hitch'), P('BUBBLE', false, 'stuff', 'STUFFED', 1, 'screen')] },
-  { id: 'cover4', form: 'cover4', s: 'COVER 4', sub: 'FOUR DEEP · NOTHING SHORT', why: 'Four deep, and they want the deep throw.|Take the stick underneath.',
+  { id: 'cover4', form: 'cover4', s: 'COVER 4', sub: 'FOUR DEEP, NOTHING SHORT', why: 'Four deep, and they want the deep throw.|Take the stick underneath.',
     a: [P('STICK', true, 'catch', 'GOOD GAIN', 1, 'stick', { gain: 8 }), P('GO ROUTE', false, 'pick', 'PICKED OFF', 2, 'go'), P('POST', false, 'pick', 'PICKED OFF', 1, 'post')] },
   { id: 'overload', form: 'overload', s: 'OVERLOAD', sub: 'THREE OFF THE {NEAR} EDGE', why: 'Three off the {NEAR} edge, nobody {FAR}.|Throw it away from the heat.',
     a: [P('SCREEN {FAR}', true, 'catch', 'BIG GAIN', 2, 'screen', { gain: 16 }), P('SWEEP {NEAR}', false, 'stuff', 'STUFFED', 3, 'sweep'), P('DEEP POST', false, 'sack', 'SACKED', 1, 'post')] },
-  { id: 'prevent', form: 'prevent', s: 'PREVENT', sub: 'THREE RUSHING · EIGHT DROPPING', why: 'Eight dropping and three up front.|The draw walks right through.',
+  { id: 'prevent', form: 'prevent', s: 'PREVENT', sub: 'THREE RUSHING, EIGHT DROPPING', why: 'Eight dropping and three up front.|The draw walks right through.',
     a: [P('DRAW', true, 'run', 'BIG GAIN', 3, 'draw', { gain: 15 }), P('GO ROUTE', false, 'pick', 'PICKED OFF', 2, 'go'), P('POST', false, 'swat', 'INCOMPLETE', 1, 'post')] },
 ]
 // A drive. The state is real: down, distance, ball, clock, timeouts. Every read is one a coach would
@@ -510,8 +510,8 @@ function paintSituation(x, view, g, s) {
   const { w, h } = view, top = h - CARD_H, sit = g.sit
   x.fillStyle = 'rgba(6,10,12,.94)'; x.fillRect(0, top - 6, w, CARD_H + 6)
   text(x, `${sit.us} ${sit.mine}   ${sit.them} ${sit.opp}`, w / 2, top + 26, { font: DISPLAY, size: 38 })
-  text(x, `${clockText(s.clock)} LEFT IN THE ${s.period} · ${s.to === 0 ? 'NO TIMEOUTS' : s.to === 1 ? '1 TIMEOUT' : `${s.to} TIMEOUTS`}`, w / 2, top + 60, { size: 18, track: 0.8, color: '#ffd24a' })
-  text(x, `${ORD[s.down]} & ${s.dist} · BALL ON ${ballOn(s.G)}`, w / 2, top + 86, { size: 18, track: 0.8 })
+  text(x, `${clockText(s.clock)} LEFT IN THE ${s.period}, ${s.to === 0 ? 'NO TIMEOUTS' : s.to === 1 ? '1 TIMEOUT' : `${s.to} TIMEOUTS`}`, w / 2, top + 60, { size: 18, track: 0.8, color: '#ffd24a' })
+  text(x, `${ORD[s.down]} & ${s.dist}, BALL ON ${ballOn(s.G)}`, w / 2, top + 86, { size: 18, track: 0.8 })
 }
 // a point along a polyline (x units, y yards), f 0-1 by distance, plus the way it's going
 const O = { x: 0, y: 0, ux: 0, uy: 1 }
@@ -623,7 +623,7 @@ export function draw(ctx, g, view) {
     const yards = p.kind === 'spike' || p.kind === 'kick' || p.kind === 'swat' ? '' : p.kind === 'delay' ? '5 YARD PENALTY' : p.gain > 0 ? `${p.gain} YARD GAIN` : p.gain < 0 ? `LOSS OF ${-p.gain}` : 'NO GAIN'
     // (a good gain that isn't a first down just says the yards)
     const word = p.res === 'GOOD GAIN' ? yards : p.res
-    const sub = [p.sub, word === yards ? '' : yards].filter(Boolean).join(' · ')
+    const sub = [p.sub, word === yards ? '' : yards].filter(Boolean).join(', ')
     const size = word.length > 12 ? 32 : 46, th = size + 16 + (sub ? 22 : 0)
     ctx.font = `${size}px ${DISPLAY}`
     const tw = ctx.measureText(word).width + 26, land = 1 + 0.5 * (1 - easeOut(clamp((pt - p.T) / 110, 0, 1)))

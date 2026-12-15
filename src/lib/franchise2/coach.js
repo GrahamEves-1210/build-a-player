@@ -114,13 +114,13 @@ export function rOf(c) {
 const yy = y => String(y).slice(-2)
 // the real résumés of the coaches out of work in the data (facts from their careers; the rest read as "FORMER NFL …")
 const CV_FA = {
-  'Mike Tomlin': 'STEELERS HC 2007-25', 'Sean McDermott': 'BILLS HC 2017-25', 'Pete Carroll': 'RAIDERS HC 2025 · SEAHAWKS 2010-23',
-  'Doug Pederson': 'JAGUARS HC 2022-24 · EAGLES 2016-20', 'Jon Gruden': 'RAIDERS HC 2018-21', 'Jason Garrett': 'COWBOYS HC 2010-19',
-  'Rex Ryan': 'BILLS HC 2015-16 · JETS 2009-14', 'Marvin Lewis': 'BENGALS HC 2003-18', 'Jim Caldwell': 'LIONS HC 2014-17 · COLTS 2009-11',
+  'Mike Tomlin': 'STEELERS HC 2007-25', 'Sean McDermott': 'BILLS HC 2017-25', 'Pete Carroll': 'RAIDERS HC 2025, SEAHAWKS 2010-23',
+  'Doug Pederson': 'JAGUARS HC 2022-24, EAGLES 2016-20', 'Jon Gruden': 'RAIDERS HC 2018-21', 'Jason Garrett': 'COWBOYS HC 2010-19',
+  'Rex Ryan': 'BILLS HC 2015-16, JETS 2009-14', 'Marvin Lewis': 'BENGALS HC 2003-18', 'Jim Caldwell': 'LIONS HC 2014-17, COLTS 2009-11',
   'Antonio Pierce': 'RAIDERS HC 2023-24', 'Ken Whisenhunt': 'CARDINALS HC 2007-12', 'Pat Shurmur': 'GIANTS HC 2018-19',
   'Jay Gruden': 'WASHINGTON HC 2014-19', 'Matt Canada': 'STEELERS OC 2021-23', 'Scott Turner': 'WASHINGTON OC 2020-22',
-  'Greg Olson': 'FORMER RAIDERS OC', 'Jim Schwartz': 'FORMER BROWNS DC · LIONS HC 2009-13', 'Ejiro Evero': 'PANTHERS DC 2023-26',
-  'Mike Zimmer': 'VIKINGS HC 2014-21', 'Don Martindale': 'GIANTS DC 2022-23 · RAVENS 2018-21', 'Lovie Smith': 'BEARS HC 2004-12',
+  'Greg Olson': 'FORMER RAIDERS OC', 'Jim Schwartz': 'FORMER BROWNS DC, LIONS HC 2009-13', 'Ejiro Evero': 'PANTHERS DC 2023-26',
+  'Mike Zimmer': 'VIKINGS HC 2014-21', 'Don Martindale': 'GIANTS DC 2022-23, RAVENS 2018-21', 'Lovie Smith': 'BEARS HC 2004-12',
   'Jerod Mayo': 'PATRIOTS HC 2024', 'Greg Manusky': 'FORMER WASHINGTON DC', 'Ed Donatell': 'VIKINGS DC 2022',
   'Gregg Williams': 'BILLS HC 2001-03', 'Wade Phillips': 'RAMS DC 2017-19', 'Mike Nolan': '49ERS HC 2005-08',
 }

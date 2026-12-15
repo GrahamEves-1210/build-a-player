@@ -1181,10 +1181,10 @@ BASEBALL.x = {
   totals: bbTotals, legacy: bbLegacy, resume: bbResume, icon: bbHof, momentSit: bbMomentSit, allowGame: bbAllowGame,
   born: name => BORN.get(name), castIndex: BY_NAME,
   // (for the screens)
-  depthLine: (c, dc) => { const u = usageOf(c), last0 = dc.ahead[dc.ahead.length - 1]; return c.pos === 'pit' ? (u.starter ? `${u.label} · ${u.kind === 'closer' ? 'the ninth inning is his' : 'every fifth day'}` : `${u.label} · behind ${last0?.name ?? 'the starters'}`) : u.starter ? `${u.label} · plays ${POS_AT[u.fp] ?? 'the field'}` : `BENCH · behind ${last0?.name ?? 'the regulars'}` },
+  depthLine: (c, dc) => { const u = usageOf(c), last0 = dc.ahead[dc.ahead.length - 1]; return c.pos === 'pit' ? (u.starter ? `${u.label}, ${u.kind === 'closer' ? 'pitches the ninth' : 'every fifth day'}` : `${u.label}, behind ${last0?.name ?? 'the starters'}`) : u.starter ? `${u.label}, plays ${POS_AT[u.fp] ?? 'the field'}` : `BENCH, behind ${last0?.name ?? 'the regulars'}` },
   campLine: (c, dc) => { const u = usageOf(c), last0 = dc.ahead[dc.ahead.length - 1]; return u.starter ? `${c.name} goes into spring training ${c.pos === 'pit' ? (u.kind === 'closer' ? 'as the closer' : `as the No. ${u.spot} starter`) : `batting ${ordinal(u.spot)}, at ${POS_AT[u.fp]}`}.` : `${c.name} goes into spring training ${c.pos === 'pit' ? (u.kind === 'long' ? 'sixth in line for the rotation' : 'in the bullpen') : 'on the bench'}, behind ${last0?.name ?? 'the regulars'}.` },
-  contractWord: c => { const k = c.contract ?? {}, ay = arbYear(c.service ?? 0); return k.kind === 'control' ? (ay ? `Arbitration, year ${ay} of 3` : 'Pre-arbitration') + ` · ${r3(c.service ?? 0)} years of service` : k.kind === 'ext' ? 'Extension' : 'Free-agent deal' },
-  landText: c => `Signing bonus ${money(c.draft?.bonus ?? 0)} (slot ${money(c.draft?.slot ?? 0)}) · opens at ${levelName(c.minors?.level ?? 'AA')}`,
+  contractWord: c => { const k = c.contract ?? {}, ay = arbYear(c.service ?? 0); return k.kind === 'control' ? (ay ? `Arbitration, year ${ay} of 3` : 'Pre-arbitration') + ` (${r3(c.service ?? 0)} years of service)` : k.kind === 'ext' ? 'Extension' : 'Free-agent deal' },
+  landText: c => `Signing bonus ${money(c.draft?.bonus ?? 0)} (slot ${money(c.draft?.slot ?? 0)}), starts at ${levelName(c.minors?.level ?? 'AA')}`,
   usageOf, fieldPos, pitRole, roleOf, levelName, ipText, rate3, money, marketAAV, arbYear, projWar, stayPut: bbStayPut, roundName, roundTitle, LEAGUE_NAME, leagueOf, POS_WORD, POS_AT, slotValue,
 }
 // the season director's baseball (its stat lines, the game the club plays without him, the playoff line): lib/baseballDirector.js,

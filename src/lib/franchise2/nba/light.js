@@ -424,5 +424,5 @@ export function lightNewSeason(F) {
 export function perLine(t) {
   if (!t?.gp) return null
   const g = t.gp, f = v => (v / g).toFixed(1)
-  return `${f(t.pts)} PTS · ${f(t.reb)} REB · ${f(t.ast)} AST${t.fga ? ` · ${Math.round((t.fgm / t.fga) * 100)}% FG` : ''}`
+  return `${f(t.pts)} PTS, ${f(t.reb)} REB, ${f(t.ast)} AST${t.fga ? `, ${Math.round((t.fgm / t.fga) * 100)}% FG` : ''}`
 }

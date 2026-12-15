@@ -184,9 +184,9 @@ function teamNumbers(F, R) {
 }
 const statTxt = (k, v) => (k === 'ypp' || k === 'ypc' || k.endsWith('pg') ? (Math.round(v * 10) / 10).toFixed(1) : k === 'diff' && v > 0 ? `+${v}` : String(v))
 const TEAM_LEADS = [
-  { k: 'py', label: 'PASS YDS', txt: t => `${t.ptd ?? 0} TD · ${t.int ?? 0} INT` },
-  { k: 'ry', label: 'RUSH YDS', txt: t => `${t.ra ? (Math.round((t.ry / t.ra) * 10) / 10).toFixed(1) : '0.0'} YPC · ${t.rtd ?? 0} TD` },
-  { k: 'ryd', label: 'REC YDS', txt: t => `${t.rc ?? 0} REC · ${t.rctd ?? 0} TD` },
+  { k: 'py', label: 'PASS YDS', txt: t => `${t.ptd ?? 0} TD, ${t.int ?? 0} INT` },
+  { k: 'ry', label: 'RUSH YDS', txt: t => `${t.ra ? (Math.round((t.ry / t.ra) * 10) / 10).toFixed(1) : '0.0'} YPC, ${t.rtd ?? 0} TD` },
+  { k: 'ryd', label: 'REC YDS', txt: t => `${t.rc ?? 0} REC, ${t.rctd ?? 0} TD` },
   { k: 'tk', label: 'TACKLES', txt: t => `${t.tfl ?? 0} FOR LOSS` },
   { k: 'sck', label: 'SACKS', txt: t => `${t.qbh ?? 0} QB HITS` },
   { k: 'dint', label: 'INT', txt: t => `${t.pbu ?? 0} PASSES DEFENSED` },

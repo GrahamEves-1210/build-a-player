@@ -81,7 +81,7 @@ export function make({ v, seed, def, cast }) {
   const padsOf = p => (p.n === 2 ? (p.s === 0 ? ['LEFT', 'KEEP', ''] : ['', 'KEEP', 'RIGHT']) : ['LEFT', 'KEEP', 'RIGHT'])
   const liveOf = p => (p.n === 2 ? [p.s === 0, true, p.s === 2] : [true, true, true])
   // (the first break says what the read is; after that it's yours)
-  const promptOf = p => (p.k === 0 ? 'HE TAKES BALL: PASS · WING: KEEP' : `${p.n} ON ${p.n - 1} · READ THE LAST MAN`)
+  const promptOf = p => (p.k === 0 ? 'HE TAKES BALL: PASS. WING: KEEP' : `${p.n} ON ${p.n - 1}, READ THE LAST MAN`)
   const g = {
     t: 0, game: 'fast-break', zones: 'three', fx: [], done: null, outro: 1500, stamp: null, later: null,
     plan, i: 0, rep: plan[0], pads: padsOf(plan[0]), live: liveOf(plan[0]), padLit: null, litAt: -999,
@@ -152,7 +152,7 @@ export function make({ v, seed, def, cast }) {
       const made = plan.filter(p => p.res.kind === 'good').length, hit = made >= Math.min(2, rounds)
       const avg = plan.reduce((s, p) => s + p.res.score, 0) / rounds
       const misses = plan.filter(p => p.res.kind !== 'good'), lastMiss = misses[misses.length - 1]?.res
-      const why = !lastMiss ? '' : lastMiss.kind === 'bait' ? ' · took the fake' : lastMiss.kind === 'early' ? ' · went early' : lastMiss.kind === 'late' ? ' · too slow' : lastMiss.how === 'pick' ? ' · picked off' : lastMiss.how === 'charge' ? ' · charge' : ' · blocked'
+      const why = !lastMiss ? '' : lastMiss.kind === 'bait' ? ', took the fake' : lastMiss.kind === 'early' ? ', went early' : lastMiss.kind === 'late' ? ', too slow' : lastMiss.how === 'pick' ? ', picked off' : lastMiss.how === 'charge' ? ', charge' : ', blocked'
       const outs = misses.filter(p => p.res.kind === 'late').length
       g.done = outcome(hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, hit ? `${made} of ${rounds} breaks` : `${made} of ${rounds}${why}`, { made, of: rounds }, !hit && outs > 0 && outs >= misses.length)
       const tw = hit ? (made === rounds ? 'ALL THE WAY' : 'ON THE RUN') : 'NO EASY ONES'

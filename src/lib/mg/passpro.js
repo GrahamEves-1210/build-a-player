@@ -257,7 +257,7 @@ export function make({ v, seed, cast }) {
       const pts = g.clean * 2 + g.pressures
       const hit = g.clean >= 2
       const score = clamp(pts / 6 + g.pancakes * 0.04, 0, 1)
-      const note = [`${g.clean} clean`, g.pressures && `${g.pressures} hurried`, g.sacks && `${g.sacks} sack${g.sacks === 1 ? '' : 's'}`, g.pancakes && `${g.pancakes} pancake${g.pancakes === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+      const note = [`${g.clean} clean`, g.pressures && `${g.pressures} hurried`, g.sacks && `${g.sacks} sack${g.sacks === 1 ? '' : 's'}`, g.pancakes && `${g.pancakes} pancake${g.pancakes === 1 ? '' : 's'}`].filter(Boolean).join(', ')
       g.done = outcome(hit ? Math.max(score, 0.5) : Math.min(score, 0.45), hit, note, { made: g.clean, of: n, clean: g.clean, pressures: g.pressures, sacks: g.sacks, pancakes: g.pancakes }, false)
       const word = hit ? (g.clean === n ? 'BRICK WALL' : 'POCKET HELD') : 'POCKET COLLAPSED'
       g.later = { text: word, good: hit, at: g.t + beat - 100, size: word.length > 12 ? 32 : 44 }

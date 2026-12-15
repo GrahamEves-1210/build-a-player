@@ -162,13 +162,13 @@ export function modeLabel(gameMode, position) {
   const m = String(gameMode || 'classic')
   if (m.startsWith('bucket-')) {
     const pos = position === 'big' ? 'Big' : position === 'guard' ? 'Guard' : 'Bucket'
-    return `${pos} · ${m === 'bucket-all-time' ? 'All-Time' : 'Classic'}`
+    return `${pos}, ${m === 'bucket-all-time' ? 'All-Time' : 'Classic'}`
   }
-  if (m.startsWith('soccer-')) return `Striker · ${m === 'soccer-all-time' ? 'World Cup' : 'Champions League'}`
-  if (m.startsWith('baseball-')) return `${position === 'pit' ? 'Pitcher' : 'Batter'} · ${m === 'baseball-all-time' ? 'All-Time' : 'Current'}`
+  if (m.startsWith('soccer-')) return `Striker, ${m === 'soccer-all-time' ? 'World Cup' : 'Champions League'}`
+  if (m.startsWith('baseball-')) return `${position === 'pit' ? 'Pitcher' : 'Batter'}, ${m === 'baseball-all-time' ? 'All-Time' : 'Current'}`
   const [head, ...rest] = m.split('-')
   const pos = POS[head] || 'QB'
   const mode = POS[head] ? rest.join('-') : m
   const name = mode === 'all-time' ? 'All-Time' : mode === 'legends' ? 'Legends' : mode === 'salarycap' ? 'Salary Cap' : mode === 'daily' ? 'Daily' : 'Classic'
-  return `${pos} · ${name}`
+  return `${pos}, ${name}`
 }
