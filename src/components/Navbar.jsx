@@ -16,61 +16,61 @@ import Wordmark from './Wordmark'
 import { guardLeave } from '../lib/liveLock'
 
 const STEPS_DESKTOP = (isRB, isWR, isTE, isDB, isOL, isDL, isLB, isK) => [
-  { n: '1', title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
-  { n: '2', title: 'Select',    body: 'Click a stat chip to assign it to your build — or drag it onto the matching zone.' },
-  { n: '3', title: isK ? 'Repeat ×3' : 'Repeat ×9', body: isK ? 'Fill all three attribute slots — one per spin.' : 'Fill all nine attribute slots — one per spin.' },
-  { n: '4', title: 'Simulate',  body: `Hit Simulate to see how your Frankenstein ${isK ? 'K' : isOL ? 'OL' : isWR ? 'WR' : isRB ? 'RB' : isTE ? 'TE' : isDL ? 'DL' : isLB ? 'LB' : isDB ? 'DB' : 'QB'} performs.` },
+  { title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
+  { title: 'Select',    body: 'Click a stat chip to add it to the build, or drag it onto the matching spot.' },
+  { title: isK ? 'Repeat ×3' : 'Repeat ×9', body: isK ? 'Fill all three attribute slots, one per spin.' : 'Fill all nine attribute slots, one per spin.' },
+  { title: 'Simulate',  body: `Hit Simulate to play a season with the ${isK ? 'K' : isOL ? 'OL' : isWR ? 'WR' : isRB ? 'RB' : isTE ? 'TE' : isDL ? 'DL' : isLB ? 'LB' : isDB ? 'DB' : 'QB'}.` },
 ]
 const STEPS_MOBILE = (isRB, isWR, isTE, isDB, isOL, isDL, isLB, isK) => [
-  { n: '1', title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
-  { n: '2', title: 'Tap',       body: 'Tap a stat chip to instantly assign it to your build.' },
-  { n: '3', title: isK ? 'Repeat ×3' : 'Repeat ×9', body: isK ? 'Fill all three attribute slots — one per spin.' : 'Fill all nine attribute slots — one per spin.' },
-  { n: '4', title: 'Simulate',  body: `Hit Simulate to see how your Frankenstein ${isK ? 'K' : isOL ? 'OL' : isWR ? 'WR' : isRB ? 'RB' : isTE ? 'TE' : isDL ? 'DL' : isLB ? 'LB' : isDB ? 'DB' : 'QB'} performs.` },
+  { title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
+  { title: 'Tap',       body: 'Tap a stat chip to add it to the build.' },
+  { title: isK ? 'Repeat ×3' : 'Repeat ×9', body: isK ? 'Fill all three attribute slots, one per spin.' : 'Fill all nine attribute slots, one per spin.' },
+  { title: 'Simulate',  body: `Hit Simulate to play a season with the ${isK ? 'K' : isOL ? 'OL' : isWR ? 'WR' : isRB ? 'RB' : isTE ? 'TE' : isDL ? 'DL' : isLB ? 'LB' : isDB ? 'DB' : 'QB'}.` },
 ]
 
 const BUCKET_STEPS_DESKTOP = [
-  { n: '1', title: 'Spin',       body: 'Pull a random NBA player from any roster.' },
-  { n: '2', title: 'Select',     body: 'Click a stat chip to assign it to your build — or drag it onto the matching zone.' },
-  { n: '3', title: 'Repeat ×10', body: 'Fill all ten attribute slots — one per spin.' },
-  { n: '4', title: 'Simulate',   body: 'Spin or pick an NBA team, then run a full 82-game season.' },
+  { title: 'Spin',       body: 'Pull a random NBA player from any roster.' },
+  { title: 'Select',     body: 'Click a stat chip to add it to the build, or drag it onto the matching spot.' },
+  { title: 'Repeat ×10', body: 'Fill all ten attribute slots, one per spin.' },
+  { title: 'Simulate',   body: 'Spin or pick an NBA team, then run a full 82-game season.' },
 ]
 const BUCKET_STEPS_MOBILE = [
-  { n: '1', title: 'Spin',       body: 'Pull a random NBA player from any roster.' },
-  { n: '2', title: 'Tap',        body: 'Tap a stat chip to instantly assign it to your build.' },
-  { n: '3', title: 'Repeat ×10', body: 'Fill all ten attribute slots — one per spin.' },
-  { n: '4', title: 'Simulate',   body: 'Spin or pick an NBA team, then run a full 82-game season.' },
+  { title: 'Spin',       body: 'Pull a random NBA player from any roster.' },
+  { title: 'Tap',        body: 'Tap a stat chip to add it to the build.' },
+  { title: 'Repeat ×10', body: 'Fill all ten attribute slots, one per spin.' },
+  { title: 'Simulate',   body: 'Spin or pick an NBA team, then run a full 82-game season.' },
 ]
 
 const SOCCER_STEPS_DESKTOP = [
-  { n: '1', title: 'Spin',       body: 'Spin a club (or a nation in World Cup) and land on one of its players.' },
-  { n: '2', title: 'Select',     body: 'Click a trait chip to put it in your build, or drag it onto its spot on the player.' },
-  { n: '3', title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
-  { n: '4', title: 'Simulate',   body: 'Spin or pick a club, then play the season: the league, the cup and Europe.' },
+  { title: 'Spin',       body: 'Spin a club (or a nation in World Cup) and land on one of its players.' },
+  { title: 'Select',     body: 'Click a trait chip to put it in your build, or drag it onto its spot on the player.' },
+  { title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
+  { title: 'Simulate',   body: 'Spin or pick a club, then play the season: the league, the cup and Europe.' },
 ]
 const SOCCER_STEPS_MOBILE = [
-  { n: '1', title: 'Spin',       body: 'Spin a club (or a nation in World Cup) and land on one of its players.' },
-  { n: '2', title: 'Tap',        body: 'Tap a trait chip to put it straight into your build.' },
-  { n: '3', title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
-  { n: '4', title: 'Simulate',   body: 'Spin or pick a club, then play the season: the league, the cup and Europe.' },
+  { title: 'Spin',       body: 'Spin a club (or a nation in World Cup) and land on one of its players.' },
+  { title: 'Tap',        body: 'Tap a trait chip to put it straight into your build.' },
+  { title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
+  { title: 'Simulate',   body: 'Spin or pick a club, then play the season: the league, the cup and Europe.' },
 ]
 
 const BASEBALL_STEPS_DESKTOP = [
-  { n: '1', title: 'Spin',       body: 'Spin an MLB team and land on one of its hitters or pitchers.' },
-  { n: '2', title: 'Select',     body: 'Click a trait chip to put it in your build, or drag it onto its spot on the player.' },
-  { n: '3', title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
-  { n: '4', title: 'Simulate',   body: 'Spin or pick a team, then play 162 games, the postseason and the awards.' },
+  { title: 'Spin',       body: 'Spin an MLB team and land on one of its hitters or pitchers.' },
+  { title: 'Select',     body: 'Click a trait chip to put it in your build, or drag it onto its spot on the player.' },
+  { title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
+  { title: 'Simulate',   body: 'Spin or pick a team, then play 162 games, the postseason and the awards.' },
 ]
 const BASEBALL_STEPS_MOBILE = [
-  { n: '1', title: 'Spin',       body: 'Spin an MLB team and land on one of its hitters or pitchers.' },
-  { n: '2', title: 'Tap',        body: 'Tap a trait chip to put it straight into your build.' },
-  { n: '3', title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
-  { n: '4', title: 'Simulate',   body: 'Spin or pick a team, then play 162 games, the postseason and the awards.' },
+  { title: 'Spin',       body: 'Spin an MLB team and land on one of its hitters or pitchers.' },
+  { title: 'Tap',        body: 'Tap a trait chip to put it straight into your build.' },
+  { title: 'Repeat ×10', body: 'Fill all ten trait slots, one per spin.' },
+  { title: 'Simulate',   body: 'Spin or pick a team, then play 162 games, the postseason and the awards.' },
 ]
-const BASEBALL_POS_NAV = { bat: { short: 'BAT', name: 'Batter', sub: 'C · IF · OF · DH' }, pit: { short: 'PIT', name: 'Pitcher', sub: 'SP · RP · CL' } }
+const BASEBALL_POS_NAV = { bat: { short: 'BAT', name: 'Batter', sub: 'C / IF / OF / DH' }, pit: { short: 'PIT', name: 'Pitcher', sub: 'SP / RP / CL' } }
 
 const POS_COLORS = { qb: 'var(--fb-soft)', rb: '#fb923c', wr: '#60a5fa', te: '#c084fc', db: '#f87171', dl: '#a3e635', lb: '#2dd4bf', ol: '#fbbf24', k: '#e879f9' }
 const POS_NAMES  = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', db: 'Defensive Back', dl: 'Defensive Line', lb: 'Linebacker', ol: 'Offensive Line', k: 'Kicker' }
-const BUCKET_POS_SUB    = { guard: 'PG · SG · SF', big: 'PF · C' }
+const BUCKET_POS_SUB    = { guard: 'PG / SG / SF', big: 'PF / C' }
 
 const HoopU = () => (
   <svg className="hoop-u-svg" viewBox="0 0 68 90" fill="none" aria-hidden="true">
@@ -206,12 +206,7 @@ export function IconChevron({ up }) {
   )
 }
 
-const PERKS = [
-  'No ads',
-  'Custom color themes',
-  'Custom profile icons',
-  'Pro badge on leaderboard entries',
-]
+const PERKS = 'No ads, custom color themes, custom profile icons, Pro badge on leaderboards'
 
 // The grades switch in the navbar (phones, where the spin is a drop-down)
 function GradesSwitch() {
@@ -514,8 +509,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
             {htpOpen && (
               <div className="wm-htp-body">
                 {STEPS.map(s => (
-                  <div key={s.n} className="wm-htp-step">
-                    <span className="wm-htp-num">{s.n}</span>
+                  <div key={s.title} className="wm-htp-step">
                     <div>
                       <div className="wm-htp-title">{s.title}</div>
                       <div className="wm-htp-desc">{s.body}</div>
@@ -546,7 +540,6 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
 
             <div className="wm-legal-links">
               <a className="wm-legal-link" href="/privacy">Privacy Policy</a>
-              <span className="wm-legal-sep">·</span>
               <a className="wm-legal-link" href="/terms">Terms</a>
             </div>
 
@@ -601,25 +594,17 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
                   className="wm-row wm-row-accordion"
                   onClick={() => { setPlusWmOpen(o => !o); setHtpOpen(false) }}
                 >
-                  <span className="wm-plus-icon">✦</span>
                   <span className="wm-label wm-plus-label">BAP Pro</span>
                   <span className="wm-chevron"><IconChevron up={plusWmOpen} /></span>
                 </button>
                 {plusWmOpen && (
                   <div className="wm-plus-body">
-                    <div className="wm-plus-perks">
-                      {PERKS.map(label => (
-                        <div key={label} className="wm-plus-perk">
-                          <span className="wm-plus-check">✓</span>
-                          <span>{label}</span>
-                        </div>
-                      ))}
-                    </div>
+                    <div className="wm-plus-perks">{PERKS}</div>
                     <button
                       className="plus-subscribe-btn wm-plus-subscribe"
                       onClick={() => { setOpen(false); onSubscribe?.() }}
                     >
-                      Subscribe — $4.99/mo
+                      Subscribe for $4.99/mo
                     </button>
                   </div>
                 )}

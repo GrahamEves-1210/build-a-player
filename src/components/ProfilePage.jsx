@@ -839,7 +839,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   const dbLegendCareerInts    = useCountUp(dbLegendCareer?.totalInts, 1000, show && !!dbLegendCareer)
   const dbLegendCareerPbus    = useCountUp(dbLegendCareer?.totalPbus, 1200, show && !!dbLegendCareer)
 
-  const displayName = getUsername(user) || 'Player'
+  const displayName = getUsername(user) || 'Guest'
   const initials    = getInitials(user)
   const since       = formatDate(user.created_at)
 
@@ -868,7 +868,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
     setPwLoading(true)
     const { error } = await supabase.auth.updateUser({ password: newPw })
     setPwLoading(false)
-    if (error) { setPwError(error.message); return }
+    if (error) { setPwError(/different from the old/i.test(error.message) ? 'Pick a password different from the old one.' : 'Couldn\'t change the password. Try again.'); return }
     setPwSuccess(true)
     setNewPw('')
     setConfirmPw('')
@@ -895,31 +895,20 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                 onClick={isPlus ? undefined : (IS_APP || APP_LOOK) ? () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'pro' })) : () => setPlusOpen(o => !o)}
                 style={isPlus ? { cursor: 'default' } : undefined}
               >
-                {isPlus ? '✦ Pro Active' : '✦ BAP Pro'}
+                {isPlus ? 'Pro Active' : 'BAP Pro'}
               </button>
             )}
             {!isPlus && CAN_SELL_PLUS && plusOpen && (
               <div className="prf-plus-dropdown">
                 <div className="wm-plus-body">
-                  {[
-                    '+50% coins from every game',
-                    'The Pro Vault, included',
-                    'No ads',
-                    'Double the daily coin drop',
-                    'Pro badge on leaderboard',
-                  ].map(label => (
-                    <div key={label} className="wm-plus-perk">
-                      <span className="wm-plus-check">✓</span>
-                      <span>{label}</span>
-                    </div>
-                  ))}
+                  <div className="wm-plus-perks">+50% coins from every game, the Pro Vault, no ads, double daily coins, Pro badge on leaderboards</div>
                   {!isPlus ? (
                     <button
                       className="plus-subscribe-btn wm-plus-subscribe"
                       disabled={adFreeLoading}
                       onClick={() => { setPlusOpen(false); handleAdFree() }}
                     >
-                      {adFreeLoading ? 'Redirecting…' : 'Subscribe — $4.99/mo'}
+                      {adFreeLoading ? 'Redirecting…' : 'Subscribe for $4.99/mo'}
                     </button>
                   ) : (
                     <button
@@ -941,7 +930,6 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         {(IS_APP || APP_LOOK) && (
           <header className="ag-screen-head prf-head">
             <div>
-              <span className="ag-eyebrow">PLAYER CARD</span>
               <h1 className="ag-h1">Profile</h1>
             </div>
             <button className="ag-round-btn ovh-root-x" onClick={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'home' }))} aria-label="Close">
@@ -1005,12 +993,12 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
         {/* ── BAP Pro: what it gives, and Manage Subscription (billing is Stripe's portal) ── */}
         {isPlus && part('pass') && (
-          <div className={`prf-card ag-pro-card ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.1s' }}>
+          <div className={`prf-card ag-pro-card ${show ? 'prf-card-in' : ''}`}>
             <div className="ag-pro-card-top">
               <span className="ag-pro-crown"><IconCrown size={24} /></span>
-              <span className="ag-pro-card-id"><b>BAP PRO</b><small>Active · thanks for backing the game</small></span>
+              <span className="ag-pro-card-id"><b>BAP PRO</b><small>Active</small></span>
             </div>
-            <div className="ag-pro-card-body">+50% coins from every game, the Pro Vault's four looks, no ads, a double daily coin drop, and the Pro role in the Discord once your Discord is linked.</div>
+            <div className="ag-pro-card-body">+50% coins from every game, the Pro Vault, no ads, double daily coins, and the Pro role in Discord (with Discord linked).</div>
             <div className="ag-pro-card-btns">
               <button className="ag-btn ag-pro-cta" onClick={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'shop:vault' }))}>PRO VAULT</button>
               <button className="ag-btn ag-btn--ghost" onClick={handleManageSubscription}>MANAGE SUBSCRIPTION</button>
@@ -1019,12 +1007,12 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         )}
         {/* a renewal that didn't go through: Pro is paused, the subscription is still there to fix or cancel */}
         {!isPlus && billingDue && part('pass') && (
-          <div className={`prf-card ag-pro-card ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.1s' }}>
+          <div className={`prf-card ag-pro-card ${show ? 'prf-card-in' : ''}`}>
             <div className="ag-pro-card-top">
               <span className="ag-pro-crown"><IconCrown size={24} /></span>
-              <span className="ag-pro-card-id"><b>BAP PRO</b><small>Paused · your last payment didn't go through</small></span>
+              <span className="ag-pro-card-id"><b>BAP PRO</b><small>Paused, last payment declined</small></span>
             </div>
-            <div className="ag-pro-card-body">Update your card to turn Pro back on, or cancel so you aren't charged again.</div>
+            <div className="ag-pro-card-body">Update the card to turn Pro back on, or cancel.</div>
             <div className="ag-pro-card-btns" style={{ gridTemplateColumns: '1fr' }}>
               <button className="ag-btn ag-pro-cta" onClick={handleManageSubscription}>MANAGE SUBSCRIPTION</button>
             </div>
@@ -1039,7 +1027,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
           const hasSalary = !!salaryCareer
 
           if (!allReady) return (
-            <div className={`prf-card ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.25s' }}>
+            <div className={`prf-card ${show ? 'prf-card-in' : ''}`}>
               <div className="prf-card-hd"><span className="prf-card-title">Career</span></div>
               <PrfSpinner />
             </div>
@@ -1126,7 +1114,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                 )
               })()}
               {showToggle && !(IS_APP || APP_LOOK) && (
-                <div className={`prf-game-switch ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.2s' }}>
+                <div className={`prf-game-switch ${show ? 'prf-card-in' : ''}`}>
                   <button className={`prf-game-switch-btn${section === 'nfl' ? ' active' : ''}`} onClick={() => setGameSection('nfl')}>
                     <MiniPlayerLogo />
                   </button>
@@ -1149,7 +1137,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
               {section === 'nfl' && nflData && (
                 <>
                   {NFL_TABS.length > 1 && (
-                    <div className={`prf-cgame-toggle ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.25s' }}>
+                    <div className={`prf-cgame-toggle ${show ? 'prf-card-in' : ''}`}>
                       {NFL_TABS.map(({ id, label, star }) => (
                         <button
                           key={id}
@@ -1165,7 +1153,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                       ))}
                     </div>
                   )}
-                  <div className={`prf-card${isAlltimeView ? ' prf-card-legend' : ''} ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.3s' }}>
+                  <div className={`prf-card${isAlltimeView ? ' prf-card-legend' : ''} ${show ? 'prf-card-in' : ''}`}>
                     <div className="prf-card-hd">
                       <span className={`prf-card-title${isAlltimeView ? ' prf-card-title-legend' : ''}`}>{isAlltimeView ? '★ ' : ''}Career</span>
                       <span className="prf-career-count">{nflData.count} season{nflData.count !== 1 ? 's' : ''}</span>
@@ -1412,14 +1400,14 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                         <span className="pbs-val">
                           {nflData.best.wins}–{nflData.best.losses} ·{' '}
                           {isOLView
-                            ? `${nflData.best.season_pass_yds ?? 0} pancakes · ${nflData.best.season_tds ?? 0} sack${nflData.best.season_tds === 1 ? '' : 's'} allowed`
+                            ? `${nflData.best.season_pass_yds ?? 0} pancakes, ${nflData.best.season_tds ?? 0} sack${nflData.best.season_tds === 1 ? '' : 's'} allowed`
                             : isDLView
-                            ? `${nflData.best.season_tds ?? 0} sack${nflData.best.season_tds === 1 ? '' : 's'} · ${nflData.best.season_ints ?? 0} TFL · ${nflData.best.season_pass_yds ?? 0} tackles`
+                            ? `${nflData.best.season_tds ?? 0} sack${nflData.best.season_tds === 1 ? '' : 's'}, ${nflData.best.season_ints ?? 0} TFL, ${nflData.best.season_pass_yds ?? 0} tackles`
                             : isDBView
-                            ? `${(nflData.best.season_pass_yds ?? 0).toLocaleString()} tackles${nflData.best.season_tds ? ` · ${nflData.best.season_tds} INT` : ''}${nflData.best.season_ints ? ` · ${nflData.best.season_ints} PBU` : ''}`
+                            ? `${(nflData.best.season_pass_yds ?? 0).toLocaleString()} tackles${nflData.best.season_tds ? `, ${nflData.best.season_tds} INT` : ''}${nflData.best.season_ints ? `, ${nflData.best.season_ints} PBU` : ''}`
                             : (isWRView || isTEView)
-                              ? `${nflData.best.season_tds} TD · ${(nflData.best.season_pass_yds ?? 0).toLocaleString()} rec yds${nflData.best.season_ints ? ` · ${nflData.best.season_ints} rec` : ''}`
-                              : `${nflData.best.season_tds} TD · ${(nflData.best.season_pass_yds ?? 0).toLocaleString()} ${isRBView ? 'rush yds' : 'yds'}`
+                              ? `${nflData.best.season_tds} TD, ${(nflData.best.season_pass_yds ?? 0).toLocaleString()} rec yds${nflData.best.season_ints ? `, ${nflData.best.season_ints} rec` : ''}`
+                              : `${nflData.best.season_tds} TD, ${(nflData.best.season_pass_yds ?? 0).toLocaleString()} ${isRBView ? 'rush yds' : 'yds'}`
                           }
                         </span>
                       </div>
@@ -1464,7 +1452,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                   <>
                     {/* Classic / All-Time sub-toggle */}
                     {(bucketCareer || bucketAlltimeCareer) && (
-                      <div className={`prf-cgame-toggle ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.25s' }}>
+                      <div className={`prf-cgame-toggle ${show ? 'prf-card-in' : ''}`}>
                         <button
                           className={`prf-cgame-btn${!isAlltimeBucket ? ' active' : ''}`}
                           onClick={() => { setBucketCareerMode('classic'); setShowRings(false) }}
@@ -1487,7 +1475,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
                     {/* Empty state */}
                     {!activeBucketCareer && (
-                      <div className={`prf-card prf-card-empty ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.3s' }}>
+                      <div className={`prf-card prf-card-empty ${show ? 'prf-card-in' : ''}`}>
                         <div className="prf-card-hd"><span className="prf-card-title">Career</span></div>
                         <div className="prf-empty-msg">No {isAlltimeBucket ? 'All-Time' : 'Current'} Build-A-Bucket seasons yet.</div>
                       </div>
@@ -1495,7 +1483,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
                     {/* Career card */}
                     {activeBucketCareer && (
-                      <div className={`prf-card${isAlltimeBucket ? ' prf-card-legend' : ''} ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.3s' }}>
+                      <div className={`prf-card${isAlltimeBucket ? ' prf-card-legend' : ''} ${show ? 'prf-card-in' : ''}`}>
                         <div className="prf-card-hd">
                           <span className={`prf-card-title${isAlltimeBucket ? ' prf-card-title-legend' : ''}`}>{isAlltimeBucket ? '★ ' : ''}Career</span>
                           <span className="prf-career-count">{activeBucketCareer.count} season{activeBucketCareer.count !== 1 ? 's' : ''}</span>
@@ -1605,7 +1593,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                         {activeBucketCareer.best && (
                           <div className="prf-best-season">
                             <span className="pbs-lbl">{isAlltimeBucket ? 'Best All-Time Season' : 'Best Season'}</span>
-                            <span className="pbs-val">{activeBucketCareer.best.wins}–{activeBucketCareer.best.losses}{activeBucketCareer.best.ppg ? ` · ${activeBucketCareer.best.ppg.toFixed(1)} PPG` : ''}</span>
+                            <span className="pbs-val">{activeBucketCareer.best.wins}–{activeBucketCareer.best.losses}{activeBucketCareer.best.ppg ? `, ${activeBucketCareer.best.ppg.toFixed(1)} PPG` : ''}</span>
                           </div>
                         )}
                         {(activeBucketCareer.bestBuild || activeBucketCareer.worstBuild) && (
@@ -1641,13 +1629,13 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
                     {/* Salary career — classic only */}
                     {!isAlltimeBucket && !salaryCareer && hasSalary && (
-                      <div className={`prf-card prf-card-empty ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.35s' }}>
+                      <div className={`prf-card prf-card-empty ${show ? 'prf-card-in' : ''}`}>
                         <div className="prf-card-hd"><span className="prf-card-title">Salary Career</span></div>
-                        <div className="prf-empty-msg">No Salary Cap plays yet. Head over and start playing.</div>
+                        <div className="prf-empty-msg">No Salary Cap plays yet</div>
                       </div>
                     )}
                     {!isAlltimeBucket && salaryCareer && (
-                      <div className={`prf-card ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.35s' }}>
+                      <div className={`prf-card ${show ? 'prf-card-in' : ''}`}>
                         <div className="prf-card-hd">
                           <span className="prf-card-title">Salary Career</span>
                           <span className="prf-career-count">{salaryCareer.count} play{salaryCareer.count !== 1 ? 's' : ''}</span>
@@ -1665,9 +1653,9 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                             <span className="pbs-lbl">Best Day</span>
                             <span className="pbs-val">
                               {/^\d{4}-\d{2}-\d{2}$/.test(salaryCareer.best.date_str ?? '') ? new Date(`${salaryCareer.best.date_str}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : salaryCareer.best.date_str}
-                              {salaryCareer.best.overall_score != null && ` · ${salaryCareer.best.overall_score} pts`}
-                              {salaryCareer.best.ppg != null && ` · ${(+salaryCareer.best.ppg).toFixed(1)} PPG`}
-                              {salaryCareer.best.budget_used != null && ` · $${salaryCareer.best.budget_used}M used`}
+                              {salaryCareer.best.overall_score != null && `, ${salaryCareer.best.overall_score} pts`}
+                              {salaryCareer.best.ppg != null && `, ${(+salaryCareer.best.ppg).toFixed(1)} PPG`}
+                              {salaryCareer.best.budget_used != null && `, $${salaryCareer.best.budget_used}M used`}
                             </span>
                           </div>
                         )}
@@ -1681,12 +1669,12 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         })()}
 
         {/* ── Actions ── */}
-        {part('account') && <div className={`prf-actions ${show ? 'prf-card-in' : ''}`} style={{ animationDelay: '0.5s' }}>
+        {part('account') && <div className={`prf-actions ${show ? 'prf-card-in' : ''}`}>
           <ChangeUsername user={user} />
           {!showEmailForm ? (
             <>
               {!emailOnFile && (
-                <div className="prf-email-hint">Add an email so a forgotten password can be reset. Only the account can see it.</div>
+                <div className="prf-email-hint">Used to reset a forgotten password. Kept private.</div>
               )}
               <button className="prf-changepw-btn" onClick={() => { setShowEmailForm(true); setEmailError(null); setEmailSuccess(false) }}>
                 {emailOnFile ? 'Update Email' : 'Add Email'}
@@ -1695,7 +1683,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
           ) : (
             <form className="prf-changepw-form" onSubmit={handleSaveEmail}>
               {!emailOnFile && (
-                <div className="prf-email-hint">Add your email for easier account recovery and occasional game updates.</div>
+                <div className="prf-email-hint">Used for password resets and occasional game updates.</div>
               )}
               <input
                 className="auth-input"
