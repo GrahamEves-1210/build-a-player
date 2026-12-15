@@ -5760,6 +5760,10 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-mc-court { position: absolute; top: 0; left: -8%; width: 116%; height: 100%; max-width: none; object-fit: fill; opacity: .8; }
 @media (min-width: 1024px) { .ag-mc-court { left: 0; width: 100%; } }
 .ag-mc--blacktop::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.6), transparent 45%, rgba(0,0,0,.4)); }
+/* SIXTY FEET (baseball's online duel): the ballpark at night under Blacktop's paint */
+.ag-mc--sixty { background: #10161c; }
+.ag-mc--sixty .ag-mc-court { object-fit: cover; object-position: 50% 62%; opacity: .7; }
+.ag-mc--sixty::after { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(5,8,10,.38); }
 .ag-paint { position: absolute; left: 12px; right: 12px; bottom: 11px; z-index: 2; display: flex; justify-content: space-between; gap: 6px; }
 .ag-paint b { font-family: var(--ag-display); font-weight: 400; font-size: clamp(22px, 6.4vw, 34px); line-height: 1; color: #fff; transform: rotate(-5deg); text-shadow: 0 2px 0 rgba(0,0,0,.45); }
 .ag-ranks { position: absolute; left: 9px; right: 9px; bottom: 9px; z-index: 1; display: grid; gap: 3px; }

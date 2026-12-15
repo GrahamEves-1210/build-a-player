@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useProgress, tierFor, nextTier, dayKey, dayIndex, weekEnds } from '../../lib/progress'
-import { onlineBoards, todayBoards, recordBoards, blacktopModes, positionsFor, positionLabel, boardSports, hasGrid, loadBoard, peekBoard, peekStale, prefetchBoards, lastWeekChampion } from '../../lib/boards'
+import { onlineBoards, todayBoards, recordBoards, blacktopModes, sixtyModes, positionsFor, positionLabel, boardSports, hasGrid, loadBoard, peekBoard, peekStale, prefetchBoards, lastWeekChampion } from '../../lib/boards'
 import { loadFriends, useFriendsOnly } from '../../lib/friends'
 import { getUsername } from '../../lib/discord'
 import { rampAdd } from '../../lib/ads'
@@ -301,6 +301,7 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
   const position = boardSport === 'bucket' ? null : boardSport === 'baseball' ? baseballPos : footballPos
   const [pick, setPick] = useState({ online: 'rating', today: 'daily' })
   const [btMode, setBtMode] = useState('bt')
+  const [sxMode, setSxMode] = useState('sx')   // SIXTY FEET's own choice (baseball): wins, this week, HR, K
   const [open, setOpen] = useState(null)   // a record's full board
 
   const boards = tab === 'online' ? onlineBoards(sport) : tab === 'today' ? todayBoards(sport) : null
@@ -313,7 +314,9 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
   const dataSport = onGrid && !hasGrid(boardSport) ? 'nfl' : boardSport
   const opts = { sport: dataSport, position, uid, friendIds: friendsOn ? friendIds ?? [] : undefined }
   const isBlacktop = picked?.id === 'bt'
-  const current = isBlacktop ? { ...picked, id: btMode, unit: blacktopModes().find(m => m.id === btMode)?.unit ?? picked.unit } : picked
+  const isSixty = picked?.id === 'sx'
+  const current = isBlacktop ? { ...picked, id: btMode, unit: blacktopModes().find(m => m.id === btMode)?.unit ?? picked.unit }
+    : isSixty ? { ...picked, id: sxMode, unit: sixtyModes().find(m => m.id === sxMode)?.unit ?? picked.unit } : picked
   // (Friends on before the friends list is in: loading, not an empty board)
   const waitFriends = friendsOn && friendIds == null
   const { res: board, busy, failed, retry } = useBoard(current?.id, opts, waitFriends)
@@ -369,6 +372,7 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
         <div className="lbd-pickers">
           {boards && <SubTabs items={shown} value={picked.id} onPick={id => { setPick(s => ({ ...s, [tab]: id })); scrollRef.current?.scrollTo({ top: 0 }) }} label="Boards" />}
           {isBlacktop && <SubTabs items={blacktopModes()} value={btMode} onPick={setBtMode} label="Game size" chips />}
+          {isSixty && <SubTabs items={sixtyModes()} value={sxMode} onPick={setSxMode} label="Sixty Feet board" chips />}
           {(overview || current?.id === 'grid') && <SubTabs items={onGrid ? GRID_SPORTS : SPORTS} value={dataSport} onPick={id => { setBoardSport(id); setOpen(null) }} label="Sport" chips />}
           {overview && positions.length > 0 && (/* (baseball's Grid is batters only: no picker there) */
             <SubTabs items={positions.map(x => ({ id: x, label: positionLabel(boardSport, x) }))} value={position} onPick={boardSport === 'baseball' ? setBaseballPos : setPosition} label="Position" chips />
@@ -447,6 +451,7 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
   const position = boardSport === 'bucket' ? null : boardSport === 'baseball' ? baseballPos : footballPos
   const [pick, setPick] = useState({ online: 'rating', today: 'daily' })
   const [btMode, setBtMode] = useState('bt')
+  const [sxMode, setSxMode] = useState('sx')   // SIXTY FEET's own choice (baseball): wins, this week, HR, K
   const [open, setOpen] = useState(null)   // a record's full board
 
   const boards = tab === 'online' ? onlineBoards(sport) : tab === 'today' ? todayBoards(sport) : null
@@ -459,7 +464,9 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
   const dataSport = onGrid && !hasGrid(boardSport) ? 'nfl' : boardSport
   const opts = { sport: dataSport, position, uid, friendIds: friendsOn ? friendIds ?? [] : undefined }
   const isBlacktop = picked?.id === 'bt'
-  const current = isBlacktop ? { ...picked, id: btMode, unit: blacktopModes().find(m => m.id === btMode)?.unit ?? picked.unit } : picked
+  const isSixty = picked?.id === 'sx'
+  const current = isBlacktop ? { ...picked, id: btMode, unit: blacktopModes().find(m => m.id === btMode)?.unit ?? picked.unit }
+    : isSixty ? { ...picked, id: sxMode, unit: sixtyModes().find(m => m.id === sxMode)?.unit ?? picked.unit } : picked
   // (Friends on before the friends list is in: loading, not an empty board)
   const waitFriends = friendsOn && friendIds == null
   const { res: board, busy, failed, retry } = useBoard(current?.id, opts, waitFriends)
@@ -514,6 +521,7 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
 
         {boards && <SubTabs items={shown} value={picked.id} onPick={id => setPick(s => ({ ...s, [tab]: id }))} label="Boards" />}
         {isBlacktop && <SubTabs items={blacktopModes()} value={btMode} onPick={setBtMode} label="Game size" />}
+        {isSixty && <SubTabs items={sixtyModes()} value={sxMode} onPick={setSxMode} label="Sixty Feet board" />}
         {(overview || current?.id === 'grid') && <SubTabs items={onGrid ? GRID_SPORTS : SPORTS} value={dataSport} onPick={id => { setBoardSport(id); setOpen(null) }} label="Sport" />}
         {overview && positions.length > 0 && (/* (baseball's Grid is batters only: no picker there) */
           <SubTabs items={positions.map(x => ({ id: x, label: positionLabel(boardSport, x) }))} value={position} onPick={boardSport === 'baseball' ? setBaseballPos : setPosition} label="Position" />
