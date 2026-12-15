@@ -8,12 +8,12 @@ import { IS_APP } from './platform'
 //   ad_email_share_at  when he answered (ISO)
 // Nothing is sent anywhere yet: see the TODO in hashedEmailFor.
 
-// Kill switch: off until the Playwire call. Off, neither the prompt nor the Profile toggle shows,
-// and the privacy policy paragraph stays hidden. (?adconsent=1 turns it on for testing, localhost only;
-// it sticks for the tab, ?adconsent=0 ends it.)
-export const AD_EMAIL_LIVE = false
+// Kill switch. On (owner 12-15): the prompt, the Profile toggle and the privacy policy paragraph show, collecting
+// answers on the account now; nothing is sent to Playwire until the Ramp field is wired (hashedEmailFor's TODO).
+// Off, none of them shows.
+export const AD_EMAIL_LIVE = true
 // the privacy policy's "Last updated" date while it's on: set it to the day it goes live
-export const AD_EMAIL_DATE = 'December 22, 2026'
+export const AD_EMAIL_DATE = 'December 15, 2026'
 
 const devOn = () => {
   try {
