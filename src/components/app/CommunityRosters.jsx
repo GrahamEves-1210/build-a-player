@@ -86,7 +86,7 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
   const sharePick = id => { const r = saved.find(x => x.id === id); setShare(s => ({ ...s, pick: id, name: r?.name ?? s.file?.roster?.name ?? '', note: null })); sfx('tap') }
   const doShare = async () => {
     const roster = share.pick === 'file' ? (share.file?.ok ? share.file.roster : null) : loadRoster(share.pick)
-    if (!roster) { setShare(s => ({ ...s, note: share.pick === 'file' ? 'Choose a roster file first.' : 'This roster is no longer saved on this device.' })); sfx('deny'); return }
+    if (!roster) { setShare(s => ({ ...s, note: share.pick === 'file' ? 'Choose a roster file first.' : 'This roster is no longer saved.' })); sfx('deny'); return }
     setShare(s => ({ ...s, busy: true, note: null }))
     try {
       const { id: _id, ...file } = roster
@@ -101,7 +101,7 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
     <button type="button" className="bap-row ag-mrow era-mrow" aria-expanded={showFile || !ready} onClick={() => { setShowFile(v => !v); sfx('tap') }}>
       <span className="ag-mrow-ico" aria-hidden="true"><IconDoc size={20} /></span>
       <span className="bap-row-title">Import from file</span>
-      <span className="ag-mrow-end"><small>.JSON</small></span>
+      
     </button>
   )
 
@@ -141,7 +141,7 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
                   <span className="crr-rank">{i + 1}</span>
                   <span className="crr-txt">
                     <b>{r.name}</b>
-                    <small><span className="crr-by">{r.owner_name || 'Guest'}</span> · {dateOf(r.created_at)} · {r.teams} teams</small>
+                    <small><span className="crr-by">{r.owner_name || 'Guest'}</span>, {dateOf(r.created_at)}, {r.teams} teams</small>
                   </span>
                   <span className="crr-dl">{num(r.downloads)}</span>
                 </button>
@@ -164,7 +164,7 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
                     </label>
                     <input ref={editFileRef} className="era-file-in" type="file" accept=".json,application/json,text/plain" tabIndex={-1} aria-hidden="true"
                       onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; const v = await readFile(f, r.sport); if (v) { setEdit(x => ({ ...x, file: v, note: v.ok ? null : v.errors[0] })); sfx(v.ok ? 'tap' : 'deny') } }} />
-                    <button type="button" className="era-link" onClick={() => editFileRef.current?.click()}>{edit.file?.ok ? `New file: ${edit.file.summary.teams} teams · ${edit.file.summary.players} players` : 'Replace the file'}</button>
+                    <button type="button" className="era-link" onClick={() => editFileRef.current?.click()}>{edit.file?.ok ? `New file: ${edit.file.summary.teams} teams, ${edit.file.summary.players} players` : 'Replace the file'}</button>
                     {edit.note && <span className="era-note crr-note">{edit.note}</span>}
                     <span className="crr-btns">
                       <button type="button" className="ag-btn ag-btn--ghost" onClick={() => { setEdit(null); sfx('tap') }}>CANCEL</button>
@@ -176,7 +176,7 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
                   <div className="crr-panel" aria-live="polite">
                     {!open.v && <span className="crr-quiet">Checking the file...</span>}
                     {open.v?.ok && <>
-                      <span className="era-found">{open.v.summary.teams} teams · {open.v.summary.players} players · {sportWord}</span>
+                      <span className="era-found">{open.v.summary.teams} teams, {open.v.summary.players} players, {sportWord}</span>
                       {open.v.warnings.map((w, k) => <span key={k} className="crr-quiet">{w}</span>)}
                       {open.note && <span className="era-note crr-note">{open.note}</span>}
                       <button type="button" className="ag-btn era-key" onClick={() => use(r)}>USE THIS ROSTER</button>
@@ -211,12 +211,12 @@ export default function CommunityRosters({ sport, sportWord, install, fileFlow, 
           <div className="crr-picks" role="radiogroup" aria-label="Roster to share">
             {saved.map(r => (
               <button key={r.id} type="button" role="radio" aria-checked={share.pick === r.id} className={`crr-pick${share.pick === r.id ? ' is-on' : ''}`} onClick={() => sharePick(r.id)}>
-                <b>{r.name}</b><small>{r.teams} teams · {r.players} players</small>
+                <b>{r.name}</b><small>{r.teams} teams, {r.players} players</small>
               </button>
             ))}
             <button type="button" role="radio" aria-checked={share.pick === 'file'} className={`crr-pick${share.pick === 'file' ? ' is-on' : ''}`} onClick={() => { sharePick('file'); shareFileRef.current?.click() }}>
-              <b>{share.file?.ok ? share.file.summary.name : 'A file on this device'}</b>
-              <small>{share.file?.ok ? `${share.file.summary.teams} teams · ${share.file.summary.players} players` : 'Choose a .json roster file'}</small>
+              <b>{share.file?.ok ? share.file.summary.name : 'A roster file'}</b>
+              <small>{share.file?.ok ? `${share.file.summary.teams} teams, ${share.file.summary.players} players` : 'Choose a roster file'}</small>
             </button>
             <input ref={shareFileRef} className="era-file-in" type="file" accept=".json,application/json,text/plain" tabIndex={-1} aria-hidden="true"
               onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; const v = await readFile(f, sport); if (v) { setShare(s => ({ ...s, pick: 'file', file: v, name: v.ok ? v.roster.name : s.name, note: v.ok ? null : v.errors[0] })); sfx(v.ok ? 'tap' : 'deny') } }} />

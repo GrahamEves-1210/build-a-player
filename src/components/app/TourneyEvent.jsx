@@ -14,7 +14,7 @@ import './tourney.css'
 
 const fmt = n => Number(n || 0).toLocaleString('en-US')
 const WHY = {
-  signin: 'Sign in to enter', device: 'One entry per device', closed: 'Entry is closed', early: 'Entry is not open yet',
+  signin: 'Sign in to enter', device: 'One entry per phone or computer', closed: 'Entry is closed', early: 'Entry is not open yet',
   full: 'The field is full', off: 'Off today', offline: 'No connection. Try again', slow: 'One moment', started: 'It has started',
 }
 
@@ -29,12 +29,12 @@ function tnView(t, signedIn) {
   const prize = fmt(i.prizeMax ?? 10000)
   if (i.status === 'scheduled' || (i.status === 'open' && now < i.openAt)) {
     return { state: 'scheduled', sport, label: 'STARTS IN', big: clock(i.startAt - now), at: tnTime(i.startAt),
-      meta: `Entry opens ${tnTime(i.openAt)} · Winner takes ${prize} coins`, key: { kind: 'wait', word: 'OPENS', sub: tnTime(i.openAt) } }
+      meta: `Entry opens ${tnTime(i.openAt)}. Winner takes ${prize} coins`, key: { kind: 'wait', word: 'OPENS', sub: tnTime(i.openAt) } }
   }
   if (i.status === 'open') {
     const left = i.startAt - now
     return { state: 'open', sport, label: left > 0 ? 'STARTS IN' : 'STARTING', big: clock(left), at: tnTime(i.startAt),
-      meta: `${fmt(i.entrants)} entered · Rooms of 3 · Winner takes ${prize} coins`,
+      meta: `${fmt(i.entrants)} entered. Rooms of 3. Winner takes ${prize} coins`,
       key: me?.entered ? { kind: 'in', sub: left > 0 ? `${fmt(i.entrants)} ENTERED` : 'STARTING' }
         : left <= 0 ? { kind: 'wait', word: 'CLOSED', sub: 'STARTING' }
         : signedIn ? { kind: 'join', word: 'JOIN', sub: '' } : { kind: 'join', word: 'SIGN IN', sub: '' } }
@@ -46,16 +46,16 @@ function tnView(t, signedIn) {
       round: final ? 'FINAL' : `ROUND ${roundN}${rounds ? ` OF ${rounds}` : ''}`,
       roomsIn: (i.rooms ?? 0) - (i.roomsLeft ?? 0), rooms: i.rooms ?? 0,
       meta: i.roomsLeft ? `${fmt(i.rooms - i.roomsLeft)} of ${fmt(i.rooms)} room${i.rooms === 1 ? '' : 's'} decided` : 'Next round being drawn',
-      key: me?.entered && me.alive ? { kind: 'room', word: 'YOUR ROOM', sub: final ? 'THE FINAL' : `ROUND ${roundN}` }
+      key: me?.entered && me.alive ? { kind: 'room', word: 'STILL IN', sub: final ? 'THE FINAL' : `ROUND ${roundN}` }
         : me?.entered ? { kind: 'out', word: 'OUT', sub: `ROUND ${me.outRound}` }
         : null }   // (a watcher: the players left are the panel, and they open the bracket)
   }
   const nx = tnNext(i)
   const champ = i.status === 'done' && i.champion
   return { state: 'final', sport, champ: champ ? i.champion : null, off: champ ? null : i.reason === 'few' ? 'NOT ENOUGH PLAYERS' : i.reason === 'off' ? 'CALLED OFF' : 'NO CHAMPION',
-    meta: champ ? `Won a field of ${fmt(i.entrants)} · ${fmt(i.prize ?? i.prizeMax)} coins` : i.reason === 'few' ? 'Not enough entrants to play' : 'No title awarded today',
+    meta: champ ? `Won a field of ${fmt(i.entrants)}, ${fmt(i.prize ?? i.prizeMax)} coins` : i.reason === 'few' ? 'Not enough entrants to play' : 'No title awarded today',
     next: { sport: (TN_SPORT_NAME[nx.sport] ?? '').toUpperCase(), at: tnTime(nx.startAt), day: tnDayWord(nx.startAt, now), in: clock(nx.startAt - now) },
-    key: t.me?.champion ? { kind: 'title', word: 'YOUR TITLE', sub: `${fmt(i.prize)} COINS` }
+    key: t.me?.champion ? { kind: 'title', word: 'CHAMPION', sub: `${fmt(i.prize)} COINS` }
       : (i.rounds ?? i.round) > 0 && i.status === 'done' ? { kind: 'results', word: 'RESULTS', sub: 'TODAY' } : null }
 }
 
@@ -130,7 +130,7 @@ export default function TourneyEvent({ where = 'card' }) {
           // (owner 12-04: after the final the card looks ahead: the next one's sport and clock, laid out like the
           // countdown before a start; today's result is one line under it)
           <div className="tn-ev-stat">
-            <small>NEXT · {v.next.sport} · {v.next.day}</small>
+            <small>NEXT: {v.next.sport}, {v.next.day}</small>
             <b className="tn-ev-clock">{v.next.in}</b>
             <span className="tn-ev-at">{v.next.at}</span>
           </div>

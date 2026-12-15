@@ -180,7 +180,7 @@ function ChemLines({ kit, chem, pend, risk = null }) {
     <div className="au-chemlines">
       <span className="au-chemhead is-on">
         <ChemMark size={13} /><b>CHEMISTRY</b>
-        <span>{links.length} LINK{links.length === 1 ? '' : 'S'} · {up} SLOT{up === 1 ? '' : 'S'} UP A GRADE</span>
+        <span>{links.length} LINK{links.length === 1 ? '' : 'S'}, {up} SLOT{up === 1 ? '' : 'S'} UP A GRADE</span>
         <strong>{signed1(total)} OVR</strong>
       </span>
       {rows.map(l => (risk && !l.pend && l.team === risk.team
@@ -202,7 +202,7 @@ function ChemCue({ mine, rival, rivalP, me }) {
   if (rival && rivalP) return (
     <span className="au-chemcue is-rival">
       <em><ChemMark size={12} />CHEMISTRY FOR</em>
-      <b><Name p={rivalP} me={me} /> · HAS {rival.names.join(' + ')}</b>
+      <b><Name p={rivalP} me={me} /> HAS {rival.names.join(' + ')}</b>
       <em>{pendWorth(rival)}</em>
     </span>
   )
@@ -663,7 +663,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                     return chem.links.length > 0 && (
                       <span className="au-draw-chem" style={{ '--at': `${n ? 700 + k * DRAW_STEP_MS + 300 : 0}ms` }}>
                         <ChemRail types={m.types} links={chem.links} />
-                        {chem.links.map(l => <ChemRow key={l.team} kit={kit} l={l} worth={`${linkWorth(l)} · ${signed1(l.ovr)} OVR`} />)}
+                        {chem.links.map(l => <ChemRow key={l.team} kit={kit} l={l} worth={`${linkWorth(l)}, ${signed1(l.ovr)} OVR`} />)}
                       </span>
                     )
                   })()}

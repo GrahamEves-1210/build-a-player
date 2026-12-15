@@ -37,7 +37,7 @@ export function CallBar({ offense, options, picked = null, onPick, ms = CALL_MS,
   }, [ms]) // eslint-disable-line
   return (
     <div className={`lc-bar ${offense ? 'is-off' : 'is-def'}`} role="group" aria-label={offense ? 'Call the play' : 'Call the defense'}>
-      <span className="lc-head">{head ?? (offense ? 'ON O · CALL IT' : 'ON D · CALL IT')}<i ref={bar} className="lc-time" style={smooth ? undefined : { transform: `scaleX(${left})` }} /></span>
+      <span className="lc-head">{head ?? (offense ? 'ON O. CALL IT' : 'ON D. CALL IT')}<i ref={bar} className="lc-time" style={smooth ? undefined : { transform: `scaleX(${left})` }} /></span>
       <div className="lc-opts" style={{ gridTemplateColumns: `repeat(${options.length > 4 ? 3 : options.length}, minmax(0, 1fr))` }}>
         {options.map(opt => {
           const o = typeof opt === 'string' ? opt : opt.v

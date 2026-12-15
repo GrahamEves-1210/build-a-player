@@ -52,7 +52,7 @@ function AppLockerApp({ onClose }) {
             <span className="lk-hero-name"><NameTag self name={name} /></span>
           </div>
           <div className="lk-hero-win">
-            <span><b>VICTORY</b>{itemById(v.fx)?.name ?? 'Confetti'} · {itemById(v.sound)?.name ?? 'Air Horn'}</span>
+            <span><b>VICTORY</b>{itemById(v.fx)?.name ?? 'Confetti'}, {itemById(v.sound)?.name ?? 'Air Horn'}</span>
             <button className="ag-chip" onClick={() => previewVictory(v.fx, v.sound)}><IconPlay size={12} /> PLAY IT</button>
           </div>
           <span className="lk-hero-count">{owned.filter(i => !i.free).length} OWNED</span>
@@ -145,7 +145,7 @@ function AppLockerWeb({ onClose }) {
           <span className="lk-hero-name"><NameTag self name={name} /></span>
         </div>
         <div className="lk-hero-win">
-          <span><b>VICTORY</b>{itemById(v.fx)?.name ?? 'Confetti'} · {itemById(v.sound)?.name ?? 'Air Horn'}</span>
+          <span><b>VICTORY</b>{itemById(v.fx)?.name ?? 'Confetti'}, {itemById(v.sound)?.name ?? 'Air Horn'}</span>
           <button className="ag-chip" onClick={() => previewVictory(v.fx, v.sound)}><IconPlay size={12} /> PLAY IT</button>
         </div>
         <span className="lk-hero-count">{owned.filter(i => !i.free).length} items owned</span>

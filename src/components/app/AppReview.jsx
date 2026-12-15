@@ -112,7 +112,7 @@ export default function AppReview({ onClose }) {
                 <span className="rv-card-stars" aria-label={`${r.stars} out of 5 stars`}>{Array.from({ length: r.stars }, (_, i) => <Star key={i} />)}</span>
                 {r.title && <b className="rv-card-title">{r.title}</b>}
                 <blockquote>{r.text}</blockquote>
-                <figcaption>{r.name}{r.source && <span> · {r.source}</span>}</figcaption>
+                <figcaption>{r.name}{r.source && <span>, {r.source}</span>}</figcaption>
               </figure>
             ))}
           </div>

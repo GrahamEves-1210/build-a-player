@@ -25,14 +25,14 @@ export default function BlacktopWeek() {
   const at = uid ? res.rows.findIndex(r => r.uid === uid) : -1
   return (
     <section className="btw" aria-label="Rating gained this week">
-      <div className="btl-sec"><span className="btl-sec-title">THIS WEEK · ONLINE RATING</span><span className="btw-left">{weekLeft()}</span></div>
+      <div className="btl-sec"><span className="btl-sec-title">THIS WEEK, ONLINE RATING</span><span className="btw-left">{weekLeft()}</span></div>
       {top.length === 0
         ? <p className="btr-empty"><b>NO RATED GAMES YET</b><span>RATING GAINED IN BLACKTOP SINCE MONDAY</span></p>
         : <div className="btw-list" role="list">
             {top.map((r, i) => <Row key={r.uid} r={r} place={i + 1} me={r.uid === uid} />)}
             {at >= BTW_SHOWN && <Row r={res.rows[at]} place={at + 1} me />}
           </div>}
-      <p className="btw-note">TOP 3 PAID · <b>{BTW_COINS.map(n => n.toLocaleString('en-US')).join(' · ')}</b> COINS · ENDS SUNDAY MIDNIGHT ET</p>
+      <p className="btw-note">TOP 3 PAID <b>{BTW_COINS.map(n => n.toLocaleString('en-US')).join(' / ')}</b> COINS. ENDS SUNDAY MIDNIGHT ET</p>
     </section>
   )
 }

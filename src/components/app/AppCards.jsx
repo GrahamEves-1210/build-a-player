@@ -211,7 +211,7 @@ function SetTile({ s, onOpen, i }) {
         ? <><img src={s.logo} alt={s.short} className="ag-set-tile-logo" loading="lazy" /></>
         : <><span className="ag-set-kind-title">{s.title}</span><span className="ag-set-kind-sub">{s.sub}</span></>}
       <span className="ag-set-tile-bar"><span style={{ width: `${(s.owned / s.total) * 100}%` }} /></span>
-      <span className="ag-set-tile-n">{s.owned}/{s.total}{s.kind !== 'team' && !done ? ` · ${setReward(s.total)} XP` : ''}</span>
+      <span className="ag-set-tile-n">{s.owned}/{s.total}{s.kind !== 'team' && !done ? `, ${setReward(s.total)} XP` : ''}</span>
       {done && (s.claimed ? <span className="ag-set-tick"><IconCheck size={12} /></span> : <span className="ag-set-gift"><IconGift size={14} /></span>)}
     </button>
   )
@@ -300,7 +300,7 @@ export default function AppCards({ sport: startSport, onClose }) {
     const posOrder = Object.keys(openData.pools)
     const groups = new Map()
     for (const c of sorted) {
-      const k = `${openData.posLabel[c.pos]} · ${c.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
+      const k = `${openData.posLabel[c.pos]}, ${c.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
       if (!groups.has(k)) groups.set(k, { cards: [], order: posOrder.indexOf(c.pos) * 2 + (c.mode === 'all-time' ? 1 : 0) })
       groups.get(k).cards.push(c)
     }
@@ -311,7 +311,7 @@ export default function AppCards({ sport: startSport, onClose }) {
     <div className={`ag-screen ag-screen--${startSport} ovh-sticky`}>
       <div className="ag-screen-head">
         <div>
-          <span className="ag-eyebrow">COLLECTION · {data ? totals.owned : Object.keys(p.cards).length} CARDS</span>
+          <span className="ag-eyebrow">{data ? totals.owned : Object.keys(p.cards).length} CARDS</span>
           <h1 className="ag-h1">Cards</h1>
         </div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
@@ -367,9 +367,9 @@ export default function AppCards({ sport: startSport, onClose }) {
               <span className="ag-set-name">{openSet.title}</span>
               <span className="ag-set-count">{openSet.owned}/{openSet.total}</span>
             </div>
-            <div className="ag-set-sub">{openSet.sport === 'bucket' ? 'Basketball' : openSet.sport === 'soccer' ? 'Soccer' : openSet.sport === 'baseball' ? 'Baseball' : 'Football'} · {openSet.sub} · worth {setReward(openSet.total)} XP</div>
+            <div className="ag-set-sub">{openSet.sport === 'bucket' ? 'Basketball' : openSet.sport === 'soccer' ? 'Soccer' : openSet.sport === 'baseball' ? 'Baseball' : 'Football'}, {openSet.sub}, worth {setReward(openSet.total)} XP</div>
             {openSet.owned === openSet.total && !openSet.claimed && (
-              <button className="ag-btn ag-btn--gold ag-set-claim" onClick={() => claim(openSet)}><IconGift size={18} /> SET COMPLETE · CLAIM <span className="gain"><XpIco /> +{setReward(openSet.total)}</span></button>
+              <button className="ag-btn ag-btn--gold ag-set-claim" onClick={() => claim(openSet)}><IconGift size={18} /> SET COMPLETE: CLAIM <span className="gain"><XpIco /> +{setReward(openSet.total)}</span></button>
             )}
             <div className="ag-ct-grid">
               {sections.map(sec => (

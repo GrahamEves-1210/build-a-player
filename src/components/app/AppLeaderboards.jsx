@@ -98,7 +98,7 @@ function Podium({ rows, me, unit, prizes, tierSub }) {
         return (
           <div key={r.uid ?? `${r.name}-${i}`} className={`lbd-pod-spot lbd-pod-spot--${i + 1}${r.uid && r.uid === me ? ' is-me' : ''}`}>
             <AvatarBadge name={r.name} uid={r.uid} size={i === 0 ? 58 : 46} className="lbd-pod-av" />
-            <span className="lbd-pod-name"><NameTag name={r.name || 'Player'} uid={r.uid} /></span>
+            <span className="lbd-pod-name"><NameTag name={r.name || 'Guest'} uid={r.uid} /></span>
             <span className="lbd-pod-block">
               <b className="lbd-pod-rank">{i + 1}</b>
               <span className="lbd-pod-val">{r.display}<i>{prizes && r.coins ? <><IconCoin size={12} />{r.coins.toLocaleString()}</> : tierSub && r.sub ? <span style={{ color: TIER_COLOR[r.sub] }}>{r.sub.toUpperCase()}</span> : unit.length <= 8 ? unit : r.sub ?? ""}</i></span>
@@ -121,7 +121,7 @@ function goPlay(to, sport, boardSport) {
 // The player's own line: the one thing on the page that's about them
 // (the strip is always there and always one height, loading or not, so the board under it never moves)
 function Standing({ boardId, board, unit, p, sport, boardSport }) {
-  const name = p.signedIn ? getUsername(p.user) || 'Player' : 'Guest'
+  const name = p.signedIn ? getUsername(p.user) || 'Guest' : 'Guest'
   const play = PLAY[boardId]
   if (!p.signedIn) return (
     <section className="lbd-me lbd-me--out">
@@ -156,14 +156,14 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
   const next = boardId === 'rating' ? nextTier(mine.value) : null
   const chase = mine.rank === 1 ? 'FIRST PLACE'
     : next ? `${gapText(next[0] - mine.value)} TO ${next[1].toUpperCase()}`
-    : ahead ? `${gapText(ahead.value - mine.value)} BEHIND ${(ahead.name || 'Player').toUpperCase()}`
+    : ahead ? `${gapText(ahead.value - mine.value)} BEHIND ${(ahead.name || 'Guest').toUpperCase()}`
     : null
   return (
     <section className="lbd-me">
       <span className="lbd-me-rank"><i>#</i>{mine.rank.toLocaleString()}</span>
       <span className="lbd-me-mid">
         <span className="lbd-me-who"><AvatarBadge self name={name} size={26} /><NameTag name={name} self /></span>
-        {chase && <span className="lbd-me-chase">{tier && <b style={{ color: TIER_COLOR[tier] }}>{tier.toUpperCase()}</b>}{tier && ' · '}{chase}</span>}
+        {chase && <span className="lbd-me-chase">{tier && <b style={{ color: TIER_COLOR[tier] }}>{tier.toUpperCase()}</b>}{tier && ', '}{chase}</span>}
       </span>
       <span className="lbd-me-val">{mine.display}<i>{unit}</i></span>
     </section>
@@ -176,7 +176,7 @@ function Row({ r, i, me, style, tierSub, prizes }) {
       <span className="lbd-rank">{i + 1}</span>
       <AvatarBadge name={r.name} uid={r.uid} size={32} className="lbd-av" />
       <span className="lbd-name">
-        <NameTag name={r.name || 'Player'} uid={r.uid} />
+        <NameTag name={r.name || 'Guest'} uid={r.uid} />
         {r.pro && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
       </span>
       {prizes
@@ -228,7 +228,7 @@ function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onE
   // (a refresh: a small word in the head, never the skeleton over rows already read)
   const head = (
     <div className="lbd-head" style={{ order: -1 }}>
-      <span>PLAYER{busy && <em className="lbd-upd" role="status">UPDATING</em>}{failed && <button className="lbd-upd is-err" onClick={retry}>NOT UPDATED · RETRY</button>}</span>
+      <span>PLAYER{busy && <em className="lbd-upd" role="status">LOADING</em>}{failed && <button className="lbd-upd is-err" onClick={retry}>COULDN'T LOAD. RETRY</button>}</span>
       <span>{unit}</span>
     </div>
   )
@@ -259,8 +259,8 @@ function RecordRow({ b, opts, wait, onOpen, style }) {
       <span className="lbd-rec-label">{b.label}</span>
       <span className="lbd-rec-holder">
         {board == null ? <><i className="lbd-sk lbd-sk-rec-av" /><i className="lbd-sk lbd-sk-rec-name" /></>
-          : top ? <><AvatarBadge name={top.name} uid={top.uid} size={22} /><NameTag name={top.name || 'Player'} uid={top.uid} link={false} />{top.pro && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}</>
-          : <span className="lbd-rec-none">{board.error ? "Didn't load · tap to retry" : 'Open'}</span>}
+          : top ? <><AvatarBadge name={top.name} uid={top.uid} size={22} /><NameTag name={top.name || 'Guest'} uid={top.uid} link={false} />{top.pro && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}</>
+          : <span className="lbd-rec-none">{board.error ? "Couldn't load. Tap to retry" : 'Open'}</span>}
       </span>
       <span className="lbd-rec-val">{board == null ? <i className="lbd-sk lbd-sk-rec-val" /> : top ? top.display : <b className="lbd-rec-dash">–</b>}<i>{b.unit}</i></span>
     </button>
@@ -376,7 +376,7 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
           {open && (
             <div className="lbd-open">
               <button className="lbd-back" onClick={() => { setOpen(null); sfx('tap') }} aria-label="Back to the records"><IconArrow size={16} style={{ transform: 'rotate(180deg)' }} /></button>
-              <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(' · ')}</i></h2>
+              <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(', ')}</i></h2>
             </div>
           )}
         </div>
@@ -522,7 +522,7 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
         {open && (
           <button className="lbd-back" onClick={() => { setOpen(null); sfx('tap') }}><IconArrow size={16} style={{ transform: 'rotate(180deg)' }} /> RECORDS</button>
         )}
-        {open && <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(' · ')}</i>{open.note && <em>{open.note}</em>}</h2>}
+        {open && <h2 className="lbd-title">{open.label}<i>{(boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(', ')}</i>{open.note && <em>{open.note}</em>}</h2>}
 
         {tab === 'today' && current?.id === 'cup' && <div className="lbd-left">{cupLeft()}</div>}
         {current && <Standing boardId={current.id} board={board} unit={current.unit} p={p} sport={sport} boardSport={dataSport} />}

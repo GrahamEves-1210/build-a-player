@@ -33,8 +33,8 @@ export default function AppSandbox({ on, onToggle: toggle, onCustomize, compact 
         <span className="ag-sandbox-txt">
           <span className="ag-sandbox-title">SANDBOX{on && <i>ON</i>}{locked && <i className="sb-lock">{priceOf(gate).toLocaleString()} COINS</i>}</span>
           <span className="ag-sandbox-sub">{mode
-            ? (on ? `Your ratings, your rules. This ${mode === 'College Football' || mode === 'College Basketball' ? 'season' : mode.toLowerCase()} is marked SANDBOX: no XP or coins.` : locked ? `Unlock it for ${mode} and build whoever you want.` : `Edit any player's ratings. Sandbox ${runsOf(mode)} earn no XP or coins.`)
-            : (on ? 'Your ratings, your rules. This season won\'t save.' : 'Edit any player\'s ratings. Sandbox seasons don\'t save.')}</span>
+            ? (on ? `This ${mode === 'College Football' || mode === 'College Basketball' ? 'season' : mode.toLowerCase()} is marked SANDBOX: no XP or coins.` : locked ? `Unlock it for ${mode} and build whoever you want.` : `Edit any player's ratings. Sandbox ${runsOf(mode)} earn no XP or coins.`)
+            : (on ? 'This season won\'t save.' : 'Edit any player\'s ratings. Sandbox seasons don\'t save.')}</span>
         </span>
         <span className={`ag-switch${on ? ' is-on' : ''}`} aria-hidden="true"><span /></span>
       </button>
@@ -46,7 +46,7 @@ export default function AppSandbox({ on, onToggle: toggle, onCustomize, compact 
       )}
       {on && starters?.team && (
         <button className={`ag-sandbox-starters${starters.team.on ? ' is-on' : ''}`} role="switch" aria-checked={starters.team.on} disabled={starters.locked} aria-label={starters.locked ? 'One Team. Reset the build to change it' : 'One Team'} onClick={() => starters.team.onToggle(!starters.team.on)}>
-          <span className="ag-sandbox-starters-lbl">{starters.team.on && starters.team.short ? `ONE TEAM · ${starters.team.short}` : 'ONE TEAM'}{starters.locked && <i>RESET TO CHANGE</i>}</span>
+          <span className="ag-sandbox-starters-lbl">{starters.team.on && starters.team.short ? `ONE TEAM, ${starters.team.short}` : 'ONE TEAM'}{starters.locked && <i>RESET TO CHANGE</i>}</span>
           <span className={`ag-switch${starters.team.on ? ' is-on' : ''}`} aria-hidden="true"><span /></span>
         </button>
       )}
@@ -79,10 +79,10 @@ export function SandboxBuy({ item, onClose, onUnlocked }) {
   return createPortal(
     <div className="ll-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ll-sheet sb-buy" role="dialog" aria-modal="true" aria-labelledby="sb-buy-title">
-        <div className="ll-head"><span className="ag-eyebrow">UNLOCK · {i.mode.toUpperCase()}</span><button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={15} /></button></div>
+        <div className="ll-head"><span className="ag-eyebrow">UNLOCK {i.mode.toUpperCase()}</span><button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={15} /></button></div>
         <h2 className="ll-title" id="sb-buy-title"><IconFlask size={22} /> Sandbox in {i.mode}</h2>
         <p className="ll-body">Edit any player's ratings and build whoever you want, in every {i.mode} from now on. Sandbox {runsOf(i.mode)} are just for fun: no XP or coins, and they're marked SANDBOX.</p>
-        <div className="sb-buy-price"><span className="sb-coin">BAP</span><b>{price.toLocaleString()}</b><small>You have {coins.toLocaleString()}</small></div>
+        <div className="sb-buy-price"><span className="sb-coin">BAP</span><b>{price.toLocaleString()}</b><small>{coins.toLocaleString()} on hand</small></div>
         {err && <p className="sb-buy-err">{err}</p>}
         <div className="ll-actions">
           {short > 0

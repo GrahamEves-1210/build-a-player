@@ -51,7 +51,7 @@ const known = (id, slot) => (itemById(id)?.slot === slot ? id : null)
 
 export function NameText({ name, color, fx, className = '' }) {
   const nc = known(color, 'nameColor'), nfx = known(fx, 'nameFx')
-  const text = name || 'Player'
+  const text = name || 'Guest'
   const wave = nfx === 'nfx-wave'
   const el = (
     <span className={`nt${nc ? ` ${nc} nt-colored` : ''}${nfx ? ` ${nfx}` : ''}${className ? ` ${className}` : ''}`} data-text={text} style={wave ? { '--n': [...text].length } : undefined}>
@@ -95,7 +95,7 @@ function NameTagBare({ name, cos, uid = null, self = false, plate = true, classN
   if (!link || self || !uid || uid === me) return tag
   const open = e => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new CustomEvent('bap:player', { detail: { id: uid, username: name } })) }
   return (
-    <span className="ntag-link" role="button" tabIndex={0} aria-label={`${name || 'Player'}'s profile`} onClick={open}
+    <span className="ntag-link" role="button" tabIndex={0} aria-label={`${name || 'Guest'}'s profile`} onClick={open}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') open(e) }}>{tag}</span>
   )
 }
