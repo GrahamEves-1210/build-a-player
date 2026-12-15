@@ -6,7 +6,7 @@ import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
 import { paint3d, mask3d } from '../lib/fig3d'
-import { kitOf, sleeveBands, cuffStrokes } from '../lib/kitStripes'
+import { kitOf, sleeveBands } from '../lib/kitStripes'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
 // The lineman's figure (public/ol-silhouette.webp), set in a wide two-point pass set: the team colors laid over
@@ -30,6 +30,8 @@ const SLEEVE_L = 'M174.5 228L166 240L159 250L155 260L152 270L151 280L147 290L145
 const SLEEVE_R = 'M641 236.5L647 240L653 250L658 260L660 270L664 280L666 290L667 300L667 310L666 320L664 330L661.5 334.5L658.5 338L654 343.5L648 347.5L637.5 355L630.5 358L626 360L619 364L612.5 368.5L604.5 372.5L599.5 376.5L596 380L589 385.5L585.5 390L582 395.5L578.5 399.5L574.5 406L570.5 412.5L568.5 416.5L566 422L565 426.5L565.5 423.5L572 406.5L578 392L589 374.5L600 353.5L614 327L622 306.5L625.5 297L635 271.5L639 256L641 247Z'
 
 // each sleeve's hem: the stretch of its outline that crosses the arm (the lit figure's sleeve stripes follow it)
+// a kit's bands across the shoulder cap: one line per band, centred on d and stepped along (nx, ny)
+const capBands = (bands, d, nx, ny) => { const m = (bands[0][0] + bands[bands.length - 1][1]) / 2; return bands.map(([a, b, c], i) => { const o = (a + b) / 2 - m; return <path key={i} d={d} fill="none" stroke={c} strokeWidth={b - a} transform={`translate(${(o * nx).toFixed(2)} ${(o * ny).toFixed(2)})`} /> }) }
 const hemOf = (d, from, to) => 'M' + d.slice(d.indexOf('L' + from) + 1, d.indexOf('L' + to) + to.length + 1)
 const HEM_L = hemOf(SLEEVE_L, '145.5 324.5', '232 409')
 const HEM_R = hemOf(SLEEVE_R, '661.5 334.5', '565 426.5')
@@ -190,8 +192,9 @@ export default function OLFigureOverlay({ build, fig3d = null, numberNudgePx = n
           {/* (cut to the sleeve and the jersey together: the hem runs across both, from the outside of the arm to the armpit) */}
           <defs><clipPath id="ol3d-sl"><path d={SLEEVE_L} /><path d={JERSEY_CLIP_D} /></clipPath><clipPath id="ol3d-sr"><path d={SLEEVE_R} /><path d={JERSEY_CLIP_D} /></clipPath></defs>
           {/* up on the cap of the shoulder, where the owner drew them (12-15): not down at the hem */}
-          <g clipPath="url(#ol3d-sl)">{cuffStrokes(bands, kit.body, 'M131 280Q170 330 221 370')}</g>
-          <g clipPath="url(#ol3d-sr)">{cuffStrokes(bands, kit.body, 'M673 270Q652 322 615 365')}</g>
+          {/* (each band its own line, stepped toward the shoulder: cuffStrokes paints both sides of a line, which doubled them) */}
+          <g clipPath="url(#ol3d-sl)">{capBands(bands, 'M131 280Q170 330 221 370', 0.707, -0.707)}</g>
+          <g clipPath="url(#ol3d-sr)">{capBands(bands, 'M673 270Q652 322 615 365', -0.853, -0.52)}</g>
         </>) : null })()}
 
         {/* The chest: the nickname under the V collar, the number below it, between his arms; he's square to the camera */}
