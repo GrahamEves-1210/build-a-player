@@ -93,5 +93,5 @@ html:is(.is-app, .app-look) .dv3-week-row { border-top-color: var(--tl-edge); }
 /* (owner 12-15) no top light on the wheels (the spin reels, the team picker's reel): removed above. */
 /* the spun player's card on the build screen: its own light, brighter than a panel's (a lit team-colour plate) */
 html:is(.is-app, .app-look) .spin-panel .qb-reveal-card.qb-reveal-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32) !important; }
-/* the trait chips: their thin grade-coloured outline lightens along the top, a light tint of its own colour */
-html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border-top-color: color-mix(in srgb, var(--chip-col, #888) 45%, #fff) !important; }
+/* the trait chips: no grade-coloured outline (owner 12-15); their own hairline lightens along the top */
+html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border-top-color: var(--tl-edge, rgba(226, 234, 255, .36)) !important; }
