@@ -5591,7 +5591,12 @@ html.ag-sport-leaving .ag-home-inner > *:not(.ag-sport):not(.ag-hud) { opacity: 
 @keyframes ag-fig-in { from { opacity: 0; translate: var(--from, 14px) 0; } }
 .ag-platform { bottom: 48px; }
 .ag-stage .ag-live-count { position: absolute; left: 12px; top: 12px; bottom: auto; z-index: 5; display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; font-family: var(--ag-body); font-size: 18px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
-.ag-stage .ag-howto { position: absolute; right: 10px; top: 9px; z-index: 5; margin: 0; background: rgba(0,0,0,.55); }
+/* How to play (website): the online count's look, a plain icon and words on the stage, no pill or green chip (owner 12-15) */
+.ag-stage .ag-howto { position: absolute; right: 4px; top: 4px; z-index: 5; margin: 0; gap: 7px; padding: 8px; border: 0; border-radius: 6px; background: none;
+  font-family: var(--ag-body); font-size: 16px; font-weight: 700; line-height: 1; letter-spacing: 0; text-transform: none; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.ag-stage .ag-howto .ag-howto-ico { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+.ag-stage .ag-howto .ag-howto-ico circle:last-child { fill: currentColor; }
+@media (hover: hover) and (pointer: fine) { .ag-stage .ag-howto:hover { background: none; color: #fff; text-decoration: underline; text-underline-offset: 4px; } }
 html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: none; animation: none; }
 .ag-live-count .ag-live-ico { flex: none; width: 1.1em; height: 1.1em; fill: currentColor; margin-top: -1px; }
 .ag-stage .ag-positions {
@@ -5794,6 +5799,7 @@ html.app-look .ag-potd-row .potd-sk-av { margin: 2px 2px 2px 4px; }   /* (the fa
   html.app-look .ag-sport { margin: 0; border-radius: var(--hm-r); }
   html.app-look .ag-stage { border-radius: var(--hm-r); }
   html.app-look .ag-stage .ag-live-count { left: 14px; top: 14px; font-size: 20px; }
+  html.app-look .ag-stage .ag-howto { right: 6px; top: 6px; font-size: 18px; }
   html.app-look .ag-modes { padding: 0; }
   html.app-look .ag-mode { min-height: 134px; }
   html.app-look .ag-mode-faces { height: 84px; }

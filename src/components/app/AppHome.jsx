@@ -744,7 +744,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           <OnlineNow />
           {/* the website doesn't open the tutorial by itself (cleared browser data
               would bring it back every visit): it's here when someone wants it */}
-          {!IS_APP && <button className="ag-howto" onClick={() => { sfx('tap'); startTutorial() }}><span aria-hidden="true">?</span> HOW TO PLAY</button>}
+          {!IS_APP && <button className="ag-howto" onClick={() => { sfx('tap'); startTutorial() }}><svg className="ag-howto-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" /><circle cx="12" cy="17.2" r=".4" /></svg>How to play</button>}
           <div className={`ag-figure ag-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position} style={{ '--from': `${dir.current * 14}px` }}>
             {isBucket || isSoccer || isBaseball
               ? renderBucketFigure?.(position, ready, fast || picked)
