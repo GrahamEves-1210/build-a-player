@@ -314,17 +314,39 @@ function legendsField(def, sport, pool, league, r) {
   const key = new Map(legends.map(p => [p, rate(p) + (r() - 0.5) * 2 * AT_SHUFFLE]))
   return legends.sort((a, b) => key.get(b) - key.get(a)).slice(0, lines.length).map((p, i) => ({ name: p.name, team: p.team, value: lines[i] }))
 }
-// the year's lines at the position (his own not among them); `league`: an All-Time season, see legendsField
-export function leaderField({ sport, pos, pool, seed, league = null }) {
+// the year's lines at the position (his own not among them); `league`: an All-Time season, see legendsField.
+// `lines`: the season's lines already drawn for named players ({ [name]: { [stat]: value } }: basketball's award
+// contenders, lib/bucketAwards bucketLeagueLines). A player there shows that number here, so the MVP card and the
+// leaders list never disagree.
+export function leaderField({ sport, pos, pool, seed, league = null, lines = null }) {
   const def = LEADER_STAT[sport]?.[pos]
   if (!def) return null
   const r = seeded(`leaders-${seed}`)
-  return league && league !== pool ? legendsField(def, sport, pool, league, r) : fieldOf(def, sport, pool, r)
+  const field = league && league !== pool ? legendsField(def, sport, pool, league, r) : fieldOf(def, sport, pool, r)
+  return lines ? field.map(x => (lines[x.name]?.[def.key] != null ? { ...x, value: lines[x.name][def.key] } : x)) : field
 }
-export function leaderBoard({ sport, pos, pool, seed, you, league = null }) {
+export function leaderBoard({ sport, pos, pool, seed, you, league = null, lines = null }) {
   const def = LEADER_STAT[sport]?.[pos]
   if (!def) return null
-  return boardOf(def, leaderField({ sport, pos, pool, seed, league }), you)
+  return boardOf(def, leaderField({ sport, pos, pool, seed, league, lines }), you)
+}
+// Football: a season award's men at the leaders list's stats (utils/simulation calc*Result → leaderBoard `lines`),
+// so the award card and the list agree. The award's men ({ [name]: { seasonRushYds: … } }, lib/seasonFacts leaderBoard `lines`):
+// the winner (an All-Pro: the whole team shown) at the number his award card shows
+const AWARD_STAT = { passYds: 'seasonPassYds', rushYds: 'seasonRushYds', recYds: 'seasonRecYds', sacks: 'seasonSacks', tackles: 'seasonTackles', pancakes: 'seasonPancakes', points: 'seasonPoints' }
+export function nflAwardLeaderLines(award) {
+  if (!award) return null
+  const out = {}
+  const add = (who, st, defense) => {
+    if (!who?.name || who.isUser || !st) return
+    const line = (out[who.name] ??= {})
+    for (const [k, key] of Object.entries(AWARD_STAT)) if (st[k] != null) line[key] = st[k]
+    if (defense && st.ints != null) line.seasonINTs = st.ints   // (a defender's picks; a quarterback's ints are thrown)
+  }
+  if (award.line) award.line.forEach(p => add(p, p.stats, false))   // OL / K All-Pro teams
+  else add(award.winner, award.winnerStats, award.winnerStats?.totalYds == null)
+  if (award.protector?.winner) add(award.protector.winner, award.protector.winnerStats, false)
+  return Object.keys(out).length ? out : null
 }
 export const leaderStatKey = (sport, pos) => LEADER_STAT[sport]?.[pos]?.key ?? null
 

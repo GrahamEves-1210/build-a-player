@@ -543,6 +543,8 @@ export function calcMVPResult(result, isAllTime = false, teamShort = null) {
     wins: winnerWins,
     losses: 17 - winnerWins,
     totalYds: winnerTotalYds,
+    // (his passing share of the total: the League Leaders list shows him at this, SimPage awardLeaderLines)
+    passYds: winnerTotalYds - ri(150, 550),
     tds: winnerTDs,
     ints: winnerINTs,
     compPct: winnerCompPct,

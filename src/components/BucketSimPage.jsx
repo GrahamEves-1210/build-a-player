@@ -815,8 +815,9 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   const [revealed,    setRevealed]    = useState(0)
   const [awardsPhase, setAwardsPhase] = useState(0)
   const allDone = director ? dr.done : revealed === games.length
-  // the scoring leaders, worked out once the season is in (the stat block's rank tag and the leaders list)
-  const board = useMemo(() => (allDone && director && pool ? leaderBoard({ sport: 'bucket', pos: result.position, pool, seed: director.seed, you: { name: userName, team: team?.short, value: ppg }, league: isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null }) : null), [allDone]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the scoring leaders, worked out once the season is in (the stat block's rank tag and the leaders list). The award
+  // contenders score what their award lines say (awards.lines): one line per player on the whole page
+  const board = useMemo(() => (allDone && director && pool ? leaderBoard({ sport: 'bucket', pos: result.position, pool, seed: director.seed, you: { name: userName, team: team?.short, value: ppg }, league: isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null, lines: awards?.lines }) : null), [allDone, awards]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!allDone || adsDisabled || window.innerWidth > 768) return

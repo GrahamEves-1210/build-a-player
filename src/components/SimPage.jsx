@@ -44,7 +44,7 @@ const APP_SIM = IS_APP || APP_LOOK
 import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { createDirector } from '../lib/seasonDirector'
 import { Pulse, RecordOverlay, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
-import { leaderBoard } from '../lib/seasonFacts'
+import { leaderBoard, nflAwardLeaderLines } from '../lib/seasonFacts'
 import { rampAdd, useRailOn } from '../lib/ads'
 import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
@@ -455,13 +455,13 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       {final && <ActionBar><PrimaryButton onClick={onNext}>{(final.playoffs ?? playoffs) ? 'Enter the playoffs' : 'Season summary'}</PrimaryButton></ActionBar>}
       {plate && !final && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
       {!IS_APP && final && <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} />}
-      {!IS_APP && final && director && pool && <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} />}
+      {!IS_APP && final && director && pool && <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} />}
       {depth && <div className="sk-desk">{depth}</div>}
       {!adsDisabled && <div id="ramp-cntr1-season" className="plf-banner-ad" style={{ minHeight: 0 }} />}
     </>} mainLabel="Season" tabs={IS_APP && [
       { key: 'sched', label: 'Schedule', desk: 'main', node: <GameList title="Schedule" count={`${shown.length}/${total}`} rows={scheduleRows(shown, total, kind)} /> },
       final && { key: 'stats', label: 'Stats', node: <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} /> },
-      final && director && pool && { key: 'leaders', label: 'Leaders', node: <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} /> },
+      final && director && pool && { key: 'leaders', label: 'Leaders', node: <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} /> },
     ]}>
       {/* (the milestones under the W/L strip, owner 11-30) */}
       <SeasonBoard schedule={!IS_APP} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
@@ -479,13 +479,22 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
 const SHEET_LEAD = { qb: 'yds', rb: 'rushYds', wr: 'recYds', te: 'recYds', db: 'int', dl: 'sck', lb: 'tkl', ol: 'pnk', k: 'pts' }
 function NflSheet({ kind, r, build, userName, director = null, pool = null }) {
   const cols = statCols(kind, r)
-  const board = useMemo(() => (director && pool ? leaderBoard({ sport: 'nfl', pos: kind, pool, seed: director.seed, you: { name: userName, team: r.team?.short, value: leaderValue(r, kind) }, league: r.team?.isAllTime ? LEAGUE[kind] : null }) : null), [r]) // eslint-disable-line react-hooks/exhaustive-deps
+  const board = useMemo(() => (director && pool ? leaderBoard({ sport: 'nfl', pos: kind, pool, seed: director.seed, you: { name: userName, team: r.team?.short, value: leaderValue(r, kind) }, league: r.team?.isAllTime ? LEAGUE[kind] : null, lines: nflAwardLeaderLines(seasonAward(r, kind)) }) : null), [r]) // eslint-disable-line react-hooks/exhaustive-deps
   return <StatSheet name={userName} meta={`${r.team?.short ?? '—'} · ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
 }
 // the league's leaders at his position, with his place (worked out once)
-function NflLeaders({ pos, pool, seed, name, team, value }) {
-  const board = useMemo(() => leaderBoard({ sport: 'nfl', pos, pool, seed, you: { name, team: team?.short, value }, league: team?.isAllTime ? LEAGUE[pos] : null }), [pos, pool, seed, value]) // eslint-disable-line react-hooks/exhaustive-deps
+function NflLeaders({ pos, pool, seed, name, team, value, award = null }) {
+  const board = useMemo(() => leaderBoard({ sport: 'nfl', pos, pool, seed, you: { name, team: team?.short, value }, league: team?.isAllTime ? LEAGUE[pos] : null, lines: nflAwardLeaderLines(award) }), [pos, pool, seed, value, award]) // eslint-disable-line react-hooks/exhaustive-deps
   return <LeadersList name={name} board={board} />
+}
+// The season's award (MVP / OPOY / DPOY / All-Pro), decided once and kept on the season: App books it when the season
+// ends (commitSeason), and whatever reads it first here (the leaders list or the reveal) decides it otherwise. The
+// leaders list and the award card then show the same season for the same man.
+const AWARD_CALC = { qb: calcMVPResult, rb: calcOPOYResult, wr: calcWROPOYResult, te: calcTEOPOYResult, db: calcDBDpoyResult, dl: calcDLDpoyResult, lb: calcLBDpoyResult, ol: calcOLAllProResult, k: calcKAllProResult }
+function seasonAward(r, pos) {
+  if (!r) return null
+  if (!r.award) r.award = AWARD_CALC[pos](r, !!r.team?.isAllTime, r.team?.short)
+  return r.award
 }
 // an All-Time season's leaders take the current league's lines (lib/seasonFacts.js legendsField)
 const LEAGUE = { qb: QBS, rb: RBS, wr: WRS, te: TES, db: DBS, dl: DLS, lb: LBS, ol: OLS, k: KS }
@@ -899,23 +908,7 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
     tapGuard.mark()
     // App decides the award when the season is simulated (so it saves with the
     // season and counts toward lifetime awards there); this only reveals it.
-    const r = result.award ?? (isK
-      ? calcKAllProResult(result, isAllTime, result.team?.short)
-      : isOL
-      ? calcOLAllProResult(result, isAllTime, result.team?.short)
-      : isDL
-      ? calcDLDpoyResult(result, isAllTime, result.team?.short)
-      : isLB
-      ? calcLBDpoyResult(result, isAllTime, result.team?.short)
-      : isDB
-      ? calcDBDpoyResult(result, isAllTime, result.team?.short)
-      : isTE
-        ? calcTEOPOYResult(result, isAllTime, result.team?.short)
-        : isWR
-          ? calcWROPOYResult(result, isAllTime, result.team?.short)
-          : isRB
-            ? calcOPOYResult(result, isAllTime, result.team?.short)
-            : calcMVPResult(result, isAllTime, result.team?.short))
+    const r = seasonAward(result, position)
     setMvpResult(r)
     if (r.protector?.userWins) setProtWon(true)
     if (r.userWins) {
