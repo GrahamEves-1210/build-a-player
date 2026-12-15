@@ -1036,7 +1036,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           )
         })()}
 
-        <div ref={el => { tiltRef.current = el; if (isBucket && figureRef) { if (typeof figureRef === 'function') figureRef(el); else figureRef.current = el } }} style={{ position: 'absolute', inset: 0, ...(isBucket ? { pointerEvents: 'none' } : {}) }}>
+        <div ref={el => { tiltRef.current = el; if (isBucket && figureRef) { if (typeof figureRef === 'function') figureRef(el); else figureRef.current = el } }} style={{ position: 'absolute', inset: 0, isolation: 'isolate', ...(isBucket ? { pointerEvents: 'none' } : {}) }}>   {/* (isolated always: the landing tilt makes it its own layer, and the figure's blended light flashed as it switched in and out, owner 12-15) */}
         <img
           src={
             isBucket
