@@ -65,6 +65,36 @@ const handsOf = svg => {
   // (no ids or classes in the mask: the figure's own styles don't reach it, every shape comes out black)
   return out.replace(/\s(id|class|style)="[^"]*"/g, '').replace(/\sfill="[^"]*"/g, '')
 }
+// one part's outline out of the figure file, for clips and trim strokes
+const pathD = (svg, id) => {
+  const i = svg ? svg.indexOf(`id="${id}"`) : -1
+  if (i < 0) return ''
+  const st = svg.lastIndexOf('<', i), en = svg.indexOf('>', i)
+  return /\sd="([^"]*)"/.exec(svg.slice(st, en + 1))?.[1] ?? ''
+}
+// The cards' sleeve stripes (lib/kitData.js: bands listed from the cuff up) on the 3D figure's shoulder caps, and the
+// cards' collar trim round the neck (owner 12-15: "more like the jersey assets, with the shoulder stripes").
+// Each band is [from, to, colour] in figure units up the sleeve from its cuff.
+const sleeveBands = kit => {
+  const [kind, ...cols] = kit?.sleeve ?? ['none']
+  if (kind !== 'stripes' || !cols.length) return []
+  const w = cols.length >= 3 ? 4.5 : 5.5, gap = cols.length >= 3 ? 0 : 3.6
+  let o = 7
+  return cols.map(c => { const b = [o, o + w, c]; o += w + gap; return b })
+}
+// the far sleeve's cuff is the top edge of the undersleeve: bands are strokes of that outline, widest first, each
+// followed by the jersey colour up to its near edge, all cut to the shoulder cap
+const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c], i) => [
+  <path key={`o${i}`} d={d} fill="none" stroke={c} strokeWidth={b * 2} strokeLinejoin="round" />,
+  <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
+])
+// the near shoulder shows as a narrow strip beside the ball, its cuff out of sight: the same bands run straight across it
+const NEAR = { tip: [201, 251], up: [-0.45, -0.893] }
+const nearBand = ([a, b, c], i) => {
+  const [tx, ty] = NEAR.tip, [ux, uy] = NEAR.up, nx = -uy, ny = ux
+  const pt = (o, t) => `${(tx + ux * o + nx * t).toFixed(1)} ${(ty + uy * o + ny * t).toFixed(1)}`
+  return <path key={i} d={`M${pt(a, -60)}L${pt(a, 60)}L${pt(b, 60)}L${pt(b, -60)}Z`} fill={c} />
+}
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -223,6 +253,27 @@ export default function QBFigureOverlay({ build, className }) {
             <path d={BELT_FILL} fill={tc('legs')} />
             {hemFill(kb('size')) && <path d={JERSEY_HEM} fill={hemFill(kb('size'))} />}
           </>}
+          {is3d && has('arm') && (() => {
+            const kit = kitOf(build['arm']), bands = sleeveBands(kit).map(([o, e, c]) => [o + 14, e + 14, c])
+            const far = pathD(BASE_SVG, 'Left shoulder'), near = pathD(BASE_SVG, 'right shoulder'), cuff = pathD(BASE_SVG, 'left sleeve')
+            if (!bands.length || !far || !cuff) return null
+            return <>
+              <defs>
+                <clipPath id="qb3d-far-cap" clipPathUnits="userSpaceOnUse"><path d={far} /></clipPath>
+                <clipPath id="qb3d-near-cap" clipPathUnits="userSpaceOnUse"><path d={near} /></clipPath>
+              </defs>
+              <g clipPath="url(#qb3d-far-cap)">{cuffStrokes(sleeveBands(kit), kit.body, cuff)}</g>
+              <g clipPath="url(#qb3d-near-cap)">{bands.map(nearBand)}</g>
+            </>
+          })()}
+          {is3d && has('size') && (() => {
+            const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
+            if (!kit?.collar || !chest || !neck || kit.collar.toLowerCase() === kit.body.toLowerCase()) return null
+            return <>
+              <defs><clipPath id="qb3d-chest-clip" clipPathUnits="userSpaceOnUse"><path d={chest} /></clipPath></defs>
+              <path d={neck} fill="none" stroke={kit.collar} strokeWidth="9" strokeLinejoin="round" clipPath="url(#qb3d-chest-clip)" />
+            </>
+          })()}
           {/* The number in the cards' lettering (lib/jerseyArt.js figureMarks), turned with the chest */}
           {has('size') && (() => {
             const chip = build['size']
