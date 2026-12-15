@@ -82,7 +82,16 @@ const LOOK = {
     modes: 'soccer',
   },
 }
-LOOK.baseball = LOOK.nfl   // (baseball is hidden: its Home keeps football's pieces until it ships)
+// baseball's own (owner 12-15): the wheels land New York and Judge; his card with his real grades (data/mlb-batters.js:
+// power 11 = S, eye 10 = A+ Discipline); a Game 7 final; baseball's mode cards
+LOOK.baseball = {
+  lg: 'mlb', team: 'TEAM', pl: 'BATTER',
+  teams: [['LAD', 'Los Angeles'], ['HOU', 'Houston'], ['NYY', 'New York'], ['ATL', 'Atlanta'], ['PHI', 'Philadelphia']],
+  players: [['Jazz', 'Chisholm Jr.'], ['Cody', 'Bellinger'], ['Aaron', 'Judge'], ['Ben', 'Rice'], ['Jazz', 'Chisholm Jr.']],
+  tag: 'NYY', color: '#0C2340', name: 'Aaron Judge', pos: 'RF', posColor: '#f87171', traits: [['POWER', 'S'], ['DISCIPLINE', 'A+']],
+  bug: { label: 'Game 7', sym: '@', away: { short: 'NYY', color: '#0C2340', score: 5, me: true }, home: { short: 'LAD', color: '#005A9C', score: 3 }, clock: 'Final', result: 'Champions, 5–3' },
+  modes: 'baseball',
+}
 const tag = (lg, t) => { try { return teamArt(lg, t) } catch { return '' } }
 
 // SlotReel's drum (SpinScreen.jsx): each row turned away from the window's middle, worked out for the still wheel
@@ -132,7 +141,7 @@ function Modes({ sport }) {
       <Card tone="career" cls="hp-mc-wide" title="CAREER" tag={sport === 'bucket' ? 'NOW WITH ERAS' : null}><Rafters career={null} sport={sport} /></Card>
       {sport === 'bucket'
         ? <Card tone="blacktop" title="BLACKTOP"><img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} /><span className="ag-paint"><b>1V1</b><b>2V2</b><b>KOTH</b></span></Card>
-        : <Card tone="salary" title="SALARY CAP"><span className="ag-mc-shot"><img src={appImage('/modes/soccer-salary.webp')} alt="" loading="lazy" decoding="async" draggable={false} /></span></Card>}
+        : <Card tone="salary" title="SALARY CAP"><span className="ag-mc-shot"><img src={appImage(sport === 'baseball' ? '/modes/baseball-salary.webp' : '/modes/soccer-salary.webp')} alt="" loading="lazy" decoding="async" draggable={false} /></span></Card>}
       <Auction />
     </>
   )
