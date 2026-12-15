@@ -1,4 +1,5 @@
 import { Fragment, lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { teamHint } from '../../lib/teamHint'
@@ -33,10 +34,12 @@ import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
 import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   // (the card only: the mode itself loads when it's opened)
 import Wordmark from '../Wordmark'
-import AppHero from './AppHero'
+import AppHero, { GhostBody } from './AppHero'
+const AppHeroFeatured = lazy(() => import('./AppHeroFeatured'))   // (the hero's first card: the position's player of the day)
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
+import './app-home-v2.css'   // the app's Home v2: the slim top, MODE + PLAY, the mode picker (html.is-app only)
 import './app-brand.css'    // the Setup sheet's sport tiles and soccer's blue (the app only: html.is-app)
 // the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
 import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
@@ -498,6 +501,24 @@ function AppTop({ user }) {
     </div>
   )
 }
+// The app's Home v2 top (owner 12-15): one slim row. The player (his avatar on a hex, the name or Guest, a thin level
+// bar; a tap opens the profile) and the coins (a tap opens the Shop's coins). Settings and sound live on the profile
+const AppTopSlim = memo(function AppTopSlim({ user }) {
+  const p = useProgress()
+  const name = getUsername(user)
+  return (
+    <div className="ap2-top">
+      <button className="ap2-me" onClick={() => { sfx('tap'); nav('profile') }} aria-label={name ? `${name}, level ${p.lvl.level}. Profile` : 'Guest. Profile and sign in'}>
+        <span className="ap2-hex">{name ? <AvatarBadge self name={name} size={46} /> : <IconProfile size={24} />}</span>
+        <span className="ap2-me-txt">
+          <b>{name ? <NameTag self name={name} /> : 'Guest'}</b>
+          <span className="ap2-lvl"><small>LVL {p.lvl.level}</small><span className="ap2-bar"><i style={{ width: `${Math.max(4, p.lvl.pct * 100)}%` }} /></span></span>
+        </span>
+      </button>
+      <CoinPill className="ap2-coins" />
+    </div>
+  )
+})
 const SportOnce = memo(SportSwitch)
 const BoardOnce = memo(PlayersOfDay)
 const PromosOnce = memo(function Promos() {
@@ -521,6 +542,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const prog = useProgress()
   const compact = useCompact()
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
+  // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
+  // (a sport switch from inside the picker opens the other sport's Home with the picker still up)
+  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { if (sessionStorage.getItem('bap_picker_open')) { sessionStorage.removeItem('bap_picker_open'); return true } } catch {} return false })
+  const [modeId, setModeId] = useState(() => { try { return localStorage.getItem(`bap_app_mode_${sport}`) || 'quick' } catch { return 'quick' } })
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
   // spot is put back as the page grows, for a moment, until the player moves it themselves.
   const homeRef = useRef(null)
@@ -676,32 +701,34 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // Soccer and baseball: Career, Salary Cap and Squad Builder (no Blacktop, no Depth Chart); soccer's Trait Auction (the striker) in the row under them
   // Salary Cap's card: in the card grid on football, the bottom row on basketball (beside the Trait Auction)
   // (owner 11-30: Salary Cap and the Trait Auction swapped places: the auction takes the big card, Salary Cap the small row)
-  const salaryCard = small => (
-    <button className={`ag-way ag-mc ag-mc--salary ag-way--quick${small ? ' is-small' : ''}`} onClick={() => startRef.current('salarycap')}>
+  const salaryCard = (small, act = (id, fn) => fn) => (
+    <button className={`ag-way ag-mc ag-mc--salary ag-way--quick${small ? ' is-small' : ''}`} onClick={act('salary', () => startRef.current('salarycap'))}>
       <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
       <span className="ag-mc-shot" aria-hidden="true"><img src={`/modes/${sp}-salary.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
     </button>
   )
   // the Trait Auction: its own card, the daily tournament inside it (AuctionCard)
-  const auctionCard = (small = false) => onAuction && <AuctionCard small={small} line={auLine} live={auHere} onClick={onAuction} />
+  const auctionCard = (small = false, act = (id, fn) => fn, pick = false) => onAuction && <AuctionCard small={small} rail={pick} line={auLine} live={auHere} onClick={act('auction', onAuction)} />
   // the third row: three cards side by side on a computer; on a phone the first takes the row, the other two share one
   const moreRow = list => { const l = list.filter(Boolean); return <div className={`ag-more ag-more--${['', 'one', 'two', 'three'][l.length] ?? 'three'}`}>{l}</div> }
-  const modes = useMemo(() => isBaseball ? (
+  // the modes' cards. act(id, fn): what a card's tap does (the website: it opens the mode; the app's mode picker: it
+  // picks the mode, and PLAY opens it). pick: the cards as the picker shows them (the auction without its tournament panel)
+  const modesFor = (act, pick = false) => isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       <div className="ag-cards ag-cards--duo">
         {onCareer && (
-          <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
+          <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)} soon={!!soon?.career}>
             <Rafters career={career} sport={sport} />
           </ModeArt>
         )}
-        <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>
+        <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
           <BaseballFees />
         </ModeArt>
       </div>
       <div className="ag-more ag-more--one">
         {onSquad && (
-          <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}>
+          <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
             <Diamond />
           </ModeArt>
         )}
@@ -713,14 +740,14 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       {/* soccer: Career and the Trait Auction (the wider card, the daily tournament in it, owner 12-04), Salary Cap under them */}
       <div className="ag-cards ag-cards--au">
         {onCareer && (
-          <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
+          <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)} soon={!!soon?.career}>
             <Rafters career={career} sport={sport} />
           </ModeArt>
         )}
-        {auctionCard()}
+        {auctionCard(false, act, pick)}
       </div>
       {moreRow([
-        <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>
+        <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
           <Fees />
         </ModeArt>,
       ])}
@@ -731,41 +758,42 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       {/* football: Franchise on top, then Career and the Trait Auction (the wider card: the daily tournament is in it,
           owner 12-04), then College Football, Salary Cap and the 2M Drill. Basketball the same: Franchise, Career and
           the auction, then College Basketball, Blacktop and Salary Cap; no Squad Builder */}
-      {!isBucket && !hasFranchise && hasCFB && <CFBCard onClick={() => cfbRef.current?.()} />}
-      {!isBucket && hasFranchise && <FranchiseCard wide onClick={() => frRef.current?.()} />}
-      {isBucket && onNbaFranchise && <NbaFranchiseCard onClick={() => nbaRef.current?.()} />}
+      {!isBucket && !hasFranchise && hasCFB && <CFBCard onClick={act('cfb', () => cfbRef.current?.())} />}
+      {!isBucket && hasFranchise && <FranchiseCard wide onClick={act('franchise', () => frRef.current?.())} />}
+      {isBucket && onNbaFranchise && <NbaFranchiseCard onClick={act('nbafr', () => nbaRef.current?.())} />}
       <div className="ag-cards ag-cards--au">
         {onCareer && (
-          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={onCareer}>
+          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)}>
             <Rafters career={career} />
             {!isBucket && (career?.build
               ? <Suspense fallback={null}><CareerFigure c={career} /></Suspense>
               : <Art src="fig-qb" cls="ag-art--hero" />)}
           </ModeArt>
         )}
-        {auctionCard()}
+        {auctionCard(false, act, pick)}
       </div>
       {isBucket ? moreRow([
-        hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
+        hasCBB && <CBBCard key="cbb" small onClick={act('cbb', () => cbbRef.current?.())} />,
         /* Blacktop is the online hub, its 1v1 / 2v2 lobbies and King of the Hill from inside it */
         onBlacktop && (
-          <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" dot={false} tag="UPDATED" line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
+          <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" dot={false} tag="UPDATED" line={btLine} live={btLive ? 0 : here.blacktop} onClick={act('blacktop', () => { markSeen('blacktop'); onBlacktop() })}>
             <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
             <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
           </ModeArt>
         ),
-        <Fragment key="salary">{salaryCard(true)}</Fragment>,
+        <Fragment key="salary">{salaryCard(true, act)}</Fragment>,
       ]) : moreRow([
-        hasFranchise && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
-        <Fragment key="salary">{salaryCard(true)}</Fragment>,
-        !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
+        hasFranchise && hasCFB && <CFBCard key="cfb" small onClick={act('cfb', () => cfbRef.current?.())} />,
+        <Fragment key="salary">{salaryCard(true, act)}</Fragment>,
+        !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)}><TeamRow /></ModeArt>,
         /* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */
         onFinalDrive && DRILL_LIVE
-          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag="UPDATED" line="Today's drive" onClick={() => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() }}><DriveArt /></ModeArt>
-          : <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>,
+          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag="UPDATED" line="Today's drive" onClick={act('drive', () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() })}><DriveArt /></ModeArt>
+          : <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={act('depth', onDepthChart)}><DepthArt /></ModeArt>,
       ])}
     </section>
-  ), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])
+  )
+  const modes = useMemo(() => modesFor((id, fn) => fn), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the app: the hero is a featured card that swipes between the build, Players of the Day and the missions (AppHero)
   const online = useOnline()
@@ -917,6 +945,107 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       </button>
     </div>
   )
+
+  // ── The app on a phone: Home v2 (owner 12-15) ────────────────────────────────
+  // One calm screen above the tab bar: the player and his coins in one slim row, the featured card (today's player at
+  // the position, Players of the Day, the missions), CONTINUE when something is under way, then the MODE plate and PLAY.
+  // The mode plate opens the picker: the sports, Quick Build with its position and players, then every other mode as
+  // its card. A pick there selects the mode; PLAY opens it exactly as its card does.
+  if (compact && IS_APP) {
+    const nfl = !isBucket && !isSoccer && !isBaseball
+    const catalog = [
+      { id: 'quick', title: 'QUICK BUILD', run: () => start(pool) },
+      hasFranchise && { id: 'franchise', title: 'FRANCHISE', run: () => frRef.current?.() },
+      isBucket && onNbaFranchise && { id: 'nbafr', title: 'FRANCHISE', run: () => nbaRef.current?.() },
+      onCareer && !soon?.career && { id: 'career', title: 'CAREER', line: crLine, run: onCareer },
+      onAuction && { id: 'auction', title: 'TRAIT AUCTION', line: auLine, run: onAuction },
+      nfl && hasCFB && { id: 'cfb', title: 'COLLEGE FOOTBALL', line: 'All FBS schools', run: () => cfbRef.current?.() },
+      isBucket && hasCBB && { id: 'cbb', title: 'COLLEGE BASKETBALL', line: 'March Madness', run: () => cbbRef.current?.() },
+      isBucket && onBlacktop && { id: 'blacktop', title: 'BLACKTOP', line: btStatus ?? '1v1, 2v2, King of the Hill', run: () => { markSeen('blacktop'); onBlacktop() } },
+      !soon?.salary && { id: 'salary', title: 'SALARY CAP', line: `${posShort}, daily grid`, run: () => startRef.current('salarycap') },
+      nfl && onFinalDrive && DRILL_LIVE && { id: 'drive', title: 'THE 2M DRILL', line: "Today's drive", run: () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() } },
+      nfl && !(onFinalDrive && DRILL_LIVE) && onDepthChart && { id: 'depth', title: 'DEPTH CHART', line: 'Mini game', run: onDepthChart },
+      ((nfl && !hasFranchise) || isBaseball) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
+    ].filter(Boolean)
+    const mode = catalog.find(m => m.id === modeId) ?? catalog[0]
+    const sportName = SPORTS.find(s => s.id === sport)?.label ?? 'FOOTBALL'
+    const choose = id => { setModeId(id); try { localStorage.setItem(`bap_app_mode_${sport}`, id) } catch {} }
+    const openPicker = () => { sfx('tap'); haptic('light'); setPicker(true) }
+    const closePicker = () => setPicker(false)
+    // a card in the picker: it picks its mode and the picker closes
+    const pickAct = id => () => { sfx('tap'); haptic('light'); choose(id); closePicker() }
+    const gold = mode.id === 'quick' && pool === 'all-time'
+    const modeLine = mode.id === 'quick' ? `${sportName} · ${posShort} · ${poolName}` : `${sportName} · ${String(mode.line ?? '').toUpperCase()}`
+    const close = () => setSheet(null)
+    const ghost = <GhostBody figure={figureEl} poolTitle={heroPool} online={online} faces={heroFaces} />
+    const featured = isBaseball ? null : (
+      <Suspense fallback={ghost}><AppHeroFeatured sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} pos={position} online={online} fallback={ghost} /></Suspense>
+    )
+    return (
+      <div className={`ag-home ag-home--${sport} ovh-hub ap2${resume ? ' has-resume' : ''}`} ref={homeRef}>
+        <div className="ag-home-inner ovh-hub-main">
+          <AppTopSlim user={user} />
+          <AppHero sport={sport} title={isBaseball ? posWord : `TODAY'S ${posShort}`} figure={figureEl} featured={featured} faces={heroFaces} poolTitle={heroPool} online={online} gold={false}
+            onSetup={openPicker} onPotd={() => setSheet('potd')} onDaily={() => nav('daily')} />
+          {resumeEl}
+          <div className={`ap2-go${gold ? ' is-gold' : ''}`}>
+            <button className="ap2-mode" onClick={openPicker} aria-label={`${mode.title}, ${modeLine}. Change the mode`}>
+              <b>{mode.title}</b>
+              <small>{modeLine}</small>
+              <IconCaret dir="up" size={14} />
+            </button>
+            <button className="ap2-play" onClick={() => { sfx('tap'); haptic('medium'); mode.run?.() }}><b>PLAY</b></button>
+          </div>
+        </div>
+        <BonusBall sport={sport} />
+        {picker && createPortal(
+          <div className={`ap2-pick ag-home--${sport}`} role="dialog" aria-modal="true" aria-label="Pick a mode">
+            <header className="ap2-pick-head">
+              <h2>GAME MODES</h2>
+              <button className="ap2-pick-x" onClick={() => { sfx('tap'); closePicker() }} aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </header>
+            <div className="ap2-pick-body">
+              <div className={`ag-home ag-home--${sport} ovh-hub aps-sport ap2-sport`} onClick={e => { if (e.target.closest('.ag-sport-btn:not(.is-on):not(.is-soon)')) { try { sessionStorage.setItem('bap_picker_open', '1') } catch {} } }}><SportOnce sport={sport} /></div>
+              <div className="ap2-quick-wrap ovh-modes" data-picked={mode.id === 'quick' ? 'quick' : undefined}>
+                <button className={`ag-way ag-mc ag-mc--career ap2-quick${mode.id === 'quick' ? ' is-picked' : ''}`} onClick={pickAct('quick')}>
+                  <span className="ag-mc-head"><b>QUICK BUILD</b><small>Build a {posWord.toLowerCase()}, play a season</small></span>
+                  <span className="ag-mode-faces ap2-quick-faces" aria-hidden="true">{heroFaces}</span>
+                </button>
+              </div>
+              <div className="ap2-setup">
+                <h3 className="aps-h">POSITION</h3>
+                <div className={`aps-grid${positions.length === 2 ? ' aps-grid--2' : ''}`}>
+                  {positions.map(o => (
+                    <button key={o.pos} className={`aps-btn${o.pos === position ? ' is-on' : ''}`} disabled={o.locked} onClick={() => { sfx('tap'); haptic('light'); pick(o.pos) }}>
+                      {o.label}{o.locked && <small>{o.soon ? 'SOON' : ''}</small>}
+                    </button>
+                  ))}
+                </div>
+                <h3 className="aps-h">PLAYERS</h3>
+                <div className="aps-grid aps-grid--2">
+                  <button className={`aps-btn${pool === 'classic' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('classic') }}>{isSoccer ? SOCCER_POOL.current.label : 'CURRENT'}</button>
+                  <button className={`aps-btn is-gold${pool === 'all-time' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('all-time') }}>{isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'}</button>
+                </div>
+              </div>
+              <h3 className="aps-h ap2-more-h">MORE MODES</h3>
+              <div className={`ovh-modes ap2-modes ag-home--${sport}`} data-picked={mode.id}>{modesFor(pickAct, true)}</div>
+              <div className="ovh-legal">
+                <a className="ag-home-maker-link" href="https://playmkr.net" target="_blank" rel="noopener noreferrer" aria-label="Playmkr, the studio behind Build-A-Player"><img className="ag-home-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>
+                <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+        <HomeSheet open={sheet === 'potd'} onClose={close} title="Players of the Day" className="ovh-sheet--potd">
+          <BoardOnce />
+        </HomeSheet>
+        <Tutorial onGuided={() => onStart('classic', isBaseball ? 'bat' : isSoccer ? 'st' : isBucket ? 'guard' : 'qb')} />
+      </div>
+    )
+  }
 
   // ── Phones: the hub (app overhaul, owner 12-02) ─────────────────────────────
   // One screen above the dock: the HUD, the sports, the stage (its corner buttons: the Daily drop, the Builder Pass,

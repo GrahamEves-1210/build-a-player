@@ -125,7 +125,22 @@ function MissionsCard({ on, onOpen }) {
 }
 
 // figure: the stage's photo, figure and platform (AppHome's); caption: the build card's plate
-export default function AppHero({ sport, title, figure, faces, poolTitle, online, gold, onSetup, onPotd, onDaily }) {
+// the build card before its player is in (and baseball's): the stage's figure, the pool and the online count
+export const GhostBody = ({ figure, poolTitle, online, faces }) => (
+  <>
+    <span className="apx-art apx-art--build">{figure}</span>
+    <span className="apx-cap">
+      <span className="apx-cap-txt">
+        <b>{poolTitle}</b>
+        <small>{online ? <><i className="apx-dot" aria-hidden="true" />{online.toLocaleString('en-US')} online now</> : 'Tap to change'}</small>
+      </span>
+      <span className="apx-faces" aria-hidden="true">{faces}</span>
+    </span>
+  </>
+)
+
+// featured: card 1's own art and caption (AppHeroFeatured: the position's player of the day); else the ghost figure
+export default function AppHero({ sport, title, figure, featured = null, faces, poolTitle, online, gold, onSetup, onPotd, onDaily }) {
   const [at, setAt] = useState(0)
   const [dx, setDx] = useState(0)
   const drag = useRef(null)
@@ -174,15 +189,8 @@ export default function AppHero({ sport, title, figure, faces, poolTitle, online
       aria-roledescription="carousel" aria-label="Today">
       <div className={`apx-track${dx ? ' is-drag' : ''}${reduced() ? ' is-still' : ''}`} style={{ transform: `translateX(calc(${-at * 100}% + ${dx}px))` }}>
         <div className="apx-slot" aria-hidden={at !== 0}>
-          <button className="apx-card apx-card--build" onClick={tap(onSetup)} tabIndex={at === 0 ? 0 : -1} aria-label={`${title}, ${poolTitle}. Change the sport, position or players`}>
-            <span className="apx-art apx-art--build">{figure}</span>
-            <span className="apx-cap">
-              <span className="apx-cap-txt">
-                <b>{poolTitle}</b>
-                <small>{online ? <><i className="apx-dot" aria-hidden="true" />{online.toLocaleString('en-US')} online now</> : 'Tap to change'}</small>
-              </span>
-              <span className="apx-faces" aria-hidden="true">{faces}</span>
-            </span>
+          <button className="apx-card apx-card--build" onClick={tap(onSetup)} tabIndex={at === 0 ? 0 : -1} aria-label={featured ? `${title}: pick a mode` : `${title}, ${poolTitle}. Change the sport, position or players`}>
+            {featured ?? <GhostBody figure={figure} poolTitle={poolTitle} online={online} faces={faces} />}
           </button>
         </div>
         <div className="apx-slot" aria-hidden={at !== 1}><PotdCard on={at === 1} onOpen={tap(onPotd)} /></div>
