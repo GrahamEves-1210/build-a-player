@@ -129,19 +129,19 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   ctx.rotate(ang + Math.PI / 2)
   // (in here -y is the way he faces, +x his right)
   ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round'
-  if (down) { ctx.translate(0, R * 0.5); ctx.scale(1, 1.25) }
+  if (down) ctx.globalAlpha = 0.45   // (tackled: he stays on his feet, dimmed, with a marker over him, not sprawled on the turf: owner 12-15)
   const sw = run ? Math.sin(phase) : 0
   // legs: a stride when he runs (a lineman in his stance: set wide, one foot back)
   const leg = (sx, fwd) => {
-    const fx = sx * R * (stance ? 0.62 : 0.36), fy = (down ? R * 1.3 : R * 0.35) - fwd * R * 0.75
+    const fx = sx * R * (stance ? 0.62 : 0.36), fy = R * 0.35 - fwd * R * 0.75
     ctx.fillStyle = kit.pants; ctx.beginPath(); ctx.ellipse(fx, (fy + R * 0.2) / 2, R * 0.27, Math.max(R * 0.3, Math.abs(fy - R * 0.2) / 2 + R * 0.18), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
     ctx.fillStyle = '#1d2226'; ctx.beginPath(); ctx.ellipse(fx, fy, R * 0.2, R * 0.27, 0, 0, Math.PI * 2); ctx.fill()
   }
-  if (run || stance || down) { leg(-1, stance ? 0.15 : sw * 0.9); leg(1, stance ? -0.35 : -sw * 0.9) }
+  if (run || stance) { leg(-1, stance ? 0.15 : sw * 0.9); leg(1, stance ? -0.35 : -sw * 0.9) }
   // arms: swinging against the legs; the ball tucked on the carrier's right
   // (slim and tucked in under the pads: only the forearm and the hand show past the front of them, no elbows)
   const arm = (sx, fwd, tuck) => {
-    const hx = sx * R * (tuck ? 0.52 : 0.74), hy = tuck ? -R * 0.5 : down ? -R * 0.95 : -R * 0.42 - Math.max(0, fwd) * R * 0.32
+    const hx = sx * R * (tuck ? 0.52 : 0.74), hy = tuck ? -R * 0.5 : -R * 0.42 - Math.max(0, fwd) * R * 0.32
     ctx.strokeStyle = INK; ctx.lineWidth = R * 0.34; ctx.beginPath(); ctx.moveTo(sx * R * 0.74, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
     ctx.strokeStyle = kit.fill; ctx.lineWidth = R * 0.34 - lw * 2; ctx.beginPath(); ctx.moveTo(sx * R * 0.74, -R * 0.1); ctx.lineTo(hx, hy); ctx.stroke()
     ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, R * 0.15, 0, Math.PI * 2); ctx.fill()
@@ -176,13 +176,22 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   ctx.strokeStyle = '#cfd4d6'; ctx.lineWidth = Math.max(1.2, R * 0.12)
   ctx.beginPath(); ctx.arc(0, -R * 0.25, hr * 1.16, -Math.PI / 2 - 0.9, -Math.PI / 2 + 0.9); ctx.stroke()
   ctx.restore()
+  // down: a small dark tag with a white chevron over him, upright on screen
+  if (down) {
+    const ty = cy - R * 2.05, w = R * 1.05, h = R * 0.78
+    ctx.save(); ctx.fillStyle = 'rgba(8,10,12,.82)'; ctx.beginPath(); ctx.roundRect(cx - w / 2, ty - h / 2, w, h, h * 0.3); ctx.fill()
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.6, R * 0.17); ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    ctx.beginPath(); ctx.moveTo(cx - w * 0.22, ty - h * 0.12); ctx.lineTo(cx, ty + h * 0.16); ctx.lineTo(cx + w * 0.22, ty - h * 0.12); ctx.stroke(); ctx.restore()
+  }
   // the number on his back, kept upright to read at a glance (behind the helmet, on the pads)
   if (num) {
     const bx = cx - Math.cos(ang) * R * 0.52, by = cy - Math.sin(ang) * R * 0.52
+    if (down) ctx.globalAlpha = 0.45
     ctx.font = `${Math.round(R * 0.84)}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.lineWidth = Math.max(2, R * 0.26); ctx.lineJoin = 'round'
     ctx.strokeStyle = lum(kit.fill) > 0.58 ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.6)'; ctx.strokeText(num, bx, by + R * 0.05)
     ctx.fillStyle = inkOn(kit.fill) === '#ffffff' ? '#ffffff' : '#0b0f0c'; ctx.fillText(num, bx, by + R * 0.05)
+    ctx.globalAlpha = 1
   }
 }
 
