@@ -15,7 +15,7 @@ function games(live) {
   for (let g = 0; g < NG; g++) {
     const d = D.ALL[(g * 7) % D.ALL.length], r = E.rngOf(50000 + g), s = E.startState(d)
     const men = PL.lineup(d)
-    const roll = live ? LV.liveRoller({ formOf: (act, st) => SIM.formation({ offTeam: st.pos, losY: st.pos === 0 ? 100 - st.yl : st.yl, ballX: 26.67, drive: d, men, qbName: 'Guest', look: st.look || 'light', kind: 'normal', under: act.call === 'qb_sneak', seed: st.snaps }), seedOf: (act, st, df) => E.hashStr(`${d.id}|${st.snaps}|${st.t}|${act.call}|${df}`) }) : null
+    const roll = live ? LV.liveRoller({ formOf: (act, st) => SIM.formation({ offTeam: st.pos, losY: st.pos === 0 ? 100 - st.yl : st.yl, ballX: 26.67, drive: d, men: st.pos === 0 ? PL.withConcept(men, st, { ballX: 26.67, seed: E.hashStr(`${d.id}|${st.snaps}|${st.look}`) }) : men, qbName: 'Guest', look: st.look || 'light', kind: 'normal', under: act.call === 'qb_sneak', seed: st.snaps }), seedOf: (act, st, df) => E.hashStr(`${d.id}|${st.snaps}|${st.t}|${act.call}|${df}`) }) : null
     for (let i = 0; i < 400 && !s.over; i++) {
       E.autoAdvance(s, r, null)
       const need = E.needs(s)

@@ -98,13 +98,15 @@ console.log('by call (yards a snap, live vs rolled; a pick counts -10):')
 console.log(Object.entries(byCall).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `  ${k.padEnd(18)} ${String(v.n).padStart(4)}  ${(v.y / v.n).toFixed(2).padStart(6)} vs ${(v.roll / v.n).toFixed(2)}`).join('\n'))
 
 // ── 2. whole games: every scrimmage snap rolled, or played live ──
+// (team 0's men get the concept the field shows him each snap, as FinalDrive.jsx does with withConcept; before pass 15
+// they kept lineup()'s first routes, four verticals on every call, which no game ever plays)
 function games(live) {
   let W = 0, TD = 0, FG = 0, drives = 0, snaps = 0
   for (let g = 0; g < NG; g++) {
     const d = D.ALL[(g * 7) % D.ALL.length], r = E.rngOf(50000 + g), s = E.startState(d)
     const men = PL.lineup(d)
     const roll = live ? LV.liveRoller({
-      formOf: (act, st) => SIM.formation({ offTeam: st.pos, losY: st.pos === 0 ? 100 - st.yl : st.yl, ballX: 26.67, drive: d, men, qbName: 'Guest', look: st.look || 'light', kind: 'normal', under: act.call === 'qb_sneak', seed: st.snaps }),
+      formOf: (act, st) => SIM.formation({ offTeam: st.pos, losY: st.pos === 0 ? 100 - st.yl : st.yl, ballX: 26.67, drive: d, men: st.pos === 0 ? PL.withConcept(men, st, { ballX: 26.67, seed: E.hashStr(`${d.id}|${st.snaps}|${st.look}`) }) : men, qbName: 'Guest', look: st.look || 'light', kind: 'normal', under: act.call === 'qb_sneak', seed: st.snaps }),
       seedOf: (act, st, df) => E.hashStr(`${d.id}|${st.snaps}|${st.t}|${act.call}|${df}`),
     }) : null
     // team 0's first possession: does it score?

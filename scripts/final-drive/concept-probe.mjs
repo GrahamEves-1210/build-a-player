@@ -30,6 +30,8 @@ for (let g = 0; g < N; g++) {
   if (!E.CALL[call]) continue
   const C0 = E.CALL[call]
   if (C0.fam !== 'pass' || call === 'hail_mary' || call === 'spike' || call === 'kneel') continue
+  if (process.env.DEF && s.def !== process.env.DEF) continue
+  if (process.env.OOB && !!pol.oob !== (process.env.OOB === '1')) continue
   const ballX = [23.58, 26.67, 29.75][g % 3]
   const men = PL.withConcept(PL.lineup(d), s, { ballX, seed: g })
   const ck = men[0].conceptKey
