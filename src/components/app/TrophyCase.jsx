@@ -257,7 +257,7 @@ export default function TrophyCase({ user }) {
             <div className="tc-row" style={{ '--cols': shelf.items.length }}>
               {shelf.items.map((t, i) => {
                 const lit = t.n > 0
-                const delay = ((shelfOn[si] ?? 0) + i) * 100
+                const delay = (shelfOn[si] ?? 0) * 100
                 return (
                   <button key={t.id} type="button" className={`tc-item ${lit ? 'is-lit' : 'is-dim'}`} disabled={!hw}
                     style={{ '--d': `${delay}ms`, '--sd': `${delay + 320}ms` }}
@@ -302,7 +302,7 @@ export default function TrophyCase({ user }) {
             const sport = row.pos.sport
             return (
               <button key={row.pos.key} type="button" className={`tc-card${i === 0 ? ' is-top' : ''}`}
-                style={{ '--d': `${Math.min(i, 6) * 100}ms`, '--bc': i === 0 ? 'var(--ag-gold-hi, #f2d675)' : SPORT_TINT[sport] }}
+                style={{ '--bc': i === 0 ? 'var(--ag-gold-hi, #f2d675)' : SPORT_TINT[sport] }}
                 onClick={() => tap({ build: row })}
                 aria-label={`Best ${row.pos.label} build: ${row.ovr} OVR, ${seasonRecord(row) ?? '0-0'}, ${modeName(row).toLowerCase()}`}>
                 <span className="tc-card-top">
@@ -318,7 +318,7 @@ export default function TrophyCase({ user }) {
                   {traits.slice(0, 3).map(t => <Face key={t.type} name={t.name} team={t.team} sport={sport} size={24} />)}
                   {traits.length > 3 && <em>+{traits.length - 3}</em>}
                 </span>
-                <span className="tc-card-names">{traits.slice(0, 3).map(t => lastName(t.name)).join(' · ')}</span>
+                <span className="tc-card-names">{traits.slice(0, 3).map(t => lastName(t.name)).join(', ')}</span>
                 <span className="tc-card-date">{seasonDate(row.created_at)}</span>
               </button>
             )
@@ -374,8 +374,8 @@ function SeasonRow({ row }) {
     <div className="tc-srow">
       <span className="tc-srow-ovr"><b>{row.ovr ?? '–'}</b><small>OVR</small></span>
       <span className="tc-srow-main">
-        <span className="tc-srow-pos"><SportIcon sport={pos.sport} size={12} tint />{pos.label} · {modeName(row)}</span>
-        <small>{[row.archetype, seasonDate(row.created_at)].filter(Boolean).join(' · ')}</small>
+        <span className="tc-srow-pos"><SportIcon sport={pos.sport} size={12} tint />{pos.label}, {modeName(row)}</span>
+        <small>{[row.archetype, seasonDate(row.created_at)].filter(Boolean).join(', ')}</small>
       </span>
       <span className="tc-srow-rec">
         {row.wins != null && <b>{seasonRecord(row)}</b>}
@@ -408,7 +408,7 @@ function TrophySheet({ uid, t, onClose }) {
   const listed = seasons?.list ?? []
   const unlisted = n0(t.unlisted)
   // the first season on file is the first one won only when every one of them is on file
-  const first = seasons?.first && !unlisted ? [['First', `${seasonDate(seasons.first.created_at)} · ${seasonPos(seasons.first).label}`]] : []
+  const first = seasons?.first && !unlisted ? [['First', `${seasonDate(seasons.first.created_at)}, ${seasonPos(seasons.first).label}`]] : []
   const rows = lit || t.live ? [...(t.facts ?? []), ...first] : []
   return (
     <Sheet label={t.title} eyebrow={t.shelf} onClose={onClose}>
@@ -450,7 +450,7 @@ function BuildSheet({ row, onClose }) {
       <div className="tc-bhero" style={{ '--bc': SPORT_TINT[pos.sport] }}>
         <span className="tc-bhero-ovr"><b>{row.ovr}</b><small>OVR</small></span>
         <span className="tc-bhero-id">
-          <span className="tc-bhero-pos"><SportIcon sport={pos.sport} size={14} tint />{pos.label} · {modeName(row)}</span>
+          <span className="tc-bhero-pos"><SportIcon sport={pos.sport} size={14} tint />{pos.label}, {modeName(row)}</span>
           {row.archetype && <span className="tc-bhero-arch">{row.archetype}</span>}
           <span className="tc-bhero-rec">
             {row.wins != null && <b>{seasonRecord(row)}</b>}
@@ -463,7 +463,7 @@ function BuildSheet({ row, onClose }) {
       <div className="tc-sub-head tc-sub-head--sheet"><span className="ag-eyebrow">BUILD</span><small>{traits.length} TRAITS</small></div>
       <div className="tc-traits">
         {traits.map((t, i) => (
-          <div key={t.type} className="tc-trait" style={{ '--d': `${Math.min(i, 9) * 40}ms` }}>
+          <div key={t.type} className="tc-trait">
             <Face name={t.name} team={t.team} sport={pos.sport} size={34} />
             <span className="tc-trait-main">
               <small>{traitLabel(pos.key, t.type)}</small>
