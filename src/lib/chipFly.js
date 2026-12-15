@@ -48,10 +48,9 @@ export function impactTilt(fig, dot) {
   // a slot near the middle still gives a clear knock: at least half strength on each axis
   const push = v => Math.sign(v || 1) * Math.max(0.5, Math.abs(v))
   const sx = push(nx), sy = push(ny)
-  // pushed away from the hit: leans over (rotateZ), turns (rotateY), rocks back or forward (rotateX), and gives a
+  // pushed away from the hit: one flat lean about the feet and straight back (owner 12-15: no 3D turn, no wobble)
   // few px, pivoting at the feet so it reads as the body taking the blow
-  const at = k => `perspective(700px) translate(${(-sx * 6 * k).toFixed(1)}px, ${(1.5 * Math.abs(k)).toFixed(1)}px) ` +
-    `rotateZ(${(-sx * 4.5 * k).toFixed(2)}deg) rotateY(${(sx * 14 * k).toFixed(2)}deg) rotateX(${(-sy * 10 * k).toFixed(2)}deg)`
+  const at = k => `translate(${(-sx * 5 * k).toFixed(1)}px, ${(-sy * 3 * k).toFixed(1)}px) rotate(${(-sx * 4 * k).toFixed(2)}deg)`
   // the figure is several stacked siblings (base image, paint overlay, the 3D light layers): every one of them moves
   // together about the same point, while the dots, lines and cards stay put
   const parts = [...(fig.parentElement?.children || [fig])].filter(el =>
@@ -59,14 +58,12 @@ export function impactTilt(fig, dot) {
   const px = f.left + f.width * 0.5, py = f.top + f.height * 0.92
   const frames = [
     { transform: at(0), offset: 0 },
-    { transform: at(1), offset: 0.18, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
-    { transform: at(-0.3), offset: 0.55, easing: 'ease-in-out' },
-    { transform: at(0.1), offset: 0.8 },
+    { transform: at(1), offset: 0.3, easing: 'ease-in-out' },
     { transform: at(0), offset: 1 },
   ]
   for (const el of parts) {
     const r = el.getBoundingClientRect()
-    el.animate(frames.map(k => ({ ...k, transformOrigin: `${px - r.left}px ${py - r.top}px` })), { duration: 520, easing: 'linear' })
+    el.animate(frames.map(k => ({ ...k, transformOrigin: `${px - r.left}px ${py - r.top}px` })), { duration: 380, easing: 'ease-out' })
   }
 }
 
@@ -91,7 +88,7 @@ function fly(p, to, endScale) {
   a.onfinish = a.oncancel = () => ghost.remove()
 }
 
-// the drop ring, once, as it lands
+// the drop ring: there the moment the chip is pressed, held until the chip lands, then gone
 function ring(dot) {
   const r = document.createElement('div')
   r.className = 'cz-drop-zone cz-drop-zone--tap'
@@ -99,10 +96,9 @@ function ring(dot) {
   r.style.top = dot.style.top
   dot.parentElement?.appendChild(r)
   const a = r.animate([
-    { transform: 'translate(-50%, -50%) scale(0.55)', opacity: 0 },
-    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.45 },
-    { transform: 'translate(-50%, -50%) scale(0.9)', opacity: 1, offset: 0.7 },
+    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.62 },
     { transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0 },
-  ], { duration: 640, easing: 'ease-out' })
+  ], { duration: 640, easing: 'linear' })
   a.onfinish = a.oncancel = () => r.remove()
 }
