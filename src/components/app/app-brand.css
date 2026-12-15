@@ -59,9 +59,9 @@
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn::after {
     content: ''; position: absolute; z-index: -1; inset: auto; transform: none; border-radius: 0;
-    top: 14%; bottom: 14%; right: 4%; width: 30%;   /* the icon's figures, a size down so each sits inside its tile with room around it (owner 12-15) */
+    top: 0; bottom: 0; right: 0; left: 0;   /* the icon's figure sized to the tile: its cut edges sit on the tile's own top, bottom and right edges, as in the icon (owner 12-15) */
     background: #fff !important; opacity: 0;
-    -webkit-mask: var(--q-sil) right center / contain no-repeat; mask: var(--q-sil) right center / contain no-repeat;
+    -webkit-mask: var(--q-sil) right bottom / auto 100% no-repeat; mask: var(--q-sil) right bottom / auto 100% no-repeat;
     transition: opacity .18s ease; pointer-events: none;
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: .42; }
@@ -95,3 +95,5 @@
   :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover :is(b, small) { color: #fff; }
   :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start.is-gold:hover { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); color: #1d1503; }
 }
+/* football's figure sits a little lower, so the helmet clears the tile's top (owner 12-15) */
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl::after { -webkit-mask-position: right 0 top 14%; mask-position: right 0 top 14%; }
