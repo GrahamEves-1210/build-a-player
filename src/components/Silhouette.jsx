@@ -1229,14 +1229,11 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
               ? `M ${anchorX} ${anchorY} L ${anchorX} ${anchorY - 8} L ${p.dotX} ${p.dotY}`
               : `M ${p.lineX} ${p.cardY} L ${p.stubX} ${p.cardY} L ${p.dotX} ${p.dotY}`
             return (
-              <path
-                key={zone.type}
-                d={d}
-                stroke={isBaseball ? '#c8102e' : isSoccer ? '#f4f4f5' : isBucket ? '#f97316' : '#e8192c'}
-                strokeWidth="0.3"
-                fill="none"
-                style={{ opacity: hidden ? 0 : 1 }}
-              />
+              <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>
+                {/* a dark line under the coloured one, so it reads over the field and the crowd (owner 12-15) */}
+                <path d={d} stroke="rgba(4,6,10,.6)" strokeWidth="0.75" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+                <path d={d} stroke={isBaseball ? '#c8102e' : isSoccer ? '#f4f4f5' : isBucket ? '#f97316' : '#e8192c'} strokeWidth="0.32" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+              </g>
             )
           })}
         </svg>}
@@ -1250,7 +1247,7 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
               <div key={zone.type}>
                 {p && !zone.noDot && (
                   <div
-                    className={['cz-dot', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
+                    className={['cz-dot', build[zone.type] && 'cz-dot--on', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
                     data-zone={zone.type}
                     style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }}
                   />
