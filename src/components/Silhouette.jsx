@@ -954,7 +954,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
       )}
 
       <div className={`sil-wrap${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
-        {isBucket && !isStriker && !modelOnly && !isMobile && (
+        {isBucket && !isStriker && !modelOnly && !isMobile && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',
             left: '50%', top: 'calc(15% + 42px)',
