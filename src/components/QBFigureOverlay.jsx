@@ -24,6 +24,21 @@ const loadBaseSvg = () => import('../assets/qb-figure-color.svg?raw').then(m => 
 
 const HELMET_SHELL = 'M244.5 120.156L256 128.656L276 134.656L287 130.156C284.333 129.156 278.4 126.556 276 124.156C273 121.156 277.5 109.156 279 109.156C280.2 109.156 280.833 102.489 281 99.1556L276 89.1556L260.5 79.6556C252.1 72.0556 258.333 62.8222 262.5 59.1556L292 60.1556L322.5 53.1556V44.6556H345.5V43.1556C333.5 5.95558 298.167 -0.677753 282 0.65558C226.8 3.45558 212.667 44.4889 212.5 64.6556L215 68.6556C213.4 73.4556 219.333 93.9889 222.5 103.656V107.656V113.656L228.5 121.656H237.5L244.5 120.156Z'
 
+// 3D-lit figure: the top edge of its belt, left to right (figure units), and bands measured from that line
+const BELT_TOP = [[224.9, 392.9], [239.9, 395.5], [255, 397.5], [270, 399], [285, 400], [300.1, 400.4], [315.1, 400.3],
+  [330.2, 399.6], [345.2, 398.5], [360.2, 396.7], [375.3, 394.5], [390.3, 391.7], [405.4, 388.4]]
+const beltBand = (up, down) => 'M' + BELT_TOP.map(([x, y]) => `${x} ${y - up}`).join('L')
+  + 'L' + [...BELT_TOP].reverse().map(([x, y]) => `${x} ${y + down}`).join('L') + 'Z'
+const BELT_CLIP = beltBand(0, 60), BELT_FILL = beltBand(0.6, 5), JERSEY_HEM = beltBand(7, 0)
+// the chest colour as it shows at the hem: the chest gradient is 74% solid down there, over the figure's own black
+const hemFill = hex => {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex ?? '')
+  if (!m) return null
+  const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]
+  const mix = i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.742 + 0x13 * 0.258)
+  return `rgb(${mix(0)},${mix(2)},${mix(4)})`
+}
+
 // the captain's patch (Career): upper right chest, the viewer's left; CaptainPatch's units, 24x32
 const CAPTAIN_AT = 'translate(228 215) rotate(-3) scale(1)'
 
@@ -159,6 +174,14 @@ export default function QBFigureOverlay({ build, className }) {
     }
   `
 
+  // 3D-lit figure: its belt is a plain band with no buckle, so the belt's top is one clean line here. The part's own
+  // outline steps round the old buckle and loops; it is cut to the line, and belt and jersey are filled up to it.
+  // The belt's own colour also runs over its edge, closing the hairline between it and the pants.
+  const is3d = !!className?.includes('player-qbfig--3d')
+  const css3d = is3d
+    ? `#qb-fg [id="Belt"] { stroke: ${tc('legs')} !important; stroke-width: 2.6px !important; stroke-linejoin: round; clip-path: url(#qb3d-belt-clip); }`
+    : ''
+
   return (
     <>
       {/* Filter + gradient defs — zero-size, never visible */}
@@ -185,7 +208,7 @@ export default function QBFigureOverlay({ build, className }) {
         </defs>
       </svg>
 
-      <style>{css}</style>
+      <style>{css + css3d}</style>
 
       <div className={className} style={{ mixBlendMode: 'screen' }}>
         <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: BASE_SVG ?? '' }} />
@@ -194,6 +217,12 @@ export default function QBFigureOverlay({ build, className }) {
             it, a number appearing inside the blended figure costs 200+ ms of repaint */}
         <svg viewBox="0 0 622 844" preserveAspectRatio="xMidYMid meet"
              style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
+          {/* (the cut-out sits in this svg, not the zero-size defs one above: a clip path there has no size and hides the belt) */}
+          {is3d && <>
+            <defs><clipPath id="qb3d-belt-clip" clipPathUnits="userSpaceOnUse"><path d={BELT_CLIP} /></clipPath></defs>
+            <path d={BELT_FILL} fill={tc('legs')} />
+            {hemFill(kb('size')) && <path d={JERSEY_HEM} fill={hemFill(kb('size'))} />}
+          </>}
           {/* The number in the cards' lettering (lib/jerseyArt.js figureMarks), turned with the chest */}
           {has('size') && (() => {
             const chip = build['size']
