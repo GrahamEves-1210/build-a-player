@@ -163,14 +163,6 @@ export default function AppTabBar() {
     if (kind) openReview(kind)
     else setScreen(null)
   }
-  // dev server only: the review screen once on Home, to look at it (owner 12-15: "show review popup on local now");
-  // clear localStorage bap_review_demo to see it again
-  useEffect(() => {
-    if (!import.meta.env.DEV || state.page !== 'splash') return
-    try { if (localStorage.getItem('bap_review_demo')) return } catch { return }
-    const t = setTimeout(() => { if (!screenRef.current) { try { localStorage.setItem('bap_review_demo', '1') } catch {} ; setScreen('review') } }, 1500)
-    return () => clearTimeout(t)
-  }, [state.page])
   useEffect(() => {
     // (What's New about to open on Home chains it instead)
     if (!REVIEW_ON || state.page !== 'splash' || !firstReviewDue() || (playedBefore && !whatsNewSeen())) return
@@ -227,7 +219,7 @@ export default function AppTabBar() {
   useEffect(() => { if (!IS_APP) document.documentElement.classList.toggle('ag-page', WEB_DOCK_ON.has(state.page)) }, [state.page])
   // the native shell (app/ovh-shell.css): the tab bar's height for everything that keeps clear of it; ovh-nodock when
   // the bar is away (a head-to-head match), so a screen's own bottom bar drops to the edge
-  const dockAway = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
+  const dockAway = HIDE_ON.has(state.page) || screen === 'review' || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))   // (no tab bar on the review screen: owner 12-15)
   // (the app only: the website keeps its own dock and page clearances)
   useEffect(() => { if (!IS_APP) return; document.documentElement.classList.add('ovh-shell'); return () => document.documentElement.classList.remove('ovh-shell') }, [])
   useEffect(() => { if (IS_APP) document.documentElement.classList.toggle('ovh-dock-on', !dockAway) }, [dockAway])
@@ -237,7 +229,7 @@ export default function AppTabBar() {
   if (screen !== lastScreen.current) { swapRef.current = !!screen && !!lastScreen.current; lastScreen.current = screen }
   const swapped = swapRef.current
   if (!IS_APP && !APP_LOOK) return null
-  const hidden = HIDE_ON.has(state.page) || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
+  const hidden = HIDE_ON.has(state.page) || screen === 'review' || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
   // (the sign-in sheet is the profile's door for a guest: PROFILE stays lit under it, not the page behind; polish 12-02)
   const active = screen ?? pendingTab ?? (IS_APP && authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
   // Home itself, with nothing over it: only then does the Home button sit dimmed

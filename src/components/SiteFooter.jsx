@@ -119,7 +119,6 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
           <div className="sft-col">
             <div className="sft-head">Learn</div>
             <a className="sft-link" href="/wiki" onClick={onWiki ? e => { e.preventDefault(); onWiki() } : undefined}>Wiki</a>
-            <a className="sft-link" href="/wiki/ratings">Player Ratings</a>
             <a className="sft-link" href="/?about">About</a>
           </div>
           <div className="sft-col">

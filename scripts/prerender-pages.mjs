@@ -145,11 +145,6 @@ ${MODES.map(([n, d]) => `- ${n}: ${md(d)}`).join('\n')}
 
 ${wiki.map(w => `- [${w.slug === 'main' ? 'Build-A-Player Wiki' : w.title.replace(/ - Build-A-Player Wiki$/, '')}](${SITE}${w.path}): ${md(w.description)}`).join('\n')}
 
-## Player ratings
-
-- [All player ratings (wiki)](${SITE}/wiki/ratings): every current and all-time player in every pool, football and basketball${ratingsHubs.length ? ' and soccer' : ''}
-${ratingsHubs.map(s => `- [${s.charAt(0).toUpperCase() + s.slice(1)} ratings](${SITE}/${s}/ratings): every team and player, one page each`).join('\n')}
-
 ## About
 
 - [About](${SITE}/about)

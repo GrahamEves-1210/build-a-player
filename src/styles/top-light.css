@@ -1,0 +1,93 @@
+/* ── The top light, carried further (owner 12-15): a thin bright line along a surface's top edge, the light catching its
+   lip so the surface sits up off the page. The app and the website's app look only (the classic website is out of scope).
+   Always on the layer the eye sees. Two forms, the same strength for the same kind of surface:
+     - a surface with no border of its own: a 1px inner line in front of its shadows (--tl, or --tl-lit on a lit one);
+     - a surface with its own 1px border (or a 1px inset ring): only the top edge of that border lightens (--tl-edge,
+       or a lighter tint of its own colour on a coloured border).
+   Loaded after app-game.css (main.jsx). ── */
+html:is(.is-app, .app-look) {
+  --tl: inset 0 1px 0 rgba(255, 255, 255, .16);
+  --tl-lit: inset 0 1px 0 rgba(255, 255, 255, .45);
+  --tl-edge: rgba(226, 234, 255, .36);
+  --tl-ring: inset 0 1px 0 rgba(255, 255, 255, .26);   /* over a 1px inset ring: its top edge lightens */
+}
+
+/* ── Home ── */
+/* the website dock's tabs: the tile is the tab's ::before (the lit one is green) */
+html.app-look body .ag-dock.ag-dock .ag-tab::before { box-shadow: var(--tl-ring), inset 0 0 0 1.5px rgba(255, 255, 255, .12), 0 6px 14px rgba(0, 0, 0, .55) !important; }
+html.app-look body .ag-dock.ag-dock .ag-tab--on::before { box-shadow: var(--tl-lit), 0 6px 14px rgba(0, 0, 0, .55) !important; }
+/* (the green bar that glides to the lit tab sits over the middle of its top edge: it carries the same line) */
+html.app-look body .ag-dock .ag-tab-lit { box-shadow: var(--tl-lit); }
+/* the pool cards (CURRENT / ALL-TIME): lit on the picked one */
+html:is(.is-app, .app-look) .ag-home .ag-mode { box-shadow: var(--tl); }
+html:is(.is-app, .app-look) .ag-home .ag-mode.is-on { box-shadow: var(--tl-lit); }
+@media (hover: hover) and (pointer: fine) {
+  html.app-look .ag-home .ag-mode:hover { box-shadow: var(--tl), 0 12px 28px rgba(0, 0, 0, .45), 0 0 0 1.5px rgba(255, 255, 255, .85); }
+  html.app-look .ag-home .ag-mode.is-on:hover { box-shadow: var(--tl-lit), 0 12px 28px rgba(0, 0, 0, .45), 0 0 0 1.5px rgba(255, 255, 255, .85); }
+}
+/* the daily tournament's card inside the Trait Auction mode card: its 1px ring's top edge lightens */
+html:is(.is-app, .app-look) .tn-ev.tn-ev--card { box-shadow: var(--tl-ring), inset 0 0 0 1px rgba(150, 175, 225, .2), 0 6px 16px rgba(0, 0, 0, .35); }
+
+/* ── Shop ── */
+html:is(.is-app, .app-look) :is(.s2-list, .s2-feature, .s2-tile, .s3-deal, .s3-free, .s3-pass) { border-top-color: var(--tl-edge); }
+html:is(.is-app, .app-look) .s3-vault .s2-tile { border-top-color: color-mix(in srgb, var(--s2-gold, #f2c94c) 55%, #fff); }
+html:is(.is-app, .app-look) .s2-signin { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
+
+/* ── Daily ── */
+html:is(.is-app, .app-look) .dv2-panel { border-top-color: var(--tl-edge); }
+html:is(.is-app, .app-look) .dv2-challenge { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
+html:is(.is-app, .app-look) .dv3-sal { border-top-color: color-mix(in srgb, #a78bfa 55%, #fff); }
+/* the streak card has its own warm border: its top edge lightens, no second line under it */
+html:is(.is-app, .app-look) .ag-card.ag-streak { border-top-color: color-mix(in srgb, #ff8c3c 45%, #fff) !important; box-shadow: inset 0 0 0 1px var(--bap-hair); }
+
+/* ── Ranks ── */
+html:is(.is-app, .app-look) .lbd-list { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }
+html:is(.is-app, .app-look) .lbd-pin .lbd-me { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
+
+/* ── Build screen ── */
+html:is(.is-app, .app-look) .cat-pill { border-top-color: color-mix(in srgb, color-mix(in srgb, rgb(var(--pc)) 55%, #fff) 80%, transparent) !important; }
+html:is(.is-app, .app-look) .cat-pill.active { border-top-color: color-mix(in srgb, rgb(var(--pc)) 45%, #fff) !important; }
+html:is(.is-app, .app-look) .hw-tracker-pills { border-top-color: var(--tl-edge); box-shadow: 0 4px 28px rgba(0, 0, 0, .5); }
+html:is(.is-app, .app-look) .ag-sandbox-main { border-top-color: var(--tl-edge); }
+html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-color: rgba(255, 236, 170, .85); }
+html:is(.is-app, .app-look):not([data-sport="baseball"]) :not(.tpm-overlay *).reels-wrap:not(.rs-on) .reel-outer:not(.reel-locked) { border-top-color: color-mix(in srgb, color-mix(in srgb, var(--ag-a1) 50%, #fff) 70%, transparent) !important; }
+html:is(.is-app, .app-look) .rcf-cta.is-locked { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--rcf-rule); }
+html.is-app.ovh-shell .ovh-bf-opts:not(.is-on) { border-top-color: var(--tl-edge); }
+html:is(.is-app, .app-look) .navbar .tab-pill.nav-pos-trigger { border-top-color: rgba(255, 255, 255, .42); }
+
+/* ── Sheets, pop-ups and toasts ── */
+html:is(.is-app, .app-look) .ag-toast { border-top-color: var(--tl-edge); }
+html:is(.is-app, .app-look) .ag-toast--card { border-top-color: color-mix(in srgb, var(--rc) 50%, #fff); }
+html:is(.is-app, .app-look) .ag-toast--ach { border-top-color: rgba(255, 236, 170, .85) !important; }
+
+/* ── Sim and season pages (the sim kit): a 1px ring, its top edge lightens ── */
+html:is(.is-app, .app-look) :is(.sk-moment, .sk-bug, .sk-endcard, .sk-endcard.is-out, .sk-endcard--adv, .sk-result) { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-rule); }
+html:is(.is-app, .app-look) :is(.sk-pbp-list, .sk-seriesbar, .sk-optrow, .sk-ss) { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }
+html:is(.is-app, .app-look) :is(.sk-bug.is-title, .sk-endcard.is-champ) { box-shadow: var(--tl-ring), inset 0 0 0 1px color-mix(in srgb, var(--bap-gold) 40%, transparent); }
+html:is(.is-app, .app-look) .sk-bug.is-won { box-shadow: var(--tl-ring), inset 0 0 0 1px color-mix(in srgb, var(--bap-win) 55%, transparent); }
+html:is(.is-app, .app-look) .sk-bug.is-lost { box-shadow: var(--tl-ring), inset 0 0 0 1px color-mix(in srgb, var(--bap-loss) 50%, transparent); }
+html:is(.is-app, .app-look) .sk-sheet { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-rule), var(--bap-drop-lg); }
+
+/* ── Career: the save slots (a team-colour plate, or an outline while empty; the number column is a tile of its own) ── */
+html:is(.is-app, .app-look) .cr-sv-slot { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 var(--tc2, #2b3039); }
+html:is(.is-app, .app-look) .cr-sv-slot.is-empty { box-shadow: var(--tl-ring), inset 0 0 0 1px rgb(196 201 208 / .34); }
+html:is(.is-app, .app-look) .cr-sv-slot.is-empty .cr-sv-n { box-shadow: var(--tl-ring), inset 0 1px 0 rgb(196 201 208 / .34), inset -1px 0 0 rgb(196 201 208 / .34); }   /* (the slot's ring runs under this tile: restated so the top edge reads as one) */
+
+/* Simulate Season's team picker: the card and its reel frame (neutral borders here) */
+html:is(.is-app, .app-look) .tpm-card { border-top-color: var(--tl-edge) !important; }
+html:is(.is-app, .app-look) .tpm-overlay .reel-outer:not(.reel-locked) { border-top-color: var(--tl-edge) !important; }
+html:is(.is-app, .app-look) .sk-moment-opts { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }
+
+/* ── Profile: the computer's side menu (a bordered panel) ── */
+html:is(.is-app, .app-look) .pf2-sidenav { border-top-color: var(--tl-edge); }
+
+/* ── The sport tiles (Home on a computer, the app's Setup sheet): each tile's coloured 1.5px ring kept, the light laid
+   over its top edge (the plain 1px line was lost under the ring); the lit tile gets the bright one ── */
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.ag-sport-btn:not(.is-on) { box-shadow: var(--tl-ring), inset 0 0 0 1.5px color-mix(in srgb, var(--q) 34%, transparent); }
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.ag-sport-btn--baseball.ag-sport-btn:not(.is-on) { box-shadow: var(--tl-ring), inset 0 0 0 1.5px rgba(255, 255, 255, .08); }
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.ag-sport-btn.is-on { box-shadow: var(--tl-lit); }
+
+/* ── Daily: the streak's reward tiles (warm once reached) and the week row ── */
+html:is(.is-app, .app-look) .ag-streak-track .ag-milestone { border-top-color: var(--tl-edge) !important; }
+html:is(.is-app, .app-look) .ag-streak-track .ag-milestone.is-reached { border-top-color: color-mix(in srgb, #ff8c3c 45%, #fff) !important; }
+html:is(.is-app, .app-look) .dv3-week-row { border-top-color: var(--tl-edge); }

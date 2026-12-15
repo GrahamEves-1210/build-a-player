@@ -12,7 +12,7 @@ import SiteFooter from '../SiteFooter'
 const BUILD_DATE = typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : null
 export const wikiPath = slug => (slug === 'main' ? '/wiki' : `/wiki/${slug}`)
 // pages folded into others (12-03): their old addresses open the page that took them in (public/_redirects 301s them too)
-const MOVED = { faq: ['main'], seasons: ['gameplay', 'seasons'], leaderboards: ['rewards', 'leaderboards'], 'behind-the-scenes': ['ratings'] }
+const MOVED = { faq: ['main'], seasons: ['gameplay', 'seasons'], leaderboards: ['rewards', 'leaderboards'], 'behind-the-scenes': ['main'], ratings: ['main'] }   // (the player ratings page is gone: owner 12-15, it gave the grades away)
 export const slugFromPath = path => {
   const m = /^\/wiki\/?([a-z0-9-]*)/.exec(path || '')
   const s = m?.[1] || 'main'
@@ -70,7 +70,7 @@ export default function Wiki({ onExit }) {
     const sections = SEARCH_INDEX.map(e => [e, score(e)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([e]) => e)
     const seen = new Set()
     const players = []
-    for (const p of POOLS) for (const x of [...p.players, ...p.legends]) {
+    for (const p of []) for (const x of [...p.players, ...p.legends]) {   // (no player search: the ratings page is gone)
       if (players.length >= 6) break
       if (x.name.toLowerCase().includes(s) && !seen.has(x.name + p.id)) { seen.add(x.name + p.id); players.push({ name: x.name, team: x.team, pool: p }) }
     }
@@ -93,7 +93,7 @@ export default function Wiki({ onExit }) {
         </a>
         <div className="wk-search">
           <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search" aria-label="Search the wiki"
-            onKeyDown={e => { if (e.key === 'Escape') setSearch(''); if (e.key === 'Enter' && results) { const r = results.sections[0]; if (r) go(r.slug, { hash: r.anchor || undefined }); else if (results.players[0]) go('ratings', { query: results.players[0].name, pool: results.players[0].pool.id }); else go('ratings', { query: search.trim() }) } }} />
+            onKeyDown={e => { if (e.key === 'Escape') setSearch(''); if (e.key === 'Enter' && results) { const r = results.sections[0]; if (r) go(r.slug, { hash: r.anchor || undefined });  } }} />
           {results && (
             <div className="wk-search-results" role="listbox">
               {results.sections.length > 0 && <div className="wk-search-group">Pages</div>}
