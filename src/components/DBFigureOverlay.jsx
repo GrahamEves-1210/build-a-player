@@ -3,6 +3,7 @@ import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
+import { paint3d, mask3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
@@ -128,7 +129,7 @@ const DB_PARTS = {
 // numberNudgePx: no longer used. It pushed the old chest number 7px down-right on the phone's
 // build screen, which drove it into the jersey's edge; the number now sits mid-chest the same
 // way on every screen. (Still accepted, so Silhouette and OLFigureOverlay needn't change.)
-export default function DBFigureOverlay({ build, numberNudgePx = null, parts = null }) { // eslint-disable-line no-unused-vars
+export default function DBFigureOverlay({ build, fig3d = null, numberNudgePx = null, parts = null }) { // eslint-disable-line no-unused-vars
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
   // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
   const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
@@ -231,8 +232,8 @@ export default function DBFigureOverlay({ build, numberNudgePx = null, parts = n
   const helmetTeam = build?.[headKey]?.team
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       {/* Jersey number + team name + shoulder numbers. Its own layer, as the other figures' number
           layers are: without it, a number appearing inside the blended figure repaints all of it */}
@@ -248,7 +249,7 @@ export default function DBFigureOverlay({ build, numberNudgePx = null, parts = n
         <g clipPath="url(#db-jersey-clip)"
            style={{ opacity: has(P.jersey) ? 1 : 0, transition: 'opacity 0.5s ease', userSelect: 'none', pointerEvents: 'none' }}>
           <g transform={`translate(${CHEST_NUM.x} ${CHEST_NUM.y}) rotate(${CHEST_NUM.tilt}) scale(1 ${CHEST_NUM.squash})`}>
-            <FigureChestMarks chip={sizeChip} place={teamNickname} x={0} y={capMid(CHEST_NUM.size)} size={CHEST_NUM.size} id="dbf" />
+            <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={sizeChip} place={teamNickname} x={0} y={capMid(CHEST_NUM.size)} size={CHEST_NUM.size} id="dbf" />
           </g>
           {/* Captain's patch (Career): upper right chest, the viewer's left */}
           <CaptainPatch cap={captainIn(build)} color={tc(P.jersey)} color2={build?.[P.jersey]?.teamColor2} transform={CAPTAIN_AT} />

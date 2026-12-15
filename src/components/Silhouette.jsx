@@ -592,8 +592,10 @@ function SilhouetteFigure({ baseballPos = null, build, activeDrag, onDrop, activ
   // the quarterback figure, lit from the Blender model (lib/qb3d.js)
   const qb3d = QB3D_LIVE && !isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isLB && !isBucket
   // the RB, WR/TE and OL figures, lit from their models the same way (lib/fig3d.js)
-  const fig3d = !FIG3D_LIVE || isBucket ? null : isRB ? FIG3D.rb : isTE ? FIG3D.te : isWR ? FIG3D.wr : isOL ? FIG3D.ol : null
-  const fig3dBase = fig3d && <img src={`${fig3d.dir}/base.webp`} alt="" className="qb3d-l fig3d-base" draggable={false} />
+  const fig3d = !FIG3D_LIVE ? null : isBucket ? (!isSoccer && !isBaseball && !isStriker ? FIG3D.bkt : null) : isRB ? FIG3D.rb : isTE ? FIG3D.te : isWR ? FIG3D.wr : isOL ? FIG3D.ol : isLB ? FIG3D.lb : isDLPos ? FIG3D.dl : isDB ? FIG3D.db : isK ? FIG3D.k : null
+  const pit3d = FIG3D_LIVE && isPit ? FIG3D.pit : null   // the pitcher's, drawn inside his own overlay's box
+  const st3d = FIG3D_LIVE && isStriker && !isPit ? FIG3D.st : null   // the striker's, the same way
+  const fig3dBase = fig3d &&<img src={`${fig3d.dir}/base.webp`} alt="" className="qb3d-l fig3d-base" draggable={false} />
   const figW   = isStriker ? ST_FIG_W : isBucket ? BUCKET_FIG_W : isK ? K_FIG_W : isLB ? LB_FIG_W : isDL ? DL_FIG_W : isOL ? OL_FIG_W : isDB ? DB_FIG_W : (isRB || isWR || isTE ? RB_FIG_W : FIG_W)
   const figH   = isStriker ? ST_FIG_H : isBucket ? BUCKET_FIG_H : isK ? K_FIG_H : isLB ? LB_FIG_H : isDL ? DL_FIG_H : isOL ? OL_FIG_H : isDB ? DB_FIG_H : (isRB || isWR || isTE ? RB_FIG_H : FIG_H)
   const zones  = isPit ? PIT_ZONES : isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
@@ -1093,7 +1095,7 @@ function SilhouetteFigure({ baseballPos = null, build, activeDrag, onDrop, activ
               : '/qb-silhouette.webp'
           }
           alt=""
-          className={`sil-img${fig3d ? ' sil-img--3d' : ''}${(isRB || isWR || isTE) ? ' sil-img--rb' : ''}${isBucket ? ' sil-img--bucket' : ''}${complete ? ' sil-img--done' : ''}`}
+          className={`sil-img${fig3d || pit3d || st3d ? ' sil-img--3d' : ''}${(isRB || isWR || isTE) ? ' sil-img--rb' : ''}${isBucket ? ' sil-img--bucket' : ''}${complete ? ' sil-img--done' : ''}`}
           draggable={false}
           style={
             isStriker  ? (stFit ? { position: 'absolute', ...stBox, objectFit: 'fill', ...(isPit ? null : strikerArtMask(build)) } : { visibility: 'hidden' })
@@ -1108,8 +1110,16 @@ function SilhouetteFigure({ baseballPos = null, build, activeDrag, onDrop, activ
             : undefined
           }
         />
-        {isStriker && stFit && (isPit ? <PitcherFigureOverlay build={build} logoDir={logoDirProp} box={stBox} /> : <StrikerFigureOverlay build={build} logoDir={logoDirProp} box={stBox} />)}
-        {isBucket && !isStriker && (appBucket
+        {isStriker && stFit && (isPit ? <PitcherFigureOverlay build={build} logoDir={logoDirProp} box={stBox} fig3d={pit3d} /> : <StrikerFigureOverlay build={build} logoDir={logoDirProp} box={stBox} fig3d={st3d} />)}
+        {isBucket && !isStriker && (fig3d
+          // lit from the model (lib/fig3d.js): the unlit figure, the paint and the light in one box scaled as the art is,
+          // cut to the art's outline (the headless art's once a head is on, so the head still shows behind the collar)
+          ? <div style={{ position: 'absolute', inset: 0, zIndex: 4, transform: `scale(${bucketScale})`, transformOrigin: 'center center', WebkitMask: `url(${bucketPhoto ? '/basketballsilhouetteheadless.png' : `${fig3d.dir}/base.webp`}) center / contain no-repeat`, mask: `url(${bucketPhoto ? '/basketballsilhouetteheadless.png' : `${fig3d.dir}/base.webp`}) center / contain no-repeat` }}>
+              {fig3dBase}
+              <div style={{ position: 'absolute', inset: 0, zIndex: 2, transform: `scale(${1 / BUCKET_FIGURE_SCALE})`, transformOrigin: 'center center' }}><BucketFigureOverlay build={kitBuild} logoDir={logoDirProp} nickOf={kitNick} backCollar={!fitsFiller(bucketPhoto)} fig3d={fig3d} /></div>
+              <Fig3DLayers fig={fig3d} build={build} />
+            </div>
+          : appBucket
           // the overlay's viewBox is cropped for the website's 1.1× figure; match the app's scale
           // (zIndex 5: the scale makes this its own layer, which would otherwise sit under
           // the silhouette png (z 4) and hide the jersey colours)
@@ -1208,22 +1218,30 @@ function SilhouetteFigure({ baseballPos = null, build, activeDrag, onDrop, activ
         </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>
-            <KFigureOverlay build={build} />
+            {fig3dBase}
+            <KFigureOverlay build={build} fig3d={fig3d} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
         {isDB && (
           <div style={{ position: 'absolute', inset: 0, transform: `scale(${dbScale})`, transformOrigin: 'center center' }}>
-            <DBFigureOverlay build={build} numberNudgePx={isMobile && !modelOnly ? { x: 7, y: 7 } : null} />
+            {fig3dBase}
+            <DBFigureOverlay build={build} fig3d={fig3d} numberNudgePx={isMobile && !modelOnly ? { x: 7, y: 7 } : null} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
         {isDLPos && (
           <div style={{ position: 'absolute', inset: 0, transform: dlTransform, transformOrigin: 'center center' }}>
-            <DLFigureOverlay build={build} numberNudgePx={null} nameNudge={isMobile && !modelOnly ? { x: -12, y: 12 } : null} />
+            {fig3dBase}
+            <DLFigureOverlay build={build} fig3d={fig3d} numberNudgePx={null} nameNudge={isMobile && !modelOnly ? { x: -12, y: 12 } : null} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
         {isLB && (
           <div style={{ position: 'absolute', inset: 0, transform: lbTransform, transformOrigin: 'center center' }}>
-            <LBFigureOverlay build={build} />
+            {fig3dBase}
+            <LBFigureOverlay build={build} fig3d={fig3d} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
         {isOL && (

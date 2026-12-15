@@ -4,6 +4,7 @@ import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
+import { paint3d, mask3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
@@ -77,7 +78,7 @@ function lipTint(hex) {
 //   bend             pants + the knee
 //   speed            socks
 //   getOff           shoes
-export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge = null }) {
+export default function DLFigureOverlay({ build, fig3d = null, numberNudgePx = null, nameNudge = null }) {
   const numSvgRef = useRef(null)
   const [unitsPerPx, setUnitsPerPx] = useState(1)
   useLayoutEffect(() => {
@@ -182,8 +183,8 @@ export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge
   const num = jerseyChip?.number ?? ''
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       <svg ref={numSvgRef} viewBox={`0 0 ${FIG_W} ${FIG_H}`} preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
@@ -200,7 +201,7 @@ export default function DLFigureOverlay({ build, numberNudgePx = null, nameNudge
           <g mask="url(#dl-number-mask)">
             <g transform={`translate(${nudgeX}, ${nudgeY}) rotate(${BODY_ANGLE}, 500, 530) skewX(7)`}>
               {/* (the city: drawn with the number, FigureChestMarks) */}
-              <FigureChestMarks chip={jerseyChip} place={teamNickname} x={438} y={592} size={158} id="dlf" />
+              <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={jerseyChip} place={teamNickname} x={438} y={592} size={158} id="dlf" />
               {/* Captain's patch (Career): upper right chest, the viewer's left */}
               <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
             </g>

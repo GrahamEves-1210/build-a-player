@@ -2,6 +2,8 @@ import svgRaw from '../assets/pit-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import FigureChestMarks from './FigureChestMarks'
 import { BASEBALL_AS_BUCKET } from '../lib/baseballUi'
+import { mask3d } from '../lib/fig3d'
+import Fig3DLayers from './Fig3DLayers'
 
 // The pitcher's figure (public/pitcher-silhouette.png, the owner's art, 12-15), at release: the uniform and the skin
 // laid over the art from src/assets/pit-figure-color.svg (one path a part, traced on the art's own seams; "left" is
@@ -29,17 +31,22 @@ const light = h => /^#[0-9a-f]{6}$/i.test(h ?? '') && lum(h) > 150
 
 // `box`: where the art is drawn in its wrap (the same box the <img> gets). Placed, not wrapped or scaled: the colour
 // layer has to stay in the picture's own stacking context to screen over it.
-export default function PitcherFigureOverlay({ build, logoDir = null, box = null }) {
+// `fig3d` (lib/fig3d.js, dev only): the figure lit from its model. The model's unlit figure stands in for the art, the
+// paint goes on it solid and cut to its outline, and the light layers go over both, all in the art's box.
+export default function PitcherFigureOverlay({ build, logoDir = null, box = null, fig3d = null }) {
   const chip = s => build?.[K[s]] ?? null
   const kit = chip('composure'), head = chip('control'), legs = chip('stamina')
   const c1 = kit?.teamColor ?? '#ffffff', c2 = kit?.teamColor2 ?? '#111111'
   const trim = light(c1) === light(c2) ? (light(c1) ? '#111111' : '#ffffff') : c2
   const tc = s => chip(s)?.teamColor ?? 'transparent', tc2 = s => chip(s)?.teamColor2 ?? 'transparent'
   const skin = s => (chip(s) ? warmSkin(chip(s).skinColor) : 'transparent')
-  const part = (id, fill, opacity) => (fill && fill !== 'transparent' ? <path d={D[id]} fill={fill} opacity={opacity} /> : null)
+  const part = (id, fill, opacity) => (fill && fill !== 'transparent' ? <path d={D[id]} fill={fill} opacity={fig3d ? 1 : opacity} /> : null)
   const dir = logoDir ?? '/logos/mlb/'
-  return (
-    <div className="player-qbfig player-pitfig" style={{ position: 'absolute', mixBlendMode: 'screen', zIndex: 6, pointerEvents: 'none', ...(box ? { inset: 'auto', ...box } : { inset: 0 }) }}>
+  const place = box ? { inset: 'auto', ...box } : { inset: 0 }
+  const paint = (
+    <div className={`player-qbfig player-pitfig${fig3d ? ' player-fig3d' : ''}`} style={fig3d
+      ? { position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none', ...mask3d(fig3d), WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }
+      : { position: 'absolute', mixBlendMode: 'screen', zIndex: 6, pointerEvents: 'none', ...place }}>
       <svg viewBox={`0 0 ${PIT_FIG_W} ${PIT_FIG_H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
         <defs>
           <clipPath id="pit-jersey"><path d={D.jersey} /></clipPath>
@@ -61,10 +68,11 @@ export default function PitcherFigureOverlay({ build, logoDir = null, box = null
         {part('wrist', skin('curveball'), SKIN)}
         {part('glove', tc('slider'), 0.6)}
         {part('hand', skin('fastball'), SKIN)}
+        {fig3d && chip('fastball') && part('ball', '#ecebe4', 1)}
         {part('left shoe', tc('changeup'), KIT)}
         {part('right shoe', tc('cutter'), KIT)}
         {/* CONTROL: his face and neck */}
-        {part('face', skin('control'), SKIN)}
+        {!fig3d && part('face', skin('control'), SKIN)}
         {/* the chest: the place over the number, leaning with his shoulders, cut to the jersey */}
         {kit && (
           <g clipPath="url(#pit-jersey)">
@@ -80,6 +88,25 @@ export default function PitcherFigureOverlay({ build, logoDir = null, box = null
           </g>
         )}
       </svg>
+    </div>
+  )
+  if (!fig3d) return paint
+  return (
+    <div style={{ position: 'absolute', zIndex: 6, pointerEvents: 'none', isolation: 'isolate', ...place }}>
+      <img src={`${fig3d.dir}/base.webp`} alt="" className="qb3d-l fig3d-base" style={{ objectFit: 'fill' }} draggable={false} />
+      {paint}
+      <Fig3DLayers fig={fig3d} build={build} />
+      {/* his face keeps the art's own drawing (eyes, nose, the cap's shadow): the art with the skin screened over it,
+          as on the unlit figure, above the model's light, which has no features to give it */}
+      {head && (
+        <svg viewBox={`0 0 ${PIT_FIG_W} ${PIT_FIG_H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 4, isolation: 'isolate' }} aria-hidden="true">
+          <defs><clipPath id="pit-face3d"><path d={D.face} /></clipPath></defs>
+          <g clipPath="url(#pit-face3d)">
+            <image href="/pitcher-silhouette.png" x="0" y="0" width={PIT_FIG_W} height={PIT_FIG_H} preserveAspectRatio="none" />
+            <path d={D.face} fill={skin('control')} opacity={0.72} style={{ mixBlendMode: 'screen' }} />
+          </g>
+        </svg>
+      )}
     </div>
   )
 }

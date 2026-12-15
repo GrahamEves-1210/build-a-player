@@ -1,5 +1,6 @@
 import svgRaw from '../assets/st-figure-color.svg?raw'
-import { useId } from 'react'
+import { Fragment, useId } from 'react'
+import Fig3DLayers from './Fig3DLayers'
 import { curlyHair, hairOf, HAIR } from '../lib/soccerHair'
 
 // The striker's figure (public/st-silhouette.webp), through the ball: the kit and the skin laid over the art from
@@ -151,7 +152,7 @@ const SHORTS_CREST = { cx: 760, cy: 850, size: 24, tf: 'translate(760 850) rotat
 
 // a crest (or flag) set into the cloth at `at`: drawn flat, put in the cloth's plane, and the art's own folds and
 // shading laid back over it in soft-light (that layer is .st-fx: html.low-power drops it with the filters)
-function Badge({ src, at, id, url, name }) {
+function Badge({ src, at, id, url, name, flat = false }) {
   const img = <image href={src} x={at.cx - at.size / 2} y={at.cy - at.size / 2} width={at.size} height={at.size} transform={at.tf} preserveAspectRatio="xMidYMid meet" />
   const [m, b] = at.shade
   return (
@@ -163,10 +164,10 @@ function Badge({ src, at, id, url, name }) {
           <feComponentTransfer><feFuncR type="linear" slope={m} intercept={b} /><feFuncG type="linear" slope={m} intercept={b} /><feFuncB type="linear" slope={m} intercept={b} /></feComponentTransfer>
         </filter>
       </defs>
-      <g style={{ opacity: 0.94 }}>{img}</g>
-      <g className="st-fx" mask={url(`m-${name}`)} style={{ mixBlendMode: 'soft-light' }}>
+      <g style={{ opacity: flat ? 1 : 0.94 }}>{img}</g>
+      {!flat && <g className="st-fx" mask={url(`m-${name}`)} style={{ mixBlendMode: 'soft-light' }}>
         <image href={ART} width={ST_FIG_W} height={ST_FIG_H} filter={url(`f-${name}`)} />
-      </g>
+      </g>}
     </>
   )
 }
@@ -183,8 +184,17 @@ export function strikerArtMask(build) {
 // `box`: where the art is drawn in its wrap ({ left, top, width, height }, the same box the <img> gets), so both
 // layers sit on it exactly. They are placed, not wrapped or scaled: the colour layer has to stay in the picture's
 // own stacking context to screen over it. Left out, the layers fill the wrap.
-export default function StrikerFigureOverlay({ build, logoDir = null, box = null }) {
-  const tf = box ? { inset: 'auto', ...box } : null
+// `fig3d` (lib/fig3d.js, dev server): the figure lit from its Blender model. The model's unlit figure stands in for the
+// art, the paint goes on it solid, cut to its outline, and the model's shade, key light and gloss go over it with the
+// dim layers, all in one box (their own stacking context). The art's shading laid back in soft-light is left out
+// (the model's light replaces it); the white ball, the eyes, the hair and the shaved head's skull cut stay.
+export default function StrikerFigureOverlay({ build, logoDir = null, box = null, fig3d = null }) {
+  const tf = fig3d ? { zIndex: 2, opacity: 1 } : box ? { inset: 'auto', ...box } : null
+  const z = n => (fig3d ? null : { zIndex: n })
+  const OUTLINE = fig3d ? `${fig3d.dir}/base.webp` : ART
+  const ko = v => (fig3d ? 1 : v)
+  const Wrap = fig3d ? 'div' : Fragment
+  const wrap = fig3d ? { style: { position: 'absolute', ...(box ?? { inset: 0 }), ...strikerArtMask(build) } } : {}
   const chip = s => build?.[s] ?? null
   // (owner 11-25: COMPOSURE the shirt, DRIBBLING the shorts and socks, PACE the legs' skin, FINISHING the boots, POSITIONING the hand, HEADING the head)
   const shirt = chip('clutch'), kit = chip('handles'), legs = chip('speed'), boots = chip('finishing'), size = chip('perimeterDefense'), head = chip('basketballIQ')
@@ -213,7 +223,7 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
   const lightCurl = hairTone && lum(hexRgb(hairTone)) > 90
   const curlHi = hairTone ? mixHex(hairTone, '#ffffff', lightCurl ? 0.1 : 0.14) : CURL_HI
   const curlLo = hairTone ? mixHex(hairTone, '#000000', lightCurl ? 0.32 : 0.45) : CURL_LO
-  const shadeTone = curl ? curlTone : hairTone
+  const shadeTone = curl ? curlTone : hairTone ?? (fig3d && head && !bald ? CURL_BASE : null)   // (3D: black hair is painted too, the model's is unpainted)
   const skins = [
     head && { ids: ['face', 'neck'], tone: face },
     size && { ids: ['hand'], tone: soccerSkin(size.skinColor) },
@@ -221,17 +231,18 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
   ].filter(Boolean)
   const tones = { face, neck: face, hand: size && soccerSkin(size.skinColor), thighs: legs && soccerSkin(legs.skinColor) }
   // a part's shading: the art in grey, levelled (SHADE), soft-lit onto the part's tone in the filter itself
-  const shade = key => (
+  const shade = key => !fig3d && (
     <g clipPath={url(`c-${key}`)}>
       <image href={ART} width={ST_FIG_W} height={ST_FIG_H} filter={url(`f-${key}`)} />
     </g>
   )
 
   return (
-    <>
-      <svg viewBox={`0 0 ${ST_FIG_W} ${ST_FIG_H}`} preserveAspectRatio="xMidYMid meet" style={{ ...SVG_STYLE, ...tf, zIndex: 5 }} aria-hidden="true">
+    <Wrap {...wrap}>
+      {fig3d && <img src={OUTLINE} alt="" className="qb3d-l fig3d-base" draggable={false} />}
+      <svg viewBox={`0 0 ${ST_FIG_W} ${ST_FIG_H}`} preserveAspectRatio="xMidYMid meet" style={{ ...SVG_STYLE, ...z(5), ...tf }} aria-hidden="true">
         <defs>
-          <mask id={id('art')} style={{ maskType: 'alpha' }}><image href={ART} width={ST_FIG_W} height={ST_FIG_H} /></mask>
+          <mask id={id('art')} style={{ maskType: 'alpha' }}><image href={OUTLINE} width={ST_FIG_W} height={ST_FIG_H} /></mask>
           {[['face', ['face']], ['neck', ['neck']], ['hand', ['hand']], ['thighs', ['left thigh', 'right thigh']], ['ball', ['ball']], ['hair', ['hair']]].map(([k, ids]) => (
             <clipPath key={k} id={id(`c-${k}`)}>{ids.map(i => <path key={i} d={D[i]} />)}{k === 'hair' && <path d={SIDEBURN} />}</clipPath>
           ))}
@@ -311,7 +322,7 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
             <g clipPath={url('c-ball')}><image href={ART} width={ST_FIG_W} height={ST_FIG_H} filter={url('f-ball')} /></g>
           </g>
           {/* the head (face, neck, features, hair) as one layer, 10% see-through (owner 11-25) */}
-          <g opacity="0.9">
+          <g opacity={ko(0.9)}>
           {/* the hair's (or a bald head's scalp's) flat tone first, stroked a little past the hairline under the face
               (EDGE), so the seam between the two can't show the art's black as a line */}
           {(shadeTone || bald) && (
@@ -386,9 +397,9 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
           </g>
         </g>
       </svg>
-      <svg viewBox={`0 0 ${ST_FIG_W} ${ST_FIG_H}`} preserveAspectRatio="xMidYMid meet" style={{ ...SVG_STYLE, ...tf, mixBlendMode: 'screen', zIndex: 6 }} aria-hidden="true">
+      <svg viewBox={`0 0 ${ST_FIG_W} ${ST_FIG_H}`} preserveAspectRatio="xMidYMid meet" style={{ ...SVG_STYLE, mixBlendMode: fig3d ? 'normal' : 'screen', ...z(6), ...tf }} aria-hidden="true">
         <defs>
-          <mask id={id('art2')} style={{ maskType: 'alpha' }}><image href={ART} width={ST_FIG_W} height={ST_FIG_H} /></mask>
+          <mask id={id('art2')} style={{ maskType: 'alpha' }}><image href={OUTLINE} width={ST_FIG_W} height={ST_FIG_H} /></mask>
           <filter id={id('soft')} x="-0.1" y="-0.1" width="1.2" height="1.2"><feGaussianBlur stdDeviation="0.8" /></filter>
           <mask id={id('under')} maskUnits="userSpaceOnUse" x="0" y="0" width={ST_FIG_W} height={ST_FIG_H}>
             <rect width={ST_FIG_W} height={ST_FIG_H} fill="#fff" />
@@ -396,16 +407,17 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
           </mask>
         </defs>
         <g mask={url('art2')}>
-        {shirt && <Group ids={['jersey', 'sleeve']} fill={c1} opacity={KIT_OPACITY} />}
-        {shirt && <Group ids={['collar', 'cuff']} fill={c2} opacity={TRIM_OPACITY} />}
-        {kit && <Group ids={['shorts']} fill={shorts} opacity={KIT_OPACITY - 0.02} mask={url('under')} />}
-        {kit && <Group ids={['left sock', 'right sock']} fill={l1} opacity={KIT_OPACITY} />}
-        {kit && <Group ids={['left sock top', 'right sock top']} fill={sockTop} opacity={TRIM_OPACITY} />}
-        {boots && <Group ids={['left boot', 'right boot']} fill={boots.teamColor ?? '#111111'} opacity={KIT_OPACITY} />}
+        {shirt && <Group ids={['jersey', 'sleeve']} fill={c1} opacity={ko(KIT_OPACITY)} />}
+        {shirt && <Group ids={['collar', 'cuff']} fill={c2} opacity={ko(TRIM_OPACITY)} />}
+        {kit && <Group ids={['shorts']} fill={shorts} opacity={ko(KIT_OPACITY - 0.02)} mask={fig3d ? undefined : url('under')} />}
+        {kit && fig3d && <path d={UNDER_SHORTS} fill="#0d0d0e" filter={url('soft')} />}
+        {kit && <Group ids={['left sock', 'right sock']} fill={l1} opacity={ko(KIT_OPACITY)} />}
+        {kit && <Group ids={['left sock top', 'right sock top']} fill={sockTop} opacity={ko(TRIM_OPACITY)} />}
+        {boots && <Group ids={['left boot', 'right boot']} fill={boots.teamColor ?? '#111111'} opacity={ko(KIT_OPACITY)} />}
         </g>
       </svg>
       {(shirt || kit) && (
-        <svg viewBox={`0 0 ${ST_FIG_W} ${ST_FIG_H}`} preserveAspectRatio="xMidYMid meet" style={{ ...SVG_STYLE, ...tf, zIndex: 7, overflow: 'visible' }} aria-hidden="true">
+        <svg viewBox={`0 0 ${ST_FIG_W} ${ST_FIG_H}`} preserveAspectRatio="xMidYMid meet" style={{ ...SVG_STYLE, ...z(7), ...tf, overflow: 'visible' }} aria-hidden="true">
           <defs>
             <clipPath id={id('c-jersey')}><path d={D.jersey} /></clipPath>
             <clipPath id={id('c-shorts')}><path d={D.shorts} /></clipPath>
@@ -413,7 +425,7 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
           {/* the crest on his left breast and the number on the front, each set into the chest's plane (CREST, NUMBER) */}
           {shirt && (
             <g clipPath={url('c-jersey')} style={{ pointerEvents: 'none' }}>
-              <Badge src={`${dir}${shirt.team}.png`} at={CREST} id={id} url={url} name="chest" />
+              <Badge src={`${dir}${shirt.team}.png`} at={CREST} id={id} url={url} name="chest" flat={!!fig3d} />
               {shirt.number != null && (
                 <text x={NUMBER.cx} y={NUMBER.y} transform={NUMBER.tf} textAnchor="middle" fontFamily="'Bebas Neue', Impact, 'Arial Black', sans-serif" fontSize={NUMBER.size} letterSpacing="-1"
                   fill={numFill} stroke={lightHex(numFill) ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.3)'} strokeWidth="3" paintOrder="stroke"
@@ -424,11 +436,12 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
           {/* the crest again, on the front of the shorts (SHORTS_CREST) */}
           {kit && (
             <g clipPath={url('c-shorts')} style={{ pointerEvents: 'none' }}>
-              <Badge src={`${dir}${kit.team}.png`} at={SHORTS_CREST} id={id} url={url} name="shorts" />
+              <Badge src={`${dir}${kit.team}.png`} at={SHORTS_CREST} id={id} url={url} name="shorts" flat={!!fig3d} />
             </g>
           )}
         </svg>
       )}
-    </>
+      {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
+    </Wrap>
   )
 }
