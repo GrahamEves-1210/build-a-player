@@ -134,7 +134,6 @@ function TeamList({ F, onPick }) {
   return (
     <>
       <Chyron tone="ink" size="s" title="CALL A TEAM" />
-      <p className="tr-hint">Contenders pay for veterans. Rebuilding teams want picks and young players.</p>
       {['win', 'mid', 'reb'].map(k => {
         const list = teams.filter(t => t.sit === k).sort((a, b) => nick(a.s).localeCompare(nick(b.s)))
         if (!list.length) return null
@@ -212,7 +211,7 @@ function Builder({ F, act, owner, s, give, get, setGive, setGet, res, setRes, on
           <div className="tr-acts tr-acts--2"><Go onClick={takeCounter}>Accept the counter</Go><Go ghost onClick={useCounter}>Work from it</Go></div>
         </div>
       )}
-      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX · OVERRULES THEIR FRONT OFFICE</small></div>}
+      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX</small></div>}
       {done ? (
         <ActionBar><Go onClick={onDone}>{doneLabel}</Go></ActionBar>
       ) : (

@@ -345,7 +345,7 @@ function LineScore({ a, h, ev, T, q, n }) {
 
 // ── Play-by-play: every basket, newest first, the breaks between periods ─────
 function PlayByPlay({ V, a, h, ev, M, L, T, nPer, fin, ot }) {
-  if (!L) return <div className="gd-list"><div className="gd-empty">No play-by-play was kept for this game</div></div>
+  if (!L) return <div className="gd-list"><div className="gd-empty">No play-by-play for this game</div></div>
   const list = ev.map((e, j) => ({ t: e.t, j, key: `e${e.p}-${e.c}-${e.hs}-${e.as}`, e }))
   for (let p = 1; p <= nPer; p++) {
     const t = perStart(p + 1)
@@ -395,7 +395,7 @@ function LiveBox({ F, V, a, h, shown, M, L }) {
         {[['a', a], ['h', h]].map(([kk, t]) => <button key={t} type="button" role="tab" aria-selected={k === kk} className={k === kk ? 'is-on' : ''} style={V[t]} onClick={() => { setK(kk); sfx('tap') }}><KLogo s={t} size={18} />{nick(t)}</button>)}
       </div>
       {rows.length ? <MenTable cols={COLS} rows={rows.map(x => ({ x, p: M(x.i) }))} s={s} /> : <div className="gd-empty">No points yet</div>}
-      <p className="gd-note">Live: the scoring so far. Rebounds, steals and blocks come in with the final.</p>
+      <p className="gd-note">Scoring so far. Rebounds, steals and blocks come in with the final.</p>
     </div>
   )
 }

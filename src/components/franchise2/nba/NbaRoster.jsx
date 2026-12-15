@@ -209,7 +209,7 @@ const gradeTone = v => (v >= 9 ? 'a' : v >= 6 ? 'b' : v >= 3 ? 'c' : 'd')
 
 // his deal a season at a time: the salary, an option year marked (a player's or the team's), what follows it
 function Contract({ F, p }) {
-  if (p.tw) return <section className="nb-sec"><h3 className="nb-sec-h">Contract</h3><p className="nb-sec-note">Two-way contract: he splits the season between the team and its G League affiliate.</p></section>
+  if (p.tw) return <section className="nb-sec"><h3 className="nb-sec-h">Contract</h3><p className="nb-sec-note">Two-way contract.</p></section>
   if (!(p.y > 0) || p.$ == null) return <section className="nb-sec"><h3 className="nb-sec-h">Contract</h3><p className="nb-sec-note">{F.fa?.includes(p) ? 'Free agent.' : 'His deal is up.'}</p></section>
   const y0 = CAP_SIM.capYear ? CAP_SIM.capYear(F) : F.year
   const pay = [p.$, ...(p.sc ?? [])].slice(0, p.y)
@@ -413,7 +413,7 @@ function ExtOffer({ F, act, p }) {
           {L.n > 0 && <p className="nb-xo-note">{`He has turned down ${L.n === 1 ? 'one offer' : `${L.n} offers`} this league year. ${L.tries === 1 ? 'One more turn-down' : 'Two more'} and he stops talking until next summer.`}</p>}
           <OfferSteppers amt={amt} setAmt={setAmt} y={y} setY={setY} mn={L.min} mx={L.max} ymax={L.ymax} />
           <div className={`nb-xo-odds${pct >= 70 ? ' is-hi' : pct >= 35 ? ' is-mid' : ' is-lo'}`} aria-live="polite">
-            <small>Chance he signs</small><b>{`${pct}%`}</b>
+            <small>Will he sign</small><b>{pct >= 70 ? 'Likely' : pct >= 35 ? 'Maybe' : 'Unlikely'}</b>
             <i aria-hidden="true"><em style={{ width: `${pct}%` }} /></i>
           </div>
           <p className={look.ok ? 'nb-xo-line' : 'nb-xo-line is-no'}>{!look.ok ? `${String(look.why ?? 'That offer can’t be made').replace(/\.$/, '')}.` : !under ? 'At his ask: he signs.' : `${money(total(deal))} over ${y} ${y === 1 ? 'year' : 'years'}. If he turns it down, his price goes up 5%.`}</p>
@@ -573,7 +573,7 @@ export function NbaSchedule({ F, owner, onClose }) {
     <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="fk fk-root nb-sheet nb-sched" role="dialog" aria-label="Schedule" style={fkVars(F.team)}>
         <div className="nb-sheet-top"><b>{seasonText(F.year)} schedule</b><button className="fk-x" onClick={onClose} aria-label="Close">✕</button></div>
-        <p className="nb-sec-note">{recText(r)}, {G.filter(g => g.hs == null).length} games left, {b2b} back-to-backs (B2B: the second night){(F.box ?? []).length ? '. Tap a recent result for its box score.' : ''}</p>
+        <p className="nb-sec-note">{recText(r)}, {G.filter(g => g.hs == null).length} games left, {b2b} back-to-backs</p>
         {months.map(([m, gs]) => (
           <section key={m} className="nb-sch-mon">
             <h3 className="nb-sec-h">{MON[m] ?? m}</h3>

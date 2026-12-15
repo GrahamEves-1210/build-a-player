@@ -41,7 +41,7 @@ function History({ F, onSlots, onDelete }) {
           <div className="nb-wall-banners">
             {H.slice().reverse().map((h, k) => <Banner key={h.y} year={seasonText(h.y)} title={(h.finish === 'champ' ? 'NBA CHAMPIONS' : FINISH_TEXT[h.finish] ?? '').toUpperCase()} rec={`${h.w}-${h.l}${h.seed ? `, NO. ${h.seed} SEED` : ''}`} team={h.s} gold={h.finish === 'champ'} delay={k * 50} />)}
           </div>
-          {H.length > 0 && <Chyron tone="ink" size="s" title="League honors" sub="EVERY SEASON'S AWARDS" />}
+          {H.length > 0 && <Chyron tone="ink" size="s" title="League honors" />}
           {H.slice().reverse().map((h, k) => <Honors key={h.y} F={F} h={h} open={k === 0} />)}
         </>
       )}

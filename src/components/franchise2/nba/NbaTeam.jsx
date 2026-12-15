@@ -240,7 +240,7 @@ function Trades({ F, act, onBack }) {
           <div className="tr-acts tr-acts--2"><Go onClick={takeCounter}>Accept the counter</Go><Go ghost onClick={workFrom}>Work from it</Go></div>
         </div>
       )}
-      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX · OVERRULES THEIR FRONT OFFICE</small></div>}
+      {canForce && <div className="tr-force"><Go ghost onClick={force}>Force it through</Go><small>SANDBOX</small></div>}
       {tpe.length > 0 && <p className="nb-tnote">{TEAM[F.team].nick} trade exception{tpe.length > 1 ? 's' : ''}: {tpe.map(x => `${money(x.$)} (${x.n})`).join(', ')}. One can take in a player's salary with nothing going back.</p>}
       <div className="nb-by" role="tablist">
         {S.map(([s], k) => <button key={s} type="button" role="tab" aria-selected={side === k} className={side === k ? 'is-on' : ''} onClick={() => { setSide(k); sfx('tap') }}>{TEAM[s].nick} send</button>)}

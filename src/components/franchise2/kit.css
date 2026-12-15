@@ -119,7 +119,7 @@
 .fk-l3 {
   --h: 72px; --sw: 84px;
   position: relative; display: flex; align-items: stretch; width: 100%; height: var(--h); padding: 0; border: 0; text-align: left; color: #fff;
-  background: var(--fk-g2); font: inherit; overflow: hidden; animation: fk-in .32s calc(var(--d, 0ms)) cubic-bezier(.2,.9,.25,1) both;
+  background: var(--fk-g2); font: inherit; overflow: hidden;
 }
 .fk-l3--s { --h: 56px; --sw: 64px; }
 .fk-l3--l { --h: 116px; --sw: 132px; }
@@ -305,7 +305,7 @@ button.fk-slab { cursor: pointer; }
 @keyframes fk-bumptxt { 0%, 18% { opacity: 0; transform: translateX(-40px); } 34%, 70% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateX(40px); } }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
-.fk-sec { display: grid; gap: 0; min-width: 0; animation: fk-up .3s var(--d, 0ms) ease-out both; }
+.fk-sec { display: grid; gap: 0; min-width: 0; }
 .fk-sec-body { display: grid; gap: 3px; min-width: 0; padding-top: 3px; }
 @keyframes fk-up { from { opacity: 0; transform: translateY(8px); } }
 

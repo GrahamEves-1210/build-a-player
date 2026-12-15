@@ -84,7 +84,7 @@ export default function NbaStaffScreen({ F, act, owner, onBack }) {
           </div>
         )
       })}
-      <p className="fst-note">{open ? 'The offseason is when staffs change: interview candidates and hire one. A job left open is filled from within at camp.' : 'Staff changes wait for the offseason.'}</p>
+      <p className="fst-note">{open ? 'A job left open is filled from within at camp.' : 'Staff changes wait for the offseason.'}</p>
     </div>
   )
 }

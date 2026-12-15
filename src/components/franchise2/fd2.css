@@ -25,7 +25,7 @@
 .fd-coy small, .fd-coy em { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: .2px; color: var(--fk-mute); font-style: normal; }
 .fd-coy b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; }
 .fd-link { background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.fd-ap { display: grid; grid-template-columns: 44px 24px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 6px 8px; background: var(--fk-g1); animation: fk-up .25s var(--d, 0ms) ease-out both; }
+.fd-ap { display: grid; grid-template-columns: 44px 24px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 6px 8px; background: var(--fk-g1); }
 .fd-ap i { grid-row: 1 / 3; display: grid; place-items: center; height: 100%; background: var(--tc); color: var(--tct); font-style: normal; font-family: var(--fk-d); font-size: 14px; }
 .fd-ap .fk-logo { grid-row: 1 / 3; }
 .fd-ap b { font-family: var(--fk-d); font-weight: 400; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -81,22 +81,22 @@
 .fd-hunt small { font-size: 13px; letter-spacing: 0.6px; color: var(--fk-dim); }
 .fd-hunt span { display: inline-flex; align-items: center; gap: 4px; }
 .fd-hunt span.is-me { color: #fff; }
-.fd-div { display: grid; gap: 3px; animation: fk-up .3s var(--d, 0ms) ease-out both; }
+.fd-div { display: grid; gap: 3px; }
 .fd-bar { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: stretch; gap: 3px; height: 44px; }
 .fd-bar-fill { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 8px; background: var(--fk-g1); color: #fff; overflow: hidden; isolation: isolate; }
-.fd-bar-fill::before { content: ''; position: absolute; inset: 0; z-index: -1; width: calc(var(--k) * 100%); background: var(--tc); box-shadow: inset -3px 0 0 var(--tc2); transform-origin: left; animation: fd-grow .6s var(--d, 0ms) cubic-bezier(.2,.9,.25,1) both; }
+.fd-bar-fill::before { content: ''; position: absolute; inset: 0; z-index: -1; width: calc(var(--k) * 100%); background: var(--tc); box-shadow: inset -3px 0 0 var(--tc2); transform-origin: left; animation: fd-grow .6s cubic-bezier(.2,.9,.25,1) both; }
 .fd-bar-fill b { font-family: var(--fk-d); font-weight: 400; font-size: 18px; letter-spacing: .3px; text-shadow: 0 1px 0 rgba(0,0,0,.4); white-space: nowrap; }
 .fd-bar-fill em { margin-left: auto; padding: 1px 6px; background: #fff; color: #0b0c0e; font-style: normal; font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; }
 .fd-bar-rec { display: grid; align-content: center; justify-items: end; padding-right: 8px; background: var(--fk-g1); line-height: 1; }
 .fd-bar-rec b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; font-variant-numeric: tabular-nums; }
 .fd-bar-rec small { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .2px; color: var(--fk-mute); }
-.fd-lead { display: grid; gap: 3px; animation: fk-up .3s var(--d, 0ms) ease-out both; }
+.fd-lead { display: grid; gap: 3px; }
 .fd-lead-row { display: grid; grid-template-columns: 22px 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 8px; background: var(--fk-g1); border: 0; color: var(--fk-text); text-align: left; cursor: pointer; }
 .fd-lead-row i { font-style: normal; font-family: var(--fk-d); font-size: 14px; color: var(--fk-dim); }
 .fd-lead-row b { font-family: var(--fk-d); font-weight: 400; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-lead-row span { font-family: var(--fk-d); font-size: 18px; font-variant-numeric: tabular-nums; }
 .fd-lead-row.is-me { background: var(--fk-g2); }
-.fd-wire { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: var(--fk-g1); animation: fk-up .25s var(--d, 0ms) ease-out both; }
+.fd-wire { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: var(--fk-g1); }
 .fd-wire > span { display: grid; gap: 4px; min-width: 0; justify-items: start; }
 .fd-wire b { font-family: var(--fk-f); font-weight: 400; font-size: 18px; letter-spacing: 0.6px; line-height: 1.15; color: var(--fk-text); }
 .fd-wire.is-big b { font-family: var(--fk-d); font-size: 20px; letter-spacing: .2px; }

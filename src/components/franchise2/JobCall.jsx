@@ -29,7 +29,6 @@ export default function JobCall({ F, TEAM, take, rec, ovr, league = 'NFL' }) {
         ))}
       </div>
       {!fired && <button type="button" className="fh-textbtn jc-stay" onClick={() => pick(null)}>{`Stay with the ${from.nick}`}</button>}
-      <p className="jc-note">{`The players stay with the team they're signed to: a new job means a new ${league} roster, its staff and its cap.`}</p>
     </section>
   )
 }

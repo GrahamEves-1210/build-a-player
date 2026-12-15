@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import {
   TEAM, STEPS, STEP_NAME, nextStep, manOf, teamOfMan, AWARD_FULL, seasonText, nick, FINISH_TEXT, onClock, available, makePick, draftTo,
   rangeOf, scout, starProspect, resignMine, signFA, faNext, campCheck, CAP_SIM, ROSTER_MAX, draftOrder, addNews, teamOptions, setOption, answerSheet, minPool, signMin, tenderQO, pullFA,
-  records, recText, NC, campInvite, campInviteOk, SCOUT_CARRY, canSandbox, addSandboxProspect, slotOdds, lotteryLines,
+  records, recText, NC, campInvite, campInviteOk, canSandbox, addSandboxProspect, slotOdds, lotteryLines,
 } from '../../../lib/franchise2/nba'
 import { cleanName, nameOk } from '../../../lib/franchise2/identity'
 import { manPhoto } from './NbaBuilds'
@@ -455,7 +455,7 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
       )}
       {pk && !made.length && onBuild && <SandboxBox F={F} act={act} onBuild={onBuild} />}
       {pk && <button type="button" className="fh-textbtn nbo-skipdraft" onClick={skip}>{made.length ? 'Auto-draft the rest' : 'Auto-draft every pick'}</button>}
-      {pk && mine && <p className="nbo-note">{`The ${nick(F.team)} are on the clock. ${(F.sp ?? 0) > 0 ? `${F.sp} scouting ${F.sp === 1 ? 'report' : 'reports'} left${F.sp > SCOUT_CARRY ? ` (only ${SCOUT_CARRY} carry over to next year's class)` : ''}. ` : ''}Pick a man from the board, or take the best available: ${starred.length ? 'the top of the starred board' : 'the top of the consensus board (star men to set a board of the team’s own)'}.`}</p>}
+      {pk && mine && <p className="nbo-note">{`The ${nick(F.team)} are on the clock.`}</p>}
       <div className="nb-by" role="tablist">
         {pk && <button type="button" role="tab" aria-selected={show === 'board'} className={show === 'board' ? 'is-on' : ''} onClick={() => setShow('board')}>Big board</button>}
         <button type="button" role="tab" aria-selected={show === 'mine'} className={show === 'mine' ? 'is-on' : ''} onClick={() => setShow('mine')}>{`Starred${starred.length ? ` (${starred.length})` : ''}`}</button>
@@ -464,7 +464,7 @@ export function Draft({ F, act, go, next = 'Re-sign', onBuild = null }) {
       {show !== 'made' && (
         <div className="nb-board">
           {(show === 'mine' ? starred : board).slice(0, 40).map(p => <Prospect key={p.i} F={F} p={p} act={act} sel={sel === p.i} onPick={pk && mine ? () => { setSel(p.i); sfx('tap') } : null} />)}
-          {show === 'mine' && !starred.length && <p className="nbo-note">Star men on the Big board. Best available takes the top of the starred list, in the order they were starred.</p>}
+          {show === 'mine' && !starred.length && <p className="nbo-note">Star men on the Big board.</p>}
         </div>
       )}
       {/* (the latest pick first while the draft is on; once it's over, the round in pick order, No. 1 at the top) */}
@@ -499,7 +499,7 @@ function SandboxBox({ F, act, onBuild }) {
     <div className="nbo-sbx is-locked">
       <b className="nbo-sbx-h">Sandbox</b>
       <button type="button" className="nbo-sbx-add is-locked" aria-disabled="true" onClick={() => sfx('deny')}>Add a prospect</button>
-      <p className="nbo-note">Turn Sandbox on in the Settings tab and a build can go into the draft class.</p>
+      <p className="nbo-note">Sandbox only. Turn it on in Settings.</p>
     </div>
   )
   if (!on) return null
@@ -747,7 +747,7 @@ function FreeAgency({ F, act, go }) {
       <CapBar F={F} />
       <Chyron team={F.team} tag={day >= days ? 'LATE' : `DAY ${day + 1} OF ${days}`} title="Free agency"
         sub={`${(F.fa ?? []).length} ON THE MARKET, ${std} UNDER CONTRACT${std > ROSTER_MAX ? `, CUT TO ${ROSTER_MAX} AT CAMP` : ''}`} />
-      <p className="nbo-note">{day >= days ? `The ${days} days of free agency are done. The men still out there sign on the spot, at their ask.` : bids ? `Make offers. Each man answers when day ${day + 1} is played and takes the best offer he has, from any team.` : `Day ${day + 1} of ${days}. A man signs at his ask.`}</p>
+      <p className="nbo-note">{day >= days ? `Free agency is over. The men still out there sign at their ask.` : bids ? `Offers are answered when day ${day + 1} is played.` : `Day ${day + 1} of ${days}. A man signs at his ask.`}</p>
       {news && (
         <div className={`nbo-done${news.k === 'pull' ? ' is-quiet' : ''}`} style={fkVars(F.team)} role="status">
           <b>{news.k === 'sign' ? 'SIGNED' : news.k === 'offer' ? 'OFFER IN' : 'OFFER PULLED'}</b>
@@ -778,7 +778,7 @@ function FreeAgency({ F, act, go }) {
       </div>
       <div className="nbo-fa-list">
         {shown.map(({ p, d, c }) => <FaRow key={p.i} F={F} p={p} d={d} c={c} open={open === p.i} onOpen={() => { setOpen(o => (o === p.i ? null : p.i)); setWhy(null); sfx('tap') }} bids={bids} onSign={sign} onOffer={offer} onPull={pull} />)}
-        {!shown.length && <p className="nbo-note">{fits ? `Nobody on the market fits under the ${poss(nick(F.team))} cap or exceptions now. Tap the filter to see everyone, or look at the minimum deals below.` : 'Nobody left at this spot.'}</p>}
+        {!shown.length && <p className="nbo-note">{fits ? `Nobody on the market fits under the ${poss(nick(F.team))} cap or exceptions now.` : 'Nobody left at this spot.'}</p>}
       </div>
       {why && <p className="nb-why">{why}</p>}
       <MinDeals F={F} act={act} />
@@ -974,7 +974,7 @@ function MinDeals({ F, act, open = false }) {
           <button type="button" onClick={() => { const r = act(X => signMin(X, p.i)); setWhy(r?.ok ? null : r?.why ?? null); if (r?.ok) setDone(p.n); sfx(r?.ok ? 'claim' : 'deny') }}>Sign</button>
         </div>
       ))}
-      {invite && <p className="nbo-note">No free agent left can sign for the minimum. A camp invite is an undrafted man on a one-year, non-guaranteed minimum deal.</p>}
+      {invite && <p className="nbo-note">No free agent left signs for the minimum.</p>}
       {invite && (
         <div className="nbo-minrow">
           <span className="nbo-ovr">+</span>

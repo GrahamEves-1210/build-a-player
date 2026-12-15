@@ -183,7 +183,7 @@ function CapScreen({ F, owner, act, onBack, page, setPage }) {
       {c.dead > 0 && <div className="fd-line"><b>Dead money (released or traded players)</b><span>{money(c.dead)}</span></div>}
       <div className="fd-line"><b>Rest of the 53: {Math.max(0, 53 - paid.length)} more roster spots, the punter, long snapper and practice squad</b><span>{money(c.rest)}</span></div>
       {!c.nocap && <div className="fd-line"><b>{c.room < 0 ? 'Over the cap' : 'Cap room'}</b><span>{c.room < 0 ? `-${money(-c.room)}` : money(c.room)}</span></div>}
-      {!c.nocap && <p className="fd-cap-note">Room left unused at the end of the season carries over to next year's cap, up to a tenth of the cap.</p>}
+      {!c.nocap && <p className="fd-cap-note">Unused room carries over to next year's cap.</p>}
       <Chyron tone="ink" size="s" title="BIGGEST CAP HITS" />
       {top.map((p, i) => <Man key={p.i} F={F} p={p} s={F.team} owner={owner} size="s" stat={{ v: money(p.$), label: `${p.y} ${p.y === 1 ? 'YR' : 'YRS'}` }} line={p.rc ? 'ROOKIE DEAL' : null} onClick={() => setPage(p.i)} delay={i * 30} />)}
       {c.dead > 0 && (

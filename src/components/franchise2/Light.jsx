@@ -423,7 +423,7 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
           <Chyron team={F.team} size="s" title="RE-SIGN" right={men.length || null} sub={L.rsDone ? 'THE CALLS ARE MADE' : men.length ? 'SET TO THE FRONT OFFICE’S CALL, CHANGE ANY OF THEM' : 'NO DEALS ARE UP'} />
           {L.rsDone && <ResignLines F={F} />}
           {men.some(p => p.b == null && callOf(F, p) !== true && callOf(F, p) !== 'option' && !canKeep(F, p, optionDue(p) ? 'option' : true)) && (
-            <p className="lt-line">{`The ${nick(F.team)} have ${money(Math.max(0, room.left))} in cap room. A release on a player's card clears room under the cap.`}</p>
+            <p className="lt-line">{`The ${nick(F.team)} have ${money(Math.max(0, room.left))} in cap room.`}</p>
           )}
           {men.map(p => {
             const c = callOf(F, p), opt = optionDue(p)
@@ -446,7 +446,7 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
           })}
         </section>
         <section className="lt-sec">
-          <Chyron team={F.team} size="s" title="FREE AGENCY" right={fits.length || null} sub={`THE BEST FITS FOR THE ${NICK(F.team)} · FAIR IS THE MARKET'S PRICE, STRONG IS 10% MORE`} />
+          <Chyron team={F.team} size="s" title="FREE AGENCY" right={fits.length || null} sub={`THE BEST FITS FOR THE ${NICK(F.team)}`} />
           {fits.map(offerRow)}
           {!fits.length && <div className="fd-none">NOBODY ON THE MARKET FITS</div>}
           {/* (the whole market, a tap away: every man on it by position, the same offer on each) */}
@@ -462,7 +462,6 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
             {shown.map(offerRow)}
             {rest.length > mn && <button type="button" className="dl-more" onClick={() => { setMn(v => v + ALL_PAGE); sfx('tap') }}>SHOW {Math.min(ALL_PAGE, rest.length - mn)} MORE, {rest.length - mn} LEFT</button>}
           </Fold>
-          <p className="fst-note">Other teams bid too. Each player signs where the offer adds up best for him.</p>
         </section>
       </div>
       {/* (open, no toggle: owner 11-18) */}
@@ -537,7 +536,7 @@ function RosterDone({ F, act, owner }) {
       )}
       {big.length > 0 && (
         <section className="lt-sec">
-          <Chyron tone="ink" size="s" title="AROUND THE LEAGUE" sub="THE BIGGEST DEALS" />
+          <Chyron tone="ink" size="s" title="AROUND THE LEAGUE" />
           {big.map(d => (
             <div key={d.i} className="fd-wire-deal" style={fkVars(d.s)}>
               <KLogo s={d.s} size={24} />

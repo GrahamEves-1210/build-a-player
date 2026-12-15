@@ -294,8 +294,8 @@ function Glance({ F, r }) {
   return (
     <section className="fh-glance" aria-label={TEAM[F.team].nick}>
       <span><small>Record</small><b>{recText(r)}</b><em>{r.w + r.l + r.t > 0 ? `${ORD(place)} in the ${div}` : div}{Math.abs(s) >= 2 ? `, ${s > 0 ? 'won' : 'lost'} ${Math.abs(s)}` : ''}</em></span>
-      <span><small>Team OVR</small><b>{st.ovr}</b><em>Offense {sideGrade(st.off)} · Defense {sideGrade(st.def)}</em></span>
-      <span><small>Chemistry</small><b>{Math.round(F.chem ?? 0)}</b><em>out of 100</em></span>
+      <span><small>Team OVR</small><b>{st.ovr}</b><em>Offense {sideGrade(st.off)}, Defense {sideGrade(st.def)}</em></span>
+      <span><small>Chemistry</small><b>{Math.round(F.chem ?? 0)}</b></span>
     </section>
   )
 }
@@ -595,7 +595,7 @@ function Champions({ F, act, onTrophy }) {
 export const GAMES_WHAT = { advanced: 'Call the play and run it', simple: 'Call the play', off: 'Simulated' }
 export function GamesSwitch({ F, act }) {
   return (
-    <MomentsModes mode={F.games ?? 'advanced'} modes={GAMES_MODES} what={GAMES_WHAT} title="Key moments" sub="the snaps you play in your games"
+    <MomentsModes mode={F.games ?? 'advanced'} modes={GAMES_MODES} what={GAMES_WHAT} title="Key moments"
       onPick={m => act(X => { X.games = m })} cls={{ root: 'fh-games', top: 'fh-games-label', group: 'fh-seg' }} />
   )
 }

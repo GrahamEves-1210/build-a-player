@@ -406,7 +406,7 @@ const scaleLine = (x, f) => Object.fromEntries(Object.entries(x ?? {}).map(([k, 
 function Box({ F, row, tl, T, fin, status, owner }) {
   const B = useMemo(() => (row ? gameBox(F, row) : null), [row]) // eslint-disable-line react-hooks/exhaustive-deps
   const a = tl.opp
-  if (row && !B) return <div className="gd-list gd-box"><p className="gd-note">No box score was kept for games played before this update.</p></div>
+  if (row && !B) return <div className="gd-list gd-box"><p className="gd-note">No box score for this game.</p></div>
   if (!row || !B) {
     // the drives so far: the time with the ball, the scores, the turnovers, the punts
     const dr = (tl.dr ?? []).filter(d => d[1] <= T)

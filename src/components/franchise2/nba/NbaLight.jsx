@@ -322,7 +322,7 @@ function Resign({ F, act, owner }) {
       {ret.length > 0 && <p className="lt-line">{ret.map(r => `${r.n} retires at ${r.ag} after ${r.yrs} ${r.yrs === 1 ? 'season' : 'seasons'}.`).join(' ')}</p>}
       <CapBar F={F} />
       <Chyron team={F.team} title="Re-sign" right={list.length || null} sub={list.length ? 'SET TO THE FRONT OFFICE’S CALL, CHANGE ANY OF THEM' : 'NO DEALS ARE UP'} />
-      {list.length > 0 && <p className="nbo-note">{`Keep a man and he signs at his ask, with his rights. A tendered qualifying offer keeps a restricted man restricted: the ${nick(F.team)} can match any offer sheet. Let a man go and his cap hold comes off the books.`}</p>}
+      {list.length > 0 && <p className="nbo-note">{`With a qualifying offer tendered, the ${nick(F.team)} can match any offer sheet.`}</p>}
       <div className="nl-list">
       {list.map(({ p, d, c, rfa }) => {
         const call = callOf(F, p)
@@ -374,7 +374,7 @@ function Market({ F, act, owner }) {
     <section className="nb-fa">
       <CapBar F={F} />
       <ResignLines F={F} />
-      <Chyron team={F.team} title="Free agency" right={fits.length || null} sub={`THE BEST FITS FOR THE ${nick(F.team).toUpperCase()} · FAIR IS HIS ASK, STRONG IS 10% MORE`} />
+      <Chyron team={F.team} title="Free agency" right={fits.length || null} sub={`THE BEST FITS FOR THE ${nick(F.team).toUpperCase()}`} />
       <div className="nl-list">
       {fits.map(x => {
         const { p } = x
@@ -411,7 +411,6 @@ function Market({ F, act, owner }) {
       })}
       </div>
       {!fits.length && <p className="nbo-note">{`Nobody on the market fits under the ${nick(F.team)} cap and exceptions now. Minimum deals are at camp.`}</p>}
-      <p className="nbo-note">Other teams bid too. Each man signs where the offer adds up best for him: the money, the years, a winner, a role. Every offer is checked against the cap when he decides.</p>
       <ActionBar><Go onClick={finish} sub={nOff ? `${nOff} ${nOff === 1 ? 'OFFER' : 'OFFERS'}` : 'NO OFFERS'}>Finish free agency</Go></ActionBar>
     </section>
   )

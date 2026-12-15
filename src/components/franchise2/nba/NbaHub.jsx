@@ -88,7 +88,7 @@ export default function NbaHub({ F, act, owner, onHome, onSlots, onDelete, saveB
         </header>
         {saveBad && (
           <div className="nb-savebad" role="alert">
-            <span><b>This league isn't saving</b>This device's browser storage is full, so recent changes aren't saved. Deleting a save that isn't needed frees the space; it keeps trying.</span>
+            <span><b>Not saved</b>Recent changes aren't saved. Delete a save you don't need to make room.</span>
             <button type="button" onClick={onRetry}>Try again</button>
           </div>
         )}
@@ -581,7 +581,7 @@ function ScoutRow({ F, act }) {
         <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && setOpen(false)}>
           <div className="fk fk-root nb-sheet" role="dialog" aria-label="Draft board" style={fkVars(F.team)}>
             <div className="nb-sheet-top"><b>{F.year + 1} big board, {F.sp ?? 0} reports</b><button className="fk-x" onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
-            <p className="nb-sec-note">{`Reports are for the ${F.year + 1} class. Only ${NBA.SCOUT_CARRY} carry over past the draft, and the staff holds ${NBA.SCOUT_MAX} at most.`}</p>
+            <p className="nb-sec-note">{`Reports on the ${F.year + 1} class.`}</p>
             <div className="nb-board">{(F.dc ?? []).slice(0, 40).map(p => <Prospect key={p.i} F={F} p={p} act={act} />)}</div>
           </div>
         </div>, document.body)}

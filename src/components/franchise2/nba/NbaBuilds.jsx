@@ -82,7 +82,7 @@ export function NbaBuildsStep({ S, go, owner, onBuild, onNext }) {
   const nick = TEAM[S.team].nick
   return (
     <div className="fsu-builds">
-      <Chyron team={S.team} tag={picks.length ? String(picks.length) : undefined} title="Build your players" sub="ROOKIES · REPLACE A STARTER AT EACH POSITION" />
+      <Chyron team={S.team} tag={picks.length ? String(picks.length) : undefined} title="Rookie builds" />
       <div className="fsu-pos">
         {SPOTS.map(spot => {
           const on = !!at(spot), m = five[spot]
@@ -125,9 +125,9 @@ export function NbaBuildsStep({ S, go, owner, onBuild, onNext }) {
         })}
       </div>
       <div className="fsu-acts">
-        {done ? <Go onClick={() => { onNext(); haptic('medium') }}>{ordered.length ? 'Next: your coach' : 'No builds · to your coach'}</Go>
-          : unnamed ? <Go onClick={() => go({ naming: unnamed.id }, 'tap')}>Name your {unnamed.spot}</Go>
-            : <Go onClick={() => build(next)}>Build your {next.spot}</Go>}
+        {done ? <Go onClick={() => { onNext(); haptic('medium') }}>{ordered.length ? 'Next: head coach' : 'Skip to the head coach'}</Go>
+          : unnamed ? <Go onClick={() => go({ naming: unnamed.id }, 'tap')}>Name the {unnamed.spot}</Go>
+            : <Go onClick={() => build(next)}>Build the {next.spot}</Go>}
       </div>
     </div>
   )

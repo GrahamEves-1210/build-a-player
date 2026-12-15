@@ -73,7 +73,7 @@ export function CoachSpin({ S, go, onDone, onKeep, lg = FB_COACH }) {
   const grade = coachGrade(Object.fromEntries(CTYPES.filter(t => cb.lines[t]).map(t => [t, cb.lines[t].v])))
   return (
     <div className="fsu-cspin">
-      <Chyron team={team} tag={`${Math.min(5, filled + (cb.cur ? 1 : 0)) || 1}/5`} title="Build your coach" sub="TAKE ONE RATING FROM EACH COACH" right={grade != null ? <span className="fsu-chy-ovr">{grade}<small>GRADE</small></span> : null} />
+      <Chyron team={team} tag={`${Math.min(5, filled + (cb.cur ? 1 : 0)) || 1}/5`} title="Build the head coach" sub="TAKE ONE RATING FROM EACH COACH" right={grade != null ? <span className="fsu-chy-ovr">{grade}<small>GRADE</small></span> : null} />
       <div className="fsu-reel reels-row">
         <SlotReel label="HEAD COACHES" items={items} spinning={spinning} idle={false} locked={!!landed}
           getDisplay={c => c.name.toUpperCase()} getSub={c => TEAM[c.team]?.name.toUpperCase()}
@@ -162,7 +162,7 @@ export function CoachWho({ S, go, owner, onDone, lg = FB_COACH }) {
   const name = `${first} ${last}`.trim()
   return (
     <div className="fsu-who">
-      <Chyron team={S.team} title="Your coach" />
+      <Chyron team={S.team} title="Head coach" />
       <LowerThird className="fsu-who-prev" size="l" name={name || 'Head Coach'} pos="HC" team={S.team} photo={coachFace(c, S.team, lg)} stat={{ v: coachGrade(Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t]?.v]))), label: 'GRADE' }} line={STYLES[c.style]?.name} />
       <div className="fsu-name">
         <input className="fsu-in" value={first} onChange={e => set({ first: cleanName(e.target.value) })} placeholder="FIRST" autoComplete="off" autoCapitalize="words" spellCheck={false} aria-label="Coach's first name" />
