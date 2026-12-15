@@ -100,10 +100,10 @@ function careerInProgress() {
 }
 
 function careerCopy(c) {
-  if (c.phase === 'season') return 'Your season is paused mid-schedule. The team is waiting on you.'
-  if (c.phase === 'offseason') return 'The offseason is over. Next season is ready to kick off.'
-  if (c.phase === 'draft') return 'Draft day is still on the clock. Go get picked.'
-  return 'Your career is waiting. Next snap is yours.'
+  if (c.phase === 'season') return 'The next game on the schedule is up.'
+  if (c.phase === 'offseason') return 'The offseason is over. The new season is ready.'
+  if (c.phase === 'draft') return 'Draft day is on the clock.'
+  return 'The next season is ready.'
 }
 
 // ── Scheduling ───────────────────────────────────────────────────────────────
@@ -133,8 +133,8 @@ async function run() {
       if (deadline && (st?.count ?? 0) >= 2) {
         const at = streakTime(deadline)
         if (at > now + 10 * MIN) list.push({
-          id: IDS.streak, title: 'Streak on the line',
-          body: `Your ${st.count}-day streak ends tonight. One quick visit keeps it alive.`,
+          id: IDS.streak, title: 'Login streak',
+          body: `The ${st.count}-day streak ends at midnight.`,
           at, extra: { nav: 'home' },
         })
       }
@@ -142,12 +142,12 @@ async function run() {
 
     if (prefs.daily) {
       const at = daytime(now + P.msToReset() + 30000)
-      list.push({ id: IDS.daily, title: 'Daily drop ready', body: 'Free coins just landed in the shop. Grab them before they reset.', at, extra: { nav: 'shop' } })
+      list.push({ id: IDS.daily, title: 'Daily coins', body: 'Daily coins are in the shop.', at, extra: { nav: 'shop' } })
     }
 
     if (prefs.career) {
       const c = careerInProgress()
-      if (c) list.push({ id: IDS.career, title: 'Career season waiting', body: careerCopy(c), at: atLocal(now + DAY, 17), extra: { nav: 'career', sport: 'nfl' } })
+      if (c) list.push({ id: IDS.career, title: 'Career', body: careerCopy(c), at: atLocal(now + DAY, 17), extra: { nav: 'career', sport: 'nfl' } })
     }
 
     if (!list.length) return

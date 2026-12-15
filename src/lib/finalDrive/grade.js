@@ -247,16 +247,16 @@ export function whyLine(x) {
   const often = pct >= 1 ? ` Play-callers make that call ${pct}% of the time here.` : ' Play-callers almost never make that call here.'
   if (x.best === 'kneel') return 'Ahead with the ball: a kneel takes time off with no chance of a turnover.' + often
   if (x.best === 'rundown') return 'Run the clock down and stop it at the end: the kick is the last play of the game.' + often
-  if (x.best === 'timeout') return 'The clock was the enemy: stopping it saved the seconds this drive needed.' + often
+  if (x.best === 'timeout') return 'Stop the clock: this drive needed every second it could save.' + often
   if (x.best === 'spike') return 'Stop it and get the next call in: the seconds were worth more than the down.' + often
   if (x.best === 'milk') return 'Ahead late: every second off the clock is one the other side never gets.' + often
   if (x.best === 'hurry') return 'Behind the clock: get to the line and get the snap off.' + often
-  if (x.best === 'fg') return 'Take the points: the kick wins more of the simulated games from here.' + often
+  if (x.best === 'fg') return 'Take the points: the kick is the better call from here.' + often
   if (x.best === 'punt') return 'Punt it: pinning them deep is worth more than the chance of converting here.' + often
-  if (x.best === 'two') return 'Go for two: the math at this margin favours the two-point try.' + often
-  if (x.best === 'xp') return 'Kick it: the extra point is the percentage play at this margin.' + often
+  if (x.best === 'two') return 'Go for two: at this margin, two points are worth the risk.' + often
+  if (x.best === 'xp') return 'Kick it: at this margin, take the sure point.' + often
   if (x.best === 'onside') return 'Onside: with this little time, the ball is worth more than the field position.' + often
   if (x.kind === 'def') return `${x.bestLabel} holds up better against what they like to do from this down and distance.` + often
-  return `${x.bestLabel} wins more of the simulated games from this down, distance and clock than ${x.chosenLabel}.` + often
+  return `${x.bestLabel} is the better call than ${x.chosenLabel} on this down and distance, with this much clock.` + often
 }
 export { CALLS }

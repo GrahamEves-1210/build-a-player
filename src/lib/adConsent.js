@@ -36,7 +36,7 @@ export const adEmailShare = user => {
 export async function setAdEmailShare(on) {
   if (!supabase) return 'Not connected. Try again in a moment.'
   const { error } = await supabase.auth.updateUser({ data: { ad_email_share: !!on, ad_email_share_at: new Date().toISOString() } })
-  return error ? error.message : null
+  return error ? 'Couldn’t save. Try again.' : null
 }
 
 // The email the hash is made from: his recovery email, else the sign-in email (not the made-up
