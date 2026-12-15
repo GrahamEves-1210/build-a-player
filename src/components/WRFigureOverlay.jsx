@@ -178,7 +178,7 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
         {fig3d && has('awareness') && build.awareness.team && !String(build.awareness.team).startsWith('cfb/') && !NO_HELMET_LOGO.has(build.awareness.team) && (<>
           <defs><clipPath id="wr3d-helmet" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['helmet']) }} /></defs>
           <g clipPath="url(#wr3d-helmet)" style={{ pointerEvents: 'none' }}>
-            <image href={`/logos/${build.awareness.team}.png`} x="-19" y="-19" width="38" height="38" transform="translate(301 168) rotate(12) scale(.86, 1)" />
+            <image href={`/logos/${build.awareness.team}.png`} x="-16" y="-16" width="32" height="32" transform="translate(289 160) rotate(10) scale(.88, 1)" />
           </g>
         </>)}
 

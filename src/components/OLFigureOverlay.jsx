@@ -189,8 +189,9 @@ export default function OLFigureOverlay({ build, fig3d = null, numberNudgePx = n
         {fig3d && has(J) && (() => { const kit = kitOf(build[J]), bands = sleeveBands(kit, 1.5); return bands.length ? (<>
           {/* (cut to the sleeve and the jersey together: the hem runs across both, from the outside of the arm to the armpit) */}
           <defs><clipPath id="ol3d-sl"><path d={SLEEVE_L} /><path d={JERSEY_CLIP_D} /></clipPath><clipPath id="ol3d-sr"><path d={SLEEVE_R} /><path d={JERSEY_CLIP_D} /></clipPath></defs>
-          <g clipPath="url(#ol3d-sl)">{cuffStrokes(bands, kit.body, HEM_L)}</g>
-          <g clipPath="url(#ol3d-sr)">{cuffStrokes(bands, kit.body, HEM_R)}</g>
+          {/* up on the cap of the shoulder, where the owner drew them (12-15): not down at the hem */}
+          <g clipPath="url(#ol3d-sl)">{cuffStrokes(bands, kit.body, 'M131 280Q170 330 221 370')}</g>
+          <g clipPath="url(#ol3d-sr)">{cuffStrokes(bands, kit.body, 'M673 270Q652 322 615 365')}</g>
         </>) : null })()}
 
         {/* The chest: the nickname under the V collar, the number below it, between his arms; he's square to the camera */}
