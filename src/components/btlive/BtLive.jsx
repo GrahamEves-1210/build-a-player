@@ -169,7 +169,7 @@ export default function BtLive({ pools, user }) {
                   <b className="btlv-build-ovr">{x.ovr}</b>
                 </button>
               ))}
-              {more > 0 && <button className="btlv-more" aria-expanded={!!open[pos]} onClick={() => { sfx('tap'); setOpen(o => ({ ...o, [pos]: !o[pos] })) }}>{open[pos] ? `FEATURED ${label} ONLY` : `ALL ${label} · ${more} MORE`}</button>}
+              {more > 0 && <button className="btlv-more" aria-expanded={!!open[pos]} onClick={() => { sfx('tap'); setOpen(o => ({ ...o, [pos]: !o[pos] })) }}>{open[pos] ? `FEATURED ${label} ONLY` : `ALL ${label} (${more} MORE)`}</button>}
             </div>
           ))}
         </section>
@@ -182,7 +182,7 @@ export default function BtLive({ pools, user }) {
         </section>
       </div>
       <footer className="btlv-menu-foot">
-        <p className="btlv-rules">{mode === 'koth' ? `TWO PLAY, ONE SITS · SCORE AND STAY · FIRST TO ${RULES.goal}, WIN BY ${RULES.winBy}` : `FIRST TO ${RULES.goal} · WIN BY ${RULES.winBy} · ONES AND TWOS`}</p>
+        <p className="btlv-rules">{mode === 'koth' ? `TWO PLAY, ONE SITS. SCORE AND STAY. FIRST TO ${RULES.goal}, WIN BY ${RULES.winBy}` : `FIRST TO ${RULES.goal}, WIN BY ${RULES.winBy}, ONES AND TWOS`}</p>
         <button className="btlv-play" onClick={() => { sfx('lock'); start() }}>PLAY</button>
       </footer>
     </div>
@@ -371,7 +371,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
         <div className="btlv-bug-sides" ref={set('sides')} />
         <div className="btlv-bug-clock"><small>SHOT CLOCK</small><b ref={set('clock')} /></div>
         <button className="btlv-quit btlv-boxbtn" onClick={openBox} aria-label="Box score">BOX</button>
-        <p className="btlv-bug-note"><span ref={set('note')} /><span className="btlv-bug-goal">FIRST TO {RULES.goal} · WIN BY {RULES.winBy}</span></p>
+        <p className="btlv-bug-note"><span ref={set('note')} /><span className="btlv-bug-goal">FIRST TO {RULES.goal}, WIN BY {RULES.winBy}</span></p>
       </div>
       <div className="btlv-stage">
         <div className="btlv-court" ref={set('court')}>
@@ -417,7 +417,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
             <span className="btlv-tag">{setup.online ? 'IN PROGRESS' : 'PAUSED'}</span>
             {/* (King of the Hill: each man's points are the box's PTS) */}
             {box.score && !koth && <div className="btlv-final-score is-live"><b className="btlv-t0">{box.score[0]}</b><i>-</i><b className="btlv-t1">{box.score[1]}</b></div>}
-            {box.stats ? <BtBox setup={setup} stats={box.stats} order={liveOrder} /> : <p className="btlv-box-none">THE BOX SCORE COMES WITH THE FINAL IN THIS GAME</p>}
+            {box.stats ? <BtBox setup={setup} stats={box.stats} order={liveOrder} /> : <p className="btlv-box-none">BOX SCORE AT THE FINAL</p>}
             <div className="btlv-final-btns"><button className="btlv-play" onClick={() => { sfx('tap'); setBox(null) }}>{setup.online ? 'BACK TO THE GAME' : 'RESUME'}</button></div>
           </div>
         </div>
@@ -448,7 +448,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
             {runs?.[final.winner] >= 3 && <p className="btlv-final-run"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 1.8c.4 3.1 2.4 4.6 4.1 6.6a8.2 8.2 0 0 1 2.1 5.5A6.9 6.9 0 0 1 12 21.2a6.9 6.9 0 0 1-6.8-7c0-2.4 1-4.3 2.6-6 .3 1.6 1 2.7 2.2 3.3-.2-3.6 1-6.9 2.6-9.7z"/></svg>{runs[final.winner]} STRAIGHT WINS</p>}
             <BtBox setup={setup} stats={final.stats} order={finOrder} />
             <div className="btlv-final-btns">
-              <button className="btlv-play" disabled={!!again} onClick={() => { sfx('lock'); onRematch() }}>{again ? (again.need ? `WAITING · ${again.have} OF ${again.need}` : 'WAITING') : 'REMATCH'}</button>
+              <button className="btlv-play" disabled={!!again} onClick={() => { sfx('lock'); onRematch() }}>{again ? (again.need ? `WAITING, ${again.have} OF ${again.need}` : 'WAITING') : 'REMATCH'}</button>
               <button className="btlv-ghost" onClick={() => { sfx('back'); onMenu() }}>MENU</button>
             </div>
           </div>
