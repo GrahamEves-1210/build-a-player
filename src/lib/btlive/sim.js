@@ -49,7 +49,7 @@ import { rollAt, hashSeed } from './rng.js'
 import { meterSpec, meterQuality, windowFor } from './meter.js'
 import * as ref from './referee.js'
 import { modeOfTeams } from './modes.js'
-import { lagView, lagTicks } from './lagcomp.js'
+import { lagView, lagTicks, LAG_CAP_MS } from './lagcomp.js'
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 const RIM = COURT.rim
@@ -329,7 +329,7 @@ export function shotWindow(s, p) {
 function remoteQ(s, p, inp) {
   const q = clamp(inp.q, 0, 1), sh = p.shot
   if (q < 1 || inp.qe == null || !inp.qw || !sh?.wh?.length) return q
-  const L = LAGS.get(s), back = L && L.rtt[p.i] > 0 ? Math.round(Math.min(150, L.rtt[p.i] / 2) * HZ / 1000) : 0
+  const L = LAGS.get(s), back = L && L.rtt[p.i] > 0 ? Math.round(Math.min(LAG_CAP_MS, L.rtt[p.i] / 2) * HZ / 1000) : 0
   const refWin = sh.wh[Math.max(0, sh.wh.length - 1 - back)]
   if (!(refWin < inp.qw)) return q
   const win = (inp.qw + refWin) / 2

@@ -6,7 +6,7 @@
 // trip (on top of the beat every screen draws the others behind, which is the same for everyone at any ping and is
 // left as the game was tuned). So the referee judges a steal, a block and a contest against where the man with the
 // ball was that round trip ago, from a short history of every man's spot it keeps, tick by tick:
-//   - the rewind is the defender's own round trip, smoothed (pings), and never more than LAG_CAP_MS (150 ms). A man
+//   - the rewind is the defender's own round trip, smoothed (pings), and never more than LAG_CAP_MS (250 ms). A man
 //     on a worse line than that gets 150 ms and plays the rest of it as lag, as he would anywhere;
 //   - it never reaches back past the handler's last action: the start of a dribble move, the ball changing hands, a
 //     gather, a catch, a new possession or a dead ball. What the handler did on his own device stands; a defender can
@@ -24,7 +24,7 @@
 // the handler is judged where he was at the earliest when the defender saw him, never earlier.
 import { HZ } from './tune.js'
 
-export const LAG_CAP_MS = 150
+export const LAG_CAP_MS = 250   // (was 150: on a slow line blocks and steals rarely landed in time; owner 12-15 "whatever reduces lag within reason")
 const STEP_MS = 1000 / HZ
 const KEEP = 16                  // ticks of history kept (more than the cap: 150 ms is under 6 ticks)
 const F = 6                      // x, y, vx, vy, fx, fy

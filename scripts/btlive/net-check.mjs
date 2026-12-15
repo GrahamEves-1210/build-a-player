@@ -10,7 +10,7 @@
 //     --define:import.meta.env='{"DEV":false}' --loader:.json=json && node /tmp/nc.mjs
 import { BtLiveRoom } from '../../live/src/btlive.js'
 import { snapIn, snapOf, SEND_EVERY, WIRE, WIRE3, EVENT_KEEP, lerpAt } from '../../src/lib/btlive/proto.js'
-import { lagTicks } from '../../src/lib/btlive/lagcomp.js'
+import { lagTicks, LAG_CAP_MS } from '../../src/lib/btlive/lagcomp.js'
 
 let fails = 0
 const ok = (c, what) => { console.log(`${c ? 'ok  ' : 'FAIL'}  ${what}`); if (!c) fails++ }
@@ -142,7 +142,7 @@ for (const lastWire of [WIRE, null]) {
   if (L) {
     ok(L.view[a] === 2 && lagTicks(L, a) === 2, `wire 3: the rewind is how far behind his screen had the man with the ball (${L.view[a]} ticks)`)
     L.view[a] = 40
-    ok(lagTicks(L, a) === Math.round(150 / (1000 / 36)), '...never more than the cap (150 ms)')
+    ok(lagTicks(L, a) === Math.round(LAG_CAP_MS / (1000 / 36)), `...never more than the cap (${LAG_CAP_MS} ms)`)
     ok(L.view[b] === -1, '...a wire 2 screen keeps the round-trip rule')
   } else ok(false, 'the room keeps a lag history')
 }
