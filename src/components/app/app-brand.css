@@ -77,10 +77,7 @@
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-modes > .ag-mode:last-child { border-radius: var(--q-small) var(--q-big) var(--q-small) var(--q-big) !important; }
 
 
-/* soccer: PLAY and the Daily drop's gift in the soccer quadrant's blue (owner 12-14), white type on it */
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold) { background: var(--q-soccer) !important; color: #fff !important; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold) :is(b, small) { color: #fff !important; }
-@media (hover: hover) and (pointer: fine) { :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-start:not(.is-gold):hover { background: #1853c2 !important; } }
+/* soccer: the Daily drop's gift in the soccer quadrant's blue (owner 12-14), white type on it; PLAY stays white like the other sports (owner 12-15) */
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-side--drop.is-ready :is(.ovh-side-ico, .ovh-side-lbl) { background: var(--q-soccer) !important; color: #fff !important; }
 
 /* soccer's Home: the blue is its colour, where football's Home uses green and basketball's orange (owner 12-15): the
@@ -90,6 +87,6 @@
   --bap-accent: #2C6CE6; --bap-btn-fill: #2C6CE6; --bap-on-accent: #fff; --bap-accent-ink: #6E9DF2;
 }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #2C6CE6; --hm-on: #fff; --q-soccer: #2C6CE6; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mode.is-on { background: #2C6CE6 !important; color: #fff !important; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mode.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #2C6CE6 !important; color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #6E9DF2 !important; }
