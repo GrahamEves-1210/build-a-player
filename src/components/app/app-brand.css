@@ -13,7 +13,7 @@
 /* The dev server (npm run dev / localhost) shows it on the website's Home too, at every width, so the owner can see it
    (html.dev-brand: main.jsx sets it only under import.meta.env.DEV; a production build never does). */
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) {
-    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #010258;
+    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #0E1290;
     --q-big: 18px; --q-small: 5px;
   }
 
@@ -81,10 +81,10 @@
    selected pool card, the position chip, PLAY, the Daily gift, ALL MODES and the dock while Home is up. White type on
    the blue fills; the lighter ink for blue words on the dark. */
 :is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) {
-  --bap-accent: #010258; --bap-btn-fill: #010258; --bap-on-accent: #fff; --bap-accent-ink: #8C91FF;
+  --bap-accent: #0E1290; --bap-btn-fill: #0E1290; --bap-on-accent: #fff; --bap-accent-ink: #8C91FF;
 }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #010258; --hm-on: #fff; --q-soccer: #010258; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #010258 !important; color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #0E1290; --hm-on: #fff; --q-soccer: #0E1290; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #0E1290 !important; color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #8C91FF !important; }
 
