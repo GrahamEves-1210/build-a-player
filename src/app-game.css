@@ -6330,7 +6330,6 @@ html.mg-live #root { visibility: hidden; }
 /* ── Review screen (AppReview.jsx), after the owner's reference: laurels and stars, the title, one line, the players,
    their reviews, then the feedback link and one white key on a flat wash of the sport's colour ── */
 .rv-screen { display: flex; background: #000; padding-bottom: 0; }
-.rv-nw { white-space: nowrap; }
 .rv-wrap {
   box-sizing: border-box; width: 100%; max-width: 480px; margin-inline: auto; padding: 0 20px;
   min-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -6345,7 +6344,6 @@ html.mg-live #root { visibility: hidden; }
   margin: 22px 0 0; font-family: var(--bap-display); font-weight: 400; font-size: 46px; line-height: .95; letter-spacing: var(--bap-track-d);
   text-transform: uppercase; color: var(--bap-text-1);
 }
-.rv-line { margin: 12px 0 0; max-width: 300px; font-family: var(--bap-body); font-size: var(--bap-b-1); font-weight: 500; line-height: 1.4; color: var(--bap-text-3); }
 .rv-join { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .rv-faces { display: flex; }
 .rv-faces .avb { border-radius: 50%; box-shadow: 0 0 0 3px #000; }

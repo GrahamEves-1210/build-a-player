@@ -214,10 +214,10 @@ export function BonusBall({ sport = 'nfl' }) {
           </div>
         </div>
       )}
-      <HomeSheet open={offer} onClose={close} eyebrow="BONUS BALL" title="Nice grab" className="ovh-sheet--ball">
+      <HomeSheet open={offer} onClose={close} title="Bonus Ball" className="ovh-sheet--ball">
         <div className="ovh-bonus">
           <span className="ovh-bonus-art" aria-hidden="true"><BallArt sport={sport} /></span>
-          <p className="ovh-bonus-line">Watch a short video and the coins are yours.</p>
+          <p className="ovh-bonus-line">Watch a short video for coins.</p>
           <span className="ovh-bonus-pay"><IconCoin size={20} /><b>+{AD_COINS}</b></span>
           <small className="ovh-bonus-left">{left} of {AD_MAX} videos left today</small>
         </div>

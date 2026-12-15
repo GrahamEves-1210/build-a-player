@@ -23,7 +23,7 @@ export default function WatchVideo({ label, sub, onReward, className = '' }) {
     <div className={`wv ${className}`}>
       <button className="wv-btn" onClick={go} disabled={busy}>
         <span className="wv-ico"><IconPlay size={18} /></span>
-        <span className="wv-txt"><b>{busy ? 'LOADING VIDEO…' : label}</b>{sub && <small>{sub}</small>}</span>
+        <span className="wv-txt"><b>{busy ? 'LOADING…' : label}</b>{sub && <small>{sub}</small>}</span>
         <span className="wv-ad">AD</span>
       </button>
       {note && <p className="wv-note" role="status">{note}</p>}
