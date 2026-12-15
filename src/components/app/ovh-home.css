@@ -376,3 +376,9 @@ html.is-app .ovh-hub .ag-stage::after {
   content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; clip-path: var(--cut);
   box-shadow: inset 0 0 0 2px #8193ad, inset 0 0 0 4px #070b12, inset 0 0 0 6px #3f5679;
 }
+/* the Setup sheet's sport switch: Home's own classes, without Home's full-screen box */
+html.is-app .ag-home.aps-sport { position: static; inset: auto; z-index: auto; overflow: visible; padding: 0; background: none; min-height: 0; height: auto; }
+html.is-app .ag-home.aps-sport, html.is-app .ag-home.aps-sport .ag-sport { background: none !important; box-shadow: none !important; }
+html.is-app .ag-home.aps-sport .ag-sport { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-auto-rows: 60px; gap: 8px !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+html.is-app .ag-home.aps-sport .ag-sport-btn { height: 60px !important; min-width: 0; }
+html.is-app .ag-home.aps-sport .ag-sport-thumb { display: none !important; }

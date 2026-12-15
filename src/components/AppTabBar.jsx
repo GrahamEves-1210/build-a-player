@@ -83,13 +83,22 @@ function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
     <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label} onClick={onClick}>
       {active && !home && <motion.span layoutId="ovh-tab-lit" className="ovh-tab-lit" transition={SPRING_LAYOUT} />}
       {/* HOME: a raised plate with cut top corners, the icon and the word on it; the side tabs are icons (owner 12-15) */}
-      <span className={home ? 'ovh-home-plate' : 'ovh-tab-body'}>
-        <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
-          {art ?? <Icon size={home ? 36 : 32} />}
-          {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+      {home ? (
+        <span className="ovh-home-plate">
+          <span className="ovh-home-face">
+            <span className="ovh-tab-icon"><Icon size={34} />{badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : null}</span>
+            <span className="ovh-tab-label">{label}</span>
+          </span>
         </span>
-        <span className="ovh-tab-label">{label}</span>
-      </span>
+      ) : (
+        <span className="ovh-tab-body">
+          <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
+            {art ?? <Icon size={34} />}
+            {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+          </span>
+          <span className="ovh-tab-label">{label}</span>
+        </span>
+      )}
     </button>
   )
 }

@@ -974,7 +974,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           <HomeSheet open={sheet === 'setup'} onClose={close} title="Setup" className="ovh-sheet--setup">
             <div className="aps">
               <h3 className="aps-h">SPORT</h3>
-              <SportOnce sport={sport} />
+              {/* (in Home's own classes, so the switch wears Home's tiles and figures) */}
+              <div className={`ag-home ag-home--${sport} ovh-hub aps-sport`}><SportOnce sport={sport} /></div>
               <h3 className="aps-h">POSITION</h3>
               <div className="aps-grid">
                 {positions.map(o => (
