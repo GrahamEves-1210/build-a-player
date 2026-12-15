@@ -13,7 +13,7 @@
 /* The dev server (npm run dev / localhost) shows it on the website's Home too, at every width, so the owner can see it
    (html.dev-brand: main.jsx sets it only under import.meta.env.DEV; a production build never does). */
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) {
-    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #F2E48C;
+    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #5B2FC4;
     --q-big: 18px; --q-small: 5px;
   }
 
@@ -36,7 +36,7 @@
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl { --q: var(--q-nfl); --q-ink: var(--fb-on, #06140c); --q-sil: url(/brand/sil-nfl.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket { --q: var(--q-bucket); --q-ink: #1c0a02; --q-sil: url(/brand/sil-bucket.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer { --q: var(--q-soccer); --q-ink: #1a1603; --q-sil: url(/brand/sil-soccer.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
+  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer { --q: var(--q-soccer); --q-ink: #fff; --q-sil: url(/brand/sil-soccer.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--baseball { border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08); background: #0c0f14 !important; }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn:not(.is-soon) .ag-sport-ico { color: var(--q); }
 
@@ -75,26 +75,28 @@
 
 
 /* soccer: the Daily drop's gift in the soccer quadrant's blue (owner 12-14), white type on it; PLAY stays white like the other sports (owner 12-15) */
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-side--drop.is-ready :is(.ovh-side-ico, .ovh-side-lbl) { background: var(--q-soccer) !important; color: #1a1603 !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-side--drop.is-ready :is(.ovh-side-ico, .ovh-side-lbl) { background: var(--q-soccer) !important; color: #fff !important; }
 
-/* soccer's Home: pale yellow is its colour (was blue; owner 12-15: college already uses that blue), where football's Home uses green and basketball's orange (owner 12-15): the
+/* soccer's Home: a deep cup-night purple is its colour (was blue, then pale yellow; owner 12-15: college already uses that blue), where football's Home uses green and basketball's orange (owner 12-15): the
    selected pool card, the position chip, PLAY, the Daily gift, ALL MODES and the dock while Home is up. White type on
    the blue fills; the lighter ink for blue words on the dark. */
 :is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) {
-  --bap-accent: #F2E48C; --bap-btn-fill: #F2E48C; --bap-on-accent: #1a1603; --bap-accent-ink: #F2E48C;
+  --bap-accent: #5B2FC4; --bap-btn-fill: #5B2FC4; --bap-on-accent: #fff; --bap-accent-ink: #A98BF0;
 }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #F2E48C; --hm-on: #1a1603; --q-soccer: #F2E48C; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #F2E48C !important; color: #1a1603 !important; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #1a1603 !important; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #F2E48C !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #5B2FC4; --hm-on: #fff; --q-soccer: #5B2FC4; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #5B2FC4 !important; color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #A98BF0 !important; }
 
 
 /* football's and basketball's figures sit lower, so the head and arm clear the tile's top (owner 12-15) */
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl::after { top: 12%; bottom: -12%; right: -3%; left: 3%; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket::after { top: 16%; bottom: -16%; right: -4%; left: 4%; }
-/* on soccer's pale yellow the figure is drawn in its dark ink, not white */
-:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { background: #1a1603 !important; }
-:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer.is-on::after { opacity: .22; }
-/* the dock's HOME on soccer's pale yellow: dark type */
-:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) .ag-dock :is(.ag-play, .ag-tab.is-on) { color: #1a1603 !important; }
-:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) .ag-dock :is(.ag-play, .ag-tab.is-on) :is(svg, span, b, small) { color: #1a1603 !important; }
+/* soccer's figure in white on its purple */
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { background: #fff !important; }
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer.is-on::after { opacity: .42; }
+/* the dock's HOME on soccer's purple: white type */
+:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) .ag-dock :is(.ag-play, .ag-tab.is-on) { color: #fff !important; }
+:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) .ag-dock :is(.ag-play, .ag-tab.is-on) :is(svg, span, b, small) { color: #fff !important; }
+/* soccer's purple words on the dark (the playing counts) in its lighter ink */
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mc-live.is-type b { color: #A98BF0 !important; }
