@@ -2,7 +2,7 @@
    A plain reading site: the game's dark bar on top, one page list on the left, the article on white.
    Neutral greys, one link colour, the game's green only on the way back to the game. */
 .wk { --wk-bg: #fff; --wk-line: #e2e5e3; --wk-line-2: #eef0ef; --wk-head: #f5f6f5; --wk-text: #1c1f1e; --wk-muted: #5d6662;
-  --wk-link: #16774a; --wk-mint: #62E29F; --wk-dark: #0b0f0e;
+  --wk-link: #16774a; --wk-mint: var(--fb-green); --wk-dark: #0b0f0e;
   /* the site's #root is a fixed-height, overflow-hidden box: the wiki scrolls itself */
   height: 100dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   background: var(--wk-bg); color: var(--wk-text); color-scheme: light;

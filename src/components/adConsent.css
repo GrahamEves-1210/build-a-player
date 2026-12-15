@@ -12,20 +12,20 @@
 .adc-title { margin: 0 0 12px; font-family: inherit; font-size: 20px; font-weight: 500; line-height: 1.35; letter-spacing: 0; text-transform: none; color: #fff; }
 .adc-lead { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: rgba(255,255,255,.82); }
 .adc-copy { margin: 0 0 20px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.6); }
-.adc-copy a { color: #62E29F; text-decoration: none; }
+.adc-copy a { color: var(--fb-green); text-decoration: none; }
 .adc-copy a:hover { text-decoration: underline; }
 .adc-error { margin: -8px 0 14px; font-size: 13px; color: #ff8a80; }
 .adc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .adc-btn {
   height: 44px; padding: 0 12px; border: 0; border-radius: 6px; cursor: pointer;
   font-family: inherit; font-size: 15px; font-weight: 500; letter-spacing: .2px; text-transform: none;
-  color: #0b1a12; background: #62E29F; transition: background .15s, box-shadow .15s;
+  color: var(--fb-on, #0b1a12); background: var(--fb-green); transition: background .15s, box-shadow .15s;
 }
-@media (hover: hover) and (pointer: fine) { .adc-btn:hover:not(:disabled) { background: #7ae9ad; } }
-.adc-btn-alt { color: #62E29F; background: transparent; box-shadow: inset 0 0 0 1px #62E29F; }
-@media (hover: hover) and (pointer: fine) { .adc-btn-alt:hover:not(:disabled) { background: rgba(98,226,159,.08); } }
+@media (hover: hover) and (pointer: fine) { .adc-btn:hover:not(:disabled) { background: var(--fb-hover); } }
+.adc-btn-alt { color: var(--fb-green); background: transparent; box-shadow: inset 0 0 0 1px var(--fb-green); }
+@media (hover: hover) and (pointer: fine) { .adc-btn-alt:hover:not(:disabled) { background: color-mix(in srgb, var(--fb-green) 8%, transparent); } }
 .adc-btn:disabled { opacity: .6; cursor: default; }
-.adc-btn:focus-visible { outline: 2px solid #62E29F; outline-offset: 2px; }
+.adc-btn:focus-visible { outline: 2px solid var(--fb-green); outline-offset: 2px; }
 
 /* Profile → account: the switch row */
 .adc-setting { display: grid; gap: 8px; }

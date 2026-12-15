@@ -8,6 +8,7 @@ import { curve, GEAR, GEAR_NBA, clockSlab, officialStrip, officialPunch, OFFICIA
 import { INK } from './rig.js'
 import { limb, limbShade, bareHead } from './art.js'
 import { benchCeil } from './combineNorms.js'
+import { fbGreen } from '../fbGreen.js'
 
 export const how = {
   bench: 'Tap fast. Drive the bar to lockout, as many reps as possible.',
@@ -110,8 +111,8 @@ export function make({ v, seed, def, game, pos }) {
 // hung from the roof. The same hall, the same plain kit and the same one ink line as the 40 and the throwing drills.
 // (Everything here is drawn from what the rules say: the bar's height, the reps, the strain. None of it feeds back.)
 const STEEL = '#c6ccd1', STEEL_D = '#8c949b', STEEL_DD = '#5d656c', RUBBER = '#1b2228', RUBBER_L = '#2b343c', BEAM = '#080c11'
-const PAD = '#151a1f', PAD_L = '#262e36', MINT = '#3ddcb0'
-const SPOT = { top: '#2a3540', topD: '#1f2830', trim: '#3ddcb0', pants: '#a89a80', pantsD: '#857a64', skin: '#6d4229', skinD: '#55331f', shoe: '#20262c', sole: '#e8ebe6' }
+const PAD = '#151a1f', PAD_L = '#262e36', MINT = () => fbGreen()
+const SPOT = { top: '#2a3540', topD: '#1f2830', get trim() { return fbGreen() }, pants: '#a89a80', pantsD: '#857a64', skin: '#6d4229', skinD: '#55331f', shoe: '#20262c', sole: '#e8ebe6' }
 // The bar's half-length, out to the inside of the collar, as the camera sees it, in his units: the near end comes
 // down and to the right, at the camera; the far end goes up and to the left, away from it
 const AX = 14, AY = 9, ANG = Math.atan2(AY, AX)
@@ -568,7 +569,7 @@ function drawBoard(ctx, g, view, top0, bottom) {
   ctx.fillStyle = BEAM; ctx.fillRect(58, y + ph, 2.4, bt - y - ph); ctx.fillRect(w - 60.4, y + ph, 2.4, bt - y - ph)
   ctx.fillStyle = INK; ctx.fillRect(20, bt, w - 40, bb - bt)
   ctx.fillStyle = '#080d11'; ctx.fillRect(23, bt + 3, w - 46, bb - bt - 6)
-  ctx.fillStyle = MINT; ctx.fillRect(23, bb - 6, w - 46, 3)
+  ctx.fillStyle = MINT(); ctx.fillRect(23, bb - 6, w - 46, 3)
   clockSlab(ctx, view, g.left.toFixed(2), official ? result : g.done ? '#fff' : g.left < 3 ? BAD : '#fff', g.left / SECS)
   const passed = g.reps >= g.need
   const dim = 'rgba(255,255,255,.72)', row = y + ph / 2 - 1

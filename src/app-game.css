@@ -32,7 +32,7 @@ html:is(.is-app, .app-look) {
   --ag-body: 'Outfit', system-ui, -apple-system, sans-serif;
 
   /* identity colours: the design system's (styles/bap-ui.css --bap-*, Home's flat accent per sport). One green
-     (#62E29F), one token set: the old mint mix, its gradient and its glow all read the system now (design wave 1) */
+     (var(--fb-green)), one token set: the old mint mix, its gradient and its glow all read the system now (design wave 1) */
   --ag-a1: var(--bap-accent);
   --ag-a2: var(--bap-accent);
   --ag-on: var(--bap-on-accent);
@@ -288,7 +288,7 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 }
 
 /* the More sheet's icons keep their colours (owner 11-30): the glyph itself, no tinted tile */
-.ag-mrow--mint .ag-mrow-ico { color: #86ECBA; }
+.ag-mrow--mint .ag-mrow-ico { color: var(--fb-btn-top); }
 .ag-mrow--purple .ag-mrow-ico { color: #a855f7; }
 .ag-mrow--discord .ag-mrow-ico { color: #7984ff; }
 .ag-mrow--ink .ag-mrow-ico { color: #e9ecef; }
@@ -320,7 +320,7 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 .ag-tile-icon { position: absolute; top: 10px; right: 10px; color: var(--tc); opacity: .95; }
 .ag-tile-title { font-family: var(--ag-font); font-size: 22px; letter-spacing: 2px; line-height: 1; }
 .ag-tile-sub { margin-top: 4px; font-family: var(--ag-body); font-size: 12px; font-weight: 600; color: var(--ag-muted); }
-.ag-tile--mint    { --tc: #86ECBA; }
+.ag-tile--mint    { --tc: var(--fb-btn-top); }
 .ag-tile--gold    { --tc: #D4AF37; }
 .ag-tile--red     { --tc: #ef4444; }
 .ag-tile--orange  { --tc: #f97316; }
@@ -401,7 +401,7 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
   padding-top: var(--safe-top);
   padding-bottom: calc(var(--app-bottom) + 10px);
   background:
-    radial-gradient(ellipse 100% 34% at 50% 0%, rgba(149,213,178,.16) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 34% at 50% 0%, color-mix(in srgb, var(--fb-green) 16%, transparent) 0%, transparent 70%),
     var(--ag-bg);
   color: var(--ag-text);
 }
@@ -413,7 +413,7 @@ html.is-bucket .ag-tab { color: rgba(255,237,213,.42); }
 .ag-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 .ag-bg-lines {   /* the splash page's faint yard lines */
   position: absolute; left: 0; right: 0; top: 34%; bottom: 0;
-  background: repeating-linear-gradient(180deg, transparent 0 63px, rgba(149,213,178,.05) 63px 64px);
+  background: repeating-linear-gradient(180deg, transparent 0 63px, color-mix(in srgb, var(--fb-green) 5%, transparent) 63px 64px);
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent);
   mask-image: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent);
 }
@@ -476,7 +476,7 @@ html[data-spot="holo"] .ag-avatar { background: linear-gradient(135deg, #8ff7ff,
 .ag-wordmark {
   font-family: 'BAP Wordmark', var(--ag-display); font-weight: 900; font-size: 21px; line-height: 1.1;
   letter-spacing: -.08em; text-transform: uppercase; color: #fff; white-space: nowrap;   /* much tighter (owner, 11-13; was -.5px) */
-  text-shadow: 0 2px 40px rgba(149,213,178,.12);
+  text-shadow: 0 2px 40px color-mix(in srgb, var(--fb-green) 12%, transparent);
 }
 .ag-wordmark em { font-style: normal; color: var(--ag-accent); letter-spacing: -.16em; margin: 0 .1em 0 0; }   /* D-A-P one run, no gaps (owner, 11-13) */
 /* the four gaps from the D to the P, each its own (owner, 11-13): 1 (D to dash) 1px less, 2 (dash to A), 3 (A to dash) and 4 (dash to P) 2px less */
@@ -629,7 +629,7 @@ html[data-spot="holo"] .ag-avatar { background: linear-gradient(135deg, #8ff7ff,
 .ag-modes { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; padding: 0 14px; }
 .ag-resume--top { margin: 0 14px; width: auto; }   /* sits in the page flow above the modes: their gutter */
 .ag-mode {
-  --mc: #86ECBA; --mc2: #2FCB7E;
+  --mc: var(--fb-btn-top); --mc2: var(--fb-btn-bot);
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
   min-height: 112px;
@@ -682,7 +682,7 @@ html[data-spot="holo"] .ag-avatar { background: linear-gradient(135deg, #8ff7ff,
 .ag-mini:not(:disabled):active { transform: scale(.96); }
 .ag-mini--orange { --mc: #f97316; }
 .ag-mini--purple { --mc: #a855f7; }
-.ag-mini--mint   { --mc: #2FCB7E; }
+.ag-mini--mint   { --mc: var(--fb-btn-bot); }
 .ag-mini-title { font-family: var(--ag-display); font-size: 20px; letter-spacing: .5px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
 .ag-mini-title em { font-style: normal; color: var(--mc); letter-spacing: -.5px; }
 .ag-mini-title .hoop-u-svg { height: .8em; vertical-align: -.06em; }
@@ -794,8 +794,8 @@ html:is(.is-app, .app-look) .grade-toggle-btn {
   letter-spacing: 2px !important;
   padding: 5px 12px !important;
   border-radius: 8px !important;
-  border: 1.5px solid #86ECBA !important;
-  background: rgba(134,236,186,.14) !important;
+  border: 1.5px solid var(--fb-btn-top) !important;
+  background: color-mix(in srgb, var(--fb-btn-top) 14%, transparent) !important;
   box-shadow: none !important;
   color: #fff !important;
 }
@@ -1273,7 +1273,7 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 
 /* Rarity colours: Common · Rare · Epic · Legend */
 .ag-rar-0 { --rc: #9aa7b4; --rc2: #5e6a76; }
-.ag-rar-1 { --rc: #86ECBA; --rc2: #2FCB7E; }
+.ag-rar-1 { --rc: var(--fb-btn-top); --rc2: var(--fb-btn-bot); }
 .ag-rar-2 { --rc: #c4a1ff; --rc2: #8b5cf6; }
 .ag-rar-3 { --rc: #f5dc8a; --rc2: #d4af37; }
 /* a rarity's count: its number in its colour over the caps name (the system's stat), no boxes */
@@ -2209,7 +2209,7 @@ html:is(.is-app, .app-look) .vmb-title { font-family: var(--ag-font) !important;
   border: 1px solid var(--ag-line); background: rgba(0,0,0,.35);
   overflow: hidden;
 }
-.sm-wire-tag { flex: 0 0 auto; padding: 2px 6px 1px; border-radius: 4px; font-family: var(--ag-font); font-size: 11px; letter-spacing: 2px; color: #07120a; background: var(--ag-a1); }
+.sm-wire-tag { flex: 0 0 auto; padding: 2px 6px 1px; border-radius: 4px; font-family: var(--ag-font); font-size: 11px; letter-spacing: 2px; color: var(--fb-on, #07120a); background: var(--ag-a1); }
 .sm-wire-text { font-family: var(--ag-body); font-size: 12.5px; font-weight: 600; color: var(--ag-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: ag-rise .35s ease both; }
 .sm-ms { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 .sm-ms-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 4px; border-radius: 8px; font-family: var(--ag-font); font-size: 12.5px; letter-spacing: 1.5px; color: var(--ag-text-2); border: 1px solid var(--ag-line-hi); background: rgba(255,255,255,.04); animation: ag-zoom .4s cubic-bezier(.2,1.3,.3,1) both; }
@@ -2243,7 +2243,7 @@ html:is(.is-app, .app-look) .vmb-title { font-family: var(--ag-font) !important;
 .cr-race .sm-leader-name small { display: block; margin: 2px 0 0; font-family: var(--ag-body); font-size: 13px; letter-spacing: 0; }
 .cr-race-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .cr-race-tabs button { flex: 0 0 auto; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ag-line); background: transparent; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.3px; cursor: pointer; }
-.cr-race-tabs button.is-on { background: var(--ag-a1); border-color: var(--ag-a1); color: #0b1310; }
+.cr-race-tabs button.is-on { background: var(--ag-a1); border-color: var(--ag-a1); color: var(--fb-on, #0b1310); }
 .cr-race-note { margin: 8px 2px 0; font-family: var(--ag-body); font-size: 13px; color: var(--ag-text-2); }
 .cr-race--vote { margin: 12px 0 4px; }
 
@@ -2513,7 +2513,7 @@ html.is-app input:not([type="range"]):not([type="checkbox"]):not([type="radio"])
 }
 .ag-sport--bucket .ag-sport-thumb { transform: translateX(100%); background: linear-gradient(135deg, #fb923c, #c2410c); box-shadow: 0 4px 16px rgba(249,115,22,.4), inset 0 1px 0 rgba(255,255,255,.35); }
 html.ag-sport-leaving .ag-sport--nfl .ag-sport-thumb { transform: translateX(100%); background: linear-gradient(135deg, #fb923c, #c2410c); }
-html.ag-sport-leaving .ag-sport--bucket .ag-sport-thumb { transform: none; background: linear-gradient(135deg, #86ECBA, #2FCB7E); }
+html.ag-sport-leaving .ag-sport--bucket .ag-sport-thumb { transform: none; background: linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot)); }
 html.ag-sport-leaving .ag-home-inner > *:not(.ag-sport):not(.ag-hud) { opacity: .35; transition: opacity .16s ease; }
 .ag-sport-btn {
   position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -2521,7 +2521,7 @@ html.ag-sport-leaving .ag-home-inner > *:not(.ag-sport):not(.ag-hud) { opacity: 
   font-family: var(--ag-font); font-size: 17px; letter-spacing: 2.5px; color: var(--ag-muted);
   transition: color .2s ease;
 }
-.ag-sport-btn.is-on { color: #07120a; }
+.ag-sport-btn.is-on { color: var(--fb-on, #07120a); }
 .ag-sport--bucket .ag-sport-btn.is-on { color: #1c0a02; }
 html.ag-sport-leaving .ag-sport-btn.is-on { color: var(--ag-muted); }
 
@@ -2963,7 +2963,7 @@ html.app-look:not(.is-app) .ag-home { padding-bottom: calc(var(--ag-dock-h) + 20
 .cp-hud b { font-family: var(--ag-display, sans-serif); font-weight: 400; font-size: 22px; letter-spacing: .5px; }
 .cp-hud-dots { display: flex; gap: 4px; margin-left: auto; }
 .cp-hud-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.18); }
-.cp-hud-dots i.is-in { background: var(--ag-a1, #86ECBA); box-shadow: 0 0 6px var(--ag-glow, transparent); }
+.cp-hud-dots i.is-in { background: var(--ag-a1, var(--fb-btn-top)); box-shadow: 0 0 6px var(--ag-glow, transparent); }
 .cp-hud small { font-size: 12px; color: var(--ag-muted, #9aa); }
 @media (min-width: 1024px) { html.app-look .cp > *:not(.ag-screen-head) { margin-left: 0; margin-right: 0; } }
 
@@ -3034,7 +3034,7 @@ html.app-look.ag-page .lb-page { padding-bottom: calc(var(--app-bottom) + 24px) 
   top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 10px; overflow: hidden;
   background:
     repeating-linear-gradient(90deg, transparent 0 17px, rgba(255,255,255,.16) 17px 18px),
-    linear-gradient(135deg, #86ECBA, #2FCB7E);
+    linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot));
   transition: transform .38s cubic-bezier(.2,1.3,.3,1), background .3s ease;
 }
 .ag-sport--bucket .ag-sport-thumb {
@@ -3050,13 +3050,13 @@ html.app-look.ag-page .lb-page { padding-bottom: calc(var(--app-bottom) + 24px) 
   border: 1px solid currentColor; opacity: .85;
   transition: background .25s ease, border-color .25s ease, color .25s ease;
 }
-.ag-sport-btn--nfl { color: color-mix(in srgb, #86ECBA 70%, var(--ag-muted)); }
+.ag-sport-btn--nfl { color: color-mix(in srgb, var(--fb-btn-top) 70%, var(--ag-muted)); }
 .ag-sport-btn--bucket { color: color-mix(in srgb, #fb923c 70%, var(--ag-muted)); }
 .ag-sport-btn.is-on .ag-sport-ico { background: rgba(0,0,0,.18); border-color: rgba(0,0,0,.25); opacity: 1; }
 .ag-sport-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px; min-width: 0; }
 .ag-sport-txt b { font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 2.4px; }
 .ag-sport-txt small { font-family: var(--ag-body); font-size: 11px; font-weight: 600; letter-spacing: .3px; opacity: .75; white-space: nowrap; }
-.ag-sport-btn.is-on { color: #07120a; }
+.ag-sport-btn.is-on { color: var(--fb-on, #07120a); }
 .ag-sport--bucket .ag-sport-btn.is-on { color: #1c0a02; }
 .ag-sport-btn:not(.is-on):active .ag-sport-ico { transform: scale(.9); }
 @media (max-width: 360px) { .ag-sport-txt small { display: none; } .ag-sport-txt b { font-size: 15px; letter-spacing: 1.6px; } }
@@ -3074,7 +3074,7 @@ html.app-look:not(.is-app) .spin-respin-half { font-size: 15px !important; lette
   padding: 14px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--tc) 55%, transparent);
   background: radial-gradient(ellipse 80% 90% at 0% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 65%), var(--ag-panel);
 }
-.ol-hero--rookie { --tc: #9aa7a0; } .ol-hero--starter { --tc: #86ECBA; } .ol-hero--pro { --tc: #60a5fa; }
+.ol-hero--rookie { --tc: #9aa7a0; } .ol-hero--starter { --tc: var(--fb-btn-top); } .ol-hero--pro { --tc: #60a5fa; }
 .ol-hero--allstar { --tc: #a78bfa; } .ol-hero--mvp { --tc: #fb923c; } .ol-hero--legend { --tc: #f5dc8a; }
 .ol-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ol-hero-rating { display: flex; flex-direction: column; line-height: 1; }
@@ -3091,7 +3091,7 @@ html.app-look:not(.is-app) .spin-respin-half { font-size: 15px !important; lette
   color: #0a0f0c; background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 70%, #fff), var(--tc)); box-shadow: 0 0 10px color-mix(in srgb, var(--tc) 45%, transparent);
 }
 .ol-tier--lg { font-size: 15px; padding: 5px 13px; letter-spacing: 2.6px; }
-.ol-tier--rookie { --tc: #9aa7a0; } .ol-tier--starter { --tc: #86ECBA; } .ol-tier--pro { --tc: #60a5fa; }
+.ol-tier--rookie { --tc: #9aa7a0; } .ol-tier--starter { --tc: var(--fb-btn-top); } .ol-tier--pro { --tc: #60a5fa; }
 .ol-tier--allstar { --tc: #a78bfa; } .ol-tier--mvp { --tc: #fb923c; } .ol-tier--legend { --tc: #f5dc8a; }
 .ol-ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .ol-rung { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 9px; border: 1px solid var(--ag-line); background: rgba(255,255,255,.02); opacity: .55; }
@@ -4546,7 +4546,7 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .drop-slots .ag-slot { min-width: 0; padding: 3px 0 2px; }
 .drop-slots .ag-slot-lbl { font-size: 9.5px; letter-spacing: .3px; }
 .drop-slots .ag-slot-val { font-size: 13px; min-height: 14px; }
-.drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #52e0b4, #22c08c); color: #04140e; font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px rgba(34,192,140,.35); }
+.drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #04140e); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px color-mix(in srgb, var(--fb-btn-bot) 35%, transparent); }
 .drop-bar-spin:not(:disabled):active { transform: scale(.96); }
 .drop-bar-spin.is-pick { background: linear-gradient(180deg, #ffe39a, #f5c542); color: #1d1503; animation: drop-pick 1.6s ease-in-out infinite; }
 @keyframes drop-pick { 50% { box-shadow: 0 0 0 5px rgba(245,197,66,.25); } }
@@ -4578,7 +4578,7 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .game-layout.ag-drop .spin-top-row { display: none !important; }   /* the grades switch is in the navbar on phones */
 /* the grades switch: right at the top of the sheet, big enough to find */
 .game-layout.ag-drop .grade-toggle-btn { display: inline-flex !important; align-items: center; justify-content: center; height: 38px !important; min-width: 210px !important; padding: 0 18px !important; margin: 0 !important; border-radius: 19px !important; border: 1.5px solid currentColor !important; font-family: var(--ag-font) !important; font-size: 16px !important; letter-spacing: 1.6px !important; }
-.game-layout.ag-drop .grade-toggle-on { color: #86ECBA !important; background: rgba(134,236,186,.14) !important; }
+.game-layout.ag-drop .grade-toggle-on { color: var(--fb-btn-top) !important; background: color-mix(in srgb, var(--fb-btn-top) 14%, transparent) !important; }
 .game-layout.ag-drop .grade-toggle-off { color: #f87171 !important; background: rgba(248,113,113,.14) !important; }
 .game-layout.ag-drop .reels-wrap { width: 100% !important; max-width: 420px; margin: 0 auto !important; }
 .game-layout.ag-drop .reels-row { width: 100%; }
@@ -4682,7 +4682,7 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
 .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--app-bottom, 0px) - 16px); }
 
 /* the grades switch in the phone navbar */
-.nav-grades { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; margin-left: auto; padding: 0 12px; border-radius: 17px; border: 1.5px solid #86ECBA; background: rgba(134,236,186,.12); color: #86ECBA; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; cursor: pointer; }
+.nav-grades { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; margin-left: auto; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--fb-btn-top); background: color-mix(in srgb, var(--fb-btn-top) 12%, transparent); color: var(--fb-btn-top); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; cursor: pointer; }
 .nav-grades b { font-weight: 400; color: #fff; }
 .nav-grades.is-off { border-color: #f87171; background: rgba(248,113,113,.12); color: #f87171; }
 /* website: the App Store badge under the menu */
@@ -4775,10 +4775,10 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
 .ll-sheet.sb-buy .ag-eyebrow { color: #f5dc8a; }
 .mg-hard { font-style: normal; margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(248,113,113,.16); color: #fca5a5; font-size: .85em; letter-spacing: 1px; }
 /* career: the physical traits' training window */
-.cr-trait-win { margin-left: 6px; padding: 1px 5px 0; border-radius: 5px; font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: #bfe9d6; background: rgba(134,236,186,.14); }
+.cr-trait-win { margin-left: 6px; padding: 1px 5px 0; border-radius: 5px; font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--fb-pale); background: color-mix(in srgb, var(--fb-btn-top) 14%, transparent); }
 .cr-trait-win.is-last { color: #1d1503; background: #f5c542; }
 .cr-trait-win.is-closed { color: var(--ag-muted); background: rgba(255,255,255,.07); }
-.cr-train-note { margin: 0 0 8px; padding: 8px 10px; border-radius: var(--bap-r-1); background: rgba(134,236,186,.08); border: 1px solid rgba(134,236,186,.22); font-family: var(--ag-body); font-size: 13px; color: var(--ag-text-2); line-height: 1.35; }
+.cr-train-note { margin: 0 0 8px; padding: 8px 10px; border-radius: var(--bap-r-1); background: color-mix(in srgb, var(--fb-btn-top) 8%, transparent); border: 1px solid color-mix(in srgb, var(--fb-btn-top) 22%, transparent); font-family: var(--ag-body); font-size: 13px; color: var(--ag-text-2); line-height: 1.35; }
 .cr-train-note.is-last { background: rgba(245,197,66,.1); border-color: rgba(245,197,66,.45); color: #f5dc8a; }
 /* Career intro: a finished career. Logo | name ... legacy, then chips, then one quiet line */
 .cr-run { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "logo name pts" "logo chips pts" "meta meta meta"; gap: 4px 10px; align-items: center; padding: 10px 12px; border-radius: var(--bap-r-1); background: rgba(255,255,255,.035); border: 1px solid transparent; }
@@ -4794,7 +4794,7 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
 .cr-run-chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .cr-run-chips i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px 1px; border-radius: 5px; background: rgba(255,255,255,.07); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-text-2); white-space: nowrap; }
 .cr-run-chips i.is-hof { background: rgba(242,201,76,.18); color: #f2c94c; }
-.cr-run-chips i.is-rank { background: rgba(134,236,186,.14); color: #bfe9d6; }
+.cr-run-chips i.is-rank { background: color-mix(in srgb, var(--fb-btn-top) 14%, transparent); color: var(--fb-pale); }
 .cr-run-chips i.is-sb { background: rgba(232,121,249,.16); color: #f0abfc; }
 .cr-run-meta { grid-area: meta; font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--ag-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -4854,7 +4854,7 @@ html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-item
 /* Home on the website: a small How to play button under the wordmark (the
    tutorial doesn't open by itself there) */
 .ag-howto { display: inline-flex; align-items: center; gap: 7px; margin: 8px auto 0; padding: 5px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--ag-line-hi); background: rgba(255,255,255,.04); color: var(--ag-text-2); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; cursor: pointer; transition: background .15s, color .15s; }
-.ag-howto span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ag-a1); color: #06110d; font-size: 12px; letter-spacing: 0; }
+.ag-howto span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ag-a1); color: var(--fb-on, #06110d); font-size: 12px; letter-spacing: 0; }
 @media (hover: hover) and (pointer: fine) { .ag-howto:hover { background: rgba(255,255,255,.08); color: var(--ag-text); } }
 .ag-howto:not(:disabled):active { transform: scale(.96); }
 /* the "Sign in to save your stats" bubble: gone on the new look (it came back
@@ -4894,7 +4894,7 @@ html.is-app:is([data-sport="bucket"], [data-sport="soccer"], [data-sport="baseba
 /* Reward marks beside the coin (components/app/GainIcons.jsx): XP a mint hexagon
    stamped XP, legacy a purple shield with a gold star; --sm sits inline in text */
 .xp-ico, .lg-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; vertical-align: -5px; position: relative; }
-.xp-ico { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: radial-gradient(circle at 35% 28%, #d8fff6, #86ECBA 45%, #0f766e); }
+.xp-ico { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: radial-gradient(circle at 35% 28%, #d8fff6, var(--fb-btn-top) 45%, #0f766e); }
 .xp-ico::before { content: 'XP'; font-family: var(--ag-display); font-size: 9.5px; letter-spacing: -.2px; color: #053b36; text-shadow: 0 1px 0 rgba(216,255,246,.5); }
 .lg-ico { clip-path: polygon(50% 0, 100% 14%, 94% 62%, 50% 100%, 6% 62%, 0 14%); background: radial-gradient(circle at 35% 25%, #e9d5ff, #a855f7 45%, #4c1d95); }
 .lg-ico::before { content: '★'; font-size: 11px; line-height: 1; color: #fde68a; text-shadow: 0 1px 1px rgba(76,29,149,.8); transform: translateY(-1px); }
@@ -4942,7 +4942,7 @@ html.app-look:not(.is-app):not(.ag-page) .game-layout.ag-drop .drop-sheet { max-
 .ag-fan-item.is-hot .ag-fan-dot { transform: scale(1.12); background: var(--ag-grad); color: var(--ag-on); border-color: transparent; }
 @media (hover: hover) and (pointer: fine) { .ag-fan-item:hover .ag-fan-dot { transform: scale(1.12); background: var(--ag-grad); color: var(--ag-on); border-color: transparent; } }
 .ag-fan-item.is-sport .ag-fan-dot { color: #fb923c; border-color: rgba(251,146,60,.5); }
-.ag-dock--bucket .ag-fan-item.is-sport .ag-fan-dot, html.is-bucket .ag-fan-item.is-sport .ag-fan-dot { color: #86ECBA; border-color: rgba(134,236,186,.5); }
+.ag-dock--bucket .ag-fan-item.is-sport .ag-fan-dot, html.is-bucket .ag-fan-item.is-sport .ag-fan-dot { color: var(--fb-btn-top); border-color: color-mix(in srgb, var(--fb-btn-top) 50%, transparent); }
 @media (prefers-reduced-motion: reduce) { .ag-fan-item, .ag-fan-back { animation: none; } .ag-play-glyph { transition: none; } }
 html.ag-fan-open .ag-dock { z-index: 1170; }
 .ag-fan { z-index: 1180; }
@@ -5004,7 +5004,7 @@ html.ag-fan-open .ag-dock { z-index: 1170; }
   .rc-comp-switch { display: flex; gap: 4px; margin: 12px 13px 2px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); flex-shrink: 0; }
   .rc-comp-switch button { flex: 1; height: 32px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.62); font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 15px; letter-spacing: 1.6px; cursor: pointer; transition: background .15s, color .15s; }
   @media (hover: hover) and (pointer: fine) { .rc-comp-switch button:hover:not(.is-on) { color: #fff; background: rgba(255,255,255,.06); } }
-  .rc-comp-switch button.is-on { color: #04130c; background: linear-gradient(135deg, var(--btn-start, #86ECBA), var(--btn-end, #2FCB7E)); }
+  .rc-comp-switch button.is-on { color: var(--fb-on, #04130c); background: linear-gradient(135deg, var(--btn-start, var(--fb-btn-top)), var(--btn-end, var(--fb-btn-bot))); }
   [data-sport="bucket"] .rc-comp-switch button.is-on { color: #1a0a02; background: linear-gradient(135deg, #ff9a52, #ea6a1c); }
   .rc-comp-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .panel-right:not(.rc-view--comp) > .rc-comp { display: none; }
@@ -5637,7 +5637,7 @@ html.app-look:not(.is-app) .reels-wrap.rs-on .reel-outer { animation: none !impo
 .ag-home .ag-sport-thumb { top: 0; bottom: 0; left: -10%; width: 60%; border-radius: 0; overflow: visible; box-shadow: none; background: var(--hm-a); transform: skewX(-14deg); transition: transform .2s cubic-bezier(.3,1,.5,1); }
 .ag-home .ag-sport--bucket .ag-sport-thumb { background: var(--hm-a); transform: translateX(100%) skewX(-14deg); }
 html.ag-sport-leaving .ag-home .ag-sport--nfl .ag-sport-thumb { background: #f97316; transform: translateX(100%) skewX(-14deg); }
-html.ag-sport-leaving .ag-home .ag-sport--bucket .ag-sport-thumb { background: #62E29F; transform: skewX(-14deg); }
+html.ag-sport-leaving .ag-home .ag-sport--bucket .ag-sport-thumb { background: var(--fb-green); transform: skewX(-14deg); }
 html.ag-sport-leaving .ag-home-inner > *:not(.ag-sport):not(.ag-hud) { opacity: 1; }
 .ag-home .ag-sport-btn { gap: 8px; padding: 0 8px; }
 .ag-home .ag-sport-ico { display: none; }
@@ -5912,8 +5912,8 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 html.bap-reduce-motion .ag-figure, html.bap-reduce-motion .ag-stage-word { animation: none; }
 
 /* the website's "how it plays": as on the spin screens, cards on desktop and no strip on a phone */
-.ag-home-site { background: radial-gradient(ellipse 100% 280px at 50% 0%, rgba(149,213,178,.16) 0%, transparent 70%), #050705; }
-.ag-home--bucket .ag-home-site { background: radial-gradient(ellipse 100% 280px at 50% 0%, rgba(149,213,178,.12) 0%, transparent 70%), radial-gradient(ellipse 90% 280px at 50% 0%, rgba(249,115,22,.16) 0%, transparent 65%), #0a0603; }
+.ag-home-site { background: radial-gradient(ellipse 100% 280px at 50% 0%, color-mix(in srgb, var(--fb-green) 16%, transparent) 0%, transparent 70%), #050705; }
+.ag-home--bucket .ag-home-site { background: radial-gradient(ellipse 100% 280px at 50% 0%, color-mix(in srgb, var(--fb-green) 12%, transparent) 0%, transparent 70%), radial-gradient(ellipse 90% 280px at 50% 0%, rgba(249,115,22,.16) 0%, transparent 65%), #0a0603; }
 @media (max-width: 768px) { .ag-home-site .splash-features { display: none; } }
 
 @media (min-width: 1024px) {
@@ -6071,7 +6071,7 @@ html.app-look:not(.is-app) .dc-screen { padding-bottom: calc(var(--web-rail, 0px
 
 /* The build screen's right panel has the left panel's background: its own 18px lines over the page's 80px ones read as a jumble */
 html:is(.is-app, .app-look) .right-panel-wrap::before {
-  background-image: linear-gradient(45deg, rgba(149,213,178,.2) 1px, transparent 1px), linear-gradient(-45deg, rgba(149,213,178,.2) 1px, transparent 1px);
+  background-image: linear-gradient(45deg, color-mix(in srgb, var(--fb-green) 20%, transparent) 1px, transparent 1px), linear-gradient(-45deg, color-mix(in srgb, var(--fb-green) 20%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 60%, black 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, transparent 60%, black 100%);
@@ -6105,7 +6105,7 @@ html:is(.is-app, .app-look) ::-webkit-scrollbar { width: 8px; height: 8px; }
 html:is(.is-app, .app-look) ::-webkit-scrollbar-track { background: transparent; }
 html:is(.is-app, .app-look) ::-webkit-scrollbar-corner { background: transparent; }
 html:is(.is-app, .app-look) ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 8px; background: rgba(255,255,255,.26) padding-box; }
-html:is(.is-app, .app-look) ::-webkit-scrollbar-thumb:hover { background: var(--ag-a1, #62E29F) padding-box; }
+html:is(.is-app, .app-look) ::-webkit-scrollbar-thumb:hover { background: var(--ag-a1, var(--fb-green)) padding-box; }
 /* (Chrome ignores all of that on anything with scrollbar-color set; Firefox only has scrollbar-color) */
 html:is(.is-app, .app-look) .spin-panel-scroll { scrollbar-color: auto; scrollbar-width: auto; }
 @supports (-moz-appearance: none) {
@@ -6608,7 +6608,7 @@ html.ag-sport-leaving .ag-sport.ag-sport--three .ag-sport-thumb { transform: tra
 /* Home's flat switch: a skewed block a third wide (the two-sport one is 60% of the bar) */
 .ag-home .ag-sport.ag-sport--three .ag-sport-thumb { left: -5%; width: calc(100% / 3 + 10%); transform: translateX(calc(var(--si, 0) * 76.923%)) skewX(-14deg); }
 html.ag-sport-leaving .ag-home .ag-sport.ag-sport--three .ag-sport-thumb { transform: translateX(calc(var(--sport-to, 0) * 76.923%)) skewX(-14deg); }
-html.ag-sport-leaving[data-sport-to="nfl"] .ag-home .ag-sport--three .ag-sport-thumb { background: #62E29F; }
+html.ag-sport-leaving[data-sport-to="nfl"] .ag-home .ag-sport--three .ag-sport-thumb { background: var(--fb-green); }
 html.ag-sport-leaving[data-sport-to="bucket"] .ag-home .ag-sport--three .ag-sport-thumb { background: #f97316; }
 html.ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport--three .ag-sport-thumb { background: #f2f2ee; }
 .ag-home .ag-sport--three .ag-sport-txt b { font-size: 19px; letter-spacing: .5px; }
@@ -6663,7 +6663,7 @@ html.ag-sport-leaving .ag-home.ag-home--classic.ag-home--classic .agc-sport.agc-
 .ag-formation b { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: rgba(255,255,255,.42); }
 .ag-formation b.is-on { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
 /* the dock's fan: soccer's other sport (football) in its own colour */
-.ag-dock--soccer .ag-fan-item.is-sport .ag-fan-dot, html.is-soccer .ag-fan-item.is-sport .ag-fan-dot { color: #86ECBA; border-color: rgba(134,236,186,.5); }
+.ag-dock--soccer .ag-fan-item.is-sport .ag-fan-dot, html.is-soccer .ag-fan-item.is-sport .ag-fan-dot { color: var(--fb-btn-top); border-color: color-mix(in srgb, var(--fb-btn-top) 50%, transparent); }
 
 /* ── The build screen: chalk lines, dots and labels on the night pitch ── */
 [data-sport="soccer"] .prf-page,
@@ -6717,7 +6717,7 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 [data-sport="soccer"] .wm-htp-num { background: rgba(242,242,238,.14); border-color: rgba(242,242,238,.3); }
 [data-sport="soccer"] .wm-about-disclaimer { border-top-color: rgba(242,242,238,.14); }
 /* sign-in keeps the main app's colours, as on basketball */
-[data-sport="soccer"] .auth-modal { --accent: #95D5B2; --accent-hi: #B7E4C7; --btn-start: #86ECBA; --btn-end: #2FCB7E; --btn-glow: rgba(134,236,186,0.30); --btn-txt: #07120a; --text: #D8F3DC; --text-2: #95D5B2; --text-3: #52B788; --text-4: #2D6A4F; }
+[data-sport="soccer"] .auth-modal { --accent: var(--fb-soft); --accent-hi: var(--fb-pale); --btn-start: var(--fb-btn-top); --btn-end: var(--fb-btn-bot); --btn-glow: color-mix(in srgb, var(--fb-btn-top) 30%, transparent); --btn-txt: #07120a; --text: #D8F3DC; --text-2: var(--fb-soft); --text-3: var(--fb-btn-bot); --text-4: #2D6A4F; }
 /* the about page and the old sim results */
 [data-sport="soccer"] .about-header { border-bottom-color: rgba(242,242,238,.2); }
 [data-sport="soccer"] .about-coming-card.active { border-color: rgba(242,242,238,.4); background: rgba(242,242,238,.06); }
@@ -6842,7 +6842,7 @@ html.ag-sport-leaving:not([data-sport-to="nfl"]) .ag-home .ag-sport.ag-sport--fo
 .ag-home .ag-sport.ag-sport--four .ag-sport-btn.is-on::before, .ag-home .ag-sport.ag-sport--four .ag-sport-btn.is-on + .ag-sport-btn::before { opacity: 0; }
 /* the tapped sport's word, while the block slides under it: dark on mint, orange and white, cream on red (it stayed
    the grey of an unpicked word, and read as nothing on its new colour) */
-html.ag-sport-leaving[data-sport-to="nfl"] .ag-home .ag-sport-btn.ag-sport-btn--nfl { color: #07120a; }
+html.ag-sport-leaving[data-sport-to="nfl"] .ag-home .ag-sport-btn.ag-sport-btn--nfl { color: var(--fb-on, #07120a); }
 html.ag-sport-leaving[data-sport-to="bucket"] .ag-home .ag-sport-btn.ag-sport-btn--bucket { color: #1c0a02; }
 html.ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport-btn.ag-sport-btn--soccer { color: #0b0c0e; }
 html.ag-sport-leaving[data-sport-to="baseball"] .ag-home .ag-sport-btn.ag-sport-btn--baseball { color: #fbf7ee; }
@@ -7073,7 +7073,7 @@ html.app-look:not(.is-app) .spin-panel .reel-window { box-shadow: inset 0 18px 1
 .bap-wm { font-family: 'BAP Wordmark', var(--ag-display, Impact, sans-serif); font-weight: 900; letter-spacing: -.08em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: 0; }
 html .bap-wm.bap-wm.bap-wm em { font-style: normal; letter-spacing: -.16em !important; margin: 0 .1em 0 0; }   /* (above each place's own logo rules) */
 html .bap-wm.bap-wm.bap-wm { letter-spacing: -.08em !important; }
-.bap-wm em.wm-a { color: var(--ag-accent, #95d5b2); }
+.bap-wm em.wm-a { color: var(--ag-accent, var(--fb-soft)); }
 .auth-logo .bap-wm { font-size: 22px; color: #fff; }
 
 /* phones (website): a pixel more space above the wheels (owner, 11-13) */
@@ -7192,7 +7192,7 @@ html .ag-dock .ag-tab-icon.has-art .avb-lvl { right: -9px; bottom: -5px; min-wid
    the sport's colour with dark words, the others dark with dimmed words, HOME the wider middle panel outlined in the sport's
    colour (filled when it's the open one). Bigger condensed labels, small icons. No raised button, no glow */
 html body .ag-dock { grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr !important; gap: 5px; padding: 7px 12px !important; background: #070a09 !important; }
-html body .ag-dock .ag-tab, html body .ag-dock .ag-play { height: 100%; min-width: 0; border-radius: 4px; background: #151b19; transform: skewX(-12deg); transition: background .15s ease; }
+html body .ag-dock .ag-tab, html body .ag-dock .ag-play { height: 100%; min-width: 0; border-radius: var(--bap-r-1, 5px); background: #151b19; transform: skewX(-12deg); transition: background .15s ease; }
 html body .ag-dock .ag-tab > *, html body .ag-dock .ag-play > * { transform: skewX(12deg); }
 html body .ag-dock .ag-tab { gap: 2px; color: rgba(255,255,255,.72); }   /* (.55 read too faint: design wave 1, readability)
 html body .ag-dock .ag-tab:not(.ag-tab--on) .ag-tab-icon { color: #fff; opacity: .72; }
@@ -7243,7 +7243,7 @@ html body .ag-dock .ag-tab--home .ag-tab-icon svg { width: 25px; height: 25px; }
 html body .ag-dock { --ag-dock-h: 70px; height: 70px; }
 html body .ag-dock .ag-tab, html body .ag-dock .ag-tab > * { transform: none !important; }
 html body .ag-dock .ag-tab { background: transparent !important; box-shadow: none !important; isolation: isolate; }
-html body .ag-dock .ag-tab::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 5px; background: #151b19; transform: skewX(-12deg); transition: background .15s ease; }
+html body .ag-dock .ag-tab::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--bap-r-1, 5px); background: #151b19; transform: skewX(-12deg); transition: background .15s ease; }
 html body .ag-dock .ag-tab--on::before { background: var(--ag-a1); }
 html body .ag-dock .ag-tab--home:not(.ag-tab--on)::before { box-shadow: inset 0 0 0 2px var(--ag-a1); }
 html body .ag-dock .ag-tab-icon { height: 24px; }
@@ -7629,10 +7629,10 @@ html:is(.is-app, .app-look) .game-layout.ag-drop .spin-panel .attr-chip .chip-na
    rounded, inset a little so its corners show */
 .ag-stage .ag-positions { border-top: 0 !important; }
 .ag-stage .ag-pos, .ag-stage .ag-side-panel > .ag-pos { border-left: 0 !important; }
-.ag-stage .ag-positions::before, .ag-side-panel::before { border-radius: 12px; background-clip: content-box; padding: 3px; box-sizing: border-box; }
+.ag-stage .ag-positions::before, .ag-side-panel::before { border-radius: calc(var(--hm-r) + 3px); background-clip: content-box; padding: 3px; box-sizing: border-box; }
 /* (hover: the same rounded block, faint, never a square tint) */
 .ag-stage .ag-pos { background: none !important; }
-.ag-stage .ag-pos::after { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; background: transparent; transition: background .15s ease; pointer-events: none; }
+.ag-stage .ag-pos::after { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: var(--hm-r); background: transparent; transition: background .15s ease; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked):hover::after { background: rgba(255,255,255,.08); } }
 /* College Football's line: "Spin by conference" on a line of its own on a phone */
 @media (max-width: 520px) { .ag-cfb-l2 { display: block; } .ag-cfb-l2 i { display: none; } }
@@ -8430,7 +8430,7 @@ button.au-paddle:focus-visible { outline: 2px solid var(--au-amber); outline-off
 
 /* ═══ SPORT WIPE: the sport switch (components/app/SportWipe.jsx) ═══════════
    Subtle (owner 11-28/29): a 3px line in the new sport's colour draws along the top edge, ~320ms, then fades (no ball). Transforms and opacity only; it never takes a tap or covers the page. */
-.sw { --sw-c: #62E29F; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 1044; pointer-events: none; overflow: hidden; contain: strict; }
+.sw { --sw-c: var(--fb-green); position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 1044; pointer-events: none; overflow: hidden; contain: strict; }
 .sw--bucket { --sw-c: #f97316; }
 .sw--soccer { --sw-c: #e8e8e2; }
 .sw--baseball { --sw-c: #e03a4e; }
@@ -8621,7 +8621,7 @@ html:is(.is-app, .app-look) .fb-public { font-size: 13px; color: var(--bap-text-
 .ag-career-act { font-size: 16px; letter-spacing: 1.4px; gap: 7px; padding: 0 6px; white-space: nowrap; }
 @media (max-width: 440px) { .ag-career-act svg { display: none; } }
 
-/* ═══ One green on the dock's screens: the site's older names (index.css --accent #95D5B2, the mint --text-2/3 and
+/* ═══ One green on the dock's screens: the site's older names (index.css --accent var(--fb-soft), the mint --text-2/3 and
    hairlines) read the system's inside them, so a legacy piece placed there (Profile's career cards, the sheets)
    comes out in the same green and greys (design wave 1) ═══ */
 html:is(.is-app, .app-look) :is(.ag-screen, .ag-menu, .share-modal),
@@ -8781,11 +8781,11 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 html.app-look:not(.is-app) .splash-features { counter-reset: sf; max-width: 1120px; margin: 0 auto; padding: 40px 28px 8px; gap: 0 56px; background: none !important; box-shadow: none; }
 html.app-look:not(.is-app) .ag-home-site, html.app-look:not(.is-app) :has(> .splash-features) { background: var(--bap-bg) !important; }
 html.app-look:not(.is-app) .splash-feature { counter-increment: sf; position: relative; padding: 18px 0 22px 52px; border-top: 1px solid var(--bap-hair); }
-html.app-look:not(.is-app) .splash-feature::after { content: counter(sf, decimal-leading-zero); position: absolute; left: 0; top: 20px; font-family: var(--bap-label); font-size: 22px; letter-spacing: .06em; line-height: 1; color: var(--bap-accent-ink, #62E29F); }
+html.app-look:not(.is-app) .splash-feature::after { content: counter(sf, decimal-leading-zero); position: absolute; left: 0; top: 20px; font-family: var(--bap-label); font-size: 22px; letter-spacing: .06em; line-height: 1; color: var(--bap-accent-ink, var(--fb-green)); }
 html.app-look:not(.is-app) .splash-feature-title { font-family: var(--bap-label); font-size: 26px; letter-spacing: .08em; margin-bottom: 8px; }
 html.app-look:not(.is-app) .splash-feature-desc { font-family: var(--bap-body); font-size: 14px; line-height: 1.5; color: var(--bap-text-3); max-width: 48ch; }
 @media (max-width: 899px) { html.app-look:not(.is-app) .splash-features { grid-template-columns: 1fr; padding: 28px 16px 0; } }
-html.app-look:not(.is-app) .splash-features-head { grid-column: 1 / -1; margin: 0 0 14px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, #62E29F); }
+html.app-look:not(.is-app) .splash-features-head { grid-column: 1 / -1; margin: 0 0 14px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, var(--fb-green)); }
 .splash-features-head { display: none; }
 html.app-look:not(.is-app) .splash-features-head { display: block; }
 /* Career: the SEASON key (owner 11-30: "season button different, just the button"): its own key at the head of the
@@ -8862,7 +8862,7 @@ html.has-left-rail:not(.is-app) .ag-screen-floor { left: var(--web-shift); }
    down to a 150px picture and stand in for the rules the spin panel scopes to itself (.spin-panel). No boxes round
    the steps; nothing here moves. */
 html:not(.is-app) .splash-features.hp { display: block; max-width: 1120px; margin: 0 auto; padding: 40px 28px 34px; background: none !important; box-shadow: none; grid-template-columns: none; }
-.splash-features.hp .splash-features-head { display: block; margin: 0 0 18px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, #62E29F); }
+.splash-features.hp .splash-features-head { display: block; margin: 0 0 18px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, var(--fb-green)); }
 .hp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hp-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 268fr 272fr 262fr 262fr; align-items: end; }
 .hp-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0 22px; min-width: 0; }
@@ -8985,7 +8985,7 @@ html.app-art:not(#_):not(#_) .cr-me-face > img.cr-me-team { inset: -14% !importa
 .crl-face > i { z-index: 3; }
 
 /* The 2M Drill's card art (AppHome DriveArt): the clock bug over a play diagram on the field (owner 12-01) */
-.ag-drive { gap: 0; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.ag-drive { gap: 0; overflow: hidden; border-radius: var(--hm-r); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
 .ag-drive-bug { position: relative; z-index: 1; height: 26px; border-radius: 0; background: #0b0f0c; }
 .ag-drive-bug em { font-size: 18px; }
 .ag-drive-svg { display: block; width: 100%; height: 62px; }
@@ -9039,10 +9039,10 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
 .cr-seasons .cr-seasons-def { border-left: 1px solid rgba(255,255,255,.14); }
 
 /* Career: past careers (CareerIntro's list, PastCareer's full page over it; lib/career.js archiveOf) */
-.cr-past-link { margin-left: auto; padding: 6px 10px; border-radius: var(--bap-r-1); border: 1px solid var(--ag-line-hi, rgba(149,213,178,.3)); background: transparent; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; cursor: pointer; }
+.cr-past-link { margin-left: auto; padding: 6px 10px; border-radius: var(--bap-r-1); border: 1px solid var(--ag-line-hi, color-mix(in srgb, var(--fb-soft) 30%, transparent)); background: transparent; color: var(--ag-text-2); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; cursor: pointer; }
 button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.cr-run.is-open:hover { border-color: var(--ag-line-hi, rgba(149,213,178,.3)); }
-.cr-run-open { margin-left: 8px; display: inline-flex; align-items: center; gap: 3px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.2px; color: var(--ag-a1, #86ECBA); }
+.cr-run.is-open:hover { border-color: var(--ag-line-hi, color-mix(in srgb, var(--fb-soft) 30%, transparent)); }
+.cr-run-open { margin-left: 8px; display: inline-flex; align-items: center; gap: 3px; font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: 1.2px; color: var(--ag-a1, var(--fb-btn-top)); }
 .cr-past { position: fixed; inset: 0; z-index: 1200; overflow-y: auto; overscroll-behavior: contain; background: var(--ag-bg, #070d0a); padding-bottom: calc(var(--web-rail, 0px) + 96px); }
 .cr-past .ag-card { margin-bottom: 12px; }
 .cr-past-head { display: flex; align-items: center; gap: 16px; }
@@ -9077,7 +9077,7 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 /* How to play strip, the fourth panel (owner 12-04: corners and gaps off): one gap both ways, the tiles' corners
    rounded like the other three panels' (8px on screen at the strip's .4 zoom) */
 .hp-home { grid-template-rows: 140px 220px; gap: 15px; }
-.hp.hp .hp-home .ag-mc { margin: 0; border-radius: 30px; }   /* (the wide Franchise card's 8px bottom margin made the row gap twice the column gap) */
+.hp.hp .hp-home .ag-mc { margin: 0; border-radius: calc(var(--hm-r) / .4); }   /* (the wide Franchise card's 8px bottom margin made the row gap twice the column gap) */
 .hp.hp .hp-home .ag-mc--fr::before { display: none; }       /* (its team stripe cut square across the rounded top corners) */
 .hp.hp .hp-pick { clip-path: none; }                         /* (the trait card's clipped corner: rounded like the other panels) */
 .hp.hp .hp-home .ag-mc.ag-mc--fr { margin: 0 !important; height: auto !important; min-height: 0 !important; align-self: stretch; }
@@ -9093,12 +9093,12 @@ html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .p
 html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) .splash-site-footer { background: transparent !important; }
 /* the menu pages' sticky header bar runs the full width (a column-wide dark box sat on the navy before) */
 html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-top, .ag-screen-head) { box-shadow: 0 0 0 100vmax var(--bap-bg) !important; clip-path: inset(0 -100vmax); }
-/* football Home's green half a shade bluer than the game's #62E29F (owner 12-04; the live colour) */
+/* football Home's green half a shade bluer than the game's var(--fb-green) (owner 12-04; the live colour) */
 .ag-home.ag-home--nfl {
-  --bap-accent: #60E2AA; --bap-accent-ink: #60E2AA; --bap-btn-fill: #60E2AA; --hm-a: #60E2AA;
-  --ag-a1: #60E2AA; --ag-a2: #60E2AA; --ag-accent: #60E2AA; --ag-grad: #60E2AA;
+  --bap-accent: var(--fb-green); --bap-accent-ink: var(--fb-green); --bap-btn-fill: var(--fb-green); --hm-a: var(--fb-green);
+  --ag-a1: var(--fb-green); --ag-a2: var(--fb-green); --ag-accent: var(--fb-green); --ag-grad: var(--fb-green);
 }
-html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: #60E2AA; }
+html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: var(--fb-green); }
 /* Depth Chart: the SORT BY pill in its stat's colour (owner 12-04: passing blue, rushing green, receiving orange), dark type on it */
 html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: var(--dc-stat, var(--dc-a)) !important; color: #0a0d12 !important; }
 
@@ -9128,12 +9128,12 @@ html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: 
 /* team chemistry, shown (owner 12-06; AppAuction.jsx ChemRail / ChemLines / ChemCue), in the brand green:
    a rail under a row of slots joins the teammates' slots, a line names the team and what the link is worth, a lifted
    grade reads "B+ ▸ A-", and the card on the block says whose teammate it is before the bid */
-.au-chem { display: inline-block; flex: none; vertical-align: middle; color: #62E29F; }
+.au-chem { display: inline-block; flex: none; vertical-align: middle; color: var(--fb-green); }
 .au-fine--chem { display: flex; align-items: flex-start; gap: 6px; }
 .au-fine--chem .au-chem { margin-top: 2px; }
 /* the rail: one grid column a slot (--n), a link spanning its first slot to its last (--k slots wide), a tick up into
    each of its slots (--i), a second lane when two links interleave. Its height is fixed, so links move nothing */
-.au-rail { --c: #62E29F; --rg: 0px; --drop: 5px; --step: 5px; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); column-gap: var(--rg); height: calc(var(--drop) + var(--step) + 3px); pointer-events: none; }
+.au-rail { --c: var(--fb-green); --rg: 0px; --drop: 5px; --step: 5px; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); column-gap: var(--rg); height: calc(var(--drop) + var(--step) + 3px); pointer-events: none; }
 .au-rail-l { --y: calc(var(--drop) + var(--lane, 0) * var(--step)); --x0: calc((100% + var(--rg)) / var(--k) * .5 - var(--rg) / 2 - 1px); position: relative; grid-row: 1; min-width: 0; }
 .au-rail-l::before { content: ''; position: absolute; top: var(--y); left: var(--x0); right: var(--x0); border-top: 2px solid var(--c); }
 .au-rail-l u { position: absolute; top: 0; left: calc((100% + var(--rg)) / var(--k) * (var(--i) + .5) - var(--rg) / 2 - 1px); height: var(--y); border-left: 2px solid var(--c); }
@@ -9146,7 +9146,7 @@ html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: 
 @media (min-width: 1024px) { .au-gchips { max-width: calc(var(--n, 5) * 34px + (var(--n, 5) - 1) * 3px); } }
 /* a lifted grade: the card's own grade, small, then the one it plays at */
 :is(.au-cell-g, .au-peek-cell b, .au-final-traits b) s { text-decoration: none; font-family: var(--ag-font); font-size: 16px; line-height: 0; letter-spacing: 0; color: var(--au-muted); }
-:is(.au-cell-g, .au-peek-cell b, .au-final-traits b) u { text-decoration: none; margin: 0 2px; font-family: var(--ag-body); font-size: 19px; line-height: 0; color: #62E29F; }
+:is(.au-cell-g, .au-peek-cell b, .au-final-traits b) u { text-decoration: none; margin: 0 2px; font-family: var(--ag-body); font-size: 19px; line-height: 0; color: var(--fb-green); }
 .au-final-traits b s { font-size: 13px; }
 .au-final-traits b u { margin: 0 1px; font-size: 13px; }
 /* under the bidder's slots: one line with no link (what chemistry is); with links the running total, then a line a link */
@@ -9154,14 +9154,14 @@ html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: 
 .au-chemhead, .au-chemrow { display: flex; align-items: center; gap: 6px; height: 21px; min-width: 0; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--au-muted); white-space: nowrap; }
 .au-chemhead .au-chem { color: var(--au-muted); }
 .au-chemhead b { flex: none; font-weight: 400; }
-.au-chemhead.is-on :is(b, .au-chem) { color: #62E29F; }
+.au-chemhead.is-on :is(b, .au-chem) { color: var(--fb-green); }
 .au-chemhead > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .au-chemhead em { flex: none; margin-left: auto; font-style: normal; }
-.au-chemhead strong { flex: none; margin-left: auto; font-family: var(--ag-display); font-weight: 400; font-size: 17px; letter-spacing: 0; color: #62E29F; }
+.au-chemhead strong { flex: none; margin-left: auto; font-family: var(--ag-display); font-weight: 400; font-size: 17px; letter-spacing: 0; color: var(--fb-green); }
 .au-chemrow img { flex: none; width: 17px; height: 17px; object-fit: contain; }
 .au-chemrow b { flex: none; font-weight: 400; color: var(--au-white); }
 .au-chemrow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--ag-body); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--au-text); }
-.au-chemrow em { flex: none; margin-left: auto; font-style: normal; color: #62E29F; }
+.au-chemrow em { flex: none; margin-left: auto; font-style: normal; color: var(--fb-green); }
 .au-chemrow em { text-transform: uppercase; }
 .au-chemrow em.is-risk { color: var(--au-amber-hi); }
 .au-chem-if { flex: none; padding: 3px 5px 2px; border-radius: 3px; background: var(--au-amber); color: var(--au-ink); font-style: normal; letter-spacing: 1px; }
@@ -9176,13 +9176,13 @@ html:is(.is-app, .app-look) .dc-sort-val:not(.dc-sort-val--empty) { background: 
 .au-final-chem img { flex: none; width: 17px; height: 17px; object-fit: contain; }
 .au-final-chem b { flex: none; font-weight: 400; color: var(--au-white); }
 .au-final-chem > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--ag-body); font-weight: 600; letter-spacing: 0; color: var(--au-text); }
-.au-final-chem em { flex: none; font-style: normal; color: #62E29F; }
+.au-final-chem em { flex: none; font-style: normal; color: var(--fb-green); }
 @media (max-width: 1023px) { .au-final-chem > span { display: none; } }
 /* the block: whose teammate the card is, beside its team's logo (the foot's height is the grade's, so it moves nothing) */
 .au-chemcue { flex: 1 1 0; min-width: 0; align-self: flex-end; display: grid; gap: 3px; text-align: left; }
 .au-chemcue b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; line-height: 1; color: var(--au-white); text-transform: uppercase; }
 .au-chemcue b .ntag { font: inherit; }
-.au-chemcue em { font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1.1; color: #62E29F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.au-chemcue em { font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1.1; color: var(--fb-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .au-chemcue em .au-chem { margin: -2px 4px 0 0; }
 .au-chemcue.is-rival em, .au-chemcue.is-rival em .au-chem { color: var(--au-muted); }
 @media (prefers-reduced-motion: no-preference) {

@@ -4,6 +4,7 @@ import { STEP, hud, pads, stamp, fieldFor, text } from '../../lib/mg/kit'
 import { spriteFrame, bakeSome, spritePx } from '../../lib/mg/art'
 import { pilotFor, firstRep, AFTER, CAPTION, CAPTION_GAME } from '../../lib/mg/demo'
 import { colorsFor, NO_HOME_FIELD, EMPTY_GAMES } from './MgStage'
+import { fbGreen } from '../../lib/fbGreen.js'
 
 // How to play, on the game's card: the real game (its own engine, make and draw) played by a perfect pilot
 // (lib/mg/demo.js), one good rep, then it starts again. A ring shows each press where a thumb would go (a cursor
@@ -41,7 +42,7 @@ export default function MgDemo({ game, def, pos = null, sport = 'nfl', team = nu
     const cap = { ...CAPTION[engine.botName], ...CAPTION_GAME[game], ...CAPTION_GAME[`${game}:${pos}`] }
     const pressLine = () => (Array.isArray(cap.press) ? cap.press[Math.min(marks.length, cap.press.length) - 1] : cap.press)
     const field = sport === 'nfl' && !NO_HOME_FIELD.has(game) ? fieldFor(home === 'opp' ? opp : team, superBowl) : null
-    const view = { w: LW, h: LH, px: 1, scale: 1, sport, accent: sport === 'bucket' ? '#ff8a3c' : sport === 'soccer' ? '#f2f4f5' : sport === 'baseball' ? '#f1e9d8' : '#3ddcb0', colors: colorsFor(sport, team, opp), cast, keys: mouse, field, empty: !!empty || EMPTY_GAMES.has(game) }
+    const view = { w: LW, h: LH, px: 1, scale: 1, sport, accent: sport === 'bucket' ? '#ff8a3c' : sport === 'soccer' ? '#f2f4f5' : sport === 'baseball' ? '#f1e9d8' : fbGreen(), colors: colorsFor(sport, team, opp), cast, keys: mouse, field, empty: !!empty || EMPTY_GAMES.has(game) }
     let ovPx = 1, cssW = 0
     const PT = pixelPt()
     const fit = () => {

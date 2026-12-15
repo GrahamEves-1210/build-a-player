@@ -7,6 +7,7 @@
 import { myVictory } from './progress'
 import { motionReduced } from './settings'
 import { IS_APP } from './platform'
+import { cssColor } from './fbGreen.js'
 
 const MUTE_KEY = 'bap_sound_off'
 // Sound is on by default on the website too (More → Sound turns it off)
@@ -657,10 +658,9 @@ export function confetti(amount = 140) {
   document.body.appendChild(c)
   const g = c.getContext('2d')
   // Build-A-Player's own colours: the button gradient, the accent, gold and white
-  const css = getComputedStyle(document.documentElement)
-  const a1 = css.getPropertyValue('--btn-start').trim() || '#86ECBA'
-  const a2 = css.getPropertyValue('--btn-end').trim() || '#2FCB7E'
-  const COLORS = [a1, a2, '#D4AF37', '#f2d675', '#ffffff', '#95D5B2']
+  const a1 = cssColor('--btn-start', '#70C945')
+  const a2 = cssColor('--btn-end', '#3E9913')
+  const COLORS = [a1, a2, '#D4AF37', '#f2d675', '#ffffff', cssColor('--fb-soft', '#82CF5D')]
   const n = big ? amount : Math.round(amount * 0.85)
   // grouped by colour, so the fill changes six times a frame instead of once a piece
   const groups = COLORS.map(col => ({ col, parts: [] }))
@@ -720,7 +720,7 @@ function runFx(draw, ms = VFX_MS) {
   requestAnimationFrame(frame)
 }
 const rnd = (a, b) => a + Math.random() * (b - a)
-const accent = () => { const css = getComputedStyle(document.documentElement); return [css.getPropertyValue('--btn-start').trim() || '#86ECBA', css.getPropertyValue('--btn-end').trim() || '#2FCB7E'] }
+const accent = () => [cssColor('--btn-start', '#70C945'), cssColor('--btn-end', '#3E9913')]
 const FX = {
   'fx-confetti': () => confetti(180),
   'fx-streamers': () => runFx(({ g, W, H }, t, k, st) => {

@@ -18,6 +18,7 @@ import { put as rigPut, action as rigAction, tagsAll as rigTagsAll } from './rig
 import { walk, put, put as putArt, action, tagsAll, fieldStage, paintNumbers, ballInAir, teamOf, castMen } from './read.js'
 import { arenaCam, CRASH_CAM, dolly, arenaStage, manAt, POSE, RUN as RUN_F, tagAt, tagsDown, flyTo, dropThrough, hoopWith, AB } from './arena.js'
 import { ballIn, easedState, easedPose, newPose, copyPose, mixPose, pose, project, smoothT, CLK, IN_HANDS, PT, FIG_FT, BALL_R, RIM_R, RIM_Y as RIM_FT } from './meter.js'
+import { fbGreen } from '../fbGreen.js'
 
 export const how = {
   escape: 'One rusher comes free. Wait till he really commits, then step away from him.',
@@ -349,7 +350,7 @@ function turfCallouts(ctx, g, view, scroll) {
     if (y > view.h + 40 || y < 0) continue
     const q = tilt(view, m.x, y), age = g.t - m.at, k = q.g * (1 + 0.25 * (1 - easeOut(clamp(age / 160, 0, 1))))
     ctx.save(); ctx.translate(q.x, q.y); ctx.scale(k, k * 0.5)
-    text(ctx, m.text, 0, 0, { font: DISPLAY, size: 40, color: m.good ? '#3ddcb0' : 'rgba(255,90,72,.9)', track: 1 })
+    text(ctx, m.text, 0, 0, { font: DISPLAY, size: 40, color: m.good ? fbGreen() : 'rgba(255,90,72,.9)', track: 1 })
     ctx.restore()
   }
 }

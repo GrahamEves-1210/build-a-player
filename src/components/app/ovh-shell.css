@@ -40,15 +40,15 @@ html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rg
   -webkit-tap-highlight-color: transparent;
   transition: color .18s ease;
 }
-.ovh-tab:focus-visible { outline: 2px solid var(--ag-a1, #62E29F); outline-offset: -4px; border-radius: 10px; }
-.ovh-tab.is-on { color: #62E29F; }
+.ovh-tab:focus-visible { outline: 2px solid var(--ag-a1, var(--fb-green)); outline-offset: -4px; border-radius: 10px; }
+.ovh-tab.is-on { color: var(--fb-green); }
 .ovh-tab-icon { position: relative; display: grid; place-items: center; width: 30px; height: 26px; transition: transform .16s cubic-bezier(.2, 1.4, .4, 1); }
 .ovh-tab:active .ovh-tab-icon { transform: scale(.86); }
 .ovh-tab-label { font-family: var(--ag-font); font-size: 13px; line-height: 1; letter-spacing: 1.3px; white-space: nowrap; }
 .ovh-tab.is-on .ovh-tab-label { color: #fff; }
 
 /* the lit tab: a short bar on the bar's top edge, sliding from tab to tab */
-.ovh-tab-lit { position: absolute; top: -1px; left: 50%; width: 30px; margin-left: -15px; height: 3px; border-radius: 0 0 3px 3px; background: #62E29F; }
+.ovh-tab-lit { position: absolute; top: -1px; left: 50%; width: 30px; margin-left: -15px; height: 3px; border-radius: 0 0 3px 3px; background: var(--fb-green); }
 
 /* waiting rewards: a red count on the icon's corner; the streak's day in green when nothing is waiting */
 .ovh-tab-badge, .ovh-tab-tag {
@@ -59,7 +59,7 @@ html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rg
   color: #fff; background: var(--ag-red, #ef4444);
   box-shadow: 0 0 0 2px rgb(9, 12, 11);
 }
-.ovh-tab-tag.is-streak { background: #62E29F; color: #06140c; }
+.ovh-tab-tag.is-streak { background: var(--fb-green); color: var(--fb-on, #06140c); }
 
 /* HOME: raised in the middle. A dark puck, grey like the other tabs (a green outline read as lit on Ranks: polish
    12-02), until it's the page: then the button green. */
@@ -71,7 +71,7 @@ html.is-android .ovh-tabbar, html.bap-reduce-motion .ovh-tabbar { background: rg
   border: 1.5px solid rgba(255, 255, 255, .12);
   box-shadow: 0 0 0 4px rgb(9, 12, 11), 0 8px 16px rgba(0, 0, 0, .45);
 }
-.ovh-tab--home.is-on .ovh-tab-icon { color: #06140c; background: linear-gradient(180deg, #86ECBA, #2FCB7E); border-color: transparent; }
+.ovh-tab--home.is-on .ovh-tab-icon { color: var(--fb-on, #06140c); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); border-color: transparent; }
 .ovh-tab--home .ovh-tab-label { margin-top: 1px; }
 
 /* the website on a computer: the same bar, floating and centred above the ad rail (a full-width strip reads as a

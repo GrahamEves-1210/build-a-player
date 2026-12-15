@@ -4,7 +4,7 @@
 @font-face { font-family: 'BAP Bebas'; src: url('/fonts/bebas-neue.woff2') format('woff2'); font-display: swap; }
 :root {
   --bg: #07090a; --panel: #0e1412; --panel-2: #131c18; --line: rgba(149,213,178,.14); --line-hi: rgba(149,213,178,.3);
-  --text: #eef8f1; --muted: #b9cbc0; --accent: #62E29F; --gold: #f2d675; --red: #f58b8b;
+  --text: #eef8f1; --muted: #b9cbc0; --accent: #4CBB17; --gold: #f2d675; --red: #f58b8b;
   --display: 'BAP Anton', Anton, Impact, 'Arial Narrow Bold', sans-serif;
   --label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -49,7 +49,7 @@ p { margin: 10px 0; }
 .summary { font-size: 16px; max-width: 700px; margin: 18px 0 0; }
 
 .cta { display: inline-block; margin: 20px 0 4px; padding: 14px 22px; border-radius: 12px; font: 21px/1 var(--label); letter-spacing: 1.5px;
-  color: #07120a; background: linear-gradient(135deg, #86ECBA 0%, #2FCB7E 100%); }
+  color: #07120a; background: linear-gradient(135deg, #6FD23C 0%, #3A9A10 100%); }
 .cta:hover { text-decoration: none; filter: brightness(1.05); }
 .cta-note { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
 

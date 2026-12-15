@@ -17,13 +17,13 @@
 .ag-au-floor .ag-mc-head { pointer-events: none; }
 .ag-mc--au .tn-tag { margin-top: 2px; }
 /* N PLAYING without the live dot: the number in the game's green (owner 12-04) */
-.ag-mc-live.is-type b { font-weight: inherit; color: var(--bap-accent, #62E29F); }
+.ag-mc-live.is-type b { font-weight: inherit; color: var(--bap-accent, var(--fb-green)); }
 
 /* with the tournament: the floor on top, the event panel under it (phones); side by side on a computer */
 .ag-mc.ag-mc--au.has-tn { display: flex; flex-direction: column; min-height: 0; }
 .ag-mc--au.has-tn .ag-au-floor { position: relative; inset: auto; flex: none; height: 132px; }
 .ag-mc--au.has-tn .ag-gavel { height: 78%; right: 4%; bottom: 8%; }
-.ag-mc--au.has-tn .tn-ev--card { margin: 0 10px 10px; }
+.ag-mc--au.has-tn .tn-ev--card { margin: 0 10px 10px; border-radius: var(--hm-r, 8px); }
 
 /* ── the grid ── */
 .ag-cards.ag-cards--au { grid-template-columns: minmax(0, 1fr); }

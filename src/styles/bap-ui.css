@@ -14,10 +14,21 @@
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  /* ── football green (owner 12-15: kelly var(--fb-green)). Every football green on the site reads these, so the shades
+     follow the one value; the dev-only swatch row on Home (components/app/GreenSwatches.jsx) sets --fb-green,
+     --fb-on and --fb-ink live. ── */
+  --fb-green: #4CBB17;
+  --fb-on: #06120d;                                               /* type on the green (white for a dark green) */
+  --fb-ink: var(--fb-green);                                      /* the green as type on the dark page */
+  --fb-btn-top: color-mix(in srgb, var(--fb-green) 80%, #fff);    /* the button's light top stop */
+  --fb-btn-bot: color-mix(in srgb, var(--fb-green) 82%, #000);    /* the button's dark bottom stop */
+  --fb-hover: color-mix(in srgb, var(--fb-green) 90%, #fff);      /* a green key's hover */
+  --fb-soft: color-mix(in srgb, var(--fb-green) 70%, #fff);       /* the older pastel role (index.css --accent) */
+  --fb-pale: color-mix(in srgb, var(--fb-green) 40%, #fff);       /* pale green type on a green tint */
   /* ── type ── */
-  /* the primary button's fill: football keeps the identity gradient (CLAUDE.md, owner 11-25: #86ECBA to #2FCB7E);
+  /* the primary button's fill: football keeps the identity gradient (owner 12-15: kelly green, its top and bottom stops mixed from --fb-green);
      the other sports' accents fill flat */
-  --bap-btn-fill: linear-gradient(135deg, #86ECBA 0%, #2FCB7E 100%);
+  --bap-btn-fill: linear-gradient(135deg, var(--fb-btn-top) 0%, var(--fb-btn-bot) 100%);
   --bap-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* numbers, names, titles */
   --bap-label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;          /* caps labels, buttons, tabs */
   --bap-body: 'Outfit', system-ui, -apple-system, sans-serif;                       /* sentences only */
@@ -77,7 +88,7 @@
   --bap-key: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35);          /* the primary key (SIMULATE) */
 
   /* ── results and state (one meaning each, every sport) ── */
-  --bap-win: #62e29f;  --bap-on-win: #04130a;
+  --bap-win: var(--fb-green);  --bap-on-win: var(--fb-on);
   --bap-loss: #ff5c66; --bap-on-loss: #1a0003;
   --bap-tie: #9aa3ad;
   --bap-live: #22c55e;                   /* the live dot (players online, a live game) */
@@ -105,9 +116,9 @@
   --bap-fast: .12s ease-out;                        /* a block's give, a colour change */
 
   /* ── the sport (football by default: Home's football values) ── */
-  --bap-accent: #62E29F;        /* fills: the picked block, the lit tab, a meter */
-  --bap-on-accent: #06120d;     /* type on an accent fill */
-  --bap-accent-ink: #62E29F;    /* the accent as type or a line on the dark page (readable on --bap-bg) */
+  --bap-accent: var(--fb-green);        /* fills: the picked block, the lit tab, a meter */
+  --bap-on-accent: var(--fb-on); /* type on an accent fill */
+  --bap-accent-ink: var(--fb-ink);      /* the accent as type or a line on the dark page (readable on --bap-bg) */
   --bap-bg: #070b0a;            /* the page */
   --bap-s1: #111816;            /* level 1: panels, lists (Home's sport switch) */
   --bap-s2: #141b19;            /* level 2: tiles, keys, a raised panel (Home's pool cards) */
@@ -141,8 +152,8 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 /* the football default, to force it inside another sport's page (the reference sheet, a mixed screen) */
 .bap-sport--nfl {
-  --bap-btn-fill: linear-gradient(135deg, #86ECBA 0%, #2FCB7E 100%);
-  --bap-accent: #62E29F; --bap-on-accent: #06120d; --bap-accent-ink: #62E29F;
+  --bap-btn-fill: linear-gradient(135deg, var(--fb-btn-top) 0%, var(--fb-btn-bot) 100%);
+  --bap-accent: var(--fb-green); --bap-on-accent: var(--fb-on); --bap-accent-ink: var(--fb-ink);
   --bap-bg: #070b0a; --bap-s1: #111816; --bap-s2: #141b19; --bap-s3: #182220;
 }
 @media (min-width: 1024px) { :root { --bap-gut: 28px; } }

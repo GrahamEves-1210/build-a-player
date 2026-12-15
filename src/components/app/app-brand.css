@@ -13,7 +13,7 @@
 /* The dev server (npm run dev / localhost) shows it on the website's Home too, at every width, so the owner can see it
    (html.dev-brand: main.jsx sets it only under import.meta.env.DEV; a production build never does). */
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) {
-    --q-nfl: #62E29F; --q-bucket: #F97316; --q-soccer: #1E62DE;
+    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #1E62DE;
     --q-big: 18px; --q-small: 5px;
   }
 
@@ -34,7 +34,7 @@
     color: #d5dbe2 !important;
     transition: background-color .18s ease, color .18s ease;
   }
-  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl { --q: var(--q-nfl); --q-ink: #06140c; --q-sil: url(/brand/sil-nfl.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
+  :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl { --q: var(--q-nfl); --q-ink: var(--fb-on, #06140c); --q-sil: url(/brand/sil-nfl.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket { --q: var(--q-bucket); --q-ink: #1c0a02; --q-sil: url(/brand/sil-bucket.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer { --q: var(--q-soccer); --q-ink: #fff; --q-sil: url(/brand/sil-soccer.webp); border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--baseball { border-radius: var(--q-big) var(--q-small) var(--q-big) var(--q-small); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08); background: #0c0f14 !important; }

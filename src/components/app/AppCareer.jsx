@@ -175,7 +175,7 @@ const photoSrc = p => (p ? (String(p).includes('/') ? p : nflHeadshot(p)) : null
 // (in the app a man with no photo wears his jersey, found by his name: lib/noPhoto.js; football and basketball)
 const artLg = c => (c?.sport === 'bucket' ? 'nba' : c?.sport === 'nfl' || !c?.sport ? 'nfl' : null)
 const picOf = (c, p, team = null) => photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false || c?.era ? null : team ?? p.team ?? c?.team) : null)
-const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#86ECBA', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
+const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#6FD23C', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
 export const legacyColor = c => LEGACY_COLOR[legacyOf(c).tier] ?? '#b9c4bd'
 // his own drawn face (lib/careerFace.js), in his club's colour: never the account's avatar, never a real man's photo
 // his team's mark behind his face (the logo's address: lib/appArt.js draws our badge in its place)

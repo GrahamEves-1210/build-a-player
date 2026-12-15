@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { FIELD_W, HASH, DT, routePts, inwardOf, hashStr } from '../../lib/finalDrive/sim22'
 import { teamColor, teamColor2, teamName } from '../../lib/finalDrive/say'
 import { teamArt } from '../../lib/appArt'
+import { fbGreen } from '../../lib/fbGreen.js'
 
 // the app's drawn team badges, as pictures for the canvas (loaded once a team)
 const BADGES = new Map()
@@ -120,7 +121,7 @@ function drawMan(ctx, cx, cy, R, ang, kit, { num = '', phase = 0, run = false, d
   const lw = Math.max(1.1, R * 0.12)
   ctx.save(); ctx.translate(cx, cy)
   // the player's own QB: the accent ring on the turf under him
-  if (mine) { ctx.strokeStyle = '#62E29F'; ctx.lineWidth = Math.max(2, R * 0.2); ctx.beginPath(); ctx.ellipse(0, R * 0.15, R * 1.55, R * 1.35, 0, 0, Math.PI * 2); ctx.stroke() }
+  if (mine) { ctx.strokeStyle = fbGreen(); ctx.lineWidth = Math.max(2, R * 0.2); ctx.beginPath(); ctx.ellipse(0, R * 0.15, R * 1.55, R * 1.35, 0, 0, Math.PI * 2); ctx.stroke() }
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(R * 0.18, R * 0.3, R * 1.3, R * 1.0, 0, 0, Math.PI * 2); ctx.fill()
   ctx.rotate(ang + Math.PI / 2)
   // (in here -y is the way he faces, +x his right)
@@ -448,7 +449,7 @@ export function drawField(ctx, W, H, P, t, S) {
     const word = play.tag
     const w = ctx.measureText(word).width + 18
     const bx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, X(b.x))), by = Math.max(20, Math.min(H - 20, Y(b.y) - (big ? 44 : 30)))
-    ctx.fillStyle = big ? '#62E29F' : 'rgba(8,12,10,.86)'; ctx.beginPath(); ctx.roundRect(bx - w / 2, by - (big ? 16 : 12), w, big ? 32 : 24, 8); ctx.fill()
+    ctx.fillStyle = big ? fbGreen() : 'rgba(8,12,10,.86)'; ctx.beginPath(); ctx.roundRect(bx - w / 2, by - (big ? 16 : 12), w, big ? 32 : 24, 8); ctx.fill()
     ctx.fillStyle = big ? '#04130a' : '#fff'; ctx.fillText(word, bx, by + 1)
   }
   // a touchdown: the stamp across the field
@@ -470,7 +471,7 @@ function drawBall(ctx, x, y, k, ang = 0, sc = 1) {
   ctx.fillStyle = '#5e2d13'; ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.fill()
   ctx.fillStyle = 'rgba(255,214,170,.22)'; ctx.beginPath(); ctx.ellipse(-Wd * 0.3, -L * 0.1, Wd * 0.45, L * 0.7, 0, 0, Math.PI * 2); ctx.fill()
   ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, Wd, L, 0, 0, Math.PI * 2); ctx.clip()
-  ctx.strokeStyle = '#62E29F'; ctx.lineWidth = Math.max(1, L * 0.09)
+  ctx.strokeStyle = fbGreen(); ctx.lineWidth = Math.max(1, L * 0.09)
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-Wd, s * L * 0.68); ctx.lineTo(Wd, s * L * 0.68); ctx.stroke() }
   ctx.restore()
   ctx.strokeStyle = '#f6efe4'; ctx.lineWidth = Math.max(0.8, Wd * 0.14)

@@ -7,6 +7,7 @@ import { dashTarget } from './combineNorms.js'
 import { athlete } from './art.js'
 import { placeStamp } from './read.js'
 import { paintFigure } from './rig.js'
+import { fbGreen } from '../fbGreen.js'
 
 export const how = {
   forty: 'Wait for the gun. Then alternate LEFT and RIGHT as fast as possible.',
@@ -1051,7 +1052,7 @@ function drawClock(ctx, g, view) {
 // the watches and the board with your time on it, all of it big enough to read from the line.
 // A dark room and a few crisp things in it. The same lens as the old shot (X_, Y_ and C), moved to your eyes.
 const FPH = { endZ: 56, W: 20, Hp: 2.4, Hc: 9 }   // (the walls well out: open turf either side of the lane)
-const FP = { void: '#06090c', wall: '#0b1116', pad: '#101a21', turf: '#123422', band: 'rgba(0,0,0,.16)', lane: '#164029', line: '#eef2ee', mint: '#3ddcb0', lamp: '#cdd6dc' }
+const FP = { void: '#06090c', wall: '#0b1116', pad: '#101a21', turf: '#123422', band: 'rgba(0,0,0,.16)', lane: '#164029', line: '#eef2ee', get mint() { return fbGreen() }, lamp: '#cdd6dc' }
 const FP_NEAR = 0.32
 // what differs between the two runs: the 40 on turf, and the 3/4-court sprint on hardwood, both in the same dark room
 const FPG = {

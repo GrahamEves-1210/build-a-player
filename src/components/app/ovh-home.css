@@ -50,7 +50,7 @@
   .ovh-rail-head h2 { margin: 0; font-family: var(--ag-font); font-weight: 400; font-size: 19px; line-height: 1; letter-spacing: 2.2px; color: rgba(255,255,255,.86); white-space: nowrap; }
   .ovh-rail-all {
     display: inline-flex; align-items: center; gap: 5px; height: 40px; margin: -10px -8px -10px 0; padding: 0 10px;
-    border: 0; border-radius: 8px; background: none; color: var(--hm-a, #62E29F);
+    border: 0; border-radius: 8px; background: none; color: var(--hm-a, var(--fb-green));
     font-family: var(--ag-font); font-size: 18px; letter-spacing: 1.6px; cursor: pointer;
     transition: transform .1s ease-out, background .15s;
   }
@@ -120,8 +120,8 @@
     font-family: var(--ag-display); font-style: normal; font-size: 15px; line-height: 1; box-shadow: 0 0 0 2px #070b09;
   }
   /* the Daily drop, ready: the sport's colour, the gift's lid lifts once as it shows */
-  .ovh-side--drop.is-ready .ovh-side-ico { background: var(--hm-a, #62E29F); color: var(--hm-on, #06110d); box-shadow: none; }
-  .ovh-side--drop.is-ready .ovh-side-lbl { background: var(--hm-a, #62E29F); color: var(--hm-on, #06110d); }
+  .ovh-side--drop.is-ready .ovh-side-ico { background: var(--hm-a, var(--fb-green)); color: var(--hm-on, #06110d); box-shadow: none; }
+  .ovh-side--drop.is-ready .ovh-side-lbl { background: var(--hm-a, var(--fb-green)); color: var(--hm-on, #06110d); }
   .ovh-side--drop:not(.is-ready) .ovh-side-ico { color: rgba(255,255,255,.55); }
   @media (prefers-reduced-motion: no-preference) {
     html:not(.bap-reduce-motion) .ovh-side--drop.is-ready .ovh-side-ico svg { animation: ovh-gift 1.6s cubic-bezier(.3,.7,.3,1) .6s 2; transform-origin: 50% 90%; }
@@ -133,7 +133,7 @@
   .ovh-ring { position: absolute; inset: -1px; width: 56px; height: 56px; transform: rotate(-90deg); }
   .ovh-ring circle { fill: none; stroke-width: 3.5; }
   .ovh-ring-track { stroke: rgba(255,255,255,.14); }
-  .ovh-ring-fill { stroke: var(--hm-a, #62E29F); stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.3,.7,.3,1); }
+  .ovh-ring-fill { stroke: var(--hm-a, var(--fb-green)); stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.3,.7,.3,1); }
   .ovh-side--pass.is-premium .ovh-ring-fill { stroke: #f0bd2e; }
   .ovh-ring-lvl { position: relative; font-family: var(--ag-display); font-weight: 400; font-size: 23px; line-height: 1; color: #fff; }
   .ovh-side--potd .ovh-side-ico { color: #f5c842; }
@@ -230,7 +230,7 @@
 .ovh-bonus-note { margin: -6px 0 12px; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: #fca5a5; }
 .ovh-bonus-go {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px;
-  border: 0; border-radius: 10px; background: linear-gradient(135deg, #86ECBA, #2FCB7E); color: #06110d;
+  border: 0; border-radius: 10px; background: linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #06110d);
   font-family: var(--ag-font); font-size: 22px; letter-spacing: 2px; cursor: pointer; transition: transform .1s ease-out;
 }
 .ovh-bonus-go:active { transform: scale(.98); }

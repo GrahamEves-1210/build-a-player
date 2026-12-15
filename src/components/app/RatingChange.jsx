@@ -22,7 +22,7 @@ import './rating-change.css'
 //   <TierBadge rating={r} />  the small tier chip for headers (the same chip the lobbies and the board's tiers use)
 
 const slug = name => name.toLowerCase().replace('-', '')
-const tierColor = { rookie: '#9aa7a0', starter: '#86ECBA', pro: '#60a5fa', allstar: '#a78bfa', mvp: '#fb923c', legend: '#f5dc8a' }
+const tierColor = { rookie: '#9aa7a0', starter: '#6FD23C', pro: '#60a5fa', allstar: '#a78bfa', mvp: '#fb923c', legend: '#f5dc8a' }
 
 // the rank badge: a shield in the tier's colour with one chevron a rung (Rookie one, Legend six)
 export function TierEmblem({ rating, size = 76 }) {

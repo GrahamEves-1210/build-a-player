@@ -64,7 +64,7 @@
   }
   html.is-app.ovh-shell .ovh-bf-opts:active { transform: scale(.94); }
   html.is-app.ovh-shell .ovh-bf-opts svg { width: 22px; height: 22px; }
-  html.is-app.ovh-shell .ovh-bf-opts.is-on { color: #06140c; background: #62E29F; border-color: transparent; }
+  html.is-app.ovh-shell .ovh-bf-opts.is-on { color: var(--fb-on, #06140c); background: var(--fb-green); border-color: transparent; }
   /* the sandbox card lives in the sheet now */
   html.is-app.ovh-shell .game-layout.ag-drop .rcf > :is(.ag-sandbox, .ag-sandbox-wrap, .rc-sandbox-outer, .ag-sandbox-outer) { display: none !important; }
 }

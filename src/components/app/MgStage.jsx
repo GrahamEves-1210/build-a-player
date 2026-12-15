@@ -6,6 +6,7 @@ import { engineFor } from '../../lib/mg'
 import { spriteFrame, bakeSome, spritePx } from '../../lib/mg/art'
 import { sfx, haptic } from '../../lib/juice'
 import { COMBINE_GAMES } from '../../lib/minigames'
+import { fbGreen } from '../../lib/fbGreen.js'
 
 // PIXEL LOOK (a trial): every game drawn into a low-resolution picture, PIXEL_PT screen points to a game pixel, and
 // shown blown up with no smoothing: crisp chunky pixels, a 32-bit handheld's resolution. The HUD (title, prompt, pads,
@@ -109,7 +110,7 @@ function Weather({ kind }) {
 const RISO_FILTER = 'saturate(.82) contrast(1.08) sepia(.1)'
 if (typeof document !== 'undefined' && !document.getElementById('mg-tex-css')) {
   const st = document.createElement('style'); st.id = 'mg-tex-css'
-  st.textContent = '@keyframes mgGrain{0%{background-position:0 0}25%{background-position:-37px 21px}50%{background-position:19px -43px}75%{background-position:-11px 33px}}.mg-devtex{position:fixed;right:6px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:stretch;z-index:2147483000;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:96vw;padding:5px;border-radius:6px;background:rgba(6,9,12,.86);border:1px solid rgba(255,255,255,.14);font:600 10px/1 system-ui,sans-serif;letter-spacing:.6px}.mg-devtex button{padding:5px 7px;border-radius:4px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfd6da;cursor:pointer}.mg-devtex button.is-on{background:#3ddcb0;color:#06120d;border-color:#3ddcb0}.mg-devtex b{align-self:center;color:#7d8a90;padding:0 3px}'
+  st.textContent = '@keyframes mgGrain{0%{background-position:0 0}25%{background-position:-37px 21px}50%{background-position:19px -43px}75%{background-position:-11px 33px}}.mg-devtex{position:fixed;right:6px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:stretch;z-index:2147483000;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:96vw;padding:5px;border-radius:6px;background:rgba(6,9,12,.86);border:1px solid rgba(255,255,255,.14);font:600 10px/1 system-ui,sans-serif;letter-spacing:.6px}.mg-devtex button{padding:5px 7px;border-radius:4px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfd6da;cursor:pointer}.mg-devtex button.is-on{background:#4cbb17;color:#06120d;border-color:#4cbb17}.mg-devtex b{align-self:center;color:#7d8a90;padding:0 3px}'
   document.head.appendChild(st)
 }
 const readPixel = () => { try { return localStorage.getItem('bap_mg_pixel') !== '0' } catch { return true } }
@@ -210,7 +211,7 @@ export default function MgStage({ game, def, v, arm, kick = null, seed, sport = 
     g.sit ??= situation
     if (import.meta.env.DEV) window.__bapGame = g   // (for scripts/mg's browser tests)
     const c = colorsFor(sport, team, opp)
-    const accent = sport === 'bucket' ? '#ff8a3c' : sport === 'soccer' ? '#f2f4f5' : sport === 'baseball' ? '#f1e9d8' : '#3ddcb0'
+    const accent = sport === 'bucket' ? '#ff8a3c' : sport === 'soccer' ? '#f2f4f5' : sport === 'baseball' ? '#f1e9d8' : fbGreen()
     // (keys: a computer with a mouse and a keyboard, where the buttons show their keys)
     const keys = !document.documentElement.classList.contains('is-app') && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
     const field = sport === 'nfl' && !NO_HOME_FIELD.has(game) ? fieldFor(home === 'opp' ? opp : team, superBowl) : null

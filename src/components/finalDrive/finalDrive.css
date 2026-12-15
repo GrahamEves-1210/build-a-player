@@ -8,10 +8,10 @@
   --fd-rule: var(--bap-rule, rgba(255,255,255,.14));
   --fd-hair: var(--bap-hair, rgba(255,255,255,.10));
   --fd-s3: var(--bap-s3, #182220);
-  --fd-acc: var(--bap-accent, #62E29F);
+  --fd-acc: var(--bap-accent, var(--fb-green));
   --fd-on-acc: var(--bap-on-accent, #06120d);
   --fd-t1: var(--bap-text-1, #fff); --fd-t2: var(--bap-text-2, rgba(255,255,255,.78)); --fd-t3: var(--bap-text-3, rgba(255,255,255,.58)); --fd-t4: var(--bap-text-4, rgba(255,255,255,.24));
-  --fd-g: var(--bap-win, #62e29f); --fd-y: #f2c94c; --fd-o: #fb923c; --fd-r: var(--bap-loss, #ff5c66);
+  --fd-g: var(--bap-win, var(--fb-green)); --fd-y: #f2c94c; --fd-o: #fb923c; --fd-r: var(--bap-loss, #ff5c66);
   --fd-rad: 10px;
   --fd-disp: var(--bap-display, 'BAP Anton', 'Anton', Impact, sans-serif);
   --fd-lab: var(--bap-label, 'BAP Bebas', 'Bebas Neue', Impact, sans-serif);
@@ -51,7 +51,7 @@
 .fd-today-done span { font-family: var(--fd-lab); font-size: 16px; letter-spacing: .15em; color: var(--fd-t3); }
 .fd-today-done b { font-family: var(--fd-disp); font-size: 40px; line-height: 1; color: var(--fd-acc); }
 .fd-today-done small { font-size: 13px; color: var(--fd-t2); }
-.fd-cta { display: block; width: 100%; height: 54px; border: 0; border-radius: 10px; background: var(--bap-btn-fill, #62E29F); color: var(--fd-on-acc) !important; font-family: var(--fd-lab) !important; font-size: 23px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s; }
+.fd-cta { display: block; width: 100%; height: 54px; border: 0; border-radius: 10px; background: var(--bap-btn-fill, var(--fb-green)); color: var(--fd-on-acc) !important; font-family: var(--fd-lab) !important; font-size: 23px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s; }
 .fd-cta:active { transform: translateY(1px) scale(.99); }
 .fd-cta--2 { background: var(--fd-s2); color: var(--fd-t1) !important; border: 0; box-shadow: inset 0 0 0 1px var(--fd-rule); }
 .fd-how { padding: 4px 2px 0; }
@@ -189,7 +189,7 @@
 .fd-man-odds { font-size: 13px; color: var(--fd-t2); }
 .fd-man-odds em { font-style: normal; color: var(--fd-r); }
 .fd-route { align-self: center; margin-right: 8px; min-width: 96px; height: 38px; padding: 0 10px; border: 0; box-shadow: inset 0 0 0 1px var(--fd-rule); border-radius: var(--fd-rad); background: var(--fd-s3); font-family: var(--fd-lab) !important; font-size: 15px; letter-spacing: .1em; }
-.fd-snap { display: block; margin-bottom: 10px; width: 100%; height: 56px; border: 0; border-radius: var(--fd-rad); background: var(--bap-btn-fill, #62E29F); color: var(--fd-on-acc) !important; font-family: var(--fd-lab) !important; font-size: 22px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); }
+.fd-snap { display: block; margin-bottom: 10px; width: 100%; height: 56px; border: 0; border-radius: var(--fd-rad); background: var(--bap-btn-fill, var(--fb-green)); color: var(--fd-on-acc) !important; font-family: var(--fd-lab) !important; font-size: 22px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); }
 
 /* the play-by-play */
 .fd-pbp { border: 0; border-radius: var(--fd-rad); background: var(--fd-s1); box-shadow: inset 0 0 0 1px var(--fd-rule); }

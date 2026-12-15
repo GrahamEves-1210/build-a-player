@@ -50,7 +50,7 @@ const timeout = ms => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout
 const cleanCos = c => (c && typeof c === 'object' && JSON.stringify(c).length < 600 ? c : null)
 
 // ── Discord ──────────────────────────────────────────────────────────────────
-const GREEN = 0x62e29f
+const GREEN = 0x4cbb17
 const esc = s => String(s).replace(/([*_~`|>\\])/g, '\\$1')
 const etTime = t => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
 export async function postDiscord(env, embed) {

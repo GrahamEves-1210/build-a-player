@@ -164,7 +164,7 @@ function NeckFitNudge({ id, f, unit, legacy = false }) {
         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, dx: o.dx, dy: o.dy } }}
         onPointerMove={e => { const d = drag.current; if (d) set({ dx: r2(d.dx + (e.clientX - d.x) / unit), dy: r2(d.dy + (e.clientY - d.y) / unit) }) }}
         onPointerUp={() => { drag.current = null }}
-        style={{ position: 'absolute', left: `${-45 * unit}px`, top: `${-120 * unit}px`, width: `${90 * unit}px`, height: `${120 * unit}px`, cursor: 'move', pointerEvents: 'auto', outline: '1px dashed rgba(98,226,159,0.6)' }}
+        style={{ position: 'absolute', left: `${-45 * unit}px`, top: `${-120 * unit}px`, width: `${90 * unit}px`, height: `${120 * unit}px`, cursor: 'move', pointerEvents: 'auto', outline: '1px dashed rgba(76,187,23,0.6)' }}
       />}
       {createPortal(<div style={{ position: 'fixed', right: 12, top: 12, zIndex: 9999, pointerEvents: 'auto', background: 'rgba(10,10,10,0.94)', color: '#fff', padding: 10, borderRadius: 8, font: '13px system-ui', width: 300, boxShadow: '0 4px 20px rgba(0,0,0,.5)' }}>
         <div style={{ fontWeight: 700, marginBottom: 6 }}>Neck fit: {id}{f?.flags ? <span style={{ color: '#f6b' }}> ({f.flags.join(', ')})</span> : null}</div>
@@ -183,7 +183,7 @@ function NeckFitNudge({ id, f, unit, legacy = false }) {
           <button style={btn} onClick={() => setNudge(id, { dx: 0, dy: 0, s: 1, ...(cur.force ? { force: true } : {}) })}>Reset</button>
         </div></>}
         <code style={{ display: 'block', background: '#000', padding: 6, borderRadius: 4, userSelect: 'all', wordBreak: 'break-all' }}>{line}</code>
-        <button style={{ ...btn, marginTop: 6, background: '#2FCB7E', color: '#000', border: 0 }} onClick={copy}>Copy override</button>
+        <button style={{ ...btn, marginTop: 6, background: '#3A9A10', color: '#000', border: 0 }} onClick={copy}>Copy override</button>
         <span style={{ marginLeft: 8, color: '#9f9' }}>{msg}</span>
         <div style={{ marginTop: 6, color: '#aaa' }}>Arrows move (shift ×4), [ ] scale, drag the head. Paste the line into src/data/nba-neck-fit-overrides.json.</div>
       </div>, document.body)}

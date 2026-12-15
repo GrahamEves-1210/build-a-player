@@ -3,7 +3,7 @@
    gradient only on the main key. No glows, no blur, no loops: every animation is a one-shot in the JS and settles. */
 
 .ob {
-  --ob-accent: #62E29F; --ob-on: #06120d; --ob-b1: #86ECBA; --ob-b2: #2FCB7E;
+  --ob-accent: var(--fb-green); --ob-on: #06120d; --ob-b1: var(--fb-btn-top); --ob-b2: var(--fb-btn-bot);
   --ob-bg: #070b0a; --ob-s1: #111816; --ob-s2: #141b19; --ob-s3: #182220;
   --ob-t2: rgba(255,255,255,.78); --ob-t3: rgba(255,255,255,.58);
   --ob-hair: rgba(255,255,255,.10); --ob-rule: rgba(255,255,255,.14); --ob-line-hi: rgba(255,255,255,.28);
@@ -227,7 +227,7 @@
 .ob-sport-fan img:nth-child(3) { transform: rotate(9deg) translateY(4px); }
 .ob-sport.is-on .ob-sport-fan { opacity: 1; }
 /* the sport's own colour when it's the one (football green, basketball orange, soccer chalk) */
-.ob-sport--nfl { --ob-sp: #62E29F; --ob-sp-on: #06120d; }
+.ob-sport--nfl { --ob-sp: var(--fb-green); --ob-sp-on: #06120d; }
 .ob-sport--bucket { --ob-sp: #f97316; --ob-sp-on: #1c0a02; }
 .ob-sport--soccer { --ob-sp: #f2f2ee; --ob-sp-on: #0b0c0e; }
 .ob-sport.is-on { background: var(--ob-sp); border-color: var(--ob-sp); color: var(--ob-sp-on) !important; }

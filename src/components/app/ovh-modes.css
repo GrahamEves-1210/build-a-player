@@ -49,11 +49,11 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent;
   transition: color var(--bap-fast, .15s);
 }
-:where(html.is-app) .ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent, #62E29F); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+:where(html.is-app) .ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent, var(--fb-green)); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 :where(html.is-app) .ovh-subseg > button.is-on { color: var(--bap-text-1, #fff); }
 :where(html.is-app) .ovh-subseg > button.is-on::after { transform: scaleX(1); }
 :where(html.is-app) .ovh-subseg > button:active { color: var(--bap-text-2, rgba(255,255,255,.78)); }
-:where(html.is-app) .ovh-subseg-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); vertical-align: 1px; }
+:where(html.is-app) .ovh-subseg-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-accent, var(--fb-green)); color: var(--bap-on-accent, #06120d); vertical-align: 1px; }
 
 /* Career's PLAYER tab on a phone: the figure at the left, the traits down the right (the player card of a MyPlayer screen) */
 @media (max-width: 760px) {
@@ -120,7 +120,7 @@
   :where(html.is-app) .fh-subseg.ovh-subseg { margin-top: 2px; border-bottom-color: rgba(196,201,208,.24); }
   :where(html.is-app) .fh-subseg.ovh-subseg > button { font-family: var(--fk-cap, var(--bap-label)); font-size: 15px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--fk-dim, rgba(255,255,255,.6)); }
   :where(html.is-app) .fh-subseg.ovh-subseg > button.is-on { color: var(--fk-text, #fff); }
-  :where(html.is-app) .fh-subseg.ovh-subseg > button::after { background: var(--tc, var(--fk-accent, #62E29F)); }
+  :where(html.is-app) .fh-subseg.ovh-subseg > button::after { background: var(--tc, var(--fk-accent, var(--fb-green))); }
 }
 @media (max-width: 760px) {
   :where(html.is-app) .fh-subseg.ovh-subseg { overflow-x: auto; scrollbar-width: none; gap: 0; }
@@ -191,10 +191,10 @@ html.is-app .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color: 
   :where(html.is-app) .sq.ovh-fit > .sq-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: -4px var(--bap-gut, 14px) 10px; padding: 0; list-style: none; }
   :where(html.is-app) .sq-stepper > li { display: flex; align-items: center; gap: 6px; min-width: 0; padding-top: 7px; border-top: 3px solid var(--bap-s3, #182220); font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58)); }
   :where(html.is-app) .sq-stepper > li > i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-s3, #182220); color: var(--bap-text-2, rgba(255,255,255,.78)); }
-  :where(html.is-app) .sq-stepper > li.is-done { border-top-color: color-mix(in srgb, var(--bap-accent, #62E29F) 45%, transparent); color: var(--bap-text-2, rgba(255,255,255,.78)); }
-  :where(html.is-app) .sq-stepper > li.is-done > i { background: color-mix(in srgb, var(--bap-accent, #62E29F) 30%, transparent); color: #fff; }
-  :where(html.is-app) .sq-stepper > li.is-on { border-top-color: var(--bap-accent, #62E29F); color: var(--bap-text-1, #fff); }
-  :where(html.is-app) .sq-stepper > li.is-on > i { background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06120d); }
+  :where(html.is-app) .sq-stepper > li.is-done { border-top-color: color-mix(in srgb, var(--bap-accent, var(--fb-green)) 45%, transparent); color: var(--bap-text-2, rgba(255,255,255,.78)); }
+  :where(html.is-app) .sq-stepper > li.is-done > i { background: color-mix(in srgb, var(--bap-accent, var(--fb-green)) 30%, transparent); color: #fff; }
+  :where(html.is-app) .sq-stepper > li.is-on { border-top-color: var(--bap-accent, var(--fb-green)); color: var(--bap-text-1, #fff); }
+  :where(html.is-app) .sq-stepper > li.is-on > i { background: var(--bap-accent, var(--fb-green)); color: var(--bap-on-accent, #06120d); }
   :where(html.is-app) .sq.ovh-fit .sq-tile-add { min-height: 74px; }
 }
 

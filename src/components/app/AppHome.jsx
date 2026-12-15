@@ -265,6 +265,8 @@ function CBBCard({ onClick, small = false }) {
   )
 }
 const CareerFigure = lazy(() => import('./CareerFigure'))
+// dev only: the football green swatches (owner 12-15); the import is dropped from a production build
+const GreenSwatches = import.meta.env.DEV ? lazy(() => import('./GreenSwatches')) : null
 // Career: what ends up in the rafters. A career's real count lights each banner; before one starts they all hang
 export function Rafters({ career, sport = null }) {
   const soccer = sport === 'soccer' || career?.sport === 'soccer'   // (soccer: titles and Ballon d'Ors)
@@ -391,7 +393,7 @@ const DriveArt = () => (
       {[46, 54, 62, 70, 78].map(y => <circle key={y} cx="145" cy={y} r="4" fill="#fff" />)}
       <circle cx="145" cy="28" r="4.5" fill="#fff" />
       <circle cx="145" cy="94" r="4.5" fill="#fff" />
-      <circle cx="128" cy="62" r="5.5" fill="#62e29f" stroke="#08130d" strokeWidth="1.5" />
+      <circle cx="128" cy="62" r="5.5" style={{ fill: 'var(--fb-green)' }} stroke="#08130d" strokeWidth="1.5" />
       <ellipse cx="128" cy="62" rx="3" ry="1.8" fill="#8a4a20" />
       {[[160, 30], [160, 52], [160, 72], [168, 94], [196, 40], [204, 84]].map(([x, y]) => <path key={x + '' + y} d={`M${x - 3.5} ${y - 3.5}L${x + 3.5} ${y + 3.5}M${x + 3.5} ${y - 3.5}L${x - 3.5} ${y + 3.5}`} stroke="#0b1a12" strokeWidth="2.2" strokeLinecap="round" />)}
     </svg>
@@ -922,6 +924,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   return (
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
+        {GreenSwatches && sport === 'nfl' && <Suspense fallback={null}><GreenSwatches /></Suspense>}
         <HudOnce user={user} />
         <div className="ag-brand">
           <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />

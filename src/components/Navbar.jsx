@@ -68,7 +68,7 @@ const BASEBALL_STEPS_MOBILE = [
 ]
 const BASEBALL_POS_NAV = { bat: { short: 'BAT', name: 'Batter', sub: 'C · IF · OF · DH' }, pit: { short: 'PIT', name: 'Pitcher', sub: 'SP · RP · CL' } }
 
-const POS_COLORS = { qb: '#95D5B2', rb: '#fb923c', wr: '#60a5fa', te: '#c084fc', db: '#f87171', dl: '#a3e635', lb: '#2dd4bf', ol: '#fbbf24', k: '#e879f9' }
+const POS_COLORS = { qb: 'var(--fb-soft)', rb: '#fb923c', wr: '#60a5fa', te: '#c084fc', db: '#f87171', dl: '#a3e635', lb: '#2dd4bf', ol: '#fbbf24', k: '#e879f9' }
 const POS_NAMES  = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', db: 'Defensive Back', dl: 'Defensive Line', lb: 'Linebacker', ol: 'Offensive Line', k: 'Kicker' }
 const BUCKET_POS_SUB    = { guard: 'PG · SG · SF', big: 'PF · C' }
 

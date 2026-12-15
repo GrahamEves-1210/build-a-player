@@ -27,6 +27,7 @@ import PasswordReset from './components/PasswordReset'
 import { HelmetProvider, Helmet } from 'react-helmet-async'
 import './index.css'
 import './app-game.css'
+if (import.meta.env.DEV) import('./components/app/GreenSwatches.jsx').then(m => m.applySaved())   // dev only: the saved football green swatch (owner 12-15)
 import './styles/bap-ui.css'   // the design system: --bap-* tokens and .bap-* primitives (DESIGN-SYSTEM.md)
 import './styles/sim-dialogs.css'   // Simulate Season's team picker and award popups, as they were (the season pages are the sim kit's)
 import './styles/native-app.css'   // the phone app only (html.is-app): safe corners, no web tells

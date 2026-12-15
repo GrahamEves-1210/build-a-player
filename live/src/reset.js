@@ -37,7 +37,7 @@ const html = link => `<!doctype html><html><body style="margin:0;background:#0b0
 <div style="max-width:480px;margin:0 auto;padding:32px 24px">
 <div style="font-size:22px;font-weight:800;letter-spacing:.5px;margin-bottom:18px">BUILD-A-PLAYER</div>
 <p style="font-size:15px;line-height:1.5;margin:0 0 20px">Someone asked to reset the password for this Build-A-Player account. If it was you, set a new one here:</p>
-<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#2ecf8f;color:#04130c;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:12px">Set a new password</a></p>
+<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#4cbb17;color:#04130c;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:12px">Set a new password</a></p>
 <p style="font-size:13px;line-height:1.5;color:#9fb6aa;margin:0">The link works once and expires soon. If you didn't ask, ignore this email: nothing changes.</p>
 </div></body></html>`
 

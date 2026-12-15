@@ -421,7 +421,7 @@
 .nb-pos-opt small { font-family: var(--fk-b); font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nb-pos-opt i { font-style: normal; font-family: var(--fk-b); font-weight: 700; font-size: 13px; color: var(--fk-mute); }
 .nb-pos-opt i.is-dn { color: #ff8a8c; }
-.nb-pos-opt i.is-up { color: #62E29F; }
+.nb-pos-opt i.is-up { color: var(--fb-green); }
 .nb-pos-opt:disabled { opacity: .35; cursor: default; }
 .nb-pos-opt.is-now { border-color: rgba(196,201,208,.55); background: transparent; cursor: default; }
 .nb-pos-opt.is-on { background: var(--tc); color: var(--tct); border-color: var(--tc); box-shadow: inset 0 -3px 0 var(--tc2); }

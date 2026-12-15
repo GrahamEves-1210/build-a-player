@@ -68,7 +68,7 @@
 .wn-jump { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
 .wn-jump::-webkit-scrollbar { display: none; }
 .wn-jump button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--bap-rule); border-radius: var(--bap-r-pill); background: var(--bap-s1); color: var(--bap-text-2); font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
-.wn-jump button:active { color: #06120d; background: var(--bap-accent); }
+.wn-jump button:active { color: var(--fb-on, #06120d); background: var(--bap-accent); }
 
 /* the Locker (AppLocker.jsx): the look up top, a row of slots, the slot as a grid */
 .lk.hub-fit { padding-top: calc(var(--safe-top) + 6px); }

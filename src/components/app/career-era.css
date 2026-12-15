@@ -14,7 +14,7 @@
 .cr-lg-rows dt { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; color: var(--ag-muted); }
 .cr-lg-rows dd { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: var(--ag-text); min-width: 0; }
 .cr-lg-rows dd img { width: 22px; height: 22px; object-fit: contain; flex: none; }
-.cr-lg-rows > div.is-me dd { color: var(--ag-accent, #62E29F); }
+.cr-lg-rows > div.is-me dd { color: var(--ag-accent, var(--fb-green)); }
 .cr-lg-rows--sm > div { padding: 4px 0; }
 .cr-lg-rows--sm dt { font-size: 13px; }
 .cr-lg-rows--sm dd { font-size: 13px; }
@@ -28,7 +28,7 @@
 .cr-lg-y { font-family: var(--ag-display, var(--ag-font)); font-size: 22px; line-height: 1; color: var(--ag-text); letter-spacing: .3px; }
 .cr-lg-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cr-lg-me { margin: 0; font-family: var(--ag-body); font-size: 14px; line-height: 1.4; color: var(--ag-text); }
-.cr-lg-me .is-ring { color: var(--ag-accent, #62E29F); font-weight: 700; }
+.cr-lg-me .is-ring { color: var(--ag-accent, var(--fb-green)); font-weight: 700; }
 @media (max-width: 420px) {
   .cr-lg-year { grid-template-columns: 1fr; gap: 6px; }
   .cr-lg-y { font-size: 20px; }
@@ -43,4 +43,4 @@
 .cr-lg-lead b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-lg-lead small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--ag-muted); }
 .cr-lg-lead em { font-style: normal; font-family: var(--ag-font); font-size: 15px; letter-spacing: .6px; text-align: right; }
-.cr-lg-lead li.is-me b, .cr-lg-lead li.is-me em { color: var(--ag-accent, #62E29F); }
+.cr-lg-lead li.is-me b, .cr-lg-lead li.is-me em { color: var(--ag-accent, var(--fb-green)); }
