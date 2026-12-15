@@ -34,10 +34,6 @@ const hemOf = (d, from, to) => 'M' + d.slice(d.indexOf('L' + from) + 1, d.indexO
 const HEM_L = hemOf(SLEEVE_L, '145.5 324.5', '232 409')
 const HEM_R = hemOf(SLEEVE_R, '661.5 334.5', '565 426.5')
 
-// the lit figure: the cheek behind the cage on the left of the picture. The art's face stops at the first bar, which
-// left that side of his face looking covered (owner 12-15); this carries the skin on to the jaw pad, a touch in shadow
-const CHEEK_D = 'M394.1 192.1L392.6 197.7L392.6 205.6L394.1 207.5L395.6 213.8L403.1 221.3L408.0 223.6L411.4 227.3L426.4 237.8L434.6 241.6L441.0 241.6L441.0 223.2L437.6 222.5L420.4 204.8L419.6 198.1L420.8 197.3L420.8 192.1Z'
-
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 // Helmets without a standalone logo mark (same list as the other figures)
@@ -131,7 +127,6 @@ export default function OLFigureOverlay({ build, fig3d = null, numberNudgePx = n
   // (the art cuts the left lip out of "face", so that spot read bare: skin goes under it, like the right lip's face2)
   svg = svg.replace('<path id="lip2"', `<path d="${LIP2_D}" style="fill:${faceSkin};stroke:none;opacity:${SKIN_OPACITY};"/><path id="lip2"`)
   svg = setFill(svg, 'neck', faceSkin, `opacity:${SKIN_OPACITY};`)
-  if (fig3d && has(D)) svg = svg.replace('<path id="face"', `<path d="${CHEEK_D}" style="fill:${faceSkin};stroke:none;filter:brightness(0.86);"/><path id="face"`)
 
   // ── SIZE: the jersey and its V collar
   const J = 'size'
