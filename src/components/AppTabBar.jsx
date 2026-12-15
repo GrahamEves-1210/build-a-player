@@ -80,13 +80,16 @@ function WebTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
 function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
   const Glyph = active ? Icon : Line
   return (
-    <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick}>
+    <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label} onClick={onClick}>
       {active && !home && <motion.span layoutId="ovh-tab-lit" className="ovh-tab-lit" transition={SPRING_LAYOUT} />}
-      <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
-        {art ?? <Glyph size={home ? 27 : 24} />}
-        {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+      {/* HOME: a raised plate with cut top corners, the icon and the word on it; the side tabs are icons (owner 12-15) */}
+      <span className={home ? 'ovh-home-plate' : 'ovh-tab-body'}>
+        <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
+          {art ?? <Glyph size={home ? 30 : 28} />}
+          {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
+        </span>
+        <span className="ovh-tab-label">{label}</span>
       </span>
-      <span className="ovh-tab-label">{label}</span>
     </button>
   )
 }

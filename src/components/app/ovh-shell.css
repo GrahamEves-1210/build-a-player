@@ -115,3 +115,63 @@ html.is-app .ovh-root-x { display: none !important; }
   /* a long title gives way to its keys (ACHIEVEMENTS ran under SIGN IN at 375) */
   html.is-app .ag-screen.ovh-sticky > .ag-screen-head .ag-h1 { font-size: clamp(24px, 7.2vw, var(--bap-d-1, 36px)); }
 }
+
+/* ── The bar, game-menu style (owner 12-15, app only): one solid bar with slanted cuts between the tabs, the side tabs
+   as big icons (the lit one on a lighter slanted plate), HOME a raised plate in the middle with its top corners cut,
+   the word on it, green when it's the page. Red counts on the icons for what's waiting. ── */
+html.is-app {
+  --ovh-bar-bg: #101722;
+}
+html.is-app .ovh-tabbar {
+  --ag-dock-h: 60px;
+  grid-template-columns: 1fr 1fr 1.32fr 1fr 1fr;
+  padding-left: 0; padding-right: 0;
+  background: linear-gradient(180deg, #1b2533 0%, #111923 38%, #0b1018 100%);
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.is-app.ovh-shell.ovh-shell.ovh-shell { --ag-dock-h: 60px; }
+html.is-app .ovh-tab { padding: 0; color: rgba(214, 226, 240, .62); }
+html.is-app .ovh-tab-lit { display: none; }
+/* the slanted cuts between the tabs */
+html.is-app .ovh-tab:not(:last-child):not(.ovh-tab--home)::after {
+  content: ''; position: absolute; right: 0; top: 10px; bottom: 6px; width: 2px;
+  background: rgba(0, 0, 0, .55); box-shadow: 1px 0 0 rgba(255, 255, 255, .07);
+  transform: skewX(-16deg);
+}
+/* a side tab: the icon, big; the word stays for screen readers */
+html.is-app .ovh-tab-body { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+html.is-app .ovh-tab-body .ovh-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.is-app .ovh-tab-body .ovh-tab-icon { width: 36px; height: 34px; }
+/* the lit side tab: a lighter slanted plate under its icon */
+html.is-app .ovh-tab:not(.ovh-tab--home).is-on { color: #fff; }
+html.is-app .ovh-tab:not(.ovh-tab--home).is-on .ovh-tab-body::before {
+  content: ''; position: absolute; inset: 6px 8px 4px; z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05));
+  border-top: 1px solid rgba(255, 255, 255, .22);
+  transform: skewX(-16deg); border-radius: 3px;
+}
+html.is-app .ovh-tab:not(.ovh-tab--home).is-on .ovh-tab-icon { color: var(--fb-green); }
+html.is-app .ovh-tab-badge, html.is-app .ovh-tab-tag { top: -4px; left: auto; right: -8px; box-shadow: 0 0 0 2px #101722; }
+
+/* HOME: the raised plate */
+html.is-app .ovh-tab--home { z-index: 2; align-self: end; height: calc(100% + 18px); margin-top: -18px; padding: 0 2px; }
+html.is-app .ovh-home-plate {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 100%; height: 100%; padding-top: 2px;
+  clip-path: polygon(16% 0, 84% 0, 100% 20%, 100% 100%, 0 100%, 0 20%);
+  background: rgba(255, 255, 255, .26);   /* the plate's edge (the fill sits 2px inside it) */
+  color: rgba(226, 236, 231, .82);
+}
+html.is-app .ovh-home-plate::before {
+  content: ''; position: absolute; inset: 2px 2px 0; z-index: 0;
+  clip-path: polygon(16% 0, 84% 0, 100% 20%, 100% 100%, 0 100%, 0 20%);
+  background: linear-gradient(180deg, #2a3646 0%, #18212d 55%, #111822 100%);
+}
+html.is-app .ovh-home-plate > * { position: relative; z-index: 1; }
+html.is-app .ovh-tab--home .ovh-tab-icon { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+html.is-app .ovh-tab--home .ovh-tab-label { font-size: 15px; letter-spacing: 1.6px; color: inherit; }
+html.is-app .ovh-tab--home.is-on .ovh-home-plate { background: rgba(255, 255, 255, .5); color: var(--fb-on, #06140c); }
+html.is-app .ovh-tab--home.is-on .ovh-home-plate::before { background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .ovh-tab--home:active .ovh-home-plate { transform: translateY(2px); }

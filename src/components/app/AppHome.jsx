@@ -4,8 +4,8 @@ import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashSc
 import { teamHint } from '../../lib/teamHint'
 import { getUsername } from '../../lib/discord'
 import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, POTD_COINS } from '../../lib/progress'
-import { IconProfile, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret } from './icons'
-import { sfx } from '../../lib/juice'
+import { IconProfile, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret, IconFlame } from './icons'
+import { sfx, haptic } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
 import { IS_APP } from '../../lib/platform'
@@ -33,7 +33,7 @@ import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
 import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   // (the card only: the mode itself loads when it's opened)
 import Wordmark from '../Wordmark'
-import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen } from './ovh-home-delight'
+import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, modeSeen, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
 import './app-brand.css'    // the app icon's quadrants in the hub (the app only: html.is-app)
@@ -462,6 +462,34 @@ function PlayersOfDay() {
 }
 
 const HudOnce = memo(Hud)
+
+// The app's top bar (owner 12-15, app only; the website keeps the Hud): settings, the coins, the player in the middle
+// with his level, the streak, the sound; under it the Builder Pass and the Daily, two slanted panels
+function AppTop({ user }) {
+  const p = useProgress()
+  const name = getUsername(user)
+  const streak = p.streak?.count ?? 0
+  return (
+    <div className="apt">
+      <div className="apt-row">
+        <button className="apt-icon" onClick={openMenu} aria-label="Settings and more"><IconGear size={24} /></button>
+        <CoinPill className="apt-coins" />
+        <button className="apt-me" onClick={() => nav('profile')} aria-label={name ? `${name}, level ${p.lvl.level}` : 'Guest: sign in to save'}>
+          <span className="apt-me-face">{name ? <AvatarBadge self name={name} size={58} /> : <IconProfile size={28} />}</span>
+          <span className="apt-me-lvl">{name ? `LVL ${p.lvl.level}` : 'GUEST'}</span>
+        </button>
+        <button className="apt-streak" onClick={() => { sfx('tap'); nav('daily') }} aria-label={`${streak} day streak`}>
+          <IconFlame size={18} /><b>{streak}</b><small>{streak === 1 ? 'DAY' : 'DAYS'}</small>
+        </button>
+        <SoundToggle className="apt-icon" />
+      </div>
+      <div className="apt-row apt-row--2">
+        <PassPanel />
+        <DailyPanel />
+      </div>
+    </div>
+  )
+}
 const SportOnce = memo(SportSwitch)
 const BoardOnce = memo(PlayersOfDay)
 const PromosOnce = memo(function Promos() {
@@ -839,6 +867,24 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       </>
   )
 
+  // the app's PLAY row (owner 12-15): the pool on the left (a tap swaps CURRENT and ALL-TIME), PLAY big in the middle,
+  // the player's level on the right
+  const poolName = isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'
+  const playRowEl = (
+    <div className={`apl${pool === 'all-time' ? ' is-gold' : ''}`}>
+      <button className="apl-pool" onClick={() => { sfx('tap'); haptic('light'); pickPool(pool === 'all-time' ? 'classic' : 'all-time') }} aria-label={`Player pool: ${poolName}. Tap to switch`}>
+        <small>{posShort}</small>
+        <b>{poolName}</b>
+        <span className="apl-swap" aria-hidden="true">⇄</span>
+      </button>
+      <button className="apl-play" onClick={() => start(pool)}><b>PLAY</b></button>
+      <button className="apl-lvl" onClick={() => { sfx('tap'); nav('profile') }} aria-label={`Level ${prog.lvl.level}`}>
+        <span className="apl-lvl-ring"><b>{prog.lvl.level}</b></span>
+        <small>{prog.lvl.into.toLocaleString()}/{prog.lvl.need.toLocaleString()}</small>
+      </button>
+    </div>
+  )
+
   // ── Phones: the hub (app overhaul, owner 12-02) ─────────────────────────────
   // One screen above the dock: the HUD, the sports, the stage (its corner buttons: the Daily drop, the Builder Pass,
   // the day's top five), the pool, PLAY and the modes on a rail that swipes. Every mode is also in ALL MODES (a sheet).
@@ -878,18 +924,23 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     return (
       <div className={`ag-home ag-home--${sport} ovh-hub${resume ? ' has-resume' : ''}`} ref={homeRef}>
         <div className="ag-home-inner ovh-hub-main">
-          <HudOnce user={user} />
-          <div className="ag-brand"><img src="/bap-mark.webp" alt="Build-A-Player" className="ag-brand-mark" draggable={false} /></div>
-          <SportOnce sport={sport} />
-          {stageEl(
+          {IS_APP ? <AppTop user={user} /> : (
             <>
-              <div className="ovh-sides ovh-sides--l"><DropButton /></div>
-              <div className="ovh-sides ovh-sides--r"><PassRing /><PotdButton onClick={() => setSheet('potd')} /></div>
+              <HudOnce user={user} />
+              <div className="ag-brand"><img src="/bap-mark.webp" alt="Build-A-Player" className="ag-brand-mark" draggable={false} /></div>
             </>
           )}
+          <SportOnce sport={sport} />
+          {stageEl(IS_APP
+            ? <div className="ovh-sides ovh-sides--r"><PotdButton onClick={() => setSheet('potd')} /></div>
+            : (
+              <>
+                <div className="ovh-sides ovh-sides--l"><DropButton /></div>
+                <div className="ovh-sides ovh-sides--r"><PassRing /><PotdButton onClick={() => setSheet('potd')} /></div>
+              </>
+            ))}
           {resumeEl}
-          {poolEl}
-          {startEl}
+          {IS_APP ? playRowEl : <>{poolEl}{startEl}</>}
           <section className="ovh-rail-wrap" aria-label="More ways to play">
             <div className="ovh-rail-head">
               <h2>MORE WAYS TO PLAY</h2>

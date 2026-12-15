@@ -247,3 +247,97 @@
   html .ag-home.ovh-hub .ag-resume--top .ag-resume-eyebrow { font-size: 15px; }
   html .ag-home.ovh-hub .ag-resume--top .ag-resume-sub { font-size: 16px; }
 }
+
+/* ═══ The app's Home, game-menu style (owner 12-15, app only: html.is-app). Slanted plates with a light top edge and
+   a dark body, the player in the middle of the top bar, the pass and the daily as two panels under it, and a PLAY row
+   of three: the pool, PLAY, the level. Flat colours with a vertical shade for depth; no glows. ═══ */
+html.is-app .apt { position: relative; z-index: 3; display: grid; gap: 8px; padding: calc(var(--safe-top, 0px) + 4px) 10px 2px; }
+html.is-app .apt-row { display: grid; grid-template-columns: 40px 1fr 76px 1fr 40px; align-items: center; gap: 6px; }
+html.is-app .apt-icon { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #fff; }
+html.is-app .apt-icon:active { transform: scale(.9); }
+/* the coins and the streak: slanted plates either side of the player */
+html.is-app .apt-coins.coin-pill, html.is-app .apt-streak {
+  height: 36px; min-width: 0; padding: 0 14px; border: 0; border-radius: 0;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: linear-gradient(180deg, #2b3a52 0%, #19233a 55%, #121a2b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+  font-family: var(--ag-font); font-size: 18px; letter-spacing: .6px; color: #ffd66b;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+html.is-app .apt-coins.coin-pill--signin { color: #ffd66b; font-size: 15px; letter-spacing: 1.2px; }
+html.is-app .apt-streak { color: #fff; justify-self: stretch; }
+html.is-app .apt-streak svg { color: #ff9a3c; flex: none; }
+html.is-app .apt-streak b { font-weight: 400; font-size: 19px; }
+html.is-app .apt-streak small { font-size: 12px; letter-spacing: 1.2px; color: rgba(226, 236, 231, .7); }
+/* the player: his avatar on a hex plate, the level under it */
+html.is-app .apt-me { position: relative; display: grid; justify-items: center; padding: 0; border: 0; background: none; color: #fff; }
+html.is-app .apt-me-face {
+  display: grid; place-items: center; width: 70px; height: 64px; overflow: hidden;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(180deg, #3a4a63, #1a2333);
+}
+html.is-app .apt-me-face > * { transform: scale(1.05); }
+html.is-app .apt-me-lvl {
+  margin-top: -9px; padding: 3px 9px 2px; min-width: 52px; text-align: center;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+  background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #06140c);
+  font-family: var(--ag-font); font-size: 14px; letter-spacing: 1px; line-height: 1;
+}
+/* the second row: the Builder Pass and the Daily */
+html.is-app .apt-row--2 { grid-template-columns: 1fr 1fr; gap: 8px; }
+html.is-app .apt-panel {
+  position: relative; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px 0 12px; border: 0; text-align: left; color: #fff;
+  background: linear-gradient(180deg, #24314a 0%, #172033 60%, #111827 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+html.is-app .apt-panel--pass { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+html.is-app .apt-panel--daily { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); padding-left: 22px; }
+html.is-app .apt-panel:active { filter: brightness(1.15); }
+html.is-app .apt-panel-txt { display: grid; gap: 4px; min-width: 0; flex: 1; }
+html.is-app .apt-panel-txt b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+html.is-app .apt-panel-txt small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: rgba(226, 236, 231, .72); line-height: 1; }
+html.is-app .apt-hex {
+  flex: none; display: grid; place-items: center; width: 32px; height: 30px;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(180deg, #8b5cf6, #5b32c7); font-family: var(--ag-font); font-size: 17px; color: #fff;
+}
+html.is-app .apt-panel--pass.is-premium .apt-hex { background: linear-gradient(180deg, #ffe08a, #d4a017); color: #2a1d00; }
+html.is-app .apt-bar { display: block; height: 7px; background: rgba(0, 0, 0, .45); border-radius: 2px; overflow: hidden; }
+html.is-app .apt-bar i { display: block; height: 100%; background: #a78bfa; }
+html.is-app .apt-daily-ico { flex: none; display: grid; place-items: center; color: var(--fb-green); }
+html.is-app .apt-panel--daily.is-ready .apt-daily-ico { color: #ffd66b; }
+html.is-app .apt-pip {
+  position: absolute; top: 4px; right: 10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  display: grid; place-items: center; background: var(--ag-red, #ef4444); color: #fff;
+  font-family: var(--ag-body); font-style: normal; font-size: 12px; font-weight: 800; line-height: 1;
+}
+html.is-app .apt-panel--pass .apt-pip { right: 22px; }
+
+/* the PLAY row: the pool, PLAY, the level */
+html.is-app .apl { display: grid; grid-template-columns: 1fr 1.5fr 1fr; align-items: stretch; gap: 6px; margin: 6px 0 4px; height: 74px; }
+html.is-app .apl > button { position: relative; border: 0; padding: 0; color: #fff; }
+html.is-app .apl-pool, html.is-app .apl-lvl {
+  display: grid; align-content: center; justify-items: center; gap: 3px;
+  background: linear-gradient(180deg, #24314a 0%, #172033 60%, #111827 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+html.is-app .apl-pool { clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); padding-right: 8px; }
+html.is-app .apl-lvl { clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%); padding-left: 8px; }
+html.is-app .apl-pool small { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; color: rgba(226, 236, 231, .7); line-height: 1; }
+html.is-app .apl-pool b { font-family: var(--ag-font); font-weight: 400; font-size: 20px; letter-spacing: .5px; line-height: 1; color: var(--fb-green); }
+html.is-app .apl.is-gold .apl-pool b { color: #ffd66b; }
+html.is-app .apl-swap { font-size: 14px; color: rgba(226, 236, 231, .55); line-height: 1; }
+html.is-app .apl-play {
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+html.is-app .apl.is-gold .apl-play { background: linear-gradient(180deg, #ffe08a, #e0a820); }
+html.is-app .apl-play b { font-family: var(--ag-font); font-weight: 400; font-size: 42px; letter-spacing: 2px; color: var(--fb-on, #06140c); line-height: 1; }
+html.is-app .apl-play:active { transform: translateY(2px) scale(.98); }
+html.is-app .apl-lvl-ring {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--fb-green); background: #0d131d;
+}
+html.is-app .apl-lvl-ring b { font-family: var(--ag-font); font-weight: 400; font-size: 20px; line-height: 1; }
+html.is-app .apl-lvl small { font-family: var(--ag-body); font-size: 12px; font-weight: 700; color: rgba(226, 236, 231, .72); line-height: 1; }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { useProgress, claimFreeCoins, msToReset, walletOpen, adsLeft, claimAdCoins, AD_COINS, AD_MAX, COINS, dayKey } from '../../lib/progress'
+import { useProgress, claimFreeCoins, msToReset, walletOpen, adsLeft, claimAdCoins, AD_COINS, AD_MAX, COINS, dayKey, missionDef } from '../../lib/progress'
 import { TIER_XP, TIERS } from '../../lib/pass'
 import { showRewarded, rewardedOn, rewardedReady } from '../../lib/rewardedAd'
 import { sfx, haptic, claimFx } from '../../lib/juice'
 import OvhSheet from './ovh/Sheet'
-import { IconGift, IconCrown, IconPlay, IconCoin } from './icons'
+import { IconGift, IconCrown, IconPlay, IconCoin, IconCalendar } from './icons'
 
 // Home's reward loops (app overhaul, owner 12-02): the bonus ball that crosses Home now and then (tap it: a short
 // video for coins), the Daily drop claimed right from Home, the Builder Pass ring, a NEW tag that goes once a mode
@@ -94,6 +94,48 @@ export function PassRing() {
       </svg>
       <b className="ovh-ring-lvl">{bp.tier}</b>
     </Side>
+  )
+}
+
+// ── The app's top bar's second row (owner 12-15, app only): two slanted panels, the Builder Pass and the Daily ──
+// The Builder Pass: its level on a hex plate, the bar to the next one, a red count when rewards wait
+export function PassPanel() {
+  const p = useProgress()
+  const bp = p.bp
+  if (!bp) return null
+  const pct = bp.tier >= TIERS ? 1 : Math.min(1, Math.max(0, bp.into / TIER_XP))
+  return (
+    <button className={`apt-panel apt-panel--pass${bp.owned ? ' is-premium' : ''}`} onClick={() => { sfx('tap'); haptic('light'); nav('pass') }}
+      aria-label={`Builder Pass, level ${bp.tier} of ${TIERS}${bp.ready ? `, ${bp.ready} to claim` : ''}`}>
+      <span className="apt-hex"><b>{bp.tier}</b></span>
+      <span className="apt-panel-txt"><b>BUILDER PASS</b><span className="apt-bar"><i style={{ width: `${Math.max(4, pct * 100)}%` }} /></span></span>
+      {bp.ready > 0 && <i className="apt-pip">{bp.ready}</i>}
+    </button>
+  )
+}
+// The Daily: the free coins when they're ready (claimed right here), else the day's missions done
+export function DailyPanel() {
+  const p = useProgress()
+  const ready = p.freeReady
+  const n = p.pro ? COINS.freePro : COINS.free
+  const ms = p.day?.missions ?? []
+  const done = ms.filter(m => m.n >= (missionDef(m.id)?.goal ?? Infinity)).length
+  const waiting = ms.filter(m => !m.claimed && m.n >= (missionDef(m.id)?.goal ?? Infinity)).length
+  const tap = e => {
+    if (ready && walletOpen()) {
+      const el = e.currentTarget.querySelector('.apt-daily-ico')
+      const got = claimFreeCoins()
+      if (got) { sfx('coins'); haptic('success'); claimFx(el, `+${got}`); return }
+    }
+    sfx('tap'); haptic('light'); nav('daily')
+  }
+  return (
+    <button className={`apt-panel apt-panel--daily${ready ? ' is-ready' : ''}`} onClick={tap}
+      aria-label={ready ? `Daily drop: ${n} free coins` : `Daily missions, ${done} of ${ms.length} done`}>
+      <span className="apt-daily-ico">{ready ? <IconGift size={22} /> : <IconCalendar size={22} />}</span>
+      <span className="apt-panel-txt"><b>{ready ? `FREE ${n}` : 'MISSIONS'}</b><small>{ready ? 'Daily drop' : `${done}/${ms.length || 3} done`}</small></span>
+      {(ready || waiting > 0) && <i className="apt-pip">{ready ? '!' : waiting}</i>}
+    </button>
   )
 }
 
