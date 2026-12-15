@@ -59,7 +59,7 @@
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn::after {
     content: ''; position: absolute; z-index: -1; inset: auto; transform: none; border-radius: 0;
-    top: 9%; bottom: 9%; right: 6%; width: 40%;   /* the whole figure inside the tile (it ran past the top and bottom, owner 12-15) */
+    top: 14%; bottom: 14%; right: 4%; width: 30%;   /* the icon's figures, a size down so each sits inside its tile with room around it (owner 12-15) */
     background: #fff !important; opacity: 0;
     -webkit-mask: var(--q-sil) right center / contain no-repeat; mask: var(--q-sil) right center / contain no-repeat;
     transition: opacity .18s ease; pointer-events: none;
