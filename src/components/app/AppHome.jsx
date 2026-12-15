@@ -265,8 +265,6 @@ function CBBCard({ onClick, small = false }) {
   )
 }
 const CareerFigure = lazy(() => import('./CareerFigure'))
-// dev only: the football green swatches (owner 12-15); the import is dropped from a production build
-const GreenSwatches = import.meta.env.DEV ? lazy(() => import('./GreenSwatches')) : null
 // Career: what ends up in the rafters. A career's real count lights each banner; before one starts they all hang
 export function Rafters({ career, sport = null }) {
   const soccer = sport === 'soccer' || career?.sport === 'soccer'   // (soccer: titles and Ballon d'Ors)
@@ -924,7 +922,6 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   return (
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
-        {GreenSwatches && sport === 'nfl' && <Suspense fallback={null}><GreenSwatches /></Suspense>}
         <HudOnce user={user} />
         <div className="ag-brand">
           <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />

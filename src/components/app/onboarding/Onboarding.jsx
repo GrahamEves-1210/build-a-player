@@ -469,7 +469,7 @@ function PlayBeat({ active, reduce }) {
     // (the paper once the trophy has landed, from where it stands)
     [2750 + 260, () => {
       const c = paper.current, tr = trophy.current
-      if (c && tr) { const a = tr.getBoundingClientRect(), b = c.getBoundingClientRect(); burst(c, a.left - b.left + a.width / 2, a.top - b.top + a.height * 0.3, getComputedStyle(c).getPropertyValue('--ob-accent').trim() || '#4CBB17') }
+      if (c && tr) { const a = tr.getBoundingClientRect(), b = c.getBoundingClientRect(); burst(c, a.left - b.left + a.width / 2, a.top - b.top + a.height * 0.3, getComputedStyle(c).getPropertyValue('--ob-accent').trim() || '#00C28A') }
     }],
   ])
   return (

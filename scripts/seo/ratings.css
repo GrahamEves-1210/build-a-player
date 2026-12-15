@@ -4,7 +4,7 @@
 @font-face { font-family: 'BAP Bebas'; src: url('/fonts/bebas-neue.woff2') format('woff2'); font-display: swap; }
 :root {
   --bg: #07090a; --panel: #0e1412; --panel-2: #131c18; --line: rgba(149,213,178,.14); --line-hi: rgba(149,213,178,.3);
-  --text: #eef8f1; --muted: #b9cbc0; --accent: #4CBB17; --gold: #f2d675; --red: #f58b8b;
+  --text: #eef8f1; --muted: #b9cbc0; --accent: #00C28A; --gold: #f2d675; --red: #f58b8b;
   --display: 'BAP Anton', Anton, Impact, 'Arial Narrow Bold', sans-serif;
   --label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

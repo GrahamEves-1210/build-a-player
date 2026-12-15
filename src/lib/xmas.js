@@ -1,0 +1,26 @@
+// The Christmas skin on the menu pages (Home, Shop, Daily, Ranks, Profile), every sport, website and app: a light
+// snowfall, a pine garland along the top edge and on Home's section rule, a soft frost at the top (owner 12-15).
+// It switches itself off at local midnight going into Dec 27, 2026; XMAS_THEME is the kill switch.
+// Pieces: components/app/XmasLayer.jsx (mounted by AppTabBar), styles in components/app/xmas.css.
+export const XMAS_THEME = true
+const START = new Date(2026, 11, 1)    // Dec 1, 2026
+const END = new Date(2026, 11, 27)     // off from Dec 27, 2026
+
+// dev only: ?xmas=1 / ?xmas=0 forces it on or off (kept for the session's later loads), ?xmas=auto clears it
+const KEY = 'bap-xmas'
+function devOverride() {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null
+  try {
+    const q = new URLSearchParams(window.location.search).get('xmas')
+    if (q === 'auto') localStorage.removeItem(KEY)
+    else if (q === '1' || q === '0') localStorage.setItem(KEY, q)
+    const v = localStorage.getItem(KEY)
+    return v === '1' ? true : v === '0' ? false : null
+  } catch { return null }
+}
+
+export function xmasOn(now = new Date()) {
+  const o = devOverride()
+  if (o != null) return o
+  return XMAS_THEME && now >= START && now < END
+}

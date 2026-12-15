@@ -1,0 +1,31 @@
+/* The Christmas skin on the menu pages (lib/xmas.js switches it; XmasLayer.jsx draws it). html.xm-on is set only
+   while a menu page is up. Over the page and its screens (1040), under the ad rail (1045), the dock and the sheets. */
+
+/* frost: a soft cold haze on the top edge, with the garland strung along it */
+.xm-top {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 1042; pointer-events: none;
+  height: calc(var(--safe-top, 0px) + 56px);
+  background: linear-gradient(to bottom, rgba(214, 234, 255, .085), rgba(214, 234, 255, 0));
+}
+.xm-garland {
+  position: absolute; left: 0; right: 0; top: var(--safe-top, 0px); height: 15px;
+  background-repeat: repeat-x; background-size: 180px 15px; background-position: 50% 0;
+}
+
+/* Home's MORE WAYS TO PLAY rule becomes a straight run of the same garland */
+html.xm-on .ag-ways-label::after { height: 12px; background: var(--xm-rule) repeat-x 0 50% / 96px 12px; }
+
+/* snow */
+.xm-snow { position: fixed; inset: 0; z-index: 1041; pointer-events: none; overflow: hidden; contain: strict; }
+.xm-snow i {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff;
+  will-change: transform; animation-timing-function: linear; animation-iteration-count: 2; animation-fill-mode: both;
+}
+/* four drifts with plain numbers (a var() in the keyframes would take the fall off the compositor: a style pass a frame) */
+@keyframes xmFall0 { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(12px, 34vh, 0); } 66% { transform: translate3d(-4px, 68vh, 0); } 100% { transform: translate3d(14px, calc(100vh + 24px), 0); } }
+@keyframes xmFall1 { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(-14px, 34vh, 0); } 66% { transform: translate3d(6px, 68vh, 0); } 100% { transform: translate3d(-20px, calc(100vh + 24px), 0); } }
+@keyframes xmFall2 { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(8px, 34vh, 0); } 66% { transform: translate3d(18px, 68vh, 0); } 100% { transform: translate3d(4px, calc(100vh + 24px), 0); } }
+@keyframes xmFall3 { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(-6px, 34vh, 0); } 66% { transform: translate3d(-18px, 68vh, 0); } 100% { transform: translate3d(-8px, calc(100vh + 24px), 0); } }
+html.xm-hidden .xm-snow i { animation-play-state: paused; }
+html.mg-live .xm-snow, html.bap-reduce-motion .xm-snow { display: none; }
+@media (prefers-reduced-motion: reduce) { .xm-snow { display: none; } }

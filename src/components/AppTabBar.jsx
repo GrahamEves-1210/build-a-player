@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../lib/motion'
 import { routeScreen, screenAtLoad, parsePath } from '../lib/routes'
 import './app/ovh-shell.css'
+import XmasLayer from './app/XmasLayer'
 
 const AppDaily = lazy(() => import('./app/AppDaily'))
 const AppCards = lazy(() => import('./app/AppCards'))
@@ -230,8 +231,12 @@ export default function AppTabBar() {
   // it); the profile's own screens (achievements, locker…) close back to the profile
   const closeHome = () => { setScreen(null); nav('home') }
 
+  // the menu pages (Home, Shop, Daily, Ranks, Profile): the seasonal skin shows there only (lib/xmas.js)
+  const menuPage = !hidden && (screen ? screen === 'shop' || screen === 'daily' : ['splash', 'profile', 'leaderboard'].includes(state.page))
+
   return (
     <>
+      <XmasLayer on={menuPage} replay={`${state.sport}-${screen ?? state.page}`} />
       {/* one screen swapped for another (Daily ↔ Shop): a solid floor under the incoming one while it slides in, so the
           page underneath never shows through its fade (owner 12-01: it flashed another screen) */}
       {screen && swapped && <div className="ag-screen-floor" aria-hidden="true" />}

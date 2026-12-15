@@ -14,10 +14,9 @@
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── football green (owner 12-15: kelly var(--fb-green)). Every football green on the site reads these, so the shades
-     follow the one value; the dev-only swatch row on Home (components/app/GreenSwatches.jsx) sets --fb-green,
-     --fb-on and --fb-ink live. ── */
-  --fb-green: #4CBB17;
+  /* ── football green (owner 12-15: jade #00C28A, was kelly). Every football green on the site reads these, so the shades
+     follow the one value. Dark ink on jade reads 8.3:1; jade as type on the page reads 8.5:1. ── */
+  --fb-green: #00C28A;
   --fb-on: #06120d;                                               /* type on the green (white for a dark green) */
   --fb-ink: var(--fb-green);                                      /* the green as type on the dark page */
   --fb-btn-top: color-mix(in srgb, var(--fb-green) 80%, #fff);    /* the button's light top stop */
@@ -26,7 +25,7 @@
   --fb-soft: color-mix(in srgb, var(--fb-green) 70%, #fff);       /* the older pastel role (index.css --accent) */
   --fb-pale: color-mix(in srgb, var(--fb-green) 40%, #fff);       /* pale green type on a green tint */
   /* ── type ── */
-  /* the primary button's fill: football keeps the identity gradient (owner 12-15: kelly green, its top and bottom stops mixed from --fb-green);
+  /* the primary button's fill: football keeps the identity gradient (owner 12-15: jade green, its top and bottom stops mixed from --fb-green);
      the other sports' accents fill flat */
   --bap-btn-fill: linear-gradient(135deg, var(--fb-btn-top) 0%, var(--fb-btn-bot) 100%);
   --bap-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* numbers, names, titles */

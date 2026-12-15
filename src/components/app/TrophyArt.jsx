@@ -43,7 +43,7 @@ export function TrophyDefs() {
           <stop offset="0" stopColor="#47504c" /><stop offset="1" stopColor="#1c211f" />
         </linearGradient>
         <radialGradient id="tcg-velvet" cx=".5" cy=".3" r=".75">
-          <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--ag-a1, #4cbb17) 34%, #101614)' }} />
+          <stop offset="0" style={{ stopColor: 'color-mix(in srgb, var(--ag-a1, #00C28A) 34%, #101614)' }} />
           <stop offset="1" stopColor="#070908" />
         </radialGradient>
         <linearGradient id="tcg-sweep" x1="0" y1="0" x2="1" y2="0">
@@ -69,7 +69,7 @@ const Plinth = () => (
 // a cut stone: the colour, a light upper facet and a dark lower one
 const Gem = ({ d, top, low }) => (
   <g>
-    <path d={d} style={{ fill: 'var(--tc-gem, var(--ag-a1, #4cbb17))' }} />
+    <path d={d} style={{ fill: 'var(--tc-gem, var(--ag-a1, #00C28A))' }} />
     <path d={low} fill="#000" opacity=".28" />
     <path d={top} fill="#fff" opacity=".5" />
   </g>
@@ -271,7 +271,7 @@ const ART = {
     under: <Plinth />,
     over: (
       <>
-        <path d="M31 50.5l-5 7.5 2.6-.4.9 2.6 3.5-8.5zM33 50.5l5 7.5-2.6-.4-.9 2.6-3.5-8.5z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #4cbb17))' }} />
+        <path d="M31 50.5l-5 7.5 2.6-.4.9 2.6 3.5-8.5zM33 50.5l5 7.5-2.6-.4-.9 2.6-3.5-8.5z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #00C28A))' }} />
         <circle cx="32" cy="50.5" r="2.4" fill={GV} />
       </>
     ),
@@ -327,7 +327,7 @@ const ART = {
     under: <Plinth />,
     over: (
       <>
-        <path d="M24.4 11c8.6-3 14.6 3 25.6 0v20c-11 3-17-3-25.6 0z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #4cbb17))' }} />
+        <path d="M24.4 11c8.6-3 14.6 3 25.6 0v20c-11 3-17-3-25.6 0z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #00C28A))' }} />
         <path d="M37.5 12.3c3.6 1 7 .9 12.5-1.3v20c-5.5 2.2-8.9 2.3-12.5 1.3z" fill="#000" opacity=".2" />
         <path d="M24.4 11c8.6-3 14.6 3 25.6 0v2c-11 3-17-3-25.6 0z" fill="#fff" opacity=".22" />
         <path d="M37 14.2l1.75 3.55 3.9.57-2.82 2.75.66 3.88L37 23.12l-3.49 1.83.67-3.88-2.82-2.75 3.9-.57z" fill="#fff" opacity=".92" />
@@ -514,8 +514,8 @@ const ART = {
     ),
     under: (
       <>
-        <path d="M24 34l-6 28 5-2.4 3.4 4.4 5.4-28z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #4cbb17))' }} />
-        <path d="M40 34l6 28-5-2.4-3.4 4.4-5.4-28z" style={{ fill: 'color-mix(in srgb, var(--tc-gem, var(--ag-a1, #4cbb17)) 72%, #000)' }} />
+        <path d="M24 34l-6 28 5-2.4 3.4 4.4 5.4-28z" style={{ fill: 'var(--tc-gem, var(--ag-a1, #00C28A))' }} />
+        <path d="M40 34l6 28-5-2.4-3.4 4.4-5.4-28z" style={{ fill: 'color-mix(in srgb, var(--tc-gem, var(--ag-a1, #00C28A)) 72%, #000)' }} />
       </>
     ),
     over: <polygon points={starPts(32, 26.6, 7.6, 3.2)} fill={GV} />,
@@ -579,7 +579,7 @@ const ART = {
       </>
     ),
     under: <Plinth />,
-    over: <><Seams cy={34} rad={12} w={0.9} />{[[23.1, 8.4], [32, 6.4], [40.9, 8.4]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.1" style={{ fill: 'var(--tc-gem, var(--ag-a1, #4cbb17))' }} />)}</>,
+    over: <><Seams cy={34} rad={12} w={0.9} />{[[23.1, 8.4], [32, 6.4], [40.9, 8.4]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.1" style={{ fill: 'var(--tc-gem, var(--ag-a1, #00C28A))' }} />)}</>,
   },
   // All-Star: a star standing on its post
   allstar: {
@@ -687,8 +687,8 @@ function medalArt(n) {
     ),
     under: (
       <>
-        <path d="M21 5h8.5l7.5 26h-8.5z" style={{ fill: gold ? '#1d1708' : 'var(--tc-gem, var(--ag-a1, #4cbb17))' }} />
-        <path d="M43 5h-8.5L27 31h8.5z" style={{ fill: gold ? '#2a210b' : 'color-mix(in srgb, var(--tc-gem, var(--ag-a1, #4cbb17)) 72%, #000)' }} />
+        <path d="M21 5h8.5l7.5 26h-8.5z" style={{ fill: gold ? '#1d1708' : 'var(--tc-gem, var(--ag-a1, #00C28A))' }} />
+        <path d="M43 5h-8.5L27 31h8.5z" style={{ fill: gold ? '#2a210b' : 'color-mix(in srgb, var(--tc-gem, var(--ag-a1, #00C28A)) 72%, #000)' }} />
         <path d="M24.2 5h2.2l7.4 26h-2.2zM39.8 5h-2.2l-7.4 26h2.2z" fill={gold ? '#f2d675' : '#fff'} opacity={gold ? '.85' : '.55'} />
         <rect x="18" y="62" width="28" height="16" rx="2" fill="#fff" opacity=".07" />
         <rect x="18" y="62" width="28" height="16" rx="2" fill="none" stroke="#fff" strokeOpacity=".16" />
