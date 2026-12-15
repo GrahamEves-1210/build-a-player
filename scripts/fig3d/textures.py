@@ -15,12 +15,15 @@ def l2s(c): c = np.clip(c, 0, 1); return np.where(c <= 0.0031308, c * 12.92, 1.0
 JERSEYW = Wm('jersey'); CLOTH = Wm('under', 'calf', 'sock', 'sleeve'); PANTS = Wm('pants'); HARD = Wm('shell', 'cage', 'cup', 'face'); BALLW = Wm('ball')
 REST = np.clip(1 - JERSEYW - CLOTH - PANTS - HARD - BALLW, 0, 1)
 Dc = np.clip(D, -0.8, 0.5); Ds = cv2.GaussianBlur(Dc, (0, 0), 6.5); Dj = cv2.GaussianBlur(Dc, (0, 0), 2.0)
+# owner 12-15: lines on the legs read as cuts in the cloth. Pads and seams under tight pants push the cloth out: each
+# drawn line becomes a low soft ridge, never a groove
+PAD = 2.4 * cv2.GaussianBlur(np.clip(-Dc, 0, 0.8), (0, 0), 7.0) + 1.2 * np.clip(Ds, 0, None)
 G = float(os.environ.get('DETAIL', cfg.get('detail', 1.0)))
-detail = G * (JERSEYW * (1.5 * Dj + 0.25 * Dc) + CLOTH * (5.5 * Ds + 0.45 * Dc) + PANTS * (2.3 * Ds + 0.45 * Dc)
+detail = G * (JERSEYW * (1.5 * Dj + 0.25 * Dc) + CLOTH * (5.5 * Ds + 0.45 * Dc) + PANTS * PAD
               + HARD * (2.2 * Dc) + BALLW * (1.6 * Dc) + REST * (2.6 * Dc))
 height = np.maximum(Hb + detail, 0.0); np.save(f'{B}/height.npy', height.astype(np.float32))
 hb_ = cv2.GaussianBlur(height, (0, 0), 10.0); cav = np.clip((hb_ - height) / 2.2, 0, 1) * (1 - HARD)
-TONE = (1.0 + np.clip(D, -0.8, 0.0) * (0.08 * (CLOTH + JERSEYW) + 0.06 * PANTS + 0.30 * (REST + HARD))) * (1 - 0.26 * cav * (1 - 0.5 * PANTS))
+TONE = (1.0 + np.clip(D, -0.8, 0.0) * (0.08 * (CLOTH + JERSEYW) + 0.30 * (REST + HARD))) * (1 - 0.26 * cav * (1 - PANTS))
 np.save(f'{B}/tone.npy', TONE.astype(np.float32))
 # (albedo lin grey, roughness, coat, sheen, metal, fabric bump)
 MAT = {'jersey': (0.020, 0.70, 0.0, 0.22, 0.0, 0.55), 'under': (0.012, 0.55, 0.0, 0.25, 0.0, 0.25), 'skin': (0.014, 0.60, 0.0, 0.05, 0.0, 0.10),
