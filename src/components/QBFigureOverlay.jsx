@@ -91,9 +91,9 @@ const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c],
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
 const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
 // the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
-const NEAR_CUFF = 'M131 227.6L148.54 223.22c28.84-7.21 41.4 15.68 44.07 28.03L197.3 273'   // the far cuff mirrored across the chest
+const NEAR_CUFF = 'M140 205Q146 254 205 256L230 256'   // bows down and out, the opposite way to the far cuff (owner 12-15)
 // (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
-const NEAR_SIDE = NEAR_CUFF + 'L260 273L260 100L131 100Z'
+const NEAR_SIDE = NEAR_CUFF + 'L260 256L260 100L140 100Z'
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
