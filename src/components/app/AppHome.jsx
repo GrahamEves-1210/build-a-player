@@ -181,7 +181,7 @@ export const SPORTS = [
   { id: 'nfl', label: 'FOOTBALL', Icon: BallFootball },
   { id: 'bucket', label: 'BASKETBALL', Icon: BallBasketball },
   // (soccer while it's coming soon: there, locked, SOON under it; live, a NEW tag over it)
-  ...(SOCCER_LIVE || SOCCER_SOON ? [{ id: 'soccer', label: 'SOCCER', Icon: BallSoccer, soon: !SOCCER_LIVE, tag: SOCCER_LIVE ? 'NEW' : null }] : []),
+  ...(SOCCER_LIVE || SOCCER_SOON ? [{ id: 'soccer', label: 'SOCCER', Icon: BallSoccer, soon: !SOCCER_LIVE, tag: null }] : []),
   ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: !BASEBALL_LIVE }] : []),
 ]
 
