@@ -356,7 +356,7 @@ export function headlineFor(ev, r = Math.random) {
   const { name, team, opp, n, label } = ev
   switch (ev.type) {
     case 'streak': if (ev.soccer) return pick(r, [`${team} make it ${n} wins in a row`, `${n} straight wins for ${team}`, `${name} has ${team} flying: ${n} on the bounce`])
-      return pick(r, [`${team} make it ${n} straight`, `${n} in a row for ${team}`, `${name} has ${team} on a ${n}-game heater`])
+      return pick(r, [`${team} make it ${n} straight`, `${n} in a row — ${team} are rolling`, `${name} has ${team} on a ${n}-game heater`])
     case 'skid': if (ev.soccer) return pick(r, [`${team} without a win in ${n}`, `Pressure on the manager: ${n} without a win for ${team}`, `${team} searching for answers after ${n} winless`])
       return pick(r, [`${team} drop ${n} straight`, (globalThis.__appSafe ? `Pressure mounts: ${n}-game skid for ${team}` : `Pressure mounts: ${n}-game skid in ${team.split(' ').slice(-1)[0]} land`), `${team} searching for answers after ${n} losses`])
     case 'big': if (ev.soccer || ev.pos === 'st') return pick(r, [`${name} stars against ${opp}: ${label}`, `${opp} have no answer to ${name} (${label})`, `${label[0].toUpperCase()}${label.slice(1)} for ${name} against ${opp}`])
@@ -368,7 +368,7 @@ export function headlineFor(ev, r = Math.random) {
     // (soccer: 'Moussa Ndiaye reaches Hat-trick' read wrong; a run of results is the club's, the rest are his)
     case 'milestone': if (ev.soccer) { const L = /^hat-trick$/i.test(label) ? 'a hat-trick' : label.toLowerCase().startsWith('a ') || /^\d/.test(label) ? label : label.toLowerCase(); const U = L[0].toUpperCase() + L.slice(1); return /win|unbeaten/i.test(label) ? pick(r, [`${U} for ${team}`, `${team} keep it going: ${L}`]) : /^\d/.test(L) ? pick(r, [`${name} reaches ${L}`, `${U} for ${name}`]) : pick(r, [`${U} for ${name}`, `${U} for ${name} against ${opp}`]) }
       return pick(r, [`${name} reaches ${label}`, `Milestone: ${label} for ${name}`, `${name} hits ${label} as ${team} keep pace`])
-    case 'record': return `${name} sets the all-time record: ${label}`
+    case 'record': return `${name} sets the all-time record — ${label}`
     case 'clinch': return pick(r, [`${team} clinch a playoff berth`, `Playoffs: ${team} are in`, `${name} leads ${team} to the postseason`])
     case 'out': return pick(r, [`${team} eliminated from playoff contention`, `Season slips away for ${team}`])
     case 'moment': return label

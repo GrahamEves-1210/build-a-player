@@ -604,7 +604,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
                       className="plus-subscribe-btn wm-plus-subscribe"
                       onClick={() => { setOpen(false); onSubscribe?.() }}
                     >
-                      Subscribe for $4.99/mo
+                      Subscribe — $4.99/mo
                     </button>
                   </div>
                 )}

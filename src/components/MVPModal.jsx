@@ -15,7 +15,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
     <>
       <div className={`mvp-winner-tag${userWins ? ' mvp-winner-tag--you' : ''}`}>
         {userWins
-          ? (unanimous ? `Unanimous: ${userName} is the ${userSpot}` : `${userName} made the team at ${userSpot}`)
+          ? (unanimous ? `Unanimous — ${userName} is the ${userSpot}` : `${userName} made the team at ${userSpot}`)
           : `${userName} missed the team at ${userSpot}`}
       </div>
       <div className="mvp-allpro-line">

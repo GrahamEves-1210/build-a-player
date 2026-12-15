@@ -80,14 +80,14 @@ function BuildCompact({ build, types, position = 'guard' }) {
 // ─── Play text templates ───────────────────────────────────────────────────────
 const T = {
   // (1v1: nobody to pass, so never a catch-and-shoot or a spot-up)
-  score2Arc:   n => pick([`${n} pulls up. TWO!`, `${n} step-back. SPLASH!`, `${n} fires. GOOD!`, `${n} jab step, rises. TWO!`, `${n} off the dribble. GOOD!`]),
-  score1Post:  n => pick([`${n} backs it down. Bucket.`, `${n} hook shot. One.`, `${n} fadeaway. ONE.`, `${n} drop step. One.`]),
-  score1Ath:   n => pick([`${n} SLAMS it home!`, `${n} THROWS IT DOWN!`, `${n} skies. FINISH!`, `${n} DUNKS IT!`]),
+  score2Arc:   n => pick([`${n} pulls up — TWO!`, `${n} step-back — SPLASH!`, `${n} fires — GOOD!`, `${n} jab step, rises — TWO!`, `${n} off the dribble — GOOD!`]),
+  score1Post:  n => pick([`${n} backs it down. Bucket.`, `${n} hook shot. One.`, `${n} fadeaway — ONE.`, `${n} drop step. One.`]),
+  score1Ath:   n => pick([`${n} SLAMS it home!`, `${n} THROWS IT DOWN!`, `${n} skies — FINISH!`, `${n} DUNKS IT!`]),
   score1Mid:   n => pick([`${n} from mid range.`, `${n} pull-up. One.`, `${n} hits the mid.`, `${n} step-back mid.`]),
-  score1Elbow: n => pick([`${n} elbow jumper.`, `${n} turnaround. ONE.`, `${n} elbow fadeaway.`, `${n} posts and fades.`]),
+  score1Elbow: n => pick([`${n} elbow jumper.`, `${n} turnaround — ONE.`, `${n} elbow fadeaway.`, `${n} posts and fades.`]),
   score1:      n => pick([`${n} with the layup.`, `${n} floats it in.`, `${n} off the glass.`, `${n} scoops it up.`, `${n} finger roll. One.`]),
-  block:       n => pick([`${n} REJECTS IT!`, `${n} PINS IT!`, `${n} with a MASSIVE SWAT!`, `${n} STUFFS IT!`]),
-  steal:       n => pick([`${n} picks the pocket!`, `${n} reads it. STEAL!`, `${n} swipes it clean!`]),
+  block:       n => pick([`${n} REJECTS IT!`, `${n} PINS IT!`, `${n} — MASSIVE SWAT!`, `${n} STUFFS IT!`]),
+  steal:       n => pick([`${n} picks the pocket!`, `${n} reads it — STEAL!`, `${n} swipes it clean!`]),
   miss:        n => pick([`${n} misses.`, `${n} shot rattles out.`, `${n} can't convert.`, `${n} shot short.`]),
   miss2:       n => pick([`${n} step-back, no good.`, `${n} pull-up rattles out.`, `${n} fires from deep. Off.`, `${n} three is no good.`]),
   checkup:     () => pick(['Check ball.', 'Ball checked up.', 'Back to top.', 'Check.']),
@@ -225,7 +225,7 @@ function generateNextPlay(consts, gsRef, myAdj, oppAdj, idRef, myCall = null, op
       newPlays.push({ id: idRef.current++, who: turn, type, pts, text: T[type]('__NAME__'), myPts: newMyPts, oppPts: newOppPts, big, ...callTag })
       const scorerPts = isMe ? newMyPts : newOppPts
       const msKey = `${isMe ? 'me' : 'opp'}-${scorerPts}`
-      const msText = { 5: '__NAME__ has 5!', 7: '__NAME__ with 7. Heating up.', 9: '__NAME__ RUNS IT UP. 9!', 10: 'GAME POINT. __NAME__ needs ONE!' }
+      const msText = { 5: '__NAME__ has 5!', 7: '__NAME__ with 7 — heating up.', 9: '__NAME__ RUNS IT UP — 9!', 10: 'GAME POINT — __NAME__ needs ONE!' }
       if (msText[scorerPts] && !shown.has(msKey)) {
         shown.add(msKey)
         newPlays.push({ id: idRef.current++, who: null, milestoneFor: isMe ? 'me' : 'opp', type: 'milestone', pts: 0, text: msText[scorerPts], myPts: newMyPts, oppPts: newOppPts, big: scorerPts >= 9 })
@@ -1498,7 +1498,7 @@ export default function BucketVersusResult({ myData, oppData, position, oppPosit
       <div className="vr-actions">
         {channel ? (
           oppExited ? (
-            <div className="vr-opp-exited">Opponent left. Match over.</div>
+            <div className="vr-opp-exited">Opponent left — match over.</div>
           ) : myRematchReady ? (
             <button className="vr-btn vr-btn--primary vr-btn--waiting" disabled>
               Waiting for {oppName}…

@@ -280,12 +280,12 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
     })
 
     setTimeout(() => {
-      if (!done) { setError('Room not found. Check the code.'); setScreen('menu'); abandon() }
+      if (!done) { setError('Room not found — check the code.'); setScreen('menu'); abandon() }
     }, 25000)
   }
 
   function etaLabel(secs, qSize, rate) {
-    if (qSize >= 2) return 'Opponent found. Connecting…'
+    if (qSize >= 2) return 'Opponent found — connecting…'
     if (rate === null) return 'Searching…'
     // rate = unique users/min in last 30 min (proxy for arrival rate)
     // expected wait ≈ 1 / rate minutes; clamp to sensible display

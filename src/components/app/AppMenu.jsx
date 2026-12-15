@@ -87,7 +87,7 @@ function ProView({ onVault }) {
       <div className={`ag-pro-hero ag-pop${pro ? ' is-on' : ''}`}>
         <span className="ag-pro-crown"><IconCrown size={30} /></span>
         <b>BAP PRO</b>
-        <span>{pro ? 'Active' : due ? 'Paused. The last payment didn\'t go through.' : 'Cancel anytime'}</span>
+        <span>{pro ? 'Active' : due ? 'Paused — the last payment didn\'t go through.' : 'Cancel anytime'}</span>
       </div>
       {!pro && !due && sellsHere() && (
         <div className="ag-pro-plans" role="radiogroup" aria-label="Plan">
@@ -122,7 +122,7 @@ function ProView({ onVault }) {
         </>
       ) : sellsHere() ? (
         <>
-          <button className="ag-btn ag-pro-cta" onClick={subscribe} disabled={busy}>{busy ? 'OPENING CHECKOUT…' : `GO PRO: ${plan === 'year' ? (leadMo ? `${yearMo}/MO, BILLED YEARLY` : `${price.year}/YR`) : `${price.month}/MO`}`}</button>
+          <button className="ag-btn ag-pro-cta" onClick={subscribe} disabled={busy}>{busy ? 'OPENING CHECKOUT…' : `GO PRO — ${plan === 'year' ? (leadMo ? `${yearMo}/MO, BILLED YEARLY` : `${price.year}/YR`) : `${price.month}/MO`}`}</button>
           <p className="ag-pro-note">{PLAY_BILLING ? 'Paid through Google Play. Pro carries over to the website on this account. ' : IS_APP ? 'Opens a secure Stripe checkout on build-a-player.com. Pro carries over to the app on this account. ' : ''}Renews automatically at {plan === 'year' ? `${price.year} a year` : `${price.month} a month`} until you cancel. Cancel anytime; Pro stays on until the end of the period you've paid for.</p>
           {!PLAY_BILLING && <p className="ag-pro-note">Already paid and Pro isn't on? <button className="ag-chip" style={{ marginLeft: 4 }} onClick={restore} disabled={busy}>{busy ? 'CHECKING…' : 'RESTORE PRO'}</button></p>}
         </>

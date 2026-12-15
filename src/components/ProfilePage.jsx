@@ -908,7 +908,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                       disabled={adFreeLoading}
                       onClick={() => { setPlusOpen(false); handleAdFree() }}
                     >
-                      {adFreeLoading ? 'Redirecting…' : 'Subscribe for $4.99/mo'}
+                      {adFreeLoading ? 'Redirecting…' : 'Subscribe — $4.99/mo'}
                     </button>
                   ) : (
                     <button

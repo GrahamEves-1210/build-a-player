@@ -51,7 +51,7 @@ export function FlipEdge({ side, build, types, attrMap, onFlip, waiting = null, 
         <span className="ag-edge-grip" />
         <span className="ag-edge-row">
           <span className="ag-edge-go"><IconArrow size={14} style={{ transform: 'rotate(180deg)' }} /> SPIN</span>
-          <span className="ag-edge-status">{complete ? 'Build complete. Simulate below' : waiting ? `${waiting} is waiting. Pick a trait` : 'Spin for the next trait'}</span>
+          <span className="ag-edge-status">{complete ? 'Build complete — simulate below' : waiting ? `${waiting} is waiting — pick a trait` : 'Spin for the next trait'}</span>
           <span className="ag-edge-count"><b>{filled}</b>/{types.length}</span>
         </span>
       </button>

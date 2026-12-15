@@ -82,7 +82,7 @@ export default function FeedbackModal({ user, isBucket, position, onClose }) {
         {sent ? (
           <div className="fb-sent">
             <div className="fb-sent-title">Feedback sent</div>
-            <p className="fb-sent-body">Thanks. Every message gets read.</p>
+            <p className="fb-sent-body">Thanks — every message gets read.</p>
             <button className="auth-submit" onClick={onClose}>Done</button>
           </div>
         ) : (
