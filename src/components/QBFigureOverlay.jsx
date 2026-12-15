@@ -91,9 +91,10 @@ const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c],
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
 const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
 // the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
-const NEAR_CUFF = 'M140 205Q146 254 205 256L230 256'   // bows down and out, the opposite way to the far cuff (owner 12-15)
+const NEAR_CUFF = 'M150 230Q182 248 222 236'   // bows down and out, the opposite way to the far cuff (owner 12-15)
 // (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
-const NEAR_SIDE = NEAR_CUFF + 'L260 256L260 100L140 100Z'
+const NEAR_BARE = NEAR_CUFF + 'L222 300L150 300Z'
+const NEAR_SIDE = NEAR_CUFF + 'L222 100L150 100Z'
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -255,7 +256,7 @@ export default function QBFigureOverlay({ build, className }) {
           {is3d && has('arm') && (() => {
             const kit = kitOf(build['arm']), bands = sleeveBands(kit)
             const far = pathD(BASE_SVG, 'Left shoulder'), near = pathD(BASE_SVG, 'right shoulder'), cuff = FAR_CUFF
-            if (!bands.length || !far || !cuff) return null
+            if (!far || !cuff) return null
             return <>
               <defs>
                 <clipPath id="qb3d-far-cap" clipPathUnits="userSpaceOnUse"><path d={far} /></clipPath>
@@ -264,7 +265,9 @@ export default function QBFigureOverlay({ build, className }) {
               </defs>
               <g clipPath="url(#qb3d-far-cap)">{cuffStrokes(sleeveBands(kit), kit.body, cuff)}</g>
               {/* the near sleeve: the far sleeve's stripes mirrored across the chest (and down to that lower shoulder), so most of them sit behind the ball */}
-              <g clipPath="url(#qb3d-near-cap)"><g clipPath="url(#qb3d-near-side)">{cuffStrokes(bands, kit.body, NEAR_CUFF)}</g></g>
+              {/* below the near cuff the arm is bare: skin, like the hands */}
+              <path d={NEAR_BARE} fill={sk('arm')} clipPath="url(#qb3d-near-cap)" />
+              <g clipPath="url(#qb3d-near-cap)"><g clipPath="url(#qb3d-near-side)">{cuffStrokes(bands.map(([o, e, c]) => [o - 6, e - 6, c]), kit.body, NEAR_CUFF)}</g></g>
             </>
           })()}
           {is3d && has('size') && (() => {
