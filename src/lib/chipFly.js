@@ -28,10 +28,33 @@ export function flyChipTo(dot) {
       else if (++tries < 12) requestAnimationFrame(look)
     }
     requestAnimationFrame(look)
-    return
+    return 'bar'
   }
   fly(p, to, 0.16)
   ring(dot)
+  return 'figure'
+}
+
+// The figure takes the hit as the chip lands: it tips away from the spot it was struck, a few degrees, and springs
+// straight back (Silhouette.jsx calls this when flyChipTo says the chip went to the figure)
+export const LAND_MS = 330
+export function impactTilt(fig, dot) {
+  if (!fig || !dot) return
+  const f = fig.getBoundingClientRect(), d = dot.getBoundingClientRect()
+  if (!f.width || !f.height) return
+  const nx = Math.max(-1, Math.min(1, ((d.left + d.width / 2) - (f.left + f.width / 2)) / (f.width / 2)))
+  const ny = Math.max(-1, Math.min(1, ((d.top + d.height / 2) - (f.top + f.height / 2)) / (f.height / 2)))
+  // a slot near the middle still gives a clear knock: at least 40% of full strength on each axis
+  const push = v => Math.sign(v || 1) * Math.max(0.4, Math.abs(v))
+  const ry = push(nx) * 8, rx = -push(ny) * 6
+  const at = (k, sc) => `perspective(900px) rotateX(${(rx * k).toFixed(2)}deg) rotateY(${(ry * k).toFixed(2)}deg) scale(${sc})`
+  fig.animate([
+    { transform: at(0, 1) },
+    { transform: at(1, 0.985), offset: 0.22 },
+    { transform: at(-0.28, 1.004), offset: 0.58 },
+    { transform: at(0.08, 1), offset: 0.8 },
+    { transform: at(0, 1) },
+  ], { duration: 460, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' })
 }
 
 function fly(p, to, endScale) {
