@@ -46,12 +46,11 @@ html:not(.is-app) .cfb-screen { padding-bottom: calc(var(--web-rail, 0px) + 28px
 .cfb-screen .ag-eyebrow { color: var(--cfb-muted); }
 .cfb-wait { margin: 8px 16px; color: var(--cfb-muted); font-family: var(--ag-body); font-size: 15px; }
 .cfb-label { display: flex; align-items: center; gap: 12px; margin: 10px 0 2px; font-family: var(--ag-font); font-weight: 400; font-size: 19px; letter-spacing: 2.4px; line-height: 1; color: var(--cfb-white); }
-.cfb-label::after { content: ''; flex: 1; height: 1px; background: var(--cfb-line-hi); }
 
 /* entry: what's in progress */
 .cfb-resume { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 4px; background: var(--cfb-navy-2); color: var(--cfb-white); text-align: left; cursor: pointer; }
 .cfb-resume:active { transform: scale(.99); }
-.cfb-resume-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cfb-blue-hi); color: #fff; flex: none; }
+.cfb-resume-ico { display: grid; place-items: center; width: 24px; height: 24px; color: #fff; flex: none; }
 .cfb-resume small { display: block; font-family: var(--ag-font); font-size: 13px; letter-spacing: 2px; color: var(--cfb-muted); }
 .cfb-resume b { display: block; margin-top: 2px; font-family: var(--ag-display); font-weight: 400; font-size: 21px; letter-spacing: .4px; }
 
@@ -61,7 +60,7 @@ html:not(.is-app) .cfb-screen { padding-bottom: calc(var(--web-rail, 0px) + 28px
 .cfb-pool-opt + .cfb-pool-opt { border-left: 1px solid var(--cfb-line); }
 .cfb-pool-opt b { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: .95; letter-spacing: .5px; }
 .cfb-pool-opt small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; color: var(--cfb-faint); }
-.cfb-pool-opt.is-on { background: var(--cfb-blue); color: #fff; box-shadow: inset 0 -3px 0 var(--cfb-blue-hi); }
+.cfb-pool-opt.is-on { background: var(--cfb-blue); color: #fff; }
 .cfb-pool-opt.is-on small { color: var(--cfb-muted); }
 .cfb-pool-opt:not(.is-on):hover { color: #fff; }
 .cfb-pool-opt:active { transform: scale(.99); }
