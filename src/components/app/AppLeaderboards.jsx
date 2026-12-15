@@ -489,7 +489,6 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
         {/* the page's title bar, the dock's other screens' (eyebrow, title, close to Home) */}
         <header className="ag-screen-head lbd-top">
           <div>
-            <span className="ag-eyebrow">LEADERBOARDS</span>
             <h1 className="ag-h1">Ranks</h1>
           </div>
           <button className="ag-round-btn" onClick={() => nav('home')} aria-label="Close"><IconClose size={16} /></button>
