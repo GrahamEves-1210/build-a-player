@@ -66,6 +66,36 @@ const partsOf = (svg, ids) => {
   return out.replace(/\s(id|class|style)="[^"]*"/g, '').replace(/\sfill="[^"]*"/g, '')
 }
 const handsOf = svg => partsOf(svg, HAND_IDS)
+// one part's outline out of the figure file, for clips and trim strokes
+const pathD = (svg, id) => {
+  const i = svg ? svg.indexOf(`id="${id}"`) : -1
+  if (i < 0) return ''
+  const st = svg.lastIndexOf('<', i), en = svg.indexOf('>', i)
+  return /\sd="([^"]*)"/.exec(svg.slice(st, en + 1))?.[1] ?? ''
+}
+// The cards' sleeve stripes (lib/kitData.js: bands listed from the cuff up) on the 3D figure's shoulder caps, and the
+// cards' collar trim round the neck (owner 12-15: "more like the jersey assets, with the shoulder stripes").
+// Each band is [from, to, colour] in figure units up the sleeve from its cuff.
+const sleeveBands = kit => {
+  const [kind, ...cols] = kit?.sleeve ?? ['none']
+  if (kind !== 'stripes' || !cols.length) return []
+  const w = cols.length >= 3 ? 4.5 : 5.5, gap = cols.length >= 3 ? 0 : 3.6
+  let o = 7
+  return cols.map(c => { const b = [o, o + w, c]; o += w + gap; return b })
+}
+// the far sleeve's cuff is the top edge of the undersleeve: bands are strokes of that outline, widest first, each
+// followed by the jersey colour up to its near edge, all cut to the shoulder cap
+const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c], i) => [
+  <path key={`o${i}`} d={d} fill="none" stroke={c} strokeWidth={b * 2} strokeLinejoin="round" />,
+  <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
+])
+// (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
+const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
+// the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
+const NEAR_CUFF = 'M150 230Q182 248 222 236'   // bows down and out, the opposite way to the far cuff (owner 12-15)
+// (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
+const NEAR_BARE = NEAR_CUFF + 'L222 300L150 300Z'
+const NEAR_SIDE = NEAR_CUFF + 'L222 100L150 100Z'
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -106,6 +136,8 @@ export default function QBFigureOverlay({ build, className }) {
   const sk  = (s) => warmSkin(build?.[s]?.skinColor  ?? 'transparent')
   const has = (s) => !!build?.[s]
   const kb = (s) => kitOf(build?.[s])?.body ?? tc(s)
+  // the bare arm is one arm with its hand: the hand's skin once the hands are coloured, so no line shows at the wrist
+  const armSk = () => (has('accuracy') ? sk('accuracy') : sk('arm'))
 
   const css = `
     /* Decision Making (football-iq): chin = skin darkened + blur, neck = skin */
@@ -134,7 +166,7 @@ export default function QBFigureOverlay({ build, className }) {
 
     /* Arm (arm-strength): sleeve = white, shoulders = team color — jersey texture */
     #qb-fg [id="left sleeve"] {
-      fill: ${has('arm') ? '#d8d8d8' : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
+      fill: ${has('arm') ? (className?.includes('player-qbfig--3d') ? armSk() : '#d8d8d8') : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
       transition: fill .5s ease; filter: brightness(0.92);
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
@@ -224,10 +256,37 @@ export default function QBFigureOverlay({ build, className }) {
             <path d={BELT_FILL} fill={tc('legs')} />
             {hemFill(kb('size')) && <path d={JERSEY_HEM} fill={hemFill(kb('size'))} />}
           </>}
+          {is3d && has('arm') && (() => {
+            const kit = kitOf(build['arm']), bands = sleeveBands(kit)
+            const far = pathD(BASE_SVG, 'Left shoulder'), near = pathD(BASE_SVG, 'right shoulder'), cuff = FAR_CUFF
+            if (!far || !cuff) return null
+            return <>
+              <defs>
+                <clipPath id="qb3d-far-cap" clipPathUnits="userSpaceOnUse"><path d={far} /></clipPath>
+                <clipPath id="qb3d-near-cap" clipPathUnits="userSpaceOnUse"><path d={near} /></clipPath>
+                <clipPath id="qb3d-near-side" clipPathUnits="userSpaceOnUse"><path d={NEAR_SIDE} /></clipPath>
+              </defs>
+              <g clipPath="url(#qb3d-far-cap)">{cuffStrokes(bands, kit.body, cuff)}</g>
+              {/* the near sleeve: the far sleeve's stripes mirrored across the chest (and down to that lower shoulder), so most of them sit behind the ball */}
+              {/* below the near cuff the arm is bare: skin, like the hands */}
+              <path d={NEAR_BARE} fill={armSk()} clipPath="url(#qb3d-near-cap)" />
+              <g clipPath="url(#qb3d-near-cap)"><g clipPath="url(#qb3d-near-side)">{cuffStrokes(bands, kit.body, NEAR_CUFF)}</g></g>
+            </>
+          })()}
+          {/* hand and bare arm are one limb: the seam between the two drawn parts is closed in skin (owner 12-15) */}
+          {is3d && has('arm') && has('accuracy') && <path d="M371.5 228Q373.5 242 367 255" fill="none" stroke={armSk()} strokeWidth="5" strokeLinecap="butt" />}
+          {is3d && has('size') && (() => {
+            const kit = kitOf(build['size']), chest = pathD(BASE_SVG, 'chest'), neck = pathD(BASE_SVG, 'shirt')
+            if (!kit?.collar || !chest || !neck || kit.collar.toLowerCase() === kit.body.toLowerCase()) return null
+            return <>
+              <defs><clipPath id="qb3d-chest-clip" clipPathUnits="userSpaceOnUse"><path d={chest} /></clipPath></defs>
+              <path d={neck} fill="none" stroke={kit.collar} strokeWidth="9" strokeLinejoin="round" clipPath="url(#qb3d-chest-clip)" />
+            </>
+          })()}
           {/* The number in the cards' lettering (lib/jerseyArt.js figureMarks), turned with the chest */}
           {has('size') && (() => {
             const chip = build['size']
-            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: NUM_AT.cx, neckY: NUM_AT.neckY, chestW: NUM_AT.w, id: 'qbf', city: false })   // (no city: the throwing arm crosses the top of the chest)
+            const m = figureMarks({ league: 'nfl', team: chip.team, colors: [chip.teamColor, chip.teamColor2], number: chip.number ?? '', place: NFL_CHEST_PLACE[chip.team] ?? '', cx: NUM_AT.cx, neckY: NUM_AT.neckY, chestW: NUM_AT.w, id: 'qbf', city: false, bold: is3d ? 2.2 : 0 })   // (no city: the throwing arm crosses the top of the chest)
             return m.svg ? <>
               <defs><mask id="qb-num-hands" maskUnits="userSpaceOnUse" x="0" y="0" width="622" height="844">
                 <rect width="622" height="844" fill="#fff" /><g fill="#000" dangerouslySetInnerHTML={{ __html: handsOf(BASE_SVG) }} />
@@ -253,7 +312,7 @@ export default function QBFigureOverlay({ build, className }) {
           </g>
 
           {/* Right shoulder number (viewer right, QB left arm) */}
-          <g transform="translate(409, 136.5) scale(1.6, 0.32) rotate(-84)"
+          <g transform={`translate(${is3d ? 405 : 409}, ${is3d ? 140.5 : 136.5}) scale(1.6, 0.32) rotate(-84)`}
              style={{ opacity: has('size') ? 1 : 0, transition: 'opacity 0.5s ease' }}>
             <text
               x="0" y="0"
