@@ -1,14 +1,11 @@
-/* ═══ THE APP'S MARK IN ITS HOME (new app logo, owner 12-14) ══════════════════
-   The app icon is four rounded quadrants on black gutters: football green, basketball orange, soccer blue (and
-   baseball red). Home's hub speaks the same language, in the app only (html.is-app: the live website never sees it):
-   - the sport switch is the quadrants: each sport its own tile on a black gutter, cut like its quadrant (big curves
-     top left and bottom right, tight corners on the other two); the sport
-     you're on is filled with its colour and carries its player from the icon, the others are its colour, dark
-   - CURRENT / ALL-TIME are cut like the icon's top pair
-   - every tile has the same cut (football's) and its figure in the same place, the same size (owner 12-15)
-   - soccer's colour on its Home is the quadrant's blue, used where football uses green and basketball orange
-   Silhouettes: public/brand/sil-*.webp, cut from the icon (assets/icon-source.png). NB the hub is zoomed .8
-   (ovh-home.css), so sizes here show a fifth smaller. */
+/* ═══ THE SPORT TILES AND SOCCER'S BLUE (the app only: html.is-app; the live website never sees it) ═══════════
+   Born with the old four-quadrant app icon (owner 12-14); the icon is the flat QB now (12-15), and the four-quadrant
+   mark and the cut CURRENT / ALL-TIME are gone. What's left:
+   - the sport tiles, in the app's Setup sheet (the switch left Home for it, owner 12-15): each sport its own tile, the
+     one you're on filled with its colour and carrying its figure; every tile the same cut and its figure in the same
+     place, the same size (owner 12-15)
+   - soccer's colour, the cup-night blue from the owner's swatch, on every soccer screen (owner 12-15)
+   Silhouettes: public/brand/sil-*.webp. */
 
 /* The dev server (npm run dev / localhost) shows it on the website's Home too, at every width, so the owner can see it
    (html.dev-brand: main.jsx sets it only under import.meta.env.DEV; a production build never does). */

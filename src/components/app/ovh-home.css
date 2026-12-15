@@ -75,7 +75,9 @@
   html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-mc-tag { font-size: 16px; padding: 2px 5px 1px; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc .ag-cfb-l2 { display: none; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--fr { width: 220px; }
-  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career { width: 196px; }
+  html .ag-home.ovh-hub .ovh-rail > .ag-mc--career { width: 224px; }
+  /* (the cards with a tag: wide enough for the name and its tag on one row, as on the website's cards) */
+  html .ag-home.ovh-hub .ovh-rail > :is(.ag-mc--drive, .ag-mc--blacktop) { width: 224px; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head { bottom: auto; }
   html .ag-home.ovh-hub .ovh-rail > .ag-mc--career .ag-mc-head b { flex-direction: row; align-items: center; }
   /* (its line wraps to a second row beside the banners: one row cut "DRAFT DAY TO THE …", polish 12-02) */
@@ -171,9 +173,11 @@
 .ovh-modes .ag-ways { margin: 0; padding: 0 !important; }
 .ovh-modes .ag-ways-label { display: none; }
 .ovh-modes { background: none !important; }
-/* a mode's line takes a second row before it's ever cut ("ACADEMY TO THE PLAYER OF THE …"; polish 12-02) */
-.ovh-modes .ag-mc-head b { white-space: normal !important; }   /* (and its name: "COLLEGE FOOTBA" in a half-width cell) */
-.ovh-modes .ag-mc-head small { white-space: normal !important; text-overflow: clip !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* the sheets show Home's cards at the size the website's Home shows them on a phone (its .8, app-game.css "Phone Home a
+   size smaller"), so they lay out the same: the names on one row, the tags beside them, the same lines shown */
+@media (max-width: 600px) {
+  .ovh-modes, .ovh-sheet--potd .ag-potd { zoom: .8; }
+}
 .ovh-legal { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 6px 6px; }
 .ovh-legal .ag-home-maker { margin: 0; }
 .ovh-legal .bap-disclaimer { margin: 0; text-align: center; font-size: 13px; }
