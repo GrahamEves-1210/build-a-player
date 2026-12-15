@@ -721,7 +721,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext} data-whistle>Tip off the season</PrimaryButton></ActionBar>
-      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b></span>{momentsPill}</div>}
     </>} mainLabel="Tip-off" tabs={IS_APP && [{ key: 'build', label: 'The build', desk: 'main', node: (
       <section className="sk-sec">
         <SectionHead small className="is-bare">The build</SectionHead>
@@ -734,7 +734,7 @@ function ScreenBuild({ result, build, types, attrMap, onNext, isSalaryMode = fal
       </section>
     ) }]}>
       <div className="sk-phone">{plate}</div>
-      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b></span>{momentsPill}</div>}
       {team && <FigureStage><BucketModelFigure build={build} team={team} photoKey={isSalaryMode ? 'size' : 'basketballIQ'} /></FigureStage>}
       {/* (the website: the page as it was before the app overhaul) */}
       {!IS_APP && (
@@ -1085,7 +1085,7 @@ const CONF_TEAMS_LISTS = {
 }
 
 function generateConfBracket(standings, myShort, playoffRounds) {
-  const get = s => ({ ...(standings[s - 1] ?? { short: '???', wins: 30 }), seed: s })
+  const get = s => ({ ...(standings[s - 1] ?? { short: '—', wins: 30 }), seed: s })
   const simGame = (aAdv = 0) => (0.38 + aAdv + Math.random() * 0.24) > 0.50
 
   // Use standings positions directly for seeds 7 and 8 — this matches what simPlayoffs uses
@@ -1122,7 +1122,7 @@ function generateConfBracket(standings, myShort, playoffRounds) {
   }
 
   const seeds = [get(1),get(2),get(3),get(4),get(5),get(6), playin7, playin8]
-  const byS = s => seeds.find(t => t.seed === s) ?? { short: '???', seed: s }
+  const byS = s => seeds.find(t => t.seed === s) ?? { short: '—', seed: s }
 
   const simMatchup = (a, b) => {
     const adv = ((b.seed ?? 5) - (a.seed ?? 5)) / 20
@@ -1222,8 +1222,8 @@ function FullBracket({ myConf, confBracket, otherBracket, myShort, mySeed, teamC
   }
 
   function TeamRow({ team, winner, seriesDone, isMyTeam, isActive, visible, parallelWins, isFinalsRow }) {
-    if (!visible || !team || team.short === '???') {
-      return <div className="brk2-team brk2-team-tbd"><span className="brk2-abbr">TBD</span></div>
+    if (!visible || !team || team.short === '—') {
+      return <div className="brk2-team brk2-team-tbd"><span className="brk2-abbr">—</span></div>
     }
     const eliminated = seriesDone && winner?.short !== team.short
     const advancing  = seriesDone && winner?.short === team.short
@@ -1426,7 +1426,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const playinRound = playoffRounds.find(r => r.type === 'playin' && r.advanced)
   const seed = playinRound?.newSeed ?? rawSeed
   const teamColor = team?.color ?? '#fb923c'
-  const teamShort = team?.short ?? 'YOU'
+  const teamShort = team?.short ?? 'TEAM'
 
   const [allScores] = useState(() =>
     playoffRounds.map(r =>
@@ -1518,7 +1518,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
     return (
       <SimGrid>
         <SectionHead>Play-in tournament</SectionHead>
-        <EndCard tone="out" eyebrow="Season over" title="Out in the play-in" line={playinEliminatedRound.opponent?.short ? `Lost to ${playinEliminatedRound.opponent.short}` : 'Better luck next season'} />
+        <EndCard tone="out" title="Out in the play-in" line={playinEliminatedRound.opponent?.short ? `Lost to ${playinEliminatedRound.opponent.short}` : 'Season over'} />
         <ActionBar><PrimaryButton onClick={onNext}>See the summary</PrimaryButton></ActionBar>
       </SimGrid>
     )
@@ -1737,7 +1737,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
         newLogEntries.push({
           roundIdx: round.roundIndex ?? rIdx,
           roundName: round.name,
-          oppShort: round.opponent?.short ?? '???',
+          oppShort: round.opponent?.short ?? '—',
           gameNum: gIdx + 1,
           won,
           ...stats,
@@ -1806,7 +1806,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
     setPlayoffGameLog(prev => [...prev, {
       roundIdx: currentRound.roundIndex ?? roundIdx,
       roundName: currentRound.name,
-      oppShort: currentRound.opponent?.short ?? '???',
+      oppShort: currentRound.opponent?.short ?? '—',
       gameNum: gameIdx + 1,
       won,
       ...stats,
@@ -1877,7 +1877,7 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
           onClose={() => setRingOpen(false)} />
       )}
       {status === 'eliminated' && endScore && (
-        <EndCard tone="out" eyebrow="Season over" title={currentRound.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${currentRound.name}`} line={`Lost the series ${endScore.myW}–${endScore.oppW} vs ${lastOpp}`} />
+        <EndCard tone="out" title={currentRound.name === 'NBA Finals' ? 'Lost the Finals' : `Out in the ${currentRound.name}`} line={`Lost the series ${endScore.myW}–${endScore.oppW} vs ${lastOpp}`} />
       )}
       {status !== 'champion' && status !== 'eliminated' && (currentScore || isBetween) && (
         <>

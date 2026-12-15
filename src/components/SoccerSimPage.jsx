@@ -351,7 +351,7 @@ function ScreenBuild({ result, build, types, onNext, pool, arch, team, momentsPi
   const sz = build?.[SOCCER_SIZE_SLOT]
   const plate = <OvrPlate ovr={ovr || result?.ovr} pos={`Striker, ${pool === 'alltime' ? 'All-Time World Cup' : `Champions League ${result?.season ?? ''}`}`} title={arch}
     stats={[[sz?.height ? `${Math.round(sz.height * 2.54)}` : null, 'CM'], [sz?.weight ? `${Math.round(sz.weight * 0.45359)}` : null, 'KG']]} />
-  const mom = momentsPill && <div className="sk-optrow"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>
+  const mom = momentsPill && <div className="sk-optrow"><span><b>Key moments</b></span>{momentsPill}</div>
   return (
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>

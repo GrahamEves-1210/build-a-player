@@ -364,14 +364,14 @@ function ScreenBuild({ result, build, types, kind, onNext, isSalaryMode = false,
     <SimGrid rail={<>
       <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>
       <ActionBar><PrimaryButton onClick={onNext} data-whistle>Kick off the season</PrimaryButton></ActionBar>
-      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-desk"><span><b>Key moments</b></span>{momentsPill}</div>}
       {depth && <div className="sk-desk">{depth}</div>}
     </>} mainLabel="Kickoff" tabs={IS_APP && [
       { key: 'build', label: 'The build', desk: 'main', node: <section className="sk-sec"><SectionHead small className="is-bare">The build</SectionHead><BuildRows rows={kitRows(filled)} reveal={rowsVisible} /></section> },
       depth && { key: 'depth', label: 'Depth chart', node: <div className="sk-phone">{depth}</div> },
     ]}>
       <div className="sk-phone">{plate}</div>
-      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b><small>The season stops on its big calls</small></span>{momentsPill}</div>}
+      {momentsPill && <div className="sk-optrow sk-phone"><span><b>Key moments</b></span>{momentsPill}</div>}
       {team && <FigureStage><TeamFigure kind={kind} team={team} build={build} /></FigureStage>}
       {/* (the website: the page as it was before the app overhaul) */}
       {!IS_APP && depth && <div className="sk-phone">{depth}</div>}
@@ -593,7 +593,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
     const r = playoffRounds[gameIdx]
     const sb = r.round === 'Super Bowl'
     inner = <>
-      <EndCard tone="out" eyebrow="Season over" title={sb ? 'Lost the Super Bowl' : `Out in the ${r.round}`} line={`${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''} ${r.home || sb ? 'vs' : 'at'} ${r.opponent}`} />
+      <EndCard tone="out" title={sb ? 'Lost the Super Bowl' : `Out in the ${r.round}`} line={`${r.mySc}–${r.oppSc}${r.overtime ? ' OT' : ''} ${r.home || sb ? 'vs' : 'at'} ${r.opponent}`} />
       <ActionBar><PrimaryButton onClick={onNext}>{nextLabel}</PrimaryButton></ActionBar>
     </>
   } else if (status === 'between') {

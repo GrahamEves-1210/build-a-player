@@ -355,7 +355,7 @@ function Bracket({ bracket, us, upto = 99 }) {
   // a series as the sim keeps it: { hi, lo, hiSeed, loSeed, wins: [hi, lo], winner }
   const cell = (m, k, ri) => {
     if (!m) return null
-    if (ri > upto) return <div key={k} className="bbs-br-m is-tbd"><span className="bbs-br-t"><em>TBD</em><b /></span><span className="bbs-br-t"><em>TBD</em><b /></span></div>
+    if (ri > upto) return <div key={k} className="bbs-br-m is-tbd"><span className="bbs-br-t"><em>—</em><b /></span><span className="bbs-br-t"><em>—</em><b /></span></div>
     const known = ri < upto
     const rows = [[m.hi, m.hiSeed, m.wins?.[0]], [m.lo, m.loSeed, m.wins?.[1]]]
     return (
@@ -825,7 +825,7 @@ function ScreenPostseason({ r, v, pos, onNext, userName, adsDisabled, seen, onSe
       {done && (
         <>
           {v.champ
-            ? <ChampCard title="World Series Champions!" sub={`${lastS.w}–${lastS.l} vs the ${teamName(lastS.opp)}, World Series`}
+            ? <ChampCard title="World Series Champions" sub={`${lastS.w}–${lastS.l} vs the ${teamName(lastS.opp)}, World Series`}
                 trophy={<span className="bbs-trophy-art"><TrophyDefs /><TrophyArt kind="ws" shine={1} /></span>} popped={popped} onPop={() => { setPopped(true); sfx('claim') }} cta="Awards Night →" onNext={onNext} />
             : <OverCard title={lastS?.key === 'ws' ? 'Lost the World Series' : 'Eliminated'} round={lastS?.key === 'ws' ? null : lastS?.name} line={finalLine} cta="Awards Night →" onNext={onNext} />}
           {ringOpen && (
