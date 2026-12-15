@@ -310,7 +310,7 @@ function BucketSplash({ onStart, onVersus }) {
               onClick={() => handlePosChange(pos)}
             >
               {POS_LABELS[pos]}
-              <span className="splash-pos-sub">{pos === 'guard' ? 'PG · SG · SF' : 'PF · C'}</span>
+              <span className="splash-pos-sub">{pos === 'guard' ? 'PG / SG / SF' : 'PF / C'}</span>
             </button>
           ))}
         </div>
@@ -326,7 +326,6 @@ function BucketSplash({ onStart, onVersus }) {
 
       <div className="splash-footer" style={{ opacity: phase >= 3 ? 1 : 0, transform: phase >= 3 ? 'none' : 'translateY(16px)' }}>
 
-        <div className="splash-tagline"><span className="splash-tagline-dot" />1M+ Players. Build the Perfect Player.</div>
 
         <div className="splash-modes">
           <button className="splash-mode-classic" onClick={() => { try { localStorage.setItem('bucketPosition', position) } catch {}; onStart('classic', position) }}>
@@ -401,7 +400,7 @@ function BucketSplash({ onStart, onVersus }) {
 // the game screen, so search engines indexed /bucket with the homepage's
 // generic title and no canonical. scripts/prerender-bucket.mjs bakes the same
 // title/description into the static bucket.html — keep the two in sync.
-const BUCKET_TITLE = 'Build-A-Bucket: Build a Basketball Player (NBA) — Player Creator & Simulator'
+const BUCKET_TITLE = 'Build-A-Bucket: Build a Basketball Player (NBA) | Player Creator & Simulator'
 // (the description is the site's one description of the game, basketball's line: lib/siteCopy.js)
 const bucketHead = (
   <Helmet>
@@ -936,7 +935,7 @@ export default function BucketApp() {
   // one live game per device: another tab or window already has one going
   useEffect(() => {
     if (bt.phase !== 'busy') return
-    window.alert("You're already in a live game in another tab or window. Finish it there first: one game at a time.")
+    window.alert("Already in a live game on another screen. Finish that one first.")
     bt.leave()
   }, [bt.phase]) // eslint-disable-line
   useEffect(() => {
@@ -1901,8 +1900,8 @@ export default function BucketApp() {
 
       <div className="game-page-scroll">
       {/* Squad Builder: which of the squad's players this is */}
-      {page === 'nbafranchise-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>FRANCHISE · {String(position).toUpperCase()}{nbaJob.current?.of ? ` · PLAYER ${nbaJob.current.n} OF ${nbaJob.current.of}` : ''}</small></span><span className="cp-hud-dots">{Array.from({ length: nbaJob.current?.of ?? 0 }, (_, i) => <i key={i} className={i < (nbaJob.current?.n ?? 1) - 1 ? 'is-in' : ''} />)}</span><button className="fr-hud-back" onClick={nbaFranchiseBack}>BACK</button></div>}
-      {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER · {SPOTS[spotsOf(squad)[nextToBuild(squad)?.id]]?.label ?? String(position).toUpperCase()} · PLAYER {squad.slots.length - squadLeft + 1} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
+      {page === 'nbafranchise-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>{String(position).toUpperCase()}{nbaJob.current?.of ? `, PLAYER ${nbaJob.current.n} OF ${nbaJob.current.of}` : ''}</small></span><span className="cp-hud-dots">{Array.from({ length: nbaJob.current?.of ?? 0 }, (_, i) => <i key={i} className={i < (nbaJob.current?.n ?? 1) - 1 ? 'is-in' : ''} />)}</span><button className="fr-hud-back" onClick={nbaFranchiseBack}>BACK</button></div>}
+      {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>{SPOTS[spotsOf(squad)[nextToBuild(squad)?.id]]?.label ?? String(position).toUpperCase()}, PLAYER {squad.slots.length - squadLeft + 1} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
       {liveBuild && bt.match && <BlacktopHud bt={bt} onOpenChat={openBtChat} unread={btUnread} />}
       {/* testers: fill the build in one tap (gone once it's complete, so it stays out of recordings) */}
       {liveBuild && bt.match && isTester(user) && activeTypes.some(t => !build[t]) && (
@@ -2024,7 +2023,7 @@ export default function BucketApp() {
             <div className="lcm-body">Leaving an active game counts as a loss on your record.</div>
             <div className="lcm-actions">
               <button className="lcm-stay" onClick={() => setLeaveConfirm(null)}>Stay in game</button>
-              <button className="lcm-leave" onClick={() => { leaveConfirm.fn(); setLeaveConfirm(null) }}>Leave &amp; take the L</button>
+              <button className="lcm-leave" onClick={() => { leaveConfirm.fn(); setLeaveConfirm(null) }}>Leave</button>
             </div>
           </div>
         </div>
@@ -2062,7 +2061,7 @@ export default function BucketApp() {
                   onClick={() => pickVsPos(pos)}
                 >
                   {pos === 'guard' ? 'GUARD' : 'BIG'}
-                  <span className="vs-ppb-sub">{pos === 'guard' ? 'PG · SG · SF' : 'PF · C'}</span>
+                  <span className="vs-ppb-sub">{pos === 'guard' ? 'PG / SG / SF' : 'PF / C'}</span>
                 </button>
               ))}
             </div>
@@ -2081,7 +2080,7 @@ export default function BucketApp() {
                 <line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
               </svg>
             </div>
-            <div className="odm-title">Your opponent has left</div>
+            <div className="odm-title">Opponent left</div>
             <div className="odm-body">You've been given the win.</div>
             <button className="odm-ok" onClick={() => { setOppDisconnected(false); handleHome(); }}>OK</button>
           </div>
@@ -2275,7 +2274,7 @@ export default function BucketApp() {
         onJoin2v2={bt.server ? () => { bt.clearKicked(); bt.join(false, 2) } : null}
         onJoin1v1={bt.server ? () => { bt.clearKicked(); bt.join(false, 1) } : null}
         onJoinKoth={bt.server ? () => { bt.clearKicked(); bt.join(false, 'koth') } : null}
-        notice={bt.kicked ? 'The build clock ran out before you finished. A CPU took your spot, and it counts as leaving the game.' : null} onNotice={bt.clearKicked}
+        notice={bt.kicked ? 'The build clock ran out. A CPU player took the spot, and it counts as leaving the game.' : null} onNotice={bt.clearKicked}
         onPractice={() => { window.location.href = '/bucket?btlive=1' }}
         onPickup={() => startVersus(position, { kind: 'pickup' })} onFriend={() => startVersus(position, { kind: 'friend' })}
         onJoinCode={code => startVersus(position, { kind: 'join', code })} />
@@ -2376,7 +2375,7 @@ export default function BucketApp() {
     return (
       <Suspense fallback={null}>
         <BucketVersusResult
-          myData={{ build, player: savedSpinResult, name: getUsername(user) || ((IS_APP || APP_LOOK) ? 'Guest' : 'Your Build') }}
+          myData={{ build, player: savedSpinResult, name: getUsername(user) || 'Guest' }}
           oppData={{ build: oppBuild, player: oppPlayer, name: versusRoom?.oppName || ((IS_APP || APP_LOOK) ? 'Guest' : 'Opponent'), uid: uidFromVsId(versusRoom?.oppId), cos: versusRoom?.oppCos ?? null }}
           position={position}
           oppPosition={oppPosition}

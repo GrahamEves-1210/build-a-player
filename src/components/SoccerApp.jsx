@@ -275,7 +275,7 @@ function SoccerSoon({ title, onBack }) {
 }
 
 // /soccer's search and link-preview tags (scripts/prerender-soccer.mjs bakes the same into soccer.html)
-const SOCCER_TITLE = 'Build-A-Player Soccer: Build a Striker — Soccer Player Creator & Simulator'
+const SOCCER_TITLE = 'Build-A-Player Soccer: Build a Striker | Soccer Player Creator & Simulator'
 // (the description is the site's one description of the game, soccer's line: lib/siteCopy.js)
 const soccerHead = (
   <Helmet>

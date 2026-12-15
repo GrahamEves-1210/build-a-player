@@ -287,7 +287,7 @@ function BaseballSoon({ title, onBack }) {
 }
 
 // /baseball's search and link-preview tags (scripts/prerender-baseball.mjs bakes the same into baseball.html)
-const BASEBALL_TITLE = 'Build-A-Player Baseball: Build a Batter or Pitcher — MLB Player Creator & Simulator'
+const BASEBALL_TITLE = 'Build-A-Player Baseball: Build a Batter or Pitcher | MLB Player Creator & Simulator'
 const BASEBALL_DESC = 'Build a baseball player — spin the wheel to make your own hitter or pitcher from real MLB players and franchise legends, then play a 162-game season, chase the MVP and the Cy Young, and win the World Series. Free baseball player creator.'
 const baseballHead = (
   <Helmet>

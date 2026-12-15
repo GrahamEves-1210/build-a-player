@@ -458,7 +458,6 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
 
       <div className="splash-footer" style={{ opacity: phase >= 3 ? 1 : 0, transform: phase >= 3 ? (isMobile ? 'translateY(6px)' : 'none') : 'translateY(16px)' }}>
 
-        <div className="splash-tagline"><span className="splash-tagline-dot" />1M+ Players. Build the Perfect Player.</div>
 
         <div className="splash-modes">
           <button className="splash-mode-classic" onClick={() => { try { localStorage.setItem('lastPosition', position) } catch {}; onStart('classic', position) }}>
@@ -476,7 +475,7 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
             <button className="splash-mode-alltime splash-mode-alltime--soon" disabled>
               <div className="splash-mode-alltime--soon-banner">COMING SOON</div>
               <div className="smode-title smode-title--alltime">All-Time</div>
-              <div className="smode-badge smode-badge--alltime">Draft the Greats</div>
+              <div className="smode-badge smode-badge--alltime">All-Time {position === 'rb' ? 'RBs' : position === 'wr' ? 'WRs' : position === 'te' ? 'TEs' : position === 'db' ? 'DBs' : position === 'dl' ? 'DLs' : position === 'lb' ? 'LBs' : position === 'ol' ? 'OLs' : 'QBs'}</div>
               <div className="smode-cta smode-cta--alltime">
                 START DRAFTING
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -492,7 +491,7 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
               <div className="smode-title smode-title--alltime">
                 All-Time
               </div>
-              <div className="smode-badge smode-badge--alltime">Draft the Greats</div>
+              <div className="smode-badge smode-badge--alltime">All-Time {position === 'rb' ? 'RBs' : position === 'wr' ? 'WRs' : position === 'te' ? 'TEs' : position === 'db' ? 'DBs' : position === 'dl' ? 'DLs' : position === 'lb' ? 'LBs' : position === 'ol' ? 'OLs' : 'QBs'}</div>
               <div className="smode-cta smode-cta--alltime">
                 START DRAFTING
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

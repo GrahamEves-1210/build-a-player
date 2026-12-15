@@ -77,7 +77,7 @@ export default function Wiki({ onExit }) {
     return { sections, players }
   }, [search, lazyIn])
 
-  const title = page.slug === 'main' ? 'Build-A-Player Wiki' : `${page.title} - Build-A-Player Wiki`
+  const title = page.slug === 'main' ? 'Build-A-Player Wiki' : `${page.title} | Build-A-Player Wiki`
   return (
     <div className="wk" ref={rootRef}>
       <Helmet>
