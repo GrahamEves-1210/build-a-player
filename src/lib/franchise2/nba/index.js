@@ -4,7 +4,7 @@ import { buildTeams, SHORTS, TEAM, FIRST_YEAR, teamOvr, ROSTER_MAX, TYPES, DIV_O
 import { CAR_K } from './offseason'
 import { makeSchedule } from './schedule'
 import { makePicks, makeClass } from './draft'
-import { records, recText } from './season'
+import { records, recText, catchUp } from './season'
 import { addNews, fixWire, wireTime } from './news'
 import { placeBuilds, reseatBuilds, BUILD_MAX } from './builds'
 import * as X from './seams'
@@ -158,6 +158,8 @@ export function upgradeNba(F) {
   fixRetired(F)   // (the retired list: a real man's real career on his row, realCareers.js)
   reseatBuilds(F)
   homePos(F)   // (a man the GM moved who left his roster: his own spot, position.js)
+  // (a season that lost a night, its last day gone by with a game unplayed: the game played and the season closed, season.js)
+  catchUp(F)
   // (the GM's coach from before 2026-11-25: ROTATIONS is CULTURE BUILDING's line, PACE AND SPACE / DEFENSE FIRST are
   // MOTIVATOR / RECRUITER: coach.js fixFive, styleOf)
   if (F.coach) {

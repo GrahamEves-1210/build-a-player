@@ -168,6 +168,11 @@ export function cutBlock(F, id) {
 // stops for a moment: returns { pending } and the night is finished by finishMoment
 export function playDay(F, { moments = false, wantMoment = null } = {}) {
   if (F.phase !== 'season') return null
+  // (a moment still up on tonight's game: the hub opens it again; a sim plays it out, the way a skipped moment is.
+  // Never played over: the game would be booked twice and the day turned over twice, a night lost: catchUp)
+  if (pendLive(F)) return moments ? { pending: F.pend } : finishMoment(F, null)
+  catchUp(F)
+  if (F.phase !== 'season') return null
   rosterFloor(F)
   homePos(F)
   const d = F.day
@@ -242,19 +247,49 @@ function endDay(F, { mine = null, news = [] } = {}) {
   // the All-Star teams: the wire says so the morning they're named
   allStarTick(F)
   if (dl.length) X.cpuFill(F, { make: (F2, s, o) => makeFiller(F2, thinSpot(F2.teams[s].r), rngOf(`${F2.seed}-fill-${F2.year}-${F2.day}-${s}`), { tw: !!o?.tw }) })
-  if (!F.sched.some(g => g.hs == null)) {
-    F.phase = 'post'
-    addNews(F, { k: 'end', tag: 'FINAL', text: `The regular season is over` })
-    // the luxury tax: every team over the line pays its bill now (cap.js assessTax); the repeaters pay more
-    const T = X.assessTax(F) ?? []
-    if (T.length) addNews(F, { k: 'tax', tag: 'LUXURY TAX', text: `${T.length} ${T.length === 1 ? 'team pays' : 'teams pay'} the luxury tax: ${T.slice().sort((a, b) => b.bill - a.bill).slice(0, 3).map(x => `the ${nick(x.s)} $${x.bill.toFixed(1)} million${x.repeater ? ' (repeater)' : ''}`).join(', ')}` })
-  }
+  if (!F.sched.some(g => g.hs == null)) seasonDone(F)
   return { mine, news }
+}
+function seasonDone(F) {
+  F.phase = 'post'
+  addNews(F, { k: 'end', tag: 'FINAL', text: `The regular season is over` })
+  // the luxury tax: every team over the line pays its bill now (cap.js assessTax); the repeaters pay more
+  const T = X.assessTax(F) ?? []
+  if (T.length) addNews(F, { k: 'tax', tag: 'LUXURY TAX', text: `${T.length} ${T.length === 1 ? 'team pays' : 'teams pay'} the luxury tax: ${T.slice().sort((a, b) => b.bill - a.bill).slice(0, 3).map(x => `the ${nick(x.s)} $${x.bill.toFixed(1)} million${x.repeater ? ' (repeater)' : ''}`).join(', ')}` })
+}
+// A MOMENT THAT'S STILL LIVE: F.pend on tonight's game, not yet played (the regular season), or on a postseason game of
+// the night still to play. One that isn't (a sim ran on with it up, so its game was played and the day turned over)
+// is dropped here: finishing it would book that game a second time and turn the day over again, skipping a night.
+export function pendLive(F) {
+  const P = F.pend
+  if (!P) return false
+  const g = P.po != null
+    ? ((F.phase === 'playin' || F.phase === 'playoffs') ? F.po?.cur?.find(x => x.h === P.h && x.a === P.a && (x.n ?? null) === (P.n ?? null)) : null)
+    : (F.phase === 'season' && P.d === F.day ? F.sched.find(x => x.d === P.d && x.h === P.h && x.a === P.a) : null)
+  if (g && g.hs == null) return true
+  F.pend = null
+  return false
+}
+// A NIGHT THAT GOT AWAY (a player's save, 2026-12: 81 games played, the league's last day gone by and nothing left to
+// sim, from a moment finished after a sim had already played its game): a game left unplayed on a day the league has
+// passed is played now, and a league past its last day with every game in closes the regular season. Runs before
+// every night and when a save loads (index.js upgradeNba). Returns the games it played.
+export function catchUp(F) {
+  if (F.phase !== 'season' || !F.sched?.length) return 0
+  pendLive(F)
+  const miss = F.sched.filter(g => g.hs == null && g.d < (F.day ?? 0))
+  for (const g of miss) {
+    const res = playOne(F, g)
+    if (g.h === F.team || g.a === F.team) logMine(F, g, res)
+  }
+  if ((F.day ?? 0) >= F.days && !F.pend && !F.sched.some(g => g.hs == null)) seasonDone(F)
+  return miss.length
 }
 // sim nights to a day (not playing it), no moments
 // (watch: the run stops for a trade call, callCheck; watch.stop says which)
 export function simTo(F, day, watch = null) {
   let n = 0
+  catchUp(F)
   while (F.phase === 'season' && F.day < day && n < 400) {
     playDay(F); n++
     const c = watch && F.phase === 'season' ? callCheck(F, watch) : null
@@ -328,8 +363,8 @@ function finishInto(F, g, G, res) {
 // (game.js momentEnd: a landed moment that leaves his team ahead is the game), then the sim plays whatever is left.
 // The log row keeps what happened (row.mo) for the final's line.
 export function finishMoment(F, out) {
+  if (!pendLive(F)) return null
   const P = F.pend
-  if (!P) return null
   const g = P.po != null ? F.po.cur.find(x => x.h === P.h && x.a === P.a && x.n === P.n) : F.sched.find(x => x.d === P.d && x.h === P.h && x.a === P.a)
   const G = P.G
   const opp = F.team === P.h ? P.a : P.h
@@ -469,6 +504,7 @@ export const ROUND_NAME = ['FIRST ROUND', 'CONFERENCE SEMIFINALS', 'CONFERENCE F
 export function playPoNight(F, { moments = false, wantMoment = null } = {}) {
   const P = F.po
   if (!P || P.stage === 'done') return null
+  if (pendLive(F)) return moments ? { pending: F.pend } : finishMoment(F, null)
   let mine = null, pending = null
   for (const g of P.cur) {
     if (g.hs != null) continue

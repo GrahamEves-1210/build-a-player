@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   TEAM, CONF_OF, CONF_NAME, DIV_OF, SHORTS, records, recText, pct, confOrder, gamesBack, streakText, nextMine, myGames, gameNo, dateText,
-  playNext, simTo, callWatch, startPostseason, playPoNight, simPostseason, mySeries, myPoGame, seriesText, ROUND_NAME, closeSeason, teamOvr,
+  playNext, simTo, catchUp, callWatch, startPostseason, playPoNight, simPostseason, mySeries, myPoGame, seriesText, ROUND_NAME, closeSeason, teamOvr,
   seasonText, CAP_SIM, nick, FINISH_TEXT, finishOf, nextStep, isLight, stretchOk, stretchOf, openStretch, lightSettle, lightPlay, lightSimAll,
   allStarStop, allStarOn, allStarDay, teamOfMan, manOf,
 } from '../../../lib/franchise2/nba'
@@ -599,7 +599,8 @@ function SimRun({ F, act, run, onDone }) {
     let t
     const w = act(X => callWatch(X), { save: false })
     const step = () => {
-      if (stop.current || w?.stop || F.phase !== 'season' || F.day >= run.to) { act(() => {}); onDone(w?.stop ?? null); return }
+      // (a run that has nothing left to sim still plays any game a lost night left behind, season.js catchUp)
+      if (stop.current || w?.stop || F.phase !== 'season' || F.day >= run.to) { act(X => { catchUp(X) }); onDone(w?.stop ?? null); return }
       // (written to the save every 30 nights and when it stops, not every step)
       act(X => { simTo(X, Math.min(run.to, X.day + 2), w) }, { save: Math.floor((F.day + 2) / 30) > Math.floor(F.day / 30) })
       tick(n => n + 1)
