@@ -9311,3 +9311,11 @@ html:is(.is-app, .app-look) .ag-home .ag-sport-thumb { box-shadow: inset 0 1px 0
 .rv-cta.rv-cta { border-radius: 999px !important; min-height: 56px; }
 .rv-wrap:not(:has(.rv-cards)) .rv-crest { margin-top: auto; }
 .rv-wrap:not(:has(.rv-cards)) .rv-actions { margin-top: auto; }
+/* the review screen's crest: five stars rising in an arc, the middle one biggest (no laurels) */
+.rv-crest--arc { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 92px; }
+.rv-arc-star { display: grid; place-items: center; color: #fff; }
+.rv-arc-star svg { width: 100%; height: 100%; }
+.rv-arc-star--0, .rv-arc-star--4 { width: 34px; height: 34px; margin-bottom: 0; color: rgba(255, 255, 255, .78); }
+.rv-arc-star--1, .rv-arc-star--3 { width: 46px; height: 46px; margin-bottom: 20px; color: rgba(255, 255, 255, .9); }
+.rv-arc-star--2 { width: 62px; height: 62px; margin-bottom: 30px; color: #ffd66b; }
+.rv-actions.rv-actions { padding-bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px) !important; }
