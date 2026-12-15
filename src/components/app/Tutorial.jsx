@@ -282,13 +282,15 @@ function tourSteps(sport) {
     { id: 'welcome', sel: [], center: true, title: 'Welcome to Build-A-Player',
       text: `Real ${SOCCER_LIVE ? 'football, basketball and soccer' : 'football and basketball'} stars, one trait from each, one player built from all of them. Then the season decides how good the build is.` },
     { id: 'sport', sel: ['.sp-nav', '.ag-sport'], title: 'The sports', text: 'Each sport has its own modes, leaderboards and records. Switch here any time.' },
-    { id: 'pos', sel: ['.ag-positions'], title: 'The position', text: nba ? 'Guard (PG, SG, SF) or Big (PF, C), each with its own traits.' : 'QB, RB, WR, TE or DB, each with its own traits and its own leaderboard.' },
+    { id: 'pos', sel: ['.ag-positions'], title: 'The position', text: nba ? 'Guard (PG, SG, SF) or Big (PF, C), each with its own traits.' : 'QB, RB, WR, TE and OL, and DEFENSE slides over to DL, LB, DB and K. Each has its own traits and its own leaderboard.' },
     { id: 'modes', sel: ['.ag-modes'], title: 'The main game', text: `Spin a team, then a player off its roster, and take one trait. Fill every slot, then play a season. Current is today's rosters; All-Time is the legends.` },
-    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One player from the combine and the draft through contracts and seasons, all the way to a legacy.' },
-    { id: 'auction', sel: ['.ag-way--auction'], title: 'Trait Auction', text: 'Two or three players online, $20 each. Bid on traits one slot at a time; the best build takes the room.' },
-    { id: 'blacktop', sel: ['.ag-way--blacktop'], title: 'Blacktop', text: 'Live games online: 1v1, 2v2 or 3v3.' },
+    // (Franchise: the website's football and basketball Homes; off in the app, where the step drops out)
+    { id: 'franchise', sel: ['.ag-mc--fr', '.ag-squad--fr'], title: 'Franchise', text: 'Take over a real team as its general manager and head coach. Build the players; the real roster fills every other spot.' },
+    { id: 'career', sel: ['.ag-way--career'], title: 'Career', text: 'One player from the combine and the draft through contracts and seasons, all the way to a legacy. Start in 1966, 1995 or today, with five save slots.' },
+    { id: 'auction', sel: ['.ag-way--auction'], title: 'Trait Auction', text: 'Two or three players online, $20 each. Bid on traits one slot at a time; the best build takes the room. The daily tournament is played here too.' },
+    { id: 'blacktop', sel: ['.ag-way--blacktop'], title: 'Blacktop', text: 'Live games online: 1v1, 2v2 or King of the Hill.' },
     { id: 'squad', sel: ['.ag-way--squad'], title: 'Squad Builder', text: 'A few builds on one real team, a season together, then run it back.' },
-    { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: nba ? 'Salary Cap: a new puzzle every day. The best player the budget can buy.' : 'Salary Cap: a daily puzzle, the best QB the budget can buy. The Depth Chart: rank the stars by one stat.' },
+    { id: 'quick', sel: ['.ag-way--quick'], all: true, title: 'Quick games', text: nba ? 'Salary Cap: a new puzzle every day. The best player the budget can buy.' : 'Salary Cap: a daily puzzle, the best QB the budget can buy. The 2M Drill: build a QB, then run the day\'s two-minute drive.' },
     { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], title: 'Coins and looks', text: 'Every game pays XP and coins; Daily missions pay more. The Shop trades coins for name colors, effects and avatars.' },
     { id: 'go', sel: ['.ag-start'], title: 'Play one', text: 'A guided Current game: spin, draft, play the season. About two minutes.', last: true },
   ]
@@ -413,7 +415,7 @@ const COPY = sport => {
     more: { n: 2, title: 'Next slot', text: 'Spin again and keep drafting until every slot is filled.' },
     sim: { n: 3, title: 'Build complete', text: 'Take the build into a full season.', dim: true },
     team: { n: 3, title: fc ? 'Pick a club' : 'Pick a team', text: fc ? 'Spin for one or choose it. The build plays the Champions League there.' : 'Spin for one or choose it. The build plays the season there.', above: true },
-    season: { n: 4, title: 'The season', text: fc ? 'The grades set the overall, and the overall plays the matches. Tap through the league phase, the knockouts and the awards, then build a better one.' : 'The grades set the overall, and the overall plays the games. Tap through the record, the playoffs and the awards, then build a better one.', end: true },
+    season: { n: 4, title: 'The season', text: fc ? 'The grades set the overall, and the overall plays the matches. Tap through the league phase, the knockouts and the awards, then build a better one.' : 'The grades set the overall, and the overall plays the games. With Key Moments on, the season stops on its big calls. Then the playoffs, the awards and a better build.', end: true },
   }
 }
 

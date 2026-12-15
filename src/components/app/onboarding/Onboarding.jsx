@@ -420,8 +420,8 @@ function DraftBeat({ active, reduce, name }) {
 const MODES = [
   { id: 'season', t: 'SIMULATE SEASON', s: '17 GAMES AND THE PLAYOFFS' },
   { id: 'career', t: 'CAREER', s: 'DRAFT DAY TO THE HALL OF FAME' },
-  { id: 'blacktop', t: 'BLACKTOP', s: '1V1 · 2V2 · 3V3 LIVE ONLINE', live: true },
-  { id: 'franchise', t: 'FRANCHISE', s: 'RUN THE FRONT OFFICE' },
+  { id: 'blacktop', t: 'BLACKTOP', s: '1V1 · 2V2 · KING OF THE HILL', live: true },
+  { id: 'auction', t: 'TRAIT AUCTION', s: 'BID LIVE · DAILY TOURNAMENT', live: true },   // (Franchise is off in the app since 12-01)
 ]
 
 // one burst of paper from a point, in the game's colours; about two seconds, then gone

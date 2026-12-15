@@ -40,7 +40,7 @@ export function GameplayPage({ go }) {
 
       <h2 id="building">Building a player</h2>
       <p>Choose a sport, a position and a pool on the home screen, then press Play. Current deals today's rosters, backups included. All-Time deals each franchise's legends.</p>
-      <p>The first wheel stops on a team and the second on one of that team's players at the position.{SOCCER_LIVE && ' In soccer the first wheel is a club or a nation.'} His ratings appear as chips. Pick one and it locks into its slot; the rest of him is gone. Each build gets one team respin and one player respin, and the same team can come up more than once. Hide Grades turns the letters off, so the picks are made on names alone.</p>
+      <p>The first wheel stops on a team and the second on one of that team's players at the position.{SOCCER_LIVE && ' In soccer the first wheel is a club or a nation.'} His ratings appear as chips. Pick one and it locks into its slot; the rest of him is gone. Each build gets one team respin and one player respin, and the same team can come up more than once. The grades switch turns the letters off, so the picks are made on names alone.</p>
 
       <h2 id="ratings">Ratings</h2>
       <p>Every rating runs from 0 to 11 and is shown as a letter grade. An S is kept for the best in the league at that one skill.</p>

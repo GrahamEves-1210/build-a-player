@@ -27,13 +27,13 @@ const FEATURES = {
     { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a player off its roster. Some spins land Mahomes. Some land the backup.' },
     { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
     { Icon: IconTrophy, title: 'Play it out', text: 'Sim a full season with your build. Win the title, or go back and build a better one.' },
-    { Icon: IconClimb, title: 'Keep building', text: 'Career, Franchise, the Trait Auction and the Daily Challenge. Every game earns XP and coins, and the best builds go on the leaderboards.' },
+    { Icon: IconClimb, title: 'Keep building', text: 'Career with its eras, Franchise, the Trait Auction and the 2M Drill. Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   bucket: [
     { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a player off its roster. Some spins land Steph. Some land the end of the bench.' },
     { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Steph's jumper, Kyrie's handles, Giannis's size. Fill every slot and the overall is set." },
     { Icon: IconTrophy, title: 'Play it out', text: 'Sim a full season with your build. Win the title, or go back and build a better one.' },
-    { Icon: IconClimb, title: 'Keep building', text: 'Career, Franchise, Blacktop and the Trait Auction. Every game earns XP and coins, and the best builds go on the leaderboards.' },
+    { Icon: IconClimb, title: 'Keep building', text: 'Career with its eras, Franchise, Blacktop and the Trait Auction. Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   soccer: [
     { Icon: IconSpin, title: 'Spin for a star', text: 'First a club, then a player off its squad. Some spins land Haaland. Some land a squad player.' },
@@ -108,7 +108,7 @@ const Wheel = ({ label, rows }) => (
 const ScoreBug = lazy(() => import('./sim/SimKit').then(m => ({ default: m.ScoreBug })))
 
 // Home's MORE WAYS TO PLAY, a few of its cards as they are, drawn at Home's size and shrunk as one (zoom)
-const Card = ({ tone, title, cls = '', children }) => <span className={`ag-mc ag-mc--${tone} ${cls}`}><span className="ag-mc-head"><b>{title}</b></span>{children}</span>
+const Card = ({ tone, title, cls = '', tag = null, children }) => <span className={`ag-mc ag-mc--${tone} ${cls}`}><span className="ag-mc-head"><b>{title}{tag && <i className="ag-mc-tag ag-mc-tag--eras">{tag}</i>}</b></span>{children}</span>
 // (the Trait Auction with its daily tournament panel, as Home's card has it: AppHome AuctionCard, TourneyEvent)
 const Auction = () => (
   <span className="ag-mc ag-mc--auction ag-mc--au has-tn hp-au">
@@ -123,13 +123,13 @@ function Modes({ sport }) {
   if (sport === 'nfl') return (
     <>
       <Card tone="fr" cls="ag-mc--fr-wide hp-mc-wide" title="FRANCHISE"><span className="ag-fr-art"><img src={FRANCHISE_ART.card} alt="" width="450" height="300" loading="lazy" decoding="async" draggable={false} /></span></Card>
-      <Card tone="career" title="CAREER"><Rafters career={null} /><img className="ag-art ag-art--hero" src="/modes/clean/fig-qb.webp" alt="" loading="lazy" decoding="async" draggable={false} /></Card>
+      <Card tone="career" title="CAREER" tag="NOW WITH ERAS"><Rafters career={null} /><img className="ag-art ag-art--hero" src="/modes/clean/fig-qb.webp" alt="" loading="lazy" decoding="async" draggable={false} /></Card>
       <Auction />
     </>
   )
   return (
     <>
-      <Card tone="career" cls="hp-mc-wide" title="CAREER"><Rafters career={null} sport={sport} /></Card>
+      <Card tone="career" cls="hp-mc-wide" title="CAREER" tag={sport === 'bucket' ? 'NOW WITH ERAS' : null}><Rafters career={null} sport={sport} /></Card>
       {sport === 'bucket'
         ? <Card tone="blacktop" title="BLACKTOP"><img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} /><span className="ag-paint"><b>1V1</b><b>2V2</b><b>KOTH</b></span></Card>
         : <Card tone="salary" title="SALARY CAP"><span className="ag-mc-shot"><img src={appImage('/modes/soccer-salary.webp')} alt="" loading="lazy" decoding="async" draggable={false} /></span></Card>}
