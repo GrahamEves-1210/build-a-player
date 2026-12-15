@@ -43,17 +43,16 @@ html.is-bucket .ea-fig-nfl { display: none; }
 .ea-c--f { border: 0; background: none; transform-style: preserve-3d; }
 .ea-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-style: normal; }
 .ea-face--back { border: 1.5px solid color-mix(in srgb, var(--ag-a1) 70%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ag-a1) 16%, transparent) 0 4px, transparent 4px 9px), #0b1310; font-family: var(--ag-display); font-size: 26px; color: var(--ag-a1); }
-.ea-face--front { transform: rotateY(180deg); border: 1.5px solid #f2c94c; background: radial-gradient(circle at 50% 40%, rgba(242,201,76,.25), transparent 70%), #14110a; }
+.ea-face--front { transform: rotateY(180deg); border: 1.5px solid #f2c94c; background: #14110a; }
 .ea-face--front .ea-fig path { fill: #f2c94c; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.bap-reduce-motion) .ea-beam { animation: ea-beam 3.2s ease-in-out infinite; }
+
   /* podium: hops in from the left once, lands with a squash, then waits on #1 */
   html:not(.bap-reduce-motion) .ea-hopin { animation: ea-hopin .9s .15s both; }
   html:not(.bap-reduce-motion) .ea--podium .ea-shadow { animation: ea-land .9s .15s both; }
-  html:not(.bap-reduce-motion) .ea-idle { animation: ea-idle 1.8s 1.05s ease-in-out infinite alternate; }
-  html:not(.bap-reduce-motion) .ea-plus-in { animation: ea-plus 2.4s cubic-bezier(.34, 1.56, .64, 1) infinite; }
-  html:not(.bap-reduce-motion) .ea-c--f { animation: ea-flip 4s cubic-bezier(.5, 0, .2, 1) infinite; }
+  html:not(.bap-reduce-motion) .ea-plus-in { animation: ea-plus 2.4s cubic-bezier(.34, 1.56, .64, 1) both; }
+  html:not(.bap-reduce-motion) .ea-c--f { animation: ea-flip 4s cubic-bezier(.5, 0, .2, 1) both; }
 }
 @keyframes ea-beam { 50% { opacity: .55; } }
 @keyframes ea-hopin {

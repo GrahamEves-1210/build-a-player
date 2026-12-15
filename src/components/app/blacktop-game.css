@@ -7,7 +7,7 @@
    The 1v1 game (BucketVersusResult) still draws with the old .btc-* / .bt-board / .bt-feed rules in
    app-game.css; nothing here touches those names. */
 
-html:is(.is-app, .app-look) .btg { --tc: var(--bt-text); background: linear-gradient(180deg, #10151c 0, var(--bt-ink) 340px) var(--bt-ink); color: var(--bt-text); }
+html:is(.is-app, .app-look) .btg { --tc: var(--bt-text); background: var(--bt-ink); color: var(--bt-text); }
 .btg .bt-t0, .btg-builds .bt-t0 { --tc: var(--bt-t0); }
 .btg .bt-t1, .btg-builds .bt-t1 { --tc: var(--bt-t1); }
 .btg :is(.btg-bug, .btg-stage, .btg-l3, .btg-log) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -271,7 +271,6 @@ html:is(.is-app, .app-look) .btg.btg-wait { padding-left: 10px; padding-right: 1
 .btg-note { margin: 0; padding: 9px 12px; background: rgba(255, 196, 0, .1); font: 500 13.5px/1.35 var(--bt-body); color: var(--bt-text); }
 .btg-rv-note { border-radius: var(--bt-r); }
 .btg-builds-team { display: flex; align-items: center; gap: 10px; height: 28px; padding-top: 1px; font: 400 13.5px/1 var(--bt-cap); letter-spacing: 1.8px; color: var(--bt-text); background: var(--bt-panel-hi); }
-.btg-builds-team::before { content: ''; align-self: stretch; margin-top: -1px; width: 6px; background: var(--tc); }
 .btg-builds-p { display: flex; flex-direction: column; gap: 7px; padding: 9px 10px 10px 14px; border-top: 1px solid var(--bt-line); }
 .btg-builds-p.is-me { background: rgba(255, 255, 255, .045); }
 .btg-builds-who { display: flex; align-items: center; gap: 12px; }
