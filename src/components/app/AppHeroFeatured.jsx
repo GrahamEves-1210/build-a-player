@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Silhouette from '../Silhouette'
 import { SPORT, ensureSport, sportReady } from '../../lib/career'
 
+const SIDE = { qb: 2.1, rb: 1.9, wr: 2.1, te: 2.1, ol: 1.8, dl: 2, lb: 1.7, db: 2.2, k: 1.15, guard: 1.08, big: 1.08 }   // (how far past the box his picture may run, by position: its edges are empty)
 const TOP = 8   // the day's player comes from the position's top eight by OVR
 const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) }
 
@@ -43,20 +44,24 @@ export default function AppHeroFeatured({ sport, pos, online = 0, fallback = nul
   useLayoutEffect(() => {
     const b = box.current, i = fig.current
     if (!b || !i) return undefined
+    if (sport === 'soccer') return undefined   // (the striker sizes himself to the whole box)
     const fit = () => {
-      // (the figure's own picture sets its shape: its height for its width)
-      const img = i.querySelector('.sil-img, img')
-      const r = img && img.offsetWidth ? img.offsetHeight / img.offsetWidth : 0
-      if (!r) return
-      const w = Math.floor(Math.min(b.clientWidth, b.clientHeight / r))
-      i.style.width = `${w}px`; i.style.height = `${Math.round(w * r)}px`
+      // (the drawing lays itself out at its own size inside the model: its box is fitted to it, feet on the floor,
+      // then the whole is scaled up from the feet as far as the room allows; a little past the box either side is
+      // fine, the picture's edges are empty)
+      const art = i.querySelector('.sil-wrap > div')
+      if (!art) return
+      i.style.scale = ''; i.style.width = '100%'; i.style.height = '100%'
+      const aw = art.offsetWidth, ah = art.offsetHeight
+      if (!aw || !ah) return
+      i.style.width = `${aw}px`; i.style.height = `${ah}px`
+      i.style.scale = String(Math.max(1, Math.min(b.clientHeight * 0.92 / ah, (b.clientWidth * (SIDE[pos] ?? 1)) / aw)))
     }
     const ro = new ResizeObserver(fit)
     ro.observe(b)
-    const img = i.querySelector('.sil-img, img'); if (img) { ro.observe(img); img.addEventListener('load', fit) }
     fit()
     return () => ro.disconnect()
-  }, [f])
+  }, [f, sport, pos])
   if (!f) return fallback
   const { p, ovr, build, types, attr, team, color } = f
   return (
@@ -64,7 +69,7 @@ export default function AppHeroFeatured({ sport, pos, online = 0, fallback = nul
       <span className="apx-art apx-art--build apx-art--player">
         <span className="ag-stage-photo" />
         <span className="apx-model" ref={box} key={`${sport}-${pos}-${p.name}`}>
-          <span className="apx-model-in" ref={fig}>
+          <span className={`apx-model-in${sport === 'soccer' ? ' apx-model-in--fill' : ''}`} ref={fig}>
           <Silhouette build={build} types={types} attrMap={attr} modelOnly
             isBucket={sport === 'bucket'} isSoccer={sport === 'soccer'}
             isRB={pos === 'rb'} isWR={pos === 'wr'} isTE={pos === 'te'} isDB={pos === 'db'} isDL={pos === 'dl'} isLB={pos === 'lb'} isOL={pos === 'ol'} isK={pos === 'k'} />

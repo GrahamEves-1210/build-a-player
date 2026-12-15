@@ -544,7 +544,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
   // (a sport switch from inside the picker opens the other sport's Home with the picker still up)
-  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { if (sessionStorage.getItem('bap_picker_open')) { sessionStorage.removeItem('bap_picker_open'); return true } } catch {} return false })
+  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { return !!sessionStorage.getItem('bap_picker_open') } catch { return false } })
+  useEffect(() => { try { sessionStorage.removeItem('bap_picker_open') } catch {} }, [])
   const [modeId, setModeId] = useState(() => { try { return localStorage.getItem(`bap_app_mode_${sport}`) || 'quick' } catch { return 'quick' } })
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
   // spot is put back as the page grows, for a moment, until the player moves it themselves.
@@ -708,12 +709,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     </button>
   )
   // the Trait Auction: its own card, the daily tournament inside it (AuctionCard)
-  const auctionCard = (small = false, act = (id, fn) => fn, pick = false) => onAuction && <AuctionCard small={small} rail={pick} line={auLine} live={auHere} onClick={act('auction', onAuction)} />
+  const auctionCard = (small = false, act = (id, fn) => fn) => onAuction && <AuctionCard small={small} line={auLine} live={auHere} onClick={act('auction', onAuction)} />
   // the third row: three cards side by side on a computer; on a phone the first takes the row, the other two share one
   const moreRow = list => { const l = list.filter(Boolean); return <div className={`ag-more ag-more--${['', 'one', 'two', 'three'][l.length] ?? 'three'}`}>{l}</div> }
   // the modes' cards. act(id, fn): what a card's tap does (the website: it opens the mode; the app's mode picker: it
-  // picks the mode, and PLAY opens it). pick: the cards as the picker shows them (the auction without its tournament panel)
-  const modesFor = (act, pick = false) => isBaseball ? (
+  // picks the mode, and PLAY opens it)
+  const modesFor = act => isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       <div className="ag-cards ag-cards--duo">
@@ -744,7 +745,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             <Rafters career={career} sport={sport} />
           </ModeArt>
         )}
-        {auctionCard(false, act, pick)}
+        {auctionCard(false, act)}
       </div>
       {moreRow([
         <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
@@ -770,7 +771,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               : <Art src="fig-qb" cls="ag-art--hero" />)}
           </ModeArt>
         )}
-        {auctionCard(false, act, pick)}
+        {auctionCard(false, act)}
       </div>
       {isBucket ? moreRow([
         hasCBB && <CBBCard key="cbb" small onClick={act('cbb', () => cbbRef.current?.())} />,
@@ -962,7 +963,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       nfl && hasCFB && { id: 'cfb', title: 'COLLEGE FOOTBALL', line: 'All FBS schools', run: () => cfbRef.current?.() },
       isBucket && hasCBB && { id: 'cbb', title: 'COLLEGE BASKETBALL', line: 'March Madness', run: () => cbbRef.current?.() },
       isBucket && onBlacktop && { id: 'blacktop', title: 'BLACKTOP', line: btStatus ?? '1v1, 2v2, King of the Hill', run: () => { markSeen('blacktop'); onBlacktop() } },
-      !soon?.salary && { id: 'salary', title: 'SALARY CAP', line: `${posShort}, daily grid`, run: () => startRef.current('salarycap') },
+      !soon?.salary && { id: 'salary', title: 'SALARY CAP', line: `${posShort} · daily grid`, run: () => startRef.current('salarycap') },
       nfl && onFinalDrive && DRILL_LIVE && { id: 'drive', title: 'THE 2M DRILL', line: "Today's drive", run: () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() } },
       nfl && !(onFinalDrive && DRILL_LIVE) && onDepthChart && { id: 'depth', title: 'DEPTH CHART', line: 'Mini game', run: onDepthChart },
       ((nfl && !hasFranchise) || isBaseball) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
@@ -1007,10 +1008,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               </button>
             </header>
             <div className="ap2-pick-body">
-              <div className={`ag-home ag-home--${sport} ovh-hub aps-sport ap2-sport`} onClick={e => { if (e.target.closest('.ag-sport-btn:not(.is-on):not(.is-soon)')) { try { sessionStorage.setItem('bap_picker_open', '1') } catch {} } }}><SportOnce sport={sport} /></div>
+              <div className={`ag-home ag-home--${sport} ovh-hub aps-sport ap2-sport`} onClickCapture={e => { if (e.target.closest('.ag-sport-btn:not(.is-on):not(.is-soon)')) { try { sessionStorage.setItem('bap_picker_open', '1') } catch {} } }}><SportOnce sport={sport} /></div>
               <div className="ap2-quick-wrap ovh-modes" data-picked={mode.id === 'quick' ? 'quick' : undefined}>
-                <button className={`ag-way ag-mc ag-mc--career ap2-quick${mode.id === 'quick' ? ' is-picked' : ''}`} onClick={pickAct('quick')}>
-                  <span className="ag-mc-head"><b>QUICK BUILD</b><small>Build a {posWord.toLowerCase()}, play a season</small></span>
+                <button className={`ag-way ag-mc ap2-quick${mode.id === 'quick' ? ' is-picked' : ''}`} onClick={pickAct('quick')}>
+                  <span className="ag-mc-head"><b>QUICK BUILD</b><small>Build a {isBucket || isSoccer || isBaseball ? posWord.toLowerCase() : posShort}, play a season</small></span>
                   <span className="ag-mode-faces ap2-quick-faces" aria-hidden="true">{heroFaces}</span>
                 </button>
               </div>
@@ -1030,7 +1031,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                 </div>
               </div>
               <h3 className="aps-h ap2-more-h">MORE MODES</h3>
-              <div className={`ovh-modes ap2-modes ag-home--${sport}`} data-picked={mode.id}>{modesFor(pickAct, true)}</div>
+              <div className={`ovh-modes ap2-modes ag-home--${sport}`} data-picked={mode.id}>{modesFor(pickAct)}</div>
               <div className="ovh-legal">
                 <a className="ag-home-maker-link" href="https://playmkr.net" target="_blank" rel="noopener noreferrer" aria-label="Playmkr, the studio behind Build-A-Player"><img className="ag-home-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>
                 <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />

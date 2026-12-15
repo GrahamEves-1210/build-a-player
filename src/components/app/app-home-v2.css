@@ -8,13 +8,13 @@ html.is-app .ag-home.ovh-hub.ap2 .ovh-hub-main { gap: 12px; padding-bottom: 14px
 /* ── the top row: the player left, the coins right ── */
 html.is-app .ap2-top {
   position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: calc(var(--safe-top, 0px) + 8px) 14px 0;
+  padding: calc(var(--safe-top, 0px) + 14px) 14px 0;
 }
 html.is-app .ap2-me { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; }
 html.is-app .ap2-me:active { transform: scale(.97); }
 html.is-app .ap2-hex {
-  flex: none; display: grid; place-items: center; width: 60px; height: 54px; overflow: hidden;
-  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 16px;
+  box-shadow: var(--tl, inset 0 1px 0 rgba(255,255,255,.16)), inset 0 0 0 1px rgba(255, 255, 255, .1);
   background: linear-gradient(180deg, #3a4a63, #1a2333); color: rgba(255, 255, 255, .85);
 }
 html.is-app .ap2-me-txt { display: grid; gap: 7px; min-width: 0; }
@@ -25,16 +25,15 @@ html.is-app .ap2-me-txt > b {
 html.is-app .ap2-me-txt > b .nt, html.is-app .ap2-me-txt > b > * { font: inherit; }
 html.is-app .ap2-lvl { display: flex; align-items: center; gap: 9px; }
 html.is-app .ap2-lvl small { font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.2px; line-height: 1; color: var(--fb-green); white-space: nowrap; }
-html.is-app .ap2-bar { display: block; width: 112px; height: 7px; transform: skewX(-20deg); background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); overflow: hidden; }
+html.is-app .ap2-bar { display: block; width: 112px; height: 7px; border-radius: 4px; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); overflow: hidden; }
 html.is-app .ap2-bar i { display: block; height: 100%; background: var(--fb-green); }
 html.is-app .ag-home--bucket .ap2-lvl small { color: #f48a3c; }
 html.is-app .ag-home--bucket .ap2-bar i { background: #f48a3c; }
 /* the coins: a slanted plate */
 html.is-app .ap2-coins.coin-pill {
-  flex: none; height: 44px; min-width: 0; padding: 0 20px; border: 0; border-radius: 0;
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  flex: none; height: 46px; min-width: 0; padding: 0 18px; border: 0; border-radius: var(--app-r, 10px);
   background: linear-gradient(180deg, #2b3a52 0%, #19233a 55%, #121a2b 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22);
+  box-shadow: var(--tl, inset 0 1px 0 rgba(255, 255, 255, .16));
   font-family: var(--ag-font); font-size: 22px; letter-spacing: .6px; color: #ffd66b;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
@@ -45,20 +44,19 @@ html.is-app .ag-home.ovh-hub.ap2 .ag-stage.apx { flex: 1 1 0; min-height: 0; mar
 
 /* card 1: today's player at the position, the game's model in his team's colours */
 html.is-app .apx-art--player .apx-model {
-  position: absolute; z-index: 3; left: 20px; right: 20px; top: calc(var(--apx-top) + 10px); bottom: calc(var(--apx-cap) + var(--apx-foot) + 8px);
+  position: absolute; z-index: 3; overflow: visible; left: 6px; right: 6px; top: calc(var(--apx-top) + 6px); bottom: calc(var(--apx-cap) + var(--apx-foot) + 8px);
   pointer-events: none;
 }
-html.is-app .apx-art--player .apx-model-in { position: absolute; left: 50%; bottom: 0; width: 70%; height: 100%; translate: -50% 0; }
+html.is-app .apx-art--player .apx-model-in { position: absolute; left: 50%; bottom: 0; width: 100%; height: 100%; translate: -50% 0; transform-origin: 50% 100%; }
 html.is-app .apx-art--player .apx-model .field-center { position: absolute !important; inset: 0; padding: 0 !important; background: none !important; isolation: auto; display: block; min-height: 0 !important; }
 html.is-app .apx-art--player .apx-model .sil-wrap { position: absolute !important; inset: 0; width: auto; height: auto !important; margin: 0 !important; transform: none !important; }
 html.is-app .ovh-hub .apx .apx-art--player .ag-platform { position: absolute; z-index: 2; bottom: calc(var(--apx-cap) + var(--apx-foot) - 6px) !important; scale: 1.1; }
 /* the caption: the OVR on a plate, his name and team, the players online */
 html.is-app .apx-cap--player { padding-left: 14px; gap: 14px; }
 html.is-app .apx-ovr {
-  flex: none; display: grid; justify-items: center; align-content: center; gap: 2px; width: 62px; height: 58px;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  flex: none; display: grid; justify-items: center; align-content: center; gap: 2px; width: 62px; height: 58px; border-radius: var(--app-r, 10px);
   background: linear-gradient(180deg, #86ECBA 0%, #4fd893 55%, #2FCB7E 100%); color: #06140c;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45);
+  box-shadow: var(--tl-hi, inset 0 1px 0 rgba(255, 255, 255, .45));
 }
 html.is-app .apx-ovr b { font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 32px; line-height: 1; }
 html.is-app .apx-ovr small { font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.4px; line-height: 1; opacity: .75; }
@@ -74,24 +72,24 @@ html.is-app .ag-home--soccer .apx-online small { color: #e6e7ea; }
 html.is-app .ap2-go { display: grid; grid-template-columns: 1.08fr 1fr; gap: 8px; height: 88px; margin: 0 12px; }
 html.is-app .ap2-go > button { position: relative; border: 0; padding: 0; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html.is-app .ap2-mode {
-  display: grid; align-content: center; justify-items: start; gap: 8px; padding: 0 26px 0 18px !important; text-align: left; min-width: 0;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  display: grid; align-content: center; justify-items: start; gap: 8px; padding: 0 34px 0 18px !important; text-align: left; min-width: 0;
+  border-radius: var(--app-r, 10px);
   background: linear-gradient(180deg, #2f3c55 0%, #1c2538 58%, #131a29 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .26), inset 0 -3px 0 rgba(0, 0, 0, .3);
+  box-shadow: var(--tl, inset 0 1px 0 rgba(255, 255, 255, .16)), inset 0 -3px 0 rgba(0, 0, 0, .3);
 }
-html.is-app .ap2-mode b { max-width: 100%; font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 26px; letter-spacing: .6px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.is-app .ap2-mode b { max-width: 100%; padding-right: 6px; font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 26px; letter-spacing: .6px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.is-app .ap2-mode small { max-width: 100%; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.1px; line-height: 1; color: var(--fb-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.is-app .ap2-go.is-gold .ap2-mode small { color: #ffd66b; }
 html.is-app .ag-home--bucket .ap2-mode small { color: #f48a3c; }
 html.is-app .ag-home--soccer .ap2-mode small { color: #e6e7ea; }
-html.is-app .ap2-mode svg { position: absolute; right: 22px; top: 12px; color: rgba(226, 236, 231, .5); }
+html.is-app .ap2-mode svg { position: absolute; right: 14px; top: 50%; margin-top: -7px; color: rgba(226, 236, 231, .5); }
 html.is-app .ap2-mode:active { filter: brightness(1.15); }
 html.is-app .ap2-play {
-  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+  border-radius: var(--app-r, 10px);
   background: linear-gradient(180deg, var(--fb-btn-top, #86ECBA), var(--fb-btn-bot, #2FCB7E));
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(0, 0, 0, .18);
+  box-shadow: var(--tl-hi, inset 0 1px 0 rgba(255, 255, 255, .45)), inset 0 -4px 0 rgba(0, 0, 0, .18), 0 3px 0 rgba(0, 0, 0, .3);
 }
-html.is-app .ap2-play b { font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 50px; letter-spacing: 2px; line-height: 1; color: var(--fb-on, #06140c); padding-left: 10px; }
+html.is-app .ap2-play b { font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 50px; letter-spacing: 2px; line-height: 1; color: var(--fb-on, #06140c); }
 html.is-app .ap2-play:active { transform: translateY(2px) scale(.985); }
 html.is-app .ap2-go.is-gold .ap2-play { background: linear-gradient(180deg, #ffe08a, #e0a820); }
 html.is-app .ap2-go.is-gold .ap2-play b { color: #2a1d00; }
@@ -101,8 +99,8 @@ html.is-app .ag-home.ovh-hub.ap2 .ag-resume--top { margin: 0 12px; }
 /* short phones (iPhone SE): tighter */
 @media (max-height: 720px) {
   html.is-app .ag-home.ovh-hub.ap2 .ovh-hub-main { gap: 9px; padding-bottom: 10px; }
-  html.is-app .ap2-top { padding-top: calc(var(--safe-top, 0px) + 6px); }
-  html.is-app .ap2-hex { width: 52px; height: 46px; }
+  html.is-app .ap2-top { padding-top: calc(var(--safe-top, 0px) + 10px); }
+  html.is-app .ap2-hex { width: 50px; height: 50px; border-radius: 14px; }
   html.is-app .ap2-go { height: 76px; }
   html.is-app .ap2-play b { font-size: 44px; }
 }
@@ -136,7 +134,11 @@ html.is-app .ap2-pick .ag-home.aps-sport .ag-sport { grid-auto-rows: 56px; }
 html.is-app .ap2-pick .ag-home.aps-sport .ag-sport-btn { height: 56px !important; }
 /* Quick Build: a full-width card, the pool's jerseys at its right */
 .ap2-quick-wrap { display: block; }
-.ap2-pick .ap2-quick { display: block; width: 100%; min-height: 0 !important; height: 128px; }
+.ap2-pick .ap2-quick { display: block; width: 100%; min-height: 0 !important; height: 128px;
+  background: linear-gradient(100deg, rgba(6,22,42,.94) 30%, rgba(14,52,92,.45)), url('/footballbackground-soft.webp') center 58% / cover no-repeat, #0a1f3a; }
+.ap2-pick.ag-home--bucket .ap2-quick { background: linear-gradient(100deg, rgba(40,15,3,.92) 30%, rgba(124,45,10,.5)), url('/bucketbackground.webp') center 70% / cover no-repeat, #2d1307; }
+.ap2-pick.ag-home--soccer .ap2-quick { background: linear-gradient(100deg, rgba(8,9,11,.78) 30%, rgba(8,9,11,.12)), url('/soccerbackground-nolights.webp') center 44% / cover no-repeat, #0e0f11; }
+.ap2-pick .ap2-quick .ag-mc-head { position: absolute; }
 .ap2-pick .ap2-quick .ag-mc-head { left: 16px; top: 16px; right: 44%; bottom: auto; }
 .ap2-pick .ap2-quick .ag-mc-head b { font-size: 34px !important; }
 .ap2-pick .ap2-quick .ag-mc-head small { max-width: none; white-space: normal; font-size: 17px; line-height: 1.15; }
@@ -162,3 +164,49 @@ html.is-app .ap2-pick .ag-home.aps-sport .ag-sport-btn { height: 56px !important
 .ap2-pick.ag-home--bucket :is(.ag-mc.is-picked, .ap2-modes[data-picked] .ag-mc) { --fb-green: #f48a3c; }
 .ap2-pick.ag-home--soccer :is(.ag-mc.is-picked, .ap2-modes[data-picked] .ag-mc) { --fb-green: #e6e7ea; }
 .ap2-modes { display: block; }
+
+/* ── soccer's striker fits his own box (Silhouette's model mode); he's in the air, so no platform under him ── */
+html.is-app .apx-art--player .apx-model-in--fill { left: 0; right: 0; top: 16%; bottom: -4%; width: auto !important; height: auto !important; translate: none; }
+html.is-app .ovh-hub .apx .apx-art--player:has(.apx-model-in--fill) .ag-platform { display: none; }
+
+/* ── the featured card, rounded like the website (owner 12-15: no slanted cuts; the top light on every plate) ── */
+html.is-app .ovh-hub .ag-stage.apx, html.is-app .ovh-hub .ag-stage.apx::after { border-radius: 14px !important; }
+html.is-app .apx-title {
+  clip-path: none; border-radius: var(--app-r, 10px); min-width: 0; height: 40px; padding: 0 22px;
+  box-shadow: var(--tl-hi, inset 0 1px 0 rgba(255, 255, 255, .45)), 0 3px 10px rgba(0, 0, 0, .35);
+}
+html.is-app .apx-title b { font-size: 25px; }
+html.is-app .apx-cap {
+  clip-path: none; border-radius: var(--app-r, 10px); left: 12px; right: 12px; padding: 0 16px 0 14px;
+  background: linear-gradient(180deg, rgba(44, 57, 80, .96) 0%, rgba(26, 35, 54, .97) 58%, rgba(18, 26, 42, .98) 100%);
+  box-shadow: var(--tl, inset 0 1px 0 rgba(255, 255, 255, .16)), 0 6px 16px rgba(0, 0, 0, .35);
+}
+html.is-app .apx-pip i { transform: none; border-radius: 4px; height: 6px; }
+html.is-app .apx-rest li, html.is-app .apx-m { clip-path: none; border-radius: var(--app-r, 10px); box-shadow: var(--tl, inset 0 1px 0 rgba(255, 255, 255, .16)); }
+html.is-app .apx-m-bar { transform: none; border-radius: 4px; }
+html.is-app .apx-lead-face { clip-path: none; border-radius: 28px; box-shadow: var(--tl-hi, inset 0 1px 0 rgba(255, 255, 255, .45)); }
+html.is-app .apx-lead-in { clip-path: none; border-radius: 23px; }
+html.is-app .apx-lead-rank { clip-path: none; border-radius: 6px; box-shadow: var(--tl-hi, inset 0 1px 0 rgba(255, 255, 255, .45)); }
+
+/* ── cards 2 and 3, calmer and bigger on a tall phone: fewer pieces, larger type, no loose notes ── */
+html.is-app .apx-note { display: none; }
+@container apx (min-height: 560px) {
+  html.is-app .apx-art--potd { gap: 26px 14px; }
+  html.is-app .apx-lead-face { width: 190px; height: 190px; }
+  html.is-app .apx-lead-in > * { transform: scale(1.45); }
+  html.is-app .apx-lead-crown svg { width: 48px; height: 48px; }
+  html.is-app .apx-lead-rank { font-size: 22px; padding: 6px 18px 5px; }
+  html.is-app .apx-rest { gap: 12px; }
+  html.is-app .apx-rest li { height: 66px; grid-template-columns: 26px 1fr auto; padding: 0 16px 0 12px; }
+  html.is-app .apx-rest b { font-size: 23px; }
+  html.is-app .apx-rest-name { font-size: 19px; }
+  html.is-app .apx-rest-xp { font-size: 21px; }
+  html.is-app .apx-ms { gap: 14px; }
+  html.is-app .apx-m { padding: 16px 20px 17px; row-gap: 10px; }
+  html.is-app .apx-m-tier { font-size: 16px; }
+  html.is-app .apx-m-xp { font-size: 18px; }
+  html.is-app .apx-m-text { font-size: 21px; }
+  html.is-app .apx-m-bar { height: 9px; }
+  html.is-app .apx-m-n { font-size: 21px; }
+}
+.ap2-pick-body > * { flex: none; }

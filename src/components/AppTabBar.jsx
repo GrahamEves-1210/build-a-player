@@ -113,6 +113,12 @@ function useDailyBadge() {
   return missions + streak
 }
 
+function useShopBadge() {
+  const p = useProgress()
+  if (!IS_APP) return 0
+  return (p.bp?.ready ?? 0) + (p.freeReady && p.signedIn ? 1 : 0)
+}
+
 startPresence()   // players online (lib/presence.js): once, for the app and the new website
 
 export default function AppTabBar() {
@@ -131,6 +137,9 @@ export default function AppTabBar() {
     return () => window.removeEventListener('popstate', on)
   }, [])
   const badge = useDailyBadge()
+  // the app: SHOP shows what waits there (Builder Pass rewards to claim, the daily drop), now Home no longer carries
+  // the pass and drop panels (Home v2, owner 12-15). The website's dock is as before
+  const shopBadge = useShopBadge()
   const progress = useProgress()
   const claimable = (progress.claimable || 0) + (progress.setsReady || 0)
   // What's New opens once after an update, on Home, for someone who has played before
@@ -282,7 +291,7 @@ export default function AppTabBar() {
       {!hidden && (
         <nav className={IS_APP ? `ovh-tabbar ovh-tabbar--${state.sport}` : `ag-dock ag-dock--${state.sport}`} aria-label="Main">
           {/* the login streak's day on Daily (a reward to claim outranks it) */}
-          <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} />
+          <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} badge={shopBadge} />
           <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
           {/* HOME: raised in the middle, lit green when it's the page */}
           <Tab label="HOME" home Icon={IconHome} Line={IconHome} active={active === 'play'} onClick={() => { if (!atHome) go('home')() }} />
