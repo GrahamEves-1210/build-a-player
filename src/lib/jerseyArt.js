@@ -296,8 +296,8 @@ const SOC = {
   hem: 'M48 186Q100 193 152 186',
   vol: [[100, 92, 58], [64, 40, 26], [136, 40, 26]],
   sides: [48, 152],
-  num: [100, 114, 44, 70],
-  num3: [100, 105, 47, 72],
+  num: [100, 116, 54, 84],
+  num3: [100, 108, 56, 86],   // (bigger, near football's 55/86, owner 12-15)
   collarW: 5,
 }
 const CUTS = { tee: TEE, tank: TANK, soc: SOC }
@@ -567,7 +567,7 @@ function tank3d(kit, number, u, mode) {
   const numLine = trim && dist(trim, kit.num) > 40 ? trim : shade(kit.body, 0.5)
   const place = kit.place ? chestPlace(kit.place) : ''
   // (the city's middle under the neck, the number under it; a tank with no city carries the number up the chest)
-  const wy = round ? 69 : 75, ny = place ? wy + 41 : 100
+  const wy = round ? 69 : 75, ny = place ? wy + 47 : 104
   const min = kit.wordMin ?? 48
   // the bands: stripes from the edge in, each a stroke centred on the edge and clipped to the jersey (so its inner
   // half shows), the widest first; the first starts under the outline
@@ -587,12 +587,12 @@ function tank3d(kit, number, u, mode) {
   const city = place ? archWord('mono', place, 100, wy + (place.length <= 4 ? 1 : 4), place.length <= 4 ? 25 : 17.5, 92, 0, { fill: kit.num, line: lum(kit.num) > 0.3 || (lum(kit.body) > 0.45 && lum(kit.num) > 0.05) ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, sx: place.length > 9 ? Math.max(0.7, 9.5 / place.length) : 1.05 }) : ''
   const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
   // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
-  const big = numW(round ? 58 : 54, round ? 104 : 108, 100, 6, 'nb')
+  const big = numW(round ? 66 : 62, round ? 106 : 110, 108, 6, 'nb')
   // (the city printed in the cloth, under the render's shade; the number over the shade, under the sheen, the way the
   // football tee's sits, so it stays clear and readable: owner 12-01, "make it 3D like football jersey")
   const sw = `<style>.${u}N{display:none}@media (max-width:${min}px),(max-height:${min}px){.${u}W{display:none}.${u}N{display:inline}}</style>`
   const cityCloth = mode === 'S' ? '' : `<g class="${u}W">${city}</g>`
-  const numUp = mode === 'S' ? big : `<g class="${u}W">${numW(place ? 41 : 46, ny, 70, 4.5, 'nl')}</g><g class="${u}N">${big}</g>`
+  const numUp = mode === 'S' ? big : `<g class="${u}W">${numW(place ? 55 : 60, ny, 88, 5, 'nl')}</g><g class="${u}N">${big}</g>`
   const dark = lum(kit.body) < 0.04
   const edge = dark ? mix(kit.body, '#ffffff', 0.3) : mix(shade(kit.body, 0.3), '#000000', 0.55)
   return [
