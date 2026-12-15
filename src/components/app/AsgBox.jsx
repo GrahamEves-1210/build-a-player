@@ -35,7 +35,7 @@ export default function AsgBox({ box, year, onClose }) {
               <div className="bx-t-row bx-t-head" role="row"><span className="bx-t-k">Player</span><span>MIN</span><span>PTS</span><span>REB</span><span>AST</span></div>
               {rows.map(x => (
                 <div key={x.name} className={`bx-t-row${x.me ? ' is-mine' : ''}`} role="row">
-                  <span className="bx-t-name"><b>{x.name}</b><small>{`${x.team}${x.name === box.mvp ? ' · MVP' : ''}`}</small></span>
+                  <span className="bx-t-name"><b>{x.name}</b><small>{`${x.team}${x.name === box.mvp ? ', MVP' : ''}`}</small></span>
                   <span>{x.min}</span><span>{x.pts}</span><span>{x.reb}</span><span>{x.ast}</span>
                 </div>
               ))}

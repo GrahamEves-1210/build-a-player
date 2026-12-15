@@ -43,7 +43,7 @@ export function TierEmblem({ rating, size = 76 }) {
 
 export function TierBadge({ rating, className = '' }) {
   const [, name] = tierFor(rating)
-  return <span className={`ol-tier ol-tier--${slug(name)} ol-tier--sm${className ? ` ${className}` : ''}`} title={`${name} · ${rating} online rating`}>{name.toUpperCase()}</span>
+  return <span className={`ol-tier ol-tier--${slug(name)} ol-tier--sm${className ? ` ${className}` : ''}`} title={`${name}, ${rating} online rating`}>{name.toUpperCase()}</span>
 }
 
 // where the bar sits inside a tier (0..1); the top tier is always full
@@ -135,7 +135,7 @@ export default function RatingChange({ from, to, label = 'ONLINE', onClose }) {
         exit={{ y: 16, opacity: 0, transition: { duration: 0.18 } }}
         onClick={e => { e.stopPropagation(); tap() }}>
         <div className="rc-head">
-          <span className="rc-eyebrow">ONLINE RATING · {label}</span>
+          <span className="rc-eyebrow">ONLINE RATING, {label}</span>
           <span className="rc-who"><NameTag self name={name} link={false} /></span>
         </div>
 
@@ -174,7 +174,7 @@ export default function RatingChange({ from, to, label = 'ONLINE', onClose }) {
           {crossed && turned && (
             <motion.div className={`rc-band ${promoted ? 'is-promo' : 'is-demo'}`}
               initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1, transition: { duration: 0.3, ease: EASE_OUT } }}>
-              <span>{promoted ? `PROMOTED · ${tierName.toUpperCase()}` : `DOWN TO ${tierName.toUpperCase()}`}</span>
+              <span>{promoted ? `PROMOTED, ${tierName.toUpperCase()}` : `DOWN TO ${tierName.toUpperCase()}`}</span>
             </motion.div>
           )}
         </AnimatePresence>

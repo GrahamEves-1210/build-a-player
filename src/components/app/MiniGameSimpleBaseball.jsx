@@ -105,7 +105,7 @@ function Top({ sit, count, outs, on }) {
   return (
     <div className="mg-bb-top">
       <span>{sit ? `${sit.half === 'B' ? 'BOT' : 'TOP'} ${sit.inning}` : 'SHOWCASE'}</span>
-      {sit && <span>{sit.us} {sit.mine} · {sit.them} {sit.opp}</span>}
+      {sit && <span>{sit.us} {sit.mine}, {sit.them} {sit.opp}</span>}
       <span className="mg-bb-count">{count && <b>{count.b}-{count.s}</b>}{outs != null && <Outs n={outs} />}{on && <Bases on={on} />}</span>
     </div>
   )
@@ -206,21 +206,21 @@ function AtBatS({ v, seed, onDone, walk, game }) {
     const hit = walk ? wo : !R.out || R.runs > 0
     const score = hit ? ({ HR: 1, '3B': 0.9, '2B': 0.85, '1B': 0.72, BB: 0.6, SF: 0.58 }[R.kind] ?? 0.6) : R.kind === 'K' ? 0.05 : R.kind === 'BB' ? 0.42 : 0.2
     if (hit) sfx('stamp'); else bad()
-    later(() => end({ score, hit, note: `${R.call ?? R.word}${R.ev ? ` · ${R.ev} mph off the bat` : ''}${R.runs ? ` · ${R.runs === 1 ? 'a run' : `${R.runs} runs`} in` : ''}`, raw: { result: R.kind, runs: R.runs, pts: R.runs, ev: R.ev ?? null, walkoff: wo } }), 700)
+    later(() => end({ score, hit, note: `${R.call ?? R.word}${R.ev ? `, ${R.ev} mph off the bat` : ''}${R.runs ? `, ${R.runs === 1 ? 'a run' : `${R.runs} runs`} in` : ''}`, raw: { result: R.kind, runs: R.runs, pts: R.runs, ev: R.ev ?? null, walkoff: wo } }), 700)
   }
   useKeys({ ' ': e => swing(e, false), Enter: e => swing(e, false), e: e => swing(e, true), E: e => swing(e, true) })
   const info = pitch ? PITCH_INFO[pitch.type] : null
   return (
     <div className="mg-play mg-play--bb">
       <Top sit={score ? { ...sit, ...score } : sit} count={count} outs={sit.outs} on={sit.on} />
-      <div className="mg-bb-word">{word ?? (pitch && shown ? info.name : pitch ? '…' : 'HE’S SET')}<small>{pitch && shown ? `${Math.round(pitch.mph)} MPH · ${where(pitch.to, hand)}` : walk ? 'TWO STRIKES: PROTECT THE PLATE' : 'READ IT OUT OF HIS HAND'}</small></div>
+      <div className="mg-bb-word">{word ?? (pitch && shown ? info.name : pitch ? '…' : 'HE’S SET')}<small>{pitch && shown ? `${Math.round(pitch.mph)} MPH, ${where(pitch.to, hand)}` : walk ? 'TWO STRIKES: PROTECT THE PLATE' : 'READ IT OUT OF HIS HAND'}</small></div>
       <ZoneBox ball={pitch && shown ? pitch.to : null} faint={!pitch?.inz} />
       <PassBar markRef={mark} zoneRef={zoneEl} fx={fx} z0={z0} z1={z1} label="THE PLATE" />
       <div className="mg-sides">
         <button className="mg-side" onPointerDown={primary(e => swing(e, false))}>CONTACT <Kbd k="SPACE" /></button>
         <button className="mg-side" onPointerDown={primary(e => swing(e, true))}>POWER <Kbd k="E" /></button>
       </div>
-      <Hint>SWING AS IT GETS TO THE PLATE · TAKE THE ONES OFF IT</Hint>
+      <Hint>SWING AS IT GETS TO THE PLATE, TAKE THE ONES OFF IT</Hint>
     </div>
   )
 }
@@ -250,15 +250,15 @@ function TeeS({ v, seed, onDone, pos }) {
     s.reads = [...s.reads, ev]; setReads(s.reads); s.k++
     if (s.k >= 5) {
       const best = Math.max(...s.reads), hit = best >= target, hard = s.reads.filter(x => x >= 95).length
-      later(() => end({ score: clamp(0.5 + (best - target) / 16, 0, 1), hit, note: `${best} mph best · ${hard} of 5 hit 95+`, raw: { mph: best, made: hard, of: 5 }, stat: { label: 'EXIT VELOCITY', value: String(best), unit: 'MPH', verdict: hit ? 'BARRELED UP' : 'MORE BAT SPEED', sub: `${hard} of 5 hit 95+` } }), 500)
+      later(() => end({ score: clamp(0.5 + (best - target) / 16, 0, 1), hit, note: `${best} mph best, ${hard} of 5 hit 95+`, raw: { mph: best, made: hard, of: 5 }, stat: { label: 'EXIT VELOCITY', value: String(best), unit: 'MPH', verdict: hit ? 'BARRELED UP' : 'MORE BAT SPEED', sub: `${hard} of 5 hit 95+` } }), 500)
     } else later(toss, 900)
   }
   useKeys({ ' ': e => hit(e), Enter: e => hit(e), e: e => hit(e), E: e => hit(e) })
   return (
     <div className="mg-play mg-play--bb" onPointerDown={primary(e => hit(e))}>
-      <div className="mg-bb-top"><span>FRONT TOSS · SWING {Math.min(reads.length + 1, 5)} OF 5</span><span className="mg-bb-count"><b>{reads.length ? `${Math.max(...reads)} MPH` : `MARK ${target}`}</b></span></div>
+      <div className="mg-bb-top"><span>FRONT TOSS, SWING {Math.min(reads.length + 1, 5)} OF 5</span><span className="mg-bb-count"><b>{reads.length ? `${Math.max(...reads)} MPH` : `MARK ${target}`}</b></span></div>
       <PassBar markRef={mark} fx={fx} z0={PLATE - W / 2} z1={PLATE + W / 2} label="THE TOSS" />
-      <Hint>TAP AS IT GETS TO YOU · THE HARDEST ONE COUNTS</Hint>
+      <Hint>TAP AS IT GETS TO YOU, THE HARDEST ONE COUNTS</Hint>
     </div>
   )
 }
@@ -316,7 +316,7 @@ function StealS({ v, seed, onDone }) {
     s.done = true
     later(() => {
       setCue({ word: safe ? 'SAFE' : 'OUT', tone: safe ? 'is-go' : 'is-back' }); say(fx.current, safe ? 'STOLEN BASE' : 'GUNNED DOWN', safe ? 'hit' : 'miss'); safe ? sfx('stamp') : bad()
-      later(() => end({ score: safe ? clamp(0.7 + clamp(0.35 - jump, 0, 0.3), 0, 1) : 0.1, hit: safe, note: `${safe ? (jump < 0.25 ? 'Great jump, in ahead of the tag' : 'Beat the throw') : jump > 0.42 ? 'Late jump: the throw beat him' : 'Gunned down at second'} · jump ${jump.toFixed(2)} · pop ${plan.pop.toFixed(2)}`, raw: { result: safe ? 'SB' : 'CS', safe, jump: Math.round(jump * 100) / 100, pop: Math.round(plan.pop * 100) / 100 } }), 700)
+      later(() => end({ score: safe ? clamp(0.7 + clamp(0.35 - jump, 0, 0.3), 0, 1) : 0.1, hit: safe, note: `${safe ? (jump < 0.25 ? 'Great jump, in ahead of the tag' : 'Beat the throw') : jump > 0.42 ? 'Late jump: the throw beat him' : 'Gunned down at second'}, jump ${jump.toFixed(2)}, pop ${plan.pop.toFixed(2)}`, raw: { result: safe ? 'SB' : 'CS', safe, jump: Math.round(jump * 100) / 100, pop: Math.round(plan.pop * 100) / 100 } }), 700)
     }, Math.max(runT, defT) * 1000 * 0.6 + 80)
   }
   const back = e => {
@@ -335,12 +335,12 @@ function StealS({ v, seed, onDone }) {
     <div className="mg-play mg-play--bb">
       <Top sit={sit} count={null} outs={sit.outs} on={[true, false, false]} />
       <div className="mg-box"><Fx r={fx} /><div className={`mg-bb-pitcher ${cue.tone}`}>{cue.word}</div></div>
-      <div className="mg-bb-race" aria-hidden="true"><i className="is-me" ref={me} style={{ transform: 'translate3d(8%,0,0)' }} /><i className="is-ball" ref={ballEl} style={{ opacity: 0 }} /><b>{plan.lefty ? 'LEFTY' : 'RIGHTY'} · PITCH {Math.min(pitchN + 1, 3)} OF 3</b></div>
+      <div className="mg-bb-race" aria-hidden="true"><i className="is-me" ref={me} style={{ transform: 'translate3d(8%,0,0)' }} /><i className="is-ball" ref={ballEl} style={{ opacity: 0 }} /><b>{plan.lefty ? 'LEFTY' : 'RIGHTY'}, PITCH {Math.min(pitchN + 1, 3)} OF 3</b></div>
       <div className="mg-sides">
         <button className="mg-side" onPointerDown={primary(go)}>GO <Kbd k="SPACE" /></button>
         <button className="mg-side" onPointerDown={primary(back)}>BACK <Kbd k="E" /></button>
       </div>
-      <Hint>{plan.lefty ? 'A LEFTY: WATCH WHERE HIS FOOT COMES DOWN' : 'GO ON HIS LEG KICK · BACK WHEN HE SPINS'}</Hint>
+      <Hint>{plan.lefty ? 'A LEFTY: WATCH WHERE HIS FOOT COMES DOWN' : 'GO ON HIS LEG KICK, BACK WHEN HE SPINS'}</Hint>
     </div>
   )
 }
@@ -413,19 +413,19 @@ function PitchS({ v, seed, onDone, jam, game }) {
     const hit = R.out && !R.runs && (!jam || s.outs >= 3)
     const score = hit ? (R.kind === 'K' ? 0.9 : R.kind === 'DP' ? 0.85 : 0.6) : R.kind === 'BB' ? 0.25 : 0.1
     say(fx.current, jam && hit ? (R.kind === 'DP' ? 'DOUBLE PLAY' : 'ESCAPED') : R.word, hit ? 'hit' : 'miss'); hit ? sfx('stamp') : bad()
-    later(() => end({ score, hit, note: `${R.call ?? R.word}${R.runs ? ` · ${R.runs === 1 ? 'the run scores' : `${R.runs} runs score`}` : ''}`, raw: { result: R.kind, runs: R.runs ?? 0, pts: R.runs ?? 0, ks: s.ks } }), 800)
+    later(() => end({ score, hit, note: `${R.call ?? R.word}${R.runs ? `, ${R.runs === 1 ? 'the run scores' : `${R.runs} runs score`}` : ''}`, raw: { result: R.kind, runs: R.runs ?? 0, pts: R.runs ?? 0, ks: s.ks } }), 800)
   }
   const keyType = i => { if (stage === 'pick') { setType(PITCH_KEYS[i]); sfx('tap') } }
   useKeys({ ' ': e => (stage === 'deliver' ? release(e) : deliver()), Enter: e => (stage === 'deliver' ? release(e) : deliver()), 1: () => keyType(0), 2: () => keyType(1), 3: () => keyType(2) })
   return (
     <div className="mg-play mg-play--bb">
       <Top sit={score ? { ...sit, ...score } : sit} count={count} outs={outs} on={sit.on} />
-      <div className="mg-bb-word">{word ?? (stage === 'pick' ? (cell ? 'THROW IT' : 'PICK A SPOT') : 'RELEASE')}<small>{B.hot.toUpperCase().replace('-', ' ')} IS HIS ZONE{B.chases ? ` · CHASES THE ${B.chases === 'SL' ? 'SLIDER' : 'CHANGEUP'}` : ''}</small></div>
+      <div className="mg-bb-word">{word ?? (stage === 'pick' ? (cell ? 'THROW IT' : 'PICK A SPOT') : 'RELEASE')}<small>{B.hot.toUpperCase().replace('-', ' ')} IS HIS ZONE{B.chases ? `, CHASES THE ${B.chases === 'SL' ? 'SLIDER' : 'CHANGEUP'}` : ''}</small></div>
       <ZoneBox heat={B} onCell={stage === 'pick' ? c => { setCell(c); sfx('tap') } : null} sel={cell?.id} ball={last?.to ?? null} />
       <div className="mg-bb-chips">{PITCH_KEYS.map((k, i) => <button key={k} className={`mg-bb-chip${type === k ? ' is-on' : ''}`} style={{ borderLeftColor: PITCH_INFO[k].col }} onPointerDown={primary(() => keyType(i))}>{PITCH_INFO[k].short} {Math.round(A[k].mph)}<small>{PITCH_INFO[k].name}</small></button>)}</div>
       <PassBar markRef={mark} fx={fx} z0={Z - W / 2} z1={Z + W / 2} label="RELEASE" />
       <div className="mg-sides mg-sides--one"><button className="mg-side" onPointerDown={primary(e => (stage === 'deliver' ? release(e) : deliver()))}>{stage === 'deliver' ? 'RELEASE' : 'PITCH'} <Kbd k="SPACE" /></button></div>
-      <Hint>PICK THE PITCH AND THE SPOT · RELEASE IN THE ZONE</Hint>
+      <Hint>PICK THE PITCH AND THE SPOT, RELEASE IN THE ZONE</Hint>
     </div>
   )
 }
@@ -465,15 +465,15 @@ function GunS({ v, seed, onDone, drill, pos }) {
       const best = G.avg ? Math.round(s.reads.reduce((a, b) => a + b, 0) / s.reads.length / 10) * 10 : Math.max(...s.reads)
       const hit = best >= target - (G.unit === 'RPM' ? 0 : 0.2)
       const raw = G.unit === 'RPM' ? { rpm: best, max: Math.max(...s.reads), of: G.n } : { mph: Math.round(best), best, of: G.n }
-      later(() => end({ score: clamp(0.5 + (best - target) / (G.unit === 'RPM' ? 400 : 6), 0, 1), hit, note: `${fmt(best)} ${G.unit.toLowerCase()} ${G.avg ? 'average' : 'best'}`, raw, stat: { label: G.label, value: fmt(best), unit: G.unit, verdict: hit ? 'ABOVE THE MARK' : 'BELOW THE MARK', sub: `${G.avg ? 'Average' : 'Best'} of ${G.n} · the mark ${fmt(Math.round(target * (G.unit === 'RPM' ? 0.1 : 1)) * (G.unit === 'RPM' ? 10 : 1))}` } }), 450)
+      later(() => end({ score: clamp(0.5 + (best - target) / (G.unit === 'RPM' ? 400 : 6), 0, 1), hit, note: `${fmt(best)} ${G.unit.toLowerCase()} ${G.avg ? 'average' : 'best'}`, raw, stat: { label: G.label, value: fmt(best), unit: G.unit, verdict: hit ? 'ABOVE THE MARK' : 'BELOW THE MARK', sub: `${G.avg ? 'Average' : 'Best'} of ${G.n}, the mark ${fmt(Math.round(target * (G.unit === 'RPM' ? 0.1 : 1)) * (G.unit === 'RPM' ? 10 : 1))}` } }), 450)
     } else later(go, 800)
   }
   useKeys({ ' ': tap, Enter: tap })
   return (
     <div className="mg-play mg-play--bb" onPointerDown={primary(tap)}>
-      <div className="mg-bb-top"><span>{G.label} · {Math.min(reads.length + 1, G.n)} OF {G.n}</span><span className="mg-bb-count"><b>{reads.length ? `${fmt(G.avg ? Math.round(reads.reduce((a, b) => a + b, 0) / reads.length / 10) * 10 : Math.max(...reads))} ${G.unit}` : `MARK ${fmt(G.unit === 'RPM' ? Math.round(target / 10) * 10 : Math.round(target))}`}</b></span></div>
+      <div className="mg-bb-top"><span>{G.label}, {Math.min(reads.length + 1, G.n)} OF {G.n}</span><span className="mg-bb-count"><b>{reads.length ? `${fmt(G.avg ? Math.round(reads.reduce((a, b) => a + b, 0) / reads.length / 10) * 10 : Math.max(...reads))} ${G.unit}` : `MARK ${fmt(G.unit === 'RPM' ? Math.round(target / 10) * 10 : Math.round(target))}`}</b></span></div>
       <PassBar markRef={mark} fx={fx} z0={Z - W / 2} z1={Z + W / 2} label={G.bar} />
-      <Hint>TAP IN THE ZONE{G.avg ? ' · THE AVERAGE COUNTS' : ' · THE BEST ONE COUNTS'}</Hint>
+      <Hint>TAP IN THE ZONE{G.avg ? ', THE AVERAGE COUNTS' : ', THE BEST ONE COUNTS'}</Hint>
     </div>
   )
 }

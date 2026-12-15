@@ -31,7 +31,7 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   const teamWord = t => (c.sport === 'soccer' ? clubWord(sportOf(c).teamOf?.(t)?.name, true) ?? t : t)
   // (a career in another era: the league he's compared to is that season's, not today's: "1966 · SF")
   const old = c.era === '60s' || c.era === '90s', now = !old ? 'TODAY' : c.sport === 'bucket' ? `${c.season}-${String((c.season + 1) % 100).padStart(2, '0')}` : String(c.season)
-  const era = x => (x.era === 'current' ? `${now} · ${teamWord(x.team)}` : `ALL-TIME${x.years ? ` · ${x.years}` : ''}`)
+  const era = x => (x.era === 'current' ? `${now}, ${teamWord(x.team)}` : `ALL-TIME${x.years ? `, ${x.years}` : ''}`)
   const mine = col ?? lastName(who).toUpperCase()
   const his = lastName(top.name).toUpperCase()
   // a long last name (Gilgeous-Alexander, Antetokounmpo) needs the one-column table with wide columns
@@ -39,7 +39,7 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   const oneCol = list || c.types.length % 2 || wide
   return (
     <div className={`ag-card cr-comp ag-pop${className ? ` ${className}` : ''}`}>
-      <div className="ag-card-head"><span className="ag-eyebrow">PLAYER COMP{who ? <> · <span className="un-keep">{who}</span></> : null}</span><span className="cr-comp-pct">{top.match}% MATCH</span></div>
+      <div className="ag-card-head"><span className="ag-eyebrow">PLAYER COMP{who ? <>, <span className="un-keep">{who}</span></> : null}</span><span className="cr-comp-pct">{top.match}% MATCH</span></div>
       <div className="cr-comp-top">
         <span className="crl-face">{topPic ? <img src={topPic} alt="" loading="lazy" /> : <span className="crl-init">{initials(top.name)}</span>}</span>
         <span className="cr-comp-name"><b>{top.name}</b><small>{era(top)}</small></span>
@@ -57,7 +57,7 @@ export default function PlayerComp({ c, who, col = null, list = false, className
           )
         })}
       </div>
-      {comps.length > 1 && <div className="cr-comp-more"><span className="ag-eyebrow">ALSO PLAYS LIKE</span>{comps.slice(1).map(x => <span key={x.name} className="cr-comp-chip"><b>{x.name}</b><small>{x.era === 'current' ? x.team : 'ALL-TIME'} · {x.match}%</small></span>)}</div>}
+      {comps.length > 1 && <div className="cr-comp-more"><span className="ag-eyebrow">ALSO PLAYS LIKE</span>{comps.slice(1).map(x => <span key={x.name} className="cr-comp-chip"><b>{x.name}</b><small>{x.era === 'current' ? x.team : 'ALL-TIME'}, {x.match}%</small></span>)}</div>}
     </div>
   )
 }

@@ -45,7 +45,7 @@ export function AllStarInvite({ c, setCareer, getD }) {
   const go = pick => { setCareer(answerAllStar(c, pick)); sfx(pick.three || pick.dunk ? 'whistle' : 'tap'); haptic('medium') }
   if (hurt) return (
     <div className="sm-moment asw-invite ag-pop">
-      <span className="ag-eyebrow">GAME {w.at} · ALL-STAR BREAK</span>
+      <span className="ag-eyebrow">GAME {w.at}, ALL-STAR BREAK</span>
       <h3 className="sm-moment-title">All-Star Saturday</h3>
       <p className="sm-moment-body">{`The league invited ${c.name} to ${both ? 'the 3-Point Contest and the Slam Dunk Contest' : inv.three ? 'the 3-Point Contest' : 'the Slam Dunk Contest'}. He is in the training room, and the team's medical staff won't clear him for Saturday night.`}</p>
       <div className="sm-options"><button className="sm-option" onClick={() => { setCareer(withdrawAllStar(c, [...(c.injuries ?? [])].reverse().find(i => i.year === c.year + 1)?.kind ?? 'injury')); sfx('tap') }}><b>Withdraw</b><small>The league names a replacement. The season picks up after the break.</small></button></div>
@@ -53,7 +53,7 @@ export function AllStarInvite({ c, setCareer, getD }) {
   )
   return (
     <div className="sm-moment asw-invite ag-pop">
-      <span className="ag-eyebrow">GAME {w.at} · ALL-STAR BREAK</span>
+      <span className="ag-eyebrow">GAME {w.at}, ALL-STAR BREAK</span>
       <h3 className="sm-moment-title">{both ? 'Two invitations' : inv.three ? '3-Point Contest' : 'Slam Dunk Contest'}</h3>
       <p className="sm-moment-body">{both
         ? `The league wants ${c.name} on Saturday night twice: the 3-Point Contest, then the Slam Dunk Contest. Eight shooters in one, four dunkers in the other.`
@@ -79,7 +79,7 @@ function Board({ rows, val, through = null, face, title, right = null, sn, bare 
         <div key={r.name} className={`asw-row${r.me ? ' is-me' : ''}${r.up ? ' is-up' : ''}${through?.includes(r.name) ? ' is-through' : ''}${through && !through.includes(r.name) ? ' is-out' : ''}${through && i === through.length ? ' is-cutline' : ''}${r.v == null && !bare ? ' is-wait' : ''}`}>
           <span className="asw-row-n">{r.v == null || bare ? '' : i + 1}</span>
           <Head row={r} face={face} />
-          <span className="asw-row-name">{r.me ? r.name : sn(r.name)}<small>{r.team}{r.sub ? ` · ${r.sub}` : ''}</small></span>
+          <span className="asw-row-name">{r.me ? r.name : sn(r.name)}<small>{r.team}{r.sub ? `, ${r.sub}` : ''}</small></span>
           {!bare && <span className="asw-row-v">{r.v == null ? '—' : val ? val(r) : r.v}</span>}
         </div>
       ))}
@@ -113,7 +113,7 @@ function Standings({ rows, face, sn, dunk = false }) {
           <div key={r.name} className={`asw-row asw-srow${r.me ? ' is-me' : ''}${r.champ ? ' is-champ' : ''}${r.through ? '' : ' is-out'}${i === cut && cut > 0 ? ' is-cutline' : ''}`}>
             <span className="asw-row-n">{r.champ ? <IconTrophy size={16} /> : r.tied ? `T${r.place}` : r.place}</span>
             <Head row={r} face={face} />
-            <span className="asw-srow-name"><b>{r.me ? r.name : sn(r.name)}</b><small>{r.team}{dunks?.length ? ` · ${dunks.join(' + ')}` : ''}</small></span>
+            <span className="asw-srow-name"><b>{r.me ? r.name : sn(r.name)}</b><small>{r.team}{dunks?.length ? `, ${dunks.join(' + ')}` : ''}</small></span>
             <span className="asw-srow-v is-r1">{r.r1 ?? '—'}</span>
             <span className="asw-srow-v">{r.final ?? ''}</span>
           </div>
@@ -200,9 +200,9 @@ function ThreeContest({ c, setCareer, face, onNext }) {
   if (playing) return <Stage c={c} game="three-contest" v={threeV(c)} seed={`${c.seed}-asw3-${c.year}-${playing.round}`} def={{ title: '3-POINT CONTEST', moneyRack: playing.rack, ...(F.id === 'now' ? {} : { fmt: { clock: F.clock, moneyRack: F.moneyRack, deep: F.deep } }), round: playing.round === 'final' ? 'final' : 'first', label: c.name, toBeat: playing.toBeat }} onDone={done} />
   if (R.shown === 0) return (
     <div className="ag-card asw-card ag-pop">
-      <span className="ag-eyebrow">ALL-STAR SATURDAY · 3-POINT CONTEST · THE FIELD</span>
+      <span className="ag-eyebrow">3-POINT CONTEST</span>
       <h3 className="asw-title">Eight shooters</h3>
-      <p className="cr-note">{F.deep ? 'Five racks of five around the arc, four balls worth a point and a two-point money ball on each; one rack, his pick, is all money balls. Two deep shots worth three. The top three go to the final.'
+      <p className="cr-note">{F.deep ? 'Five racks around the arc, one of them all money balls. The top three go to the final.'
         : F.moneyRack ? `Five racks of five around the arc, four balls worth a point and a two-point money ball on each; one rack, his pick, is all money balls. ${F.clock} seconds on the clock. The top three go to the final.`
         : `Five racks of five around the arc, four balls worth a point and a two-point money ball on each, ${F.max} points in all. ${F.clock} seconds on the clock. The top three go to the final.`}</p>
       <Board rows={P.field} face={face} title="THE SHOOTERS" sn={sn} bare />
@@ -212,9 +212,9 @@ function ThreeContest({ c, setCareer, face, onNext }) {
   const need = R.at && e?.kind === 'turn' ? P.need : null
   return (
     <div className="ag-card asw-card ag-pop">
-      <span className="ag-eyebrow">ALL-STAR SATURDAY · 3-POINT CONTEST · {round === 'final' ? 'FINAL' : 'FIRST ROUND'}</span>
+      <span className="ag-eyebrow">3-POINT CONTEST, {round === 'final' ? 'FINAL' : 'FIRST ROUND'}</span>
       {champ && P.standings ? <Standings rows={P.standings} face={face} sn={sn} />
-        : <Board rows={rows} face={face} through={round === 'r1' ? through : null} title={round === 'final' ? 'THE FINAL' : 'FIRST ROUND · TOP 3 GO THROUGH'} sn={sn} />}
+        : <Board rows={rows} face={face} through={round === 'r1' ? through : null} title={round === 'final' ? 'THE FINAL' : 'FIRST ROUND, TOP 3 GO THROUGH'} sn={sn} />}
       {e && e.kind !== 'turn' && (
         <div key={R.shown} className={`asw-call${e.me ? ' is-me' : ''}${e.kind === 'champ' ? ' is-champ' : ''}`}>
           {e.kind === 'shoot' && <span className="asw-call-pts">{e.res.points}</span>}
@@ -224,12 +224,12 @@ function ThreeContest({ c, setCareer, face, onNext }) {
       )}
       {need && (
         <div className="asw-turn">
-          <span className="ag-eyebrow">{need.label} · {c.name.toUpperCase()} SHOOTS</span>
+          <span className="ag-eyebrow">{need.label}, {c.name.toUpperCase()} SHOOTS</span>
           <h3 className="asw-title">{F.moneyRack ? 'Pick the money rack' : `Five racks, ${F.clock} seconds`}</h3>
           <p className="cr-note">{need.round === 'final' ? (need.toBeat != null ? `${need.toBeat} is the score to beat for the title.` : 'He shoots first in the final. Set the number.') : need.toBeat != null ? `Third place has ${need.toBeat}. ${need.toBeat + 1} puts him in the final outright; a tie means a shoot-off.` : rows[0]?.v != null ? `${sn(rows[0].name)} leads with ${rows[0].v}. The top three go to the final.` : 'He shoots first. Set the number.'}</p>
           {F.moneyRack && <RackPick value={rack} onPick={i => { setRack(i); sfx('tap') }} />}
-          <button className="ag-btn ag-btn--gold tk-intro-go" onClick={shoot}>{F.moneyRack ? <>SHOOT · MONEY RACK {RACKS[rack]}</> : 'SHOOT'} <IconArrow size={16} /></button>
-          {live ? <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(recordThree(c, simThreeFor(c, rack, need.round), rack, true)) }}>SKIP · SIMULATE HIS ROUND</button>
+          <button className="ag-btn ag-btn--gold tk-intro-go" onClick={shoot}>{F.moneyRack ? <>SHOOT, MONEY RACK {RACKS[rack]}</> : 'SHOOT'} <IconArrow size={16} /></button>
+          {live ? <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(recordThree(c, simThreeFor(c, rack, need.round), rack, true)) }}>SKIP, SIMULATE HIS ROUND</button>
             : <small className="asw-sim">Mini Games are off: his round is simulated from his Jump Shot.</small>}
         </div>
       )}
@@ -383,18 +383,18 @@ function DunkContest({ c, setCareer, face, onNext }) {
   }
   if (R.shown === 0) return (
     <div className="ag-card asw-card ag-pop">
-      <span className="ag-eyebrow">ALL-STAR SATURDAY · SLAM DUNK CONTEST · THE FIELD</span>
+      <span className="ag-eyebrow">SLAM DUNK CONTEST</span>
       <h3 className="asw-title">Four dunkers</h3>
-      <p className="cr-note">Two dunks each in the first round, three tries to land each one. Five judges score every dunk from 6 to 10. The top two go to the final, two more dunks, the best total wins.</p>
+      <p className="cr-note">Two dunks each, three tries at each one. The top two go to the final.</p>
       <Board rows={P.field} face={face} title="THE DUNKERS" sn={sn} bare />
       <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { R.setShown(1); sfx('whistle') }}>TO THE FLOOR <IconArrow size={16} /></button>
     </div>
   )
   return (
     <div className="ag-card asw-card ag-pop">
-      <span className="ag-eyebrow">ALL-STAR SATURDAY · SLAM DUNK CONTEST · {round === 'final' ? 'FINAL' : 'FIRST ROUND'}</span>
+      <span className="ag-eyebrow">SLAM DUNK CONTEST, {round === 'final' ? 'FINAL' : 'FIRST ROUND'}</span>
       {champ && P.standings ? <Standings rows={P.standings} face={face} sn={sn} dunk />
-        : <Board rows={rows} face={face} through={round === 'r1' ? through : null} title={round === 'final' ? 'THE FINAL · TWO DUNKS' : 'FIRST ROUND · TOP 2 GO THROUGH'} sn={sn} />}
+        : <Board rows={rows} face={face} through={round === 'r1' ? through : null} title={round === 'final' ? 'THE FINAL, TWO DUNKS' : 'FIRST ROUND, TOP 2 GO THROUGH'} sn={sn} />}
       {e && e.kind === 'dunk' && (
         <div key={R.shown} className={`asw-dunk${e.me ? ' is-me' : ''}`}>
           <div className="asw-dunk-top"><span className="asw-dunk-who">{e.me ? e.who.name : sn(e.who.name)}</span><Tier t={e.tier} /><Tries tries={e.tries} /></div>
@@ -411,22 +411,22 @@ function DunkContest({ c, setCareer, face, onNext }) {
       )}
       {need && !cur && (
         <div className="asw-turn">
-          <span className="ag-eyebrow">{need.label} · DUNK {need.round.includes('off') ? '' : `${need.n} OF 2 · `}{c.name.toUpperCase()}</span>
+          <span className="ag-eyebrow">{need.label}, DUNK {need.round.includes('off') ? '' : `${need.n} OF 2, `}{c.name.toUpperCase()}</span>
           <h3 className="asw-title">{`${c.name} is up`}</h3>
           <p className="cr-note">{dunkNeedText(need, need.round.includes('off') ? [] : men.filter(m => !m.me && (cnt.get(m.name) ?? 0) < need.n).map(m => sn(m.name)))}</p>
           <button className="ag-btn ag-btn--gold tk-intro-go" onClick={go}>{live ? 'TO THE FLOOR' : 'SIMULATE THE DUNK'} <IconArrow size={16} /></button>
-          {live ? <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(simDunkFor(c, autoDunk(c, need), `${need.round}-${need.n}`)) }}>SKIP · SIMULATE THE DUNK</button>
+          {live ? <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(simDunkFor(c, autoDunk(c, need), `${need.round}-${need.n}`)) }}>SKIP, SIMULATE THE DUNK</button>
             : <small className="asw-sim">Mini Games are off: his dunks are called and simulated from his Bounce and Finishing.</small>}
         </div>
       )}
       {need && cur && (
         <div className="asw-turn">
-          <span className="ag-eyebrow">{need.label} · {dunkById(cur.dunk)?.name.toUpperCase()}</span>
+          <span className="ag-eyebrow">{need.label}, {dunkById(cur.dunk)?.name.toUpperCase()}</span>
           <div className="asw-dunk-top"><Tier t={tierOf(dunkById(cur.dunk))} /><Tries tries={cur.tries} /></div>
           <h3 className="asw-title">{cur.tries.length === 1 ? 'Off the rim. Two tries left.' : 'Missed again. One try left.'}</h3>
-          <p className="cr-note">{cur.tries.length === 1 ? 'Land it now and the judges take about a point each off what it would have scored.' : 'Nothing down in three and the judges score his best try, low 30s.'}</p>
+          <p className="cr-note">{cur.tries.length === 1 ? 'Land it now and the judges mark it down.' : 'Miss all three and the judges score his best try.'}</p>
           <button className="ag-btn ag-btn--gold tk-intro-go" onClick={again}>ATTEMPT {attempt} OF {DUNK_TRIES} <IconArrow size={16} /></button>
-          <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(simDunkFor(c, cur.dunk, `${need.round}-${need.n}`)) }}>SKIP · SIMULATE THE TRIES LEFT</button>
+          <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(simDunkFor(c, cur.dunk, `${need.round}-${need.n}`)) }}>SKIP, SIMULATE THE TRIES LEFT</button>
         </div>
       )}
       {!need && e?.kind !== 'champ' && R.shown < P.ev.length && <button className="ag-btn ag-btn--ghost asw-skip" onClick={R.skip}>SKIP AHEAD</button>}
@@ -464,11 +464,11 @@ export function AllStarResult({ c }) {
   if (!rows.length) return null
   return (
     <div className="ag-card asw-done ag-pop">
-      <span className="ag-eyebrow">GAME {c.active.asw.at} · ALL-STAR SATURDAY</span>
+      <span className="ag-eyebrow">GAME {c.active.asw.at}, ALL-STAR SATURDAY</span>
       {rows.map(r => (
         <div key={r.k} className={`asw-done-row${r.won ? ' is-won' : ''}`}>
           {r.won && <IconTrophy size={18} />}
-          <span><small>{r.k}{r.won ? ` · +${ASW_LEGACY} LEGACY` : ''}</small><b>{r.head}</b><em>{r.sub}</em></span>
+          <span><small>{r.k}{r.won ? `, +${ASW_LEGACY} LEGACY` : ''}</small><b>{r.head}</b><em>{r.sub}</em></span>
         </div>
       ))}
     </div>

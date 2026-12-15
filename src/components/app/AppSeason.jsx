@@ -135,7 +135,7 @@ export function SeasonRewards({ result, what = 'season' }) {
           <span className="ag-rewards-up-t">{after.title}</span>
         </div>
       )}
-      {!p.signedIn && <div className="ag-rewards-note">Playing as a guest — <button onClick={() => window.dispatchEvent(new CustomEvent('bap:auth'))}>sign in</button> to keep your career.</div>}
+      {!p.signedIn && <div className="ag-rewards-note">Playing as a guest. <button onClick={() => window.dispatchEvent(new CustomEvent('bap:auth'))}>Sign in</button> to keep your career.</div>}
       {s.missions?.length > 0 && (
         <div className="ag-rewards-missions">
           {s.missions.map(m => {

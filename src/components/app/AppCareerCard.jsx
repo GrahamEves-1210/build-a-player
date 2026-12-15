@@ -57,7 +57,7 @@ export default function AppCareerCard({ user }) {
       <Suspense fallback={<div className="ag-cards-tile" />}><CardsStrip /></Suspense>
       {(p.stats?.online?.played ?? 0) > 0 && (
         <button className="pf2-online" onClick={() => nav('online')}>
-          <span><TierBadge rating={p.stats.online.rating} /> {p.stats.online.played} ONLINE GAMES · BEST {p.stats.online.best}</span><IconArrow size={13} />
+          <span><TierBadge rating={p.stats.online.rating} /> {p.stats.online.played} ONLINE GAMES, BEST {p.stats.online.best}</span><IconArrow size={13} />
         </button>
       )}
     </section>

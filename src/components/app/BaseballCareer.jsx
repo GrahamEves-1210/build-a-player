@@ -38,7 +38,7 @@ export function baseballSeasonLine(r) {
   return (r.position === 'pit'
     ? [war, `${num(r.season_ints)} W`, Number(r.ppg) > 0 || r.ppg === 0 ? `${num(r.ppg).toFixed(2)} ERA` : null, `${num(r.season_tds)} K`]
     : [war, `${num(r.season_tds)} HR`, `${num(r.season_ints)} RBI`, Number(r.ppg) > 0 ? `${thr(r.ppg)} OPS` : null]
-  ).filter(Boolean).join(' · ')
+  ).filter(Boolean).join(', ')
 }
 
 function careerOf(rows, pit) {
@@ -128,7 +128,7 @@ export default function BaseballCareer({ user, show = true }) {
       {c && (
         <div className={`prf-card${at ? ' prf-card-legend' : ''} ${anim}`} style={{ animationDelay: '0.3s' }}>
           <div className="prf-card-hd">
-            <span className={`prf-card-title${at ? ' prf-card-title-legend' : ''}`}>{at ? '★ ' : ''}Career</span>
+            <span className={`prf-card-title${at ? ' prf-card-title-legend' : ''}`}>Career</span>
             <span className="prf-career-count">{c.count} season{c.count !== 1 ? 's' : ''}</span>
           </div>
           <div className="prf-career-record">
@@ -159,14 +159,14 @@ export default function BaseballCareer({ user, show = true }) {
               <span className="pbs-val">
                 {c.best.champion && <IconTrophy size="1em" className="ico-inline ico-gold" />}{c.best.champion ? ' ' : ''}
                 {baseballSeasonLine(c.best)}
-                {c.best.team_short ? ` · ${c.best.team_short} ${num(c.best.wins)}-${num(c.best.losses)}` : ''}
+                {c.best.team_short ? `, ${c.best.team_short} ${num(c.best.wins)}-${num(c.best.losses)}` : ''}
               </span>
             </div>
           )}
           {c.awards.length > 0 && (
             <div className="prf-best-season bbc-awards">
               <span className="pbs-lbl">Awards</span>
-              <span className="pbs-val">{c.awards.map(([t, k]) => `${titleCase(BASEBALL_AWARD[t])}${k > 1 ? ` ×${k}` : ''}`).join(' · ')}</span>
+              <span className="pbs-val">{c.awards.map(([t, k]) => `${titleCase(BASEBALL_AWARD[t])}${k > 1 ? ` ×${k}` : ''}`).join(', ')}</span>
             </div>
           )}
           {c.bestBuild && (
@@ -224,7 +224,7 @@ export function BaseballFriendCard({ uid }) {
           <div key={r.position} className="fr-build">
             <span className="fr-build-ovr"><b>{r.ovr ?? '–'}</b><small>OVR</small></span>
             <span className="fr-build-main">
-              <span className="fr-build-mode">Best {r.position === 'pit' ? 'Pitcher' : 'Batter'} Season · {r.game_mode === BASEBALL_MODES_DB.alltime ? 'All-Time' : 'Current'}</span>
+              <span className="fr-build-mode">Best {r.position === 'pit' ? 'Pitcher' : 'Batter'} Season, {r.game_mode === BASEBALL_MODES_DB.alltime ? 'All-Time' : 'Current'}</span>
               <span className="fr-build-arch">{baseballSeasonLine(r)}</span>
             </span>
             <span className="fr-build-rec">

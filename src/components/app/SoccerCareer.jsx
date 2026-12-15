@@ -81,7 +81,7 @@ export default function SoccerCareer({ user, show = true }) {
       {c && (
         <div className={`prf-card${wc ? ' prf-card-legend' : ''} ${anim}`} style={{ animationDelay: '0.3s' }}>
           <div className="prf-card-hd">
-            <span className={`prf-card-title${wc ? ' prf-card-title-legend' : ''}`}>{wc ? '★ ' : ''}Career</span>
+            <span className={`prf-card-title${wc ? ' prf-card-title-legend' : ''}`}>Career</span>
             <span className="prf-career-count">{c.count} {wc ? 'World Cup' : 'season'}{c.count !== 1 ? 's' : ''}</span>
           </div>
           <div className="prf-career-record">
@@ -109,8 +109,8 @@ export default function SoccerCareer({ user, show = true }) {
               <span className="pbs-lbl">{wc ? 'Best World Cup' : 'Best Season'}</span>
               <span className="pbs-val">
                 {c.best.champion && <IconTrophy size="1em" className="ico-inline ico-gold" />}{c.best.champion ? ' ' : ''}
-                {c.best.season_tds ?? 0} G · {c.best.season_ints ?? 0} A{Number(c.best.ppg) > 0 ? ` · ${(+c.best.ppg).toFixed(2)}` : ''}
-                {rowSoccerTags(c.best).includes('boot') ? ' · Golden Boot' : ''}
+                {c.best.season_tds ?? 0} G, {c.best.season_ints ?? 0} A{Number(c.best.ppg) > 0 ? `, ${(+c.best.ppg).toFixed(2)}` : ''}
+                {rowSoccerTags(c.best).includes('boot') ? ', Golden Boot' : ''}
               </span>
             </div>
           )}

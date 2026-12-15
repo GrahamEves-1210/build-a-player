@@ -59,16 +59,16 @@ export class SafeView extends Component {
 // How the season ended
 export function outcome(r) {
   if (r.sport === 'soccer') {
-    if (r.pool === 'alltime') return r.champion ? 'World Champions' : r.finish === 'Group stage' ? `Out in the group · ${soccerOrdinal(r.seed ?? 4)} in Group ${r.group ?? ''}` : /^(Runners-up|Third place|Fourth place)$/.test(r.finish ?? '') ? r.finish : `Out in the ${r.finish ?? 'knockouts'}`
+    if (r.pool === 'alltime') return r.champion ? 'World Champions' : r.finish === 'Group stage' ? `Out in the group, ${soccerOrdinal(r.seed ?? 4)} in Group ${r.group ?? ''}` : /^(Runners-up|Third place|Fourth place)$/.test(r.finish ?? '') ? r.finish : `Out in the ${r.finish ?? 'knockouts'}`
     const lg = r.league?.name ?? 'the league'
     if (r.champion) return `${lg} Champions`
-    if (r.relegated) return `Relegated · ${soccerOrdinal(r.seed)} in ${lg === 'the league' ? lg : `the ${lg}`}`
+    if (r.relegated) return `Relegated, ${soccerOrdinal(r.seed)} in ${lg === 'the league' ? lg : `the ${lg}`}`
     return `${soccerOrdinal(r.seed ?? 0)} in ${/^(La Liga|Serie A|Ligue 1|Bundesliga)$/.test(lg) ? lg : `the ${lg}`}`
   }
   if (r.sport === 'bucket') {
     if (r.champion) return 'NBA Champions'
     const last = r.rounds?.[r.rounds.length - 1]
-    if (!r.rounds?.length) return `Missed the playoffs · ${r.seed}th in the ${r.conference === 'east' ? 'East' : 'West'}`
+    if (!r.rounds?.length) return `Missed the playoffs, ${r.seed}th in the ${r.conference === 'east' ? 'East' : 'West'}`
     if (last.type === 'playin' && !last.won) return 'Out in the Play-In'
     return `Lost in the ${last.name ?? 'playoffs'}${last.opponent ? ` to ${last.opponent}` : ''}${last.wins != null ? ` (${last.wins}-${last.losses})` : ''}`
   }
@@ -82,19 +82,19 @@ export function outcome(r) {
 function fbSummary(pos, t = {}) {
   const g = k => t[k] ?? 0
   switch (pos) {
-    case 'qb': return `${g('pc')}/${g('pa')} · ${fmt(g('py'))} YDS · ${g('ptd')} TD · ${g('int')} INT`
-    case 'rb': return `${g('ra')} CAR · ${fmt(g('ry'))} YDS · ${g('rtd')} TD${g('rc') ? ` · ${g('rc')} REC` : ''}`
-    case 'wr': case 'te': return `${g('rc')} REC · ${fmt(g('ryd'))} YDS · ${g('rctd')} TD`
-    case 'dl': return `${g('sck')} SCK · ${g('tfl')} TFL · ${g('tk')} TKL`
-    case 'lb': return `${g('tk')} TKL · ${g('sck')} SCK · ${g('dint')} INT`
-    case 'ol': return `${g('sa')} SACKS ALLOWED · ${g('prs')} PRESSURES · ${g('pnk')} PANCAKES · ${g('pen')} PEN`
-    case 'db': return `${g('tk')} TKL · ${g('dint')} INT · ${g('pbu')} PBU`
+    case 'qb': return `${g('pc')}/${g('pa')}, ${fmt(g('py'))} YDS, ${g('ptd')} TD, ${g('int')} INT`
+    case 'rb': return `${g('ra')} CAR, ${fmt(g('ry'))} YDS, ${g('rtd')} TD${g('rc') ? `, ${g('rc')} REC` : ''}`
+    case 'wr': case 'te': return `${g('rc')} REC, ${fmt(g('ryd'))} YDS, ${g('rctd')} TD`
+    case 'dl': return `${g('sck')} SCK, ${g('tfl')} TFL, ${g('tk')} TKL`
+    case 'lb': return `${g('tk')} TKL, ${g('sck')} SCK, ${g('dint')} INT`
+    case 'ol': return `${g('sa')} SACKS ALLOWED, ${g('prs')} PRESSURES, ${g('pnk')} PANCAKES, ${g('pen')} PEN`
+    case 'db': return `${g('tk')} TKL, ${g('dint')} INT, ${g('pbu')} PBU`
     default: return ''
   }
 }
 function bkSummary(t = {}) {
   const gp = Math.max(1, t.gp ?? 0), pg = k => fmt(r1((t[k] ?? 0) / gp))
-  return `${pg('pts')} PTS · ${pg('reb')} REB · ${pg('ast')} AST · ${pg('mn')} MIN`
+  return `${pg('pts')} PTS, ${pg('reb')} REB, ${pg('ast')} AST, ${pg('mn')} MIN`
 }
 const FB_ORDER = ['qb', 'rb', 'wr', 'te', 'ol', 'dl', 'lb', 'db']
 const FB_GROUP = { qb: 'QUARTERBACK', rb: 'RUNNING BACKS', wr: 'RECEIVERS', te: 'TIGHT ENDS', ol: 'OFFENSIVE LINE', dl: 'DEFENSIVE LINE', lb: 'LINEBACKERS', db: 'SECONDARY' }
@@ -109,15 +109,15 @@ const TeamLine = memo(function TeamLine({ r, sport }) {
     ? [`${pct(us.fgm, us.fga)} FG`, `${pct(us.tpm, us.tpa)} 3PT`, `${fmt(r1(us.reb / gp))} REB`, `${fmt(r1(us.ast / gp))} AST`]
     : [`${fmt(Math.round(us.yds / gp))} YDS/G`, `${fmt(Math.round(them.yds / gp))} ALLOWED`, `${them.sk ?? 0} SACKS`, `${them.to ?? 0} TAKEAWAYS`]
   return (
-    <section className="sq-card sq-tl ag-pop" style={{ '--d': '40ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE TEAM · {sport === 'bucket' ? '82 GAMES' : `${gp} GAMES`}</span></div>
+    <section className="sq-card sq-tl ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE TEAM, {sport === 'bucket' ? '82 GAMES' : `${gp} GAMES`}</span></div>
       <div className="sq-tl-cells">
         <span><small>{sport === 'bucket' ? 'PPG' : 'PTS/G'}</small><b>{fmt(r1(us.pts / gp))}</b></span>
         <span><small>OPP</small><b>{fmt(r1(them.pts / gp))}</b></span>
         <span><small>OFFENSE</small><b>{teamGrade(sport, st.off)}</b>{delta(st.off, st.baseOff)}</span>
         <span><small>DEFENSE</small><b>{teamGrade(sport, st.def)}</b>{delta(st.def, st.baseDef)}</span>
       </div>
-      <p className="sq-tl-more">{more.join(' · ')}</p>
+      <p className="sq-tl-more">{more.join(', ')}</p>
     </section>
   )
 })
@@ -127,7 +127,7 @@ const BuildLines = memo(function BuildLines({ r, squad, owner, sport }) {
   const bySlot = Object.fromEntries((squad?.slots ?? []).map(s => [s.id, s]))
   const roster = r.roster
   return (
-    <section className="sq-lines ag-pop" style={{ '--d': '80ms' }}>
+    <section className="sq-lines ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">{owner.toUpperCase()}'S BUILDS</span></div>
       {r.lines.map(l => {
         const p = roster.find(x => x.s === l.id)
@@ -140,14 +140,14 @@ const BuildLines = memo(function BuildLines({ r, squad, owner, sport }) {
               <Face src={l.face} name={POS_LABEL[l.pos]} mine />
               <span className="sq-row-txt">
                 <b>{l.name ?? POS_NAME[l.pos]}</b>
-                <small>{role} · {owner}{bySlot[l.id] ? '' : ' · cut'}</small>
+                <small>{role}, {owner}{bySlot[l.id] ? '' : ', cut'}</small>
               </span>
               {l.award?.won && <span className="sq-award"><IconTrophy size={13} /> {l.award.name}</span>}
               {!l.award?.won && l.honor && <span className="sq-honor">{HONOR_NAME[l.honor]}</span>}
               <span className="sq-ovr"><b>{l.ovr}</b><small>OVR</small></span>
             </div>
             <div className="sq-stats">{l.stats.map(([k, v]) => <span key={k}><b>{fmt(v)}</b><small>{k}</small></span>)}</div>
-            {(more.length > 0 || (l.award?.won && l.honor)) && <p className="sq-line-more">{[...(l.award?.won && l.honor ? [HONOR_NAME[l.honor]] : []), ...more].join(' · ')}</p>}
+            {(more.length > 0 || (l.award?.won && l.honor)) && <p className="sq-line-more">{[...(l.award?.won && l.honor ? [HONOR_NAME[l.honor]] : []), ...more].join(', ')}</p>}
           </div>
         )
       })}
@@ -176,8 +176,8 @@ const Playoffs = memo(function Playoffs({ r, sport, games, onOpen }) {
   if (sport === 'bucket') {
     if (!r.rounds?.length) return null
     return (
-      <section className="sq-po ag-pop" style={{ '--d': '120ms' }}>
-        <div className="ag-card-head"><span className="ag-eyebrow">PLAYOFFS · {r.seed} SEED IN THE {r.conference === 'east' ? 'EAST' : 'WEST'}</span></div>
+      <section className="sq-po ag-pop">
+        <div className="ag-card-head"><span className="ag-eyebrow">PLAYOFFS, {r.seed} SEED IN THE {r.conference === 'east' ? 'EAST' : 'WEST'}</span></div>
         {r.rounds.map((x, i) => {
           const gs = games.filter(g => g.po && g.ri === i)
           const isOpen = open === i
@@ -199,7 +199,7 @@ const Playoffs = memo(function Playoffs({ r, sport, games, onOpen }) {
   if (!r.playoffs) return null
   const po = games.filter(g => g.po)
   return (
-    <section className="sq-po ag-pop" style={{ '--d': '120ms' }}>
+    <section className="sq-po ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">PLAYOFFS</span></div>
       <Bracket rounds={r.rounds} gameIdx={r.rounds.length - 1} status={r.champion ? 'champion' : 'eliminated'} hasBye={r.hasBye} />
       <div className="sq-po-games">{po.map(g => <GameRow key={`p${g.i}`} g={g} sport={sport} onOpen={onOpen} />)}</div>
@@ -213,7 +213,7 @@ const Leaders = memo(function Leaders({ r, sport, owner, faces }) {
   if (!L.length) return null
   const by = Object.fromEntries(r.roster.map(p => [p.k, p]))
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '140ms' }}>
+    <section className="sq-card ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">TEAM LEADERS</span></div>
       {L.map(x => {
         const p = by[x.k], mine = !!p?.s
@@ -221,7 +221,7 @@ const Leaders = memo(function Leaders({ r, sport, owner, faces }) {
           <div key={x.key} className={`sq-lead${mine ? ' is-mine' : ''}`}>
             <span className="sq-lead-lbl">{x.label}</span>
             <Face src={photoFor(sport, p, faces) ?? mateJersey(sport, p)} name={p?.n} mine={mine} size={28} />
-            <span className="sq-lead-who"><b>{mine ? p.n : lastName(p?.n)}</b><small>{roleOf(p, r.roster)}{mine ? ` · ${owner}` : ''}</small></span>
+            <span className="sq-lead-who"><b>{mine ? p.n : lastName(p?.n)}</b><small>{roleOf(p, r.roster)}{mine ? `, ${owner}` : ''}</small></span>
             <span className="sq-lead-val"><b>{fmt(x.val)}</b><small>{x.unit}</small></span>
           </div>
         )
@@ -236,8 +236,8 @@ const Schedule = memo(function Schedule({ sport, games, onOpen }) {
   const reg = games.filter(g => !g.po)
   const shown = sport === 'bucket' && !all ? reg.slice(-10) : reg
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '160ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">{sport === 'bucket' ? (all ? 'THE SEASON · 82 GAMES' : 'THE SEASON · LAST 10') : 'THE SEASON'}</span></div>
+    <section className="sq-card ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">{sport === 'bucket' ? (all ? 'THE SEASON, 82 GAMES' : 'THE SEASON, LAST 10') : 'THE SEASON'}</span></div>
       {sport === 'bucket' && <div className="sq-log" aria-hidden="true">{reg.map(g => <i key={g.i} className={g.won ? 'is-w' : 'is-l'} />)}</div>}
       <div className="sq-games">{shown.map(g => <GameRow key={g.i} g={g} sport={sport} onOpen={onOpen} />)}</div>
       {sport === 'bucket' && <button className="ag-btn ag-btn--ghost sq-more-btn" onClick={() => { setAll(!all); sfx('tap') }}>{all ? 'LAST 10 GAMES' : 'ALL 82 GAMES'}</button>}
@@ -252,12 +252,12 @@ const Teammates = memo(function Teammates({ r, sport }) {
   const row = p => (
     <div key={p.k} className="sq-mate">
       <Face src={photoFor(sport, p) ?? mateJersey(sport, p)} name={p.n} size={26} />
-      <span className="sq-mate-who"><b>{lastName(p.n)}</b><small>{roleOf(p, r.roster)} · {p.o}{r.honors?.[p.k] ? ` · ${HONOR_NAME[r.honors[p.k]]}` : ''}</small></span>
+      <span className="sq-mate-who"><b>{lastName(p.n)}</b><small>{roleOf(p, r.roster)}, {p.o}{r.honors?.[p.k] ? `, ${HONOR_NAME[r.honors[p.k]]}` : ''}</small></span>
       <span className="sq-mate-line">{sport === 'bucket' ? bkSummary(r.tot[p.k]) : fbSummary(p.pos, r.tot[p.k])}</span>
     </div>
   )
   return (
-    <section className="sq-card sq-mates ag-pop" style={{ '--d': '180ms' }}>
+    <section className="sq-card sq-mates ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">SURROUNDING TALENT</span></div>
       {sport === 'bucket'
         ? real.map(row)
@@ -346,7 +346,7 @@ function TeamCompare({ sport, us, them, rows, logo = null }) {
 }
 
 // The game's leaders: the best passer, runner, receiver and defender on either side
-const join = parts => parts.filter(Boolean).join(' · ')
+const join = parts => parts.filter(Boolean).join(', ')
 const FB_LEAD = [
   { k: 'Passing', ok: x => x.pa, v: x => x.py ?? 0, line: x => join([`${x.pc ?? 0}/${x.pa}`, `${fmt(x.py ?? 0)} yds`, `${x.ptd ?? 0} TD`, x.int ? `${x.int} INT` : null]) },
   { k: 'Rushing', ok: x => x.ra, v: x => x.ry ?? 0, line: x => join([`${x.ra} car`, `${fmt(x.ry ?? 0)} yds`, x.rtd ? `${x.rtd} TD` : null]) },
@@ -478,9 +478,9 @@ export function BoxSheet({ r, sport, g, box, owner, onClose = null, portal = tru
   if (!game) return null
   const oppTeam = teamOf(sport, g.opp)
   const where = g.where ?? (sport === 'bucket'
-    ? (g.po ? `${g.round} · GAME ${g.gm}` : `GAME ${g.i + 1}`)
+    ? (g.po ? `${g.round}, GAME ${g.gm}` : `GAME ${g.i + 1}`)
     : g.label)
-  const otTxt = g.ot ? ` · ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''
+  const otTxt = g.ot ? `, ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''
   const sides = [{ team: r.team, roster: r.roster, s: game.s }, ...(opp && (sport !== 'bucket' || table) ? [{ team: g.opp, roster: opp.r.roster, s: opp.game.s }] : [])]
   const mineCount = sport === 'bucket' ? r.roster.filter(p => p.s && game.s[p.k]?.mn).length : r.roster.filter(p => p.s && game.s[p.k]).length
   const teamRows = rows ?? (sport === 'bucket' ? [
@@ -498,11 +498,11 @@ export function BoxSheet({ r, sport, g, box, owner, onClose = null, portal = tru
     <div className={`ss-overlay sq-box-overlay ${className}`} onClick={e => e.target === e.currentTarget && onClose?.()}>
       <div className="ss-sheet sq-box" role={portal ? 'dialog' : 'region'} aria-modal={portal ? 'true' : undefined} aria-labelledby="sq-box-title">
         <div className="ss-head">
-          <span className="bx-where" id="sq-box-title">{where} · {g.vs ?? (g.home ? 'vs' : 'at')} {oppTeam?.name ?? g.oppName ?? g.opp}</span>
+          <span className="bx-where" id="sq-box-title">{where}, {g.vs ?? (g.home ? 'vs' : 'at')} {oppTeam?.name ?? g.oppName ?? g.opp}</span>
           {onClose && <button className="ss-close" onClick={onClose} aria-label="Close"><IconClose size={15} /></button>}
         </div>
         <LineScore sport={sport} us={r.team} them={g.opp} home={g.home} my={g.my} op={g.op} q={quarters} live={live} story={story} nick={nick} logo={logo}
-          status={status ?? `${g.tie ? 'Final · tie' : 'Final'}${otTxt}`} />
+          status={status ?? `${g.tie ? 'Final, tie' : 'Final'}${otTxt}`} />
         <TeamCompare sport={sport} us={r.team} them={g.opp} rows={teamRows} logo={logo} />
         <Leaders1 sport={sport} sides={sides} each={!!table && sides.length > 1} />
         <section className="bx-sec">
@@ -570,7 +570,7 @@ function SeasonReveal({ r, sport, games, onDone }) {
       <div className="sq-hero ag-pop" style={{ '--tc': team?.color ?? 'var(--ag-a1)' }}>
         <img className="sq-hero-logo" src={logoOf(sport, r.team)} alt="" />
         <span className="sq-hero-txt">
-          <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? ' · ALL-TIME' : ''} · {inPo ? 'PLAYOFFS' : 'REGULAR SEASON'}</span>
+          <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? ', ALL-TIME' : ''}, {inPo ? 'PLAYOFFS' : 'REGULAR SEASON'}</span>
           <b className="sq-hero-rec">{w}<i>–</i>{l}</b>
           <small className="sq-hero-out">{k < reg.length ? `${bk ? 'GAME' : 'WEEK'} ${k} OF ${reg.length}` : r.playoffs ? 'PLAYOFF BOUND' : 'MISSED THE PLAYOFFS'}</small>
         </span>
@@ -608,7 +608,7 @@ function winnerOf(w, r, owner) {
   if (!w) return null
   if (w.k) {
     const p = r.roster?.find(x => x.k === w.k)
-    return { name: p?.n ?? '—', sub: p?.s ? `${p.tag} · ${owner}` : `${p?.tag ?? ''} · ${r.team}`, mine: !!p?.s, ours: true, team: r.team }
+    return { name: p?.n ?? '—', sub: p?.s ? `${p.tag}, ${owner}` : `${p?.tag ?? ''}, ${r.team}`, mine: !!p?.s, ours: true, team: r.team }
   }
   return { name: w.name, sub: w.team, team: w.team, mine: false, ours: false }
 }
@@ -618,7 +618,7 @@ const SoccerHead = memo(function SoccerHead({ r }) {
     <div className={`sq-hero ag-pop${r.champion ? ' is-champ' : ''}`} style={{ '--tc': team?.color ?? 'var(--ag-a1)' }}>
       <TeamCrest sport="soccer" short={r.team} pool={r.pool} className="sq-hero-logo" />
       <span className="sq-hero-txt">
-        <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? ` · GROUP ${r.group ?? ''}` : r.league ? ` · ${r.league.name.toUpperCase()}` : ''}</span>
+        <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? `, GROUP ${r.group ?? ''}` : r.league ? `, ${r.league.name.toUpperCase()}` : ''}</span>
         <b className="sq-hero-rec">{r.wins}<i>–</i>{r.draws}<i>–</i>{r.losses}</b>
         <small className="sq-hero-out">{r.champion && <IconTrophy size={14} />} {outcome(r)}</small>
       </span>
@@ -633,17 +633,17 @@ const SoccerTeamLine = memo(function SoccerTeamLine({ r }) {
   const ga = r.pool === 'alltime' ? (r.fx ?? []).reduce((a, f) => a + f.op, 0) : r.ga
   const more = r.pool === 'alltime'
     ? [`${r.points} PTS IN THE GROUP`, `${r.trophies?.length ? 'WORLD CHAMPIONS' : (r.finish ?? '').toUpperCase()}`]
-    : [`${r.points} PTS`, `GD ${r.gd > 0 ? '+' : ''}${r.gd}`, ...(r.trophies?.length ? [r.trophies.join(' · ').toUpperCase()] : [])]
+    : [`${r.points} PTS`, `GD ${r.gd > 0 ? '+' : ''}${r.gd}`, ...(r.trophies?.length ? [r.trophies.join(', ').toUpperCase()] : [])]
   return (
-    <section className="sq-card sq-tl ag-pop" style={{ '--d': '40ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE SIDE · {games} {r.pool === 'alltime' ? 'MATCHES' : 'LEAGUE MATCHES'}</span></div>
+    <section className="sq-card sq-tl ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE SIDE, {games} {r.pool === 'alltime' ? 'MATCHES' : 'LEAGUE MATCHES'}</span></div>
       <div className="sq-tl-cells">
         <span><small>SCORED</small><b>{gf}</b></span>
         <span><small>CONCEDED</small><b>{ga}</b></span>
         <span><small>ATTACK</small><b>{teamGrade('soccer', st.off, r.pool)}</b>{delta(st.off, st.baseOff)}</span>
         <span><small>DEFENCE</small><b>{teamGrade('soccer', st.def, r.pool)}</b>{delta(st.def, st.baseDef)}</span>
       </div>
-      <p className="sq-tl-more">{more.filter(Boolean).join(' · ')}</p>
+      <p className="sq-tl-more">{more.filter(Boolean).join(', ')}</p>
     </section>
   )
 })
@@ -655,8 +655,8 @@ const SoccerLines = memo(function SoccerLines({ r, squad, owner }) {
   const bySlot = Object.fromEntries((squad?.slots ?? []).map(s => [s.id, s]))
   const club = r.pool !== 'alltime'
   return (
-    <section className="sq-lines ag-pop" style={{ '--d': '80ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">{owner.toUpperCase()}'S BUILDS{club ? ' · LEAGUE' : ''}</span></div>
+    <section className="sq-lines ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">{owner.toUpperCase()}'S BUILDS{club ? ', LEAGUE' : ''}</span></div>
       {r.lines.map(l => {
         const t = r.tot?.[`b:${l.id}`] ?? {}
         return (
@@ -665,14 +665,14 @@ const SoccerLines = memo(function SoccerLines({ r, squad, owner }) {
               <Face src={l.face} name={l.tag} mine />
               <span className="sq-row-txt">
                 <b>{l.name ?? 'Striker'}</b>
-                <small>{l.tag} · {owner}{bySlot[l.id] ? '' : ' · cut'}</small>
+                <small>{l.tag}, {owner}{bySlot[l.id] ? '' : ', cut'}</small>
               </span>
               {l.awards?.[0] && <span className="sq-award"><IconTrophy size={13} /> {l.awards[0].toUpperCase()}</span>}
               {!l.awards?.length && l.honor && <span className="sq-honor">{l.honor.split(' · ')[0]}</span>}
               <span className="sq-ovr"><b>{l.ovr}</b><small>OVR</small></span>
             </div>
             <div className="sq-stats">{l.stats.map(([k, v]) => <span key={k}><b>{fmt(v)}</b><small>{k}</small></span>)}</div>
-            <p className="sq-line-more">{[...(l.awards ?? []).slice(1).map(a => a.toUpperCase()), ...(l.awards?.length && l.honor ? [l.honor] : !l.awards?.length && l.honor?.includes(' · ') ? [l.honor.split(' · ').slice(1).join(' · ')] : []), ...soccerMore(t, club)].join(' · ')}</p>
+            <p className="sq-line-more">{[...(l.awards ?? []).slice(1).map(a => a.toUpperCase()), ...(l.awards?.length && l.honor ? [l.honor.replaceAll(' · ', ', ')] : !l.awards?.length && l.honor?.includes(' · ') ? [l.honor.split(' · ').slice(1).join(', ')] : []), ...soccerMore(t, club)].join(', ')}</p>
           </div>
         )
       })}
@@ -686,7 +686,7 @@ const SoccerAwards = memo(function SoccerAwards({ r, owner }) {
   if (!rows.length) return null
   const raceName = x => { const w = winnerOf(x, r, owner); return w }
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '100ms' }}>
+    <section className="sq-card ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE AWARDS</span></div>
       {rows.map(a => {
         const w = winnerOf(a.winner, r, owner)
@@ -694,7 +694,7 @@ const SoccerAwards = memo(function SoccerAwards({ r, owner }) {
           <div key={a.name} className={`sq-lead${w?.mine ? ' is-mine' : ''}`}>
             <span className="sq-lead-lbl">{a.name.toUpperCase()}</span>
             {w?.ours ? <Face src={photoFor('soccer', r.roster.find(p => p.k === a.winner.k), Object.fromEntries((r.lines ?? []).map(l => [l.id, l.face])))} name={w.name} mine={w.mine} size={28} /> : <TeamCrest sport="soccer" short={w?.team} pool={r.pool} className="sq-crest-sm" />}
-            <span className="sq-lead-who"><b>{w?.mine ? w.name : lastName(w?.name)}</b><small>{w?.sub}{a.shared ? ' · SHARED' : ''}</small></span>
+            <span className="sq-lead-who"><b>{w?.mine ? w.name : lastName(w?.name)}</b><small>{w?.sub}{a.shared ? ', SHARED' : ''}</small></span>
             {a.winner?.goals != null && <span className="sq-lead-val"><b>{a.winner.goals}</b><small>GOALS</small></span>}
           </div>
         )
@@ -722,15 +722,15 @@ const SoccerAwards = memo(function SoccerAwards({ r, owner }) {
 const SoccerMates = memo(function SoccerMates({ r }) {
   const real = (r.roster ?? []).filter(p => !p.s)
   return (
-    <section className="sq-card sq-mates ag-pop" style={{ '--d': '120ms' }}>
+    <section className="sq-card sq-mates ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">SURROUNDING TALENT</span></div>
       {real.map(p => {
         const t = r.tot?.[p.k] ?? {}, m = r.mates?.find(x => x.k === p.k)
         return (
           <div key={p.k} className="sq-mate">
             <Face src={photoFor('soccer', p)} name={p.n} size={26} />
-            <span className="sq-mate-who"><b>{lastName(p.n)}</b><small>{p.tag} · {p.o}{m?.awards?.length ? ` · ${m.awards.join(', ').toUpperCase()}` : m?.honor ? ` · ${m.honor}` : ''}</small></span>
-            <span className="sq-mate-line">{t.goals} G · {t.assists} A · {t.apps} APPS</span>
+            <span className="sq-mate-who"><b>{lastName(p.n)}</b><small>{p.tag}, {p.o}{m?.awards?.length ? `, ${m.awards.join(', ').toUpperCase()}` : m?.honor ? `, ${m.honor.replaceAll(' · ', ', ')}` : ''}</small></span>
+            <span className="sq-mate-line">{t.goals} G, {t.assists} A, {t.apps} APPS</span>
           </div>
         )
       })}
@@ -754,7 +754,7 @@ const SoccerTable = memo(function SoccerTable({ r }) {
   const shown = all || !club ? rows : rows.filter((x, i) => i < 4 || Math.abs(i - me) <= 1 || i >= size - 3)
   const zone = i => (!club ? (i < 2 ? ' is-up' : '') : i < 4 ? ' is-up' : i >= size - 3 ? ' is-down' : '')
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '140ms' }}>
+    <section className="sq-card ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">{club ? (r.league?.name ?? 'THE LEAGUE').toUpperCase() : `GROUP ${r.group ?? ''}`}</span></div>
       <div className="sq-table" role="table">
         <div className="sq-table-row sq-table-head" role="row"><span>#</span><span>{club ? 'CLUB' : 'NATION'}</span><span>P</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>PTS</span></div>
@@ -784,10 +784,10 @@ const SoccerCups = memo(function SoccerCups({ r }) {
     : [['THE KNOCKOUTS', ties, r.finish]]
   if (!groups.some(([, list, res]) => list.length || res)) return null
   return (
-    <section className="sq-po ag-pop" style={{ '--d': '160ms' }}>
+    <section className="sq-po ag-pop">
       {groups.map(([name, list, res, place]) => (
         <div key={name} className="sq-cup">
-          <div className="ag-card-head"><span className="ag-eyebrow">{String(name).toUpperCase()}{res ? ` · ${String(res).toUpperCase()}` : ''}</span></div>
+          <div className="ag-card-head"><span className="ag-eyebrow">{String(name).toUpperCase()}{res ? `, ${String(res).toUpperCase()}` : ''}</span></div>
           {place != null && <p className="sq-cup-note">{soccerOrdinal(place)} in the league phase</p>}
           {list.map((x, i) => (
             <div key={i} className={`sq-po-row${x.won ? ' is-w' : ' is-l'}`}>
@@ -808,7 +808,7 @@ function SoccerGameRow({ g, r, onOpen }) {
   const res = g.won ? 'W' : g.drawn ? 'D' : 'L'
   return (
     <Tag className={`sq-game${g.won ? ' is-w' : g.drawn ? ' is-d' : ' is-l'}${g.po ? ' is-po' : ''}`} {...(onOpen && { onClick: () => onOpen(g), 'aria-label': `${g.label}, ${g.home ? 'vs' : 'at'} ${g.oppName ?? g.opp}, ${g.my} to ${g.op}` })}>
-      <span className="sq-game-lbl">{g.comp === 'league' ? g.label : (SOCCER_ROUND[g.comp] === 'WORLD CUP' ? g.label : `${g.comp === 'cup' ? 'CUP' : g.comp.toUpperCase()} · ${g.label}`).replace('LEAGUE PHASE', 'LP').replace('MATCHDAY ', 'MD')}</span>
+      <span className="sq-game-lbl">{g.comp === 'league' ? g.label : (SOCCER_ROUND[g.comp] === 'WORLD CUP' ? g.label : `${g.comp === 'cup' ? 'CUP' : g.comp.toUpperCase()}, ${g.label}`).replace('LEAGUE PHASE', 'LP').replace('MATCHDAY ', 'MD')}</span>
       <TeamCrest sport="soccer" short={g.opp} pool={r.pool} />
       <span className="sq-game-opp">{g.neutral || g.home ? 'v' : 'at'} {g.oppName ?? g.opp}</span>
       <b className="sq-game-res"><i>{res}</i> {g.my}-{g.op}{g.sh ? ` (${g.sh[0]}-${g.sh[1]} P)` : g.et ? ' AET' : ''}</b>
@@ -822,7 +822,7 @@ const SoccerSchedule = memo(function SoccerSchedule({ r, games, onOpen }) {
   const tabs = club ? [['league', 'LEAGUE'], ['cups', 'CUP AND EUROPE']] : null
   const shown = !club ? games : comp === 'league' ? games.filter(g => g.comp === 'league') : games.filter(g => g.comp !== 'league')
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '180ms' }}>
+    <section className="sq-card ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">{club ? 'EVERY MATCH' : 'THE WORLD CUP'}</span></div>
       {tabs && (
         <div className="ag-seg sq-seg" role="tablist" aria-label="Competition">
@@ -843,21 +843,21 @@ function SoccerMatchSheet({ r, g, owner, faces, onClose }) {
     <div className="ss-overlay sq-box-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ss-sheet sq-box" role="dialog" aria-modal="true" aria-labelledby="sq-box-title">
         <div className="ss-head">
-          <span className="ag-eyebrow">{g.label} · {g.neutral ? 'V' : g.home ? 'VS' : 'AT'} {(g.oppName ?? g.opp ?? '').toUpperCase()}</span>
+          <span className="ag-eyebrow">{g.label}, {g.neutral ? 'V' : g.home ? 'VS' : 'AT'} {(g.oppName ?? g.opp ?? '').toUpperCase()}</span>
           <button className="ss-close" onClick={onClose} aria-label="Close"><IconClose size={15} /></button>
         </div>
         <div className={`sq-box-score${g.won ? ' is-w' : ' is-l'}`} id="sq-box-title">
           <span className="sq-box-team"><TeamCrest sport="soccer" short={r.team} pool={r.pool} /><b>{badged('soccer', r.team, r.pool) ? clubWord(teamOf('soccer', r.team, r.pool)?.name, true) : r.team}</b></span>
           <span className="sq-box-pts"><b>{g.my}</b><i>–</i><b>{g.op}</b></span>
           <span className="sq-box-team"><TeamCrest sport="soccer" short={g.opp} pool={r.pool} /><b>{badged('soccer', g.opp, r.pool) ? clubWord(teamOf('soccer', g.opp, r.pool)?.name, true) : g.opp}</b></span>
-          <span className="sq-box-final">{g.won ? 'WIN' : g.drawn ? 'DRAW' : 'LOSS'}{g.sh ? ` · ${g.sh[0]}-${g.sh[1]} ON PENS` : g.et ? ' · AFTER EXTRA TIME' : ''}</span>
+          <span className="sq-box-final">{g.won ? 'WIN' : g.drawn ? 'DRAW' : 'LOSS'}{g.sh ? `, ${g.sh[0]}-${g.sh[1]} ON PENS` : g.et ? ', AFTER EXTRA TIME' : ''}</span>
         </div>
         <div className="sq-box-sec">
           <span className="sq-box-h">{(team?.name ?? r.team).toUpperCase()} UP FRONT</span>
           {men.map(({ p, mins, goals, assists, rating }) => (
             <div key={p.k} className={`sq-box-me${mins ? '' : ' is-dnp'}`}>
               <Face src={p.s ? faces[p.s] : photoFor('soccer', p)} name={p.s ? p.tag : p.n} mine={!!p.s} size={32} />
-              <span className="sq-row-txt"><b>{p.s ? p.n : lastName(p.n)}</b><small>{p.tag}{p.s ? ` · ${owner}` : ''}</small></span>
+              <span className="sq-row-txt"><b>{p.s ? p.n : lastName(p.n)}</b><small>{p.tag}{p.s ? `, ${owner}` : ''}</small></span>
               <span className="sq-box-me-cells">{mins
                 ? [['MIN', mins], ['G', goals], ['A', assists], ['RTG', rating ? fmt(r1(rating)) : '—']].map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)
                 : <span className="sq-bt-dnp">DID NOT PLAY</span>}</span>
@@ -896,9 +896,9 @@ function SoccerReveal({ r, games, onDone }) {
       <div className="sq-hero ag-pop" style={{ '--tc': team?.color ?? 'var(--ag-a1)' }}>
         <TeamCrest sport="soccer" short={r.team} pool={r.pool} className="sq-hero-logo" />
         <span className="sq-hero-txt">
-          <span className="ag-eyebrow">{team?.name ?? r.team} · {club ? (r.league?.name ?? 'THE LEAGUE').toUpperCase() : 'THE WORLD CUP'}</span>
+          <span className="ag-eyebrow">{team?.name ?? r.team}, {club ? (r.league?.name ?? 'THE LEAGUE').toUpperCase() : 'THE WORLD CUP'}</span>
           <b className="sq-hero-rec">{w}<i>–</i>{d}<i>–</i>{l}</b>
-          <small className="sq-hero-out">{k < main.length ? `${club ? 'MATCHWEEK' : 'MATCH'} ${k} OF ${main.length}${club ? ` · ${w * 3 + d} PTS` : ''}` : outcome(r)}</small>
+          <small className="sq-hero-out">{k < main.length ? `${club ? 'MATCHWEEK' : 'MATCH'} ${k} OF ${main.length}${club ? `, ${w * 3 + d} PTS` : ''}` : outcome(r)}</small>
         </span>
       </div>
       <section className="sq-po">
@@ -966,7 +966,7 @@ function SquadTeamResult({ sport, squad, owner, rewards, reveal = false, onRevea
       <div className={`sq-hero ag-pop${r.champion ? ' is-champ' : ''}`} style={{ '--tc': team?.color ?? 'var(--ag-a1)' }}>
         <img className="sq-hero-logo" src={logoOf(sport, r.team)} alt="" />
         <span className="sq-hero-txt">
-          <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? ' · ALL-TIME' : ''}</span>
+          <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? ', ALL-TIME' : ''}</span>
           <b className="sq-hero-rec">{r.wins}<i>–</i>{r.losses}</b>
           <small className="sq-hero-out">{r.champion && <IconTrophy size={14} />} {outcome(r)}</small>
         </span>

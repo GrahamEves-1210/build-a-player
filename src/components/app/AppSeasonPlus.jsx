@@ -78,7 +78,7 @@ export function NowCard({ game, pos, sport, team, logoFor, idx, total }) {
   return (
     <div key={game.wk ?? game.g} className={`sm-now${game.won ? ' is-w' : ' is-l'}${game.sat ? ' is-sat' : ''}`}>
       <div className="sm-now-top">
-        <span className="ag-eyebrow">{sport === 'bucket' ? `GAME ${game.g}` : `WEEK ${game.wk}`} · {game.home ? 'HOME' : 'AWAY'}</span>
+        <span className="ag-eyebrow">{sport === 'bucket' ? `GAME ${game.g}` : `WEEK ${game.wk}`}, {game.home ? 'HOME' : 'AWAY'}</span>
         <span className={`sm-now-badge${game.won ? ' is-w' : ' is-l'}`}>{game.won ? 'W' : 'L'}</span>
       </div>
       <div className="sm-now-match">
@@ -125,7 +125,7 @@ export function Milestones({ items }) {
 // goes on its own
 export function RecordOverlay({ record, name, onClose }) {
   return (
-    <AwardCard eyebrow="All-time record" kicker="New record" title={record.label} deck={`Was ${record.value} · ${record.holder}`}
+    <AwardCard eyebrow="All-time record" title={record.label} deck={`Was ${record.value}, ${record.holder}`}
       who={name} stats={[[record.got, 'New mark'], [record.value, 'Old mark']]} sound auto={5200} onClose={onClose} />
   )
 }
@@ -154,7 +154,7 @@ export function Leaders({ sport, pos, pool, seed, you, league = null }) {
   if (!board) return null
   return (
     <div className="sm-leaders ag-pop">
-      <div className="sm-leaders-head"><span className="ag-eyebrow">LEAGUE LEADERS · {board.label}</span><span className="sm-leaders-rank"><NameTag name={you.name || 'Guest'} self />: #{board.rank}</span></div>
+      <div className="sm-leaders-head"><span className="ag-eyebrow">LEAGUE LEADERS, {board.label}</span><span className="sm-leaders-rank"><NameTag name={you.name || 'Guest'} self />: #{board.rank}</span></div>
       {board.rows.map((r, i) => (
         <div key={r.name} className={`sm-leader${r.me ? ' is-me' : ''}`}>
           <span className="sm-leader-n">{r.rank ?? i + 1}</span>
@@ -175,7 +175,7 @@ export function StretchCard({ games, from, to, pos }) {
   const best = [...slice].sort((a, b) => b.pts - a.pts)[0]
   return (
     <div className={`sm-stretch${w >= slice.length - w ? ' is-w' : ' is-l'} ag-pop`}>
-      <span className="ag-eyebrow">{slice.length >= 10 ? 'LAST 10 GAMES' : `FIRST ${slice.length} ${slice.length === 1 ? 'GAME' : 'GAMES'}`} · {from + 1}–{to}</span>
+      <span className="ag-eyebrow">{slice.length >= 10 ? 'LAST 10 GAMES' : `FIRST ${slice.length} ${slice.length === 1 ? 'GAME' : 'GAMES'}`}, {from + 1}–{to}</span>
       <div className="sm-stretch-row">
         <span className="sm-stretch-rec"><b>{w}</b>–<b>{slice.length - w}</b></span>
         <span className="sm-stretch-stat"><b>{avg('pts')}</b><small>PPG</small></span>
@@ -200,10 +200,10 @@ export function SeasonStory({ story, pos, sport, name }) {
         {moments.map((m, i) => (
           <div key={i} className="sm-story-moment">
             <span className="sm-story-at">{m.stop.kind === 'playoffs' ? 'PLAYOFFS' : sport === 'bucket' ? `GM ${m.stop.at}` : `WK ${m.stop.at}`}</span>
-            <span className="sm-story-txt"><b>{m.moment.title}</b> — {m.option.label}{m.outcome ? <i className={m.outcome.hit ? ' is-hit' : ' is-miss'}> · {m.outcome.hit ? 'paid off' : 'backfired'}</i> : null}</span>
+            <span className="sm-story-txt"><b>{m.moment.title}</b>: {m.option.label}{m.outcome ? <i className={m.outcome.hit ? ' is-hit' : ' is-miss'}>, {m.outcome.hit ? 'paid off' : 'backfired'}</i> : null}</span>
           </div>
         ))}
-        {moments.length === 0 && milestones.length === 0 && top.length === 0 && <div className="sm-story-moment"><span className="sm-story-at">—</span><span className="sm-story-txt">A straight run, no surprises.</span></div>}
+        {moments.length === 0 && milestones.length === 0 && top.length === 0 && <div className="sm-story-moment"><span className="sm-story-at">—</span><span className="sm-story-txt">No key moments</span></div>}
       </div>
       {milestones.length > 0 && <div className="sm-ms">{milestones.map(m => <span key={m.id} className={`sm-ms-chip${m.big ? ' is-big' : ''}`}><IconStar size={11} /> {m.label}</span>)}</div>}
       {top.length > 0 && <div className="sm-story-wire">{top.map((h, i) => <div key={i}><span className="sm-wire-tag">WIRE</span> {h.text}</div>)}</div>}

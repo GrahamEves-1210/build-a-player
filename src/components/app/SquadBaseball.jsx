@@ -55,7 +55,7 @@ function SpotCard({ x, i, owner, order, mover, xy }) {
       <span className="sq-spot-lbl">{sp.label}</span>
       {order != null && <span className="sqb-order">{order}</span>}
       <b className="sq-spot-name">{s ? nameOf('bat', s.build) : x.real ? lastName(x.real.name) : 'Platoon'}</b>
-      <small className="sq-spot-ovr">{s ? `${ovrOf('bat', s.build)} · ${owner}` : x.real ? `${x.real.ovr}${x.moved ? ` · from ${x.real.role}` : ''}` : 'Bench bats'}</small>
+      <small className="sq-spot-ovr">{s ? `${ovrOf('bat', s.build)}, ${owner}` : x.real ? `${x.real.ovr}${x.moved ? `, from ${x.real.role}` : ''}` : 'Bench bats'}</small>
     </button>
   )
 }
@@ -67,8 +67,8 @@ export function BaseballBoard({ squad, setSquad, owner }) {
   const pen = L.pen.filter(p => p.role === 'SP' || p.role === 'CL')
   return (
     <>
-      <section className="sq-board-wrap sqb-wrap ag-pop" style={{ '--d': '80ms' }}>
-        <div className="ag-card-head"><span className="ag-eyebrow">THE LINEUP · {owner.toUpperCase()}'S BUILDS IN RED</span></div>
+      <section className="sq-board-wrap sqb-wrap ag-pop">
+        <div className="ag-card-head"><span className="ag-eyebrow">THE LINEUP, {owner.toUpperCase()}'S BUILDS IN RED</span></div>
         <div className="sq-board sqb-field">
           <svg className="sq-court sqb-diamond" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M50 92 L2 44 M50 92 L98 44" />
@@ -82,7 +82,7 @@ export function BaseballBoard({ squad, setSquad, owner }) {
         <p className="sq-board-note">{mover.sel ? 'Now tap the spot to move them to.' : 'Tap a build, then another spot to move it. A regular who loses his spot moves to an open one, or goes to the bench.'}</p>
         {L.benched.length > 0 && <span className="sq-bench">To the bench: {L.benched.map(p => lastName(p.name)).join(', ')}</span>}
       </section>
-      <section className="sq-card sqb-card ag-pop" style={{ '--d': '100ms' }}>
+      <section className="sq-card sqb-card ag-pop">
         <div className="ag-card-head"><span className="ag-eyebrow">THE BATTING ORDER</span></div>
         {card.map(({ i, x, n }) => {
           const s = x.you
@@ -90,13 +90,13 @@ export function BaseballBoard({ squad, setSquad, owner }) {
             <div key={i} className={`sqb-row${s ? ' is-mine' : ''}${x.open ? ' is-open' : ''}`}>
               <span className="sqb-row-n">{n}</span>
               {s ? <Face src={faceOf(s.build)} name={BASEBALL_SPOTS[i].label} mine size={28} /> : <Face src={x.real?.photo} name={x.real?.name ?? '–'} size={28} />}
-              <span className="sqb-row-who"><b>{s ? nameOf('bat', s.build) : x.real ? x.real.name : 'Platoon'}</b><small>{BASEBALL_SPOTS[i].label}{s ? ` · ${owner}` : x.real ? '' : ' · the club\'s bench bats'}</small></span>
+              <span className="sqb-row-who"><b>{s ? nameOf('bat', s.build) : x.real ? x.real.name : 'Platoon'}</b><small>{BASEBALL_SPOTS[i].label}{s ? `, ${owner}` : x.real ? '' : ', the club\'s bench bats'}</small></span>
               <span className="sqb-row-o">{s ? ovrOf('bat', s.build) : x.real?.ovr ?? ''}</span>
             </div>
           )
         })}
       </section>
-      <section className="sq-card sqb-card ag-pop" style={{ '--d': '120ms' }}>
+      <section className="sq-card sqb-card ag-pop">
         <div className="ag-card-head"><span className="ag-eyebrow">THE ROTATION AND THE CLOSER</span></div>
         {PIT_SPOTS.map(i => {
           const x = L.spots[i], s = x.you, sp = BASEBALL_SPOTS[i]
@@ -108,7 +108,7 @@ export function BaseballBoard({ squad, setSquad, owner }) {
               {s ? <Face src={faceOf(s.build)} name={sp.label} mine size={28} /> : <Face src={x.real?.photo} name={x.real?.name ?? '–'} size={28} />}
               <span className="sqb-row-who">
                 <b>{s ? nameOf('pit', s.build) : x.real ? x.real.name : sp.role === 'SP' ? 'Spot starter' : 'Closer by committee'}</b>
-                <small>{sp.name}{s ? ` · ${owner}` : ''}{s && sp.role === 'SP' && lowStamina(s.build) ? ' · SHORT OUTINGS' : ''}</small>
+                <small>{sp.name}{s ? `, ${owner}` : ''}{s && sp.role === 'SP' && lowStamina(s.build) ? ', SHORT OUTINGS' : ''}</small>
               </span>
               <span className="sqb-row-o">{s ? ovrOf('pit', s.build, sp.role) : x.real?.ovr ?? ''}</span>
             </button>
@@ -125,9 +125,9 @@ export function baseballOutcome(r) {
   const series = (r.rounds ?? []).filter(x => x.type === 'series')
   const last = series[series.length - 1]
   if (r.champion) return 'World Series Champions'
-  if (!r.playoffs) return `Missed the postseason · ${ord(r.divRank ?? 5)} in the ${r.league ?? ''} ${r.division ?? ''}${r.gb ? `, ${r.gb} GB` : ''}`
+  if (!r.playoffs) return `Missed the postseason, ${ord(r.divRank ?? 5)} in the ${r.league ?? ''} ${r.division ?? ''}${r.gb ? `, ${r.gb} GB` : ''}`
   if (!last) return 'Postseason'
-  if (last.short === 'WS') return `${r.league} Champions · lost the World Series (${last.wins}-${last.losses})`
+  if (last.short === 'WS') return `${r.league} Champions, lost the World Series (${last.wins}-${last.losses})`
   return `Lost the ${last.short} to ${last.opp} (${last.wins}-${last.losses})`
 }
 const Hero = memo(function Hero({ r, rec, sub, eyebrow }) {
@@ -136,7 +136,7 @@ const Hero = memo(function Hero({ r, rec, sub, eyebrow }) {
     <div className={`sq-hero sqb-hero ag-pop${r.champion && !sub ? ' is-champ' : ''}`} style={{ '--tc': team?.color ?? 'var(--ag-a2)' }}>
       <img className="sq-hero-logo" src={logo(r.team)} alt="" />
       <span className="sq-hero-txt">
-        <span className="ag-eyebrow">{eyebrow ?? `${team?.name ?? r.team} · ${r.league ?? ''} ${r.division ?? ''}`}</span>
+        <span className="ag-eyebrow">{eyebrow ?? `${team?.name ?? r.team}, ${r.league ?? ''} ${r.division ?? ''}`}</span>
         <b className="sq-hero-rec">{rec ? rec[0] : r.wins}<i>–</i>{rec ? rec[1] : r.losses}</b>
         <small className="sq-hero-out">{!sub && r.champion && <IconTrophy size={14} />} {sub ?? baseballOutcome(r)}</small>
       </span>
@@ -153,15 +153,15 @@ const ClubLine = memo(function ClubLine({ r, games }) {
   const diff = (r.rs ?? 0) - (r.ra ?? 0)
   const more = [`RUN DIFF ${diff > 0 ? '+' : ''}${diff}`, `HOME ${home.filter(g => g.won).length}-${home.filter(g => !g.won).length}`, `ROAD ${away.filter(g => g.won).length}-${away.filter(g => !g.won).length}`, `${best}-GAME WIN STREAK`, `${reg.filter(g => g.wo === 1).length} WALK-OFFS`]
   return (
-    <section className="sq-card sq-tl ag-pop" style={{ '--d': '40ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE CLUB · 162 GAMES</span></div>
+    <section className="sq-card sq-tl ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE CLUB, 162 GAMES</span></div>
       <div className="sq-tl-cells">
         <span><small>RUNS</small><b>{r.rs}</b></span>
         <span><small>ALLOWED</small><b>{r.ra}</b></span>
         <span><small>OFFENSE</small><b>{teamGrade('baseball', st.off)}</b>{delta(st.off, st.baseOff)}</span>
         <span><small>DEFENSE</small><b>{teamGrade('baseball', st.def)}</b>{delta(st.def, st.baseDef)}</span>
       </div>
-      <p className="sq-tl-more">{more.join(' · ')}</p>
+      <p className="sq-tl-more">{more.join(', ')}</p>
     </section>
   )
 })
@@ -169,7 +169,7 @@ const BuildLines = memo(function BuildLines({ r, squad, owner }) {
   const bySlot = Object.fromEntries((squad?.slots ?? []).map(s => [s.id, s]))
   const byK = Object.fromEntries((r.roster ?? []).map(p => [p.k, p]))
   return (
-    <section className="sq-lines ag-pop" style={{ '--d': '80ms' }}>
+    <section className="sq-lines ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">{owner.toUpperCase()}'S BUILDS</span></div>
       {r.lines.map(l => {
         const p = byK[`b:${l.id}`], t = r.tot?.[`b:${l.id}`] ?? {}
@@ -181,14 +181,14 @@ const BuildLines = memo(function BuildLines({ r, squad, owner }) {
               <Face src={l.face} name={l.tag} mine />
               <span className="sq-row-txt">
                 <b>{l.name ?? BASEBALL_SPOTS[l.spot]?.name}</b>
-                <small>{l.tag}{p?.order ? ` · BATS ${ord(p.order).toUpperCase()}` : ''} · {owner}{bySlot[l.id] ? '' : ' · cut'}</small>
+                <small>{l.tag}{p?.order ? `, BATS ${ord(p.order).toUpperCase()}` : ''}, {owner}{bySlot[l.id] ? '' : ', cut'}</small>
               </span>
               {l.award?.won && <span className="sq-award"><IconTrophy size={13} /> {l.award.name.toUpperCase()}</span>}
               {!l.award?.won && l.honor && <span className="sq-honor">{l.honor}</span>}
               <span className="sq-ovr"><b>{l.ovr}</b><small>OVR</small></span>
             </div>
             <div className="sq-stats">{l.stats.map(([k, v]) => <span key={k}><b>{fmt(v)}</b><small>{k}</small></span>)}</div>
-            <p className="sq-line-more">{[...extra, ...ps, ...moreLine(p ?? { pos: l.pos, role: l.role }, t)].join(' · ')}</p>
+            <p className="sq-line-more">{[...extra, ...ps, ...moreLine(p ?? { pos: l.pos, role: l.role }, t)].join(', ')}</p>
           </div>
         )
       })}
@@ -202,9 +202,9 @@ function whoOf(w, r, owner, faces) {
   if (w.k) {
     const p = r.roster?.find(x => x.k === w.k)
     const mine = !!p?.s
-    return { name: mine ? p.n : lastName(p?.n), sub: `${p?.tag ?? ''} · ${mine ? owner : r.team}`, mine, face: mine ? faces[p.s] : photoOf(p), t: r.tot?.[w.k], pos: p?.pos }
+    return { name: mine ? p.n : lastName(p?.n), sub: `${p?.tag ?? ''}, ${mine ? owner : r.team}`, mine, face: mine ? faces[p.s] : photoOf(p), t: r.tot?.[w.k], pos: p?.pos }
   }
-  return { name: lastName(w.name), sub: `${w.role ?? ''} · ${w.team ?? ''}`, team: w.team, t: w, pos: w.hr != null ? 'bat' : 'pit' }
+  return { name: lastName(w.name), sub: `${w.role ?? ''}, ${w.team ?? ''}`, team: w.team, t: w, pos: w.hr != null ? 'bat' : 'pit' }
 }
 const AWARD_ROWS = [['mvp', 'MVP'], ['cyYoung', 'CY YOUNG'], ['roy', 'ROOKIE'], ['reliever', 'RELIEVER'], ['hankAaron', 'HANK AARON'], ['tripleCrown', 'TRIPLE CROWN'], ['wsMvp', 'WS MVP'], ['lcsMvp', 'LCS MVP']]
 const Awards = memo(function Awards({ r, owner, faces }) {
@@ -213,8 +213,8 @@ const Awards = memo(function Awards({ r, owner, faces }) {
   if (!rows.length) return null
   const val = w => (w?.t ? (w.pos === 'bat' ? [w.t.war != null ? (+w.t.war).toFixed(1) : '—', 'WAR'] : (w.t.sv ?? 0) >= 15 ? [w.t.sv, 'SV'] : [(w.t.era ?? 0).toFixed(2), 'ERA']) : null)
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '100ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE AWARDS · {r.league}</span></div>
+    <section className="sq-card ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE AWARDS, {r.league}</span></div>
       {rows.map(([k, label]) => {
         const w = whoOf(A[k].winner, r, owner, faces), v = val(w)
         return (
@@ -236,7 +236,7 @@ const Awards = memo(function Awards({ r, owner, faces }) {
               <div key={`${x.k ?? x.name}-${i}`} className={`sqb-race-row${mine ? ' is-mine' : ''}${p ? ' is-ours' : ''}`}>
                 <span className="sqb-race-n">{i + 1}</span>
                 <Crest short={x.team ?? r.team} size={20} />
-                <span className="sqb-race-who"><b>{mine ? p.n : lastName(p?.n ?? x.name)}</b>{mine && <small>{p.tag} · {owner}</small>}</span>
+                <span className="sqb-race-who"><b>{mine ? p.n : lastName(p?.n ?? x.name)}</b>{mine && <small>{p.tag}, {owner}</small>}</span>
                 <b className="sqb-race-v">{x.hr}</b>
               </div>
             )
@@ -252,10 +252,10 @@ const October = memo(function October({ r, games, onOpen }) {
   const [open, setOpen] = useState(null)
   if (!r.playoffs || !r.rounds?.length) return null
   return (
-    <section className="sq-po ag-pop" style={{ '--d': '120ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">OCTOBER · {ord(r.seed ?? 6).toUpperCase()} SEED IN THE {r.league}</span></div>
+    <section className="sq-po ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">OCTOBER, {ord(r.seed ?? 6).toUpperCase()} SEED IN THE {r.league}</span></div>
       {r.rounds.map((x, i) => {
-        if (x.type === 'bye') return <div key={i} className="sq-po-row is-w"><span>{x.short} · BYE</span><span /><b>—</b></div>
+        if (x.type === 'bye') return <div key={i} className="sq-po-row is-w"><span>{x.short}, BYE</span><span /><b>—</b></div>
         const isOpen = open === i
         const gs = games.filter(g => g.po && g.ri === i)
         return (
@@ -287,7 +287,7 @@ const Standings = memo(function Standings({ r }) {
   // (the wild cards: the three after the division winners, and the next three chasing them)
   const wild = (r.wild ?? []).filter(x => !(x.cl === 'division' || x.cl === 'bye'))
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '140ms' }}>
+    <section className="sq-card ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">{r.league} {(r.division ?? '').toUpperCase()}</span></div>
       <div className="sqb-st" role="table">
         <div className="sqb-st-row sqb-st-head" role="row"><span>#</span><span>CLUB</span><span>W</span><span>L</span><span>GB</span></div>
@@ -311,24 +311,24 @@ const ClubLines = memo(function ClubLines({ r, owner, faces }) {
   const pits = roster.filter(p => p.pos === 'pit').sort((a, b) => a.spot - b.spot)
   const row = p => {
     const t = r.tot?.[p.k] ?? {}, mine = !!p.s
-    const line = p.pos === 'bat' ? `${rate3(t.avg)} · ${t.hr} HR · ${t.rbi} RBI · ${rate3(t.ops)}` : p.role === 'SP' ? `${t.w}-${t.l} · ${(t.era ?? 0).toFixed(2)} · ${t.k} K` : `${t.sv} SV · ${(t.era ?? 0).toFixed(2)} · ${t.k} K`
+    const line = p.pos === 'bat' ? `${rate3(t.avg)}, ${t.hr} HR, ${t.rbi} RBI, ${rate3(t.ops)}` : p.role === 'SP' ? `${t.w}-${t.l}, ${(t.era ?? 0).toFixed(2)}, ${t.k} K` : `${t.sv} SV, ${(t.era ?? 0).toFixed(2)}, ${t.k} K`
     return (
       <div key={p.k} className={`sq-mate${mine ? ' is-mine' : ''}`}>
         <Face src={mine ? faces[p.s] : photoOf(p)} name={mine ? p.tag : p.n} mine={mine} size={26} />
-        <span className="sq-mate-who"><b>{mine ? p.n : lastName(p.n)}</b><small>{p.pos === 'bat' ? `${p.order}. ` : ''}{p.tag} · {mine ? owner : p.o}{r.mates?.find(m => m.k === p.k)?.awards?.length ? ` · ${r.mates.find(m => m.k === p.k).awards[0].toUpperCase()}` : ''}</small></span>
+        <span className="sq-mate-who"><b>{mine ? p.n : lastName(p.n)}</b><small>{p.pos === 'bat' ? `${p.order}. ` : ''}{p.tag}, {mine ? owner : p.o}{r.mates?.find(m => m.k === p.k)?.awards?.length ? `, ${r.mates.find(m => m.k === p.k).awards[0].toUpperCase()}` : ''}</small></span>
         <span className="sq-mate-line">{line}</span>
       </div>
     )
   }
   const o = r.others ?? {}
   return (
-    <section className="sq-card sq-mates ag-pop" style={{ '--d': '160ms' }}>
+    <section className="sq-card sq-mates ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE CLUB'S LINES</span></div>
       <div className="sq-mates-grp"><span className="sq-mates-pos">THE LINEUP</span>{bats.map(row)}
-        <div className="sq-mate"><span className="tk-hs sq-face" style={{ width: 26, height: 26 }}>+</span><span className="sq-mate-who"><b>Platoon and bench</b><small>PINCH HITTERS, DAYS OFF</small></span><span className="sq-mate-line">{o.r ?? 0} R · {o.rbi ?? 0} RBI</span></div>
+        <div className="sq-mate"><span className="tk-hs sq-face" style={{ width: 26, height: 26 }}>+</span><span className="sq-mate-who"><b>Platoon and bench</b><small>PINCH HITTERS, DAYS OFF</small></span><span className="sq-mate-line">{o.r ?? 0} R, {o.rbi ?? 0} RBI</span></div>
       </div>
       <div className="sq-mates-grp"><span className="sq-mates-pos">THE STAFF</span>{pits.map(row)}
-        <div className="sq-mate"><span className="tk-hs sq-face" style={{ width: 26, height: 26 }}>+</span><span className="sq-mate-who"><b>The bullpen</b><small>SPOT STARTS AND RELIEF</small></span><span className="sq-mate-line">{o.w ?? 0}-{o.l ?? 0} · {o.ra ?? 0} R</span></div>
+        <div className="sq-mate"><span className="tk-hs sq-face" style={{ width: 26, height: 26 }}>+</span><span className="sq-mate-who"><b>The bullpen</b><small>SPOT STARTS AND RELIEF</small></span><span className="sq-mate-line">{o.w ?? 0}-{o.l ?? 0}, {o.ra ?? 0} R</span></div>
       </div>
     </section>
   )
@@ -355,8 +355,8 @@ const Schedule = memo(function Schedule({ games, onOpen }) {
   const [m, setM] = useState('SEP')
   const shown = reg.filter(g => monthOf(g) === m)
   return (
-    <section className="sq-card ag-pop" style={{ '--d': '180ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE SEASON · 162 GAMES</span></div>
+    <section className="sq-card ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE SEASON, 162 GAMES</span></div>
       <div className="sq-log sqb-log" aria-hidden="true">{reg.map(g => <i key={g.i} className={g.won ? 'is-w' : 'is-l'} />)}</div>
       <div className="ag-seg sq-seg sqb-months" role="tablist" aria-label="Month">
         {MONTHS.map(x => <button key={x} role="tab" aria-selected={m === x} className={m === x ? 'is-on' : ''} onClick={() => { setM(x); sfx('tap') }}>{m === x && <span className="ag-seg-pill" />}{x}</button>)}
@@ -379,19 +379,19 @@ function BoxSheet({ r, g, box, owner, faces, onClose }) {
   const restR = g.my - sum(bats, 'r'), restRbi = g.my - sum(bats, 'rbi'), penR = g.op - sum(pits, 'r')
   const opp = teamRow(g.opp)
   const name = p => (p.s ? <><Face src={faces[p.s]} name={p.tag} mine size={20} />{owner}</> : lastName(p.n))
-  const where = g.po ? `${g.round} · GAME ${g.gm}` : `${String(g.date ?? '').toUpperCase()} · GAME ${g.i + 1}`
+  const where = g.po ? `${g.round}, GAME ${g.gm}` : `${String(g.date ?? '').toUpperCase()}, GAME ${g.i + 1}`
   return createPortal(
     <div className="ss-overlay sq-box-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ss-sheet sq-box" role="dialog" aria-modal="true" aria-labelledby="sq-box-title">
         <div className="ss-head">
-          <span className="ag-eyebrow">{where} · {g.home ? 'VS' : 'AT'} {(opp?.name ?? g.opp).toUpperCase()}</span>
+          <span className="ag-eyebrow">{where}, {g.home ? 'VS' : 'AT'} {(opp?.name ?? g.opp).toUpperCase()}</span>
           <button className="ss-close" onClick={onClose} aria-label="Close"><IconClose size={15} /></button>
         </div>
         <div className={`sq-box-score${g.won ? ' is-w' : ' is-l'}`} id="sq-box-title">
           <span className="sq-box-team"><img src={logo(r.team)} alt="" /><b>{r.team}</b></span>
           <span className="sq-box-pts"><b>{g.my}</b><i>–</i><b>{g.op}</b></span>
           <span className="sq-box-team"><img src={logo(g.opp)} alt="" /><b>{g.opp}</b></span>
-          <span className="sq-box-final">{g.won ? 'WIN' : 'LOSS'}{g.wo === 1 ? ' · WALK-OFF' : g.wo === -1 ? ' · WALKED OFF' : ''}{g.ot ? ` · ${9 + g.ot} INNINGS` : ''}</span>
+          <span className="sq-box-final">{g.won ? 'WIN' : 'LOSS'}{g.wo === 1 ? ', WALK-OFF' : g.wo === -1 ? ', WALKED OFF' : ''}{g.ot ? `, ${9 + g.ot} INNINGS` : ''}</span>
         </div>
         <div className="sq-box-sec">
           <span className="sq-box-h">BATTING</span>
@@ -465,7 +465,7 @@ function Reveal({ r, games, onDone }) {
   const sub = po < 0 ? (k < reg.length ? `GAME ${k} OF 162` : r.playoffs ? 'POSTSEASON BOUND' : 'MISSED THE POSTSEASON') : 'OCTOBER'
   return (
     <div className="sq-reveal">
-      <Hero r={r} rec={[w, shown.length - w]} sub={sub} eyebrow={`${teamRow(r.team)?.name ?? r.team} · ${po < 0 ? 'REGULAR SEASON' : 'POSTSEASON'}`} />
+      <Hero r={r} rec={[w, shown.length - w]} sub={sub} eyebrow={`${teamRow(r.team)?.name ?? r.team}, ${po < 0 ? 'REGULAR SEASON' : 'POSTSEASON'}`} />
       <section className="sq-po">
         <div className="sq-log sqb-log" aria-hidden="true">{reg.map((g, i) => <i key={i} className={i < k ? (g.won ? 'is-w' : 'is-l') : ''} />)}</div>
         {po < 0 && <div className="sq-games">{shown.slice(-4).reverse().map(g => <GameRow key={g.i} g={g} />)}</div>}

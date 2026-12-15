@@ -255,10 +255,10 @@ export default function MiniGameSimple({ game, build, seed = 'x', onDone, autoSt
   if (!def) return null
   // (the traits this player has: the 40 names a QB's Legs, a lineman's Get Off)
   const owned = build ? def.traits.filter(t => build[t]) : []
-  const traitNames = (owned.length ? owned : def.traits).slice(0, 2).map(t => t.replace(/([A-Z])/g, ' $1').replace('-', ' ')).join(' · ').toUpperCase()
+  const traitNames = (owned.length ? owned : def.traits).slice(0, 2).map(t => t.replace(/([A-Z])/g, ' $1').replace('-', ' ')).join(', ').toUpperCase()
   return (
     <div className={`mg mg--simple mg--${def.kind}${result ? (result.hit ? ' is-hit' : ' is-miss') : ''}`}>
-      <div className="mg-head"><span className="ag-eyebrow">{def.title}</span><span className="mg-trait">{traitNames} · {valToGrade(real)}{hard && <i className="mg-hard">CAMP · TOUGHER</i>}</span></div>
+      <div className="mg-head"><span className="ag-eyebrow">{def.title}</span><span className="mg-trait">{traitNames}, {valToGrade(real)}{hard && <i className="mg-hard">CAMP, TOUGHER</i>}</span></div>
       {stage === 'intro' && (
         <div className="mg-intro">
           <p>{def.how}</p>
@@ -271,7 +271,7 @@ export default function MiniGameSimple({ game, build, seed = 'x', onDone, autoSt
           <Game key={tries} def={situation?.reps && def.rounds ? { ...def, rounds: situation.reps } : situation?.kicks?.length && def.n ? { ...def, n: Math.max(1, situation.kicks.filter(k => !k.xp).length) } : def} v={v} seed={tries ? `${seed}-again` : seed} build={build} pos={pos} onDone={done} />
           {result && (stat ? (
             <div className="mg-result mg-result--stat" role="status">
-              <span className="mg-official">OFFICIAL · {stat.label}</span>
+              <span className="mg-official">OFFICIAL, {stat.label}</span>
               <span className="mg-stat"><b>{stat.value}</b><i>{stat.unit}</i></span>
               <span className={`mg-verdict${result.hit ? ' is-hit' : ' is-miss'}`}>{stat.verdict ?? (result.hit ? 'GOOD' : 'BELOW THE MARK')}</span>
               {(stat.sub ?? result.note) && <small>{stat.sub ?? result.note}</small>}
@@ -287,13 +287,13 @@ export default function MiniGameSimple({ game, build, seed = 'x', onDone, autoSt
       )}
       {result && offerRedo && (
         <div className="mg-retry">
-          <button className="ag-btn ag-btn--gold" onClick={() => { sent.current = false; setFirst(result); setTries(1); setResult(null); setStat(null); setLine(null); setStage('play') }}>REDO · BETTER RUN COUNTS</button>
+          <button className="ag-btn ag-btn--gold" onClick={() => { sent.current = false; setFirst(result); setTries(1); setResult(null); setStat(null); setLine(null); setStage('play') }}>REDO, BETTER RUN COUNTS</button>
           <button className="ag-btn ag-btn--ghost" onClick={() => { unlock(); onDone?.(result) }}>KEEP IT</button>
         </div>
       )}
       {result && !result.hit && offerRetry && (
         <div className="mg-retry">
-          <WatchVideo label="WATCH VIDEO · TRY AGAIN" sub="A short video ad, then one more shot at it. Once." onReward={() => { sent.current = false; setTries(1); setResult(null); setStage('play') }} />
+          <WatchVideo label="WATCH A VIDEO TO TRY AGAIN" onReward={() => { sent.current = false; setTries(1); setResult(null); setStage('play') }} />
           <button className="ag-btn ag-btn--ghost" onClick={() => onDone?.(result)}>TAKE THE RESULT</button>
         </div>
       )}
@@ -450,7 +450,7 @@ function Taps({ v, seed, n, onDone }) {
   return (
     <div className="mg-play" onPointerDown={primary(tap)}>
       <Bar markRef={mark} zoneRef={zoneEl} fx={fx} zone={zones[i]} width={width} />
-      <Hint touch="TAP" desk="SPACE">IN THE ZONE · {i + 1} OF {n}</Hint>
+      <Hint touch="TAP" desk="SPACE">IN THE ZONE, {i + 1} OF {n}</Hint>
       <Dots n={n} of={scores} />
     </div>
   )
@@ -563,7 +563,7 @@ function Reaction({ v, seed, rounds, quick = 1, onDone }) {
     if (i + 1 >= rounds) {
       const avg = next.reduce((a, b) => a + b, 0) / rounds, made = next.filter(Boolean).length
       const hit = made >= rounds - 1
-      end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: hit ? `${made} of ${rounds} reads` : baited.current ? `${made} of ${rounds} · bit on the red` : note, out: outs.current > 0 && outs.current >= next.filter(x => !x).length, raw: { made, of: rounds } })
+      end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: hit ? `${made} of ${rounds} reads` : baited.current ? `${made} of ${rounds}, bit on the red` : note, out: outs.current > 0 && outs.current >= next.filter(x => !x).length, raw: { made, of: rounds } })
     }
     else setI(i + 1)
   }
@@ -731,8 +731,8 @@ function Route({ v, seed, onDone }) {
   useKeys({ 1: () => pick(0), 2: () => pick(1), 3: () => pick(2) })
   if (!route) return (
     <div className="mg-play mg-play--calls">
-      <div className="mg-box"><span className="mg-look">3RD & 9 · PICK THE ROUTE</span></div>
-      <Calls items={list.map(x => x[1])} sub={list.map(([id]) => (id === 'slant' ? 'Easy · a first down' : id === 'dig' ? 'Medium · a chunk play' : 'Hard · a touchdown'))} onPick={pick} btns={btns} />
+      <div className="mg-box"><span className="mg-look">3RD & 9, PICK THE ROUTE</span></div>
+      <Calls items={list.map(x => x[1])} sub={list.map(([id]) => (id === 'slant' ? 'Easy, a first down' : id === 'dig' ? 'Medium, a chunk play' : 'Hard, a touchdown'))} onPick={pick} btns={btns} />
     </div>
   )
   // (the go route is the touchdown its button promises: hit it and it's seven on the board, the way the full game reports
@@ -749,7 +749,7 @@ function Choice({ def, build, seed, onDone }) {
   if (!pick) return (
     <div className="mg-play mg-play--calls">
       <div className="mg-box"><span className="mg-look">{def.title}</span></div>
-      <Calls items={def.options.map(o => o[1])} sub={def.options.map(o => o[3].join(' · '))} onPick={choose} btns={btns} />
+      <Calls items={def.options.map(o => o[1])} sub={def.options.map(o => o[3].join(', '))} onPick={choose} btns={btns} />
     </div>
   )
   return pick.kind === 'timing' ? <Timing v={pick.v} seed={`${seed}-${pick.id}`} onDone={onDone} /> : <Lanes v={pick.v} seed={`${seed}-${pick.id}`} onDone={onDone} />
@@ -792,7 +792,7 @@ function GoalLine({ v, seed, pos, onDone }) {
   useKeys({ 1: () => choose(0), 2: () => choose(1), 3: () => choose(2), 4: () => choose(3) })
   if (!as) return (
     <div className="mg-play mg-play--calls">
-      <div className="mg-box"><span className="mg-look">4TH & GOAL · WHO HAS IT</span></div>
+      <div className="mg-box"><span className="mg-look">4TH & GOAL, WHO HAS IT</span></div>
       <Calls items={GOAL_ROLES.map(x => x[1])} sub={GOAL_ROLES.map(x => x[2])} onPick={choose} btns={btns} />
     </div>
   )
@@ -835,7 +835,7 @@ function GoalQB({ v, seed, onDone }) {
     if (j.hit) {
       say(fx.current, 'TOUCHDOWN', 'hit'); sfx('catchball'); haptic('heavy')
       setBeats([true, true])
-      end({ score: clamp(0.45 * q1 + 0.55 * j.q, 0.5, 1), hit: true, note: `${q1 >= 0.85 ? 'Quick read' : 'Got there'} · ${j.q >= 0.85 ? 'perfect ball' : 'on the ' + route.toLowerCase()} to ${id}` })
+      end({ score: clamp(0.45 * q1 + 0.55 * j.q, 0.5, 1), hit: true, note: `${q1 >= 0.85 ? 'Quick read' : 'Got there'}, ${j.q >= 0.85 ? 'perfect ball' : 'on the ' + route.toLowerCase()} to ${id}` })
     } else {
       say(fx.current, j.word === 'EARLY' ? 'OVERTHROWN' : 'BEHIND HIM', 'miss'); bad()
       setBeats([true, false])
@@ -854,7 +854,7 @@ function GoalQB({ v, seed, onDone }) {
           </button>
         ))}</div>
       ) : (
-        <BeatBar seed={`${seed}-throw`} width={zw(v) * (0.7 + 0.5 * q1)} speed={plan.speed} label={`${GOAL_MEN[plan.open][0]} · ${GOAL_MEN[plan.open][1]}`} fx={fx} onPress={thrown} />
+        <BeatBar seed={`${seed}-throw`} width={zw(v) * (0.7 + 0.5 * q1)} speed={plan.speed} label={`${GOAL_MEN[plan.open][0]}, ${GOAL_MEN[plan.open][1]}`} fx={fx} onPress={thrown} />
       )}
       <Dots n={2} of={beats} />
     </div>
@@ -901,7 +901,7 @@ function GoalCatch({ v, seed, who, onDone }) {
     if (j.hit) {
       say(fx.current, 'TOUCHDOWN', 'hit'); sfx('catchball'); haptic('heavy')
       setBeats([true, true])
-      end({ score: clamp(0.45 * q1 + 0.55 * j.q, 0.5, 1), hit: true, note: `${q1 >= 0.85 ? 'Won off the line' : 'Got free'} · ${j.q >= 0.85 ? 'hands like glue' : 'held on'}` })
+      end({ score: clamp(0.45 * q1 + 0.55 * j.q, 0.5, 1), hit: true, note: `${q1 >= 0.85 ? 'Won off the line' : 'Got free'}, ${j.q >= 0.85 ? 'hands like glue' : 'held on'}` })
     } else {
       say(fx.current, j.word === 'EARLY' ? 'OFF HIS HANDS' : 'DROPPED', 'miss'); bad()
       setBeats([true, false])
@@ -957,7 +957,7 @@ function Press({ v, seed, onDone }) {
     const left = Math.max(0, T - (ts - s.snapAt))
     if (won) { say(fx.current, 'CLEAN RELEASE', 'hit'); good(true) } else { say(fx.current, 'JAMMED', 'miss'); bad() }
     end({ score: won ? clamp(0.6 + (left / T) * 0.9, 0.6, 1) : clamp(s.peak * 0.45, 0, 0.45), hit: won, out: !won,
-      note: won ? `Free with ${(left / 1000).toFixed(1)}s to spare · ${s.swipes} swipes${s.whiffs ? ` · ${s.whiffs} whiffed` : ''}` : `Still in his hands when the ball came out · ${Math.round(s.peak * 100)}% free` })
+      note: won ? `Free with ${(left / 1000).toFixed(1)}s to spare, ${s.swipes} swipes${s.whiffs ? `, ${s.whiffs} whiffed` : ''}` : `Still in his hands when the ball came out, ${Math.round(s.peak * 100)}% free` })
   }
   // the hold: freedom leaks while he's got hands on
   useLoop(ts => {
@@ -1084,7 +1084,7 @@ function Seal({ v, seed, onDone }) {
       </div>
       <div className="mg-seal-prog"><i>SEALED</i><span ref={prog} /></div>
       <button className={`mg-foot mg-push${held ? ' is-held' : ''}`} ref={btn} aria-label="Drive">DRIVE<Kbd k="SPACE" /><Fl /></button>
-      {S.current.done ? null : live ? <Hint touch="HOLD" desk="HOLD SPACE">TO DRIVE · KEEP IT IN THE GREEN</Hint> : <Hint>SET · WAIT FOR THE SNAP</Hint>}
+      {S.current.done ? null : live ? <Hint touch="HOLD" desk="HOLD SPACE">TO DRIVE, KEEP IT IN THE GREEN</Hint> : <Hint>SET, WAIT FOR THE SNAP</Hint>}
     </div>
   )
 }
@@ -1128,7 +1128,7 @@ function Rush({ v, seed, onDone }) {
     if (i + 1 >= plan.length) {
       const made = next.filter(Boolean).length, avg = next.reduce((a, b) => a + b, 0) / plan.length
       const hit = made >= 2
-      end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: [sacks.current && `${sacks.current} sack${sacks.current === 1 ? '' : 's'}`, made - sacks.current && `${made - sacks.current} pressure${made - sacks.current === 1 ? '' : 's'}`, plan.length - made && `stopped ${plan.length - made === 1 ? 'once' : `${plan.length - made} times`}`].filter(Boolean).join(' · '), out: outs.current > 0 && outs.current >= plan.length - made, raw: { made, of: plan.length, sacks: sacks.current } })
+      end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: [sacks.current && `${sacks.current} sack${sacks.current === 1 ? '' : 's'}`, made - sacks.current && `${made - sacks.current} pressure${made - sacks.current === 1 ? '' : 's'}`, plan.length - made && `stopped ${plan.length - made === 1 ? 'once' : `${plan.length - made} times`}`].filter(Boolean).join(', '), out: outs.current > 0 && outs.current >= plan.length - made, raw: { made, of: plan.length, sacks: sacks.current } })
     } else later(() => setI(i + 1), 520)
   }
   const move = (k, e) => {
@@ -1185,7 +1185,7 @@ function Stuff({ v, seed, onDone }) {
     fr.push({ transform: at2(GAPS[p.real].x, 40), offset: (cAt + T - hand) / total })
     fr.push({ transform: at2(GAPS[p.real].x, 4), offset: 1 })
     if (back.current) { back.current.style.transform = ''; R.current.anim = glide(back.current, fr, total, hand, { fill: 'both', easing: 'linear' }) }
-    const t = setTimeout(() => { outs.current++; settle(0, `+${p.gain} · LATE`) }, cAt + T + 40 - now())
+    const t = setTimeout(() => { outs.current++; settle(0, `+${p.gain}, LATE`) }, cAt + T + 40 - now())
     return () => clearTimeout(t)
   }, [i]) // eslint-disable-line
   const settle = (s, word, k = null) => {
@@ -1204,7 +1204,7 @@ function Stuff({ v, seed, onDone }) {
     setScores(next)
     if (i + 1 >= rounds) {
       const made = next.filter(Boolean).length, avg = next.reduce((a, b) => a + b, 0) / rounds, hit = made >= rounds - 1
-      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: hit ? `${made} of ${rounds} stuffed${losses.current ? ` · ${losses.current} for a loss` : ''}` : baited.current ? `${made} of ${rounds} · bit on the cutback` : `${made} of ${rounds} stuffed`, out: outs.current > 0 && outs.current >= rounds - made, raw: { made, of: rounds } }), 250)
+      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: hit ? `${made} of ${rounds} stuffed${losses.current ? `, ${losses.current} for a loss` : ''}` : baited.current ? `${made} of ${rounds}, bit on the cutback` : `${made} of ${rounds} stuffed`, out: outs.current > 0 && outs.current >= rounds - made, raw: { made, of: rounds } }), 250)
     } else later(() => setI(i + 1), 700)
   }
   const fill = (k, e) => {
@@ -1212,11 +1212,11 @@ function Stuff({ v, seed, onDone }) {
     if (S.done) return
     const ts = pressAt(e), p = plan[i]
     if (ts < S.cAt) {
-      if (p.fake != null && k === p.fake) { baited.current = true; settle(0, `CUTBACK · +${p.gain + 3}`, k) }
-      else settle(0, `EARLY · HE CUT AWAY`, k)
+      if (p.fake != null && k === p.fake) { baited.current = true; settle(0, `CUTBACK, +${p.gain + 3}`, k) }
+      else settle(0, `EARLY, HE CUT AWAY`, k)
       return
     }
-    if (k !== p.real) { settle(0, `WRONG GAP · +${p.gain}`, k); return }
+    if (k !== p.real) { settle(0, `WRONG GAP, +${p.gain}`, k); return }
     settle(clamp(1 - Math.max(0, ts - S.cAt - REACT_FLOOR) / (T - REACT_FLOOR), 0.4, 1), null, k)
   }
   useKeys({ 1: e => fill(0, e), 2: e => fill(1, e), 3: e => fill(2, e), ArrowLeft: e => fill(0, e), ArrowUp: e => fill(1, e), ArrowDown: e => fill(1, e), ArrowRight: e => fill(2, e) })
@@ -1314,7 +1314,7 @@ function Lockdown({ v, seed, onDone }) {
     setScores(next)
     if (i + 1 >= plan.length) {
       const made = next.filter(Boolean).length, avg = next.reduce((a, b) => a + b, 0) / plan.length, hit = made >= 2
-      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: `${made} of 3 stops${bit.current ? ` · bit on ${bit.current === 1 ? 'a hesi' : `${bit.current} hesis`}` : ''}`, out: outs.current > 0 && outs.current >= 3 - made, raw: { made, of: 3 } }), 250)
+      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: `${made} of 3 stops${bit.current ? `, bit on ${bit.current === 1 ? 'a hesi' : `${bit.current} hesis`}` : ''}`, out: outs.current > 0 && outs.current >= 3 - made, raw: { made, of: 3 } }), 250)
     } else later(() => setI(i + 1), 750)
   }
   const slide = (side, e) => {
@@ -1531,7 +1531,7 @@ function Pro({ v, seed, onDone }) {
     setScores(next)
     if (i + 1 >= plan.snaps.length) {
       const P = pts.current, total = P.clean * 2 + P.hurried, hit = total >= 5, avg = next.reduce((a, b) => a + b, 0) / plan.snaps.length
-      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: [`${P.clean} clean`, P.hurried && `${P.hurried} hurried`, P.sacks && `${P.sacks} sack${P.sacks === 1 ? '' : 's'}`, P.flags && `${P.flags} false start${P.flags === 1 ? '' : 's'}`].filter(Boolean).join(' · '), out: P.sacks > 0 && !hit, raw: { made: P.clean, of: plan.snaps.length, sacks: P.sacks } }), 300)
+      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: [`${P.clean} clean`, P.hurried && `${P.hurried} hurried`, P.sacks && `${P.sacks} sack${P.sacks === 1 ? '' : 's'}`, P.flags && `${P.flags} false start${P.flags === 1 ? '' : 's'}`].filter(Boolean).join(', '), out: P.sacks > 0 && !hit, raw: { made: P.clean, of: plan.snaps.length, sacks: P.sacks } }), 300)
     } else later(() => setI(i + 1), 850)
   }
   // with him: he closes, and the ring closes on him
@@ -1607,7 +1607,7 @@ function Pro({ v, seed, onDone }) {
         <span className="mg-pt" ref={him} style={{ transform: at2(MX + s * 9, 36) }}><span className="mg-dot is-d" /></span>
         <span className="mg-pt" ref={me} style={{ transform: at2(MX, 66) }}><span className="mg-dot is-me" />{ring && <span className="mg-pro-ring" ref={ringEl} />}</span>
       </div>
-      <div className="mg-seal-prog mg-pro-hold" ref={holdEl} style={{ visibility: anchor ? 'visible' : 'hidden' }}><span /><i>ANCHOR · HOLD PUNCH</i></div>
+      <div className="mg-seal-prog mg-pro-hold" ref={holdEl} style={{ visibility: anchor ? 'visible' : 'hidden' }}><span /><i>ANCHOR, HOLD PUNCH</i></div>
       <div className="mg-sides mg-sides--pro">
         <button className="mg-side" ref={el => { btns.current[-1] = el }} onPointerDown={e => slide(-1, e)}><IconCaret dir="left" size={14} /> {s < 0 ? 'OUTSIDE' : 'INSIDE'}<Fl /></button>
         <button className="mg-side mg-side--punch" ref={el => { btns.current.P = el }} onPointerDown={primary(punchDown)} onPointerUp={punchUp} onPointerCancel={punchUp} onPointerLeave={punchUp}>PUNCH<Kbd k="SPACE" /><Fl /></button>
@@ -1686,7 +1686,7 @@ function FastBreak({ v, seed, onDone }) {
     setScores(next)
     if (i + 1 >= plan.length) {
       const made = next.filter(Boolean).length, avg = next.reduce((a, b) => a + b, 0) / plan.length, hit = made >= 2
-      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: `${made} of 3 breaks scored${reads.current ? ` · ${reads.current} jumped early` : ''}`, out: outs.current > 0 && outs.current >= 3 - made, raw: { made, of: 3 } }), 350)
+      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: `${made} of 3 breaks scored${reads.current ? `, ${reads.current} jumped early` : ''}`, out: outs.current > 0 && outs.current >= 3 - made, raw: { made, of: 3 } }), 350)
     } else later(() => setI(i + 1), 850)
   }
   const pick = (k, e) => {
@@ -1787,7 +1787,7 @@ function Oop({ v, seed, onDone }) {
     setScores(next)
     if (i + 1 >= plan.length) {
       const made = next.filter(Boolean).length, avg = next.reduce((a, b) => a + b, 0) / plan.length, hit = made >= 2
-      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: `${made} of 3 thrown down${posters.current ? ` · ${posters.current} poster${posters.current > 1 ? 's' : ''}` : ''}`, out: outs.current > 0 && outs.current >= 3 - made, raw: { made, of: 3 } }), 450)
+      later(() => end({ score: hit ? Math.max(avg, 0.5) : Math.min(avg, 0.45), hit, note: `${made} of 3 thrown down${posters.current ? `, ${posters.current} poster${posters.current > 1 ? 's' : ''}` : ''}`, out: outs.current > 0 && outs.current >= 3 - made, raw: { made, of: 3 } }), 450)
     } else later(() => setI(i + 1), 900)
   }
   const press = e => {
@@ -1866,8 +1866,8 @@ function Dash({ v, seed, onDone, unit = 'YDS', dist = 40, game = 'forty', pos = 
     const score = clamp(0.6 + (target + 0.1 - secs) / 0.25, 0, 1), hit = score >= 0.5
     if (callEl.current) callEl.current.textContent = secs.toFixed(2)
     say(fx.current, through ? (score >= 0.85 ? 'BURNER' : hit ? 'GOOD RUN' : 'SLOW') : 'TIME', hit ? 'hit' : 'miss')
-    const how = `${through ? (react < 0.25 ? 'Great jump' : react < 0.45 ? 'Clean start' : 'Slow start') : 'Pulled up'}${s.falses ? ' · false start' : ''}${s.stumbles ? ` · ${s.stumbles} stumble${s.stumbles > 1 ? 's' : ''}` : ''}`
-    end({ score, hit, note: `${secs.toFixed(2)}s · ${how}`, raw: { secs }, stat: { label: label ?? (sprint ? '3/4-COURT SPRINT' : '40-YARD DASH'), value: secs.toFixed(2), unit: 'SEC', verdict: score >= 0.85 ? 'BURNER' : hit ? 'GOOD TIME' : 'SLOW TIME', sub: how } })
+    const how = `${through ? (react < 0.25 ? 'Great jump' : react < 0.45 ? 'Clean start' : 'Slow start') : 'Pulled up'}${s.falses ? ', false start' : ''}${s.stumbles ? `, ${s.stumbles} stumble${s.stumbles > 1 ? 's' : ''}` : ''}`
+    end({ score, hit, note: `${secs.toFixed(2)}s, ${how}`, raw: { secs }, stat: { label: label ?? (sprint ? '3/4-COURT SPRINT' : '40-YARD DASH'), value: secs.toFixed(2), unit: 'SEC', verdict: score >= 0.85 ? 'BURNER' : hit ? 'GOOD TIME' : 'SLOW TIME', sub: how } })
   }
   const foot = (side, e) => {
     const s = S.current
@@ -1892,7 +1892,7 @@ function Dash({ v, seed, onDone, unit = 'YDS', dist = 40, game = 'forty', pos = 
     <div className="mg-play mg-play--dash">
       <div className="mg-box">
         <Fx r={fx} />
-        <span ref={callEl} className={`mg-call-out${phase === 'go' ? ' is-go' : ''}`}>{phase === 'set' ? (flag ? `SET · ${flag}` : 'SET') : 'GO'}</span>
+        <span ref={callEl} className={`mg-call-out${phase === 'go' ? ' is-go' : ''}`}>{phase === 'set' ? (flag ? `SET, ${flag}` : 'SET') : 'GO'}</span>
       </div>
       <div className="mg-lane"><span className="mg-runner-track" ref={runner}><span className="mg-runner" /></span><span className="mg-goal" /></div>
       <span className="mg-hint mg-yds" ref={yd}>0 {unit}</span>
@@ -1900,7 +1900,7 @@ function Dash({ v, seed, onDone, unit = 'YDS', dist = 40, game = 'forty', pos = 
         <button className="mg-foot" ref={el => { feet.current.L = el }} onPointerDown={e => foot('L', e)} aria-label="Left foot">LEFT<Kbd k="←" /><Fl /></button>
         <button className="mg-foot" ref={el => { feet.current.R = el }} onPointerDown={e => foot('R', e)} aria-label="Right foot">RIGHT<Kbd k="→" /><Fl /></button>
       </div>
-      <Hint>ON GO · LEFT, RIGHT, LEFT…</Hint>
+      <Hint>ON GO, LEFT, RIGHT, LEFT…</Hint>
     </div>
   )
 }
@@ -1927,7 +1927,7 @@ function Sneak({ v, seed, onDone }) {
     let at = 650
     setCall('SET')
     for (let k = 0; k < huts; k++) {
-      later(() => { setCall(k === 0 ? 'HUT' : `HUT ${'· HUT '.repeat(k).trim()}`); sfx('tap') }, at)
+      later(() => { setCall(k === 0 ? 'HUT' : `HUT${', HUT'.repeat(k)}`); sfx('tap') }, at)
       at += 480 + r() * 420
     }
     later(() => { const s = S.current; s.live = true; s.snapAt = now(); setLive(true); setCall('HIKE'); sfx('whistle'); haptic('medium') }, at + r() * 250)
@@ -1940,7 +1940,7 @@ function Sneak({ v, seed, onDone }) {
     const score = made ? clamp(1 - (secs - 1.2) / 2.2, 0.55, 1) : clamp(s.peak * 0.45, 0, 0.45)
     if (made) { say(fx.current, score >= 0.85 ? 'PUNCHED IT IN' : 'TOUCHDOWN', 'hit'); flash(btn.current, 'hit'); good(score >= 0.85) }
     else { say(fx.current, 'STOPPED', 'miss'); bad() }
-    end({ score, hit: made, note: made ? `Over in ${secs.toFixed(1)}s · ${jump < 0.25 ? 'great get-off' : jump < 0.45 ? 'good get-off' : 'slow get-off'}` : s.offside > 1 ? 'Offside twice.' : `Stopped short · ${Math.round(s.peak * 100)}% of the way`, raw: made ? { pts: 7 } : null })   // (punched in: 7 on the board)
+    end({ score, hit: made, note: made ? `Over in ${secs.toFixed(1)}s, ${jump < 0.25 ? 'great get-off' : jump < 0.45 ? 'good get-off' : 'slow get-off'}` : s.offside > 1 ? 'Offside twice.' : `Stopped short, ${Math.round(s.peak * 100)}% of the way`, raw: made ? { pts: 7 } : null })   // (punched in: 7 on the board)
   }
   // the pile: momentum leaks away every frame; the meter is how far he's got
   useLoop(ts => {
@@ -1990,9 +1990,9 @@ function Sneak({ v, seed, onDone }) {
 // incomplete (the clock stops); a bad miss on the deep shot can be picked. Spike it to stop the
 // clock for a down. Four downs to gain ten, a first down for every ten. In the end zone, it's won.
 const DRIVE_PLAYS = [
-  { id: 'out', label: 'SIDELINE OUT', sub: 'Short · stops the clock', mult: 1.2, yds: [6, 11], secs: 6, oob: true },
-  { id: 'slant', label: 'SLANT', sub: 'Moves the chains · clock runs', mult: 1.05, yds: [9, 16], secs: 17 },
-  { id: 'deep', label: 'DEEP SHOT', sub: 'Big gain · tight window', mult: 0.62, yds: [22, 38], secs: 9, pick: 0.34 },
+  { id: 'out', label: 'SIDELINE OUT', sub: 'Short, stops the clock', mult: 1.2, yds: [6, 11], secs: 6, oob: true },
+  { id: 'slant', label: 'SLANT', sub: 'Moves the chains, clock runs', mult: 1.05, yds: [9, 16], secs: 17 },
+  { id: 'deep', label: 'DEEP SHOT', sub: 'Big gain, tight window', mult: 0.62, yds: [22, 38], secs: 9, pick: 0.34 },
 ]
 const DRIVE_START = 80, DRIVE_YARDS = 75
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, '0')}`
@@ -2019,7 +2019,7 @@ function Drive({ v, seed, onDone }) {
       const gain = Math.round(p.yds[0] + (p.yds[1] - p.yds[0]) * (0.35 + 0.65 * j.q) * (0.8 + r() * 0.4))
       ball += gain; clock -= p.secs + Math.round(r() * 3)
       if (ball >= 100) { over = 'td'; word = 'TOUCHDOWN' }
-      else { word = `+${gain}`; togo -= gain; if (togo <= 0) { down = 1; togo = Math.min(10, 100 - ball); word = `+${gain} · FIRST DOWN` } else down++ }
+      else { word = `+${gain}`; togo -= gain; if (togo <= 0) { down = 1; togo = Math.min(10, 100 - ball); word = `+${gain}, FIRST DOWN` } else down++ }
     } else {
       clock -= 5; down++
       if (p.pick && j.q === 0 && Math.abs(j.miss) > 1.25 && r() < p.pick) { over = 'pick'; word = 'INTERCEPTED' }
@@ -2081,7 +2081,7 @@ function Drive({ v, seed, onDone }) {
               </button>
             ))}
             <button ref={el => { btns.current[3] = el }} className="mg-call mg-call--spike" disabled={phase !== 'call' || st.down >= 4} onPointerDown={e => call(3, e)}>
-              <Kbd k={4} /><span className="mg-call-txt">SPIKE IT<small>Stops the clock · costs a down</small></span><Fl />
+              <Kbd k={4} /><span className="mg-call-txt">SPIKE IT<small>Stops the clock, costs a down</small></span><Fl />
             </button>
           </div>
         </>
@@ -2164,7 +2164,7 @@ function Velo({ v, seed, onDone, noun = 'THROW' }) {
           const best = Math.max(...next.map(x => x.val)), made = next.filter(x => x.inZone).length, hit = made >= 2
           const bestQ = Math.max(...next.map(x => x.q))
           const label = jump ? 'MAX VERTICAL' : 'THROWING VELOCITY', unit = jump ? 'INCHES' : 'MPH'
-          later(() => end({ score: bestQ, hit, note: `${best}${jump ? '"' : ' mph'} · ${made} of 3 in the green`, raw: jump ? { inches: best, clean: made } : { mph: best, clean: made },
+          later(() => end({ score: bestQ, hit, note: `${best}${jump ? '"' : ' mph'}, ${made} of 3 in the green`, raw: jump ? { inches: best, clean: made } : { mph: best, clean: made },
             stat: { label, value: String(best), unit, verdict: hit ? (jump ? 'GOOD JUMP' : 'GOOD ARM') : 'MISTIMED', sub: `${made} of 3 in the green` } }), 350)
         } else later(() => { h.busy = false; h.k += 1; setK(h.k); place(0) }, 650)
       }
@@ -2219,7 +2219,7 @@ function Velo({ v, seed, onDone, noun = 'THROW' }) {
           <span className="mg-radar-reps">{[0, 1, 2].map(i => <em key={i} className={reps[i] ? (reps[i].val === best ? 'is-best' : reps[i].inZone ? 'is-in' : 'is-out') : ''}>{reps[i]?.val ?? '–'}</em>)}</span>
         </div>
       </div>
-      {held ? <Hint>LET GO AT THE PEAK</Hint> : <Hint touch="HOLD" desk="HOLD SPACE">{jump ? 'TO LOAD' : 'TO WIND UP'} · {Math.min(3, k + 1)} OF 3</Hint>}
+      {held ? <Hint>LET GO AT THE PEAK</Hint> : <Hint touch="HOLD" desk="HOLD SPACE">{jump ? 'TO LOAD' : 'TO WIND UP'}, {Math.min(3, k + 1)} OF 3</Hint>}
       <Dots n={3} of={reps.map(m => m.inZone)} />
     </div>
   )
@@ -2323,7 +2323,7 @@ function Aim({ v, seed, onDone, noun = 'NET' }) {
           {shot && <span className={`mg-ball${shot.hit ? ' is-hit' : ''}`} style={{ left: `${shot.x}%`, top: `${shot.y}%` }} />}
         </div>
       </div>
-      <Hint touch="TAP" desk="SPACE">{axis === 'x' ? 'TO LOCK LEFT–RIGHT' : hoop ? 'TO LOCK THE ARC' : 'TO LOCK UP–DOWN'} · {i + 1} OF {nets.length}</Hint>
+      <Hint touch="TAP" desk="SPACE">{axis === 'x' ? 'TO LOCK LEFT–RIGHT' : hoop ? 'TO LOCK THE ARC' : 'TO LOCK UP–DOWN'}, {i + 1} OF {nets.length}</Hint>
       <Dots n={nets.length} of={scores} />
     </div>
   )
@@ -2401,7 +2401,7 @@ function Routes({ v, onDone }) {
     const d = Math.abs(uArr - rt.open) / half
     const s = d <= 1 ? clamp(1 - d * 0.5, 0.5, 1) : 0
     // a drill word: there's nobody covering him, only a spot to hit
-    const note = s ? (s >= 0.85 ? 'BULLSEYE' : 'ON TARGET') : uArr < rt.open ? 'OFF TARGET · SHORT' : 'OFF TARGET · LONG'
+    const note = s ? (s >= 0.85 ? 'BULLSEYE' : 'ON TARGET') : uArr < rt.open ? 'OFF TARGET, SHORT' : 'OFF TARGET, LONG'
     // the ball is away on the press (the Web Animations API: no layout read to restart it)
     ball.current?.animate?.([{ transform: at3(QB_SPOT) }, { transform: at3(at) }], { duration: rt.air * quick * 1000, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'forwards' })
     sfx('swoosh'); haptic('light')
@@ -2427,7 +2427,7 @@ function Routes({ v, onDone }) {
           <span className={`mg-fb${thrown ? (thrown.hit ? ' is-hit' : ' is-miss') : ''}`} ref={ball} style={{ transform: at3(QB_SPOT) }} />
         </div>
       </div>
-      <Hint touch="TAP" desk="SPACE">TO THROW · {rt.name} · {i + 1} OF {ROUTES.length}</Hint>
+      <Hint touch="TAP" desk="SPACE">TO THROW, {rt.name}, {i + 1} OF {ROUTES.length}</Hint>
       <Dots n={ROUTES.length} of={scores} />
     </div>
   )
@@ -2471,7 +2471,7 @@ function Cone({ v, seed, onDone, lane = false, pos = null }) {
       const quickness = made ? next.filter(Boolean).reduce((a, b) => a + b, 0) / made : 0
       const score = (made / plan.length) * 0.7 + quickness * 0.3 * (made / plan.length)
       const secs = officialSecs(made, plan.length, score), hit = made >= plan.length - 1
-      end({ score, hit, note: `${secs.toFixed(2)}s · ${made} of ${plan.length} clean cuts`, out: outs.current > 0 && outs.current >= plan.length - made, raw: { made, of: plan.length, secs },
+      end({ score, hit, note: `${secs.toFixed(2)}s, ${made} of ${plan.length} clean cuts`, out: outs.current > 0 && outs.current >= plan.length - made, raw: { made, of: plan.length, secs },
         stat: { label: lane ? 'LANE AGILITY' : '3-CONE DRILL', value: secs.toFixed(2), unit: 'SEC', verdict: hit ? (made === plan.length ? 'CLEAN RUN' : 'GOOD TIME') : 'SLIPPED', sub: `${made} of ${plan.length} clean cuts` } })
     }
     else setI(i + 1)
@@ -2602,7 +2602,7 @@ function Bench({ v, load = 1, onDone, pos = null }) {
       // judged against what this player can lift: most of his ceiling is a great set
       const hit = reps >= ceil * 0.68
       end({ score: clamp((reps - lo) / (ceil - lo), 0, 1), hit, note: `${reps} reps`, raw: { reps },
-        stat: { label: `BENCH PRESS · ${load < 1 ? 185 : 225} LB`, value: String(reps), unit: reps === 1 ? 'REP' : 'REPS', verdict: hit ? (reps >= ceil * 0.9 ? 'STRONG SET' : 'GOOD SET') : 'GASSED', sub: '' } })
+        stat: { label: `BENCH PRESS, ${load < 1 ? 185 : 225} LB`, value: String(reps), unit: reps === 1 ? 'REP' : 'REPS', verdict: hit ? (reps >= ceil * 0.9 ? 'STRONG SET' : 'GOOD SET') : 'GASSED', sub: '' } })
       return false
     }
   })
@@ -2718,7 +2718,7 @@ function Pen({ v, seed, onDone }) {
         <SocBtn refFn={el => { btns.current.R = el }} onPress={e => press(1, e)} k="→">RIGHT</SocBtn>
       </div>
       <div className="mg-sides mg-sides--one"><SocBtn refFn={el => { btns.current.ST = el }} onPress={stutter} k="E">STUTTER</SocBtn></div>
-      <Hint>PICK A CORNER · STUTTER AND THE KEEPER MIGHT GO EARLY</Hint>
+      <Hint>PICK A CORNER, STUTTER AND THE KEEPER MIGHT GO EARLY</Hint>
     </div>
   )
 }
@@ -2804,7 +2804,7 @@ function OneOne({ v, seed, onDone }) {
   useKeys({ ArrowLeft: e => press(-1, e), ArrowUp: e => press(0, e), ArrowRight: e => press(1, e), a: e => press(-1, e), w: e => press(0, e), d: e => press(1, e), ' ': e => press(0, e), e: chip, E: chip })
   return (
     <div className="mg-play mg-play--soc">
-      <div className="mg-box"><Fx r={fx} /><div className={`mg-rush mg-keeper is-${state}`}><i>KEEPER · {OO_WORD[state]}{state === 'down' ? (plan.kside < 0 ? ' ◀' : ' ▶') : ''}</i></div></div>
+      <div className="mg-box"><Fx r={fx} /><div className={`mg-rush mg-keeper is-${state}`}><i>KEEPER, {OO_WORD[state]}{state === 'down' ? (plan.kside < 0 ? ' ◀' : ' ▶') : ''}</i></div></div>
       <PitchTop tag="THROUGH ON GOAL">
         <span className="mg-pt" ref={gk} style={{ transform: at2(50, 12) }}><span className="mg-dot is-gk" /></span>
         <span className="mg-pt" ref={def} style={{ transform: at2(36, 99) }}><span className="mg-dot is-d" /></span>
@@ -2817,7 +2817,7 @@ function OneOne({ v, seed, onDone }) {
         <SocBtn refFn={el => { btns.current.R = el }} onPress={e => press(1, e)} k="→">RIGHT</SocBtn>
       </div>
       <div className="mg-sides mg-sides--one"><SocBtn refFn={el => { btns.current.CH = el }} onPress={chip} k="E">CHIP</SocBtn></div>
-      <Hint>HIT IT BEFORE HE’S SET · DINK HIM IF HE’S OFF HIS LINE · ROUND HIM WHEN HE GOES DOWN</Hint>
+      <Hint>HIT IT BEFORE HE’S SET, DINK HIM IF HE’S OFF HIS LINE, ROUND HIM WHEN HE GOES DOWN</Hint>
     </div>
   )
 }
@@ -2909,7 +2909,7 @@ function Head({ v, seed, onDone }) {
       {beat === 'mark'
         ? <div className="mg-sides"><SocBtn refFn={el => { btns.current.NEAR = el }} onPress={e => run('NEAR', e)} k="↑">NEAR POST</SocBtn><SocBtn refFn={el => { btns.current.FAR = el }} onPress={e => run('FAR', e)} k="↓">FAR POST</SocBtn></div>
         : <div className="mg-sides"><SocBtn refFn={el => { btns.current.L = el }} onPress={e => head(-1, e)} k="←">LEFT</SocBtn><SocBtn refFn={el => { btns.current.R = el }} onPress={e => head(1, e)} k="→">RIGHT</SocBtn></div>}
-      <Hint>{beat === 'mark' ? 'MAKE THE RUN WHEN HE’S BALL-WATCHING' : 'ATTACK IT · BACK ACROSS THE KEEPER, OR THE CORNER HE’S LEFT'}</Hint>
+      <Hint>{beat === 'mark' ? 'MAKE THE RUN WHEN HE’S BALL-WATCHING' : 'ATTACK IT, BACK ACROSS THE KEEPER, OR THE CORNER HE’S LEFT'}</Hint>
     </div>
   )
 }
@@ -3025,7 +3025,7 @@ function Slalom({ v, seed, onDone }) {
       const sharp = made ? next.filter(Boolean).reduce((a, b) => a + b, 0) / made : 0
       const secs = Math.round((clean + slips.current * 0.36 + (1 - sharp) * 0.3) * 100) / 100
       const score = clamp((clean + 0.55 + 0.6 - secs) / 1.2, 0, 1), hit = score >= 0.5
-      end({ score, hit, note: `${secs.toFixed(2)}s · ${made} of ${plan.length} clean`, raw: { secs, made, of: plan.length },
+      end({ score, hit, note: `${secs.toFixed(2)}s, ${made} of ${plan.length} clean`, raw: { secs, made, of: plan.length },
         stat: { label: 'DRIBBLE SLALOM', value: secs.toFixed(2), unit: 'SEC', verdict: hit ? (made === plan.length ? 'QUICK FEET' : 'GOOD TIME') : 'TOO SLOW', sub: `${made} of ${plan.length} clean touches` } })
     } else setI(i + 1)
   }
@@ -3045,7 +3045,7 @@ function Slalom({ v, seed, onDone }) {
         <SocBtn refFn={el => { btns.current.L = el }} onPress={e => go(-1, e)} k="←"><IconCaret dir="left" size={14} /> LEFT</SocBtn>
         <SocBtn refFn={el => { btns.current.R = el }} onPress={e => go(1, e)} k="→">RIGHT <IconCaret dir="right" size={14} /></SocBtn>
       </div>
-      <Hint touch="TAP" desk="ARROWS">THE WAY IT POINTS, AS IT LIGHTS · POLE {i + 1} OF {plan.length}</Hint>
+      <Hint touch="TAP" desk="ARROWS">THE WAY IT POINTS, AS IT LIGHTS, POLE {i + 1} OF {plan.length}</Hint>
       <Dots n={plan.length} of={scores} />
     </div>
   )
@@ -3107,7 +3107,7 @@ function GoalAim({ v, seed, onDone }) {
           {shot && <span className={`mg-ball${shot.hit ? ' is-hit' : ''}`} style={{ left: `${shot.x}%`, top: `${shot.y}%` }} />}
         </div>
       </div>
-      <Hint touch="TAP" desk="SPACE">{GOAL_SPOTS[i]} · {axis === 'x' ? 'TO LOCK LEFT–RIGHT' : 'TO LOCK UP–DOWN'} · BALL {i + 1} OF 5</Hint>
+      <Hint touch="TAP" desk="SPACE">{GOAL_SPOTS[i]}, {axis === 'x' ? 'TO LOCK LEFT–RIGHT' : 'TO LOCK UP–DOWN'}, BALL {i + 1} OF 5</Hint>
       <Dots n={order.length} of={scores} />
     </div>
   )
@@ -3187,7 +3187,7 @@ function FreeKickS({ v, seed, onDone }) {
           <SocBtn refFn={el => { btns.current.drive = el }} onPress={e => choose('drive', e)} k="→">DRIVEN</SocBtn>
         </div>
         : null}
-      <Hint touch="TAP" desk="SPACE">{!kick ? 'CURL OVER THE WALL · LOW UNDER IT · DRIVEN AT THE KEEPER' : 'STRIKE IT IN THE ZONE'}</Hint>
+      <Hint touch="TAP" desk="SPACE">{!kick ? 'CURL OVER THE WALL, LOW UNDER IT, DRIVEN AT THE KEEPER' : 'STRIKE IT IN THE ZONE'}</Hint>
     </div>
   )
 }
@@ -3268,7 +3268,7 @@ function TwoOneS({ v, seed, onDone }) {
   return (
     <div className="mg-play mg-play--soc" onPointerDown={beat === 'shoot' ? primary(finish) : undefined}>
       {beat === 'read'
-        ? <div className="mg-box"><Fx r={fx} /><div className="mg-runup"><i>THE LAST MAN · {TO_WORD[word]}</i></div></div>
+        ? <div className="mg-box"><Fx r={fx} /><div className="mg-runup"><i>THE LAST MAN, {TO_WORD[word]}</i></div></div>
         : <Bar markRef={mark} zoneRef={zoneEl} fx={fx} zone={plan.zone} width={zw(v)} label="FINISH" />}
       <PitchTop tag="2 ON 1">
         <span className="mg-pt" style={{ transform: at2(50, 12) }}><span className="mg-dot is-gk" /></span>
@@ -3283,7 +3283,7 @@ function TwoOneS({ v, seed, onDone }) {
           <SocBtn refFn={el => { btns.current.SHOOT = el }} onPress={e => press('SHOOT', e)} k="→">SHOOT</SocBtn>
         </div>
         : null}
-      <Hint touch="TAP" desk="SPACE">{beat === 'read' ? 'HE STEPS UP: PASS · HE DROPS OFF: SHOOT' : 'FINISH IT IN THE ZONE'}</Hint>
+      <Hint touch="TAP" desk="SPACE">{beat === 'read' ? 'HE STEPS UP: PASS, HE DROPS OFF: SHOOT' : 'FINISH IT IN THE ZONE'}</Hint>
     </div>
   )
 }
@@ -3342,8 +3342,8 @@ function TouchS({ v, seed, onDone }) {
     setCtrl(next)
     if (s.n + 1 >= FT_BALLS) {
       const made = next.filter(Boolean).length, u = s.ups ?? 0, pts = u + made * 3, hit = pts >= FT_NEED
-      later(() => end({ score: hit ? 0.5 + 0.5 * (pts - FT_NEED) / (FT_UPS + FT_BALLS * 3 - FT_NEED) : 0.45 * pts / FT_NEED, hit, note: `${u} keep-ups · ${made} of ${FT_BALLS} controlled`, raw: { ups: u, made, of: FT_BALLS, pts },
-        stat: { label: 'FIRST TOUCH', value: String(pts), unit: 'POINTS', verdict: hit ? 'GOOD FEET' : 'NOT ENOUGH', sub: `${u} keep-ups · ${made} of ${FT_BALLS} controlled` } }), 700)
+      later(() => end({ score: hit ? 0.5 + 0.5 * (pts - FT_NEED) / (FT_UPS + FT_BALLS * 3 - FT_NEED) : 0.45 * pts / FT_NEED, hit, note: `${u} keep-ups, ${made} of ${FT_BALLS} controlled`, raw: { ups: u, made, of: FT_BALLS, pts },
+        stat: { label: 'FIRST TOUCH', value: String(pts), unit: 'POINTS', verdict: hit ? 'GOOD FEET' : 'NOT ENOUGH', sub: `${u} keep-ups, ${made} of ${FT_BALLS} controlled` } }), 700)
     } else later(() => pass(s.n + 1), 900)
   }
   const press = (side, e) => {
@@ -3365,7 +3365,7 @@ function TouchS({ v, seed, onDone }) {
   useKeys({ ArrowLeft: e => press(-1, e), ArrowRight: e => press(1, e), a: e => press(-1, e), d: e => press(1, e) })
   return (
     <div className="mg-play mg-play--soc">
-      <div className="mg-box"><Fx r={fx} /><div className="mg-runup"><i>{part === 'ups' ? `KEEP-UPS · ${ups}` : `CONTROL · ${ctrl.filter(Boolean).length} OF ${FT_BALLS} · ${S.current.ups ?? ups} KEEP-UPS`}</i></div></div>
+      <div className="mg-box"><Fx r={fx} /><div className="mg-runup"><i>{part === 'ups' ? `KEEP-UPS, ${ups}` : `CONTROL, ${ctrl.filter(Boolean).length} OF ${FT_BALLS}, ${S.current.ups ?? ups} KEEP-UPS`}</i></div></div>
       <div className="mg-court mg-pitch" aria-hidden="true">
         <i className="mg-court-tag">{part === 'ups' ? 'KEEP IT UP' : 'KILL IT DEAD'}</i>
         <span className="mg-pt" style={{ transform: at2(50, 8), visibility: part === 'control' ? 'visible' : 'hidden' }}><span className="mg-dot is-mate" /></span>

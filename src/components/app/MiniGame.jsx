@@ -98,10 +98,10 @@ export default function MiniGame({ home = 'team', superBowl = null, game, build,
   const how = engine?.how?.[`${game}:${pos}`] ?? engine?.how?.[game] ?? def.how
   // (the traits this player has: the 40's list covers a QB's Legs and a lineman's Get Off, the cone's four positions)
   const owned = build ? def.traits.filter(t => build[t]) : []
-  const traitNames = (owned.length ? owned : def.traits).slice(0, 2).map(t => t.replace(/([A-Z])/g, ' $1').replace('-', ' ')).join(' · ').toUpperCase()
+  const traitNames = (owned.length ? owned : def.traits).slice(0, 2).map(t => t.replace(/([A-Z])/g, ' $1').replace('-', ' ')).join(', ').toUpperCase()
   return (
     <div ref={root} className={`mg${result ? (result.hit ? ' is-hit' : ' is-miss') : ''}`}>
-      <div className="mg-head"><span className="ag-eyebrow">{def.title}</span><span className="mg-trait">{traitNames} · {valToGrade(real)}{hard && <i className="mg-hard">CAMP · TOUGHER</i>}</span></div>
+      <div className="mg-head"><span className="ag-eyebrow">{def.title}</span><span className="mg-trait">{traitNames}, {valToGrade(real)}{hard && <i className="mg-hard">CAMP, TOUGHER</i>}</span></div>
       {stage === 'intro' && (
         <div className="mg-intro">
           <p>{how}</p>
@@ -117,13 +117,13 @@ export default function MiniGame({ home = 'team', superBowl = null, game, build,
           {result.note && <small>{result.note}</small>}
           {offerRedo && (
             <div className="mg-retry">
-              <button className="ag-btn ag-btn--gold" onClick={() => { setFirst(result); setTries(1); setResult(null); setStage('play'); sfx('whistle') }}>REDO · BETTER RUN COUNTS</button>
+              <button className="ag-btn ag-btn--gold" onClick={() => { setFirst(result); setTries(1); setResult(null); setStage('play'); sfx('whistle') }}>REDO, BETTER RUN COUNTS</button>
               <button className="ag-btn ag-btn--ghost" onClick={() => { unlock(); onDone?.(result) }}>KEEP IT</button>
             </div>
           )}
           {!result.hit && offerRetry && (
             <div className="mg-retry">
-              <WatchVideo label="WATCH VIDEO · TRY AGAIN" sub="A short video ad, then one more shot at it. Once." onReward={() => { setTries(1); setResult(null); setStage('play') }} />
+              <WatchVideo label="WATCH A VIDEO TO TRY AGAIN" onReward={() => { setTries(1); setResult(null); setStage('play') }} />
               <button className="ag-btn ag-btn--ghost" onClick={() => onDone?.(result)}>TAKE THE RESULT</button>
             </div>
           )}

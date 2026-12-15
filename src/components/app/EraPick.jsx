@@ -276,7 +276,7 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
   }
   const saveAndUse = () => {
     try { const id = saveRoster(res.roster); haptic('medium'); onPick(id); close() }
-    catch (err) { setNote(err?.message ?? 'The roster was not saved.'); sfx('deny') }
+    catch { setNote('The roster was not saved. Try again.'); sfx('deny') }
   }
   const choose = id => { onPick(id); close() }
   const G = ROSTER_GUIDE[sport]
@@ -308,7 +308,7 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
               <SectionHead small>Play with</SectionHead>
               <div className="bap-list ag-mlist" role="radiogroup" aria-label="Roster">
                 {row('built', { on: !isCustomEra(cur), title: 'Default', end: `${builtIn.league} ${builtIn.stamp}`, onClick: () => choose(null), more: { role: 'radio', 'aria-checked': !isCustomEra(cur) } })}
-                {saved.map(r => row(r.id, { on: cur === `custom:${r.id}`, title: r.name, end: `${r.teams} TEAMS · ${r.players} PLAYERS`, onClick: () => choose(r.id), more: { role: 'radio', 'aria-checked': cur === `custom:${r.id}` } }))}
+                {saved.map(r => row(r.id, { on: cur === `custom:${r.id}`, title: r.name, end: `${r.teams} TEAMS, ${r.players} PLAYERS`, onClick: () => choose(r.id), more: { role: 'radio', 'aria-checked': cur === `custom:${r.id}` } }))}
               </div>
               <SectionHead small>Roster files</SectionHead>
               <div className="bap-list ag-mlist">
@@ -331,7 +331,7 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
                 <div className="era-imp-res" ref={resRef} aria-live="polite">
                   <b>{res.ok ? res.summary.name : res.errors.length === 1 ? '1 problem to fix' : `${res.errors.length} problems to fix`}</b>
                   {res.ok && <>
-                    <span className="era-found">{res.summary.teams} teams · {res.summary.players} players · {sportWord}{res.summary.author ? ` · by ${res.summary.author}` : ''}</span>
+                    <span className="era-found">{res.summary.teams} teams, {res.summary.players} players, {sportWord}{res.summary.author ? `, by ${res.summary.author}` : ''}</span>
                     {res.warnings.map((w, i) => <span key={i} className="era-imp-body">{w}</span>)}
                     {note && <span className="era-imp-body era-note">{note}</span>}
                     <button type="button" className="ag-btn era-key" onClick={saveAndUse}>SAVE AND USE</button>
@@ -354,7 +354,7 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
                   </div>
                 ) : (
                   <div key={r.id} className={`era-row${cur === `custom:${r.id}` ? ' is-on' : ''}`}>
-                    <span className="era-row-txt"><b>{r.name}</b><small>{r.teams} teams · {r.players} players{r.author ? ` · ${r.author}` : ''}{cur === `custom:${r.id}` ? ' · in use' : ''}</small></span>
+                    <span className="era-row-txt"><b>{r.name}</b><small>{r.teams} teams, {r.players} players{r.author ? `, ${r.author}` : ''}{cur === `custom:${r.id}` ? ', in use' : ''}</small></span>
                     <span className="era-row-acts">
                       <button type="button" onClick={() => { const t = exportRoster(r.id); if (t) giveFile(t, rosterFileName(r.name)); sfx('tap') }} aria-label={`Export ${r.name}`}>EXPORT</button>
                       <button type="button" onClick={() => { setAsk(r.id); sfx('tap') }} aria-label={`Delete ${r.name}`}>DELETE</button>
@@ -387,7 +387,7 @@ function RosterPanel({ S, view0, cur, builtIn, onPick, onChange, close }) {
 export function PoolSheet({ name, choices, onPick, onClose }) {
   const row = (id, label, names) => (
     <button type="button" className="era-pool-row" onClick={() => { sfx('tap'); haptic('light'); onPick(id) }}>
-      <span><b>{label}</b><small>{names.join(' · ')}</small></span>
+      <span><b>{label}</b><small>{names.join(', ')}</small></span>
       <IconArrow size={18} />
     </button>
   )

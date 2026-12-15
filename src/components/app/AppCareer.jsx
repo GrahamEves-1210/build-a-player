@@ -8,11 +8,11 @@ import { playoffWeather } from '../../utils/simulation'
 import { createPortal } from 'react-dom'
 import {
   POS_LABEL, POS_NAME, POS_ATTR, OFFENSE_POS, pastCareers, syncPastCareers, saveCareer, clearCareer, stockOf, answerInterview, setupInterviews, runDraft,
-  startSeason, resumeSeason, advanceWeek, chooseMoment, resolveInjury, hotHand, canHotHand, hotHandOn, hotGames, finishRegular, playoffRound, bookSeason, recordCombine, skipCombine, spendDev, demandTrade, TRADE_ODDS, nextSeason,
+  startSeason, resumeSeason, advanceWeek, chooseMoment, resolveInjury, hotHand, canHotHand, hotHandOn, hotGames, finishRegular, playoffRound, bookSeason, recordCombine, skipCombine, spendDev, demandTrade, nextSeason,
   OFF_STEPS, offStep, campDrill, CAMP_LEGACY, dbSpot, dlSpot, dlSpotLabel, olSpot, OL_SPOT_NAME, combinePos, lineup, depthChart, gradeOf, gradeOfOvr, ovrGradeVal, SPORT, sportOf,
   openTalks, ask, closeTalks, acceptTalks, ASKS, askOdds, leverageOf, canPushMoney,
   retire, canRetire, mustRetire, careerTotals, legacyOf, ALL_TIME, STAT_LABEL, HEADLINE_STATS, EXTRA_STATS, AWARD_NAME, awardWord, awardTitle, careerRecordsFor, seasonRecordsFor, retireReason, goalsFor, stockText, pickText, loadSlots, maxedTrait, trainWindow, ladderNote, specialtyNote, specialtyOf, GOAL_POINT_AT, canUpgrade, upgradeCost, trainable, vetWork, bodyWork, canBodyWork, bodyCost, bodyMaxed, BODY_MAX, upgradeBlock, legacyExtras,
-  compsFor, seasonScore, unretire, canUnretire, comebackYear, COMEBACK_SEASONS, inTeamColors, captainOf, roundOdds, playoffGame, playoffPlan, cardOdds, gameCast,
+  compsFor, seasonScore, unretire, canUnretire, comebackYear, COMEBACK_SEASONS, inTeamColors, captainOf, roundOdds, playoffGame, playoffPlan, gameCast,
   jerseyOf, numberRule, takenNumbers, numberClash, canChangeNumber, setNumber,
   GAMES_MODES, gamesMode, setGamesMode, legacyTiers, ensureSport, sportReady, careerBody, bodyText,
   byeNow, byeRest, byeTrain, byeDrill, byeHurt, byeTraits, byeTarget, stepCost, weekOfGame, seasonWeeks, BYE_REST, hoopSpot, hoopSpotOf, spotMove, answerSpotMove,
@@ -91,12 +91,12 @@ function EraGate({ c, missing, onRetry, onExit, setCareer }) {
   return (
     <div className={`ag-screen ${S.screen} cr`}>
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">CAREER</span><h1 className="ag-h1">{c.name}</h1></div>
+        <div><h1 className="ag-h1">{c.name}</h1></div>
         <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
       </div>
       <div className="ag-screen-body">
         <div className="cr-slot cr-slot--ask">
-          <p>{missing ? 'This career uses a roster file that isn\'t on this device. Import it to continue.' : 'This career\'s league didn\'t load. Check the connection and try again.'}</p>
+          <p>{missing ? 'This career\'s roster file isn\'t here. Import it to continue.' : 'Couldn\'t load this career\'s league. Try again.'}</p>
           {note && <p className="cr-era-note">{note}</p>}
           <div className="cr-slot-acts">
             <button className="ag-btn ag-btn--ghost" onClick={onExit}>BACK</button>
@@ -160,7 +160,7 @@ const twoYear = S => !!S && (S.isSoccer || (S.isBucket && !!S.era && !S.era.cust
 const seasonText = (c, y) => (c?.sport === 'soccer' || (c?.sport === 'bucket' && c?.era && !String(c.era).startsWith('custom')) ? seasonOf(y) : y)
 // his frame in the sport's own units: feet, inches and pounds; a footballer's in centimetres and kilos
 const cmOf = inches => Math.round(inches * 2.54), kgOf = lbs => Math.round(lbs * 0.45359)
-const bodyLine = (c, sep = ' · ') => { const b = careerBody(c); return !b ? null : c.sport === 'soccer' ? `${cmOf(b.height)} cm${sep}${kgOf(b.weight)} kg` : bodyText(b, sep) }
+const bodyLine = (c, sep = ', ') => { const b = careerBody(c); return !b ? null : c.sport === 'soccer' ? `${cmOf(b.height)} cm${sep}${kgOf(b.weight)} kg` : bodyText(b, sep) }
 // a release clause's fee, € millions, where there is one (null: none). His deal's: the engine's releaseFee(c) when it
 // has it (lib/careerSoccer.js), else the figure on the contract. The deal on the table's: talksRelease(c, t, asked)
 // (with or without asking for the clause), else the figure on the talks
@@ -232,7 +232,6 @@ function FaceSheet({ c, onDone, onClose, setCareer = null }) {
 }
 // per-game averages keep one decimal; counts get commas
 // (basketball's free agency board: his title odds on each team, lib/career.js titleOdds)
-const titlePct = p => (p < 0.005 ? 'Under 1%' : `${Math.round(p * 100)}%`)
 export const fmt = v => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(1) : (v ?? 0).toLocaleString())
 
 // ── Career home: what Career is, your save slots, past careers ────────
@@ -284,7 +283,7 @@ function NationSheet({ value, onPick, onClose }) {
     <div className="cr-face-sheet cr-nat-sheet" role="dialog" aria-modal="true" aria-label="Nationality" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="cr-face-box cr-nat-box" ref={boxRef}>
         <div className="cr-nat-top" ref={topRef}>
-          <div className="cr-face-top"><span className="ag-eyebrow">NATIONALITY · {all.length} COUNTRIES</span><button type="button" className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button></div>
+          <div className="cr-face-top"><span className="ag-eyebrow">NATIONALITY, {all.length} COUNTRIES</span><button type="button" className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button></div>
           <input className="cr-name-in cr-nat-find" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search a country" aria-label="Search a country" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
           {groups.length > 1 && (
             <div className="cr-nat-jump" role="group" aria-label="Jump to a confederation">
@@ -297,13 +296,13 @@ function NationSheet({ value, onPick, onClose }) {
         </div>
         {groups.map(g => (
           <section key={g.label} className="cr-nat-group" data-conf={g.label}>
-            <span className="ag-eyebrow">{g.label} · {g.list.length}</span>
+            <span className="ag-eyebrow">{g.label}, {g.list.length}</span>
             <div className="cr-nat-grid">
               {g.list.map(n => <button key={n.short} type="button" className={`cr-nat${n.short === value ? ' is-on' : ''}`} aria-pressed={n.short === value} onClick={() => onPick(n.short)}><img src={nationFlag(n.short)} alt="" loading="lazy" /><b>{n.name}</b></button>)}
             </div>
           </section>
         ))}
-        {!groups.length && <p className="cr-note cr-nat-none">No country by that name. Career has every FIFA nation, all {all.length} of them.</p>}
+        {!groups.length && <p className="cr-note cr-nat-none">No country by that name.</p>}
       </div>
     </div>,
     document.body,
@@ -376,7 +375,7 @@ function NewSlot({ S, onStart, onCancel }) {
         ))}
         {(S.soon ?? []).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={false} disabled className="is-soon">{label}<small>COMING SOON</small></button>)}
       </div>
-      {pos === 'wrdb' && <p className="cr-note">Two-way: built as a receiver, then the corner. Speed, size, hands and body control carry over; the other five DB ratings are spun. He plays both ways.</p>}
+      {pos === 'wrdb' && <p className="cr-note">Two-way: built as a receiver, then the corner. He plays both ways.</p>}
       </>}
       {S.isSoccer && (
         <>
@@ -389,7 +388,7 @@ function NewSlot({ S, onStart, onCancel }) {
           {nationOpen && <NationSheet value={nation} onPick={n => { pickNation(n); setNationOpen(false); sfx('tap') }} onClose={() => setNationOpen(false)} />}
         </>
       )}
-      <span className="ag-eyebrow">NAME YOUR PLAYER</span>
+      <span className="ag-eyebrow">HIS NAME</span>
       <div className="cr-name-row">
         <input className="cr-name-in" value={first} onChange={e => setFirst(cleanName(e.target.value))} placeholder="First name" autoComplete="off" autoFocus aria-label="First name" />
         <input className="cr-name-in" value={last} onChange={e => setLast(cleanName(e.target.value))} placeholder="Last name" autoComplete="off" aria-label="Last name" />
@@ -443,7 +442,7 @@ function NewSlot({ S, onStart, onCancel }) {
 function SlotCard({ i, c, S, onOpen, onNew, onDelete }) {
   const [ask, setAsk] = useState(false)
   if (!c) return (
-    <div className="cr-sv" style={{ '--d': `${i * 50}ms` }}>
+    <div className="cr-sv">
       <button type="button" className="cr-sv-slot is-empty" onClick={() => { sfx('tap'); onNew() }} aria-label={`Slot ${i + 1}: empty. Start a career`}>
         <span className="cr-sv-n">{i + 1}</span>
         <span className="cr-sv-txt"><small>SLOT {i + 1}</small><b>EMPTY</b><em>START A CAREER</em></span>
@@ -451,19 +450,19 @@ function SlotCard({ i, c, S, onOpen, onNew, onDelete }) {
     </div>
   )
   const L = legacyOf(c)
-  const where = c.phase === 'college' ? `In college: ${c.college?.seasons?.length ? `${c.college.seasons[c.college.seasons.length - 1].schoolName ?? c.college.seasons[c.college.seasons.length - 1].school} · ${CLASS_WORD[c.college.seasons[c.college.seasons.length - 1].cls] ?? ''}` : 'Recruiting'}` : c.phase === 'draft' ? (c.sport === 'soccer' ? 'Academy prospect' : 'Draft prospect') : c.phase === 'retired' ? `Retired · ${L.tier}` : `Year ${c.year + 1} · ${seasonText(c, c.season)}`
+  const where = c.phase === 'college' ? `In college: ${c.college?.seasons?.length ? `${c.college.seasons[c.college.seasons.length - 1].schoolName ?? c.college.seasons[c.college.seasons.length - 1].school}, ${CLASS_WORD[c.college.seasons[c.college.seasons.length - 1].cls] ?? ''}` : 'Recruiting'}` : c.phase === 'draft' ? (c.sport === 'soccer' ? 'Academy prospect' : 'Draft prospect') : c.phase === 'retired' ? `Retired, ${L.tier}` : `Year ${c.year + 1}, ${seasonText(c, c.season)}`
   const club = c.fit ? (c.sport === 'soccer' || (c.era && globalThis.__appSafe) ? c.fit.name : nick(c.fit.name)) : null
   // (his team's colour, the type in whichever of white or near-black reads on it; no team yet: the plain slab)
   const tv = c.team && c.fit ? teamVars(c.fit) : null
   const style = tv ? { ...tv, '--tct': lum(tv['--tc']) > 0.62 ? '#0b0c0e' : '#fff' } : undefined
   return (
-    <div className="cr-sv" style={{ '--d': `${i * 50}ms` }}>
+    <div className="cr-sv">
       <button type="button" className={`cr-sv-slot${tv ? ' is-team' : ''}`} style={style} onClick={onOpen} aria-label={`Slot ${i + 1}: ${c.name}, ${posTag(c)}, ${c.ovr} overall. Continue`}>
         <span className="cr-sv-n">{i + 1}</span>
         <span className="cr-sv-txt">
-          <small>{[posTag(c), club, eraWord(c)].filter(Boolean).join(' · ').toUpperCase()}</small>
+          <small>{[posTag(c), club, eraWord(c)].filter(Boolean).join(', ').toUpperCase()}</small>
           <b>{String(c.name).toUpperCase()}</b>
-          <em>{where.toUpperCase()} · AGE {c.age}</em>
+          <em>{where.toUpperCase()}, AGE {c.age}</em>
         </span>
         {c.team ? <img src={(c.era ? sportOf(c) : S).logo(c.team)} alt="" className="cr-sv-logo" /> : null}
         <span className="cr-sv-ovr"><b>{c.ovr}</b><small>OVR</small></span>
@@ -501,7 +500,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
     <FootSlot.Provider value={F.el}>
     <div className={`ag-screen ${S.screen} cr cr-intro${F.cls}`}>
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">MULTI-SEASON</span><h1 className="ag-h1">Career</h1></div>
+        <div><h1 className="ag-h1">Career</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Home"><IconClose size={16} /></button>
       </div>
       {fit && <div className="ovh-top cr-intro-top">
@@ -510,7 +509,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
       <div className="ag-screen-body">
         {on('saves') && <section className="cr-slots cr-svs ag-pop">
           {/* the five slots listed out, Franchise's way: each save, or an empty slot to start one in */}
-          {!fit && naming == null && <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? ` · ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS · {runs.length}</button>}</div>}
+          {!fit && naming == null && <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? `, ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS, {runs.length}</button>}</div>}
           {!slots ? <SkCards n={3} label="Loading your saves" />
             : naming != null ? <NewSlot key={`n${naming}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number, era = 'now') => {
                 // (football and basketball: the build's pool is asked first, where the position has an all-time pool to offer)
@@ -524,9 +523,9 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
             </>}
         </section>}
         {fit && v !== 'saves' && slots && free >= 0 && <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setNaming(free); setView('saves'); sfx('tap'); haptic('light') }}>NEW CAREER <IconArrow size={16} /></button></Foot>}
-        {v === 'past' && runs.length === 0 && <p className="cr-note ovh-empty">A career that's retired goes here, with its legacy and where it ranks.</p>}
+        {v === 'past' && runs.length === 0 && <p className="cr-note ovh-empty">No past careers yet</p>}
         {on('past') && runs.length > 0 && (
-          <section className="tk-runs cr-past-list ag-pop" style={{ '--d': '160ms' }}>
+          <section className="tk-runs cr-past-list ag-pop">
             <div className="ag-card-head"><span className="ag-eyebrow">PAST CAREERS</span></div>
             {runs.map((r, i) => {
               // a finished career: who and what at a glance, three tidy rows; one with its archive opens in full
@@ -544,7 +543,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
                   {r.comeback && <i>COMEBACK</i>}
                   {r.sandbox && <i className="is-sb">SANDBOX</i>}
                 </span>
-                <span className="cr-run-meta">{r.seasons} {r.seasons === 1 ? 'season' : 'seasons'} · {r.rings} {r.rings === 1 ? (S.isSoccer ? 'title' : 'ring') : (S.isSoccer ? 'titles' : 'rings')} · {r.awards} {S.ui?.award ?? (r.awards === 1 ? 'award' : 'awards')} · {new Date(r.at).toLocaleDateString(undefined, RUN_DATE)}{r.archive ? <b className="cr-run-open">STATS <IconArrow size={11} /></b> : null}</span>
+                <span className="cr-run-meta">{r.seasons} {r.seasons === 1 ? 'season' : 'seasons'}, {r.rings} {r.rings === 1 ? (S.isSoccer ? 'title' : 'ring') : (S.isSoccer ? 'titles' : 'rings')}, {r.awards} {S.ui?.award ?? (r.awards === 1 ? 'award' : 'awards')}, {new Date(r.at).toLocaleDateString(undefined, RUN_DATE)}{r.archive ? <b className="cr-run-open">STATS <IconArrow size={11} /></b> : null}</span>
               </Row>
               )
             })}
@@ -564,7 +563,7 @@ const DEF_COLS = [['tackles', 'TKL'], ['ints', 'INT'], ['pbus', 'PD']]
 function DefStats({ d, snaps }) {
   return (
     <div className="cr-tw-stats">
-      <span className="ag-eyebrow">DEFENSE · CB{snaps ? ` · ${Math.round(snaps.off * 100)}% OFF / ${Math.round(snaps.def * 100)}% DEF SNAPS` : ''}</span>
+      <span className="ag-eyebrow">DEFENSE, CB{snaps ? `, ${Math.round(snaps.off * 100)}% OFF / ${Math.round(snaps.def * 100)}% DEF SNAPS` : ''}</span>
       <div className="cr-wrap-stats" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
         {[['tackles', 'TKL'], ['ints', 'INT'], ['pbus', 'PD'], ['rtgA', 'RTG ALLOWED']].map(([k, l]) => <span key={k}><b>{d[k] ?? '—'}</b><small>{l}</small></span>)}
       </div>
@@ -589,7 +588,7 @@ function PastCareer({ r, S, onClose }) {
   return createPortal(
     <div className={`ag-screen ${S.screen} cr cr-past`} role="dialog" aria-modal="true" aria-label={`${a.name}'s career`}>
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">PAST CAREER · {label}{r.sandbox ? ' · SANDBOX' : ''}</span><h1 className="ag-h1">{a.name || 'Unnamed'}</h1></div>
+        <div><span className="ag-eyebrow">PAST CAREER, {label}{r.sandbox ? ', SANDBOX' : ''}</span><h1 className="ag-h1">{a.name || 'Unnamed'}</h1></div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Back to the saves"><IconClose size={16} /></button>
       </div>
       <div className="ag-screen-body">
@@ -598,8 +597,8 @@ function PastCareer({ r, S, onClose }) {
           <span className="cr-past-tier">
             <b>{String(a.legacy.tier).toUpperCase()}</b>
             <small>{a.legacy.ranked ? `No. ${a.legacy.rank} ${S.isBucket ? '' : `${POS_LABEL[pos] ?? ''} `}career ever` : (a.legacy.of > 1 ? `Outside the top ${a.legacy.of}` : 'Not on the board yet')}</small>
-            <small>{a.hof?.in ? (S.isSoccer ? `Legend · ${a.hof.ballot}` : (() => { const h = hofLine(S.isBucket ? 'bucket' : S.isBaseball ? 'baseball' : 'nfl', a.hof, a.seasons?.[a.seasons.length - 1]?.season); return !h ? `Hall of Fame · ${a.hof.ballot} (${a.hof.pct}%)` : `${h.head.replace('HALL OF FAME', 'Hall of Fame').replace('CLASS OF', 'class of')} · ${h.sub.split(' · ')[0]}` })()) : a.hof?.ballot ?? ''}</small>
-            <small>Retired at {a.age}{a.college ? ` · ${a.college}` : ''}</small>
+            <small>{a.hof?.in ? (S.isSoccer ? `Legend, ${a.hof.ballot}` : (() => { const h = hofLine(S.isBucket ? 'bucket' : S.isBaseball ? 'baseball' : 'nfl', a.hof, a.seasons?.[a.seasons.length - 1]?.season); return !h ? `Hall of Fame, ${a.hof.ballot} (${a.hof.pct}%)` : `${h.head.replace('HALL OF FAME', 'Hall of Fame').replace('CLASS OF', 'class of')}, ${h.sub.split(' · ')[0]}` })()) : a.hof?.ballot ?? ''}</small>
+            <small>Retired at {a.age}{a.college ? `, ${a.college}` : ''}</small>
           </span>
         </section>
         <div className="ag-card">
@@ -632,7 +631,7 @@ function PastCareer({ r, S, onClose }) {
           <div className="ag-card">
             <div className="ag-card-head"><span className="ag-eyebrow">AWARDS AND HONORS</span></div>
             <ul className="cr-past-honors">
-              {a.seasons.filter(s => honorsOf(s, S, pos).length).map(s => <li key={s.year}><b>{S.isSoccer ? seasonOf(s.season) : s.season}</b><span>{honorsOf(s, S, pos).join(' · ')}</span></li>)}
+              {a.seasons.filter(s => honorsOf(s, S, pos).length).map(s => <li key={s.year}><b>{S.isSoccer ? seasonOf(s.season) : s.season}</b><span>{honorsOf(s, S, pos).join(', ')}</span></li>)}
             </ul>
           </div>
         )}
@@ -693,11 +692,11 @@ function Model({ c, devPick }) {
           const n = ladderNote(c)
           return n && <p className={`cr-train-note${n.last ? ' is-last' : ''}`}>{n.text}</p>
         })()}
-        {tw && <span className="ag-eyebrow cr-tw-head">OFFENSE · WIDE RECEIVER</span>}
+        {tw && <span className="ag-eyebrow cr-tw-head">OFFENSE, WIDE RECEIVER</span>}
         {(tw ? c.types.filter(t => !TW_DB_ONLY.includes(t)) : c.types).map(t => <Card key={t} t={t} />)}
         {/* two-way: the corner's own five (his speed, size, hands and body control already play on both sides) */}
-        {tw && <span className="ag-eyebrow cr-tw-head cr-tw-def">DEFENSE · CORNERBACK</span>}
-        {tw && <p className="cr-tw-note">CARRIED OVER · SPEED · SIZE · HANDS → BALL SKILLS · BODY CONTROL → FLUIDITY</p>}
+        {tw && <span className="ag-eyebrow cr-tw-head cr-tw-def">DEFENSE, CORNERBACK</span>}
+        {tw && <p className="cr-tw-note">CARRIED OVER: SPEED, SIZE, HANDS TO BALL SKILLS, BODY CONTROL TO FLUIDITY</p>}
         {tw && TW_DB_ONLY.map(t => <Card key={t} t={t} />)}
       </div>
       {/* body work: a point into durability, fewer games missed. Always shown: tapped when it can't go up, it says why */}
@@ -733,17 +732,17 @@ function LegacyMeter({ c, slim = false, onOpen = null }) {
   // (soccer's hub: one thin strip over the tabs, the whole meter on the CAREER tab)
   if (slim) return (
     <button type="button" className="cr-legacy cr-legacy--slim" onClick={onOpen} aria-label={`Legacy: ${L.tier}, ${L.score} points. Open the career tab`}>
-      <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY · {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> PTS</small></b></div>
+      <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY, {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> PTS</small></b></div>
       <div className="cr-legacy-bar"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
     </button>
   )
   return (
     <div className="cr-legacy">
-      <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY TIER · {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> LEGACY PTS</small></b></div>
+      <div className="cr-legacy-top"><span className="ag-eyebrow">LEGACY TIER, {L.tier.toUpperCase()}</span><b><LegacyIco sm={false} /> {L.score}<small> LEGACY PTS</small></b></div>
       <div className="cr-legacy-bar"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
       <div className="cr-legacy-foot"><span>{L.next ? `${L.next.at - L.score} more points to reach the ${L.next.name} tier` : 'The top tier'}</span><span>{c.sport === 'soccer' ? (L.ranked ? `No. ${L.rank} attacker\u2019s career ever` : `Outside the top ${L.of} attackers ever`) : L.ranked ? `No. ${L.rank} ${POS_LABEL[c.pos]} career ever` : (L.of > 1 ? `Outside the top ${L.of} ${POS_LABEL[c.pos]} careers` : 'Not on the board yet')}</span></div>
       {c.sport === 'nfl' && <GoatBoard c={c} L={L} />}
-      {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? `${eraHasFor(c, 'fmvp') ? 'Finals MVPs, ' : ''}${eraHasFor(c, 'DPOY') ? 'Defensive Player of the Year awards, ' : ''}scoring titles, ` : ''}`}rings, playoff runs, records and the career's numbers: the same formula that scores the all-time greats' real careers.</p>}
+      {sportOf(c).ui?.legacyHow ? <p className="cr-legacy-how">{sportOf(c).ui.legacyHow}</p> : <p className="cr-legacy-how">Points come from seasons played, {sportOf(c).honor}s, {sportOf(c).first} teams, {c.pos === 'k' ? '' : c.pos === 'ol' ? 'Protector of the Year awards, ' : `${AWARD_NAME[c.pos]}s, ${c.sport === 'bucket' ? `${eraHasFor(c, 'fmvp') ? 'Finals MVPs, ' : ''}${eraHasFor(c, 'DPOY') ? 'Defensive Player of the Year awards, ' : ''}scoring titles, ` : ''}`}rings, playoff runs, records and the career's numbers.</p>}
       <Extras c={c} />
     </div>
   )
@@ -802,19 +801,18 @@ function Draft({ c, setCareer }) {
     const offers = c.draft.offers ?? []
     return (
       <div className={`ag-screen ${S.screen} cr${F.cls}`}>
-        {head('THE ACADEMY · FIRST CONTRACT', `${offers.length} ${offers.length === 1 ? 'club wants' : 'clubs want'} ${nick(c.name)}`)}
+        {head('THE ACADEMY, FIRST CONTRACT', `${offers.length} ${offers.length === 1 ? 'club wants' : 'clubs want'} ${nick(c.name)}`)}
         <div className="ag-screen-body">
           <div className="cr-offers ag-pop">
-            <span className="ag-eyebrow">PICK ONE · A FIRST PROFESSIONAL CONTRACT</span>
+            <span className="ag-eyebrow">PICK ONE, A FIRST PROFESSIONAL CONTRACT</span>
             {offers.map(o => (
               <button key={o.team} className="cr-offer" onClick={() => { setCareer(signAcademy(c, o)); sfx('purchase'); haptic('success') }}>
                 <img src={logoFor(o.team)} alt="" />
-                <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small><i>{o.fit.conf} · {o.fit.status} · {o.stand.role === 'Starter' ? 'First choice' : `${o.stand.role === 'Rotation' ? 'Rotation' : 'Bench'}, behind ${o.stand.behind}`}{o.met ? ' · met him' : ''}</i></span>
-                <span className="cr-offer-money"><b>{wageText(o.perYear, o.team).replace(' a week', '')}</b><small>A WEEK · {o.years} YRS</small></span>
+                <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small><i>{o.fit.conf}, {o.fit.status}, {o.stand.role === 'Starter' ? 'First choice' : `${o.stand.role === 'Rotation' ? 'Rotation' : 'Bench'}, behind ${o.stand.behind}`}{o.met ? ', met him' : ''}</i></span>
+                <span className="cr-offer-money"><b>{wageText(o.perYear, o.team).replace(' a week', '')}</b><small>A WEEK, {o.years} YRS</small></span>
               </button>
             ))}
           </div>
-          <p className="cr-note">A bigger club is a bigger stage, and a longer wait for a place in the team. A smaller one plays him every week.</p>
           <Comp c={c} />
         </div>
         {F.slot}
@@ -827,13 +825,13 @@ function Draft({ c, setCareer }) {
     return (
       <FootSlot.Provider value={F.el}>
       <div className={`ag-screen ${S.screen} cr${F.cls}`}>
-        {head(`${S.ui?.combine ?? (soccer ? 'ACADEMY TRIALS' : eraWords(c, 'THE COMBINE'))} · ${posTag(c)}`, allDone ? (soccer ? `${nick(c.name)}'s trials` : `${nick(c.name)}'s numbers`) : next.label)}
+        {head(`${S.ui?.combine ?? (soccer ? 'ACADEMY TRIALS' : eraWords(c, 'THE COMBINE'))}, ${posTag(c)}`, allDone ? (soccer ? `${nick(c.name)}'s trials` : `${nick(c.name)}'s numbers`) : next.label)}
         <div className="ag-screen-body">
-          {c.college && <p className="cr-note cr-college">Out of {c.sport === 'bucket' ? 'College Basketball' : 'College Football'}: {c.college.seasons?.length ? c.college.line : <>{c.college.schoolName ?? c.college.school}{c.college.line ? ` · ${c.college.line}` : ''}</>}</p>}
+          {c.college && <p className="cr-note cr-college">Out of {c.sport === 'bucket' ? 'College Basketball' : 'College Football'}: {c.college.seasons?.length ? c.college.line : <>{c.college.schoolName ?? c.college.school}{c.college.line ? `, ${c.college.line}` : ''}</>}</p>}
           {!allDone && <CareerGame c={c} setCareer={setCareer} skipAll={false} retry redo key={next.id} game={next.id} build={c.build} pos={combinePos(c)} seed={`${c.seed}-cb-${next.id}`} lock={`${c.seed}-cb-${next.id}`} onDone={res => setCareer(recordCombine(c, next.id, res.score, res.raw))} />}
-          <div className="cr-drills ag-pop" style={{ '--d': '60ms' }}>
+          <div className="cr-drills ag-pop">
             {c.draft.combine.map((d, i) => (
-              <div key={d.id} className={`cr-drill${d.score == null ? ' is-wait' : ''}`} style={{ '--d': `${80 + i * 70}ms` }}>
+              <div key={d.id} className={`cr-drill${d.score == null ? ' is-wait' : ''}`}>
                 <span className="cr-drill-txt"><b>{d.label}</b><small>{attrOf(c)[d.trait]?.label ?? d.trait}</small></span>
                 <span className="cr-drill-bar"><span style={{ width: `${d.pct == null ? 0 : Math.round(Math.max(6, Math.min(100, 50 + d.pct * 50)))}%`, background: (d.pct ?? 0) >= .35 ? '#22c55e' : (d.pct ?? 0) >= -.35 ? '#eab308' : '#f97316' }} /></span>
                 <b className="cr-drill-n">{d.text ?? '—'}</b>
@@ -847,8 +845,8 @@ function Draft({ c, setCareer }) {
             </>
           ) : (
             <>
-              <p className="cr-note">{soccer ? `${{ 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five' }[c.draft.combine.length] ?? c.draft.combine.length} trials in front of the scouts. Each one can be taken again once, and the better go counts. The trait sets the range; how the trial goes sets the number.` : `${c.draft.combine.length === 2 ? 'Two' : 'Three'} drills, one go each. The trait sets the range; how the drill goes sets the number.`}</p>
-              {canSkipTalk && <p className="cr-note">{c.era ? eraWords(c, c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out. Teams go off his college tape and his pro day instead.') : c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out: Fernando Mendoza skipped the 2026 combine. Teams go off his college tape and his pro day instead.'} A top pick loses little; a prospect on the fence can slide, and his range gets wider.</p>}
+              <p className="cr-note">{soccer ? `${{ 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five' }[c.draft.combine.length] ?? c.draft.combine.length} trials in front of the scouts. Each one can be taken again once.` : `${c.draft.combine.length === 2 ? 'Two' : 'Three'} drills, one go each.`}</p>
+              {canSkipTalk && <p className="cr-note">{c.era ? eraWords(c, c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out. Teams go off his college tape and his pro day instead.') : c.sport === 'bucket' ? 'Top prospects often skip the drills at the NBA combine. Teams go off his college film and his private workouts instead.' : 'Top prospects sometimes sit it out: Fernando Mendoza skipped the 2026 combine. Teams go off his college tape and his pro day instead.'}</p>}
               <button className="ag-btn ag-btn--ghost" onClick={() => { setCareer(skipCombine(c)); sfx('tap') }}>{S.ui?.combineSkip ?? (soccer ? 'SKIP THE TRIALS' : canSkipTalk ? (c.draft.combine.some(d => d.score != null) ? 'SKIP THE REST' : eraWords(c, 'SKIP THE COMBINE')) : 'SKIP COMBINE')}</button>
             </>
           )}
@@ -884,14 +882,14 @@ function Draft({ c, setCareer }) {
           {/* (Sandbox: who drafts him, from the first interview on, not only once they're done: a player didn't find it, 11-22) */}
           {canPickTeam && (
             <div className="cr-contract cr-jersey cr-draft-to">
-              <span><span className="ag-eyebrow">SANDBOX · DRAFTED BY</span>{draftTo ? <b className="cr-draft-to-team"><img src={logoFor(draftTo)} alt="" />{teamName(draftTo)}</b> : <b>Wherever the draft takes him</b>}</span>
+              <span><span className="ag-eyebrow">SANDBOX, DRAFTED BY</span>{draftTo ? <b className="cr-draft-to-team"><img src={logoFor(draftTo)} alt="" />{teamName(draftTo)}</b> : <b>Wherever the draft takes him</b>}</span>
               <span className="cr-draft-to-acts">
                 {draftTo && <button type="button" className="cr-jersey-go cr-draft-to-clear" onClick={() => { setDraftTo(null); sfx('tap') }}>CLEAR</button>}
                 <button type="button" className="cr-jersey-go" onClick={() => { setTeamPick(true); sfx('tap') }}>{draftTo ? 'CHANGE' : 'PICK A TEAM'}</button>
               </span>
             </div>
           )}
-          {teamPick && <TeamPickerModal anyTeam teams={pickTeams} eyebrow="Sandbox · The Draft" onCancel={() => setTeamPick(false)} onSelect={t => { setDraftTo(t.short); setTeamPick(false) }} />}
+          {teamPick && <TeamPickerModal anyTeam teams={pickTeams} eyebrow="Sandbox, The Draft" onCancel={() => setTeamPick(false)} onSelect={t => { setDraftTo(t.short); setTeamPick(false) }} />}
           {!done ? (
             <div className="cr-q ag-pop" key={i}>
               <div className="cr-q-team"><img src={logoFor(it.team)} alt="" /><span><b>{teamName(it.team)}</b><small>{it.who.toUpperCase()}</small></span></div>
@@ -942,7 +940,7 @@ function Draft({ c, setCareer }) {
               {/* (a territorial pick, basketball through 1965: made before the first round, it has no number) */}
               <span className="cr-pick-n">{p.udfa ? <small>UNDRAFTED</small> : p.terr ? <small>{p.label ?? 'Territorial pick'}</small> : <><small>RD {p.round}</small>{p.slot}</>}</span>
               <img src={logoFor(p.team)} alt="" />
-              <span className="cr-pick-txt">{p.you ? <b><Scramble text={`${c.name} · ${posTag(c)}`} ms={900} /></b> : <><b><Scramble text={p.player} ms={500} /></b><small>{p.pos}{p.col ? ` · ${p.col}` : ''}</small></>}{p.trade && <small className="cr-pick-trade">TRADED UP</small>}</span>
+              <span className="cr-pick-txt">{p.you ? <b><Scramble text={`${c.name}, ${posTag(c)}`} ms={900} /></b> : <><b><Scramble text={p.player} ms={500} /></b><small>{p.pos}{p.col ? `, ${p.col}` : ''}</small></>}{p.trade && <small className="cr-pick-trade">TRADED UP</small>}</span>
             </div>
           ))}
           {!landed && <div className="cr-pick is-wait"><span className="bt-dots"><i /><i /><i /></span> {picks[shown] ? `The ${nick(teamName(picks[shown].team))} are on the clock…` : ''}</div>}
@@ -953,9 +951,9 @@ function Draft({ c, setCareer }) {
             <div className="cr-land ag-pop" style={{ '--tc': c.fit.color }}>
               <img src={logoFor(c.team)} alt="" className="cr-land-logo" />
               <div className="cr-land-txt">
-                <span className="ag-eyebrow">{mine.udfa ? 'UNDRAFTED FREE AGENT' : `${(c.era && mine.round ? `Round ${mine.round}, Pick ${mine.slot}` : pickText(mine.o, c.sport)).toUpperCase()} · NO. ${mine.o} OVERALL`}</span>
+                <span className="ag-eyebrow">{mine.udfa ? 'UNDRAFTED FREE AGENT' : `${(c.era && mine.round ? `Round ${mine.round}, Pick ${mine.slot}` : pickText(mine.o, c.sport)).toUpperCase()}, NO. ${mine.o} OVERALL`}</span>
                 <b>{c.fit.name}</b>
-                <small>{S.x?.landText ? S.x.landText(c) : <>Rookie deal: {c.contract.years} {c.contract.years === 1 ? 'yr' : 'yrs'} · {cash(c, c.contract.perYear)} a year{c.contract.option ? (S.isBucket ? ' · team options' : ' · 5th-year option') : ''}</>}</small>
+                <small>{S.x?.landText ? S.x.landText(c) : <>Rookie deal: {c.contract.years} {c.contract.years === 1 ? 'yr' : 'yrs'}, {cash(c, c.contract.perYear)} a year{c.contract.option ? (S.isBucket ? ', team options' : ', 5th-year option') : ''}</>}</small>
               </div>
             </div>
             <Lineup c={c} />
@@ -989,7 +987,7 @@ function TeamFit({ c }) {
   const div = S.teamOf(f.short)?.div ?? f.div
   const G = ({ k, v, sub }) => <span className="cr-fit-g"><b style={{ color: gradeColor(v) }}>{gradeOf(v)}</b><small>{k}</small>{sub && <i>{sub}</i>}</span>
   if (S.isSoccer) return (
-    <div className="cr-fit ag-pop" style={{ '--d': '80ms' }}>
+    <div className="cr-fit ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE CLUB AROUND {c.name.toUpperCase()}</span><span className="cr-fit-status">{f.status}</span></div>
       <div className="cr-fit-grid">
         <G k="ATTACK" v={teamGrade(f.off)} /><G k="DEFENCE" v={teamGrade(f.def)} />
@@ -999,7 +997,7 @@ function TeamFit({ c }) {
     </div>
   )
   return (
-    <div className="cr-fit ag-pop" style={{ '--d': '80ms' }}>
+    <div className="cr-fit ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE {S.isBucket ? 'TEAM' : S.isBaseball ? 'CLUB' : S.side?.[c.pos] === 'def' ? 'DEFENSE' : 'OFFENSE'} AROUND {c.name.toUpperCase()}</span><span className="cr-fit-status">{f.status}</span></div>
       <div className="cr-fit-grid">
         {groups.map(g => <G key={g.k} k={g.k} v={g.v} sub={g.names?.length === 1 ? nick(g.names[0]) : null} />)}
@@ -1007,7 +1005,7 @@ function TeamFit({ c }) {
         {S.side?.[c.pos] === 'def' && <G k="OFFENSE" v={f.offG ?? teamGrade(f.off)} />}<G k="DEFENSE" v={f.defG ?? teamGrade(f.def)} />
       </div>
       {/* (football: the coaching staff's grade, the part of the offense and defense ratings the units don't explain) */}
-      <div className="cr-fit-meta"><span>{f.conf}{div && div !== f.conf ? ` · ${div}` : ''}{f.coach != null ? ` · Coaching ${gradeOf(f.coach)}` : ''}</span></div>
+      <div className="cr-fit-meta"><span>{f.conf}{div && div !== f.conf ? `, ${div}` : ''}{f.coach != null ? `, Coaching ${gradeOf(f.coach)}` : ''}</span></div>
     </div>
   )
 }
@@ -1029,7 +1027,7 @@ function Lineup({ c }) {
       {p.you ? <b className={`cr-me-name${field && fieldName(p).length > 10 ? ' is-long' : ''}`} style={{ color: legacyColor(c) }}>{field ? fieldName(p) : c.name}</b> : <b className={field && nick(p.name).length > 10 ? 'is-long' : undefined}>{S.isBucket || S.isSoccer ? shortName(p.name) : nick(p.name)}</b>}
       {(!S.isBucket || slot) && <small>{slot}</small>}
       {/* the starters' ages, like the bench's */}
-      {age != null && <small className="crl-age">{S.isSoccer ? (p.rookie && age <= 20 ? 'ACADEMY · AGE ' : 'AGE ') : p.rookie ? (S.isBucket ? 'ROOKIE · AGE ' : 'ROOKIE ') : 'AGE '}{age}</small>}
+      {age != null && <small className="crl-age">{S.isSoccer ? (p.rookie && age <= 20 ? 'ACADEMY, AGE ' : 'AGE ') : p.rookie ? (S.isBucket ? 'ROOKIE, AGE ' : 'ROOKIE ') : 'AGE '}{age}</small>}
     </span>
   ) }
   // a man in the formation: his place on the field; `low` drops his name a line, so the names along a crowded line of scrimmage clear each other
@@ -1040,7 +1038,7 @@ function Lineup({ c }) {
     const supply = c.fit?.groups?.find(g => g.k === 'SUPPLY')?.names ?? []
     return (
       <div className="ag-card crl ag-pop">
-        <div className="ag-card-head"><span className="ag-eyebrow">{c.fit?.name?.toUpperCase()} · THE FORWARDS</span><span className={`crl-role${dc.starter ? ' is-on' : ''}`}>{role === 'Starter' ? 'FIRST CHOICE' : role.toUpperCase()}</span></div>
+        <div className="ag-card-head"><span className="ag-eyebrow">{c.fit?.name?.toUpperCase()}, THE FORWARDS</span><span className={`crl-role${dc.starter ? ' is-on' : ''}`}>{role === 'Starter' ? 'FIRST CHOICE' : role.toUpperCase()}</span></div>
         <div className="crl-field crl-field--court">
           <div className="crl-row">{dc.all.slice(0, 1).map(p => <Man key={p.name} p={p} slot="ST" />)}</div>
           <div className="crl-row">{dc.all.slice(1, 4).map(p => <Man key={p.name} p={p} slot="ST" />)}</div>
@@ -1048,7 +1046,7 @@ function Lineup({ c }) {
         <div className="crl-bench">
           <span className="ag-eyebrow">THE NO. 9 SHIRT</span>
           {dc.all.map((p, i) => (
-            <span key={p.name + i} className={`crl-depth${p.you ? ' is-you' : ''}`}><i>{i === 0 ? 'ST1' : `ST${i + 1}`}</i><b>{p.name}</b><small>{p.out ? <em className="crl-out">{p.out}</em> : `${p.ovr} OVR · age ${p.age}`}</small></span>
+            <span key={p.name + i} className={`crl-depth${p.you ? ' is-you' : ''}`}><i>{i === 0 ? 'ST1' : `ST${i + 1}`}</i><b>{p.name}</b><small>{p.out ? <em className="crl-out">{p.out}</em> : `${p.ovr} OVR, age ${p.age}`}</small></span>
           ))}
           {supply.length > 0 && <><span className="ag-eyebrow">THE SUPPLY</span><p className="cr-note">{supply.join(', ')}</p></>}
         </div>
@@ -1058,7 +1056,7 @@ function Lineup({ c }) {
   }
   return (
     <div className="ag-card crl ag-pop">
-      <div className="ag-card-head"><span className="ag-eyebrow">{c.fit?.name?.toUpperCase()} · {S.isBucket ? 'STARTING FIVE' : S.side?.[c.pos] === 'def' ? 'STARTING DEFENSE' : 'STARTING OFFENSE'}</span><span className={`crl-role${dc.starter ? ' is-on' : ''}`}>{`${dc.starter ? 'STARTER' : S.isBucket ? 'BENCH' : 'BACKUP'} · ${eraWords(c, dc.label)}`}</span></div>
+      <div className="ag-card-head"><span className="ag-eyebrow">{c.fit?.name?.toUpperCase()}, {S.isBucket ? 'STARTING FIVE' : S.side?.[c.pos] === 'def' ? 'STARTING DEFENSE' : 'STARTING OFFENSE'}</span><span className={`crl-role${dc.starter ? ' is-on' : ''}`}>{`${dc.starter ? 'STARTER' : S.isBucket ? 'BENCH' : 'BACKUP'}, ${eraWords(c, dc.label)}`}</span></div>
       {S.side?.[c.pos] === 'def' ? (
         // the defense, seen from behind it: the four down linemen on the line, a corner
         // out wide on each side, the linebackers behind the line and the safeties deep
@@ -1142,14 +1140,14 @@ function Lineup({ c }) {
       <div className="crl-bench">
         <span className="ag-eyebrow">BENCH</span>
         {L.reserves.map((p, i) => (
-          <span key={p.name + i} className={`crl-depth crl-depth--bench${p.you ? ' is-you' : ''}`}><b>{p.you ? c.name : p.name}</b><small>{eraWords(c, hoopSpotOf(p))} · age {p.you ? c.age : p.age}</small><em style={{ background: gradeColor(ovrGradeVal(p.ovr)) }}>{p.ovr}</em></span>
+          <span key={p.name + i} className={`crl-depth crl-depth--bench${p.you ? ' is-you' : ''}`}><b>{p.you ? c.name : p.name}</b><small>{eraWords(c, hoopSpotOf(p))}, age {p.you ? c.age : p.age}</small><em style={{ background: gradeColor(ovrGradeVal(p.ovr)) }}>{p.ovr}</em></span>
         ))}
       </div>
       ) : (
       <div className="crl-bench">
-        <span className="ag-eyebrow">DEPTH CHART · {c.pos === 'ol' ? OL_SPOT_NAME[olSpot(c)] : c.pos === 'dl' ? (dlSpot(c) === 'dt' ? 'DEFENSIVE TACKLE' : eraWords(c, 'EDGE') === 'DE' ? 'DEFENSIVE END' : 'EDGE') : c.pos === 'db' ? (dbSpot(c) === 's' ? 'SAFETY' : 'CORNERBACK') : POS_NAME[c.pos].toUpperCase()}</span>
+        <span className="ag-eyebrow">DEPTH CHART, {c.pos === 'ol' ? OL_SPOT_NAME[olSpot(c)] : c.pos === 'dl' ? (dlSpot(c) === 'dt' ? 'DEFENSIVE TACKLE' : eraWords(c, 'EDGE') === 'DE' ? 'DEFENSIVE END' : 'EDGE') : c.pos === 'db' ? (dbSpot(c) === 's' ? 'SAFETY' : 'CORNERBACK') : POS_NAME[c.pos].toUpperCase()}</span>
         {dc.all.map((p, i) => (
-          <span key={p.name + i} className={`crl-depth${p.you ? ' is-you' : ''}`}><i>{S.isBucket ? i + 1 : `${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}${i + 1}`}</i><b>{p.name}</b><small>{p.out ? <em className="crl-out">{p.out}</em> : `${p.ovr} OVR · age ${p.age}`}</small></span>
+          <span key={p.name + i} className={`crl-depth${p.you ? ' is-you' : ''}`}><i>{S.isBucket ? i + 1 : `${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}${i + 1}`}</i><b>{p.name}</b><small>{p.out ? <em className="crl-out">{p.out}</em> : `${p.ovr} OVR, age ${p.age}`}</small></span>
         ))}
       </div>
       )}
@@ -1167,7 +1165,7 @@ function SpotMove({ c, m: m0, onAnswer }) {
   const old = eraWords(c, 'PF') !== 'PF', m = old ? { ...m0, from: eraWords(c, m0.from), to: eraWords(c, m0.to) } : m0
   return (
     <div className="sm-moment cr-spotmove ag-pop">
-      <span className="ag-eyebrow">{c.sport === 'soccer' ? 'PRE-SEASON' : 'TRAINING CAMP'} · {m.from} TO {m.to}</span>
+      <span className="ag-eyebrow">{c.sport === 'soccer' ? 'PRE-SEASON' : 'TRAINING CAMP'}, {m.from} TO {m.to}</span>
       <h3 className="sm-moment-title">A move to {m.to}</h3>
       <p className="sm-moment-body">{m.starter ? `${m.starter.name} has the ${m.from} job. ` : ''}The coach calls {c.name} into his office before camp: "I want you in the starting five. {old ? `Play ${OLD_SPOT_WORD[m.to] ?? m.to} for us` : `Play the ${SPOT_WORD[m.to]} for us`} and the job is yours."</p>
       <div className="sm-options">
@@ -1212,8 +1210,6 @@ function PressCard({ c, q, onAnswer }) {
       <p className="cr-q-text">"{q.q}"</p>
       <div className="cr-q-opts">{q.a.map((a, k) => <button key={k} className="cr-q-opt" onClick={() => onAnswer(k, a)}>{a.t}</button>)}</div>
       <button className="ag-btn ag-btn--ghost cr-q-skip" onClick={() => onAnswer(-1, null)}>NO COMMENT</button>
-      {/* (his first one: what an answer is worth) */}
-      {!c.press && <p className="cr-note">The coaches and the {S.isSoccer ? 'dressing room' : 'locker room'} read what he says. An answer can move his reputation or the team around him.</p>}
     </div>
   )
 }
@@ -1303,15 +1299,15 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
       colors: s.trophies?.length || s.wc?.champion || s.cont?.champion ? [c.fit?.color, c.fit?.color2, '#ffffff'] : null,
       season: seasonOf(s.season), team: (s.teamName ?? '').toUpperCase(),
       title: s.award ? s.awardName : s.wc?.champion ? 'WORLD CHAMPIONS' : s.uclWon ? 'CHAMPIONS OF EUROPE' : s.cont?.champion ? CONT_TITLE[s.cont.id] ?? `${String(s.cont.name).toUpperCase()} WINNERS` : s.champion ? `${String(s.league ?? 'LEAGUE').toUpperCase()} CHAMPIONS` : `${String(s.trophies[0]).toUpperCase()} WINNERS`,
-      sub: [s.award ? 'The best player in the world' : null, ...(s.trophies ?? []), s.wc?.champion ? `The World Cup with ${theNation(c.nation)}` : null, s.cont?.champion ? `The ${s.cont.year} ${s.cont.name} with ${theNation(c.nation)}` : null].filter(Boolean).join(' · '),
-      line: `${s.stats.goals} goals · ${s.stats.assists} assists · ${s.stats.apps} apps`,
+      sub: [s.award ? 'The best player in the world' : null, ...(s.trophies ?? []), s.wc?.champion ? `The World Cup with ${theNation(c.nation)}` : null, s.cont?.champion ? `The ${s.cont.year} ${s.cont.name} with ${theNation(c.nation)}` : null].filter(Boolean).join(', '),
+      line: `${s.stats.goals} goals, ${s.stats.assists} assists, ${s.stats.apps} apps`,
     })
     else if (s.champion || s.award) setHonor({
       colors: s.champion ? [c.fit?.color, c.fit?.color2, '#ffffff'] : null,
       season: s.season, team: (s.teamName ?? '').toUpperCase(),
       title: s.award && s.champion ? `${awardTitle(s)} + ${S.ui?.champ ?? (S.isBucket ? 'CHAMPION' : 'SUPER BOWL')}` : s.award ? awardTitle(s) : S.ui?.champs ? S.ui.champs : S.isBucket ? 'NBA CHAMPIONS' : 'SUPER BOWL CHAMPIONS',
       sub: s.award ? `${{ MVP: 'Most Valuable Player', OPOY: 'Offensive Player of the Year', DPOY: 'Defensive Player of the Year', PROTECTOR: 'Protector of the Year', 'CY YOUNG': 'The Cy Young Award', 'MVP + CY YOUNG': 'The MVP and the Cy Young', 'MVP + OPOY': 'Most Valuable Player and Offensive Player of the Year', 'MVP + DPOY': 'Most Valuable Player and Defensive Player of the Year' }[s.awardName] ?? s.awardName}${s.shared?.length ? ' (shared)' : ''}${s.champion ? ', and a ring' : ''}` : `${s.wins}–${s.losses}, then all the way`,
-      line: [...HEADLINE_STATS[c.pos], ...(c.pos === 'qb' ? EXTRA_STATS.qb.filter(k => s.stats[k]) : [])].map(k => `${fmtK(S, k, s.stats[k])} ${STAT_LABEL[k]}`).join(' · '),
+      line: [...HEADLINE_STATS[c.pos], ...(c.pos === 'qb' ? EXTRA_STATS.qb.filter(k => s.stats[k]) : [])].map(k => `${fmtK(S, k, s.stats[k])} ${STAT_LABEL[k]}`).join(', '),
     })
     else sfx('complete')
   }
@@ -1355,7 +1351,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const move = c.phase === 'preseason' ? spotMove(c) : null
 
   // the pre-season card's two parts that move: his place in the team, and the kick-off
-  const preDepth = c.phase === 'preseason' ? (() => { const dc = depthChart(c); if (S.x?.depthLine) return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{S.x.depthLine(c, dc)}</p>; if (S.isSoccer) { const role = soccerRole(c); return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{role === 'Starter' ? 'FIRST CHOICE · leads the line' : `${role.toUpperCase()} · behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> } return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{dc.starter ? `${dc.label} · the starter` : `${dc.label} · backup behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> })() : null
+  const preDepth = c.phase === 'preseason' ? (() => { const dc = depthChart(c); if (S.x?.depthLine) return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{S.x.depthLine(c, dc)}</p>; if (S.isSoccer) { const role = soccerRole(c); return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{role === 'Starter' ? 'FIRST CHOICE, leads the line' : `${role.toUpperCase()}, behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> } return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{dc.starter ? `${dc.label}, the starter` : `${dc.label}, backup behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> })() : null
   // the press conference comes first (his first with the team, or media day), then the camp's question, then the season
   const press = c.phase === 'preseason' ? pressFor(c) : null, said = c.phase === 'preseason' ? pressSaid(c) : null
   const preGo = c.phase !== 'preseason' ? null
@@ -1415,9 +1411,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 15 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
-              ? <><span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
-              : <span className="cr-head-meta">{fit ? `${posTag(c)} · ` : ''}YEAR {c.year + 1} · AGE {c.age} · {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')} · ` : ''}{seasonText(c, c.season)}</span>}
-            {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK · ALL SEASONS PLAYED' : `COMEBACK · YEAR ${cb.n} OF ${cb.of}`}</span>}
+              ? <><span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR {c.year + 1}, AGE {c.age}, {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
+              : <span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR {c.year + 1}, AGE {c.age}, {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')}, ` : ''}{seasonText(c, c.season)}</span>}
+            {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK, ALL SEASONS PLAYED' : `COMEBACK, YEAR ${cb.n} OF ${cb.of}`}</span>}
           </div>
         </div>
         {IS_APP ? <div className="cr-head-keys">
@@ -1432,12 +1428,12 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
 
         {tab === 'season' && c.phase === 'preseason' && (
           <section className="ag-card cr-sec ag-pop">
-            <div className="ag-card-head"><span className="ag-eyebrow">SEASON {twoYear(S) ? seasonOf(c.season) : c.season} · {(S.x?.isDown?.(c) ? S.x.tier2Name(c.team) : c.fit.status).toUpperCase()}</span></div>
+            <div className="ag-card-head"><span className="ag-eyebrow">SEASON {twoYear(S) ? seasonOf(c.season) : c.season}, {(S.x?.isDown?.(c) ? S.x.tier2Name(c.team) : c.fit.status).toUpperCase()}</span></div>
             {/* (soccer: his place and the kick-off first, above the fold; the goals, the ageing and the deal under them) */}
             {lead && preDepth}
             {lead && preGo}
             {c.aging?.length > 0 && <ul className="cr-bul">{c.aging.map((t, i) => <li key={i}>{/^(Still growing|A step forward|Experience)/.test(t) ? <IconFlame size={13} /> : /^(Offseason work|Body work|Hasn.t lost a step|The leg is still there)/.test(t) ? <IconShield size={13} /> : <IconArrow size={13} className="cr-down" />} {t.replace(/^A step slower/, 'Father Time')}</li>)}</ul>}
-            <div className="cr-goals"><span className="ag-eyebrow">THIS YEAR'S GOALS{S.isBaseball ? '' : ` · MEET ${GOAL_POINT_AT} FOR A DEV POINT`}</span>{goalsFor(c).map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
+            <div className="cr-goals"><span className="ag-eyebrow">THIS YEAR'S GOALS{S.isBaseball ? '' : `, MEET ${GOAL_POINT_AT} FOR A DEV POINT`}</span>{goalsFor(c).map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
             {!lead && preDepth}
             <p className="cr-note">{c.loan ? `On loan from ${S.teamOf(c.loan.from).name} for the season. ` : ''}{c.contract.left} {c.contract.left === 1 ? 'year' : 'years'} left on the deal ({pay(c, c.contract.perYear)}{S.isSoccer && !c.loan && (c.contract.noTrade || dealClause(c) != null) ? `, release clause${dealClause(c) != null ? ` ${clauseText(dealClause(c), c.team)}` : ''}` : ''}). {c.contract.left === 1 && !c.loan ? (S.isSoccer ? 'The last year of the deal: play for the next one.' : 'Contract year: play for the next one.') : ''}</p>
             {S.isSoccer && soccerAhead(c).map((t, i) => <p key={i} className="cr-note">{t}</p>)}
@@ -1449,7 +1445,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         {tab === 'season' && c.phase === 'season' && a && (
           <section className="cr-sec">
             <div className="cr-season-bar ag-pop">
-              <span className="cr-rec"><b>{clubRec}</b>{teamRec && <em className="cr-rec-team">{teamNick.toUpperCase()} {teamRec.wins}–{teamRec.losses}</em>}{S.isSoccer && a.moved && <em className="cr-rec-team">{String(c.fit?.name ?? '').toUpperCase()}</em>}<small>{S.isSoccer ? `${clubPts} PTS · MATCH ${Math.min(a.k + 1, total)} OF ${total}` : a.bye ? (byeNow(c) ? `BYE · WEEK ${a.bye.wk} OF ${seasonWeeks(c)}` : `WEEK ${weekOfGame(c, Math.min(a.k + 1, total))} OF ${seasonWeeks(c)}`) : `${S.gameWord} ${Math.min(a.k + 1, total)} OF ${total}`}</small></span>
+              <span className="cr-rec"><b>{clubRec}</b>{teamRec && <em className="cr-rec-team">{teamNick.toUpperCase()} {teamRec.wins}–{teamRec.losses}</em>}{S.isSoccer && a.moved && <em className="cr-rec-team">{String(c.fit?.name ?? '').toUpperCase()}</em>}<small>{S.isSoccer ? `${clubPts} PTS, MATCH ${Math.min(a.k + 1, total)} OF ${total}` : a.bye ? (byeNow(c) ? `BYE, WEEK ${a.bye.wk} OF ${seasonWeeks(c)}` : `WEEK ${weekOfGame(c, Math.min(a.k + 1, total))} OF ${seasonWeeks(c)}`) : `${S.gameWord} ${Math.min(a.k + 1, total)} OF ${total}`}</small></span>
               <div className="cr-goals cr-goals--inline">{c.goals.map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
             </div>
             {/* (the award race: a thin bar that opens, above the schedule; owner 11-18) */}
@@ -1458,7 +1454,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {a.bye && <Schedule c={c} />}
             {a.injury && (
               <div className="sm-moment cr-injury ag-pop">
-                <span className="ag-eyebrow">INJURY · {S.gameWord} {weekOfGame(c, a.k)}</span>
+                <span className="ag-eyebrow">INJURY, {S.gameWord} {weekOfGame(c, a.k)}</span>
                 <h3 className="sm-moment-title">{a.injury.kind}</h3>
                 <p className="sm-moment-body">{a.injury.serious ? `The ${S.isSoccer ? 'medical staff' : 'trainers'} don't need a second look. ${c.name}'s season is over.` : `The doctors say ${a.injury.games} ${a.injury.games === 1 ? unitOne : unitMany}. ${c.name} could play through it: not at his best for longer, and it can get worse.`}</p>
                 <div className="sm-options">
@@ -1477,20 +1473,20 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             {a.bye?.done && a.k === a.bye.wk - 1 && !a.moment && !a.injury && <ByeResult c={c} done={a.bye.done} />}
             {aswOpen(c) && !a.moment && !a.injury && <Suspense fallback={null}><AllStarSaturday key={`asw-${c.year}`} c={c} setCareer={setCareer} getD={() => { if (!D.current) D.current = resumeSeason(c); return D.current }} face={<CareerFace c={c} size={34} />} /></Suspense>}
             {a.asw?.done && !a.asw.skipped && a.k === a.asw.at && (a.asw.res?.three || a.asw.res?.dunk) && !a.moment && !a.injury && <Suspense fallback={null}><AllStarResult c={c} /></Suspense>}
-            {hotHandOn(c) &&<div className="cr-hot ag-pop"><IconFlame size={15} /> HOT HAND · two grades up through {S.isSoccer ? 'match' : S.gameWord.toLowerCase()} {a.hot.to}</div>}
+            {hotHandOn(c) &&<div className="cr-hot ag-pop"><IconFlame size={15} /> HOT HAND, two grades up through {S.isSoccer ? 'match' : S.gameWord.toLowerCase()} {a.hot.to}</div>}
             {!hotHandOn(c) && boosts.hot > 0 && !byeNow(c) && !aswOpen(c) && canHotHand(c, D.current) && (
-              <button className="cr-hot cr-hot--go ag-pop" onClick={goHot}><IconFlame size={15} /> USE HOT HAND <small>+2 every trait, next {Math.min(hotGames(c), total - a.k)} {S.isSoccer ? 'matches' : `${S.gameWord.toLowerCase()}s`} · {boosts.hot} left</small></button>
+              <button className="cr-hot cr-hot--go ag-pop" onClick={goHot}><IconFlame size={15} /> USE HOT HAND <small>+2 every trait, next {Math.min(hotGames(c), total - a.k)} {S.isSoccer ? 'matches' : `${S.gameWord.toLowerCase()}s`}, {boosts.hot} left</small></button>
             )}
             {!a.moment && !a.injury && !seasonOver && !a.po && !byeNow(c) && !aswOpen(c) && !soccerStop && <Foot><button className="ag-btn ag-btn--gold tk-intro-go cr-advance" onClick={advance}>{S.isSoccer ? (Math.min(total, a.k + S.step) > a.k + 1 ? `PLAY MATCHES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `PLAY MATCH ${a.k + 1}`) : S.step > 1 ? `PLAY GAMES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `ADVANCE WEEK ${weekOfGame(c, a.k + 1)}`} <IconArrow size={16} /></button></Foot>}
             {a.po && <Playoffs c={c} setCareer={setCareer} onBook={book} />}
             {seasonOver && (
               <div className="ag-card cr-over ag-pop">
-                <span className="ag-eyebrow">{S.isSoccer ? <>THE LEAGUE IS DONE · <span className="cr-nb">{clubRec}</span> · <span className="cr-nb">{clubPts} PTS</span></> : `REGULAR SEASON OVER · ${wins}–${losses}`}</span>
+                <span className="ag-eyebrow">{S.isSoccer ? <>THE LEAGUE IS DONE, <span className="cr-nb">{clubRec}</span>, <span className="cr-nb">{clubPts} PTS</span></> : `REGULAR SEASON OVER, ${wins}–${losses}`}</span>
                 {S.isSoccer ? <>
                   <p className="cr-note">{fin ? `${c.fit.name} finish ${ordinalOf(fin.seed)} in ${inLeague(fin.league?.name)}${fin.league?.tier === 2 ? (fin.promoted ? (fin.seed === 1 ? ' and go up as champions' : ' and go up') : promo ? ' and go into the play-offs' : ': no promotion this year') : fin.champion ? ': champions' : fin.relegated ? ` and go down to ${S.x?.tier2Name?.(c.team) ?? 'the second tier'}` : promo && !promo.up ? ': the relegation play-off to come' : ''}. ` : 'The league is in. '}{!nights ? 'No cup final and no European knockouts this year.' : a.out ? `${c.name} is out for the season: the club plays ${nights.what.replace(/^T/, 't')} without him.` : `Still to play: ${nights.what.replace(/^T/, 't')}.`}{nights?.tour ? '' : summerLine(c)}</p>
                   <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{nights && !a.out ? nights.go : 'WRAP THE SEASON'} <IconArrow size={16} /></button></Foot>
                 </> : (() => { const pct = teamRec ? teamRec.wins / Math.max(1, teamRec.wins + teamRec.losses) : wins / Math.max(1, wins + losses); const sport = S.ui?.sportWord ?? (S.isBucket ? 'basketball' : 'football'); const eo = eraSeasonOver(c, teamRec?.wins ?? wins); return <>
-                  <p className="cr-note">{teamRec ? `The ${teamNick} finish ${teamRec.wins}–${teamRec.losses}. ` : ''}{eo ? eo.text : pct >= 0.58 ? `Playoff ${sport}. Let's see how far it goes.` : pct >= 0.45 ? (S.ui?.bubble ?? (S.isBucket && !S.era ? 'On the bubble. The play-in might decide it.' : 'On the bubble. The tiebreakers decide it.')) : 'No postseason this year. Book it and move on.'}</p>
+                  <p className="cr-note">{teamRec ? `The ${teamNick} finish ${teamRec.wins}–${teamRec.losses}. ` : ''}{eo ? eo.text : pct >= 0.58 ? `Playoff ${sport}.` : pct >= 0.45 ? (S.ui?.bubble ?? (S.isBucket && !S.era ? 'On the bubble. The play-in might decide it.' : 'On the bubble. The tiebreakers decide it.')) : 'No postseason this year.'}</p>
                   <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={wrap}>{(eo ? eo.made : pct >= 0.45) ? 'INTO THE PLAYOFFS' : 'WRAP THE SEASON'} <IconArrow size={16} /></button></Foot>
                 </> })()}
               </div>
@@ -1506,14 +1502,14 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
                   )}
                 </div>
               ) : e.bye ? (
-                <div key={`b${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">WEEK {e.bye.wk} · BYE</span><b>{byeLine(c, e.bye)}</b></div>
+                <div key={`b${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">WEEK {e.bye.wk}, BYE</span><b>{byeLine(c, e.bye)}</b></div>
               ) : e.note ? (
-                e.asg && a.asg?.box ? <AsgNote key={`n${e.k}-${i}`} c={c} e={e} box={a.asg.box} head={`${e.k ? `${S.gameWord} ${weekOfGame(c, e.k)} · ` : ''}${e.noteKind}`} />
-                  : <div key={`n${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">{e.k ? `${S.gameWord} ${weekOfGame(c, e.k)} · ` : ''}{e.noteKind}</span><b>{e.note}</b></div>
+                e.asg && a.asg?.box ? <AsgNote key={`n${e.k}-${i}`} c={c} e={e} box={a.asg.box} head={`${e.k ? `${S.gameWord} ${weekOfGame(c, e.k)}, ` : ''}${e.noteKind}`} />
+                  : <div key={`n${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">{e.k ? `${S.gameWord} ${weekOfGame(c, e.k)}, ` : ''}{e.noteKind}</span><b>{e.note}</b></div>
               ) : e.moment ? (
-                <div key={`m${e.k}-${i}`} className="cr-feed-moment"><span className="ag-eyebrow">{S.isSoccer ? `MATCH ${e.k + 1}` : S.isBaseball ? `GAME ${e.k + 1}` : `${S.gameWord} ${weekOfGame(c, e.k + (e.moment.inGame && a.bye ? 1 : 0))}`} · {e.moment.title}</span><b>{e.option.label}</b>{e.outcome?.line && <small>{e.outcome.line}</small>}</div>
+                <div key={`m${e.k}-${i}`} className="cr-feed-moment"><span className="ag-eyebrow">{S.isSoccer ? `MATCH ${e.k + 1}` : S.isBaseball ? `GAME ${e.k + 1}` : `${S.gameWord} ${weekOfGame(c, e.k + (e.moment.inGame && a.bye ? 1 : 0))}`}, {e.moment.title}</span><b>{e.option.label}</b>{e.outcome?.line && <small>{e.outcome.line}</small>}</div>
               ) : (
-                <div key={`i${e.k}-${i}`} className="cr-feed-moment is-injury"><span className="ag-eyebrow">{S.gameWord} {weekOfGame(c, e.k)} · INJURY</span><b>{e.injuryText}</b></div>
+                <div key={`i${e.k}-${i}`} className="cr-feed-moment is-injury"><span className="ag-eyebrow">{S.gameWord} {weekOfGame(c, e.k)}, INJURY</span><b>{e.injuryText}</b></div>
               ))}
             </div>
           </section>
@@ -1560,7 +1556,7 @@ function Schedule({ c }) {
       {weeks.map(w => {
         if (w === a.bye.wk) return <span key={w} className={`ag-week is-bye${byeNow(c) ? ' is-on' : ''}`}><span className="ag-week-n">{w}</span><span className="ag-week-r">BYE</span></span>
         const i = w < a.bye.wk ? w - 1 : w - 2, g = games[i], done = i < a.k && !!g
-        return <span key={w} className={`ag-week${done ? (g.won ? ' is-w' : ' is-l') : ''}`} title={g ? `Week ${w} ${g.home ? 'vs' : 'at'} ${g.opponent}${done ? ` · ${g.won ? 'W' : 'L'} ${g.mySc}–${g.oppSc}` : ''}` : undefined}><span className="ag-week-n">{w}</span><span className="ag-week-r">{done ? (g.won ? 'W' : 'L') : ''}</span></span>
+        return <span key={w} className={`ag-week${done ? (g.won ? ' is-w' : ' is-l') : ''}`} title={g ? `Week ${w} ${g.home ? 'vs' : 'at'} ${g.opponent}${done ? `, ${g.won ? 'W' : 'L'} ${g.mySc}–${g.oppSc}` : ''}` : undefined}><span className="ag-week-n">{w}</span><span className="ag-week-r">{done ? (g.won ? 'W' : 'L') : ''}</span></span>
       })}
     </div>
   )
@@ -1569,7 +1565,7 @@ function Schedule({ c }) {
 function SaveBad({ signedIn, onRetry }) {
   return (
     <div className="cr-savebad" role="alert">
-      <span><b>This career isn't saving on this device</b>{signedIn ? 'The browser\'s storage is full. Progress still goes to the account; deleting a save that isn\'t needed frees the space here. It keeps trying.' : 'The browser\'s storage is full, so recent progress isn\'t kept. Deleting a save that isn\'t needed frees the space. It keeps trying.'}</span>
+      <span><b>This career isn't saving</b>{signedIn ? 'Out of space here. Progress still goes to the account. Delete a save to make room.' : 'Out of space, so recent progress isn\'t kept. Delete a save to make room.'}</span>
       <button type="button" onClick={onRetry}>TRY AGAIN</button>
     </div>
   )
@@ -1595,14 +1591,14 @@ function ByeWeek({ c, setCareer, getD }) {
   }
   if (playing) return (
     <div className="ag-card cr-camp cr-bye ag-pop">
-      <span className="ag-eyebrow">WEEK {wk} · BYE · {gameTitle(c, playing)}</span>
+      <span className="ag-eyebrow">WEEK {wk}, BYE, {gameTitle(c, playing)}</span>
       <p className="cr-note">Extra work with the {coach}. A good rep can raise {listOf(byeTraits(c, playing).map(t => attrOf(c)?.[t]?.label ?? t))} a grade.</p>
       <CareerGame c={c} setCareer={setCareer} empty team={c.fit} opp={c.fit} pos={combinePos(c)} cast={gameCast(c)} key={playing} game={playing} build={c.build} seed={`${c.seed}-bye-${c.year}`} lock={`${c.seed}-bye-${c.year}`} onDone={res => done(playing, res)} />
     </div>
   )
   return (
     <div className="sm-moment cr-bye ag-pop">
-      <span className="ag-eyebrow">WEEK {wk} · BYE WEEK</span>
+      <span className="ag-eyebrow">WEEK {wk}, BYE WEEK</span>
       <h3 className="sm-moment-title">No game this week</h3>
       <p className="sm-moment-body">{`The ${nick} are off in Week ${wk}. ${c.name} can stay after it with the ${coach}, or get his body right for the ${wk >= 10 ? 'stretch run' : 'rest of the season'}.`}</p>
       <div className="sm-options">
@@ -1641,7 +1637,7 @@ function Deadline({ c, setCareer, getD, setD }) {
       {res && <TradeOverlay res={res} onClose={() => setRes(null)} />}
       {!a.deadline && (
         <div className="ag-card cr-depthnote cr-deadline ag-pop">
-          <span className="ag-eyebrow">{S.isBucket ? `GAME ${a.k}` : `WEEK ${weekOfGame(c, a.k)}`} · TRADE DEADLINE</span>
+          <span className="ag-eyebrow">{S.isBucket ? `GAME ${a.k}` : `WEEK ${weekOfGame(c, a.k)}`}, TRADE DEADLINE</span>
           <p>{c.tradeAsked ? `${c.name} already asked for a trade this year. He rides out the deadline with the ${nick}.` : `The trade deadline is ${when}. After that, ${c.name} finishes the season with the ${nick}.`}</p>
           {!c.tradeAsked && <button className="ag-btn ag-btn--ghost cr-trade-btn" onClick={() => { setAsk(true); sfx('tap') }}>DEMAND A TRADE</button>}
         </div>
@@ -1661,7 +1657,7 @@ function ByeResult({ c, done }) {
     : `${(gameTitle(c, done.game) ?? 'The drill').toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase())}: ${done.hit ? 'passed' : 'missed'}${done.sim ? ' (simulated)' : ''}. ${gain ? `He plays the rest of the season at ${gain.to}.` : done.hit ? (done.top ? 'Good work. This close to the top, a week rarely moves a grade.' : 'Good work, no new grade.') : 'Back to it next week.'}`
   return (
     <div className="ag-card cr-bye-done ag-pop">
-      <span className="ag-eyebrow">WEEK {wk} · BYE · {done.pick === 'rest' ? 'REST' : 'EXTRA WORK'}</span>
+      <span className="ag-eyebrow">WEEK {wk}, BYE, {done.pick === 'rest' ? 'REST' : 'EXTRA WORK'}</span>
       <b className={`cr-bye-head${gain || (done.pick === 'rest' && done.to > done.from) ? ' is-up' : ''}`}>{head}</b>
       <p className="cr-note">{sub}</p>
     </div>
@@ -1692,7 +1688,7 @@ function Chunk({ c, e }) {
         <div className="cr-chunk-head"><span className="ag-eyebrow">{e.k0 === e.k1 ? `MATCH ${e.k0}` : `MATCHES ${e.k0}–${e.k1}`}</span><b>{w}–{d}–{games.length - w - d}</b></div>
         <div className="cr-chunk-strip">{games.map(g => <span key={g.g} className={`${g.won ? 'is-w' : g.drawn ? 'is-d' : 'is-l'}${g.sat || !g.app ? ' is-sat' : ''}`} title={`${g.won ? 'W' : g.drawn ? 'D' : 'L'} ${g.mySc}–${g.oppSc} ${g.home ? 'vs' : 'at'} ${g.oppName ?? g.opponent}`}>{g.won ? 'W' : g.drawn ? 'D' : 'L'}</span>)}</div>
         {played.length > 0
-          ? <p className="cr-chunk-line"><b>{sum('goals')}</b> {sum('goals') === 1 ? 'goal' : 'goals'} · <b>{sum('assists')}</b> {sum('assists') === 1 ? 'assist' : 'assists'} · <b>{played.length}</b> {played.length === 1 ? 'app' : 'apps'}{top && (top.goals || top.assists) ? <small>Best match: {GAME_LINE.st(top)} {top.home ? 'vs' : 'at'} {top.oppName ?? top.opponent}, {top.mySc}–{top.oppSc}</small> : null}</p>
+          ? <p className="cr-chunk-line"><b>{sum('goals')}</b> {sum('goals') === 1 ? 'goal' : 'goals'}, <b>{sum('assists')}</b> {sum('assists') === 1 ? 'assist' : 'assists'}, <b>{played.length}</b> {played.length === 1 ? 'app' : 'apps'}{top && (top.goals || top.assists) ? <small>Best match: {GAME_LINE.st(top)} {top.home ? 'vs' : 'at'} {top.oppName ?? top.opponent}, {top.mySc}–{top.oppSc}</small> : null}</p>
           : <p className="cr-chunk-line"><small>Didn't play: {games.some(g => g.sat) ? 'out injured' : 'an unused sub'}.</small></p>}
         {(e.hits?.some(h => h.big) || e.headline?.length > 0) && (
           <div className="cr-feed-lines">{e.hits?.filter(h => h.big).map(h => <span key={h.id} className="cr-ms"><IconStar size={12} /> {h.label}</span>)}{e.headline?.slice(-1).map((t, k) => <span key={k} className="cr-hl">{t}</span>)}</div>
@@ -1704,9 +1700,9 @@ function Chunk({ c, e }) {
     <div className="ag-card cr-chunk">
       <div className="cr-chunk-head"><span className="ag-eyebrow">{e.k0 === e.k1 ? `GAME ${e.k0}` : `GAMES ${e.k0}–${e.k1}`}</span><b>{w}–{games.length - w}</b></div>
       <div className="cr-chunk-strip">{games.map(g => <span key={g.g} className={`${g.won ? 'is-w' : 'is-l'}${g.sat ? ' is-sat' : ''}`} title={`${g.won ? 'W' : 'L'} ${g.mySc}–${g.oppSc} vs ${clubCode(c, g.opponent)}`}>{g.won ? 'W' : 'L'}</span>)}</div>
-      {runs.length > 0 && <div className="cr-chunk-tags">{runs.map(x => <span key={x.t} className="sm-tag">{x.t} · {x.from === x.to ? `GAME ${x.from}` : `GAMES ${x.from}–${x.to}`} · {x.ppg} PPG</span>)}</div>}
+      {runs.length > 0 && <div className="cr-chunk-tags">{runs.map(x => <span key={x.t} className="sm-tag">{x.t}, {x.from === x.to ? `GAME ${x.from}` : `GAMES ${x.from}–${x.to}`}, {x.ppg} PPG</span>)}</div>}
       {on.length > 0
-        ? <p className="cr-chunk-line"><b>{avg('pts')}</b> pts · <b>{avg('reb')}</b> reb · <b>{avg('ast')}</b> ast{best && <small>Best night: {GAME_LINE[c.pos]?.(best)} vs {clubCode(c, best.opponent)}</small>}</p>
+        ? <p className="cr-chunk-line"><b>{avg('pts')}</b> pts, <b>{avg('reb')}</b> reb, <b>{avg('ast')}</b> ast{best && <small>Best night: {GAME_LINE[c.pos]?.(best)} vs {clubCode(c, best.opponent)}</small>}</p>
         : <p className="cr-chunk-line"><small>{/* (a stretch missed hurt is not a benching: a player's report, 12-06) */}{games.length > 0 && (games.every(g => (g.tags ?? []).some(t => !/^(BENCHED|REST|RESTED|RESTING|LOAD MANAGEMENT|SUSPENDED)$/.test(t))) || (c.injuries ?? []).some(i => i.year === c.year + 1 && !i.played && e.k0 > i.at && e.k0 <= i.at + (i.games ?? 0))) ? 'Didn\'t play: out injured.' : `Didn't play: ${S.isBucket ? 'out of the rotation' : 'on the bench'}.`}</small></p>}
       {(e.hits?.some(h => h.big) || e.headline?.length > 0) && (
         <div className="cr-feed-lines">{e.hits?.filter(h => h.big).map(h => <span key={h.id} className="cr-ms"><IconStar size={12} /> {h.label}</span>)}{e.headline?.slice(-1).map((t, k) => <span key={k} className="cr-hl">{t}</span>)}</div>
@@ -1733,7 +1729,7 @@ function Offseason({ c, setCareer, last, setTab, user }) {
   return (
     <section className="cr-sec">
       <div className="cr-steps ag-pop" role="tablist" aria-label="Offseason">
-        {steps.map(([id, label0], i) => { const label = c.sport === 'soccer' ? ({ contract: 'WINDOW', moves: 'SQUAD', camp: 'PRE-SEASON' })[id] ?? label0 : label0; return <button key={id} role="tab" aria-selected={i === idx} className={`cr-step${i === idx ? ' is-on' : i < idx ? ' is-done' : ''}`} disabled={i > idx} onClick={() => go(id)}>{i < idx ? <IconCheck size={11} /> : <span>{i + 1}</span>} {label}</button> })}
+        {steps.map(([id, label0], i) => { const label = c.sport === 'soccer' ? ({ contract: 'WINDOW', moves: 'SQUAD', camp: 'PRE-SEASON' })[id] ?? label0 : label0; return <button key={id} role="tab" aria-selected={i === idx} className={`cr-step${i === idx ? ' is-on' : i < idx ? ' is-done' : ''}`} disabled={i > idx} onClick={() => go(id)}>{label}</button> })}
       </div>
       {steps[idx][0] === 'recap' && <Recap c={c} last={last} user={user} />}
       {steps[idx][0] === 'recap' && c.era && <EraYear c={c} s={last} />}
@@ -1745,7 +1741,7 @@ function Offseason({ c, setCareer, last, setTab, user }) {
         <p className="cr-note ag-pop">{retireReason(c) === 'comeback' ? `${COMEBACK_SEASONS} more seasons, as promised. ${c.name} hangs it up for good.` : retireReason(c) === 'age' ? (c.sport === 'soccer' ? `${c.name} is ${c.age}. The legs have made the call: time to hang up the boots.` : `${c.name} is ${c.age}. The body has made the call: this is the end of the road.`) : `${c.seasons.length} seasons: as long as a career runs here. Time to hang it up.`}</p>
       )}
       {showActions && (
-        <Foot><div className="cr-actions ag-pop" style={{ '--d': '150ms' }}>
+        <Foot><div className="cr-actions ag-pop">
           {!forced && !(c.offers?.length) && <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setCareer(nextSeason(c)); setTab('season'); sfx('tap'); document.querySelector('.cr-hub')?.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelector('.cr-hub .ovh-scroll')?.scrollTo({ top: 0 }) }}>ON TO {c.sport === 'soccer' ? seasonOf(c.season + 1) : c.season + 1} <IconArrow size={16} /></button>}
           {(canRetire(c) || forced) && <RetireButton c={c} setCareer={setCareer} forced={forced} />}
         </div></Foot>
@@ -1790,7 +1786,7 @@ function AnalyticsByYear({ c }) {
   const heads = (c.era ? rows[rows.length - 1] : rows[0]).a.slice(0, 3)
   const best = c.era ? bestsFor(c) : careerBests(c.pos, c.seasons)
   return (
-    <div className="ag-card cr-table crs-table ag-pop" style={{ '--d': '70ms' }}>
+    <div className="ag-card cr-table crs-table ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE NUMBERS BY YEAR</span></div>
       <div className={`crs-yr crs-yr--head${c.sport === 'soccer' ? ' crs-yr--wide' : ''}`}><span>{c.sport === 'soccer' ? 'SEASON' : 'YR'}</span>{heads.map(h => <span key={h.key}>{h.label}</span>)}</div>
       {[...rows].reverse().map(({ s, a }) => (
@@ -1811,7 +1807,7 @@ function RaceTabs({ keys, on, onPick, label = null }) {
   if (keys.length < 2) return null
   return <div className="cr-race-tabs" role="tablist">{keys.map(k => <button key={k} role="tab" aria-selected={k === on} className={k === on ? 'is-on' : ''} onClick={() => { onPick(k); sfx('tap') }}>{label?.(k) ?? RACE_TAB[k]}</button>)}</div>
 }
-const raceRow = (c, x, i, value = '') => ({ rank: i + 1, me: !!x.me, name: x.me ? c.name : x.name, team: `${clubCode(c, x.team)} · ${x.line}`, value })
+const raceRow = (c, x, i, value = '') => ({ rank: i + 1, me: !!x.me, name: x.me ? c.name : x.name, team: `${clubCode(c, x.team)}, ${x.line}`, value })
 function AwardRace({ c, games }) {
   const [pick, setPick] = useState(null)
   const [open, setOpen] = useState(false)
@@ -1849,7 +1845,7 @@ function AwardRace({ c, games }) {
       </button>
       <RaceTabs keys={keys} on={A} onPick={setPick} label={tabOf} />
       <LeadersBoard title={awardLabel(c, A) ?? RACE_SHORT[A]} label={`${c.sport === 'bucket' ? 'GAME' : 'WEEK'} ${weekOfGame(c, R.k)}`} rank={at >= 0 ? at + 1 : null} who={c.name} rows={rows} />
-      <p className="cr-race-note">{at === 0 ? `${c.name} leads the ${word} race.` : at < 0 ? `${lead} leads the ${word} race.` : at < 5 ? `${c.name} is ${ordinalOf(at + 1)} in the ${word} race.` : `${c.name} is ${ordinalOf(at + 1)}. The voters go by the whole season.`} Ranked on the pace each man is on.</p>
+      <p className="cr-race-note">{at === 0 ? `${c.name} leads the ${word} race.` : at < 0 ? `${lead} leads the ${word} race.` : at < 5 ? `${c.name} is ${ordinalOf(at + 1)} in the ${word} race.` : `${c.name} is ${ordinalOf(at + 1)}. The voters go by the whole season.`}</p>
     </div>
   )
 }
@@ -1866,8 +1862,8 @@ function RaceVote({ c, s }) {
   if (!A) return null
   if (!v?.rows?.length) return null
   // (level on points, level in place: a tie at the top is shared, both men co-winners)
-  const rows = v.rows.map(x => { const r = raceRow(c, x, v.rows.filter(y => y.pts > x.pts).length, `${x.pts}`); return x.co ? { ...r, team: `CO-WINNER · ${r.team}` } : r })
-  if (v.place > v.rows.length) rows.push({ rank: v.place, me: true, name: c.name, team: `${clubCode(c, c.team)} · ${v.pts} PTS`, value: `${v.pts}` })
+  const rows = v.rows.map(x => { const r = raceRow(c, x, v.rows.filter(y => y.pts > x.pts).length, `${x.pts}`); return x.co ? { ...r, team: `CO-WINNER, ${r.team}` } : r })
+  if (v.place > v.rows.length) rows.push({ rank: v.place, me: true, name: c.name, team: `${clubCode(c, c.team)}, ${v.pts} PTS`, value: `${v.pts}` })
   const w = v.rows[0], co = v.rows.filter(x => x.co), nm = x => (x.me ? c.name : x.name)
   const him = onIt(A) ? ` ${c.name} ${v.place ? `finishes ${ordinalOf(v.place)}${v.pts ? `, ${v.pts} points` : ''}` : 'gets no votes'}.` : ''
   const note = co.length > 1
@@ -1890,7 +1886,7 @@ function Recap({ c, last, user }) {
   if (S.isBaseball) return <Suspense fallback={null}><BaseballRecap c={c} last={last} card={card} shareSeason={shareSeason} /></Suspense>
   return (
     <div className={`ag-card cr-wrap ag-pop${last.champion ? ' is-ring' : ''}`}>
-      <div className="ag-card-head"><span className="ag-eyebrow">{seasonText(c, last.season)} · {seasonRecord(last).wins}–{seasonRecord(last).losses}{last.playoffs ? ' · PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
+      <div className="ag-card-head"><span className="ag-eyebrow">{seasonText(c, last.season)}, {seasonRecord(last).wins}–{seasonRecord(last).losses}{last.playoffs ? ', PLAYOFFS' : ''}</span>{last.champion && <span className="cr-ring"><IconRing size={13} /> CHAMPIONS</span>}</div>
       <div className="cr-wrap-stats" style={EXTRA_STATS[c.pos] ? { gridTemplateColumns: 'repeat(3, 1fr)' } : undefined}>{[...HEADLINE_STATS[c.pos], ...(EXTRA_STATS[c.pos] ?? []).filter(k => last.stats[k] != null)].map(k => <span key={k}><b>{fmt(last.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}<span><b>{last.missed}</b><small>GAMES MISSED</small></span></div>
       {last.def && <DefStats d={last.def} snaps={last.snaps} />}
       <div className="cr-badges">
@@ -1911,8 +1907,8 @@ function Recap({ c, last, user }) {
       {last.race && <RaceVote c={c} s={last} />}
       {last.sb && <p className="cr-note">{last.sb.won ? `${S.final} champions${last.sb.series ? `, ${last.sb.mySc}–${last.sb.oppSc} in the series` : `: ${last.sb.mySc ?? ''}${last.sb.oppSc != null ? `–${last.sb.oppSc}` : ''}`}.` : `Lost the ${S.final}${last.sb.series ? ` ${last.sb.mySc}–${last.sb.oppSc}` : ''}. Close.`}</p>}
       <Analytics c={c} s={last} />
-      {!last.sb && last.rounds?.length > 0 && <p className="cr-note">Playoffs: {last.rounds.map(r => `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${nick(r.opponent)}`).join(' · ')}</p>}
-      {last.goals.length > 0 && <div className="cr-goals"><span className="ag-eyebrow">GOALS · {met}/{last.goals.length}{last.goodYear ? ' · +1 DEV POINT' : ''}</span>{last.goals.map(g => <span key={g.k} className={`cr-goal${g.met ? ' is-met' : ' is-miss'}`}>{g.met ? <IconCheck size={11} /> : null} {g.label}</span>)}</div>}
+      {!last.sb && last.rounds?.length > 0 && <p className="cr-note">Playoffs: {last.rounds.map(r => `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${nick(r.opponent)}`).join(', ')}</p>}
+      {last.goals.length > 0 && <div className="cr-goals"><span className="ag-eyebrow">GOALS, {met}/{last.goals.length}{last.goodYear ? ', +1 DEV POINT' : ''}</span>{last.goals.map(g => <span key={g.k} className={`cr-goal${g.met ? ' is-met' : ' is-miss'}`}>{g.met ? <IconCheck size={11} /> : null} {g.label}</span>)}</div>}
       <button className="ag-btn ag-btn--ghost cl-season-share" onClick={shareSeason} disabled={card.busy}>{card.busy ? 'MAKING THE CARD…' : `SHARE THE ${seasonText(c, last.season)} SEASON`}</button>
       {card.img && <img src={card.img} alt={`${c.name}'s ${last.season} season card`} className="cl-preview" />}
       {card.img && <a className="ag-btn ag-btn--ghost cl-season-share" href={card.img} download={`season-${last.season}.png`}>SAVE THE IMAGE</a>}
@@ -1956,7 +1952,7 @@ function NumberSheet({ c, cur, onPick, onClose }) {
   return createPortal(
     <div className="ll-overlay cr-num-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ll-sheet cr-num-sheet" role="dialog" aria-modal="true" aria-labelledby="cr-num-title">
-        <div className="ll-head"><span className="ag-eyebrow">{numWord(c)} NUMBER{spot ? ` · ${spot}` : ''}</span><button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={15} /></button></div>
+        <div className="ll-head"><span className="ag-eyebrow">{numWord(c)} NUMBER{spot ? `, ${spot}` : ''}</span><button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={15} /></button></div>
         <h2 className="ll-title" id="cr-num-title">No. {cur}</h2>
         <p className="ll-body">{spot ? `${spot}: ` : ''}{rule.text}.{taken.size ? ' A crossed-out number is a teammate\'s.' : ''}</p>
         <div className="cr-num-grid">
@@ -1979,8 +1975,8 @@ function TradeAsk({ onPick, onNo, body = 'Reputation takes a hit either way.' })
         <h2 className="ll-title" id="cr-trade-title">Demand a trade?</h2>
         <p className="ll-body">{body}</p>
         <div className="cr-trade-pick">
-          <button className="cr-trade-opt" onClick={() => onPick('contender')}><b>TO A CONTENDER</b><small>{Math.round(TRADE_ODDS.contender * 100)}% shipped · {Math.round((1 - TRADE_ODDS.contender) * 100)}% he stays</small></button>
-          <button className="cr-trade-opt" onClick={() => onPick('any')}><b>TO ANY TEAM</b><small>100% shipped</small></button>
+          <button className="cr-trade-opt" onClick={() => onPick('contender')}><b>TO A CONTENDER</b><small>The club can still keep him</small></button>
+          <button className="cr-trade-opt" onClick={() => onPick('any')}><b>TO ANY TEAM</b><small>He's gone</small></button>
         </div>
         <div className="ll-actions"><button className="ag-btn ag-cta" onClick={onNo} autoFocus>STAY PUT</button></div>
       </div>
@@ -2010,7 +2006,7 @@ function RetireButton({ c, setCareer, forced }) {
   const go = () => { setAsk(false); setCareer(retire(c)); victory({ big: true }) }
   return <>
     <button className={`ag-btn${forced ? ' ag-btn--gold tk-intro-go' : ' ag-btn--ghost'}`} onClick={() => { if (forced) go(); else { setAsk(true); sfx('tap') } }}>{forced ? 'HANG IT UP' : 'RETIRE'}</button>
-    {ask && <AskSheet eyebrow="RETIREMENT" title={`Retire ${c.name}?`} body={c.unretired ? `This time it's for good: there's no second comeback. The legacy${c.sport === 'soccer' ? ' is' : ' and the Hall of Fame vote are'} final.` : 'The career is booked and the legacy is final.'} yes="RETIRE" no="KEEP PLAYING" onYes={go} onNo={() => setAsk(false)} />}
+    {ask && <AskSheet title={`Retire ${c.name}?`} body={c.unretired ? `This time it's for good: there's no second comeback. The legacy${c.sport === 'soccer' ? ' is' : ' and the Hall of Fame vote are'} final.` : 'The career is booked and the legacy is final.'} yes="RETIRE" no="KEEP PLAYING" onYes={go} onNo={() => setAsk(false)} />}
   </>
 }
 // The answer to a trade demand, right away: the new team, or a no
@@ -2022,7 +2018,7 @@ function TradeOverlay({ res, onClose }) {
     <div className={`ag-ring sm-record cr-trade-res${res.granted ? ' is-yes' : ' is-no'}`} onClick={onClose} style={{ '--tc': lum(t.color) < 0.12 ? t.color2 : t.color }}>
       {res.granted && <div className="ag-ring-rays" />}
       <div className="ag-ring-inner">
-        <span className="ag-eyebrow">TRANSFER REQUEST · {res.granted ? 'GRANTED' : 'TURNED DOWN'}</span>
+        <span className="ag-eyebrow">TRANSFER REQUEST</span>
         <img className="cr-trade-logo" src={S.logo(t.short)} alt="" />
         <h2 className="ag-ring-title">{res.granted ? `SOLD TO ${t.name.toUpperCase()}` : 'REQUEST TURNED DOWN'}</h2>
         <span className="ag-ring-score">{res.granted ? `${res.c.name} signs for ${t.name}.` : `${t.name} won't sell, and the dressing room heard about it.`}</span>
@@ -2036,7 +2032,7 @@ function TradeOverlay({ res, onClose }) {
     <div className={`ag-ring sm-record cr-trade-res${res.granted ? ' is-yes' : ' is-no'}`} onClick={onClose} style={{ '--tc': t.color2 && t.color === '#000000' ? t.color2 : t.color }}>
       {res.granted && <div className="ag-ring-rays" />}
       <div className="ag-ring-inner">
-        <span className="ag-eyebrow">{res.deadline ? 'TRADE DEADLINE' : 'TRADE REQUEST'} · {res.granted ? 'GRANTED' : 'DENIED'}</span>
+        <span className="ag-eyebrow">{res.deadline ? 'TRADE DEADLINE' : 'TRADE REQUEST'}</span>
         <img className="cr-trade-logo" src={S.logo(t.short)} alt="" />
         <h2 className="ag-ring-title">{res.granted ? `TRADED TO THE ${t.name.toUpperCase()}` : 'REQUEST DENIED'}</h2>
         <span className="ag-ring-score">{res.granted ? (res.deadline ? `${res.c.name} finishes the season with the ${res.c?.era ? nick(t.name) : t.nick ?? nick(t.name)}.` : `${res.c.name} reports to the ${res.c?.era ? nick(t.name) : t.nick ?? nick(t.name)} for camp.`) : `The ${res.c?.era ? nick(t.name) : t.nick ?? nick(t.name)} said no, and the locker room heard about it.`}</span>
@@ -2063,31 +2059,31 @@ function Moves({ c, setCareer, forced }) {
   return (
     <>
       {askTrade && (c.sport === 'soccer'
-        ? <AskSheet eyebrow="TRANSFER REQUEST" title="Hand in a transfer request?" body={`${c.contract.noTrade ? 'His release clause means the club has to let him go. His reputation takes a hit.' : 'His reputation takes a hit, and the club can say no.'}${c.off?.rejected?.[0] ? ` ${c.off.rejected[0].name} had a ${feeText(c.off.rejected[0].fee, c.team)} bid turned down this summer: granted, that is where he goes.` : ''}`} yes="HAND IT IN" no="STAY PUT" danger onYes={() => doTrade()} onNo={() => setAskTrade(false)} />
+        ? <AskSheet title="Hand in a transfer request?" body={`${c.contract.noTrade ? 'His release clause means the club has to let him go. His reputation takes a hit.' : 'His reputation takes a hit, and the club can say no.'}${c.off?.rejected?.[0] ? ` ${c.off.rejected[0].name} had a ${feeText(c.off.rejected[0].fee, c.team)} bid turned down this summer: granted, that is where he goes.` : ''}`} yes="HAND IT IN" no="STAY PUT" danger onYes={() => doTrade()} onNo={() => setAskTrade(false)} />
         : <TradeAsk onPick={doTrade} onNo={() => setAskTrade(false)} />)}
       {tradeRes && <TradeOverlay res={tradeRes} onClose={() => setTradeRes(null)} />}
       {ev.map((e, i) => <div key={i} className="ag-card cr-event ag-pop"><span className="ag-eyebrow">{c.fit?.name?.toUpperCase()}</span><p>{withLegacy(e.text)}</p></div>)}
       {moves.length > 0 && (
-        <div className="ag-card cr-moves ag-pop" style={{ '--d': '40ms' }}>
+        <div className="ag-card cr-moves ag-pop">
           <span className="ag-eyebrow">{c.sport === 'soccer' ? 'COMINGS AND GOINGS' : 'ROSTER MOVES'}</span>
           {moves.map((m, i) => (
             <div key={i} className={`cr-move is-${m.kind}`}>
               <span className="crl-face crl-face--sm">{picOf(c, m.p) ? <img src={picOf(c, m.p)} alt="" loading="lazy" /> : <span className="crl-init">{initials(m.p?.name)}</span>}</span>
-              <span className="cr-move-txt"><b>{m.text}</b><small>{m.pos === 'dl' || m.pos === 'ol' || c.sport === 'baseball' || c.sport === 'bucket' ? m.label : m.pos.toUpperCase()} · {m.p?.ovr ?? 70} OVR · age {m.p?.age}</small></span>
+              <span className="cr-move-txt"><b>{m.text}</b><small>{m.pos === 'dl' || m.pos === 'ol' || c.sport === 'baseball' || c.sport === 'bucket' ? m.label : m.pos.toUpperCase()}, {m.p?.ovr ?? 70} OVR, age {m.p?.age}</small></span>
               <span className="cr-move-tag">{c.sport === 'soccer' ? ({ draft: 'ACADEMY', leave: 'SOLD' })[m.kind] ?? MOVE_TAG[m.kind] : MOVE_TAG[m.kind]}</span>
             </div>
           ))}
         </div>
       )}
-      <div className={`ag-card cr-depthnote ag-pop${dc.starter ? ' is-on' : ''}`} style={{ '--d': '70ms' }}>
-        <span className="ag-eyebrow">{c.sport === 'soccer' ? 'SQUAD ROLE' : c.sport === 'bucket' ? `ROLE · ${eraWords(c, hoopSpot(c))}` : c.sport === 'baseball' ? 'ROLE' : `DEPTH CHART · ${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}`}</span>
+      <div className={`ag-card cr-depthnote ag-pop${dc.starter ? ' is-on' : ''}`}>
+        <span className="ag-eyebrow">{c.sport === 'soccer' ? 'SQUAD ROLE' : c.sport === 'bucket' ? `ROLE, ${eraWords(c, hoopSpot(c))}` : c.sport === 'baseball' ? 'ROLE' : `DEPTH CHART, ${c.pos === 'ol' ? olSpot(c) : c.pos === 'dl' ? eraWords(c, dlSpotLabel(dlSpot(c))) : c.pos === 'db' ? (dbSpot(c) === 's' ? 'S' : 'CB') : POS_LABEL[c.pos]}`}</span>
         {c.sport === 'soccer'
           ? <p>{dc.starter ? `${c.name} goes into pre-season as the first-choice No. 9.` : `${c.name} goes into pre-season ${soccerRole(c) === 'Rotation' ? 'in the rotation' : 'on the bench'}, behind ${dc.ahead[dc.ahead.length - 1].name}.`}</p>
           : sportOf(c).x?.campLine ? <p>{sportOf(c).x.campLine(c, dc)}</p>
           : <p>{dc.starter ? `${c.name} goes into camp as a starter.` : `${c.name} goes into camp ${c.sport === 'bucket' ? 'coming off the bench' : `as ${dc.label}`}, behind ${dc.ahead[dc.ahead.length - 1].name}.`}</p>}
         {!forced && !c.tradeAsked && c.contract.left > 0 && !c.loan && (c.sport === 'soccer' || !c.contract.noTrade) && <button className="ag-btn ag-btn--ghost cr-trade-btn" onClick={() => { setAskTrade(true); sfx('tap') }}>{c.sport === 'soccer' ? 'HAND IN A TRANSFER REQUEST' : 'DEMAND A TRADE'}</button>}
       </div>
-      {c.off?.news?.length > 0 && <div className="ag-card cr-news ag-pop" style={{ '--d': '90ms' }}><span className="ag-eyebrow">{c.sport === 'soccer' ? 'AROUND EUROPE' : 'AROUND THE LEAGUE'}</span><ul className="cr-bul">{c.off.news.map((t, i) => <li key={i}>{t}</li>)}</ul></div>}
+      {c.off?.news?.length > 0 && <div className="ag-card cr-news ag-pop"><span className="ag-eyebrow">{c.sport === 'soccer' ? 'AROUND EUROPE' : 'AROUND THE LEAGUE'}</span><ul className="cr-bul">{c.off.news.map((t, i) => <li key={i}>{t}</li>)}</ul></div>}
       <Lineup c={c} />
     </>
   )
@@ -2097,7 +2093,7 @@ function Camp({ c, setCareer }) {
   const done = c.off?.camp
   return (
     <div className="ag-card cr-camp ag-pop">
-      <span className="ag-eyebrow">{c.sport === 'soccer' ? 'PRE-SEASON' : 'TRAINING CAMP'} · {gameTitle(c, game)}</span>
+      <span className="ag-eyebrow">{c.sport === 'soccer' ? 'PRE-SEASON' : 'TRAINING CAMP'}, {gameTitle(c, game)}</span>
       {done
         ? <p className="cr-note">{(done.won ?? done.bonus) ? <>Won the drill in front of the coaches: <span className="gain">+{done.legacy ?? 0} <LegacyIco /> legacy</span>{done.bonus ? ', and +1 development point.' : '. No development point this time.'}</> : c.sport === 'soccer' ? 'The drill got away from him in front of the coaches. Nothing extra this year.' : 'Lost the drill. Nothing this year.'}</p>
         : <>
@@ -2118,11 +2114,11 @@ function Contract({ c, setCareer }) {
   if (!c.offers?.length) return <div className="ag-card cr-offer-wrap ag-pop"><span className="ag-eyebrow">SIGNED</span><p className="cr-note">{c.decisions[c.decisions.length - 1]?.text}</p></div>
   return (
     <div className="cr-offers ag-pop">
-      <span className="ag-eyebrow">CONTRACT'S UP · {c.offers.length} {c.offers.length === 1 ? 'OFFER' : 'OFFERS'} · TAP ONE TO TALK</span>
+      <span className="ag-eyebrow">CONTRACT'S UP, {c.offers.length} {c.offers.length === 1 ? 'OFFER' : 'OFFERS'}</span>
       {c.offers.map(o => (
         <button key={o.team} className={`cr-offer${o.kind === 'contender' ? ' is-contender' : ''}`} onClick={() => { setCareer(openTalks(c, o)); sfx('tap') }}>
           <img src={logoFor(o.team)} alt="" />
-          <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small>{o.title != null && <em className="cr-offer-odds">{titlePct(o.title)} to win the title with him · {o.fit.status}</em>}<i>{o.stand ? (o.stand.starter ? 'Would start' : `Backup behind ${o.stand.behind}`) : o.fit.status} · {(o.fit.groups ?? [{ k: 'O-LINE', v: o.fit.ol }, { k: c.pos === 'qb' ? 'WEAPONS' : 'QB', v: c.pos === 'qb' ? o.fit.weapons : o.fit.qb }]).slice(0, 2).map(g => `${g.k.toLowerCase()} ${gradeOf(g.v)}`).join(' · ')}</i></span>
+          <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small>{o.title != null && <em className="cr-offer-odds">{o.fit.status}</em>}<i>{o.stand ? (o.stand.starter ? 'Would start' : `Backup behind ${o.stand.behind}`) : o.fit.status}, {(o.fit.groups ?? [{ k: 'O-LINE', v: o.fit.ol }, { k: c.pos === 'qb' ? 'WEAPONS' : 'QB', v: c.pos === 'qb' ? o.fit.weapons : o.fit.qb }]).slice(0, 2).map(g => `${g.k.toLowerCase()} ${gradeOf(g.v)}`).join(', ')}</i></span>
           <span className="cr-offer-money"><b>{cash(c, o.perYear)}</b><small>× {o.years} {o.years === 1 ? 'YR' : 'YRS'}</small></span>
         </button>
       ))}
@@ -2145,19 +2141,19 @@ const soccerDeal = c => {
   const k = c.contract
   const kind = ({ rookie: 'First professional contract', ext: 'New deal', transfer: 'Transfer', fa: 'Free transfer', loan: `On loan from ${c.loan ? sportOf(c).teamOf(c.loan.from).name : 'his club'}` })[k.kind] ?? 'Contract'
   const fee = k.kind === 'loan' ? null : dealClause(c)
-  return `${kind}${k.noTrade || fee != null ? ` · release clause${fee != null ? ` ${clauseText(fee, c.team)}` : ''}` : ''}${k.relClause ? ' · relegation clause' : ''}${k.starter ? ' · first-team promise' : ''}`
+  return `${kind}${k.noTrade || fee != null ? `, release clause${fee != null ? ` ${clauseText(fee, c.team)}` : ''}` : ''}${k.relClause ? ', relegation clause' : ''}${k.starter ? ', first-team promise' : ''}`
 }
 function Player({ c, setCareer }) {
   const t = careerTotals(c)
   return (
     <section className="cr-sec">
       <div className="ag-card cr-player ag-pop">
-        {careerBody(c) && <span className="ag-eyebrow cr-body">{(POS_NAME[c.pos] ?? '').toUpperCase()} · {c.sport === 'soccer' ? bodyLine(c).toUpperCase() : `${bodyText(careerBody(c))} LBS`}</span>}
+        {careerBody(c) && <span className="ag-eyebrow cr-body">{(POS_NAME[c.pos] ?? '').toUpperCase()}, {c.sport === 'soccer' ? bodyLine(c).toUpperCase() : `${bodyText(careerBody(c), ', ')} LBS`}</span>}
         <div className="cr-kv"><span><b>{c.age}</b><small>AGE</small></span>{c.pos !== 'k' && <span><b>{gradeOf(c.durability * 1.1)}</b><small>DURABILITY</small></span>}<span><b>{gradeOf(c.rep * 1.1)}</b><small>REPUTATION</small></span><span><b>{c.types.reduce((n, t) => n + (c.build[t]?.upgraded ?? 0), 0)}</b><small>UPGRADES</small></span>{c.sport === 'soccer' && <><span><b>{t.caps ?? 0}</b><small>CAPS</small></span><span><b>{t.intlGoals ?? 0}</b><small>{(nationName(c.nation) ?? '').toUpperCase()} GOALS</small></span></>}</div>
         <div className="cr-contract">
           <span className="ag-eyebrow">CONTRACT</span>
-          <b>{pay(c, c.contract.perYear)} · {c.contract.left} of {c.contract.years} {c.contract.years === 1 ? 'year' : 'years'} left</b>
-          <small>{sportOf(c).x?.contractWord ? sportOf(c).x.contractWord(c) : c.sport === 'soccer' ? soccerDeal(c) : c.contract.kind === 'rookie' ? 'Rookie deal' : c.contract.kind === 'ext' ? 'Extension' : 'Free-agent deal'} · career earnings {earned(c, Math.round(t.earnings))}</small>
+          <b>{pay(c, c.contract.perYear)}, {c.contract.left} of {c.contract.years} {c.contract.years === 1 ? 'year' : 'years'} left</b>
+          <small>{sportOf(c).x?.contractWord ? sportOf(c).x.contractWord(c) : c.sport === 'soccer' ? soccerDeal(c) : c.contract.kind === 'rookie' ? 'Rookie deal' : c.contract.kind === 'ext' ? 'Extension' : 'Free-agent deal'}, career earnings {earned(c, Math.round(t.earnings))}</small>
         </div>
         <Jersey c={c} setCareer={setCareer} />
         {(() => { const s = specialtyNote(c); return s && <div className="cr-contract cr-spec"><span className="ag-eyebrow">SPECIALTY</span><b>{s.label}</b><p className="cr-note">{s.text}</p></div> })()}
@@ -2222,13 +2218,13 @@ function RecordChase({ c }) {
     <>
       {seas.length > 0 && (
         <div className="cr-rank cr-recs">
-          <div className="cr-rank-head"><span className="ag-eyebrow">SEASON RECORDS</span><small>{c.name.toUpperCase()}'S BEST · THE RECORD</small></div>
+          <div className="cr-rank-head"><span className="ag-eyebrow">SEASON RECORDS</span><small>{c.name.toUpperCase()}'S BEST, THE RECORD</small></div>
           <div className="cr-rank-list">{seas.map(x => recRow(x, x.label))}</div>
         </div>
       )}
       {recs.length > 0 && (
         <div className="cr-rank cr-recs">
-          <div className="cr-rank-head"><span className="ag-eyebrow">CAREER RECORDS</span><small>{c.name.toUpperCase()} · THE RECORD</small></div>
+          <div className="cr-rank-head"><span className="ag-eyebrow">CAREER RECORDS</span><small>{c.name.toUpperCase()}, THE RECORD</small></div>
           <div className="cr-rank-list">{recs.map(x => recRow(x, x.label.replace(/^Career /, '').replace(/^./, ch => ch.toUpperCase())))}</div>
         </div>
       )}
@@ -2251,7 +2247,7 @@ const COL_LABEL = { tfl: 'TFL', ff: 'FF' }
 const gamesIn = s => s.stats.gp ?? (s.wins + s.losses - (s.missed ?? 0))
 // All-Star Saturday, a season's line (lib/allStar.js finishAllStar)
 const placeWord = n => (n === 1 ? 'champion' : n === 2 ? 'runner-up' : `${ordinalOf(n)}`)
-const aswText = a => [a.three && `3-Point Contest, ${placeWord(a.three.place)} (${a.three.final != null ? `${a.three.final} in the final` : `${a.three.r1} in the first round`})`, a.dunk && `Slam Dunk Contest, ${placeWord(a.dunk.place)}${a.dunk.best ? ` (best dunk ${a.dunk.best.total})` : ''}`].filter(Boolean).join(' · ')
+const aswText = a => [a.three && `3-Point Contest, ${placeWord(a.three.place)} (${a.three.final != null ? `${a.three.final} in the final` : `${a.three.r1} in the first round`})`, a.dunk && `Slam Dunk Contest, ${placeWord(a.dunk.place)}${a.dunk.best ? ` (best dunk ${a.dunk.best.total})` : ''}`].filter(Boolean).join(', ')
 // basketball's other hardware, a season's (lib/career.js bookSeason): [words, icon, gold]
 const TEAM_WORD = { 1: 'First', 2: 'Second', 3: 'Third' }
 const hoopHonors = s => [
@@ -2336,7 +2332,7 @@ function SeasonTable({ c, t }) {
                 <tr key={`${s.year}-more`} className="cr-seasons-more">
                   <td colSpan={cols.length + dcols.length + 5}>
                     <div className="cr-seasons-detail">
-                      {honorsOf(s, S, c.pos).length > 0 && <p className="cr-seasons-honors" style={{ whiteSpace: 'normal' }}>{honorsOf(s, S, c.pos).join(' · ')}</p>}
+                      {honorsOf(s, S, c.pos).length > 0 && <p className="cr-seasons-honors" style={{ whiteSpace: 'normal' }}>{honorsOf(s, S, c.pos).join(', ')}</p>}
                       <Analytics c={c} s={s} />
                     </div>
                   </td>
@@ -2362,13 +2358,13 @@ function CareerTab({ c, L, onDelete, part = null }) {
   return (
     <section className="cr-sec">
       {on('seasons') && c.seasons.length > 0 && (S.isSoccer ? <Suspense fallback={null}><SoccerSeasonTable c={c} t={t} /></Suspense> : S.isBaseball ? <Suspense fallback={null}><BaseballSeasonTable c={c} t={t} /></Suspense> : <SeasonTable c={c} t={t} />)}
-      {part === 'seasons' && c.seasons.length === 0 && <p className="cr-note ovh-empty">The first season goes in the book when it's played.</p>}
+      {part === 'seasons' && c.seasons.length === 0 && <p className="cr-note ovh-empty">No seasons yet</p>}
       {on('legacy') && <div className="ag-card cr-totals ag-pop">
-        <div className="ag-card-head"><span className="ag-eyebrow">CAREER · {t.seasons} {t.seasons === 1 ? 'SEASON' : 'SEASONS'}</span></div>
+        <div className="ag-card-head"><span className="ag-eyebrow">CAREER, {t.seasons} {t.seasons === 1 ? 'SEASON' : 'SEASONS'}</span></div>
         {S.isBaseball ? <Suspense fallback={null}><BaseballTotals c={c} t={t} /></Suspense> : S.isSoccer ? <div className="cr-kv">{[[t.stats.goals, 'GOALS'], [t.stats.assists, 'ASSISTS'], [t.stats.apps, 'APPS'], [t.trophies, 'TROPHIES'], [t.leagueTitles, 'LEAGUE TITLES'], [t.ucl, 'CHAMPIONS LEAGUES'], ...(t.uel ? [[t.uel, 'EUROPA LEAGUES']] : []), ...(t.uecl ? [[t.uecl, 'CONFERENCE LEAGUES']] : []), ...(t.wc ? [[t.wc, 'WORLD CUPS']] : []), ...(t.contTitles?.length ? [[t.contTitles.length, contWord(t)]] : []), [t.awards, `${S.awardName.st}S`], [t.allPros, 'GOLDEN BOOTS'], [t.proBowls, 'TEAM OF THE SEASON'], [t.caps, 'CAPS'], [t.intlGoals, 'INTERNATIONAL GOALS']].map(([v, k]) => <span key={k}><b>{fmt(v ?? 0)}</b><small>{k}</small></span>)}</div>
         : <div className="cr-kv">{[...keys, ...(EXTRA_STATS[c.pos] ?? []).filter(k => t.stats[k] != null)].map(k => <span key={k}><b>{fmt(t.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}<span><b>{t.rings}</b><small>RINGS</small></span>{c.pos !== 'k' && <span><b>{t.awards}</b><small>{awardWord(c.pos, t.awards)}</small></span>}<span><b>{t.proBowls}</b><small>{S.honors}</small></span><span><b>{t.allPros}</b><small>{S.first.toUpperCase()}</small></span>{t.threeTitles > 0 && <span><b>{t.threeTitles}</b><small>3-POINT CONTESTS</small></span>}{t.dunkTitles > 0 && <span><b>{t.dunkTitles}</b><small>DUNK CONTESTS</small></span>}</div>}
         <div className="cr-rank">
-          <div className="cr-rank-head"><span className="ag-eyebrow">{S.isSoccer ? `GREATEST ATTACKERS · TOP ${L.of}` : `GREATEST ${S.isBucket ? '' : `${POS_LABEL[c.pos]} `}CAREERS · TOP ${L.of}`}</span><small>LEGACY PTS</small></div>
+          <div className="cr-rank-head"><span className="ag-eyebrow">{S.isSoccer ? `GREATEST ATTACKERS, TOP ${L.of}` : `GREATEST ${S.isBucket ? '' : `${POS_LABEL[c.pos]} `}CAREERS, TOP ${L.of}`}</span><small>LEGACY PTS</small></div>
           <RankList c={c} L={L} />
           {!L.ranked && <small className="cr-rank-note">{L.above.score - L.score + 1} more legacy points to {L.of > 1 ? `crack the top ${L.of}` : 'get on the board'}.</small>}
         </div>
@@ -2376,9 +2372,9 @@ function CareerTab({ c, L, onDelete, part = null }) {
       </div>}
       {on('legacy') && S.isBucket && c.seasons.length > 0 && <TrophyCard t={t} />}
       {on('seasons') && <AnalyticsByYear c={c} />}
-      {on('story') && part === 'story' && !(c.decisions.length > 0 || c.events.length > 0) && <p className="cr-note ovh-empty">Nothing in the story yet: the decisions and the big moments go here as they happen.</p>}
+      {on('story') && part === 'story' && !(c.decisions.length > 0 || c.events.length > 0) && <p className="cr-note ovh-empty">Nothing in the story yet</p>}
       {on('story') && (c.decisions.length > 0 || c.events.length > 0) && (
-        <div className="ag-card cr-log ag-pop" style={{ '--d': '90ms' }}>
+        <div className="ag-card cr-log ag-pop">
           <div className="ag-card-head"><span className="ag-eyebrow">THE STORY</span></div>
           <ul className="cr-bul">{[...c.decisions.map(d => ({ ...d, kind: 'd' })), ...c.events.map(e => ({ ...e, kind: 'e' }))].sort((a, b) => b.year - a.year).map((x, i) => <li key={i}>{x.kind === 'd' ? <IconShield size={12} /> : <IconHelmet size={12} />} <small>Y{x.year}</small> {withLegacy(x.text)}</li>)}</ul>
         </div>
@@ -2448,7 +2444,7 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
     <section key={s.year} className="ag-card cl-best cl-in" style={{ ...st, '--yc': tcOf(S, s.team) }}>
       <div className="cl-best-head">
         <img src={logoFor(s.team)} alt="" />
-        <span><small>{isBest ? 'BEST SEASON' : 'SEASON'} · {twoYear(S) ? seasonOf(s.season) : s.season}</small><b>{s.teamName ?? S.teamOf(s.team).name}</b><em>Age {s.age} · {s.ovr} OVR · {S.isSoccer ? (s.trophies?.length ? s.trophies.join(', ') : `${ordinalOf(s.pos)} in ${inLeague(s.league)}`) : s.champion ? `${S.final} champions` : s.playoffs ? 'Playoffs' : 'No playoffs'}</em></span>
+        <span><small>{isBest ? 'BEST SEASON' : 'SEASON'}, {twoYear(S) ? seasonOf(s.season) : s.season}</small><b>{s.teamName ?? S.teamOf(s.team).name}</b><em>Age {s.age}, {s.ovr} OVR, {S.isSoccer ? (s.trophies?.length ? s.trophies.join(', ') : `${ordinalOf(s.pos)} in ${inLeague(s.league)}`) : s.champion ? `${S.final} champions` : s.playoffs ? 'Playoffs' : 'No playoffs'}</em></span>
         <span className="cl-best-rec"><b>{S.isSoccer ? `${s.wins}–${s.draws}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}</b><small>RECORD</small></span>
       </div>
       <div className="cl-big cl-big--sm">{keys.map(k => <span key={k}><b>{fmtK(S, k, s.stats[k])}</b><small>{STAT_LABEL[k]}</small></span>)}</div>
@@ -2474,14 +2470,14 @@ function SeasonOpen({ c, s, isBest, keys, S, logoFor, st }) {
       <Analytics key={s.year} c={c} s={s} />
       <div className="cl-season-notes">
         {s.from && <p><b>Traded</b> {`At the deadline, from the ${s.from.teamName}: ${s.from.wins}–${s.from.losses} there, ${s.wins - s.from.wins}–${s.losses - s.from.losses} with the ${c.era ? nick(s.teamName ?? '') : (s.teamName ?? '').split(' ').pop()}, who went ${s.from.teamWins}–${s.from.teamLosses}`}</p>}
-        {s.rounds?.length > 0 && <p><b>{S.isSoccer ? 'The big nights' : 'Playoffs'}</b> {s.rounds.map(r => (S.isSoccer ? `${r.won ? 'W' : 'L'} ${tieText(r)} ${r.opponent}` : `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${nick(String(r.opponent ?? ''))}`)).join(' · ')}</p>}
+        {s.rounds?.length > 0 && <p><b>{S.isSoccer ? 'The big nights' : 'Playoffs'}</b> {s.rounds.map(r => (S.isSoccer ? `${r.won ? 'W' : 'L'} ${tieText(r)} ${r.opponent}` : `${r.won ? 'W' : 'L'} ${r.mySc}–${r.oppSc} ${nick(String(r.opponent ?? ''))}`)).join(', ')}</p>}
         {S.isSoccer && s.wc?.called && <p><b>World Cup {s.wc.year}</b> {s.wc.champion ? 'Winners' : s.wc.finish}, {s.wc.goals} {s.wc.goals === 1 ? 'goal' : 'goals'}</p>}
         {S.isSoccer && s.cont?.called && <p><b>{s.cont.short ?? s.cont.name} {s.cont.year}</b> {s.cont.champion ? 'Winners' : s.cont.finish}, {s.cont.goals} {s.cont.goals === 1 ? 'goal' : 'goals'}</p>}
         {S.isSoccer && s.moved && <p><b>January</b> {s.moved.loan ? `On loan at ${s.moved.toName} from ${s.moved.fromName}` : `Signed for ${s.moved.toName} from ${s.moved.fromName}`}</p>}
         {S.isSoccer && s.tier === 2 && <p><b>{s.league}</b> {s.promoted ? `Promoted${s.promotedHow === 'playoff' ? ' through the play-offs' : s.pos === 1 ? ' as champions' : ''}` : 'Not promoted'}</p>}
         {(s.goals ?? []).length > 0 && <p><b>Goals</b> {met} of {s.goals.length} met</p>}
-        {s.records?.length > 0 && <p><b>Records</b> {s.records.join(' · ')}</p>}
-        {hurt.length > 0 && <p><b>Injuries</b> {hurt.map(i => `${i.kind}, ${i.games} ${i.games === 1 ? 'game' : 'games'}${i.played ? ' (played through)' : ''}`).join(' · ')}</p>}
+        {s.records?.length > 0 && <p><b>Records</b> {s.records.join(', ')}</p>}
+        {hurt.length > 0 && <p><b>Injuries</b> {hurt.map(i => `${i.kind}, ${i.games} ${i.games === 1 ? 'game' : 'games'}${i.played ? ' (played through)' : ''}`).join(', ')}</p>}
         {s.asw && <p><b>All-Star Saturday</b> {aswText(s.asw)}</p>}
         {s.bye?.pick && <p><b>Bye</b> Week {s.bye.wk}: {s.bye.pick === 'rest' ? 'rested' : s.bye.gain ? `extra work, ${s.bye.gain.label} ${s.bye.gain.from} → ${s.bye.gain.to}` : 'extra work, no gain'}</p>}
         {s.missed > 0 && !hurt.length && <p><b>Missed</b> {s.missed} {S.isSoccer ? (s.missed === 1 ? 'match' : 'matches') : s.missed === 1 ? 'game' : 'games'}</p>}
@@ -2563,10 +2559,10 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
   const st = () => ({ '--i': n++ })
   return (
     <div className={`ag-screen ${S.screen} cr cr-legacy-screen cr--team cl`} style={teamVars(c.fit)}>
-      {askBack && <AskSheet eyebrow="BAP PRO · THE COMEBACK" title={`Bring ${c.name} back?`} body={`Out of retirement for up to ${COMEBACK_SEASONS} more seasons, a year older. Once per career: the legacy and the Hall of Fame vote are redone when he retires for good.`} yes="UNRETIRE" no="STAY RETIRED" onYes={() => { setAskBack(false); onUnretire() }} onNo={() => setAskBack(false)} />}
+      {askBack && <AskSheet eyebrow="BAP PRO" title={`Bring ${c.name} back?`} body={`Out of retirement for up to ${COMEBACK_SEASONS} more seasons, a year older. Once per career: the legacy and the Hall of Fame vote are redone when he retires for good.`} yes="UNRETIRE" no="STAY RETIRED" onYes={() => { setAskBack(false); onUnretire() }} onNo={() => setAskBack(false)} />}
       <div className="ag-screen-head cl-in" style={st()}>
         <div className="cl-head">
-          <span className="ag-eyebrow">{c.unretired ? 'RETIRED FOR GOOD' : 'CAREER OVER'} · {years}</span>
+          <span className="ag-eyebrow">{c.unretired ? 'RETIRED FOR GOOD' : 'CAREER OVER'}, {years}</span>
           <h1 className="ag-h1" style={{ fontSize: (c.name ?? '').length > 14 ? 30 : (c.name ?? '').length > 10 ? 36 : 42 }}>{c.name}</h1>
           <span className="cl-tags"><i>{POS_NAME[c.pos].toUpperCase()}</i>{c.sport === 'soccer' && <i>{nationName(c.nation).toUpperCase()}</i>}<i>{t.seasons} {t.seasons === 1 ? 'SEASON' : 'SEASONS'}</i>{c.unretired && <i className="is-cb">COMEBACK</i>}{c.sandbox && <i>SANDBOX</i>}</span>
         </div>
@@ -2584,7 +2580,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
           {c.hof && (
             <div className={`cl-hof${c.hof.in ? ' is-in' : ''}`}>
               <IconCrown size={17} />
-              {(() => { const h = hofLine(c.sport, c.hof, c.seasons[c.seasons.length - 1]?.season); return h ? <b>{h.head}<small className="cl-hof-sub">{h.sub}</small></b> : <b>{c.hof.in && !S.isSoccer ? `HALL OF FAME · ${c.hof.ballot.toUpperCase()}` : c.hof.ballot.toUpperCase()}</b> })()}
+              {(() => { const h = hofLine(c.sport, c.hof, c.seasons[c.seasons.length - 1]?.season); return h ? <b>{h.head}<small className="cl-hof-sub">{String(h.sub ?? '').replaceAll(' · ', ', ')}</small></b> : <b>{c.hof.in && !S.isSoccer ? `HALL OF FAME, ${c.hof.ballot.toUpperCase()}` : c.hof.ballot.toUpperCase()}</b> })()}
               {/* (baseball's writers publish their vote; Canton's and Springfield's committees never have) */}
               {S.isBaseball && (c.hof.in || L.score >= 140) && <em>{c.hof.pct}%<small>OF THE VOTE</small></em>}
             </div>
@@ -2594,7 +2590,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
 
         <section className="ag-card cl-in" style={st()}>
           <span className="ag-eyebrow cl-label">THE CAREER IN NUMBERS</span>
-          <div className="cl-big">{keys.map(k => <span key={k}><b>{fmtK(S, k, t.stats[k])}</b><small>{STAT_LABEL[k]}{S.averages?.[k] ? ' · CAREER' : ''}</small></span>)}</div>
+          <div className="cl-big">{keys.map(k => <span key={k}><b>{fmtK(S, k, t.stats[k])}</b><small>{STAT_LABEL[k]}{S.averages?.[k] ? ', CAREER' : ''}</small></span>)}</div>
           <div className="cl-small">
             <span><b>{t.seasons}</b><small>SEASONS</small></span>
             <span><b>{S.isSoccer ? `${t.wins}–${t.draws ?? 0}–${t.losses}` : `${t.wins}–${t.losses}`}</b><small>RECORD</small></span>
@@ -2629,13 +2625,13 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
         )}
 
         <section className="ag-card cl-in" style={st()}>
-          <span className="ag-eyebrow cl-label">SEASON BY SEASON · TAP A YEAR</span>
+          <span className="ag-eyebrow cl-label">SEASON BY SEASON, TAP A YEAR</span>
           <div className="cl-strip">
             {c.seasons.map(s => {
               const ms = marksOf(s).slice(0, 2)
               const back = c.unretired && s.year >= c.unretired.year
               return (
-                <button key={s.year} type="button" aria-pressed={s === open} onClick={() => { setPickedYear(s.year); sfx('tap') }} className={`cl-yr${s === best ? ' is-best' : ''}${s === open ? ' is-open' : ''}${s.champion || (S.isSoccer && s.trophies?.length) ? ' is-ring' : ''}${back ? ' is-cb' : ''}`} style={{ '--yc': tcOf(S, s.team) }} title={`${seasonText(c, s.season)} · ${s.teamName ?? s.team} · ${S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}${s.champion ? ' · champions' : ''}${s.award ? ` · ${s.awardName}` : ''}`}>
+                <button key={s.year} type="button" aria-pressed={s === open} onClick={() => { setPickedYear(s.year); sfx('tap') }} className={`cl-yr${s === best ? ' is-best' : ''}${s === open ? ' is-open' : ''}${s.champion || (S.isSoccer && s.trophies?.length) ? ' is-ring' : ''}${back ? ' is-cb' : ''}`} style={{ '--yc': tcOf(S, s.team) }} title={`${seasonText(c, s.season)}, ${s.teamName ?? s.team}, ${S.isSoccer ? `${s.wins}–${s.draws ?? 0}–${s.losses}` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}${s.champion ? ', champions' : ''}${s.award ? `, ${s.awardName}` : ''}`}>
                   <small>{seasonText(c, s.season)}</small>
                   <img src={logoFor(s.team)} alt={s.team} loading="lazy" />
                   <b>{S.isSoccer ? `${s.stats.goals}G` : `${seasonRecord(s).wins}–${seasonRecord(s).losses}`}</b>
@@ -2668,7 +2664,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
               <span key={x.name} className="cl-row"><i>{x.rank}</i><span className="cl-face">{picOf(c, { name: x.name, photo: S.photo(x.name) }, false) ? <img src={picOf(c, { name: x.name, photo: S.photo(x.name) }, false)} alt="" loading="lazy" /> : <span className="crl-init">{initials(x.name)}</span>}</span><b>{x.name}</b><em>{x.score}</em></span>
             ))}
           </div>
-          <p className="cl-note">{L.ranked ? (L.above ? `${L.above.score - L.score + 1} legacy points from passing ${L.above.name}.` : 'Ahead of every real career at the position.') : `${L.above.score - L.score + 1} legacy points short of the list.`} The greats are scored from their real careers with the same formula.</p>
+          <p className="cl-note">{L.ranked ? (L.above ? `${L.above.score - L.score + 1} legacy points from passing ${L.above.name}.` : 'Ahead of every real career at the position.') : `${L.above.score - L.score + 1} legacy points short of the list.`}</p>
           {allOpen && c.sport === 'nfl' ? <div className="cr-rank cl-board"><RankList c={c} L={L} /></div> : null}
           {c.sport === 'nfl' && <button type="button" className="cr-goat-more" onClick={() => { setAllOpen(!allOpen); sfx('tap') }} aria-expanded={allOpen}>{allOpen ? 'SHOW LESS' : (L.of > 1 ? `THE FULL TOP ${L.of}` : 'THE BOARD')} <IconCaret dir={allOpen ? 'up' : 'down'} size={13} /></button>}
           {comp && (
@@ -2688,7 +2684,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
         {canUnretire(c) && (pro || sells) && (
           <section className="ag-card cl-back cl-in" style={st()}>
             <span className="cl-back-txt">
-              <span className="ag-eyebrow"><IconCrown size={13} /> BAP PRO · THE COMEBACK</span>
+              <span className="ag-eyebrow"><IconCrown size={13} /> BAP PRO, THE COMEBACK</span>
               <b>One more run?</b>
               <small>{c.name} comes out of retirement for up to {COMEBACK_SEASONS} more seasons, a year older. Once per career.{pro ? '' : ' A BAP Pro feature.'}</small>
             </span>
@@ -2727,14 +2723,13 @@ function Playoffs({ c, setCareer, onBook }) {
   // the round's odds as it will be played (with Mini Games on None, no moment: the matchup's own)
   const noGames = gamesMode(c) === 'off'
   const odds = rd ? roundOdds(c, rd, game, noGames, po.idx) : null
-  const pct = x => Math.min(99, Math.max(1, Math.round(x * 100)))
   const word = rd?.series ? 'series' : 'game'
   // (a last play in a series decides game 4: the score going in, and the series after it)
   const ss = odds?.state
-  const serStakes = ss && `${ss.a === ss.b ? 'Tied' : ss.a > ss.b ? 'Up' : 'Down'} ${ss.a}–${ss.b} in the series. Land it: about ${pct(ss.hit)}% to take the series. Miss it: about ${pct(ss.miss)}%.`
+  const serStakes = ss && `${ss.a === ss.b ? 'Tied' : ss.a > ss.b ? 'Up' : 'Down'} ${ss.a}–${ss.b} in the series.${ss.hit >= 0.995 ? ' Land it and they take the series.' : ''}${ss.miss <= 0.005 ? ' Miss it and they’re out.' : ''}`
   // (which kind it is: the last play decides it, or a big play with the rest of the game still to come)
   // (the chances from the state it comes up in: a last play is all or nothing, a play earlier leaves the rest of the game)
-  const stakes = !odds ? '' : serStakes ? serStakes : `Land it: ${odds.hit >= 0.995 ? `they win the ${word}` : `about ${pct(odds.hit)}% to win`}. Miss it: ${odds.miss <= 0.005 ? 'they’re out' : `about ${pct(odds.miss)}%`}.`
+  const stakes = !odds ? '' : serStakes ? serStakes : `${odds.hit >= 0.995 ? `Land it and they win the ${word}.` : 'A big play with the game still going.'}${odds.miss <= 0.005 ? ' Miss it and they’re out.' : ''}`
   if (S.isBaseball) return <Suspense fallback={null}><BaseballPostseason c={c} setCareer={setCareer} onBook={onBook} step={step} setStep={setStep} game={game} sit={sit} odds={odds} noGames={noGames} /></Suspense>
   if (S.isSoccer) return <Suspense fallback={null}><SoccerNights c={c} setCareer={setCareer} onBook={onBook} step={step} setStep={setStep} game={game} sit={sit} /></Suspense>
   if (po.stage === 'done' || step === 'result') {
@@ -2744,7 +2739,7 @@ function Playoffs({ c, setCareer, onBook }) {
         {x && (
           <div className={`ag-card cr-po-result ag-pop${x.won ? ' is-w' : ' is-l'}`}>
             {/* (a series' board is games won, not points: it says so. 2026-11-20: "FINAL 4 2" read as the game's score) */}
-            <span className="ag-eyebrow">{x.series ? 'SERIES' : 'FINAL'} · {x.name.toUpperCase()}</span>
+            <span className="ag-eyebrow">{x.series ? 'SERIES' : 'FINAL'}, {x.name.toUpperCase()}</span>
             <div className="cr-po-board">
               {[[c.team, x.mySc, x.won], [x.opp, x.oppSc, !x.won]].map(([t, sc, up]) => (
                 <div key={t} className={`cr-po-side${up ? ' is-up' : ''}`} style={{ '--tc': S.teamOf(t)?.color ?? '#26302c' }}>
@@ -2754,7 +2749,7 @@ function Playoffs({ c, setCareer, onBook }) {
               ))}
             </div>
             <b>{x.won ? (x.name === S.final ? 'Champions.' : `Through to the ${po.rounds[po.rounds.findIndex(r => r.name === x.name) + 1]?.name ?? 'next round'}.`) : `Season over in the ${x.name}.`}</b>
-            <small>{GAME_LINE[c.pos]?.(x) ?? ''}{x.perGame ? ' a game' : ''} · {x.auto ? (x.series && seriesWent(x) ? `${x.won ? 'won it' : 'lost it'} in ${seriesWent(x)}` : x.won ? 'never in doubt' : 'never close') : `the moment went ${!(x.hit ?? x.score >= 0.5) ? 'wrong' : x.score >= 0.85 ? 'perfectly' : 'right'}`}{x.swing ? <> · {x.swing}</> : null}</small>
+            <small>{GAME_LINE[c.pos]?.(x) ?? ''}{x.perGame ? ' a game' : ''}, {x.auto ? (x.series && seriesWent(x) ? `${x.won ? 'won it' : 'lost it'} in ${seriesWent(x)}` : x.won ? 'won it' : 'lost it') : `the moment went ${!(x.hit ?? x.score >= 0.5) ? 'wrong' : x.score >= 0.85 ? 'perfectly' : 'right'}`}{x.swing ? <>, {x.swing}</> : null}</small>
           </div>
         )}
         {po.stage === 'done'
@@ -2765,16 +2760,16 @@ function Playoffs({ c, setCareer, onBook }) {
   }
   if (step === 'game') return (
     <div className="cr-po">
-      <div className="cr-po-head"><span className="ag-eyebrow">{rd.name.toUpperCase()} · vs {rd.oppName.toUpperCase()}</span><small className="cr-po-stakes">{sit.line}{sit.tail ? ` ${sit.tail}` : ''} {stakes}</small></div>
+      <div className="cr-po-head"><span className="ag-eyebrow">{rd.name.toUpperCase()}, vs {rd.oppName.toUpperCase()}</span><small className="cr-po-stakes">{sit.line}{sit.tail ? ` ${sit.tail}` : ''} {stakes}</small></div>
       <CareerGame weather={c.sport !== 'bucket' ? playoffWeather(rd.home === false ? rd.opp : c.team, rd.name === 'Super Bowl', seeded(`${c.seed}-${c.year}-${po.idx}-wx`), eraWx(c)) : null} home={rd.home === false ? 'opp' : 'team'} superBowl={c.sport !== 'bucket' && rd.name === 'Super Bowl' ? romanOf((c.season ?? 2026) - 1965) : null} c={c} setCareer={setCareer} team={c.fit} pos={combinePos(c)} opp={sportOf(c).teamOf(rd.opp)} cast={gameCast(c, rd.opp)} situation={sit} key={`${po.idx}-${game}`} game={game} build={c.build} seed={`${c.seed}-${c.year}-${po.idx}`} lock={`${c.seed}-${c.year}-${po.idx}`} onDone={res => { setCareer(playoffRound(c, res.score, game, res.hit, res.raw ?? null)); setStep('result') }} />
     </div>
   )
   return (
     <div className="cr-po">
       <div className="ag-card cr-po-card ag-pop">
-        <span className="ag-eyebrow">PLAYOFFS · {rd.name.toUpperCase()}{rd.series ? ` · BEST OF ${seriesLen(rd)}` : ''}</span>
+        <span className="ag-eyebrow">PLAYOFFS, {rd.name.toUpperCase()}{rd.series ? `, BEST OF ${seriesLen(rd)}` : ''}</span>
         <div className="cr-po-match"><img src={logoFor(c.team)} alt={c.team} /><i>vs</i><img src={logoFor(rd.opp)} alt={rd.opp} /></div>
-        <small>{rd.home === null ? 'Neutral site' : rd.home ? 'At home' : 'On the road'} · {pct(cardOdds(c, po, gamesMode(c) === 'simple' ? g => !!SIMPLE_GAMES[g] : null, noGames))}% to win the {word}</small>
+        <small>{rd.home === null ? 'Neutral site' : rd.home ? 'At home' : 'On the road'}</small>
         <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { sfx('whistle'); if (noGames) { setCareer(playoffRound(c, null)); setStep('result') } else setStep('game') }}>PLAY THE {rd.series ? 'SERIES' : 'GAME'} <IconArrow size={16} /></button></Foot>
       </div>
       {po.line.length > 0 && <div className="cr-goals">{po.line.map(x => <span key={x.name} className={`cr-goal${x.won ? ' is-met' : ' is-miss'}`}>{x.name}: {x.won ? 'W' : 'L'} {x.mySc}–{x.oppSc}</span>)}</div>}
@@ -2793,15 +2788,15 @@ export function Talks({ c, setCareer, onSign = null, onClose = null }) {
   const SOCCER_ASK = { money: ['HIGHER WAGES', '+8% a week'], years: ['ANOTHER YEAR', '+1 year, same wages'], notrade: ['RELEASE CLAUSE', 'A set fee lets him leave'], starter: ['FIRST-TEAM PROMISE', 'Regular starts in writing'] }
   return (
     <div className="ag-card cr-talks ag-pop">
-      <div className="ag-card-head"><span className="ag-eyebrow">AT THE TABLE · {t.fit.name.toUpperCase()}</span><span className="cr-fit-status">{t.fit.status}</span></div>
+      <div className="ag-card-head"><span className="ag-eyebrow">AT THE TABLE, {t.fit.name.toUpperCase()}</span><span className="cr-fit-status">{t.fit.status}</span></div>
       <div className="cr-talks-terms">
         {soccer
           ? <><span className="cr-offer-money"><b>{wageText(t.perYear, t.team).replace(' a week', '')}</b><small>A WEEK</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{dealTotal(t)}</b><small>TOTAL</small></span></>
           : <><span className="cr-offer-money"><b>{cash(c, t.perYear)}</b><small>A YEAR</small></span><span className="cr-offer-money"><b>{t.years}</b><small>{t.years === 1 ? 'YEAR' : 'YEARS'}</small></span><span className="cr-offer-money"><b>{dealTotalText(c, t.perYear, t.years)}</b><small>TOTAL</small></span></>}
       </div>
       {soccer && t.kind === 'bid' && t.fee != null && <p className="cr-note cr-talks-fee">{t.clause === 'release' ? `${t.fit.name} have met his release clause, ${feeText(t.fee, c.team)}. ${c.fit?.name ?? 'His club'} cannot turn it down: the move is his call.` : t.clause === 'relegation' ? `${t.fit.name} have triggered his relegation clause: ${feeText(t.fee, c.team)}. The move is his call.` : `A ${feeText(t.fee, c.team)} fee is agreed with ${c.fit?.name ?? 'his club'}. The terms are his to settle.`}</p>}
-      <div className="cr-badges">{(t.noTrade || (soccer && talksClause(c, t) != null)) && <span className="cr-badge is-gold"><IconShield size={12} /> {soccer ? `RELEASE CLAUSE${talksClause(c, t) != null ? ` · ${clauseText(talksClause(c, t), t.team)}` : ''}` : 'NO-TRADE'}</span>}{t.starter && <span className="cr-badge is-gold"><IconStar size={12} /> {soccer ? 'FIRST-TEAM PROMISE' : 'STARTER'}</span>}</div>
-      <div className="cr-patience"><span className="ag-eyebrow">THEIR PATIENCE · LEVERAGE {['NONE', 'LOW', 'SOME', 'REAL', 'ALL OF IT'][lev]}</span><span className="cr-patience-dots">{Array.from({ length: t.max }, (_, i) => <i key={i} className={i < t.patience ? 'is-on' : ''} />)}</span></div>
+      <div className="cr-badges">{(t.noTrade || (soccer && talksClause(c, t) != null)) && <span className="cr-badge is-gold"><IconShield size={12} /> {soccer ? `RELEASE CLAUSE${talksClause(c, t) != null ? `, ${clauseText(talksClause(c, t), t.team)}` : ''}` : 'NO-TRADE'}</span>}{t.starter && <span className="cr-badge is-gold"><IconStar size={12} /> {soccer ? 'FIRST-TEAM PROMISE' : 'STARTER'}</span>}</div>
+      <div className="cr-patience"><span className="ag-eyebrow">THEIR PATIENCE, LEVERAGE {['NONE', 'LOW', 'SOME', 'REAL', 'ALL OF IT'][lev]}</span><span className="cr-patience-dots">{Array.from({ length: t.max }, (_, i) => <i key={i} className={i < t.patience ? 'is-on' : ''} />)}</span></div>
       {t.lines.length > 0 && <p className="cr-talks-line">{t.lines[t.lines.length - 1]}</p>}
       {t.walked ? (
         <>
@@ -2815,11 +2810,11 @@ export function Talks({ c, setCareer, onSign = null, onClose = null }) {
               const capped = k === 'money' && !canPushMoney(c)
               const used = k === 'money' ? moneyPushes >= 3 || capped : t.asked.includes(k)
               const o = askOdds(c, k)
-              return <button key={k} className="cr-ask" disabled={used} onClick={() => { const n = ask(c, k); setCareer(n); sfx(n.talks?.walked ? 'deny' : 'tap') }}><b>{soccer ? SOCCER_ASK[k][0] : a.label}</b><small>{capped ? 'At the top of his market' : soccer ? (k === 'notrade' && talksClause(c, t, true) != null ? `${clauseText(talksClause(c, t, true), t.team)} lets him leave` : SOCCER_ASK[k][1]) : a.sub}</small><small className="cr-ask-cost">costs {o.lo} · {Math.round(o.p * 100)}% it's {o.hi}</small></button>
+              return <button key={k} className="cr-ask" disabled={used} onClick={() => { const n = ask(c, k); setCareer(n); sfx(n.talks?.walked ? 'deny' : 'tap') }}><b>{soccer ? SOCCER_ASK[k][0] : a.label}</b><small>{capped ? 'At the top of his market' : soccer ? (k === 'notrade' && talksClause(c, t, true) != null ? `${clauseText(talksClause(c, t, true), t.team)} lets him leave` : SOCCER_ASK[k][1]) : a.sub}</small><small className="cr-ask-cost">costs {o.lo}, {Math.round(o.p * 100)}% it's {o.hi}</small></button>
             })}
           </div>
           <div className="cr-actions">
-            <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { if (onSign) onSign(); else setCareer(acceptTalks(c)); sfx('purchase'); haptic('success') }}>SIGN · {soccer ? wageText(t.perYear, t.team).replace(' a week', ' A WEEK') : cash(c, t.perYear)} × {t.years} {t.years === 1 ? 'YR' : 'YRS'}</button>
+            <button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { if (onSign) onSign(); else setCareer(acceptTalks(c)); sfx('purchase'); haptic('success') }}>SIGN, {soccer ? wageText(t.perYear, t.team).replace(' a week', ' A WEEK') : cash(c, t.perYear)} × {t.years} {t.years === 1 ? 'YR' : 'YRS'}</button>
             <button className="ag-btn ag-btn--ghost" onClick={close}>WALK AWAY</button>
           </div>
         </>

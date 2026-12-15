@@ -97,7 +97,7 @@ function SpotTiles({ taken, built = [], onAdd, onRemove, spots = SPOTS, sport = 
       })}
       {sport === 'soccer' && (
         <div className="sq-tile is-soon" aria-disabled="true">
-          <span className="sq-tile-add"><span className="sq-tile-pos">GK</span><span className="sq-tile-name">Goalkeeper · COMING SOON</span><span className="sq-tile-n">—</span></span>
+          <span className="sq-tile-add"><span className="sq-tile-pos">GK</span><span className="sq-tile-name">Goalkeeper, COMING SOON</span><span className="sq-tile-n">—</span></span>
         </div>
       )}
     </div>
@@ -118,7 +118,7 @@ function Seg({ value, options, onChange, label }) {
 }
 const POOL_OPTS = [['current', 'TOP DIVISIONS'], ['alltime', 'WORLD CUP']]
 const BB_POOL_OPTS = [['current', 'CURRENT'], ['alltime', 'ALL-TIME']]
-const SHAPE_OPTS = Object.entries(SOCCER_SHAPES).map(([id, sh]) => [id, `${sh.name} · ${sh.label}`])
+const SHAPE_OPTS = Object.entries(SOCCER_SHAPES).map(([id, sh]) => [id, `${sh.name}, ${sh.label}`])
 
 // What a build is called: its position (basketball: its spot, PG to C; the line: EDGE or
 // DT from its Size chip, once it's built)
@@ -147,8 +147,8 @@ function BuildRow({ sq, s, owner, onDrop, children }) {
     <div className={`sq-row${s.build ? '' : ' is-todo'}`}>
       <Face src={s.build ? faceOf(s.build) : null} name={t.label} mine />
       <span className="sq-row-txt">
-        <b>{s.build ? nameOf(s.pos, s.build) ?? t.name : `${t.name} · to build`}</b>
-        <small>{t.label} · {owner}{s.sandbox ? ' · SANDBOX' : ''}</small>
+        <b>{s.build ? nameOf(s.pos, s.build) ?? t.name : `${t.name}, to build`}</b>
+        <small>{t.label}, {owner}{s.sandbox ? ', SANDBOX' : ''}</small>
       </span>
       {children}
       {ovr != null && <span className="sq-ovr"><b>{ovr}</b><small>OVR</small></span>}
@@ -160,7 +160,7 @@ function BuildRow({ sq, s, owner, onDrop, children }) {
 function Head({ kicker, title, onClose, right }) {
   return (
     <div className="ag-screen-head">
-      <div><span className="ag-eyebrow">{kicker}</span><h1 className="ag-h1">{title}</h1></div>
+      <div>{kicker && <span className="ag-eyebrow">{kicker}</span>}<h1 className="ag-h1">{title}</h1></div>
       {right}
       {onClose && <button className="ag-round-btn" onClick={onClose} aria-label="Home"><IconClose size={16} /></button>}
     </div>
@@ -211,7 +211,7 @@ function DepthChart({ squad, owner }) {
     return m
   }, [L])
   return (
-    <section className="sq-depth ag-pop" style={{ '--d': '80ms' }}>
+    <section className="sq-depth ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE DEPTH CHART</span></div>
       {POSITIONS.nfl.map(pos => {
         const at = roster.filter(p => p.pos === pos)
@@ -224,10 +224,10 @@ function DepthChart({ squad, owner }) {
               {starts.map(p => {
                 const s = p.s ? squad.slots.find(x => x.id === p.s) : null
                 return s
-                  ? <span key={p.k} className="sq-chip is-mine"><Face src={faceOf(s.build)} name={POS_LABEL[pos]} mine size={30} /><b>{nameOf(pos, s.build)}</b><small>{roleOf(p, roster)} · {p.o} · {owner}</small></span>
-                  : <span key={p.k} className="sq-chip"><Face src={photo[p.n] ?? noPhotoName(p.n, 'nfl')} name={p.n} size={30} /><b>{lastName(p.n)}</b><small>{roleOf(p, roster)} · {p.o}</small></span>
+                  ? <span key={p.k} className="sq-chip is-mine"><Face src={faceOf(s.build)} name={POS_LABEL[pos]} mine size={30} /><b>{nameOf(pos, s.build)}</b><small>{roleOf(p, roster)}, {p.o}, {owner}</small></span>
+                  : <span key={p.k} className="sq-chip"><Face src={photo[p.n] ?? noPhotoName(p.n, 'nfl')} name={p.n} size={30} /><b>{lastName(p.n)}</b><small>{roleOf(p, roster)}, {p.o}</small></span>
               })}
-              {backs.length > 0 && <span className="sq-depth-sub">{backs.map(p => `${lastName(p.n)} ${roleOf(p, roster)}`).join(' · ')}</span>}
+              {backs.length > 0 && <span className="sq-depth-sub">{backs.map(p => `${lastName(p.n)} ${roleOf(p, roster)}`).join(', ')}</span>}
               {sits.length > 0 && <span className="sq-bench">To the bench: {sits.map(p => lastName(p.name)).join(', ')}</span>}
             </div>
           </div>
@@ -292,8 +292,8 @@ function LineupBoard({ squad, setSquad, owner }) {
   }
   const box = boardRef.current?.getBoundingClientRect()
   return (
-    <section className="sq-board-wrap ag-pop" style={{ '--d': '80ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE LINEUP · DRAG {owner.toUpperCase()}'S BUILDS</span></div>
+    <section className="sq-board-wrap ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE LINEUP, DRAG {owner.toUpperCase()}'S BUILDS</span></div>
       <div className="sq-board" ref={boardRef}>
         <svg className="sq-court" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <rect x="1" y="1" width="98" height="98" rx="3" />
@@ -316,7 +316,7 @@ function LineupBoard({ squad, setSquad, owner }) {
               ) : <Face src={x?.real ? x.real.photo ?? noPhotoName(x.real.name, 'nba') : null} name={x?.real?.name} size={52} />}
               <span className="sq-spot-lbl">{sp.label}</span>
               <b className="sq-spot-name">{mine ? nameOf(s.pos, s.build) : x?.real ? lastName(x.real.name) : 'Open'}</b>
-              <small className="sq-spot-ovr">{mine ? `${ovrOf(s.pos, s.build)} · ${owner}` : x?.real ? `${x.real.ovr} · ${mins[x.real.key ?? `r:${x.real.name}`] ?? 0} MIN` : ''}</small>
+              <small className="sq-spot-ovr">{mine ? `${ovrOf(s.pos, s.build)}, ${owner}` : x?.real ? `${x.real.ovr}, ${mins[x.real.key ?? `r:${x.real.name}`] ?? 0} MIN` : ''}</small>
             </div>
           )
         })}
@@ -330,7 +330,7 @@ function LineupBoard({ squad, setSquad, owner }) {
         <div className="sq-depth-grp sq-benchrow">
           <span className="sq-depth-pos">BN</span>
           <div className="sq-depth-list">
-            {bench.map((p, i) => <span key={p.key ?? p.name} className="sq-chip"><Face src={p.photo ?? noPhotoName(p.name, 'nba')} name={p.name} size={30} /><b>{lastName(p.name)}</b><small>BN{i + 1} · {p.ovr} · {mins[p.key ?? `r:${p.name}`] ?? 0} MIN</small></span>)}
+            {bench.map((p, i) => <span key={p.key ?? p.name} className="sq-chip"><Face src={p.photo ?? noPhotoName(p.name, 'nba')} name={p.name} size={30} /><b>{lastName(p.name)}</b><small>BN{i + 1}, {p.ovr}, {mins[p.key ?? `r:${p.name}`] ?? 0} MIN</small></span>)}
           </div>
         </div>
       )}
@@ -381,8 +381,8 @@ function FrontLine({ squad, setSquad, owner }) {
   const pushed = L.benched?.st ?? []
   const behind = (L.rotation?.bench ?? []).filter(p => !pushed.some(q => q.name === p.name))
   return (
-    <section className="sq-board-wrap ag-pop" style={{ '--d': '80ms' }}>
-      <div className="ag-card-head"><span className="ag-eyebrow">THE FRONT LINE · DRAG {owner.toUpperCase()}'S BUILDS</span></div>
+    <section className="sq-board-wrap ag-pop">
+      <div className="ag-card-head"><span className="ag-eyebrow">THE FRONT LINE, DRAG {owner.toUpperCase()}'S BUILDS</span></div>
       <Seg value={squad.shape ?? '433'} options={SHAPE_OPTS} label="Shape" onChange={shape => setSquad({ ...squad, shape })} />
       <div className="sq-board sq-board--pitch" ref={boardRef}>
         <svg className="sq-court sq-pitch" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -408,7 +408,7 @@ function FrontLine({ squad, setSquad, owner }) {
               ) : <Face src={x?.real?.photo} name={x?.real?.name ?? sp.label} size={52} />}
               <span className="sq-spot-lbl">{sp.label}</span>
               <b className="sq-spot-name">{mine ? nameOf(s.pos, s.build) : x?.real ? lastName(x.real.name) : 'Squad player'}</b>
-              <small className="sq-spot-ovr">{mine ? `${ovrOf(s.pos, s.build)} · ${owner}` : x?.real ? `${x.real.ovr} · ${x.real.role}` : 'Open'}</small>
+              <small className="sq-spot-ovr">{mine ? `${ovrOf(s.pos, s.build)}, ${owner}` : x?.real ? `${x.real.ovr}, ${x.real.role}` : 'Open'}</small>
             </div>
           )
         })}
@@ -423,7 +423,7 @@ function FrontLine({ squad, setSquad, owner }) {
         <div key={tag} className="sq-depth-grp sq-benchrow">
           <span className="sq-depth-pos">{tag}</span>
           <div className="sq-depth-list">
-            {ps.map(p => <span key={p.name} className="sq-chip"><Face src={p.photo} name={p.name} size={30} /><b>{lastName(p.name)}</b><small>{p.role} · {p.ovr}</small></span>)}
+            {ps.map(p => <span key={p.name} className="sq-chip"><Face src={p.photo} name={p.name} size={30} /><b>{lastName(p.name)}</b><small>{p.role}, {p.ovr}</small></span>)}
           </div>
         </div>
       ))}
@@ -437,7 +437,7 @@ function FrontLine({ squad, setSquad, owner }) {
 function SeasonLines({ r, squad, owner }) {
   const bySlot = Object.fromEntries(squad.slots.map(s => [s.id, s]))
   return (
-    <section className="sq-lines ag-pop" style={{ '--d': '120ms' }}>
+    <section className="sq-lines ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE SQUAD'S NUMBERS</span></div>
       {(r.lines ?? []).map(l => (
         <div key={l.id} className={`sq-line${l.award?.won ? ' is-award' : ''}`}>
@@ -445,7 +445,7 @@ function SeasonLines({ r, squad, owner }) {
             <Face src={l.face} name={POS_LABEL[l.pos]} mine />
             <span className="sq-row-txt">
               <b>{l.name ?? POS_NAME[l.pos]}</b>
-              <small>{l.tag ?? SPOTS[l.spot]?.label ?? POS_LABEL[l.pos]} · {owner}{bySlot[l.id] ? '' : ' · cut'}</small>
+              <small>{l.tag ?? SPOTS[l.spot]?.label ?? POS_LABEL[l.pos]}, {owner}{bySlot[l.id] ? '' : ', cut'}</small>
             </span>
             {l.award?.won && <span className="sq-award"><IconTrophy size={13} /> {l.award.name}</span>}
             <span className="sq-ovr"><b>{l.ovr}</b><small>OVR</small></span>
@@ -484,7 +484,7 @@ function OldResult({ sport, squad, owner }) {
       </div>
       {r.sandbox && <p className="sq-note">SANDBOX squad: just for fun, no XP or coins.</p>}
       {sport === 'bucket' ? (
-        <section className="sq-po ag-pop" style={{ '--d': '60ms' }}>
+        <section className="sq-po ag-pop">
           {r.log && <div className="sq-log" aria-label={`${r.wins} wins, ${r.losses} losses`}>{r.log.split('').map((c, i) => <i key={i} className={c === 'W' ? 'is-w' : 'is-l'} />)}</div>}
           {(r.rounds ?? []).map((x, i) => (
             <div key={i} className={`sq-po-row${x.won ? ' is-w' : ' is-l'}`}>
@@ -495,7 +495,7 @@ function OldResult({ sport, squad, owner }) {
           ))}
         </section>
       ) : sport === 'baseball' ? null : (
-        <section className="sq-po ag-pop" style={{ '--d': '60ms' }}>
+        <section className="sq-po ag-pop">
           {r.games?.length > 0 && <WeekStrip games={r.games} revealed={r.games.length} />}
           {r.playoffs && r.rounds?.length > 0 && <Bracket rounds={r.rounds} gameIdx={r.rounds.length - 1} status={r.champion ? 'champion' : 'eliminated'} hasBye={r.hasBye} />}
         </section>
@@ -535,21 +535,21 @@ function RunItBack({ sport, squad, owner, renderPicker, onApply, onCancel }) {
   return (
     <>
       <section className="sq-edit ag-pop">
-        <div className="ag-card-head"><span className="ag-eyebrow">THE SQUAD · {draft.slots.length} OF {fullSize(sport)}</span></div>
+        <div className="ag-card-head"><span className="ag-eyebrow">THE SQUAD, {draft.slots.length} OF {fullSize(sport)}</span></div>
         {draft.slots.map(s => <BuildRow key={s.id} sq={draft} s={s} owner={owner} onDrop={draft.slots.length > 1 ? () => { setDraft(dropSlot(draft, s.id)); sfx('back') } : null} />)}
       </section>
-      <section className="sq-edit ag-pop" style={{ '--d': '60ms' }}>
+      <section className="sq-edit ag-pop">
         <div className="ag-card-head"><span className="ag-eyebrow">ADD A PLAYER</span></div>
         {bySpot(sport)
           ? <SpotTiles sport={sport} spots={spotsFor(draft)} taken={Object.values(at)} built={draft.slots.filter(s => s.build).map(s => at[s.id])} onAdd={i => setDraft(addSlots(draft, [i]))} onRemove={removeSpot} />
           : <PosTiles sport={sport} slots={draft.slots} onAdd={pos => setDraft(addSlots(draft, [pos]))} onRemove={draft.slots.some(s => !s.build) ? removePos : null} />}
       </section>
-      <section className="sq-edit sq-edit-team ag-pop" style={{ '--d': '90ms' }}>
+      <section className="sq-edit sq-edit-team ag-pop">
         <TeamCrest sport={sport} short={draft.team} pool={draft.pool} />
         <span className="sq-row-txt"><b>{team?.name ?? draft.team}</b><small>{draft.team === squad.team ? 'Same team' : `New team (was ${squad.team})`}</small></span>
         <button className="ag-btn ag-btn--ghost sq-team-btn" onClick={() => { setPicking(true); sfx('tap') }}><IconSwap size={15} /> CHANGE TEAM</button>
       </section>
-      <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '120ms' }} disabled={!draft.slots.length || !built && !toBuild}
+      <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" disabled={!draft.slots.length || !built && !toBuild}
         onClick={() => onApply(draft)}>
         {toBuild ? `BUILD ${toBuild} NEW ${toBuild === 1 ? 'PLAYER' : 'PLAYERS'}` : (sport === 'bucket' || sport === 'baseball' ? 'SET THE LINEUP' : sport === 'soccer' ? 'SET THE FRONT LINE' : 'SEE THE DEPTH CHART')} <IconArrow size={16} />
       </button>
@@ -568,7 +568,7 @@ function runLine(s) {
 
 // ── The screen ───────────────────────────────────────────────────────────────
 export default function AppSquad({ sport, squad, setSquad, user, renderPicker, onBuild, onExit }) {
-  const owner = user ? (getUsername(user) || 'Player') : 'Guest'
+  const owner = user ? (getUsername(user) || 'Guest') : 'Guest'
   const [picks, setPicks] = useState([])            // a new squad's positions (basketball, soccer: spots), before it starts
   const [pool, setPool] = useState('current')       // soccer: TOP DIVISIONS (a club) or WORLD CUP (a nation)
   const [shape, setShape] = useState('433')         // soccer: a front three or a front two and a No. 10
@@ -634,19 +634,19 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
   const Keys = ({ children }) => (FS.fit ? <Foot><div className="sq-foot-keys">{children}</div></Foot> : children)
   // (plain words, the owner 11-13: the old ones read like a machine wrote them)
   const steps = sport === 'baseball' ? [
-    ['Pick your spots', 'Any spot in the lineup, a starter or the closer. Do one or the whole club.'],
+    ['Pick the spots', 'Any spot in the lineup, a starter or the closer. Do one or the whole club.'],
     ['Build them', 'Same spins as a normal build, one guy at a time.'],
     ['Pick a team', "A 2026 club or a franchise's legends. Real players fill in the rest."],
-    ['Play the season', 'All 162 and October, with stats and awards for each of your guys.'],
+    ['Play the season', 'All 162 and October, with stats and awards for each build.'],
   ] : [
-    sport === 'bucket' ? ['Pick your spots', 'Anywhere from one to all five, PG through C.'] : sport === 'soccer' ? ['Pick your front line', 'Up to three strikers, or two up top with a No. 10.'] : ['Pick your positions', 'QB, RB, WR, TE, DB, DL. Take one or fill out a lineup.'],
+    sport === 'bucket' ? ['Pick the spots', 'Anywhere from one to all five, PG through C.'] : sport === 'soccer' ? ['Pick the front line', 'Up to three strikers, or two up top with a No. 10.'] : ['Pick the positions', 'QB, RB, WR, TE, DB, DL. Take one or fill out a lineup.'],
     ['Build them', 'Same spins as a normal build, one guy at a time.'],
     sport === 'soccer' ? ['Pick a side', 'Any club in the top leagues or a World Cup nation. Their real players fill out the XI.'] : ['Pick a team', pool === 'alltime' ? 'Pick a franchise and its legends fill in everywhere else.' : 'Their real roster covers every other spot.'],
-    sport === 'soccer' ? ['Play the season', 'League, cup and Europe, or the World Cup, with awards for each of your players.'] : ['Play the season', 'Full schedule, box scores every game, awards for each of your guys.'],
+    sport === 'soccer' ? ['Play the season', 'League, cup and Europe, or the World Cup, with awards for each build.'] : ['Play the season', 'Full schedule, box scores every game, awards for each build.'],
   ]
   const stepsList = (
-    <ol className="tk-steps ag-pop" style={{ '--d': '90ms' }}>
-      {steps.map(([t, d], i) => <li key={t}><span className="tk-step-n">{i + 1}</span><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
+    <ol className="tk-steps ag-pop">
+      {steps.map(([t, d]) => <li key={t}><span className="tk-step-txt"><b>{t}</b><small>{d}</small></span></li>)}
     </ol>
   )
 
@@ -655,7 +655,7 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
     body = (
       <>
         <section className="sq-edit ag-pop">
-          <div className="ag-card-head"><span className="ag-eyebrow">PICK THE SQUAD · {picks.length} {picks.length === 1 ? 'PLAYER' : 'PLAYERS'}</span></div>
+          <div className="ag-card-head"><span className="ag-eyebrow">PICK THE SQUAD, {picks.length} {picks.length === 1 ? 'PLAYER' : 'PLAYERS'}</span></div>
           {sport === 'soccer' && <Seg value={pool} options={POOL_OPTS} label="Where the squad plays" onChange={setPool} />}
           {sport === 'baseball' && <Seg value={pool} options={BB_POOL_OPTS} label="The players" onChange={setPool} />}
           {(sport === 'nfl' || sport === 'bucket') && <Seg value={pool} options={BB_POOL_OPTS} label="The players" onChange={p => { setPool(p); if (p === 'alltime') loadSquadLegends(sport).catch(() => {}) }} />}
@@ -665,7 +665,7 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
             : <PosTiles sport={sport} slots={picks.map(pos => ({ pos }))} onAdd={pos => setPicks(p => [...p, pos])}
               onRemove={pos => setPicks(p => { const i = p.lastIndexOf(pos); return i < 0 ? p : [...p.slice(0, i), ...p.slice(i + 1)] })} />}
         </section>
-        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} disabled={!picks.length} onClick={start}>
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" disabled={!picks.length} onClick={start}>
           {picks.length ? `BUILD ${picks.length} ${picks.length === 1 ? 'PLAYER' : 'PLAYERS'}` : bySpot(sport) ? 'PICK A SPOT' : 'PICK A POSITION'} <IconArrow size={16} />
         </button></Foot>
         {!FS.fit && stepsList}
@@ -677,11 +677,11 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
     body = (
       <>
         <section className="sq-edit ag-pop">
-          <div className="ag-card-head"><span className="ag-eyebrow">BUILT · {done} OF {squad.slots.length}</span></div>
+          <div className="ag-card-head"><span className="ag-eyebrow">BUILT, {done} OF {squad.slots.length}</span></div>
           {squad.slots.map(s => <BuildRow key={s.id} sq={squad} s={s} owner={owner}>{!s.build && s.id === next?.id && <span className="sq-next">NEXT</span>}</BuildRow>)}
         </section>
         <Foot>{next
-          ? <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} onClick={() => { sfx('confirm'); onBuild(squad) }}>BUILD THE {bySpot(sport) ? tagOf(squad, next).name.toUpperCase() : POS_LABEL[next.pos]} <IconArrow size={16} /></button>
+          ? <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => { sfx('confirm'); onBuild(squad) }}>BUILD THE {bySpot(sport) ? tagOf(squad, next).name.toUpperCase() : POS_LABEL[next.pos]} <IconArrow size={16} /></button>
           : <button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => setSquad({ ...squad, phase: afterBuilding(squad) })}>NEXT <IconArrow size={16} /></button>}</Foot>
         <Keys><button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
       </>
@@ -690,11 +690,11 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
     body = (
       <>
         <section className="sq-edit ag-pop">
-          <div className="ag-card-head"><span className="ag-eyebrow">{owner.toUpperCase()}'S BUILDS · {squad.slots.length}</span></div>
+          <div className="ag-card-head"><span className="ag-eyebrow">{owner.toUpperCase()}'S BUILDS, {squad.slots.length}</span></div>
           {squad.slots.map(s => <BuildRow key={s.id} sq={squad} s={s} owner={owner} />)}
         </section>
         <p className="sq-note">{sport === 'soccer' ? `Pick a ${squad.pool === 'alltime' ? 'nation' : 'club'}: its real players fill the rest of the XI, and ${owner}'s builds lead the line.` : sport === 'baseball' ? `Pick a ${squad.pool === 'alltime' ? 'franchise: its legends' : 'club: its 2026 players'} fill every spot ${owner} didn't build, and the builds take the jobs they were built for.` : squad.pool === 'alltime' ? `Pick a franchise: its legends fill every spot ${owner} didn't build, and the builds take the starting jobs.` : `Pick a team: its real roster fills every spot ${owner} didn't build, and the builds take the starting jobs.`}</p>
-        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '60ms' }} onClick={() => { setPickOpen(true); sfx('tap') }}>{sport === 'soccer' ? (squad.pool === 'alltime' ? 'PICK A NATION' : 'PICK A CLUB') : 'PICK A TEAM'} <IconArrow size={16} /></button></Foot>
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={() => { setPickOpen(true); sfx('tap') }}>{sport === 'soccer' ? (squad.pool === 'alltime' ? 'PICK A NATION' : 'PICK A CLUB') : 'PICK A TEAM'} <IconArrow size={16} /></button></Foot>
         <Keys>{squad.team && <button className="ag-btn ag-btn--ghost" onClick={() => setSquad({ ...squad, phase: 'ready' })}>{sport === 'soccer' ? `KEEP ${(teamOf(sport, squad.team, squad.pool)?.name ?? squad.team).toUpperCase()}` : `KEEP THE ${squad.team}${squad.pool === 'alltime' && sport !== 'baseball' ? ' LEGENDS' : ''}`}</button>}
         {/* (a new squad from every step, the owner 11-14: a built squad had no way out but a season) */}
         <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
@@ -708,13 +708,13 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
         <div className="sq-hero ag-pop" style={{ '--tc': team?.color ?? 'var(--ag-a1)' }}>
           <TeamCrest sport={sport} short={squad.team} pool={squad.pool} className="sq-hero-logo" />
           <span className="sq-hero-txt">
-            <span className="ag-eyebrow">{owner.toUpperCase()}'S SQUAD · {squad.slots.length} {squad.slots.length === 1 ? 'BUILD' : 'BUILDS'}{squad.pool === 'alltime' && (sport === 'nfl' || sport === 'bucket') ? ' · ALL-TIME' : ''}</span>
+            <span className="ag-eyebrow">{owner.toUpperCase()}'S SQUAD, {squad.slots.length} {squad.slots.length === 1 ? 'BUILD' : 'BUILDS'}{squad.pool === 'alltime' && (sport === 'nfl' || sport === 'bucket') ? ', ALL-TIME' : ''}</span>
             <b className="sq-hero-team">{team?.name ?? squad.team}</b>
           </span>
         </div>
         <Strength sport={sport} squad={squad} owner={owner} />
         {sport === 'bucket' ? <LineupBoard squad={squad} setSquad={setSquad} owner={owner} /> : sport === 'baseball' ? <Suspense fallback={null}><BaseballBoard squad={squad} setSquad={setSquad} owner={owner} /></Suspense> : sport === 'soccer' ? <FrontLine squad={squad} setSquad={setSquad} owner={owner} /> : <DepthChart squad={squad} owner={owner} />}
-        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" style={{ '--d': '120ms' }} onClick={sim}><IconPlay size={16} /> {sport === 'soccer' && squad.pool === 'alltime' ? 'PLAY THE WORLD CUP' : 'SIM THE SEASON'}</button></Foot>
+        <Foot><button className="ag-btn ag-btn--gold tk-intro-go ag-pop" onClick={sim}><IconPlay size={16} /> {sport === 'soccer' && squad.pool === 'alltime' ? 'PLAY THE WORLD CUP' : 'SIM THE SEASON'}</button></Foot>
         <Keys><button className="ag-btn ag-btn--ghost" onClick={anotherTeam}><IconSwap size={15} /> {sport === 'soccer' ? (squad.pool === 'alltime' ? 'CHANGE NATION' : 'CHANGE CLUB') : 'CHANGE TEAM'}</button>
         <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
       </>
@@ -730,8 +730,8 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
           <Keys><button className="ag-btn ag-btn--ghost" onClick={anotherTeam}><IconSwap size={15} /> {FS.fit ? `ANOTHER ${sport === 'soccer' ? (squad.pool === 'alltime' ? 'NATION' : 'CLUB') : 'TEAM'}` : `RUN IT BACK WITH ANOTHER ${sport === 'soccer' ? (squad.pool === 'alltime' ? 'NATION' : 'CLUB') : 'TEAM'}`}</button>
           <button className="ag-btn ag-btn--ghost" onClick={() => setConfirmNew(true)}>NEW SQUAD</button></Keys>
           {squad.seasons.length > 1 && (
-            <section className="tk-runs ag-pop" style={{ '--d': '160ms' }}>
-              <div className="ag-card-head"><span className="ag-eyebrow">THIS SQUAD'S RUNS{squad.pool === 'alltime' && (sport === 'nfl' || sport === 'bucket') ? ' · ALL-TIME' : ''}</span></div>
+            <section className="tk-runs ag-pop">
+              <div className="ag-card-head"><span className="ag-eyebrow">THIS SQUAD'S RUNS{squad.pool === 'alltime' && (sport === 'nfl' || sport === 'bucket') ? ', ALL-TIME' : ''}</span></div>
               <div className="tk-runs-stats">
                 <span><b>{squad.seasons.length}</b><small>RUNS</small></span>
                 <span><b>{squad.seasons.reduce((a, s) => a + s.wins, 0)}</b><small>WINS</small></span>
@@ -743,7 +743,7 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
                   <span className="tk-run-pos sq-run-logo">{sport === 'soccer' ? <TeamCrest sport={sport} short={s.team} pool={s.pool} /> : <img src={logoOf(sport, s.team)} alt="" />}</span>
                   <span className="tk-run-txt">
                     <b>{teamOf(sport, s.team, s.pool)?.name ?? s.team}</b>
-                    <small>{sport === 'soccer' ? runLine(s) : sport === 'baseball' ? (s.champion ? 'World Series Champions' : s.playoffs ? 'Postseason' : 'No postseason') : s.champion ? 'Champions' : s.playoffs ? 'Playoffs' : 'No playoffs'} · {s.size} {s.size === 1 ? 'build' : 'builds'}{s.awards?.length ? ` · ${s.awards.join(', ')}` : ''}{s.sandbox ? ' · SANDBOX' : ''}</small>
+                    <small>{sport === 'soccer' ? runLine(s) : sport === 'baseball' ? (s.champion ? 'World Series Champions' : s.playoffs ? 'Postseason' : 'No postseason') : s.champion ? 'Champions' : s.playoffs ? 'Playoffs' : 'No playoffs'}, {s.size} {s.size === 1 ? 'build' : 'builds'}{s.awards?.length ? `, ${s.awards.join(', ')}` : ''}{s.sandbox ? ', SANDBOX' : ''}</small>
                   </span>
                   <span className="tk-run-ovr"><b>{sport === 'soccer' ? `${s.wins}-${s.draws ?? 0}-${s.losses}` : `${s.wins}-${s.losses}`}</b><small>RECORD</small></span>
                 </div>
@@ -755,11 +755,11 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
       )
   }
 
-  const kicker = phase === 'pick' ? `ONE SEASON · ${owner.toUpperCase()}'S SQUAD`
-    : phase === 'build' ? `BUILDING · ${squad.slots.filter(s => s.build).length} OF ${squad.slots.length}`
+  const kicker = phase === 'pick' ? null
+    : phase === 'build' ? `BUILDING, ${squad.slots.filter(s => s.build).length} OF ${squad.slots.length}`
     : phase === 'team' ? (sport === 'soccer' ? (squad.pool === 'alltime' ? 'PICK A NATION' : 'PICK A CLUB') : 'PICK A TEAM')
     : phase === 'ready' ? (sport === 'bucket' || sport === 'baseball' ? 'SET THE LINEUP' : sport === 'soccer' ? 'THE FRONT LINE' : 'THE DEPTH CHART')
-    : editing ? 'RUN IT BACK' : `${owner.toUpperCase()}'S SQUAD`
+    : editing ? null : `${owner.toUpperCase()}'S SQUAD`
   return (
     <FootSlot.Provider value={FS.el}>
     <div className={`ag-screen ag-screen--${sport} sq${FS.cls}`}>
@@ -768,7 +768,7 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
       {FS.fit && !editing && <ol className="sq-stepper" aria-label="Squad Builder steps">
         {[['pick', 'PICK'], ['build', 'BUILD'], ['team', sport === 'soccer' ? 'SIDE' : 'TEAM'], ['ready', 'PLAY']].map(([k, label], i) => {
           const at = { pick: 0, build: 1, team: 2, ready: 3, result: 4 }[phase] ?? 0
-          return <li key={k} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} aria-current={i === at ? 'step' : undefined}><i>{i < at ? <IconCheck size={11} /> : i + 1}</i>{label}</li>
+          return <li key={k} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} aria-current={i === at ? 'step' : undefined}>{label}</li>
         })}
       </ol>}
       <div className="ag-screen-body">{needLegends && !legendsReady(sport) ? <SkRows n={6} rank={false} value={false} label="Loading the legends" /> : body}</div>
@@ -784,7 +784,7 @@ export default function AppSquad({ sport, squad, setSquad, user, renderPicker, o
       {confirmNew && createPortal(
         <div className="ll-overlay" onClick={e => e.target === e.currentTarget && setConfirmNew(false)}>
           <div className="ll-sheet" role="dialog" aria-modal="true" aria-labelledby="sq-new-title">
-            <div className="ll-head"><span className="ag-eyebrow">ONE SQUAD AT A TIME</span><button className="ag-round-btn" onClick={() => setConfirmNew(false)} aria-label="Close"><IconClose size={15} /></button></div>
+            <div className="ll-head"><span className="ag-eyebrow" /><button className="ag-round-btn" onClick={() => setConfirmNew(false)} aria-label="Close"><IconClose size={15} /></button></div>
             <h2 className="ll-title" id="sq-new-title">Start a new squad?</h2>
             <p className="ll-body">This squad, its builds and its seasons go for good. XP, coins and trophies stay.</p>
             <div className="ll-actions">
