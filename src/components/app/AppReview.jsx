@@ -5,7 +5,6 @@ import { reviewPageUrl } from '../../lib/storeLinks'
 import { markRated } from '../../lib/reviewAsk'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
-import { AvatarBadge } from './NameTag'
 import FeedbackModal from '../FeedbackModal'
 
 // The review screen (app only; when it comes up: lib/reviewAsk.js), after the owner's reference: the laurels and
@@ -20,15 +19,13 @@ import FeedbackModal from '../FeedbackModal'
 //   { title: 'Their headline', text: 'The review, exactly as written', name: '@handle', source: 'App Store', stars: 5 }
 const REVIEWS = []
 
-// the shop's illustrated avatars (lib/cosmetics.js), drawn: no photos of anyone
-const FACES = ['av-foam', 'av-coach', 'av-mascot', 'av-topdog', 'av-icebath']
-
-// players with an account: the real count, rounded down (58,184 → 58,000+); shows once it's in
+// the count under the title (owner 12-15: not the accounts, the feedback players have sent): supabase/feedback_count.sql
+// exposes only the number; nothing shows until it's in
 let players = null
 async function loadPlayers() {
   if (players != null || !supabase) return players
-  const r = await supabase.from('accounts').select('id', { count: 'exact', head: true }).then(x => x, () => null)
-  players = r?.count ?? null
+  const r = await supabase.rpc('feedback_count').then(x => x, () => null)
+  players = typeof r?.data === 'number' ? r.data : (r?.data != null ? Number(r.data) : null)
   return players
 }
 const roundDown = n => (n >= 10000 ? `${(Math.floor(n / 1000) * 1000).toLocaleString('en-US')}+` : n >= 1000 ? `${(Math.floor(n / 100) * 100).toLocaleString('en-US')}+` : null)
@@ -95,14 +92,10 @@ export default function AppReview({ onClose }) {
           <Laurel flip />
         </div>
 
-        <h1 className="rv-title">Rate Build-A-Player</h1>
+        <h1 className="rv-title">Help us grow</h1>
+        <p className="rv-sub">Rate Build-A-Player 5 stars to help more players find the game.</p>
 
-        {joined && (
-          <div className="rv-join">
-            <span className="rv-faces">{FACES.map(id => <AvatarBadge key={id} cos={{ avatar: id }} name="" size={34} />)}</span>
-            <span className="rv-join-txt"><b>{joined}</b> players</span>
-          </div>
-        )}
+        {joined && <p className="rv-join"><b>Join {joined} players</b> who've sent their feedback</p>}
 
         {REVIEWS.length > 0 && (
           <div className="rv-cards" role="list">
@@ -118,9 +111,9 @@ export default function AppReview({ onClose }) {
         )}
 
         <div className="rv-actions">
-          <button className="rv-feedback" onClick={feedback}><u>Send feedback</u></button>
+          <button className="rv-feedback" onClick={feedback}>Not happy? Send feedback</button>
           {!rated
-            ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={rate}>Rate</button>
+            ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={rate}>Continue</button>
             : writeUrl
               ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={write}>Write a review</button>
               : <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={onClose}>Done</button>}
