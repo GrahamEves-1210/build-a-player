@@ -149,11 +149,11 @@ export default function CutTheNet({ team, color, who, live }) {
         )}
       </div>
       {kept ? (
-        <div className="cbbn-caption">{who ? `${who} took the final snip` : 'The net is his'}</div>
+        <div className="cbbn-caption">{who ? `${who} cut down the net` : 'Net cut down'}</div>
       ) : (
         <button type="button" className="cbbn-btn" onClick={snip} disabled={!left}>
           <svg width="18" height="14" viewBox="-34 -12 36 24" aria-hidden="true"><path d="M0 0L-26 -5L-24 -1ZM0 0L-26 5L-24 1Z" fill="currentColor" /><circle cx="-29" cy="-7" r="4" fill="none" stroke="currentColor" strokeWidth="2.4" /><circle cx="-29" cy="7" r="4" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg>
-          <span>{cut.length ? (left ? `Snip · ${left} left` : 'Net’s down') : 'Cut down the net'}</span>
+          <span>{cut.length ? (left ? `${left} ${left === 1 ? 'strand' : 'strands'} left` : 'Net cut down') : 'Cut down the net'}</span>
         </button>
       )}
     </div>

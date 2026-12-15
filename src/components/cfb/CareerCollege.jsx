@@ -14,7 +14,7 @@ import { loadCFB } from '../../lib/cfbLoad'
 import { sfx } from '../../lib/juice'
 import { IconClose } from '../app/icons'
 import CFBSimPage from './CFBSimPage'
-import { CFB_POS, SPOT_LABEL, spotOf, classLabel, seasonEvent, collegeGap, photoLookup, seasonData } from './cfbShared'
+import { CFB_POS, spotOf, classLabel, seasonEvent, collegeGap, photoLookup, seasonData } from './cfbShared'
 import { CLASSES, CLASS_NAME, classAt, seasonsFrom, canDeclare, canComeBack, isUnder, classAge, draftAge, upgradePoints, backupSeason } from './cfbClass'
 import CFBOffseason from './CFBOffseason'
 import { SPORT } from '../../lib/career'
@@ -164,7 +164,7 @@ function resumeOf(sums, pos) {
     ...Object.entries(counts).map(([w, n]) => times(n, w)),
     aa1 ? times(aa1, 'All-American (first team)') : aa2 ? times(aa2, 'All-American (second team)') : null,
     // (no draft stock here: the combine's own projection, nudge included, is the one number shown)
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join('. ')
 }
 function stockNudge(sums) {
   const last = sums[sums.length - 1]
@@ -299,16 +299,16 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
       <>
         <CFBSimPage result={result} pos={c.pos} userName={c.name} teams={teamsBy} attrMap={P.attr} photoOf={photoOf}
           archetype={P.arch(P.ovr(collegeBuild(c.build, P.types, cur.dev), P.types), collegeBuild(c.build, P.types, cur.dev), P.types)}
-          roleNote={cur.role === 'backup' ? `${classLabel(cur.cls)} · backup to ${result.starterName}` : `${classLabel(cur.cls)} · ${sch}'s starter`}
+          roleNote={cur.role === 'backup' ? `${classLabel(cur.cls)}, backup to ${result.starterName}` : `${classLabel(cur.cls)}, ${sch}'s starter`}
           userYear={cur.cls} season={2026} rewards={false}
           stage={cur.view ?? 0}
           onStage={k => put({ seasons: col.seasons.map((s, i) => (i === si ? { ...s, view: k } : s)) })}
           onHome={onExit} moments={cm.moments}
           endActions={(
             <div className="cfbs-actions cfbr-decide">
-              {eligible && <button className="cfbs-btn is-main is-draft" onClick={() => { put({ seasons: keepSummary() }); setExit(true); sfx('tap') }}>ENTER THE NFL DRAFT<small>The college boost comes off · then the combine</small></button>}
+              {eligible && <button className="cfbs-btn is-main is-draft" onClick={() => { put({ seasons: keepSummary() }); setExit(true); sfx('tap') }}>ENTER THE NFL DRAFT<small>College boost off, then the combine</small></button>}
               {canReturn
-                ? <button className={`cfbs-btn${eligible ? '' : ' is-main is-draft'}`} onClick={() => { put({ seasons: keepSummary(), off: col.off ?? { dev: cur.dev ?? {}, left: (col.bank ?? 0) + ptsOf(c, upgradePoints(result, c.pos)).pts } }); setOffOpen(true); sfx('tap'); window.scrollTo({ top: 0, behavior: 'instant' }) }}>{eligible ? 'RETURN FOR ANOTHER SEASON' : `ON TO ${nextName.toUpperCase()} YEAR`}<small>{eligible ? 'Upgrade points, then stay or transfer' : 'Upgrade points, then stay or transfer · the draft opens after his junior season'}</small></button>
+                ? <button className={`cfbs-btn${eligible ? '' : ' is-main is-draft'}`} onClick={() => { put({ seasons: keepSummary(), off: col.off ?? { dev: cur.dev ?? {}, left: (col.bank ?? 0) + ptsOf(c, upgradePoints(result, c.pos)).pts } }); setOffOpen(true); sfx('tap'); window.scrollTo({ top: 0, behavior: 'instant' }) }}>{eligible ? 'RETURN FOR ANOTHER SEASON' : `ON TO ${nextName.toUpperCase()} YEAR`}<small>{eligible ? 'Upgrade points, then stay or transfer' : 'Upgrade points, then stay or transfer. The draft opens after his junior season'}</small></button>
                 : <p className="cfbs-note">{legacy ? 'Two seasons in: the draft is next.' : 'Out of eligibility: the draft is next.'}</p>}
             </div>
           )} />
@@ -321,10 +321,10 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
           <div className="cfbd-overlay" role="dialog" aria-modal="true" aria-label="Enter the NFL Draft">
             <div className="cfbd">
               <div className="cfbd-head">
-                <div><small>{SPOT_LABEL[spotOf(c.pos, c.build)] ?? CFB_POS[c.pos].label} · {sch} · {classLabel(cur.cls)}</small><h2>Enter the NFL Draft</h2></div>
+                <div><h2>Enter the NFL Draft</h2></div>
                 <button className="ag-round-btn" onClick={() => setExit(false)} aria-label="Close"><IconClose size={16} /></button>
               </div>
-              <p className="cfbd-why"><b>The college boost comes off.</b> He was a pro talent against college competition. Against NFL players his ratings are his own again: <b>the ratings he was built with{Object.values(cur.dev ?? {}).some(Boolean) ? ', plus what he trained in college' : ''}</b>. His college résumé goes with him to the combine and gives his draft stock a nudge.</p>
+              <p className="cfbd-why"><b>The college boost comes off.</b> In the NFL he plays at the ratings he was built with{Object.values(cur.dev ?? {}).some(Boolean) ? ', plus what he trained in college' : ''}.</p>
               <table className="cfbd-table">
                 <thead><tr><th>TRAIT</th><th>COLLEGE</th><th /><th>NFL</th></tr></thead>
                 <tbody>
@@ -363,12 +363,12 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
     return (
       <div className="ag-screen cfb-screen cfbr">
         <div className="ag-screen-head">
-          <div><span className="ag-eyebrow">{c.name.toUpperCase()} · {CFB_POS[c.pos].label}</span><h1 className="ag-h1">Another Season</h1></div>
+          <div><span className="ag-eyebrow">{c.name.toUpperCase()}</span><h1 className="ag-h1">Another Season</h1></div>
           <button className="ag-round-btn" onClick={() => { setReturning(false); setOffOpen(true) }} aria-label="Back"><IconClose size={16} /></button>
         </div>
         <div className="ag-screen-body">
           <section>
-            <h2 className="cfb-label">{classLabel(nextCls).toUpperCase()} YEAR · STAY OR TRANSFER</h2>
+            <h2 className="cfb-label">{classLabel(nextCls).toUpperCase()} YEAR</h2>
             <OfferBoard compete={!legacy && !isUnder(nextCls)} pos={c.pos} teamsBy={teamsBy} confOf={confOf} picked={moving}
               offers={[{ short: cur.school, starts: stayStarts, bar: stay ? { name: stay.name, ovr: stay.ovr, year: stay.year } : null, stay: true }, ...away]}
               onPick={short => { setMoving(short); sfx('tap') }} />
@@ -385,12 +385,12 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
   return (
     <div className="ag-screen cfb-screen cfbr">
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">CAREER · START IN COLLEGE</span><h1 className="ag-h1">Recruiting</h1></div>
+        <div><h1 className="ag-h1">Recruiting</h1></div>
         <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
       </div>
       <div className="ag-screen-body">
         <section className="cfbr-card">
-          <div className="cfbr-who"><small>{CFB_POS[c.pos].name.toUpperCase()} · {CLASS_NAME[classAt(cls0, 0)].toUpperCase()}</small><b>{c.name}</b></div>
+          <div className="cfbr-who"><small>{CFB_POS[c.pos].name.toUpperCase()}, {CLASS_NAME[classAt(cls0, 0)].toUpperCase()}</small><b>{c.name}</b></div>
           {/* his class: the one-off mode's switch (a freshman plays up to four seasons, a senior one) */}
           <div className="cfbr-name">
             <span className="cfbr-cls-l" id="cfbr-cls-l">CLASS<i>{seasonsFrom(cls0) === 1 ? '1 SEASON' : `UP TO ${seasonsFrom(cls0)} SEASONS`}</i></span>
@@ -407,14 +407,14 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
         </section>
         <section>
           <h2 className="cfb-label">THE COLLEGE BOOST</h2>
-          <p className="cfbs-note">A pro talent against college competition: <b>two grades up on every trait</b> (a B plays like an A-), none on Size. The same comes off when he enters the NFL Draft.</p>
+          <p className="cfbs-note"><b>Two grades up on every trait</b> but Size.</p>
           <table className="cfbd-table">
             <thead><tr><th>TRAIT</th><th>NFL</th><th /><th>COLLEGE</th></tr></thead>
             <tbody>{P.types.filter(t => c.build[t]).map(t => (
               <tr key={t}><td>{P.attr[t]?.label ?? t}<small>{NO_BOOST.has(t) ? 'His frame: no boost' : cb[t].val === c.build[t].val ? 'Already S' : cb[t].val - c.build[t].val >= 2 ? 'Up two grades' : 'Up to S'}</small></td><td className="is-g">{valToGrade(c.build[t].val)}</td><td className="is-arrow">→</td><td className={`is-g${cb[t].val > c.build[t].val ? ' is-up' : ''}`}>{valToGrade(cb[t].val)}</td></tr>
             ))}</tbody>
           </table>
-          <p className="cfbd-note">{c.ovr} OVR → {cOvr} college OVR · {stars}-star recruit</p>
+          <p className="cfbd-note">{c.ovr} OVR → {cOvr} college OVR, {stars}-star recruit</p>
         </section>
         <section>
           <h2 className="cfb-label">OFFERS</h2>

@@ -64,7 +64,7 @@ function view(r, teams) {
 }
 
 export const gameLine = g => (g.min == null ? '' : `${g.pts} pts, ${g.reb} reb, ${g.ast} ast${g.stl >= 3 ? `, ${g.stl} stl` : ''}${g.blk >= 3 ? `, ${g.blk} blk` : ''}`)
-const roundName = g => (isNcaa(g) ? (g.round === 'National Championship' ? 'National Championship' : `NCAA ${g.round}`) : isNit(g) ? g.round : `${g.event} · ${g.round}`)
+const roundName = g => (isNcaa(g) ? (g.round === 'National Championship' ? 'National Championship' : `NCAA ${g.round}`) : isNit(g) ? g.round : `${g.event}, ${g.round}`)
 const postTag = g => (isNcaa(g) ? ({ 'First Four': 'FIRST 4', 'First Round': '1ST RD', 'Second Round': '2ND RD', 'Sweet 16': 'SWEET 16', 'Elite Eight': 'ELITE 8', 'Final Four': 'FINAL 4', 'National Championship': 'TITLE' })[g.round] : isNit(g) ? 'NIT' : 'CONF T')
 const otTag = g => (g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : '')
 
@@ -135,7 +135,7 @@ function NcaaBracket({ v, roundAt = 99, scoresAt = 99, title = null }) {
         : <Bracket v={v} rounds={regionRounds(tab)} through={roundAt - 1} scoresThrough={scoresAt - 1} abbr />}
       {tab !== 'Final Four' && ff.some(g => g.region === tab) && (
         <div className="col-ff">
-          <span className="bap-eyebrow">First Four · Dayton</span>
+          <span className="bap-eyebrow">First Four, Dayton</span>
           <div className="col-ff-games">
             {ff.filter(g => g.region === tab).map((g, i) => (
               <div key={i} className={`col-brk-game${g.hi === v.team.short || g.lo === v.team.short ? ' is-me' : ''}`}>
@@ -159,7 +159,7 @@ function LiveGame({ v, g, onDone, speed, paused, onSpeed, onPause, next = null }
   const title = isNcaa(g) && g.round === 'National Championship'   // the title game: the gold title-game bug
   return (
     <HoopsLive g={g} tl={tl} title={title} onDone={onDone} nextLabel={next ? next.round : null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
-      label={title ? 'National Championship' : roundName(g)} sub={title ? [g.site ?? 'Ford Field, Detroit', 'Apr 5'].join(' · ') : g.site ?? null}
+      label={title ? 'National Championship' : roundName(g)} sub={title ? [g.site ?? 'Ford Field, Detroit', 'Apr 5'].join(', ') : g.site ?? null}
       info={g.neutral ? 'Neutral site' : g.home ? 'Home' : 'Away'}
       me={{ short: v.team.short, logo: v.logo(v.team.short), color: onDark(v.team), seed: g.mySeed ?? null }}
       op={{ short: g.oppShort, logo: v.logo(g.oppShort), color: onDark(v.T(g.oppShort)), seed: g.oppSeed ?? null }} />
@@ -215,7 +215,7 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate, moments = null 
   const wire = (v.c.wire ?? []).filter(x => x.at <= k), miles = (v.c.milestones ?? []).filter(x => x.at <= k).map((m, i) => ({ id: m.id ?? `${m.at}-${i}`, ...m }))
   const L = v.c.leaders
   if (loading) return <Working label="Simulating season" ms={600} />
-  const line = <SeasonLine color={onDark(v.team)} lead={1} rowLabel="Per game" per={6} sub={`${userName} · Regular season`} line={statLine(v.c.totals?.regular)} more={statMore(v.c.totals?.regular)} />
+  const line = <SeasonLine color={onDark(v.team)} lead={1} rowLabel="Per game" per={6} sub={[userName, 'Regular season']} line={statLine(v.c.totals?.regular)} more={statMore(v.c.totals?.regular)} />
   const leaders = L?.rows?.length > 0 ? <LeadersList title="National leaders" name={userName} board={{ label: L.label, rank: L.rank, rows: L.rows.slice(0, 6).map((x, i) => ({ rank: i + 1, me: x.isUser, name: x.isUser ? userName : x.name, team: x.team, value: f1(x.value) })) }} /> : null
   const table = <ConfTable v={v} title={`${v.conf?.short ?? 'Conference'} standings`} sub="Regular season" rows={confRows(v)} />
   return (
@@ -225,7 +225,7 @@ function RegPage({ r, v, userName, live, onNext, onGames, plate, moments = null 
       {done && <div className="sk-desk sk-sec">{line}{leaders}{table}</div>}
     </>}>
       <SectionHead>Regular season</SectionHead>
-      <RecordHero w={w} l={l} label={k < total ? `Game ${k} of ${total}` : `Final · ${total} games`} />
+      <RecordHero w={w} l={l} label={k < total ? `Game ${k} of ${total}` : `Final, ${total} games`} />
       <PulseFrame><Pulse games={shown} all={v.reg} pace={230} total={total} playoffWins={20} /></PulseFrame>
       {run && <Ticker items={wire} />}
       <WeekStrip games={v.reg.map(g => ({ won: g.won }))} revealed={k} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
@@ -261,8 +261,8 @@ function ConfPage({ v, live, onNext, moments = null }) {
   const place = (v.c.myStanding?.teams?.findIndex(x => x.short === me) ?? -1) + 1
   const cur = run.cur
   let inner
-  if (!games.length) inner = <EndCard tone="miss" eyebrow={title} title={`${v.school(t?.champion)} wins the ${v.conf?.short}`} line={`${v.school(me)} finished ${ordinal(place || 1)} and did not make the bracket`} />
-  else if (run.status === 'won') inner = <EndCard tone="champ" eyebrow={title} title={`${v.conf?.short} Tournament champions`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent} · an automatic bid`} />
+  if (!games.length) inner = <EndCard tone="miss" title={`${v.school(t?.champion)} wins the ${v.conf?.short}`} line={`${v.school(me)} finished ${ordinal(place || 1)} and did not make the bracket`} />
+  else if (run.status === 'won') inner = <EndCard tone="champ" title={`${v.conf?.short} Tournament champions`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}, an automatic bid`} />
   else if (run.status === 'out') inner = <EndCard tone="out" eyebrow={title} title={`Out in the ${cur.round === 'Championship' ? 'title game' : String(cur.round).toLowerCase()}`} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`} />
   else inner = !run.started || held || decided ? <Working label="Championship week" ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   return (
@@ -314,11 +314,11 @@ function SelPage({ v, onNext }) {
       )}
     </>}>
       <SectionHead>Selection Sunday</SectionHead>
-      <SelectionHero eyebrow={inField ? `NCAA Tournament · ${p.region}` : 'The tournament'} big={big} note={note} tone={inField ? 'in' : 'out'} />
+      <SelectionHero eyebrow={inField ? `${p.region} Region` : null} big={big} note={note} tone={inField ? 'in' : 'out'} />
       <section className="sk-sec">
         <SectionHead small count="68">The field</SectionHead>
         <RegionTabs tabs={p.regions ?? []} at={tab} mine={p.region} onPick={setTab} />
-        <FieldList v={v} label={`${tab} region`} field={(p.field ?? []).filter(f => f.region === tab).map(f => ({ ...f, sub: `${f.rec} · ${f.conf}${f.firstFour ? ' · First Four' : ''}` }))} />
+        <FieldList v={v} label={`${tab} region`} field={(p.field ?? []).filter(f => f.region === tab).map(f => ({ ...f, sub: `${f.rec}, ${f.conf}${f.firstFour ? ', First Four' : ''}` }))} />
       </section>
     </SimGrid>
   )
@@ -346,8 +346,8 @@ function PostPage({ v, live, onNext, moments = null }) {
   }, [run.started, held, decided, nG]) // eslint-disable-line react-hooks/exhaustive-deps
   const fin = p.games?.find(g => g.round === 'National Championship')
   const title = fin && (
-    <MatchCard v={v} gold title="National Championship" site="Ford Field, Detroit · Apr 5" a={fin.hi} b={fin.lo} aSeed={fin.hiSeed} bSeed={fin.loSeed} aSc={fin.hiSc} bSc={fin.loSc} winner={fin.winner}
-      foot={`${v.school(fin.winner)} · National champions`} />
+    <MatchCard v={v} gold title="National Championship" site="Ford Field, Detroit, Apr 5" a={fin.hi} b={fin.lo} aSeed={fin.hiSeed} bSeed={fin.loSeed} aSc={fin.hiSc} bSc={fin.loSc} winner={fin.winner}
+      foot={`${v.school(fin.winner)}, National champions`} />
   )
   const whole = <section className="sk-sec"><SectionHead small count="68">The bracket</SectionHead><NcaaBracket v={v} title={title} /></section>
   const cta = run.ended || !games.length ? <ActionBar><PrimaryButton onClick={onNext}>The Wooden Award</PrimaryButton></ActionBar> : null
@@ -355,7 +355,7 @@ function PostPage({ v, live, onNext, moments = null }) {
     return (
       <SimGrid rail={cta}>
         <SectionHead>The tournament</SectionHead>
-        <EndCard tone="miss" eyebrow="The tournament" title="No postseason" line={`${v.record}: left out of the NCAA Tournament and the NIT`} />
+        <EndCard tone="miss" title="No postseason" line={`${v.record}: left out of the NCAA Tournament and the NIT`} />
         {whole}
       </SimGrid>
     )
@@ -363,8 +363,8 @@ function PostPage({ v, live, onNext, moments = null }) {
   const cur = run.cur
   let inner
   // the title won: the net is his to cut down (CutTheNet: the 32-0 game's moment); the button on is there all along
-  if (run.status === 'won') inner = <EndCard tone="champ" eyebrow={inField ? 'National Championship' : 'NIT'} title={inField ? 'National champions' : 'NIT champions'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`}>{inField && <CutTheNet team={v.team} color={onDark(v.team)} who={v.userName} live={live} />}</EndCard>
-  else if (run.status === 'out') inner = <EndCard tone="out" eyebrow="Season over" title={inField ? (cur.round === 'National Championship' ? 'Lost the title game' : `Out in the ${cur.round}`) : 'Out of the NIT'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.oppSeed ? `No. ${cur.oppSeed} ` : ''}${cur.opponent}`} />
+  if (run.status === 'won') inner = <EndCard tone="champ" title={inField ? 'National champions' : 'NIT champions'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.opponent}`}>{inField && <CutTheNet team={v.team} color={onDark(v.team)} who={v.userName} live={live} />}</EndCard>
+  else if (run.status === 'out') inner = <EndCard tone="out" title={inField ? (cur.round === 'National Championship' ? 'Lost the title game' : `Out in the ${cur.round}`) : 'Out of the NIT'} line={`${cur.mySc}–${cur.oppSc}${otTag(cur)} vs ${cur.oppSeed ? `No. ${cur.oppSeed} ` : ''}${cur.opponent}`} />
   else inner = !run.started || held || decided ? <Working label={inField ? 'The Tournament tips off' : 'The NIT'} ms={500} /> : <LiveGame key={run.gameIdx} v={v} g={cur} onDone={run.done} next={games[run.gameIdx + 1] ?? null} {...sp} />
   const ri = NCAA_ROUNDS.indexOf(cur?.round)
   return (
@@ -372,7 +372,7 @@ function PostPage({ v, live, onNext, moments = null }) {
       {cta}
       {run.started && run.shown.length > 0 && <GameList title={inField ? 'Tournament games' : 'NIT games'} rows={run.shown.map((g, i) => gameRow(g, v, i))} />}
     </>}>
-      <SectionHead end={<span className="col-sub">{inField ? `No. ${p.seed} seed · ${p.region}` : `NIT · No. ${v.c.nit?.seed} seed`}</span>}>{inField ? 'NCAA Tournament' : 'The NIT'}</SectionHead>
+      <SectionHead end={<span className="col-sub">{inField ? `No. ${p.seed} seed, ${p.region}` : `NIT, No. ${v.c.nit?.seed} seed`}</span>}>{inField ? 'NCAA Tournament' : 'The NIT'}</SectionHead>
       {inField && <PlayoffPath steps={runSteps(STRIP_STAGES, games, run.gameIdx, run.status === 'won' ? 'won' : run.status, false, 'National Championship')} />}
       {inner}
       {run.ended ? whole : inField && run.started && (
@@ -415,7 +415,7 @@ function AllAmerica({ v, userName }) {
             {(list ?? []).map(x => (
               <div key={`${x.name}|${x.team}`} className={`bap-row bap-row--stripe col-aa-row${x.isUser ? ' is-me' : ''}`}>
                 <Logo v={v} short={x.team} size={22} />
-                <span className="bap-row-main"><span className="col-aa-name">{x.isUser ? <NameTag name={userName} self /> : x.name}</span><span className="bap-row-sub">{x.pos} · {v.school(x.team)}</span></span>
+                <span className="bap-row-main"><span className="col-aa-name">{x.isUser ? <NameTag name={userName} self /> : x.name}</span><span className="bap-row-sub">{x.pos}, {v.school(x.team)}</span></span>
                 <span className="col-aa-line">{x.line}</span>
               </div>
             ))}
@@ -461,7 +461,7 @@ function scouting(r, v, attrMap) {
   const u = v.c.user ?? {}
   const attrs = u.attrs ?? {}
   const rows = (u.types ?? Object.keys(attrs)).filter(t => attrs[t] != null && SCOUT[t]).map(t => ({ t, val: attrs[t] })).sort((a, b) => b.val - a.val)
-  const lab = x => `${String(attrMap?.[x.t]?.label ?? x.t).toUpperCase()} · ${valToGrade(x.val)}`
+  const lab = x => `${String(attrMap?.[x.t]?.label ?? x.t).toUpperCase()}: ${valToGrade(x.val)}`
   const like = [], ask = []
   const strong = rows.filter(x => x.val >= 8).slice(0, 3)
   for (const x of strong.length ? strong : rows.slice(0, 1)) like.push({ k: lab(x), text: SCOUT[x.t][0] })
@@ -499,18 +499,18 @@ function DraftPage({ r, v, pos, userName, userYear, attrMap, onNext }) {
   const pick = pickOf(d)
   const notes = scouting(r, v, attrMap)
   const big = pos === 'big'
-  const row = (x, k, gap = false) => ({ key: `${k}${gap ? 'g' : ''}`, gap, rank: k, me: !!x.isUser, short: x.team, name: x.isUser ? <NameTag name={userName} self /> : x.name, sub: `${v.school(x.team)}${x.year ? ` · ${x.year}` : ''}`, c1: f1(x.ppg), c2: f1(big ? x.rpg : x.apg), proj: TIER_SHORT[x.tier] ?? '–' })
+  const row = (x, k, gap = false) => ({ key: `${k}${gap ? 'g' : ''}`, gap, rank: k, me: !!x.isUser, short: x.team, name: x.isUser ? <NameTag name={userName} self /> : x.name, sub: `${v.school(x.team)}${x.year ? `, ${x.year}` : ''}`, c1: f1(x.ppg), c2: f1(big ? x.rpg : x.apg), proj: TIER_SHORT[x.tier] ?? '–' })
   const rows = (d.board ?? []).map((x, i) => row(x.isUser ? { ...x, name: userName, year: userYear ?? x.year } : x, i + 1))
   const mine = { name: userName, team: v.team.short, year: userYear ?? d.year, isUser: true, tier: d.tier, ppg: v.c.totals?.throughConf?.ppg, rpg: v.c.totals?.throughConf?.rpg, apg: v.c.totals?.throughConf?.apg }
   if (d.boardRank > rows.length) rows.push(row(mine, d.boardRank, true))
   return (
     <SimGrid rail={cta}>
       <DraftStock v={v} title="NBA Draft stock"
-        who={`${userName} · ${CBB_POS[pos].name} · ${v.school(v.team.short)}${userYear ? ` · ${userYear}` : ''}`}
+        who={`${userName}, ${CBB_POS[pos].name}`}
         headline={d.label}
-        proj={`${pick ? projText(d) : 'Not projected to be drafted'}${d.note ? ` · ${d.note}` : ''}`}
+        proj={`${pick ? projText(d) : 'Not projected to be drafted'}${d.note ? `, ${d.note}` : ''}`}
         track={TRACK.map(([k, label]) => ({ label, on: d.tier === k }))}
-        nums={[[d.boardRank ? `No. ${d.boardRank}` : '–', `${CBB_POS[pos].group}${d.boardOf ? ` · of ${d.boardOf}` : ''}`], [d.overall ? `No. ${d.overall}` : 'NR', 'Mock draft'], [r.ovr, 'College OVR']]}
+        nums={[[d.boardRank ? `No. ${d.boardRank}` : '–', `${CBB_POS[pos].group}${d.boardOf ? ` (${d.boardOf})` : ''}`], [d.overall ? `No. ${d.overall}` : 'NR', 'Mock draft'], [r.ovr, 'College OVR']]}
         notes={notes}
         board={{ group: CBB_POS[pos].group, cols: ['PPG', big ? 'RPG' : 'APG'], rows }} />
     </SimGrid>
@@ -528,10 +528,10 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
   const honors = awardRows(v, userName, true).filter(x => x.state)
   const shareCard = useMemo(() => ({
     sport: 'bucket', name: userName || 'Guest',
-    tag: [CBB_POS[pos].name.toUpperCase(), 'COLLEGE BASKETBALL'].join('  ·  '),
+    tag: `COLLEGE BASKETBALL ${CBB_POS[pos].name.toUpperCase()}`,
     hero: { value: r.ovr ?? '–', label: 'OVR' },
     sub: archetype && !/remaining$/.test(archetype) ? archetype : null,
-    record: v.record, headline: v.headline.toUpperCase().replace(/ — /, ' · '),
+    record: v.record, headline: v.headline.toUpperCase().replace(/\s*—\s*/g, ', '),
     tier: v.champs ? 'champ' : c.ncaa?.seed ? 'playoffs' : 'miss',
     ribbons: [v.champs && 'NATIONAL CHAMPS', !v.champs && deep && finishOf(r).toUpperCase(), c.awards?.wooden?.userWon && 'WOODEN AWARD'].filter(Boolean),
     team: { name: v.team.school ?? v.team.name, short: v.team.short, color: v.team.color, color2: v.team.color2, logo: cbbLogo(v.team.short) },
@@ -551,8 +551,8 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
   const note = [nextNote, d ? `Draft stock: ${projText(d)}.` : null].filter(Boolean).join(' ')
   return (
     <>
-      <CollegeFinal tone={tone} eyebrow={[school, `${v.record} season`, seasonNote].filter(Boolean).join(' · ')} title={v.headline.replace(/ — /, ' · ')}
-        line={[c.confChamp ? `${v.conf?.short ?? 'Conference'} Tournament champions` : c.confRegChamp ? `${v.conf?.short ?? 'Conference'} champions` : null, lastPost ? `${lastPost.won ? 'W' : 'L'} ${lastPost.mySc}–${lastPost.oppSc}${otTag(lastPost)} vs ${lastPost.opponent}` : null].filter(Boolean).join(' · ') || null}
+      <CollegeFinal tone={tone} eyebrow={school} title={v.headline.replace(/\s*—\s*/g, ', ')}
+        line={[c.confChamp ? `${v.conf?.short ?? 'Conference'} Tournament champions` : c.confRegChamp ? `${v.conf?.short ?? 'Conference'} champions` : null, lastPost ? `${lastPost.won ? 'W' : 'L'} ${lastPost.mySc}–${lastPost.oppSc}${otTag(lastPost)} vs ${lastPost.opponent}` : null].filter(Boolean).join(', ') || null}
         record={v.record} ovr={r.ovr} note={endActions ? null : note || null} ways={ways} endActions={endActions} onShare={() => { sfx('tap'); setSharing(true) }} promo={!IS_APP}
         rail={<>
           <HonorList title="Honors" sub={userName} rows={honors} />
@@ -566,10 +566,10 @@ function FinalPage({ r, v, pos, build, types, attrMap, archetype, userName, rewa
         </>}>
         {/* the result first, then what the season earned */}
         {rewards && <SeasonRewards result={r} />}
-        <SeasonLine color={onDark(v.team)} lead={1} rowLabel="Per game" per={6} sub={`${userName} · ${v.post.length ? 'With the postseason' : 'Full season'}`} line={statLine(full)} more={statMore(full)} />
+        <SeasonLine color={onDark(v.team)} lead={1} rowLabel="Per game" per={6} sub={[userName, v.post.length ? 'With the postseason' : 'Full season']} line={statLine(full)} more={statMore(full)} />
         {v.post.length > 0 && <GameList title="Postseason" rows={v.post.map((g, i) => gameRow(g, v, i))} />}
         <PollChart ranks={v.ranks} final every={4} short={pollShort} />
-        <BoxLog games={[...v.reg, ...v.post]} totals={full} sub={`${userName} · Every game`} />
+        <BoxLog games={[...v.reg, ...v.post]} totals={full} sub={`${userName}, every game`} />
         {best && <GameList title="Best game" rows={[{ ...gameRow(best, v, 0), key: 'best', when: best.meta?.date ?? `GM ${best.g}` }]} />}
       </CollegeFinal>
       {sharing && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
@@ -611,7 +611,7 @@ export default function CBBSimPage({ result: r, pos, userName, teams, archetype,
   const apLine = apNow ? `${late ? 'Final AP' : 'AP'} No. ${apNow}` : null
   const confShort = v.conf?.short ?? ''
   const team = v.team
-  const who = page === 'pre' ? [seasonNote, team.arena ? (CLEAN ? team.city : `${team.arena}${team.city ? `, ${team.city}` : ''}`) : null].filter(Boolean).join(' · ') : [userName, CBB_POS[pos].name, roleNote ?? archetype ?? r.archetype].filter(Boolean).join(' · ')
+  const who = page === 'pre' ? [seasonNote, team.arena ? (CLEAN ? team.city : `${team.arena}${team.city ? `, ${team.city}` : ''}`) : null].filter(Boolean).join(', ') : [userName, CBB_POS[pos].name, roleNote ?? archetype ?? r.archetype].filter(Boolean).join(', ')
   const plate = <OvrPlate ovr={r.ovr} pos={CBB_POS[pos]?.name} title={archetype ?? r.archetype} />
 
   let el
@@ -626,10 +626,10 @@ export default function CBBSimPage({ result: r, pos, userName, teams, archetype,
 
   const words = pages.map(p => (p === 'post' ? (v.c.ncaa?.seed ? 'NCAA' : v.c.nit ? 'NIT' : 'Tournament') : STAGE_WORD[p]))
   return (
-    <CollegeFrame v={v} stage={page} brand={`College Basketball · ${season_}-${String(season_ + 1).slice(2)} season`} sandbox={!!r.sandbox} nav={nav} onHome={onHome}
+    <CollegeFrame v={v} stage={page} brand={`${season_}-${String(season_ + 1).slice(2)} College Basketball season`} sandbox={!!r.sandbox} nav={nav} onHome={onHome}
       stages={words} at={idx} champ={v.champs && late} footer="cbb"
       onBack={page === 'awards' || page === 'draft' ? () => { const to = pages[idx - 1]; setFresh(null); setPage(to); onStage?.(to) } : null}
-      eyebrow={[confShort, apLine].filter(Boolean).join(' · ')} role={who}
+      eyebrow={[confShort, apLine].filter(Boolean).join(', ')} role={who}
       grades={[['OFF', team.off], ['DEF', team.def]].filter(x => x[1] != null).map(([k, val]) => [k, offDefGrade(val)])}
       onClickCapture={tapGuard.onClickCapture}>
       {el}

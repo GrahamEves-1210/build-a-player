@@ -69,7 +69,6 @@ export function SimFrame({ sport = 'nfl', team = null, stage, children, classNam
 //   eyebrow / name: the line over the name and the name itself, when the team's name doesn't split into a city and a
 //   nickname (a school: the conference and the poll over Alabama; a club: the competition over Real Madrid)
 //   logoFallback: the logo to try when the first one doesn't load
-const CHECK = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17 19 7" /></svg>
 export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null, onBack = null, end = null, below = null, eyebrow = null, name = null, logoFallback = null }) {
   const words = (team?.name ?? '').split(' ')
   // (the app and the clean build name a team by its place, never its nickname (lib/appTerms.js): the place is the name,
@@ -101,7 +100,6 @@ export function SimHeader({ team, logo, stages, at = 0, grades = [], tag = null,
         <ol className={cx('sk-steps', stages.length > 5 && 'is-dense')} style={{ '--n': stages.length }} aria-label={`Season: stage ${at + 1} of ${stages.length}, ${stages[at]}`}>
           {stages.map((st, i) => (
             <li key={st} className={i < at ? 'is-done' : i === at ? 'is-on' : ''} aria-current={i === at ? 'step' : undefined}>
-              <span className="sk-step-node">{i < at ? CHECK : i + 1}</span>
               <span className="sk-step-lbl">{st}</span>
             </li>
           ))}
@@ -466,7 +464,7 @@ export function sheetRows(cols, gp) {
   return [{ label: 'Season', cells: season }]
 }
 // a league-rank tag from a leaders board (lib/seasonFacts leaderBoard)
-export const rankTag = board => (board?.rank ? { text: board.rank === 1 ? `Leads the league · ${board.label}` : `No. ${board.rank} in the league · ${board.label}`, top: board.rank === 1 } : null)
+export const rankTag = board => (board?.rank ? { text: board.rank === 1 ? `Leads the league, ${board.label}` : `No. ${board.rank} in the league, ${board.label}`, top: board.rank === 1 } : null)
 
 // League leaders, with his place. board: lib/seasonFacts leaderBoard() ({ label, rank, rows: [{ name, team, value, me, rank }] })
 export function LeadersList({ board, name = 'Guest', title = 'League Leaders' }) {
@@ -474,7 +472,7 @@ export function LeadersList({ board, name = 'Guest', title = 'League Leaders' })
   const fmt = v => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(1) : typeof v === 'number' ? v.toLocaleString() : v)
   return (
     <section className="sk-sec">
-      <SectionHead small end={board.rank ? <span className="sk-rank-note"><NameTag name={name} self />&nbsp;#{board.rank}</span> : null}>{`${title} · ${board.label}`}</SectionHead>
+      <SectionHead small end={board.rank ? <span className="sk-rank-note"><NameTag name={name} self />&nbsp;#{board.rank}</span> : null}>{`${title}, ${board.label}`}</SectionHead>
       <div className="bap-list">
         {board.rows.map((r, i) => (
           <div key={r.name + i} className={cx('bap-row bap-row--stripe sk-lead', r.me && 'is-me')}>
@@ -654,7 +652,7 @@ export function EndCard({ tone = 'out', eyebrow, title, line = null, trophy = nu
   return (
     <div className={cx('sk-endcard', `is-${tone}`)}>
       {trophy && <img className="sk-endcard-trophy" src={trophy} alt="" draggable={false} />}
-      <span className="bap-eyebrow">{eyebrow}</span>
+      {eyebrow && <span className="bap-eyebrow">{eyebrow}</span>}
       <h2 className="sk-endcard-title">{title}</h2>
       {line && <span className="sk-endcard-line">{line}</span>}
       {children}
@@ -734,9 +732,9 @@ export function AwardCard({ eyebrow, kicker = null, title, deck = null, art = nu
     document.body,
   )
 }
-// "10 INT · 27 PD · 79 TKL" → [['10', 'INT'], …]; null when any part isn't a number and its label
+// "10 INT, 27 PD, 79 TKL" (or the older "10 INT · 27 PD") → [['10', 'INT'], …]; null when any part isn't a number and its label
 export const statPairs = s => {
-  const parts = String(s ?? '').split(/\s*·\s*/).filter(Boolean)
+  const parts = String(s ?? '').split(/\s*·\s*|,\s+/).filter(Boolean)
   const out = parts.map(p => /^([\d.,%:+–-]+)\s+(.+)$/.exec(p.trim())).map(m => (m ? [m[1], m[2].toUpperCase()] : null))
   return out.length && out.every(Boolean) ? out : null
 }
@@ -749,7 +747,7 @@ export function ResultHero({ tone, eyebrow, title, record, ovr, trophy = null, l
       <div className="sk-result-band" aria-hidden="true" />
       <div className="sk-result-in">
         <div className="sk-result-txt">
-          <span className="bap-eyebrow">{eyebrow}</span>
+          {eyebrow && <span className="bap-eyebrow">{eyebrow}</span>}
           <h1 className="sk-result-title">{title}</h1>
           {line && <span className="sk-result-line">{line}</span>}
           <span className="bap-stats sk-result-stats">
@@ -787,7 +785,7 @@ export function RankList({ rows, listRef = null }) {
 export function GoatScreen({ children }) {
   return <div className="sk-goat">{children}</div>
 }
-export function GoatHead({ title = 'GOAT status', list, eyebrow = 'Of all time' }) {
+export function GoatHead({ title = 'GOAT status', list, eyebrow = null }) {
   return (
     <div className="sk-goat-head">
       <h2>{title}</h2>
@@ -902,7 +900,7 @@ export function SheetShell({ eyebrow = null, title, onClose = null, children, cl
 export function Promo32() {
   return (
     <p className="sk-promo">
-      <span>Enjoying Build-A-Player? Check out my college basketball game, <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0game.com</a></span>
+      <span>32-0, a college basketball game: <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0game.com</a></span>
       <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer"><img src="/32-0logocutout.png" alt="32-0" /></a>
     </p>
   )
