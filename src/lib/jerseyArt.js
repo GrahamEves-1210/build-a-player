@@ -126,12 +126,12 @@ export function chestWord(place, cx, cy, h, maxW, { fill, line = null, arc = 150
 }
 // where it sits on each cut (the 200 × 200 drawing): [cx, cy, cap height, chest width, arc radius, how far the
 // number steps down under it]
-export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5] }
+export const CHEST = { tee: [100, 80, 11.5, 76, 150, 5], tank: [100, 81, 10.5, 60, 120, 5], soc: [100, 70, 10, 64, 160, 5], ball: [100, 76, 10, 64, 160, 5] }
 // the 3D jersey's (owner 12-01: up with the number, clear of the collar)
 // (owner 12-01: the city over the number like PrizePicks has it, on the cards too: the word a size up, shown down to 48px)
 // (PrizePicks' way, owner 12-01: a small straight line of plain letters just under the collar, a gap, then the number)
 // (a tank's, owner 12-01: the NBA's own way, the city big across the chest and arched over the number)
-export const CHEST3 = { tee: [100, 71, 12.6, 76, 0, 5], tank: [100, 59, 13, 76, 95, 6], soc: [100, 65, 11.7, 70, 0, 4] }   // (lower and bigger, the number a touch higher, owner 12-01)
+export const CHEST3 = { tee: [100, 71, 12.6, 76, 0, 5], tank: [100, 59, 13, 76, 95, 6], soc: [100, 65, 11.7, 70, 0, 4], ball: [100, 70, 11.2, 70, 0, 4] }   // (lower and bigger, the number a touch higher, owner 12-01)
 export const chestOn = (kit, cut, opts, at = CHEST[cut]) =>
   (kit.place && at ? chestWord(kit.place, at[0], at[1], at[2], at[3], { arc: at[4], ...opts, min: kit.wordMin ?? 48 }) : '')
 
@@ -300,7 +300,39 @@ const SOC = {
   num3: [100, 105, 47, 72],
   collarW: 5,
 }
-const CUTS = { tee: TEE, tank: TANK, soc: SOC }
+// a baseball jersey (owner 12-15: "make the new baseball jerseys same way soccer basketball football has theirs"):
+// no pads, loose set-in sleeves to the elbow, a V neck that runs on into the button placket, piping down each side
+// of it, a rounded shirt-tail hem. scripts/jerseys-3d/jersey.py renders the same outline ('ball').
+const BALL = {
+  body: 'M80 19L52 28C40 32 30 40 22 52L8 84C16 90 27 94 37 96L48 76C49 110 49 150 48 183Q100 197 152 183C151 150 151 110 152 76L163 96C173 94 184 90 192 84L178 52C170 40 160 32 148 28L120 19L104 42Q100 47 96 42Z',
+  sleeves: ['M52 28C40 32 30 40 22 52L8 84C16 90 27 94 37 96L48 76C47 58 50 42 58 27Z', 'M148 28C160 32 170 40 178 52L192 84C184 90 173 94 163 96L152 76C153 58 150 42 142 27Z'],
+  seams: ['M58 27C50 42 47 58 48 76', 'M142 27C150 42 153 58 152 76'],
+  cuffs: [[[8, 84], [37, 96]], [[163, 96], [192, 84]]],
+  panels: ['M48 76C49 110 49 150 48 183L58 186C58 150 58 114 56 82Z', 'M152 76C151 110 151 150 152 183L142 186C142 150 142 114 144 82Z'],
+  panelSeams: ['M56 82C58 114 58 150 58 186', 'M144 82C142 114 142 150 142 186'],
+  back: 'M80 19Q100 13 120 19L104 42Q100 47 96 42Z',
+  collar: 'M79 18.5L96 42.5Q100 47.5 104 42.5L121 18.5',
+  backCollar: 'M80 19Q100 12.5 120 19',
+  hem: 'M48 183Q100 197 152 183',
+  vol: [[100, 92, 58], [64, 40, 26], [136, 40, 26]],
+  sides: [48, 152],
+  num: [100, 120, 42, 68],
+  num3: [100, 111, 45, 70],
+  collarW: 4.4,
+  // the placket: its fold down the middle, the piping each side of it (run up into the collar), the buttons
+  placket: 'M100 46V196', pipes: ['M95.4 41V196', 'M104.6 41V196'], buttons: [58, 82, 106, 130, 154, 177],
+}
+// a baseball jersey's front: piping, placket, buttons (under the number, which is sewn over them)
+function placketArt(kit, S, small) {
+  if (!S.placket) return ''
+  const dark = lum(kit.body) < 0.04, pipe = contrast(kit.collar, kit.body) > 1.25 ? kit.collar : null
+  let o = pipe ? S.pipes.map(d => `<path d="${d}" fill="none" stroke="${pipe}" stroke-width="${small ? 2.2 : 1.5}"/>`).join('') : ''
+  o += `<path d="${S.placket}" fill="none" stroke="#000" stroke-width=".8" opacity="${dark ? 0.5 : 0.24}"/>`
+  if (!small) o += S.buttons.map(y => `<circle cx="100" cy="${y}" r="1.9" fill="${dark ? mix(kit.body, '#ffffff', 0.35) : mix(kit.body, '#ffffff', 0.55)}" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>`).join('')
+  return o
+}
+const SHIRT = cut => cut === 'soc' || cut === 'ball'   // the cuts drawn as a product shot when flat (no die-cut of their own)
+const CUTS = { tee: TEE, tank: TANK, soc: SOC, ball: BALL }
 
 // a hem or a cuff turned over: a dark line where it folds, a lit edge under it
 const fold = (d, dark) => `<path d="${d}" fill="none" stroke="#000" stroke-width="1" opacity="${dark ? 0.4 : 0.16}"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".7" opacity="${dark ? 0.1 : 0.18}" transform="translate(0 1.2)"/>`
@@ -316,7 +348,7 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
   if (j3) return j3
   // a football jersey or a tank is the die-cut sticker now (lib/jerseyStyles.js 'diecut-clean', owner 11-29: "I like
   // A"); a club shirt keeps the product shot below
-  if (cut !== 'soc') return dieCutJersey(kit, number, cut === 'tank', u, small)
+  if (!SHIRT(cut)) return dieCutJersey(kit, number, cut === 'tank', u, small)
   const S = CUTS[cut] ?? TEE
   const round = cut === 'tank' && kit.neck === 'round'
   const bodyD = round ? S.bodyRound : S.body
@@ -358,6 +390,7 @@ function jersey(kit, number, cut, u, { small = false, flat = false } = {}) {
   // a tank's side piping in the trim
   if (cut === 'tank' && kit.collar && !small) S.panelSeams.forEach(d => out.push(`<path d="${d}" fill="none" stroke="${kit.collar}" stroke-width="2.2"/>`))
   S.sleeves.forEach((sl, i) => out.push(`<clipPath id="${u}c${i}"><path d="${sl}"/></clipPath><g clip-path="url(#${u}c${i})">${sleeveTrim(kit, S.cuffs[i])}</g>`))
+  out.push(placketArt(kit, S, small))
   // the number, sewn on: a collegiate block (a club's rounder face), outlined in the trim, lit from above
   const wl = !small && kit.place && CHEST[cut] ? CHEST[cut][5] : 0
   // (owner 12-02: the place straight across in clean condensed caps, not the curved cartoon lettering)
@@ -491,11 +524,12 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   ;(S.panels ?? []).forEach(d => out.push(`<path d="${d}" fill="#000" opacity="${lum(kit.body) > 0.6 ? 0.025 : 0.04}"/>`))
   // the sewing, large only (haze under 150px)
   if (mode !== 'S') out.push(stitching(kit, S, u))
+  out.push(placketArt(kit, S, mode === 'S'))
   // (a football jersey's number sits over the render's shade, in its true colours: owner 12-01, "make number immune
   // to the shadow on fb jerseys"; the city stays in the cloth)
-  const numUp = cut === 'tee' || cut === 'soc'   // (soccer's city and number over the shade too, owner 12-02)
+  const numUp = cut === 'tee' || SHIRT(cut)   // (soccer's city and number over the shade too, owner 12-02)
   const nums = (up) => mode === 'both' ? num(false, u + 'L', up) + num(true, u + 'S', up) : num(mode === 'S', '', up)
-  out.push(cut === 'soc' ? '' : numUp ? nums('city') : nums(), '</g>')
+  out.push(SHIRT(cut) ? '' : numUp ? nums('city') : nums(), '</g>')
   // a thin edge round the whole jersey (owner 11-30): the body's own colour deepened, or lifted on a near-black one;
   // drawn before the neck so the collar covers it there (no line through the collar)
   out.push(`<path d="${bodyD}" fill="none" stroke="${lum(kit.body) < 0.04 ? mix(kit.body, '#ffffff', 0.3) : shade(kit.body, 0.42)}" stroke-width="2.2" stroke-linejoin="round"/>`)
@@ -521,7 +555,7 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   // (the render's layers kept to the jersey and its back: the render's own back of the neck stood above the lowered
   // one, owner 12-02)
   out.push(`<g clip-path="url(#${u}nk)">`, useLayer(key, 's'), '</g>')
-  if (numUp) out.push(`<g clip-path="url(#${u}b)">`, cut === 'soc' ? nums() : nums('num'), '</g>')
+  if (numUp) out.push(`<g clip-path="url(#${u}b)">`, SHIRT(cut) ? nums() : nums('num'), '</g>')
   out.push(`<g clip-path="url(#${u}nk)">`, useLayer(key, 'l'), '</g>')
   return out.join('')
 }
@@ -721,8 +755,9 @@ export function jerseySvg(o = {}) {
 function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', rank = 0, size = 240, variant = 'auto', place } = {}) {
   const u = 'j' + hid(league, team, colors, number, pos, rank, size, variant, place) + '_'
   // the cut: a slim tank for basketball, a club shirt for football clubs and nations, else a football jersey
-  const tank = league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee'
+  const tank = cutOf(league)
   const kit = { ...kitFor(league, team, colors) }
+  if (tank === 'ball') kit.sleeve = ['stripes', kit.collar]   // one line of piping at the sleeve's end
   // the city, school or club town on the chest (data/jersey-index.json's third field, or given)
   const place0 = place ?? colors?.[2] ?? ''
   kit.place = place0 ? PLACE_AS[league + '.' + team] ?? place0 : ''
@@ -737,14 +772,14 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
   // his team's badge with his jersey over it, where the website stands his photo in front of his team's logo
   // (in front of the badge the jersey is drawn at three quarters: its city shows from 130px up)
   if (variant === 'duo') kit.wordMin = 56
-  if (variant === 'duo' && tank !== 'soc') return duo(league, team, colors, kit, number, tank === 'tank', u, size)
+  if (variant === 'duo' && !SHIRT(tank)) return duo(league, team, colors, kit, number, tank === 'tank', u, size)
   // (the die-cut switches to its slot-card drawing at 60px or under by itself)
   // the 3D jersey set loose: the sewn number, the bigger one at 60px or under, the flat drawing as a name tag
   if (variant === 'bare' && has3d()) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
     `<style>.${u}T{display:none}@media (max-width:24px),(max-height:24px){.${u}D{display:none}.${u}T{display:inline}}</style>` +
     `<g class="${u}D">${jersey3d(kit, number, tank, u + 'd', 'both')}</g>` +
-    `<g class="${u}T">${tank === 'soc' ? jersey(kit, number, tank, u + 'x', { small: true, flat: true }) : dieCutJersey(kit, number, tank === 'tank', u + 't', true)}</g></svg>`
-  if (variant === 'bare' && tank !== 'soc') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">${dieCutBoth(kit, number, tank === 'tank', u)}</svg>`
+    `<g class="${u}T">${SHIRT(tank) ? jersey(kit, number, tank, u + 'x', { small: true, flat: true }) : dieCutJersey(kit, number, tank === 'tank', u + 't', true)}</g></svg>`
+  if (variant === 'bare' && !SHIRT(tank)) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">${dieCutBoth(kit, number, tank === 'tank', u)}</svg>`
   if (variant === 'bare') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">` +
     '<style>.xs{display:none}@media (max-width:44px){.fu{display:none}.xs{display:inline}}</style>' +
     `<g class="fu">${jersey(kit, number, tank, u + 'f')}</g><g class="xs">${jersey(kit, number, tank, u + 'x', { small: true })}</g></svg>`
@@ -769,13 +804,14 @@ export const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComp
 // its chest is, in its own drawing units. FIG_REF: the same points on the cards' 200-unit drawings.
 // a team whose place reads wrong on a chest: the Clippers' is "LA", the Lakers' "Los Angeles" (owner 12-01: "clippers should use LAC")
 const PLACE_AS = { 'nba.LAC': 'LAC', 'nba.OKC': 'OKC' }   // (owner 12-02: a city too long for the chest goes by its letters)
-const FIG_REF = { tee: { neck: 48, w: 102 }, tank: { neck: 48, neckR: 40.5, w: 92 }, soc: { neck: 28, w: 104 } }
-export const cutOf = league => (league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee')
+const FIG_REF = { tee: { neck: 48, w: 102 }, tank: { neck: 48, neckR: 40.5, w: 92 }, soc: { neck: 28, w: 104 }, ball: { neck: 46, w: 104 } }
+export const cutOf = league => (league === 'mlb' ? 'ball' : league === 'nba' || league === 'cbb' ? 'tank' : league === 'soc' || league === 'nat' ? 'soc' : 'tee')
 export function figureKit(league, team, colors, place = '') {
   const kit = { ...kitFor(league, team, colors) }
   kit.place = place ? PLACE_AS[league + '.' + team] ?? place : ''
   if (league === 'soc' || league === 'nat') kit.face = 'soc'
   if (league === 'soc' && SOC_KITS[team]) kit.pat = SOC_KITS[team]
+  if (league === 'mlb') kit.sleeve = ['stripes', kit.collar]
   return kit
 }
 export function figureMarks({ league = 'nfl', team = '', colors, number = '', place = '', cx, neckY, chestW, id = 'fm', city = true, bold = 0 }) {   // bold: the card's number weight is 2.2 (the 3D QB asks for it)
