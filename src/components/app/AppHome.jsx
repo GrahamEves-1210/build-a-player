@@ -34,8 +34,7 @@ import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
 import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   // (the card only: the mode itself loads when it's opened)
 import Wordmark from '../Wordmark'
-import AppHero, { GhostBody } from './AppHero'
-const AppHeroFeatured = lazy(() => import('./AppHeroFeatured'))   // (the hero's first card: the position's player of the day)
+import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
@@ -978,15 +977,13 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     const gold = mode.id === 'quick' && pool === 'all-time'
     const modeLine = mode.id === 'quick' ? `${sportName} · ${posShort} · ${poolName}` : `${sportName} · ${String(mode.line ?? '').toUpperCase()}`
     const close = () => setSheet(null)
-    const ghost = <GhostBody figure={figureEl} poolTitle={heroPool} online={online} faces={heroFaces} />
-    const featured = isBaseball ? null : (
-      <Suspense fallback={ghost}><AppHeroFeatured sport={isBucket ? 'bucket' : isSoccer ? 'soccer' : 'nfl'} pos={position} online={online} fallback={ghost} /></Suspense>
-    )
+    // (no "today's player" card: owner 12-15, it made no sense; the first card is the position's own)
+    const featured = null
     return (
       <div className={`ag-home ag-home--${sport} ovh-hub ap2${resume ? ' has-resume' : ''}`} ref={homeRef}>
         <div className="ag-home-inner ovh-hub-main">
           <AppTopSlim user={user} />
-          <AppHero sport={sport} title={isBaseball ? posWord : `TODAY'S ${posShort}`} figure={figureEl} featured={featured} faces={heroFaces} poolTitle={heroPool} online={online} gold={false}
+          <AppHero sport={sport} title={posWord} figure={figureEl} featured={featured} faces={heroFaces} poolTitle={heroPool} online={online} gold={false}
             onSetup={openPicker} onPotd={() => setSheet('potd')} onDaily={() => nav('daily')} />
           {resumeEl}
           <div className={`ap2-go${gold ? ' is-gold' : ''}`}>

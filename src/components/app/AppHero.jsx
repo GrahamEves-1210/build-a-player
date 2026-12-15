@@ -5,15 +5,89 @@
 // The position changes in the Setup sheet now (the PLAY row's left plate): one gesture on one surface, and the pips
 // say what a swipe does.
 import { useEffect, useRef, useState } from 'react'
-import { useProgress, missionDef } from '../../lib/progress'
+import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, missionDef, POTD_COINS } from '../../lib/progress'
 import { getUsername } from '../../lib/discord'
 import { AvatarBadge, NameTag } from './NameTag'
 import { IconCoin, IconCrown, IconCheck, IconCaret } from './icons'
 import { sfx, haptic } from '../../lib/juice'
 import './app-hero.css'
 
-const CARDS = 2
+const CARDS = 3
 const reduced = () => document.documentElement.classList.contains('bap-reduce-motion') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+// the day's board, read once when Home opens and again whenever its card comes round (no timer)
+function usePotd(on) {
+  const [rows, setRows] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const live = useRef(true)
+  const last = useRef(0)
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
+  useEffect(() => {
+    if (!on && last.current) return
+    if (Date.now() - last.current < 60000) return   // (a minute between asks however often the card comes round)
+    const first = !last.current
+    last.current = Date.now()
+    ;((first && cachedPlayersOfDay()) || fetchPlayersOfDay()).then(r => { if (!live.current) return; setFailed(!!r.error); if (!r.error) setRows(r.rows) })
+  }, [on])
+  return { rows, failed }
+}
+
+function PotdCard({ on, onOpen }) {
+  const p = useProgress()
+  const { rows, failed } = usePotd(on)
+  const me = p.user?.id
+  const lead = rows?.[0] ?? null
+  const mine = rows ? rows.findIndex(r => r.id === me) : -1
+  const t = myToday()
+  const myName = getUsername(p.user) || 'Guest'
+  return (
+    <button className="apx-card apx-card--potd" onClick={onOpen} tabIndex={on ? 0 : -1} aria-label="Players of the Day: open the board">
+      <span className="apx-art apx-art--potd">
+        {lead ? (
+          <>
+            <span className="apx-lead">
+              <span className="apx-lead-crown"><IconCrown size={40} /></span>
+              <span className="apx-lead-face"><span className="apx-lead-in"><AvatarBadge cos={lead.cos} uid={lead.id} self={lead.id === me} name={lead.username} size={124} /></span></span>
+              <span className="apx-lead-rank">1ST</span>
+            </span>
+            <ol className="apx-rest">
+              {rows.slice(1, POTD_COINS.length).map((r, i) => (
+                <li key={r.id} className={r.id === me ? 'is-me' : ''}>
+                  <b>{i + 2}</b>
+                  <span className="apx-rest-name">{r.username}</span>
+                  <span className="apx-rest-xp">{(r.cos.today.xp ?? 0).toLocaleString()}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <span className="apx-empty">
+            <span className="apx-lead-crown"><IconCrown size={40} /></span>
+            <b>{failed ? 'BOARD NOT IN YET' : rows ? 'NOBODY ON THE BOARD' : 'LOADING THE BOARD'}</b>
+            <small>{failed ? 'It loads again next time this card comes up.' : 'The day’s top five XP earners are paid at midnight ET.'}</small>
+          </span>
+        )}
+        {lead && mine < 0 && <span className="apx-note">{p.user ? `${myName}: ${t.xp.toLocaleString()} XP today` : 'Sign in to get on the board'}</span>}
+      </span>
+      <span className="apx-cap">
+        {lead ? (
+          <>
+            <span className="apx-cap-txt">
+              <b className="apx-cap-name"><NameTag name={lead.username} cos={lead.cos} uid={lead.id} self={lead.id === me} /></b>
+              <small>{(lead.cos.today.xp ?? 0).toLocaleString()} XP, {lead.cos.today.g ?? 0} {lead.cos.today.g === 1 ? 'game' : 'games'}</small>
+            </span>
+            <span className="apx-cap-end apx-cap-end--prize"><span><IconCoin size={18} /><b>{POTD_COINS[0].toLocaleString()}</b></span><small>FOR 1ST</small></span>
+          </>
+        ) : (
+          <>
+            <span className="apx-cap-txt"><b>{myName}</b><small>{t.xp.toLocaleString()} XP today, {t.g} {t.g === 1 ? 'game' : 'games'}</small></span>
+            <span className="apx-cap-end apx-cap-end--prize"><span><IconCoin size={18} /><b>{POTD_COINS[0].toLocaleString()}</b></span><small>FOR 1ST</small></span>
+          </>
+        )}
+      </span>
+    </button>
+  )
+}
 
 function MissionsCard({ on, onOpen }) {
   const p = useProgress()
@@ -58,7 +132,7 @@ export const GhostBody = ({ figure, poolTitle, online, faces }) => (
     <span className="apx-cap">
       <span className="apx-cap-txt">
         <b>{poolTitle}</b>
-        <small>{online ? <><i className="apx-dot" aria-hidden="true" />{online.toLocaleString('en-US')} online now</> : 'Tap to change'}</small>
+        <small>{online ? <><i className="apx-dot" aria-hidden="true" />{online.toLocaleString('en-US')} online</> : 'Tap to change'}</small>
       </span>
       <span className="apx-faces" aria-hidden="true">{faces}</span>
     </span>
@@ -107,7 +181,7 @@ export default function AppHero({ sport, title, figure, featured = null, faces, 
   const cancel = () => { drag.current = null; setDx(0) }
   // a drag never counts as a tap on the card under it
   const eat = e => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false } }
-  const BANNER = [title, 'DAILY MISSIONS']
+  const BANNER = [title, 'PLAYERS OF THE DAY', 'DAILY MISSIONS']
   const tap = fn => () => { sfx('tap'); haptic('light'); fn?.() }
   return (
     <div className={`ag-stage apx${gold ? ' is-gold' : ''}`} ref={frame}
@@ -119,8 +193,8 @@ export default function AppHero({ sport, title, figure, featured = null, faces, 
             {featured ?? <GhostBody figure={figure} poolTitle={poolTitle} online={online} faces={faces} />}
           </button>
         </div>
-        {/* (no Players of the Day card: owner 12-15, it made no sense on the app's Home) */}
-        <div className="apx-slot" aria-hidden={at !== 1}><MissionsCard on={at === 1} onOpen={tap(onDaily)} /></div>
+        <div className="apx-slot" aria-hidden={at !== 1}><PotdCard on={at === 1} onOpen={tap(onPotd)} /></div>
+        <div className="apx-slot" aria-hidden={at !== 2}><MissionsCard on={at === 2} onOpen={tap(onDaily)} /></div>
       </div>
       <span className="apx-title" aria-live="polite"><b key={at}>{BANNER[at]}</b></span>
       <div className="apx-pips" role="tablist" aria-label="Cards">
