@@ -1,0 +1,125 @@
+/* The trait slots on the build figure: TV lower-thirds (SlotCard.jsx; owner 12-15). Scoped under .sl-lt on the
+   figure's .sil-wrap. Each card keeps the old card's box (.cz-card: width, place and scale from index.css and
+   app-game.css); only what's inside is new. Rounded plates with the top light (a 1px line along the top edge, as on
+   the app's panels), the team's colour as a solid block, the grade on a tile in its colour. A card under 140px wide
+   (the phone layouts) stacks in three rows: the trait, the surname, then the team and the grade. */
+
+.sil-wrap.slots-sport-football   { --sl-c: #e8192c; --sl-on: #fff; }
+.sil-wrap.slots-sport-basketball { --sl-c: #f97316; --sl-on: #fff; }
+.sil-wrap.slots-sport-soccer     { --sl-c: #f2f2ee; --sl-on: #0b0c0e; }
+.sil-wrap.slots-sport-baseball   { --sl-c: #c8102e; --sl-on: #fff; }
+.sil-wrap.sl-lt { --sl-light: inset 0 1px 0 rgba(255, 255, 255, .16); --sl-r: 7px; }
+
+/* the box: nothing of the old card's own look */
+html .sil-wrap.sl-lt .cz-card.sl-card {
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; clip-path: none !important; filter: none !important;
+  overflow: visible !important; container-type: inline-size; color: #fff; font-family: 'Outfit', system-ui, sans-serif;
+}
+.sl-lt .sl-card .qb-avatar { flex-shrink: 0; background: transparent; }
+
+/* the trait, on a tab in the sport's colour */
+.sl-lt .sla-label {
+  --max: 16px; --min: 12px;
+  display: flex; align-items: center; width: fit-content; max-width: 100%; height: 22px; padding: 2px 11px 0;
+  background: var(--sl-c); color: var(--sl-on); border-radius: 5px 5px 0 0; box-shadow: var(--sl-light);
+  font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: var(--fit, 16px); letter-spacing: .12em; line-height: 1;
+  overflow: hidden; white-space: nowrap;
+}
+.sl-lt .sla-label span { white-space: nowrap; }
+.sl-lt .cz-right .sla-label { margin-left: auto; }
+
+/* the plate */
+.sl-lt .sla-plate {
+  position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr) 46px; grid-template-areas: "team body grade"; height: 60px;
+  overflow: hidden; border-radius: 0 var(--sl-r) var(--sl-r) var(--sl-r);
+  background: rgba(10, 13, 19, .92);
+  box-shadow: var(--sl-light), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 5px 12px rgba(0, 0, 0, .45);
+}
+.sl-lt .cz-right .sla-plate { grid-template-columns: 46px minmax(0, 1fr) 60px; grid-template-areas: "grade body team"; border-radius: var(--sl-r) 0 var(--sl-r) var(--sl-r); }
+.sl-lt .sla-team { grid-area: team; }
+.sl-lt .sla-body { grid-area: body; }
+.sl-lt .sla-grade { grid-area: grade; }
+
+/* the team's colour, a solid block */
+.sl-lt .sla-team {
+  position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--sl-team, #232934); box-shadow: var(--sl-light);
+}
+.sl-lt .sla-av { display: flex; align-items: center; justify-content: center; }
+.sl-lt .sla-team .qb-avatar { width: 50px !important; height: 50px !important; }
+.sl-lt .sla-abbr { display: none; }
+.sl-lt .sla-team-empty { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 8px); }
+
+/* the name */
+.sl-lt .sla-body { display: flex; align-items: center; min-width: 0; padding: 0 10px; }
+.sl-lt .sla-name { --max: 30px; --min: 14px; display: flex; flex-direction: column; justify-content: center; min-width: 0; width: 100%; overflow: hidden; }
+.sl-lt .sla-first {
+  font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; line-height: 1.15; color: rgba(255, 255, 255, .7);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sl-lt .sla-last {
+  font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-style: italic; text-transform: uppercase; color: #fff;
+  font-size: var(--fit, 24px); line-height: 1.06; letter-spacing: .01em; white-space: nowrap; width: max-content; max-width: none; padding-right: .12em;
+}
+.sl-lt .sla-name[data-over] .sla-last { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.sl-lt .sla-open { white-space: nowrap; font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 18px; letter-spacing: .2em; color: rgba(255, 255, 255, .36); padding-top: 2px; }
+
+/* the grade, on a tile in its colour */
+.sl-lt .sla-grade {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--sl-g); color: #0a0e15; box-shadow: var(--sl-light);
+  font-family: 'Anton', Impact, sans-serif; font-style: italic; font-size: 26px; line-height: 1; letter-spacing: -.02em; padding-right: .06em;
+}
+.sl-lt .sla-grade--off { background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .3); box-shadow: none; font-style: normal; }
+
+/* filling: the plate wipes on from the tab, the grade rises into its tile */
+.sl-lt .sl-filled .sla-body, .sl-lt .sl-filled .sla-team { animation: sla-in .34s cubic-bezier(.22, 1, .36, 1) both; }
+.sl-lt .sl-filled .sla-grade { animation: sla-grade .4s .1s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes sla-in { from { opacity: 0; transform: translateX(-10px); } }
+.sl-lt .cz-right.sl-filled :is(.sla-body, .sla-team) { animation-name: sla-in-r; }
+@keyframes sla-in-r { from { opacity: 0; transform: translateX(10px); } }
+@keyframes sla-grade { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sl-lt .sl-card * { animation: none !important; } }
+
+/* a chip dragged over: the plate in the sport's colour */
+.sl-lt .sl-target .sla-plate { box-shadow: var(--sl-light), inset 0 0 0 2px var(--sl-c), 0 5px 12px rgba(0, 0, 0, .45); }
+.sl-lt .sl-target .sla-team { background: var(--sl-c); }
+.sl-lt .sl-target .sla-open { color: #fff; }
+.sl-lt .sl-card:not(.sl-filled):hover .sla-open { color: rgba(255, 255, 255, .6); }
+.sl-lt .cz-drop-zone { border-color: var(--sl-c); background: color-mix(in srgb, var(--sl-c) 10%, transparent); }
+
+/* the line ends in a marker: a diamond, hollow while the slot is open */
+html .sil-wrap.sl-lt .cz-dot { background: transparent !important; border: 0 !important; box-shadow: none !important; width: 18px !important; height: 18px !important; }
+.sl-lt .cz-dot::before { content: ''; position: absolute; inset: 3px; transform: rotate(45deg); background: #0a0e15; border: 2px solid var(--sl-c); box-shadow: 0 0 0 1.5px rgba(4, 6, 10, .6); }
+.sl-lt .cz-dot.cz-dot--on::before { background: var(--sl-c); border-color: #fff; }
+.sl-lt .cz-dot.cz-dot--on::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #fff; transform: rotate(45deg); }
+.slots-sport-soccer.sl-lt .cz-dot.cz-dot--on::before { border-color: #0b0c0e; }
+.slots-sport-soccer.sl-lt .cz-dot.cz-dot--on::after { background: #0b0c0e; }
+html .mobile-build .sil-wrap.sl-lt .cz-dot { width: 14px !important; height: 14px !important; }
+.mobile-build .sl-lt .cz-dot::before { inset: 2px; border-width: 1.5px; }
+
+/* ── a narrow card (phones): three rows ── */
+@container (max-width: 140px) {
+  .sl-lt .sla-label { --max: 13px; --min: 11px; width: 100%; height: auto; min-height: 16px; padding: 1px 5px 1px; letter-spacing: .05em; border-radius: 4px 4px 0 0; }
+  .sl-lt .sla-label[data-over] span { white-space: normal; line-height: 1; padding: 1px 0; }
+  .sl-lt .sla-plate, .sl-lt .cz-right .sla-plate {
+    grid-template-columns: minmax(0, 1fr) 26px; grid-template-rows: 23px 18px; grid-template-areas: "body body" "team grade";
+    height: auto; border-radius: 0 0 5px 5px;
+  }
+  .sl-lt .sla-body { padding: 0 5px; }
+  .sl-lt .sla-name { --max: 20px; --min: 12px; }
+  .sl-lt .sla-first { display: none; }
+  .sl-lt .sla-team { justify-content: flex-start; padding: 0 5px; }
+  .sl-lt .sla-av { display: none; }
+  .sl-lt .sla-abbr {
+    display: block; font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 14px; letter-spacing: .05em; line-height: 1; padding-top: 2px;
+    color: var(--sl-team-on, #fff); text-shadow: 0 1px 0 var(--sl-team-shade, rgba(0, 0, 0, .5)); white-space: nowrap;
+  }
+  .sl-lt .sla-abbr i { font-family: 'Anton', Impact, sans-serif; font-size: 12px; letter-spacing: 0; margin-left: 4px; }
+  .sl-lt .sla-grade { font-size: 15px; }
+  .sl-lt .sla-open { font-size: 13px; letter-spacing: .14em; }
+}
+/* phones: the cards sit a few px in from the screen's edges, so their rounded corners show */
+.mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-left { left: -60px; }
+.mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-right { right: -60px; }
