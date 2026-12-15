@@ -153,9 +153,9 @@ function OnlineNow() {
   if (!real) return null
   const n = real + 100   // the splash count reads +100 (owner's call: the live count runs low)
   return (
-    <span className="ag-live-count" aria-label={`${n} players online now`}>
+    <span className="ag-live-count" aria-label={`${n} players online`}>
       <svg className="ag-live-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6" /><path d="M2 20c0-4 3.1-6.6 7-6.6s7 2.6 7 6.6z" /><circle cx="17" cy="8.5" r="2.9" opacity=".7" /><path d="M15.6 13.6c.5-.1 1-.2 1.5-.2 3 0 5 2.1 5 5.6h-4.7c0-2.2-.7-4-1.8-5.4z" opacity=".7" /></svg>
-      <RollingNumber value={n} format={fmtFull} /> online now
+      <RollingNumber value={n} format={fmtFull} /> online
     </span>
   )
 }
