@@ -378,12 +378,12 @@ function InfiniteLeaderboard({ onClose }) {
           <span className="sc-lb-title">ALL-TIME TOP BUILDS</span>
         </div>
         {rows === null && <SkRows n={5} avatar={false} label="Loading the leaderboard" />}
-        {rows !== null && rows.length === 0 && <div className="sc-lb-empty">No builds yet — be the first!</div>}
+        {rows !== null && rows.length === 0 && <div className="sc-lb-empty">No builds yet</div>}
         {rows !== null && rows.map((r, i) => (
           <div key={i} className={`sc-lb-row${i === 0 ? ' sc-lb-row--top' : ''}`} style={{ animationDelay: `${i * 0.04}s` }}>
             <div className="sc-lb-row-main">
               <span className="sc-lb-rank">{i + 1}</span>
-              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Anonymous'}</span>
+              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Guest'}</span>
               <span className="sc-lb-ovr">{r.overall_score} OVR</span>
             </div>
             {r.picks && (
@@ -437,7 +437,7 @@ function SalaryLeaderboard({ dateStr, dateLabel, onClose }) {
         </div>
         {rows === null && <SkRows n={5} avatar={false} label="Loading the leaderboard" />}
         {rows !== null && rows.length === 0 && (
-          <div className="sc-lb-empty">No builds yet — be the first!</div>
+          <div className="sc-lb-empty">No builds yet</div>
         )}
         {rows !== null && rows.map((r, i) => (
           <div
@@ -447,7 +447,7 @@ function SalaryLeaderboard({ dateStr, dateLabel, onClose }) {
           >
             <div className="sc-lb-row-main">
               <span className="sc-lb-rank">{i + 1}</span>
-              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Anonymous'}</span>
+              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Guest'}</span>
               <span className="sc-lb-ovr">{r.overall_score} OVR</span>
               {r.budget_used != null && budget - r.budget_used > 0 && (
                 <span className="sc-lb-spare">+${budget - r.budget_used}M</span>
@@ -1106,7 +1106,7 @@ export default function BucketSalaryCap({ onConfirm, onBack, user, initialDateSt
             <rect x="3" y="11" width="18" height="11" rx="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
-          Today's build is locked — come back tomorrow for a new lineup or play a previous date
+          Today's build is locked. A new lineup comes tomorrow, or play a previous date.
         </div>
       )}
 

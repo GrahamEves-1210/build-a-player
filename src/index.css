@@ -9248,18 +9248,11 @@ html.is-x-browser .mobile-tab-bar {
 }
 .plf-end-card--champ {
   border-color: rgba(245,200,66,0.2);
-  background: linear-gradient(135deg, rgba(245,200,66,0.06), rgba(245,200,66,0.02));
+  background: rgba(245,200,66,0.04);
   position: relative;
   overflow: visible;
   min-height: 120px;
   justify-content: center;
-}
-
-.plf-champ-tap-hint {
-  font-size: 11px;
-  color: rgba(255,255,255,0.3);
-  letter-spacing: 1px;
-  text-transform: uppercase;
 }
 
 /* Champagne bottle button */
@@ -9271,16 +9264,10 @@ html.is-x-browser .mobile-tab-bar {
   padding: 12px 20px;
   line-height: 1;
   transition: transform 0.15s;
-  animation: bottle-float 2.4s ease-in-out infinite;
-  filter: drop-shadow(0 4px 18px rgba(245,200,66,0.4));
 }
 @media (hover: hover) and (pointer: fine) { .plf-champ-bottle:hover { transform: scale(1.1) rotate(-8deg); } }
 .plf-champ-bottle:active { transform: scale(0.92) rotate(-15deg); }
 
-@keyframes bottle-float {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50%       { transform: translateY(-8px) rotate(4deg); }
-}
 @keyframes bubble-pop {
   0%   { transform: translate(0,0) scale(0); opacity: 1; }
   60%  { opacity: 1; }

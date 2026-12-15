@@ -214,7 +214,7 @@ export default function CustomRatingsModal({ isRB, isWR = false, isTE = false, i
               <div key={key} className={`cr-row${isModified ? ' cr-row-modified' : ''}${isExpanded ? ' is-open' : ''}`}>
                 <button className="cr-row-header" onClick={() => setExpandedKey(isExpanded ? null : key)}>
                   <span className="cr-row-name">{p.name}</span>
-                  <span className="cr-row-team">{p.team}{p.years ? ` · ${p.years}` : ''}</span>
+                  <span className="cr-row-team">{p.team}{p.years ? `, ${p.years}` : ''}</span>
                   {isModified && <span className="cr-mod-dot" />}
                   <span className="cr-row-chevron"><IconCaret dir={isExpanded ? 'up' : 'down'} size={12} /></span>
                 </button>

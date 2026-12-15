@@ -141,7 +141,7 @@ const nickOf = t => (t ? String(t.nick ?? t.kit ?? (TWO_WORD.exec(t.name)?.[1] ?
 const kitNick = chip => nickOf(TEAM_MAP[chip?.team]) ?? chip?.team ?? null
 const teamSub = t => nickOf(t) ?? t.name
 // the player reel's second line: his last name and his real role ("Judge · RF", "Skenes · SP")
-const playerSub = q => [q.name.split(' ').slice(1).join(' '), q.role].filter(Boolean).join(' · ')
+const playerSub = q => [q.name.split(' ').slice(1).join(' '), q.role].filter(Boolean).join(', ')
 
 // OVR and the build's name (the sim's own, when it has one)
 const ovrOf = (b, types, pos) => Math.round(BaseballSim.calcBaseballOVR?.(b, types, pos) ?? 0)
@@ -278,7 +278,7 @@ function BaseballSoon({ title, onBack }) {
   return (
     <div className="ag-screen ag-screen--baseball bb-soon">
       <div className="bb-soon-inner">
-        <span className="bb-soon-tag">BASEBALL · CHRISTMAS EVE</span>
+        <span className="bb-soon-tag">BASEBALL, CHRISTMAS EVE</span>
         <h1 className="bb-soon-title">{title}</h1>
         <button className="bb-soon-back" onClick={onBack}>BACK TO HOME</button>
       </div>
@@ -288,7 +288,7 @@ function BaseballSoon({ title, onBack }) {
 
 // /baseball's search and link-preview tags (scripts/prerender-baseball.mjs bakes the same into baseball.html)
 const BASEBALL_TITLE = 'Build-A-Player Baseball: Build a Batter or Pitcher | MLB Player Creator & Simulator'
-const BASEBALL_DESC = 'Build a baseball player — spin the wheel to make your own hitter or pitcher from real MLB players and franchise legends, then play a 162-game season, chase the MVP and the Cy Young, and win the World Series. Free baseball player creator.'
+const BASEBALL_DESC = 'Build a baseball player: spin the wheel to make your own hitter or pitcher from real MLB players and franchise legends, then play a 162-game season, chase the MVP and the Cy Young, and win the World Series. Free baseball player creator.'
 const baseballHead = (
   <Helmet>
     <title>{BASEBALL_TITLE}</title>
@@ -913,7 +913,7 @@ export default function BaseballApp() {
       {!parked && baseballHead}
       {!parked && <Navbar {...navbarProps} />}
       <div className="game-page-scroll">
-        {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER · {(squadLib.current?.spotsFor(squad)[squadLib.current.spotsOf(squad)[squadBuilding.current]]?.name ?? posMeta.short).toUpperCase()} · PLAYER {squad.slots.length - squadLeft + 1} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
+        {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER, {(squadLib.current?.spotsFor(squad)[squadLib.current.spotsOf(squad)[squadBuilding.current]]?.name ?? posMeta.short).toUpperCase()}, PLAYER {squad.slots.length - squadLeft + 1} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
         {IS_APP && !drop && <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={ATTR} onFlip={flip} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
         {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={build} types={activeTypes} attrMap={ATTR} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
         <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' ? ' alltime-mode' : ''}`}>
@@ -1061,7 +1061,7 @@ export default function BaseballApp() {
             career={career}
             soon={{ career: !BASEBALL_MODES.career, salary: !BASEBALL_MODES.salary, squad: !BASEBALL_MODES.squad }}
             faces={HOME_FACES}
-            resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `${posMeta.label} · ${BASEBALL_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
+            resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `${posMeta.label}, ${BASEBALL_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
             footer={IS_APP ? null : <><SiteFeatures sport="baseball" /><SiteFooter sport="baseball" home /></>}
             renderBucketFigure={renderBaseballFigure}
           />

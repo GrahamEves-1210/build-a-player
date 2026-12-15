@@ -331,7 +331,7 @@ function LbStatLine({ row }) {
   if (row.pass_yds == null && row.pass_tds == null) return null
   return (
     <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.45)', margin: '2px 0 4px 26px' }}>
-      {(row.pass_yds ?? 0).toLocaleString()} YDS · {row.pass_tds ?? 0} TD{row.ints != null ? ` · ${row.ints} INT` : ''}
+      {(row.pass_yds ?? 0).toLocaleString()} YDS, {row.pass_tds ?? 0} TD{row.ints != null ? `, ${row.ints} INT` : ''}
     </div>
   )
 }
@@ -367,12 +367,12 @@ function InfiniteLeaderboard({ onClose, pos = 'qb' }) {
           <span className="sc-lb-title">ALL-TIME TOP BUILDS</span>
         </div>
         {rows === null && <SkRows n={5} avatar={false} label="Loading the leaderboard" />}
-        {rows !== null && rows.length === 0 && <div className="sc-lb-empty">No builds yet — be the first!</div>}
+        {rows !== null && rows.length === 0 && <div className="sc-lb-empty">No builds yet</div>}
         {rows !== null && rows.map((r, i) => (
           <div key={i} className={`sc-lb-row${i === 0 ? ' sc-lb-row--top' : ''}`} style={{ animationDelay: `${i * 0.04}s` }}>
             <div className="sc-lb-row-main">
               <span className="sc-lb-rank">{i + 1}</span>
-              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Anonymous'}</span>
+              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Guest'}</span>
               <span className="sc-lb-ovr">{r.overall_score} OVR</span>
             </div>
             <LbStatLine row={r} />
@@ -457,7 +457,7 @@ function SalaryLeaderboard({ dateStr, dateLabel, onClose }) {
         </div>
         {rows === null && <SkRows n={5} avatar={false} label="Loading the leaderboard" />}
         {rows !== null && rows.length === 0 && (
-          <div className="sc-lb-empty">No builds yet — be the first!</div>
+          <div className="sc-lb-empty">No builds yet</div>
         )}
         {rows !== null && rows.map((r, i) => (
           <div
@@ -467,7 +467,7 @@ function SalaryLeaderboard({ dateStr, dateLabel, onClose }) {
           >
             <div className="sc-lb-row-main">
               <span className="sc-lb-rank">{i + 1}</span>
-              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Anonymous'}</span>
+              <span className="sc-lb-name">{r.username ? <NameTag name={r.username} uid={r.user_id ?? null} /> : 'Guest'}</span>
               <span className="sc-lb-ovr">{r.overall_score} OVR</span>
               {r.budget_used != null && budget - r.budget_used > 0 && (
                 <span className="sc-lb-spare">+${budget - r.budget_used}M</span>
@@ -1033,7 +1033,7 @@ export default function QBSalaryCap({ onConfirm, onBack, user, initialDateStr })
         {/* the board's position is the title; its mode (the day, or Infinite) the label under it */}
         <div className="sc-title-block">
           <div className="sc-title">{S.label} <span style={{ color: '#a855f7' }}>SALARY</span></div>
-          <div className="sc-title-mode">{mode === 'infinite' ? 'INFINITE' : `DAILY · ${activeDate.label.toUpperCase()}`}</div>
+          <div className="sc-title-mode">{mode === 'infinite' ? 'INFINITE' : `DAILY, ${activeDate.label.toUpperCase()}`}</div>
         </div>
         <div className="sc-footer-icons">
           <PositionButton position={position} onPick={handlePosition} />
@@ -1156,7 +1156,7 @@ export default function QBSalaryCap({ onConfirm, onBack, user, initialDateStr })
             <rect x="3" y="11" width="18" height="11" rx="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
-          Today's build is locked — come back tomorrow for a new lineup or play a previous date
+          Today's build is locked. A new lineup comes tomorrow, or play a previous date.
         </div>
       )}
 

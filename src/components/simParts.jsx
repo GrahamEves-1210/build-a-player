@@ -139,7 +139,7 @@ export function StatLineTable({ result, build, kind, values = {}, ready = true, 
             <tr>
               <th scope="row" className="dbt-name">
                 <span className="dbt-player">{userName}</span>
-                <span className="dbt-meta">{team?.short ?? '—'} · {pos}</span>
+                <span className="dbt-meta">{team?.short ?? '—'}, {pos}</span>
               </th>
               {cols.map(c => {
                 const raw = values[c.key] ?? c.val
@@ -171,7 +171,7 @@ export function GameLog({ games, total, isOL, isK = false, isDB, isDL, isLB = fa
   }, [games.length])
   // the player scrolls it: stop following; scroll back to the bottom to follow again
   const userMoved = () => { follow.current = false }
-  const statFor = g => g.sat ? 'DNP' : (isK ? `${g.fgm}/${g.fga} FG · ${g.xpm}/${g.xpa} XP` : isOL ? `${g.pancakes} pnk · ${g.sacks} sck` : isLB ? `${g.tackles} tkl · ${g.sacks} sck` : isDL ? `${g.sacks} sck · ${g.tackles} tkl` : isDB ? `${g.tackles} tkl · ${g.ints} int` : (isWR || isTE) ? `${g.rec} rec · ${g.recYds} yds` : isRB ? `${g.rushYds} rush · ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds · ${g.tds} td${qbRun(g)}`)
+  const statFor = g => g.sat ? 'DNP' : (isK ? `${g.fgm}/${g.fga} FG, ${g.xpm}/${g.xpa} XP` : isOL ? `${g.pancakes} pnk, ${g.sacks} sck` : isLB ? `${g.tackles} tkl, ${g.sacks} sck` : isDL ? `${g.sacks} sck, ${g.tackles} tkl` : isDB ? `${g.tackles} tkl, ${g.ints} int` : (isWR || isTE) ? `${g.rec} rec, ${g.recYds} yds` : isRB ? `${g.rushYds} rush, ${g.rushTDs + g.recTDs} td` : `${g.passYds} yds, ${g.tds} td${qbRun(g)}`)
   return (
     <div className="sm-log-wrap">
       <div className="sm-log-head"><span>SCHEDULE</span><span>{games.length}/{total}</span></div>
@@ -206,19 +206,19 @@ export function GameLog({ games, total, isOL, isK = false, isDB, isDL, isLB = fa
 }
 
 // a quarterback's legs in a game-log line: the yards when they mattered (20 or more), a rushing touchdown always
-export const qbRun = g => `${(g.rushYds ?? 0) >= 20 ? ` · ${g.rushYds} rush` : ''}${g.rushTDs ? ` · ${g.rushTDs} rush td` : ''}`
+export const qbRun = g => `${(g.rushYds ?? 0) >= 20 ? `, ${g.rushYds} rush` : ''}${g.rushTDs ? `, ${g.rushTDs} rush td` : ''}`
 // Your line in a playoff game, whatever the position (the round carries its own stats)
 export function poLine(r) {
   if (typeof r.line === 'string' && r.line) return r.line   // (a line already written: College Football's defenders)
-  if (r.fga != null && r.xpa != null) return `${r.fgm ?? 0}/${r.fga} FG${r.long ? ` (long ${r.long})` : ''} · ${r.xpm ?? 0}/${r.xpa} XP · ${r.pts ?? 0} pts${r.gw ? ' · game-winner' : ''}`
-  if (r.passYds != null) return `${r.passYds} pass yds · ${r.tds ?? 0} TD · ${r.ints ?? 0} INT${r.rushYds ? ` · ${r.rushYds} rush yds` : ''}${r.rushTDs ? ` · ${r.rushTDs} rush TD` : ''}${r.rating != null ? ` · ${Math.round(r.rating)} rtg` : ''}`
-  if (r.carries != null) return `${r.carries} car · ${r.rushYds ?? 0} rush yds · ${r.recs ?? 0} rec · ${r.recYds ?? 0} rec yds · ${(r.rushTDs ?? 0) + (r.recTDs ?? 0)} TD`
-  if (r.targets != null) return `${r.rec ?? 0} rec · ${r.recYds ?? 0} yds · ${r.recTDs ?? 0} TD · ${r.targets} tgt`
+  if (r.fga != null && r.xpa != null) return `${r.fgm ?? 0}/${r.fga} FG${r.long ? ` (long ${r.long})` : ''}, ${r.xpm ?? 0}/${r.xpa} XP, ${r.pts ?? 0} pts${r.gw ? ', game-winner' : ''}`
+  if (r.passYds != null) return `${r.passYds} pass yds, ${r.tds ?? 0} TD, ${r.ints ?? 0} INT${r.rushYds ? `, ${r.rushYds} rush yds` : ''}${r.rushTDs ? `, ${r.rushTDs} rush TD` : ''}${r.rating != null ? `, ${Math.round(r.rating)} rtg` : ''}`
+  if (r.carries != null) return `${r.carries} car, ${r.rushYds ?? 0} rush yds, ${r.recs ?? 0} rec, ${r.recYds ?? 0} rec yds, ${(r.rushTDs ?? 0) + (r.recTDs ?? 0)} TD`
+  if (r.targets != null) return `${r.rec ?? 0} rec, ${r.recYds ?? 0} yds, ${r.recTDs ?? 0} TD, ${r.targets} tgt`
   // (a lineman first: his round carries the hits he allowed too, which read as a pass rusher's line below)
-  if (r.pancakes != null) { const sk = r.sacks ?? r.sacksA ?? 0; return `${sk} ${sk === 1 ? 'sack' : 'sacks'} allowed · ${r.pressures ?? r.prs ?? 0} pressures · ${r.pancakes} pancakes` }
-  if (r.pds != null) return `${r.tackles ?? 0} tkl · ${r.sacks ?? 0} sck · ${r.ints ?? 0} INT${r.ff ? ` · ${r.ff} FF` : ''}`
-  if (r.qbHits != null) return `${r.sacks ?? 0} sck · ${r.tfl ?? 0} TFL · ${r.tackles ?? 0} tkl${r.ff ? ` · ${r.ff} FF` : ''}`
-  if (r.tackles != null) return `${r.tackles} tkl · ${r.ints ?? 0} INT · ${r.pbus ?? 0} PD${r.ff ? ` · ${r.ff} FF` : ''}`
+  if (r.pancakes != null) { const sk = r.sacks ?? r.sacksA ?? 0; return `${sk} ${sk === 1 ? 'sack' : 'sacks'} allowed, ${r.pressures ?? r.prs ?? 0} pressures, ${r.pancakes} pancakes` }
+  if (r.pds != null) return `${r.tackles ?? 0} tkl, ${r.sacks ?? 0} sck, ${r.ints ?? 0} INT${r.ff ? `, ${r.ff} FF` : ''}`
+  if (r.qbHits != null) return `${r.sacks ?? 0} sck, ${r.tfl ?? 0} TFL, ${r.tackles ?? 0} tkl${r.ff ? `, ${r.ff} FF` : ''}`
+  if (r.tackles != null) return `${r.tackles} tkl, ${r.ints ?? 0} INT, ${r.pbus ?? 0} PD${r.ff ? `, ${r.ff} FF` : ''}`
   return ''
 }
 // The playoff run, game by game: the round, the result, your line

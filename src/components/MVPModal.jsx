@@ -15,7 +15,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
     <>
       <div className={`mvp-winner-tag${userWins ? ' mvp-winner-tag--you' : ''}`}>
         {userWins
-          ? (unanimous ? `Unanimous — ${userName} is the ${userSpot}` : `${userName} made the team at ${userSpot}`)
+          ? (unanimous ? `Unanimous: ${userName} is the ${userSpot}` : `${userName} made the team at ${userSpot}`)
           : `${userName} missed the team at ${userSpot}`}
       </div>
       <div className="mvp-allpro-line">
@@ -28,7 +28,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
             <QBAvatar photo={p.isUser ? userPhoto : nflHeadshot(HEADSHOTS[p.name])} team={p.team} color={p.color} size={34} who={p.isUser ? null : p} />
             <div className="mvp-allpro-info">
               <span className="mvp-allpro-name">{p.isUser ? <NameTag name={userName} self /> : p.name}</span>
-              <span className="mvp-allpro-stats">{p.team} · {sacksAllowed(p.stats.sacks)} · {p.stats.pancakes} pancakes</span>
+              <span className="mvp-allpro-stats">{p.team}, {sacksAllowed(p.stats.sacks)}, {p.stats.pancakes} pancakes</span>
             </div>
           </div>
         ))}
@@ -36,7 +36,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
       {!userWins && (
         <div className="mvp-allpro-note">
           <div>{userSpot} ballot: {ballot.join(', ')} and {userName}</div>
-          <div>Your season: {sacksAllowed(userStats.sacks)} · {userStats.pressures} pressures allowed · {userStats.pancakes} pancakes</div>
+          <div>{userName}: {sacksAllowed(userStats.sacks)}, {userStats.pressures} pressures allowed, {userStats.pancakes} pancakes</div>
         </div>
       )}
     </>
@@ -44,7 +44,7 @@ function OLAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
 }
 
 // K: the AP's two kickers, First Team and Second Team. The build is one of four names on the ballot.
-const kLine = s => `${s.fgm}/${s.fga} FG · ${s.pct}% · long ${s.long}`
+const kLine = s => `${s.fgm}/${s.fga} FG, ${s.pct}%, long ${s.long}`
 function KAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
   const { userWins, unanimous, secondTeam, line, ballot, userStats } = mvpResult
   return (
@@ -61,7 +61,7 @@ function KAllProReveal({ mvpResult, userPhoto, userName = 'Guest' }) {
             <QBAvatar photo={p.isUser ? userPhoto : nflHeadshot(HEADSHOTS[p.name])} team={p.team} color={p.color} size={34} who={p.isUser ? null : p} />
             <div className="mvp-allpro-info">
               <span className="mvp-allpro-name">{p.isUser ? <NameTag name={userName} self /> : p.name}</span>
-              <span className="mvp-allpro-stats">{p.team} · {kLine(p.stats)}</span>
+              <span className="mvp-allpro-stats">{p.team}, {kLine(p.stats)}</span>
             </div>
           </div>
         ))}

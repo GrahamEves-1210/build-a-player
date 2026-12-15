@@ -99,7 +99,7 @@ export default function Wiki({ onExit }) {
               {results.sections.length > 0 && <div className="wk-search-group">Pages</div>}
               {results.sections.map(r => <button key={`${r.slug}-${r.anchor}`} className="wk-search-hit" onClick={() => go(r.slug, { hash: r.anchor || undefined })}><b>{r.label}</b>{r.anchor && <small>{r.page}</small>}</button>)}
               {results.players.length > 0 && <div className="wk-search-group">Players</div>}
-              {results.players.map(r => <button key={`${r.pool.id}-${r.name}`} className="wk-search-hit" onClick={() => go('ratings', { query: r.name, pool: r.pool.id })}><b>{r.name}</b><small>{r.team} · {r.pool.label}</small></button>)}
+              {results.players.map(r => <button key={`${r.pool.id}-${r.name}`} className="wk-search-hit" onClick={() => go('ratings', { query: r.name, pool: r.pool.id })}><b>{r.name}</b><small>{r.team}, {r.pool.label}</small></button>)}
               {results.sections.length === 0 && results.players.length === 0 && <div className="wk-search-empty">No results.</div>}
             </div>
           )}
