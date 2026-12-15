@@ -80,8 +80,9 @@
 /* soccer's Home: the cup-night blue from the owner's swatch is its colour (was blue, then pale yellow; owner 12-15: college already uses that blue), where football's Home uses green and basketball's orange (owner 12-15): the
    selected pool card, the position chip, PLAY, the Daily gift, ALL MODES and the dock while Home is up. White type on
    the blue fills; the lighter ink for blue words on the dark. */
-:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) {
-  --bap-accent: #0E1290; --bap-btn-fill: #0E1290; --bap-on-accent: #fff; --bap-accent-ink: #8C91FF;
+/* (every soccer screen, not only Home: Ranks, Profile, its sheets and popups; owner 12-15) */
+:is(html.is-app, html.dev-brand).is-soccer, :is(html.is-app, html.dev-brand) :is([data-sport="soccer"], .bap-sport--soccer) {
+  --bap-btn-fill: #0E1290; --bap-accent: #0E1290; --bap-btn-fill: #0E1290; --bap-on-accent: #fff; --bap-accent-ink: #8C91FF;
 }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #0E1290; --hm-on: #fff; --q-soccer: #0E1290; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #0E1290 !important; color: #fff !important; }
@@ -96,8 +97,8 @@
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { background: #fff !important; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer.is-on::after { opacity: .42; }
 /* the dock's HOME on soccer's purple: white type */
-:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) .ag-dock :is(.ag-play, .ag-tab.is-on) { color: #fff !important; }
-:is(html.is-app, html.dev-brand).is-soccer:has(.ag-home--soccer) .ag-dock :is(.ag-play, .ag-tab.is-on) :is(svg, span, b, small) { color: #fff !important; }
+:is(html.is-app, html.dev-brand).is-soccer .ag-dock :is(.ag-play, .ag-tab.is-on) { color: #fff !important; }
+:is(html.is-app, html.dev-brand).is-soccer .ag-dock :is(.ag-play, .ag-tab.is-on) :is(svg, span, b, small) { color: #fff !important; }
 /* soccer's purple words on the dark (the playing counts) in its lighter ink */
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mc-live.is-type b { color: #8C91FF !important; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { right: -4%; left: 4%; }   /* (placed like basketball's, owner 12-15) */
