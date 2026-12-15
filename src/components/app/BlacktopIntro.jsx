@@ -115,7 +115,7 @@ export function BlacktopIntro({ bt, onDone, ratings: given = null, series: given
       <div className="bti-floor" aria-hidden="true"><img src={court.src} alt="" draggable={false} /></div>
       <div className="bti-in">
         <motion.header className="bti-head" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
-          <span className="bti-bug"><b>BLACKTOP</b><i>{koth ? 'KOTH' : gameOf(size)} · FIRST TO 11</i></span>
+          <span className="bti-bug"><b>BLACKTOP</b><i>{koth ? 'KOTH' : gameOf(size)}, FIRST TO 11</i></span>
           <span className="bti-court"><small>COURT</small>{court.label}</span>
           <h1 className="bti-title">{title}</h1>
         </motion.header>

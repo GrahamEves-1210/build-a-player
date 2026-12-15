@@ -254,10 +254,10 @@
 .s2-shelf--vault .s2-shelf-head h2 { font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
 
 /* what pays coins: a strip of figures */
-.s2-pay { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--bap-rule); border-radius: var(--bap-r-1); background: var(--bap-s1); }
-.s2-pay span { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; }
-.s2-pay span + span { border-left: 1px solid var(--bap-hair); }
-.s2-pay b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-4); color: var(--bap-gold-hi); }
+.s2-pay { display: grid; }
+.s2-pay span { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 2px; }
+.s2-pay span + span { border-top: 1px solid var(--bap-hair); }
+.s2-pay b { font-family: var(--bap-display); font-weight: 400; font-size: 22px; color: var(--bap-gold-hi); }
 .s2-pay small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
 
 /* the item sheet: flat stage */

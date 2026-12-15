@@ -59,11 +59,11 @@ function QueueBody({ au, sportName }) {
   const list = [...au.queue].sort((a, b) => (a.ts ?? 0) - (b.ts ?? 0))
   const seats = Array.from({ length: AUCTION_SIZE }, (_, i) => list[i] ?? null)
   const n = Math.max(1, Math.min(list.length, AUCTION_SIZE))
-  const line = n >= AUCTION_SIZE ? 'Starting' : n < AUCTION_MIN ? 'Real players only · waiting for another bidder' : `Starts in ${Math.max(0, AUCTION_FILL_SECS - au.waited)}s with ${n} · or as soon as a third is in`
+  const line = n >= AUCTION_SIZE ? 'Starting' : n < AUCTION_MIN ? 'Waiting for another bidder' : `Starts in ${Math.max(0, AUCTION_FILL_SECS - au.waited)}s with ${n}, or as soon as a third is in`
   return (
     <div className="au-hub-body au-q">
       <div className="au-q-status">
-        <b>FINDING BIDDERS · {n} OF {AUCTION_SIZE}</b>
+        <b>FINDING BIDDERS, {n} OF {AUCTION_SIZE}</b>
         <span>{line}</span>
         <LinkPill link={au.link} onRetry={au.retry} room={`${sportName} AUCTION`} />
       </div>
@@ -133,7 +133,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
     body = (
       <div className="cp-finding ag-pop">
         <span className="ag-eyebrow">ALREADY IN A GAME</span>
-        <span className="cp-sub">You're in a live game in another tab or window. Finish it there first: one game at a time.</span>
+        <span className="cp-sub">A live game is already going. Finish it first.</span>
         <button className="ag-btn ag-btn--ghost" onClick={() => au.leave()}>OK</button>
       </div>
     )
@@ -157,7 +157,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
         <header className="au-hub-stage">
           <div className="au-hub-in">
             <div className="au-hub-top">
-              <span className="au-hub-eyebrow">{isCollege ? `${sportName} · LEGENDS` : `${sportName} · ONLINE · 2–3 PLAYERS`}</span>
+              <span className="au-hub-eyebrow">{sportName}</span>
               <button className="ag-round-btn au-hub-x" onClick={() => { if (inQueue) au.leave(); onHome() }} aria-label="Home"><IconClose size={16} /></button>
             </div>
             {isCollege && <span className="au-varsity" aria-hidden="true">COLLEGE</span>}
@@ -178,14 +178,14 @@ export default function AppTraitAuction({ au, sport, onHome }) {
             {FS.fit && <AuctionRecord />}
             {FS.fit && <SubSeg className="au-subseg" on={sec} onPick={setSec} items={[['room', positions.length > 1 ? 'THE ROOM' : 'POSITION'], ['prizes', 'PRIZES'], ['how', 'HOW IT WORKS']]} />}
             {(!FS.fit || sec === 'room') && <>
-            <div className="au-hub-sec"><span>{positions.length > 1 ? 'POSITION · DRAWN WHEN THE ROOM FILLS' : 'POSITION'}</span></div>
+            <div className="au-hub-sec"><span>{positions.length > 1 ? 'POSITION, DRAWN WHEN THE ROOM FILLS' : 'POSITION'}</span></div>
             <div className="au-hub-pos is-list">
               {positions.map(o => {
                 const k = auctionKit(sportKey, o.pos)
                 return (
                   <div key={o.pos} className="au-hub-row">
                     <b className="au-hub-tag">{o.tag}</b>
-                    <span className="au-hub-line">{o.name.toUpperCase() !== o.tag && <small>{o.name}</small>}{k.types.map(t => k.attrLabel(t)).join(' · ')}</span>
+                    <span className="au-hub-line">{o.name.toUpperCase() !== o.tag && <small>{o.name}</small>}{k.types.map(t => k.attrLabel(t)).join(', ')}</span>
                   </div>
                 )
               })}
@@ -215,14 +215,14 @@ export default function AppTraitAuction({ au, sport, onHome }) {
             </>}
             {(!FS.fit || sec === 'how') && <>
             <div className="au-hub-sec"><span>HOW IT WORKS</span></div>
-            <ol className="au-how">
-              {positions.length > 1 && <li><b>1</b>Everyone builds the same position, picked at random</li>}
-              <li><b>{positions.length > 1 ? 2 : 1}</b>Everyone starts with ${BUDGET} and 5 empty slots</li>
-              <li><b>{positions.length > 1 ? 3 : 2}</b>Bid on grades. Top bid gets it</li>
-              <li><b>{positions.length > 1 ? 4 : 3}</b>Fill all 5 first and it's over. Anyone short gets random grades</li>
-              <li><b>{positions.length > 1 ? 5 : 4}</b>Two guys from the same team? Both go up a grade</li>
-              <li><b>{positions.length > 1 ? 6 : 5}</b>Best overall wins</li>
-            </ol>
+            <ul className="au-how">
+              {positions.length > 1 && <li>Everyone builds the same position, picked at random</li>}
+              <li>Everyone starts with ${BUDGET} and 5 empty slots</li>
+              <li>Bid on grades. Top bid gets it</li>
+              <li>Fill all 5 first and it's over. Anyone short gets random grades</li>
+              <li>Two players from the same team both go up a grade</li>
+              <li>Best overall wins</li>
+            </ul>
             </>}
           </div>
         </div>}
@@ -235,7 +235,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   return (
     <div className={`ag-screen cp au-screen cp--${sportKey}${au.phase === 'auction' || au.phase === 'result' ? ' is-live' : ''}${isCollege ? ' is-college' : ''}`}>
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">{sportName}{roomPos ? ` · ${roomPos.tag}` : ''}</span><h1 className="ag-h1">{isCollege && <span className="au-varsity au-varsity--sm">COLLEGE</span>}Trait Auction</h1></div>
+        <div><span className="ag-eyebrow">{sportName}{roomPos ? ` ${roomPos.tag}` : ''}</span><h1 className="ag-h1">{isCollege && <span className="au-varsity au-varsity--sm">COLLEGE</span>}Trait Auction</h1></div>
         <button className="ag-round-btn" onClick={() => guardLeave(() => { if (au.phase === 'queue') au.leave(); onHome() })} aria-label="Home"><IconClose size={16} /></button>
       </div>
       {body}

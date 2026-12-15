@@ -41,14 +41,13 @@
 .inf-offline-dot {
   flex: none; width: 8px; height: 8px; border-radius: 50%;
   background: #f59e0b;
-  box-shadow: 0 0 8px rgba(245,158,11,.7);
 }
 .inf-offline--back {
   background: rgba(8,20,14,.94);
   border-bottom-color: var(--inf-line);
   color: var(--inf-text-2);
 }
-.inf-offline--back .inf-offline-dot { background: var(--inf-a2); box-shadow: 0 0 8px var(--inf-a2); }
+.inf-offline--back .inf-offline-dot { background: var(--inf-a2); }
 @keyframes inf-drop { from { transform: translateY(-100%); } to { transform: none; } }
 
 /* ── Buttons ───────────────────────────────────────────────────────────────── */
@@ -60,7 +59,7 @@
   color: var(--inf-on);
   font-family: var(--inf-label);
   font-size: 21px; letter-spacing: 2.5px; line-height: 1;
-  box-shadow: 0 0 22px color-mix(in srgb, var(--inf-a1) 32%, transparent), 0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
   cursor: pointer;
   transition: transform var(--press), filter .15s;
 }
@@ -82,9 +81,7 @@
   z-index: 2147483100;
   display: flex; align-items: center; justify-content: center;
   padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
-  background:
-    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--inf-a1) 18%, transparent) 0%, transparent 60%),
-    var(--inf-bg);
+  background: var(--inf-bg);
   color: var(--inf-text);
   font-family: var(--inf-body);
   text-align: center;

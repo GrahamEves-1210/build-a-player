@@ -82,7 +82,7 @@
 .v1g-box .bt-box-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .v1g-box .bt-box-name .ntag { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ag-card.v1g-build-card { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--tc) 35%, transparent); }
-.ag-card.v1g-build-card.is-winner { border-color: color-mix(in srgb, var(--tc) 70%, transparent); box-shadow: 0 0 22px color-mix(in srgb, var(--tc) 14%, transparent); }
+.ag-card.v1g-build-card.is-winner { border-color: color-mix(in srgb, var(--tc) 70%, transparent); }
 .v1g-build-card .v1g-build-head { margin-bottom: 8px; }
 .v1g-left { padding: 12px; border-radius: 12px; text-align: center; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: var(--ag-muted); background: rgba(255,255,255,.05); }
 .v1g-left .ntag { margin-right: 4px; }

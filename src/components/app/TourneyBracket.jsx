@@ -30,7 +30,7 @@ export default function TourneyBracket() {
   const t = useTourney()
   const sport = (TN_SPORT_NAME[t.info?.sport] ?? '').toUpperCase()
   return (
-    <OvhSheet open={!!t.bracket} onClose={() => tnBracket(false)} eyebrow={`DAILY TOURNAMENT${sport ? ` · ${sport}` : ''}`} title="Bracket" height="full" className="tn-br-sheet">
+    <OvhSheet open={!!t.bracket} onClose={() => tnBracket(false)} eyebrow={`DAILY TOURNAMENT${sport ? `, ${sport}` : ''}`} title="Bracket" height="full" className="tn-br-sheet">
       {t.bracket && <Body />}
     </OvhSheet>
   )
@@ -76,7 +76,7 @@ function Top({ b }) {
       <span className="tn-left"><s>{fmt(b.entrants)}</s><svg className="tn-arrow" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h17M13 2l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" /></svg><b>{fmt(b.remaining)}</b><u>{done && b.champion ? 'CHAMPION' : 'LEFT'}</u></span>
       <span className="tn-br-now">
         <b className={done ? 'is-done' : 'is-live'}>{done ? 'FINAL' : b.status === 'running' ? 'LIVE' : b.status === 'cancelled' ? 'CALLED OFF' : 'NOT STARTED'}</b>
-        <small>{done ? (b.champion ? `${b.champion} WON IT` : 'NO CHAMPION') : cur ? `ROUND ${b.round} OF ${b.rounds} · ${fmt(cur.done)}/${fmt(cur.rooms)} ROOMS IN` : ''}</small>
+        <small>{done ? (b.champion ? `${b.champion} WON IT` : 'NO CHAMPION') : cur ? `ROUND ${b.round} OF ${b.rounds}, ${fmt(cur.done)}/${fmt(cur.rooms)} ROOMS IN` : ''}</small>
       </span>
     </div>
   )
@@ -268,7 +268,7 @@ function Tree({ b, from, setFrom, fold }) {
       {/* under the canvas, in reach of a thumb: his room, the zoom */}
       <div className="tn-br-bar">
         <span className="tn-br-keys">
-          {mineN && <button type="button" className="tn-br-k is-mine" onClick={tap(() => focus(myNode(), true))}>YOUR ROOM</button>}
+          {mineN && <button type="button" className="tn-br-k is-mine" onClick={tap(() => focus(myNode(), true))}>{mineN.final ? 'THE FINAL' : mineN.room ? `ROOM ${mineN.room.i + 1}` : 'ROOM'}</button>}
           {fold && <button type="button" className="tn-br-k" onClick={tap(fold)} aria-label="Fold the early rounds">FOLD</button>}
         </span>
         <span className="tn-br-zoom" role="group" aria-label="Zoom">
@@ -282,7 +282,7 @@ function Tree({ b, from, setFrom, fold }) {
   )
 }
 
-const headSub = (b, c) => (!c.drawn ? 'TO BE DRAWN' : c.done === c.rooms ? `${fmt(c.rooms)} ROOM${c.rooms === 1 ? '' : 'S'} · DECIDED` : `${fmt(c.done)}/${fmt(c.rooms)} ROOMS IN`)
+const headSub = (b, c) => (!c.drawn ? 'TO BE DRAWN' : c.done === c.rooms ? `${fmt(c.rooms)} ROOM${c.rooms === 1 ? '' : 'S'}, DECIDED` : `${fmt(c.done)}/${fmt(c.rooms)} ROOMS IN`)
 function Head({ x, w, z, sx, label, short, sub, now, gold }) {
   const ww = w * z
   return (
@@ -333,8 +333,8 @@ function Folded({ b, L, setFrom }) {
           <div key={c.r} className="tn-br-fold-r">
             <b>ROUND {c.r}</b>
             <small>{fmt(c.players)} PLAYERS</small>
-            <small>{fmt(c.rooms)} ROOMS · {c.done === c.rooms ? 'DECIDED' : `${fmt(c.done)} IN`}</small>
-            {went && <em className={went === 'OUT' ? 'is-out' : ''}>{myRoom ? `ROOM ${myRoom.i + 1} · ${went}` : ''}</em>}
+            <small>{fmt(c.rooms)} ROOMS, {c.done === c.rooms ? 'DECIDED' : `${fmt(c.done)} IN`}</small>
+            {went && <em className={went === 'OUT' ? 'is-out' : ''}>{myRoom ? `ROOM ${myRoom.i + 1}, ${went}` : ''}</em>}
             {whole(c.r) && <button type="button" className="tn-br-k" onClick={() => { sfx('tap'); setFrom(c.r) }}>SHOW</button>}
           </div>
         )
@@ -350,7 +350,7 @@ function Champ({ b, c }) {
     <div className={`tn-br-champ${crowned ? ' is-crowned' : ''}${c.mine ? ' is-mine' : ''}`} style={{ left: c.x, top: c.y, width: CHW, height: CHH }}>
       <small>CHAMPION</small>
       <b>{done ? b.champion ?? 'NONE' : 'TBD'}</b>
-      <span>{done ? (b.champion ? `${fmt(b.entrants)} PLAYERS · ${b.round} ROUND${b.round === 1 ? '' : 'S'}` : 'NO ROOM HAD A WINNER') : `${fmt(b.remaining)} STILL STANDING`}</span>
+      <span>{done ? (b.champion ? `${fmt(b.entrants)} PLAYERS, ${b.round} ROUND${b.round === 1 ? '' : 'S'}` : 'NO ROOM HAD A WINNER') : `${fmt(b.remaining)} STILL STANDING`}</span>
     </div>
   )
 }

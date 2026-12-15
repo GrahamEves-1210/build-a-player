@@ -12,7 +12,7 @@ import { CLEAN, IS_APP } from '../../lib/platform'
 // The Ratings tab: data/ratings-patch.js, generated from scripts/ratings, by team.
 const TABS = [['notes', 'PATCH NOTES'], ['ratings', 'RATINGS UPDATE']]
 // (the clean build names the sports: its filter would read both leagues' names as "PRO")
-const SPORTS = [['nfl', CLEAN ? 'FOOTBALL' : 'NFL', '2026-27 season · through Week 8'], ['nba', CLEAN ? 'BASKETBALL' : 'NBA', '2026-27 season · through November 2']]
+const SPORTS = [['nfl', CLEAN ? 'FOOTBALL' : 'NFL', '2026-27 season, through Week 8'], ['nba', CLEAN ? 'BASKETBALL' : 'NBA', '2026-27 season, through November 2']]
 // the clean build (lib/platform.js CLEAN) leaves out the screenshots that show real players' photos or a team's marks
 const CLEAN_SHOTS = /world-cup-build|bomb-it/
 const shotOk = img => !!img && !(CLEAN && CLEAN_SHOTS.test(img.src))

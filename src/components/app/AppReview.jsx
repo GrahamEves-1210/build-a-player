@@ -95,13 +95,12 @@ export default function AppReview({ onClose }) {
           <Laurel flip />
         </div>
 
-        <h1 className="rv-title">Help us grow</h1>
-        <p className="rv-line">A rating helps more players find <span className="rv-nw">Build-A-Player</span>.</p>
+        <h1 className="rv-title">Rate Build-A-Player</h1>
 
         {joined && (
           <div className="rv-join">
             <span className="rv-faces">{FACES.map(id => <AvatarBadge key={id} cos={{ avatar: id }} name="" size={34} />)}</span>
-            <span className="rv-join-txt">Join <b>{joined}</b> players</span>
+            <span className="rv-join-txt"><b>{joined}</b> players</span>
           </div>
         )}
 
@@ -112,16 +111,16 @@ export default function AppReview({ onClose }) {
                 <span className="rv-card-stars" aria-label={`${r.stars} out of 5 stars`}>{Array.from({ length: r.stars }, (_, i) => <Star key={i} />)}</span>
                 {r.title && <b className="rv-card-title">{r.title}</b>}
                 <blockquote>{r.text}</blockquote>
-                <figcaption>{r.name}{r.source && <span> · {r.source}</span>}</figcaption>
+                <figcaption>{r.name}{r.source && <span>, {r.source}</span>}</figcaption>
               </figure>
             ))}
           </div>
         )}
 
         <div className="rv-actions">
-          <button className="rv-feedback" onClick={feedback}>Not happy? <u>Send feedback</u></button>
+          <button className="rv-feedback" onClick={feedback}><u>Send feedback</u></button>
           {!rated
-            ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={rate}>Rate Build-A-Player</button>
+            ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={rate}>Rate</button>
             : writeUrl
               ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={write}>Write a review</button>
               : <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={onClose}>Done</button>}

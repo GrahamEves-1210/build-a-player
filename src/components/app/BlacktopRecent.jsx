@@ -34,7 +34,7 @@ function readGame(g) {
   const order = koth ? g.teamOf.map((_, i) => i).sort((a, b) => (g.score[b] ?? 0) - (g.score[a] ?? 0)) : [myTeam, 1 - myTeam]
   return { koth, mates, opps, score, order, line: g.stats[g.me] }
 }
-const who = g => (g.online ? 'ONLINE' : `CPU${g.level && LEVEL_LABEL[g.level] ? ` · ${LEVEL_LABEL[g.level]}` : ''}`)
+const who = g => (g.online ? 'ONLINE' : `CPU${g.level && LEVEL_LABEL[g.level] ? `, ${LEVEL_LABEL[g.level]}` : ''}`)
 
 function Line({ x }) {
   if (!x) return <span className="btr-line"><span><b>-</b></span></span>

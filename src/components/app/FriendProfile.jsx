@@ -52,7 +52,7 @@ export default function FriendProfile({ me, friend, isBucket = false, onClose, o
     }
   }, [])
 
-  const name = data?.username || friend.username || 'Player'
+  const name = data?.username || friend.username || 'Guest'
 
   async function act(fn, fail) {
     setBusy(true); setErr('')
@@ -92,7 +92,7 @@ export default function FriendProfile({ me, friend, isBucket = false, onClose, o
             {data && (
               <span className="fr-hero-badges">
                 <span className="fr-hero-pill"><small>LEVEL</small><b>{data.level ?? '–'}</b></span>
-                <span className={`fr-hero-pill fr-hero-pill--online${data.rating == null ? ' is-none' : ''}`}><small>ONLINE</small><b>{data.rating == null ? 'UNRANKED' : `${tierFor(data.rating)[1].toUpperCase()} · ${data.rating}`}</b></span>
+                <span className={`fr-hero-pill fr-hero-pill--online${data.rating == null ? ' is-none' : ''}`}><small>ONLINE</small><b>{data.rating == null ? 'UNRANKED' : `${tierFor(data.rating)[1].toUpperCase()}, ${data.rating}`}</b></span>
               </span>
             )}
           </div>
@@ -125,7 +125,7 @@ export default function FriendProfile({ me, friend, isBucket = false, onClose, o
                       <span className="fr-build-main">
                         <span className="fr-build-mode">{modeLabel(b.game_mode, b.position)}</span>
                         {b.archetype && <span className="fr-build-arch">{b.archetype}</span>}
-                        {names.length > 0 && <span className="fr-build-names">{names.join(' · ')}</span>}
+                        {names.length > 0 && <span className="fr-build-names">{names.join(', ')}</span>}
                       </span>
                       <span className="fr-build-rec">
                         {b.wins != null && <b>{seasonRecord(b)}</b>}

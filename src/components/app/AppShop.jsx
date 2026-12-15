@@ -151,7 +151,7 @@ function VideoCoins() {
   return (
     <>
       <EarnRow art={<IconPlay size={20} />} title="WATCH A SHORT AD" tone="accent"
-        sub={left > 0 ? `${AD_COINS} coins · ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}
+        sub={left > 0 ? `${AD_COINS} coins, ${left} of ${AD_MAX} left today` : `That's all ${AD_MAX} for today. More tomorrow.`}
         go={!walletOpen() ? 'SIGN IN' : can ? `+${AD_COINS}` : 'DONE'} done={!can && walletOpen()} busy={busy} disabled={busy} onClick={watch} />
       {note && <p className="s2-note">{note}</p>}
     </>
@@ -196,7 +196,7 @@ function CoinPacks({ p }) {
         ))}
       </div>
       {note && <p className="s2-note">{note}</p>}
-      <p className="s2-fine">{p.signedIn ? 'Paid on the web through Stripe. Coins land in your account when you come back.' : 'Sign in first: bought coins are saved to your account.'}</p>
+      <p className="s2-fine">{p.signedIn ? 'Paid through Stripe.' : 'Sign in to buy coins.'}</p>
     </section>
   )
 }
@@ -219,7 +219,7 @@ function DiscordCoins({ p }) {
   return (
     <>
       <EarnRow art={<IconDiscord size={22} />} tone="discord" title="JOIN THE DISCORD"
-        sub={linked ? `Linked · claim ${DISCORD_COINS} coins` : `Link Discord and join the server · ${DISCORD_COINS} coins`}
+        sub={linked ? `Linked. Claim ${DISCORD_COINS} coins` : `Link Discord and join the server. ${DISCORD_COINS} coins`}
         go={!p.signedIn ? 'SIGN IN' : linked ? 'CLAIM' : 'JOIN'} busy={busy && !linked} disabled={busy} onClick={act} />
       {err && <p className="s2-note">{err}</p>}
     </>
@@ -247,7 +247,7 @@ function Boosts({ p, onNeedCoins }) {
   const useIt = k => { if (startBoost(k)) { sfx('coins'); haptic('success'); setGot(k); setTimeout(() => setGot(g => (g === k ? null : g)), 900) } }
   const holding = r => (r.k === 'rush' ? `${r.have} Coin Rush${r.have === 1 ? '' : 'es'}` : r.k === 'xp' ? `${r.have} hour${r.have === 1 ? '' : 's'} of 2x XP` : r.have === 1 ? r.unit : `${r.unit}s`)
   const rows = [
-    ...Object.entries(BOOSTS).map(([k, b]) => ({ k, name: b.per > 1 ? `${b.name} · ${b.per} ${b.unit}s` : b.name, desc: b.desc, price: b.price, passOnly: b.passOnly, have: p.boosts?.[k] ?? 0, unit: b.unit })),
+    ...Object.entries(BOOSTS).map(([k, b]) => ({ k, name: b.per > 1 ? `${b.name}, ${b.per} ${b.unit}s` : b.name, desc: b.desc, price: b.price, passOnly: b.passOnly, have: p.boosts?.[k] ?? 0, unit: b.unit })),
     { k: 'freeze', name: 'Streak Freeze', desc: `Covers one missed day of the login streak. Hold up to ${FREEZE_MAX}.`, price: FREEZE_PRICE, have: p.streak?.freezes ?? 0, unit: 'freeze', full: (p.streak?.freezes ?? 0) >= FREEZE_MAX },
   ]
   const buyIt = k => {
@@ -259,7 +259,7 @@ function Boosts({ p, onNeedCoins }) {
   }
   return (
     <section className="s2-block">
-      <header className="s2-head"><h2>BOOSTS</h2><span className="s2-head-end">USED UP AS YOU PLAY</span></header>
+      <header className="s2-head"><h2>BOOSTS</h2></header>
       <div className="s2-list">
         {rows.map(r => (
           <div key={r.k} className={`s2-boost${got === r.k ? ' is-got' : ''}`}>
@@ -267,7 +267,7 @@ function Boosts({ p, onNeedCoins }) {
             <span className="s2-boost-txt">
               <b>{r.name}</b>
               <small>{r.desc}</small>
-              {leftMs(r.k) > 0 && <em className="is-on">ON · {fmtLeft(leftMs(r.k))} left</em>}
+              {leftMs(r.k) > 0 && <em className="is-on">ON, {fmtLeft(leftMs(r.k))} left</em>}
               {IS_APP ? (p.signedIn && r.have > 0 && <em>Holding {holding(r)}</em>) : (p.signedIn && !(leftMs(r.k) > 0 && !r.have) && <em>{r.have > 0 ? `Holding ${holding(r)}` : 'None yet'}</em>)}
             </span>
             {TIMED[r.k] && r.have > 0
@@ -353,7 +353,7 @@ function DealsHero({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
             {hero.slot === 'avatar' ? <AvatarBadge cos={{ avatar: hero.id }} name={name} size={92} /> : <ItemPreview item={hero} name={name} big={hero.slot !== 'court'} />}
           </span>
           <span className="s2-feature-info">
-            <span className="s2-feature-rar">{RARITY[hero.rarity].name.toUpperCase()} · {SLOTS.find(s => s.id === hero.slot)?.short}</span>
+            <span className="s2-feature-rar">{RARITY[hero.rarity].name.toUpperCase()}, {SLOTS.find(s => s.id === hero.slot)?.short}</span>
             <span className="s2-feature-name">{hero.name}</span>
             <span className="s2-feature-buy">{mine ? <span className={`s2-own${equipOf(hero) ? ' is-on' : ''}`}>{equipOf(hero) ? 'EQUIPPED' : 'OWNED'}</span> : <><span className="coin-ico" />{(dealPrice(hero.id) ?? hero.price).toLocaleString()}<s>{hero.price.toLocaleString()}</s></>}</span>
           </span>
@@ -400,7 +400,7 @@ function DealsCarousel({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
               </span>
               <span className="s3-deal-info">
                 {deal != null && !mine && <span className="s3-deal-off">-30%</span>}
-                <span className="s3-deal-rar">{RARITY[it.rarity].name.toUpperCase()} · {SLOTS.find(x => x.id === it.slot)?.short}</span>
+                <span className="s3-deal-rar">{RARITY[it.rarity].name.toUpperCase()}, {SLOTS.find(x => x.id === it.slot)?.short}</span>
                 <span className="s3-deal-name">{it.name}</span>
                 <span className="s3-deal-buy">
                   {mine ? <span className={`s2-own${equipOf(it) ? ' is-on' : ''}`}>{equipOf(it) ? 'EQUIPPED' : 'OWNED'}</span>
@@ -473,7 +473,7 @@ function PassRow() {
       <span className="s3-pass-mid">
         <span className="s3-pass-name">BUILDER PASS<em>{(s.title || s.name).toUpperCase()}</em></span>
         <span className="s3-pass-bar"><span style={{ width: `${pct}%` }} /></span>
-        <span className="s3-pass-sub">{bp.over ? 'SEASON OVER' : daysLeftText(daysLeft(s, dayKey()))}{bp.owned ? ' · PREMIUM' : ` · ${TIERS} LEVELS`}</span>
+        <span className="s3-pass-sub">{bp.over ? 'SEASON OVER' : daysLeftText(daysLeft(s, dayKey()))}{bp.owned ? ', PREMIUM' : `, ${TIERS} LEVELS`}</span>
       </span>
       <span className={`s3-pass-go${bp.ready > 0 ? ' is-ready' : ''}`}>{bp.ready > 0 ? <>CLAIM <b>{bp.ready}</b></> : <>OPEN <IconArrow size={12} /></>}</span>
     </button>
@@ -521,7 +521,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
               ? <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}><AvatarBadge cos={{ avatar: item.id }} name={name} size={96} /><NameTag self name={name} className="sh-hero-name" /></span>
               : <ItemPreview item={item} name={name} big />}
         </div>
-        <span className="sh-sheet-rar">{RARITY[item.rarity].name.toUpperCase()}{item.pro ? ' · PRO VAULT' : ''}{item.pass ? ' · BUILDER PASS' : ''}{item.ach ? ' · ACHIEVEMENT REWARD' : ''}</span>
+        <span className="sh-sheet-rar">{RARITY[item.rarity].name.toUpperCase()}{item.pro ? ', PRO VAULT' : ''}{item.pass ? ', BUILDER PASS' : ''}{item.ach ? ', ACHIEVEMENT REWARD' : ''}</span>
         <h2 className="sh-sheet-name">{item.name}</h2>
         <p className="sh-sheet-blurb">{BLURB[item.slot]}</p>
         {mine ? (
@@ -535,8 +535,8 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
         ) : lock ? (
           <>
             <div className="sh-lock"><IconLock size={14} /> {lock.toUpperCase()}</div>
-            {ach && <div className="sh-hint">{ach.desc} · {achNow.toLocaleString()}/{ach.goal.toLocaleString()} <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('achievements') }}>VIEW</button></div>}
-            {item.pro && <div className="sh-hint">Included with <b>BAP Pro</b>: every Pro Vault look is yours while Pro is on. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pro') }}>SEE PRO</button></div>}
+            {ach && <div className="sh-hint">{ach.desc}: {achNow.toLocaleString()}/{ach.goal.toLocaleString()} <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('achievements') }}>VIEW</button></div>}
+            {item.pro && <div className="sh-hint">Included with <b>BAP Pro</b>. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pro') }}>SEE PRO</button></div>}
             {item.tourney && <div className="sh-hint">Win the daily Trait Auction tournament.</div>}
             {item.cup && <div className="sh-hint">Finish a week of Daily Challenges in the Weekly Cup's top 10. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.streak && <div className="sh-hint">Log in {item.streak} days in a row, then claim it on the Daily tab. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
@@ -546,20 +546,19 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
           <>
             <div className="sh-sheet-row">
               {isFx && <button className="sh-ghost" onClick={preview}>{item.slot === 'winSound' ? 'PLAY' : 'PREVIEW'}</button>}
-              <button ref={buyRef} className={`sh-buy${short ? ' is-short' : ''}`} onClick={doBuy}>BUY · <span className="coin-ico" />{price.toLocaleString()}</button>
+              <button ref={buyRef} className={`sh-buy${short ? ' is-short' : ''}`} onClick={doBuy}>BUY <span className="coin-ico" />{price.toLocaleString()}</button>
             </div>
-            {msg ? <div className="sh-hint">{msg}. Seasons, missions, achievements and the daily drop all pay <b>coins</b>.</div>
+            {msg ? <div className="sh-hint">{msg}.</div>
               : <div className="sh-hint">{name} has <b>{(p.coins ?? 0).toLocaleString()}</b> coins.</div>}
           </>
         )}
       </motion.div>
       {bought && (
         <div className="sh-bought" style={{ '--rar': RARITY[item.rarity].color }}>
-          <span className="sh-bought-rays" aria-hidden="true" />
           <div className="sh-bought-card">
-            <span className="ag-eyebrow sh-bought-in" style={{ '--i': 0 }}>UNLOCKED</span>
-            <span className="sh-bought-in" style={{ '--i': 1 }}>{item.slot === 'avatar' ? <AvatarBadge cos={{ avatar: item.id }} name={name} size={72} /> : <ItemPreview item={item} name={name} />}</span>
-            <span className="sh-bought-name sh-bought-in" style={{ '--i': 2 }}>{item.name}</span>
+            <span className="ag-eyebrow sh-bought-in">UNLOCKED</span>
+            <span className="sh-bought-in">{item.slot === 'avatar' ? <AvatarBadge cos={{ avatar: item.id }} name={name} size={72} /> : <ItemPreview item={item} name={name} />}</span>
+            <span className="sh-bought-name sh-bought-in">{item.name}</span>
           </div>
         </div>
       )}
@@ -659,7 +658,7 @@ function AppShopApp({ onClose, tab: initialTab = 'featured' }) {
           </>
         ) : tab === 'vault' ? (
           <section className="s3-vault">
-            <header className="s3-vault-head"><h2><IconCrown size={18} /> PRO VAULT</h2><span>{pro ? 'ALL YOURS WITH PRO' : `${ITEMS.filter(i => i.pro).length} LOOKS · INCLUDED WITH PRO`}</span></header>
+            <header className="s3-vault-head"><h2><IconCrown size={18} /> PRO VAULT</h2><span>{pro ? 'INCLUDED WITH PRO' : `${ITEMS.filter(i => i.pro).length} LOOKS, INCLUDED WITH PRO`}</span></header>
             {!pro && <ProCard />}
             <div className="s3-grid">{tiles(ITEMS.filter(i => i.pro))}</div>
           </section>
@@ -686,7 +685,7 @@ function AppShopApp({ onClose, tab: initialTab = 'featured' }) {
       </div>
       <AnimatePresence>{open && <ItemSheet key={open} id={open} name={name} onClose={() => setOpen(null)} onNeedCoins={needCoins} />}</AnimatePresence>
       <AnimatePresence>{invite && (
-        <HubSheet key="invite" eyebrow="FREE COINS" title="Invite a friend" onClose={() => setInvite(false)}>
+        <HubSheet key="invite" title="Invite a friend" onClose={() => setInvite(false)}>
           <p className="hs-line">A friend who joins on {name}'s link and plays a first season pays coins to both accounts.</p>
           <div className="s2-list"><InviteCoins name={name} /></div>
         </HubSheet>
@@ -819,7 +818,7 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
             {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
             {(sells || pro) && (
               <section className="s2-vault" ref={vaultRef}>
-                <header className="s2-vault-head"><h2><IconCrown size={18} /> PRO VAULT</h2><span>{pro ? 'ALL YOURS WITH PRO' : 'INCLUDED WITH BAP PRO'}</span></header>
+                <header className="s2-vault-head"><h2><IconCrown size={18} /> PRO VAULT</h2><span>{pro ? 'INCLUDED WITH PRO' : 'INCLUDED WITH BAP PRO'}</span></header>
                 {!pro && <ProCard />}
                 <Shelf title="THE VAULT" count={`${ITEMS.filter(i => i.pro).length} LOOKS`} className="s2-shelf--vault">{tiles(ITEMS.filter(i => i.pro))}</Shelf>
               </section>
@@ -832,7 +831,7 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
                 <span><b>+{COINS.ring}</b><small>TITLE</small></span>
                 <span><b>+{COINS.award}</b><small>AWARD</small></span>
               </div>
-              <p className="s2-fine">Missions, login streaks, new cards, Blacktop games, achievements and the Builder Pass pay too.</p>
+
             </section>
           </>
         ) : (

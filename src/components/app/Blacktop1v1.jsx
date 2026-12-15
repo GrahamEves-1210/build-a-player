@@ -147,7 +147,7 @@ export function VersusMatchup({ me, opp, oppPos = null, onPick }) {
     </div>
   )
   return (
-    <BlacktopSheet label="1v1 matchup" title="1V1 · FIRST TO 11">
+    <BlacktopSheet label="1v1 matchup" title="1V1, FIRST TO 11">
       <div className="btl-faceoff">
         {side(me, 0, null)}
         {side(opp, 1, oppPos)}
@@ -158,7 +158,7 @@ export function VersusMatchup({ me, opp, oppPos = null, onPick }) {
         {['guard', 'big'].map(pos => (
           <button key={pos} className="btl-pick" onClick={() => { sfx('slot'); haptic('medium'); onPick(pos) }} aria-label={`Join as ${pos === 'big' ? 'big' : 'guard'}`}>
             <b>{pos === 'big' ? 'BIG' : 'GUARD'}</b>
-            <small>{pos === 'big' ? 'PF · C' : 'PG · SG · SF'}</small>
+            <small>{pos === 'big' ? 'PF / C' : 'PG / SG / SF'}</small>
           </button>
         ))}
       </div>
@@ -173,7 +173,7 @@ export function VersusLeaveSheet({ opp, onStay, onLeave }) {
   return (
     <BlacktopSheet label="Leave the 1v1?" title="LEAVE THE 1V1?" onClose={onStay} closeLabel="Stay in the game">
       <div className="bt-t1"><VersusSpot who={who} team={1} sub="STILL ON THE COURT" /></div>
-      <p className="btl-sheet-note">Leaving mid-game counts as a loss on your record, and <WhoName who={who} plate={false} /> takes the W.</p>
+      <p className="btl-sheet-note">Leaving mid-game counts as a loss on the record, and <WhoName who={who} plate={false} /> takes the W.</p>
       <div className="btl-sheet-acts">
         <button className="ag-btn btl-btn" onClick={() => { sfx('tap'); onStay() }}>STAY IN THE GAME</button>
         <button className="ag-btn btl-btn btl-btn--line btl-btn--warn" onClick={() => { sfx('tap'); onLeave() }}>LEAVE &amp; TAKE THE L</button>

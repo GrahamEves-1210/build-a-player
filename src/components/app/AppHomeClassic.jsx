@@ -105,7 +105,7 @@ function PlayerChip({ user, onClick }) {
           {name && <span className="ag-player-title">{p.lvl.title}</span>}
         </span>
         {name && <span className="ag-xpbar"><span style={{ width: `${Math.max(3, p.lvl.pct * 100)}%` }} /></span>}
-        <span className="ag-player-sub">{name ? `${p.lvl.title} · ${p.lvl.into.toLocaleString()}/${p.lvl.need.toLocaleString()} XP` : 'Sign in to earn XP and level up'}</span>
+        <span className="ag-player-sub">{name ? `${p.lvl.title}, ${p.lvl.into.toLocaleString()}/${p.lvl.need.toLocaleString()} XP` : 'Sign in to earn XP and level up'}</span>
       </span>
     </button>
   )
@@ -127,7 +127,7 @@ function LiveCorner({ n }) {
 
 function Hud({ user }) {
   return (
-    <div className="agc-hud ag-pop" style={{ '--d': '0ms' }}>
+    <div className="agc-hud ag-pop">
       <PlayerChip user={user} onClick={() => nav('profile')} />
       <CoinPill className="ag-hud-coins" />
       {/* the old Leaderboards button: today's Ranks page (the dock's Ranks tab) */}
@@ -143,7 +143,7 @@ function SportSwitch({ sport }) {
   // (three sports once soccer is on: SPORTS in AppHome)
   const three = SPORTS.length > 2
   return (
-    <div className={`agc-sport agc-sport--${sport}${three ? ' agc-sport--three' : ''}${SPORTS.length > 3 ? ' agc-sport--four' : ''} ag-pop`} style={{ '--d': '30ms', ...(three ? { '--si': Math.max(0, SPORTS.findIndex(s => s.id === sport)) } : {}) }} role="tablist" aria-label="Sport">
+    <div className={`agc-sport agc-sport--${sport}${three ? ' agc-sport--three' : ''}${SPORTS.length > 3 ? ' agc-sport--four' : ''} ag-pop`} style={{ ...(three ? { '--si': Math.max(0, SPORTS.findIndex(s => s.id === sport)) } : {}) }} role="tablist" aria-label="Sport">
       <span className="agc-sport-thumb" aria-hidden="true" />
       {SPORTS.map(({ id, label, Icon, soon }) => (
         <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon) go(id) }}>
@@ -234,7 +234,7 @@ function CareerArt() {
 
 function ModeCard({ tone, title, badge, onClick, mark: Mark, isNew, delay }) {
   return (
-    <button className={`ag-mode${tone ? ` ag-mode--${tone}` : ''} ag-pop`} style={{ '--d': delay }} onClick={onClick}>
+    <button className={`ag-mode${tone ? ` ag-mode--${tone}` : ''} ag-pop`} onClick={onClick}>
       {Mark && <span className="agc-mode-mark"><Mark size={92} /></span>}
       {isNew && <span className="agc-mode-new">NEW</span>}
       <span className="agc-mode-title">{title}</span>
@@ -262,11 +262,11 @@ function PlayersOfDay() {
   const t = myToday()
   const inTop = !!rows?.some(r => r.id === me)
   return (
-    <section className="agc-potd ag-pop" style={{ '--d': '420ms' }} aria-label="Players of the Day">
+    <section className="agc-potd ag-pop" aria-label="Players of the Day">
       <div className="agc-potd-head">
         <span className="agc-potd-crown"><IconCrown size={18} /></span>
         <span className="agc-potd-titles">
-          <span className="ag-eyebrow">TODAY · EVERY MODE</span>
+
           <b className="agc-potd-title">PLAYERS OF THE DAY</b>
           <small className="agc-potd-pay">Top {POTD_COINS.length} at midnight ET win {POTD_COINS.map(n => n.toLocaleString()).join(' / ')} coins</small>
         </span>
@@ -296,7 +296,7 @@ function PlayersOfDay() {
       {!rows && !failed && <p className="agc-potd-mine" aria-hidden="true"><i className="sk-b potd-sk-mine" style={skDelay(5)} /></p>}
       {rows && !inTop && (
         <p className="agc-potd-mine">{me
-          ? <>{getUsername(p.user) || 'Player'} today: <b>{t.xp.toLocaleString()} XP</b> · {t.g} {t.g === 1 ? 'game' : 'games'}{rows.length === POTD_COINS.length ? <> · {Math.max(0, (rows[rows.length - 1].cos.today.xp ?? 0) - t.xp + 1).toLocaleString()} XP to make the top {POTD_COINS.length}</> : null}</>
+          ? <>{getUsername(p.user) || 'Guest'} today: <b>{t.xp.toLocaleString()} XP</b>, {t.g} {t.g === 1 ? 'game' : 'games'}{rows.length === POTD_COINS.length ? <>, {Math.max(0, (rows[rows.length - 1].cos.today.xp ?? 0) - t.xp + 1).toLocaleString()} XP to make the top {POTD_COINS.length}</> : null}</>
           : 'Sign in to get on the board.'}</p>
       )}
     </section>
@@ -368,12 +368,12 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
     : isSoccer
     ? [{ pos: 'st', label: 'ST', sub: 'Striker' }, { pos: 'gk', label: 'GK', disabled: true }]
     : isBucket
-    ? [{ pos: 'guard', label: 'GUARD', sub: 'PG · SG · SF' }, { pos: 'big', label: 'BIG', sub: 'PF · C' }]
+    ? [{ pos: 'guard', label: 'GUARD', sub: 'PG / SG / SF' }, { pos: 'big', label: 'BIG', sub: 'PF / C' }]
     : NFL_POSITIONS
 
   const fig = NFL_FIGURE[position] ?? NFL_FIGURE.qb
   const posShort = isBaseball ? (position === 'pit' ? 'PIT' : 'BAT') : isSoccer ? 'ST' : isBucket ? (position === 'big' ? 'BIG' : 'GUARD') : position.toUpperCase()
-  const posName = isBaseball ? BASEBALL_POS[position]?.word ?? 'Batter' : isSoccer ? 'Striker' : isBucket ? (position === 'big' ? 'PF · C' : 'PG · SG · SF') : NFL_NAMES[position]
+  const posName = isBaseball ? BASEBALL_POS[position]?.word ?? 'Batter' : isSoccer ? 'Striker' : isBucket ? (position === 'big' ? 'PF / C' : 'PG / SG / SF') : NFL_NAMES[position]
   const sqBuilt = squad ? squad.slots.filter(s => s.build).length : 0
   const sqLast = squad?.seasons?.[squad.seasons.length - 1] ?? null
   const btLive = !!blacktop && blacktop.phase !== 'idle'
@@ -389,7 +389,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           <SportSwitch sport={sport} />
         </div>
 
-        <div className="agc-brand ag-pop" style={{ '--d': '60ms' }}>
+        <div className="agc-brand ag-pop">
           <OnlineNow />
           <img src="/bap-mark.webp" alt="" className="agc-brand-mark" draggable={false} />
           <div className="agc-wordmark">
@@ -401,7 +401,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
         </div>
 
         {/* Character-select stage under stadium lights */}
-        <div className="agc-stage ag-pop" style={{ '--d': '120ms' }}>
+        <div className="agc-stage ag-pop">
           <div className="agc-stage-photo" />
           <div className="agc-stage-beam" />
           <div className={`agc-figure agc-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position}>
@@ -422,7 +422,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
         </div>
 
         {/* Position select */}
-        <div className={`ag-positions${isBucket || isSoccer || isBaseball ? ' ag-positions--two' : ''} ag-pop`} style={{ '--d': '180ms' }} role="tablist" aria-label="Position">
+        <div className={`ag-positions${isBucket || isSoccer || isBaseball ? ' ag-positions--two' : ''} ag-pop`} role="tablist" aria-label="Position">
           {positions.map(o => {
             const on = o.pos === position
             if (o.disabled) {
@@ -446,7 +446,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
 
         {/* a build in progress: PLAY is Home now, so it waits here, right above the modes */}
         {resume && (
-          <button className="ag-resume ag-resume--top ag-pop" style={{ '--d': '200ms' }} onClick={resume.onClick}>
+          <button className="ag-resume ag-resume--top ag-pop" onClick={resume.onClick}>
             <span className="ag-resume-icon"><IconPlay size={18} /></span>
             <span className="ag-card-txt">
               <span className="ag-eyebrow">BUILD IN PROGRESS</span>
@@ -465,8 +465,8 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
         <div className="ag-extras">
           {/* College Football: a football mode, first and full width (logos only: lib/cfbLive.js) */}
           {!isBucket && !isSoccer && !isBaseball && onCFB && (
-            <button className="ag-way ag-mc ag-mc--cfb ag-cfb--classic ag-pop" style={{ '--d': '240ms', gridColumn: '1 / -1' }} onClick={onCFB}>
-              <span className="ag-mc-head"><b>COLLEGE FOOTBALL</b><small>Conference spin · Heisman race</small></span>
+            <button className="ag-way ag-mc ag-mc--cfb ag-cfb--classic ag-pop" style={{ gridColumn: '1 / -1' }} onClick={onCFB}>
+              <span className="ag-mc-head"><b>COLLEGE FOOTBALL</b><small>Conference spin, Heisman race</small></span>
               <span className="ag-cfb-band" aria-hidden="true">
                 {CFB_CARD_SCHOOLS.map(sc => <img key={sc} src={`/logos/cfb/${sc}.png`} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
               </span>
@@ -474,8 +474,8 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           )}
           {/* College Basketball: the same card on basketball's Home (logos only: lib/cbbLive.js) */}
           {isBucket && onCBB && (
-            <button className="ag-way ag-mc ag-mc--cfb ag-mc--cbb ag-cfb--classic ag-pop" style={{ '--d': '240ms', gridColumn: '1 / -1' }} onClick={onCBB}>
-              <span className="ag-mc-head"><b>COLLEGE BASKETBALL</b><small>Conference spin · March Madness</small></span>
+            <button className="ag-way ag-mc ag-mc--cfb ag-mc--cbb ag-cfb--classic ag-pop" style={{ gridColumn: '1 / -1' }} onClick={onCBB}>
+              <span className="ag-mc-head"><b>COLLEGE BASKETBALL</b><small>Conference spin, March Madness</small></span>
               <span className="ag-cfb-band" aria-hidden="true">
                 {CBB_CARD_LOGOS.map(sc => <img key={sc} src={sc} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
               </span>
@@ -484,36 +484,36 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           {/* Basketball: Blacktop is the online hub — 3v3 lobbies, and 1v1 from inside it.
               Styled like the Blacktop menu it opens: the orange 3V3 / 1V1 tags, warm panel, orange go */}
           {isBucket && onBlacktop && (
-            <button className={`ag-blacktop ag-blacktop--menu ag-pop${btLive ? ' is-live' : ''}`} style={{ '--d': '250ms' }} onClick={onBlacktop}>
+            <button className={`ag-blacktop ag-blacktop--menu ag-pop${btLive ? ' is-live' : ''}`} onClick={onBlacktop}>
               <BlacktopArt />
               <LiveCorner n={btLive ? 0 : here.blacktop} />
               <span className="ag-bt-tags" aria-hidden="true"><span className="bt-mode-tag">2V2</span><span className="bt-mode-tag">3V3</span></span>
               <span className="ag-card-txt">
-                <span className="ag-eyebrow"><RollText text={!btLive ? 'LIVE' : blacktop.phase === 'queue' ? 'IN THE LOBBY' : blacktop.phase === 'build' ? 'LIVE · YOUR SQUAD IS BUILDING' : 'LIVE · GAME ON'} />{btLive ? (blacktop.phase === 'queue' && <> · <RollingNumber value={blacktop.queue} />/6 SPOTS TAKEN</>) : ' · FIRST TO 11'}</span>
+                <span className="ag-eyebrow"><RollText text={!btLive ? 'LIVE' : blacktop.phase === 'queue' ? 'IN THE LOBBY' : blacktop.phase === 'build' ? 'LIVE, SQUAD BUILDING' : 'LIVE, GAME ON'} />{btLive ? (blacktop.phase === 'queue' && <>, <RollingNumber value={blacktop.queue} />/6 SPOTS TAKEN</>) : ', FIRST TO 11'}</span>
                 <span className="ag-card-title">BLACKTOP</span>
-                <span className="ag-card-sub">{btLive ? 'You\'re still in. Jump back to your run.' : (btG || h2h.played) ? `Squads ${btW}–${btG - btW} · 1v1 ${h2h.wins ?? 0}–${h2h.losses ?? 0}${ol.played ? ` · ${tierFor(ol.rating)[1]} ${ol.rating}` : ''}` : '1v1, 2v2 or 3v3. Real players.'}</span>
+                <span className="ag-card-sub">{btLive ? 'Game in progress.' : (btG || h2h.played) ? `Squads ${btW}–${btG - btW}, 1v1 ${h2h.wins ?? 0}–${h2h.losses ?? 0}${ol.played ? `, ${tierFor(ol.rating)[1]} ${ol.rating}` : ''}` : '1v1, 2v2 or 3v3.'}</span>
               </span>
             </button>
           )}
           {onCareer && (
-            <button className={`ag-crmode ag-pop${career ? ' is-live' : ''}`} style={{ '--d': '260ms' }} onClick={onCareer}>
+            <button className={`ag-crmode ag-pop${career ? ' is-live' : ''}`} onClick={onCareer}>
               <CareerArt />
               <span className="ag-card-txt">
-                <span className="ag-eyebrow">{career ? `${career.sport === 'bucket' ? (career.pos === 'big' ? 'BIG' : 'GUARD') : career.pos.toUpperCase()} · ${career.phase === 'college' ? 'IN COLLEGE' : career.phase === 'draft' ? (career.sport === 'soccer' ? 'ACADEMY' : 'DRAFT DAY') : career.phase === 'retired' ? 'CAREER OVER' : `YEAR ${career.year + 1} · AGE ${career.age}`}` : 'MULTI-SEASON · SAVES AS YOU GO'}</span>
+                <span className="ag-eyebrow">{career ? `${career.sport === 'bucket' ? (career.pos === 'big' ? 'BIG' : 'GUARD') : career.pos.toUpperCase()}, ${career.phase === 'college' ? 'IN COLLEGE' : career.phase === 'draft' ? (career.sport === 'soccer' ? 'ACADEMY' : 'DRAFT DAY') : career.phase === 'retired' ? 'CAREER OVER' : `YEAR ${career.year + 1}, AGE ${career.age}`}` : 'NO CAREER YET'}</span>
                 <span className="ag-card-title">CAREER</span>
-                <span className="ag-card-sub">{career ? (career.phase === 'college' ? 'College first: a season or two, then the draft.' : career.phase === 'draft' ? (career.sport === 'soccer' ? 'The academy trials are waiting. Earn a first contract.' : 'The combine is waiting. Go get drafted.') : career.phase === 'season' ? `${career.sport === 'soccer' ? 'Match' : career.sport === 'bucket' || career.sport === 'baseball' ? 'Game' : 'Week'} ${(career.active?.k ?? 0) + 1} with ${career.sport === 'soccer' ? '' : 'the '}${career.fit?.name ?? ''}` : career.phase === 'offseason' ? (career.sport === 'soccer' ? 'The summer: a point to spend, the transfer window' : 'Offseason: a point to spend, a contract to sort') : career.phase === 'retired' ? `${career.seasons.length} seasons. See the legacy, or start a new career.` : `${career.fit?.name ?? ''} · ${career.seasons.length} ${career.seasons.length === 1 ? 'season' : 'seasons'} in`) : isBaseball ? 'Build a player, get drafted, climb to the majors, play a whole career. Cooperstown on the line.' : isSoccer ? 'Build a striker, come through the academy, play a whole career. Legacy on the line.' : 'Build a player, get drafted, play a whole career. Legacy on the line.'}</span>
+                <span className="ag-card-sub">{career ? (career.phase === 'college' ? 'College first: a season or two, then the draft.' : career.phase === 'draft' ? (career.sport === 'soccer' ? 'The academy trials are waiting. Earn a first contract.' : 'The combine is waiting. Go get drafted.') : career.phase === 'season' ? `${career.sport === 'soccer' ? 'Match' : career.sport === 'bucket' || career.sport === 'baseball' ? 'Game' : 'Week'} ${(career.active?.k ?? 0) + 1} with ${career.sport === 'soccer' ? '' : 'the '}${career.fit?.name ?? ''}` : career.phase === 'offseason' ? (career.sport === 'soccer' ? 'The summer: a point to spend, the transfer window' : 'Offseason: a point to spend, a contract to sort') : career.phase === 'retired' ? `${career.seasons.length} seasons. See the legacy, or start a new career.` : `${career.fit?.name ?? ''}, ${career.seasons.length} ${career.seasons.length === 1 ? 'season' : 'seasons'} in`) : isBaseball ? 'Build a player, get drafted, climb to the majors, play a whole career.' : isSoccer ? 'Build a striker, come through the academy, play a whole career.' : 'Build a player, get drafted, play a whole career.'}</span>
               </span>
             </button>
           )}
           {onAuction && (
-            <button className="ag-compete ag-way--auction ag-pop" style={{ '--d': '300ms' }} onClick={onAuction}>
+            <button className="ag-compete ag-way--auction ag-pop" onClick={onAuction}>
               <GavelArt />
               <LiveCorner n={cpHere} />
               <span className="ag-card-txt">
-                <span className="ag-eyebrow">{ol.played ? <>ONLINE · {tierFor(ol.rating)[1].toUpperCase()} · {ol.rating}</> : 'ONLINE · 2–3 BIDDERS · $20 EACH'}</span>
+                <span className="ag-eyebrow">{ol.played ? <>ONLINE, {tierFor(ol.rating)[1].toUpperCase()}, {ol.rating}</> : 'ONLINE, 2–3 BIDDERS, $20 EACH'}</span>
                 <span className="ag-card-title">TRAIT AUCTION</span>
                 <span className="ag-card-sub">{cs?.played
-                  ? `${cs.wins} ${cs.wins === 1 ? 'win' : 'wins'} in ${cs.played} · avg place ${(cs.placeSum / cs.played).toFixed(1)}${cs.streak >= 2 ? ` · ${cs.streak} straight` : ''}`
+                  ? `${cs.wins} ${cs.wins === 1 ? 'win' : 'wins'} in ${cs.played}, avg place ${(cs.placeSum / cs.played).toFixed(1)}${cs.streak >= 2 ? `, ${cs.streak} straight` : ''}`
                   : 'Bid on real players\' traits, slot by slot. Best build takes the room.'}</span>
                 {cs?.played > 0 && <span className="ag-rec"><Form items={cs.recent} mode="compete" /></span>}
               </span>
@@ -521,16 +521,16 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           )}
           {/* Franchise (football, lib/franchiseLive.js): while its switch is on, its row takes SQUAD BUILDER's place */}
           {onFranchise && !isBucket && !isSoccer && !isBaseball ? <FranchiseCardClassic onClick={onFranchise} /> : onSquad && (
-          <button className={`ag-squad ag-pop${squad ? ' is-live' : ''}`} style={{ '--d': '350ms' }} onClick={onSquad}>
+          <button className={`ag-squad ag-pop${squad ? ' is-live' : ''}`} onClick={onSquad}>
             <SquadArt />
             <span className="ag-card-txt">
-              <span className="ag-eyebrow">{!squad ? 'ONE SEASON · YOUR SQUAD'
-                : squad.phase === 'build' ? `BUILDING · ${sqBuilt} OF ${squad.slots.length}`
-                : squad.team ? `${squad.team} · ${squad.slots.length} ${squad.slots.length === 1 ? 'BUILD' : 'BUILDS'}`
-                : `${squad.slots.length} ${squad.slots.length === 1 ? 'BUILD' : 'BUILDS'} · PICK A TEAM`}</span>
+              <span className="ag-eyebrow">{!squad ? 'ONE SEASON'
+                : squad.phase === 'build' ? `BUILDING, ${sqBuilt} OF ${squad.slots.length}`
+                : squad.team ? `${squad.team}, ${squad.slots.length} ${squad.slots.length === 1 ? 'BUILD' : 'BUILDS'}`
+                : `${squad.slots.length} ${squad.slots.length === 1 ? 'BUILD' : 'BUILDS'}, PICK A TEAM`}</span>
               <span className="ag-card-title">SQUAD BUILDER</span>
               <span className="ag-card-sub">{!squad ? 'Build a few players, drop them on a real team, play a season together.'
-                : squad.phase === 'build' ? 'Your squad is waiting on its next build.'
+                : squad.phase === 'build' ? 'The squad is waiting on its next build.'
                 : sqLast && squad.phase === 'result' ? (isSoccer ? `${sqLast.wins}-${sqLast.draws ?? 0}-${sqLast.losses}${sqLast.champion ? ', champions' : ''} with ${sqLast.team}. Run it back.` : `${sqLast.wins}-${sqLast.losses}${sqLast.champion ? ', champions' : sqLast.playoffs ? ', playoffs' : ''} with the ${sqLast.team}. Run it back.`)
                 : 'The season is ready to play.'}</span>
             </span>
@@ -538,7 +538,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           )}
           {isSoccer || isBaseball ? (
             !soon?.salary && (
-              <button className="ag-mini ag-mini--purple ag-pop" style={{ '--d': '380ms', gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
+              <button className="ag-mini ag-mini--purple ag-pop" style={{ gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
                 <span className="ag-mini-flag">DAILY</span>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
                 <span className="ag-mini-sub">{isBaseball ? 'Build on a budget' : 'Build a striker on a budget'}</span>
@@ -546,7 +546,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
             )
           ) : isBucket ? (
             <>
-              <button className="ag-mini ag-mini--purple ag-pop" style={{ '--d': '380ms', gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
+              <button className="ag-mini ag-mini--purple ag-pop" style={{ gridColumn: '1 / -1' }} onClick={() => start('salarycap')}>
                 <span className="ag-mini-flag">DAILY</span>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
                 <span className="ag-mini-sub">Build on a budget</span>
@@ -554,12 +554,12 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
             </>
           ) : (
             <>
-              <button className="ag-mini ag-mini--purple ag-pop" style={{ '--d': '330ms' }} onClick={() => start('salarycap')}>
+              <button className="ag-mini ag-mini--purple ag-pop" onClick={() => start('salarycap')}>
                 <span className="ag-mini-flag">DAILY</span>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconCoin size={17} /> SALARY CAP</span>
                 <span className="ag-mini-sub">Build a QB on a budget</span>
               </button>
-              <button className="ag-mini ag-pop" style={{ '--d': '360ms' }} onClick={onDepthChart}>
+              <button className="ag-mini ag-pop" onClick={onDepthChart}>
                 <span className="ag-mini-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconClipboard size={17} /> THE DEPTH CHART</span>
                 <span className="ag-mini-sub" style={{ color: '#fbbf24' }}>Sort the stars by the stat</span>
               </button>
@@ -582,7 +582,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
       {/* website: get the app (the official badge; hidden until the App Store link is set) */}
       {!IS_APP && APP_STORE_URL && (
         <div className="ag-getapp">
-          <span className="ag-eyebrow">PLAY IT ON YOUR PHONE</span>
+
           <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
             <img src="/badges/app-store.svg" alt="Download on the App Store" width="150" height="50" />
           </a>

@@ -30,7 +30,7 @@ export default function PlayerSheet({ player, isBucket, onClose }) {
       relation={rel?.state ?? null}
       onClose={onClose}
       onRemoved={() => setRel({ state: 'none', reqId: null })}
-      onAdd={async () => { await sendFriendRequest(me, getUsername(p.user) || 'Player', { id: player.id, username: player.username }); setRel({ state: 'sent' }) }}
+      onAdd={async () => { await sendFriendRequest(me, getUsername(p.user) || 'Guest', { id: player.id, username: player.username }); setRel({ state: 'sent' }) }}
       onAccept={async () => { await respondToRequest(rel.reqId, true); setRel({ state: 'friends', reqId: rel.reqId }) }}
     />
   )

@@ -13,14 +13,14 @@ const avg = (n, d, f = 1) => (d ? (n / d).toFixed(f) : '–')
 const ord = n => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] ?? 'th'}`
 
 export const MODES = {
-  compete: { label: 'Trait Auction', Icon: IconPodium, sub: '2–3 bidders · $20 each' },   // (Compete's old pools count here too)
-  bt: { label: 'Blacktop 3v3', Icon: IconHoop, sub: 'Squads · first to 11' },
-  bt2: { label: 'Blacktop 2v2', Icon: IconHoop, sub: 'Guard and a big · first to 11' },
-  h2h: { label: '1v1', Icon: IconVersus, sub: 'Football and basketball' },
-  bt1: { label: 'Blacktop 1v1', Icon: IconVersus, sub: 'One on one · first to 11' },
-  btk: { label: 'King of the Hill', Icon: IconHoop, sub: 'Three players · every man for himself' },
-  h2hB: { label: 'Friend 1v1', Icon: IconVersus, sub: 'With a code · first to 11' },
-  h2hN: { label: 'Football 1v1', Icon: IconVersus, sub: 'Your season against theirs' },
+  compete: { label: 'Trait Auction', Icon: IconPodium },   // (Compete's old pools count here too)
+  bt: { label: 'Blacktop 3v3', Icon: IconHoop },
+  bt2: { label: 'Blacktop 2v2', Icon: IconHoop },
+  h2h: { label: '1v1', Icon: IconVersus },
+  bt1: { label: 'Blacktop 1v1', Icon: IconVersus },
+  btk: { label: 'King of the Hill', Icon: IconHoop },
+  h2hB: { label: 'Friend 1v1', Icon: IconVersus },
+  h2hN: { label: 'Football 1v1', Icon: IconVersus },
 }
 
 // Last 10 results as dots: W/L, or a Compete place (1 gold, 2–3 green, 4–5 grey)
@@ -40,7 +40,7 @@ export function Streak({ n, best }) {
   if (!n && !best) return null
   return (
     <span className={`ol-streak${n >= 2 ? ' is-hot' : ''}`}>
-      <IconFlame size={13} />{n >= 2 ? `${n} straight` : n === 1 ? '1 win' : 'no streak'}{best >= 2 ? <small> · best {best}</small> : null}
+      <IconFlame size={13} />{n >= 2 ? `${n} straight` : n === 1 ? '1 win' : 'no streak'}{best >= 2 ? <small>, best {best}</small> : null}
     </span>
   )
 }
@@ -67,7 +67,7 @@ export function RatingHero({ compact = false }) {
       <div className="ol-bar"><span style={{ width: `${next ? Math.max(3, pct(into, span)) : 100}%` }} /></div>
       <div className="ol-hero-foot">
         <span>{next ? <>{next[0] - o.rating} to <b>{next[1]}</b></> : <>Top of the ladder</>}</span>
-        <span>Best <b>{o.best}</b> · {o.played} online {o.played === 1 ? 'game' : 'games'}</span>
+        <span>Best <b>{o.best}</b>, {o.played} online {o.played === 1 ? 'game' : 'games'}</span>
       </div>
     </div>
   )
@@ -120,12 +120,12 @@ export function ModeStats({ mode, full = false }) {
     <div className={`ol-mode ol-mode--${mode}${full ? ' is-full' : ''}`}>
       <div className="ol-mode-head">
         <span className="ol-mode-ico"><M.Icon size={16} /></span>
-        <span className="ol-mode-title"><b>{M.label.toUpperCase()}</b><small>{M.sub}</small></span>
+        <span className="ol-mode-title"><b>{M.label.toUpperCase()}</b></span>
         <Streak n={streak} best={best} />
       </div>
       <div className="ol-cells">{cells.map(([k, v]) => <span key={k} className="ol-cell"><b>{v}</b><small>{k}</small></span>)}</div>
       {line && <div className="ol-line" aria-label="Per game">{line.map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)}</div>}
-      <div className="ol-mode-foot"><small>{form?.length ? `LAST ${form.length}${mode === 'compete' ? ' · PLACE' : ''}` : 'LAST GAMES'}</small><Form items={form} mode={mode} /></div>
+      <div className="ol-mode-foot"><small>{form?.length ? `LAST ${form.length}${mode === 'compete' ? ' PLACES' : ''}` : 'LAST GAMES'}</small><Form items={form} mode={mode} /></div>
     </div>
   )
 }
@@ -163,7 +163,7 @@ export default function OnlineRecord({ mode, modes = null, compact = true, title
   const list = modes ?? [mode]
   if (!compact) return <><RatingHero />{list.map(m => <ModeStats key={m} mode={m} full />)}</>
   return (
-    <div className="ol-card ag-pop" style={{ '--d': '60ms' }}>
+    <div className="ol-card ag-pop">
       <button className="ol-card-head" onClick={() => nav('online')}>
         <span className="ag-eyebrow">{title ?? 'ONLINE RECORD'}</span>
         <span className="ol-card-rating"><TierChip rating={o.rating} /><b>{o.rating}</b><IconArrow size={13} /></span>
@@ -188,14 +188,14 @@ export function OnlineTierLadder() {
 
 // Lobbies: are we on the live server, or only this device?
 export function LinkPill({ link, onRetry, room = null }) {
-  if (link === 'live') return <span className="ol-link is-live"><i />LIVE{room ? ` · ${room}` : ''}</span>
+  if (link === 'live') return <span className="ol-link is-live"><i />LIVE{room ? `, ${room}` : ''}</span>
   if (link === 'local') return (
     <span className="ol-link is-local">
-      <i />NOT ON THE LIVE SERVER · ONLY THIS DEVICE
+      <i />COULDN'T CONNECT
       {onRetry && <button onClick={onRetry}>RETRY</button>}
     </span>
   )
-  return <span className="ol-link is-connecting"><i />CONNECTING…{room ? ` · ${room}` : ''}</span>
+  return <span className="ol-link is-connecting"><i />CONNECTING…{room ? `, ${room}` : ''}</span>
 }
 
 // Result screens: what this game did to your rating, and what you set
@@ -207,10 +207,10 @@ export function RatingLine({ mode, noMvp = false }) {
   const up = lo.delta >= 0
   return (
     <div className="ol-result">
-      <span className={`ol-delta ${up ? 'is-up' : 'is-down'}`}><b>{up ? '+' : ''}{lo.delta}</b> RATING · {lo.rating} <TierChip rating={lo.rating} /></span>
+      <span className={`ol-delta ${up ? 'is-up' : 'is-down'}`}><b>{up ? '+' : ''}{lo.delta}</b> RATING, NOW {lo.rating} <TierChip rating={lo.rating} /></span>
       {(lo.up || lo.streak >= 2 || lo.pbOvr || lo.highPts || (lo.mvp && !noMvp)) && (
         <span className="ol-callouts">
-          {lo.up && <span className="ol-callout ol-callout--tier"><IconStar size={12} /> TIER UP · {lo.tier.toUpperCase()}</span>}
+          {lo.up && <span className="ol-callout ol-callout--tier"><IconStar size={12} /> TIER UP: {lo.tier.toUpperCase()}</span>}
           {lo.streak >= 2 && <span className="ol-callout ol-callout--hot"><IconFlame size={12} /> {lo.streak} STRAIGHT</span>}
           {lo.pbOvr && <span className="ol-callout"><IconTrophy size={12} /> NEW BEST OVR</span>}
           {lo.highPts && <span className="ol-callout"><IconTrophy size={12} /> CAREER HIGH</span>}

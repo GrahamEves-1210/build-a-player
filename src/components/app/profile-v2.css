@@ -95,7 +95,7 @@ html:is(.is-app, .ag-page) .prf-actions { padding-block: 14px; }
   .pf2-sidenav button b { font-family: var(--bap-label); font-weight: 400; font-size: 17px; letter-spacing: .1em; }
   .pf2-sidenav button small { font-family: var(--bap-body); font-size: 13px; color: var(--bap-text-3); }
   @media (hover: hover) and (pointer: fine) { .pf2-sidenav button:hover { background: var(--bap-s2); color: var(--bap-text-1); } }
-  .pf2-sidenav button.is-on { background: var(--bap-s2); color: var(--bap-text-1); box-shadow: inset 3px 0 0 var(--bap-accent); }
+  .pf2-sidenav button.is-on { background: var(--bap-s2); color: var(--bap-text-1); }
 }
 /* the best builds rail reads as one that scrolls: it fades at the right edge instead of cutting a card in half */
 html:is(.is-app, .ag-page) .tc-rail { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-right: 40px; }

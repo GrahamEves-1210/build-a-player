@@ -246,7 +246,7 @@ const Art = ({ src, cls }) => <img className={`ag-art ${cls}`} src={`/modes/${sr
 function CFBCard({ onClick, small = false }) {
   return (
     <button className={`ag-way ag-mc ag-mc--cfb${small ? ' ag-mc--cfb-sm' : ''}`} onClick={onClick}>
-      <span className="ag-mc-head"><b>COLLEGE FOOTBALL</b><small>All FBS schools<span className="ag-cfb-l2"><i> · </i>Spin by conference</span></small></span>
+      <span className="ag-mc-head"><b>COLLEGE FOOTBALL</b><small>All FBS schools<span className="ag-cfb-l2"><i>, </i>Spin by conference</span></small></span>
       <span className="ag-cfb-band" aria-hidden="true">
         {(small ? CFB_CARD_SCHOOLS.slice(0, 4) : CFB_CARD_SCHOOLS).map(s => <img key={s} src={`/logos/cfb/${s}.png`} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
       </span>
@@ -258,9 +258,9 @@ function CFBCard({ onClick, small = false }) {
 const cbbLine = () => {
   try {
     const s = JSON.parse(localStorage.getItem('bap_cbb_seasons'))?.[0]
-    if (s?.teamName) return `${s.teamName} ${s.record}${s.title ? ', national champs' : s.finish && s.finish !== 'No postseason' ? ` · ${s.finish}` : ''}`
+    if (s?.teamName) return `${s.teamName} ${s.record}${s.title ? ', national champs' : s.finish && s.finish !== 'No postseason' ? `, ${s.finish}` : ''}`
   } catch {}
-  return 'Conference spin · March Madness'
+  return 'Conference spin, March Madness'
 }
 function CBBCard({ onClick, small = false }) {
   const [line] = useState(cbbLine)
@@ -454,7 +454,7 @@ function PlayersOfDay() {
       {!rows && !failed && <p className="ag-potd-mine" aria-hidden="true"><i className="sk-b potd-sk-mine" style={skDelay(5)} /></p>}
       {rows && !inTop && (
         <p className="ag-potd-mine">{me
-          ? <>{getUsername(p.user) || 'Player'} today: <b>{t.xp.toLocaleString()} XP</b> · {t.g} {t.g === 1 ? 'game' : 'games'}{rows.length === POTD_COINS.length ? <> · {Math.max(0, (rows[rows.length - 1].cos.today.xp ?? 0) - t.xp + 1).toLocaleString()} XP to make the top {POTD_COINS.length}</> : null}</>
+          ? <>{getUsername(p.user) || 'Guest'} today: <b>{t.xp.toLocaleString()} XP</b>, {t.g} {t.g === 1 ? 'game' : 'games'}{rows.length === POTD_COINS.length ? <>. {Math.max(0, (rows[rows.length - 1].cos.today.xp ?? 0) - t.xp + 1).toLocaleString()} XP to make the top {POTD_COINS.length}</> : null}</>
           : 'Sign in to get on the board.'}</p>
       )}
     </section>
@@ -561,7 +561,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     : isSoccer
     ? [{ pos: 'st', label: 'ST', sub: 'STRIKER' }, { pos: 'gk', label: 'GK', sub: 'COMING SOON', locked: true }]
     : isBucket
-    ? [{ pos: 'guard', label: 'GUARD', sub: 'PG · SG · SF' }, { pos: 'big', label: 'BIG', sub: 'PF · C' }]
+    ? [{ pos: 'guard', label: 'GUARD', sub: 'PG / SG / SF' }, { pos: 'big', label: 'BIG', sub: 'PF / C' }]
     : [...POS_OPTIONS.filter(o => !o.disabled), ...POS_OPTIONS.filter(o => (o.pos === 'lb' && LB_SOON) || (o.pos === 'ol' && OL_SOON)).map(o => ({ ...o, soon: true, locked: true })), ...(K_SOON ? [KICKER_SOON] : [])]   // (LB and OL while they're coming soon: locked, at the end of their side)
   // football: the positions split by side of the ball, one side's bar at a time (the defense front to back, a
   // position still coming at the end); the side switch sits on top of the bar
@@ -623,14 +623,14 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     : career.phase === 'college' ? ((career.college?.seasons?.length ? career.college.seasons[career.college.seasons.length - 1].schoolName : null) ? `In college: ${(career.college?.seasons?.length ? career.college.seasons[career.college.seasons.length - 1].schoolName : null)}` : 'Recruiting')
     : career.phase === 'draft' ? (career.sport === 'soccer' ? 'Academy trials' : 'Draft day')
     : career.phase === 'season' ? `${career.sport === 'soccer' ? 'Match' : career.sport === 'bucket' || career.sport === 'baseball' ? 'Game' : 'Week'} ${(career.active?.k ?? 0) + 1} with ${career.sport === 'soccer' ? '' : 'the '}${career.fit?.name ?? ''}`
-    : career.phase === 'offseason' ? `Year ${career.year + 1} · offseason`
+    : career.phase === 'offseason' ? `Year ${career.year + 1} offseason`
     : career.phase === 'retired' ? `Retired after ${career.seasons.length}`
-    : `${career.fit?.name ?? ''} · ${career.seasons.length} ${career.seasons.length === 1 ? 'season' : 'seasons'} in`
-  const auLine = '2–3 bidders · $20 each'
-  const btStatus = !btLive ? null : blacktop.phase === 'queue' ? `In the lobby · ${blacktop.queue}/${blacktop.of ?? 4}` : blacktop.phase === 'build' ? 'Building' : 'Game on'
-  const btLine = btStatus ?? ((btG || h2h.played) ? `Squads ${btW}–${btG - btW} · 1v1 ${h2h.wins ?? 0}–${h2h.losses ?? 0}${ol.played ? ` · ${tierFor(ol.rating)[1]} ${ol.rating}` : ''}` : '1v1, 2v2, King of the Hill')
+    : `${career.fit?.name ?? ''}, ${career.seasons.length} ${career.seasons.length === 1 ? 'season' : 'seasons'} in`
+  const auLine = '2–3 bidders, $20 each'
+  const btStatus = !btLive ? null : blacktop.phase === 'queue' ? `In the lobby, ${blacktop.queue}/${blacktop.of ?? 4}` : blacktop.phase === 'build' ? 'Building' : 'Game on'
+  const btLine = btStatus ?? ((btG || h2h.played) ? `Squads ${btW}–${btG - btW}, 1v1 ${h2h.wins ?? 0}–${h2h.losses ?? 0}${ol.played ? `, ${tierFor(ol.rating)[1]} ${ol.rating}` : ''}` : '1v1, 2v2, King of the Hill')
   const sqLine = !squad ? (isBaseball ? 'Build the lineup' : isSoccer ? 'Build the front line' : 'Build your whole team')
-    : squad.phase === 'build' ? `Building · ${sqBuilt} of ${squad.slots.length}`
+    : squad.phase === 'build' ? `Building, ${sqBuilt} of ${squad.slots.length}`
     : sqLast && squad.phase === 'result' ? (isSoccer
       ? `${sqLast.team} ${sqLast.wins}-${sqLast.draws ?? 0}-${sqLast.losses}${sqLast.champion ? (sqLast.pool === 'alltime' ? ', world champions' : ', champions') : ''}`
       : `${sqLast.team} ${sqLast.wins}-${sqLast.losses}${sqLast.champion ? ', champions' : sqLast.playoffs ? ', playoffs' : ''}`)
@@ -725,7 +725,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
         /* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */
         onFinalDrive && DRILL_LIVE
-          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive-upd') ? null : 'UPDATED'} line="Today's drive · Daily" onClick={() => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() }}><DriveArt /></ModeArt>
+          ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={IS_APP && modeSeen('drive-upd') ? null : 'UPDATED'} line="Today's drive" onClick={() => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() }}><DriveArt /></ModeArt>
           : <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>,
       ])}
     </section>
@@ -833,7 +833,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       <>
         <button className={`ag-start${pool === 'all-time' ? ' is-gold' : ''}`} onClick={() => start(pool)}>
           <b>PLAY</b>
-          <small>{posShort} · {isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</small>
+          <small>{posShort}, {isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</small>
         </button>
 
       </>
@@ -865,7 +865,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       ),
       isBucket && hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
       !isBucket && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
-      !isBucket && onFinalDrive && DRILL_LIVE && <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive-upd') ? null : 'UPDATED'} line="Today's drive · Daily" onClick={go('drive-upd', onFinalDrive)}><DriveArt /></ModeArt>,
+      !isBucket && onFinalDrive && DRILL_LIVE && <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag={modeSeen('drive-upd') ? null : 'UPDATED'} line="Today's drive" onClick={go('drive-upd', onFinalDrive)}><DriveArt /></ModeArt>,
       onAuction && <AuctionCard key="auction" small rail line={auLine} live={auHere} onClick={onAuction} />,
       <button key="salary" className="ag-way ag-mc ag-mc--salary ag-way--quick is-small" onClick={() => startRef.current('salarycap')}>
         <span className="ag-mc-head"><b>SALARY CAP</b><small>Daily grid</small></span>
@@ -908,7 +908,6 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             <BoardOnce />
             {APP_STORE_URL && (
               <div className="ag-getapp">
-                <span className="ag-eyebrow">PLAY IT ON YOUR PHONE</span>
                 <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
                   <img src="/badges/app-store.svg" alt="Download on the App Store" width="150" height="50" />
                 </a>
@@ -918,7 +917,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </div>
         )}
         <BonusBall sport={sport} />
-        <HomeSheet open={sheet === 'modes'} onClose={close} eyebrow="MORE WAYS TO PLAY" title="All modes" className="ovh-sheet--modes">
+        <HomeSheet open={sheet === 'modes'} onClose={close} title="All modes" className="ovh-sheet--modes">
           <div className={`ovh-modes ag-home--${sport}`} onClick={e => { if (e.target.closest('button')) close() }}>{modes}</div>
           {IS_APP && (
             <div className="ovh-legal">
@@ -927,7 +926,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             </div>
           )}
         </HomeSheet>
-        <HomeSheet open={sheet === 'potd'} onClose={close} eyebrow="TODAY · EVERY MODE" title="Players of the Day" className="ovh-sheet--potd">
+        <HomeSheet open={sheet === 'potd'} onClose={close} title="Players of the Day" className="ovh-sheet--potd">
           <BoardOnce />
         </HomeSheet>
         <Tutorial onGuided={() => onStart('classic', isBaseball ? 'bat' : isSoccer ? 'st' : isBucket ? 'guard' : 'qb')} />
@@ -981,7 +980,6 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       {/* website: get the app (the official badge; hidden until the App Store link is set) */}
       {!IS_APP && APP_STORE_URL && (
         <div className="ag-getapp">
-          <span className="ag-eyebrow">PLAY IT ON YOUR PHONE</span>
           <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
             <img src="/badges/app-store.svg" alt="Download on the App Store" width="150" height="50" />
           </a>

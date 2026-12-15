@@ -13,11 +13,9 @@ export default function UpdateGate() {
   if (s.status === 'hard') return (
     <div className="inf-update-wall" role="alertdialog" aria-modal="true" aria-labelledby="inf-update-title">
       <div className="inf-crash-card">
-        <div className="inf-crash-kicker">NEW VERSION</div>
         <div className="inf-crash-title" id="inf-update-title">Update required</div>
-        <p className="inf-crash-sub">This version of Build-A-Player is too old to keep playing. Grab the update to get back in the game. Your progress comes with you.</p>
+        <p className="inf-crash-sub">Update Build-A-Player to keep playing. Progress carries over.</p>
         <button className="inf-btn" onClick={openStore}>UPDATE</button>
-        {s.current && <div className="inf-update-ver">You have {s.current}{s.latest ? ` · Latest ${s.latest}` : ''}</div>}
       </div>
     </div>
   )
@@ -26,7 +24,7 @@ export default function UpdateGate() {
     <div className="inf-update-card" role="status">
       <div className="inf-update-text">
         <b>Update available</b>
-        <span>{s.latest ? `Version ${s.latest} is out.` : 'A new version is out.'} New stuff and fixes.</span>
+        <span>An update is ready in the store.</span>
       </div>
       <button className="inf-btn inf-btn--sm" onClick={openStore}>UPDATE</button>
       <button className="inf-x" aria-label="Dismiss" onClick={dismissUpdate}>

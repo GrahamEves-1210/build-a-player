@@ -44,7 +44,7 @@ export default function OfflineBanner() {
   return (
     <div className={`inf-offline${online ? ' inf-offline--back' : ''}`} role="status" aria-live="polite">
       <span className="inf-offline-dot" />
-      {online ? 'Back online' : 'You’re offline. Your games still save on this device.'}
+      {online ? 'Back online' : 'Offline. Games still save.'}
     </div>
   )
 }

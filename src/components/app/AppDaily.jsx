@@ -92,10 +92,10 @@ function Streak({ p }) {
         {waiting ? <b>{waiting === 1 ? 'A reward is' : `${waiting} rewards are`} ready to claim</b>
           : next ? <>Day {next.days} reward in <b>{next.days - st.count} day{next.days - st.count === 1 ? '' : 's'}</b></>
           : <b>Every reward claimed. Keep it alive.</b>}
-        <small>Miss a day without a freeze and it starts over at day 1.</small>
+
       </p>
       {IS_APP && p.signedIn && streakLost() && (
-        <WatchVideo className="ag-streak-restore" label={`WATCH VIDEO · SAVE THE ${streakLost().count}-DAY STREAK`} sub="It broke. A short video ad brings it back, as if the day was never missed. Once a week."
+        <WatchVideo className="ag-streak-restore" label={`SAVE THE ${streakLost().count}-DAY STREAK`} sub="Watch a short video to bring it back. Once a week."
           onReward={() => restoreStreak()} />
       )}
       <div className="ag-streak-track">
@@ -122,12 +122,12 @@ function Streak({ p }) {
 
 // why a finished Daily isn't on the board (lib/progress.js dailyWhy)
 const WHY = {
-  scouted: "Not on the board: today's Daily was already played on this device.",
-  spins: "Not on the board: this build doesn't match today's spins, so the server couldn't count it.",
+  scouted: "Not on the board: today's Daily was already played here.",
+  spins: "Not on the board: this build doesn't match today's spins.",
   ratings: "Not on the board: a rating in this build doesn't match today's ratings.",
   day: "Not on the board: the run finished after today's Daily closed.",
-  check: "Not on the board: the server couldn't verify this run.",
-  error: 'Not on the board yet: the score never reached the server.',
+  check: "Not on the board: this run couldn't be checked.",
+  error: "Not on the board yet. Couldn't connect.",
 }
 
 // Today's Daily Challenge board: the hero shows the player's rank from it, the standings list it
@@ -142,13 +142,13 @@ function Challenge({ p, sport, dc, board }) {
   // the day's sport: the side that plays it (the other side sends the player over)
   const daySport = dc.sport === 'bucket' ? 'bucket' : 'nfl'
   const play = () => { if (daySport === sport) nav('daily-challenge'); else goSport(daySport, { query: 'daily=1' }) }
-  const label = `${dc.pos.toUpperCase()} · ${dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
+  const label = `${dc.pos.toUpperCase()}, ${dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
   return (
     <section className="ag-challenge dv2-challenge">
       <div className="ag-challenge-hero">
-        <span className="ag-eyebrow">DAILY CHALLENGE · {daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</span>   {/* (one challenge a day: football and basketball days take turns) */}
+        <span className="ag-eyebrow">DAILY CHALLENGE, {daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</span>   {/* (one challenge a day: football and basketball days take turns) */}
         <span className="ag-challenge-title">{label}</span>
-        <span className="ag-challenge-sub">Everyone gets the same spins today. One run: no resets, and leaving mid-run ends the day.</span>
+        <span className="ag-challenge-sub">Same spins for everyone. One run, no resets.</span>
         {dc.done ? (
           <div className="ag-challenge-result">
             {dc.forfeit ? <span><b>LEFT</b> no score today</span> : <span><b>{dailyScore({ ovr: dc.ovr, ovr_exact: dc.ovrExact })}</b> OVR</span>}
@@ -180,7 +180,7 @@ function BoardRows({ p, board, total = false }) {
       {board?.rows.slice(0, 10).map((r, i) => (
         <div key={r.user_id} className={`ag-board-row${r.user_id === p.user?.id ? ' is-me' : ''}`}>
           <span className={`ag-board-rank ag-board-rank--${i + 1}`}>{i + 1}</span>
-          <span className="ag-board-name"><AvatarBadge name={r.username} uid={r.user_id} size={24} /><NameTag name={r.username || 'Player'} uid={r.user_id} />{days(r)}</span>
+          <span className="ag-board-name"><AvatarBadge name={r.username} uid={r.user_id} size={24} /><NameTag name={r.username || 'Guest'} uid={r.user_id} />{days(r)}</span>
           <span className="ag-board-ovr">{val(r)}</span>
         </div>
       ))}
@@ -198,10 +198,10 @@ function BoardRows({ p, board, total = false }) {
 function DailyBoard({ p, board }) {
   return (
     <div className="ag-board">
-      <div className="ag-board-head"><span>TODAY'S DAILY CHALLENGE · TOP BUILDS</span><span>OVR</span></div>
+      <div className="ag-board-head"><span>TODAY'S DAILY CHALLENGE, TOP BUILDS</span><span>OVR</span></div>
       {board == null && <SkRows n={8} label="Loading the board" />}
-      {board?.error && <div className="ag-board-empty">The board opens soon — the score is kept on this device.</div>}
-      {board && !board.error && board.rows.length === 0 && <EmptyState kind="podium" title="No scores yet">The first Daily finished today takes #1.</EmptyState>}
+      {board?.error && <div className="ag-board-empty">Couldn't load the board.</div>}
+      {board && !board.error && board.rows.length === 0 && <EmptyState kind="podium" title="No scores yet" />}
       <BoardRows p={p} board={board} />
     </div>
   )
@@ -221,9 +221,9 @@ function WeeklyCup({ p }) {
       <div className="ag-cup-head">
         <span className="ag-cup-trophy" aria-hidden="true">{cup && <ItemPreview item={cup} name={getUsername(p.user) || 'Guest'} />}</span>
         <span className="ag-cup-titles">
-          <span className="ag-eyebrow">WEEKLY CUP · ENDS {fmtDay(weekEnds()).toUpperCase()}</span>
-          <b>Every Daily counts</b>
-          <small>Daily OVRs add up, Monday to Sunday. The top 10 win coins and the Cup Contender avatar.</small>
+          <span className="ag-eyebrow">ENDS {fmtDay(weekEnds()).toUpperCase()}</span>
+          <b>Weekly Cup</b>
+          <small>Daily OVRs add up, Monday to Sunday.</small>
         </span>
       </div>
       <div className="ag-cup-prizes">
@@ -282,7 +282,7 @@ function Missions({ p }) {
               </span>
               {done && !m.claimed
                 ? <button className="ag-btn ag-mission-claim" onClick={e => claim(m.id, e.currentTarget)}>{p.signedIn ? <span className="gain"><XpIco /> +{def.xp}</span> : 'SIGN IN'}</button>
-                : <span className="ag-mission-xp">{m.claimed ? 'DONE' : <>{m.n}/{def.goal}{p.signedIn ? <> · <span className="gain"><XpIco /> {def.xp}</span></> : ''}</>}</span>}
+                : <span className="ag-mission-xp">{m.claimed ? 'DONE' : <>{m.n}/{def.goal}{p.signedIn ? <>, <span className="gain"><XpIco /> {def.xp}</span></> : ''}</>}</span>}
             </div>
           )
         })}

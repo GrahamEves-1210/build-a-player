@@ -51,7 +51,7 @@ export function FlipEdge({ side, build, types, attrMap, onFlip, waiting = null, 
         <span className="ag-edge-grip" />
         <span className="ag-edge-row">
           <span className="ag-edge-go"><IconArrow size={14} style={{ transform: 'rotate(180deg)' }} /> SPIN</span>
-          <span className="ag-edge-status">{complete ? 'Build complete — simulate below' : waiting ? `${waiting} is waiting — pick a trait` : 'Spin for the next trait'}</span>
+          <span className="ag-edge-status">{complete ? 'Build complete. Simulate below' : waiting ? `${waiting} is waiting. Pick a trait` : 'Spin for the next trait'}</span>
           <span className="ag-edge-count"><b>{filled}</b>/{types.length}</span>
         </span>
       </button>
@@ -80,7 +80,7 @@ export function FlipEdge({ side, build, types, attrMap, onFlip, waiting = null, 
       {coach && (
         <span className="ag-coach">
           <span className="ag-coach-hand" />
-          Swipe left, or tap this edge, to turn the card over and see your build
+          Swipe left, or tap this edge, to turn the card over and see the build
         </span>
       )}
     </button>
@@ -183,7 +183,7 @@ export function StackEdge({ view, build, types, attrMap, onFlip, waiting = null,
   const onBuild = view === 'build'
   return (
     <button className={`ag-edge ag-sedge${onBuild ? ' is-build' : ''}`} onClick={() => onFlip(onBuild ? 'spin' : 'build')}
-      aria-label={onBuild ? 'Scroll back up to the spin' : `Your build, ${filled} of ${types.length} slots filled. Scroll down to your player`}>
+      aria-label={onBuild ? 'Scroll back up to the spin' : `The build, ${filled} of ${types.length} slots filled. Scroll down to the player`}>
       <span className="ag-edge-row">
         <span className="ag-sedge-title">
           <span className="ag-sedge-a un-keep">{name}</span>
@@ -207,7 +207,7 @@ export function StackEdge({ view, build, types, attrMap, onFlip, waiting = null,
           )
         })}
       </span>
-      {coach && <span className="ag-coach ag-coach--down"><span className="ag-coach-hand" />Your player is right below. Scroll down, or tap here</span>}
+      {coach && <span className="ag-coach ag-coach--down"><span className="ag-coach-hand" />The player is right below. Scroll down, or tap here</span>}
     </button>
   )
 }
@@ -421,7 +421,7 @@ export function StackSeam({ build, types, onFlip }) {
       <span key={pulse} className={`ag-seam-line${pulse ? ' is-pulse' : ''}`} />
       <span className="ag-seam-chip">
         <span className="ag-seam-chev" aria-hidden="true" />
-        <span><span className="un-keep">{name}</span> · <b>{filled}</b>/{types.length}</span>
+        <span><span className="un-keep">{name}</span>, <b>{filled}</b>/{types.length}</span>
       </span>
     </button>
   )
@@ -487,7 +487,7 @@ export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build
           // full trait names (no abbreviations), two to a row; an odd count (football's 9) as one list
           <div className={`ag-bc-grades${chips.length % 2 ? ' is-list' : ''}`}>
             {chips.map((t, i) => (
-              <span key={t} className="ag-bc-g" style={{ '--g': gradeColor(build[t].val), '--d': `${180 + i * 75}ms` }}>
+              <span key={t} className="ag-bc-g" style={{ '--g': gradeColor(build[t].val) }}>
                 <small>{attrMap?.[t]?.label ?? t}</small>
                 <b>{valToGrade(build[t].val)}</b>
               </span>

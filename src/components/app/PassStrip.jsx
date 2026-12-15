@@ -51,7 +51,7 @@ export default function PassStrip() {
           <b className="ps-name">BUILDER PASS</b>
           <span className="ps-season">{s.name.toUpperCase()}{s.title ? <em>{s.title.toUpperCase()}</em> : null}</span>
           {/* the sale, where the pass can still be bought (lib/pass.js PASS_SALE) */}
-          {!bp.owned && !bp.over && passSale(dayKey()) && <span className="ps-sale">{passSale(dayKey()).label} · {passSale(dayKey()).off}% OFF</span>}
+          {!bp.owned && !bp.over && passSale(dayKey()) && <span className="ps-sale">{passSale(dayKey()).label}, {passSale(dayKey()).off}% OFF</span>}
         </span>
         <span className="ps-head-side">
           <span className={`ps-days${bp.over ? ' is-over' : left <= 7 ? ' is-soon' : ''}`}>{bp.over ? 'SEASON OVER' : daysLeftText(left)}</span>

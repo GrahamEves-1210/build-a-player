@@ -17,7 +17,7 @@ const signIn = () => window.dispatchEvent(new CustomEvent('bap:auth'))
 
 export default function FriendsSection({ user, isBucket = false }) {
   const uid = user?.id ?? null
-  const myName = getUsername(user) || 'Player'
+  const myName = getUsername(user) || 'Guest'
   const [list, setList] = useState({ friends: [], incoming: [], outgoing: [] })
   const [loading, setLoading] = useState(true)
   const [loadErr, setLoadErr] = useState(false)
@@ -162,7 +162,7 @@ export default function FriendsSection({ user, isBucket = false }) {
               <div key={r.id} className="fr-row fr-row--req">
                 <AvatarBadge uid={r.from_id} name={r.from_username} size={34} />
                 <span className="fr-row-name">
-                  <NameTag uid={r.from_id} name={r.from_username || 'Player'} link={false} />
+                  <NameTag uid={r.from_id} name={r.from_username || 'Guest'} link={false} />
                   <small>wants to be friends</small>
                 </span>
                 <button className="fr-icon-btn fr-icon-btn--yes" onClick={() => respond(r.id, true)} disabled={busy === r.id} aria-label={`Accept friend request from ${r.from_username || 'player'}`}><IconCheck size={16} /></button>
@@ -180,10 +180,10 @@ export default function FriendsSection({ user, isBucket = false }) {
           <div className="fr-list">
             {chals.slice(0, 8).map(r => {
               const s = sideOf(r, uid), pos = String(r.pos).toUpperCase()
-              const line = r.status === 'done' ? `${s.won ? 'W' : 'L'} ${s.mine ?? '–'}–${s.theirs ?? '–'} · ${pos}${s.rating != null ? ` · ${s.rating >= 0 ? '+' : ''}${s.rating} rating` : ''}`
-                : r.status === 'pending' ? (s.me === 'to' ? `${pos} challenge · same spins for both` : `Sent · waiting for an answer · ${pos}`)
-                : !s.built ? `${pos} · same spins for both${s.theyBuilt ? ' · his build is in' : ''}`
-                : `${myName}: ${s.mine} OVR in · waiting on his build`
+              const line = r.status === 'done' ? `${s.won ? 'W' : 'L'} ${s.mine ?? '–'}–${s.theirs ?? '–'}, ${pos}${s.rating != null ? `, ${s.rating >= 0 ? '+' : ''}${s.rating} rating` : ''}`
+                : r.status === 'pending' ? (s.me === 'to' ? `${pos} challenge, same spins for both` : `${pos} challenge sent`)
+                : !s.built ? `${pos}, same spins for both${s.theyBuilt ? '. His build is in' : ''}`
+                : `${myName}: ${s.mine} OVR. Waiting on his build`
               return (
                 <div key={r.id} className={`fr-row fc-row${r.status === 'done' ? (s.won ? ' is-won' : ' is-lost') : ''}`}>
                   <AvatarBadge uid={s.other.id} name={s.other.username} size={34} />
@@ -205,9 +205,9 @@ export default function FriendsSection({ user, isBucket = false }) {
       {/* My friends */}
       <div className="fr-list">
         {loading && <SkRows n={4} rank={false} value={false} label="Loading friends" />}
-        {!loading && loadErr && <p className="fr-note">Couldn't load your friends. <button className="fr-link" onClick={refresh}>Retry</button></p>}
+        {!loading && loadErr && <p className="fr-note">Couldn't load friends. <button className="fr-link" onClick={refresh}>Retry</button></p>}
         {!loading && !loadErr && friends.length === 0 && (
-          <EmptyState kind="duo" title="No friends yet">Find someone by their username above, or add them from the 1v1 lobby.</EmptyState>
+          <EmptyState kind="duo" title="No friends yet" />
         )}
         {friends.map(f => (
           <div key={f.id} className="fc-friend">

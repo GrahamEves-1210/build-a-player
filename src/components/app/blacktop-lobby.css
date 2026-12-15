@@ -72,7 +72,7 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 /* the night over it: dark at the horizon, so the name reads */
 .btl-stage-floor::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bt-ink) 0, rgba(5, 7, 10, .7) 30%, rgba(5, 7, 10, .12) 100%); }
 .btl-stage-in { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 980px; min-height: 214px; margin-inline: auto; box-sizing: border-box; padding: calc(var(--safe-top) + 14px) 16px 12px; }
-.btl-stage-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.btl-stage-top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 .btl-title { margin: 2px 0 0; font-family: var(--bt-num); font-weight: 400; font-size: clamp(60px, 19vw, 104px); line-height: .9; letter-spacing: .5px; text-transform: uppercase; color: var(--bt-text); }
 .btl-stage-foot { display: flex; align-items: stretch; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 16px; }
 .btl-onair { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--bt-cap); font-size: 15px; letter-spacing: 2.2px; line-height: 1; color: var(--bt-text); }
@@ -188,9 +188,9 @@ html:is(.is-app, .app-look) .ag-screen.btl-hub { padding-top: 0; }
 .btl-rules summary::-webkit-details-marker { display: none; }
 .btl-rules summary::after { content: '+'; font-family: var(--bt-num); font-size: 20px; line-height: 1; color: var(--bt-muted); }
 .btl-rules[open] summary::after { content: '–'; }
-.btl-rules ol { margin: 0; padding: 0 14px 12px; list-style: none; counter-reset: rule; }
-.btl-rules li { counter-increment: rule; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 9px 0; border-top: 1px solid var(--bt-line); font-family: var(--bt-body); font-size: 13px; line-height: 1.45; color: var(--bt-muted); }
-.btl-rules li::before { content: counter(rule); font-family: var(--bt-num); font-size: 17px; line-height: 1.1; color: var(--bt-faint); }
+.btl-rules ul { margin: 0; padding: 0 14px 12px; list-style: none; }
+.btl-rules li { display: block; padding: 9px 0; border-top: 1px solid var(--bt-line); font-family: var(--bt-body); font-size: 13px; line-height: 1.45; color: var(--bt-muted); }
+
 .btl-rules li b { color: var(--bt-text); }
 
 /* ── the lobby: a matchup board filling up ──────────────────────────────────────────────────── */
@@ -392,6 +392,7 @@ html:is(.is-app, .app-look) .bt-sheet-overlay.btl-overlay {
 .btl-chatrules li { padding: 7px 0; border-top: 1px solid var(--bt-line); }
 .btl-chatrules p { margin: 0; font-family: var(--bt-body); font-size: 13px; line-height: 1.4; color: var(--bt-faint); }
 .btl-chatrules p a, .btl-chatrules p button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; color: var(--bt-cool); }
+.btl-chatrules p button { margin-left: 12px; }
 
 /* ── the 1v1 face-off ───────────────────────────────────────────────────────────────────────── */
 .btl-faceoff { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 204px; margin: 0 -14px 14px; overflow: hidden; background: var(--bt-ink); border-top: 1px solid var(--bt-line); border-bottom: 1px solid var(--bt-line); }
@@ -487,7 +488,6 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
 .btl-board-label { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-family: var(--bt-cap); line-height: 1; }
 .btl-board-label b { font-weight: 400; font-size: 17px; letter-spacing: 2px; color: var(--bt-text); }
 .btl-board-label small { font-size: 13px; letter-spacing: 1.6px; color: var(--bt-muted); }
-.btl-board-label small.is-mine { margin-left: auto; color: var(--bt-t0); }
 
 
 /* -- MATCH FOUND: the lobby is full, three seconds to see who is in before the build loads (MatchFound). The sides
@@ -564,7 +564,7 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
 .btw-list { display: flex; flex-direction: column; border-radius: var(--bt-r); background: var(--bt-panel); box-shadow: var(--bt-edge), var(--bt-drop); overflow: hidden; }
 .btw-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 64px; align-items: center; gap: 0 10px; min-height: 52px; padding: 6px 12px 6px 0; border-top: 1px solid var(--bt-line); color: var(--bt-text); }
 .btw-row:first-child { border-top: 0; }
-.btw-row.is-me { background: var(--bt-panel-hi); box-shadow: inset 3px 0 0 var(--bt-cool); }
+.btw-row.is-me { background: var(--bt-panel-hi); }
 .btw-rank { align-self: stretch; display: grid; place-items: center; margin: -6px 0; font-family: var(--bt-num); font-weight: 400; font-size: 22px; line-height: 1; color: var(--bt-muted); background: rgba(0, 0, 0, .22); font-variant-numeric: tabular-nums; }
 .btw-row.is-top1 .btw-rank { color: var(--bt-flood); }
 .btw-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
