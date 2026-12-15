@@ -30,7 +30,6 @@ async function loadPlayers() {
 }
 const roundDown = n => (n >= 10000 ? `${(Math.floor(n / 1000) * 1000).toLocaleString('en-US')}+` : n >= 1000 ? `${(Math.floor(n / 100) * 100).toLocaleString('en-US')}+` : null)
 
-// a laurel branch, flat: pointed leaves in pairs up an arc, a tip leaf at the top (the right one is this, mirrored)
 
 export default function AppReview({ onClose }) {
   const [count, setCount] = useState(players)
