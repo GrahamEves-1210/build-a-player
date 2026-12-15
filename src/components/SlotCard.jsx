@@ -3,7 +3,7 @@
 // player's first name small over his surname in italic Anton, and the grade on a tile in its colour. Empty, the plate
 // reads OPEN; a chip dragged over it lights it in the sport's colour. Its line ends in a diamond marker on the body.
 // Styles: slot-card.css (under .sl-lt on the figure's .sil-wrap). The card keeps the old card's box (.cz-card: its
-// width, place and scale come from index.css / app-game.css); a narrow card (the phone layouts) stacks in three rows.
+// width, place and scale come from index.css / app-game.css); a narrow card (the phone layouts) is the same card scaled down.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import QBAvatar from './QBAvatar'
 import { spectrumColor } from '../lib/gradeColors'

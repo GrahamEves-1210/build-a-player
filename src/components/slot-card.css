@@ -2,7 +2,7 @@
    figure's .sil-wrap. Each card keeps the old card's box (.cz-card: width, place and scale from index.css and
    app-game.css); only what's inside is new. Rounded plates with the top light (a 1px line along the top edge, as on
    the app's panels), the team's colour as a solid block, the grade on a tile in its colour. A card under 140px wide
-   (the phone layouts) stacks in three rows: the trait, the surname, then the team and the grade. */
+   (the phone layouts) is the same card scaled down. */
 
 .sil-wrap.slots-sport-football   { --sl-c: #e8192c; --sl-on: #fff; }
 .sil-wrap.slots-sport-basketball { --sl-c: #f97316; --sl-on: #fff; }
@@ -99,27 +99,21 @@ html .sil-wrap.sl-lt .cz-dot { background: transparent !important; border: 0 !im
 html .mobile-build .sil-wrap.sl-lt .cz-dot { width: 14px !important; height: 14px !important; }
 .mobile-build .sl-lt .cz-dot::before { inset: 2px; border-width: 1.5px; }
 
-/* ── a narrow card (phones): three rows ── */
+/* ── a narrow card (phones): the desktop card, scaled down (owner 12-15: "make mobile like the desktop ones"): the
+   trait on its tab, then one row of the team block with the jersey, the surname, the grade tile ── */
 @container (max-width: 140px) {
-  .sl-lt .sla-label { --max: 13px; --min: 11px; width: 100%; height: auto; min-height: 16px; padding: 1px 5px 1px; letter-spacing: .05em; border-radius: 4px 4px 0 0; }
-  .sl-lt .sla-label[data-over] span { white-space: normal; line-height: 1; padding: 1px 0; }
-  .sl-lt .sla-plate, .sl-lt .cz-right .sla-plate {
-    grid-template-columns: minmax(0, 1fr) 26px; grid-template-rows: 23px 18px; grid-template-areas: "body body" "team grade";
-    height: auto; border-radius: 0 0 5px 5px;
-  }
-  .sl-lt .sla-body { padding: 0 5px; }
-  .sl-lt .sla-name { --max: 20px; --min: 12px; }
+  .sl-lt .sla-label { --max: 13px; --min: 10px; height: 17px; padding: 1px 7px 0; letter-spacing: .08em; border-radius: 4px 4px 0 0; }
+  .sl-lt .sla-plate { grid-template-columns: 28px minmax(0, 1fr) 24px; height: 32px; border-radius: 0 5px 5px 5px; }
+  .sl-lt .cz-right .sla-plate { grid-template-columns: 24px minmax(0, 1fr) 28px; border-radius: 5px 0 5px 5px; }
+  .sl-lt .sla-team .qb-avatar { width: 26px !important; height: 26px !important; }
+  .sl-lt .sla-body { padding: 0 4px; }
+  .sl-lt .sla-name { --max: 17px; --min: 10px; }
   .sl-lt .sla-first { display: none; }
-  .sl-lt .sla-team { justify-content: flex-start; padding: 0 5px; }
-  .sl-lt .sla-av { display: none; }
-  .sl-lt .sla-abbr {
-    display: block; font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 14px; letter-spacing: .05em; line-height: 1; padding-top: 2px;
-    color: var(--sl-team-on, #fff); text-shadow: 0 1px 0 var(--sl-team-shade, rgba(0, 0, 0, .5)); white-space: nowrap;
-  }
-  .sl-lt .sla-abbr i { font-family: 'Anton', Impact, sans-serif; font-size: 12px; letter-spacing: 0; margin-left: 4px; }
   .sl-lt .sla-grade { font-size: 15px; }
-  .sl-lt .sla-open { font-size: 13px; letter-spacing: .14em; }
+  .sl-lt .sla-open { font-size: 12px; letter-spacing: .12em; }
 }
 /* phones: the cards sit a few px in from the screen's edges, so their rounded corners show */
 .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-left { left: -60px; }
 .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-right { right: -60px; }
+/* phones: a little wider than the old 86px so the surname fits on the one-row card */
+html .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-card.sl-card { width: 124px !important; }
