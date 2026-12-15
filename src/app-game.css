@@ -9060,19 +9060,19 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 /* The five menu pages (Home, Shop, Daily, Ranks, Profile; owner 12-03/04): playmkr.net's navy, darkened, on every sport;
    each sport keeps its own accent. */
 .ag-home.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, html body .prf-page.prf-page {
-  --bap-bg: #010205; --bap-s1: #030714; --bap-s2: #060c21; --bap-s3: #08112b;
-  --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(203 216 245 / 0.72);
-  --bap-hair: rgb(170 196 255 / 0.13); --bap-rule: rgb(170 196 255 / 0.22); --bap-line-hi: rgb(170 196 255 / 0.26);
-  --bap-fill: rgb(112 142 216 / 0.07); --bap-fill-hi: rgb(112 142 216 / 0.13);
-  --ag-bg: #010205; --ag-panel: #030714; --ag-panel-2: #060c21; --ag-line: rgb(170 196 255 / 0.13); --ag-line-hi: rgb(170 196 255 / 0.26);
-  --ag-text-2: rgb(203 216 245 / 0.72); --ag-muted: rgb(255 255 255 / 0.9);
-  background: linear-gradient(180deg, #010205 0%, #030714 18%, #050d23 50%, #050a1c 78%, #02050e 94%, #010205 100%) !important;
+  --bap-bg: #010205; --bap-s1: #050811; --bap-s2: #080d1c; --bap-s3: #0b1224;
+  --bap-text-2: rgb(255 255 255 / 0.9); --bap-text-3: rgb(208 218 240 / 0.72);
+  --bap-hair: rgb(180 198 240 / 0.13); --bap-rule: rgb(180 198 240 / 0.22); --bap-line-hi: rgb(180 198 240 / 0.26);
+  --bap-fill: rgb(122 145 200 / 0.07); --bap-fill-hi: rgb(122 145 200 / 0.13);
+  --ag-bg: #010205; --ag-panel: #050811; --ag-panel-2: #080d1c; --ag-line: rgb(180 198 240 / 0.13); --ag-line-hi: rgb(180 198 240 / 0.26);
+  --ag-text-2: rgb(208 218 240 / 0.72); --ag-muted: rgb(255 255 255 / 0.9);
+  background: linear-gradient(180deg, #010205 0%, #050811 18%, #080e1d 50%, #070b18 78%, #03050c 94%, #010205 100%) !important;
   background-attachment: scroll !important;   /* (the page's own box: the gradient stays put while the page scrolls, so the sticky header and the footer sit on the same navy) */
 }
-.ag-home.ag-home .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(170 196 255 / 0.05) 63px 64px); }
-.ag-home.ag-home .ag-sport { background: #030714; }
-.ag-home.ag-home .ag-stage .ag-positions { background: #060c21; border-top-color: rgb(170 196 255 / 0.22); }
-.ag-screen.dv2 :is(.dc-streak-bar, .dc-card) { background: #030714 !important; border-color: rgb(170 196 255 / 0.13) !important; }
+.ag-home.ag-home .ag-bg-lines { background: repeating-linear-gradient(180deg, transparent 0 63px, rgb(180 198 240 / 0.05) 63px 64px); }
+.ag-home.ag-home .ag-sport { background: #050811; }
+.ag-home.ag-home .ag-stage .ag-positions { background: #080d1c; border-top-color: rgb(180 198 240 / 0.22); }
+.ag-screen.dv2 :is(.dc-streak-bar, .dc-card) { background: #050811 !important; border-color: rgb(180 198 240 / 0.13) !important; }
 .ag-screen:is(.sh, .lbd-screen, .dv2) .lg-head, .ag-screen:is(.sh, .lbd-screen, .dv2) .ag-screen-head { background: transparent; }
 /* How to play strip, the fourth panel (owner 12-04: corners and gaps off): one gap both ways, the tiles' corners
    rounded like the other three panels' (8px on screen at the strip's .4 zoom) */
@@ -9082,10 +9082,10 @@ button.cr-run { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .hp.hp .hp-pick { clip-path: none; }                         /* (the trait card's clipped corner: rounded like the other panels) */
 .hp.hp .hp-home .ag-mc.ag-mc--fr { margin: 0 !important; height: auto !important; min-height: 0 !important; align-self: stretch; }
 /* the menu pages' scrollbar on a computer: a thin thumb on the page's own navy, no light track cutting down the footer */
-:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) { scrollbar-width: thin; scrollbar-color: rgb(170 196 255 / 0.22) transparent; }
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page) { scrollbar-width: thin; scrollbar-color: rgb(180 198 240 / 0.22) transparent; }
 :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar { width: 8px; background: transparent; }
 :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar-track { background: transparent; }
-:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar-thumb { background: rgb(170 196 255 / 0.22); border-radius: 4px; }
+:is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .prf-page)::-webkit-scrollbar-thumb { background: rgb(180 198 240 / 0.22); border-radius: 4px; }
 html body .ag-dock-floor { background: #000; }
 /* the menu pages' footer (owner 12-04): black, and the black carries on to the bottom of the screen behind the dock
    (the shadow fills the page's bottom padding under it, so no navy band shows below the footer) */
