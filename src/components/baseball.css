@@ -40,7 +40,7 @@ html:is(.is-app, .app-look).is-baseball {
      (#e63950: 4.7:1 on the ink and under dark text); the buttons and big fills keep the stitch red itself */
   --ag-a1: #e63950;
   --ag-a2: #c8102e;
-  --ag-grad: linear-gradient(135deg, #c8102e 0%, #c8102e 100%);
+  --ag-grad: linear-gradient(#c8102e, #c8102e);
 }
 /* the Builder Pass strip: its days chip in the flat red with cream words */
 html.is-baseball .ps-days:not(.is-soon):not(.is-over) { background: #c8102e; color: #fbf7ee; }
@@ -81,7 +81,7 @@ html:is(.is-app, .app-look).is-baseball[data-spot="classic"] { --spot1: #f3eee3;
 .ag-home--baseball .ag-start { background: #f3eee3; color: #0b1019; }
 @media (hover: hover) and (pointer: fine) { .ag-home--baseball .ag-start:not(.is-gold):hover { background: #c8102e; color: #fbf7ee; } }
 .ag-home--baseball .ag-mc--career { background: linear-gradient(100deg, rgba(9,13,22,.92) 30%, rgba(9,13,22,.38)), url('/baseballbackground.webp') center 40% / cover no-repeat, #0d121c; }
-.ag-home--baseball .ag-mc--career.has-team { background: linear-gradient(120deg, var(--team), color-mix(in srgb, var(--team) 40%, #05090c)); }
+.ag-home--baseball .ag-mc--career.has-team { background: var(--team); }
 .ag-home--baseball .ag-rafters { left: 46%; right: 6%; gap: 9px; }
 /* Salary Cap's art is a real screenshot of baseball's board (public/modes/baseball-salary.webp), taken once the board
    is built. Until the picture is there its frame goes too, not an empty tilted outline on the purple */
@@ -153,7 +153,7 @@ html:is(.is-app, .app-look)[data-sport="baseball"] :is(.reel-label, .tpm-tab-act
 html:is(.is-app, .app-look)[data-sport="baseball"] .reel-selector:not(.rs-on *) { box-shadow: none !important; }
 /* the app's screens over the game (Compete, Daily, Cards...): the light from above is the ballpark's cream, not a
    red wash (kept at the screens' own low weight, so any screen with its own background still wins) */
-:where(html.is-baseball) .ag-screen { background: radial-gradient(ellipse 100% 30% at 50% 0%, rgba(243,238,227,.05) 0%, transparent 70%), var(--ag-bg); }
+:where(html.is-baseball) .ag-screen { background: var(--ag-bg); }
 [data-sport="baseball"] .reel-label { background: rgba(243,238,227,.07); border-color: rgba(243,238,227,.2); }
 [data-sport="baseball"] .reel-selector { border-top-color: rgba(200,16,46,.7); border-bottom-color: rgba(200,16,46,.7); background: rgba(243,238,227,.05); }
 [data-sport="baseball"] .qb-respin-btn { border-color: rgba(243,238,227,.24); background: rgba(243,238,227,.06); }
@@ -189,7 +189,7 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 [data-sport="baseball"] .src-w { border-color: rgba(243,238,227,.32); background: rgba(243,238,227,.06); }
 [data-sport="baseball"] .src-badge-w { background: rgba(200,16,46,.5); }
 [data-sport="baseball"] .sim-final-banner { background: rgba(243,238,227,.05); }
-[data-sport="baseball"] .sfb-champ { border-color: rgba(247,207,85,.45); background: linear-gradient(135deg, rgba(251,226,140,.14), rgba(201,146,15,.05)); }
+[data-sport="baseball"] .sfb-champ { border-color: rgba(247,207,85,.45); background: rgba(251,226,140,.14); }
 .plus-ratings-game--baseball { color: #f3eee3; }
 .plus-ratings-box--baseball { background: rgba(243,238,227,.04); border-color: rgba(243,238,227,.16); margin-bottom: 4px; }
 /* the footers */
@@ -199,8 +199,8 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 /* the old website's splash and its way across (Settings → Classic look) */
 [data-sport="baseball"] .splash-screen { background: linear-gradient(rgba(9,13,22,.84), rgba(9,13,22,.84)), url('/baseballbackground.webp') center 40% / cover, #090d16; }
 [data-sport="baseball"] .logo-text em, [data-sport="baseball"] .splash-title em { color: #c8102e; -webkit-text-fill-color: #c8102e; }
-[data-sport="baseball"] .splash-glow { background: radial-gradient(circle, rgba(243,238,227,.07) 0%, transparent 68%); }
-[data-sport="baseball"] .splash-figure-glow { background: radial-gradient(ellipse, rgba(243,238,227,.14) 0%, transparent 80%); }
+[data-sport="baseball"] .splash-glow { background: none; }
+[data-sport="baseball"] .splash-figure-glow { background: none; }
 [data-sport="baseball"] .splash-yard-line { background: rgba(243,238,227,.04); }
 [data-sport="baseball"] .splash-route-field { background-image: repeating-linear-gradient(180deg, transparent 0 58px, rgba(243,238,227,1) 58px 59px); background-size: auto; }
 [data-sport="baseball"] .splash-route-field--visible { opacity: .04; }
@@ -208,8 +208,8 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 [data-sport="baseball"] .smode-coming-soon { background: rgba(243,238,227,.92); color: #0b1019; border-top-color: rgba(243,238,227,.5); border-bottom-color: rgba(243,238,227,.5); }
 [data-sport="baseball"] .splash-mode-classic { background: rgba(200,16,46,.16); border-color: rgba(200,16,46,.7); }
 @media (hover: hover) and (pointer: fine) { [data-sport="baseball"] .splash-mode-classic:hover { border-color: #c8102e; box-shadow: none; } }
-[data-sport="baseball"] .splash-mode-salarycap { background: linear-gradient(145deg, rgba(168,85,247,0.28) 0%, rgba(139,92,246,0.20) 100%), rgba(10,8,15,0.70); }
-[data-sport="baseball"] .splash-mode-alltime { background: linear-gradient(145deg, rgba(212,175,55,0.28) 0%, rgba(245,200,66,0.18) 100%), rgba(13,12,5,0.70); }
+[data-sport="baseball"] .splash-mode-salarycap { background: linear-gradient(rgba(168,85,247,0.28), rgba(168,85,247,0.28)), rgba(10,8,15,0.70); }
+[data-sport="baseball"] .splash-mode-alltime { background: linear-gradient(rgba(212,175,55,0.28), rgba(212,175,55,0.28)), rgba(13,12,5,0.70); }
 [data-sport="baseball"] .smode-badge { color: #d9d4c8; background: rgba(243,238,227,.07); border-color: rgba(243,238,227,.2); }
 [data-sport="baseball"] .smode-cta { color: #f3eee3; }
 [data-sport="baseball"] .splash-mode-salarycap .smode-cta { color: #c084fc; }
