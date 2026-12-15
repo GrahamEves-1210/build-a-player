@@ -34,7 +34,7 @@ function lightenHex(hex, amt) {
   const b = Math.min(255, parseInt(hex.slice(5,7),16) + amt)
   return `rgb(${r},${g},${b})`
 }
-import QBFigureOverlay from './QBFigureOverlay'
+import QBFigureOverlay, { QB3DDim } from './QBFigureOverlay'
 import { QB3D_LIVE, QB3D } from '../lib/qb3d'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
@@ -1163,6 +1163,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
           <img src={QB3D.shade} alt="" className="qb3d-l qb3d-l--shade" draggable={false} />
           <img src={QB3D.lift} alt="" className="qb3d-l qb3d-l--lift" draggable={false} />
           <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
+          <QB3DDim build={build} src={QB3D.dim} />
           <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
         </>)}
         {isK && (

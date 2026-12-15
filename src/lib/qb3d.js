@@ -7,6 +7,8 @@
 //   shade  how much light each spot gets, up to full strength  (multiply)
 //   lift   the extra where the key light is stronger than that (color-dodge)
 //   shine  gloss: helmet, visor, shoes, ball                   (screen)
+//   dim    the bare (unpainted) figure taken down to the old silhouette's near-black (multiply; QB3DDim cuts the
+//          painted parts and the ball out of it)
 //   hard   parts the paint never colours: cage, bumper, clips, laces, buckle
 // Dev server only: it is always off in the production build. Flip the line below to `true` to ship it.
 export const QB3D_LIVE = !!import.meta.env?.DEV
@@ -15,5 +17,6 @@ export const QB3D = {
   shade: '/qb3d/shade.webp',
   lift: '/qb3d/lift.webp',
   shine: '/qb3d/shine.webp',
+  dim: '/qb3d/dim.webp',
   hard: '/qb3d/hard.webp',
 }

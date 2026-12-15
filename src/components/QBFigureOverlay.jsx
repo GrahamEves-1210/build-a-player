@@ -52,10 +52,10 @@ const NUM_K = 0.8, NUM_AT = { cx: CHEST.cx, neckY: 184 + 58 * (177 / 102) * (1 -
 // the hands, the forearm and the sleeve cut out of the number, so they stay in front of it, coloured in or not (owner
 // 12-01: "hand svg needs to be above number on Z, before and after colored in")
 const HAND_IDS = ['Left hand', 'Right hand', 'forearm', 'left sleeve']
-const handsOf = svg => {
+const partsOf = (svg, ids) => {
   if (!svg) return ''
   let out = ''
-  for (const id of HAND_IDS) {
+  for (const id of ids) {
     const i = svg.indexOf(`id="${id}"`)
     if (i < 0) continue
     const st = svg.lastIndexOf('<', i), tag = /^<(\w+)/.exec(svg.slice(st))?.[1]
@@ -65,6 +65,7 @@ const handsOf = svg => {
   // (no ids or classes in the mask: the figure's own styles don't reach it, every shape comes out black)
   return out.replace(/\s(id|class|style)="[^"]*"/g, '').replace(/\sfill="[^"]*"/g, '')
 }
+const handsOf = svg => partsOf(svg, HAND_IDS)
 const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -342,5 +343,46 @@ export default function QBFigureOverlay({ build, className }) {
       )}
 
     </>
+  )
+}
+
+// 3D-lit figure, unpainted parts (owner 12-15: "too light, match the old silhouette or even darker"): the model's
+// light and shine lift the bare figure to a mid grey. This layer sits over the light (multiply) and takes the bare
+// parts down to the old silhouette's near-black, keeping their modelling. Painted parts and the ball are cut out of
+// it in white, so the colours stay exactly as lit. Each slot's parts as the overlay paints them.
+const DIM_PARTS = {
+  processing: ['chin', 'Neck'],
+  size: ['chest', 'shirt'],
+  arm: ['left sleeve', 'right shoulder', 'Left shoulder'],
+  accuracy: ['Right hand', 'Left hand', 'forearm'],
+  legs: ['Legs', 'Belt', 'right calf', 'left calf', 'Right sock', 'Left sock', 'Right foot', 'Left foot'],
+}
+const DIM_EXTRA = { processing: HELMET_SHELL, size: JERSEY_HEM, legs: BELT_FILL }
+const dimCache = new Map()
+export function QB3DDim({ build, src }) {
+  const [BASE_SVG, setBaseSvg] = useState(baseSvg)
+  useEffect(() => { if (!BASE_SVG) loadBaseSvg().then(setBaseSvg).catch(() => {}) }, [BASE_SVG])
+  const parts = slot => {
+    if (!BASE_SVG) return ''
+    if (!dimCache.has(slot)) dimCache.set(slot, partsOf(BASE_SVG, DIM_PARTS[slot]))
+    return dimCache.get(slot)
+  }
+  return (
+    <div className="qb3d-dim" aria-hidden="true">
+      <img src={src} alt="" draggable={false} />
+      <svg viewBox="0 0 622 844" preserveAspectRatio="xMidYMid meet" style={SVG_STYLE}>
+        {Object.keys(DIM_PARTS).map(slot => (
+          <g key={slot} fill="#fff" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" style={{ opacity: build?.[slot] ? 1 : 0, transition: 'opacity .5s ease' }}>
+            <g dangerouslySetInnerHTML={{ __html: parts(slot) }} />
+            <path d={DIM_EXTRA[slot]} />
+          </g>
+        ))}
+        {/* the shoulder numbers come with Size, before the shoulders are painted */}
+        {build?.size?.number != null && [['translate(181, 148) scale(1.6, 0.32) rotate(84)'], ['translate(409, 136.5) scale(1.6, 0.32) rotate(-84)']].map(([t]) => (
+          <text key={t} transform={t} x="0" y="0" textAnchor="middle" fontFamily="'Bebas Neue', Impact, Arial, sans-serif" fontSize="37"
+            fill="#fff" stroke="#fff" strokeWidth="3">{build.size.number}</text>
+        ))}
+      </svg>
+    </div>
   )
 }
