@@ -585,7 +585,7 @@ function tank3d(kit, number, u, mode) {
   // (owner 12-02: hard to read: a solid outline in black or white against the letters, wider room, less condensed,
   // and printed over the cloth's shade like the number, not under it)
   const city = place ? archWord('mono', place, 100, wy + (place.length <= 4 ? 1 : 4), place.length <= 4 ? 25 : 17.5, 92, 0, { fill: kit.num, line: lum(kit.num) > 0.3 || (lum(kit.body) > 0.45 && lum(kit.num) > 0.05) ? '#0b0b0d' : '#ffffff', lw: 5, track: 5, sx: place.length > 9 ? Math.max(0.7, 9.5 / place.length) : 1.05 }) : ''
-  const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 5, stretch: 1.2, id: u + id }) : ''
+  const numW = (h, cy, maxW, lw, id) => n ? word('mono', n, 100, cy, h, maxW, { fill: kit.num, line: numLine, lw, line2: kit.line2 ?? null, lw2: 3, track: 9, stretch: 1.2, id: u + id }) : ''   // (two digits a touch apart, owner 12-15)
   // (large: the city and the number; at the city's cut-off and under, the number alone, bigger, up the chest)
   const big = numW(round ? 66 : 62, round ? 106 : 110, 108, 6, 'nb')
   // (the city printed in the cloth, under the render's shade; the number over the shade, under the sheen, the way the
