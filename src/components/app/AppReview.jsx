@@ -5,7 +5,6 @@ import { reviewPageUrl } from '../../lib/storeLinks'
 import { markRated } from '../../lib/reviewAsk'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
-import { AvatarBadge } from './NameTag'
 import FeedbackModal from '../FeedbackModal'
 
 // The review screen (app only; when it comes up: lib/reviewAsk.js), after the owner's reference: the laurels and
@@ -20,41 +19,17 @@ import FeedbackModal from '../FeedbackModal'
 //   { title: 'Their headline', text: 'The review, exactly as written', name: '@handle', source: 'App Store', stars: 5 }
 const REVIEWS = []
 
-// the shop's illustrated avatars (lib/cosmetics.js), drawn: no photos of anyone
-const FACES = ['av-foam', 'av-coach', 'av-mascot', 'av-topdog', 'av-icebath']
-
-// players with an account: the real count, rounded down (58,184 → 58,000+); shows once it's in
+// the count under the title (owner 12-15: not the accounts, the feedback players have sent): supabase/feedback_count.sql
+// exposes only the number; nothing shows until it's in
 let players = null
 async function loadPlayers() {
   if (players != null || !supabase) return players
-  const r = await supabase.from('accounts').select('id', { count: 'exact', head: true }).then(x => x, () => null)
-  players = r?.count ?? null
+  const r = await supabase.rpc('feedback_count').then(x => x, () => null)
+  players = typeof r?.data === 'number' ? r.data : (r?.data != null ? Number(r.data) : null)
   return players
 }
 const roundDown = n => (n >= 10000 ? `${(Math.floor(n / 1000) * 1000).toLocaleString('en-US')}+` : n >= 1000 ? `${(Math.floor(n / 100) * 100).toLocaleString('en-US')}+` : null)
 
-// a laurel branch, flat: pointed leaves in pairs up an arc, a tip leaf at the top (the right one is this, mirrored)
-const CX = 62, CY = 56, RAD = 46
-const at = deg => [CX + RAD * Math.cos(deg * Math.PI / 180), CY + RAD * Math.sin(deg * Math.PI / 180)]
-const LEAF = 'M0 0C4.5-4.6 12-5 17 0C12 5 4.5 4.6 0 0Z'
-const LEAVES = Array.from({ length: 7 }, (_, i) => {
-  const a = 116 + i * 20, [x, y] = at(a), k = 1 - i * 0.045   // a little smaller toward the tip
-  return [[x, y, a + 52, k], [x, y, a + 128, k]]
-}).flat()
-const [sx, sy] = at(112), [ex, ey] = at(252)
-const STEM = `M${sx.toFixed(1)} ${sy.toFixed(1)}A${RAD} ${RAD} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`
-function Laurel({ flip = false }) {
-  return (
-    <svg className="rv-laurel" viewBox="0 0 64 112" style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
-      <path d={STEM} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <g fill="currentColor">
-        {LEAVES.map(([x, y, r, k], i) => <path key={i} d={LEAF} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r}) scale(${k.toFixed(2)})`} />)}
-        <path d={LEAF} transform={`translate(${ex.toFixed(1)} ${ey.toFixed(1)}) rotate(${252 + 90}) scale(.8)`} />
-      </g>
-    </svg>
-  )
-}
-const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.83 6.07 6.65.73-4.95 4.5 1.37 6.55L12 17.1l-5.9 3.35 1.37-6.55-4.95-4.5 6.65-.73z" fill="currentColor" /></svg>
 
 export default function AppReview({ onClose }) {
   const [count, setCount] = useState(players)
@@ -89,20 +64,15 @@ export default function AppReview({ onClose }) {
           <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
         </div>
 
-        <div className="rv-crest" aria-hidden="true">
-          <Laurel />
-          <span className="rv-stars">{[0, 1, 2, 3, 4].map(i => <Star key={i} />)}</span>
-          <Laurel flip />
+        {/* our crest (owner 12-15: no laurels): five stars rising in an arc, the middle one biggest */}
+        <div className="rv-crest rv-crest--arc" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map(i => <span key={i} className={`rv-arc-star rv-arc-star--${i}`}><Star /></span>)}
         </div>
 
-        <h1 className="rv-title">Rate Build-A-Player</h1>
+        <h1 className="rv-title">Help us grow</h1>
+        <p className="rv-sub">Rate Build-A-Player 5 stars to help more players find the game.</p>
 
-        {joined && (
-          <div className="rv-join">
-            <span className="rv-faces">{FACES.map(id => <AvatarBadge key={id} cos={{ avatar: id }} name="" size={34} />)}</span>
-            <span className="rv-join-txt"><b>{joined}</b> players</span>
-          </div>
-        )}
+        {joined && <p className="rv-join"><b>Join {joined} players</b> who've sent their feedback</p>}
 
         {REVIEWS.length > 0 && (
           <div className="rv-cards" role="list">
@@ -118,9 +88,9 @@ export default function AppReview({ onClose }) {
         )}
 
         <div className="rv-actions">
-          <button className="rv-feedback" onClick={feedback}><u>Send feedback</u></button>
+          <button className="rv-feedback" onClick={feedback}>Not happy? Send feedback</button>
           {!rated
-            ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={rate}>Rate</button>
+            ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={rate}>Continue</button>
             : writeUrl
               ? <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={write}>Write a review</button>
               : <button className="bap-btn bap-btn--lg bap-btn--block rv-cta" onClick={onClose}>Done</button>}

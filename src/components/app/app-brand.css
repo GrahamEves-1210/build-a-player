@@ -99,3 +99,7 @@
 /* soccer's purple words on the dark (the playing counts) in its lighter ink */
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mc-live.is-type b { color: #8C91FF !important; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { right: -4%; left: 4%; }   /* (placed like basketball's, owner 12-15) */
+/* switching to soccer: the sport bar's lit block slides over in soccer's blue, not the old soccer white (owner 12-15:
+   "soccer top bar load color is still white"), its word white on it */
+:is(html.is-app, html.dev-brand).ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport .ag-sport-thumb { background: #0E1290 !important; }
+:is(html.is-app, html.dev-brand).ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport-btn.ag-sport-btn--soccer { color: #fff !important; }

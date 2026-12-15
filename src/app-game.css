@@ -9267,3 +9267,55 @@ html:is(.is-app, .app-look):not(.x) .game-layout.ag-drop .spin-panel .attr-chip 
 html:is(.is-app, .app-look):not(.x) .game-layout.ag-drop .spin-panel .attr-chip .chip-val { width: 21px !important; height: 21px !important; min-width: 21px !important; font-size: 11px !important; flex: 0 0 auto !important; }
 /* baseball's date under its name (CHRISTMAS EVE, owner 12-15): a touch tighter so it sits inside the tile on a phone */
 .ag-sport-btn--baseball .ag-sport-soon { letter-spacing: .08em; }
+
+/* ── The top light (owner 12-15): a thin bright line along a surface's top edge, the light catching its lip so it sits
+   up off the page. On the shared panels and cards, the sheets and pop-ups, sign-in, Profile's cards, the mode cards and
+   the position keys. Where a surface has its own border only the top edge lightens; elsewhere it's a 1px inner line. ── */
+html:is(.is-app, .app-look) { --top-light: inset 0 1px 0 rgba(255, 255, 255, .16); }
+html:is(.is-app, .app-look) .bap-panel { box-shadow: var(--top-light), inset 0 0 0 1px var(--bap-hair); }
+html:is(.is-app, .app-look) .bap-panel--raised { box-shadow: var(--top-light), inset 0 0 0 1px var(--bap-rule), var(--bap-drop); }
+html:is(.is-app, .app-look) .bap-panel--team, html:is(.is-app, .app-look) .bap-panel--line { box-shadow: var(--top-light), inset 0 0 0 1px var(--bap-rule); }
+html:is(.is-app, .app-look) .bap-panel--card { box-shadow: var(--top-light), inset 0 0 0 1px var(--bap-rule), var(--bap-drop); }
+html:is(.is-app, .app-look) .bap-panel--accent, html:is(.is-app, .app-look) .bap-panel--gold { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+html:is(.is-app, .app-look) .ag-card { box-shadow: var(--top-light), inset 0 0 0 1px var(--bap-hair); }
+html:is(.is-app, .app-look) .ag-menu { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), var(--bap-drop-lg); }
+html:is(.is-app, .app-look) .ovh-sheet { border-top-color: rgba(255, 255, 255, .26); }
+html:is(.is-app, .app-look) .pf2-card { border-top-color: rgba(255, 255, 255, .2); }
+html:is(.is-app, .app-look) .auth-modal { border-top-color: rgba(255, 255, 255, .24); }
+html:is(.is-app, .app-look) .ag-mc { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 8px 18px rgba(0, 0, 0, .35); }
+/* the position keys: the light goes on the tile you see (the key's ::after, 3px inside the key), and on the sliding
+   block behind the picked one (its colour sits in its content box, 3px in): never on the key's own outer box */
+html:is(.is-app, .app-look) .ag-stage .ag-pos:not(.ag-pos--on):not(.ag-pos--locked)::after { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .17); }
+html:is(.is-app, .app-look) .ag-stage .ag-positions::before, html:is(.is-app, .app-look) .ag-side-panel::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0 1px, rgba(255, 255, 255, .12) 1px, rgba(255, 255, 255, 0) 55%) content-box, var(--hm-a) content-box;
+}
+html:is(.is-app, .app-look) .coin-pill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+/* the sport buttons: the top light on each tile, brighter on the lit one (the thumb that slides under it) */
+html:is(.is-app, .app-look) .ag-home .ag-sport-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+html:is(.is-app, .app-look) .ag-home .ag-sport-btn.is-on { box-shadow: none; }
+html:is(.is-app, .app-look) .ag-home .ag-sport-thumb { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 10px 14px -10px rgba(255, 255, 255, .22); }
+
+/* The review screen after the owner's reference (12-15): laurels and white stars, "Help us grow" in plain bold type,
+   one grey line, the feedback count in bold (no faces), the review cards, "Not happy? Send feedback" over a white pill;
+   a warm light of the sport's colour rising from the bottom of the black page. */
+.rv-screen { background: radial-gradient(120% 55% at 50% 108%, color-mix(in srgb, var(--fb-green) 55%, #000) 0%, color-mix(in srgb, var(--fb-green) 18%, #000) 45%, #000 75%); }
+.rv-title.rv-title { margin-top: 22px; font-family: var(--bap-body); font-weight: 700; font-size: 30px; letter-spacing: -.2px; text-transform: none; transform: none; text-shadow: none; color: #fff; }
+.rv-sub { max-width: 320px; margin: 10px auto 0; text-align: center; font-family: var(--bap-body); font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .62); }
+.rv-join.rv-join { margin-top: 22px; display: block; text-align: center; font-family: var(--bap-body); font-size: 16px; color: rgba(255, 255, 255, .7); }
+.rv-join b { color: #fff; font-weight: 700; }
+.rv-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.rv-feedback.rv-feedback { font-family: var(--bap-body); font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, .85); text-transform: none; letter-spacing: 0; }
+.rv-cta.rv-cta { font-family: var(--bap-body); font-weight: 700; font-size: 18px; letter-spacing: 0; text-transform: none; font-style: normal; clip-path: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 18px rgba(0, 0, 0, .35); }
+.ag-screen.rv-screen { background: radial-gradient(130% 60% at 50% 100%, color-mix(in srgb, var(--fb-green) 45%, #000) 0%, color-mix(in srgb, var(--fb-green) 18%, #000) 42%, #000 76%) !important; }
+.rv-actions.rv-actions { background: none !important; border: 0 !important; box-shadow: none !important; }
+.rv-cta.rv-cta { border-radius: 999px !important; min-height: 56px; }
+.rv-wrap:not(:has(.rv-cards)) .rv-crest { margin-top: auto; }
+.rv-wrap:not(:has(.rv-cards)) .rv-actions { margin-top: auto; }
+/* the review screen's crest: five stars rising in an arc, the middle one biggest (no laurels) */
+.rv-crest--arc { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 92px; }
+.rv-arc-star { display: grid; place-items: center; color: #fff; }
+.rv-arc-star svg { width: 100%; height: 100%; }
+.rv-arc-star--0, .rv-arc-star--4 { width: 34px; height: 34px; margin-bottom: 0; color: rgba(255, 255, 255, .78); }
+.rv-arc-star--1, .rv-arc-star--3 { width: 46px; height: 46px; margin-bottom: 20px; color: rgba(255, 255, 255, .9); }
+.rv-arc-star--2 { width: 62px; height: 62px; margin-bottom: 30px; color: #ffd66b; }
+.rv-actions.rv-actions { padding-bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px) !important; }

@@ -14,11 +14,14 @@ import { SITE, GRADES, letter, esc, sportLive, loadSoccer, loadBaseball, summary
 
 // (the clean build, every build since 11-30: the pages keep the grades but draw no photos; clean-dist.mjs cleans the words)
 const clean = isClean()
+// (owner 12-15: no public ratings pages: they gave every grade away, which helps cheating. Off for every sport; the
+// old addresses are sent to the sport's page in public/_redirects. The code stays in case it's ever wanted again.)
+const RATINGS_PAGES = false
 const sports = []
-if (sportLive('soccer')) sports.push(await loadSoccer())
-if (sportLive('baseball')) sports.push(await loadBaseball())
+if (RATINGS_PAGES && sportLive('soccer')) sports.push(await loadSoccer())
+if (RATINGS_PAGES && sportLive('baseball')) sports.push(await loadBaseball())
 for (const s of ['soccer', 'baseball']) if (!sports.some(x => x.id === s)) {
-  console.log(`seo-ratings: ${s} is off, no ${s} ratings pages`)
+  console.log(`seo-ratings: no ${s} ratings pages`)
   rmSync(`dist/${s}/ratings`, { recursive: true, force: true }); rmSync(`dist/${s}/ratings.html`, { force: true })
 }
 if (!sports.length) process.exit(0)
