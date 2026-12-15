@@ -9143,7 +9143,7 @@ html.is-x-browser .mobile-tab-bar {
 }
 .plf-end-card--champ {
   border-color: rgba(245,200,66,0.2);
-  background: rgba(245,200,66,0.04);
+  background: linear-gradient(135deg, rgba(245,200,66,0.06), rgba(245,200,66,0.02));
   position: relative;
   overflow: visible;
   min-height: 120px;
@@ -10367,7 +10367,7 @@ html.is-x-browser .mobile-tab-bar {
 }
 .pcg-cell-rings {
   grid-column: 1 / -1;
-  background: rgba(245,200,66,0.10);
+  background: linear-gradient(135deg, rgba(245,200,66,0.10), rgba(245,200,66,0.04));
   border-color: rgba(245,200,66,0.35);
   padding: 0;
   flex-direction: column;
@@ -10528,7 +10528,7 @@ html.is-x-browser .mobile-tab-bar {
 .prs-award--mvp  { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
 .prs-award--dpoy { background: rgba(52,211,153,0.12);  color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
 .pcg-cell-rings--legend {
-  background: rgba(245,200,66,0.14);
+  background: linear-gradient(135deg, rgba(245,200,66,0.14), rgba(245,200,66,0.05));
   border-color: rgba(245,200,66,0.45);
 }
 .pcg-val-rings {
@@ -11873,7 +11873,7 @@ html.is-android .nav-pos-dropdown .tab-pill-qb {
 
 /* Gold spin button */
 .alltime-mode .spin-btn {
-  background: #D4AF37;
+  background: linear-gradient(135deg, #FBF0A0 0%, #D4AF37 55%, #C49A10 100%);
   color: #1a1000;
   border-color: rgba(0,0,0,0.18);
   box-shadow: 0 2px 8px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.40);
@@ -11881,7 +11881,7 @@ html.is-android .nav-pos-dropdown .tab-pill-qb {
   transition: transform .15s ease-out, box-shadow 0.15s var(--ease);
 }
 @media (hover: hover) and (pointer: fine) { .alltime-mode .spin-btn:hover:not(:disabled) {
-  background: #E8C547;
+  background: linear-gradient(135deg, #FFF5B0 0%, #E8C547 55%, #D4A010 100%);
   box-shadow: 0 2px 8px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.45);
 } }
 .alltime-mode .spin-btn:active:not(:disabled) {
@@ -11901,20 +11901,20 @@ html.is-android .nav-pos-dropdown .tab-pill-qb {
   box-shadow: none;
 }
 @media (hover: hover) and (pointer: fine) { html.is-touch .alltime-mode .spin-btn:hover:not(:disabled) {
-  background: #D4AF37 !important;
+  background: linear-gradient(135deg, #FBF0A0 0%, #D4AF37 55%, #C49A10 100%) !important;
   box-shadow: 0 2px 8px rgba(0,0,0,0.20) !important;
 } }
 
 /* Gold respin halves in all-time mode */
 .alltime-mode .spin-respin-half {
-  background: #D4AF37;
+  background: linear-gradient(135deg, #FBF0A0 0%, #D4AF37 55%, #C49A10 100%);
   color: #1a1000;
   border-color: rgba(0,0,0,0.18);
   box-shadow: 0 2px 8px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.40);
   transition: transform .15s ease-out, box-shadow 0.15s var(--ease), filter 0.12s ease;
 }
 @media (hover: hover) and (pointer: fine) { .alltime-mode .spin-respin-half:hover:not(:disabled) {
-  background: #E8C547;
+  background: linear-gradient(135deg, #FFF5B0 0%, #E8C547 55%, #D4A010 100%);
   filter: none;
   box-shadow: 0 2px 8px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.45);
 } }
@@ -11924,7 +11924,7 @@ html.is-android .nav-pos-dropdown .tab-pill-qb {
   transform: scale(.96) translateZ(0);
 }
 @media (hover: hover) and (pointer: fine) { html.is-touch .alltime-mode .spin-respin-half:hover:not(:disabled) {
-  background: #D4AF37 !important;
+  background: linear-gradient(135deg, #FBF0A0 0%, #D4AF37 55%, #C49A10 100%) !important;
   box-shadow: 0 2px 8px rgba(0,0,0,0.20) !important;
 } }
 

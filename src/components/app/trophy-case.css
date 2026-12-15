@@ -196,7 +196,8 @@ html.is-bucket .tc-row::before { background: linear-gradient(180deg, rgba(255,24
   padding: 10px 11px 10px; scroll-snap-align: start;
   border: 1.5px solid color-mix(in srgb, var(--bc) 38%, transparent);
   background:
-    color-mix(in srgb, var(--bc) 6%, rgba(0,0,0,.12));
+    radial-gradient(130% 55% at 0% 0%, color-mix(in srgb, var(--bc) 15%, transparent), transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.25));
   color: var(--ag-text, #EEF8F1); font: inherit; text-align: left; cursor: pointer;
   transition: transform var(--press), border-color .15s ease-out;
 }
@@ -233,13 +234,13 @@ html.is-bucket .tc-card-faces .tc-face { box-shadow: 0 0 0 2px #110c08; }
   font-style: normal; font-family: var(--ag-font, sans-serif); font-size: 12px; letter-spacing: 1.2px; line-height: 1;
   color: var(--ag-gold-hi, #f2d675); border: 1px solid rgba(212,175,55,.5); background: rgba(212,175,55,.1);
 }
-.tc-mark--ring { width: 19px; padding: 0; color: #1d1503; border: 0; background: var(--ag-gold-hi, #f2d675); --ag-ink: #1d1503; }
-.tc-mark--award { color: #1d1503; border: 0; background: var(--ag-gold-hi, #f2d675); }
+.tc-mark--ring { width: 19px; padding: 0; color: #1d1503; border: 0; background: linear-gradient(135deg, var(--ag-gold-hi, #f2d675), var(--ag-gold, #D4AF37)); --ag-ink: #1d1503; }
+.tc-mark--award { color: #1d1503; border: 0; background: linear-gradient(135deg, var(--ag-gold-hi, #f2d675), var(--ag-gold, #D4AF37)); }
 
 /* a face: the game's headshot, or initials */
 .tc-face {
   flex: 0 0 auto; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 50%;
-  background: #1c2321;
+  background: linear-gradient(160deg, #26302c, #121715);
 }
 .tc-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
 .tc-face i { font-style: normal; font-family: var(--ag-font, sans-serif); font-size: 11px; letter-spacing: .5px; color: var(--ag-text-2, var(--fb-soft)); }
@@ -260,13 +261,15 @@ html.is-bucket .tc-card-faces .tc-face { box-shadow: 0 0 0 2px #110c08; }
   padding: 6px 16px calc(max(12px, var(--safe-bottom, env(safe-area-inset-bottom, 0px))) + 6px);
   border-radius: 22px 22px 0 0;
   border: 1.5px solid var(--ag-line-hi, color-mix(in srgb, var(--fb-soft) 30%, transparent)); border-bottom: 0;
-  background: rgba(10,14,12,.985);
+  background:
+    radial-gradient(90% 46% at 50% 0%, rgba(255,236,196,.09), transparent 62%),
+    linear-gradient(180deg, rgba(14,19,17,.985), rgba(5,7,6,.985));
   box-shadow: 0 -20px 60px rgba(0,0,0,.6);
   color: var(--ag-text, #EEF8F1); text-align: left;
   font-family: var(--ag-body, system-ui, sans-serif);
   animation: tc-up .3s cubic-bezier(.2,1,.3,1) both;
 }
-html.is-bucket .tc-sheet { background: rgba(15,11,7,.985); }
+html.is-bucket .tc-sheet { background: radial-gradient(90% 46% at 50% 0%, rgba(255,226,196,.09), transparent 62%), linear-gradient(180deg, rgba(22,15,10,.985), rgba(8,6,4,.985)); }
 @keyframes tc-up { from { transform: translateY(24px); opacity: 0; } }
 @media (min-width: 700px) {
   .tc-overlay { align-items: center; }
@@ -331,7 +334,7 @@ html.is-bucket .tc-sheet { background: rgba(15,11,7,.985); }
   flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   width: 84px; height: 84px; border-radius: 20px;
   border: 1.5px solid color-mix(in srgb, var(--ag-gold, #D4AF37) 70%, transparent);
-  background: rgba(0,0,0,.4);
+  background: radial-gradient(90% 70% at 50% 0%, rgba(255,236,190,.16), transparent 70%), rgba(0,0,0,.4);
 }
 .tc-bhero-ovr b { font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 42px; line-height: .9; color: var(--ag-gold-hi, #f2d675); }
 .tc-bhero-id { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -357,7 +360,7 @@ html.is-bucket .tc-sheet { background: rgba(15,11,7,.985); }
 .tc-mini-item {
   flex: 0 0 auto; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 6px;
   padding: 5px 10px 5px 5px; border-radius: 12px;
-  border: 1px solid rgba(212,175,55,.32); background: rgba(0,0,0,.12);
+  border: 1px solid rgba(212,175,55,.32); background: linear-gradient(180deg, rgba(255,236,196,.06), rgba(0,0,0,.25));
   animation: tc-in .3s ease-out backwards;
 }
 .tc-mini-item .tc-art { grid-row: 1 / 3; width: 26px; height: 33px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }

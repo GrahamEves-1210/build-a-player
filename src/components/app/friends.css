@@ -195,7 +195,7 @@
   width: 50px; height: 50px; border-radius: 12px;
   background: var(--ag-grad, linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot))); color: var(--ag-on, #07120a);
 }
-.fr-build.is-top .fr-build-ovr { background: var(--ag-gold, #D4AF37); color: #1d1503; }
+.fr-build.is-top .fr-build-ovr { background: linear-gradient(135deg, var(--ag-gold-hi, #f2d675), var(--ag-gold, #D4AF37)); color: #1d1503; }
 .fr-build-ovr b { font-family: var(--ag-display, Impact, sans-serif); font-weight: 400; font-size: 24px; line-height: 1; }
 .fr-build-ovr small { font-family: var(--ag-font, sans-serif); font-size: 10.5px; letter-spacing: 1.5px; line-height: 1; }
 .fr-build-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -204,7 +204,7 @@
 .fr-build-names { font-size: 11px; font-weight: 500; color: var(--ag-muted, rgba(216,243,220,.55)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-build-rec { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .fr-build-rec b { font-family: var(--ag-font, sans-serif); font-weight: 400; font-size: 17px; letter-spacing: 1px; color: #fff; }
-.fr-ring { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #1d1503; background: var(--ag-gold, #D4AF37); --ag-ink: #1d1503; }
+.fr-ring { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #1d1503; background: linear-gradient(135deg, var(--ag-gold-hi, #f2d675), var(--ag-gold, #D4AF37)); --ag-ink: #1d1503; }
 
 .fr-sheet-actions { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; padding-top: 12px; }
 .ag-btn.fr-play { width: 100%; min-height: 48px; }
