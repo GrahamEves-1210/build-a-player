@@ -4,6 +4,7 @@ import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import { figureKit, figureMarks } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
+import { kitOf, sleeveBands, cuffStrokes } from '../lib/kitStripes'
 
 // The figure is 330 KB: its own file, fetched the first time a QB figure shows
 const scopeSvg = svgRaw => {
@@ -75,19 +76,7 @@ const pathD = (svg, id) => {
 // The cards' sleeve stripes (lib/kitData.js: bands listed from the cuff up) on the 3D figure's shoulder caps, and the
 // cards' collar trim round the neck (owner 12-15: "more like the jersey assets, with the shoulder stripes").
 // Each band is [from, to, colour] in figure units up the sleeve from its cuff.
-const sleeveBands = kit => {
-  const [kind, ...cols] = kit?.sleeve ?? ['none']
-  if (kind !== 'stripes' || !cols.length) return []
-  const w = cols.length >= 3 ? 4.5 : 5.5, gap = cols.length >= 3 ? 0 : 3.6
-  let o = 7
-  return cols.map(c => { const b = [o, o + w, c]; o += w + gap; return b })
-}
-// the far sleeve's cuff is the top edge of the undersleeve: bands are strokes of that outline, widest first, each
-// followed by the jersey colour up to its near edge, all cut to the shoulder cap
-const cuffStrokes = (bands, body, d) => [...bands].reverse().flatMap(([a, b, c], i) => [
-  <path key={`o${i}`} d={d} fill="none" stroke={c} strokeWidth={b * 2} strokeLinejoin="round" />,
-  <path key={`i${i}`} d={d} fill="none" stroke={body} strokeWidth={a * 2} strokeLinejoin="round" />,
-])
+// (sleeveBands and cuffStrokes: lib/kitStripes.jsx, shared with the other lit figures)
 // (the cuff alone, carried straight on past both ends: the whole undersleeve outline turned left along the chest)
 const FAR_CUFF = 'M461 205.6L443.46 201.22c-28.84-7.21-41.4 15.68-44.07 28.03L394.7 251'
 // the near sleeve's cuff: the far one's curve turned the other way, crossing the visible strip once
@@ -95,7 +84,6 @@ const NEAR_CUFF = 'M150 230Q182 248 222 236'   // bows down and out, the opposit
 // (a stroke paints both sides of its line: only the shoulder's side of the cuff is kept, or a second set shows below it)
 const NEAR_BARE = NEAR_CUFF + 'L222 300L150 300Z'
 const NEAR_SIDE = NEAR_CUFF + 'L222 100L150 100Z'
-const kitOf = chip => (chip ? figureKit('nfl', chip.team, [chip.teamColor, chip.teamColor2]) : null)
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 // Teams whose helmet color differs from their primary team color

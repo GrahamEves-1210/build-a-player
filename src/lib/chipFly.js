@@ -63,7 +63,7 @@ export function impactTilt(fig, dot) {
   ]
   for (const el of parts) {
     const r = el.getBoundingClientRect()
-    el.animate(frames.map(k => ({ ...k, transformOrigin: `${px - r.left}px ${py - r.top}px` })), { duration: 380, easing: 'ease-out' })
+    el.animate(frames.map(k => ({ ...k, transformOrigin: `${px - r.left}px ${py - r.top}px` })), { duration: 380, easing: 'ease-out', composite: 'add' })   // added to the figure's own scale, never in place of it
   }
 }
 

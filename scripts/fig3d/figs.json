@@ -1,0 +1,589 @@
+{
+ "rb": {
+  "W": 574,
+  "H": 865,
+  "k": 1.0,
+  "src": "public/rb-silhouette.webp",
+  "svg": "src/assets/rb-figure-color.svg",
+  "autoball": "carrying",
+  "parts": {
+   "neck stripe": [
+    "skin",
+    "vision"
+   ],
+   "neck": [
+    "skin",
+    "vision"
+   ],
+   "left foot": [
+    "shoe",
+    "elusiveness"
+   ],
+   "right foot": [
+    "shoe",
+    "elusiveness"
+   ],
+   "rigth lower leg": [
+    "calf",
+    "speed"
+   ],
+   "left lower leg": [
+    "calf",
+    "speed"
+   ],
+   "legs": [
+    "pants",
+    "speed"
+   ],
+   "leg stripe": [
+    "pants",
+    "speed"
+   ],
+   "right glove": [
+    "glove",
+    "carrying"
+   ],
+   "right arm": [
+    "arm",
+    "strength"
+   ],
+   "left glove": [
+    "glove",
+    "hands"
+   ],
+   "left arm": [
+    "arm",
+    "strength"
+   ],
+   "shoulder": [
+    "jersey",
+    "size"
+   ],
+   "undershirt": [
+    "under",
+    "size"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "jersey stripe": [
+    "jersey",
+    "size"
+   ],
+   "chinguard": [
+    "cup",
+    "vision"
+   ],
+   "chinguard2": [
+    "cup",
+    "vision"
+   ],
+   "chinguard3": [
+    "cup",
+    "vision"
+   ],
+   "chinguard4": [
+    "cup",
+    "vision"
+   ],
+   "face1": [
+    "face",
+    "vision"
+   ],
+   "face2": [
+    "face",
+    "vision"
+   ],
+   "face3": [
+    "face",
+    "vision"
+   ],
+   "lip": [
+    "face",
+    "vision"
+   ],
+   "lip2": [
+    "face",
+    "vision"
+   ],
+   "facemask1": [
+    "cage",
+    "vision"
+   ],
+   "facemask2": [
+    "cage",
+    "vision"
+   ],
+   "facemask3": [
+    "cage",
+    "vision"
+   ],
+   "facemask4": [
+    "cage",
+    "vision"
+   ],
+   "facemask5": [
+    "cage",
+    "vision"
+   ],
+   "facemask6": [
+    "cage",
+    "vision"
+   ],
+   "facemask7": [
+    "cage",
+    "vision"
+   ],
+   "facemask8": [
+    "cage",
+    "vision"
+   ],
+   "facemask9": [
+    "cage",
+    "vision"
+   ],
+   "facemask10": [
+    "cage",
+    "vision"
+   ],
+   "chinstrap": [
+    "cup",
+    "vision"
+   ],
+   "strap left": [
+    "cup",
+    "vision"
+   ],
+   "strap right": [
+    "cup",
+    "vision"
+   ],
+   "helmet shell": [
+    "shell",
+    "vision"
+   ],
+   "helmet top peice": [
+    "shell",
+    "vision"
+   ]
+  },
+  "dim": {
+   "vision": [
+    "vision"
+   ],
+   "size": [
+    "size"
+   ],
+   "strength": [
+    "strength"
+   ],
+   "hands": [
+    "hands"
+   ],
+   "carrying": [
+    "carrying"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "elusiveness": [
+    "elusiveness"
+   ]
+  }
+ },
+ "wr": {
+  "W": 568,
+  "H": 975,
+  "k": 0.8,
+  "src": "public/wr-silhouette.png",
+  "svg": "src/assets/wr-figure-color.svg",
+  "parts": {
+   "right shoe": [
+    "shoe",
+    "routeRunning"
+   ],
+   "left shoe": [
+    "shoe",
+    "routeRunning"
+   ],
+   "right ankle": [
+    "sock",
+    "speed"
+   ],
+   "left ankle": [
+    "sock",
+    "speed"
+   ],
+   "right shin": [
+    "calf",
+    "speed"
+   ],
+   "left shin": [
+    "calf",
+    "speed"
+   ],
+   "ball": [
+    "ball",
+    "hands"
+   ],
+   "legs": [
+    "pants",
+    "speed"
+   ],
+   "neck stripe": [
+    "under",
+    "size"
+   ],
+   "neck stripe 2": [
+    "under",
+    "size"
+   ],
+   "face1": [
+    "face",
+    "awareness"
+   ],
+   "face2": [
+    "face",
+    "awareness"
+   ],
+   "face3": [
+    "face",
+    "awareness"
+   ],
+   "face4": [
+    "face",
+    "awareness"
+   ],
+   "face4_2": [
+    "face",
+    "awareness"
+   ],
+   "face5": [
+    "face",
+    "awareness"
+   ],
+   "helmet": [
+    "shell",
+    "awareness"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "jersey2": [
+    "jersey",
+    "size"
+   ],
+   "arm stripe": [
+    "jersey",
+    "size"
+   ],
+   "right arm": [
+    "arm",
+    "arms"
+   ],
+   "left arm": [
+    "arm",
+    "arms"
+   ],
+   "rigth glove": [
+    "glove",
+    "hands"
+   ],
+   "left glove": [
+    "glove",
+    "hands"
+   ]
+  },
+  "dim": {
+   "awareness": [
+    "awareness"
+   ],
+   "size": [
+    "size"
+   ],
+   "arms": [
+    "afterCatch",
+    "strength"
+   ],
+   "hands": [
+    "hands"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "routeRunning": [
+    "routeRunning"
+   ]
+  }
+ },
+ "ol": {
+  "W": 592,
+  "H": 859,
+  "k": 1.1,
+  "src": "public/ol-silhouette.webp",
+  "svg": "src/assets/ol-figure-color.svg",
+  "extra_from": "src/components/OLFigureOverlay.jsx",
+  "extra": {
+   "SLEEVE_L": [
+    "jersey",
+    "size"
+   ],
+   "SLEEVE_R": [
+    "jersey",
+    "size"
+   ]
+  },
+  "parts": {
+   "r shoe": [
+    "shoe",
+    "mobility"
+   ],
+   "l shoe": [
+    "shoe",
+    "mobility"
+   ],
+   "r sock": [
+    "sock",
+    "anchor"
+   ],
+   "l sock": [
+    "sock",
+    "anchor"
+   ],
+   "r shin": [
+    "calf",
+    "anchor"
+   ],
+   "l shin": [
+    "calf",
+    "anchor"
+   ],
+   "r knee": [
+    "skin",
+    "anchor"
+   ],
+   "l knee": [
+    "skin",
+    "anchor"
+   ],
+   "legs": [
+    "pants",
+    "runBlock"
+   ],
+   "leg stripe": [
+    "pants",
+    "runBlock"
+   ],
+   "r glove": [
+    "glove",
+    "passPro"
+   ],
+   "l glove": [
+    "glove",
+    "passPro"
+   ],
+   "r wrist": [
+    "sleeve",
+    "passPro"
+   ],
+   "l wrist": [
+    "sleeve",
+    "passPro"
+   ],
+   "r arm": [
+    "arm",
+    "length"
+   ],
+   "l arm": [
+    "arm",
+    "length"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "neck line": [
+    "jersey",
+    "size"
+   ],
+   "neck": [
+    "skin",
+    "blitzPickup"
+   ],
+   "face": [
+    "face",
+    "blitzPickup"
+   ],
+   "face2": [
+    "face",
+    "blitzPickup"
+   ],
+   "lip": [
+    "face",
+    "blitzPickup"
+   ],
+   "lip2": [
+    "face",
+    "blitzPickup"
+   ],
+   "helmet": [
+    "shell",
+    "discipline"
+   ]
+  },
+  "dim": {
+   "discipline": [
+    "discipline"
+   ],
+   "blitzPickup": [
+    "blitzPickup"
+   ],
+   "size": [
+    "size"
+   ],
+   "length": [
+    "length"
+   ],
+   "passPro": [
+    "passPro"
+   ],
+   "anchor": [
+    "anchor"
+   ],
+   "runBlock": [
+    "runBlock"
+   ],
+   "mobility": [
+    "mobility"
+   ]
+  }
+ },
+ "te": {
+  "W": 568,
+  "H": 975,
+  "k": 0.86,
+  "src": "ABS:figs/te/te-src.png",
+  "svg": "src/assets/te-figure-color.svg",
+  "parts": {
+   "right shoe": [
+    "shoe",
+    "routeRunning"
+   ],
+   "left shoe": [
+    "shoe",
+    "routeRunning"
+   ],
+   "right ankle": [
+    "sock",
+    "speed"
+   ],
+   "left ankle": [
+    "sock",
+    "speed"
+   ],
+   "right shin": [
+    "calf",
+    "speed"
+   ],
+   "left shin": [
+    "calf",
+    "speed"
+   ],
+   "ball": [
+    "ball",
+    "hands"
+   ],
+   "legs": [
+    "pants",
+    "speed"
+   ],
+   "neck stripe": [
+    "under",
+    "size"
+   ],
+   "neck stripe 2": [
+    "under",
+    "size"
+   ],
+   "face1": [
+    "face",
+    "awareness"
+   ],
+   "face2": [
+    "face",
+    "awareness"
+   ],
+   "face3": [
+    "face",
+    "awareness"
+   ],
+   "face4": [
+    "face",
+    "awareness"
+   ],
+   "face4_2": [
+    "face",
+    "awareness"
+   ],
+   "face5": [
+    "face",
+    "awareness"
+   ],
+   "helmet": [
+    "shell",
+    "awareness"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "jersey2": [
+    "jersey",
+    "size"
+   ],
+   "arm stripe": [
+    "jersey",
+    "size"
+   ],
+   "right arm": [
+    "arm",
+    "arms"
+   ],
+   "left arm": [
+    "arm",
+    "arms"
+   ],
+   "rigth glove": [
+    "glove",
+    "hands"
+   ],
+   "left glove": [
+    "glove",
+    "hands"
+   ]
+  },
+  "dim": {
+   "awareness": [
+    "awareness"
+   ],
+   "size": [
+    "size"
+   ],
+   "arms": [
+    "afterCatch",
+    "strength"
+   ],
+   "hands": [
+    "hands"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "routeRunning": [
+    "routeRunning"
+   ]
+  }
+ }
+}

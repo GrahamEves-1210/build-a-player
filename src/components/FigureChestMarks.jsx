@@ -18,13 +18,13 @@ export const shapesOf = (svg, ids) => {
   }
   return out.replace(/\s(id|class|style|stroke|stroke-width)="[^"]*"/g, '').replace(/\sfill="[^"]*"/g, '')
 }
-export default function FigureChestMarks({ chip, place = '', x, y, size, transform, id = 'fcm', city = true, style, cover = '' }) {
+export default function FigureChestMarks({ chip, place = '', x, y, size, transform, id = 'fcm', city = true, style, cover = '', bold = 0 }) {   // bold: the jersey cards' number weight (2.2), asked for by the 3D figures
   if (!chip) return null
   const cap = size * 0.7, yc = y - size * 0.35, s = cap / 54
   const college = String(chip.team ?? '').startsWith('cfb/')
   const m = figureMarks({
     league: college ? 'cfb' : 'nfl', team: String(chip.team ?? '').replace(/^cfb\//, ''), colors: [chip.teamColor, chip.teamColor2],
-    number: chip.number ?? '', place, cx: x, neckY: yc - 62 * s, chestW: 102 * s, id, city,
+    number: chip.number ?? '', place, cx: x, neckY: yc - 62 * s, chestW: 102 * s, id, city, bold,
   })
   if (!m.svg) return null
   const g = <g transform={transform} style={{ userSelect: 'none', pointerEvents: 'none', ...style }} dangerouslySetInnerHTML={{ __html: m.svg }} />

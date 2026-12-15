@@ -36,6 +36,8 @@ function lightenHex(hex, amt) {
 }
 import QBFigureOverlay from './QBFigureOverlay'
 import { QB3D_LIVE, QB3D, QB3D_DIM } from '../lib/qb3d'
+import { FIG3D_LIVE, FIG3D } from '../lib/fig3d'
+import Fig3DLayers from './Fig3DLayers'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
 import DBFigureOverlay from './DBFigureOverlay'
@@ -555,6 +557,9 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
   const isStriker = isSoccer && !isBaseball   // the striker's own art and his own layout (STRIKER_ZONES, strikerFit)
   // the quarterback figure, lit from the Blender model (lib/qb3d.js)
   const qb3d = QB3D_LIVE && !isRB && !isWR && !isTE && !isDB && !isDL && !isOL && !isK && !isLB && !isBucket
+  // the RB, WR/TE and OL figures, lit from their models the same way (lib/fig3d.js)
+  const fig3d = !FIG3D_LIVE || isBucket ? null : isRB ? FIG3D.rb : isTE ? FIG3D.te : isWR ? FIG3D.wr : isOL ? FIG3D.ol : null
+  const fig3dBase = fig3d && <img src={`${fig3d.dir}/base.webp`} alt="" className="qb3d-l fig3d-base" draggable={false} />
   const figW   = isStriker ? ST_FIG_W : isBucket ? BUCKET_FIG_W : isK ? K_FIG_W : isLB ? LB_FIG_W : isDL ? DL_FIG_W : isOL ? OL_FIG_W : isDB ? DB_FIG_W : (isRB || isWR || isTE ? RB_FIG_W : FIG_W)
   const figH   = isStriker ? ST_FIG_H : isBucket ? BUCKET_FIG_H : isK ? K_FIG_H : isLB ? LB_FIG_H : isDL ? DL_FIG_H : isOL ? OL_FIG_H : isDB ? DB_FIG_H : (isRB || isWR || isTE ? RB_FIG_H : FIG_H)
   const zones  = isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
@@ -1054,7 +1059,7 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
               : '/qb-silhouette.webp'
           }
           alt=""
-          className={`sil-img${(isRB || isWR || isTE) ? ' sil-img--rb' : ''}${isBucket ? ' sil-img--bucket' : ''}${complete ? ' sil-img--done' : ''}`}
+          className={`sil-img${fig3d ? ' sil-img--3d' : ''}${(isRB || isWR || isTE) ? ' sil-img--rb' : ''}${isBucket ? ' sil-img--bucket' : ''}${complete ? ' sil-img--done' : ''}`}
           draggable={false}
           style={
             isStriker  ? (stFit ? { position: 'absolute', ...stBox, objectFit: 'fill', ...strikerArtMask(build) } : { visibility: 'hidden' })
@@ -1189,17 +1194,23 @@ function SilhouetteFigure({ build, activeDrag, onDrop, activeCategory, onCategor
         )}
         {isOL && (
           <div style={{ position: 'absolute', inset: 0, transform: olTransform, transformOrigin: 'center center' }}>
-            <OLFigureOverlay build={build} />
+            {fig3dBase}
+            <OLFigureOverlay build={build} fig3d={fig3d} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
         {isRB && (
           <div style={{ position: 'absolute', inset: 0, transform: `scale(${rbScale})`, transformOrigin: 'center center' }}>
-            <RBFigureOverlay build={build} />
+            {fig3dBase}
+            <RBFigureOverlay build={build} fig3d={fig3d} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
         {(isWR || isTE) && (
           <div style={{ position: 'absolute', inset: 0, transform: wrTransform, transformOrigin: 'center center' }}>
-            <WRFigureOverlay build={build} isTE={isTE} />
+            {fig3dBase}
+            <WRFigureOverlay build={build} isTE={isTE} fig3d={fig3d} />
+            {fig3d && <Fig3DLayers fig={fig3d} build={build} />}
           </div>
         )}
 
