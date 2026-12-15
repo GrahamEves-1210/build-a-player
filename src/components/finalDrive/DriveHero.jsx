@@ -80,35 +80,25 @@ export function DriveHero({ d, kind = null, children }) {
       <div className="fdh-facts">
         <span><small>BALL</small>{spotText(d.yl, d.me, d.opp)}</span>
         <span><small>TIMEOUTS</small>{d.toMine} LEFT</span>
-        <span><small>GAME</small>{ROUND[d.round] ?? `WEEK ${d.week}`} · {d.season}</span>
+        <span><small>GAME</small>{ROUND[d.round] ?? `WEEK ${d.week}`}, {d.season}</span>
       </div>
       {children}
     </section>
   )
 }
 
-// how it plays: three numbered beats
-export function Steps() {
-  const S = ['SPIN A QB', 'CALL EVERY SNAP', 'GRADED AGAINST NFL PLAY-CALLERS']
-  return (
-    <ol className="fdh-steps" aria-label="How it plays">
-      {S.map((t, i) => <li key={t}><i>{String(i + 1).padStart(2, '0')}</i><b>{t}</b></li>)}
-    </ol>
-  )
-}
-
-// the player's numbers on this device
+// the player's numbers on this device, one ruled row
 export function Stats({ streak, best, played }) {
   const S = [[streak, 'DAY STREAK'], [best || '–', 'BEST SCORE'], [played, 'DRIVES PLAYED']]
   return (
     <div className="fdh-stats">
-      {S.map(([v, l]) => <span key={l}><b>{v}</b><small>{l}</small></span>)}
+      {S.map(([v, l]) => <span key={l}><small>{l}</small><b>{v}</b></span>)}
     </div>
   )
 }
 
 // the build against a league-average QB (owner 11-30: the signs and colours read backwards): a bar right of the middle
-// is better than average and green, left is worse and red, whatever the stat; the number says MORE or FEWER in words
+// is better than average and green, left is worse and red, whatever the stat; the words say how much, never the engine's number
 export function EffectBars({ eff }) {
   return (
     <div className="fdh-bars">
@@ -120,7 +110,7 @@ export function EffectBars({ eff }) {
           <div key={k} className={`fdh-bar ${shown < 2 ? 'is-flat' : good ? 'is-good' : 'is-bad'}`}>
             <span className="fdh-bar-l">{k.toUpperCase()}</span>
             <span className="fdh-bar-t"><i style={good ? { left: '50%', width: `${w}%` } : { right: '50%', width: `${w}%` }} /></span>
-            <b>{shown < 2 ? 'AVERAGE' : `${shown}% ${v >= 0 ? 'MORE' : 'FEWER'}`}</b>
+            <b>{shown < 2 ? 'AVERAGE' : `${shown < 10 ? 'A FEW ' : shown >= 25 ? (v >= 0 ? 'MANY ' : 'FAR ') : ''}${v >= 0 ? 'MORE' : 'FEWER'}`}</b>
           </div>
         )
       })}

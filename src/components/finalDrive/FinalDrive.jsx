@@ -19,7 +19,7 @@ import { dailyDrive } from '../../lib/finalDrive/drives'
 import { lineup, nextRoute, withConcept, conceptName, throwOf, callOfThrow, throwOdds, openMan, ROUTES } from '../../lib/finalDrive/plays'
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
 import FieldView, { badgeSrc } from './FieldView'
-import { DriveHero, Steps, Stats, EffectBars } from './DriveHero'
+import { DriveHero, Stats, EffectBars } from './DriveHero'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
 import { liveRoller, livePlay } from '../../lib/finalDrive/live22'
 import { kickFormation, kickChoreograph, puntPlay } from '../../lib/finalDrive/kick22'
@@ -36,7 +36,7 @@ const saveLive = v => { try { if (v) localStorage.setItem(LIVE, JSON.stringify(v
 
 function gameLabel(d) {
   const r = ROUND[d.round]
-  return `${d.season}${r ? ` · ${r}` : ` · Week ${d.week}`} · ${teamName(d.away)} at ${teamName(d.home)}`
+  return `${d.season}${r ? `, ${r}` : `, Week ${d.week}`}, ${teamName(d.away)} at ${teamName(d.home)}`
 }
 // "MON NOV 30": the Daily's day, New York's
 const dayLabel = key => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(/,/g, '').toUpperCase()
@@ -84,7 +84,7 @@ function GradeLine({ x }) {
     <div className={`fd-grade is-${m}`}>
       <span className="fd-grade-g">{GLYPH[m]}</span>
       <span className="fd-grade-t">
-        <b>{head}: {m === 'g' ? (x.best === x.chosen ? 'the best one' : 'as good as any') : `${GRADE[m]}. ${x.bestLabel} was better (+${(x.gap * 100).toFixed(1)}).`}</b>
+        <b>{head}: {m === 'g' ? (x.best === x.chosen ? 'the best one' : 'as good as any') : `${GRADE[m]}. ${x.bestLabel} was the better call.`}</b>
         {m !== 'g' && <small>{whyLine(x)}</small>}
       </span>
     </div>
@@ -115,8 +115,8 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
       <div className="fd-dock">
         <div className="fd-ask"><h2>THE TRY</h2><span>Up next after the touchdown</span></div>
         <div className="fd-keys fd-keys--2">
-          <button className="fd-key" disabled={busy} onClick={() => go({ pat: 'xp' })}><b>KICK IT</b><small>Extra point · about 95%</small></button>
-          <button className="fd-key" disabled={busy} onClick={() => go({ pat: 'two' })}><b>GO FOR TWO</b><small>From the 2 · about 48%</small></button>
+          <button className="fd-key" disabled={busy} onClick={() => go({ pat: 'xp' })}><b>KICK IT</b><small>Extra point, about 95%</small></button>
+          <button className="fd-key" disabled={busy} onClick={() => go({ pat: 'two' })}><b>GO FOR TWO</b><small>From the 2, about 48%</small></button>
         </div>
       </div>
     )
@@ -135,10 +135,10 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
   if (o.need === 'defense') {
     return (
       <div className="fd-dock">
-        <div className="fd-ask"><h2>DEFENSE</h2><span>{downText(s)} · {spotText(s.yl, drive.opp, drive.me)}</span></div>
+        <div className="fd-ask"><h2>DEFENSE</h2><span>{downText(s)}, {spotText(s.yl, drive.opp, drive.me)}</span></div>
         {o.timeout && (
           <button className={`fd-toggle${defTo ? ' is-on' : ''}`} onClick={() => setDefTo(v => !v)} aria-pressed={defTo}>
-            <b>TIMEOUT FIRST</b><small>{s.to[0]} left · stops the clock at {clockText(s.t)}</small>
+            <b>TIMEOUT FIRST</b><small>{s.to[0]} left, stops the clock at {clockText(s.t)}</small>
           </button>
         )}
         <div className="fd-keys fd-keys--3">
@@ -158,7 +158,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
   const head = (
     <div className="fd-ask">
       <h2>{two ? 'TWO-POINT TRY' : 'THE CALL'}</h2>
-      <span>{downText(s)} · {spotText(s.yl, drive.me, drive.opp)}</span>
+      <span>{downText(s)}, {spotText(s.yl, drive.me, drive.opp)}</span>
       {panel !== 'family' && <button className="fd-back" onClick={() => { sfx('tap'); setPanel('family') }}>BACK</button>}
     </div>
   )
@@ -190,7 +190,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
         </div>
         {sp.length > 0 && (
           <div className="fd-keys fd-keys--sp">
-            {sp.includes('fg') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('fg')}><b>FIELD GOAL</b><small>{s.run && s.to[0] > 0 && s.t < 15 ? 'Timeout, then ' : ''}{fgDist(s)} yards · {pct(fgProb(fgDist(s)))} to make</small></button>}
+            {sp.includes('fg') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('fg')}><b>FIELD GOAL</b><small>{s.run && s.to[0] > 0 && s.t < 15 ? 'Timeout, then ' : ''}{fgDist(s)} yards, {pct(fgProb(fgDist(s)))} to make</small></button>}
             {sp.includes('rundown') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('rundown')}><b>RUN IT DOWN</b><small>To 0:03, then a timeout</small></button>}
             {sp.includes('punt') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => off('punt')}><b>PUNT</b><small>Flip the field</small></button>}
             {sp.includes('spike') && <button className="fd-key fd-key--sp" disabled={busy} onClick={() => go({ call: 'spike' })}><b>SPIKE IT</b><small>Stops the clock, uses a down</small></button>}
@@ -219,7 +219,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
     return (
       <div className="fd-dock">
         {head}{read}
-        <div className="fd-rows">{row('outside', 'Toss')}{row('tackle', 'Off tackle')}{row('inside', 'Inside zone')}{row('middle', 'Dive')}{row('qb', `QB keeper · ${qbName}`)}{row('sneak', `QB sneak · ${qbName}`)}</div>
+        <div className="fd-rows">{row('outside', 'Toss')}{row('tackle', 'Off tackle')}{row('inside', 'Inside zone')}{row('middle', 'Dive')}{row('qb', `QB keeper, ${qbName}`)}{row('sneak', `QB sneak, ${qbName}`)}</div>
         {sideline}
       </div>
     )
@@ -254,8 +254,8 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
       {head}{read}
       {(() => {
         const p = men.find(m => m.id === target)
-        if (p) { const t = throwFor(p); return <button className="fd-snap" disabled={busy} onClick={() => off(callOfThrow(t), { route: t, to: p.name, tid: p.id })}>SNAP · TO {p.name.toUpperCase()}</button> }
-        return <button className="fd-snap" disabled={busy} onClick={() => { const r = rngOf(hashStr(String(s.snaps) + drive.id)); const m = openMan(s, men, s.def, q, r); const t = throwFor(m); off(callOfThrow(t), { route: t, to: null }) }}>SNAP · OPEN MAN</button>
+        if (p) { const t = throwFor(p); return <button className="fd-snap" disabled={busy} onClick={() => off(callOfThrow(t), { route: t, to: p.name, tid: p.id })}>SNAP: TO {p.name.toUpperCase()}</button> }
+        return <button className="fd-snap" disabled={busy} onClick={() => { const r = rngOf(hashStr(String(s.snaps) + drive.id)); const m = openMan(s, men, s.def, q, r); const t = throwFor(m); off(callOfThrow(t), { route: t, to: null }) }}>SNAP: OPEN MAN</button>
       })()}
       <div className="fd-chips">
         <button className={`fd-chip${pa ? ' is-on' : ''}`} aria-pressed={pa} onClick={() => { setPa(v => !v); setRoll(false) }}>PLAY-ACTION</button>
@@ -271,7 +271,7 @@ function Dock({ s, drive, q, men, setMen, onCommit, busy, qbName, target, setTar
               <button className="fd-man-main" onClick={() => { sfx('tap'); setTarget(target === p.id ? null : p.id) }} aria-pressed={target === p.id}>
                 <span className="fd-man-pos">{p.pos}</span>
                 <span className="fd-man-name">{p.name}</span>
-                <span className="fd-man-odds">{pct(odds.caught)} caught · {odds.ypp.toFixed(1)} yds a play{odds.picked >= 0.04 ? <em> · {pct(odds.picked)} picked</em> : null}</span>
+                <span className="fd-man-odds">{odds.caught >= 0.7 ? 'Open' : odds.caught >= 0.5 ? 'Tight window' : 'Covered'}{odds.ypp >= 9 ? ', a shot downfield' : ''}{odds.picked >= 0.04 ? <em>, risk of a pick</em> : null}</span>
               </button>
               <button className="fd-route" onClick={() => { sfx('tap'); setMen(ms => ms.map(m => (m.id === p.id ? { ...m, route: nextRoute(m) } : m))) }} aria-label={`Change ${p.name}'s route`}>{ROUTES[p.route].label.toUpperCase()}</button>
             </div>
@@ -529,7 +529,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <h1 className="fd-title">THE 2M DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
-        <div className="fd-dailybar">DAILY · {dayLabel(today)} · DRIVE NO. {daily.no}</div>
+        <div className="fd-dailybar">DAILY DRIVE NO. {daily.no}, {dayLabel(today)}</div>
         <div className="fdm-grid">
         <DriveHero d={d} kind={d.kind === 'drill' ? null : KIND[d.kind]}>
           {done && (
@@ -541,11 +541,10 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           )}
           {!dailyDone
             ? <button className="fd-cta fdh-play" onClick={toBuild}>PLAY TODAY&apos;S DRIVE</button>
-            : <button className="fd-cta fd-cta--2" onClick={toBuild}>REPLAY · PRACTICE</button>}
+            : <button className="fd-cta fd-cta--2" onClick={toBuild}>PRACTICE REPLAY</button>}
         </DriveHero>
         <aside className="fdm-side">
           <Stats streak={streakOf(store)} best={store.bestScore} played={store.games} />
-          <Steps />
         </aside>
         </div>
       </div>
@@ -562,13 +561,12 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--intro">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>BACK</button>
-          <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
+          <h1 className="fd-title fd-title--sm">{`DAILY DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className="fd-qb">
           <div className="fd-qb-ovr"><b>{run.ovr}</b><small>OVR</small></div>
           <div className="fd-qb-txt">
-            <div className="fd-eyebrow">UNDER CENTER</div>
             <div className="fd-qb-name">{qbName}</div>
             <div className="fd-qb-arch">{run.arch}</div>
           </div>
@@ -590,7 +588,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
       <div className="fd fd--end">
         <div className="fd-top">
           <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>MENU</button>
-          <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
+          <h1 className="fd-title fd-title--sm">{`DAILY DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
         <section className={`fd-final is-${end.won ? 'win' : end.tie ? 'tie' : 'loss'}`}>
@@ -600,7 +598,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
         </section>
         <section className="fd-scorecard">
           <b className={`fd-score is-${end.score >= 70 ? "g" : end.score >= 40 ? "y" : "r"}`}>{end.score}</b>
-          <div><div className="fd-eyebrow">THE CALLS AND THE RESULT</div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{!run.scored && <small>A replay: today's score stays {store.daily?.score ?? 'as it was'}. Only the first run counts.</small>}</div>
+          <div><p>Better than {end.score}% of NFL play-callers from the same spot.</p>{!run.scored && <small>A replay: today's score stays {store.daily?.score ?? 'as it was'}. Only the first run counts.</small>}</div>
         </section>
         <section className="fd-vs">
           <div className="fd-eyebrow">{qbName.toUpperCase()} VS {d.coach.toUpperCase()}</div>
@@ -611,20 +609,20 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <section className="fd-coach">
             <div className="fd-eyebrow">CALLED IT LIKE</div>
             <div className="fd-coach-name">{end.coach.name}</div>
-            <small>{end.coach.teams.map(teamName).join(', ')} · {end.coach.from}–{end.coach.to} · {end.coach.snaps} late-game snaps</small>
+            <small>{end.coach.teams.map(teamName).join(', ')}, {end.coach.from}–{end.coach.to}, {end.coach.snaps} late-game snaps</small>
             {end.coach.why.length > 0 && <p>Like him, {qbName} {end.coach.why.join(', and ')}.</p>}
           </section>
         )}
         {end.worst && end.worst.cost > 0 && (
           <section className="fd-worst">
             <div className="fd-eyebrow">WHAT COST THE MOST</div>
-            <p>{clockText(end.worst.t)} {end.worst.per === 4 ? 'Q4' : 'OT'}{end.worst.phase === 'play' && end.worst.pos === 0 ? `, ${ordinal(end.worst.down)} & ${end.worst.ytg >= end.worst.yl ? "goal" : end.worst.ytg}` : ''}: {end.worst.chosenLabel}. {end.worst.bestLabel} was the call, {(end.worst.gap * 100).toFixed(1)} points of win chance better.</p>
+            <p>{clockText(end.worst.t)} {end.worst.per === 4 ? 'Q4' : 'OT'}{end.worst.phase === 'play' && end.worst.pos === 0 ? `, ${ordinal(end.worst.down)} & ${end.worst.ytg >= end.worst.yl ? "goal" : end.worst.ytg}` : ''}: {end.worst.chosenLabel}. {end.worst.bestLabel} was the better call.</p>
           </section>
         )}
-        {end.paid && user && <div className="fd-paid">+{end.paid.xp} XP · +{end.paid.coins} COINS</div>}
+        {end.paid && user && <div className="fd-paid">+{end.paid.xp} XP, +{end.paid.coins} COINS</div>}
         <details className="fd-break">
           <summary>EVERY CALL</summary>
-          <ol>{end.decs.map((x, i) => <li key={i} className={`is-${markOf(x.cost)}`}><span>{GLYPH[markOf(x.cost)]}</span><b>{clockText(x.t)}</b> {x.chosenLabel}{x.cost ? <small> · {x.bestLabel} +{(x.gap * 100).toFixed(1)}</small> : null}</li>)}</ol>
+          <ol>{end.decs.map((x, i) => <li key={i} className={`is-${markOf(x.cost)}`}><span>{GLYPH[markOf(x.cost)]}</span><b>{clockText(x.t)}</b> {x.chosenLabel}{x.cost ? <small>, {x.bestLabel} was better</small> : null}</li>)}</ol>
         </details>
         <div className="fd-endbtns">
           <div className="fd-tomorrow"><b>COME BACK TOMORROW FOR THE NEXT DRIVE</b><span>The next one in <Countdown /></span></div>
@@ -646,7 +644,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     <div className="fd fd--game">
       <div className="fd-top">
         <button className={`fd-topbtn${leaving ? ' is-warn' : ''}`} onClick={leave}>{leaving ? 'LEAVE?' : 'LEAVE'}</button>
-        <h1 className="fd-title fd-title--sm">{`DAILY · DRIVE NO. ${run.no}`}</h1>
+        <h1 className="fd-title fd-title--sm">{`DAILY DRIVE NO. ${run.no}`}</h1>
         <div className="fd-speed" role="radiogroup" aria-label="Speed">
           {[1, 2].map(v => <button key={v} role="radio" aria-checked={speed === v} className={speed === v ? 'is-on' : ''} onClick={() => setSpd(v)}>{v}×</button>)}
         </div>
@@ -655,7 +653,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
         <div className="fd-main">
           <div className="fd-left">
           <Scoreboard s={shown} drive={d} />
-          <div className="fd-sit">{shown.over ? 'FINAL' : shown.phase === 'kick' ? 'KICKOFF' : shown.phase === 'try' ? 'THE TRY' : `${downText(shown)} · ${spotText(shown.yl, shown.pos === 0 ? d.me : d.opp, shown.pos === 0 ? d.opp : d.me)} · ${play ? 'the snap' : shown.run ? 'clock running' : 'clock stopped'}`}</div>
+          <div className="fd-sit">{shown.over ? 'FINAL' : shown.phase === 'kick' ? 'KICKOFF' : shown.phase === 'try' ? 'THE TRY' : `${downText(shown)}, ${spotText(shown.yl, shown.pos === 0 ? d.me : d.opp, shown.pos === 0 ? d.opp : d.me)}, ${play ? 'the snap' : shown.run ? 'clock running' : 'clock stopped'}`}</div>
           <div className="fd-fieldwrap">
             <FieldView s={s} drive={d} form={play ? play.F : formNow} play={play} playKey={play?.key} speed={speed} skipRef={skipRef} onDone={() => animDone.current?.()}
               preview={!play && panelUp === 'pass' && s.pos === 0 ? Object.fromEntries(men.map(m => [m.id, m.route])) : null} target={target} celebrate={!!play?.celebrate}
@@ -686,7 +684,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
           <ol className="fd-pbp-list">
             {log.map((e, i) => (
               <li key={log.length - i}>
-                <span className="fd-pbp-t">{clockText(e.t)}{e.per > 4 ? ' OT' : ''}{e.down ? ` · ${e.down}` : ''}</span>
+                <span className="fd-pbp-t">{clockText(e.t)}{e.per > 4 ? ' OT' : ''}{e.down ? `, ${e.down}` : ''}</span>
                 {e.lines.map((l, j) => <span key={j} className={l.kind === 'play' ? 'fd-pbp-l' : 'fd-pbp-l fd-pbp-l--note'}>{l.text}</span>)}
                 {e.graded.length > 0 && <span className="fd-pbp-g">{e.graded.map((x, j) => <i key={j} className={`is-${markOf(x.cost)}`}>{GLYPH[markOf(x.cost)]} {x.chosenLabel}</i>)}</span>}
               </li>

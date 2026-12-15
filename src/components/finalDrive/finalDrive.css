@@ -268,18 +268,13 @@
 .fd-tomorrow span { font-size: 14px; color: var(--fd-t2); }
 .fd-count { font-family: var(--fd-disp); font-weight: 400; letter-spacing: .02em; color: var(--fd-t1); }
 
-/* ── 2M Drill's own look in the game (owner 12-01): square-cut panels with a coloured edge, the dock a call sheet
-   (each key a line on the sheet: the call big, what it does under it, an accent tick when it's live), the result a
-   chyron with its tone on the edge, the final a broadcast bug ── */
+/* ── 2M Drill's own look in the game (owner 12-01): square-cut panels, the dock a call sheet (each key a line on the
+   sheet: the call big, what it does under it), the result a chyron, the final a broadcast bug ── */
 .fd .fd-sb, .fd .fd-result, .fd .fd-dock, .fd .fd-pbp, .fd .fd-final, .fd .fd-scorecard, .fd .fd-vs, .fd .fd-coach, .fd .fd-worst, .fd .fd-break, .fd .fd-fieldwrap { border-radius: 4px; }
 .fd .fd-sb { background: #05070a; }
-
 .fd .fd-ban { text-transform: uppercase; }
-.fd .fd-ask { padding-bottom: 8px; border-bottom: 2px solid var(--fd-acc); }
+.fd .fd-ask { padding-bottom: 8px; border-bottom: 1px solid var(--fd-rule); }
 .fd .fd-key { position: relative; border-radius: 4px; padding-left: 14px; box-shadow: inset 0 0 0 1px var(--fd-rule); }
-.fd .fd-key::before { content: none; }
-.fd .fd-key--sp::before { background: var(--fd-acc); }
-@media (hover: hover) and (pointer: fine) { .fd .fd-key:hover:not(:disabled)::before { background: var(--fd-acc); } }
 .fd .fd-key--fam { text-align: left; padding-left: 16px; background: var(--fd-s2); }
 .fd .fd-key--fam b { font-size: 26px; }
 .fd .fd-snap, .fd .fd-cta { border-radius: 4px; }
