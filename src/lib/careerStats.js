@@ -36,7 +36,7 @@ const catcher = (avgTgt, eliteTgt, avgYds, eliteYds, avgCatch, eliteCatch, avgYp
 ]
 
 // the real formula on the sim's box score; fouls, minutes, offensive boards and the shot mix are estimates (utils/bucketSimulation.js)
-const PER = { key: 'per', label: 'PER (EST.)', get: s => s.adv.per, fmt: f1, avg: 15, elite: 27, says: 'Player Efficiency Rating: one number for everything in the box score. League average is always 15. It loves scoring and undersells defense.' }
+const PER = { key: 'per', label: 'PER (EST.)', get: s => s.adv.per, fmt: f1, avg: 15, elite: 27, says: 'Player Efficiency Rating: one number for everything in the box score. League average is always 15. It rewards scoring more than defense.' }
 
 // A lineman's averages and his elite marks by spot: a starting edge about 7 sacks and an elite one 13,
 // a starting tackle about 3 and an elite one 8. Sacks swing from year to year, hits on the quarterback hold up

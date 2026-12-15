@@ -156,7 +156,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
   // where a nickname alone may be one two schools share, like Tigers)
   // (a Career in another era, clubName: in the app a bare nickname would be read as TODAY's club, Colts as Indianapolis)
   const fullNames = (globalThis.__appClean === true || (!!globalThis.__appSafe && !!clubName)) && !isSoccer
-  const teamNick = (fullNames && team?.name ? team.name : X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Your team'
+  const teamNick = (fullNames && team?.name ? team.name : X?.nick ? X.nick(team) : isSoccer ? team?.name : team?.name?.split(' ').slice(-1)[0]) ?? 'Guest'
   const r = seeded(`director-${seed}`)
   // Injury cards are rare in a one-off season: decided up front, one at most, so they aren't simply
   // whichever card is left at a stop. (Career: injuryOdds, from the player's durability; without them, as before)

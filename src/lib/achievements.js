@@ -80,7 +80,7 @@ export const ACHIEVEMENTS = [
   A('cppod10',   'Online', 'Floor Regular',        'Finish 10 Trait Auctions',               'medal',    'cpPodiums',10,  180,  100),
   A('cpstreak3', 'Online', 'Hot Hand',             'Win 3 Trait Auctions in a row',          'flame',    'cpStreak', 3,   240,  140),
   A('cpbeat100', 'Online', 'Field Beater',         'Finish ahead of 100 auction opponents',  'versus',   'cpBeaten', 100, 240,  120),
-  A('h2h1',      'Online', 'First Blood',          'Win a Blacktop 1v1',                     'versus',   'h2hWins',  1,   60,   40),
+  A('h2h1',      'Online', 'First Win',            'Win a Blacktop 1v1',                     'versus',   'h2hWins',  1,   60,   40),
   A('h2h25',     'Online', 'Duelist',              'Win 25 Blacktop 1v1s',                   'versus',   'h2hWins',  25,  360,  200),
   A('h2hstreak5','Online', 'Untouchable',          'Win 5 1v1s in a row',                    'flame',    'h2hStreak',5,   240,  140),
   A('btstreak5', 'Online', 'Court Royalty',        'Win 5 Blacktop games in a row',          'hoop',     'btStreak', 5,   240,  140),
@@ -89,7 +89,7 @@ export const ACHIEVEMENTS = [
   A('allstar',   'Online', 'All-Star',             'Reach a 1,300 online rating',            'star',     'onlineBest', 1300, 300, 160, 'pl-allstar'),
   A('legendtier','Online', 'Legend',               'Reach a 1,750 online rating',            'crown',    'onlineBest', 1750, 900,  480, 'nfx-legend'),
   // Shop and level
-  A('buy1',      'Locker', 'First Purchase',       'Buy your first item in the shop',        'coin',     'purchases', 1,  30,   20),
+  A('buy1',      'Locker', 'First Purchase',       'Buy an item in the shop',                'coin',     'purchases', 1,  30,   20),
   A('own10',     'Locker', 'Closet Full',          'Own 10 shop items',                      'coin',     'owned',   10,   120,  80),
   A('own25',     'Locker', 'Collector\'s Edition', 'Own 25 shop items',                      'crown',    'owned',   25,   300,  160),
   A('fullfit',   'Locker', 'Fresh Fit',            'Wear a nameplate, name color and name effect at once', 'star', 'fullFit', 1, 60,  40),

@@ -25,7 +25,7 @@
 export const SIMPLE_GAMES = {
   // ── QB ──
   'hot-read':    { kind: 'reaction', traits: ['processing', 'vision'], title: 'HOT READ', how: 'Four snaps, three receivers. One comes open in green: tap him before the window shuts. Red is covered: never throw it there.', rounds: 4 },
-  'bomb':        { kind: 'power', traits: ['arm'], title: 'BOMB IT', how: 'Hold to load the deep shot. Let go near the top: a stronger arm gets a bigger window.' },
+  'bomb':        { kind: 'power', traits: ['arm'], title: 'BOMB IT', how: 'Hold to load the deep shot. Let go near the top: a big arm gives him more room.' },
   'escape':      { kind: 'lanes', traits: ['legs'], title: 'ESCAPE', how: 'The pocket collapses from one side. Escape the other way, three times.' },
   'sneak':       { kind: 'sneak', traits: ['size', 'legs'], title: 'SNEAK', how: 'Fourth and inches. Wait out the hut, hut. On the snap, hammer PUSH and drive the pile over the line.' },
   'two-minute':  { kind: 'drive', traits: ['leadership', 'processing'], title: 'TWO-MINUTE DRILL', how: 'Down six, ball on the 25, no timeouts. Call the play, hit the throw, and beat the clock to the end zone.' },
@@ -59,7 +59,7 @@ export const SIMPLE_GAMES = {
   'velo':        { kind: 'velo', traits: ['arm'], title: 'THROWING VELOCITY', how: 'Three throws into the net. Hold: the meter climbs to the PEAK and falls back. Let go at the peak: the closer, the faster. The radar reads every throw and the best one counts. Two in the green pass.' },
   'acc':         { kind: 'routes', traits: ['accuracy'], title: 'ACCURACY DRILL', how: 'Throw to receivers on four routes: slant, out, post, go. Tap to throw. The ball takes a moment to get there, so lead him: it has to land on the target stretch (the bright part of the route). Accuracy makes the stretch longer.' },
   'cone':        { kind: 'cone', drill: 'cone', traits: ['elusiveness', 'routeRunning', 'fluidity', 'bend', 'mobility'], title: '3-CONE DRILL', how: 'Six cuts. An arrow flashes: hit that direction before the window shuts. Wrong way or late is a slip. The windows get shorter.' },
-  'gauntlet':    { kind: 'gauntlet', traits: ['hands', 'zoneInstincts'], title: 'GAUNTLET', how: 'Balls come down the left lane, then the right, faster and closer together. Catch each one in the green zone at the bottom. Hands make the zone bigger.' },
+  'gauntlet':    { kind: 'gauntlet', traits: ['hands', 'zoneInstincts'], title: 'GAUNTLET', how: 'Balls come down the left lane, then the right, faster and closer together. Catch each one in the green zone at the bottom. Sure hands make it easier.' },
   'bench':       { kind: 'bench', traits: ['strength', 'power', 'anchor'], title: 'BENCH PRESS', how: 'Tap fast to drive the bar up to lockout. Every rep gets heavier. As many reps as possible in 12 seconds.' },
   // ── Basketball ──
   'iso':         { kind: 'lanes', need: 2, traits: ['handles', 'speed'], title: 'ISO', how: 'He’s overplaying a side. Cross over and attack the other way, three times. Win two of three.', cue: 'DEFENDER' },
@@ -76,7 +76,7 @@ export const SIMPLE_GAMES = {
   // ── Basketball combine ──
   'sprint':      { kind: 'dash', drill: 'sprint', traits: ['speed'], title: '3/4-COURT SPRINT', how: 'Wait for the whistle (go early and it is a false start), then alternate LEFT and RIGHT as fast as possible. Same foot twice is a stumble. Speed makes every step longer.', unit: 'FT', dist: 75 },
   'lane':        { kind: 'cone', drill: 'lane', traits: ['speed', 'perimeterDefense'], title: 'LANE AGILITY', how: 'Six cuts around the lane. An arrow flashes: hit that direction before the window shuts. Wrong way or late is a slip.' },
-  'spot':        { kind: 'aim', traits: ['jumpShot'], title: 'SPOT-UP SHOOTING', how: 'Four spots around the arc. Tap to lock the shot left to right, then again to lock the arc. A better jumper makes the rim bigger.', noun: 'SHOT' },
+  'spot':        { kind: 'aim', traits: ['jumpShot'], title: 'SPOT-UP SHOOTING', how: 'Four spots around the arc. Tap to lock the shot left to right, then again to lock the arc. A pure shooter has more room for error.', noun: 'SHOT' },
   'vert':        { kind: 'velo', traits: ['bounce'], title: 'MAX VERTICAL', how: 'Three jumps at the Vertec. Hold: the meter climbs to the PEAK and falls back. Let go at the peak: the closer, the higher. The best jump counts. Two in the green pass.', noun: 'JUMP' },
   'nbench':      { kind: 'bench', load: 0.62, traits: ['size'], title: 'BENCH PRESS', how: 'Tap fast to drive the bar up to lockout. Every rep gets heavier. As many reps as possible in 12 seconds.' },
   // ── Soccer: the striker ──
@@ -89,7 +89,7 @@ export const SIMPLE_GAMES = {
   // ── Soccer's academy trial ──
   'sprint30':    { kind: 'dash', drill: 'sprint30', stat: '30M SPRINT', traits: ['pace'], title: '30M SPRINT', how: 'Wait for the whistle (go early and it is a false start), then alternate LEFT and RIGHT as fast as possible. Same foot twice is a stumble. Pace makes every step longer.', unit: 'M', dist: 30 },
   'slalom':      { kind: 'slalom', traits: ['dribbling'], title: 'DRIBBLE SLALOM', how: 'Six poles. At each one an arrow lights the way to take it next: press that way, fast, before the window shuts. The wrong way clips the pole, too slow is a heavy touch. Clean, quick touches are the time.' },
-  'finishing':   { kind: 'goalaim', traits: ['finishing', 'shotPower'], title: 'FINISHING DRILL', how: 'Five balls, a target in each corner. One lights up: tap to lock the shot left to right, then again to lock it up and down. Finishing makes the target bigger. Three of five on target.' },
+  'finishing':   { kind: 'goalaim', traits: ['finishing', 'shotPower'], title: 'FINISHING DRILL', how: 'Five balls, a target in each corner. One lights up: tap to lock the shot left to right, then again to lock it up and down. A better finisher has more room for error. Three of five on target.' },
   'first-touch': { kind: 'touch', traits: ['dribbling'], title: 'FIRST TOUCH', how: 'KEEP-UPS: press the foot it drops to, LEFT or RIGHT, as it gets there. Twelve at most. Then the coach plays three balls in: the foot it comes to, as it arrives. A point a keep-up, three a ball controlled. 15 passes.' },
   // ── Baseball: the batter and the pitcher (MiniGameSimpleBaseball.jsx) ──
   'at-bat':      { kind: 'bbat', game: 'at-bat', traits: ['contact', 'power', 'eye', 'avoidK', 'clutch'], title: 'THE AT-BAT', how: 'Pitch by pitch. Read it out of his hand: the pitch and where it’s going show up as he picks up the spin. In the zone, swing as it gets to the plate: CONTACT or POWER. Off the plate, take it. Get on base.' },

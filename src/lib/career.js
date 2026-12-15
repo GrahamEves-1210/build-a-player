@@ -2628,7 +2628,7 @@ export function bodyOf(build, pos, sport = 'nfl') {
 }
 // the build's body, as a broadcast reads it: 6'2" · 215 (null: no bio)
 export const careerBody = c => c?.body ?? bodyOf(c?.build, c?.pos, c?.sport)
-export const bodyText = (b, sep = ', ') => (b ? `${Math.floor(b.height / 12)}'${b.height % 12}"${sep}${b.weight}` : null)
+export const bodyText = (b, sep = ' · ') => (b ? `${Math.floor(b.height / 12)}'${b.height % 12}"${sep}${b.weight}` : null)
 // Weight on height at his position: a straight line through the position's real players (today's and
 // all-time, an edge against edges and a tackle against tackles, a corner against corners and a safety
 // against safeties), and how far off it a man usually sits (sd)
@@ -5305,7 +5305,7 @@ export function hofLine(sport, hof, lastSeason) {
   const first = end == null ? null : bucket ? end + (end >= 2014 ? 4 : 5) : end + 6
   const cls = first == null ? null : first + n - 1
   const tries = bucket ? ['First year eligible', 'Second year eligible', null, 'Fourth year eligible'] : ['First ballot', 'Second year eligible', null, 'Fourth year eligible']
-  return { head: cls ? `HALL OF FAME, CLASS OF ${cls}` : 'HALL OF FAME', sub: `${tries[n - 1]}, elected by the ${bucket ? 'Hall\'s honors committee' : 'selection committee'}` }
+  return { head: cls ? `HALL OF FAME · CLASS OF ${cls}` : 'HALL OF FAME', sub: `${tries[n - 1]} · elected by the ${bucket ? 'Hall\'s honors committee' : 'selection committee'}` }
 }
 // The greats, scored from their real resumes (data/legacy-resumes.js) with the
 // same legacyScore a career gets: where a career lands among them. Records: the
