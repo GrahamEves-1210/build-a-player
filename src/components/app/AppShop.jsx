@@ -555,11 +555,10 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
       </motion.div>
       {bought && (
         <div className="sh-bought" style={{ '--rar': RARITY[item.rarity].color }}>
-          <span className="sh-bought-rays" aria-hidden="true" />
           <div className="sh-bought-card">
-            <span className="ag-eyebrow sh-bought-in" style={{ '--i': 0 }}>UNLOCKED</span>
-            <span className="sh-bought-in" style={{ '--i': 1 }}>{item.slot === 'avatar' ? <AvatarBadge cos={{ avatar: item.id }} name={name} size={72} /> : <ItemPreview item={item} name={name} />}</span>
-            <span className="sh-bought-name sh-bought-in" style={{ '--i': 2 }}>{item.name}</span>
+            <span className="ag-eyebrow sh-bought-in">UNLOCKED</span>
+            <span className="sh-bought-in">{item.slot === 'avatar' ? <AvatarBadge cos={{ avatar: item.id }} name={name} size={72} /> : <ItemPreview item={item} name={name} />}</span>
+            <span className="sh-bought-name sh-bought-in">{item.name}</span>
           </div>
         </div>
       )}

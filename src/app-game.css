@@ -503,9 +503,7 @@ html[data-spot="holo"] .ag-avatar { background: linear-gradient(135deg, #8ff7ff,
   background: radial-gradient(ellipse 50% 100% at 50% 0%, color-mix(in srgb, var(--spot1) 34%, transparent), transparent 75%);
   clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
   opacity: .8;
-  animation: ag-beam 6s ease-in-out infinite;
 }
-@keyframes ag-beam { 0%, 100% { opacity: .65; } 50% { opacity: .9; } }
 .ag-figure {
   position: absolute; left: 50%; bottom: 22px;
   width: 186px; height: 214px; margin-left: -93px;
@@ -836,16 +834,8 @@ html:is(.is-app, .app-look) .spin-btn {
   font-size: 34px !important;
   letter-spacing: 6px !important;
   background: var(--ag-grad) !important;
-  box-shadow: 0 0 26px var(--ag-glow), 0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4) !important;
   transition: transform var(--press), filter .15s !important;
-}
-html:is(.is-app, .app-look) .spin-btn::after {
-  content: '';
-  position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent);
-  transform: skewX(-20deg);
-  animation: ag-sweep 3.6s ease-in-out infinite;
-  pointer-events: none;
 }
 html:is(.is-app, .app-look) .spin-btn:not(:disabled):active { transform: scale(.96) !important; filter: brightness(.94); }
 html:is(.is-app, .app-look) .spin-btn:disabled { filter: saturate(.25) brightness(.6); box-shadow: none !important; }
@@ -997,14 +987,7 @@ html:is(.is-app, .app-look) .sim-btn:not(:disabled) {
   letter-spacing: 3px !important;
   line-height: 1.05 !important;
   background: var(--ag-grad) !important;
-  box-shadow: 0 0 26px var(--ag-glow), inset 0 1px 0 rgba(255,255,255,.4) !important;
-}
-html:is(.is-app, .app-look) .sim-btn:not(:disabled)::after {
-  content: '';
-  position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent);
-  transform: skewX(-20deg);
-  animation: ag-sweep 3s ease-in-out infinite;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4) !important;
 }
 html:is(.is-app, .app-look) .sim-btn:not(:disabled):active { transform: scale(.96) !important; }
 html:is(.is-app, .app-look) .sim-btn:disabled {
@@ -1317,8 +1300,8 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
   aspect-ratio: 5 / 7;
   border-radius: 12px;
   padding: 2px;
-  background: linear-gradient(150deg, var(--rc), var(--rc2) 50%, color-mix(in srgb, var(--rc) 50%, #000));
-  box-shadow: 0 8px 18px rgba(0,0,0,.4), 0 0 14px color-mix(in srgb, var(--rc) 22%, transparent);
+  background: var(--rc);
+  box-shadow: 0 8px 18px rgba(0,0,0,.4);
   container-type: inline-size;
 }
 .ag-ct-photo {   /* his team: its color, cut across by a band of the second one */
@@ -1334,19 +1317,8 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 .ag-ct-rar { font-family: var(--ag-font); font-size: 11.5px; letter-spacing: 1.8px; color: var(--rc); }
 .ag-ct-years { position: absolute; top: 6px; left: 7px; font-family: var(--ag-font); font-size: 11.5px; letter-spacing: 1px; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .ag-ct-count { position: absolute; top: 6px; right: 6px; padding: 1px 5px; border-radius: 5px; font-family: var(--ag-display); font-size: 11px; color: #fff; background: rgba(0,0,0,.6); }
-.ag-rar-3 .ag-ct-photo::after {   /* foil sheen on Legends */
-  content: ''; position: absolute; inset: -40%;
-  background: linear-gradient(115deg, transparent 40%, rgba(255,240,190,.32) 50%, transparent 60%);
-  animation: ag-foil 3.8s ease-in-out infinite;
-}
-.ag-rar-2 .ag-ct-photo::after {
-  content: ''; position: absolute; inset: -40%;
-  background: linear-gradient(115deg, transparent 42%, rgba(220,200,255,.22) 50%, transparent 58%);
-  animation: ag-foil 5s ease-in-out infinite;
-}
-@keyframes ag-foil { 0%, 30% { transform: translateX(-50%); } 70%, 100% { transform: translateX(50%); } }
-.ag-ct.is-locked { background: linear-gradient(150deg, #2a3038, #15191e); box-shadow: none; }
-.ag-ct.is-locked .ag-ct-photo { background: linear-gradient(170deg, #1a1f25, #0a0c0e); }
+.ag-ct.is-locked { background: #20252c; box-shadow: none; }
+.ag-ct.is-locked .ag-ct-photo { background: #12161a; }
 .ag-ct.is-locked .ag-ct-face { filter: brightness(0) opacity(.55); }
 .ag-ct.is-locked .ag-ct-logo { filter: grayscale(1); opacity: .35; }
 .ag-ct.is-locked .ag-ct-foot { border-top-color: transparent; }
@@ -1385,7 +1357,7 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
   position: fixed; inset: 0; z-index: 1280;
   display: grid; place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--spot1) 22%, transparent), rgba(2,4,3,.9) 60%);
+  background: rgba(2,4,3,.9);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   animation: ag-fade .25s ease both;
 }
@@ -1393,9 +1365,7 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 .ag-levelup-card .ag-eyebrow { font-size: 18px; letter-spacing: 6px; color: var(--spot1); }
 .ag-levelup-num {
   font-family: var(--ag-display); font-size: 150px; line-height: .9;
-  background: linear-gradient(180deg, #fff 10%, var(--spot1) 55%, var(--spot2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 40px color-mix(in srgb, var(--spot1) 50%, transparent));
+  color: var(--spot1);
 }
 .ag-levelup-title { font-family: var(--ag-font); font-size: 30px; letter-spacing: 5px; color: #fff; }
 .ag-levelup-unlocks { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
@@ -1499,9 +1469,7 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
 .ag-complete .ag-eyebrow { font-size: 18px; letter-spacing: 6px; color: var(--ag-a1); animation: ag-rise .4s ease both; }
 .ag-complete-num {
   font-family: var(--ag-display); font-size: 150px; line-height: .9; font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #fff 20%, var(--ag-a1) 60%, var(--ag-a2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 36px var(--ag-glow));
+  color: var(--ag-a1);
   animation: ag-zoom .45s cubic-bezier(.2,1.3,.3,1) both;
 }
 .ag-complete-lbl { font-family: var(--ag-font); font-size: 26px; letter-spacing: 8px; color: #fff; }
@@ -1562,36 +1530,27 @@ html.is-bucket .ag-edge { background: rgba(12,8,5,.95); }
     #040504;
   animation: ag-fade .35s ease both;
 }
-.ag-ring-rays {
-  position: absolute; left: 50%; top: 42%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(242,214,117,.09) 0deg 5deg, transparent 5deg 15deg);
-  -webkit-mask-image: radial-gradient(circle, #000 6%, transparent 40%);
-  mask-image: radial-gradient(circle, #000 6%, transparent 40%);
-}
+.ag-ring-rays { display: none; }
 .ag-ring-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .ag-ring-inner .ag-eyebrow { color: #fff; opacity: .8; font-size: 16px; letter-spacing: 4px; animation: ag-rise .5s ease .1s both; }
 .ag-ring-title {
-  --ring-gold: linear-gradient(180deg, #fff6d6 15%, #f2d675 50%, #b8902a);
   margin: 0;
   font-family: var(--ag-display); font-weight: 400; font-size: 46px; line-height: .92; text-transform: uppercase;
-  background: var(--ring-gold);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 4px 24px rgba(212,175,55,.45));
+  color: #f2d675;
   animation: ag-zoom .6s cubic-bezier(.2,1.2,.3,1) .15s both;
 }
-.ag-ring-trophy { width: 190px; height: auto; margin: 6px 0; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(242,214,117,.35)); animation: ag-trophy 1s cubic-bezier(.2,1,.3,1) .3s both; }
+.ag-ring-trophy { width: 190px; height: auto; margin: 6px 0; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); animation: ag-trophy 1s cubic-bezier(.2,1,.3,1) .3s both; }
 /* the champions' title rises in letter by letter (MotionText RiseText): each letter carries the
    gold itself (a gradient clipped to the title doesn't reach letters that move on their own) */
 .ag-ring-title.is-rise { background: none; animation: none; }
-.ag-ring-title.is-rise .rise-c { background: var(--ring-gold); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+
 @keyframes ag-trophy { from { opacity: 0; transform: translateY(40px) scale(.7); } }
 .ag-ring-score { font-family: var(--ag-font); font-size: 20px; letter-spacing: 3px; color: #fff; animation: ag-rise .5s ease .7s both; }
 .ag-ring-count {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 14px 5px; border-radius: 10px;
   font-family: var(--ag-font); font-size: 18px; letter-spacing: 3px; color: #1d1503;
-  background: linear-gradient(135deg, #f5dc8a, #d4af37);
-  box-shadow: 0 0 24px rgba(212,175,55,.45);
+  background: #e3c45e;
   animation: ag-zoom .5s cubic-bezier(.2,1.4,.3,1) .9s both;
 }
 .ag-ring-btn { margin-top: 18px; height: 54px; padding: 0 46px; font-size: 21px; animation: ag-rise .5s ease 1.1s both; }
@@ -3237,9 +3196,9 @@ html.app-look .navbar .nav-more-btn { width: 40px; height: 40px; border-radius: 
 /* ═══ Intro steps + past seasons (Career, Squad Builder) ════════════════════ */
 /* how it works: one numbered list, rows split by hairlines, the number in Anton (the Auction's; design wave 2) */
 .tk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-radius: var(--bap-r-1); background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
-.tk-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; padding: 14px; border: 0; border-top: 1px solid var(--bap-hair); border-radius: 0; background: none; }
+.tk-steps li { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; padding: 14px; border: 0; border-top: 1px solid var(--bap-hair); border-radius: 0; background: none; }
 .tk-steps li:first-child { border-top: 0; }
-.tk-step-n { width: 30px; height: auto; display: block; font-family: var(--bap-display); font-size: 28px; line-height: .9; color: var(--bap-accent-ink); background: none; }
+
 .tk-step-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tk-step-txt b { font-family: var(--ag-font); font-size: 18px; font-weight: 400; letter-spacing: 1.5px; line-height: 1.1; }
 .tk-step-txt small { font-family: var(--ag-body); font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--ag-text-2); }
@@ -3680,7 +3639,7 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .cr-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cr-head-logo { width: 44px; height: 44px; object-fit: contain; flex: none; }
 .cr-intro-hero { padding: 16px; border-radius: var(--bap-r-1); border: 1px solid rgba(245,220,138,.4); background: linear-gradient(135deg, rgba(245,220,138,.14), transparent 70%), var(--ag-panel); }
-.cr-intro-kicker { display: block; font-family: var(--ag-display); font-size: 26px; line-height: 1; color: #f5dc8a; margin-bottom: 6px; }
+
 .cr-intro-hero p { margin: 0; font-family: var(--ag-body); font-size: 13.5px; line-height: 1.45; color: var(--ag-text-2); }
 .cr-stock { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .cr-stock small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; color: var(--ag-muted); }
@@ -3997,11 +3956,9 @@ html.bap-reduce-motion :is(.ag-card, .ag-sheet, .ag-menu, .ag-dock, .ag-tabbar, 
 .crl-depth.is-you { border: 1px solid rgba(245,220,138,.5); background: rgba(245,220,138,.08); } .crl-depth.is-you b { color: #f5dc8a; }
 /* offseason steps */
 .cr-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
-.cr-step { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; border-radius: var(--bap-r-1); border: 1px solid var(--ag-line); background: rgba(0,0,0,.3); color: var(--ag-muted); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; cursor: pointer; }
-.cr-step span { font-size: 13px; opacity: .7; }
-.cr-step.is-on { color: var(--ag-on); background: var(--ag-grad); border-color: transparent; }
-.cr-step.is-done { color: #86efac; border-color: rgba(34,197,94,.35); }
-.cr-step:disabled { opacity: .45; cursor: default; }
+.cr-step { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; border: 0; background: none; color: var(--ag-muted); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; cursor: pointer; }
+.cr-step.is-on { color: #fff; }
+.cr-step:disabled { cursor: default; }
 .cr-moves { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
 .cr-move { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
 .cr-move-txt b { display: block; font-family: var(--ag-body); font-size: 13px; font-weight: 600; line-height: 1.3; }
@@ -4124,11 +4081,11 @@ html.app-look:not(.is-app) .ag-dock { backdrop-filter: none; -webkit-backdrop-fi
    hands, goes up and through the chains, then (out of sight) back to the hands
    and fades in there, so it never jumps */
 .bt-art-net { transform-box: fill-box; transform-origin: 50% 0; }
-html.is-app .ag-blacktop .bt-art-shot-x, html.app-look .ag-blacktop:focus-visible .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; }
+html.app-look .ag-blacktop:focus-visible .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-shot-x { animation: bt-shot-x 2.4s linear infinite; } }
-html.is-app .ag-blacktop .bt-art-shot-y, html.app-look .ag-blacktop:focus-visible .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; }
+html.app-look .ag-blacktop:focus-visible .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-shot-y { animation: bt-shot-y 2.4s linear infinite; } }
-html.is-app .ag-blacktop .bt-art-net, html.app-look .ag-blacktop:focus-visible .bt-art-net { animation: bt-swish 2.4s ease-out infinite; }
+html.app-look .ag-blacktop:focus-visible .bt-art-net { animation: bt-swish 2.4s ease-out infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-blacktop:hover .bt-art-net { animation: bt-swish 2.4s ease-out infinite; } }
 @keyframes bt-shot-x { 0% { transform: translateX(0); } 58% { transform: translateX(25px); } 72% { transform: translateX(25px); } 73%, 100% { transform: translateX(0); } }
 @keyframes bt-shot-y {
@@ -4246,7 +4203,7 @@ html.is-app .game-layout.ag-stack .spin-reset-circle { display: inline-flex; }
 .ag-seam-chip { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 5px; border-radius: 999px; border: 1px solid var(--ag-line-hi); background: rgba(7,11,9,.96); font-family: var(--ag-font); font-size: 13px; letter-spacing: 2px; color: var(--ag-muted); }
 html.is-bucket .ag-seam-chip { background: rgba(12,8,5,.96); }
 .ag-seam-chip b { color: var(--ag-text); font-weight: 400; }
-.ag-seam-chev { width: 9px; height: 9px; border-right: 2px solid var(--ag-a1); border-bottom: 2px solid var(--ag-a1); transform: rotate(45deg) translate(-2px, -2px); animation: ag-chev 1.8s ease-in-out infinite; }
+.ag-seam-chev { width: 9px; height: 9px; border-right: 2px solid var(--ag-a1); border-bottom: 2px solid var(--ag-a1); transform: rotate(45deg) translate(-2px, -2px); }
 @keyframes ag-chev { 0%, 100% { transform: rotate(45deg) translate(-2px, -2px); } 50% { transform: rotate(45deg) translate(1px, 1px); } }
 /* on the build side the seam is just a line above the player */
 html.is-app[data-stack="build"] .ag-seam-chip { opacity: 0; }
@@ -4443,24 +4400,24 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 /* Home cards: a quiet hover, each in its own art (Blacktop has its shot) */
 .ag-pool-bar, .ag-pool-star { transform-box: fill-box; transform-origin: 50% 100%; }
 .ag-pool-star { transform-origin: center; }
-html.is-app .ag-compete .ag-pool-bar, html.app-look .ag-compete:focus-visible .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; }
+html.app-look .ag-compete:focus-visible .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar { animation: ag-bar-bob 1.8s ease-in-out infinite; } }
-html.is-app .ag-compete .ag-pool-bar:nth-child(2), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(2) { animation-delay: .12s; }
+html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(2) { animation-delay: .12s; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(2) { animation-delay: .12s; } }
-html.is-app .ag-compete .ag-pool-bar:nth-child(3), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(3) { animation-delay: .24s; }
+html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(3) { animation-delay: .24s; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(3) { animation-delay: .24s; } }
-html.is-app .ag-compete .ag-pool-bar:nth-child(4), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(4) { animation-delay: .36s; }
+html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(4) { animation-delay: .36s; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(4) { animation-delay: .36s; } }
-html.is-app .ag-compete .ag-pool-bar:nth-child(5), html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(5) { animation-delay: .48s; }
+html.app-look .ag-compete:focus-visible .ag-pool-bar:nth-child(5) { animation-delay: .48s; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-bar:nth-child(5) { animation-delay: .48s; } }
-html.is-app .ag-compete .ag-pool-star, html.app-look .ag-compete:focus-visible .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; }
+html.app-look .ag-compete:focus-visible .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-compete:hover .ag-pool-star { animation: ag-star-tw 1.8s ease-in-out infinite; } }
 @keyframes ag-bar-bob { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(1.12); } }
 @keyframes ag-star-tw { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(14deg); } }
-html.is-app .ag-crmode .ag-cr-line, html.app-look .ag-crmode:focus-visible .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; }
+html.app-look .ag-crmode:focus-visible .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-crmode:hover .ag-cr-line { stroke-dasharray: 100; animation: ag-cr-draw 2.2s ease-in-out infinite; } }
 .ag-cr-peak { transform-box: fill-box; transform-origin: center; }
-html.is-app .ag-crmode .ag-cr-peak, html.app-look .ag-crmode:focus-visible .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; }
+html.app-look .ag-crmode:focus-visible .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; }
 @media (hover: hover) and (pointer: fine) { html.app-look .ag-crmode:hover .ag-cr-peak { animation: ag-cr-peak 2.2s ease-in-out infinite; } }
 @keyframes ag-cr-draw { 0% { stroke-dashoffset: 100; } 60%, 100% { stroke-dashoffset: 0; } }
 @keyframes ag-cr-peak { 0%, 55% { transform: scale(.4); opacity: .3; } 70% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
@@ -4628,7 +4585,6 @@ html.is-app { --drop-chrome: calc(368px + env(safe-area-inset-top) + env(safe-ar
 .lg-body { display: flex; flex-direction: column; gap: 0; padding: 4px var(--bap-gut) 0; }
 .lg .lg-sec { margin: 0 !important; padding: 18px 0 8px; border: 0; border-radius: 0; background: none; scroll-margin-top: calc(var(--safe-top) + 90px); }
 html:is(.is-app, .app-look) .lg .about-section-title { display: flex; align-items: center; gap: 14px; margin: 0 0 12px !important; font-family: var(--bap-label) !important; font-weight: 400 !important; font-size: var(--bap-l-2) !important; line-height: 1; letter-spacing: 2.5px !important; color: var(--bap-text-1) !important; text-transform: uppercase; white-space: nowrap; }
-.lg .about-section-title::after { content: ''; flex: 1; min-width: 16px; height: 2px; background: var(--bap-line-hi); }
 @media (min-width: 1024px) { html:is(.is-app, .app-look) .lg .about-section-title { font-size: 28px !important; } }
 .lg .about-body, .lg .about-list li, .lg .about-disclaimer { font-family: var(--ag-body) !important; font-size: 15.5px !important; line-height: 1.6 !important; color: var(--bap-text-2) !important; opacity: 1; }
 .lg .about-body { margin: 0 0 10px !important; }
@@ -5507,7 +5463,7 @@ html.bap-reduce-motion .pl-fb { offset-distance: 50%; }
 .ag-levelup-star { width: 190px; height: auto; opacity: .9; filter: drop-shadow(0 0 30px rgba(242,201,76,.45)); }
 .ag-levelup-numwrap .ag-levelup-num { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.bap-reduce-motion) .ag-levelup-star { animation: lv-star-in .7s .1s cubic-bezier(.34, 1.56, .64, 1) both, lv-star-turn 14s .8s linear infinite; }
+  html:not(.bap-reduce-motion) .ag-levelup-star { animation: lv-star-in .7s .1s cubic-bezier(.34, 1.56, .64, 1) both; }
 }
 @keyframes lv-star-in { from { opacity: 0; transform: scale(.2) rotate(-200deg); } }
 @keyframes lv-star-turn { to { transform: rotate(360deg); } }
@@ -5737,7 +5693,6 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 /* the modes: each card is its colour and the game's own built players; Salary Cap shows its board */
 .ag-ways { display: block; min-width: 0; margin: 6px 0 0; padding: 0 14px; border: 0; border-radius: 0; background: none; }
 .ag-ways-label { display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; font-family: var(--ag-font); font-weight: 400; font-size: 23px; line-height: 1; letter-spacing: 2.5px; color: #fff; white-space: nowrap; }
-.ag-ways-label::after { content: ''; flex: 1; height: 2px; background: rgba(255,255,255,.28); }
 .ag-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ag-way { cursor: pointer; }
 .ag-way:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -5935,10 +5890,6 @@ html.bap-reduce-motion .ag-figure, html.bap-reduce-motion .ag-stage-word { anima
 
 /* the "how it plays" strip on the new look (home and spin screens): big words and thin lines, no cards */
 html.app-look .splash-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; padding: 26px 28px 34px; }
-html.app-look .splash-feature { display: block; padding: 15px 0 18px; border: 0; border-top: 1px solid rgba(255,255,255,.14); border-radius: 0; background: none; box-shadow: none; overflow: visible; transform: none; }
-html.app-look .splash-feature::before, html.app-look .splash-feature-icon { display: none; }
-html.app-look .splash-feature-title { margin: 0 0 6px; font-family: var(--ag-display); font-size: 34px; font-weight: 400; line-height: 1; letter-spacing: .5px; text-transform: uppercase; color: #fff; }
-html.app-look .splash-feature-desc { max-width: 46ch; margin: 0; font-size: 14.5px; line-height: 1.45; color: #aeb8b3; }
 
 /* ═══ LOW POWER ═══════════════════════════════════════════════════════════════
    The film grain was a full-screen layer with a blend mode: every frame anything moved,
@@ -6306,7 +6257,6 @@ html.mg-live #root { visibility: hidden; }
   display: flex; align-items: center; gap: 14px; margin: 0 0 10px;
   font-family: var(--ag-font); font-weight: 400; font-size: var(--bap-l-2, 23px); line-height: 1.05; letter-spacing: 2.5px; text-transform: uppercase; color: #fff;
 }
-.wn-sec h2::after { content: ''; flex: 1; min-width: 16px; height: 2px; background: var(--bap-line-hi); }
 .wn-shot { display: block; width: 240px; max-width: 70%; height: auto; margin: 10px 0 14px; border-radius: var(--bap-r-2, 10px); border: 0; box-shadow: inset 0 0 0 1px var(--bap-rule), var(--bap-drop); }
 .wn-sec ul { margin: 0; padding: 0 0 0 18px; list-style: disc; }
 .wn-sec li { padding: 4px 0; font-family: var(--ag-body); font-size: 15px; line-height: 1.45; color: var(--bap-text-2); }
@@ -6751,7 +6701,6 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 .splash-xlink-em--soccer { color: #9a9ca1; }
 .splash-minigame-btn--soccer .splash-mg-sub { font-size: 10px; letter-spacing: 1.2px; color: #c6c7cb; }
 .splash-features--soccer { --sf-a: #f2f2ee; --sf-a-rgb: 242, 242, 238; }
-.splash-features--soccer .splash-feature-icon { color: #f2f2ee; }
 
 /* shared app screens that basketball tints: the trophy case, the tutorial, the challenge hero */
 html.is-soccer .tc-cab { background: radial-gradient(70% 38% at 50% 0%, rgba(242,242,238,.06), transparent 72%), linear-gradient(180deg, #111214 0%, #08090b 100%); }
@@ -8180,7 +8129,6 @@ html.bap-reduce-motion :is(.au-dcard-in, .au-deck .au-card) { animation-duration
 .au-rec-streak b { display: inline-flex; align-items: center; gap: 3px; color: #ff9b3d; }
 .au-rec-streak b svg { flex: none; }
 .au-hub-sec { display: flex; align-items: center; gap: 12px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--au-white); }
-.au-hub-sec::after { content: ''; flex: 1; height: 1px; background: var(--au-line); }
 .au-prizes { display: grid; gap: 0; margin-top: -6px; }
 .au-prize { display: grid; grid-template-columns: 1fr 80px 80px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--au-line); font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: var(--au-text); }
 .au-prize b { font-family: var(--ag-font); font-weight: 400; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; }
@@ -8636,14 +8584,14 @@ html:is(.is-app, .app-look) .auth-logo { color: #fff !important; }
    glowing flame, the separate milestone tiles with the ready one glowing. The rest of Daily stays on the system ── */
 @keyframes ag-streakglow { 50% { box-shadow: 0 0 26px rgba(255,120,40,.45); } }
 .ag-streak { background: linear-gradient(120deg, rgba(255,120,40,.16), transparent 60%), var(--ag-panel) !important; border: 1px solid rgba(255,140,60,.28) !important; }
-.ag-streak-flame { color: #ff8a3d; filter: drop-shadow(0 0 12px rgba(255,120,40,.6)); animation: ag-float 2.4s ease-in-out infinite; }
+.ag-streak-flame { color: #ff8a3d; }
 .ag-streak-num { font-size: 40px; }
 .ag-streak-lbl { color: #ffb27a; letter-spacing: 3px; }
 .ag-streak-next b { color: #ffb27a; }
 .ag-streak-track { gap: 6px !important; margin-top: 12px; overflow: visible !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
 .ag-streak-track .ag-milestone { border-radius: 12px !important; border: 1px solid var(--bap-rule) !important; background: rgba(0,0,0,.25) !important; }
 .ag-streak-track .ag-milestone.is-reached { color: #ffd0a8; border-color: rgba(255,140,60,.55) !important; background: rgba(255,120,40,.12) !important; }
-.ag-streak-track .ag-milestone.is-reached:not(.is-claimed) { box-shadow: 0 0 18px rgba(255,120,40,.25); animation: ag-streakglow 1.8s ease-in-out infinite; }
+
 html.bap-reduce-motion .ag-streak-flame, html.bap-reduce-motion .ag-streak-track .ag-milestone { animation: none; }
 
 /* ═══ CAREER on the system (design wave 2) ═════════════════════════════════════════════════════════════════════
@@ -8709,7 +8657,7 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
 .cr-body .cr-trait-txt > small { white-space: normal; }
 /* intro (the save list): the steps as one numbered list, not four cards */
 .cr-intro-hero { border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
-.cr-intro-kicker { color: var(--bap-gold); }
+
 
 /* ═══ SQUAD BUILDER on the system (design wave 2): the positions as one board (hairlines between, no card a position,
    no tinted "+" square), a pick lit in the accent; the past squads and how-it-works lists share Career's flat rows ═══ */
@@ -8771,10 +8719,6 @@ html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn
    wash), the footer's column, the four parts numbered 01-04 in the accent over a hairline, Bebas heads */
 html.app-look:not(.is-app) .splash-features { counter-reset: sf; max-width: 1120px; margin: 0 auto; padding: 40px 28px 8px; gap: 0 56px; background: none !important; box-shadow: none; }
 html.app-look:not(.is-app) .ag-home-site, html.app-look:not(.is-app) :has(> .splash-features) { background: var(--bap-bg) !important; }
-html.app-look:not(.is-app) .splash-feature { counter-increment: sf; position: relative; padding: 18px 0 22px 52px; border-top: 1px solid var(--bap-hair); }
-html.app-look:not(.is-app) .splash-feature::after { content: counter(sf, decimal-leading-zero); position: absolute; left: 0; top: 20px; font-family: var(--bap-label); font-size: 22px; letter-spacing: .06em; line-height: 1; color: var(--bap-accent-ink, var(--fb-green)); }
-html.app-look:not(.is-app) .splash-feature-title { font-family: var(--bap-label); font-size: 26px; letter-spacing: .08em; margin-bottom: 8px; }
-html.app-look:not(.is-app) .splash-feature-desc { font-family: var(--bap-body); font-size: 14px; line-height: 1.5; color: var(--bap-text-3); max-width: 48ch; }
 @media (max-width: 899px) { html.app-look:not(.is-app) .splash-features { grid-template-columns: 1fr; padding: 28px 16px 0; } }
 html.app-look:not(.is-app) .splash-features-head { grid-column: 1 / -1; margin: 0 0 14px; font-family: var(--bap-label); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bap-accent-ink, var(--fb-green)); }
 .splash-features-head { display: none; }

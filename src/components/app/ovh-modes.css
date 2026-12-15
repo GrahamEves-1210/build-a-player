@@ -185,16 +185,12 @@ html.is-app .cfb-conf-chip small { padding-right: 12px; font-size: 13px; color: 
   :where(html.is-app) .sq-foot-keys:empty { display: none; }
 }
 :where(html.is-app) .sq-head-keys .ag-round-btn:first-child { --ag-ink: var(--bap-bg, #070b0a); }
-/* the stepper: four steps, the one he's on lit, the ones done ticked */
+/* the stepper: four stage names, the one he's on in white, the others dim */
 :where(html.is-app) .sq-stepper { display: none; }
 @media (max-width: 760px) {
   :where(html.is-app) .sq.ovh-fit > .sq-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: -4px var(--bap-gut, 14px) 10px; padding: 0; list-style: none; }
-  :where(html.is-app) .sq-stepper > li { display: flex; align-items: center; gap: 6px; min-width: 0; padding-top: 7px; border-top: 3px solid var(--bap-s3, #182220); font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58)); }
-  :where(html.is-app) .sq-stepper > li > i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 13px; letter-spacing: 0; background: var(--bap-s3, #182220); color: var(--bap-text-2, rgba(255,255,255,.78)); }
-  :where(html.is-app) .sq-stepper > li.is-done { border-top-color: color-mix(in srgb, var(--bap-accent, var(--fb-green)) 45%, transparent); color: var(--bap-text-2, rgba(255,255,255,.78)); }
-  :where(html.is-app) .sq-stepper > li.is-done > i { background: color-mix(in srgb, var(--bap-accent, var(--fb-green)) 30%, transparent); color: #fff; }
-  :where(html.is-app) .sq-stepper > li.is-on { border-top-color: var(--bap-accent, var(--fb-green)); color: var(--bap-text-1, #fff); }
-  :where(html.is-app) .sq-stepper > li.is-on > i { background: var(--bap-accent, var(--fb-green)); color: var(--bap-on-accent, #06120d); }
+  :where(html.is-app) .sq-stepper > li { display: flex; align-items: center; gap: 6px; min-width: 0; padding-top: 4px; font-family: var(--bap-label, 'Bebas Neue'); font-size: 14px; letter-spacing: 1.8px; line-height: 1; color: var(--bap-text-3, rgba(255,255,255,.58)); }
+  :where(html.is-app) .sq-stepper > li.is-on { color: var(--bap-text-1, #fff); }
   :where(html.is-app) .sq.ovh-fit .sq-tile-add { min-height: 74px; }
 }
 
