@@ -23,7 +23,7 @@ export default function TeamPage({ F, s, owner, act, onBack, back = 'Back', star
   return (
     <div className="fd fk fd-narrow" style={fkVars(s)}>
       <BackBar label={back} title={TEAM[s].nick} onBack={onBack} />
-      <Chyron team={s} title={TEAM[s].nick.toUpperCase()} tag={F.year} right={r && r.w + r.l + r.t ? recText(r) : null} sub={`${st.ovr} OVR · OFFENSE ${sideGrade(st.off)} · DEFENSE ${sideGrade(st.def)}`} />
+      <Chyron team={s} title={TEAM[s].nick.toUpperCase()} tag={F.year} right={r && r.w + r.l + r.t ? recText(r) : null} sub={`${st.ovr} OVR, OFFENSE ${sideGrade(st.off)}, DEFENSE ${sideGrade(st.def)}`} />
       <div className="fd-seg" role="tablist" aria-label={name}>
         {[['roster', 'ROSTER'], ['stats', 'TEAM STATS']].map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => { setTab(k); sfx('tap') }}>{label}</button>)}
       </div>
@@ -47,7 +47,7 @@ function Roster({ F, s, owner, onMan }) {
         const starts = starting.has(p.i)
         const slot = p.in ? 'OUT' : starts ? (k === 'ol' ? OL_SPOTS[+(slotOf.get(p.i) ?? 'ol1').slice(2) - 1] : `${GROUP[k].label}${up + 1}`) : `${i + 1}`
         if (starts) up++
-        return { p, starts, hurt: !!p.in, slot, line: p.in ? hurtText(F, p, outText) : p.rk === F.year ? `ROOKIE · ${dealText(p)}` : dealText(p) }
+        return { p, starts, hurt: !!p.in, slot, line: p.in ? hurtText(F, p, outText) : p.rk === F.year ? `ROOKIE, ${dealText(p)}` : dealText(p) }
       })
     }
     return out
@@ -58,7 +58,7 @@ function Roster({ F, s, owner, onMan }) {
       <div className="fd-seg" role="tablist">
         {[['off', 'OFFENSE'], ['def', 'DEFENSE'], ['st', 'SPECIAL TEAMS']].map(([k, label]) => <button key={k} role="tab" aria-selected={side === k} className={side === k ? 'is-on' : ''} onClick={() => { setSide(k); sfx('tap') }}>{label}</button>)}
       </div>
-      <p className="fd-hint">{n} PLAYERS · TAP ONE FOR HIS PAGE</p>
+      <p className="fd-hint">{n} PLAYERS</p>
       <div className="fd-rooms">
         {SIDES[side].map((k, gi) => (
           <section key={k} className="fd-room" style={{ '--d': `${gi * 40}ms` }}>
@@ -85,7 +85,7 @@ function Stats({ F, s, owner, onMan }) {
   const games = `${T.gp} ${T.gp === 1 ? 'GAME' : 'GAMES'}`
   return (
     <>
-      <p className="fd-hint">{F.phase === 'season' ? `THROUGH ${games}` : `${F.year} REGULAR SEASON`} · RANKED AGAINST THE LEAGUE{T.g < T.gp ? ` · YARDS AND TURNOVERS FROM THE LAST ${T.g}` : ''}</p>
+      <p className="fd-hint">{F.phase === 'season' ? `THROUGH ${games}` : `${F.year} REGULAR SEASON`}, RANKED AGAINST THE LEAGUE{T.g < T.gp ? `, YARDS AND TURNOVERS FROM THE LAST ${T.g}` : ''}</p>
       {SECTION.map(([k, title]) => {
         const rows = T.rows.filter(x => x.side === k)
         if (!rows.length) return null
@@ -112,7 +112,7 @@ export function StatsStrip({ F, onOpen }) {
   const pts = T?.rows.find(x => x.k === 'ppg'), allowed = T?.rows.find(x => x.k === 'papg')
   return (
     <button type="button" className="fh-row tr-strip fd-stats-strip" style={fkVars(F.team)} onClick={onOpen}>
-      <span><small>Team stats</small><b>{pts ? `${pts.txt} points a game · ${ordinal(pts.rank)}` : 'After Week 1'}</b><em>{allowed ? `${allowed.txt} allowed · ${ordinal(allowed.rank)}` : 'Every team ranked, game by game'}</em></span>
+      <span><small>Team stats</small><b>{pts ? `${pts.txt} points a game, ${ordinal(pts.rank)}` : 'After Week 1'}</b><em>{allowed ? `${allowed.txt} allowed, ${ordinal(allowed.rank)}` : 'Every team ranked, game by game'}</em></span>
       <i className="fh-row-go" aria-hidden="true">›</i>
     </button>
   )

@@ -49,11 +49,11 @@ export function Resign({ F, act, owner }) {
   }
   return (
     <>
-      <Chyron team={F.team} title="RE-SIGN" tag={F.year + 1} sub={open.length ? `${open.length} ${open.length === 1 ? 'DEAL' : 'DEALS'} UP · TAP A PLAYER TO NEGOTIATE` : 'EVERY DEAL IS DONE'} />
+      <Chyron team={F.team} title="RE-SIGN" tag={F.year + 1} sub={open.length ? `${open.length} ${open.length === 1 ? 'DEAL' : 'DEALS'} UP` : 'EVERY DEAL IS DONE'} />
       {open.map((p, j) => {
         const tk = F.talks?.[p.i]
         const opt = optionDue(p)
-        const line = opt ? `AGE ${p.ag} · FIFTH-YEAR OPTION` : tk?.n ? `AGE ${p.ag} · ${tk.st === 3 ? 'FINAL' : 'COUNTER'} ${money(tk.c.$)} · ${yrs(tk.c.y)}` : `AGE ${p.ag} · ${startsFor(F, p) ? 'STARTER' : 'BACKUP'}`
+        const line = opt ? `AGE ${p.ag}, FIFTH-YEAR OPTION` : tk?.n ? `AGE ${p.ag}, ${tk.st === 3 ? 'FINAL' : 'COUNTER'} ${money(tk.c.$)}, ${yrs(tk.c.y)}` : `AGE ${p.ag}, ${startsFor(F, p) ? 'STARTER' : 'BACKUP'}`
         return <Man key={p.i} F={F} p={p} s={F.team} owner={owner} size="m" delay={j * 30} line={line} onClick={() => { setId(p.i); sfx('tap'); toTop() }} />
       })}
       {done.length > 0 && (
@@ -62,7 +62,7 @@ export function Resign({ F, act, owner }) {
           {done.map(([i, k, n]) => {
             const p = t.r.find(x => x.i === i)
             const what = DONE_TEXT[k] ?? k
-            const terms = p && (k === 'kept' || k === 'tag' || k === 'option') ? ` · ${money(k === 'option' ? p.ox ?? p.$ : p.$)} · ${yrs(k === 'option' ? 1 : p.y)}` : ''
+            const terms = p && (k === 'kept' || k === 'tag' || k === 'option') ? `, ${money(k === 'option' ? p.ox ?? p.$ : p.$)}, ${yrs(k === 'option' ? 1 : p.y)}` : ''
             return p
               ? <Man key={i} F={F} p={p} s={F.team} owner={owner} size="s" line={`${what}${terms}`} onClick={() => setPage(p.i)} />
               : <div key={i} className="dl-gone"><b>{n}</b><Tag tone={k === 'tested' ? 'l' : 'ink'}>{what}</Tag></div>
@@ -78,7 +78,7 @@ export function Resign({ F, act, owner }) {
           </div>
           <div className="fd-two"><Go onClick={next}>Let them go</Go><Go ghost onClick={() => { setSure(false); sfx('back') }}>Keep negotiating</Go></div>
         </ActionBar>
-      ) : <ActionBar><Go onClick={next} sub={open.length ? `${open.length} ${open.length === 1 ? 'BECOMES A FREE AGENT' : 'BECOME FREE AGENTS'}${walking.length ? ` · ${walking.length} ${walking.length === 1 ? 'STARTER' : 'STARTERS'}` : ''}` : null}>Next: Free agency</Go></ActionBar>}
+      ) : <ActionBar><Go onClick={next} sub={open.length ? `${open.length} ${open.length === 1 ? 'BECOMES A FREE AGENT' : 'BECOME FREE AGENTS'}${walking.length ? `, ${walking.length} ${walking.length === 1 ? 'STARTER' : 'STARTERS'}` : ''}` : null}>Next: Free agency</Go></ActionBar>}
       {page != null && <PlayerPage F={F} id={page} owner={owner} onClose={() => setPage(null)} />}
     </>
   )
@@ -155,13 +155,13 @@ function Talks({ F, act, owner, id, onBack }) {
           )}
           <ActionBar>
             {t.st === 3
-              ? <Go onClick={take} disabled={!fitsDeal(F, p, t.c)} sub={`${yrs(t.c.y)} · ${money(t.c.$ * t.c.y)}`}>Sign at his number</Go>
-              : <Go onClick={make} disabled={!ok} sub={ok ? `${yrs(o.y)} · ${money(o.$ * o.y)}` : 'NOT ENOUGH CAP ROOM'}>Make the offer</Go>}
+              ? <Go onClick={take} disabled={!fitsDeal(F, p, t.c)} sub={`${yrs(t.c.y)}, ${money(t.c.$ * t.c.y)}`}>Sign at his number</Go>
+              : <Go onClick={make} disabled={!ok} sub={ok ? `${yrs(o.y)}, ${money(o.$ * o.y)}` : 'NOT ENOUGH CAP ROOM'}>Make the offer</Go>}
           </ActionBar>
           <div className="dl-alt">
-            {t.st !== 3 && <Go ghost onClick={take} disabled={!fitsDeal(F, p, t.c)} sub={`${money(t.c.$)} · ${yrs(t.c.y)}`}>Sign at his number</Go>}
+            {t.st !== 3 && <Go ghost onClick={take} disabled={!fitsDeal(F, p, t.c)} sub={`${money(t.c.$)}, ${yrs(t.c.y)}`}>Sign at his number</Go>}
             <Go ghost onClick={letGo}>Let him go</Go>
-            {tg != null && <Go ghost onClick={tag} disabled={!canSign(F, tg)} sub={`1 YEAR · ${money(tg)}`}>Franchise tag</Go>}
+            {tg != null && <Go ghost onClick={tag} disabled={!canSign(F, tg)} sub={`1 YEAR, ${money(tg)}`}>Franchise tag</Go>}
           </div>
         </>
       ) : null}
@@ -183,7 +183,7 @@ function OptionCall({ F, act, owner, p, onBack }) {
         <span className="dl-num-h">THE OPTION</span>
         <BigNum v={money(price)} count={false} label={`${F.year + 2} SEASON`} size={50} />
       </div>
-      <p className="dl-meet">{OPTION_TIER_TEXT[optionTier(p, startsFor(F, p))]} · THEN A NEW DEAL OR FREE AGENCY</p>
+      <p className="dl-meet">{OPTION_TIER_TEXT[optionTier(p, startsFor(F, p))]}, THEN A NEW DEAL OR FREE AGENCY</p>
       <ActionBar>
         <Go disabled={!fits} onClick={() => call('option')} sub={fits ? null : 'NOT ENOUGH CAP ROOM'}>Pick it up</Go>
         <Go ghost onClick={() => call('decline')}>Decline</Go>
@@ -203,7 +203,7 @@ export function CampReport({ F, owner, onMan }) {
       <Chyron team={F.team} size="s" title="CAMP REPORT" right={F.year + 1} />
       {ch.filter(c => c.k === 'coach').map(c => (
         <div key={c.t} className="dl-coachup">
-          <span><small>HEAD COACH · {F.coach?.name?.toUpperCase()}</small><b>{CL[c.t]}</b></span>
+          <span><small>HEAD COACH {F.coach?.name?.toUpperCase()}</small><b>{CL[c.t]}</b></span>
           <em className={c.to > c.from ? 'is-up' : 'is-down'}>{L[c.from]} → {L[c.to]}</em>
         </div>
       ))}
@@ -269,7 +269,7 @@ export function FreeAgency({ F, act, owner }) {
   const myDeals = deals.filter(d => d.s === F.team)
   return (
     <>
-      <Chyron team={F.team} title="FREE AGENCY" tag={done ? 'CLOSED' : `DAY ${F.fad} OF ${FA_DAYS}`} sub={done ? 'THE MARKET IS CLOSED' : `${(F.fa ?? []).length} ON THE MARKET · OFFERS ARE ANSWERED WHEN THE DAY ENDS`} />
+      <Chyron team={F.team} title="FREE AGENCY" tag={done ? 'CLOSED' : `DAY ${F.fad} OF ${FA_DAYS}`} sub={done ? 'THE MARKET IS CLOSED' : `${(F.fa ?? []).length} ON THE MARKET, OFFERS ARE ANSWERED WHEN THE DAY ENDS`} />
       {F.far?.list?.length > 0 && <DayResults F={F} r={F.far} />}
       {wire && wire.list.length > 0 && (
         <section className="fd-day">
@@ -290,7 +290,7 @@ export function FreeAgency({ F, act, owner }) {
             </div>
             {list.length === 0 && <div className="fd-none">NOBODY LEFT AT {FILTERS.find(x => x[0] === f)?.[1]}</div>}
             {list.slice(0, n).map(({ p: x, fit }, j) => <FACard key={x.i} F={F} p={x} fit={fit} V={V} owner={owner} on={sel === x.i} delay={Math.min(j, 8) * 25} onClick={() => pick(x.i)} />)}
-            {list.length > n && <button type="button" className="dl-more" onClick={() => { setN(v => v + PAGE); sfx('tap') }}>SHOW {Math.min(PAGE, list.length - n)} MORE · {list.length - n} LEFT</button>}
+            {list.length > n && <button type="button" className="dl-more" onClick={() => { setN(v => v + PAGE); sfx('tap') }}>SHOW {Math.min(PAGE, list.length - n)} MORE, {list.length - n} LEFT</button>}
           </div>
           {wide && (
             <div className="dl-fa-side">
@@ -303,7 +303,7 @@ export function FreeAgency({ F, act, owner }) {
       {myDeals.length > 0 && (
         <>
           <Chyron team={F.team} size="s" title="SIGNED" right={myDeals.length} />
-          {myDeals.map(d => { const x = F.teams[F.team].r.find(q => q.i === d.i); return x ? <Man key={d.i} F={F} p={x} s={F.team} owner={owner} size="s" line={`${money(d.$)} · ${yrs(d.y)}`} onClick={() => setPage(x.i)} /> : null })}
+          {myDeals.map(d => { const x = F.teams[F.team].r.find(q => q.i === d.i); return x ? <Man key={d.i} F={F} p={x} s={F.team} owner={owner} size="s" line={`${money(d.$)}, ${yrs(d.y)}`} onClick={() => setPage(x.i)} /> : null })}
         </>
       )}
       <ActionBar>
@@ -317,7 +317,7 @@ export function FreeAgency({ F, act, owner }) {
 const WireDeal = ({ F, d }) => (
   <div className="fd-wire-deal" style={fkVars(d.s)}>
     <KLogo s={d.s} size={24} />
-    <span><b>{d.n}</b><small>{nick(d.s)} · {spotOf(F, d)} · {yrs(d.y)}, {money(d.$ * d.y)}</small></span>
+    <span><b>{d.n}</b><small>{nick(d.s)}, {spotOf(F, d)}, {yrs(d.y)}, {money(d.$ * d.y)}</small></span>
   </div>
 )
 // where an offer stands, in plain words
@@ -353,7 +353,7 @@ function FACard({ F, p, fit, V, owner, on, delay, onClick }) {
             {fav && <span className="dl-bid-g"><KLogo s={fav.s} size={22} /><small className="dl-fav">EXPECTED TO SIGN</small></span>}
             {others.length ? <span className="dl-bid-g">{others.map(r => <KLogo key={r.s} s={r.s} size={22} />)}<small>ALSO BIDDING</small></span> : !fav && <small>NO OTHER BIDS YET</small>}
           </span>
-          {mine ? <span className={`dl-stand is-${tone}`}>{money(mine.$)} · {word}</span> : !fits && <span className="mk-can is-no">NOT ENOUGH CAP ROOM</span>}
+          {mine ? <span className={`dl-stand is-${tone}`}>{money(mine.$)}, {word}</span> : !fits && <span className="mk-can is-no">NOT ENOUGH CAP ROOM</span>}
         </span>
       </button>
     </div>
@@ -390,7 +390,7 @@ function OfferPanel({ F, act, owner, p, V, side = false, onBack, setPage }) {
         <small>{st.rivals.length ? 'ALSO BIDDING' : 'NO OTHER BIDS YET'}</small>
         <span>{st.rivals.map(r => <span key={r.s} className="fd-in-team" style={fkVars(r.s)}><KLogo s={r.s} size={28} /></span>)}</span>
       </div>
-      <div className={`dl-standing is-${tone}`} role="status"><small>{`WHERE THE ${nick(F.team)} STAND · ${st.day > F.fad ? `DECIDES DAY ${st.day}` : 'DECIDES TODAY'}`}</small><b>{word}</b></div>
+      <div className={`dl-standing is-${tone}`} role="status"><small>{`WHERE THE ${nick(F.team)} STAND, ${st.day > F.fad ? `DECIDES DAY ${st.day}` : 'DECIDES TODAY'}`}</small><b>{word}</b></div>
       <Chyron tone="ink" size="s" title="WHAT HE WANTS" right={nick(F.team)} />
       <div className="fd-wants">
         {WANTS.map(([k, label]) => <Meter key={k} label={label} v={Math.round(pitch[k] * 100)} team={F.team} show={k === 'role' ? (pitch.starts ? 'STARTER' : 'BACKUP') : k === 'money' ? money(worthOf(p, o)) : k === 'coach' ? coachGrade(c) ?? '-' : undefined} color={k === 'coach' ? letterColor(coachGrade(c)) : undefined} />)}
@@ -398,16 +398,16 @@ function OfferPanel({ F, act, owner, p, V, side = false, onBack, setPage }) {
       <Chyron tone="ink" size="s" title={`THE ${nick(F.team)} OFFER`} right={out ? 'OUT' : null} />
       <Terms o={o} set={setO} lo={lo} hi={hi} />
       <CapLine room={room} out={elsewhere} take={o.$} />
-      {same && <p className="dl-outnote"><Tag tone="new">OFFER OUT</Tag><span>{yrs(out.y)} · {money(out.$ * out.y)} · {st.day > F.fad ? `HE ANSWERS ON DAY ${st.day}` : 'HE ANSWERS WHEN THE DAY ENDS'}</span></p>}
+      {same && <p className="dl-outnote"><Tag tone="new">OFFER OUT</Tag><span>{yrs(out.y)}, {money(out.$ * out.y)}, {st.day > F.fad ? `HE ANSWERS ON DAY ${st.day}` : 'HE ANSWERS WHEN THE DAY ENDS'}</span></p>}
       {side ? (
         <div className="dl-side-go">
-          {!same && <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)} · ${money(o.$ * o.y)}` : 'NOT ENOUGH CAP ROOM'}>{out ? 'Change the offer' : 'Make the offer'}</Go>}
+          {!same && <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)}, ${money(o.$ * o.y)}` : 'NOT ENOUGH CAP ROOM'}>{out ? 'Change the offer' : 'Make the offer'}</Go>}
           {out && <Go ghost onClick={pull}>Pull the offer</Go>}
         </div>
       ) : (
         <ActionBar>
           {same ? <Go onClick={onBack}>Back to the market</Go>
-            : <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)} · ${money(o.$ * o.y)}` : 'NOT ENOUGH CAP ROOM'}>{out ? 'Change the offer' : 'Make the offer'}</Go>}
+            : <Go onClick={make} disabled={!fits} sub={fits ? `${yrs(o.y)}, ${money(o.$ * o.y)}` : 'NOT ENOUGH CAP ROOM'}>{out ? 'Change the offer' : 'Make the offer'}</Go>}
           {out && <Go ghost onClick={pull}>Pull it</Go>}
         </ActionBar>
       )}
@@ -422,7 +422,7 @@ const whyText = x => `Took ${money(x.why.less)} a year less than the ${TEAM[x.wh
 export function DayResults({ F, r, title = null }) {
   return (
     <section className="dl-results">
-      <Chyron team={F.team} size="s" title={title ?? `DAY ${r.d} · THE ${nick(F.team)} OFFERS`} right={r.list.length} />
+      <Chyron team={F.team} size="s" title={title ?? `DAY ${r.d}, THE ${nick(F.team)} OFFERS`} right={r.list.length} />
       {r.list.map((x, j) => {
         const won = x.k === 'won', later = x.k === 'later', board = [...(x.board ?? [])].sort((a, b) => b.v - a.v)
         return (
@@ -439,7 +439,7 @@ export function DayResults({ F, r, title = null }) {
                     <KLogo s={b.s} size={30} />
                     <b>{nick(b.s)}</b>
                     <span className="fd-offer-v">{money(b.offer)}</span>
-                    <small>{b.v < 0 ? 'TOO LOW' : `${yrs(b.y)}${b.starts ? ' · STARTS' : ''}`}</small>
+                    <small>{b.v < 0 ? 'TOO LOW' : `${yrs(b.y)}${b.starts ? ', STARTS' : ''}`}</small>
                   </div>
                 ))}
               </div>

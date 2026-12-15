@@ -22,7 +22,7 @@ const PAYS = [[0, 'ANY'], [5, 'UNDER $5M'], [10, 'UNDER $10M'], [20, 'UNDER $20M
 const AGE_Q = { 1: { ageMax: 25 }, 2: { ageMin: 26, ageMax: 29 }, 3: { ageMin: 30 } }
 const queryOf = q => ({ g: q.g, ...(q.o && { minO: q.o }), ...(AGE_Q[q.a] ?? null), ...(q.m && { max$: q.m }) })
 // a pick as a tag: '2027 · RD 2', and under it its slot once the draft's order is set, or the team it came from
-const pickLabel = (F, k, team) => { const { y, r, o } = parsePick(k), slot = pickText(F, k, team).match(/No\. \d+/)?.[0]; return [`${y} · RD ${r}`, [slot?.toUpperCase(), o !== team ? `FROM ${o}` : null].filter(Boolean).join(' · ') || null] }
+const pickLabel = (F, k, team) => { const { y, r, o } = parsePick(k), slot = pickText(F, k, team).match(/No\. \d+/)?.[0]; return [`${y}, RD ${r}`, [slot?.toUpperCase(), o !== team ? `FROM ${o}` : null].filter(Boolean).join(', ') || null] }
 
 export default function Finder({ F, act, owner, st, set, onOpen }) {
   const [page, setPage] = useState(null)
@@ -83,7 +83,7 @@ function Shop({ F, owner, st, up, make, onOpen, onMan }) {
               const why = x.why === 'hurt' ? 'INJURED' : x.why === 'deal' ? 'DEAL UP' : null
               return (
                 <div key={x.p.i} className={`tr-pick-man${on ? ' is-on' : ''}${why ? ' is-off' : ''}`}>
-                  <Man F={F} p={x.p} s={F.team} owner={owner} size="s" line={why ?? `AGE ${x.p.ag} · ${dealText(x.p)}`} onClick={why ? undefined : () => tap('pl', x.p.i)} />
+                  <Man F={F} p={x.p} s={F.team} owner={owner} size="s" line={why ?? `AGE ${x.p.ag}, ${dealText(x.p)}`} onClick={why ? undefined : () => tap('pl', x.p.i)} />
                   {on && <span className="tr-check" aria-label="On the block">✓</span>}
                 </div>
               )
@@ -93,7 +93,7 @@ function Shop({ F, owner, st, up, make, onOpen, onMan }) {
           <div className="tr-picks">
             {A.picks.map(x => (
               <button key={x.k} type="button" className={`tr-pk${has(give, 'pk', x.k) ? ' is-on' : ''}`} onClick={() => tap('pk', x.k)} aria-pressed={has(give, 'pk', x.k)}>
-                <b>{x.y} · RD {x.r}</b><small>{x.o !== F.team ? `FROM ${x.o}` : x.text.includes('No.') ? x.text.split('· ')[1].toUpperCase() : 'OWN PICK'}</small>
+                <b>{x.y}, RD {x.r}</b><small>{x.o !== F.team ? `FROM ${x.o}` : x.text.includes('No.') ? x.text.split('· ')[1].toUpperCase() : 'OWN PICK'}</small>
               </button>
             ))}
             {!A.picks.length && <p className="tr-hint">No picks left to trade</p>}
@@ -113,7 +113,7 @@ function Shop({ F, owner, st, up, make, onOpen, onMan }) {
           {list.length > 0 && <RoomNow F={F} />}
           {list.slice(0, st.n).map(o => <Found key={`${o.s}-${o.k}`} F={F} owner={owner} o={o} make={make} onOpen={onOpen} onMan={onMan} />)}
           {R.dumps.map(o => <Found key={`${o.s}-dump`} F={F} owner={owner} o={o} make={make} onOpen={onOpen} onMan={onMan} />)}
-          {list.length > st.n && <button type="button" className="dl-more" onClick={() => { up({ n: st.n + PAGE }); sfx('tap') }}>SHOW {Math.min(PAGE, list.length - st.n)} MORE · {list.length - st.n} LEFT</button>}
+          {list.length > st.n && <button type="button" className="dl-more" onClick={() => { up({ n: st.n + PAGE }); sfx('tap') }}>SHOW {Math.min(PAGE, list.length - st.n)} MORE, {list.length - st.n} LEFT</button>}
         </>
       )}
     </>
@@ -138,7 +138,7 @@ function Find({ F, owner, st, up, make, onOpen, onMan }) {
       <div className="dl-filter tf-pos" role="radiogroup" aria-label="Position">
         {FIND_GROUPS.map(g => <button key={g} type="button" role="radio" aria-checked={q.g === g} className={q.g === g ? 'is-on' : ''} onClick={() => setQ({ g })}>{GROUP[g].label}</button>)}
       </div>
-      <Fold title="Filters" right={filters.length ? filters.join(' · ') : 'ANY RATING, AGE, SALARY'} className="tf-fold">
+      <Fold title="Filters" right={filters.length ? filters.join(', ') : 'ANY RATING, AGE, SALARY'} className="tf-fold">
         {row('OVR', OVRS, 'o')}
         {row('AGE', AGES, 'a')}
         {row('SALARY', PAYS, 'm')}
@@ -151,12 +151,12 @@ function Find({ F, owner, st, up, make, onOpen, onMan }) {
           {!R.list.length && <p className="tr-shut">{R.total ? `No ${label} who fits can be had right now.` : `No ${label} around the league fits those filters.`}</p>}
           {R.list.length > 0 && <RoomNow F={F} />}
           {R.list.slice(0, st.n).map(r => <Found key={r.p.i} F={F} owner={owner} o={r} man make={make} onOpen={onOpen} onMan={onMan} />)}
-          {R.list.length > st.n && <button type="button" className="dl-more" onClick={() => { up({ n: st.n + PAGE }); sfx('tap') }}>SHOW {Math.min(PAGE, R.list.length - st.n)} MORE · {R.list.length - st.n} LEFT</button>}
+          {R.list.length > st.n && <button type="button" className="dl-more" onClick={() => { up({ n: st.n + PAGE }); sfx('tap') }}>SHOW {Math.min(PAGE, R.list.length - st.n)} MORE, {R.list.length - st.n} LEFT</button>}
           {R.no.length > 0 && (
             <Fold key={`${q.g}-${R.list.length ? 1 : 0}`} title="Not available" right={R.no.length} open={!R.list.length} className="tf-fold">
               {R.no.slice(0, 8).map(r => (
                 <div key={r.p.i} className="tf-no" style={fkVars(r.s)}>
-                  <Man F={F} p={r.p} s={r.s} owner={owner} size="s" line={`${nick(r.s).toUpperCase()} · AGE ${r.p.ag}`} onClick={() => onMan(r.p.i)} />
+                  <Man F={F} p={r.p} s={r.s} owner={owner} size="s" line={`${nick(r.s).toUpperCase()}, AGE ${r.p.ag}`} onClick={() => onMan(r.p.i)} />
                   <p>{r.text}</p>
                 </div>
               ))}
@@ -188,7 +188,7 @@ function Found({ F, owner, o, man = false, make, onOpen, onMan }) {
     <section className="tf-deal" style={fkVars(o.s)}>
       <header className="tr-offer-h">
         <KLogo s={o.s} size={36} />
-        <span><small>{SIT_TEXT[o.sit]}{!man && o.starts ? ' · HE STARTS THERE' : ''}</small><b>{TEAM[o.s].nick}</b></span>
+        <span><small>{SIT_TEXT[o.sit]}{!man && o.starts ? ', HE STARTS THERE' : ''}</small><b>{TEAM[o.s].nick}</b></span>
         {man && <em className="tf-deal-r">{dealText(o.p)}</em>}
       </header>
       {man ? (
@@ -202,7 +202,7 @@ function Found({ F, owner, o, man = false, make, onOpen, onMan }) {
         </>
       ) : dump ? <p className="tr-hint">{`The ${nick(o.s)} take the contract and send nothing back.`}</p> : (
         <div className="tf-cost">
-          {theirs.map(p => <Man key={p.i} F={F} p={p} s={o.s} owner={owner} size="s" line={`AGE ${p.ag} · ${dealText(p)}`} onClick={() => onMan(p.i)} />)}
+          {theirs.map(p => <Man key={p.i} F={F} p={p} s={o.s} owner={owner} size="s" line={`AGE ${p.ag}, ${dealText(p)}`} onClick={() => onMan(p.i)} />)}
           {o.get.pk.length > 0 && <div className="tf-pks">{o.get.pk.map(k => pk(k, o.s))}</div>}
         </div>
       )}
@@ -211,7 +211,7 @@ function Found({ F, owner, o, man = false, make, onOpen, onMan }) {
         {!dump && <span className={Math.abs(o.g.lean) < 0.08 ? 'is-even' : ''}><small>VALUE</small><b>{leanShort(F, o.s, o.g.lean)}</b></span>}
         {c.nocap ? <span><small>SALARY CAP</small><b>OFF</b></span> : <span className="tf-room"><small>CAP ROOM AFTER</small><b>{c.after < 0 ? `-${money(-c.after)}` : money(c.after)}</b></span>}
         {!c.nocap && c.dead > 0 && <span><small>DEAD MONEY</small><b>{money(c.dead)}</b></span>}
-        {o.cut?.length > 0 && <span className="tf-cut"><small>ROSTER SPOT</small><b>{o.cut.map(p => `${posText(p)} ${p.n} released`).join(' · ')}</b></span>}
+        {o.cut?.length > 0 && <span className="tf-cut"><small>ROSTER SPOT</small><b>{o.cut.map(p => `${posText(p)} ${p.n} released`).join(', ')}</b></span>}
       </div>
       <div className="tr-acts tr-acts--2">
         <Go onClick={() => make(o)}>{man ? 'Make the trade' : 'Accept'}</Go>

@@ -20,7 +20,7 @@ import './trades.css'
 function windowLine(F) {
   const W = tradeWindow(F)
   if (!W.open) return W.why
-  if (W.season) return W.left === 0 ? 'Deadline day: last chance before Week 10' : `Trade deadline after Week ${TRADE_DEADLINE} · ${W.left} ${W.left === 1 ? 'week' : 'weeks'} left`
+  if (W.season) return W.left === 0 ? 'Deadline day: last chance before Week 10' : `Trade deadline after Week ${TRADE_DEADLINE}, ${W.left} ${W.left === 1 ? 'week' : 'weeks'} left`
   return F.stage === 'draft' ? 'Draft week: picks and players can move' : 'The new league year: trades are open'
 }
 
@@ -43,7 +43,7 @@ export function TradeNotice({ F, onOpen }) {
   return (
     <button type="button" className="fh-row tr-notice" style={fkVars(o.s)} onClick={onOpen}>
       <KLogo s={o.s} size={34} />
-      <span><small>Trade offer{list.length > 1 ? ` · ${list.length} on the table` : ''}</small><b>{headOf(F, o)}</b></span>
+      <span><small>Trade offer{list.length > 1 ? `, ${list.length} on the table` : ''}</small><b>{headOf(F, o)}</b></span>
       <i className="fh-row-go" aria-hidden="true">›</i>
     </button>
   )
@@ -112,7 +112,7 @@ function OfferCard({ F, o, owner, act, onCounter }) {
     <section className="tr-offer" style={fkVars(o.s)}>
       <header className="tr-offer-h">
         <KLogo s={o.s} size={36} />
-        <span><small>{SIT_TEXT[sitFor(F, o.s)]}{ex ? ` · ${ex}` : ''}</small><b>{headOf(F, o)}</b></span>
+        <span><small>{SIT_TEXT[sitFor(F, o.s)]}{ex ? `, ${ex}` : ''}</small><b>{headOf(F, o)}</b></span>
       </header>
       <Deal F={F} s={o.s} owner={owner} give={o.give} get={o.get} />
       <Gauge F={F} s={o.s} g={g} />
@@ -228,7 +228,7 @@ function Builder({ F, act, owner, s, give, get, setGive, setGet, res, setRes, on
               const why = x.why === 'hurt' ? 'INJURED' : x.why === 'deal' ? 'DEAL UP' : null
               return (
                 <div key={x.p.i} className={`tr-pick-man${on ? ' is-on' : ''}${why ? ' is-off' : ''}`}>
-                  <Man F={F} p={x.p} s={team} owner={owner} size="s" line={why ?? `AGE ${x.p.ag} · ${dealText(x.p)}`} onClick={why ? undefined : () => tap('pl', x.p.i)} />
+                  <Man F={F} p={x.p} s={team} owner={owner} size="s" line={why ?? `AGE ${x.p.ag}, ${dealText(x.p)}`} onClick={why ? undefined : () => tap('pl', x.p.i)} />
                   {on && <span className="tr-check" aria-label="In the trade">✓</span>}
                 </div>
               )
@@ -238,7 +238,7 @@ function Builder({ F, act, owner, s, give, get, setGive, setGet, res, setRes, on
           <div className="tr-picks">
             {A.picks.map(x => (
               <button key={x.k} type="button" className={`tr-pk${has(chosen, 'pk', x.k) ? ' is-on' : ''}`} onClick={() => tap('pk', x.k)} aria-pressed={has(chosen, 'pk', x.k)}>
-                <b>{x.y} · RD {x.r}</b><small>{x.o !== team ? `FROM ${x.o}` : x.text.includes('No.') ? x.text.split('· ')[1].toUpperCase() : 'OWN PICK'}</small>
+                <b>{x.y}, RD {x.r}</b><small>{x.o !== team ? `FROM ${x.o}` : x.text.includes('No.') ? x.text.split('· ')[1].toUpperCase() : 'OWN PICK'}</small>
               </button>
             ))}
             {!A.picks.length && <p className="tr-hint">No picks left to trade</p>}

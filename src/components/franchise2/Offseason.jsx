@@ -88,7 +88,7 @@ function Awards({ F, act, owner }) {
       {aw?.coy && n >= list.length && (
         <div className="fd-coy" style={fkVars(aw.coy.t)}>
           <KLogo s={aw.coy.t} size={40} />
-          <span><small>COACH OF THE YEAR</small><b>{aw.coy.n}</b><em>{TEAM[aw.coy.t].nick} · {coyRec(aw.coy)}</em></span>
+          <span><small>COACH OF THE YEAR</small><b>{aw.coy.n}</b><em>{TEAM[aw.coy.t].nick}, {coyRec(aw.coy)}</em></span>
         </div>
       )}
       {n >= list.length && (

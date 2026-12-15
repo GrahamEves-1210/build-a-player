@@ -116,4 +116,4 @@ html.bap-reduce-motion :is(.fd-cap-bar i, .fd-room, .fd-grade em, .fd-sheet, .fd
 @media (prefers-reduced-motion: reduce) { :is(.fd-cap-bar i, .fd-room, .fd-grade em, .fd-sheet, .fd-sheet-bg, .fd-dc-acts) { animation: none !important; } }
 /* (a phone: a depth-chart row's line is its news, his deal or his injury: the room's header already names the
    position, the slab carries his number and the white rule over the bar marks the GM's build, so the line gets the row) */
-@media (max-width: 520px) { .fd-dc .fk-l3-meta:has(.fk-l3-line) > span:not(.fk-l3-line) { display: none; } .fd-dc .fk-l3-meta .fk-l3-line::before { display: none; } }
+@media (max-width: 520px) { .fd-dc .fk-l3-meta:has(.fk-l3-line) > span:not(.fk-l3-line) { display: none; } }

@@ -140,8 +140,7 @@
 .fk-l3-name.is-long b { font-size: calc(var(--h) * .28); } .fk-l3-name.is-xlong b { font-size: calc(var(--h) * .23); }
 .fk-l3--l .fk-l3-name.is-long b { font-size: 23px; } .fk-l3--l .fk-l3-name.is-xlong b { font-size: 19px; }
 .fk-l3--s .fk-l3-name.is-long b { font-size: 17px; } .fk-l3--s .fk-l3-name.is-xlong b { font-size: 15px; }
-.fk-l3-meta { display: flex; align-items: center; gap: 0; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .1px; text-transform: uppercase; color: var(--fk-mute); }
-.fk-l3-meta > span + span::before { content: '·'; margin: 0 6px; color: var(--fk-dim); }
+.fk-l3-meta { display: flex; align-items: center; gap: 0 12px; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--fk-b); font-weight: 600; font-size: 13px; letter-spacing: .1px; text-transform: uppercase; color: var(--fk-mute); }
 .fk-l3-mine { flex: none; color: #fff; }
 .fk-l3-mine b { font-weight: inherit; }
 /* (a phone: a row with its own line keeps the star and drops the GM's name, so the line is read in full; the big
@@ -520,14 +519,13 @@ html.bap-reduce-motion .fk-fold-h i { transition: none; }
   :is(.fk-root, .fk) .fd-past-row { grid-template-columns: 40px 54px minmax(0, 1fr); padding: 5px 10px; }
   :is(.fk-root, .fk) .fd-past-row i { grid-column: 3; }
   /* a row's own line (a coordinator's numbers, a man's age and role, a winner's team, a contract) read whole instead
-     of cut: when it doesn't fit beside the position it drops to a row of its own (its dot clipped off the start), and
+     of cut: when it doesn't fit beside the position it drops to a row of its own (its gap clipped off the start), and
      the row grows to hold it; a row that fits looks as it did */
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l):has(.fk-l3-line) { height: auto; min-height: var(--h); }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l):has(.fk-l3-line) .fk-l3-bar { padding-top: 6px; padding-bottom: 6px; clip-path: inset(0 0 0 4px); }
-  :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) { flex-wrap: wrap; row-gap: 2px; margin-left: -14px; white-space: normal; }
+  :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) { flex-wrap: wrap; gap: 2px 0; margin-left: -14px; white-space: normal; }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) > span { position: relative; margin-left: 14px; }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) > span:not(.fk-l3-line) { white-space: nowrap; }
-  :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta:has(.fk-l3-line) > span + span::before { position: absolute; left: -9px; margin: 0; }
   :is(.fk-root, .fk) .fk-l3:not(.fk-l3--l) .fk-l3-meta > .fk-l3-line { flex: 0 1 auto; min-width: 0; overflow: visible; white-space: normal; line-height: 1.15; text-wrap: balance; }
   /* a button with a line: the label (and its arrow) on top, the line under it, both whole */
   :is(.fk-root, .fk) .fk-go:has(> small) { flex-wrap: wrap; align-content: center; row-gap: 1px; column-gap: 8px; }

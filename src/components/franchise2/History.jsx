@@ -45,7 +45,7 @@ export default function HistoryTab({ F, owner, act, onSlots, onDelete }) {
     <div className="fd fk">
       <section className="fd-hall" style={fkVars(F.team)}>
         <img className={`fd-hall-logo${outlineCls(F.team)}`} src={T.logo} alt="" draggable={false} />
-        <span className="fd-hall-txt"><small>{T.name.toUpperCase()}</small><b>THE HALL</b><em>SINCE {H[0]?.y ?? F.year} · GM {String(owner || 'GUEST').toUpperCase()}</em></span>
+        <span className="fd-hall-txt"><small>{T.name.toUpperCase()}</small><b>THE HALL</b><em>SINCE {H[0]?.y ?? F.year}, GM {String(owner || 'GUEST').toUpperCase()}</em></span>
       </section>
       <div className="fd-hall-facts">
         <BigNum v={F.rings ?? 0} label={F.rings === 1 ? 'RING' : 'RINGS'} size={52} tone={F.rings ? 'gold' : undefined} />
@@ -78,7 +78,7 @@ export default function HistoryTab({ F, owner, act, onSlots, onDelete }) {
             {[...H].reverse().map(h => (
               <span key={h.y} className={`fd-year is-${h.fin}${h.div ? ' is-div' : ''}`} style={fkVars(F.team)}>
                 <small>{h.y}</small><b>{h.w}-{h.l}{h.t ? `-${h.t}` : ''}</b><em>{h.fin === 'champ' ? 'CHAMPIONS' : FIN_SHORT[h.fin]}</em>
-                {h.stars?.length ? <i>{h.stars.map(s => s.aw).join(' · ')}</i> : null}
+                {h.stars?.length ? <i>{h.stars.map(s => s.aw).join(', ')}</i> : null}
               </span>
             ))}
           </div>
@@ -156,12 +156,12 @@ function BuildCareer({ F, B, owner, onOpen }) {
   const counts = Object.entries(B.car.filter(c => c.aw).reduce((a, c) => ({ ...a, [c.aw]: (a[c.aw] ?? 0) + 1 }), {}))
   const pros = B.car.filter(c => c.hon === 'AP').length, bowls = B.car.filter(c => c.hon === 'AP' || c.hon === 'PB').length
   const rings = B.car.filter(c => c.ring).length
-  const line = (MAIN[B.pos] ?? []).map(k => `${n(tot[k])} ${Math.round(tot[k] ?? 0) === 1 ? LBL1[k] ?? LBL[k] : LBL[k]}`).join(' · ')
+  const line = (MAIN[B.pos] ?? []).map(k => `${n(tot[k])} ${Math.round(tot[k] ?? 0) === 1 ? LBL1[k] ?? LBL[k] : LBL[k]}`).join(', ')
   // (his seasons: the ones on the books, and this one while he's playing it)
   const seasons = B.car.length + (p && F.phase !== 'off' ? 1 : 0)
   return (
     <div className="fd-build">
-      <LowerThird name={B.name ?? POS_LABEL[B.pos]} pos={POS_LABEL[B.pos]} num={B.num} ovr={ovrOf(B.pos, B.build)} photo={buildFaceUrl(B, teamKit(F.team) ?? TEAM[F.team]?.color)} team={F.team} mine={owner || 'GM'} line={`${seasons} ${seasons === 1 ? 'SEASON' : 'SEASONS'}${B.rel ? ' · RELEASED' : B.left ? ' · GONE' : B.done ? ' · RETIRED' : away ? ` · DRAFTED BY ${TEAM[away].nick.toUpperCase()}` : ''}`} onClick={p ? () => onOpen(p.i) : undefined} />
+      <LowerThird name={B.name ?? POS_LABEL[B.pos]} pos={POS_LABEL[B.pos]} num={B.num} ovr={ovrOf(B.pos, B.build)} photo={buildFaceUrl(B, teamKit(F.team) ?? TEAM[F.team]?.color)} team={F.team} mine={owner || 'GM'} line={`${seasons} ${seasons === 1 ? 'SEASON' : 'SEASONS'}${B.rel ? ', RELEASED' : B.left ? ', GONE' : B.done ? ', RETIRED' : away ? `, DRAFTED BY ${TEAM[away].nick.toUpperCase()}` : ''}`} onClick={p ? () => onOpen(p.i) : undefined} />
       <div className="fd-build-row">
         <span className="fd-build-tot">{line}</span>
         <span className="fd-build-hon">

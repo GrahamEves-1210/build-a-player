@@ -34,7 +34,7 @@ function leaveNote(F) {
   try {
     const t = TEAM[F.team], r = records(F)[F.team]
     const where = F.phase === 'season' ? `Week ${F.wk + 1}` : F.phase === 'playoffs' ? 'Playoffs' : 'Offseason'
-    localStorage.setItem(FRANCHISE_CARD_KEY, JSON.stringify({ slot: F.slot, team: F.team, color: t.color, line: `${t.nick} ${recText(r)} · ${where}` }))
+    localStorage.setItem(FRANCHISE_CARD_KEY, JSON.stringify({ slot: F.slot, team: F.team, color: t.color, line: `${t.nick} ${recText(r)}, ${where}` }))
   } catch {}
 }
 

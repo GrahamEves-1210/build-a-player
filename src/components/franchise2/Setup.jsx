@@ -119,7 +119,7 @@ function preview() {
 function TeamWall({ pick, onPick }) {
   return (
     <div className="fsu-wall">
-      <Chyron tone="ink" title="Pick a team" sub="32 TEAMS · 8 DIVISIONS" />
+      <Chyron tone="ink" title="Pick a team" />
       {DIVISIONS.map((d, i) => (
         <div key={d.name} className="fsu-div" style={{ '--d': `${i * 30}ms` }}>
           <span className="fsu-div-lbl">{d.name.toUpperCase()}</span>
@@ -241,7 +241,7 @@ function Builds({ S, go, owner, onBuild }) {
           const sl = slotOf(p)
           return (
             <LowerThird key={p.id} name={b.name || `${POS_LABEL[p.pos]} ${k + 1}`} pos={p.pos} num={b.num} ovr={o} photo={buildFaceUrl({ pos: p.pos, face: b.face ?? defaultFace(`${S.seed}-${p.id}`, p.pos) }, teamKit(S.team) ?? TEAM[S.team]?.color)} team={S.team} mine={owner}
-              line={b.name ? (d => `${replaces(p) ? `${replaces(p)} · ` : 'ROOKIE DEAL · '}$${d.$.toFixed(1)}M · ${d.y} YRS`)(rookieScale(sl)) : 'NAME HIM'} onClick={() => go({ naming: p.id }, 'tap')} delay={k * 40} />
+              line={b.name ? (d => `${replaces(p) ? `${replaces(p)}, ` : 'ROOKIE DEAL, '}$${d.$.toFixed(1)}M, ${d.y} YRS`)(rookieScale(sl)) : 'NAME HIM'} onClick={() => go({ naming: p.id }, 'tap')} delay={k * 40} />
           )
         })}
       </div>
@@ -284,7 +284,7 @@ export function NameForm({ pos, build, team, taken, owner, slot, init, cta, onDo
   return (
     <div className="fsu-nameform">
       <LowerThird size="l" name={`${first} ${last}`.trim() || POS_NAME[pos]} pos={pos} num={showNum ? num : null} ovr={o} photo={buildFaceUrl({ pos, face }, teamKit(team) ?? TEAM[team]?.color)} team={team} mine={owner}
-        line={deal ? `ROOKIE DEAL · $${deal.$.toFixed(1)}M A YEAR` : null} />
+        line={deal ? `ROOKIE DEAL, $${deal.$.toFixed(1)}M A YEAR` : null} />
       <span className="fsu-lbl">FACE</span>
       {/* his face the way the coach's is picked: a strip of made-up men who could play his position, MORE spins eight more */}
       <div className="fsu-faces fsu-faces--build" role="radiogroup" aria-label="Face">
@@ -305,7 +305,7 @@ export function NameForm({ pos, build, team, taken, owner, slot, init, cta, onDo
         <button type="button" className="fsu-rand" onClick={rand} aria-label="Random name"><IconSpin size={18} /></button>
       </div>
       {showNum && <>
-        <span className="fsu-lbl">NUMBER<small>{POS_LABEL[pos]} · {RANGE[pos] ?? '0-49, 80-89'}</small></span>
+        <span className="fsu-lbl">NUMBER<small>{POS_LABEL[pos]}, {RANGE[pos] ?? '0-49, 80-89'}</small></span>
         <div className="fsu-nums" role="radiogroup" aria-label="Jersey number">
           {shown.map(n => <button key={n} type="button" role="radio" aria-checked={num === n} className={num === n ? 'is-on' : ''} onClick={() => { setNum(n); sfx('tap') }}>{n}</button>)}
           {!all && free.length > shown.length && <button type="button" className="fsu-nums-more" onClick={() => setAll(true)}>ALL</button>}

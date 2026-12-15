@@ -133,14 +133,14 @@ export default function Hub({ F, act, owner, onHome, onSlots, onDelete, onBuild 
     <FootSlot.Provider value={FS.el}>
     <div className={`ag-screen f2 fk fk-root fh${FS.fit ? ' fh-fit' : ''}`} style={fkVars(F.team)}>
       {live && <Gameday F={F} act={act} start={live} onDone={after} owner={owner} />}
-      {trophy && <Suspense fallback={null}><TrophyScene team={{ name: t.name, color: t.color, color2: t.color2, short: t.short }} title={`${sbName(F)} CHAMPIONS`} line={`${F.year} · ${recText(r)}`} onDone={() => setTrophy(false)} /></Suspense>}
+      {trophy && <Suspense fallback={null}><TrophyScene team={{ name: t.name, color: t.color, color2: t.color2, short: t.short }} title={`${sbName(F)} CHAMPIONS`} line={`${F.year}, ${recText(r)}`} onDone={() => setTrophy(false)} /></Suspense>}
       {board && <DraftBoard F={F} act={act} onClose={() => setBoard(false)} />}
       <div ref={scroll} className="fh-scroll">
         <header className="fh-top">
           <span className="fh-top-logo"><KLogo s={F.team} size={36} /></span>
           <span className="fh-top-txt">
             <b>{t.name}</b>
-            <small>{F.year} · {phaseText}</small>
+            <small>{F.year}, {phaseText}</small>
           </span>
           <button className="fh-x" onClick={onHome} aria-label="Leave Franchise"><IconClose size={16} /><span>Exit</span></button>
         </header>
@@ -293,7 +293,7 @@ function Glance({ F, r }) {
   const div = DIV_OF[F.team], place = S.div[div].indexOf(F.team) + 1
   return (
     <section className="fh-glance" aria-label={TEAM[F.team].nick}>
-      <span><small>Record</small><b>{recText(r)}</b><em>{r.w + r.l + r.t > 0 ? `${ORD(place)} in the ${div}` : div}{Math.abs(s) >= 2 ? ` · ${s > 0 ? 'won' : 'lost'} ${Math.abs(s)}` : ''}</em></span>
+      <span><small>Record</small><b>{recText(r)}</b><em>{r.w + r.l + r.t > 0 ? `${ORD(place)} in the ${div}` : div}{Math.abs(s) >= 2 ? `, ${s > 0 ? 'won' : 'lost'} ${Math.abs(s)}` : ''}</em></span>
       <span><small>Team OVR</small><b>{st.ovr}</b><em>Offense {sideGrade(st.off)} · Defense {sideGrade(st.def)}</em></span>
       <span><small>Chemistry</small><b>{Math.round(F.chem ?? 0)}</b><em>out of 100</em></span>
     </section>
@@ -324,7 +324,7 @@ function ThisWeek({ F, play, simToEnd }) {
   const kind = divGame ? 'Division game' : CONF_OF[a] === CONF_OF[h] ? `${CONF_OF[a]} game` : 'Interconference game'
   return (
     <section className="fh-next">
-      <div className="fh-next-h"><b>Week {F.wk + 1}</b><span>{kind} · {wk.home ? 'Home' : 'Away'}</span></div>
+      <div className="fh-next-h"><b>Week {F.wk + 1}</b><span>{kind}, {wk.home ? 'Home' : 'Away'}</span></div>
       <Matchup a={a} h={h} R={R} subA={placeOf(a)} subH={placeOf(h)} me={F.team} />
       <p className="fh-line">{favText(lineOf(F, a, h))}</p>
       <Foot><div className="fh-go">
@@ -465,7 +465,7 @@ function EventCard({ F, act, owner }) {
   const who = ev.pid == null ? null : mine ?? (ev.team ? F.teams[ev.team]?.r.find(p => p.i === ev.pid) : null) ?? (F.fa ?? []).find(p => p.i === ev.pid)
   return (
     <section className="fh-next fh-event">
-      <div className="fh-next-h"><b>Week {F.wk + 1}</b><span>Front office · pick one</span></div>
+      <div className="fh-next-h"><b>Week {F.wk + 1}</b><span>Front office, pick one</span></div>
       <h2 className="fh-event-title">{ev.title}</h2>
       {who && <ManL3 F={F} p={who} team={mine ? F.team : ev.team ?? null} owner={owner} />}
       <div className="fh-event-opts">
@@ -492,7 +492,7 @@ function SeasonOver({ F, act, r }) {
         <BigRec w={r.w} l={r.l} t={r.t} size={84} />
         {seed ? <Stamp kind="w" big delay={300}>{seed === 1 ? 'BYE' : 'IN'}</Stamp> : <Stamp kind="l" big delay={300}>OUT</Stamp>}
       </div>
-      <p className="fh-next-note">{seed ? `${c} ${ORD(seed)} seed${won ? ` · ${DIV_OF[F.team]} champions` : ''}${seed === 1 ? ' · first-round bye' : ''}` : 'Out of the playoffs'}</p>
+      <p className="fh-next-note">{seed ? `${c} ${ORD(seed)} seed${won ? `, ${DIV_OF[F.team]} champions` : ''}${seed === 1 ? ', first-round bye' : ''}` : 'Out of the playoffs'}</p>
       <Foot><div className="fh-go">
         <Go onClick={() => { const inIt = act(X => intoPlayoffs(X)); if (!inIt) act(X => simPlayoffs(X)); sfx('whistle') }}>{seed ? 'On to the playoffs' : 'Finish the season'}</Go>
       </div></Foot>
@@ -577,7 +577,7 @@ function Champions({ F, act, onTrophy }) {
   const g = F.po.rounds[3]?.[0]
   return (
     <section className="fh-next fh-champ">
-      <Chyron tone="gold" size="l" tag={romanOf(F.year - 1965)} title={sbName(F)} sub={`${TEAM[c].name} · ${F.year} champions`} />
+      <Chyron tone="gold" size="l" tag={romanOf(F.year - 1965)} title={sbName(F)} sub={`${TEAM[c].name}, ${F.year} champions`} />
       {g && <Scorebug a={g.a} h={g.h} as={g.as} hs={g.hs} final={g.ot ? 'F/OT' : 'FINAL'} label="SB" />}
       <div className="fh-champ-team">
         <TeamSlab s={c} size="l" rec={recordsOf(F)[c]} />

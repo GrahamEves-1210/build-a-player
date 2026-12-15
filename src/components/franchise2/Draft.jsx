@@ -130,19 +130,19 @@ function ProspectCard({ F, act, id, onClose, onDraft, draftLabel }) {
         </div>
         <div className="dr-hero-bar">
           <span className="dr-hero-name"><small>{first}</small><b>{last}</b></span>
-          <span className="dr-hero-meta">{spotLabel(x)} · {schoolName(x.col)} · {x.b != null ? 'SANDBOX' : CLASS_LABEL[x.cl]}</span>
+          <span className="dr-hero-meta">{spotLabel(x)}, {schoolName(x.col)}, {x.b != null ? 'SANDBOX' : CLASS_LABEL[x.cl]}</span>
           <span className="dr-hero-body"><b>{heightText(x.ht)}</b><small>HT</small><b>{x.wt}</b><small>LB</small><b>{x.ag}</b><small>AGE</small></span>
         </div>
         <div className="dr-card-body">
           <div className="dr-grades">
-            <span className="dr-gr is-ours"><small>OUR GRADE</small><b>{gradeOf(v.my)}</b><em>{gradeOf(v.lo) === gradeOf(v.hi) ? 'CONFIRMED' : rangeText(v).replace(' – ', ' TO ')}</em></span>
+            <span className="dr-gr is-ours"><small>SCOUTS' GRADE</small><b>{gradeOf(v.my)}</b><em>{gradeOf(v.lo) === gradeOf(v.hi) ? 'CONFIRMED' : rangeText(v).replace(' – ', ' TO ')}</em></span>
             <span className="dr-gr"><small>CONSENSUS</small><b>{rank ? `NO. ${rank}` : '—'}</b><em>{rank ? projText(rank) : ''}</em></span>
             <span className="dr-gr"><small>SCOUTED</small><b>{Math.round(knownShare(x) * 100)}%</b><Known x={x} /></span>
           </div>
           {(gradeOf(v.my) === 'S' || gradeOf(v.hi) === 'S') && <p className="dr-key">S is the top grade, above A+: a 97+ player, the best in the league at his spot.</p>}
           {groups.map(([k, list]) => (
             <div key={k} className="dr-traits">
-              <span className="dr-traits-h">{KIND_LABEL[k]}{k === 'm' && <em>{v.kc ? ` · ${CHAR_TEXT[x.ch]}` : ' · CHARACTER UNKNOWN'}</em>}</span>
+              <span className="dr-traits-h">{KIND_LABEL[k]}{k === 'm' && <em>{v.kc ? `, ${CHAR_TEXT[x.ch]}` : ', CHARACTER UNKNOWN'}</em>}</span>
               <div className="dr-traits-row">
                 {list.map(t => {
                   const j = TYPES_OF[x.p].indexOf(t.t), was = fresh ? +fresh[j] : t.k
@@ -174,13 +174,13 @@ function ProspectCard({ F, act, id, onClose, onDraft, draftLabel }) {
           {!r.lines.length && !r.char && x.b == null && <p className="dr-empty">NO REPORT YET</p>}
           {st && (
             <div className="dr-stat">
-              <span className="dr-traits-h">{F.year} · {schoolName(x.col)} · {st.g} GAMES</span>
+              <span className="dr-traits-h">{F.year}, {schoolName(x.col)}, {st.g} GAMES</span>
               <b>{lineText(x.p, st)}</b>
             </div>
           )}
           {c && (
             <div className="dr-combine">
-              <span className="dr-traits-h">COMBINE{c.dnp ? ' · DID NOT WORK OUT' : ''}</span>
+              <span className="dr-traits-h">COMBINE{c.dnp ? ', DID NOT WORK OUT' : ''}</span>
               {!c.dnp && c.kick && <div className="dr-facts">
                 <CFact v={c.lng} label="LONG FG" />
                 <CFact v={`${c.made}/10`} label="FG" />
@@ -272,7 +272,7 @@ function ClassList({ F, act, open, sortBy = 'consensus' }) {
         ))}
         {!list.length && <p className="dr-empty">NOBODY LEFT HERE</p>}
       </div>
-      {!rooms && f === 'all' && list.length > more && <button type="button" className="dr-more" onClick={() => { setMore(m => m + 30); tap() }}>MORE · {list.length - more}</button>}
+      {!rooms && f === 'all' && list.length > more && <button type="button" className="dr-more" onClick={() => { setMore(m => m + 30); tap() }}>MORE ({list.length - more})</button>}
     </>
   )
 }
@@ -304,7 +304,7 @@ function Mock({ F, open }) {
           <button type="button" key={m.at} className={`dr-mk${m.s === F.team ? ' is-ours' : ''}`} style={{ ...fkVars(m.s), '--d': `${Math.min(i, 10) * 25}ms` }} onClick={() => { open(x.i); tap() }}>
             <span className="dr-mk-no">{m.at + 1}</span>
             <span className="dr-mk-team"><KLogo s={m.s} size={26} /></span>
-            <span className="dr-mk-man"><b>{x.n.toUpperCase()}</b><small>{spotLabel(x)} · {schoolName(x.col)}</small></span>
+            <span className="dr-mk-man"><b>{x.n.toUpperCase()}</b><small>{spotLabel(x)}, {schoolName(x.col)}</small></span>
             <CollegeLogo col={x.col} size={24} />
           </button>
         )
@@ -324,10 +324,10 @@ function Saturday({ F, act, open }) {
     <>
       {sl && (
         <section className="dr-sec">
-          <Chyron title={sl.label} tag="NCAA" tone="ink" sub={sl.went ? 'A SCOUT WENT THIS WEEK' : 'ONE TRIP A WEEK · 2 DAYS'} />
+          <Chyron title={sl.label} tag="NCAA" tone="ink" sub={sl.went ? 'A SCOUT WENT THIS WEEK' : 'ONE TRIP A WEEK, 2 DAYS'} />
           {sl.games.map((g, gi) => g.k === 'sb' ? (
             <div key="sb" className="dr-game is-sb">
-              <span className="dr-game-sb"><b>SENIOR BOWL</b><small>MOBILE, ALA. · {g.xs.length} SENIORS</small></span>
+              <span className="dr-game-sb"><b>SENIOR BOWL</b><small>{g.xs.length} SENIORS IN MOBILE, ALA.</small></span>
               {!sl.went && <Go onClick={() => go(gi)} disabled={scoutsLeft(F) < 2} sub="2 DAYS">SEND A SCOUT</Go>}
             </div>
           ) : (
@@ -402,8 +402,8 @@ function Spring({ F, act, open }) {
           {fast.map((e, i) => <Prospect key={e.x.i} F={F} x={e.x} act={act} rank={ranks.get(e.x.i)} onOpen={open} delay={i * 60} right={<span className="dr-time"><b>{e.c.f40.toFixed(2)}</b><small>SEC</small></span>} />)}
         </div>
         <div className="dr-facts is-row">
-          {strong && <button type="button" className="dr-cf is-tap" onClick={() => open(strong.x.i)}><b>{strong.c.bench}</b><small>BENCH REPS · {splitName(strong.x.n).last.toUpperCase()}</small></button>}
-          {hops && <button type="button" className="dr-cf is-tap" onClick={() => open(hops.x.i)}><b>{hops.c.vert}"</b><small>VERTICAL · {splitName(hops.x.n).last.toUpperCase()}</small></button>}
+          {strong && <button type="button" className="dr-cf is-tap" onClick={() => open(strong.x.i)}><b>{strong.c.bench}</b><small>BENCH REPS, {splitName(strong.x.n).last.toUpperCase()}</small></button>}
+          {hops && <button type="button" className="dr-cf is-tap" onClick={() => open(hops.x.i)}><b>{hops.c.vert}"</b><small>VERTICAL, {splitName(hops.x.n).last.toUpperCase()}</small></button>}
         </div>
       </section>
       <section className="dr-sec">
@@ -414,7 +414,7 @@ function Spring({ F, act, open }) {
             return (
               <button key={s.col} type="button" className={`dr-pd${went ? ' is-went' : ''}`} style={colVars(s.col)} disabled={went || scoutsLeft(F) < 2} onClick={() => pd(s.col)}>
                 <CollegeLogo col={s.col} size={30} />
-                <span><b>{schoolName(s.col)}</b><small>{went ? 'ATTENDED' : `${s.n} PROSPECTS${s.ours ? ` · ${s.ours} ON OUR BOARD` : ''}`}</small></span>
+                <span><b>{schoolName(s.col)}</b><small>{went ? 'ATTENDED' : `${s.n} PROSPECTS${s.ours ? `, ${s.ours} ON THE BOARD` : ''}`}</small></span>
               </button>
             )
           })}
@@ -464,7 +464,7 @@ export default function DraftBoard({ F, act, onClose }) {
   return createPortal(
     <div className="dr-room fk" style={fkVars(F.team)}>
       <header className="dr-head">
-        <Chyron team={F.team} title="SCOUTING" tag={F.year + 1} size="l" sub={`${F.year + 1} NFL DRAFT · ${F.dc.length} PROSPECTS`} />
+        <Chyron team={F.team} title="SCOUTING" tag={F.year + 1} size="l" sub={`${F.year + 1} NFL DRAFT, ${F.dc.length} PROSPECTS`} />
         <button type="button" className="dr-close" onClick={() => { onClose(); tap() }} aria-label="Close">✕</button>
       </header>
       <div className="dr-body"><ScoutRoom F={F} act={act} /></div>
@@ -493,7 +493,7 @@ function DraftWeek({ F, act, onBuild }) {
   const top = (F.board.length ? F.board.map(id => F.dc.find(x => x.i === id)).filter(Boolean) : consensus(F)).slice(0, 5)
   return (
     <div className="dr-day fk" style={fkVars(F.team)}>
-      <Chyron team={F.team} title="DRAFT WEEK" tag={F.year + 1} size="l" sub={`${TEAM[F.team].nick.toUpperCase()} · ${mine.length} PICKS`} />
+      <Chyron team={F.team} title="DRAFT WEEK" tag={F.year + 1} size="l" sub={`${TEAM[F.team].nick.toUpperCase()}, ${mine.length} PICKS`} />
       <div className="dr-picks-strip">
         {mine.map(at => <span key={at} className="dr-chip"><small>RD {roundOf(at)}</small><b>{at + 1}</b></span>)}
       </div>
@@ -522,7 +522,7 @@ function DraftWeek({ F, act, onBuild }) {
       </ActionBar>
       {/* (SKIP THE DRAFT, 2026-12-02: every pick at once, his own off his board or, with none, the best grade at a spot
           he needs: draft.js autoPick; straight to the class) */}
-      <button type="button" className="dr-skip" onClick={() => { act(X => { startNight(X); simRest(X); X.dr.seen = X.dr.picks.length; X.dr.over = 1; delete X.dr.rv }); sfx('whistle'); haptic('medium') }}>Skip the draft · auto-draft every pick</button>
+      <button type="button" className="dr-skip" onClick={() => { act(X => { startNight(X); simRest(X); X.dr.seen = X.dr.picks.length; X.dr.over = 1; delete X.dr.rv }); sfx('whistle'); haptic('medium') }}>Auto-draft every pick</button>
       {room && <DraftBoard F={F} act={act} onClose={() => setRoom(false)} />}
     </div>
   )
@@ -581,7 +581,7 @@ function DraftNight({ F, act, gm, light = false }) {
   return (
     <div className="dr-day dr-night fk" style={fkVars(F.team)}>
       {!done && <Clock F={F} at={cur ? cur.at : at} team={cur ? cur.s : pickTeam(F)} ours={onClock && !showing} nextMine={nextMine} />}
-      {done && <Chyron team={F.team} title="THE DRAFT IS OVER" tag={F.year + 1} size="l" sub={`${F.dr.picks.length} PICKS · 7 ROUNDS`} />}
+      {done && <Chyron team={F.team} title="THE DRAFT IS OVER" tag={F.year + 1} size="l" sub={`${F.dr.picks.length} PICKS, 7 ROUNDS`} />}
       {done && !showing && F.dr.picks.length > 0 && <PickCard F={F} p={F.dr.picks[F.dr.picks.length - 1]} label="MR. IRRELEVANT" />}
       {cur && roundOf(cur.at) === 1 && !light && <PickCard key={cur.at} F={F} p={cur} trade={trades.get(cur.at)} />}
       {recent.length > 0 && (
@@ -602,7 +602,7 @@ function DraftNight({ F, act, gm, light = false }) {
             {[['board', 'OUR BOARD'], ['best', 'BEST AVAILABLE']].map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={f === k} className={f === k ? 'is-on' : ''} onClick={() => { setF(k); tap() }}>{n}</button>)}
           </div>
           {f === 'board' ? <OurBoard F={F} act={act} open={setOpen} fixed /> : <ClassList F={F} act={act} open={setOpen} sortBy="ours" />}
-          {open != null && <ProspectCard F={F} act={act} id={open} onClose={() => setOpen(null)} onDraft={take} draftLabel={`DRAFT HIM · NO. ${at + 1}`} />}
+          {open != null && <ProspectCard F={F} act={act} id={open} onClose={() => setOpen(null)} onDraft={take} draftLabel={`DRAFT HIM AT NO. ${at + 1}`} />}
         </>
       )}
       {!showing && !onClock && !done && !rest && (
@@ -614,7 +614,7 @@ function DraftNight({ F, act, gm, light = false }) {
           </ActionBar>
         </>
       )}
-      {!showing && rest && <ActionBar><Go onClick={simAll} sub={`ROUNDS ${roundOf(Math.max(at, nextMine ?? at))}-7 · THE SCOUTS' PICKS`}>Sim the rest of the draft</Go></ActionBar>}
+      {!showing && rest && <ActionBar><Go onClick={simAll} sub={`ROUNDS ${roundOf(Math.max(at, nextMine ?? at))}-7, THE SCOUTS' PICKS`}>Sim the rest of the draft</Go></ActionBar>}
       {!showing && !done && !light && roundOf(at) >= 4 && <button type="button" className="dr-skip" onClick={() => { setBase(F.dr.picks.length); setShown(0); act(fresh(X => simRest(X))); sfx('flip') }}>Auto-draft the rest</button>}
       {!showing && !done && !rest && roundOf(at) < 4 && <button type="button" className="dr-skip" onClick={simAll}>Skip the rest of the draft</button>}
       {!showing && done && <ActionBar><Go onClick={finish}>See the class</Go></ActionBar>}
@@ -629,7 +629,7 @@ function Clock({ F, at, team, ours, nextMine }) {
       <span className="dr-clock-tag"><small>{DAY_OF(rd)}</small><b>RD {rd}</b></span>
       <span className="dr-clock-team"><KLogo s={team} size={34} /><span><small>{ours ? 'ON THE CLOCK' : 'THE PICK IS IN'}</small><b>{TEAM[team]?.nick.toUpperCase()}</b></span></span>
       <span className="dr-clock-no"><small>PICK</small><b>{at + 1}</b></span>
-      {!ours && nextMine != null && <span className="dr-clock-next">{F.team} NEXT · NO. {nextMine + 1}</span>}
+      {!ours && nextMine != null && <span className="dr-clock-next">{F.team} NEXT, NO. {nextMine + 1}</span>}
     </div>
   )
 }
@@ -639,10 +639,10 @@ function PickCard({ F, p, trade, label }) {
   const { first, last } = splitName(p.n)
   return (
     <div className="dr-pc" style={fkVars(p.s)}>
-      <div className="dr-pc-top"><KLogo s={p.s} size={40} /><span><small>{label ? `PICK ${p.at + 1} · ${label}` : trade ? `PICK ${p.at + 1} · VIA TRADE WITH ${TEAM[trade.down].nick.toUpperCase()}` : `PICK ${p.at + 1}`}</small><b>THE {t.nick.toUpperCase()} SELECT</b></span></div>
+      <div className="dr-pc-top"><KLogo s={p.s} size={40} /><span><small>{label ? `PICK ${p.at + 1}, ${label}` : trade ? `PICK ${p.at + 1}, VIA TRADE WITH ${TEAM[trade.down].nick.toUpperCase()}` : `PICK ${p.at + 1}`}</small><b>THE {t.nick.toUpperCase()} SELECT</b></span></div>
       <div className="dr-pc-man">
         <span className="dr-pc-face" style={colVars(p.col)}><img src={faceFor(F, p, SUIT)} alt="" draggable={false} /></span>
-        <span className="dr-pc-name"><small>{first}</small><b>{last}</b><em>{pickSpot(p)} · {schoolName(p.col)}</em></span>
+        <span className="dr-pc-name"><small>{first}</small><b>{last}</b><em>{pickSpot(p)}, {schoolName(p.col)}</em></span>
         <CollegeLogo col={p.col} size={34} />
       </div>
     </div>
@@ -664,7 +664,7 @@ function FeedRow({ F, p, trade }) {
 }
 function Offers({ F, offers, onTake }) {
   if (!offers.length) return <p className="dr-empty">NO OFFERS</p>
-  const lbl = k => `RD ${roundOf(k)} · NO. ${k + 1}`
+  const lbl = k => `RD ${roundOf(k)}, NO. ${k + 1}`
   return (
     <div className="dr-offers">
       {offers.map((o, i) => (
@@ -690,16 +690,16 @@ function RevealCard({ F, p, onNext, label = null }) {
     <div className="dr-day dr-reveal fk" style={fkVars(F.team)}>
       <p className="dr-announce">WITH THE {ord(p.at + 1)} PICK IN THE {F.year + 1} NFL DRAFT, THE {t.name.toUpperCase()} SELECT</p>
       <Flip open={flip} className="dr-rv-flip"
-        back={<div className="dr-rv-back"><KLogo s={F.team} size={96} /><b>RD {roundOf(p.at)} · PICK {p.at + 1}</b></div>}
+        back={<div className="dr-rv-back"><KLogo s={F.team} size={96} /><b>RD {roundOf(p.at)}, PICK {p.at + 1}</b></div>}
         front={(
           <div className="dr-rv-front">
             <span className="dr-rv-slab"><span className="dr-rv-num">{nu ?? ''}</span><img src={faceFor(F, p, teamKit(t.short) ?? t.color)} alt="" draggable={false} /></span>
-            <span className="dr-rv-name"><small>{first}</small><b>{last}</b><em>{pickSpot(p)} · {schoolName(p.col)}{man ? ` · ${man.o} OVR` : ''}</em></span>
+            <span className="dr-rv-name"><small>{first}</small><b>{last}</b><em>{pickSpot(p)}, {schoolName(p.col)}{man ? `, ${man.o} OVR` : ''}</em></span>
           </div>
         )} />
       {flip && (
         <div className="dr-rv-grades">
-          <span className="dr-gr"><small>OUR GRADE</small><b>{p.my != null ? gradeOf(p.my) : '—'}</b></span>
+          <span className="dr-gr"><small>SCOUTS' GRADE</small><b>{p.my != null ? gradeOf(p.my) : '—'}</b></span>
           <span className="dr-gr"><small>CONSENSUS</small><b>{rank ? `NO. ${rank}` : '—'}</b></span>
           <span className="dr-gr is-true"><small>TRUE GRADE</small><b>{gradeOf(p.pk)}</b></span>
         </div>
@@ -721,14 +721,14 @@ function ClassRecap({ F, act, owner }) {
   if (cuts) return <CutDown F={F} act={act} owner={owner} onDone={begin} />
   return (
     <div className="dr-day fk" style={fkVars(F.team)}>
-      <Chyron team={F.team} title="DRAFT CLASS" tag={F.year + 1} size="l" sub={`${TEAM[F.team].nick.toUpperCase()} · ${rv.mine.length} ${rv.mine.length === 1 ? 'PICK' : 'PICKS'}${owner && !/^guest$/i.test(owner) ? ` · GM ${owner.toUpperCase()}` : ''}`} />
+      <Chyron team={F.team} title="DRAFT CLASS" tag={F.year + 1} size="l" sub={`${TEAM[F.team].nick.toUpperCase()}, ${rv.mine.length} ${rv.mine.length === 1 ? 'PICK' : 'PICKS'}${owner && !/^guest$/i.test(owner) ? `, GM ${owner.toUpperCase()}` : ''}`} />
       <div className="dr-list">
         {rv.mine.map((p, i) => i < n && (
           <div key={p.at} className="dr-cls">
             <span className="dr-cls-no"><small>RD {roundOf(p.at)}</small><b>{p.at + 1}</b></span>
             <span className="dr-p-slab" style={fkVars(F.team)}><span className="dr-p-num">{nu(p)}</span><img className="dr-p-face" src={faceFor(F, p, teamKit(F.team) ?? TEAM[F.team].color, true)} alt="" loading="lazy" decoding="async" draggable={false} /></span>
             <span className="dr-p-bar"><span className="dr-p-name"><small>{splitName(p.n).first}</small><b>{splitName(p.n).last}</b></span><span className="dr-p-meta"><em>{pickSpot(p)}</em><CollegeLogo col={p.col} size={15} /><span>{schoolName(p.col)}</span></span></span>
-            <span className="dr-cls-o"><small>OURS</small><b>{p.my != null ? gradeOf(p.my) : '—'}</b></span>
+            <span className="dr-cls-o"><small>SCOUTS</small><b>{p.my != null ? gradeOf(p.my) : '—'}</b></span>
             <span className="dr-cls-g"><small>TRUE</small><b>{gradeOf(p.pk)}</b></span>
             {p.tag !== 'S' && <span className="dr-cls-stamp"><Stamp kind={p.tag === 'G' ? 'gem' : 'bust'}>{TAG_TEXT[p.tag]}</Stamp></span>}
           </div>
@@ -745,8 +745,8 @@ function ClassRecap({ F, act, owner }) {
       {n > rv.mine.length + 1 && (
         <>
           {/* (what the class really has: some years a handful, some years none; draft.js tagOf) */}
-          <section className="dr-sec"><Chyron title="GEMS OF THE DRAFT" tone="ink" size="s" sub="ROUND 3 ON · UNDERRATED BY THE CONSENSUS" right={rv.gems.length || null} />{rv.gems.length ? rv.gems.map(p => <LeaguePick key={p.at} p={p} kind="gem" />) : <p className="dr-empty">NO LATE-ROUND GEMS IN THIS CLASS</p>}</section>
-          <section className="dr-sec"><Chyron title="BUSTS" tone="ink" size="s" sub="ROUNDS 1-2 · OVERRATED BY THE CONSENSUS" right={rv.busts.length || null} />{rv.busts.length ? rv.busts.map(p => <LeaguePick key={p.at} p={p} kind="bust" />) : <p className="dr-empty">NO EARLY-ROUND BUSTS IN THIS CLASS</p>}</section>
+          <section className="dr-sec"><Chyron title="GEMS OF THE DRAFT" tone="ink" size="s" sub="ROUND 3 ON, UNDERRATED BY THE CONSENSUS" right={rv.gems.length || null} />{rv.gems.length ? rv.gems.map(p => <LeaguePick key={p.at} p={p} kind="gem" />) : <p className="dr-empty">NO LATE-ROUND GEMS IN THIS CLASS</p>}</section>
+          <section className="dr-sec"><Chyron title="BUSTS" tone="ink" size="s" sub="ROUNDS 1-2, OVERRATED BY THE CONSENSUS" right={rv.busts.length || null} />{rv.busts.length ? rv.busts.map(p => <LeaguePick key={p.at} p={p} kind="bust" />) : <p className="dr-empty">NO EARLY-ROUND BUSTS IN THIS CLASS</p>}</section>
         </>
       )}
       <ActionBar><Go onClick={() => { act(X => closeDraft(X)); if (campCuts(F).length) { setCuts(true); sfx('tap') } else begin() }} sub={campCuts(F).length ? 'ROSTER CUTS FIRST' : null}>{campCuts(F).length ? 'Next: Roster cuts' : `Start the ${F.year + 1} season`}</Go></ActionBar>
@@ -758,7 +758,7 @@ const LeaguePick = ({ p, kind }) => (
     <span className="dr-fr-no">{p.at + 1}</span>
     <KLogo s={p.s} size={26} />
     <b>{p.n.toUpperCase()}</b>
-    <small>{pickSpot(p)} · {gradeOf(p.pk)}</small>
+    <small>{pickSpot(p)}, {gradeOf(p.pk)}</small>
     <Stamp kind={kind} quiet>{kind === 'gem' ? 'GEM' : 'BUST'}</Stamp>
   </div>
 )

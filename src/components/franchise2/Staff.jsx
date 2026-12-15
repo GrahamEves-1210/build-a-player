@@ -71,7 +71,7 @@ function hcRecord(F, s) {
     const h = F.hist ?? []
     if (!h.length) return null
     const w = h.reduce((a, x) => a + x.w, 0), l = h.reduce((a, x) => a + x.l, 0), po = h.filter(x => x.fin !== 'out').length
-    return `${h.length} ${h.length === 1 ? 'SEASON' : 'SEASONS'} · ${w}-${l}${po ? ` · ${po} PLAYOFF${po === 1 ? '' : 'S'}` : ''}`
+    return `${h.length} ${h.length === 1 ? 'SEASON' : 'SEASONS'}, ${w}-${l}${po ? `, ${po} PLAYOFF${po === 1 ? '' : 'S'}` : ''}`
   }
   const T = staffOf(F, s), rec = T?.rec ?? []
   if (!rec.length) return null
@@ -107,12 +107,12 @@ export function StaffScreen({ F, act, owner, onBack }) {
   return (
     <div className="fd fk fst fd-narrow">
       <BackBar label="Depth chart" title="Coaching staff" onBack={onBack} />
-      <Chyron team={F.team} title="COACHING STAFF" tag={F.year} sub={`OFFENSE: ${lastOf(caller('off').c?.n)} · DEFENSE: ${lastOf(caller('def').c?.n)}`} />
+      <Chyron team={F.team} title="COACHING STAFF" tag={F.year} sub={`OFFENSE: ${lastOf(caller('off').c?.n)}, DEFENSE: ${lastOf(caller('def').c?.n)}`} />
       {hot && <HotSeat F={F} hot={hot} />}
       <StaffL3 F={F} c={M.hc} role="hc" team={F.team} size="l" mine={owner} calls={callLine(F, F.team, 'hc')} line={hcRecord(F, F.team) ?? STYLES[F.coach?.style]?.name ?? (F.coach?.since ? `SINCE ${F.coach.since}` : 'FIRST SEASON')} />
       <CallPick F={F} act={act} />
       {['oc', 'dc'].map((k, i) => M[k]
-        ? <StaffL3 key={k} F={F} c={M[k]} role={k} team={F.team} calls={callLine(F, F.team, k)} delay={80 + i * 80} line={callText(callLine(F, F.team, k)) ?? `SINCE ${M[k].st ?? F.year} · AGE ${M[k].ag}`} />
+        ? <StaffL3 key={k} F={F} c={M[k]} role={k} team={F.team} calls={callLine(F, F.team, k)} delay={80 + i * 80} line={callText(callLine(F, F.team, k)) ?? `SINCE ${M[k].st ?? F.year}, AGE ${M[k].ag}`} />
         : <div key={k} className="fst-open"><b>{JOB_LONG[k]}</b><span>OPEN</span></div>)}
     </div>
   )
@@ -153,7 +153,7 @@ export function CallPick({ F, act }) {
           <div className="fd-two"><Go onClick={() => take('hc')}>Take the calls back</Go><Go ghost onClick={() => { setAsk(false); sfx('back') }}>Keep the promise</Go></div>
         </div>
       ) : <p className="fst-note">The play-caller's grade runs the {SIDE_WORD[side].toLowerCase()}. The coach not calling plays gets +{FREE_SIT} in game management.{pr ? ` ${pr.n} was promised the calls through the ${pr.y} season.` : ''}</p>}
-      {oc.c && <p className="fst-other">{SIDE_WORD[other]}: {JOB[oc.who]} {lastOf(oc.c.n)} calls it{or ? <> · <i style={{ color: letterColor(cLetter(or[oj])) }}>{cLetter(or[oj])}</i></> : null}</p>}
+      {oc.c && <p className="fst-other">{SIDE_WORD[other]}: {JOB[oc.who]} {lastOf(oc.c.n)} calls it{or ? <>, <i style={{ color: letterColor(cLetter(or[oj])) }}>{cLetter(or[oj])}</i></> : null}</p>}
     </section>
   )
 }
@@ -161,7 +161,7 @@ function HotSeat({ F, hot }) {
   return (
     <section className="fst-hot">
       <Chyron tone="l" size="s" title="HOT SEAT" right="THE OWNER" />
-      <div className="fst-hot-b"><b>{hot.w}-{hot.l}</b><span>THE LAST {hot.n} SEASONS · NO PLAYOFFS</span></div>
+      <div className="fst-hot-b"><b>{hot.w}-{hot.l}</b><span>THE LAST {hot.n} SEASONS, NO PLAYOFFS</span></div>
     </section>
   )
 }
@@ -205,7 +205,7 @@ function Monday({ F, act, onNext }) {
   const fired = out.filter(e => e.k === 'fire').length, ret = out.length - fired
   return (
     <div className="fst-car">
-      <Chyron tone="ink" size="l" title="BLACK MONDAY" tag={F.year} sub={out.length ? `${fired} HEAD ${fired === 1 ? 'COACH' : 'COACHES'} FIRED${ret ? ` · ${ret} RETIRED` : ''}` : 'EVERY HEAD COACH KEEPS HIS JOB'} />
+      <Chyron tone="ink" size="l" title="BLACK MONDAY" tag={F.year} sub={out.length ? `${fired} HEAD ${fired === 1 ? 'COACH' : 'COACHES'} FIRED${ret ? `, ${ret} RETIRED` : ''}` : 'EVERY HEAD COACH KEEPS HIS JOB'} />
       <MyCalls F={F} act={act} />
       <Chyron tone="ink" size="s" title="AROUND THE LEAGUE" right={out.length || null} />
       <div className="fst-list" onClick={skip}>
@@ -213,7 +213,7 @@ function Monday({ F, act, onNext }) {
           const c = by(e.id) ?? { n: e.n, ag: e.ag }
           return (
             <div key={e.id} className={`fst-evt${i < k ? ' is-in' : ''}`}>
-              <LowerThird name={e.n} pos="HC" team={e.s} photo={coachPhoto(c, e.s)} line={e.k === 'fire' ? `${TEAM[e.s].nick.toUpperCase()} · ${e.rec}${e.yrs > 1 ? ` · ${e.yrs} SEASONS` : ''}` : `${TEAM[e.s].nick.toUpperCase()} · AGE ${e.ag - 1}`} />
+              <LowerThird name={e.n} pos="HC" team={e.s} photo={coachPhoto(c, e.s)} line={e.k === 'fire' ? `${TEAM[e.s].nick.toUpperCase()}, ${e.rec}${e.yrs > 1 ? `, ${e.yrs} SEASONS` : ''}` : `${TEAM[e.s].nick.toUpperCase()}, AGE ${e.ag - 1}`} />
               {i < k && <Stamp kind={e.k === 'fire' ? 'l' : 'ink'} quiet={reduced()}>{e.k === 'fire' ? 'FIRED' : 'RETIRED'}</Stamp>}
             </div>
           )
@@ -245,7 +245,7 @@ function MyCalls({ F, act }) {
         const c = M[k], g = gone.find(e => e.role === k)
         if (!c) return g ? (
           <div key={k} className="fst-gone" style={fkVars(F.team)}>
-            <span><b>{g.n}</b><small>{JOB_LONG[k]} · {g.k === 'ret' ? `RETIRES AT ${g.ag - 1}` : 'FIRED'}</small></span>
+            <span><b>{g.n}</b><small>{JOB_LONG[k]}, {g.k === 'ret' ? `RETIRES AT ${g.ag - 1}` : 'FIRED'}</small></span>
             <Stamp kind={g.k === 'ret' ? 'ink' : 'l'} quiet>{g.k === 'ret' ? 'RETIRED' : 'FIRED'}</Stamp>
           </div>
         ) : <div key={k} className="fst-open"><b>{JOB_LONG[k]}</b><span>OPEN</span></div>
@@ -276,7 +276,7 @@ function Hires({ F, onNext }) {
           const c = staffOf(F, e.s)?.hc
           return (
             <div key={e.id} className={`fst-evt${i < k ? ' is-in' : ''}`}>
-              <StaffL3 F={F} c={c ?? { n: e.n }} role="hc" team={e.s} line={[TEAM[e.s].nick.toUpperCase(), fromShort(e)].filter(Boolean).join(' · ')} calls={callLine(F, e.s, 'hc')} full={false} stamp={i < k ? <Stamp kind="w" quiet={reduced()}>HIRED</Stamp> : null} />
+              <StaffL3 F={F} c={c ?? { n: e.n }} role="hc" team={e.s} line={[TEAM[e.s].nick.toUpperCase(), fromShort(e)].filter(Boolean).join(', ')} calls={callLine(F, e.s, 'hc')} full={false} stamp={i < k ? <Stamp kind="w" quiet={reduced()}>HIRED</Stamp> : null} />
             </div>
           )
         })}
@@ -296,7 +296,7 @@ function unitLine(F, k) {
   const rk = F.car?.ranks?.[F.team]?.[k === 'oc' ? 0 : 1]
   const h = F.hist?.[F.hist.length - 1], g = h ? Math.max(1, h.w + h.l + h.t) : 17
   if (!rk) return null
-  return k === 'oc' ? `${ORD(rk)} IN POINTS · ${(h.pf / g).toFixed(1)} A GAME` : `${ORD(rk)} IN POINTS ALLOWED`
+  return k === 'oc' ? `${ORD(rk)} IN POINTS, ${(h.pf / g).toFixed(1)} A GAME` : `${ORD(rk)} IN POINTS ALLOWED`
 }
 // The hiring: the jobs he has open (fired on Monday, a coordinator who retired or left for a head-coaching job), the
 // men still on his staff, and who calls the plays. The league's own coordinator jobs are open at the same time: the
@@ -310,12 +310,12 @@ function MyStaff({ F, act, owner, onSearch }) {
   const hiring = k => Object.keys(F.staff ?? {}).filter(s => s !== F.team && !staffOf(F, s)?.[k]).length
   return (
     <div className="fst-car">
-      <Chyron team={F.team} size="l" title="YOUR STAFF" tag={F.year + 1} sub={`${TEAM[F.team].nick.toUpperCase()} · HEAD COACH ${lastOf(F.coach?.name ?? owner)}`} />
+      <Chyron team={F.team} size="l" title="YOUR STAFF" tag={F.year + 1} sub={`${TEAM[F.team].nick.toUpperCase()}, HEAD COACH ${lastOf(F.coach?.name ?? owner)}`} />
       {hot && <HotSeat F={F} hot={hot} />}
       {left.map(e => (
         <div key={`l-${e.id}`} className="fst-gone" style={fkVars(e.to ?? F.team)}>
           {e.to && <KLogo s={e.to} size={34} />}
-          <span><b>{e.n}</b><small>{`${JOB_LONG[e.role]} · HIRED AS THE ${TEAM[e.to].nick.toUpperCase()} HEAD COACH`}</small></span>
+          <span><b>{e.n}</b><small>{`${JOB_LONG[e.role]}, HIRED AS THE ${TEAM[e.to].nick.toUpperCase()} HEAD COACH`}</small></span>
           <Stamp kind="ink" quiet>GONE</Stamp>
         </div>
       ))}
@@ -323,12 +323,12 @@ function MyStaff({ F, act, owner, onSearch }) {
         const c = M[k]
         if (!c) return (
           <div key={k} className="fst-job" style={fkVars(F.team)}>
-            <span><small>OPEN · {hiring(k)} OTHER {hiring(k) === 1 ? 'TEAM' : 'TEAMS'} HIRING</small><b>{JOB_LONG[k]}</b></span>
+            <span><small>OPEN, {hiring(k)} OTHER {hiring(k) === 1 ? 'TEAM' : 'TEAMS'} HIRING</small><b>{JOB_LONG[k]}</b></span>
             <Go onClick={() => onSearch(k)} sub={`${interviewsLeft(F, k)} INTERVIEWS LEFT`}>HIRE ONE</Go>
           </div>
         )
         const isNew = hired.some(e => e.id === c.i)
-        return <StaffL3 key={k} F={F} c={c} role={k} team={F.team} delay={i * 90} calls={callLine(F, F.team, k)} line={isNew ? `NEW · ${callText(callLine(F, F.team, k)) ?? 'HC CALLS THE ' + SIDE_WORD[SIDE_OF[k]]}` : unitLine(F, k)} stamp={isNew ? <Stamp kind="w" quiet>HIRED</Stamp> : null} />
+        return <StaffL3 key={k} F={F} c={c} role={k} team={F.team} delay={i * 90} calls={callLine(F, F.team, k)} line={isNew ? `NEW, ${callText(callLine(F, F.team, k)) ?? 'HC CALLS THE ' + SIDE_WORD[SIDE_OF[k]]}` : unitLine(F, k)} stamp={isNew ? <Stamp kind="w" quiet>HIRED</Stamp> : null} />
       })}
       {M[M.hc?.sd === 'def' ? 'dc' : 'oc'] && <CallPick F={F} act={act} />}
       {open.length
@@ -351,11 +351,11 @@ function Search({ F, act, owner, k, onBack }) {
   return (
     <div className="fst-car">
       <BackBar label="Your staff" title={`${JOB[k]} search`} onBack={onBack} />
-      <Chyron team={F.team} title={`${JOB[k]} SEARCH`} right={`${left} OF ${IV_N} INTERVIEWS LEFT`} sub={`${JOB_LONG[k]} · TAP A CANDIDATE`} />
+      <Chyron team={F.team} title={`${JOB[k]} SEARCH`} right={`${left} OF ${IV_N} INTERVIEWS LEFT`} sub={`${JOB_LONG[k]}`} />
       {list.map((c, i) => {
         const seen = c.home || iv.includes(c.i), known = gradesKnown(F, c, k)
         return <StaffL3 key={c.i} F={F} c={c} role={k} team={F.team} size="s" hidden={!known} delay={i * 35} onClick={() => { setSel(c.i); sfx('tap') }}
-          line={[c.home ? `${TEAM[F.team].nick.toUpperCase()} POSITION COACH` : (c.cv ?? '').toUpperCase(), (seen || known) && !c.home ? `AGE ${c.ag}` : null].filter(Boolean).join(' · ')} />
+          line={[c.home ? `${TEAM[F.team].nick.toUpperCase()} POSITION COACH` : (c.cv ?? '').toUpperCase(), (seen || known) && !c.home ? `AGE ${c.ag}` : null].filter(Boolean).join(', ')} />
       })}
     </div>
   )
@@ -382,7 +382,7 @@ function Interview({ F, act, owner, k, id, onBack, onDone }) {
   return (
     <div className="fst-car">
       <BackBar label="Candidates" title={c.n} onBack={onBack} />
-      <StaffL3 F={F} c={c} role={k} team={F.team} hidden={!seen && !V.known} reveal={fresh} line={[c.home ? `${TEAM[F.team].nick.toUpperCase()} POSITION COACH` : (c.cv ?? '').toUpperCase(), `AGE ${c.ag}`].filter(Boolean).join(' · ')} />
+      <StaffL3 F={F} c={c} role={k} team={F.team} hidden={!seen && !V.known} reveal={fresh} line={[c.home ? `${TEAM[F.team].nick.toUpperCase()} POSITION COACH` : (c.cv ?? '').toUpperCase(), `AGE ${c.ag}`].filter(Boolean).join(', ')} />
       {!seen && (
         <>
           <p className="fst-note">An interview shows his grades, who else wants him and what he wants. {left} of {IV_N} interviews left.</p>
@@ -461,7 +461,7 @@ function OfferResult({ F, k, res, onDone }) {
               <TeamMark s={b.s} size={34} />
               <span className="fst-offer-t">
                 <b>{TEAM[b.s].nick.toUpperCase()}{mine && <Tag tone="team">YOUR OFFER</Tag>}</b>
-                <small>{lastRec(F, b.s)} LAST SEASON · {b.calls ? `He calls the ${word}` : `Head coach calls the ${word}`}</small>
+                <small>{lastRec(F, b.s)} LAST SEASON, {b.calls ? `He calls the ${word}` : `Head coach calls the ${word}`}</small>
               </span>
               {win && <span className="fst-offer-pick">HIS PICK</span>}
             </div>

@@ -116,7 +116,7 @@ export function NbaBuildsStep({ S, go, owner, onBuild, onNext }) {
           return (
             <div key={p.id} className="nb-build-row">
               <LowerThird name={B.name} pos={p.spot} num={B.num} ovr={o} photo={faceOf(B, S.team)} team={S.team} mine={owner}
-                line={`${r ? `REPLACES ${r} · ` : ''}PICK ${slot} · ${money(Array.isArray(deal) ? deal[0] : deal)}`} onClick={() => go({ naming: p.id }, 'tap')} delay={k * 40} />
+                line={`${r ? `REPLACES ${r}, ` : ''}PICK ${slot}, ${money(Array.isArray(deal) ? deal[0] : deal)}`} onClick={() => go({ naming: p.id }, 'tap')} delay={k * 40} />
               {room && <p className="nb-build-cap">{room}</p>}
               {notes[p.id] && <p className="nb-build-cap">{notes[p.id]}</p>}
               <span className="nb-fa-acts"><button type="button" onClick={() => build(p)}>Rebuild</button></span>
@@ -176,14 +176,14 @@ export function NbaNameStep({ S, id, owner, onDone }) {
         <input className="fsu-in" value={last} onChange={e => setLast(cleanName(e.target.value))} placeholder="LAST" autoComplete="off" autoCapitalize="words" spellCheck={false} aria-label="Last name" />
         <button type="button" className="fsu-rand" onClick={() => { const n = randomFirstLast({ first, last }); setFirst(n.first); setLast(n.last); sfx('tap') }} aria-label="Random name"><IconSpin size={18} /></button>
       </div>
-      <span className="fsu-lbl">NUMBER<small>0-99 · NOT WORN ON THE {TEAM[S.team].nick.toUpperCase()}</small></span>
+      <span className="fsu-lbl">NUMBER<small>0-99, NOT WORN ON THE {TEAM[S.team].nick.toUpperCase()}</small></span>
       <div className="fsu-nums" role="radiogroup" aria-label="Jersey number">
         {shown.map(n => <button key={n} type="button" role="radio" aria-checked={num === n} className={num === n ? 'is-on' : ''} onClick={() => { setNum(n); sfx('tap') }}>{n}</button>)}
         {!all && free.length > shown.length && <button type="button" className="fsu-nums-more" onClick={() => setAll(true)}>ALL</button>}
       </div>
       <div className="fsu-deal">
         <Fact v={`NO. ${slot}`} label="DRAFT SLOT" size={28} />
-        <Fact v={money(Array.isArray(deal) ? deal[0] : deal)} label="ROOKIE SCALE · 4 YRS" size={28} />
+        <Fact v={money(Array.isArray(deal) ? deal[0] : deal)} label="ROOKIE SCALE, 4 YRS" size={28} />
       </div>
       <div className="fsu-acts">{!ok && <p className="fsu-hint">Give him a first and last name to sign him.</p>}<Go onClick={() => ok && onDone({ name: `${first.trim()} ${last.trim()}`, num, face })} disabled={!ok}>Sign him</Go></div>
     </div>

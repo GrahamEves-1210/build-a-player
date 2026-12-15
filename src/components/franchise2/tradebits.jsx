@@ -24,8 +24,8 @@ export function CapNote({ chk }) {
         </>
       )}
       {/* (the bonus left on each man who goes lands on this year's cap: why sending a big deal can cost room) */}
-      {!c.nocap && c.deadBy?.length > 1 && <span className="tr-cap-cut"><small>BONUS LEFT, ON THIS YEAR'S CAP</small><b>{c.deadBy.map(x => `${String(x.p.n).split(' ').slice(-1)[0]} ${money(x.d)}`).join(' · ')}</b></span>}
-      {chk.cut?.length > 0 && <span className="tr-cap-cut"><small>ROSTER SPOT</small><b>{chk.cut.map(p => `${posText(p)} ${p.n} released`).join(' · ')}</b></span>}
+      {!c.nocap && c.deadBy?.length > 1 && <span className="tr-cap-cut"><small>BONUS LEFT, ON THIS YEAR'S CAP</small><b>{c.deadBy.map(x => `${String(x.p.n).split(' ').slice(-1)[0]} ${money(x.d)}`).join(', ')}</b></span>}
+      {chk.cut?.length > 0 && <span className="tr-cap-cut"><small>ROSTER SPOT</small><b>{chk.cut.map(p => `${posText(p)} ${p.n} released`).join(', ')}</b></span>}
     </div>
   )
 }

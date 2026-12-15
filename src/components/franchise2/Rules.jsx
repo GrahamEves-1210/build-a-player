@@ -42,7 +42,7 @@ export function LeagueRules({ value, onChange, nick, className = '', capWhat = C
         onPick={m => onChange({ cap: m === 'on' })} cls={CLS} />
       {value.job != null && <Switch mode={value.job ? 'on' : 'off'} modes={ONOFF} what={JOB_WHAT} title="Job security" sub="the head coach's job"
         onPick={m => onChange({ job: m === 'on' })} cls={CLS} />}
-      <Switch mode={value.inj ? 'on' : 'off'} modes={ONOFF} what={INJ_WHAT} title="Injuries" sub={sbx ? 'across the league · a Sandbox rule' : 'across the league'}
+      <Switch mode={value.inj ? 'on' : 'off'} modes={ONOFF} what={INJ_WHAT} title="Injuries" sub={sbx ? 'across the league, a Sandbox rule' : 'across the league'}
         extra={injLocked ? lockTag('SANDBOX') : null}
         onPick={m => { if (m === 'off' && injLocked) { sfx('deny'); if (!owned) setAsk(true); return } onChange({ inj: m === 'on' }) }}
         cls={injLocked ? { ...CLS, root: 'fr-rule is-locked' } : CLS} />

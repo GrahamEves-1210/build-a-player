@@ -28,17 +28,17 @@ export const perGameLine = (F, p, all = false) => {
   const x = F.ss?.[p.i]
   if (!x?.gp || F.phase === 'off') return null
   const f = k => (x[k] / x.gp).toFixed(1)
-  return all ? `${f('pts')} PPG · ${f('reb')} RPG · ${f('ast')} APG` : `${f('pts')} PPG · ${p.g === 'big' ? `${f('reb')} RPG` : `${f('ast')} APG`}`
+  return all ? `${f('pts')} PPG, ${f('reb')} RPG, ${f('ast')} APG` : `${f('pts')} PPG, ${p.g === 'big' ? `${f('reb')} RPG` : `${f('ast')} APG`}`
 }
-const dealLine = p => (p.tw ? 'TWO-WAY' : p.y > 0 ? `${money(p.$)} · ${p.y} ${p.y === 1 ? 'YR' : 'YRS'}` : 'DEAL UP')
+const dealLine = p => (p.tw ? 'TWO-WAY' : p.y > 0 ? `${money(p.$)}, ${p.y} ${p.y === 1 ? 'YR' : 'YRS'}` : 'DEAL UP')
 // an injury in a few words for a row: the part, the games ("ANKLE · 8 G"); the whole of it on his page
 // (po: the playoffs, where a short one is played through: he's probable, not out, lib injury.js playsHurt)
 export const injShort = (inj, po = false) => {
   if (!inj) return ''
   const part = String(inj.k ?? '').replace(/^(sprained|strained|torn|broken|ruptured|sore|bruised)\s+/i, '').replace(/^stress fracture in his\s+/i, '')
     .replace(/^(left|right)\s+/i, '').replace(/\s+(soreness|spasms|contusion|protocol)$/i, '')
-  if (CAP_SIM.playsHurt({ inj }, po)) return `PROBABLE · ${part.toUpperCase()}`
-  return `${part.toUpperCase()} · ${inj.se ? 'SEASON' : `${inj.g} G`}`
+  if (CAP_SIM.playsHurt({ inj }, po)) return `PROBABLE, ${part.toUpperCase()}`
+  return `${part.toUpperCase()}, ${inj.se ? 'SEASON' : `${inj.g} G`}`
 }
 const heightText = ht => (ht ? `${Math.floor(ht / 12)}'${ht % 12}"` : '')
 
@@ -70,7 +70,7 @@ export function Rotation({ F, act, owner, onMan }) {
     : <span className="nb-chy-acts">{custom && <button type="button" className="nb-auto" onClick={reset}>AUTO</button>}<button type="button" className="nb-auto" onClick={() => { setEdit(true); sfx('tap') }}>EDIT</button></span>
   return (
     <>
-      <Chyron team={F.team} title="Rotation" sub={`TEAM OVR ${teamOvr(F, F.team)} · ${t.r.filter(p => !p.tw).length} OF 15 STANDARD`} right={right} />
+      <Chyron team={F.team} title="Rotation" sub={`TEAM OVR ${teamOvr(F, F.team)}, ${t.r.filter(p => !p.tw).length} OF 15 STANDARD`} right={right} />
       {edit && <p className="nb-ed-hint">Tap a player, then another, to swap them. − and + set a player's minutes; the coach splits the rest of the 240. A player set to DNP comes out of the starting five.</p>}
       <div className={`nb-rot${edit ? ' is-edit' : ''}`}>
         {order.map((p, k) => (
@@ -80,7 +80,7 @@ export function Rotation({ F, act, owner, onMan }) {
               : (
                 <div className="nb-rot-row">
                   <MinCell v={mins[p.i]} set={t.min?.[p.i] != null} />
-                  <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" mine={p.b != null ? owner : null} line={CAP_SIM.playsHurt(p, opts.playoff) ? injShort(p.inj, true) : (p.b != null ? perGameLine(F, p)?.split(' · ')[0] : perGameLine(F, p)) ?? `AGE ${p.ag} · ${dealLine(p)}`} onClick={() => { onMan(p.i); sfx('tap') }} />
+                  <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={F.team} size="s" mine={p.b != null ? owner : null} line={CAP_SIM.playsHurt(p, opts.playoff) ? injShort(p.inj, true) : (p.b != null ? perGameLine(F, p)?.split(', ')[0] : perGameLine(F, p)) ?? `AGE ${p.ag}, ${dealLine(p)}`} onClick={() => { onMan(p.i); sfx('tap') }} />
                 </div>
               )}
           </div>
@@ -108,7 +108,7 @@ function EditRow({ F, act, p, k, min, picked, onTap }) {
   return (
     <div className={`nb-ed-row${picked ? ' is-pick' : ''}`}>
       <button type="button" className="nb-ed-man" onClick={onTap} aria-pressed={picked}>
-        <i>{k + 1}</i><span><b>{p.n}</b><small>{p.p} · {p.o} OVR{p.b != null ? ' · ★' : ''}</small></span>
+        <i>{k + 1}</i><span><b>{p.n}</b><small>{p.p}, {p.o} OVR{p.b != null ? ' ★' : ''}</small></span>
       </button>
       <MinStep F={F} act={act} id={p.i} v={v} set={set != null} />
     </div>
@@ -155,15 +155,15 @@ export function PlayerSheet({ F, act, id, owner, onClose }) {
         <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={kit} size="l" mine={p.b != null ? owner : null} />
         <div className="nb-facts">
           <span><small>Age</small><b>{pros ? p.ag ?? 20 : p.ag}</b></span>
-          <span><small>Height, weight</small><b>{heightText(p.ht)} · {p.wt} LBS</b></span>
+          <span><small>Height, weight</small><b>{heightText(p.ht)}, {p.wt} LBS</b></span>
           {/* (a rookie is a rookie through his first season, whatever service the data gives him: a man who sat out the year he was drafted, a build) */}
           <span><small>Experience</small><b>{p.ys > 0 && !(p.rk != null && p.rk >= CAP_SIM.capYear(F)) ? `${p.ys} ${p.ys === 1 ? 'YEAR' : 'YEARS'}` : 'ROOKIE'}</b></span>
           {/* (a real man's draft isn't in the league's data: shown for the men drafted in it) */}
-          {p.dr && <span><small>Drafted</small><b>{p.dr[0]} · {p.dr[1] === 1 ? '1ST' : '2ND'} ROUND, NO. {p.dr[2]}</b></span>}
+          {p.dr && <span><small>Drafted</small><b>{p.dr[0]}, {p.dr[1] === 1 ? '1ST' : '2ND'} ROUND, NO. {p.dr[2]}</b></span>}
           <span><small>Contract</small><b>{pros ? 'UNSIGNED' : !s && !(p.y > 0) ? 'FREE AGENT' : dealLine(p)}</b></span>
           {!s && !pros && p.fr && TEAM[p.fr] && <span><small>Last team</small><b>{TEAM[p.fr].short}</b></span>}
           {p.c && <span><small>From</small><b>{String(p.c).toUpperCase()}</b></span>}
-          {p.inj?.g > 0 && <span className="is-wide is-inj"><small>Injury</small><b>{String(p.inj.k).toUpperCase()} · {p.inj.se ? 'OUT FOR THE SEASON' : CAP_SIM.playsHurt(p, isPo(F)) ? 'PROBABLE, PLAYING THROUGH IT' : `OUT ${p.inj.g} ${p.inj.g === 1 ? 'GAME' : 'GAMES'}`}</b></span>}
+          {p.inj?.g > 0 && <span className="is-wide is-inj"><small>Injury</small><b>{String(p.inj.k).toUpperCase()}, {p.inj.se ? 'OUT FOR THE SEASON' : CAP_SIM.playsHurt(p, isPo(F)) ? 'PROBABLE, PLAYING THROUGH IT' : `OUT ${p.inj.g} ${p.inj.g === 1 ? 'GAME' : 'GAMES'}`}</b></span>}
         </div>
         {perGameLine(F, p) && <p className="nb-sheet-line">{seasonText(F.year)}: {perGameLine(F, p, true)}</p>}
         {mine && <MineActs F={F} act={act} p={p} onClose={onClose} />}
@@ -187,7 +187,7 @@ function Ratings({ p, edit = null }) {
   return (
     <section className="nb-sec">
       <h3 className="nb-sec-h">Ratings</h3>
-      {on && <p className="gpk-note">Sandbox · tap a grade to change it</p>}
+      {on && <p className="gpk-note">Sandbox: tap a grade to change it</p>}
       <div className="nb-grades">
         {cats.map(c => (
           <div key={c.id} className="nb-grade-cat">
@@ -495,19 +495,19 @@ export function TeamPage({ F, s, onBack, onMan, backLabel = 'League' }) {
   return (
     <div className="nb-team nb-tpage">
       <BackBar label={backLabel} title={TEAM[s].nick} onBack={onBack} />
-      <TeamSlab s={s} size="m" sub={R[s].g ? `${recText(R[s])} · ${ORD(seed)} IN THE ${c === 'E' ? 'EAST' : 'WEST'}` : `${c === 'E' ? 'EASTERN' : 'WESTERN'} CONFERENCE`} />
+      <TeamSlab s={s} size="m" sub={R[s].g ? `${recText(R[s])}, ${ORD(seed)} IN THE ${c === 'E' ? 'EAST' : 'WEST'}` : `${c === 'E' ? 'EASTERN' : 'WESTERN'} CONFERENCE`} />
       <div className="nb-tfacts">
-        <Fact v={teamOvr(F, s)} label={`TEAM OVR · ${ORD(rank)}`} size={30} />
+        <Fact v={teamOvr(F, s)} label={`TEAM OVR, ${ORD(rank)}`} size={30} />
         <Fact v={money(cap.pay)} label={(F.noCap ? 'NO SALARY CAP' : OVER[cap.over] ?? '').toUpperCase()} size={30} />
       </div>
-      <Chyron team={s} title="Rotation" sub={`${T.r.filter(p => !p.tw).length} STANDARD · ${tw.length} TWO-WAY`} />
+      <Chyron team={s} title="Rotation" sub={`${T.r.filter(p => !p.tw).length} STANDARD, ${tw.length} TWO-WAY`} />
       <div className="nb-rot">
         {order.map((p, k) => (
           <div key={p.i} className="nb-rot-grp">
             {(k === 0 || k === 5) && <span className="nb-rot-sh">{k === 0 ? 'Starters' : 'Bench'}</span>}
             <div className="nb-rot-row">
               <MinCell v={mins[p.i]} />
-              <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={s} size="s" line={CAP_SIM.playsHurt(p, opts.playoff) ? injShort(p.inj, true) : perGameLine(F, p) ?? `AGE ${p.ag} · ${dealLine(p)}`} onClick={() => { onMan(p.i); sfx('tap') }} />
+              <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={s} size="s" line={CAP_SIM.playsHurt(p, opts.playoff) ? injShort(p.inj, true) : perGameLine(F, p) ?? `AGE ${p.ag}, ${dealLine(p)}`} onClick={() => { onMan(p.i); sfx('tap') }} />
             </div>
           </div>
         ))}
@@ -573,7 +573,7 @@ export function NbaSchedule({ F, owner, onClose }) {
     <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="fk fk-root nb-sheet nb-sched" role="dialog" aria-label="Schedule" style={fkVars(F.team)}>
         <div className="nb-sheet-top"><b>{seasonText(F.year)} schedule</b><button className="fk-x" onClick={onClose} aria-label="Close">✕</button></div>
-        <p className="nb-sec-note">{recText(r)} · {G.filter(g => g.hs == null).length} games left · {b2b} back-to-backs (B2B: the second night){(F.box ?? []).length ? '. Tap a recent result for its box score.' : ''}</p>
+        <p className="nb-sec-note">{recText(r)}, {G.filter(g => g.hs == null).length} games left, {b2b} back-to-backs (B2B: the second night){(F.box ?? []).length ? '. Tap a recent result for its box score.' : ''}</p>
         {months.map(([m, gs]) => (
           <section key={m} className="nb-sch-mon">
             <h3 className="nb-sec-h">{MON[m] ?? m}</h3>

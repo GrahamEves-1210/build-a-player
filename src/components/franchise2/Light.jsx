@@ -86,7 +86,7 @@ export function RoundResult({ F, owner }) {
   const res = g.w ? 'w' : g.t ? 't' : 'l'
   return (
     <section className="fh-next lt-round">
-      <div className="fh-next-h"><b>{name}</b><span>Final{g.ot ? ' · OT' : ''}</span></div>
+      <div className="fh-next-h"><b>{name}</b><span>Final{g.ot ? '/OT' : ''}</span></div>
       <Scorebug a={a} h={h} as={as} hs={hs} final={g.ot ? 'F/OT' : 'FINAL'} label={g.rd === 3 ? 'SB' : ['WC', 'DIV', 'CONF'][g.rd]} />
       <div className="lt-round-hl"><Stamp kind={res} delay={200}>{res === 'w' ? 'WIN' : res === 't' ? 'TIE' : 'LOSS'}</Stamp><span><b>{g.hl}</b>{g.sub && <small>{g.sub}</small>}</span></div>
       {g.bx && <button type="button" className="fh-textbtn" onClick={() => { setBox(true); sfx('tap') }}>Box score</button>}
@@ -98,7 +98,7 @@ export function RoundResult({ F, owner }) {
 // ── The stretch's recap ──────────────────────────────────────────────────────
 function hurtText(x) {
   const what = x.what ? ` (${x.what})` : ''
-  return `${x.n}${what} · ${x.se ? 'out for the season' : x.wk >= 4 ? `injured reserve, ${x.wk} weeks` : `out ${x.wk} ${x.wk === 1 ? 'week' : 'weeks'}`}`
+  return `${x.n}${what}, ${x.se ? 'out for the season' : x.wk >= 4 ? `injured reserve, ${x.wk} weeks` : `out ${x.wk} ${x.wk === 1 ? 'week' : 'weeks'}`}`
 }
 export function StretchRecap({ F, act, owner, onPlayoffs }) {
   const L = F.lt
@@ -153,7 +153,7 @@ export function StretchRecap({ F, act, owner, onPlayoffs }) {
         </div>
       )}
       <div className="lt-sec">
-        <h3 className="fh-h"><b>{div}</b><span>{c}: {ORD(X.conf)}{X.seed ? ` · ${ORD(X.seed)} seed` : ' · outside the seven'}</span></h3>
+        <h3 className="fh-h"><b>{div}</b><span>{c}: {ORD(X.conf)}{X.seed ? `, ${ORD(X.seed)} seed` : ', outside the seven'}</span></h3>
         {X.div.map((s, i) => (
           <div key={s} className={`fh-rung${s === F.team ? ' is-me' : ''}`} style={fkVars(s)}>
             <i>{i + 1}</i><KLogo s={s} size={28} /><b>{TEAM[s].nick}</b><span>{recText(S.R[s])}</span>
@@ -212,7 +212,7 @@ function unitLine(F, k) {
   const rk = F.car?.ranks?.[F.team]?.[k === 'oc' ? 0 : 1]
   const h = F.hist?.[F.hist.length - 1], g = h ? Math.max(1, h.w + h.l + h.t) : 17
   if (!rk || !h) return null
-  return k === 'oc' ? `${ORD(rk).toUpperCase()} IN POINTS · ${(h.pf / g).toFixed(1)} A GAME` : `${ORD(rk).toUpperCase()} IN POINTS ALLOWED`
+  return k === 'oc' ? `${ORD(rk).toUpperCase()} IN POINTS, ${(h.pf / g).toFixed(1)} A GAME` : `${ORD(rk).toUpperCase()} IN POINTS ALLOWED`
 }
 function StaffAwards({ F, act, owner }) {
   const h = F.hist[F.hist.length - 1], aw = F.aw ?? {}
@@ -276,7 +276,7 @@ function StaffAwards({ F, act, owner }) {
         {aw.coy && (
           <div className="fd-coy" style={fkVars(aw.coy.t)}>
             <KLogo s={aw.coy.t} size={36} />
-            <span><small>COACH OF THE YEAR</small><b>{aw.coy.n}</b><em>{nick(aw.coy.t)} · {coyRec(aw.coy)}</em></span>
+            <span><small>COACH OF THE YEAR</small><b>{aw.coy.n}</b><em>{nick(aw.coy.t)}, {coyRec(aw.coy)}</em></span>
           </div>
         )}
         <Chyron tone="ink" size="s" title="ALL-PRO FIRST TEAM" right={<button type="button" className="fd-link" onClick={() => { setAll(x => !x); sfx('tap') }}>{all ? NICK(F.team) : `ALL ${aw.ap?.length ?? 0}`}</button>} />
@@ -400,7 +400,7 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
     const pick = x => setChoice(p, fair.o, { ...c, ...x })
     return (
       <div key={p.i} className={`lt-pick${out ? ' is-out' : ''}`}>
-        <Man F={F} p={p} s={F.team} owner={owner} size="s" line={was ? `AGE ${p.ag} · TURNED IT DOWN` : `AGE ${p.ag} · ${fit.k === 'depth' && p.p === 'k' ? 'CAMP BATTLE' : FIT_TEXT[fit.k]}${fit.k === 'start' ? ` +${fit.d}` : ''}`} onClick={() => setPage(p.i)} />
+        <Man F={F} p={p} s={F.team} owner={owner} size="s" line={was ? `AGE ${p.ag}, TURNED IT DOWN` : `AGE ${p.ag}, ${fit.k === 'depth' && p.p === 'k' ? 'CAMP BATTLE' : FIT_TEXT[fit.k]}${fit.k === 'start' ? ` +${fit.d}` : ''}`} onClick={() => setPage(p.i)} />
         <div className="lt-terms">
           <div className="lt-seg" role="radiogroup" aria-label={`Offer to ${p.n}`}>
             <button type="button" role="radio" aria-checked={!c.s} className={!c.s ? 'is-on' : ''} onClick={() => { if (c.s) { pick({ s: 0 }); sfx('tap') } }}>Fair</button>
@@ -409,7 +409,7 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
           <Step className="lt-step" label={`Years for ${p.n}`} text={yrs(c.y)} onDown={() => pick({ y: c.y - 1 })} onUp={() => pick({ y: c.y + 1 })} downOk={c.y > 1} upOk={c.y < 5} />
         </div>
         <button type="button" className={`lt-offer${out ? ' is-on' : ''} is-${tone}`} disabled={!can} onClick={() => toggleOffer(p, want)} aria-pressed={!!out}>
-          <b>{out ? 'Offer made' : can ? 'Offer' : 'No cap room'}</b><small>{word}</small><span>{money(o.$)} · {yrs(o.y)}</span>
+          <b>{out ? 'Offer made' : can ? 'Offer' : 'No cap room'}</b><small>{word}</small><span>{money(o.$)}, {yrs(o.y)}</span>
         </button>
       </div>
     )
@@ -420,7 +420,7 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
       <CapBar F={F} extra={Math.round((room.room - room.left) * 10) / 10} />
       <div className="lt-roster">
         <section className="lt-sec">
-          <Chyron team={F.team} size="s" title="RE-SIGN" right={men.length || null} sub={L.rsDone ? 'THE CALLS ARE MADE' : men.length ? 'SET TO THE FRONT OFFICE’S CALL · CHANGE ANY OF THEM' : 'NO DEALS ARE UP'} />
+          <Chyron team={F.team} size="s" title="RE-SIGN" right={men.length || null} sub={L.rsDone ? 'THE CALLS ARE MADE' : men.length ? 'SET TO THE FRONT OFFICE’S CALL, CHANGE ANY OF THEM' : 'NO DEALS ARE UP'} />
           {L.rsDone && <ResignLines F={F} />}
           {men.some(p => p.b == null && callOf(F, p) !== true && callOf(F, p) !== 'option' && !canKeep(F, p, optionDue(p) ? 'option' : true)) && (
             <p className="lt-line">{`The ${nick(F.team)} have ${money(Math.max(0, room.left))} in cap room. A release on a player's card clears room under the cap.`}</p>
@@ -432,10 +432,10 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
             const fits = keep || canKeep(F, p, opt ? 'option' : true)
             return (
               <div key={p.i} className={`lt-pick${keep ? '' : ' is-off'}`}>
-                <Man F={F} p={p} s={F.team} owner={owner} size="s" line={`AGE ${p.ag} · ${opt ? 'FIFTH-YEAR OPTION' : startsFor(F, p) ? 'STARTER' : 'BACKUP'}`} onClick={() => setPage(p.i)} />
+                <Man F={F} p={p} s={F.team} owner={owner} size="s" line={`AGE ${p.ag}, ${opt ? 'FIFTH-YEAR OPTION' : startsFor(F, p) ? 'STARTER' : 'BACKUP'}`} onClick={() => setPage(p.i)} />
                 <div className="lt-seg" role="radiogroup" aria-label={p.n}>
                   <button type="button" role="radio" aria-checked={keep} className={keep ? 'is-on' : ''} disabled={!fits} onClick={() => !keep && setCall(p, opt ? 'option' : true)}>
-                    <span>{opt ? 'Pick up' : fits ? 'Keep' : 'No cap room'}</span><small>{opt ? `${money(optionAsk(p, F))} in ${F.year + 2}` : `${money(ask.$)} · ${yrs(ask.y)}`}</small>
+                    <span>{opt ? 'Pick up' : fits ? 'Keep' : 'No cap room'}</span><small>{opt ? `${money(optionAsk(p, F))} in ${F.year + 2}` : `${money(ask.$)}, ${yrs(ask.y)}`}</small>
                   </button>
                   <button type="button" role="radio" aria-checked={!keep} className={!keep ? 'is-on' : ''} onClick={() => keep && setCall(p, opt ? 'decline' : false)}><span>{opt ? 'Decline' : 'Let go'}</span></button>
                 </div>
@@ -460,7 +460,7 @@ function RosterOpen({ F, act, owner, rev, page, setPage }) {
             </div>
             {!rest.length && <div className="fd-none">NOBODY ELSE AT {FA_FILTERS.find(x => x[0] === mf)?.[1]}</div>}
             {shown.map(offerRow)}
-            {rest.length > mn && <button type="button" className="dl-more" onClick={() => { setMn(v => v + ALL_PAGE); sfx('tap') }}>SHOW {Math.min(ALL_PAGE, rest.length - mn)} MORE · {rest.length - mn} LEFT</button>}
+            {rest.length > mn && <button type="button" className="dl-more" onClick={() => { setMn(v => v + ALL_PAGE); sfx('tap') }}>SHOW {Math.min(ALL_PAGE, rest.length - mn)} MORE, {rest.length - mn} LEFT</button>}
           </Fold>
           <p className="fst-note">Other teams bid too. Each player signs where the offer adds up best for him.</p>
         </section>
@@ -519,7 +519,7 @@ function RosterDone({ F, act, owner }) {
   const go = () => { act(X => lightOpenDraft(X)); sfx('whistle'); haptic('medium'); try { document.querySelector('.fh-scroll')?.scrollTo(0, 0) } catch { /* */ } }
   return (
     <>
-      <Chyron team={F.team} title="FREE AGENCY" tag="CLOSED" sub={`${mine.length} ${mine.length === 1 ? 'SIGNING' : 'SIGNINGS'} FOR THE ${NICK(F.team)} · THE MARKET IS CLOSED`} />
+      <Chyron team={F.team} title="FREE AGENCY" tag="CLOSED" sub={`${mine.length} ${mine.length === 1 ? 'SIGNING' : 'SIGNINGS'} FOR THE ${NICK(F.team)}, THE MARKET IS CLOSED`} />
       {res.length > 0 ? <DayResults F={F} r={{ d: null, list: res }} title={`THE ${NICK(F.team)} OFFERS`} /> : <p className="lt-line">{`The ${nick(F.team)} made no offers.`}</p>}
       {rsd.length > 0 && (
         <section className="lt-sec">
@@ -529,7 +529,7 @@ function RosterDone({ F, act, owner }) {
             const p = t.r.find(x => x.i === i)
             // (a man who went to the market and signed back with the team: his new deal, not LET GO)
             const back = p && k === 'gone'
-            const terms = p && (k === 'kept' || k === 'option' || back) ? ` · ${money(k === 'option' ? p.ox ?? p.$ : p.$)} · ${yrs(k === 'option' ? 1 : p.y)}` : ''
+            const terms = p && (k === 'kept' || k === 'option' || back) ? `, ${money(k === 'option' ? p.ox ?? p.$ : p.$)}, ${yrs(k === 'option' ? 1 : p.y)}` : ''
             return p ? <Man key={i} F={F} p={p} s={F.team} owner={owner} size="s" line={`${back ? 'SIGNED BACK' : DONE_TEXT[k] ?? k}${terms}`} onClick={() => setPage(p.i)} />
               : <div key={i} className="dl-gone"><b>{n}</b><Tag tone="ink">{L.rsx?.[i]?.[0] === 0 ? 'TURNED IT DOWN' : DONE_TEXT[k] ?? k}</Tag></div>
           })}
@@ -541,7 +541,7 @@ function RosterDone({ F, act, owner }) {
           {big.map(d => (
             <div key={d.i} className="fd-wire-deal" style={fkVars(d.s)}>
               <KLogo s={d.s} size={24} />
-              <span><b>{d.n}</b><small>{NICK(d.s)} · {spotOf(F, d)} · {yrs(d.y)}, {money(d.$ * d.y)}</small></span>
+              <span><b>{d.n}</b><small>{NICK(d.s)}, {spotOf(F, d)}, {yrs(d.y)}, {money(d.$ * d.y)}</small></span>
             </div>
           ))}
         </section>

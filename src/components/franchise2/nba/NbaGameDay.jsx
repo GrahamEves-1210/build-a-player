@@ -125,15 +125,15 @@ function seriesGameNo(F, b) {
 }
 export function gameTag(F, { row = null, b = null, pend = null } = {}) {
   if (pend) {
-    if (pend.po != null) return F.phase === 'playin' || pend.po < 0 ? 'PLAY-IN TOURNAMENT' : `${ROUND_NAME[pend.po]}${pend.n ? ` · GAME ${pend.n}` : ''}`
-    return `${dateText(F, pend.d)} · GAME ${(F.log ?? []).filter(x => !x.po).length + 1}`.toUpperCase()
+    if (pend.po != null) return F.phase === 'playin' || pend.po < 0 ? 'PLAY-IN TOURNAMENT' : `${ROUND_NAME[pend.po]}${pend.n ? `, GAME ${pend.n}` : ''}`
+    return `${dateText(F, pend.d)}, GAME ${(F.log ?? []).filter(x => !x.po).length + 1}`.toUpperCase()
   }
   const po = row?.po ?? b?.po ?? null
-  if (po) { if (po === 'PLAY-IN') return 'PLAY-IN TOURNAMENT'; const n = seriesGameNo(F, b); return `${po}${n ? ` · GAME ${n}` : ''}` }
+  if (po) { if (po === 'PLAY-IN') return 'PLAY-IN TOURNAMENT'; const n = seriesGameNo(F, b); return `${po}${n ? `, GAME ${n}` : ''}` }
   const d = row?.d ?? b?.d
   const opp = row ? row.opp : b ? (b.h === F.team ? b.a : b.h) : null
   const k = (F.log ?? []).filter(x => !x.po).findIndex(x => x.d === d && x.opp === opp)
-  return `${d != null ? `${dateText(F, d)} · ` : ''}${k >= 0 ? `GAME ${k + 1}` : 'REGULAR SEASON'}`.toUpperCase()
+  return `${d != null ? `${dateText(F, d)}, ` : ''}${k >= 0 ? `GAME ${k + 1}` : 'REGULAR SEASON'}`.toUpperCase()
 }
 
 // ── GAME DAY: live, then the final ───────────────────────────────────────────
@@ -283,7 +283,7 @@ function Now({ V, a, h, ck, nPer, last, M, L, T }) {
   return (
     <section key={`${last.p}-${last.c}-${last.hs}-${last.as}`} className="nb-now" style={V[s]} aria-live="polite">
       <KLogo s={s} size={34} />
-      <span className="nb-now-txt"><small>{perQ(last.p)} {clockText(last.c)} · {last.y === 'ft' ? `${pts} FT` : pts === 3 ? '3 PTS' : '2 PTS'}</small><b>{playText(last, M)}</b></span>
+      <span className="nb-now-txt"><small>{perQ(last.p)} {clockText(last.c)}, {last.y === 'ft' ? `${pts} FT` : pts === 3 ? '3 PTS' : '2 PTS'}</small><b>{playText(last, M)}</b></span>
       <span className="nb-now-sc"><small>{a}-{h}</small><b>{last.as}-{last.hs}</b></span>
     </section>
   )
@@ -319,7 +319,7 @@ function Flow({ V, a, h, shown, M }) {
         {[['a', a], ['h', h]].map(([k, s]) => (
           <div key={s} className="nb-ldr" style={V[s]}>
             <KLogo s={s} size={20} /><b />
-            <span>{top(k).map(i => `${lastOf(M(i), M)} ${pts[i]}`).join(' · ') || 'No points yet'}</span>
+            <span>{top(k).map(i => `${lastOf(M(i), M)} ${pts[i]}`).join(', ') || 'No points yet'}</span>
           </div>
         ))}
       </div>
@@ -536,7 +536,7 @@ function Final({ F, row, b, V, owner, moLine, onDone }) {
       {moLine && <p className="nb-gd-sub">{moLine}</p>}
       <div className="fg-feed nb-tops">
         <Chyron tone="ink" size="s" title="Top scorers" />
-        {[F.team, row.opp].map(s => { const l = top(s); const p = l && manOf(F, l.i); return p ? <LowerThird key={s} name={p.n} pos={p.p} num={p.num} photo={manPhoto(F, p)} team={s} mine={p.b != null ? owner : undefined} size="s" stat={{ v: l.pts, label: 'PTS' }} line={`${s} · ${l.reb} REB · ${l.ast} AST · ${l.fgm}-${l.fga} FG`} /> : null })}
+        {[F.team, row.opp].map(s => { const l = top(s); const p = l && manOf(F, l.i); return p ? <LowerThird key={s} name={p.n} pos={p.p} num={p.num} photo={manPhoto(F, p)} team={s} mine={p.b != null ? owner : undefined} size="s" stat={{ v: l.pts, label: 'PTS' }} line={`${s}, ${l.reb} REB, ${l.ast} AST, ${l.fgm}-${l.fga} FG`} /> : null })}
       </div>
       <ActionBar className="gd-go"><Go onClick={() => { sfx('tap'); onDone() }}>Continue</Go></ActionBar>
     </section>

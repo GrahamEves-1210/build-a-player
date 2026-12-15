@@ -40,7 +40,7 @@ function hcLine(F) {
   const h = F.hist ?? []
   if (!h.length) return NC.STYLES[F.coach?.style]?.name ?? (F.coach?.since ? `SINCE ${F.coach.since}` : 'FIRST SEASON')
   const w = h.reduce((a, x) => a + x.w, 0), l = h.reduce((a, x) => a + x.l, 0), po = h.filter(x => x.finish !== 'lottery' && x.finish !== 'playin').length
-  return `${plural(h.length, 'SEASON')} · ${w}-${l}${po ? ` · ${plural(po, 'PLAYOFF')}` : ''}`
+  return `${plural(h.length, 'SEASON')}, ${w}-${l}${po ? `, ${plural(po, 'PLAYOFF')}` : ''}`
 }
 export default function NbaStaffScreen({ F, act, owner, onBack }) {
   const [k, setK] = useState(null)
@@ -54,17 +54,17 @@ export default function NbaStaffScreen({ F, act, owner, onBack }) {
   return (
     <div className="fd fk fst fd-narrow nb-staff">
       <BackBar label="Team" title="Coaching staff" onBack={onBack} />
-      <Chyron team={F.team} title="COACHING STAFF" tag={F.year} sub={`${TEAM[F.team].nick.toUpperCase()} · HEAD COACH ${lastOf(M.hc?.n ?? owner)}`} />
+      <Chyron team={F.team} title="COACHING STAFF" tag={F.year} sub={`${TEAM[F.team].nick.toUpperCase()}, HEAD COACH ${lastOf(M.hc?.n ?? owner)}`} />
       {hot && (
         <section className="fst-hot">
           <Chyron tone="l" size="s" title="HOT SEAT" right="THE OWNER" />
-          <div className="fst-hot-b"><b>{hot.w}-{hot.l}</b><span>THE LAST {hot.n} SEASONS · NO PLAYOFFS</span></div>
+          <div className="fst-hot-b"><b>{hot.w}-{hot.l}</b><span>THE LAST {hot.n} SEASONS, NO PLAYOFFS</span></div>
         </section>
       )}
       {M.hc && <StaffL3 F={F} c={M.hc} role="hc" team={F.team} size="l" mine={M.hc.mine ? owner : undefined} lg={NBA_STAFF} line={M.hc.mine ? hcLine(F) : `SINCE ${M.hc.st}`} />}
       {poached.map(e => (
         <div key={e.n} className="fst-gone" style={fkVars(e.to)}>
-          <span><b>{e.n}</b><small>{NC.JOB_LONG[e.role]} · HIRED AS THE {TEAM[e.to].nick.toUpperCase()} HEAD COACH</small></span>
+          <span><b>{e.n}</b><small>{NC.JOB_LONG[e.role]}, HIRED AS THE {TEAM[e.to].nick.toUpperCase()} HEAD COACH</small></span>
           <Stamp kind="ink" quiet>GONE</Stamp>
         </div>
       ))}
@@ -72,14 +72,14 @@ export default function NbaStaffScreen({ F, act, owner, onBack }) {
         const c = M[j]
         if (!c) return (
           <div key={j} className="fst-job" style={fkVars(F.team)}>
-            <span><small>OPEN{open ? '' : ' · FILLED FROM WITHIN AT CAMP'}</small><b>{NC.JOB_LONG[j]}</b></span>
+            <span><small>OPEN{open ? '' : ', FILLED FROM WITHIN AT CAMP'}</small><b>{NC.JOB_LONG[j]}</b></span>
             {open && <Go onClick={() => search(j)} sub={`${NC.interviewsLeft(F, j)} INTERVIEWS LEFT`}>Hire one</Go>}
           </div>
         )
         const isNew = c.st === F.year + 1 && open
         return (
           <div key={j} className="fst-keep">
-            <StaffL3 F={F} c={c} role={j} team={F.team} lg={NBA_STAFF} delay={80 + i * 80} line={isNew ? `NEW · ${NC.JOB_LONG[j]}` : NC.JOB_LONG[j]} stamp={isNew ? <Stamp kind="w" quiet>HIRED</Stamp> : null} />
+            <StaffL3 F={F} c={c} role={j} team={F.team} lg={NBA_STAFF} delay={80 + i * 80} line={isNew ? `NEW, ${NC.JOB_LONG[j]}` : NC.JOB_LONG[j]} stamp={isNew ? <Stamp kind="w" quiet>HIRED</Stamp> : null} />
             {open && <button type="button" className="fst-fire" onClick={() => search(j)}>FIND A REPLACEMENT</button>}
           </div>
         )
@@ -113,7 +113,7 @@ function Search({ F, act, k, onBack }) {
   return (
     <div className="fst-car nb-staff">
       <BackBar label="Coaching staff" title={`${NC.JOB[k]} search`} onBack={onBack} />
-      <Chyron team={F.team} title={`${NC.JOB[k]} SEARCH`} right={`${left} OF ${NC.IV_N} INTERVIEWS LEFT`} sub={`${NC.JOB_LONG[k]} · TAP A CANDIDATE`} />
+      <Chyron team={F.team} title={`${NC.JOB[k]} SEARCH`} right={`${left} OF ${NC.IV_N} INTERVIEWS LEFT`} sub={`${NC.JOB_LONG[k]}`} />
       {cur && <StaffL3 F={F} c={cur} role={k} team={F.team} size="s" lg={NBA_STAFF} line={`IN THE JOB SINCE ${cur.st ?? F.year}`} stamp={<Stamp kind="ink" quiet>NOW</Stamp>} />}
       {list.map((x, i) => (
         <StaffL3 key={x.i} F={F} c={x} role={k} team={F.team} size="s" lg={NBA_STAFF} hidden={!NC.gradesKnown(F, x, k)} delay={i * 35} onClick={() => { setSel(x.i); sfx('tap') }}

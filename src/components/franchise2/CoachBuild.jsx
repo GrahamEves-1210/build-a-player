@@ -102,7 +102,7 @@ export function CoachSpin({ S, go, onDone, onKeep, lg = FB_COACH }) {
       </div>
       <div className="fsu-acts">
         {done ? <Go onClick={onDone}>Pick a style</Go>
-          : landed ? <Go ghost onClick={respin} disabled={cb.rs >= RESPINS}><IconSpin size={16} /> RESPIN · {Math.max(0, RESPINS - cb.rs)}</Go>
+          : landed ? <Go ghost onClick={respin} disabled={cb.rs >= RESPINS}><IconSpin size={16} /> RESPIN {Math.max(0, RESPINS - cb.rs)}</Go>
             : <Go onClick={spin} disabled={spinning}>{spinning ? 'Spinning' : filled ? 'Spin again' : 'Spin'}</Go>}
         {own && !done && !landed && <Go ghost onClick={onKeep} disabled={spinning}>Keep {lastOf(own.name)}</Go>}
       </div>
@@ -231,7 +231,7 @@ export function CoachReveal({ S, owner, onStart, onRules, lg = FB_COACH, capWhat
   const from = kept ? null : Object.fromEntries(CTYPES.map(t => [t, S.cb.lines[t] ? [S.cb.lines[t].from, S.cb.lines[t].t] : null]))
   return (
     <div className="fsu-reveal">
-      <Chyron team={S.team} title={`${TEAM[S.team].nick} ${kept ? 'keep' : 'hire'} ${lastOf(name)}`} sub={kept ? (real?.since < kept.y ? `HEAD COACH SINCE ${real.since}` : 'HEAD COACH · FIRST SEASON') : real ? lg.hireSub(real) : 'HEAD COACH'} />
+      <Chyron team={S.team} title={`${TEAM[S.team].nick} ${kept ? 'keep' : 'hire'} ${lastOf(name)}`} sub={kept ? (real?.since < kept.y ? `HEAD COACH SINCE ${real.since}` : 'HEAD COACH, FIRST SEASON') : real ? lg.hireSub(real) : 'HEAD COACH'} />
       <CoachCard c={card} team={S.team} from={from} lg={lg} />
       {children}
       {/* (the league rules, kept for the save and changed any time on the hub: Rules.jsx) */}
