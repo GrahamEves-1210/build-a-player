@@ -431,3 +431,39 @@ html.is-app .apl-play { box-shadow: none; background: var(--tl-line-hi) top / 10
 html.is-app .apl.is-gold .apl-play { background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #ffe08a, #e0a820); }
 html.is-app .ovh-sides .ovh-side { box-shadow: none; background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #34405a 0%, #1d2638 60%, #141b29 100%); }
 html.is-app .ag-btn:not(.ag-btn--ghost):not(.ag-btn--quiet):not(.ag-btn--sm) { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), var(--ag-btn-bg, var(--bap-btn-fill, var(--ag-a1))); }
+
+/* ── Rounded, like the website (owner 12-15: "fit more of the rounded borders the site uses than all these sharp
+   cuts, use top lights as well"): every app plate and key loses its slanted clip-path for the site's rounded corners,
+   and the top light becomes the 1px inner line that follows them. (The tab bar keeps its shape.) ── */
+html.is-app {
+  --app-r: var(--hm-r, 10px);
+  --tl: inset 0 1px 0 rgba(255, 255, 255, .16);
+  --tl-hi: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+html.is-app :is(.apt-coins.coin-pill, .apt-streak, .apt-panel, .apl-pool, .apl-lvl, .apl-play, .aps-btn, .ovh-sides .ovh-side, .apx-banner, .apt-me-lvl) {
+  clip-path: none !important; border-radius: var(--app-r) !important;
+}
+html.is-app :is(.apt-coins.coin-pill, .apt-streak) { box-shadow: var(--tl); background: linear-gradient(180deg, #2b3a52 0%, #19233a 55%, #121a2b 100%); padding: 0 12px; }
+html.is-app :is(.apt-panel, .apl-pool, .apl-lvl) { box-shadow: var(--tl); background: linear-gradient(180deg, #24314a 0%, #172033 60%, #111827 100%); }
+html.is-app .apt-panel--daily { padding-left: 14px; }
+html.is-app .apl-pool { padding-right: 0; } html.is-app .apl-lvl { padding-left: 0; }
+html.is-app .apl-play { box-shadow: var(--tl-hi), 0 3px 0 rgba(0, 0, 0, .3); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .apl.is-gold .apl-play { background: linear-gradient(180deg, #ffe08a, #e0a820); }
+html.is-app .aps-btn { box-shadow: var(--tl); background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%); }
+html.is-app .aps-btn.is-on { box-shadow: var(--tl-hi); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .aps-btn.is-gold.is-on { background: linear-gradient(180deg, #ffe08a, #e0a820); }
+html.is-app .ovh-sides .ovh-side { box-shadow: var(--tl); background: linear-gradient(180deg, #34405a 0%, #1d2638 60%, #141b29 100%); padding: 8px 14px; }
+html.is-app .ovh-hub .ovh-sides--r { right: 10px; }
+html.is-app .apx-banner { left: 10px; box-shadow: var(--tl-hi); padding: 8px 16px 7px; }
+html.is-app .apt-me-lvl { border-radius: 6px !important; box-shadow: var(--tl-hi); }
+/* the app kit's keys and segmented tabs (ovh-shell.css), rounded */
+html.is-app .ag-btn:not(.ag-btn--ghost):not(.ag-btn--quiet):not(.ag-btn--sm) {
+  clip-path: none; border-radius: var(--app-r); box-shadow: var(--tl-hi), inset 0 -3px 0 rgba(0, 0, 0, .2);
+  background: var(--ag-btn-bg, var(--bap-btn-fill, var(--ag-a1)));
+}
+html.is-app .ag-seg button { clip-path: none; border-radius: var(--app-r); box-shadow: var(--tl); background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%); }
+html.is-app .ag-seg button.is-on { background: none; box-shadow: none; }
+html.is-app .ag-seg .ag-seg-pill { clip-path: none; border-radius: var(--app-r); box-shadow: var(--tl-hi); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .apt-me-face { clip-path: none; border-radius: 16px; box-shadow: var(--tl), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+html.is-app .apt-me-lvl { position: relative; z-index: 1; }
+html.is-app .apt-hex { clip-path: none; border-radius: 50%; width: 32px; height: 32px; box-shadow: var(--tl-hi); }
