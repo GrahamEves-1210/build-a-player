@@ -31,7 +31,7 @@ spec = passlin(f'{D_}/r/pass-spec.png'); K = 0.4; sv = np.clip(spec, 0, 1)
 t = np.clip((sv.max(axis=2, keepdims=True) - 0.03) / 0.35, 0, 1); t = t * t * (3 - 2 * t)
 shine = sv ** g * (K + (1 - K) * t) * core[:, :, None]
 shell, ballm, shoem = C('shell'), C('ball'), C('shoe')
-shine = shine * (1 - 0.3 * shell - 0.55 * ballm - 0.45 * shoem)[:, :, None]
+shine = shine * (1 - cfg.get('shell_cut', 0.3) * shell - 0.55 * ballm - 0.45 * shoem)[:, :, None]
 body = np.clip(1 - shell - ballm - shoem, 0, 1); sheen = cv2.GaussianBlur(np.clip(sv.max(axis=2), 0, 1), (0, 0), 6) ** g
 shine = (shine * (1 + 0.25 * body)[:, :, None] + (0.045 * sheen * body * core)[:, :, None]) * 0.65
 save('shine', shine, alpha)
