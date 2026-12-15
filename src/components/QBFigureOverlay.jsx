@@ -163,7 +163,7 @@ export default function QBFigureOverlay({ build, className }) {
 
     /* Arm (arm-strength): sleeve = white, shoulders = team color — jersey texture */
     #qb-fg [id="left sleeve"] {
-      fill: ${has('arm') ? '#d8d8d8' : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
+      fill: ${has('arm') ? (className?.includes('player-qbfig--3d') ? sk('arm') : '#d8d8d8') : 'transparent'} !important; opacity: 1 !important; stroke: none !important;
       transition: fill .5s ease; filter: brightness(0.92);
     }
     #qb-fg [id="right shoulder"], #qb-fg [id="Left shoulder"] {
@@ -267,7 +267,7 @@ export default function QBFigureOverlay({ build, className }) {
               {/* the near sleeve: the far sleeve's stripes mirrored across the chest (and down to that lower shoulder), so most of them sit behind the ball */}
               {/* below the near cuff the arm is bare: skin, like the hands */}
               <path d={NEAR_BARE} fill={sk('arm')} clipPath="url(#qb3d-near-cap)" />
-              <g clipPath="url(#qb3d-near-cap)"><g clipPath="url(#qb3d-near-side)">{cuffStrokes(bands.map(([o, e, c]) => [o - 6, e - 6, c]), kit.body, NEAR_CUFF)}</g></g>
+              <g clipPath="url(#qb3d-near-cap)"><g clipPath="url(#qb3d-near-side)">{cuffStrokes(bands, kit.body, NEAR_CUFF)}</g></g>
             </>
           })()}
           {is3d && has('size') && (() => {
