@@ -195,7 +195,7 @@ html.bap-reduce-motion :is(.fd-ap, .fd-deal, .fd-day, .fd-offer, .fd-div, .fd-ba
 .fd-room-h b, .fd-room-h small { text-transform: uppercase; }
 
 /* the offseason's steps: five circles on a line, the one he's on in white, the ones behind him ticked */
-.fd-stops { display: grid; gap: 12px; padding: 12px 12px 10px; background: linear-gradient(180deg, #eef0f2, #8f969f) left top / 100% 3px no-repeat, var(--fk-g1); }
+.fd-stops { display: grid; gap: 12px; padding: 12px 12px 10px; background: var(--fk-g1); }
 .fd-stops-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .fd-stops-h b { font-family: var(--fk-d); font-weight: 400; font-size: 22px; text-transform: uppercase; color: #fff; }
 .fd-stops-h small { font-family: var(--fk-b); font-weight: 600; font-size: 14px; color: var(--fk-mute); }

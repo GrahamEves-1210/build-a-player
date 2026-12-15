@@ -66,7 +66,7 @@ export default function Setup({ setup, owner, put, onBuild, onStart, onBack }) {
           {firstStep(S) && !naming ? <IconClose size={16} /> : <IconCaret dir="left" size={18} />}
         </button>
         <ol className="fsu-steps" aria-label="New franchise">
-          {STEPS.map(([k, label], i) => <li key={k} className={i < at ? 'is-done' : i === at ? 'is-on' : ''}><b>{i + 1}</b>{label}</li>)}
+          {STEPS.map(([k, label], i) => <li key={k} className={i === at ? 'is-on' : undefined}>{label}</li>)}
         </ol>
       </div>
       <div className="fsu-body" key={naming ? `n-${naming}` : step}>
@@ -87,8 +87,8 @@ export default function Setup({ setup, owner, put, onBuild, onStart, onBack }) {
 // ── 0. FULL or LIGHT ─────────────────────────────────────────────────────────
 // two plain rows; the one picked goes straight on to the team wall (back from the wall shows it again, lit)
 const PACES = [
-  ['full', 'FULL', 'Play the season week by week and run every offseason step yourself. About 30 minutes a season.'],
-  ['light', 'LIGHT', 'The season in three stretches, the offseason in three steps. About 5 minutes a season.'],
+  ['full', 'FULL', 'Every week and every offseason step. About 30 minutes a season.'],
+  ['light', 'LIGHT', 'Three stretches and three offseason steps. About 5 minutes a season.'],
 ]
 // the league rules as the setup holds them (every one on but Sandbox, until he changes them)
 const rulesIn = S => ({ cap: S.rules?.cap ?? true, inj: S.rules?.inj ?? true, sandbox: S.rules?.sandbox ?? !!S.sandbox, job: S.rules?.job ?? true })
@@ -97,7 +97,7 @@ export function PaceStep({ pick, onPick, rules, onRules, capWhat, extra = null, 
   return (
     <div className="fsu-pace">
       {/* (short enough for a phone: the chyron keeps its title on one line and cut "…RUN YOUR FR" at 390) */}
-      <Chyron tone="ink" title="How do you want to run it?" />
+      <Chyron tone="ink" title="Full or Light" />
       {paces.map(([k, name, line]) => (
         <button key={k} type="button" className={`fsu-pace-row${pick === k ? ' is-on' : ''}`} onClick={() => onPick(k)} aria-pressed={pick === k}>
           <b>{name}</b><span>{line}</span>
@@ -204,7 +204,7 @@ function Builds({ S, go, owner, onBuild }) {
   return (
     <div className="fsu-builds">
       {/* (no count before there's a build: a bare "0" tag read as a stray mark) */}
-      <Chyron team={S.team} tag={picks.length ? String(picks.length) : undefined} title="Build your players" sub="ROOKIES · REPLACE A STARTER AT EACH POSITION" />
+      <Chyron team={S.team} tag={picks.length ? String(picks.length) : undefined} title="Rookie builds" />
       <div className="fsu-pos">
         {SETUP_POS.map(pos => {
           const n = count(pos)
@@ -246,9 +246,9 @@ function Builds({ S, go, owner, onBuild }) {
         })}
       </div>
       <div className="fsu-acts">
-        {done ? <Go onClick={() => { go({ step: 'coach' }, 'whistle'); haptic('medium') }}>{ordered.length ? 'Next: your coach' : 'No builds · to your coach'}</Go>
-          : unnamed ? <Go onClick={() => go({ naming: unnamed.id }, 'tap')}>Name your {POS_LABEL[unnamed.pos]}</Go>
-            : <Go onClick={() => build(next)}>Build your {POS_LABEL[next.pos]}</Go>}
+        {done ? <Go onClick={() => { go({ step: 'coach' }, 'whistle'); haptic('medium') }}>{ordered.length ? 'Next: head coach' : 'Skip to the head coach'}</Go>
+          : unnamed ? <Go onClick={() => go({ naming: unnamed.id }, 'tap')}>Name the {POS_LABEL[unnamed.pos]}</Go>
+            : <Go onClick={() => build(next)}>Build the {POS_LABEL[next.pos]}</Go>}
       </div>
     </div>
   )
@@ -332,7 +332,7 @@ function NameStep({ S, id, owner, onDone }) {
   const n = splitName(b.name ?? '')
   return (
     <div className="fsu-namestep">
-      <Chyron team={S.team} title={b.name ? 'Edit your player' : `Name your ${POS_LABEL[pick?.pos ?? b.pos]}`} sub="NAME, FACE AND NUMBER" />
+      <Chyron team={S.team} title={b.name ? 'Edit player' : `Name the ${POS_LABEL[pick?.pos ?? b.pos]}`} />
       <NameForm pos={b.pos} build={b.build} team={S.team} taken={taken} owner={owner} slot={slot} init={{ first: n.first, last: n.last, num: b.num, face: b.face }} faceKey={`${S.seed}-${id}`} cta="Sign him"
         onDone={x => onDone({ builds: { ...S.builds, [id]: { ...b, name: x.name, num: x.num, face: x.face } } })} />
     </div>

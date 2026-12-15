@@ -50,7 +50,7 @@
 .dr-p-meta span { overflow: hidden; text-overflow: ellipsis; }
 .dr-p-line { font-family: var(--fk-b); font-weight: 600; text-transform: uppercase; font-size: 14px; letter-spacing: .2px; color: var(--fk-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dr-col { flex: none; object-fit: contain; }
-.dr-p-grade { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 54px; padding: 0 6px; background: var(--fk-ink); box-shadow: inset 3px 0 0 var(--fk-g4); line-height: 1; }
+.dr-p-grade { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 54px; padding: 0 6px; background: var(--fk-ink); box-shadow: none; line-height: 1; }
 .dr-p-grade b { font-family: var(--fk-d); font-weight: 400; font-size: 24px; color: var(--fk-mute); white-space: nowrap; }
 .dr-p-grade.is-sure { background: #fff; box-shadow: none; }
 .dr-p-grade.is-sure b { font-size: 26px; color: #0b0c0e; }

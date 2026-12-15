@@ -6,12 +6,12 @@ import { scoutReport, SURE_TEXT, TEAM } from '../../../lib/franchise2/nba'
 // is the board's range in roles, a report names his ceiling, a full report shows the truth and the floor's comp.
 const era = c => (c.era === 'now' ? `TODAY, ${TEAM[c.t]?.short ?? c.t}` : `ALL-TIME${c.yrs ? `, ${c.yrs}` : ''}`)
 const NEXT = [
-  'An early read off the board. A report puts a name on his ceiling.',
-  'One report in. A second shows his true ceiling.',
+  'Early read off the board.',
+  'One report in.',
 ]
 const TAG = {
-  BUST: 'Our staff is lower on him than the board: the tools are there, the growth may not be.',
-  GEM: 'Our staff is higher on him than the board. He has more in him than his range shows.',
+  BUST: 'The staff is lower on him than the board: the tools are there, the growth may not be.',
+  GEM: 'The staff is higher on him than the board.',
 }
 export default function ScoutReport({ F, p }) {
   const r = useMemo(() => scoutReport(F, p), [F, p, p?.sc]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -37,7 +37,7 @@ export default function ScoutReport({ F, p }) {
           </div>
         ))}
       </div>
-      <p className="nb-sec-note">{r.sure < 2 ? NEXT[r.sure] : TAG[r.tag] ?? 'Full report: the staff has seen all it needs to.'}</p>
+      <p className="nb-sec-note">{r.sure < 2 ? NEXT[r.sure] : TAG[r.tag] ?? 'Full report.'}</p>
     </section>
   )
 }
