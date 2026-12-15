@@ -90,5 +90,5 @@
 
 
 /* football's and basketball's figures sit lower, so the head and arm clear the tile's top (owner 12-15) */
-:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl::after { top: 12%; bottom: -12%; }
+:is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--nfl::after { top: 12%; bottom: -12%; right: -3%; left: 3%; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--bucket::after { top: 16%; bottom: -16%; right: -4%; left: 4%; }
