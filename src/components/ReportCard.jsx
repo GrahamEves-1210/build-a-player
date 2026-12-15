@@ -287,7 +287,7 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
                 </svg>
               )}
             </div>
-            <span className="share-icon-label">{copied ? 'Copied!' : 'Copy Link'}</span>
+            <span className="share-icon-label">{copied ? 'Copied' : 'Copy Link'}</span>
           </button>
         </div>
 
