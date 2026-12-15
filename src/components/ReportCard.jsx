@@ -75,7 +75,6 @@ function OvrRing({ ovr }) {
           transform: `rotate(-90deg)`,
           transformOrigin: `${RING_CX}px ${RING_CY}px`,
           transition: 'stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1), stroke 0.4s ease',
-          filter: ovr ? `drop-shadow(0 0 5px ${color}88)` : 'none',
         }}
       />
     </svg>
@@ -103,7 +102,7 @@ function BuildSlot({ type, data, attrMap = ATTR, logoDir = '/logos/' }) {
       <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir={logoDir} />
       <div className="simp-attr-info">
         <span className="simp-attr-name">{meta.label}</span>
-        <span className="simp-attr-qb">{data.qbFull}{data.role ? <small className="simp-attr-role"> · {data.role}</small> : null}</span>
+        <span className="simp-attr-qb">{data.qbFull}{data.role ? <small className="simp-attr-role">, {data.role}</small> : null}</span>
       </div>
       <span className="simp-grade-circle" style={{ background: gradeColor(data.val), color: '#07120a' }}>
         {valToGrade(data.val)}
@@ -122,8 +121,8 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
   const who = getUsername(useProgress().user) || 'Guest'
 
   const posWord    = isK ? 'kicker' : isOL ? 'offensive lineman' : isDL ? 'defensive lineman' : isLB ? 'linebacker' : isDB ? 'defensive back' : isWR ? 'wide receiver' : isRB ? 'running back' : isTE ? 'tight end' : 'quarterback'
-  const bucketText = `I built a ${ovr} OVR ${arch}. Think you can do better?`
-  const shareText  = isBucket || isSoccer || isBaseball ? bucketText : `I made a ${ovr} overall ${arch} ${posWord}, think you can do better?`
+  const bucketText = `I built a ${ovr} OVR ${arch}.`
+  const shareText  = isBucket || isSoccer || isBaseball ? bucketText : `I made a ${ovr} overall ${arch} ${posWord}.`
   const shareUrl   = shareLink ?? buildShareUrl(build, types)
   const filename   = `${isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'player'}-build-${ovr}-${arch.toLowerCase().replace(/\s+/g, '-')}.png`
 
@@ -159,12 +158,12 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
   const handleNativeShare = async (e) => {
     e?.preventDefault()
     if (IS_APP) {
-      await shareNative({ title: `${ovr} OVR · ${arch}`, text: shareText, url: shareUrl, blob: cardBlob, filename })
+      await shareNative({ title: `${ovr} OVR ${arch}`, text: shareText, url: shareUrl, blob: cardBlob, filename })
       return
     }
     const file = cardBlob ? new File([cardBlob], filename, { type: 'image/png' }) : null
     const shareData = {
-      title: `${ovr} OVR · ${arch}`,
+      title: `${ovr} OVR ${arch}`,
       text: shareText,
       url: shareUrl,
       ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}),
@@ -199,7 +198,7 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
   const handleDownload = () => {
     if (!cardBlob) return
     // In the app, "Save Image" lives in the share sheet
-    if (IS_APP) { shareNative({ title: `${ovr} OVR · ${arch}`, blob: cardBlob, filename }); return }
+    if (IS_APP) { shareNative({ title: `${ovr} OVR ${arch}`, blob: cardBlob, filename }); return }
     const url = URL.createObjectURL(cardBlob)
     const a = document.createElement('a')
     a.href = url; a.download = filename; a.click()
@@ -454,7 +453,7 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
                   onClick={e => { e.stopPropagation(); setShowSandboxInfo(v => !v) }}
                 >?</button>
                 {showSandboxInfo && (
-                  <div className="rc-sandbox-tooltip">Customize your build and player ratings.<br />Sandbox results aren't saved to your profile or the leaderboard.</div>
+                  <div className="rc-sandbox-tooltip">Sandbox results don't count on the profile or leaderboards.</div>
                 )}
               </div>
             </div>
@@ -512,7 +511,7 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
             <OvrRing ovr={filled.length === 0 ? 0 : ovr} />
             <div className="ovr-ring-inner">
               <div className="ovr-ring-label">OVR</div>
-              <div className={`ovr-number ${filled.length > 0 && ovr ? 'lit' : ''}`} style={filled.length > 0 && ovr ? { color: ovrColor(ovr), textShadow: `0 0 32px ${ovrColor(ovr)}55` } : undefined}>
+              <div className={`ovr-number ${filled.length > 0 && ovr ? 'lit' : ''}`} style={filled.length > 0 && ovr ? { color: ovrColor(ovr) } : undefined}>
                 {filled.length === 0 ? '–' : (ovr ?? '--')}
               </div>
             </div>

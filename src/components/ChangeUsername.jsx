@@ -62,7 +62,7 @@ export default function ChangeUsername({ user }) {
       setDone(body.username)
       setBusy(false); setOpen(false); setName('')
     } catch {
-      setError('Could not reach the server. Try again.')
+      setError('Couldn\'t connect. Try again.')
       setBusy(false)
     }
   }

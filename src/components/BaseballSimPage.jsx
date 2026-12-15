@@ -236,7 +236,7 @@ const batItems = (s, full = false) => [
 ]
 const pitItems = (s, full = false) => [
   [`${s.w ?? 0}-${s.l ?? 0}`, 'W-L', true], [f2(s.era), 'ERA', true], [s.so ?? 0, 'K', true], [ipOf(s.outs ?? 0), 'IP'],
-  [f2(s.whip), 'WHIP'], full && [s.bb ?? 0, 'BB'], (full || s.sv > 0) && [s.sv ?? 0, 'SV'], full && [s.g ?? 0, s.gs ? `G · ${s.gs} GS` : 'G'],
+  [f2(s.whip), 'WHIP'], full && [s.bb ?? 0, 'BB'], (full || s.sv > 0) && [s.sv ?? 0, 'SV'], full && [s.g ?? 0, s.gs ? `G, ${s.gs} GS` : 'G'],
   full && s.fip != null && [f2(s.fip), 'FIP'], full && s.war != null && [f1(s.war), 'WAR'],
 ]
 // his line in one game, the way a box score reads it
@@ -412,7 +412,7 @@ const wonIt = a => a === true || a?.won === true || a?.selected === true
 function Award({ title, a, userName, unit = 'war', n = 5, note = null, ballot = false, me = null }) {
   if (!a || a.eligible === false) return null
   const won = wonIt(a)
-  const by = a.winner ? ` · WON BY ${String(a.winner.isPlayer ? userName : a.winner.name ?? a.winner).toUpperCase()}` : ''
+  const by = a.winner ? `, WON BY ${String(a.winner.isPlayer ? userName : a.winner.name ?? a.winner).toUpperCase()}` : ''
   // (a vote: the writers' ballot only reaches so far down; a leaders table counts everyone)
   const place = a.rank ? (ballot && a.rank > 15 ? 'NO VOTES' : ordinal(a.rank).toUpperCase()) : null
   const tag = won ? (a.unanimous ? 'UNANIMOUS' : 'WINNER') : place ? `${place}${by}` : by ? by.slice(3) : null
@@ -532,7 +532,7 @@ function BuildList({ build, types, rows = 99 }) {
       {types.filter(t => build[t]).map((t, i) => (
         <li key={t} className={i < rows ? 'is-in' : 'is-wait'}>
           <QBAvatar photo={build[t].photo} team={build[t].team} color={build[t].teamColor} size={34} logoDir={LOGO} faceCenter={build[t].faceCenter} />
-          <span className="bbs-build-txt"><b>{MLB_ATTR[t]?.label ?? t}</b><small>{build[t].qbFull}{build[t].role ? ` · ${build[t].role}` : ''}</small></span>
+          <span className="bbs-build-txt"><b>{MLB_ATTR[t]?.label ?? t}</b><small>{build[t].qbFull}{build[t].role ? `, ${build[t].role}` : ''}</small></span>
           <span className="bbs-grade" style={{ background: GRADE_COL(build[t].val) }}>{valToGrade(build[t].val)}</span>
         </li>
       ))}
@@ -632,7 +632,7 @@ function ScreenSeason({ r, v, pos, onNext, onDone, userName, adsDisabled, seen, 
         <>
           <div className="simp-eyebrow">Regular Season</div>
           <div className="simp-live-record"><span className="slr-w">{W}</span><span className="slr-sep">–</span><span className="slr-l">{shown.length - W}</span></div>
-          <div className="bbs-live-sub">{rv.done ? `${total} GAMES · ${v.made ? (v.divChamp ? `${lgDiv} CHAMPIONS` : 'A WILD CARD') : `${ordinal(v.divRank ?? 0)} IN THE ${lgDiv}`}`.toUpperCase() : `${month} · ${total - shown.length} games left`}</div>
+          <div className="bbs-live-sub">{rv.done ? `${total} GAMES, ${v.made ? (v.divChamp ? `${lgDiv} CHAMPIONS` : 'A WILD CARD') : `${ordinal(v.divRank ?? 0)} IN THE ${lgDiv}`}`.toUpperCase() : `${month}, ${total - shown.length} games left`}</div>
           <Pulse games={shown} all={allG} pace={dr ? 35 : Math.max(20, Math.round(5600 / Math.max(1, total)))} total={total} playoffWins={Math.round((87 * total) / 162)} />
           <WireLine items={wire} />
           {dr && M && <M.MomentsLayer dr={dr} userName={userName} />}
@@ -640,7 +640,7 @@ function ScreenSeason({ r, v, pos, onNext, onDone, userName, adsDisabled, seen, 
           {/* the All-Star break, as the season passes it */}
           {asgShow && (
             <section className="bbs-sec ag-pop">
-              <Hd sub={`JULY 14 · ${v.lg ?? 'MLB'}`}>THE ALL-STAR BREAK</Hd>
+              <Hd sub={`JULY 14, ${v.lg ?? 'MLB'}`}>THE ALL-STAR BREAK</Hd>
               <div className={`bbs-asg${asgIn ? ' is-in' : ''}`}>
                 <b>{asgIn ? `${userName.toUpperCase()} IS AN ALL-STAR` : 'NOT AN ALL-STAR THIS YEAR'}</b>
                 <span>{asgIn ? (asg?.starter ? `Voted in to start for the ${v.lg ?? ''} at ${asg.slot ?? P.word}` : `Named to the ${v.lg ?? ''} roster${asg?.slot ? ` at ${asg.slot}` : ''}`) : `Left off the ${v.lg ?? ''} roster`.replace('  ', ' ')}</span>
@@ -667,7 +667,7 @@ function ScreenSeason({ r, v, pos, onNext, onDone, userName, adsDisabled, seen, 
               )}
               {!adsDisabled && <div id="ramp-cntr1-square" className="simp-season-ad" />}
               <section className="bbs-sec">
-                <Hd sub={`${userName} · THE REGULAR SEASON`}>{isPit ? 'PITCHING LINE' : 'SLASH LINE'}</Hd>
+                <Hd sub={`${userName}, THE REGULAR SEASON`}>{isPit ? 'PITCHING LINE' : 'SLASH LINE'}</Hd>
                 {!isPit && <p className="bbs-slash"><b>{rate3(lineNow.avg)}</b><i>/</i><b>{rate3(lineNow.obp)}</b><i>/</i><b>{rate3(lineNow.slg)}</b><small>AVG / OBP / SLG</small></p>}
                 <Stats items={isPit ? pitItems(lineNow, true) : batItems(lineNow, true)} />
               </section>
@@ -793,7 +793,7 @@ function ScreenPostseason({ r, v, pos, onNext, userName, adsDisabled, seen, onSe
   if (!v.made) {
     return (
       <>
-        <MissCard eyebrow="Postseason" title="Missed the Postseason" sub={`${v.wins}-${v.losses}${v.divRank ? ` · ${ordinal(v.divRank)} in the ${`${v.lg ?? ''} ${v.div ?? ''}`.trim()}` : ''}`} onNext={onNext} />
+        <MissCard eyebrow="Postseason" title="Missed the Postseason" sub={`${v.wins}-${v.losses}${v.divRank ? `, ${ordinal(v.divRank)} in the ${`${v.lg ?? ''} ${v.div ?? ''}`.trim()}` : ''}`} onNext={onNext} />
         <div className="bbs-body">{bracket}</div>
       </>
     )
@@ -805,7 +805,7 @@ function ScreenPostseason({ r, v, pos, onNext, userName, adsDisabled, seen, onSe
       <div className="simp-screen bbs-screen">
         <div className="simp-eyebrow" style={{ textAlign: 'center' }}>Postseason</div>
         <div className="tipoff-header bbs-playball">
-          <div className="tipoff-sub">No. {v.seed} Seed · {us}</div>
+          <div className="tipoff-sub">No. {v.seed} Seed, {us}</div>
           <div className="bbs-first">{v.byeFirst ? 'A bye through the Wild Card Series, then the Division Series' : `First up: the ${series[0].name} vs the ${nickName(series[0].opp)}, best of ${series[0].best}`}</div>
           <button className="tipoff-spin-btn" onClick={() => { sfx('tap'); setStarted(true) }}>PLAY BALL</button>
         </div>
@@ -825,7 +825,7 @@ function ScreenPostseason({ r, v, pos, onNext, userName, adsDisabled, seen, onSe
       {done && (
         <>
           {v.champ
-            ? <ChampCard title="World Series Champions!" sub={`${lastS.w}–${lastS.l} vs the ${teamName(lastS.opp)} · World Series`}
+            ? <ChampCard title="World Series Champions!" sub={`${lastS.w}–${lastS.l} vs the ${teamName(lastS.opp)}, World Series`}
                 trophy={<span className="bbs-trophy-art"><TrophyDefs /><TrophyArt kind="ws" shine={1} /></span>} popped={popped} onPop={() => { setPopped(true); sfx('claim') }} cta="Awards Night →" onNext={onNext} />
             : <OverCard title={lastS?.key === 'ws' ? 'Lost the World Series' : 'Eliminated'} round={lastS?.key === 'ws' ? null : lastS?.name} line={finalLine} cta="Awards Night →" onNext={onNext} />}
           {ringOpen && (
@@ -847,7 +847,7 @@ function ScreenPostseason({ r, v, pos, onNext, userName, adsDisabled, seen, onSe
         <>
           <div className="bsim-series-header">
             <span className="bsim-sh-round">{s.name}</span>
-            <span className="bsim-sh-opp">vs {s.opp}{s.raw?.opponent?.seed ? ` · No. ${s.raw.opponent.seed}` : ''}</span>
+            <span className="bsim-sh-opp">vs {s.opp}{s.raw?.opponent?.seed ? `, No. ${s.raw.opponent.seed}` : ''}</span>
           </div>
           <div className="bsim-mini-series">
             {gamesShown.map((g, i) => <span key={i} className={`bsim-ms-dot bsim-ms-dot--${g.won ? 'w' : 'l'}`}>{g.won ? 'W' : 'L'}</span>)}
@@ -856,16 +856,16 @@ function ScreenPostseason({ r, v, pos, onNext, userName, adsDisabled, seen, onSe
           </div>
           {status === 'between' ? (
             <div className="plf-game plf-game-won">
-              <div className="plf-round-row"><div className="plf-round-lbl">{s.name} · Series Complete</div></div>
+              <div className="plf-round-row"><div className="plf-round-lbl">{s.name}, Series Complete</div></div>
               <div className="plf-bw-inner">
                 <div className="plf-bw-result"><span className="plf-bw-w">W</span><span className="plf-bw-score">Series {sw}–{sl}</span></div>
                 <div className="plf-bw-adv">Advancing…</div>
-                {next && <div className="plf-bw-next">Next up · {next.name} vs the {nickName(next.opp)}</div>}
+                {next && <div className="plf-bw-next">Next up: {next.name} vs the {nickName(next.opp)}</div>}
               </div>
               <TimerBar pct={pct} />
             </div>
           ) : (
-            <GameLive key={`${si}-${gi}`} g={s.games[gi]} us={us} pos={pos} userName={userName} speed={speed} paused={paused} onDone={gameDone} label={`${s.name} · Game ${gi + 1}`} />
+            <GameLive key={`${si}-${gi}`} g={s.games[gi]} us={us} pos={pos} userName={userName} speed={speed} paused={paused} onDone={gameDone} label={`${s.name}, Game ${gi + 1}`} />
           )}
           <div className="po-log-toggle-row">
             <SpeedSeg speed={speed} paused={paused} onSpeed={x => { setSpeed(x); setPaused(false) }} onPause={() => setPaused(true)} onSkip={skip} skipLabel={['Skip', 'Postseason']} />
@@ -899,7 +899,7 @@ function ScreenAwards({ r, v, pos, onNext, userName }) {
     <div className="simp-screen goat-screen bbs-screen bbs-awards">
       <div className="goat-screen-title">AWARDS NIGHT</div>
       <div className="goat-page-title">The Writers' Vote</div>
-      <div className="goat-eyebrow">{lg} · {String(r.season ?? r.year ?? 2026).toUpperCase()}</div>
+      <div className="goat-eyebrow">{lg}, {String(r.season ?? r.year ?? 2026).toUpperCase()}</div>
       {k === 0 && <Checking label="Counting the ballots…" />}
       {k >= 1 && big && (
         <div className="goat-reveal-banner ag-pop">
@@ -928,9 +928,9 @@ function ScreenFinal({ r, v, pos, build, types, card, onReset, onBack, userName,
       <div className="bbs-body">
         <section className="bbs-sec bbs-final">
           <div className={`bbs-final-head${v.champ ? ' is-champ' : ''}`}>
-            <small>{userName} · {P.label} · {v.team.name ?? teamName(v.team.short)} · {yearLabel}</small>
+            <small>{userName}, {P.label}, {v.team.name ?? teamName(v.team.short)}, {yearLabel}</small>
             <b>{v.finish}</b>
-            <span>{v.wins}-{v.losses}{v.made && v.seed ? ` · No. ${v.seed} seed` : ''}</span>
+            <span>{v.wins}-{v.losses}{v.made && v.seed ? `, No. ${v.seed} seed` : ''}</span>
           </div>
           <Stats items={isPit ? pitItems(v.line, true) : batItems(v.line, true)} />
           {APP_SIM && card && <ShareSeasonButton card={card} className="bbs-share" />}
@@ -1017,7 +1017,7 @@ export default function BaseballSimPage({ result, build, types, pos = 'bat', poo
     const L = v.line
     return {
       sport: 'baseball', name: userName || 'Guest',
-      tag: [P.label, isSalaryMode ? 'SALARY CAP' : BASEBALL_POOL[pool].label].join('  ·  '),
+      tag: [P.label, isSalaryMode ? 'SALARY CAP' : BASEBALL_POOL[pool].label].join(', '),
       hero: { value: r.ovr ?? '–', label: 'OVR' }, sub: arch && !/remaining$/.test(arch) ? arch : null,
       record: `${v.wins}-${v.losses}`, headline: v.finish, tier: v.champ ? 'champ' : v.made ? 'playoffs' : 'miss',
       ribbons: ribbons.slice(0, 3),
@@ -1049,8 +1049,8 @@ export default function BaseballSimPage({ result, build, types, pos = 'bat', poo
   const sz = build?.[BASEBALL_SLOTS[pos]?.size]
   const hands = baseballHands(build, pos)
   const after = screen >= 2 || seen.season || played
-  const plate = screen === 0 ? (pool === 'current' ? 'OPENING DAY · MARCH 26' : 'OPENING DAY')
-    : screen === 1 ? (after ? (v.made ? (v.divChamp ? `${lgDiv.toUpperCase()} CHAMPIONS · NO. ${v.seed} SEED` : `WILD CARD · NO. ${v.seed} SEED`) : `MISSED THE POSTSEASON · ${v.finish}`) : 'THE REGULAR SEASON')
+  const plate = screen === 0 ? (pool === 'current' ? 'OPENING DAY, MARCH 26' : 'OPENING DAY')
+    : screen === 1 ? (after ? (v.made ? (v.divChamp ? `${lgDiv.toUpperCase()} CHAMPIONS, NO. ${v.seed} SEED` : `WILD CARD, NO. ${v.seed} SEED`) : `MISSED THE POSTSEASON, ${v.finish}`) : 'THE REGULAR SEASON')
     : screen === 2 ? (seen.post ? v.finish : 'OCTOBER') : screen === 3 ? 'AWARDS NIGHT' : v.finish
   const screens = [
     <ScreenBuild key="build" r={r} build={build} types={types} arch={arch} onNext={next} />,
@@ -1077,11 +1077,11 @@ export default function BaseballSimPage({ result, build, types, pos = 'bat', poo
         {canMoments && screen < 2 && <div className="sts-moments-row"><MomentsToggle /></div>}
         {screen !== 3 && (
           <header className="bbs-hero">
-            <div className="bbs-top-brand bbs-hero-brand">MLB <i>·</i> {yearLabel.toUpperCase()} SEASON{r.sandbox ? <em> · SANDBOX</em> : null}{isSalaryMode ? <em> · SALARY CAP</em> : null}</div>
+            <div className="bbs-top-brand bbs-hero-brand">MLB, {yearLabel.toUpperCase()} SEASON{r.sandbox ? <em>, SANDBOX</em> : null}{isSalaryMode ? <em>, SALARY CAP</em> : null}</div>
             <div className="bbs-hero-team">
               <span className="bbs-hero-logo"><Logo short={team.short} size={58} /></span>
               <div>
-                <small>{lgDiv || 'MLB'}{v.seed && after ? ` · NO. ${v.seed} SEED` : ''}</small>
+                <small>{lgDiv || 'MLB'}{v.seed && after ? `, NO. ${v.seed} SEED` : ''}</small>
                 <h1>{team.name ?? teamName(team.short)}</h1>
               </div>
               {after ? <b className="bbs-hero-rec">{v.wins}-{v.losses}</b> : <span />}
@@ -1089,11 +1089,11 @@ export default function BaseballSimPage({ result, build, types, pos = 'bat', poo
             <div className="bbs-hero-plate">{plate}</div>
             <div className="bbs-hero-who">
               <b>{userName}</b>
-              <span>{P.label}{v.line.role ? ` · ${v.line.role}` : ''} · {arch}</span>
+              <span>{P.label}{v.line.role ? `, ${v.line.role}` : ''}, {arch}</span>
               <em>{r.ovr} OVR</em>
             </div>
             <div className="bbs-hero-bio">
-              {sz?.height ? <span>{fmtBaseballHeight(sz.height)}{sz.weight ? ` · ${sz.weight} lb` : ''}</span> : null}
+              {sz?.height ? <span>{fmtBaseballHeight(sz.height)}{sz.weight ? `, ${sz.weight} lb` : ''}</span> : null}
               {hands ? <span>B/T {hands}</span> : null}
               <span>{BASEBALL_POOL[pool]?.label}</span>
             </div>

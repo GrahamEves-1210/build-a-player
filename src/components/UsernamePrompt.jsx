@@ -61,7 +61,7 @@ export default function UsernamePrompt() {
       if (await taken(n)) return 'That name is taken. Try another.'
     }
     const { error: metaErr } = await supabase.auth.updateUser({ data: { username: n } })
-    if (metaErr) return /session|jwt|expired/i.test(metaErr.message) ? 'Your session expired. Sign out and sign in again.' : 'Could not save that. Try again.'
+    if (metaErr) return /session|jwt|expired/i.test(metaErr.message) ? 'Sign out and sign in again, then try once more.' : 'Could not save that. Try again.'
     await supabase.from('accounts').update({ username: n }).eq('id', user.id).then(null, () => {})
     return null
   }
@@ -96,7 +96,7 @@ export default function UsernamePrompt() {
     <div className="auth-overlay un-overlay">
       <div className="auth-modal" role="dialog" aria-labelledby="un-title">
         <div className="auth-logo" id="un-title">Pick your username</div>
-        <p className="un-sub">It's how you show up on leaderboards and in online games. You can change it in Profile, once every 30 days.</p>
+        <p className="un-sub">Shown on leaderboards and in online games. It can be changed in Profile once every 30 days.</p>
         <form className="auth-form" onSubmit={e => { e.preventDefault(); save(false) }}>
           <div className="auth-field">
             <label className="auth-label" htmlFor="un-input">Username</label>
