@@ -12,7 +12,7 @@ import { clamp, lerp } from '../mg/kit.js'
 import { locate, flightMs, inZone, contactOf, inPlay, hitterOf, SWINGS, REL_Z, gauss } from '../mg/baseballModel.js'
 import {
   T, CELLS, CELL_X, CELL_Y, CHASE_AT, PITCHOUT_AT, EDGE_BAND, FRAME_SWING, DIS_SWING, SD_LO, SD_HI, MAX_EFFORT, RELEASE,
-  SLIDE_STEP_MPH, BREAK_FOOL, STUFF_WIN, STUFF_EV, REACH, REACH_W, BARREL_SD, BARREL_R, REACH_SAT, REACH_LOOK_ANY, WIN_SAT, FOOL_SAT, FOOL_VIS, CONTACT_SPREAD, WIN_MPH, VEL_POW, CLUTCH_SWING, SEQ,
+  SLIDE_STEP_MPH, BREAK_FOOL, STUFF_WIN, STUFF_EV, REACH, REACH_W, BARREL_SD, BARREL_R, REACH_SAT, REACH_LOOK_ANY, WIN_SAT, FOOL_SAT, FOOL_VIS, CONTACT_SPREAD, POWER_SPREAD, WIN_MPH, VEL_POW, CLUTCH_SWING, SEQ,
   VISION_SAVE, FOUL_K, EV_ADD, LOC_EV, HIT_BASE, DEF_HIT, DP_BASE, DP_FLD, DP_SPD, ARM_XB, ARM_SF_M, SPD_IFH, BSR_SEND, STEAL, SWING_LAG_CAP_MS,
   SWING_EARLY_SLACK, SWING_LATE_SLACK, PACE, g01,
 } from './tune.js'
@@ -180,7 +180,7 @@ export function resolvePitch(s, pc, bc, path, swing, r) {
     const bsd = lerp(BARREL_SD[0], BARREL_SD[1], CON) * (satRight ? 0.8 : 1)
     const pci = { x: look.x + dx * k + gauss(r) * bsd * 0.6, y: look.y + dy * k + gauss(r) * bsd }
     // the timing window: his Contact, the velocity, the guess, Clutch in leverage, the sequence, the pitch's stuff
-    const hc = hitterOf(6 + CONTACT_SPREAD * ((Number(bat.contact) || 0) - 6)), hp = hitterOf(bat.power)
+    const hc = hitterOf(6 + CONTACT_SPREAD * ((Number(bat.contact) || 0) - 6)), hp = hitterOf(6 + POWER_SPREAD * ((Number(bat.power) || 0) - 6))
     // (velocity: his heater's, which every pitch plays off: a 99 arm's changeup is as hard to square up as a 94 arm's)
     const heat = path.type === 'FB' ? path.mph : arsenalFor(s).FB.mph
     let win = hc.win * Math.pow(WIN_MPH / heat, VEL_POW) * WIN_SAT[sat] * (1 - STUFF_WIN * (path.q - 0.5))
