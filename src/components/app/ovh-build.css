@@ -23,6 +23,10 @@
   }
   /* the player scales with the room he has (he was a fixed 416px) */
   html.is-app.ovh-shell .game-layout.ag-drop > .field-center .sil-wrap { height: calc(100% - 62px) !important; max-height: 416px; width: auto !important; aspect-ratio: 249 / 416; margin-top: auto !important; margin-bottom: auto !important; }
+  /* basketball and soccer lay their cards down both sides of a full-width figure (Silhouette.jsx APP_BKT, strikerFit):
+     the football figure's narrow box squeezed their cards over each other and onto the body */
+  html.is-app.ovh-shell .game-layout.ag-drop > .field-center .sil-wrap.sil-wrap--app-bkt { width: 100% !important; aspect-ratio: auto; }
+  html.is-app.ovh-shell .game-layout.ag-drop > .field-center .sil-wrap.sil-wrap--app-bkt:not(.sil-wrap--st) { max-height: 470px; }
   html.is-app.ovh-shell .game-layout.ag-drop > .right-panel-wrap { flex: none !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
   html.is-app.ovh-shell .game-layout.ag-drop .panel-right { height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
   /* the build's long list, the report/comp switch, reset and the fan line: off the screen (the OPTIONS sheet has the line) */

@@ -23,8 +23,7 @@ import NBA_HEADSHOTS from '../data/nba-headshots.json'
 const ALL_QB_PHYS = { ...QB_LEGEND_PHYSICALS, ...QB_PHYSICALS }
 const ALL_RB_PHYS = { ...RB_LEGEND_PHYSICALS, ...RB_PHYSICALS }
 const ALL_WR_PHYS = { ...WR_LEGEND_PHYSICALS, ...WR_PHYSICALS }
-import QBAvatar from './QBAvatar'
-import { SlotCard, SLOT_STYLE, tierOf } from './SlotStyles'
+import SlotCard from './SlotCard'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 import AppSandbox from './app/AppSandbox'
 
@@ -75,7 +74,7 @@ const WR_FIGURE_SCALE_MOBILE = 1.005
 const BUCKET_FIGURE_SCALE = 1.10
 // App, phone, basketball: the T-pose fills the width and the cards stack down
 // both sides below the arms (index.css / app-game.css size the cards to match)
-const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 100, top: 0.36, bottom: 0.9, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
+const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 100, top: 0.38, bottom: 0.96, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
 const DB_FIGURE_SCALE = 0.86
 
 // QB anchor positions
@@ -270,78 +269,9 @@ function useFigureBounds(ref, figW, figH) {
   return bounds
 }
 
-// The player on a filled card: first name small over the last name, which is sized to fill the card's width
-// (owner 12-15: "fill the red white attribute blocks more dynamically"). The size goes in --fit; the first name
-// follows it (index.css .cz-qb-name--fit)
-function CZName({ full }) {
-  const words = (full ?? '').split(' ')
-  const first = words[0], last = words.slice(1).join(' ') || first
-  const boxRef = useRef(null), lastRef = useRef(null)
-  useLayoutEffect(() => {
-    const box = boxRef.current, ln = lastRef.current
-    if (!box || !ln) return
-    const fit = () => {
-      const cs = getComputedStyle(box)
-      const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.parentElement?.clientHeight || 0
-      if (w <= 0 || !h) return
-      let fs = Math.min(h * 0.5, 34)
-      box.style.setProperty('--fit', `${fs}px`)
-      for (let i = 0; i < 30 && ln.scrollWidth > w + 0.5 && fs > 6; i++) { fs *= 0.94; box.style.setProperty('--fit', `${fs}px`) }
-    }
-    fit()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(fit)
-    ro.observe(box)
-    return () => ro.disconnect()
-  }, [full])
-  return (
-    <span ref={boxRef} className="cz-qb-name cz-qb-name--fit">
-      {last !== first && <span className="cz-first">{first}</span>}
-      <span ref={lastRef} className="cz-last">{last}</span>
-    </span>
-  )
-}
-
+// A trait slot on the figure: a TV lower-third (SlotCard.jsx)
 function CZCard(props) {
-  // (dev only: the three trial looks, SlotStyles.jsx)
-  if (SLOT_STYLE) return <SlotCard style={SLOT_STYLE} attrMap={ATTR} logoDir="/logos/" league="nfl" {...props} />
-  return <CZCardClassic {...props} />
-}
-function CZCardClassic({ zone, cardY, cardStyle = null, build, activeDrag, hidden, invisible, isMobile, attrMap = ATTR, logoDir = '/logos/', league = 'nfl' }) {
-  const meta  = attrMap[zone.type]
-  const data  = build[zone.type]
-  const filled = !!data
-
-  return (
-    <div
-      className={[
-        'cz-card', `cz-${zone.side}`, `cz-type-${zone.type}`,
-        filled    && 'cz-filled',
-        hidden    && 'cz-hidden',
-        invisible && 'cz-invisible',
-      ].filter(Boolean).join(' ')}
-      style={{ top: `${cardY ?? 50}%`, ...cardStyle }}
-    >
-      <div className="cz-tag">{meta.label}</div>
-      {filled && (
-        <div className="cz-player-drop">
-          <QBAvatar
-            photo={data.photo}
-            team={data.team}
-            who={league ? data : null}
-            league={league}
-            size={isMobile ? 26 : 53}
-            logoDir={logoDir}
-          />
-          <CZName full={data.qbFull} />
-          {data.number != null && data.number !== '' && <span className="cz-num" style={{ color: data.teamColor }} aria-hidden="true">{data.number}</span>}
-        </div>
-      )}
-      {!filled && (
-        <div className="cz-drop-hint" />
-      )}
-    </div>
-  )
+  return <SlotCard attrMap={ATTR} logoDir="/logos/" league="nfl" {...props} />
 }
 
 function HWTracker({ build, isRB = false, isWR = false, isTE = false, isBucket = false, isDB = false, isOL = false, isDL = false, isLB = false, isK = false }) {
@@ -966,7 +896,7 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
         </div>
       )}
 
-      <div className={`sil-wrap${SLOT_STYLE ? ` slots-${SLOT_STYLE} slots-sport-${slotSport}` : ''}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
+      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',
@@ -1256,7 +1186,6 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
                   <div
                     className={['cz-dot', build[zone.type] && 'cz-dot--on', hiddenFromTab && 'cz-hidden'].filter(Boolean).join(' ')}
                     data-zone={zone.type}
-                    data-tier={SLOT_STYLE && build[zone.type] ? tierOf(build[zone.type].val ?? build[zone.type].value) : undefined}
                     style={{ left: `${p.dotX}%`, top: `${p.dotY}%` }}
                   />
                 )}
@@ -1275,7 +1204,6 @@ function SilhouetteFigure({ build: buildIn, activeDrag, onDrop, activeCategory, 
                   attrMap={attrMap}
                   logoDir={logoDirProp ?? (isBucket ? '/logos/nba/' : '/logos/')}
                   league={isSoccer || isBaseball ? null : isBucket ? 'nba' : 'nfl'}
-                  sport={isK ? 'k' : slotSport}
                 />
               </div>
             )
