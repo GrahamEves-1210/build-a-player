@@ -9568,35 +9568,28 @@ html.bap-reduce-motion .ag-positions--rows .ag-pos-pick { transition: none; }
 .ag-sandbox .ag-sandbox-edit { color: #1a1300; --ag-ink: #1a1300; background: #f2c318; box-shadow: none; }
 html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-color: rgba(242,195,24,.75); }
 
-/* ═══ Height and weight on the build screen, a computer (owner 12-16: "a sick way to display the HT WT"): the
-   measuring wall. A ruler down the stage's left edge, a tick an inch and a number a foot, with a marker that slides
-   to the build's height and reads it out; the weight under it like a scale's readout. Flat, no glow. Football only
-   (basketball has no box here, owner 12-01); phones keep the two small pills ═══ */
+/* ═══ Height and weight on the build screen, a computer (owner 12-16): the measuring wall. A ruler down the stage's
+   left edge that measures the figure itself: zero at his feet, a tick every 3 inches and a number a foot, the marker
+   level with the top of his helmet reading the build's height, a hairline from it across to his head. The weight
+   under the ruler. Everything is placed in px by HWWall (Silhouette.jsx) from where the figure stands. Flat, no glow.
+   Football only (basketball has no box here, owner 12-01); phones keep the two small pills ═══ */
 .hw-wall { display: none; }
 @media (min-width: 769px) {
   html.app-look .hw-tracker-pills { display: none !important; }
-  html.app-look .hw-wall:not(.is-bucket) {
-    position: absolute; z-index: 6; left: 14px; top: 150px; bottom: 44px; width: 96px; display: flex; flex-direction: column; gap: 14px;
-    pointer-events: none; color: #eef3f0; font-family: var(--ag-font);
-  }
-  .hw-wall-rule { position: relative; flex: 1 1 auto; min-height: 120px; margin-left: 2px; border-left: 2px solid rgba(238,243,240,.55); }
-  .hw-wall-rule i { position: absolute; left: 0; width: 7px; height: 1px; background: rgba(238,243,240,.38); font-style: normal; }
-  .hw-wall-rule i.is-half { width: 12px; background: rgba(238,243,240,.6); }
-  .hw-wall-rule i.is-ft { width: 18px; height: 2px; margin-top: -.5px; background: rgba(238,243,240,.9); }
-  .hw-wall-rule i.is-ft::after { content: attr(data-ft); position: absolute; left: 24px; top: -8px; font-size: 15px; line-height: 1; letter-spacing: .5px; color: rgba(238,243,240,.6); }
-  .hw-wall-rule i.is-half::after { content: attr(data-ft); position: absolute; left: 24px; top: -6px; font-size: 13px; line-height: 1; letter-spacing: .5px; color: rgba(238,243,240,.42); }
-  .hw-wall.is-ht .hw-wall-rule i.is-half::after { opacity: .35; }
-  .hw-wall-mark { position: absolute; left: -2px; right: 0; height: 0; top: var(--at, 50%); transition: top .55s cubic-bezier(.2,.9,.25,1), opacity .2s; opacity: 0; }
+  html.app-look .hw-wall:not(.is-bucket) { position: absolute; z-index: 3; inset: 0; display: block; pointer-events: none; color: #eef3f0; font-family: var(--ag-font); }
+  .hw-wall-rule { position: absolute; left: 16px; width: 0; border-left: 2px solid rgba(238,243,240,.55); transition: top .5s cubic-bezier(.2,.9,.25,1), height .5s cubic-bezier(.2,.9,.25,1); }
+  .hw-wall > i { position: absolute; left: 16px; width: 7px; height: 1px; background: rgba(238,243,240,.4); font-style: normal; transition: top .5s cubic-bezier(.2,.9,.25,1); }
+  .hw-wall > i.is-half { width: 12px; background: rgba(238,243,240,.6); }
+  .hw-wall > i.is-ft { width: 20px; height: 2px; margin-top: -1px; background: rgba(238,243,240,.9); }
+  .hw-wall > i.is-ft::after { content: attr(data-ft); position: absolute; left: 26px; top: -7px; font-size: 15px; line-height: 1; letter-spacing: .5px; color: rgba(238,243,240,.6); }
+  /* the marker: a hairline from the ruler to his helmet, the height on a plate at the ruler's end of it */
+  .hw-wall-mark { position: absolute; left: 14px; height: 0; border-top: 1.5px dashed rgba(61,123,255,.9); opacity: 0; transition: opacity .25s; }
   .hw-wall.is-ht .hw-wall-mark { opacity: 1; }
-  .hw-wall-mark::before { content: ''; position: absolute; left: 0; top: -1.5px; width: 34px; height: 3px; background: #3d7bff; }
-  .hw-wall-mark b { position: absolute; left: 40px; top: -17px; padding: 5px 8px 3px; border-radius: 6px; font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .5px; white-space: nowrap; color: #fff; background: #004bd4; box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
-  .hw-wall.is-ht .hw-wall-rule i.is-ft::after { opacity: .35; }
-  .hw-wall-cap { font-size: 13px; letter-spacing: 2px; line-height: 1; color: rgba(238,243,240,.6); }
-  .hw-wall-wt { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 5px; row-gap: 3px; padding-top: 10px; border-top: 2px solid rgba(238,243,240,.55); }
+  .hw-wall-mark b { position: absolute; left: 62px; top: 7px; padding: 5px 8px 3px; border-radius: 6px; font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .5px; white-space: nowrap; color: #fff; background: #004bd4; box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+  .hw-wall-wt { position: absolute; left: 16px; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; column-gap: 5px; row-gap: 3px; }
   .hw-wall-wt small { grid-column: 1 / -1; font-size: 13px; letter-spacing: 2px; line-height: 1; color: rgba(238,243,240,.6); }
-  .hw-wall-wt b { font-weight: 400; font-size: 34px; line-height: .9; letter-spacing: .5px; }
+  .hw-wall-wt b { font-weight: 400; font-size: 30px; line-height: .9; letter-spacing: .5px; }
   .hw-wall-wt em { font-style: normal; font-size: 13px; letter-spacing: 1.5px; color: rgba(238,243,240,.6); }
   .hw-wall:not(.is-wt) .hw-wall-wt b { color: rgba(238,243,240,.35); }
 }
-@media (min-width: 769px) and (max-height: 720px) { html.app-look .hw-wall:not(.is-bucket) { top: 132px; bottom: 30px; } }
-@media (prefers-reduced-motion: reduce) { .hw-wall-mark { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hw-wall-rule, .hw-wall > i, .hw-wall-mark { transition: none; } }

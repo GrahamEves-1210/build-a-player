@@ -281,6 +281,55 @@ function CZCard(props) {
   return <SlotCard attrMap={ATTR} logoDir="/logos/" league="nfl" {...props} />
 }
 
+// The measuring wall (a computer; app-game.css .hw-wall; owner 12-16: "a sick way to display the HT WT", then "it
+// doesn't really match up with the player model"): a ruler beside the figure that measures the figure itself. Zero is
+// at his feet, the marker is level with the top of his helmet and reads the build's height, a hairline runs from it to
+// his head, and the ticks between are spaced so that height falls exactly there. The weight sits under the ruler.
+// Where the figure's feet and helmet top are in its picture, by position (the receivers' picture has the ball above
+// the helmet); `x` is the helmet's left edge, where the hairline ends.
+const HW_FIG = { qb: { head: 0.005, x: 0.42 }, rb: { head: 0.005, x: 0.32 }, wr: { head: 0.165, x: 0.4 }, te: { head: 0.165, x: 0.4 }, ol: { head: 0.005, x: 0.4 }, dl: { head: 0.005, x: 0.46 }, lb: { head: 0.005, x: 0.4 }, db: { head: 0.005, x: 0.5 }, k: { head: 0.005, x: 0.38 } }
+const HW_UNSET = 74   // the scale before a height is in: the figure stands as a 6'2" man
+function HWWall({ ht, wt, pos, isBucket }) {
+  const ref = useRef(null)
+  const [g, setG] = useState(null)   // { head, feet, x } in the wall's own px
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || isBucket) return undefined
+    const root = el.parentElement
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const img = root?.querySelector('.sil-wrap .sil-img'), f = HW_FIG[pos] ?? HW_FIG.qb
+      if (!img) return
+      const r = img.getBoundingClientRect(), w = el.getBoundingClientRect()
+      if (!r.height || !w.height) return
+      const next = { head: Math.round(r.top + r.height * f.head - w.top), feet: Math.round(r.bottom - w.top), x: Math.round(r.left + r.width * f.x - w.left) }
+      setG(p => (p && p.head === next.head && p.feet === next.feet && p.x === next.x ? p : next))
+    }
+    const ask = () => { if (!raf) raf = requestAnimationFrame(read) }
+    read()
+    const ro = new ResizeObserver(ask)
+    ro.observe(el); const img = root?.querySelector('.sil-wrap .sil-img'); if (img) ro.observe(img)
+    window.addEventListener('resize', ask)
+    const t = setTimeout(read, 400)   // (the figure settles a beat after the screen opens)
+    return () => { ro.disconnect(); window.removeEventListener('resize', ask); clearTimeout(t); if (raf) cancelAnimationFrame(raf) }
+  }, [pos, isBucket])
+  const hm = /^(\d+)'(\d+)/.exec(ht ?? ''), inches = hm ? +hm[1] * 12 + +hm[2] : null
+  const ppi = g ? (g.feet - g.head) / (inches ?? HW_UNSET) : 0
+  const ticks = []
+  if (g) for (let n = 0; n <= 90; n++) { const y = g.feet - n * ppi; if (y < g.head - 1) break; if (n % 3 === 0) ticks.push([n, y]) }   // (the ruler stops at his helmet)
+  return (
+    <div ref={ref} className={`hw-wall${isBucket ? ' is-bucket' : ''}${ht ? ' is-ht' : ''}${wt ? ' is-wt' : ''}${g ? ' is-ready' : ''}`} aria-label={`Height ${ht ?? 'not set'}, weight ${wt ? `${wt} pounds` : 'not set'}`}>
+      {g && <>
+        <div className="hw-wall-rule" aria-hidden="true" style={{ top: g.head, height: g.feet - g.head }} />
+        {ticks.map(([n, y]) => <i key={n} aria-hidden="true" className={n % 12 === 0 ? 'is-ft' : n % 6 === 0 ? 'is-half' : ''} data-ft={n && n % 12 === 0 ? `${n / 12}'` : undefined} style={{ top: y }} />)}
+        <div className="hw-wall-mark" aria-hidden="true" style={{ top: g.head, width: Math.max(60, g.x - 14) }}><b>{ht ?? ''}</b></div>
+        <div className="hw-wall-wt" aria-hidden="true" style={{ top: g.feet + 12 }}><small>WT</small><b>{wt ?? '---'}</b><em>LBS</em></div>
+      </>}
+    </div>
+  )
+}
+
 function HWTracker({ part = 'pills', build, isRB = false, isWR = false, isTE = false, isBucket = false, isDB = false, isOL = false, isDL = false, isLB = false, isK = false }) {
   let ht, wt
   // College Football: off the chip itself (a college player isn't in the NFL lookups, and a name can be in both)
@@ -331,20 +380,7 @@ function HWTracker({ part = 'pills', build, isRB = false, isWR = false, isTE = f
     ht = bodyPhys ? fmtHeight(bodyPhys.height) : null
     wt = bodyPhys ? bodyPhys.weight : null
   }
-  // the measuring wall (a computer; app-game.css .hw-wall): the height as a marker on a ruler, the weight under it
-  const hm = /^(\d+)'(\d+)/.exec(ht ?? ''), inches = hm ? +hm[1] * 12 + +hm[2] : null
-  const TOP = 82, BOT = 64, at = inches == null ? null : Math.max(0, Math.min(1, (TOP - inches) / (TOP - BOT)))
-  const ticks = []; for (let n = TOP; n >= BOT; n--) ticks.push(n)
-  if (part === 'wall') return (
-    <div className={`hw-wall${isBucket ? ' is-bucket' : ''}${ht ? ' is-ht' : ''}${wt ? ' is-wt' : ''}`} aria-label={`Height ${ht ?? 'not set'}, weight ${wt ? `${wt} pounds` : 'not set'}`}>
-      <span className="hw-wall-cap" aria-hidden="true">HT</span>
-      <div className="hw-wall-rule" aria-hidden="true">
-        {ticks.map(n => <i key={n} className={n % 12 === 0 ? 'is-ft' : n % 6 === 0 ? 'is-half' : ''} data-ft={n % 12 === 0 ? `${n / 12}'` : n % 6 === 0 ? `${Math.floor(n / 12)}'6"` : undefined} style={{ top: `${((TOP - n) / (TOP - BOT)) * 100}%` }} />)}
-        <div className="hw-wall-mark" style={at == null ? undefined : { '--at': `${at * 100}%` }}><b>{ht ?? ''}</b></div>
-      </div>
-      <div className="hw-wall-wt" aria-hidden="true"><small>WT</small><b>{wt ?? '---'}</b><em>LBS</em></div>
-    </div>
-  )
+  if (part === 'wall') return <HWWall ht={ht} wt={wt} isBucket={isBucket} pos={isRB ? 'rb' : isWR ? 'wr' : isTE ? 'te' : isDB ? 'db' : isOL ? 'ol' : isDL ? 'dl' : isLB ? 'lb' : isK ? 'k' : 'qb'} />
   return (
     <div className={`hw-tracker hw-tracker-pills${isBucket ? ' is-bucket' : ''}`}>
       <div className="hw-stat">
