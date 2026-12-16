@@ -80,8 +80,8 @@ const BUCKET_FIGURE_SCALE = 1.10
 // (cardW 116, from 100: the surname's room on the one-row card went from 40px to 56, so "Richardson" and "Bogdanovic"
 // are no longer cut to RICHAR… and BOGDAN…. cardH + gap: a card's box and the least room between two rows' middles:
 // a side's rows keep to the field and, where the field is too short for the drawn spacing (a 667 phone), spread evenly
-// over what there is; they were laid over each other there and the bottom row ran under the footer on every phone)
-const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.96, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
+// over what there is (bottom 0.82, from 0.96, owner 12-16: four rows a side now, stacked as close as football's); they were laid over each other there and the bottom row ran under the footer on every phone)
+const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.82, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
 const DB_FIGURE_SCALE = 0.86
 
 // QB anchor positions
