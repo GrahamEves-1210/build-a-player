@@ -13,12 +13,13 @@ import { myVid, myDevice, genCode, claimLive, releaseLive, markEntered, clearEnt
 import { getUsername } from '../../lib/discord'
 import { useProgress, myCosmetics } from '../../lib/progress'
 import { sfx, haptic } from '../../lib/juice'
-import { sixtySeed, cleanSixty, cardOf, botCards } from '../../lib/sixty/core.js'
+import { sixtySeed, practiceCards } from '../../lib/sixty/core.js'
 import { newMatch, boxScore } from '../../lib/sixty/engine.js'
 import { T } from '../../lib/sixty/tune.js'
 import { PROTO_V } from '../../lib/sixty/proto.js'
 import { sixtyDelta } from '../../lib/rating'
-import { keepGame, useSixtyCareer, useSixtyRecent, useHasPlayed } from '../../lib/sixtyH2H'
+import { keepGame, useSixtyCareer, useSixtyRecent, useHasPlayed, seriesWith } from '../../lib/sixtyH2H'
+import { supabase } from '../../lib/supabase'
 import { useSixtyWeek, weekLeft } from '../../lib/sixtyWeek'
 import { NameTag } from '../app/NameTag'
 import SixtyMenu, { Sheet } from './SixtyMenu'
@@ -34,40 +35,57 @@ const CPU_SKILL = 0.7
 const CPU = { name: 'CPU', bot: true, vid: 'cpu', uid: null }
 const newSecret = () => `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`
 
-// ── The lobby's line ─────────────────────────────────────────────────────────
-function useSixtyLobby(on, me) {
-  const [link, setLink] = useState('connecting')
-  const [tables, setTables] = useState([])
-  const [bumped, setBumped] = useState(null)
-  const [found, setFound] = useState(null)        // the `match` message
-  const [mySpot, setMySpot] = useState(null)      // { table, spot }
-  const [waited, setWaited] = useState(0)
-  const [tryKey, setTryKey] = useState(0)
+// ── Finding a game: the lobby's quick match (live/src/sixty.js) ──────────────
+// One tap: `quick {}` seats him with whoever is waiting; the lobby says how many are looking (`looking {n}`), who was
+// found (`found {opp, in}`, both sides, before the count), then `match` as before. `lost` (the other one left during
+// the count): back to looking. `quick {cancel}` leaves. `bumped` (cooldown, one seat, full) and `err {off}` end it.
+//   → { state: 'idle'|'looking'|'found'|'cooldown'|'seat'|'offline', n, t0, opp, ends, until, match }
+function useQuickMatch(me) {
+  const [q, setQ] = useState({ state: 'idle' })
   const sock = useRef(null)
   const meRef = useRef(me); meRef.current = me
-  useEffect(() => {
-    if (!on) return
-    setFound(null); setBumped(null); setMySpot(null); setTables([]); setWaited(0); setLink('connecting')
+  const stop = useCallback((next = { state: 'idle' }) => {
+    const s = sock.current; sock.current = null
+    if (s) { try { s.send({ t: 'quick', cancel: true }) } catch { /* */ } setTimeout(() => s.close(), 150) }
+    setQ(next)
+  }, [])
+  const start = useCallback(() => {
+    if (sock.current) return
+    setQ({ state: 'looking', n: 1, t0: Date.now() })
+    let live = false
     const s = liveSocket('/sixty/lobby', () => ({ t: 'hello', v: PROTO_V, vid: meRef.current.vid, dev: myDevice() }), m => {
-      if (m?.t === 'lobby' && Array.isArray(m.tables)) {
-        setTables(m.tables)
-        const vid = meRef.current.vid
-        const at = m.tables.flatMap(T0 => Object.entries(T0.spots ?? {}).filter(([, p]) => p?.vid === vid).map(([spot]) => ({ table: T0.id, spot })))[0] ?? null
-        setMySpot(at)
-      } else if (m?.t === 'bumped') { setBumped(m.why === 'cooldown' ? `cooldown:${m.mins ?? 5}` : m.why ?? 'taken'); sfx('deny') }
-      else if (m?.t === 'match' && m.code) { setFound(m); sfx('lock'); haptic('medium') }
-      else if (m?.t === 'err' && m.code === 'off') setLink('local')
-    }, st => setLink(l => (l === 'local' && st !== 'live' ? l : st)))
+      if (sock.current !== s) return
+      if (m?.t === 'looking') setQ(v => (v.state === 'looking' || v.state === 'found' ? { ...v, n: Math.max(1, m.n | 0) } : v))
+      else if (m?.t === 'found' && m.opp) { setQ(v => ({ ...v, state: 'found', opp: m.opp, ends: Date.now() + Math.max(0, Number(m.in) || 3000) })); sfx('lock'); haptic('medium') }
+      else if (m?.t === 'lost') setQ(v => ({ state: 'looking', n: v.n ?? 1, t0: v.t0 ?? Date.now() }))
+      else if (m?.t === 'match' && m.code) { setQ(v => ({ ...v, state: 'matched', match: m })); sock.current = null; setTimeout(() => s.close(), 500) }
+      else if (m?.t === 'bumped') {
+        sock.current = null; setTimeout(() => s.close(), 100); sfx('deny')
+        if (m.why === 'cooldown') setQ({ state: 'cooldown', until: Number(m.until) || Date.now() + (m.mins ?? 5) * 60000 })
+        else if (m.why === 'full') setQ({ state: 'offline', why: 'full' })
+        else setQ({ state: 'seat' })
+      } else if (m?.t === 'err' && m.code === 'off') { sock.current = null; s.close(); setQ({ state: 'offline', why: 'off' }) }
+    }, st => { if (st === 'live') live = true })
     sock.current = s
-    const t0 = Date.now()
-    const id = setInterval(() => setWaited(Math.floor((Date.now() - t0) / 1000)), 1000)
-    // (a server that never answers: said after 10 s, with RETRY, instead of CONNECTING for ever)
-    const give = setTimeout(() => setLink(l => (l === 'live' ? l : 'local')), 10000)
-    return () => { clearInterval(id); clearTimeout(give); s.close(); sock.current = null }
-  }, [on, tryKey])
-  const seat = useCallback((table, spot) => { setBumped(null); sock.current?.send({ t: 'seat', table, spot }) }, [])
-  const retry = useCallback(() => { sfx('tap'); setTryKey(k => k + 1) }, [])
-  return { link, tables, bumped, found, mySpot, waited, seat, retry }
+    s.send({ t: 'quick' })
+    // (a server that never answers: COULDN'T CONNECT after 10 s, with RETRY, not LOOKING for ever)
+    setTimeout(() => { if (!live && sock.current === s) { sock.current = null; s.close(); setQ({ state: 'offline' }) } }, 10000)
+  }, [])
+  useEffect(() => () => { const s = sock.current; sock.current = null; if (s) { try { s.send({ t: 'quick', cancel: true }) } catch { /* */ } s.close() } }, [])
+  return { q, start, stop }
+}
+
+// the other player's online rating (online_ratings: anyone can read it, as Ranks does)
+function useRatingOf(uid) {
+  const [r, setR] = useState(null)
+  useEffect(() => {
+    setR(null)
+    if (!uid || !supabase) return
+    let on = true
+    supabase.from('online_ratings').select('rating').eq('user_id', uid).maybeSingle().then(({ data }) => { if (on && data?.rating != null) setR(Number(data.rating)) }, () => {})
+    return () => { on = false }
+  }, [uid])
+  return r
 }
 
 // ── The room's line (build, game, final): one socket for the whole match ─────
@@ -145,6 +163,20 @@ function useSixtyLiveNow(on) {
   return list
 }
 
+// the matchmaking as the hero shows it
+const clock = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` }
+function heroOf(q, { oppRating, series, now }) {
+  const stakes = { win: sixtyDelta({ won: true }), loss: sixtyDelta({ won: false }) }
+  switch (q.state) {
+    case 'looking': return { state: 'looking', looking: q.n ?? 1, waited: Math.floor((now - (q.t0 ?? now)) / 1000) }
+    case 'found': case 'matched': return { state: 'found', opp: { ...q.opp, rating: oppRating, record: q.opp?.streak > 0 ? `W${q.opp.streak}` : null }, series, stakes, count: Math.max(0, Math.ceil(((q.ends ?? now) - now) / 1000)) }
+    case 'cooldown': return { state: 'cooldown', cooldown: clock((q.until ?? now) - now) }
+    case 'seat': return { state: 'seat' }
+    case 'offline': return { state: 'offline', why: q.why }
+    default: return { state: 'open' }
+  }
+}
+
 // ── The mode ─────────────────────────────────────────────────────────────────
 // kit: BaseballApp's build pieces (SixtyBuild). user: the account (null: a guest).
 export default function SixtyMode({ kit, user, onExit }) {
@@ -157,11 +189,11 @@ export default function SixtyMode({ kit, user, onExit }) {
   const [match, setMatch] = useState(null)
   const [result, setResult] = useState(null)
   const [leaving, setLeaving] = useState(false)
-  const [seek, setSeek] = useState(null)          // the matchmaking: null | { t0 } while looking
   const [tick, setTick] = useState(0)
   // a game this device left before it was decided (a reload, the app killed): the server booked it as a forfeit
   useEffect(() => { takeEntered('sixty') }, [])
 
+  const quick = useQuickMatch(me)
   const room = useRoomLink(match)
   const { line } = useSixtyCareer(me.uid)
   const games = useSixtyRecent(me.uid)
@@ -172,14 +204,30 @@ export default function SixtyMode({ kit, user, onExit }) {
   // ── practice: a game against the CPU at once, both sides' cards dealt by the engine ──
   const startPractice = useCallback(() => {
     const code = `P${genCode()}`
-    const clean = [cleanSixty(botCards(code, me.vid, CPU_SKILL), code, me.vid), cleanSixty(botCards(code, 'cpu', CPU_SKILL), code, 'cpu')]
-    const cards = [cardOf(clean[0], me.name), cardOf(clean[1], 'CPU')]
-    const state = newMatch({ seed: code, cards })
-    setResult(null); setSeek(null)
-    setMatch({ practice: true, code, seat: 0, vid: me.vid, secret: newSecret(), players: [{ ...me }, CPU], clean, cards, home: state.home, state })
+    const deal = practiceCards({ code, vid: me.vid, name: me.name })
+    const state = newMatch({ seed: code, cards: deal.cards })
+    setResult(null); quick.stop()
+    setMatch({ practice: true, code, seat: 0, vid: me.vid, secret: newSecret(), players: [{ ...me }, CPU], clean: deal.clean, cards: deal.cards, home: state.home, state })
     setStep('intro')
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [me])
+  }, [me]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── online: the quick match found a game → the room, the build ──
+  useEffect(() => {
+    const f = quick.q.state === 'matched' ? quick.q.match : null
+    if (!f) return
+    const seat = Number.isInteger(f.seat) && f.seat >= 0 ? f.seat : Math.max(0, (f.players ?? []).findIndex(p => p.vid === me.vid))
+    const players = [0, 1].map(i => ({ ...(f.players?.[i] ?? { name: 'Guest' }), ...(i === seat ? { self: true, cos: me.cos } : {}) }))
+    setResult(null)
+    setMatch({
+      practice: false, code: f.code, seat, vid: me.vid, key: f.key ?? null,
+      seeds: { bat: sixtySeed(f.code, me.vid, 'bat'), pit: sixtySeed(f.code, me.vid, 'pit') },
+      players, buildEnds: Date.now() + T.BUILD,
+    })
+    quick.stop({ state: 'idle' })
+    setStep('build')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [quick.q.state]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the room's clock and phase: the build's end, then the game (both cards in, or time)
   useEffect(() => {
@@ -233,15 +281,28 @@ export default function SixtyMode({ kit, user, onExit }) {
 
   // one live game per device, the presence area 'sixty' while he's looking or in an online match
   useEffect(() => {
-    if ((step === 'menu' && !seek) || match?.practice) { releaseLive(); return }
+    const seeking = ['looking', 'found', 'matched'].includes(quick.q.state)
+    if ((step === 'menu' && !seeking) || match?.practice) { releaseLive(); return }
     claimLive('sixty')
-  }, [step, seek, match?.practice])
+  }, [step, quick.q.state, match?.practice])
   useEffect(() => () => releaseLive(), [])
 
-  // ── finding a game (the matchmaking is wired after the menu's review: until then the hero only shows LOOKING) ──
-  const find = () => setSeek({ t0: Date.now() })
-  const cancel = () => setSeek(null)
-  useEffect(() => { if (!seek) return; const id = setInterval(() => setTick(t => t + 1), 1000); return () => clearInterval(id) }, [seek])
+  // the hero's live numbers: the wait, the count to the build, the cooldown's time left (a second's tick only while
+  // one of them is on screen)
+  const ticking = ['looking', 'found', 'cooldown'].includes(quick.q.state)
+  useEffect(() => { if (!ticking) return; const id = setInterval(() => setTick(t => t + 1), 1000); return () => clearInterval(id) }, [ticking])
+  useEffect(() => { if (quick.q.state === 'cooldown' && Date.now() >= quick.q.until) quick.stop() }, [tick]) // eslint-disable-line react-hooks/exhaustive-deps
+  const oppRating = useRatingOf(quick.q.state === 'found' ? quick.q.opp?.uid : null)
+  const [series, setSeries] = useState(null)
+  useEffect(() => {
+    setSeries(null)
+    if (quick.q.state !== 'found' || !quick.q.opp) return
+    let on = true
+    seriesWith({ uid: me.uid, name: me.name }, quick.q.opp).then(s0 => { if (on) setSeries(s0 ?? null) }, () => {})
+    return () => { on = false }
+  }, [quick.q.state, quick.q.opp?.uid, quick.q.opp?.name]) // eslint-disable-line react-hooks/exhaustive-deps
+  const find = () => quick.start()
+  const cancel = () => quick.stop()
 
   const toMenu = () => { setStep('menu'); setMatch(null); setResult(null); setLeaving(false); window.scrollTo({ top: 0, behavior: 'instant' }) }
   const leave = () => {
@@ -249,7 +310,7 @@ export default function SixtyMode({ kit, user, onExit }) {
     toMenu()
   }
   const quit = () => { room.net?.send({ t: 'quit' }); clearEntered(match?.code); toMenu() }
-  const rematch = () => { if (match?.practice) startPractice(); else { toMenu(); find() } }
+  const rematch = () => { if (match?.practice) startPractice(); else { toMenu(); quick.start() } }
 
   const opp = match ? match.players[1 - match.seat] : null
   const leaveSheet = leaving && (
@@ -285,13 +346,13 @@ export default function SixtyMode({ kit, user, onExit }) {
   const hero = LOOK && LOOK !== 'first' && LOOK !== 'games' ? {
     state: LOOK, looking: 3, waited: 14, opp: FX_OPP, series: null, count: 3, cooldown: '4:12',
     stakes: { win: sixtyDelta({ won: true }), loss: sixtyDelta({ won: false }) },
-  } : seek ? { state: 'looking', looking: 1, waited: Math.floor((Date.now() - seek.t0) / 1000) + tick * 0 } : { state: 'open' }
+  } : heroOf(quick.q, { oppRating, series, now: Date.now() + tick * 0 })
   return (
     <>
       <SixtyMenu
         me={me} rating={rating} line={fresh ? null : line} hero={hero} primary={!fresh && played ? 'find' : 'practice'} played={!fresh && played}
         games={fresh ? [] : games} week={LOOK_FX ? FX_WEEK : week && !week.error ? week : null} weekLeft={weekLeft()} live={LOOK_FX ? FX_LIVE : live}
-        onFind={find} onCancel={cancel} onPractice={startPractice} onRetry={find}
+        onFind={find} onCancel={cancel} onPractice={startPractice} onRetry={() => { quick.stop(); setTimeout(find, 0) }}
         onRanks={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'leaderboard' }))} onBack={onExit}
       />
     </>

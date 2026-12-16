@@ -134,7 +134,7 @@ function Keys({ hero, primary: want, onFind, onCancel, onPractice, onRetry }) {
       <div className="sxm-keys">{first ? [practice, find] : [find, practice]}</div>
       {st === 'cooldown' && <p className="sxm-why">{nameOf(hero.me)} left too many games early today</p>}
       {st === 'seat' && <p className="sxm-why">{nameOf(hero.me)} is already in a game on another screen</p>}
-      {st === 'offline' && <p className="sxm-why">Couldn't reach the game server</p>}
+      {st === 'offline' && <p className="sxm-why">{hero.why === 'full' ? 'Every game is full right now' : hero.why === 'off' ? 'Sixty Feet is closed for now' : "Couldn't reach the game server"}</p>}
     </div>
   )
 }
@@ -315,9 +315,15 @@ const BEST_SL = (() => {
 function HowBody() {
   const p = BEST_SL
   const who = p ? whoOf({ qbFull: p.name, team: p.team, espn: p.espn }) : null
-  const mph = p ? Math.round(arsenalOf5(p.attrs, p.throws).SL?.mph ?? 86) : 86
-  const card = <PitchCard t="SL" mph={mph} grade={p?.attrs?.slider ?? 9} who={who} />
-  const reveal = { pit: { cell: 'c8', node: card, who: 'THE PITCH' }, bat: { cell: 'c8', node: <PitchCard t="SL" mph={mph} grade={p?.attrs?.slider ?? 9} who={who} />, who: 'THE READ' }, read: { type: true, spot: true }, readWho: 'SAT ON IT' }
+  const ars = p ? arsenalOf5(p.attrs, p.throws) : null
+  const mph = Math.round(ars?.SL?.mph ?? 86)
+  const card = () => <PitchCard t="SL" mph={mph} grade={p?.attrs?.slider ?? 9} who={who} />
+  // the game's own reveal: the slider's trail into the spot away, the hitter's card laid over the pitch (he sat on it)
+  const reveal = {
+    pit: { cell: 'c5', node: card(), who: 'THE PITCH' }, bat: { cell: 'c5', node: card(), who: 'THE READ' },
+    read: { type: true, spot: true }, readWho: 'SAT ON IT',
+    trail: { type: 'SL', to: { x: 0.16, y: 0.74 }, M: ars?.SL?.M ?? { x: -0.25, y: -0.1 }, rel: { x: 0.1 } },
+  }
   // the beats, a few words each (the board shows the verdict itself)
   const say = [
     ['PITCHER', 'A pitch on a spot'],

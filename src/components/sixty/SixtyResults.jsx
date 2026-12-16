@@ -10,7 +10,6 @@ import { TierChip } from '../app/OnlineRecord'
 import RatingChange from '../app/RatingChange'
 import { IconFlame } from '../app/icons'
 import { EASE_OUT } from '../../lib/motion'
-import { INNINGS } from '../../lib/sixty/tune.js'
 
 const ip = outs => `${Math.floor(outs / 3)}.${outs % 3}`
 const ENDED = { walkoff: 'WALK-OFF', forfeit: 'FORFEIT', walkout: 'NO-SHOW', cap: 'TIME' }
@@ -31,7 +30,13 @@ const inningWord = (n, half) => `${half ? 'BOTTOM' : 'TOP'} ${n}${['TH', 'ST', '
 export default function SixtyResults({ match, result, onRematch, onDone }) {
   const { state, box } = result
   const mine = match.seat ?? 0, them = 1 - mine
-  const players = match.players
+  // (two players of the same name, two guests most of all, read GUEST and GUEST 2, as the game screen has them)
+  const players = (() => {
+    const ps = match.players ?? []
+    const n = [0, 1].map(i => nameOf(ps[i]))
+    if (n[0].toUpperCase() === n[1].toUpperCase()) n[1] = `${n[1]} 2`
+    return [0, 1].map(i => ({ ...(ps[i] ?? {}), name: n[i] }))
+  })()
   const won = box.winner === mine, tie = box.winner == null
   const awaySeat = 1 - box.home
   const order = [awaySeat, box.home]           // the line score reads away over home

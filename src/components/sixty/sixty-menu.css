@@ -216,3 +216,12 @@
 /* leaving a game: the sheet's few words, then STAY IN and LEAVE */
 .sxm-leave-say { margin: 0 0 14px; font-family: var(--bap-body, system-ui, sans-serif); font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.45; color: rgba(255,255,255,.8); }
 .sxm-leave-say .ntag { color: #fff; }
+/* found, on a narrow phone: the series, the stakes and the count still one line */
+@media (max-width: 400px) {
+  .sxm-stakes { flex-wrap: nowrap; gap: 10px; white-space: nowrap; }
+  .sxm-series { font-size: 16px; letter-spacing: 1.1px; }
+  .sxm-worth { gap: 5px; }
+  .sxm-worth b { font-size: 18px; margin-right: 3px; }
+  .sxm-worth small, .sxm-count small { font-size: 13px; letter-spacing: 1px; }
+  .sxm-count b { font-size: 30px; }
+}
