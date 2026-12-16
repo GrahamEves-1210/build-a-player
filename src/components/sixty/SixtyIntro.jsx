@@ -14,7 +14,7 @@ import { spectrumColor } from '../../lib/gradeColors'
 import { MLB_ATTR, BAT_TYPES } from '../../data/mlb-attrs'
 import { ovrOf } from '../../lib/sixty/core.js'
 import { arsenalOf5 } from '../../lib/sixty/arsenal.js'
-import { T } from '../../lib/sixty/tune.js'
+import { T, INNINGS } from '../../lib/sixty/tune.js'
 import { seriesWith } from '../../lib/sixtyH2H'
 import { NameTag, AvatarBadge } from '../app/NameTag'
 import { IconFlame } from '../app/icons'
@@ -88,7 +88,7 @@ export default function SixtyIntro({ match, onDone }) {
       <div className="bti-floor" aria-hidden="true"><img src="/baseballbackground.webp" alt="" draggable={false} /></div>
       <div className="bti-in">
         <motion.header className="bti-head" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
-          <span className="bti-bug"><b>SIXTY FEET</b><i>{match.practice ? 'PRACTICE, 2 INNINGS' : '2 INNINGS'}</i></span>
+          <span className="bti-bug"><b>SIXTY FEET</b><i>{match.practice ? `PRACTICE, ${INNINGS} INNINGS` : `${INNINGS} INNINGS`}</i></span>
           <span className="bti-court"><small>HOME</small>{nameOf(players[homeSeat])}</span>
           <h1 className="bti-title">{nameOf(players[mine])} VS {nameOf(players[them])}</h1>
         </motion.header>

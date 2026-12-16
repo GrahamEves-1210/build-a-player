@@ -498,6 +498,7 @@ export default function BaseballApp() {
       } else if (String(to).startsWith('mode:')) handleStartRef.current?.(String(to).slice(5), positionRef.current)
       else if (to === 'leaderboard') setPage('leaderboard')
       else if (to === 'auction' || to === 'compete') setPage('auction')
+      else if (to === 'sixty' && SIXTY_LIVE) setPage('sixty')
       else if (to === 'salarycap') handleStartRef.current?.('salarycap', positionRef.current)
       else if (to === 'squad') openSquadRef.current?.()
       else if (to === 'career') openCareerRef.current?.()

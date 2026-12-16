@@ -9,6 +9,7 @@ import { TierChip } from '../app/OnlineRecord'
 import RatingChange from '../app/RatingChange'
 import { IconFlame } from '../app/icons'
 import { EASE_OUT } from '../../lib/motion'
+import { INNINGS } from '../../lib/sixty/tune.js'
 
 const ip = outs => `${Math.floor(outs / 3)}.${outs % 3}`
 const ENDED = { walkoff: 'WALK-OFF', forfeit: 'FORFEIT', walkout: 'NO-SHOW', cap: 'TIME' }
@@ -50,7 +51,7 @@ export default function SixtyResults({ match, result, onRematch, onDone }) {
   const share = async () => {
     sfx('tap')
     const a = nameOf(players[awaySeat]), h = nameOf(players[box.home])
-    const text = `SIXTY FEET: ${a} ${box.score[awaySeat]}, ${h} ${box.score[box.home]}${box.innings > 2 ? ` (${box.innings} innings)` : ''}. Build-A-Player`
+    const text = `SIXTY FEET: ${a} ${box.score[awaySeat]}, ${h} ${box.score[box.home]}${box.innings > INNINGS ? ` (${box.innings} innings)` : ''}. Build-A-Player`
     const url = `${window.location.origin}/baseball`
     try {
       if (navigator.share) await navigator.share({ text, url })
@@ -59,7 +60,7 @@ export default function SixtyResults({ match, result, onRematch, onDone }) {
   }
   const [copied, setCopied] = useState(false)
   const head = tie ? 'TIED' : won ? 'WIN' : 'LOSS'
-  const how = ENDED[box.ended] ?? (box.innings > 2 ? `${box.innings} INNINGS` : 'FINAL')
+  const how = ENDED[box.ended] ?? (box.innings > INNINGS ? `${box.innings} INNINGS` : 'FINAL')
 
   return (
     <div className="ag-screen ag-screen--baseball btl sxr">

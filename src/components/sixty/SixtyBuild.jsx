@@ -217,7 +217,7 @@ export default function SixtyBuild({ kit, seeds, me, opp, oppN = 0, oppDone = fa
             ? locked
               ? <div className="sxb-wait"><b>CARDS IN</b><small>{oppDone ? 'FIRST PITCH COMING' : `WAITING ON ${oppName.toUpperCase()}`}</small></div>
               : <button className="ag-btn btl-btn btl-go sxb-go" onClick={() => { sfx('lock'); haptic('medium'); finish() }}>PLAY BALL</button>
-            : <p className="sxb-tip">{side === 'pit' ? 'A pitch slot only takes a pitcher who throws it.' : 'Your batter is the whole lineup and the defence behind your pitcher.'}</p>}
+            : <p className="sxb-tip">{side === 'pit' ? 'A pitch slot only takes a pitcher who throws it.' : `${me?.name || 'Guest'}'s batter is the whole lineup, and the defence behind his pitcher.`}</p>}
         </div>
       </div>
     </div>
