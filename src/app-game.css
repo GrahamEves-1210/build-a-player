@@ -9546,3 +9546,5 @@ html:not(.is-app) .ag-home .ag-stage::before {
 @media (max-width: 1023px) { .ag-positions--rows { --lab: 68px; } }
 @media (prefers-reduced-motion: reduce) { .ag-positions--rows .ag-pos-pick { transition: none; } }
 html.bap-reduce-motion .ag-positions--rows .ag-pos-pick { transition: none; }
+/* (the shorter row is centred under the longer: half a brick of room either side, owner 12-16) */
+.ag-positions--rows .ag-side-panel { box-sizing: border-box; padding-inline: calc(100% / var(--c) * var(--o, 0)); }
