@@ -246,7 +246,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     const w = winRef.current, p0 = given ?? pickRef.current
     // (nothing picked, the pitcher locks the catcher's sign)
     const p = role === 'pit' && !p0.id && signRef.current ? { id: signRef.current.pitch, cell: signRef.current.cell, boost: false, runner: false } : p0
-    if (p !== p0) setPick(p)
+    if (p !== pickRef.current) { pickRef.current = p; setPick(p) }
     if (!w || !canPick || !ready(p)) return
     const msg = role === 'pit'
       ? { t: 'call', pn: w.pn, pit: p.id === 'ibb' ? { pitch: 'FB', cell: 'c4', max: false, hold: false, ibb: true } : { pitch: p.id, cell: p.cell, max: !!p.boost, hold: !!p.runner } }
