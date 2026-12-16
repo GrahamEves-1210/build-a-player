@@ -44,7 +44,7 @@ const APP_SIM = IS_APP || APP_LOOK
 import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { createDirector } from '../lib/seasonDirector'
 import { Pulse, RecordOverlay, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
-import { leaderBoard, nflAwardLeaderLines } from '../lib/seasonFacts'
+import { leaderBoard, nflAwardLeaderLines, trueWire } from '../lib/seasonFacts'
 import { rampAdd, useRailOn } from '../lib/ads'
 import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
@@ -328,14 +328,16 @@ const META = { k: K_ATTR, ol: OL_ATTR, dl: DL_ATTR, lb: LB_ATTR, db: DB_ATTR, te
 const archOf = (kind, ovr, build, types) => { try { return ARCH[kind](ovr, build, types) } catch { return null } }
 
 // The figure in the team's uniform (the season start and nowhere else: he's been seen on the build screen)
+// (--tall: the kicker, the linemen, the linebacker and the back are drawn about 370 tall against the quarterback's
+// 240, so the app's start screen steps them down further to stand in the same room: components/app/ovh-sim.css)
 function TeamFigure({ kind, team, build }) {
   const mono = Object.fromEntries(Object.entries(build || {}).map(([k, v]) => [k, v ? { ...v, teamColor: team.color, teamColor2: team.color2, team: team.short } : v]))
   if (kind === 'wr' || kind === 'te') return <div className="simp-team-model simp-team-model--rb"><img src="/wr-silhouette.png" alt="" className="simp-sil-ghost" draggable={false} style={{ filter: 'brightness(0.55)' }} /><WRFigureOverlay build={mono} /></div>
-  if (kind === 'k') return <div className="simp-team-model" style={K_MODEL_STYLE}><img src={K_SILHOUETTE} alt="" className="simp-sil-ghost" draggable={false} /><KFigureOverlay build={mono} /></div>
-  if (kind === 'ol') return <div className="simp-team-model" style={OL_MODEL_STYLE}><img src={OL_SILHOUETTE} alt="" className="simp-sil-ghost" draggable={false} /><OLFigureOverlay build={mono} /></div>
-  if (kind === 'lb') return <div className="simp-team-model" style={LB_MODEL_STYLE}><img src={LB_SILHOUETTE} alt="" className="simp-sil-ghost" draggable={false} /><LBFigureOverlay build={mono} /></div>
-  if (kind === 'dl') return <div className="simp-team-model" style={DL_MODEL_STYLE}><img src="/dl-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><DLFigureOverlay build={mono} /></div>
-  if (kind === 'db') return <div className="simp-team-model simp-team-model--db"><img src="/db-silhouette.png" alt="" className="simp-sil-ghost" draggable={false} style={{ filter: 'brightness(0.35) drop-shadow(0 0 3px rgba(255,255,255,0.35))' }} /><DBFigureOverlay build={mono} /></div>
+  if (kind === 'k') return <div className="simp-team-model simp-team-model--tall" style={K_MODEL_STYLE}><img src={K_SILHOUETTE} alt="" className="simp-sil-ghost" draggable={false} /><KFigureOverlay build={mono} /></div>
+  if (kind === 'ol') return <div className="simp-team-model simp-team-model--tall" style={OL_MODEL_STYLE}><img src={OL_SILHOUETTE} alt="" className="simp-sil-ghost" draggable={false} /><OLFigureOverlay build={mono} /></div>
+  if (kind === 'lb') return <div className="simp-team-model simp-team-model--tall" style={LB_MODEL_STYLE}><img src={LB_SILHOUETTE} alt="" className="simp-sil-ghost" draggable={false} /><LBFigureOverlay build={mono} /></div>
+  if (kind === 'dl') return <div className="simp-team-model simp-team-model--tall" style={DL_MODEL_STYLE}><img src="/dl-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><DLFigureOverlay build={mono} /></div>
+  if (kind === 'db') return <div className="simp-team-model simp-team-model--db simp-team-model--tall"><img src="/db-silhouette.png" alt="" className="simp-sil-ghost" draggable={false} style={{ filter: 'brightness(0.35) drop-shadow(0 0 3px rgba(255,255,255,0.35))' }} /><DBFigureOverlay build={mono} /></div>
   if (kind === 'rb') return <div className="simp-team-model simp-team-model--rb"><img src="/rb-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><RBFigureOverlay build={mono} /></div>
   return <div className="simp-team-model"><img src="/qb-silhouette.webp" alt="" className="simp-sil-ghost" draggable={false} /><QBFigureOverlay build={mono} className="player-qbfig" /></div>
 }
@@ -466,7 +468,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       {/* (the milestones under the W/L strip, owner 11-30) */}
       <SeasonBoard schedule={!IS_APP} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
         {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={240} total={dr.total} playoffWins={10} /></PulseFrame>}
-        {director && <Ticker items={dr.headlines} />}
+        {director && <Ticker items={trueWire(dr.headlines, { clinched: !!playoffs, eliminated: !playoffs })} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}
         {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
       </SeasonBoard>

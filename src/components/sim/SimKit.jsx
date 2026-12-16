@@ -32,6 +32,7 @@ import { spectrumColor, letterColor } from '../../lib/gradeColors'
 import { valToGrade } from '../../utils/simulation'
 import { reducedMotion, readable } from '../simFlow'
 import { APP_ART } from '../../lib/platform'
+import { trueWire } from '../../lib/seasonFacts'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
 // a bare team code ("DAL"): never printed beside the team's badge, which carries it (owner 12-02)
@@ -830,11 +831,15 @@ export function GoatBanner({ who, rank }) {
 }
 
 // The season's story on the report: the moments as a timeline, the milestones, the wire's last lines
-export function StoryList({ story, sport = 'nfl' }) {
+// (fate: { clinched, eliminated } from the standings, so a wire line the result contradicts is not repeated here)
+export function StoryList({ story, sport = 'nfl', fate = null }) {
   if (!story) return null
   const { moments = [], milestones = [], records = [], headlines = [] } = story
-  const top = headlines.slice(-3)
+  const top = trueWire(headlines, fate).slice(-3)
   if (!moments.length && !milestones.length && !records.length && !top.length) return null
+  // a football moment is a play in the game that came next (its card read WEEK 10, VS NEW YORK after nine games):
+  // the week on its card is the week it is filed under, not the last one played
+  const wkOf = m => /\bWEEK (\d+)\b/i.exec(m.moment?.kicker ?? '')?.[1] ?? m.stop.at
   return (
     <section className="sk-sec">
       <SectionHead small>Season story</SectionHead>
@@ -848,7 +853,7 @@ export function StoryList({ story, sport = 'nfl' }) {
         ))}
         {moments.map((m, i) => (
           <div key={`m${i}`} className="bap-row sk-story-row">
-            <span className="sk-story-at">{m.stop.kind === 'playoffs' ? 'PLAYOFFS' : sport === 'bucket' ? `GM ${m.stop.at}` : `WK ${m.stop.at}`}</span>
+            <span className="sk-story-at">{m.stop.kind === 'playoffs' ? 'PLAYOFFS' : sport === 'bucket' ? `GM ${m.stop.at}` : `WK ${wkOf(m)}`}</span>
             <span className="sk-story-txt"><b>{m.moment.title}</b><br />{m.option.label}</span>
             {m.outcome ? <span className={cx('bap-chip', m.outcome.hit ? 'bap-chip--w' : 'bap-chip--l')}>{m.outcome.hit ? 'PAID OFF' : 'BACKFIRED'}</span> : <span />}
           </div>

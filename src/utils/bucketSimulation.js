@@ -423,7 +423,10 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   const EE = team?.career ? team.eraEnv ?? null : null
   const ovr = calcBucketOVR(build, types, position, false, EE?.ovrW ?? null)
   const isAllTime = gameMode === 'all-time'
-  const simRatings  = isAllTime ? ALLTIME_TEAM_RATINGS : TEAM_RATINGS
+  // (All-Time: the league read against its own average, as a squad's season is (ALLTIME_LEVEL above). On the raw
+  // all-time ratings every franchise sat at the win scale's ceiling, the standings came out with nine 60-win teams
+  // in a conference, and a 58-24 team could finish eleventh and miss the playoffs)
+  const simRatings  = isAllTime ? ALLTIME_LEVEL : TEAM_RATINGS
   const simConfElite = isAllTime ? ALLTIME_CONF_ELITE : CONF_ELITE
   // Career passes its own team (1–10 scale, moved by the roster and the year's events)
   // Otherwise its table, plus whatever a season's moments did to the team (on the same scale)

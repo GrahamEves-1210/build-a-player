@@ -19,7 +19,7 @@ import BucketFigureOverlay, { warmSkin, DEFAULT_SKIN } from './BucketFigureOverl
 import { teamHint } from '../lib/teamHint'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
-import { leaderBoard } from '../lib/seasonFacts'
+import { leaderBoard, trueWire } from '../lib/seasonFacts'
 import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import { bucketSeasonAwards, placeWord } from '../lib/bucketAwards'
@@ -810,6 +810,8 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   const { games = [], madePlayoffs, seed: rawSeed, playoffRounds = [], conference, ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, standings, team } = result
   const dr = useDirectedReveal({ director, pace: 70, onFinal, live: live && !live.booked ? live : null })
   const playinRound = playoffRounds.find(r => r.type === 'playin' && r.advanced)
+  // (the wire's playoff lines against the standings: a top-six seed has a berth, eleventh and below is out; the play-in is neither)
+  const fate = { clinched: rawSeed <= 6, eliminated: rawSeed > 10 }
   const seed = playinRound?.newSeed ?? rawSeed
   const [phase,       setPhase]       = useState('playing')   // (no Simulating season beat, owner 11-30: the season starts at once)
   const [revealed,    setRevealed]    = useState(0)
@@ -863,7 +865,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   ].filter(Boolean)
   return (
     <SimGrid rail={<>
-      {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>Enter the playoffs</PrimaryButton></ActionBar>}
+      {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>{rawSeed <= 6 ? 'Enter the playoffs' : rawSeed <= 10 ? 'Enter the play-in' : 'Season summary'}</PrimaryButton></ActionBar>}
       {plate && !allDone && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
       {!IS_APP && allDone && <StatCard r={result} name={userName} board={board} />}
       {!IS_APP && allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
@@ -878,7 +880,7 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
       <RecordHero w={w} l={shown.length - w} label={allDone ? `Final, ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
       {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={70} total={dr.total} playoffWins={44} /></PulseFrame>}
-      {director && <Ticker items={dr.headlines} />}
+      {director && <Ticker items={trueWire(dr.headlines, fate)} />}
       {/* only the moments get a card: a card per game flashed by too fast to read */}
       {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
       {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
@@ -1991,7 +1993,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
           <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts, ${bestGame.reb} reb, ${bestGame.ast} ast`, upcoming: '' }]} />
         )}
       </> },
-      result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="bucket" /> },
+      result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="bucket" fate={{ clinched: result.seed <= 6, eliminated: result.seed > 10 }} /> },
     ]}>
       <ResultHero tone={tone} eyebrow={`${team?.name ?? ''}, ${wins}–${losses}`} title={title}
         line={champion && lastSeries ? `${lastSeries.wins}–${lastSeries.losses} vs ${lastSeries.opponent?.short ?? ''} in the Finals` : lastSeries ? `${lastSeries.wins ?? lastSeries.games.filter(g => g === 'W').length}–${lastSeries.losses ?? lastSeries.games.filter(g => g === 'L').length} vs ${lastSeries.opponent?.short ?? ''}` : null}
@@ -2015,7 +2017,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
         {bestGame && (
           <GameList title="Best game" rows={[{ key: 'best', when: `G ${bestGame.g}`, logo: `/logos/nba/${bestGame.opponent}.png`, vs: bestGame.home ? 'vs' : '@', opp: bestGame.opponent, result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: `${bestGame.pts} pts, ${bestGame.reb} reb, ${bestGame.ast} ast`, upcoming: '' }]} />
         )}
-        {result.story && <StoryList story={result.story} sport="bucket" />}
+        {result.story && <StoryList story={result.story} sport="bucket" fate={{ clinched: result.seed <= 6, eliminated: result.seed > 10 }} />}
       </>}
       {sharing && shareCard && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
     </SimGrid>
