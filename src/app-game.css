@@ -9657,5 +9657,5 @@ html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:no
 /* Basketball's build on a phone: the figure, its cards and lines all sit higher, under the tabs (owner 12-16: "way too
    much open space above it"). The whole layout moves as one, so nothing in it changes place against the figure */
 @media (max-width: 768px) {
-  html:is(.is-app, .app-look) .mobile-build .sil-wrap.sil-wrap--app-bkt:not(.sil-wrap--st) { translate: 0 -28px; }
+  html:is(.is-app, .app-look) .mobile-build .sil-wrap.sil-wrap--app-bkt:not(.sil-wrap--st) { translate: 0 -12px; }   /* (-28 first, then "move it all down a bit") */
 }
