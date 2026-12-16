@@ -51,16 +51,16 @@
    field behind him, which read as a green glow and fought the site's own green.) */
 .goat-lock .gl-goat { filter: brightness(1.4) contrast(1.04) drop-shadow(0 0 .6px rgba(214,222,232,.9)); }
 
-/* ── one line: BUILD-A-PLAYER with small hyphens (owner 12-16). The line is 14.12em wide (1em = 100px of its art);
+/* ── one line: BUILD-A-PLAYER with small hyphens (owner 12-16). The line is 13.88em wide (1em = 100px of its art);
    the goat keeps his own unit (--u = 100px of his art), about half the line's width, standing on its middle. The
    letters still stand in front of him and hide where his body was cut; the badges are where the art has them ── */
 .goat-lock.goat-lock--line {
   --ll-w: 440px; --ll-gw: calc(var(--ll-w) * .5); --u: calc(var(--ll-gw) / 7.65);
-  --gx: calc((14.12em - 7.65 * var(--u)) / 2 - .5 * var(--u));
-  font-size: calc(var(--ll-w) / 14.12); width: 14.12em; height: calc(5.55 * var(--u) + 1.45em);
+  --gx: calc((13.88em - 7.65 * var(--u)) / 2 - .5 * var(--u));
+  font-size: calc(var(--ll-w) / 13.88); width: 13.88em; height: calc(5.55 * var(--u) + 1.45em);
 }
 .goat-lock--line .gl-goat { left: var(--gx); top: 0; width: calc(7.65 * var(--u)); }
-.goat-lock--line .gl-line { left: 0; top: calc(5.55 * var(--u)); width: 14.12em; filter: drop-shadow(0 .05em .07em rgba(0,0,0,.6)); }
+.goat-lock--line .gl-line { left: 0; top: calc(5.55 * var(--u)); width: 13.88em; filter: drop-shadow(0 .05em .07em rgba(0,0,0,.6)); }
 .goat-lock--line .gl-badge-bolt { left: calc(var(--gx) + .32 * var(--u)); top: calc(2.06 * var(--u)); width: calc(1.84 * var(--u)); }
 .goat-lock--line .gl-badge-arm { left: calc(var(--gx) + 5.27 * var(--u)); top: calc(.01 * var(--u)); width: calc(2.99 * var(--u)); }
 .goat-lock--line .gl-badge-brain { left: calc(var(--gx) + 6.7 * var(--u)); top: calc(2.45 * var(--u)); width: calc(2.99 * var(--u)); }
@@ -68,9 +68,17 @@
 /* (a phone: Home is drawn zoomed, so the width is taken from the brand row itself, not the window) */
 @media (max-width: 1023px) {
   .ag-home .ag-brand.ag-brand--goat:has(.goat-lock--line) { container-type: inline-size; width: 100%; }
-  .ag-home .goat-lock--line { --ll-w: min(430px, 100cqi - 36px); --ll-gw: 153px; }
+  /* (the same lockup as desktop, owner 12-16: the goat at half the line's width with all three badges; PLAY sits
+     lower for it. A short phone keeps the smaller goat and the one badge, below) */
+  .ag-home .goat-lock--line { --ll-w: min(430px, 100cqi - 36px); --ll-gw: calc(var(--ll-w) * .46); }
+  .ag-home .goat-lock--line :is(.gl-badge-bolt, .gl-badge-arm) { display: block; }
+  .ag-home .ag-brand.ag-brand--goat:has(.goat-lock--line) { margin-top: -44px; }
 }
-@media (max-width: 1023px) and (max-height: 700px) { .ag-home .goat-lock--line { --ll-w: min(400px, 100cqi - 36px); --ll-gw: 121px; } }
+@media (max-width: 1023px) and (max-height: 700px) {
+  .ag-home .goat-lock--line { --ll-w: min(400px, 100cqi - 36px); --ll-gw: 121px; }
+  .ag-home .goat-lock--line :is(.gl-badge-bolt, .gl-badge-arm) { display: none; }
+  .ag-home .ag-brand.ag-brand--goat:has(.goat-lock--line) { margin-top: -40px; }
+}
 
 /* the figure tester (dev server only: GoatLockup.jsx) */
 .gl-test { position: fixed; left: 8px; bottom: calc(var(--web-rail, 0px) + 96px); z-index: 9999; display: flex; gap: 4px; }

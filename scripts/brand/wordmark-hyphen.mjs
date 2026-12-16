@@ -15,13 +15,15 @@ const words = [[runs[0][0], runs[gaps[0]][1]], [runs[gaps[0] + 1][0], runs[gaps[
 // the letters' face and edge colours, read off the middle of a stroke and its outline
 const px = (x, y) => Array.from(data.subarray((y * W + x) * 4, (y * W + x) * 4 + 4))
 console.log('words', words, 'gaps', words[1][0] - words[0][1], words[2][0] - words[1][1], 'face', px(words[0][0] + 14, 20), px(words[0][0] + 14, H - 30), 'edge', px(words[0][0] + 1, 70))
-const GAP = 56, HW = 40, HH = 24, PAD = 4   // the space between words, the hyphen's width and height
+const GAP = 44, HW = 32, HH = 20, PAD = 4   // the space between words, the hyphen's width and height
 const OW = PAD * 2 + words.reduce((n, w) => n + w[1] - w[0], 0) + GAP * 2
 const parts = []; let x = PAD; const hy = []
 for (let i = 0; i < 3; i++) { const [a, b] = words[i]; parts.push({ input: await sharp(data, { raw: { width: W, height: H, channels: 4 } }).extract({ left: a, top: 0, width: b - a, height: H }).png().toBuffer(), left: x, top: 0 }); x += b - a; if (i < 2) { hy.push(x + (GAP - HW) / 2); x += GAP } }
 const cy = Math.round(H * 0.5 - HH / 2)
-const bars = hy.map(hx => `<rect x="${hx}" y="${cy}" width="${HW}" height="${HH}" rx="6" fill="url(#f)" stroke="#8d8f92" stroke-width="2.5"/><rect x="${hx + 3.5}" y="${cy + 3.5}" width="${HW - 7}" height="${HH - 7}" rx="3.5" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"/>`).join('')
-const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${OW}" height="${H}"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ececec"/><stop offset="1" stop-color="#d6d6d6"/></linearGradient></defs>${bars}</svg>`)
+// a hyphen drawn the way the letters are cut (read off a stroke's edge): a flat pale face, a touch darker toward the
+// foot, one bright pixel inside the edge, and the dark ring outside it that gives the letters their crisp outline
+const bars = hy.map(hx => `<rect x="${hx - 3}" y="${cy - 3}" width="${HW + 6}" height="${HH + 6}" rx="6" fill="#000" fill-opacity=".34"/><rect x="${hx - 1.5}" y="${cy - 1.5}" width="${HW + 3}" height="${HH + 3}" rx="4.5" fill="#000" fill-opacity=".38"/><rect x="${hx}" y="${cy}" width="${HW}" height="${HH}" rx="3.5" fill="#e9e9e9"/><rect x="${hx + 1}" y="${cy + 1}" width="${HW - 2}" height="${HH - 2}" rx="2.5" fill="url(#f)"/>`).join('')
+const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${OW}" height="${H}" shape-rendering="geometricPrecision"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfdfdf"/><stop offset="1" stop-color="#d4d4d4"/></linearGradient></defs>${bars}</svg>`)
 const out = sharp({ create: { width: OW, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([...parts, { input: svg, left: 0, top: 0 }])
 const buf = await out.png().toBuffer()
 await sharp(buf).webp({ lossless: true, effort: 6 }).toFile('public/brand/goat/line.webp')
