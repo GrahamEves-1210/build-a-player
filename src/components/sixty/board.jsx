@@ -144,6 +144,23 @@ export function ZoneBoard({ hand = 1, bats = 'BATS RIGHT', dots = [], rings = []
               </g>
             )
           })}
+          {/* the reveal: the pitch comes in, its colour, bending the way it breaks, to where it crossed */}
+          {reveal?.trail && (() => {
+            const t = reveal.trail, end = g.at(t.to.x, t.to.y)
+            const ex = Math.max(8, Math.min(g.W - 8, end.x)), ey = Math.max(8, Math.min(g.H - 8, end.y))
+            // (from up beyond the zone, a little to the arm side; the bend late: the control point off the break)
+            const sx = (g.f.x0 + g.f.x1) / 2 - (t.rel?.x ?? 0) * (g.f.x1 - g.f.x0) * 0.6, sy = Math.max(4, g.f.y0 - g.ch * 1.4)
+            const kx = (g.f.x1 - g.f.x0) / ZW, ky = (g.f.y1 - g.f.y0) / ZH
+            // (the bend kept to a share of the flight, so a big breaking ball bows and never loops)
+            const bx = Math.max(-0.5, Math.min(0.5, -(t.M?.x ?? 0) * kx * 1.4 / Math.max(40, Math.abs(ey - sy)))), byy = Math.max(-0.25, Math.min(0.25, (t.M?.y ?? 0) * ky * 1.4 / Math.max(40, Math.abs(ey - sy))))
+            const cx = sx + (ex - sx) * 0.55 + bx * Math.abs(ey - sy), cy = sy + (ey - sy) * 0.55 + byy * Math.abs(ey - sy)
+            return (
+              <g className="sxz-trail" style={{ '--pc': PITCH_LOOK[t.type]?.col ?? '#fff' }}>
+                <path d={`M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}`} pathLength="1" />
+                <circle cx={ex} cy={ey} r="8" />
+              </g>
+            )
+          })()}
           {/* the reveal: his look and the pitch joined, so how close the read was is a picture */}
           {reveal?.pit && reveal?.bat?.cell && !same && g.spots[reveal.pit.cell] && g.spots[reveal.bat.cell] && (
             <line className={`sxz-join${read?.type ? ' is-type' : ''}`} x1={g.spots[reveal.bat.cell].x} y1={g.spots[reveal.bat.cell].y} x2={g.spots[reveal.pit.cell].x} y2={g.spots[reveal.pit.cell].y} />
@@ -156,14 +173,28 @@ export function ZoneBoard({ hand = 1, bats = 'BATS RIGHT', dots = [], rings = []
         : <div className="sxz-card is-aside" style={{ '--cw': '54px' }}>{staged.node}</div>)}
       {g && reveal && (() => {
         // (two cards on spots next to each other would cover each other: the hitter's moves aside, across from the pitch)
-        let batPos = reveal.bat?.cell ? seat(g, reveal.bat.cell, 1, same ? 2 : 1, ontop) : null
-        const pitPos = reveal.pit ? seat(g, reveal.pit.cell, 0, same ? 2 : 1, ontop) : null
+        // (a touch smaller on the reveal, so two fit)
+        const small = p => p && { ...p, '--cw': `${Math.round(parseFloat(p['--cw']) * 0.86)}px` }
+        let batPos = small(reveal.bat?.cell ? seat(g, reveal.bat.cell, 1, same ? 2 : 1, ontop) : null)
+        let pitPos = small(reveal.pit ? seat(g, reveal.pit.cell, 0, same ? 2 : 1, ontop) : null)
         if (batPos && pitPos && !same) {
           const cw = parseFloat(pitPos['--cw']), dx = batPos.left - pitPos.left, dy = batPos.top - pitPos.top
           if (Math.abs(dx) < cw + 6 && Math.abs(dy) < cw * 1.9) batPos = { ...batPos, left: pitPos.left + (pitPos.left > g.W / 2 ? -1 : 1) * (cw + 10), top: (batPos.top + pitPos.top) / 2 }
         }
+        // every card inside the board's own area: one that would hang off an edge is moved in, a marker on its true spot
+        const marks = []
+        const inside = (p, id) => {
+          if (!p) return p
+          const cw = parseFloat(p['--cw']), hw = cw / 2 + 4, hh = cw * 0.98 + 4
+          const left = Math.max(hw, Math.min(g.W - hw, p.left)), top = Math.max(hh, Math.min(g.H - hh - 20, p.top))
+          if (Math.abs(left - p.left) > 2 || Math.abs(top - p.top) > 2) marks.push(id)
+          return { ...p, left, top }
+        }
+        pitPos = inside(pitPos, reveal.pit?.cell)
+        batPos = inside(batPos, reveal.bat?.cell)
         return (
         <>
+          {marks.map(id => g.spots[id] && <span key={`m${id}`} className="sxz-mark" style={{ left: g.spots[id].x, top: g.spots[id].y }} />)}
           {reveal.pit && <div className={`sxz-card is-flip${ontop ? ' is-under' : ''}`} style={pitPos}>{reveal.pit.node}{!ontop && <em>{reveal.pit.who}</em>}</div>}
           {reveal.bat && (reveal.bat.cell
             ? <div className={`sxz-card is-flip is-late${ontop ? ' is-over is-read' : ''}`} style={batPos}>{reveal.bat.node}<em className={ontop ? 'is-read' : ''}>{ontop ? reveal.readWho ?? 'READ IT' : reveal.bat.who}</em></div>

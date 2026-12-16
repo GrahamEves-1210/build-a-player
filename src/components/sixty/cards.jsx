@@ -95,10 +95,12 @@ export function PitchCard({ t, mph, grade, who = null, thrown = 0, stat = null, 
         </div>
         <Fit className="sxc-last" text={(who?.name ?? '').split(' ').slice(1).join(' ') || who?.name || L.name} />
         {/* today: how often, how it's done, worn; its own line, never over the picture */}
-        <span className={`sxc-tend${stat || worn ? ' has-stat' : ''}`} aria-label={`Thrown ${thrown} today${worn ? ', wearing down' : ''}`}>
-          {thrown > 0 ? <b>×{thrown}</b> : <b className="is-none" />}
-          {(stat || worn) && <em>{worn ? 'WORN' : stat}</em>}
-        </span>
+        {(thrown > 0 || stat || worn) && (
+          <span className={`sxc-tend${stat || worn ? ' has-stat' : ''}`} aria-label={`Thrown ${thrown} today${worn ? ', wearing down' : ''}`}>
+            {thrown > 0 && <b>×{thrown}</b>}
+            {(stat || worn) && <em>{worn ? 'WORN' : stat}</em>}
+          </span>
+        )}
       </div>
     </div>
   )

@@ -46,6 +46,8 @@
 .sxp em { font-style: normal; font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--sx-mute); margin-right: 2px; padding-top: 1px; }
 .sxp i { width: 7px; height: 11px; border-radius: 2px; background: rgba(255,255,255,.14); }
 .sxp i.is-in { background: var(--sx-text); }
+/* each side's own colour as a ring round its avatar (the colour its runners and its reveal card carry) */
+.sxring { display: inline-flex; border-radius: 9px; box-shadow: 0 0 0 2.5px var(--seat, transparent); flex: none; }
 /* the score bug's sides: the players' own avatars and names */
 .sxbn { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 .sxbn-n { min-width: 0; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--sx-label); font-size: 17px; letter-spacing: 1.1px; }
@@ -55,21 +57,21 @@
 .sxcb { display: inline-flex; align-items: center; gap: 8px; }
 .sxcb > b { font-family: var(--sx-display); font-weight: 400; font-size: 30px; line-height: .9; color: #fff; font-variant-numeric: tabular-nums; animation: sxcb-in .25s cubic-bezier(.2, .9, .3, 1.3) both; }
 @keyframes sxcb-in { from { transform: scale(1.25); } }
-.sxcb-o { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.sxcb-o small { font-family: var(--sx-label); font-size: 15px; letter-spacing: 1.2px; line-height: 1; color: var(--sx-text); white-space: nowrap; }
-.sxcb-pips { display: flex; gap: 3px; }
+.sxcb-o { display: flex; align-items: center; gap: 6px; }
+.sxg .sxcb-o small { font-family: var(--sx-display); font-size: 30px; letter-spacing: 0; line-height: .9; color: #fff; white-space: nowrap; }
+.sxcb-pips { display: flex; flex-direction: column; gap: 3px; }
 .sxcb-pips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.16); }
 .sxcb-pips i.is-on { background: #ff5a4f; }
 
 /* ── the role: whose job it is, the diamond, the matchup in one line ── */
-.sxrole { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--sx-line); }
-.sxd { width: 84px; height: auto; flex: none; display: block; overflow: visible; }
-.sxd-field { fill: rgba(98, 226, 159, .07); stroke: rgba(255,255,255,.18); stroke-width: 1; }
-.sxd-infield { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.35); stroke-width: 1; }
-.sxd-base { fill: #0b0f1a; stroke: rgba(255,255,255,.6); stroke-width: 1.2; }
-.sxd-base.is-on { fill: #f4c430; stroke: #f4c430; }
+.sxrole { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 0 6px; border-bottom: 1px solid var(--sx-line); }
+.sxd { width: 112px; height: auto; flex: none; display: block; overflow: visible; }
+.sxd-field { fill: rgba(98, 226, 159, .1); stroke: rgba(255,255,255,.24); stroke-width: 1; }
+.sxd-infield { fill: rgba(196, 140, 90, .2); stroke: rgba(255,255,255,.55); stroke-width: 1.4; }
+.sxd-base { fill: #f4f1e8; stroke: #0b0f1a; stroke-width: 1; }
+.sxd-base.is-on { fill: var(--rc, #f4c430); stroke: #fff; stroke-width: 1.6; }
 .sxd-home { fill: rgba(255,255,255,.75); }
-.sxd-runner { fill: var(--rc); stroke: #fff; stroke-width: 1.6; }
+.sxd-runner { fill: var(--rc); stroke: #fff; stroke-width: 1.8; }
 .sxd-ball-line { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
 .sxd-ball-line.is-fly { stroke-width: 1.8; }
 .sxd-ball-line.is-hr { stroke: #f4c430; stroke-width: 2.2; }
@@ -96,6 +98,7 @@
 .sxpr-back .sxc-tab { display: none; }
 .sxpr-back .sxc.is-back .sxc-plate { height: 25px; border-radius: 3px; }
 .sxpr-back .sxc.is-back b { display: none; }
+.sxpr-ticker { font-size: 15px; letter-spacing: 1.3px; line-height: 1; color: var(--sx-text); }
 .sxpr-coach { font-size: 15px; letter-spacing: 1.3px; line-height: 1; color: #ffd27a; }
 .sxpr-clock { position: relative; display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: visible; }
 .sxpr-clock i { position: absolute; inset: 0; border-radius: 2px; background: rgba(255,255,255,.55); transform-origin: left center; transition: transform .25s linear; }
@@ -120,6 +123,7 @@
 .sxz-name { position: absolute; z-index: 4; transform: translateX(-50%); padding: 3px 7px 2px; border-radius: 4px; background: rgba(6,9,14,.92); box-shadow: var(--sx-light); font-size: 14px; letter-spacing: 1.2px; line-height: 1; white-space: nowrap; pointer-events: none; }
 .sxz-card.is-over { z-index: 2; }
 .sxz-card em.is-read { background: #1f9e5c; color: #fff; }
+.sxz-mark { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #0b0f1a; pointer-events: none; }
 .sxz-card.is-read .sxc-plate { box-shadow: var(--sx-light), inset 0 0 0 2px var(--sx-green), 0 5px 12px rgba(0,0,0,.45); }
 /* the steps: while a card is wanted the hand is lit and the zone quiet; while a spot is wanted, the other way */
 .sxg-board { transition: opacity .18s; }
@@ -185,7 +189,7 @@
 
 /* ── the hand ── */
 .sxg-hand { flex: none; display: flex; justify-content: center; }
-.sxh { display: flex; justify-content: center; padding-top: 10px; }
+.sxh { display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; }
 .sxh-slot { width: var(--cw); padding: 0; border: 0; background: none; transition: transform .16s cubic-bezier(.2, .9, .3, 1.2), opacity .15s; }
 .sxh-slot.is-up { transform: translateY(-9px); }
 .sxh-slot.is-gone { opacity: .25; }
@@ -242,14 +246,14 @@
 .sxc-last { --min: 12px; display: block; padding: 3px calc(var(--cw) * .08) 4px; font-family: var(--sx-display); font-weight: 400; font-style: italic; text-transform: uppercase; font-size: var(--fit, 15px); line-height: 1.05; white-space: nowrap; overflow: hidden; border-top: 1px solid rgba(255,255,255,.06); }
 .sxc-last > span { white-space: nowrap; padding-right: .1em; }
 /* a narrow card (a hand of seven): the tab runs the card's full width */
-@container (max-width: 56px) { .sxc-tab { width: 100%; padding: 2px 2px 0; letter-spacing: .02em; justify-content: center; } .sxc-last { display: none; } .sxc-tend { justify-content: center; padding: 1px 2px 0; } .sxc-tend.has-stat b { display: none; } .sxc-tend em { color: var(--sx-text); } .sxc.is-act .sxc-plate, .sxc.is-back .sxc-plate { height: calc(var(--cw) * 1.16 + 19px); } }
+@container (max-width: 56px) { .sxc-tab { width: 100%; padding: 2px 2px 0; letter-spacing: .02em; justify-content: center; } .sxc-last { display: none; } .sxc-tend { justify-content: center; padding: 1px 2px 0; } .sxc-tend.has-stat b { display: none; } .sxc-tend em { color: var(--sx-text); } .sxc.is-act.is-act .sxc-plate, .sxc.is-back.is-back .sxc-plate { height: calc(var(--cw) * 1.21); } }
 /* TAKE and SWING AWAY: the tab in the sport's red, what it means on the plate */
 .sxc.is-act .sxc-tab { background: var(--sx-red); color: #fff; }
-.sxc.is-act .sxc-plate { height: calc(var(--cw) * 1.16 + 41px); align-items: center; justify-content: center; background: var(--bap-s2, #121825); }
+.sxc.is-act .sxc-plate { height: calc(var(--cw) * 1.16 + 22px); align-items: center; justify-content: center; background: var(--bap-s2, #121825); }
 .sxc-word { font-family: var(--sx-display); font-weight: 400; font-style: italic; font-size: calc(var(--cw) * .3); line-height: 1.02; text-align: center; text-transform: uppercase; }
 /* face down: the plate dark, hatched, the mark */
 .sxc.is-back .sxc-tab { background: #2a3140; }
-.sxc.is-back .sxc-plate { height: calc(var(--cw) * 1.16 + 41px); align-items: center; justify-content: center; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.06) 0 2px, transparent 2px 8px), #141b27; }
+.sxc.is-back .sxc-plate { height: calc(var(--cw) * 1.16 + 22px); align-items: center; justify-content: center; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.06) 0 2px, transparent 2px 8px), #141b27; }
 .sxc.is-back b { font-family: var(--sx-display); font-weight: 400; font-style: italic; font-size: calc(var(--cw) * .3); color: rgba(255,255,255,.5); }
 
 /* the card under the finger */
@@ -289,12 +293,12 @@
   .sxg .sk-bug-round { font-size: 17px; }
   .sxg .sk-bug-score { font-size: 28px; }
   .sxg .sk-bug-meter { display: none; }
-  .sxd { width: 64px; }
+  .sxd { width: 88px; }
   .sxrole-title b { font-size: 21px; }
   .sxrole-line { font-size: 13px; }
   .sxpr-row { height: 26px; }
   .sxpr-say { font-size: 23px; }
-  .sxcb > b { font-size: 28px; }
+  .sxg .sxcb > b, .sxg .sxcb-o small { font-size: 26px; }
   .sxg-keys, .sxg-keys .ag-icon-btn, .sxk-tog, .sxk-lock.ag-btn { height: 48px; }
   .sxg-keys .ag-icon-btn { width: 46px; }
 }
@@ -315,7 +319,7 @@
 .sxg.is-desk .sxl3-tab { height: 28px; font-size: 17px; }
 .sxg.is-desk .sxl3-why { height: 28px; }
 .sxg.is-desk .sxl3-why em, .sxg.is-desk .sxl3-why small { font-size: 16px; }
-.sxg.is-desk .sxcb > b { font-size: 40px; }
+.sxg.is-desk .sxcb > b, .sxg.is-desk .sxcb-o small { font-size: 36px; }
 /* the at-bat, pitch by pitch: its real header, plain rows */
 .sxlog { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .sxlog-h { margin: 6px 0 8px; font-family: var(--sx-display); font-weight: 400; font-size: 26px; letter-spacing: .3px; line-height: 1; text-transform: uppercase; }
@@ -328,3 +332,45 @@
 .sxlog li em.is-good { color: var(--sx-green); }
 .sxlog li em.is-bad { color: #ff8a7a; }
 .sxlog-none { margin: 0; padding: 12px 0; border-top: 1px solid var(--sx-line); font-size: 16px; letter-spacing: 1.4px; color: var(--sx-mute); }
+
+/* ── the reveal's moments (each short; off under Reduce Motion) ── */
+/* the pitch coming in: its colour, its break, to where it crossed (0.36 s); the cards turn over after it */
+.sxz-trail path { fill: none; stroke: var(--pc); stroke-width: 4; stroke-linecap: round; opacity: .9; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sxz-draw .36s cubic-bezier(.3, .1, .6, 1) forwards; }
+.sxz-trail circle { fill: var(--pc); stroke: #0b0f1a; stroke-width: 2; opacity: 0; animation: sxz-land .2s .34s ease-out forwards; }
+@keyframes sxz-draw { to { stroke-dashoffset: 0; } }
+@keyframes sxz-land { from { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1.8); } to { opacity: 1; transform-box: fill-box; transform-origin: center; transform: none; } }
+/* the cards turn over with weight, a hit of the pitch's colour as they land */
+.sxz-card.is-flip { animation: sxz-flipw .42s .32s cubic-bezier(.3, 1.4, .5, 1) both; }
+.sxz-card.is-late { animation-delay: .44s; }
+@keyframes sxz-flipw { 0% { opacity: 0; transform: translate(-50%, -50%) rotateY(90deg) scale(.86); } 60% { opacity: 1; transform: translate(-50%, -50%) rotateY(-10deg) scale(1.05); } 100% { opacity: 1; transform: translate(-50%, -50%); } }
+.sxz-card.is-flip .sxc-plate { animation: sxz-hit .5s .62s ease-out both; }
+/* (a card off to the side turns over in place) */
+.sxz-card.is-aside.is-flip { animation-name: sxz-flip-aside; }
+@keyframes sxz-hit { from { box-shadow: var(--sx-light), inset 0 0 0 3px var(--pc, #fff), 0 5px 12px rgba(0,0,0,.45); } }
+/* the verdict lands like a broadcast stamp */
+.sxl3-tab { animation: sxl3-stamp .3s .3s cubic-bezier(.2, 1.3, .5, 1) both; }
+@keyframes sxl3-stamp { from { opacity: 0; transform: scale(1.9) rotate(-6deg); } }
+/* the diamond: the ball's head as it goes, the scoring flash */
+.sxd-ballhead { fill: #fff; stroke: #0b0f1a; stroke-width: 1; }
+.sxd-score circle { fill: none; stroke: var(--rc, #f4c430); stroke-width: 2; }
+.sxd-score text { font-family: var(--sx-display); font-size: 13px; fill: #fff; }
+/* the moments: a tap skips them */
+.sxmo { pointer-events: auto; cursor: pointer; }
+/* the half-inning: the two sides' plates facing each other */
+.sxmo-vs { display: flex; align-items: center; gap: 12px; margin: 6px 0 2px; animation: sxmo-in .3s .1s ease-out both; }
+.sxmo-plate { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; padding: 10px 10px 9px; border-radius: 8px; background: rgba(255,255,255,.05); box-shadow: var(--sx-light), inset 0 0 0 2px var(--seat, transparent); }
+.sxmo-plate small { font-size: 14px; letter-spacing: 1.4px; color: var(--sx-mute); }
+.sxmo-plate strong { font-family: var(--sx-display); font-weight: 400; font-size: 20px; line-height: 1; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sxmo-plate i { font-style: normal; font-family: var(--sx-display); font-size: 28px; line-height: 1; }
+.sxmo-vs > span { font-size: 18px; letter-spacing: 2px; color: var(--sx-mute); }
+.sxmo.is-half b { font-size: clamp(38px, 11vw, 72px); }
+/* the strikeout: STRIKE THREE stamped over the zone */
+.sxmo.is-k { background: rgba(9, 13, 22, .55); }
+.sxmo.is-k b { font-size: clamp(44px, 14vw, 90px); transform: rotate(-4deg); }
+.sxmo.is-k.is-good b { color: var(--sx-green); }
+.sxmo.is-k.is-bad b { color: #ff5a4f; }
+/* the final */
+.sxmo.is-final b { font-size: clamp(40px, 12vw, 80px); }
+.sxmo.is-final .sxmo-final { font-family: var(--sx-display); font-size: 56px; line-height: 1; }
+.sxmo.is-final em { color: var(--sx-text); }
+@media (prefers-reduced-motion: reduce) { .sxz-trail path, .sxz-trail circle, .sxz-card.is-flip, .sxz-card.is-flip .sxc-plate, .sxl3-tab, .sxmo-vs, .sxmo b { animation: none !important; opacity: 1; stroke-dashoffset: 0; } }

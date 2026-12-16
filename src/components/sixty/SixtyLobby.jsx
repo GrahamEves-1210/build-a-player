@@ -35,7 +35,7 @@ import { sfx, haptic } from '../../lib/juice'
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { sixtySeed, cleanSixty, cardOf, botCards } from '../../lib/sixty/core.js'
 import { newMatch, simGame, boxScore } from '../../lib/sixty/engine.js'
-import { T } from '../../lib/sixty/tune.js'
+import { T, INNINGS } from '../../lib/sixty/tune.js'
 import { PROTO_V } from '../../lib/sixty/proto.js'
 import { keepGame, useSixtyRecord } from '../../lib/sixtyH2H'
 import { NameTag, AvatarBadge, Entrance } from '../app/NameTag'
@@ -168,7 +168,7 @@ export default function SixtyMode({ kit, user, onExit }) {
   const [notice, setNotice] = useState(null)
   const [leaving, setLeaving] = useState(false)
   // a game this device left before it was decided (a reload, the app killed): the server booked it as a forfeit
-  useEffect(() => { if (takeEntered('sixty')) setNotice('Your last Sixty Feet game ended when you left it. It went down as a forfeit.') }, [])
+  useEffect(() => { if (takeEntered('sixty')) setNotice('The last Sixty Feet game was left before the end. It went down as a forfeit.') }, [])
 
   const lobby = useSixtyLobby(step === 'lobby', me)
   const room = useRoomLink(match)
@@ -340,17 +340,17 @@ function SixtyHub({ me, notice, onNotice, onJoin, onPractice, onBack }) {
       <summary>HOUSE RULES</summary>
       <ul>
         <li><span>Each player builds a <b>batter</b> and a <b>pitcher</b> from his own spins: 4:00 for both cards. A pitch slot only takes a pitcher who throws it.</span></li>
-        <li><span>Your batter is your whole lineup, every runner, and the defence behind your pitcher. The roles swap every half-inning.</span></li>
-        <li><span><b>2 innings</b>, 3 outs a half. Tied after two: extra innings with a runner on second. Home is a coin flip.</span></li>
-        <li><span>Every pitch, the pitcher calls the pitch and the spot, the hitter calls what he's sitting on and where, both on a 7-second clock. Then the pitch, and the hitter times his swing.</span></li>
+        <li><span>The batter card is the whole lineup, every runner, and the defence behind the pitcher. The roles swap every half-inning.</span></li>
+        <li><span><b>{INNINGS} innings</b>, 3 outs a half. Tied after {INNINGS}: extra innings with a runner on second. Home is a coin flip.</span></li>
+        <li><span>Every pitch, both players pick in secret on a {Math.round(T.CALL_MS / 1000)}-second clock: the pitcher plays a pitch card on a spot, the hitter plays the pitch he expects on the spot he's looking at, or takes, or swings away. Then both cards turn over and the pitch plays out. Each at-bat opens at the count it has already worked to.</span></li>
         <li><span>Leave or go quiet for 20 seconds and it's a forfeit. Quitting games early sits you out for a while.</span></li>
-        <li><span>PRACTICE is the same game against the CPU. Nothing on your record.</span></li>
+        <li><span>PRACTICE is the same game against the CPU. Nothing goes on the record.</span></li>
       </ul>
     </details>
   )
   const record = (
     <section className="sxh-record" aria-label="Sixty Feet record">
-      <div className="btl-sec"><span className="btl-sec-title">YOUR RECORD</span></div>
+      <div className="btl-sec"><span className="btl-sec-title">RECORD</span></div>
       <div className="sxh-cells">
         <span><b>{rec.wins}–{rec.losses}</b><small>RECORD</small></span>
         <span><b>{rec.games ? `${Math.round((rec.wins / rec.games) * 100)}%` : '–'}</b><small>WIN %</small></span>
@@ -385,7 +385,7 @@ function SixtyHub({ me, notice, onNotice, onJoin, onPractice, onBack }) {
                 <span className="btl-mode-lit" aria-hidden="true" />
                 <b className="btl-mode-tag">1V1</b>
                 <span className="btl-mode-txt">
-                  <span className="btl-mode-line">BAT AND PITCH, 2 INNINGS</span>
+                  <span className="btl-mode-line">BAT AND PITCH, {INNINGS} INNINGS</span>
                   {n ? <span className="btl-mode-n"><i className="btl-dot" aria-hidden="true" />{n} SEARCHING</span> : <span className="btl-mode-n">ROLES SWAP EVERY HALF</span>}
                 </span>
               </div>
