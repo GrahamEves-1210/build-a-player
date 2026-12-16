@@ -124,3 +124,10 @@
 /* switching to baseball: its tile fills in its red like the others' (and keeps the top light) */
 :is(html.is-app.ag-sport-leaving[data-sport-to="baseball"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="baseball"] .ag-home) .ag-sport .ag-sport-btn--baseball.ag-sport-btn { background: var(--q) !important; color: var(--q-ink) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
 :is(html.is-app.ag-sport-leaving[data-sport-to="baseball"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="baseball"] .ag-home) .ag-sport .ag-sport-thumb { background: #c8102e !important; }
+
+/* soccer's build screen: the keys that were still its old chalk white take the sport's blue with white type, like SPIN
+   on a computer (owner 12-16: "missed some colors for soccer like mobile spin"): the phone's SPIN key, the position
+   chip in the top bar, and the big keys that read the old --btn-* set (SIMULATE SEASON) */
+:is(html.is-app, html.dev-brand).is-soccer, :is(html.is-app, html.dev-brand) [data-sport="soccer"] { --btn-start: #1a20b8; --btn-end: #0E1290; --btn-glow: rgba(14, 18, 144, .3); --btn-txt: #fff; }
+:is(html.is-app, html.dev-brand) [data-sport="soccer"] .drop-bar-spin:not(.is-pick), :is(html.is-app, html.dev-brand).is-soccer .drop-bar-spin:not(.is-pick) { background: #0E1290 !important; color: #fff !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+:is(html.is-app, html.dev-brand) [data-sport="soccer"] .nav-pos-badge, :is(html.is-app, html.dev-brand).is-soccer .nav-pos-badge { background: #0E1290; color: #fff; }
