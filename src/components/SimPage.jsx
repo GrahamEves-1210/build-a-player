@@ -827,7 +827,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
           <GameList title="Best game" rows={[{ key: 'best', when: `WK ${bestGame.wk}`, logo: TEAM_OF[bestGame.opponent]?.logo, vs: bestGame.home === false ? '@' : 'vs', opp: nickOf(bestGame.opponent), result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: bestLine(kind, bestGame), upcoming: '' }]} />
         )}
       </> },
-      result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="nfl" /> },
+      result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="nfl" fate={{ clinched: !!result.playoffs, eliminated: !result.playoffs }} /> },
     ]} railTab={IS_APP ? 'Legacy' : null}>
       <ResultHero tone={tone} eyebrow={`${team?.name ?? ''}, ${wins}–${losses}`} title={title}
         line={lastPo ? `${lastPo.won ? 'W' : 'L'} ${lastPo.mySc}–${lastPo.oppSc}${lastPo.overtime ? ' OT' : ''} ${lastPo.home || /^super bowl/i.test(lastPo.round) ? 'vs' : 'at'} ${lastPo.opponent}` : null}
@@ -854,7 +854,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
         {bestGame && (
           <GameList title="Best game" rows={[{ key: 'best', when: `WK ${bestGame.wk}`, logo: TEAM_OF[bestGame.opponent]?.logo, vs: bestGame.home === false ? '@' : 'vs', opp: nickOf(bestGame.opponent), result: bestGame.won == null ? null : bestGame.won ? 'W' : 'L', score: bestGame.mySc != null ? `${bestGame.mySc}–${bestGame.oppSc}` : '', line: bestLine(kind, bestGame), upcoming: '' }]} />
         )}
-        {result.story && <StoryList story={result.story} sport="nfl" />}
+        {result.story && <StoryList story={result.story} sport="nfl" fate={{ clinched: !!result.playoffs, eliminated: !result.playoffs }} />}
       </>}
       {sharing && shareCard && <SeasonShareSheet card={shareCard} onClose={() => setSharing(false)} />}
     </SimGrid>

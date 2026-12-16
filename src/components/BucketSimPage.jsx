@@ -450,7 +450,7 @@ function NBAPlayoffGame({ gameNum, seriesName, oppShort, myColor, myShort, myFin
 
 // ─── ScreenTeamSpin ────────────────────────────────────────────────────────────
 // anyTeam: every team is on offer (Squad Builder), not only the build's
-export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTeam = false, eyebrow = 'Simulate Season', subheading = 'From the build', onCancel = null }) {
+export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTeam = false, eyebrow = 'Simulate Season', subheading = 'From the build', onCancel = null, onClose = null }) {
   useLayoutEffect(() => rampNoLeftRail(), [])   // (a spin: no left rail while it's up, lib/ads.js)
   const tapGuard = useTapGuard()   // the second tap on Simulate isn't a spin
   const [phase,      setPhase]      = useState('idle')
@@ -511,6 +511,7 @@ export function TeamSpinModal({ isCustomMode, onTeamSelected, build = {}, anyTea
   return (
     <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
       <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={cardStyle}>
+        {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>}
         <div className="tpm-eyebrow">{eyebrow}</div>
         <div className="tpm-heading">{mode === 'pick' ? 'Pick a Team' : 'Spin a Team'}</div>
 

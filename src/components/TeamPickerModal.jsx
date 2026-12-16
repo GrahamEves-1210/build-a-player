@@ -172,7 +172,8 @@ function SlotReel({ items, spinning, idle, onStop, target = null }) {
 // anyTeam: every team is on offer (Squad Builder), not only the build's
 // teams / teamOf (College Football): the schools on offer, and which of them a build's trait came from
 // onCancel (College Football's transfer): a way back out before a team is chosen; without it the modal is as it was
-export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, anyTeam = false, eyebrow = 'Simulate Season', teams = NFL_TEAMS, teamOf = c => c.team, onCancel = null }) {
+// onClose (Simulate Season): the close key in the card's corner, back to the build, until the wheel is spun or a team is picked
+export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, anyTeam = false, eyebrow = 'Simulate Season', teams = NFL_TEAMS, teamOf = c => c.team, onCancel = null, onClose = null }) {
   useLayoutEffect(() => rampNoLeftRail(), [])   // (a spin: no left rail while it's up, lib/ads.js)
   const tapGuard = useTapGuard()   // the second tap on Simulate isn't a spin
   const [phase, setPhase]       = useState('idle')
@@ -233,6 +234,7 @@ export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, 
   return (
     <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
       <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={cardStyle}>
+                {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>}
         <div className="tpm-eyebrow">{eyebrow}</div>
         <div className="tpm-heading">{mode === 'pick' ? 'Pick a Team' : 'Spin a Team'}</div>
 

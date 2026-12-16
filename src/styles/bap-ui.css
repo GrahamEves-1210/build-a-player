@@ -325,6 +325,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 @media (hover: hover) and (pointer: fine) { .bap-btn--primary:not(:disabled):hover { background: var(--bap-btn-fill); filter: brightness(1.06); } }
 .bap-btn--lg { height: 56px; font-size: var(--bap-l-1); letter-spacing: 2.6px; }
+@media (max-width: 480px) { .bap-btn--lg.is-long { font-size: 19px; letter-spacing: 1.6px; } .bap-btn--lg.is-xlong { font-size: 17px; letter-spacing: 1.2px; } }   /* (a long label on a phone: sim/SimKit.jsx PrimaryButton) */
 .bap-btn--sm { height: 40px; padding: 0 14px; border-radius: 10px; font-size: var(--bap-l-4); letter-spacing: 1.8px; }
 .bap-btn--block { display: flex; width: 100%; }
 .bap-btn--square { flex: 0 0 auto; width: 64px; padding: 0; flex-direction: column; gap: 3px; font-size: var(--bap-l-6); letter-spacing: 1.6px; }   /* Share beside SIMULATE */

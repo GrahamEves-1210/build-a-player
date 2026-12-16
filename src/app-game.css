@@ -4477,6 +4477,7 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .drop-slots .ag-slot { min-width: 0; padding: 3px 0 2px; }
 .drop-slots .ag-slot-lbl { font-size: 9.5px; letter-spacing: .3px; }
 .drop-slots .ag-slot-val { font-size: 13px; min-height: 14px; }
+.drop-slots .ag-slot.is-blind .ag-slot-lbl { color: #fff; }   /* (GRADES OFF: a filled slot in the hidden chips' grey, its name in white) */
 .drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #04140e); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px color-mix(in srgb, var(--fb-btn-bot) 35%, transparent); }
 .drop-bar-spin:not(:disabled):active { transform: scale(.96); }
 .drop-bar-spin.is-pick { background: linear-gradient(180deg, #ffe39a, #f5c542); color: #1d1503; animation: drop-pick 1.6s ease-in-out infinite; }

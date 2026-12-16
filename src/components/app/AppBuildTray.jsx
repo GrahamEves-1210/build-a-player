@@ -22,6 +22,12 @@ import { spectrumColor } from '../../lib/gradeColors'
 //   <FlipEdge>      the old card edge (kept for the website's layout)
 //   <BuildComplete> the moment the last slot fills: OVR counts up, then the build side
 
+// the spin's grades switch (SpinScreen.jsx setGradesHidden: 'bap-hide-grades' + 'bap:grades'), as SlotCard reads it
+function useGradesHidden() {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem('bap-hide-grades') === 'true' } catch { return false } })
+  useEffect(() => { const on = e => setHidden(!!e.detail); window.addEventListener('bap:grades', on); return () => window.removeEventListener('bap:grades', on) }, [])
+  return hidden
+}
 const gradeColor = spectrumColor   // one shade a step (lib/gradeColors.js)   // rounded like the letter (valToGrade)
 const FLIPS_KEY = 'ag_flips'
 const flipCount = () => { try { return +localStorage.getItem(FLIPS_KEY) || 0 } catch { return 0 } }
@@ -349,6 +355,7 @@ export function DropBar({ open, setOpen, build, types, attrMap, waiting = null, 
     window.addEventListener('scroll', on, true); window.addEventListener('resize', on)
     return () => { ro.disconnect(); window.removeEventListener('scroll', on, true); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
   }, [])
+  const noGrades = useGradesHidden()
   const drag = useDrag(open, setOpen)
   const toggle = () => { if (complete && !open) return; setOpen(!open) }
   const barRef = el => { bar.current = el; drag(toggle)(el) }
@@ -359,9 +366,11 @@ export function DropBar({ open, setOpen, build, types, attrMap, waiting = null, 
         {types.map(t => {
           const chip = build[t]
           return (
-            <span key={t} className={`ag-slot${chip ? ' is-filled' : ''}${fresh === t ? ' is-fresh' : ''}`} style={chip ? { '--g': gradeColor(chip.val) } : undefined}>
+            // (GRADES OFF: the tile says the slot is filled and nothing else. It kept its grade's letter and colour
+            // while the cards and the spin's chips hid theirs)
+            <span key={t} className={`ag-slot${chip ? ' is-filled' : ''}${chip && noGrades ? ' is-blind' : ''}${fresh === t ? ' is-fresh' : ''}`} style={chip ? { '--g': noGrades ? '#64748b' : gradeColor(chip.val) } : undefined}>
               <span className="ag-slot-lbl">{attrMap?.[t]?.shortLabel ?? t.slice(0, 3).toUpperCase()}</span>
-              <span className="ag-slot-val">{chip ? valToGrade(chip.val) : ''}</span>
+              <span className="ag-slot-val">{chip && !noGrades ? valToGrade(chip.val) : ''}</span>
             </span>
           )
         })}

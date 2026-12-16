@@ -18,7 +18,7 @@
 //               GoatMiss, GoatBanner, RankList), StoryList
 //   Sheets      SheetShell (bottom sheet on a phone, a centred sheet on a computer, always a close button)
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import './simKit.css'
 import '../app/ovh-sim.css'
@@ -127,16 +127,22 @@ export function SimGrid({ rail = null, children, className = '', tabs = null, ma
   const phoneApp = usePhoneApp()
   const live = (Array.isArray(tabs) ? tabs : []).filter(Boolean)   // (tabs={IS_APP && [...]}: the website keeps its page)
   const [tab, setTab] = useState('main')
+  const keys = ['main', ...live.map(t => t.key), ...(railTab && rail ? ['rail'] : [])]
+  const on = keys.includes(tab) ? tab : 'main'
+  const bodyRef = useRef(null)
+  useLayoutEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0 }, [on])   // (each tab opens at its top, as it did when the body was remade per tab)
   if (phoneApp && (live.length || (railTab && rail))) {
-    const keys = ['main', ...live.map(t => t.key), ...(railTab && rail ? ['rail'] : [])]
-    const on = keys.includes(tab) ? tab : 'main'
     const railShown = railTab ? on === 'rail' : on === 'main'
     return (
       <div className={cx('sk-grid sk-grid--tabs', className)}>
         <Segmented id="sk-tabs" variant="line" size="sm" className="sk-tabs" value={on} onChange={setTab}
           options={[{ key: 'main', label: mainLabel }, ...live.map(t => ({ key: t.key, label: t.label, badge: t.badge })), ...(railTab && rail ? [{ key: 'rail', label: railTab }] : [])]} />
-        <div className="sk-tabbody ovh-scroll" key={on}>
-          {on === 'main' ? <div className="sk-main">{children}</div> : on === 'rail' ? null : <div className="sk-main sk-tabpage">{live.find(t => t.key === on).node}</div>}
+        {/* (the first tab stays mounted while another is open: it holds the live game, which played again from the
+            kickoff, to a different score at the same clock, each time its tab was left and come back to, even after
+            FINAL; the Scoring tab beside it is fed by that game as it runs) */}
+        <div className="sk-tabbody ovh-scroll" ref={bodyRef}>
+          <div className="sk-main" hidden={on !== 'main'}>{children}</div>
+          {on !== 'main' && on !== 'rail' && <div className="sk-main sk-tabpage" key={on}>{live.find(t => t.key === on).node}</div>}
           {/* (the rail: its action bar on every tab, the rest of it where it belongs) */}
           {rail && <aside className={cx('sk-rail', !railShown && 'is-away')}>{rail}</aside>}
         </div>
@@ -188,8 +194,11 @@ export function ActionBar({ children, note = null, className = '' }) {
     </div>
   )
 }
+// (a long label steps its type down on a phone so it fits the key: "NEXT UP: CONFERENCE CHAMPIONSHIP" ran off both
+// ends of it at 390 wide; styles/bap-ui.css .bap-btn--lg.is-long)
+const keyFit = c => { const n = typeof c === 'string' ? c.length : 0; return n > 34 ? 'is-xlong' : n > 24 ? 'is-long' : '' }
 export const PrimaryButton = ({ children, onClick, className = '', ...rest }) => (
-  <button type="button" className={cx('bap-btn bap-btn--primary bap-btn--lg bap-btn--block', className)} onClick={onClick} {...rest}>{children}</button>
+  <button type="button" className={cx('bap-btn bap-btn--primary bap-btn--lg bap-btn--block', keyFit(children), className)} onClick={onClick} {...rest}>{children}</button>
 )
 export const ShareSquare = ({ onClick, label = 'Share' }) => (
   <button type="button" className="bap-btn bap-btn--square sk-share" onClick={onClick} aria-label={label}>{Ico.share}<span>{label}</span></button>

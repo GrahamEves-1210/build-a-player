@@ -1785,7 +1785,7 @@ export default function App() {
       {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build') && <BuildComplete complete={buildComplete} ovr={completeOvr} name={completeName} build={build} types={activeTypes} attrMap={currentAttrMap} />}
 
       {!parked && showTeamPicker && (
-        <TeamPickerModal onSelect={handleTeamPicked} isPlus={isCustomMode} build={build} />
+        <TeamPickerModal onSelect={handleTeamPicked} isPlus={isCustomMode} build={build} onClose={() => setShowTeamPicker(false)} />
       )}
       {!parked && squadPick && page === 'squad-build' && <TeamPickerModal onSelect={squadPicked} anyTeam eyebrow="Squad Builder" build={build} />}
 
