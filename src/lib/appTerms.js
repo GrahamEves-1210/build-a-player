@@ -109,6 +109,9 @@ const MODAL = /\b(will|would|can|could|to|did|does|do|should|might|may|must|let|
 function singular(verb, str, at) {
   if (!verb) return ''
   if (MODAL.test(str.slice(Math.max(0, at - 16), at))) return verb
+  // (the second of two teams: "Falcons and Saints have been rivals" is two places and stays plural, "Atlanta and New
+  // Orleans have"; the verb was made singular for the nearer one and read "has been rivals", audit 12-15)
+  if (/\b(?:and|AND)\s+(?:the\s+|THE\s+)?$/.test(str.slice(Math.max(0, at - 12), at))) return verb
   const w = verb.slice(1), up = w === w.toUpperCase(), l = w.toLowerCase()
   const one = VERB[l] ?? (/(s|sh|ch|x|z)$/.test(l) ? l + 'es' : /[^aeiou]y$/.test(l) ? l.slice(0, -1) + 'ies' : l + 's')
   return ' ' + (up ? one.toUpperCase() : one)

@@ -2766,7 +2766,7 @@ function Playoffs({ c, setCareer, onBook }) {
               ))}
             </div>
             <b>{x.won ? (x.name === S.final ? 'Champions.' : `Through to the ${po.rounds[po.rounds.findIndex(r => r.name === x.name) + 1]?.name ?? 'next round'}.`) : `Season over in the ${x.name}.`}</b>
-            <small>{GAME_LINE[c.pos]?.(x) ?? ''}{x.perGame ? ' a game' : ''}, {x.auto ? (x.series && seriesWent(x) ? `${x.won ? 'won it' : 'lost it'} in ${seriesWent(x)}` : x.won ? 'won it' : 'lost it') : `the moment went ${!(x.hit ?? x.score >= 0.5) ? 'wrong' : x.score >= 0.85 ? 'perfectly' : 'right'}`}{x.swing ? <>, {x.swing}</> : null}</small>
+            <small>{GAME_LINE[c.pos]?.(x) ?? ''}{x.perGame ? ' a game' : ''}, {x.auto ? (x.series && seriesWent(x) ? `${x.won ? 'won it' : 'lost it'} in ${seriesWent(x)}` : x.won ? 'won it' : 'lost it') : (!(x.hit ?? x.score >= 0.5) ? 'came up short on the big play' : x.score >= 0.85 ? 'made the play of the game' : 'made the big play')   /* (said the way a recap says it, not "the moment went wrong": audit 12-15) */}{x.swing ? <>, {x.swing}</> : null}</small>
           </div>
         )}
         {po.stage === 'done'
