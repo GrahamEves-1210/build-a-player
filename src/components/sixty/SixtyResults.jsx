@@ -34,7 +34,9 @@ export default function SixtyResults({ match, result, onRematch, onDone }) {
   const awaySeat = 1 - box.home
   const order = [awaySeat, box.home]           // the line score reads away over home
   const kp = useMemo(() => keyPlay(state, box), [state, box])
-  const rated = result.rated?.[mine] ?? null
+  // (a guest's rating comes back null, with only the change: nothing to show, and RatingChange needs a number)
+  const rated0 = result.rated?.[mine] ?? null
+  const rated = rated0 && rated0.rating != null ? rated0 : null
   const streak = result.streaks?.[mine] ?? null
   const [rc, setRc] = useState(false)
   const played = useRef(false)
