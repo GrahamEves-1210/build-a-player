@@ -57,12 +57,12 @@ OUT = [(488, 912), (496, 900), (532, 891), (568, 892), (596, 887), (628, 894), (
 MID = [(456, 923), (500, 920), (560, 923), (620, 929), (684, 926), (720, 920)]
 c1 = np.zeros((1254, 1254), np.uint8); cv2.polylines(c1, [np.int32(OUT)], True, 255, 4, cv2.LINE_AA)
 c2 = np.zeros((1254, 1254), np.uint8); cv2.polylines(c2, [np.int32(MID)], False, 255, 12, cv2.LINE_AA)
-rs = np.maximum(cv2.GaussianBlur(c1, (0, 0), 1.6).astype(np.float32) / 255 * 0.5, cv2.GaussianBlur(c2, (0, 0), 6).astype(np.float32) / 255 * 0.32)
+rs = np.maximum(cv2.GaussianBlur(c1, (0, 0), 1.6).astype(np.float32) / 255 * 0.24, cv2.GaussianBlur(c2, (0, 0), 6).astype(np.float32) / 255 * 0.32)
 k = 183.59 / 1254 * S; rs = cv2.warpAffine(rs, np.float32([[k, 0, (236.21 - x0) * S], [0, k, (40.21 - y0) * S]]), (L.shape[1], L.shape[0]), flags=cv2.INTER_LINEAR)
 shadow = np.maximum(shadow, rs)
 big = big * (1 - fm[..., None]) + 52 * fm[..., None]
 # (owner 12-16: at the visor's far end the art's side strap showed over the glass; the visor shows there instead)
-nod = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(nod, [np.int32([((x - x0) * S, (y - y0) * S) for x, y in [(364, 116), (380, 116), (380, 166), (353, 166), (357, 150), (363, 135)]])], 255)
+nod = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(nod, [np.int32([((x - x0) * S, (y - y0) * S) for x, y in [(353, 114), (380, 114), (380, 168), (343, 168), (346, 150), (351, 132)]])], 255)
 detail = detail * (1 - cv2.GaussianBlur(nod, (0, 0), 2).astype(np.float32) / 255)
 alpha = (cage + fm * shadow) * (1 - lens) + allm * lens * detail
 # (owner 12-16: a black scrap of the art hung under the cage's lower bar on the neck; cleared here, Visor3d paints skin there)
