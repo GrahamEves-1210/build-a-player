@@ -889,7 +889,12 @@ function soccerSeason(squad, seed) {
     strength: { off: str.off, def: str.def, baseOff: str.baseOff, baseDef: str.baseDef },
     lines, mates, roster, tot, others, fx, ml, awards,
   }
-  if (mode === 'alltime') return { result: { ...common, group: R0.conference, finish: R0.finish } }
+  // (a World Cup's record is the whole run, the group and the knockouts; a shootout goes down as a draw, as FIFA counts
+  // it. The group's own record stays on its table)
+  if (mode === 'alltime') {
+    const run = { wins: fx.filter(f => f.my > f.op).length, draws: fx.filter(f => f.my === f.op).length, losses: fx.filter(f => f.my < f.op).length }
+    return { result: { ...common, ...run, groupRec: [R0.wins, R0.draws, R0.losses], group: R0.conference, finish: R0.finish } }
+  }
   return {
     result: {
       ...common,

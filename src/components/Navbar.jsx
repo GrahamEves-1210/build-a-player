@@ -218,7 +218,7 @@ function GradesSwitch() {
     </button>
   )
 }
-export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, onLeaderboard, onSwitchPosition, onSwitchBucketPosition, onSubscribe, onOpenCustomRatings, user, gameMode, isRB, isWR, isTE, isDB, isDL, isLB, isOL, isK, position, isPlus, isBucket, isSoccer = false, isBaseball = false, baseballPosition = 'bat', onSwitchBaseballPosition = null, bucketPosition, versusState, gradesToggle = false }) {
+export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, onLeaderboard, onSwitchPosition, onSwitchBucketPosition, onSubscribe, onOpenCustomRatings, user, gameMode, isRB, isWR, isTE, isDB, isDL, isLB, isOL, isK, position, isPlus, isBucket, isSoccer = false, isBaseball = false, baseballPosition = 'bat', onSwitchBaseballPosition = null, bucketPosition, versusState, gradesToggle = false, soccerSpot = null }) {
   const [open,         setOpen]        = useState(false)
   const [htpOpen,      setHtpOpen]     = useState(false)
   const [plusWmOpen,   setPlusWmOpen]  = useState(false)
@@ -354,8 +354,8 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
         ) : (
           <div className="nav-pos-dropdown">
             <span className="tab-pill tab-pill-qb active nav-pos-trigger nav-pos-trigger--static">
-              <span className="nav-pos-badge" style={{ '--pos-col': '#f4f4f5' }}>ST</span>
-              <span className="nav-pos-name">Striker</span>
+              <span className="nav-pos-badge" style={{ '--pos-col': '#f4f4f5' }}>{soccerSpot?.label ?? 'ST'}</span>
+              <span className="nav-pos-name">{soccerSpot?.name ?? 'Striker'}</span>
             </span>
           </div>
         )

@@ -1,4 +1,4 @@
-import { Component, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { noPhotoName } from '../../lib/noPhoto'
 import { POS_LABEL, POS_NAME } from '../../lib/squad'
@@ -618,7 +618,7 @@ const SoccerHead = memo(function SoccerHead({ r }) {
     <div className={`sq-hero ag-pop${r.champion ? ' is-champ' : ''}`} style={{ '--tc': team?.color ?? 'var(--ag-a1)' }}>
       <TeamCrest sport="soccer" short={r.team} pool={r.pool} className="sq-hero-logo" />
       <span className="sq-hero-txt">
-        <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? `, GROUP ${r.group ?? ''}` : r.league ? `, ${r.league.name.toUpperCase()}` : ''}</span>
+        <span className="ag-eyebrow">{team?.name ?? r.team}{r.pool === 'alltime' ? ', WORLD CUP' : r.league ? `, ${r.league.name.toUpperCase()}` : ''}</span>
         <b className="sq-hero-rec">{r.wins}<i>–</i>{r.draws}<i>–</i>{r.losses}</b>
         <small className="sq-hero-out">{r.champion && <IconTrophy size={14} />} {outcome(r)}</small>
       </span>
@@ -689,14 +689,20 @@ const SoccerAwards = memo(function SoccerAwards({ r, owner }) {
     <section className="sq-card ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">THE AWARDS</span></div>
       {rows.map(a => {
+        // (a club season: the league's own awards under the league's name, the Ballon d'Or apart as the world's award,
+        // so it doesn't read as one of the league's)
+        const head = r.pool !== 'alltime' && (a === A.boot && r.league ? r.league.name.toUpperCase() : a === A.bdo ? 'ACROSS WORLD FOOTBALL' : null)
         const w = winnerOf(a.winner, r, owner)
         return (
-          <div key={a.name} className={`sq-lead${w?.mine ? ' is-mine' : ''}`}>
+          <Fragment key={a.name}>
+          {head && <span className="sq-mates-pos sq-award-head">{head}</span>}
+          <div className={`sq-lead${w?.mine ? ' is-mine' : ''}`}>
             <span className="sq-lead-lbl">{a.name.toUpperCase()}</span>
             {w?.ours ? <Face src={photoFor('soccer', r.roster.find(p => p.k === a.winner.k), Object.fromEntries((r.lines ?? []).map(l => [l.id, l.face])))} name={w.name} mine={w.mine} size={28} /> : <TeamCrest sport="soccer" short={w?.team} pool={r.pool} className="sq-crest-sm" />}
             <span className="sq-lead-who"><b>{w?.mine ? w.name : lastName(w?.name)}</b><small>{w?.sub}{a.shared ? ', SHARED' : ''}</small></span>
             {a.winner?.goals != null && <span className="sq-lead-val"><b>{a.winner.goals}</b><small>GOALS</small></span>}
           </div>
+          </Fragment>
         )
       })}
       {A.race?.length > 0 && (
