@@ -107,7 +107,8 @@ export class Games {
       await this.state.storage.delete(`g:${code}`)
     } else {
       if (!this.games.has(code) && this.games.size >= MAX_GAMES) return
-      // (Sixty Feet's games: its own list, idFromName('sixty'), with the inning in place of a possession)
+      // (Sixty Feet's games: kind 'sixty' and no size (Blacktop's menu groups by size and passes them by), the inning
+      // in place of a possession)
       const sixty = b.kind === 'sixty'
       const g = sixty ? {
         code, kind: 'sixty', started: Number(b.started) || Date.now(), score: scoreOf(b.score), inning: Math.max(1, Math.min(99, b.inning | 0)), half: b.half === 1 ? 1 : 0,

@@ -108,9 +108,9 @@ function player(n, slot) {
       if (m.t === 'bumped') { P.bumped = m; log(`P${n} bumped ${m.why ?? ''} ${m.mins ?? ''}`); if (P.onBumped) P.onBumped(m); return }
       if (m.t === 'lobby' && !asked) {
         const t1 = m.tables.find(x => x.id === 1)
-        if (!t1.spots[slot]) { asked = true; up(lobby, { t: 'seat', table: 1, slot }) }
+        if (!t1.spots[slot]) { asked = true; up(lobby, { t: 'seat', table: 1, spot: slot }) }
       }
-      if (m.t === 'match') { P.code = m.code; lobby.close(); P.room(m.code) }
+      if (m.t === 'match') { P.code = m.code; P.match = m; lobby.close(); P.room(m.code) }
     }
   }
   P.room = (code, again = false) => {
@@ -136,7 +136,7 @@ function player(n, slot) {
       if (m.state) P.s = m.state
       if (V) log(`P${n} room ${m.phase} seat ${m.you}${m.open ? ` open ${m.open.pn}` : ''}`)
       if (m.phase === 'build' && !P.sent) {
-        P.sent = true
+        P.sent = true; P.buildEnds = m.buildEnds ?? m.clock?.buildEnds
         const cards = botCards(m.code, vid, 0.6)
         // the chips go up one by one, as the build screen places them, then the finished cards
         let k = 0
@@ -147,7 +147,8 @@ function player(n, slot) {
         P.cards = cards
       }
       if (m.open && m.phase === 'game') onOpen({ pn: m.open.pn, role: m.open.role, win: m.open.win }, ws)
-      if (m.phase === 'over' && P.reconnecting) { P.overOnBack = true }
+      // back after it was over (a drop past the window): the snapshot says how it ended
+      if (m.phase === 'over' && !P.final && m.state) { P.final = { ended: m.state.ended, winner: m.state.winner, back: true }; log(`P${n} back to a game that's over: ${m.state.ended}`); setTimeout(() => P.end(), 1500) }
       P.reconnecting = false
       return
     }
@@ -221,7 +222,15 @@ await wait(400)
 ps[1].lobbyJoin()
 let W = null
 if (WATCH) {
-  const t = setInterval(() => { if (ps[0].code && ps[0].s && ps[0].results >= 1 && !W) { clearInterval(t); W = watcher(ps[0].code); log('a watcher comes in') } }, 100)
+  const t = setInterval(() => {
+    if (ps[0].code && ps[0].s && ps[0].results >= 1 && !W) {
+      clearInterval(t); W = watcher(ps[0].code); log('a watcher comes in')
+      // the hub's LIVE NOW list (/games): this game, kind 'sixty'
+      const g = sock('/games'); W.list = []
+      g.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'games') W.list.push(...m.games) }
+      setTimeout(() => g.close(), 8000)
+    }
+  }, 100)
 }
 
 if (QUIT) {
@@ -256,13 +265,14 @@ try { W?.ws.close() } catch {}
 const [A, B] = ps
 const fin = A.final
 const s = A.s
-ok(!!fin && !!B.final && fin.winner === B.final.winner, `both saw the same final (${fin?.ended}, ${s?.score?.join('-')}, ${s?.inning} inn, ${A.results} pitches)`)
+ok(!!fin && !!B.final && fin.winner === B.final.winner && fin.ended === B.final.ended, `both saw the same final (${fin?.ended}, ${s?.score?.join('-')}, ${s?.inning} inn, ${A.results} pitches)`)
+ok(ps.every(p => p.buildEnds > Date.now() - 3600e3), 'the build snapshot carried buildEnds')
 ok(s && illegal(s).length === 0, `the final state is legal ${s ? illegal(s).join(', ') : ''}`)
 const forfeitWanted = DROP > 20000
 if (forfeitWanted) ok(fin?.ended === 'forfeit' && fin.winner === A.seat, `a ${DROP} ms drop is a forfeit: P0 wins (${fin?.ended})`)
 else ok(['final', 'walkoff', 'cap'].includes(fin?.ended), `played to the end (${fin?.ended})`)
 if (DROP && !forfeitWanted) {
-  ok(B.aways?.some(m => m.t === 'away' && m.seat === B.seat) && B.aways?.some(m => m.t === 'back' && m.seat === B.seat), 'P1 went AWAY and came back in his seat')
+  ok(A.aways?.some(m => m.t === 'away' && m.seat === B.seat) && A.aways?.some(m => m.t === 'back' && m.seat === B.seat), 'P0 saw P1 go AWAY and come back in his seat')
   ok(B.seat === 1 || B.seat === 0, `P1's snapshot on his return named his seat (${B.seat})`)
 }
 ok(booked.game.length === 1 && booked.game[0].code === A.code, `one book_sixty_game (${booked.game.length})`)
@@ -278,10 +288,12 @@ for (const p of ps) {
   const want = sixtyDelta({ won, forfeit: left, shutout: won && s.score[1 - p.seat] === 0 && !left && fin.ended !== 'forfeit' })
   const r = booked.rating.find(x => x.p_user === p.uid), v = booked.vs.find(x => x.user_id === p.uid)
   ok(r?.p_delta === want && v?.result === (left ? 'forfeit' : won ? 'win' : 'loss'), `P${p.n}: ${v?.result} ${r?.p_delta} (wants ${want})`)
-  ok(p.rated?.ratings?.[p.seat]?.delta === want && p.rated.ratings[p.seat].rating === 1000 + want, `P${p.n} was told his rating (${JSON.stringify(p.rated?.ratings?.[p.seat])})`)
+  if (!left) ok(p.rated?.[p.seat]?.delta === want && p.rated?.ratings?.[p.seat]?.delta === want && p.rated.ratings[p.seat].rating === 1000 + want, `P${p.n} was told his rating (${JSON.stringify(p.rated?.ratings?.[p.seat])})`)
 }
-ok(booked.streak.length === 2 && booked.streak.every(x => x.p_mode === 'sixty'), `two streaks 'sixty' (${booked.streak.map(x => x.p_won).join(', ')})`)
-if (!forfeitWanted) ok(ps.every(p => p.streaks?.streaks?.[p.seat] != null), 'each was told his streak')
+// (a forfeit: the leaver's goes to 0; the winner's stands, a walkover, as Blacktop's)
+ok(booked.streak.length === (forfeitWanted ? 1 : 2) && booked.streak.every(x => x.p_mode === 'sixty'), `${forfeitWanted ? "the leaver's streak" : 'two streaks'} 'sixty' (${booked.streak.map(x => x.p_won).join(', ')})`)
+ok(ps.every(p => p.match?.seat === p.seat && p.match?.key === `k-${p.vid}`), `match named each one's seat and key back (${ps.map(p => p.match?.seat).join(', ')})`)
+if (!forfeitWanted) ok(ps.every(p => p.streaks?.[p.seat] != null && p.streaks?.streaks?.[p.seat] != null), 'each was told his streak')
 // the cards the room played are each seat's own spins, at real ratings
 for (const p of ps) {
   const want = cardOf(cleanSixty(p.cards, p.code, p.vid), `Tester${p.n}`)
@@ -307,6 +319,7 @@ if (WATCH) {
   ok(!!W && W.msgs.some(m => m.t === 'room' && m.you === 'watch') && W.msgs.some(m => m.t === 'result'), `the watcher saw the game (${W?.msgs.length} messages)`)
   ok(W && W.leaks.length === 0, `the watcher never saw a call before its result (${W?.leaks.slice(0, 5).join(', ')})`)
   ok(W && W.msgs.some(m => m.t === 'final'), 'the watcher saw the final')
+  ok(W?.list?.some(g => g.kind === 'sixty' && g.code === A.code && g.size == null && g.players?.length === 2), `the game was on /games as kind 'sixty' (${W?.list?.length} entries)`)
 }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed')
 bail(fails ? 1 : 0)

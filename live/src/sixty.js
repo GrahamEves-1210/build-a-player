@@ -7,12 +7,13 @@
 //
 // device → lobby
 //   hello    { vid, key, token?, dev?, streak?, cos? }    who he is (the name and account from token, never the phone)
-//   seat     { table, slot: 'a'|'b' }                      take a spot (slot null or missing: stand up)
+//   seat     { table, spot: 'a'|'b'|null }                 take a spot (null: stand up; `slot` is read too)
 //   chat     { text }                                      a line to his table (to everyone when he has no spot)
 //   practice {}                                            against the CPU, now
 // lobby → device
 //   lobby    { tables: [{ id, spots: { a, b }, go? }], here: [pub] }    (go: ms left of MATCH FOUND)
-//   match    { code, players, table, practice? }           go to /sixty/room/<code> and say hello with the same key
+//   match    { code, seat, key, players, table, practice? } go to /sixty/room/<code>, seat: his index in players (the
+//                                                          room's seat), key: his own seat key back (hello with it)
 //   bumped   { why?: 'account'|'device'|'cooldown', mins? } that spot isn't his
 //   chat     { from, name, uid, cos, text, ts, table }
 //   taken    { why: 'seat' }                               another device holds this seat with another key
@@ -148,7 +149,8 @@ export class SixtyLobby {
     if (m.t === 'seat') {
       const t = Number.isInteger(m.table) && m.table >= 1 && m.table <= MAX_TABLES ? m.table : 1
       const T = this.T(t)
-      const want = SLOTS.includes(m.slot) ? m.slot : null
+      const asked = m.spot !== undefined ? m.spot : m.slot
+      const want = SLOTS.includes(asked) ? asked : null
       if (want) {
         const heldFor = T.held[want]?.until > Date.now() ? T.held[want].vid : null
         if ((T.spots[want] && T.spots[want].vid !== me.vid) || (heldFor && heldFor !== me.vid)) return send(ws, { t: 'bumped' })
@@ -179,7 +181,7 @@ export class SixtyLobby {
       const players = [{ ...pub(me) }, { vid: `cpu-${code}`, name: 'CPU', uid: null, cos: null, streak: 0, cpu: true }]
       await this.room(code, hintFor([me.geo])).fetch('https://sixty/init', { method: 'POST', body: JSON.stringify({ code, players, keys: { [me.vid]: me.key ?? null }, practice: true, at: Date.now() }) })
       this.drop(me.vid)
-      send(ws, { t: 'match', code, players, practice: true })
+      send(ws, { t: 'match', code, seat: 0, key: me.key ?? null, players, practice: true })
       this.settle(); this.broadcast(this.state())
     }
   }
@@ -201,7 +203,7 @@ export class SixtyLobby {
     const vids = new Set(players.map(p => p.vid))
     T.spots = {}
     const shown = players.map(({ dev, ...p }) => p)
-    for (const [ws, p] of this.conns) if (vids.has(p.vid)) send(ws, { t: 'match', code, players: shown, table: t })
+    for (const [ws, p] of this.conns) if (vids.has(p.vid)) send(ws, { t: 'match', code, seat: shown.findIndex(x => x.vid === p.vid), key: p.key ?? null, players: shown, table: t })
     this.settle()
     this.broadcast(this.state())
   }

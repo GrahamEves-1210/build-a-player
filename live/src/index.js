@@ -165,9 +165,9 @@ export default {
     // (a room the queue made is already where it is; a dev room is made here, by its first player's call, near him)
     if (bl) { if (!env.BTLIVE_ROOM) return new Response('not found', { status: 404 }); const hint = hintFor([geoOf(req, false)]); return env.BTLIVE_ROOM.get(env.BTLIVE_ROOM.idFromName(bl[1]), hint ? { locationHint: hint } : undefined).fetch(req) }
     // Sixty Feet: the lobby (where each line came in from, so it makes each room near its two: place.js), the rooms,
-    // and the hub's LIVE NOW list (its own list, apart from Blacktop's)
+    // and the hub's LIVE NOW list (the one at /games: its entries are kind 'sixty', with no size, which Blacktop's menu skips)
     if (url.pathname === '/sixty/lobby') return env.SIXTY_LOBBY ? env.SIXTY_LOBBY.get(env.SIXTY_LOBBY.idFromName('sixty')).fetch(withGeo(req)) : new Response('not found', { status: 404 })
-    if (url.pathname === '/sixty/games') return env.GAMES ? env.GAMES.get(env.GAMES.idFromName('sixty')).fetch(req) : new Response('not found', { status: 404 })
+    if (url.pathname === '/sixty/games') return env.GAMES ? env.GAMES.get(env.GAMES.idFromName('blacktop')).fetch(req) : new Response('not found', { status: 404 })
     const sx = url.pathname.match(/^\/sixty\/room\/([A-Z0-9]{6})$/)
     if (sx) return env.SIXTY_ROOM ? env.SIXTY_ROOM.get(env.SIXTY_ROOM.idFromName(sx[1])).fetch(req) : new Response('not found', { status: 404 })
     const m = url.pathname.match(/^\/room\/([A-Z0-9]{6})$/)

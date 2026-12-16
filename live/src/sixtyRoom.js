@@ -127,6 +127,7 @@ export class SixtyRoom {
         n: { bat: sideCount(x.cards.bat), pit: sideCount(x.cards.pit) }, done: { ...x.done },
         ...(shown && this.clean[i] ? { cards: this.clean[i], ovr: this.ovr[i] } : {}),
       })),
+      buildEnds: this.buildEnds ?? null,
       ...(this.phase === 'build' ? { ends: this.buildEnds, ...(seat != null ? { build: this.seats[seat].cards } : {}) } : {}),
       ...(this.phase === 'intro' ? { intro: this.introEnds } : {}),
       ...(this.s ? { state: this.s, home: this.s.home } : {}),
@@ -136,7 +137,7 @@ export class SixtyRoom {
         mine: seat == null ? null : (seat === open.w.pit ? open.calls.pit : open.calls.bat) ?? null,
       } } : {}),
       ...(this.flight && !this.flight.done ? { pitch: { pn: this.flight.pn, go: this.flight.go, path: pathOf(this.flight.path) } } : {}),
-      clock: { now: Date.now(), start: this.start0 ?? null, cap: this.start0 ? this.start0 + T.CAP : null },
+      clock: { now: Date.now(), buildEnds: this.buildEnds ?? null, start: this.start0 ?? null, cap: this.start0 ? this.start0 + T.CAP : null },
       watchers: this.watchers.size,
     }
   }
@@ -448,12 +449,13 @@ export class SixtyRoom {
     await this.bookGame(box, farm)
     await this.flag()
     const rated = Object.fromEntries(deltas.map(d => [d.i, { delta: Math.round(d.delta), rating: ratings[d.vid]?.rating ?? null }]))
-    this.toAll({ t: 'rated', ratings: rated, farm })
+    // (each seat's at the top level as proto.js has it, { t, 0: {...}, 1: {...} }, and again under ratings)
+    this.toAll({ t: 'rated', ...rated, ratings: rated, farm })
     if (!tie) {
       const streaks = await bookStreaks(env, 'sixty', blacktopResults(humans.map(({ x, i }) => ({ vid: x.vid, uid: x.uid, had: x.streak, team: i, out: left(i) })), walked ? -1 : s.winner))
       const bySeat = {}
       this.seats.forEach((x, i) => { if (streaks[x.vid] != null) { x.streak = streaks[x.vid]; bySeat[i] = streaks[x.vid] } })
-      if (Object.keys(bySeat).length) this.toAll({ t: 'streaks', mode: 'sixty', streaks: bySeat })
+      if (Object.keys(bySeat).length) this.toAll({ t: 'streaks', mode: 'sixty', ...bySeat, streaks: bySeat })
     }
   }
   async pairGames(a, b) {
@@ -520,7 +522,7 @@ export class SixtyRoom {
     } catch {}
     this.toSeats({ t: 'requeue', held, table })
   }
-  // ── the hub's LIVE NOW list (games.js, its own list: idFromName('sixty')) ──
+  // ── the hub's LIVE NOW list (games.js, the one list at /games: kind 'sixty', no size, so Blacktop's menu passes it by) ──
   async post(over = false) {
     const ns = this.env.GAMES
     if (!ns || this.practice || !this.made) return
@@ -531,6 +533,6 @@ export class SixtyRoom {
       code: this.made.code, kind: 'sixty', started: this.start0 ?? Date.now(), score: s ? [...s.score] : [0, 0], inning: s?.inning ?? 1, half: s?.half ?? 0, outs: s?.outs ?? 0, home: s?.home ?? 0,
       watchers: this.watchers.size, players: this.seats.map(x => ({ name: x.name, uid: x.uid, cos: x.cos, cpu: x.cpu })),
     }
-    this.bg(ns.get(ns.idFromName('sixty')).fetch('https://games/update', { method: 'POST', body: JSON.stringify(body) }).catch(() => null))
+    this.bg(ns.get(ns.idFromName('blacktop')).fetch('https://games/update', { method: 'POST', body: JSON.stringify(body) }).catch(() => null))
   }
 }
