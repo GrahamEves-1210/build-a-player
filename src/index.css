@@ -2525,7 +2525,7 @@ a:focus-visible {
     gap: 3px;
     position: fixed;
     left: 272px;
-    top: 84px;
+    top: 306px;   /* (level with SPIN, a little above it: owner 12-16; it sat at the panel's top corner, 84px) */
     padding: 10px 11px;
     border-radius: 0 10px 10px 0;
     border: none;
