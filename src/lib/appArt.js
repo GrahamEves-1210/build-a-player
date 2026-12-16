@@ -195,8 +195,17 @@ function flushNear() {
   }
   for (const im of now) fireNear(im)
   if (!later.length || typeof IntersectionObserver === 'undefined') { later.forEach(fireNear); return }
-  nearIO ??= new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { nearIO.unobserve(e.target); fireNear(e.target) } }, { rootMargin: `${NEAR}px ${NEAR / 2}px` })
-  for (const im of later) nearIO.observe(im)
+  nearIO ??= new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { nearIO.unobserve(e.target); watched.delete(e.target); fireNear(e.target) } }, { rootMargin: `${NEAR}px ${NEAR / 2}px` })
+  dropDetachedArt()
+  for (const im of later) { nearIO.observe(im); watched.add(im) }
+}
+// Pictures still waiting to come near when their page went away: no longer watched. A watch with a picture that's left
+// the page still costs the browser a pass of the watch every frame (a Blacktop game, 12-15: twice a frame on a phone,
+// for the menu's jerseys it had replaced). BtLive's Game calls it as a game starts
+const watched = new Set()
+export function dropDetachedArt() {
+  if (!nearIO) return
+  for (const im of watched) if (!im.isConnected) { nearIO.unobserve(im); watched.delete(im); onNear.delete(im) }
 }
 // the empty stand-in: the art's own <svg> tag, closed (same size and proportions, nothing in it)
 const HOLD = new Map()

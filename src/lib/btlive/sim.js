@@ -809,7 +809,16 @@ function placeAt(s, p, pos) {
   if (s.ball.st === 'held' && s.ball.holder === p.i && p.act === 'free' && !p.pick && s.phase === 'live' && Math.hypot(x - p.x, y - p.y) > 0.05) p.dr = 1
   const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy)
   const max = p.R.top * T.moveSpeed * DT * T.remoteSlack + T.remoteStep
-  const k = d > max ? max / d : 1
+  // ...and over any stretch, no farther than he can run in it (12-15: the per-tick slack alone let a device that lied
+  // run three times his speed for good). Each tick adds what he could cover in it at his top speed (a dribble move's
+  // burst: its own top, T.moveSpeed), banked up to T.remoteBank s of his fastest, so a line that stalls and then lands
+  // everything at once catches him up at once, as before; only a man who keeps going faster than he can is held back
+  const fast = p.R.top * T.moveSpeed * DT
+  const bank = fast * gticks(T.remoteBank)
+  p.rb = Math.min(bank, (p.rb ?? bank) + (p.burst > 0 ? fast : p.R.top * T.remoteRate * DT))
+  const lim = Math.min(max, p.rb)
+  const k = d > lim ? lim / d : 1
+  p.rb -= d * k
   p.x = clamp(p.x + dx * k, COURT.minX - 2, COURT.maxX + 2); p.y = clamp(p.y + dy * k, COURT.minY - 2, COURT.maxY + 2)
   const vx = clamp(+pos.vx || 0, -30, 30), vy = clamp(+pos.vy || 0, -30, 30)
   p.vx = vx; p.vy = vy

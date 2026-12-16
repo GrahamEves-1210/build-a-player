@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { adsOffHere } from '../../lib/ads'
 import { holdLiveGame } from '../../lib/routes'
 import { useCourt } from '../app/BlacktopCourt'
+import { dropDetachedArt } from '../../lib/appArt'
 import { buildFromPlayer } from '../../lib/hoops'
 import { getUsername } from '../../lib/discord'
 import { sfx } from '../../lib/juice'
@@ -316,6 +317,9 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
   const [final, setFinal] = useState(null)
   // while it's played: its own address and the corner video only, the rails would sit on the controls (lib/routes.js)
   useLayoutEffect(() => (final ? undefined : holdLiveGame()), [!!final])
+  // ...and while the ball is live, no ads at all on any screen, the corner video too (a video playing beside the court
+  // costs it frames and input latency: the owner, 12-15, "the least lag possible"). They come back with the final
+  useLayoutEffect(() => (final ? undefined : adsOffHere()), [!!final])
   const [ask, setAsk] = useState(false)          // QUIT asks first
   // the box score during the game (BOX in the scorebug): practice stops while it's up; online the game goes on and
   // it keeps up with the referee's count
@@ -339,6 +343,8 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
     if (import.meta.env.DEV) window.__btlive = eng
     // the page doesn't scroll or select under a thumb while a game is up
     document.documentElement.classList.add('btlv-playing')
+    // (the menu's pictures that were waiting to scroll near: not watched any more, every frame of the game)
+    dropDetachedArt()
     return () => { eng.destroy(); engRef.current = null; document.documentElement.classList.remove('btlv-playing'); if (import.meta.env.DEV && window.__btlive === eng) delete window.__btlive }
   }, [setup])
   const boxOpen = !!box && !final
