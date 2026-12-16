@@ -34,7 +34,7 @@
 .fr-hud-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* desktop: the build page's RESET tab (index.css .spin-panel-reset-tab, fixed at the spin panel's top corner) comes
    down with the panel, which this bar pushes 60px lower (it sat on the bar). Phones have no tab. */
-@media (min-width: 769px) { html:has(.fr-hud) .spin-panel-reset-tab { top: 366px; } }
+@media (min-width: 769px) { html:has(.fr-hud) .spin-panel-reset-tab { top: 178px; } }
 
 /* the mode on its way (FranchiseCard.jsx FranchiseWait): the coming screen's own shapes, flat, on the mode's black.
    The shapes fade in after a beat (a quick load shows only the black); nothing moves after that. */
