@@ -231,7 +231,7 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
   ].filter(Boolean)
   const tones = { face, neck: face, hand: size && soccerSkin(size.skinColor), thighs: legs && soccerSkin(legs.skinColor) }
   // a part's shading: the art in grey, levelled (SHADE), soft-lit onto the part's tone in the filter itself
-  const shade = key => !fig3d && (
+  const shade = key => (
     <g clipPath={url(`c-${key}`)}>
       <image href={ART} width={ST_FIG_W} height={ST_FIG_H} filter={url(`f-${key}`)} />
     </g>

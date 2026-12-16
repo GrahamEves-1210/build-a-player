@@ -66,10 +66,9 @@ export const BAT_CATEGORIES = [
   { id: 'mental', label: 'Mental', types: ['baserunning', 'clutch'] },
 ]
 export const PIT_CATEGORIES = [
-  { id: 'stuff', label: 'Stuff', types: ['velocity', 'fastball'] },
-  { id: 'pitches', label: 'Pitches', types: ['slider', 'curveball', 'changeup', 'cutter'] },
-  { id: 'command', label: 'Command', types: ['control'] },
-  { id: 'body', label: 'Body & Mind', types: ['stamina', 'composure'] },
+  { id: 'physical', label: 'Physical', types: ['velocity', 'stamina'] },
+  { id: 'mental', label: 'Mental', types: ['control', 'composure'] },
+  { id: 'skill', label: 'Skill', types: ['fastball', 'slider', 'curveball', 'changeup', 'cutter'] },
 ]
 
 // ── Saves from before the nine (2026-11-28) ─────────────────────────────────
