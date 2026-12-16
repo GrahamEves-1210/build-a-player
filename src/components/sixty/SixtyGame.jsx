@@ -1,12 +1,14 @@
-// SIXTY FEET: the game screen. The ballpark canvas (stage.js, hud.js) and the call panel (calls.jsx), on a source that
-// speaks the room's wire (lib/sixty/net.js: the worker's room, or practice on the device). The screen never decides
-// anything: it shows the room's state, sends the calls and the press, and plays what each result asks for.
+// SIXTY FEET: the game screen. The field is the interface, as in the established baseball games: one full-screen
+// ballpark (stage.js) with the strike zone, the hitter's reticle and the pitcher's target drawn on it (hud.js), moved by
+// dragging anywhere on the field, and round buttons at the two thumbs (calls.jsx). It runs on a source that speaks the
+// room's wire (lib/sixty/net.js: the lobby's room socket, or practice on the device); the screen never decides anything.
 //
-//   <SixtyGame source={onlineRoom(...) | practiceRoom(...)} onFinal={({ final, state, seats }) => ...} onLeave={...} />
+//   <SixtyGame match net onEnd onLeave />   (SixtyLobby)  ·  <SixtyGame source onLeave />   (the dev screen)
 //
-// Phone: the canvas over the top 58 %, the call panel under it; during the pitch the panel dims and the whole screen
-// is the swing button. Desktop: the canvas in the middle at its logical width, the cards and THIS GAME on the left,
-// the call panel and the other side on the right, clear of the ad rail.
+// The hitter's call goes the moment the window opens (his last choices carried over) and again whenever he changes
+// it: he's always ready and the pitcher sets the pace. The pitcher's delivery is his lock.
+// Computer: the mouse moves the reticle or the target; left click a CONTACT swing, right click (or Shift+click) a
+// POWER swing; 1-6 the pitches; hold Space for the meter; Tab the cards.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { sfx, haptic, loadSfx } from '../../lib/juice'
@@ -20,15 +22,22 @@ import { batSeat, pitSeat, arsenalFor } from '../../lib/sixty/rules.js'
 import { EMOTES } from '../../lib/blacktopCore.js'
 import { signFor, wrapNet, practiceRoom } from '../../lib/sixty/net.js'
 import { boxScore } from '../../lib/sixty/rules.js'
-import { makeStage, drawStage, batCam, aimAt, bookAdd, PITCH_LOOK, CELEB_MS } from './stage.js'
+import { makeStage, drawStage, aimAt, bookAdd, PITCH_LOOK, CELEB_MS } from './stage.js'
+import { IconCards, IconChat, IconClose } from '../app/icons'
+import { CELLS, CELL_X, CELL_Y, CHASE_AT } from '../../lib/sixty/tune.js'
+import { PLATE_Z, ZONE, REL_Z, P } from '../../lib/mg/baseball.js'
 import { drawHud } from './hud.js'
-import { PitcherPanel, BatterPanel, QUICK_SX } from './calls.jsx'
+import { PitchFan, SwingPair, PitchButton, MorePill, QUICK_SX, TRAIT_OF } from './calls.jsx'
 import './sixty-game.css'
 
 const PIXEL_PT = 1.125   // the mini games' pixel look: a game pixel every 1.125 screen points, the HUD sharp over it
 const DEFAULT_TEAM = [{ color: '#1d6b48', color2: '#f4efe6' }, { color: '#14213d', color2: '#c8102e' }]
 const teamOf = seat => (seat?.team && MLB_TEAMS.find(t => t.short === seat.team)) || (seat?.cards?.bat?.contact?.team && MLB_TEAMS.find(t => t.short === seat.cards.bat.contact.team)) || null
-const isDesk = () => typeof window !== 'undefined' && window.innerWidth >= 960 && window.innerHeight >= 620
+const isDesk = () => typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerWidth > window.innerHeight
+// the meter (the pitcher's delivery): empty to the line in FILL_MS; the green band is a clean release, past the line
+// (up to TOP) is MAX effort; then the ring closes on the target in RING_MS: a tap inside RING_GREEN of the close is
+// perfect, inside RING_OK good
+const FILL_MS = 900, TOP = 1.2, BAND = [0.7, 0.9], RING_MS = 460, RING_GREEN = 55, RING_OK = 130
 
 const nameOf = p => p?.name || (p?.cpu || p?.bot ? 'CPU' : 'Guest')
 // the two names as the screen shows them: two guests (or two of the same name) read GUEST and GUEST 2
@@ -56,6 +65,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const [said, setSaid] = useState({})          // seat → { e?, q?, at }: the last emote or quick-chat line, for a moment
   const [chatOpen, setChatOpen] = useState(false)
   const [watchCam, setWatchCam] = useState('pit')
+  const [donePn, setDonePn] = useState(0)        // the pitch whose result is in: the thumbs step away until the next one
   const [desk, setDesk] = useState(isDesk)
   const [, setTick] = useState(0)
   const stRef = useRef(null)
@@ -104,6 +114,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
         }
         case 'result': {
           st.result(m, now)
+          setDonePn(m.pn)
           setS(m.state)
           setLive(false)
           setScout(x => [...x, { pn: m.pn, call: m.call, res: m.res, before: st.r?.before, type: st.r?.pitchType, mph: st.r?.mph }])
@@ -130,60 +141,94 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   }, [source]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const myRole = () => { const st = stRef.current, me = meRef.current; if (!st?.s || me === 'watch') return 'watch'; return batSeat(st.s) === me ? 'bat' : 'pit' }
+  // ── what this device is calling: the reticle or the target (metres at the plate), the sit, the pitch, the meter ──
+  const ui = useRef({ aim: { x: 0, y: 0.78 }, sit: 'ANY', type: 'FB', target: 'c4', meter: { phase: 'idle' }, ready: {} })
+  const [, redraw] = useState(0)
+  const bump = () => redraw(x => x + 1)
+  const sentKey = useRef('')
+  const snapCell = a => { let best = 'c4', d = Infinity; CELLS.forEach((c, i) => { const q = Math.hypot(CELL_X[i % 3] - a.x, CELL_Y[Math.floor(i / 3)] - a.y); if (q < d) { d = q; best = c } }); return best }
+  const targets = hand => [...CELLS, 'up', 'down', 'in', 'away'].map(t => ({ t, ...aimAt(t, hand) }))
+  const snapTarget = (a, hand) => targets(hand).reduce((b, q) => (Math.hypot(q.x - a.x, q.y - a.y) < Math.hypot(b.x - a.x, b.y - a.y) ? q : b))
+  function sendBat(force = false) {
+    const w = winRef.current, u = ui.current, st = stRef.current
+    if (!w || myRole() !== 'bat' || (st?.p && st.p.pn === w.pn)) return
+    const bat = { sit: u.sit ?? 'ANY', look: snapCell(u.aim), swing: lastSw.current, send: !!u.send }
+    const key = `${w.pn}|${bat.sit}|${bat.look}|${bat.send}`
+    if (!force && key === sentKey.current) return
+    sentKey.current = key
+    source.send({ t: 'call', pn: w.pn, bat })
+  }
+  const lastSw = useRef('contact')
   function onOpen(m, now) {
-    const st = stRef.current
+    const st = stRef.current, u = ui.current
     const w = m.win ?? m
     const until = source.toLocal(m.until)
     st.open(w, until, null)
-    const newPa = w.count.b === 0 && w.count.s === 0
-    if (newPa) st.walkUpAt = now
+    if (w.count.b === 0 && w.count.s === 0) { st.walkUpAt = now; u.send = false }
     setWin({ ...w, pn: m.pn, until, role: m.role })
-    setLocks({}); setMine(false)
+    setLocks({}); setMine(false); u.ready = {}
     const role = m.role ?? myRole()
+    u.meter = { phase: 'idle' }
     if (role === 'pit') {
       // the catcher puts his sign down first: the pitch and the spot, ready to throw (or shake him off)
       const sg = st.s ? signFor(st.s, st.code) : { type: 'FB', target: 'c4' }
-      setDraft({ type: w.arsenal.includes(sg.type) ? sg.type : 'FB', target: sg.target, effort: 'normal', slide: false, pitchout: false, sign: sg.type })
-      st.aim = aimAt(sg.target, w.hand); st.look = null
+      u.type = w.arsenal.includes(sg.type) ? sg.type : 'FB'; u.sign = u.type; u.target = sg.target; u.aim = aimAt(sg.target, w.hand)
+      u.slide = false; u.pitchout = false
+      st.aim = { ...u.aim }
     } else if (role === 'bat') {
-      const lb = lastBat.current
-      setDraft({ sit: lb && w.arsenal.includes(lb.sit) ? lb.sit : 'ANY', look: lb?.look ?? 'ANY', swing: lb?.swing ?? 'contact', send: false })
+      if (u.sit !== 'ANY' && !w.arsenal.includes(u.sit)) u.sit = 'ANY'
       st.aim = null
-    } else { setDraft(null); st.aim = null; st.look = null }
-    sfx('tap')
+      sentKey.current = ''
+      setTimeout(() => sendBat(true), 0)
+    } else st.aim = null
+    bump()
   }
-  // the stage follows this device's call: the catcher sets up on the pitcher's spot; the hitter's LOOK is outlined
-  useEffect(() => {
-    const st = stRef.current
-    if (!st || !draft || !win) return
-    if (win.role === 'pit' || myRole() === 'pit') st.aim = aimAt(draft.target, win.hand)
-    else { st.look = draft.look; st.sat = draft.sit }
-  }, [draft, win]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the other side has called (a small light on the score bug)
+  useEffect(() => { const u = ui.current, st = stRef.current; if (!st?.s) return; const r = { [batSeat(st.s)]: !!locks.bat, [pitSeat(st.s)]: !!locks.pit }; if (Number.isInteger(meRef.current)) delete r[meRef.current]; u.ready = r }, [locks])
 
-  // the batter's clock: when it runs out, the call he has on the panel is the one that goes
-  useEffect(() => {
-    if (!win || mine) return
-    const role = win.role ?? myRole()
-    if (role !== 'bat') return
-    const id = setTimeout(() => { if (!mineRef.current && winRef.current?.pn === win.pn && draftRef.current) lockBat() }, Math.max(0, win.until - performance.now() - 220))
-    return () => clearTimeout(id)
-  }, [win, mine]) // eslint-disable-line react-hooks/exhaustive-deps
-  // the seconds on the panel
-  useEffect(() => { if (!win || mine) return; const id = setInterval(() => setTick(t => t + 1), 250); return () => clearInterval(id) }, [win, mine])
-
-  function lockBat() {
-    const w = winRef.current, d = draftRef.current
-    if (!w || !d || mineRef.current) return
-    const bat = { sit: d.sit, look: d.look, swing: d.swing, send: !!d.send }
-    lastBat.current = bat
-    source.send({ t: 'call', pn: w.pn, bat })
-    setMine(true); sfx('lock'); haptic('light')
+  // ── the pitcher's delivery: hold, let go (the effort), tap as the ring closes (the release) ──
+  function meterDown(t) {
+    const m = ui.current.meter, w = winRef.current
+    if (!w || myRole() !== 'pit' || mineRef.current) return
+    if (m.phase === 'idle') { ui.current.meter = { phase: 'hold', at: t, fillMs: FILL_MS, max: TOP, band: BAND }; stRef.current.hold = { at: t }; haptic('light'); bump() }
+    else if (m.phase === 'ring') ringTap(t)
   }
-  function deliver(release) {
-    const w = winRef.current, d = draftRef.current
-    if (!w || !d || mineRef.current) return
-    source.send({ t: 'call', pn: w.pn, pit: { type: d.type, target: d.target, effort: d.effort, release, slide: !!d.slide, pitchout: !!d.pitchout } })
-    setMine(true); haptic('light'); sfx(release === 'perfect' ? 'chime' : 'tap')
+  function meterUp(t) {
+    const m = ui.current.meter
+    if (m.phase !== 'hold') return
+    const fill = Math.min(TOP, (t - m.at) / FILL_MS)
+    const max = fill >= 1
+    const band = fill >= BAND[0] && fill <= BAND[1] ? 1 : max ? (fill <= 1.12 ? 0.6 : 0) : Math.abs(fill - (BAND[0] + BAND[1]) / 2) < 0.2 ? 0.5 : 0
+    ui.current.meter = { ...m, phase: 'ring', fill, effort: max ? 'max' : 'normal', bandScore: band, closeAt: t + RING_MS, ringMs: RING_MS }
+    haptic('light'); bump()
+  }
+  function ringTap(t) {
+    const m = ui.current.meter
+    if (m.phase !== 'ring') return
+    const e = Math.abs(t - m.closeAt), ring = e <= RING_GREEN ? 1 : e <= RING_OK ? 0.5 : 0
+    finishMeter(m, ring)
+  }
+  function finishMeter(m, ring) {
+    const pts = m.bandScore + ring
+    const release = pts >= 1.75 ? 'perfect' : pts >= 0.75 ? 'good' : 'poor'
+    ui.current.meter = { ...m, phase: 'done', doneAt: performance.now(), word: release === 'perfect' ? 'PERFECT' : release === 'good' ? 'GOOD' : 'POOR' }
+    deliver(release, m.effort)
+    bump()
+  }
+  // (held too long: it goes at the top; the ring missed: late)
+  useEffect(() => {
+    const id = setInterval(() => {
+      const m = ui.current.meter, now = performance.now()
+      if (m.phase === 'hold' && now - m.at > FILL_MS * TOP + 60) meterUp(m.at + FILL_MS * TOP)
+      else if (m.phase === 'ring' && now > m.closeAt + RING_OK + 40) finishMeter(m, 0)
+    }, 50)
+    return () => clearInterval(id)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  function deliver(release, effort) {
+    const w = winRef.current, u = ui.current
+    if (!w || mineRef.current) return
+    source.send({ t: 'call', pn: w.pn, pit: { type: u.type, target: u.target, effort, release, slide: !!u.slide, pitchout: !!u.pitchout } })
+    setMine(true); haptic('medium'); sfx(release === 'perfect' ? 'chime' : 'tap')
   }
   function ibb() {
     const w = winRef.current
@@ -191,24 +236,103 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     source.send({ t: 'call', pn: w.pn, pit: { ibb: true } })
     setMine(true); sfx('tap')
   }
-  // the swing: a press anywhere on the screen while the pitch is live (Space on a computer), timed by its own stamp
-  function swingAt(t) {
+  function pickPitch(t) {
+    const u = ui.current
+    if (myRole() === 'pit') { if (mineRef.current || u.meter.phase !== 'idle') return; u.type = t; haptic('light'); sfx('tick'); bump(); return }
+    if (myRole() === 'bat') { if (stRef.current?.p) return; u.sit = u.sit === t ? 'ANY' : t; haptic('light'); sfx('tick'); bump(); sendBat() }
+  }
+  // the swing: CONTACT or POWER, pressed while the pitch is on its way, timed by the press's own stamp
+  function swingAt(type, t) {
     const st = stRef.current, p = st?.p
     if (!p || myRole() !== 'bat' || swungRef.current === p.pn) return
     if (t < p.go || t > p.plate + T.FROZEN_AFTER) return
     swungRef.current = p.pn
-    const type = lastBat.current?.swing ?? 'contact'
+    lastSw.current = type
     st.swing(t, type)
-    source.send({ t: 'swing', pn: p.pn, el: Math.round(t - p.go) })
+    source.send({ t: 'swing', pn: p.pn, el: Math.round(t - p.go), sw: type })
+    haptic('medium')
+  }
+
+  // ── dragging on the field: the reticle (the hitter's) or the target (the pitcher's), 1:1 with the finger ──
+  const drag = useRef(null)
+  const pxPerM = () => { const st = stRef.current, C = st?.C, v = st?.view; if (!C || !v) return 300; const a = P(C, 0, 0.78, PLATE_Z), b = P(C, 0.25, 0.78, PLATE_Z); return Math.abs(b.x - a.x) * 4 * v.scale }
+  const canAim = () => { const st = stRef.current, r = myRole(); return winRef.current && !fin && ((r === 'bat' && !(st?.p && st.p.pn === winRef.current.pn)) || (r === 'pit' && !mineRef.current && ui.current.meter.phase === 'idle')) }
+  const clampAim = (a, role) => (role === 'bat' ? { x: Math.max(ZONE.x0 - 0.06, Math.min(ZONE.x1 + 0.06, a.x)), y: Math.max(ZONE.y0 - 0.06, Math.min(ZONE.y1 + 0.06, a.y)) } : { x: Math.max(-0.5, Math.min(0.5, a.x)), y: Math.max(0.25, Math.min(1.32, a.y)) })
+  function setAim(a, role) {
+    const u = ui.current, st = stRef.current
+    u.aim = clampAim(a, role)
+    if (role === 'pit') { st.aim = { ...u.aim } }
+  }
+  function settle(role) {
+    const u = ui.current, st = stRef.current, w = winRef.current
+    if (role === 'bat') { const c = snapCell(u.aim), i = CELLS.indexOf(c); u.aim = { x: CELL_X[i % 3], y: CELL_Y[Math.floor(i / 3)] }; sendBat() }
+    if (role === 'pit' && w) { const q = snapTarget(u.aim, w.hand); u.target = q.t; u.aim = { x: q.x, y: q.y }; st.aim = { ...u.aim } }
     haptic('light')
   }
+  // (a computer: the pointer is the reticle, where it points on the plate)
+  function aimAtScreen(cx, cy) {
+    const st = stRef.current, C = st?.C, v = st?.view, el = canvas.current
+    if (!C || !v || !el) return null
+    const rc = el.getBoundingClientRect(), lx = (cx - rc.left) / v.scale, ly = (cy - rc.top) / v.scale
+    const a = P(C, ZONE.x0, ZONE.y1, PLATE_Z), b = P(C, ZONE.x1, ZONE.y0, PLATE_Z)
+    return { x: ZONE.x0 + (lx - a.x) / (b.x - a.x) * (ZONE.x1 - ZONE.x0), y: ZONE.y1 + (ly - a.y) / (b.y - a.y) * (ZONE.y0 - ZONE.y1) }
+  }
+  const pad = {
+    onPointerDown: e => {
+      const role = myRole()
+      if (e.pointerType === 'mouse' && keys) {
+        // a computer: left click a CONTACT swing, right click (or Shift) POWER; the pointer already is the reticle
+        if (role === 'bat' && live) { e.preventDefault(); swingAt(e.button === 2 || e.shiftKey ? 'power' : 'contact', e.timeStamp || performance.now()); return }
+        if (canAim()) { const a = aimAtScreen(e.clientX, e.clientY); if (a) { setAim(a, role); settle(role) } }
+        return
+      }
+      if (!canAim()) return
+      e.preventDefault()
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, aim: { ...ui.current.aim }, k: pxPerM(), role }
+    },
+    onPointerMove: e => {
+      const role = myRole()
+      if (e.pointerType === 'mouse' && keys) { if (canAim()) { const a = aimAtScreen(e.clientX, e.clientY); if (a) setAim(a, role) } return }
+      const d = drag.current
+      if (!d || d.id !== e.pointerId || !canAim()) return
+      setAim({ x: d.aim.x + (e.clientX - d.x) / d.k, y: d.aim.y - (e.clientY - d.y) / d.k }, d.role)
+    },
+    onPointerUp: e => {
+      if (e.pointerType === 'mouse' && keys) { if (canAim() && e.button === 0) settle(myRole()); return }
+      const d = drag.current
+      if (!d || d.id !== e.pointerId) return
+      drag.current = null
+      if (canAim()) settle(d.role)
+    },
+    onPointerCancel: () => { const d = drag.current; drag.current = null; if (d && canAim()) settle(d.role) },
+    onContextMenu: e => e.preventDefault(),
+  }
+  // (a computer's mouse settles the reticle when it stops)
   useEffect(() => {
-    const kd = e => { if (e.key === ' ' && live && myRole() === 'bat') { e.preventDefault(); if (!e.repeat) swingAt(e.timeStamp || performance.now()) } }
-    window.addEventListener('keydown', kd)
-    return () => window.removeEventListener('keydown', kd)
+    if (!keys) return
+    const id = setInterval(() => { const r = myRole(); if (r === 'bat' && canAim()) sendBat() }, 250)
+    return () => clearInterval(id)
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the end: the celebration holds, then the results (WS3's screen) take over
+  // keys: 1-6 the pitches, Space the meter (pitcher), Tab the cards
+  const [cardsOpen, setCardsOpen] = useState(false)
+  useEffect(() => {
+    const kd = e => {
+      if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return
+      if (e.key === 'Tab') { e.preventDefault(); setCardsOpen(o => !o); return }
+      const w = winRef.current
+      const n = Number(e.key)
+      if (w && n >= 1 && n <= w.arsenal.length && !e.repeat) { pickPitch(w.arsenal[n - 1]); return }
+      if (e.key === ' ' && myRole() === 'pit') { e.preventDefault(); if (!e.repeat) meterDown(e.timeStamp || performance.now()) }
+    }
+    const ku = e => { if (e.key === ' ' && myRole() === 'pit') { e.preventDefault(); meterUp(e.timeStamp || performance.now()) } }
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku)
+    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku) }
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (live) setCardsOpen(false) }, [live])
+
+  // the end: the celebration holds, then the results (the lobby's screen) take over
   useEffect(() => {
     if (!fin) return
     const id = setTimeout(() => {
@@ -222,28 +346,28 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   useEffect(() => { const on = () => setDesk(isDesk()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   useEffect(() => { loadSfx(['sx-crack', 'sx-crack2', 'sx-mitt', 'sx-crowd', 'sx-crowd-bed']); document.documentElement.classList.add('sx-live'); return () => document.documentElement.classList.remove('sx-live') }, [])
 
-  // ── the canvas: one loop while the screen is up (the browser stops it when the tab is hidden) ──
+  // ── the canvas: the whole screen; one loop while it's up (the browser stops it when the tab is hidden) ──
   useEffect(() => {
     const el = canvas.current, ov = hudCanvas.current
     if (!el || !ov) return
     const ctx = el.getContext('2d', { alpha: false }), octx = ov.getContext('2d')
-    const view = { w: 360, h: 520, px: 1, scale: 1, sport: 'baseball', accent: '#f1e9d8', colors: { us: '#1d6b48', trim: '#f4efe6', them: '#14213d', themTrim: '#c8102e' }, keys, empty: false }
+    const view = { w: 360, h: 640, px: 1, scale: 1, sport: 'baseball', accent: '#f1e9d8', colors: { us: '#1d6b48', trim: '#f4efe6', them: '#14213d', themTrim: '#c8102e' }, keys, empty: false }
     let hudPx = 1, raf = 0
     const fit = () => {
       const r = box.current?.getBoundingClientRect()
       if (!r || r.width < 10 || r.height < 10) return
-      const cssW = Math.min(r.width, r.height * 360 / 380)
-      // (never taller than 500 game units: the cameras are framed for a phone's picture, and a taller one only adds stands)
-      const scale = cssW / 360, logicalH = Math.max(380, Math.min(500, Math.round(r.height / scale)))
-      const W = Math.round(cssW / PIXEL_PT), px = W / 360, H = Math.round(logicalH * px)
-      view.scale = scale; view.h = logicalH; view.px = px
-      el.style.width = `${cssW}px`; el.style.height = `${logicalH * scale}px`
+      // a phone: 360 game units across; a wide screen: 640 down (the field fills it, the cameras keep their framing)
+      const scale = r.width / r.height < 0.75 ? r.width / 360 : r.height / 640
+      const lw = Math.round(r.width / scale), lh = Math.round(r.height / scale)
+      const W = Math.round(r.width / PIXEL_PT), px = W / lw, H = Math.round(lh * px)
+      view.scale = scale; view.w = lw; view.h = lh; view.px = px
+      el.style.width = `${r.width}px`; el.style.height = `${r.height}px`
       if (el.width !== W || el.height !== H) { el.width = W; el.height = H }
       ctx.imageSmoothingEnabled = false
       const dpr = Math.min(2, window.devicePixelRatio || 1)
-      hudPx = (cssW * dpr) / 360
-      ov.style.width = `${cssW}px`; ov.style.height = `${logicalH * scale}px`
-      ov.width = Math.round(cssW * dpr); ov.height = Math.round(logicalH * scale * dpr)
+      hudPx = scale * dpr
+      ov.style.width = `${r.width}px`; ov.style.height = `${r.height}px`
+      ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr)
     }
     fit()
     const ro = window.ResizeObserver ? new ResizeObserver(fit) : null
@@ -253,7 +377,6 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
       const st = stRef.current
       const now = performance.now()
       if (st) {
-        // the two sides' kits: this device's side "us"
         const seats = st.seats ?? []
         if (st.colorKey !== seats.length + String(st.me)) {
           const me = st.me === 'watch' ? 0 : st.me, them = 1 - me
@@ -262,16 +385,18 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
           st.colorOf = seat => (seat === me ? view.colors.us : view.colors.them)
           st.colorKey = seats.length + String(st.me)
         }
-        // the book on the hitter (the pitcher's tracker): this game's swings, cell by cell
         if (st.s) {
           const b = batSeat(st.s), cells = new Array(9).fill(0)
           for (const x of st.book[b] ?? []) cells[x.cell] += x.v
           st.bookCells = cells
         }
+        // what the HUD draws for this device: the reticle or the target, the pitch's shape for its break, the meter
+        const u = ui.current, role = myRole()
+        st.ui = { ...u, locked: !!(st.p && winRef.current && st.p.pn === winRef.current.pn), aim: role === 'watch' ? null : u.aim, shape: role === 'pit' && st.s ? shapeOf(st.s, u.type) : null }
         ctx.setTransform(view.px, 0, 0, view.px, 0, 0)
         try { drawStage(ctx, st, view, now) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
         octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ov.width, ov.height); octx.setTransform(hudPx, 0, 0, hudPx, 0, 0)
-        try { drawHud(octx, st, view, now, { batCam, net: room?.practice ? null : (source.state?.() === 'live' || !Number.isInteger(st.me) ? netRef.current : { ...netRef.current, [st.me]: 'reconnecting' }) }) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
+        try { drawHud(octx, st, view, now, { net: room?.practice ? null : (source.state?.() === 'live' || !Number.isInteger(st.me) ? netRef.current : { ...netRef.current, [st.me]: 'reconnecting' }) }) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
         for (const f of st.fx) { if (f.startsWith('h:')) haptic(f.slice(2)); else sfx(f) }
         st.fx.length = 0
       }
@@ -282,30 +407,24 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   }, [desk]) // eslint-disable-line react-hooks/exhaustive-deps
   const netRef = useRef({}); netRef.current = net
   useEffect(() => { if (stRef.current && room) stRef.current.seats = room.seats }, [room])
-  if (import.meta.env.DEV && typeof window !== 'undefined') window.__sixty = { get st() { return stRef.current }, source, win, mine, live, role: myRole() }
+  if (import.meta.env.DEV && typeof window !== 'undefined') window.__sixty = { get st() { return stRef.current }, get ui() { return ui.current }, source, win, mine, live, role: myRole() }
 
   const me = room?.you ?? 0
   const role = win ? (win.role ?? myRole()) : myRole()
+  const shown = namesOf(room?.seats)
   const B = s ? batSeat(s) : 0, Pt = s ? pitSeat(s) : 1
   const oppSeat = me === 'watch' ? 1 : 1 - me
-  const shown = namesOf(room?.seats)
-  const oppName = shown[oppSeat].toUpperCase()
-  const secs = win ? Math.max(0, Math.ceil((win.until - performance.now()) / 1000)) : 0
-  const oppLocked = win ? !!locks[role === 'pit' ? 'bat' : 'pit'] : false
-  const panel = !s || !win || !draft || me === 'watch' || fin ? null
-    : role === 'pit'
-      ? <PitcherPanel win={win} card={s.cards[Pt].pit} ars={arsenalFor(s)} onHold={h => { if (stRef.current && h !== undefined) stRef.current.hold = h }} draft={draft} setDraft={setDraft} sign={draft.sign} locked={mine} onDeliver={deliver} onIbb={ibb} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
-      : <BatterPanel win={win} pitCard={s.cards[Pt].pit} ars={arsenalFor(s)} draft={draft} setDraft={setDraft} locked={mine} onLock={lockBat} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
-  const myName = shown[me === 'watch' ? 0 : me].toUpperCase()
-  const waiting = me === 'watch' && s && !fin ? (live ? 'THE PITCH' : `${shown[B].toUpperCase()} AT BAT, ${shown[Pt].toUpperCase()} ON THE MOUND`) : !panel && s && !fin ? (live ? (role === 'bat' ? (keys ? 'SWING: SPACE' : 'TAP ANYWHERE TO SWING') : 'THE PITCH') : s.phase === 'play' ? `${myName} ${role === 'bat' ? 'TO BAT' : 'ON THE MOUND'}` : '') : ''
-  const swingCover = live && role === 'bat'
-  // The dugout strip, under the ballpark on a phone and over the call panel on a computer: the reactions, the quick
-  // chat (between plate appearances), a spectator's camera, and LEAVE (the lobby asks first and sends the quit: a
-  // forfeit online, nothing in practice). Never over the call panel's controls.
+  const u = ui.current
+  const ars = s ? arsenalFor(s) : null
+  const pitchItems = win && ars ? win.arsenal.map(t => ({ t, mph: ars[t]?.mph, grade: s.cards[Pt].pit[TRAIT_OF[t]] ?? (ars[t]?.showMe ? 2 : null) })) : []
+  // (the controls are up while there's a pitch to call or to swing at; they step away for the result)
+  const myTurn = !!win && !fin && me !== 'watch' && donePn !== win.pn
+  const pitchLive = !!stRef.current?.p && stRef.current.p.pn === win?.pn
+
+  // ── reactions and quick chat (between plate appearances), over the top right, never over the zone ──
   const chatOk = !!s && (s.phase !== 'play' || (!live && !s.count.b && !s.count.s))
-  const emote = e => { source.send({ t: 'emote', e }); haptic('light') }
+  const emote = e => { source.send({ t: 'emote', e }); haptic('light'); setChatOpen(false) }
   const say = q => { source.send({ t: 'chat', q }); setChatOpen(false); sfx('send') }
-  useEffect(() => { if (!chatOk) setChatOpen(false) }, [chatOk])
   useEffect(() => {
     const ts = Object.values(said).map(x => x.at)
     if (!ts.length) return
@@ -315,82 +434,82 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     return () => clearTimeout(id)
   }, [said])
   useEffect(() => { if (stRef.current) stRef.current.watchCam = watchCam }, [watchCam])
-  const leave = <button type="button" className="sx-leave" onClick={() => { sfx('tap'); onLeave?.() }}>LEAVE</button>
-  const strip = (
-    <div className="sx-strip">
-      {me !== 'watch' ? (
-        <>
-          <div className="sx-emotes" role="group" aria-label="Reactions">
-            {EMOTES.map(e => <button key={e} type="button" className="sx-emote" onClick={() => emote(e)} aria-label={`React ${e}`}>{e}</button>)}
+  const [hints, setHints] = useState(() => { try { return keys && localStorage.getItem('bap_sx_hints') !== '1' } catch { return keys } })
+  useEffect(() => { if (!hints) return; const id = setTimeout(() => { setHints(false); try { localStorage.setItem('bap_sx_hints', '1') } catch {} }, 12000); return () => clearTimeout(id) }, [hints])
+
+  const corner = (
+    <div className="sx-corner">
+      <button type="button" className="sx-ico" onClick={() => { sfx('tap'); setCardsOpen(o => !o) }} aria-label="Both players' cards"><IconCards size={18} /></button>
+      {me !== 'watch' && <button type="button" className={`sx-ico${chatOpen ? ' is-on' : ''}`} onClick={() => { sfx('tap'); setChatOpen(o => !o) }} aria-label="Reactions and quick chat" aria-expanded={chatOpen}><IconChat size={18} /></button>}
+      <button type="button" className="sx-ico" onClick={() => { sfx('tap'); onLeave?.() }} aria-label="Leave the game"><IconClose size={16} /></button>
+      {chatOpen && (
+        <div className="sx-tray" role="dialog" aria-label="Reactions and quick chat">
+          <div className="sx-tray-emotes">{EMOTES.map(e => <button key={e} type="button" onClick={() => emote(e)} aria-label={`React ${e}`}>{e}</button>)}</div>
+          {chatOk ? <div className="sx-tray-lines">{QUICK_SX.map((line, q) => <button key={q} type="button" onClick={() => say(q)}>{line.toUpperCase()}</button>)}</div>
+            : <p className="sx-tray-note">QUICK CHAT OPENS BETWEEN AT-BATS</p>}
+        </div>
+      )}
+      <div className="sx-said" aria-live="polite">
+        {Object.entries(said).filter(([, v]) => Date.now() - v.at < 2800).map(([seat, v]) => (
+          <div key={seat} className="sx-bubble" style={{ '--sc': stRef.current?.colorOf?.(+seat) ?? '#fff' }}>
+            <b>{shown[+seat]?.toUpperCase()}</b>{v.e ? <span className="sx-bubble-e">{v.e}</span> : <span>{QUICK_SX[v.q]?.toUpperCase()}</span>}
           </div>
-          <button type="button" className={`sx-chatbtn${chatOpen ? ' is-on' : ''}`} disabled={!chatOk} onClick={() => { sfx('tap'); setChatOpen(o => !o) }} aria-expanded={chatOpen}>CHAT</button>
-        </>
-      ) : (
-        <div className="sx-seg sx-camseg" role="group" aria-label="Camera">
-          <button type="button" className={watchCam === 'pit' ? 'is-on' : ''} onClick={() => setWatchCam('pit')}>MOUND CAM</button>
-          <button type="button" className={watchCam === 'bat' ? 'is-on' : ''} onClick={() => setWatchCam('bat')}>PLATE CAM</button>
-        </div>
-      )}
-      {leave}
-      {chatOpen && chatOk && (
-        <div className="sx-chatlist" role="menu" aria-label="Quick chat">
-          {QUICK_SX.map((line, q) => <button key={q} type="button" role="menuitem" onClick={() => say(q)}>{line.toUpperCase()}</button>)}
-        </div>
-      )}
-    </div>
-  )
-  // what each player said, for a moment, over the top of the ballpark (never over the zone)
-  const bubbles = (
-    <div className="sx-said" aria-live="polite">
-      {Object.entries(said).filter(([, v]) => Date.now() - v.at < 2800).map(([seat, v]) => (
-        <div key={seat} className="sx-bubble" style={{ '--sc': stRef.current?.colorOf?.(+seat) ?? '#fff' }}>
-          <b>{shown[+seat]?.toUpperCase()}</b>{v.e ? <span className="sx-bubble-e">{v.e}</span> : <span>{QUICK_SX[v.q]?.toUpperCase()}</span>}
-        </div>
-      ))}
-    </div>
-  )
-  const canvasBlock = (
-    <div className="sx-canvasbox" ref={box} onPointerDown={e => { if (swingCover) { e.preventDefault(); swingAt(e.timeStamp || performance.now()) } }}>
-      <div className="sx-frame">
-        <canvas ref={canvas} className="sx-canvas" aria-label={`${title}: the ballpark`} />
-        <div className="sx-scan" aria-hidden="true" />
-        <canvas ref={hudCanvas} className="sx-canvas sx-hud" aria-hidden="true" />
-        {bubbles}
+        ))}
       </div>
     </div>
   )
-  const panelBlock = (
-    <div className={`sx-panelbox${live ? ' is-pitch' : ''}`}>
-      {panel ?? <div className={`sx-panel is-wait${swingCover ? ' is-swing' : ''}`}><span className="sx-wait-word">{waiting || (fin ? 'FINAL' : s ? 'BETWEEN PITCHES' : 'LOADING THE PARK')}</span></div>}
+  const controls = !s || fin ? null : me === 'watch' ? (
+    <div className="sx-camtoggle">
+      <button type="button" className={watchCam === 'pit' ? 'is-on' : ''} onClick={() => setWatchCam('pit')}>MOUND CAM</button>
+      <button type="button" className={watchCam === 'bat' ? 'is-on' : ''} onClick={() => setWatchCam('bat')}>PLATE CAM</button>
     </div>
-  )
-  const body = desk ? (
-    <div className="sx-desk">
-      <aside className="sx-col">
-        {s && room && <CardPlate seat={me === 'watch' ? 0 : me} s={s} name={shown[me === 'watch' ? 0 : me]} seats={room.seats} />}
-        {s && <ThisGame scout={scout} s={s} names={shown} />}
-      </aside>
-      <main className="sx-mid">{canvasBlock}</main>
-      <aside className="sx-col is-right">
-        {strip}
-        {panelBlock}
-        {s && room && <CardPlate seat={oppSeat} s={s} name={shown[oppSeat]} seats={room.seats} />}
-      </aside>
-    </div>
+  ) : role === 'bat' ? (
+    <>
+      {myTurn && <PitchFan items={pitchItems} selected={u.sit === 'ANY' ? null : u.sit} onPick={pickPitch} keys={keys} mode="sit" disabled={pitchLive} />}
+      {myTurn && <SwingPair onSwing={swingAt} live={live} keys={keys} />}
+      {myTurn && win.canSend && !pitchLive && <button type="button" className={`sx-send${u.send ? ' is-on' : ''}`} onPointerDown={e => { e.stopPropagation(); u.send = !u.send; haptic('light'); bump(); sendBat() }}>{u.send ? 'RUNNER GOING' : 'SEND THE RUNNER'}</button>}
+    </>
   ) : (
-    <div className="sx-phone">
-      {canvasBlock}
-      {strip}
-      {panelBlock}
-    </div>
+    <>
+      {myTurn && !mine && <PitchFan items={pitchItems} selected={u.type} sign={u.sign} onPick={pickPitch} keys={keys} />}
+      {myTurn && !mine && <PitchButton phase={u.meter.phase} keys={keys} onDown={meterDown} onUp={meterUp} />}
+      {myTurn && !mine && u.meter.phase === 'idle' && (s.bases.some(Boolean) || (s.count.b === 0 && s.count.s === 0)) && <MorePill win={win} draft={u} setDraft={f => { const n = f(u); u.slide = n.slide; u.pitchout = n.pitchout; bump() }} onIbb={ibb} />}
+    </>
   )
   return createPortal(
-    <div className={`sx-game${desk ? ' is-desk' : ' is-phone'}${swingCover ? ' is-swinging' : ''}`} onPointerDown={e => { if (swingCover && !desk) { e.preventDefault(); swingAt(e.timeStamp || performance.now()) } }}>
-      {body}
-      {fin && !onFinal && !onEnd && <div className="sx-finbar"><button type="button" className="sx-go" onClick={() => onLeave?.()}><span className="sx-go-word">DONE</span></button></div>}
+    <div className={`sx-game${desk ? ' is-desk' : ' is-phone'}${live ? ' is-live' : ''}`}>
+      <div className="sx-canvasbox" ref={box}>
+        <canvas ref={canvas} className="sx-canvas" aria-label={`${title}: the ballpark`} />
+        <div className="sx-scan" aria-hidden="true" />
+        <canvas ref={hudCanvas} className="sx-canvas sx-hud" aria-hidden="true" />
+      </div>
+      <div className="sx-pad" {...pad} />
+      {controls}
+      {corner}
+      {hints && myTurn && (
+        <div className="sx-hints" aria-hidden="true">
+          {role === 'bat' ? 'MOUSE: AIM  ·  CLICK: CONTACT  ·  RIGHT CLICK: POWER  ·  1-6: SIT ON A PITCH  ·  TAB: CARDS' : 'MOUSE: TARGET  ·  1-6: PITCH  ·  HOLD SPACE, LET GO, TAP AS THE RING CLOSES  ·  TAB: CARDS'}
+        </div>
+      )}
+      {cardsOpen && s && room && (
+        <div className="sx-cards" role="dialog" aria-label="Both players' cards" onClick={e => e.target === e.currentTarget && setCardsOpen(false)}>
+          <div className="sx-cards-in">
+            <CardPlate seat={0} s={s} name={shown[0]} seats={room.seats} />
+            <CardPlate seat={1} s={s} name={shown[1]} seats={room.seats} />
+            <ThisGame scout={scout} s={s} names={shown} />
+            <button type="button" className="sx-cards-x" onClick={() => setCardsOpen(false)} aria-label="Close"><IconClose size={16} /></button>
+          </div>
+        </div>
+      )}
+      {fin && !onFinal && !onEnd && <div className="sx-finbar"><button type="button" className="sx-done" onClick={() => onLeave?.()}>DONE</button></div>}
     </div>,
     document.body,
   )
+}
+// the chosen pitch's flight for the break preview: its release, speed, movement and arc (arsenal.js), the target its end
+function shapeOf(s, type) {
+  const A = arsenalFor(s), p = A[type] ?? A.FB
+  return { type, mph: p.mph, rel: { x: -0.42 * A.hand, y: 1.8, z: REL_Z }, M: p.M, A: p.A }
 }
 
 // ── Desktop: a player's two cards, grade by grade ─────────────────────────────

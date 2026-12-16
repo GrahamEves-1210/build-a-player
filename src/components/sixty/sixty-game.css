@@ -1,140 +1,104 @@
-/* SIXTY FEET: the game screen (SixtyGame.jsx, calls.jsx). A real game's call screen: dark plates with the 1px top
-   light, the grade tiles, Bebas labels and Anton numbers; the one green action at a time. Clears the ad rail. */
+/* SIXTY FEET: the game screen (SixtyGame.jsx, calls.jsx). The field is the screen; the controls are round buttons at
+   the two thumbs, over the field's bottom corners, never over the zone, the hitter or the ball's path. Our green, our
+   Anton/Bebas, flat; nothing boxed under the picture. */
 html.sx-live, html.sx-live body { overflow: hidden; }
 /* the app's dock is away during the at-bat; the lobby's leave sheet comes up over the game */
 html.sx-live :is(.ag-dock, .ag-dock-floor, .ovh-tabbar) { display: none !important; }
 html.sx-live .bt-sheet-overlay.btl-overlay { z-index: 1300; }
 .sx-game {
-  --sx-ink: #060a0c; --sx-plate: rgba(255,255,255,.045); --sx-line: rgba(255,255,255,.09); --sx-text: #f2f2ee; --sx-dim: rgba(242,242,238,.66);
-  --sx-green: #62E29F; --sx-btn-a: #86ECBA; --sx-btn-b: #2FCB7E; --sx-gold: #f5dc8a;
-  position: fixed; left: 0; right: 0; top: 0; bottom: var(--web-rail, 0px); z-index: 1290;
-  background: var(--sx-ink); color: var(--sx-text);
+  --sx-text: #f2f2ee; --sx-dim: rgba(242,242,238,.66); --sx-line: rgba(255,255,255,.12);
+  --sx-green: #62E29F; --sx-btn-a: #86ECBA; --sx-btn-b: #2FCB7E; --sx-gold: #f5dc8a; --sx-ink: rgba(6,9,13,.82);
+  --sx-safe-b: max(14px, env(safe-area-inset-bottom, 0px)); --sx-safe-t: max(8px, var(--safe-top, env(safe-area-inset-top, 0px)));
+  position: fixed; left: 0; right: 0; top: 0; bottom: var(--web-rail, 0px); z-index: 1290; overflow: hidden;
+  background: #060a0c; color: var(--sx-text);
   font-family: var(--ag-font, 'BAP Bebas', 'Bebas Neue', Impact, sans-serif); letter-spacing: 1px;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
-  padding-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
 }
-.sx-game button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sx-game button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
 .sx-game button:disabled { cursor: default; }
-.sx-game.is-swinging { cursor: crosshair; }
+.sx-canvasbox { position: absolute; inset: 0; }
+.sx-canvas { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; }
+.sx-hud { pointer-events: none; image-rendering: auto; }
+.sx-scan { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(rgba(0,0,0,.2) 0 1px, transparent 1px 3px); opacity: .5; }
+.sx-pad { position: absolute; inset: 0; z-index: 1; }
+.sx-game.is-desk .sx-pad { cursor: crosshair; }
 
-/* ── the canvas ── */
-.sx-canvasbox { position: relative; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; min-height: 0; }
-.sx-frame { position: relative; line-height: 0; }
-.sx-canvas { display: block; image-rendering: pixelated; }
-.sx-hud { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: auto; }
-.sx-scan { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(rgba(0,0,0,.22) 0 1px, transparent 1px 3px); opacity: .55; }
+/* ── the pitch fan: round buttons in an arc round the bottom-left corner ── */
+.sx-fan { position: absolute; z-index: 2; left: 14px; bottom: var(--sx-safe-b); width: 0; height: 0; }
+.sx-pb { position: absolute; width: 56px; height: 56px; margin: 0 0 0 0; transform: translate(0, 0); border-radius: 50%; border: 2px solid var(--pc, #fff); background: rgba(6,9,13,.78); display: grid; place-content: center; justify-items: center; line-height: .95; padding: 0; transition: transform .08s; }
+.sx-pb b { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-weight: 400; font-size: 19px; letter-spacing: .4px; color: var(--pc, #fff); }
+.sx-pb small { font-size: 13px; letter-spacing: .4px; color: var(--sx-dim); }
+.sx-pb i { position: absolute; right: -5px; top: -5px; min-width: 20px; height: 18px; padding: 0 3px; border-radius: 9px; background: #0b0c0e; border: 1px solid var(--sx-line); font-style: normal; font-family: system-ui, sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0; line-height: 16px; color: var(--sx-text); }
+.sx-pb kbd { position: absolute; left: -4px; top: -4px; font: inherit; font-size: 13px; color: var(--sx-dim); }
+.sx-pb.is-on { background: var(--pc, #fff); transform: scale(1.1); }
+.sx-pb.is-on b, .sx-pb.is-on small { color: #0b0c0e; }
+.sx-pb.is-sign::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed var(--sx-gold); }
+.sx-fan.is-off .sx-pb:not(.is-on) { opacity: .35; }
+.sx-fan.is-sit .sx-pb { width: 50px; height: 50px; background: rgba(6,9,13,.6); }
 
-/* ── phone ── */
-.sx-phone { height: 100%; display: flex; flex-direction: column; }
-.sx-phone .sx-canvasbox { flex: 0 0 55%; }
-.sx-phone .sx-panelbox { flex: 1 1 auto; min-height: 0; padding: 2px 10px calc(8px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
-.sx-leave { flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.6); font-size: 14px; letter-spacing: 1.4px; color: var(--sx-dim); }
-/* the dugout strip: reactions, quick chat (or a spectator's camera), LEAVE */
-.sx-strip { position: relative; display: flex; align-items: center; gap: 6px; padding: 5px 10px; }
-.sx-emotes { display: flex; gap: 3px; flex: 1 1 auto; min-width: 0; }
-.sx-emote { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(255,255,255,.04); font-size: 17px; line-height: 1; }
-.sx-chatbtn { flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.6); font-size: 14px; letter-spacing: 1.4px; color: var(--sx-text); }
-.sx-chatbtn:disabled { opacity: .4; }
-.sx-chatbtn.is-on { background: #f2f2ee; color: #0b0c0e !important; }
-.sx-camseg { flex: 1; }
-.sx-camseg button { min-height: 36px; font-size: 14px; }
-.sx-chatlist { position: absolute; z-index: 4; right: 10px; bottom: calc(100% + 4px); width: min(320px, calc(100vw - 20px)); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; border-radius: 10px; border: 1px solid var(--sx-line); background: #0b1114; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
-.sx-chatlist button { min-height: 38px; border-radius: 7px; border: 1px solid var(--sx-line); background: rgba(255,255,255,.04); font-size: 14px; letter-spacing: .8px; }
-.sx-said { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; line-height: 1.1; }
-.sx-bubble { display: flex; align-items: center; gap: 6px; max-width: 220px; padding: 5px 9px 5px 8px; border-radius: 8px; background: rgba(6,9,13,.9); box-shadow: inset 3px 0 0 var(--sc); font-size: 14px; letter-spacing: .6px; color: #f2f2ee; animation: sxPop .18s ease-out; }
+/* ── the hitter's swing buttons, bottom-right: POWER big, CONTACT above-left of it ── */
+.sx-swings { position: absolute; z-index: 2; right: 14px; bottom: var(--sx-safe-b); width: 96px; height: 182px; pointer-events: none; }
+.sx-sw { position: absolute; pointer-events: auto; border-radius: 50%; border: 0; display: grid; place-content: center; justify-items: center; gap: 2px; padding: 0; }
+.sx-sw b { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-weight: 400; letter-spacing: .6px; }
+.sx-sw kbd { font: inherit; font-size: 11px; opacity: .7; }
+.sx-sw.is-power { right: 0; bottom: 0; width: 96px; height: 96px; background: linear-gradient(180deg, var(--sx-btn-a), var(--sx-btn-b)); color: #06120d; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 3px 0 #1c8a55; }
+.sx-sw.is-power b { font-size: 20px; }
+.sx-sw.is-contact { right: 12px; top: 0; width: 72px; height: 72px; background: rgba(242,242,238,.92); color: #0b0c0e; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.sx-sw.is-contact b { font-size: 15px; }
+.sx-sw:active { transform: translateY(2px); }
+.sx-swings:not(.is-live) .sx-sw { opacity: .55; }
+.sx-send { position: absolute; z-index: 2; right: 14px; bottom: calc(var(--sx-safe-b) + 196px); min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--sx-line); background: var(--sx-ink); font-size: 14px; letter-spacing: 1.2px; }
+.sx-send.is-on { background: var(--sx-gold); color: #0b0c0e; border-color: var(--sx-gold); }
+
+/* ── the pitcher's PITCH button, bottom-right ── */
+.sx-pitchbtn { position: absolute; z-index: 2; right: 14px; bottom: var(--sx-safe-b); width: 104px; height: 104px; border-radius: 50%; border: 0; display: grid; place-content: center; justify-items: center; gap: 2px; background: linear-gradient(180deg, var(--sx-btn-a), var(--sx-btn-b)); color: #06120d; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 3px 0 #1c8a55; }
+.sx-pitchbtn b { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-weight: 400; font-size: 22px; letter-spacing: .6px; }
+.sx-pitchbtn kbd { font: inherit; font-size: 11px; opacity: .7; }
+.sx-pitchbtn.is-hold { transform: scale(.96); }
+.sx-pitchbtn.is-ring { background: var(--sx-gold); box-shadow: 0 3px 0 #9c8740; }
+.sx-pitchbtn:disabled { background: rgba(6,9,13,.55); box-shadow: inset 0 0 0 2px var(--sx-line); color: var(--sx-dim); }
+.sx-more { position: absolute; z-index: 3; right: 14px; bottom: calc(var(--sx-safe-b) + 118px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sx-morebtn { min-height: 32px; min-width: 52px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--sx-line); background: var(--sx-ink); font-size: 14px; letter-spacing: 1.2px; }
+.sx-morebtn.is-on, .sx-morebtn.is-set { border-color: var(--sx-gold); color: var(--sx-gold); }
+.sx-more-list { display: flex; flex-direction: column; gap: 5px; }
+.sx-more-list button { min-height: 38px; padding: 0 16px; border-radius: 19px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.9); font-size: 15px; letter-spacing: 1.2px; text-align: right; }
+.sx-more-list button.is-on { background: var(--sx-gold); color: #0b0c0e; border-color: var(--sx-gold); }
+
+/* ── top right: cards, chat, leave; the reaction tray; what the players said ── */
+.sx-corner { position: absolute; z-index: 3; right: 10px; top: var(--sx-safe-t); display: flex; gap: 6px; align-items: flex-start; }
+.sx-ico { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--sx-line); background: var(--sx-ink); display: grid; place-items: center; color: var(--sx-text); padding: 0; }
+.sx-ico.is-on { background: #f2f2ee; color: #0b0c0e; }
+.sx-tray { position: absolute; right: 0; top: 46px; width: min(300px, calc(100vw - 20px)); padding: 8px; border-radius: 12px; border: 1px solid var(--sx-line); background: rgba(8,12,15,.96); display: flex; flex-direction: column; gap: 8px; }
+.sx-tray-emotes { display: flex; justify-content: space-between; }
+.sx-tray-emotes button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--sx-line); background: rgba(255,255,255,.04); font-size: 20px; padding: 0; }
+.sx-tray-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.sx-tray-lines button { min-height: 36px; border-radius: 18px; border: 1px solid var(--sx-line); background: rgba(255,255,255,.04); font-size: 14px; letter-spacing: .8px; }
+.sx-tray-note { margin: 0; font-size: 14px; color: var(--sx-dim); text-align: center; }
+.sx-said { position: absolute; right: 0; top: 46px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+.sx-tray ~ .sx-said { display: none; }
+.sx-bubble { display: flex; align-items: center; gap: 6px; max-width: 220px; padding: 5px 10px 5px 9px; border-radius: 14px; background: rgba(6,9,13,.9); box-shadow: inset 3px 0 0 var(--sc); font-size: 14px; letter-spacing: .6px; color: #f2f2ee; animation: sxPop .18s ease-out; }
 .sx-bubble b { font-weight: 400; color: var(--sx-dim); }
 .sx-bubble-e { font-size: 20px; line-height: 1; }
 @keyframes sxPop { from { transform: translateY(-4px); opacity: 0 } to { transform: none; opacity: 1 } }
 
-/* ── desktop ── */
-.sx-desk { height: 100%; display: grid; grid-template-columns: minmax(240px, 280px) minmax(380px, 1fr) minmax(370px, 410px); gap: 16px; max-width: 1260px; margin: 0 auto; padding: 14px 16px; box-sizing: border-box; }
-.sx-desk .sx-mid { min-height: 0; display: flex; }
-.sx-desk .sx-canvasbox { flex: 1; align-items: center; }
-.sx-col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
-.sx-col.is-right { position: relative; }
-.sx-desk .sx-strip { padding: 0; }
+/* the spectator's camera, bottom centre */
+.sx-camtoggle { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: var(--sx-safe-b); display: flex; border-radius: 20px; overflow: hidden; border: 1px solid var(--sx-line); }
+.sx-camtoggle button { min-height: 40px; padding: 0 16px; border: 0; background: var(--sx-ink); font-size: 15px; letter-spacing: 1.2px; color: var(--sx-dim); }
+.sx-camtoggle button.is-on { background: #f2f2ee; color: #0b0c0e; }
 
-/* ── the panel ── */
-.sx-panelbox { transition: opacity .18s; }
-.sx-panelbox.is-pitch { opacity: .38; pointer-events: none; }
-.sx-panel { background: var(--sx-plate); border: 1px solid var(--sx-line); border-top-color: rgba(255,255,255,.16); border-radius: 12px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
-.sx-panel.is-wait { min-height: 120px; align-items: center; justify-content: center; }
-.sx-wait-word { font-size: 20px; letter-spacing: 2px; color: var(--sx-dim); }
-.sx-panel.is-swing .sx-wait-word { color: var(--sx-text); font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-size: 24px; letter-spacing: 1px; }
-.sx-panel-head { display: flex; align-items: center; gap: 10px; min-height: 22px; }
-.sx-role { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-size: 18px; letter-spacing: .6px; }
-.sx-opp { flex: 1; font-size: 14px; color: var(--sx-dim); letter-spacing: 1.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sx-opp.is-on { color: var(--sx-gold); }
-.sx-secs { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-size: 18px; min-width: 34px; text-align: right; }
-.sx-secs.is-low { color: #ff6b5a; }
-.sx-panel.is-locked .sx-secs { font-family: inherit; font-size: 14px; color: var(--sx-green); letter-spacing: 1.4px; }
+/* a computer's key hints, once, small */
+.sx-hints { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: 14px; padding: 6px 14px; border-radius: 14px; background: var(--sx-ink); font-size: 14px; letter-spacing: 1px; color: var(--sx-dim); white-space: nowrap; pointer-events: none; }
 
-.sx-chips { display: flex; gap: 6px; }
-.sx-chip { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 5px 4px 4px 8px; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.6); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; box-shadow: inset 3px 0 0 var(--pc, #f2f2ee); }
-.sx-chip.is-any { box-shadow: inset 3px 0 0 rgba(242,242,238,.4); }
-.sx-chip.is-on { background: #f2f2ee; color: #0b0c0e; border-color: #f2f2ee; }
-.sx-chip-top { display: flex; align-items: center; gap: 6px; width: 100%; }
-.sx-chip-top b { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-weight: 400; font-size: 17px; letter-spacing: .4px; }
-.sx-chip-sub { font-size: 13px; letter-spacing: .4px; color: var(--sx-dim); white-space: nowrap; }
-.sx-chip.is-on .sx-chip-sub { color: rgba(11,12,14,.66); }
-.sx-chip kbd { position: absolute; right: 5px; bottom: 3px; font: inherit; font-size: 13px; opacity: .45; }
+/* the cards, on demand */
+.sx-cards { position: absolute; z-index: 5; inset: 0; background: rgba(2,4,6,.72); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.sx-cards-in { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 300px)); gap: 12px; justify-content: center; width: 100%; max-width: 960px; padding-top: 30px; }
+.sx-cards-x { position: absolute; right: 0; top: -6px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--sx-line); background: rgba(6,9,13,.9); display: grid; place-items: center; color: var(--sx-text); padding: 0; }
+.sx-finbar { position: absolute; z-index: 4; left: 50%; bottom: calc(var(--sx-safe-b) + 10px); transform: translateX(-50%); }
+.sx-done { min-height: 52px; min-width: 220px; border-radius: 26px; border: 0; background: linear-gradient(180deg, var(--sx-btn-a), var(--sx-btn-b)); color: #06120d !important; font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif) !important; font-size: 20px; }
+
 .sx-grade { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 3px; border-radius: 5px; font-family: system-ui, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0; color: #0b0c0e; }
 .sx-grade.is-none { background: rgba(255,255,255,.1); color: var(--sx-dim); }
-
-.sx-body { display: flex; gap: 10px; align-items: flex-start; }
-.sx-side { align-self: stretch; }
-.sx-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.sx-lookcol { display: flex; flex-direction: column; gap: 6px; align-items: center; }
-
-/* the zone: nine cells, the chase spots round it (the pitcher's) */
-.sx-zonewrap { display: grid; grid-template-columns: 136px; grid-template-rows: auto; gap: 4px; }
-.sx-zonewrap.has-chase { grid-template-columns: 36px 124px 36px; grid-template-rows: 24px auto 24px; gap: 3px; grid-template-areas: ". up ." "left zone right" ". down ."; }
-.sx-zonewrap.has-chase .sx-zone { grid-area: zone; grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; }
-.sx-zonewrap.has-chase .sx-cell span { font-size: 13px; }
-.sx-zone { display: grid; grid-template-columns: repeat(3, 44px); grid-auto-rows: 44px; gap: 2px; padding: 2px; border-radius: 6px; background: rgba(242,242,238,.5); }
-.sx-cell { border: 0; border-radius: 3px; background: #16221c; display: grid; place-items: center; padding: 0; }
-.sx-cell span { font-size: 13px; letter-spacing: .3px; color: rgba(242,242,238,.5); line-height: 1; text-align: center; }
-.sx-cell.is-on { background: var(--sx-green); }
-.sx-cell.is-on span { color: #06120d; }
-.sx-chase { min-width: 0; overflow: hidden; border: 1px dashed rgba(242,242,238,.35); border-radius: 6px; background: rgba(6,9,13,.5); font-size: 13px; letter-spacing: 1px; color: var(--sx-dim); padding: 0; }
-.sx-chase.is-up { grid-area: up; } .sx-chase.is-down { grid-area: down; }
-.sx-chase.is-left { grid-area: left; } .sx-chase.is-right { grid-area: right; }
-.sx-chase.is-on { border-style: solid; border-color: var(--sx-gold); background: var(--sx-gold); color: #0b0c0e; }
-
-.sx-seg { display: flex; border-radius: 8px; border: 1px solid var(--sx-line); overflow: hidden; }
-.sx-seg button { flex: 1; min-height: 40px; border: 0; background: rgba(6,9,13,.5); font-size: 16px; letter-spacing: 1.4px; color: var(--sx-dim); }
-.sx-seg button + button { border-left: 1px solid var(--sx-line); }
-.sx-seg button.is-on { background: #f2f2ee; color: #0b0c0e; }
-.sx-seg button.is-on.is-max { background: #c8102e; color: #fff; }
-.sx-extras { display: flex; flex-wrap: wrap; gap: 5px; }
-.is-pit .sx-extras { display: grid; grid-template-columns: 1fr 1fr; }
-.is-pit .sx-extras .sx-tog { min-width: 0; padding: 0 4px; font-size: 14px; letter-spacing: .8px; white-space: nowrap; }
-.is-pit .sx-extras .sx-tog:only-child { grid-column: 1 / -1; }
-.sx-extras:empty { display: none; }
-.sx-tog { flex: 1 1 auto; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.5); font-size: 14px; letter-spacing: 1.2px; color: var(--sx-dim); }
-.sx-tog.is-on { background: var(--sx-gold); border-color: var(--sx-gold); color: #0b0c0e; }
-.sx-tog.is-quiet { flex: 0 1 auto; }
-.sx-anyzone { width: 136px; flex: none; }
-
-/* the one action: PITCH (hold, then the meter) / LOCK IN */
-.sx-go { position: relative; margin-top: auto; min-height: 58px; width: 100%; border: 0; border-radius: 10px; background: linear-gradient(180deg, var(--sx-btn-a), var(--sx-btn-b)); color: #06120d !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 #1c8a55; overflow: hidden; touch-action: none; }
-.sx-go:disabled { background: rgba(255,255,255,.08); color: var(--sx-dim) !important; box-shadow: none; }
-.sx-go-word { position: relative; z-index: 2; font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-size: 20px; letter-spacing: .8px; }
-.sx-go-word.is-keys { font-size: 17px; white-space: nowrap; }
-.sx-go-word.is-small { font-family: inherit; font-size: 14px; letter-spacing: 1px; position: absolute; left: 0; right: 0; bottom: 6px; color: #f2f2ee; white-space: nowrap; }
-.sx-pitch.is-hold, .sx-pitch.is-ring { background: #0d1418; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-/* the meter: the bar along the top with the release ring at its end, the instruction under both */
-.sx-pitch.is-hold, .sx-pitch.is-ring, .sx-pitch.is-done { min-height: 74px; }
-.sx-meter { position: absolute; left: 10px; right: 40px; top: 14px; height: 16px; border-radius: 4px; background: #23292d; }
-.sx-meter-band { position: absolute; top: 0; bottom: 0; background: rgba(98,226,159,.55); border-left: 2px solid var(--sx-green); border-right: 2px solid var(--sx-green); }
-.sx-meter-fill { position: absolute; left: 0; top: 4px; bottom: 4px; background: #f2f2ee; border-radius: 2px; }
-.sx-go-word.is-small { position: absolute; left: 6px; right: 6px; bottom: 12px; font-family: inherit; font-size: 14px; letter-spacing: .6px; line-height: 1; color: #f2f2ee; white-space: nowrap; text-align: center; }
-.sx-ring { position: absolute; right: 13px; top: 15px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(242,242,238,.35); }
-.sx-ring.is-on { border-color: #f2f2ee; }
-.sx-ring.is-on::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(14px + var(--k) * 16px); height: calc(14px + var(--k) * 16px); transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--sx-gold); }
-.sx-finbar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(320px, 80vw); }
-
-/* desktop plates */
+/* the cards overlay's plates */
 .sx-plate { background: var(--sx-plate); border: 1px solid var(--sx-line); border-top-color: rgba(255,255,255,.16); border-radius: 12px; padding: 10px 12px; }
 .sx-plate-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .sx-plate-h b { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-weight: 400; font-size: 18px; letter-spacing: .5px; }
@@ -151,10 +115,5 @@ html.sx-live .bt-sheet-overlay.btl-overlay { z-index: 1300; }
 .sx-mix span { font-size: 14px; padding: 2px 8px 2px 6px; border-radius: 5px; background: rgba(6,9,13,.6); box-shadow: inset 3px 0 0 var(--pc, #fff); }
 .sx-mix b { font-weight: 400; color: var(--sx-text); }
 
-@media (max-width: 370px) {
-  .sx-zone { grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; }
-  .sx-zonewrap { grid-template-columns: 124px; }
-  .sx-zonewrap.has-chase { grid-template-columns: 28px 124px 28px; }
-  .sx-anyzone { width: 124px; }
-}
-@media (prefers-reduced-motion: reduce) { .sx-panelbox { transition: none; } .sx-bubble { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) { .sx-bubble { animation: none; } .sx-pb { transition: none; } }

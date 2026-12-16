@@ -938,7 +938,7 @@ export function scoreboard(ctx, C, s, words = null) {
   const a = P(C, 22, 31, 150), b = P(C, 52, 31, 140), c = P(C, 52, 17, 140), d = P(C, 22, 17, 150)
   if (!a.ok || !b.ok || !c.ok || !d.ok) return
   const L = Math.min(a.x, d.x), R = Math.max(b.x, c.x), T = Math.min(a.y, b.y), B = Math.max(c.y, d.y)
-  if (R - L < 14 || R < 0 || L > 360) return
+  if (R - L < 14 || R < 0 || L > C.vx * 2) return   // (C.vx * 2: the picture's width, 360 in the mini games)
   const w = R - L, h = B - T
   ctx.fillStyle = '#0a1016'; ctx.fillRect(L + w * 0.03, T + h * 0.05, w * 0.94, h * 0.9)
   if (!s) { text(ctx, words ?? 'BUILD-A-PLAYER', L + w / 2, T + h / 2, { font: DISPLAY, size: Math.max(4, h * 0.22), color: '#f4f6f2' }); return }
@@ -975,7 +975,7 @@ export function flashesB(ctx, C, age, seed = 7) {
     if (Math.abs(age - on) > 60) continue
     const nx = p.x * (1 + back / 60), nz = p.z + (p.z < 10 ? -back : back * 0.3)
     const q = P(C, nx, Y, nz)
-    if (q.ok && q.x > 0 && q.x < 360) ctx.fillRect(q.x - 1, q.y - 1, 2, 2)
+    if (q.ok && q.x > 0 && q.x < C.vx * 2) ctx.fillRect(q.x - 1, q.y - 1, 2, 2)
   }
 }
 

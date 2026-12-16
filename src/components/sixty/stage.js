@@ -52,6 +52,7 @@ export function makeStage({ me = 0, code = '' } = {}) {
     // the role this device plays this half ('watch' for a spectator)
     roleOf(s = this.s) { if (!s || this.me === 'watch') return 'watch'; return batSeat(s) === this.me ? 'bat' : 'pit' },
     open(win, until, s) {
+      this.halfCard = null   // (the next pitch's window: the half-inning card has had its moment)
       if (s) this.s = this.r && !this.r.applied ? this.s : s
       this.win = win; this.until = until
     },
@@ -131,8 +132,12 @@ const flyDur = r => {
 
 // ── Cameras ──────────────────────────────────────────────────────────────────
 // cyF: where the lens's middle sits, a share of the canvas's height (this screen has no title bar or pads)
-function cam(view, o, cyF) { const C = camOf(view, o); C.cy = Math.round(view.h * cyF); return C }
-export const batCam = view => cam(view, { x: 0, y: 2.4, z: -2.7, pitch: 0.13, F: 390 }, 0.3)
+// (the lens scales with the picture's height on a wide screen, so a computer sees the same framing with more at the sides)
+function cam(view, o, cyF) { const C = camOf(view, o); C.F = o.F * Math.min(view.w / 360, view.h / 640); C.vx = view.w / 2; C.cy = Math.round(view.h * cyF); return C }
+// THE PLATE CAMERA, both players' (the established games' view): low behind the plate, a long lens, the zone big in the
+// middle of the picture (about half the width of a phone) with the pitcher out beyond it. No catcher in the way: his
+// mitt shows where he sets up. The hitter stands at the side of the frame.
+export const batCam = view => cam(view, { x: 0, y: 1.05, z: -3.0, pitch: -0.01, F: 1100 }, 0.33)
 const pitCam = (view, hand) => cam(view, { x: hand > 0 ? -0.62 : 0.62, y: 2.7, z: 27.5, yaw: Math.PI, pitch: 0.035, F: 1320 }, 0.27)
 // the broadcast's high angle from behind home, turned toward the ball (in 2.5-degree steps, so the park bakes once a play)
 function playCam(view, phi) {
@@ -261,8 +266,9 @@ export function drawStage(ctx, st, view, now) {
   const trot = inPlayNow && r.res.play?.kind === 'HR' && a > 2.3
   if (trot) { C = trotCam(view, a); camKind = 'trot' }
   else if (inPlayNow) { C = playCam(view, r.res.contact?.phi ?? 0); camKind = 'play' }
-  else if (role === 'bat' || (role === 'watch' && st.watchCam === 'bat')) { C = batCam(view); camKind = 'bat' }
+  else if (role !== 'watch' || st.watchCam === 'bat') { C = batCam(view); camKind = 'bat' }
   else { C = pitCam(view, hand); camKind = 'pit' }
+  st.C = C; st.camKind = camKind; st.view = view
   const home = teamOf(S0.home)
   // the cut to the high angle: a quick push in as it lands (the camera finding the ball), never under Reduce Motion
   ctx.save()
@@ -356,11 +362,12 @@ export function drawStage(ctx, st, view, now) {
   list.sort((p, q) => q.d - p.d)
   for (const it of list) it.fn()
   if (camKind === 'bat') {
-    // the zone (his LOOK outlined, faintly, on his own screen only), the hitter big beside the plate, the catcher in front
-    if (ph !== 'result' || r?.res?.kind !== 'play') zoneFrame(ctx, C, st)
-    const bp = bt ? baller(ctx, C, bt.x, bt.z, bt.pose, bLook, { turn: bt.turn, shadow: true }) : null
-    if (r?.res?.play?.kind === 'HR' && bp?.ok && camKind === 'bat') batFlip(ctx, bp.x + hand * 20 * bp.s / 59, bp.y - 95 * bp.s / 59, now - r.at - 380, bp.s, hand)
-    baller(ctx, C, 0.02, catZ, cat, catLook, { shadow: false, size: 0.94 })
+    // the hitter, big at the side of the frame (drawn a little in from where he stands so the long lens keeps him), the
+    // catcher's mitt where he's set up (the zone itself is the HUD's), the ball into it
+    const cheat = bt ? { x: bt.x * 0.42, z: bt.z } : null
+    const bp = bt ? baller(ctx, C, cheat.x, cheat.z, bt.pose, bLook, { turn: bt.turn, shadow: true, size: 0.44 }) : null
+    if (r?.res?.play?.kind === 'HR' && bp?.ok) batFlip(ctx, bp.x + hand * 20 * bp.s * 0.44 / 59, bp.y - 95 * bp.s * 0.44 / 59, now - r.at - 380, bp.s * 0.44, hand)
+    mitt(ctx, C, st, now, ph, r)
     if (ball && ball.z <= 2.2 && !ball.hidden) ballFn(ball)()
   }
   // contact: the bat's flash and six square chalk shards off it, the way the ball went
@@ -421,6 +428,21 @@ function ghosts(ctx, C, st, now, b) {
   ctx.globalAlpha = 1
 }
 
+// the catcher's mitt, seen from behind him: where he's set up (the pitcher's target, or the middle), then reaching for
+// where the ball really is; a strikeout and it pops up for the throw
+function mitt(ctx, C, st, now, ph, r) {
+  const p = st.p, set = st.aim ?? { x: 0, y: 0.6 }
+  let x = set.x, y = set.y
+  if (p && (ph === 'flight' || ph === 'wait' || ph === 'result')) { const k = clamp((now - p.rel) / p.path.T, 0, 1) ** 2; x = lerp(set.x, p.path.to.x, k); y = lerp(set.y, p.path.to.y, k) }
+  if (r && now >= r.at && r.res.kind !== 'ball' && r.res.kind !== 'strike' && r.res.kind !== 'whiff') return
+  const q = P(C, x, y - 0.05, PLATE_Z - 0.45)
+  if (!q.ok) return
+  const R = 0.065 * q.s
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(q.x, q.y, R + 2, R * 1.1 + 2, 0, 0, 6.2832); ctx.fill()
+  ctx.fillStyle = '#7a4a26'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R, R * 1.1, 0, 0, 6.2832); ctx.fill()
+  ctx.fillStyle = '#5c361b'; ctx.beginPath(); ctx.ellipse(q.x, q.y + R * 0.15, R * 0.62, R * 0.7, 0, 0, 6.2832); ctx.fill()
+  ctx.strokeStyle = '#a8703f'; ctx.lineWidth = Math.max(1, R * 0.12); ctx.beginPath(); ctx.arc(q.x, q.y - R * 0.1, R * 0.8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke()
+}
 // the zone at the plate: chalk lines and its nine boxes; his LOOK cell faint on his own screen
 function zoneFrame(ctx, C, st) {
   const a = P(C, ZONE.x0, ZONE.y1, PLATE_Z), b = P(C, ZONE.x1, ZONE.y0, PLATE_Z)

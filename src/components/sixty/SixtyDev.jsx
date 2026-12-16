@@ -29,7 +29,7 @@ export default function SixtyDev() {
     if (q.get('fast') !== '1') return { match: { practice: true, code: seed, seat: 0, players: [{ name: names[0] }, { name: 'CPU', cpu: true, bot: true }], cards, clean, home, secret: `${seed}:dev` } }
     return practiceRoom({ seed, cards, names, me: 0, home, seats: clean.map(c => ({ cards: c })), fast: true })
   }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (gone) return <div className="sx-game" style={{ display: 'grid', placeItems: 'center' }}><button type="button" className="sx-go" style={{ width: 260 }} onClick={() => { setGone(false); setN(x => x + 1) }}><span className="sx-go-word">PLAY AGAIN</span></button></div>
+  if (gone) return <div className="sx-game" style={{ display: 'grid', placeItems: 'center' }}><button type="button" className="sx-done" onClick={() => { setGone(false); setN(x => x + 1) }}>PLAY AGAIN</button></div>
   if (source.match) return <SixtyGame key={n} match={source.match} net={null} onEnd={r => { console.info('[sixty] onEnd', r.box?.score); setGone(true) }} onLeave={() => setGone(true)} />
   return <SixtyGame key={n} source={source} onLeave={() => { source.send({ t: 'quit' }); source.close(); setGone(true) }} />
 }
