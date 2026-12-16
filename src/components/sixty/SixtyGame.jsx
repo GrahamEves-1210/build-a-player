@@ -193,6 +193,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
       // the home run on the diamond: the arc out of the park drawn big, the runners round, the score ticking, then the word
       const anim = { key: `hr${res.pn}`, before: before.bases, after: after.bases, play: res.play, runs: after.score[B] - before.score[B] }
       setMoment({ kind: 'hr', title: (res.play.runs ?? 1) >= 4 ? 'GRAND SLAM' : 'HOME RUN', name: namesRef.current[B]?.toUpperCase(), from: before.score[B], to: after.score[B], anim, at: Date.now() })
+      later(1400, () => { setMoment(x => (x?.kind === 'hr' ? { ...x, scored: true } : x)); sfx('sx-crowd') })
       later(3000, () => setMoment(x => (x?.kind === 'hr' ? null : x)))
     }
     // the sounds, as the moment comes
@@ -327,7 +328,9 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const names = namesOf(room?.seats); namesRef.current = names
   const colors = useMemo(() => { const m = Number.isInteger(me) ? me : 0; return colorsFor('baseball', teamOf(room?.seats?.[m]), teamOf(room?.seats?.[1 - m])) }, [room?.seats, me])
   const colorOf = seat => (seat === (Number.isInteger(me) ? me : 0) ? colors.us : colors.them)
-  if (import.meta.env.DEV && typeof window !== 'undefined') window.__sixty = { source, win, pick, locks, sent, role, s, fin, moment, banner, reveal: !!reveal, lockedIn, pace: paceReport(), book: book.current, geo: () => geo.current, boardRect: () => boardEl.current?.getBoundingClientRect(), chooseCard, chooseSpot, lockIn, toggleBoost: () => update({ boost: !pick.boost }) }
+  if (import.meta.env.DEV && typeof window !== 'undefined') window.__sixty = { source, win, pick, locks, sent, role, s, fin, moment, banner, reveal: !!reveal, lockedIn, pace: paceReport(), book: book.current, geo: () => geo.current, boardRect: () => boardEl.current?.getBoundingClientRect(), chooseCard, chooseSpot, lockIn, toggleBoost: () => update({ boost: !pick.boost }),
+    // (dev: a two-run homer on the screen as it stands, for the moment's shots)
+    fakeHr: () => { const st = sRef.current; if (!st) return; const B = batSeat(st), after = JSON.parse(JSON.stringify(st)); after.score[B] += 2; after.bases = [false, false, false]; after.pa++; onResult({ t: 'result', pn: st.pn + 1, call: { pit: { pitch: 'FB', cell: 'c1' }, bat: { swing: 'guess', sit: 'FB', look: 'c1' } }, res: { pn: st.pn + 1, kind: 'play', swung: true, contact: { ev: 108, la: 28 }, play: { kind: 'HR', runs: 2, outs: 0, out: false, word: 'HOME RUN', at: { x: 28, z: 118 }, hang: 4 }, verdict: 'SAT ON IT', note: { side: 'bat', trait: 'power', grade: 9 }, read: { type: true, spot: true }, to: { x: 0, y: 0.98 }, path: { type: 'FB', mph: 96 } }, state: after }) } }
   if (!s || !room) return createPortal(<div className="sxg" data-sport="baseball" />, document.body)
   const B = batSeat(s), P = pitSeat(s), A = arsenalFor(s)
   const oppSeat = me === 'watch' ? P : 1 - me
@@ -434,7 +437,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   // the score bug: the players' avatars and names, the score, and the count and outs big in the middle (the quick count
   // ticks on as its pitches are called)
   const shownCount = qcTick && qcTick.i < qcTick.seq.length ? qcCount(qcTick.seq.slice(0, qcTick.i)) : s.count
-  const side = seat => ({ short: <BugName name={names[seat]} cos={room.seats?.[seat]?.cos ?? null} uid={room.seats?.[seat]?.uid ?? null} self={seat === me} />, logo: null, score: moment?.kind === 'hr' && seat === B && Date.now() - moment.at < 1400 ? moment.from : s.score[seat], color: colorOf(seat), me: seat === me })
+  const side = seat => ({ short: <BugName name={names[seat]} cos={room.seats?.[seat]?.cos ?? null} uid={room.seats?.[seat]?.uid ?? null} self={seat === me} />, logo: null, score: moment?.kind === 'hr' && seat === B && !moment.scored ? moment.from : s.score[seat], color: colorOf(seat), me: seat === me })
   const bug = { label: <span className="sxbug-l"><span>{halfLabel(s.half, s.inning)}</span><CountBig b={shownCount.b} s={shownCount.s} o={s.outs} /></span>, phase: fin ? 'post' : 'live', away: side(1 - s.home), home: side(s.home), sym: '', progress: 0 }
   const qcSub = qcTick ? qcTick.seq.slice(0, qcTick.i).join(', ') + (qcTick.i >= qcTick.seq.length ? `: ${qcLine(qcTick.qc)}` : '') : null
   const bannerEl = banner ? <Banner outcome={banner.outcome} verdict={banner.verdict} why={banner.why} tone={banner.tone} sub={banner.pa ? (qcSub ?? banner.sub) : null} /> : null
@@ -442,7 +445,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     moment.kind === 'hr' ? (
       <div className="sxmo is-hr">
         <Diamond bases={s.bases} color={colorOf(B)} anim={moment.anim} className="sxmo-field" />
-        <span className="sxmo-score"><em>{moment.name}</em><i key={Date.now() - moment.at < 1400 ? 'a' : 'b'}>{Date.now() - moment.at < 1400 ? moment.from : moment.to}</i></span>
+        <span className="sxmo-score"><em>{moment.name}</em><i key={moment.scored ? 'b' : 'a'}>{moment.scored ? moment.to : moment.from}</i></span>
         <b>{moment.title}</b>
       </div>
     ) : (
