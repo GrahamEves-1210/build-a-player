@@ -758,14 +758,17 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
     if (!appBucket || isStriker) return null
     const rows = {}, top = new Set()
     const arm = z => (z.side === 'left' ? z.ax < 300 : z.ax > BUCKET_FIG_W - 300)
-    const rowsMost = Math.max(...['left', 'right'].map(sd => zones.filter(z => z.side === sd && types.includes(z.type) && !z.noDot).length))
+    const rowsMost = Math.max(...['left', 'right'].map(sd => zones.filter(z => z.side === sd && types.includes(z.type) && !z.noDot).length - (sd === 'left' ? 1 : 0)))
     for (const side of ['left', 'right']) {
       const out = z => (side === 'left' ? z.ax : -z.ax)   // smaller = further out
       // a trait with no dot (Size: the height and wingspan read off the whole body) takes
       // its own spot up top, like the live site; the rest stack down the side
       zones.filter(z => z.side === side && types.includes(z.type) && z.noDot).forEach(z => { rows[z.type] = APP_BKT.noDotRow })
-      const list = zones.filter(z => z.side === side && types.includes(z.type) && !z.noDot)
+      let list = zones.filter(z => z.side === side && types.includes(z.type) && !z.noDot)
         .sort((a, b) => (arm(a) !== arm(b) ? (arm(a) ? -1 : 1) : arm(a) ? out(a) - out(b) : a.ay - b.ay))
+      // (the left hand's trait, Rebounding on a big, sits up over the arm the way Size does on the right: owner 12-16,
+      // so each side stacks four under the arms and the stage has less open room)
+      if (side === 'left' && list[0] && arm(list[0]) && !zones.some(z => z.side === 'left' && types.includes(z.type) && z.noDot)) { rows[list[0].type] = APP_BKT.noDotRow; list = list.slice(1) }
       // (both sides on the same rows: the longer side sets the step, so a card on the left has its neighbour level
       // with it on the right; each side spread over the field by itself, so five cards never lined up with four)
       list.forEach((z, i) => { rows[z.type] = APP_BKT.top + (APP_BKT.bottom - APP_BKT.top) * (rowsMost > 1 ? i / (rowsMost - 1) : 0.5) })
