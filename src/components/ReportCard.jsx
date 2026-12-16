@@ -358,7 +358,7 @@ export function buildBody(build, { isSoccer = false, isBaseball = false, sizeSlo
 
 // Soccer: `isSoccer` with its own `calcOvr` / `calcArch` (the soccer app hands them in, so this file
 // never loads the soccer sim), `sizeSlot` (whose height and weight) and `shareLink`
-export default function ReportCard({ build, onSimulate, onReset, types = TYPES, hasResult = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', hands = null, calcOvr = null, calcArch = null, sizeSlot = 'strength', shareLink = null, bucketPosition = 'guard', isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, logoDir = '/logos/', captureFigure, isSalaryMode = false, isVersusMode = false, oppPosition = null, oppFilledCount = 0, oppTotal = null, simLabel = null }) {
+export default function ReportCard({ build, onSimulate, onReset, types = TYPES, hasResult = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', hands = null, calcOvr = null, calcArch = null, sizeSlot = 'strength', shareLink = null, bucketPosition = 'guard', isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, logoDir = '/logos/', captureFigure, isSalaryMode = false, isVersusMode = false, oppPosition = null, oppFilledCount = 0, oppTotal = null, simLabel = null, soccerSpot = null }) {
   const filled = types.filter(t => build[t])
   // (baseball like soccer: BaseballApp hands in calcOvr / calcArch, so this file never loads the baseball sim)
   // (calcOvr from any mode wins: the college modes hand in theirs, with the college bump, so the build page shows the OVR and
@@ -480,7 +480,7 @@ export default function ReportCard({ build, onSimulate, onReset, types = TYPES, 
       {!OLD_OVR_PANEL ? (
         <BuildFooter ovr={ovr} filled={filled.length} total={types.length} arch={complete && !/remaining$/.test(arch || '') ? arch : null}
           heightStr={heightStr} weightLbs={weightLbs} hands={isBaseball ? (hands ?? '--') : null}
-          posLong={POS_LONG[compPos] ?? compPos}
+          posLong={soccerSpot ?? POS_LONG[compPos] ?? compPos}
           ctaLabel={hasResult ? 'View Results' : (simLabel ?? 'Simulate Season')} onSimulate={onSimulate} onShare={() => setShowShare(true)}
           solo={isVersusMode} optsOn={!!isCustomMode}
           sheetNote={<Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} className="bap-disclaimer--build" />}>

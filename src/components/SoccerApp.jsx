@@ -166,6 +166,7 @@ const HOME_FACES = Object.fromEntries(['current', 'alltime'].map(k => [k, FACE_P
 // Squad Builder's header: the spot of the slot being built (a copy of lib/squad.js SOCCER_SHAPES' labels, so Home
 // doesn't load the squad module)
 const SHAPE_SPOTS = { '433': ['LW', 'ST', 'RW'], '4312': ['LS', 'RS', 'CAM'] }
+const SPOT_NAMES = { LW: 'Left Wing', ST: 'Striker', RW: 'Right Wing', LS: 'Left Striker', RS: 'Right Striker', CAM: 'No. 10' }
 const squadSpotLabel = (sq, id) => SHAPE_SPOTS[sq?.shape ?? '433']?.[sq?.lineup?.[id]] ?? 'ST'
 
 // ── Home's figure: the striker's traits, colour by colour, falling into his silhouette ──
@@ -861,7 +862,10 @@ export default function SoccerApp() {
   }, [buildComplete, build, activeTypes, pool])
   const userName = getUsername(user) || 'Guest'
 
+  // the spot being built in Squad Builder (LW, CAM...), its name in the header and under the OVR, not always the striker
+  const buildSpot = page === 'squad-build' && squad ? squadSpotLabel(squad, squadBuilding.current) : null
   const navbarProps = {
+    soccerSpot: buildSpot && { label: buildSpot, name: SPOT_NAMES[buildSpot] ?? 'Striker' },
     gradesToggle: drop,
     onReset: handleReset,
     onHome: handleHome,
@@ -949,7 +953,7 @@ export default function SoccerApp() {
           />
           <div className="right-panel-wrap">
             <ReportCard
-              isSoccer calcOvr={calcOvr} calcArch={archOf} sizeSlot={SOCCER_SIZE_SLOT} shareLink={shareLink}
+              isSoccer soccerSpot={buildSpot && SPOT_NAMES[buildSpot]} calcOvr={calcOvr} calcArch={archOf} sizeSlot={SOCCER_SIZE_SLOT} shareLink={shareLink}
               build={build}
               onSimulate={page === 'squad-build' ? squadNext : page === 'career-build' ? enterDraft : replayOrSpin}
               simLabel={page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : squad?.pool === 'alltime' ? 'PICK A NATION' : 'PICK A CLUB') : page === 'career-build' ? 'START THE CAREER' : pool === 'alltime' ? 'Play the World Cup' : undefined}

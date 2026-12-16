@@ -68,3 +68,7 @@ img.sq-crest-sm, .sq-crest-sm { width: 20px; height: 20px; object-fit: contain; 
 .sq-box-me.is-dnp .sq-bt-dnp { grid-column: 1 / -1; }
 .sq-box-me .sq-crest-init { width: 32px; height: 32px; }
 .sq-box-team .sq-crest-init { width: 34px; height: 34px; font-size: 11px; }
+
+/* the awards card: the league's own awards under its name, the Ballon d'Or under the world's */
+.sq-award-head { display: block; margin-top: 8px; font-size: 13px; }
+.sq-award-head:first-of-type { margin-top: 0; }
