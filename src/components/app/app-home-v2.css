@@ -8,7 +8,7 @@ html.is-app .ag-home.ovh-hub.ap2 .ovh-hub-main { gap: 12px; padding-bottom: 14px
 /* ── the top row: the player left, the coins right ── */
 html.is-app .ap2-top {
   position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: calc(var(--safe-top, 0px) + 14px) 14px 0;
+  padding: calc(var(--safe-top, 0px) + 14px) var(--bap-gut, 16px) 0;   /* (the page gutter the card under it keeps: the row, the card and PLAY's row share their side edges; they were 11, 13 and 10px in) */
 }
 html.is-app .ap2-me { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; }
 html.is-app .ap2-me:active { transform: scale(.97); }
@@ -69,7 +69,7 @@ html.is-app .ag-home--bucket .apx-online small { color: #f48a3c; }
 html.is-app .ag-home--soccer .apx-online small { color: #e6e7ea; }
 
 /* ── MODE + PLAY: the mode plate on the left, PLAY big on the right ── */
-html.is-app .ap2-go { display: grid; grid-template-columns: 1.08fr 1fr; gap: 8px; height: 88px; margin: 0 12px; }
+html.is-app .ap2-go { display: grid; grid-template-columns: 1.08fr 1fr; gap: 8px; height: 88px; margin: 0 var(--bap-gut, 16px); }
 html.is-app .ap2-go > button { position: relative; border: 0; padding: 0; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html.is-app .ap2-mode {
   display: grid; align-content: center; justify-items: start; gap: 8px; padding: 0 34px 0 18px !important; text-align: left; min-width: 0;
@@ -219,18 +219,18 @@ html.is-app .apx-lead-rank { clip-path: none; border-radius: 6px; box-shadow: va
 html.is-app .apx-note { display: none; }
 @container apx (min-height: 560px) {
   html.is-app .apx-art--potd { gap: 26px 14px; }
-  html.is-app .apx-lead-face { width: 190px; height: 190px; }
-  html.is-app .apx-lead-in > * { transform: scale(1.45); }
+  html.is-app .apx-lead-face { width: 150px; height: 150px; }
+  html.is-app .apx-lead-in > * { transform: scale(1.14); }
   html.is-app .apx-lead-crown svg { width: 48px; height: 48px; }
   html.is-app .apx-lead-rank { font-size: 22px; padding: 6px 18px 5px; }
   html.is-app .apx-rest { gap: 12px; }
-  html.is-app .apx-rest li { height: 66px; grid-template-columns: 26px 1fr auto; padding: 0 16px 0 12px; }
+  html.is-app .apx-rest li { height: 66px; grid-template-columns: 24px 1fr auto; padding: 0 14px 0 10px; }
   html.is-app .apx-rest b { font-size: 23px; }
-  html.is-app .apx-rest-name { font-size: 19px; }
-  html.is-app .apx-rest-xp { font-size: 21px; }
+  html.is-app .apx-rest-name { font-size: 17.5px; }
+  html.is-app .apx-rest-xp { font-size: 19px; }
   html.is-app .apx-ms { gap: 14px; }
   html.is-app .apx-m { padding: 16px 20px 17px; row-gap: 10px; }
-  html.is-app .apx-m-tier { font-size: 16px; }
+  html.is-app .apx-m-tier { font-size: 16.5px; }
   html.is-app .apx-m-xp { font-size: 18px; }
   html.is-app .apx-m-text { font-size: 21px; }
   html.is-app .apx-m-bar { height: 9px; }

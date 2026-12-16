@@ -59,7 +59,7 @@ html.is-app .apx-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; 
 html.is-app .apx-cap-end { flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--ag-font); font-size: 22px; letter-spacing: .6px; line-height: 1; }
 html.is-app .apx-cap-end--prize { display: grid; justify-items: end; gap: 6px; }
 html.is-app .apx-cap-end--prize > span { display: inline-flex; align-items: center; gap: 6px; color: #ffd66b; font-size: 25px; }
-html.is-app .apx-cap-end--prize small { font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.2px; color: rgba(226, 236, 231, .6); }
+html.is-app .apx-cap-end--prize small { font-family: var(--ag-font); font-size: 16.5px; letter-spacing: 1px; color: rgba(226, 236, 231, .6); }
 html.is-app .apx-cap-end--go { color: var(--fb-green); font-style: italic; }
 html.is-app .apx-card:active .apx-cap { filter: brightness(1.12); }
 
@@ -73,8 +73,10 @@ html.app-art:not(#_) .apx-faces img[data-art-bare] { width: 60px; height: 60px; 
 html.app-art:not(#_) .apx-faces img[data-art-bare]:first-child { margin-left: 0; }
 
 /* ── the pips: three short slanted bars, the one showing lit and longer ── */
-html.is-app .apx-pips { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; height: var(--apx-foot); display: flex; justify-content: center; align-items: center; gap: 2px; }
-html.is-app .apx-pip { display: grid; place-items: center; width: 40px; height: var(--apx-foot); padding: 0; border: 0; background: none; cursor: pointer; }
+html.is-app .apx-pips { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; height: var(--apx-foot); display: flex; justify-content: center; align-items: center; gap: 0; }
+/* (each key is its bar plus the same room either side, so the gaps between the bars are equal whichever one is lit:
+   on fixed 40px keys the long lit bar left 13px on one side of its neighbour and 19px on the other) */
+html.is-app .apx-pip { display: grid; place-items: center; width: auto; height: var(--apx-foot); padding: 0 11px; border: 0; background: none; cursor: pointer; }
 html.is-app .apx-pip i { display: block; width: 18px; height: 7px; transform: skewX(-20deg); background: rgba(226, 236, 231, .28); transition: width .2s, background .2s; }
 html.is-app .apx-pip.is-on i { width: 34px; background: var(--fb-green); }
 html.is-app .apx.is-gold .apx-pip.is-on i { background: #f1c24a; }
@@ -111,7 +113,8 @@ html.is-app .apx-art--potd, html.is-app .apx-art--daily {
     repeating-linear-gradient(115deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 18px),
     linear-gradient(180deg, #172033 0%, #0e1522 100%);
 }
-html.is-app .apx-art--potd { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; align-content: center; gap: 22px 10px; padding: var(--apx-top) 22px calc(var(--apx-cap) + var(--apx-foot) + 8px); }
+/* (the list takes the wider side: at 1fr / 1.08fr the names were cut, cole_kn…, at every phone width) */
+html.is-app .apx-art--potd { display: grid; grid-template-columns: .72fr 1.28fr; align-items: center; align-content: center; gap: 22px 10px; padding: var(--apx-top) 22px calc(var(--apx-cap) + var(--apx-foot) + 8px); }
 html.is-app .apx-lead { position: relative; display: grid; justify-items: center; gap: 0; }
 html.is-app .apx-lead-crown { color: #f4c24f; line-height: 0; margin-bottom: 4px; }
 html.is-app .apx-lead-face {
@@ -139,7 +142,7 @@ html.is-app .apx-rest li {
 }
 html.is-app .apx-rest li.is-me { background: linear-gradient(180deg, #24513d 0%, #183527 100%); }
 html.is-app .apx-rest b { font-family: var(--ag-font); font-weight: 400; font-size: 19px; line-height: 1; color: rgba(226, 236, 231, .7); text-align: center; }
-html.is-app .apx-rest-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ag-body); font-size: 16px; font-weight: 700; color: #fff; }
+html.is-app .apx-rest-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ag-body); font-size: 16.5px; font-weight: 700; color: #fff; }
 html.is-app .apx-rest-xp { font-family: var(--ag-font); font-size: 17px; letter-spacing: .4px; color: rgba(226, 236, 231, .8); font-variant-numeric: tabular-nums; }
 html.is-app .apx-cap-name { display: block; }
 html.is-app .apx-cap-name .nt, html.is-app .apx-cap-name > * { font: inherit; }
@@ -152,19 +155,20 @@ html.is-app .apx-note { grid-column: 1 / -1; text-align: center; font-family: va
 html.is-app .apx-art--daily { display: grid; align-content: center; padding: calc(var(--apx-top) + 4px) 18px calc(var(--apx-cap) + var(--apx-foot) + 10px); }
 html.is-app .apx-ms { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 html.is-app .apx-m {
-  display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'tier xp' 'text text' 'bar n'; align-items: center; column-gap: 12px; row-gap: 6px;
+  /* (the count's column is a fixed width, so the three bars end on one line: sized by +120 XP, the third was shorter) */
+  display: grid; grid-template-columns: minmax(0, 1fr) 46px; grid-template-areas: 'tier xp' 'text text' 'bar n'; align-items: center; column-gap: 12px; row-gap: 6px;
   padding: 10px 16px 11px 18px;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   background: linear-gradient(180deg, #273349 0%, #1a2235 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
 }
-html.is-app .apx-m-tier { grid-area: tier; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; line-height: 1; color: rgba(226, 236, 231, .58); }
+html.is-app .apx-m-tier { grid-area: tier; font-family: var(--ag-font); font-size: 16.5px; letter-spacing: 1.2px; line-height: 1; color: rgba(226, 236, 231, .58); }
 html.is-app .apx-m.is-t1 .apx-m-tier { color: #7cc4ff; }
 html.is-app .apx-m.is-t2 .apx-m-tier { color: #f4c24f; }
-html.is-app .apx-m-xp { grid-area: xp; font-family: var(--ag-font); font-size: 15px; letter-spacing: .6px; line-height: 1; color: rgba(226, 236, 231, .72); }
+html.is-app .apx-m-xp { grid-area: xp; justify-self: end; white-space: nowrap; font-family: var(--ag-font); font-size: 16.5px; letter-spacing: .6px; line-height: 1; color: rgba(226, 236, 231, .72); }
 html.is-app .apx-m-text { grid-area: text; font-family: var(--ag-body); font-size: 17px; font-weight: 700; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.is-app .apx-m-bar { grid-area: bar; display: block; height: 7px; background: rgba(0, 0, 0, .5); overflow: hidden; transform: skewX(-20deg); }
 html.is-app .apx-m-bar i { display: block; height: 100%; background: var(--fb-green); }
-html.is-app .apx-m-n { grid-area: n; min-width: 34px; text-align: right; font-family: var(--ag-font); font-size: 17px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+html.is-app .apx-m-n { grid-area: n; min-width: 0; text-align: right; font-family: var(--ag-font); font-size: 17px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 html.is-app .apx-m.is-done .apx-m-n { color: var(--fb-green); }
 html.is-app .apx-m.is-done .apx-m-text { color: rgba(226, 236, 231, .7); }
 
@@ -185,20 +189,20 @@ html.is-app .ovh-hub .apx.is-gold::after { box-shadow: inset 0 0 0 2px #8a94a3, 
   html.is-app .apx-slot { --apx-cap: 64px; --apx-top: 54px; }
   html.is-app .apx-cap-txt { gap: 5px; }
   html.is-app .apx-cap-txt > b { font-size: 22px; }
-  html.is-app .apx-cap-txt > small { font-size: 16px; }
+  html.is-app .apx-cap-txt > small { font-size: 16.5px; }
   html.is-app .apx-faces img { width: 58px; height: 42px; }
   html.app-art:not(#_) .apx-faces img[data-art-bare] { width: 52px; height: 52px; }
   html.is-app .apx-art--daily { padding-top: calc(var(--apx-top) + 2px); padding-bottom: calc(var(--apx-cap) + var(--apx-foot) + 6px); }
   html.is-app .apx-ms { gap: 5px; }
-  html.is-app .apx-m { grid-template-columns: 1fr auto; grid-template-areas: 'text n' 'bar bar'; row-gap: 5px; padding: 7px 14px 8px 16px; }
+  html.is-app .apx-m { grid-template-columns: minmax(0, 1fr) 46px; grid-template-areas: 'text n' 'bar bar'; row-gap: 5px; padding: 7px 14px 8px 16px; }
   html.is-app .apx-m-tier, html.is-app .apx-m-xp { display: none; }
-  html.is-app .apx-m-text { font-size: 16px; }
+  html.is-app .apx-m-text { font-size: 16.5px; }
   html.is-app .apx-m-bar { height: 5px; }
   html.is-app .apx-art--potd { gap: 8px 10px; padding-bottom: calc(var(--apx-cap) + var(--apx-foot) + 6px); }
   html.is-app .apx-lead-crown svg { width: 28px; height: 28px; }
-  html.is-app .apx-lead-face { width: 112px; height: 100px; }
+  html.is-app .apx-lead-face { width: 108px; height: 100px; }
   html.is-app .apx-lead-in > * { transform: none; }
-  html.is-app .apx-lead-rank { font-size: 16px; margin-top: -12px; }
+  html.is-app .apx-lead-rank { font-size: 16.5px; margin-top: -12px; }
   html.is-app .apx-rest { gap: 5px; }
   html.is-app .apx-rest li { height: 36px; }
   html.is-app .apx-note { display: none; }

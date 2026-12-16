@@ -248,8 +248,8 @@
   html .ag-home.ovh-hub.ag-home--soccer .ag-mode-faces { width: 46%; height: 50px !important; }
 }
 @media (max-width: 768px) {
-  html .ag-home.ovh-hub .ag-resume--top .ag-resume-eyebrow { font-size: 15px; }
-  html .ag-home.ovh-hub .ag-resume--top .ag-resume-sub { font-size: 16px; }
+  html .ag-home.ovh-hub .ag-resume--top .ag-resume-eyebrow { font-size: 16.5px; }   /* (13px on the zoomed Home; was 12) */
+  html .ag-home.ovh-hub .ag-resume--top .ag-resume-sub { font-size: 16.5px; }
 }
 
 /* ═══ The app's Home, game-menu style (owner 12-15, app only: html.is-app). Slanted plates with a light top edge and
