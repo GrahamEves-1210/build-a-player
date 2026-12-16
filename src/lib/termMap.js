@@ -300,13 +300,16 @@ export const TERM_MAP = [
   // the network's name (its headshots, its power index): "ESPN's power index" → "the power index", "their ESPN headshots" → "their headshots"
   [/\b(?:[Tt]he )?ESPN['’]s\b/g, m => (m[0] === 'T' ? 'The' : 'the'), CLEAN_ONLY],
   [/\bESPN\s?/g, '', CLEAN_ONLY],
-  [/\bAll-(NBA|NFL)\b/g, 'All-League', LEAGUE_NAME],
-  [/\bALL-(NBA|NFL)\b/g, 'ALL-LEAGUE', LEAGUE_NAME],
+  // (baseball's too: ALL-MLB SECOND TEAM read ALL-PRO SECOND TEAM, football's honour on a baseball card, audit 12-15)
+  [/\bAll-(NBA|NFL|MLB)\b/g, 'All-League', LEAGUE_NAME],
+  [/\bALL-(NBA|NFL|MLB)\b/g, 'ALL-LEAGUE', LEAGUE_NAME],
   // (the word after it in any case, and past its number: "Super Bowl Champions", "SUPER BOWL LXII CHAMPIONS" → "Champions",
   // never "Championship Champions")
-  [/\bSuper Bowl (?:[IVXLC]+ )?([Cc]hampions?|[Cc]hamps?|[Ww]inners?|[Tt]itles?|[Rr]ings?|MVPs?)\b/g, (m, w) => {
+  [/\bSuper Bowl (?:[IVXLC]+ )?([Cc]hampions?|[Cc]hamps?|[Ww]inners?|[Tt]itles?|[Rr]ings?|MVPs?)\b/g, (m, w, at, str) => {
     const cap = /^[A-Z]/.test(w), l = w.toLowerCase(), C = t => (cap ? t.replace(/\b[a-z]/g, c => c.toUpperCase()) : t)
-    return /^mvp/.test(l) ? `Championship ${w}` : /^title/.test(l) ? C(l === 'titles' ? 'championships' : 'championship') : /^ring/.test(l) ? C(`championship ${l}`) : w
+    const out = /^mvp/.test(l) ? `Championship ${w}` : /^title/.test(l) ? C(l === 'titles' ? 'championships' : 'championship') : /^ring/.test(l) ? C(`championship ${l}`) : w
+    // (a line that opens with it keeps its capital: the records list read "championships" under "Passing yards", audit 12-15)
+    return at === 0 || /[.!?]\s+$/.test(str.slice(0, at)) ? out.replace(/^[a-z]/, c => c.toUpperCase()) : out
   }],
   [/\bSUPER BOWL (?:[IVXLC]+ )?(CHAMPIONS?|CHAMPS?|WINNERS?|TITLES?|RINGS?|MVPS?)\b/g, (m, w) => (/^MVP/.test(w) ? `CHAMPIONSHIP ${w}` : /^TITLE/.test(w) ? w.replace('TITLE', 'CHAMPIONSHIP') : /^RING/.test(w) ? `CHAMPIONSHIP ${w}` : w)],
   [/\b(?:Super Bowl|NFL|NBA) Trophy\b/g, 'Championship Trophy'],

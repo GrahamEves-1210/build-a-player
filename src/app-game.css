@@ -3301,6 +3301,11 @@ html.app-look .navbar .nav-more-btn { width: 40px; height: 40px; border-radius: 
 /* basketball: the lineup board */
 .sq-board-wrap { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; border: 1px solid var(--ag-line); background: var(--ag-panel); }
 .sq-board-wrap .ag-card-head { margin-bottom: 0; }
+/* (in the board's card, a column, the bench line's flex-basis of 100% was read as the card's whole height: it took a
+   third of the card as empty space and squeezed the board, so soccer's front line was cut off at the top and
+   baseball's nine sat on top of each other, audit 12-15. The board keeps its shape and the line its own height) */
+.sq-board-wrap > .sq-board { flex: none; }
+.sq-board-wrap > .sq-bench { flex: none; }
 .sq-board { position: relative; width: 100%; aspect-ratio: 1 / 1.02; max-height: 460px; border-radius: 14px; overflow: hidden; touch-action: none; background: radial-gradient(90% 70% at 50% 100%, rgba(251,146,60,.12), transparent 70%), linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01)); }
 .sq-court { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sq-court * { fill: none; stroke: rgba(255,255,255,.14); stroke-width: .6; vector-effect: non-scaling-stroke; }
@@ -3338,6 +3343,8 @@ html.app-look .navbar .nav-more-btn { width: 40px; height: 40px; border-radius: 
 .sq-line { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid transparent; }
 .sq-line.is-award { border-color: rgba(242,214,117,.5); background: linear-gradient(135deg, rgba(212,175,55,.12), transparent 70%); }
 .sq-line-top { display: flex; align-items: center; gap: 10px; }
+/* (a build's result line beside an award chip: the name and the line under it take a second line, they were cut to "PROFESSIONA…" and "SS, BATS 2ND,…", audit 12-15) */
+.sq-line-top .sq-row-txt :is(b, small) { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; }
 .sq-award { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 2px; border-radius: 8px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: #1d1503; background: linear-gradient(135deg, #f5dc8a, #d4af37); }
 .sq-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .sq-stats span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px; background: rgba(0,0,0,.25); }

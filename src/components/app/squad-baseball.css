@@ -36,6 +36,7 @@
 .sqb-spot.is-open .tk-hs { opacity: .5; }
 .sqb-spot.is-open .sq-spot-name { color: var(--ag-muted); }
 .sqb-spot.is-mine .sq-spot-name { color: var(--ag-a1); }
+.sqb-spot.is-mine .sq-spot-name { white-space: normal; overflow: visible; text-wrap: balance; }   /* (a build's own name on two lines where one cut it: PROFESSIONAL HITTER, audit 12-15) */
 .sqb-order { position: absolute; top: 0; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font-family: var(--ag-font); font-size: 12px; line-height: 1; color: #090d16; background: #f3eee3; }
 .sqb-spot.is-mine .sqb-order { background: var(--ag-a2); color: #fbf7ee; }
 
