@@ -178,7 +178,7 @@ for (const v of ['AA', 'BB']) {
     // (a tab in the Chrome already running on CDP, as the rail-audit launcher's page)
     process.env.CDP_PORT = CDP
     const { openTab } = await import('../final-drive/cdp.mjs')
-    const t = await openTab(at, { w: 390, h: 844, dpr: 1, mobile: true })
+    const t = await openTab(at, { w: 390, h: 844, dpr: 1, mobile: true, window: true })
     pages.push({ evaluate: (e, o) => t.eval(e).catch(err => { if (o?.soft) return null; throw err }), screenshot: async () => t.shot(), errors: t.logs, close: () => t.close() })
     await sleep(400)
     continue

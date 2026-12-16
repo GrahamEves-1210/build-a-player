@@ -47,7 +47,7 @@ function device(id, port, room, all) {
     sentAt: new Map(), claim: new Map(), ackDone: 0, hist0: [],   // (hist0: his own man on his own device: [t, x, y])
     m: { ack: [], own: [], ownOff: 0, ownN: 0, relay: [], bS: 0, bP: 0, bUp: 0, nS: 0, nP: 0, wDown: 0, wUp: 0, rew: [] },
     vks: new Map(),
-    vm: VIEWS.map(() => ({ err: [], age: [], snaps: 0, frames: 0, snapF: 0, lag: [], dry: 0, pd: null, pt: null, ball: [], out: [], oi: 0 })),
+    vm: VIEWS.map(() => ({ err: [], age: [], snaps: 0, frames: 0, snapF: 0, lag: [], dry: 0, pd: null, pt: null, ball: [], out: [], oi: 0, mf: 0 })),
     rels: [], own: null,   // (his own shots let go: when and from where; own: the one in the air here before the referee has it)
     // the referee's own clock (C: the moment it sent tick 0, on this process's clock, read off the proxy) and the ball
     // as it really was at each tick, for the ball as drawn against where it really was
@@ -163,7 +163,7 @@ function device(id, port, room, all) {
         const j = o.me, tr = truthAt(o, now)
         if (!tr || !o.wasLive) continue
         const dx = V.DX[j], dy = V.DY[j]
-        m.err.push(Math.hypot(dx - tr[0], dy - tr[1]))
+        m.err.push(Math.hypot(dx - tr[0], dy - tr[1])); m.mf++
         if (!V.mode[j]) m.snapF++
         // how old he looks: the moment on his own device he's drawn nearest to (while he's moving)
         const tb = truthAt(o, now - 50)
@@ -248,7 +248,8 @@ async function runProfile(name) {
         }
       }
       return { view: v.name, shotOutMs: { p50: pct(VM('out'), 0.5), p95: pct(VM('out'), 0.95), n: VM('out').length }, ballFt: { mean: +mean(be).toFixed(2), p95: +pct(be, 0.95).toFixed(2) }, ballAgeMs: { p50: pct(ba, 0.5), p95: pct(ba, 0.95) }, drawnFt: { mean: +mean(VM('err')).toFixed(2), p95: +pct(VM('err'), 0.95).toFixed(2) }, drawnAgeMs: { p50: pct(VM('age'), 0.5), p95: pct(VM('age'), 0.95) },
-        snapsPerMin: +(VS('snaps') / (VS('frames') / 60 / 60 || 1)).toFixed(1), offRelayPct: +(VS('snapF') / Math.max(1, VS('frames')) * 100).toFixed(1),
+        // (each other man on each screen: snaps a minute of him drawn, the share of his frames drawn off the snapshots)
+        snapsPerMin: +(VS('snaps') / (VS('mf') / 60 / 60 || 1)).toFixed(1), offRelayPct: +(VS('snapF') / Math.max(1, VS('mf')) * 100).toFixed(1),
         bufMs: { mean: +mean(VM('lag')).toFixed(1), p95: +pct(VM('lag'), 0.95).toFixed(1) }, dryPct: +(VS('dry') / Math.max(1, VS('frames')) * 100).toFixed(2) }
     }),
     downBps: Math.round((S('bS') + S('bP')) / all.length / liveS), wireDownBps: Math.round(S('wDown') / all.length / secs), wireUpBps: Math.round(S('wUp') / all.length / secs), snapB: Math.round(S('bS') / Math.max(1, S('nS'))), snapHz: +(S('nS') / all.length / liveS).toFixed(1), relayHz: +(S('nP') / all.length / liveS).toFixed(1), upBps: Math.round(S('bUp') / all.length / liveS),
