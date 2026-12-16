@@ -366,6 +366,7 @@ function CBBCard({ onClick, small = false }) {
   )
 }
 const CareerFigure = lazy(() => import('./CareerFigure'))
+const StageModel = lazy(() => import('./StageModel'))
 // Career: what ends up in the rafters. A career's real count lights each banner; before one starts they all hang
 export function Rafters({ career, sport = null }) {
   const soccer = sport === 'soccer' || career?.sport === 'soccer'   // (soccer: titles and Ballon d'Ors)
@@ -971,6 +972,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           {/* the website doesn't open the tutorial by itself (cleared browser data
               would bring it back every visit): it's here when someone wants it */}
           {!IS_APP && <button className="ag-howto" onClick={() => { sfx('tap'); startTutorial() }}><svg className="ag-howto-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" /><circle cx="12" cy="17.2" r=".4" /></svg>How to play</button>}
+          {(() => {
+            const ghost = (
           <div className={`ag-figure ag-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position} style={{ '--from': `${dir.current * 14}px` }}>
             {isBucket || isSoccer || isBaseball
               ? renderBucketFigure?.(position, ready, fast || picked)
@@ -981,6 +984,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                 </>
               )}
           </div>
+            )
+            // the website: the full model in a mix of real players' colours (StageModel); the ghost until it loads
+            return !IS_APP && !isBaseball
+              ? <Suspense fallback={ghost}><StageModel key={`${sport}-${position}`} sport={sport} pos={isSoccer ? 'st' : position} fallback={ghost} /></Suspense>
+              : ghost
+          })()}
           <div className="ag-platform"><span className="ag-platform-ring" /></div>
           {(() => {
             // one brick: a position, or one still coming (locked, SOON under it)

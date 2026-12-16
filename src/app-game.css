@@ -9480,3 +9480,14 @@ html:not(.is-app) .ag-home .ag-stage::before {
   mask-image: linear-gradient(to right, rgba(0,0,0,0) 0.0%, rgba(0,0,0,0.03) 2.0%, rgba(0,0,0,0.13) 4.0%, rgba(0,0,0,0.32) 5.7%, rgba(0,0,0,0.58) 7.5%, rgba(0,0,0,0.84) 9.2%, rgba(0,0,0,1) 11.0%, rgba(0,0,0,1) 89.0%, rgba(0,0,0,0.84) 90.8%, rgba(0,0,0,0.58) 92.5%, rgba(0,0,0,0.32) 94.3%, rgba(0,0,0,0.13) 96.0%, rgba(0,0,0,0.03) 98.0%, rgba(0,0,0,0) 100.0%), linear-gradient(to bottom, rgba(0,0,0,0) 0.0%, rgba(0,0,0,0.03) 2.7%, rgba(0,0,0,0.13) 5.4%, rgba(0,0,0,0.32) 7.8%, rgba(0,0,0,0.58) 10.2%, rgba(0,0,0,0.84) 12.6%, rgba(0,0,0,1) 15.0%, #000 100%);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
+
+/* Home's stage on the website: the full player model in a mix of real players' colours (components/app/StageModel.jsx,
+   owner 12-16). A box over the stage, feet at the platform ring; the model lays itself out inside it */
+.ag-stage .ag-stage-model { position: absolute; z-index: 2; left: 4%; right: 4%; top: 13%; bottom: 62px; overflow: visible; pointer-events: none; animation: ag-fig-in .16s ease-out both; }
+.ag-stage .ag-stage-model-in { position: absolute; left: 50%; bottom: 0; width: 100%; height: 100%; translate: -50% 0; transform-origin: 50% 100%; }
+.ag-stage .ag-stage-model-in--fill { left: 0; right: 0; top: 0; bottom: 0; width: auto !important; height: auto !important; translate: none; }
+.ag-stage .ag-stage-model .field-center { position: absolute !important; inset: 0; width: auto !important; height: auto !important; max-height: none !important; padding: 0 !important; background: none !important; isolation: auto; display: block; min-height: 0 !important; }
+.ag-stage .ag-stage-model .sil-wrap { position: absolute !important; inset: 0; width: auto; height: auto !important; margin: 0 !important; transform: none !important; }
+@media (min-width: 1024px) { html.app-look .ag-stage .ag-stage-model { top: 11%; bottom: 84px; } }
+@media (max-width: 1023px) { .ag-stage .ag-stage-model { top: 9%; bottom: 68px; } }
+@media (prefers-reduced-motion: reduce) { .ag-stage .ag-stage-model { animation: none; } }
