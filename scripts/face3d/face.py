@@ -14,17 +14,17 @@ for s in (-1, 1):
     Z += g(cx + s * 27, eye + 1.5, 9.5, 4.2, 2.0)                  # the closed lid over the eye
     Z += g(cx + s * 9.5, nose - 3, 5, 5, 3.2)                      # nose wing
     Z += g(cx + s * 38, nose - 2, 17, 13, 1.8)                     # cheekbone
-    Z += g(cx + s * 13, mouth + 1, 5, 5, -0.5)                     # the corner of the mouth
+    Z += g(cx + s * 17, mouth + 0.5, 4, 4, -0.6)                     # the corner of the mouth
 t = np.clip((ys - (eye - 6)) / (nose - 2 - (eye - 6)), 0, 1)      # the bridge, rising and widening to the tip
 Z += np.where((ys > eye - 14) & (ys < nose + 6), (0.5 + 2.6 * t) * np.exp(-((xs - cx) / (3.6 + 3.4 * t)) ** 2) * np.clip((nose + 5 - ys) / 6, 0, 1) * np.clip((ys - (eye - 14)) / 10, 0, 1), 0)
 Z += g(cx, nose - 5, 7.5, 6.0, 3.4)                                # the tip
 Z += g(cx, nose + 4.5, 9, 2.6, -1.6)                               # under the nose
-Z += g(cx, mouth - 4.0, 12, 3.0, 1.1)                            # upper lip
-Z += g(cx, mouth + 5.0, 10.5, 3.8, 1.7)                            # lower lip
-Z += g(cx, mouth + 0.3, 12, 1.3, -0.9)                           # the line between them
-Z += g(cx, mouth + 14, 10, 3.6, -1.5)                              # under the lower lip
+Z += g(cx - 6, mouth - 3.6, 8, 2.4, 3.2); Z += g(cx + 6, mouth - 3.6, 8, 2.4, 3.2); Z += g(cx, mouth - 9, 2.4, 5, -1.8); Z += g(cx - 4.5, mouth - 10, 1.6, 5, 0.9); Z += g(cx + 4.5, mouth - 10, 1.6, 5, 0.9)                            # upper lip
+Z += g(cx, mouth + 5.0, 12, 3.6, 4.4)                            # lower lip
+Z += g(cx, mouth + 0.3, 16, 1.1, -2.2)                           # the line between them
+Z += g(cx, mouth + 13, 10, 3.2, -1.5)                              # under the lower lip
 Z += g(cx, mouth + 27, 15, 10, 2.6)                                # chin
-Z = cv2.GaussianBlur(Z, (0, 0), 0.7 * SS) * 1.25
+Z = cv2.GaussianBlur(Z, (0, 0), 0.5 * SS) * 1.25
 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 h, w = Z.shape
@@ -61,16 +61,15 @@ for sd in (-1, 1):
     ex = cx + sd * 27
     brow = [(ex - sd * 15, eye - 10.5), (ex - sd * 6, eye - 13.8), (ex + sd * 8, eye - 13.6), (ex + sd * 17, eye - 10.2), (ex + sd * 8, eye - 10.6), (ex - sd * 6, eye - 10.4)]
     cv2.fillPoly(ink, [P(brow)], 0.42, cv2.LINE_AA)
-    th = np.linspace(0, 2 * np.pi, 40)
-    almond = [(ex + 11.5 * np.cos(a), eye + 1.2 + (4.2 if np.sin(a) > 0 else 5.0) * np.sin(a) * (1 - 0.25 * np.cos(a) ** 2)) for a in th]
-    cv2.fillPoly(ink, [P(almond)], 1.7, cv2.LINE_AA)                     # the white of the eye, a lift of the skin (not white: stays quiet)                      # the eye's shape, a shade down
+    th = np.linspace(0, 2 * np.pi, 48)
+    # a relaxed eye: low and wide, the lid resting on the iris, the white only a quiet lift of the skin at the corners
+    almond = [(ex + 11.0 * np.cos(a), eye + 1.6 + (3.0 if np.sin(a) > 0 else 3.3) * np.sin(a) * (1 - 0.3 * np.cos(a) ** 2)) for a in th]
+    cv2.fillPoly(ink, [P(almond)], 1.22, cv2.LINE_AA)
     m = np.zeros_like(ink, np.uint8); cv2.fillPoly(m, [P(almond)], 1, cv2.LINE_AA)
-    ir = np.ones_like(ink); cv2.ellipse(ir, (int(ex * K), int((eye + 0.3) * K)), (int(4.5 * K), int(4.5 * K)), 0, 0, 360, 0.3, -1, cv2.LINE_AA)   # the iris, dark, under the lid
+    ir = np.ones_like(ink); cv2.ellipse(ir, (int(ex * K), int((eye + 1.0) * K)), (int(5.0 * K), int(5.0 * K)), 0, 0, 360, 0.36, -1, cv2.LINE_AA)
     ink[m > 0] = np.minimum(ink, ir)[m > 0]
-    cv2.circle(ink, (int((ex - 1.6) * K), int((eye - 1.2) * K)), int(1.3 * K), 1.3, -1, cv2.LINE_AA)   # the catchlight
-    cv2.polylines(ink, [P([(ex + 11.0 * np.cos(a), eye + 1.2 + 4.3 * np.sin(a) * (1 - 0.25 * np.cos(a) ** 2)) for a in np.linspace(0.15 * np.pi, 0.85 * np.pi, 16)])], False, 0.78, int(0.8 * K), cv2.LINE_AA)   # the lower lid, faint
-    cv2.polylines(ink, [P([(ex + 11.9 * np.cos(a), eye + 1.2 - 5.2 * np.sin(a) * (1 - 0.25 * np.cos(a) ** 2)) for a in np.linspace(0, np.pi, 24)])], False, 0.38, int(1.5 * K), cv2.LINE_AA)   # the upper lid
-cv2.polylines(ink, [P([(cx - 11.5, mouth + 0.4), (cx - 5, mouth + 0.6), (cx, mouth + 0.3), (cx + 5, mouth + 0.6), (cx + 11.5, mouth + 0.4)])], False, 0.6, int(1.5 * K), cv2.LINE_AA)   # the line of the mouth
+    cv2.polylines(ink, [P([(ex + 11.6 * np.cos(a), eye + 1.6 - 3.6 * np.sin(a) * (1 - 0.3 * np.cos(a) ** 2)) for a in np.linspace(0, np.pi, 24)])], False, 0.4, int(1.9 * K), cv2.LINE_AA)   # the upper lid, heavy
+cv2.polylines(ink, [P([(cx - 17, mouth - 0.2), (cx - 9, mouth + 0.7), (cx - 3, mouth + 0.3), (cx, mouth + 0.8), (cx + 3, mouth + 0.3), (cx + 9, mouth + 0.7), (cx + 17, mouth - 0.2)])], False, 0.66, int(1.3 * K), cv2.LINE_AA)   # the line of the mouth
 ink = cv2.resize(cv2.GaussianBlur(ink, (0, 0), 0.35 * K), (W, H), interpolation=cv2.INTER_AREA)
 s = s * ink
 cv2.imwrite(sys.argv[-1], np.clip(s * 128, 0, 255).astype(np.uint8)); print('range', s.min(), s.max())
