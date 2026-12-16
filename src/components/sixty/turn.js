@@ -12,13 +12,13 @@ export const halfLabel = (half, inning) => `${half ? 'BOT' : 'TOP'} ${ord(inning
 export function outcomeLine(res, before, after) {
   if (!res) return ''
   const ended = after && before && after.pa > before.pa
-  const cnt = after && !ended ? `, ${after.count.b}-${after.count.s}` : ''
+  const cnt = ''   // (the count itself is big in the score bug)
   const steal = res.steal ? (res.steal.safe ? `, STOLE ${ORD[(res.steal.from ?? 0) + 1] ?? 'A BASE'}` : ', CAUGHT STEALING') : ''
   switch (res.kind) {
     case 'ibb': return 'INTENTIONAL WALK'
     case 'ball': return (ended ? 'BALL FOUR' : `BALL${cnt}`) + steal
-    case 'strike': return (ended ? 'STRIKEOUT LOOKING' : `CALLED STRIKE${cnt}`) + steal
-    case 'whiff': return (ended ? 'STRIKEOUT SWINGING' : `SWINGING STRIKE${cnt}`) + steal
+    case 'strike': return (ended ? 'STRIKE THREE, LOOKING' : `CALLED STRIKE${cnt}`) + steal
+    case 'whiff': return (ended ? 'STRIKE THREE, SWINGING' : `SWINGING STRIKE${cnt}`) + steal
     case 'foul': return `FOUL${cnt}`
     case 'play': {
       const p = res.play ?? {}, runs = p.runs ?? 0

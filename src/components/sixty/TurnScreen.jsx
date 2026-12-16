@@ -1,86 +1,83 @@
 // SIXTY FEET's turn screen: information first, laid out like the Trait Auction room (flat rows, hairlines, the app's
 // dark surface, Anton and Bebas). Top to bottom on a phone:
-//   the score bug (SimKit's ScoreBug) · the situation (the diamond with the runners, the count's pips, the matchup:
-//   the hitter's grades against the pitcher's, each side's stock) · the prompt (the next step in two or three words,
-//   the other player's state, the clock in its last seconds) · the zone board (the main object) · the hand · the keys
-// A wide screen: the score bug, the situation and the at-bat log on the left; the prompt, the board, the hand and the
-// keys on the right. Purely presentational: SixtyGame.jsx owns the turn and passes it in.
+//   the score bug (the players' avatars and names, the score, the inning, and the count and outs big in its middle) ·
+//   the role (GUEST AT BAT, the diamond with the runners, the matchup in one line) · the prompt (the next step in two or
+//   three words, a coaching line on a first game, the pick clock draining under it) · the zone board (the main object;
+//   THIS AT-BAT / GAME quietly under it) · the hand · the runner and the walk (only when legal) · the keys
+// A wide screen: the score bug, the role and the at-bat log on the left; the prompt, the board, the hand and the keys
+// on the right. Purely presentational: SixtyGame.jsx owns the turn and passes it in.
 import { useEffect, useRef, useState } from 'react'
 import './sixty-turn.css'
 import { ZoneBoard } from './board.jsx'
 import { Diamond } from './diamond.jsx'
-import { Hand, Pips, CardBack } from './cards.jsx'
+import { Hand, CardBack } from './cards.jsx'
 import { PITCH_LOOK } from './look.js'
 import { ScoreBug } from '../sim/SimKit.jsx'
-import { NameTag } from '../app/NameTag'
+import { NameTag, AvatarBadge } from '../app/NameTag'
 import { IconClose } from '../app/icons'
 import { valToGrade } from '../../utils/simulation.js'
 import { spectrumColor } from '../../lib/gradeColors.js'
 
-// The call, in the prompt's place: the verdict on a tab in the sport's red, the outcome in one line, and under it the
-// rating that showed on its grade tile with the booth's few words
-export function Banner({ tab, line, why = null, color = null }) {
+// The count and the outs, the way a broadcast shows them: the count big, the outs beside it, the pips as the second form
+export function CountBig({ b, s, o }) {
   return (
-    <div className="sxl3" key={`${tab}|${line}`}>
+    <span className="sxcb" aria-label={`${b} and ${s}, ${o} out`}>
+      <b key={`${b}-${s}`}>{b}-{s}</b>
+      <span className="sxcb-o">
+        <small>{o} OUT</small>
+        <span className="sxcb-pips">{[0, 1].map(i => <i key={i} className={i < o ? 'is-on' : ''} />)}</span>
+      </span>
+    </span>
+  )
+}
+// a side of the score bug: the player's own avatar and name (no club marks: the players aren't clubs)
+export function BugName({ name, cos = null, uid = null, self = false }) {
+  return (
+    <span className={`sxbn${self ? ' is-me' : ''}`}>
+      <AvatarBadge name={name} cos={cos} uid={uid} self={self} size={24} className="cp-avb" />
+      <span className="sxbn-n"><NameTag name={name || 'Guest'} cos={cos} uid={uid} self={self} plate={false} link={false} /></span>
+    </span>
+  )
+}
+
+// The call, in the prompt's place: who won the pitch first (the outcome big, in his colour: green good for this player,
+// red bad, white neither), the verdict on its tab, then the why on its grade tile
+export function Banner({ outcome, verdict = null, why = null, tone = 'even', sub = null }) {
+  return (
+    <div className={`sxl3 is-${tone}`} key={`${outcome}|${verdict}`}>
       <span className="sxl3-row">
-        <span className="sxl3-tab" style={color ? { background: color } : null}>{tab}</span>
-        <b className="sxl3-line">{line}</b>
+        <b className="sxl3-line">{outcome}</b>
+        {verdict && <span className="sxl3-tab">{verdict}</span>}
       </span>
       {why && (
         <span className="sxl3-why">
           <small>{why.label}</small><i style={{ background: spectrumColor(why.grade) }}>{valToGrade(why.grade)}</i>{why.text && <em>{why.text}</em>}
         </span>
       )}
+      {sub && <span className="sxl3-sub">{sub}</span>}
     </div>
   )
 }
 
-// a grade as the game draws one: the short label over its tile
-const Tile = ({ k, v, warn = false }) => (
-  <span className={`sxm-t${warn ? ' is-warn' : ''}`}><small>{k}</small><i style={{ background: v != null ? spectrumColor(v) : undefined }}>{v != null ? valToGrade(v) : '–'}</i></span>
-)
-// one side of the matchup: the role, the username, the stock; the grades that matter this pitch
-function Side({ role, p, tiles, extra = null }) {
+// The role strip: whose job it is (this player's own side marked), the diamond with the runners, the matchup in one line
+export function RoleStrip({ title, mine = false, avatar = null, line = null, bases, color, anim, status = null, onSeat }) {
   return (
-    <div className={`sxm-side is-${role}${p.self ? ' is-me' : ''}`}>
-      <div className="sxm-head">
-        <b className="sxm-role">{role === 'bat' ? 'AT BAT' : 'PITCHING'}</b>
-        <span className="sxm-name"><NameTag name={p.name || 'Guest'} cos={p.cos ?? null} uid={p.uid ?? null} self={!!p.self} plate={false} link={false} /></span>
-        {p.status && <span className="sxm-status">{p.status}</span>}
-        {p.stock && <Pips kind={p.stock.kind} left={p.stock.left} />}
-      </div>
-      <div className="sxm-tiles">{tiles.map(t => <Tile key={t.k} {...t} />)}{extra}</div>
-    </div>
-  )
-}
-// the count as state: four ball pips (three to fill), three strike pips (two), outs
-function Count({ b, s, o }) {
-  const row = (k, n, of, cls) => <span className={`sxk ${cls}`}><small>{k}</small>{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? 'is-on' : ''} />)}</span>
-  return <div className="sxcount" aria-label={`${b} balls, ${s} strikes, ${o} out`}>{row('B', b, 3, 'is-b')}{row('S', s, 2, 'is-s')}{row('O', o, 2, 'is-o')}</div>
-}
-
-export function Situation({ bases, color, count, outs, bat, pit, anim, onSeat }) {
-  return (
-    <div className="sxsit">
-      <div className="sxsit-field">
-        <Diamond bases={bases} color={color} anim={anim} />
-        <Count b={count.b} s={count.s} o={outs} />
-      </div>
-      <div className="sxsit-match">
-        <button type="button" className="sxm-btn" onClick={() => onSeat?.(bat.seat)} aria-label={`${bat.p.name}'s cards`}><Side role="bat" p={bat.p} tiles={bat.tiles} /></button>
-        <button type="button" className="sxm-btn" onClick={() => onSeat?.(pit.seat)} aria-label={`${pit.p.name}'s cards`}><Side role="pit" p={pit.p} tiles={pit.tiles} extra={pit.extra} /></button>
-      </div>
+    <div className={`sxrole${mine ? ' is-me' : ''}`}>
+      <Diamond bases={bases} color={color} anim={anim} />
+      <button type="button" className="sxrole-who" onClick={onSeat} aria-label="The players' cards">
+        <span className="sxrole-title">{avatar}<b>{title}</b>{status && <em>{status}</em>}</span>
+        {line && <span className="sxrole-line">{line}</span>}
+      </button>
     </div>
   )
 }
 
-// the next step, in two or three words; the other player's state; the clock only in its last seconds
-export function Prompt({ text, tone = 'go', opp = null, secs = null }) {
+// the next step, in two or three words; a coaching line on a first game; the other player's state; the pick clock
+export function Prompt({ text, tone = 'go', coach = null, opp = null, clock = null }) {
   return (
     <div className={`sxpr is-${tone}`}>
-      <b key={text} className="sxpr-say">{text}</b>
-      <span className="sxpr-side">
-        {secs != null && <em className={`sxpr-clock${secs <= 3 ? ' is-low' : ''}`}>{secs}</em>}
+      <span className="sxpr-row">
+        <b key={text} className="sxpr-say">{text}</b>
         {opp && (
           <span className={`sxpr-opp is-${opp.state}`}>
             {opp.state === 'locked' && <span className="sxpr-back" style={{ '--cw': '18px' }}><CardBack /></span>}
@@ -88,24 +85,28 @@ export function Prompt({ text, tone = 'go', opp = null, secs = null }) {
           </span>
         )}
       </span>
+      {coach && <span className="sxpr-coach">{coach}</span>}
+      {clock && (
+        <span className={`sxpr-clock${clock.low ? ' is-low' : ''}`} aria-label={`${clock.secs} seconds to pick`}>
+          <i style={{ transform: `scaleX(${clock.frac.toFixed(3)})` }} />
+          {clock.low && <em>{clock.secs}</em>}
+        </span>
+      )}
     </div>
   )
 }
 
-// THIS AT-BAT / GAME over the board: what the dots show
+// THIS AT-BAT / GAME, quietly under the zone: what its dots show
 export function ViewToggle({ mode, onMode, legend }) {
   return (
     <div className="sxv" onClick={e => e.stopPropagation()}>
-      <div className="bap-seg sxv-seg" role="group" aria-label="What the zone shows">
-        {[['ab', 'THIS AT-BAT'], ['game', 'GAME']].map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => onMode(k)}>{l}</button>)}
-      </div>
+      {[['ab', 'THIS AT-BAT'], ['game', 'ALL GAME']].map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => onMode(k)}>{l}</button>)}
       {legend && <span className="sxv-legend">{legend}</span>}
     </div>
   )
 }
 
-// this at-bat, pitch by pitch: the numbered ball, the pitch, its speed, the call (a wide screen's left column; the
-// phone's cards sheet)
+// this at-bat, pitch by pitch: the numbered ball, the pitch, its speed, the call
 export function AtBatLog({ items, title = 'THIS AT-BAT' }) {
   return (
     <div className="sxlog">
@@ -126,25 +127,6 @@ export function AtBatLog({ items, title = 'THIS AT-BAT' }) {
   )
 }
 
-// the pitcher's mix today (a wide screen's left column): each pitch, how often, how it has done, whether it's worn
-export function MixLog({ title, rows }) {
-  return (
-    <div className="sxlog sxmix">
-      <h3 className="sxlog-h">{title}</h3>
-      <ol>
-        {rows.map(r => (
-          <li key={r.t} className={r.worn ? 'is-worn' : ''}>
-            <i style={{ '--pc': PITCH_LOOK[r.t]?.col ?? '#fff' }} />
-            <b>{PITCH_LOOK[r.t]?.name ?? r.t}</b>
-            <span>{r.n ? `×${r.n}` : ''}</span>
-            <em>{r.worn ? 'WORN' : r.stat ?? (r.n ? '' : 'NOT YET')}</em>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
 // the hand's width: the room the row has
 function useWidth(ref) {
   const [w, setW] = useState(340)
@@ -160,7 +142,7 @@ function useWidth(ref) {
   return w
 }
 
-export function TurnScreen({ desk = false, bug, situation, prompt, board, view = null, banner = null, moment = null, hand, keys, log = null, onLeave, onSeat, overlay = null, ghost = null, boardRef = null }) {
+export function TurnScreen({ desk = false, step = 'card', bug, role, prompt, board, view = null, banner = null, moment = null, hand, keys, options = null, log = null, onLeave, overlay = null, ghost = null, boardRef = null }) {
   const handRef = useRef(null)
   const hw = useWidth(handRef)
   const top = (
@@ -169,19 +151,18 @@ export function TurnScreen({ desk = false, bug, situation, prompt, board, view =
       <button type="button" className="ag-icon-btn sxg-leave" onClick={onLeave} aria-label="Leave the game"><IconClose size={18} /></button>
     </div>
   )
-  const sit = <Situation {...situation} onSeat={onSeat} />
+  const strip = <RoleStrip {...role} />
   const n = hand?.items?.length ?? 5
   const play = (
     <>
-      {/* (the call takes the prompt's place while it's up: the verdict and the outcome, the why under it) */}
+      {/* (the call takes the prompt's place while it's up) */}
       <div className="sxg-say">{banner ?? (prompt && <Prompt {...prompt} />)}</div>
-      <div className="sxg-board" ref={boardRef}>
-        <ZoneBoard {...board}>
-          {!banner && view}
-          {moment}
-        </ZoneBoard>
+      <div className={`sxg-board is-${step}`} ref={boardRef}>
+        <ZoneBoard {...board}>{moment}</ZoneBoard>
       </div>
-      {hand && <div className="sxg-hand" ref={handRef}><Hand {...hand} width={hw} maxW={desk ? 84 : 76} gap={n > 5 ? 4 : 6} /></div>}
+      {view}
+      {hand && <div className={`sxg-hand is-${step}`} ref={handRef}><Hand {...hand} width={hw} maxW={desk ? 92 : 76} gap={n > 5 ? 4 : 6} /></div>}
+      {options && <div className="sxg-opts">{options}</div>}
       <div className="sxg-keys">{keys}</div>
     </>
   )
@@ -189,11 +170,11 @@ export function TurnScreen({ desk = false, bug, situation, prompt, board, view =
     <div className={`sxg${desk ? ' is-desk' : ' is-phone'}`} data-sport="baseball">
       {desk ? (
         <div className="sxg-cols">
-          <div className="sxg-left">{top}{sit}{log}</div>
+          <div className="sxg-left">{top}{strip}{log}</div>
           <div className="sxg-right">{play}</div>
         </div>
       ) : (
-        <div className="sxg-col">{top}{sit}{play}</div>
+        <div className="sxg-col">{top}{strip}{play}</div>
       )}
       {ghost}
       {overlay}

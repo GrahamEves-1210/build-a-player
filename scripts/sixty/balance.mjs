@@ -3,7 +3,7 @@
 // Reports and checks:
 //   the MLB bands   K, BB, HR, BABIP and runs a half at B against B
 //   the length      picks a plate appearance (target about 2), a game's minutes at a 4 s pick and the reveal beats
-//                   (median 6-7, never over 10)
+//                   (median 5.5-7, never over 10)
 //   the guess       a hitter who always reads it right (pitch and spot) against SWING AWAY against a wrong read:
 //                   the right read worth a lot, SWING AWAY clearly between the two
 //   the stocks      a player who spends MAX EFFORT and POWER against one who never does: spending must pay, a little
@@ -65,7 +65,8 @@ const B = run(N, { tag: 'mlb' })
   band(B.rph, 0.4, 0.65, 'runs a half', v => v.toFixed(2))
   console.log(`     wOBA ${wOBA(x).toFixed(3)}  AVG ${(x.h / x.ab).toFixed(3)}  SB ${x.sb} CS ${x.cs}`)
   ok(B.perPa >= 1.7 && B.perPa <= 2.4, `picks a plate appearance ${B.perPa.toFixed(2)}`, 'target about 2')
-  ok(B.med >= 6 && B.med <= 7, `a game's median ${B.med.toFixed(1)} min`, `p90 ${B.p90.toFixed(1)}, p99 ${B.p99.toFixed(1)}, longest ${B.max.toFixed(1)}; extras ${pct(B.extras)}, ended by the clock ${pct(B.capped)}`)
+  // (12-16: the shorter reveal beats took the median from 6.8 to about 5.8; the band follows them)
+  ok(B.med >= 5.5 && B.med <= 7, `a game's median ${B.med.toFixed(1)} min`, `p90 ${B.p90.toFixed(1)}, p99 ${B.p99.toFixed(1)}, longest ${B.max.toFixed(1)}; extras ${pct(B.extras)}, ended by the clock ${pct(B.capped)}`)
   ok(B.max <= 10, `never over 10 minutes (longest ${B.max.toFixed(1)})`)
 }
 

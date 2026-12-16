@@ -3,7 +3,7 @@
 // labelled), the plate's outline beneath and the hitter's box on his side, for orientation. A card is played anywhere
 // on it; the spot it would land on lights under it. Pitches show as numbered dots in their colours; the hitter's looks
 // (what the pitcher has learned from the reveals) as rings in the colour of the pitch he sat on.
-//   spotAt(geom, x, y): the spot under a point of the board (its own pixels)
+//   spotAt(geom, x, y): the spot under a point of the board (its own pixels); spotWords(id, hand): the spot in words
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CELLS } from '../../lib/sixty/tune.js'
 import { ZONE } from '../../lib/mg/baseballModel.js'
@@ -48,26 +48,52 @@ export function spotAt(g, x, y) {
 }
 
 // a card sat on a spot: centred on it, about a third of the frame wide
-const seat = (g, id, off = 0, of = 1) => {
+const seat = (g, id, off = 0, of = 1, overlap = false) => {
   const s = g.spots[id]
   if (!s) return null
   const cw = Math.round(Math.max(44, Math.min(66, g.cw * 0.92)))
-  const dx = of > 1 ? (off - (of - 1) / 2) * (cw + 8) : 0
-  return { left: s.x + dx, top: s.y, '--cw': `${cw}px` }
+  // (the same spot: the look laid over the pitch, a little down and across, so both show and they read as one)
+  const dx = of > 1 ? (overlap ? (off ? cw * 0.32 : -cw * 0.32) : (off - (of - 1) / 2) * (cw + 8)) : 0
+  const dy = of > 1 && overlap ? (off ? 10 : -10) : 0
+  return { left: s.x + dx, top: s.y + dy, '--cw': `${cw}px` }
 }
 
-// the plate (its point toward the catcher: down) and the batter's box on the hitter's side, flat outlines
-function Plate({ g }) {
+// a spot in plain words, the booth's way (in and away by the hitter's hand: the board's geometry knows his side)
+const CELL_WORDS = [['UP AND IN', 'UP', 'UP AND AWAY'], ['INSIDE', 'DOWN THE MIDDLE', 'AWAY'], ['LOW AND IN', 'AT THE KNEES', 'LOW AWAY']]
+const OFF_WORDS = { up: 'UP, OUT OF THE ZONE', down: 'IN THE DIRT', in: 'OFF THE PLATE INSIDE', away: 'OFF THE PLATE AWAY', upin: 'HIGH AND TIGHT', upaway: 'HIGH AND AWAY, A BALL', downin: 'IN THE DIRT, INSIDE', downaway: 'IN THE DIRT, AWAY' }
+export function spotWords(id, hand = 1) {
+  const i = CELLS.indexOf(id)
+  if (i < 0) return OFF_WORDS[id] ?? ''
+  // the board's columns run third-base side to first; a right-handed hitter's inside is the third-base side
+  const col = i % 3, inside = hand > 0 ? 0 : 2
+  const k = col === 1 ? 1 : col === inside ? 0 : 2
+  return CELL_WORDS[Math.floor(i / 3)][k]
+}
+
+// the plate's outline (its point toward the catcher) under the zone, and the hitter's side: IN and AWAY on the two
+// sides of the zone, and which way he bats under the plate
+function Ground({ g, bats }) {
   const { f } = g, low = g.spots.down.r, pw = (f.x1 - f.x0) * 0.86, cx = (f.x0 + f.x1) / 2, d = Math.min(pw * 0.24, low.h * 0.45), top = low.y + low.h - d - 4
   const pts = `${cx - pw / 2},${top} ${cx + pw / 2},${top} ${cx + pw / 2},${top + d * 0.5} ${cx},${top + d} ${cx - pw / 2},${top + d * 0.5}`
-  // the batter's box beside the plate, on the hitter's side (where he stands: in is toward it)
-  const bw = (f.x1 - f.x0) * 0.24, bh = low.h * 0.8, bx = g.inLeft ? cx - pw / 2 - 8 - bw : cx + pw / 2 + 8, by = low.y + low.h - bh - 2
-  return <g className="sxz-ground"><polygon points={pts} className="sxz-plate" /><rect x={bx} y={by} width={bw} height={bh} rx="2" className="sxz-box" /></g>
+  const inR = g.spots.in.r, awR = g.spots.away.r, my = (f.y0 + f.y1) / 2
+  const bx = g.inLeft ? cx - pw / 2 - 6 : cx + pw / 2 + 6
+  return (
+    <g className="sxz-ground">
+      <polygon points={pts} className="sxz-plate" />
+      <text x={inR.x + inR.w / 2} y={my} className="sxz-side" transform={`rotate(-90 ${inR.x + inR.w / 2} ${my})`}>IN</text>
+      <text x={awR.x + awR.w / 2} y={my} className="sxz-side" transform={`rotate(-90 ${awR.x + awR.w / 2} ${my})`}>AWAY</text>
+      {/* (his side of the plate: a short chalk line where he stands, and the word) */}
+      <line x1={bx} y1={top - 2} x2={bx} y2={top + d + 2} className="sxz-bats-line" />
+      <text x={g.inLeft ? bx - 6 : bx + 6} y={top + d * 0.6} className={`sxz-bats${g.inLeft ? ' is-l' : ''}`}>{bats}</text>
+    </g>
+  )
 }
 
-export function ZoneBoard({ hand = 1, dots = [], rings = [], over = null, staged = null, reveal = null, disabled = false, onSpot, onGeom, children }) {
+// choosing: a spot is wanted (a card is up): the spots show they can be tapped. hint: the catcher's sign's spot
+export function ZoneBoard({ hand = 1, bats = 'BATS RIGHT', dots = [], rings = [], over = null, staged = null, reveal = null, hint = null, choosing = false, disabled = false, onSpot, onGeom, children }) {
   const box = useRef(null)
   const [g, setG] = useState(null)
+  const [hov, setHov] = useState(null)
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
@@ -77,23 +103,31 @@ export function ZoneBoard({ hand = 1, dots = [], rings = [], over = null, staged
     ro?.observe(el)
     return () => ro?.disconnect()
   }, [hand]) // eslint-disable-line react-hooks/exhaustive-deps
-  const litId = over ?? (!reveal ? staged?.cell : null), lit = litId && g?.spots[litId]?.r
+  const at = e => { const r = box.current.getBoundingClientRect(); return spotAt(g, e.clientX - r.left, e.clientY - r.top) }
+  const tap = e => { if (disabled || !g || !onSpot) return; const id = at(e); if (id) onSpot(id) }
+  // (a mouse over the board while a spot is wanted: the spot under it lights, with its words)
+  const move = e => { if (e.pointerType !== 'mouse' || !choosing || !g) return; const id = at(e); if (id !== hov) setHov(id) }
+  const litId = over ?? (choosing ? hov : null) ?? (!reveal ? staged?.cell : null), lit = litId && g?.spots[litId]?.r
+  const named = over ?? (choosing ? hov : null)
+  const read = reveal?.read
+  // (the same spot: side by side; read right, the pitch and the pitch he sat on laid one over the other)
   const same = reveal?.pit && reveal?.bat?.cell && reveal.pit.cell === reveal.bat.cell
-  const tap = e => {
-    if (disabled || !g || !onSpot) return
-    const r = box.current.getBoundingClientRect(), id = spotAt(g, e.clientX - r.left, e.clientY - r.top)
-    if (id) onSpot(id)
-  }
+  const ontop = same && !!read?.type
+  const margin = g ? ['up', 'down', 'in', 'away', 'upin', 'upaway', 'downin', 'downaway'] : []
   return (
-    <div className={`sxz${disabled ? ' is-off' : ''}`} ref={box} onClick={tap}>
+    <div className={`sxz${disabled ? ' is-off' : ''}${choosing ? ' is-choosing' : ''}`} ref={box} onClick={tap} onPointerMove={move} onPointerLeave={() => setHov(null)}>
       {g && (
         <svg className="sxz-o" width={g.W} height={g.H} aria-hidden="true">
-          <rect className="sxz-margin" x={g.outer.x} y={g.outer.y} width={g.outer.w} height={g.outer.h} rx="8" />
-          <Plate g={g} />
+          {/* the eight spots off the plate: part of the board, clearer while a spot is wanted */}
+          {margin.map(id => { const r = g.spots[id].r; return <rect key={id} className="sxz-spot" x={r.x} y={r.y} width={r.w} height={r.h} rx="4" /> })}
+          <Ground g={g} bats={bats} />
           {lit && <rect className="sxz-lit" x={lit.x} y={lit.y} width={lit.w} height={lit.h} rx="4" />}
           <rect className="sxz-frame-fill" x={g.f.x0} y={g.f.y0} width={g.f.x1 - g.f.x0} height={g.f.y1 - g.f.y0} />
           <path className="sxz-thirds" d={`M${g.f.x0 + g.cw} ${g.f.y0}V${g.f.y1}M${g.f.x0 + g.cw * 2} ${g.f.y0}V${g.f.y1}M${g.f.x0} ${g.f.y0 + g.ch}H${g.f.x1}M${g.f.x0} ${g.f.y0 + g.ch * 2}H${g.f.x1}`} />
           <rect className="sxz-frame" x={g.f.x0} y={g.f.y0} width={g.f.x1 - g.f.x0} height={g.f.y1 - g.f.y0} />
+          {hint && !staged && !reveal && g.spots[hint] && (
+            <g className="sxz-hint"><circle cx={g.spots[hint].x} cy={g.spots[hint].y} r={Math.min(g.cw, g.ch) * 0.3} /><text x={g.spots[hint].x} y={g.spots[hint].y + 1}>SIGN</text></g>
+          )}
           {rings.map((d, i) => {
             const s = g.spots[d.cell]
             if (!s) return null
@@ -110,19 +144,33 @@ export function ZoneBoard({ hand = 1, dots = [], rings = [], over = null, staged
               </g>
             )
           })}
+          {/* the reveal: his look and the pitch joined, so how close the read was is a picture */}
+          {reveal?.pit && reveal?.bat?.cell && !same && g.spots[reveal.pit.cell] && g.spots[reveal.bat.cell] && (
+            <line className={`sxz-join${read?.type ? ' is-type' : ''}`} x1={g.spots[reveal.bat.cell].x} y1={g.spots[reveal.bat.cell].y} x2={g.spots[reveal.pit.cell].x} y2={g.spots[reveal.pit.cell].y} />
+          )}
         </svg>
       )}
+      {g && named && g.spots[named] && <span className="sxz-name" style={{ left: g.spots[named].x, top: g.spots[named].r.y + g.spots[named].r.h + 4 }}>{spotWords(named, hand)}</span>}
       {g && staged && !reveal && (staged.cell
         ? <div className="sxz-card" style={seat(g, staged.cell)}>{staged.node}</div>
         : <div className="sxz-card is-aside" style={{ '--cw': '54px' }}>{staged.node}</div>)}
-      {g && reveal && (
+      {g && reveal && (() => {
+        // (two cards on spots next to each other would cover each other: the hitter's moves aside, across from the pitch)
+        let batPos = reveal.bat?.cell ? seat(g, reveal.bat.cell, 1, same ? 2 : 1, ontop) : null
+        const pitPos = reveal.pit ? seat(g, reveal.pit.cell, 0, same ? 2 : 1, ontop) : null
+        if (batPos && pitPos && !same) {
+          const cw = parseFloat(pitPos['--cw']), dx = batPos.left - pitPos.left, dy = batPos.top - pitPos.top
+          if (Math.abs(dx) < cw + 6 && Math.abs(dy) < cw * 1.9) batPos = { ...batPos, left: pitPos.left + (pitPos.left > g.W / 2 ? -1 : 1) * (cw + 10), top: (batPos.top + pitPos.top) / 2 }
+        }
+        return (
         <>
-          {reveal.pit && <div className="sxz-card is-flip" style={seat(g, reveal.pit.cell, 0, same ? 2 : 1)}>{reveal.pit.node}<em>{reveal.pit.who}</em></div>}
+          {reveal.pit && <div className={`sxz-card is-flip${ontop ? ' is-under' : ''}`} style={pitPos}>{reveal.pit.node}{!ontop && <em>{reveal.pit.who}</em>}</div>}
           {reveal.bat && (reveal.bat.cell
-            ? <div className="sxz-card is-flip is-late" style={seat(g, reveal.bat.cell, 1, same ? 2 : 1)}>{reveal.bat.node}<em>{reveal.bat.who}</em></div>
+            ? <div className={`sxz-card is-flip is-late${ontop ? ' is-over is-read' : ''}`} style={batPos}>{reveal.bat.node}<em className={ontop ? 'is-read' : ''}>{ontop ? reveal.readWho ?? 'READ IT' : reveal.bat.who}</em></div>
             : <div className="sxz-card is-flip is-late is-aside" style={{ '--cw': '54px' }}>{reveal.bat.node}<em>{reveal.bat.who}</em></div>)}
         </>
-      )}
+        )
+      })()}
       {children}
     </div>
   )

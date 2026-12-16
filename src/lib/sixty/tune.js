@@ -20,8 +20,8 @@ export const XTRA_TWO_FROM = 5           // from the 5th inning the automatic ru
 // ── Wall clock (ms) ──────────────────────────────────────────────────────────
 export const T = {
   INTRO_MIN: 2600, INTRO_MAX: 3100,      // the intro card (client, before the first `open`), skippable
-  HALF_BREAK: 3000,                      // the half-inning break: the score bug wipe, "TOP 2ND"
-  WALK_UP: 1000,                         // the PA bug: name, today's line, the quick count (WORKS IT TO 2-1)
+  HALF_BREAK: 2400,                      // the half-inning break: the role swap card, "TOP 2ND"
+  WALK_UP: 500,                          // a new plate appearance: who's up, the quick count (WORKS IT TO 2-1)
   CALL_MS: 12000,                        // the pick clock, the same for both sides (7000 before the turn-based redo)
   LOCK_BEAT: 300,                        // both locked -> the pitch
   GO_LEAD: 350,                          // `go` = server now + this
@@ -33,7 +33,7 @@ export const T = {
   RES_OUT: 3000,                         // in play, out
   RES_HIT: 3600,                         // in play, a hit
   RES_HR: 5000,                          // a home run (the trot cut down)
-  RES_STAMP: 600,                        // + a strikeout or walk stamp
+  RES_STAMP: 200,                        // + a strikeout or walk stamp
   OVERLAP: 1400,                         // the next `open` goes out this much before the result beat ends (never
                                          // before the `result` itself): the call panel comes up while the canvas
                                          // finishes the umpire's call, a foul or the throw back in. The pitch clock
@@ -139,7 +139,9 @@ export const PACE = { callAvg: 4000 }    // a turn's picks: both lock in about 4
 // One pitch is one turn: both sides pick in secret, the room reveals both and resolves the pitch at once. Nobody's
 // timing counts: what the swing's timing used to decide is a seeded roll here, its spread set by the read.
 // The reveal beats (ms, the result on screen before the next turn opens)
-export const REVEAL = { take: 2200, swing: 2400, out: 3200, hit: 3800, hr: 4800, ibb: 1800, stamp: 400 }
+// (12-16, the screen agent: an ordinary pitch back to the next pick in about 2 s, a hit under 3; runs scoring hold it
+// longer, run: each run that scores (up to two), on top of the play's own)
+export const REVEAL = { take: 1600, swing: 1800, out: 2000, hit: 2600, hr: 3400, ibb: 1400, stamp: 200, run: 700 }
 export const LOCK_BEAT = 250              // both locked -> the result
 // The border around the zone, the off-the-plate spots a pitcher can aim at: the four sides and the four corners
 // (in / away by the hitter's hand, as CHASE)

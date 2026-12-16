@@ -89,13 +89,16 @@ export function PitchCard({ t, mph, grade, who = null, thrown = 0, stat = null, 
       <Fit className="sxc-tab" text={L.name} alt={TAB_SHORT[t]} />
       <div className="sxc-plate">
         <TeamBlock who={who} />
-        {thrown > 0 && <span className="sxc-n" aria-label={`Thrown ${thrown} today${worn ? ', wearing down' : ''}`}>×{thrown}</span>}
-        {(stat || worn) && <span className="sxc-stat">{worn ? 'WORN' : stat}</span>}
         <div className="sxc-row">
           <b className="sxc-mph">{mph ? Math.round(mph) : '--'}</b>
           <i className="sxc-grade" style={{ background: grade != null ? spectrumColor(grade) : undefined }}>{grade != null ? valToGrade(grade) : '–'}</i>
         </div>
         <Fit className="sxc-last" text={(who?.name ?? '').split(' ').slice(1).join(' ') || who?.name || L.name} />
+        {/* today: how often, how it's done, worn; its own line, never over the picture */}
+        <span className={`sxc-tend${stat || worn ? ' has-stat' : ''}`} aria-label={`Thrown ${thrown} today${worn ? ', wearing down' : ''}`}>
+          {thrown > 0 ? <b>×{thrown}</b> : <b className="is-none" />}
+          {(stat || worn) && <em>{worn ? 'WORN' : stat}</em>}
+        </span>
       </div>
     </div>
   )
@@ -124,16 +127,17 @@ export function CardBack({ style, className = '' }) {
 
 // The hand: the cards side by side, each as wide as the row allows (up to maxW); a staged or touched one lifts.
 // onDragStart(index, pointerEvent) hands the drag to the screen
-export function Hand({ items, staged = null, lifted = null, dragging = null, onPick, onDragStart, width = 360, maxW = 76, gap = 6 }) {
+export function Hand({ items, staged = null, lifted = null, sign = null, dragging = null, onPick, onDragStart, width = 360, maxW = 76, gap = 6 }) {
   const n = items.length
   const cw = Math.floor(Math.min(maxW, (width - gap * (n - 1)) / n))
   return (
     <div className="sxh" style={{ '--cw': `${cw}px`, gap }} role="group" aria-label="Hand">
       {items.map((it, i) => (
         <button
-          key={it.id} type="button" data-id={it.id} className={`sxh-slot${staged === it.id || lifted === it.id ? ' is-up' : ''}${dragging === it.id ? ' is-gone' : ''}`}
+          key={it.id} type="button" data-id={it.id} className={`sxh-slot${staged === it.id || lifted === it.id ? ' is-up' : ''}${sign === it.id ? ' is-sign' : ''}${dragging === it.id ? ' is-gone' : ''}`}
           onPointerDown={e => onDragStart?.(i, e)} onClick={() => onPick?.(i)} aria-label={it.label}
         >
+          {sign === it.id && <span className="sxh-sign">SIGN</span>}
           {it.node}
         </button>
       ))}
@@ -142,10 +146,10 @@ export function Hand({ items, staged = null, lifted = null, dragging = null, onP
 }
 
 // A stock: the word once, then five plain pips, the spent ones dimmed
-export function Pips({ kind, left, of = 5 }) {
+export function Pips({ kind, left, of = 5, word = true }) {
   return (
     <span className={`sxp is-${kind}`} aria-label={`${kind === 'max' ? 'Max effort' : 'Power'}: ${left} of ${of} left`}>
-      <em>{kind === 'max' ? 'MAX' : 'POWER'}</em>
+      {word && <em>{kind === 'max' ? 'MAX' : 'POWER'}</em>}
       {Array.from({ length: of }, (_, i) => <i key={i} className={i < left ? 'is-in' : ''} />)}
     </span>
   )

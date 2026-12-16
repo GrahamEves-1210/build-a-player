@@ -244,6 +244,7 @@ export function resolvePitch(s, pc, bc, path, r) {
   const res = { ...base, kind, swung, e, contact, play, steal, edge, read }
   Object.assign(res, verdictOf(s, pc, bc, path, res, { inZ, off, near, sat, pit, bat }))
   const beat = kind === 'play' ? (play.kind === 'HR' ? REVEAL.hr : play.out ? REVEAL.out : REVEAL.hit) : swung ? REVEAL.swing : REVEAL.take
+    + (play && play.kind !== 'HR' && play.runs ? REVEAL.run * Math.min(2, play.runs) : 0)
   res.ms = PACE.callAvg + beat
   return res
 }
