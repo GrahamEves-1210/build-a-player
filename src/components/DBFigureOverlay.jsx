@@ -1,4 +1,5 @@
 import svgRaw from '../assets/db-figure-color.svg?raw'
+import Visor3d from './Visor3d'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
@@ -313,6 +314,7 @@ export default function DBFigureOverlay({ build, fig3d = null, numberNudgePx = n
             </g>
           </g>
         )}
+        {fig3d && has(headKey) && <Visor3d fig="db" skin={sk(faceKey)} />}
       </svg>
     </div>
   )

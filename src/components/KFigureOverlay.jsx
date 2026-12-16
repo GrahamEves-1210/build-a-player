@@ -1,4 +1,5 @@
 import svgRaw from '../assets/k-figure-color.svg?raw'
+import Visor3d from './Visor3d'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
@@ -141,6 +142,7 @@ export default function KFigureOverlay({ build, fig3d = null }) {
             </g>
           </g>
         )}
+        {fig3d && has(H) && <Visor3d fig="k" skin={sk(H)} />}
       </svg>
     </div>
   )

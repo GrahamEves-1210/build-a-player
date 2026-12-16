@@ -1,4 +1,5 @@
 import svgRaw from '../assets/wr-figure-color.svg?raw'
+import Visor3d from './Visor3d'
 import teSvgRaw from '../assets/te-figure-color.svg?raw'   // the same paint moved onto the tight end's thicker build (3D figure only)
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
@@ -185,6 +186,7 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
         {/* Captain's patch (Career): upper right chest, the viewer's left */}
         <CaptainPatch cap={captainIn(build)} color={tc('size')} color2={build?.['size']?.teamColor2} transform={CAPTAIN_AT} />
 
+        {fig3d && has('awareness') && <Visor3d fig={isTE ? 'te' : 'wr'} skin={sk('awareness')} />}
       </svg>
 
     </div>

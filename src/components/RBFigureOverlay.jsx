@@ -1,4 +1,5 @@
 import svgRaw from '../assets/rb-figure-color.svg?raw'
+import Visor3d from './Visor3d'
 import { warmSkin } from '../utils/footballSkin'
 import FigureChestMarks from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
@@ -233,6 +234,7 @@ export default function RBFigureOverlay({ build, fig3d = null }) {
             <image href={`/logos/${build.vision.team}.png`} x="-50" y="-50" width="100" height="100" transform="translate(317 48) rotate(12) scale(.22, .5)" />
           </g>
         </>)}
+        {fig3d && has('vision') && <Visor3d fig="rb" skin={sk('vision')} />}
       </svg>
 
       {/* Helmet gloss + face shadow */}
