@@ -3,7 +3,7 @@
 // and the goat's head in the brown of the lockup's BROWN HEAD figure (public/brand/goat/goat-brown.webp, the same cut
 // laid back over the art). Writes assets/brand-src/goat-icon-green-brown.png (the art's own size).
 // Run from the repo root: node scripts/brand/icon-green-brown.mjs
-// (other mixes, for a comparison sheet: ICON_HEAD=goat|goat-gray|goat-brown ICON_HEX=red|<rrggbb> ICON_OUT=<file>)
+// (other mixes, for a comparison sheet: ICON_HEAD=goat|goat-gray|goat-brown ICON_HEX=red|<rrggbb> ICON_BG=green|<rrggbb> ICON_OUT=<file>)
 import { createRequire } from 'module'
 const sharp = createRequire(new URL('../../package.json', import.meta.url))('sharp')
 const src = await sharp('assets/brand-src/goat-icon-source.png').removeAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -12,9 +12,17 @@ const goat = await sharp('public/brand/goat/goat.webp').ensureAlpha().raw().toBu
 const HEAD = process.env.ICON_HEAD || 'goat-brown', HEX = (process.env.ICON_HEX && process.env.ICON_HEX !== 'red' ? process.env.ICON_HEX : '00C28A').match(/../g).map(h => parseInt(h, 16)), OUT = process.env.ICON_OUT || 'assets/brand-src/goat-icon-green-brown.png'
 const brown = await sharp(`public/brand/goat/${HEAD}.webp`).ensureAlpha().raw().toBuffer()
 const GW = goat.info.width, GH = goat.info.height
+// another field (ICON_BG=<rrggbb>, the colour its lighter stripe takes): the art's field is the only pure green in
+// it, so each pixel's green over its red and blue is the field showing through, and that part takes the new colour
+// at the same depth (the stripes, the shading and the soft edges round the goat all carry over)
+const src0 = Buffer.from(d)   // (the goat is matched against the art as drawn)
+if (process.env.ICON_BG && process.env.ICON_BG !== 'green') {
+  const C = process.env.ICON_BG.match(/../g).map(h => parseInt(h, 16))
+  for (let i = 0; i < W * H; i++) { const o = i * 3, r = d[o], g = d[o + 1], b = d[o + 2], m = Math.max(r, b), e = g - m; if (e < 6) continue; const f = e / 165; d[o] = Math.min(255, Math.round(m + C[0] * f)); d[o + 1] = Math.min(255, Math.round(m + C[1] * f)); d[o + 2] = Math.min(255, Math.round(m + C[2] * f)) }
+}
 // where the cut sits in the art: the place its solid pixels match best (searched round where it was cut from)
 let best = [0, 0, Infinity]
-const cost = (ox, oy, step) => { let s = 0, n = 0; for (let y = 20; y < 380; y += step) for (let x = 60; x < GW - 60; x += step) { const g = (y * GW + x) * 4; if (goat.data[g + 3] < 250) continue; const i = ((y + oy) * W + x + ox) * 3; s += Math.abs(d[i] - goat.data[g]) + Math.abs(d[i + 1] - goat.data[g + 1]) + Math.abs(d[i + 2] - goat.data[g + 2]); n++ } return s / n }
+const cost = (ox, oy, step) => { let s = 0, n = 0; for (let y = 20; y < 380; y += step) for (let x = 60; x < GW - 60; x += step) { const g = (y * GW + x) * 4; if (goat.data[g + 3] < 250) continue; const i = ((y + oy) * W + x + ox) * 3; s += Math.abs(src0[i] - goat.data[g]) + Math.abs(src0[i + 1] - goat.data[g + 1]) + Math.abs(src0[i + 2] - goat.data[g + 2]); n++ } return s / n }
 for (let oy = 560; oy <= 640; oy += 4) for (let ox = 580; ox <= 660; ox += 4) { const c = cost(ox, oy, 9); if (c < best[2]) best = [ox, oy, c] }
 const [bx, by] = best; best = [bx, by, Infinity]
 for (let oy = by - 5; oy <= by + 5; oy++) for (let ox = bx - 5; ox <= bx + 5; ox++) { const c = cost(ox, oy, 3); if (c < best[2]) best = [ox, oy, c] }
