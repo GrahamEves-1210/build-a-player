@@ -44,7 +44,15 @@ lens = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(lens, [np.int32([((p[0] -
 lens = cv2.GaussianBlur(lens, (0, 0), 1.5).astype(np.float32) / 255
 L = big.mean(2); detail = np.clip(np.abs(L - cv2.GaussianBlur(L, (0, 0), 2.2 * S)) / 17 - 0.18, 0, 1)
 fm = cv2.resize((M & face)[y0:y1, x0:x1].astype(np.float32), None, fx=S, fy=S, interpolation=cv2.INTER_LINEAR)
-shadow = np.clip(0.4 + 0.6 * (1 - L / np.percentile(L[fm > 0.5], 90)), 0, 0.9)   # (0.4: a grey veil over all of it, the bare paint read as oversaturated)            # the face's own shading from the art, as black over the painted skin
+# (owner 12-16: the face showing under the visor is clean skin like the reference, with fuller lips: drawn upper and lower lip, and a mouth line, filling the art's own mouth outline)
+shadow = np.full(L.shape, 0.10, np.float32)
+def lip(pts, a, blur):
+    m = np.zeros(L.shape, np.uint8); cv2.fillPoly(m, [np.int32([((324.7 + x - x0) * S, (175.2 + y - y0) * S) for x, y in pts])], 255, lineType=cv2.LINE_AA)
+    return cv2.GaussianBlur(m, (0, 0), blur * S).astype(np.float32) / 255 * a
+t = np.linspace(0, 1, 24); up = [(-16 + 32 * u, -0.2 - 5.6 * np.sin(np.pi * u) ** 0.7 + 1.2 * np.exp(-((u - 0.5) / 0.08) ** 2)) for u in t] + [(16 - 32 * u, 0.6 * np.sin(np.pi * u)) for u in t]
+lo = [(-15 + 30 * u, 0.3 + 0.6 * np.sin(np.pi * u)) for u in t] + [(15 - 30 * u, 0.5 + 6.6 * np.sin(np.pi * u) ** 0.7) for u in t]
+ln = [(-16.5 + 33 * u, 0.6 * np.sin(np.pi * u) - 0.45) for u in t] + [(16.5 - 33 * u, 0.6 * np.sin(np.pi * u) + 0.45) for u in t]
+shadow = np.maximum.reduce([shadow, lip(up, 0.50, 0.3), lip(lo, 0.36, 0.3), lip(ln, 0.8, 0.22)])
 big = big * (1 - fm[..., None]) + 52 * fm[..., None]
 # (owner 12-16: at the visor's far end the art's side strap showed over the glass; the visor shows there instead)
 nod = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(nod, [np.int32([((x - x0) * S, (y - y0) * S) for x, y in [(364, 116), (380, 116), (380, 166), (353, 166), (357, 150), (363, 135)]])], 255)
