@@ -7,7 +7,6 @@ import { paint3d, mask3d } from '../lib/fig3d'
 import { kitOf, sleeveBands } from '../lib/kitStripes'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 import CaptainPatch, { captainIn } from './CaptainPatch'
-import { APP_ART } from '../lib/platform'
 
 const PROCESSED_SVG = (() => {
   let html = svgRaw
@@ -23,9 +22,7 @@ const PROCESSED_SVG = (() => {
 const CAPTAIN_AT = 'translate(213 220) rotate(-6) scale(1.1)'
 
 const pathD = id => svgRaw.match(new RegExp(`id="${id}"[^>]*? d="([^"]+)"`))?.[1] ?? ''
-const COLLAR_D = pathD('neck stripe'), JERSEY_D = pathD('jersey'), SHELL_D = pathD('helmet shell')
-// Helmets without a standalone logo mark (same list as the other figures)
-const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+const COLLAR_D = pathD('neck stripe'), JERSEY_D = pathD('jersey')
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 const WHITE = 'rgba(255,255,255,0.72)'
@@ -226,14 +223,6 @@ export default function RBFigureOverlay({ build, fig3d = null }) {
             style={{ opacity: 0.88, pointerEvents: 'none' }}
           />
         )}
-        {/* The lit figure: the team's logo on each side of the shell, squeezed into the curve and cut to the helmet */}
-        {fig3d && has('vision') && build.vision.team && !String(build.vision.team).startsWith('cfb/') && !NO_HELMET_LOGO.has(build.vision.team) && (<>
-          <defs><clipPath id="rb3d-helmet"><path d={SHELL_D} /></clipPath></defs>
-          <g clipPath="url(#rb3d-helmet)" style={{ pointerEvents: 'none' }}>
-            <image href={`/logos/${build.vision.team}.png`} x="-50" y="-50" width="100" height="100" transform="translate(199 50) rotate(-12) scale(.22, .5)" />
-            <image href={`/logos/${build.vision.team}.png`} x="-50" y="-50" width="100" height="100" transform="translate(317 48) rotate(12) scale(.22, .5)" />
-          </g>
-        </>)}
         {fig3d && has('vision') && <Visor3d fig="rb" skin={sk('vision')} />}
       </svg>
 

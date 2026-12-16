@@ -11,6 +11,7 @@
 // its tip at (472, 151).
 import { useEffect, useState } from 'react'
 import { CLEAN } from './platform'
+import { FIG3D_LIVE } from './fig3d'
 
 export const FILLER = /\/generic(dark|light)\.webp$/
 // art px → figure px (k), and the art's point that goes on the top of the figure's neckline, centred on the neck
@@ -41,12 +42,24 @@ const FACE = {
 const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
 const css = (r, k = 1, a = 1) => `rgba(${r.map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(',')},${a})`
 const cache = new Map()
-export function paintHead(src, kind, skin, look = 'face') {
+// The Blender face (scripts/face3d/face.py): a soft relief of a generic face (brow, eye sockets, nose, lips, chin) lit
+// like the figures, with plain brows and eyes, as a shade tile: grey 128 leaves the art as it is, darker shades it,
+// lighter lifts it. 240x260 art px, its eye line at y 90 and its centre at x 120, laid on each head by FACE.
+const TILE = { src: '/fig3d/face-generic.png', w: 240, h: 260, cx: 120, eye: 90 }
+let tileData = null
+const loadTile = () => (tileData ??= new Promise(res => {
+  const im = new Image()
+  im.onload = () => { try { const c = document.createElement('canvas'); c.width = TILE.w; c.height = TILE.h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, TILE.w, TILE.h); res(g.getImageData(0, 0, TILE.w, TILE.h).data) } catch { res(null) } }
+  im.onerror = () => res(null)
+  im.src = TILE.src
+}))
+export function paintHead(src, kind, skin, look = FIG3D_LIVE ? 'blender' : 'face') {
   const key = `${src}|${skin}|${look}`
   if (cache.has(key)) return cache.get(key)
   const p = new Promise(res => {
     const img = new Image()
-    img.onload = () => {
+    img.onload = async () => {
+      const tile = look === 'blender' ? await loadTile() : null
       try {
         const F = FACE[kind], W = img.naturalWidth, H = img.naturalHeight
         const cv = document.createElement('canvas'); cv.width = W; cv.height = H
@@ -56,6 +69,15 @@ export function paintHead(src, kind, skin, look = 'face') {
         const t = rgbOf(skin).map(v => 26 + 0.736 * v), k = t.map((v, i) => v / F.ref[i])
         const d = g.getImageData(0, 0, W, H), px = d.data
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
+        if (look === 'blender' && tile) {
+          const x0 = Math.round(F.cx - TILE.cx), y0 = Math.round(F.eye - TILE.eye)
+          for (let y = 0; y < TILE.h; y++) for (let x = 0; x < TILE.w; x++) {
+            const X = x0 + x, Y = y0 + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue
+            const i = (Y * W + X) * 4, k2 = tile[(y * TILE.w + x) * 4] / 128; if (!px[i + 3] || k2 === 1) continue
+            px[i] = Math.min(255, px[i] * k2); px[i + 1] = Math.min(255, px[i + 1] * k2); px[i + 2] = Math.min(255, px[i + 2] * k2)
+          }
+          g.putImageData(d, 0, 0); res(cv.toDataURL('image/png')); return
+        }
         g.putImageData(d, 0, 0)
         if (look === 'soft' || look === 'planes') { sculpt(g, F, t, look); res(cv.toDataURL('image/png')); return }
         // the face, abstract (owner 12-01: no eyes): a faint brow line, the shade under the nose, a short level mouth,

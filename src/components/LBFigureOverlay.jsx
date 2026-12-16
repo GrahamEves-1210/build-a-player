@@ -191,7 +191,7 @@ export default function LBFigureOverlay({ build, fig3d = null, numberNudgePx = n
             <g transform={fig3d ? "translate(497, 64) rotate(12) scale(.38, .86)" : "translate(479, 58) rotate(12) scale(.42, .9)"}>
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
-            <g transform={fig3d ? `translate(629, 64) rotate(8) scale(${APP_ART ? '' : '-'}.38, .86)` : `translate(645, 58) rotate(8) ${APP_ART ? 'scale(.42, .9)' : 'scale(-.42, .9)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
+            <g transform={fig3d ? `translate(629, 64) rotate(-12) scale(${APP_ART ? '' : '-'}.38, .86)` : `translate(645, 58) rotate(8) ${APP_ART ? 'scale(.42, .9)' : 'scale(-.42, .9)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>
