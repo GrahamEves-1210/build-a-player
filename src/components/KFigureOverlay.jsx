@@ -133,10 +133,10 @@ export default function KFigureOverlay({ build, fig3d = null }) {
             curve, clipped to the helmet */}
         {has(H) && helmetTeam && !NO_HELMET_LOGO.has(helmetTeam) && (
           <g clipPath="url(#k-helmet-clip)" style={{ pointerEvents: 'none' }}>
-            <g transform="translate(522, 88) rotate(10) scale(.36, .78)">
+            <g transform={fig3d ? "translate(553, 92) rotate(10) scale(.32, .72)" : "translate(522, 88) rotate(10) scale(.36, .78)"}>
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
-            <g transform={`translate(668, 88) rotate(-10) ${APP_ART ? 'scale(.36, .78)' : 'scale(-.36, .78)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
+            <g transform={fig3d ? `translate(647, 92) rotate(-10) scale(${APP_ART ? '' : '-'}.32, .72)` : `translate(668, 88) rotate(-10) ${APP_ART ? 'scale(.36, .78)' : 'scale(-.36, .78)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>

@@ -103,7 +103,7 @@ export default function PitcherFigureOverlay({ build, logoDir = null, box = null
         {/* the cap's logo, on the front of the crown above the brim */}
         {kit?.team && (
           <g clipPath="url(#pit-cap)" style={{ pointerEvents: 'none' }}>
-            <image href={`${dir}${kit.team}.png`} x="-15" y="-15" width="30" height="30" transform="translate(585 333) rotate(-14) scale(.8, 1)" />
+            <image href={`${dir}${kit.team}.png`} {...(fig3d ? { x: -22, y: -22, width: 44, height: 44 } : { x: -15, y: -15, width: 30, height: 30 })} transform={fig3d ? "translate(583 331) rotate(-14) scale(.8, 1)" : "translate(585 333) rotate(-14) scale(.8, 1)"} />
           </g>
         )}
       </svg>

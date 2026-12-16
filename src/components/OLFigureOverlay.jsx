@@ -211,7 +211,7 @@ export default function OLFigureOverlay({ build, fig3d = null, numberNudgePx = n
             squeezed into the curve, clipped to the helmet */}
         {has(H) && helmetTeam && !NO_HELMET_LOGO.has(helmetTeam) && (
           <g clipPath="url(#ol-helmet-clip)" style={{ pointerEvents: 'none' }}>
-            <g transform="translate(341, 68) rotate(-8) scale(.8, 1.18)">
+            <g transform={fig3d ? "translate(358, 70) rotate(-8) scale(.66, 1.02)" : "translate(341, 68) rotate(-8) scale(.8, 1.18)"}>
               <image href={`/logos/${helmetTeam}.png`} x="-50" y="-50" width="100" height="100" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>

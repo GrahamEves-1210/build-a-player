@@ -134,8 +134,8 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
       `</linearGradient>` +
       `</defs>`
     svg = svg.replace('<g id="Group 1">', `${gradDef}<g id="Group 1">`)
-    svg = setFill(svg, 'left shoe',  'url(#wr-rr-left-grad)', 'opacity:0.72;')
-    svg = setFill(svg, 'right shoe', 'url(#wr-rr-right-grad)', 'opacity:0.72;')
+    svg = setFill(svg, 'left shoe',  fig3d ? bc : 'url(#wr-rr-left-grad)', 'opacity:0.72;')
+    svg = setFill(svg, 'right shoe', fig3d ? bc : 'url(#wr-rr-right-grad)', 'opacity:0.72;')
   } else {
     svg = setFill(svg, 'left shoe',  'transparent')
     svg = setFill(svg, 'right shoe', 'transparent')

@@ -23,7 +23,14 @@ export const FIG3D = {
 }
 // The overlays were tuned to sit over a photo on a screen blend, part-see-through. Over the unlit model the paint is
 // the surface colour itself, so it goes on solid (faint touches such as lips and face shadow stay as they are).
-export const paint3d = svg => svg
+// Black gear (socks, sleeves, gloves, cleats) is lifted to a near-black, so the model's light can draw its form;
+// the face's helmet shadow (a part-see-through black) stays as it is.
+const liftBlack = svg => svg.replace(/fill:#([0-9a-f]{6});([^"]*)/gi, (m, h, rest) => {
+  const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))
+  if (Math.max(...c) >= 0x34 || /opacity:0\.(8[0-9]|[0-3])/.test(rest)) return m
+  return `fill:rgb(${c.map(v => Math.round(30 + v * 0.5)).join(',')});${rest}`
+})
+export const paint3d = svg => liftBlack(svg)
   .replace(/opacity:0\.[4-9]\d*;/g, 'opacity:1;')
   .replace(/rgba\(255,\s*255,\s*255,\s*0\.\d+\)/g, 'rgb(236,236,236)')
 export const mask3d = fig => fig ? { WebkitMaskImage: `url(${fig.dir}/base.webp)`, maskImage: `url(${fig.dir}/base.webp)` } : null
