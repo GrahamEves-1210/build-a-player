@@ -22,8 +22,12 @@ export default function SixtyDev() {
     const clean = [cleanSixty(botCards(seed, 'dev0', 0.8), seed, 'dev0'), cleanSixty(botCards(seed, 'dev1', 0.6), seed, 'dev1')]
     const names = [q.get('name') || 'Guest', 'CPU']
     const home = q.get('home') === '0' ? 0 : q.get('home') === '1' ? 1 : undefined
-    return practiceRoom({ seed, cards: clean.map((c, i) => cardOf(c, names[i])), names, me: 0, home, seats: clean.map(c => ({ cards: c })), fast: q.get('fast') === '1' })
+    // (the lobby's match, as SixtyLobby hands it over; &fast=1 runs the room here with short beats instead)
+    const cards = clean.map((c, i) => cardOf(c, names[i]))
+    if (q.get('fast') !== '1') return { match: { practice: true, code: seed, seat: 0, players: [{ name: names[0] }, { name: 'CPU', cpu: true, bot: true }], cards, clean, home, secret: `${seed}:dev` } }
+    return practiceRoom({ seed, cards, names, me: 0, home, seats: clean.map(c => ({ cards: c })), fast: true })
   }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
   if (gone) return <div className="sx-game" style={{ display: 'grid', placeItems: 'center' }}><button type="button" className="sx-go" style={{ width: 260 }} onClick={() => { setGone(false); setN(x => x + 1) }}><span className="sx-go-word">PLAY AGAIN</span></button></div>
-  return <SixtyGame key={n} source={source} onLeave={() => { source.close(); setGone(true) }} />
+  if (source.match) return <SixtyGame key={n} match={source.match} net={null} onEnd={r => { console.info('[sixty] onEnd', r.box?.score); setGone(true) }} onLeave={() => setGone(true)} />
+  return <SixtyGame key={n} source={source} onLeave={() => { source.send({ t: 'quit' }); source.close(); setGone(true) }} />
 }

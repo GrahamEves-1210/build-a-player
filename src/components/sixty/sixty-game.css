@@ -1,6 +1,9 @@
 /* SIXTY FEET: the game screen (SixtyGame.jsx, calls.jsx). A real game's call screen: dark plates with the 1px top
    light, the grade tiles, Bebas labels and Anton numbers; the one green action at a time. Clears the ad rail. */
 html.sx-live, html.sx-live body { overflow: hidden; }
+/* the app's dock is away during the at-bat; the lobby's leave sheet comes up over the game */
+html.sx-live :is(.ag-dock, .ag-dock-floor, .ovh-tabbar) { display: none !important; }
+html.sx-live .bt-sheet-overlay.btl-overlay { z-index: 1300; }
 .sx-game {
   --sx-ink: #060a0c; --sx-plate: rgba(255,255,255,.045); --sx-line: rgba(255,255,255,.09); --sx-text: #f2f2ee; --sx-dim: rgba(242,242,238,.66);
   --sx-green: #62E29F; --sx-btn-a: #86ECBA; --sx-btn-b: #2FCB7E; --sx-gold: #f5dc8a;

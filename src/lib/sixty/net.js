@@ -91,14 +91,68 @@ export function onlineRoom({ code, hello = {}, path = null }) {
   }
 }
 
+// ── The room's line the lobby already holds (SixtyLobby useRoomLink: one socket for build, game and final) ──
+// Wraps it as a source: the same clock offset, round trip and quality as onlineRoom, without a second socket on the
+// same seat key. The snapshot that came before the game screen mounted is replayed first.
+export function wrapNet(net) {
+  const subs = new Set()
+  let off = 0, rtt = 0, heard = nowMs(), dead = false
+  const PQ = []
+  const emit = m => { for (const f of subs) { try { f(m) } catch (e) { if (import.meta.env?.DEV) setTimeout(() => { throw e }) } } }
+  const offNet = net.on(m => {
+    if (dead || !m || typeof m.t !== 'string') return
+    const t = nowMs(); heard = t
+    if (m.t === 'pong') {
+      const sent = Number(m.c)
+      if (Number.isFinite(sent)) {
+        const r = t - sent
+        rtt = rtt ? rtt * 0.7 + r * 0.3 : r
+        const x = PQ.find(o => o.c === sent); if (x) x.rtt = r
+        if (Number.isFinite(m.now)) { const o = m.now - (sent + r / 2); off = off ? off * 0.8 + o * 0.2 : o }
+      }
+    }
+    if (m.t === 'room' && Number.isFinite(m.clock?.now) && !off) off = m.clock.now - t
+    emit(m)
+  })
+  const quality = () => {
+    if (net.link && net.link !== 'live') return 'weak'
+    const now = nowMs(), done = PQ.filter(o => o.rtt != null || now - o.c > 1500)
+    if (done.length < 2) return rtt && rtt < 200 ? 'good' : 'weak'
+    const r = done.filter(o => o.rtt != null).map(o => o.rtt), lost = (done.length - r.length) / done.length
+    const mean = r.reduce((a, v) => a + v, 0) / (r.length || 1)
+    let jit = 0; for (let i = 1; i < r.length; i++) jit += Math.abs(r[i] - r[i - 1]); jit /= Math.max(1, r.length - 1)
+    if (!r.length || mean > 200 || jit > 60 || lost > 0.15 || now - heard > 2500) return 'weak'
+    return mean < 90 && jit < 20 && lost === 0 ? 'excellent' : 'good'
+  }
+  const ping = setInterval(() => {
+    if (dead) return
+    const c = nowMs()
+    PQ.push({ c, rtt: null }); while (PQ.length && c - PQ[0].c > 6000) PQ.shift()
+    net.send({ t: 'ping', c, r: rtt ? Math.round(rtt) : undefined, q: quality() })
+  }, T.PING_EVERY)
+  return {
+    practice: false,
+    on(f) { subs.add(f); return () => subs.delete(f) },
+    send: m => net.send(m),
+    now: () => nowMs() + off,
+    toLocal: ms => ms - off,
+    rtt: () => Math.round(rtt),
+    quality,
+    state: () => (net.link === 'live' || !net.link ? 'live' : 'connecting'),
+    // the snapshot so far, as if it had just come (the screen mounts after the room's first messages)
+    start() { const sn = net.snap?.(); if (sn) queueMicrotask(() => { if (!dead) { if (Number.isFinite(sn.clock?.now) && !off) off = sn.clock.now - nowMs(); emit(sn) } }) },
+    close() { dead = true; clearInterval(ping); offNet?.(); subs.clear() },
+  }
+}
+
 // ── Practice: the room on the device ─────────────────────────────────────────
 // The same messages in the same order and on the same clock as SixtyRoom: open → locked → pitch → result (→ half) →
 // ... → final. The CPU takes its calls after a beat of thought and swings with a ±45 ms spread.
 //   cards: [Card, Card] by seat (rules.js Card); names; me: the device's seat; seats: extra seat fields (cards for the
 //   desktop's columns: the clean builds). o.fast: the dev harness's short beats (never in a real game)
-export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, cards, names = ['Guest', 'CPU'], me = 0, home, seats = [], cpuSkill = 45, fast = false }) {
+export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, secret: secret0 = null, cards, names = ['Guest', 'CPU'], me = 0, home, seats = [], cpuSkill = 45, fast = false }) {
   const subs = new Set()
-  const secret = `${seed}:practice`
+  const secret = secret0 ?? `${seed}:practice`
   const cpu = 1 - me
   const rc = seeded(`${secret}:cpu`)
   let s = newMatch({ seed, cards, home })

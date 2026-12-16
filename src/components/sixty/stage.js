@@ -358,8 +358,8 @@ export function drawStage(ctx, st, view, now) {
   if (camKind === 'bat') {
     // the zone (his LOOK outlined, faintly, on his own screen only), the hitter big beside the plate, the catcher in front
     if (ph !== 'result' || r?.res?.kind !== 'play') zoneFrame(ctx, C, st)
-    const bp = baller(ctx, C, bt.x, bt.z, bt.pose, bLook, { turn: bt.turn, shadow: true })
-    if (r?.res?.play?.kind === 'HR' && bp.ok && camKind === 'bat') batFlip(ctx, bp.x + hand * 20 * bp.s / 59, bp.y - 95 * bp.s / 59, now - r.at - 380, bp.s, hand)
+    const bp = bt ? baller(ctx, C, bt.x, bt.z, bt.pose, bLook, { turn: bt.turn, shadow: true }) : null
+    if (r?.res?.play?.kind === 'HR' && bp?.ok && camKind === 'bat') batFlip(ctx, bp.x + hand * 20 * bp.s / 59, bp.y - 95 * bp.s / 59, now - r.at - 380, bp.s, hand)
     baller(ctx, C, 0.02, catZ, cat, catLook, { shadow: false, size: 0.94 })
     if (ball && ball.z <= 2.2 && !ball.hidden) ballFn(ball)()
   }

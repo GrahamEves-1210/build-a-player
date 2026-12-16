@@ -17,7 +17,8 @@ import { valToGrade } from '../../utils/simulation.js'
 import { spectrumColor } from '../../lib/gradeColors.js'
 import { T } from '../../lib/sixty/tune.js'
 import { batSeat, pitSeat } from '../../lib/sixty/rules.js'
-import { signFor } from '../../lib/sixty/net.js'
+import { signFor, wrapNet, practiceRoom } from '../../lib/sixty/net.js'
+import { boxScore } from '../../lib/sixty/rules.js'
 import { makeStage, drawStage, batCam, aimAt, bookAdd, PITCH_LOOK, CELEB_MS } from './stage.js'
 import { drawHud } from './hud.js'
 import { PitcherPanel, BatterPanel } from './calls.jsx'
@@ -28,7 +29,17 @@ const DEFAULT_TEAM = [{ color: '#1d6b48', color2: '#f4efe6' }, { color: '#14213d
 const teamOf = seat => (seat?.team && MLB_TEAMS.find(t => t.short === seat.team)) || (seat?.cards?.bat?.contact?.team && MLB_TEAMS.find(t => t.short === seat.cards.bat.contact.team)) || null
 const isDesk = () => typeof window !== 'undefined' && window.innerWidth >= 960 && window.innerHeight >= 620
 
-export default function SixtyGame({ source, onFinal, onLeave, onMessage, title = 'SIXTY FEET' }) {
+const nameOf = p => p?.name || (p?.cpu || p?.bot ? 'CPU' : 'Guest')
+export default function SixtyGame({ match, net: line, onEnd, source: given, onFinal, onLeave, onMessage, title = 'SIXTY FEET' }) {
+  // the line: the one the lobby holds (online), practice on the device, or one handed in (the dev screen)
+  const source = useMemo(() => given ?? (line ? wrapNet(line) : practiceRoom({
+    seed: match.code, secret: match.secret, cards: match.cards, names: (match.players ?? []).map(nameOf), me: match.seat ?? 0,
+    home: match.home, seats: (match.clean ?? []).map(c => (c ? { cards: c } : {})),
+  })), []) // eslint-disable-line react-hooks/exhaustive-deps
+  // (closed when the screen really goes: StrictMode's dev double run unmounts and mounts again at once)
+  const closing = useRef(0)
+  useEffect(() => { clearTimeout(closing.current); return () => { if (!given) closing.current = setTimeout(() => source.close?.(), 0) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const ratedRef = useRef(null), streaksRef = useRef(null)
   const [room, setRoom] = useState(null)        // { seats, you, practice }
   const [s, setS] = useState(null)              // the room's latest state
   const [win, setWin] = useState(null)          // the open call window
@@ -58,6 +69,8 @@ export default function SixtyGame({ source, onFinal, onLeave, onMessage, title =
     const off = source.on(m => {
       const now = performance.now()
       onMsg.current?.(m)   // (the caller's: rated, streaks, emotes, chat, watchers for its own screens)
+      if (m.t === 'rated') ratedRef.current = m
+      if (m.t === 'streaks') streaksRef.current = m
       switch (m.t) {
         case 'room': {
           const me = m.you === 'watch' ? 'watch' : (m.you ?? 0)
@@ -103,7 +116,6 @@ export default function SixtyGame({ source, onFinal, onLeave, onMessage, title =
         default: break
       }
     })
-    source.send({ t: 'hello' })
     source.start?.()
     // (the source is the caller's: it closes it. StrictMode runs this twice on the dev server)
     return () => { off() }
@@ -191,7 +203,11 @@ export default function SixtyGame({ source, onFinal, onLeave, onMessage, title =
   // the end: the celebration holds, then the results (WS3's screen) take over
   useEffect(() => {
     if (!fin) return
-    const id = setTimeout(() => onFinal?.({ final: fin, state: stRef.current?.s, seats: room?.seats ?? [] }), CELEB_MS() + (fin.ended === 'walkoff' ? 3400 : 2400))
+    const id = setTimeout(() => {
+      const state = stRef.current?.s
+      onFinal?.({ final: fin, state, seats: room?.seats ?? [] })
+      if (state) onEnd?.({ state, box: boxScore(state), rated: ratedRef.current, streaks: streaksRef.current })
+    }, CELEB_MS() + (fin.ended === 'walkoff' ? 3400 : 2400))
     return () => clearTimeout(id)
   }, [fin]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -283,7 +299,8 @@ export default function SixtyGame({ source, onFinal, onLeave, onMessage, title =
       </div>
     </div>
   )
-  const leave = <button type="button" className="sx-leave" onClick={() => { if (fin || room?.practice || window.confirm('Leaving now counts as a loss.')) { if (!fin) source.send({ t: 'quit' }); onLeave?.() } }}>LEAVE</button>
+  // (the lobby asks first and sends the quit: a forfeit online, nothing in practice)
+  const leave = <button type="button" className="sx-leave" onClick={() => { sfx('tap'); onLeave?.() }}>LEAVE</button>
   const panelBlock = (
     <div className={`sx-panelbox${live ? ' is-pitch' : ''}`}>
       {panel ?? <div className={`sx-panel is-wait${swingCover ? ' is-swing' : ''}`}><span className="sx-wait-word">{waiting || (fin ? 'FINAL' : s ? 'BETWEEN PITCHES' : 'LOADING THE PARK')}</span></div>}
@@ -312,7 +329,7 @@ export default function SixtyGame({ source, onFinal, onLeave, onMessage, title =
   return createPortal(
     <div className={`sx-game${desk ? ' is-desk' : ' is-phone'}${swingCover ? ' is-swinging' : ''}`} onPointerDown={e => { if (swingCover && !desk) { e.preventDefault(); swingAt(e.timeStamp || performance.now()) } }}>
       {body}
-      {fin && !onFinal && <div className="sx-finbar"><button type="button" className="sx-go" onClick={() => onLeave?.()}><span className="sx-go-word">DONE</span></button></div>}
+      {fin && !onFinal && !onEnd && <div className="sx-finbar"><button type="button" className="sx-go" onClick={() => onLeave?.()}><span className="sx-go-word">DONE</span></button></div>}
     </div>,
     document.body,
   )
