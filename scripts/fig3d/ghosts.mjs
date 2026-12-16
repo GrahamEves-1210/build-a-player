@@ -35,6 +35,32 @@ for (const [name, dir] of Object.entries(FIGS)) {
     out[o] = Math.round(DARK[0] + (LIGHT[0] - DARK[0]) * v); out[o + 1] = Math.round(DARK[1] + (LIGHT[1] - DARK[1]) * v); out[o + 2] = Math.round(DARK[2] + (LIGHT[2] - DARK[2]) * v); out[o + 3] = a }
     if (a > 40) { const x = i % W, y = (i - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
   }
+  if (!CLAY) {
+    // a ghost is one solid shape: the cage's slits and the pinholes round a helmet are closed (owner 12-16: "little gaps
+    // around helmet" on the DL). Slits open to the outside are bridged (grow 5px, shrink 5px), then any hole left that
+    // is small (not the room between an arm and the body) is filled
+    const R = 5, N = W * H, al = new Uint8Array(N); for (let i = 0; i < N; i++) al[i] = out[i * 4 + 3]
+    const pass = (src, pick) => { const t = new Uint8Array(N), d = new Uint8Array(N)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = src[y * W + x]; for (let k = Math.max(0, x - R); k <= Math.min(W - 1, x + R); k++) v = pick(v, src[y * W + k]); t[y * W + x] = v }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = t[y * W + x]; for (let k = Math.max(0, y - R); k <= Math.min(H - 1, y + R); k++) v = pick(v, t[k * W + x]); d[y * W + x] = v }
+      return d }
+    const closed = pass(pass(al, Math.max), Math.min)
+    // (not within reach of the picture's edge: the shrink can't see past it, and would leave a nub where the figure touches it)
+    const inner = i => { const x = i % W, y = (i - x) / W; return x >= R && y >= R && x < W - R && y < H - R }
+    for (let i = 0; i < N; i++) if (closed[i] > al[i] && inner(i)) al[i] = closed[i]
+    // holes: clear pixels the outside can't reach
+    const seen = new Uint8Array(N), stack = []
+    const push = i => { if (!seen[i] && al[i] < 128) { seen[i] = 1; stack.push(i) } }
+    for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x) } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1) }
+    while (stack.length) { const i = stack.pop(), x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W) }
+    const MAX = N * 0.0012
+    for (let s0 = 0; s0 < N; s0++) { if (seen[s0] || al[s0] >= 128) continue
+      const comp = [s0]; seen[s0] = 2; for (let q = 0; q < comp.length; q++) { const i = comp[q], x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && !seen[j] && al[j] < 128) { seen[j] = 2; comp.push(j) } }
+      if (comp.length <= MAX) for (const i of comp) al[i] = 255 }
+    // (and the soft rim a filled hole leaves behind)
+    const again = pass(pass(al, Math.max), Math.min); for (let i = 0; i < N; i++) if (again[i] > al[i] && inner(i)) al[i] = again[i]
+    for (let i = 0; i < N; i++) if (al[i] !== out[i * 4 + 3]) { out[i * 4] = FLAT[0]; out[i * 4 + 1] = FLAT[1]; out[i * 4 + 2] = FLAT[2]; out[i * 4 + 3] = al[i] }
+  }
   const box = { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }
   const cut = sharp(out, { raw: { width: W, height: H, channels: 4 } }).extract(box)
   const big = Math.min(960, box.height)
