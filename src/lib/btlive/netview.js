@@ -235,7 +235,10 @@ function nearNow(V, s, me, now, dt, live, rtt) {
       const f = ahead2(V, s, i, q, e)
       vx = f[2] * VK; vy = f[3] * VK
       tx = clamp(f[0], COURT.minX - 3, COURT.maxX + 3); ty = clamp(f[1], COURT.minY - 3, COURT.maxY + 3)
-      if (i === hold) V.vkx = q.r + e / STEP
+      // (the referee's tick he's drawn at: his word was said u before the referee had it (q.r), and is carried on e
+      // from then. Until 12-15 this was q.r + e, a whole trip up past what the screen showed, so the rewind came up short
+      // by the handler's own trip: a defender on a slow line robbed)
+      if (i === hold) V.vkx = q.r + (e - q.u) / STEP
     } else if (dt > 0) { vx = (tx - V.T[i * 2]) / dt; vy = (ty - V.T[i * 2 + 1]) / dt }
     // a jump in what he's read off (his next word, the other source, a late snapshot): eased in, not shown as a jump
     const jx = tx - (V.T[i * 2] + V.TV[i * 2] * dt), jy = ty - (V.T[i * 2 + 1] + V.TV[i * 2 + 1] * dt)

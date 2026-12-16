@@ -136,7 +136,8 @@ function device(id, port, room, all) {
     const msg = { t: 'in', k, mx: r2(inp.mx || 0), my: r2(inp.my || 0), x: r2(p.x), y: r2(p.y), vx: r2(p.vx), vy: r2(p.vy), h: held, n: [...D.n], sk: D.ackK, c: cosOf(p, 0), d: D.d }
     if (D.rel) msg.rel = D.rel
     const vk = D.V?.vkx ?? D.V?.rk
-    if (vk != null) { msg.vk = Math.floor(vk); D.vks.set(k, msg.vk); if (k > 400) D.vks.delete(k - 400) }
+    // (the rewind is only ever for a man guarding the ball: kept for the inputs sent while another man had it)
+    if (vk != null) { msg.vk = Math.floor(vk); if (s.ball.st === 'held' && s.ball.holder !== D.me) D.vks.set(k, msg.vk); if (k > 400) D.vks.delete(k - 400) }
     D.sentAt.set(k, now); D.claim.set(k, [msg.x, msg.y])
     if (k > 400) { D.sentAt.delete(k - 400); D.claim.delete(k - 400) }
     send(msg)
