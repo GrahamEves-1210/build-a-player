@@ -12,7 +12,7 @@
 //     steps, moveLocal, with the stick he had) for as long as the word took to get here. Drawn nearly as he is now.
 // A change of source, a late snapshot, a new word: the difference is eased in, never jumped on the screen; a big one
 // (a reset between plays) is shown as it is.
-import { HZ, DT, COURT, T } from './tune.js'
+import { HZ, DT, COURT, T, gticks } from './tune.js'
 import { lerpAt } from './proto.js'
 import { moveLocal } from './sim.js'
 
@@ -56,6 +56,8 @@ export function viewNew(N, opt = {}) {
     // the ball now (ballNow): the newest snapshot's tick, the ball on the one before (its speed on the floor), what's
     // left of a correction (BE), last frame's spot and whether it was drawn this way (bOn)
     lastK: -1, pb: null, BE: [0, 0, 0], BP: [0, 0, 0], bOn: false,
+    // (sh: the shot in the air as drawn: whose, from where, and how far into its flight, ticks)
+    sh: null,
   }
 }
 
@@ -157,12 +159,21 @@ const G = 32, RIM = COURT.rim
 function ballNow(V, s, now, dt) {
   const b = s.ball, DB = V.DB
   const on = b.st !== 'held' && V.lastK >= 0 && V.off != null
-  if (!on) { V.bOn = false; V.BE[0] = V.BE[1] = V.BE[2] = 0; return }
+  if (!on) { V.bOn = false; V.sh = null; V.BE[0] = V.BE[1] = V.BE[2] = 0; return }
+  if (b.st !== 'shot') V.sh = null
   const down = V.rtts.length ? Math.min(...V.rtts) / 2 : 0
   let a = clamp((now - V.off + down) / STEP - V.lastK, 0, 0.5 * HZ)          // (ticks since the referee sent it)
   let x = b.x, y = b.y, z = b.z
   if (b.st === 'shot') {
-    const t = b.t + a, f = Math.min(1, t / Math.max(1, b.n))
+    // how far into its flight: the referee's now, or for his own shot before the referee has it, since this device let
+    // it go (loc). The flight as drawn runs on its own clock and closes on that, a little slower or quicker than real
+    // time (0.6x to 1.6x), never backwards: his own shot leaves his hand the moment he lets go here, and is in step with
+    // the referee's by the time it gets to the rim
+    const want = b.loc != null ? (now - b.loc) / STEP : b.t + a
+    const S = V.sh
+    if (S && S.from === b.from && Math.abs(S.sx - b.sx) < 3 && Math.abs(S.sy - b.sy) < 3) S.t += dt / STEP * clamp(1 + (want - S.t) / 6, 0.6, 1.6)
+    else V.sh = { from: b.from, sx: b.sx, sy: b.sy, t: want }
+    const t = V.sh.t, f = Math.min(1, t / Math.max(1, b.n))
     const arc = b.kind === 'jumper' || b.kind === 'fade' ? 5 + (b.d || 0) * 0.22 : b.kind === 'hook' ? 4 : b.kind === 'layup' ? 2 : 0.4
     x = b.sx + (RIM.x - b.sx) * f; y = b.sy + (RIM.y - b.sy) * f; z = b.sz + (10 - b.sz) * f + arc * 4 * f * (1 - f)
   } else if (b.st === 'pass') {
@@ -172,9 +183,15 @@ function ballNow(V, s, now, dt) {
       if (d > 0.01) { x += dx / d * go; y += dy / d * go }
     }
   } else {
-    // loose or dead: in the air it falls and bounces; on the floor it goes on as it was going between the last two
+    // loose or dead: in the air it falls and bounces; on the floor it goes on as it was going between the last two.
+    // (a dead ball tossed back to the man who checks it, vz 0 off the floor, is carried, not falling: straight on)
     let vx = b.vx || 0, vy = b.vy || 0, vz = b.vz || 0
-    if (z <= 0 && vz === 0 && V.pb) { const k = Math.max(1, V.lastK - V.pb.k); vx = (b.x - V.pb.b[0]) / k / DT; vy = (b.y - V.pb.b[1]) / k / DT; if (Math.hypot(vx, vy) > 40) vx = vy = 0 }
+    const pk = V.pb ? Math.max(1, V.lastK - V.pb.k) : 1
+    if (b.st === 'dead' && vz === 0 && z > 0) {
+      const vzz = V.pb ? clamp((z - V.pb.b[2]) / pk / DT, -30, 30) : 0, h = Math.min(a, 6) * DT
+      x += vx * h; y += vy * h; z = Math.max(0, z + vzz * h); a = 0
+    }
+    if (z <= 0 && vz === 0 && V.pb) { vx = (b.x - V.pb.b[0]) / pk / DT; vy = (b.y - V.pb.b[1]) / pk / DT; if (Math.hypot(vx, vy) > 40) vx = vy = 0 }
     for (; a > 0; a -= 1) {
       const h = Math.min(1, a) * DT
       if (z > 0 || vz !== 0) { vz -= G * h; z += vz * h; if (z <= 0) { z = 0; if (vz < -4) { vz = -vz * 0.45; vx *= 0.65; vy *= 0.65 } else vz = 0 } }
@@ -240,4 +257,15 @@ function nearNow(V, s, me, now, dt, live, rtt) {
     DX[i] = tx + ex; DY[i] = ty + ey; V.DP[i * 2] = DX[i]; V.DP[i * 2 + 1] = DY[i]
   }
   V.wasT = live
+}
+
+// His own shot, the moment his device lets it go (engine.js letGo): the ball on the step's own path from his hand
+// (sim.js release: where it leaves from, how long it takes), so the screen has it in the air at once, not a round trip
+// later. loc: when (this device's clock). The engine puts it on the state's ball till the referee's snapshots have the
+// shot (or something else: a block, a turnover). A dunk stays in his hands: none
+export function ownShotBall(p, sh, now) {
+  if (!sh || sh.kind === 'dunk' || !Number.isFinite(sh.d)) return null
+  const sz = sh.kind === 'hook' ? 8.8 : 8
+  const n = gticks(sh.kind === 'layup' ? 0.36 : sh.kind === 'hook' ? 0.4 + sh.d * 0.01 : 0.5 + sh.d * 0.014)
+  return { st: 'shot', from: p.i, x: p.x, y: p.y, z: sz, sx: p.x, sy: p.y, sz, t: 0, n, kind: sh.kind, d: sh.d, loc: now }
 }

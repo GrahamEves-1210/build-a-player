@@ -4,7 +4,8 @@
 // React state per frame: it draws on a canvas and writes the few bits of the HUD that change straight to the DOM.
 import { paintCourt, drawHoop, drawHoopShadow, VIEW_LIFT, HOOP_LIFT, RIM_DRAW } from './court.js'
 import { createGame, step, cpuInput, passTarget, meterQuality, meterGrade, meterSpec, moveLocal, moveInput, moveQueued, shotKindAt, shotWindow, referee as ref, HZ, COURT, T, MOVES, MOVE_KEYS, gticks, createGesture, createTaps } from '../../lib/btlive/index.js'
-import { applySnap, lerpAt, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot, AWAY_MS } from '../../lib/btlive/proto.js'
+import { applySnap, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot, AWAY_MS } from '../../lib/btlive/proto.js'
+import { viewNew, viewSnap, viewRelay, viewFrame, ownShotBall } from '../../lib/btlive/netview.js'
 import { DT } from '../../lib/btlive/tune.js'
 import { drawFigure, drawHands, drawShadow, pointAt, lookOf, ballHz } from './figure.js'
 import { createPoser } from './pose.js'
@@ -68,32 +69,20 @@ export function createEngine({ setup, els, on, net = null }) {
   const NB = { k: 0, n: [0, 0, 0, 0, 0], d: [], rel: null, lastK: -1, lastQ: 0, buf: [], off: null, sendT: 0, edge: false, local: null, mv: { burst: 0, mv: 0, bn: 0 }, lt: 0, wasLive: false, aUsed: 0, aOff: false,
     // (wire 2: hist, the snapshots kept to read the next ones against; ackK, the newest of them, told to the referee)
     hist: new Map(), ackK: -1, sentT: -99, sent: '', dT: -99,
-    // how far behind the others are drawn: as little as the line allows. os: when each of the latest snapshots came,
-    // against its tick (the lowest is the line at its quickest); late: how much later than that each one came; gap:
-    // the ticks between snapshots. lag: the drawing's delay (ms past that quickest), eased; lagT: where it's going
-    os: new Float64Array(72), late: new Float32Array(72), on: 0, gap: 2, lag: null, lagT: 0, rk: null, starve: 0, heardAt: 0,
-    // the others' drawn spots: a correction after a late snapshot is eased in, not jumped (E: what's left of it, raw:
-    // the last spot read off the snapshots, vel: how it was going)
-    E: new Float32Array(N * 2 + 3), raw: new Float32Array(N * 2 + 3), vel: new Float32Array(N * 2 + 3), over: 0,
+    // (rk: the referee's tick the snapshots are drawn at this frame; vkx: the tick the man with the ball is drawn at;
+    // heardAt: when the last snapshot came. How the others are drawn: NV, src/lib/btlive/netview.js)
+    rk: null, vkx: null, heardAt: 0,
     // this device's own steal swipe and jump, shown at once (the referee's word on them comes a round trip later)
     swT: -1e9, jmp: null, swN: 0,
     // taking it back as his own screen has it (clr: { pn, x, y, at, ok }: behind the arc with the ball in possession pn;
     // ok: the referee has said so too)
     clr: null,
-    // the other men as their own devices have them (wire 3: the referee passes each one on as it hears it): RP, the
-    // latest per man; ros/rlate/ron: how late those come (as the snapshots'); rj: too uneven to draw from (the
-    // snapshots then, a beat behind); swO: when each one's swipe was shown off it; vk: the tick the man with the ball
-    // is drawn at (for the referee's rewind)
-    ros: new Float64Array(72), rlate: new Float32Array(72), ron: 0, rj: false, swO: new Float64Array(N).fill(-1e9), vkx: null,
-    // how each other man is drawn: from his own device's word (m 1) or the snapshots (m 0); T: the spot read off them
-    // this frame, TV: how fast that's going, ER: what's left of a correction being eased in
-    mode: new Int8Array(N), T: new Float32Array(N * 2), TV: new Float32Array(N * 2), ER: new Float32Array(N * 2), DP: new Float32Array(N * 2) }
-  const RP = Array(N).fill(null)
-  // (drawn ahead of his device's word by about the time it took to get here, at most EXTRAP ms; its word older than
-  // STALE ms: the snapshots again)
-  const EXTRAP = 120, STALE = 400
-  const DELAY = Math.round(0.2 * HZ)               // (wire 1's fixed beat, the most the drawing waits now)
-  const DX = new Float32Array(N), DY = new Float32Array(N), DB = [0, 0, 0], LP = new Float32Array(N * 2)
+    // swO: when each other man's swipe was shown off his own device's word
+    swO: new Float64Array(N).fill(-1e9) }
+  // the others and the ball as drawn, off the snapshots and each man's own device's word (wire 3): netview.js
+  const NV = online ? viewNew(N) : null
+  const RP = NV ? NV.RP : Array(N).fill(null)       // (each other man's own device's latest word on him)
+  const DX = new Float32Array(N), DY = new Float32Array(N), DB = [0, 0, 0]
   const LAY = { dots: [], bars: [], ball: null, words: [], tabs: [] }   // DEV: what was drawn where on the last frame (px, world)
   const EVLOG = [], PFN = SNAP_ACT                 // (PFN: where a snapshot row keeps the act: proto.js snapOf)
   // the men as they're drawn: each one's look (his side's colour, his skin and number) and his pose (pose.js)
@@ -309,8 +298,12 @@ export function createEngine({ setup, els, on, net = null }) {
     if (online && NB.local?.act === 'gather') {
       // only the quality goes to the referee; he comes down here and now
       NB.rel = relMsg(NB.local.sn, meter.q, Math.abs(Math.max(T.minHoldMs, Math.min(meter.spec.total, held)) - meter.spec.ideal), meter.spec.win)
+      const p = s.players[me]
+      // (the ball leaves his hands here and now, on its way to the rim: netview.js ownShotBall)
+      const ob = ownShotBall(p, NB.local.shot, performance.now())
       NB.local = { act: 'follow', until: NB.lt + gticks(T.follow) }
-      const p = s.players[me]; p.act = 'follow'; p.actT = 0; p.shot = null; meter.q = null
+      p.act = 'follow'; p.actT = 0; p.shot = null; meter.q = null
+      if (ob) { NB.own = { b: ob, pn: s.possN, at: clockNow }; Object.assign(s.ball, ob) }
       sendNow()
     }
   }
@@ -418,18 +411,8 @@ export function createEngine({ setup, els, on, net = null }) {
   function mvLoad(p) { if (NB.mv.hand == null) return; for (const f of MVF) p[f] = NB.mv[f]; if (!NB.mv.burst) p.bs = 0 }
   // wire 3: another man's device just spoke (the referee passed it on as it heard it)
   function onPos(m) {
-    const i = m.i
-    if (!(i >= 0 && i < N) || i === me) return
-    const q = RP[i], now = performance.now()
-    if (q && m.k <= q.k) return                                    // (an older one, come late)
-    // how late these come: as the snapshots, against the referee's clock (r)
-    const n = NB.ron++ % 72, full = Math.min(NB.ron, 72), o = now - m.r * STEP
-    NB.ros[n] = o
-    let lo = Infinity
-    for (let j = 0; j < full; j++) if (NB.ros[j] < lo) lo = NB.ros[j]
-    NB.rlate[n] = o - lo
-    if (NB.ron % 6 === 0 && full >= 12) NB.rj = q90(NB.rlate.subarray(0, full)) > 90
-    RP[i] = { k: m.k, r: m.r, u: m.u || 0, x: m.x, y: m.y, vx: m.vx, vy: m.vy, mx: m.mx || 0, my: m.my || 0, c: m.c ?? null, at: now, fresh: true }
+    const i = m.i, q = RP[i]
+    if (!viewRelay(NV, m, performance.now(), me)) return          // (not one to draw, or an older one come late)
     // his swipe, the moment his device showed it
     if (m.c && q?.c && m.c[9] > q.c[9] && s.phase === 'live') { NB.swO[i] = clockNow; poser.on({ e: 'swipe', pid: i }, s, clockNow) }
     cosOn(i)
@@ -461,14 +444,18 @@ export function createEngine({ setup, els, on, net = null }) {
     if (m0.v === WIRE) NB.ackK = m0.k
     const gap = NB.lastK >= 0 ? m.k - NB.lastK : 0
     NB.lastK = m.k
-    const now = performance.now(), o = now - m.k * STEP
+    const now = performance.now()
     NB.heardAt = now
-    lineIn(o, gap)
     const p = s.players[me]
     // my own position is mine while the ball is live; between plays (and as one starts) it's the referee's
     const mine = m.ph === 'live' && NB.wasLive
     applySnap(s, m, mine ? me : -1)
     if (m.st) NB.box = true
+    // his own shot, in the air here since he let it go (letGo): kept over the snapshots that still have the ball in his
+    // hands, till the referee's word on it comes (then the referee's ball, the same flight: netview.js eases between)
+    const O = NB.own
+    if (O && mine && m.b.st === 'held' && m.b.holder === me && s.possN === O.pn && clockNow - O.at < 1200 + Math.min(1500, net.stats?.rtt || 0)) Object.assign(s.ball, O.b)
+    else if (O) { NB.own = null; s.ball.loc = undefined }
     NB.wasLive = m.ph === 'live'
     for (let i = 0; i < N; i++) if (i !== me) cosOn(i)
     const L = NB.local
@@ -499,8 +486,7 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     const pos = new Float32Array(N * 2)
     m.p.forEach((a, i) => { pos[i * 2] = a[0]; pos[i * 2 + 1] = a[1] })
-    NB.buf.push({ k: m.k, p: pos, b: [m.b.x, m.b.y, m.b.z] })
-    if (NB.buf.length > 90) NB.buf.shift()
+    viewSnap(NV, m.k, gap, pos, [m.b.x, m.b.y, m.b.z], now)
     const fresh = (m.e || []).filter(e => e.sq > NB.lastQ)
     if (fresh.length) NB.lastQ = fresh[fresh.length - 1].sq
     if (import.meta.env.DEV) for (const e of fresh) { EVLOG.push(e); if (EVLOG.length > 400) EVLOG.shift() }
@@ -511,25 +497,6 @@ export function createEngine({ setup, els, on, net = null }) {
     onEvents()
     hud()
   }
-  // the line, measured as each snapshot comes: when it came against its tick (o), and the ticks since the last one.
-  // The others are drawn as far behind as it takes for the next snapshot to have come nearly every time (the gap
-  // between snapshots and the 90th of how late they come; a later one he's carried on through, lerpAt), and no farther
-  const q90 = a => { const b = Array.from(a).sort((x, y) => x - y); return b[Math.floor(b.length * 0.9)] }
-  function lineIn(o, gap) {
-    const n = NB.on++ % 72, full = Math.min(NB.on, 72)
-    NB.os[n] = o
-    let lo = Infinity
-    for (let i = 0; i < full; i++) if (NB.os[i] < lo) lo = NB.os[i]
-    NB.off = lo
-    NB.late[n] = o - lo
-    if (gap > 0 && gap < 8) NB.gap += (gap - NB.gap) * 0.1
-    if (NB.on % 6 === 1 || NB.lag == null) {
-      const late = full < 8 ? 120 : q90(NB.late.subarray(0, full))
-      // (never more than wire 1's fixed beat plus the late ones: the most it ever was)
-      NB.lagT = clamp((NB.gap + 0.4) * STEP + late, 1.2 * STEP, DELAY * STEP + late)
-      if (NB.lag == null) NB.lag = NB.lagT
-    }
-  }
   // where everything is drawn this frame (feet): practice eases between the last two ticks; online, everyone else is
   // a beat behind the referee and this device's own player is where this device has him
   // this device's own man is drawn a part of a tick ahead (as far again as he went in the last one), not a part of
@@ -537,63 +504,6 @@ export function createEngine({ setup, els, on, net = null }) {
   function ahead(i, a) {
     const p = s.players[i], dx = p.x - prev[i * 2], dy = p.y - prev[i * 2 + 1]
     if (dx * dx + dy * dy < 1.44) { DX[i] = p.x + dx * a; DY[i] = p.y + dy * a } else { DX[i] = p.x; DY[i] = p.y }
-  }
-  // wire 3: each other man drawn nearly as he is now: his own device's latest word on him carried on the way he was
-  // going for as long as it took to get here (its trip to the referee, u, and on to here, half the round trip), at most
-  // EXTRAP ms. A correction (his next word, or a change between that and the snapshots) is eased in over about 100 ms,
-  // never jumped; a big one (a reset between plays) is shown as it is. His word too old, or the line too uneven to
-  // trust it, and he's drawn off the snapshots, a beat behind, as before
-  const VK = DT / STEP                                             // (ft a ms, for a speed in ft a game second)
-  // where man i is e ms after his device's word q: his own steps run on with the stick he had (the step's own rules:
-  // speed, how fast he can turn, a dribble move's burst, up for a shot), the last part of a tick straight on.
-  // On a stand-in for him (the state is the referee's; nothing here changes it)
-  const GH = { p: null, ev: [], out: [0, 0, 0, 0] }
-  function ahead2(i, q, e) {
-    const P = s.players, real = P[i], g = GH.p = Object.assign(GH.p ?? {}, real)
-    g.x = q.x; g.y = q.y; g.vx = q.vx; g.vy = q.vy
-    const ev = s.events; s.events = GH.ev; P[i] = g
-    let n = Math.floor(e / STEP)
-    try { while (n-- > 0) moveLocal(s, i, { mx: q.mx, my: q.my }) } finally { P[i] = real; s.events = ev; GH.ev.length = 0 }
-    const rest = (e % STEP) * VK
-    GH.out[0] = g.x + g.vx * rest; GH.out[1] = g.y + g.vy * rest; GH.out[2] = g.vx; GH.out[3] = g.vy
-    return GH.out
-  }
-  function nearNow(now, dt) {
-    const live = s.phase === 'live' && NB.wasLive, oneWay = clamp((net.stats?.rtt || 0) / 2, 0, 400)
-    const b = s.ball, hold = b.st === 'held' ? b.holder : -1
-    NB.vkx = null
-    for (let i = 0; i < N; i++) {
-      if (i === me) continue
-      const q = RP[i]
-      const use = live && !NB.rj && q && now - q.at < STALE ? 1 : 0
-      let tx = DX[i], ty = DY[i], vx = 0, vy = 0
-      if (use) {
-        const e = Math.min(EXTRAP, now - q.at + oneWay + q.u)
-        const f = ahead2(i, q, e)
-        vx = f[2] * VK; vy = f[3] * VK
-        tx = clamp(f[0], COURT.minX - 3, COURT.maxX + 3); ty = clamp(f[1], COURT.minY - 3, COURT.maxY + 3)
-        if (i === hold) NB.vkx = q.r + e / STEP
-      } else if (dt > 0) { vx = (tx - NB.T[i * 2]) / dt; vy = (ty - NB.T[i * 2 + 1]) / dt }
-      // a jump in what he's read off (his next word, the other source, a late snapshot): eased in, not shown as a jump
-      const jx = tx - (NB.T[i * 2] + NB.TV[i * 2] * dt), jy = ty - (NB.T[i * 2 + 1] + NB.TV[i * 2 + 1] * dt)
-      const fresh = use ? q.fresh : 0
-      if (use) q.fresh = false
-      // (off the snapshots too: a stalled line's backlog landing at once moves him farther in a frame than a man can go:
-      // eased in like any correction, never a jump on the screen)
-      const fcap = 0.03 * dt + 0.12
-      const absorb = use !== NB.mode[i] || fresh || (!use && live && NB.wasT && dt > 0 && Math.hypot(jx, jy) > fcap)
-      let ex = NB.ER[i * 2] * Math.exp(-dt / 100), ey = NB.ER[i * 2 + 1] * Math.exp(-dt / 100)
-      if (absorb) { ex -= jx; ey -= jy; if (!use) { vx = NB.TV[i * 2]; vy = NB.TV[i * 2 + 1] } }
-      if (Math.hypot(ex, ey) > (live ? 12 : 6)) ex = ey = 0         // (a reset: shown as it is)
-      if (Math.abs(ex) < 0.02 && Math.abs(ey) < 0.02) ex = ey = 0      // (too small to see)
-      // (and never farther in a frame than a man can go: the rest is eased in after, while the ball's live)
-      const px = NB.DP[i * 2], py = NB.DP[i * 2 + 1], sx = tx + ex - px, sy = ty + ey - py, sl = Math.hypot(sx, sy), cap = fcap
-      if (live && ex !== 0 && sl > cap && sl < 12) { ex = px + sx * cap / sl - tx; ey = py + sy * cap / sl - ty }
-      NB.ER[i * 2] = ex; NB.ER[i * 2 + 1] = ey
-      NB.T[i * 2] = tx; NB.T[i * 2 + 1] = ty; NB.TV[i * 2] = vx; NB.TV[i * 2 + 1] = vy; NB.mode[i] = use
-      DX[i] = tx + ex; DY[i] = ty + ey; NB.DP[i * 2] = DX[i]; NB.DP[i * 2 + 1] = DY[i]
-    }
-    NB.wasT = live
   }
   // (never drawn at a position that isn't one: the last good one instead; the owner, 11-27, "jumped to top left corner")
   const GD = new Float32Array(N * 2).fill(NaN)
@@ -609,29 +519,14 @@ export function createEngine({ setup, els, on, net = null }) {
   const BADPOS = []                                  // DEV: frames a man's drawn position had to be put back
   function places0(a) {
     const P = s.players, b = s.ball
-    if (online && NB.buf.length) {
-      const now = performance.now(), dt = clamp(now - (NB.pt ?? now), 0, 100); NB.pt = now
-      // the drawing's delay eases to where it should be: never more than a few percent faster or slower than real time
-      // (quicker to give itself room when it has run out of snapshots)
-      const want = NB.lagT, up = NB.starve > 0 ? 0.25 : 0.06
-      NB.lag += clamp(want - NB.lag, -0.04 * dt, up * dt)
-      NB.rk = (now - NB.off - NB.lag) / STEP
-      const over = lerpAt(NB.buf, NB.rk, LP, DB, 3)
-      NB.starve = over > 0 ? over : 0
-      const n2 = N * 2, R = NB.raw, E = NB.E, V = NB.vel
-      for (let j = 0; j < n2 + 3; j++) {
-        const v = j < n2 ? LP[j] : DB[j - n2]
-        // a late snapshot came while he was being carried on past the last one: the difference is eased in, not
-        // jumped (a big one is a real move, a reset between plays: it's shown as it is)
-        if (NB.over > 0 && over < NB.over && dt > 0) { const e = R[j] + V[j] * dt - v; E[j] = Math.abs(E[j] + e) < 2.5 ? E[j] + e : 0 }
-        V[j] = dt > 0 ? (v - R[j]) / dt : V[j]; R[j] = v
-        E[j] *= Math.exp(-dt / 90)
-        if (j < n2) LP[j] = v + E[j]; else DB[j - n2] = v + E[j]
-      }
-      NB.over = over > 0 ? over : 0
-      for (let i = 0; i < N; i++) { DX[i] = LP[i * 2]; DY[i] = LP[i * 2 + 1] }
-      nearNow(now, dt)
-      if (s.phase === 'live' && NB.wasLive) ahead(me, a)
+    if (online && NV.buf.length) {
+      // the others and the ball off the line (netview.js); this device's own man where this device has him
+      const live = s.phase === 'live' && NB.wasLive
+      viewFrame(NV, s, me, performance.now(), live, net.stats?.rtt || 0)
+      for (let i = 0; i < N; i++) { DX[i] = NV.DX[i]; DY[i] = NV.DY[i] }
+      DB[0] = NV.DB[0]; DB[1] = NV.DB[1]; DB[2] = NV.DB[2]
+      NB.rk = NV.rk; NB.vkx = NV.vkx
+      if (live) ahead(me, a)
       return
     }
     for (let i = 0; i < N; i++) { DX[i] = prev[i * 2] + (P[i].x - prev[i * 2]) * a; DY[i] = prev[i * 2 + 1] + (P[i].y - prev[i * 2 + 1]) * a }
@@ -1957,13 +1852,13 @@ export function createEngine({ setup, els, on, net = null }) {
     // DEV: frames where a man's drawn position wasn't one (put back to his last good one)
     get badpos() { return BADPOS },
     // DEV: the referee's snapshots as this device keeps them to draw from ({ k, p: x, y per player, b })
-    get nbuf() { return NB.buf },
+    get nbuf() { return NV?.buf ?? [] },
     // DEV: how each other man is drawn (wire 3): from his device's word (1) or the snapshots (0), the correction left
-    get near() { return { mode: Array.from(NB.mode), er: Array.from(NB.ER, v => +v.toFixed(2)), rj: NB.rj } },
+    get near() { return NV ? { mode: Array.from(NV.mode), er: Array.from(NV.ER, v => +v.toFixed(2)), rj: NV.rj } : null },
     // DEV: the last frame's drawing (px in the world: dots [x, y, half], name bars, ball [x, y, r], words)
     get layout() { return LAY },
     get drawn() { return Array.from(DX, (x, i) => [x, DY[i]]) },
-    get netInfo() { return { k: NB.lastK, rk: NB.rk, buf: NB.buf.length, off: NB.off, rel: NB.rel, local: NB.local?.act ?? null, lt: NB.lt, n: NB.n } },
+    get netInfo() { return { k: NB.lastK, rk: NB.rk, buf: NV?.buf.length ?? 0, off: NV?.off ?? null, rel: NB.rel, local: NB.local?.act ?? null, lt: NB.lt, n: NB.n } },
     // DEV: his own meter (net-lag counts how often it runs for one shot) and the arc (where he takes it back)
     get meterInfo() { return { on: meter.on, t0: meter.t0, grade: meter.grade, gradeAt: meter.gradeAt } },
     behindArc: (x, y) => ref.behindArc(x, y, T.clearPast),

@@ -21,7 +21,7 @@
 //        [--mode=1v1|2v2] [--view=extrap:200,pct:0.8] [--json=FILE] [--tick-only]
 import { createGame, cpuInput, moveLocal, HZ, MODES, modeKey } from '../../src/lib/btlive/index.js'
 import { snapIn, applySnap, cosOf, relMsg, WIRE3 } from '../../src/lib/btlive/proto.js'
-import { viewNew, viewSnap, viewRelay, viewFrame, VIEW_OLD } from '../../src/lib/btlive/netview.js'
+import { viewNew, viewSnap, viewRelay, viewFrame, ownShotBall, VIEW_OLD } from '../../src/lib/btlive/netview.js'
 import { startProxy, PROFILES } from './lagproxy.mjs'
 import { writeFileSync } from 'node:fs'
 
@@ -45,8 +45,10 @@ const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN)
 function device(id, port, room, all) {
   const D = { id, ws: null, me: -1, s: null, V: null, seat: null, k: 0, n: [0, 0, 0, 0, 0], d: [], rel: null, relAt: 0, ackK: -1, lastK: -1, hist: new Map(), wasLive: false, rtt: 0,
     sentAt: new Map(), claim: new Map(), ackDone: 0, hist0: [],   // (hist0: his own man on his own device: [t, x, y])
-    m: { ack: [], own: [], ownOff: 0, ownN: 0, relay: [], bS: 0, bP: 0, bUp: 0, nS: 0, nP: 0, wDown: 0, wUp: 0 },
-    vm: VIEWS.map(() => ({ err: [], age: [], snaps: 0, frames: 0, snapF: 0, lag: [], dry: 0, pd: null, pt: null, ball: [] })),
+    m: { ack: [], own: [], ownOff: 0, ownN: 0, relay: [], bS: 0, bP: 0, bUp: 0, nS: 0, nP: 0, wDown: 0, wUp: 0, rew: [] },
+    vks: new Map(),
+    vm: VIEWS.map(() => ({ err: [], age: [], snaps: 0, frames: 0, snapF: 0, lag: [], dry: 0, pd: null, pt: null, ball: [], out: [], oi: 0 })),
+    rels: [], own: null,   // (his own shots let go: when and from where; own: the one in the air here before the referee has it)
     // the referee's own clock (C: the moment it sent tick 0, on this process's clock, read off the proxy) and the ball
     // as it really was at each tick, for the ball as drawn against where it really was
     C: Infinity, bh: new Map(), on: false }
@@ -84,6 +86,9 @@ function device(id, port, room, all) {
     // input to acknowledged: the newest input of his the referee had by this tick (ik)
     if (Number.isInteger(m.ik) && m.ik > D.ackDone) {
       for (let k = D.ackDone + 1; k <= m.ik; k++) { const t = D.sentAt.get(k); if (t != null && live0) D.m.ack.push(now - t) }
+      // the rewind his inputs need: how far behind the referee's tick that stepped them his screen had the others (vk)
+      const vk = D.vks.get(m.ik)
+      if (vk != null && live0 && D.wasLive) D.m.rew.push((x.k - vk) * STEP)
       D.ackDone = m.ik
       // his own man: where the referee has him against where his device said, in the same input
       const c = D.claim.get(m.ik)
@@ -91,6 +96,10 @@ function device(id, port, room, all) {
     }
     const mine = x.ph === 'live' && D.wasLive
     applySnap(D.s, x, mine ? D.me : -1)
+    // his own shot in the air before the referee has it (as engine.js keeps it)
+    const O = D.own
+    if (O && mine && x.b.st === 'held' && x.b.holder === D.me && D.s.possN === O.pn && now - O.at < 1200 + Math.min(1500, D.rtt)) Object.assign(D.s.ball, O.b)
+    else if (O) { D.own = null; D.s.ball.loc = undefined }
     D.wasLive = x.ph === 'live'
     D.bh.set(x.k, [x.b.x, x.b.y, x.b.z, x.b.st])
     // (it came in the chunk the proxy just let through, or one before it: the earliest of these is the referee's clock)
@@ -112,7 +121,12 @@ function device(id, port, room, all) {
     D.hist0.push([now, p.x, p.y]); if (D.hist0.length > 400) D.hist0.splice(0, 100)
     if (inp.shoot && !lastShoot) { D.n[0]++; D.rel = null; D.relAt = now + 450 + Math.random() * 250; D.relSn = D.n[0] }
     lastShoot = !!inp.shoot
-    if (D.relAt && now >= D.relAt) { D.rel = relMsg(D.relSn, Math.random() < 0.45 ? 1 : 0.7); D.relAt = 0 }
+    if (D.relAt && now >= D.relAt) {
+      D.rel = relMsg(D.relSn, Math.random() < 0.45 ? 1 : 0.7); D.relAt = 0
+      // (the ball leaves his hands here and now: engine.js letGo)
+      const ob = p.act === 'gather' && live ? ownShotBall(p, p.shot, now) : null
+      if (ob) { D.own = { b: ob, pn: s.possN, at: now }; Object.assign(s.ball, ob); if (D.on) D.rels.push([now, p.x, p.y]) }
+    }
     if (inp.pass) D.n[1]++
     if (inp.steal) D.n[3]++
     if (inp.jump) D.n[4]++
@@ -122,7 +136,7 @@ function device(id, port, room, all) {
     const msg = { t: 'in', k, mx: r2(inp.mx || 0), my: r2(inp.my || 0), x: r2(p.x), y: r2(p.y), vx: r2(p.vx), vy: r2(p.vy), h: held, n: [...D.n], sk: D.ackK, c: cosOf(p, 0), d: D.d }
     if (D.rel) msg.rel = D.rel
     const vk = D.V?.vkx ?? D.V?.rk
-    if (vk != null) msg.vk = Math.floor(vk)
+    if (vk != null) { msg.vk = Math.floor(vk); D.vks.set(k, msg.vk); if (k > 400) D.vks.delete(k - 400) }
     D.sentAt.set(k, now); D.claim.set(k, [msg.x, msg.y])
     if (k > 400) { D.sentAt.delete(k - 400); D.claim.delete(k - 400) }
     send(msg)
@@ -138,6 +152,11 @@ function device(id, port, room, all) {
       if (!live) { m.pd = null; return }
       m.frames++; m.lag.push(V.lag); if (V.starve > 0) m.dry++
       if (D.on) m.ball.push([now, V.DB[0], V.DB[1], V.DB[2]])
+      // his own shot: from letting go to the ball drawn out of his hands (up over 9 ft, or 2.5 ft away from him)
+      while (m.oi < D.rels.length) {
+        const [t, x, y] = D.rels[m.oi]
+        if (V.DB[2] > 9 || Math.hypot(V.DB[0] - x, V.DB[1] - y) > 2.5) { m.out.push(now - t); m.oi++ } else if (now - t > 1500) { m.oi++ } else break
+      }
       for (const o of all) {
         if (o === D || o.me < 0) continue
         const j = o.me, tr = truthAt(o, now)
@@ -211,6 +230,7 @@ async function runProfile(name) {
     line: name, rtt: P.rtt, jit: P.jit, loss: P.loss, secs: +secs.toFixed(1), liveSecs: +liveS.toFixed(1),
     ackMs: { mean: +mean(M('ack')).toFixed(1), p50: +pct(M('ack'), 0.5).toFixed(1), p95: +pct(M('ack'), 0.95).toFixed(1) },
     ownFt: { mean: +mean(M('own')).toFixed(3), p95: +pct(M('own'), 0.95).toFixed(2), overFoot: +(S('ownOff') / Math.max(1, S('ownN')) * 100).toFixed(2) },
+    rewindMs: { p50: pct(M('rew'), 0.5), p95: pct(M('rew'), 0.95), overCap: +(M('rew').filter(v => v > 250).length / Math.max(1, M('rew').length) * 100).toFixed(1) },
     relayMs: { mean: +mean(M('relay')).toFixed(1), p95: +pct(M('relay'), 0.95).toFixed(1) },
     views: VIEWS.map((v, vi) => {
       const VM = k => all.flatMap(D => D.vm[vi][k]), VS = k => all.reduce((a, D) => a + D.vm[vi][k], 0)
@@ -226,7 +246,7 @@ async function runProfile(name) {
           ba.push(ag)
         }
       }
-      return { view: v.name, ballFt: { mean: +mean(be).toFixed(2), p95: +pct(be, 0.95).toFixed(2) }, ballAgeMs: { p50: pct(ba, 0.5), p95: pct(ba, 0.95) }, drawnFt: { mean: +mean(VM('err')).toFixed(2), p95: +pct(VM('err'), 0.95).toFixed(2) }, drawnAgeMs: { p50: pct(VM('age'), 0.5), p95: pct(VM('age'), 0.95) },
+      return { view: v.name, shotOutMs: { p50: pct(VM('out'), 0.5), p95: pct(VM('out'), 0.95), n: VM('out').length }, ballFt: { mean: +mean(be).toFixed(2), p95: +pct(be, 0.95).toFixed(2) }, ballAgeMs: { p50: pct(ba, 0.5), p95: pct(ba, 0.95) }, drawnFt: { mean: +mean(VM('err')).toFixed(2), p95: +pct(VM('err'), 0.95).toFixed(2) }, drawnAgeMs: { p50: pct(VM('age'), 0.5), p95: pct(VM('age'), 0.95) },
         snapsPerMin: +(VS('snaps') / (VS('frames') / 60 / 60 || 1)).toFixed(1), offRelayPct: +(VS('snapF') / Math.max(1, VS('frames')) * 100).toFixed(1),
         bufMs: { mean: +mean(VM('lag')).toFixed(1), p95: +pct(VM('lag'), 0.95).toFixed(1) }, dryPct: +(VS('dry') / Math.max(1, VS('frames')) * 100).toFixed(2) }
     }),
@@ -264,8 +284,8 @@ if (!args.includes('--tick-only')) {
   for (const p of PROF) {
     const r = await runProfile(p)
     results.lines.push(r)
-    console.log(`${p.padEnd(7)} ack ${r.ackMs.p50}/${r.ackMs.p95} ms | own ${r.ownFt.mean} ft (${r.ownFt.overFoot}% >1ft) | relay ${r.relayMs.mean}/${r.relayMs.p95} ms | down ${r.downBps} B/s JSON, ${r.wireDownBps} on the wire (${r.snapHz} snaps/s x ${r.snapB} B, ${r.relayHz} relays/s), up ${r.upBps} JSON, ${r.wireUpBps} wire | live ${r.liveSecs}s`)
-    for (const v of r.views) console.log(`        ${v.view.padEnd(34)} drawn err ${v.drawnFt.mean}/${v.drawnFt.p95} ft, age ${v.drawnAgeMs.p50}/${v.drawnAgeMs.p95} ms, snaps ${v.snapsPerMin}/min, off-relay ${v.offRelayPct}% | ball err ${v.ballFt.mean}/${v.ballFt.p95} ft, age ${v.ballAgeMs.p50}/${v.ballAgeMs.p95} ms | buf ${v.bufMs.mean} ms, dry ${v.dryPct}%`)
+    console.log(`${p.padEnd(7)} ack ${r.ackMs.p50}/${r.ackMs.p95} ms | own ${r.ownFt.mean} ft (${r.ownFt.overFoot}% >1ft) | relay ${r.relayMs.mean}/${r.relayMs.p95} ms | rewind (${VIEWS[0].name}) ${Math.round(r.rewindMs.p50)}/${Math.round(r.rewindMs.p95)} ms, ${r.rewindMs.overCap}% past the 250 cap | down ${r.downBps} B/s JSON, ${r.wireDownBps} on the wire (${r.snapHz} snaps/s x ${r.snapB} B, ${r.relayHz} relays/s), up ${r.upBps} JSON, ${r.wireUpBps} wire | live ${r.liveSecs}s`)
+    for (const v of r.views) console.log(`        ${v.view.padEnd(34)} drawn err ${v.drawnFt.mean}/${v.drawnFt.p95} ft, age ${v.drawnAgeMs.p50}/${v.drawnAgeMs.p95} ms, snaps ${v.snapsPerMin}/min, off-relay ${v.offRelayPct}% | ball err ${v.ballFt.mean}/${v.ballFt.p95} ft, age ${v.ballAgeMs.p50}/${v.ballAgeMs.p95} ms, own shot out ${Math.round(v.shotOutMs.p50)}/${Math.round(v.shotOutMs.p95)} ms (${v.shotOutMs.n}) | buf ${v.bufMs.mean} ms, dry ${v.dryPct}%`)
   }
 }
 if (arg('json', '')) writeFileSync(arg('json', ''), JSON.stringify(results, null, 2))
