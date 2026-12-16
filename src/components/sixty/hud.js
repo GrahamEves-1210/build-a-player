@@ -68,7 +68,7 @@ export function drawHud(ctx, st, view, now, o = {}) {
   }
   // the walk-up bug: who's up, and his day so far
   if (st.win && !r && !p && s.count.b === 0 && s.count.s === 0 && st.walkUpAt != null && now - st.walkUpAt < T.WALK_UP + 900) walkUp(ctx, st, view, now - st.walkUpAt)
-  if (r && now >= r.at) resultHud(ctx, st, view, now, r)
+  if (r && now >= r.at) resultHud(ctx, st, view, now, r, o.tv)
   stamp(ctx, st, view, now)
   if (st.halfCard) halfCard(ctx, st, view, now)
   if (st.fin) finalCard(ctx, st, view, now)
@@ -263,7 +263,7 @@ export function resultWord(r) {
 }
 // One broadcast card per pitch, up top under the score bug: the call (or nothing, when a stamp says it bigger), the
 // broadcaster's line or the pitch and its speed (with the exit velocity on a ball in play), and THE CALL underneath
-function resultHud(ctx, st, view, now, r) {
+function resultHud(ctx, st, view, now, r, tv = false) {
   const { w } = view, a = now - r.at, res = r.res
   if (a > r.beat + 200) return
   const hand = handOf(r.before), rw = resultWord(r), pl = res.play
@@ -275,10 +275,12 @@ function resultHud(ctx, st, view, now, r) {
   const ev = res.contact && res.kind === 'play' && res.contact.ev ? `${Math.round(res.contact.ev)} MPH OFF THE BAT${pl?.dist && !['GO', 'DP', 'FC'].includes(pl.kind) ? `, ${Math.round(pl.dist / 0.3048)} FT` : ''}` : ''
   const sub = line ? up(line) : r.pitchType && r.mph ? `${pitchName(r.pitchType)}, ${Math.round(r.mph)} MPH` : ''
   const showWord = !stamped && a >= wordAt
-  const call = r.call?.pit && r.call?.bat && res.kind !== 'ibb'
-  const x = 8, ww = w - 16, y = 70
+  // (the turn screen's TV: the call and the line as a lower third; the cards themselves show on the board)
+  const call = !tv && r.call?.pit && r.call?.bat && res.kind !== 'ibb'
+  const x = 8, ww = w - 16
   const rows = (showWord ? 30 : 0) + (sub ? 20 : 0) + (ev && showWord ? 18 : 0) + (call ? 40 : 0)
   if (!rows) return
+  const y = tv ? view.h - rows - 18 : 70
   ctx.globalAlpha = k
   ctx.fillStyle = INK; rr(ctx, x, y, ww, rows + 10, 5); ctx.fill()
   let yy = y + 6

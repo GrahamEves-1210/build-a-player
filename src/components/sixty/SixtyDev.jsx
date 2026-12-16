@@ -12,7 +12,12 @@ import SixtyGame from './SixtyGame.jsx'
 import { practiceRoom, onlineRoom } from '../../lib/sixty/net.js'
 import { botCards, cleanSixty, cardOf } from '../../lib/sixty/core.js'
 
+import SixtyTurnDev from './SixtyTurnDev.jsx'
+
 export default function SixtyDev() {
+  return /[?&]sixty=turn\b/.test(location.search) ? <SixtyTurnDev /> : <SixtyPlayDev />
+}
+function SixtyPlayDev() {
   const q = new URLSearchParams(location.search)
   const [n, setN] = useState(0)
   const [gone, setGone] = useState(false)

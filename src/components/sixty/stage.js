@@ -268,7 +268,8 @@ export function drawStage(ctx, st, view, now) {
   const trot = inPlayNow && r.res.play?.kind === 'HR' && a > 2.3
   if (trot) { C = trotCam(view, a); camKind = 'trot' }
   else if (inPlayNow) { C = playCam(view, r.res.contact?.phi ?? 0); camKind = 'play' }
-  else if (role !== 'watch' || st.watchCam === 'bat') { C = batCam(view); camKind = 'bat' }
+  // (st.tv: the turn screen's TV, always the broadcast's camera; the zone is the board's)
+  else if (!st.tv && (role !== 'watch' || st.watchCam === 'bat')) { C = batCam(view); camKind = 'bat' }
   else { C = pitCam(view, hand); camKind = 'pit' }
   st.C = C; st.camKind = camKind; st.view = view
   const home = teamOf(S0.home)
