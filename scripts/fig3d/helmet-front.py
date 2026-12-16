@@ -10,12 +10,23 @@ FIGS = {   # ref px -> figure units: x0, y0, units across the 1254 px photo (scr
              out=[(78, 285), (76, 450), (96, 505), (133, 565), (146, 640), (146, 715), (200, 760), (214, 835), (252, 864), (302, 916), (366, 964), (432, 1005), (520, 1032), (700, 1032), (784, 1005), (836, 964), (890, 892), (938, 835), (948, 760), (958, 700), (962, 620), (992, 540), (1008, 470), (1004, 285)]),
   'lb': dict(x0=372.40, y0=-48.60, span=385.19, face='dl', seed=(600, 620), box=(335, 522, 905, 735), mouth=(529, 722),
              out=[(296, 445), (296, 560), (312, 650), (318, 705), (332, 762), (350, 795), (398, 872), (468, 932), (522, 980), (700, 988), (772, 942), (852, 862), (902, 792), (918, 705), (934, 650), (958, 560), (955, 445)]),
-  'db': dict(x0=236.21, y0=40.21, span=183.59, face='model', seed=(600, 650),   # (face 'model': the opening is left clear, the figure's own lit face shows)
+  'db': dict(x0=236.21, y0=40.21, span=183.59, face='dl', seed=(600, 650), mouth=(495, 845), mscale=1.0,   # (face 'model' elsewhere: the opening is left clear, the figure's own lit face shows)
              box=[(200, 470), (530, 468), (630, 498), (985, 522), (990, 620), (915, 805), (805, 865), (515, 845), (310, 810), (188, 645)],
              out=[(0, 350), (250, 347), (265, 345), (440, 345), (530, 290), (880, 290), (900, 380), (1010, 380), (1068, 430), (1068, 650), (1015, 765), (1005, 905), (905, 1045), (800, 1115), (565, 1195), (540, 1190), (420, 1136), (320, 1086), (30, 946), (15, 865), (0, 860)]),
+  # (black: the owner's drawn touch-up, the lens's top edge runs straight there, so that strip is bar)
+  'k': dict(x0=357.23, y0=-52.77, span=459.55, face='model', seed=(600, 630), box=(455, 558, 872, 716), black=[[(692, 571), (862, 571), (862, 586), (692, 586)]],
+            out=[(335, 455), (338, 560), (380, 640), (440, 660), (450, 710), (472, 765), (505, 808), (560, 845), (640, 872), (705, 866), (795, 822), (858, 745), (888, 645), (915, 545), (925, 455)]),
+  # (clear: the owner's drawn outline of the face opening, all of it skin but the bar down its middle)
+  'ol': dict(x0=299.83, y0=-7.17, span=340.35, face='model', seed=(600, 610), nowhite=True,
+             box=[(350, 540), (770, 540), (940, 505), (945, 700), (350, 715)],
+             clear=[(345, 722), (758, 722), (756, 792), (740, 852), (700, 886), (612, 896), (500, 876), (420, 860), (375, 840), (350, 800)], keepx=(596, 618),
+             out=[(55, 335), (110, 335), (210, 440), (380, 425), (520, 420), (610, 405), (860, 400), (905, 385), (955, 390), (960, 640), (948, 765), (885, 878), (795, 958), (685, 1000), (600, 996), (450, 950), (330, 872), (270, 790), (250, 700), (55, 400)]),
 }
 fig = sys.argv[1]; C = FIGS[fig]
 ref = cv2.imread(sys.argv[2]).astype(np.float32); H, W = ref.shape[:2]
+hsv = cv2.cvtColor(ref.astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); Hh, Sv, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+for poly in C.get('black', []):
+    cv2.fillPoly(ref, [np.int32(poly)], (22, 21, 20))
 hsv = cv2.cvtColor(ref.astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); Hh, Sv, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
 OUT = np.int32(C['out']); reg = np.zeros((H, W), np.uint8); cv2.fillPoly(reg, [OUT], 255)
 # the dark backdrop that the outline's slack lets in: dark, joined to the outside, just inside the outline
@@ -36,6 +47,10 @@ K = C['span'] / 1254; UX = lambda x: C['x0'] + x * K; UY = lambda y: C['y0'] + y
 print('lens', 'M' + 'L'.join(f'{UX(x):.1f} {UY(y):.1f}' for x, y in cv2.approxPolyDP(cl, 1.5, True)[:, 0, :]) + 'Z')
 lens = cv2.GaussianBlur(lens, (0, 0), 1.0)
 a = (reg > 0).astype(np.float32); a[bg | shell | teal | red] = 0
+if C.get('nowhite'): a[(V > 170) & (Sv < 40)] = 0
+if 'clear' in C:
+    cm = np.zeros((H, W), np.uint8); cv2.fillPoly(cm, [np.int32(C['clear'])], 1); cm[:, C['keepx'][0]:C['keepx'][1]] = 0; a[cm > 0] = 0
+    print('clear', 'M' + 'L'.join(f"{C['x0'] + x * C['span'] / 1254:.1f} {C['y0'] + y * C['span'] / 1254:.1f}" for x, y in C['clear']) + 'Z')
 n2, lab2, st, _ = cv2.connectedComponentsWithStats((a > 0).astype(np.uint8))
 for i in range(1, n2):
     if st[i, cv2.CC_STAT_AREA] < 1500: a[lab2 == i] = 0                                    # stray glints of the shell

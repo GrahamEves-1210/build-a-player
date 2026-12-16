@@ -10,17 +10,20 @@ export const VISORS = {
   rb: { vb: [574, 865], keys: ['vision'], d: 'M187 86L302 86L298 118L274 123L211 123L189 118Z' },
   wr: { vb: [568, 975], keys: ['awareness'], d: 'M224 186L270 190L274 200L270 221L232 218L220 204Z' },
   te: { vb: [568, 975], keys: ['awareness'], d: 'M224 186L270 190L274 200L270 221L232 218L220 204Z' },
-  ol: { vb: [888, 1289], keys: ['discipline'], more: 'M406 180L430 181L428 208L410 206Z', d: 'M527.0 134.9L525.3 132.4L520.2 132.4L505.7 140.0L492.1 142.6L395.1 141.7L390.0 142.6L387.5 146.0L398.5 177.5L456.4 181.7L505.7 181.7L517.6 178.3L523.6 170.7L527.0 156.2Z' },
+  // (ol more: the face opening as the owner drew it, all skin, painted under the light so the figure's own face shows on it)
+  ol: { vb: [888, 1289], keys: ['discipline'], skin: 'blitzPickup', more: 'M393.5 188.8L505.6 188.8L505.0 207.8L500.7 224.1L489.8 233.3L465.9 236.0L435.5 230.6L413.8 226.2L401.6 220.8L394.8 210.0Z', d: 'M527.0 136.1L524.0 136.1L509.4 139.4L503.1 139.4L488.5 141.6L474.3 142.4L431.2 142.6L395.1 141.3L394.8 170.9L395.4 173.0L398.4 176.6L400.5 177.4L423.6 179.6L449.1 180.9L494.4 180.9L506.4 180.1L516.7 178.2L521.8 172.5L522.9 169.0L524.0 168.4L524.0 166.5L525.4 165.7L526.2 160.3L527.0 159.7Z',
+    art: { href: '/fig3d/ol/front.webp', x: 314.76, y: 83.75, w: 245.90, h: 180.76, face: 'M527.0 136.1L524.0 136.1L509.4 139.4L503.1 139.4L488.5 141.6L474.3 142.4L431.2 142.6L395.1 141.3L394.8 170.9L395.4 173.0L398.4 176.6L400.5 177.4L423.6 179.6L449.1 180.9L494.4 180.9L506.4 180.1L516.7 178.2L521.8 172.5L522.9 169.0L524.0 168.4L524.0 166.5L525.4 165.7L526.2 160.3L527.0 159.7Z' } },
   // (art: the helmet's whole front, cut from the owner's reference redraw (scripts/fig3d/helmet-front.py): the facemask,
   //  jaw guards, brow and strap as drawn, the face's shading as black-with-alpha over `face` painted in the skin tone)
   dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M636.1 182.4L596.5 185.7L548.3 186.8L494.2 185.7L458.3 182.6L458.3 186.0L459.9 201.0L461.0 203.3L461.0 208.6L463.0 216.9L471.1 226.1L476.1 230.3L480.0 232.5L490.6 236.4L508.4 239.8L531.8 241.4L561.1 241.7L577.8 241.2L599.0 238.9L608.2 236.7L618.0 232.5L628.6 222.2L631.1 219.1L633.3 214.7Z',
     art: { href: '/fig3d/dl/front.webp', x: 406.4, y: 112.7, w: 260.07, h: 208.5, face: 'M450.7 179.6L643.1 179.6L640.3 233.9L627.7 256.2L622.2 284.1L598.5 309.2L580.3 314.8L530.2 314.8L507.9 307.8L477.2 284.1L468.8 256.2L454.9 233.9Z' } },
   lb: { vb: [1005, 1267], keys: ['playRecognition'], skin: 'leadership', d: 'M482.7 119.4L483.0 125.0L485.4 139.1L490.4 152.9L490.4 157.5L487.0 157.8L487.0 160.6L491.3 161.2L491.6 162.4L501.4 165.8L504.8 165.8L505.1 164.3L510.6 164.3L523.8 167.3L544.1 169.2L580.4 169.2L595.1 168.0L612.3 164.9L627.0 160.6L631.7 156.0L637.5 142.2L639.6 133.2L640.9 130.8L639.3 121.0L636.9 119.1L629.2 119.1L624.3 120.3L501.4 119.4L494.7 116.3L485.7 116.0Z',
     art: { href: '/fig3d/lb/front.webp', shade: true, x: 463.32, y: 88.09, w: 203.65, h: 167.10, face: 'M479.9 115.7L644.2 115.7L645.8 163.3L633.5 191.0L615.1 215.6L590.5 238.6L533.7 238.6L510.6 221.7L492.2 197.1L478.4 166.4Z' } },
-  // (db: only the lens has skin painted under it, flat, so no face shows through it; below it the figure's own face shows)
+  // (db: flat skin under the lens, so no face shows through it; below it the skin, a shadow and DL's mouth)
   db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], more: 'M270 192L304 199L304 220L275 215Z', d: 'M265.6 132.4L277.2 148.3L280.9 151.9L284.2 154.7L294.9 156.6L312.2 161.9L350.8 164.7L364.8 155.0L373.8 135.8L378.1 130.2L378.4 119.4L377.5 118.4L349.1 115.0L326.8 115.0L313.4 110.8L270.5 111.5L269.0 111.8L268.6 112.7L265.8 130.0Z',
-    art: { href: '/fig3d/db/front.webp', x: 236.21, y: 82.67, w: 156.51, h: 132.64, face: 'M265.6 132.4L277.2 148.3L280.9 151.9L284.2 154.7L294.9 156.6L312.2 161.9L350.8 164.7L364.8 155.0L373.8 135.8L378.1 130.2L378.4 119.4L377.5 118.4L349.1 115.0L326.8 115.0L313.4 110.8L270.5 111.5L269.0 111.8L268.6 112.7L265.8 130.0Z' } },
-  k: { vb: [1199, 1312], keys: ['clutch'], d: 'M666.3 160.9L664.0 156.3L657.1 155.2L627.2 156.3L612.3 164.4L534.2 160.9L530.7 183.9L534.2 189.6L551.4 189.6L575.5 201.1L618.0 201.1L630.7 196.5L657.1 194.2L665.1 180.4Z' },
+    art: { href: '/fig3d/db/front.webp', x: 236.21, y: 82.67, w: 156.51, h: 132.64, shade: true, face: 'M280.1 155.9L353.3 164.7L351.9 173.4L340.9 188.8L318.2 190.3L312.3 189.5L283.1 170.5Z' } },
+  k: { vb: [1199, 1312], keys: ['clutch'], d: 'M530.2 174.8L530.2 184.3L533.5 189.5L539.7 191.7L577.1 201.9L584.4 202.7L617.1 201.9L646.7 196.1L661.0 189.5L664.7 185.4L666.5 181.0L667.3 162.3L614.9 162.3L614.5 163.4L533.9 160.9L532.0 164.2Z',
+    art: { href: '/fig3d/k/front.webp', x: 480.00, y: 113.97, w: 216.58, h: 153.18, face: 'M530.2 174.8L530.2 184.3L533.5 189.5L539.7 191.7L577.1 201.9L584.4 202.7L617.1 201.9L646.7 196.1L661.0 189.5L664.7 185.4L666.5 181.0L667.3 162.3L614.9 162.3L614.5 163.4L533.9 160.9L532.0 164.2Z' } },
 }
 // The drawn face sits over the model's light, the neck under it: the same skin colour came out redder and darker on
 // the face. The light's own lift, added by hand, so mouth and neck read as one skin.
@@ -58,6 +61,7 @@ export function VisorLens({ fig, build }) {
           <stop offset="0" stopColor="#1a0d06" stopOpacity="0.5" /><stop offset="1" stopColor="#1a0d06" stopOpacity="0" />
         </linearGradient>
       </defs>
+      {v.art && faceSkin && <path d={v.d} fill={neckTone(warmSkin(faceSkin))} />}
       {v.art && faceSkin && <path d={v.art.face} fill={neckTone(warmSkin(faceSkin))} />}
       {v.art?.shade && faceSkin && <path d={v.art.face} fill={`url(#${id}-brim)`} />}
       <path d={v.d} fill={v.solid ? '#15171c' : '#0a0d12'} opacity={v.solid ? 1 : 0.5} stroke="#0a0d12" strokeWidth="2" strokeLinejoin="round" />
