@@ -279,10 +279,13 @@ export function drawStage(ctx, st, view, now) {
   if (r && r.res.kind === 'play' && !reduceMotion() && st.kicked !== r.pn && now >= r.at) { st.kicked = r.pn; st.nudge.kick(now, 2, 0, 1, 80) }
   if (r && r.res.play?.kind === 'HR' && !reduceMotion() && st.kickedHr !== r.pn && a > 0.15) { st.kickedHr = r.pn; st.nudge.kick(now, 3, 0, 1, 200) }
   st.nudge.apply(ctx, now, view)
-  staticPark(ctx, view, C, `sx-${camKind}`, { team: home })
+  // (the park's scoreboard only when the whole of it is in the picture: never a black box cut at the edge)
+  const bA = P(C, 22, 31, 150), bB = P(C, 52, 17, 140)
+  const noBoard = !bA.ok || !bB.ok || Math.min(bA.x, bB.x) < 4 || Math.max(bA.x, bB.x) > view.w - 4 || Math.min(bA.y, bB.y) < 2
+  staticPark(ctx, view, C, `sx-${camKind}`, { team: home, noBoard })
   // the scoreboard out in right-centre: the real score
   const awayS = 1 - S0.home
-  scoreboard(ctx, C, { us: nm(st, S0.home).toUpperCase(), them: nm(st, awayS).toUpperCase(), mine: (r?.applied ? s : S0).score[S0.home], opp: (r?.applied ? s : S0).score[awayS], half: S0.half ? 'B' : 'T', inning: S0.inning, balls: S0.count.b, strikes: S0.count.s, outs: S0.outs })
+  if (!noBoard) scoreboard(ctx, C, { us: nm(st, S0.home).toUpperCase(), them: nm(st, awayS).toUpperCase(), mine: (r?.applied ? s : S0).score[S0.home], opp: (r?.applied ? s : S0).score[awayS], half: S0.half ? 'B' : 'T', inning: S0.inning, balls: S0.count.b, strikes: S0.count.s, outs: S0.outs })
   // the crowd on its feet: a hit with men in scoring position, a home run, a strikeout with two out
   const pop = popOf(r)
   if (pop) { crowdRise(ctx, C, home, (now - r.at) - pop.at, pop.ms); flashesB(ctx, C, (now - r.at) - pop.at, (r.pn % 9) + 3) }
@@ -439,11 +442,38 @@ function mitt(ctx, C, st, now, ph, r) {
   if (r && now >= r.at && r.res.kind !== 'ball' && r.res.kind !== 'strike' && r.res.kind !== 'whiff') return
   const q = P(C, x, y - 0.05, PLATE_Z - 0.45)
   if (!q.ok) return
-  const R = 0.065 * q.s
-  ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(q.x, q.y, R + 2, R * 1.1 + 2, 0, 0, 6.2832); ctx.fill()
-  ctx.fillStyle = '#7a4a26'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R, R * 1.1, 0, 0, 6.2832); ctx.fill()
-  ctx.fillStyle = '#5c361b'; ctx.beginPath(); ctx.ellipse(q.x, q.y + R * 0.15, R * 0.62, R * 0.7, 0, 0, 6.2832); ctx.fill()
-  ctx.strokeStyle = '#a8703f'; ctx.lineWidth = Math.max(1, R * 0.12); ctx.beginPath(); ctx.arc(q.x, q.y - R * 0.1, R * 0.8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke()
+  const R = 0.07 * q.s
+  paintMitt(ctx, q.x, q.y, R)
+}
+// A catcher's mitt in the art layer's style: the ink outline, the round body and the thumb, the dark pocket, the laced
+// web between thumb and fingers, the rim's lacing, the wrist strap. R: its radius on the screen
+export function paintMitt(ctx, x, y, R) {
+  const body = () => { ctx.beginPath(); ctx.ellipse(x - R * 0.08, y, R, R * 1.05, 0, 0, 6.2832) }
+  const thumb = () => { ctx.beginPath(); ctx.ellipse(x + R * 0.78, y + R * 0.18, R * 0.42, R * 0.66, -0.35, 0, 6.2832) }
+  ctx.fillStyle = INK
+  ctx.save(); ctx.translate(0, 0)
+  for (const f of [body, thumb]) { f(); ctx.lineWidth = Math.max(2, R * 0.16); ctx.strokeStyle = INK; ctx.stroke() }
+  // the leather: lit from the upper left
+  thumb(); ctx.fillStyle = '#7a4524'; ctx.fill()
+  body(); ctx.fillStyle = '#8f5530'; ctx.fill()
+  ctx.save(); body(); ctx.clip(); ctx.fillStyle = '#74411f'; ctx.beginPath(); ctx.ellipse(x + R * 0.35, y + R * 0.5, R * 0.9, R * 0.75, 0, 0, 6.2832); ctx.fill(); ctx.restore()
+  // the web: laced squares between the fingers and the thumb
+  const wx = x + R * 0.48, wy = y - R * 0.62, ws = R * 0.5
+  ctx.fillStyle = '#4a2a15'; ctx.fillRect(wx - ws / 2, wy - ws / 2, ws, ws)
+  ctx.strokeStyle = '#c79a62'; ctx.lineWidth = Math.max(1, R * 0.07); ctx.beginPath()
+  for (let k = 1; k < 3; k++) { const t = k / 3; ctx.moveTo(wx - ws / 2 + ws * t, wy - ws / 2); ctx.lineTo(wx - ws / 2 + ws * t, wy + ws / 2); ctx.moveTo(wx - ws / 2, wy - ws / 2 + ws * t); ctx.lineTo(wx + ws / 2, wy - ws / 2 + ws * t) }
+  ctx.stroke()
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, R * 0.08); ctx.strokeRect(wx - ws / 2, wy - ws / 2, ws, ws)
+  // the pocket
+  ctx.fillStyle = '#5c3219'; ctx.beginPath(); ctx.ellipse(x - R * 0.02, y + R * 0.08, R * 0.5, R * 0.56, 0, 0, 6.2832); ctx.fill()
+  ctx.strokeStyle = 'rgba(255,214,160,.28)'; ctx.lineWidth = Math.max(1, R * 0.08); ctx.beginPath(); ctx.arc(x - R * 0.02, y + R * 0.08, R * 0.44, Math.PI * 1.1, Math.PI * 1.55); ctx.stroke()
+  // the rim's lacing
+  ctx.save(); ctx.setLineDash([Math.max(2, R * 0.16), Math.max(2, R * 0.14)]); ctx.strokeStyle = '#d6a96c'; ctx.lineWidth = Math.max(1, R * 0.08)
+  ctx.beginPath(); ctx.ellipse(x - R * 0.08, y, R * 0.86, R * 0.9, 0, Math.PI * 0.62, Math.PI * 1.85); ctx.stroke(); ctx.restore()
+  // the wrist strap
+  ctx.fillStyle = INK; ctx.fillRect(x - R * 0.55, y + R * 0.92, R * 0.9, R * 0.3)
+  ctx.fillStyle = '#3b2414'; ctx.fillRect(x - R * 0.5, y + R * 0.95, R * 0.8, R * 0.22)
+  ctx.restore()
 }
 // the zone at the plate: chalk lines and its nine boxes; his LOOK cell faint on his own screen
 function zoneFrame(ctx, C, st) {

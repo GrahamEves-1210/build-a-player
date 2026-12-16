@@ -345,7 +345,8 @@ export function park(ctx, view, C, o = {}) {
     const q = upright(C, a.x * ka, a.z * ka, b.x * kb, b.z * kb, WALL_H, 13)
     if (q) list.push({ d: (q[0].d + q[1].d) / 2 + 2, draw: () => { ctx.fillStyle = '#0a1a12'; ctx.beginPath(); quad(ctx, q); ctx.fill() } }) }
   // the scoreboard's frame, up behind right-centre (its lights are drawn live: scoreboard())
-  { const q = upright(C, 22, 150, 52, 140, 17, 31)
+  // (o.noBoard: left out, for a camera that would cut it at the picture's edge)
+  { const q = o.noBoard ? null : upright(C, 22, 150, 52, 140, 17, 31)
     if (q) list.push({ d: (q[0].d + q[1].d) / 2, draw: () => { ctx.fillStyle = '#05080b'; ctx.beginPath(); quad(ctx, q); ctx.fill(); ctx.strokeStyle = '#1b232b'; ctx.lineWidth = Math.max(1, 0.4 * q[0].s); ctx.stroke() } }) }
   // the stands round foul ground: the lower bowl, a gap, the upper deck over it
   const lower = crowdPic(team, 26, 31, 1024, mode, seat, o.lite ? 1 : 2), upper = crowdPic(team, 20, 17, 1024, mode, seat)
@@ -388,7 +389,7 @@ function clipLines(pts) {
 // A camera at rest: the whole park painted once and stamped. key: anything that changes it
 export function staticPark(ctx, view, C, key, o = {}) {
   C.empty = !!(o.empty || view.empty)
-  layer(ctx, view, `bb|${key}|${C.x}|${C.y}|${C.z}|${C.F}|${C.cy}|${C.yaw}|${C.pitch}|${(o.team ?? []).join()}|${o.empty ? 1 : 0}`, x => park(x, view, C, o))
+  layer(ctx, view, `bb|${key}|${C.x}|${C.y}|${C.z}|${C.F}|${C.cy}|${C.yaw}|${C.pitch}|${(o.team ?? []).join()}|${o.empty ? 1 : 0}|${o.noBoard ? 1 : 0}`, x => park(x, view, C, o))
 }
 
 // ── The men ─────────────────────────────────────────────────────────────────

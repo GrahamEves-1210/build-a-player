@@ -21,6 +21,10 @@ html.sx-live .bt-sheet-overlay.btl-overlay { z-index: 1300; }
 .sx-hud { pointer-events: none; image-rendering: auto; }
 .sx-scan { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(rgba(0,0,0,.2) 0 1px, transparent 1px 3px); opacity: .5; }
 .sx-pad { position: absolute; inset: 0; z-index: 1; }
+/* the thumbs' play area: the whole screen on a phone; on a wide window a centred column, so the eyes don't travel */
+.sx-play { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 820px); pointer-events: none; z-index: 2; }
+.sx-play > * { pointer-events: auto; }
+.sx-play > .sx-swings { pointer-events: none; }
 .sx-game.is-desk .sx-pad { cursor: crosshair; }
 
 /* ── the pitch fan: round buttons in an arc round the bottom-left corner ── */
@@ -33,8 +37,12 @@ html.sx-live .bt-sheet-overlay.btl-overlay { z-index: 1300; }
 .sx-pb.is-on { background: var(--pc, #fff); transform: scale(1.1); }
 .sx-pb.is-on b, .sx-pb.is-on small { color: #0b0c0e; }
 .sx-pb.is-sign::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed var(--sx-gold); }
-.sx-fan.is-off .sx-pb:not(.is-on) { opacity: .35; }
-.sx-fan.is-sit .sx-pb { width: 50px; height: 50px; background: rgba(6,9,13,.6); }
+.sx-fan.is-off .sx-pb:not(.is-on) { opacity: .72; }
+.sx-fan.is-sit .sx-pb { width: 50px; height: 50px; background: rgba(6,9,13,.86); }
+/* the hitter's sit buttons: a column up the edge away from him, above the swing buttons on the right */
+.sx-fan.is-col { bottom: calc(var(--sx-safe-b) + 6px); }
+.sx-fan.is-col-right { left: auto; right: 60px; bottom: calc(var(--sx-safe-b) + 204px); }
+.sx-fan.is-col-left { left: 14px; }
 
 /* ── the hitter's swing buttons, bottom-right: POWER big, CONTACT above-left of it ── */
 .sx-swings { position: absolute; z-index: 2; right: 14px; bottom: var(--sx-safe-b); width: 96px; height: 182px; pointer-events: none; }
@@ -47,7 +55,9 @@ html.sx-live .bt-sheet-overlay.btl-overlay { z-index: 1300; }
 .sx-sw.is-contact b { font-size: 15px; }
 .sx-sw:active { transform: translateY(2px); }
 .sx-swings:not(.is-live) .sx-sw { opacity: .55; }
-.sx-send { position: absolute; z-index: 2; right: 14px; bottom: calc(var(--sx-safe-b) + 196px); min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--sx-line); background: var(--sx-ink); font-size: 14px; letter-spacing: 1.2px; }
+.sx-send { position: absolute; z-index: 2; bottom: calc(var(--sx-safe-b) + 196px); min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--sx-line); background: var(--sx-ink); font-size: 14px; letter-spacing: 1.2px; }
+.sx-send.is-right { right: 14px; }
+.sx-send.is-left { left: 14px; bottom: var(--sx-safe-b); }
 .sx-send.is-on { background: var(--sx-gold); color: #0b0c0e; border-color: var(--sx-gold); }
 
 /* ── the pitcher's PITCH button, bottom-right ── */

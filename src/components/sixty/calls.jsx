@@ -22,12 +22,15 @@ const fanAt = (i, n, R) => {
   return { left: Math.cos(rad) * R, bottom: Math.sin(rad) * R }
 }
 
-export function PitchFan({ items, selected, onPick, sign = null, keys = false, mode = 'pick', disabled = false }) {
+// layout: 'arc' (round the bottom-left corner) or 'col-left' / 'col-right' (a column up the edge away from the hitter,
+// so his sit buttons never sit on him)
+export function PitchFan({ items, selected, onPick, sign = null, keys = false, mode = 'pick', disabled = false, layout = 'arc' }) {
   const n = items.length, R = n > 4 ? 168 : n > 3 ? 150 : 132
+  const col = layout !== 'arc'
   return (
-    <div className={`sx-fan is-${mode}${disabled ? ' is-off' : ''}`} role="group" aria-label={mode === 'sit' ? 'Sit on a pitch' : 'Pitch'}>
+    <div className={`sx-fan is-${mode}${disabled ? ' is-off' : ''}${col ? ` is-col is-${layout}` : ''}`} role="group" aria-label={mode === 'sit' ? 'Sit on a pitch' : 'Pitch'}>
       {items.map((it, i) => {
-        const L = PITCH_LOOK[it.t], pos = fanAt(i, n, R), on = selected === it.t
+        const L = PITCH_LOOK[it.t], pos = col ? { left: 0, bottom: i * 58 } : fanAt(i, n, R), on = selected === it.t
         return (
           <button
             key={it.t} type="button" className={`sx-pb${on ? ' is-on' : ''}${sign === it.t ? ' is-sign' : ''}`}

@@ -419,6 +419,8 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const pitchItems = win && ars ? win.arsenal.map(t => ({ t, mph: ars[t]?.mph, grade: s.cards[Pt].pit[TRAIT_OF[t]] ?? (ars[t]?.showMe ? 2 : null) })) : []
   // (the controls are up while there's a pitch to call or to swing at; they step away for the result)
   const myTurn = !!win && !fin && me !== 'watch' && donePn !== win.pn
+  // the hitter's sit buttons go up the edge away from him (he stands on the left for a right-handed hitter)
+  const sitSide = (win?.hand ?? 1) > 0 ? 'col-right' : 'col-left'
   const pitchLive = !!stRef.current?.p && stRef.current.p.pn === win?.pn
 
   // ── reactions and quick chat (between plate appearances), over the top right, never over the zone ──
@@ -465,9 +467,9 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     </div>
   ) : role === 'bat' ? (
     <>
-      {myTurn && <PitchFan items={pitchItems} selected={u.sit === 'ANY' ? null : u.sit} onPick={pickPitch} keys={keys} mode="sit" disabled={pitchLive} />}
+      {myTurn && <PitchFan items={pitchItems} selected={u.sit === 'ANY' ? null : u.sit} onPick={pickPitch} keys={keys} mode="sit" disabled={pitchLive} layout={sitSide} />}
       {myTurn && <SwingPair onSwing={swingAt} live={live} keys={keys} />}
-      {myTurn && win.canSend && !pitchLive && <button type="button" className={`sx-send${u.send ? ' is-on' : ''}`} onPointerDown={e => { e.stopPropagation(); u.send = !u.send; haptic('light'); bump(); sendBat() }}>{u.send ? 'RUNNER GOING' : 'SEND THE RUNNER'}</button>}
+      {myTurn && win.canSend && !pitchLive && <button type="button" className={`sx-send is-${sitSide === 'col-right' ? 'left' : 'right'}${u.send ? ' is-on' : ''}`} onPointerDown={e => { e.stopPropagation(); u.send = !u.send; haptic('light'); bump(); sendBat() }}>{u.send ? 'RUNNER GOING' : 'SEND THE RUNNER'}</button>}
     </>
   ) : (
     <>
@@ -484,7 +486,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
         <canvas ref={hudCanvas} className="sx-canvas sx-hud" aria-hidden="true" />
       </div>
       <div className="sx-pad" {...pad} />
-      {controls}
+      <div className="sx-play">{controls}</div>
       {corner}
       {hints && myTurn && (
         <div className="sx-hints" aria-hidden="true">
