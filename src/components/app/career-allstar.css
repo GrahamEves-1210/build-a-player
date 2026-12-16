@@ -69,6 +69,8 @@
 .asw-arc { position: relative; height: 178px; width: calc(100% - 12px); max-width: 520px; margin: 4px auto 0; }
 .asw-arc svg { position: absolute; inset: 6px 0 0; width: 100%; height: calc(100% - 6px); fill: none; stroke: rgba(255,255,255,.22); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .asw-arc svg path, .asw-arc svg rect { vector-effect: non-scaling-stroke; }
+/* (the key that names the rack keeps to one line: SHOOT, MONEY RACK RIGHT CORNER wrapped, audit 12-15) */
+.ag-btn.asw-shoot { font-size: 16px; letter-spacing: 1.1px; white-space: nowrap; }
 .asw-rack { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 4px; border-radius: var(--bap-r-1); border: 1px solid rgba(255,255,255,.16); background: #121416; color: var(--ag-text); cursor: pointer; transition: transform var(--press), border-color .2s; }
 .asw-rack:active { transform: translate(-50%, -50%) scale(.95); }
 .asw-rack i { display: flex; gap: 2px; }
