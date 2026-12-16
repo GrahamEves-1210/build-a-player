@@ -47,6 +47,9 @@
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-id { padding-left: 4px !important; gap: 2px !important; flex: 1 1 auto; min-width: 0; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-eyebrow { font-size: 13px !important; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-title { font-size: 24px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* a long archetype steps down to fit beside OPTIONS (TRANSCENDENT POST SCO…, MIDDLE-OF-THE-ORDER SL…) */
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-title.is-long { font-size: 19px !important; letter-spacing: .2px; }
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf-title.is-xlong { font-size: 16px !important; letter-spacing: 0; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-stats { gap: 12px !important; margin-top: 2px !important; flex-wrap: nowrap !important; white-space: nowrap; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat b { font-size: 20px !important; }
   html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat small { font-size: 13px !important; }

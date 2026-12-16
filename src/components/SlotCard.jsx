@@ -18,7 +18,7 @@ function useGradesHidden() {
 }
 
 // Text sized to its box: from the size the CSS gives it (--max) down to --min; past that it wraps (a label) or
-// clips (a surname). The size goes in --fit.
+// takes a second line (a surname). The size goes in --fit.
 function useFit(dep) {
   const boxRef = useRef(null), textRef = useRef(null)
   useLayoutEffect(() => {
@@ -30,6 +30,7 @@ function useFit(dep) {
       const cs = getComputedStyle(box)
       const max = parseFloat(cs.getPropertyValue('--max')) || 30, min = parseFloat(cs.getPropertyValue('--min')) || 12
       let fs = max
+      delete box.dataset.over   // (measured on one line: an over-long surname wraps once it is marked, and would then measure as fitting)
       box.style.setProperty('--fit', `${fs}px`)
       for (let i = 0; i < 40 && tx.scrollWidth > w + 0.5 && fs > min; i++) { fs = Math.max(min, fs * 0.95); box.style.setProperty('--fit', `${fs}px`) }
       if (tx.scrollWidth > w + 0.5) box.dataset.over = ''; else delete box.dataset.over

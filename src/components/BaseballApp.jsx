@@ -1021,7 +1021,7 @@ export default function BaseballApp() {
       </div>
 
       {!parked && IS_APP && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={ATTR} />}
-      {!parked && showTeamSpin && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} /></Suspense>}
+      {!parked && showTeamSpin && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} onClose={() => setShowTeamSpin(false)} /></Suspense>}
       {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></Suspense>}
       {!parked && customModal}
 

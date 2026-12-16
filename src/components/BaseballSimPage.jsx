@@ -460,7 +460,7 @@ function TeamReel({ items, spinning, onStop }) {
   )
 }
 // Normal builds spin the clubs in the build; Sandbox (or anyTeam) any of the 30. Pick lists them.
-export function BaseballTeamSpin({ isCustomMode, onTeamSelected, build = {}, anyTeam = false, eyebrow = null }) {
+export function BaseballTeamSpin({ isCustomMode, onTeamSelected, build = {}, anyTeam = false, eyebrow = null, onClose = null }) {
   const tapGuard = useTapGuard()
   const [phase, setPhase] = useState('idle')
   const [result, setResult] = useState(null)
@@ -478,6 +478,7 @@ export function BaseballTeamSpin({ isCustomMode, onTeamSelected, build = {}, any
   return (
     <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
       <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={style}>
+        {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>}
         <div className="tpm-eyebrow">{eyebrow ?? 'Simulate Season'}</div>
         <div className="tpm-heading">{mode === 'pick' ? 'Pick a Team' : 'Spin a Team'}</div>
         <div className="tpm-mode-tabs">

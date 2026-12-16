@@ -164,6 +164,7 @@
 .pc-price b { font-family: var(--ag-display); font-weight: 400; font-size: 32px; line-height: 1; color: #f5dc8a; }
 .pc-price small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
 .pc-bill { font-family: var(--ag-body); font-size: 11px; font-weight: 500; color: rgba(255,255,255,.5); white-space: nowrap; }
+html.is-app .pc-bill { font-size: 13px; }   /* (the app's Pro card in the Shop: no 11px line) */
 .pc-go { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-family: var(--ag-font); font-size: 15px; letter-spacing: 2.5px; line-height: 1; color: #f5dc8a; }
 .pc-go svg { transition: transform .2s ease; }
 @media (hover: hover) and (pointer: fine) { .pro-card:hover .pc-go svg { transform: translateX(3px); } }
@@ -195,6 +196,7 @@
 .ag-pro-plan small { font-family: var(--ag-font); font-size: 14px; letter-spacing: 2px; color: var(--bap-text-3); }
 .ag-pro-plan b { font-family: var(--ag-display); font-weight: 400; font-size: 26px; line-height: 1; color: #fff; }
 .ag-pro-plan span { font-family: var(--ag-body); font-size: 13px; color: var(--bap-text-3); text-align: center; }
+html.is-app .ag-pro-plan span { text-wrap: balance; }   /* (no "42%" alone on a line) */
 .ag-pro-plan i { position: absolute; top: -9px; font-style: normal; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; padding: 3px 6px 1px; border-radius: var(--bap-r-chip, 2px); color: var(--bap-on-gold); background: var(--bap-tag-gold); }
 
 @media (hover: hover) and (pointer: fine) {

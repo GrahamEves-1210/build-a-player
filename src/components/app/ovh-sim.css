@@ -46,6 +46,8 @@
   .sk-grid--tabs .sk-rail.is-away > :not(.sk-actbar) { display: none !important; }
   .sk-grid--tabs .sk-rail:empty { display: none; }
   @keyframes sk-tabin { from { opacity: 0; } }   /* (opacity only: a transform would trap the fixed action bar inside) */
+  .sk-grid--tabs > .sk-tabbody > .sk-main[hidden] { display: none !important; }   /* (the first tab, kept mounted behind the open one: SimKit's SimGrid) */
+  .sk-grid--tabs > .sk-tabbody > .sk-tabpage { animation: sk-tabin .22s ease both; }
 
   /* the build screen: the figure takes the room the plate leaves it */
   html.is-app.ovh-shell .sk-page[data-sk-stage] .sk-stage { min-height: 0; }
@@ -104,3 +106,24 @@ html.is-app.bap-reduce-motion .simp-page.sk-page, html.is-app.bap-reduce-motion 
 @container sk-stage (max-height: 174px) { .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket) { zoom: .5 !important; } .so-stage .so-model { zoom: .46 !important; } }
 @container sk-stage (max-height: 150px) { .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket) { zoom: .42 !important; } .so-stage .so-model { zoom: .4 !important; } }
 @container sk-stage (max-height: 130px) { .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket) { zoom: .36 !important; } .so-stage .so-model { zoom: .34 !important; } }
+/* ...every figure, not only the quarterback's: those steps are sized for his 240px. The kicker, the linemen, the
+   linebacker and the back are drawn about 370 tall (--tall, SimPage's TeamFigure), so at the same step they stood
+   half again as high as the stage and lost the helmet under the option row; they get their own steps, and with
+   room to spare the quarterback, the back and the receiver stand up to the same height instead of half of it. */
+@container sk-stage (min-height: 262px) { .sk-stage-fig > .simp-team-model:not(.simp-team-model--bucket):not(.simp-team-model--tall) { zoom: .98 !important; } .sk-stage-fig > .simp-team-model.simp-team-model--rb:not(.simp-team-model--bucket) { zoom: .9 !important; } }
+@container sk-stage (min-height: 300px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .74 !important; } }
+@container sk-stage (max-height: 300px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .64 !important; } }
+@container sk-stage (max-height: 262px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .54 !important; } }
+@container sk-stage (max-height: 222px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .47 !important; } }
+@container sk-stage (max-height: 198px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .41 !important; } }
+@container sk-stage (max-height: 174px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .35 !important; } }
+@container sk-stage (max-height: 150px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .29 !important; } }
+@container sk-stage (max-height: 130px) { .sk-stage-fig > .simp-team-model.simp-team-model--tall:not(.simp-team-model--bucket) { zoom: .22 !important; } }
+/* basketball's figure had no step at all (230 wide, about 240 tall as drawn) in a stage its starting five leaves
+   185 tall: the head, the shoulders and the arms were cut off above it and the shoes below. It is as wide as the
+   stage's height allows (drawn at 1.1 about its middle: the overhang below stands in the stage's own padding). */
+@media (max-width: 1023px) {
+  html.is-app.ovh-shell .sk-page[data-sk-stage="start"] .sk-tabbody > .sk-main > .sk-stage:has(.simp-team-model--bucket) { padding-bottom: 16px; min-height: 150px; }   /* (a 667 phone: the five and the plate leave no room, so the screen scrolls to him rather than shrink him to a thumbnail) */
+  html.is-app.ovh-shell .sk-page[data-sk-stage="start"] .sk-tabbody > .sk-main > .sk-stage .simp-team-model--bucket { width: min(230px, 98cqh); max-width: none; flex: none; }
+  html.is-app.ovh-shell .sk-page[data-sk-stage="start"] .sk-tabbody > .sk-main > .sk-stage:has(.simp-team-model--bucket) .sk-stage-floor { bottom: 4px; }
+}

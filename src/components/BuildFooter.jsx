@@ -116,7 +116,7 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
         </div>
         <div className="rcf-id">
           <div className="rcf-eyebrow">{posLong}</div>
-          <div className={`rcf-title${arch ? '' : ' is-idle'}`}>{title}</div>
+          <div className={`rcf-title${arch ? '' : ' is-idle'}${String(title ?? '').length > 26 ? ' is-xlong' : String(title ?? '').length > 20 ? ' is-long' : ''}`}>{title}</div>
           <div className="rcf-stats">
             {stats.map(([k, v]) => (
               <span key={k} className="rcf-stat rcf-stat--size"><b>{v ?? '--'}</b><small>{k}</small></span>
