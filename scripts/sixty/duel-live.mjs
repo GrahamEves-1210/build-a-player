@@ -1,7 +1,7 @@
 // SIXTY FEET, end to end against a real worker (wrangler dev, workerd): two scripted players take the lobby's spots,
 // build both cards from their own seeded spins (core.js dealSpin, as the build screen deals), and play every pitch
-// with cpu.js on their own copy of the state: the calls go up as a device's would, the swing as `el` from `go` on the
-// synced clock, with a simulated line (--rtt). The booking goes to a stand-in Supabase here, so the check reads what
+// with cpu.js (RULES_V 2, the turn-based duel) on the state each `open` carries: one pick a side a turn, as a device
+// sends it, with a simulated line (--rtt). The booking goes to a stand-in Supabase here, so the check reads what
 // the room booked. It starts its own wrangler dev unless --server is given.
 //   bash scripts/franchise2/run.sh scripts/sixty/duel-live.mjs [--watch] [--drop=15000|25000] [--quit] [--rtt=80]
 //   (--server=ws://127.0.0.1:8831 to use a worker already running with
@@ -20,9 +20,10 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { cpuPitch, cpuBat, cpuSwing } from '../../src/lib/sixty/cpu.js'
-import { batSeat, pitSeat, illegal, newMatch, applyResult, capIfDue } from '../../src/lib/sixty/rules.js'
-import { rollsFor, throwPitch, resolvePitch, legalPitCall, legalBatCall } from '../../src/lib/sixty/resolve.js'
+import { cpuPitch, cpuBat } from '../../src/lib/sixty/cpu.js'
+import { illegal, newMatch, openPA } from '../../src/lib/sixty/rules.js'
+import { playTurn } from '../../src/lib/sixty/engine.js'
+import { PROTO_V } from '../../src/lib/sixty/proto.js'
 import { botCards, cleanSixty, cardOf } from '../../src/lib/sixty/core.js'
 import { sixtyDelta } from '../../src/lib/rating.js'
 import { seeded } from '../../src/lib/rng.js'
@@ -117,7 +118,7 @@ function player(n, slot) {
     const ws = P.ws = sock(`/sixty/room/${code}`)
     P.dropped = false
     ws.onopen = () => {
-      up(ws, { t: 'hello', v: 1, vid, key, token })
+      up(ws, { t: 'hello', v: PROTO_V, vid, key, token })
       P.ping = setInterval(() => up(ws, { t: 'ping', c: Date.now(), r: RTT, q: 'good' }), 1500)
     }
     ws.onclose = () => clearInterval(P.ping)
@@ -153,13 +154,13 @@ function player(n, slot) {
       return
     }
     if (m.t === 'open') return onOpen(m, ws)
-    if (m.t === 'pitch') return onPitch(m, ws)
+    if (m.t === 'pitch') { P.oldPitch = true; return }
     if (m.t === 'result') {
       P.s = m.state; P.results++
       P.log ??= []; P.log.push(m)
       if (V && n === 0) log(`pn ${m.pn} ${m.res.kind}${m.res.play ? ` ${m.res.play.kind}` : ''} ${m.state.score.join('-')} inn ${m.state.inning}${m.state.half ? 'b' : 't'} ${m.state.outs} out`)
       // --drop: P1's line goes away for DROP ms once the game is going
-      if (DROP && n === 1 && P.results === 12 && !P.didDrop) {
+      if (DROP && n === 1 && P.results === 4 && !P.didDrop) {
         P.didDrop = true; P.dropped = true
         log(`P1 drops for ${DROP} ms`)
         clearInterval(P.ping); ws.close()
@@ -177,24 +178,19 @@ function player(n, slot) {
     P.called = m.pn
     // --quit: he quits at the first pitch
     if (QUIT && n === 1) { P.quits++; log(`P1 QUITS game ${P.games}`); up(ws, { t: 'quit' }); return }
+    if (m.state) P.s = m.state
+    P.opens = (P.opens ?? 0) + 1
+    if (m.win?.qc) P.qcs = (P.qcs ?? 0) + 1
     const r = seeded(`${vid}:${m.pn}`), s = P.s
     if (m.role === 'pit') {
-      const c = cpuPitch(s, r)
+      const c = cpuPitch(s, r, { skill: 0.8 })
       P.mine = c
       setTimeout(() => up(ws, { t: 'call', pn: m.pn, pit: c }), 60 + r() * 140)
     } else if (m.role === 'bat') {
-      const c = cpuBat(s, r)
+      const c = cpuBat(s, r, { skill: 0.8 })
       P.bc = c
       setTimeout(() => up(ws, { t: 'call', pn: m.pn, bat: c }), 60 + r() * 140)
     }
-  }
-  function onPitch(m, ws) {
-    if (!P.s || P.seat !== batSeat(P.s) || !P.bc) return
-    const sw = cpuSwing(P.s, legalBatCall(P.s, P.bc), m.path, seeded(`${vid}:${m.pn}:sw`), { sd: 45 })
-    if (!sw) return
-    // the press, on this device's clock (go is the server's: offset from the pongs), sent the moment it happens
-    const pressAt = m.go - (P.off ?? 0) + sw.el
-    setTimeout(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'swing', pn: m.pn, el: Math.round(sw.el) })) }, Math.max(0, pressAt - Date.now()) + RTT / 2)
   }
   return P
 }
@@ -209,7 +205,7 @@ function watcher(code) {
     W.msgs.push(m)
     if (m.t !== 'final') SECRETS.push(raw)
     // a call before its result: the target, the sit, the look, the effort or the release, anywhere but `result`
-    if (m.t !== 'result' && /"(target|sit|look|effort|release|mine)":/.test(raw) && !/"mine":null/.test(raw)) W.leaks.push(m.t)
+    if (m.t !== 'result' && (/"(cell|sit|look)":/.test(raw) || /"swing":"/.test(raw) || (/"mine":/.test(raw) && !/"mine":null/.test(raw)))) W.leaks.push(m.t)
     if (m.t === 'open' && m.role !== 'watch') W.leaks.push('open role')
   }
   return W
@@ -300,21 +296,25 @@ for (const p of ps) {
   ok(JSON.stringify(s.cards[p.seat].bat) === JSON.stringify(want.bat) && JSON.stringify(s.cards[p.seat].pit) === JSON.stringify(want.pit), `P${p.n} played his own spun cards`)
 }
 // nobody saw the secret before final, and with it the whole game replays the same (every call, as `result` revealed it)
+// (numbers equal to 1e-9: the worker's engine and Node's may differ in a float's last digit)
+const sameish = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)) : a && b && typeof a === 'object' ? typeof b === 'object' && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => sameish(a[k], b[k])) : a === b)
 ok(!!fin.secret && SECRETS.every(raw => !raw.includes(fin.secret)), 'the roll secret went out only in final')
 {
+  // every turn, from the state before it, the revealed picks and the secret: the same new state (the quick count
+  // included); a game the wall clock ended is the room's own call, so each turn starts from the room's state
   let x = newMatch({ seed: A.code, cards: s.cards, home: s.home }), same = 0, n = 0
   for (const m of A.log ?? []) {
-    if (m.state.pn !== x.pn + 1) break   // (a drop's reconnect skips nothing: every result reached P0)
+    if (m.state.pn !== x.pn + 1) break
     n++
-    const pc = legalPitCall(x, m.call.pit), bc = legalBatCall(x, m.call.bat), pathP = throwPitch(x, pc, rollsFor(fin.secret, m.pn).pitch)
-    // the swing the room used: el from the result's e (rounded: the replay checks everything but a contact's last ms)
-    const res = resolvePitch(x, pc, bc, pathP, m.res.swung ? { el: null } : null, rollsFor(fin.secret, m.pn).play)
-    if (!m.res.swung && res.kind === m.res.kind) same++
-    else if (m.res.swung && pathP && Math.abs(pathP.to.x - m.res.to.x) < 0.002 && Math.abs(pathP.to.y - m.res.to.y) < 0.002) same++
+    const t = playTurn(openPA(x, fin.secret), m.call.pit, m.call.bat, fin.secret)
+    if (sameish({ ...t.state, ms: 0 }, { ...m.state, ms: 0 }) || (m.state.ended === 'cap' && t.state.pn === m.state.pn)) same++
+    else if (!A.diffShown) { A.diffShown = true; for (const k of Object.keys(m.state)) if (k !== 'ms' && JSON.stringify(t.state[k]) !== JSON.stringify(m.state[k])) console.log(`     turn ${m.pn} differs at ${k}: replay ${JSON.stringify(t.state[k]).slice(0, 160)} room ${JSON.stringify(m.state[k]).slice(0, 160)}`) }
     x = m.state
   }
-  ok(n > 10 && same === n, `with the secret, every pitch replays to the same location and every take to the same call (${same}/${n})`)
+  ok(n > 10 && same === n, `with the secret, every turn replays to the same new state (${same}/${n})`)
 }
+ok(ps.every(p => !p.oldPitch), 'no PROTO_V 1 pitch step: the result comes straight after the picks')
+ok(A.qcs > 5, `the plate appearances opened at their quick counts (${A.qcs} opens carried one)`)
 if (WATCH) {
   ok(!!W && W.msgs.some(m => m.t === 'room' && m.you === 'watch') && W.msgs.some(m => m.t === 'result'), `the watcher saw the game (${W?.msgs.length} messages)`)
   ok(W && W.leaks.length === 0, `the watcher never saw a call before its result (${W?.leaks.slice(0, 5).join(', ')})`)

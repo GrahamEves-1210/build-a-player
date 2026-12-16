@@ -11,10 +11,11 @@
 //   card   { side: 'bat'|'pit', build, done }      build progress (the chips placed so far) and the final card; build is
 //                                                   { trait: { qbFull, team, spin: { i, how, d } } } (core.js), the room
 //                                                   re-reads every slot with cleanSixty at the start
-//   call   { pn, pit: PitCall } | { pn, bat: BatCall }   the secret call for pitch pn (resolve.js typedefs); a second call
-//                                                   for the same pn replaces the first until both are locked
-//   swing  { pn, el, sw? }                         the press, ms from `go` (pointerdown.timeStamp on the synced clock);
-//                                                   sw: 'contact'|'power', the swing chosen with the press (replaces the call's)
+//   call   { pn, pit: PitCall } | { pn, bat: BatCall }   the secret pick for turn pn (PROTO_V 2, resolve.js typedefs):
+//            pit { pitch: 'FB'|'SL'|'CB'|'CH'|'CT', cell: CELLS|BORDER, max: bool, hold?: bool, ibb?: bool }
+//            bat { swing: 'take'|'guess'|'away', sit?: pitch (guess), look?: CELLS (guess), power: bool, steal?: bool }
+//            a second pick for the same pn replaces the first until both sides are locked
+//   swing  { pn, el, sw? }                         (PROTO_V 1 only: the turn-based room ignores it)
 //   ping   { c, r?, q? }                           c: the device's clock; r: its smoothed RTT; q: 'weak'|'good'|'excellent'
 //   spr    { c }                                   the answer to the room's `sp` probe
 //   emote  { e }                                   one of Blacktop's EMOTES (1 every 2 s a seat)
@@ -30,12 +31,14 @@
 //              open?, clock: { now, cap } }        the snapshot (viewer-specific: the other side's build hidden in the
 //                                                   build phase; no calls before `result` for anyone)
 //   build    { seat, side, n, of }                 build progress only ("7/18")
-//   open     { pn, until, role: 'pit'|'bat'|'watch', win }   a pitch's call window: until = server ms the clock ends,
-//                                                   win = rules callWindow (count, outs, bases, arsenal, what's allowed)
-//   locked   { pn, side: 'pit'|'bat' }             that side has locked (never what he called)
-//   pitch    { pn, go, path }                      go = server ms the windup starts; path = resolve pathOf (the flight,
-//                                                   not the aim)
-//   result   { pn, call: { pit, bat }, res, state } THE CALL revealed; res = resultWire; state = the new state
+//   open     { pn, until, role: 'pit'|'bat'|'watch', win, state }   a turn: until = server ms the pick clock ends,
+//                                                   win = rules callWindow (count, outs, bases, arsenal, stock, qc: the
+//                                                   count this plate appearance opened at, canHold, canSteal, used);
+//                                                   state = the game as it stands (its count is the quick count)
+//   locked   { pn, side: 'pit'|'bat' }             that side has locked (never what he picked)
+//   result   { pn, call: { pit, bat }, res, state } both picks revealed; res = resultWire (verdict, read, note, path,
+//                                                   the play); state = the new state. Sent at once when both have locked
+//   (pitch { pn, go, path }: PROTO_V 1 only, never sent by the turn-based room)
 //   half     { inning, half, score }               a half-inning break (T.HALF_BREAK)
 //   final    { ended, winner, box, secret }        the game's over; secret: the room's roll secret, so a replay can be
 //                                                   checked (never sent before this)
@@ -49,13 +52,14 @@
 //   again    { have, need }                        (added) rematch asks so far
 //   requeue  { held, table?, practice? }           (added) back to the lobby: held, both spots of a table are kept a
 //                                                   minute for the two of them (say hello to the lobby with the same key)
-import { CELLS, CHASE, PITCHES } from './tune.js'
+import { CELLS, BORDER, PITCHES } from './tune.js'
 import { BAT_TYPES, PIT_TYPES } from '../../data/mlb-attrs.js'
+import { pathOf } from './resolve.js'
 
 const SIDES_TRAITS = { bat: BAT_TYPES, pit: PIT_TYPES }
 
-export const PROTO_V = 1
-export const PROTO_MIN = 1
+export const PROTO_V = 2                          // 2: the turn-based duel (no swing timing)
+export const PROTO_MIN = 2
 export const CLIENT_TYPES = ['hello', 'card', 'call', 'swing', 'ping', 'spr', 'emote', 'chat', 'again', 'quit', 'watch', 'back']
 export const SERVER_TYPES = ['room', 'build', 'open', 'locked', 'pitch', 'result', 'half', 'final', 'rated', 'streaks', 'away', 'back', 'net', 'watchers', 'pong', 'sp', 'emote', 'chat', 'err', 'again', 'requeue']
 export const MAX_MSG = 8192                       // bytes: anything longer is dropped unread
@@ -77,20 +81,18 @@ export function parse(raw) {
 /** A pitcher's call, its shape checked (resolve.legalPitCall applies the game's rules on top). */
 export function cleanPitCall(c) {
   if (!c || typeof c !== 'object') return null
-  const type = oneOf(c.type, PITCHES), target = oneOf(c.target, [...CELLS, ...CHASE])
-  if (!type || !target) return c.ibb === true ? { type: 'FB', target: 'c4', effort: 'normal', release: 'good', slide: false, pitchout: false, ibb: true } : null
-  return {
-    type, target, effort: c.effort === 'max' ? 'max' : 'normal',
-    release: oneOf(c.release, ['perfect', 'good', 'poor']) ?? 'poor',
-    slide: c.slide === true, pitchout: c.pitchout === true, ibb: c.ibb === true,
-  }
+  const pitch = oneOf(c.pitch, PITCHES), cell = oneOf(c.cell, [...CELLS, ...BORDER])
+  if (!pitch || !cell) return c.ibb === true ? { pitch: 'FB', cell: 'c4', max: false, hold: false, ibb: true } : null
+  return { pitch, cell, max: c.max === true, hold: c.hold === true, ibb: c.ibb === true }
 }
 /** A batter's call, its shape checked (resolve.legalBatCall applies the game's rules on top). */
 export function cleanBatCall(c) {
   if (!c || typeof c !== 'object') return null
+  const swing = oneOf(c.swing, ['take', 'guess', 'away'])
+  if (!swing) return null
   return {
-    sit: oneOf(c.sit, ['ANY', ...PITCHES]) ?? 'ANY', look: oneOf(c.look, ['ANY', ...CELLS]) ?? 'ANY',
-    swing: c.swing === 'power' ? 'power' : 'contact', send: c.send === true,
+    swing, sit: swing === 'guess' ? oneOf(c.sit, PITCHES) : null, look: swing === 'guess' ? oneOf(c.look, CELLS) : null,
+    power: c.power === true, steal: c.steal === true,
   }
 }
 // a card in progress: only the trait keys of that side, each chip's name, club and spin (the room re-reads the rest)
@@ -158,12 +160,15 @@ export function resultWire(res) {
     contact: c ? { kind: c.kind, tip: !!c.tip, ev: c.ev == null ? null : Math.round(c.ev * 10) / 10, la: c.la == null ? null : Math.round(c.la), phi: c.phi == null ? null : Math.round(c.phi) } : null,
     play: p ? { kind: p.kind, runs: p.runs, outs: p.outs, out: p.out, word: p.word, call: p.call, dist: Math.round(p.dist ?? 0), at: p.at, hang: p.hang } : null,
     steal: res.steal ? { from: res.steal.from, safe: res.steal.safe, double: res.steal.double, hitAndRun: res.steal.hitAndRun, call: res.steal.call } : null,
+    // (PROTO_V 2) the reveal: the word, the read (the pitch right, the spot right), the rating that showed, the flight
+    verdict: res.verdict ?? null, read: res.read ?? null, note: res.note ?? null,
+    path: res.pitch ? pathOf(res.pitch) : null,
   }
 }
 
 // server messages: small builders, so both ends spell them the same way
 export const S = {
-  open: (pn, until, role, win) => ({ t: 'open', pn, until, role, win }),
+  open: (pn, until, role, win, state) => ({ t: 'open', pn, until, role, win, ...(state ? { state } : {}) }),
   locked: (pn, side) => ({ t: 'locked', pn, side }),
   pitch: (pn, go, path) => ({ t: 'pitch', pn, go, path }),
   result: (res, state) => ({ t: 'result', pn: res.pn, call: res.reveal, res: resultWire(res), state }),

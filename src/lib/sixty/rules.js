@@ -7,7 +7,7 @@
 // one seat bats (its batter card is every man at the plate and every runner) and the other pitches (its pitcher card
 // throws, and its batter card is the defence behind him: Fielding and Arm). The roles swap each half.
 import { seeded } from '../rng.js'
-import { T, INNINGS, OUTS, BALLS, STRIKES, XTRA_TWO_FROM, RULES_V, LEVERAGE, FATIGUE, MAX_EFFORT, COMPOSURE, g01 } from './tune.js'
+import { T, INNINGS, OUTS, BALLS, STRIKES, XTRA_TWO_FROM, RULES_V, LEVERAGE, FATIGUE, MAX_EFFORT, COMPOSURE, STOCK, QC, g01 } from './tune.js'
 import { arsenalOf5 } from './arsenal.js'
 
 /**
@@ -58,6 +58,14 @@ import { arsenalOf5 } from './arsenal.js'
  * @property {?('final'|'walkoff'|'forfeit'|'walkout'|'cap')} ended
  * @property {?(0|1)} winner           null while playing, and for a tie (the cap's last resort)
  * @property {number[]} leavers        seats that left (forfeit)
+ * @property {{max:[number,number], power:[number,number]}} stock   MAX EFFORT pitches and POWER swings left, by seat
+ * @property {[Object, Object]} used   pitches thrown this game by each seat's pitcher, by type ({ FB: 12, SL: 4 })
+ * @property {[Object, Object]} spots  where each seat's pitcher has aimed this game, by spot ({ c8: 3, down: 2 })
+ * @property {[Object, Object]} sat    what each seat's hitters have picked this game ({ FB: 5, SL: 2, AWAY: 3, TAKE: 4 }):
+ *                                     the pitcher learns it at every reveal
+ * @property {?{b:number, s:number, n:number}} qc   this plate appearance's quick count (the count it opened at, and
+ *                                     the n pitches it skipped); null before the first
+ * @property {number} qcFor            the plate appearance (pa) the quick count was set for (openPA)
  */
 
 const batLine = () => ({ pa: 0, ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0, rbi: 0, r: 0, sb: 0, cs: 0 })
@@ -77,6 +85,8 @@ export function newMatch({ seed, cards, home }) {
     pn: 0, halfPn: 0, pa: 0, pitches: [0, 0], tired: [0, 0], shaken: [0, 0], last: null, ms: 0,
     box: { bat: [batLine(), batLine()], pit: [pitLine(), pitLine()] },
     plays: [], ended: null, winner: null, leavers: [],
+    stock: { max: [STOCK.max, STOCK.max], power: [STOCK.power, STOCK.power] },
+    used: [{}, {}], spots: [{}, {}], sat: [{}, {}], qc: null, qcFor: -1,
   }
 }
 export const newGame = newMatch   // (the spec's name for it)
@@ -143,6 +153,10 @@ export function callWindow(s) {
     count: { ...s.count }, outs: s.outs, bases: [...s.bases], hand: handOf(s),
     arsenal: a.keys.slice(),
     canPitchout: on, canSlideStep: s.bases[0] && !s.bases[1], canSend: sendFrom(s) >= 0, canIBB: true,
+    // (RULES_V 2) the hold and the steal are cards only when a runner can go; the stocks left; the count it opened at
+    canHold: sendFrom(s) >= 0, canSteal: sendFrom(s) >= 0,
+    stock: { max: s.stock?.max?.[pitSeat(s)] ?? 0, power: s.stock?.power?.[batSeat(s)] ?? 0 },
+    used: { ...(s.used?.[pitSeat(s)] ?? {}) }, qc: s.qc && s.qcFor === s.pa ? { ...s.qc } : null, pa: s.pa + 1,
   }
 }
 
@@ -158,9 +172,20 @@ export function applyResult(s0, res) {
   if (s0.phase !== 'play') return s0
   const s = clone(s0)
   const B = batSeat(s), P = pitSeat(s), bl = s.box.bat[B], pl = s.box.pit[P]
+  const pc = res.reveal?.pit, bc = res.reveal?.bat
   if (!res.ibb) {
     s.pn++; s.pitches[P]++; pl.pitches++
-    if (res.effort === 'max') s.tired[P] += MAX_EFFORT.fatigue
+    if (pc?.max || res.effort === 'max') s.tired[P] += MAX_EFFORT.fatigue
+    if (s.stock) {
+      if (pc?.max) s.stock.max[P] = Math.max(0, s.stock.max[P] - 1)
+      if (bc?.power && res.swung) s.stock.power[B] = Math.max(0, s.stock.power[B] - 1)
+    }
+    if (s.used && res.pitch) {
+      s.used[P][res.pitch.type] = (s.used[P][res.pitch.type] ?? 0) + 1
+      if (pc?.cell) s.spots[P][pc.cell] = (s.spots[P][pc.cell] ?? 0) + 1
+      const k = bc?.swing === 'guess' ? bc.sit : bc?.swing === 'away' ? 'AWAY' : 'TAKE'
+      s.sat[B][k] = (s.sat[B][k] ?? 0) + 1
+    }
     if (s.shaken[P] > 0) s.shaken[P]--
     s.last = res.pitch ? { type: res.pitch.type, mph: res.pitch.mph, x: res.pitch.to.x, y: res.pitch.to.y } : s.last
   } else s.pn++
@@ -284,6 +309,32 @@ function endHalf(s) {
 function endGame(s, ended, winner) {
   s.phase = 'over'; s.ended = ended; s.winner = winner
   s.count = { b: 0, s: 0 }
+  return s
+}
+
+/**
+ * QUICK COUNTS (RULES_V 2): a plate appearance opens at a count the at-bat has already reached. Call it before every
+ * turn's window: at a new plate appearance it simulates n skipped pitches (seeded from the room's secret and the plate
+ * appearance's number, so a booked game replays) from the two cards: the hitter's Discipline and Vision push toward
+ * balls, the pitcher's Control and stuff toward strikes. It never ends the at-bat (ball four becomes a strike, strike
+ * three a foul). The skipped pitches count on his pitch count (fatigue). Returns the same state when it's not due.
+ */
+export function openPA(s0, secret) {
+  if (s0.phase !== 'play' || s0.qcFor === s0.pa || s0.count.b || s0.count.s) return s0
+  const s = clone(s0), r = seeded(`${secret}:qc:${s.pa}`)
+  const P = pitSeat(s), bat = s.cards[batSeat(s)].bat, a = arsenalFor(s, P)
+  const stuff = a.keys.reduce((m, k) => Math.max(m, a[k].q), 0) * 0.5 + a.FB.q * 0.5
+  let x = r(), n = 0
+  while (n < QC.n.length - 1 && x >= QC.n[n]) { x -= QC.n[n]; n++ }
+  const pBall = Math.min(0.75, Math.max(0.12, QC.ball + QC.dis * (g01(bat.eye) - 0.5) + QC.vis * (g01(bat.avoidK) - 0.5) - QC.ctl * (a.control - 0.5) - QC.stuff * (stuff - 0.5)))
+  let b = 0, k = 0
+  for (let i = 0; i < n; i++) {
+    if (r() < pBall) { if (b < BALLS - 1) b++; else if (k < STRIKES - 1) k++ }
+    else if (k < STRIKES - 1) k++
+  }
+  s.count = { b, s: k }
+  s.qc = { b, s: k, n }; s.qcFor = s.pa
+  s.pitches[P] += n; s.box.pit[P].pitches += n
   return s
 }
 
