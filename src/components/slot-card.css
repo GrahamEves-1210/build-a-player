@@ -4,7 +4,7 @@
    the app's panels), the team's colour as a solid block, the grade on a tile in its colour. A card under 140px wide
    (the phone layouts) is the same card scaled down. */
 
-.sil-wrap.slots-sport-football   { --sl-c: #e8192c; --sl-on: #fff; }
+.sil-wrap.slots-sport-football   { --sl-c: #004bd4; --sl-on: #fff; }   /* (blue, the logo tester's BLUE: owner 12-16; it was #e8192c) */
 .sil-wrap.slots-sport-basketball { --sl-c: #f97316; --sl-on: #fff; }
 .sil-wrap.slots-sport-soccer     { --sl-c: #f2f2ee; --sl-on: #0b0c0e; }
 .sil-wrap.slots-sport-baseball   { --sl-c: #c8102e; --sl-on: #fff; }

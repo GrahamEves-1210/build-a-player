@@ -3005,6 +3005,7 @@ a:focus-visible {
   z-index: 10;
   overflow: visible;
 }
+/* (the build figure's accent on football is blue, #004bd4: the logo tester's BLUE badge colour, owner 12-16; it was the red #e8192c. #3d7bff is its light, for hairlines and small type on the dark field) */
 
 .cz-layer {
   position: absolute;
@@ -3019,8 +3020,8 @@ a:focus-visible {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #e8192c;
-  border: 1.5px solid #ff4455;
+  background: #004bd4;
+  border: 1.5px solid #3d7bff;
   box-shadow: none;
   transform: translate(-50%, -50%) scale(1);
   z-index: 10;
@@ -3102,8 +3103,8 @@ a:focus-visible {
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  border: 2px dashed rgba(232, 25, 44, 0.75);
-  background: rgba(232, 25, 44, 0.1);
+  border: 2px dashed rgba(61, 123, 255, 0.8);
+  background: rgba(0, 75, 212, 0.14);
   z-index: 20;
 }
 
@@ -3124,7 +3125,7 @@ a:focus-visible {
   display: block;
   width: 100%;
   text-align: center;
-  background: #e8192c;
+  background: #004bd4;
   color: #fff;
   font-size: 13px;
   font-weight: 900;
@@ -3166,8 +3167,8 @@ a:focus-visible {
   height: 58px;
   margin: 3px;
   border-radius: 3px;
-  border: 1.5px dashed rgba(232, 25, 44, 0.55);
-  background: rgba(232, 25, 44, 0.05);
+  border: 1.5px dashed rgba(61, 123, 255, 0.6);
+  background: rgba(0, 75, 212, 0.08);
 }
 
 .cz-player-drop .qb-avatar {
@@ -3179,7 +3180,7 @@ a:focus-visible {
 .cz-qb-name {
   font-size: 14px !important;
   font-weight: 900;
-  color: #e8192c;
+  color: #3d7bff;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   overflow: hidden;
@@ -3217,7 +3218,7 @@ a:focus-visible {
 .sil-wrap--app-bkt .cz-num { display: none; }
 
 .cz-can-drop {
-  box-shadow: 0 0 0 2px rgba(232, 25, 44, 0.45);
+  box-shadow: 0 0 0 2px rgba(61, 123, 255, 0.5);
 }
 
 /* â”€â”€ ABOUT PAGE â”€â”€ */

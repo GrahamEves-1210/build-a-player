@@ -2718,7 +2718,7 @@ html.app-look .ag-bc { padding-bottom: 0; }
    colour, the number on a tile in its tier's colour, the build's name on the plate, the top light. It wipes on from
    the tab as a trait card does, the number rises into its tile as it counts, and it leaves the same way. Low on the
    figure so the face and the cards stay clear; no scrim, nothing under it blocked */
-.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; place-items: start center; padding: 0 16px; animation: none; --bcq-c: #e8192c; --bcq-on: #fff; }
+.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; place-items: start center; padding: 0 16px; animation: none; --bcq-c: #004bd4; --bcq-on: #fff; }
 [data-sport="bucket"] .ag-bc--quick { --bcq-c: #f97316; }
 [data-sport="soccer"] .ag-bc--quick { --bcq-c: #f2f2ee; --bcq-on: #0b0c0e; }
 [data-sport="baseball"] .ag-bc--quick { --bcq-c: #c8102e; }
