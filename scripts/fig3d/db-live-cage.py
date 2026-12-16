@@ -13,7 +13,8 @@ face = np.zeros((H, W), bool); other = np.zeros((H, W), bool)
 for i, n in enumerate(names):
     if F['parts'][n][0] == 'face': face |= mk(i)
     else: other |= mk(i)
-box = np.zeros((H, W), bool); box[78:214, 226:400] = True
+box = np.zeros((H, W), bool); box[78:222, 226:400] = True
+yy, xx = np.mgrid[0:H, 0:W]; box &= ~((xx < 316) & (yy > 184 + (xx - 243.9) * 0.497))    # not the neck under the cage's lower bar (it read as a discoloured patch)
 M = box & (art[..., 3] > 128) & ~other; M = cv2.morphologyEx(M.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
 n, lab, st, _ = cv2.connectedComponentsWithStats(M.astype(np.uint8)); M = lab == (1 + np.argmax(st[1:, cv2.CC_STAT_AREA]))
 for l, v in (('shade', 255), ('lift', 0), ('shine', 0)):
@@ -45,6 +46,9 @@ L = big.mean(2); detail = np.clip(np.abs(L - cv2.GaussianBlur(L, (0, 0), 2.2 * S
 fm = cv2.resize((M & face)[y0:y1, x0:x1].astype(np.float32), None, fx=S, fy=S, interpolation=cv2.INTER_LINEAR)
 shadow = np.clip(1 - L / np.percentile(L[fm > 0.5], 90), 0, 0.9)            # the face's own shading from the art, as black over the painted skin
 big = big * (1 - fm[..., None])
+# (owner 12-16: at the visor's far end the art's side strap showed over the glass; the visor shows there instead)
+nod = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(nod, [np.int32([((x - x0) * S, (y - y0) * S) for x, y in [(364, 116), (380, 116), (380, 166), (353, 166), (357, 150), (363, 135)]])], 255)
+detail = detail * (1 - cv2.GaussianBlur(nod, (0, 0), 2).astype(np.float32) / 255)
 alpha = (cage + fm * shadow) * (1 - lens) + allm * lens * detail
 cv2.imwrite('public/fig3d/db/front.webp', np.dstack([big, alpha * 255]).clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 95])
 print('art', f'x: {x0}, y: {y0}, w: {x1 - x0}, h: {y1 - y0}')
