@@ -883,7 +883,7 @@ export default function BucketApp() {
     if (!auctionLive) return
     setLiveLock({
       title: 'Leave the auction?',
-      body: `The auction goes on without you. You finish last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,
+      body: `The auction goes on, and ${getUsername(user) || 'Guest'} finishes last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,   // (the player by name, never "you": audit 12-15)
       forfeit: () => au.forfeit(),
     })
     return () => setLiveLock(null)

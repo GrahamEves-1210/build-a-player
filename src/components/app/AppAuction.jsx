@@ -403,7 +403,27 @@ function Gavel() {
   )
 }
 
-export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
+// Two bidders under one name (two guests are both "Guest") are told apart by seat: Guest, Guest 2. The paddles, the
+// high bid and the results all read the same name for both, and nobody could say whose bid it was (audit 12-15).
+// The seats' order is the room's, so every bidder sees the same numbers.
+const tellApart = list => {
+  const seen = new Map()
+  return (list ?? []).map(p => {
+    if (!p) return p
+    const n = p.name || 'Guest', k = (seen.get(n) ?? 0) + 1
+    seen.set(n, k)
+    return k > 1 ? { ...p, name: `${n} ${k}` } : p.name ? p : { ...p, name: n }
+  })
+}
+export default function AppAuction({ au: au0, posName, onHome, onPlayAgain }) {
+  const au = useMemo(() => {
+    if (!au0.match?.players) return au0
+    const players = tellApart(au0.match.players)
+    if (players.every((p, i) => p === au0.match.players[i])) return au0
+    const by = Object.fromEntries(players.map(p => [p.vid, p.name]))
+    const fix = p => (p && by[p.vid] && by[p.vid] !== p.name ? { ...p, name: by[p.vid] } : p)
+    return { ...au0, match: { ...au0.match, players }, me: fix(au0.me), ranked: (au0.ranked ?? []).map(fix) }
+  }, [au0])
   const { kit, match: m, st, me } = au
   const mine = me.vid
   const cheered = useRef(null)
@@ -454,7 +474,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   // ── the queue ──
   if (au.phase === 'queue') {
     const list = [...au.queue].sort((a, b) => (a.ts ?? 0) - (b.ts ?? 0))
-    const seats = Array.from({ length: AUCTION_SIZE }, (_, i) => list[i] ?? null)
+    const seats = tellApart(Array.from({ length: AUCTION_SIZE }, (_, i) => list[i] ?? null))
     const n = Math.min(list.length, AUCTION_SIZE)
     return (
       <>
