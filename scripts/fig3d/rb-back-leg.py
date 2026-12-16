@@ -4,8 +4,8 @@
 import cv2, numpy as np, sys
 a = cv2.imread(f'{sys.argv[1]}/shade.webp', cv2.IMREAD_UNCHANGED); H, W = a.shape[:2]
 legs = cv2.resize(cv2.imread('public/fig3d/rb/dim-speed.webp', cv2.IMREAD_UNCHANGED)[..., 3], (W, H)) > 128
-edge = [(424, 940), (452, 1000), (480, 1060), (520, 1115), (570, 1172)]          # the near thigh's rear edge, hip to crotch (layer px)
-far = np.zeros((H, W), np.uint8); cv2.fillPoly(far, [np.int32(edge + [(576, 1200), (520, 1400), (0, 1560), (0, 940)])], 1)
+edge = [(392, 1026), (404, 1035), (568, 1159), (572, 1172)]                       # the near thigh's lower edge as the owner drew it, to the crotch (layer px)
+far = np.zeros((H, W), np.uint8); cv2.fillPoly(far, [np.int32(edge + [(576, 1200), (520, 1400), (0, 1560), (0, 1026)])], 1)
 line = np.ones((H, W), np.uint8); cv2.polylines(line, [np.int32(edge)], False, 0, 1)
 d = cv2.distanceTransform(line, cv2.DIST_L2, 5)
 f = 0.74 - 0.20 * np.exp(-d / 28)
