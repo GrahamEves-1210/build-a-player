@@ -1,4 +1,5 @@
 import { SectionHead } from '../ui/Bap'
+import { IS_APP } from '../../lib/platform'
 import { useEffect, useMemo, useState } from 'react'
 import { noPhoto } from '../../lib/noPhoto'
 import { XpIco } from './GainIcons'
@@ -311,7 +312,8 @@ export default function AppCards({ sport: startSport, onClose }) {
     <div className={`ag-screen ag-screen--${startSport} ovh-sticky`}>
       <div className="ag-screen-head">
         <div>
-          <span className="ag-eyebrow">{data ? totals.owned : Object.keys(p.cards).length} CARDS</span>
+          {/* (the app: no count over the title; the panel right under it carries the count) */}
+          {!IS_APP && <span className="ag-eyebrow">{data ? totals.owned : Object.keys(p.cards).length} CARDS</span>}
           <h1 className="ag-h1">Cards</h1>
         </div>
         <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
@@ -320,21 +322,21 @@ export default function AppCards({ sport: startSport, onClose }) {
       <div className="ag-screen-body">
         <div className="ag-card ag-coll-sum ag-pop">
           <div className="ag-coll-main">
-            <span className="ag-coll-num">{totals.owned}<small>/{totals.total}</small></span>
+            <span className="ag-coll-num">{totals.owned.toLocaleString()}<small>/{totals.total.toLocaleString()}</small></span>
             <span className="ag-coll-bar"><span style={{ width: `${totals.total ? (totals.owned / totals.total) * 100 : 0}%` }} /></span>
           </div>
           {data && (
             <div className="ag-coll-sports">
               {SPORTS.map(S => (
                 <span key={S.id} className="ag-coll-sport">
-                  <S.Icon size={13} /> {S.label} <b>{totals.sport[S.id].owned}</b><small>/{totals.sport[S.id].total}</small>
+                  <S.Icon size={13} /> {S.label} <b>{totals.sport[S.id].owned.toLocaleString()}</b><small>/{totals.sport[S.id].total.toLocaleString()}</small>
                 </span>
               ))}
             </div>
           )}
           <div className="ag-coll-rar">
             {[3, 2, 1, 0].map(r => (
-              <span key={r} className={`ag-rar-pill ag-rar-${r}`}><b>{totals.rar[r]}</b>/{totals.rarTotal[r]} {RARITIES[r]}</span>
+              <span key={r} className={`ag-rar-pill ag-rar-${r}`}><b>{totals.rar[r].toLocaleString()}</b>/{totals.rarTotal[r].toLocaleString()} {RARITIES[r]}</span>
             ))}
           </div>
           {readyToClaim > 0 && <button className="ag-btn ag-btn--gold ag-coll-ready" onClick={() => setOpen(readySets[0].id)}><IconGift size={16} /> {readyToClaim} SET{readyToClaim > 1 ? 'S' : ''} COMPLETE</button>}

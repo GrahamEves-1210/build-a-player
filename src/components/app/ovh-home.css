@@ -184,6 +184,13 @@
 /* the day's top five */
 .ovh-sheet--potd .ag-potd { margin: 0; }
 .ovh-sheet--potd .ag-potd-title { display: none; }   /* (the sheet has the title; the board keeps when it pays) */
+/* the board is drawn at .8 in the sheet (above), so its small type is sized to read 13px there: the payout label was
+   11.2px, the prizes 12, XP 9.6, the games line 8.8 and the sign-in line 10.4 */
+html.is-app .ovh-sheet--potd .ag-potd-pay { font-size: 16.5px; letter-spacing: 1.4px; }
+html.is-app .ovh-sheet--potd .ag-potd-prize { font-size: 16.5px; }
+html.is-app .ovh-sheet--potd .ag-potd-xp { font-size: 16.5px; letter-spacing: .6px; }
+html.is-app .ovh-sheet--potd .ag-potd-xp small { font-size: 16.5px; }
+html.is-app .ovh-sheet--potd :is(.ag-potd-empty, .ag-potd-mine) { font-size: 16.5px; }
 
 /* ── the bonus ball ── */
 .ovh-ball {
@@ -248,8 +255,8 @@
   html .ag-home.ovh-hub.ag-home--soccer .ag-mode-faces { width: 46%; height: 50px !important; }
 }
 @media (max-width: 768px) {
-  html .ag-home.ovh-hub .ag-resume--top .ag-resume-eyebrow { font-size: 15px; }
-  html .ag-home.ovh-hub .ag-resume--top .ag-resume-sub { font-size: 16px; }
+  html .ag-home.ovh-hub .ag-resume--top .ag-resume-eyebrow { font-size: 16.5px; }   /* (13px on the zoomed Home; was 12) */
+  html .ag-home.ovh-hub .ag-resume--top .ag-resume-sub { font-size: 16.5px; }
 }
 
 /* ═══ The app's Home, game-menu style (owner 12-15, app only: html.is-app). Slanted plates with a light top edge and
@@ -367,7 +374,10 @@ html.is-app .aps-btn {
   background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .26);
   display: grid; place-items: center; line-height: 1;
 }
-html.is-app .aps-btn small { font-size: 11px; letter-spacing: 1.2px; color: rgba(226, 236, 231, .6); font-style: normal; }
+html.is-app .aps-btn small { font-size: 13px; letter-spacing: 1px; line-height: 1; color: rgba(226, 236, 231, .6); font-style: normal; }
+html.is-app .aps-btn:has(small) { align-content: center; gap: 2px; }
+html.is-app .aps-btn:disabled small { color: #fff; }   /* (the key is already dimmed: its SOON stays readable) */
+html.is-app .aps-btn--long { font-size: 17px; letter-spacing: .4px; }
 html.is-app .aps-btn:disabled { opacity: .45; }
 html.is-app .aps-btn.is-on { background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #06140c); }
 html.is-app .aps-btn.is-gold.is-on { background: linear-gradient(180deg, #ffe08a, #e0a820); color: #2a1d00; }

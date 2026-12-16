@@ -149,14 +149,19 @@ function EntrancePreview({ id, name, big }) {
   )
 }
 
+// The reel sample's three teams, from the game it's shown in (football's DAL, KC, LAR sat in the basketball, soccer and
+// baseball shops too; audit 12-15)
+const REEL_TEAMS = { nfl: ['DAL', 'KC', 'LAR'], bucket: ['BOS', 'LAL', 'MIA'], soccer: ['ARS', 'BAR', 'PSG'], baseball: ['NYY', 'LAD', 'CHC'] }
+
 // Item previews for the shop tiles (a default of a slot: { slot, id: null })
 export function ItemPreview({ item, name = 'Guest', big = false }) {
   if (!item) return null
+  const reelTeams = (typeof window !== 'undefined' && REEL_TEAMS[window.__bapPage?.sport]) || REEL_TEAMS.nfl
   if (item.slot === 'entrance') return <EntrancePreview id={item.id} name={name} big={big} />
   if (item.slot === 'reel') return (
     <span className={`ip-reel${item.id ? ` rs-on ${item.id}` : ''}${big ? ' is-big' : ''}`}>
       <span className="ip-reel-lbl">TEAM</span>
-      <span className="ip-reel-win"><span className="ip-reel-row">DAL</span><span className="ip-reel-row is-sel">KC</span><span className="ip-reel-row">LAR</span></span>
+      <span className="ip-reel-win"><span className="ip-reel-row">{reelTeams[0]}</span><span className="ip-reel-row is-sel">{reelTeams[1]}</span><span className="ip-reel-row">{reelTeams[2]}</span></span>
     </span>
   )
   if (item.slot === 'avatar') return <AvatarBadge cos={{ avatar: item.id }} name={name} size={big ? 96 : 58} />

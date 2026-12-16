@@ -1,7 +1,7 @@
 import { cbSafe, setCbSafe } from '../../lib/settings'
 import { SIMPLE_JERSEYS_KEY } from '../../lib/jerseyArt'
 import './ovh-hub.css'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { IS_APP } from '../../lib/platform'
 import { isMuted, setMuted, hapticsOff, setHapticsOff, haptic } from '../../lib/juice'
 import { CLASSIC_HOME_SWITCH, classicHome, setClassicHome } from '../../lib/homeLook'
@@ -85,6 +85,11 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
   const [notifs, setNotifs] = useState(notifPrefs)
   const [faq, setFaq] = useState(null)
   const [sec, setSec] = useState('game')
+  // the sheet keeps the height of its tallest tab so far: it's sized by what's in it (AppMenu.jsx), so going from GAME
+  // to ALERTS shrank it and the tab row dropped some 240px from under the finger
+  const rootRef = useRef(null)
+  const [minH, setMinH] = useState(0)
+  const openSec = id => { setMinH(h => Math.max(h, rootRef.current?.offsetHeight ?? 0)); setSec(id); haptic('light') }
 
   const flipNotif = async (id, on) => { setNotifs(n => ({ ...n, [id]: on })); await setNotifPref(id, on); setNotifs(notifPrefs()) }
   const replay = () => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:tutorial')), 250) }
@@ -95,10 +100,10 @@ export default function AppSettings({ signedIn, onFeedback, onClose }) {
   // the tabs are the app's only (overhaul 12-02); the website shows every group, one under the other
   const show = id => !IS_APP || shownSec === id
   return (
-    <div className={IS_APP ? 'sx sx--tabs' : 'sx'}>
+    <div ref={rootRef} className={IS_APP ? 'sx sx--tabs' : 'sx'} style={IS_APP && minH ? { minHeight: minH } : undefined}>
       {IS_APP && <nav className="hub-tabs hub-tabs--fill sx-tabs" role="tablist" aria-label="Settings">
         {SECS.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={shownSec === id} className={shownSec === id ? 'is-on' : ''} onClick={() => { if (shownSec !== id) { setSec(id); haptic('light') } }}>
+          <button key={id} role="tab" aria-selected={shownSec === id} className={shownSec === id ? 'is-on' : ''} onClick={() => { if (shownSec !== id) openSec(id) }}>
             {label}{shownSec === id && <span className="hub-tab-line" />}
           </button>
         ))}

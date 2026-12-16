@@ -380,4 +380,15 @@ export function headlineFor(ev, r = Math.random) {
   }
 }
 
+// The wire's two playoff lines are written off a win count (ten wins, fifty in basketball: lib/seasonDirector.js),
+// not off the standings, so "clinch a playoff berth" could run over a season that then read MISSED THE PLAYOFFS (or
+// "eliminated" over one that got in). Where the season's real fate is known, a line that contradicts it is dropped:
+// `fate` is { clinched, eliminated } from the standings; the wire and the Season story show what is left.
+const CLINCH_LINE = /clinch(es)? a playoff berth$|^Playoffs: .+ (are|is) in$|\bto the postseason$/
+const OUT_LINE = /eliminated from playoff contention$|^Season slips away for /
+export function trueWire(headlines, fate) {
+  if (!fate || !Array.isArray(headlines)) return headlines
+  return headlines.filter(h => { const t = typeof h === 'string' ? h : h?.text ?? ''; return !((!fate.clinched && CLINCH_LINE.test(t)) || (!fate.eliminated && OUT_LINE.test(t))) })
+}
+
 // The decisions themselves live in scenarios.js.

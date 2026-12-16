@@ -77,7 +77,11 @@ const WR_FIGURE_SCALE_MOBILE = 1.005
 const BUCKET_FIGURE_SCALE = 1.10
 // App, phone, basketball: the T-pose fills the width and the cards stack down
 // both sides below the arms (index.css / app-game.css size the cards to match)
-const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 100, top: 0.38, bottom: 0.96, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
+// (cardW 116, from 100: the surname's room on the one-row card went from 40px to 56, so "Richardson" and "Bogdanovic"
+// are no longer cut to RICHAR… and BOGDAN…. cardH + gap: a card's box and the least room between two rows' middles:
+// a side's rows keep to the field and, where the field is too short for the drawn spacing (a 667 phone), spread evenly
+// over what there is; they were laid over each other there and the bottom row ran under the footer on every phone)
+const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.96, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
 const DB_FIGURE_SCALE = 0.86
 
 // QB anchor positions
@@ -709,6 +713,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         .sort((a, b) => (arm(a) !== arm(b) ? (arm(a) ? -1 : 1) : arm(a) ? out(a) - out(b) : a.ay - b.ay))
       list.forEach((z, i) => { rows[z.type] = APP_BKT.top + (APP_BKT.bottom - APP_BKT.top) * (list.length > 1 ? i / (list.length - 1) : 0.5) })
       if (list[0] && arm(list[0]) && !list[0].noDot) top.add(list[0].type)
+      rows[`order-${side}`] = zones.filter(z => z.side === side && types.includes(z.type)).map(z => z.type).sort((a, b) => rows[a] - rows[b])
     }
     rows.top = top
     return rows
@@ -752,7 +757,17 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
       const { W, H, fx, fy, scale } = bounds
       const dotX = ((fx + zone.ax * scale) / W * 100 - 50) * bucketScale + 50
       const dotY = ((fy + zone.ay * scale) / H * 100 - 50) * bucketScale + 50
-      const cardY = (appRows?.[zone.type] ?? zone.cy) * 100
+      // the row, kept inside the field and clear of its neighbours (see APP_BKT)
+      const rowFit = () => {
+        const order = appRows?.[`order-${zone.side}`], at = order?.indexOf(zone.type) ?? -1
+        if (at < 0 || !(H > 0)) return appRows?.[zone.type] ?? zone.cy
+        const half = (APP_BKT.cardH / 2 + 2) / H, lo = half, hi = 1 - half, need = (APP_BKT.cardH + APP_BKT.gap) / H
+        const drawn = order.map(ty => Math.min(hi, Math.max(lo, appRows[ty])))
+        if (drawn.every((v, i) => i === 0 || v - drawn[i - 1] >= need - 1e-6)) return drawn[at]
+        const n = order.length, start = Math.max(lo, Math.min(drawn[0], hi - need * (n - 1)))
+        return n > 1 ? start + (hi - start) * at / (n - 1) : drawn[0]
+      }
+      const cardY = rowFit() * 100
       const edge = APP_BKT.cardIn + APP_BKT.cardW
       const lineX = zone.side === 'left' ? edge / W * 100 : (W - edge) / W * 100
       const stub = APP_BKT.stub / W * 100

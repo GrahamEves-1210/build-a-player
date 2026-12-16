@@ -2979,6 +2979,8 @@ a:focus-visible {
    the paint goes on it solid, cut to its outline */
 .sil-img--3d { visibility: hidden; }
 .fig3d-base { z-index: 1; }
+/* the helmet's eye opening, flat and dark over the model's light, as the live figure shows it (lib/fig3d.js visor) */
+.fig3d-visor { fill: var(--fig3d-visor, #070707); }
 .player-fig3d {
   opacity: 1;
   mix-blend-mode: normal !important;
@@ -10757,6 +10759,14 @@ html.is-x-browser .mobile-tab-bar {
   position: relative;
   z-index: 1;
 }
+/* the close key (Simulate Season's team spin: back to the build until the wheel is spun; the card had no way out) */
+.tpm-x {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tpm-x:active { transform: scale(.94); }
 .tpm-card {
   background: var(--bg-raised);
   border: 1px solid var(--border);

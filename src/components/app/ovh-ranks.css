@@ -51,9 +51,10 @@
   border-radius: var(--bap-r-1) var(--bap-r-1) 0 0; background: color-mix(in srgb, var(--medal) 13%, var(--bap-s1));
   border: 1px solid color-mix(in srgb, var(--medal) 40%, transparent); border-bottom: 0;
 }
+/* (each block holds its place, its number and the word under it: third's word was cut by a 70px block) */
 .lbd-pod-spot--1 .lbd-pod-block { height: 104px; }
-.lbd-pod-spot--2 .lbd-pod-block { height: 84px; }
-.lbd-pod-spot--3 .lbd-pod-block { height: 70px; }
+.lbd-pod-spot--2 .lbd-pod-block { height: 94px; }
+.lbd-pod-spot--3 .lbd-pod-block { height: 86px; }
 .lbd-pod-rank { font-family: var(--bap-display); font-weight: 400; font-size: 26px; line-height: 1; color: var(--medal); }
 .lbd-pod-spot--1 .lbd-pod-rank { font-size: 32px; }
 .lbd-pod-val { display: grid; justify-items: center; font-family: var(--bap-display); font-size: 20px; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
@@ -73,3 +74,13 @@
 .lbd-pin .lbd-me-rank { font-size: 36px; }
 .lbd-pin .lbd-me-val { font-size: 26px; }
 @media (min-width: 900px) { .lbd-pin { left: 50%; transform: translateX(-50%); } }
+/* the app's tab bar has an angled top edge: the pin's floor runs on down behind it, so no slice of a row shows
+   between the pinned line and the bar */
+html.is-app .lbd-pin::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 48px; background: var(--bap-bg); pointer-events: none; }
+/* a long stat line (a Daily Grid season: yards and touchdowns, points, rebounds and assists) sits under the name in
+   the app, not beside it, where it cut a username to three letters */
+html.is-app .lbd-row.has-line { grid-template-rows: auto auto; row-gap: 0; }
+html.is-app .lbd-row.has-line > .lbd-rank, html.is-app .lbd-row.has-line > .lbd-av, html.is-app .lbd-row.has-line > .lbd-val { grid-row: 1 / span 2; }
+html.is-app .lbd-row.has-line > .lbd-name { grid-column: 3 / span 2; grid-row: 1; align-self: end; }
+html.is-app .lbd-row.has-line > .lbd-sub-val { grid-column: 3 / span 2; grid-row: 2; align-self: start; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+

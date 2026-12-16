@@ -1164,6 +1164,10 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
     url('/footballbackground-soft.webp') center 70% / cover;
 }
 .ag-screen--bucket .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/footballbackground-soft.webp') center 70% / cover; }
+/* the card's photo is the day's sport, whichever game it's read in: the arena on a basketball day, the stadium on a
+   football day (a basketball challenge sat over a football field, or over a ballpark in baseball; audit 12-15) */
+.ag-challenge.ag-challenge--bucket .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/bucketbackground.webp') center 70% / cover; }
+.ag-challenge.ag-challenge--nfl .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/footballbackground-soft.webp') center 70% / cover; }
 .ag-challenge-hero .ag-eyebrow { color: var(--bap-accent-ink); }
 .ag-challenge-title { font-family: var(--ag-display); font-size: var(--bap-d-1, 36px); line-height: .95; text-transform: uppercase; }
 .ag-challenge-sub { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-2); max-width: 34ch; }
@@ -1803,6 +1807,8 @@ html:is(.is-app, .app-look) .auth-label { font-family: var(--ag-font) !important
 html:is(.is-app, .app-look) .auth-input { border-radius: var(--bap-r-1, 5px) !important; min-height: 48px; border-color: var(--bap-rule) !important; background: var(--bap-s1) !important; }
 html:is(.is-app, .app-look) .auth-input:focus { border-color: var(--bap-accent-ink) !important; box-shadow: none !important; }
 html:is(.is-app, .app-look) :is(.auth-apple, .auth-discord) { border-radius: var(--bap-r-1, 5px) !important; box-shadow: none !important; }
+/* (the app shows Apple's button over Discord's: the pair is one height and one weight, not 48px over 42px) */
+html.is-app .auth-discord { height: 48px; padding-top: 0; padding-bottom: 0; font-size: 16px; font-weight: 600; }
 html:is(.is-app, .app-look) :is(.auth-discord-note, .auth-forgot-note, .auth-or, .auth-forgot) { font-size: 13.5px !important; color: var(--bap-text-3) !important; }
 html:is(.is-app, .app-look) .auth-forgot { color: var(--bap-accent-ink) !important; }
 html:is(.is-app, .app-look) .auth-submit {
@@ -1934,6 +1940,12 @@ html:is(.is-app, .app-look) .about-section-title { font-family: var(--ag-font) !
 .ag-coll-sport svg { display: none; }
 .ag-coll-sport b { font-family: var(--ag-display); font-weight: 400; font-size: 18px; letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums; }
 .ag-coll-sport small { font-family: var(--ag-display); font-size: 14px; letter-spacing: 0; margin-left: -4px; }
+/* the app's Cards (audit 12-15): the four sports and the four rarities sit two by two (they wrapped two, two, three and
+   one), and nothing on a set or a card is under 13px */
+html.is-app .ag-coll-sports, html.is-app .ag-coll-rar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+html.is-app .ag-set-kind-sub { font-size: 13px; }
+html.is-app .ag-screen .ag-ct-rar { font-size: 13px; letter-spacing: 1.2px; }
+html.is-app .ag-screen .ag-ct-tag { font-size: 13px; }
 .ag-ct-sport { position: absolute; top: 5px; left: 5px; width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.55); }
 .ag-sets-group { display: flex; flex-direction: column; gap: 8px; }
 .ag-sets-h { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; font-family: var(--ag-font); font-size: var(--bap-l-2, 23px); letter-spacing: 2.5px; line-height: 1; color: var(--bap-text-1); }
@@ -2281,6 +2293,7 @@ html.bap-reduce-motion .sm-pulse.is-glide .sm-pulse-dot, html.bap-reduce-motion 
 @media (max-width: 768px) {
   html:is(.is-app, .app-look) .mobile-build .sil-wrap.sil-wrap--app-bkt { width: 100%; margin: 0; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-card { width: 100px !important; transform: translateY(-50%) scale(1) !important; border-radius: 9px; border: 1px solid rgba(249,115,22,.35); background: rgba(10,7,5,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  html:is(.is-app, .app-look) .sil-wrap--app-bkt:not(.sil-wrap--st) .cz-card { width: 116px !important; }   /* (basketball's and the batter's two columns: Silhouette.jsx APP_BKT.cardW; the striker's and the pitcher's own layout keeps 100) */
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left  { left: 4px !important; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-right { right: 4px !important; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left.cz-invisible, html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left.cz-hidden { transform: translateY(-50%) translateX(-8px) scale(.96) !important; }
@@ -2731,6 +2744,18 @@ html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal
       to get rid of this screen") */
 html:not(.is-app) .auth-overlay { overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; }
 html:not(.is-app) .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+/*    The app as well: on a phone 667 tall Create Account is taller than the screen, and centred with no scroll its
+      close key sat above the top of the screen, out of reach (the sheet's own top was cut on 844 too). The sheet now
+      starts under the status bar and the layer scrolls; the close key stays at the top of the screen as it scrolls
+      (sticky inside the sheet, taking no room: the negative margins are its old corner, 14px in from the top right).
+      The room under the status bar is a spacer, not the layer's padding, so the key's resting place and the place it
+      sticks are the same line however the browser measures a sticky offset */
+html.is-app .auth-overlay { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 0; overflow-y: auto; overscroll-behavior: contain; }
+html.is-app .auth-overlay { scrollbar-width: none; }
+html.is-app .auth-overlay::-webkit-scrollbar { display: none; }   /* (no bar taking 6px off one side of a centred sheet) */
+html.is-app .auth-overlay::before { content: ''; flex: 0 0 max(var(--safe-top), 16px); }
+html.is-app .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+html.is-app .auth-modal > .auth-close:first-child { position: sticky !important; top: calc(max(var(--safe-top), 16px) + 14px); right: auto; z-index: 3; margin: -18px -14px -26px auto; }
 /* 3. A page that ends with the site footer (the season pages, the build screen) and is not an app-look screen, which
       pads for the rail itself: the footer brings the rail's room. The wiki scrolls itself: the same at its end */
 html:not(.is-app) .splash-site-footer:not(.ag-home *, .ag-screen *) { border-bottom: var(--web-rail, 0px) solid transparent; }
@@ -4496,6 +4521,7 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .drop-slots .ag-slot { min-width: 0; padding: 3px 0 2px; }
 .drop-slots .ag-slot-lbl { font-size: 9.5px; letter-spacing: .3px; }
 .drop-slots .ag-slot-val { font-size: 13px; min-height: 14px; }
+.drop-slots .ag-slot.is-blind .ag-slot-lbl { color: #fff; }   /* (GRADES OFF: a filled slot in the hidden chips' grey, its name in white) */
 .drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #04140e); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px color-mix(in srgb, var(--fb-btn-bot) 35%, transparent); }
 .drop-bar-spin:not(:disabled):active { transform: scale(.96); }
 .drop-bar-spin.is-pick { background: linear-gradient(180deg, #ffe39a, #f5c542); color: #1d1503; animation: drop-pick 1.6s ease-in-out infinite; }
@@ -5335,6 +5361,9 @@ html.bap-reduce-motion :is(.ss-overlay, .ss-sheet, .ss-img, .ss-skel) { animatio
 
 /* Daily: the streak ladder (3 / 7 / 21 / 60) */
 .ag-streak-track .ag-milestone { padding-inline: 4px; min-width: 0; }
+/* (the app: a reward's name has two lines' room on every card, so ETERNAL FLAME wrapping doesn't drop that card's
+   last two lines below its neighbours'; audit 12-15) */
+html.is-app .ag-streak-track .ag-milestone-name { min-height: 26px; display: grid; align-content: center; }
 .ag-streak-track .ag-milestone-day { font-size: 13px; letter-spacing: 1.5px; }
 .ag-streak-track .ag-milestone-name { font-size: 13px; letter-spacing: .8px; text-align: center; overflow-wrap: anywhere; }
 .ag-streak-track .ag-milestone-prize .ip-reel, .ag-streak-track .ag-milestone-prize .ip-ent { transform: translate(-50%, -50%) scale(.5); }
@@ -7073,6 +7102,7 @@ html.app-look .navbar .logo-text.logo-text--small { font-size: 16px; }
    the moment the drop-down opens or is dragged, the bar's pill goes and the drop-down's own slides out from under it.
    The bar's pill takes taps and drags 16px below it (an invisible reach, the bar's own handlers) */
 .drop-bar.is-open .drop-bar-grab, html:has(.drop-sheet[data-moving]) .drop-bar-grab { opacity: 0; transition: none; }
+.drop-bar.is-done:not(.is-open) .drop-bar-grab { display: none; }   /* (a finished build's bar opens nothing, and it is shorter: the handle sat on the bottom of the middle tiles) */
 @media (max-width: 768px) { html.app-look:not(.is-app) .game-layout.ag-drop .drop-bar::after { content: ''; position: absolute; left: 30%; right: 30%; top: 100%; height: 16px; } }
 
 /* Phones (website): the drop-down sticks to the page like the bar does, instead of being fixed to the screen, so when an iPhone
@@ -8525,6 +8555,15 @@ html:is(.is-app, .app-look) .share-icons-grid { gap: var(--bap-gap, 8px); }
 html:is(.is-app, .app-look) .share-icon-btn { border-radius: var(--bap-r-1, 5px); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
 @media (hover: hover) and (pointer: fine) { html:is(.is-app, .app-look) .share-icon-btn:hover { transform: none; background: var(--bap-s3); } }
 html:is(.is-app, .app-look) .share-icon-circle { border-radius: var(--bap-r-1, 5px); }
+/* The app: Share the Build was 871 tall on an 844 screen and did not scroll, under the tab bar (its close key cut at
+   the top, off the screen on a 667 phone; the second row of share keys behind the dock). Here it sits over the dock
+   like the app's sheets do, the picture is cut to the room there is so the whole card fits with its close key on
+   screen, and the layer scrolls if a phone is still too short. The website has its own rule for this (the rail's). */
+html.is-app .share-overlay { z-index: 1300; align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--safe-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+html.is-app .share-modal { margin: auto; }
+html.is-app .share-card-preview-wrap { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+html.is-app .share-card-preview { width: auto; max-width: 100%; max-height: max(240px, calc(100dvh - var(--safe-top, 0px) - env(safe-area-inset-bottom, 0px) - 338px)); }
+html.is-app .share-card-preview-skeleton { width: min(318px, calc((100dvh - 338px) * 1080 / 1350)); }
 html:is(.is-app, .app-look) .share-icon-copy { background: var(--bap-fill-hi); color: #fff; border: 0; }
 html:is(.is-app, .app-look) .share-icon-label { font-family: var(--bap-label); font-size: 15px; font-weight: 400; letter-spacing: 1.6px; text-transform: uppercase; color: var(--bap-text-2); }
 

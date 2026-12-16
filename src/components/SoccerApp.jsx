@@ -978,7 +978,7 @@ export default function SoccerApp() {
       </div>
 
       {!parked && IS_APP && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={SOCCER_ATTR} />}
-      {!parked && showTeamSpin && <Suspense fallback={null}><SoccerTeamSpin pool={pool} isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} /></Suspense>}
+      {!parked && showTeamSpin && <Suspense fallback={null}><SoccerTeamSpin pool={pool} isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} onClose={() => setShowTeamSpin(false)} /></Suspense>}
       {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><PickerClose onClose={() => setSquadPick(false)}><SoccerTeamSpin pool={squad?.pool === 'alltime' ? 'alltime' : 'current'} isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam teams={squad?.pool === 'alltime' ? null : SOCCER_CLUBS} eyebrow="Squad Builder" /></PickerClose></Suspense>}
       {!parked && customModal}
 

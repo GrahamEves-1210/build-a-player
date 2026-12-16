@@ -1,4 +1,5 @@
 import { useProgress, claimAch, achStats, rewardText } from '../../lib/progress'
+import { IS_APP } from '../../lib/platform'
 import { XpIco } from './GainIcons'
 import { ACHIEVEMENTS, ACH_GROUPS } from '../../lib/achievements'
 import { itemById } from '../../lib/cosmetics'
@@ -43,7 +44,7 @@ export default function AppAchievements({ onClose }) {
     <div className="ag-screen ovh-sticky">
       <div className="ag-screen-head">
         <div>
-          <span className="ag-eyebrow">LIFETIME GOALS</span>
+          {!IS_APP && <span className="ag-eyebrow">LIFETIME GOALS</span>}   {/* (the app: no label over the title) */}
           <h1 className="ag-h1">Achievements</h1>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -84,7 +85,7 @@ export default function AppAchievements({ onClose }) {
                 </span>
                 {unlocked && !claimed
                   ? <button className="ach-claim" onClick={e => claim(a, e.currentTarget)}>CLAIM</button>
-                  : <span className="ach-reward">{claimed ? <span className="ach-done-tag">CLAIMED</span> : <span>{now.toLocaleString()}/{a.goal.toLocaleString()}</span>}{p.signedIn ? <span className="gain"><XpIco /> <b>+{a.xp}</b>{a.coins ? <>, <span className="coin-ico coin-ico--sm" /> <b>+{a.coins}</b></> : null}</span> : <span>SIGN IN</span>}</span>}
+                  : <span className="ach-reward">{claimed ? <span className="ach-done-tag">CLAIMED</span> : <span>{now.toLocaleString()}/{a.goal.toLocaleString()}</span>}{p.signedIn ? <span className="gain"><XpIco /> <b>+{a.xp}</b>{a.coins ? <>, <span className="coin-ico coin-ico--sm" /> <b>+{a.coins}</b></> : null}</span> : <button className="ach-signin" onClick={signIn}>SIGN IN</button>}</span>}
               </div>
             )
           })}

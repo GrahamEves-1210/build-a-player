@@ -207,6 +207,10 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-sechead::after { content: ''; order: 2; flex: 1; min-width: 16px; }   /* a spacer only: the end items sit on the right, no rule after the title */
 .bap-sechead > :is(b, .bap-sechead-n) { order: 3; font-family: var(--bap-display); font-weight: 400; font-size: .74em; letter-spacing: 0; color: var(--bap-text-3); font-variant-numeric: tabular-nums; }
 .bap-sechead > :is(a, button, .bap-sechead-end) { order: 3; }
+/* a head with a control at its end (the season's MOMENTS switch): the control keeps its width and a name too long for
+   the row beside it takes a second line ("ALL-TIME REGULAR SEASON" pushed the switch off the right of a phone) */
+.bap-sechead > .bap-sechead-end { flex: none; }
+.bap-sechead:has(> .bap-sechead-end) > span:first-child { min-width: 0; white-space: normal; line-height: 1.12; text-wrap: balance; }
 /* the small one, inside a panel or between lists (Blacktop's RECENT GAMES) */
 .bap-sechead--sm { gap: 10px; margin: 0; font-size: 15px; letter-spacing: 2.6px; }
 @media (min-width: 1024px) { .bap-sechead:not(.bap-sechead--sm) { margin: 14px 0 16px; font-size: 28px; } }
@@ -321,6 +325,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 }
 @media (hover: hover) and (pointer: fine) { .bap-btn--primary:not(:disabled):hover { background: var(--bap-btn-fill); filter: brightness(1.06); } }
 .bap-btn--lg { height: 56px; font-size: var(--bap-l-1); letter-spacing: 2.6px; }
+@media (max-width: 480px) { .bap-btn--lg.is-long { font-size: 19px; letter-spacing: 1.6px; } .bap-btn--lg.is-xlong { font-size: 17px; letter-spacing: 1.2px; } }   /* (a long label on a phone: sim/SimKit.jsx PrimaryButton) */
 .bap-btn--sm { height: 40px; padding: 0 14px; border-radius: 10px; font-size: var(--bap-l-4); letter-spacing: 1.8px; }
 .bap-btn--block { display: flex; width: 100%; }
 .bap-btn--square { flex: 0 0 auto; width: 64px; padding: 0; flex-direction: column; gap: 3px; font-size: var(--bap-l-6); letter-spacing: 1.6px; }   /* Share beside SIMULATE */

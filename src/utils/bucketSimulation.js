@@ -423,6 +423,9 @@ export function runBucketSimulation(build, types, team, position = 'guard', rngS
   const EE = team?.career ? team.eraEnv ?? null : null
   const ovr = calcBucketOVR(build, types, position, false, EE?.ovrW ?? null)
   const isAllTime = gameMode === 'all-time'
+  // (held for the owner, 12-16: reading the All-Time league against its own average (ALLTIME_LEVEL above, as a squad's
+  // season does) fixes standings with nine 60-win teams in a conference, but it drops most All-Time builds' win totals
+  // by a lot (LAC about 60 to about 38), which moves the All-Time records. One word to switch: ALLTIME_LEVEL)
   const simRatings  = isAllTime ? ALLTIME_TEAM_RATINGS : TEAM_RATINGS
   const simConfElite = isAllTime ? ALLTIME_CONF_ELITE : CONF_ELITE
   // Career passes its own team (1–10 scale, moved by the roster and the year's events)

@@ -144,7 +144,7 @@ function TeamReel({ items, spinning, onStop, label, pool }) {
 // `pool`: 'current' (a club) or 'alltime' (a nation). Normal builds spin the sides in the build; Sandbox (or
 // anyTeam) any of them. Pick lists them to choose from. `teams`: the clubs to deal (a build's: the Champions
 // League's 36; Squad Builder hands in the domestic leagues' clubs).
-export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected, build = {}, anyTeam = false, eyebrow = null, teams = null }) {
+export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected, build = {}, anyTeam = false, eyebrow = null, teams = null, onClose = null }) {
   const tapGuard = useTapGuard()
   const all = teams ?? (pool === 'alltime' ? WC_NATIONS : UCL_CLUBS)
   const word = pool === 'alltime' ? 'Nation' : 'Club'
@@ -167,6 +167,7 @@ export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected,
   return (
     <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
       <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={style}>
+        {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>}
         <div className="tpm-eyebrow">{eyebrow ?? (pool === 'alltime' ? 'The World Cup' : 'Simulate Season')}</div>
         <div className="tpm-heading">{mode === 'pick' ? `Pick a ${word}` : `Spin a ${word}`}</div>
         <div className="tpm-mode-tabs">

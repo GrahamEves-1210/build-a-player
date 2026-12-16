@@ -62,7 +62,9 @@ html .sil-wrap.sl-lt .cz-card.sl-card {
   font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-style: italic; text-transform: uppercase; color: #fff;
   font-size: var(--fit, 24px); line-height: 1.06; letter-spacing: .01em; white-space: nowrap; width: max-content; max-width: none; padding-right: .12em;
 }
-.sl-lt .sla-name[data-over] .sla-last { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* a surname still too long at the smallest size takes a second line (at its hyphen if it has one) rather than lose
+   its end to an ellipsis: ANUDIKE-UZO…, ANTETO… */
+.sl-lt .sla-name[data-over] .sla-last { width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1; }
 .sl-lt .sla-open { white-space: nowrap; font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 18px; letter-spacing: .2em; color: rgba(255, 255, 255, .36); padding-top: 2px; }
 
 /* the grade, on a tile in its colour */
