@@ -16,8 +16,10 @@ export const VISORS = {
   dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M636.1 182.4L596.5 185.7L548.3 186.8L494.2 185.7L458.3 182.6L458.3 186.0L459.9 201.0L461.0 203.3L461.0 208.6L463.0 216.9L471.1 226.1L476.1 230.3L480.0 232.5L490.6 236.4L508.4 239.8L531.8 241.4L561.1 241.7L577.8 241.2L599.0 238.9L608.2 236.7L618.0 232.5L628.6 222.2L631.1 219.1L633.3 214.7Z',
     art: { href: '/fig3d/dl/front.webp', x: 406.4, y: 112.7, w: 260.07, h: 208.5, face: 'M450.7 179.6L643.1 179.6L640.3 233.9L627.7 256.2L622.2 284.1L598.5 309.2L580.3 314.8L530.2 314.8L507.9 307.8L477.2 284.1L468.8 256.2L454.9 233.9Z' } },
   lb: { vb: [1005, 1267], keys: ['playRecognition'], skin: 'leadership', d: 'M482.7 119.4L483.0 125.0L485.4 139.1L490.4 152.9L490.4 157.5L487.0 157.8L487.0 160.6L491.3 161.2L491.6 162.4L501.4 165.8L504.8 165.8L505.1 164.3L510.6 164.3L523.8 167.3L544.1 169.2L580.4 169.2L595.1 168.0L612.3 164.9L627.0 160.6L631.7 156.0L637.5 142.2L639.6 133.2L640.9 130.8L639.3 121.0L636.9 119.1L629.2 119.1L624.3 120.3L501.4 119.4L494.7 116.3L485.7 116.0Z',
-    art: { href: '/fig3d/lb/front.webp', x: 463.32, y: 88.09, w: 203.65, h: 167.10, face: 'M479.9 115.7L644.2 115.7L645.8 163.3L633.5 191.0L615.1 215.6L590.5 238.6L533.7 238.6L510.6 221.7L492.2 197.1L478.4 166.4Z' } },
-  db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M266.5 132.0L278.0 147.1L284.9 153.6L293.6 154.5L312.9 160.5L350.0 163.2L363.3 154.0L372.5 134.8L376.7 129.7L377.1 119.1L347.7 115.5L326.6 115.5L312.4 111.3L269.3 112.3Z' },
+    art: { href: '/fig3d/lb/front.webp', shade: true, x: 463.32, y: 88.09, w: 203.65, h: 167.10, face: 'M479.9 115.7L644.2 115.7L645.8 163.3L633.5 191.0L615.1 215.6L590.5 238.6L533.7 238.6L510.6 221.7L492.2 197.1L478.4 166.4Z' } },
+  // (solid: a lens you cannot see through, owner 12-16)
+  db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], solid: true, d: 'M265.6 132.4L277.2 148.3L280.9 151.9L284.2 154.7L294.9 156.6L312.2 161.9L350.8 164.7L364.8 155.0L373.8 135.8L378.1 130.2L378.4 119.4L377.5 118.4L349.1 115.0L326.8 115.0L313.4 110.8L270.5 111.5L269.0 111.8L268.6 112.7L265.8 130.0Z',
+    art: { href: '/fig3d/db/front.webp', x: 236.21, y: 82.67, w: 156.51, h: 141.28, shade: true, face: 'M280.1 155.9L353.3 164.7L351.9 173.4L340.9 188.8L318.2 190.3L312.3 189.5L283.1 170.5Z' } },
   k: { vb: [1199, 1312], keys: ['clutch'], d: 'M666.3 160.9L664.0 156.3L657.1 155.2L627.2 156.3L612.3 164.4L534.2 160.9L530.7 183.9L534.2 189.6L551.4 189.6L575.5 201.1L618.0 201.1L630.7 196.5L657.1 194.2L665.1 180.4Z' },
 }
 // The drawn face sits over the model's light, the neck under it: the same skin colour came out redder and darker on
@@ -57,8 +59,8 @@ export function VisorLens({ fig, build }) {
         </linearGradient>
       </defs>
       {v.art && faceSkin && <path d={v.art.face} fill={neckTone(warmSkin(faceSkin))} />}
-      {v.art && faceSkin && v.skin && <path d={v.art.face} fill={`url(#${id}-brim)`} />}
-      <path d={v.d} fill="#0a0d12" opacity="0.5" stroke="#0a0d12" strokeWidth="2" strokeLinejoin="round" />
+      {v.art?.shade && faceSkin && <path d={v.art.face} fill={`url(#${id}-brim)`} />}
+      <path d={v.d} fill={v.solid ? '#15171c' : '#0a0d12'} opacity={v.solid ? 1 : 0.5} stroke="#0a0d12" strokeWidth="2" strokeLinejoin="round" />
       <g clipPath={`url(#${id}-lens)`}>
         <rect x={x} y={y} width={w} height={h} fill={`url(#${id}-sky)`} />
         <polygon points={`${x + w * 0.58},${y} ${x + w * 0.74},${y} ${x + w * 0.56},${y + h} ${x + w * 0.4},${y + h}`} fill="#fff" opacity="0.2" />
