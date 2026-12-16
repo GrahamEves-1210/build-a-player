@@ -541,6 +541,9 @@ function Coach({ sport }) {
     const handFoot = handR.top + Math.min(handR.height * 0.62, handR.height - 8) + 84
     if (p.pos.top < handFoot && handFoot + bh <= (view.floor ?? window.innerHeight) - 8) p = { ...p, pos: { ...p.pos, top: handFoot } }
   }
+  // the quit key with the tip put away: clear of the build's OVR panel and its key (tutorial.css .is-over-build)
+  const foot = shown(document.querySelector('.rcf'))
+  const pill = IS_APP && foot && foot.top > window.innerHeight * 0.45 ? { bottom: Math.round(window.innerHeight - foot.top + 8) } : undefined   // (the app's build screen; the website's is as it was)
   return (
     <div className="tut-coach" aria-live="polite">
       {showBubble && r && !noRoom && (
@@ -565,7 +568,7 @@ function Coach({ sport }) {
           </div>
         </div>
       ) : step !== 'gone' && (
-        <button type="button" className="tut-skip tut-skip--pill" onClick={() => askQuit()}>Quit tutorial</button>
+        <button type="button" className={`tut-skip tut-skip--pill${pill ? ' is-over-build' : ''}`} style={pill} onClick={() => askQuit()}>Quit tutorial</button>
       )}
     </div>
   )
