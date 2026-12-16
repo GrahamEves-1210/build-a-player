@@ -222,10 +222,10 @@ export default function DLFigureOverlay({ build, fig3d = null, numberNudgePx = n
         {/* The team logo on each side of the shell, turned with the curve and clipped to the helmet's outline */}
         {has(H) && helmetTeam && !NO_HELMET_LOGO.has(helmetTeam) && (
           <g clipPath="url(#dl-helmet-clip)" style={{ pointerEvents: 'none' }}>
-            <g transform={fig3d ? "translate(452, 78) rotate(11) scale(.48, .86)" : "translate(428, 70) rotate(-10) scale(.6, 1)"}>
+            <g transform="translate(428, 70) rotate(-10) scale(.6, 1)">
               <image href={`/logos/${helmetTeam}.png`} x="-57" y="-57" width="114" height="114" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
-            <g transform={fig3d ? `translate(602, 76) rotate(-11) scale(${APP_ART ? '' : '-'}.48, .86)` : `translate(650, 66) rotate(10) ${APP_ART ? 'scale(.6, 1)' : 'scale(-.6, 1)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
+            <g transform={`translate(650, 66) rotate(10) ${APP_ART ? 'scale(.6, 1)' : 'scale(-.6, 1)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
               <image href={`/logos/${helmetTeam}.png`} x="-57" y="-57" width="114" height="114" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
             </g>
           </g>

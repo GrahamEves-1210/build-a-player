@@ -175,14 +175,6 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
           <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={build?.['size']} place={teamNickname} x={224} y={411} size={96} transform="rotate(3, 224, 422)" id="wrf" cover={shapesOf(PROCESSED_SVG, ['right arm', 'left arm', 'rigth glove', 'left glove', 'ball'])} style={{ opacity: has('size') ? 0.9 : 0, transition: 'opacity 0.5s ease' }} />
         </g>
 
-        {/* The lit figure: the team's logo on the side of the shell he shows, cut to the helmet, as on the quarterback */}
-        {fig3d && has('awareness') && build.awareness.team && !String(build.awareness.team).startsWith('cfb/') && !NO_HELMET_LOGO.has(build.awareness.team) && (<>
-          <defs><clipPath id="wr3d-helmet" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['helmet']) }} /></defs>
-          <g clipPath="url(#wr3d-helmet)" style={{ pointerEvents: 'none' }}>
-            <image href={`/logos/${build.awareness.team}.png`} x="-19" y="-19" width="38" height="38" transform="translate(308 173) rotate(20) scale(.86, 1)" />
-          </g>
-        </>)}
-
         {/* Captain's patch (Career): upper right chest, the viewer's left */}
         <CaptainPatch cap={captainIn(build)} color={tc('size')} color2={build?.['size']?.teamColor2} transform={CAPTAIN_AT} />
 

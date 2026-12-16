@@ -309,7 +309,7 @@ export default function DBFigureOverlay({ build, fig3d = null, numberNudgePx = n
                 {/* turned 10deg and squeezed to 70% about its right-centre (274.5, 71): an SVG
                     transform rather than CSS with transform-box, so every browser places it alike */}
                 <image href={`/logos/${helmetTeam}.png`} x="159.5" y="13.5" width="115" height="115"
-                  transform={fig3d ? "translate(294 74) rotate(-3) scale(0.5 0.86) translate(-274.5 -71)" : "translate(274.5 71) rotate(10) scale(0.7 1) translate(-274.5 -71)"}
+                  transform="translate(274.5 71) rotate(10) scale(0.7 1) translate(-274.5 -71)"
                   style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
               </g>
             </g>
