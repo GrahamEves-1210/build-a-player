@@ -47,7 +47,11 @@ import { KothQueue } from './koth.js'
 // the daily Trait Auction tournament: its hub, a day's bracket (tourney.js)
 import { TourneyHub, handleTourney, tourneyCron } from './tourney.js'
 import { corsFor } from './submit.js'
-export { AuctionQueue, AuctionRoom, CompeteQueue, CompeteRoom, Games, BtLiveRoom, KothQueue, TourneyHub }
+// SIXTY FEET (the online baseball duel): its lobby (sixty.js), its rooms (sixtyRoom.js), the weekly prizes (sixtyWeek.js)
+import { SixtyLobby } from './sixty.js'
+import { SixtyRoom } from './sixtyRoom.js'
+import { paySixtyWeek } from './sixtyWeek.js'
+export { AuctionQueue, AuctionRoom, CompeteQueue, CompeteRoom, Games, BtLiveRoom, KothQueue, TourneyHub, SixtyLobby, SixtyRoom }
 
 const BUILD_SECS = 180
 const PRACTICE_BUILD_SECS = 600
@@ -113,7 +117,7 @@ const reject = ws => { send(ws, { t: 'taken', why: 'seat' }); try { ws.close(100
 export default {
   // #leaderboards on Discord: the Daily at midnight New York, the Weekly Cup on Mondays (leaderboards.js, wrangler.toml [triggers])
   // (and the daily tournament's hub, woken so its alarm is set: tourney.js)
-  async scheduled(event, env, ctx) { ctx.waitUntil(postLeaderboards(env, new Date(event.scheduledTime))); ctx.waitUntil(tourneyCron(env)); ctx.waitUntil(payBlacktopWeek(env, new Date(event.scheduledTime))) },
+  async scheduled(event, env, ctx) { ctx.waitUntil(postLeaderboards(env, new Date(event.scheduledTime))); ctx.waitUntil(tourneyCron(env)); ctx.waitUntil(payBlacktopWeek(env, new Date(event.scheduledTime))); ctx.waitUntil(paySixtyWeek(env, new Date(event.scheduledTime))) },
   async fetch(req, env) {
     const url = new URL(req.url)
     if (url.pathname === '/health') return new Response('ok')
@@ -160,6 +164,12 @@ export default {
     const bl = url.pathname.match(/^\/btlive\/room\/([A-Z0-9]{6})$/)
     // (a room the queue made is already where it is; a dev room is made here, by its first player's call, near him)
     if (bl) { if (!env.BTLIVE_ROOM) return new Response('not found', { status: 404 }); const hint = hintFor([geoOf(req, false)]); return env.BTLIVE_ROOM.get(env.BTLIVE_ROOM.idFromName(bl[1]), hint ? { locationHint: hint } : undefined).fetch(req) }
+    // Sixty Feet: the lobby (where each line came in from, so it makes each room near its two: place.js), the rooms,
+    // and the hub's LIVE NOW list (the one at /games: its entries are kind 'sixty', with no size, which Blacktop's menu skips)
+    if (url.pathname === '/sixty/lobby') return env.SIXTY_LOBBY ? env.SIXTY_LOBBY.get(env.SIXTY_LOBBY.idFromName('sixty')).fetch(withGeo(req)) : new Response('not found', { status: 404 })
+    if (url.pathname === '/sixty/games') return env.GAMES ? env.GAMES.get(env.GAMES.idFromName('blacktop')).fetch(req) : new Response('not found', { status: 404 })
+    const sx = url.pathname.match(/^\/sixty\/room\/([A-Z0-9]{6})$/)
+    if (sx) return env.SIXTY_ROOM ? env.SIXTY_ROOM.get(env.SIXTY_ROOM.idFromName(sx[1])).fetch(req) : new Response('not found', { status: 404 })
     const m = url.pathname.match(/^\/room\/([A-Z0-9]{6})$/)
     // (where each line came in from: a 1v1 / 2v2 played live has its Blacktop Live room made near them, place.js)
     if (m) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(withGeo(req))

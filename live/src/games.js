@@ -22,7 +22,7 @@ const PER_SIZE = 12                // the most one mode lists
 const MAX_GAMES = 120
 const COUNT_STALE_MS = 3 * 60 * 1000   // a queue that hasn't posted for three minutes is empty (a redeploy drops them)
 const COUNT_EVERY_MS = 3000            // the menus hear the counts at most this often
-const COUNT_KEY = /^(cp|au):[a-z]{2,8}-[a-z]{2,8}(-[a-z]{2,8})?$|^bt:([123]|koth)$/   // (soccer's: cp:soccer-st-current / -alltime; baseball's: cp:baseball-bat-current … cp:baseball-pit-alltime)
+const COUNT_KEY = /^(cp|au):[a-z]{2,8}-[a-z]{2,8}(-[a-z]{2,8})?$|^bt:([123]|koth)$|^sx:1$/   // (sx:1: Sixty Feet's lobby)   // (soccer's: cp:soccer-st-current / -alltime; baseball's: cp:baseball-bat-current … cp:baseball-pit-alltime)
 
 const sizeOf = v => (v === 1 || v === 2 ? v : 3)
 const scoreOf = s => (Array.isArray(s) && s.length === 2 && s.every(n => Number.isInteger(n) && n >= 0 && n <= 99) ? [s[0], s[1]] : null)
@@ -107,7 +107,14 @@ export class Games {
       await this.state.storage.delete(`g:${code}`)
     } else {
       if (!this.games.has(code) && this.games.size >= MAX_GAMES) return
-      const g = {
+      // (Sixty Feet's games: kind 'sixty' and no size (Blacktop's menu groups by size and passes them by), the inning
+      // in place of a possession)
+      const sixty = b.kind === 'sixty'
+      const g = sixty ? {
+        code, kind: 'sixty', started: Number(b.started) || Date.now(), score: scoreOf(b.score), inning: Math.max(1, Math.min(99, b.inning | 0)), half: b.half === 1 ? 1 : 0,
+        outs: Math.max(0, Math.min(2, b.outs | 0)), home: b.home === 1 ? 1 : 0, watchers: Math.max(0, b.watchers | 0), ts: Date.now(),
+        players: (Array.isArray(b.players) ? b.players : []).slice(0, 2).map(p => ({ name: str(p?.name, 24) || 'Guest', uid: str(p?.uid, 64) || null, cos: cosOf(p?.cos), cpu: !!p?.cpu })),
+      } : {
         code, size: sizeOf(b.size), started: Number(b.started) || Date.now(), score: scoreOf(b.score), pn: Math.max(0, b.pn | 0),
         watchers: Math.max(0, b.watchers | 0), ts: Date.now(),
         players: (Array.isArray(b.players) ? b.players : []).slice(0, 6).map(p => ({
@@ -131,7 +138,7 @@ export class Games {
   // newest first in each mode; ts (the last check-in) lets the menu drop one that goes quiet
   list() {
     const all = [...this.games.values()].sort((a, b) => b.started - a.started)
-    const games = [1, 2, 3].flatMap(size => all.filter(g => g.size === size).slice(0, PER_SIZE))
+    const games = [...[1, 2, 3].flatMap(size => all.filter(g => !g.kind && g.size === size).slice(0, PER_SIZE)), ...all.filter(g => g.kind === 'sixty').slice(0, PER_SIZE)]
     return { t: 'games', now: Date.now(), games }
   }
   broadcast() {

@@ -15,3 +15,9 @@ export const competeDelta = ({ place, humans = 1, forfeit = false }) =>
 // Blacktop (1v1, 2v2, 3v3 on the live server): a win, a loss, the MVP; practice moves nothing
 export const blacktopDelta = ({ won, mvp = false, forfeit = false, bots = false }) =>
   (bots ? 0 : forfeit ? FORFEIT_RATING : (won ? 20 : -12) + (mvp ? 5 : 0))
+// SIXTY FEET (the online baseball duel, live/src/sixtyRoom.js): a win +20, a loss -12, a shutout win +5 more, a
+// forfeit -20, a tie (the wall clock's last resort) 0. farm: the 4th or later ranked game today between the same two
+// accounts moves nothing (src/lib/sixty/tune.js FARM_CAP); practice moves nothing (bots)
+export const SIXTY_RATING = { win: 20, loss: -12, shutout: 5, forfeit: FORFEIT_RATING, tie: 0 }
+export const sixtyDelta = ({ won, forfeit = false, shutout = false, tie = false, farm = false, bots = false }) =>
+  (bots || farm || (tie && !forfeit) ? 0 : forfeit ? SIXTY_RATING.forfeit : won ? SIXTY_RATING.win + (shutout ? SIXTY_RATING.shutout : 0) : SIXTY_RATING.loss)
