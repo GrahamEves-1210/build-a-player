@@ -4,7 +4,9 @@
 // board tabs or Practice rows. Flip to true to ship it. On the dev server it's on.
 // (its own tiny file so Home can read it without loading the baseball rosters)
 // (owner 12-15: on the dev server it's simply on, no address flag; ?baseball=0 turns it off there to see the locked tile)
-const BASEBALL_DEV = typeof location !== 'undefined' && !!import.meta.env?.DEV && !/[?&]baseball=0\b/.test(location.search)
+// (owner 12-16: baseball is paused and off, the dev server included; its button keeps its chained look. ?baseball=1 turns
+// it on for one visit on the dev server, for whoever picks the work back up)
+const BASEBALL_DEV = typeof location !== 'undefined' && !!import.meta.env?.DEV && /[?&]baseball=1\b/.test(location.search)
 const BASEBALL_SHIPPED = false   // (the real switch: true ships baseball)
 export const BASEBALL_LIVE = BASEBALL_SHIPPED || BASEBALL_DEV
 // Until it ships the sport picker's tile wears its locked look (the chains, CHRISTMAS EVE), on the dev server too
