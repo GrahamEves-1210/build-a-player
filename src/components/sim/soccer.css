@@ -7,7 +7,7 @@
 
 .so-crest { flex: none; object-fit: contain; }
 .so-crest--txt { display: inline-grid; place-items: center; border-radius: 50%; background: var(--bap-s3); font-family: var(--bap-label); font-size: 13px; letter-spacing: .5px; color: var(--bap-text-2); }
-.so-aside { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; color: var(--bap-text-3); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+.so-aside { display: block; font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; line-height: 1.15; color: var(--bap-text-3); text-transform: uppercase; text-align: right; max-width: 58vw; }   /* (it wraps: "KNOCKOUT PLAY-OFF, SECOND LEG" on one line ran off the right of a phone beside the cup's name) */
 .so-notes { margin: 0; font-family: var(--bap-body); font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--bap-text-2); }
 .so-notes b { color: var(--bap-text-1); }
 .so-more { align-self: flex-start; }

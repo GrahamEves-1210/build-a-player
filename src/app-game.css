@@ -2275,6 +2275,7 @@ html.bap-reduce-motion .sm-pulse.is-glide .sm-pulse-dot, html.bap-reduce-motion 
 @media (max-width: 768px) {
   html:is(.is-app, .app-look) .mobile-build .sil-wrap.sil-wrap--app-bkt { width: 100%; margin: 0; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-card { width: 100px !important; transform: translateY(-50%) scale(1) !important; border-radius: 9px; border: 1px solid rgba(249,115,22,.35); background: rgba(10,7,5,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  html:is(.is-app, .app-look) .sil-wrap--app-bkt:not(.sil-wrap--st) .cz-card { width: 116px !important; }   /* (basketball's and the batter's two columns: Silhouette.jsx APP_BKT.cardW; the striker's and the pitcher's own layout keeps 100) */
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left  { left: 4px !important; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-right { right: 4px !important; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left.cz-invisible, html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left.cz-hidden { transform: translateY(-50%) translateX(-8px) scale(.96) !important; }
