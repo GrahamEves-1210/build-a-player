@@ -132,6 +132,17 @@ html.bap-reduce-motion .ap2-pick { animation: none; }
 /* the sports: Home's own tiles, two by two (the Setup sheet's) */
 html.is-app .ap2-pick .ag-home.aps-sport .ag-sport { grid-auto-rows: 56px; }
 html.is-app .ap2-pick .ag-home.aps-sport .ag-sport-btn { height: 56px !important; }
+/* four live sports in one row (with baseball still SOON the tiles sit two by two and fit as they are): each name whole in its tile (BASKETBALL was cut at 390 and 430, three of four at 375): a
+   smaller ball, a tighter gap and the name a step down; the tile's own height, cut and colours are as they were */
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-btn { gap: 4px; padding: 0 3px; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-ico { width: 16px; height: 16px; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-ico svg { width: 16px; height: 16px; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt { flex: 0 1 auto; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt b { font-size: 14px !important; letter-spacing: 0 !important; white-space: nowrap; }
+@media (max-width: 380px) {
+  html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) :is(.ag-sport-ico, .ag-sport-ico svg) { width: 14px; height: 14px; }
+  html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt b { font-size: 13px !important; }
+}
 /* Quick Build: a full-width card, the pool's jerseys at its right */
 .ap2-quick-wrap { display: block; }
 .ap2-pick .ap2-quick { display: block; width: 100%; min-height: 0 !important; height: 128px;
