@@ -1,7 +1,7 @@
 // Football's green for code that draws (canvas) or needs a plain colour: reads the CSS tokens in styles/bap-ui.css
 // (--fb-green and the shades mixed from it), resolved to rgb() so canvas gets a colour it can parse. Read it when
 // drawing, so a change to the token shows up everywhere.
-export const FB_GREEN = '#004bd4'   // (the blue try, owner 12-16; it was '#00C28A': keep in step with --fb-green in styles/bap-ui.css)
+export const FB_GREEN = '#00C28A'
 
 let probe = null
 export function cssColor(name, fallback = FB_GREEN) {
