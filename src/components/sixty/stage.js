@@ -141,6 +141,30 @@ function cam(view, o, cyF) { const C = camOf(view, o); C.F = o.F * Math.min(view
 // mitt shows where he sets up. The hitter stands at the side of the frame.
 export const batCam = view => cam(view, { x: 0, y: 1.05, z: -3.0, pitch: -0.01, F: 1100 }, 0.33)
 const pitCam = (view, hand) => cam(view, { x: hand > 0 ? -0.62 : 0.62, y: 2.7, z: 27.5, yaw: Math.PI, pitch: 0.035, F: 1320 }, 0.27)
+// THE BOARD's picture (board.jsx): the plate from behind the catcher, low and on a long lens, the plate and both boxes
+// in chalk on the dirt at the bottom of the frame, the infield and the mound beyond. The zone's frame floats over it,
+// drawn by the board just above the plate, as wide as the zone is to the plate. Held still: drawn once a state.
+export function plateCam(view) {
+  const C = camOf(view, { x: 0, y: 2.3, z: -5.4, pitch: 0.22, F: 400 })
+  const frameH = Math.min(view.h * 0.6, view.w * 0.5 * 1.2), plateW = frameH / 1.2 / 1.16
+  C.F = plateW * Math.hypot(5.83, 2.3) / 0.432; C.vx = view.w / 2; C.cy = 0
+  const q = P(C, 0, 0, 0.22)
+  C.cy = Math.round(view.h * 0.86 - q.y)
+  return C
+}
+export function drawPlate(ctx, st, view) {
+  const s = st.s, C = plateCam(view)
+  if (!s) { ctx.fillStyle = '#060a12'; ctx.fillRect(0, 0, view.w, view.h); return C }
+  const Pt = pitSeat(s), A = arsenalFor(s)
+  const usSeat = st.me === 'watch' ? 0 : st.me
+  const K = uniforms(view, s.home === usSeat)
+  const kitOf = seat => (seat === usSeat ? K.us : K.them)
+  const teamOf = seat => (seat === usSeat ? [view.colors.us, view.colors.trim] : [view.colors.them, view.colors.themTrim ?? '#f4efe6'])
+  staticPark(ctx, view, C, 'sx-plate', { team: teamOf(s.home), noBoard: true })
+  const pLook = dressB(kitOf(Pt), st.men[Pt], { front: true, glove: A.hand > 0 ? 'R' : 'L', capLetter: (nm(st, Pt) || 'G')[0], name: null })
+  baller(ctx, C, 0, RUBBER + 0.2, BP.stand, pLook, { y: MOUND_H })
+  return C
+}
 // the broadcast's high angle from behind home, turned toward the ball (in 2.5-degree steps, so the park bakes once a play)
 function playCam(view, phi) {
   const yaw = Math.round(clamp(phi * 0.55, -26, 26) / 2.5) * 2.5 * Math.PI / 180, D = 15

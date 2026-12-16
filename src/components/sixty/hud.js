@@ -57,7 +57,8 @@ export function drawHud(ctx, st, view, now, o = {}) {
     if (role === 'bat' && ui.aim) reticle(ctx, st, C, now, ui)
     if (role === 'pit' && ui.aim) pitcherAim(ctx, st, C, now, ui)
   }
-  scoreBug(ctx, st, view, now, o)
+  // (the turn screen's TV: the score bug and the call are the page's own, ScoreBug and the lower third)
+  if (!o.tv) scoreBug(ctx, st, view, now, o)
   // the spin, picked up at the read point (the hitter's own screen)
   if (role === 'bat' && C && p && !r && now >= p.rel) {
     const f = (now - p.rel) / p.path.T
@@ -68,7 +69,7 @@ export function drawHud(ctx, st, view, now, o = {}) {
   }
   // the walk-up bug: who's up, and his day so far
   if (st.win && !r && !p && s.count.b === 0 && s.count.s === 0 && st.walkUpAt != null && now - st.walkUpAt < T.WALK_UP + 900) walkUp(ctx, st, view, now - st.walkUpAt)
-  if (r && now >= r.at) resultHud(ctx, st, view, now, r, o.tv)
+  if (r && now >= r.at && !o.tv) resultHud(ctx, st, view, now, r, o.tv)
   stamp(ctx, st, view, now)
   if (st.halfCard) halfCard(ctx, st, view, now)
   if (st.fin) finalCard(ctx, st, view, now)
