@@ -10,9 +10,9 @@ FIGS = {   # ref px -> figure units: x0, y0, units across the 1254 px photo (scr
              out=[(78, 285), (76, 450), (96, 505), (133, 565), (146, 640), (146, 715), (200, 760), (214, 835), (252, 864), (302, 916), (366, 964), (432, 1005), (520, 1032), (700, 1032), (784, 1005), (836, 964), (890, 892), (938, 835), (948, 760), (958, 700), (962, 620), (992, 540), (1008, 470), (1004, 285)]),
   'lb': dict(x0=372.40, y0=-48.60, span=385.19, face='dl', seed=(600, 620), box=(335, 522, 905, 735), mouth=(529, 722),
              out=[(296, 445), (296, 560), (312, 650), (318, 705), (332, 762), (350, 795), (398, 872), (468, 932), (522, 980), (700, 988), (772, 942), (852, 862), (902, 792), (918, 705), (934, 650), (958, 560), (955, 445)]),
-  'db': dict(x0=236.21, y0=40.21, span=183.59, face='dl', seed=(600, 650), mouth=(495, 845), mscale=1.0,
+  'db': dict(x0=236.21, y0=40.21, span=183.59, face='model', seed=(600, 650),   # (face 'model': the opening is left clear, the figure's own lit face shows)
              box=[(200, 470), (530, 468), (630, 498), (985, 522), (990, 620), (915, 805), (805, 865), (515, 845), (310, 810), (188, 645)],
-             out=[(0, 350), (250, 347), (265, 345), (440, 345), (530, 290), (880, 290), (900, 380), (1010, 380), (1068, 430), (1068, 650), (1015, 765), (1005, 905), (905, 1045), (800, 1115), (565, 1200), (560, 1254), (400, 1254), (395, 1185), (40, 975), (15, 865), (0, 860)]),
+             out=[(0, 350), (250, 347), (265, 345), (440, 345), (530, 290), (880, 290), (900, 380), (1010, 380), (1068, 430), (1068, 650), (1015, 765), (1005, 905), (905, 1045), (800, 1115), (565, 1195), (540, 1190), (420, 1136), (320, 1086), (30, 946), (15, 865), (0, 860)]),
 }
 fig = sys.argv[1]; C = FIGS[fig]
 ref = cv2.imread(sys.argv[2]).astype(np.float32); H, W = ref.shape[:2]
@@ -48,15 +48,17 @@ if C['face'] == 'own':
     a = a * (1 - ks) + ks * np.clip(1 - V / ref_v, 0, 1) * (reg > 0)                       # ...with the shading as its alpha
 else:
     a = a * (1 - ks)                                                                       # ...and left out
-    d = cv2.imread(sys.argv[3], cv2.IMREAD_UNCHANGED)[485:645, 414:639, 3].astype(np.float32) / 255   # DL's mouth, between its bars
-    ms = C.get('mscale', 0.75); d = cv2.resize(d, None, fx=ms, fy=ms, interpolation=cv2.INTER_AREA); h, w = d.shape
-    d = np.clip(d - np.percentile(d, 55), 0, 1)                                            # the lips and their shadow only, not the face's flat tone
-    f = np.zeros((h, w), np.float32); f[14:-14, 14:-14] = 1; d *= cv2.GaussianBlur(f, (0, 0), 7)
-    mx, my = C['mouth']; a[my:my + h, mx:mx + w] = np.maximum(a[my:my + h, mx:mx + w], d * (ks[my:my + h, mx:mx + w] > 0.5))
+    if C['face'] == 'dl':
+        d = cv2.imread(sys.argv[3], cv2.IMREAD_UNCHANGED)[485:645, 414:639, 3].astype(np.float32) / 255   # DL's mouth, between its bars
+        ms = C.get('mscale', 0.75); d = cv2.resize(d, None, fx=ms, fy=ms, interpolation=cv2.INTER_AREA); h, w = d.shape
+        d = np.clip(d - np.percentile(d, 55), 0, 1)                                        # the lips and their shadow only, not the face's flat tone
+        f = np.zeros((h, w), np.float32); f[14:-14, 14:-14] = 1; d *= cv2.GaussianBlur(f, (0, 0), 7)
+        mx, my = C['mouth']; a[my:my + h, mx:mx + w] = np.maximum(a[my:my + h, mx:mx + w], d * (ks[my:my + h, mx:mx + w] > 0.5))
 a = a * (1 - lens / 255.)
 if C['face'] != 'own':                                                                     # hairlines the outline leaves across open skin
     solid = cv2.dilate(cv2.morphologyEx((a > 0.2).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), np.ones((5, 5), np.uint8))
-    keep = np.zeros_like(a); my0, mx0 = C['mouth'][1], C['mouth'][0]; keep[my0:my0 + 170, mx0:mx0 + 230] = 1
+    keep = np.zeros_like(a)
+    if 'mouth' in C: my0, mx0 = C['mouth'][1], C['mouth'][0]; keep[my0:my0 + 170, mx0:mx0 + 230] = 1
     a = a * np.maximum(solid, keep)
 bx0, by0, bw, bh = cv2.boundingRect(OUT)
 out = np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8)[by0:by0 + bh, bx0:bx0 + bw]
