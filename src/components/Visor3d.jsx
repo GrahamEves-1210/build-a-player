@@ -19,6 +19,9 @@ export const VISORS = {
   db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M266.5 132.0L278.0 147.1L284.9 153.6L293.6 154.5L312.9 160.5L350.0 163.2L363.3 154.0L372.5 134.8L376.7 129.7L377.1 119.1L347.7 115.5L326.6 115.5L312.4 111.3L269.3 112.3Z' },
   k: { vb: [1199, 1312], keys: ['clutch'], d: 'M666.3 160.9L664.0 156.3L657.1 155.2L627.2 156.3L612.3 164.4L534.2 160.9L530.7 183.9L534.2 189.6L551.4 189.6L575.5 201.1L618.0 201.1L630.7 196.5L657.1 194.2L665.1 180.4Z' },
 }
+// The drawn face sits over the model's light, the neck under it: the same skin colour came out redder and darker on
+// the face. The light's own lift, added by hand, so mouth and neck read as one skin.
+const neckTone = hex => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); return m ? `rgb(${[0, 2, 4].map(i => Math.min(255, parseInt(m[1].slice(i, i + 2), 16) + 20)).join(',')})` : hex }
 const OFF = typeof location !== 'undefined' && /[?&]novisor/.test(location.search)   // (dev: the bare model, for measuring the opening)
 const boxOf = d => {
   const n = d.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2)
@@ -46,7 +49,7 @@ export function VisorLens({ fig, build }) {
           <stop offset="1" stopColor="#9db4d4" stopOpacity="0.14" />
         </linearGradient>
       </defs>
-      {v.art && <path d={v.art.face} fill={warmSkin(v.keys.map(k => build?.[k]?.skinColor).find(Boolean) || '#8a5a3c')} />}
+      {v.art && <path d={v.art.face} fill={neckTone(warmSkin(v.keys.map(k => build?.[k]?.skinColor).find(Boolean) || '#8a5a3c'))} />}
       <path d={v.d} fill="#0a0d12" opacity="0.5" stroke="#0a0d12" strokeWidth="2" strokeLinejoin="round" />
       <g clipPath={`url(#${id}-lens)`}>
         <rect x={x} y={y} width={w} height={h} fill={`url(#${id}-sky)`} />
