@@ -109,12 +109,13 @@ function scoreBug(ctx, st, view, now, o) {
   ctx.font = `13px ${LABEL}`
   ctx.fillStyle = 'rgba(6,9,13,.72)'; rr(ctx, x0, y + hh + 2, ctx.measureText(sub.join('  ')).width + 18, 15, 3); ctx.fill()
   text(ctx, sub.join('  '), x0 + 6, y + hh + 10, { font: LABEL, size: 13, align: 'left', color: DIM, track: 0.8 })
+  // (only a line in trouble gets a tag: WEAK, AWAY while the CPU covers his calls, RECONNECTING)
   if (o.net) {
     let nx = x0 + 92
     for (const seat of [away, s.home]) {
       const q = o.net[seat]
-      if (!q) continue
-      const word = q === 'reconnecting' ? 'RECONNECTING' : up(q), bad = q === 'weak' || q === 'reconnecting'
+      if (!q || q === 'good' || q === 'excellent') continue
+      const word = q === 'reconnecting' ? 'RECONNECTING' : q === 'away' ? 'AWAY' : up(q), bad = true
       ctx.font = `13px ${LABEL}`
       const tw = ctx.measureText(`${short(st.names?.[seat], 8)} ${word}`).width + 12
       ctx.fillStyle = bad ? 'rgba(200,16,46,.85)' : 'rgba(6,9,13,.7)'; rr(ctx, nx, y + hh + 2, tw, 15, 3); ctx.fill()
@@ -221,8 +222,8 @@ function resultHud(ctx, st, view, now, r) {
     const t = `EXIT VELO ${Math.round(res.contact.ev)} MPH  ·  LAUNCH ${Math.round(res.contact.la ?? 0)}°${pl?.dist ? `  ·  ${Math.round(pl.dist / 0.3048)} FT` : ''}`
     ctx.font = `14px ${LABEL}`
     const tw = ctx.measureText(t).width + 20
-    ctx.fillStyle = INK; rr(ctx, w / 2 - tw / 2, 62, tw, 22, 3); ctx.fill()
-    text(ctx, t, w / 2, 73.5, { font: LABEL, size: 14, track: 0.8, color: '#f2f2ee' })
+    ctx.fillStyle = INK; rr(ctx, w / 2 - tw / 2, 100, tw, 22, 3); ctx.fill()
+    text(ctx, t, w / 2, 111.5, { font: LABEL, size: 14, track: 0.8, color: '#f2f2ee' })
   }
   // THE CALL: both secret calls, revealed (0.9 s in, held to the end of the beat)
   if (a >= 500 && r.call?.pit && r.call?.bat && res.kind !== 'ibb') theCall(ctx, st, view, a - 500, r, hand)

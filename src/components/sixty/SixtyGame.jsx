@@ -110,8 +110,8 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
           st.final(m, now); setWin(null); setFin(m)
           break
         }
-        case 'net': setNet(n => ({ ...n, [m.seat]: m.q })); break
-        case 'away': setNet(n => ({ ...n, [m.seat]: 'reconnecting' })); break
+        case 'net': setNet(n => (n[m.seat] === 'away' ? n : { ...n, [m.seat]: m.q })); break
+        case 'away': setNet(n => ({ ...n, [m.seat]: 'away' })); break
         case 'back': setNet(n => ({ ...n, [m.seat]: null })); break
         default: break
       }
@@ -263,7 +263,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
         ctx.setTransform(view.px, 0, 0, view.px, 0, 0)
         try { drawStage(ctx, st, view, now) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
         octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ov.width, ov.height); octx.setTransform(hudPx, 0, 0, hudPx, 0, 0)
-        try { drawHud(octx, st, view, now, { batCam, net: room?.practice ? null : netRef.current }) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
+        try { drawHud(octx, st, view, now, { batCam, net: room?.practice ? null : (source.state?.() === 'live' || !Number.isInteger(st.me) ? netRef.current : { ...netRef.current, [st.me]: 'reconnecting' }) }) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
         for (const f of st.fx) { if (f.startsWith('h:')) haptic(f.slice(2)); else sfx(f) }
         st.fx.length = 0
       }

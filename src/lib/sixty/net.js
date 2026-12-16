@@ -102,6 +102,8 @@ export function wrapNet(net) {
   const offNet = net.on(m => {
     if (dead || !m || typeof m.t !== 'string') return
     const t = nowMs(); heard = t
+    // the room's round-trip probe: answered at once (its lag check for the swing)
+    if (m.t === 'sp') { net.send({ t: 'spr', c: m.c }); return }
     if (m.t === 'pong') {
       const sent = Number(m.c)
       if (Number.isFinite(sent)) {
@@ -130,6 +132,9 @@ export function wrapNet(net) {
     PQ.push({ c, rtt: null }); while (PQ.length && c - PQ[0].c > 6000) PQ.shift()
     net.send({ t: 'ping', c, r: rtt ? Math.round(rtt) : undefined, q: quality() })
   }, T.PING_EVERY)
+  // back from the background (the phone locked, another app): tell the room at once rather than waiting for a ping
+  const vis = () => { if (!dead && typeof document !== 'undefined' && document.visibilityState === 'visible') { net.send({ t: 'back' }); net.send({ t: 'ping', c: nowMs(), r: rtt ? Math.round(rtt) : undefined, q: quality() }) } }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', vis)
   return {
     practice: false,
     on(f) { subs.add(f); return () => subs.delete(f) },
@@ -141,7 +146,7 @@ export function wrapNet(net) {
     state: () => (net.link === 'live' || !net.link ? 'live' : 'connecting'),
     // the snapshot so far, as if it had just come (the screen mounts after the room's first messages)
     start() { const sn = net.snap?.(); if (sn) queueMicrotask(() => { if (!dead) { if (Number.isFinite(sn.clock?.now) && !off) off = sn.clock.now - nowMs(); emit(sn) } }) },
-    close() { dead = true; clearInterval(ping); offNet?.(); subs.clear() },
+    close() { dead = true; clearInterval(ping); offNet?.(); subs.clear(); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', vis) },
   }
 }
 
