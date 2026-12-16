@@ -22,9 +22,12 @@ import { arsenalOf5 } from './arsenal.js'
  */
 /**
  * Batting line, per seat (booked to sixty_stats: pa, ab, h, hr, bb, k, rbi).
- * @typedef {{pa:number, ab:number, h:number, b2:number, b3:number, hr:number, bb:number, k:number, rbi:number, r:number, sb:number, cs:number}} BatLine
+ * @typedef {{pa:number, ab:number, h:number, b2:number, b3:number, hr:number, bb:number, k:number, rbi:number, r:number, sb:number, cs:number, g:number, gp:number, gs:number, gb:number}} BatLine
+ *   (the reads, RULES_V 2: g his guesses, gp the pitch right, gs the spot right, gb both right. READ = gp / g)
  * Pitching line, per seat (booked as bf, outs, k_p, bb_p, r_p, hr_p).
- * @typedef {{bf:number, outs:number, h:number, r:number, bb:number, k:number, hr:number, pitches:number}} PitLine
+ * @typedef {{bf:number, outs:number, h:number, r:number, er:number, bb:number, k:number, hr:number, pitches:number, g:number, gp:number, gs:number, gb:number}} PitLine
+ *   (er: earned runs: every run but an extra inning's automatic runner's. The reads against him: g the hitters'
+ *   guesses on his pitches, gp / gs / gb what they got right. FOOLED = (g − gp) / g. ERA = er × 27 / outs per 9 innings)
  */
 /**
  * The whole game, as the room keeps it (and saves after every pitch).
@@ -66,10 +69,11 @@ import { arsenalOf5 } from './arsenal.js'
  * @property {?{b:number, s:number, n:number}} qc   this plate appearance's quick count (the count it opened at, and
  *                                     the n pitches it skipped); null before the first
  * @property {number} qcFor            the plate appearance (pa) the quick count was set for (openPA)
+ * @property {number} ghosts           an extra inning's automatic runners still on base (their runs are unearned)
  */
 
-const batLine = () => ({ pa: 0, ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0, rbi: 0, r: 0, sb: 0, cs: 0 })
-const pitLine = () => ({ bf: 0, outs: 0, h: 0, r: 0, bb: 0, k: 0, hr: 0, pitches: 0 })
+const batLine = () => ({ pa: 0, ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0, rbi: 0, r: 0, sb: 0, cs: 0, g: 0, gp: 0, gs: 0, gb: 0 })
+const pitLine = () => ({ bf: 0, outs: 0, h: 0, r: 0, er: 0, bb: 0, k: 0, hr: 0, pitches: 0, g: 0, gp: 0, gs: 0, gb: 0 })
 
 /**
  * A new game. home: the seat that bats last (omit it for the seeded coin flip, shown on the intro).
@@ -86,7 +90,7 @@ export function newMatch({ seed, cards, home }) {
     box: { bat: [batLine(), batLine()], pit: [pitLine(), pitLine()] },
     plays: [], ended: null, winner: null, leavers: [],
     stock: { max: [STOCK.max, STOCK.max], power: [STOCK.power, STOCK.power] },
-    used: [{}, {}], spots: [{}, {}], sat: [{}, {}], qc: null, qcFor: -1,
+    used: [{}, {}], spots: [{}, {}], sat: [{}, {}], qc: null, qcFor: -1, ghosts: 0,
   }
 }
 export const newGame = newMatch   // (the spec's name for it)
@@ -186,6 +190,16 @@ export function applyResult(s0, res) {
       const k = bc?.swing === 'guess' ? bc.sit : bc?.swing === 'away' ? 'AWAY' : 'TAKE'
       s.sat[B][k] = (s.sat[B][k] ?? 0) + 1
     }
+    // the reads: his guess, and what it got right (his batting line, and the pitcher's line against)
+    if (bc?.swing === 'guess') {
+      const rd = res.read ?? {}
+      for (const L of [bl, pl]) {
+        L.g = (L.g ?? 0) + 1
+        if (rd.type) L.gp = (L.gp ?? 0) + 1
+        if (rd.spot) L.gs = (L.gs ?? 0) + 1
+        if (rd.type && rd.spot) L.gb = (L.gb ?? 0) + 1
+      }
+    }
     if (s.shaken[P] > 0) s.shaken[P]--
     s.last = res.pitch ? { type: res.pitch.type, mph: res.pitch.mph, x: res.pitch.to.x, y: res.pitch.to.y } : s.last
   } else s.pn++
@@ -195,6 +209,10 @@ export function applyResult(s0, res) {
     if (!n) return
     s.score[B] += n; s.line[B][s.inning - 1] = (s.line[B][s.inning - 1] ?? 0) + n
     pl.r += n; bl.r += n; if (rbi) bl.rbi += n
+    // (an automatic runner's run is unearned: the lead runners score first)
+    const ghost = Math.min(n, s.ghosts ?? 0)
+    s.ghosts = (s.ghosts ?? 0) - ghost
+    pl.er = (pl.er ?? 0) + n - ghost
   }
   const out = n => { s.outs += n; pl.outs += n }
   const paDone = () => { s.pa++; s.count = { b: 0, s: 0 }; s.last = null; bl.pa++; pl.bf++; s.ms += T.WALK_UP }
@@ -247,6 +265,8 @@ export function applyResult(s0, res) {
     if (trail) { s.bases[1] = true; s.bases[0] = false }
   }
   // a walk-off: the home side ahead in the bottom of the last inning or later ends it at once
+  // (an automatic runner put out, or picked off, is no longer one to score: never more of them than men on base)
+  if (s.ghosts) s.ghosts = Math.min(s.ghosts, s.bases.filter(Boolean).length)
   if (s.half === 1 && s.inning >= INNINGS && s.score[s.home] > s.score[awayOf(s)]) return endGame(s, 'walkoff', s.home)
   if (s.outs >= OUTS) return endHalf(s)
   return s
@@ -303,6 +323,7 @@ function endHalf(s) {
   s.outs = 0; s.count = { b: 0, s: 0 }; s.last = null; s.halfPn = s.pn
   // extras: the automatic runner on second (from the 5th, on first and second)
   s.bases = s.inning > INNINGS ? (s.inning >= XTRA_TWO_FROM ? [true, true, false] : [false, true, false]) : [false, false, false]
+  s.ghosts = s.bases.filter(Boolean).length
   return s
 }
 
@@ -372,11 +393,12 @@ export function forfeit(s0, seat, kind = 'forfeit') {
 
 /**
  * The booking summary (live/src/sixtyRoom.js book(), book_sixty_game, sixty_stats).
- * @returns {{ended, winner, home, score, line, hits, innings, shutout, lines: Array<{seat, bat:BatLine, pit:PitLine, won:boolean}>}}
+ * @returns {{ended, winner, home, score, line, hits, innings, shutout, lines: Array<{seat, bat:BatLine, pit:PitLine, won:boolean, lost:boolean}>}}  (batRates / pitRates: the numbers shown)
  */
 export function boxScore(s) {
   const innings = Math.max(s.line[0].length, s.line[1].length)
-  const lines = [0, 1].map(seat => ({ seat, bat: { ...s.box.bat[seat] }, pit: { ...s.box.pit[seat] }, won: s.winner === seat }))
+  // (every field there, 0 where an older saved state hasn't one)
+  const lines = [0, 1].map(seat => ({ seat, bat: { ...batLine(), ...s.box.bat[seat] }, pit: { ...pitLine(), ...s.box.pit[seat] }, won: s.winner === seat, lost: s.winner === 1 - seat }))
   return {
     ended: s.ended, winner: s.winner, home: s.home, score: [...s.score], hits: [...s.hits], innings,
     line: [0, 1].map(seat => Array.from({ length: innings }, (_, i) => s.line[seat][i] ?? (i < s.line[seat].length ? 0 : null))),
@@ -384,6 +406,21 @@ export function boxScore(s) {
     lines,
   }
 }
+
+/**
+ * A line's numbers as the results screen and the stat table show them (one game's box line, or career totals in the
+ * same shape). AVG and READ to three places (.312), IP as baseball writes it (2.1 = two and a third), ERA over 9
+ * innings (null with no outs), FOOLED the share of hitters' guesses that missed the pitch.
+ */
+export function batRates(b) {
+  const x = { ...batLine(), ...b }
+  return { ab: x.ab, h: x.h, hr: x.hr, bb: x.bb, k: x.k, rbi: x.rbi, avg: x.ab ? x.h / x.ab : null, read: x.g ? x.gp / x.g : null, spot: x.g ? x.gs / x.g : null, both: x.g ? x.gb / x.g : null, guesses: x.g }
+}
+export function pitRates(p) {
+  const x = { ...pitLine(), ...p }
+  return { ip: `${Math.floor(x.outs / 3)}.${x.outs % 3}`, outs: x.outs, h: x.h, r: x.r, er: x.er, bb: x.bb, k: x.k, hr: x.hr, era: x.outs ? (x.er * 27) / x.outs : null, fooled: x.g ? (x.g - x.gp) / x.g : null, guesses: x.g }
+}
+export const fmt3 = v => (v == null ? '---' : v >= 1 ? v.toFixed(3) : v.toFixed(3).replace(/^0/, ''))
 
 /**
  * Checks the state is legal (the checks run it after every pitch). Returns a list of problems, empty when fine.

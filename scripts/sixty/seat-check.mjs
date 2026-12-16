@@ -5,7 +5,7 @@
 // agent (C, 3), a forged pitch is dropped, a respin used twice, a spin index used twice and a chip on another seat's
 // spins all fail.
 //   bash scripts/franchise2/run.sh scripts/sixty/seat-check.mjs [--quick]
-import { dealSpin, legalSlotsOrdered, cleanSixty, cleanSide, sixtySeed, sixtyKit, cardOf, FREE_AGENT_VAL, SEED_SLACK } from '../../src/lib/sixty/core.js'
+import { dealSpin, legalSlotsOrdered, cleanSixty, cleanSide, sixtySeed, sixtyKit, cardOf, FREE_AGENT_VAL, SEED_SLACK, practiceCards } from '../../src/lib/sixty/core.js'
 import { hasTrait, isPitchType, PIT_TYPES, BAT_TYPES } from '../../src/data/mlb-attrs.js'
 import { MLB_PITCHERS } from '../../src/data/mlb-pitchers.js'
 import { MLB_BATTERS } from '../../src/data/mlb-batters.js'
@@ -97,6 +97,24 @@ console.log('\n── forgeries')
   // a spin index past the slack
   const far = { [k[0]]: { ...bat[k[0]], spin: { i: BAT_TYPES.length + SEED_SLACK, how: 'spin', d: 0 } } }
   ok(legalSlotsOrdered({ seed: sixtySeed(code, vid, 'bat'), side: 'bat', sent: far }).size === 0, 'a spin past the card\'s spins (9 + 2) is thrown out')
+}
+
+console.log('\n── practice at once (core.js practiceCards: both seats dealt by the engine, the human\'s too)')
+{
+  let chips = 0, legal = 0, full = 0, n = 0
+  for (let g = 0; g < 200; g++) {
+    const p = practiceCards({ code: `PR${g}`, vid: `human${g}`, name: 'Guest' })
+    for (const [i, vid] of p.vids.entries()) for (const side of ['bat', 'pit']) {
+      const L = legalSlotsOrdered({ seed: sixtySeed(p.code, vid, side), side, sent: p.chips[i][side] })
+      chips += Object.keys(p.chips[i][side]).length; legal += L.size
+    }
+    n++
+    if (p.cards.length === 2 && p.cards[0].name === 'Guest' && p.cards[1].name === 'CPU' && p.ovr.every(o => o.bat > 0 && o.pit > 0)) full++
+  }
+  ok(legal === chips, `every chip both seats were dealt is legal on the room's own replay (${legal}/${chips})`)
+  ok(full === n, `each gives both engine cards, named (Guest, CPU), with BAT and PIT OVR (${full}/${n})`)
+  const a = practiceCards({ code: 'SAME', vid: 'v1' }), b = practiceCards({ code: 'SAME', vid: 'v1' })
+  ok(JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(a.chips[0]) !== JSON.stringify(practiceCards({ code: 'OTHER', vid: 'v1' }).chips[0]), 'the same code deals the same cards; another code, others')
 }
 
 console.log(`\n${fails ? `${fails} FAILED` : 'all passed'}`)

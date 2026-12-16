@@ -3,9 +3,12 @@
 -- ════════════════════════════════════════════════════════════════════════════
 -- 1. online_streaks: the mode check takes 'sixty' too (and bump_streak with it)
 -- 2. sixty_games: one row a game (code unique, so a game books once); anyone can read them (recent games, H2H)
--- 3. sixty_stats: each account's career batting and pitching line in the duel (the HR and K boards)
+-- 3. sixty_stats: each account's career batting and pitching line in the duel (the HR and K boards, the stat table):
+--    batting PA AB H 2B 3B HR BB K RBI and the reads (guesses, the pitch right, the spot right, both); pitching BF,
+--    outs, H R ER BB K HR allowed and the reads against him; games, wins, losses
 -- 4. book_sixty_game(p): the game row and both players' lines, in one call. Service key only
--- 5. sixty_h2h(a, b): the series between two accounts (the intro's "LEADS 3-1" / FIRST MEETING)
+-- 5. sixty_h2h(a, b): the series between two accounts (the intro's "LEADS 3-1" / FIRST MEETING); sixty_card(user):
+--    his two career lines, W, L and his streak in one row (the menu's stat table)
 -- 6. mode_weekly(mode, monday) and pay_mode_weekly(mode, monday, prizes): the weekly board by online rating gained in
 --    one mode, and its top-3 prizes as coin_purchases rows (source 'sxweek' for sixty, ref '<mode>week:<monday>:<place>').
 --    blacktop_weekly / pay_blacktop_weekly stay as they are
@@ -79,6 +82,20 @@ create table if not exists public.sixty_stats (
   games int not null default 0, wins int not null default 0,
   updated_at timestamptz not null default now()
 );
+-- (the read numbers, the extra-base hits, earned runs, hits allowed and losses: RULES_V 2's box)
+alter table public.sixty_stats add column if not exists b2     int not null default 0;
+alter table public.sixty_stats add column if not exists b3     int not null default 0;
+alter table public.sixty_stats add column if not exists g      int not null default 0;   -- his guesses
+alter table public.sixty_stats add column if not exists gp     int not null default 0;   -- the pitch right
+alter table public.sixty_stats add column if not exists gs     int not null default 0;   -- the spot right
+alter table public.sixty_stats add column if not exists gb     int not null default 0;   -- both
+alter table public.sixty_stats add column if not exists h_p    int not null default 0;   -- hits allowed
+alter table public.sixty_stats add column if not exists er_p   int not null default 0;   -- earned runs
+alter table public.sixty_stats add column if not exists g_p    int not null default 0;   -- hitters' guesses against him
+alter table public.sixty_stats add column if not exists gp_p   int not null default 0;
+alter table public.sixty_stats add column if not exists gs_p   int not null default 0;
+alter table public.sixty_stats add column if not exists gb_p   int not null default 0;
+alter table public.sixty_stats add column if not exists losses int not null default 0;
 alter table public.sixty_stats enable row level security;
 drop policy if exists "read sixty stats" on public.sixty_stats;
 create policy "read sixty stats" on public.sixty_stats for select to anon, authenticated using (true);
@@ -87,7 +104,8 @@ grant select on public.sixty_stats to anon, authenticated;
 
 -- ── 4. booking ─────────────────────────────────────────────────────────────
 -- p: { code, rules_v, ended, farm, home_uid, away_uid, home_name, away_name, home_runs, away_runs, innings, winner_uid,
---      line, box, cards, plays, secret, lines: [{ uid, won, bat: { pa, ab, h, hr, bb, k, rbi, ... }, pit: { bf, outs, r, bb, k, hr, ... } }] }
+--      line, box, cards, plays, secret, lines: [{ uid, won, lost, bat: { pa, ab, h, b2, b3, hr, bb, k, rbi, g, gp, gs, gb },
+--      pit: { bf, outs, h, r, er, bb, k, hr, g, gp, gs, gb } }] }
 -- Returns true when the game was booked now, false when its code was already in (nothing changes the second time).
 create or replace function public.book_sixty_game(p jsonb)
 returns boolean
@@ -108,20 +126,28 @@ begin
   for l in select * from jsonb_array_elements(coalesce(p->'lines', '[]'::jsonb)) loop
     u := nullif(l->>'uid', '')::uuid;
     continue when u is null or not exists (select 1 from auth.users where id = u);
-    insert into public.sixty_stats as s (user_id, pa, ab, h, hr, bb, k, rbi, bf, outs, k_p, bb_p, r_p, hr_p, games, wins)
+    insert into public.sixty_stats as s (user_id, pa, ab, h, b2, b3, hr, bb, k, rbi, g, gp, gs, gb,
+                                         bf, outs, h_p, k_p, bb_p, r_p, er_p, hr_p, g_p, gp_p, gs_p, gb_p, games, wins, losses)
          values (u,
                  coalesce((l->'bat'->>'pa')::int, 0), coalesce((l->'bat'->>'ab')::int, 0), coalesce((l->'bat'->>'h')::int, 0),
-                 coalesce((l->'bat'->>'hr')::int, 0), coalesce((l->'bat'->>'bb')::int, 0), coalesce((l->'bat'->>'k')::int, 0),
-                 coalesce((l->'bat'->>'rbi')::int, 0),
-                 coalesce((l->'pit'->>'bf')::int, 0), coalesce((l->'pit'->>'outs')::int, 0), coalesce((l->'pit'->>'k')::int, 0),
-                 coalesce((l->'pit'->>'bb')::int, 0), coalesce((l->'pit'->>'r')::int, 0), coalesce((l->'pit'->>'hr')::int, 0),
-                 1, case when (l->>'won')::boolean then 1 else 0 end)
+                 coalesce((l->'bat'->>'b2')::int, 0), coalesce((l->'bat'->>'b3')::int, 0), coalesce((l->'bat'->>'hr')::int, 0),
+                 coalesce((l->'bat'->>'bb')::int, 0), coalesce((l->'bat'->>'k')::int, 0), coalesce((l->'bat'->>'rbi')::int, 0),
+                 coalesce((l->'bat'->>'g')::int, 0), coalesce((l->'bat'->>'gp')::int, 0), coalesce((l->'bat'->>'gs')::int, 0),
+                 coalesce((l->'bat'->>'gb')::int, 0),
+                 coalesce((l->'pit'->>'bf')::int, 0), coalesce((l->'pit'->>'outs')::int, 0), coalesce((l->'pit'->>'h')::int, 0),
+                 coalesce((l->'pit'->>'k')::int, 0), coalesce((l->'pit'->>'bb')::int, 0), coalesce((l->'pit'->>'r')::int, 0),
+                 coalesce((l->'pit'->>'er')::int, coalesce((l->'pit'->>'r')::int, 0)), coalesce((l->'pit'->>'hr')::int, 0),
+                 coalesce((l->'pit'->>'g')::int, 0), coalesce((l->'pit'->>'gp')::int, 0), coalesce((l->'pit'->>'gs')::int, 0),
+                 coalesce((l->'pit'->>'gb')::int, 0),
+                 1, case when (l->>'won')::boolean then 1 else 0 end, case when (l->>'lost')::boolean then 1 else 0 end)
     on conflict (user_id) do update set
-         pa = s.pa + excluded.pa, ab = s.ab + excluded.ab, h = s.h + excluded.h, hr = s.hr + excluded.hr,
-         bb = s.bb + excluded.bb, k = s.k + excluded.k, rbi = s.rbi + excluded.rbi,
-         bf = s.bf + excluded.bf, outs = s.outs + excluded.outs, k_p = s.k_p + excluded.k_p, bb_p = s.bb_p + excluded.bb_p,
-         r_p = s.r_p + excluded.r_p, hr_p = s.hr_p + excluded.hr_p,
-         games = s.games + 1, wins = s.wins + excluded.wins, updated_at = now();
+         pa = s.pa + excluded.pa, ab = s.ab + excluded.ab, h = s.h + excluded.h, b2 = s.b2 + excluded.b2, b3 = s.b3 + excluded.b3,
+         hr = s.hr + excluded.hr, bb = s.bb + excluded.bb, k = s.k + excluded.k, rbi = s.rbi + excluded.rbi,
+         g = s.g + excluded.g, gp = s.gp + excluded.gp, gs = s.gs + excluded.gs, gb = s.gb + excluded.gb,
+         bf = s.bf + excluded.bf, outs = s.outs + excluded.outs, h_p = s.h_p + excluded.h_p, k_p = s.k_p + excluded.k_p,
+         bb_p = s.bb_p + excluded.bb_p, r_p = s.r_p + excluded.r_p, er_p = s.er_p + excluded.er_p, hr_p = s.hr_p + excluded.hr_p,
+         g_p = s.g_p + excluded.g_p, gp_p = s.gp_p + excluded.gp_p, gs_p = s.gs_p + excluded.gs_p, gb_p = s.gb_p + excluded.gb_p,
+         games = s.games + 1, wins = s.wins + excluded.wins, losses = s.losses + excluded.losses, updated_at = now();
   end loop;
   return true;
 end;
@@ -139,6 +165,27 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.sixty_h2h(uuid, uuid) from public;
 grant execute on function public.sixty_h2h(uuid, uuid) to anon, authenticated;
+
+-- his card on the menu: the two career lines (as jsonb, the box's own keys: batting pa ab h b2 b3 hr bb k rbi g gp gs gb;
+-- pitching bf outs h r er bb k hr g gp gs gb), W, L, his streak and best streak. One row, zeros for a player with no
+-- games yet. AVG = h/ab, READ = gp/g, IP = outs/3, ERA = er*27/outs, FOOLED = (g-gp)/g
+create or replace function public.sixty_card(p_user uuid)
+returns table (batting jsonb, pitching jsonb, games int, wins int, losses int, streak int, best int)
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('pa', coalesce(s.pa, 0), 'ab', coalesce(s.ab, 0), 'h', coalesce(s.h, 0), 'b2', coalesce(s.b2, 0),
+                            'b3', coalesce(s.b3, 0), 'hr', coalesce(s.hr, 0), 'bb', coalesce(s.bb, 0), 'k', coalesce(s.k, 0),
+                            'rbi', coalesce(s.rbi, 0), 'g', coalesce(s.g, 0), 'gp', coalesce(s.gp, 0), 'gs', coalesce(s.gs, 0),
+                            'gb', coalesce(s.gb, 0)),
+         jsonb_build_object('bf', coalesce(s.bf, 0), 'outs', coalesce(s.outs, 0), 'h', coalesce(s.h_p, 0), 'r', coalesce(s.r_p, 0),
+                            'er', coalesce(s.er_p, 0), 'bb', coalesce(s.bb_p, 0), 'k', coalesce(s.k_p, 0), 'hr', coalesce(s.hr_p, 0),
+                            'g', coalesce(s.g_p, 0), 'gp', coalesce(s.gp_p, 0), 'gs', coalesce(s.gs_p, 0), 'gb', coalesce(s.gb_p, 0)),
+         coalesce(s.games, 0), coalesce(s.wins, 0), coalesce(s.losses, 0), coalesce(o.streak, 0), coalesce(o.best, 0)
+    from (select p_user as id) u
+    left join public.sixty_stats s on s.user_id = u.id
+    left join public.online_streaks o on o.user_id = u.id and o.mode = 'sixty';
+$$;
+revoke all on function public.sixty_card(uuid) from public;
+grant execute on function public.sixty_card(uuid) to anon, authenticated;
 
 -- ── 6. the weekly board, any mode ──────────────────────────────────────────
 create or replace function public.mode_weekly(p_mode text, p_start date)

@@ -7,6 +7,9 @@
 //   (--server=ws://127.0.0.1:8831 to use a worker already running with
 //    --var SUPABASE_URL:http://127.0.0.1:8832 --var SUPABASE_SERVICE_ROLE_KEY:svc --var SIXTY_LIVE:1 --var SIXTY_BEAT:0.1)
 // Checks:
+//   (every run) the two take QUICK MATCH: both are told who they drew (`found`, the other's name) before `match`
+//   --lobby  the queue alone, no game: a cancel, a drop in the MATCH FOUND count (the other waits on), three devices
+//            where the third waits, a drop while waiting cleaned up at once, and an older app's `seat` still matched
 //   base     one game played to the end; one book_sixty_game; two vs_results 'sixty' (position 'duel'); two rating
 //            bumps with mode 'sixty' (sixtyDelta); two streaks 'sixty'; each player told his rating and streak
 //   --watch  a third socket watches from the first pitch: it never sees a call before `result`, nobody sees the roll
@@ -107,11 +110,10 @@ function player(n, slot) {
       const m = JSON.parse(e.data)
       if (m.t === 'err') { P.err = m; log(`P${n} lobby err ${m.code}`); return }
       if (m.t === 'bumped') { P.bumped = m; log(`P${n} bumped ${m.why ?? ''} ${m.mins ?? ''}`); if (P.onBumped) P.onBumped(m); return }
-      if (m.t === 'lobby' && !asked) {
-        const t1 = m.tables.find(x => x.id === 1)
-        if (!t1.spots[slot]) { asked = true; up(lobby, { t: 'seat', table: 1, spot: slot }) }
-      }
-      if (m.t === 'match') { P.code = m.code; P.match = m; lobby.close(); P.room(m.code) }
+      // one tap: QUICK MATCH (the lobby seats him with whoever is waiting, or makes him the one waiting)
+      if (m.t === 'lobby' && !asked) { asked = true; up(lobby, { t: 'quick' }) }
+      if (m.t === 'found') { P.found = m; P.foundAt = Date.now() }
+      if (m.t === 'match') { P.code = m.code; P.match = m; P.matchAt = Date.now(); lobby.close(); P.room(m.code) }
     }
   }
   P.room = (code, again = false) => {
@@ -212,6 +214,7 @@ function watcher(code) {
 }
 
 // ── run ──
+if (args.includes('--lobby')) { await lobbyRun(); console.log(fails ? `\n${fails} FAILED` : '\nall passed'); bail(fails ? 1 : 0) }
 const ps = [player(0, 'a'), player(1, 'b')]
 ps[0].lobbyJoin()
 await wait(400)
@@ -259,6 +262,7 @@ for (const p of ps) { clearInterval(p.ping); try { p.ws.close() } catch {} }
 try { W?.ws.close() } catch {}
 
 const [A, B] = ps
+ok(ps.every((p, i) => p.found?.opp?.name === `Tester${1 - i}` && p.found.in > 0 && p.matchAt >= p.foundAt), `QUICK MATCH: each was told who he drew before the match (${ps.map(p => p.found?.opp?.name).join(', ')}, in ${A.found?.in} ms)`)
 const fin = A.final
 const s = A.s
 ok(!!fin && !!B.final && fin.winner === B.final.winner && fin.ended === B.final.ended, `both saw the same final (${fin?.ended}, ${s?.score?.join('-')}, ${s?.inning} inn, ${A.results} pitches)`)
@@ -323,3 +327,69 @@ if (WATCH) {
 }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed')
 bail(fails ? 1 : 0)
+
+// ── --lobby: the queue on its own ──
+async function lobbyRun() {
+  let k = 0
+  const client = (label, { seat = null } = {}) => {
+    const vid = `lq${k++}-${Math.random().toString(36).slice(2, 7)}`, key = `k-${vid}`, token = `tok-${vid}`
+    users[token] = { id: `10000000-0000-4000-8000-0000000000${String(k).padStart(2, '0')}`, name: label }
+    const C = { label, vid, msgs: [], has: t => C.msgs.some(m => m.t === t), last: t => [...C.msgs].reverse().find(m => m.t === t) }
+    C.ws = sock('/sixty/lobby')
+    C.ready = new Promise(res => { C.ws.onopen = () => { C.ws.send(JSON.stringify({ t: 'hello', vid, key, token, dev: `dev-${vid}` })); setTimeout(res, 300) } })
+    C.ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t !== 'lobby') C.msgs.push(m); else C.tables = m.tables }
+    C.send = m => C.ws.send(JSON.stringify(m))
+    C.quick = () => C.send({ t: 'quick' })
+    C.close = () => { try { C.ws.close() } catch {} }
+    return C
+  }
+  // (waits on the line, never a fixed sleep for a match: a slow first call to the cooldown can hold a seat a moment)
+  const until = async (f, ms = 9000) => { const t0 = Date.now(); while (!f() && Date.now() - t0 < ms) await wait(100); return f() }
+  const O = client('Watcher')                 // a line on the menu, never queued: sees the counts
+  await O.ready
+  const n = () => O.last('looking')?.n
+  // a cancel
+  const c = client('Cee'); await c.ready
+  c.quick(); await until(() => c.has("waiting") && n() === 1)
+  ok(c.has('waiting') && n() === 1, `one tap: he's waiting, and the menu reads 1 looking (${n()})`)
+  c.send({ t: 'quick', cancel: true }); await wait(600)
+  ok(n() === 0, `a cancel takes him out of the queue (${n()} looking)`)
+  // a drop in the count: the one left waits on
+  c.msgs = []; c.quick(); await wait(500)
+  const d = client('Dee'); await d.ready
+  d.quick(); await until(() => c.has("found") && d.has("found"))
+  ok(c.last('found')?.opp?.name === 'Dee' && d.last('found')?.opp?.name === 'Cee' && d.last('found').in > 2000, `a full table: both told who they drew, the match in ${d.last('found')?.in} ms`)
+  d.close(); await wait(600)
+  ok(c.has('lost') && n() === 1, `his opponent's line drops in the count: he's told and waits on (${n()} looking)`)
+  await wait(3000)
+  ok(!c.has('match'), 'nobody is matched with a line that\'s gone')
+  // the next one in plays him
+  const e = client('Eee'); await e.ready
+  e.quick(); await until(() => c.last('match') && e.last('match'))
+  ok(c.last('match') && e.last('match') && c.last('match').code === e.last('match').code && c.last('match').seat !== e.last('match').seat, `the next tap plays him: one room, two seats (${c.last('match')?.code})`)
+  c.close(); e.close(); await wait(400)
+  // three devices: two are matched, the third waits
+  const [f, g, h] = [client('Eff'), client('Gee'), client('Aitch')]
+  await Promise.all([f.ready, g.ready, h.ready])
+  f.quick(); await wait(150); g.quick(); await wait(150); h.quick(); await until(() => f.last('match') && g.last('match')); await until(() => n() === 1, 3000)
+  ok(f.last('match') && g.last('match') && f.last('match').code === g.last('match').code, 'three taps: the first two are matched')
+  ok(!h.has('match') && !h.has('found') && h.has('waiting') && n() === 1, `...and the third waits (${n()} looking)`)
+  if (n() !== 1) console.log('     tables', JSON.stringify(O.tables?.map(t => [t.id, Object.entries(t.spots).map(([k, v]) => `${k}:${v?.name ?? '-'}`).join(' '), t.go ?? ''])), 'f', JSON.stringify(f.msgs.map(m => m.t)), 'g', JSON.stringify(g.msgs.map(m => m.t)), 'h', JSON.stringify(h.msgs.map(m => m.t)))
+  // a drop while waiting: out at once
+  h.close(); await wait(500)
+  ok(n() === 0, `his line drops while he waits: out of the queue at once (${n()} looking)`)
+  f.close(); g.close()
+  // the same account twice: never against himself
+  const i1 = client('Same'); await i1.ready
+  i1.quick(); await wait(300)
+  // (a second device signed in to the same account: its session maps to the same uid)
+  const i2 = client('Same'); users[`tok-${i2.vid}`].id = users[`tok-${i1.vid}`].id; await i2.ready
+  i2.quick(); await wait(500)
+  ok(i2.last('bumped')?.why === 'account' && !i1.has('found'), `the same account from a second device is turned away (${i2.last('bumped')?.why})`)
+  i1.close(); i2.close(); await wait(300)
+  // an older app's seat by hand still plays
+  const j = client('Jay'), l = client('Ell'); await Promise.all([j.ready, l.ready])
+  j.send({ t: 'seat', table: 1, spot: 'a' }); await wait(200); l.send({ t: 'seat', table: 1, spot: 'b' }); await until(() => j.last('match') && l.last('match'))
+  ok(j.last('match') && l.last('match') && j.last('match').code === l.last('match').code, 'an older app\'s seat (table 1, A and B) is still matched')
+  j.close(); l.close(); O.close()
+}

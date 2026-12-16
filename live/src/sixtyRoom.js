@@ -450,7 +450,7 @@ export class SixtyRoom {
       box: { home: box.lines[H], away: box.lines[A] },
       cards: { home: this.clean[H], away: this.clean[A] },
       plays: s.plays.slice(-40), secret: this.secret,
-      lines: box.lines.map(l => ({ uid: uid(l.seat), won: l.won, bat: l.bat, pit: l.pit })).filter(l => l.uid),
+      lines: box.lines.map(l => ({ uid: uid(l.seat), won: l.won, lost: l.lost, bat: l.bat, pit: l.pit })).filter(l => l.uid),
     }
     try {
       const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/book_sixty_game`, { method: 'POST', headers: svc(env), body: JSON.stringify({ p }) })

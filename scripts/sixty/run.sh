@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SIXTY FEET checks: bundles each with Vite's esbuild (core.js reads the rosters through extensionless imports).
 #   bash scripts/sixty/run.sh              every check: resolve, seat, balance, then the two-client runs against
-#                                          wrangler dev (a full game watched with a 15 s drop; three quits; a 25 s drop)
+#                                          wrangler dev (a full game watched with a 15 s drop; the quick-match queue; three quits; a 25 s drop)
 #   bash scripts/sixty/run.sh --quick      the same, smaller samples
 #   bash scripts/sixty/run.sh --no-live    without the wrangler dev runs
 set -e
@@ -23,6 +23,8 @@ run scripts/sixty/balance.mjs $QUICK
 if [ "$LIVE" = 1 ]; then
   echo "== duel-live --watch --drop=15000"
   run scripts/sixty/duel-live.mjs --watch --drop=15000 --beat=0.3 --port=8831
+  echo "== duel-live --lobby"
+  run scripts/sixty/duel-live.mjs --lobby --port=8839
   echo "== duel-live --quit"
   run scripts/sixty/duel-live.mjs --quit --port=8835
   echo "== duel-live --drop=25000"
