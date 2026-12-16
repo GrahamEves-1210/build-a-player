@@ -310,6 +310,9 @@
 .s3-body > .s3-deals, .s3-body > .s3-freewrap { padding-inline: 0; }
 .s3-pad { padding-inline: var(--s2-gut); }
 .s3-tabs { gap: 18px; }
+/* (a phone under 400px: the five tabs share the width, so the row doesn't run a few pixels past the screen and scroll
+   with FEATURED or PRO against the edge; at 390 the gaps come out as they were) */
+@media (max-width: 400px) { .s3-tabs { gap: 8px; justify-content: space-between; } }
 .s3-tabs .s3-tab-pro { color: color-mix(in srgb, var(--bap-gold-hi) 70%, transparent); }
 .s3-tabs .s3-tab-pro.is-on { color: var(--bap-gold-hi); }
 .s3-tabs .s3-tab-pro.is-on .hub-tab-line { background: var(--bap-gold-hi); }
