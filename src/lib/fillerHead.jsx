@@ -36,7 +36,7 @@ export const fitsFiller = src => CLEAN && FILLER.test(String(src ?? ''))
 // eye line, nose foot, mouth line and the gap between the eyes (art px), measured off the files (ears, hairline, jaw).
 const FACE = {
   // (owner 12-01: "too far down, not spread vertically enough": the eyes up, the mouth where it was)
-  light: { ref: [232, 171, 124], cx: 289.5, eye: 152, gap: 26, nose: 190, mouth: 213 },
+  light: { ref: [232, 171, 124], cx: 289.5, eye: 152, tileEye: 145, gap: 26, nose: 190, mouth: 213 },
   dark:  { ref: [133, 78, 40],   cx: 289.5, eye: 128, gap: 26, nose: 166, mouth: 189 },
 }
 const rgbOf = c => { const m = String(c).match(/\d+(\.\d+)?/g); if (m && /^rgb/.test(c)) return m.slice(0, 3).map(Number); const h = String(c).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) }
@@ -70,7 +70,7 @@ export function paintHead(src, kind, skin, look = FIG3D_LIVE ? 'blender' : 'face
         const d = g.getImageData(0, 0, W, H), px = d.data
         for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; px[i] = Math.min(255, px[i] * k[0]); px[i + 1] = Math.min(255, px[i + 1] * k[1]); px[i + 2] = Math.min(255, px[i + 2] * k[2]) }
         if (look === 'blender' && tile) {
-          const x0 = Math.round(F.cx - TILE.cx), y0 = Math.round(F.eye - TILE.eye)
+          const x0 = Math.round(F.cx - TILE.cx), y0 = Math.round((F.tileEye ?? F.eye) - TILE.eye)
           for (let y = 0; y < TILE.h; y++) for (let x = 0; x < TILE.w; x++) {
             const X = x0 + x, Y = y0 + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue
             const i = (Y * W + X) * 4, k2 = tile[(y * TILE.w + x) * 4] / 128; if (!px[i + 3] || k2 === 1) continue
