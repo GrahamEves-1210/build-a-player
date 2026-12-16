@@ -30,6 +30,8 @@ const liftBlack = svg => svg.replace(/fill:#([0-9a-f]{6});([^"]*)/gi, (m, h, res
   if (Math.max(...c) >= 0x34 || /opacity:0\.(8[0-9]|[0-3])/.test(rest)) return m
   return `fill:rgb(${c.map(v => Math.round(30 + v * 0.5)).join(',')});${rest}`
 })
+// (the same lift for one colour drawn outside the paint SVG)
+export const lift3d = hex => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; const c = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)); return Math.max(...c) >= 0x34 ? hex : `rgb(${c.map(v => Math.round(30 + v * 0.5)).join(',')})` }
 export const paint3d = svg => liftBlack(svg)
   .replace(/opacity:0\.[4-9]\d*;/g, 'opacity:1;')
   .replace(/rgba\(255,\s*255,\s*255,\s*0\.\d+\)/g, 'rgb(236,236,236)')
