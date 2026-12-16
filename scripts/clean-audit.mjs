@@ -35,7 +35,8 @@ const BANNED = [
 ]
 // ── 2. every picture in the clean dist, looked at by eye (2026-11-29): no logo, photo or league mark on any ─────
 const REVIEWED_DIRS = [/^courts\//, /^logos\/nations\//, /^shop\/coins-\d\.webp$/, /^fx\//, /^wordmark\//, /^favicon_io \(1\)\//,
-  /^brand\/wordmark\//]   // (12-16: the website's new BUILD A PLAYER lettering, cut from the owner's art: letters only)
+  /^brand\/wordmark\//,   // (12-16: the website's new BUILD A PLAYER lettering, cut from the owner's art: letters only)
+  /^brand\/goat\//]       // (12-16: Home's goat lockup, the pieces of the owner's own icon art: his goat, ball, three badges, the lettering)
 const REVIEWED = new Set([
   'patch/2m-drill.webp', 'patch/badges-jerseys.webp',   // (12-02 patch notes: our own badges and jerseys, no marks or photos)
   // the game's own marks and icons

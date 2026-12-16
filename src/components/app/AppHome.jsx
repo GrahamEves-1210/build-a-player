@@ -34,6 +34,8 @@ import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
 import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   // (the card only: the mode itself loads when it's opened)
 import Wordmark from '../Wordmark'
+import GoatLockup from '../GoatLockup'
+import { NEW_WORDMARK } from '../../lib/wordmark'
 import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
@@ -686,6 +688,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const h2h = prog.stats?.h2h ?? {}
   const btW = prog.stats?.btWins ?? 0, btG = prog.stats?.btGames ?? 0
   const isBucket = sport === 'bucket'
+  // the goat lockup (components/GoatLockup.jsx): the website's football Home only; the art has no lettering for the other sports
+  const goatLock = NEW_WORDMARK && !IS_APP && sport === 'nfl'
   // soccer: the striker (GK shows, locked, until it's built); the basketball figure stands in for now
   const isSoccer = sport === 'soccer'
   // baseball: a batter or a pitcher, on the basketball figure for now (lib/baseballUi.js BASEBALL_SILHOUETTE)
@@ -1333,6 +1337,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
         <HudOnce user={user} />
+        {/* (the website's football Home: the goat lockup, owner 12-16. The other sports keep the mark and their own lettering) */}
+        {goatLock ? <div className="ag-brand ag-brand--goat"><GoatLockup /></div> : (
         <div className="ag-brand">
           <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />
           {/* (the app: no text wordmark on Home, the mark in the bar is enough: owner 11-27) */}
@@ -1342,6 +1348,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             </div>
           )}
         </div>
+        )}
 
         <div className="ag-sport-wrap">
           <h2 className="ag-sport-label">PICK YOUR SPORT</h2>
