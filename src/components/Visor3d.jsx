@@ -16,12 +16,12 @@ export const VISORS = {
     art: { href: '/fig3d/dl/front.webp', x: 406.4, y: 112.7, w: 260.07, h: 208.5, face: 'M450.7 179.6L643.1 179.6L640.3 233.9L627.7 256.2L622.2 284.1L598.5 309.2L580.3 314.8L530.2 314.8L507.9 307.8L477.2 284.1L468.8 256.2L454.9 233.9Z' } },
   lb: { dark: true, vb: [1005, 1267], keys: ['playRecognition'], skin: 'leadership', d: 'M482.7 119.4L483.0 125.0L485.4 139.1L490.4 152.9L490.4 157.5L487.0 157.8L487.0 160.6L491.3 161.2L491.6 162.4L501.4 165.8L504.8 165.8L505.1 164.3L510.6 164.3L523.8 167.3L544.1 169.2L580.4 169.2L595.1 168.0L612.3 164.9L627.0 160.6L631.7 156.0L637.5 142.2L639.6 133.2L640.9 130.8L639.3 121.0L636.9 119.1L629.2 119.1L624.3 120.3L501.4 119.4L494.7 116.3L485.7 116.0Z',
     art: { href: '/fig3d/lb/front.webp', shade: true, x: 463.32, y: 88.09, w: 203.65, h: 167.10, face: 'M479.9 115.7L644.2 115.7L645.8 163.3L633.5 191.0L615.1 215.6L590.5 238.6L533.7 238.6L510.6 221.7L492.2 197.1L478.4 166.4Z' } },
-  // (db hole: the opening as cut from the reference, backed in black; d: the lens drawn clean inside it, straight top, round corners, owner 12-16)
+  // (db: the helmet's front is the live figure's own cage (scripts/fig3d/db-live-cage.py); d: the lens, drawn clean, under its bars)
   // (dark: a darker smoke lens, owner 12-16)
   // (db: flat skin under the lens, so no face shows through it; below it the skin, a shadow and DL's mouth)
-  db: { dark: true, vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], hole: 'M378.4 119.4L377.9 116.9L268.0 117.1L265.8 130.0L265.6 132.4L277.2 148.3L283.4 154.1L285.5 156.2L350.0 165.2L362.3 160.8L370.9 155.1L376.0 150.0L378.7 142.1L378.7 132.0Z',
+  db: { dark: true, vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], 
     d: 'M269.5 117.2L376.4 117.2Q378.4 117.2 378.4 119.2L378.5 132C378.6 142 376 150 371 155C368 158.5 361 162.6 351.5 164.8Q350.5 165.2 349.5 165.1L286.5 156.3C281.5 155 278.3 150.2 276.5 147.5L266.6 133.2C265.5 131.4 265.6 129 266 127L267.4 119Q267.7 117.2 269.5 117.2Z',
-    art: { href: '/fig3d/db/front.webp', x: 236.21, y: 82.67, w: 156.51, h: 132.93, shade: true, face: 'M280.1 157.5L353.3 166.6L351.9 173.4L340.9 188.8L318.2 190.3L312.3 189.5L283.1 170.5Z' } },
+    art: { href: '/fig3d/db/front.webp', x: 224, y: 81, w: 170, h: 135 } },
   k: { dark: true, vb: [1199, 1312], keys: ['clutch'], d: 'M528.7 161.2L528.7 181.8L530.2 184.3L533.5 189.5L577.1 201.9L584.4 202.7L608.6 202.7L619.6 201.6L642.3 197.2L650.8 194.6L659.9 190.2L664.0 186.5L666.5 181.0L667.3 162.3L614.9 162.3L614.5 163.4L541.6 160.9Z',
     art: { href: '/fig3d/k/front.webp', x: 480.00, y: 113.97, w: 216.58, h: 153.18, face: 'M528.7 161.2L528.7 181.8L530.2 184.3L533.5 189.5L577.1 201.9L584.4 202.7L608.6 202.7L619.6 201.6L642.3 197.2L650.8 194.6L659.9 190.2L664.0 186.5L666.5 181.0L667.3 162.3L614.9 162.3L614.5 163.4L541.6 160.9Z' } },
 }
