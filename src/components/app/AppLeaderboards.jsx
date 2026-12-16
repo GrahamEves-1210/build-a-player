@@ -170,9 +170,10 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
   )
 }
 
-function Row({ r, i, me, style, tierSub, prizes }) {
+// line: the board's second line (a season's stat line) sits under the name, not beside it (the app, where it cut the name)
+function Row({ r, i, me, style, tierSub, prizes, line }) {
   return (
-    <div className={`lbd-row lbd-row--${Math.min(i + 1, 4)}${r.uid && r.uid === me ? ' is-me' : ''}`} style={style}>
+    <div className={`lbd-row lbd-row--${Math.min(i + 1, 4)}${r.uid && r.uid === me ? ' is-me' : ''}${line ? ' has-line' : ''}`} style={style}>
       <span className="lbd-rank">{i + 1}</span>
       <AvatarBadge name={r.name} uid={r.uid} size={32} className="lbd-av" />
       <span className="lbd-name">
@@ -240,10 +241,13 @@ function BoardList({ boardId, board, busy, failed, retry, unit, me, friends, onE
       </Empty>
     </>
   )
+  const tierSub = boardId === 'rating' || boardId === 'played'
+  // (one call for the whole board, so its rows match: any line too long to sit beside a name puts them all under it)
+  const line = IS_APP && !prizes && !tierSub && board.rows.some(r => r.sub && r.sub.length > 12)
   return (
     <>
       {head}
-      {board.rows.map((r, i) => i < skip ? null : <Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={me} tierSub={boardId === 'rating' || boardId === 'played'} prizes={prizes} style={{ order: i < AD_AFTER ? i : i + 2 }} />)}
+      {board.rows.map((r, i) => i < skip ? null : <Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={me} tierSub={tierSub} prizes={prizes} line={line} style={{ order: i < AD_AFTER ? i : i + 2 }} />)}
     </>
   )
 }
@@ -392,7 +396,7 @@ function AppLeaderboardsApp({ sport, adsDisabled = false }) {
               : champ === undefined && <span className="lbd-champ2" aria-hidden="true"><small>LAST WEEK</small><i className="lbd-sk lbd-sk-champ" /></span>}
           </div>
         )}
-        {podium && <Podium rows={board.rows.slice(0, 3)} me={uid} unit={current.unit} prizes={prizes} tierSub={current.id === "rating" || current.id === "played"} />}
+        {podium && <Podium rows={board.rows.slice(0, 3)} me={uid} unit={current.short ?? current.unit} prizes={prizes} tierSub={current.id === "rating"} />}
         <div className="lbd-list">
           {overview
             ? groups.flatMap((g, gi) => [

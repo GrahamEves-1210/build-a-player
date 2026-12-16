@@ -83,3 +83,22 @@
 .lk3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; padding: 2px var(--bap-gut) 6px; }
 .lk3-grid .lk-tile { flex: none; min-width: 0; }
 @media (min-width: 760px) { .lk3-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+
+/* ═══ A sport's colour on the dark page (audit 12-15) ═══════════════════════════════════════════════════════════
+   As a line, a ring or type on the dark it is the sport's ink (--bap-accent-ink), and type on its fill is its
+   on-colour (--bap-on-accent): soccer's navy tab line, equipped ring and rank text vanished on the dark, and its lit
+   chip carried football's dark type on navy. Football's ink is its green, so football is as it was. The app only */
+html.is-app .hub-tab-line,
+html.is-app .s2-tab-line,
+html.is-app .s2-sub button.is-on::after,
+html.is-app .hub-dots button.is-on { background: var(--bap-accent-ink); }
+html.is-app .s3-tabs .s3-tab-pro.is-on .hub-tab-line { background: var(--bap-gold-hi); }
+html.is-app .s2-tile.is-equipped { border-color: var(--bap-accent-ink); box-shadow: inset 0 0 0 1px var(--bap-accent-ink); }
+html.is-app .lk-tile.is-on { box-shadow: inset 0 0 0 2px var(--bap-accent-ink); }
+html.is-app .dv2-seg button.is-on { box-shadow: inset 0 -3px 0 var(--bap-accent-ink); }
+html.is-app .lbd-pod-spot.is-me .lbd-pod-block { border-color: var(--bap-accent-ink); }
+html.is-app .lbd-sub button.is-on { border-bottom-color: var(--bap-accent-ink); }
+html.is-app .fr-stats svg,
+html.is-app .fr-hero-pill--online:not(.is-none) b { color: var(--bap-accent-ink); }
+html.is-app .lbd-scope2 button.is-on,
+html.is-app .lbd-top2 .lbd-chips button.is-on { color: var(--bap-on-accent); }
