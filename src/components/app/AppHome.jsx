@@ -688,8 +688,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const h2h = prog.stats?.h2h ?? {}
   const btW = prog.stats?.btWins ?? 0, btG = prog.stats?.btGames ?? 0
   const isBucket = sport === 'bucket'
-  // the goat lockup (components/GoatLockup.jsx): the website's football Home only; the art has no lettering for the other sports
-  const goatLock = NEW_WORDMARK && !IS_APP && sport === 'nfl'
+  // the goat lockup (components/GoatLockup.jsx): the website's Home in every sport (owner 12-16: "should be used on all
+  // of them"). Build-A-Bucket stays where search reads it: /bucket's title, h1, description and the lockup's alt text
+  const goatLock = NEW_WORDMARK && !IS_APP
   // soccer: the striker (GK shows, locked, until it's built); the basketball figure stands in for now
   const isSoccer = sport === 'soccer'
   // baseball: a batter or a pitcher, on the basketball figure for now (lib/baseballUi.js BASEBALL_SILHOUETTE)
@@ -1337,8 +1338,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
         <HudOnce user={user} />
-        {/* (the website's football Home: the goat lockup, owner 12-16. The other sports keep the mark and their own lettering) */}
-        {goatLock ? <div className="ag-brand ag-brand--goat"><GoatLockup /></div> : (
+        {/* (the website's Home: the goat lockup in every sport, owner 12-16) */}
+        {goatLock ? <div className="ag-brand ag-brand--goat"><GoatLockup name={isBucket ? 'Build-A-Bucket' : 'Build A Player'} /></div> : (
         <div className="ag-brand">
           <img src="/bap-mark.webp" alt="" className="ag-brand-mark" draggable={false} />
           {/* (the app: no text wordmark on Home, the mark in the bar is enough: owner 11-27) */}

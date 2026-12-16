@@ -4,7 +4,7 @@ import './goat-lockup.css'
 // delicately, use all the assets around that that make sense"): his icon art, taken apart and laid out for the page.
 // The goat stands behind the two-line BUILD A / PLAYER lettering, the ball in the corner the letters leave on the
 // left and the brain badge in the one on the right, the other two badges where the art has them. No field, no icon
-// box: the page is the background. Football only (the art has no lettering for the other sports), the website only.
+// box: the page is the background. Every sport's Home, the website only; basketball's is named Build-A-Bucket (name).
 //   - pictures: public/brand/goat/, cut from assets/brand-src/goat-icon-source.png, sized by scripts/brand/goat-lockup.py
 //     (lossless; three widths each, the browser takes the one the slot needs at the screen's density)
 //   - layout: goat-lockup.css, all in em of the lockup's own size, so it is one shape at every size
@@ -23,13 +23,13 @@ const Pic = ({ name, alt = '' }) => {
   return <img className={`gl-${name}`} src={`/brand/goat/${name}-${p.widths[0]}.webp`} srcSet={set(name, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
 }
 
-export default function GoatLockup() {
+export default function GoatLockup({ name = 'Build A Player' }) {
   return (
-    <div className="goat-lock" role="img" aria-label="Build A Player: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering">
+    <div className="goat-lock" role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
       <Pic name="badge-bolt" />
       <Pic name="goat" />
       <Pic name="badge-arm" />
-      <Pic name="stack" alt="Build A Player" />
+      <Pic name="stack" alt={name} />
       <Pic name="badge-brain" />
     </div>
   )
