@@ -208,13 +208,13 @@ export const SPORTS = [
   ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: BASEBALL_TEASE, open: BASEBALL_LIVE }] : []),
 ]
 
-// Chains and a padlock laid over a sport's button that isn't open yet (sport-lock.css: the button itself is untouched
-// underneath, only dimmed). Drawn here and in the stylesheet, no picture file
-// (the button's second line is written again on top of the chains, in the same place and face: a copy of the button's
-// two lines with the name left blank, so it sits exactly where the one underneath does)
-const SportLock = ({ label, line }) => (
+// One chain and a padlock across a sport's button that isn't open yet (sport-lock.css): the chain runs low on the
+// button so its name shows bright above, and the date sits over the chain (under it on a phone). Drawn here and in
+// the stylesheet, no picture file
+const SportLock = () => (
   <span className="spl" aria-hidden="true">
-    <i className="spl-chain spl-chain--a" /><i className="spl-chain spl-chain--b" />
+    <span className="spl-when"><em>COMING </em>CHRISTMAS EVE</span>
+    <i className="spl-chain" />
     <svg className="spl-lock" viewBox="0 0 34 38">
       <path d="M10 18v-6.5a7 7 0 0 1 14 0V18" fill="none" stroke="#0d1117" strokeWidth="8.4" strokeLinecap="round" />
       <path d="M10 18v-6.5a7 7 0 0 1 14 0V18" fill="none" stroke="#dfe6ee" strokeWidth="4.4" strokeLinecap="round" />
@@ -224,7 +224,6 @@ const SportLock = ({ label, line }) => (
       <path d="M7.2 19.2c1-1.3 2.4-1.7 4.4-1.7" fill="none" stroke="#fff3c4" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="17" cy="23.6" r="3.1" fill="#0d1117" /><path d="M15.5 25h3l1 5.4h-5z" fill="#0d1117" />
     </svg>
-    <span className="ag-sport-txt spl-txt"><b>{label}</b><small className="ag-sport-soon">{line}</small></span>
   </span>
 )
 // Football / basketball / the sports coming soon: the switch at the top of Home (the live site's, owner 11-18)
@@ -240,7 +239,7 @@ function SportSwitch({ sport }) {
           <span className="ag-sport-ico">{soon && sport !== id ? <IconLock size={15} /> : <Icon size={20} />}</span>
           <span className="ag-sport-txt"><b>{label}</b>{soon && sport !== id && <small className="ag-sport-soon">{id === 'baseball' ? 'CHRISTMAS EVE' : 'COMING SOON'}</small>}</span>
           {/* baseball until it opens (owner 12-16): the button as it is, dimmed, with chains and a padlock over the top of it */}
-          {id === 'baseball' && soon && sport !== id && <SportLock label={label} line="CHRISTMAS EVE" />}
+          {id === 'baseball' && soon && sport !== id && <SportLock />}
         </button>
       ))}
     </div>

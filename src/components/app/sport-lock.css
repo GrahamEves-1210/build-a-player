@@ -1,39 +1,47 @@
-/* Chains and a padlock over a sport's button that isn't open yet (owner 12-16: "make the button the same as before,
-   then OVERTOP of the button add the chains and lock over it with dimmed button under it, no blender").
-   The button keeps everything it had (its name, CHRISTMAS EVE, its size and place in the row): this is one layer laid
-   over it. A dark veil dims the button, two chains cross it corner to corner, a padlock sits where they meet.
-   One link pair is drawn once and repeated along each chain; nothing here moves. */
-.ag-sport-btn--baseball.is-soon { position: relative; container-type: inline-size; }
-/* (the button sets every child relative, above its own layers: the overlay takes the whole button instead) */
-.ag-sport .ag-sport-btn--baseball.is-soon > .spl {
-  position: absolute !important; inset: 0; z-index: 5 !important; pointer-events: none; border-radius: inherit; overflow: hidden;
-  background: rgba(4, 6, 9, .2);
-  display: flex; align-items: center; justify-content: center;
+/* A sport's button that isn't open yet (baseball until Christmas Eve), chained (owner 12-16, after several goes:
+   "have chain just one chain not an x and lower to expose baseball text brighter then coming christmas eve above it
+   or below on mobile"). The button is the same size as the others and keeps its name, bright, at the top; one chain
+   runs across low on the button with a padlock on it; COMING CHRISTMAS EVE sits over the chain on a computer and
+   under it on a phone. Drawn in code (one link pair repeated along the chain), no picture file; nothing moves. */
+.ag-sport-btn--baseball.is-soon { position: relative; overflow: hidden; container-type: inline-size; }
+/* the button's own second line is written by the overlay instead (so it can sit either side of the chain) */
+.ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-soon { display: none !important; }
+/* (the button sets every child relative, above its own layers: the name and the overlay take their own places) */
+.ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { position: absolute !important; left: 0; right: 0; top: 6px; z-index: 6 !important; justify-content: flex-start; }
+.ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-txt b { opacity: 1 !important; color: #fff; font-size: 16px !important; letter-spacing: 1.4px !important; line-height: 1; }
+.ag-sport .ag-sport-btn--baseball.is-soon > .spl { position: absolute !important; inset: 0; z-index: 5 !important; pointer-events: none; border-radius: inherit; overflow: hidden; }
+
+.spl-when {
+  position: absolute; left: 0; right: 0; top: 25px; text-align: center; white-space: nowrap; color: #f2f2ee;
+  font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 13px; letter-spacing: .08em; line-height: 1;
 }
-/* a chain: corner to corner through the middle (the angle is the button's own shape) */
+.spl-when em { font-style: normal; white-space: pre; }
+/* the chain: one run of fat outlined links, edge to edge, low on the button */
 .spl-chain {
-  position: absolute; left: 50%; top: 50%; width: calc(100cqw + 60px); height: 14px; margin: -7px 0 0 calc(-50cqw - 30px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='15' viewBox='0 0 27 15'%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%230d1117' stroke-width='5'/%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%23b3bdc9' stroke-width='2.6'/%3E%3Cpath d='M4.4 5.6a3.4 3.4 0 0 1 3.1-3h7a3.4 3.4 0 0 1 3.1 3' fill='none' stroke='%23eef3f8' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M6.6 2.9h3.2' stroke='%23fff' stroke-width='1.1' stroke-linecap='round'/%3E%3Crect x='15.2' y='5.1' width='12.4' height='4.8' rx='2.4' fill='%23c9d2dc' stroke='%230d1117' stroke-width='1.6'/%3E%3Cpath d='M17.6 6.6h6.6' stroke='%23fff' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") center / 25.2px 14px repeat-x;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5));
+  position: absolute; left: -6px; right: -6px; bottom: 4px; height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='15' viewBox='0 0 27 15'%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%230d1117' stroke-width='5'/%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%23b3bdc9' stroke-width='2.6'/%3E%3Cpath d='M4.4 5.6a3.4 3.4 0 0 1 3.1-3h7a3.4 3.4 0 0 1 3.1 3' fill='none' stroke='%23eef3f8' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M6.6 2.9h3.2' stroke='%23fff' stroke-width='1.1' stroke-linecap='round'/%3E%3Crect x='15.2' y='5.1' width='12.4' height='4.8' rx='2.4' fill='%23c9d2dc' stroke='%230d1117' stroke-width='1.6'/%3E%3Cpath d='M17.6 6.6h6.6' stroke='%23fff' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") center / 21.6px 12px repeat-x;
+  filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, .5));
 }
-.spl-chain--a { transform: rotate(22deg); transform: rotate(atan2(46px, 100cqw)); }
-.spl-chain--b { transform: rotate(-22deg); transform: rotate(calc(-1 * atan2(46px, 100cqw))); }
-.spl-lock { position: absolute; left: 50%; top: 50%; height: 30px; width: auto; aspect-ratio: 34 / 38; transform: translate(-50%, -80%) rotate(-5deg); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
-/* a narrow button (the website's row on a phone): slimmer links, a smaller lock */
-@container (max-width: 100px) {
-  .spl-chain { height: 11px; margin-top: -5.5px; background-size: 19.8px 11px; }
-  .spl-lock { height: 25px; }
-}
-/* the date on top of the chains (owner 12-16: "less dimmed, put christmas text on top"): the copy in the overlay shows
-   only its second line, the one underneath hides its own, so the line doesn't move or double */
-.ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt .ag-sport-soon { visibility: hidden; }
-.spl .spl-txt { position: relative; z-index: 2; }
-.spl .spl-txt b { visibility: hidden; }
-.spl .spl-txt .ag-sport-soon { -webkit-text-stroke: 3px #0b0d11; paint-order: stroke fill; }
-/* the locked button is the same size as the other three (owner 12-16: "why is it shrinking"): four equal shares of
-   the website's row, as when all four are open (the app's picker is two by two already) */
+.spl-lock { position: absolute; left: 50%; bottom: 0; height: 21px; width: auto; aspect-ratio: 34 / 38; transform: translateX(-50%) rotate(-4deg); filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, .5)); }
+
+/* the same size as the other three on the website's row: four equal shares (the app's picker is two by two already) */
 html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-thumb { width: 25% !important; }
 @media (min-width: 900px) {
   html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-btn:not(.is-soon) .ag-sport-txt b { font-size: 18.5px !important; letter-spacing: .6px !important; }
+}
+/* a phone (the website's row, the app's picker): the chain rides under the name and the date goes under the chain */
+@media (max-width: 768px) {
+  .ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { top: 5px; }
+  .ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-txt b { font-size: 15px !important; }
+  .spl-chain { bottom: auto; top: 22px; height: 11px; background-size: 19.8px 11px; }
+  .spl-lock { bottom: auto; top: 15px; height: 20px; }
+  .spl-when { top: auto; bottom: 4px; }
+}
+/* a button too narrow for the whole line: tighter letters first, then the date alone */
+@container (max-width: 128px) { .spl-when { letter-spacing: .03em; } }
+@container (max-width: 112px) { .spl-when em { display: none; } .spl-when { letter-spacing: .06em; } }
+@container (max-width: 92px) {
+  .ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-txt b { font-size: 13.5px !important; letter-spacing: .8px !important; }
+  .spl-when { letter-spacing: .02em; }
 }
