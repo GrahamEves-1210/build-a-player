@@ -19,8 +19,8 @@ export const VISORS = {
   // (db hole: the opening as cut from the reference, backed in black; d: the lens drawn clean inside it, straight top, round corners, owner 12-16)
   // (dark: a darker smoke lens, owner 12-16)
   // (db: flat skin under the lens, so no face shows through it; below it the skin, a shadow and DL's mouth)
-  db: { dark: true, vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], hole: 'M378.4 119.4L377.9 116.9L268.0 117.1L265.8 130.0L265.6 132.4L277.2 148.3L280.9 151.9L284.2 154.7L296.5 157.0L302.8 160.1L346.7 165.2L350.8 164.7L362.3 160.8L370.9 155.1L376.0 150.0L378.7 142.1L378.7 132.0Z',
-    d: 'M269.5 117.2L376.4 117.2Q378.4 117.2 378.4 119.2L378.5 132C378.6 142 376 150 371 155C368 158.5 361 162.6 351 164.9Q349 165.4 346.7 165.2L302.8 160.1L285.5 155C281 153.6 278.3 150.2 276.5 147.5L266.6 133.2C265.5 131.4 265.6 129 266 127L267.4 119Q267.7 117.2 269.5 117.2Z',
+  db: { dark: true, vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], hole: 'M378.4 119.4L377.9 116.9L268.0 117.1L265.8 130.0L265.6 132.4L277.2 148.3L283.4 154.1L285.5 156.2L350.0 165.2L362.3 160.8L370.9 155.1L376.0 150.0L378.7 142.1L378.7 132.0Z',
+    d: 'M269.5 117.2L376.4 117.2Q378.4 117.2 378.4 119.2L378.5 132C378.6 142 376 150 371 155C368 158.5 361 162.6 351.5 164.8Q350.5 165.2 349.5 165.1L286.5 156.3C281.5 155 278.3 150.2 276.5 147.5L266.6 133.2C265.5 131.4 265.6 129 266 127L267.4 119Q267.7 117.2 269.5 117.2Z',
     art: { href: '/fig3d/db/front.webp', x: 236.21, y: 82.67, w: 156.51, h: 132.93, shade: true, face: 'M280.1 157.5L353.3 166.6L351.9 173.4L340.9 188.8L318.2 190.3L312.3 189.5L283.1 170.5Z' } },
   k: { dark: true, vb: [1199, 1312], keys: ['clutch'], d: 'M528.7 161.2L528.7 181.8L530.2 184.3L533.5 189.5L577.1 201.9L584.4 202.7L608.6 202.7L619.6 201.6L642.3 197.2L650.8 194.6L659.9 190.2L664.0 186.5L666.5 181.0L667.3 162.3L614.9 162.3L614.5 163.4L541.6 160.9Z',
     art: { href: '/fig3d/k/front.webp', x: 480.00, y: 113.97, w: 216.58, h: 153.18, face: 'M528.7 161.2L528.7 181.8L530.2 184.3L533.5 189.5L577.1 201.9L584.4 202.7L608.6 202.7L619.6 201.6L642.3 197.2L650.8 194.6L659.9 190.2L664.0 186.5L666.5 181.0L667.3 162.3L614.9 162.3L614.5 163.4L541.6 160.9Z' } },
@@ -65,7 +65,8 @@ export function VisorLens({ fig, build }) {
       {v.art && faceSkin && <path d={v.d} fill={neckTone(warmSkin(faceSkin))} />}
       {v.art && faceSkin && <path d={v.art.face} fill={neckTone(warmSkin(faceSkin))} />}
       {v.art?.shade && faceSkin && <path d={v.art.face} fill={`url(#${id}-brim)`} />}
-      <path d={v.d} fill={v.solid ? '#15171c' : '#0a0d12'} opacity={v.solid ? 1 : v.dark ? 0.74 : 0.5} stroke="#0a0d12" strokeWidth={v.hole ? 0 : 2} strokeLinejoin="round" />
+      <path d={v.d} fill={v.solid ? '#15171c' : '#0a0d12'} opacity={v.solid ? 1 : v.dark ? 0.9 : 0.5} stroke="#0a0d12" strokeWidth={v.hole ? 0 : 2} strokeLinejoin="round" />
+      {v.dark && <path d={v.d} fill="none" stroke="#0b0c0f" strokeWidth="1.3" strokeLinejoin="round" />}
       <g clipPath={`url(#${id}-lens)`}>
         <rect x={x} y={y} width={w} height={h} fill={`url(#${id}-sky)`} />
         <polygon points={`${x + w * 0.58},${y} ${x + w * 0.74},${y} ${x + w * 0.56},${y + h} ${x + w * 0.4},${y + h}`} fill="#fff" opacity="0.2" />
