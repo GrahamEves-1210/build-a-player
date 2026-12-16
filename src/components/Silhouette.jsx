@@ -1006,7 +1006,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         </div>
       )}
 
-      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ` sil-wrap--app-bkt${complete ? ' is-full' : ''}` : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
+      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${complete ? ' is-full' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && !fig3d && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',

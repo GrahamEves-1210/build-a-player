@@ -9600,6 +9600,7 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
    is filled, and the two columns share their rows (Silhouette.jsx appRows). While building, the few lines of the open
    tab are thinner and quieter. The height bracket ran down behind the right column's cards: off here, the height is
    in the readout under the figure; the wingspan bracket stays above the arms */
-.sil-wrap--app-bkt.is-full .cz-lines-svg, .sil-wrap--app-bkt.is-full .cz-dot { display: none !important; }
+/* (every sport's finished build on a phone, owner 12-16: "get rid of the lines on all builds on mobile when done") */
+@media (max-width: 768px) { .sil-wrap.is-full .cz-lines-svg, .sil-wrap.is-full .cz-dot { display: none !important; } }
 .sil-wrap--app-bkt .cz-lines-svg .cz-line { stroke-width: .22; opacity: .6; }
 .sil-wrap--app-bkt .sil-measure-ht { display: none; }
