@@ -15,7 +15,13 @@ bg = np.isin(lab, list(edge)) & (cv2.distanceTransform(reg, cv2.DIST_L2, 3) < 22
 shell = (Hh > 95) & (Hh < 130) & (((Sv > 90) & (V > 45)) | ((Sv > 40) & (V > 110)))
 teal = (Hh > 80) & (Hh <= 95) & (Sv > 120)
 skin = (Hh < 22) & (Sv > 95) & (V > 40)
-lens = np.zeros((H, W), np.uint8); cv2.fillPoly(lens, [LENS], 255, cv2.LINE_AA)
+# the lens: what is not black bar inside a loose box round it, grown from its middle (so it follows the bars' curves)
+box = np.zeros((H, W), np.uint8); cv2.fillPoly(box, [np.int32([(240, 520), (922, 520), (922, 775), (240, 775)])], 1)
+glass = ((V > 46) & (box > 0)).astype(np.uint8); glass = cv2.morphologyEx(glass, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+nl, ll = cv2.connectedComponents(glass); lens = cv2.morphologyEx((ll == ll[640, 580]).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+cl = max(cv2.findContours(lens, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea)
+KK = 349.547 / 1254; print('lens', 'M' + 'L'.join(f'{385.226 + x * KK:.1f} {33.226 + y * KK:.1f}' for x, y in cv2.approxPolyDP(cl, 1.5, True)[:, 0, :]) + 'Z')
+lens = cv2.GaussianBlur(lens, (0, 0), 1.0)
 a = (reg > 0).astype(np.float32); a[bg | shell | teal] = 0
 n2, lab2, st, _ = cv2.connectedComponentsWithStats((a > 0).astype(np.uint8))
 for i in range(1, n2):

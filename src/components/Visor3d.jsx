@@ -13,7 +13,7 @@ export const VISORS = {
   ol: { vb: [888, 1289], keys: ['discipline'], more: 'M406 180L430 181L428 208L410 206Z', d: 'M527.0 134.9L525.3 132.4L520.2 132.4L505.7 140.0L492.1 142.6L395.1 141.7L390.0 142.6L387.5 146.0L398.5 177.5L456.4 181.7L505.7 181.7L517.6 178.3L523.6 170.7L527.0 156.2Z' },
   // (art: the helmet's whole front, cut from the owner's reference redraw (scripts/fig3d/helmet-front.py): the facemask,
   //  jaw guards, brow and strap as drawn, the face's shading as black-with-alpha over `face` painted in the skin tone)
-  dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M458.3 182.9L636.1 182.9L631.6 225.6L627.2 236.7L618.0 241.2L475.0 241.2L466.6 236.7L462.7 225.6Z',
+  dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M636.1 182.4L596.5 185.7L548.3 186.8L494.2 185.7L458.3 182.6L458.3 186.0L459.9 201.0L461.0 203.3L461.0 208.6L463.0 216.9L471.1 226.1L476.1 230.3L480.0 232.5L490.6 236.4L508.4 239.8L531.8 241.4L561.1 241.7L577.8 241.2L599.0 238.9L608.2 236.7L618.0 232.5L628.6 222.2L631.1 219.1L633.3 214.7Z',
     art: { href: '/fig3d/dl/front.webp', x: 406.4, y: 112.7, w: 260.07, h: 208.5, face: 'M450.7 179.6L643.1 179.6L640.3 233.9L627.7 256.2L622.2 284.1L598.5 309.2L580.3 314.8L530.2 314.8L507.9 307.8L477.2 284.1L468.8 256.2L454.9 233.9Z' } },
   lb: { vb: [1005, 1267], keys: ['playRecognition'], d: 'M483.1 118.2L483.1 136.5L488.0 155.7L505.3 169.2L522.6 175.0L581.4 174.0L602.6 164.4L618.0 162.5L630.5 141.3L630.5 129.7L612.2 123.0L543.8 123.0L521.7 117.2L503.4 116.2L495.7 112.4L486.0 113.3Z' },
   db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M266.5 132.0L278.0 147.1L284.9 153.6L293.6 154.5L312.9 160.5L350.0 163.2L363.3 154.0L372.5 134.8L376.7 129.7L377.1 119.1L347.7 115.5L326.6 115.5L312.4 111.3L269.3 112.3Z' },
@@ -47,7 +47,7 @@ export function VisorLens({ fig, build }) {
         </linearGradient>
       </defs>
       {v.art && <path d={v.art.face} fill={warmSkin(v.keys.map(k => build?.[k]?.skinColor).find(Boolean) || '#8a5a3c')} />}
-      <path d={v.d} fill="#0a0d12" opacity="0.5" {...(v.frame ? {} : { stroke: '#0a0d12', strokeWidth: 2, strokeLinejoin: 'round' })} />
+      <path d={v.d} fill="#0a0d12" opacity="0.5" stroke="#0a0d12" strokeWidth="2" strokeLinejoin="round" />
       <g clipPath={`url(#${id}-lens)`}>
         <rect x={x} y={y} width={w} height={h} fill={`url(#${id}-sky)`} />
         <polygon points={`${x + w * 0.58},${y} ${x + w * 0.74},${y} ${x + w * 0.56},${y + h} ${x + w * 0.4},${y + h}`} fill="#fff" opacity="0.2" />
