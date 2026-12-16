@@ -14,9 +14,9 @@ const { data: goat, info } = await sharp(`${OUT}/goat.webp`).ensureAlpha().raw()
 const W = info.width, H = info.height
 // the goat's head with the fur inside the collar (goat.webp's own pixels), and his horns
 const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[585,285],[582,298],[582,339],[546,373],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
-const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[395,134],[365,147],[338,134],[300,107],[250,100],[195,112]]
-const BEARD = [[505,275],[581,283],[581,340],[546,373],[512,349]]
-const BEARD_IN = [[505,275],[581,283],[581,338],[567,350],[546,363],[535,361],[527,336],[512,323]]
+const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[492,114],[472,109],[447,105],[420,111],[397,121],[380,133],[365,147],[338,134],[300,107],[250,100],[195,112]]   // (its lower edge keeps to the horn: the light ridge on top of the head, between the horns' base and the brow, is the head's)
+const BEARD = [[505,275],[578,283],[577,326],[568,345],[548,365],[535,362],[527,336],[512,323]]   // (the beard's own outline, traced: the jersey beside its tips is outside)
+const BEARD_IN = BEARD
 const tint = (ramp, horns, beard) => {
   const o = Buffer.from(goat)
   for (let y = 0; y < 400; y++) for (let x = 100; x < 640; x++) {
@@ -31,10 +31,13 @@ const tint = (ramp, horns, beard) => {
       let near = l > 62 || l < 22
       for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) { const k = ((y + dy) * W + x + dx) * 4; if ((goat[k] + goat[k + 1] + goat[k + 2]) / 3 > 95) { near = true; break } }
       if (!near && !inside(BEARD_IN, x, y)) continue              // inside the beard's own outline every pixel is beard: the shadow under the chin, the gaps between strands
-      const t = Math.max(0, Math.min(1, (l - 20) / 150)), c = beard(t)
+      // (two tones, as drawn: the strands, and the dark between and round them. A strand's own shading runs on the
+      // ramp; anything darker than a strand is the dark, whole, so the gaps and tips aren't blotched with half tones)
+      // (the gap under the right-hand strand: the collar showed through it in grey, all dark now)
+      const strand = x > 546 && y > 338 ? 0 : Math.max(0, Math.min(1, (l - 44) / 18)), t = strand * Math.max(0, Math.min(1, (l - 20) / 150)), c = beard(t)
       o[i] = Math.round(c[0]); o[i + 1] = Math.round(c[1]); o[i + 2] = Math.round(c[2]); continue
     }
-    if (x > 486 && y > 302 && l > 24) continue                   // the collar where it runs up under the beard
+    if (x > 486 && y > 302 && (l > 24 || y > 322)) continue      // the collar and jersey round the beard's tips: not his (the dark under his jaw, above them, is)
     let c, w = 1
     if (f === brown) {
       // two flat fur tones; anything lighter is an edge on its way to a highlight, so it goes from the fur's brown to
