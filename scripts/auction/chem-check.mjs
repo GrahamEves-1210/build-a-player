@@ -6,6 +6,7 @@ import {
   auctionOver, finishedEarly, markCloser, drawFor, applyDraw, BUDGET,
 } from '../../src/lib/auctionCore.js'
 import '../../src/lib/soccerAuction.js'
+import '../../src/lib/baseballAuction.js'
 import '../../src/lib/collegeAuction.js'
 import { seeded } from '../../src/lib/rng.js'
 import { valToGrade } from '../../src/utils/simulation.js'

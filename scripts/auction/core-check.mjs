@@ -8,6 +8,9 @@ import {
   canTopLot, maxBidLot, sellLot,
 } from '../../src/lib/auctionCore.js'
 import '../../src/lib/soccerAuction.js'   // (soccer's kit: the striker)
+import '../../src/lib/baseballAuction.js'   // (baseball's kit: the batter and the pitcher)
+import { calcBaseballOVR } from '../../src/utils/baseballSimulation.js'
+import { BAT_TYPES, PIT_TYPES, PITCH_TYPES } from '../../src/data/mlb-attrs.js'
 import '../../src/lib/collegeAuction.js'   // (college football and basketball's kits: 'cfb', 'cbb')
 import { calcCFBOVR } from '../../src/utils/cfbSimulation.js'
 import { calcCBBOVR } from '../../src/utils/cbbSimulation.js'
@@ -153,7 +156,9 @@ for (const [sport, list] of Object.entries(AUCTION_POS)) for (const pos of list)
     const a = even[k], b = tilt[k]
     // (college: its pools already run a grade higher (an even draw averages B), so the same lean lifts them less;
     // what counts there is that it leans and the average card sits at B- or better)
-    const col = /^c[fb]b-/.test(k)
+    // (baseball's pitchers the same: the deepest pro pool at the top, an even lot already B-, and a pitch he doesn't
+    // throw takes him out of a slot, so the lean lifts the lot about three quarters of a grade, to a B: the most of any)
+    const col = /^c[fb]b-/.test(k) || k === 'baseball-pit'
     if (col) {
       ok(b.lot - a.lot > 0.3 && b.lot >= 7, `${k}: lots ${(b.lot - a.lot).toFixed(2)} grades better, average ${b.lot.toFixed(2)}`)
       ok(b.draw - a.draw > 0.3, `${k}: the draw ${(b.draw - a.draw).toFixed(2)} grades better`)
@@ -175,6 +180,7 @@ for (const [sport, list] of Object.entries(AUCTION_POS)) for (const pos of list)
     'nfl-qb': (b, ex) => calcOVR(b, FB_SAL.qb.types, ex), 'nfl-rb': (b, ex) => calcOVRRB(b, FB_SAL.rb.types, ex), 'nfl-wr': (b, ex) => calcOVRWR(b, FB_SAL.wr.types, ex),
     'bucket-guard': (b, ex) => calcBucketOVR(b, GUARD_TYPES, 'guard', ex), 'bucket-big': (b, ex) => calcBucketOVR(b, BIG_TYPES, 'big', ex),
     'soccer-st': (b, ex) => calcSoccerOVR(b, SOCCER_TYPES, ex),
+    'baseball-bat': (b, ex) => calcBaseballOVR(b, BAT_TYPES, 'bat', ex), 'baseball-pit': (b, ex) => calcBaseballOVR(b, PIT_TYPES, 'pit', ex),
     // college: the College Football / College Basketball modes' own overall (calcCFBOVR, calcCBBOVR: the pro formula
     // through collegeOVR's curve); unrounded, the curve's step read off the whole number as the mode does
     'cfb-qb': (b, ex) => (ex ? cex(calcOVR(b, CFB_QB_TYPES, true)) : calcCFBOVR(b, CFB_QB_TYPES, 'qb')),
@@ -192,7 +198,8 @@ for (const [sport, list] of Object.entries(AUCTION_POS)) for (const pos of list)
     const seen = new Map()
     let wholeTies = 0, decTies = 0, pairs = 0
     for (let g = 0; g < 600; g++) {
-      const won = Object.fromEntries(kit.types.map(t => [t, { ...kit.lotOf(kit.pool[Math.floor(r() * kit.pool.length)], t), price: 1 }]))
+      const deal = t => { for (;;) { const pl = kit.pool[Math.floor(r() * kit.pool.length)]; if (!kit.canDeal || kit.canDeal(pl, t)) return pl } }
+      const won = Object.fromEntries(kit.types.map(t => [t, { ...kit.lotOf(deal(t), t), price: 1 }]))
       const b = kit.buildOf(won)
       const o = kit.calcOvr(b)
       ok(Math.abs(o - Math.round(real(b, true) * 10) / 10) < 1e-9, `${sport} ${pos}: auction OVR ${o} is the builder's ${real(b, true)}`)
@@ -254,6 +261,68 @@ for (const [sport, list] of Object.entries(AUCTION_POS)) for (const pos of list)
   ok(hi >= 93 && hi <= 99, `soccer: the best build is elite (${hi})`)
   ok(lo < 80, `soccer: the worst build is poor (${lo})`)
   stats.soccerRange = [lo, hi]
+}
+// baseball: the batter's slots are Salary Cap's five baseball columns, the pitcher's five are the fastball, the
+// breaking ball, the cutter and the change, control, and stamina with composure; both scored with calcBaseballOVR.
+// A pitch is only his if he throws it: no card, lot, double or draw ever hands over a pitch he doesn't throw
+{
+  const range = {}
+  for (const pos of ['bat', 'pit']) {
+    const kit = auctionCoreKit('baseball', pos)
+    ok(kit.sport === 'baseball' && kit.pos === pos && kit.types.length === 5, `baseball ${pos}: five slots`)
+    const types = pos === 'bat' ? BAT_TYPES : PIT_TYPES
+    const lots = kit.types.flatMap(t => kit.pool.filter(p => !kit.canDeal || kit.canDeal(p, t)).map(p => kit.lotOf(p, t)))
+    ok(types.every(t => lots.some(l => l.vals[t] != null)), `baseball ${pos}: every trait is in a slot`)
+    const pick = better => Object.fromEntries(kit.types.map(t => {
+      const cards = kit.pool.filter(p => !kit.canDeal || kit.canDeal(p, t)).map(p => kit.lotOf(p, t)).sort((a, b) => (better ? b.val - a.val : a.val - b.val))
+      return [t, { ...cards[0], price: 1 }]
+    }))
+    const hi = kit.calcOvr(kit.buildOf(pick(true))), lo = kit.calcOvr(kit.buildOf(pick(false)))
+    ok(hi >= 93 && hi <= 99, `baseball ${pos}: the best build is elite (${hi})`)
+    ok(lo < 80, `baseball ${pos}: the worst build is poor (${lo})`)
+    range[pos] = [lo, hi, kit.pool.length]
+    if (pos !== 'pit') continue
+    // the pitches: a card holds only the pitches he throws; a slot he throws none of is never his
+    for (const p of kit.pool) for (const t of kit.types) {
+      const c = kit.lotOf(p, t)
+      ok(Object.keys(c.vals).every(k => p.attrs[k] != null), `${p.name} ${t}: a pitch he doesn't throw on his card`)
+      ok(kit.canDeal(p, t) === Object.keys(c.vals).length > 0, `${p.name} ${t}: canDeal`)
+    }
+    const players = [{ vid: 'a' }, { vid: 'b' }, { vid: 'c' }]
+    let lotsSeen = 0, dbl = 0
+    for (let g = 0; g < 3000; g++) {
+      const m = { seed: `bb-pit-${g}`, players, types: kit.types }
+      const lot = pickLot(m, freshLedger(players), kit, 1 + (g % 9))
+      for (const h of [lot, lot.pair].filter(Boolean)) {
+        const pl = kit.pool.find(x => x.name === lot.name)
+        ok(kit.canDeal(pl, h.trait), `bb-pit ${g}: ${lot.name} dealt at ${h.trait}, which he doesn't throw`)
+        lotsSeen++
+      }
+      if (lot.pair) dbl++
+      const c = drawCard(m, kit, 'a', kit.types[g % 5])
+      ok(kit.canDeal(kit.pool.find(x => x.name === c.name), c.trait), `bb-pit draw ${g}: ${c.name} at ${c.trait}`)
+    }
+    ok(dbl > 100, `baseball pit: doubles come up (${dbl})`)
+    // his build holds only the pitches he was sold: a slider-only card leaves no curveball in the build
+    const slOnly = kit.pool.find(p => p.attrs.slider != null && p.attrs.curveball == null)
+    if (slOnly) {
+      const b = kit.buildOf({ breaking: { ...kit.lotOf(slOnly, 'breaking'), price: 1 } })
+      ok(b.slider && !b.curveball, `baseball pit: ${slOnly.name}'s slider without a curveball`)
+    }
+    // a forged card for a slot he throws nothing in fails the ledger check
+    const none = kit.pool.find(p => !kit.canDeal(p, 'breaking') || !kit.canDeal(p, 'second'))
+    if (none) {
+      const t = kit.canDeal(none, 'breaking') ? 'second' : 'breaking'
+      const pl = [{ vid: 'a' }, { vid: 'b' }]
+      const m = { seed: 'forge', players: pl, types: kit.types }
+      const L0 = freshLedger(pl)
+      const L1 = { ...L0, wallets: { ...L0.wallets, a: BUDGET - 1 }, won: { ...L0.won, a: { [t]: { ...kit.lotOf(none, t), price: 1 } } } }
+      ok(!ledgerOk(L0, L1, m, kit), `baseball pit: a forged ${t} card for ${none.name} fails the ledger check`)
+    }
+    void PITCH_TYPES
+    range.pitLots = lotsSeen
+  }
+  stats.baseball = range
 }
 console.log(JSON.stringify(stats))
 // basketball: a room deals only its own position's men (owner 11-27: a big room was dealing guards)

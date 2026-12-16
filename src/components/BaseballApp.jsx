@@ -19,6 +19,7 @@ const AppLeaderboards = lazy(() => import('./app/AppLeaderboards'))
 const AppSquad = lazy(() => import('../lib/squadSeason').then(m => m.loadSquadBaseball?.()).then(() => import('./app/AppSquad')))
 const AppCareer = lazy(() => import('./app/AppCareer'))
 const CareerIntro = lazy(() => import('./app/AppCareer').then(m => ({ default: m.CareerIntro })))
+const AppTraitAuction = lazy(() => import('./app/AppTraitAuction'))
 // Salary Cap's board is its own file (components/BaseballSalaryCap.jsx, the parallel of SoccerSalaryCap): picked up
 // here as soon as it exists, so the Salary Cap agent only adds the file and turns BASEBALL_MODES.salary on
 const SALARY_FILE = import.meta.glob('./BaseballSalaryCap.jsx')
@@ -55,6 +56,8 @@ import { switchSport } from './app/AppHome'
 
 import { pieceStyle } from './SplashScreen'   // (the figure's pieces: their shape, their fall, their pace)
 import { goSport, rootGen } from '../lib/sportSwitch'
+import { useAuction, useAuctionOffered } from '../lib/auction'
+import '../lib/baseballAuctionUi'   // the Trait Auction's baseball kit (the batter, the pitcher) and its cards
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BASEBALL: the fourth game, at /baseball (main.jsx mounts it while lib/baseballLive.js is on).
@@ -336,7 +339,7 @@ function readBoot() {
   bootAt = rootGen()
   WANT = pageAtLoad('baseball')
   START_ON_SALARY = WANT === 'salarycap'
-  OPEN_AT = ['leaderboard', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
+  OPEN_AT = ['leaderboard', 'auction', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
   SHARED = (() => {
     try { const b = new URLSearchParams(window.location.search).get('b'); return b ? decodeBaseballBuild(b, POOL_PLAYERS, (p, t, v) => chipOf(p, t, v)) : null } catch { return null }
   })()
@@ -482,6 +485,7 @@ export default function BaseballApp() {
         else handleStartRef.current?.('classic', positionRef.current)
       } else if (String(to).startsWith('mode:')) handleStartRef.current?.(String(to).slice(5), positionRef.current)
       else if (to === 'leaderboard') setPage('leaderboard')
+      else if (to === 'auction' || to === 'compete') setPage('auction')
       else if (to === 'salarycap') handleStartRef.current?.('salarycap', positionRef.current)
       else if (to === 'squad') openSquadRef.current?.()
       else if (to === 'career') openCareerRef.current?.()
@@ -661,6 +665,21 @@ export default function BaseballApp() {
   const startCareerBuild = useCallback(pos => { handleStart('classic', pos ?? positionRef.current); setPage('career-build') }, [handleStart])
   const openCareer = useCallback(() => { setPage(BASEBALL_MODES.career ? 'career-intro' : 'soon-career'); window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
   openCareerRef.current = openCareer
+  // ── TRAIT AUCTION (lib/auction.js, baseball's kit lib/baseballAuction.js): the batter or the pitcher, the room draws
+  // which; locked in while it's on. Offered once the live server runs baseball auctions (a worker redeploy) ──
+  const auOffered = useAuctionOffered('baseball', IS_APP || APP_LOOK)
+  const au = useAuction({ enabled: (IS_APP || APP_LOOK) && !!auOffered, user, sport: 'baseball' })
+  const auctionLive = au.phase === 'auction'
+  useEffect(() => { if (page === 'auction' && (!(IS_APP || APP_LOOK) || auOffered === false)) setPage('splash') }, [page, auOffered])
+  useEffect(() => {
+    if (!auctionLive) return
+    setLiveLock({
+      title: 'Leave the auction?',
+      body: `The auction goes on without you. You finish last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,
+      forfeit: () => au.forfeit(),
+    })
+    return () => setLiveLock(null)
+  }, [auctionLive]) // eslint-disable-line react-hooks/exhaustive-deps
   const enterDraft = useCallback(async () => {
     const { newCareer, saveCareer, ensureSport } = await import('../lib/career')
     await ensureSport?.('baseball')
@@ -718,7 +737,7 @@ export default function BaseballApp() {
       : want === 'sim' ? !!simResult && !!gameMode
       : want === 'game' || want === 'squad-build' || want === 'career-build' ? built
       : want === 'career' ? !!careerRef.current
-      : ['leaderboard', 'career-intro', 'squad', 'privacy', 'salarycap', 'splash'].includes(want)
+      : ['leaderboard', 'auction', 'career-intro', 'squad', 'privacy', 'salarycap', 'splash'].includes(want)
     if (ok && want === 'salarycap' && gameMode !== 'salarycap') { handleStart('salarycap'); return }
     setPage(ok ? want : 'splash')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -872,7 +891,7 @@ export default function BaseballApp() {
     />
   )
 
-  const KEEP_GAME_ON = new Set(['splash', 'profile', 'leaderboard', 'privacy'])
+  const KEEP_GAME_ON = new Set(['splash', 'profile', 'leaderboard', 'privacy', 'auction'])
   const gameIsPlay = page === 'game' || (KEEP_GAME_ON.has(page) && lastPlayRef.current === 'game')
   const filledCount = activeTypes.filter(t => build[t]).length
   const shareLink = useMemo(() => {
@@ -1059,6 +1078,7 @@ export default function BaseballApp() {
             squad={squad}
             onCareer={openCareer}
             career={career}
+            onAuction={(IS_APP || APP_LOOK) && auOffered ? () => setPage('auction') : null}
             soon={{ career: !BASEBALL_MODES.career, salary: !BASEBALL_MODES.salary, squad: !BASEBALL_MODES.squad }}
             faces={HOME_FACES}
             resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `${posMeta.label}, ${BASEBALL_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
@@ -1128,6 +1148,15 @@ export default function BaseballApp() {
           />
         </Suspense>
       </>
+    )
+  }
+
+  if (page === 'auction') {
+    // (a server without baseball's auction yet goes Home, the effect by the hook; asking: nothing for the moment it takes)
+    return withGame(
+      <Suspense fallback={null}>
+        {auOffered && <AppTraitAuction au={au} sport="baseball" onHome={() => setPage('splash')} />}
+      </Suspense>
     )
   }
 

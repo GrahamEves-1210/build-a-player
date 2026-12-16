@@ -718,23 +718,33 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const modesFor = act => isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
-      <div className="ag-cards ag-cards--duo">
+      {/* baseball: Career and the Trait Auction (soccer's layout: the daily tournament's place in it), Salary Cap and
+          Squad Builder under them. The auction only once the live server runs baseball's (onAuction): until then
+          Career and Salary Cap, Squad Builder under them */}
+      <div className={`ag-cards ${onAuction ? 'ag-cards--au' : 'ag-cards--duo'}`}>
         {onCareer && (
           <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)} soon={!!soon?.career}>
             <Rafters career={career} sport={sport} />
           </ModeArt>
         )}
-        <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
-          <BaseballFees />
-        </ModeArt>
-      </div>
-      <div className="ag-more ag-more--one">
-        {onSquad && (
-          <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
-            <Diamond />
+        {onAuction ? auctionCard(false, act) : (
+          <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
+            <BaseballFees />
           </ModeArt>
         )}
       </div>
+      {moreRow([
+        onAuction && (
+          <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
+            <BaseballFees />
+          </ModeArt>
+        ),
+        onSquad && (
+          <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
+            <Diamond />
+          </ModeArt>
+        ),
+      ])}
     </section>
   ) : isSoccer ? (
     <section className="ag-ways" aria-label="More ways to play">
@@ -1076,6 +1086,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       : onDepthChart && <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)
     const rail = isBaseball ? [
       railCareer,
+      railAuction,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><BaseballFees /></ModeArt>,
       onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Diamond /></ModeArt>,
     ] : isSoccer ? [

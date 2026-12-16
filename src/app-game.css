@@ -8138,6 +8138,13 @@ html.bap-reduce-motion :is(.au-dcard-in, .au-deck .au-card) { animation-duration
   .au-hub-row { min-height: 74px; grid-template-columns: 110px minmax(0, 1fr); }
   .au-hub-tag { font-size: 46px; }
 }
+/* baseball: BATTER and PITCHER are longer tags than QB or GUARD: a wider tag column, the tag a step down */
+.cp--baseball .au-hub-row { grid-template-columns: 124px minmax(0, 1fr); }
+.cp--baseball .au-hub-tag { font-size: 34px; }
+@media (min-width: 1024px) {
+  .cp--baseball .au-hub-row { grid-template-columns: 150px minmax(0, 1fr); }
+  .cp--baseball .au-hub-tag { font-size: 40px; }
+}
 
 /* ── the room: the lot and the board are the hero, no box ── */
 .au-block, .au-block.is-once, .au-block.is-twice, .au-block.is-sold { padding: 4px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }

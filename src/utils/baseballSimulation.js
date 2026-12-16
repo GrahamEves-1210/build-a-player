@@ -241,7 +241,9 @@ export const baseballPitchRole = build => {
   const s = build?.stamina?.val
   return s == null || s >= 5 ? 'SP' : 'RP'
 }
-export function calcBaseballOVR(build, types, position) {
+// (exact: unrounded, the way the other sports' OVRs take a last true: the Trait Auction ranks to one decimal)
+export function calcBaseballOVR(build, types, position, exact = false) {
+  const fin = r => Math.min(99, exact ? r : Math.round(r))
   const pos = posOf(position, types)
   const t = types?.length ? types : pos === 'pit' ? PIT_TRAITS : BAT_TRAITS
   const forced = String(position ?? '').toUpperCase()
@@ -261,7 +263,7 @@ export function calcBaseballOVR(build, types, position) {
       for (const [i, k] of ['p1', 'p2', 'p3'].entries()) if (i < Math.max(1, Math.min(3, got.length))) { sum += A[k] * W[k]; wt += W[k] }
     }
     if (!wt) return 0
-    return Math.min(99, Math.round(57 + ((sum / wt - 1) / 9) * 44))
+    return fin(57 + ((sum / wt - 1) / 9) * 44)
   }
   for (const k of t) {
     if (!build?.[k]) continue
@@ -271,7 +273,7 @@ export function calcBaseballOVR(build, types, position) {
     wt += w
   }
   if (!wt) return 0
-  return Math.min(99, Math.round(57 + ((sum / wt - 1) / 9) * 44))
+  return fin(57 + ((sum / wt - 1) / 9) * 44)
 }
 const buildOfAttrs = (attrs, keys) => Object.fromEntries(keys.map(k => [k, { val: attrs?.[k] === null ? null : attrs?.[k] ?? 5 }]))
 

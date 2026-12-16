@@ -7,7 +7,8 @@
 //                 once / going twice clock (called at once when nobody left can
 //                 bid), sells, puts unsold cards back in the deck face up, deals the
 //                 draw when somebody fills his build first, and ranks the builds
-// Football, basketball and soccer (the striker, its kit from src/lib/soccerAuction.js).
+// Football, basketball, soccer (the striker, its kit from src/lib/soccerAuction.js) and baseball (the batter or the
+// pitcher, src/lib/baseballAuction.js).
 // The rules are the app's own (src/lib/auctionCore.js), so the phones show exactly
 // what the server enforces. Phones only send: hello, bid, pass, quit.
 
@@ -17,8 +18,9 @@ import {
   finishedEarly, markCloser, stillBuilding, drawFor, applyDraw, rankAuction, lotEnd, spinOf,
   canTopLot, maxBidLot, sellLot,
 } from '../../src/lib/auctionCore.js'
-import '../../src/lib/soccerAuction.js'
-import '../../src/lib/collegeAuction.js'   // college football and basketball's kits ('cfb', 'cbb')   // soccer's kit (the striker): added to the rules above
+import '../../src/lib/soccerAuction.js'     // soccer's kit (the striker): added to the rules above
+import '../../src/lib/baseballAuction.js'   // baseball's kit (the batter, the pitcher)
+import '../../src/lib/collegeAuction.js'    // college football and basketball's kits ('cfb', 'cbb')
 import { BaseQueue, str, send, parse, accept, key, keyOk, reject } from './queue.js'
 import { competeDelta } from '../../src/lib/rating.js'
 import { bookRatings } from './rating.js'
@@ -31,6 +33,9 @@ const EMPTY_MS = 90000          // everyone gone this long: the auction is calle
 
 // one queue a sport ('any': the room draws the position from its seed), or a position's own queue (a phone from before)
 export const validSportPos = (sport, pos) => !!AUCTION_POS[sport] && (pos === AUCTION_ANY || AUCTION_POS[sport].includes(pos))
+// the sports this server runs auctions for (GET /auction/sports): a phone offers a sport's auction only when its
+// server has it (lib/auction auctionOffered: baseball's came with a worker redeploy; a server from before answers 426)
+export const auctionSports = () => Object.keys(AUCTION_POS)
 
 // an auction's results for the streaks (streak.js): [{ vid, uid, had, result }]
 export function auctionResults(ranked) {
