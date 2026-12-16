@@ -1460,7 +1460,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
         {tab === 'season' && c.phase === 'season' && a && (
           <section className="cr-sec">
             <div className="cr-season-bar ag-pop">
-              <span className="cr-rec"><b>{clubRec}</b>{teamRec && <em className="cr-rec-team">{teamNick.toUpperCase()} {teamRec.wins}–{teamRec.losses}</em>}{S.isSoccer && a.moved && <em className="cr-rec-team">{String(c.fit?.name ?? '').toUpperCase()}</em>}<small>{S.isSoccer ? `${clubPts} PTS, MATCH ${Math.min(a.k + 1, total)} OF ${total}` : a.bye ? (byeNow(c) ? `BYE, WEEK ${a.bye.wk} OF ${seasonWeeks(c)}` : `WEEK ${weekOfGame(c, Math.min(a.k + 1, total))} OF ${seasonWeeks(c)}`) : `${S.gameWord} ${Math.min(a.k + 1, total)} OF ${total}`}</small></span>
+              <span className="cr-rec"><b>{clubRec}</b>{teamRec && <em className="cr-rec-team">{teamNick.toUpperCase()} {teamRec.wins}–{teamRec.losses}</em>}{S.isSoccer && a.moved && <em className="cr-rec-team">{String(c.fit?.name ?? '').toUpperCase()}</em>}<small>{S.isSoccer ? `${clubPts} PTS, MATCH ${Math.min(a.k + 1, total)} OF ${total}` : a.bye ? (byeNow(c) ? `BYE, WEEK ${a.bye.wk} OF ${seasonWeeks(c)}` : `WEEK ${!a.bye.done && a.k === a.bye.wk - 1 ? a.bye.wk : weekOfGame(c, Math.min(a.k + 1, total))} OF ${seasonWeeks(c)}`) : `${S.gameWord} ${Math.min(a.k + 1, total)} OF ${total}`}</small></span>
               <div className="cr-goals cr-goals--inline">{c.goals.map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
             </div>
             {/* (the award race: a thin bar that opens, above the schedule; owner 11-18) */}
