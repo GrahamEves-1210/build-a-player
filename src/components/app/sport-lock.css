@@ -7,7 +7,8 @@
 /* (the button sets every child relative, above its own layers: the overlay takes the whole button instead) */
 .ag-sport .ag-sport-btn--baseball.is-soon > .spl {
   position: absolute !important; inset: 0; z-index: 5 !important; pointer-events: none; border-radius: inherit; overflow: hidden;
-  background: rgba(4, 6, 9, .42);
+  background: rgba(4, 6, 9, .2);
+  display: flex; align-items: center; justify-content: center;
 }
 /* a chain: corner to corner through the middle (the angle is the button's own shape) */
 .spl-chain {
@@ -17,9 +18,15 @@
 }
 .spl-chain--a { transform: rotate(22deg); transform: rotate(atan2(46px, 100cqw)); }
 .spl-chain--b { transform: rotate(-22deg); transform: rotate(calc(-1 * atan2(46px, 100cqw))); }
-.spl-lock { position: absolute; left: 50%; top: 50%; height: 30px; width: auto; aspect-ratio: 34 / 38; transform: translate(-50%, -52%) rotate(-5deg); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.spl-lock { position: absolute; left: 50%; top: 50%; height: 30px; width: auto; aspect-ratio: 34 / 38; transform: translate(-50%, -80%) rotate(-5deg); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
 /* a narrow button (the website's row on a phone): slimmer links, a smaller lock */
 @container (max-width: 100px) {
   .spl-chain { height: 11px; margin-top: -5.5px; background-size: 19.8px 11px; }
   .spl-lock { height: 25px; }
 }
+/* the date on top of the chains (owner 12-16: "less dimmed, put christmas text on top"): the copy in the overlay shows
+   only its second line, the one underneath hides its own, so the line doesn't move or double */
+.ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt .ag-sport-soon { visibility: hidden; }
+.spl .spl-txt { position: relative; z-index: 2; }
+.spl .spl-txt b { visibility: hidden; }
+.spl .spl-txt .ag-sport-soon { -webkit-text-stroke: 3px #0b0d11; paint-order: stroke fill; }
