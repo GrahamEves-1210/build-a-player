@@ -305,38 +305,42 @@ const SOC = {
 // placket (no stripe down it), a shirt-tail hem; the city arched big across the chest and the number small, low on
 // the wearer's left. scripts/jerseys-3d/jersey.py renders the same outline ('ball').
 const BALL = {
-  body: 'M82 20L54 27C40 31 26 42 13 61L37 88L47 73C48 110 48 150 47 180Q100 195 153 180C152 150 152 110 153 73L163 88L187 61C174 42 160 31 146 27L118 20Q100 46 82 20Z',
-  sleeves: ['M54 27C40 31 26 42 13 61L37 88L47 73C46 57 50 41 59 26Z', 'M146 27C160 31 174 42 187 61L163 88L153 73C154 57 150 41 141 26Z'],
-  seams: ['M59 26C50 41 46 57 47 73', 'M141 26C150 41 154 57 153 73'],
-  cuffs: [[[13, 61], [37, 88]], [[163, 88], [187, 61]]],
+  // (traced off the league's own flat uniform art: wider than it is tall, square shoulders, the sleeves hanging down
+  // and out to a flat banded cuff, the body straight and a little narrower at the waist)
+  body: 'M78 22L33 34Q24 37 21 45L4 97L5.5 108L36 124L41 116C42 140 43 165 44 185Q100 191 156 185C157 165 158 140 159 116L164 124L194.5 108L196 97L179 45Q176 37 167 34L122 22Q100 46 78 22Z',
+  sleeves: ['M33 34Q24 37 21 45L4 97L5.5 108L36 124L41 116L39 68C38 55 40 43 46 30.5Z', 'M167 34Q176 37 179 45L196 97L194.5 108L164 124L159 116L161 68C162 55 160 43 154 30.5Z'],
+  seams: ['M46 30.5C40 43 38 55 39 68L41 116', 'M154 30.5C160 43 162 55 161 68L159 116'],
+  cuffs: [[[5.5, 108], [36, 124]], [[164, 124], [194.5, 108]]],
   panels: [], panelSeams: [],
-  back: 'M82 20Q100 14 118 20Q100 46 82 20Z',
-  collar: 'M81 19.5Q100 47 119 19.5',
-  backCollar: 'M82 20Q100 13.5 118 20',
-  hem: 'M47 180Q100 195 153 180',
-  vol: [[100, 92, 60], [62, 42, 27], [138, 42, 27]],
-  sides: [47, 153],
-  num: [100, 118, 44, 70],
-  num3: [100, 112, 45, 70],
-  collarW: 4,
-  // the placket: the edge of the front that laps over, and the buttons down it
-  placket: 'M103.2 33V190', buttons: [42, 68, 94, 120, 146, 172], under: 'M88 23.5Q100 40 112 23.5Q100 19 88 23.5Z',
+  back: 'M78 22Q100 16 122 22Q100 46 78 22Z',
+  collar: 'M77.5 21.5Q100 47 122.5 21.5',
+  backCollar: 'M78 22Q100 15.5 122 22',
+  hem: 'M44 185Q100 191 156 185',
+  vol: [[100, 96, 62], [30, 74, 30], [170, 74, 30]],
+  sides: [41, 159],
+  num: [100, 112, 50, 76],
+  num3: [100, 111, 45, 70],
+  collarW: 4.5,
+  // the placket: a band down the front between two folds, the buttons on it; the yoke seams running from the neck
+  // into it; the undershirt in the neck
+  placket: ['M96.4 45V189', 'M103.6 45V189'], yokes: ['M81 25C84 37 89 44 96.4 48', 'M119 25C116 37 111 44 103.6 48'], buttons: [53, 78, 103, 128, 153, 177], under: 'M84 24.5Q100 41 116 24.5Q100 19.5 84 24.5Z',
 }
 // a baseball jersey's front: the undershirt in the neck, the lapped placket, the buttons
 function placketArt(kit, S, small) {
   if (!S.placket) return ''
   const dark = lum(kit.body) < 0.04
-  let o = `<path d="${S.under}" fill="${contrast(kit.collar, kit.body) > 1.25 ? shade(kit.collar, 0.8) : shade(kit.body, 0.55)}"/>`
-  o += `<path d="${S.placket}" fill="none" stroke="#000" stroke-width="${small ? 1.2 : 0.8}" opacity="${dark ? 0.55 : 0.26}"/><path d="${S.placket}" fill="none" stroke="#fff" stroke-width=".6" opacity="${dark ? 0.14 : 0.2}" transform="translate(-0.9 0)"/>`
-  if (!small) o += S.buttons.map(y => `<circle cx="100" cy="${y}" r="2" fill="${mix(kit.body, '#ffffff', dark ? 0.4 : 0.6)}" stroke="#000" stroke-opacity=".4" stroke-width=".5"/><circle cx="99.3" cy="${y}" r=".35" fill="#000" opacity=".5"/><circle cx="100.7" cy="${y}" r=".35" fill="#000" opacity=".5"/>`).join('')
+  const ln = (d, k = 1) => `<path d="${d}" fill="none" stroke="#000" stroke-width="${small ? 1.2 : 0.8}" opacity="${(dark ? 0.6 : 0.3) * k}"/>`
+  let o = `<path d="${S.under}" fill="${contrast(kit.collar, kit.body) > 1.25 ? mix(kit.collar, '#ffffff', 0.25) : shade(kit.body, 0.55)}"/>`
+  o += S.placket.map(d => ln(d)).join('') + (small ? '' : S.yokes.map(d => ln(d, 0.8)).join(''))
+  if (!small) o += S.buttons.map(y => `<circle cx="100" cy="${y}" r="1.9" fill="${mix(kit.body, '#ffffff', dark ? 0.4 : 0.6)}" stroke="#000" stroke-opacity=".4" stroke-width=".5"/><circle cx="99.35" cy="${y}" r=".33" fill="#000" opacity=".5"/><circle cx="100.65" cy="${y}" r=".33" fill="#000" opacity=".5"/>`).join('')
   return o
 }
 // its lettering, the way the road jerseys carry it: the city arched across the chest, split by nothing, and the number
 // small under it on the wearer's left
 function ballFront(kit, n, u, line, part) {
   const P = kit.place ? chestPlace(kit.place) : ''
-  return (P && part !== 'num' ? archWord('mono', P, 100, 63, P.length <= 5 ? 21 : 17, 90, 135, { fill: kit.num, line, lw: 3, track: 5 }) : '') +
-    (n && part !== 'city' ? word(kit.face ?? 'num', n, 131, 114, 35, 40, { fill: kit.num, bold: 2.2, line, lw: 3, track: 1.5, shadow: 0.12, id: u + 'bn' + (part ?? '') }) : '')
+  return (P && part !== 'num' ? archWord('mono', P, 100, 74, P.length <= 6 ? 27 : 23, 104, 210, { fill: kit.num, line, lw: 3, track: 4 }) : '') +
+    (n && part !== 'city' ? word(kit.face ?? 'num', n, 130, 118, 27, 34, { fill: kit.num, bold: 2, line, lw: 3, track: 1.5, shadow: 0.12, id: u + 'bn' + (part ?? '') }) : '')
 }
 const SHIRT = cut => cut === 'soc' || cut === 'ball'   // the cuts drawn as a product shot when flat (no die-cut of their own)
 const CUTS = { tee: TEE, tank: TANK, soc: SOC, ball: BALL }

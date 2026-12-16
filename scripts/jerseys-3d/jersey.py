@@ -156,15 +156,15 @@ CUTS = {
         pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[], folds=SOC_FOLDS, trunk=(48, 152)),    # a baseball jersey (lib/jerseyArt.js BALL): the club shirt's cloth, a V neck with its back showing like a football
     # jersey's, loose sleeves to the elbow, a shirt-tail hem; the placket a low flat band down the front
     'ball': dict(
-        body='M82 20L54 27C40 31 26 42 13 61L37 88L47 73C48 110 48 150 47 180Q100 195 153 180C152 150 152 110 153 73L163 88L187 61C174 42 160 31 146 27L118 20Q100 46 82 20Z',
-        back='M82 20Q100 14 118 20Q100 46 82 20Z',
-        collar='M81 19.5Q100 47 119 19.5', collarW=4, backW=3.2, collarFlush=True, clipNeck=True,
-        backCollar='M82 20Q100 13.5 118 20',
-        seams=['M59 26C50 41 46 57 47 73', 'M141 26C150 41 154 57 153 73'], panelSeams=[],
-        yoke=None, cuffs=[((13, 61), (37, 88)), ((163, 88), (187, 61))],
-        hem='M47 180Q100 195 153 180', placket='M103.2 34L103.2 188',
-        pads=[(62, 42, 23, 2.5), (138, 42, 23, 2.5)], depth=DEPTH, arms=[], caps=[],
-        folds=[('M22 60Q31 70 40 84', 0.6, 4), ('M178 60Q169 70 160 84', 0.6, 4)], trunk=(47, 153)),
+        body='M78 22L33 34Q24 37 21 45L4 97L5.5 108L36 124L41 116C42 140 43 165 44 185Q100 191 156 185C157 165 158 140 159 116L164 124L194.5 108L196 97L179 45Q176 37 167 34L122 22Q100 46 78 22Z',
+        back='M78 22Q100 16 122 22Q100 46 78 22Z',
+        collar='M77.5 21.5Q100 47 122.5 21.5', collarW=4.5, backW=3.4, collarFlush=True, clipNeck=True,
+        backCollar='M78 22Q100 15.5 122 22',
+        seams=['M46 30.5C40 43 38 55 39 68L41 116', 'M154 30.5C160 43 162 55 161 68L159 116'], panelSeams=[],
+        yoke=None, cuffs=[((5.5, 108), (36, 124)), ((164, 124), (194.5, 108))],
+        hem='M44 185Q100 191 156 185', placket='M100 47L100 186',
+        pads=[(42, 46, 20, 2.5), (158, 46, 20, 2.5)], depth=DEPTH, arms=[], caps=[],
+        folds=[('M14 84Q24 96 34 112', 0.6, 4), ('M186 84Q176 96 166 112', 0.6, 4)], trunk=(41, 159)),
 }
 
 # ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────
