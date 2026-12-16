@@ -310,7 +310,7 @@ const BALL = {
   // (the cuff runs straight into the body's side; only a short crease rises from the armpit, owner 12-16)
   body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L41 116C42 138 45 160 47 182Q100 188 153 182C155 160 158 138 159 116L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
   sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L41 116L41 66C40 54 42 43 47 30.5Z', 'M166 34Q174 37 177 45L191 90L189.5 100L159 116L159 66C160 54 158 43 153 30.5Z'],
-  seams: ['M41 70V116', 'M159 70V116'],
+  seams: [], armholes: ['M47 31C42 42 40 53 41 64V116', 'M153 31C158 42 160 53 159 64V116'],
   cuffs: [[[10.5, 100], [41, 116]], [[159, 116], [189.5, 100]]],
   panels: [], panelSeams: [],
   back: 'M78 22Q100 16 122 22Q100 46 78 22Z',
@@ -333,6 +333,10 @@ function placketArt(kit, S, small) {
   const ln = (d, k = 1) => `<path d="${d}" fill="none" stroke="#000" stroke-width="${small ? 1.2 : 0.8}" opacity="${(dark ? 0.6 : 0.3) * k}"/>`
   let o = `<path d="${S.under}" fill="${contrast(kit.collar, kit.body) > 1.25 ? mix(kit.collar, '#ffffff', 0.25) : shade(kit.body, 0.55)}"/>`
   o += S.placket.map(d => ln(d)).join('') + (small ? '' : S.yokes.map(d => ln(d, 0.8)).join(''))
+  // the sleeves as their own pieces, set behind the body: a tone darker, the body's edge drawn hard down the armhole
+  // with its shadow falling on the sleeve, the armhole's curve carried on up to the shoulder (owner 12-16)
+  o += S.sleeves.map(d => `<path d="${d}" fill="#000" opacity="${dark ? 0.22 : 0.1}"/>`).join('')
+  o += S.armholes.map((d, i) => `<path d="${d}" fill="none" stroke="#000" stroke-width="5" opacity="${dark ? 0.3 : 0.14}" transform="translate(${i ? 2.6 : -2.6} 0)"/><path d="${d}" fill="none" stroke="#000" stroke-width="${small ? 1.6 : 1.3}" opacity="${dark ? 0.8 : 0.5}"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".7" opacity="${dark ? 0.16 : 0.22}" transform="translate(${i ? -1 : 1} 0)"/>`).join('')
   if (!small) o += S.buttons.map(y => `<circle cx="100" cy="${y}" r="1.9" fill="${mix(kit.body, '#ffffff', dark ? 0.4 : 0.6)}" stroke="#000" stroke-opacity=".4" stroke-width=".5"/><circle cx="99.35" cy="${y}" r=".33" fill="#000" opacity=".5"/><circle cx="100.65" cy="${y}" r=".33" fill="#000" opacity=".5"/>`).join('')
   return o
 }
