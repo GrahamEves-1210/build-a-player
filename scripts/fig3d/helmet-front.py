@@ -86,7 +86,7 @@ if C['face'] != 'own':                                                          
     keep = np.zeros_like(a)
     if 'mouth' in C: my0, mx0 = C['mouth'][1], C['mouth'][0]; keep[my0:my0 + 170, mx0:mx0 + 230] = 1
     a = a * np.maximum(solid, keep)
-if fig in ('dl', 'lb', 'db', 'k'): rgb = rgb * 0.55                                       # (owner 12-16: these facemasks darker)
+if fig in ('dl', 'lb', 'db', 'k'): rgb = rgb * 0.18                                       # (owner 12-16: these facemasks darker)
 bx0, by0, bw, bh = cv2.boundingRect(OUT)
 out = np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8)[by0:by0 + bh, bx0:bx0 + bw]
 cv2.imwrite(f'public/fig3d/{fig}/front.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 95])
