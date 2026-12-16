@@ -7,6 +7,10 @@ import { SITE_SUMMARY, SITE_DESC, MODES } from '../lib/siteCopy'
 // What the game is, where to learn more, and the fine print. The intro and the modes are the site's one description
 // of the game (lib/siteCopy.js)
 
+// the phone app has no Franchise (lib/franchiseLive.js, App.jsx): its About doesn't list one (the website's is as it was)
+const APP_SUMMARY = SITE_SUMMARY.replace(', a Career from the draft to the Hall of Fame, or a Franchise of your own.', ', or a Career from the draft to the Hall of Fame.')
+const APP_MODES = MODES.filter(([t]) => t !== 'Franchise')
+
 export default function AboutPage({ onBack }) {
   return (
     <LegalShell title="Build-A-Player" onBack={onBack} wide>
@@ -14,13 +18,13 @@ export default function AboutPage({ onBack }) {
       <Sec id="a-what">
         <div className="lg-about-hero">
           <img src="/bap-mark.webp" alt="Build-A-Player" className="lg-about-mark" />
-          <P>{SITE_SUMMARY}</P>
+          <P>{IS_APP ? APP_SUMMARY : SITE_SUMMARY}</P>
         </div>
       </Sec>
 
       <Sec id="a-modes" title="Ways to play">
         <div className="lg-modes">
-          {MODES.map(([t, d]) => <div key={t} className="lg-mode"><b>{t}</b><span>{d}</span></div>)}
+          {(IS_APP ? APP_MODES : MODES).map(([t, d]) => <div key={t} className="lg-mode"><b>{t}</b><span>{d}</span></div>)}
         </div>
       </Sec>
 
