@@ -307,23 +307,23 @@ const SOC = {
 const BALL = {
   // (traced off the league's own flat uniform art: wider than it is tall, square shoulders, the sleeves hanging down
   // and out to a flat banded cuff, the body straight and a little narrower at the waist)
-  body: 'M78 22L33 34Q24 37 21 45L4 97L5.5 108L36 124L41 116C42 140 43 165 44 185Q100 191 156 185C157 165 158 140 159 116L164 124L194.5 108L196 97L179 45Q176 37 167 34L122 22Q100 46 78 22Z',
-  sleeves: ['M33 34Q24 37 21 45L4 97L5.5 108L36 124L41 116L39 68C38 55 40 43 46 30.5Z', 'M167 34Q176 37 179 45L196 97L194.5 108L164 124L159 116L161 68C162 55 160 43 154 30.5Z'],
-  seams: ['M46 30.5C40 43 38 55 39 68L41 116', 'M154 30.5C160 43 162 55 161 68L159 116'],
-  cuffs: [[[5.5, 108], [36, 124]], [[164, 124], [194.5, 108]]],
+  body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L37 116L42 108C43 135 45 160 47 182Q100 188 153 182C155 160 157 135 158 108L163 116L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
+  sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L37 116L42 108L40 66C39 54 41 43 47 30.5Z', 'M166 34Q174 37 177 45L191 90L189.5 100L163 116L158 108L160 66C161 54 159 43 153 30.5Z'],
+  seams: ['M47 30.5C41 43 39 54 40 66L42 108', 'M153 30.5C159 43 161 54 160 66L158 108'],
+  cuffs: [[[10.5, 100], [37, 116]], [[163, 116], [189.5, 100]]],
   panels: [], panelSeams: [],
   back: 'M78 22Q100 16 122 22Q100 46 78 22Z',
   collar: 'M77.5 21.5Q100 47 122.5 21.5',
   backCollar: 'M78 22Q100 15.5 122 22',
-  hem: 'M44 185Q100 191 156 185',
-  vol: [[100, 96, 62], [30, 74, 30], [170, 74, 30]],
-  sides: [41, 159],
+  hem: 'M47 182Q100 188 153 182',
+  vol: [[100, 96, 60], [32, 70, 26], [168, 70, 26]],
+  sides: [42, 158],
   num: [100, 112, 50, 76],
   num3: [100, 111, 45, 70],
   collarW: 4.5,
   // the placket: a band down the front between two folds, the buttons on it; the yoke seams running from the neck
   // into it; the undershirt in the neck
-  placket: ['M96.4 45V189', 'M103.6 45V189'], yokes: ['M81 25C84 37 89 44 96.4 48', 'M119 25C116 37 111 44 103.6 48'], buttons: [53, 78, 103, 128, 153, 177], under: 'M84 24.5Q100 41 116 24.5Q100 19.5 84 24.5Z',
+  placket: ['M96.4 45V186', 'M103.6 45V186'], yokes: ['M81 25C84 37 89 44 96.4 48', 'M119 25C116 37 111 44 103.6 48'], buttons: [53, 77.5, 102, 126.5, 151, 175], under: 'M84 24.5Q100 41 116 24.5Q100 19.5 84 24.5Z',
 }
 // a baseball jersey's front: the undershirt in the neck, the lapped placket, the buttons
 function placketArt(kit, S, small) {
