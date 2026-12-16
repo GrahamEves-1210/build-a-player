@@ -156,15 +156,15 @@ CUTS = {
         pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[], folds=SOC_FOLDS, trunk=(48, 152)),    # a baseball jersey (lib/jerseyArt.js BALL): the club shirt's cloth, a V neck with its back showing like a football
     # jersey's, loose sleeves to the elbow, a shirt-tail hem; the placket a low flat band down the front
     'ball': dict(
-        body='M78 22L34 34Q26 37 23 45L9 90L10.5 100L37 116L42 108C43 135 45 160 47 182Q100 188 153 182C155 160 157 135 158 108L163 116L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
+        body='M78 22L34 34Q26 37 23 45L9 90L10.5 100L41 116C42 138 45 160 47 182Q100 188 153 182C155 160 158 138 159 116L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
         back='M78 22Q100 16 122 22Q100 46 78 22Z',
         collar='M77.5 21.5Q100 47 122.5 21.5', collarW=4.5, backW=3.4, collarFlush=True, clipNeck=True,
         backCollar='M78 22Q100 15.5 122 22',
-        seams=['M47 30.5C41 43 39 54 40 66L42 108', 'M153 30.5C159 43 161 54 160 66L158 108'], panelSeams=[],
-        yoke=None, cuffs=[((10.5, 100), (37, 116)), ((163, 116), (189.5, 100))],
+        seams=['M41 70L41 116', 'M159 70L159 116'], panelSeams=[],
+        yoke=None, cuffs=[((10.5, 100), (41, 116)), ((159, 116), (189.5, 100))],
         hem='M47 182Q100 188 153 182', placket='M100 47L100 184',
         pads=[(44, 46, 18, 1.2), (156, 46, 18, 1.2)], depth=DEPTH * 0.6, arms=[], caps=[],
-        folds=[('M18 78Q27 90 36 104', 0.5, 4), ('M182 78Q173 90 164 104', 0.5, 4)], trunk=(42, 158)),
+        folds=[], trunk=(41, 159)),
 }
 
 # ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────

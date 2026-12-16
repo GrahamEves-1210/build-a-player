@@ -307,17 +307,18 @@ const SOC = {
 const BALL = {
   // (traced off the league's own flat uniform art: wider than it is tall, square shoulders, the sleeves hanging down
   // and out to a flat banded cuff, the body straight and a little narrower at the waist)
-  body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L37 116L42 108C43 135 45 160 47 182Q100 188 153 182C155 160 157 135 158 108L163 116L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
-  sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L37 116L42 108L40 66C39 54 41 43 47 30.5Z', 'M166 34Q174 37 177 45L191 90L189.5 100L163 116L158 108L160 66C161 54 159 43 153 30.5Z'],
-  seams: ['M47 30.5C41 43 39 54 40 66L42 108', 'M153 30.5C159 43 161 54 160 66L158 108'],
-  cuffs: [[[10.5, 100], [37, 116]], [[163, 116], [189.5, 100]]],
+  // (the cuff runs straight into the body's side; only a short crease rises from the armpit, owner 12-16)
+  body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L41 116C42 138 45 160 47 182Q100 188 153 182C155 160 158 138 159 116L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
+  sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L41 116L41 66C40 54 42 43 47 30.5Z', 'M166 34Q174 37 177 45L191 90L189.5 100L159 116L159 66C160 54 158 43 153 30.5Z'],
+  seams: ['M41 70V116', 'M159 70V116'],
+  cuffs: [[[10.5, 100], [41, 116]], [[159, 116], [189.5, 100]]],
   panels: [], panelSeams: [],
   back: 'M78 22Q100 16 122 22Q100 46 78 22Z',
   collar: 'M77.5 21.5Q100 47 122.5 21.5',
   backCollar: 'M78 22Q100 15.5 122 22',
   hem: 'M47 182Q100 188 153 182',
   vol: [[100, 96, 60], [32, 70, 26], [168, 70, 26]],
-  sides: [42, 158],
+  sides: [41, 159],
   num: [100, 112, 50, 76],
   num3: [100, 111, 45, 70],
   collarW: 4.5,
