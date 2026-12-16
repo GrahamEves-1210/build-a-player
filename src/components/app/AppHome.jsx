@@ -743,6 +743,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // position still coming at the end); the side switch sits on top of the bar
   const isNfl = !isBucket && !isSoccer && !isBaseball
   const side = SIDE_OF[position] ?? 'off'
+  // the stage's model follows the pick a beat later (owner 12-16: "the picker feels very laggy"): making a model takes
+  // the page over 100ms, so the bar answers the tap first and only the last of a run of taps is drawn
+  const [modelPos, setModelPos] = useState(position)
+  useEffect(() => { if (modelPos === position) return undefined; const id = setTimeout(() => setModelPos(position), 170); return () => clearTimeout(id) }, [position, modelPos])
   const SIDE_ORDER = { dl: 0, lb: 1, db: 2, k: 3 }
   const shown = isNfl ? positions.filter(o => (SIDE_OF[o.pos] ?? 'off') === side).sort((a, b) => (a.locked ? 1 : 0) - (b.locked ? 1 : 0) || (side === 'def' ? (SIDE_ORDER[a.pos] ?? 9) - (SIDE_ORDER[b.pos] ?? 9) : 0)) : positions
   const posIdx = Math.max(0, shown.findIndex(o => o.pos === position))
@@ -987,7 +991,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             )
             // the website: the full model in a mix of real players' colours (StageModel); the ghost until it loads
             return !IS_APP && !isBaseball
-              ? <Suspense fallback={ghost}><StageModel key={`${sport}-${position}`} sport={sport} pos={isSoccer ? 'st' : position} fallback={ghost} /></Suspense>
+              ? <Suspense fallback={ghost}><StageModel key={`${sport}-${modelPos}`} sport={sport} pos={isSoccer ? 'st' : modelPos} leaving={modelPos !== position} fallback={ghost} /></Suspense>
               : ghost
           })()}
           <div className="ag-platform"><span className="ag-platform-ring" /></div>

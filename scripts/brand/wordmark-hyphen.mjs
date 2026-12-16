@@ -15,7 +15,7 @@ const words = [[runs[0][0], runs[gaps[0]][1]], [runs[gaps[0] + 1][0], runs[gaps[
 // the letters' face and edge colours, read off the middle of a stroke and its outline
 const px = (x, y) => Array.from(data.subarray((y * W + x) * 4, (y * W + x) * 4 + 4))
 console.log('words', words, 'gaps', words[1][0] - words[0][1], words[2][0] - words[1][1], 'face', px(words[0][0] + 14, 20), px(words[0][0] + 14, H - 30), 'edge', px(words[0][0] + 1, 70))
-const GAP = 78, HW = 40, HH = 24, PAD = 4   // the space between words, the hyphen's width and height
+const GAP = 56, HW = 40, HH = 24, PAD = 4   // the space between words, the hyphen's width and height
 const OW = PAD * 2 + words.reduce((n, w) => n + w[1] - w[0], 0) + GAP * 2
 const parts = []; let x = PAD; const hy = []
 for (let i = 0; i < 3; i++) { const [a, b] = words[i]; parts.push({ input: await sharp(data, { raw: { width: W, height: H, channels: 4 } }).extract({ left: a, top: 0, width: b - a, height: H }).png().toBuffer(), left: x, top: 0 }); x += b - a; if (i < 2) { hy.push(x + (GAP - HW) / 2); x += GAP } }

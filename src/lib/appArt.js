@@ -450,6 +450,12 @@ function swapAlt(img) {
 function logoUnder(img) {
   const box = img.parentElement
   if (!box) return null
+  // (no team picture beside it: nothing to find, and no box read. Reading a box makes the browser lay the whole page
+  // out on the spot, and Home's jersey cards did that once a picture on every position tap: "the picker feels very
+  // laggy", owner 12-16)
+  let any = false
+  for (const k of box.children) if (k !== img && k.tagName === 'IMG' && k.getAttribute('data-art') === 't') { any = true; break }
+  if (!any) return null
   const r = img.getBoundingClientRect()
   for (const k of box.children) {
     if (k === img || k.tagName !== 'IMG' || k.getAttribute('data-art') !== 't') continue

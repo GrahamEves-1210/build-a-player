@@ -34,7 +34,7 @@ function mixed(sport, pos) {
   return { types, attr: S.attr?.[pos], build: Object.fromEntries(types.map(t => [t, chip(t, draw())])) }
 }
 
-export default function StageModel({ sport, pos, fallback = null }) {
+export default function StageModel({ sport, pos, leaving = false, fallback = null }) {
   const [, bump] = useState(0)
   const ready = sportReady(sport)
   useEffect(() => { if (!ready) ensureSport(sport).then(() => bump(n => n + 1), () => {}) }, [sport, ready])
@@ -61,7 +61,7 @@ export default function StageModel({ sport, pos, fallback = null }) {
   }, [f, sport, pos])
   if (!f) return fallback
   return (
-    <div className={`ag-stage-model ag-stage-model--${pos}`} ref={box} aria-hidden="true">
+    <div className={`ag-stage-model ag-stage-model--${pos}${leaving ? ' is-leaving' : ''}`} ref={box} aria-hidden="true">
       <div className={`ag-stage-model-in${sport === 'soccer' ? ' ag-stage-model-in--fill' : ''}`} ref={fig}>
         <Silhouette build={f.build} types={f.types} attrMap={f.attr} modelOnly
           isBucket={sport === 'bucket'} isSoccer={sport === 'soccer'}

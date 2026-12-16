@@ -9536,15 +9536,18 @@ html:not(.is-app) .ag-home .ag-stage::before {
 .ag-positions--rows .ag-side-panel::before { content: none !important; }
 .ag-positions--rows .ag-pos-pick {
   position: absolute; z-index: 0; box-sizing: border-box; padding: 3px; pointer-events: none;
-  left: calc(var(--lab) + (100% - var(--lab)) / var(--n) * var(--i)); width: calc((100% - var(--lab)) / var(--n));
-  top: calc(var(--r) * (var(--row-h) + 1px)); height: var(--row-h);
+  /* (moved by transform alone, so the slide runs off the main thread and keeps going while the page works) */
+  left: var(--lab); top: 0; width: calc((100% - var(--lab)) / var(--n)); height: var(--row-h);
+  transform: translate3d(calc(var(--i) * 100%), calc(var(--r) * (100% + 1px)), 0);
   border-radius: calc(var(--hm-r) + 3px);
   background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0 1px, rgba(255, 255, 255, .12) 1px, rgba(255, 255, 255, 0) 55%) content-box, var(--hm-a) content-box;
-  transition: left .2s cubic-bezier(.3, .8, .3, 1), top .2s cubic-bezier(.3, .8, .3, 1), width .2s cubic-bezier(.3, .8, .3, 1);
-  will-change: left, top;
+  transition: transform .2s cubic-bezier(.3, .8, .3, 1);
+  will-change: transform; backface-visibility: hidden;
 }
 @media (max-width: 1023px) { .ag-positions--rows { --lab: 68px; } }
 @media (prefers-reduced-motion: reduce) { .ag-positions--rows .ag-pos-pick { transition: none; } }
 html.bap-reduce-motion .ag-positions--rows .ag-pos-pick { transition: none; }
 /* (the shorter row is centred under the longer: half a brick of room either side, owner 12-16) */
 .ag-positions--rows .ag-side-panel { box-sizing: border-box; padding-inline: calc(100% / var(--c) * var(--o, 0)); }
+/* (the model of the position just left fades while the next one is made, a beat after the tap) */
+.ag-stage .ag-stage-model.is-leaving { opacity: .25; transition: opacity .12s ease-out; }
