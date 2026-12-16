@@ -158,7 +158,9 @@ export function makeChance(s) {
     if ((s.past ?? 0) > 0) base *= Math.exp(-s.past * (T.pastK - T.pastJs * (R.jsRaw ?? R.js)))
     base *= 1 - (T.setFeet + ((s.past ?? -1) >= 0 ? T.setFeet3 : 0)) * clamp(((s.run ?? 0) - T.runFrom) / (1 - T.runFrom), 0, 1)
     if (s.cs != null) base *= 1 + T.csBoost * s.cs
-    pen = T.contestMaxJ * s.c * (1 - T.jsThrough * (R.jsRaw ?? R.js))     // a great shooter shoots over a hand (on the plain grade)
+    // a great shooter shoots over a hand (on the plain grade), but not over a man up in his face: the nearer the contest
+    // is to all of it (a jump, square in front, on him), the less of it his Jump Shot gets through (owner 12-16)
+    pen = T.contestMaxJ * s.c * (1 - T.jsThrough * (R.jsRaw ?? R.js) * (1 - T.smother * clamp((s.c - T.smotherFrom) / (1 - T.smotherFrom), 0, 1)))
   }
   // a pass that hits him in stride at the rim: the defense is a beat late to it (the passer's Passing)
   if (s.cs != null && !jumpLike(s.kind) && s.kind !== 'hook') pen *= 1 - T.csLay * s.cs

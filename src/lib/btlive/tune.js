@@ -212,6 +212,7 @@ export const T = {
   contestSecond: 0.28,               // a second man in it adds this share of his own contest (help at the rim, two on the king)
   contestMaxJ: 0.93,                 // a perfect contest takes this share off a jumper
   jsThrough: 0.25,                   // Jump Shot 11 shoots over this share of a jumper's contest (Jump Shot 1 none of it)
+  smother: 0.7, smotherFrom: 0.7,    // ...less of it the fuller the contest: from this much contest up, to this share less at all of it (a man up in his face, jumping: owner 12-16, an S shooter still hit a quarter of those, half with sharp timing)
   contestMaxL: 0.86,                 // ...off a layup
   contestMaxD: 0.55,                 // ...off a dunk...
   dunkThrough: 0.35,                 // ...less this share at Bounce 11
