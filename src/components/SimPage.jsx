@@ -1,4 +1,4 @@
-﻿import { Fragment, useState, useEffect, useRef, useMemo } from 'react'
+﻿import { Fragment, useState, useEffect, useRef, useMemo, createContext, useContext } from 'react'
 import { NameTag } from './app/NameTag'
 import { useTapGuard } from '../lib/tapGuard'
 import { ATTR, TYPES, QBS } from '../data/qbs'
@@ -37,7 +37,7 @@ import FootballLive from './sim/FootballLive'
 // the 2026 season's Super Bowl, on its title-game card (Feb. 14, 2027, SoFi Stadium)
 const SUPER_BOWL = { name: 'Super Bowl LXI', venue: 'SoFi Stadium, Inglewood, Calif.' }
 import MVPModal from './MVPModal'
-import { IS_APP, APP_LOOK } from '../lib/platform'
+import { IS_APP, APP_LOOK, APP_ART } from '../lib/platform'
 // The app's season screen (moments, week strip, bracket, rewards, story) runs
 // on the website too; the site keeps its in-page ads and the 32-0 promo
 const APP_SIM = IS_APP || APP_LOOK
@@ -62,9 +62,15 @@ const cx = (...a) => a.filter(Boolean).join(' ')
 
 
 // a depth chart in the kit's list: the spot, the face, the name, the OVR, his row lit
+// (the app's art: the build's own row wears his team's jersey and the figure's number. It was handed one of the build's
+// chips' pictures, which the app draws as that player's jersey: a Cleveland depth chart with Guest in New England's 13)
+const UserNumber = createContext(null)
 function DepthView({ title, rows }) {
+  const num = useContext(UserNumber)
   return <DepthList title={title} rows={rows.map((row, i) => ({ key: i, spot: row.label, me: row.isUser, ovr: row.ovr, name: row.isUser ? <NameTag name={row.name} self /> : row.name,
-    avatar: <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={32} who={row.isUser ? null : row} /> }))} />
+    avatar: row.isUser && APP_ART
+      ? <QBAvatar photo={null} team={row.teamShort} color={row.teamColor} size={32} who={{ team: row.teamShort, number: num ?? '' }} />
+      : <QBAvatar photo={row.photo} team={row.teamShort} color={row.teamColor} size={32} who={row.isUser ? null : row} /> }))} />
 }
 
 // ── WR Depth Chart Card ───────────────────────────────────────────────────────
@@ -949,7 +955,7 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
   const handleBack  = () => { setScreen(0); onBack()  }
 
   const team = result.team
-  const depth = team && build ? (
+  const depth0 = team && build ? (
     isWR ? <WRDepthChart team={team} build={build} types={types} isAllTime={isAllTime} userName={userName} />
     : isTE ? <TEDepthChart team={team} build={build} types={types} isAllTime={isAllTime} userName={userName} />
     : isRB ? <RBDepthChart team={team} build={build} types={types} isAllTime={isAllTime} userName={userName} />
@@ -960,6 +966,7 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
     : isOL ? <OLDepthChart team={team} build={build} types={types} isAllTime={isAllTime} userName={userName} />
     : null
   ) : null
+  const depth = depth0 && <UserNumber.Provider value={build?.size?.number ?? null}>{depth0}</UserNumber.Provider>
   // the moments switch: by the season's title, while there's a season to steer
   const momentsPill = team && director && !isSalaryMode && screen <= 1 ? <MomentsToggle className="sk-moments" /> : null
   const buildPhoto = types.map(t => build?.[t]?.photo).find(p => p) ?? null

@@ -360,7 +360,7 @@ export function DropBar({ open, setOpen, build, types, attrMap, waiting = null, 
   const toggle = () => { if (complete && !open) return; setOpen(!open) }
   const barRef = el => { bar.current = el; drag(toggle)(el) }
   return (
-    <div ref={barRef} className={`drop-bar${open ? ' is-open' : ''}`} role="button" tabIndex={0} aria-expanded={open} aria-label={open ? 'Hide the spin' : 'Show the spin'}
+    <div ref={barRef} className={`drop-bar${open ? ' is-open' : ''}${complete ? ' is-done' : ''}`} role="button" tabIndex={0} aria-expanded={open} aria-label={open ? 'Hide the spin' : 'Show the spin'}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } }}>
       <span className="ag-edge-slots drop-slots" style={{ gridTemplateColumns: `repeat(${types.length}, 1fr)` }}>
         {types.map(t => {
