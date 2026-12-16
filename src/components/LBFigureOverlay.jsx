@@ -1,4 +1,5 @@
 import { useState, useRef, useLayoutEffect } from 'react'
+import Visor3d from './Visor3d'
 import svgRaw from '../assets/lb-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
@@ -195,6 +196,7 @@ export default function LBFigureOverlay({ build, fig3d = null, numberNudgePx = n
             </g>
           </g>
         )}
+        {fig3d && has(H) && <Visor3d fig="lb" skin={sk(L)} />}
       </svg>
     </div>
   )

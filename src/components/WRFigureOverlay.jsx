@@ -1,4 +1,5 @@
 import svgRaw from '../assets/wr-figure-color.svg?raw'
+import Visor3d from './Visor3d'
 import teSvgRaw from '../assets/te-figure-color.svg?raw'   // the same paint moved onto the tight end's thicker build (3D figure only)
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
@@ -134,8 +135,8 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
       `</linearGradient>` +
       `</defs>`
     svg = svg.replace('<g id="Group 1">', `${gradDef}<g id="Group 1">`)
-    svg = setFill(svg, 'left shoe',  'url(#wr-rr-left-grad)', 'opacity:0.72;')
-    svg = setFill(svg, 'right shoe', 'url(#wr-rr-right-grad)', 'opacity:0.72;')
+    svg = setFill(svg, 'left shoe',  fig3d ? bc : 'url(#wr-rr-left-grad)', 'opacity:0.72;')
+    svg = setFill(svg, 'right shoe', fig3d ? bc : 'url(#wr-rr-right-grad)', 'opacity:0.72;')
   } else {
     svg = setFill(svg, 'left shoe',  'transparent')
     svg = setFill(svg, 'right shoe', 'transparent')
@@ -178,13 +179,14 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
         {fig3d && has('awareness') && build.awareness.team && !String(build.awareness.team).startsWith('cfb/') && !NO_HELMET_LOGO.has(build.awareness.team) && (<>
           <defs><clipPath id="wr3d-helmet" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['helmet']) }} /></defs>
           <g clipPath="url(#wr3d-helmet)" style={{ pointerEvents: 'none' }}>
-            <image href={`/logos/${build.awareness.team}.png`} x="-19" y="-19" width="38" height="38" transform="translate(308 173) rotate(20) scale(.86, 1)" />
+            <image href={`/logos/${build.awareness.team}.png`} x="-19" y="-19" width="38" height="38" transform="translate(295 171) rotate(20) scale(.86, 1)" />
           </g>
         </>)}
 
         {/* Captain's patch (Career): upper right chest, the viewer's left */}
         <CaptainPatch cap={captainIn(build)} color={tc('size')} color2={build?.['size']?.teamColor2} transform={CAPTAIN_AT} />
 
+        {fig3d && has('awareness') && <Visor3d fig={isTE ? 'te' : 'wr'} skin={sk('awareness')} />}
       </svg>
 
     </div>

@@ -139,6 +139,8 @@ const SIDEBURN = 'M650 183 L700.5 175.5 L699 183 L698 191 L696.6 197.6 L691.6 20
 // that plane (narrowed across, sheared up), the crest at a real kit crest's size.
 const plane = (cx, cy, sx, skew, rot = 0) => `translate(${cx} ${cy}) rotate(${rot}) skewY(${skew}) scale(${sx} 1) translate(${-cx} ${-cy})`
 const CREST = { cx: 714, cy: 400, size: 36, tf: plane(714, 400, 0.8, -9, 4), shade: [2.0, 0.22] }
+// the lit figure's crest, half as big again so its letters read
+const CREST_3D = { cx: 706, cy: 402, size: 56, tf: plane(706, 402, 0.8, -9, 4), shade: [2.0, 0.22] }
 const NUMBER = { cx: 667, y: 555, size: 118, tf: plane(667, 512, 0.9, -7, 4) }   // (down and left a touch, owner 11-25)
 // the crest on the front of the shorts, on the leg he strikes with (his left), low by the hem: the leg runs down to
 // the right, so the crest leans with it (its uprights about 17 degrees off), and its horizontals sit level, between the hem's
@@ -231,7 +233,7 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
   ].filter(Boolean)
   const tones = { face, neck: face, hand: size && soccerSkin(size.skinColor), thighs: legs && soccerSkin(legs.skinColor) }
   // a part's shading: the art in grey, levelled (SHADE), soft-lit onto the part's tone in the filter itself
-  const shade = key => !fig3d && (
+  const shade = key => (
     <g clipPath={url(`c-${key}`)}>
       <image href={ART} width={ST_FIG_W} height={ST_FIG_H} filter={url(`f-${key}`)} />
     </g>
@@ -425,7 +427,7 @@ export default function StrikerFigureOverlay({ build, logoDir = null, box = null
           {/* the crest on his left breast and the number on the front, each set into the chest's plane (CREST, NUMBER) */}
           {shirt && (
             <g clipPath={url('c-jersey')} style={{ pointerEvents: 'none' }}>
-              <Badge src={`${dir}${shirt.team}.png`} at={CREST} id={id} url={url} name="chest" flat={!!fig3d} />
+              <Badge src={`${dir}${shirt.team}.png`} at={fig3d ? CREST_3D : CREST} id={id} url={url} name="chest" flat={!!fig3d} />
               {shirt.number != null && (
                 <text x={NUMBER.cx} y={NUMBER.y} transform={NUMBER.tf} textAnchor="middle" fontFamily="'Bebas Neue', Impact, 'Arial Black', sans-serif" fontSize={NUMBER.size} letterSpacing="-1"
                   fill={numFill} stroke={lightHex(numFill) ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.3)'} strokeWidth="3" paintOrder="stroke"

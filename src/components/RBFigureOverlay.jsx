@@ -1,4 +1,5 @@
 import svgRaw from '../assets/rb-figure-color.svg?raw'
+import Visor3d from './Visor3d'
 import { warmSkin } from '../utils/footballSkin'
 import FigureChestMarks from './FigureChestMarks'
 import { figureKit } from '../lib/jerseyArt'
@@ -120,7 +121,7 @@ export default function RBFigureOverlay({ build, fig3d = null }) {
 
   // ── FIXED WHITE (size area)
   svg = setFill(svg, 'jersey stripe', has('size') ? tc2('size') : 'transparent')
-  svg = setFill(svg, 'undershirt',    has('size') ? WHITE : 'transparent')
+  svg = setFill(svg, 'undershirt',    has('size') ? (fig3d ? kb('size') : WHITE) : 'transparent')   // (lit: the jersey's tail, not a white rag)
 
   // ── STRENGTH: left arm (blocking arm)
   svg = setFill(svg, 'left arm',  lightenColor(armSkin, 2), 'opacity:0.58;')
@@ -222,6 +223,7 @@ export default function RBFigureOverlay({ build, fig3d = null }) {
             style={{ opacity: 0.88, pointerEvents: 'none' }}
           />
         )}
+        {fig3d && has('vision') && <Visor3d fig="rb" skin={sk('vision')} />}
       </svg>
 
       {/* Helmet gloss + face shadow */}

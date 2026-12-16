@@ -195,8 +195,7 @@ const SPLASH_GROUPS = {
   ],
   pit: [
     { label: 'Mental', col: '#818cf8', flex: 34, at: 'end' },
-    { label: 'Command', col: '#60a5fa', flex: 10, at: 'center', xs: true },   // (the chest holds the long word a size
-    { label: 'Stuff', col: '#fb7185', flex: 10, at: 'center' },               //  down, the waist the short one)
+    { label: 'Skill', col: '#fb7185', flex: 20, at: 'center' },
     { label: 'Physical', col: '#fb923c', flex: 46, at: 'start', sm: true, off: .5 },
   ],
 }

@@ -25,10 +25,9 @@ export const BASEBALL_CATEGORIES = {
     { id: 'mental', label: 'Mental', types: ['baserunning', 'clutch'] },
   ],
   pit: [
-    { id: 'stuff', label: 'Stuff', types: ['velocity', 'fastball'] },
-    { id: 'pitches', label: 'Pitches', types: ['slider', 'curveball', 'changeup', 'cutter'] },
-    { id: 'command', label: 'Command', types: ['control'] },
-    { id: 'body', label: 'Body & Mind', types: ['stamina', 'composure'] },
+    { id: 'physical', label: 'Physical', types: ['velocity', 'stamina'] },
+    { id: 'mental', label: 'Mental', types: ['control', 'composure'] },
+    { id: 'skill', label: 'Skill', types: ['fastball', 'slider', 'curveball', 'changeup', 'cutter'] },
   ],
 }
 

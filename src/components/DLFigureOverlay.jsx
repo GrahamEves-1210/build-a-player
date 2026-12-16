@@ -1,10 +1,11 @@
 import { useState, useRef, useLayoutEffect } from 'react'
+import Visor3d from './Visor3d'
 import svgRaw from '../assets/dl-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
-import { paint3d, mask3d } from '../lib/fig3d'
+import { paint3d, mask3d, lift3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
@@ -197,6 +198,9 @@ export default function DLFigureOverlay({ build, fig3d = null, numberNudgePx = n
           </mask>
         </defs>
 
+        {/* The lit figure: the shoulders run on under the helmet's drawn front, where the model's own facemask slab was */}
+        {fig3d && has(J) && <path d="M398 188L420 191L427 211L426 220L430 235L436 242L441 254L436 265L434 276L398 276ZM656 195L676 198L676 276L647 276L647 245L653 234Z" fill={lift3d(kb(J))} style={{ pointerEvents: 'none' }} />}
+
         <g clipPath="url(#dl-jersey-clip)">
           <g mask="url(#dl-number-mask)">
             <g transform={`translate(${nudgeX}, ${nudgeY}) rotate(${BODY_ANGLE}, 500, 530) skewX(7)`}>
@@ -229,6 +233,7 @@ export default function DLFigureOverlay({ build, fig3d = null, numberNudgePx = n
             </g>
           </g>
         )}
+        {fig3d && has(H) && <Visor3d fig="dl" skin={sk(H)} />}
       </svg>
     </div>
   )

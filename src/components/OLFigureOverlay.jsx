@@ -1,4 +1,5 @@
 import { useState, useRef, useLayoutEffect } from 'react'
+import Visor3d from './Visor3d'
 import svgRaw from '../assets/ol-figure-color.svg?raw'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
@@ -217,6 +218,7 @@ export default function OLFigureOverlay({ build, fig3d = null, numberNudgePx = n
             </g>
           </g>
         )}
+        {fig3d && has(H) && <Visor3d fig="ol" skin={sk(D)} />}
       </svg>
     </div>
   )
