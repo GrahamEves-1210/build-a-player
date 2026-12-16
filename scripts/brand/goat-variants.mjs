@@ -13,8 +13,9 @@ const save = async (buf, W, H, name) => { const im = sharp(buf, { raw: { width: 
 const { data: goat, info } = await sharp(`${OUT}/goat.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
 const W = info.width, H = info.height
 // the goat's head with the fur inside the collar (goat.webp's own pixels), and his horns
-const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[592,290],[592,335],[545,370],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
-const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[395,130],[365,140],[338,124],[300,97],[250,90],[195,102]]
+const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[585,285],[575,298],[573,338],[545,370],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
+const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[395,134],[365,147],[338,134],[300,107],[250,100],[195,112]]
+const BEARD = [[505,276],[576,283],[576,340],[546,373],[512,349]]
 const tint = (ramp, horns) => {
   const o = Buffer.from(goat)
   for (let y = 0; y < 400; y++) for (let x = 100; x < 640; x++) {
@@ -22,13 +23,20 @@ const tint = (ramp, horns) => {
     const r = o[i], g = o[i + 1], b = o[i + 2], l = (r + g + b) / 3
     if (y > 286 && l > 43 && l < 70 && x < 505) continue          // the jersey's collar band, lighter than any fur
     const horn = inside(HORN, x, y), f = horn ? horns : ramp; if (!f) continue
-    if (l > 58 && x > 503 && y > 272) continue                    // his beard stays grey
-    const w = Math.max(0, Math.min(1, (98 - l) / 30)), c = f(l)    // whites (eye, edge light) stay
+    if (x > 486 && y > 302 && l > 24) continue                   // the collar where it runs up under the beard
+    if (inside(BEARD, x, y)) continue                             // his beard stays as drawn, outline and all
+    let c, w = 1
+    if (f === brown) {
+      // two flat fur tones; anything lighter is an edge on its way to a highlight, so it goes from the fur's brown to
+      // the drawn grey-white without passing through orange
+      const t = Math.max(0, Math.min(1, (l - 36) / 110)), m = brown(Math.min(l, 36)), hi = Math.max(l, 150)
+      c = [m[0] + (hi - m[0]) * t, m[1] + (hi - m[1]) * t, m[2] + (hi - m[2]) * t]
+    } else { w = Math.max(0, Math.min(1, (98 - l) / 30)); c = f(l) }   // whites (eye, edge light) stay
     o[i] = Math.round(r + (c[0] - r) * w); o[i + 1] = Math.round(g + (c[1] - g) * w); o[i + 2] = Math.round(b + (c[2] - b) * w)
   }
   return o
 }
-const grey = l => [l * 1.6 + 26, l * 1.6 + 27, l * 1.6 + 30], brown = l => [l * 2.6 + 6, l * 1.7 + 3, l * 1.05 + 2]
+const grey = l => [l * 1.6 + 26, l * 1.6 + 27, l * 1.6 + 30], brown = l => [l * 2.5 + 8, l * 1.62 + 4, l * 1.0 + 3]
 await save(tint(grey, grey), W, H, 'goat-gray')
 await save(tint(brown, null), W, H, 'goat-brown')
 
