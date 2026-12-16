@@ -784,15 +784,9 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
   // the cut: a slim tank for basketball, a club shirt for football clubs and nations, else a football jersey
   const tank = cutOf(league)
   const kit = { ...kitFor(league, team, colors) }
-  // a baseball jersey is the home white (owner 12-16: "no grays ... should be like home"): the city, number, piping
-  // and undershirt in the team's colour, outlined in its second colour where that reads on white
-  if (tank === 'ball') {
-    const pri = lum(kit.body) > 0.6 ? kit.collar : kit.body, sec = pri === kit.body ? kit.collar : kit.body
-    kit.sleeve = ['none']   // (its braid is drawn with the placket: two fine lines at the sleeve's end)
-    kit.body = '#f3f3f0'; kit.num = pri; kit.collar = pri
-    kit.line = dist(sec, pri) > 60 && dist(sec, kit.body) > 90 && lum(sec) < 0.5 ? sec : null
-    kit.line2 = null; kit.pat = null
-  }
+  // a baseball jersey in the team's colour, the way the coloured alternates are (owner 12-16: "dont the teams have like
+  // colorful jerseys? why should they all be gray or white")
+  if (tank === 'ball') kit.sleeve = ['none']   // (its braid is drawn with the placket: two fine lines at the sleeve's end)
   // the city, school or club town on the chest (data/jersey-index.json's third field, or given)
   const place0 = place ?? colors?.[2] ?? ''
   kit.place = place0 ? PLACE_AS[league + '.' + team] ?? place0 : ''
