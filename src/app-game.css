@@ -4301,7 +4301,12 @@ html.is-app .game-layout.ag-stack .spin-panel-body { padding-bottom: 6px !import
 .cr-comp-chip b { font-family: var(--ag-body); font-size: 13px; font-weight: 700; }
 .cr-comp-chip small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-muted); }
 /* Career: the whole all-time list, scrolled to the player */
-.cr-rank-list { display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; position: relative; padding-right: 2px; }
+.cr-rank-list { display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow-y: auto; position: relative; padding-right: 2px; }
+/* The record lists are short (six to eight rows): they sit in the page, not in a 260px window of their own. Three
+   self-scrolling lists stacked on the CAREER tab covered the whole screen and a swipe that started on one never moved
+   the page (audit 12-15). The all-time list keeps its window (it opens on the player's row) and hands the scroll on
+   to the page at either end. */
+.cr-recs .cr-rank-list { max-height: none; overflow: visible; padding-right: 0; }
 /* the all-time board under the legacy meter (AppCareer GoatBoard) and on the career-over screen */
 .cr-goat { margin-top: 6px; }
 .cr-goat-rows { display: flex; flex-direction: column; gap: 3px; }
