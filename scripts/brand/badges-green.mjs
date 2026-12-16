@@ -4,8 +4,9 @@
 // Run from the repo root: node scripts/brand/badges-green.mjs
 import { createRequire } from 'module'
 const sharp = createRequire(new URL('../../package.json', import.meta.url))('sharp')
-const TO = [0x00, 0xC2, 0x8A], RED = 252
-for (const [name, small] of [['badge-arm', [75, 150]], ['badge-bolt', [46, 92]], ['badge-brain', [75, 150]]]) {
+const RED = 252
+// (blue, #004bd4, is the lockup's colour: owner 12-16, "going with brown head, one line, blue"; the green ones stay beside them)
+for (const [tag, TO] of [['jade', [0x00, 0xC2, 0x8A]], ['blue', [0x00, 0x4B, 0xD4]]]) for (const [name, small] of [['badge-arm', [75, 150]], ['badge-bolt', [46, 92]], ['badge-brain', [75, 150]]]) {
   const { data, info } = await sharp(`public/brand/goat/${name}.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   for (let i = 0; i < info.width * info.height; i++) {
     const o = i * 4, r = data[o], g = data[o + 1], b = data[o + 2]
@@ -16,7 +17,7 @@ for (const [name, small] of [['badge-arm', [75, 150]], ['badge-bolt', [46, 92]],
     for (let k = 0; k < 3; k++) data[o + k] = Math.round(Math.max(0, Math.min(255, a * 255 + (1 - a) * TO[k] * s)))
   }
   const im = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-  await im.clone().webp({ lossless: true, effort: 6 }).toFile(`public/brand/goat/${name}-jade.webp`)
-  for (const w of small) await im.clone().resize(w, null, { kernel: 'lanczos3' }).webp({ lossless: true, effort: 6 }).toFile(`public/brand/goat/${name}-jade-${w}.webp`)
-  console.log(name, info.width, info.height)
+  await im.clone().webp({ lossless: true, effort: 6 }).toFile(`public/brand/goat/${name}-${tag}.webp`)
+  for (const w of small) await im.clone().resize(w, null, { kernel: 'lanczos3' }).webp({ lossless: true, effort: 6 }).toFile(`public/brand/goat/${name}-${tag}-${w}.webp`)
+  console.log(tag, name, info.width, info.height)
 }

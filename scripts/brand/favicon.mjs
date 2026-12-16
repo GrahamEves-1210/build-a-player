@@ -6,7 +6,9 @@
 import { createRequire } from 'module'
 import { writeFileSync } from 'fs'
 const sharp = createRequire(new URL('../../package.json', import.meta.url))('sharp')
-const head = await sharp('assets/brand-src/goat-head-cut.png').trim().png().toBuffer({ resolveWithObject: true })
+// (the brown head, owner 12-16: the lockup's figure; made by scripts/brand/goat-variants.mjs. The black one, the
+// art's own, is assets/brand-src/goat-head-cut.png)
+const head = await sharp('assets/brand-src/goat-head-brown-cut.png').png().toBuffer({ resolveWithObject: true })
 const S = 1024
 const field = (round) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">
   <defs><clipPath id="c"><rect width="${S}" height="${S}" rx="${round}"/></clipPath>
@@ -17,7 +19,7 @@ const field = (round) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" wi
 const make = async (round, fill) => {
   // his head as wide as the tile allows, a hair of light around him so the dark head holds its edge on the green
   const w = Math.round(S * fill), hh = Math.round(w * head.info.height / head.info.width)
-  const hd = await sharp(head.data).resize(w, hh, { kernel: 'lanczos3' }).modulate({ brightness: 1.25 }).png().toBuffer()
+  const hd = await sharp(head.data).resize(w, hh, { kernel: 'lanczos3' }).modulate({ brightness: 1.12 }).png().toBuffer()
   const rim = await sharp(hd).extractChannel(3).blur(5).linear(1.6, 0).toBuffer()
   const rimImg = await sharp({ create: { width: w, height: hh, channels: 3, background: '#dfe6ec' } }).joinChannel(rim).png().toBuffer()
   const left = Math.round((S - w) / 2), top = Math.round((S - hh) / 2 + S * 0.02)

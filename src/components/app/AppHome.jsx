@@ -372,7 +372,7 @@ const StageGhost = lazy(() => import('./StageModel').then(m => ({ default: m.Sta
 // 'ghost' (the new figures' outlines as flat grey ghosts, owner 12-16: the pick) or 'model' (the full model in mixed team colours).
 // The dev server's tester (GoatLockup.jsx) switches it
 const STAGE_FIGURE = 'ghost'
-const devStage = () => { try { const v = import.meta.env.DEV && localStorage.getItem('bap_dev_stage'); return v === 'model' || v === 'ghost' || v === 'base' ? v : STAGE_FIGURE } catch { return STAGE_FIGURE } }
+const devStage = () => STAGE_FIGURE   // (the dev switch that tried the others is gone: owner 12-16 picked the ghost)
 // Career: what ends up in the rafters. A career's real count lights each banner; before one starts they all hang
 export function Rafters({ career, sport = null }) {
   const soccer = sport === 'soccer' || career?.sport === 'soccer'   // (soccer: titles and Ballon d'Ors)
@@ -752,8 +752,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // the stage's model follows the pick a beat later (owner 12-16: "the picker feels very laggy"): making a model takes
   // the page over 100ms, so the bar answers the tap first and only the last of a run of taps is drawn
   const [modelPos, setModelPos] = useState(position)
-  const [stageFig, setStageFig] = useState(devStage)
-  useEffect(() => { const on = e => setStageFig(e.detail); window.addEventListener('bap-dev-stage', on); return () => window.removeEventListener('bap-dev-stage', on) }, [])
+  const stageFig = devStage()
   useEffect(() => { if (modelPos === position) return undefined; const id = setTimeout(() => setModelPos(position), 170); return () => clearTimeout(id) }, [position, modelPos])
   const SIDE_ORDER = { dl: 0, lb: 1, db: 2, k: 3 }
   const shown = isNfl ? positions.filter(o => (SIDE_OF[o.pos] ?? 'off') === side).sort((a, b) => (a.locked ? 1 : 0) - (b.locked ? 1 : 0) || (side === 'def' ? (SIDE_ORDER[a.pos] ?? 9) - (SIDE_ORDER[b.pos] ?? 9) : 0)) : positions

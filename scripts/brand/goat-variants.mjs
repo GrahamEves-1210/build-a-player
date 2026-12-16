@@ -65,6 +65,11 @@ const inBeard = (x, y) => x > 500 && x < 586 && y > 272 && y < 374
     o[k] = Math.round(c[0]); o[k + 1] = Math.round(c[1]); o[k + 2] = Math.round(c[2]); n++
   }
   await save(o, W, H, 'goat-brown')
+  // his head alone, horns and all, for the favicon and the icons (scripts/brand/favicon.mjs): the head found above
+  // and the horns' own pixels, cut from the brown figure and trimmed to its edges
+  { const hd = Buffer.alloc(N * 4); let x0 = W, y0 = H, x1 = 0, y1 = 0
+    for (let i = 0; i < N; i++) if ((head[i] || (wall[i] && goat[i * 4 + 3] > 8)) ) { const x = i % W, y = (i - x) / W; hd[i * 4] = o[i * 4]; hd[i * 4 + 1] = o[i * 4 + 1]; hd[i * 4 + 2] = o[i * 4 + 2]; hd[i * 4 + 3] = o[i * 4 + 3]; if (o[i * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } }
+    await sharp(hd, { raw: { width: W, height: H, channels: 4 } }).extract({ left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }).png().toFile('assets/brand-src/goat-head-brown-cut.png') }
   console.log('brown head pixels', n)
   if (process.argv[2]) { const m = Buffer.alloc(N * 3); for (let i = 0; i < N; i++) { const v = head[i] ? (D[i] ? [255, 80, 80] : [80, 200, 255]) : wall[i] ? [90, 90, 20] : fence[i] ? [40, 40, 40] : [0, 0, 0]; m[i * 3] = v[0]; m[i * 3 + 1] = v[1]; m[i * 3 + 2] = v[2] } await sharp(m, { raw: { width: W, height: H, channels: 3 } }).png().toFile(process.argv[2]) }
 }
