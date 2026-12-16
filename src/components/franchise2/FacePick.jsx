@@ -9,6 +9,7 @@ import { IconSpin } from '../app/icons'
 import { fkVars } from './kit'
 import './face.css'
 import { teamKit } from '../../lib/franchise2/kits'
+import { WJ } from '../../lib/plainText'
 
 // HIS FACE, Career's full creator: the name step and the face sheet on the career screen (AppCareer.jsx). Franchise's
 // builds pick a made-up face from a strip the way the coach's is picked (Setup.jsx NameForm, owner 11-15: "use the
@@ -41,7 +42,12 @@ const CATS = [
     ['EARRINGS', [['pick', 'ear', 'EARRINGS', FACE_EAR, 'ear']]], ['CHAIN', [['pick', 'chain', 'CHAIN', FACE_CHAIN, 'low']]]]],
 ]
 const lumOf = h => { const x = parseInt(String(h).slice(1, 7), 16); return 0.299 * ((x >> 16) & 255) + 0.587 * ((x >> 8) & 255) + 0.114 * (x & 255) }
-const labelOf = (list, v) => list.find(x => x[0] === v)?.[1] ?? ''
+// A face option's label is a plain word, never a team: WAVES (a hair style) read PEPPERDINE on a basketball screen once
+// the app's term map took it for the school's nickname (audit 12-15). A word joiner inside the word keeps the map off
+// it, and the map takes the mark out again on its way to the page (lib/plainText.js). The website, which runs no map,
+// gets the word as written.
+const own = s => (globalThis.__appSafe && typeof s === 'string' && s.length > 1 ? s[0] + WJ + s.slice(1) : s)
+const labelOf = (list, v) => own(list.find(x => x[0] === v)?.[1] ?? '')
 const signed = v => { const n = Math.round(v * 10); return n > 0 ? `+${n}` : String(n) }
 // the box that scrolls the page the creator is on (the setup's page, a sheet, the document)
 const scrollerOf = el => {
@@ -74,10 +80,10 @@ const Pick = memo(function Pick({ k, title, list, view, tf, pos, kit, color, val
       <span className="ffp-grp-h"><small>{title}</small><b>{labelOf(list, value)}</b></span>
       <div className={`ffp-opts ffp-opts--${view}${list.length > 12 ? ' is-many' : ''}`} role="radiogroup" aria-label={title}>
         {list.map(([v, label], i) => (
-          <button key={v} type="button" role="radio" aria-checked={value === v} aria-label={label} title={label}
+          <button key={v} type="button" role="radio" aria-checked={value === v} aria-label={own(label)} title={own(label)}
             className={`ffp-o${value === v ? ' is-on' : ''}`} onClick={() => onSet(k, v)}>
             {shown[i] && <img src={shown[i]} alt="" draggable={false} />}
-            <span className="ffp-o-l">{label}</span>
+            <span className={`ffp-o-l${label.length > 10 ? ' is-long' : ''}`}>{own(label)}</span>
           </button>
         ))}
       </div>
