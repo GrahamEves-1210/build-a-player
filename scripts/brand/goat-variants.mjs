@@ -16,15 +16,23 @@ const W = info.width, H = info.height
 const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[585,285],[575,298],[573,338],[545,370],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
 const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[395,134],[365,147],[338,134],[300,107],[250,100],[195,112]]
 const BEARD = [[505,276],[576,283],[576,340],[546,373],[512,349]]
-const tint = (ramp, horns) => {
+const tint = (ramp, horns, beard) => {
   const o = Buffer.from(goat)
   for (let y = 0; y < 400; y++) for (let x = 100; x < 640; x++) {
     const i = (y * W + x) * 4; if (o[i + 3] < 4 || !inside(HEAD, x, y)) continue
     const r = o[i], g = o[i + 1], b = o[i + 2], l = (r + g + b) / 3
     if (y > 286 && l > 43 && l < 70 && x < 505) continue          // the jersey's collar band, lighter than any fur
     const horn = inside(HORN, x, y), f = horn ? horns : ramp; if (!f) continue
+    if (inside(BEARD, x, y)) {
+      // his beard takes the colour too (owner 12-16): its light strands, its dark outline, and the edge pixels between
+      // them (a mid tone with a light strand within 2px); the jersey's mid greys around it stay
+      let near = l > 62 || l < 22
+      for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) { const k = ((y + dy) * W + x + dx) * 4; if ((goat[k] + goat[k + 1] + goat[k + 2]) / 3 > 95) { near = true; break } }
+      if (!near) continue
+      const t = Math.max(0, Math.min(1, (l - 20) / 150)), c = beard(t)
+      o[i] = Math.round(c[0]); o[i + 1] = Math.round(c[1]); o[i + 2] = Math.round(c[2]); continue
+    }
     if (x > 486 && y > 302 && l > 24) continue                   // the collar where it runs up under the beard
-    if (inside(BEARD, x, y)) continue                             // his beard stays as drawn, outline and all
     let c, w = 1
     if (f === brown) {
       // two flat fur tones; anything lighter is an edge on its way to a highlight, so it goes from the fur's brown to
@@ -37,8 +45,10 @@ const tint = (ramp, horns) => {
   return o
 }
 const grey = l => [l * 1.6 + 26, l * 1.6 + 27, l * 1.6 + 30], brown = l => [l * 2.5 + 8, l * 1.62 + 4, l * 1.0 + 3]
-await save(tint(grey, grey), W, H, 'goat-gray')
-await save(tint(brown, null), W, H, 'goat-brown')
+// beards, dark outline to light strand: a tan one on the brown head, a paler grey one on the grey head
+const mix = (a, b) => t => a.map((v, k) => v + (b[k] - v) * t)
+await save(tint(grey, grey, mix([52, 53, 57], [232, 234, 238])), W, H, 'goat-gray')
+await save(tint(brown, null, mix([44, 27, 16], [226, 184, 132])), W, H, 'goat-brown')
 
 // the quarterback: the background is a neutral top-to-bottom gradient, the figure's darks all lean blue
 const src = await sharp('assets/brand-src/helmet-qb-source.png').removeAlpha().raw().toBuffer({ resolveWithObject: true })
