@@ -9454,3 +9454,13 @@ html.is-app .ol-tier:not(.ol-tier--lg) { font-size: 13px; }
 html.is-app .sq-stats small { font-size: 13px; letter-spacing: .9px; }
 html.is-app :is(.sq-mates-pos, .sq-mate-who small, .sq-board-note, .sq-bench, .sq-spot-ovr) { font-size: 13px; }
 html.is-app .ag-week-n { font-size: 13px; }
+
+/* Home's stage on the website: the stadium picture fades out into the page at its top and sides instead of ending on
+   a hard edge (owner 12-16). The picture and the shading over it share one mask; the figure, the words and the
+   position bar are not masked. The app keeps its framed card */
+html:not(.is-app) .ag-home .ag-stage .ag-stage-photo,
+html:not(.is-app) .ag-home .ag-stage::before {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 16%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 16%, #000 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
