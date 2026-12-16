@@ -40,7 +40,6 @@ import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
 import './app-home-v2.css'   // the app's Home v2: the slim top, MODE + PLAY, the mode picker (html.is-app only)
 import './app-brand.css'    // the Setup sheet's sport tiles and soccer's blue (the app only: html.is-app)
-import './sport-lock.css'   // the chain and padlock over a sport that isn't open yet (baseball until Christmas Eve)
 // the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
 import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
 
@@ -207,22 +206,6 @@ export const SPORTS = [
   ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: !BASEBALL_LIVE }] : []),
 ]
 
-// The chain and padlock over a sport that isn't open yet (sport-lock.css draws the two chains; the padlock is here)
-const SportLock = () => (
-  <span className="spl" aria-hidden="true">
-    <i className="spl-chain spl-chain--a" /><i className="spl-chain spl-chain--b" />
-    <svg className="spl-lock" viewBox="0 0 28 34" width="28" height="34">
-      <path d="M8 15V10.5a6 6 0 0 1 12 0V15" fill="none" stroke="#12161c" strokeWidth="6.4" strokeLinecap="round" />
-      <path d="M8 15V10.5a6 6 0 0 1 12 0V15" fill="none" stroke="#cfd6de" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M9.4 9.2a4.6 4.6 0 0 1 4.2-3.4" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".8" />
-      <rect x="2.6" y="13.6" width="22.8" height="18.4" rx="4" fill="#e3ad33" stroke="#12161c" strokeWidth="2.2" />
-      <path d="M3.8 23h20.4v5a3 3 0 0 1-3 3H6.8a3 3 0 0 1-3-3z" fill="#b9831c" />
-      <path d="M5.4 15.6h17.2" stroke="#f6d27a" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="14" cy="21.4" r="2.5" fill="#12161c" /><path d="M12.9 22.6h2.2l.7 4.6h-3.6z" fill="#12161c" />
-    </svg>
-    <span className="spl-plate"><em>COMING </em>CHRISTMAS EVE</span>
-  </span>
-)
 // Football / basketball / the sports coming soon: the switch at the top of Home (the live site's, owner 11-18)
 function SportSwitch({ sport }) {
   const go = to => { if (to === sport) return; sfx('swap'); switchSport(to) }
@@ -235,8 +218,6 @@ function SportSwitch({ sport }) {
           {tag && <i className="ag-sport-tag">{tag}</i>}
           <span className="ag-sport-ico">{soon && sport !== id ? <IconLock size={15} /> : <Icon size={20} />}</span>
           <span className="ag-sport-txt"><b>{label}</b>{soon && sport !== id && <small className="ag-sport-soon">{id === 'baseball' ? 'CHRISTMAS EVE' : 'COMING SOON'}</small>}</span>
-          {/* baseball until it opens (owner 12-16): chained and padlocked, COMING CHRISTMAS EVE on a plate over the chains */}
-          {id === 'baseball' && soon && sport !== id && <SportLock />}
         </button>
       ))}
     </div>
