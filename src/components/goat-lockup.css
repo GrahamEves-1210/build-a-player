@@ -80,10 +80,19 @@
   .ag-home .ag-brand.ag-brand--goat:has(.goat-lock--line) { margin-top: -40px; }
 }
 
+/* the badges in another colour (the tester's switch; BADGE in GoatLockup.jsx): the art's red turned on the colour
+   wheel, the white marks inside left as they are */
+.goat-lock[data-badge="green"] [class^="gl-badge"] { filter: hue-rotate(128deg) saturate(.72) brightness(1.18); }
+.goat-lock[data-badge="gold"] [class^="gl-badge"] { filter: hue-rotate(42deg) saturate(1.35) brightness(1.22); }
+.goat-lock[data-badge="blue"] [class^="gl-badge"] { filter: hue-rotate(218deg) saturate(.9) brightness(1.05); }
+.goat-lock[data-badge="steel"] [class^="gl-badge"] { filter: grayscale(1) brightness(.72) contrast(1.25); }
+
 /* the figure tester (dev server only: GoatLockup.jsx) */
-.gl-test { position: fixed; left: 8px; bottom: calc(var(--web-rail, 0px) + 96px); z-index: 9999; display: flex; gap: 4px; }
+.gl-test { position: fixed; left: 8px; bottom: calc(var(--web-rail, 0px) + 96px); z-index: 9999; display: flex; flex-wrap: wrap; gap: 4px; max-width: 330px; }
 @media (max-width: 768px) { .gl-test { left: 8px; right: 8px; flex-wrap: wrap; justify-content: center; bottom: calc(var(--web-rail, 0px) + 84px); } .gl-test button { padding: 7px 8px; white-space: nowrap; } }
 .gl-test button { font: 13px/1 'Bebas Neue', sans-serif; letter-spacing: .08em; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(8,10,14,.9); color: #cfd5d2; cursor: pointer; text-align: left; }
 .gl-test button.is-on { background: #62E29F; color: #06140c; border-color: #62E29F; }
 
-.gl-test i { width: 10px; }
+.gl-test i { flex-basis: 100%; height: 0; }   /* (a group a line) */
+.gl-test button { font-size: 12px; padding: 5px 7px; }
+@media (max-width: 768px) { .gl-test { justify-content: flex-start; max-width: none; } .gl-test button { padding: 5px 6px; } }

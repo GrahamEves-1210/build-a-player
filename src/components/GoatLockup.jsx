@@ -35,7 +35,15 @@ const Pic = ({ name, file = name, alt = '' }) => {
 // the figure and remembers the pick on this device. The built site never draws it and always shows FIGURE.
 const FIGURES = [['goat', 'GOAT'], ['goat-gray', 'GREY HEAD'], ['goat-brown', 'BROWN HEAD'], ['qb', 'HELMET']]
 const LAYOUTS = [['line', 'ONE LINE'], ['stack', 'TWO LINES']]
-const TEST = import.meta.env.DEV, KEY = 'bap_dev_lockup_figure', KEY_L = 'bap_dev_lockup_layout'
+// the badges' colour: 'red' is the art's own; the rest are the same badges turned by a css filter (goat-lockup.css)
+const BADGE = 'red'
+const BADGES = [['red', 'RED'], ['green', 'GREEN'], ['gold', 'GOLD'], ['blue', 'BLUE'], ['steel', 'STEEL']]
+// Home's stage figure: 'base' (the build screen's dark figure), 'ghost' (the shaded mannequin, public/ghost) or
+// 'model' (the full model in mixed team colours);
+// AppHome reads the same key and hears the 'bap-dev-stage' event
+const STAGES = [['ghost', 'GHOST'], ['base', 'BUILD BASE'], ['model', 'FULL MODEL']]
+const TEST = import.meta.env.DEV, KEY = 'bap_dev_lockup_figure', KEY_L = 'bap_dev_lockup_layout', KEY_B = 'bap_dev_lockup_badge', KEY_S = 'bap_dev_stage'
+const pickOf = (key, list, def) => () => { try { const v = localStorage.getItem(key); return list.some(f => f[0] === v) ? v : def } catch { return def } }
 const savedL = () => { try { const v = localStorage.getItem(KEY_L); return LAYOUTS.some(f => f[0] === v) ? v : LAYOUT } catch { return LAYOUT } }
 const saved = () => { try { const v = localStorage.getItem(KEY); return FIGURES.some(f => f[0] === v) ? v : FIGURE } catch { return FIGURE } }
 
@@ -44,8 +52,12 @@ export default function GoatLockup({ name = 'Build A Player' }) {
   const pick = v => { setFig(v); try { localStorage.setItem(KEY, v) } catch {} }
   const [lay, setLay] = useState(TEST ? savedL : LAYOUT)
   const pickL = v => { setLay(v); try { localStorage.setItem(KEY_L, v) } catch {} }
+  const [badge, setBadge] = useState(TEST ? pickOf(KEY_B, BADGES, BADGE) : BADGE)
+  const pickB = v => { setBadge(v); try { localStorage.setItem(KEY_B, v) } catch {} }
+  const [stage, setStage] = useState(TEST ? pickOf(KEY_S, STAGES, 'ghost') : 'ghost')
+  const pickS = v => { setStage(v); try { localStorage.setItem(KEY_S, v) } catch {} window.dispatchEvent(new CustomEvent('bap-dev-stage', { detail: v })) }
   return (
-    <div className={`goat-lock goat-lock--${lay}`} role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
+    <div className={`goat-lock goat-lock--${lay}`} data-badge={badge} role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
       <Pic name="badge-bolt" />
       <Pic name="goat" file={fig} key={fig} />
       <Pic name="badge-arm" />
@@ -56,6 +68,10 @@ export default function GoatLockup({ name = 'Build A Player' }) {
           {FIGURES.map(([v, label]) => <button key={v} type="button" className={v === fig ? 'is-on' : ''} onClick={() => pick(v)}>{label}</button>)}
           <i />
           {LAYOUTS.map(([v, label]) => <button key={v} type="button" className={v === lay ? 'is-on' : ''} onClick={() => pickL(v)}>{label}</button>)}
+          <i />
+          {BADGES.map(([v, label]) => <button key={v} type="button" className={v === badge ? 'is-on' : ''} onClick={() => pickB(v)}>{label}</button>)}
+          <i />
+          {STAGES.map(([v, label]) => <button key={v} type="button" className={v === stage ? 'is-on' : ''} onClick={() => pickS(v)}>{label}</button>)}
         </div>, document.body)}
     </div>
   )

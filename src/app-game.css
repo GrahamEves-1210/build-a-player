@@ -9551,3 +9551,9 @@ html.bap-reduce-motion .ag-positions--rows .ag-pos-pick { transition: none; }
 .ag-positions--rows .ag-side-panel { box-sizing: border-box; padding-inline: calc(100% / var(--c) * var(--o, 0)); }
 /* (the model of the position just left fades while the next one is made, a beat after the tap) */
 .ag-stage .ag-stage-model.is-leaving { opacity: .25; transition: opacity .12s ease-out; }
+
+/* the remade ghost (StageGhost): one picture standing in the model's box, feet on the floor */
+.ag-stage .ag-stage-model--ghost .ag-stage-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: .62; }
+/* the build screen's dark base figure on the stage: near-black on a dark field, so it gets a hairline of light round
+   its edge and a step of lift (no glow) */
+.ag-stage .ag-stage-model--base { filter: brightness(1.7) contrast(1.05) drop-shadow(0 0 .7px rgba(214,222,232,.85)); }

@@ -367,6 +367,12 @@ function CBBCard({ onClick, small = false }) {
 }
 const CareerFigure = lazy(() => import('./CareerFigure'))
 const StageModel = lazy(() => import('./StageModel'))
+const StageGhost = lazy(() => import('./StageModel').then(m => ({ default: m.StageGhost })))
+// Home's stage figure on the website: 'base' (the build screen's dark figure before a trait is filled, owner 12-16),
+// 'ghost' (the new figures' outlines as flat grey ghosts, owner 12-16: the pick) or 'model' (the full model in mixed team colours).
+// The dev server's tester (GoatLockup.jsx) switches it
+const STAGE_FIGURE = 'ghost'
+const devStage = () => { try { const v = import.meta.env.DEV && localStorage.getItem('bap_dev_stage'); return v === 'model' || v === 'ghost' || v === 'base' ? v : STAGE_FIGURE } catch { return STAGE_FIGURE } }
 // Career: what ends up in the rafters. A career's real count lights each banner; before one starts they all hang
 export function Rafters({ career, sport = null }) {
   const soccer = sport === 'soccer' || career?.sport === 'soccer'   // (soccer: titles and Ballon d'Ors)
@@ -746,6 +752,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // the stage's model follows the pick a beat later (owner 12-16: "the picker feels very laggy"): making a model takes
   // the page over 100ms, so the bar answers the tap first and only the last of a run of taps is drawn
   const [modelPos, setModelPos] = useState(position)
+  const [stageFig, setStageFig] = useState(devStage)
+  useEffect(() => { const on = e => setStageFig(e.detail); window.addEventListener('bap-dev-stage', on); return () => window.removeEventListener('bap-dev-stage', on) }, [])
   useEffect(() => { if (modelPos === position) return undefined; const id = setTimeout(() => setModelPos(position), 170); return () => clearTimeout(id) }, [position, modelPos])
   const SIDE_ORDER = { dl: 0, lb: 1, db: 2, k: 3 }
   const shown = isNfl ? positions.filter(o => (SIDE_OF[o.pos] ?? 'off') === side).sort((a, b) => (a.locked ? 1 : 0) - (b.locked ? 1 : 0) || (side === 'def' ? (SIDE_ORDER[a.pos] ?? 9) - (SIDE_ORDER[b.pos] ?? 9) : 0)) : positions
@@ -991,7 +999,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             )
             // the website: the full model in a mix of real players' colours (StageModel); the ghost until it loads
             return !IS_APP && !isBaseball
-              ? <Suspense fallback={ghost}><StageModel key={`${sport}-${modelPos}`} sport={sport} pos={isSoccer ? 'st' : modelPos} leaving={modelPos !== position} fallback={ghost} /></Suspense>
+              ? stageFig === 'ghost' && (isSoccer || isBucket || isNfl)
+                ? <Suspense fallback={null}><StageGhost key={`${sport}-${position}`} pos={isSoccer ? 'st' : position} /></Suspense>
+                : <Suspense fallback={ghost}><StageModel key={`${sport}-${modelPos}-${stageFig}`} sport={sport} pos={isSoccer ? 'st' : modelPos} empty={stageFig === 'base'} leaving={modelPos !== position} fallback={ghost} /></Suspense>
               : ghost
           })()}
           <div className="ag-platform"><span className="ag-platform-ring" /></div>

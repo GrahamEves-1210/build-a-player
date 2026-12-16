@@ -34,11 +34,12 @@ function mixed(sport, pos) {
   return { types, attr: S.attr?.[pos], build: Object.fromEntries(types.map(t => [t, chip(t, draw())])) }
 }
 
-export default function StageModel({ sport, pos, leaving = false, fallback = null }) {
+// empty: the build screen's own figure before a trait is filled, the dark base silhouette (owner 12-16)
+export default function StageModel({ sport, pos, leaving = false, empty = false, fallback = null }) {
   const [, bump] = useState(0)
   const ready = sportReady(sport)
   useEffect(() => { if (!ready) ensureSport(sport).then(() => bump(n => n + 1), () => {}) }, [sport, ready])
-  const f = useMemo(() => (ready ? mixed(sport, pos) : null), [sport, pos, ready])
+  const f = useMemo(() => { const m = ready ? mixed(sport, pos) : null; return m && empty ? { ...m, build: {} } : m }, [sport, pos, ready, empty])
   // the model is drawn to its width (each position's figure has its own shape): the widest that stands in the box,
   // feet on the floor (as the app's hero does it, AppHeroFeatured)
   const box = useRef(null), fig = useRef(null)
@@ -61,12 +62,24 @@ export default function StageModel({ sport, pos, leaving = false, fallback = nul
   }, [f, sport, pos])
   if (!f) return fallback
   return (
-    <div className={`ag-stage-model ag-stage-model--${pos}${leaving ? ' is-leaving' : ''}`} ref={box} aria-hidden="true">
+    <div className={`ag-stage-model ag-stage-model--${pos}${empty ? ' ag-stage-model--base' : ''}${leaving ? ' is-leaving' : ''}`} ref={box} aria-hidden="true">
       <div className={`ag-stage-model-in${sport === 'soccer' ? ' ag-stage-model-in--fill' : ''}`} ref={fig}>
         <Silhouette build={f.build} types={f.types} attrMap={f.attr} modelOnly
           isBucket={sport === 'bucket'} isSoccer={sport === 'soccer'}
           isRB={pos === 'rb'} isWR={pos === 'wr'} isTE={pos === 'te'} isDB={pos === 'db'} isDL={pos === 'dl'} isLB={pos === 'lb'} isOL={pos === 'ol'} isK={pos === 'k'} />
       </div>
+    </div>
+  )
+}
+
+// The ghost, remade (owner 12-16): the new figure's outline as a flat grey ghost (scripts/fig3d/ghosts.mjs ->
+// public/ghost). One picture: nothing to build, so it follows the tap at once.
+const GHOST = { guard: 'bkt', big: 'bkt', st: 'st' }
+export function StageGhost({ pos }) {
+  const name = GHOST[pos] ?? pos
+  return (
+    <div className={`ag-stage-model ag-stage-model--ghost ag-stage-model--${pos}`} aria-hidden="true">
+      <img className="ag-stage-ghost" src={`/ghost/${name}-480.webp`} srcSet={`/ghost/${name}-480.webp 1x, /ghost/${name}.webp 2x`} alt="" draggable={false} decoding="async" />
     </div>
   )
 }
