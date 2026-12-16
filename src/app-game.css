@@ -9635,3 +9635,13 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
 html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:not(.is-app) [data-sport="bucket"] .navbar .logo-text.logo-text--small, html.app-look.is-bucket:not(.is-app) .navbar .logo-text.logo-text--small { font-size: 20.5px; }
 @media (min-width: 769px) { html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:not(.is-app) [data-sport="bucket"] .navbar .logo-text.logo-text--small, html.app-look.is-bucket:not(.is-app) .navbar .logo-text.logo-text--small { font-size: 34px; } }
 @media (max-width: 374px) { html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:not(.is-app) [data-sport="bucket"] .navbar .logo-text.logo-text--small, html.app-look.is-bucket:not(.is-app) .navbar .logo-text.logo-text--small { font-size: 18.5px; } }   /* (a narrow phone: clear of the position key) */
+
+/* A finished build on a phone, tidier (owner 12-16: "a bit messy... footballs are a little crammed, all could reduce in
+   size", basketball's "need a slight lift up"): the cards are a step smaller, shrunk toward the screen's edge so more
+   of the figure shows between the two columns, and basketball's columns sit a little higher, off the stage's foot */
+@media (max-width: 768px) {
+  .mobile-build .sil-wrap.is-full .cz-card { scale: .86; }
+  .mobile-build .sil-wrap.is-full .cz-left { transform-origin: 0 50%; }
+  .mobile-build .sil-wrap.is-full .cz-right { transform-origin: 100% 50%; }
+  .mobile-build .sil-wrap--app-bkt.is-full .cz-card { translate: 0 -14px; }
+}
