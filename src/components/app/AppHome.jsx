@@ -457,7 +457,7 @@ function PlayersOfDay() {
               <span className="ag-potd-rank">{i + 1}</span>
               <AvatarBadge cos={r.cos} uid={r.id} self={r.id === me} name={r.username} size={36} />
               <span className="ag-potd-name"><NameTag name={r.username} cos={r.cos} uid={r.id} self={r.id === me} /></span>
-              <span className="ag-potd-prize"><IconCoin size={14} />{POTD_COINS[i]}</span>
+              <span className="ag-potd-prize"><IconCoin size={14} />{POTD_COINS[i].toLocaleString('en-US')}</span>
               <span className="ag-potd-xp"><span><b>{(r.cos.today.xp ?? 0).toLocaleString()}</b> XP</span><small>{r.cos.today.g ?? 0} {r.cos.today.g === 1 ? 'game' : 'games'}</small></span>
             </li>
           ))}
@@ -713,7 +713,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const auLine = '2–3 bidders, $20 each'
   const btStatus = !btLive ? null : blacktop.phase === 'queue' ? `In the lobby, ${blacktop.queue}/${blacktop.of ?? 4}` : blacktop.phase === 'build' ? 'Building' : 'Game on'
   const btLine = btStatus ?? ((btG || h2h.played) ? `Squads ${btW}–${btG - btW}, 1v1 ${h2h.wins ?? 0}–${h2h.losses ?? 0}${ol.played ? `, ${tierFor(ol.rating)[1]} ${ol.rating}` : ''}` : '1v1, 2v2, King of the Hill')
-  const sqLine = !squad ? (isBaseball ? 'Build the lineup' : isSoccer ? 'Build the front line' : 'Build your whole team')
+  const sqLine = !squad ? (isBaseball ? 'Build the lineup' : isSoccer ? 'Build the front line' : 'Build the whole team')
     : squad.phase === 'build' ? `Building, ${sqBuilt} of ${squad.slots.length}`
     : sqLast && squad.phase === 'result' ? (isSoccer
       ? (sqLast.pool === 'alltime'   // (a World Cup run: how far it went, not the group's record)

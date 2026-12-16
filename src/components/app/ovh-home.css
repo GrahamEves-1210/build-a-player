@@ -184,6 +184,13 @@
 /* the day's top five */
 .ovh-sheet--potd .ag-potd { margin: 0; }
 .ovh-sheet--potd .ag-potd-title { display: none; }   /* (the sheet has the title; the board keeps when it pays) */
+/* the board is drawn at .8 in the sheet (above), so its small type is sized to read 13px there: the payout label was
+   11.2px, the prizes 12, XP 9.6, the games line 8.8 and the sign-in line 10.4 */
+html.is-app .ovh-sheet--potd .ag-potd-pay { font-size: 16.5px; letter-spacing: 1.4px; }
+html.is-app .ovh-sheet--potd .ag-potd-prize { font-size: 16.5px; }
+html.is-app .ovh-sheet--potd .ag-potd-xp { font-size: 16.5px; letter-spacing: .6px; }
+html.is-app .ovh-sheet--potd .ag-potd-xp small { font-size: 16.5px; }
+html.is-app .ovh-sheet--potd :is(.ag-potd-empty, .ag-potd-mine) { font-size: 16.5px; }
 
 /* ── the bonus ball ── */
 .ovh-ball {
