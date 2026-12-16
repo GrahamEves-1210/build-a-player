@@ -130,7 +130,7 @@
 /* phones (owner 12-05): every More Ways to Play card the height of the bottom one (the college card, 150px): Career and
    the two small cards came down to it */
 @media (max-width: 1023px) {
-  .ag-cards--au > .ag-mc.ag-mc--career { min-height: 160px; }   /* (as tall as the Trait Auction's under it: owner 12-16, the auction's looked bigger) */
+  .ag-cards--au > .ag-mc.ag-mc--career { min-height: 150px; }
   .ag-more--three > .ag-mc.is-small, .ag-more--three > .ag-mc.ag-way--quick, .ag-more--one > .ag-mc.is-small { min-height: 150px; }
   .ag-more--three .ag-drive-svg { height: 48px; }   /* (the 2M Drill's field a little shorter, so its board clears the line above it) */
 }
@@ -189,3 +189,10 @@
 }
 /* Blacktop's square: the court keeps its own shape and fills the square, cropped, never stretched (owner 12-16) */
 .ag-more--rest > .ag-mc--blacktop:first-child .ag-mc-court { left: 0; width: 100%; object-fit: cover; object-position: 50% 50%; }
+
+/* phones: the Trait Auction card is exactly as tall as Career above it, 150px (owner 12-16: it stood 10px taller, the
+   tournament panel's margins and padding held it up) */
+@media (max-width: 1023px) {
+  .ag-mc.ag-mc--au.has-tn { height: 150px; min-height: 150px; }
+  .ag-mc--au.has-tn .tn-ev--card { margin: 5px 6px 5px 0; padding: 6px 10px; }
+}
