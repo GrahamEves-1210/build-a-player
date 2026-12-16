@@ -1797,6 +1797,8 @@ html:is(.is-app, .app-look) .auth-label { font-family: var(--ag-font) !important
 html:is(.is-app, .app-look) .auth-input { border-radius: var(--bap-r-1, 5px) !important; min-height: 48px; border-color: var(--bap-rule) !important; background: var(--bap-s1) !important; }
 html:is(.is-app, .app-look) .auth-input:focus { border-color: var(--bap-accent-ink) !important; box-shadow: none !important; }
 html:is(.is-app, .app-look) :is(.auth-apple, .auth-discord) { border-radius: var(--bap-r-1, 5px) !important; box-shadow: none !important; }
+/* (the app shows Apple's button over Discord's: the pair is one height and one weight, not 48px over 42px) */
+html.is-app .auth-discord { height: 48px; padding-top: 0; padding-bottom: 0; font-size: 16px; font-weight: 600; }
 html:is(.is-app, .app-look) :is(.auth-discord-note, .auth-forgot-note, .auth-or, .auth-forgot) { font-size: 13.5px !important; color: var(--bap-text-3) !important; }
 html:is(.is-app, .app-look) .auth-forgot { color: var(--bap-accent-ink) !important; }
 html:is(.is-app, .app-look) .auth-submit {
@@ -2725,6 +2727,18 @@ html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal
       to get rid of this screen") */
 html:not(.is-app) .auth-overlay { overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; }
 html:not(.is-app) .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+/*    The app as well: on a phone 667 tall Create Account is taller than the screen, and centred with no scroll its
+      close key sat above the top of the screen, out of reach (the sheet's own top was cut on 844 too). The sheet now
+      starts under the status bar and the layer scrolls; the close key stays at the top of the screen as it scrolls
+      (sticky inside the sheet, taking no room: the negative margins are its old corner, 14px in from the top right).
+      The room under the status bar is a spacer, not the layer's padding, so the key's resting place and the place it
+      sticks are the same line however the browser measures a sticky offset */
+html.is-app .auth-overlay { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 0; overflow-y: auto; overscroll-behavior: contain; }
+html.is-app .auth-overlay { scrollbar-width: none; }
+html.is-app .auth-overlay::-webkit-scrollbar { display: none; }   /* (no bar taking 6px off one side of a centred sheet) */
+html.is-app .auth-overlay::before { content: ''; flex: 0 0 max(var(--safe-top), 16px); }
+html.is-app .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+html.is-app .auth-modal > .auth-close:first-child { position: sticky !important; top: calc(max(var(--safe-top), 16px) + 14px); right: auto; z-index: 3; margin: -18px -14px -26px auto; }
 /* 3. A page that ends with the site footer (the season pages, the build screen) and is not an app-look screen, which
       pads for the rail itself: the footer brings the rail's room. The wiki scrolls itself: the same at its end */
 html:not(.is-app) .splash-site-footer:not(.ag-home *, .ag-screen *) { border-bottom: var(--web-rail, 0px) solid transparent; }
