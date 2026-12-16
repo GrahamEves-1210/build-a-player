@@ -174,7 +174,10 @@ const RUN_DATE = { month: 'short', day: 'numeric' }
 const photoSrc = p => (p ? (String(p).includes('/') ? p : nflHeadshot(p)) : null)
 // (in the app a man with no photo wears his jersey, found by his name: lib/noPhoto.js; football and basketball)
 const artLg = c => (c?.sport === 'bucket' ? 'nba' : c?.sport === 'nfl' || !c?.sport ? 'nfl' : null)
-const picOf = (c, p, team = null) => photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false || c?.era ? null : team ?? p.team ?? c?.team) : null)
+// (a man who came from another club, a signing or a trade: in the app's art he wears this club's jersey, by his name.
+// His photo is his old team's, and Skattebo stood in New York blue among New Orleans' starters: audit 12-15)
+const movedPic = (c, p, team) => (team == null && artLg(c) && !c?.era && p?.name && p.from && c?.team && p.from !== c.team ? noPhotoName(p.name, artLg(c), c.team) : null)
+const picOf = (c, p, team = null) => movedPic(c, p, team) ?? photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false || c?.era ? null : team ?? p.team ?? c?.team) : null)
 const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#6FD23C', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
 export const legacyColor = c => LEGACY_COLOR[legacyOf(c).tier] ?? '#b9c4bd'
 // his own drawn face (lib/careerFace.js), in his club's colour: never the account's avatar, never a real man's photo
@@ -1236,6 +1239,12 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const [footEl, setFootEl] = useState(null)
   const [gamesOpen, setGamesOpen] = useState(false)   // the Key Moments mini games switch, a sheet off the title bar
   const [sub, setSub] = useState({ player: 'traits', team: 'lineup', career: 'legacy' })   // (phone) each tab's own sections
+  // Development points are only spent in the offseason. They keep, but the banner goes with the first game, so a
+  // start with points unspent says so once and offers the way to them (audit 12-15: START THE SEASON took them off
+  // the screen with no word). (Up here with the other state: the screen returns early for a career in college, the
+  // draft or retirement, and a hook below those returns breaks the order.)
+  const [devAsk, setDevAsk] = useState(false)
+  useEffect(() => { setDevAsk(false) }, [c?.year, c?.phase])
   const pickSub = (t, v) => setSub(o => ({ ...o, [t]: v }))
   const D = useRef(null)
   const boosts = useProgress().boosts ?? {}
@@ -1262,11 +1271,6 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   if (c.phase === 'retired') return <>{bad}<Legacy c={c} setCareer={setCareer} user={user} onUnretire={() => { setCareer(unretire(c)); setTab('season'); sfx('whistle'); haptic('success') }} onNewBuild={onNewBuild} onExit={onExit} /></>
 
   const L = legacyOf(c)
-  // Development points are only spent in the offseason. They keep, but the banner goes with the first game, so a
-  // start with points unspent says so once and offers the way to them (audit 12-15: START THE SEASON took them off
-  // the screen with no word).
-  const [devAsk, setDevAsk] = useState(false)
-  useEffect(() => { setDevAsk(false) }, [c.year, c.phase])
   const begin = () => {
     if (c.dev.points > 0 && !devAsk) { setDevAsk(true); sfx('tap'); haptic('light'); return }
     const [n, d] = startSeason(c); D.current = d; setCareer(n); sfx('whistle'); haptic('medium')
