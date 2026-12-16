@@ -9594,3 +9594,12 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
   .hw-wall:not(.is-wt) .hw-wall-wt b { color: rgba(238,243,240,.35); }
 }
 @media (prefers-reduced-motion: reduce) { .hw-wall-rule, .hw-wall > i, .hw-wall-mark { transition: none; } }
+
+/* Basketball's build on a phone, neater (owner 12-16: "really crowded"). A finished build is the figure and two tidy
+   columns of cards: the lines and their anchor points, which crossed the body ten at once, are gone once every slot
+   is filled, and the two columns share their rows (Silhouette.jsx appRows). While building, the few lines of the open
+   tab are thinner and quieter. The height bracket ran down behind the right column's cards: off here, the height is
+   in the readout under the figure; the wingspan bracket stays above the arms */
+.sil-wrap--app-bkt.is-full .cz-lines-svg, .sil-wrap--app-bkt.is-full .cz-dot { display: none !important; }
+.sil-wrap--app-bkt .cz-lines-svg .cz-line { stroke-width: .22; opacity: .6; }
+.sil-wrap--app-bkt .sil-measure-ht { display: none; }

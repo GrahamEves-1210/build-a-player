@@ -754,6 +754,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
     if (!appBucket || isStriker) return null
     const rows = {}, top = new Set()
     const arm = z => (z.side === 'left' ? z.ax < 300 : z.ax > BUCKET_FIG_W - 300)
+    const rowsMost = Math.max(...['left', 'right'].map(sd => zones.filter(z => z.side === sd && types.includes(z.type) && !z.noDot).length))
     for (const side of ['left', 'right']) {
       const out = z => (side === 'left' ? z.ax : -z.ax)   // smaller = further out
       // a trait with no dot (Size: the height and wingspan read off the whole body) takes
@@ -761,7 +762,9 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
       zones.filter(z => z.side === side && types.includes(z.type) && z.noDot).forEach(z => { rows[z.type] = APP_BKT.noDotRow })
       const list = zones.filter(z => z.side === side && types.includes(z.type) && !z.noDot)
         .sort((a, b) => (arm(a) !== arm(b) ? (arm(a) ? -1 : 1) : arm(a) ? out(a) - out(b) : a.ay - b.ay))
-      list.forEach((z, i) => { rows[z.type] = APP_BKT.top + (APP_BKT.bottom - APP_BKT.top) * (list.length > 1 ? i / (list.length - 1) : 0.5) })
+      // (both sides on the same rows: the longer side sets the step, so a card on the left has its neighbour level
+      // with it on the right; each side spread over the field by itself, so five cards never lined up with four)
+      list.forEach((z, i) => { rows[z.type] = APP_BKT.top + (APP_BKT.bottom - APP_BKT.top) * (rowsMost > 1 ? i / (rowsMost - 1) : 0.5) })
       if (list[0] && arm(list[0]) && !list[0].noDot) top.add(list[0].type)
       rows[`order-${side}`] = zones.filter(z => z.side === side && types.includes(z.type)).map(z => z.type).sort((a, b) => rows[a] - rows[b])
     }
@@ -1003,7 +1006,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         </div>
       )}
 
-      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
+      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ` sil-wrap--app-bkt${complete ? ' is-full' : ''}` : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && !fig3d && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',
@@ -1054,6 +1057,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible', ...(bucketScale !== BUCKET_FIGURE_SCALE ? { transform: `scale(${bucketScale / BUCKET_FIGURE_SCALE})`, transformOrigin: 'center center' } : {}) }}
               aria-hidden="true"
             >
+              <g className="sil-measure-ht">
               {/* HEIGHT: right-side vertical bracket */}
               <line x1={hx} y1={headY} x2={hx} y2={footY} stroke={col} strokeWidth={lw} strokeDasharray="7 5" opacity={op} />
               <line x1={hx - tickH} y1={headY} x2={hx + tickH} y2={headY} stroke={col} strokeWidth={lw * 1.3} opacity={op2} />
@@ -1069,6 +1073,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
                 style={{ userSelect: 'none' }}
               >{fmtHeight(heightIn)}  HEIGHT</text>
 
+              </g>
               {/* WINGSPAN: horizontal bracket near feet (basketball's number: not on a striker) */}
               {!isSoccer && (<>
               <line x1={leftX} y1={wy} x2={rightX} y2={wy} stroke={col} strokeWidth={lw} strokeDasharray="7 5" opacity={op} />
