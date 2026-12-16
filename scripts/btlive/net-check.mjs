@@ -11,6 +11,7 @@
 import { BtLiveRoom } from '../../live/src/btlive.js'
 import { snapIn, snapOf, SEND_EVERY, WIRE, WIRE3, EVENT_KEEP, lerpAt } from '../../src/lib/btlive/proto.js'
 import { lagTicks, LAG_CAP_MS } from '../../src/lib/btlive/lagcomp.js'
+import { T, DT, gticks } from '../../src/lib/btlive/tune.js'
 
 let fails = 0
 const ok = (c, what) => { console.log(`${c ? 'ok  ' : 'FAIL'}  ${what}`); if (!c) fails++ }
@@ -145,6 +146,44 @@ for (const lastWire of [WIRE, null]) {
     ok(lagTicks(L, a) === Math.round(LAG_CAP_MS / (1000 / 36)), `...never more than the cap (${LAG_CAP_MS} ms)`)
     ok(L.view[b] === -1, '...a wire 2 screen keeps the round-trip rule')
   } else ok(false, 'the room keeps a lag history')
+}
+
+// a device's word on its own man (12-15): over time no farther than he can run. One device keeps saying its man is
+// three times as far on as his top speed takes him (a lie, every tick), the other one runs him at his top speed
+// honestly, then stands still through a 400 ms stall and lands the whole run at once (a bad line): the liar is held
+// to his speed, the honest one is never held back, the stall's catch-up lands at once
+{
+  const r = new BtLiveRoom(null, {})
+  const ws = [fakeWs(), fakeWs()]
+  ws.forEach((w, i) => r.onMessage(w, JSON.stringify({ t: 'hello', v: WIRE3, vid: `s${i}`, name: `P${i}`, pos: 'guard', build: {}, look: {}, mode: '1v1' })))
+  r.stop()
+  const g = r.g
+  while (g.phase !== 'live') r.tickOnce(Date.now())
+  const P = g.players, si = i => r.seats.findIndex(x => x.vid === `s${i}`)
+  const L = P[si(0)], H = P[si(1)]
+  const top = p => p.R.top * DT          // (ft a tick)
+  const hx0 = H.x, ly = L.y, hy = H.y
+  let k = 0, hx = hx0, held = 0, worst = 0, ran = 0, dir = 1
+  for (let t = 0; t < 36 * 3; t++) {
+    k++
+    // (the liar: always three times on from where the referee has him, across the floor and back, so no line stops him)
+    if (L.x > 48) dir = -1; else if (L.x < 8) dir = 1
+    const lx = L.x + 3 * top(L) * dir, lx1 = L.x
+    r.onMessage(ws[0], JSON.stringify({ t: 'in', k, mx: 1, my: 0, x: lx, y: ly, vx: 0, vy: 0, h: 0, n: [0, 0, 0, 0, 0] }))
+    // (the honest one: his top speed with the ball or without, a stall from 1.5 s to 1.9 s with nothing heard)
+    hx = Math.max(2, Math.min(54, hx + top(H) * 0.95 * Math.sign(28 - hx0 || 1)))
+    const stalled = t >= 54 && t < 68
+    if (!stalled) r.onMessage(ws[1], JSON.stringify({ t: 'in', k, mx: 1, my: 0, x: hx, y: hy, vx: 0, vy: 0, h: 0, n: [0, 0, 0, 0, 0] }))
+    else held++
+    r.seats.forEach(x => { x.seat.heard = Date.now() })
+    r.tickOnce(Date.now())
+    if (g.phase !== 'live') break
+    if (!stalled && t > 70) worst = Math.max(worst, Math.abs(H.x - hx))
+    ran += Math.abs(L.x - lx1)
+  }
+  const could = top(L) * 36 * 3
+  ok(ran <= could * T.remoteRate + top(L) * T.moveSpeed * gticks(T.remoteBank) + 0.5, `a device that says its man is three times as fast is held to his speed (${ran.toFixed(1)} ft in 3 s; he can run ${could.toFixed(1)})`)
+  ok(worst < 0.3, `...an honest one at his top speed is never held back, and a 400 ms stall's catch-up lands at once (worst ${worst.toFixed(2)} ft off after it)`)
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall ok')

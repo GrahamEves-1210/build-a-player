@@ -405,6 +405,8 @@ export const T = {
   remoteWaitMs: 650,                 // a shot waits this long past the end of the meter for his device's release
   remoteSlack: 1.6,                  // a position from a device may be this much farther than his top speed allows...
   remoteStep: 0.35,                  // ...plus this many feet a tick (jitter: two updates landing at once)
+  remoteRate: 1.15,                  // ...and over time no faster than this x his top speed (a dribble move: its own top)...
+  remoteBank: 0.6,                   // ...banked up to this long (s) of his fastest, for a line that stalls then lands at once
   clearTol: 4,                       // taking it back online: his device's word that it had him behind the arc counts if the
                                      // referee has him within this many feet of that spot (a line's worth, ~0.2 s at full speed)
 
