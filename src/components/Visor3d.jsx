@@ -15,7 +15,8 @@ export const VISORS = {
   //  jaw guards, brow and strap as drawn, the face's shading as black-with-alpha over `face` painted in the skin tone)
   dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M636.1 182.4L596.5 185.7L548.3 186.8L494.2 185.7L458.3 182.6L458.3 186.0L459.9 201.0L461.0 203.3L461.0 208.6L463.0 216.9L471.1 226.1L476.1 230.3L480.0 232.5L490.6 236.4L508.4 239.8L531.8 241.4L561.1 241.7L577.8 241.2L599.0 238.9L608.2 236.7L618.0 232.5L628.6 222.2L631.1 219.1L633.3 214.7Z',
     art: { href: '/fig3d/dl/front.webp', x: 406.4, y: 112.7, w: 260.07, h: 208.5, face: 'M450.7 179.6L643.1 179.6L640.3 233.9L627.7 256.2L622.2 284.1L598.5 309.2L580.3 314.8L530.2 314.8L507.9 307.8L477.2 284.1L468.8 256.2L454.9 233.9Z' } },
-  lb: { vb: [1005, 1267], keys: ['playRecognition'], d: 'M483.1 118.2L483.1 136.5L488.0 155.7L505.3 169.2L522.6 175.0L581.4 174.0L602.6 164.4L618.0 162.5L630.5 141.3L630.5 129.7L612.2 123.0L543.8 123.0L521.7 117.2L503.4 116.2L495.7 112.4L486.0 113.3Z' },
+  lb: { vb: [1005, 1267], keys: ['playRecognition'], skin: 'leadership', d: 'M482.7 119.4L483.0 125.0L485.4 139.1L490.4 152.9L490.4 157.5L487.0 157.8L487.0 160.6L491.3 161.2L491.6 162.4L501.4 165.8L504.8 165.8L505.1 164.3L510.6 164.3L523.8 167.3L544.1 169.2L580.4 169.2L595.1 168.0L612.3 164.9L627.0 160.6L631.7 156.0L637.5 142.2L639.6 133.2L640.9 130.8L639.3 121.0L636.9 119.1L629.2 119.1L624.3 120.3L501.4 119.4L494.7 116.3L485.7 116.0Z',
+    art: { href: '/fig3d/lb/front.webp', x: 463.32, y: 88.09, w: 203.65, h: 167.10, face: 'M479.9 115.7L644.2 115.7L645.8 163.3L633.5 191.0L615.1 215.6L590.5 238.6L533.7 238.6L510.6 221.7L492.2 197.1L478.4 166.4Z' } },
   db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M266.5 132.0L278.0 147.1L284.9 153.6L293.6 154.5L312.9 160.5L350.0 163.2L363.3 154.0L372.5 134.8L376.7 129.7L377.1 119.1L347.7 115.5L326.6 115.5L312.4 111.3L269.3 112.3Z' },
   k: { vb: [1199, 1312], keys: ['clutch'], d: 'M666.3 160.9L664.0 156.3L657.1 155.2L627.2 156.3L612.3 164.4L534.2 160.9L530.7 183.9L534.2 189.6L551.4 189.6L575.5 201.1L618.0 201.1L630.7 196.5L657.1 194.2L665.1 180.4Z' },
 }
@@ -39,6 +40,8 @@ export function VisorLens({ fig, build }) {
   const key = fig?.dir?.split('/').pop(), v = VISORS[key]
   if (OFF || !v || !v.keys.some(k => build?.[k])) return null
   const [x, y, w, h] = boxOf(v.d), id = `visor-${key}`
+  // (the face under the drawn front takes the skin of the slot that colours the figure's face and neck: `skin`, else the helmet's)
+  const faceSkin = (v.skin ? [v.skin] : v.keys).map(k => build?.[k]?.skinColor).find(Boolean)
   return (
     <svg className="qb3d-l" viewBox={`0 0 ${v.vb[0]} ${v.vb[1]}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
@@ -48,8 +51,13 @@ export function VisorLens({ fig, build }) {
           <stop offset="0.38" stopColor="#9db4d4" stopOpacity="0.06" />
           <stop offset="1" stopColor="#9db4d4" stopOpacity="0.14" />
         </linearGradient>
+        {/* the helmet's shadow on a face that has no drawn shading of its own: dark under the lens, gone by the mouth */}
+        <linearGradient id={`${id}-brim`} gradientUnits="userSpaceOnUse" x1="0" y1={y + h} x2="0" y2={y + h * 2.1}>
+          <stop offset="0" stopColor="#1a0d06" stopOpacity="0.5" /><stop offset="1" stopColor="#1a0d06" stopOpacity="0" />
+        </linearGradient>
       </defs>
-      {v.art && <path d={v.art.face} fill={neckTone(warmSkin(v.keys.map(k => build?.[k]?.skinColor).find(Boolean) || '#8a5a3c'))} />}
+      {v.art && faceSkin && <path d={v.art.face} fill={neckTone(warmSkin(faceSkin))} />}
+      {v.art && faceSkin && v.skin && <path d={v.art.face} fill={`url(#${id}-brim)`} />}
       <path d={v.d} fill="#0a0d12" opacity="0.5" stroke="#0a0d12" strokeWidth="2" strokeLinejoin="round" />
       <g clipPath={`url(#${id}-lens)`}>
         <rect x={x} y={y} width={w} height={h} fill={`url(#${id}-sky)`} />

@@ -1,16 +1,21 @@
-# helmet-trim.py <reference.webp> <orig layer dir> <out layer dir>
+# helmet-trim.py <fig> <reference.webp> <orig layer dir> <out layer dir>
 # Beside the reference helmet front the model's own soft facemask slab still pokes out. Where the reference shows the
 # backdrop there, the model's layers are cut away; where it shows jersey, the outline of that patch is printed, for the
 # overlay to paint in the jersey's colour.
 import cv2, numpy as np, sys, glob, os
+fig = sys.argv[1]; sys.argv = sys.argv[1:]
 ref = cv2.imread(sys.argv[1]); H, W = ref.shape[:2]; hsv = cv2.cvtColor(ref, cv2.COLOR_BGR2HSV).astype(np.float32)
-K = 349.547 / 1254; X0, Y0 = 385.226, 33.226; L = 1.25                      # ref px -> figure units -> layer px
+CFG = {   # ref px -> figure units (x0, y0, units across 1254 px), layer px per unit, the two flanks beside the helmet
+  'dl': (385.226, 33.226, 349.547, 1.25, [[(0, 285), (215, 285), (215, 500), (160, 560), (175, 720), (215, 760), (215, 870), (0, 870)], [(1254, 285), (940, 285), (940, 500), (975, 560), (960, 720), (940, 760), (940, 870), (1254, 870)]]),
+  'lb': (372.40, -48.60, 385.19, None, [[(120, 430), (330, 430), (330, 640), (345, 770), (400, 860), (120, 860)], [(1130, 430), (925, 430), (925, 640), (905, 770), (850, 860), (1130, 860)]]),
+}
+X0, Y0, span, L, flanks = CFG[fig]; K = span / 1254
+if L is None: L = cv2.imread(glob.glob(sys.argv[2] + '/base.webp')[0], cv2.IMREAD_UNCHANGED).shape[1] / {'lb': 1005, 'db': 479, 'ol': 888, 'k': 1199}[fig]
 zone = np.zeros((H, W), np.uint8)
-for poly in ([(0, 285), (215, 285), (215, 500), (160, 560), (175, 720), (215, 760), (215, 870), (0, 870)],
-             [(1254, 285), (940, 285), (940, 500), (975, 560), (960, 720), (940, 760), (940, 870), (1254, 870)]):
+for poly in flanks:
     cv2.fillPoly(zone, [np.int32(poly)], 255)
 bg = ((hsv[..., 2] < 19) & (zone > 0)).astype(np.uint8)
-teal = ((hsv[..., 0] > 80) & (hsv[..., 0] <= 95) & (hsv[..., 1] > 120) & (zone > 0)).astype(np.uint8)
+teal = ((hsv[..., 0] > 80) & (hsv[..., 0] < 130) & (hsv[..., 1] > 120) & (hsv[..., 2] > 50) & (zone > 0)).astype(np.uint8)   # the jersey in the photo
 bg = cv2.morphologyEx(bg, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); teal = cv2.morphologyEx(teal, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
 def to_layer(m, shape):
     M = np.float32([[K * L, 0, X0 * L], [0, K * L, Y0 * L]]); return cv2.warpAffine(m.astype(np.float32), M, (shape[1], shape[0]), flags=cv2.INTER_AREA)
