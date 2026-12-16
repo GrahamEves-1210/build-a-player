@@ -9629,3 +9629,9 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
 .lg-about-wm { display: block; font-size: clamp(34px, 6vw, 52px); line-height: 1; margin-bottom: 10px; }
 /* (a short phone keeps its compact stage: the taller one above is for phones with the height for it) */
 @media (max-width: 768px) and (max-height: 700px) { html:not(.is-app) .ag-home .ag-stage { height: 214px; } }
+
+/* The top bar's BUILD-A-PLAYER lettering, larger on the website (owner 12-16: 18px tall on a computer and 12 on a
+   phone were small for the new art): 25px and 15px tall. The app keeps its sizes */
+html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:not(.is-app) [data-sport="bucket"] .navbar .logo-text.logo-text--small, html.app-look.is-bucket:not(.is-app) .navbar .logo-text.logo-text--small { font-size: 20.5px; }
+@media (min-width: 769px) { html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:not(.is-app) [data-sport="bucket"] .navbar .logo-text.logo-text--small, html.app-look.is-bucket:not(.is-app) .navbar .logo-text.logo-text--small { font-size: 34px; } }
+@media (max-width: 374px) { html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:not(.is-app) [data-sport="bucket"] .navbar .logo-text.logo-text--small, html.app-look.is-bucket:not(.is-app) .navbar .logo-text.logo-text--small { font-size: 18.5px; } }   /* (a narrow phone: clear of the position key) */
