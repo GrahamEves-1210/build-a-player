@@ -808,7 +808,7 @@ function Draft({ c, setCareer }) {
             {offers.map(o => (
               <button key={o.team} className="cr-offer" onClick={() => { setCareer(signAcademy(c, o)); sfx('purchase'); haptic('success') }}>
                 <img src={logoFor(o.team)} alt="" />
-                <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small><i>{o.fit.conf}, {o.fit.status}, {o.stand.role === 'Starter' ? 'First choice' : `${o.stand.role === 'Rotation' ? 'Rotation' : 'Bench'}, behind ${o.stand.behind}`}{o.met ? ', met him' : ''}</i></span>
+                <span className="cr-offer-txt"><b>{o.fit.name}</b><small>{o.pitch}</small><i>{o.fit.conf}, {o.fit.status}, {o.stand.role === 'Starter' ? 'First choice' : `${o.stand.role === 'Rotation' ? 'Rotation' : 'Bench'}, behind ${o.stand.behind}`}{o.met ? ', met with him' : ''}</i></span>
                 <span className="cr-offer-money"><b>{wageText(o.perYear, o.team).replace(' a week', '')}</b><small>A WEEK, {o.years} YRS</small></span>
               </button>
             ))}

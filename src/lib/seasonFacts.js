@@ -367,6 +367,9 @@ export function headlineFor(ev, r = Math.random) {
       return pick(r, [`Rough night for ${name} in ${opp} loss`, `${opp} bottle up ${name}`, `${name}, ${team} stumble at ${opp}`])
     // (soccer: 'Moussa Ndiaye reaches Hat-trick' read wrong; a run of results is the club's, the rest are his)
     case 'milestone': if (ev.soccer) { const L = /^hat-trick$/i.test(label) ? 'a hat-trick' : label.toLowerCase().startsWith('a ') || /^\d/.test(label) ? label : label.toLowerCase(); const U = L[0].toUpperCase() + L.slice(1); return /win|unbeaten/i.test(label) ? pick(r, [`${U} for ${team}`, `${team} keep it going: ${L}`]) : /^\d/.test(L) ? pick(r, [`${name} reaches ${L}`, `${U} for ${name}`]) : pick(r, [`${U} for ${name}`, `${U} for ${name} against ${opp}`]) }
+      // (a night, not a total: "A two-homer game", "Three home runs in a game" lead the line as written; mid-sentence
+      // they read "hits A two-homer game", audit 12-15)
+      if (/^(?:an? |two |three |four |five )/i.test(label)) return pick(r, [`${label} for ${name}`, `Milestone: ${label} for ${name}`, `${label} for ${name} as ${team} keep pace`])
       return pick(r, [`${name} reaches ${label}`, `Milestone: ${label} for ${name}`, `${name} hits ${label} as ${team} keep pace`])
     case 'record': return `${name} sets the all-time record — ${label}`
     case 'clinch': return pick(r, [`${team} clinch a playoff berth`, `Playoffs: ${team} are in`, `${name} leads ${team} to the postseason`])

@@ -71,9 +71,9 @@
 }
 @media (max-width: 760px) {
   :where(html.is-app) .cr-fit .cr-head-txt { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); }   /* (one column no wider than the room beside the keys: a long name and the line under it ran under the gear, audit 12-15) */
-  :where(html.is-app) .cr-fit .cr-head-meta { white-space: normal; text-wrap: balance; line-height: 1.15; }
+  :where(html.is-app) .cr-fit .cr-head-meta { white-space: normal; text-wrap: balance; line-height: 1.15; letter-spacing: 1.1px; }   /* (set a little tighter so the usual line keeps to one row beside the keys; a longer one wraps at a comma) */
   :where(html.is-app) .cr-fit .cr-head { flex: 1 1 auto; }
-  :where(html.is-app) .cr-fit .cr-head-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
+  :where(html.is-app) .cr-fit .cr-head-name { white-space: normal; overflow: visible; text-wrap: balance; line-height: 1.05; }   /* (a name too long for the row beside the keys takes a second line: it is never cut) */
 }
 @media (max-width: 760px) {
   /* the legacy strip in one line: the tier, the bar, the points */
