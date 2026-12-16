@@ -57,7 +57,14 @@
 .goat-lock.goat-lock--line {
   --ll-w: 440px; --ll-gw: calc(var(--ll-w) * .5); --u: calc(var(--ll-gw) / 7.65);
   --gx: calc((13.88em - 7.65 * var(--u)) / 2 - .5 * var(--u));
-  font-size: calc(var(--ll-w) / 13.88); width: 13.88em; height: calc(5.55 * var(--u) + 1.45em);
+  --tag: 13px; --tag-gap: 7px;
+  font-size: calc(var(--ll-w) / 13.88); width: 13.88em; height: calc(5.55 * var(--u) + 1.45em + var(--tag-gap) + var(--tag));
+}
+/* the tagline: wide-set light capitals centred under the lettering, as on the icon art */
+.goat-lock--line .gl-tag {
+  position: absolute; left: 0; right: 0; bottom: 0; text-align: center;   /* (from the lockup's foot: its own em is the tagline's, not the lockup's) */
+  font-family: var(--ag-body, system-ui, sans-serif); font-size: var(--tag); font-weight: 500; line-height: 1; letter-spacing: .46em; text-indent: .46em;
+  color: rgba(238, 243, 240, .86); white-space: nowrap;
 }
 .goat-lock--line .gl-goat { left: var(--gx); top: 0; width: calc(7.65 * var(--u)); }
 .goat-lock--line .gl-line { left: 0; top: calc(5.55 * var(--u)); width: 13.88em; filter: drop-shadow(0 .05em .07em rgba(0,0,0,.6)); }
@@ -70,7 +77,7 @@
   .ag-home .ag-brand.ag-brand--goat:has(.goat-lock--line) { container-type: inline-size; width: 100%; }
   /* (the same lockup as desktop, owner 12-16: the goat at half the line's width with all three badges; PLAY sits
      lower for it. A short phone keeps the smaller goat and the one badge, below) */
-  .ag-home .goat-lock--line { --ll-w: min(430px, 100cqi - 36px); --ll-gw: calc(var(--ll-w) * .46); }
+  .ag-home .goat-lock--line { --ll-w: min(430px, 100cqi - 36px); --ll-gw: calc(var(--ll-w) * .46); --tag: 16px; }   /* (the tagline 16px: 13 on the glass after the page's zoom) */
   .ag-home .goat-lock--line :is(.gl-badge-bolt, .gl-badge-arm) { display: block; }
   .ag-home .ag-brand.ag-brand--goat:has(.goat-lock--line) { margin-top: -44px; }
 }

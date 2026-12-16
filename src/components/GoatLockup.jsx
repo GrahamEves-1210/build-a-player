@@ -59,11 +59,13 @@ export default function GoatLockup({ name = 'Build A Player' }) {
   const [stage, setStage] = useState(TEST ? pickOf(KEY_S, STAGES, 'ghost') : 'ghost')
   const pickS = v => { setStage(v); try { localStorage.setItem(KEY_S, v) } catch {} window.dispatchEvent(new CustomEvent('bap-dev-stage', { detail: v })) }
   return (
-    <div className={`goat-lock goat-lock--${lay}`} data-badge={badge} role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
+    <div className={`goat-lock goat-lock--${lay}`} data-badge={badge} role="img" aria-label={`${name}: Make the GOAT. The goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
       <Pic name="badge-bolt" file={badge === 'green' ? 'badge-bolt-jade' : 'badge-bolt'} key={`badge-bolt-${badge === 'green'}`} />
       <Pic name="goat" file={fig} key={fig} />
       <Pic name="badge-arm" file={badge === 'green' ? 'badge-arm-jade' : 'badge-arm'} key={`badge-arm-${badge === 'green'}`} />
       <Pic name={lay} alt={name} key={lay} />
+      {/* (the tagline under the one-line lettering, from the owner's icon art, 12-16) */}
+      {lay === 'line' && <span className="gl-tag">MAKE THE GOAT</span>}
       <Pic name="badge-brain" file={badge === 'green' ? 'badge-brain-jade' : 'badge-brain'} key={`badge-brain-${badge === 'green'}`} />
       {TEST && createPortal(
         <div className="gl-test" role="group" aria-label="Lockup figure (dev)">
