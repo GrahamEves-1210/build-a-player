@@ -107,6 +107,12 @@ function CBBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
   </>
   return (
     <header className="navbar cfb-nav">
+      {/* (the app on a phone: the back key the pro build's bar has, out of the build the way the logo goes; audit 12-15) */}
+      {IS_APP && (
+        <button type="button" className="nav-back" aria-label="Back to Home" onClick={onHome}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
+        </button>
+      )}
       <div className="logo" onClick={onHome} style={{ cursor: 'pointer' }}>
         <div className="logo-text-stack">
           <img src="/bap-mark.webp" alt="Build-A-Player" className="logo-img-full" draggable={false} />
