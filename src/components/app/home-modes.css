@@ -134,3 +134,56 @@
   .ag-more--three > .ag-mc.is-small, .ag-more--three > .ag-mc.ag-way--quick, .ag-more--one > .ag-mc.is-small { min-height: 150px; }
   .ag-more--three .ag-drive-svg { height: 48px; }   /* (the 2M Drill's field a little shorter, so its board clears the line above it) */
 }
+
+/* ═══ the block under Career and the auction, football and basketball (owner 12-16; AppHome restRow) ═══
+   Career and the Trait Auction are the top row on every sport. Under them:
+   a computer: the first card a large square two rows tall (basketball: Blacktop; football: Salary Cap), one card wide
+   beside it (basketball: Salary Cap; football: College Football), the last two sharing the bottom row, Franchise last.
+   a phone: pairs, the first pair the taller one (basketball's the height of Blacktop's square), an odd last card
+   taking its row. */
+.ag-more.ag-more--rest { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ag-more--rest > .ag-mc.ag-mc { width: auto; margin: 0; }
+.ag-more--rest > .ag-mc:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* a small college card: four logos (the fifth shows in the wide spot on a computer) */
+.ag-mc--cfb-sm .ag-cfb-band img:nth-child(n+5) { display: none; }
+@media (max-width: 1023px) {
+  .ag-more--rest > .ag-mc.ag-mc { min-height: 160px; }
+  .ag-more--rest > .ag-mc.ag-mc--blacktop:first-child { aspect-ratio: 1; }
+  /* the college card in a pair: one line under the name, the band of logos under that */
+  .ag-more--rest > .ag-mc--cfb-sm .ag-cfb-l2 { display: none; }
+  /* Franchise in a pair: its name the size of the card beside it, the ball under the name, in the card's bottom corner */
+  .ag-more--rest > .ag-mc--fr-wide:not(:nth-child(odd):last-child) .ag-mc-head b { font-size: 22px; }
+  .ag-more--rest > .ag-mc--fr-wide:not(:nth-child(odd):last-child) .ag-fr-art { top: auto; right: 2px; bottom: 2px; width: 74%; height: 66%; }
+}
+@media (min-width: 1024px) {
+  html.app-look .ag-more.ag-more--rest { --rest-row: 134px; grid-template-columns: calc(var(--rest-row) * 2 + 12px) minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: var(--rest-row); }
+  html.app-look .ag-more--rest > .ag-mc.ag-mc { min-height: 0; margin: 0; grid-column: auto; }
+  html.app-look .ag-more--rest > .ag-mc .ag-mc-head b { font-size: 30px; }
+  html.app-look .ag-more--rest > .ag-mc .ag-mc-head small { font-size: 17px; }
+  html.app-look .ag-more--rest > .ag-mc.ag-mc:first-child { grid-column: 1; grid-row: 1 / span 2; }
+  /* the wide one, on the square's right, over the last two */
+  html.app-look .ag-home--nfl .ag-more--n4 > .ag-mc--cfb.ag-mc, html.app-look .ag-home--bucket .ag-more--n4 > .ag-mc--salary.ag-mc { grid-column: 2 / 4; grid-row: 1; }
+  /* three: the square and two wide cards beside it */
+  html.app-look .ag-more--n3 > .ag-mc.ag-mc:not(:first-child) { grid-column: 2 / 4; }
+  /* two or one: one row */
+  html.app-look .ag-more.ag-more--n2, html.app-look .ag-more.ag-more--n1 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  html.app-look .ag-more--n2 > .ag-mc.ag-mc:first-child, html.app-look .ag-more--n1 > .ag-mc.ag-mc:first-child { grid-row: auto; }
+  html.app-look .ag-more--n1 > .ag-mc.ag-mc { grid-column: 1 / -1; }
+  /* the square: Salary Cap's board under its name, tipped, as on its big card; Blacktop's three games a size up */
+  html.app-look .ag-more--rest > .ag-mc--salary:first-child .ag-mc-shot { top: 84px; left: 20px; right: 20px; }
+  html.app-look .ag-more--rest > .ag-mc--blacktop:first-child .ag-paint { left: 16px; right: 16px; bottom: 14px; }
+  html.app-look .ag-more--rest > .ag-mc--blacktop:first-child .ag-paint b { font-size: 34px; }
+  /* the wide spot. College Football: its band of logos down the right half, slanted, all five (the card's own wide look) */
+  html.app-look .ag-home--nfl .ag-more--n4 > .ag-mc--cfb-sm .ag-cfb-band { left: auto; right: 0; top: 0; width: 52%; height: auto; padding: 0 24px 0 64px; clip-path: polygon(48px 0, 100% 0, 100% 100%, 0 100%); }
+  html.app-look .ag-home--nfl .ag-more--n4 > .ag-mc--cfb-sm .ag-cfb-band img { width: 60px; height: 60px; }
+  html.app-look .ag-home--nfl .ag-more--n4 > .ag-mc--cfb-sm .ag-cfb-band img:nth-child(n+5) { display: block; }
+  html.app-look .ag-home--nfl .ag-more--n4 > .ag-mc--cfb-sm .ag-cfb-l2 { display: block; }
+  html.app-look .ag-home--nfl .ag-more--n4 > .ag-mc--cfb-sm .ag-cfb-l2 i { display: none; }
+  /* Salary Cap wide: the board beside the name, inside the card */
+  html.app-look .ag-home--bucket .ag-more--n4 > .ag-mc--salary .ag-mc-shot { top: 28px; left: 44%; right: 90px; }
+  /* the 2M Drill beside Franchise: the scoreboard and the field on the card's right half, the name and its tag on the left */
+  html.app-look .ag-more--rest > .ag-mc--drive .ag-mc-head { right: 50%; }
+  html.app-look .ag-more--rest .ag-drive { bottom: 12px; right: 12px; left: auto; width: 46%; }
+  /* soccer's two under Career and the auction: Salary Cap, the daily, the wider one */
+  html.app-look .ag-home--soccer .ag-more.ag-more--two { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+}

@@ -6,6 +6,10 @@
 // original's figure box (same pixel size and place, so the Home cards don't shift). Replaces make-clean-figs.mjs, which
 // smeared the marks out of the originals and showed it.
 //
+// Re-shot 12-16 from the dev server, where the build screen's figures are the lit models (lib/qb3d.js, lib/fig3d.js):
+// the same builds, the model's light and gloss over the paint. The production build still draws the flat figure, so
+// run this against `npx vite`, not a built site.
+//
 //   npx vite --port 5202 &
 //   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 \
 //     --user-data-dir=/tmp/bap-figs --hide-scrollbars about:blank &

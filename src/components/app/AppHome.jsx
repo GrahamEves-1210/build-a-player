@@ -332,12 +332,13 @@ const Art = ({ src, cls }) => <img className={`ag-art ${cls}`} src={`/modes/${sr
 // College Football, a football mode: first in MORE WAYS TO PLAY, on its own row, in NCAA blue. A few
 // school logos only (lib/cfbLive.js): the college rosters never load on Home. The line is where the last
 // season ended, read off this device (components/cfb/cfbShared.js keeps it)
+// (a small card shows four of the logos: the fifth is for the wide spot on a computer, home-modes.css)
 function CFBCard({ onClick, small = false }) {
   return (
     <button className={`ag-way ag-mc ag-mc--cfb${small ? ' ag-mc--cfb-sm' : ''}`} onClick={onClick}>
       <span className="ag-mc-head"><b>COLLEGE FOOTBALL</b><small>All FBS schools<span className="ag-cfb-l2"><i>, </i>Spin by conference</span></small></span>
       <span className="ag-cfb-band" aria-hidden="true">
-        {(small ? CFB_CARD_SCHOOLS.slice(0, 4) : CFB_CARD_SCHOOLS).map(s => <img key={s} src={`/logos/cfb/${s}.png`} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
+        {CFB_CARD_SCHOOLS.map(s => <img key={s} src={`/logos/cfb/${s}.png`} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
       </span>
     </button>
   )
@@ -357,7 +358,7 @@ function CBBCard({ onClick, small = false }) {
     <button className={`ag-way ag-mc ag-mc--cfb ag-mc--cbb${small ? ' ag-mc--cfb-sm' : ''}`} onClick={onClick}>
       <span className="ag-mc-head"><b>COLLEGE BASKETBALL</b><small>{line}</small></span>
       <span className="ag-cfb-band" aria-hidden="true">
-        {(small ? CBB_CARD_LOGOS.slice(0, 4) : CBB_CARD_LOGOS).map(s => <img key={s} src={s} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
+        {CBB_CARD_LOGOS.map(s => <img key={s} src={s} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}
       </span>
     </button>
   )
@@ -821,6 +822,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const auctionCard = (small = false, act = (id, fn) => fn) => onAuction && <AuctionCard small={small} line={auLine} live={auHere} onClick={act('auction', onAuction)} />
   // the third row: three cards side by side on a computer; on a phone the first takes the row, the other two share one
   const moreRow = list => { const l = list.filter(Boolean); return <div className={`ag-more ag-more--${['', 'one', 'two', 'three'][l.length] ?? 'three'}`}>{l}</div> }
+  // football's and basketball's cards under Career and the auction, as one block (home-modes.css .ag-more--rest): on a
+  // computer the first is the large square, one card runs wide beside it and the last two share the bottom row; on a
+  // phone they pair up, an odd last one taking its row
+  const restRow = list => { const l = list.filter(Boolean); return <div className={`ag-more ag-more--rest ag-more--n${l.length}`}>{l}</div> }
   // the modes' cards. act(id, fn): what a card's tap does (the website: it opens the mode; the app's mode picker: it
   // picks the mode, and PLAY opens it)
   const modesFor = act => isBaseball ? (
@@ -883,12 +888,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   ) : (
     <section className="ag-ways" aria-label="More ways to play">
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
-      {/* football: Franchise on top, then Career and the Trait Auction (the wider card: the daily tournament is in it,
-          owner 12-04), then College Football, Salary Cap and the 2M Drill. Basketball the same: Franchise, Career and
-          the auction, then College Basketball, Blacktop and Salary Cap; no Squad Builder */}
-      {!isBucket && !hasFranchise && hasCFB && <CFBCard onClick={act('cfb', () => cfbRef.current?.())} />}
-      {!isBucket && hasFranchise && <FranchiseCard wide onClick={act('franchise', () => frRef.current?.())} />}
-      {isBucket && onNbaFranchise && <NbaFranchiseCard onClick={act('nbafr', () => nbaRef.current?.())} />}
+      {/* football and basketball (owner 12-16): Career and the Trait Auction lead (the daily tournament is in the
+          auction's card); under them the rest as one block (restRow): the first card the large square (basketball:
+          Blacktop, its online hub; football: Salary Cap, the daily), Franchise in the bottom row */}
       <div className="ag-cards ag-cards--au">
         {onCareer && (
           <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)}>
@@ -900,8 +902,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         )}
         {auctionCard(false, act)}
       </div>
-      {isBucket ? moreRow([
-        hasCBB && <CBBCard key="cbb" small onClick={act('cbb', () => cbbRef.current?.())} />,
+      {isBucket ? restRow([
         /* Blacktop is the online hub, its 1v1 / 2v2 lobbies and King of the Hill from inside it */
         onBlacktop && (
           <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" dot={false} tag="UPDATED" line={btLine} live={btLive ? 0 : here.blacktop} onClick={act('blacktop', () => { markSeen('blacktop'); onBlacktop() })}>
@@ -910,14 +911,17 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </ModeArt>
         ),
         <Fragment key="salary">{salaryCard(true, act)}</Fragment>,
-      ]) : moreRow([
-        hasFranchise && hasCFB && <CFBCard key="cfb" small onClick={act('cfb', () => cfbRef.current?.())} />,
+        hasCBB && <CBBCard key="cbb" small onClick={act('cbb', () => cbbRef.current?.())} />,
+        onNbaFranchise && <NbaFranchiseCard key="nbafr" onClick={act('nbafr', () => nbaRef.current?.())} />,
+      ]) : restRow([
         <Fragment key="salary">{salaryCard(true, act)}</Fragment>,
-        !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)}><TeamRow /></ModeArt>,
         /* Final Drive in Depth Chart's spot (owner 11-30): Depth Chart moved to the footer's games and the More sheet */
         onFinalDrive && DRILL_LIVE
           ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag="UPDATED" line="Today's drive" onClick={act('drive', () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() })}><DriveArt /></ModeArt>
           : <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={act('depth', onDepthChart)}><DepthArt /></ModeArt>,
+        hasCFB && <CFBCard key="cfb" small onClick={act('cfb', () => cfbRef.current?.())} />,
+        hasFranchise && <FranchiseCard key="fr" wide onClick={act('franchise', () => frRef.current?.())} />,
+        !hasFranchise && onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)}><TeamRow /></ModeArt>,
       ])}
     </section>
   )
@@ -1209,7 +1213,6 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><Fees /></ModeArt>,
       onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Formation /></ModeArt>,
     ] : isBucket ? [
-      onNbaFranchise && <NbaFranchiseCard key="nfr" onClick={() => nbaRef.current?.()} />,
       railCareer,
       railAuction,
       onBlacktop && (
@@ -1220,20 +1223,21 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       ),
       railSalary,
       hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
+      onNbaFranchise && <NbaFranchiseCard key="nfr" onClick={() => nbaRef.current?.()} />,
     ] : hasFranchise ? [
+      railCareer,
+      railAuction,
+      railSalary,
+      railDrill,
+      hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
       <FranchiseCard key="fr" onClick={() => frRef.current?.()} />,
-      railCareer,
-      railAuction,
-      railSalary,
-      railDrill,
-      hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
     ] : [
-      hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
       railCareer,
       railAuction,
-      onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
-      railDrill,
       railSalary,
+      railDrill,
+      hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
+      onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad}><TeamRow /></ModeArt>,
     ]
     const close = () => setSheet(null)
     return (
