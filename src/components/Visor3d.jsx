@@ -10,11 +10,11 @@ export const VISORS = {
   rb: { vb: [574, 865], keys: ['vision'], d: 'M187 86L302 86L298 118L274 123L211 123L189 118Z' },
   wr: { vb: [568, 975], keys: ['awareness'], d: 'M224 186L270 190L274 200L270 221L232 218L220 204Z' },
   te: { vb: [568, 975], keys: ['awareness'], d: 'M224 186L270 190L274 200L270 221L232 218L220 204Z' },
-  ol: { vb: [888, 1289], keys: ['discipline'], d: 'M419.4 140.1L483.9 139.1L520 147.8L522.6 190L424.6 186.4Z' },
-  dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M491.5 178.4L557.4 172L628.6 178.4L631.3 242L508 244.8L493 202.7Z' },
-  lb: { vb: [1005, 1267], keys: ['playRecognition'], d: 'M509.4 119.6L621.6 119.6L621.6 168L514 169.2Z' },
-  db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M288.4 110.5L347.4 108.3L366.8 115.3L368.2 138L356 155L300 157L290 140Z' },
-  k: { vb: [1199, 1312], keys: ['clutch'], d: 'M522 152L651 150L648 205L528 205Z' },
+  ol: { vb: [888, 1289], keys: ['discipline'], more: 'M406 180L430 181L428 208L410 206Z', d: 'M527.0 134.9L525.3 132.4L520.2 132.4L505.7 140.0L492.1 142.6L395.1 141.7L390.0 142.6L387.5 146.0L398.5 177.5L456.4 181.7L505.7 181.7L517.6 178.3L523.6 170.7L527.0 156.2Z' },
+  dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M648.3 169.5L635.2 167.8L618.5 179.2L603.7 182.7L542.5 182.7L521.5 187.0L503.2 187.0L465.6 179.2L459.5 185.3L470.0 205.4L470.0 225.5L491.8 241.2L522.4 243.0L551.3 239.5L585.3 239.5L598.5 233.3L620.3 231.6L631.7 222.9L640.4 212.4L640.4 202.8L648.3 185.3Z' },
+  lb: { vb: [1005, 1267], keys: ['playRecognition'], d: 'M483.1 118.2L483.1 136.5L488.0 155.7L505.3 169.2L522.6 175.0L581.4 174.0L602.6 164.4L618.0 162.5L630.5 141.3L630.5 129.7L612.2 123.0L543.8 123.0L521.7 117.2L503.4 116.2L495.7 112.4L486.0 113.3Z' },
+  db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M266.5 132.0L278.0 147.1L284.9 153.6L293.6 154.5L312.9 160.5L350.0 163.2L363.3 154.0L372.5 134.8L376.7 129.7L377.1 119.1L347.7 115.5L326.6 115.5L312.4 111.3L269.3 112.3Z' },
+  k: { vb: [1199, 1312], keys: ['clutch'], d: 'M666.3 160.9L664.0 156.3L657.1 155.2L627.2 156.3L612.3 164.4L534.2 160.9L530.7 183.9L534.2 189.6L551.4 189.6L575.5 201.1L618.0 201.1L630.7 196.5L657.1 194.2L665.1 180.4Z' },
 }
 const OFF = typeof location !== 'undefined' && /[?&]novisor/.test(location.search)   // (dev: the bare model, for measuring the opening)
 const boxOf = d => {
@@ -26,7 +26,7 @@ const boxOf = d => {
 export default function Visor3d({ fig, skin = null }) {
   const v = VISORS[fig]
   if (OFF || !v || !skin || skin === 'transparent') return null
-  return <path d={v.d} fill={warmSkin(skin)} stroke={warmSkin(skin)} strokeWidth="2" strokeLinejoin="round" style={{ pointerEvents: 'none' }} />
+  return <path d={v.more ? `${v.d}${v.more}` : v.d} fill={warmSkin(skin)} stroke={warmSkin(skin)} strokeWidth="2" strokeLinejoin="round" style={{ pointerEvents: 'none' }} />
 }
 
 export function VisorLens({ fig, build }) {
