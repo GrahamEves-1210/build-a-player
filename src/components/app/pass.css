@@ -323,3 +323,17 @@ html.is-app .ag-pro-plan span { text-wrap: balance; }   /* (no "42%" alone on a 
   html.app-look .ag-home .ag-promos .pi-perks { align-self: start; grid-template-columns: 1fr; }
   html.app-look .ag-home .ag-promos .pi-perks > span { padding: 12px 0 11px; font-size: 18px; }
 }
+
+/* Home on a phone, the website: the Builder Pass and BAP PRO sit side by side on one line, each scaled down with
+   everything in it (owner 12-16; they were stacked, each the full width). The pass keeps the wider share; PRO's perks
+   run in one column */
+@media (max-width: 768px) {
+  html:not(.is-app) .ag-home .ag-promos { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  html:not(.is-app) .ag-home .ag-promos > :only-child { grid-column: 1 / -1; }
+  html:not(.is-app) .ag-home .ag-promos:has(> :nth-child(2)) > .ps { zoom: .8; }
+  html:not(.is-app) .ag-home .ag-promos:has(> :nth-child(2)) > .pro-card-wrap { zoom: .8; align-self: stretch; margin: 0 !important; padding: 0 !important; }
+  html:not(.is-app) .ag-home .ag-promos:has(> :nth-child(2)) > .ps { align-self: stretch; margin: 0 !important; }
+  html:not(.is-app) .ag-home .ag-promos:has(> :nth-child(2)) .pro-item { height: 100%; grid-template-rows: auto 1fr auto; }
+  html:not(.is-app) .ag-home .ag-promos:has(> :nth-child(2)) .pi-perks { grid-template-columns: 1fr; align-self: start; }
+  html:not(.is-app) .ag-home .ag-promos:has(> :nth-child(2)) .pi-sub { gap: 2px 8px; }
+}
