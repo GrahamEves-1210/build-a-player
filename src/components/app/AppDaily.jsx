@@ -175,7 +175,8 @@ function BoardRows({ p, board, total = false }) {
   const mine = board?.rows.findIndex(r => r.user_id === p.user?.id) ?? -1
   // (a Daily score to one decimal, 97.4: the board's tie-breaker; the Weekly Cup's total stays whole)
   const val = r => (total ? r.total : dailyScore(r))
-  const days = r => (total ? <small className="ag-cup-days">{r.days}/7</small> : null)
+  // (the app says what the 2/7 counts: days played this week)
+  const days = r => (total ? <small className="ag-cup-days">{r.days}/7{IS_APP ? ' DAYS' : ''}</small> : null)
   return (
     <>
       {board?.rows.slice(0, 10).map((r, i) => (
