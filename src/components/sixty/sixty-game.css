@@ -26,11 +26,9 @@ html.sx-live, html.sx-live body { overflow: hidden; }
 .sx-phone .sx-canvasbox { flex: 0 0 58%; }
 .sx-phone .sx-panelbox { flex: 1 1 auto; min-height: 0; padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .sx-leave { position: absolute; z-index: 3; right: 8px; top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 112px); min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.78); font-size: 14px; letter-spacing: 1.4px; color: var(--sx-dim); }
-.sx-phone .sx-leave { top: auto; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); right: 12px; }
-.sx-phone .sx-panelbox { padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
 
 /* ── desktop ── */
-.sx-desk { height: 100%; display: grid; grid-template-columns: minmax(250px, 300px) minmax(380px, 1fr) minmax(330px, 370px); gap: 16px; max-width: 1260px; margin: 0 auto; padding: 14px 16px; box-sizing: border-box; }
+.sx-desk { height: 100%; display: grid; grid-template-columns: minmax(240px, 280px) minmax(380px, 1fr) minmax(370px, 410px); gap: 16px; max-width: 1260px; margin: 0 auto; padding: 14px 16px; box-sizing: border-box; }
 .sx-desk .sx-mid { min-height: 0; display: flex; }
 .sx-desk .sx-canvasbox { flex: 1; align-items: center; }
 .sx-col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
@@ -60,26 +58,28 @@ html.sx-live, html.sx-live body { overflow: hidden; }
 .sx-chip-top b { font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-weight: 400; font-size: 17px; letter-spacing: .4px; }
 .sx-chip-sub { font-size: 13px; letter-spacing: .6px; color: var(--sx-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .sx-chip.is-on .sx-chip-sub { color: rgba(11,12,14,.66); }
-.sx-chip kbd { position: absolute; right: 4px; top: 3px; font: inherit; font-size: 13px; opacity: .5; }
+.sx-chip kbd { position: absolute; right: 5px; bottom: 3px; font: inherit; font-size: 13px; opacity: .45; }
 .sx-grade { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 3px; border-radius: 5px; font-family: system-ui, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0; color: #0b0c0e; }
 .sx-grade.is-none { background: rgba(255,255,255,.1); color: var(--sx-dim); }
 
-.sx-body { display: flex; gap: 10px; align-items: stretch; }
+.sx-body { display: flex; gap: 10px; align-items: flex-start; }
+.sx-side { align-self: stretch; }
 .sx-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .sx-lookcol { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 
 /* the zone: nine cells, the chase spots round it (the pitcher's) */
 .sx-zonewrap { display: grid; grid-template-columns: 136px; grid-template-rows: auto; gap: 4px; }
-.sx-zonewrap.has-chase { grid-template-columns: 30px 136px 30px; grid-template-rows: 28px auto 28px; grid-template-areas: ". up ." "left zone right" ". down ."; }
-.sx-zonewrap.has-chase .sx-zone { grid-area: zone; }
+.sx-zonewrap.has-chase { grid-template-columns: 36px 124px 36px; grid-template-rows: 24px auto 24px; gap: 3px; grid-template-areas: ". up ." "left zone right" ". down ."; }
+.sx-zonewrap.has-chase .sx-zone { grid-area: zone; grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; }
+.sx-zonewrap.has-chase .sx-cell span { font-size: 13px; }
 .sx-zone { display: grid; grid-template-columns: repeat(3, 44px); grid-auto-rows: 44px; gap: 2px; padding: 2px; border-radius: 6px; background: rgba(242,242,238,.5); }
 .sx-cell { border: 0; border-radius: 3px; background: #16221c; display: grid; place-items: center; padding: 0; }
 .sx-cell span { font-size: 13px; letter-spacing: .3px; color: rgba(242,242,238,.5); line-height: 1; text-align: center; }
 .sx-cell.is-on { background: var(--sx-green); }
 .sx-cell.is-on span { color: #06120d; }
-.sx-chase { border: 1px dashed rgba(242,242,238,.35); border-radius: 6px; background: rgba(6,9,13,.5); font-size: 13px; letter-spacing: 1px; color: var(--sx-dim); padding: 0; }
+.sx-chase { min-width: 0; overflow: hidden; border: 1px dashed rgba(242,242,238,.35); border-radius: 6px; background: rgba(6,9,13,.5); font-size: 13px; letter-spacing: 1px; color: var(--sx-dim); padding: 0; }
 .sx-chase.is-up { grid-area: up; } .sx-chase.is-down { grid-area: down; }
-.sx-chase.is-left { grid-area: left; writing-mode: vertical-rl; transform: rotate(180deg); } .sx-chase.is-right { grid-area: right; writing-mode: vertical-rl; }
+.sx-chase.is-left { grid-area: left; } .sx-chase.is-right { grid-area: right; }
 .sx-chase.is-on { border-style: solid; border-color: var(--sx-gold); background: var(--sx-gold); color: #0b0c0e; }
 
 .sx-seg { display: flex; border-radius: 8px; border: 1px solid var(--sx-line); overflow: hidden; }
@@ -87,7 +87,10 @@ html.sx-live, html.sx-live body { overflow: hidden; }
 .sx-seg button + button { border-left: 1px solid var(--sx-line); }
 .sx-seg button.is-on { background: #f2f2ee; color: #0b0c0e; }
 .sx-seg button.is-on.is-max { background: #c8102e; color: #fff; }
-.sx-extras { display: flex; flex-wrap: wrap; gap: 6px; }
+.sx-extras { display: flex; flex-wrap: wrap; gap: 5px; }
+.is-pit .sx-extras { display: grid; grid-template-columns: 1fr 1fr; }
+.is-pit .sx-extras .sx-tog { min-width: 0; padding: 0 4px; font-size: 14px; letter-spacing: .8px; white-space: nowrap; }
+.is-pit .sx-extras .sx-tog:only-child { grid-column: 1 / -1; }
 .sx-extras:empty { display: none; }
 .sx-tog { flex: 1 1 auto; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--sx-line); background: rgba(6,9,13,.5); font-size: 14px; letter-spacing: 1.2px; color: var(--sx-dim); }
 .sx-tog.is-on { background: var(--sx-gold); border-color: var(--sx-gold); color: #0b0c0e; }
@@ -98,13 +101,14 @@ html.sx-live, html.sx-live body { overflow: hidden; }
 .sx-go { position: relative; margin-top: auto; min-height: 58px; width: 100%; border: 0; border-radius: 10px; background: linear-gradient(180deg, var(--sx-btn-a), var(--sx-btn-b)); color: #06120d !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 #1c8a55; overflow: hidden; touch-action: none; }
 .sx-go:disabled { background: rgba(255,255,255,.08); color: var(--sx-dim) !important; box-shadow: none; }
 .sx-go-word { position: relative; z-index: 2; font-family: var(--ag-display, 'BAP Anton', Anton, Impact, sans-serif); font-size: 20px; letter-spacing: .8px; }
-.sx-go-word.is-small { font-family: inherit; font-size: 15px; letter-spacing: 1.4px; position: absolute; left: 0; right: 0; bottom: 5px; color: #f2f2ee; }
+.sx-go-word.is-keys { font-size: 17px; white-space: nowrap; }
+.sx-go-word.is-small { font-family: inherit; font-size: 14px; letter-spacing: 1px; position: absolute; left: 0; right: 0; bottom: 6px; color: #f2f2ee; white-space: nowrap; }
 .sx-pitch.is-hold, .sx-pitch.is-ring { background: #0d1418; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.sx-meter { position: absolute; left: 10px; right: 10px; top: 9px; height: 22px; border-radius: 4px; background: #23292d; overflow: visible; }
+.sx-meter { position: absolute; left: 10px; right: 34px; top: 8px; height: 18px; border-radius: 4px; background: #23292d; overflow: visible; }
 .sx-meter-band { position: absolute; top: 0; bottom: 0; background: rgba(98,226,159,.55); border-left: 2px solid var(--sx-green); border-right: 2px solid var(--sx-green); }
 .sx-meter-fill { position: absolute; left: 0; top: 4px; bottom: 4px; background: #f2f2ee; border-radius: 2px; }
-.sx-ring { position: absolute; right: -2px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid #f2f2ee; }
-.sx-ring::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(14px + var(--k) * 46px); height: calc(14px + var(--k) * 46px); transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--sx-gold); }
+.sx-ring { position: absolute; right: -26px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid #f2f2ee; }
+.sx-ring::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(14px + var(--k) * 30px); height: calc(14px + var(--k) * 30px); transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--sx-gold); }
 .sx-finbar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(320px, 80vw); }
 
 /* desktop plates */

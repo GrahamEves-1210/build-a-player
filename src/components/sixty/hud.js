@@ -29,7 +29,8 @@ export function missWords(aim, to, hand = 1) {
   if (!aim || !to) return ''
   const dx = to.x - aim.x, dy = to.y - aim.y
   if (Math.hypot(dx, dy) < 0.07) return 'ON THE MARK'
-  const v = Math.abs(dy) >= 0.07 ? (dy > 0 ? 'UP' : 'DOWN') : '', h = Math.abs(dx) >= 0.07 ? (dx * hand < 0 ? 'IN' : 'AWAY') : ''
+  const big = Math.max(Math.abs(dx), Math.abs(dy)), cut = Math.min(0.07, big * 0.6)
+  const v = Math.abs(dy) >= cut ? (dy > 0 ? 'UP' : 'DOWN') : '', h = Math.abs(dx) >= cut ? (dx * hand < 0 ? 'IN' : 'AWAY') : ''
   return `MISSED ${[v, h].filter(Boolean).join('-AND-')}`
 }
 export const pitchName = t => PITCH_LOOK[t]?.name ?? 'FASTBALL'
@@ -105,9 +106,11 @@ function scoreBug(ctx, st, view, now, o) {
   // under it: the pitcher's pitch count, the connection tags (only WEAK and RECONNECTING take a colour)
   const Pt = pitSeat(s)
   const sub = [`PITCHES ${s.pitches[Pt]}`]
-  text(ctx, sub.join('  '), x0 + 6, y + hh + 9, { font: LABEL, size: 13, align: 'left', color: DIM, track: 0.8 })
+  ctx.font = `13px ${LABEL}`
+  ctx.fillStyle = 'rgba(6,9,13,.72)'; rr(ctx, x0, y + hh + 2, ctx.measureText(sub.join('  ')).width + 18, 15, 3); ctx.fill()
+  text(ctx, sub.join('  '), x0 + 6, y + hh + 10, { font: LABEL, size: 13, align: 'left', color: DIM, track: 0.8 })
   if (o.net) {
-    let nx = x0 + 52
+    let nx = x0 + 92
     for (const seat of [away, s.home]) {
       const q = o.net[seat]
       if (!q) continue
@@ -273,14 +276,15 @@ function stamp(ctx, st, view, now) {
   let word = null, good = null, at = 380, sub = null
   if (ended && (res.kind === 'strike' || res.kind === 'whiff')) { word = 'K'; good = false; sub = after.phase === 'over' ? (after.box.pit[pitSeat(before)].h === 0 ? 'TO FINISH IT, AND NO HITS ALLOWED' : 'STRIKES HIM OUT TO END IT') : before.outs === 2 ? 'TO END THE INNING' : null }
   else if (ended && res.kind === 'ball') { word = 'WALK'; good = true }
-  else if (res.kind === 'play' && res.play?.kind === 'HR') { word = res.play.runs === 4 ? 'GRAND SLAM' : 'HOME RUN'; good = true; at = 900; sub = res.play.call }
+  else if (res.kind === 'play' && res.play?.kind === 'HR') { word = res.play.runs === 4 ? 'GRAND SLAM' : 'HOME RUN'; good = true; at = 2200; sub = res.play.call }
   else if (res.kind === 'play' && res.play?.kind === 'DP') { word = 'DOUBLE PLAY'; good = false; at = 1900 }
   else if (res.steal && !res.steal.hitAndRun) { word = res.steal.safe ? 'STOLEN BASE' : 'CAUGHT STEALING'; good = res.steal.safe; at = 1100 }
   if (!word) return
   const a = now - r.at - at
-  if (a < 0 || a > r.beat - at + 100) return
+  const hold = (res.kind === 'play' || (res.steal && !res.steal.hitAndRun)) ? 1700 : r.beat - at + 100
+  if (a < 0 || a > hold) return
   const { w, h } = view, k = 1 + 0.5 * (1 - easeOut(clamp(a / 110, 0, 1)))
-  const cy = h * 0.42
+  const cy = st.roleOf() === 'pit' && res.kind !== 'play' ? h * 0.6 : h * 0.42
   ctx.save(); ctx.translate(w / 2, cy); ctx.scale(k, k); ctx.rotate(-0.03)
   if (word === 'K') {
     const looking = res.kind === 'strike'

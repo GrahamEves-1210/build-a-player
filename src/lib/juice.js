@@ -65,6 +65,16 @@ function smp(S, name, { at = 0, gain = 1, rate = 1, jitter = 0, out = S.out, off
   return true
 }
 const ready = n => buffers.has(n) && !!ctx
+// A screen's own recorded sounds, loaded only while it's up (SIXTY FEET's ballpark: public/sfx/sx-*.wav, CC0,
+// LICENSE-sixty.txt), so nobody else downloads them. Silent until they're in.
+export function loadSfx(names) {
+  if (isMuted()) return
+  const ac = audio(); if (!ac) return
+  for (const n of names) {
+    if (buffers.has(n)) continue
+    fetch(`/sfx/${n}.wav`).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(buf => buffers.set(n, buf)).catch(() => {})
+  }
+}
 
 function makeBus(ac) {
   const comp = ac.createDynamicsCompressor()
@@ -423,6 +433,18 @@ const SAMPLED = {
   'snd-badge': S => smp(S, 'badge', { gain: 0.9 }),
   'snd-nope': S => smp(S, 'nope', { gain: 0.75 }),
   'snd-pizzi': S => smp(S, 'pizzi', { gain: 0.95 }),
+  // SIXTY FEET's ballpark (loadSfx): the bat (squared up / not), the catcher's mitt, a foul off the bat, a foul tip,
+  // a fielder's glove, spikes on the bag, the swing and the release, the crowd getting up (no crowd under a victory)
+  'sx-crack': S => smp(S, 'sx-crack', { gain: 0.95, jitter: 0.03 }) && (smp(S, 'punchm', { gain: 0.3, at: 0.003 }), true),
+  'sx-crack-s': S => smp(S, 'sx-crack2', { gain: 0.75, jitter: 0.04 }),
+  'sx-foul': S => smp(S, 'sx-crack2', { gain: 0.6, rate: 1.08, jitter: 0.04 }),
+  'sx-tip': S => smp(S, 'sx-tip', { gain: 0.6, jitter: 0.05 }),
+  'sx-mitt': S => smp(S, 'sx-mitt', { gain: 0.8, jitter: 0.04 }),
+  'sx-glove': S => smp(S, 'sx-glove', { gain: 0.6, jitter: 0.04 }),
+  'sx-bag': S => smp(S, 'sx-bag', { gain: 0.45, jitter: 0.05 }),
+  'sx-swing': S => smp(S, 'swoosh', { gain: 0.42, rate: 0.82, jitter: 0.05 }),
+  'sx-release': S => smp(S, 'swoosh', { gain: 0.22, rate: 1.35, jitter: 0.05 }),
+  'sx-crowd': S => smp(S, 'sx-crowd', { gain: 0.55 }) && (smp(S, 'sx-applause', { gain: 0.32, at: 0.15 }), true),
 }
 SYNTH.back = SYNTH.tap
 SYNTH.close = SYNTH.tap

@@ -138,7 +138,7 @@ export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliv
           <div className="sx-extras">
             {win.canSlideStep && <button type="button" className={`sx-tog${draft.slide ? ' is-on' : ''}`} onClick={() => set({ slide: !draft.slide })}>SLIDE STEP</button>}
             {win.canPitchout && <button type="button" className={`sx-tog${draft.pitchout ? ' is-on' : ''}`} onClick={() => set({ pitchout: !draft.pitchout })}>PITCHOUT</button>}
-            {win.canIBB && <button type="button" className="sx-tog is-quiet" disabled={busy} onClick={onIbb}>WALK HIM</button>}
+            {win.canIBB && <button type="button" className="sx-tog is-quiet" disabled={busy} onClick={onIbb}>WALK</button>}
           </div>
           <button
             type="button" className={`sx-go sx-pitch is-${m.phase}`} disabled={locked || m.phase === 'done' || !draft.type || !draft.target}
@@ -147,7 +147,7 @@ export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliv
             onPointerCancel={e => letGo(e.timeStamp || performance.now())}
             onContextMenu={e => e.preventDefault()}
           >
-            {m.phase === 'idle' && !locked && <span className="sx-go-word">{keys ? 'HOLD SPACE TO PITCH' : 'HOLD TO PITCH'}</span>}
+            {m.phase === 'idle' && !locked && <span className={`sx-go-word${keys ? ' is-keys' : ''}`}>{keys ? 'HOLD SPACE TO PITCH' : 'HOLD TO PITCH'}</span>}
             {(m.phase === 'hold' || m.phase === 'ring') && (
               <span className="sx-meter" aria-hidden="true">
                 <span className="sx-meter-band" style={{ left: `${BAND[0] * 100}%`, width: `${(BAND[1] - BAND[0]) * 100}%` }} />

@@ -9,7 +9,7 @@
 // the call panel and the other side on the right, clear of the ad rail.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { sfx, haptic } from '../../lib/juice'
+import { sfx, haptic, loadSfx } from '../../lib/juice'
 import { colorsFor } from '../app/MgStage.jsx'
 import { MLB_TEAMS } from '../../data/mlb-teams.js'
 import { MLB_ATTR, BAT_TYPES, PIT_TYPES } from '../../data/mlb-attrs.js'
@@ -28,7 +28,7 @@ const DEFAULT_TEAM = [{ color: '#1d6b48', color2: '#f4efe6' }, { color: '#14213d
 const teamOf = seat => (seat?.team && MLB_TEAMS.find(t => t.short === seat.team)) || (seat?.cards?.bat?.contact?.team && MLB_TEAMS.find(t => t.short === seat.cards.bat.contact.team)) || null
 const isDesk = () => typeof window !== 'undefined' && window.innerWidth >= 960 && window.innerHeight >= 620
 
-export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEET' }) {
+export default function SixtyGame({ source, onFinal, onLeave, onMessage, title = 'SIXTY FEET' }) {
   const [room, setRoom] = useState(null)        // { seats, you, practice }
   const [s, setS] = useState(null)              // the room's latest state
   const [win, setWin] = useState(null)          // the open call window
@@ -49,6 +49,7 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
   const mineRef = useRef(false); mineRef.current = mine
   const draftRef = useRef(null); draftRef.current = draft
   const swungRef = useRef(null)
+  const onMsg = useRef(onMessage); onMsg.current = onMessage
   const keys = useMemo(() => typeof window !== 'undefined' && !document.documentElement.classList.contains('is-app') && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches, [])
 
   // ── the room's messages ──
@@ -56,6 +57,7 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
     const st = stRef.current ?? (stRef.current = makeStage({ me: 0, code: 'sixty' }))
     const off = source.on(m => {
       const now = performance.now()
+      onMsg.current?.(m)   // (the caller's: rated, streaks, emotes, chat, watchers for its own screens)
       switch (m.t) {
         case 'room': {
           const me = m.you === 'watch' ? 'watch' : (m.you ?? 0)
@@ -63,8 +65,14 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
           if (st.me !== me || st.code !== m.code) Object.assign(st, makeStage({ me, code: m.code }), { names: st.names })
           st.names = m.seats.map((x, i) => x?.name || (i === me ? 'Guest' : 'Guest'))
           setRoom({ seats: m.seats, you: me, practice: !!m.practice, code: m.code })
-          if (m.state) { st.s = m.state; setS(m.state) }
-          if (m.open) onOpen(m.open, now)
+          // (a reconnect: the room's state as it stands, the open window with what's locked, a pitch in the air)
+          if (m.state && (!st.r || st.r.applied)) { st.s = m.state; setS(m.state) }
+          if (m.open && m.open.pn !== winRef.current?.pn) {
+            onOpen(m.open, now)
+            if (m.open.locked) setLocks({ ...m.open.locked })
+            if (m.open.mine) setMine(true)
+          }
+          if (m.pitch && m.pitch.pn !== st.p?.pn) { st.pitch(m.pitch.path, source.toLocal(m.pitch.go), st.s); setLive(true) }
           break
         }
         case 'open': onOpen(m, now); break
@@ -188,7 +196,7 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
   }, [fin]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { const on = () => setDesk(isDesk()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
-  useEffect(() => { document.documentElement.classList.add('sx-live'); return () => document.documentElement.classList.remove('sx-live') }, [])
+  useEffect(() => { loadSfx(['sx-crack', 'sx-crack2', 'sx-tip', 'sx-mitt', 'sx-glove', 'sx-bag', 'sx-crowd', 'sx-applause']); document.documentElement.classList.add('sx-live'); return () => document.documentElement.classList.remove('sx-live') }, [])
 
   // ── the canvas: one loop while the screen is up (the browser stops it when the tab is hidden) ──
   useEffect(() => {
@@ -201,7 +209,8 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
       const r = box.current?.getBoundingClientRect()
       if (!r || r.width < 10 || r.height < 10) return
       const cssW = Math.min(r.width, r.height * 360 / 380)
-      const scale = cssW / 360, logicalH = Math.max(380, Math.round(r.height / scale))
+      // (never taller than 500 game units: the cameras are framed for a phone's picture, and a taller one only adds stands)
+      const scale = cssW / 360, logicalH = Math.max(380, Math.min(500, Math.round(r.height / scale)))
       const W = Math.round(cssW / PIXEL_PT), px = W / 360, H = Math.round(logicalH * px)
       view.scale = scale; view.h = logicalH; view.px = px
       el.style.width = `${cssW}px`; el.style.height = `${logicalH * scale}px`
@@ -262,7 +271,8 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
     : role === 'pit'
       ? <PitcherPanel win={win} card={s.cards[Pt].pit} draft={draft} setDraft={setDraft} sign={draft.sign} locked={mine} onDeliver={deliver} onIbb={ibb} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
       : <BatterPanel win={win} pitCard={s.cards[Pt].pit} draft={draft} setDraft={setDraft} locked={mine} onLock={lockBat} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
-  const waiting = !panel && s && !fin && me !== 'watch' ? (live ? (role === 'bat' ? (keys ? 'SWING: SPACE' : 'TAP ANYWHERE TO SWING') : 'THE PITCH') : '') : ''
+  const myName = (room?.seats?.[me === 'watch' ? 0 : me]?.name || 'Guest').toUpperCase()
+  const waiting = !panel && s && !fin && me !== 'watch' ? (live ? (role === 'bat' ? (keys ? 'SWING: SPACE' : 'TAP ANYWHERE TO SWING') : 'THE PITCH') : s.phase === 'play' ? `${myName} ${role === 'bat' ? 'TO BAT' : 'ON THE MOUND'}` : '') : ''
   const swingCover = live && role === 'bat'
   const canvasBlock = (
     <div className="sx-canvasbox" ref={box} onPointerDown={e => { if (swingCover) { e.preventDefault(); swingAt(e.timeStamp || performance.now()) } }}>
@@ -302,7 +312,7 @@ export default function SixtyGame({ source, onFinal, onLeave, title = 'SIXTY FEE
   return createPortal(
     <div className={`sx-game${desk ? ' is-desk' : ' is-phone'}${swingCover ? ' is-swinging' : ''}`} onPointerDown={e => { if (swingCover && !desk) { e.preventDefault(); swingAt(e.timeStamp || performance.now()) } }}>
       {body}
-      {fin && !onFinal && <div className="sx-finbar"><button type="button" className="sx-go" onClick={() => onLeave?.()}>DONE</button></div>}
+      {fin && !onFinal && <div className="sx-finbar"><button type="button" className="sx-go" onClick={() => onLeave?.()}><span className="sx-go-word">DONE</span></button></div>}
     </div>,
     document.body,
   )
@@ -351,7 +361,7 @@ function ThisGame({ scout, s, names }) {
         const x = bySeat[seat]
         return (
           <div key={seat} className="sx-scout-row">
-            <h4>{(names[seat] || 'Guest').toUpperCase()} ON THE MOUND · {s.pitches[seat]} PITCHES</h4>
+            <h4>{(names[seat] || 'Guest').toUpperCase()} ON THE MOUND · {s.pitches[seat]} {s.pitches[seat] === 1 ? 'PITCH' : 'PITCHES'}</h4>
             {x.n ? (
               <>
                 <div className="sx-mix">{Object.entries(x.mix).sort((a, b) => b[1] - a[1]).map(([t, n]) => <span key={t} style={{ '--pc': PITCH_LOOK[t]?.col }}><b>{t}</b> {Math.round(n / x.n * 100)}%</span>)}</div>

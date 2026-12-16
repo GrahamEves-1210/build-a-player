@@ -1,0 +1,10 @@
+SIXTY FEET's ballpark sounds (sx-*.wav): recorded sounds, all CC0 (public domain), from OpenGameArt.org.
+Each was cut to the one hit (or a 3-second stretch of the crowd), faded at the ends, levelled and saved as WAV.
+
+  sx-crack.wav, sx-crack2.wav, sx-mitt.wav, sx-tip.wav, sx-glove.wav, sx-bag.wav
+      "100 CC0 metal and wood SFX" (wood_hit_02, wood_hit_01, wood_hammer_02, wood_hit_06, wood_hit_09, wood_misc_08)
+      https://opengameart.org/content/100-cc0-metal-and-wood-sfx  (CC0)
+  sx-crowd.wav
+      "Crowd Shouting/Speaking Ambience"  https://opengameart.org/content/crowd-shoutingspeaking-ambience  (CC0)
+  sx-applause.wav
+      "Applause in a large hall or church"  https://opengameart.org/content/applause-in-a-large-hall-or-church  (CC0)

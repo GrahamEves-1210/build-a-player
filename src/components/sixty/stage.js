@@ -83,7 +83,7 @@ export function makeStage({ me = 0, code = '' } = {}) {
       this.fxFor(this.r)
     },
     applyR() { if (this.r && !this.r.applied) { this.r.applied = true; this.s = this.r.after } },
-    half(m, at) { this.applyR(); this.halfCard = { at, inning: m.inning, half: m.half, score: m.score } },
+    half(m, at) { this.applyR(); this.pitches = []; this.halfCard = { at, inning: m.inning, half: m.half, score: m.score } },
     final(m, at) { this.applyR(); this.fin = { at, m } },
     // the sounds and haptics a result asks for (the host plays them as each moment comes)
     fxFor(r) {
@@ -100,6 +100,9 @@ export function makeStage({ me = 0, code = '' } = {}) {
         if (pl?.kind === 'HR') q.push([400, 'sx-crowd'], [900, 'h:heavy'])
         else if (!pl?.out && (before?.bases?.[1] || before?.bases?.[2])) q.push([700, 'sx-crowd'])
         if (pl?.out && !['GO', 'DP', 'FC'].includes(pl.kind)) q.push([flyDur(r) * 1000, 'sx-glove'])
+        else if (pl?.out) q.push([(flyDur(r) + 0.25) * 1000, 'sx-glove'], [(flyDur(r) + 0.85) * 1000, 'sx-glove'])
+        if (!pl?.out && pl?.kind !== 'HR') q.push([1150, 'sx-bag'])
+        if (pl?.kind === 'HR') q.push([4400, 'sx-bag'])
       }
       if (ended && (k === 'strike' || k === 'whiff')) q.push([380, 'stamp'], [380, 'h:success'], ...(after.outs === 0 || after.phase === 'over' ? [[500, 'sx-crowd']] : []))
       if (ended && (k === 'ball' || k === 'ibb')) q.push([380, 'stamp'])
@@ -130,7 +133,7 @@ const flyDur = r => {
 // cyF: where the lens's middle sits, a share of the canvas's height (this screen has no title bar or pads)
 function cam(view, o, cyF) { const C = camOf(view, o); C.cy = Math.round(view.h * cyF); return C }
 export const batCam = view => cam(view, { x: 0, y: 2.4, z: -2.7, pitch: 0.13, F: 390 }, 0.3)
-const pitCam = (view, hand) => cam(view, { x: hand > 0 ? -0.62 : 0.62, y: 2.7, z: 27.5, yaw: Math.PI, pitch: 0.035, F: 1320 }, 0.36)
+const pitCam = (view, hand) => cam(view, { x: hand > 0 ? -0.62 : 0.62, y: 2.7, z: 27.5, yaw: Math.PI, pitch: 0.035, F: 1320 }, 0.27)
 // the broadcast's high angle from behind home, turned toward the ball (in 2.5-degree steps, so the park bakes once a play)
 function playCam(view, phi) {
   const yaw = Math.round(clamp(phi * 0.55, -26, 26) / 2.5) * 2.5 * Math.PI / 180, D = 15
@@ -140,7 +143,7 @@ function playCam(view, phi) {
 // the trot: low behind third, looking across the diamond at second and in at the plate
 function trotCam(view, a) {
   const k = a < 3.6 ? 0 : 1
-  return k ? cam(view, { x: 3.6, y: 1.5, z: -3.5, yaw: -0.74, pitch: 0.05, F: 330 }, 0.5) : cam(view, { x: -8, y: 2.6, z: 22, yaw: 1.19, pitch: 0.05, F: 360 }, 0.5)
+  return k ? cam(view, { x: 3.6, y: 1.5, z: -3.5, yaw: -0.74, pitch: 0.05, F: 330 }, 0.5) : cam(view, { x: 6, y: 2.4, z: 10, yaw: -0.35, pitch: 0.05, F: 330 }, 0.5)
 }
 
 // ── Where the ball is ────────────────────────────────────────────────────────
@@ -166,7 +169,8 @@ function hitBall(r, a) {
     return { x: Math.sin(rad) * d, y: 0.05 + Math.abs(Math.sin(k * 7)) * 0.4 * (1 - k), z: PLATE_Z + Math.cos(rad) * d, spin: a * 20, k }
   }
   const k = clamp(a / dur, 0, pl.kind === 'HR' ? 1.35 : 1)
-  const apex = clamp(((c.ev ?? 90) * 0.447 * Math.sin(la * Math.PI / 180)) ** 2 / (2 * 9.81) * 0.62, 3, 45)
+  // (drawn at about half its real height: the high camera keeps a fly ball in the picture, its shadow tells the depth)
+  const apex = clamp(((c.ev ?? 90) * 0.447 * Math.sin(la * Math.PI / 180)) ** 2 / (2 * 9.81) * 0.62, 3, 45) * 0.5
   const d = D * k * (pl.kind === 'HR' ? 1.08 : 1)
   return { x: Math.sin(rad) * d, y: Math.max(0.05, 0.9 + apex * 4 * k * (1 - k)), z: PLATE_Z + Math.cos(rad) * d, spin: a * 25, k }
 }
@@ -270,7 +274,7 @@ export function drawStage(ctx, st, view, now) {
   staticPark(ctx, view, C, `sx-${camKind}`, { team: home })
   // the scoreboard out in right-centre: the real score
   const awayS = 1 - S0.home
-  scoreboard(ctx, C, { us: nm(st, S0.home), them: nm(st, awayS), mine: (r?.applied ? s : S0).score[S0.home], opp: (r?.applied ? s : S0).score[awayS], half: S0.half ? 'B' : 'T', inning: S0.inning, balls: S0.count.b, strikes: S0.count.s, outs: S0.outs })
+  scoreboard(ctx, C, { us: nm(st, S0.home).toUpperCase(), them: nm(st, awayS).toUpperCase(), mine: (r?.applied ? s : S0).score[S0.home], opp: (r?.applied ? s : S0).score[awayS], half: S0.half ? 'B' : 'T', inning: S0.inning, balls: S0.count.b, strikes: S0.count.s, outs: S0.outs })
   // the crowd on its feet: a hit with men in scoring position, a home run, a strikeout with two out
   const pop = popOf(r)
   if (pop) { crowdRise(ctx, C, home, (now - r.at) - pop.at, pop.ms); flashesB(ctx, C, (now - r.at) - pop.at, (r.pn % 9) + 3) }
