@@ -10,16 +10,21 @@ FIGS = {   # ref px -> figure units: x0, y0, units across the 1254 px photo (scr
              out=[(78, 285), (76, 450), (96, 505), (133, 565), (146, 640), (146, 715), (200, 760), (214, 835), (252, 864), (302, 916), (366, 964), (432, 1005), (520, 1032), (700, 1032), (784, 1005), (836, 964), (890, 892), (938, 835), (948, 760), (958, 700), (962, 620), (992, 540), (1008, 470), (1004, 285)]),
   'lb': dict(x0=372.40, y0=-48.60, span=385.19, face='dl', seed=(600, 620), box=(335, 522, 905, 735), mouth=(529, 722),
              out=[(296, 445), (296, 560), (312, 650), (318, 705), (332, 762), (350, 795), (398, 872), (468, 932), (522, 980), (700, 988), (772, 942), (852, 862), (902, 792), (918, 705), (934, 650), (958, 560), (955, 445)]),
-  'db': dict(x0=236.21, y0=40.21, span=183.59, face='dl', seed=(600, 650), mouth=(495, 845), mscale=1.0,   # (face 'model' elsewhere: the opening is left clear, the figure's own lit face shows)
+  'db': dict(x0=236.21, y0=40.21, span=183.59, face='dl', seed=(600, 650), mouth=(495, 845), mscale=1.0,
+             # (owner's drawn touch-ups 12-16: the lens's top edge as one shallow arch, its bottom straight at the middle bar, the jaw pad's lower edge)
+             black=[[(180, 465), (458, 465), (458, 481), (372, 489), (284, 498), (198, 510), (180, 516)], [(190, 1023), (320, 1086), (420, 1136), (540, 1190), (486, 1195), (430, 1181), (376, 1159), (321, 1133), (267, 1101), (213, 1091)]],
+             add=[[(458, 482), (546, 484), (633, 490), (705, 502), (705, 522), (458, 522)], [(475, 815), (633, 826), (633, 839), (475, 839)]],   # (face 'model' elsewhere: the opening is left clear, the figure's own lit face shows)
              box=[(200, 470), (530, 468), (630, 498), (985, 522), (990, 620), (915, 805), (805, 865), (515, 845), (310, 810), (188, 645)],
-             out=[(0, 350), (250, 347), (265, 345), (440, 345), (530, 290), (880, 290), (900, 380), (1010, 380), (1068, 430), (1068, 650), (1015, 765), (1005, 905), (905, 1045), (800, 1115), (565, 1195), (540, 1190), (420, 1136), (320, 1086), (30, 946), (15, 865), (0, 860)]),
+             out=[(0, 350), (250, 347), (265, 345), (440, 345), (530, 290), (880, 290), (900, 380), (1010, 380), (1068, 430), (1068, 650), (1015, 765), (1005, 905), (905, 1045), (800, 1115), (565, 1195), (540, 1190), (486, 1197), (430, 1183), (376, 1161), (321, 1135), (267, 1103), (213, 1093), (190, 1023), (30, 946), (15, 865), (0, 860)]),
   # (black: the owner's drawn touch-up, the lens's top edge runs straight there, so that strip is bar)
-  'k': dict(x0=357.23, y0=-52.77, span=459.55, face='model', seed=(600, 630), box=(455, 558, 872, 716), black=[[(692, 571), (862, 571), (862, 586), (692, 586)]],
+  'k': dict(x0=357.23, y0=-52.77, span=459.55, face='model', seed=(600, 630), box=(455, 558, 872, 716), black=[[(692, 571), (862, 571), (862, 586), (692, 586)]], add=[[(468, 584), (488, 584), (488, 640), (468, 640)]],   # (add: the lens's left edge drawn straight)
             out=[(335, 455), (338, 560), (380, 640), (440, 660), (450, 710), (472, 765), (505, 808), (560, 845), (640, 872), (705, 866), (795, 822), (858, 745), (888, 645), (915, 545), (925, 455)]),
   # (clear: the owner's drawn outline of the face opening, all of it skin but the bar down its middle)
   'ol': dict(x0=299.83, y0=-7.17, span=340.35, face='model', seed=(600, 610), nowhite=True,
              box=[(350, 540), (770, 540), (940, 505), (945, 700), (350, 715)],
              clear=[(345, 722), (758, 722), (756, 792), (740, 852), (700, 886), (612, 896), (500, 876), (420, 860), (375, 840), (350, 800)], keepx=(596, 618),
+             # (owner's drawn touch-ups 12-16: the lens runs up to the brow bar at its right end; its lower-left corner is cut on the bar's diagonal)
+             add=[[(758, 546), (765, 531), (850, 509), (852, 562), (830, 562)]], black=[[(350, 640), (395, 692), (340, 700), (340, 640)]],
              out=[(55, 335), (110, 335), (210, 440), (380, 425), (520, 420), (610, 405), (860, 400), (905, 385), (955, 390), (960, 640), (948, 765), (885, 878), (795, 958), (685, 1000), (600, 996), (450, 950), (330, 872), (270, 790), (250, 700), (55, 400)]),
 }
 fig = sys.argv[1]; C = FIGS[fig]
@@ -40,6 +45,7 @@ skin = ((Hh < 22) & (Sv > 95) & (V > 40)) if C['face'] == 'own' else (((Hh < 25)
 # the lens: what is not black bar inside a loose box round it, grown from its middle (so it follows the bars' curves)
 bx = np.zeros((H, W), np.uint8); B = C['box']; cv2.fillPoly(bx, [np.int32(B if isinstance(B, list) else [(B[0], B[1]), (B[2], B[1]), (B[2], B[3]), (B[0], B[3])])], 1)
 glass = ((V > 46) & (bx > 0)).astype(np.uint8); glass = cv2.morphologyEx(glass, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+for poly in C.get('add', []): cv2.fillPoly(glass, [np.int32(poly)], 1)
 nl, ll = cv2.connectedComponents(glass); sx, sy = C['seed']
 lens = cv2.morphologyEx((ll == ll[sy, sx]).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
 cl = max(cv2.findContours(lens, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea)
