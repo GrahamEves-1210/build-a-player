@@ -40,9 +40,10 @@ ok(roomWinner([{ vid: 'a', place: 2 }, { vid: 'b', place: 1 }]) === 'b', 'the ro
     ok(nyClock(p.startAt) === `${String(tnHour(day)).padStart(2, '0')}:00`, `${day}: starts at ${tnHour(day)}:00 New York (got ${nyClock(p.startAt)})`)
     ok(p.openAt === p.startAt - 3600000 && p.announceAt === p.startAt - 600000, `${day}: opens an hour before, posted ten minutes before`)
     ok(tnSport(day) !== tnSport(addDay(day, 1)) && tnSport(day) === tnSport(addDay(day, 3)), `${day}: the sport turns over daily`)
-    minutes.add(tnHour(day))
+    if (day >= '2026-12-17') minutes.add(tnHour(day)); else ok(tnHour(day) >= 12 && tnHour(day) <= 23, `${day}: keeps its old hour (12 PM to 11 PM)`)
   }
-  ok(minutes.size === 12, `start hours spread over 12 PM to 11 PM (${minutes.size} different)`)
+  // (from 2026-12-17: 10 AM to 5 PM New York, the peak hours; the days before keep the hours they were drawn with)
+  ok(minutes.size === 8 && Math.min(...minutes) === 10 && Math.max(...minutes) === 17, `start hours spread over 10 AM to 5 PM (${minutes.size} different)`)
   // the clock changes: 2026-03-08 (summer time, UTC-4) and 2026-11-01 (winter time, UTC-5)
   for (const d of ['2026-03-07', '2026-03-08', '2026-10-31', '2026-11-01']) ok(nyClock(tnPlan(d).startAt) === `${String(tnHour(d)).padStart(2, '0')}:00`, `${d} (a clock change): still on its New York hour`)
 }

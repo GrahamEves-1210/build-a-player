@@ -1,8 +1,8 @@
 // THE DAILY TRAIT AUCTION TOURNAMENT: the rules both sides share (the live server's hub, live/src/tourney.js, and the
 // game's banner and screens, lib/tourney.js). Pure: no network, no clocks of its own (every time is passed in).
 //
-//   When   once a day, on the hour, at an hour between 12 PM and 11 PM New York time (owner 12-04: a random hour, not
-//          a random minute), picked from the date (the same for
+//   When   once a day, on the hour, at an hour between 10 AM and 5 PM New York time (owner 12-16: the hours most
+//          players are on; it was 12 PM to 11 PM through 2026-12-16; a random hour, not a random minute), picked from the date (the same for
 //          everyone, worked out on any machine); summer and winter time are both handled (nyToUtc).
 //   Sport  turns over every day: football, basketball, soccer, football...
 //   Entry  sign-in only (the prize goes to an account), one entry an account and one a device. Registration opens
@@ -52,8 +52,11 @@ const hash = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.c
 
 // football, then basketball, then soccer, and round again: set so 2026-12-05, the first day out, is football (owner 12-05)
 export const tnSport = day => TN_SPORTS[(((dayNum(day) + 1) % 3) + 3) % 3]
-export const TN_HOURS = [12, 23]   // the first and last start hour, New York time
-export const tnHour = day => TN_HOURS[0] + hash(`bap-tourney:${day}`) % (TN_HOURS[1] - TN_HOURS[0] + 1)
+export const TN_HOURS = [10, 17]   // the first and last start hour, New York time (10 AM to 5 PM: owner 12-16, peak hours)
+// (days up to 2026-12-16 keep the hours they were drawn with, 12 PM to 11 PM, so a day already played or already
+// announced doesn't move when the new window ships)
+const TN_HOURS_OLD = [12, 23], TN_HOURS_FROM = '2026-12-17'
+export const tnHour = day => { const [a, b] = day >= TN_HOURS_FROM ? TN_HOURS : TN_HOURS_OLD; return a + hash(`bap-tourney:${day}`) % (b - a + 1) }
 export const tnMinute = () => 0
 // the day's tournament: { day, sport, startAt, openAt, announceAt } (UTC ms)
 export function tnPlan(day) {
