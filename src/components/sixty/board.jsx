@@ -151,7 +151,9 @@ export function ZoneBoard({ hand = 1, bats = 'BATS RIGHT', dots = [], rings = []
             // (from up beyond the zone, a little to the arm side; the bend late: the control point off the break)
             const sx = (g.f.x0 + g.f.x1) / 2 - (t.rel?.x ?? 0) * (g.f.x1 - g.f.x0) * 0.6, sy = Math.max(4, g.f.y0 - g.ch * 1.4)
             const kx = (g.f.x1 - g.f.x0) / ZW, ky = (g.f.y1 - g.f.y0) / ZH
-            const cx = (sx + ex) / 2 - (t.M?.x ?? 0) * kx * 1.4, cy = (sy + ey) / 2 + (t.M?.y ?? 0) * ky * 1.4
+            // (the bend kept to a share of the flight, so a big breaking ball bows and never loops)
+            const bx = Math.max(-0.5, Math.min(0.5, -(t.M?.x ?? 0) * kx * 1.4 / Math.max(40, Math.abs(ey - sy)))), byy = Math.max(-0.25, Math.min(0.25, (t.M?.y ?? 0) * ky * 1.4 / Math.max(40, Math.abs(ey - sy))))
+            const cx = sx + (ex - sx) * 0.55 + bx * Math.abs(ey - sy), cy = sy + (ey - sy) * 0.55 + byy * Math.abs(ey - sy)
             return (
               <g className="sxz-trail" style={{ '--pc': PITCH_LOOK[t.type]?.col ?? '#fff' }}>
                 <path d={`M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}`} pathLength="1" />

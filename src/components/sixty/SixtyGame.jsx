@@ -112,7 +112,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
         }
         case 'result': onResult(m); break
         case 'half': {
-          setWin(null)
+          setWin(null); setReveal(null); setBanner(null)
           const me = meRef.current, st = sRef.current
           const pitNow = st ? pitSeat({ ...st, half: m.half }) : null
           const sub = me === 'watch' || !st ? null : pitNow === me ? 'PITCHING' : 'AT BAT'
@@ -436,7 +436,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const roleStrip = {
     title: `${names[mineSeat]?.toUpperCase()} ${jobOf(mineSeat)}`, mine: Number.isInteger(me),
     avatar: <span className="sxring" style={{ '--seat': colorOf(mineSeat) }}><AvatarBadge name={names[mineSeat]} cos={room.seats?.[mineSeat]?.cos ?? null} uid={room.seats?.[mineSeat]?.uid ?? null} self={mineSeat === me} size={26} className="cp-avb" /></span>,
-    line: `${mineSeat === B ? 'BATTER' : 'PITCHER'} ${ovr(mineSeat, mineSeat === B ? 'bat' : 'pit') ?? ''} VS ${names[other]?.toUpperCase()}'S ${other === B ? 'BATTER' : 'PITCHER'} ${ovr(other, other === B ? 'bat' : 'pit') ?? ''}${fat.over > 0 ? `, ${names[P]?.toUpperCase()} TIRING` : ''}`,
+    line: `${mineSeat === B ? 'BATTER' : 'PITCHER'} ${ovr(mineSeat, mineSeat === B ? 'bat' : 'pit') ?? ''} VS ${names[other]?.toUpperCase()}'S ${other === B ? 'BATTER' : 'PITCHER'} ${ovr(other, other === B ? 'bat' : 'pit') ?? ''}${fat.over > 0 ? ', TIRING' : ''}`,
     status: net[mineSeat] === 'away' ? 'AWAY' : null, bases: s.bases, color: colorOf(B), anim, onSeat: () => { sfx('tap'); setSheet(other) },
   }
   // the score bug: the players' avatars and names, the score, and the count and outs big in the middle (the quick count
