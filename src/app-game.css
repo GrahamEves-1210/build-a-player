@@ -9530,3 +9530,19 @@ html:not(.is-app) .ag-home .ag-stage::before {
   .ag-stage:has(.ag-positions--rows) { --rows-extra: 0px; }
   .ag-stage:has(.ag-positions--rows) :is(.ag-figure, .ag-platform) { translate: none; }
 }
+/* the rows' picked block: one block for the whole bar that slides to the picked position, across and between the
+   rows (owner 12-16: it jumped from the offense row to the defense row). The rows' own blocks are off */
+.ag-positions--rows { position: relative; --lab: 76px; }
+.ag-positions--rows .ag-side-panel::before { content: none !important; }
+.ag-positions--rows .ag-pos-pick {
+  position: absolute; z-index: 0; box-sizing: border-box; padding: 3px; pointer-events: none;
+  left: calc(var(--lab) + (100% - var(--lab)) / var(--n) * var(--i)); width: calc((100% - var(--lab)) / var(--n));
+  top: calc(var(--r) * (var(--row-h) + 1px)); height: var(--row-h);
+  border-radius: calc(var(--hm-r) + 3px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0 1px, rgba(255, 255, 255, .12) 1px, rgba(255, 255, 255, 0) 55%) content-box, var(--hm-a) content-box;
+  transition: left .2s cubic-bezier(.3, .8, .3, 1), top .2s cubic-bezier(.3, .8, .3, 1), width .2s cubic-bezier(.3, .8, .3, 1);
+  will-change: left, top;
+}
+@media (max-width: 1023px) { .ag-positions--rows { --lab: 68px; } }
+@media (prefers-reduced-motion: reduce) { .ag-positions--rows .ag-pos-pick { transition: none; } }
+html.bap-reduce-motion .ag-positions--rows .ag-pos-pick { transition: none; }

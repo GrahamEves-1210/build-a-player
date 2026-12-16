@@ -1022,6 +1022,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             )
             // both sides at once, a labelled row each (owner 12-16: the defense was hidden behind a DEFENSE brick that
             // slid the bar over). The picked position's block shows on its own row only.
+            const cols = Math.max(off.length, def.length)   // (both rows on one grid: a defense brick is as wide as an offense one, owner 12-16)
             return (<>
               {/* (a short phone has no room for a second row: the sliding bar stays there, css picks) */}
               <div className="ag-positions ag-positions--sides ag-positions--slide" role="tablist" aria-label="Position">
@@ -1035,10 +1036,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                 </div>
               </div>
               <div className="ag-positions ag-positions--sides ag-positions--rows" role="tablist" aria-label="Position">
+                {/* (the picked block: one for both rows, so it slides across and up or down to the position picked) */}
+                <span className="ag-pos-pick" aria-hidden="true" style={{ '--n': cols, '--i': at(side === 'def' ? def : off, side), '--r': side === 'def' ? 1 : 0 }} />
                 {[['off', 'OFFENSE', off], ['def', 'DEFENSE', def]].map(([k, label, list]) => (
                   <div className="ag-pos-row" key={k}>
                     <span className="ag-pos-row-label" aria-hidden="true">{label}</span>
-                    <div className={`ag-side-panel${side === k ? '' : ' is-idle'}`} style={{ '--n': list.length, '--i': at(list, k) }}>
+                    <div className={`ag-side-panel${side === k ? '' : ' is-idle'}`} style={{ '--n': cols, '--i': at(list, k) }}>
                       {list.map((o, i) => brick(o, i, list, at(list, k)))}
                     </div>
                   </div>
