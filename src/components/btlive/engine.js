@@ -538,20 +538,19 @@ export function createEngine({ setup, els, on, net = null }) {
   // a beat behind the referee and this device's own player is where this device has him
   // this device's own man is drawn a part of a tick ahead (as far again as he went in the last one), not a part of
   // a tick behind: what the thumb does shows at once, and the others still glide between their ticks
-  // His next step is read off the stick as it is this frame (the step's own movement on a stand-in for him: moveLocal),
-  // so a new way on the stick or the keys shows the frame it's made, not at the next tick (up to a tick, 28 ms,
-  // later; three frames on a 120 Hz screen). Off his own feet (a post-up, a pivot, a jump, between plays) it's the
-  // last step carried on, as before
+  // Practice: his next step is read off the stick as it is this frame (the step's own movement on a stand-in for him:
+  // moveLocal), so a new way on the stick or the keys shows the frame it's made, not at the next tick (up to a tick,
+  // 28 ms, later; three frames on a 120 Hz screen). Off his own feet (a post-up, a pivot, a jump, between plays) it's
+  // the last step carried on, as before. (Online it's as before too: tried there, net-lag.mjs had his shots and moves
+  // start a frame later, 12-15, cause not found; left for the online side)
   const GA = { p: null, ev: [] }
   function ahead(i, a) {
     const p = s.players[i]
     let dx = p.x - prev[i * 2], dy = p.y - prev[i * 2 + 1]
-    if (s.phase === 'live' && !p.out && !p.post && !p.pick && p.act !== 'jump' && p.act !== 'land' && !(online && NB.jmp)) {
+    if (!online && s.phase === 'live' && !p.out && !p.post && !p.pick && p.act !== 'jump' && p.act !== 'land') {
       const P = s.players, ev = s.events, g = GA.p = Object.assign(GA.p ?? {}, p)
-      // (online: his own move as this device has it, the step's word on it a beat behind: onlineTick mvLoad)
-      if (online && NB.mv.hand != null) { for (const f of MVF) g[f] = NB.mv[f]; if (!NB.mv.burst) g.bs = 0 }
       s.events = GA.ev; P[i] = g
-      try { moveLocal(s, i, { mx: H.mx, my: H.my }, online ? 0.2 : Infinity) } catch { g.x = p.x + dx; g.y = p.y + dy } finally { P[i] = p; s.events = ev; GA.ev.length = 0 }
+      try { moveLocal(s, i, { mx: H.mx, my: H.my }) } catch { g.x = p.x + dx; g.y = p.y + dy } finally { P[i] = p; s.events = ev; GA.ev.length = 0 }
       if (Number.isFinite(g.x) && Number.isFinite(g.y)) { dx = g.x - p.x; dy = g.y - p.y }
     }
     if (dx * dx + dy * dy < 1.44) { DX[i] = p.x + dx * a; DY[i] = p.y + dy * a } else { DX[i] = p.x; DY[i] = p.y }
