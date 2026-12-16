@@ -67,6 +67,10 @@ html.is-app .apx-card:active .apx-cap { filter: brightness(1.12); }
 html.is-app .apx-faces { flex: none; display: flex; align-items: flex-end; height: var(--apx-cap); margin-right: -10px; }
 html.is-app .apx-faces img { flex: none; width: 66px; height: 48px; object-fit: cover; object-position: 50% 15%; margin-left: -16px; align-self: flex-end; }
 html.is-app .apx-faces img:first-child { margin-left: 0; }
+/* in the app they are bare jerseys (lib/appArt.js BARE): each one whole, standing in the plate, a little over the next */
+html.app-art:not(#_) .apx-faces:has(img[data-art-bare]) { align-items: center; margin-right: -4px; }
+html.app-art:not(#_) .apx-faces img[data-art-bare] { width: 60px; height: 60px; object-fit: contain; object-position: 50% 50%; margin-left: -12px; align-self: center; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
+html.app-art:not(#_) .apx-faces img[data-art-bare]:first-child { margin-left: 0; }
 
 /* ── the pips: three short slanted bars, the one showing lit and longer ── */
 html.is-app .apx-pips { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; height: var(--apx-foot); display: flex; justify-content: center; align-items: center; gap: 2px; }
@@ -178,6 +182,7 @@ html.is-app .ovh-hub .apx.is-gold::after { box-shadow: inset 0 0 0 2px #8a94a3, 
   html.is-app .apx-cap-txt > b { font-size: 22px; }
   html.is-app .apx-cap-txt > small { font-size: 16px; }
   html.is-app .apx-faces img { width: 58px; height: 42px; }
+  html.app-art:not(#_) .apx-faces img[data-art-bare] { width: 52px; height: 52px; }
   html.is-app .apx-art--daily { padding-top: calc(var(--apx-top) + 2px); padding-bottom: calc(var(--apx-cap) + var(--apx-foot) + 6px); }
   html.is-app .apx-ms { gap: 5px; }
   html.is-app .apx-m { grid-template-columns: 1fr auto; grid-template-areas: 'text n' 'bar bar'; row-gap: 5px; padding: 7px 14px 8px 16px; }
