@@ -79,8 +79,8 @@ export const SLIDE_STEP_MPH = 1          // the slide step: -1 mph
 export const FATIGUE = { from: [18, 45], mph: 0.25, sd: 0.02, mphCap: 3, sdCap: 0.3, stuffCap: 0.1 }   // per pitch past `from`
 export const COMPOSURE = { press: 0.3, hr: 0.2, hrPitches: 3 }   // sd × (1 + press·(0.5 − CMP)) under pressure; after a HR
 export const BREAK_FOOL = [0.1, 0.6]     // how much of the late break the barrel misses, by the pitch's stuff (see resolve)
-export const STUFF_EV = 10               // and takes the life off the contact: ev − STUFF_EV·(q − 0.5) mph
-export const STUFF_WIN = 0.45            // a pitch's stuff shrinks the timing window: × (1 − STUFF_WIN·(q − 0.5))
+export const STUFF_EV = 13               // and takes the life off the contact: ev − STUFF_EV·(q − 0.5) mph
+export const STUFF_WIN = 0.6             // a pitch's stuff shrinks the timing window: × (1 − STUFF_WIN·(q − 0.5))
 
 // ── The hitter ───────────────────────────────────────────────────────────────
 export const REACH = [0.08, 0.18]        // the barrel's reach from the LOOK cell: lerp(REACH, REACH_W·CON + (1 − REACH_W)·VIS)
@@ -92,10 +92,12 @@ export const REACH_LOOK_ANY = 0.85
 export const WIN_SAT = { right: 1.1, wrong: 0.8, any: 1 }
 export const FOOL_SAT = 0.75             // sat on the right pitch: he misses only this much of its late break
 export const FOOL_VIS = 0.4              // Vision reads the spin: the break he misses × (1 + FOOL_VIS·(0.5 − VIS))
-export const CONTACT_SPREAD = 0.5        // Contact's grade into hitterOf, pulled toward B: 6 + CONTACT_SPREAD·(v − 6)
-                                         // (the full spread made a D hitter strike out half the time)
+export const CONTACT_SPREAD = 0.38       // Contact's grade into hitterOf, pulled toward B: 6 + CONTACT_SPREAD·(v − 6)
+                                         // (the full spread made a D hitter strike out half the time; 0.5 made the
+                                         // batter card outweigh the pitcher card: scripts/sixty/balance.mjs)
+export const POWER_SPREAD = 0.7          // Power's grade into hitterOf's max exit velocity, the same way (balance)
 export const WIN_MPH = 95                // the window × (WIN_MPH / his fastball's mph)^VEL_POW
-export const VEL_POW = 3                 // (the spec had a straight 95/mph: velocity barely showed)
+export const VEL_POW = 4                 // (the spec had a straight 95/mph: velocity barely showed)
 export const CLUTCH_SWING = 0.12         // ±12% on the window in leverage
 export const SEQ = { speed: 6.5, speedWin: 0.88, level: 0.3, levelWin: 0.94, same: 0.15, sameWin: 1.12 }
 export const FOUL_K = 0.85               // contact fouled off: FOUL_K × (1 − q)^1.2 of it (real swings: about half the contact is foul)
@@ -130,7 +132,7 @@ export const QUICK_DUEL_RANKED = false   // the optional real-player Quick Duel 
 // ── Anti-cheat flags ─────────────────────────────────────────────────────────
 export const FLAGS = { swings: 40, eSdMs: 6, perfectShare: 0.95 }
 
-// ── Pace estimate (scripts/sixty/engine-check.mjs uses these to estimate a match's length) ──
+// ── Pace estimate (scripts/sixty/resolve-check.mjs uses these to estimate a match's length) ──
 export const PACE = { callAvg: 2500 }    // a call window usually closes in about 2.5 s (both lock early)
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

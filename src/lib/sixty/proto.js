@@ -21,6 +21,8 @@
 //   again  {}                                      a rematch (back through the lobby, new builds)
 //   quit   {}                                      leave (a forfeit while the game is on)
 //   watch  {}                                      a spectator's hello (game phase only); everything else he sends is ignored
+//   back   {}                                      (added) back at the controls after AWAY for timeouts: the CPU hands his
+//                                                   calls back from the next window (any call or swing does the same)
 //
 // room → device
 //   room     { phase, code, seats: [{ name, uid?, tier?, streak?, away, cards? }], you: seat|'watch', state?, build?,
@@ -43,6 +45,9 @@
 //   sp       { c }                                 the room's RTT probe (answered with `spr`)
 //   emote    { seat, e }   chat { seat, name, q }
 //   err      { code: 'old'|'full'|'nokey'|'off'|'gone'|'cooldown', until? }
+//   again    { have, need }                        (added) rematch asks so far
+//   requeue  { held, table?, practice? }           (added) back to the lobby: held, both spots of a table are kept a
+//                                                   minute for the two of them (say hello to the lobby with the same key)
 import { CELLS, CHASE, PITCHES } from './tune.js'
 import { BAT_TYPES, PIT_TYPES } from '../../data/mlb-attrs.js'
 
@@ -50,8 +55,8 @@ const SIDES_TRAITS = { bat: BAT_TYPES, pit: PIT_TYPES }
 
 export const PROTO_V = 1
 export const PROTO_MIN = 1
-export const CLIENT_TYPES = ['hello', 'card', 'call', 'swing', 'ping', 'spr', 'emote', 'chat', 'again', 'quit', 'watch']
-export const SERVER_TYPES = ['room', 'build', 'open', 'locked', 'pitch', 'result', 'half', 'final', 'rated', 'streaks', 'away', 'back', 'net', 'watchers', 'pong', 'sp', 'emote', 'chat', 'err']
+export const CLIENT_TYPES = ['hello', 'card', 'call', 'swing', 'ping', 'spr', 'emote', 'chat', 'again', 'quit', 'watch', 'back']
+export const SERVER_TYPES = ['room', 'build', 'open', 'locked', 'pitch', 'result', 'half', 'final', 'rated', 'streaks', 'away', 'back', 'net', 'watchers', 'pong', 'sp', 'emote', 'chat', 'err', 'again', 'requeue']
 export const MAX_MSG = 8192                       // bytes: anything longer is dropped unread
 export const NET_Q = ['weak', 'good', 'excellent']
 
@@ -134,7 +139,7 @@ export function cleanClient(m) {
     case 'spr': return num(m.c, 0, 1e15) != null ? { t: 'spr', c: m.c } : null
     case 'emote': { const e = str(m.e, 16); return e ? { t: 'emote', e } : null }
     case 'chat': { const q = int(m.q, 0, 63); return q != null ? { t: 'chat', q } : null }
-    case 'again': case 'quit': case 'watch': return { t: m.t }
+    case 'again': case 'quit': case 'watch': case 'back': return { t: m.t }
     default: return null
   }
 }

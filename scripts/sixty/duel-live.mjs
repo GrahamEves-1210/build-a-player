@@ -1,0 +1,325 @@
+// SIXTY FEET, end to end against a real worker (wrangler dev, workerd): two scripted players take the lobby's spots,
+// build both cards from their own seeded spins (core.js dealSpin, as the build screen deals), and play every pitch
+// with cpu.js on their own copy of the state: the calls go up as a device's would, the swing as `el` from `go` on the
+// synced clock, with a simulated line (--rtt). The booking goes to a stand-in Supabase here, so the check reads what
+// the room booked. It starts its own wrangler dev unless --server is given.
+//   bash scripts/franchise2/run.sh scripts/sixty/duel-live.mjs [--watch] [--drop=15000|25000] [--quit] [--rtt=80]
+//   (--server=ws://127.0.0.1:8831 to use a worker already running with
+//    --var SUPABASE_URL:http://127.0.0.1:8832 --var SUPABASE_SERVICE_ROLE_KEY:svc --var SIXTY_LIVE:1 --var SIXTY_BEAT:0.1)
+// Checks:
+//   base     one game played to the end; one book_sixty_game; two vs_results 'sixty' (position 'duel'); two rating
+//            bumps with mode 'sixty' (sixtyDelta); two streaks 'sixty'; each player told his rating and streak
+//   --watch  a third socket watches from the first pitch: it never sees a call before `result`, nobody sees the roll
+//            secret before `final`, and the secret in `final` replays every pitch to the same result
+//   --drop=N one player's line goes for N ms mid-game: under T.AWAY_FORFEIT he's back in the same seat (the full
+//            snapshot, the CPU played his calls meanwhile) and the game books as usual; over it he's a forfeit
+//   --quit   one player quits three games running at the first pitch: each a forfeit (-20), and the third earns him
+//            the shared leavers' cooldown (the lobby bumps him)
+import http from 'node:http'
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import { cpuPitch, cpuBat, cpuSwing } from '../../src/lib/sixty/cpu.js'
+import { batSeat, pitSeat, illegal, newMatch, applyResult, capIfDue } from '../../src/lib/sixty/rules.js'
+import { rollsFor, throwPitch, resolvePitch, legalPitCall, legalBatCall } from '../../src/lib/sixty/resolve.js'
+import { botCards, cleanSixty, cardOf } from '../../src/lib/sixty/core.js'
+import { sixtyDelta } from '../../src/lib/rating.js'
+import { seeded } from '../../src/lib/rng.js'
+
+const args = process.argv.slice(2)
+const arg = (k, d) => args.find(x => x.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d
+const PORT = Number(arg('port', 8831)), STUB = Number(arg('stub', PORT + 1))
+let SERVER = arg('server', null)
+const WATCH = args.includes('--watch'), QUIT = args.includes('--quit'), DROP = Number(arg('drop', 0)) || 0
+const RTT = Number(arg('rtt', 80)), BEAT = arg('beat', '0.1'), V = args.includes('--v')
+const MAX_SECS = Number(arg('secs', 900))
+const T0 = Date.now()
+const log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(1)}s]`, ...a)
+let fails = 0
+const ok = (c, what) => { console.log(`${c ? 'ok  ' : 'FAIL'}  ${what}`); if (!c) fails++ }
+const wait = ms => new Promise(r => setTimeout(r, ms))
+
+// ── the stand-in Supabase ──
+const booked = { vs: [], rating: [], streak: [], game: [], flags: [], pairs: 0 }
+const users = {}
+const stub = http.createServer((req, res) => {
+  let body = ''
+  req.on('data', c => { body += c })
+  req.on('end', () => {
+    const u = req.url, tok = (req.headers.authorization ?? '').replace('Bearer ', '')
+    const json = (o, s = 200) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)) }
+    if (u.startsWith('/auth/v1/user')) return users[tok] ? json({ id: users[tok].id, user_metadata: {} }) : json({}, 401)
+    if (u.startsWith('/rest/v1/accounts')) { const who = Object.values(users).find(x => u.includes(x.id)); return json(who ? [{ username: who.name }] : []) }
+    if (u.startsWith('/rest/v1/online_streaks')) return json([])
+    if (u.startsWith('/rest/v1/rpc/bump_rating')) { const b = JSON.parse(body); booked.rating.push({ ...b, fn: u.split('/').pop() }); return json([{ rating: 1000 + b.p_delta }]) }
+    if (u.startsWith('/rest/v1/rpc/bump_streak')) { const b = JSON.parse(body); booked.streak.push(b); return json([{ streak: b.p_won ? 4 : 0, best: 4 }]) }
+    if (u.startsWith('/rest/v1/rpc/book_sixty_game')) { booked.game.push(JSON.parse(body).p); return json(true) }
+    if (u.startsWith('/rest/v1/sixty_games')) { booked.pairs++; return json([]) }
+    if (u.startsWith('/rest/v1/sixty_flags')) { booked.flags.push(JSON.parse(body)); res.writeHead(201); return res.end() }
+    if (u.startsWith('/rest/v1/vs_results')) { booked.vs.push({ ...JSON.parse(body), as: req.headers['x-bap-user'] }); res.writeHead(201); return res.end() }
+    json({}, 404)
+  })
+})
+await new Promise(r => stub.listen(STUB, '127.0.0.1', r))
+
+// ── the worker: wrangler dev, its own state folder each run ──
+let wr = null
+const bail = code => { try { wr?.kill('SIGINT') } catch {} try { stub.close() } catch {} process.exit(code) }
+if (!SERVER) {
+  const root = process.cwd(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sixty-wr-'))
+  const bin = path.join(root, 'live/node_modules/.bin/wrangler')
+  wr = spawn(bin, ['dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', dir, '--show-interactive-dev-session=false',
+    '--var', `SUPABASE_URL:http://127.0.0.1:${STUB}`, '--var', 'SUPABASE_SERVICE_ROLE_KEY:svc', '--var', 'SIXTY_LIVE:1', '--var', `SIXTY_BEAT:${BEAT}`],
+  { cwd: path.join(root, 'live'), env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'] })
+  let out = ''
+  const ready = new Promise((res, rej) => {
+    const on = d => { out += d; if (V) process.stdout.write(d); if (/Ready on/.test(out)) res() }
+    wr.stdout.on('data', on); wr.stderr.on('data', on)
+    wr.on('exit', c => rej(new Error(`wrangler exited ${c}\n${out.slice(-2000)}`)))
+    setTimeout(() => rej(new Error(`wrangler not ready\n${out.slice(-2000)}`)), 90000)
+  })
+  try { await ready } catch (e) { console.log('FAIL', e.message); bail(1) }
+  wr.stdout.on('data', d => { if (V || /Error|error|Uncaught/.test(String(d))) process.stdout.write(`[wrangler] ${d}`) })
+  wr.stderr.on('data', d => { if (V || /Error|Uncaught/.test(String(d))) process.stdout.write(`[wrangler] ${d}`) })
+  SERVER = `ws://127.0.0.1:${PORT}`
+  log('wrangler dev ready')
+}
+setTimeout(() => { console.log('FAIL timed out'); bail(1) }, MAX_SECS * 1000)
+
+const sock = p => new WebSocket(`${SERVER}${p}`)
+const SECRETS = []   // every message every socket saw before its game's final, to look for the secret in
+
+// ── one player ──
+function player(n, slot) {
+  const vid = `sx${n}-${Math.random().toString(36).slice(2, 8)}`, key = `k-${vid}`, token = `tok-${vid}`
+  users[token] = { id: `00000000-0000-4000-8000-00000000000${n}`, name: `Tester${n}` }
+  const P = { n, vid, uid: users[token].id, slot, seen: [], results: 0, games: 0, quits: 0 }
+  P.ready = new Promise(res => { P.end = res })
+  // a line with RTT ms of round trip: half each way
+  const up = (ws, m) => setTimeout(() => { if (ws.readyState === 1) ws.send(JSON.stringify(m)) }, RTT / 2)
+  P.lobbyJoin = () => {
+    const lobby = P.lobby = sock('/sixty/lobby')
+    let asked = false
+    lobby.onopen = () => up(lobby, { t: 'hello', vid, key, token, dev: `dev-${vid}` })
+    lobby.onmessage = e => {
+      const m = JSON.parse(e.data)
+      if (m.t === 'err') { P.err = m; log(`P${n} lobby err ${m.code}`); return }
+      if (m.t === 'bumped') { P.bumped = m; log(`P${n} bumped ${m.why ?? ''} ${m.mins ?? ''}`); if (P.onBumped) P.onBumped(m); return }
+      if (m.t === 'lobby' && !asked) {
+        const t1 = m.tables.find(x => x.id === 1)
+        if (!t1.spots[slot]) { asked = true; up(lobby, { t: 'seat', table: 1, spot: slot }) }
+      }
+      if (m.t === 'match') { P.code = m.code; P.match = m; lobby.close(); P.room(m.code) }
+    }
+  }
+  P.room = (code, again = false) => {
+    const ws = P.ws = sock(`/sixty/room/${code}`)
+    P.dropped = false
+    ws.onopen = () => {
+      up(ws, { t: 'hello', v: 1, vid, key, token })
+      P.ping = setInterval(() => up(ws, { t: 'ping', c: Date.now(), r: RTT, q: 'good' }), 1500)
+    }
+    ws.onclose = () => clearInterval(P.ping)
+    ws.onmessage = e => setTimeout(() => onRoom(JSON.parse(e.data), e.data, ws), RTT / 2)
+    if (!again) P.games++
+  }
+  function onRoom(m, raw, ws) {
+    if (ws !== P.ws) return
+    if (m.t !== 'final') SECRETS.push(raw)
+    P.seen.push(m.t)
+    if (m.t === 'pong') { P.off = m.now - (m.c + RTT / 2); return }
+    if (m.t === 'sp') return up(ws, { t: 'spr', c: m.c })
+    if (m.t === 'err') { P.err = m; log(`P${n} room err ${m.code}`); return }
+    if (m.t === 'room') {
+      P.seat = m.you; P.snap = m
+      if (m.state) P.s = m.state
+      if (V) log(`P${n} room ${m.phase} seat ${m.you}${m.open ? ` open ${m.open.pn}` : ''}`)
+      if (m.phase === 'build' && !P.sent) {
+        P.sent = true; P.buildEnds = m.buildEnds ?? m.clock?.buildEnds
+        const cards = botCards(m.code, vid, 0.6)
+        // the chips go up one by one, as the build screen places them, then the finished cards
+        let k = 0
+        for (const side of ['bat', 'pit']) {
+          const chips = Object.entries(cards[side])
+          for (let j = 1; j <= chips.length; j++) setTimeout(() => up(ws, { t: 'card', side, build: Object.fromEntries(chips.slice(0, j)), done: j === chips.length }), 40 * k++)
+        }
+        P.cards = cards
+      }
+      if (m.open && m.phase === 'game') onOpen({ pn: m.open.pn, role: m.open.role, win: m.open.win }, ws)
+      // back after it was over (a drop past the window): the snapshot says how it ended
+      if (m.phase === 'over' && !P.final && m.state) { P.final = { ended: m.state.ended, winner: m.state.winner, back: true }; log(`P${n} back to a game that's over: ${m.state.ended}`); setTimeout(() => P.end(), 1500) }
+      P.reconnecting = false
+      return
+    }
+    if (m.t === 'open') return onOpen(m, ws)
+    if (m.t === 'pitch') return onPitch(m, ws)
+    if (m.t === 'result') {
+      P.s = m.state; P.results++
+      P.log ??= []; P.log.push(m)
+      if (V && n === 0) log(`pn ${m.pn} ${m.res.kind}${m.res.play ? ` ${m.res.play.kind}` : ''} ${m.state.score.join('-')} inn ${m.state.inning}${m.state.half ? 'b' : 't'} ${m.state.outs} out`)
+      // --drop: P1's line goes away for DROP ms once the game is going
+      if (DROP && n === 1 && P.results === 12 && !P.didDrop) {
+        P.didDrop = true; P.dropped = true
+        log(`P1 drops for ${DROP} ms`)
+        clearInterval(P.ping); ws.close()
+        setTimeout(() => { log('P1 dials back'); P.reconnecting = true; P.room(P.code, true) }, DROP)
+      }
+      return
+    }
+    if (m.t === 'final') { P.final = m; log(`P${n} final ${m.ended}, winner seat ${m.winner} (P${n} is seat ${P.seat})`); setTimeout(() => P.end(), 4000); return }
+    if (m.t === 'rated') { P.rated = m; return }
+    if (m.t === 'streaks') { P.streaks = m; return }
+    if (m.t === 'away' || m.t === 'back') { (P.aways ??= []).push(m); return }
+  }
+  function onOpen(m, ws) {
+    if (!P.s || P.called === m.pn) return
+    P.called = m.pn
+    // --quit: he quits at the first pitch
+    if (QUIT && n === 1) { P.quits++; log(`P1 QUITS game ${P.games}`); up(ws, { t: 'quit' }); return }
+    const r = seeded(`${vid}:${m.pn}`), s = P.s
+    if (m.role === 'pit') {
+      const c = cpuPitch(s, r)
+      P.mine = c
+      setTimeout(() => up(ws, { t: 'call', pn: m.pn, pit: c }), 60 + r() * 140)
+    } else if (m.role === 'bat') {
+      const c = cpuBat(s, r)
+      P.bc = c
+      setTimeout(() => up(ws, { t: 'call', pn: m.pn, bat: c }), 60 + r() * 140)
+    }
+  }
+  function onPitch(m, ws) {
+    if (!P.s || P.seat !== batSeat(P.s) || !P.bc) return
+    const sw = cpuSwing(P.s, legalBatCall(P.s, P.bc), m.path, seeded(`${vid}:${m.pn}:sw`), { sd: 45 })
+    if (!sw) return
+    // the press, on this device's clock (go is the server's: offset from the pongs), sent the moment it happens
+    const pressAt = m.go - (P.off ?? 0) + sw.el
+    setTimeout(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'swing', pn: m.pn, el: Math.round(sw.el) })) }, Math.max(0, pressAt - Date.now()) + RTT / 2)
+  }
+  return P
+}
+
+// ── a watcher: what he sees, checked as it comes ──
+function watcher(code) {
+  const W = { msgs: [], leaks: [] }
+  const ws = W.ws = sock(`/sixty/room/${code}`)
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'watch' }))
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data), raw = e.data
+    W.msgs.push(m)
+    if (m.t !== 'final') SECRETS.push(raw)
+    // a call before its result: the target, the sit, the look, the effort or the release, anywhere but `result`
+    if (m.t !== 'result' && /"(target|sit|look|effort|release|mine)":/.test(raw) && !/"mine":null/.test(raw)) W.leaks.push(m.t)
+    if (m.t === 'open' && m.role !== 'watch') W.leaks.push('open role')
+  }
+  return W
+}
+
+// ── run ──
+const ps = [player(0, 'a'), player(1, 'b')]
+ps[0].lobbyJoin()
+await wait(400)
+ps[1].lobbyJoin()
+let W = null
+if (WATCH) {
+  const t = setInterval(() => {
+    if (ps[0].code && ps[0].s && ps[0].results >= 1 && !W) {
+      clearInterval(t); W = watcher(ps[0].code); log('a watcher comes in')
+      // the hub's LIVE NOW list (/games): this game, kind 'sixty'
+      const g = sock('/games'); W.list = []
+      g.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'games') W.list.push(...m.games) }
+      setTimeout(() => g.close(), 8000)
+    }
+  }, 100)
+}
+
+if (QUIT) {
+  // three games, P1 quitting each at the first pitch; then he tries for a spot again
+  for (let g = 1; g <= 3; g++) {
+    await Promise.all(ps.map(p => p.ready))
+    ok(ps[0].final?.ended === 'forfeit' && ps[0].final.winner === ps[0].seat, `game ${g}: P1 quit, a forfeit, P0 wins`)
+    if (g < 3) {
+      for (const p of ps) { p.ready = new Promise(res => { p.end = res }); p.final = null; p.sent = false; p.called = null; p.s = null; try { p.ws.close() } catch {} }
+      ps[0].lobbyJoin(); await wait(400); ps[1].lobbyJoin()
+    }
+  }
+  for (const p of ps) try { p.ws.close() } catch {}
+  await wait(1000)
+  const bumped = new Promise(res => { ps[1].onBumped = res; setTimeout(() => res(null), 5000) })
+  ps[1].lobbyJoin()
+  const b = await bumped
+  ok(b?.why === 'cooldown' && b.mins >= 1, `after three quits the lobby sits him out (${b ? `${b.why} ${b.mins} min` : 'no bump'})`)
+  const f = booked.vs.filter(r => r.user_id === ps[1].uid)
+  ok(f.length === 3 && f.every(r => r.result === 'forfeit' && r.match_type === 'sixty'), `three forfeits on his record (${f.map(r => r.result).join(', ')})`)
+  const rq = booked.rating.filter(r => r.p_user === ps[1].uid)
+  ok(rq.length === 3 && rq.every(r => r.p_delta === sixtyDelta({ forfeit: true }) && r.p_mode === 'sixty'), `each -20 (${rq.map(r => r.p_delta).join(', ')})`)
+  console.log(fails ? `\n${fails} FAILED` : '\nall passed')
+  bail(fails ? 1 : 0)
+}
+
+await Promise.all(ps.map(p => p.ready))
+await wait(1000)
+for (const p of ps) { clearInterval(p.ping); try { p.ws.close() } catch {} }
+try { W?.ws.close() } catch {}
+
+const [A, B] = ps
+const fin = A.final
+const s = A.s
+ok(!!fin && !!B.final && fin.winner === B.final.winner && fin.ended === B.final.ended, `both saw the same final (${fin?.ended}, ${s?.score?.join('-')}, ${s?.inning} inn, ${A.results} pitches)`)
+ok(ps.every(p => p.buildEnds > Date.now() - 3600e3), 'the build snapshot carried buildEnds')
+ok(s && illegal(s).length === 0, `the final state is legal ${s ? illegal(s).join(', ') : ''}`)
+const forfeitWanted = DROP > 20000
+if (forfeitWanted) ok(fin?.ended === 'forfeit' && fin.winner === A.seat, `a ${DROP} ms drop is a forfeit: P0 wins (${fin?.ended})`)
+else ok(['final', 'walkoff', 'cap'].includes(fin?.ended), `played to the end (${fin?.ended})`)
+if (DROP && !forfeitWanted) {
+  ok(A.aways?.some(m => m.t === 'away' && m.seat === B.seat) && A.aways?.some(m => m.t === 'back' && m.seat === B.seat), 'P0 saw P1 go AWAY and come back in his seat')
+  ok(B.seat === 1 || B.seat === 0, `P1's snapshot on his return named his seat (${B.seat})`)
+}
+ok(booked.game.length === 1 && booked.game[0].code === A.code, `one book_sixty_game (${booked.game.length})`)
+const g = booked.game[0]
+if (g) {
+  ok(g.ended === fin.ended && g.home_runs + g.away_runs === s.score[0] + s.score[1], `the game row matches the final (${g.ended} ${g.away_runs}-${g.home_runs})`)
+  ok(g.lines.length === 2 && g.lines.every(l => Number.isInteger(l.bat.pa) && Number.isInteger(l.pit.outs)), 'both stat lines booked')
+}
+ok(booked.vs.length === 2 && booked.vs.every(r => r.match_type === 'sixty' && r.position === 'duel' && r.as === r.user_id), `two vs_results 'sixty' (${booked.vs.map(r => r.result).join(', ')})`)
+ok(booked.rating.length === 2 && booked.rating.every(r => r.p_mode === 'sixty' && r.fn === 'bump_rating_mode'), `two rating bumps, mode 'sixty' (${booked.rating.map(r => r.p_delta).join(', ')})`)
+for (const p of ps) {
+  const won = fin.winner === p.seat, left = forfeitWanted && p.n === 1
+  const want = sixtyDelta({ won, forfeit: left, shutout: won && s.score[1 - p.seat] === 0 && !left && fin.ended !== 'forfeit' })
+  const r = booked.rating.find(x => x.p_user === p.uid), v = booked.vs.find(x => x.user_id === p.uid)
+  ok(r?.p_delta === want && v?.result === (left ? 'forfeit' : won ? 'win' : 'loss'), `P${p.n}: ${v?.result} ${r?.p_delta} (wants ${want})`)
+  if (!left) ok(p.rated?.[p.seat]?.delta === want && p.rated?.ratings?.[p.seat]?.delta === want && p.rated.ratings[p.seat].rating === 1000 + want, `P${p.n} was told his rating (${JSON.stringify(p.rated?.ratings?.[p.seat])})`)
+}
+// (a forfeit: the leaver's goes to 0; the winner's stands, a walkover, as Blacktop's)
+ok(booked.streak.length === (forfeitWanted ? 1 : 2) && booked.streak.every(x => x.p_mode === 'sixty'), `${forfeitWanted ? "the leaver's streak" : 'two streaks'} 'sixty' (${booked.streak.map(x => x.p_won).join(', ')})`)
+ok(ps.every(p => p.match?.seat === p.seat && p.match?.key === `k-${p.vid}`), `match named each one's seat and key back (${ps.map(p => p.match?.seat).join(', ')})`)
+if (!forfeitWanted) ok(ps.every(p => p.streaks?.[p.seat] != null && p.streaks?.streaks?.[p.seat] != null), 'each was told his streak')
+// the cards the room played are each seat's own spins, at real ratings
+for (const p of ps) {
+  const want = cardOf(cleanSixty(p.cards, p.code, p.vid), `Tester${p.n}`)
+  ok(JSON.stringify(s.cards[p.seat].bat) === JSON.stringify(want.bat) && JSON.stringify(s.cards[p.seat].pit) === JSON.stringify(want.pit), `P${p.n} played his own spun cards`)
+}
+// nobody saw the secret before final, and with it the whole game replays the same (every call, as `result` revealed it)
+ok(!!fin.secret && SECRETS.every(raw => !raw.includes(fin.secret)), 'the roll secret went out only in final')
+{
+  let x = newMatch({ seed: A.code, cards: s.cards, home: s.home }), same = 0, n = 0
+  for (const m of A.log ?? []) {
+    if (m.state.pn !== x.pn + 1) break   // (a drop's reconnect skips nothing: every result reached P0)
+    n++
+    const pc = legalPitCall(x, m.call.pit), bc = legalBatCall(x, m.call.bat), pathP = throwPitch(x, pc, rollsFor(fin.secret, m.pn).pitch)
+    // the swing the room used: el from the result's e (rounded: the replay checks everything but a contact's last ms)
+    const res = resolvePitch(x, pc, bc, pathP, m.res.swung ? { el: null } : null, rollsFor(fin.secret, m.pn).play)
+    if (!m.res.swung && res.kind === m.res.kind) same++
+    else if (m.res.swung && pathP && Math.abs(pathP.to.x - m.res.to.x) < 0.002 && Math.abs(pathP.to.y - m.res.to.y) < 0.002) same++
+    x = m.state
+  }
+  ok(n > 10 && same === n, `with the secret, every pitch replays to the same location and every take to the same call (${same}/${n})`)
+}
+if (WATCH) {
+  ok(!!W && W.msgs.some(m => m.t === 'room' && m.you === 'watch') && W.msgs.some(m => m.t === 'result'), `the watcher saw the game (${W?.msgs.length} messages)`)
+  ok(W && W.leaks.length === 0, `the watcher never saw a call before its result (${W?.leaks.slice(0, 5).join(', ')})`)
+  ok(W && W.msgs.some(m => m.t === 'final'), 'the watcher saw the final')
+  ok(W?.list?.some(g => g.kind === 'sixty' && g.code === A.code && g.size == null && g.players?.length === 2), `the game was on /games as kind 'sixty' (${W?.list?.length} entries)`)
+}
+console.log(fails ? `\n${fails} FAILED` : '\nall passed')
+bail(fails ? 1 : 0)

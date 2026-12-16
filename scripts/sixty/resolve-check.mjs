@@ -1,6 +1,8 @@
-// SIXTY FEET engine check: determinism, legal states, fairness, rating effects, MLB-like rates, the guess payoff, the
-// match length, the seeded cards and the wire's validation.
-//   bash scripts/franchise2/run.sh scripts/sixty/engine-check.mjs [--quick]
+// SIXTY FEET resolve check (was engine-check): determinism (the same state, calls, swing and secret give the same
+// result), legal states (the count, outs, bases, the extras runner, the walk-off, the wall-clock cap), fairness, every
+// trait swept F to S moving its outcome the right way, MLB-like rates, the guess payoff, the match length, the seeded
+// cards and the wire's validation.
+//   bash scripts/franchise2/run.sh scripts/sixty/resolve-check.mjs [--quick]
 // (bundled with esbuild: core.js reads the baseball rosters through extensionless imports)
 import {
   simGame, newMatch, applyResult, playPitch, illegal, boxScore, capIfDue, forfeit, callWindow, batSeat, pitSeat,
