@@ -51,12 +51,6 @@ export function drawHud(ctx, st, view, now, o = {}) {
   const r = st.r, p = st.p, ui = st.ui ?? {}
   const role = st.roleOf()
   const C = st.camKind === 'bat' ? st.C : null
-  // the strike zone over the plate, the hitter's reticle or the pitcher's target, the pitch's break, the meter
-  if (C && !(r && r.res.kind === 'play' && now >= r.at) && !st.halfCard && !st.fin) {
-    zoneHud(ctx, st, C, now)
-    if (role === 'bat' && ui.aim) reticle(ctx, st, C, now, ui)
-    if (role === 'pit' && ui.aim) pitcherAim(ctx, st, C, now, ui)
-  }
   // (the turn screen's TV: the score bug and the call are the page's own, ScoreBug and the lower third)
   if (!o.tv) scoreBug(ctx, st, view, now, o)
   // the spin, picked up at the read point (the hitter's own screen)
@@ -75,102 +69,6 @@ export function drawHud(ctx, st, view, now, o = {}) {
   if (st.fin) finalCard(ctx, st, view, now)
 }
 
-// ── The zone, the reticle, the target ────────────────────────────────────────
-const at = (C, x, y) => P(C, x, y, PLATE_Z)
-function zoneHud(ctx, st, C, now) {
-  const a = at(C, ZONE.x0, ZONE.y1), b = at(C, ZONE.x1, ZONE.y0)
-  if (!a.ok || !b.ok) return
-  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = a.y, y1 = b.y
-  // the book on this hitter (the pitcher's screen): where he's whiffed (blue) and where he's hit it hard (red)
-  if (st.roleOf() === 'pit' && st.bookCells) for (let c = 0; c < 9; c++) {
-    const v = st.bookCells[c]
-    if (!v) continue
-    const X = c % 3, cy = Math.floor(c / 3)
-    ctx.fillStyle = v > 0 ? `rgba(200,16,46,${Math.min(0.32, 0.12 + v * 0.08)})` : `rgba(60,120,210,${Math.min(0.3, 0.1 - v * 0.07)})`
-    ctx.fillRect(lerp(x0, x1, X / 3), lerp(y0, y1, cy / 3), (x1 - x0) / 3, (y1 - y0) / 3)
-  }
-  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 4; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0)
-  ctx.strokeStyle = 'rgba(244,244,236,.92)'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0)
-  ctx.strokeStyle = 'rgba(244,244,236,.2)'; ctx.lineWidth = 1; ctx.beginPath()
-  for (let k = 1; k < 3; k++) { const x = lerp(x0, x1, k / 3), y = lerp(y0, y1, k / 3); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.moveTo(x0, y); ctx.lineTo(x1, y) }
-  ctx.stroke()
-  // this plate appearance's pitches where they crossed, numbered, in their colours (once the next one's coming)
-  for (const q of st.pitches) {
-    const pt = at(C, q.to.x, q.to.y)
-    if (!pt.ok) continue
-    ctx.globalAlpha = 0.85
-    ctx.fillStyle = '#0b0c0e'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 7, 0, 6.2832); ctx.fill()
-    ctx.fillStyle = PITCH_LOOK[q.type]?.col ?? '#f2f2ee'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.8, 0, 6.2832); ctx.fill()
-    text(ctx, String(q.n), pt.x, pt.y + 0.5, { font: LABEL, size: 10, color: '#0b0c0e' })
-    ctx.globalAlpha = 1
-  }
-}
-// The hitter's reticle (the barrel he's putting on it): an oval about the size of his reach, following his thumb 1:1;
-// it settles on one of the nine spots, his LOOK. Locked (gold) once the pitch is on its way.
-function reticle(ctx, st, C, now, ui) {
-  const c = at(C, ui.aim.x, ui.aim.y), e = at(C, ui.aim.x + 0.1, ui.aim.y)
-  if (!c.ok) return
-  const rx = Math.abs(e.x - c.x), ry = rx * 0.92, locked = !!ui.locked
-  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(c.x, c.y, rx, ry, 0, 0, 6.2832); ctx.stroke()
-  ctx.lineWidth = 2.4; ctx.strokeStyle = locked ? GOLD : '#f4f4ec'; ctx.beginPath(); ctx.ellipse(c.x, c.y, rx, ry, 0, 0, 6.2832); ctx.stroke()
-  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(c.x - rx * 0.5, c.y); ctx.lineTo(c.x - rx * 0.18, c.y); ctx.moveTo(c.x + rx * 0.18, c.y); ctx.lineTo(c.x + rx * 0.5, c.y); ctx.stroke()
-  ctx.fillStyle = locked ? GOLD : '#f4f4ec'; ctx.beginPath(); ctx.arc(c.x, c.y, 2.4, 0, 6.2832); ctx.fill()
-  // what he's sitting on, small under the oval
-  if (ui.sit && ui.sit !== 'ANY' && !st.r) text(ctx, `SITTING ${pitchName(ui.sit)}`, c.x, c.y + ry + 13, { font: LABEL, size: 14, track: 1, color: PITCH_LOOK[ui.sit]?.col ?? '#fff' })
-}
-// The pitcher's target (a ball marker, inside the zone or off the plate) and the chosen pitch's path to it with its late
-// break, from his hand; the meter beside the zone while he delivers, and the ring closing on the target for the release
-function pitcherAim(ctx, st, C, now, ui) {
-  const t = at(C, ui.aim.x, ui.aim.y)
-  if (!t.ok) return
-  const look = PITCH_LOOK[ui.type] ?? PITCH_LOOK.FB
-  if (ui.shape && !ui.locked) {
-    // the break: dots along the flight, the last third bending
-    const path = { ...ui.shape, to: { x: ui.aim.x, y: ui.aim.y } }
-    for (let i = 1; i <= 16; i++) {
-      const f = i / 16, q = pitchPath(path, f), pt = P(C, q.x, q.y, q.z)
-      if (!pt.ok) continue
-      const rr0 = 1.2 + f * 2.6
-      ctx.globalAlpha = 0.35 + 0.6 * f
-      ctx.fillStyle = '#0b0c0e'; ctx.fillRect(Math.round(pt.x - rr0 - 1), Math.round(pt.y - rr0 - 1), Math.round(rr0 * 2 + 2), Math.round(rr0 * 2 + 2))
-      ctx.fillStyle = look.col; ctx.fillRect(Math.round(pt.x - rr0), Math.round(pt.y - rr0), Math.round(rr0 * 2), Math.round(rr0 * 2))
-    }
-    ctx.globalAlpha = 1
-  }
-  if (!ui.locked) {
-    // the marker: a ball, ringed in the pitch's colour
-    const R = Math.max(8, Math.abs(at(C, ui.aim.x + 0.037, ui.aim.y).x - t.x) * 1.15)
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(t.x, t.y, R + 5, 0, 6.2832); ctx.stroke()
-    ctx.lineWidth = 2.4; ctx.strokeStyle = look.col; ctx.beginPath(); ctx.arc(t.x, t.y, R + 5, 0, 6.2832); ctx.stroke()
-    ctx.fillStyle = '#f6f4ec'; ctx.beginPath(); ctx.arc(t.x, t.y, R * 0.55, 0, 6.2832); ctx.fill()
-    ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(t.x - R * 0.2, t.y, R * 0.42, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(t.x + R * 0.2, t.y, R * 0.42, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke()
-    // the ring for the release, closing on the target
-    const m = ui.meter
-    if (m?.phase === 'ring') {
-      const k = clamp((m.closeAt - now) / m.ringMs, 0, 1)
-      ctx.lineWidth = 3; ctx.strokeStyle = GOLD; ctx.beginPath(); ctx.arc(t.x, t.y, R + 6 + k * 46, 0, 6.2832); ctx.stroke()
-    }
-  }
-  // the meter: a bar beside the zone, filling as he holds; the green band is a clean release, past the line is MAX
-  const m = ui.meter
-  if (m && m.phase !== 'idle' && !(m.phase === 'done' && now - m.doneAt > 900)) {
-    // (on the side away from the hitter, so it never covers him)
-    const away = handOf(st.s) > 0 ? ZONE.x1 : ZONE.x0
-    const zr = at(C, away, ZONE.y1), zb = at(C, away, ZONE.y0), W = 12
-    const X = handOf(st.s) > 0 ? zr.x + 18 : zr.x - 18 - W, Y0 = zr.y - 26, H = zb.y - zr.y + 26
-    const top = m.max, fill = m.phase === 'hold' ? (now - m.at) / m.fillMs : m.fill
-    const yOf = v => Y0 + H * (1 - v / top)
-    ctx.fillStyle = 'rgba(6,9,13,.86)'; rr(ctx, X - 4, Y0 - 4, W + 8, H + 8, 4); ctx.fill()
-    ctx.fillStyle = 'rgba(200,16,46,.5)'; ctx.fillRect(X, Y0, W, yOf(1) - Y0)
-    ctx.fillStyle = 'rgba(98,226,159,.55)'; ctx.fillRect(X, yOf(m.band[1]), W, yOf(m.band[0]) - yOf(m.band[1]))
-    ctx.fillStyle = fill >= 1 ? '#ff5a48' : '#f2f2ee'; ctx.fillRect(X + 3, yOf(Math.min(top, fill)), W - 6, Y0 + H - yOf(Math.min(top, fill)))
-    ctx.fillStyle = '#ff5a48'; ctx.fillRect(X - 3, yOf(1) - 1, W + 6, 2)
-    text(ctx, 'MAX', X + W / 2, Y0 - 12, { font: LABEL, size: 13, color: '#ff8a7a', track: 1 })
-    if (m.word) text(ctx, m.word, X + W / 2, Y0 + H + 16, { font: LABEL, size: 13, color: m.word === 'PERFECT' ? GOLD : '#f2f2ee', track: 1 })
-  }
-}
-
-// ── The score bug ────────────────────────────────────────────────────────────
 function scoreBug(ctx, st, view, now, o) {
   const s = st.s, x0 = 8, y = 8, w = 214, hh = 40
   ctx.fillStyle = INK; rr(ctx, x0, y, w, hh, 4); ctx.fill()

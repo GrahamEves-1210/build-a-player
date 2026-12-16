@@ -35,13 +35,8 @@ const FIELD_NUM = [8, 12, 24, 4, 2, 35, 13]
 const hashOf = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 100003; return h }
 
 // the PITCH colours (the mini games' three, plus the curve and the cutter)
-export const PITCH_LOOK = {
-  FB: { name: 'FASTBALL', short: 'FB', col: '#f2f2ee' },
-  SL: { name: 'SLIDER', short: 'SL', col: '#f2c21b' },
-  CB: { name: 'CURVEBALL', short: 'CB', col: '#a98bff' },
-  CH: { name: 'CHANGEUP', short: 'CH', col: '#6cc4ef' },
-  CT: { name: 'CUTTER', short: 'CT', col: '#3fd0c0' },
-}
+export { PITCH_LOOK } from './look.js'
+import { PITCH_LOOK } from './look.js'
 
 export function makeStage({ me = 0, code = '' } = {}) {
   const h0 = hashOf(code)

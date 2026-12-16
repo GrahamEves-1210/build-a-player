@@ -3,11 +3,12 @@
 // the grade on a tile in its colour. Every size is a share of the card's width (--cw), so one card sits in the hand, on
 // a spot of the board, or in a list.
 //   PitchCard   one pitch of the build: the real pitcher whose card it came from (his team, his picture, his surname),
-//               the pitch on the tab in its colour, its speed big, its grade; thrown today as a count in the corner
-//   ActionCard  the hitter's TAKE and SWING AWAY: the same card, one word on the tab and a drawn mark
+//               the pitch on the tab in its colour, its speed big, its grade; thrown today as a count in the corner,
+//               how it has done today on a strip, WORN once it's lost stuff
+//   ActionCard  the hitter's TAKE and SWING AWAY: the same card, the word on the tab, what it means on the plate
 //   CardBack    the other player's pick, face down until the reveal
 //   Hand        the hand: the cards side by side, none covering another
-//   Pips        a stock (MAX for the pitcher, POWER for the hitter) as five balls or five bats, the spent ones dimmed
+//   Pips        a stock (MAX for the pitcher, POWER for the hitter): the word, five pips, the spent ones dimmed
 import { useLayoutEffect, useRef, useState } from 'react'
 import { valToGrade } from '../../utils/simulation.js'
 import { HEADSHOT_BASE } from '../../utils/simulation.js'
@@ -15,7 +16,7 @@ import { spectrumColor } from '../../lib/gradeColors.js'
 import { photoOr } from '../../lib/noPhoto.js'
 import { MLB_TEAMS } from '../../data/mlb-teams.js'
 import { MLB_PITCHERS } from '../../data/mlb-pitchers.js'
-import { PITCH_LOOK } from './stage.js'
+import { PITCH_LOOK } from './look.js'
 import HS from '../../data/mlb-headshots.json'
 
 const TAB_SHORT = { CB: 'CURVE', CH: 'CHANGE' }
@@ -44,19 +45,27 @@ export function whoOf(chip) {
 function Fit({ text, alt = null, className }) {
   const box = useRef(null), tx = useRef(null)
   const [short, setShort] = useState(false)
-  const at = useRef(0)
   useLayoutEffect(() => {
-    const b = box.current, t = tx.current
-    if (!b || !t) return
-    // (the card grew since the short word went in: try the full one again)
-    if (short && b.parentElement && b.parentElement.clientWidth > at.current + 4) { setShort(false); return }
-    b.style.removeProperty('--fit')
-    const cs = getComputedStyle(b), min = parseFloat(cs.getPropertyValue('--min')) || 12
-    let fs = parseFloat(cs.fontSize) || 16
-    for (let i = 0; i < 30 && t.scrollWidth > b.clientWidth + 0.5 && fs > min; i++) { fs = Math.max(min, fs * 0.94); b.style.setProperty('--fit', `${fs}px`) }
-    // still too long at the smallest size: the broadcast's short word (CURVE, CHANGE)
-    if (alt && !short && t.scrollWidth > b.clientWidth + 0.5) { at.current = b.parentElement?.clientWidth ?? 0; setShort(true) }
-  })
+    const b = box.current
+    if (!b) return
+    let wasShort = false, at = 0
+    const fit = () => {
+      const t = tx.current
+      if (!t) return
+      // (the card grew since the short word went in: try the full one again)
+      if (wasShort && b.clientWidth > at + 4) { wasShort = false; setShort(false); return }
+      b.style.removeProperty('--fit')
+      const cs = getComputedStyle(b), min = parseFloat(cs.getPropertyValue('--min')) || 12
+      let fs = parseFloat(cs.fontSize) || 16
+      for (let i = 0; i < 30 && t.scrollWidth > b.clientWidth + 0.5 && fs > min; i++) { fs = Math.max(min, fs * 0.94); b.style.setProperty('--fit', `${fs}px`) }
+      // still too long at the smallest size: the broadcast's short word (CURVE, CHANGE)
+      if (alt && !wasShort && t.scrollWidth > b.clientWidth + 0.5) { wasShort = true; at = b.clientWidth; setShort(true) }
+    }
+    fit()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => fit()) : null
+    ro?.observe(b)
+    return () => ro?.disconnect()
+  }, [text, alt])
   return <span ref={box} className={className}><span ref={tx}>{short && alt ? alt : text}</span></span>
 }
 
@@ -72,14 +81,16 @@ function TeamBlock({ who }) {
   )
 }
 
-export function PitchCard({ t, mph, grade, who = null, thrown = 0, style, className = '' }) {
+// stat: how it has done today, in a word or two (2 WHIFFS); worn: thrown past the point where it loses stuff
+export function PitchCard({ t, mph, grade, who = null, thrown = 0, stat = null, worn = false, style, className = '' }) {
   const L = PITCH_LOOK[t] ?? PITCH_LOOK.FB
   return (
-    <div className={`sxc ${className}`} style={{ '--pc': L.col, ...style }}>
+    <div className={`sxc${worn ? ' is-worn' : ''} ${className}`} style={{ '--pc': L.col, ...style }}>
       <Fit className="sxc-tab" text={L.name} alt={TAB_SHORT[t]} />
       <div className="sxc-plate">
         <TeamBlock who={who} />
-        {thrown > 0 && <span className="sxc-n" aria-label={`Thrown ${thrown} today`}>×{thrown}</span>}
+        {thrown > 0 && <span className="sxc-n" aria-label={`Thrown ${thrown} today${worn ? ', wearing down' : ''}`}>×{thrown}</span>}
+        {(stat || worn) && <span className="sxc-stat">{worn ? 'WORN' : stat}</span>}
         <div className="sxc-row">
           <b className="sxc-mph">{mph ? Math.round(mph) : '--'}</b>
           <i className="sxc-grade" style={{ background: grade != null ? spectrumColor(grade) : undefined }}>{grade != null ? valToGrade(grade) : '–'}</i>
@@ -90,19 +101,14 @@ export function PitchCard({ t, mph, grade, who = null, thrown = 0, style, classN
   )
 }
 
-// TAKE: the bat stays on his shoulder. SWING AWAY: the bat through the zone, whatever comes
+// TAKE: the bat stays on his shoulder. SWING AWAY: a swing at whatever comes, no guess. The word on the tab, what it
+// means big on the plate
 export function ActionCard({ kind, style, className = '' }) {
   const take = kind === 'take'
   return (
     <div className={`sxc is-act is-${kind} ${className}`} style={style}>
-      <span className="sxc-tab"><span>{take ? 'TAKE' : 'SWING'}</span></span>
-      <div className="sxc-plate">
-        <svg className="sxc-mark" viewBox="0 0 60 84" aria-hidden="true">
-          {take
-            ? <path d="M27 80 Q26 76 28.2 74.6 L29.4 34 Q29.6 16 32.4 6 Q35 3 37.6 6 Q40.2 16 38.4 34 L34 74.6 Q36.2 76 35 80 Z" />
-            : <><path className="sxc-arc" d="M6 70 Q14 30 54 20" /><path d="M5 50 Q8 47 10.6 48.6 L38 34 Q50 27 57 26.6 Q59.6 28.4 58 31.6 Q52 35.6 40 39.2 L12.4 52.4 Q12.4 55.6 9 56 Z" /></>}
-        </svg>
-      </div>
+      <Fit className="sxc-tab" text={take ? 'TAKE' : 'SWING AWAY'} alt={take ? null : 'SWING'} />
+      <div className="sxc-plate"><b className="sxc-word">{take ? <>NO<br />SWING</> : <>ANY<br />PITCH</>}</b></div>
     </div>
   )
 }
@@ -125,7 +131,7 @@ export function Hand({ items, staged = null, lifted = null, dragging = null, onP
     <div className="sxh" style={{ '--cw': `${cw}px`, gap }} role="group" aria-label="Hand">
       {items.map((it, i) => (
         <button
-          key={it.id} type="button" className={`sxh-slot${staged === it.id || lifted === it.id ? ' is-up' : ''}${dragging === it.id ? ' is-gone' : ''}`}
+          key={it.id} type="button" data-id={it.id} className={`sxh-slot${staged === it.id || lifted === it.id ? ' is-up' : ''}${dragging === it.id ? ' is-gone' : ''}`}
           onPointerDown={e => onDragStart?.(i, e)} onClick={() => onPick?.(i)} aria-label={it.label}
         >
           {it.node}
@@ -135,15 +141,12 @@ export function Hand({ items, staged = null, lifted = null, dragging = null, onP
   )
 }
 
-// the ball and the bat the pips are drawn as
-const Ball = () => <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" className="sxp-ball" /><path d="M4.2 3.6 Q6.6 8 4.2 12.4 M11.8 3.6 Q9.4 8 11.8 12.4" className="sxp-seam" /></svg>
-const Bat = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 13.2 L2.8 14.4 L4 13.6 L10.6 7.4 Q13.4 4.8 14.6 2.6 Q14.4 1.6 13.4 1.4 Q11.2 2.6 8.6 5.4 L2.4 12 Z" className="sxp-bat" /></svg>
+// A stock: the word once, then five plain pips, the spent ones dimmed
 export function Pips({ kind, left, of = 5 }) {
-  const Glyph = kind === 'max' ? Ball : Bat
   return (
     <span className={`sxp is-${kind}`} aria-label={`${kind === 'max' ? 'Max effort' : 'Power'}: ${left} of ${of} left`}>
       <em>{kind === 'max' ? 'MAX' : 'POWER'}</em>
-      {Array.from({ length: of }, (_, i) => <i key={i} className={i < left ? 'is-in' : ''}><Glyph /></i>)}
+      {Array.from({ length: of }, (_, i) => <i key={i} className={i < left ? 'is-in' : ''} />)}
     </span>
   )
 }

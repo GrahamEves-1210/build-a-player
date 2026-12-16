@@ -1,128 +1,129 @@
-// SIXTY FEET's board: the plate from the umpire's spot (the ballpark's own art, stage.js drawPlate: the dirt, the
-// chalk boxes, the plate, the hitter in his box and the pitcher out on the mound), with the broadcast's strike-zone frame
-// floating over it, its thirds as fine lines. A card is played anywhere on it: inside the frame on one of the nine
-// spots, or off the plate on one of the eight round it (high, low, in, away and the corners: just the space round the
-// frame, nothing drawn there). The spot a card
-// would land on lights up under it. This at-bat's pitches sit where they crossed as numbered balls in their colours.
-//   spotAt(geom, x, y): the spot under a point of the board (its own pixels), for the screen's drag
-import { useEffect, useRef, useState } from 'react'
-import { CELLS, CELL_X, CELL_Y } from '../../lib/sixty/tune.js'
+// SIXTY FEET's board: the strike zone as a flat vector chart, the way a pitch tracker draws it. A white frame with fine
+// thirds, the off-plate margin round it (the eight spots up, down, in, away and the corners: just the space, nothing
+// labelled), the plate's outline beneath and the hitter's box on his side, for orientation. A card is played anywhere
+// on it; the spot it would land on lights under it. Pitches show as numbered dots in their colours; the hitter's looks
+// (what the pitcher has learned from the reveals) as rings in the colour of the pitch he sat on.
+//   spotAt(geom, x, y): the spot under a point of the board (its own pixels)
+import { useLayoutEffect, useRef, useState } from 'react'
+import { CELLS } from '../../lib/sixty/tune.js'
 import { ZONE } from '../../lib/mg/baseballModel.js'
-import { P } from '../../lib/mg/baseball.js'
-import { handOf } from '../../lib/sixty/rules.js'
-import { drawPlate, PITCH_LOOK } from './stage.js'
+import { PITCH_LOOK } from './look.js'
 
-const PIXEL_PT = 1.125
+const ZW = ZONE.x1 - ZONE.x0, ZH = ZONE.y1 - ZONE.y0
 
-// the board's geometry in its own CSS pixels: the frame (just above the plate, as wide as the zone is to the plate),
-// each spot's centre and the rect it lights. A pitch's crossing (metres) maps into the frame by the zone's own box
-function geomOf(C, k, W, H, hand) {
-  const L = P(C, -0.216, 0, 0.43), R = P(C, 0.216, 0, 0.43)
-  const fw = (R.x - L.x) * 1.16 * k, fh = fw * ((ZONE.y1 - ZONE.y0) / (ZONE.x1 - ZONE.x0)) * 0.96
-  const cx = C.vx * k, y1 = L.y * k - Math.max(10, H * 0.035)
-  const f = { x0: cx - fw / 2, x1: cx + fw / 2, y0: y1 - fh, y1 }
-  const at = (x, y) => ({ x: f.x0 + ((x - ZONE.x0) / (ZONE.x1 - ZONE.x0)) * fw, y: f.y0 + ((ZONE.y1 - y) / (ZONE.y1 - ZONE.y0)) * fh })
-  const cw = fw / 3, ch = fh / 3
+// the board's geometry in its own CSS pixels: the frame in the middle, the margin's bands round it
+function geomOf(W, H, hand) {
+  const k = { band: 0.3, top: 0.24, low: 0.3 }
+  const fh = Math.floor(Math.min(H / (1 + k.top + k.low + 0.04), W / ((ZW / ZH) * (1 + k.band * 2) + 0.02)))
+  const fw = fh * (ZW / ZH)
+  const bandW = fw * k.band, upH = fh * k.top, lowH = fh * k.low
+  const x0 = (W - fw) / 2, y0 = Math.max(upH + 2, (H - fh - upH - lowH) / 2 + upH)
+  const f = { x0, x1: x0 + fw, y0, y1: y0 + fh }
+  const cw = fw / 3, ch = fh / 3, gap = 3
+  // metres at the plate → the board (anything off the plate lands in the margin)
+  const at = (x, y) => ({ x: x0 + ((x - ZONE.x0) / ZW) * fw, y: y0 + ((ZONE.y1 - y) / ZH) * fh })
   const spots = {}
-  CELLS.forEach((id, i) => {
-    const c = at(CELL_X[i % 3], CELL_Y[Math.floor(i / 3)])
-    spots[id] = { ...c, r: { x: f.x0 + (i % 3) * cw, y: f.y0 + Math.floor(i / 3) * ch, w: cw, h: ch } }
-  })
-  // off the plate, the eight spots round the frame: up, down, in, away and the four corners between them (in is the
-  // hitter's side: a right-handed hitter stands to the left of the plate from back here)
-  const gap = 6, bandH = Math.max(28, Math.min(ch, f.y0 - 8)), bandW = Math.max(30, Math.min(cw * 1.3, f.x0 - 8))
-  const lowH = Math.max(28, Math.min(ch, H - f.y1 - gap - 4))
+  CELLS.forEach((id, i) => { const r = { x: x0 + (i % 3) * cw, y: y0 + Math.floor(i / 3) * ch, w: cw, h: ch }; spots[id] = { x: r.x + cw / 2, y: r.y + ch / 2, r } })
   const inLeft = hand > 0
-  const col = { mid: { x: f.x0, w: fw }, in: { x: inLeft ? f.x0 - gap - bandW : f.x1 + gap, w: bandW }, away: { x: inLeft ? f.x1 + gap : f.x0 - gap - bandW, w: bandW } }
-  const row = { mid: { y: f.y0, h: fh }, up: { y: f.y0 - gap - bandH, h: bandH }, down: { y: f.y1 + gap, h: lowH } }
+  const col = { mid: { x: x0, w: fw }, in: { x: inLeft ? x0 - gap - bandW : f.x1 + gap, w: bandW }, away: { x: inLeft ? f.x1 + gap : x0 - gap - bandW, w: bandW } }
+  const row = { mid: { y: y0, h: fh }, up: { y: y0 - gap - upH, h: upH }, down: { y: f.y1 + gap, h: lowH } }
   const put = (id, c, r) => { const R = { x: col[c].x, y: row[r].y, w: col[c].w, h: row[r].h }; spots[id] = { x: R.x + R.w / 2, y: R.y + R.h / 2, r: R } }
   put('up', 'mid', 'up'); put('down', 'mid', 'down'); put('in', 'in', 'mid'); put('away', 'away', 'mid')
   put('upin', 'in', 'up'); put('upaway', 'away', 'up'); put('downin', 'in', 'down'); put('downaway', 'away', 'down')
-  return { f, cw, ch, spots, at, W, H }
+  const outer = { x: x0 - gap - bandW, y: y0 - gap - upH, w: fw + (gap + bandW) * 2, h: fh + upH + lowH + gap * 2 }
+  return { f, cw, ch, spots, at, W, H, outer, inLeft }
 }
 
 export function spotAt(g, x, y) {
-  if (!g || x < 0 || y < 0 || x > g.W || y > g.H) return null
-  const { f } = g
+  if (!g) return null
+  const { f, outer } = g
+  if (x < outer.x - 24 || x > outer.x + outer.w + 24 || y < outer.y - 24 || y > outer.y + outer.h + 24) return null
   if (x >= f.x0 && x <= f.x1 && y >= f.y0 && y <= f.y1) {
     const c = Math.min(2, Math.floor((x - f.x0) / g.cw)), r = Math.min(2, Math.floor((y - f.y0) / g.ch))
     return CELLS[r * 3 + c]
   }
-  // off the plate: which side of the frame, or which corner
   const v = y < f.y0 ? 'up' : y > f.y1 ? 'down' : '', left = x < f.x0, right = x > f.x1
-  const h = left || right ? ((g.spots.in.x < (f.x0 + f.x1) / 2) === left ? 'in' : 'away') : ''
+  const h = left || right ? (g.inLeft === left ? 'in' : 'away') : ''
   return `${v}${h}` || null
 }
 
-// a card sat on a spot: centred on it, as wide as a third of the frame allows
+// a card sat on a spot: centred on it, about a third of the frame wide
 const seat = (g, id, off = 0, of = 1) => {
   const s = g.spots[id]
   if (!s) return null
-  const cw = Math.round(Math.max(40, Math.min(58, g.cw * 1.02)))
-  const dx = of > 1 ? (off - (of - 1) / 2) * (cw + 6) : 0
+  const cw = Math.round(Math.max(44, Math.min(66, g.cw * 0.92)))
+  const dx = of > 1 ? (off - (of - 1) / 2) * (cw + 8) : 0
   return { left: s.x + dx, top: s.y, '--cw': `${cw}px` }
 }
 
-export function ZoneBoard({ st, colors, dots = [], over = null, staged = null, reveal = null, disabled = false, onGeom }) {
-  const box = useRef(null), cv = useRef(null)
-  const [g, setG] = useState(null)
-  const s = st?.s
-  useEffect(() => {
-    const el = cv.current, wrap = box.current
-    if (!el || !wrap) return
-    const ctx = el.getContext('2d', { alpha: false })
-    const draw = () => {
-      const r = wrap.getBoundingClientRect()
-      if (r.width < 10 || r.height < 10) return
-      // (a wide board draws finer: about one art pixel to one and a half screen pixels, never coarser than a phone's)
-      const lw = Math.max(360, Math.round(r.width / 1.5)), k = r.width / lw, lh = Math.round(r.height / k)
-      const W = Math.round(r.width / PIXEL_PT), px = W / lw
-      el.style.width = `${r.width}px`; el.style.height = `${r.height}px`
-      el.width = W; el.height = Math.round(lh * px)
-      ctx.imageSmoothingEnabled = false
-      ctx.setTransform(px, 0, 0, px, 0, 0)
-      const view = { w: lw, h: lh, px, scale: k, sport: 'baseball', accent: '#f1e9d8', colors, keys: false, empty: false }
-      let C = null
-      try { C = drawPlate(ctx, st, view) } catch (e) { if (import.meta.env.DEV) setTimeout(() => { throw e }) }
-      if (C) { const geo = geomOf(C, k, r.width, r.height, s ? handOf(s) : 1); setG(geo); onGeom?.(geo) }
-    }
-    draw()
-    const ro = window.ResizeObserver ? new ResizeObserver(draw) : null
-    ro?.observe(wrap)
-    return () => ro?.disconnect()
-  }, [st, s, colors]) // eslint-disable-line react-hooks/exhaustive-deps
+// the plate (its point toward the catcher: down) and the batter's box on the hitter's side, flat outlines
+function Plate({ g }) {
+  const { f } = g, low = g.spots.down.r, pw = (f.x1 - f.x0) * 0.86, cx = (f.x0 + f.x1) / 2, d = Math.min(pw * 0.24, low.h * 0.45), top = low.y + low.h - d - 4
+  const pts = `${cx - pw / 2},${top} ${cx + pw / 2},${top} ${cx + pw / 2},${top + d * 0.5} ${cx},${top + d} ${cx - pw / 2},${top + d * 0.5}`
+  // the batter's box beside the plate, on the hitter's side (where he stands: in is toward it)
+  const bw = (f.x1 - f.x0) * 0.24, bh = low.h * 0.8, bx = g.inLeft ? cx - pw / 2 - 8 - bw : cx + pw / 2 + 8, by = low.y + low.h - bh - 2
+  return <g className="sxz-ground"><polygon points={pts} className="sxz-plate" /><rect x={bx} y={by} width={bw} height={bh} rx="2" className="sxz-box" /></g>
+}
 
+export function ZoneBoard({ hand = 1, dots = [], rings = [], over = null, staged = null, reveal = null, disabled = false, onSpot, onGeom, children }) {
+  const box = useRef(null)
+  const [g, setG] = useState(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const fit = () => { const r = el.getBoundingClientRect(); if (r.width > 20 && r.height > 20) { const geo = geomOf(r.width, r.height, hand); setG(geo); onGeom?.(geo) } }
+    fit()
+    const ro = window.ResizeObserver ? new ResizeObserver(fit) : null
+    ro?.observe(el)
+    return () => ro?.disconnect()
+  }, [hand]) // eslint-disable-line react-hooks/exhaustive-deps
   const litId = over ?? (!reveal ? staged?.cell : null), lit = litId && g?.spots[litId]?.r
   const same = reveal?.pit && reveal?.bat?.cell && reveal.pit.cell === reveal.bat.cell
+  const tap = e => {
+    if (disabled || !g || !onSpot) return
+    const r = box.current.getBoundingClientRect(), id = spotAt(g, e.clientX - r.left, e.clientY - r.top)
+    if (id) onSpot(id)
+  }
   return (
-    <div className={`sxz${disabled ? ' is-off' : ''}`} ref={box}>
-      <canvas ref={cv} className="sxz-c" aria-hidden="true" />
+    <div className={`sxz${disabled ? ' is-off' : ''}`} ref={box} onClick={tap}>
       {g && (
         <svg className="sxz-o" width={g.W} height={g.H} aria-hidden="true">
-          {lit && <rect className="sxz-lit" x={lit.x} y={lit.y} width={lit.w} height={lit.h} rx="3" />}
-          <rect className="sxz-frame-sh" x={g.f.x0} y={g.f.y0} width={g.f.x1 - g.f.x0} height={g.f.y1 - g.f.y0} />
+          <rect className="sxz-margin" x={g.outer.x} y={g.outer.y} width={g.outer.w} height={g.outer.h} rx="8" />
+          <Plate g={g} />
+          {lit && <rect className="sxz-lit" x={lit.x} y={lit.y} width={lit.w} height={lit.h} rx="4" />}
+          <rect className="sxz-frame-fill" x={g.f.x0} y={g.f.y0} width={g.f.x1 - g.f.x0} height={g.f.y1 - g.f.y0} />
           <path className="sxz-thirds" d={`M${g.f.x0 + g.cw} ${g.f.y0}V${g.f.y1}M${g.f.x0 + g.cw * 2} ${g.f.y0}V${g.f.y1}M${g.f.x0} ${g.f.y0 + g.ch}H${g.f.x1}M${g.f.x0} ${g.f.y0 + g.ch * 2}H${g.f.x1}`} />
           <rect className="sxz-frame" x={g.f.x0} y={g.f.y0} width={g.f.x1 - g.f.x0} height={g.f.y1 - g.f.y0} />
+          {rings.map((d, i) => {
+            const s = g.spots[d.cell]
+            if (!s) return null
+            // (several looks at one spot fan round its middle)
+            const k = rings.slice(0, i).filter(x => x.cell === d.cell).length, a = k * 2.1, rr = k ? 7 + k * 1.5 : 0
+            return <circle key={`r${i}`} className="sxz-ring" cx={s.x + Math.cos(a) * rr} cy={s.y + Math.sin(a) * rr} r="9" style={{ '--pc': PITCH_LOOK[d.sit]?.col ?? '#fff' }} />
+          })}
           {dots.map(d => {
             const q = g.at(d.to.x, d.to.y), x = Math.max(11, Math.min(g.W - 11, q.x)), y = Math.max(11, Math.min(g.H - 11, q.y))
             return (
-              <g key={d.n} className="sxz-dot" style={{ '--pc': PITCH_LOOK[d.type]?.col ?? '#fff' }}>
-                <circle cx={x} cy={y} r="10" />
-                <text x={x} y={y + 0.5}>{d.n}</text>
+              <g key={d.n} className={`sxz-dot${d.small ? ' is-small' : ''}`} style={{ '--pc': PITCH_LOOK[d.type]?.col ?? '#fff' }}>
+                <circle cx={x} cy={y} r={d.small ? 5 : 10} />
+                {!d.small && <text x={x} y={y + 0.5}>{d.n}</text>}
               </g>
             )
           })}
         </svg>
       )}
-      {g && staged && !reveal && <div className="sxz-card" style={seat(g, staged.cell)}>{staged.node}</div>}
+      {g && staged && !reveal && (staged.cell
+        ? <div className="sxz-card" style={seat(g, staged.cell)}>{staged.node}</div>
+        : <div className="sxz-card is-aside" style={{ '--cw': '54px' }}>{staged.node}</div>)}
       {g && reveal && (
         <>
           {reveal.pit && <div className="sxz-card is-flip" style={seat(g, reveal.pit.cell, 0, same ? 2 : 1)}>{reveal.pit.node}<em>{reveal.pit.who}</em></div>}
           {reveal.bat && (reveal.bat.cell
             ? <div className="sxz-card is-flip is-late" style={seat(g, reveal.bat.cell, 1, same ? 2 : 1)}>{reveal.bat.node}<em>{reveal.bat.who}</em></div>
-            : <div className="sxz-card is-flip is-late is-aside" style={{ '--cw': '52px' }}>{reveal.bat.node}<em>{reveal.bat.who}</em></div>)}
+            : <div className="sxz-card is-flip is-late is-aside" style={{ '--cw': '54px' }}>{reveal.bat.node}<em>{reveal.bat.who}</em></div>)}
         </>
       )}
+      {children}
     </div>
   )
 }

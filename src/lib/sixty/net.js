@@ -3,18 +3,21 @@
 //   onlineRoom({ code, hello })   the worker's SixtyRoom (live/src/sixtyRoom.js) over liveSocket (seat key + token),
 //                                 the clock offset from the pong, the line's quality (WEAK / GOOD / EXCELLENT) from the
 //                                 pings, the room's `sp` probes answered at once
-//   practiceRoom({ seed, cards }) the same room run on the device against the CPU (rules + resolve + cpu), the way
-//                                 Blacktop Live practice runs its referee locally. Books nothing
+//   practiceRoom({ seed, cards }) the same room run on the device against the CPU (engine.js playTurn + cpu.js), the
+//                                 way Blacktop Live practice runs its referee locally. Books nothing
 // A source: { on(fn) → off, send(msg), now() (the room's clock, ms), toLocal(roomMs) (performance.now() ms),
 //             rtt(), quality(), state() ('live'|'connecting'), close(), practice }
-// Every time on the device side is performance.now(): a press is judged by its event's own timeStamp.
+// Every time on the device side is performance.now().
 import { liveSocket } from '../blacktopServer.js'
 import { seeded } from '../rng.js'
-import { T } from './tune.js'
+import { T, REVEAL, PACE, LOCK_BEAT } from './tune.js'
 import { S, PROTO_V, cleanPitCall, cleanBatCall } from './proto.js'
-import { newMatch, callWindow, applyResult, capIfDue, boxScore, forfeit } from './rules.js'
-import { rollsFor, throwPitch, resolvePitch, legalPitCall, legalBatCall, pathOf } from './resolve.js'
-import { cpuPitch, cpuBat, cpuSwing, catcherSign } from './cpu.js'
+import { newMatch, callWindow, capIfDue, boxScore, forfeit, openPA } from './rules.js'
+import { legalBatCall } from './resolve.js'
+import { cpuPitch, cpuBat, catcherSign } from './cpu.js'
+import { playTurn } from './engine.js'
+
+const CPU_SKILL = 0.75   // the CPU in practice and on an AWAY seat (live/src/sixtyRoom.js)
 
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 
@@ -27,9 +30,6 @@ export function resultBeat(res, before, after) {
   if (res.steal && !res.steal.hitAndRun) ms = Math.max(ms, T.RES_WHIFF + 400)
   return ms
 }
-
-// the catcher's sign for this pitch, the same on every device (the pitcher's screen puts it down first)
-export const signFor = (s, code) => catcherSign(s, seeded(`${code}:${s.pn + 1}:sign`))
 
 // ── Online ───────────────────────────────────────────────────────────────────
 // The quality tags are Blacktop's (components/btlive/net.js): WEAK over 200 ms there and back, jitter over 60, pings
@@ -151,98 +151,81 @@ export function wrapNet(net) {
 }
 
 // ── Practice: the room on the device ─────────────────────────────────────────
-// The same messages in the same order and on the same clock as SixtyRoom: open → locked → pitch → result (→ half) →
-// ... → final. The CPU takes its calls after a beat of thought and swings with a ±45 ms spread.
-//   cards: [Card, Card] by seat (rules.js Card); names; me: the device's seat; seats: extra seat fields (cards for the
-//   desktop's columns: the clean builds). o.fast: the dev harness's short beats (never in a real game)
-export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, secret: secret0 = null, cards, names = ['Guest', 'CPU'], me = 0, home, seats = [], cpuSkill = 45, fast = false, watch = false }) {
+// The same messages in the same order and on the same clock as SixtyRoom (RULES_V 2): open → locked → result (→ half)
+// → ... → final. A turn: openPA (the quick count) → open → a pick from each side (the CPU's after a beat of thought; a
+// clock run out: the catcher's sign, or the hitter's last pick) → LOCK_BEAT → result → the reveal beat → the next open.
+//   cards: [Card, Card] by seat (rules.js Card); names; me: the device's seat; seats: extra seat fields (the clean
+//   builds, for the cards overlay). o.fast: the dev harness's short beats (never in a real game); o.watch: the CPU on
+//   both sides, this device a spectator
+export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, secret: secret0 = null, cards, names = ['Guest', 'CPU'], me = 0, home, seats = [], cpuSkill = CPU_SKILL, fast = false, watch = false }) {
   const subs = new Set()
   const secret = secret0 ?? `${seed}:practice`
-  // watch (dev): the CPU on both sides, this device a spectator
   const cpu = watch ? -1 : 1 - me
   const isCpu = seat => watch || seat === cpu
   let chatAt = 0, emoteAt = 0
-  const rc = seeded(`${secret}:cpu`)
   let s = newMatch({ seed, cards, home })
-  let w = null, until = 0, calls = null, pc = null, bc = null, path = null, rolls = null, goAt = 0, swing = null, resolved = false
-  let lastBat = null, timers = new Set(), startedAt = nowMs(), closed = false, started = false
-  const K = fast ? 0.5 : 1
+  let w = null, until = 0, calls = null, lastBat = null, timers = new Set(), startedAt = nowMs(), closed = false, started = false
+  const K = fast ? 0.35 : 1
   const emit = m => queueMicrotask(() => { if (closed) return; for (const f of subs) { try { f(m) } catch (e) { if (import.meta.env?.DEV) setTimeout(() => { throw e }) } } })
   const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); if (!closed) fn() }, Math.max(0, ms)); timers.add(id); return id }
-  const roleOf = seat => (seat === 'watch' ? 'watch' : !w ? null : seat === w.pit ? 'pit' : 'bat')
   if (watch) me = 'watch'
+  const roleOf = seat => (seat === 'watch' ? 'watch' : !w ? null : seat === w.pit ? 'pit' : 'bat')
   const snapshot = () => ({
     t: 'room', phase: s.phase === 'over' ? 'over' : 'game', code: seed, practice: true, you: me,
     seats: [0, 1].map(i => ({ name: names[i], away: false, cpu: isCpu(i), ...(seats[i] ?? {}) })),
-    state: s, open: w && !calls?.go ? { pn: w.pn, until, role: roleOf(me), win: w } : null,
+    state: s, open: w && calls && !calls.both ? { pn: w.pn, until, role: roleOf(me), win: w, locked: { pit: !!calls.pit, bat: !!calls.bat } } : null,
     clock: { now: nowMs(), cap: T.CAP },
   })
   function openNext() {
     if (s.phase !== 'play') return
-    w = callWindow(s); until = nowMs() + T.CALL_MS; calls = { pit: null, bat: null, go: false }; path = null; swing = null; resolved = false
+    s = openPA(s, secret)
+    w = callWindow(s); until = nowMs() + T.CALL_MS; calls = { pit: null, bat: null, both: false }
     const pn = w.pn
-    emit(S.open(pn, until, roleOf(me), w))
-    // the CPU's call, after a look in (a beat longer with men on, or two strikes)
-    const think = (700 + rc() * 1500 + (w.bases.some(Boolean) ? 500 : 0) + (w.count.s === 2 ? 400 : 0)) * K
+    emit(S.open(pn, until, roleOf(me), w, s))
+    // the CPU's pick, after a look in (a beat longer with men on, or two strikes)
     for (const side of ['pit', 'bat']) {
-      if (!isCpu(side === 'pit' ? w.pit : w.bat)) continue
-      later(think * (side === 'bat' && watch ? 0.8 : 1), () => {
+      const seat = side === 'pit' ? w.pit : w.bat
+      if (!isCpu(seat)) continue
+      const r = seeded(`${secret}:${pn}:cpu${seat}`)
+      const think = (900 + r() * 1400 + (w.bases.some(Boolean) ? 400 : 0) + (w.count.s === 2 ? 300 : 0)) * K
+      later(think, () => {
         if (!calls || w.pn !== pn || calls[side]) return
-        calls[side] = side === 'pit' ? cpuPitch(s, rc) : cpuBat(s, rc)
+        calls[side] = side === 'pit' ? cpuPitch(s, r, { skill: cpuSkill }) : cpuBat(s, r, { skill: cpuSkill })
         emit(S.locked(pn, side)); maybeGo()
       })
     }
-    // the pitch clock: the pitcher throws the catcher's sign; the batter keeps his last call
+    // the pick clock: the pitcher throws the catcher's sign; the hitter's last pick stands (TAKE the first time)
     later(T.CALL_MS, () => {
-      if (!calls || w.pn !== pn || calls.go) return
-      const mine = roleOf(me)
-      if (mine !== 'watch' && !calls[mine]) {
-        calls[mine] = mine === 'pit' ? signFor(s, seed) : (lastBat ?? { sit: 'ANY', look: 'ANY', swing: 'contact', send: false })
-        emit(S.locked(pn, mine))
+      if (!calls || w.pn !== pn || calls.both) return
+      for (const side of ['pit', 'bat']) {
+        if (calls[side]) continue
+        calls[side] = side === 'pit' ? catcherSign(s, seeded(`${secret}:${pn}:sign`)) : (lastBat ?? { swing: 'take', power: false })
+        emit(S.locked(pn, side))
       }
       maybeGo()
     })
   }
   function maybeGo() {
-    if (!calls || calls.go || !calls.pit || !calls.bat) return
-    calls.go = true
+    if (!calls || calls.both || !calls.pit || !calls.bat) return
+    calls.both = true
     const pn = w.pn
-    later(T.LOCK_BEAT, () => {
-      if (w.pn !== pn) return
-      pc = legalPitCall(s, calls.pit); bc = legalBatCall(s, calls.bat)
-      if (roleOf(me) === 'bat') lastBat = calls.bat
-      rolls = rollsFor(secret, pn)
-      path = throwPitch(s, pc, rolls.pitch)
-      if (!path) return resolve()   // the intentional walk: no pitch
-      goAt = nowMs() + T.GO_LEAD
-      emit(S.pitch(pn, goAt, pathOf(path)))
-      const plate = goAt + T.WINDUP + path.T
-      const due = () => { if (w?.pn === pn) resolve() }
-      if (isCpu(w.bat)) {
-        swing = cpuSwing(s, bc, path, rc, { sd: cpuSkill })
-        later(plate - nowMs() + 60, due)
-      } else later(plate - nowMs() + T.RESOLVE_PAD, due)
+    later(LOCK_BEAT, () => {
+      if (w?.pn !== pn) return
+      const before = s
+      if (roleOf(me) === 'bat') { const bc = legalBatCall(s, calls.bat); lastBat = { swing: bc.swing, sit: bc.sit, look: bc.look, power: false, steal: false } }
+      const { state, res } = playTurn(s, calls.pit, calls.bat, secret)
+      s = capIfDue(state, nowMs() - startedAt)
+      w = null; calls = null
+      emit(S.result(res, s))
+      if (s.phase === 'over') { later(REVEAL.hr * K, () => emit(S.final(s, boxScore(s), secret))); return }
+      const pa = s.pa !== before.pa
+      const beat = (res.ms - PACE.callAvg + (pa && res.kind !== 'play' ? REVEAL.stamp : 0)) * K
+      const half = s.half !== before.half || s.inning !== before.inning
+      if (half) {
+        later(beat, () => emit(S.half(s)))
+        later(beat + T.HALF_BREAK * K, openNext)
+      } else later(Math.max(200, beat + (pa ? T.WALK_UP * K : 0)), openNext)
     })
-  }
-  function resolve() {
-    if (resolved || !w || !pc || (!path && !pc.ibb)) return
-    resolved = true
-    const before = s
-    const res = resolvePitch(s, pc, bc, path, swing, rolls.play)
-    s = applyResult(s, res)
-    s = capIfDue(s, nowMs() - startedAt)
-    const pn = w.pn
-    emit(S.result(res, s))
-    // the beat runs from the plate (or from now, when it's later: a take resolved after the deadline)
-    const plate = path ? goAt + T.WINDUP + path.T : nowMs()
-    const from = Math.max(nowMs(), plate)
-    const beat = resultBeat(res, before, s)
-    if (s.phase === 'over') { later(from - nowMs() + beat, () => emit(S.final(s, boxScore(s), secret))); return }
-    const newHalf = s.half !== before.half || s.inning !== before.inning
-    if (newHalf) {
-      later(from - nowMs() + beat, () => emit(S.half(s)))
-      later(from - nowMs() + beat + T.HALF_BREAK * K, openNext)
-    } else later(Math.max(0, from - nowMs() + beat * K - T.OVERLAP), () => { if (w?.pn === pn) openNext() })
   }
   const api = {
     practice: true,
@@ -253,19 +236,10 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
         case 'hello': case 'watch': emit(snapshot()); break
         case 'ping': emit(S.pong(m.c, nowMs())); break
         case 'call': {
-          if (!w || !calls || calls.go || m.pn !== w.pn) return
+          if (!w || !calls || calls.both || m.pn !== w.pn) return
           const side = roleOf(me)
           if (side === 'pit' && m.pit) { const c = cleanPitCall(m.pit); if (c) { calls.pit = c; emit(S.locked(w.pn, 'pit')); maybeGo() } }
           if (side === 'bat' && m.bat) { const c = cleanBatCall(m.bat); if (c) { calls.bat = c; emit(S.locked(w.pn, 'bat')); maybeGo() } }
-          break
-        }
-        case 'swing': {
-          if (!w || !path || resolved || roleOf(me) !== 'bat' || m.pn !== w.pn || swing) return
-          if (!Number.isFinite(m.el)) return
-          swing = { el: m.el }
-          if (m.sw === 'contact' || m.sw === 'power') bc = { ...bc, swing: m.sw }
-          // judged once the bat gets there (never before the press itself could have)
-          resolve()
           break
         }
         // an emote (one every 2 s) and a quick-chat line (between plate appearances), back to this device
@@ -273,7 +247,6 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
         case 'chat': {
           const t = nowMs()
           if (watch || !Number.isInteger(m.q) || m.q < 0 || m.q > 15 || t - chatAt < 2000) return
-          if (s.phase === 'play' && ((path && !resolved) || s.count.b || s.count.s)) return
           chatAt = t; emit({ t: 'chat', seat: me, name: names[me], q: m.q }); break
         }
         case 'quit': {
@@ -291,7 +264,9 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
     rtt: () => 0,
     quality: () => 'excellent',
     state: () => 'live',
-    start() { if (started) return; started = true; startedAt = nowMs(); emit(snapshot()); later(T.INTRO_MIN * (fast ? 0.2 : 0.6), openNext) },
+    // (the clock the game is on, for the checks: how long it's been)
+    elapsed: () => nowMs() - startedAt,
+    start() { if (started) return; started = true; startedAt = nowMs(); emit(snapshot()); later(fast ? 300 : 600, openNext) },
     close() { closed = true; for (const id of timers) clearTimeout(id); timers.clear(); subs.clear() },
   }
   return api
