@@ -50,7 +50,11 @@ def lip(pts, a, blur):
     m = np.zeros(L.shape, np.uint8); cv2.fillPoly(m, [np.int32([((324.7 + x - x0) * S, (175.2 + y - y0) * S) for x, y in pts])], 255, lineType=cv2.LINE_AA)
     return cv2.GaussianBlur(m, (0, 0), blur * S).astype(np.float32) / 255 * a
 t = np.linspace(0, 1, 24); ln = [(-17 + 32 * u, 0.5 * np.sin(np.pi * u) - 0.9) for u in t] + [(15 - 32 * u, 0.5 * np.sin(np.pi * u) + 0.9) for u in t]
-shadow = np.maximum(shadow, lip(ln, 0.6, 0.6))
+shadow = np.maximum(shadow, lip(ln, 0.5, 0.6))
+# (owner 12-16: the art's own mouth outline was too black; Visor3d paints skin over it and a soft outline is drawn here)
+up = [(-16 + 32 * u, -0.2 - 5.6 * np.sin(np.pi * u) ** 0.7 + 1.2 * np.exp(-((u - 0.5) / 0.08) ** 2)) for u in t]; lo = [(15 - 30 * u, 0.5 + 6.6 * np.sin(np.pi * u) ** 0.7) for u in t]
+ol = np.zeros(L.shape, np.uint8); cv2.polylines(ol, [np.int32([((324.7 + x - x0) * S, (175.2 + y - y0) * S) for x, y in up + lo])], True, 255, 2, cv2.LINE_AA)
+shadow = np.maximum(shadow, cv2.GaussianBlur(ol, (0, 0), 1.2).astype(np.float32) / 255 * 0.55)
 big = big * (1 - fm[..., None]) + 52 * fm[..., None]
 # (owner 12-16: at the visor's far end the art's side strap showed over the glass; the visor shows there instead)
 nod = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(nod, [np.int32([((x - x0) * S, (y - y0) * S) for x, y in [(364, 116), (380, 116), (380, 166), (353, 166), (357, 150), (363, 135)]])], 255)
