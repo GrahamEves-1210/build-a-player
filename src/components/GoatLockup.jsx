@@ -35,9 +35,11 @@ const Pic = ({ name, file = name, alt = '' }) => {
 // the figure and remembers the pick on this device. The built site never draws it and always shows FIGURE.
 const FIGURES = [['goat', 'GOAT'], ['goat-gray', 'GREY HEAD'], ['goat-brown', 'BROWN HEAD'], ['qb', 'HELMET']]
 const LAYOUTS = [['line', 'ONE LINE'], ['stack', 'TWO LINES']]
-// the badges' colour: 'red' is the art's own; the rest are the same badges turned by a css filter (goat-lockup.css)
-const BADGE = 'red'
-const BADGES = [['red', 'RED'], ['green', 'GREEN'], ['gold', 'GOLD'], ['blue', 'BLUE'], ['steel', 'STEEL']]
+// the badges' colour: 'green' is football's own jade, #00C28A, baked into its own pictures (owner 12-16: "change
+// hexagons to same color"; scripts/brand/badges-green.mjs); 'red' is the art's; the rest are the red ones turned by a
+// css filter (goat-lockup.css), for the tester
+const BADGE = 'green'
+const BADGES = [['green', 'GREEN'], ['red', 'RED'], ['gold', 'GOLD'], ['blue', 'BLUE'], ['steel', 'STEEL']]
 // Home's stage figure: 'base' (the build screen's dark figure), 'ghost' (the shaded mannequin, public/ghost) or
 // 'model' (the full model in mixed team colours);
 // AppHome reads the same key and hears the 'bap-dev-stage' event
@@ -58,11 +60,11 @@ export default function GoatLockup({ name = 'Build A Player' }) {
   const pickS = v => { setStage(v); try { localStorage.setItem(KEY_S, v) } catch {} window.dispatchEvent(new CustomEvent('bap-dev-stage', { detail: v })) }
   return (
     <div className={`goat-lock goat-lock--${lay}`} data-badge={badge} role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
-      <Pic name="badge-bolt" />
+      <Pic name="badge-bolt" file={badge === 'green' ? 'badge-bolt-jade' : 'badge-bolt'} key={`badge-bolt-${badge === 'green'}`} />
       <Pic name="goat" file={fig} key={fig} />
-      <Pic name="badge-arm" />
+      <Pic name="badge-arm" file={badge === 'green' ? 'badge-arm-jade' : 'badge-arm'} key={`badge-arm-${badge === 'green'}`} />
       <Pic name={lay} alt={name} key={lay} />
-      <Pic name="badge-brain" />
+      <Pic name="badge-brain" file={badge === 'green' ? 'badge-brain-jade' : 'badge-brain'} key={`badge-brain-${badge === 'green'}`} />
       {TEST && createPortal(
         <div className="gl-test" role="group" aria-label="Lockup figure (dev)">
           {FIGURES.map(([v, label]) => <button key={v} type="button" className={v === fig ? 'is-on' : ''} onClick={() => pick(v)}>{label}</button>)}

@@ -82,7 +82,6 @@
 
 /* the badges in another colour (the tester's switch; BADGE in GoatLockup.jsx): the art's red turned on the colour
    wheel, the white marks inside left as they are */
-.goat-lock[data-badge="green"] [class^="gl-badge"] { filter: hue-rotate(128deg) saturate(.72) brightness(1.18); }
 .goat-lock[data-badge="gold"] [class^="gl-badge"] { filter: hue-rotate(42deg) saturate(1.35) brightness(1.22); }
 .goat-lock[data-badge="blue"] [class^="gl-badge"] { filter: hue-rotate(218deg) saturate(.9) brightness(1.05); }
 .goat-lock[data-badge="steel"] [class^="gl-badge"] { filter: grayscale(1) brightness(.72) contrast(1.25); }
