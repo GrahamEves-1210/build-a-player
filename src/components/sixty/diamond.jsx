@@ -40,7 +40,7 @@ function along(a, b, k) {
   return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }
 }
 
-export function Diamond({ bases = [false, false, false], color = '#f4f1e8', anim = null, className = '' }) {
+export function Diamond({ bases = [false, false, false], color = '#f4f1e8', anim = null, tight = false, className = '' }) {
   const [t, setT] = useState(1)
   const raf = useRef(0)
   useEffect(() => {
@@ -62,26 +62,31 @@ export function Diamond({ bases = [false, false, false], color = '#f4f1e8', anim
     const fly = !['GO', 'DP', 'FC'].includes(play.kind) && (play.hang ?? 1) > 0.7
     const mid = { x: (HOME.x + end.x) / 2, y: (HOME.y + end.y) / 2 - (fly ? Math.min(26, 8 + (play.hang ?? 1) * 6) : 0) }
     const d = `M${HOME.x} ${HOME.y} Q${mid.x.toFixed(1)} ${mid.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`
-    ball = { d, end, fly, hr, out: play.out }
+    ball = { d, end, mid, fly, hr, out: play.out }
   }
   const runners = anim && t < 1 ? moves(anim) : null
   return (
-    <svg className={`sxd ${className}`} viewBox="0 0 120 108" aria-label={`Runners: ${['first', 'second', 'third'].filter((_, i) => bases[i]).join(', ') || 'bases empty'}`}>
+    <svg className={`sxd ${className}`} style={{ '--rc': color }} viewBox={tight ? '8 26 104 82' : '0 0 120 108'} aria-label={`Runners: ${['first', 'second', 'third'].filter((_, i) => bases[i]).join(', ') || 'bases empty'}`}>
       <defs><clipPath id="sxd-park"><rect x="0" y="0" width="120" height="108" /></clipPath></defs>
       <path d={fencePath} className="sxd-field" />
       <path d={infield} className="sxd-infield" />
-      {[1, 2, 3].map(i => <rect key={i} x={BASE[i].x - 3.4} y={BASE[i].y - 3.4} width="6.8" height="6.8" transform={`rotate(45 ${BASE[i].x} ${BASE[i].y})`} className={`sxd-base${!runners && bases[i - 1] ? ' is-on' : ''}`} />)}
+      {[1, 2, 3].map(i => <rect key={i} x={BASE[i].x - 4.6} y={BASE[i].y - 4.6} width="9.2" height="9.2" transform={`rotate(45 ${BASE[i].x} ${BASE[i].y})`} className={`sxd-base${!runners && bases[i - 1] ? ' is-on' : ''}`} />)}
       <path d={`M${HOME.x - 3} ${HOME.y - 3} h6 v3 l-3 3 l-3 -3 Z`} className="sxd-home" />
       {ball && (
         <g clipPath="url(#sxd-park)">
           <path d={ball.d} pathLength="1" className={`sxd-ball-line${ball.fly ? ' is-fly' : ''}${ball.hr ? ' is-hr' : ''}`} style={{ strokeDasharray: `${ballK} 1` }} />
+          {ballK < 1 && (() => { const u = ballK, a = 1 - u, q = { x: a * a * HOME.x + 2 * a * u * ball.mid.x + u * u * ball.end.x, y: a * a * HOME.y + 2 * a * u * ball.mid.y + u * u * ball.end.y }; return <circle cx={q.x} cy={q.y} r="2.8" className="sxd-ballhead" /> })()}
           {ballK >= 1 && !ball.hr && <circle cx={ball.end.x} cy={ball.end.y} r="2.6" className={`sxd-land${ball.out ? ' is-out' : ''}`} />}
         </g>
+      )}
+      {/* a run in: home flashes and the count of them */}
+      {anim?.runs > 0 && runK > 0.8 && t < 1 && (
+        <g className="sxd-score"><circle cx={HOME.x} cy={HOME.y} r={6 + (runK - 0.8) * 40} style={{ opacity: Math.max(0, 1 - (runK - 0.8) * 5) }} /><text x={HOME.x + 10} y={HOME.y - 8}>+{anim.runs}</text></g>
       )}
       {(runners ?? [1, 2, 3].filter(i => bases[i - 1]).map(i => ({ from: i, to: i }))).map((m, i) => {
         if (m.gone && runK > 0.5) return null
         const p = along(m.from, m.to, runK)
-        return <circle key={i} cx={p.x} cy={p.y} r="4.6" className="sxd-runner" style={{ '--rc': color, opacity: m.gone ? 1 - runK : 1 }} />
+        return <circle key={i} cx={p.x} cy={p.y} r="5.4" className="sxd-runner" style={{ '--rc': color, opacity: m.gone ? 1 - runK : 1 }} />
       })}
     </svg>
   )

@@ -1,6 +1,7 @@
 // SIXTY FEET's final: the line score (runs by inning, R H E), the play that decided it, both players' batting and
 // pitching lines, the online rating it moved (the room's `rated`, after booking) and the streak, then REMATCH (back
 // through the lobby, new builds; practice: a new practice), SHARE and DONE. Practice books nothing and says so.
+import { INNINGS } from '../../lib/sixty/tune.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { sfx, haptic, victory } from '../../lib/juice'
@@ -59,7 +60,7 @@ export default function SixtyResults({ match, result, onRematch, onDone }) {
   }
   const [copied, setCopied] = useState(false)
   const head = tie ? 'TIED' : won ? 'WIN' : 'LOSS'
-  const how = ENDED[box.ended] ?? (box.innings > 2 ? `${box.innings} INNINGS` : 'FINAL')
+  const how = ENDED[box.ended] ?? (box.innings > INNINGS ? `${box.innings} INNINGS` : 'FINAL')
 
   return (
     <div className="ag-screen ag-screen--baseball btl sxr">

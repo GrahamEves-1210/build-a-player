@@ -24,17 +24,17 @@ export function CountBig({ b, s, o }) {
     <span className="sxcb" aria-label={`${b} and ${s}, ${o} out`}>
       <b key={`${b}-${s}`}>{b}-{s}</b>
       <span className="sxcb-o">
-        <small>{o} OUT</small>
+        <small key={`o${o}`}>{o} OUT</small>
         <span className="sxcb-pips">{[0, 1].map(i => <i key={i} className={i < o ? 'is-on' : ''} />)}</span>
       </span>
     </span>
   )
 }
 // a side of the score bug: the player's own avatar and name (no club marks: the players aren't clubs)
-export function BugName({ name, cos = null, uid = null, self = false }) {
+export function BugName({ name, cos = null, uid = null, self = false, seat = null }) {
   return (
     <span className={`sxbn${self ? ' is-me' : ''}`}>
-      <AvatarBadge name={name} cos={cos} uid={uid} self={self} size={24} className="cp-avb" />
+      <span className="sxring" style={{ '--seat': seat }}><AvatarBadge name={name} cos={cos} uid={uid} self={self} size={24} className="cp-avb" /></span>
       <span className="sxbn-n"><NameTag name={name || 'Guest'} cos={cos} uid={uid} self={self} plate={false} link={false} /></span>
     </span>
   )
@@ -63,7 +63,7 @@ export function Banner({ outcome, verdict = null, why = null, tone = 'even', sub
 export function RoleStrip({ title, mine = false, avatar = null, line = null, bases, color, anim, status = null, onSeat }) {
   return (
     <div className={`sxrole${mine ? ' is-me' : ''}`}>
-      <Diamond bases={bases} color={color} anim={anim} />
+      <Diamond bases={bases} color={color} anim={anim} tight />
       <button type="button" className="sxrole-who" onClick={onSeat} aria-label="The players' cards">
         <span className="sxrole-title">{avatar}<b>{title}</b>{status && <em>{status}</em>}</span>
         {line && <span className="sxrole-line">{line}</span>}
@@ -73,7 +73,7 @@ export function RoleStrip({ title, mine = false, avatar = null, line = null, bas
 }
 
 // the next step, in two or three words; a coaching line on a first game; the other player's state; the pick clock
-export function Prompt({ text, tone = 'go', coach = null, opp = null, clock = null }) {
+export function Prompt({ text, tone = 'go', coach = null, ticker = null, opp = null, clock = null }) {
   return (
     <div className={`sxpr is-${tone}`}>
       <span className="sxpr-row">
@@ -85,6 +85,7 @@ export function Prompt({ text, tone = 'go', coach = null, opp = null, clock = nu
           </span>
         )}
       </span>
+      {ticker && <span className="sxpr-ticker">{ticker}</span>}
       {coach && <span className="sxpr-coach">{coach}</span>}
       {clock && (
         <span className={`sxpr-clock${clock.low ? ' is-low' : ''}`} aria-label={`${clock.secs} seconds to pick`}>
