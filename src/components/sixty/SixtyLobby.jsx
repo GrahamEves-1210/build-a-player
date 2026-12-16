@@ -244,6 +244,13 @@ export default function SixtyMode({ kit, user, onExit }) {
       return
     }
     const clean = [cleanSixty(cards, match.code, match.vid), cleanSixty(botCards(match.code, 'cpu', CPU_SKILL), match.code, 'cpu')]
+    // (dev: every chip placed has to be one the room would replay; a mismatch between the wheel and core.js is a bug)
+    if (import.meta.env.DEV) {
+      const lost = ['bat', 'pit'].flatMap(side => Object.entries(cards[side] ?? {}).filter(([t, c]) => c && clean[0][side][t]?.qbFull !== c.qbFull).map(([t, c]) => `${side}.${t} ${c.qbFull}`))
+      window.__sixtyCheck = { placed: ['bat', 'pit'].reduce((n, side) => n + Object.values(cards[side] ?? {}).filter(Boolean).length, 0), lost }
+      if (lost.length) console.error('[sixty] chips the room would not accept:', lost.join(', '))
+      else console.info('[sixty] every chip checks out against core.js legalSlotsOrdered')
+    }
     const engineCards = [cardOf(clean[0], me.name), cardOf(clean[1], 'CPU')]
     const state = newMatch({ seed: match.code, cards: engineCards })
     setMatch(m => ({ ...m, clean, cards: engineCards, home: state.home, state }))
