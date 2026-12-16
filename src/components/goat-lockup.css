@@ -50,3 +50,9 @@
    around him. (Tried on the page and dropped: the rim alone, still too dark on a phone; a patch of the icon's striped
    field behind him, which read as a green glow and fought the site's own green.) */
 .goat-lock .gl-goat { filter: brightness(1.4) contrast(1.04) drop-shadow(0 0 .6px rgba(214,222,232,.9)); }
+
+/* the figure tester (dev server only: GoatLockup.jsx) */
+.gl-test { position: fixed; left: 8px; bottom: calc(var(--web-rail, 0px) + 96px); z-index: 9999; display: flex; gap: 4px; }
+@media (max-width: 768px) { .gl-test { left: 50%; transform: translateX(-50%); bottom: calc(var(--web-rail, 0px) + 84px); } .gl-test button { padding: 7px 8px; white-space: nowrap; } }
+.gl-test button { font: 13px/1 'Bebas Neue', sans-serif; letter-spacing: .08em; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(8,10,14,.9); color: #cfd5d2; cursor: pointer; text-align: left; }
+.gl-test button.is-on { background: #62E29F; color: #06140c; border-color: #62E29F; }

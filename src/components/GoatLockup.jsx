@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import './goat-lockup.css'
 
 // The website's logo on Home (owner 12-16: "on menu enlarge text and use the goat mascot over the text placed
@@ -26,14 +28,26 @@ const Pic = ({ name, file = name, alt = '' }) => {
   return <img className={`gl-${name}`} src={`/brand/goat/${file}-${p.widths[0]}.webp`} srcSet={set(file, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
 }
 
+// The tester (owner 12-16: "add toggle for them"): the dev server only, a small switch pinned to the corner that swaps
+// the figure and remembers the pick on this device. The built site never draws it and always shows FIGURE.
+const FIGURES = [['goat', 'GOAT'], ['goat-gray', 'GREY HEAD'], ['goat-brown', 'BROWN HEAD'], ['qb', 'HELMET']]
+const TEST = import.meta.env.DEV, KEY = 'bap_dev_lockup_figure'
+const saved = () => { try { const v = localStorage.getItem(KEY); return FIGURES.some(f => f[0] === v) ? v : FIGURE } catch { return FIGURE } }
+
 export default function GoatLockup({ name = 'Build A Player' }) {
+  const [fig, setFig] = useState(TEST ? saved : FIGURE)
+  const pick = v => { setFig(v); try { localStorage.setItem(KEY, v) } catch {} }
   return (
     <div className="goat-lock" role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
       <Pic name="badge-bolt" />
-      <Pic name="goat" file={FIGURE} />
+      <Pic name="goat" file={fig} key={fig} />
       <Pic name="badge-arm" />
       <Pic name="stack" alt={name} />
       <Pic name="badge-brain" />
+      {TEST && createPortal(
+        <div className="gl-test" role="group" aria-label="Lockup figure (dev)">
+          {FIGURES.map(([v, label]) => <button key={v} type="button" className={v === fig ? 'is-on' : ''} onClick={() => pick(v)}>{label}</button>)}
+        </div>, document.body)}
     </div>
   )
 }
