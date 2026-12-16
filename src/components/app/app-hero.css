@@ -94,6 +94,11 @@ html.is-app .ovh-hub .apx .apx-art--build .ag-figure {
   height: var(--fig-h) !important; width: calc(var(--fig-h) * .869) !important; margin-left: calc(var(--fig-h) * -.4345) !important;
   bottom: calc(var(--apx-cap) + var(--apx-foot) + 14px + var(--fig-h) * var(--fig-o, 0)) !important;
 }
+/* the receivers' and the DB's figures are drawn bigger than their box (1.18 up from the feet, 1.05 about the centre:
+   STACK_MASK), so the box is that much smaller here and the ball, the hands and the helmet stay under the title banner
+   (they were tucked behind it) */
+html.is-app .ovh-hub .apx .apx-art--build :is(.ag-figure--wr, .ag-figure--te) { --fig-h: calc((100cqh - var(--apx-top) - var(--apx-cap) - var(--apx-foot) - 18px) / 1.18); }
+html.is-app .ovh-hub .apx .apx-art--build .ag-figure--db { --fig-h: calc((100cqh - var(--apx-top) - var(--apx-cap) - var(--apx-foot) - 18px) / 1.05); }
 /* basketball's figure is drawn arms out on a near-square sheet: a square box, as wide as the card allows */
 html.is-app .ovh-hub .apx .apx-art--build .ag-figure--nba { --fig-w: min(var(--fig-h) * 1.04, 100cqw - 24px); width: var(--fig-w) !important; margin-left: calc(var(--fig-w) / -2) !important; }
 html.is-app .ag-home--bucket.ovh-hub .apx::after { box-shadow: inset 0 0 0 2px #8a94a3, inset 0 0 0 4px #05080b, inset 0 0 0 5.5px #c2611f; }
