@@ -9348,3 +9348,16 @@ html:is(.is-app, .app-look) .ag-home .ag-sport-thumb { box-shadow: inset 0 1px 0
 html:is(.is-app, .app-look) .panel-right .simp-grade-circle { width: 34px !important; height: 34px !important; min-width: 34px !important; font-size: 15px !important; font-weight: 800 !important; letter-spacing: 0 !important; }
 /* four live sports (baseball on): four equal tiles; the narrow fourth was for the locked "coming" tile */
 .ag-home .ag-sport.ag-sport--four:not(:has(.ag-sport-btn.is-soon)) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+/* ── The app's 13px floor in the modes (CLAUDE.md: text at 13px or more). Where the audit of 12-15 found type under
+   it: Salary Cap's top builds (names 11.5, the stat line 10, the spare cash 11), the online record's labels (10.5 to
+   12), Squad Builder's result labels and board notes (10.5 to 12.5) and Career's week numbers (11). The app only; the
+   website's own pages keep their sizes. ── */
+html.is-app :is(.sc-lb-name, .sc-lb-name .nt, .sc-lb-ovr, .sc-lb-spare) { font-size: 13px; }
+html.is-app .sc-lb-stat { font-size: 13px !important; }
+html.is-app :is(.ol-line small, .ol-cell small) { font-size: 13px; letter-spacing: .9px; }
+html.is-app .ol-form--empty { font-size: 13px; }
+html.is-app .ol-tier:not(.ol-tier--lg) { font-size: 13px; }
+html.is-app .sq-stats small { font-size: 13px; letter-spacing: .9px; }
+html.is-app :is(.sq-mates-pos, .sq-mate-who small, .sq-board-note, .sq-bench, .sq-spot-ovr) { font-size: 13px; }
+html.is-app .ag-week-n { font-size: 13px; }
