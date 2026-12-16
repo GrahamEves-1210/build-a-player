@@ -56,6 +56,7 @@ if 'cut' in C:                                                                  
     cm = np.zeros((H, W), np.uint8)
     for poly in C['cut']: cv2.fillPoly(cm, [np.int32(poly)], 1)
     ref[(cv2.dilate(cm, np.ones((7, 7), np.uint8)) > 0) & (cv2.dilate(lens, np.ones((3, 3), np.uint8)) == 0) & ~skin & (V > 30)] = (22, 21, 20)
+    ref[(cv2.dilate(lens, np.ones((9, 9), np.uint8)) > 0) & ~skin] = (22, 21, 20)          # ...and its pale rim, which showed through the lens's soft edge
 lens = cv2.GaussianBlur(lens, (0, 0), 1.0)
 a = (reg > 0).astype(np.float32); a[bg | shell | teal | red] = 0
 if C.get('nowhite'): a[(V > 170) & (Sv < 40)] = 0
@@ -86,7 +87,6 @@ if C['face'] != 'own':                                                          
     keep = np.zeros_like(a)
     if 'mouth' in C: my0, mx0 = C['mouth'][1], C['mouth'][0]; keep[my0:my0 + 170, mx0:mx0 + 230] = 1
     a = a * np.maximum(solid, keep)
-if fig in ('dl', 'lb', 'db', 'k'): rgb = rgb * (1 - 0.82 * cv2.GaussianBlur((V < 110).astype(np.float32), (0, 0), 1.2)[..., None])   # (the black gear only: a white strap keeps its colour)                                       # (owner 12-16: these facemasks darker)
 bx0, by0, bw, bh = cv2.boundingRect(OUT)
 out = np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8)[by0:by0 + bh, bx0:bx0 + bw]
 cv2.imwrite(f'public/fig3d/{fig}/front.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 95])
