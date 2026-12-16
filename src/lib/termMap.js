@@ -349,6 +349,10 @@ export const TERM_MAP = [
   [/\bNCAA\b/g, 'college', LEAGUE_NAME],
   [/ \((NFL|NBA|MLB)\)/g, '', LEAGUE_NAME],
   [/\b(NFL|NBA|MLB)\b(?= [A-Z][a-z])/g, 'Pro', LEAGUE_NAME],
+  // (a league as a line's label, beside "Football: …" in the patch notes: its sport, not a lowercase "pro:")
+  [/^(NFL|NBA|MLB)(?=: )/, m => ({ NFL: 'Football', NBA: 'Basketball', MLB: 'Baseball' })[m], LEAGUE_NAME],
+  // (a league opening a line starts it with a capital: "Pro rosters updated", not "pro rosters updated")
+  [/^(NFL|NBA|MLB)\b(?= [a-z])/, 'Pro', LEAGUE_NAME],
   [/\b(NFL|NBA|MLB)\b/g, (m, x, i, s) => (/[a-z]/.test(s) ? 'pro' : 'PRO'), LEAGUE_NAME],
 ]
 
