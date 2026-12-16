@@ -52,7 +52,8 @@ export function drawHud(ctx, st, view, now, o = {}) {
   scoreBug(ctx, st, view, now, o)
   const role = st.roleOf()
   // the pitch tracker: this plate appearance's pitches (from the pitcher's side, mirrored to his camera)
-  miniTracker(ctx, st, w - 82, 8, 74, role === 'pit')
+  // (top right, under the park's own scoreboard; away while a ball's in play, when the exit velocity has the room)
+  if (!(r && r.res.kind === 'play' && now >= r.at)) miniTracker(ctx, st, w - 80, 54, 70, role === 'pit')
   const p = st.p
   // the radar: the speed on the board as soon as it's out of his hand
   if (p && now >= p.rel + 120 && (!r || now < r.at + 1400)) radar(ctx, 46, h - 92, p.path.mph, { w: 72, h: 28, size: 20 })
@@ -105,7 +106,7 @@ function scoreBug(ctx, st, view, now, o) {
   for (let i = 0; i < 2; i++) { ctx.fillStyle = i < s.outs ? '#f2f2ee' : 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(x0 + 183 + i * 10, y + 29, 3.2, 0, 6.2832); ctx.fill() }
   // under it: the pitcher's pitch count, the connection tags (only WEAK and RECONNECTING take a colour)
   const Pt = pitSeat(s)
-  const sub = [`PITCHES ${s.pitches[Pt]}`]
+  const sub = [`${s.pitches[Pt]} ${s.pitches[Pt] === 1 ? 'PITCH' : 'PITCHES'}`]
   ctx.font = `13px ${LABEL}`
   ctx.fillStyle = 'rgba(6,9,13,.72)'; rr(ctx, x0, y + hh + 2, ctx.measureText(sub.join('  ')).width + 18, 15, 3); ctx.fill()
   text(ctx, sub.join('  '), x0 + 6, y + hh + 10, { font: LABEL, size: 13, align: 'left', color: DIM, track: 0.8 })

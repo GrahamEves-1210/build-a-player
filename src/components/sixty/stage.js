@@ -62,7 +62,9 @@ export function makeStage({ me = 0, code = '' } = {}) {
       // gets there (the batter's own screen is on time: he's the one swinging)
       const lag = this.roleOf() === 'bat' ? 0 : 280
       const rel = go + lag + T.WINDUP
-      this.p = { path, go: go + lag, rel, plate: rel + path.T, pn: path.pn, type: path.type }
+      // (the pitcher's own screen: a leg already up from holding PITCH carries on into the delivery)
+      this.p = { path, go: go + lag, rel, plate: rel + path.T, pn: path.pn, type: path.type, lift: !!this.hold }
+      this.hold = null
       this.sw = null; this.r = null; this.win = null
       if (this.s && this.s.count.b === 0 && this.s.count.s === 0) this.pitches = []
     },
@@ -261,7 +263,7 @@ export function drawStage(ctx, st, view, now) {
   const trot = inPlayNow && r.res.play?.kind === 'HR' && a > 2.3
   if (trot) { C = trotCam(view, a); camKind = 'trot' }
   else if (inPlayNow) { C = playCam(view, r.res.contact?.phi ?? 0); camKind = 'play' }
-  else if (role === 'bat') { C = batCam(view); camKind = 'bat' }
+  else if (role === 'bat' || (role === 'watch' && st.watchCam === 'bat')) { C = batCam(view); camKind = 'bat' }
   else { C = pitCam(view, hand); camKind = 'pit' }
   const home = teamOf(S0.home)
   // the cut to the high angle: a quick push in as it lands (the camera finding the ball), never under Reduce Motion
@@ -442,9 +444,11 @@ function zoneFrame(ctx, C, st) {
 function pitcherPose(st, now, ph, camKind, hand, S0) {
   const p = st.p, r = st.r, slide = S0.bases.some(Boolean)
   let f = 0
-  if (ph === 'wind') f = 0.68 * clamp((now - p.go) / T.WINDUP, 0, 1)
+  if (ph === 'wind') f = p.lift ? lerp(0.3, 0.68, clamp((now - p.go) / T.WINDUP, 0, 1)) : 0.68 * clamp((now - p.go) / T.WINDUP, 0, 1)
   else if (p && ph !== 'set') f = lerp(0.68, 1, prog(now - p.rel, 0, 520))
   let pose = ph === 'set' ? BP.set : pitchPose(f, hand, { slide })
+  // holding PITCH on his own screen: he comes set and the leg comes up (the delivery's first third), and holds there
+  if (ph === 'set' && st.hold && !st.r) pose = pitchPose(0.3 * easeOut(clamp((now - st.hold.at) / 450, 0, 1)), hand, { slide })
   let turn = 0, lift = 0
   if (r && now >= r.at) {
     const a = now - r.at, k = r.res.kind, ended = r.after && r.before && r.after.pa > r.before.pa

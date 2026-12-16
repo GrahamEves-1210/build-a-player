@@ -155,10 +155,13 @@ export function wrapNet(net) {
 // ... → final. The CPU takes its calls after a beat of thought and swings with a ±45 ms spread.
 //   cards: [Card, Card] by seat (rules.js Card); names; me: the device's seat; seats: extra seat fields (cards for the
 //   desktop's columns: the clean builds). o.fast: the dev harness's short beats (never in a real game)
-export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, secret: secret0 = null, cards, names = ['Guest', 'CPU'], me = 0, home, seats = [], cpuSkill = 45, fast = false }) {
+export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, secret: secret0 = null, cards, names = ['Guest', 'CPU'], me = 0, home, seats = [], cpuSkill = 45, fast = false, watch = false }) {
   const subs = new Set()
   const secret = secret0 ?? `${seed}:practice`
-  const cpu = 1 - me
+  // watch (dev): the CPU on both sides, this device a spectator
+  const cpu = watch ? -1 : 1 - me
+  const isCpu = seat => watch || seat === cpu
+  let chatAt = 0, emoteAt = 0
   const rc = seeded(`${secret}:cpu`)
   let s = newMatch({ seed, cards, home })
   let w = null, until = 0, calls = null, pc = null, bc = null, path = null, rolls = null, goAt = 0, swing = null, resolved = false
@@ -166,10 +169,11 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
   const K = fast ? 0.5 : 1
   const emit = m => queueMicrotask(() => { if (closed) return; for (const f of subs) { try { f(m) } catch (e) { if (import.meta.env?.DEV) setTimeout(() => { throw e }) } } })
   const later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); if (!closed) fn() }, Math.max(0, ms)); timers.add(id); return id }
-  const roleOf = seat => (!w ? null : seat === w.pit ? 'pit' : 'bat')
+  const roleOf = seat => (seat === 'watch' ? 'watch' : !w ? null : seat === w.pit ? 'pit' : 'bat')
+  if (watch) me = 'watch'
   const snapshot = () => ({
     t: 'room', phase: s.phase === 'over' ? 'over' : 'game', code: seed, practice: true, you: me,
-    seats: [0, 1].map(i => ({ name: names[i], away: false, cpu: i === cpu, ...(seats[i] ?? {}) })),
+    seats: [0, 1].map(i => ({ name: names[i], away: false, cpu: isCpu(i), ...(seats[i] ?? {}) })),
     state: s, open: w && !calls?.go ? { pn: w.pn, until, role: roleOf(me), win: w } : null,
     clock: { now: nowMs(), cap: T.CAP },
   })
@@ -180,17 +184,19 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
     emit(S.open(pn, until, roleOf(me), w))
     // the CPU's call, after a look in (a beat longer with men on, or two strikes)
     const think = (700 + rc() * 1500 + (w.bases.some(Boolean) ? 500 : 0) + (w.count.s === 2 ? 400 : 0)) * K
-    const side = roleOf(cpu)
-    later(think, () => {
-      if (!calls || w.pn !== pn || calls[side]) return
-      calls[side] = side === 'pit' ? cpuPitch(s, rc) : cpuBat(s, rc)
-      emit(S.locked(pn, side)); maybeGo()
-    })
+    for (const side of ['pit', 'bat']) {
+      if (!isCpu(side === 'pit' ? w.pit : w.bat)) continue
+      later(think * (side === 'bat' && watch ? 0.8 : 1), () => {
+        if (!calls || w.pn !== pn || calls[side]) return
+        calls[side] = side === 'pit' ? cpuPitch(s, rc) : cpuBat(s, rc)
+        emit(S.locked(pn, side)); maybeGo()
+      })
+    }
     // the pitch clock: the pitcher throws the catcher's sign; the batter keeps his last call
     later(T.CALL_MS, () => {
       if (!calls || w.pn !== pn || calls.go) return
       const mine = roleOf(me)
-      if (!calls[mine]) {
+      if (mine !== 'watch' && !calls[mine]) {
         calls[mine] = mine === 'pit' ? signFor(s, seed) : (lastBat ?? { sit: 'ANY', look: 'ANY', swing: 'contact', send: false })
         emit(S.locked(pn, mine))
       }
@@ -212,7 +218,7 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
       emit(S.pitch(pn, goAt, pathOf(path)))
       const plate = goAt + T.WINDUP + path.T
       const due = () => { if (w?.pn === pn) resolve() }
-      if (roleOf(cpu) === 'bat') {
+      if (isCpu(w.bat)) {
         swing = cpuSwing(s, bc, path, rc, { sd: cpuSkill })
         later(plate - nowMs() + 60, due)
       } else later(plate - nowMs() + T.RESOLVE_PAD, due)
@@ -261,8 +267,16 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
           resolve()
           break
         }
+        // an emote (one every 2 s) and a quick-chat line (between plate appearances), back to this device
+        case 'emote': { const t = nowMs(); if (watch || typeof m.e !== 'string' || t - emoteAt < 2000) return; emoteAt = t; emit({ t: 'emote', seat: me, e: m.e }); break }
+        case 'chat': {
+          const t = nowMs()
+          if (watch || !Number.isInteger(m.q) || m.q < 0 || m.q > 15 || t - chatAt < 2000) return
+          if (s.phase === 'play' && ((path && !resolved) || s.count.b || s.count.s)) return
+          chatAt = t; emit({ t: 'chat', seat: me, name: names[me], q: m.q }); break
+        }
         case 'quit': {
-          if (s.phase !== 'play') return
+          if (s.phase !== 'play' || watch) return
           s = forfeit(s, me)
           for (const id of timers) clearTimeout(id); timers.clear()
           emit(S.final(s, boxScore(s), secret))

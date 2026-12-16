@@ -11,6 +11,8 @@ import { spectrumColor } from '../../lib/gradeColors.js'
 import { PITCH_LOOK } from './stage.js'
 import { cellWords } from './hud.js'
 
+// SIXTY FEET's quick chat (the room relays the index, 0-15): what players really say to each other between at-bats
+export const QUICK_SX = ['Good luck', 'Good game', 'Nice hit', 'Nice pitch', 'Good at-bat', 'Good eye', 'Got me there', 'Tough pitch', 'Close one', 'Well played', 'Rematch?', 'One more']
 const TRAIT_OF = { FB: 'fastball', SL: 'slider', CB: 'curveball', CH: 'changeup', CT: 'cutter' }
 const KEY_CELLS = { q: 0, w: 1, e: 2, a: 3, s: 4, d: 5, z: 6, x: 7, c: 8 }
 const BAND = [0.68, 0.86]           // the meter's green band: let go in it
@@ -47,7 +49,7 @@ function ZoneGrid({ value, onPick, mirror, chase = false, hand = 1, label }) {
 }
 
 // ── The pitcher ──────────────────────────────────────────────────────────────
-export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliver, onIbb, keys, oppName, oppLocked, secs }) {
+export function PitcherPanel({ win, card, ars, draft, setDraft, sign, locked, onDeliver, onIbb, onHold, keys, oppName, oppLocked, secs }) {
   const hand = win.hand
   const [m, setM] = useState({ phase: 'idle' })
   const mRef = useRef(m); mRef.current = m
@@ -87,6 +89,8 @@ export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliv
   if (m.phase === 'ring' && now > m.closeAt + RING_OK + 40) setTimeout(() => { const k = mRef.current; if (k.phase === 'ring') finish(k, 0, 'LATE') }, 0)
   // a new pitch: the meter resets
   useEffect(() => { setM({ phase: 'idle' }) }, [win.pn])
+  // the pitcher on the canvas: holding PITCH, he comes set and the leg comes up
+  useEffect(() => { onHold?.(m.phase === 'idle' ? null : m.phase === 'hold' ? { at: m.at } : undefined) }, [m.phase]) // eslint-disable-line react-hooks/exhaustive-deps
   // keys
   useEffect(() => {
     if (!keys) return
@@ -122,7 +126,7 @@ export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliv
           return (
             <button key={t} type="button" className={`sx-chip${draft.type === t ? ' is-on' : ''}`} onClick={() => set({ type: t })} style={{ '--pc': L.col }}>
               <span className="sx-chip-top"><b>{L.short}</b><Grade v={card?.[TRAIT_OF[t]] ?? (t === 'CH' ? 2 : null)} /></span>
-              <span className="sx-chip-sub">{sign === t ? 'THE SIGN' : L.name}</span>
+              <span className="sx-chip-sub">{sign === t ? 'SIGN ' : ''}{ars?.[t] ? `${Math.round(ars[t].mph)}${sign === t ? '' : ' MPH'}` : L.short}</span>
               {keys && <kbd>{i + 1}</kbd>}
             </button>
           )
@@ -149,14 +153,16 @@ export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliv
           >
             {m.phase === 'idle' && !locked && <span className={`sx-go-word${keys ? ' is-keys' : ''}`}>{keys ? 'HOLD SPACE TO PITCH' : 'HOLD TO PITCH'}</span>}
             {(m.phase === 'hold' || m.phase === 'ring') && (
-              <span className="sx-meter" aria-hidden="true">
-                <span className="sx-meter-band" style={{ left: `${BAND[0] * 100}%`, width: `${(BAND[1] - BAND[0]) * 100}%` }} />
-                <span className="sx-meter-fill" style={{ width: `${fill * 100}%` }} />
-                {m.phase === 'ring' && <span className="sx-ring" style={{ '--k': ringLeft }} />}
-              </span>
+              <>
+                <span className="sx-meter" aria-hidden="true">
+                  <span className="sx-meter-band" style={{ left: `${BAND[0] * 100}%`, width: `${(BAND[1] - BAND[0]) * 100}%` }} />
+                  <span className="sx-meter-fill" style={{ width: `${fill * 100}%` }} />
+                </span>
+                <span className={`sx-ring${m.phase === 'ring' ? ' is-on' : ''}`} style={{ '--k': ringLeft }} aria-hidden="true" />
+              </>
             )}
-            {m.phase === 'hold' && <span className="sx-go-word is-small">LET GO IN THE GREEN</span>}
-            {m.phase === 'ring' && <span className="sx-go-word is-small">TAP AS THE RING CLOSES</span>}
+            {m.phase === 'hold' && <span className="sx-go-word is-small">LET GO ON GREEN</span>}
+            {m.phase === 'ring' && <span className="sx-go-word is-small">TAP AS IT CLOSES</span>}
             {(m.phase === 'done' || locked) && <span className="sx-go-word">{m.word ?? 'LOCKED'}</span>}
           </button>
         </div>
@@ -166,7 +172,7 @@ export function PitcherPanel({ win, card, draft, setDraft, sign, locked, onDeliv
 }
 
 // ── The hitter ───────────────────────────────────────────────────────────────
-export function BatterPanel({ win, pitCard, draft, setDraft, locked, onLock, keys, oppName, oppLocked, secs }) {
+export function BatterPanel({ win, pitCard, ars, draft, setDraft, locked, onLock, keys, oppName, oppLocked, secs }) {
   const set = patch => !locked && setDraft(d => ({ ...d, ...patch }))
   useEffect(() => {
     if (!keys) return
@@ -191,14 +197,14 @@ export function BatterPanel({ win, pitCard, draft, setDraft, locked, onLock, key
       </div>
       <div className="sx-chips" role="group" aria-label="Sit on">
         <button type="button" className={`sx-chip is-any${draft.sit === 'ANY' ? ' is-on' : ''}`} onClick={() => set({ sit: 'ANY' })}>
-          <span className="sx-chip-top"><b>ANY</b></span><span className="sx-chip-sub">NOTHING</span>{keys && <kbd>1</kbd>}
+          <span className="sx-chip-top"><b>ANY</b></span><span className="sx-chip-sub">PITCH</span>{keys && <kbd>1</kbd>}
         </button>
         {win.arsenal.map((t, i) => {
           const L = PITCH_LOOK[t]
           return (
             <button key={t} type="button" className={`sx-chip${draft.sit === t ? ' is-on' : ''}`} onClick={() => set({ sit: t })} style={{ '--pc': L.col }}>
               <span className="sx-chip-top"><b>{L.short}</b><Grade v={pitCard?.[TRAIT_OF[t]] ?? (t === 'CH' ? 2 : null)} /></span>
-              <span className="sx-chip-sub">{L.name}</span>
+              <span className="sx-chip-sub">{ars?.[t] ? `${Math.round(ars[t].mph)} MPH` : L.short}</span>
               {keys && <kbd>{i + 2}</kbd>}
             </button>
           )

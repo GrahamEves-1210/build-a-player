@@ -16,12 +16,13 @@ import { MLB_ATTR, BAT_TYPES, PIT_TYPES } from '../../data/mlb-attrs.js'
 import { valToGrade } from '../../utils/simulation.js'
 import { spectrumColor } from '../../lib/gradeColors.js'
 import { T } from '../../lib/sixty/tune.js'
-import { batSeat, pitSeat } from '../../lib/sixty/rules.js'
+import { batSeat, pitSeat, arsenalFor } from '../../lib/sixty/rules.js'
+import { EMOTES } from '../../lib/blacktopCore.js'
 import { signFor, wrapNet, practiceRoom } from '../../lib/sixty/net.js'
 import { boxScore } from '../../lib/sixty/rules.js'
 import { makeStage, drawStage, batCam, aimAt, bookAdd, PITCH_LOOK, CELEB_MS } from './stage.js'
 import { drawHud } from './hud.js'
-import { PitcherPanel, BatterPanel } from './calls.jsx'
+import { PitcherPanel, BatterPanel, QUICK_SX } from './calls.jsx'
 import './sixty-game.css'
 
 const PIXEL_PT = 1.125   // the mini games' pixel look: a game pixel every 1.125 screen points, the HUD sharp over it
@@ -30,6 +31,8 @@ const teamOf = seat => (seat?.team && MLB_TEAMS.find(t => t.short === seat.team)
 const isDesk = () => typeof window !== 'undefined' && window.innerWidth >= 960 && window.innerHeight >= 620
 
 const nameOf = p => p?.name || (p?.cpu || p?.bot ? 'CPU' : 'Guest')
+// the two names as the screen shows them: two guests (or two of the same name) read GUEST and GUEST 2
+const namesOf = seats => { const n = [0, 1].map(i => nameOf(seats?.[i])); if (n[0].toUpperCase() === n[1].toUpperCase()) n[1] = `${n[1]} 2`; return n }
 export default function SixtyGame({ match, net: line, onEnd, source: given, onFinal, onLeave, onMessage, title = 'SIXTY FEET' }) {
   // the line: the one the lobby holds (online), practice on the device, or one handed in (the dev screen)
   const source = useMemo(() => given ?? (line ? wrapNet(line) : practiceRoom({
@@ -50,6 +53,9 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const [fin, setFin] = useState(null)
   const [net, setNet] = useState({})
   const [scout, setScout] = useState([])        // every reveal so far: THIS GAME
+  const [said, setSaid] = useState({})          // seat → { e?, q?, at }: the last emote or quick-chat line, for a moment
+  const [chatOpen, setChatOpen] = useState(false)
+  const [watchCam, setWatchCam] = useState('pit')
   const [desk, setDesk] = useState(isDesk)
   const [, setTick] = useState(0)
   const stRef = useRef(null)
@@ -76,7 +82,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
           const me = m.you === 'watch' ? 'watch' : (m.you ?? 0)
           meRef.current = me
           if (st.me !== me || st.code !== m.code) Object.assign(st, makeStage({ me, code: m.code }), { names: st.names })
-          st.names = m.seats.map((x, i) => x?.name || (i === me ? 'Guest' : 'Guest'))
+          st.names = namesOf(m.seats)
           setRoom({ seats: m.seats, you: me, practice: !!m.practice, code: m.code })
           // (a reconnect: the room's state as it stands, the open window with what's locked, a pitch in the air)
           if (m.state && (!st.r || st.r.applied)) { st.s = m.state; setS(m.state) }
@@ -113,6 +119,8 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
         case 'net': setNet(n => (n[m.seat] === 'away' ? n : { ...n, [m.seat]: m.q })); break
         case 'away': setNet(n => ({ ...n, [m.seat]: 'away' })); break
         case 'back': setNet(n => ({ ...n, [m.seat]: null })); break
+        case 'emote': if (Number.isInteger(m.seat) && EMOTES.includes(m.e)) { setSaid(x => ({ ...x, [m.seat]: { e: m.e, at: Date.now() } })); if (m.seat !== meRef.current) sfx('pop') } break
+        case 'chat': if (Number.isInteger(m.seat) && QUICK_SX[m.q]) { setSaid(x => ({ ...x, [m.seat]: { q: m.q, at: Date.now() } })); if (m.seat !== meRef.current) sfx('pop') } break
         default: break
       }
     })
@@ -280,27 +288,77 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const role = win ? (win.role ?? myRole()) : myRole()
   const B = s ? batSeat(s) : 0, Pt = s ? pitSeat(s) : 1
   const oppSeat = me === 'watch' ? 1 : 1 - me
-  const oppName = (room?.seats?.[oppSeat]?.name || 'Guest').toUpperCase()
+  const shown = namesOf(room?.seats)
+  const oppName = shown[oppSeat].toUpperCase()
   const secs = win ? Math.max(0, Math.ceil((win.until - performance.now()) / 1000)) : 0
   const oppLocked = win ? !!locks[role === 'pit' ? 'bat' : 'pit'] : false
   const panel = !s || !win || !draft || me === 'watch' || fin ? null
     : role === 'pit'
-      ? <PitcherPanel win={win} card={s.cards[Pt].pit} draft={draft} setDraft={setDraft} sign={draft.sign} locked={mine} onDeliver={deliver} onIbb={ibb} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
-      : <BatterPanel win={win} pitCard={s.cards[Pt].pit} draft={draft} setDraft={setDraft} locked={mine} onLock={lockBat} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
-  const myName = (room?.seats?.[me === 'watch' ? 0 : me]?.name || 'Guest').toUpperCase()
-  const waiting = !panel && s && !fin && me !== 'watch' ? (live ? (role === 'bat' ? (keys ? 'SWING: SPACE' : 'TAP ANYWHERE TO SWING') : 'THE PITCH') : s.phase === 'play' ? `${myName} ${role === 'bat' ? 'TO BAT' : 'ON THE MOUND'}` : '') : ''
+      ? <PitcherPanel win={win} card={s.cards[Pt].pit} ars={arsenalFor(s)} onHold={h => { if (stRef.current && h !== undefined) stRef.current.hold = h }} draft={draft} setDraft={setDraft} sign={draft.sign} locked={mine} onDeliver={deliver} onIbb={ibb} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
+      : <BatterPanel win={win} pitCard={s.cards[Pt].pit} ars={arsenalFor(s)} draft={draft} setDraft={setDraft} locked={mine} onLock={lockBat} keys={keys} oppName={oppName} oppLocked={oppLocked} secs={secs} />
+  const myName = shown[me === 'watch' ? 0 : me].toUpperCase()
+  const waiting = me === 'watch' && s && !fin ? (live ? 'THE PITCH' : `${shown[B].toUpperCase()} AT BAT, ${shown[Pt].toUpperCase()} ON THE MOUND`) : !panel && s && !fin ? (live ? (role === 'bat' ? (keys ? 'SWING: SPACE' : 'TAP ANYWHERE TO SWING') : 'THE PITCH') : s.phase === 'play' ? `${myName} ${role === 'bat' ? 'TO BAT' : 'ON THE MOUND'}` : '') : ''
   const swingCover = live && role === 'bat'
+  // The dugout strip, under the ballpark on a phone and over the call panel on a computer: the reactions, the quick
+  // chat (between plate appearances), a spectator's camera, and LEAVE (the lobby asks first and sends the quit: a
+  // forfeit online, nothing in practice). Never over the call panel's controls.
+  const chatOk = !!s && (s.phase !== 'play' || (!live && !s.count.b && !s.count.s))
+  const emote = e => { source.send({ t: 'emote', e }); haptic('light') }
+  const say = q => { source.send({ t: 'chat', q }); setChatOpen(false); sfx('send') }
+  useEffect(() => { if (!chatOk) setChatOpen(false) }, [chatOk])
+  useEffect(() => {
+    const ts = Object.values(said).map(x => x.at)
+    if (!ts.length) return
+    const left = Math.max(...ts) + 2800 - Date.now()
+    if (left <= 0) return
+    const id = setTimeout(() => setSaid(x => Object.fromEntries(Object.entries(x).filter(([, v]) => Date.now() - v.at < 2800))), left + 20)
+    return () => clearTimeout(id)
+  }, [said])
+  useEffect(() => { if (stRef.current) stRef.current.watchCam = watchCam }, [watchCam])
+  const leave = <button type="button" className="sx-leave" onClick={() => { sfx('tap'); onLeave?.() }}>LEAVE</button>
+  const strip = (
+    <div className="sx-strip">
+      {me !== 'watch' ? (
+        <>
+          <div className="sx-emotes" role="group" aria-label="Reactions">
+            {EMOTES.map(e => <button key={e} type="button" className="sx-emote" onClick={() => emote(e)} aria-label={`React ${e}`}>{e}</button>)}
+          </div>
+          <button type="button" className={`sx-chatbtn${chatOpen ? ' is-on' : ''}`} disabled={!chatOk} onClick={() => { sfx('tap'); setChatOpen(o => !o) }} aria-expanded={chatOpen}>CHAT</button>
+        </>
+      ) : (
+        <div className="sx-seg sx-camseg" role="group" aria-label="Camera">
+          <button type="button" className={watchCam === 'pit' ? 'is-on' : ''} onClick={() => setWatchCam('pit')}>MOUND CAM</button>
+          <button type="button" className={watchCam === 'bat' ? 'is-on' : ''} onClick={() => setWatchCam('bat')}>PLATE CAM</button>
+        </div>
+      )}
+      {leave}
+      {chatOpen && chatOk && (
+        <div className="sx-chatlist" role="menu" aria-label="Quick chat">
+          {QUICK_SX.map((line, q) => <button key={q} type="button" role="menuitem" onClick={() => say(q)}>{line.toUpperCase()}</button>)}
+        </div>
+      )}
+    </div>
+  )
+  // what each player said, for a moment, over the top of the ballpark (never over the zone)
+  const bubbles = (
+    <div className="sx-said" aria-live="polite">
+      {Object.entries(said).filter(([, v]) => Date.now() - v.at < 2800).map(([seat, v]) => (
+        <div key={seat} className="sx-bubble" style={{ '--sc': stRef.current?.colorOf?.(+seat) ?? '#fff' }}>
+          <b>{shown[+seat]?.toUpperCase()}</b>{v.e ? <span className="sx-bubble-e">{v.e}</span> : <span>{QUICK_SX[v.q]?.toUpperCase()}</span>}
+        </div>
+      ))}
+    </div>
+  )
   const canvasBlock = (
     <div className="sx-canvasbox" ref={box} onPointerDown={e => { if (swingCover) { e.preventDefault(); swingAt(e.timeStamp || performance.now()) } }}>
       <div className="sx-frame">
         <canvas ref={canvas} className="sx-canvas" aria-label={`${title}: the ballpark`} />
         <div className="sx-scan" aria-hidden="true" />
         <canvas ref={hudCanvas} className="sx-canvas sx-hud" aria-hidden="true" />
+        {bubbles}
       </div>
     </div>
   )
-  // (the lobby asks first and sends the quit: a forfeit online, nothing in practice)
-  const leave = <button type="button" className="sx-leave" onClick={() => { sfx('tap'); onLeave?.() }}>LEAVE</button>
   const panelBlock = (
     <div className={`sx-panelbox${live ? ' is-pitch' : ''}`}>
       {panel ?? <div className={`sx-panel is-wait${swingCover ? ' is-swing' : ''}`}><span className="sx-wait-word">{waiting || (fin ? 'FINAL' : s ? 'BETWEEN PITCHES' : 'LOADING THE PARK')}</span></div>}
@@ -309,20 +367,20 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const body = desk ? (
     <div className="sx-desk">
       <aside className="sx-col">
-        {s && room && <CardPlate seat={me === 'watch' ? 0 : me} s={s} seats={room.seats} label={me === 'watch' ? null : 'YOUR CARDS'} />}
-        {s && <ThisGame scout={scout} s={s} names={room?.seats?.map(x => x?.name || 'Guest') ?? []} />}
+        {s && room && <CardPlate seat={me === 'watch' ? 0 : me} s={s} name={shown[me === 'watch' ? 0 : me]} seats={room.seats} />}
+        {s && <ThisGame scout={scout} s={s} names={shown} />}
       </aside>
       <main className="sx-mid">{canvasBlock}</main>
       <aside className="sx-col is-right">
-        {leave}
+        {strip}
         {panelBlock}
-        {s && room && <CardPlate seat={oppSeat} s={s} seats={room.seats} />}
+        {s && room && <CardPlate seat={oppSeat} s={s} name={shown[oppSeat]} seats={room.seats} />}
       </aside>
     </div>
   ) : (
     <div className="sx-phone">
-      {leave}
       {canvasBlock}
+      {strip}
       {panelBlock}
     </div>
   )
@@ -336,9 +394,9 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
 }
 
 // ── Desktop: a player's two cards, grade by grade ─────────────────────────────
-function CardPlate({ seat, s, seats, label }) {
+function CardPlate({ seat, s, seats, name: name0, label }) {
   const c = s.cards[seat], chips = seats?.[seat]?.cards
-  const name = (seats?.[seat]?.name || 'Guest').toUpperCase()
+  const name = (name0 || seats?.[seat]?.name || 'Guest').toUpperCase()
   const row = (t, v, chip) => (
     <li key={t} className="sx-tr">
       <span className="sx-tr-k">{MLB_ATTR[t]?.shortLabel ?? t}</span>

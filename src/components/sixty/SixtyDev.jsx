@@ -4,6 +4,7 @@
 //   &seed=ABC123                the same cards and rolls again
 //   &home=0|1                   who bats last (0: this device, which then pitches the top of the 1st)
 //   &fast=1                     shorter beats between pitches
+//   &watch=1                    a spectator's screen: the CPU on both sides
 //   &room=ABC123&vid=..&key=..  a real SixtyRoom instead (VITE_LIVE_URL=ws://localhost:8787 for wrangler dev)
 // Never in a build: main.jsx only loads it under import.meta.env.DEV.
 import { useMemo, useState } from 'react'
@@ -24,6 +25,7 @@ export default function SixtyDev() {
     const home = q.get('home') === '0' ? 0 : q.get('home') === '1' ? 1 : undefined
     // (the lobby's match, as SixtyLobby hands it over; &fast=1 runs the room here with short beats instead)
     const cards = clean.map((c, i) => cardOf(c, names[i]))
+    if (q.get('watch') === '1') return practiceRoom({ seed, cards: clean.map((c, i) => cardOf(c, names[i])), names: ['CPU', 'CPU 2'], home, seats: clean.map(c => ({ cards: c })), watch: true, fast: q.get('fast') === '1' })
     if (q.get('fast') !== '1') return { match: { practice: true, code: seed, seat: 0, players: [{ name: names[0] }, { name: 'CPU', cpu: true, bot: true }], cards, clean, home, secret: `${seed}:dev` } }
     return practiceRoom({ seed, cards, names, me: 0, home, seats: clean.map(c => ({ cards: c })), fast: true })
   }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
