@@ -345,7 +345,8 @@ export function park(ctx, view, C, o = {}) {
     const q = upright(C, a.x * ka, a.z * ka, b.x * kb, b.z * kb, WALL_H, 13)
     if (q) list.push({ d: (q[0].d + q[1].d) / 2 + 2, draw: () => { ctx.fillStyle = '#0a1a12'; ctx.beginPath(); quad(ctx, q); ctx.fill() } }) }
   // the scoreboard's frame, up behind right-centre (its lights are drawn live: scoreboard())
-  { const q = upright(C, 22, 150, 52, 140, 17, 31)
+  // (o.noBoard: left out, for a camera that would cut it at the picture's edge)
+  { const q = o.noBoard ? null : upright(C, 22, 150, 52, 140, 17, 31)
     if (q) list.push({ d: (q[0].d + q[1].d) / 2, draw: () => { ctx.fillStyle = '#05080b'; ctx.beginPath(); quad(ctx, q); ctx.fill(); ctx.strokeStyle = '#1b232b'; ctx.lineWidth = Math.max(1, 0.4 * q[0].s); ctx.stroke() } }) }
   // the stands round foul ground: the lower bowl, a gap, the upper deck over it
   const lower = crowdPic(team, 26, 31, 1024, mode, seat, o.lite ? 1 : 2), upper = crowdPic(team, 20, 17, 1024, mode, seat)
@@ -388,7 +389,7 @@ function clipLines(pts) {
 // A camera at rest: the whole park painted once and stamped. key: anything that changes it
 export function staticPark(ctx, view, C, key, o = {}) {
   C.empty = !!(o.empty || view.empty)
-  layer(ctx, view, `bb|${key}|${C.x}|${C.y}|${C.z}|${C.F}|${C.cy}|${C.yaw}|${C.pitch}|${(o.team ?? []).join()}|${o.empty ? 1 : 0}`, x => park(x, view, C, o))
+  layer(ctx, view, `bb|${key}|${C.x}|${C.y}|${C.z}|${C.F}|${C.cy}|${C.yaw}|${C.pitch}|${(o.team ?? []).join()}|${o.empty ? 1 : 0}|${o.noBoard ? 1 : 0}`, x => park(x, view, C, o))
 }
 
 // ── The men ─────────────────────────────────────────────────────────────────
@@ -938,7 +939,7 @@ export function scoreboard(ctx, C, s, words = null) {
   const a = P(C, 22, 31, 150), b = P(C, 52, 31, 140), c = P(C, 52, 17, 140), d = P(C, 22, 17, 150)
   if (!a.ok || !b.ok || !c.ok || !d.ok) return
   const L = Math.min(a.x, d.x), R = Math.max(b.x, c.x), T = Math.min(a.y, b.y), B = Math.max(c.y, d.y)
-  if (R - L < 14 || R < 0 || L > 360) return
+  if (R - L < 14 || R < 0 || L > C.vx * 2) return   // (C.vx * 2: the picture's width, 360 in the mini games)
   const w = R - L, h = B - T
   ctx.fillStyle = '#0a1016'; ctx.fillRect(L + w * 0.03, T + h * 0.05, w * 0.94, h * 0.9)
   if (!s) { text(ctx, words ?? 'BUILD-A-PLAYER', L + w / 2, T + h / 2, { font: DISPLAY, size: Math.max(4, h * 0.22), color: '#f4f6f2' }); return }
@@ -975,7 +976,7 @@ export function flashesB(ctx, C, age, seed = 7) {
     if (Math.abs(age - on) > 60) continue
     const nx = p.x * (1 + back / 60), nz = p.z + (p.z < 10 ? -back : back * 0.3)
     const q = P(C, nx, Y, nz)
-    if (q.ok && q.x > 0 && q.x < 360) ctx.fillRect(q.x - 1, q.y - 1, 2, 2)
+    if (q.ok && q.x > 0 && q.x < C.vx * 2) ctx.fillRect(q.x - 1, q.y - 1, 2, 2)
   }
 }
 

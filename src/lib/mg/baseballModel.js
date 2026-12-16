@@ -110,13 +110,18 @@ export function carryM(ev, la) {
 //            slow enough; a fly ball deep enough with less than two out, he tags and scores
 //   two out  everybody runs on contact: a single scores the man from second, a double the man from first, most times
 //   the end  a third out on a force or on the hitter means no run counts
+// bases.mod (optional, SIXTY FEET's ratings; absent, nothing changes and the rolls are the same ones):
+//   { hit: × on the hit chances (the defence), ifh: + on a grounder's infield-hit chance (the runner's speed),
+//     xb: × on the runners' extra-base rates (the outfield's arm), send: + on those rates (baserunning),
+//     sfM: metres more a fly needs to score the man from third (the arm) }
 const FIELD = { SS: 'short', '2B': 'second', '3B': 'third', '1B': 'first', P: 'the mound' }
 const HOME_TWO = { P: '1-2-3', '1B': '3-2-3', '2B': '4-2-3', SS: '6-2-3', '3B': '5-2-3' }
 const TURN_TWO = { P: '1-6-3', '1B': '3-6-3', '2B': '4-6-3', SS: '6-4-3', '3B': '5-4-3' }
 export function inPlay(bb, r, bases = { on: [false, false, false], outs: 0 }) {
   const { ev, la, phi } = bb
   // (squared up, it's hit where they aren't more often: q, the contact's quality, when the swing says)
-  const sq = bb.q != null ? Math.max(0, bb.q - 0.45) : 0, up = p => p + (1 - p) * sq
+  const mod = bases.mod ?? null, hitX = mod?.hit ?? 1
+  const sq = bb.q != null ? Math.max(0, bb.q - 0.45) : 0, up = p => (p + (1 - p) * sq) * hitX
   const a = phi * Math.PI / 180, fence = fenceFt(phi) * FT, dist = carryM(ev, la)
   const at = d => ({ x: Math.sin(a) * d, z: Math.cos(a) * d })
   const gap = Math.abs(phi) > 12 && Math.abs(phi) < 34, line = Math.abs(phi) >= 36
@@ -129,7 +134,7 @@ export function inPlay(bb, r, bases = { on: [false, false, false], outs: 0 }) {
   if (la < 8) {
     const roll = clamp(ev * 0.42, 18, 52)
     // (the infield in, a man on third late: more of them get through)
-    const p = (ev >= 100 ? 0.52 : ev >= 93 ? 0.36 : ev >= 85 ? 0.22 : 0.08) + (bases.on[2] && bases.outs < 2 ? 0.06 : 0)
+    const p = (ev >= 100 ? 0.52 : ev >= 93 ? 0.36 : ev >= 85 ? 0.22 : 0.08) + (bases.on[2] && bases.outs < 2 ? 0.06 : 0) + (mod?.ifh ?? 0)
     if (r() < up(p)) res = line && ev >= 96 && r() < 0.4 ? hit('2B', 'DOUBLE', `Down the ${phi < 0 ? 'third' : 'first'}-base line, into the corner`, roll + 30) : hit('1B', 'SINGLE', ev >= 95 ? 'Hard grounder through the hole' : 'Infield single, beat it out', roll)
     else res = out('GO', 'GROUNDED OUT', '', roll * 0.6)
   } else if (la < 24) {
@@ -150,15 +155,16 @@ export function inPlay(bb, r, bases = { on: [false, false, false], outs: 0 }) {
 }
 // the men on base, on the play
 function settle(res, bases, r, inf, ev) {
-  const [a, b, c] = bases.on, outs0 = bases.outs ?? 0, two = outs0 >= 2, go = bases.send ? 0.2 : 0, n = a + b + c
+  const [a, b, c] = bases.on, outs0 = bases.outs ?? 0, two = outs0 >= 2, n = a + b + c
+  const xb = bases.mod?.xb ?? 1, go = (bases.send ? 0.2 : 0) + (bases.mod?.send ?? 0), sfM = bases.mod?.sfM ?? 0
   let { kind, word, call } = res, runs = 0, outs = res.out ? 1 : 0
   const where = inf === 'P' ? 'Comebacker to the mound' : `Grounder to ${FIELD[inf]}`
   switch (kind) {
     case 'HR': runs = n + 1; break
     case '3B': runs = n; break
     // (two out, they're running on contact)
-    case '2B': runs = c + b + (a && r() < (two ? 0.75 : 0.4) + go ? 1 : 0); break
-    case '1B': runs = c + (b && r() < (two ? 0.9 : 0.6) + go ? 1 : 0); break
+    case '2B': runs = c + b + (a && r() < (two ? 0.75 : 0.4) * xb + go ? 1 : 0); break
+    case '1B': runs = c + (b && r() < (two ? 0.9 : 0.6) * xb + go ? 1 : 0); break
     case 'GO':
       if (two) { call = `${where}, ${a ? 'the force at second' : 'thrown out at first'} to end the inning`; if (a) kind = 'FC' }
       else if (a && b && c) {
@@ -170,7 +176,7 @@ function settle(res, bases, r, inf, ev) {
         call = `${where}: ${TURN_TWO[inf]}, turned two${runs ? ', and the run scores from third' : ''}`
       } else if (c) {
         // a man on third who isn't forced, the infield in: he goes only when it's slow enough
-        const scores = r() < 0.35 + go + (ev < 78 ? 0.2 : 0)
+        const scores = r() < (0.35 + (ev < 78 ? 0.2 : 0)) * xb + go
         runs = scores ? 1 : 0
         call = scores ? `${where}, the run scores from third as they take the out at ${a ? 'second' : 'first'}` : `${where}, the runner holds at third, out at ${a ? 'second' : 'first'}`
         if (a) kind = 'FC'
@@ -180,7 +186,7 @@ function settle(res, bases, r, inf, ev) {
     case 'FO':
       // a man on third, less than two out: deep enough, he tags and scores; too shallow, he stays
       if (c && !two) {
-        if ((res.dist ?? 0) >= 72) { kind = 'SF'; word = 'SAC FLY'; runs = 1; call = `${call}, deep enough: the runner tags and scores` }
+        if ((res.dist ?? 0) >= 72 + sfM) { kind = 'SF'; word = 'SAC FLY'; runs = 1; call = `${call}, deep enough: the runner tags and scores` }
         else call = call.startsWith('Shallow') ? 'Shallow fly ball, the runner holds at third' : `${call}, too shallow to send him`
       }
       break

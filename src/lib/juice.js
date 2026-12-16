@@ -65,6 +65,16 @@ function smp(S, name, { at = 0, gain = 1, rate = 1, jitter = 0, out = S.out, off
   return true
 }
 const ready = n => buffers.has(n) && !!ctx
+// A screen's own recorded sounds, loaded only while it's up (SIXTY FEET's ballpark: public/sfx/sx-*.wav, CC0,
+// LICENSE-sixty.txt), so nobody else downloads them. Silent until they're in.
+export function loadSfx(names) {
+  if (isMuted()) return
+  const ac = audio(); if (!ac) return
+  for (const n of names) {
+    if (buffers.has(n)) continue
+    fetch(`/sfx/${n}.wav`).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(buf => buffers.set(n, buf)).catch(() => {})
+  }
+}
 
 function makeBus(ac) {
   const comp = ac.createDynamicsCompressor()
@@ -423,6 +433,19 @@ const SAMPLED = {
   'snd-badge': S => smp(S, 'badge', { gain: 0.9 }),
   'snd-nope': S => smp(S, 'nope', { gain: 0.75 }),
   'snd-pizzi': S => smp(S, 'pizzi', { gain: 0.95 }),
+  // SIXTY FEET's ballpark (loadSfx; public/sfx/LICENSE-sixty.txt): the wooden bat (squared up / not), a foul off it,
+  // the catcher's mitt, a fielder's glove (the same leather, softer), the swing and the release, the crowd's swell
+  // on a big moment and its murmur at the half (no crowd under a victory sound)
+  'sx-crack': S => smp(S, 'sx-crack', { gain: 0.9, jitter: 0.03 }),
+  'sx-crack-s': S => smp(S, 'sx-crack2', { gain: 0.65, jitter: 0.04 }),
+  'sx-foul': S => smp(S, 'sx-crack2', { gain: 0.5, rate: 1.06, jitter: 0.04 }),
+  'sx-tip': S => smp(S, 'sx-crack2', { gain: 0.28, rate: 1.25, jitter: 0.05 }),
+  'sx-mitt': S => smp(S, 'sx-mitt', { gain: 0.7, jitter: 0.04 }),
+  'sx-glove': S => smp(S, 'sx-mitt', { gain: 0.4, rate: 0.92, jitter: 0.05 }),
+  'sx-swing': S => smp(S, 'swoosh', { gain: 0.42, rate: 0.82, jitter: 0.05 }),
+  'sx-release': S => smp(S, 'swoosh', { gain: 0.22, rate: 1.35, jitter: 0.05 }),
+  'sx-crowd': S => smp(S, 'sx-crowd', { gain: 0.42 }),
+  'sx-crowd-bed': S => smp(S, 'sx-crowd-bed', { gain: 0.3 }),
 }
 SYNTH.back = SYNTH.tap
 SYNTH.close = SYNTH.tap

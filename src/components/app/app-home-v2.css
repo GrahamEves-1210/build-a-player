@@ -184,6 +184,7 @@ html.app-art:not(#_) .ap2-pick .ap2-quick-faces img[data-art-bare]:first-child {
 .ap2-modes[data-picked="drive"] .ag-mc--drive,
 .ap2-modes[data-picked="depth"] .ag-mc--depth,
 .ap2-modes[data-picked="blacktop"] .ag-mc--blacktop,
+.ap2-modes[data-picked="sixty"] .ag-mc--sixty,
 .ap2-modes[data-picked="cfb"] .ag-mc--cfb:not(.ag-mc--cbb),
 .ap2-modes[data-picked="cbb"] .ag-mc--cbb,
 .ap2-modes[data-picked="franchise"] .ag-mc--fr,

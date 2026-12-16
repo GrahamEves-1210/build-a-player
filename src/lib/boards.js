@@ -20,6 +20,8 @@ import { BASEBALL_LIVE } from './baseballLive'
 import { BASEBALL_MODES as BASEBALL_READY } from './baseballUi'
 import { BASEBALL_MODES_DB, rowBaseballTags } from './baseballAwards'
 import { fetchBlacktopWeek, fmtGain, BTW_SHOWN } from './btWeek'
+import { SIXTY_LIVE } from './sixtyLive'
+import { fetchSixtyWeek, SXW_SHOWN } from './sixtyWeek'
 
 const TTL = 2 * 60 * 1000
 const MAX_ROWS = 50
@@ -451,6 +453,11 @@ const BOARDS = {
   bt3: { load: ctx => blacktopBoard(ctx, '3v3') },
   btk: { load: ctx => blacktopBoard(ctx, 'koth') },
   btw: { scope: () => weekOf(), load: blacktopWeekBoard },
+  // SIXTY FEET (baseball's online duel): wins from the booked games, this week's rating, home runs and strikeouts
+  sx: { load: ctx => blacktopBoard(ctx, 'sixty') },
+  sxw: { scope: () => weekOf(), load: sixtyWeekBoard },
+  sxhr: { load: ctx => sixtyStatBoard(ctx, 'hr', 'HR') },
+  sxk: { load: ctx => sixtyStatBoard(ctx, 'k_p', 'K') },
   daily: { load: dailyBoard },
   potd: { load: potdBoard },
   cup: { load: cupBoard },
@@ -491,11 +498,13 @@ function keyOf(id, ctx) {
 }
 
 // ── Exports ───────────────────────────────────────────────────────────────────
-export function onlineBoards() {
+export function onlineBoards(sport) {
   return [
     { id: 'rating', label: 'Online Rating', unit: 'ONLINE RATING' },
     { id: 'played', label: 'Games Played', unit: 'GAMES PLAYED', short: 'GAMES' },   // short: the word under a podium number
     { id: 'bt', label: 'Blacktop', unit: 'WINS' },
+    // (baseball's online duel: under the Baseball sport only, and only once it's live)
+    ...(sport === 'baseball' && SIXTY_LIVE ? [{ id: 'sx', label: 'Sixty Feet', unit: 'WINS' }] : []),
   ]
 }
 export function todayBoards() {
@@ -510,6 +519,8 @@ export function todayBoards() {
 // (3v3 is gone from the hub, 11-26: its board, bt3, still loads for a saved link; King of the Hill took its tab)
 // (This Week, owner 12-15: rating gained in Blacktop this week, the top 5, the top 3 paid: lib/btWeek.js)
 export const blacktopModes = () => [{ id: 'bt', label: 'Total' }, { id: 'bt1', label: '1v1' }, { id: 'bt2', label: '2v2' }, { id: 'btk', label: 'KOTH' }, { id: 'btw', label: 'This Week', unit: 'ONLINE RATING' }]
+// SIXTY FEET's own choice: wins, this week's rating gained (the top 3 paid: lib/sixtyWeek.js), home runs, strikeouts
+export const sixtyModes = () => [{ id: 'sx', label: 'Wins' }, { id: 'sxw', label: 'This Week', unit: 'ONLINE RATING' }, { id: 'sxhr', label: 'Home Runs', unit: 'HR' }, { id: 'sxk', label: 'Strikeouts', unit: 'K' }]
 // Soccer's records: real football numbers, by pool (TOP DIVISIONS = 'soccer-classic', WORLD CUP = 'soccer-all-time')
 const TD = 'CHAMPIONS LEAGUE', WC = 'WORLD CUP'
 function soccerRecords() {
@@ -691,6 +702,20 @@ async function blacktopWeekBoard(ctx) {
   const r = await fetchBlacktopWeek(weekOf())
   const all = onlyAmong(r.rows, ctx).map(x => ({ uid: x.uid, name: x.name, value: x.gain, display: fmtGain(x.gain), sub: plural(x.games, 'game'), coins: ctx.ids ? null : x.coins }))
   return { list: all.slice(0, BTW_SHOWN), mine: mineInList(all, ctx.uid) }
+}
+
+// SIXTY FEET this week (lib/sixtyWeek.js): the same board as Blacktop's, on mode_weekly('sixty')
+async function sixtyWeekBoard(ctx) {
+  const r = await fetchSixtyWeek(weekOf())
+  const all = onlyAmong(r.rows, ctx).map(x => ({ uid: x.uid, name: x.name, value: x.gain, display: fmtGain(x.gain), sub: plural(x.games, 'game'), coins: ctx.ids ? null : x.coins }))
+  return { list: all.slice(0, SXW_SHOWN), mine: mineInList(all, ctx.uid) }
+}
+// SIXTY FEET's stat boards, from sixty_stats (one row a player, booked by the worker): home runs, strikeouts thrown
+async function sixtyStatBoard(ctx, col) {
+  const { data } = await read(() => among(supabase.from('sixty_stats').select(`user_id,games,${col}`).gt(col, 0), 'user_id', ctx)
+    .order(col, { ascending: false }).limit(MAX_ROWS))
+  const list = (data ?? []).map(r => ({ uid: r.user_id, name: null, value: Number(r[col]) || 0, sub: plural(Number(r.games) || 0, 'game') }))
+  return { list, mine: mineInList(list, ctx.uid) }
 }
 
 // The records that take a real career to hold: rates, over everyone with enough seasons to count

@@ -80,6 +80,19 @@ class_name = "TourneyHub"
 tag = "v7"
 new_sqlite_classes = ["TourneyHub"]
 
+# SIXTY FEET, the online baseball duel: its lobby (src/sixty.js) and a room a game (src/sixtyRoom.js)
+[[durable_objects.bindings]]
+name = "SIXTY_LOBBY"
+class_name = "SixtyLobby"
+
+[[durable_objects.bindings]]
+name = "SIXTY_ROOM"
+class_name = "SixtyRoom"
+
+[[migrations]]
+tag = "v8"
+new_sqlite_classes = ["SixtyLobby", "SixtyRoom"]
+
 # the shared game rules come from the app (../src): they read import.meta.env
 [define]
 "import.meta.env" = '{"DEV":false,"PROD":true}'
@@ -100,3 +113,6 @@ SUPABASE_ANON_KEY = "sb_publishable_IcPIuNb6jeGIL_ZafEfyWg_sAfrDtGg"
 # after changing it). The game's own switch is TOURNEY_LIVE in src/lib/tourney.js. Its Discord posts go to
 # TOURNEY_DISCORD_WEBHOOK if that secret is set, else #leaderboards (LEADERBOARD_DISCORD_WEBHOOK)
 TOURNEY_LIVE = "1"
+# Sixty Feet's kill switch: "0" and its lobby turns every hello away ({ t: 'err', code: 'off' }). Off until the owner
+# ships it (the game's own switch is SIXTY_LIVE in src/lib/sixtyLive.js); "1" to open it, then deploy
+SIXTY_LIVE = "0"

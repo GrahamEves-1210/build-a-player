@@ -499,7 +499,7 @@ export function setGradesHidden(v) {
   window.dispatchEvent(new CustomEvent('bap:grades', { detail: !!v }))
 }
 // ─── SpinScreen ──────────────────────────────────────────────────────────────
-export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, activeCategory, resetKey, onChipTap, types = TYPES, isLite = false, qbPool = QBS, savedResult = null, onSaveResult, onPhaseChange, gameKey, onReset, adsDisabled = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isAllTime = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', getPlayerSub = null, teamLabel = 'TEAM', getTeamSub = null, getTeamDisplay = null, isVersusMode = false, attrMap = ATTR, categoriesData = CATEGORIES, teamsPool = TEAMS, logoDir = '/logos/', playerLabel, headshotsMap = HEADSHOTS, headshotsDir = `${HEADSHOT_BASE}/`, hideTeamResult = false, headshotFallback = () => null, seedPlan: seedPlanProp = null, cardMeta = null, paused = false, gradesHidden = false, startersOnly = false, oneTeam = false, group = null, artLeague: artLeagueProp = null }) {
+export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, activeCategory, resetKey, onChipTap, types = TYPES, isLite = false, qbPool = QBS, savedResult = null, onSaveResult, onPhaseChange, gameKey, onReset, adsDisabled = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, isAllTime = false, isBucket = false, isSoccer = false, isBaseball = false, baseballPos = 'bat', getPlayerSub = null, teamLabel = 'TEAM', getTeamSub = null, getTeamDisplay = null, isVersusMode = false, attrMap = ATTR, categoriesData = CATEGORIES, teamsPool = TEAMS, logoDir = '/logos/', playerLabel, headshotsMap = HEADSHOTS, headshotsDir = `${HEADSHOT_BASE}/`, hideTeamResult = false, headshotFallback = () => null, seedPlan: seedPlanProp = null, noPitchNote = false, cardMeta = null, paused = false, gradesHidden = false, startersOnly = false, oneTeam = false, group = null, artLeague: artLeagueProp = null }) {
   // group (College Football): the first wheel deals a group of teams, not a team ({ key: the player's
   // field it matches, display: a row's look, logo: its logo, respin: the respin button's word }).
   // Without it the first wheel is teams, as always
@@ -825,6 +825,8 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
   const teamIndex = spinBase.current + (ownSpins ? seedSpins : spinCount) - 1
   const teamTarget = useMemo(() => {
     if (!seedPlan || spinCount < 1) return null
+    // (a plan with its own dealer, SIXTY FEET's lib/sixty/core.js dealSpin: the club and the player both come from it)
+    if (seedPlan.deal) return seedPlan.deal({ i: teamIndex, free: freeTeam, draw: playerDraw })?.team ?? null
     const sorted = [...teamReelItems].sort((a, b) => a.short.localeCompare(b.short))
     // Compete: a respin is this seat's own draw, seeded too (respinSeed) so the server can check it.
     // A team respin never lands on the team it respins (that wasted the respin: same team, and on a
@@ -835,6 +837,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
     // a respun team or a player respin is the player's own draw (seeded by the seat in Compete)
     const own = ownSpins && (freeTeam || playerDraw > 0)
     if (!seedPlan || !selectedTeam || (own && !seedPlan.respinSeed)) return null
+    if (seedPlan.deal) return seedPlan.deal({ i: teamIndex, free: freeTeam, draw: playerDraw })?.player ?? null
     const roster = oneTeamRoster(selectedTeam).sort((a, b) => a.name.localeCompare(b.name))
     // (a player respin never lands on the player the spin dealt, everywhere: the same rule as Compete's
     // server check. A team of two shows both on the wheel, and the respin always lands on the other one)
@@ -1039,7 +1042,9 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
                     })
                   : visibleCategories.map((cat, catIdx) => {
                       const available = cat.types.filter(type => types.includes(type) && !build[type] && gives(type))
-                      if (!available.length) return null
+                      // (SIXTY FEET: an open pitch slot this pitcher can't fill says so on the slot, not just missing)
+                      const cant = noPitchNote ? cat.types.filter(type => types.includes(type) && !build[type] && !gives(type)) : []
+                      if (!available.length && !cant.length) return null
                       return (
                         <div key={cat.id} className="attr-category-section">
                           <div className="attr-category-hd">
@@ -1052,6 +1057,12 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
                             const val  = selectedQB.attrs[type]
                             return <Chip artLeague={artLeague} key={type} spin={chipSpin} sandbox={oneWheel} type={type} meta={meta} val={val} selectedQB={selectedQB} draggingType={draggingType} onChipTap={onChipTap} onDragStart={onDragStart} onDragEnd={onDragEnd} setDraggingType={setDraggingType} hideGrades={forceHide || hideGrades} headshotsMap={headshotsMap} headshotsDir={headshotsDir} isBucket={isBucket} isWR={isWR} headshotFallback={headshotFallback} />
                           })}
+                          {cant.map(type => (
+                            <div key={type} className={`attr-chip attr-chip-${type} attr-chip--cant`} aria-disabled="true">
+                              <div className="chip-text"><span className="chip-name">{attrMap[type]?.label ?? type}</span><span className="chip-qb">{selectedQB.name}</span></div>
+                              <span className="chip-cant">DOESN'T THROW IT</span>
+                            </div>
+                          ))}
                         </div>
                       )
                     })

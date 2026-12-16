@@ -448,6 +448,14 @@ const Diamond = () => (
     {DIAMOND.map(([x, y], i) => <b key={i} className={i === 1 ? 'is-on' : undefined} style={{ left: `${x}%`, top: `${y}%` }} />)}
   </span>
 )
+// SIXTY FEET, baseball's online duel (lib/sixtyLive.js SIXTY_LIVE; BaseballApp passes onSixty only then): the ballpark
+// at night, the game painted on it like Blacktop's card
+const SixtyArt = () => (
+  <>
+    <img className="ag-mc-court" src="/baseballbackground.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+    <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>BAT</b><b>PITCH</b></span>
+  </>
+)
 // Salary Cap, baseball: the batters' board (public/modes/baseball-salary.webp, a screenshot of the board with five picked)
 const BaseballFees = () => (
   <span className="ag-mc-shot" aria-hidden="true"><img src="/modes/baseball-salary.webp" alt="" width="480" height="575" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} /></span>
@@ -635,7 +643,7 @@ let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens t
 // 2 Minute Drill on Home (owner 11-30: hidden for now, Depth Chart back in its spot; /2-minute-drill still opens it)
 const DRILL_LIVE = true
 
-export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
+export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, onSixty = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
   const prog = useProgress()
   const compact = useCompact()
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
@@ -833,6 +841,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </ModeArt>
         )}
       </div>
+      {/* (the row under them: Salary Cap once the auction has the top row, Squad Builder, and Sixty Feet, the online duel) */}
       {moreRow([
         onAuction && (
           <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
@@ -844,6 +853,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             <Diamond />
           </ModeArt>
         ),
+        onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={act('sixty', onSixty)}><SixtyArt /></ModeArt>,
       ])}
     </section>
   ) : isSoccer ? (
@@ -911,7 +921,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       ])}
     </section>
   )
-  const modes = useMemo(() => modesFor((id, fn) => fn), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])   // eslint-disable-line react-hooks/exhaustive-deps
+  const modes = useMemo(() => modesFor((id, fn) => fn), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onSixty, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the app: the hero is a featured card that swipes between the build, Players of the Day and the missions (AppHero)
   const online = useOnline()
@@ -1084,6 +1094,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       nfl && onFinalDrive && DRILL_LIVE && { id: 'drive', title: 'THE 2M DRILL', line: "Today's drive", run: () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() } },
       nfl && !(onFinalDrive && DRILL_LIVE) && onDepthChart && { id: 'depth', title: 'DEPTH CHART', line: 'Mini game', run: onDepthChart },
       ((nfl && !hasFranchise) || isBaseball || isSoccer) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
+      isBaseball && onSixty && { id: 'sixty', title: 'SIXTY FEET', line: 'Online 1v1 duel', run: onSixty },
     ].filter(Boolean)
     const mode = catalog.find(m => m.id === modeId) ?? catalog[0]
     const sportName = SPORTS.find(s => s.id === sport)?.label ?? 'FOOTBALL'
@@ -1191,6 +1202,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       railAuction,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><BaseballFees /></ModeArt>,
       onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Diamond /></ModeArt>,
+      onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={onSixty}><SixtyArt /></ModeArt>,
     ] : isSoccer ? [
       railCareer,
       railAuction,
