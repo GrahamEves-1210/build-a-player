@@ -458,7 +458,7 @@ const SixtyArt = () => (
 )
 // Salary Cap, baseball: the batters' board (public/modes/baseball-salary.webp, a screenshot of the board with five picked)
 const BaseballFees = () => (
-  <span className="ag-mc-shot" aria-hidden="true"><img src="/modes/baseball-salary.webp" alt="" width="480" height="575" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} /></span>
+  <span className="ag-mc-shot" aria-hidden="true"><img src="/modes/baseball-salary.webp" alt="" width="480" height="726" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} /></span>
 )
 // Depth Chart: the game itself, in numbers: stars in order, one stat
 const DEPTH_NAMES = ['BRADY', 'MANNING', 'BREES']   // GREATS.qb, in order

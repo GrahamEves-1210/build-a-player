@@ -368,7 +368,8 @@ export function appImage(src) {
     out = `/modes/clean/fig-${m[1]}.webp`
   } else if ((m = SALARY.exec(src))) {
     // (football and basketball: a real shot of the app's own board, jerseys and five picked, owner 11-19)
-    out = m[1] === 'nfl' || m[1] === 'bucket' || m[1] === 'soccer' ? `/modes/app-${m[1]}-salary.webp` : salaryArt(m[1])
+    // (baseball too, 12-16: a shot of its own board in the new baseball jerseys, five picked)
+    out = m[1] === 'nfl' || m[1] === 'bucket' || m[1] === 'soccer' || m[1] === 'baseball' ? `/modes/app-${m[1]}-salary.webp` : salaryArt(m[1])
   } else out = src
   // (bounded: each entry can be a whole drawing, 5-60 KB; the oldest goes first, owner 12-02 memory)
   if (cache.size >= 1200) cache.delete(cache.keys().next().value)
@@ -429,7 +430,14 @@ function swapAlt(img) {
     else { nativeSet.call(img, 'src', out); rasterJersey(img, out) }
     if (alt === bareArt) nativeSet.call(img, 'data-art-bare', '')
   }
-  nativeSet.call(img, 'data-art-set', '')
+  // (shown once the new picture is decoded, not the moment its address is set: until then the browser keeps painting
+  // the one before, the tiled jersey, and showing it early flashed a dark block behind each jersey on a sport toggle,
+  // owner 12-16. A picture whose address changes again while it decodes, the sharper raster, waits for that one)
+  const show = () => { if (img.isConnected) nativeSet.call(img, 'data-art-set', '') }
+  if (!out || img.__artLater != null || typeof img.decode !== 'function') return show()
+  let tries = 0
+  const wait = () => img.decode().then(show, () => (++tries < 3 && img.isConnected ? wait() : show()))
+  wait()
 }
 
 // ── Badge and jersey (owner 11-29: "the game asset's logo with the player jersey over top of it") ──────────────
