@@ -20,3 +20,7 @@ That first pass is in git (commit "Letter marks, first pass").
   `node scripts/logos/sheet-soccer.mjs <out.png>`): upright letters with eased corners (shirt lettering) on a round-cornered
   plate, and a supporters' scarf in place of the bar: blocks of the club's second colour knitted into a band of the
   letters' colour, a three-strand fringe at each end. White and black-and-white clubs knit white stripes.
+- **Baseball** (`src/lib/letterMarkMlb.js`, `node scripts/logos/build-mlb.mjs` into `public/logos/letters/mlb/`, sheet
+  `node scripts/logos/sheet-nba.mjs <out.png> public/logos/letters/mlb`): the football marks with one baseball touch: the
+  bar, broken near its front end as football's, is stitched: a white bed with a row of red seam stitches pointing to the
+  front. Colours from `src/data/mlb-teams.js`; a pale second colour (silver, sand, powder blue) gives the bar the club's colour.
