@@ -2713,24 +2713,55 @@ html.app-look .auth-overlay,
 html.app-look .ag-levelup,
 html.app-look .ag-ring,
 html.app-look .ag-bc { padding-bottom: 0; }
-/* the website's quick one (AppBuildTray BuildComplete quick, owner 12-16): the ring and the build's name on a flat
-   plate over the build screen, no scrim, nothing under it blocked; gone in under two seconds */
-.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; padding: 20px; animation: ag-bc-quick 1.9s ease both; }
-@keyframes ag-bc-quick { 0% { opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
-.ag-bc--quick .ag-bc-card {
-  width: auto; min-width: 232px; max-width: min(340px, 100%); gap: 6px; padding: 18px 26px 16px; border-radius: 16px;
-  border: 1.5px solid color-mix(in srgb, var(--tier) 60%, transparent); background: #0a0e0d;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
-  animation: ag-bc-in .32s cubic-bezier(.2, 1.25, .3, 1) both;
+/* the website's quick one (AppBuildTray BuildComplete quick, owner 12-16: "clean and polished, think deeper not more
+   extreme"): the build's last card, in the trait cards' own style (slot-card.css): OVERALL on the tab in the sport's
+   colour, the number on a tile in its tier's colour, the build's name on the plate, the top light. It wipes on from
+   the tab as a trait card does, the number rises into its tile as it counts, and it leaves the same way. Low on the
+   figure so the face and the cards stay clear; no scrim, nothing under it blocked */
+.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; place-items: start center; padding: 0 16px; animation: none; --bcq-c: #e8192c; --bcq-on: #fff; }
+[data-sport="bucket"] .ag-bc--quick { --bcq-c: #f97316; }
+[data-sport="soccer"] .ag-bc--quick { --bcq-c: #f2f2ee; --bcq-on: #0b0c0e; }
+[data-sport="baseball"] .ag-bc--quick { --bcq-c: #c8102e; }
+.bcq { --h: 68px; --light: inset 0 1px 0 rgba(255, 255, 255, .16); margin-top: 62vh; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .5)); animation: bcq-out .26s cubic-bezier(.4, 0, 1, 1) 1.82s both; }
+.bcq-tab {
+  display: flex; align-items: center; height: 24px; padding: 2px 13px 0; border-radius: 5px 5px 0 0; background: var(--bcq-c); color: var(--bcq-on); box-shadow: var(--light);
+  font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 17px; letter-spacing: .14em; line-height: 1;
+  animation: bcq-tab .24s cubic-bezier(.22, 1, .36, 1) both;
 }
-.ag-bc--quick.is-landed .ag-bc-card { animation: ag-bc-punch .36s cubic-bezier(.2, 1.6, .3, 1) both; box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12); }
-.ag-bc--quick .ag-bc-ring { width: 136px; height: 136px; }
-.ag-bc--quick .ag-bc-num { font-size: 60px; margin-top: -8px; }
-.ag-bc--quick .ag-bc-lbl { bottom: 30px; font-size: 13px; letter-spacing: 5px; }
-.ag-bc--quick .ag-bc-tier { font-size: 28px; text-align: center; }
-.ag-bc--quick .ag-bc-tier.is-long { font-size: 22px; }
-html.bap-reduce-motion .ag-bc--quick .ag-bc-card, html.bap-reduce-motion .ag-bc--quick .ag-bc-tier { animation: none; opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .ag-bc--quick .ag-bc-card, .ag-bc--quick .ag-bc-tier { animation: none; opacity: 1; transform: none; } }
+.bcq-plate {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); height: var(--h); max-width: 100%; overflow: hidden; border-radius: 0 7px 7px 7px;
+  background: rgba(10, 13, 19, .96); box-shadow: var(--light), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  animation: bcq-wipe .38s cubic-bezier(.22, 1, .36, 1) .06s both;
+}
+.bcq-ovr { display: grid; place-items: center; min-width: calc(var(--h) * 1.24); padding: 0 12px; overflow: hidden; background: var(--tier); color: #0a0e15; box-shadow: var(--light); }
+.bcq-ovr b {
+  font-family: 'Anton', 'BAP Anton', Impact, sans-serif; font-weight: 400; font-style: italic; font-size: 46px; line-height: 1; letter-spacing: -.01em; padding-right: .06em;
+  font-variant-numeric: tabular-nums; animation: bcq-rise .42s cubic-bezier(.22, 1, .36, 1) .16s both;
+}
+.bcq-name {
+  display: flex; align-items: center; min-width: 0; padding: 2px 26px 0 20px; white-space: nowrap; color: #fff;
+  font-family: 'Anton', 'BAP Anton', Impact, sans-serif; font-weight: 400; font-style: italic; text-transform: uppercase; font-size: 32px; line-height: 1; letter-spacing: .01em;
+  animation: bcq-name .34s cubic-bezier(.22, 1, .36, 1) .3s both;
+}
+.bcq.is-long .bcq-name { font-size: 25px; }
+/* (the trait cards and their lines step back under it, and come back as it leaves) */
+.cz-layer, .sil-wrap svg.cz-lines-svg { transition: opacity .28s ease; }
+html.bcq-on .cz-layer { opacity: .22; }
+html.bcq-on .sil-wrap svg.cz-lines-svg { opacity: .22; }
+@keyframes bcq-tab { from { opacity: 0; transform: translateY(6px); } }
+@keyframes bcq-wipe { from { clip-path: inset(0 100% 0 0 round 0 7px 7px 7px); } to { clip-path: inset(0 0 0 0 round 0 7px 7px 7px); } }
+@keyframes bcq-rise { from { transform: translateY(105%); } }
+@keyframes bcq-name { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes bcq-out { to { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 768px) {
+  .bcq { --h: 56px; margin-top: 56vh; }
+  .bcq-tab { height: 21px; font-size: 15px; padding: 2px 11px 0; }
+  .bcq-ovr b { font-size: 38px; }
+  .bcq-name { font-size: 25px; padding: 2px 18px 0 14px; }
+  .bcq.is-long .bcq-name { font-size: 19px; }
+}
+html.bap-reduce-motion :is(.bcq, .bcq-tab, .bcq-plate, .bcq-ovr b, .bcq-name) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bcq, .bcq-tab, .bcq-plate, .bcq-ovr b, .bcq-name { animation: none; } }
 
 /* ═══ Website: nothing under the bottom ad rail, nothing over it ═══════════════
    The shared rules. `node scripts/rail-audit.mjs` checks every screen against them (scripts/rail-audit/README.md);

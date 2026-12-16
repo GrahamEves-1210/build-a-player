@@ -471,31 +471,38 @@ export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build
         timers.current.push(setTimeout(() => { haptic('heavy') }, 1000))
       }).catch(() => {})
       timers.current.push(setTimeout(() => setStage(1), quick ? 620 : 1000))
-      timers.current.push(setTimeout(() => setShow(false), quick ? 1900 : 3600))
+      timers.current.push(setTimeout(() => setShow(false), quick ? 2100 : 3600))
       return
     }
     was.current = complete
   }, [complete]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  const n = useCountUp(ovr, show, quick ? 600 : 950)
+  // (the website's: the trait cards step back while the overall is up, so it never reads as one more card on the pile)
+  useEffect(() => {
+    if (!quick || !show) return
+    document.documentElement.classList.add('bcq-on')
+    return () => document.documentElement.classList.remove('bcq-on')
+  }, [quick, show])
+  const n = useCountUp(ovr, show, quick ? 700 : 950)
   if (!show) return null
   const R = 54, C = 2 * Math.PI * R
   const pct = Math.min(1, (n || 0) / 99)
-  if (quick) return (
-    <div className={`ag-bc ag-bc--quick${stage ? ' is-landed' : ''}`} style={{ '--tier': tier.color }} role="status" aria-label={`${ovr} overall, ${name ?? tier.name}`}>
-      <div className="ag-bc-card">
-        <div className="ag-bc-ring">
-          <svg viewBox="0 0 128 128" aria-hidden="true">
-            <circle cx="64" cy="64" r={R} className="ag-bc-track" />
-            <circle cx="64" cy="64" r={R} className="ag-bc-fill" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
-          </svg>
-          <span className="ag-bc-num">{n}</span>
-          <span className="ag-bc-lbl">{label}</span>
+  // (the website's: the last card of the set, in the trait cards' own style (SlotCard.jsx): the tab, the overall on a
+  // tile in its tier's colour, the build's name on the plate. No ring, no box, nothing that bounces)
+  if (quick) {
+    const nm = String(name ?? tier.name)
+    return (
+      <div className="ag-bc ag-bc--quick" style={{ '--tier': tier.color }} role="status" aria-label={`${ovr} overall, ${nm}`}>
+        <div className={`bcq${nm.length > 18 ? ' is-long' : ''}`}>
+          <span className="bcq-tab">OVERALL</span>
+          <span className="bcq-plate">
+            <span className="bcq-ovr"><b>{n}</b></span>
+            <span className="bcq-name">{nm}</span>
+          </span>
         </div>
-        <div className={`ag-bc-tier${String(name ?? '').length > 14 ? ' is-long' : ''}`}>{name ?? tier.name}</div>
       </div>
-    </div>
-  )
+    )
+  }
   return (
     <div className={`ag-bc${stage ? ' is-landed' : ''}`} style={{ '--tier': tier.color }} onClick={() => setShow(false)}>
       <div className="ag-bc-rays" aria-hidden="true" />
