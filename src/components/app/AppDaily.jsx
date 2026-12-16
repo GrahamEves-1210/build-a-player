@@ -4,7 +4,7 @@ import { SPRING_LAYOUT } from '../../lib/motion'
 import './ovh-hub.css'
 import { SkRows } from './Skeleton'
 import { XpIco } from './GainIcons'
-import { useProgress, dailyState, retryDaily, fetchDailyBoard, dailyScore, fetchWeeklyCup, weekOf, weekEnds, CUP_COINS, CUP_ITEM, msToReset, claimMission, claimStreak, missionDef, STREAK_REWARDS, buyFreeze, FREEZE_PRICE, FREEZE_MAX, streakLost, restoreStreak, dayKey, dayIndex } from '../../lib/progress'
+import { useProgress, dailyState, retryDaily, fetchDailyBoard, dailyScore, fetchWeeklyCup, weekOf, weekEnds, CUP_COINS, CUP_ITEM, msToReset, claimMission, claimStreak, missionDef, STREAK_REWARDS, buyFreeze, FREEZE_PRICE, FREEZE_MAX, streakLost, restoreStreak, dayKey, dayIndex, walletOpen } from '../../lib/progress'
 import { sfx, haptic, claimFx } from '../../lib/juice'
 import { IS_APP } from '../../lib/platform'
 import WatchVideo from './WatchVideo'
@@ -35,7 +35,8 @@ function Freeze({ p }) {
   const [err, setErr] = useState('')
   const [got, setGot] = useState(0)   // a freeze just bought: the shield frosts over
   const n = p.streak.freezes ?? 0, full = n >= FREEZE_MAX
-  const go = () => { const r = buyFreeze(); if (r.ok) { setErr(''); sfx('purchase'); haptic('success'); setGot(Date.now()) } else { setErr(r.reason); sfx('deny') } }
+  // (a guest: the sign-in sheet, as every other price in the app does; it used to swap the line under the name for "Sign in to buy one", which moved the page)
+  const go = () => { if (!walletOpen()) { window.dispatchEvent(new CustomEvent('bap:auth')); return } const r = buyFreeze(); if (r.ok) { setErr(''); sfx('purchase'); haptic('success'); setGot(Date.now()) } else { setErr(r.reason); sfx('deny') } }
   return (
     <div className="ag-freeze">
       <span key={got} className={`ag-freeze-icon${n ? ' is-armed' : ''}${got ? ' is-got' : ''}`}><img src="/fx/freeze-shield.webp" alt="" draggable={false} /><i className="ag-freeze-frost" /></span>
@@ -105,7 +106,7 @@ function Streak({ p }) {
           const item = itemById(r.item)
           return (
             <button key={r.days} className={`ag-milestone${reached ? ' is-reached' : ''}${claimed ? ' is-claimed' : ''}`} style={item ? { '--rar': RARITY[item.rarity].color } : undefined}
-              disabled={!reached || claimed} onClick={e => claim(r.days, e.currentTarget)}>
+              disabled={p.signedIn && (!reached || claimed)} onClick={e => claim(r.days, e.currentTarget)}>   {/* a guest's card says SIGN IN: it opens the sign-in sheet */}
               <span className="ag-milestone-day">DAY {r.days}</span>
               <span className="ag-milestone-prize">{item ? <ItemPreview item={item} name={getUsername(p.user) || 'Guest'} /> : <span className="ag-milestone-xpbig"><XpIco /></span>}</span>
               <span className="ag-milestone-name">{item?.name ?? 'XP Bonus'}</span>
@@ -144,7 +145,7 @@ function Challenge({ p, sport, dc, board }) {
   const play = () => { if (daySport === sport) nav('daily-challenge'); else goSport(daySport, { query: 'daily=1' }) }
   const label = `${dc.pos.toUpperCase()}, ${dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
   return (
-    <section className="ag-challenge dv2-challenge">
+    <section className={`ag-challenge dv2-challenge ag-challenge--${daySport}`}>
       <div className="ag-challenge-hero">
         <span className="ag-eyebrow">DAILY CHALLENGE, {daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</span>   {/* (one challenge a day: football and basketball days take turns) */}
         <span className="ag-challenge-title">{label}</span>
@@ -174,7 +175,8 @@ function BoardRows({ p, board, total = false }) {
   const mine = board?.rows.findIndex(r => r.user_id === p.user?.id) ?? -1
   // (a Daily score to one decimal, 97.4: the board's tie-breaker; the Weekly Cup's total stays whole)
   const val = r => (total ? r.total : dailyScore(r))
-  const days = r => (total ? <small className="ag-cup-days">{r.days}/7</small> : null)
+  // (the app says what the 2/7 counts: days played this week)
+  const days = r => (total ? <small className="ag-cup-days">{r.days}/7{IS_APP ? ' DAYS' : ''}</small> : null)
   return (
     <>
       {board?.rows.slice(0, 10).map((r, i) => (
@@ -315,7 +317,7 @@ function AppDailyApp({ sport, onClose }) {
         <div className="hub-bar">
           <h1 className="hub-title">Daily</h1>
           <div className="hub-bar-end">
-            <span className="dv2-reset"><small>RESETS IN</small><b>{reset}</b></span>
+            <span className="dv2-reset"><small>RESETS IN</small><b>{String(reset).toUpperCase()}</b></span>   {/* (2H 57M, as the Shop's NEW IN 3H 11M) */}
             <button className="ag-round-btn ovh-root-x" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
           </div>
         </div>

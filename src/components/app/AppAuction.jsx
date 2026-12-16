@@ -403,7 +403,27 @@ function Gavel() {
   )
 }
 
-export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
+// Two bidders under one name (two guests are both "Guest") are told apart by seat: Guest, Guest 2. The paddles, the
+// high bid and the results all read the same name for both, and nobody could say whose bid it was (audit 12-15).
+// The seats' order is the room's, so every bidder sees the same numbers.
+const tellApart = list => {
+  const seen = new Map()
+  return (list ?? []).map(p => {
+    if (!p) return p
+    const n = p.name || 'Guest', k = (seen.get(n) ?? 0) + 1
+    seen.set(n, k)
+    return k > 1 ? { ...p, name: `${n} ${k}` } : p.name ? p : { ...p, name: n }
+  })
+}
+export default function AppAuction({ au: au0, posName, onHome, onPlayAgain }) {
+  const au = useMemo(() => {
+    if (!au0.match?.players) return au0
+    const players = tellApart(au0.match.players)
+    if (players.every((p, i) => p === au0.match.players[i])) return au0
+    const by = Object.fromEntries(players.map(p => [p.vid, p.name]))
+    const fix = p => (p && by[p.vid] && by[p.vid] !== p.name ? { ...p, name: by[p.vid] } : p)
+    return { ...au0, match: { ...au0.match, players }, me: fix(au0.me), ranked: (au0.ranked ?? []).map(fix) }
+  }, [au0])
   const { kit, match: m, st, me } = au
   const mine = me.vid
   const cheered = useRef(null)
@@ -454,7 +474,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
   // ── the queue ──
   if (au.phase === 'queue') {
     const list = [...au.queue].sort((a, b) => (a.ts ?? 0) - (b.ts ?? 0))
-    const seats = Array.from({ length: AUCTION_SIZE }, (_, i) => list[i] ?? null)
+    const seats = tellApart(Array.from({ length: AUCTION_SIZE }, (_, i) => list[i] ?? null))
     const n = Math.min(list.length, AUCTION_SIZE)
     return (
       <>
@@ -463,7 +483,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
           <span className="ag-eyebrow">FINDING AN AUCTION, {posName}</span>
           <b className="cp-count">{n}<i>/{AUCTION_SIZE}</i></b>
           <span className="cp-sub">{n >= AUCTION_SIZE ? 'Starting…' : n < AUCTION_MIN ? 'Waiting for another bidder.' : `Starts in ${Math.max(0, AUCTION_FILL_SECS - au.waited)}s with ${n}, or as soon as a third is in.`}</span>
-          <LinkPill link={au.link} onRetry={au.retry} room={`${{ bucket: 'BASKETBALL', soccer: 'SOCCER' }[kit.sport] ?? 'FOOTBALL'} AUCTION`} />
+          <LinkPill link={au.link} onRetry={au.retry} room={`${{ bucket: 'BASKETBALL', soccer: 'SOCCER', baseball: 'BASEBALL' }[kit.sport] ?? 'FOOTBALL'} AUCTION`} />
           <span className="cp-sub cp-sub--room">Friends find you by picking the same sport and position.</span>
         </div>
         <div className="cp-seats au-seats">
@@ -760,7 +780,7 @@ export default function AppAuction({ au, posName, onHome, onPlayAgain }) {
                 <b className={`au-lot-trait${lot.pair ? ' is-double' : ''}`}>{lot.pair ? <>{kit.attrLabel(lot.trait)}<i> + </i>{kit.attrLabel(lot.pair.trait)}</> : kit.attrLabel(lot.trait)}</b>
                 {lot.pair
                   ? !sold && <span className="au-lot-covers">{dblLine(L, mine, lot, kit)}</span>
-                  : kit.slotTraits(lot.trait).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait).join(', ')}</span>}
+                  : kit.slotTraits(lot.trait, lot.name).length > 1 && <span className="au-lot-covers">{kit.slotTraits(lot.trait, lot.name).join(', ')}</span>}
                 <div className="au-lot-foot">
                   <span className="au-lot-team"><img src={kit.crest ? kit.crest(lot.name, lot.team) : kit.logo(lot.team)} alt={lot.team} /></span>
                   {!sold && <ChemCue mine={pendBy[mine]} rival={rivalPend && pendBy[rivalPend.vid]} rivalP={rivalPend} me={mine} />}

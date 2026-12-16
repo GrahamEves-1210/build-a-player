@@ -7,6 +7,10 @@
 //   - steals: of the swipes that looked in reach on his screen, how many the referee had in reach
 //   - blocks: going up the moment he sees the release, how often the referee has him up in time (T.blockAfter)
 //   - bytes a second each way
+// A real bad line instead of the in-page harness (12-15): --proxy=rtt200 puts the second phone's line through
+// lagproxy.mjs (TCP, its own lag, jitter and loss: PROFILES there), the first straight to the referee; --cdp=PORT uses
+// one Chrome already running there (two tabs) instead of launching two:
+//   node scripts/btlive/net-lag.mjs --vite=http://localhost:5206 --ws=ws://localhost:8796 --proxy=rtt200 --cdp=9806 --secs=60 --shots=DIR
 // Needs the dev server and the referee running:
 //   npx vite --port 5391 --strictPort      (cd live && npx wrangler dev --port 8791)
 //   node scripts/btlive/net-lag.mjs --lag=150-400 --jit=60 --drop=0.05 --secs=60 [--shots=DIR]
@@ -20,6 +24,7 @@
 //     never counted (clearMissed); a basket waved off after his own screen had him past the arc (wavedAfterClear)
 //   - his own man moved by anything but his own stick in play (ownSnaps), events heard twice (dupEvents)
 import { launch, sleep } from '../rail-audit/cdp.mjs'
+import { startProxy, PROFILES } from './lagproxy.mjs'
 import { writeFileSync, mkdirSync } from 'node:fs'
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d }
@@ -28,7 +33,14 @@ const LAG = arg('lag', '0-0'), JIT = arg('jit', '0'), DROP = arg('drop', '0'), S
 const DROPS = +arg('drops', '0')   // (--drops=MS: each line goes down for MS now and then, as a phone losing signal: it must pick up where it was)
 const TCP = process.argv.includes('--tcp'), LOSS = arg('loss', '0'), STALL = arg('stall', '0'), EVERY = arg('every', '5000')
 const room = 'L' + Math.random().toString(36).slice(2, 7).toUpperCase()
-const url = v => `${VITE}/bucket?btlive=1&btserver=${encodeURIComponent(WS)}&btroom=${room}&btvid=${v}&mode=1v1&stick=one&btlag=${LAG}&btjit=${JIT}&btdrop=${DROP}${TCP ? `&bttcp=1&btloss=${LOSS}&btstall=${STALL}&btevery=${EVERY}` : ''}`
+const PROXY = arg('proxy', ''), CDP = arg('cdp', '')
+let WS2 = WS
+if (PROXY) {
+  const u = new URL(WS.replace(/^ws/, 'http'))
+  const px = await startProxy({ target: { host: u.hostname === 'localhost' ? '127.0.0.1' : u.hostname, port: +u.port }, ...(PROFILES[PROXY] ?? PROFILES.rtt200), seed: `play-${PROXY}` })
+  WS2 = `ws://localhost:${px.port}`
+}
+const url = (v, ws = WS) => `${VITE}/bucket?btlive=1&btserver=${encodeURIComponent(ws)}&btroom=${room}&btvid=${v}&mode=1v1&stick=one&btlag=${LAG}&btjit=${JIT}&btdrop=${DROP}${TCP ? `&bttcp=1&btloss=${LOSS}&btstall=${STALL}&btevery=${EVERY}` : ''}`
 
 // the bot, on each page: plays (drives at the rim and shoots, flicks moves; on defense stays between his man and the
 // rim, swipes at varied distances, goes up at the release he sees) and writes down what it saw
@@ -161,9 +173,19 @@ const BOT = `(() => {
 
 const pages = []
 for (const v of ['AA', 'BB']) {
+  const at = url(`lag${v}${room}`, v === 'BB' ? WS2 : WS)
+  if (CDP) {
+    // (a tab in the Chrome already running on CDP, as the rail-audit launcher's page)
+    process.env.CDP_PORT = CDP
+    const { openTab } = await import('../final-drive/cdp.mjs')
+    const t = await openTab(at, { w: 390, h: 844, dpr: 1, mobile: true, window: true })
+    pages.push({ evaluate: (e, o) => t.eval(e).catch(err => { if (o?.soft) return null; throw err }), screenshot: async () => t.shot(), errors: t.logs, close: () => t.close() })
+    await sleep(400)
+    continue
+  }
   const c = await launch({ width: 390, height: 844, mobile: true })
   pages.push(c)
-  await c.goto(url(`lag${v}${room}`))
+  await c.goto(at)
 }
 // both in: the game starts
 for (let i = 0; i < 120; i++) { const ok = await Promise.all(pages.map(c => c.evaluate('!!window.__btlive && window.__btlive.online', { soft: true }))); if (ok.every(x => x === true)) break; await sleep(500) }
@@ -174,7 +196,7 @@ const t0 = Date.now()
 let n = 0
 while (Date.now() - t0 < SECS * 1000) {
   await sleep(SHOTS ? 2500 : 1000)
-  if (SHOTS) for (let i = 0; i < pages.length; i++) writeFileSync(`${SHOTS}/p${i}-${String(n).padStart(2, '0')}.jpg`, await pages[i].screenshot(null, 'jpeg'))
+  if (SHOTS) for (let i = 0; i < pages.length; i++) writeFileSync(`${SHOTS}/p${i}-${String(n).padStart(2, '0')}.${CDP ? 'png' : 'jpg'}`, await pages[i].screenshot(null, 'jpeg'))
   n++
   // (one line at a time goes down and comes back: net.js drop)
   if (DROPS && n % 17 === 8) await pages[(n / 17 | 0) % 2].evaluate(`(window.__botR.drops = (window.__botR.drops || 0) + 1, window.__btnet.drop(${DROPS}), 1)`)

@@ -22,6 +22,12 @@ import { spectrumColor } from '../../lib/gradeColors'
 //   <FlipEdge>      the old card edge (kept for the website's layout)
 //   <BuildComplete> the moment the last slot fills: OVR counts up, then the build side
 
+// the spin's grades switch (SpinScreen.jsx setGradesHidden: 'bap-hide-grades' + 'bap:grades'), as SlotCard reads it
+function useGradesHidden() {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem('bap-hide-grades') === 'true' } catch { return false } })
+  useEffect(() => { const on = e => setHidden(!!e.detail); window.addEventListener('bap:grades', on); return () => window.removeEventListener('bap:grades', on) }, [])
+  return hidden
+}
 const gradeColor = spectrumColor   // one shade a step (lib/gradeColors.js)   // rounded like the letter (valToGrade)
 const FLIPS_KEY = 'ag_flips'
 const flipCount = () => { try { return +localStorage.getItem(FLIPS_KEY) || 0 } catch { return 0 } }
@@ -349,19 +355,22 @@ export function DropBar({ open, setOpen, build, types, attrMap, waiting = null, 
     window.addEventListener('scroll', on, true); window.addEventListener('resize', on)
     return () => { ro.disconnect(); window.removeEventListener('scroll', on, true); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
   }, [])
+  const noGrades = useGradesHidden()
   const drag = useDrag(open, setOpen)
   const toggle = () => { if (complete && !open) return; setOpen(!open) }
   const barRef = el => { bar.current = el; drag(toggle)(el) }
   return (
-    <div ref={barRef} className={`drop-bar${open ? ' is-open' : ''}`} role="button" tabIndex={0} aria-expanded={open} aria-label={open ? 'Hide the spin' : 'Show the spin'}
+    <div ref={barRef} className={`drop-bar${open ? ' is-open' : ''}${complete ? ' is-done' : ''}`} role="button" tabIndex={0} aria-expanded={open} aria-label={open ? 'Hide the spin' : 'Show the spin'}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } }}>
       <span className="ag-edge-slots drop-slots" style={{ gridTemplateColumns: `repeat(${types.length}, 1fr)` }}>
         {types.map(t => {
           const chip = build[t]
           return (
-            <span key={t} className={`ag-slot${chip ? ' is-filled' : ''}${fresh === t ? ' is-fresh' : ''}`} style={chip ? { '--g': gradeColor(chip.val) } : undefined}>
+            // (GRADES OFF: the tile says the slot is filled and nothing else. It kept its grade's letter and colour
+            // while the cards and the spin's chips hid theirs)
+            <span key={t} className={`ag-slot${chip ? ' is-filled' : ''}${chip && noGrades ? ' is-blind' : ''}${fresh === t ? ' is-fresh' : ''}`} style={chip ? { '--g': noGrades ? '#64748b' : gradeColor(chip.val) } : undefined}>
               <span className="ag-slot-lbl">{attrMap?.[t]?.shortLabel ?? t.slice(0, 3).toUpperCase()}</span>
-              <span className="ag-slot-val">{chip ? valToGrade(chip.val) : ''}</span>
+              <span className="ag-slot-val">{chip && !noGrades ? valToGrade(chip.val) : ''}</span>
             </span>
           )
         })}
@@ -440,7 +449,10 @@ const TIERS = [
   { min: 0,  name: 'DEVELOPING', tier: 0, color: '#9fb3a8' },
 ]
 export const tierFor = ovr => TIERS.find(t => ovr >= t.min)
-export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null }) {
+// quick (the website, owner 12-16: "the overall animation that's in the app when you complete a build, in a simple
+// quick animation"): the ring fills as the overall counts up and the build's name stamps down, over the screen for
+// under two seconds, nothing to tap and nothing blocked under it. The app keeps the full card with its grades.
+export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null, quick = !IS_APP }) {
   const was = useRef(complete)
   const [show, setShow] = useState(false)
   const [stage, setStage] = useState(0)          // 0 in → 1 landed
@@ -454,20 +466,43 @@ export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build
       window.dispatchEvent(new CustomEvent('bap:build-complete', { detail: { ovr } }))
       import('../../lib/juice').then(({ sfx, haptic }) => {
         sfx('complete', tier.tier)
+        if (quick) return
         chips.forEach((t, i) => timers.current.push(setTimeout(() => sfx('gradepop', build[t].val), 180 + i * 75)))
         timers.current.push(setTimeout(() => { haptic('heavy') }, 1000))
       }).catch(() => {})
-      timers.current.push(setTimeout(() => setStage(1), 1000))
-      timers.current.push(setTimeout(() => setShow(false), 3600))
+      timers.current.push(setTimeout(() => setStage(1), quick ? 620 : 1000))
+      timers.current.push(setTimeout(() => setShow(false), quick ? 2100 : 3600))
       return
     }
     was.current = complete
   }, [complete]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  const n = useCountUp(ovr, show, 950)
+  // (the website's: the trait cards step back while the overall is up, so it never reads as one more card on the pile)
+  useEffect(() => {
+    if (!quick || !show) return
+    document.documentElement.classList.add('bcq-on')
+    return () => document.documentElement.classList.remove('bcq-on')
+  }, [quick, show])
+  const n = useCountUp(ovr, show, quick ? 700 : 950)
   if (!show) return null
   const R = 54, C = 2 * Math.PI * R
   const pct = Math.min(1, (n || 0) / 99)
+  // (the website's: the last card of the set, in the trait cards' own style (SlotCard.jsx): the tab, the overall on a
+  // tile in its tier's colour, the build's name on the plate. No ring, no box, nothing that bounces)
+  if (quick) {
+    const nm = String(name ?? tier.name)
+    return (
+      <div className="ag-bc ag-bc--quick" style={{ '--tier': tier.color }} role="status" aria-label={`${ovr} overall, ${nm}`}>
+        <div className={`bcq${nm.length > 18 ? ' is-long' : ''}`}>
+          <span className="bcq-tab">OVERALL</span>
+          <span className="bcq-plate">
+            <span className="bcq-ovr"><b>{n}</b></span>
+            <span className="bcq-name">{nm}</span>
+          </span>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={`ag-bc${stage ? ' is-landed' : ''}`} style={{ '--tier': tier.color }} onClick={() => setShow(false)}>
       <div className="ag-bc-rays" aria-hidden="true" />

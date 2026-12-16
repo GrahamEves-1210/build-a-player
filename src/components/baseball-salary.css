@@ -83,3 +83,10 @@ html:is(.is-app, .app-look) .sc-screen--baseball .sc-confirm-btn--view { backgro
 .sc-screen--baseball .sc-confirm-btn--disabled,
 html:is(.is-app, .app-look) .sc-screen--baseball .sc-confirm-btn--disabled { background: rgba(243,238,227,.08); color: rgba(243,238,227,.4); }
 .sc-screen--baseball .sc-budget-track { background: rgba(243,238,227,.1); }
+
+/* the header's back key (audit 12-15) shares the row with the title and the three keys: on a phone the title sits on
+   two lines at the size the other sports' boards use beside theirs, so the board keeps its height and SIGN stays
+   above the tab bar */
+@media (max-width: 767px) {
+  html:is(.is-app, .app-look) .sc-screen--baseball .sc-title { font-size: 22px; line-height: .95; }
+}

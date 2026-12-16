@@ -7,7 +7,7 @@
 
 .so-crest { flex: none; object-fit: contain; }
 .so-crest--txt { display: inline-grid; place-items: center; border-radius: 50%; background: var(--bap-s3); font-family: var(--bap-label); font-size: 13px; letter-spacing: .5px; color: var(--bap-text-2); }
-.so-aside { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; color: var(--bap-text-3); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+.so-aside { display: block; font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; line-height: 1.15; color: var(--bap-text-3); text-transform: uppercase; text-align: right; max-width: 58vw; }   /* (it wraps: "KNOCKOUT PLAY-OFF, SECOND LEG" on one line ran off the right of a phone beside the cup's name) */
 .so-notes { margin: 0; font-family: var(--bap-body); font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--bap-text-2); }
 .so-notes b { color: var(--bap-text-1); }
 .so-more { align-self: flex-start; }
@@ -176,4 +176,7 @@ html:not(#_) .smd-bx .bx-t-row { grid-template-columns: minmax(0, 1fr) 40px 28px
 .smd-bx-dnp { grid-column: 2 / -1; text-align: right; font-family: var(--bap-label); letter-spacing: 1px; color: var(--bap-text-2); }
 
 /* a club's town under its crest in the club picker (owner 12-02: the shield alone is hard to tell) */
-.tpm-team-btn .tpm-team-place { max-width: 100%; font-family: var(--bap-body, inherit); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--bap-text-2, rgba(255,255,255,.75)); overflow-wrap: anywhere; }
+.tpm-team-btn .tpm-team-place { max-width: 100%; font-family: var(--bap-body, inherit); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--bap-text-2, rgba(255,255,255,.75)); overflow-wrap: break-word; }
+/* (a phone: three clubs to a row, so a name fits its tile and breaks only at a space; four to a row broke them
+   mid-word, "Bournem / outh", "Manchest / er (Blue)", audit 12-15) */
+@media (max-width: 480px) { .tpm-team-grid:has(.tpm-team-place) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

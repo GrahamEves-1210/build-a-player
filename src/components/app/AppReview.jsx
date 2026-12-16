@@ -28,6 +28,8 @@ async function loadPlayers() {
   players = typeof r?.data === 'number' ? r.data : (r?.data != null ? Number(r.data) : null)
   return players
 }
+// (the star the crest and the review cards draw: lost with the laurels on 12-15, so the screen crashed when it opened)
+const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.83 6.07 6.65.73-4.95 4.5 1.37 6.55L12 17.1l-5.9 3.35 1.37-6.55-4.95-4.5 6.65-.73z" fill="currentColor" /></svg>
 const roundDown = n => (n >= 10000 ? `${(Math.floor(n / 1000) * 1000).toLocaleString('en-US')}+` : n >= 1000 ? `${(Math.floor(n / 100) * 100).toLocaleString('en-US')}+` : null)
 
 

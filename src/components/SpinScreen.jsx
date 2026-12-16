@@ -13,6 +13,7 @@ import { dealTeam, dealPlayer } from '../lib/seatSpin'
 import { itemById } from '../lib/cosmetics'
 import { rampRail, rampSpinAd, rampNoLeftRail, SPIN_AD_ID } from '../lib/ads'
 import { IS_APP } from '../lib/platform'
+import QuitConfirm from './app/QuitConfirm'
 import { LOW_POWER, sampleFrames } from '../lib/lowPower'
 import { watchFor, REWARDED_ON, rewardedReady } from '../lib/rewardedAd'
 import { spectrumColor } from '../lib/gradeColors'
@@ -549,6 +550,11 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
   const [hideGrades,   setHideGrades]   = useState(() => localStorage.getItem('bap-hide-grades') === 'true')
 
   const toggleGrades = () => setGradesHidden(!hideGrades)
+  // Reset in the app asks first once anything is picked: the key sits beside SPIN and one tap wiped the whole build
+  // with no way back. (An empty build has nothing to lose; the guided first game and the website reset at once.)
+  const [resetAsk, setResetAsk] = useState(false)
+  const pickedN = types.filter(t => build?.[t]).length
+  const askReset = () => { if (IS_APP && pickedN > 0 && !isGuided()) setResetAsk(true); else onReset?.() }
   // the switch can also live in the navbar (phones): stay in step with it
   useEffect(() => { const on = e => setHideGrades(!!e.detail); window.addEventListener('bap:grades', on); return () => window.removeEventListener('bap:grades', on) }, [])
   const usedTeamsRef = useRef([])
@@ -875,8 +881,11 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
 
   return (
     <div className="spin-panel-wrap">
+      {IS_APP && onReset && <QuitConfirm open={resetAsk} eyebrow="" z={1400} title="Reset the build?"
+        body={`${pickedN} of ${types.length} ${pickedN === 1 ? 'trait is' : 'traits are'} picked. A reset clears the build and starts it over.`}
+        stay="KEEP THE BUILD" leave="RESET" onStay={() => setResetAsk(false)} onLeave={() => { setResetAsk(false); onReset() }} />}
       {onReset && (
-        <button className="spin-panel-reset-tab" onClick={onReset}>
+        <button className="spin-panel-reset-tab" onClick={askReset}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
@@ -977,7 +986,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
               </button>
             )}
             {onReset && (
-              <button className="spin-reset-circle" onClick={onReset} disabled={phase === 'team' || phase === 'team-done' || phase === 'qb'} aria-label="Reset build">
+              <button className="spin-reset-circle" onClick={askReset} disabled={phase === 'team' || phase === 'team-done' || phase === 'qb'} aria-label="Reset build">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                   <path d="M3 3v5h5"/>

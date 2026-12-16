@@ -26,13 +26,13 @@ const FEATURES = {
   nfl: [
     { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a player off its roster. Some spins land Mahomes. Some land the backup.' },
     { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Mahomes' arm, Lamar's legs, Allen's frame. Fill all nine and the overall is set." },
-    { Icon: IconTrophy, title: 'Play it out', text: 'Sim a full season with your build. Win the title, or go back and build a better one.' },
+    { Icon: IconTrophy, title: 'Play it out', text: 'Sim the build through a full season. Win the title, or go back and build a better one.' },
     { Icon: IconClimb, title: 'Keep building', text: 'Career with its eras, Franchise, the Trait Auction and the 2M Drill. Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   bucket: [
     { Icon: IconSpin, title: 'Spin for a star', text: 'First a team, then a player off its roster. Some spins land Steph. Some land the end of the bench.' },
     { Icon: IconSpin, title: 'Take the best trait', text: "One trait per player: Steph's jumper, Kyrie's handles, Giannis's size. Fill every slot and the overall is set." },
-    { Icon: IconTrophy, title: 'Play it out', text: 'Sim a full season with your build. Win the title, or go back and build a better one.' },
+    { Icon: IconTrophy, title: 'Play it out', text: 'Sim the build through a full season. Win the title, or go back and build a better one.' },
     { Icon: IconClimb, title: 'Keep building', text: 'Career with its eras, Franchise, Blacktop and the Trait Auction. Every game earns XP and coins, and the best builds go on the leaderboards.' },
   ],
   soccer: [

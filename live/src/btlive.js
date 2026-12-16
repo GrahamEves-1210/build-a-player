@@ -459,7 +459,10 @@ export class BtLiveRoom {
         }
         const st = this.seats.find(x => x.vid === vid)
         const base = st && st.seat.sk >= 0 ? this.hist.get(st.seat.sk) ?? null : null
-        try { w.send(JSON.stringify(snapOf2(g, cur, base, this.log, acks))) } catch {}
+        // (ik: the newest of his own inputs this tick was stepped with: how long a press takes to count, there and back)
+        const o = snapOf2(g, cur, base, this.log, acks)
+        if (st) o.ik = st.seat.k
+        try { w.send(JSON.stringify(o)) } catch {}
       } else if (old) { one ??= JSON.stringify(snapOf(g, this.log, acks)); try { w.send(one) } catch {} }
     }
   }

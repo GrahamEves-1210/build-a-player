@@ -265,7 +265,7 @@ export class TourneyHub {
     const url = new URL(req.url)
     const day = url.searchParams.get('day')
     const test = testOn(this.env) && /^test-[a-z0-9]{1,16}$/.test(day || '') && url.searchParams.get('startAt')
-      ? { startAt: +url.searchParams.get('startAt'), openMs: +(url.searchParams.get('openMs') || 3600000), sport: ['nfl', 'bucket', 'soccer'].includes(url.searchParams.get('sport')) ? url.searchParams.get('sport') : 'nfl' } : null
+      ? { startAt: +url.searchParams.get('startAt'), openMs: +(url.searchParams.get('openMs') || 3600000), sport: ['nfl', 'bucket', 'soccer', 'baseball'].includes(url.searchParams.get('sport')) ? url.searchParams.get('sport') : 'nfl' } : null
     if (test) await this.ensure(day, test)
     // (a local test server: the whole state, for the checks)
     if (url.pathname === '/info' && testOn(this.env) && url.searchParams.get('debug')) return Response.json({ meta: this.meta, rooms: [...this.rooms.values()], alarm: await this.state.storage.getAlarm(), now: Date.now() })

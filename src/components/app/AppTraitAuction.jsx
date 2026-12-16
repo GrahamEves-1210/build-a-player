@@ -19,7 +19,8 @@ const AppAuction = lazy(() => import('./AppAuction'))
 
 // TRAIT AUCTION, the mode's own screen (Compete's old place, owner 11-26): the lobby
 // (how it works, the position, your record, find an auction), then the queue, the
-// floor and the results (AppAuction). Football QB, RB or WR; basketball guard or big; soccer the striker.
+// floor and the results (AppAuction). Football QB, RB or WR; basketball guard or big; soccer the striker; baseball
+// batter or pitcher.
 
 const ord = n => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] ?? 'th'}`
 
@@ -95,12 +96,12 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   // how many are waiting in the sport's queue (lib/liveCounts.js), while the lobby's up
   const waiting = useLiveCounts(!live)
   const isBucket = sport === 'bucket'
-  const sportKey = isBucket ? 'bucket' : sport === 'soccer' ? 'soccer' : 'nfl'
+  const sportKey = isBucket ? 'bucket' : sport === 'soccer' || sport === 'baseball' ? sport : 'nfl'
   // the college auction (owner 11-27): College Football's or College Basketball's pools, its own queue; joined from
   // its own button under FIND AN AUCTION. In it (queue, room, results) the screens wear the college accent
   const collegeKey = { nfl: 'cfb', bucket: 'cbb' }[sportKey] ?? null
   const isCollege = live && (au.kit.sport === 'cfb' || au.kit.sport === 'cbb')
-  const sportName = isCollege ? (au.kit.sport === 'cbb' ? 'COLLEGE BASKETBALL' : 'COLLEGE FOOTBALL') : { bucket: 'BASKETBALL', soccer: 'SOCCER', nfl: 'FOOTBALL' }[sportKey]
+  const sportName = isCollege ? (au.kit.sport === 'cbb' ? 'COLLEGE BASKETBALL' : 'COLLEGE FOOTBALL') : { bucket: 'BASKETBALL', soccer: 'SOCCER', baseball: 'BASEBALL', nfl: 'FOOTBALL' }[sportKey]
   const [joining, setJoining] = useState(false)
   const joinCollege = () => {
     if (!collegeKey || joining) return

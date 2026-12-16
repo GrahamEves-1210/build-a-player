@@ -199,7 +199,9 @@ const BuildLines = memo(function BuildLines({ r, squad, owner }) {
 // who an award went to: a man of the club's (a build by its name and the player's), or the field's
 function whoOf(w, r, owner, faces) {
   if (!w) return null
-  if (w.k) {
+  // (a man of the club's is named by his roster key, a string. A pitcher from the field carries his strikeouts under
+  // the same letter, k: 265, and was taken for one: his row read "?" and ", PHI" with no name, audit 12-15)
+  if (typeof w.k === 'string') {
     const p = r.roster?.find(x => x.k === w.k)
     const mine = !!p?.s
     return { name: mine ? p.n : lastName(p?.n), sub: `${p?.tag ?? ''}, ${mine ? owner : r.team}`, mine, face: mine ? faces[p.s] : photoOf(p), t: r.tot?.[w.k], pos: p?.pos }

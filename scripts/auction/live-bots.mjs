@@ -4,6 +4,7 @@
 //   LIVE=ws://127.0.0.1:8787 ROOMS=nfl,nfl,bucket bash scripts/auction/run.sh scripts/auction/live-bots.mjs
 import { auctionCoreKit, rankAuction, canTopLot, maxBidLot, minNext, ledgerOk, chemOf, spinOf } from '../../src/lib/auctionCore.js'
 import '../../src/lib/soccerAuction.js'
+import '../../src/lib/baseballAuction.js'
 import '../../src/lib/collegeAuction.js'
 
 const LIVE = process.env.LIVE || 'ws://127.0.0.1:8787'

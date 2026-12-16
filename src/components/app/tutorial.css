@@ -23,7 +23,7 @@
 /* the low-key skip */
 .tut-skip {
   border: 0; background: none; padding: 6px 2px; margin: -6px -2px;
-  font-family: var(--ag-body, 'Outfit', system-ui, sans-serif); font-size: 12.5px; font-weight: 600;
+  font-family: var(--ag-body, 'Outfit', system-ui, sans-serif); font-size: 13px; font-weight: 600;
   color: var(--ag-muted, rgba(216,243,220,.55));
   text-decoration: underline; text-decoration-color: rgba(216,243,220,.25); text-underline-offset: 3px;
   cursor: pointer;
@@ -57,7 +57,7 @@ html.is-app .tut-bubble--dock { bottom: calc(var(--app-bottom, 90px) + 8px); }
 .tut-bubble--above .tut-bubble-arrow { bottom: -8px; border-left: 0; border-top: 0; background: rgb(10,16,14); }
 .tut-bubble-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tut-bubble-step { font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 13px; letter-spacing: 2.4px; color: var(--ag-a1, var(--fb-green)); }
-.tut-skip--sm { font-size: 12px; }
+.tut-skip--sm { font-size: 13px; }
 .tut-bubble-title { font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-size: 22px; line-height: 1.05; margin-top: 4px; text-transform: uppercase; }
 .tut-bubble-text { margin: 5px 0 0; font-size: 14px; line-height: 1.4; color: rgba(238,248,241,.86); }
 .tut-bubble-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
@@ -75,9 +75,16 @@ html.is-app .tut-bubble--dock { bottom: calc(var(--app-bottom, 90px) + 8px); }
   bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + var(--web-rail, 0px) + 8px);
   margin: 0; padding: 7px 14px; border-radius: 99px;
   background: rgba(8,13,11,.94); border: 1px solid var(--ag-line-hi, color-mix(in srgb, var(--fb-soft) 30%, transparent));
-  text-decoration: none; font-size: 12px; white-space: nowrap;
+  text-decoration: none; font-size: 13px; white-space: nowrap;
 }
 html.is-app .tut-skip--pill { bottom: calc(var(--app-bottom, 90px) + 6px); }
+/* over a build (the guided game) it stands at the stage's bottom-left corner, just above the OVR panel: centred over
+   the tab bar it sat on the panel's key, across "9 SLOTS REMAINING" (its `bottom` comes from Tutorial.jsx) */
+.tut-skip--pill.is-over-build { left: 12px; transform: none; }
+/* soccer's accent is a deep blue that can't be read as type or a line on the dark: its lighter ink (app-brand.css) */
+html.is-app.is-soccer .tut-bubble-step { color: #8C91FF; }
+html.is-app.is-soccer .tut-hole--coach { box-shadow: 0 0 0 2px #8C91FF, 0 0 0 200vmax rgba(3, 6, 5, .5); }
+html.is-app.is-soccer .tut-hole--clear { box-shadow: 0 0 0 2px #8C91FF, 0 0 0 6px rgba(140, 145, 255, .25); }
 
 /* basketball: the orange accent comes through --ag-a1 already; warm the panels */
 html.is-bucket .tut-bubble { background: rgb(18,12,8); }

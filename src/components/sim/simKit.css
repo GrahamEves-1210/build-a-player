@@ -262,12 +262,12 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-game.is-up { opacity: .55; }
 .sk-game-when { font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.4px; line-height: 1; color: var(--bap-text-3); white-space: nowrap; }
 .sk-game-mid { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.sk-game-opp { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.sk-game-opp { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; min-width: 0; }   /* (it wraps: a tagged game's chip, GAME-WINNING DRIVE, squeezed the opponent down to "K…"; the chip drops under the name when the row is short) */
 .sk-game-opp img, .sk-game-nologo { flex: none; width: 24px; height: 24px; object-fit: contain; }
 .sk-game-vs { flex: none; font-family: var(--bap-label); font-size: 14px; letter-spacing: 1px; color: var(--bap-text-3); }
 .sk-game-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 15px; font-weight: 600; line-height: 1.15; color: var(--bap-text-1); }
 .sk-game-tag { flex: none; font-size: 13px; padding: 2px 5px 0; }
-.sk-game-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.2px; line-height: 1; color: var(--bap-text-2); text-transform: uppercase; }
+.sk-game-line { min-width: 0; font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.2px; line-height: 1.2; color: var(--bap-text-2); text-transform: uppercase; }   /* (his line takes a second row rather than lose its end: "323 YDS, 4 TD, 1 INT, 44 RUSH YDS,…") */
 .sk-game-res { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .sk-game-wl { font-family: var(--bap-display); font-weight: 400; font-size: 19px; line-height: 1; color: var(--c); }
 .sk-game-score { font-family: var(--bap-display); font-size: 19px; line-height: 1; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }

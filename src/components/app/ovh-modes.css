@@ -49,7 +49,7 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent;
   transition: color var(--bap-fast, .15s);
 }
-:where(html.is-app) .ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--bap-accent, var(--fb-green)); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+:where(html.is-app) .ovh-subseg > button::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--ag-a1-ink, var(--bap-accent, var(--fb-green))); transform: scaleX(0); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 :where(html.is-app) .ovh-subseg > button.is-on { color: var(--bap-text-1, #fff); }
 :where(html.is-app) .ovh-subseg > button.is-on::after { transform: scaleX(1); }
 :where(html.is-app) .ovh-subseg > button:active { color: var(--bap-text-2, rgba(255,255,255,.78)); }
@@ -70,9 +70,10 @@
   :where(html.is-app) .ovh-empty { margin: 18px 4px; text-align: center; }
 }
 @media (max-width: 760px) {
-  :where(html.is-app) .cr-fit .cr-head-txt { flex: 1 1 auto; }
+  :where(html.is-app) .cr-fit .cr-head-txt { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); }   /* (one column no wider than the room beside the keys: a long name and the line under it ran under the gear, audit 12-15) */
+  :where(html.is-app) .cr-fit .cr-head-meta { white-space: normal; text-wrap: balance; line-height: 1.15; letter-spacing: 1.1px; }   /* (set a little tighter so the usual line keeps to one row beside the keys; a longer one wraps at a comma) */
   :where(html.is-app) .cr-fit .cr-head { flex: 1 1 auto; }
-  :where(html.is-app) .cr-fit .cr-head-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
+  :where(html.is-app) .cr-fit .cr-head-name { white-space: normal; overflow: visible; text-wrap: balance; line-height: 1.05; }   /* (a name too long for the row beside the keys takes a second line: it is never cut) */
 }
 @media (max-width: 760px) {
   /* the legacy strip in one line: the tier, the bar, the points */

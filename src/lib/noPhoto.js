@@ -1,5 +1,5 @@
 import { APP_ART } from './platform'
-import { collegeHint } from './teamHint'
+import { collegeHint, chipHint } from './teamHint'
 
 // A man with no photo (Bill Russell, a college legend ESPN never shot): the website shows his initials, a silhouette
 // or his team's logo, the app his own jersey: his team and his number (owner 11-29: "every player should have one,
@@ -43,5 +43,6 @@ export const photoOr = (photo, p, league = 'nfl') => {
   if (!photo || GENERIC.test(String(photo))) return noPhoto(p, league) ?? photo
   // (on a college screen, his school's jersey: lib/teamHint.js)
   const lg = leagueOf(league, p?.team)
-  return lg === 'cfb' || lg === 'cbb' ? collegeHint(photo, p?.school ?? p?.team, lg) : photo
+  // (anywhere else, the team and number his row gives: a trait spun off an all-time roster, lib/teamHint.js chipHint)
+  return lg === 'cfb' || lg === 'cbb' ? collegeHint(photo, p?.school ?? p?.team, lg) : chipHint(photo, p)
 }

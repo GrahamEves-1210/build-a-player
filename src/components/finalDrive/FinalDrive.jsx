@@ -504,6 +504,24 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return () => window.removeEventListener('keydown', k)
   }, [])
 
+  // A phone: the call deck is kept clear of the tab bar (audit 12-15: at 390x844 the RUN / PASS / RPO / TRICK keys sat
+  // behind it on every snap, and at 375x667 the whole deck did). When a call is due the page moves just far enough to
+  // bring the deck's foot above the bar; when the snap goes it comes back to the field.
+  const gameRef = useRef(null)
+  const dockUp = view === 'game' && !play
+  useEffect(() => {
+    if (view !== 'game' || typeof window === 'undefined' || !window.matchMedia('(max-width: 699px)').matches) return
+    if (!dockUp) { window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    const id = setTimeout(() => {
+      const root = gameRef.current, dock = root?.querySelector('.fd-dock')
+      if (!dock) return
+      const clear = Math.max(0, parseFloat(getComputedStyle(root).paddingBottom) - 18)   // (the tab bar, off the page's own bottom padding)
+      const over = dock.getBoundingClientRect().bottom - (window.innerHeight - clear)
+      if (Math.abs(over) > 2) window.scrollBy({ top: over, behavior: 'smooth' })
+    }, 60)
+    return () => clearTimeout(id)
+  }, [view, dockUp, panelUp, result]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // leaving a game asks once (today's scored run, left half played, scores nothing)
   const [leaving, setLeaving] = useState(false)
   useEffect(() => { if (!leaving) return; const t = setTimeout(() => setLeaving(false), 2500); return () => clearTimeout(t) }, [leaving])
@@ -641,7 +659,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
   // while a snap plays out, the board shows the game as it was at the snap
   const shown = play?.s0 ?? s
   return (
-    <div className="fd fd--game">
+    <div className="fd fd--game" ref={gameRef}>
       <div className="fd-top">
         <button className={`fd-topbtn${leaving ? ' is-warn' : ''}`} onClick={leave}>{leaving ? 'LEAVE?' : 'LEAVE'}</button>
         <h1 className="fd-title fd-title--sm">{`DAILY DRIVE NO. ${run.no}`}</h1>

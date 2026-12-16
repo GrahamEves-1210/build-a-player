@@ -8,7 +8,7 @@ html.is-app .ag-home.ovh-hub.ap2 .ovh-hub-main { gap: 12px; padding-bottom: 14px
 /* ── the top row: the player left, the coins right ── */
 html.is-app .ap2-top {
   position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: calc(var(--safe-top, 0px) + 14px) 14px 0;
+  padding: calc(var(--safe-top, 0px) + 14px) var(--bap-gut, 16px) 0;   /* (the page gutter the card under it keeps: the row, the card and PLAY's row share their side edges; they were 11, 13 and 10px in) */
 }
 html.is-app .ap2-me { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; }
 html.is-app .ap2-me:active { transform: scale(.97); }
@@ -69,7 +69,7 @@ html.is-app .ag-home--bucket .apx-online small { color: #f48a3c; }
 html.is-app .ag-home--soccer .apx-online small { color: #e6e7ea; }
 
 /* ── MODE + PLAY: the mode plate on the left, PLAY big on the right ── */
-html.is-app .ap2-go { display: grid; grid-template-columns: 1.08fr 1fr; gap: 8px; height: 88px; margin: 0 12px; }
+html.is-app .ap2-go { display: grid; grid-template-columns: 1.08fr 1fr; gap: 8px; height: 88px; margin: 0 var(--bap-gut, 16px); }
 html.is-app .ap2-go > button { position: relative; border: 0; padding: 0; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 html.is-app .ap2-mode {
   display: grid; align-content: center; justify-items: start; gap: 8px; padding: 0 34px 0 18px !important; text-align: left; min-width: 0;
@@ -78,7 +78,11 @@ html.is-app .ap2-mode {
   box-shadow: var(--tl, inset 0 1px 0 rgba(255, 255, 255, .16)), inset 0 -3px 0 rgba(0, 0, 0, .3);
 }
 html.is-app .ap2-mode b { max-width: 100%; padding-right: 6px; font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 26px; letter-spacing: .6px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.is-app .ap2-mode small { max-width: 100%; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.1px; line-height: 1; color: var(--fb-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the mode's line: whole, never cut. Tighter tracking keeps Quick Build's on one row; a longer one (CAREER's, a
+   college mode's) takes a second row (it used to end in an ellipsis for most modes at 375 and 390) */
+html.is-app .ap2-mode small { max-width: 100%; font-family: var(--ag-font); font-size: 17px; letter-spacing: .4px; line-height: 1.08; color: var(--fb-green); white-space: normal; overflow: hidden; max-height: 2.16em; }
+html.is-app .ap2-mode small .is-nw { white-space: nowrap; }
+html.is-app .ap2-mode.is-long b { font-size: 22px; letter-spacing: .2px; }
 html.is-app .ap2-go.is-gold .ap2-mode small { color: #ffd66b; }
 html.is-app .ag-home--bucket .ap2-mode small { color: #f48a3c; }
 html.is-app .ag-home--soccer .ap2-mode small { color: #e6e7ea; }
@@ -102,6 +106,8 @@ html.is-app .ag-home.ovh-hub.ap2 .ag-resume--top { margin: 0 12px; }
   html.is-app .ap2-top { padding-top: calc(var(--safe-top, 0px) + 10px); }
   html.is-app .ap2-hex { width: 50px; height: 50px; border-radius: 14px; }
   html.is-app .ap2-go { height: 76px; }
+  html.is-app .ap2-mode { gap: 4px; }
+  html.is-app .ap2-mode small { line-height: 1.02; max-height: 2.04em; }
   html.is-app .ap2-play b { font-size: 44px; }
 }
 
@@ -112,7 +118,7 @@ html.is-app .ag-home.ovh-hub.ap2 .ag-resume--top { margin: 0 12px; }
   animation: ap2-up .22s cubic-bezier(.22, .8, .3, 1) both;
 }
 @keyframes ap2-up { from { transform: translateY(24px); opacity: 0; } }
-html.bap-reduce-motion .ap2-pick { animation: none; }
+html.bap-reduce-motion .ap2-pick, .ap2-pick.is-kept { animation: none; }   /* (is-kept: still up after a sport switch inside it, AppHome.jsx) */
 @media (prefers-reduced-motion: reduce) { .ap2-pick { animation: none; } }
 .ap2-pick-head {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -132,6 +138,19 @@ html.bap-reduce-motion .ap2-pick { animation: none; }
 /* the sports: Home's own tiles, two by two (the Setup sheet's) */
 html.is-app .ap2-pick .ag-home.aps-sport .ag-sport { grid-auto-rows: 56px; }
 html.is-app .ap2-pick .ag-home.aps-sport .ag-sport-btn { height: 56px !important; }
+/* four live sports in one row (with baseball still SOON the tiles sit two by two and fit as they are): each name whole in its tile (BASKETBALL was cut at 390 and 430, three of four at 375): a
+   smaller ball, a tighter gap and the name a step down; the tile's own height, cut and colours are as they were */
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-btn { gap: 4px; padding: 0 3px; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-ico { width: 16px; height: 16px; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-ico svg { width: 16px; height: 16px; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt { flex: 0 1 auto; }
+html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt b { font-size: 14px !important; letter-spacing: 0 !important; white-space: nowrap; }
+@media (max-width: 380px) {
+  html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) :is(.ag-sport-ico, .ag-sport-ico svg) { width: 14px; height: 14px; }
+  html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt b { font-size: 13px !important; }
+}
+/* a sport still on its way: the line under its name reads 13px (it was 10) */
+html.is-app .ap2-pick .ag-home .ag-sport-btn.is-soon .ag-sport-soon { font-size: 13px !important; letter-spacing: 1.2px !important; }
 /* Quick Build: a full-width card, the pool's jerseys at its right */
 .ap2-quick-wrap { display: block; }
 .ap2-pick .ap2-quick { display: block; width: 100%; min-height: 0 !important; height: 128px;
@@ -144,6 +163,16 @@ html.is-app .ap2-pick .ag-home.aps-sport .ag-sport-btn { height: 56px !important
 .ap2-pick .ap2-quick .ag-mc-head small { max-width: none; white-space: normal; font-size: 17px; line-height: 1.15; }
 .ap2-pick .ap2-quick-faces { position: absolute; left: auto; right: 6px; bottom: 0; top: auto; width: 46%; height: 84px !important; display: flex; justify-content: flex-end; align-items: flex-end; }
 .ap2-pick .ap2-quick-faces img { flex: none; width: 82px; height: 60px; object-fit: cover; object-position: 50% 15%; margin-left: -18px; }
+/* the card's words and its jerseys each keep to their own side: the line under QUICK BUILD wraps in the left part
+   (it ran under the first jersey in basketball, soccer and baseball), and the three jerseys fit the right part (the
+   last one was cut by the card's edge). The picked rim is drawn over the jerseys, which used to paint across it */
+.ap2-pick .ap2-quick .ag-mc-head { right: 56%; }
+.ap2-pick .ap2-quick .ag-mc-head small { letter-spacing: .8px; }
+.ap2-pick .ap2-quick .ag-mc-head small span { white-space: nowrap; }   /* (it breaks at the comma, never mid-phrase) */
+.ap2-pick .ap2-quick-faces { width: 54%; right: 8px; overflow: visible; }
+html.app-art:not(#_) .ap2-pick .ap2-quick-faces img[data-art-bare] { flex: none; height: 86%; margin-left: -14px; }
+html.app-art:not(#_) .ap2-pick .ap2-quick-faces img[data-art-bare]:first-child { margin-left: 0; }
+.ap2-pick .ap2-quick.is-picked::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 3px var(--fb-green); }
 /* Quick Build's position and players: the Setup sheet's slanted keys */
 .ap2-setup { display: grid; gap: 10px; }
 /* the picked mode: a green rim on its card */
@@ -193,21 +222,34 @@ html.is-app .apx-lead-rank { clip-path: none; border-radius: 6px; box-shadow: va
 html.is-app .apx-note { display: none; }
 @container apx (min-height: 560px) {
   html.is-app .apx-art--potd { gap: 26px 14px; }
-  html.is-app .apx-lead-face { width: 190px; height: 190px; }
-  html.is-app .apx-lead-in > * { transform: scale(1.45); }
+  html.is-app .apx-lead-face { width: 150px; height: 150px; }
+  html.is-app .apx-lead-in > * { transform: scale(1.14); }
   html.is-app .apx-lead-crown svg { width: 48px; height: 48px; }
   html.is-app .apx-lead-rank { font-size: 22px; padding: 6px 18px 5px; }
   html.is-app .apx-rest { gap: 12px; }
-  html.is-app .apx-rest li { height: 66px; grid-template-columns: 26px 1fr auto; padding: 0 16px 0 12px; }
+  html.is-app .apx-rest li { height: 66px; grid-template-columns: 24px 1fr auto; padding: 0 14px 0 10px; }
   html.is-app .apx-rest b { font-size: 23px; }
-  html.is-app .apx-rest-name { font-size: 19px; }
-  html.is-app .apx-rest-xp { font-size: 21px; }
+  html.is-app .apx-rest-name { font-size: 17.5px; }
+  html.is-app .apx-rest-xp { font-size: 19px; }
   html.is-app .apx-ms { gap: 14px; }
   html.is-app .apx-m { padding: 16px 20px 17px; row-gap: 10px; }
-  html.is-app .apx-m-tier { font-size: 16px; }
+  html.is-app .apx-m-tier { font-size: 16.5px; }
   html.is-app .apx-m-xp { font-size: 18px; }
   html.is-app .apx-m-text { font-size: 21px; }
   html.is-app .apx-m-bar { height: 9px; }
   html.is-app .apx-m-n { font-size: 21px; }
 }
 .ap2-pick-body > * { flex: none; }
+
+/* ── the picker's cards are drawn at .8 (the modes' zoom: ovh-home.css), so their small labels are sized to read 13px
+   there: the Career pennants (10.4px), the tournament panel's labels (10.4 to 11.2px), UPDATED (10.4px), the 2M
+   Drill's down and quarter (12.8px). The little GRADE on the auction's lot card is part of its drawing and stays ── */
+.ap2-pick .ag-banner { padding-left: 0; padding-right: 0; }
+.ap2-pick .ag-banner b { font-size: 16.5px; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-ev-head b { font-size: 16.5px; letter-spacing: 0; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-ev-stat small { font-size: 16.5px; letter-spacing: .06em; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-key small { font-size: 16.5px; letter-spacing: .02em; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-ev-at { font-size: 16.5px; }
+.ap2-pick .ag-mc.is-small .ag-mc-tag.ag-mc-tag:not(.ag-mc-tag--soon) { font-size: 16.5px; letter-spacing: .2px; padding: 3px 5px 1px; }   /* (no wider than it was, so it stays beside THE 2M DRILL on a 375 phone) */
+.ap2-pick .ag-drive-bug b, .ap2-pick .ag-drive-bug i { font-size: 16.5px; letter-spacing: 1.2px; }
+

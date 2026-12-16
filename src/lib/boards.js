@@ -283,7 +283,7 @@ const BUCKET_INFINITE_INDEXED = true
 const STAT_COLS = 'user_id,username,wins,losses,rings,sims_count,total_ovr'
 const STAT = {
   rings: { col: 'rings', sub: r => plural(r.sims_count ?? 0, 'season') },
-  wins: { col: 'wins', sub: r => `${r.wins ?? 0}-${r.losses ?? 0}` },
+  wins: { col: 'wins', sub: r => `${display(r.wins ?? 0)}-${display(r.losses ?? 0)}` },
   seasons: { col: 'sims_count', sub: r => (r.sims_count > 0 ? `${(r.total_ovr / r.sims_count).toFixed(1)} avg OVR` : null) },
 }
 async function statBoard(id, ctx, which = 0) {
@@ -501,7 +501,7 @@ function keyOf(id, ctx) {
 export function onlineBoards(sport) {
   return [
     { id: 'rating', label: 'Online Rating', unit: 'ONLINE RATING' },
-    { id: 'played', label: 'Games Played', unit: 'GAMES PLAYED' },
+    { id: 'played', label: 'Games Played', unit: 'GAMES PLAYED', short: 'GAMES' },   // short: the word under a podium number
     { id: 'bt', label: 'Blacktop', unit: 'WINS' },
     // (baseball's online duel: under the Baseball sport only, and only once it's live)
     ...(sport === 'baseball' && SIXTY_LIVE ? [{ id: 'sx', label: 'Sixty Feet', unit: 'WINS' }] : []),
@@ -509,7 +509,7 @@ export function onlineBoards(sport) {
 }
 export function todayBoards() {
   return [
-    { id: 'daily', label: 'Daily Puzzle', unit: 'OVR' },
+    { id: 'daily', label: 'Daily Challenge', unit: 'OVR' },
     { id: 'potd', label: 'Players of the Day', unit: 'XP' },
     { id: 'cup', label: 'Weekly Cup', unit: 'PTS' },
     { id: 'grid', label: 'Daily Grid', unit: 'SCORE' },

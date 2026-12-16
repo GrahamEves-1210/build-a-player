@@ -19,6 +19,7 @@ const AppLeaderboards = lazy(() => import('./app/AppLeaderboards'))
 const AppSquad = lazy(() => import('../lib/squadSeason').then(m => m.loadSquadBaseball?.()).then(() => import('./app/AppSquad')))
 const AppCareer = lazy(() => import('./app/AppCareer'))
 const CareerIntro = lazy(() => import('./app/AppCareer').then(m => ({ default: m.CareerIntro })))
+const AppTraitAuction = lazy(() => import('./app/AppTraitAuction'))
 // SIXTY FEET, baseball's online duel (components/sixty): its own chunk, only once SIXTY_LIVE is on
 const SixtyMode = lazy(() => import('./sixty/SixtyLobby'))
 // Salary Cap's board is its own file (components/BaseballSalaryCap.jsx, the parallel of SoccerSalaryCap): picked up
@@ -45,6 +46,7 @@ import { baseballModeOf, baseballRowStats, baseballAwardTags, baseballAwardName,
 import { IS_APP, APP_LOOK, setClassicLook } from '../lib/platform'
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
+import PickerClose from './app/PickerClose'
 import { BuildComplete, useFlip, StackEdge, StackSeam, useDropMode, useDropSheet, DropBar, DropSheet } from './app/AppBuildTray'
 import { setLiveLock, liveLock, guardLeave } from '../lib/liveLock'
 import { FORFEIT_RATING, dailyState } from '../lib/progress'
@@ -57,6 +59,8 @@ import { switchSport } from './app/AppHome'
 
 import { pieceStyle } from './SplashScreen'   // (the figure's pieces: their shape, their fall, their pace)
 import { goSport, rootGen } from '../lib/sportSwitch'
+import { useAuction, useAuctionOffered } from '../lib/auction'
+import '../lib/baseballAuctionUi'   // the Trait Auction's baseball kit (the batter, the pitcher) and its cards
 import { SIXTY_LIVE } from '../lib/sixtyLive'
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -202,21 +206,23 @@ function useRevealOnMount(ready) {
   useEffect(() => { if (!ready) return; const t = setTimeout(() => setVisible(true), 360); return () => clearTimeout(t) }, [ready])
   return visible
 }
+const homeFigureOf = pos => (baseballPosOf(pos) === 'pit' ? BASEBALL_SILHOUETTE.pit : BASEBALL_SILHOUETTE.src)
 function BaseballStackedSilhouette({ pos, ready, fast = false }) {
   const visible = useRevealOnMount(ready)
   const attrs = SPLASH_ATTRS[baseballPosOf(pos)]
   const flexes = attrs.map(a => a.flex ?? 1)
   return (
     <div className="splash-stack-figure splash-stack-figure--pieces">
-      {attrs.map((a, i) => <div key={a.label} className="splash-stack-band" style={pieceStyle({ src: BASEBALL_SILHOUETTE.src, flexes, i, visible })} />)}
+      {attrs.map((a, i) => <div key={a.label} className="splash-stack-band" style={pieceStyle({ src: homeFigureOf(pos), flexes, i, visible })} />)}
     </div>
   )
 }
 const renderBaseballFigure = (pos, ready, fast) => (
-  <>
-    <img src={BASEBALL_SILHOUETTE.src} className="splash-figure" alt="" draggable={false} style={{ position: 'absolute', inset: 0 }} />
+  // (the pitcher's art has wide empty margins, and the file stays as the owner made it: drawn larger to fill the frame)
+  <div style={{ position: 'absolute', inset: 0, transform: baseballPosOf(pos) === 'pit' ? 'scale(1.5)' : undefined, transformOrigin: '50% 47%' }}>
+    <img src={homeFigureOf(pos)} className="splash-figure" alt="" draggable={false} style={{ position: 'absolute', inset: 0 }} />
     <BaseballStackedSilhouette key={pos} pos={pos} ready={ready} fast={fast} />
-  </>
+  </div>
 )
 
 // ── The classic look (Settings → Classic look): the old splash, baseball's way ──
@@ -345,7 +351,7 @@ function readBoot() {
   bootAt = rootGen()
   WANT = pageAtLoad('baseball')
   START_ON_SALARY = WANT === 'salarycap'
-  OPEN_AT = ['leaderboard', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
+  OPEN_AT = ['leaderboard', 'auction', 'career-intro', 'squad', 'profile', 'privacy'].includes(WANT) ? WANT : WANT === 'career' ? 'career-intro' : null
   SHARED = (() => {
     try { const b = new URLSearchParams(window.location.search).get('b'); return b ? decodeBaseballBuild(b, POOL_PLAYERS, (p, t, v) => chipOf(p, t, v)) : null } catch { return null }
   })()
@@ -491,6 +497,7 @@ export default function BaseballApp() {
         else handleStartRef.current?.('classic', positionRef.current)
       } else if (String(to).startsWith('mode:')) handleStartRef.current?.(String(to).slice(5), positionRef.current)
       else if (to === 'leaderboard') setPage('leaderboard')
+      else if (to === 'auction' || to === 'compete') setPage('auction')
       else if (to === 'salarycap') handleStartRef.current?.('salarycap', positionRef.current)
       else if (to === 'squad') openSquadRef.current?.()
       else if (to === 'career') openCareerRef.current?.()
@@ -555,7 +562,7 @@ export default function BaseballApp() {
   const flip = useFlip(IS_APP && !drop && buildPage, mobileView, setMobileView)
   const buildComplete = activeTypes.every(t => build[t])
   useEffect(() => { if (IS_APP && buildComplete && buildPage) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!IS_APP && buildComplete && buildPage) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   const handleSandboxToggle = useCallback(on => { try { localStorage.setItem('bbb_custom_mode', on ? '1' : '0') } catch {}; setIsCustomMode(on) }, [])
   useEffect(() => { if (isCustomMode && sandboxLocked(page)) handleSandboxToggle(false) }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -672,6 +679,21 @@ export default function BaseballApp() {
   // ── SIXTY FEET (SIXTY_LIVE): the online duel's hub, lobby and games (components/sixty/SixtyLobby.jsx) ──
   const openSixty = useCallback(() => { setPage('sixty'); window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
   openCareerRef.current = openCareer
+  // ── TRAIT AUCTION (lib/auction.js, baseball's kit lib/baseballAuction.js): the batter or the pitcher, the room draws
+  // which; locked in while it's on. Offered once the live server runs baseball auctions (a worker redeploy) ──
+  const auOffered = useAuctionOffered('baseball', IS_APP || APP_LOOK)
+  const au = useAuction({ enabled: (IS_APP || APP_LOOK) && !!auOffered, user, sport: 'baseball' })
+  const auctionLive = au.phase === 'auction'
+  useEffect(() => { if (page === 'auction' && (!(IS_APP || APP_LOOK) || auOffered === false)) setPage('splash') }, [page, auOffered])
+  useEffect(() => {
+    if (!auctionLive) return
+    setLiveLock({
+      title: 'Leave the auction?',
+      body: `The auction goes on, and ${getUsername(user) || 'Guest'} finishes last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,   // (the player by name, never "you": audit 12-15)
+      forfeit: () => au.forfeit(),
+    })
+    return () => setLiveLock(null)
+  }, [auctionLive]) // eslint-disable-line react-hooks/exhaustive-deps
   const enterDraft = useCallback(async () => {
     const { newCareer, saveCareer, ensureSport } = await import('../lib/career')
     await ensureSport?.('baseball')
@@ -729,7 +751,7 @@ export default function BaseballApp() {
       : want === 'sim' ? !!simResult && !!gameMode
       : want === 'game' || want === 'squad-build' || want === 'career-build' ? built
       : want === 'career' ? !!careerRef.current
-      : ['leaderboard', 'career-intro', 'squad', 'privacy', 'salarycap', 'splash'].includes(want)
+      : ['leaderboard', 'auction', 'career-intro', 'squad', 'privacy', 'salarycap', 'splash'].includes(want)
     if (ok && want === 'salarycap' && gameMode !== 'salarycap') { handleStart('salarycap'); return }
     setPage(ok ? want : 'splash')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -883,7 +905,7 @@ export default function BaseballApp() {
     />
   )
 
-  const KEEP_GAME_ON = new Set(['splash', 'profile', 'leaderboard', 'privacy'])
+  const KEEP_GAME_ON = new Set(['splash', 'profile', 'leaderboard', 'privacy', 'auction'])
   const gameIsPlay = page === 'game' || (KEEP_GAME_ON.has(page) && lastPlayRef.current === 'game')
   const filledCount = activeTypes.filter(t => build[t]).length
   const shareLink = useMemo(() => {
@@ -1010,9 +1032,9 @@ export default function BaseballApp() {
         </div>}
       </div>
 
-      {!parked && IS_APP && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={ATTR} />}
-      {!parked && showTeamSpin && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} /></Suspense>}
-      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></Suspense>}
+      {!parked && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={ATTR} />}
+      {!parked && showTeamSpin && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} onClose={() => setShowTeamSpin(false)} /></Suspense>}
+      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><PickerClose onClose={() => setSquadPick(false)}><BaseballTeamSpin isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></PickerClose></Suspense>}
       {!parked && customModal}
 
       {gameMode !== 'salarycap' && !drop && <nav className="mobile-tab-bar">
@@ -1070,6 +1092,7 @@ export default function BaseballApp() {
             squad={squad}
             onCareer={openCareer}
             career={career}
+            onAuction={(IS_APP || APP_LOOK) && auOffered ? () => setPage('auction') : null}
             onSixty={SIXTY_LIVE ? openSixty : null}
             soon={{ career: !BASEBALL_MODES.career, salary: !BASEBALL_MODES.salary, squad: !BASEBALL_MODES.squad }}
             faces={HOME_FACES}
@@ -1144,6 +1167,15 @@ export default function BaseballApp() {
           />
         </Suspense>
       </>
+    )
+  }
+
+  if (page === 'auction') {
+    // (a server without baseball's auction yet goes Home, the effect by the hook; asking: nothing for the moment it takes)
+    return withGame(
+      <Suspense fallback={null}>
+        {auOffered && <AppTraitAuction au={au} sport="baseball" onHome={() => setPage('splash')} />}
+      </Suspense>
     )
   }
 

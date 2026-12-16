@@ -29,10 +29,11 @@ export const DRAW_STEP_MS = 420
 export const GRACE_MS = 450                // late bids still in flight when the window shuts
 export const FILLER_VAL = 3         // a slot nobody won by the end: a free agent
 
-// Football: QB, RB or WR (each on its Salary Cap board's five slots); basketball: guard or big; soccer: the striker
+// Football: QB, RB or WR (each on its Salary Cap board's five slots); basketball: guard or big; soccer: the striker;
+// baseball: batter or pitcher (its kit: lib/baseballAuction.js)
 const GUARDS = new Set(NBA_GUARD_PLAYERS.map(x => x.name)), BIGS = new Set(NBA_BIG_PLAYERS.map(x => x.name))
 // (college, owner 11-27: 'cfb' and 'cbb', College Football's and College Basketball's pools: lib/collegeAuction.js)
-export const AUCTION_POS = { nfl: ['qb', 'rb', 'wr'], bucket: ['guard', 'big'], soccer: ['st'], cfb: ['qb', 'rb', 'wr'], cbb: ['guard', 'big'] }
+export const AUCTION_POS = { nfl: ['qb', 'rb', 'wr'], bucket: ['guard', 'big'], soccer: ['st'], baseball: ['bat', 'pit'], cfb: ['qb', 'rb', 'wr'], cbb: ['guard', 'big'] }
 // One queue a sport (owner 11-26): nobody picks the position. When the room fills, its seed draws it, so every seat
 // gets the same one and any phone can check the server's word (posOk). The queue asks for pos 'any'; a phone from
 // before this asks for its own position and gets a room at that position, as it always did.
@@ -72,21 +73,31 @@ export function auctionCoreKit(sport, pos) {
 }
 
 // The kit from a sport's five slots (each { key, label, types, alt }), its traits, their labels, the pool and its OVR
-export function slotKit({ sport, pos, slots, posTypes, attr, pool, ovr }) {
+// (sparse: a trait a player doesn't have stays empty instead of a 5: baseball's pitches, graded only for a pitcher who
+// throws them. His card for a slot is the pitches he throws there, and a slot he throws none of is never his:
+// kit.canDeal says so, and the deal, the draw and the doubles skip him there)
+export function slotKit({ sport, pos, slots, posTypes, attr, pool, ovr, sparse = false }) {
   const bySlot = Object.fromEntries(slots.map(sl => [sl.key, sl]))
   const covered = new Set(slots.flatMap(sl => sl.types))
   const loose = posTypes.filter(t => !covered.has(t))
+  const has = (pl, t) => pl.attrs?.[t] != null
   const valOf = (pl, sl, t) => pl.attrs?.[t] ?? sl.alt.map(a => pl.attrs?.[a]).find(v => v != null) ?? 5
+  const slotTypes = (pl, sl) => (sparse ? sl.types.filter(t => has(pl, t)) : sl.types)
   return {
     sport, pos,
     types: slots.map(sl => sl.key),                       // the auction's slots
     pool,
     attrLabel: k => bySlot[k]?.label ?? k,
-    slotTraits: k => (bySlot[k]?.types ?? []).map(t => attr[t]?.label ?? t),
+    // (name: that player's card at the slot: a pitcher's breaking ball is only the pitches he throws)
+    slotTraits: (k, name) => {
+      const sl = bySlot[k], pl = sparse && name && sl ? pool.find(p => p.name === name) : null
+      return (pl ? slotTypes(pl, sl) : sl?.types ?? []).map(t => attr[t]?.label ?? t)
+    },
     // a lot: the player's numbers for the slot's traits (its grade is their average), plus the loose traits
+    ...(sparse ? { canDeal: (pl, k) => !!bySlot[k] && slotTypes(pl, bySlot[k]).length > 0 } : {}),
     lotOf: (pl, k) => {
       const sl = bySlot[k]
-      const vals = Object.fromEntries(sl.types.map(t => [t, valOf(pl, sl, t)]))
+      const vals = Object.fromEntries(slotTypes(pl, sl).map(t => [t, valOf(pl, sl, t)]))
       const extra = Object.fromEntries(loose.filter(t => pl.attrs?.[t] != null).map(t => [t, pl.attrs[t]]))
       return { trait: k, name: pl.name, team: pl.team, val: Math.round(avg(Object.values(vals)) * 10) / 10, vals, extra }
     },
@@ -95,7 +106,7 @@ export function slotKit({ sport, pos, slots, posTypes, attr, pool, ovr }) {
       const b = {}
       for (const sl of slots) {
         const w = won?.[sl.key]
-        for (const t of sl.types) b[t] = { type: t, val: w ? w.vals?.[t] ?? w.val : FILLER_VAL, qbFull: w?.name ?? 'Free agent', team: w?.team ?? null }
+        for (const t of sl.types) if (!(sparse && w?.vals && w.vals[t] == null)) b[t] = { type: t, val: w ? w.vals?.[t] ?? w.val : FILLER_VAL, qbFull: w?.name ?? 'Free agent', team: w?.team ?? null }
       }
       const got = Object.values(won ?? {})
       for (const t of loose) b[t] = { type: t, val: avg(got.map(w => w.extra?.[t]).filter(v => v != null)), qbFull: 'Team average', team: null }
@@ -152,7 +163,8 @@ function tilted(kit, t) {
   if (!byKit[t]) {
     const cands = byName(kit.pool)
     let total = 0
-    const cum = cands.map(pl => (total += 1 + GRADE_TILT * Math.max(0, Math.min(11, Math.round(kit.lotOf(pl, t).val))) ** 2))
+    // (a slot he has nothing for, a pitch he doesn't throw: never dealt to him there, kit.canDeal)
+    const cum = cands.map(pl => (total += kit.canDeal && !kit.canDeal(pl, t) ? 0 : 1 + GRADE_TILT * Math.max(0, Math.min(11, Math.round(kit.lotOf(pl, t).val))) ** 2))
     byKit[t] = { cands, cum, total }
   }
   return byKit[t]
@@ -268,7 +280,7 @@ export function ledgerOk(prev, next, m, kit) {
   const realLot = (w, t) => {
     if (!w || !m.types.includes(t)) return false
     const pl = kit.pool.find(x => x.name === w.name)
-    if (!pl) return false
+    if (!pl || (kit.canDeal && !kit.canDeal(pl, t))) return false
     return Math.abs(kit.lotOf(pl, t).val - Number(w.val)) < 0.01
   }
   let dealt = null   // the draw, worked out from the ledger before it (it never repeats a card that came up)
@@ -335,11 +347,12 @@ export const DOUBLE_ODDS = 0.1
 export const lotSlots = lot => (!lot ? [] : lot.pair ? [lot.trait, lot.pair.trait] : [lot.trait])
 // his two best slots, best first (a tie by slot order)
 export function topTwo(kit, pl) {
-  return kit.types.map((t, i) => ({ ...kit.lotOf(pl, t), i })).sort((a, b) => b.val - a.val || a.i - b.i).slice(0, 2).map(({ i, ...c }) => c)
+  return kit.types.filter(t => !kit.canDeal || kit.canDeal(pl, t)).map((t, i) => ({ ...kit.lotOf(pl, t), i })).sort((a, b) => b.val - a.val || a.i - b.i).slice(0, 2).map(({ i, ...c }) => c)
 }
 export function doubleLot(m, L, kit, n, pl) {
   if (!pl || kit.types.length < 2 || seeded(`${m.seed}:dbl:${n}`)() >= DOUBLE_ODDS) return null
   const [a, b] = topTwo(kit, pl)
+  if (!b) return null
   const lot = { n, ...a, pair: { trait: b.trait, val: b.val, vals: b.vals, extra: b.extra } }
   // somebody still in has one of the two open, or it isn't dealt as a double
   const live = m.players.filter(p => !L.out.includes(p.vid))

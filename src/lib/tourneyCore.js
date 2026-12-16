@@ -13,7 +13,11 @@
 //   Fields one entrant: called off (nobody to play). Two: one room of two, for a smaller prize.
 
 export const TN_SPORTS = ['nfl', 'bucket', 'soccer']       // the rotation (keys as the auction knows them)
-export const TN_SPORT_NAME = { nfl: 'Football', bucket: 'Basketball', soccer: 'Soccer' }
+// (baseball has its auction (lib/baseballAuction.js) but isn't in the rotation while it's unreleased: BASEBALL_LIVE is
+// off on the site, and a fourth sport re-draws every day's sport from here on. When baseball ships, add 'baseball'
+// here and make tnSport's % 3 a % 4 (set so the day it starts lands where the owner wants), with the worker redeployed
+// on the same day as the site. Its name, the hub's test sport and the tournament screen already know it)
+export const TN_SPORT_NAME = { nfl: 'Football', bucket: 'Basketball', soccer: 'Soccer', baseball: 'Baseball' }
 export const TN_OPEN_MIN = 60            // registration opens this long before the start
 export const TN_ANNOUNCE_MIN = 10        // the "starts in 10 minutes" post on Discord
 export const TN_JOIN_MS = 60 * 1000      // a room waits this long for its players (starts at once when they're all in)

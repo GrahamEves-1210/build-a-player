@@ -36,6 +36,8 @@
 .ag-more--three > .ag-mc--cfb.ag-mc--cfb-sm { min-height: 150px; }
 /* soccer's Salary Cap alone on its row: the board beside the name */
 .ag-more--one > .ag-mc--salary.is-small .ag-mc-shot { top: 14px; left: 46%; right: 14px; }
+/* soccer's Squad Builder in the row beside Salary Cap: the pitch stays under the name and its line */
+.ag-more .ag-mc .ag-formation { max-height: 50%; }
 
 /* How to play's picture of Home (SiteFeatures): the auction's card with its panel, the floor over it */
 .hp.hp .hp-home .ag-mc.hp-au { display: flex; flex-direction: column; }

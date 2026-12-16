@@ -214,12 +214,27 @@ export function BaseballLineup({ c }) {
   const nine = (L.bat ?? dc.all.slice(0, 9)).map((p, i) => ({ p, spot: [2, 3, 1, 4, 5, 6, 7, 8, 9][i] ?? i + 1 })).sort((a, b) => a.spot - b.spot)
   const bench = dc.all.slice(9)
   const posOf = p => (p.you ? X.fieldPos(c) : X.roleOf(p, 'bat'))
+  // nine men, nine spots: the order is the club's nine best bats, and two of them can be listed at one position (his
+  // own spot is another man's too: the card read "1, LF" and "2, LF", audit 12-15). He keeps his spot; a man whose
+  // listed position is taken plays the open one (the DH first, as a club would)
+  const spotOf = (() => {
+    const taken = new Set(), at = new Map()
+    const me = nine.find(x => x.p.you)
+    if (me) { at.set(me.p, posOf(me.p)); taken.add(posOf(me.p)) }
+    for (const { p } of [...nine].sort((a, b) => (b.p.ovr ?? 0) - (a.p.ovr ?? 0))) {
+      if (p.you) continue
+      let r = posOf(p)
+      if (taken.has(r)) r = ['DH', '1B', 'LF', 'RF', '3B', '2B', 'CF', 'SS', 'C'].find(k => !taken.has(k)) ?? r
+      taken.add(r); at.set(p, r)
+    }
+    return p => at.get(p) ?? posOf(p)
+  })()
   return (
     <div className="ag-card crl ag-pop">
       <div className="ag-card-head"><span className="ag-eyebrow">{c.fit?.name?.toUpperCase()}, THE LINEUP</span><span className={`crl-role${u.starter ? ' is-on' : ''}`}>{u.label}</span></div>
       <div className="crl-bench">
         <span className="ag-eyebrow">THE BATTING ORDER</span>
-        {nine.map(({ p, spot }) => <Row key={p.name} p={p} tag={`${spot}, ${posOf(p)}`} />)}
+        {nine.map(({ p, spot }) => <Row key={p.name} p={p} tag={`${spot}, ${spotOf(p)}`} />)}
         {bench.length > 0 && <><span className="ag-eyebrow">THE BENCH</span>{bench.map((p, i) => <Row key={p.name + i} p={p} tag={posOf(p)} />)}</>}
       </div>
       {!u.starter && dc.ahead.length > 0 && <p className="cr-note">On the bench behind {dc.ahead[dc.ahead.length - 1].name}. Hit when he gets his at-bats and the everyday job is {c.name}&apos;s.</p>}
@@ -244,7 +259,7 @@ export function BaseballChunk({ c, e }) {
   } else {
     const ab = sum('ab'), h = sum('h'), hr = sum('hr'), rbi = sum('rbi')
     const best = [...on].sort((a, b) => ((b.hr ?? 0) * 4 + (b.h ?? 0) + (b.rbi ?? 0)) - ((a.hr ?? 0) * 4 + (a.h ?? 0) + (a.rbi ?? 0)))[0]
-    line = <><b>{h}-for-{ab}</b>{hr ? <>, <b>{hr}</b> HR</> : null}, {rbi} RBI{sum('sb') ? `, ${sum('sb')} SB` : ''}{ab ? `, ${r3(h / ab)}` : ''}{best && (best.hr || best.h >= 3) ? <small>Best: {best.h}-for-{best.ab}{best.hr ? `, ${best.hr} HR` : ''}, {best.rbi} RBI vs the {sportOf(c).teamOf(best.opponent)?.nick ?? best.opponent}</small> : null}</>
+    line = <><b>{h}-for-{ab}</b>{hr ? <>, <b>{hr}</b> HR</> : null}, {rbi} RBI{sum('sb') ? `, ${sum('sb')} SB` : ''}{ab ? `, ${r3(h / ab)}` : ''}{best && (best.hr || best.h >= 3) ? <small>Best: {best.h}-for-{best.ab}{best.hr ? `, ${best.hr} HR` : ''}, {best.rbi} RBI {`vs the ${sportOf(c).teamOf(best.opponent)?.nick ?? best.opponent}`}</small> : null}</>
   }
   return (
     <div className="ag-card cr-chunk">

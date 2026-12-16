@@ -228,7 +228,7 @@ function ThreeContest({ c, setCareer, face, onNext }) {
           <h3 className="asw-title">{F.moneyRack ? 'Pick the money rack' : `Five racks, ${F.clock} seconds`}</h3>
           <p className="cr-note">{need.round === 'final' ? (need.toBeat != null ? `${need.toBeat} is the score to beat for the title.` : 'He shoots first in the final. Set the number.') : need.toBeat != null ? `Third place has ${need.toBeat}. ${need.toBeat + 1} puts him in the final outright; a tie means a shoot-off.` : rows[0]?.v != null ? `${sn(rows[0].name)} leads with ${rows[0].v}. The top three go to the final.` : 'He shoots first. Set the number.'}</p>
           {F.moneyRack && <RackPick value={rack} onPick={i => { setRack(i); sfx('tap') }} />}
-          <button className="ag-btn ag-btn--gold tk-intro-go" onClick={shoot}>{F.moneyRack ? <>SHOOT, MONEY RACK {RACKS[rack]}</> : 'SHOOT'} <IconArrow size={16} /></button>
+          <button className={`ag-btn ag-btn--gold tk-intro-go${F.moneyRack ? ' asw-shoot' : ''}`} onClick={shoot}>{F.moneyRack ? <>SHOOT, MONEY RACK {RACKS[rack]}</> : 'SHOOT'} <IconArrow size={16} /></button>
           {live ? <button className="ag-btn ag-btn--ghost asw-skip" onClick={() => { sfx('tap'); setCareer(recordThree(c, simThreeFor(c, rack, need.round), rack, true)) }}>SKIP, SIMULATE HIS ROUND</button>
             : <small className="asw-sim">Mini Games are off: his round is simulated from his Jump Shot.</small>}
         </div>
@@ -244,7 +244,7 @@ function RackPick({ value, onPick }) {
   const at = [[8, 78], [22, 34], [50, 14], [78, 34], [92, 78]]
   return (
     <div className="asw-arc" role="radiogroup" aria-label="Money rack">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 96 L2 70 Q50 -18 98 70 L98 96" /><rect x="36" y="64" width="28" height="36" /></svg>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 96 L2 70 Q50 -18 98 70 L98 96" />{/* the baseline and the lane standing on it (a closed box floated in the middle of the arc and read as an empty square, audit 12-15) */}<path d="M2 96 L98 96 M36 96 L36 64 L64 64 L64 96" /></svg>
       {at.map(([x, y], i) => (
         <button key={i} type="button" role="radio" aria-checked={value === i} className={`asw-rack${value === i ? ' is-on' : ''}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => onPick(i)}>
           <i>{[0, 1, 2, 3, 4].map(b => <em key={b} className={value === i || b === 4 ? 'is-money' : ''} />)}</i>

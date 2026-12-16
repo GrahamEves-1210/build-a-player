@@ -1,5 +1,7 @@
 import { minigameOpen } from '../../lib/ads'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { FootSlot } from './ovh-modes/Foot'
 import { GAMES, traitValue, simRate } from '../../lib/minigames'
 import { engineFor, BUCKET_GAMES, SOCCER_GAMES, BASEBALL_GAMES } from '../../lib/mg'
 import { seeded } from '../../lib/rng'
@@ -86,6 +88,7 @@ export default function MiniGame({ home = 'team', superBowl = null, game, build,
   // the result card comes into view: the page can be left anywhere when the full-screen game closes (after a trial
   // it sat scrolled past the card, the REDO and KEEP IT buttons off the top of the screen)
   const root = useRef(null)
+  const footEl = useContext(FootSlot)
   useEffect(() => {
     if (stage !== 'done') return
     const el = root.current, r = el?.getBoundingClientRect()
@@ -106,7 +109,11 @@ export default function MiniGame({ home = 'team', superBowl = null, game, build,
         <div className="mg-intro">
           <p>{how}</p>
           {engine && <MgDemo game={game} def={def} pos={pos} sport={sport} team={team} opp={opp} home={home} superBowl={superBowl} empty={empty} situation={situation} cast={demoCast ? cast : null} />}
-          <button className="ag-btn ag-btn--gold" onClick={() => { setStage('play'); sfx('whistle') }}>READY</button>
+          {/* (a key moment in a hub that fits a phone: READY is the hub's bottom key, held above the dock, not under
+              the preview where it started off the screen, audit 12-15) */}
+          {footEl && onSkipAll
+            ? createPortal(<button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => { setStage('play'); sfx('whistle') }}>READY</button>, footEl)
+            : <button className="ag-btn ag-btn--gold" onClick={() => { setStage('play'); sfx('whistle') }}>READY</button>}
           {onSkipAll && <button className="ag-btn ag-btn--ghost mg-skipall" onClick={() => { sfx('tap'); onSkipAll() }}>TURN OFF KEY MOMENTS</button>}
         </div>
       )}

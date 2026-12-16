@@ -1156,7 +1156,7 @@ BASEBALL.hardware = t => [
 ].filter(([n]) => n > 0)
 BASEBALL.ui = {
   posLine: 'A batter or a pitcher.',
-  combine: 'THE MLB DRAFT COMBINE', combineWord: 'drills', combineSkip: 'SKIP THE SHOWCASE', combineDone: c => `The scouts saw the whole showcase, and the board moved with it. Next: four clubs picking near ${c.name}'s projected range want a sit-down.`,
+  combine: 'THE MLB DRAFT COMBINE', combineWord: 'drills', combineSkip: 'SKIP THE COMBINE', combineDone: c => `The scouts saw the whole showcase, and the board moved with it. Next: four clubs picking near ${c.name}'s projected range want a sit-down.`,
   champ: 'WORLD SERIES', champs: 'WORLD SERIES CHAMPIONS', signDraft: 'SIGN AND REPORT', sportWord: 'baseball', bubble: 'On the bubble: the last wild card comes down to the final week.', ring: 'ring',
   introSteps: [
     ['Build', 'Name him, pick batter or pitcher, and build him from traits, the same spins as a normal game.'],

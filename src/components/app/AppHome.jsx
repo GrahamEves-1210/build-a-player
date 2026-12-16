@@ -28,7 +28,7 @@ import { OL_SOON } from '../../lib/olLive'
 import { K_SOON } from '../../lib/kLive'
 import { SOCCER_LIVE, SOCCER_SOON } from '../../lib/soccerLive'
 import { SOCCER_POOL } from '../../lib/soccerUi'
-import { BASEBALL_LIVE, BASEBALL_SOON } from '../../lib/baseballLive'
+import { BASEBALL_LIVE, BASEBALL_SOON, BASEBALL_TEASE } from '../../lib/baseballLive'
 import { BASEBALL_POS } from '../../lib/baseballUi'
 import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
@@ -40,6 +40,7 @@ import './ovh-home.css'
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
 import './app-home-v2.css'   // the app's Home v2: the slim top, MODE + PLAY, the mode picker (html.is-app only)
 import './app-brand.css'    // the Setup sheet's sport tiles and soccer's blue (the app only: html.is-app)
+import './sport-lock.css'   // chains and a padlock over a sport's button that isn't open yet
 // the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
 import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
 
@@ -71,6 +72,8 @@ const SIDE_OF = { qb: 'off', rb: 'off', wr: 'off', te: 'off', ol: 'off', dl: 'de
 const KICKER_SOON = { pos: 'k', label: 'K', soon: true, locked: true }
 const PLURAL = { bat: 'Hitters', pit: 'Pitchers', qb: 'QBs', rb: 'RBs', wr: 'WRs', te: 'TEs', db: 'DBs', dl: 'DLs', lb: 'LBs', ol: 'Linemen', k: 'Kickers', guard: 'Guards', big: 'Bigs', st: 'Strikers' }
 const NFL_NAMES = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', db: 'Defensive Back', dl: 'Defensive Line', lb: 'Linebacker', ol: 'Offensive Line', k: 'Kicker' }
+// the player a Quick Build makes, with his article ("Build an offensive lineman": it read "Build a OL", "Build a K")
+const NFL_PLAYER = { qb: 'a quarterback', rb: 'a running back', wr: 'a wide receiver', te: 'a tight end', db: 'a defensive back', dl: 'a defensive lineman', lb: 'a linebacker', ol: 'an offensive lineman', k: 'a kicker' }
 // Who's on the Current and All-Time buttons, for the position picked (football's current
 // faces are POS_OPTIONS.players). Every one of them is in that pool.
 // (team: the jersey he's drawn in where the index has him on another team, lib/teamHint.js; owner 12-01: Brady a Patriot)
@@ -201,9 +204,83 @@ export const SPORTS = [
   { id: 'bucket', label: 'BASKETBALL', Icon: BallBasketball },
   // (soccer while it's coming soon: there, locked, SOON under it; live, a NEW tag over it)
   ...(SOCCER_LIVE || SOCCER_SOON ? [{ id: 'soccer', label: 'SOCCER', Icon: BallSoccer, soon: !SOCCER_LIVE, tag: null }] : []),
-  ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: !BASEBALL_LIVE }] : []),
+  // (open: the locked look can still be opened, the dev server's baseball: lib/baseballLive.js BASEBALL_TEASE)
+  ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: BASEBALL_TEASE, open: BASEBALL_LIVE }] : []),
 ]
 
+// One chain and a padlock on a sport's button that isn't open yet (owner 12-16: one chain, not a cross; not low and
+// straight: it hangs). The chain drapes from the button's two top corners and sags to a padlock at the middle, under
+// the sport's name; the date is written outside the button (over it on a computer, under it on a phone:
+// sport-lock.css). Drawn link by link along the curve for the button's own size, no picture file
+const LINK = 10.5   // one link's step along the chain, px
+function SportLock() {
+  const ref = useRef(null)
+  const [box, setBox] = useState(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => { const w = el.offsetWidth, h = el.offsetHeight; if (w && h) setBox(b => (b && b.w === w && b.h === h ? b : { w, h })) }
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(read); ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  let links = null, lock = null
+  if (box) {
+    const { w, h } = box
+    // a hanging curve: high at both edges (just off them), lowest at the middle where the padlock hangs
+    const x0 = -7, x1 = w + 7, yEdge = h * 0.3, yMid = h - 17
+    const at = t => [x0 + (x1 - x0) * t, yEdge + (yMid - yEdge) * (1 - (2 * t - 1) ** 2)]
+    // links at even steps along the curve, counted out from the middle so the two halves mirror
+    const pts = [], N = 240
+    let len = 0, prev = at(0)
+    const samples = [[0, 0]]
+    for (let i = 1; i <= N; i++) { const p = at(i / N); len += Math.hypot(p[0] - prev[0], p[1] - prev[1]); samples.push([i / N, len]); prev = p }
+    const tAt = d => { let k = 1; while (k < N && samples[k][1] < d) k++; const [ta, da] = samples[k - 1], [tb, db] = samples[k]; return ta + (tb - ta) * ((d - da) / (db - da || 1)) }
+    const half = len / 2, n = Math.floor((half - LINK * 0.9) / LINK)
+    for (let i = -n; i <= n; i++) {
+      if (i === 0) continue   // (the padlock's shackle takes the middle link's place)
+      const t = tAt(half + i * LINK), [x, y] = at(t), [xa, ya] = at(Math.min(1, t + 0.004)), [xb, yb] = at(Math.max(0, t - 0.004))
+      pts.push({ x, y, a: Math.atan2(ya - yb, xa - xb) * 180 / Math.PI, flat: Math.abs(i) % 2 === 1 })
+    }
+    links = pts.map((p, i) => (
+      <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.a.toFixed(1)})`}>
+        {p.flat ? (
+          <>
+            <rect x="-7.6" y="-4.6" width="15.2" height="9.2" rx="4.6" fill="none" stroke="#0d1117" strokeWidth="4.6" />
+            <rect x="-7.6" y="-4.6" width="15.2" height="9.2" rx="4.6" fill="none" stroke="#b9c2cd" strokeWidth="2.4" />
+            <path d="M-5.6 -3.2a3.2 3.2 0 0 1 2.6 -1.5h6a3.2 3.2 0 0 1 2.6 1.5" fill="none" stroke="#f1f5f9" strokeWidth="2.2" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <rect x="-6.4" y="-2.3" width="12.8" height="4.6" rx="2.3" fill="#c9d2dc" stroke="#0d1117" strokeWidth="1.5" />
+            <path d="M-3.6 -.8h6.6" stroke="#fff" strokeWidth=".9" strokeLinecap="round" />
+          </>
+        )}
+      </g>
+    ))
+    const s = 0.6   // the padlock, hung from the curve's lowest point
+    lock = (
+      <g transform={`translate(${(w / 2).toFixed(1)} ${(yMid - 7).toFixed(1)}) rotate(-4) scale(${s}) translate(-17 0)`}>
+        <path d="M10 18v-6.5a7 7 0 0 1 14 0V18" fill="none" stroke="#0d1117" strokeWidth="8.4" strokeLinecap="round" />
+        <path d="M10 18v-6.5a7 7 0 0 1 14 0V18" fill="none" stroke="#dfe6ee" strokeWidth="4.4" strokeLinecap="round" />
+        <path d="M11.2 10.4a5.4 5.4 0 0 1 3.6-4.3" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="2.4" y="15.4" width="29.2" height="20.2" rx="6.5" fill="#ffc83a" stroke="#0d1117" strokeWidth="2.8" />
+        <path d="M3.9 27.5h26.2v2.6a4.6 4.6 0 0 1-4.6 4.6H8.5a4.6 4.6 0 0 1-4.6-4.6z" fill="#e39a16" />
+        <path d="M7.2 19.2c1-1.3 2.4-1.7 4.4-1.7" fill="none" stroke="#fff3c4" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="17" cy="23.6" r="3.1" fill="#0d1117" /><path d="M15.5 25h3l1 5.4h-5z" fill="#0d1117" />
+      </g>
+    )
+  }
+  return (
+    <>
+      <span className="spl" ref={ref} aria-hidden="true">
+        {box && <svg width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`}>{links}{lock}</svg>}
+      </span>
+      <span className="spl-when" aria-hidden="true">COMING CHRISTMAS EVE</span>
+    </>
+  )
+}
 // Football / basketball / the sports coming soon: the switch at the top of Home (the live site's, owner 11-18)
 function SportSwitch({ sport }) {
   const go = to => { if (to === sport) return; sfx('swap'); switchSport(to) }
@@ -211,11 +288,13 @@ function SportSwitch({ sport }) {
   return (
     <div className={`ag-sport ag-sport--${sport}${three ? ' ag-sport--three' : ''}${SPORTS.length > 3 ? ' ag-sport--four' : ''}`} style={three ? { '--si': Math.max(0, SPORTS.findIndex(s => s.id === sport)) } : undefined} role="tablist" aria-label="Sport">
       <span className="ag-sport-thumb" aria-hidden="true" />
-      {SPORTS.map(({ id, label, Icon, soon, tag }) => (
-        <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon) go(id) }}>
+      {SPORTS.map(({ id, label, Icon, soon, tag, open = false }) => (
+        <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && !open && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon || open) go(id) }}>
           {tag && <i className="ag-sport-tag">{tag}</i>}
           <span className="ag-sport-ico">{soon && sport !== id ? <IconLock size={15} /> : <Icon size={20} />}</span>
           <span className="ag-sport-txt"><b>{label}</b>{soon && sport !== id && <small className="ag-sport-soon">{id === 'baseball' ? 'CHRISTMAS EVE' : 'COMING SOON'}</small>}</span>
+          {/* baseball until it opens (owner 12-16): the button as it is, dimmed, with chains and a padlock over the top of it */}
+          {id === 'baseball' && soon && sport !== id && <SportLock />}
         </button>
       ))}
     </div>
@@ -463,7 +542,7 @@ function PlayersOfDay() {
               <span className="ag-potd-rank">{i + 1}</span>
               <AvatarBadge cos={r.cos} uid={r.id} self={r.id === me} name={r.username} size={36} />
               <span className="ag-potd-name"><NameTag name={r.username} cos={r.cos} uid={r.id} self={r.id === me} /></span>
-              <span className="ag-potd-prize"><IconCoin size={14} />{POTD_COINS[i]}</span>
+              <span className="ag-potd-prize"><IconCoin size={14} />{POTD_COINS[i].toLocaleString('en-US')}</span>
               <span className="ag-potd-xp"><span><b>{(r.cos.today.xp ?? 0).toLocaleString()}</b> XP</span><small>{r.cos.today.g ?? 0} {r.cos.today.g === 1 ? 'game' : 'games'}</small></span>
             </li>
           ))}
@@ -526,6 +605,25 @@ const AppTopSlim = memo(function AppTopSlim({ user }) {
     </div>
   )
 })
+// The mode plate's line ("FOOTBALL · QB · CURRENT", "SOCCER · ACADEMY TO THE PLAYER OF THE YEAR"): whole, never an
+// ellipsis. It takes a second row when it's long and breaks between its parts (the sport, then what the mode says), a
+// dot staying with the part before it so a row never starts on one. A part is kept in one piece unless it is wider
+// than the plate by itself (measured on the page: the app's wording can differ from the string here, lib/appTerms.js)
+function ModeLine({ line }) {
+  const ref = useRef(null)
+  const parts = line.split(' · ')
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const fit = () => { for (const part of el.children) { part.classList.add('is-nw'); if (part.offsetWidth > el.clientWidth) part.classList.remove('is-nw') } }
+    fit()
+    let live = true
+    document.fonts?.ready?.then(() => { if (live) fit() })
+    window.addEventListener('resize', fit)
+    return () => { live = false; window.removeEventListener('resize', fit) }
+  }, [line])
+  return <small ref={ref}>{parts.map((part, i) => <Fragment key={i}><span className="is-nw">{part}{i < parts.length - 1 ? '\u00A0·' : ''}</span>{i < parts.length - 1 ? ' ' : ''}</Fragment>)}</small>
+}
 const SportOnce = memo(SportSwitch)
 const BoardOnce = memo(PlayersOfDay)
 const PromosOnce = memo(function Promos() {
@@ -551,7 +649,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
   // (a sport switch from inside the picker opens the other sport's Home with the picker still up)
-  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { return !!sessionStorage.getItem('bap_picker_open') } catch { return false } })
+  // ('kept': it was up when the sport changed, so it is simply there on the new Home: sliding it up again let the new
+  // Home show through for a moment, with no figure on it yet)
+  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { return sessionStorage.getItem('bap_picker_open') ? 'kept' : false } catch { return false } })
   useEffect(() => { try { sessionStorage.removeItem('bap_picker_open') } catch {} }, [])
   const [modeId, setModeId] = useState(() => { try { return localStorage.getItem(`bap_app_mode_${sport}`) || 'quick' } catch { return 'quick' } })
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
@@ -698,10 +798,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const auLine = '2–3 bidders, $20 each'
   const btStatus = !btLive ? null : blacktop.phase === 'queue' ? `In the lobby, ${blacktop.queue}/${blacktop.of ?? 4}` : blacktop.phase === 'build' ? 'Building' : 'Game on'
   const btLine = btStatus ?? ((btG || h2h.played) ? `Squads ${btW}–${btG - btW}, 1v1 ${h2h.wins ?? 0}–${h2h.losses ?? 0}${ol.played ? `, ${tierFor(ol.rating)[1]} ${ol.rating}` : ''}` : '1v1, 2v2, King of the Hill')
-  const sqLine = !squad ? (isBaseball ? 'Build the lineup' : isSoccer ? 'Build the front line' : 'Build your whole team')
+  const sqLine = !squad ? (isBaseball ? 'Build the lineup' : isSoccer ? 'Build the front line' : 'Build the whole team')
     : squad.phase === 'build' ? `Building, ${sqBuilt} of ${squad.slots.length}`
     : sqLast && squad.phase === 'result' ? (isSoccer
-      ? `${sqLast.team} ${sqLast.wins}-${sqLast.draws ?? 0}-${sqLast.losses}${sqLast.champion ? (sqLast.pool === 'alltime' ? ', world champions' : ', champions') : ''}`
+      ? (sqLast.pool === 'alltime'   // (a World Cup run: how far it went, not the group's record)
+        ? `${sqLast.team}, ${sqLast.champion ? 'world champions' : sqLast.finish === 'Group stage' ? 'out in the group' : /^(Runners-up|Third place|Fourth place)$/.test(sqLast.finish ?? '') ? sqLast.finish.toLowerCase() : `out in the ${sqLast.finish ?? 'knockouts'}`}`
+        : `${sqLast.team} ${sqLast.wins}-${sqLast.draws ?? 0}-${sqLast.losses}${sqLast.champion ? ', champions' : ''}`)
       : `${sqLast.team} ${sqLast.wins}-${sqLast.losses}${sqLast.champion ? ', champions' : sqLast.playoffs ? ', playoffs' : ''}`)
     : squad.team ? 'Ready to play' : 'Needs a team'
 
@@ -724,24 +826,35 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const modesFor = act => isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
-      <div className="ag-cards ag-cards--duo">
+      {/* baseball: Career and the Trait Auction (soccer's layout: the daily tournament's place in it), Salary Cap and
+          Squad Builder under them. The auction only once the live server runs baseball's (onAuction): until then
+          Career and Salary Cap, Squad Builder under them */}
+      <div className={`ag-cards ${onAuction ? 'ag-cards--au' : 'ag-cards--duo'}`}>
         {onCareer && (
           <ModeArt kind="career" tone="career" title="CAREER" line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)} soon={!!soon?.career}>
             <Rafters career={career} sport={sport} />
           </ModeArt>
         )}
-        <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
-          <BaseballFees />
-        </ModeArt>
-      </div>
-      <div className={`ag-more ${onSixty ? 'ag-more--two' : 'ag-more--one'}`}>
-        {onSquad && (
-          <ModeArt small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
-            <Diamond />
+        {onAuction ? auctionCard(false, act) : (
+          <ModeArt kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
+            <BaseballFees />
           </ModeArt>
         )}
-        {onSixty && <ModeArt small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={act('sixty', onSixty)}><SixtyArt /></ModeArt>}
       </div>
+      {/* (the row under them: Salary Cap once the auction has the top row, Squad Builder, and Sixty Feet, the online duel) */}
+      {moreRow([
+        onAuction && (
+          <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
+            <BaseballFees />
+          </ModeArt>
+        ),
+        onSquad && (
+          <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
+            <Diamond />
+          </ModeArt>
+        ),
+        onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={act('sixty', onSixty)}><SixtyArt /></ModeArt>,
+      ])}
     </section>
   ) : isSoccer ? (
     <section className="ag-ways" aria-label="More ways to play">
@@ -759,6 +872,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
           <Fees />
         </ModeArt>,
+        /* Squad Builder beside Salary Cap (12-15): the front line built, the club's or the nation's XI around it */
+        onSquad && (
+          <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
+            <Formation />
+          </ModeArt>
+        ),
       ])}
     </section>
   ) : (
@@ -974,7 +1093,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       !soon?.salary && { id: 'salary', title: 'SALARY CAP', line: `${posShort} · daily grid`, run: () => startRef.current('salarycap') },
       nfl && onFinalDrive && DRILL_LIVE && { id: 'drive', title: 'THE 2M DRILL', line: "Today's drive", run: () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() } },
       nfl && !(onFinalDrive && DRILL_LIVE) && onDepthChart && { id: 'depth', title: 'DEPTH CHART', line: 'Mini game', run: onDepthChart },
-      ((nfl && !hasFranchise) || isBaseball) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
+      ((nfl && !hasFranchise) || isBaseball || isSoccer) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
       isBaseball && onSixty && { id: 'sixty', title: 'SIXTY FEET', line: 'Online 1v1 duel', run: onSixty },
     ].filter(Boolean)
     const mode = catalog.find(m => m.id === modeId) ?? catalog[0]
@@ -997,9 +1116,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             onSetup={openPicker} onPotd={() => setSheet('potd')} onDaily={() => nav('daily')} />
           {resumeEl}
           <div className={`ap2-go${gold ? ' is-gold' : ''}`}>
-            <button className="ap2-mode" onClick={openPicker} aria-label={`${mode.title}, ${modeLine}. Change the mode`}>
+            {/* (a long name, COLLEGE BASKETBALL, is set a step smaller; the line under it: ModeLine) */}
+            <button className={`ap2-mode${mode.title.length > 16 ? ' is-long' : ''}`} onClick={openPicker} aria-label={`${mode.title}, ${modeLine}. Change the mode`}>
               <b>{mode.title}</b>
-              <small>{modeLine}</small>
+              <ModeLine line={modeLine} />
               <IconCaret dir="up" size={14} />
             </button>
             <button className="ap2-play" onClick={() => { sfx('tap'); haptic('medium'); mode.run?.() }}><b>PLAY</b></button>
@@ -1007,7 +1127,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         </div>
         <BonusBall sport={sport} />
         {picker && createPortal(
-          <div className={`ap2-pick ag-home--${sport}`} role="dialog" aria-modal="true" aria-label="Pick a mode">
+          <div className={`ap2-pick ag-home--${sport}${picker === 'kept' ? ' is-kept' : ''}`} role="dialog" aria-modal="true" aria-label="Pick a mode">
             <header className="ap2-pick-head">
               <h2>GAME MODES</h2>
               <button className="ap2-pick-x" onClick={() => { sfx('tap'); closePicker() }} aria-label="Close">
@@ -1018,7 +1138,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               <div className={`ag-home ag-home--${sport} ovh-hub aps-sport ap2-sport`} onClickCapture={e => { if (e.target.closest('.ag-sport-btn:not(.is-on):not(.is-soon)')) { try { sessionStorage.setItem('bap_picker_open', '1') } catch {} } }}><SportOnce sport={sport} /></div>
               <div className="ap2-quick-wrap ovh-modes" data-picked={mode.id === 'quick' ? 'quick' : undefined}>
                 <button className={`ag-way ag-mc ap2-quick${mode.id === 'quick' ? ' is-picked' : ''}`} onClick={pickAct('quick')}>
-                  <span className="ag-mc-head"><b>QUICK BUILD</b><small>Build a {isBucket || isSoccer || isBaseball ? posWord.toLowerCase() : posShort}, play a season</small></span>
+                  <span className="ag-mc-head"><b>QUICK BUILD</b><small><span>Build {isBucket || isSoccer || isBaseball ? `a ${posWord.toLowerCase()}` : NFL_PLAYER[position] ?? `a ${posWord.toLowerCase()}`},</span> <span>play a season</span></small></span>
                   <span className="ag-mode-faces ap2-quick-faces" aria-hidden="true">{heroFaces}</span>
                 </button>
               </div>
@@ -1027,14 +1147,15 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                 <div className={`aps-grid${positions.length === 2 ? ' aps-grid--2' : ''}`}>
                   {positions.map(o => (
                     <button key={o.pos} className={`aps-btn${o.pos === position ? ' is-on' : ''}`} disabled={o.locked} onClick={() => { sfx('tap'); haptic('light'); pick(o.pos) }}>
-                      {o.label}{o.locked && <small>{o.soon ? 'SOON' : ''}</small>}
+                      {o.label}{o.locked && (o.soon || o.sub === 'COMING SOON') && <small>SOON</small>}
                     </button>
                   ))}
                 </div>
                 <h3 className="aps-h">PLAYERS</h3>
                 <div className="aps-grid aps-grid--2">
-                  <button className={`aps-btn${pool === 'classic' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('classic') }}>{isSoccer ? SOCCER_POOL.current.label : 'CURRENT'}</button>
-                  <button className={`aps-btn is-gold${pool === 'all-time' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('all-time') }}>{isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'}</button>
+                  {/* (soccer's pool names are long, WORLD CHAMPIONSHIP: a step smaller so they sit inside the key) */}
+                  <button className={`aps-btn${isSoccer ? ' aps-btn--long' : ''}${pool === 'classic' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('classic') }}>{isSoccer ? SOCCER_POOL.current.label : 'CURRENT'}</button>
+                  <button className={`aps-btn is-gold${isSoccer ? ' aps-btn--long' : ''}${pool === 'all-time' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('all-time') }}>{isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'}</button>
                 </div>
               </div>
               <h3 className="aps-h ap2-more-h">MORE MODES</h3>
@@ -1078,6 +1199,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       : onDepthChart && <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>)
     const rail = isBaseball ? [
       railCareer,
+      railAuction,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><BaseballFees /></ModeArt>,
       onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Diamond /></ModeArt>,
       onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={onSixty}><SixtyArt /></ModeArt>,
@@ -1085,6 +1207,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       railCareer,
       railAuction,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><Fees /></ModeArt>,
+      onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Formation /></ModeArt>,
     ] : isBucket ? [
       onNbaFranchise && <NbaFranchiseCard key="nfr" onClick={() => nbaRef.current?.()} />,
       railCareer,
@@ -1172,7 +1295,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               <div className="aps-grid">
                 {positions.map(o => (
                   <button key={o.pos} className={`aps-btn${o.pos === position ? ' is-on' : ''}`} disabled={o.locked} onClick={() => { sfx('tap'); haptic('light'); pick(o.pos) }}>
-                    {o.label}{o.locked && <small>{o.soon ? 'SOON' : ''}</small>}
+                    {o.label}{o.locked && (o.soon || o.sub === 'COMING SOON') && <small>SOON</small>}
                   </button>
                 ))}
               </div>

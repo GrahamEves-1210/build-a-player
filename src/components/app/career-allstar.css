@@ -23,8 +23,8 @@
 .asw-row.is-me { margin: 0 -10px; padding: 6px 10px; border-top-color: transparent; background: color-mix(in srgb, var(--ag-a1) 14%, transparent); }
 .asw-row.is-up { background: rgba(255,255,255,.07); }
 .asw-row.is-me.is-up { background: color-mix(in srgb, var(--ag-a1) 22%, transparent); }
-.asw-row.is-through .asw-row-v { color: var(--ag-a1); }
-.asw-row.is-through .asw-row-name::after { content: 'FINAL'; margin-left: 8px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--ag-a1); font-family: var(--ag-font); font-size: 13px; font-weight: 400; letter-spacing: 1.2px; color: var(--ag-a1); vertical-align: 1px; }
+.asw-row.is-through .asw-row-v { color: var(--ag-a1-ink, var(--ag-a1)); }
+.asw-row.is-through .asw-row-name::after { content: 'FINAL'; margin-left: 8px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--ag-a1); font-family: var(--ag-font); font-size: 13px; font-weight: 400; letter-spacing: 1.2px; color: var(--ag-a1-ink, var(--ag-a1)); vertical-align: 1px; }
 .asw-row.is-out .asw-row-v { color: rgba(255,255,255,.55); }
 .asw-row.is-cutline { border-top: 2px solid rgba(255,255,255,.28); }
 
@@ -63,12 +63,14 @@
 
 /* ── his turn ── */
 .asw-turn { display: flex; flex-direction: column; gap: 9px; padding-top: 12px; border-top: 1px solid var(--ag-line-hi); }
-.asw-turn > .ag-eyebrow { color: var(--ag-a1); }
+.asw-turn > .ag-eyebrow { color: var(--ag-a1-ink, var(--ag-a1)); }
 
 /* the money rack: the five racks round the arc, as they sit on the floor */
 .asw-arc { position: relative; height: 178px; width: calc(100% - 12px); max-width: 520px; margin: 4px auto 0; }
 .asw-arc svg { position: absolute; inset: 6px 0 0; width: 100%; height: calc(100% - 6px); fill: none; stroke: rgba(255,255,255,.22); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .asw-arc svg path, .asw-arc svg rect { vector-effect: non-scaling-stroke; }
+/* (the key that names the rack keeps to one line: SHOOT, MONEY RACK RIGHT CORNER wrapped, audit 12-15) */
+.ag-btn.asw-shoot { font-size: 16px; letter-spacing: 1.1px; white-space: nowrap; }
 .asw-rack { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 4px; border-radius: var(--bap-r-1); border: 1px solid rgba(255,255,255,.16); background: #121416; color: var(--ag-text); cursor: pointer; transition: transform var(--press), border-color .2s; }
 .asw-rack:active { transform: translate(-50%, -50%) scale(.95); }
 .asw-rack i { display: flex; gap: 2px; }

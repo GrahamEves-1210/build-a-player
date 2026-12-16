@@ -29,6 +29,7 @@ import { auctionCoreKit, AUCTION_FILL_SECS, AUCTION_POS, AUCTION_ANY, posOk } fr
 import { nflHeadshot } from '../utils/simulation'
 import { teamHint } from './teamHint'
 import { localStreak, setStreak, takeStreaks } from './winStreak'
+import { LIVE_HTTP } from './liveUrl'
 
 export * from './auctionCore'
 
@@ -38,17 +39,37 @@ export const POS_INFO = {
   nfl: [{ pos: 'qb', tag: 'QB', name: 'Quarterback' }, { pos: 'rb', tag: 'RB', name: 'Running back' }, { pos: 'wr', tag: 'WR', name: 'Wide receiver' }],
   bucket: [{ pos: 'guard', tag: 'GUARD', name: 'Guard' }, { pos: 'big', tag: 'BIG', name: 'Big' }],
   soccer: [{ pos: 'st', tag: 'ST', name: 'Striker' }],
+  baseball: [{ pos: 'bat', tag: 'BATTER', name: 'Batter' }, { pos: 'pit', tag: 'PITCHER', name: 'Pitcher' }],
 }
 // (college: the same positions)
 POS_INFO.cfb = POS_INFO.nfl
 POS_INFO.cbb = POS_INFO.bucket
 export const posInfo = (sport, pos) => POS_INFO[sport]?.find(o => o.pos === pos) ?? null
 
+// Is a sport's auction on the live server? The sports it always had are; a newer one (baseball) only once the worker
+// has been redeployed with it: the server lists its sports (GET /auction/sports; a server from before that answers
+// 426, so nothing new is offered). Asked once a visit; a yes is kept for the session
+const ALWAYS = new Set(['nfl', 'bucket', 'soccer', 'cfb', 'cbb'])
+let sportsAsk = null
+export function auctionOffered(sport) {
+  if (ALWAYS.has(sport)) return Promise.resolve(true)
+  try { if (sessionStorage.getItem(`bap_au_has_${sport}`) === '1') return Promise.resolve(true) } catch {}
+  sportsAsk ??= fetch(`${LIVE_HTTP}/auction/sports`, { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null)).then(j => (Array.isArray(j?.sports) ? j.sports : [])).catch(() => { sportsAsk = null; return [] })
+  return sportsAsk.then(list => { const has = list.includes(sport); if (has) { try { sessionStorage.setItem(`bap_au_has_${sport}`, '1') } catch {} } return has })
+}
+// (true / false, or null while it's asking)
+export function useAuctionOffered(sport, on = true) {
+  const [has, setHas] = useState(ALWAYS.has(sport) ? true : null)
+  useEffect(() => { if (!on || has) return; let off = false; auctionOffered(sport).then(v => { if (!off) setHas(v) }); return () => { off = true } }, [sport, on, has])
+  return has
+}
+
 // a slot's name in full on every auction screen (Salary Cap's board shortens a few for its column heads)
 const FULL = { ELUSIVE: 'ELUSIVENESS' }
 const fullLabel = f => k => { const l = f(k); return FULL[l] ?? l }
 
-// a sport that adds its own kit adds its look too (soccer: lib/soccerAuctionUi.js)
+// a sport that adds its own kit adds its look too (soccer: lib/soccerAuctionUi.js; baseball: lib/baseballAuctionUi.js)
 const LOOKS = {}
 export const addAuctionLook = (sport, look) => { LOOKS[sport] = look }
 export function auctionKit(sport, pos) {

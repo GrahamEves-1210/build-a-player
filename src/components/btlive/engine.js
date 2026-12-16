@@ -4,7 +4,8 @@
 // React state per frame: it draws on a canvas and writes the few bits of the HUD that change straight to the DOM.
 import { paintCourt, drawHoop, drawHoopShadow, VIEW_LIFT, HOOP_LIFT, RIM_DRAW } from './court.js'
 import { createGame, step, cpuInput, passTarget, meterQuality, meterGrade, meterSpec, moveLocal, moveInput, moveQueued, shotKindAt, shotWindow, referee as ref, HZ, COURT, T, MOVES, MOVE_KEYS, gticks, createGesture, createTaps } from '../../lib/btlive/index.js'
-import { applySnap, lerpAt, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot, AWAY_MS } from '../../lib/btlive/proto.js'
+import { applySnap, relMsg, snapIn, cosOf, cosApply, ACTS, SHOT_KINDS, SNAP_ACT, MOVE_KEEP, WIRE, deviceShot, AWAY_MS } from '../../lib/btlive/proto.js'
+import { viewNew, viewSnap, viewRelay, viewFrame, ownShotBall } from '../../lib/btlive/netview.js'
 import { DT } from '../../lib/btlive/tune.js'
 import { drawFigure, drawHands, drawShadow, pointAt, lookOf, ballHz } from './figure.js'
 import { createPoser } from './pose.js'
@@ -23,7 +24,9 @@ const GRADE_COL = { PERFECT: GREEN, 'SLIGHTLY EARLY': AMBER, 'SLIGHTLY LATE': AM
 const SIDE_COL = ['#4da3ff', '#ff4d5e', '#c792ff']   // the scorebug's colours by side (the third man in King of the Hill: --t2)
 const METER_HOLD = 600, METER_FADE = 250       // after the release the meter stays this long where he stopped it, then fades
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
-const reduced = () => document.documentElement.classList.contains('bap-reduce-motion') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+// (the media query read once: asked of matchMedia it was a new query object every call, several a frame)
+const RMQ = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null : null
+const reduced = () => document.documentElement.classList.contains('bap-reduce-motion') || !!RMQ?.matches
 
 // setup: { teams, levels (per player: a CPU level, null for the person), me (index), looks (per player:
 //          { label, photo, faceCenter }), seed }
@@ -57,7 +60,8 @@ export function createEngine({ setup, els, on, net = null }) {
   // the person's hands: the stick, the two buttons (down now / tapped since the last tick / must be let go first), and
   // the flicks of the small stick that haven't gone into a tick yet (dq: [x, y] each, a dribble move)
   // (ts, tj: the right stick flicked down (a swipe at the ball) or up (a jump) without the ball, since the last tick)
-  const H = { mx: 0, my: 0, a: false, b: false, ta: false, tb: false, na: false, nb: false, aT0: 0, aUp: 0, dq: [], ts: false, tj: false }
+  // (edge: a press, a release or a flick since the last frame: frame() may run the next tick early for it)
+  const H = { mx: 0, my: 0, a: false, b: false, ta: false, tb: false, na: false, nb: false, aT0: 0, aUp: 0, dq: [], ts: false, tj: false, edge: false }
   // the shot meter, timed on this device
   // (rel: where he stopped it, kept on the screen for a moment after the release; side: which side of him it's drawn)
   const meter = { on: false, t0: 0, spec: null, read: 0, q: null, grade: null, gradeAt: 0, gradeGood: false, rel: null, side: 0 }
@@ -68,32 +72,20 @@ export function createEngine({ setup, els, on, net = null }) {
   const NB = { k: 0, n: [0, 0, 0, 0, 0], d: [], rel: null, lastK: -1, lastQ: 0, buf: [], off: null, sendT: 0, edge: false, local: null, mv: { burst: 0, mv: 0, bn: 0 }, lt: 0, wasLive: false, aUsed: 0, aOff: false,
     // (wire 2: hist, the snapshots kept to read the next ones against; ackK, the newest of them, told to the referee)
     hist: new Map(), ackK: -1, sentT: -99, sent: '', dT: -99,
-    // how far behind the others are drawn: as little as the line allows. os: when each of the latest snapshots came,
-    // against its tick (the lowest is the line at its quickest); late: how much later than that each one came; gap:
-    // the ticks between snapshots. lag: the drawing's delay (ms past that quickest), eased; lagT: where it's going
-    os: new Float64Array(72), late: new Float32Array(72), on: 0, gap: 2, lag: null, lagT: 0, rk: null, starve: 0, heardAt: 0,
-    // the others' drawn spots: a correction after a late snapshot is eased in, not jumped (E: what's left of it, raw:
-    // the last spot read off the snapshots, vel: how it was going)
-    E: new Float32Array(N * 2 + 3), raw: new Float32Array(N * 2 + 3), vel: new Float32Array(N * 2 + 3), over: 0,
+    // (rk: the referee's tick the snapshots are drawn at this frame; vkx: the tick the man with the ball is drawn at;
+    // heardAt: when the last snapshot came. How the others are drawn: NV, src/lib/btlive/netview.js)
+    rk: null, vkx: null, heardAt: 0,
     // this device's own steal swipe and jump, shown at once (the referee's word on them comes a round trip later)
     swT: -1e9, jmp: null, swN: 0,
     // taking it back as his own screen has it (clr: { pn, x, y, at, ok }: behind the arc with the ball in possession pn;
     // ok: the referee has said so too)
     clr: null,
-    // the other men as their own devices have them (wire 3: the referee passes each one on as it hears it): RP, the
-    // latest per man; ros/rlate/ron: how late those come (as the snapshots'); rj: too uneven to draw from (the
-    // snapshots then, a beat behind); swO: when each one's swipe was shown off it; vk: the tick the man with the ball
-    // is drawn at (for the referee's rewind)
-    ros: new Float64Array(72), rlate: new Float32Array(72), ron: 0, rj: false, swO: new Float64Array(N).fill(-1e9), vkx: null,
-    // how each other man is drawn: from his own device's word (m 1) or the snapshots (m 0); T: the spot read off them
-    // this frame, TV: how fast that's going, ER: what's left of a correction being eased in
-    mode: new Int8Array(N), T: new Float32Array(N * 2), TV: new Float32Array(N * 2), ER: new Float32Array(N * 2), DP: new Float32Array(N * 2) }
-  const RP = Array(N).fill(null)
-  // (drawn ahead of his device's word by about the time it took to get here, at most EXTRAP ms; its word older than
-  // STALE ms: the snapshots again)
-  const EXTRAP = 120, STALE = 400
-  const DELAY = Math.round(0.2 * HZ)               // (wire 1's fixed beat, the most the drawing waits now)
-  const DX = new Float32Array(N), DY = new Float32Array(N), DB = [0, 0, 0], LP = new Float32Array(N * 2)
+    // swO: when each other man's swipe was shown off his own device's word
+    swO: new Float64Array(N).fill(-1e9) }
+  // the others and the ball as drawn, off the snapshots and each man's own device's word (wire 3): netview.js
+  const NV = online ? viewNew(N) : null
+  const RP = NV ? NV.RP : Array(N).fill(null)       // (each other man's own device's latest word on him)
+  const DX = new Float32Array(N), DY = new Float32Array(N), DB = [0, 0, 0]
   const LAY = { dots: [], bars: [], ball: null, words: [], tabs: [] }   // DEV: what was drawn where on the last frame (px, world)
   const EVLOG = [], PFN = SNAP_ACT                 // (PFN: where a snapshot row keeps the act: proto.js snapOf)
   // the men as they're drawn: each one's look (his side's colour, his skin and number) and his pose (pose.js)
@@ -110,7 +102,8 @@ export function createEngine({ setup, els, on, net = null }) {
   let cam = null, camY = null, camPx = 0, camPy = 0, worldW = 0, worldH = 0
   function resize() {
     const r = els.court.getBoundingClientRect()
-    dpr = Math.min(3, window.devicePixelRatio || 1)
+    // (2 at most: a 3x phone filled 2.25 times the pixels a frame for a picture the eye can't tell apart)
+    dpr = Math.min(2, window.devicePixelRatio || 1)
     w = r.width; h = r.height; k = h / COURT.H
     if (COURT.W * k > w + 1) k *= PHONE_ZOOM
     worldW = COURT.W * k; worldH = COURT.H * k
@@ -309,8 +302,12 @@ export function createEngine({ setup, els, on, net = null }) {
     if (online && NB.local?.act === 'gather') {
       // only the quality goes to the referee; he comes down here and now
       NB.rel = relMsg(NB.local.sn, meter.q, Math.abs(Math.max(T.minHoldMs, Math.min(meter.spec.total, held)) - meter.spec.ideal), meter.spec.win)
+      const p = s.players[me]
+      // (the ball leaves his hands here and now, on its way to the rim: netview.js ownShotBall)
+      const ob = ownShotBall(p, NB.local.shot, performance.now())
       NB.local = { act: 'follow', until: NB.lt + gticks(T.follow) }
-      const p = s.players[me]; p.act = 'follow'; p.actT = 0; p.shot = null; meter.q = null
+      p.act = 'follow'; p.actT = 0; p.shot = null; meter.q = null
+      if (ob) { NB.own = { b: ob, pn: s.possN, at: clockNow }; Object.assign(s.ball, ob) }
       sendNow()
     }
   }
@@ -418,18 +415,8 @@ export function createEngine({ setup, els, on, net = null }) {
   function mvLoad(p) { if (NB.mv.hand == null) return; for (const f of MVF) p[f] = NB.mv[f]; if (!NB.mv.burst) p.bs = 0 }
   // wire 3: another man's device just spoke (the referee passed it on as it heard it)
   function onPos(m) {
-    const i = m.i
-    if (!(i >= 0 && i < N) || i === me) return
-    const q = RP[i], now = performance.now()
-    if (q && m.k <= q.k) return                                    // (an older one, come late)
-    // how late these come: as the snapshots, against the referee's clock (r)
-    const n = NB.ron++ % 72, full = Math.min(NB.ron, 72), o = now - m.r * STEP
-    NB.ros[n] = o
-    let lo = Infinity
-    for (let j = 0; j < full; j++) if (NB.ros[j] < lo) lo = NB.ros[j]
-    NB.rlate[n] = o - lo
-    if (NB.ron % 6 === 0 && full >= 12) NB.rj = q90(NB.rlate.subarray(0, full)) > 90
-    RP[i] = { k: m.k, r: m.r, u: m.u || 0, x: m.x, y: m.y, vx: m.vx, vy: m.vy, mx: m.mx || 0, my: m.my || 0, c: m.c ?? null, at: now, fresh: true }
+    const i = m.i, q = RP[i]
+    if (!viewRelay(NV, m, performance.now(), me)) return          // (not one to draw, or an older one come late)
     // his swipe, the moment his device showed it
     if (m.c && q?.c && m.c[9] > q.c[9] && s.phase === 'live') { NB.swO[i] = clockNow; poser.on({ e: 'swipe', pid: i }, s, clockNow) }
     cosOn(i)
@@ -461,14 +448,18 @@ export function createEngine({ setup, els, on, net = null }) {
     if (m0.v === WIRE) NB.ackK = m0.k
     const gap = NB.lastK >= 0 ? m.k - NB.lastK : 0
     NB.lastK = m.k
-    const now = performance.now(), o = now - m.k * STEP
+    const now = performance.now()
     NB.heardAt = now
-    lineIn(o, gap)
     const p = s.players[me]
     // my own position is mine while the ball is live; between plays (and as one starts) it's the referee's
     const mine = m.ph === 'live' && NB.wasLive
     applySnap(s, m, mine ? me : -1)
     if (m.st) NB.box = true
+    // his own shot, in the air here since he let it go (letGo): kept over the snapshots that still have the ball in his
+    // hands, till the referee's word on it comes (then the referee's ball, the same flight: netview.js eases between)
+    const O = NB.own
+    if (O && mine && m.b.st === 'held' && m.b.holder === me && s.possN === O.pn && clockNow - O.at < 1200 + Math.min(1500, net.stats?.rtt || 0)) Object.assign(s.ball, O.b)
+    else if (O) { NB.own = null; s.ball.loc = undefined }
     NB.wasLive = m.ph === 'live'
     for (let i = 0; i < N; i++) if (i !== me) cosOn(i)
     const L = NB.local
@@ -499,8 +490,7 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     const pos = new Float32Array(N * 2)
     m.p.forEach((a, i) => { pos[i * 2] = a[0]; pos[i * 2 + 1] = a[1] })
-    NB.buf.push({ k: m.k, p: pos, b: [m.b.x, m.b.y, m.b.z] })
-    if (NB.buf.length > 90) NB.buf.shift()
+    viewSnap(NV, m.k, gap, pos, [m.b.x, m.b.y, m.b.z], now)
     const fresh = (m.e || []).filter(e => e.sq > NB.lastQ)
     if (fresh.length) NB.lastQ = fresh[fresh.length - 1].sq
     if (import.meta.env.DEV) for (const e of fresh) { EVLOG.push(e); if (EVLOG.length > 400) EVLOG.shift() }
@@ -511,89 +501,26 @@ export function createEngine({ setup, els, on, net = null }) {
     onEvents()
     hud()
   }
-  // the line, measured as each snapshot comes: when it came against its tick (o), and the ticks since the last one.
-  // The others are drawn as far behind as it takes for the next snapshot to have come nearly every time (the gap
-  // between snapshots and the 90th of how late they come; a later one he's carried on through, lerpAt), and no farther
-  const q90 = a => { const b = Array.from(a).sort((x, y) => x - y); return b[Math.floor(b.length * 0.9)] }
-  function lineIn(o, gap) {
-    const n = NB.on++ % 72, full = Math.min(NB.on, 72)
-    NB.os[n] = o
-    let lo = Infinity
-    for (let i = 0; i < full; i++) if (NB.os[i] < lo) lo = NB.os[i]
-    NB.off = lo
-    NB.late[n] = o - lo
-    if (gap > 0 && gap < 8) NB.gap += (gap - NB.gap) * 0.1
-    if (NB.on % 6 === 1 || NB.lag == null) {
-      const late = full < 8 ? 120 : q90(NB.late.subarray(0, full))
-      // (never more than wire 1's fixed beat plus the late ones: the most it ever was)
-      NB.lagT = clamp((NB.gap + 0.4) * STEP + late, 1.2 * STEP, DELAY * STEP + late)
-      if (NB.lag == null) NB.lag = NB.lagT
-    }
-  }
   // where everything is drawn this frame (feet): practice eases between the last two ticks; online, everyone else is
   // a beat behind the referee and this device's own player is where this device has him
   // this device's own man is drawn a part of a tick ahead (as far again as he went in the last one), not a part of
   // a tick behind: what the thumb does shows at once, and the others still glide between their ticks
+  // Practice: his next step is read off the stick as it is this frame (the step's own movement on a stand-in for him:
+  // moveLocal), so a new way on the stick or the keys shows the frame it's made, not at the next tick (up to a tick,
+  // 28 ms, later; three frames on a 120 Hz screen). Off his own feet (a post-up, a pivot, a jump, between plays) it's
+  // the last step carried on, as before. (Online it's as before too: tried there, net-lag.mjs had his shots and moves
+  // start a frame later, 12-15, cause not found; left for the online side)
+  const GA = { p: null, ev: [] }
   function ahead(i, a) {
-    const p = s.players[i], dx = p.x - prev[i * 2], dy = p.y - prev[i * 2 + 1]
-    if (dx * dx + dy * dy < 1.44) { DX[i] = p.x + dx * a; DY[i] = p.y + dy * a } else { DX[i] = p.x; DY[i] = p.y }
-  }
-  // wire 3: each other man drawn nearly as he is now: his own device's latest word on him carried on the way he was
-  // going for as long as it took to get here (its trip to the referee, u, and on to here, half the round trip), at most
-  // EXTRAP ms. A correction (his next word, or a change between that and the snapshots) is eased in over about 100 ms,
-  // never jumped; a big one (a reset between plays) is shown as it is. His word too old, or the line too uneven to
-  // trust it, and he's drawn off the snapshots, a beat behind, as before
-  const VK = DT / STEP                                             // (ft a ms, for a speed in ft a game second)
-  // where man i is e ms after his device's word q: his own steps run on with the stick he had (the step's own rules:
-  // speed, how fast he can turn, a dribble move's burst, up for a shot), the last part of a tick straight on.
-  // On a stand-in for him (the state is the referee's; nothing here changes it)
-  const GH = { p: null, ev: [], out: [0, 0, 0, 0] }
-  function ahead2(i, q, e) {
-    const P = s.players, real = P[i], g = GH.p = Object.assign(GH.p ?? {}, real)
-    g.x = q.x; g.y = q.y; g.vx = q.vx; g.vy = q.vy
-    const ev = s.events; s.events = GH.ev; P[i] = g
-    let n = Math.floor(e / STEP)
-    try { while (n-- > 0) moveLocal(s, i, { mx: q.mx, my: q.my }) } finally { P[i] = real; s.events = ev; GH.ev.length = 0 }
-    const rest = (e % STEP) * VK
-    GH.out[0] = g.x + g.vx * rest; GH.out[1] = g.y + g.vy * rest; GH.out[2] = g.vx; GH.out[3] = g.vy
-    return GH.out
-  }
-  function nearNow(now, dt) {
-    const live = s.phase === 'live' && NB.wasLive, oneWay = clamp((net.stats?.rtt || 0) / 2, 0, 400)
-    const b = s.ball, hold = b.st === 'held' ? b.holder : -1
-    NB.vkx = null
-    for (let i = 0; i < N; i++) {
-      if (i === me) continue
-      const q = RP[i]
-      const use = live && !NB.rj && q && now - q.at < STALE ? 1 : 0
-      let tx = DX[i], ty = DY[i], vx = 0, vy = 0
-      if (use) {
-        const e = Math.min(EXTRAP, now - q.at + oneWay + q.u)
-        const f = ahead2(i, q, e)
-        vx = f[2] * VK; vy = f[3] * VK
-        tx = clamp(f[0], COURT.minX - 3, COURT.maxX + 3); ty = clamp(f[1], COURT.minY - 3, COURT.maxY + 3)
-        if (i === hold) NB.vkx = q.r + e / STEP
-      } else if (dt > 0) { vx = (tx - NB.T[i * 2]) / dt; vy = (ty - NB.T[i * 2 + 1]) / dt }
-      // a jump in what he's read off (his next word, the other source, a late snapshot): eased in, not shown as a jump
-      const jx = tx - (NB.T[i * 2] + NB.TV[i * 2] * dt), jy = ty - (NB.T[i * 2 + 1] + NB.TV[i * 2 + 1] * dt)
-      const fresh = use ? q.fresh : 0
-      if (use) q.fresh = false
-      // (off the snapshots too: a stalled line's backlog landing at once moves him farther in a frame than a man can go:
-      // eased in like any correction, never a jump on the screen)
-      const fcap = 0.03 * dt + 0.12
-      const absorb = use !== NB.mode[i] || fresh || (!use && live && NB.wasT && dt > 0 && Math.hypot(jx, jy) > fcap)
-      let ex = NB.ER[i * 2] * Math.exp(-dt / 100), ey = NB.ER[i * 2 + 1] * Math.exp(-dt / 100)
-      if (absorb) { ex -= jx; ey -= jy; if (!use) { vx = NB.TV[i * 2]; vy = NB.TV[i * 2 + 1] } }
-      if (Math.hypot(ex, ey) > (live ? 12 : 6)) ex = ey = 0         // (a reset: shown as it is)
-      if (Math.abs(ex) < 0.02 && Math.abs(ey) < 0.02) ex = ey = 0      // (too small to see)
-      // (and never farther in a frame than a man can go: the rest is eased in after, while the ball's live)
-      const px = NB.DP[i * 2], py = NB.DP[i * 2 + 1], sx = tx + ex - px, sy = ty + ey - py, sl = Math.hypot(sx, sy), cap = fcap
-      if (live && ex !== 0 && sl > cap && sl < 12) { ex = px + sx * cap / sl - tx; ey = py + sy * cap / sl - ty }
-      NB.ER[i * 2] = ex; NB.ER[i * 2 + 1] = ey
-      NB.T[i * 2] = tx; NB.T[i * 2 + 1] = ty; NB.TV[i * 2] = vx; NB.TV[i * 2 + 1] = vy; NB.mode[i] = use
-      DX[i] = tx + ex; DY[i] = ty + ey; NB.DP[i * 2] = DX[i]; NB.DP[i * 2 + 1] = DY[i]
+    const p = s.players[i]
+    let dx = p.x - prev[i * 2], dy = p.y - prev[i * 2 + 1]
+    if (!online && s.phase === 'live' && !p.out && !p.post && !p.pick && p.act !== 'jump' && p.act !== 'land') {
+      const P = s.players, ev = s.events, g = GA.p = Object.assign(GA.p ?? {}, p)
+      s.events = GA.ev; P[i] = g
+      try { moveLocal(s, i, { mx: H.mx, my: H.my }) } catch { g.x = p.x + dx; g.y = p.y + dy } finally { P[i] = p; s.events = ev; GA.ev.length = 0 }
+      if (Number.isFinite(g.x) && Number.isFinite(g.y)) { dx = g.x - p.x; dy = g.y - p.y }
     }
-    NB.wasT = live
+    if (dx * dx + dy * dy < 1.44) { DX[i] = p.x + dx * a; DY[i] = p.y + dy * a } else { DX[i] = p.x; DY[i] = p.y }
   }
   // (never drawn at a position that isn't one: the last good one instead; the owner, 11-27, "jumped to top left corner")
   const GD = new Float32Array(N * 2).fill(NaN)
@@ -609,29 +536,14 @@ export function createEngine({ setup, els, on, net = null }) {
   const BADPOS = []                                  // DEV: frames a man's drawn position had to be put back
   function places0(a) {
     const P = s.players, b = s.ball
-    if (online && NB.buf.length) {
-      const now = performance.now(), dt = clamp(now - (NB.pt ?? now), 0, 100); NB.pt = now
-      // the drawing's delay eases to where it should be: never more than a few percent faster or slower than real time
-      // (quicker to give itself room when it has run out of snapshots)
-      const want = NB.lagT, up = NB.starve > 0 ? 0.25 : 0.06
-      NB.lag += clamp(want - NB.lag, -0.04 * dt, up * dt)
-      NB.rk = (now - NB.off - NB.lag) / STEP
-      const over = lerpAt(NB.buf, NB.rk, LP, DB, 3)
-      NB.starve = over > 0 ? over : 0
-      const n2 = N * 2, R = NB.raw, E = NB.E, V = NB.vel
-      for (let j = 0; j < n2 + 3; j++) {
-        const v = j < n2 ? LP[j] : DB[j - n2]
-        // a late snapshot came while he was being carried on past the last one: the difference is eased in, not
-        // jumped (a big one is a real move, a reset between plays: it's shown as it is)
-        if (NB.over > 0 && over < NB.over && dt > 0) { const e = R[j] + V[j] * dt - v; E[j] = Math.abs(E[j] + e) < 2.5 ? E[j] + e : 0 }
-        V[j] = dt > 0 ? (v - R[j]) / dt : V[j]; R[j] = v
-        E[j] *= Math.exp(-dt / 90)
-        if (j < n2) LP[j] = v + E[j]; else DB[j - n2] = v + E[j]
-      }
-      NB.over = over > 0 ? over : 0
-      for (let i = 0; i < N; i++) { DX[i] = LP[i * 2]; DY[i] = LP[i * 2 + 1] }
-      nearNow(now, dt)
-      if (s.phase === 'live' && NB.wasLive) ahead(me, a)
+    if (online && NV.buf.length) {
+      // the others and the ball off the line (netview.js); this device's own man where this device has him
+      const live = s.phase === 'live' && NB.wasLive
+      viewFrame(NV, s, me, performance.now(), live, net.stats?.rtt || 0)
+      for (let i = 0; i < N; i++) { DX[i] = NV.DX[i]; DY[i] = NV.DY[i] }
+      DB[0] = NV.DB[0]; DB[1] = NV.DB[1]; DB[2] = NV.DB[2]
+      NB.rk = NV.rk; NB.vkx = NV.vkx
+      if (live) ahead(me, a)
       return
     }
     for (let i = 0; i < N; i++) { DX[i] = prev[i * 2] + (P[i].x - prev[i * 2]) * a; DY[i] = prev[i * 2 + 1] + (P[i].y - prev[i * 2 + 1]) * a }
@@ -845,6 +757,18 @@ export function createEngine({ setup, els, on, net = null }) {
   const kingOf = () => (koth() && s.mustClear == null ? idxOf(s.king) : -1)
   const clearerOf = clearer
   const ovl = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
+  // (the same with the boxes as plain numbers, and a box o grown by g each side: nothing made for it, every frame)
+  const ovr = (x0, y0, x1, y1, b0, b1, b2, b3) => Math.max(0, Math.min(x1, b2) - Math.max(x0, b0)) * Math.max(0, Math.min(y1, b3) - Math.max(y0, b1))
+  const ovn = (x0, y0, x1, y1, o, g = 0) => ovr(x0, y0, x1, y1, o[0] - g, o[1] - g, o[2] + g, o[3] + g)
+  // the font strings and the names' widths, made once (a new string and a measure every frame were the frame's garbage)
+  const FONTS = []
+  const fontOf = fs => FONTS[fs] ?? (FONTS[fs] = `${fs}px ${FONT}`)
+  // each man's name tag (as it is, UP NEXT, LEFT) and its width at a font size (measured again when a font comes in)
+  const NMS = setup.looks.map(l => { const b = String(l.label ?? '').toUpperCase(); return [b, b + ' (UP NEXT)', b + ' (LEFT)'] })
+  const NMW = new Float64Array(N * 3).fill(-1), NMF = new Int16Array(N * 3)
+  const nameW = (i, v, fs) => { const j = i * 3 + v; if (NMF[j] !== fs || NMW[j] < 0) { NMF[j] = fs; NMW[j] = ctx.measureText(NMS[i][v]).width } return NMW[j] }
+  const fontsIn = () => NMW.fill(-1)
+  document.fonts?.addEventListener?.('loadingdone', fontsIn)
   const rr = (x, y, ww, hh, r) => { ctx.beginPath(); ctx.roundRect(x, y, ww, hh, r) }
   // where a ball at (x, y, z) feet is drawn: [x px, y px, size]
   const BP = [0, 0, 1, 0]
@@ -1041,7 +965,7 @@ export function createEngine({ setup, els, on, net = null }) {
       const t = tiles[face], hh = rc[3] - rc[1]
       rr(rc[0] + 1, rc[1] + 1, hh - 2, hh - 2, 2); ctx.fillStyle = t.bg; ctx.fill()
       if (t.line) { ctx.lineWidth = 1; ctx.strokeStyle = t.line; ctx.stroke() }
-      ctx.font = `${Math.round(hh * 0.74)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = t.fg
+      ctx.font = fontOf(Math.round(hh * 0.74)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = t.fg
       ctx.fillText(t.text, rc[0] + hh / 2, (rc[1] + rc[3]) / 2 + 0.5)
       x0 += hh
     } else if (face >= 0) {
@@ -1054,7 +978,7 @@ export function createEngine({ setup, els, on, net = null }) {
       ctx.restore()
       x0 += hh
     } else if (!fill) { ctx.fillStyle = col; ctx.fillRect(rc[0], rc[1], 2, rc[3] - rc[1]) }
-    ctx.font = `${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.font = fontOf(fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.fillStyle = fill ? '#05070a' : mine ? '#fff' : 'rgba(243,246,248,.9)'
     ctx.fillText(text, (x0 + rc[2]) / 2 + (fill || face >= 0 ? 0 : 1), (rc[1] + rc[3]) / 2 + 0.5)
   }
@@ -1286,6 +1210,10 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   let tk0 = 30
   const BARS = [], BAR_OF = [], DOTS = [], CHOICE = new Int8Array(N), TABY = new Int8Array(N), MSIDE = []
+  // (kept from frame to frame, filled in place: the draw order, each man's square and name bar, the name's places)
+  const ORD = new Array(N).fill(0), DEP = new Float64Array(N), NAMES = new Array(N).fill(0)
+  const DOTP = Array.from({ length: N }, () => [0, 0, 0, 0, 0]), BARP = Array.from({ length: N }, () => [0, 0, 0, 0])
+  const CX = new Float64Array(8), CY = new Float64Array(8)
   function draw(now) {
     const a = clamp(acc / STEP, 0, 1), P = s.players
     const dt = clamp(now - lastDraw, 0, 100); lastDraw = now
@@ -1333,7 +1261,9 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     // players, the far ones first, by where their feet are (and a man in the air over the men on the floor)
     const depth = i => DY[i] + FIG[i].air * 30
-    const order = P.map((_, i) => i).sort((i, j) => depth(i) - depth(j))
+    // (in place, the same order a stable sort gives: no new array a frame)
+    const order = ORD
+    for (let i = 0; i < N; i++) { DEP[i] = depth(i); let j = i; while (j > 0 && DEP[order[j - 1]] > DEP[i]) { order[j] = order[j - 1]; j-- } order[j] = i }
     // the ball first (where it is, how it turns), then everyone and it in the order things stand off the floor (below)
     let bx, by, bsc, gx, gy, bz, key
     const carry = holder >= 0 ? holder : b.st === 'shot' && b.kind === 'dunk' && b.from >= 0 && FIG[b.from].ball ? b.from : -1
@@ -1444,7 +1374,8 @@ export function createEngine({ setup, els, on, net = null }) {
       // (his own ball: under him on the dribble and held low, over him once it's up at his head)
       const mine = !ballDone && i === carry, high = mine && ballZ >= 6
       if (mine && !high) { drawBall(BX, BY, bsc, GX, GY, bz, false); ballDone = true }
-      DOTS.push([f.x - f.hs, f.cy - f.hs, f.x + f.hs, f.cy + f.hs, i])
+      const dot = DOTP[i]; dot[0] = f.x - f.hs; dot[1] = f.cy - f.hs; dot[2] = f.x + f.hs; dot[3] = f.cy + f.hs; dot[4] = i
+      DOTS.push(dot)
       if (import.meta.env.DEV) LAY.dots[i] = [f.x, f.cy, f.hs]
       // the man sitting out (King of the Hill): at the side, a touch faded
       if (P[i].out) ctx.globalAlpha = 0.72
@@ -1480,8 +1411,9 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     // the names: under each man, or over him, or beside him: wherever they don't sit on another man or name
     BARS.length = 0; BAR_OF.length = 0
-    const names = [me, ...order.filter(i => i !== me)]
-    ctx.font = `${fsN}px ${FONT}`
+    const names = NAMES
+    names[0] = me; for (let j = 0, n = 1; j < N; j++) if (order[j] !== me) names[n++] = order[j]
+    ctx.font = fontOf(fsN)
     const bh = Math.round(fsN * 1.24)
     const clearTag = clearer >= 0 && !cut(clearer)
     for (const i of names) {
@@ -1489,32 +1421,30 @@ export function createEngine({ setup, els, on, net = null }) {
       const cx = FIG[i].x, cy = FIG[i].cy, hs = FIG[i].hs
       const im = imgs[i], face = tiles[i] || (im && im.complete && im.naturalWidth) ? i : -1
       // (the man sitting out: UP NEXT with his name)
-      const nm = setup.looks[i].label.toUpperCase() + (s.gone?.[i] ? ' (LEFT)' : P[i].out && s.phase !== 'over' ? ' (UP NEXT)' : ''), bw = ctx.measureText(nm).width + 10 + (face >= 0 ? bh : 0)
+      const nv = s.gone?.[i] ? 2 : P[i].out && s.phase !== 'over' ? 1 : 0, nm = NMS[i][nv], bw = nameW(i, nv, fsN) + 10 + (face >= 0 ? bh : 0)
       const crown = i === king ? tk * 0.36 : 0
-      const C = [
-        [cx - bw / 2, cy + hs + 1],                                   // under him
-        [cx - bw / 2, cy - hs - 1 - bh - crown],                      // over him
-        [cx + hs + 3, cy - bh / 2],                                   // to his right
-        [cx - hs - 3 - bw, cy - bh / 2],                              // to his left
-        [cx - hs, cy + hs + 1], [cx + hs - bw, cy + hs + 1],          // under him, leaning right or left
-        [cx - hs, cy - hs - 1 - bh - crown], [cx + hs - bw, cy - hs - 1 - bh - crown],
-      ]
+      // the places it can go (CX, CY: x0, y0 of each)
+      CX[0] = cx - bw / 2; CY[0] = cy + hs + 1                       // under him
+      CX[1] = cx - bw / 2; CY[1] = cy - hs - 1 - bh - crown          // over him
+      CX[2] = cx + hs + 3; CY[2] = cy - bh / 2                       // to his right
+      CX[3] = cx - hs - 3 - bw; CY[3] = cy - bh / 2                  // to his left
+      CX[4] = cx - hs; CY[4] = cy + hs + 1; CX[5] = cx + hs - bw; CY[5] = cy + hs + 1   // under him, leaning right or left
+      CX[6] = cx - hs; CY[6] = cy - hs - 1 - bh - crown; CX[7] = cx + hs - bw; CY[7] = cy - hs - 1 - bh - crown
       let pick = 0, bc = Infinity
-      for (let c = 0; c < C.length; c++) {
-        const x0 = clamp(C[c][0], L + 2, Rr - 2 - bw), y0 = clamp(C[c][1], camPy + 1, camPy + h - bh - 1)
-        const rc = [x0, y0, x0 + bw, y0 + bh]
+      for (let c = 0; c < 8; c++) {
+        const x0 = clamp(CX[c], L + 2, Rr - 2 - bw), y0 = clamp(CY[c], camPy + 1, camPy + h - bh - 1), x1 = x0 + bw, y1 = y0 + bh
         let cost = (c === 0 ? 0 : c === 1 ? 30 : c < 4 ? 90 : 60) - (CHOICE[i] === c ? 70 : 0)
-        for (const d of DOTS) if (d[4] !== i) cost += ovl(rc, d) * 2
-        for (const o of BARS) cost += ovl(rc, [o[0] - 2, o[1] - 2, o[2] + 2, o[3] + 2]) * 3
-        for (const o of marks) cost += ovl(rc, o) * 2
-        if (!ballCut) cost += ovl(rc, [bx - 9, by - 9, bx + 9, by + 9]) * 2
+        for (let d = 0; d < DOTS.length; d++) if (DOTS[d][4] !== i) cost += ovn(x0, y0, x1, y1, DOTS[d]) * 2
+        for (let o = 0; o < BARS.length; o++) cost += ovn(x0, y0, x1, y1, BARS[o], 2) * 3
+        for (let o = 0; o < marks.length; o++) cost += ovn(x0, y0, x1, y1, marks[o]) * 2
+        if (!ballCut) cost += ovr(x0, y0, x1, y1, bx - 9, by - 9, bx + 9, by + 9) * 2
         if (clearTag && i === clearer && (c === 1 || c > 5)) cost += 1e5    // TAKE IT BACK goes over him
-        cost += (Math.abs(x0 - C[c][0]) + Math.abs(y0 - C[c][1])) * 4
+        cost += (Math.abs(x0 - CX[c]) + Math.abs(y0 - CY[c])) * 4
         if (cost < bc) { bc = cost; pick = c }
       }
       CHOICE[i] = pick
-      const x0 = clamp(C[pick][0], L + 2, Rr - 2 - bw), y0 = clamp(C[pick][1], camPy + 1, camPy + h - bh - 1)
-      const rc = [x0, y0, x0 + bw, y0 + bh]
+      const x0 = clamp(CX[pick], L + 2, Rr - 2 - bw), y0 = clamp(CY[pick], camPy + 1, camPy + h - bh - 1)
+      const rc = BARP[i]; rc[0] = x0; rc[1] = y0; rc[2] = x0 + bw; rc[3] = y0 + bh
       BARS.push(rc); BAR_OF[i] = rc
       drawTag(rc, nm, fsN, colOf(i), i === me, i === me, face)
       // the dribble legs (stamina) of the man with the ball, while they aren't full: a thin bar under his name tag,
@@ -1524,7 +1454,7 @@ export function createEngine({ setup, els, on, net = null }) {
         ctx.fillStyle = 'rgba(5,7,10,.75)'; ctx.fillRect(rc[0], y, rc[2] - rc[0], 4)
         ctx.fillStyle = st < 0.35 ? AMBER : 'rgba(243,246,248,.9)'; ctx.fillRect(rc[0] + 1, y + 1, (rc[2] - rc[0] - 2) * st, 2)
       }
-      if (import.meta.env.DEV) LAY.bars[i] = rc
+      if (import.meta.env.DEV) LAY.bars[i] = rc.slice()
     }
     if (clearTag) {
       const cx = FIG[clearer].x, cy = FIG[clearer].cy - FIG[clearer].hs - 2
@@ -1638,6 +1568,9 @@ export function createEngine({ setup, els, on, net = null }) {
     const dt = Math.min(120, t - last); last = t
     if (!paused) {
       clockNow += dt; acc += dt
+      // a press, a release or a dribble move since the last frame, with the next tick due inside half a tick: that tick
+      // runs now, this frame, not the next one (practice: a frame sooner on the screen; the next tick waits the time back)
+      if (H.edge) { H.edge = false; if (!online && acc >= STEP * 0.5 && acc < STEP) { tick(); acc -= STEP } }
       let n = 0
       while (acc >= STEP && n++ < 5) { if (online) onlineTick(); else tick(); acc -= STEP }
       if (acc >= STEP) acc = 0
@@ -1649,7 +1582,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
 
   // ── the stick (it appears where the thumb lands) and the buttons ────────────────────────────────
-  const stick = { id: null, ox: 0, oy: 0, rect: null }
+  const stick = { id: null, ox: 0, oy: 0, rect: null, raw: false }
   const R = 46
   const setKnob = (ox, oy, dx, dy, on) => {
     els.base.style.transform = `translate(${ox}px, ${oy}px)`; els.knob.style.transform = `translate(${ox + dx}px, ${oy + dy}px)`
@@ -1660,14 +1593,17 @@ export function createEngine({ setup, els, on, net = null }) {
     const r = els.pad.getBoundingClientRect()                       // read once a touch, not on every move
     if (e.clientX - r.left > r.width * 0.56) return
     e.preventDefault()
-    stick.id = e.pointerId; stick.rect = r; stick.ox = e.clientX - r.left; stick.oy = e.clientY - r.top
+    stick.id = e.pointerId; stick.rect = r; stick.ox = e.clientX - r.left; stick.oy = e.clientY - r.top; stick.raw = false
     els.pad.setPointerCapture?.(e.pointerId)
     G.reset()
     if (ONE) feedG(performance.now(), 0, 0)                          // (where the thumb landed: the stick's middle)
     setKnob(stick.ox, stick.oy, 0, 0, true)
   }
+  // (the stick is read off pointerrawupdate where there is one: every sample as it comes, not once a frame; a
+  // pointermove for the same thumb after that is the same sample again)
   const padMove = e => {
     if (e.pointerId !== stick.id) return
+    if (e.type === 'pointerrawupdate') stick.raw = true; else if (stick.raw) return
     // (the thumb's in-between places this frame too: a quick pump or snap can fall between two frames)
     if (ONE) {
       const co = e.getCoalescedEvents?.()
@@ -1722,7 +1658,7 @@ export function createEngine({ setup, els, on, net = null }) {
   const press = (key, down) => {
     if (down) {
       if (H[key]) return
-      H[key] = true; H['t' + key] = true; H['n' + key] = false
+      H[key] = true; H['t' + key] = true; H['n' + key] = false; H.edge = true
       if (key === 'a') H.aT0 = stamp()
       if (online) {
         NB.n['abc'.indexOf(key)]++
@@ -1732,7 +1668,7 @@ export function createEngine({ setup, els, on, net = null }) {
     } else {
       if (!H[key]) return
       H[key] = false; H['n' + key] = false
-      if (key === 'a') { H.aUp = stamp(); letGo(H.aUp) }
+      if (key === 'a') { H.aUp = stamp(); letGo(H.aUp); H.edge = true }
     }
     els.btn[key].classList.toggle('is-down', down)
   }
@@ -1750,15 +1686,17 @@ export function createEngine({ setup, els, on, net = null }) {
   // rolled a quarter turn or so round from there is another one (early in a move, the game makes it a spin). Which
   // move a flick is, the game says (where it points, the basket being forward, and the hand the ball is in): the
   // screen only sends the way it pointed. Without the ball: down is a swipe at it (on defense), up a jump.
-  const DS = { id: null, ox: 0, oy: 0, r: 26, sc: 1, on: false, fx: 0, fy: 0, kt: 0 }
+  const DS = { id: null, ox: 0, oy: 0, r: 26, sc: 1, on: false, fx: 0, fy: 0, kt: 0, raw: false }
   const SPIN_COS = Math.cos(T.spinTurn * Math.PI / 180)
   // (sp: the stick rolled round that way: the spin)
   const flick = (x, y, sp = 0) => {
     H.dq.push([x, y, sp]); if (H.dq.length > MOVE_KEEP) H.dq.shift()
+    H.edge = true
     if (online) { NB.n[2]++; NB.d.push(sp ? [r2(x), r2(y), sp] : [r2(x), r2(y)]); if (NB.d.length > MOVE_KEEP) NB.d.shift(); NB.dT = NB.lt; sendNow() }
   }
   const tap = steal => {
     if (steal) H.ts = true; else H.tj = true
+    H.edge = true
     if (online) { NB.n[steal ? 3 : 4]++; if (steal) swipeNow(); else jumpNow(); sendNow() }
   }
   // online: his own swipe and his own jump show the moment he makes them, if the referee will take them (the same
@@ -1801,6 +1739,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   const dsMove = e => {
     if (e.pointerId !== DS.id) return
+    if (e.type === 'pointerrawupdate') DS.raw = true; else if (DS.raw) return
     let dx = e.clientX - DS.ox, dy = e.clientY - DS.oy
     const d = Math.hypot(dx, dy)
     if (d > DS.r) { dx *= DS.r / d; dy *= DS.r / d }
@@ -1811,7 +1750,7 @@ export function createEngine({ setup, els, on, net = null }) {
     if (DS.id != null) return
     e.preventDefault(); e.stopPropagation()
     const r = els.ds.getBoundingClientRect()                        // (it's scaled with the buttons on a phone on its side)
-    DS.id = e.pointerId; DS.ox = e.clientX; DS.oy = e.clientY; DS.sc = r.width / (els.ds.offsetWidth || r.width); DS.r = r.width * 0.3
+    DS.id = e.pointerId; DS.ox = e.clientX; DS.oy = e.clientY; DS.raw = false; DS.sc = r.width / (els.ds.offsetWidth || r.width); DS.r = r.width * 0.3
     els.ds.setPointerCapture?.(e.pointerId); els.ds.classList.add('is-on')
     // without the ball the pad is one button: STEAL on defense (a touch anywhere on it)
     const b = s.ball
@@ -1901,9 +1840,11 @@ export function createEngine({ setup, els, on, net = null }) {
   const vis = () => { paused = !online && (document.hidden || pausedBy); last = performance.now() }
   let pausedBy = false
 
+  const RAW = typeof window !== 'undefined' && 'onpointerrawupdate' in window
   els.pad.addEventListener('pointerdown', padDown); els.pad.addEventListener('pointermove', padMove)
   els.pad.addEventListener('pointerup', padUp); els.pad.addEventListener('pointercancel', padUp)
-  if (els.ds) { els.ds.addEventListener('pointerdown', dsDown); els.ds.addEventListener('pointermove', dsMove); els.ds.addEventListener('pointerup', dsUp); els.ds.addEventListener('pointercancel', dsUp) }
+  if (RAW) els.pad.addEventListener('pointerrawupdate', padMove)
+  if (els.ds) { els.ds.addEventListener('pointerdown', dsDown); els.ds.addEventListener('pointermove', dsMove); els.ds.addEventListener('pointerup', dsUp); els.ds.addEventListener('pointercancel', dsUp); if (RAW) els.ds.addEventListener('pointerrawupdate', dsMove) }
   window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); window.addEventListener('blur', blur)
   document.addEventListener('visibilitychange', vis)
   const ro = new ResizeObserver(() => { resize(); camera(1e6); if (stick.id == null) rest() }); ro.observe(els.court)
@@ -1957,13 +1898,13 @@ export function createEngine({ setup, els, on, net = null }) {
     // DEV: frames where a man's drawn position wasn't one (put back to his last good one)
     get badpos() { return BADPOS },
     // DEV: the referee's snapshots as this device keeps them to draw from ({ k, p: x, y per player, b })
-    get nbuf() { return NB.buf },
+    get nbuf() { return NV?.buf ?? [] },
     // DEV: how each other man is drawn (wire 3): from his device's word (1) or the snapshots (0), the correction left
-    get near() { return { mode: Array.from(NB.mode), er: Array.from(NB.ER, v => +v.toFixed(2)), rj: NB.rj } },
+    get near() { return NV ? { mode: Array.from(NV.mode), er: Array.from(NV.ER, v => +v.toFixed(2)), rj: NV.rj } : null },
     // DEV: the last frame's drawing (px in the world: dots [x, y, half], name bars, ball [x, y, r], words)
     get layout() { return LAY },
     get drawn() { return Array.from(DX, (x, i) => [x, DY[i]]) },
-    get netInfo() { return { k: NB.lastK, rk: NB.rk, buf: NB.buf.length, off: NB.off, rel: NB.rel, local: NB.local?.act ?? null, lt: NB.lt, n: NB.n } },
+    get netInfo() { return { k: NB.lastK, rk: NB.rk, buf: NV?.buf.length ?? 0, off: NV?.off ?? null, rel: NB.rel, local: NB.local?.act ?? null, lt: NB.lt, n: NB.n } },
     // DEV: his own meter (net-lag counts how often it runs for one shot) and the arc (where he takes it back)
     get meterInfo() { return { on: meter.on, t0: meter.t0, grade: meter.grade, gradeAt: meter.gradeAt } },
     behindArc: (x, y) => ref.behindArc(x, y, T.clearPast),
@@ -1990,11 +1931,12 @@ export function createEngine({ setup, els, on, net = null }) {
       scout?.destroy()
       dead = true; cancelAnimationFrame(raf); ro.disconnect()
       els.pad.removeEventListener('pointerdown', padDown); els.pad.removeEventListener('pointermove', padMove)
-      els.pad.removeEventListener('pointerup', padUp); els.pad.removeEventListener('pointercancel', padUp)
-      if (els.ds) { els.ds.removeEventListener('pointerdown', dsDown); els.ds.removeEventListener('pointermove', dsMove); els.ds.removeEventListener('pointerup', dsUp); els.ds.removeEventListener('pointercancel', dsUp) }
+      els.pad.removeEventListener('pointerup', padUp); els.pad.removeEventListener('pointercancel', padUp); els.pad.removeEventListener('pointerrawupdate', padMove)
+      if (els.ds) { els.ds.removeEventListener('pointerdown', dsDown); els.ds.removeEventListener('pointermove', dsMove); els.ds.removeEventListener('pointerup', dsUp); els.ds.removeEventListener('pointercancel', dsUp); els.ds.removeEventListener('pointerrawupdate', dsMove) }
       clearTimeout(DS.kt); clearTimeout(DS.ht); clearTimeout(DS.kh)
       window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); window.removeEventListener('blur', blur)
       document.removeEventListener('visibilitychange', vis)
+      document.fonts?.removeEventListener?.('loadingdone', fontsIn)
       for (const [el, d, u] of btnHandlers) { el.removeEventListener('pointerdown', d); el.removeEventListener('pointerup', u); el.removeEventListener('pointercancel', u) }
     },
   }

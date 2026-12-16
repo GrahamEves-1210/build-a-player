@@ -229,3 +229,19 @@
 .fr-hero-pill--online b { color: var(--ag-a1, var(--fb-green)); }
 .fr-hero-pill--online.is-none b { color: var(--ag-muted, rgba(216,243,220,.55)); }
 .fr-guest-ico:has(svg[viewBox^="-24"]) { width: 46px; height: 50px; padding-bottom: 3px; align-items: end; }
+
+/* ═══ Player sheet (audit 12-15) ══════════════════════════════════════════════════════════════════════════════════
+   The big username's line was exactly one em tall, and a name tag clips to its line: the tails of y, g, j and p were
+   cut flat (worst on a lowercase name wearing a name colour). The line has room for them now, on the app and the
+   website alike. */
+.fr-hero-name { line-height: 1.24; }
+.fr-hero-name .ntag, .fr-hero-name .nt { line-height: inherit; padding-bottom: .04em; }
+/* The app: nothing on the sheet under 13px (LEVEL, the stat words, OVR, the archetype and the names were 10.5 to
+   12px), and a build's players wrap to a second line instead of ending in an ellipsis */
+html.is-app .fr-hero-pill small { font-size: 13px; letter-spacing: 1.2px; }
+html.is-app .fr-stats > span { font-size: 13px; letter-spacing: 1.2px; }
+html.is-app .fr-build-ovr small { font-size: 13px; letter-spacing: 1px; }
+html.is-app .fr-build-ovr b { font-size: 22px; }
+html.is-app .fr-build-arch { font-size: 13px; }
+html.is-app .fr-build-names { font-size: 13px; line-height: 1.3; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html.is-app .fr-sheet .tc-mini-item small { font-size: 13px; letter-spacing: 1.1px; }

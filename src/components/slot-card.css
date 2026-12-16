@@ -62,7 +62,9 @@ html .sil-wrap.sl-lt .cz-card.sl-card {
   font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-style: italic; text-transform: uppercase; color: #fff;
   font-size: var(--fit, 24px); line-height: 1.06; letter-spacing: .01em; white-space: nowrap; width: max-content; max-width: none; padding-right: .12em;
 }
-.sl-lt .sla-name[data-over] .sla-last { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* a surname still too long at the smallest size takes a second line (at its hyphen if it has one) rather than lose
+   its end to an ellipsis: ANUDIKE-UZO…, ANTETO… */
+.sl-lt .sla-name[data-over] .sla-last { width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1; }
 .sl-lt .sla-open { white-space: nowrap; font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; font-size: 18px; letter-spacing: .2em; color: rgba(255, 255, 255, .36); padding-top: 2px; }
 
 /* the grade, on a tile in its colour */
@@ -112,8 +114,12 @@ html .mobile-build .sil-wrap.sl-lt .cz-dot { width: 14px !important; height: 14p
   .sl-lt .sla-grade { font-size: 15px; }
   .sl-lt .sla-open { font-size: 12px; letter-spacing: .12em; }
 }
-/* phones: the cards sit a few px in from the screen's edges, so their rounded corners show */
-.mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-left { left: -60px; }
-.mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-right { right: -60px; }
-/* phones: a little wider than the old 86px so the surname fits on the one-row card */
-html .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-card.sl-card { width: 124px !important; }
+/* phones only (owner 12-16: on a wider app window the cards had shrunk to the phone size too; they keep the full
+   card there, as before 12-15) */
+@media (max-width: 768px) {
+  /* the cards sit a few px in from the screen's edges, so their rounded corners show */
+  .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-left { left: -60px; }
+  .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-right { right: -60px; }
+  /* a little wider than the old 86px so the surname fits on the one-row card */
+  html .mobile-build .sil-wrap.sl-lt:not(.sil-wrap--app-bkt) .cz-card.sl-card { width: 124px !important; }
+}

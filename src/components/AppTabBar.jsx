@@ -170,6 +170,9 @@ export default function AppTabBar() {
     return () => clearTimeout(t)
   }, [state.page, playedBefore])
   const activeRef = useRef('play')   // the lit tab, for the nav listener (set every render)
+  // the app: the screen (Shop or Daily) another screen was opened from. Its X returns there, and that tab stays lit
+  // while it's up (the Locker, the pass and Achievements opened from the Shop used to close to Home; audit 12-15)
+  const backRef = useRef(null)
   // the tab just tapped, lit at once until its page arrives (owner 11-30: leaving Shop for Ranks lit HOME for a
   // moment in between, the screen closing before the page came, and the highlight flicked back and forth)
   const [pendingTab, setPendingTab] = useState(null)
@@ -179,7 +182,7 @@ export default function AppTabBar() {
     : 1)
 
   useEffect(() => {
-    const onPage = e => { setState(e.detail); setScreen(null); setPendingTab(null) }
+    const onPage = e => { backRef.current = null; setState(e.detail); setScreen(null); setPendingTab(null) }
     const onAuth = () => { setMenuOpen(false); setAuthOpen(true) }
     const onMenu = () => setMenuOpen(true)
     const onNav = e => {
@@ -188,8 +191,9 @@ export default function AppTabBar() {
       if (to === 'cards' && !cardsOpen()) { setMenuOpen(false); setAuthOpen(true); return }
       if (to === 'pro') { setMenuOpen('pro'); return }
       slideTo(to)
-      if (['daily', 'shop', 'locker', 'soundlab', 'online', 'pass', 'cards', 'achievements', 'mglab', 'whatsnew'].includes(to)) { setMenuOpen(false); if (to === 'shop') setShopTab(arg || 'featured'); setScreen(to) }
-      else setScreen(null)
+      // (the app: a screen opened from the Shop or Daily remembers it, and its X goes back there, not to Home: backRef)
+      if (['daily', 'shop', 'locker', 'soundlab', 'online', 'pass', 'cards', 'achievements', 'mglab', 'whatsnew'].includes(to)) { setMenuOpen(false); if (to === 'shop') setShopTab(arg || 'featured'); setScreen(prev => { backRef.current = IS_APP && (prev === 'shop' || prev === 'daily') && to !== prev ? prev : null; return to }) }
+      else { backRef.current = null; setScreen(null) }
     }
     window.addEventListener('bap:page', onPage)
     // (a page set before this listened, e.g. opening /wiki directly, would leave the dock on the old page)
@@ -231,7 +235,7 @@ export default function AppTabBar() {
   if (!IS_APP && !APP_LOOK) return null
   const hidden = HIDE_ON.has(state.page) || screen === 'review' || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
   // (the sign-in sheet is the profile's door for a guest: PROFILE stays lit under it, not the page behind; polish 12-02)
-  const active = screen ?? pendingTab ?? (IS_APP && authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
+  const active = (screen && backRef.current) || screen || pendingTab || (IS_APP && authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
   // Home itself, with nothing over it: only then does the Home button sit dimmed
   const atHome = state.page === 'splash' && !screen && !menuOpen && !authOpen && !player
   activeRef.current = active
@@ -240,17 +244,19 @@ export default function AppTabBar() {
   // page was under it for a moment, owner 12-01; a tab whose page is already the one underneath closes it at once)
   const go = to => () => guardLeave(() => {
     const tab = to === 'home' ? 'play' : to
-    setMenuOpen(false); setPendingTab(tab); slideTo(to)
+    backRef.current = null; setMenuOpen(false); setPendingTab(tab); slideTo(to)
     if (!screen || TAB_FOR_PAGE[state.page] === tab) setScreen(null)
     else setTimeout(() => setScreen(null), 1500)
     nav(to)
   })
   // a tab for the screen that's already open does nothing (it used to close it and
   // drop you on whatever page was underneath, often the profile)
-  const open = which => () => { if (screen === which) return; guardLeave(() => { setMenuOpen(false); slideTo(which); setScreen(which) }) }
+  const open = which => () => { if (screen === which) return; guardLeave(() => { backRef.current = null; setMenuOpen(false); slideTo(which); setScreen(which) }) }
   // Daily, Shop and Cards: the X always goes Home (not back to whatever page was under
   // it); the profile's own screens (achievements, locker…) close back to the profile
-  const closeHome = () => { setScreen(null); nav('home') }
+  const closeHome = () => { backRef.current = null; setScreen(null); nav('home') }
+  // (the profile's own screens close to whatever is under them; opened from the Shop or Daily in the app, back to it)
+  const closeBack = () => { const b = backRef.current; backRef.current = null; if (b) slideIn(-1); setScreen(b) }
 
   // the menu pages (Home, Shop, Daily, Ranks, Profile): the seasonal skin shows there only (lib/xmas.js)
   const menuPage = !hidden && (screen ? screen === 'shop' || screen === 'daily' : ['splash', 'profile', 'leaderboard'].includes(state.page))
@@ -265,15 +271,15 @@ export default function AppTabBar() {
         <Suspense fallback={<div className="ag-screen ag-screen--wait" />}>
           {screen === 'daily' ? <AppDaily sport={state.sport} onClose={closeHome} />
             : screen === 'shop' ? <AppShop key={shopTab} tab={shopTab} onClose={closeHome} />
-            : screen === 'locker' ? <AppLocker onClose={() => setScreen(null)} />
-            : screen === 'soundlab' ? <AppSoundLab onClose={() => setScreen(null)} />
+            : screen === 'locker' ? <AppLocker onClose={closeBack} />
+            : screen === 'soundlab' ? <AppSoundLab onClose={closeBack} />
             : screen === 'online' ? <AppOnline sport={state.sport} onClose={() => setScreen(null)} />
             : screen === 'mglab' ? <MiniGameLab onClose={() => setScreen(null)} />
             : screen === 'whatsnew' ? <AppWhatsNew onClose={closeWhatsNew} />
             : screen === 'review' ? <AppReview onClose={() => setScreen(null)} />
-            : screen === 'cards' ? <AppCards sport={state.sport} onClose={() => setScreen(null)} />
-            : screen === 'achievements' ? <AppAchievements onClose={() => setScreen(null)} />
-            : screen === 'pass' ? <AppPass onClose={() => setScreen(null)} />
+            : screen === 'cards' ? <AppCards sport={state.sport} onClose={closeBack} />
+            : screen === 'achievements' ? <AppAchievements onClose={closeBack} />
+            : screen === 'pass' ? <AppPass onClose={closeBack} />
             : null}
         </Suspense>
       )}

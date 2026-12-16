@@ -4,6 +4,7 @@ import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
+import { paint3d, mask3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
@@ -71,7 +72,7 @@ function lipTint(hex) {
 //   passRush         pants
 //   zoneInstincts    lower legs
 //   range            shoes + socks
-export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge = null }) {
+export default function LBFigureOverlay({ build, fig3d = null, numberNudgePx = null, nameNudge = null }) {
   const numSvgRef = useRef(null)
   const [unitsPerPx, setUnitsPerPx] = useState(1)
   useLayoutEffect(() => {
@@ -153,8 +154,8 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
   const show = has(J) ? 1 : 0
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       <svg ref={numSvgRef} viewBox={`0 0 ${FIG_W} ${FIG_H}`} preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
@@ -167,7 +168,7 @@ export default function LBFigureOverlay({ build, numberNudgePx = null, nameNudge
         <g clipPath="url(#lb-jersey-clip)">
           <g transform={`translate(${nudgeX}, ${nudgeY})`}>
             {/* (the city: drawn with the number, FigureChestMarks) */}
-            <FigureChestMarks chip={jerseyChip} place={teamNickname} x={562} y={560} size={168} id="lbf" />
+            <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={jerseyChip} place={teamNickname} x={562} y={560} size={168} id="lbf" />
             {/* Captain's patch (Career): upper right chest, the viewer's left */}
             <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
           </g>

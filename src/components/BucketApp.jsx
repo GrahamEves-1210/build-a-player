@@ -41,6 +41,7 @@ import SiteFeatures from './SiteFeatures'
 import { IS_APP, APP_LOOK, setClassicLook } from '../lib/platform'
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
+import PickerClose from './app/PickerClose'
 import { FlipEdge, BuildComplete, useFlip, StackEdge, StackSeam, useDropMode, useDropSheet, DropBar, DropSheet } from './app/AppBuildTray'
 import { saveSeason, saveSalary } from '../lib/submit'
 import { seededTeams, seededPlayer } from '../lib/competeCore'
@@ -805,8 +806,7 @@ export default function BucketApp() {
   const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'), mobileView, setMobileView)
   const buildComplete = activeTypes.length > 0 && activeTypes.every(t => build[t])
   useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Website: the build-complete hit (the app's BuildComplete screen plays its own)
-  useEffect(() => { if (!IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build')) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   const handleSandboxToggle = useCallback((on) => {
     try { localStorage.setItem('bab_custom_mode', on ? '1' : '0') } catch {}
@@ -882,7 +882,7 @@ export default function BucketApp() {
     if (!auctionLive) return
     setLiveLock({
       title: 'Leave the auction?',
-      body: `The auction goes on without you. You finish last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,
+      body: `The auction goes on, and ${getUsername(user) || 'Guest'} finishes last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,   // (the player by name, never "you": audit 12-15)
       forfeit: () => au.forfeit(),
     })
     return () => setLiveLock(null)
@@ -2010,7 +2010,7 @@ export default function BucketApp() {
       </div>}
       </div>
 
-      {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build') && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcBucketOVR(build, activeTypes, position) : 0} name={buildComplete ? (position === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(calcBucketOVR(build, activeTypes, position), build, activeTypes) : null} build={build} types={activeTypes} attrMap={BUCKET_ATTR} />}
+      {!parked && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build') && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcBucketOVR(build, activeTypes, position) : 0} name={buildComplete ? (position === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(calcBucketOVR(build, activeTypes, position), build, activeTypes) : null} build={build} types={activeTypes} attrMap={BUCKET_ATTR} />}
       {liveBuild && btChatOpen && <BlacktopChat bt={bt} user={user} onClose={() => setBtChatOpen(false)} />}
 
       {!parked && leaveConfirm && (IS_APP || APP_LOOK) && (
@@ -2094,12 +2094,13 @@ export default function BucketApp() {
           isCustomMode={isBucketCustomMode}
           onTeamSelected={handleTeamPicked}
           build={build}
+          onClose={() => setShowTeamSpin(false)}
         />
         </Suspense>
       )}
       {/* Sandbox's One Team: pick the team the whole build comes from */}
       {oneTeamAsk && <Suspense fallback={null}><TeamSpinModal isCustomMode onTeamSelected={t => { setOneTeamPick(t); setStartersPick(false); setOneTeamAsk(false) }} build={build} anyTeam eyebrow="One Team" subheading="All 30 teams" onCancel={() => setOneTeamAsk(false)} /></Suspense>}
-      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><TeamSpinModal isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></Suspense>}
+      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><PickerClose onClose={() => setSquadPick(false)}><TeamSpinModal isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></PickerClose></Suspense>}
 
       {!parked && showBucketCustomModal && (
         <CustomRatingsModal

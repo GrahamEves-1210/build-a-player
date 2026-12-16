@@ -166,15 +166,19 @@ export function armPts(side, hand) {
   // (hand[3]: the one arm that reaches all the way, up to the rim on a dunk)
   const h = Math.hypot(dx, dy) || 0.001, cap = hand[3] ? 1.4 : REACH - 0.1 * clamp(((hand[2] || 0) - 0.35) / 0.15, 0, 1)
   if (h > cap) { dx *= cap / h; dy *= cap / h }
-  return [sx, sy, sx, sy, sx + dx, sy + dy]
+  const o = AP; o[0] = sx; o[1] = sy; o[2] = sx; o[3] = sy; o[4] = sx + dx; o[5] = sy + dy
+  return o
 }
+// (one arm at a time is worked out and drawn: its points and its measures are kept in these, not made new each time)
+const AP = [0, 0, 0, 0, 0, 0]
+const GEO = { sx: 0, sy: 0, hx: 0, hy: 0, ux: 0, uy: 0, len: 0, k: 0, z: 0, rh: 0, fh: 0, wx: 0, wy: 0 }
 // One arm, in one outline: the deltoid's round cap at the shoulder, the upper arm a little fuller near the shoulder and
 // the forearm slimmer to the wrist (no elbow: from overhead the elbow sits under the line), and a hand on the end that
 // reads as a hand (handShape), not a ball. Every measure goes with his build a little (AW). An arm hanging at his side
 // shows from above as little more than the deltoid, the top of the arm and the back of the hand
 const R_DELT = 0.047, R_ARM = 0.034, R_FORE = 0.027, R_WRIST = 0.021, R_HAND = 0.026
 function armGeo(side, hnd) {
-  const [sx, sy, , , hx, hy] = armPts(side, hnd)
+  const ap = armPts(side, hnd), sx = ap[0], sy = ap[1], hx = ap[4], hy = ap[5]
   const z = clamp(hnd[2] || 0, 0, 1.2), len = Math.hypot(hx - sx, hy - sy) || 0.001
   const ux = (hx - sx) / len, uy = (hy - sy) / len
   // (how much of the arm shows: a short one is mostly foreshortened, its hand too)
@@ -182,7 +186,9 @@ function armGeo(side, hnd) {
   // the hand, foreshortened when it points at the camera or the floor (hanging, or straight up)
   const fh = hnd[3] ? 1 : 0.55 + 0.45 * k * (z > 0.85 ? 0.7 : 1)
   const wx = hx - ux * rh * 0.55 * fh, wy = hy - uy * rh * 0.55 * fh
-  return { sx, sy, hx, hy, ux, uy, len, k, z, rh, fh, wx, wy }
+  const G = GEO
+  G.sx = sx; G.sy = sy; G.hx = hx; G.hy = hy; G.ux = ux; G.uy = uy; G.len = len; G.k = k; G.z = z; G.rh = rh; G.fh = fh; G.wx = wx; G.wy = wy
+  return G
 }
 function arm(ctx, side, hand, L, ink) {
   const G = armGeo(side, hand), rd = R_DELT * AW, ra = R_ARM * AW, rf = R_FORE * AW, rw = R_WRIST * AW
@@ -260,7 +266,7 @@ function leg(ctx, side, foot, toe, L, ink) {
 // his shorts: what shows of them round his hips from above (behind him when he leans into a run), turned with his hips
 function shorts(ctx, f, L, ink) {
   const hc = Math.cos(HIP), hs = Math.sin(HIP)
-  ovalS(ctx, -0.04 * hc, -0.04 * hs, 0.092, 0.168 * BW, L.colD, tone(L.col, 0.55), ink, HIP)
+  ovalS(ctx, -0.04 * hc, -0.04 * hs, 0.092, 0.168 * BW, L.colD, L.colS ?? (L.colS = tone(L.col, 0.55)), ink, HIP)
 }
 
 // the jersey: a sleeveless top seen from above, turned with his shoulders. Square across the shoulder straps, the
@@ -268,15 +274,24 @@ function shorts(ctx, f, L, ink) {
 // scoops round his neck
 // (squared off at the shoulders: a flat line across the top of each shoulder from the front of the strap to the
 // back, so a big's broader frame reads as a shoulder line, not a wider oval)
+const SIDES = [-1, 1]
 const JPTS = [[0.1, 0], [0.099, 0.1], [0.09, 0.172], [0.06, 0.214], [0.01, 0.23], [-0.06, 0.228], [-0.106, 0.208], [-0.124, 0.15], [-0.128, 0.05], [-0.128, -0.05], [-0.124, -0.15], [-0.106, -0.208], [-0.06, -0.228], [0.01, -0.23], [0.06, -0.214], [0.09, -0.172], [0.099, -0.1]]
 function torso(ctx, f, L, ink) {
   const ln = f.lean || 0
   const P = (lx, ly) => { const t = tw(lx, ly * BW); return [PX(t[0] + ln, t[1]), PY(t[0] + ln, t[1])] }
+  // (the jersey's outline, point by point straight onto the path: no arrays made for it, four times a man a frame)
   const path = (g = 1, ox = 0, oy = 0) => {
     ctx.beginPath()
-    const pts = JPTS, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-    const s0 = m(pts[pts.length - 1], pts[0]); let q = P(s0[0] * g, s0[1] * g); ctx.moveTo(q[0] + ox, q[1] + oy)
-    for (let i = 0; i < pts.length; i++) { const c = P(pts[i][0] * g, pts[i][1] * g), e0 = m(pts[i], pts[(i + 1) % pts.length]), e = P(e0[0] * g, e0[1] * g); ctx.quadraticCurveTo(c[0] + ox, c[1] + oy, e[0] + ox, e[1] + oy) }
+    const pts = JPTS, n = pts.length
+    let t = tw((pts[n - 1][0] + pts[0][0]) / 2 * g, (pts[n - 1][1] + pts[0][1]) / 2 * g * BW)
+    ctx.moveTo(PX(t[0] + ln, t[1]) + ox, PY(t[0] + ln, t[1]) + oy)
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n]
+      t = tw(a[0] * g, a[1] * g * BW)
+      const cx = PX(t[0] + ln, t[1]), cy = PY(t[0] + ln, t[1])
+      t = tw((a[0] + b[0]) / 2 * g, (a[1] + b[1]) / 2 * g * BW)
+      ctx.quadraticCurveTo(cx + ox, cy + oy, PX(t[0] + ln, t[1]) + ox, PY(t[0] + ln, t[1]) + oy)
+    }
     ctx.closePath()
   }
   const sc = FR.sc
@@ -294,8 +309,8 @@ function torso(ctx, f, L, ink) {
   ctx.restore()
   // the armholes' trim: along the jersey's edge over each deltoid, thin
   ctx.lineWidth = Math.max(0.7, sc * 0.013); ctx.strokeStyle = L.trim; ctx.lineCap = 'round'
-  for (const sd of [-1, 1]) {
-    const a0 = P(0.07, sd * 0.172), c = P(0.012, sd * 0.24), a1 = P(-0.074, sd * 0.2)
+  for (let si = 0; si < 2; si++) {
+    const sd = SIDES[si], a0 = P(0.07, sd * 0.172), c = P(0.012, sd * 0.24), a1 = P(-0.074, sd * 0.2)
     ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.quadraticCurveTo(c[0], c[1], a1[0], a1[1]); ctx.stroke()
   }
 }
@@ -307,24 +322,24 @@ function head(ctx, f, L, ink) {
   const hc = Math.cos(ht), hs = Math.sin(ht), cx = 0.03 + ln
   const at = (x, y) => [cx + x * hc - y * hs, x * hs + y * hc]
   if (PASS === 0) {
-    for (const sd of [-1, 1]) { const e = at(0.004, sd * RY * 0.98); oval(ctx, e[0], e[1], 0.022, 0.015, L.skin, ink, ht) }
+    for (let si = 0; si < 2; si++) { const e = at(0.004, SIDES[si] * RY * 0.98); oval(ctx, e[0], e[1], 0.022, 0.015, L.skin, ink, ht) }
     oval(ctx, cx, 0, RX, RY, L.skin, ink, ht); return
   }
-  for (const sd of [-1, 1]) { const e = at(0.004, sd * RY * 0.98); oval(ctx, e[0], e[1], 0.022, 0.015, L.skinD, 0, ht) }
+  for (let si = 0; si < 2; si++) { const e = at(0.004, SIDES[si] * RY * 0.98); oval(ctx, e[0], e[1], 0.022, 0.015, L.skinD, 0, ht) }
   ovalS(ctx, cx, 0, RX, RY, L.skin, L.skinD, 0, ht)
   ctx.save(); ctx.beginPath(); ctx.ellipse(PX(cx, 0), PY(cx, 0), RX * sc, RY * sc, f.ang + ht, 0, TAU); ctx.clip()
   const st = L.style
   const capOf = (back, rx, ry, col, ox = 0, oy = 0) => { const c = at(-back * RX, 0); ctx.beginPath(); ctx.ellipse(PX(c[0], c[1]) + ox, PY(c[0], c[1]) + oy, rx * RX * sc, ry * RY * sc, f.ang + ht, 0, TAU); ctx.fillStyle = col; ctx.fill() }
   const back = st === 'twists' ? 0.24 : st === 'braids' ? 0.28 : st === 'fade' ? 0.22 : 0.32
-  if (st === 'fade') capOf(0.3, 0.94, 1.06, tone(L.skin, 0.6))
+  if (st === 'fade') capOf(0.3, 0.94, 1.06, L.skinF ?? (L.skinF = tone(L.skin, 0.6)))
   const rx = st === 'fade' ? 0.76 : 0.93, ry = st === 'fade' ? 0.78 : 1.06
   capOf(back, rx, ry, L.hair)
   // a soft sheen on the crown, toward the light
   const d = sc * 0.03
-  ctx.globalAlpha = 0.5; capOf(back + 0.1, rx * 0.6, ry * 0.55, tone(L.hair, 1.22), -d, -d); ctx.globalAlpha = 1
+  ctx.globalAlpha = 0.5; capOf(back + 0.1, rx * 0.6, ry * 0.55, L.hairL ?? (L.hairL = tone(L.hair, 1.22)), -d, -d); ctx.globalAlpha = 1
   // cornrows: a few lines front to back
   if (st === 'braids') {
-    ctx.strokeStyle = tone(L.hair, 1.35); ctx.globalAlpha = 0.6; ctx.lineWidth = Math.max(0.6, sc * 0.008)
+    ctx.strokeStyle = L.hairB ?? (L.hairB = tone(L.hair, 1.35)); ctx.globalAlpha = 0.6; ctx.lineWidth = Math.max(0.6, sc * 0.008)
     for (const o of [-0.5, 0, 0.5]) { const a = at(0.55 * RX, o * RY * 0.8), b = at(-0.95 * RX, o * RY * 0.95); ctx.beginPath(); ctx.moveTo(PX(a[0], a[1]), PY(a[0], a[1])); ctx.lineTo(PX(b[0], b[1]), PY(b[0], b[1])); ctx.stroke() }
     ctx.globalAlpha = 1
   }
@@ -334,22 +349,33 @@ function head(ctx, f, L, ink) {
 // his shadow on the floor (drawn for everyone before any man, so no shadow lies on a man): the light is up and to the
 // left of the screen, so it falls a little down and to the right. Soft round the body, with a tighter, darker contact
 // shadow under his feet while they're on the floor; smaller, lighter and farther off the higher he goes
+// (the shadows' gradients are in his own unit frame, so one made for a height serves every man at that height: kept per
+// canvas, made again only for a new one; a man on the floor is the same one every frame)
+const SHG = new WeakMap()
+function shadowGrad(ctx, kind, v) {
+  let m = SHG.get(ctx)
+  if (!m) { m = new Map(); SHG.set(ctx, m) }
+  const key = kind ? -1 - v : v
+  let g = m.get(key)
+  if (g) return g
+  if (m.size > 96) m.clear()
+  if (kind) { g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(0,0,0,${(0.3 * v).toFixed(3)})`); g.addColorStop(1, 'rgba(0,0,0,0)') }
+  else { g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.2); g.addColorStop(0, `rgba(0,0,0,${(v * 3).toFixed(3)})`); g.addColorStop(0.55, `rgba(0,0,0,${(v * 2.2).toFixed(3)})`); g.addColorStop(1, 'rgba(0,0,0,0)') }
+  m.set(key, g)
+  return g
+}
 export function drawShadow(ctx, f) {
   const air = Math.min(1.2, f.air || 0), s = f.s * (BODY / 1.08) * (f.look?.sz ?? 1), bw = f.look?.bw ?? 1
   const a = 0.13 - 0.05 * Math.min(1, air)
   const cx = f.x + s * (0.04 + 0.07 * air), cy = f.y + s * (0.06 + 0.1 * air)
   const rx = s * (0.3 - 0.06 * air) * (f.down ? 1.3 : 1), ry = s * (0.36 - 0.07 * air) * bw
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(f.ang); ctx.scale(rx, ry)
-  const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.2)
-  gr.addColorStop(0, `rgba(0,0,0,${(a * 3).toFixed(3)})`); gr.addColorStop(0.55, `rgba(0,0,0,${(a * 2.2).toFixed(3)})`); gr.addColorStop(1, 'rgba(0,0,0,0)')
-  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1.2, 0, TAU); ctx.fill(); ctx.restore()
+  ctx.fillStyle = shadowGrad(ctx, 0, a); ctx.beginPath(); ctx.arc(0, 0, 1.2, 0, TAU); ctx.fill(); ctx.restore()
   const c = 1 - Math.min(1, air * 2.5)
   if (c > 0.02 && !f.down) {
     // (the contact shadow: right under him, where his feet meet the floor)
     ctx.save(); ctx.translate(f.x + s * 0.015, f.y + s * 0.02); ctx.rotate(f.ang); ctx.scale(s * 0.2, s * 0.24 * bw)
-    const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
-    g2.addColorStop(0, `rgba(0,0,0,${(0.3 * c).toFixed(3)})`); g2.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore()
+    ctx.fillStyle = shadowGrad(ctx, 1, c); ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore()
   }
 }
 

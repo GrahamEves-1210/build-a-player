@@ -330,7 +330,7 @@ function DatePicker({ activeDate, dates, onSelect, mode, onInfinite }) {
 function LbStatLine({ row }) {
   if (row.pass_yds == null && row.pass_tds == null) return null
   return (
-    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.45)', margin: '2px 0 4px 26px' }}>
+    <div className="sc-lb-stat" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.45)', margin: '2px 0 4px 26px' }}>
       {(row.pass_yds ?? 0).toLocaleString()} YDS, {row.pass_tds ?? 0} TD{row.ints != null ? `, ${row.ints} INT` : ''}
     </div>
   )

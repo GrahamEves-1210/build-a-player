@@ -6,6 +6,7 @@ import Silhouette from './components/Silhouette'
 import ReportCard from './components/ReportCard'
 import ChallengeEnd from './components/app/ChallengeEnd'
 import TeamPickerModal from './components/TeamPickerModal'
+import PickerClose from './components/app/PickerClose'
 import AuthModal from './components/AuthModal'
 import SplashScreen, { POS_OPTIONS } from './components/SplashScreen'
 import { decodeBuild } from './utils/shareUrl'
@@ -620,7 +621,7 @@ export default function App() {
     if (!auctionLive) return
     setLiveLock({
       title: 'Leave the auction?',
-      body: `The auction goes on without you. You finish last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,
+      body: `The auction goes on, and ${getUsername(user) || 'Guest'} finishes last: ${FORFEIT_RATING} rating, no XP or coins, and it counts as a loss.`,   // (the player by name, never "you": audit 12-15)
       forfeit: () => au.forfeit(),
     })
     return () => setLiveLock(null)
@@ -741,8 +742,7 @@ export default function App() {
   const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'), mobileView, setMobileView)
   const buildComplete = activeTypes.length > 0 && activeTypes.every(t => build[t])
   useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Website: the build-complete hit (the app's BuildComplete screen plays its own)
-  useEffect(() => { if (!IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   // ── SQUAD BUILDER (app): one squad per account; its players are built on the build page ──
   // (the account's squad from the cloud comes in a moment later: lib/squadCloud.js)
@@ -1495,7 +1495,7 @@ export default function App() {
   const gameIsPlay = page === 'game' || (KEEP_GAME_ON.has(page) && lastPlayRef.current === 'game')
   const filledCount = activeTypes.filter(t => build[t]).length
   const currentAttrMap = isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : ATTR
-  const completeOvr = IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')
+  const completeOvr = buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')
     ? (isK ? calcOVRK(build) : isOL ? calcOVROL(build) : isDL ? calcOVRDL(build) : isLB ? calcOVRLB(build) : isDB ? calcOVRDB(build) : isTE ? calcOVRTE(build) : isWR ? calcOVRWR(build) : isRB ? calcOVRRB(build) : calcOVR(build))
     : 0
   // the build's name (the one the season screen shows), not a tier
@@ -1782,12 +1782,12 @@ export default function App() {
         />
       )}
 
-      {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build') && <BuildComplete complete={buildComplete} ovr={completeOvr} name={completeName} build={build} types={activeTypes} attrMap={currentAttrMap} />}
+      {!parked && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build') && <BuildComplete complete={buildComplete} ovr={completeOvr} name={completeName} build={build} types={activeTypes} attrMap={currentAttrMap} />}
 
       {!parked && showTeamPicker && (
-        <TeamPickerModal onSelect={handleTeamPicked} isPlus={isCustomMode} build={build} />
+        <TeamPickerModal onSelect={handleTeamPicked} isPlus={isCustomMode} build={build} onClose={() => setShowTeamPicker(false)} />
       )}
-      {!parked && squadPick && page === 'squad-build' && <TeamPickerModal onSelect={squadPicked} anyTeam eyebrow="Squad Builder" build={build} />}
+      {!parked && squadPick && page === 'squad-build' && <PickerClose onClose={() => setSquadPick(false)}><TeamPickerModal onSelect={squadPicked} anyTeam eyebrow="Squad Builder" build={build} /></PickerClose>}
 
       {!parked && saveToast && (
         <div
@@ -1908,11 +1908,11 @@ export default function App() {
       </Helmet>
       {IS_APP ? (
         <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')} onFinalDrive={openFinalDrive} onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
-          onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()} · ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null} />
+          onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()}, ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null} />
       ) : APP_LOOK ? (
         <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')} onFinalDrive={openFinalDrive}
           onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
-          onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()} · ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
+          onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()}, ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
           footer={IS_APP ? null : <><SiteFeatures sport="nfl" /><SiteFooter sport="nfl" home onWiki={openWiki} /></>} />
       ) : (
       <SplashScreen

@@ -3,6 +3,7 @@ import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
 import FigureChestMarks from './FigureChestMarks'
+import { paint3d, mask3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 
@@ -56,7 +57,7 @@ const SKIN_OPACITY = 0.58
 //   power     jersey, V collar (second color), long sleeves (second color), hands, nickname + number, pants (second
 //             color); also sets HT/WT. (The owner, 2026-11-12: legs, torso and arms are Power)
 //   accuracy  shins (socks, team color) and shoes (second color): where the ball is struck
-export default function KFigureOverlay({ build }) {
+export default function KFigureOverlay({ build, fig3d = null }) {
   const tc  = (s) => build?.[s]?.teamColor  ?? 'transparent'
   // the jersey in its card kit's body colour (owner 12-01: "closer to the new jersey assets", lib/jerseyArt.js figureKit)
   const kb  = (s) => { const c = build?.[s]; if (!c) return 'transparent'; const col = String(c.team ?? '').startsWith('cfb/'); return figureKit(col ? 'cfb' : 'nfl', String(c.team ?? '').replace(/^cfb\//, ''), [c.teamColor, c.teamColor2]).body }
@@ -107,8 +108,8 @@ export default function KFigureOverlay({ build }) {
   const show = has(J) ? 1 : 0
 
   return (
-    <div className="player-qbfig player-rbfig" style={{ mixBlendMode: 'screen' }}>
-      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className={`player-qbfig player-rbfig${fig3d ? ' player-fig3d' : ''}`} style={{ mixBlendMode: 'screen', ...mask3d(fig3d) }}>
+      <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: fig3d ? paint3d(svg) : svg }} />
 
       <svg viewBox={`0 0 ${FIG_W} ${FIG_H}`} preserveAspectRatio="xMidYMid meet"
            style={{ ...SVG_STYLE, willChange: 'transform' }} aria-hidden="true">
@@ -122,7 +123,7 @@ export default function KFigureOverlay({ build }) {
         <g clipPath="url(#k-jersey-clip)">
           <g transform="rotate(-6 604 440)">
             {/* (the city: drawn with the number, FigureChestMarks) */}
-            <FigureChestMarks chip={jerseyChip} place={teamNickname} x={604} y={520} size={158} id="kf" />
+            <FigureChestMarks bold={fig3d ? 2.2 : 0} chip={jerseyChip} place={teamNickname} x={604} y={520} size={158} id="kf" />
             {/* Captain's patch (Career): upper right chest, the viewer's left */}
             <CaptainPatch cap={captainIn(build)} color={tc(J)} color2={build?.[J]?.teamColor2} transform={CAPTAIN_AT} />
           </g>

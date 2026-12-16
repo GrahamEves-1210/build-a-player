@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { IS_APP } from '../../lib/platform'
 import { getPicks, setPick, playLab, sfx, LAB_GAIN } from '../../lib/juice'
 import { IconClose, IconPlay, IconCheck } from './icons'
 
@@ -59,7 +60,7 @@ export default function AppSoundLab({ onClose }) {
   return (
     <div className="ag-screen sl ovh-sticky">
       <div className="ag-screen-head">
-        <div><span className="ag-eyebrow">PICK BY EAR</span><h1 className="ag-h1">Sound Lab</h1></div>
+        <div>{!IS_APP && <span className="ag-eyebrow">PICK BY EAR</span>}<h1 className="ag-h1">Sound Lab</h1></div>   {/* (the app: no label over the title) */}
         <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
       </div>
       <p className="sl-intro">Tap a sound to hear it. Whatever you tap is used in the game right away. <b>Current</b> is the built-in sound, <b>Silent</b> turns that moment off.</p>

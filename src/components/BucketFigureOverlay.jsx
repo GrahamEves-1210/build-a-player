@@ -4,6 +4,7 @@ import { APP_ART } from '../lib/platform'
 import { figureKit, figureMarks } from '../lib/jerseyArt'
 // ── KIT STYLE TRIAL (dev only, ?kit=a / ?kit=b): see lib/bucketKit.js + bucketKitStyles.jsx
 import { kitStyle as kitStyleFromUrl } from '../lib/bucketKit'
+import { paint3d } from '../lib/fig3d'
 import { BucketKitLayer, clearBaseTrim } from './bucketKitStyles'
 
 // (the app's jersey reads the city, the way a road jersey does: the nickname is the league's trademark, lib/appTerms.js)
@@ -183,7 +184,7 @@ export function getBucketSVGMarkup(build, nickOf = null) {
 }
 
 // backCollar: false where the head art's neck fills the V by itself (the clean build's filler head, lib/fillerHead.jsx)
-export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null, kitStyle: kitStyleProp, backCollar = true }) {
+export default function BucketFigureOverlay({ build, logoDir = null, nickOf = null, kitStyle: kitStyleProp, backCollar = true, fig3d = null }) {
   const tc  = (s) => kitColor(build?.[s], 1)
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
@@ -342,10 +343,12 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
 
   const overlayViewBox = "42.5 -35.2 850.9 815.5"
   const overlayStyle = { ...SVG_STYLE, overflow: 'visible' }
+  // over the lit model (lib/fig3d.js) the paint is the surface colour itself: solid, no blend
+  if (fig3d) svg = paint3d(svg).replace(/style="opacity:0\.[4-9]\d*"/g, 'style="opacity:1"')
 
   return (
     <>
-      <div style={{ ...SVG_STYLE, mixBlendMode: 'screen', zIndex: 5 }}>
+      <div style={{ ...SVG_STYLE, mixBlendMode: fig3d ? 'normal' : 'screen', zIndex: 5 }}>
         <div style={SVG_STYLE} dangerouslySetInnerHTML={{ __html: svg }} />
       </div>
 
@@ -404,7 +407,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
       {/* The kit's body colour: the figure's art is a white uniform under the screen blend (which can't darken it),
           so the body colour is laid over it multiplied, the cloth's folds kept; the trim bands left white so their
           own colour shows through (owner 12-01) */}
-      {!kit && K && (() => {
+      {!kit && K && !fig3d && (() => {
         const pathOf = id => svg.match(new RegExp(`id="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*?\\bd="([^"]*)"`))?.[1]
         const parts = [['jersey', K.body], ...(has('speed') ? [['shorts', K.body]] : [])]
         const keep = ['left stripe', 'right stripe', 'neck stripe', ...(has('speed') ? ['left shorts stripe', 'rigth shorts stripe', 'left leg design', 'rigth leg design', 'belt'] : [])]

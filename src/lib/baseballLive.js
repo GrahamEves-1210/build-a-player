@@ -5,7 +5,11 @@
 // (its own tiny file so Home can read it without loading the baseball rosters)
 // (owner 12-15: on the dev server it's simply on, no address flag; ?baseball=0 turns it off there to see the locked tile)
 const BASEBALL_DEV = typeof location !== 'undefined' && !!import.meta.env?.DEV && !/[?&]baseball=0\b/.test(location.search)
-export const BASEBALL_LIVE = false || BASEBALL_DEV
+const BASEBALL_SHIPPED = false   // (the real switch: true ships baseball)
+export const BASEBALL_LIVE = BASEBALL_SHIPPED || BASEBALL_DEV
+// Until it ships the sport picker's tile wears its locked look (the chains, CHRISTMAS EVE), on the dev server too
+// (owner 12-16: "add chains thing to localhost"), where a click still opens baseball since it's on there
+export const BASEBALL_TEASE = !BASEBALL_SHIPPED
 // While it's off, baseball sits on Home's sport picker locked, with SOON under it (the owner, 2026-11-17: "add baseball
 // coming soon"): nothing about it can be opened or played
 export const BASEBALL_SOON = !BASEBALL_LIVE

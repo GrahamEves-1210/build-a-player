@@ -81,6 +81,9 @@
 :is(html.is-app, html.dev-brand).is-soccer, :is(html.is-app, html.dev-brand) :is([data-sport="soccer"], .bap-sport--soccer) {
   --bap-btn-fill: #0E1290; --bap-accent: #0E1290; --bap-btn-fill: #0E1290; --bap-on-accent: #fff; --bap-accent-ink: #8C91FF;
 }
+/* ...and the kit's primary key takes that white: it kept the old chalk fill's near-black type (--btn-txt), black on the
+   blue, on every soccer season screen (Kick off, Next match, Enter the knockouts) */
+:is(html.is-app, html.dev-brand).is-soccer .bap-btn--primary, :is(html.is-app, html.dev-brand) :is([data-sport="soccer"], .bap-sport--soccer) .bap-btn--primary { color: var(--bap-on-accent); }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #0E1290; --hm-on: #fff; --q-soccer: #0E1290; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #0E1290 !important; color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
