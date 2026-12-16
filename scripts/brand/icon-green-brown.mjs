@@ -3,12 +3,14 @@
 // and the goat's head in the brown of the lockup's BROWN HEAD figure (public/brand/goat/goat-brown.webp, the same cut
 // laid back over the art). Writes assets/brand-src/goat-icon-green-brown.png (the art's own size).
 // Run from the repo root: node scripts/brand/icon-green-brown.mjs
+// (other mixes, for a comparison sheet: ICON_HEAD=goat|goat-gray|goat-brown ICON_HEX=red|<rrggbb> ICON_OUT=<file>)
 import { createRequire } from 'module'
 const sharp = createRequire(new URL('../../package.json', import.meta.url))('sharp')
 const src = await sharp('assets/brand-src/goat-icon-source.png').removeAlpha().raw().toBuffer({ resolveWithObject: true })
 const W = src.info.width, H = src.info.height, d = src.data
 const goat = await sharp('public/brand/goat/goat.webp').ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-const brown = await sharp('public/brand/goat/goat-brown.webp').ensureAlpha().raw().toBuffer()
+const HEAD = process.env.ICON_HEAD || 'goat-brown', HEX = (process.env.ICON_HEX && process.env.ICON_HEX !== 'red' ? process.env.ICON_HEX : '00C28A').match(/../g).map(h => parseInt(h, 16)), OUT = process.env.ICON_OUT || 'assets/brand-src/goat-icon-green-brown.png'
+const brown = await sharp(`public/brand/goat/${HEAD}.webp`).ensureAlpha().raw().toBuffer()
 const GW = goat.info.width, GH = goat.info.height
 // where the cut sits in the art: the place its solid pixels match best (searched round where it was cut from)
 let best = [0, 0, Infinity]
@@ -28,10 +30,11 @@ for (let y = 0; y < 400; y++) for (let x = 0; x < GW; x++) {
   n++
 }
 // the hexagons: every red pixel of the art is a badge's (the ball is brown, not red); white marks and edges kept
-const TO = [0x00, 0xC2, 0x8A]; let m = 0
+const TO = HEX; let m = 0
 const done = new Uint8Array(W * H)
 for (let i = 0; i < W * H; i++) {
   const o = i * 3, r = d[o], g = d[o + 1], b = d[o + 2]
+  if (process.env.ICON_HEX === 'red') break
   if (!(r > 150 && r - Math.max(g, b) > 60 && Math.abs(g - b) < 40)) continue
   const a = Math.min(g, b) / 255, s = a >= 0.999 ? 1 : Math.max(0, Math.min(1.15, (r - a * 255) / ((1 - a) * 252)))
   for (let k = 0; k < 3; k++) d[o + k] = Math.round(Math.max(0, Math.min(255, a * 255 + (1 - a) * TO[k] * s)))
@@ -41,7 +44,7 @@ for (let i = 0; i < W * H; i++) {
 // rim. Within 4px of a badge, anything still leaning red takes the green at its own depth)
 const near = i => { const x = i % W, y = (i - x) / W; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && done[Y * W + X] === 1) return true } return false }
 let e = 0
-for (let i = 0; i < W * H; i++) {
+for (let i = 0; i < W * H && process.env.ICON_HEX !== 'red'; i++) {
   if (done[i]) continue
   const o = i * 3, r = d[o], g = d[o + 1], b = d[o + 2]
   if (!(r - g > 12 && r - b > 12 && r > 40) || !near(i)) continue
@@ -52,5 +55,5 @@ for (let i = 0; i < W * H; i++) {
 }
 console.log('edge pixels', e)
 console.log('head pixels', n, 'badge pixels', m)
-await sharp(d, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 9 }).toFile('assets/brand-src/goat-icon-green-brown.png')
+await sharp(d, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: process.env.ICON_OUT ? 3 : 9 }).toFile(OUT)
 if (process.argv[2]) await sharp(d, { raw: { width: W, height: H, channels: 3 } }).extract({ left: 440, top: 440, width: 1140, height: 1140 }).resize(900).png().toFile(process.argv[2])
