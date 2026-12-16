@@ -10,7 +10,7 @@
 // call here finds nothing and every streak reads 0: nothing else changes. Guests have no account to keep one on: a
 // guest's phone keeps its own (lib/winStreak.js) and says it in its hello; it's only ever shown, never booked.
 
-export const STREAK_MODES = ['auction', 'blacktop']
+export const STREAK_MODES = ['auction', 'blacktop', 'sixty']   // (sixty: Sixty Feet, sixtyRoom.js)
 export const STREAK_MIN = 3          // the flame on a name from here up (the menu shows his own from 1)
 const MAX = 999
 
@@ -35,7 +35,7 @@ const TTL = 60 * 1000
 let missing = 0             // the table isn't there yet (the .sql not run): don't ask again for ten minutes
 
 export async function streaksOf(env, uid) {
-  const none = { auction: 0, blacktop: 0 }
+  const none = { auction: 0, blacktop: 0, sixty: 0 }
   if (!uid || !canBook(env) || Date.now() < missing) return none
   const hit = cache.get(uid)
   if (hit && hit.until > Date.now()) return hit.s

@@ -132,7 +132,7 @@ export const QUICK_DUEL_RANKED = false   // the optional real-player Quick Duel 
 // ── Anti-cheat flags ─────────────────────────────────────────────────────────
 export const FLAGS = { swings: 40, eSdMs: 6, perfectShare: 0.95 }
 
-// ── Pace estimate (scripts/sixty/engine-check.mjs uses these to estimate a match's length) ──
+// ── Pace estimate (scripts/sixty/resolve-check.mjs uses these to estimate a match's length) ──
 export const PACE = { callAvg: 2500 }    // a call window usually closes in about 2.5 s (both lock early)
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

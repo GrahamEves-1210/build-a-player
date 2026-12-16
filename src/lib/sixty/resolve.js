@@ -103,7 +103,9 @@ export function throwPitch(s, pc, r) {
   return path
 }
 // what `pitch` sends everyone: the flight, not the aim (the intended target is revealed only in `result`)
-export const pathOf = p => (p ? { pn: p.pn, type: p.type, mph: Math.round(p.mph * 10) / 10, rel: p.rel, to: p.to, M: p.M, A: p.A, T: Math.round(p.T) } : null)
+// (q: the pitch's stuff, which its grade on the pitcher's public card already says; pitchout: plain to see from the
+// box. Both added for the client's own read of the pitch: cpu.js cpuSwing reads them)
+export const pathOf = p => (p ? { pn: p.pn, type: p.type, mph: Math.round(p.mph * 10) / 10, rel: p.rel, to: p.to, M: p.M, A: p.A, T: Math.round(p.T), q: Math.round(p.q * 1000) / 1000, pitchout: !!p.pitchout } : null)
 // the press, ms from `go`, that's perfectly on time for this swing
 export const idealEl = (path, sw) => T.WINDUP + path.T - (SWINGS[sw] ?? SWINGS.contact).ms
 

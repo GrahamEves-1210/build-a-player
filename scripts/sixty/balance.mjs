@@ -5,7 +5,7 @@
 //   the mirrored split    bat A-/arm C+ against bat C+/arm A- (and B+/C against C/B+), played from both seats: the
 //                         bat-heavy card's share. Target: 45 to 55 % (the duel shouldn't have a "right" card to load)
 //   the weight of a card  every trait swept F to S on one side, the rest B: the sum of the win swing on each card
-//   the MLB bands         K, BB, HR, BABIP and runs a half at B against B (the spec's bands; engine-check holds them too)
+//   the MLB bands         K, BB, HR, BABIP and runs a half at B against B (the spec's bands; resolve-check holds them too)
 import { simGame } from '../../src/lib/sixty/engine.js'
 
 const args = process.argv.slice(2)
