@@ -16,9 +16,12 @@ const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) $
 // the figure behind the letters: 'goat' (his art as drawn), 'goat-gray' / 'goat-brown' (the head recoloured), 'qb' (the
 // helmeted quarterback). Owner 12-16 asked to try each; all four are the same size and cut (scripts/brand/goat-variants.mjs)
 const FIGURE = 'goat-gray'
+// the lettering: 'line' (BUILD-A-PLAYER on one line with small hyphens, owner 12-16) or 'stack' (BUILD A over PLAYER)
+const LAYOUT = 'line'
 const PIC = {
   goat: { w: 765, h: 665, widths: [192, 384, 765], sizes: at(236, 192, 96) },
   stack: { w: 727, h: 303, widths: [291, 582, 727], sizes: at(320, 270, 206) },
+  line: { w: 1456, h: 145, widths: [380, 760, 1456], sizes: at(500, 440, 340) },   // BUILD-A-PLAYER on one line, small hyphens (scripts/brand/wordmark-hyphen.mjs)
   'badge-arm': { w: 299, h: 308, widths: [75, 150, 299], sizes: at(92, 75, 37) },
   'badge-bolt': { w: 184, h: 223, widths: [46, 92, 184], sizes: at(57, 46, 23) },
   'badge-brain': { w: 299, h: 309, widths: [75, 150, 299], sizes: at(92, 75, 37) },
@@ -31,22 +34,28 @@ const Pic = ({ name, file = name, alt = '' }) => {
 // The tester (owner 12-16: "add toggle for them"): the dev server only, a small switch pinned to the corner that swaps
 // the figure and remembers the pick on this device. The built site never draws it and always shows FIGURE.
 const FIGURES = [['goat', 'GOAT'], ['goat-gray', 'GREY HEAD'], ['goat-brown', 'BROWN HEAD'], ['qb', 'HELMET']]
-const TEST = import.meta.env.DEV, KEY = 'bap_dev_lockup_figure'
+const LAYOUTS = [['line', 'ONE LINE'], ['stack', 'TWO LINES']]
+const TEST = import.meta.env.DEV, KEY = 'bap_dev_lockup_figure', KEY_L = 'bap_dev_lockup_layout'
+const savedL = () => { try { const v = localStorage.getItem(KEY_L); return LAYOUTS.some(f => f[0] === v) ? v : LAYOUT } catch { return LAYOUT } }
 const saved = () => { try { const v = localStorage.getItem(KEY); return FIGURES.some(f => f[0] === v) ? v : FIGURE } catch { return FIGURE } }
 
 export default function GoatLockup({ name = 'Build A Player' }) {
   const [fig, setFig] = useState(TEST ? saved : FIGURE)
   const pick = v => { setFig(v); try { localStorage.setItem(KEY, v) } catch {} }
+  const [lay, setLay] = useState(TEST ? savedL : LAYOUT)
+  const pickL = v => { setLay(v); try { localStorage.setItem(KEY_L, v) } catch {} }
   return (
-    <div className="goat-lock" role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
+    <div className={`goat-lock goat-lock--${lay}`} role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
       <Pic name="badge-bolt" />
       <Pic name="goat" file={fig} key={fig} />
       <Pic name="badge-arm" />
-      <Pic name="stack" alt={name} />
+      <Pic name={lay} alt={name} key={lay} />
       <Pic name="badge-brain" />
       {TEST && createPortal(
         <div className="gl-test" role="group" aria-label="Lockup figure (dev)">
           {FIGURES.map(([v, label]) => <button key={v} type="button" className={v === fig ? 'is-on' : ''} onClick={() => pick(v)}>{label}</button>)}
+          <i />
+          {LAYOUTS.map(([v, label]) => <button key={v} type="button" className={v === lay ? 'is-on' : ''} onClick={() => pickL(v)}>{label}</button>)}
         </div>, document.body)}
     </div>
   )
