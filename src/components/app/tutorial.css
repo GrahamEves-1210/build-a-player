@@ -82,9 +82,9 @@ html.is-app .tut-skip--pill { bottom: calc(var(--app-bottom, 90px) + 6px); }
    the tab bar it sat on the panel's key, across "9 SLOTS REMAINING" (its `bottom` comes from Tutorial.jsx) */
 .tut-skip--pill.is-over-build { left: 12px; transform: none; }
 /* soccer's accent is a deep blue that can't be read as type or a line on the dark: its lighter ink (app-brand.css) */
-html.is-soccer .tut-bubble-step { color: #8C91FF; }
-html.is-soccer .tut-hole--coach { box-shadow: 0 0 0 2px #8C91FF, 0 0 0 200vmax rgba(3, 6, 5, .5); }
-html.is-soccer .tut-hole--clear { box-shadow: 0 0 0 2px #8C91FF, 0 0 0 6px rgba(140, 145, 255, .25); }
+html.is-app.is-soccer .tut-bubble-step { color: #8C91FF; }
+html.is-app.is-soccer .tut-hole--coach { box-shadow: 0 0 0 2px #8C91FF, 0 0 0 200vmax rgba(3, 6, 5, .5); }
+html.is-app.is-soccer .tut-hole--clear { box-shadow: 0 0 0 2px #8C91FF, 0 0 0 6px rgba(140, 145, 255, .25); }
 
 /* basketball: the orange accent comes through --ag-a1 already; warm the panels */
 html.is-bucket .tut-bubble { background: rgb(18,12,8); }
