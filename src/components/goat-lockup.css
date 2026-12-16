@@ -1,0 +1,52 @@
+/* Home's goat lockup (components/GoatLockup.jsx; owner 12-16). One shape at every size: 1em is 100px of the
+   art as cut, so 6.8em is the lettering's width (--gl-w), and every piece is placed in em from the lockup's top left corner.
+   --gl-g is the goat's size against the lettering (1 = as the art has it; the page has less height than the icon,
+   so he is smaller here and the letters larger). What follows from it, as in the art:
+     - the letters stand in front of him and hide where his body was cut (the arc under his chest)
+     - the ball sits in the corner the letters leave at the left (beside BUILD, on top of PL)
+     - the brain badge sits in the corner at the right (beside A, on top of ER); the bolt behind his shoulder and the
+       arm beside his horns are where the art has them, at his scale */
+.goat-lock {
+  --gl-w: 250px; --gl-g: .7;
+  --gl-gx: calc(.8em - 2em * var(--gl-g));             /* the goat's left edge: the ball ends where the B begins */
+  --gl-ly: calc(6.6em * var(--gl-g) - .95em);           /* the lettering's top: the ball's tip rests on PLAYER */
+  position: relative; flex: none; font-size: calc(var(--gl-w) / 6.8); line-height: 0;
+  width: 7.7em; height: calc(var(--gl-ly) + 2.52em);
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.goat-lock img { position: absolute; display: block; max-width: none; height: auto; }
+.goat-lock .gl-goat { left: calc(.4em + var(--gl-gx)); top: 0; width: calc(7.65em * var(--gl-g)); }
+/* (the cuts carry their soft shadow as a margin: the placement is of the solid part) */
+.goat-lock .gl-stack { left: calc(.4em - .29em); top: calc(var(--gl-ly) - .03em); width: 7.27em; }
+.goat-lock .gl-badge-bolt { left: calc(.4em + var(--gl-gx) + (.43em - .11em) * var(--gl-g)); top: calc((2.26em - .2em) * var(--gl-g)); width: calc(1.84em * var(--gl-g)); }
+.goat-lock .gl-badge-arm { left: calc(.4em + var(--gl-gx) + (5.79em - .52em) * var(--gl-g)); top: calc((.13em - .12em) * var(--gl-g)); width: calc(2.99em * var(--gl-g)); }
+.goat-lock .gl-badge-brain { left: calc(.4em + 5.86em - .52em * var(--gl-g)); top: calc(var(--gl-ly) + .9em - 2.21em * var(--gl-g)); width: calc(2.99em * var(--gl-g)); }
+
+/* ── on Home ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.ag-home .ag-brand.ag-brand--goat { display: flex; justify-content: center; align-items: center; }
+/* desktop: the right column, above PICK YOUR SPORT. Sized by the window's height so PLAY stays clear of the dock
+   and the ad rail on an 800px-high screen and the lockup grows where there is room */
+@media (min-width: 1024px) {
+  html.app-look .ag-home .ag-brand.ag-brand--goat { margin: -8px 0 0; align-self: center; }
+  html.app-look .ag-home .goat-lock { --gl-w: clamp(210px, calc(240px + (100vh - 800px) * .5), 300px); }
+}
+/* a phone: his horns stand up into the top bar's empty middle (where the old mark sat), the lettering under the bar.
+   He is smaller against the letters here, and the two badges that would land in the bar (the bolt, the arm) are
+   left out: the brain keeps its corner beside the A. The room comes from the gaps around PICK YOUR SPORT, and on a
+   short phone from the stage, so PLAY stays where it was */
+@media (max-width: 1023px) {
+  .ag-home .goat-lock { --gl-w: 240px; --gl-g: .42; }
+  .ag-home .goat-lock :is(.gl-badge-bolt, .gl-badge-arm) { display: none; }
+  .ag-home .ag-brand.ag-brand--goat { margin-top: -36px; position: relative !important; z-index: 2; pointer-events: none; }
+  .ag-home .ag-brand--goat + .ag-sport-wrap { margin-top: -8px; gap: 3px; }
+}
+@media (max-width: 1023px) and (max-height: 700px) {
+  .ag-home .goat-lock { --gl-w: 200px; }
+  .ag-home .ag-brand.ag-brand--goat { margin-top: -40px; }
+  .ag-home .ag-brand--goat ~ .ag-stage { height: 214px; }
+}
+/* He is near-black and so is the page: what makes him read is his own light, turned up. The art lights him from
+   behind with a grey rim; here the whole figure is lifted a step (charcoal, not black) and the rim drawn as a hairline
+   around him. (Tried on the page and dropped: the rim alone, still too dark on a phone; a patch of the icon's striped
+   field behind him, which read as a green glow and fought the site's own green.) */
+.goat-lock .gl-goat { filter: brightness(1.4) contrast(1.04) drop-shadow(0 0 .6px rgba(214,222,232,.9)); }

@@ -1,0 +1,36 @@
+import './goat-lockup.css'
+
+// The website's logo on Home (owner 12-16: "on menu enlarge text and use the goat mascot over the text placed
+// delicately, use all the assets around that that make sense"): his icon art, taken apart and laid out for the page.
+// The goat stands behind the two-line BUILD A / PLAYER lettering, the ball in the corner the letters leave on the
+// left and the brain badge in the one on the right, the other two badges where the art has them. No field, no icon
+// box: the page is the background. Football only (the art has no lettering for the other sports), the website only.
+//   - pictures: public/brand/goat/, cut from assets/brand-src/goat-icon-source.png, sized by scripts/brand/goat-lockup.py
+//     (lossless; three widths each, the browser takes the one the slot needs at the screen's density)
+//   - layout: goat-lockup.css, all in em of the lockup's own size, so it is one shape at every size
+const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === full ? '' : `-${w}`}.webp ${w}w`).join(', ')
+// (sizes: how wide each is drawn: desktop on a tall window, desktop, a phone. goat-lockup.css sets the real sizes)
+const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) ${tall}px, (min-width: 1024px) ${desk}px, ${phone}px`
+const PIC = {
+  goat: { w: 765, h: 665, widths: [192, 384, 765], sizes: at(236, 192, 96) },
+  stack: { w: 727, h: 303, widths: [291, 582, 727], sizes: at(320, 270, 206) },
+  'badge-arm': { w: 299, h: 308, widths: [75, 150, 299], sizes: at(92, 75, 37) },
+  'badge-bolt': { w: 184, h: 223, widths: [46, 92, 184], sizes: at(57, 46, 23) },
+  'badge-brain': { w: 299, h: 309, widths: [75, 150, 299], sizes: at(92, 75, 37) },
+}
+const Pic = ({ name, alt = '' }) => {
+  const p = PIC[name]
+  return <img className={`gl-${name}`} src={`/brand/goat/${name}-${p.widths[0]}.webp`} srcSet={set(name, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
+}
+
+export default function GoatLockup() {
+  return (
+    <div className="goat-lock" role="img" aria-label="Build A Player: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering">
+      <Pic name="badge-bolt" />
+      <Pic name="goat" />
+      <Pic name="badge-arm" />
+      <Pic name="stack" alt="Build A Player" />
+      <Pic name="badge-brain" />
+    </div>
+  )
+}
