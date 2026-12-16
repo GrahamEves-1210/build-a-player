@@ -34,16 +34,32 @@ const folderOf = (key, hint) => (hint === 'nba' || /^cbb_/.test(key) ? 'nba' : h
 const colorsOf = (lg, team) => INDEX.teams[lg]?.[team] ?? null
 // a screen's team for him (lib/teamHint.js) in his row's league, or in its pro/college twin (a college legend's photo
 // shown on his NFL team in Depth Chart: the Raiders' jersey, not Fresno State's): [league, team]
-const TWIN = { nfl: 'cfb', cfb: 'nfl', nba: 'cbb', cbb: 'nba' }
+// (a soccer man's club or his country: an all-time striker is spun off his national side)
+const TWIN = { nfl: 'cfb', cfb: 'nfl', nba: 'cbb', cbb: 'nba', soc: 'nat', nat: 'soc' }
 // (only the pro modes hint, Depth Chart, Salary Cap, Trait Auction: so the pro league first, CIN is the Bengals, not the Bearcats)
 const PRO = { nfl: 'nfl', cfb: 'nfl', nba: 'nba', cbb: 'nba' }
 // (a college screen names the league too, team=cfb.CIN: the Bearcats, where a bare CIN would be the Bengals)
-const hintOf = src => { const m = /[?#&]team=(?:(nfl|cfb|nba|cbb)\.)?([A-Za-z]{2,4})\b/i.exec(String(src)); return m ? (m[1] ? m[1].toLowerCase() + '.' : '') + m[2].toUpperCase() : null }
+// (the hint can carry his number on that team too, team=OKC&num=35: a build's trait chip, lib/teamHint.js. It rides
+// on the team as OKC#35, so every drawing made for that team and number is kept as one, ART below)
+const hintOf = src => {
+  const s = String(src), m = /[?#&]team=(?:(nfl|cfb|nba|cbb)\.)?([A-Za-z0-9]{2,4})\b/i.exec(s)
+  if (!m) return null
+  const n = /[?#&]num=(\d{1,2})\b/.exec(s)
+  return (m[1] ? m[1].toLowerCase() + '.' : '') + m[2].toUpperCase() + (n ? '#' + n[1] : '')
+}
+const hintTeam = h => (h ? String(h).split('#')[0] : h)
 const hinted = (lg, team0, teamAs) => {
+  teamAs = hintTeam(teamAs)
   if (!teamAs) return [lg, team0]
   const [hl, t] = String(teamAs).includes('.') ? String(teamAs).split('.') : [null, teamAs]
   for (const l of [hl, PRO[lg], lg, TWIN[lg]]) if (l && colorsOf(l, t)) return [l, t]
   return [lg, team0]
+}
+// the number to draw: the hint's, when the jersey drawn is the hinted team's (never another team's number on the
+// index's jersey); otherwise the index's own
+const hintedNumber = (teamAs, team, number) => {
+  const [h, n] = String(teamAs ?? '').split('#')
+  return n && h.split('.').pop() === team ? n : number
 }
 // a man with no photo (lib/noPhoto.js): his league, team, number, position and his record's colours, from the key
 const XKEY = /^x\/(nfl|nba|cfb|cbb)\/([A-Za-z0-9]{1,6})\/(\d{0,2})(?:\/([A-Z]{0,4}))?(?:\/([0-9a-f]{6})-([0-9a-f]{6}))?$/i
@@ -51,6 +67,7 @@ const XKEY = /^x\/(nfl|nba|cfb|cbb)\/([A-Za-z0-9]{1,6})\/(\d{0,2})(?:\/([A-Z]{0,
 // photo by league and name, from scripts/build-jersey-index.mjs; a name it doesn't know gets a plain jersey)
 const XNAME = /^x\/(nfl|nba|cfb|cbb)\/@\/(.+)$/i
 export function xRow(key, teamAs = null) {
+  teamAs = hintTeam(teamAs)   // (a man with no photo carries his own number in his key)
   if (teamAs && String(teamAs).includes('.')) teamAs = String(teamAs).split('.')[1]
   let m = XKEY.exec(String(key ?? ''))
   const nm = !m && XNAME.exec(String(key ?? ''))
@@ -77,16 +94,16 @@ export function playerArt(key, folderHint, variant = 'auto', teamAs = null) {
   // a coach's photo the index doesn't list (the NBA's coaches, any in the coaches folders): his team's mark with HC on
   // the plate, never a jersey (owner 11-30: coaches don't wear one)
   if (!row && /^(nba-)?coaches\//.test(key)) {
-    const lg = key.startsWith('nba-') ? 'nba' : 'nfl', t = teamAs && colorsOf(lg, teamAs) ? teamAs : ''
+    const lg = key.startsWith('nba-') ? 'nba' : 'nfl', t = teamAs && colorsOf(lg, hintTeam(teamAs)) ? hintTeam(teamAs) : ''
     return svgUri(teamMark({ league: lg, team: t || 'HC', colors: t ? colorsOf(lg, t) : null, badge: t ? 'HC' : '' }))
   }
   if (!row) { const lg = folderOf(key, folderHint); return svgUri(jerseySvg({ league: lg, number: numberFor(key, '', '', lg), variant })) }
   const [lg0, team0, number, pos, rank] = row.split('|')
   // (a screen showing him under another team: lib/teamHint.js. That team's jersey, if the league or its twin knows it)
-  const [lg, team] = pos === 'HC' ? [lg0, teamAs && colorsOf(lg0, teamAs) ? teamAs : team0] : hinted(lg0, team0, teamAs)
+  const [lg, team] = pos === 'HC' ? [lg0, teamAs && colorsOf(lg0, hintTeam(teamAs)) ? hintTeam(teamAs) : team0] : hinted(lg0, team0, teamAs)
   if (pos === 'HC') return svgUri(teamMark({ league: lg, team: team || 'HC', colors: colorsOf(lg, team), badge: team ? 'HC' : '' }))
   // (every jersey carries a number: lib/jerseyNumber.js picks one for his position when the index has none)
-  return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, rank: +rank || 0, variant }))
+  return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, hintedNumber(teamAs, team, number), lg), pos, rank: +rank || 0, variant }))
 }
 // A slot too small for a jersey (Blacktop's name tags, ~20px): his number on his team's colour, the jersey's own
 // body and number colours. { bg, fg, line, text } for a headshot's address, null for anything else.
@@ -95,9 +112,11 @@ export function appTile(src) {
   if (!m) return null
   const key = m[1].replace(/^.*?public\/headshots\//, ''), row = INDEX.p[key], x = xRow(key)
   if (x) { const kit = kitOf(x.league, x.team, x.colors); return { bg: kit.body, fg: kit.num, line: kit.line ?? null, text: x.number } }
-  const [lg, team, number, pos] = row ? row.split('|') : [folderOf(key, key.split('/')[0]), '', '', '']
+  const [lg0, team0, number, pos] = row ? row.split('|') : [folderOf(key, key.split('/')[0]), '', '', '']
+  // (the team and number the picture's address names, when it does: lib/teamHint.js)
+  const h = hintOf(src), [lg, team] = hinted(lg0, team0, h)
   const kit = kitOf(lg, team, colorsOf(lg, team))
-  return { bg: kit.body, fg: kit.num, line: kit.line ?? null, text: numberFor(key, pos, number, lg) }
+  return { bg: kit.body, fg: kit.num, line: kit.line ?? null, text: numberFor(key, pos, hintedNumber(h, team, number), lg) }
 }
 // a team's mark: its badge (lib/teamBadge.js: an original crest per league in the team's colours and uniform stripes,
 // its abbreviation as the monogram; owner 11-27). A coach's carries HC on a plate.
@@ -441,7 +460,7 @@ const duoArt = artOnce('duo', (key, teamAs) => {
   const [lg0, team0, number, pos] = row.split('|')
   if (pos === 'HC' || (lg0 !== 'nfl' && lg0 !== 'nba' && lg0 !== 'cfb' && lg0 !== 'cbb')) return null
   const [lg, team] = hinted(lg0, team0, teamAs)
-  return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, number, lg), pos, variant: 'duo' }))
+  return svgUri(jerseySvg({ league: lg, team, colors: colorsOf(lg, team), number: numberFor(key, pos, hintedNumber(teamAs, team, number), lg), pos, variant: 'duo' }))
 })
 
 const pending = new Set()

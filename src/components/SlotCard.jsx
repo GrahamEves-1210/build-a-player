@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import QBAvatar from './QBAvatar'
 import { spectrumColor } from '../lib/gradeColors'
 import { valToGrade } from '../utils/simulation'
+import { chipHint } from '../lib/teamHint'
 import './slot-card.css'
 
 // the spin's grades switch (SpinScreen.jsx gradesHiddenNow / setGradesHidden: 'bap-hide-grades' + 'bap:grades')
@@ -88,7 +89,8 @@ export default function SlotCard({ zone, cardY, cardStyle, build, activeDrag, hi
             <>
               {/* (in a plain wrapper: the app's art pass, lib/appArt.js, strips the backdrop off any clipped box about
                   the picture's size, which would take the team's colour off this block) */}
-              <span className="sla-av"><QBAvatar photo={data.photo} team={data.team} who={league ? data : null} league={league} size={isMobile ? 30 : 50} logoDir={logoDir} /></span>
+              {/* (the jersey is the chip's: the team the trait was spun from and the number he wore there, lib/teamHint.js) */}
+              <span className="sla-av"><QBAvatar photo={chipHint(data.photo, data)} team={data.team} who={league ? data : null} league={league} size={isMobile ? 30 : 50} logoDir={logoDir} /></span>
               {data.team && <span className="sla-abbr">{data.team}{num != null && <i>{num}</i>}</span>}
             </>
           ) : <span className="sla-team-empty" />}
