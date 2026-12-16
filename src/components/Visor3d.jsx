@@ -7,15 +7,16 @@ import { warmSkin } from '../utils/footballSkin'
 //                      the sky on its top edge and a streak of reflection, not shaped to the face behind it
 // `d` is the opening's outline in the figure's own units (`vb`); `keys` are the trait slots that colour the helmet.
 export const VISORS = {
-  rb: { vb: [574, 865], keys: ['vision'], d: 'M205 90L283 90L281 114L268 120L222 120L207 114Z' },
-  wr: { vb: [568, 975], keys: ['awareness'], d: 'M228 188L252 180L288 186L292 198L272 204L236 205Z' },
-  te: { vb: [568, 975], keys: ['awareness'], d: 'M228 188L252 180L288 186L292 198L272 204L236 205Z' },
-  ol: { vb: [888, 1289], keys: ['discipline'], d: 'M392 132L470 128L472 170L460 178L398 178Z' },
-  dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M499 176L620 176L618 222L600 234L520 234L501 222Z' },
-  lb: { vb: [1005, 1267], keys: ['playRecognition'], d: 'M512 120L612 120L610 156L598 165L526 165L514 156Z' },
-  db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M262 104L364 102L366 138L352 148L276 150L264 140Z' },
-  k: { vb: [1199, 1312], keys: ['clutch'], d: 'M541 156L661 156L659 188L645 197L556 197L543 188Z' },
+  rb: { vb: [574, 865], keys: ['vision'], d: 'M187 86L302 86L298 118L274 123L211 123L189 118Z' },
+  wr: { vb: [568, 975], keys: ['awareness'], d: 'M224 186L270 190L274 200L270 221L232 218L220 204Z' },
+  te: { vb: [568, 975], keys: ['awareness'], d: 'M224 186L270 190L274 200L270 221L232 218L220 204Z' },
+  ol: { vb: [888, 1289], keys: ['discipline'], d: 'M419.4 140.1L483.9 139.1L520 147.8L522.6 190L424.6 186.4Z' },
+  dl: { vb: [912, 1496], keys: ['playRecognition'], d: 'M491.5 178.4L557.4 172L628.6 178.4L631.3 242L508 244.8L493 202.7Z' },
+  lb: { vb: [1005, 1267], keys: ['playRecognition'], d: 'M509.4 119.6L621.6 119.6L621.6 168L514 169.2Z' },
+  db: { vb: [479, 1028], keys: ['zoneIQ', 'playRecognition'], d: 'M288.4 110.5L347.4 108.3L366.8 115.3L368.2 138L356 155L300 157L290 140Z' },
+  k: { vb: [1199, 1312], keys: ['clutch'], d: 'M522 152L651 150L648 205L528 205Z' },
 }
+const OFF = typeof location !== 'undefined' && /[?&]novisor/.test(location.search)   // (dev: the bare model, for measuring the opening)
 const boxOf = d => {
   const n = d.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2)
   const x = Math.min(...xs), y = Math.min(...ys)
@@ -24,13 +25,13 @@ const boxOf = d => {
 
 export default function Visor3d({ fig, skin = null }) {
   const v = VISORS[fig]
-  if (!v || !skin || skin === 'transparent') return null
+  if (OFF || !v || !skin || skin === 'transparent') return null
   return <path d={v.d} fill={warmSkin(skin)} stroke={warmSkin(skin)} strokeWidth="2" strokeLinejoin="round" style={{ pointerEvents: 'none' }} />
 }
 
 export function VisorLens({ fig, build }) {
   const key = fig?.dir?.split('/').pop(), v = VISORS[key]
-  if (!v || !v.keys.some(k => build?.[k])) return null
+  if (OFF || !v || !v.keys.some(k => build?.[k])) return null
   const [x, y, w, h] = boxOf(v.d), id = `visor-${key}`
   return (
     <svg className="qb3d-l" viewBox={`0 0 ${v.vb[0]} ${v.vb[1]}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">

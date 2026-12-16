@@ -164,8 +164,9 @@ export default function DBFigureOverlay({ build, fig3d = null, numberNudgePx = n
     // Neck should read the same as the arms — same skin treatment, same opacity.
     svg = setFill(svg, 'neck',     skinColor, `opacity:${SKIN_OPACITY};`)
     svg = setFill(svg, 'neckline', kc(P.jersey), 'opacity:0.9;')
-    svg = setFill(svg, 'lip',      lipColor,  'opacity:0.62;')
-    svg = setFill(svg, 'lip2',     lipColor,  'opacity:0.62;')
+    // (the lit figure: the face's own skin; the model's light draws the lips, a painted pair read as outlined and thick)
+    svg = setFill(svg, 'lip',      fig3d ? skinColor : lipColor,  fig3d ? `opacity:${SKIN_OPACITY};` : 'opacity:0.62;')
+    svg = setFill(svg, 'lip2',     fig3d ? skinColor : lipColor,  fig3d ? `opacity:${SKIN_OPACITY};` : 'opacity:0.62;')
   } else {
     svg = setFill(svg, 'face',     'transparent')
     svg = setFill(svg, 'face2',    'transparent')
