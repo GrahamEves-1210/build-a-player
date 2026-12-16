@@ -70,7 +70,8 @@
   :where(html.is-app) .ovh-empty { margin: 18px 4px; text-align: center; }
 }
 @media (max-width: 760px) {
-  :where(html.is-app) .cr-fit .cr-head-txt { flex: 1 1 auto; }
+  :where(html.is-app) .cr-fit .cr-head-txt { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); }   /* (one column no wider than the room beside the keys: a long name and the line under it ran under the gear, audit 12-15) */
+  :where(html.is-app) .cr-fit .cr-head-meta { white-space: normal; text-wrap: balance; line-height: 1.15; }
   :where(html.is-app) .cr-fit .cr-head { flex: 1 1 auto; }
   :where(html.is-app) .cr-fit .cr-head-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
 }

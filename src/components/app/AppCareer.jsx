@@ -405,7 +405,7 @@ function NewSlot({ S, onStart, onCancel }) {
         <b>{number != null ? `No. ${number}` : 'Pick a number'}</b>
         <span className="cr-nation-go">{number != null ? 'CHANGE' : 'PICK'}</span>
       </button>
-      {numOpen && <NumberSheet c={numC} cur={number ?? jerseyOf(numC)} onPick={x => { setNum(x); setNumOpen(false); sfx('tap') }} onClose={() => setNumOpen(false)} />}
+      {numOpen && <NumberSheet c={numC} cur={number ?? null} onPick={x => { setNum(x); setNumOpen(false); sfx('tap') }} onClose={() => setNumOpen(false)} />}
       {/* the career's mini games, for the whole career (it can still be changed on the career screen) */}
       {eras && (
         <>
@@ -1262,7 +1262,15 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   if (c.phase === 'retired') return <>{bad}<Legacy c={c} setCareer={setCareer} user={user} onUnretire={() => { setCareer(unretire(c)); setTab('season'); sfx('whistle'); haptic('success') }} onNewBuild={onNewBuild} onExit={onExit} /></>
 
   const L = legacyOf(c)
-  const begin = () => { const [n, d] = startSeason(c); D.current = d; setCareer(n); sfx('whistle'); haptic('medium') }
+  // Development points are only spent in the offseason. They keep, but the banner goes with the first game, so a
+  // start with points unspent says so once and offers the way to them (audit 12-15: START THE SEASON took them off
+  // the screen with no word).
+  const [devAsk, setDevAsk] = useState(false)
+  useEffect(() => { setDevAsk(false) }, [c.year, c.phase])
+  const begin = () => {
+    if (c.dev.points > 0 && !devAsk) { setDevAsk(true); sfx('tap'); haptic('light'); return }
+    const [n, d] = startSeason(c); D.current = d; setCareer(n); sfx('whistle'); haptic('medium')
+  }
   const advance = () => {
     if (!D.current) D.current = resumeSeason(c)
     const [n, ev] = advanceWeek(c, D.current)
@@ -1295,6 +1303,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
     const s = n.seasons[n.seasons.length - 1]
     window.dispatchEvent(new CustomEvent('bap:season', { detail: { sport: c.sport, pos: c.pos, mode: 'career', localOnly: true, sandbox: !!c.sandbox, wins: s.wins, losses: s.losses, playoffs: s.playoffs, champion: s.champion, award: s.award, awardName: s.awardName, ovr: c.ovr, ref: c.active?.final ?? null } }))
     setCareer(n); setTab('season')
+    if (fit) requestAnimationFrame(() => scrollFitTop())   // (the recap opens at its top, not where the season's log was scrolled to: audit 12-15)
     if (S.isSoccer && (s.trophies?.length || s.award || s.wc?.champion || s.cont?.champion)) setHonor({
       colors: s.trophies?.length || s.wc?.champion || s.cont?.champion ? [c.fit?.color, c.fit?.color2, '#ffffff'] : null,
       season: seasonOf(s.season), team: (s.teamName ?? '').toUpperCase(),
@@ -1357,7 +1366,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const preGo = c.phase !== 'preseason' ? null
     : press ? <PressCard c={c} q={press} onAnswer={(k, a) => { setCareer(answerPress(c, k)); sfx(!a ? 'tap' : a.tone === 'brash' ? 'deny' : a.tone === 'bold' ? 'tap' : 'claim'); haptic('light') }} />
     : move ? <SpotMove c={c} m={move} onAnswer={yes => { setCareer(answerSpotMove(c, yes)); sfx(yes ? 'claim' : 'tap'); haptic(yes ? 'success' : 'light') }} />
-    : <>{said && <div className="cr-howto cr-press-said ag-pop"><span className="ag-eyebrow">{said.tag}</span><p>"{said.t}" {said.line}</p></div>}<Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={begin}>START THE SEASON <IconArrow size={16} /></button></Foot></>
+    : <>{said && <div className="cr-howto cr-press-said ag-pop"><span className="ag-eyebrow">{said.tag}</span><p>"{said.t}" {said.line}</p></div>}
+      {devAsk && c.dev.points > 0 && <div className="cr-devnote cr-devask ag-pop" role="status"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point is' : 'points are'} not spent. {c.dev.points === 1 ? 'It keeps' : 'They keep'}, but traits are only trained in the offseason.</span></div>}
+      <Foot>{devAsk && c.dev.points > 0 && <button className="ag-btn ag-btn--ghost cr-devask-go" onClick={() => { pickSub('player', 'traits'); pickTab('player') }}>SPEND {c.dev.points === 1 ? 'IT' : 'THEM'}</button>}<button className="ag-btn ag-btn--gold tk-intro-go" onClick={begin}>START THE SEASON <IconArrow size={16} /></button></Foot></>
   // soccer's hub leads with the season: the tabs and the primary action first (START THE SEASON above the fold on a
   // phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab. Football and basketball keep
   // the original order (owner 11-30: back from design wave 2): the legacy, the model and the traits, key moments, then the tabs
@@ -1408,7 +1419,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           {/* the team, the player (his name, not the account's look), then where he is in it */}
           <div className="cr-head-txt">
             <span className="ag-eyebrow cr-head-team">{c.sandbox && <b className="sb-tag">SANDBOX</b>}{c.fit?.name?.toUpperCase()}</span>
-            <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 15 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
+            <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 17 ? 18 : (c.name ?? '').length > 13 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
               ? <><span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR {c.year + 1}, AGE {c.age}, {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
@@ -1424,7 +1435,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
       {fit && <div className="ovh-top cr-top">{tab !== 'career' && legacyTop}{clash}{tabbar}</div>}
       <div className={`ag-screen-body${fit ? ' ovh-scroll' : ''}`}>
         {!fit && <>{legacyTop}{clash}{tabbar}</>}
-        {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => pickTab('player')}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
+        {lead && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { pickSub('player', 'traits'); pickTab('player') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
 
         {tab === 'season' && c.phase === 'preseason' && (
           <section className="ag-card cr-sec ag-pop">
@@ -1953,11 +1964,11 @@ function NumberSheet({ c, cur, onPick, onClose }) {
     <div className="ll-overlay cr-num-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ll-sheet cr-num-sheet" role="dialog" aria-modal="true" aria-labelledby="cr-num-title">
         <div className="ll-head"><span className="ag-eyebrow">{numWord(c)} NUMBER{spot ? `, ${spot}` : ''}</span><button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={15} /></button></div>
-        <h2 className="ll-title" id="cr-num-title">No. {cur}</h2>
+        <h2 className="ll-title" id="cr-num-title">{cur == null ? 'Pick a number' : `No. ${cur}`}</h2>
         <p className="ll-body">{spot ? `${spot}: ` : ''}{rule.text}.{taken.size ? ' A crossed-out number is a teammate\'s.' : ''}</p>
         <div className="cr-num-grid">
           {rule.nums.map(x => {
-            const who = taken.get(String(x)), on = String(x) === String(cur)
+            const who = taken.get(String(x)), on = cur != null && String(x) === String(cur)   // (nothing is marked before a pick: the setup's sheet opened on a number he hadn't chosen, and a tap on it only closed the sheet, audit 12-15)
             return <button key={x} type="button" className={`cr-num${on ? ' is-on' : ''}${who ? ' is-taken' : ''}`} disabled={!!who} aria-pressed={on} aria-label={who ? `${x}, ${who}` : String(x)} onClick={() => (on ? onClose() : onPick(x))}>{x}</button>
           })}
         </div>
@@ -2089,6 +2100,7 @@ function Moves({ c, setCareer, forced }) {
   )
 }
 function Camp({ c, setCareer }) {
+  const tabbed = usePhoneFit()   // (a phone: the traits are on the PLAYER tab, not above this card)
   const game = useMemo(() => pickPlayoffGame(c.pos, `${c.seed}-camp-${c.year}`, [], gamesMode(c) === 'simple' ? g => !!SIMPLE_GAMES[g] : null), [c.seed, c.year, c.pos]) // eslint-disable-line
   const done = c.off?.camp
   return (
@@ -2100,7 +2112,7 @@ function Camp({ c, setCareer }) {
             <p className="cr-note">One hard drill in front of the coaching staff. Win it for <span className="gain">+{CAMP_LEGACY} <LegacyIco /> legacy</span> and {sportOf(c).isSoccer || sportOf(c).isBaseball ? 'a shot at a development point (the cleaner the win, the better the shot)' : 'a development point'}.</p>
             <CareerGame c={c} setCareer={setCareer} retry empty team={c.fit} opp={c.fit} pos={combinePos(c)} cast={gameCast(c)} key={game} game={game} build={c.build} hard seed={`${c.seed}-camp-${c.year}`} lock={`${c.seed}-camp-${c.year}`} onDone={res => setCareer(campDrill(c, res.score, game, res.hit))} />
           </>}
-      {c.dev.points > 0 && <div className="cr-devnote"><IconStar size={14} /> <b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: {c.sport === 'soccer' ? 'raise a trait on the PLAYER tab' : 'tap a trait on the player above to raise it'}. Grades above A cost more.</div>}
+      {c.dev.points > 0 && <div className="cr-devnote"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: {c.sport === 'soccer' || tabbed ? 'raise a trait on the PLAYER tab' : 'tap a trait on the player above to raise it'}. Grades above A cost more.</span></div>}
     </div>
   )
 }
