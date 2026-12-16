@@ -52,7 +52,7 @@ export function drawHud(ctx, st, view, now, o = {}) {
   const role = st.roleOf()
   const C = st.camKind === 'bat' ? st.C : null
   // the strike zone over the plate, the hitter's reticle or the pitcher's target, the pitch's break, the meter
-  if (C && !(r && r.res.kind === 'play' && now >= r.at) && !st.halfCard) {
+  if (C && !(r && r.res.kind === 'play' && now >= r.at) && !st.halfCard && !st.fin) {
     zoneHud(ctx, st, C, now)
     if (role === 'bat' && ui.aim) reticle(ctx, st, C, now, ui)
     if (role === 'pit' && ui.aim) pitcherAim(ctx, st, C, now, ui)

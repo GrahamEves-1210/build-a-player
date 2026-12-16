@@ -53,6 +53,7 @@ export function makeStage({ me = 0, code = '' } = {}) {
     roleOf(s = this.s) { if (!s || this.me === 'watch') return 'watch'; return batSeat(s) === this.me ? 'bat' : 'pit' },
     open(win, until, s) {
       this.halfCard = null   // (the next pitch's window: the half-inning card has had its moment)
+      if (win && win.count.b === 0 && win.count.s === 0) this.pitches = []   // (a new plate appearance: a clean zone)
       if (s) this.s = this.r && !this.r.applied ? this.s : s
       this.win = win; this.until = until
     },
@@ -133,7 +134,8 @@ const flyDur = r => {
 // ── Cameras ──────────────────────────────────────────────────────────────────
 // cyF: where the lens's middle sits, a share of the canvas's height (this screen has no title bar or pads)
 // (the lens scales with the picture's height on a wide screen, so a computer sees the same framing with more at the sides)
-function cam(view, o, cyF) { const C = camOf(view, o); C.F = o.F * Math.min(view.w / 360, view.h / 640); C.vx = view.w / 2; C.cy = Math.round(view.h * cyF); return C }
+// (o.fov: the widest the lens may go across, tan of the half-angle: the high cameras show only the park that's built)
+function cam(view, o, cyF) { const C = camOf(view, o); C.F = o.F * Math.min(view.w / 360, view.h / 640); if (o.fov) C.F = Math.max(C.F, view.w / 2 / o.fov); C.vx = view.w / 2; C.cy = Math.round(view.h * cyF); return C }
 // THE PLATE CAMERA, both players' (the established games' view): low behind the plate, a long lens, the zone big in the
 // middle of the picture (about half the width of a phone) with the pitcher out beyond it. No catcher in the way: his
 // mitt shows where he sets up. The hitter stands at the side of the frame.
@@ -142,13 +144,13 @@ const pitCam = (view, hand) => cam(view, { x: hand > 0 ? -0.62 : 0.62, y: 2.7, z
 // the broadcast's high angle from behind home, turned toward the ball (in 2.5-degree steps, so the park bakes once a play)
 function playCam(view, phi) {
   const yaw = Math.round(clamp(phi * 0.55, -26, 26) / 2.5) * 2.5 * Math.PI / 180, D = 15
-  return cam(view, { x: -Math.sin(yaw) * D, y: 15, z: -Math.cos(yaw) * D, yaw, pitch: 0.5, F: 330 }, 0.64)
+  return cam(view, { x: -Math.sin(yaw) * D, y: 15, z: -Math.cos(yaw) * D, yaw, pitch: 0.5, F: 330, fov: 0.62 }, 0.64)
 }
 
 // the trot: low behind third, looking across the diamond at second and in at the plate
 function trotCam(view, a) {
   const k = a < 3.6 ? 0 : 1
-  return k ? cam(view, { x: 3.6, y: 1.5, z: -3.5, yaw: -0.74, pitch: 0.05, F: 330 }, 0.5) : cam(view, { x: 6, y: 2.4, z: 10, yaw: -0.35, pitch: 0.05, F: 330 }, 0.5)
+  return k ? cam(view, { x: 3.6, y: 1.5, z: -3.5, yaw: -0.74, pitch: 0.05, F: 330, fov: 0.62 }, 0.5) : cam(view, { x: 6, y: 2.2, z: 10, yaw: -0.29, pitch: 0.04, F: 520, fov: 0.42 }, 0.55)
 }
 
 // ── Where the ball is ────────────────────────────────────────────────────────
