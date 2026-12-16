@@ -58,7 +58,8 @@ export function startRailLayer() {
   started = true
   apply()
   new MutationObserver(apply).observe(document.body, { childList: true })
-  setInterval(apply, 1500)
+  // (not while a Blacktop game is up: html.btlv-playing; there's no rail then, and the court gets every frame)
+  setInterval(() => { if (!document.documentElement.classList.contains('btlv-playing')) apply() }, 1500)
   // a tap in the nav (the bottom tabs, the new UI's dock, the top bar) is a
   // navigation even when the page doesn't change: the rail is requested again
   // (closed or not; lib/ads.js keeps it to once every 30 s)

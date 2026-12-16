@@ -23,7 +23,9 @@ const GRADE_COL = { PERFECT: GREEN, 'SLIGHTLY EARLY': AMBER, 'SLIGHTLY LATE': AM
 const SIDE_COL = ['#4da3ff', '#ff4d5e', '#c792ff']   // the scorebug's colours by side (the third man in King of the Hill: --t2)
 const METER_HOLD = 600, METER_FADE = 250       // after the release the meter stays this long where he stopped it, then fades
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
-const reduced = () => document.documentElement.classList.contains('bap-reduce-motion') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+// (the media query read once: asked of matchMedia it was a new query object every call, several a frame)
+const RMQ = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null : null
+const reduced = () => document.documentElement.classList.contains('bap-reduce-motion') || !!RMQ?.matches
 
 // setup: { teams, levels (per player: a CPU level, null for the person), me (index), looks (per player:
 //          { label, photo, faceCenter }), seed }
@@ -57,7 +59,8 @@ export function createEngine({ setup, els, on, net = null }) {
   // the person's hands: the stick, the two buttons (down now / tapped since the last tick / must be let go first), and
   // the flicks of the small stick that haven't gone into a tick yet (dq: [x, y] each, a dribble move)
   // (ts, tj: the right stick flicked down (a swipe at the ball) or up (a jump) without the ball, since the last tick)
-  const H = { mx: 0, my: 0, a: false, b: false, ta: false, tb: false, na: false, nb: false, aT0: 0, aUp: 0, dq: [], ts: false, tj: false }
+  // (edge: a press, a release or a flick since the last frame: frame() may run the next tick early for it)
+  const H = { mx: 0, my: 0, a: false, b: false, ta: false, tb: false, na: false, nb: false, aT0: 0, aUp: 0, dq: [], ts: false, tj: false, edge: false }
   // the shot meter, timed on this device
   // (rel: where he stopped it, kept on the screen for a moment after the release; side: which side of him it's drawn)
   const meter = { on: false, t0: 0, spec: null, read: 0, q: null, grade: null, gradeAt: 0, gradeGood: false, rel: null, side: 0 }
@@ -110,7 +113,8 @@ export function createEngine({ setup, els, on, net = null }) {
   let cam = null, camY = null, camPx = 0, camPy = 0, worldW = 0, worldH = 0
   function resize() {
     const r = els.court.getBoundingClientRect()
-    dpr = Math.min(3, window.devicePixelRatio || 1)
+    // (2 at most: a 3x phone filled 2.25 times the pixels a frame for a picture the eye can't tell apart)
+    dpr = Math.min(2, window.devicePixelRatio || 1)
     w = r.width; h = r.height; k = h / COURT.H
     if (COURT.W * k > w + 1) k *= PHONE_ZOOM
     worldW = COURT.W * k; worldH = COURT.H * k
@@ -534,8 +538,22 @@ export function createEngine({ setup, els, on, net = null }) {
   // a beat behind the referee and this device's own player is where this device has him
   // this device's own man is drawn a part of a tick ahead (as far again as he went in the last one), not a part of
   // a tick behind: what the thumb does shows at once, and the others still glide between their ticks
+  // His next step is read off the stick as it is this frame (the step's own movement on a stand-in for him: moveLocal),
+  // so a new way on the stick or the keys shows the frame it's made, not at the next tick (up to a tick, 28 ms,
+  // later; three frames on a 120 Hz screen). Off his own feet (a post-up, a pivot, a jump, between plays) it's the
+  // last step carried on, as before
+  const GA = { p: null, ev: [] }
   function ahead(i, a) {
-    const p = s.players[i], dx = p.x - prev[i * 2], dy = p.y - prev[i * 2 + 1]
+    const p = s.players[i]
+    let dx = p.x - prev[i * 2], dy = p.y - prev[i * 2 + 1]
+    if (s.phase === 'live' && !p.out && !p.post && !p.pick && p.act !== 'jump' && p.act !== 'land' && !(online && NB.jmp)) {
+      const P = s.players, ev = s.events, g = GA.p = Object.assign(GA.p ?? {}, p)
+      // (online: his own move as this device has it, the step's word on it a beat behind: onlineTick mvLoad)
+      if (online && NB.mv.hand != null) { for (const f of MVF) g[f] = NB.mv[f]; if (!NB.mv.burst) g.bs = 0 }
+      s.events = GA.ev; P[i] = g
+      try { moveLocal(s, i, { mx: H.mx, my: H.my }, online ? 0.2 : Infinity) } catch { g.x = p.x + dx; g.y = p.y + dy } finally { P[i] = p; s.events = ev; GA.ev.length = 0 }
+      if (Number.isFinite(g.x) && Number.isFinite(g.y)) { dx = g.x - p.x; dy = g.y - p.y }
+    }
     if (dx * dx + dy * dy < 1.44) { DX[i] = p.x + dx * a; DY[i] = p.y + dy * a } else { DX[i] = p.x; DY[i] = p.y }
   }
   // wire 3: each other man drawn nearly as he is now: his own device's latest word on him carried on the way he was
@@ -845,6 +863,18 @@ export function createEngine({ setup, els, on, net = null }) {
   const kingOf = () => (koth() && s.mustClear == null ? idxOf(s.king) : -1)
   const clearerOf = clearer
   const ovl = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
+  // (the same with the boxes as plain numbers, and a box o grown by g each side: nothing made for it, every frame)
+  const ovr = (x0, y0, x1, y1, b0, b1, b2, b3) => Math.max(0, Math.min(x1, b2) - Math.max(x0, b0)) * Math.max(0, Math.min(y1, b3) - Math.max(y0, b1))
+  const ovn = (x0, y0, x1, y1, o, g = 0) => ovr(x0, y0, x1, y1, o[0] - g, o[1] - g, o[2] + g, o[3] + g)
+  // the font strings and the names' widths, made once (a new string and a measure every frame were the frame's garbage)
+  const FONTS = []
+  const fontOf = fs => FONTS[fs] ?? (FONTS[fs] = `${fs}px ${FONT}`)
+  // each man's name tag (as it is, UP NEXT, LEFT) and its width at a font size (measured again when a font comes in)
+  const NMS = setup.looks.map(l => { const b = String(l.label ?? '').toUpperCase(); return [b, b + ' (UP NEXT)', b + ' (LEFT)'] })
+  const NMW = new Float64Array(N * 3).fill(-1), NMF = new Int16Array(N * 3)
+  const nameW = (i, v, fs) => { const j = i * 3 + v; if (NMF[j] !== fs || NMW[j] < 0) { NMF[j] = fs; NMW[j] = ctx.measureText(NMS[i][v]).width } return NMW[j] }
+  const fontsIn = () => NMW.fill(-1)
+  document.fonts?.addEventListener?.('loadingdone', fontsIn)
   const rr = (x, y, ww, hh, r) => { ctx.beginPath(); ctx.roundRect(x, y, ww, hh, r) }
   // where a ball at (x, y, z) feet is drawn: [x px, y px, size]
   const BP = [0, 0, 1, 0]
@@ -1041,7 +1071,7 @@ export function createEngine({ setup, els, on, net = null }) {
       const t = tiles[face], hh = rc[3] - rc[1]
       rr(rc[0] + 1, rc[1] + 1, hh - 2, hh - 2, 2); ctx.fillStyle = t.bg; ctx.fill()
       if (t.line) { ctx.lineWidth = 1; ctx.strokeStyle = t.line; ctx.stroke() }
-      ctx.font = `${Math.round(hh * 0.74)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = t.fg
+      ctx.font = fontOf(Math.round(hh * 0.74)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = t.fg
       ctx.fillText(t.text, rc[0] + hh / 2, (rc[1] + rc[3]) / 2 + 0.5)
       x0 += hh
     } else if (face >= 0) {
@@ -1054,7 +1084,7 @@ export function createEngine({ setup, els, on, net = null }) {
       ctx.restore()
       x0 += hh
     } else if (!fill) { ctx.fillStyle = col; ctx.fillRect(rc[0], rc[1], 2, rc[3] - rc[1]) }
-    ctx.font = `${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.font = fontOf(fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.fillStyle = fill ? '#05070a' : mine ? '#fff' : 'rgba(243,246,248,.9)'
     ctx.fillText(text, (x0 + rc[2]) / 2 + (fill || face >= 0 ? 0 : 1), (rc[1] + rc[3]) / 2 + 0.5)
   }
@@ -1286,6 +1316,10 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   let tk0 = 30
   const BARS = [], BAR_OF = [], DOTS = [], CHOICE = new Int8Array(N), TABY = new Int8Array(N), MSIDE = []
+  // (kept from frame to frame, filled in place: the draw order, each man's square and name bar, the name's places)
+  const ORD = new Array(N).fill(0), DEP = new Float64Array(N), NAMES = new Array(N).fill(0)
+  const DOTP = Array.from({ length: N }, () => [0, 0, 0, 0, 0]), BARP = Array.from({ length: N }, () => [0, 0, 0, 0])
+  const CX = new Float64Array(8), CY = new Float64Array(8)
   function draw(now) {
     const a = clamp(acc / STEP, 0, 1), P = s.players
     const dt = clamp(now - lastDraw, 0, 100); lastDraw = now
@@ -1333,7 +1367,9 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     // players, the far ones first, by where their feet are (and a man in the air over the men on the floor)
     const depth = i => DY[i] + FIG[i].air * 30
-    const order = P.map((_, i) => i).sort((i, j) => depth(i) - depth(j))
+    // (in place, the same order a stable sort gives: no new array a frame)
+    const order = ORD
+    for (let i = 0; i < N; i++) { DEP[i] = depth(i); let j = i; while (j > 0 && DEP[order[j - 1]] > DEP[i]) { order[j] = order[j - 1]; j-- } order[j] = i }
     // the ball first (where it is, how it turns), then everyone and it in the order things stand off the floor (below)
     let bx, by, bsc, gx, gy, bz, key
     const carry = holder >= 0 ? holder : b.st === 'shot' && b.kind === 'dunk' && b.from >= 0 && FIG[b.from].ball ? b.from : -1
@@ -1444,7 +1480,8 @@ export function createEngine({ setup, els, on, net = null }) {
       // (his own ball: under him on the dribble and held low, over him once it's up at his head)
       const mine = !ballDone && i === carry, high = mine && ballZ >= 6
       if (mine && !high) { drawBall(BX, BY, bsc, GX, GY, bz, false); ballDone = true }
-      DOTS.push([f.x - f.hs, f.cy - f.hs, f.x + f.hs, f.cy + f.hs, i])
+      const dot = DOTP[i]; dot[0] = f.x - f.hs; dot[1] = f.cy - f.hs; dot[2] = f.x + f.hs; dot[3] = f.cy + f.hs; dot[4] = i
+      DOTS.push(dot)
       if (import.meta.env.DEV) LAY.dots[i] = [f.x, f.cy, f.hs]
       // the man sitting out (King of the Hill): at the side, a touch faded
       if (P[i].out) ctx.globalAlpha = 0.72
@@ -1480,8 +1517,9 @@ export function createEngine({ setup, els, on, net = null }) {
     }
     // the names: under each man, or over him, or beside him: wherever they don't sit on another man or name
     BARS.length = 0; BAR_OF.length = 0
-    const names = [me, ...order.filter(i => i !== me)]
-    ctx.font = `${fsN}px ${FONT}`
+    const names = NAMES
+    names[0] = me; for (let j = 0, n = 1; j < N; j++) if (order[j] !== me) names[n++] = order[j]
+    ctx.font = fontOf(fsN)
     const bh = Math.round(fsN * 1.24)
     const clearTag = clearer >= 0 && !cut(clearer)
     for (const i of names) {
@@ -1489,32 +1527,30 @@ export function createEngine({ setup, els, on, net = null }) {
       const cx = FIG[i].x, cy = FIG[i].cy, hs = FIG[i].hs
       const im = imgs[i], face = tiles[i] || (im && im.complete && im.naturalWidth) ? i : -1
       // (the man sitting out: UP NEXT with his name)
-      const nm = setup.looks[i].label.toUpperCase() + (s.gone?.[i] ? ' (LEFT)' : P[i].out && s.phase !== 'over' ? ' (UP NEXT)' : ''), bw = ctx.measureText(nm).width + 10 + (face >= 0 ? bh : 0)
+      const nv = s.gone?.[i] ? 2 : P[i].out && s.phase !== 'over' ? 1 : 0, nm = NMS[i][nv], bw = nameW(i, nv, fsN) + 10 + (face >= 0 ? bh : 0)
       const crown = i === king ? tk * 0.36 : 0
-      const C = [
-        [cx - bw / 2, cy + hs + 1],                                   // under him
-        [cx - bw / 2, cy - hs - 1 - bh - crown],                      // over him
-        [cx + hs + 3, cy - bh / 2],                                   // to his right
-        [cx - hs - 3 - bw, cy - bh / 2],                              // to his left
-        [cx - hs, cy + hs + 1], [cx + hs - bw, cy + hs + 1],          // under him, leaning right or left
-        [cx - hs, cy - hs - 1 - bh - crown], [cx + hs - bw, cy - hs - 1 - bh - crown],
-      ]
+      // the places it can go (CX, CY: x0, y0 of each)
+      CX[0] = cx - bw / 2; CY[0] = cy + hs + 1                       // under him
+      CX[1] = cx - bw / 2; CY[1] = cy - hs - 1 - bh - crown          // over him
+      CX[2] = cx + hs + 3; CY[2] = cy - bh / 2                       // to his right
+      CX[3] = cx - hs - 3 - bw; CY[3] = cy - bh / 2                  // to his left
+      CX[4] = cx - hs; CY[4] = cy + hs + 1; CX[5] = cx + hs - bw; CY[5] = cy + hs + 1   // under him, leaning right or left
+      CX[6] = cx - hs; CY[6] = cy - hs - 1 - bh - crown; CX[7] = cx + hs - bw; CY[7] = cy - hs - 1 - bh - crown
       let pick = 0, bc = Infinity
-      for (let c = 0; c < C.length; c++) {
-        const x0 = clamp(C[c][0], L + 2, Rr - 2 - bw), y0 = clamp(C[c][1], camPy + 1, camPy + h - bh - 1)
-        const rc = [x0, y0, x0 + bw, y0 + bh]
+      for (let c = 0; c < 8; c++) {
+        const x0 = clamp(CX[c], L + 2, Rr - 2 - bw), y0 = clamp(CY[c], camPy + 1, camPy + h - bh - 1), x1 = x0 + bw, y1 = y0 + bh
         let cost = (c === 0 ? 0 : c === 1 ? 30 : c < 4 ? 90 : 60) - (CHOICE[i] === c ? 70 : 0)
-        for (const d of DOTS) if (d[4] !== i) cost += ovl(rc, d) * 2
-        for (const o of BARS) cost += ovl(rc, [o[0] - 2, o[1] - 2, o[2] + 2, o[3] + 2]) * 3
-        for (const o of marks) cost += ovl(rc, o) * 2
-        if (!ballCut) cost += ovl(rc, [bx - 9, by - 9, bx + 9, by + 9]) * 2
+        for (let d = 0; d < DOTS.length; d++) if (DOTS[d][4] !== i) cost += ovn(x0, y0, x1, y1, DOTS[d]) * 2
+        for (let o = 0; o < BARS.length; o++) cost += ovn(x0, y0, x1, y1, BARS[o], 2) * 3
+        for (let o = 0; o < marks.length; o++) cost += ovn(x0, y0, x1, y1, marks[o]) * 2
+        if (!ballCut) cost += ovr(x0, y0, x1, y1, bx - 9, by - 9, bx + 9, by + 9) * 2
         if (clearTag && i === clearer && (c === 1 || c > 5)) cost += 1e5    // TAKE IT BACK goes over him
-        cost += (Math.abs(x0 - C[c][0]) + Math.abs(y0 - C[c][1])) * 4
+        cost += (Math.abs(x0 - CX[c]) + Math.abs(y0 - CY[c])) * 4
         if (cost < bc) { bc = cost; pick = c }
       }
       CHOICE[i] = pick
-      const x0 = clamp(C[pick][0], L + 2, Rr - 2 - bw), y0 = clamp(C[pick][1], camPy + 1, camPy + h - bh - 1)
-      const rc = [x0, y0, x0 + bw, y0 + bh]
+      const x0 = clamp(CX[pick], L + 2, Rr - 2 - bw), y0 = clamp(CY[pick], camPy + 1, camPy + h - bh - 1)
+      const rc = BARP[i]; rc[0] = x0; rc[1] = y0; rc[2] = x0 + bw; rc[3] = y0 + bh
       BARS.push(rc); BAR_OF[i] = rc
       drawTag(rc, nm, fsN, colOf(i), i === me, i === me, face)
       // the dribble legs (stamina) of the man with the ball, while they aren't full: a thin bar under his name tag,
@@ -1524,7 +1560,7 @@ export function createEngine({ setup, els, on, net = null }) {
         ctx.fillStyle = 'rgba(5,7,10,.75)'; ctx.fillRect(rc[0], y, rc[2] - rc[0], 4)
         ctx.fillStyle = st < 0.35 ? AMBER : 'rgba(243,246,248,.9)'; ctx.fillRect(rc[0] + 1, y + 1, (rc[2] - rc[0] - 2) * st, 2)
       }
-      if (import.meta.env.DEV) LAY.bars[i] = rc
+      if (import.meta.env.DEV) LAY.bars[i] = rc.slice()
     }
     if (clearTag) {
       const cx = FIG[clearer].x, cy = FIG[clearer].cy - FIG[clearer].hs - 2
@@ -1638,6 +1674,9 @@ export function createEngine({ setup, els, on, net = null }) {
     const dt = Math.min(120, t - last); last = t
     if (!paused) {
       clockNow += dt; acc += dt
+      // a press, a release or a dribble move since the last frame, with the next tick due inside half a tick: that tick
+      // runs now, this frame, not the next one (practice: a frame sooner on the screen; the next tick waits the time back)
+      if (H.edge) { H.edge = false; if (!online && acc >= STEP * 0.5 && acc < STEP) { tick(); acc -= STEP } }
       let n = 0
       while (acc >= STEP && n++ < 5) { if (online) onlineTick(); else tick(); acc -= STEP }
       if (acc >= STEP) acc = 0
@@ -1649,7 +1688,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
 
   // ── the stick (it appears where the thumb lands) and the buttons ────────────────────────────────
-  const stick = { id: null, ox: 0, oy: 0, rect: null }
+  const stick = { id: null, ox: 0, oy: 0, rect: null, raw: false }
   const R = 46
   const setKnob = (ox, oy, dx, dy, on) => {
     els.base.style.transform = `translate(${ox}px, ${oy}px)`; els.knob.style.transform = `translate(${ox + dx}px, ${oy + dy}px)`
@@ -1660,14 +1699,17 @@ export function createEngine({ setup, els, on, net = null }) {
     const r = els.pad.getBoundingClientRect()                       // read once a touch, not on every move
     if (e.clientX - r.left > r.width * 0.56) return
     e.preventDefault()
-    stick.id = e.pointerId; stick.rect = r; stick.ox = e.clientX - r.left; stick.oy = e.clientY - r.top
+    stick.id = e.pointerId; stick.rect = r; stick.ox = e.clientX - r.left; stick.oy = e.clientY - r.top; stick.raw = false
     els.pad.setPointerCapture?.(e.pointerId)
     G.reset()
     if (ONE) feedG(performance.now(), 0, 0)                          // (where the thumb landed: the stick's middle)
     setKnob(stick.ox, stick.oy, 0, 0, true)
   }
+  // (the stick is read off pointerrawupdate where there is one: every sample as it comes, not once a frame; a
+  // pointermove for the same thumb after that is the same sample again)
   const padMove = e => {
     if (e.pointerId !== stick.id) return
+    if (e.type === 'pointerrawupdate') stick.raw = true; else if (stick.raw) return
     // (the thumb's in-between places this frame too: a quick pump or snap can fall between two frames)
     if (ONE) {
       const co = e.getCoalescedEvents?.()
@@ -1722,7 +1764,7 @@ export function createEngine({ setup, els, on, net = null }) {
   const press = (key, down) => {
     if (down) {
       if (H[key]) return
-      H[key] = true; H['t' + key] = true; H['n' + key] = false
+      H[key] = true; H['t' + key] = true; H['n' + key] = false; H.edge = true
       if (key === 'a') H.aT0 = stamp()
       if (online) {
         NB.n['abc'.indexOf(key)]++
@@ -1732,7 +1774,7 @@ export function createEngine({ setup, els, on, net = null }) {
     } else {
       if (!H[key]) return
       H[key] = false; H['n' + key] = false
-      if (key === 'a') { H.aUp = stamp(); letGo(H.aUp) }
+      if (key === 'a') { H.aUp = stamp(); letGo(H.aUp); H.edge = true }
     }
     els.btn[key].classList.toggle('is-down', down)
   }
@@ -1750,15 +1792,17 @@ export function createEngine({ setup, els, on, net = null }) {
   // rolled a quarter turn or so round from there is another one (early in a move, the game makes it a spin). Which
   // move a flick is, the game says (where it points, the basket being forward, and the hand the ball is in): the
   // screen only sends the way it pointed. Without the ball: down is a swipe at it (on defense), up a jump.
-  const DS = { id: null, ox: 0, oy: 0, r: 26, sc: 1, on: false, fx: 0, fy: 0, kt: 0 }
+  const DS = { id: null, ox: 0, oy: 0, r: 26, sc: 1, on: false, fx: 0, fy: 0, kt: 0, raw: false }
   const SPIN_COS = Math.cos(T.spinTurn * Math.PI / 180)
   // (sp: the stick rolled round that way: the spin)
   const flick = (x, y, sp = 0) => {
     H.dq.push([x, y, sp]); if (H.dq.length > MOVE_KEEP) H.dq.shift()
+    H.edge = true
     if (online) { NB.n[2]++; NB.d.push(sp ? [r2(x), r2(y), sp] : [r2(x), r2(y)]); if (NB.d.length > MOVE_KEEP) NB.d.shift(); NB.dT = NB.lt; sendNow() }
   }
   const tap = steal => {
     if (steal) H.ts = true; else H.tj = true
+    H.edge = true
     if (online) { NB.n[steal ? 3 : 4]++; if (steal) swipeNow(); else jumpNow(); sendNow() }
   }
   // online: his own swipe and his own jump show the moment he makes them, if the referee will take them (the same
@@ -1801,6 +1845,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   const dsMove = e => {
     if (e.pointerId !== DS.id) return
+    if (e.type === 'pointerrawupdate') DS.raw = true; else if (DS.raw) return
     let dx = e.clientX - DS.ox, dy = e.clientY - DS.oy
     const d = Math.hypot(dx, dy)
     if (d > DS.r) { dx *= DS.r / d; dy *= DS.r / d }
@@ -1811,7 +1856,7 @@ export function createEngine({ setup, els, on, net = null }) {
     if (DS.id != null) return
     e.preventDefault(); e.stopPropagation()
     const r = els.ds.getBoundingClientRect()                        // (it's scaled with the buttons on a phone on its side)
-    DS.id = e.pointerId; DS.ox = e.clientX; DS.oy = e.clientY; DS.sc = r.width / (els.ds.offsetWidth || r.width); DS.r = r.width * 0.3
+    DS.id = e.pointerId; DS.ox = e.clientX; DS.oy = e.clientY; DS.raw = false; DS.sc = r.width / (els.ds.offsetWidth || r.width); DS.r = r.width * 0.3
     els.ds.setPointerCapture?.(e.pointerId); els.ds.classList.add('is-on')
     // without the ball the pad is one button: STEAL on defense (a touch anywhere on it)
     const b = s.ball
@@ -1901,9 +1946,11 @@ export function createEngine({ setup, els, on, net = null }) {
   const vis = () => { paused = !online && (document.hidden || pausedBy); last = performance.now() }
   let pausedBy = false
 
+  const RAW = typeof window !== 'undefined' && 'onpointerrawupdate' in window
   els.pad.addEventListener('pointerdown', padDown); els.pad.addEventListener('pointermove', padMove)
   els.pad.addEventListener('pointerup', padUp); els.pad.addEventListener('pointercancel', padUp)
-  if (els.ds) { els.ds.addEventListener('pointerdown', dsDown); els.ds.addEventListener('pointermove', dsMove); els.ds.addEventListener('pointerup', dsUp); els.ds.addEventListener('pointercancel', dsUp) }
+  if (RAW) els.pad.addEventListener('pointerrawupdate', padMove)
+  if (els.ds) { els.ds.addEventListener('pointerdown', dsDown); els.ds.addEventListener('pointermove', dsMove); els.ds.addEventListener('pointerup', dsUp); els.ds.addEventListener('pointercancel', dsUp); if (RAW) els.ds.addEventListener('pointerrawupdate', dsMove) }
   window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); window.addEventListener('blur', blur)
   document.addEventListener('visibilitychange', vis)
   const ro = new ResizeObserver(() => { resize(); camera(1e6); if (stick.id == null) rest() }); ro.observe(els.court)
@@ -1990,11 +2037,12 @@ export function createEngine({ setup, els, on, net = null }) {
       scout?.destroy()
       dead = true; cancelAnimationFrame(raf); ro.disconnect()
       els.pad.removeEventListener('pointerdown', padDown); els.pad.removeEventListener('pointermove', padMove)
-      els.pad.removeEventListener('pointerup', padUp); els.pad.removeEventListener('pointercancel', padUp)
-      if (els.ds) { els.ds.removeEventListener('pointerdown', dsDown); els.ds.removeEventListener('pointermove', dsMove); els.ds.removeEventListener('pointerup', dsUp); els.ds.removeEventListener('pointercancel', dsUp) }
+      els.pad.removeEventListener('pointerup', padUp); els.pad.removeEventListener('pointercancel', padUp); els.pad.removeEventListener('pointerrawupdate', padMove)
+      if (els.ds) { els.ds.removeEventListener('pointerdown', dsDown); els.ds.removeEventListener('pointermove', dsMove); els.ds.removeEventListener('pointerup', dsUp); els.ds.removeEventListener('pointercancel', dsUp); els.ds.removeEventListener('pointerrawupdate', dsMove) }
       clearTimeout(DS.kt); clearTimeout(DS.ht); clearTimeout(DS.kh)
       window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); window.removeEventListener('blur', blur)
       document.removeEventListener('visibilitychange', vis)
+      document.fonts?.removeEventListener?.('loadingdone', fontsIn)
       for (const [el, d, u] of btnHandlers) { el.removeEventListener('pointerdown', d); el.removeEventListener('pointerup', u); el.removeEventListener('pointercancel', u) }
     },
   }

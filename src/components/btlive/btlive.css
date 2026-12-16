@@ -22,6 +22,8 @@
 .btlv .btlv-t0 { --tc: var(--t0); } .btlv .btlv-t1 { --tc: var(--t1); } .btlv .btlv-t2 { --tc: var(--t2); }
 .btlv-tag { font-size: 13px; letter-spacing: 2.4px; color: var(--muted); }
 html.btlv-playing, html.btlv-playing body { overflow: hidden; overscroll-behavior: none; }
+/* while a game is up nothing else on the page moves or repaints under it (the holiday snow and frost: lib/xmas.js) */
+html.btlv-playing .xm-snow, html.btlv-playing .xm-top { display: none; }
 
 /* ── the practice menu ─────────────────────────────────────────────────────────────────────────── */
 .btlv-menu-head { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; height: calc(54px + var(--sat)); padding: var(--sat) 12px 0; border-bottom: 1px solid var(--line); flex: none; }

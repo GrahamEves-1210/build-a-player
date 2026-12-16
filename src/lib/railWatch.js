@@ -121,7 +121,9 @@ export function startRailWatch() {
   window.addEventListener('resize', soon)
   window.addEventListener('orientationchange', soon)
   window.visualViewport?.addEventListener('resize', soon)
-  setInterval(measure, 1000)
+  // (not while a Blacktop game is up: html.btlv-playing; its rails are down and a read of the page's boxes each second
+  // forced a layout in the middle of the court's frames)
+  setInterval(() => { if (!root.classList.contains('btlv-playing')) measure() }, 1000)
   // html.pw-rail: Playwire's own bottom rail is up (an [id^="pw-oop"] box, data-pw-status="loaded", "bottom" in its inline style).
   // index.css read that with html:has(... [style*="bottom"]): a rule on the style attribute made every inline style the page
   // writes, each frame of a wheel, a drag or an animation, cost a check of the whole page. The same test here, kept up to
