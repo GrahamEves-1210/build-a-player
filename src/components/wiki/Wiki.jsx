@@ -4,6 +4,7 @@ import './wiki.css'
 import { PAGES, SEARCH_INDEX, POOLS, useLazyPools } from './WikiPages'
 import { fmtDate } from '../RatingsTable'
 import SiteFooter from '../SiteFooter'
+import { NEW_WORDMARK, WM_LINE } from '../../lib/wordmark'
 
 // The Build-A-Player Wiki: its own page, with its own header, search and page
 // list, and none of the game's chrome. Pages live at /wiki and
@@ -89,7 +90,11 @@ export default function Wiki({ onExit }) {
       <header className="wk-top">
         <a className="wk-brand" href="/wiki" onClick={e => { e.preventDefault(); go('main') }}>
           <img src="/bap-mark.webp" alt="" />
-          <b>Build-A-Player</b><span>Wiki</span>
+          {/* (the website: the name in the owner's new lettering, lib/wordmark.js; the app keeps it in type) */}
+          {NEW_WORDMARK
+            ? <img className="wk-brand-wm" src={WM_LINE.src} srcSet={WM_LINE.srcSet} sizes={WM_LINE.sizes} width={WM_LINE.w} height={WM_LINE.h} alt="Build-A-Player" draggable={false} />
+            : <b>Build-A-Player</b>}
+          <span>Wiki</span>
         </a>
         <div className="wk-search">
           <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search" aria-label="Search the wiki"

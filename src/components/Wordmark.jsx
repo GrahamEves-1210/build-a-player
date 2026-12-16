@@ -1,3 +1,5 @@
+import { NEW_WORDMARK, WM_LINE, WM_STACK } from '../lib/wordmark'
+
 // The BUILD-A-PLAYER wordmark as Home sets it (the owner, 2026-11-13): the hand-set gaps from the L to the P (lib: app-game.css
 // .bap-wm and .ag-wordmark, in em so it keeps its shape at every size). Every place the name is set in type uses it; the place
 // sets the size and the colours. tail: what follows -A- (basketball's B<HoopU />CKET), else PLAYER. emStyle: -A-'s own colour
@@ -8,13 +10,25 @@
 // (owner 11-25: the logo is one picture used everywhere, so it can never set differently from one screen to the next. The
 // pictures are the spin screen's nav wordmark cut out (public/wordmark/*-m.webp); app-game.css .bap-wm--img sizes them by
 // the place's font-size. tail (basketball's BUCKET) picks Build-A-Bucket; soccer's grey -A- shows wherever soccer's on)
-export default function Wordmark({ tail = null }) {
+// (owner 12-16: the website's is his new BUILD A PLAYER lettering, lib/wordmark.js: one line, or stack for the two-line
+// cut where there's height for it; sizes: how wide the place draws it, when that's over 220px. The app keeps the
+// picture it had. Soccer keeps its own picture and baseball the one it had, football's old one (.wmi--was):
+// app-game.css shows the right one by the sport on the page, as it did.)
+export default function Wordmark({ tail = null, stack = false, sizes = null }) {
   if (tail) return (
     <span className="bap-wm bap-wm--img"><img className="wmi wmi--bucket" src="/wordmark/bucket-m.webp" alt="Build-A-Bucket" draggable={false} /></span>
   )
-  return (
+  if (!NEW_WORDMARK) return (
     <span className="bap-wm bap-wm--img">
       <img className="wmi wmi--nfl" src="/wordmark/nfl-m.webp" alt="Build-A-Player" draggable={false} />
+      <img className="wmi wmi--soccer" src="/wordmark/soccer-m.webp" alt="Build-A-Player" draggable={false} />
+    </span>
+  )
+  const pic = stack ? WM_STACK : WM_LINE
+  return (
+    <span className={`bap-wm bap-wm--img${stack ? ' bap-wm--stack' : ''}`}>
+      <img className="wmi wmi--nfl wmi--new" src={pic.src} srcSet={pic.srcSet} sizes={sizes ?? pic.sizes} width={pic.w} height={pic.h} alt="Build-A-Player" draggable={false} />
+      <img className="wmi wmi--was" src="/wordmark/nfl-m.webp" width="2400" height="180" loading="lazy" alt="Build-A-Player" draggable={false} />
       <img className="wmi wmi--soccer" src="/wordmark/soccer-m.webp" alt="Build-A-Player" draggable={false} />
     </span>
   )

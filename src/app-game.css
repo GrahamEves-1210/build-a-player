@@ -7771,6 +7771,19 @@ html.is-soccer .bap-wm--img .wmi--nfl, [data-sport="soccer"] .bap-wm--img .wmi--
 html.is-soccer .bap-wm--img .wmi--soccer, [data-sport="soccer"] .bap-wm--img .wmi--soccer, .ag-home--soccer .bap-wm--img .wmi--soccer { display: inline-block; }
 /* (Home: a hair of room above and below, as the type had) */
 .ag-home .ag-wordmark .bap-wm--img { margin: .15em 0 .19em; }
+/* The website's lettering is the owner's new BUILD A PLAYER art (12-16; public/brand/wordmark/, lib/wordmark.js,
+   components/Wordmark.jsx; the app never draws it). The same cap height as the picture it replaces: the art is cut with
+   a 3px margin on a 145px picture (the letters 139px), so the picture is .7021em x 145/139 tall, that margin under
+   the baseline. It's football's, and the name's wherever it stands by itself: soccer keeps its own picture (the
+   rules above hide .wmi--nfl there), and baseball, which never had one of its own, keeps the picture it had
+   (.wmi--was, football's old one). */
+.bap-wm--img .wmi--new { height: .7324em; margin: -.0152em 0; }   /* (the margins take the cut's own margin back: the box is the old picture's, to the pixel) */
+.bap-wm--img .wmi--was { display: none; }
+.bap-wm--stack .wmi--new { height: 2.4em; margin: 0; }   /* (the two-line cut, Wordmark's `stack`: about three and a half times the line's height) */
+html.is-baseball .bap-wm--img .wmi--new, [data-sport="baseball"] .bap-wm--img .wmi--new, .ag-home--baseball .bap-wm--img .wmi--new { display: none; }
+html.is-baseball .bap-wm--img .wmi--was, [data-sport="baseball"] .bap-wm--img .wmi--was, .ag-home--baseball .bap-wm--img .wmi--was { display: inline-block; }
+/* (the classic look's Home title, SplashScreen: the letters as tall as the Impact they replace, whose capitals are .79em) */
+.splash-title .bap-wm--img { font-size: 1.126em; }
 /* Salary Cap cards: a FotMob face (headshots/soccer/fmr-*.webp, smaller and lower on ESPN's canvas) zoomed from its foot so it
    sits like the ESPN photos beside it (owner 11-25: soccer faces not centred on the cards) */
 .sc-card .sc-card-headshot[src*="/soccer/fmr-"] { object-position: 50% 82%; transform: scale(1.16); transform-origin: 50% 60%; }   /* (the face, 57% down the photo, held in the middle of the visible box at any shape) */
