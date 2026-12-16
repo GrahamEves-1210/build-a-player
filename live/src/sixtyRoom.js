@@ -380,6 +380,8 @@ export class SixtyRoom {
     const el = swingEl({ el: m.el, recvAt: now, goAt: F.go, rtt: x.rtt, plateMs: F.plateMs })
     if (el == null) return
     F.swing = { el }
+    // (the swing he chose with the press: the button he hit, CONTACT or POWER; the call's own when he didn't say)
+    if (m.sw === 'contact' || m.sw === 'power') F.bc = { ...F.bc, swing: m.sw }
     if (F.timer) { clearTimeout(F.timer); this.timers.delete(F.timer) }
     F.timer = this.later(() => this.resolveNow(F.pn), F.plateAt - now)
   }

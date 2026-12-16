@@ -220,7 +220,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   }, [fin]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { const on = () => setDesk(isDesk()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
-  useEffect(() => { loadSfx(['sx-crack', 'sx-crack2', 'sx-tip', 'sx-mitt', 'sx-glove', 'sx-bag', 'sx-crowd', 'sx-applause']); document.documentElement.classList.add('sx-live'); return () => document.documentElement.classList.remove('sx-live') }, [])
+  useEffect(() => { loadSfx(['sx-crack', 'sx-crack2', 'sx-mitt', 'sx-crowd', 'sx-crowd-bed']); document.documentElement.classList.add('sx-live'); return () => document.documentElement.classList.remove('sx-live') }, [])
 
   // ── the canvas: one loop while the screen is up (the browser stops it when the tab is hidden) ──
   useEffect(() => {

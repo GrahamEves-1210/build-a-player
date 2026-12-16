@@ -433,18 +433,19 @@ const SAMPLED = {
   'snd-badge': S => smp(S, 'badge', { gain: 0.9 }),
   'snd-nope': S => smp(S, 'nope', { gain: 0.75 }),
   'snd-pizzi': S => smp(S, 'pizzi', { gain: 0.95 }),
-  // SIXTY FEET's ballpark (loadSfx): the bat (squared up / not), the catcher's mitt, a foul off the bat, a foul tip,
-  // a fielder's glove, spikes on the bag, the swing and the release, the crowd getting up (no crowd under a victory)
-  'sx-crack': S => smp(S, 'sx-crack', { gain: 0.95, jitter: 0.03 }) && (smp(S, 'punchm', { gain: 0.3, at: 0.003 }), true),
-  'sx-crack-s': S => smp(S, 'sx-crack2', { gain: 0.75, jitter: 0.04 }),
-  'sx-foul': S => smp(S, 'sx-crack2', { gain: 0.6, rate: 1.08, jitter: 0.04 }),
-  'sx-tip': S => smp(S, 'sx-tip', { gain: 0.6, jitter: 0.05 }),
-  'sx-mitt': S => smp(S, 'sx-mitt', { gain: 0.8, jitter: 0.04 }),
-  'sx-glove': S => smp(S, 'sx-glove', { gain: 0.6, jitter: 0.04 }),
-  'sx-bag': S => smp(S, 'sx-bag', { gain: 0.45, jitter: 0.05 }),
+  // SIXTY FEET's ballpark (loadSfx; public/sfx/LICENSE-sixty.txt): the wooden bat (squared up / not), a foul off it,
+  // the catcher's mitt, a fielder's glove (the same leather, softer), the swing and the release, the crowd's swell
+  // on a big moment and its murmur at the half (no crowd under a victory sound)
+  'sx-crack': S => smp(S, 'sx-crack', { gain: 0.9, jitter: 0.03 }),
+  'sx-crack-s': S => smp(S, 'sx-crack2', { gain: 0.65, jitter: 0.04 }),
+  'sx-foul': S => smp(S, 'sx-crack2', { gain: 0.5, rate: 1.06, jitter: 0.04 }),
+  'sx-tip': S => smp(S, 'sx-crack2', { gain: 0.28, rate: 1.25, jitter: 0.05 }),
+  'sx-mitt': S => smp(S, 'sx-mitt', { gain: 0.7, jitter: 0.04 }),
+  'sx-glove': S => smp(S, 'sx-mitt', { gain: 0.4, rate: 0.92, jitter: 0.05 }),
   'sx-swing': S => smp(S, 'swoosh', { gain: 0.42, rate: 0.82, jitter: 0.05 }),
   'sx-release': S => smp(S, 'swoosh', { gain: 0.22, rate: 1.35, jitter: 0.05 }),
-  'sx-crowd': S => smp(S, 'sx-crowd', { gain: 0.55 }) && (smp(S, 'sx-applause', { gain: 0.32, at: 0.15 }), true),
+  'sx-crowd': S => smp(S, 'sx-crowd', { gain: 0.42 }),
+  'sx-crowd-bed': S => smp(S, 'sx-crowd-bed', { gain: 0.3 }),
 }
 SYNTH.back = SYNTH.tap
 SYNTH.close = SYNTH.tap

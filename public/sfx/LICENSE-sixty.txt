@@ -1,10 +1,13 @@
-SIXTY FEET's ballpark sounds (sx-*.wav): recorded sounds, all CC0 (public domain), from OpenGameArt.org.
-Each was cut to the one hit (or a 3-second stretch of the crowd), faded at the ends, levelled and saved as WAV.
+SIXTY FEET's ballpark sounds (sx-*.wav): recorded sounds, all CC0 (public domain), from Freesound.
+Each is cut to the one hit (or a few seconds of crowd), faded at the ends, levelled to the game's other sounds
+(one-shots peak at 0.8-0.9, like wood.wav and punchm.wav; the crowd at 0.6-0.8) and saved as WAV.
 
-  sx-crack.wav, sx-crack2.wav, sx-mitt.wav, sx-tip.wav, sx-glove.wav, sx-bag.wav
-      "100 CC0 metal and wood SFX" (wood_hit_02, wood_hit_01, wood_hammer_02, wood_hit_06, wood_hit_09, wood_misc_08)
-      https://opengameart.org/content/100-cc0-metal-and-wood-sfx  (CC0)
-  sx-crowd.wav
-      "Crowd Shouting/Speaking Ambience"  https://opengameart.org/content/crowd-shoutingspeaking-ambience  (CC0)
-  sx-applause.wav
-      "Applause in a large hall or church"  https://opengameart.org/content/applause-in-a-large-hall-or-church  (CC0)
+  sx-crack.wav, sx-crack2.wav  a wooden bat on a hard-hit ball, the first and second hits of three (field recording)
+      "Softball/Baseball Hit" by bowlingballout  https://freesound.org/people/bowlingballout/sounds/860786/  (CC0)
+  sx-mitt.wav  a ball into a glove, one quick smack
+      "Glove Catch 1 FF014.aif" by martinimeniscus  https://freesound.org/people/martinimeniscus/sounds/164499/  (CC0)
+  sx-crowd.wav  the crowd swelling after the crack of the bat, at a big-league park (14.05 s to 17.65 s of the recording)
+      "Crowd and field noise before and during homerun hit at MLB" by bmadore
+      https://freesound.org/people/bmadore/sounds/691975/  (CC0)
+  sx-crowd-bed.wav  a big-league crowd's murmur, 3 s (9.0 s to 12.0 s of the recording)
+      "MLB Crowd Cheer - 09032022.wav" by tylermyers1992  https://freesound.org/people/tylermyers1992/sounds/649156/  (CC0)

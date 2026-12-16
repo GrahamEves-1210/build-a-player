@@ -13,7 +13,8 @@
 //                                                   re-reads every slot with cleanSixty at the start
 //   call   { pn, pit: PitCall } | { pn, bat: BatCall }   the secret call for pitch pn (resolve.js typedefs); a second call
 //                                                   for the same pn replaces the first until both are locked
-//   swing  { pn, el }                              the press, ms from `go` (pointerdown.timeStamp on the synced clock)
+//   swing  { pn, el, sw? }                         the press, ms from `go` (pointerdown.timeStamp on the synced clock);
+//                                                   sw: 'contact'|'power', the swing chosen with the press (replaces the call's)
 //   ping   { c, r?, q? }                           c: the device's clock; r: its smoothed RTT; q: 'weak'|'good'|'excellent'
 //   spr    { c }                                   the answer to the room's `sp` probe
 //   emote  { e }                                   one of Blacktop's EMOTES (1 every 2 s a seat)
@@ -133,7 +134,8 @@ export function cleanClient(m) {
     }
     case 'swing': {
       const pn = int(m.pn, 1, 100000), el = num(m.el, -5000, 10000)
-      return pn != null && el != null ? { t: 'swing', pn, el } : null
+      // sw (optional, additive): the swing he chose with the press itself, CONTACT or POWER (the call's own otherwise)
+      return pn != null && el != null ? { t: 'swing', pn, el, sw: oneOf(m.sw, ['contact', 'power']) } : null
     }
     case 'ping': return num(m.c, 0, 1e15) != null ? { t: 'ping', c: m.c, r: num(m.r, 0, 10000), q: oneOf(m.q, NET_Q) } : null
     case 'spr': return num(m.c, 0, 1e15) != null ? { t: 'spr', c: m.c } : null

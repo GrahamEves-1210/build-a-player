@@ -85,7 +85,7 @@ export function makeStage({ me = 0, code = '' } = {}) {
       this.fxFor(this.r)
     },
     applyR() { if (this.r && !this.r.applied) { this.r.applied = true; this.s = this.r.after } },
-    half(m, at) { this.applyR(); this.pitches = []; this.halfCard = { at, inning: m.inning, half: m.half, score: m.score } },
+    half(m, at) { this.applyR(); this.pitches = []; this.fx.push('sx-crowd-bed'); this.halfCard = { at, inning: m.inning, half: m.half, score: m.score } },
     final(m, at) { this.applyR(); this.fin = { at, m } },
     // the sounds and haptics a result asks for (the host plays them as each moment comes)
     fxFor(r) {
@@ -103,8 +103,6 @@ export function makeStage({ me = 0, code = '' } = {}) {
         else if (!pl?.out && (before?.bases?.[1] || before?.bases?.[2])) q.push([700, 'sx-crowd'])
         if (pl?.out && !['GO', 'DP', 'FC'].includes(pl.kind)) q.push([flyDur(r) * 1000, 'sx-glove'])
         else if (pl?.out) q.push([(flyDur(r) + 0.25) * 1000, 'sx-glove'], [(flyDur(r) + 0.85) * 1000, 'sx-glove'])
-        if (!pl?.out && pl?.kind !== 'HR') q.push([1150, 'sx-bag'])
-        if (pl?.kind === 'HR') q.push([4400, 'sx-bag'])
       }
       if (ended && (k === 'strike' || k === 'whiff')) q.push([380, 'stamp'], [380, 'h:success'], ...(after.outs === 0 || after.phase === 'over' ? [[500, 'sx-crowd']] : []))
       if (ended && (k === 'ball' || k === 'ibb')) q.push([380, 'stamp'])

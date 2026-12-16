@@ -263,6 +263,7 @@ export function practiceRoom({ seed = `P${Math.floor(Math.random() * 1e6)}`, sec
           if (!w || !path || resolved || roleOf(me) !== 'bat' || m.pn !== w.pn || swing) return
           if (!Number.isFinite(m.el)) return
           swing = { el: m.el }
+          if (m.sw === 'contact' || m.sw === 'power') bc = { ...bc, swing: m.sw }
           // judged once the bat gets there (never before the press itself could have)
           resolve()
           break
