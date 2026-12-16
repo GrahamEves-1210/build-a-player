@@ -1,26 +1,27 @@
 // SIXTY FEET: one duel's room (a Durable Object a game, made by the lobby, sixty.js). The room is the referee: both
-// sides' calls come here and only here, the pitch is thrown here, the swing is judged here (the lag check), and every
+// sides' picks come here and only here, and every
 // roll comes from the room's secret, which nobody sees until the game is booked (it goes out in `final`, so a replay
 // can be checked). The wire is src/lib/sixty/proto.js; the rules are src/lib/sixty (rules, resolve, cpu, core).
 //
 //   build  both cards from each seat's own seeded spins (the other seat's progress only, "7/18"); T.BUILD, or both done
 //   intro  the cards (cleaned: only what each seat's spins dealt, at real ratings) and the coin flip, T.INTRO_MAX
-//   game   pitch by pitch: open → both lock (or the clock) → T.LOCK_BEAT → pitch {go} → the swing → result → ...
+//   game   turn by turn (RULES_V 2): openPA (the quick count) → open → a pick from each side, or the clock (T.CALL_MS)
+//          → LOCK_BEAT → result (both picks, the verdict, the play, the new state) → the reveal beat → ...
 //   over   final, booked once (rating, vs_results 'sixty', streaks, book_sixty_game, leavers), rematch through the lobby
 //
 // A seat whose line goes quiet (T.AWAY_QUIET) or who lets the clock run out TIMEOUTS_AWAY times in a row is AWAY: the
-// CPU plays his calls and his swing (cpu.js) until he's back. Quiet for T.AWAY_FORFEIT in one stretch: he has left
+// CPU makes his picks (cpu.js) until he's back. Quiet for T.AWAY_FORFEIT in one stretch: he has left
 // (a forfeit; a stall that comes back inside the window never counts). Both lines gone T.WALK_MS: a walkout. The state
 // is saved after every pitch, so a room put to sleep picks the game up at the next window. Once booked it never
 // plays again (keep('done'): btlive.js's Nov 27 lesson).
 //
-// env.SIXTY_BEAT (checks only, 0.05-1): the result beats, the intro and the half-inning breaks × this. The pitch's
-// own flight and the swing window are never scaled.
-import { newMatch, callWindow, applyResult, capIfDue, forfeit, boxScore, batSeat, pitSeat } from '../../src/lib/sixty/rules.js'
-import { rollsFor, throwPitch, pathOf, swingEl, resolvePitch, legalPitCall, legalBatCall } from '../../src/lib/sixty/resolve.js'
-import { cpuPitch, cpuBat, cpuSwing, catcherSign } from '../../src/lib/sixty/cpu.js'
+// env.SIXTY_BEAT (checks only, 0.05-1): the reveal beats, the intro and the half-inning breaks × this.
+import { newMatch, callWindow, capIfDue, forfeit, boxScore, openPA } from '../../src/lib/sixty/rules.js'
+import { legalBatCall } from '../../src/lib/sixty/resolve.js'
+import { playTurn } from '../../src/lib/sixty/engine.js'
+import { cpuPitch, cpuBat, catcherSign } from '../../src/lib/sixty/cpu.js'
 import { cleanSixty, cardOf, ovrOf, botCards } from '../../src/lib/sixty/core.js'
-import { T, TIMEOUTS_AWAY, CPU_SWING_SD, SWING_LAG_CAP_MS, FLAGS, RULES_V, FARM_CAP } from '../../src/lib/sixty/tune.js'
+import { T, TIMEOUTS_AWAY, RULES_V, FARM_CAP, LOCK_BEAT, REVEAL, PACE } from '../../src/lib/sixty/tune.js'
 import { PROTO_V, PROTO_MIN, parse, cleanClient, S } from '../../src/lib/sixty/proto.js'
 import { seeded } from '../../src/lib/rng.js'
 import { EMOTES } from '../../src/lib/blacktopCore.js'
@@ -33,6 +34,7 @@ const MAX_WATCHERS = 50
 const STALE_MS = 30 * 60 * 1000
 const PRACTICE_BUILD = 600000
 const EMOTE_MS = 2000, CHAT_MS = 2000
+const CPU_SKILL = 0.75                   // the CPU on an AWAY seat and in practice
 const QUICK_N = 16                       // quick-chat lines (the client's list; the room relays the index)
 const svc = env => ({ apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' })
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('')
@@ -136,7 +138,6 @@ export class SixtyRoom {
         role: seat == null ? 'watch' : seat === open.w.pit ? 'pit' : 'bat',
         mine: seat == null ? null : (seat === open.w.pit ? open.calls.pit : open.calls.bat) ?? null,
       } } : {}),
-      ...(this.flight && !this.flight.done ? { pitch: { pn: this.flight.pn, go: this.flight.go, path: pathOf(this.flight.path) } } : {}),
       clock: { now: Date.now(), buildEnds: this.buildEnds ?? null, start: this.start0 ?? null, cap: this.start0 ? this.start0 + T.CAP : null },
       watchers: this.watchers.size,
     }
@@ -172,9 +173,9 @@ export class SixtyRoom {
         if (!EMOTES.includes(m.e) || now - x.emoteAt < EMOTE_MS) return
         x.emoteAt = now; this.toAll({ t: 'emote', seat: i, e: m.e }); return
       case 'chat': {
-        // between plate appearances only (no pitch in the air, a fresh count), or before and after the game
+        // between plate appearances only (the turn a plate appearance opens on), or before and after the game
         if (m.q >= QUICK_N || now - x.chatAt < CHAT_MS) return
-        if (this.phase === 'game' && ((this.flight && !this.flight.done) || this.s.count.b || this.s.count.s)) return
+        if (this.phase === 'game' && this.s.qcFor === this.s.pa && (this.s.count.b !== (this.s.qc?.b ?? 0) || this.s.count.s !== (this.s.qc?.s ?? 0))) return
         x.chatAt = now; this.toAll({ t: 'chat', seat: i, name: x.name, q: m.q }); return
       }
     }
@@ -297,15 +298,18 @@ export class SixtyRoom {
     this.toAll({ t: 'back', seat: i })
   }
   ctl(i) { const x = this.seats[i]; return x.cpu || !!x.away }
-  // ── one pitch ──
+  // ── one turn (RULES_V 2): open → a pick from each side (or the CPU / the auto pick) → the result at once ──
   openWindow() {
     if (this.phase !== 'game') return
     if (this.s.phase !== 'play') return this.end(this.s)
+    // a new plate appearance opens at its quick count (seeded from the secret: rules.js openPA)
+    const s0 = this.s
+    this.s = openPA(this.s, this.secret)
+    if (this.s !== s0) this.save()
     const now = Date.now(), w = callWindow(this.s)
-    this.flight = null
     this.win = { pn: w.pn, w, until: now + T.CALL_MS, calls: {}, both: false }
-    this.seats.forEach((x, i) => { if (x.ws) send(x.ws, S.open(w.pn, this.win.until, i === w.pit ? 'pit' : 'bat', w)) })
-    for (const ws of this.watchers) send(ws, S.open(w.pn, this.win.until, 'watch', w))
+    this.seats.forEach((x, i) => { if (x.ws) send(x.ws, S.open(w.pn, this.win.until, i === w.pit ? 'pit' : 'bat', w, this.s)) })
+    for (const ws of this.watchers) send(ws, S.open(w.pn, this.win.until, 'watch', w, this.s))
     this.win.timer = this.later(() => this.clockOut(w.pn), T.CALL_MS)
     for (const i of [w.pit, w.bat]) if (this.ctl(i)) this.autoCall(i)
   }
@@ -314,14 +318,14 @@ export class SixtyRoom {
     const W = this.win, role = i === W.w.pit ? 'pit' : 'bat'
     if (W.calls[role]) return
     const r = this.cpuR(i, W.pn)
-    W.calls[role] = role === 'pit' ? cpuPitch(this.s, r) : cpuBat(this.s, r)
+    W.calls[role] = role === 'pit' ? cpuPitch(this.s, r, { skill: CPU_SKILL }) : cpuBat(this.s, r, { skill: CPU_SKILL })
     W.auto = { ...W.auto, [role]: true }
     this.toAll(S.locked(W.pn, role))
     this.checkLocks()
   }
   call(i, m) {
     const W = this.win, x = this.seats[i]
-    // (a call is him back at the controls, even one too late for this pitch)
+    // (a pick is him back at the controls, even one too late for this turn)
     if (x.away) this.back(i)
     if (this.phase !== 'game' || !W || W.both || m.pn !== W.pn) return
     const role = i === W.w.pit ? 'pit' : 'bat'
@@ -337,78 +341,42 @@ export class SixtyRoom {
     if (W.both || !W.calls.pit || !W.calls.bat) return
     W.both = true
     if (W.timer) { clearTimeout(W.timer); this.timers.delete(W.timer) }
-    this.later(() => this.pitchIt(W.pn), T.LOCK_BEAT * this.k)
+    this.later(() => this.resolveTurn(W.pn), LOCK_BEAT * this.k)
   }
-  // the pitch clock ran out: the pitcher throws the catcher's sign (an average release), the batter keeps his last call
+  // the pick clock ran out: the pitcher throws the catcher's sign, the hitter's last pick stands (TAKE the first time)
   clockOut(pn) {
     const W = this.win
     if (!W || W.pn !== pn || W.both) return
     for (const role of ['pit', 'bat']) {
       if (W.calls[role]) continue
       const i = role === 'pit' ? W.w.pit : W.w.bat, x = this.seats[i]
-      W.calls[role] = role === 'pit' ? catcherSign(this.s, this.cpuR(i, pn)) : (x.lastBat ?? { sit: 'ANY', look: 'ANY', swing: 'contact', send: false })
+      W.calls[role] = role === 'pit' ? catcherSign(this.s, this.cpuR(i, pn)) : (x.lastBat ?? { swing: 'take', power: false })
       if (!x.cpu && ++x.timeouts >= TIMEOUTS_AWAY) this.goAway(i, 'timeouts')
     }
     this.checkLocks()
   }
-  pitchIt(pn) {
-    const W = this.win, s = this.s
+  resolveTurn(pn) {
+    const W = this.win, before = this.s
     if (!W || W.pn !== pn || this.phase !== 'game') return
-    const P = W.w.pit, B = W.w.bat
-    const pc = legalPitCall(s, W.calls.pit), bc = legalBatCall(s, W.calls.bat)
-    if (!W.auto?.bat) this.seats[B].lastBat = { ...bc, send: false }
-    if (!W.auto?.pit && !this.seats[P].cpu && !pc.ibb) { this.seats[P].stats.rel++; if (pc.release === 'perfect') this.seats[P].stats.perfect++ }
-    const path = throwPitch(s, pc, rollsFor(this.secret, pn).pitch)
-    const now = Date.now()
-    const F = this.flight = { pn, pc, bc, path, swing: null, done: false, auto: !!W.auto?.bat || this.ctl(B) }
-    if (!path) return this.resolveNow(pn)
-    F.go = now + T.GO_LEAD
-    F.plateMs = T.WINDUP + path.T
-    F.plateAt = F.go + F.plateMs
-    const lag = Math.min(this.seats[B].rtt || 0, SWING_LAG_CAP_MS)
-    this.toAll(S.pitch(pn, F.go, pathOf(path)))
-    if (F.auto) {
-      const sw = cpuSwing(s, bc, path, this.cpuR(B, `${pn}:sw`), { sd: CPU_SWING_SD })
-      F.swing = sw ? { el: sw.el } : null
-      F.timer = this.later(() => this.resolveNow(pn), F.plateAt - now + 60)
-    } else F.timer = this.later(() => this.resolveNow(pn), F.plateAt + lag + T.RESOLVE_PAD - now)
-  }
-  swing(i, m, now) {
-    const F = this.flight, x = this.seats[i]
-    if (x.away === 'timeouts') this.back(i)
-    if (!F || F.done || F.pn !== m.pn || F.swing || F.auto || i !== batSeat(this.s) || !F.path) return
-    const el = swingEl({ el: m.el, recvAt: now, goAt: F.go, rtt: x.rtt, plateMs: F.plateMs })
-    if (el == null) return
-    F.swing = { el }
-    // (the swing he chose with the press: the button he hit, CONTACT or POWER; the call's own when he didn't say)
-    if (m.sw === 'contact' || m.sw === 'power') F.bc = { ...F.bc, swing: m.sw }
-    if (F.timer) { clearTimeout(F.timer); this.timers.delete(F.timer) }
-    F.timer = this.later(() => this.resolveNow(F.pn), F.plateAt - now)
-  }
-  resolveNow(pn) {
-    const F = this.flight
-    if (!F || F.pn !== pn || F.done) return
-    F.done = true
-    const before = this.s
-    const res = resolvePitch(before, F.pc, F.bc, F.path, F.swing, rollsFor(this.secret, pn).play)
-    let s = applyResult(before, res)
-    s = capIfDue(s, Date.now() - this.start0)
-    this.s = s
+    const B = W.w.bat
+    if (!W.auto?.bat) { const bc = legalBatCall(before, W.calls.bat); this.seats[B].lastBat = { swing: bc.swing, sit: bc.sit, look: bc.look, power: false, steal: false } }
+    const { state, res } = playTurn(before, W.calls.pit, W.calls.bat, this.secret)
+    const s = this.s = capIfDue(state, Date.now() - this.start0)
     this.win = null
-    const B = batSeat(before)
-    if (res.swung && !F.auto && Number.isFinite(res.e)) { const st = this.seats[B].stats; st.e.push(Math.round(res.e)); if (st.e.length > 80) st.e.shift() }
     this.toAll(S.result(res, s))
     this.save()
     if (s.phase === 'over') return this.end(s)
     const pa = s.pa !== before.pa
-    const beat = (res.kind === 'play' ? (res.play.kind === 'HR' ? T.RES_HR : res.play.out ? T.RES_OUT : T.RES_HIT) : res.kind === 'ball' || res.kind === 'strike' ? T.RES_BALL : res.kind === 'ibb' ? T.RES_BALL : T.RES_WHIFF) + (pa && res.kind !== 'play' ? T.RES_STAMP : 0)
+    const beat = res.ms - PACE.callAvg + (pa && res.kind !== 'play' ? REVEAL.stamp : 0)
     const half = s.half !== before.half || s.inning !== before.inning
     if (half || pa) this.post()
     if (half) {
       this.later(() => { if (this.phase === 'game') this.toAll(S.half(this.s)) }, beat * this.k)
       this.later(() => this.openWindow(), (beat + T.HALF_BREAK) * this.k)
-    } else this.later(() => this.openWindow(), Math.max(300, beat * this.k - T.OVERLAP * this.k))
+    } else this.later(() => this.openWindow(), Math.max(200, (beat + (pa ? T.WALK_UP : 0)) * this.k))
   }
+  // (PROTO_V 1's swing: there's no swing step in the turn-based duel; an old message does nothing)
+  swing() {}
   quit(i) {
     if (this.phase === 'build') { this.seats[i].quit = true; return this.begin() }
     if ((this.phase === 'game' || this.phase === 'intro') && this.s?.phase === 'play') this.end(forfeit(this.s, i))
@@ -420,7 +388,6 @@ export class SixtyRoom {
     this.phase = 'over'
     this.clearAll()
     this.win = null
-    if (this.flight) this.flight.done = true
     const box = boxScore(s)
     this.toAll(S.final(s, box, this.secret))
     this.save()
@@ -490,23 +457,9 @@ export class SixtyRoom {
       if (!r.ok && r.status !== 404) console.error('[sixty] book', r.status, (await r.text().catch(() => '')).slice(0, 200))
     } catch (e) { console.error('[sixty] book', e?.message) }
   }
-  // the timing-bot and perfect-meter flags (tune FLAGS): a row for a person to look at, nothing automatic
-  async flag() {
-    const env = this.env
-    if (!canBook(env)) return
-    const rows = []
-    for (const x of this.seats) {
-      if (!x.uid) continue
-      const e = x.stats.e
-      if (e.length >= FLAGS.swings) {
-        const mu = e.reduce((a, b) => a + b, 0) / e.length, sd = Math.sqrt(e.reduce((a, b) => a + (b - mu) ** 2, 0) / e.length)
-        if (sd < FLAGS.eSdMs) rows.push({ user_id: x.uid, kind: 'timing', detail: { code: this.made.code, swings: e.length, sd: Math.round(sd * 10) / 10, mean: Math.round(mu) } })
-      }
-      if (x.stats.rel >= FLAGS.swings && x.stats.perfect / x.stats.rel >= FLAGS.perfectShare) rows.push({ user_id: x.uid, kind: 'meter', detail: { code: this.made.code, pitches: x.stats.rel, perfect: x.stats.perfect } })
-    }
-    if (!rows.length) return
-    try { await fetch(`${env.SUPABASE_URL}/rest/v1/sixty_flags`, { method: 'POST', headers: { ...svc(env), Prefer: 'return=minimal' }, body: JSON.stringify(rows) }) } catch {}
-  }
+  // (the timing-bot and perfect-meter flags of RULES_V 1: there is no timing and no meter in the turn-based duel. The
+  // sixty_flags table stays for anything the turn-based game wants to flag later)
+  async flag() {}
   // ── the rematch: both ask, the lobby holds a table for the two of them ──
   async again(i) {
     if (this.phase !== 'over') return
