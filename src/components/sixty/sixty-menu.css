@@ -30,28 +30,30 @@
 .sxm-who { display: flex; flex-direction: column; align-items: inherit; gap: 5px; min-width: 0; max-width: 100%; }
 .sxm-name { max-width: 100%; font-family: var(--sxm-label); font-weight: 400; font-size: 25px; letter-spacing: 1.4px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sxm-name .ntag { font: inherit; max-width: 100%; }
-.sxm-name.is-open { color: var(--sxm-dim); }
+.sxm-name.is-open { color: rgba(255,255,255,.82); }
 .sxm-rating { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
 .sxm-rating:disabled { cursor: default; }
 .sxm-rating b { font-family: var(--sxm-display); font-weight: 400; font-size: 21px; line-height: 1; font-variant-numeric: tabular-nums; }
 .sxm .ol-tier { border-radius: 3px; box-shadow: none; }
 .sxm-sub { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; letter-spacing: 1.4px; line-height: 1; color: var(--sxm-mute); white-space: nowrap; }
-.sxm-cpu { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; letter-spacing: 1.4px; color: var(--sxm-mute); box-shadow: inset 0 0 0 1.5px var(--sxm-rule); }
+.sxm-cpu { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 12px; font-size: 18px; letter-spacing: 1.4px; color: var(--sxm-mute); box-shadow: inset 0 0 0 1.5px var(--sxm-rule); }
 /* the other player's place, open: an empty ring; looking: the ring in baseball's red with the wait in it */
-.sxm-ring { width: 64px; height: 64px; display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.26); }
+.sxm-ring { width: 64px; height: 64px; display: grid; place-items: center; box-sizing: border-box; border-radius: 12px; border: 2px dashed rgba(255,255,255,.55); background: rgba(255,255,255,.03); }
+.sxm-ring::before { content: '?'; font-family: var(--sxm-display); font-size: 28px; line-height: 1; color: rgba(255,255,255,.5); }
 .sxm-end.is-looking .sxm-ring { border: 2px solid var(--sxm-red); }
+.sxm-end.is-looking .sxm-ring::before { content: none; }
 .sxm-ring b { font-family: var(--sxm-display); font-weight: 400; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; }
 .sxm-end.is-looking .sxm-name { color: #fff; }
 
 /* the line: the rubber, sixty feet six inches ruled, home plate */
-.sxm-measure { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; align-items: center; gap: 0; height: 34px; margin-top: 14px; }
-.sxm-rubber { justify-self: start; width: 24px; height: 7px; border-radius: 1px; background: #fff; }
+.sxm-measure { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) 26px; align-items: center; gap: 0; height: 34px; margin-top: 14px; }
+.sxm-rubber { justify-self: start; width: 30px; height: 10px; border-radius: 1px; background: #fff; }
 .sxm-rule { position: relative; height: 18px; margin: 0 4px; }
-.sxm-rule::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(255,255,255,.55); }
+.sxm-rule::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(255,255,255,.7); }
 .sxm-rule i { position: absolute; top: 50%; width: 1.5px; height: 9px; margin: -4.5px 0 0 -.75px; background: rgba(255,255,255,.55); }
-.sxm-rule i.is-end { height: 18px; margin-top: -9px; background: var(--sxm-red); width: 2px; }
+.sxm-rule i.is-end { height: 20px; margin-top: -10px; background: var(--sxm-red); width: 3px; margin-left: -1.5px; }
 .sxm-ft { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0 10px; background: var(--bap-bg, #010205); font-family: var(--sxm-label); font-weight: 400; font-size: 17px; letter-spacing: 2.4px; line-height: 1; white-space: nowrap; color: #fff; }
-.sxm-plate { justify-self: end; width: 20px; height: 20px; }
+.sxm-plate { justify-self: end; width: 26px; height: 26px; }
 .sxm-plate path { fill: #fff; }
 
 /* found: under the line, the series, what it's worth, the count to the build */
@@ -142,7 +144,9 @@
 .sxm-on-watch { justify-self: end; font-size: 15px; letter-spacing: 1.6px; color: #fff; }
 
 /* HOW IT PLAYS: one row at the foot (a wide screen before his first game: laid open in the column instead) */
-.sxm-how-open { display: none; }
+/* first visit: laid open under the keys, the zone and the beats */
+.sxm-how-open .sxm-how-body { display: flex; flex-direction: column; }
+.sxm-how-open .sxm-how-board { height: 250px; margin: 0 -8px; }
 .sxm-howrow { grid-template-columns: minmax(0, 1fr) 18px; border-top: 1px solid var(--sxm-line); }
 .sxm-howrow b { font-family: var(--sxm-display); font-weight: 400; font-size: 21px; letter-spacing: .3px; text-transform: uppercase; }
 
@@ -163,9 +167,10 @@
 .sxm-bt-row.is-me .sxm-bt-name { color: #fff; }
 .sxm-how-board { position: relative; height: 280px; margin: 0 -6px 6px; }
 .sxm-how-say { margin: 0; border-top: 1px solid rgba(255,255,255,.12); }
-.sxm-how-say > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.sxm-how-say > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
 .sxm-how-say dt { font-size: 16px; letter-spacing: 1.4px; line-height: 1.15; }
-.sxm-how-say dd { margin: 0; font-family: var(--bap-body, system-ui, sans-serif); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: rgba(255,255,255,.78); }
+.sxm-how-say dt { color: rgba(255,255,255,.62); }
+.sxm-how-say dd { margin: 0; font-family: var(--ag-display, 'Anton', sans-serif); font-size: 19px; letter-spacing: .3px; line-height: 1.1; text-transform: uppercase; color: #fff; }
 .sxm-how-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; font-size: 14px; letter-spacing: 1.2px; color: rgba(255,255,255,.7); }
 .sxm-how-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sxm-how-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
@@ -175,7 +180,6 @@
   .sxm-lock { font-size: clamp(54px, 16vw, 80px); }
   .sxm-ends { margin-top: 16px; }
   .sxm-measure { margin-top: 8px; }
-  .sxm-ring, .sxm-cpu { width: 54px; height: 54px; }
   .sxm-key.ag-btn { min-height: 52px; }
 }
 
@@ -192,9 +196,9 @@
   .sxm-end { flex-direction: row; align-items: center; gap: 16px; }
   .sxm-end.is-r { flex-direction: row-reverse; }
   .sxm-name { font-size: 30px; }
-  .sxm-measure { margin-top: 20px; height: 40px; grid-template-columns: 30px minmax(0, 1fr) 24px; }
-  .sxm-rubber { width: 30px; height: 8px; }
-  .sxm-plate { width: 24px; height: 24px; }
+  .sxm-measure { margin-top: 20px; height: 40px; grid-template-columns: 38px minmax(0, 1fr) 32px; }
+  .sxm-rubber { width: 38px; height: 12px; }
+  .sxm-plate { width: 32px; height: 32px; }
   .sxm-ft { font-size: 20px; }
   .sxm-keys { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); max-width: 620px; }
   .sxm-keys.is-one { max-width: 420px; }
@@ -202,9 +206,9 @@
   .sxm-back-row { grid-template-columns: minmax(140px, 1fr) repeat(6, 70px); }
   .sxm-back-row b { font-size: 28px; }
   .sxm-back-lbl { font-size: 18px; }
-  .sxm-howrow.has-open { display: none; }
-  .sxm-how-open { display: block; }
-  .sxm-how-open .sxm-how-board { height: 300px; margin: 6px 0 4px; }
+  .sxm-how-open .sxm-how-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+  .sxm-how-open .sxm-how-board { height: 300px; margin: 0; }
+  .sxm-how-open .sxm-how-say { border-top: 1px solid var(--sxm-line); }
   .sxm-sheet { align-items: center; }
   .sxm-sheet-in { border-radius: 14px; }
 }

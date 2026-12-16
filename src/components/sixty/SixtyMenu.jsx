@@ -318,20 +318,20 @@ function HowBody() {
   const mph = p ? Math.round(arsenalOf5(p.attrs, p.throws).SL?.mph ?? 86) : 86
   const card = <PitchCard t="SL" mph={mph} grade={p?.attrs?.slider ?? 9} who={who} />
   const reveal = { pit: { cell: 'c8', node: card, who: 'THE PITCH' }, bat: { cell: 'c8', node: <PitchCard t="SL" mph={mph} grade={p?.attrs?.slider ?? 9} who={who} />, who: 'THE READ' }, read: { type: true, spot: true }, readWho: 'SAT ON IT' }
+  // the beats, a few words each (the board shows the verdict itself)
   const say = [
-    ['THE PITCHER', 'Plays a pitch card on a spot of the zone, or off the plate.'],
-    ['THE HITTER', 'Plays the pitch he expects on the spot he looks at. Or takes, or swings away.'],
-    ['THE FLIP', 'Both cards turn over. Sat on it: he squares it up. Fooled: he swings through it, or lets a strike go by.'],
-    ['THE GAME', `${INNINGS} innings. Each player brings a batter and a pitcher, bats a half and pitches a half.`],
+    ['PITCHER', 'A pitch on a spot'],
+    ['HITTER', 'Guess pitch and spot'],
+    ['THE FLIP', 'Read right, squared up'],
+    ['THE GAME', `${INNINGS} innings, both roles`],
   ]
   return (
-    <>
+    <div className="sxm-how-body">
       <div className="sxm-how-board"><ZoneBoard hand={1} bats="BATS RIGHT" reveal={reveal} /></div>
       <dl className="sxm-how-say">
         {say.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      <p className="sxm-how-legend">{['FB', 'SL', 'CB', 'CH', 'CT'].map(t => <span key={t} style={{ '--pc': PITCH_LOOK[t].col }}><i />{PITCH_LOOK[t].name}</span>)}</p>
-    </>
+    </div>
   )
 }
 const HowItPlays = ({ onClose }) => <Sheet title="How it plays" onClose={onClose} className="sxm-how"><HowBody /></Sheet>
@@ -340,7 +340,7 @@ const HowItPlays = ({ onClose }) => <Sheet title="How it plays" onClose={onClose
 //   me: { name, uid, cos, self } · rating · line (sixtyH2H lineOf) · hero: { state, me, looking, waited, opp: { name,
 //   uid, cos, rating, record }, series, stakes: { win, loss }, count, cooldown } · primary: 'practice' | 'find'
 //   games (LAST GAMES) · week ({ rows }) · weekLeft · live (ON NOW) · the actions
-export default function SixtyMenu({ me, rating, line, hero, primary, games = [], week = null, weekLeft = '', live = [], onFind, onCancel, onPractice, onRetry, onWatch, onRanks, onBack }) {
+export default function SixtyMenu({ me, rating, line, hero, primary, played = false, games = [], week = null, weekLeft = '', live = [], onFind, onCancel, onPractice, onRetry, onWatch, onRanks, onBack }) {
   const [box, setBox] = useState(null)
   const [how, setHow] = useState(false)
   const h = useMemo(() => ({ ...hero, me }), [hero, me])
@@ -351,15 +351,15 @@ export default function SixtyMenu({ me, rating, line, hero, primary, games = [],
         <div className="sxm-main">
           <Hero me={me} line={line} rating={rating} hero={h} onRanks={onRanks} />
           <Keys hero={h} primary={primary} onFind={onFind} onCancel={onCancel} onPractice={onPractice} onRetry={onRetry} />
+          {/* (before his first game: how it plays, laid open; after it, a row at the foot) */}
+          {!played && <section className="sxm-how-open" aria-label="How it plays"><h2 className="sxm-h">How it plays</h2><HowBody /></section>}
           <CardBack line={line} />
+          <LastGames games={games} onOpen={setBox} />
         </div>
         <div className="sxm-side">
-          <LastGames games={games} onOpen={setBox} />
           <ThisWeek week={week} uid={me.uid} left={weekLeft} />
           <OnNow list={live} onWatch={onWatch} />
-          <button type="button" className={`sxm-row sxm-howrow${games.length ? '' : ' has-open'}`} onClick={() => { sfx('tap'); setHow(true) }}><b>How it plays</b><IconArrow size={14} className="sxm-go" /></button>
-          {/* (a wide screen before his first game: the how-to laid open in the column, where the lists will be) */}
-          {!games.length && <section className="sxm-how-open" aria-label="How it plays"><h2 className="sxm-h">How it plays</h2><HowBody /></section>}
+          {played && <button type="button" className="sxm-row sxm-howrow" onClick={() => { sfx('tap'); setHow(true) }}><b>How it plays</b><IconArrow size={14} className="sxm-go" /></button>}
         </div>
       </div>
       {box && <BoxScore g={box} onClose={() => setBox(null)} />}

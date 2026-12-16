@@ -6,15 +6,16 @@
 //   Games: kept on the device as they end (practice included, marked), the last 10, each with its line score, both
 //   players' batting and pitching lines and the reads (rules.js boxScore). Signed in, his booked games from
 //   sixty_games are laid in by the room code.
-//   Career: every finished game on this device adds its lines to a running total (practice included: it's the same
-//   game against the CPU); signed in, sixty_stats when it has more games than the device.
+//   Career: every finished online game on this device adds its lines to a running total (practice stays out of it);
+//   signed in, sixty_stats when it has more games than the device.
 // Nothing here writes to the server: the worker books every game with the service key.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
 const LEDGER = 'bap_sixty_h2h'       // { [opp key]: { w, l, t, last: { won, tie, mine, theirs, at } } }
 const RECENT = 'bap_sixty_recent'    // [game], newest first
-const CAREER = 'bap_sixty_line'      // { games, w, l, t, streak, bat: {..sums}, pit: {..sums} }
+const CAREER = 'bap_sixty_line'      // { games, w, l, t, streak, bat: {..sums}, pit: {..sums} }: online games only
+const PLAYED = 'bap_sixty_played'    // 1 once he's finished any game here, practice included
 const KEEP = 10
 const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d } catch { return d } }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* */ } }
@@ -83,9 +84,12 @@ export function keepGame(g) {
   }
   const all = read(RECENT, []).filter(x => x.id !== row.id)
   write(RECENT, [row, ...all].slice(0, KEEP))
-  // the career line: once a game (a game kept twice, by code, counts once)
+  // he has played (practice too): the menu's keys swap and HOW IT PLAYS folds to its row
+  write(PLAYED, 1)
+  // the career line: real games only, once a game (a game kept twice, by code, counts once). Practice stays out of
+  // the W-L and the stat lines
   const c = read(CAREER, null) ?? { games: 0, w: 0, l: 0, t: 0, streak: 0, bat: {}, pit: {}, codes: [] }
-  if (!c.codes?.includes(row.id)) {
+  if (!g.practice && !c.codes?.includes(row.id)) {
     c.games++; if (tie) c.t++; else if (won) c.w++; else c.l++
     c.streak = won ? Math.max(0, c.streak) + 1 : tie ? 0 : Math.min(0, c.streak) - 1
     c.bat = add(c.bat, row.bat ?? {}, BAT_KEYS); c.pit = add(c.pit, row.pit ?? {}, PIT_KEYS)
@@ -95,7 +99,12 @@ export function keepGame(g) {
   changed()
 }
 // a game he played to the end (practice or online): the menu's keys swap once there's one
-export const hasFinished = () => (read(CAREER, null)?.games ?? 0) > 0
+export const hasFinished = () => !!read(PLAYED, 0) || (read(CAREER, null)?.games ?? 0) > 0
+export function useHasPlayed() {
+  const [v, setV] = useState(hasFinished)
+  useEffect(() => { const on = () => setV(hasFinished()); window.addEventListener('bap:sixty-recent', on); return () => window.removeEventListener('bap:sixty-recent', on) }, [])
+  return v
+}
 export const readRecent = () => read(RECENT, [])
 export const readCareer = () => read(CAREER, null)
 

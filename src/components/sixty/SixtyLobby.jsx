@@ -18,7 +18,7 @@ import { newMatch, boxScore } from '../../lib/sixty/engine.js'
 import { T } from '../../lib/sixty/tune.js'
 import { PROTO_V } from '../../lib/sixty/proto.js'
 import { sixtyDelta } from '../../lib/rating'
-import { keepGame, useSixtyCareer, useSixtyRecent } from '../../lib/sixtyH2H'
+import { keepGame, useSixtyCareer, useSixtyRecent, useHasPlayed } from '../../lib/sixtyH2H'
 import { useSixtyWeek, weekLeft } from '../../lib/sixtyWeek'
 import { NameTag } from '../app/NameTag'
 import SixtyMenu, { Sheet } from './SixtyMenu'
@@ -110,16 +110,17 @@ function useRoomLink(match) {
 // ── DEV: the menu's states on made-up data, for review (?sixtylook=first|looking|found|cooldown|seat|offline, and
 //   &fx=1 for a week's standings and games on now). Nothing of it reaches the server, and none of it ships ──
 const LOOK = import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('sixtylook') : null
-const LOOK_FX = import.meta.env.DEV && typeof location !== 'undefined' && /[?&]fx=1\b/.test(location.search)
-const FX_OPP = { name: 'Rally_Monkey', uid: null, cos: null, rating: 1046, record: 'W3', streak: 3 }
-const FX_WEEK = { rows: [
+// (the sample names only with the look flag, and only on the dev server: production never has them)
+const LOOK_FX = !!LOOK && /[?&]fx=1\b/.test(location.search)
+const FX_OPP = import.meta.env.DEV && { name: 'Rally_Monkey', uid: null, cos: null, rating: 1046, record: 'W3', streak: 3 }
+const FX_WEEK = import.meta.env.DEV && { rows: [
   { uid: 'a', name: 'Rally_Monkey', w: 9, l: 2, gain: 142, games: 11, coins: 3000 },
   { uid: 'b', name: 'BackdoorSlider', w: 7, l: 3, gain: 98, games: 10, coins: 1500 },
   { uid: 'c', name: 'Two_Seam_Tess', w: 6, l: 4, gain: 61, games: 10, coins: 1000 },
   { uid: 'd', name: 'LowAndAway', w: 5, l: 4, gain: 33, games: 9 },
   { uid: 'e', name: 'Paint_The_Black', w: 3, l: 3, gain: 12, games: 6 },
 ] }
-const FX_LIVE = [
+const FX_LIVE = import.meta.env.DEV && [
   { code: 'FX1', inning: 2, half: 0, score: [1, 0], players: [{ name: 'Paint_The_Black' }, { name: 'Two_Seam_Tess' }] },
   { code: 'FX2', inning: 3, half: 1, score: [2, 4], players: [{ name: 'Guest' }, { name: 'BackdoorSlider' }] },
 ]
@@ -164,6 +165,7 @@ export default function SixtyMode({ kit, user, onExit }) {
   const room = useRoomLink(match)
   const { line } = useSixtyCareer(me.uid)
   const games = useSixtyRecent(me.uid)
+  const played = useHasPlayed()
   const week = useSixtyWeek()
   const live = useSixtyLiveNow(step === 'menu' && !LOOK_FX)
 
@@ -273,19 +275,21 @@ export default function SixtyMode({ kit, user, onExit }) {
     )
   }
   if (step === 'intro' && match?.cards) return <SixtyIntro match={match} onDone={() => setStep('game')} />
-  if (step === 'game' && match?.cards) return <><SixtyGame match={match} net={room.net} onEnd={endGame} onLeave={leave} />{leaveSheet}</>
+  // (the game screen is a portal on the body: a mark stays in #root, or index.html's boot guard, 15 s after the page
+  // loads, takes an empty root for a page that never drew and reloads it, mid-game)
+  if (step === 'game' && match?.cards) return <><div className="sx-game-mark" hidden /><SixtyGame match={match} net={room.net} onEnd={endGame} onLeave={leave} />{leaveSheet}</>
   if (step === 'results' && match && result) return <SixtyResults match={match} result={result} onRematch={rematch} onDone={toMenu} />
 
   // the menu: the hero's state (the matchmaking's, or a dev look's)
   const fresh = LOOK === 'first'
-  const hero = LOOK && LOOK !== 'first' ? {
+  const hero = LOOK && LOOK !== 'first' && LOOK !== 'games' ? {
     state: LOOK, looking: 3, waited: 14, opp: FX_OPP, series: null, count: 3, cooldown: '4:12',
     stakes: { win: sixtyDelta({ won: true }), loss: sixtyDelta({ won: false }) },
   } : seek ? { state: 'looking', looking: 1, waited: Math.floor((Date.now() - seek.t0) / 1000) + tick * 0 } : { state: 'open' }
   return (
     <>
       <SixtyMenu
-        me={me} rating={rating} line={fresh ? null : line} hero={hero} primary={!fresh && line?.games ? 'find' : 'practice'}
+        me={me} rating={rating} line={fresh ? null : line} hero={hero} primary={!fresh && played ? 'find' : 'practice'} played={!fresh && played}
         games={fresh ? [] : games} week={LOOK_FX ? FX_WEEK : week && !week.error ? week : null} weekLeft={weekLeft()} live={LOOK_FX ? FX_LIVE : live}
         onFind={find} onCancel={cancel} onPractice={startPractice} onRetry={find}
         onRanks={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'leaderboard' }))} onBack={onExit}
