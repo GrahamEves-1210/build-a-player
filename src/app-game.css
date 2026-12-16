@@ -9645,3 +9645,12 @@ html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:no
   .mobile-build .sil-wrap.is-full .cz-right { transform-origin: 100% 50%; }
   .mobile-build .sil-wrap--app-bkt.is-full .cz-card { translate: 0 -14px; }
 }
+
+/* A computer: football's trait cards shrink with the stage (Silhouette.jsx czK: --cz-k is set on the figure's wrap
+   only when the stage is too narrow for full cards). Each shrinks toward its own outer edge, so it gives the room up
+   to the figure in the middle */
+@media (min-width: 769px) {
+  .sil-wrap[style*="--cz-k"] .cz-card { scale: var(--cz-k, 1); }
+  .sil-wrap[style*="--cz-k"] .cz-left { translate: calc((var(--cz-k, 1) - 1) * 93px) 0; }
+  .sil-wrap[style*="--cz-k"] .cz-right { translate: calc((1 - var(--cz-k, 1)) * 93px) 0; }
+}

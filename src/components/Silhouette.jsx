@@ -776,6 +776,11 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
     return rows
   }, [appBucket, isStriker, zones, types])
 
+  // A computer, football: the cards shrink with the stage (owner 12-16: "once they start overlapping the player model
+  // they shrink to allow a less wide screen to have a clean experience"). The figure's body takes about the middle 42%
+  // of the stage, so each column of cards has 29% of it; a full card is 186px wide, so on a stage under ~640px the
+  // cards are that much smaller (never under 0.74, where the names would get too small to read). app-game.css reads --cz-k; the lines start from the smaller card
+  const czK = !isMobile && !isBucket && !isStriker && bounds ? Math.max(0.74, Math.min(1, bounds.W * 0.29 / 186)) : 1   // (186: a full card's drawn width)
   // Convert figure-space (ax, ay) → sil-wrap percentage coords
   const pos = (zone) => {
     if (!bounds) return null
@@ -843,7 +848,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         : MOBILE_CARD_W + (86 / 2) * 0.15           // default scale 1.15
       : isBucket
         ? (CARD_W / 2) + (CARD_W / 2) * bucketCardScale
-        : CARD_W * 1.075
+        : CARD_W * 1.075 * czK
     let dotX  = (fx + zone.ax * scale) / W * 100
     let dotY  = (fy + zone.ay * scale) / H * 100 + (!isMobile && zone.type === 'size' ? (isBucket ? 60 : 30) / H * 100 : 0)
     // Compensate for CSS scale on RB/WR/bucket figure — scale dot positions outward/inward from center
@@ -931,7 +936,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
     const map = {}
     zones.forEach(z => { map[z.type] = pos(z) })
     return map
-  }, [bounds, isMobile, isBucket, isRB, isWR, isTE, isDB, isOL, isDL, zones, appRows, stFit, isStriker && build])
+  }, [bounds, isMobile, isBucket, isRB, isWR, isTE, isDB, isOL, isDL, zones, appRows, stFit, isStriker && build, czK])
 
   return (
     <section className="field-center" style={isBucket ? { backgroundColor: '#090a0d' } : undefined}>
@@ -1011,7 +1016,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         </div>
       )}
 
-      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${complete ? ' is-full' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
+      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${complete ? ' is-full' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : czK < 1 ? { '--cz-k': czK } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && !fig3d && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',
