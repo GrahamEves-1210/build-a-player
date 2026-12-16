@@ -13,9 +13,9 @@ import './goat-lockup.css'
 const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === full ? '' : `-${w}`}.webp ${w}w`).join(', ')
 // (sizes: how wide each is drawn: desktop on a tall window, desktop, a phone. goat-lockup.css sets the real sizes)
 const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) ${tall}px, (min-width: 1024px) ${desk}px, ${phone}px`
-// the figure behind the letters: 'goat' (his art as drawn), 'goat-gray' / 'goat-brown' (the head recoloured), 'qb' (the
+// the figure behind the letters: 'goat' (his art as drawn), 'goat-brown' (the head recoloured), 'qb' (the
 // helmeted quarterback). Owner 12-16 asked to try each; all four are the same size and cut (scripts/brand/goat-variants.mjs)
-const FIGURE = 'goat-gray'
+const FIGURE = 'goat-brown'
 // the lettering: 'line' (BUILD-A-PLAYER on one line with small hyphens, owner 12-16) or 'stack' (BUILD A over PLAYER)
 const LAYOUT = 'line'
 const PIC = {
@@ -33,7 +33,7 @@ const Pic = ({ name, file = name, alt = '' }) => {
 
 // The tester (owner 12-16: "add toggle for them"): the dev server only, a small switch pinned to the corner that swaps
 // the figure and remembers the pick on this device. The built site never draws it and always shows FIGURE.
-const FIGURES = [['goat', 'GOAT'], ['goat-gray', 'GREY HEAD'], ['goat-brown', 'BROWN HEAD'], ['qb', 'HELMET']]
+const FIGURES = [['goat', 'GOAT'], ['goat-brown', 'BROWN HEAD'], ['qb', 'HELMET']]   // (the grey head is dropped, owner 12-16)
 const LAYOUTS = [['line', 'ONE LINE'], ['stack', 'TWO LINES']]
 // the badges' colour: 'green' is football's own jade, #00C28A, baked into its own pictures (owner 12-16: "change
 // hexagons to same color"; scripts/brand/badges-green.mjs); 'red' is the art's; the rest are the red ones turned by a

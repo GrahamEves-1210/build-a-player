@@ -1,5 +1,4 @@
 // Home's lockup figure, the tries the owner asked for on 12-16:
-//   goat-gray*  the goat with his head and horns lifted to a lighter grey
 //   goat-brown* the goat with a brown head (horns stay grey)
 //   qb*         the helmeted quarterback from assets/brand-src/helmet-qb-source.png, cut from its dark background,
 //               framed and cut along the bottom like the goat so the lockup's layout holds
@@ -12,48 +11,63 @@ const save = async (buf, W, H, name) => { const im = sharp(buf, { raw: { width: 
 
 const { data: goat, info } = await sharp(`${OUT}/goat.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
 const W = info.width, H = info.height
-// the goat's head with the fur inside the collar (goat.webp's own pixels), and his horns
-const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[585,285],[582,298],[582,339],[546,373],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
-const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[492,114],[472,109],[447,105],[420,111],[397,121],[380,133],[365,147],[338,134],[300,107],[250,100],[195,112]]   // (its lower edge keeps to the horn: the light ridge on top of the head, between the horns' base and the brow, is the head's)
-const BEARD = [[505,275],[578,283],[577,326],[568,345],[548,365],[535,362],[527,336],[512,323]]   // (the beard's own outline, traced: the jersey beside its tips is outside)
-const BEARD_IN = BEARD
-const tint = (ramp, horns, beard) => {
-  const o = Buffer.from(goat)
-  for (let y = 0; y < 400; y++) for (let x = 100; x < 640; x++) {
-    const i = (y * W + x) * 4; if (o[i + 3] < 4 || !inside(HEAD, x, y)) continue
-    const r = o[i], g = o[i + 1], b = o[i + 2], l = (r + g + b) / 3
-    if (y > 286 && l > 43 && l < 70 && x < 505) continue          // the jersey's collar band, lighter than any fur
-    const horn = inside(HORN, x, y), f = horn ? horns : ramp; if (!f) continue
-    if (x > 576 && y > 284 && l >= 24) continue                  // the jersey right of the beard: only the beard's dark outline is his there
-    if (inside(BEARD, x, y)) {
-      // his beard takes the colour too (owner 12-16): its light strands, its dark outline, and the edge pixels between
-      // them (a mid tone with a light strand within 2px); the jersey's mid greys around it stay
-      let near = l > 62 || l < 22
-      for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) { const k = ((y + dy) * W + x + dx) * 4; if ((goat[k] + goat[k + 1] + goat[k + 2]) / 3 > 95) { near = true; break } }
-      if (!near && !inside(BEARD_IN, x, y)) continue              // inside the beard's own outline every pixel is beard: the shadow under the chin, the gaps between strands
-      // (two tones, as drawn: the strands, and the dark between and round them. A strand's own shading runs on the
-      // ramp; anything darker than a strand is the dark, whole, so the gaps and tips aren't blotched with half tones)
-      // (the gap under the right-hand strand: the collar showed through it in grey, all dark now)
-      const strand = x > 546 && y > 338 ? 0 : Math.max(0, Math.min(1, (l - 44) / 18)), t = strand * Math.max(0, Math.min(1, (l - 20) / 150)), c = beard(t)
-      o[i] = Math.round(c[0]); o[i + 1] = Math.round(c[1]); o[i + 2] = Math.round(c[2]); continue
-    }
-    if (x > 486 && y > 302 && (l > 24 || y > 322)) continue      // the collar and jersey round the beard's tips: not his (the dark under his jaw, above them, is)
-    let c, w = 1
-    if (f === brown) {
-      // two flat fur tones; anything lighter is an edge on its way to a highlight, so it goes from the fur's brown to
-      // the drawn grey-white without passing through orange
-      const t = Math.max(0, Math.min(1, (l - 36) / 110)), m = brown(Math.min(l, 36)), hi = Math.max(l, 150)
+// ── the brown head ────────────────────────────────────────────────────────────────────────────────────────────────
+// (owner 12-16: "pixel perfect, mainly around ear, beard and lower neck". Drawn outlines round the head cut through
+// its shapes: a straight edge across the neck's fur, half tones on the jersey beside the beard.) The head is found
+// from the art itself. His fur is drawn as dark outline shapes with lighter shapes inside them, so:
+//   1. the dark outline is every dark pixel joined to the dark of his face (inside a loose fence that only keeps it
+//      from running on into the jersey's own darks: the fence runs down the middle of the pale collar band)
+//   2. the rest of him is whatever that outline closes off: a pixel that can't be reached from outside the fence
+//      without crossing the outline (the jersey, the collar and the bare edges can; the fur inside can't)
+//   3. the horns are a wall: nothing of them is taken, nothing leaks through them
+// Then two tones of brown for the fur, tan strands for the beard, and every highlight left as light as drawn.
+const FENCE = [[120,170],[115,95],[200,25],[330,-5],[425,-5],[475,40],[505,115],[555,165],[618,205],[628,248],[594,290],[590,344],[552,378],[522,360],[508,343],[389,396],[298,311],[294,318],[272,318],[266,296],[262,270],[295,215],[220,155]]
+const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[492,114],[472,109],[447,105],[420,111],[397,121],[380,133],[365,147],[338,134],[300,107],[250,100],[195,112]]
+const N = W * H, L = new Float32Array(N), fence = new Uint8Array(N), wall = new Uint8Array(N)
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; L[i] = (goat[i * 4] + goat[i * 4 + 1] + goat[i * 4 + 2]) / 3; if (y < 400 && x > 100 && x < 640) { fence[i] = inside(FENCE, x, y) ? 1 : 0; wall[i] = inside(HORN, x, y) ? 1 : 0 } }
+const solid = i => goat[i * 4 + 3] > 128
+const DARK = 28   // (the art's tones are flat: outline 13, fur and jersey exactly 30, collar 53. A hairline of outline is as light as 27 where it is one soft pixel wide, so the cut sits just under the 30)
+// 1. the outline
+const D = new Uint8Array(N); { const q = []
+  for (let y = 150; y < 260; y++) for (let x = 380; x < 520; x++) { const i = y * W + x; if (fence[i] && !wall[i] && solid(i) && L[i] < DARK && !D[i]) { D[i] = 1; q.push(i) } }
+  while (q.length) { const i = q.pop(), x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && !D[j] && fence[j] && !wall[j] && solid(j) && L[j] < DARK) { D[j] = 1; q.push(j) } } }
+// 2. what it closes off: flood in from outside the fence, stopped by the outline and the horns
+const R = new Uint8Array(N); { const q = []
+  for (let i = 0; i < N; i++) if (!fence[i] && !wall[i]) { R[i] = 1; const x = i % W; if ((x > 0 && fence[i - 1]) || (x < W - 1 && fence[i + 1]) || (i >= W && fence[i - W]) || (i < N - W && fence[i + W])) q.push(i) }
+  while (q.length) { const i = q.pop(), x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && !R[j] && !D[j] && !wall[j]) { R[j] = 1; q.push(j) } } }
+const head = new Uint8Array(N)
+for (let i = 0; i < N; i++) if (fence[i] && !wall[i] && goat[i * 4 + 3] > 8 && (D[i] || !R[i])) head[i] = 1
+// (the outline's soft edge: the dark pixels one step out from it, where it fades into the jersey or the air)
+for (let pass = 0; pass < 2; pass++) { const add = []; for (let i = W; i < N - W; i++) if (!head[i] && fence[i] && !wall[i] && goat[i * 4 + 3] > 8 && L[i] < 29.5 && (head[i - 1] || head[i + 1] || head[i - W] || head[i + W])) add.push(i); for (const i of add) head[i] = 1 }
+// (pinholes: a pixel the flood slipped into through the outline's grain, with his pixels on at least three sides)
+for (let pass = 0; pass < 3; pass++) { const add = []; for (let i = W; i < N - W; i++) if (!head[i] && fence[i] && !wall[i] && goat[i * 4 + 3] > 8 && head[i - 1] + head[i + 1] + head[i - W] + head[i + W] >= 3) add.push(i); for (const i of add) head[i] = 1 }
+const brown = l => [l * 2.5 + 8, l * 1.62 + 4, l * 1.0 + 3]
+const TAN_D = [44, 27, 16], TAN_L = [226, 184, 132]
+const inBeard = (x, y) => x > 500 && x < 586 && y > 272 && y < 374
+{
+  const o = Buffer.from(goat); let n = 0
+  for (let i = 0; i < N; i++) {
+    if (!head[i]) continue
+    const x = i % W, y = (i - x) / W, k = i * 4, l = L[i]; let c
+    if (inBeard(x, y) && !D[i]) {
+      // a strand, on the tan ramp by its own shade; the gap the collar showed through under the last strand is dark
+      const strand = x > 546 && y > 338 ? 0 : Math.max(0, Math.min(1, (l - 44) / 18)), t = strand * Math.max(0, Math.min(1, (l - 20) / 150))
+      c = strand ? TAN_D.map((v, q) => v + (TAN_L[q] - v) * t) : brown(13)   // (the dark between the strands is the outline's own brown)
+    } else if (D[i] && l < 24) { c = brown(13) } else {   // (the outline itself: its one brown)
+      // two flat fur tones; anything lighter is an edge on its way to a highlight: from the fur's brown to the drawn
+      // grey-white, never through orange
+      // (the art's two fur tones are flat, 13 and 30, with a little grain in the file: each is set to its one brown, so
+      // the grain isn't stretched into speckle; only the soft pixel between them is mixed)
+      const e = Math.max(0, Math.min(1, (l - 19) / 8)), flat = 13 + (Math.min(l, 36) < 27 ? 17 * e : Math.max(17, Math.min(l, 36) - 13) * e)
+      const t = Math.max(0, Math.min(1, (l - 36) / 110)), m = brown(l >= 34 ? Math.min(l, 36) : flat), hi = Math.max(l, 150)
       c = [m[0] + (hi - m[0]) * t, m[1] + (hi - m[1]) * t, m[2] + (hi - m[2]) * t]
-    } else { w = Math.max(0, Math.min(1, (98 - l) / 30)); c = f(l) }   // whites (eye, edge light) stay
-    o[i] = Math.round(r + (c[0] - r) * w); o[i + 1] = Math.round(g + (c[1] - g) * w); o[i + 2] = Math.round(b + (c[2] - b) * w)
+    }
+    o[k] = Math.round(c[0]); o[k + 1] = Math.round(c[1]); o[k + 2] = Math.round(c[2]); n++
   }
-  return o
+  await save(o, W, H, 'goat-brown')
+  console.log('brown head pixels', n)
+  if (process.argv[2]) { const m = Buffer.alloc(N * 3); for (let i = 0; i < N; i++) { const v = head[i] ? (D[i] ? [255, 80, 80] : [80, 200, 255]) : wall[i] ? [90, 90, 20] : fence[i] ? [40, 40, 40] : [0, 0, 0]; m[i * 3] = v[0]; m[i * 3 + 1] = v[1]; m[i * 3 + 2] = v[2] } await sharp(m, { raw: { width: W, height: H, channels: 3 } }).png().toFile(process.argv[2]) }
 }
-const grey = l => [l * 1.6 + 26, l * 1.6 + 27, l * 1.6 + 30], brown = l => [l * 2.5 + 8, l * 1.62 + 4, l * 1.0 + 3]
-// beards, dark outline to light strand: a tan one on the brown head, a paler grey one on the grey head
-const mix = (a, b) => t => a.map((v, k) => v + (b[k] - v) * t)
-await save(tint(grey, grey, mix([52, 53, 57], [232, 234, 238])), W, H, 'goat-gray')
-await save(tint(brown, null, mix([44, 27, 16], [226, 184, 132])), W, H, 'goat-brown')
 
 // the quarterback: the background is a neutral top-to-bottom gradient, the figure's darks all lean blue
 const src = await sharp('assets/brand-src/helmet-qb-source.png').removeAlpha().raw().toBuffer({ resolveWithObject: true })
