@@ -778,7 +778,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
           <SiteFooter sport="nfl" />
         </div>}
       </div>
-      {IS_APP && <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={PT} attrMap={PA} />}
+      <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={PT} attrMap={PA} />
       {showCustom && sandboxOn && (
         <CustomRatingsModal {...V.flags} logoDir="/logos/cfb/" storageKey={ratingsKey} gameMode="classic" attrMap={V.attr}
  noPicks={startersOn}

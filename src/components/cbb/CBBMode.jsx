@@ -754,7 +754,7 @@ export default function CBBMode({ user, onHome, onCareer }) {
           <SiteFooter sport="cbb" />
         </div>}
       </div>
-      {IS_APP && <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={P.types} attrMap={P.attr} />}
+      <BuildComplete complete={complete} ovr={ovrNow} name={ovrNow ? P.arch(ovrNow, build, P.types) : null} build={build} types={P.types} attrMap={P.attr} />
       {showCustom && sandboxOn && (
         <CustomRatingsModal isBucket logoDir="/logos/cbb/" storageKey={ratingsKey} gameMode="classic" attrMap={P.attr} noPicks={startersOn}
           pool={[...pool].sort((a, b) => a.school.localeCompare(b.school) || a.name.localeCompare(b.name))}

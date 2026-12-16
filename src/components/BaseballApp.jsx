@@ -553,7 +553,7 @@ export default function BaseballApp() {
   const flip = useFlip(IS_APP && !drop && buildPage, mobileView, setMobileView)
   const buildComplete = activeTypes.every(t => build[t])
   useEffect(() => { if (IS_APP && buildComplete && buildPage) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!IS_APP && buildComplete && buildPage) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   const handleSandboxToggle = useCallback(on => { try { localStorage.setItem('bbb_custom_mode', on ? '1' : '0') } catch {}; setIsCustomMode(on) }, [])
   useEffect(() => { if (isCustomMode && sandboxLocked(page)) handleSandboxToggle(false) }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -1021,7 +1021,7 @@ export default function BaseballApp() {
         </div>}
       </div>
 
-      {!parked && IS_APP && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={ATTR} />}
+      {!parked && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={ATTR} />}
       {!parked && showTeamSpin && <Suspense fallback={null}><BaseballTeamSpin isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} onClose={() => setShowTeamSpin(false)} /></Suspense>}
       {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><PickerClose onClose={() => setSquadPick(false)}><BaseballTeamSpin isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></PickerClose></Suspense>}
       {!parked && customModal}

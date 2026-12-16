@@ -449,7 +449,10 @@ const TIERS = [
   { min: 0,  name: 'DEVELOPING', tier: 0, color: '#9fb3a8' },
 ]
 export const tierFor = ovr => TIERS.find(t => ovr >= t.min)
-export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null }) {
+// quick (the website, owner 12-16: "the overall animation that's in the app when you complete a build, in a simple
+// quick animation"): the ring fills as the overall counts up and the build's name stamps down, over the screen for
+// under two seconds, nothing to tap and nothing blocked under it. The app keeps the full card with its grades.
+export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null, quick = !IS_APP }) {
   const was = useRef(complete)
   const [show, setShow] = useState(false)
   const [stage, setStage] = useState(0)          // 0 in → 1 landed
@@ -463,20 +466,36 @@ export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build
       window.dispatchEvent(new CustomEvent('bap:build-complete', { detail: { ovr } }))
       import('../../lib/juice').then(({ sfx, haptic }) => {
         sfx('complete', tier.tier)
+        if (quick) return
         chips.forEach((t, i) => timers.current.push(setTimeout(() => sfx('gradepop', build[t].val), 180 + i * 75)))
         timers.current.push(setTimeout(() => { haptic('heavy') }, 1000))
       }).catch(() => {})
-      timers.current.push(setTimeout(() => setStage(1), 1000))
-      timers.current.push(setTimeout(() => setShow(false), 3600))
+      timers.current.push(setTimeout(() => setStage(1), quick ? 620 : 1000))
+      timers.current.push(setTimeout(() => setShow(false), quick ? 1900 : 3600))
       return
     }
     was.current = complete
   }, [complete]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  const n = useCountUp(ovr, show, 950)
+  const n = useCountUp(ovr, show, quick ? 600 : 950)
   if (!show) return null
   const R = 54, C = 2 * Math.PI * R
   const pct = Math.min(1, (n || 0) / 99)
+  if (quick) return (
+    <div className={`ag-bc ag-bc--quick${stage ? ' is-landed' : ''}`} style={{ '--tier': tier.color }} role="status" aria-label={`${ovr} overall, ${name ?? tier.name}`}>
+      <div className="ag-bc-card">
+        <div className="ag-bc-ring">
+          <svg viewBox="0 0 128 128" aria-hidden="true">
+            <circle cx="64" cy="64" r={R} className="ag-bc-track" />
+            <circle cx="64" cy="64" r={R} className="ag-bc-fill" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
+          </svg>
+          <span className="ag-bc-num">{n}</span>
+          <span className="ag-bc-lbl">{label}</span>
+        </div>
+        <div className={`ag-bc-tier${String(name ?? '').length > 14 ? ' is-long' : ''}`}>{name ?? tier.name}</div>
+      </div>
+    </div>
+  )
   return (
     <div className={`ag-bc${stage ? ' is-landed' : ''}`} style={{ '--tier': tier.color }} onClick={() => setShow(false)}>
       <div className="ag-bc-rays" aria-hidden="true" />

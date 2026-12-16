@@ -806,8 +806,7 @@ export default function BucketApp() {
   const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'), mobileView, setMobileView)
   const buildComplete = activeTypes.length > 0 && activeTypes.every(t => build[t])
   useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Website: the build-complete hit (the app's BuildComplete screen plays its own)
-  useEffect(() => { if (!IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build')) window.__bapJuice?.sfx('complete', 2) }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   const handleSandboxToggle = useCallback((on) => {
     try { localStorage.setItem('bab_custom_mode', on ? '1' : '0') } catch {}
@@ -2011,7 +2010,7 @@ export default function BucketApp() {
       </div>}
       </div>
 
-      {!parked && IS_APP && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build') && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcBucketOVR(build, activeTypes, position) : 0} name={buildComplete ? (position === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(calcBucketOVR(build, activeTypes, position), build, activeTypes) : null} build={build} types={activeTypes} attrMap={BUCKET_ATTR} />}
+      {!parked && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build') && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcBucketOVR(build, activeTypes, position) : 0} name={buildComplete ? (position === 'big' ? getBucketBigArchetype : getBucketGuardArchetype)(calcBucketOVR(build, activeTypes, position), build, activeTypes) : null} build={build} types={activeTypes} attrMap={BUCKET_ATTR} />}
       {liveBuild && btChatOpen && <BlacktopChat bt={bt} user={user} onClose={() => setBtChatOpen(false)} />}
 
       {!parked && leaveConfirm && (IS_APP || APP_LOOK) && (

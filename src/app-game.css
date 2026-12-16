@@ -2713,6 +2713,25 @@ html.app-look .auth-overlay,
 html.app-look .ag-levelup,
 html.app-look .ag-ring,
 html.app-look .ag-bc { padding-bottom: 0; }
+/* the website's quick one (AppBuildTray BuildComplete quick, owner 12-16): the ring and the build's name on a flat
+   plate over the build screen, no scrim, nothing under it blocked; gone in under two seconds */
+.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; padding: 20px; animation: ag-bc-quick 1.9s ease both; }
+@keyframes ag-bc-quick { 0% { opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+.ag-bc--quick .ag-bc-card {
+  width: auto; min-width: 232px; max-width: min(340px, 100%); gap: 6px; padding: 18px 26px 16px; border-radius: 16px;
+  border: 1.5px solid color-mix(in srgb, var(--tier) 60%, transparent); background: #0a0e0d;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
+  animation: ag-bc-in .32s cubic-bezier(.2, 1.25, .3, 1) both;
+}
+.ag-bc--quick.is-landed .ag-bc-card { animation: ag-bc-punch .36s cubic-bezier(.2, 1.6, .3, 1) both; box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.ag-bc--quick .ag-bc-ring { width: 136px; height: 136px; }
+.ag-bc--quick .ag-bc-num { font-size: 60px; margin-top: -8px; }
+.ag-bc--quick .ag-bc-lbl { bottom: 30px; font-size: 13px; letter-spacing: 5px; }
+.ag-bc--quick .ag-bc-tier { font-size: 28px; text-align: center; }
+.ag-bc--quick .ag-bc-tier.is-long { font-size: 22px; }
+html.bap-reduce-motion .ag-bc--quick .ag-bc-card, html.bap-reduce-motion .ag-bc--quick .ag-bc-tier { animation: none; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ag-bc--quick .ag-bc-card, .ag-bc--quick .ag-bc-tier { animation: none; opacity: 1; transform: none; } }
+
 /* ═══ Website: nothing under the bottom ad rail, nothing over it ═══════════════
    The shared rules. `node scripts/rail-audit.mjs` checks every screen against them (scripts/rail-audit/README.md);
    a new overlay, pinned bar or page joins the list it belongs to. Every value is 0 with no rail (--web-rail), so
