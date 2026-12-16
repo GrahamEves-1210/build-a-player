@@ -28,7 +28,7 @@ import { OL_SOON } from '../../lib/olLive'
 import { K_SOON } from '../../lib/kLive'
 import { SOCCER_LIVE, SOCCER_SOON } from '../../lib/soccerLive'
 import { SOCCER_POOL } from '../../lib/soccerUi'
-import { BASEBALL_LIVE, BASEBALL_SOON } from '../../lib/baseballLive'
+import { BASEBALL_LIVE, BASEBALL_SOON, BASEBALL_TEASE } from '../../lib/baseballLive'
 import { BASEBALL_POS } from '../../lib/baseballUi'
 import { CFB_CARD_SCHOOLS } from '../../lib/cfbLive'
 import { CBB_CARD_LOGOS } from '../../lib/cbbLive'
@@ -204,7 +204,8 @@ export const SPORTS = [
   { id: 'bucket', label: 'BASKETBALL', Icon: BallBasketball },
   // (soccer while it's coming soon: there, locked, SOON under it; live, a NEW tag over it)
   ...(SOCCER_LIVE || SOCCER_SOON ? [{ id: 'soccer', label: 'SOCCER', Icon: BallSoccer, soon: !SOCCER_LIVE, tag: null }] : []),
-  ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: !BASEBALL_LIVE }] : []),
+  // (open: the locked look can still be opened, the dev server's baseball: lib/baseballLive.js BASEBALL_TEASE)
+  ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: BASEBALL_TEASE, open: BASEBALL_LIVE }] : []),
 ]
 
 // Chains and a padlock laid over a sport's button that isn't open yet (sport-lock.css: the button itself is untouched
@@ -233,8 +234,8 @@ function SportSwitch({ sport }) {
   return (
     <div className={`ag-sport ag-sport--${sport}${three ? ' ag-sport--three' : ''}${SPORTS.length > 3 ? ' ag-sport--four' : ''}`} style={three ? { '--si': Math.max(0, SPORTS.findIndex(s => s.id === sport)) } : undefined} role="tablist" aria-label="Sport">
       <span className="ag-sport-thumb" aria-hidden="true" />
-      {SPORTS.map(({ id, label, Icon, soon, tag }) => (
-        <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon) go(id) }}>
+      {SPORTS.map(({ id, label, Icon, soon, tag, open = false }) => (
+        <button key={id} role="tab" aria-selected={sport === id} aria-disabled={soon && !open && sport !== id ? 'true' : undefined} className={`ag-sport-btn ag-sport-btn--${id}${sport === id ? ' is-on' : ''}${soon && sport !== id ? ' is-soon' : ''}`} onClick={() => { if (!soon || open) go(id) }}>
           {tag && <i className="ag-sport-tag">{tag}</i>}
           <span className="ag-sport-ico">{soon && sport !== id ? <IconLock size={15} /> : <Icon size={20} />}</span>
           <span className="ag-sport-txt"><b>{label}</b>{soon && sport !== id && <small className="ag-sport-soon">{id === 'baseball' ? 'CHRISTMAS EVE' : 'COMING SOON'}</small>}</span>
