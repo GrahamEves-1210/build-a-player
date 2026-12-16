@@ -1,0 +1,26 @@
+// SIXTY FEET on the dev server: the game screen straight on practice against the CPU, with seeded cards for both
+// sides (lib/sixty/core.js botCards), so the screen can be played and checked before the lobby and build are in.
+//   ?sixty=play                 a game (a new seed each time)
+//   &seed=ABC123                the same cards and rolls again
+//   &home=0|1                   who bats last (0: this device, which then pitches the top of the 1st)
+//   &fast=1                     shorter beats between pitches
+// Never in a build: main.jsx only loads it under import.meta.env.DEV.
+import { useMemo, useState } from 'react'
+import SixtyGame from './SixtyGame.jsx'
+import { practiceRoom } from '../../lib/sixty/net.js'
+import { botCards, cleanSixty, cardOf } from '../../lib/sixty/core.js'
+
+export default function SixtyDev() {
+  const q = new URLSearchParams(location.search)
+  const [n, setN] = useState(0)
+  const [gone, setGone] = useState(false)
+  const source = useMemo(() => {
+    const seed = (q.get('seed') || `D${Math.floor(Math.random() * 1e6)}`).toUpperCase() + (n ? `-${n}` : '')
+    const clean = [cleanSixty(botCards(seed, 'dev0', 0.8), seed, 'dev0'), cleanSixty(botCards(seed, 'dev1', 0.6), seed, 'dev1')]
+    const names = [q.get('name') || 'Guest', 'CPU']
+    const home = q.get('home') === '0' ? 0 : q.get('home') === '1' ? 1 : undefined
+    return practiceRoom({ seed, cards: clean.map((c, i) => cardOf(c, names[i])), names, me: 0, home, seats: clean.map(c => ({ cards: c })), fast: q.get('fast') === '1' })
+  }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (gone) return <div className="sx-game" style={{ display: 'grid', placeItems: 'center' }}><button type="button" className="sx-go" style={{ width: 260 }} onClick={() => { setGone(false); setN(x => x + 1) }}><span className="sx-go-word">PLAY AGAIN</span></button></div>
+  return <SixtyGame key={n} source={source} onLeave={() => { source.close(); setGone(true) }} />
+}

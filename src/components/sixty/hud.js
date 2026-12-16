@@ -1,0 +1,343 @@
+// SIXTY FEET: the broadcast graphics, on the sharp layer over the ballpark (stage.js). Everything here reads the
+// stage's state and the clock; nothing is kept. The score bug (both usernames, the inning, the bases, the count, the
+// outs, the pitch count, the connection tags), the pitch clock as a thin ring round the bug, the pitch tracker, the
+// radar, the spin picked up at the read point, the umpire's call and the broadcaster's line, THE CALL reveal, the
+// walk-up bug, the stamps, the half-inning card and the final.
+import { clamp, lerp, easeOut, text, rr, DISPLAY, LABEL, GOOD, BAD, GOLD } from '../../lib/mg/kit.js'
+import { P, PLATE_Z, ZONE, radar } from '../../lib/mg/baseball.js'
+import { T, CELLS, INNINGS } from '../../lib/sixty/tune.js'
+import { batSeat, pitSeat, handOf } from '../../lib/sixty/rules.js'
+import { PITCH_LOOK, readOf } from './stage.js'
+
+const INK = 'rgba(6,9,13,.88)'
+const DIM = 'rgba(242,242,238,.72)'
+export const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ['TH', 'ST', 'ND', 'RD'][n % 10] ?? 'TH'}`
+const up = s => String(s ?? '').toUpperCase()
+const short = (s, n = 10) => { const u = up(s); return u.length > n ? `${u.slice(0, n - 1)}.` : u }
+
+// the cell a call named, in the hitter's own words (in: toward him): UP-IN, DOWN-AWAY, MIDDLE...
+export function cellWords(cell, hand = 1) {
+  const i = CELLS.indexOf(cell)
+  if (i < 0) return { up: 'UP', down: 'DOWN', in: 'IN', away: 'AWAY', ANY: 'ANYWHERE' }[cell] ?? 'MIDDLE'
+  const row = ['UP', 'MIDDLE', 'DOWN'][Math.floor(i / 3)], cx = [-1, 0, 1][i % 3]
+  const col = cx === 0 ? null : cx * hand < 0 ? 'IN' : 'AWAY'
+  if (!col) return row === 'MIDDLE' ? 'MIDDLE' : row
+  return row === 'MIDDLE' ? col : `${row}-${col}`
+}
+// where it went against where he aimed it: "MISSED UP", "MISSED AWAY", or on the mark
+export function missWords(aim, to, hand = 1) {
+  if (!aim || !to) return ''
+  const dx = to.x - aim.x, dy = to.y - aim.y
+  if (Math.hypot(dx, dy) < 0.07) return 'ON THE MARK'
+  const v = Math.abs(dy) >= 0.07 ? (dy > 0 ? 'UP' : 'DOWN') : '', h = Math.abs(dx) >= 0.07 ? (dx * hand < 0 ? 'IN' : 'AWAY') : ''
+  return `MISSED ${[v, h].filter(Boolean).join('-AND-')}`
+}
+export const pitchName = t => PITCH_LOOK[t]?.name ?? 'FASTBALL'
+
+// today's line for the walk-up bug: "1-FOR-2, A DOUBLE", "FIRST TIME UP"
+export function todayLine(b) {
+  if (!b || !b.pa) return 'FIRST TIME UP TODAY'
+  const bits = [`${b.h}-FOR-${b.ab}`]
+  const n = (k, one, many) => (k === 1 ? one : k > 1 ? `${k} ${many}` : null)
+  for (const x of [n(b.hr, 'A HOME RUN', 'HOME RUNS'), n(b.b3, 'A TRIPLE', 'TRIPLES'), n(b.b2, 'A DOUBLE', 'DOUBLES'), n(b.bb, 'A WALK', 'WALKS'), n(b.rbi, 'AN RBI', 'RBI')]) if (x) bits.push(x)
+  return bits.join(', ')
+}
+
+export function drawHud(ctx, st, view, now, o = {}) {
+  const s = st.s
+  if (!s) return
+  const { w, h } = view
+  const r = st.r
+  scoreBug(ctx, st, view, now, o)
+  const role = st.roleOf()
+  // the pitch tracker: this plate appearance's pitches (from the pitcher's side, mirrored to his camera)
+  miniTracker(ctx, st, w - 82, 8, 74, role === 'pit')
+  const p = st.p
+  // the radar: the speed on the board as soon as it's out of his hand
+  if (p && now >= p.rel + 120 && (!r || now < r.at + 1400)) radar(ctx, 46, h - 92, p.path.mph, { w: 72, h: 28, size: 20 })
+  // the spin, picked up at the read point (his own screen)
+  if (role === 'bat' && p && !r && now >= p.rel) {
+    const f = (now - p.rel) / p.path.T
+    if (f >= readOf(s, st.sat, p.type) && f < 1.1) {
+      const C = o.batCam?.(view), a = C ? P(C, 0, ZONE.y1 + 0.17, PLATE_Z) : null
+      const info = PITCH_LOOK[p.type]
+      if (a?.ok) { ctx.fillStyle = INK; rr(ctx, a.x - 40, a.y - 11, 80, 21, 3); ctx.fill(); ctx.fillStyle = info.col; ctx.fillRect(a.x - 40, a.y - 11, 3, 21); text(ctx, info.name, a.x + 1, a.y, { font: LABEL, size: 15, track: 1 }) }
+    }
+  }
+  // the walk-up bug: who's up, and his day so far
+  if (st.win && !r && !p && s.count.b === 0 && s.count.s === 0 && st.walkUpAt != null && now - st.walkUpAt < T.WALK_UP + 900) walkUp(ctx, st, view, now - st.walkUpAt)
+  if (r && now >= r.at) resultHud(ctx, st, view, now, r)
+  stamp(ctx, st, view, now)
+  if (st.halfCard) halfCard(ctx, st, view, now)
+  if (st.fin) finalCard(ctx, st, view, now)
+}
+
+// ── The score bug ────────────────────────────────────────────────────────────
+function scoreBug(ctx, st, view, now, o) {
+  const s = st.s, x0 = 8, y = 8, w = 214, hh = 40
+  ctx.fillStyle = INK; rr(ctx, x0, y, w, hh, 4); ctx.fill()
+  const away = 1 - s.home
+  const rows = [away, s.home]
+  const B = batSeat(s)
+  rows.forEach((seat, i) => {
+    const ry = y + 4 + i * 16.5
+    ctx.fillStyle = st.colorOf?.(seat) ?? '#39424c'; ctx.fillRect(x0 + 4, ry, 4, 15)
+    text(ctx, short(st.names?.[seat], 10), x0 + 13, ry + 8, { font: LABEL, size: 15, align: 'left', track: 0.6, color: seat === B && s.phase === 'play' ? '#ffffff' : DIM })
+    text(ctx, String(s.score[seat]), x0 + 100, ry + 8.5, { font: DISPLAY, size: 15, align: 'right' })
+  })
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x0 + 106, y + 5, 1, hh - 10)
+  // the inning: an arrow up for the top
+  const ix = x0 + 117, iy = y + hh / 2
+  ctx.fillStyle = GOLD; ctx.beginPath()
+  if (s.half === 1) { ctx.moveTo(ix - 4, iy + 1); ctx.lineTo(ix + 4, iy + 1); ctx.lineTo(ix, iy + 6) } else { ctx.moveTo(ix - 4, iy - 1); ctx.lineTo(ix + 4, iy - 1); ctx.lineTo(ix, iy - 6) }
+  ctx.fill()
+  text(ctx, String(s.inning), ix + 11, iy + 0.5, { font: DISPLAY, size: 15 })
+  // the bases
+  const bx = x0 + 152, by = y + hh / 2 + 1
+  for (const [i, dx, dy] of [[1, 0, -7.5], [0, 7.5, 0], [2, -7.5, 0]]) {
+    ctx.save(); ctx.translate(bx + dx, by + dy); ctx.rotate(Math.PI / 4)
+    ctx.fillStyle = s.bases[i] ? GOLD : 'rgba(255,255,255,.16)'; ctx.fillRect(-4.2, -4.2, 8.4, 8.4)
+    ctx.restore()
+  }
+  // the count, the outs, the pitch count
+  text(ctx, `${Math.min(3, s.count.b)}-${Math.min(2, s.count.s)}`, x0 + 188, y + 12, { font: DISPLAY, size: 15 })
+  for (let i = 0; i < 2; i++) { ctx.fillStyle = i < s.outs ? '#f2f2ee' : 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(x0 + 183 + i * 10, y + 29, 3.2, 0, 6.2832); ctx.fill() }
+  // under it: the pitcher's pitch count, the connection tags (only WEAK and RECONNECTING take a colour)
+  const Pt = pitSeat(s)
+  const sub = [`PITCHES ${s.pitches[Pt]}`]
+  text(ctx, sub.join('  '), x0 + 6, y + hh + 9, { font: LABEL, size: 13, align: 'left', color: DIM, track: 0.8 })
+  if (o.net) {
+    let nx = x0 + 52
+    for (const seat of [away, s.home]) {
+      const q = o.net[seat]
+      if (!q) continue
+      const word = q === 'reconnecting' ? 'RECONNECTING' : up(q), bad = q === 'weak' || q === 'reconnecting'
+      ctx.font = `13px ${LABEL}`
+      const tw = ctx.measureText(`${short(st.names?.[seat], 8)} ${word}`).width + 12
+      ctx.fillStyle = bad ? 'rgba(200,16,46,.85)' : 'rgba(6,9,13,.7)'; rr(ctx, nx, y + hh + 2, tw, 15, 3); ctx.fill()
+      text(ctx, `${short(st.names?.[seat], 8)} ${word}`, nx + 6, y + hh + 10, { font: LABEL, size: 13, align: 'left', track: 0.5, color: bad ? '#fff' : DIM })
+      nx += tw + 4
+    }
+  }
+  // the pitch clock: a thin ring round the bug, running down
+  if (st.win && st.until && !st.p) {
+    const left = clamp((st.until - now) / T.CALL_MS, 0, 1)
+    if (left > 0) {
+      const per = 2 * (w + hh)
+      ctx.save()
+      ctx.strokeStyle = left > 0.43 ? 'rgba(242,242,238,.85)' : left > 0.2 ? GOLD : BAD; ctx.lineWidth = 2
+      ctx.setLineDash([per * left, per]); ctx.lineDashOffset = 0
+      ctx.beginPath(); ctx.moveTo(x0 + w / 2, y - 1); ctx.lineTo(x0 + w + 1, y - 1); ctx.lineTo(x0 + w + 1, y + hh + 1); ctx.lineTo(x0 - 1, y + hh + 1); ctx.lineTo(x0 - 1, y - 1); ctx.closePath(); ctx.stroke()
+      ctx.restore()
+    }
+  }
+}
+
+// a small pitch tracker: the zone, this plate appearance's pitches numbered in their colours
+function miniTracker(ctx, st, x, y, w, mirror) {
+  const h = w * 1.18
+  ctx.fillStyle = 'rgba(6,9,13,.78)'; rr(ctx, x, y, w, h, 4); ctx.fill()
+  const X = mx => x + w / 2 + ((mirror ? -mx : mx) / 0.55) * (w / 2) * 0.92, Y = my => y + h - 6 - ((my - 0.2) / 1.16) * (h - 12)
+  const zx0 = Math.min(X(ZONE.x0), X(ZONE.x1)), zx1 = Math.max(X(ZONE.x0), X(ZONE.x1)), zy0 = Y(ZONE.y1), zy1 = Y(ZONE.y0)
+  // the book on this hitter (the pitcher's screen): where he's whiffed (blue) and where he's hit it hard (red)
+  if (mirror && st.bookCells) {
+    for (let c = 0; c < 9; c++) {
+      const v = st.bookCells[c]
+      if (!v) continue
+      const ci = c % 3, ri = Math.floor(c / 3), cx0 = mirror ? 2 - ci : ci
+      ctx.fillStyle = v > 0 ? `rgba(200,16,46,${Math.min(0.55, 0.2 + v * 0.15)})` : `rgba(60,120,210,${Math.min(0.5, 0.18 - v * 0.12)})`
+      ctx.fillRect(lerp(zx0, zx1, cx0 / 3), lerp(zy0, zy1, ri / 3), (zx1 - zx0) / 3, (zy1 - zy0) / 3)
+    }
+  }
+  ctx.strokeStyle = 'rgba(242,242,238,.8)'; ctx.lineWidth = 1.3; ctx.strokeRect(zx0, zy0, zx1 - zx0, zy1 - zy0)
+  ctx.strokeStyle = 'rgba(242,242,238,.26)'; ctx.lineWidth = 0.8; ctx.beginPath()
+  for (let k = 1; k < 3; k++) { const gx = lerp(zx0, zx1, k / 3), gy = lerp(zy0, zy1, k / 3); ctx.moveTo(gx, zy0); ctx.lineTo(gx, zy1); ctx.moveTo(zx0, gy); ctx.lineTo(zx1, gy) }
+  ctx.stroke()
+  for (const p of st.pitches) {
+    const px = X(p.to.x), py = Y(p.to.y)
+    ctx.fillStyle = '#0b0c0e'; ctx.beginPath(); ctx.arc(px, py, 5.6, 0, 6.2832); ctx.fill()
+    ctx.fillStyle = PITCH_LOOK[p.type]?.col ?? '#f2f2ee'; ctx.beginPath(); ctx.arc(px, py, 4.6, 0, 6.2832); ctx.fill()
+    text(ctx, String(p.n), px, py + 0.5, { font: LABEL, size: 8, color: '#0b0c0e' })
+  }
+}
+
+function walkUp(ctx, st, view, a) {
+  const s = st.s, B = batSeat(s), y = view.h - 54
+  const k = easeOut(clamp(a / 220, 0, 1)) * (1 - clamp((a - T.WALK_UP - 500) / 300, 0, 1))
+  if (k <= 0) return
+  ctx.globalAlpha = k
+  const w = 250, x = 8 - (1 - k) * 30
+  ctx.fillStyle = INK; rr(ctx, x, y, w, 42, 4); ctx.fill()
+  ctx.fillStyle = st.colorOf?.(B) ?? GOLD; ctx.fillRect(x, y, 4, 42)
+  text(ctx, `${short(st.names?.[B], 12)} AT THE PLATE`, x + 12, y + 13, { font: DISPLAY, size: 15, align: 'left' })
+  text(ctx, todayLine(s.box.bat[B]), x + 12, y + 31, { font: LABEL, size: 14, align: 'left', color: DIM, track: 0.8 })
+  ctx.globalAlpha = 1
+}
+
+// ── The result: the umpire's call or the play, the broadcaster's line, THE CALL ────────
+export function resultWord(r) {
+  const { res, before, after } = r
+  const ended = after && before && after.pa > before.pa
+  const k = res.kind
+  if (k === 'ibb') return { word: 'INTENTIONAL WALK', good: null }
+  if (k === 'ball') return ended ? { word: 'BALL FOUR', good: true } : { word: 'BALL', good: true }
+  if (k === 'strike') return ended ? { word: 'STRIKE THREE', good: false, looking: true } : { word: res.edge ? 'CALLED STRIKE, ON THE BLACK' : 'CALLED STRIKE', good: false }
+  if (k === 'whiff') return ended ? { word: 'STRUCK OUT SWINGING', good: false } : { word: 'SWINGING STRIKE', good: false }
+  if (k === 'foul') return { word: res.contact?.tip ? 'FOUL TIP' : 'FOUL BALL', good: null }
+  const pl = res.play
+  return { word: pl?.word ?? 'IN PLAY', good: !pl?.out || (pl?.runs ?? 0) > 0 }
+}
+function resultHud(ctx, st, view, now, r) {
+  const { w, h } = view, a = now - r.at, res = r.res
+  if (a > r.beat + 200) return
+  const s0 = r.before, hand = handOf(s0)
+  const rw = resultWord(r)
+  const pl = res.play
+  // the word: on the umpire's call at once; a ball in play when it's decided (caught, fielded, or in for a hit)
+  const wordAt = res.kind === 'play' ? (pl?.kind === 'HR' ? 700 : 1000) : res.kind === 'foul' ? 150 : 200
+  const y = h - 132
+  // (a stamp says it bigger: the home run, the strikeout, the walk, the double play; the line stays)
+  const stamped = stampOf(r)
+  if (stamped && a >= wordAt) { const line = pl?.call || (res.steal && !res.steal.hitAndRun ? res.steal.call : ''); if (line && pl?.kind !== 'HR') subLine(ctx, w, y + 30, up(line)) }
+  if (!stamped && a >= wordAt) {
+    const k = easeOut(clamp((a - wordAt) / 160, 0, 1))
+    ctx.font = `22px ${DISPLAY}`
+    const tw = Math.max(120, ctx.measureText(rw.word).width + 28)
+    ctx.globalAlpha = k
+    ctx.fillStyle = INK; rr(ctx, w / 2 - tw / 2, y - 17, tw, 34, 4); ctx.fill()
+    ctx.fillStyle = rw.good === true ? GOOD : rw.good === false ? '#f2f2ee' : GOLD; ctx.fillRect(w / 2 - tw / 2, y + 14, tw, 3)
+    text(ctx, rw.word, w / 2, y + 1, { font: DISPLAY, size: 22 })
+    // the broadcaster's line (a ball in play, a steal), or the pitch and its speed
+    const line = pl?.call || (res.steal && !res.steal.hitAndRun ? res.steal.call : '') || ''
+    const sub = line ? up(line) : r.pitchType && r.mph ? `${pitchName(r.pitchType)}, ${Math.round(r.mph)} MPH` : ''
+    if (sub) subLine(ctx, w, y + 30, sub)
+    ctx.globalAlpha = 1
+  }
+  // off the bat: the exit velocity and the launch
+  if (res.contact && res.kind === 'play' && res.contact.ev && a >= 250 && a < 2600) {
+    const t = `EXIT VELO ${Math.round(res.contact.ev)} MPH  ·  LAUNCH ${Math.round(res.contact.la ?? 0)}°${pl?.dist ? `  ·  ${Math.round(pl.dist / 0.3048)} FT` : ''}`
+    ctx.font = `14px ${LABEL}`
+    const tw = ctx.measureText(t).width + 20
+    ctx.fillStyle = INK; rr(ctx, w / 2 - tw / 2, 62, tw, 22, 3); ctx.fill()
+    text(ctx, t, w / 2, 73.5, { font: LABEL, size: 14, track: 0.8, color: '#f2f2ee' })
+  }
+  // THE CALL: both secret calls, revealed (0.9 s in, held to the end of the beat)
+  if (a >= 500 && r.call?.pit && r.call?.bat && res.kind !== 'ibb') theCall(ctx, st, view, a - 500, r, hand)
+}
+function subLine(ctx, w, y, str) {
+  ctx.font = `14px ${LABEL}`
+  let t = str
+  while (ctx.measureText(t).width > w - 40 && t.length > 8) t = `${t.slice(0, -2)}`
+  const tw = Math.min(w - 16, ctx.measureText(t).width + 22)
+  ctx.fillStyle = 'rgba(6,9,13,.8)'; rr(ctx, w / 2 - tw / 2, y - 11, tw, 22, 3); ctx.fill()
+  text(ctx, t, w / 2, y + 0.5, { font: LABEL, size: 14, track: 0.8, color: '#f2f2ee' })
+}
+function theCall(ctx, st, view, a, r, hand) {
+  const { w, h } = view, c = r.call, res = r.res
+  const k = easeOut(clamp(a / 220, 0, 1))
+  const Bs = batSeat(r.before), Ps = pitSeat(r.before)
+  const sat = c.bat.sit === 'ANY' ? 'SAT ON NOTHING' : `SAT ${pitchName(c.bat.sit)}`
+  const look = c.bat.look === 'ANY' ? 'LOOKED ANYWHERE' : `LOOKED ${cellWords(c.bat.look, hand)}`
+  const thrown = r.pitchType ?? c.pit.type
+  const aimW = c.pit.pitchout ? 'PITCHOUT' : cellWords(c.pit.target, hand)
+  const miss = missWords(res.aim, res.to, hand)
+  const guessType = c.bat.sit !== 'ANY' && c.bat.sit === thrown
+  const guessSpot = c.bat.look !== 'ANY' && c.bat.look === c.pit.target
+  const y = h - 46, x = 8, ww = w - 16
+  ctx.globalAlpha = k
+  ctx.fillStyle = INK; rr(ctx, x, y - (1 - k) * 8, ww, 40, 4); ctx.fill()
+  text(ctx, 'THE CALL', x + 8, y + 10, { font: LABEL, size: 13, align: 'left', color: GOLD, track: 1.2 })
+  const row = (yy, who, a1, hit1, a2, hit2, col) => {
+    ctx.fillStyle = col; ctx.fillRect(x + 66, yy - 6, 3, 12)
+    let cx = x + 74
+    const seg = (t, hit) => { text(ctx, t, cx, yy, { font: LABEL, size: 13, align: 'left', track: 0.6, color: hit ? GOOD : '#f2f2ee' }); ctx.font = `13px ${LABEL}`; cx += ctx.measureText(t).width + t.length * 0.6 + 8 }
+    seg(short(who, 9), false); seg(a1, hit1); seg('·', false); seg(a2, hit2)
+  }
+  row(y + 10, st.names?.[Bs], sat, guessType, look, guessSpot, st.colorOf?.(Bs) ?? '#fff')
+  row(y + 28, st.names?.[Ps], `THREW ${pitchName(thrown)}`, false, `${aimW}${miss && miss !== 'ON THE MARK' ? `, ${miss}` : miss ? ', ON THE MARK' : ''}`, false, st.colorOf?.(Ps) ?? '#fff')
+  ctx.globalAlpha = 1
+}
+
+// ── Stamps ───────────────────────────────────────────────────────────────────
+// a big K (backwards when he was caught looking), WALK, HOME RUN, DOUBLE PLAY, STOLEN BASE, CAUGHT STEALING
+function stampOf(r) {
+  const { res, before, after } = r, ended = after && before && after.pa > before.pa
+  if (ended && (res.kind === 'strike' || res.kind === 'whiff' || res.kind === 'ball')) return true
+  if (res.kind === 'play' && (res.play?.kind === 'HR' || res.play?.kind === 'DP')) return true
+  return !!(res.steal && !res.steal.hitAndRun)
+}
+function stamp(ctx, st, view, now) {
+  const r = st.r
+  if (!r) return
+  const { res, before, after } = r, ended = after && before && after.pa > before.pa
+  let word = null, good = null, at = 380, sub = null
+  if (ended && (res.kind === 'strike' || res.kind === 'whiff')) { word = 'K'; good = false; sub = after.phase === 'over' ? (after.box.pit[pitSeat(before)].h === 0 ? 'TO FINISH IT, AND NO HITS ALLOWED' : 'STRIKES HIM OUT TO END IT') : before.outs === 2 ? 'TO END THE INNING' : null }
+  else if (ended && res.kind === 'ball') { word = 'WALK'; good = true }
+  else if (res.kind === 'play' && res.play?.kind === 'HR') { word = res.play.runs === 4 ? 'GRAND SLAM' : 'HOME RUN'; good = true; at = 900; sub = res.play.call }
+  else if (res.kind === 'play' && res.play?.kind === 'DP') { word = 'DOUBLE PLAY'; good = false; at = 1900 }
+  else if (res.steal && !res.steal.hitAndRun) { word = res.steal.safe ? 'STOLEN BASE' : 'CAUGHT STEALING'; good = res.steal.safe; at = 1100 }
+  if (!word) return
+  const a = now - r.at - at
+  if (a < 0 || a > r.beat - at + 100) return
+  const { w, h } = view, k = 1 + 0.5 * (1 - easeOut(clamp(a / 110, 0, 1)))
+  const cy = h * 0.42
+  ctx.save(); ctx.translate(w / 2, cy); ctx.scale(k, k); ctx.rotate(-0.03)
+  if (word === 'K') {
+    const looking = res.kind === 'strike'
+    ctx.fillStyle = '#f2f2ee'; ctx.fillRect(-44, -48, 88, 96)
+    ctx.save(); if (looking) ctx.scale(-1, 1)
+    text(ctx, 'K', 0, 4, { font: DISPLAY, size: 84, color: '#c8102e' })
+    ctx.restore()
+  } else {
+    const size = word.length > 11 ? 34 : 44
+    ctx.font = `${size}px ${DISPLAY}`
+    const tw = ctx.measureText(word).width + 26, th = size + 16
+    ctx.fillStyle = good ? GOOD : good === false ? '#f2f2ee' : '#fff'; ctx.fillRect(-tw / 2, -th / 2, tw, th)
+    text(ctx, word, 0, 2, { font: DISPLAY, size, color: '#07100b' })
+  }
+  ctx.restore()
+  if (sub && a > 160) subLine(ctx, w, cy + 64, sub)
+}
+
+// ── The half-inning break: the score bug's wipe, "TOP 2ND" ────────────────────
+function halfCard(ctx, st, view, now) {
+  const hc = st.halfCard, a = now - hc.at
+  if (a < 0 || a > T.HALF_BREAK + 200) { if (a > T.HALF_BREAK + 200) st.halfCard = null; return }
+  const { w, h } = view
+  const kin = easeOut(clamp(a / 260, 0, 1)), kout = clamp((a - T.HALF_BREAK + 260) / 260, 0, 1)
+  const x = -w * (1 - kin) + w * kout
+  ctx.save(); ctx.translate(x, 0)
+  ctx.fillStyle = 'rgba(6,9,13,.9)'; ctx.fillRect(0, h * 0.3, w, 150)
+  ctx.fillStyle = GOLD; ctx.fillRect(0, h * 0.3, w, 3)
+  const s = st.s, inn = hc.inning, top = hc.half === 0
+  const title = inn > INNINGS && top ? `EXTRAS: TOP ${ordinal(inn)}` : `${top ? 'TOP' : 'BOTTOM'} ${ordinal(inn)}`
+  text(ctx, title, w / 2, h * 0.3 + 36, { font: DISPLAY, size: 34 })
+  const away = 1 - s.home
+  text(ctx, `${short(st.names?.[away], 10)} ${hc.score[away]}   ${short(st.names?.[s.home], 10)} ${hc.score[s.home]}`, w / 2, h * 0.3 + 72, { font: LABEL, size: 20, track: 1, color: '#f2f2ee' })
+  const B = batSeat(s), Pt = pitSeat(s)
+  text(ctx, `${short(st.names?.[B], 10)} BATS  ·  ${short(st.names?.[Pt], 10)} PITCHES`, w / 2, h * 0.3 + 102, { font: LABEL, size: 15, track: 1, color: DIM })
+  if (inn > INNINGS && top) text(ctx, 'A RUNNER STARTS ON SECOND', w / 2, h * 0.3 + 126, { font: LABEL, size: 14, track: 1, color: GOLD })
+  ctx.restore()
+}
+function finalCard(ctx, st, view, now) {
+  const f = st.fin, a = now - f.at - (f.m.ended === 'walkoff' ? 2400 : 900)
+  if (a < 0) return
+  const { w, h } = view, s = st.s, k = easeOut(clamp(a / 300, 0, 1))
+  ctx.globalAlpha = k
+  ctx.fillStyle = 'rgba(6,9,13,.92)'; ctx.fillRect(0, h * 0.28, w, 170)
+  ctx.fillStyle = GOLD; ctx.fillRect(0, h * 0.28, w, 3)
+  const ended = f.m.ended, win = f.m.winner
+  const head = ended === 'walkoff' ? 'WALK-OFF' : ended === 'forfeit' ? 'FINAL: FORFEIT' : ended === 'walkout' ? 'NO RESULT' : ended === 'cap' ? 'FINAL: TIME' : s.inning > INNINGS ? `FINAL / ${s.inning}` : 'FINAL'
+  text(ctx, head, w / 2, h * 0.28 + 34, { font: DISPLAY, size: 32, color: ended === 'walkoff' ? GOLD : '#f2f2ee' })
+  const away = 1 - s.home
+  ;[away, s.home].forEach((seat, i) => {
+    const yy = h * 0.28 + 74 + i * 30
+    ctx.fillStyle = st.colorOf?.(seat) ?? '#fff'; ctx.fillRect(w / 2 - 120, yy - 11, 4, 22)
+    text(ctx, short(st.names?.[seat], 12), w / 2 - 108, yy, { font: LABEL, size: 22, align: 'left', track: 1, color: seat === win ? '#fff' : DIM })
+    text(ctx, `${s.score[seat]}`, w / 2 + 70, yy, { font: DISPLAY, size: 24, align: 'right', color: seat === win ? '#fff' : DIM })
+    text(ctx, `${s.hits[seat]} H`, w / 2 + 118, yy, { font: LABEL, size: 16, align: 'right', color: DIM })
+  })
+  if (win != null) text(ctx, `${short(st.names?.[win], 12)} WINS`, w / 2, h * 0.28 + 150, { font: LABEL, size: 17, track: 1.4, color: GOOD })
+  else text(ctx, ended === 'walkout' ? 'BOTH SIDES LEFT' : 'A TIE', w / 2, h * 0.28 + 150, { font: LABEL, size: 17, track: 1.4, color: DIM })
+  ctx.globalAlpha = 1
+}

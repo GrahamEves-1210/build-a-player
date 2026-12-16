@@ -173,6 +173,8 @@ if (!IS_APP) import('./lib/railWatch').then(m => m.startRailWatch()).catch(() =>
 if (import.meta.env.DEV) document.documentElement.classList.add('dev-brand')
 if (import.meta.env.DEV && !IS_APP) import('./lib/railGuard').then(m => m.startRailGuard()).catch(() => {})
 
+// dev server only: ?sixty=play opens SIXTY FEET's game screen on practice against the CPU (components/sixty/SixtyDev.jsx)
+const SixtyDev = import.meta.env.DEV && /[?&]sixty=play\b/.test(location.search) ? lazy(() => import('./components/sixty/SixtyDev.jsx')) : null
 // The app: jerseys and team tags in place of photos and logos (lib/appArt.js), in before the first picture
 const start = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -186,6 +188,7 @@ const start = () => createRoot(document.getElementById('root')).render(
             <PasswordReset />
             {AppTabBar && <Suspense fallback={null}><AppTabBar /></Suspense>}
             {TourneyHost && <Suspense fallback={null}><TourneyHost /></Suspense>}
+            {SixtyDev && <Suspense fallback={null}><SixtyDev /></Suspense>}
           </Suspense>
           <SportWipe />
         </AppMotion>
