@@ -6,6 +6,7 @@ import Silhouette from './components/Silhouette'
 import ReportCard from './components/ReportCard'
 import ChallengeEnd from './components/app/ChallengeEnd'
 import TeamPickerModal from './components/TeamPickerModal'
+import PickerClose from './components/app/PickerClose'
 import AuthModal from './components/AuthModal'
 import SplashScreen, { POS_OPTIONS } from './components/SplashScreen'
 import { decodeBuild } from './utils/shareUrl'
@@ -1787,7 +1788,7 @@ export default function App() {
       {!parked && showTeamPicker && (
         <TeamPickerModal onSelect={handleTeamPicked} isPlus={isCustomMode} build={build} />
       )}
-      {!parked && squadPick && page === 'squad-build' && <TeamPickerModal onSelect={squadPicked} anyTeam eyebrow="Squad Builder" build={build} />}
+      {!parked && squadPick && page === 'squad-build' && <PickerClose onClose={() => setSquadPick(false)}><TeamPickerModal onSelect={squadPicked} anyTeam eyebrow="Squad Builder" build={build} /></PickerClose>}
 
       {!parked && saveToast && (
         <div

@@ -41,6 +41,7 @@ import SiteFeatures from './SiteFeatures'
 import { IS_APP, APP_LOOK, setClassicLook } from '../lib/platform'
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
+import PickerClose from './app/PickerClose'
 import { FlipEdge, BuildComplete, useFlip, StackEdge, StackSeam, useDropMode, useDropSheet, DropBar, DropSheet } from './app/AppBuildTray'
 import { saveSeason, saveSalary } from '../lib/submit'
 import { seededTeams, seededPlayer } from '../lib/competeCore'
@@ -2099,7 +2100,7 @@ export default function BucketApp() {
       )}
       {/* Sandbox's One Team: pick the team the whole build comes from */}
       {oneTeamAsk && <Suspense fallback={null}><TeamSpinModal isCustomMode onTeamSelected={t => { setOneTeamPick(t); setStartersPick(false); setOneTeamAsk(false) }} build={build} anyTeam eyebrow="One Team" subheading="All 30 teams" onCancel={() => setOneTeamAsk(false)} /></Suspense>}
-      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><TeamSpinModal isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></Suspense>}
+      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><PickerClose onClose={() => setSquadPick(false)}><TeamSpinModal isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam eyebrow="Squad Builder" /></PickerClose></Suspense>}
 
       {!parked && showBucketCustomModal && (
         <CustomRatingsModal

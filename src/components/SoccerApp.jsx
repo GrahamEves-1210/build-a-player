@@ -38,6 +38,7 @@ import { soccerModeOf, soccerRowStats, soccerAwardTags, soccerAwardName } from '
 import { IS_APP, APP_LOOK, APP_ART, setClassicLook } from '../lib/platform'
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
+import PickerClose from './app/PickerClose'
 import { BuildComplete, useFlip, StackEdge, StackSeam, useDropMode, useDropSheet, DropBar, DropSheet } from './app/AppBuildTray'
 import { setLiveLock, liveLock, guardLeave } from '../lib/liveLock'
 import { FORFEIT_RATING, dailyState } from '../lib/progress'
@@ -978,7 +979,7 @@ export default function SoccerApp() {
 
       {!parked && IS_APP && buildPage && <BuildComplete complete={buildComplete} ovr={buildComplete ? calcOvr(build, activeTypes) : 0} name={buildComplete ? archOf(calcOvr(build, activeTypes), build, activeTypes) : null} build={build} types={activeTypes} attrMap={SOCCER_ATTR} />}
       {!parked && showTeamSpin && <Suspense fallback={null}><SoccerTeamSpin pool={pool} isCustomMode={isCustomMode} onTeamSelected={handleTeamPicked} build={build} /></Suspense>}
-      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><SoccerTeamSpin pool={squad?.pool === 'alltime' ? 'alltime' : 'current'} isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam teams={squad?.pool === 'alltime' ? null : SOCCER_CLUBS} eyebrow="Squad Builder" /></Suspense>}
+      {!parked && squadPick && page === 'squad-build' && <Suspense fallback={null}><PickerClose onClose={() => setSquadPick(false)}><SoccerTeamSpin pool={squad?.pool === 'alltime' ? 'alltime' : 'current'} isCustomMode={false} onTeamSelected={squadPicked} build={build} anyTeam teams={squad?.pool === 'alltime' ? null : SOCCER_CLUBS} eyebrow="Squad Builder" /></PickerClose></Suspense>}
       {!parked && customModal}
 
       {gameMode !== 'salarycap' && !drop && <nav className="mobile-tab-bar">

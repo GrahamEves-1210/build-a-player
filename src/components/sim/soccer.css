@@ -176,4 +176,7 @@ html:not(#_) .smd-bx .bx-t-row { grid-template-columns: minmax(0, 1fr) 40px 28px
 .smd-bx-dnp { grid-column: 2 / -1; text-align: right; font-family: var(--bap-label); letter-spacing: 1px; color: var(--bap-text-2); }
 
 /* a club's town under its crest in the club picker (owner 12-02: the shield alone is hard to tell) */
-.tpm-team-btn .tpm-team-place { max-width: 100%; font-family: var(--bap-body, inherit); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--bap-text-2, rgba(255,255,255,.75)); overflow-wrap: anywhere; }
+.tpm-team-btn .tpm-team-place { max-width: 100%; font-family: var(--bap-body, inherit); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--bap-text-2, rgba(255,255,255,.75)); overflow-wrap: break-word; }
+/* (a phone: three clubs to a row, so a name fits its tile and breaks only at a space; four to a row broke them
+   mid-word, "Bournem / outh", "Manchest / er (Blue)", audit 12-15) */
+@media (max-width: 480px) { .tpm-team-grid:has(.tpm-team-place) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
