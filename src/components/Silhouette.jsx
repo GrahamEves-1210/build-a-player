@@ -995,7 +995,7 @@ function SilhouetteFigure({ baseballPos = null, build, activeDrag, onDrop, activ
       )}
 
       <div className={`sil-wrap${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : undefined}>
-        {isBucket && !isStriker && !modelOnly && !isMobile && (
+        {isBucket && !isStriker && !modelOnly && !isMobile && !fig3d && (
           <div style={{
             position: 'absolute',
             left: '50%', top: 'calc(15% + 42px)',
