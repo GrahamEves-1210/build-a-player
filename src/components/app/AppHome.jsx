@@ -562,7 +562,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
   // (a sport switch from inside the picker opens the other sport's Home with the picker still up)
-  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { return !!sessionStorage.getItem('bap_picker_open') } catch { return false } })
+  // ('kept': it was up when the sport changed, so it is simply there on the new Home: sliding it up again let the new
+  // Home show through for a moment, with no figure on it yet)
+  const [picker, setPicker] = useState(() => { if (!IS_APP) return false; try { return sessionStorage.getItem('bap_picker_open') ? 'kept' : false } catch { return false } })
   useEffect(() => { try { sessionStorage.removeItem('bap_picker_open') } catch {} }, [])
   const [modeId, setModeId] = useState(() => { try { return localStorage.getItem(`bap_app_mode_${sport}`) || 'quick' } catch { return 'quick' } })
   // Back from a mode, home opens where it was left. The lists on it fill in as they load, so the
@@ -1035,7 +1037,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         </div>
         <BonusBall sport={sport} />
         {picker && createPortal(
-          <div className={`ap2-pick ag-home--${sport}`} role="dialog" aria-modal="true" aria-label="Pick a mode">
+          <div className={`ap2-pick ag-home--${sport}${picker === 'kept' ? ' is-kept' : ''}`} role="dialog" aria-modal="true" aria-label="Pick a mode">
             <header className="ap2-pick-head">
               <h2>GAME MODES</h2>
               <button className="ap2-pick-x" onClick={() => { sfx('tap'); closePicker() }} aria-label="Close">

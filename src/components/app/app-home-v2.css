@@ -118,7 +118,7 @@ html.is-app .ag-home.ovh-hub.ap2 .ag-resume--top { margin: 0 12px; }
   animation: ap2-up .22s cubic-bezier(.22, .8, .3, 1) both;
 }
 @keyframes ap2-up { from { transform: translateY(24px); opacity: 0; } }
-html.bap-reduce-motion .ap2-pick { animation: none; }
+html.bap-reduce-motion .ap2-pick, .ap2-pick.is-kept { animation: none; }   /* (is-kept: still up after a sport switch inside it, AppHome.jsx) */
 @media (prefers-reduced-motion: reduce) { .ap2-pick { animation: none; } }
 .ap2-pick-head {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
