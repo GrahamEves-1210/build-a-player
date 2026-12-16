@@ -237,6 +237,9 @@
 .fd-endbtns { display: grid; gap: 8px; }
 
 @media (max-width: 380px) {
+  /* (the title whole on a small phone: DAILY DRIVE NO. 15 was cut to "DAILY DRIVE NO…", audit 12-15) */
+  .fd-top { grid-template-columns: 84px 1fr 84px; gap: 4px; }
+  .fd-seg b { letter-spacing: .04em; }   /* (NO-HUDDLE on one line in its quarter of the row) */
   .fd-keys--4 { grid-template-columns: 1fr 1fr; }
   .fd-keys--3 { grid-template-columns: 1fr; }
 }
@@ -319,3 +322,12 @@
    a phone's site already does */
 #root:has(> .fd) { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
 body:has(> #root > .fd) { overflow-y: auto; }
+
+/* A phone: the field is as tall as the screen leaves once the board, the line under it and the call deck are on it, so
+   a snap's first call is all on one screen above the tab bar (audit 12-15: the field was 54vh whatever else was there,
+   and the deck's keys sat behind the bar). components/finalDrive/FinalDrive.jsx keeps the deck in view from there on. */
+@media (max-width: 699px) {
+  html:is(.is-app, .app-look) .fd--game .fd-canvas { height: clamp(220px, calc(100dvh - var(--safe-top, 0px) - var(--app-bottom, 24px) - 436px), 540px); }
+  html:is(.is-app, .app-look) .fd--game .fd-play { gap: 8px; }
+  html:is(.is-app, .app-look) .fd--game .fd-result { margin: 8px 0; }
+}
