@@ -806,7 +806,8 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
       } else {
         const reach = Math.abs(dx - cx)
         const stub = Math.min(reach * 0.4, Math.max(0, reach - 6))
-        d = `M ${pc(cx, cyPx)} L ${pc(left ? cx + stub : cx - stub, cyPx)} L ${pc(dx, dy)}`
+        void stub
+        d = `M ${pc(cx, cyPx)} L ${pc(dx, dy)}`   // (one straight line: owner 12-16)
       }
       return { dotX: dx / W * 100, dotY: dy / H * 100, cardY, cardStyle, d }
     }
@@ -1298,11 +1299,10 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
             const cardTopY = p.cardY - p.cardHalfH
             const anchorX = p.cardCenterX - 25 + (zone.lineAnchorOffsetX ?? 0) + (p.anchorNudgeX ?? 0)
             const anchorY = cardTopY + 10 + (p.anchorNudgeY ?? 0)
-            const d = p.d ? p.d : p.topY != null
-              ? `M ${p.cardCenterX} ${p.topY} L ${p.dotX} ${p.dotY}`
-              : zone.lineAnchor === 'top' && !p.side
-              ? `M ${anchorX} ${anchorY} L ${anchorX} ${anchorY - 8} L ${p.dotX} ${p.dotY}`
-              : `M ${p.lineX} ${p.cardY} L ${p.stubX} ${p.cardY} L ${p.dotX} ${p.dotY}`
+            // one straight line, from the middle of the card's inner edge to the dot (owner 12-16: it ran straight out of
+            // the card, then turned toward the dot; a top card's left from its top edge). The striker's comes made (p.d)
+            void anchorX; void anchorY
+            const d = p.d ? p.d : `M ${p.lineX} ${p.cardY} L ${p.dotX} ${p.dotY}`
             return (
               <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>
                 {/* a dark line under the coloured one, so it reads over the field and the crowd (owner 12-15) */}
