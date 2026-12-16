@@ -71,6 +71,8 @@ const SIDE_OF = { qb: 'off', rb: 'off', wr: 'off', te: 'off', ol: 'off', dl: 'de
 const KICKER_SOON = { pos: 'k', label: 'K', soon: true, locked: true }
 const PLURAL = { bat: 'Hitters', pit: 'Pitchers', qb: 'QBs', rb: 'RBs', wr: 'WRs', te: 'TEs', db: 'DBs', dl: 'DLs', lb: 'LBs', ol: 'Linemen', k: 'Kickers', guard: 'Guards', big: 'Bigs', st: 'Strikers' }
 const NFL_NAMES = { qb: 'Quarterback', rb: 'Running Back', wr: 'Wide Receiver', te: 'Tight End', db: 'Defensive Back', dl: 'Defensive Line', lb: 'Linebacker', ol: 'Offensive Line', k: 'Kicker' }
+// the player a Quick Build makes, with his article ("Build an offensive lineman": it read "Build a OL", "Build a K")
+const NFL_PLAYER = { qb: 'a quarterback', rb: 'a running back', wr: 'a wide receiver', te: 'a tight end', db: 'a defensive back', dl: 'a defensive lineman', lb: 'a linebacker', ol: 'an offensive lineman', k: 'a kicker' }
 // Who's on the Current and All-Time buttons, for the position picked (football's current
 // faces are POS_OPTIONS.players). Every one of them is in that pool.
 // (team: the jersey he's drawn in where the index has him on another team, lib/teamHint.js; owner 12-01: Brady a Patriot)
@@ -1048,7 +1050,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               <div className={`ag-home ag-home--${sport} ovh-hub aps-sport ap2-sport`} onClickCapture={e => { if (e.target.closest('.ag-sport-btn:not(.is-on):not(.is-soon)')) { try { sessionStorage.setItem('bap_picker_open', '1') } catch {} } }}><SportOnce sport={sport} /></div>
               <div className="ap2-quick-wrap ovh-modes" data-picked={mode.id === 'quick' ? 'quick' : undefined}>
                 <button className={`ag-way ag-mc ap2-quick${mode.id === 'quick' ? ' is-picked' : ''}`} onClick={pickAct('quick')}>
-                  <span className="ag-mc-head"><b>QUICK BUILD</b><small>Build a {isBucket || isSoccer || isBaseball ? posWord.toLowerCase() : posShort}, play a season</small></span>
+                  <span className="ag-mc-head"><b>QUICK BUILD</b><small><span>Build {isBucket || isSoccer || isBaseball ? `a ${posWord.toLowerCase()}` : NFL_PLAYER[position] ?? `a ${posWord.toLowerCase()}`},</span> <span>play a season</span></small></span>
                   <span className="ag-mode-faces ap2-quick-faces" aria-hidden="true">{heroFaces}</span>
                 </button>
               </div>
@@ -1057,14 +1059,15 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                 <div className={`aps-grid${positions.length === 2 ? ' aps-grid--2' : ''}`}>
                   {positions.map(o => (
                     <button key={o.pos} className={`aps-btn${o.pos === position ? ' is-on' : ''}`} disabled={o.locked} onClick={() => { sfx('tap'); haptic('light'); pick(o.pos) }}>
-                      {o.label}{o.locked && <small>{o.soon ? 'SOON' : ''}</small>}
+                      {o.label}{o.locked && (o.soon || o.sub === 'COMING SOON') && <small>SOON</small>}
                     </button>
                   ))}
                 </div>
                 <h3 className="aps-h">PLAYERS</h3>
                 <div className="aps-grid aps-grid--2">
-                  <button className={`aps-btn${pool === 'classic' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('classic') }}>{isSoccer ? SOCCER_POOL.current.label : 'CURRENT'}</button>
-                  <button className={`aps-btn is-gold${pool === 'all-time' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('all-time') }}>{isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'}</button>
+                  {/* (soccer's pool names are long, WORLD CHAMPIONSHIP: a step smaller so they sit inside the key) */}
+                  <button className={`aps-btn${isSoccer ? ' aps-btn--long' : ''}${pool === 'classic' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('classic') }}>{isSoccer ? SOCCER_POOL.current.label : 'CURRENT'}</button>
+                  <button className={`aps-btn is-gold${isSoccer ? ' aps-btn--long' : ''}${pool === 'all-time' ? ' is-on' : ''}`} onClick={() => { sfx('tap'); pickPool('all-time') }}>{isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME'}</button>
                 </div>
               </div>
               <h3 className="aps-h ap2-more-h">MORE MODES</h3>
@@ -1203,7 +1206,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               <div className="aps-grid">
                 {positions.map(o => (
                   <button key={o.pos} className={`aps-btn${o.pos === position ? ' is-on' : ''}`} disabled={o.locked} onClick={() => { sfx('tap'); haptic('light'); pick(o.pos) }}>
-                    {o.label}{o.locked && <small>{o.soon ? 'SOON' : ''}</small>}
+                    {o.label}{o.locked && (o.soon || o.sub === 'COMING SOON') && <small>SOON</small>}
                   </button>
                 ))}
               </div>
