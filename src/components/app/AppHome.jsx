@@ -207,20 +207,22 @@ export const SPORTS = [
   ...(BASEBALL_LIVE || BASEBALL_SOON ? [{ id: 'baseball', label: 'BASEBALL', Icon: IconBaseball, soon: !BASEBALL_LIVE }] : []),
 ]
 
-// The chain and padlock over a sport that isn't open yet (sport-lock.css draws the two chains; the padlock is here)
+// The chains and padlock over a sport that isn't open yet (owner 12-16: "more cartoon, over top of the button, no
+// section dedicated to the Christmas Eve text"): two chunky chains draped from the tile's top corners to a fat brass
+// padlock at its foot, the date written straight over them. sport-lock.css draws the chains; the padlock is here
 const SportLock = () => (
   <span className="spl" aria-hidden="true">
     <i className="spl-chain spl-chain--a" /><i className="spl-chain spl-chain--b" />
-    <svg className="spl-lock" viewBox="0 0 28 34" width="28" height="34">
-      <path d="M8 15V10.5a6 6 0 0 1 12 0V15" fill="none" stroke="#12161c" strokeWidth="6.4" strokeLinecap="round" />
-      <path d="M8 15V10.5a6 6 0 0 1 12 0V15" fill="none" stroke="#cfd6de" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M9.4 9.2a4.6 4.6 0 0 1 4.2-3.4" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".8" />
-      <rect x="2.6" y="13.6" width="22.8" height="18.4" rx="4" fill="#e3ad33" stroke="#12161c" strokeWidth="2.2" />
-      <path d="M3.8 23h20.4v5a3 3 0 0 1-3 3H6.8a3 3 0 0 1-3-3z" fill="#b9831c" />
-      <path d="M5.4 15.6h17.2" stroke="#f6d27a" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="14" cy="21.4" r="2.5" fill="#12161c" /><path d="M12.9 22.6h2.2l.7 4.6h-3.6z" fill="#12161c" />
+    <svg className="spl-lock" viewBox="0 0 34 38">
+      <path d="M10 18v-6.5a7 7 0 0 1 14 0V18" fill="none" stroke="#0d1117" strokeWidth="8.4" strokeLinecap="round" />
+      <path d="M10 18v-6.5a7 7 0 0 1 14 0V18" fill="none" stroke="#dfe6ee" strokeWidth="4.4" strokeLinecap="round" />
+      <path d="M11.2 10.4a5.4 5.4 0 0 1 3.6-4.3" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="2.4" y="15.4" width="29.2" height="20.2" rx="6.5" fill="#ffc83a" stroke="#0d1117" strokeWidth="2.8" />
+      <path d="M3.9 27.5h26.2v2.6a4.6 4.6 0 0 1-4.6 4.6H8.5a4.6 4.6 0 0 1-4.6-4.6z" fill="#e39a16" />
+      <path d="M7.2 19.2c1-1.3 2.4-1.7 4.4-1.7" fill="none" stroke="#fff3c4" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="17" cy="23.6" r="3.1" fill="#0d1117" /><path d="M15.5 25h3l1 5.4h-5z" fill="#0d1117" />
     </svg>
-    <span className="spl-plate"><em>COMING </em>CHRISTMAS EVE</span>
+    <span className="spl-when"><em>COMING </em>CHRISTMAS EVE</span>
   </span>
 )
 // Football / basketball / the sports coming soon: the switch at the top of Home (the live site's, owner 11-18)
