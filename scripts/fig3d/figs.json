@@ -190,7 +190,8 @@
    "elusiveness": [
     "elusiveness"
    ]
-  }
+  },
+  "shell_cut": 0.62
  },
  "wr": {
   "W": 568,
@@ -583,6 +584,888 @@
    ],
    "routeRunning": [
     "routeRunning"
+   ]
+  }
+ },
+ "dl": {
+  "W": 570,
+  "H": 935,
+  "k": 1.1,
+  "src": "public/dl-silhouette.webp",
+  "svg": "src/assets/dl-figure-color.svg",
+  "parts": {
+   "right shoe": [
+    "shoe",
+    "getOff"
+   ],
+   "left shoe": [
+    "shoe",
+    "getOff"
+   ],
+   "rigth white sock": [
+    "sock",
+    "speed"
+   ],
+   "right sock": [
+    "sock",
+    "speed"
+   ],
+   "left white sock": [
+    "sock",
+    "speed"
+   ],
+   "left sock": [
+    "sock",
+    "speed"
+   ],
+   "right": [
+    "skin",
+    "bend"
+   ],
+   "left knee": [
+    "skin",
+    "bend"
+   ],
+   "legs": [
+    "pants",
+    "bend"
+   ],
+   "leg stripe": [
+    "pants",
+    "bend"
+   ],
+   "right glove": [
+    "glove",
+    "finesseMoves"
+   ],
+   "upper right glove": [
+    "glove",
+    "finesseMoves"
+   ],
+   "left glove": [
+    "glove",
+    "finesseMoves"
+   ],
+   "white hand thing": [
+    "glove",
+    "finesseMoves"
+   ],
+   "upper glove": [
+    "glove",
+    "finesseMoves"
+   ],
+   "right hand thing": [
+    "glove",
+    "finesseMoves"
+   ],
+   "right arm": [
+    "arm",
+    "strength"
+   ],
+   "left forearm": [
+    "arm",
+    "strength"
+   ],
+   "left arm": [
+    "arm",
+    "strength"
+   ],
+   "left sleeve": [
+    "sleeve",
+    "blockShed"
+   ],
+   "right elbow": [
+    "sleeve",
+    "powerMoves"
+   ],
+   "left shoulder": [
+    "jersey",
+    "size"
+   ],
+   "right shoulder": [
+    "jersey",
+    "size"
+   ],
+   "collar": [
+    "jersey",
+    "size"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "neck": [
+    "skin",
+    "playRecognition"
+   ],
+   "face": [
+    "face",
+    "playRecognition"
+   ],
+   "face2": [
+    "face",
+    "playRecognition"
+   ],
+   "face3": [
+    "face",
+    "playRecognition"
+   ],
+   "lips": [
+    "face",
+    "playRecognition"
+   ],
+   "chinstrap": [
+    "cup",
+    "playRecognition"
+   ],
+   "chinstrap2": [
+    "cup",
+    "playRecognition"
+   ],
+   "chinstrap3": [
+    "cup",
+    "playRecognition"
+   ],
+   "helmet": [
+    "shell",
+    "playRecognition"
+   ]
+  },
+  "dim": {
+   "playRecognition": [
+    "playRecognition"
+   ],
+   "size": [
+    "size"
+   ],
+   "strength": [
+    "strength"
+   ],
+   "finesseMoves": [
+    "finesseMoves"
+   ],
+   "blockShed": [
+    "blockShed"
+   ],
+   "powerMoves": [
+    "powerMoves"
+   ],
+   "bend": [
+    "bend"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "getOff": [
+    "getOff"
+   ]
+  }
+ },
+ "lb": {
+  "W": 600,
+  "H": 756,
+  "k": 1.1,
+  "src": "public/lb-silhouette.webp",
+  "svg": "src/assets/lb-figure-color.svg",
+  "parts": {
+   "r shoe": [
+    "shoe",
+    "range"
+   ],
+   "l shoe": [
+    "shoe",
+    "range"
+   ],
+   "r sock": [
+    "sock",
+    "range"
+   ],
+   "l sock": [
+    "sock",
+    "range"
+   ],
+   "r shin": [
+    "calf",
+    "zoneInstincts"
+   ],
+   "l shin": [
+    "calf",
+    "zoneInstincts"
+   ],
+   "legs": [
+    "pants",
+    "passRush"
+   ],
+   "r glove": [
+    "glove",
+    "tackling"
+   ],
+   "l glove": [
+    "glove",
+    "tackling"
+   ],
+   "r ankle": [
+    "sleeve",
+    "blockShed"
+   ],
+   "l wrist": [
+    "sleeve",
+    "blockShed"
+   ],
+   "r arm": [
+    "arm",
+    "power"
+   ],
+   "l arm": [
+    "arm",
+    "power"
+   ],
+   "r shoulder": [
+    "jersey",
+    "size"
+   ],
+   "shoulder": [
+    "jersey",
+    "size"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "neck line": [
+    "jersey",
+    "size"
+   ],
+   "neck": [
+    "skin",
+    "leadership"
+   ],
+   "face": [
+    "face",
+    "leadership"
+   ],
+   "face1": [
+    "face",
+    "leadership"
+   ],
+   "face2": [
+    "face",
+    "leadership"
+   ],
+   "lips": [
+    "face",
+    "leadership"
+   ],
+   "helmet": [
+    "shell",
+    "playRecognition"
+   ]
+  },
+  "dim": {
+   "playRecognition": [
+    "playRecognition"
+   ],
+   "leadership": [
+    "leadership"
+   ],
+   "size": [
+    "size"
+   ],
+   "power": [
+    "power"
+   ],
+   "blockShed": [
+    "blockShed"
+   ],
+   "tackling": [
+    "tackling"
+   ],
+   "passRush": [
+    "passRush"
+   ],
+   "zoneInstincts": [
+    "zoneInstincts"
+   ],
+   "range": [
+    "range"
+   ]
+  }
+ },
+ "db": {
+  "W": 479,
+  "H": 1028,
+  "k": 0.8,
+  "src": "public/db-silhouette.png",
+  "svg": "src/assets/db-figure-color.svg",
+  "parts": {
+   "right shoe": [
+    "shoe",
+    "speed"
+   ],
+   "left shoe": [
+    "shoe",
+    "speed"
+   ],
+   "right sock": [
+    "sock",
+    "speed"
+   ],
+   "left sock": [
+    "sock",
+    "speed"
+   ],
+   "right shin": [
+    "calf",
+    "speed"
+   ],
+   "left shin": [
+    "calf",
+    "speed"
+   ],
+   "right knee": [
+    "skin",
+    "fluidity"
+   ],
+   "left knee": [
+    "skin",
+    "fluidity"
+   ],
+   "thighs": [
+    "pants",
+    "fluidity"
+   ],
+   "right glove": [
+    "glove",
+    "hands"
+   ],
+   "undershirt": [
+    "under",
+    "size"
+   ],
+   "right sleeve": [
+    "sleeve",
+    "runSupport"
+   ],
+   "left sleeve": [
+    "sleeve",
+    "manCoverage"
+   ],
+   "right arm": [
+    "arm",
+    "press"
+   ],
+   "left arm": [
+    "arm",
+    "press"
+   ],
+   "face": [
+    "face",
+    "head"
+   ],
+   "face2": [
+    "face",
+    "head"
+   ],
+   "face3": [
+    "face",
+    "head"
+   ],
+   "face4": [
+    "face",
+    "head"
+   ],
+   "lip": [
+    "face",
+    "head"
+   ],
+   "lip2": [
+    "face",
+    "head"
+   ],
+   "neck": [
+    "skin",
+    "head"
+   ],
+   "neckline": [
+    "jersey",
+    "size"
+   ],
+   "jersey": [
+    "jersey",
+    "size"
+   ],
+   "left shoulder": [
+    "jersey",
+    "size"
+   ],
+   "stripe1": [
+    "jersey",
+    "size"
+   ],
+   "stripe2": [
+    "jersey",
+    "size"
+   ],
+   "stripe3": [
+    "jersey",
+    "size"
+   ],
+   "helmet": [
+    "shell",
+    "head"
+   ]
+  },
+  "dim": {
+   "head": [
+    "zoneIQ",
+    "playRecognition"
+   ],
+   "size": [
+    "size"
+   ],
+   "press": [
+    "press"
+   ],
+   "hands": [
+    "hands"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "fluidity": [
+    "fluidity"
+   ],
+   "manCoverage": [
+    "manCoverage"
+   ],
+   "runSupport": [
+    "runSupport"
+   ]
+  }
+ },
+ "k": {
+  "W": 600,
+  "H": 657,
+  "k": 0.75,
+  "src": "public/k-silhouette.webp",
+  "svg": "src/assets/k-figure-color.svg",
+  "parts": {
+   "ball": [
+    "ball",
+    "accuracy"
+   ],
+   "jersey": [
+    "jersey",
+    "power"
+   ],
+   "collar": [
+    "jersey",
+    "power"
+   ],
+   "neck": [
+    "skin",
+    "clutch"
+   ],
+   "left sleeve": [
+    "sleeve",
+    "power"
+   ],
+   "right sleeve": [
+    "sleeve",
+    "power"
+   ],
+   "left hand": [
+    "skin",
+    "power"
+   ],
+   "right hand": [
+    "skin",
+    "power"
+   ],
+   "left leg": [
+    "pants",
+    "power"
+   ],
+   "right leg": [
+    "pants",
+    "power"
+   ],
+   "left lower leg": [
+    "sock",
+    "accuracy"
+   ],
+   "right lower leg": [
+    "sock",
+    "accuracy"
+   ],
+   "left shoe": [
+    "shoe",
+    "accuracy"
+   ],
+   "right shoe": [
+    "shoe",
+    "accuracy"
+   ],
+   "helmet": [
+    "shell",
+    "clutch"
+   ],
+   "facemask": [
+    "cage",
+    "clutch"
+   ],
+   "face": [
+    "face",
+    "clutch"
+   ],
+   "face2": [
+    "face",
+    "clutch"
+   ],
+   "face3": [
+    "face",
+    "clutch"
+   ]
+  },
+  "dim": {
+   "clutch": [
+    "clutch"
+   ],
+   "power": [
+    "power"
+   ],
+   "accuracy": [
+    "accuracy"
+   ]
+  }
+ },
+ "pit": {
+  "W": 600,
+  "H": 900,
+  "k": 0.62,
+  "src": "public/pitcher-silhouette.png",
+  "svg": "src/assets/pit-figure-color.svg",
+  "parts": {
+   "pants": [
+    "pants",
+    "size"
+   ],
+   "belt": [
+    "glove",
+    "size"
+   ],
+   "jersey": [
+    "jersey",
+    "clutch"
+   ],
+   "left sleeve trim": [
+    "jersey",
+    "clutch"
+   ],
+   "right sleeve trim": [
+    "jersey",
+    "clutch"
+   ],
+   "collar": [
+    "under",
+    "clutch"
+   ],
+   "left sleeve": [
+    "sleeve",
+    "handles"
+   ],
+   "right sleeve": [
+    "sleeve",
+    "perimeterDefense"
+   ],
+   "wrist": [
+    "skin",
+    "perimeterDefense"
+   ],
+   "glove": [
+    "glove",
+    "finishing"
+   ],
+   "hand": [
+    "skin",
+    "passing"
+   ],
+   "ball": [
+    "ball",
+    "passing"
+   ],
+   "left shoe": [
+    "shoe",
+    "jumpShot"
+   ],
+   "right shoe": [
+    "shoe",
+    "speed"
+   ],
+   "hair": [
+    "skin",
+    "basketballIQ"
+   ],
+   "face": [
+    "skin",
+    "basketballIQ"
+   ],
+   "cap": [
+    "jersey",
+    "clutch"
+   ],
+   "brim": [
+    "jersey",
+    "clutch"
+   ]
+  },
+  "dim": {
+   "basketballIQ": [
+    "basketballIQ"
+   ],
+   "clutch": [
+    "clutch"
+   ],
+   "size": [
+    "size"
+   ],
+   "handles": [
+    "handles"
+   ],
+   "perimeterDefense": [
+    "perimeterDefense"
+   ],
+   "finishing": [
+    "finishing"
+   ],
+   "passing": [
+    "passing"
+   ],
+   "jumpShot": [
+    "jumpShot"
+   ],
+   "speed": [
+    "speed"
+   ]
+  },
+  "ball": "passing"
+ },
+ "st": {
+  "W": 584,
+  "H": 876,
+  "k": 0.85,
+  "src": "public/st-silhouette.webp",
+  "svg": "src/assets/st-figure-color.svg",
+  "parts": {
+   "ball": [
+    "ball",
+    "finishing"
+   ],
+   "jersey": [
+    "jersey",
+    "clutch"
+   ],
+   "collar": [
+    "jersey",
+    "clutch"
+   ],
+   "neck": [
+    "skin",
+    "basketballIQ"
+   ],
+   "sleeve": [
+    "sleeve",
+    "clutch"
+   ],
+   "cuff": [
+    "sleeve",
+    "clutch"
+   ],
+   "hand": [
+    "skin",
+    "perimeterDefense"
+   ],
+   "shorts": [
+    "pants",
+    "handles"
+   ],
+   "left thigh": [
+    "skin",
+    "speed"
+   ],
+   "right thigh": [
+    "skin",
+    "speed"
+   ],
+   "left sock top": [
+    "sock",
+    "handles"
+   ],
+   "right sock top": [
+    "sock",
+    "handles"
+   ],
+   "left sock": [
+    "sock",
+    "handles"
+   ],
+   "right sock": [
+    "sock",
+    "handles"
+   ],
+   "left boot": [
+    "shoe",
+    "finishing"
+   ],
+   "right boot": [
+    "shoe",
+    "finishing"
+   ],
+   "hair": [
+    "under",
+    "basketballIQ"
+   ],
+   "face": [
+    "face",
+    "basketballIQ"
+   ]
+  },
+  "dim": {
+   "basketballIQ": [
+    "basketballIQ"
+   ],
+   "clutch": [
+    "clutch"
+   ],
+   "handles": [
+    "handles"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "finishing": [
+    "finishing"
+   ],
+   "perimeterDefense": [
+    "perimeterDefense"
+   ]
+  }
+ },
+ "bkt": {
+  "W": 600,
+  "H": 575,
+  "k": 0.75,
+  "src": "public/basketballsilhouette.png",
+  "svg": "../../../tmp/claude-0/-home-user-build-a-player/4066ce4a-5b5d-58f9-9095-5442ae7c3c08/scratchpad/fig3d/bktsrc/bucket-body-full.svg",
+  "parts": {
+   "left shoe 2": [
+    "shoe",
+    "bounce"
+   ],
+   "left shoe": [
+    "shoe",
+    "bounce"
+   ],
+   "right shoe 2": [
+    "shoe",
+    "bounce"
+   ],
+   "right shoe": [
+    "shoe",
+    "bounce"
+   ],
+   "right sock": [
+    "sock",
+    "speed"
+   ],
+   "left sock": [
+    "sock",
+    "speed"
+   ],
+   "left leg": [
+    "skin",
+    "speed"
+   ],
+   "rigth leg": [
+    "skin",
+    "speed"
+   ],
+   "right compression": [
+    "under",
+    "speed"
+   ],
+   "left compression": [
+    "under",
+    "speed"
+   ],
+   "shorts": [
+    "jersey",
+    "speed"
+   ],
+   "jersey": [
+    "jersey",
+    "clutch"
+   ],
+   "right arm": [
+    "arm",
+    "size"
+   ],
+   "left arm": [
+    "arm",
+    "size"
+   ],
+   "neck stripe": [
+    "jersey",
+    "clutch"
+   ],
+   "right stripe": [
+    "jersey",
+    "clutch"
+   ],
+   "left stripe": [
+    "jersey",
+    "clutch"
+   ],
+   "belt": [
+    "jersey",
+    "speed"
+   ],
+   "left shorts stripe": [
+    "jersey",
+    "speed"
+   ],
+   "rigth shorts stripe": [
+    "jersey",
+    "speed"
+   ],
+   "rigth leg design": [
+    "jersey",
+    "speed"
+   ],
+   "left leg design": [
+    "jersey",
+    "speed"
+   ],
+   "head": [
+    "skin",
+    "basketballIQ"
+   ]
+  },
+  "dim": {
+   "clutch": [
+    "clutch"
+   ],
+   "speed": [
+    "speed"
+   ],
+   "bounce": [
+    "bounce"
+   ],
+   "size": [
+    "size"
+   ],
+   "basketballIQ": [
+    "basketballIQ"
    ]
   }
  }

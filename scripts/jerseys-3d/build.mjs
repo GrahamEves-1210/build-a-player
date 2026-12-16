@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const [dir, flag, prevDir] = process.argv.slice(2)
-const CUTS = ['tee', 'tankv', 'tankr', 'soc']
+const CUTS = ['tee', 'tankv', 'tankr', 'soc', 'ball']
 const SIZE = 320
 const OUT = join(ROOT, 'src/assets/jersey3d')
 mkdirSync(OUT, { recursive: true })

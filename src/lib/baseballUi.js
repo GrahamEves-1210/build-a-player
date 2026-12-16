@@ -7,7 +7,9 @@
 // T-pose (same image, same overlay), the way soccer does (SOCCER_SILHOUETTE). Swap the image here when the
 // art lands; the dots and the coloured uniform parts below ride on the basketball figure's points until then.
 // backdrop: the build screen's picture behind the figure (the ballpark at night, public/baseballbackground.webp)
-export const BASEBALL_SILHOUETTE = { src: '/basketballsilhouette.png', headless: '/basketballsilhouetteheadless.png', placeholder: 'bucket', backdrop: '/baseballbackground.webp' }
+// pit: the pitcher's own art (owner, 12-15), the picture on Home; his build screen stays on the stand-in until its
+// coloured parts are drawn
+export const BASEBALL_SILHOUETTE = { pit: '/pitcher-silhouette.png', src: '/basketballsilhouette.png', headless: '/basketballsilhouetteheadless.png', placeholder: 'bucket', backdrop: '/baseballbackground.webp' }
 
 // The nine trait keys of each position, in the spec's order (data/mlb-attrs.js holds their labels and colours)
 export const BASEBALL_KEYS = {

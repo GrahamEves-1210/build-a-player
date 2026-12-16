@@ -196,21 +196,23 @@ function useRevealOnMount(ready) {
   useEffect(() => { if (!ready) return; const t = setTimeout(() => setVisible(true), 360); return () => clearTimeout(t) }, [ready])
   return visible
 }
+const homeFigureOf = pos => (baseballPosOf(pos) === 'pit' ? BASEBALL_SILHOUETTE.pit : BASEBALL_SILHOUETTE.src)
 function BaseballStackedSilhouette({ pos, ready, fast = false }) {
   const visible = useRevealOnMount(ready)
   const attrs = SPLASH_ATTRS[baseballPosOf(pos)]
   const flexes = attrs.map(a => a.flex ?? 1)
   return (
     <div className="splash-stack-figure splash-stack-figure--pieces">
-      {attrs.map((a, i) => <div key={a.label} className="splash-stack-band" style={pieceStyle({ src: BASEBALL_SILHOUETTE.src, flexes, i, visible })} />)}
+      {attrs.map((a, i) => <div key={a.label} className="splash-stack-band" style={pieceStyle({ src: homeFigureOf(pos), flexes, i, visible })} />)}
     </div>
   )
 }
 const renderBaseballFigure = (pos, ready, fast) => (
-  <>
-    <img src={BASEBALL_SILHOUETTE.src} className="splash-figure" alt="" draggable={false} style={{ position: 'absolute', inset: 0 }} />
+  // (the pitcher's art has wide empty margins, and the file stays as the owner made it: drawn larger to fill the frame)
+  <div style={{ position: 'absolute', inset: 0, transform: baseballPosOf(pos) === 'pit' ? 'scale(1.5)' : undefined, transformOrigin: '50% 47%' }}>
+    <img src={homeFigureOf(pos)} className="splash-figure" alt="" draggable={false} style={{ position: 'absolute', inset: 0 }} />
     <BaseballStackedSilhouette key={pos} pos={pos} ready={ready} fast={fast} />
-  </>
+  </div>
 )
 
 // ── The classic look (Settings → Classic look): the old splash, baseball's way ──

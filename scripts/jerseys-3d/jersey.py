@@ -8,7 +8,7 @@
 # logos, no marks, no type: cloth and light only.
 #
 #   ~/Applications/Blender.app/Contents/MacOS/Blender -b -P scripts/jerseys-3d/jersey.py -- <outdir> [cut ...] [samples]
-#   cuts: tee (football over pads), tankv / tankr (basketball, V or round neck), soc (football club shirt)
+#   cuts: tee (football over pads), tankv / tankr (basketball, V or round neck), soc (football club shirt), ball (baseball)
 #
 # Writes <outdir>/<cut>-diffuse.png, <cut>-gloss.png and <cut>-ao.png: 16-bit, linear, 2 px per design unit (400 x 400).
 import bpy, bmesh, math, sys, os, re
@@ -153,7 +153,18 @@ CUTS = {
         seams=['M58 27C50 42 47 58 48 74', 'M142 27C150 42 153 58 152 74'], panelSeams=['M56 80C58 112 58 150 58 187', 'M144 80C142 112 142 150 142 187'],
         yoke=None, cuffs=[((10, 78), (38, 90)), ((162, 90), (190, 78))],
         hem='M48 186Q100 193 152 186',
-        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[], folds=SOC_FOLDS, trunk=(48, 152)),
+        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[], folds=SOC_FOLDS, trunk=(48, 152)),    # a baseball jersey (lib/jerseyArt.js BALL): the club shirt's cloth, a V neck with its back showing like a football
+    # jersey's, loose sleeves to the elbow, a shirt-tail hem; the placket a low flat band down the front
+    'ball': dict(
+        body='M78 22L34 34Q26 37 23 45L9 90L10.5 100L48 118C49 138 53 160 56 182Q100 188 144 182C147 160 151 138 152 118L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
+        back='M78 22Q100 16 122 22Q100 46 78 22Z',
+        collar='M77.5 21.5Q100 47 122.5 21.5', collarW=1.8, backW=1.6, collarFlush=True, clipNeck=True,
+        backCollar='M78 22Q100 15.5 122 22',
+        seams=['M48 70L48 118', 'M152 70L152 118'], panelSeams=[],
+        yoke=None, cuffs=[((10.5, 100), (48, 118)), ((152, 118), (189.5, 100))],
+        hem='M56 182Q100 188 144 182', placket='M100 47L100 184',
+        pads=[(48, 46, 16, 1.0), (152, 46, 16, 1.0)], depth=DEPTH * 0.35, arms=[], caps=[],
+        folds=[], trunk=(48, 152)),
 }
 
 # ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────
@@ -709,6 +720,9 @@ def build(cut):
     add_mods(col, 2, solid=0 if flatTank else 0.008 if flush else 0.012)
     bcol = ribbon(surf, C['backCollar'], C.get('backW', 3.4), 0.3, 0, 'bcollar', front=False, clip=C.get('clipNeck', False))
     add_mods(bcol, 1, solid=0.01)
+    plk = None
+    if C.get('placket'):
+        plk = ribbon(surf, C['placket'], 9.0, 0.05, 0.1, 'placket', inside_only=True); add_mods(plk, 2, solid=0.006)
     arms = []
     for i, a in enumerate(C['arms']):
         # (flat, sewn flush, like the neck)
@@ -747,6 +761,7 @@ def build(cut):
         arm_m = cloth('arm-' + mode, mode, rib=True, mesh_amt=0.06, spec=0.3)
         for ob in arms:
             ob.data.materials.clear(); ob.data.materials.append(arm_m)
+        if plk: plk.data.materials.clear(); plk.data.materials.append(body_m)
         sc.render.filepath = os.path.join(OUT, f'{cut}-{mode}.png')
         bpy.ops.render.render(write_still=True)
         print('wrote', sc.render.filepath)
