@@ -30,3 +30,10 @@
 .spl .spl-txt { position: relative; z-index: 2; }
 .spl .spl-txt b { visibility: hidden; }
 .spl .spl-txt .ag-sport-soon { -webkit-text-stroke: 3px #0b0d11; paint-order: stroke fill; }
+/* the locked button is the same size as the other three (owner 12-16: "why is it shrinking"): four equal shares of
+   the website's row, as when all four are open (the app's picker is two by two already) */
+html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-thumb { width: 25% !important; }
+@media (min-width: 900px) {
+  html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-btn:not(.is-soon) .ag-sport-txt b { font-size: 18.5px !important; letter-spacing: .6px !important; }
+}
