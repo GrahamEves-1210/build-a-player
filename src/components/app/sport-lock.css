@@ -1,32 +1,27 @@
 /* A sport that isn't open yet, chained shut (owner 12-16: "a chain lock asset over the baseball button with coming
-   Christmas Eve over it", then "more cartoon, over top of the button, no section dedicated to the text"). AppHome's
-   SportLock: two chunky chains draped from the tile's top corners down to a fat brass padlock at its foot, drawn
-   with a heavy outline and a shine like a sticker; the sport's name and the date are written straight over them.
-   One link pair is drawn once and repeated along each chain; nothing here moves. */
+   Christmas Eve over it"; "no section dedicated to the text"; then "make it in blender"). The chains and the padlock
+   are a Blender render (scripts/sport-lock/render.py): two chains of real links crossed corner to corner over the
+   tile, a brass padlock where they meet, their shadow on the tile. One picture per tile shape, so nothing stretches:
+   wide (the app's picker), mid (the website on a computer), narrow (the website on a phone). The sport's name and
+   the date are written straight over the picture. Nothing here moves. */
 .ag-sport-btn--baseball.is-soon { position: relative; overflow: hidden; container-type: inline-size; }
-/* the tile's own second line gives way; its name stays, up top, written over the chains like the date */
+/* the tile's own second line gives way; its name stays, up top */
 .ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-soon { display: none !important; }
 /* (the tile sets every child relative, above its own layers: these two take their own places) */
-.ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { position: absolute !important; left: 0; right: 0; top: 5px; z-index: 4 !important; justify-content: flex-start; }
+.ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { position: absolute !important; left: 0; right: 0; top: 4px; z-index: 4 !important; justify-content: flex-start; }
 .ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-txt b,
 .spl-when {
   font-family: 'Bebas Neue', 'BAP Bebas', Impact, sans-serif; line-height: 1; color: #fff; white-space: nowrap;
-  -webkit-text-stroke: 3px #0d1117; paint-order: stroke fill;
+  -webkit-text-stroke: 3.2px #0b0d11; paint-order: stroke fill;
 }
 .ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-txt b { opacity: 1 !important; font-size: 15px !important; letter-spacing: 1.6px !important; text-shadow: none; }
 
-.ag-sport .ag-sport-btn--baseball.is-soon > .spl { position: absolute !important; inset: 0; z-index: 3 !important; pointer-events: none; border-radius: inherit; overflow: hidden; --lock-h: 30px; --lift: -3px; }
-/* a chain: fat links, 15px across, from the padlock's shackle up to a top corner (the angle is the tile's own) */
-.spl-chain {
-  position: absolute; left: 50%; bottom: calc(var(--lift) + var(--lock-h) - 11px); height: 19px; width: calc(50cqw + 40px); margin-bottom: -9.5px; transform-origin: 0 50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='15' viewBox='0 0 27 15'%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%230d1117' stroke-width='5'/%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%23b3bdc9' stroke-width='2.6'/%3E%3Cpath d='M4.4 5.6a3.4 3.4 0 0 1 3.1-3h7a3.4 3.4 0 0 1 3.1 3' fill='none' stroke='%23eef3f8' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M6.6 2.9h3.2' stroke='%23fff' stroke-width='1.1' stroke-linecap='round'/%3E%3Crect x='15.2' y='5.1' width='12.4' height='4.8' rx='2.4' fill='%23c9d2dc' stroke='%230d1117' stroke-width='1.6'/%3E%3Cpath d='M17.6 6.6h6.6' stroke='%23fff' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 34.2px 19px repeat-x;
-  --t: 30deg;
+.ag-sport .ag-sport-btn--baseball.is-soon > .spl {
+  position: absolute !important; inset: 0; z-index: 3 !important; pointer-events: none; border-radius: inherit; overflow: hidden;
+  background: url(/brand/lock-chain-wide.webp) center / 100% 100% no-repeat;
 }
-.spl-chain--a { transform: rotate(210deg); transform: rotate(calc(180deg + atan2(30px, 50cqw))); }
-.spl-chain--b { transform: rotate(-30deg); transform: rotate(calc(-1 * atan2(30px, 50cqw))); background-position-x: 17px; }
-.spl-lock { position: absolute; left: 50%; bottom: var(--lift); height: var(--lock-h); width: auto; aspect-ratio: 34 / 38; transform: translateX(-50%) rotate(-5deg); z-index: 1; }
-/* the date, over the chains, between the name and the padlock */
-.spl-when { position: absolute; left: 0; right: 0; top: 22px; z-index: 2; text-align: center; font-size: 13px; letter-spacing: .09em; }
+/* the date, over the chains, along the tile's foot */
+.spl-when { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 13px; letter-spacing: .09em; }
 .spl-when em { font-style: normal; white-space: pre; }
 
 /* the website's row on a computer: the locked tile takes nearly a full share, so the whole line fits */
@@ -41,14 +36,14 @@
   html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) { grid-template-columns: 1fr 1fr 1fr .84fr !important; }
   html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-thumb { width: calc(100% / 3.84) !important; }
 }
-/* a tile too narrow for the whole line: tighter letters first, then the date alone */
+/* the picture for the tile's shape; a tile too narrow for the whole line gets tighter letters, then the date alone */
+@container (max-width: 150px) { .ag-sport .ag-sport-btn--baseball.is-soon > .spl { background-image: url(/brand/lock-chain-mid.webp); } }
 @container (max-width: 128px) { .spl-when { letter-spacing: .03em; } }
 @container (max-width: 106px) {
   .spl-when em { display: none; }
-  .spl-when { letter-spacing: .04em; top: 20px; }
+  .spl-when { letter-spacing: .04em; bottom: 3px; }
   .ag-sport .ag-sport-btn--baseball.is-soon .ag-sport-txt b { font-size: 13.5px !important; letter-spacing: .8px !important; }
-  .ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { top: 5px; }
-  .ag-sport .ag-sport-btn--baseball.is-soon > .spl { --lock-h: 24px; --lift: -2px; }
-  .spl-chain { height: 15px; margin-bottom: -7.5px; background-size: 27px 15px; }
+  .ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { top: 3px; }
 }
+@container (max-width: 100px) { .ag-sport .ag-sport-btn--baseball.is-soon > .spl { background-image: url(/brand/lock-chain-narrow.webp); } }
 @container (max-width: 78px) { .spl-when { font-size: 12px; letter-spacing: 0; -webkit-text-stroke-width: 3px; } }
