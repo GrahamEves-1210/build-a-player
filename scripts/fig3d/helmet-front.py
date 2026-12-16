@@ -13,7 +13,7 @@ FIGS = {   # ref px -> figure units: x0, y0, units across the 1254 px photo (scr
   'db': dict(x0=236.21, y0=40.21, span=183.59, face='dl', seed=(600, 650), mouth=(495, 845), mscale=1.0,
              # (owner's drawn touch-ups 12-16: the lens's top edge straight, its bottom straight across the middle bar (cut: not lens below that line), the jaw pad's lower edge)
              black=[[(180, 465), (975, 465), (975, 524), (180, 524)], [(190, 1023), (320, 1086), (420, 1136), (540, 1190), (486, 1195), (430, 1181), (376, 1159), (321, 1133), (267, 1101), (213, 1091)]],
-             add=[[(455, 803), (755, 833), (755, 854), (455, 819)], [(720, 524), (968, 524), (968, 545), (720, 545)], [(973, 627), (973, 695), (955, 750), (921, 784), (859, 825), (791, 847), (878, 784), (940, 653)]], cut=[[(425, 820), (455, 820), (755, 855), (755, 868), (425, 868)]],   # (face 'model' elsewhere: the opening is left clear, the figure's own lit face shows)
+             add=[[(440, 770), (755, 800), (755, 854), (455, 819), (440, 815)], [(720, 524), (968, 524), (968, 545), (720, 545)], [(973, 627), (973, 695), (955, 750), (921, 784), (859, 825), (791, 847), (878, 784), (940, 653)]], cut=[[(425, 820), (455, 820), (755, 855), (755, 868), (425, 868)]],   # (face 'model' elsewhere: the opening is left clear, the figure's own lit face shows)
              box=[(200, 470), (530, 468), (630, 498), (985, 522), (990, 620), (915, 805), (805, 865), (515, 845), (310, 810), (188, 645)],
              out=[(0, 350), (250, 347), (265, 345), (440, 345), (530, 290), (880, 290), (900, 380), (1010, 380), (1068, 430), (1068, 650), (1015, 765), (1005, 905), (905, 1045), (800, 1115), (565, 1195), (540, 1190), (486, 1197), (430, 1183), (376, 1161), (321, 1135), (267, 1103), (213, 1093), (190, 1023), (30, 946), (15, 865), (0, 860)]),
   # (black: the owner's drawn touch-up, the lens's top edge runs straight there, so that strip is bar)
@@ -52,6 +52,10 @@ lens = cv2.morphologyEx((ll == ll[sy, sx]).astype(np.uint8) * 255, cv2.MORPH_CLO
 cl = max(cv2.findContours(lens, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea)
 K = C['span'] / 1254; UX = lambda x: C['x0'] + x * K; UY = lambda y: C['y0'] + y * K
 print('lens', 'M' + 'L'.join(f'{UX(x):.1f} {UY(y):.1f}' for x, y in cv2.approxPolyDP(cl, 1.5, True)[:, 0, :]) + 'Z')
+if 'cut' in C:                                                                             # the reference's own glass left outside the cut lens -> bar
+    cm = np.zeros((H, W), np.uint8)
+    for poly in C['cut']: cv2.fillPoly(cm, [np.int32(poly)], 1)
+    ref[(cv2.dilate(cm, np.ones((7, 7), np.uint8)) > 0) & (cv2.dilate(lens, np.ones((3, 3), np.uint8)) == 0) & ~skin & (V > 30)] = (22, 21, 20)
 lens = cv2.GaussianBlur(lens, (0, 0), 1.0)
 a = (reg > 0).astype(np.float32); a[bg | shell | teal | red] = 0
 if C.get('nowhite'): a[(V > 170) & (Sv < 40)] = 0
@@ -82,6 +86,7 @@ if C['face'] != 'own':                                                          
     keep = np.zeros_like(a)
     if 'mouth' in C: my0, mx0 = C['mouth'][1], C['mouth'][0]; keep[my0:my0 + 170, mx0:mx0 + 230] = 1
     a = a * np.maximum(solid, keep)
+if fig in ('dl', 'lb', 'db', 'k'): rgb = rgb * 0.55                                       # (owner 12-16: these facemasks darker)
 bx0, by0, bw, bh = cv2.boundingRect(OUT)
 out = np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8)[by0:by0 + bh, bx0:bx0 + bw]
 cv2.imwrite(f'public/fig3d/{fig}/front.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 95])
