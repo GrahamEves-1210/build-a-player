@@ -518,6 +518,25 @@ const AppTopSlim = memo(function AppTopSlim({ user }) {
     </div>
   )
 })
+// The mode plate's line ("FOOTBALL · QB · CURRENT", "SOCCER · ACADEMY TO THE PLAYER OF THE YEAR"): whole, never an
+// ellipsis. It takes a second row when it's long and breaks between its parts (the sport, then what the mode says), a
+// dot staying with the part before it so a row never starts on one. A part is kept in one piece unless it is wider
+// than the plate by itself (measured on the page: the app's wording can differ from the string here, lib/appTerms.js)
+function ModeLine({ line }) {
+  const ref = useRef(null)
+  const parts = line.split(' · ')
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const fit = () => { for (const part of el.children) { part.classList.add('is-nw'); if (part.offsetWidth > el.clientWidth) part.classList.remove('is-nw') } }
+    fit()
+    let live = true
+    document.fonts?.ready?.then(() => { if (live) fit() })
+    window.addEventListener('resize', fit)
+    return () => { live = false; window.removeEventListener('resize', fit) }
+  }, [line])
+  return <small ref={ref}>{parts.map((part, i) => <Fragment key={i}><span className="is-nw">{part}{i < parts.length - 1 ? '\u00A0·' : ''}</span>{i < parts.length - 1 ? ' ' : ''}</Fragment>)}</small>
+}
 const SportOnce = memo(SportSwitch)
 const BoardOnce = memo(PlayersOfDay)
 const PromosOnce = memo(function Promos() {
@@ -1005,9 +1024,10 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             onSetup={openPicker} onPotd={() => setSheet('potd')} onDaily={() => nav('daily')} />
           {resumeEl}
           <div className={`ap2-go${gold ? ' is-gold' : ''}`}>
-            <button className="ap2-mode" onClick={openPicker} aria-label={`${mode.title}, ${modeLine}. Change the mode`}>
+            {/* (a long name, COLLEGE BASKETBALL, is set a step smaller; the line under it: ModeLine) */}
+            <button className={`ap2-mode${mode.title.length > 16 ? ' is-long' : ''}`} onClick={openPicker} aria-label={`${mode.title}, ${modeLine}. Change the mode`}>
               <b>{mode.title}</b>
-              <small>{modeLine}</small>
+              <ModeLine line={modeLine} />
               <IconCaret dir="up" size={14} />
             </button>
             <button className="ap2-play" onClick={() => { sfx('tap'); haptic('medium'); mode.run?.() }}><b>PLAY</b></button>

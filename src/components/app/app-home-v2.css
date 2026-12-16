@@ -78,7 +78,11 @@ html.is-app .ap2-mode {
   box-shadow: var(--tl, inset 0 1px 0 rgba(255, 255, 255, .16)), inset 0 -3px 0 rgba(0, 0, 0, .3);
 }
 html.is-app .ap2-mode b { max-width: 100%; padding-right: 6px; font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 26px; letter-spacing: .6px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.is-app .ap2-mode small { max-width: 100%; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.1px; line-height: 1; color: var(--fb-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the mode's line: whole, never cut. Tighter tracking keeps Quick Build's on one row; a longer one (CAREER's, a
+   college mode's) takes a second row (it used to end in an ellipsis for most modes at 375 and 390) */
+html.is-app .ap2-mode small { max-width: 100%; font-family: var(--ag-font); font-size: 17px; letter-spacing: .4px; line-height: 1.08; color: var(--fb-green); white-space: normal; overflow: hidden; max-height: 2.16em; }
+html.is-app .ap2-mode small .is-nw { white-space: nowrap; }
+html.is-app .ap2-mode.is-long b { font-size: 22px; letter-spacing: .2px; }
 html.is-app .ap2-go.is-gold .ap2-mode small { color: #ffd66b; }
 html.is-app .ag-home--bucket .ap2-mode small { color: #f48a3c; }
 html.is-app .ag-home--soccer .ap2-mode small { color: #e6e7ea; }
@@ -102,6 +106,8 @@ html.is-app .ag-home.ovh-hub.ap2 .ag-resume--top { margin: 0 12px; }
   html.is-app .ap2-top { padding-top: calc(var(--safe-top, 0px) + 10px); }
   html.is-app .ap2-hex { width: 50px; height: 50px; border-radius: 14px; }
   html.is-app .ap2-go { height: 76px; }
+  html.is-app .ap2-mode { gap: 4px; }
+  html.is-app .ap2-mode small { line-height: 1.02; max-height: 2.04em; }
   html.is-app .ap2-play b { font-size: 44px; }
 }
 
