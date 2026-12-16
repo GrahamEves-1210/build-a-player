@@ -11,7 +11,11 @@ export const FIG3D = {
   rb: { dir: '/fig3d/rb', dim: self(['vision', 'size', 'strength', 'hands', 'carrying', 'speed', 'elusiveness']), ball: 'carrying' },
   wr: { dir: '/fig3d/wr', dim: { ...self(['awareness', 'size', 'hands', 'speed', 'routeRunning']), arms: ['afterCatch', 'strength'] }, ball: 'hands' },
   te: { dir: '/fig3d/te', dim: { ...self(['awareness', 'size', 'hands', 'speed', 'routeRunning']), arms: ['afterCatch', 'strength'] }, ball: 'hands' },   // the receiver's figure, built thicker
-  ol: { dir: '/fig3d/ol', dim: self(['discipline', 'blitzPickup', 'size', 'length', 'passPro', 'anchor', 'runBlock', 'mobility']) },
+  // (ol: the facemask and face as they were before the 12-16 merge, owner 12-16 "looked better before": the live
+  //  picture's own visor shown in the eye opening over the light. `visor` is [width, height, outline], `live` the picture.
+  //  The drawn front in Visor3d.jsx (VISORS.ol, public/fig3d/ol/front.webp) is left unused)
+  ol: { dir: '/fig3d/ol', dim: self(['discipline', 'blitzPickup', 'size', 'length', 'passPro', 'anchor', 'runBlock', 'mobility']),
+    live: '/ol-silhouette.webp', visor: [1184, 1718, 'M523 191Q560 191.5 600 191Q630 190 648 188.5Q660 186 700 173.5L711 168Q712 168 712 170L710 213Q708 226 696 235Q680 243 665 244.5Q630 247.5 600 247Q560 245 530 239.5L506 235Q503 234 504 231L520 193Q521 191 523 191Z'] },
   dl: { dir: '/fig3d/dl', dim: self(['playRecognition', 'size', 'strength', 'finesseMoves', 'blockShed', 'powerMoves', 'bend', 'speed', 'getOff']) },
   lb: { dir: '/fig3d/lb', dim: self(['playRecognition', 'leadership', 'size', 'power', 'blockShed', 'tackling', 'passRush', 'zoneInstincts', 'range']) },
   db: { dir: '/fig3d/db', dim: { ...self(['size', 'press', 'hands', 'speed', 'fluidity', 'manCoverage', 'runSupport']), head: ['zoneIQ', 'playRecognition'] } },
