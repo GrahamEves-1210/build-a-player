@@ -149,6 +149,8 @@ html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.
   html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) :is(.ag-sport-ico, .ag-sport-ico svg) { width: 14px; height: 14px; }
   html.is-app .ap2-pick .ag-home.aps-sport .ag-sport--four:not(:has(.ag-sport-btn.is-soon)) .ag-sport-txt b { font-size: 13px !important; }
 }
+/* a sport still on its way: the line under its name reads 13px (it was 10) */
+html.is-app .ap2-pick .ag-home .ag-sport-btn.is-soon .ag-sport-soon { font-size: 13px !important; letter-spacing: 1.2px !important; }
 /* Quick Build: a full-width card, the pool's jerseys at its right */
 .ap2-quick-wrap { display: block; }
 .ap2-pick .ap2-quick { display: block; width: 100%; min-height: 0 !important; height: 128px;
@@ -237,3 +239,16 @@ html.is-app .apx-note { display: none; }
   html.is-app .apx-m-n { font-size: 21px; }
 }
 .ap2-pick-body > * { flex: none; }
+
+/* ── the picker's cards are drawn at .8 (the modes' zoom: ovh-home.css), so their small labels are sized to read 13px
+   there: the Career pennants (10.4px), the tournament panel's labels (10.4 to 11.2px), UPDATED (10.4px), the 2M
+   Drill's down and quarter (12.8px). The little GRADE on the auction's lot card is part of its drawing and stays ── */
+.ap2-pick .ag-banner { padding-left: 0; padding-right: 0; }
+.ap2-pick .ag-banner b { font-size: 16.5px; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-ev-head b { font-size: 16.5px; letter-spacing: 0; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-ev-stat small { font-size: 16.5px; letter-spacing: .06em; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-key small { font-size: 16.5px; letter-spacing: .02em; }
+.ap2-pick .ag-mc--au.has-tn .tn-ev--card .tn-ev-at { font-size: 16.5px; }
+.ap2-pick .ag-mc.is-small .ag-mc-tag.ag-mc-tag:not(.ag-mc-tag--soon) { font-size: 16.5px; letter-spacing: .2px; padding: 3px 5px 1px; }   /* (no wider than it was, so it stays beside THE 2M DRILL on a 375 phone) */
+.ap2-pick .ag-drive-bug b, .ap2-pick .ag-drive-bug i { font-size: 16.5px; letter-spacing: 1.2px; }
+
