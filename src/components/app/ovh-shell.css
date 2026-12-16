@@ -180,6 +180,12 @@ html.is-app .ovh-tab--home.is-on .ovh-home-plate, html.is-app .ovh-tab--home.is-
 html.is-app .ovh-tab--home.is-on .ovh-home-face { background: radial-gradient(90% 75% at 50% 30%, #1f5c4c 0%, #10302b 50%, #08161a 100%); color: #d6fbe9; }
 html.is-app .ovh-tab--home.is-on .ovh-home-face::before { background: rgba(169, 240, 207, .7); }
 html.is-app .ovh-tab--home:active .ovh-home-face { transform: translateY(1px); }
+/* the hexagon runs off the bottom of the screen: it stood on the row above the home indicator's safe area, so on an
+   iPhone its rims and face stopped on a hard line with a blank band under them (and 4px short on a phone with no
+   inset). It keeps its shoulders where they were (27px down) and its icon and HOME at the same height */
+html.is-app .ovh-tab--home { height: calc(100% + var(--ovh-pad)); margin-bottom: calc(-1 * var(--ovh-pad)); }
+html.is-app .ovh-home-plate { --hex: polygon(13% 0, 87% 0, 100% 27px, 89% 100%, 11% 100%, 0 27px); }
+html.is-app .ovh-home-face { padding-bottom: calc(6px + var(--ovh-pad)); }
 
 /* ═══ The app's screens, one kit (owner 12-15, app only): titles leaning forward with a hard drop shadow, primary keys
    cut on the slant with a bevel, segmented tabs as slanted plates. The website keeps its own. ═══ */
