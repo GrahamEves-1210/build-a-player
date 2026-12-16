@@ -1,5 +1,6 @@
 import { IS_APP, shareNative } from '../lib/platform'
 import { spectrumColor } from '../lib/gradeColors'
+import { NEW_WORDMARK, WM_LINE_CANVAS } from '../lib/wordmark'
 
 // The season share card: a finished season as one poster, both sports.
 //
@@ -300,7 +301,26 @@ function chip(ctx, c, img, cx, top, A, { tint, base, nameSize, labelSize, colW }
 const chipH = (A, nameSize, labelSize) => A + nameSize * 1.12 + labelSize * 1.25
 
 // the wordmark: BUILD-A-PLAYER, the -A- in the sport's accent
-function wordmark(ctx, word, x, y, size, em, align = 'left') {
+// (pic: the website's new BUILD A PLAYER lettering, football's card: lib/wordmark.js. A picture, drawn with its letters as
+// tall as the type's and standing on the same line: the cut carries a 3px margin on its 145px)
+const WM_CUT = { h: 145, margin: 3 }
+function picBox(ctx, size, pic) {
+  font(ctx, size, F.mark, 900)
+  const cap = ctx.measureText('BUILD').actualBoundingBoxAscent || size * .72
+  const h = cap * WM_CUT.h / (WM_CUT.h - WM_CUT.margin * 2)
+  return { h, w: h * pic.width / pic.height, drop: h * WM_CUT.margin / WM_CUT.h }
+}
+function wordmarkWidth(ctx, word, size, pic = null) {
+  if (pic) return picBox(ctx, size, pic).w
+  font(ctx, size, F.mark, 900)
+  return ['BUILD', '-A-', word].reduce((a, t) => a + ctx.measureText(t).width, 0)
+}
+function wordmark(ctx, word, x, y, size, em, align = 'left', pic = null) {
+  if (pic) {
+    const b = picBox(ctx, size, pic)
+    ctx.drawImage(pic, align === 'center' ? x - b.w / 2 : align === 'right' ? x - b.w : x, y - b.h + b.drop, b.w, b.h)
+    return b.w
+  }
   font(ctx, size, F.mark, 900)
   const parts = [['BUILD', '#fff'], ['-A-', rgba(em)], [word, '#fff']]
   const w = parts.reduce((a, [t]) => a + ctx.measureText(t).width, 0)
@@ -317,15 +337,17 @@ export async function drawSeasonCard(card, { format = 'story' } = {}) {
   const sp = SPORT[card.sport] ?? SPORT.nfl
   const tint = teamTint(card.team, sp.brand)
   const chips = (card.chips ?? []).filter(c => c && c.name)
-  const [, logo, mark, ...faces] = await Promise.all([
+  const [, logo, mark, wm, ...faces] = await Promise.all([
     loadFonts(),
     safeImage(card.team?.logo),
     safeImage('/bap-mark.webp'),
+    // football's card on the website: the new lettering (the other sports', and the app's, stay in type)
+    NEW_WORDMARK && sp === SPORT.nfl ? safeImage(WM_LINE_CANVAS) : null,
     ...chips.map(c => safeImage(appJersey(realPhoto(c.photo)))),
   ])
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H
   const ctx = canvas.getContext('2d')
-  const env = { W, H, sp, tint, logo, mark, chips, faces }
+  const env = { W, H, sp, tint, logo, mark, wm, chips, faces }
   // the app draws no logos: the team's jersey with his number on it is the backdrop (lib/appArt.js)
   if (globalThis.__appTeamJersey && card.team?.short) {
     const j = await safeImage(globalThis.__appTeamJersey(card.sport === 'bucket' ? 'nba' : 'nfl', card.team.short, card.hero?.value))
@@ -355,7 +377,7 @@ const statLine = stats => (stats ?? []).filter(s => s && s.v != null && s.v !== 
 // close up, the number takes the room that's left, the column sits in the middle
 // of the space between the top lights and the footer.
 function drawStory(ctx, card, env) {
-  const { W, H, sp, tint, logo, mark, chips, faces } = env
+  const { W, H, sp, tint, logo, mark, wm, chips, faces } = env
   const PAD = 70, TOP = 160, BOT = H - 280
   const rows = []
   const add = (h, draw) => rows.push({ h, draw })
@@ -438,18 +460,17 @@ function drawStory(ctx, card, env) {
 
   // footer: the mark and the wordmark, then where to play
   const mh = 58, mw = markWidth(mark, mh)
-  font(ctx, 36, F.mark, 900)
-  const ww = ['BUILD', '-A-', sp.word].reduce((a, t) => a + ctx.measureText(t).width, 0)
+  const ww = wordmarkWidth(ctx, sp.word, 36, wm)
   const fx = W / 2 - (mw + (mark ? 20 : 0) + ww) / 2, fy = H - 190
   if (mark) ctx.drawImage(mark, fx, fy - mh / 2 - 2, mw, mh)
-  wordmark(ctx, sp.word, fx + mw + (mark ? 20 : 0), fy + 13, 36, sp.em)
+  wordmark(ctx, sp.word, fx + mw + (mark ? 20 : 0), fy + 13, 36, sp.em, 'left', wm)
   say(ctx, `PLAY AT ${(card.site ?? SITE).toUpperCase()}`, W / 2, fy + 70, { size: 28, sp: 6, color: 'rgba(255,255,255,.55)' })
 }
 
 // Square, 1080x1080: the number on the left, the season on the right, the
 // build in one row, the footer along the bottom
 function drawSquare(ctx, card, env) {
-  const { W, H, sp, tint, logo, mark, chips, faces } = env
+  const { W, H, sp, tint, logo, mark, wm, chips, faces } = env
   const PAD = 64
   const hero = String(card.hero?.value ?? '–')
   const heroSize = hero.length > 2 ? 300 : 370
@@ -506,7 +527,7 @@ function drawSquare(ctx, card, env) {
   // footer
   const fy = H - 62, mh = 46, mw = markWidth(mark, mh)
   if (mark) ctx.drawImage(mark, PAD, fy - mh / 2 - 2, mw, mh)
-  wordmark(ctx, sp.word, PAD + mw + (mark ? 16 : 0), fy + 10, 28, sp.em)
+  wordmark(ctx, sp.word, PAD + mw + (mark ? 16 : 0), fy + 10, 28, sp.em, 'left', wm)
   say(ctx, (card.site ?? SITE).toUpperCase(), W - PAD, fy + 10, { size: 28, sp: 5, align: 'right', color: 'rgba(255,255,255,.55)' })
 }
 

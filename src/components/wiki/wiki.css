@@ -23,6 +23,9 @@
 .wk-brand { display: inline-flex; align-items: center; gap: 10px; color: #fff !important; text-decoration: none !important; }
 .wk-brand img { width: 36px; height: 36px; object-fit: contain; }
 .wk-brand b { font-family: var(--bap-display); font-size: 21px; font-weight: 400; line-height: 1; color: #fff; letter-spacing: .4px; text-transform: uppercase; }
+/* the website's name here is the owner's new lettering (a picture, lib/wordmark.js): the letters as tall as the type it
+   replaces (18px; the cut carries a 3px margin on 145) */
+.wk-brand .wk-brand-wm { width: auto; height: 18.8px; }
 .wk-brand span { font-size: 15px; font-weight: 500; color: rgba(255,255,255,.7); margin-left: 2px; }
 .wk-search { position: relative; max-width: 420px; width: 100%; justify-self: end; }
 .wk-search input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 4px; background: #161b19; color: #fff; }
@@ -132,5 +135,6 @@
 @media (max-width: 560px) {
   .wk-brand b { font-size: 17px; }
   .wk-brand img { width: 30px; height: 30px; }
+  .wk-brand .wk-brand-wm { width: auto; height: 13px; }   /* (the wide letters a size under the type's 14.6px: Search keeps its room on a phone) */
   .wk-search input { font-size: 16px; }   /* (iOS zooms into a field under 16px) */
 }

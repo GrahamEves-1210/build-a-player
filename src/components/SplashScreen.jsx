@@ -16,6 +16,8 @@ import { K_LIVE } from '../lib/kLive'
 import { SOCCER_LIVE } from '../lib/soccerLive'
 import { BASEBALL_LIVE } from '../lib/baseballLive'
 import { goSport } from '../lib/sportSwitch'
+import Wordmark from './Wordmark'
+import { NEW_WORDMARK } from '../lib/wordmark'
 
 // the figure's bands fall one after another at one steady pace, the first time and every switch after (owner 11-25)
 const BAND_STEP = 110   // (each piece lands before the next one starts: its fall lasts one step)
@@ -432,7 +434,8 @@ export default function SplashScreen({ onStart, onDepthChart, onWiki }) {
       <div className="splash-header" style={{ opacity: phase >= 1 ? 1 : 0, transform: phase >= 1 ? 'none' : 'translateY(-28px)' }}>
         <img src="/logo-v3.png" alt="Build-A-Player" className="splash-logo-mark" draggable={false} />
         <div className="splash-title splash-title--small">
-          BUIL<span className="logo-d">D</span><em>-<span className="logo-a">A</span>-</em>PLAYER
+          {/* (the website: the owner's new lettering, lib/wordmark.js) */}
+          {NEW_WORDMARK ? <Wordmark sizes="(min-width: 769px) 340px, 200px" /> : <>BUIL<span className="logo-d">D</span><em>-<span className="logo-a">A</span>-</em>PLAYER</>}
         </div>
         <div className="splash-pos-toggle splash-pos-toggle--picker" style={{ opacity: phase >= 3 ? 1 : 0, transform: phase >= 3 ? (isMobile ? 'translateY(-8px)' : 'none') : 'translateY(8px)' }}>
           <PositionPicker position={position} onChange={handlePosChange} />
