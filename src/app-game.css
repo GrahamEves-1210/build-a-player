@@ -9497,3 +9497,36 @@ html:not(.is-app) .ag-home .ag-stage::before {
 @media (min-width: 1024px) { html.app-look .ag-stage .ag-stage-model { top: 11%; bottom: 84px; } }
 @media (max-width: 1023px) { .ag-stage .ag-stage-model { top: 9%; bottom: 68px; } }
 @media (prefers-reduced-motion: reduce) { .ag-stage .ag-stage-model { animation: none; } }
+
+/* Football's position bar: offense and defense as two labelled rows, every position in sight (owner 12-16; the
+   defense sat behind a DEFENSE brick that slid the bar over). The rows reuse the sliding bar's panel (its grid and
+   its picked block). The bar is one row taller, so what stands on it (the figure, the ring) stands that much higher */
+.ag-stage .ag-positions.ag-positions--rows { display: flex; flex-direction: column; height: auto !important; overflow: hidden; --row-h: 50px; --rows-extra: 38px; }
+.ag-positions--rows .ag-pos-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); height: var(--row-h); }
+.ag-positions--rows .ag-pos-row + .ag-pos-row { border-top: 1px solid rgba(255,255,255,.08); }
+.ag-positions--rows .ag-pos-row-label { align-self: center; padding-left: 12px; font-family: var(--ag-font); font-size: 13px; letter-spacing: .14em; line-height: 1; color: rgba(238,243,240,.55); }
+.ag-positions--rows .ag-side-panel { width: auto; height: 100%; }
+.ag-positions--rows .ag-side-panel.is-idle::before { opacity: 0; }
+.ag-stage .ag-positions--rows .ag-pos-label { font-size: 22px; }
+.ag-stage:has(.ag-positions--rows) :is(.ag-figure, .ag-platform) { translate: 0 calc(-1 * var(--rows-extra, 38px)); }
+.ag-stage:has(.ag-positions--rows) { --rows-extra: 38px; }
+.ag-stage:has(.ag-positions--rows) .ag-stage-model { bottom: calc(62px + var(--rows-extra)); }
+@media (min-width: 1024px) {
+  .ag-stage .ag-positions.ag-positions--rows { --row-h: 52px; }
+  html.app-look .ag-stage:has(.ag-positions--rows) { --rows-extra: 42px; }
+  html.app-look .ag-stage:has(.ag-positions--rows) .ag-stage-model { bottom: calc(84px + var(--rows-extra)); }
+}
+@media (max-width: 1023px) {
+  .ag-stage:has(.ag-positions--rows) { --rows-extra: 40px; }
+  .ag-stage:has(.ag-positions--rows) .ag-stage-model { bottom: calc(68px + var(--rows-extra)); }
+  .ag-positions--rows .ag-pos-row { grid-template-columns: 68px minmax(0, 1fr); }
+  .ag-positions--rows .ag-pos-row-label { padding-left: 10px; letter-spacing: .1em; }
+}
+/* (a short phone: no room for the second row, so the sliding bar stays; everywhere else it is the rows) */
+.ag-stage .ag-positions.ag-positions--slide { display: none; }
+@media (max-width: 1023px) and (max-height: 700px) {
+  .ag-stage .ag-positions.ag-positions--slide { display: block; }
+  .ag-stage .ag-positions.ag-positions--rows { display: none; }
+  .ag-stage:has(.ag-positions--rows) { --rows-extra: 0px; }
+  .ag-stage:has(.ag-positions--rows) :is(.ag-figure, .ag-platform) { translate: none; }
+}

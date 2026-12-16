@@ -1020,8 +1020,11 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                 <svg className="ag-side-arrow" viewBox="0 0 24 10" width="24" height="10" aria-hidden="true"><path d={k === 'def' ? 'M1 5h20M16 1l5 4-5 4' : 'M23 5H3M8 1L3 5l5 4'} /></svg>
               </button>
             )
-            return (
-              <div className="ag-positions ag-positions--sides" role="tablist" aria-label="Position">
+            // both sides at once, a labelled row each (owner 12-16: the defense was hidden behind a DEFENSE brick that
+            // slid the bar over). The picked position's block shows on its own row only.
+            return (<>
+              {/* (a short phone has no room for a second row: the sliding bar stays there, css picks) */}
+              <div className="ag-positions ag-positions--sides ag-positions--slide" role="tablist" aria-label="Position">
                 <div className={`ag-side-track${view === 'def' ? ' is-def' : ''}`}>
                   <div className="ag-side-panel" style={{ '--n': off.length + 1, '--i': at(off, 'off') }} inert={view === 'def' ? '' : undefined}>
                     {off.map((o, i) => brick(o, i, off, at(off, 'off')))}{sw('def', 'DEFENSE')}
@@ -1031,7 +1034,17 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
                   </div>
                 </div>
               </div>
-            )
+              <div className="ag-positions ag-positions--sides ag-positions--rows" role="tablist" aria-label="Position">
+                {[['off', 'OFFENSE', off], ['def', 'DEFENSE', def]].map(([k, label, list]) => (
+                  <div className="ag-pos-row" key={k}>
+                    <span className="ag-pos-row-label" aria-hidden="true">{label}</span>
+                    <div className={`ag-side-panel${side === k ? '' : ' is-idle'}`} style={{ '--n': list.length, '--i': at(list, k) }}>
+                      {list.map((o, i) => brick(o, i, list, at(list, k)))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>)
           })()}
           {extra}
         </div>
