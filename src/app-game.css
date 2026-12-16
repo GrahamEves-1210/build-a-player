@@ -9618,7 +9618,10 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
   .ag-positions--rows .ag-pos-row { grid-template-columns: minmax(0, 1fr); }
   .ag-positions--rows .ag-pos-row-label { display: none; }
   .ag-positions--rows { --lab: 0px; }
-  .ag-stage:has(.ag-positions--rows) .ag-stage-model { top: 0; }
+  /* (the stage itself is a row taller for the second row of positions, so the picture and the figure in it are the
+     size they were with one row: owner 12-16, "still shrunk down on mobile". PLAY sits that much lower) */
+  html:not(.is-app) .ag-home .ag-stage:has(.ag-positions--rows) { height: calc(clamp(250px, 36dvh, 330px) + 44px); }
+  .ag-stage:has(.ag-positions--rows) .ag-stage-model { top: 7%; }
 }
 
 /* the lettering where the old mark stood as the logo (About, the tutorial's welcome): owner 12-16 */
