@@ -158,16 +158,16 @@ button.cl-yr { width: 100%; color: inherit; font: inherit; cursor: pointer; }
 .crs-bar i { display: block; height: 100%; border-radius: inherit; background: #9aa5a0; }
 .crs-bar u { position: absolute; left: 40%; top: -3px; width: 2px; height: 11px; background: #fff; text-decoration: none; opacity: .8; }
 .crs-tier { font-family: var(--ag-font); font-size: 13px; letter-spacing: .8px; line-height: 1; text-align: right; color: #9aa5a0; white-space: nowrap; }
-.crs-row.is-good .crs-bar i { background: var(--ag-a1); } .crs-row.is-good .crs-tier { color: var(--ag-a1); }
+.crs-row.is-good .crs-bar i { background: var(--ag-a1); } .crs-row.is-good .crs-tier { color: var(--ag-a1-ink, var(--ag-a1)); }
 .crs-row.is-elite .crs-bar i { background: var(--ag-gold-hi); } .crs-row.is-elite .crs-tier { color: var(--ag-gold-hi); }
 .crs-row.is-low .crs-bar i { background: #e0705f; } .crs-row.is-low .crs-tier { color: #e8897a; }
 .crs-says { display: grid; gap: 3px; font-family: var(--ag-body); font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--ag-text-2); }
 .crs-says small { font-size: 13px; color: var(--ag-muted); }
-.crs-more { justify-self: start; padding: 7px 0 2px; border: 0; background: none; color: var(--ag-a1); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; cursor: pointer; }
+.crs-more { justify-self: start; padding: 7px 0 2px; border: 0; background: none; color: var(--ag-a1-ink, var(--ag-a1)); font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; cursor: pointer; }
 .crs-yr { display: grid; grid-template-columns: 44px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--ag-line); font-family: var(--ag-body); font-size: 14px; font-variant-numeric: tabular-nums; }
 .crs-yr:last-child { border-bottom: 0; }
 .crs-yr--head { align-items: end; font-family: var(--ag-font); font-size: 13px; letter-spacing: .8px; line-height: 1.1; color: var(--ag-muted); }
-.crs-yr .is-good { color: var(--ag-a1); } .crs-yr .is-elite { color: var(--ag-gold-hi); } .crs-yr .is-low { color: #e8897a; }
+.crs-yr .is-good { color: var(--ag-a1-ink, var(--ag-a1)); } .crs-yr .is-elite { color: var(--ag-gold-hi); } .crs-yr .is-low { color: #e8897a; }
 .crs-yr .is-best { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Soccer's career: the country, the coming-soon goalkeeper, a drawn match, a crest-less club, the World Cup ── */
@@ -179,7 +179,7 @@ button.cl-yr { width: 100%; color: inherit; font: inherit; cursor: pointer; }
 /* the nationality: a button that opens the sheet of countries (2026-11-25) */
 button.cr-nation { width: 100%; min-height: 46px; text-align: left; cursor: pointer; color: inherit; }
 button.cr-nation b { flex: 1; min-width: 0; font-family: var(--ag-body); font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-nation-go { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; color: var(--ag-a1); }
+.cr-nation-go { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; color: var(--ag-a1-ink, var(--ag-a1)); }
 .cr-nat-box { align-content: start; height: min(86dvh, 760px); padding-top: 0; }
 .cr-nat-top { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; padding: 12px 0 10px; background: #0d1013; }
 .cr-nat-find { width: 100%; height: 46px; font-size: 16px; box-sizing: border-box; }
@@ -206,7 +206,7 @@ button.cr-nation b { flex: 1; min-width: 0; font-family: var(--ag-body); font-we
 /* the jersey number: a row on the PLAYER tab, its sheet (AppCareer.jsx Jersey, NumberSheet) */
 .cr-contract.cr-jersey { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
 .cr-jersey > span { display: flex; flex-direction: column; gap: 3px; }
-.cr-jersey-go { padding: 6px 2px; border: 0; background: none; color: var(--ag-a1); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; cursor: pointer; }
+.cr-jersey-go { padding: 6px 2px; border: 0; background: none; color: var(--ag-a1-ink, var(--ag-a1)); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.5px; cursor: pointer; }
 .cr-jersey-go:focus-visible { outline: 2px solid var(--ag-a1); outline-offset: 2px; }
 .cr-num-clash { margin: 0; }
 .cr-num-clash .cr-jersey-go { padding: 0 0 0 4px; }

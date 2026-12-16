@@ -42,7 +42,7 @@ html.is-bucket .ea-fig-nfl { display: none; }
 .ea-c--r { transform: rotate(14deg) translateX(10px); }
 .ea-c--f { border: 0; background: none; transform-style: preserve-3d; }
 .ea-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-style: normal; }
-.ea-face--back { border: 1.5px solid color-mix(in srgb, var(--ag-a1) 70%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ag-a1) 16%, transparent) 0 4px, transparent 4px 9px), #0b1310; font-family: var(--ag-display); font-size: 26px; color: var(--ag-a1); }
+.ea-face--back { border: 1.5px solid color-mix(in srgb, var(--ag-a1) 70%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ag-a1) 16%, transparent) 0 4px, transparent 4px 9px), #0b1310; font-family: var(--ag-display); font-size: 26px; color: var(--ag-a1-ink, var(--ag-a1)); }
 .ea-face--front { transform: rotateY(180deg); border: 1.5px solid #f2c94c; background: #14110a; }
 .ea-face--front .ea-fig path { fill: #f2c94c; }
 
