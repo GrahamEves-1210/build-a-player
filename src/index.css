@@ -2979,6 +2979,8 @@ a:focus-visible {
    the paint goes on it solid, cut to its outline */
 .sil-img--3d { visibility: hidden; }
 .fig3d-base { z-index: 1; }
+/* the helmet's eye opening, flat and dark over the model's light, as the live figure shows it (lib/fig3d.js visor) */
+.fig3d-visor { fill: var(--fig3d-visor, #070707); }
 .player-fig3d {
   opacity: 1;
   mix-blend-mode: normal !important;
