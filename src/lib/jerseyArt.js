@@ -310,7 +310,7 @@ const BALL = {
   // (the cuff runs straight into the body's side; only a short crease rises from the armpit, owner 12-16)
   body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L48 118C49 138 53 160 56 182Q100 188 144 182C147 160 151 138 152 118L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
   sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L48 118L48 64C47 53 49 42 52 31Z', 'M166 34Q174 37 177 45L191 90L189.5 100L152 118L152 64C153 53 151 42 148 31Z'],
-  seams: [], armholes: ['M52 31C49 42 47 53 48 64V118', 'M148 31C151 42 153 53 152 64V118'],
+  seams: [], armholes: ['M48 72V118', 'M152 72V118'], armTops: ['M52 31C49 42 47 53 48 72', 'M148 31C151 42 153 53 152 72'],
   cuffs: [[[10.5, 100], [48, 118]], [[152, 118], [189.5, 100]]],
   panels: [], panelSeams: [],
   back: 'M78 22Q100 16 122 22Q100 46 78 22Z',
@@ -321,7 +321,7 @@ const BALL = {
   sides: [48, 152],
   num: [100, 112, 50, 76],
   num3: [100, 111, 45, 70],
-  collarW: 4.5,
+  collarW: 1.8,
   // the placket: a band down the front between two folds, the buttons on it; the yoke seams running from the neck
   // into it; the undershirt in the neck
   placket: ['M96.4 45V186', 'M103.6 45V186'], yokes: ['M81 25C84 37 89 44 96.4 48', 'M119 25C116 37 111 44 103.6 48'], buttons: [53, 77.5, 102, 126.5, 151, 175], under: 'M84 24.5Q100 41 116 24.5Q100 19.5 84 24.5Z',
@@ -335,7 +335,12 @@ function placketArt(kit, S, small) {
   o += S.placket.map(d => ln(d)).join('') + (small ? '' : S.yokes.map(d => ln(d, 0.8)).join(''))
   // the sleeves as their own pieces, set behind the body: a tone darker, the body's edge drawn hard down the armhole
   // with its shadow falling on the sleeve, the armhole's curve carried on up to the shoulder (owner 12-16)
-  o += S.sleeves.map(d => `<path d="${d}" fill="#000" opacity="${dark ? 0.22 : 0.1}"/>`).join('')
+  o += S.sleeves.map(d => `<path d="${d}" fill="#000" opacity="${dark ? 0.14 : 0.06}"/>`).join('')
+  // the braid at each sleeve's end: two fine lines in the trim's colour, kept to the sleeve
+  const braid = contrast(kit.collar, kit.body) > 1.25 ? kit.collar : mix(kit.body, dark ? '#ffffff' : '#000000', 0.3)
+  o += S.cuffs.map(([[ax, ay], [bx, by]], i) => { const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = uy, ny = -ux, t0 = i ? 0 : -8, t1 = i ? len + 8 : len
+    return [2.6, 5.6].map(off => `<path d="M${f1(ax + ux * t0 + nx * off)} ${f1(ay + uy * t0 + ny * off)}L${f1(ax + ux * t1 + nx * off)} ${f1(ay + uy * t1 + ny * off)}" fill="none" stroke="${braid}" stroke-width="${small ? 2 : 1.6}"/>`).join('') }).join('')
+  o += S.armTops.map(d => ln(d, 0.45)).join('')
   o += S.armholes.map((d, i) => `<path d="${d}" fill="none" stroke="#000" stroke-width="5" opacity="${dark ? 0.3 : 0.14}" transform="translate(${i ? 2.6 : -2.6} 0)"/><path d="${d}" fill="none" stroke="#000" stroke-width="${small ? 1.6 : 1.3}" opacity="${dark ? 0.8 : 0.5}"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".7" opacity="${dark ? 0.16 : 0.22}" transform="translate(${i ? -1 : 1} 0)"/>`).join('')
   if (!small) o += S.buttons.map(y => `<circle cx="100" cy="${y}" r="1.9" fill="${mix(kit.body, '#ffffff', dark ? 0.4 : 0.6)}" stroke="#000" stroke-opacity=".4" stroke-width=".5"/><circle cx="99.35" cy="${y}" r=".33" fill="#000" opacity=".5"/><circle cx="100.65" cy="${y}" r=".33" fill="#000" opacity=".5"/>`).join('')
   return o
@@ -566,17 +571,19 @@ function jersey3d(kit, number, cut, u, mode = 'L') {
   // neck band ran off the straps' tops, and a football collar's corners stood up off the shoulders, owner 12-01;
   // scripts/jerseys-3d/jersey.py clips its bands the same way)
   // (a football back band: the back's top arc stroked twice its width, kept to the back, so it lies along the arc)
-  out.push(`<path d="${backD}" fill="${dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
+  // (a baseball jersey's neck shows the undershirt, in the trim's colour: owner 12-16 realism check)
+  out.push(`<path d="${backD}" fill="${cut === 'ball' ? (contrast(kit.collar, kit.body) > 1.25 ? kit.collar : mix(kit.body, '#ffffff', 0.28)) : dark ? '#0a0a0a' : shade(kit.body, 0.55)}"/>`,
     `<g${cut !== 'soc' ? ` clip-path="url(#${u}nk)"` : ''}>` + (S.backTop3
       ? `<path d="${S.backTop3}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${2 * S.backW}" clip-path="url(#${u}bk)"/>`
-      : `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`),
+      : cut === 'ball' ? '' : `<path d="${S.backCollar}" fill="none" stroke="${shade(kit.collar, 0.8)}" stroke-width="${S.backW ?? 3.4}" stroke-linecap="round"/>`),
     `<path d="${round ? S.collarRound3 ?? S.collarRound : S.collar3 ?? S.collar}" fill="none" stroke="${kit.collar}" stroke-width="${S.collarW3 ?? S.collarW}" stroke-linejoin="round"/></g>`)
   // the light: the render's shade and sheen over everything sewn on (a football number over the shade, under the sheen)
   // (the render's layers kept to the jersey and its back: the render's own back of the neck stood above the lowered
   // one, owner 12-02)
   out.push(`<g clip-path="url(#${u}nk)">`, useLayer(key, 's'), '</g>')
   if (numUp) out.push(`<g clip-path="url(#${u}b)">`, SHIRT(cut) ? nums() : nums('num'), '</g>')
-  out.push(`<g clip-path="url(#${u}nk)">`, useLayer(key, 'l'), '</g>')
+  // (a baseball jersey is a matte knit: half the sheen)
+  out.push(`<g clip-path="url(#${u}nk)"${cut === 'ball' ? ' opacity=".45"' : ''}>`, useLayer(key, 'l'), '</g>')
   return out.join('')
 }
 
@@ -777,7 +784,7 @@ function jerseySvg0({ league = 'nfl', team = '', colors, number = '', pos = '', 
   // the cut: a slim tank for basketball, a club shirt for football clubs and nations, else a football jersey
   const tank = cutOf(league)
   const kit = { ...kitFor(league, team, colors) }
-  if (tank === 'ball') kit.sleeve = ['stripes', kit.collar]   // one line of piping at the sleeve's end
+  if (tank === 'ball') kit.sleeve = ['none']   // (its braid is drawn with the placket: two fine lines at the sleeve's end)   // one line of piping at the sleeve's end
   // the city, school or club town on the chest (data/jersey-index.json's third field, or given)
   const place0 = place ?? colors?.[2] ?? ''
   kit.place = place0 ? PLACE_AS[league + '.' + team] ?? place0 : ''
