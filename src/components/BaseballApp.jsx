@@ -19,6 +19,8 @@ const AppLeaderboards = lazy(() => import('./app/AppLeaderboards'))
 const AppSquad = lazy(() => import('../lib/squadSeason').then(m => m.loadSquadBaseball?.()).then(() => import('./app/AppSquad')))
 const AppCareer = lazy(() => import('./app/AppCareer'))
 const CareerIntro = lazy(() => import('./app/AppCareer').then(m => ({ default: m.CareerIntro })))
+// SIXTY FEET, baseball's online duel (components/sixty): its own chunk, only once SIXTY_LIVE is on
+const SixtyMode = lazy(() => import('./sixty/SixtyLobby'))
 // Salary Cap's board is its own file (components/BaseballSalaryCap.jsx, the parallel of SoccerSalaryCap): picked up
 // here as soon as it exists, so the Salary Cap agent only adds the file and turns BASEBALL_MODES.salary on
 const SALARY_FILE = import.meta.glob('./BaseballSalaryCap.jsx')
@@ -55,6 +57,7 @@ import { switchSport } from './app/AppHome'
 
 import { pieceStyle } from './SplashScreen'   // (the figure's pieces: their shape, their fall, their pace)
 import { goSport, rootGen } from '../lib/sportSwitch'
+import { SIXTY_LIVE } from '../lib/sixtyLive'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BASEBALL: the fourth game, at /baseball (main.jsx mounts it while lib/baseballLive.js is on).
@@ -146,6 +149,12 @@ const playerSub = q => [q.name.split(' ').slice(1).join(' '), q.role].filter(Boo
 // OVR and the build's name (the sim's own, when it has one)
 const ovrOf = (b, types, pos) => Math.round(BaseballSim.calcBaseballOVR?.(b, types, pos) ?? 0)
 const archFor = pos => (ovr, b, types) => (BaseballSim.getBaseballArchetype ?? baseballArchetype)(ovr, b, types, pos)
+// SIXTY FEET's build (components/sixty/SixtyBuild.jsx) is this build screen: the current pools, the traits, the wheel's
+// labels and the card's OVR, handed over as they are here
+const SIXTY_KIT = {
+  pools: { bat: POOL_PLAYERS.bat.current, pit: POOL_PLAYERS.pit.current }, types: TYPES_OF, cats: CATS_OF, attr: ATTR,
+  logoDir: LOGO_DIR, teams: MLB_TEAMS, teamSub, playerSub, kitNick, ovr: ovrOf, headshotBase: HEADSHOT_BASE,
+}
 
 // a player as a build chip (Custom Ratings, the shared link): the photo, the hands and the size come with him
 const chipOf = (p, slot, val, extra = {}) => ({
@@ -660,6 +669,8 @@ export default function BaseballApp() {
   const careerNew = useRef({ slot: 0, name: null })
   const startCareerBuild = useCallback(pos => { handleStart('classic', pos ?? positionRef.current); setPage('career-build') }, [handleStart])
   const openCareer = useCallback(() => { setPage(BASEBALL_MODES.career ? 'career-intro' : 'soon-career'); window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
+  // ── SIXTY FEET (SIXTY_LIVE): the online duel's hub, lobby and games (components/sixty/SixtyLobby.jsx) ──
+  const openSixty = useCallback(() => { setPage('sixty'); window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
   openCareerRef.current = openCareer
   const enterDraft = useCallback(async () => {
     const { newCareer, saveCareer, ensureSport } = await import('../lib/career')
@@ -1059,6 +1070,7 @@ export default function BaseballApp() {
             squad={squad}
             onCareer={openCareer}
             career={career}
+            onSixty={SIXTY_LIVE ? openSixty : null}
             soon={{ career: !BASEBALL_MODES.career, salary: !BASEBALL_MODES.salary, squad: !BASEBALL_MODES.squad }}
             faces={HOME_FACES}
             resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `${posMeta.label}, ${BASEBALL_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
@@ -1076,6 +1088,10 @@ export default function BaseballApp() {
   if (page.startsWith('soon-')) {
     const title = { career: 'CAREER', salary: 'SALARY CAP', squad: 'SQUAD BUILDER', boards: 'RANKS' }[page.slice(5)] ?? 'COMING SOON'
     return <BaseballSoon title={title} onBack={backHome} />
+  }
+
+  if (page === 'sixty' && SIXTY_LIVE) {
+    return withGame(<Suspense fallback={<div className="ag-screen ag-screen--wait" />}><SixtyMode kit={SIXTY_KIT} user={user} onExit={backHome} /></Suspense>)
   }
 
   if (page === 'career-intro') {

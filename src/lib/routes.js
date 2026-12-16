@@ -89,7 +89,7 @@ let popped = false, first = true, timer = 0, lastAdPath = null
 
 // the query a page change keeps: the dev switches and Playwire's review flag (a shared build, ?daily, ?join… are
 // one-time); and the #google_sample_tag hash Ramp's review reads
-const STICKY = ['soccer', 'baseball', 'franchise', 'nbafranchise', 'btlive', 'koth', 'cfb', 'cbb', 'lb', 'ol', 'k', 'clean', 'appsim', 'passsale', 'rail', 'btlook', 'rewarded-test']
+const STICKY = ['soccer', 'baseball', 'sixty', 'franchise', 'nbafranchise', 'btlive', 'koth', 'cfb', 'cbb', 'lb', 'ol', 'k', 'clean', 'appsim', 'passsale', 'rail', 'btlook', 'rewarded-test']
 export function keptQuery() {
   const q = new URLSearchParams(window.location.search)
   const out = new URLSearchParams()
