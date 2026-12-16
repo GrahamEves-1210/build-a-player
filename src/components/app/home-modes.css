@@ -187,3 +187,5 @@
   /* soccer's two under Career and the auction: Salary Cap, the daily, the wider one */
   html.app-look .ag-home--soccer .ag-more.ag-more--two { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 }
+/* Blacktop's square: the court keeps its own shape and fills the square, cropped, never stretched (owner 12-16) */
+.ag-more--rest > .ag-mc--blacktop:first-child .ag-mc-court { left: 0; width: 100%; object-fit: cover; object-position: 50% 50%; }

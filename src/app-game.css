@@ -5778,6 +5778,8 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 /* the modes: each card is its colour and the game's own built players; Salary Cap shows its board */
 .ag-ways { display: block; min-width: 0; margin: 6px 0 0; padding: 0 14px; border: 0; border-radius: 0; background: none; }
 .ag-ways-label { display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; font-family: var(--ag-font); font-weight: 400; font-size: 23px; line-height: 1; letter-spacing: 2.5px; color: #fff; white-space: nowrap; }
+/* (the rule that runs on from the label to the edge: back, owner 12-16) */
+.ag-ways-label::after { content: ''; flex: 1; height: 2px; background: rgba(255,255,255,.28); }
 .ag-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ag-way { cursor: pointer; }
 .ag-way:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
