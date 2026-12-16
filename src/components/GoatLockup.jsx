@@ -11,6 +11,9 @@ import './goat-lockup.css'
 const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === full ? '' : `-${w}`}.webp ${w}w`).join(', ')
 // (sizes: how wide each is drawn: desktop on a tall window, desktop, a phone. goat-lockup.css sets the real sizes)
 const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) ${tall}px, (min-width: 1024px) ${desk}px, ${phone}px`
+// the figure behind the letters: 'goat' (his art as drawn), 'goat-gray' / 'goat-brown' (the head recoloured), 'qb' (the
+// helmeted quarterback). Owner 12-16 asked to try each; all four are the same size and cut (scripts/brand/goat-variants.mjs)
+const FIGURE = 'goat-gray'
 const PIC = {
   goat: { w: 765, h: 665, widths: [192, 384, 765], sizes: at(236, 192, 96) },
   stack: { w: 727, h: 303, widths: [291, 582, 727], sizes: at(320, 270, 206) },
@@ -18,16 +21,16 @@ const PIC = {
   'badge-bolt': { w: 184, h: 223, widths: [46, 92, 184], sizes: at(57, 46, 23) },
   'badge-brain': { w: 299, h: 309, widths: [75, 150, 299], sizes: at(92, 75, 37) },
 }
-const Pic = ({ name, alt = '' }) => {
+const Pic = ({ name, file = name, alt = '' }) => {
   const p = PIC[name]
-  return <img className={`gl-${name}`} src={`/brand/goat/${name}-${p.widths[0]}.webp`} srcSet={set(name, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
+  return <img className={`gl-${name}`} src={`/brand/goat/${file}-${p.widths[0]}.webp`} srcSet={set(file, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
 }
 
 export default function GoatLockup({ name = 'Build A Player' }) {
   return (
     <div className="goat-lock" role="img" aria-label={`${name}: the goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
       <Pic name="badge-bolt" />
-      <Pic name="goat" />
+      <Pic name="goat" file={FIGURE} />
       <Pic name="badge-arm" />
       <Pic name="stack" alt={name} />
       <Pic name="badge-brain" />
