@@ -2292,7 +2292,7 @@ html.bap-reduce-motion .sm-pulse.is-glide .sm-pulse-dot, html.bap-reduce-motion 
    cards stack down both sides below the arms (Silhouette.jsx APP_BKT) ═══════ */
 @media (max-width: 768px) {
   html:is(.is-app, .app-look) .mobile-build .sil-wrap.sil-wrap--app-bkt { width: 100%; margin: 0; }
-  html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-card { width: 100px !important; transform: translateY(-50%) scale(1) !important; border-radius: 9px; border: 1px solid rgba(249,115,22,.35); background: rgba(10,7,5,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-card { width: 100px !important; transform: translateY(-50%) scale(1) !important; border-radius: 9px; border: 1px solid rgba(61,123,255,.4); background: rgba(10,7,5,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt:not(.sil-wrap--st) .cz-card { width: 116px !important; }   /* (basketball's and the batter's two columns: Silhouette.jsx APP_BKT.cardW; the striker's and the pitcher's own layout keeps 100) */
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-left  { left: 4px !important; }
   html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-right { right: 4px !important; }
@@ -2719,9 +2719,6 @@ html.app-look .ag-bc { padding-bottom: 0; }
    the tab as a trait card does, the number rises into its tile as it counts, and it leaves the same way. Low on the
    figure so the face and the cards stay clear; no scrim, nothing under it blocked */
 .ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; place-items: start center; padding: 0 16px; animation: none; --bcq-c: #004bd4; --bcq-on: #fff; }
-[data-sport="bucket"] .ag-bc--quick { --bcq-c: #f97316; }
-[data-sport="soccer"] .ag-bc--quick { --bcq-c: #f2f2ee; --bcq-on: #0b0c0e; }
-[data-sport="baseball"] .ag-bc--quick { --bcq-c: #c8102e; }
 .bcq { --h: 68px; --light: inset 0 1px 0 rgba(255, 255, 255, .16); margin-top: 62vh; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .5)); animation: bcq-out .26s cubic-bezier(.4, 0, 1, 1) 1.82s both; }
 .bcq-tab {
   display: flex; align-items: center; height: 24px; padding: 2px 13px 0; border-radius: 5px 5px 0 0; background: var(--bcq-c); color: var(--bcq-on); box-shadow: var(--light);

@@ -5,9 +5,11 @@
    (the phone layouts) is the same card scaled down. */
 
 .sil-wrap.slots-sport-football   { --sl-c: #004bd4; --sl-on: #fff; }   /* (blue, the logo tester's BLUE: owner 12-16; it was #e8192c) */
-.sil-wrap.slots-sport-basketball { --sl-c: #f97316; --sl-on: #fff; }
-.sil-wrap.slots-sport-soccer     { --sl-c: #f2f2ee; --sl-on: #0b0c0e; }
-.sil-wrap.slots-sport-baseball   { --sl-c: #c8102e; --sl-on: #fff; }
+/* (every sport's trait cards, lines and dots are the one blue, owner 12-16: "the blue stuff on football should stay blue
+   across sports"; the sport's own colour stays on its keys, SPIN for one. They were orange, white and red) */
+.sil-wrap.slots-sport-basketball { --sl-c: #004bd4; --sl-on: #fff; }
+.sil-wrap.slots-sport-soccer     { --sl-c: #004bd4; --sl-on: #fff; }
+.sil-wrap.slots-sport-baseball   { --sl-c: #004bd4; --sl-on: #fff; }
 .sil-wrap.sl-lt { --sl-light: inset 0 1px 0 rgba(255, 255, 255, .16); --sl-r: 7px; }
 
 /* the box: nothing of the old card's own look */
@@ -96,8 +98,8 @@ html .sil-wrap.sl-lt .cz-dot { background: transparent !important; border: 0 !im
 .sl-lt .cz-dot::before { content: ''; position: absolute; inset: 3px; transform: rotate(45deg); background: #0a0e15; border: 2px solid var(--sl-c); box-shadow: 0 0 0 1.5px rgba(4, 6, 10, .6); }
 .sl-lt .cz-dot.cz-dot--on::before { background: var(--sl-c); border-color: #fff; }
 .sl-lt .cz-dot.cz-dot--on::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #fff; transform: rotate(45deg); }
-.slots-sport-soccer.sl-lt .cz-dot.cz-dot--on::before { border-color: #0b0c0e; }
-.slots-sport-soccer.sl-lt .cz-dot.cz-dot--on::after { background: #0b0c0e; }
+
+
 html .mobile-build .sil-wrap.sl-lt .cz-dot { width: 14px !important; height: 14px !important; }
 .mobile-build .sl-lt .cz-dot::before { inset: 2px; border-width: 1.5px; }
 

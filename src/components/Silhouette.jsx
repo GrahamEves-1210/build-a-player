@@ -1315,7 +1315,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
               <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>
                 {/* a dark line under the coloured one, so it reads over the field and the crowd (owner 12-15) */}
                 <path className="cz-line-under" d={d} stroke="rgba(4,6,10,.6)" strokeWidth="0.75" strokeLinejoin="round" strokeLinecap="round" fill="none" />
-                <path className="cz-line" d={d} stroke={isBaseball ? '#c8102e' : isSoccer ? '#f4f4f5' : isBucket ? '#f97316' : '#004bd4'} strokeWidth="0.32" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+                <path className="cz-line" d={d} stroke="#004bd4" strokeWidth="0.32" strokeLinejoin="round" strokeLinecap="round" fill="none" />
               </g>
             )
           })}
