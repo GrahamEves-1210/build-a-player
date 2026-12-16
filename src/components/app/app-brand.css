@@ -62,6 +62,8 @@
     transition: opacity .18s ease; pointer-events: none;
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: .42; }
+  /* a sport under the pointer shows its player too, fainter than the picked one's (owner 12-16); not a locked one */
+  @media (hover: hover) { :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { opacity: .2; } }
   :is(html.is-app.ag-sport-leaving .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: 0; }
   :is(html.is-app.ag-sport-leaving[data-sport-to="nfl"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="nfl"] .ag-home) .ag-sport .ag-sport-btn--nfl::after,
   :is(html.is-app.ag-sport-leaving[data-sport-to="bucket"] .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving[data-sport-to="bucket"] .ag-home) .ag-sport .ag-sport-btn--bucket::after,
