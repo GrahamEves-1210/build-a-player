@@ -150,6 +150,8 @@
 }
 .s2-flag--deal { left: auto; right: 6px; color: #fff; background: var(--bap-alert); border-color: transparent; }
 .s2-flag--pro { color: var(--bap-gold-hi); background: #000; border-color: var(--bap-gold-lo); }
+/* (a reel tile with a flag: the sample sits a little smaller and lower, so the flag doesn't cover its TEAM label) */
+.s3-grid .s2-tile--reel .s2-flag ~ .ip-reel { transform: translateY(9px) scale(.8); }
 
 /* ── shelves ── */
 .s2-shelf { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-inline: 0 !important; }

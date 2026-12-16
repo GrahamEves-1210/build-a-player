@@ -80,9 +80,11 @@
 .lk3-slots { --s2-gut: var(--bap-gut); }
 .lk3-body { box-sizing: border-box; width: 100%; max-width: var(--bap-max); margin-inline: auto; padding-top: 12px; }
 .lk3-slot .lk-slot-head { padding-inline: var(--bap-gut); }
-.lk3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; padding: 2px var(--bap-gut) 6px; }
-.lk3-grid .lk-tile { flex: none; min-width: 0; }
-@media (min-width: 760px) { .lk3-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+/* (.lk-row.lk3-grid: the old row's flex rule comes later in the bundle and won, so the app's grid never applied: tiles
+   sized to their words, NONE 52px wide with its tick on the name, beside a 71px GET MORE; audit 12-15) */
+.lk-row.lk3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; padding: 2px var(--bap-gut) 6px; }
+.lk-row.lk3-grid .lk-tile { flex: none; min-width: 0; }
+@media (min-width: 760px) { .lk-row.lk3-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
 
 /* ═══ A sport's colour on the dark page (audit 12-15) ═══════════════════════════════════════════════════════════
    As a line, a ring or type on the dark it is the sport's ink (--bap-accent-ink), and type on its fill is its

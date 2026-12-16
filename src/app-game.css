@@ -1158,6 +1158,10 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
     url('/footballbackground-soft.webp') center 70% / cover;
 }
 .ag-screen--bucket .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/footballbackground-soft.webp') center 70% / cover; }
+/* the card's photo is the day's sport, whichever game it's read in: the arena on a basketball day, the stadium on a
+   football day (a basketball challenge sat over a football field, or over a ballpark in baseball; audit 12-15) */
+.ag-challenge.ag-challenge--bucket .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/bucketbackground.webp') center 70% / cover; }
+.ag-challenge.ag-challenge--nfl .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/footballbackground-soft.webp') center 70% / cover; }
 .ag-challenge-hero .ag-eyebrow { color: var(--bap-accent-ink); }
 .ag-challenge-title { font-family: var(--ag-display); font-size: var(--bap-d-1, 36px); line-height: .95; text-transform: uppercase; }
 .ag-challenge-sub { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-2); max-width: 34ch; }
@@ -1930,6 +1934,12 @@ html:is(.is-app, .app-look) .about-section-title { font-family: var(--ag-font) !
 .ag-coll-sport svg { display: none; }
 .ag-coll-sport b { font-family: var(--ag-display); font-weight: 400; font-size: 18px; letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums; }
 .ag-coll-sport small { font-family: var(--ag-display); font-size: 14px; letter-spacing: 0; margin-left: -4px; }
+/* the app's Cards (audit 12-15): the four sports and the four rarities sit two by two (they wrapped two, two, three and
+   one), and nothing on a set or a card is under 13px */
+html.is-app .ag-coll-sports, html.is-app .ag-coll-rar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+html.is-app .ag-set-kind-sub { font-size: 13px; }
+html.is-app .ag-screen .ag-ct-rar { font-size: 13px; letter-spacing: 1.2px; }
+html.is-app .ag-screen .ag-ct-tag { font-size: 13px; }
 .ag-ct-sport { position: absolute; top: 5px; left: 5px; width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.55); }
 .ag-sets-group { display: flex; flex-direction: column; gap: 8px; }
 .ag-sets-h { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; font-family: var(--ag-font); font-size: var(--bap-l-2, 23px); letter-spacing: 2.5px; line-height: 1; color: var(--bap-text-1); }

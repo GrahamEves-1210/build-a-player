@@ -145,7 +145,7 @@ function Challenge({ p, sport, dc, board }) {
   const play = () => { if (daySport === sport) nav('daily-challenge'); else goSport(daySport, { query: 'daily=1' }) }
   const label = `${dc.pos.toUpperCase()}, ${dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}`
   return (
-    <section className="ag-challenge dv2-challenge">
+    <section className={`ag-challenge dv2-challenge ag-challenge--${daySport}`}>
       <div className="ag-challenge-hero">
         <span className="ag-eyebrow">DAILY CHALLENGE, {daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</span>   {/* (one challenge a day: football and basketball days take turns) */}
         <span className="ag-challenge-title">{label}</span>
@@ -316,7 +316,7 @@ function AppDailyApp({ sport, onClose }) {
         <div className="hub-bar">
           <h1 className="hub-title">Daily</h1>
           <div className="hub-bar-end">
-            <span className="dv2-reset"><small>RESETS IN</small><b>{reset}</b></span>
+            <span className="dv2-reset"><small>RESETS IN</small><b>{String(reset).toUpperCase()}</b></span>   {/* (2H 57M, as the Shop's NEW IN 3H 11M) */}
             <button className="ag-round-btn ovh-root-x" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
           </div>
         </div>

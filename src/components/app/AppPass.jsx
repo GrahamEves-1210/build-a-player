@@ -291,7 +291,7 @@ function AppPassApp({ onClose }) {
         )}
         {info && (
           <HubSheet key="info" title="How it works" onClose={() => setInfo(false)}>
-            <p className="hs-line">Every {TIER_XP} XP earned this season is a level: seasons, missions, live games and the daily login all count. The level starts over next season.</p>
+            <p className="hs-line">Every {TIER_XP.toLocaleString()} XP earned this season is a level: seasons, missions, live games and the daily login all count. The level starts over next season.</p>
             <p className="hs-line">Pass items are only on the pass; one already owned pays coins instead. A Coin Rush is 3 hours of double coins from every game, and 2x XP an hour of double XP, from when they're used. Hot Hand and Quick Heal are for Career.</p>
           </HubSheet>
         )}
@@ -476,7 +476,7 @@ function AppPassWeb({ onClose }) {
             )
           })}
         </div>
-        <p className="bp-note">Every {TIER_XP} XP is a level. Levels start over each season, and a pass item already owned pays coins instead.</p>
+        <p className="bp-note">Every {TIER_XP.toLocaleString()} XP is a level. Levels start over each season, and a pass item already owned pays coins instead.</p>
       </div>
 
       {got && (
