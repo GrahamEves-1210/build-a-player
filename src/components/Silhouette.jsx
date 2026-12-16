@@ -323,8 +323,12 @@ function HWWall({ ht, wt, pos, isBucket }) {
       {g && <>
         <div className="hw-wall-rule" aria-hidden="true" style={{ top: g.head, height: g.feet - g.head }} />
         {ticks.map(([n, y]) => <i key={n} aria-hidden="true" className={n % 12 === 0 ? 'is-ft' : n % 6 === 0 ? 'is-half' : ''} data-ft={n && n % 12 === 0 ? `${n / 12}'` : undefined} style={{ top: y }} />)}
-        <div className="hw-wall-mark" aria-hidden="true" style={{ top: g.head, width: Math.max(60, g.x - 56) }}><b>{ht ?? ''}</b></div>
-        <div className="hw-wall-wt" aria-hidden="true" style={{ top: g.feet + 12 }}><small>WT</small><b>{wt ?? '---'}</b><em>LBS</em></div>
+        <div className="hw-wall-mark" aria-hidden="true" style={{ top: g.head, width: Math.max(60, g.x - 56) }} />
+        {/* (the two readouts side by side under the ruler, one style: owner 12-16, the height was a plate up at the marker) */}
+        <div className="hw-wall-read" aria-hidden="true" style={{ top: g.feet + 12 }}>
+          <div className={`hw-wall-wt${ht ? ' is-set' : ''}`}><small>HT</small><b>{ht ?? '---'}</b></div>
+          <div className={`hw-wall-wt${wt ? ' is-set' : ''}`}><small>WT</small><b>{wt ?? '---'}</b><em>LBS</em></div>
+        </div>
       </>}
     </div>
   )

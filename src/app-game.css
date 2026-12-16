@@ -9586,12 +9586,12 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
   /* the marker: a hairline from the ruler to his helmet, the height on a plate at the ruler's end of it */
   .hw-wall-mark { position: absolute; left: 56px; height: 0; border-top: 1.5px dashed rgba(61,123,255,.9); opacity: 0; transition: opacity .25s; }
   .hw-wall.is-ht .hw-wall-mark { opacity: 1; }
-  .hw-wall-mark b { position: absolute; left: 38px; top: 7px; padding: 5px 8px 3px; border-radius: 6px; font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .5px; white-space: nowrap; color: #fff; background: #004bd4; box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
-  .hw-wall-wt { position: absolute; left: 16px; display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; column-gap: 5px; row-gap: 3px; }
+  .hw-wall-read { position: absolute; left: 16px; display: flex; gap: 22px; align-items: flex-start; }
+  .hw-wall-wt { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; column-gap: 5px; row-gap: 3px; }
   .hw-wall-wt small { grid-column: 1 / -1; font-size: 13px; letter-spacing: 2px; line-height: 1; color: rgba(238,243,240,.6); }
   .hw-wall-wt b { font-weight: 400; font-size: 30px; line-height: .9; letter-spacing: .5px; }
   .hw-wall-wt em { font-style: normal; font-size: 13px; letter-spacing: 1.5px; color: rgba(238,243,240,.6); }
-  .hw-wall:not(.is-wt) .hw-wall-wt b { color: rgba(238,243,240,.35); }
+  .hw-wall-wt:not(.is-set) b { color: rgba(238,243,240,.35); }
 }
 @media (prefers-reduced-motion: reduce) { .hw-wall-rule, .hw-wall > i, .hw-wall-mark { transition: none; } }
 
