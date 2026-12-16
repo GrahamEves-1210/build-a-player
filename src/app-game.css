@@ -1158,6 +1158,10 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
     url('/footballbackground-soft.webp') center 70% / cover;
 }
 .ag-screen--bucket .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/footballbackground-soft.webp') center 70% / cover; }
+/* the card's photo is the day's sport, whichever game it's read in: the arena on a basketball day, the stadium on a
+   football day (a basketball challenge sat over a football field, or over a ballpark in baseball; audit 12-15) */
+.ag-challenge.ag-challenge--bucket .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/bucketbackground.webp') center 70% / cover; }
+.ag-challenge.ag-challenge--nfl .ag-challenge-hero { background: linear-gradient(180deg, rgba(3,6,5,.35), rgba(3,6,5,.9)), url('/footballbackground-soft.webp') center 70% / cover; }
 .ag-challenge-hero .ag-eyebrow { color: var(--bap-accent-ink); }
 .ag-challenge-title { font-family: var(--ag-display); font-size: var(--bap-d-1, 36px); line-height: .95; text-transform: uppercase; }
 .ag-challenge-sub { font-family: var(--ag-body); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--bap-text-2); max-width: 34ch; }
@@ -1797,6 +1801,8 @@ html:is(.is-app, .app-look) .auth-label { font-family: var(--ag-font) !important
 html:is(.is-app, .app-look) .auth-input { border-radius: var(--bap-r-1, 5px) !important; min-height: 48px; border-color: var(--bap-rule) !important; background: var(--bap-s1) !important; }
 html:is(.is-app, .app-look) .auth-input:focus { border-color: var(--bap-accent-ink) !important; box-shadow: none !important; }
 html:is(.is-app, .app-look) :is(.auth-apple, .auth-discord) { border-radius: var(--bap-r-1, 5px) !important; box-shadow: none !important; }
+/* (the app shows Apple's button over Discord's: the pair is one height and one weight, not 48px over 42px) */
+html.is-app .auth-discord { height: 48px; padding-top: 0; padding-bottom: 0; font-size: 16px; font-weight: 600; }
 html:is(.is-app, .app-look) :is(.auth-discord-note, .auth-forgot-note, .auth-or, .auth-forgot) { font-size: 13.5px !important; color: var(--bap-text-3) !important; }
 html:is(.is-app, .app-look) .auth-forgot { color: var(--bap-accent-ink) !important; }
 html:is(.is-app, .app-look) .auth-submit {
@@ -1928,6 +1934,12 @@ html:is(.is-app, .app-look) .about-section-title { font-family: var(--ag-font) !
 .ag-coll-sport svg { display: none; }
 .ag-coll-sport b { font-family: var(--ag-display); font-weight: 400; font-size: 18px; letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums; }
 .ag-coll-sport small { font-family: var(--ag-display); font-size: 14px; letter-spacing: 0; margin-left: -4px; }
+/* the app's Cards (audit 12-15): the four sports and the four rarities sit two by two (they wrapped two, two, three and
+   one), and nothing on a set or a card is under 13px */
+html.is-app .ag-coll-sports, html.is-app .ag-coll-rar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+html.is-app .ag-set-kind-sub { font-size: 13px; }
+html.is-app .ag-screen .ag-ct-rar { font-size: 13px; letter-spacing: 1.2px; }
+html.is-app .ag-screen .ag-ct-tag { font-size: 13px; }
 .ag-ct-sport { position: absolute; top: 5px; left: 5px; width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.55); }
 .ag-sets-group { display: flex; flex-direction: column; gap: 8px; }
 .ag-sets-h { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; font-family: var(--ag-font); font-size: var(--bap-l-2, 23px); letter-spacing: 2.5px; line-height: 1; color: var(--bap-text-1); }
@@ -2726,6 +2738,18 @@ html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal
       to get rid of this screen") */
 html:not(.is-app) .auth-overlay { overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; }
 html:not(.is-app) .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+/*    The app as well: on a phone 667 tall Create Account is taller than the screen, and centred with no scroll its
+      close key sat above the top of the screen, out of reach (the sheet's own top was cut on 844 too). The sheet now
+      starts under the status bar and the layer scrolls; the close key stays at the top of the screen as it scrolls
+      (sticky inside the sheet, taking no room: the negative margins are its old corner, 14px in from the top right).
+      The room under the status bar is a spacer, not the layer's padding, so the key's resting place and the place it
+      sticks are the same line however the browser measures a sticky offset */
+html.is-app .auth-overlay { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 0; overflow-y: auto; overscroll-behavior: contain; }
+html.is-app .auth-overlay { scrollbar-width: none; }
+html.is-app .auth-overlay::-webkit-scrollbar { display: none; }   /* (no bar taking 6px off one side of a centred sheet) */
+html.is-app .auth-overlay::before { content: ''; flex: 0 0 max(var(--safe-top), 16px); }
+html.is-app .auth-overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+html.is-app .auth-modal > .auth-close:first-child { position: sticky !important; top: calc(max(var(--safe-top), 16px) + 14px); right: auto; z-index: 3; margin: -18px -14px -26px auto; }
 /* 3. A page that ends with the site footer (the season pages, the build screen) and is not an app-look screen, which
       pads for the rail itself: the footer brings the rail's room. The wiki scrolls itself: the same at its end */
 html:not(.is-app) .splash-site-footer:not(.ag-home *, .ag-screen *) { border-bottom: var(--web-rail, 0px) solid transparent; }
@@ -5318,6 +5342,9 @@ html.bap-reduce-motion :is(.ss-overlay, .ss-sheet, .ss-img, .ss-skel) { animatio
 
 /* Daily: the streak ladder (3 / 7 / 21 / 60) */
 .ag-streak-track .ag-milestone { padding-inline: 4px; min-width: 0; }
+/* (the app: a reward's name has two lines' room on every card, so ETERNAL FLAME wrapping doesn't drop that card's
+   last two lines below its neighbours'; audit 12-15) */
+html.is-app .ag-streak-track .ag-milestone-name { min-height: 26px; display: grid; align-content: center; }
 .ag-streak-track .ag-milestone-day { font-size: 13px; letter-spacing: 1.5px; }
 .ag-streak-track .ag-milestone-name { font-size: 13px; letter-spacing: .8px; text-align: center; overflow-wrap: anywhere; }
 .ag-streak-track .ag-milestone-prize .ip-reel, .ag-streak-track .ag-milestone-prize .ip-ent { transform: translate(-50%, -50%) scale(.5); }

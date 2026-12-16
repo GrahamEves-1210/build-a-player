@@ -495,7 +495,10 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
   const price = priceOf(item.id)
   const equipped = p.equip?.[item.slot] === item.id
   const isFx = item.slot === 'winFx' || item.slot === 'winSound'
+  // a slot's own default (the Blacktop court) can't be taken off: there is nothing under it to go back to
+  const stays = isFx || DEFAULTS[item.slot] === item.id
   const doBuy = () => {
+    if (!walletOpen()) { signIn(); return }   // a guest: the sign-in sheet, as a boost's price does (it used to stop at a line of text)
     const target = buyRef.current
     const r = buy(item.id)
     // the coins leave the counter for the button, then the item unlocks
@@ -504,7 +507,8 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
     else { setShort(true); setMsg(r.reason); sfx('deny'); haptic('light'); setTimeout(() => setShort(false), 450) }
   }
   const doEquip = () => {
-    if (equipped && !isFx) { equip(item.slot, null); sfx('tap'); return }
+    if (equipped && stays) return
+    if (equipped) { equip(item.slot, null); sfx('tap'); return }
     if (equip(item.slot, item.id)) { sfx('equip'); haptic('medium'); setJustEquipped(true); setTimeout(() => setJustEquipped(false), 900) }
   }
   const preview = () => (item.slot === 'winFx' ? previewVictory(item.id, null) : item.slot === 'winSound' ? sfx(item.id) : null)
@@ -529,7 +533,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
             {isFx && <button className="sh-ghost" onClick={preview}>{item.slot === 'winSound' ? 'PLAY' : 'PREVIEW'}</button>}
             <button className={`sh-equip${equipped ? ' is-on' : ''}${justEquipped ? ' is-just' : ''}`} onClick={doEquip}>
               {justEquipped && <svg className="sh-equip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.3 4.3L19 7.2" /></svg>}
-              {justEquipped ? 'EQUIPPED' : equipped ? (isFx ? 'EQUIPPED' : 'TAKE IT OFF') : 'EQUIP'}
+              {justEquipped ? 'EQUIPPED' : equipped ? (stays ? 'EQUIPPED' : 'TAKE IT OFF') : 'EQUIP'}
             </button>
           </div>
         ) : lock ? (
@@ -537,7 +541,6 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
             <div className="sh-lock"><IconLock size={14} /> {lock.toUpperCase()}</div>
             {ach && <div className="sh-hint">{ach.desc}: {achNow.toLocaleString()}/{ach.goal.toLocaleString()} <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('achievements') }}>VIEW</button></div>}
             {item.pro && <div className="sh-hint">Included with <b>BAP Pro</b>. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pro') }}>SEE PRO</button></div>}
-            {item.tourney && <div className="sh-hint">Win the daily Trait Auction tournament.</div>}
             {item.cup && <div className="sh-hint">Finish a week of Daily Challenges in the Weekly Cup's top 10. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.streak && <div className="sh-hint">Log in {item.streak} days in a row, then claim it on the Daily tab. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('daily') }}>DAILY</button></div>}
             {item.pass && <div className="sh-hint">On the Builder Pass {item.pass.track === 'premium' ? 'premium track' : 'free track'}, tier {item.pass.tier}. Not sold for coins. <button className="ag-chip" style={{ marginLeft: 6 }} onClick={() => { onClose(); nav('pass') }}>OPEN THE PASS</button></div>}

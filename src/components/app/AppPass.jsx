@@ -79,7 +79,7 @@ function Cell({ r, tier, track, reached, claimed, locked, name, onClaim, flash }
   const state = claimed ? 'is-claimed' : ready ? 'is-ready' : locked ? 'is-locked' : 'is-ahead'
   return (
     <button className={`bp-cell bp-cell--${track} ${state}${flash ? ' is-flash' : ''}`} style={item ? { '--rar': RARITY[item.rarity].color } : undefined}
-      onClick={ready ? e => onClaim(track, tier, e.currentTarget) : undefined} aria-disabled={!ready}
+      onClick={ready ? e => onClaim(track, tier, e.currentTarget) : undefined} aria-disabled={!ready} tabIndex={ready ? undefined : -1}
       aria-label={`Tier ${tier} ${track === 'p' ? 'premium' : 'free'}: ${rewardLabel(r)}${claimed ? ', claimed' : ready ? ', claim' : locked ? ', premium' : ''}`}>
       <RewardArt r={r} name={name} />
       <span className="bp-cell-txt">
@@ -143,6 +143,8 @@ function AppPassApp({ onClose }) {
   const rushMs = rushLeftMs(), xpMs = boostLeftMs('xp')
   const useXp = () => { if (startBoost('xp')) { sfx('coins'); haptic('success') } }
   const ends = new Date(`${s.end}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  // the season's last day (its end date is the day after: lib/pass.js), the day the sale's THROUGH line names too
+  const lastDay = new Date(new Date(`${s.end}T12:00:00Z`).getTime() - 86400000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
   const useRush = () => { if (startRush()) { sfx('coins'); haptic('success') } }
 
   const claim = (track, tier, el) => {
@@ -219,7 +221,7 @@ function AppPassApp({ onClose }) {
             <span className="bp3-sub">{!signedIn ? 'SIGN IN TO LEVEL UP' : maxed ? `MAXED, ${bp.xp.toLocaleString()} XP` : `${bp.into.toLocaleString()} / ${TIER_XP.toLocaleString()} XP`}</span>
           </span>
           <span className={`bp-ends${!bp.over && daysLeft <= 7 ? ' is-soon' : ''}`}>
-            {bp.over ? <><b>OVER</b><small>CLAIM BY {ends.toUpperCase()}</small></> : <><b>{daysLeftText(daysLeft)}</b><small>ENDS {ends.toUpperCase()}</small></>}
+            {bp.over ? <><b>OVER</b><small>CLAIM BY {ends.toUpperCase()}</small></> : <><b>{daysLeftText(daysLeft)}</b><small>ENDS {lastDay.toUpperCase()}</small></>}
           </span>
         </div>
         {(bp.owned || p.boosts?.xp > 0 || p.boosts?.rush > 0 || rushMs > 0 || xpMs > 0) && (
@@ -257,7 +259,8 @@ function AppPassApp({ onClose }) {
           <button className="bp3-offer hub-press" onClick={() => { sfx('tap'); setOffer(true) }}>
             <span className="bp3-offer-txt">
               <small><IconCrown size={12} /> PREMIUM TRACK{sale && !PLAY_BILLING ? `, ${sale.off}% OFF` : ''}</small>
-              <b>{value.items} items, {value.coins.toLocaleString()} coins</b>
+              {/* (what the track pays, said as that: "18 items, 3,500 coins" beside UNLOCK read as its price) */}
+              <b>{value.items} items and {value.coins.toLocaleString()} coins to earn</b>
             </span>
             <span className="bp3-offer-go">UNLOCK</span>
           </button>
@@ -288,7 +291,7 @@ function AppPassApp({ onClose }) {
         )}
         {info && (
           <HubSheet key="info" title="How it works" onClose={() => setInfo(false)}>
-            <p className="hs-line">Every {TIER_XP} XP earned this season is a level: seasons, missions, live games and the daily login all count. The level starts over next season.</p>
+            <p className="hs-line">Every {TIER_XP.toLocaleString()} XP earned this season is a level: seasons, missions, live games and the daily login all count. The level starts over next season.</p>
             <p className="hs-line">Pass items are only on the pass; one already owned pays coins instead. A Coin Rush is 3 hours of double coins from every game, and 2x XP an hour of double XP, from when they're used. Hot Hand and Quick Heal are for Career.</p>
           </HubSheet>
         )}
@@ -473,7 +476,7 @@ function AppPassWeb({ onClose }) {
             )
           })}
         </div>
-        <p className="bp-note">Every {TIER_XP} XP is a level. Levels start over each season, and a pass item already owned pays coins instead.</p>
+        <p className="bp-note">Every {TIER_XP.toLocaleString()} XP is a level. Levels start over each season, and a pass item already owned pays coins instead.</p>
       </div>
 
       {got && (

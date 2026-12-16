@@ -86,7 +86,7 @@ function ProView({ onVault }) {
     <div className="ag-pro-view">
       <div className={`ag-pro-hero ag-pop${pro ? ' is-on' : ''}`}>
         <span className="ag-pro-crown"><IconCrown size={30} /></span>
-        <b>BAP PRO</b>
+        {!IS_APP && <b>BAP PRO</b>}   {/* (the app's sheet is already titled BAP PRO right above this card) */}
         <span>{pro ? 'Active' : due ? 'Paused — the last payment didn\'t go through.' : 'Cancel anytime'}</span>
       </div>
       {!pro && !due && sellsHere() && (
