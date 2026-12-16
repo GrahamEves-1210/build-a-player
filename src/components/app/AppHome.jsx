@@ -693,7 +693,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const sqLine = !squad ? (isBaseball ? 'Build the lineup' : isSoccer ? 'Build the front line' : 'Build your whole team')
     : squad.phase === 'build' ? `Building, ${sqBuilt} of ${squad.slots.length}`
     : sqLast && squad.phase === 'result' ? (isSoccer
-      ? `${sqLast.team} ${sqLast.wins}-${sqLast.draws ?? 0}-${sqLast.losses}${sqLast.champion ? (sqLast.pool === 'alltime' ? ', world champions' : ', champions') : ''}`
+      ? (sqLast.pool === 'alltime'   // (a World Cup run: how far it went, not the group's record)
+        ? `${sqLast.team}, ${sqLast.champion ? 'world champions' : sqLast.finish === 'Group stage' ? 'out in the group' : /^(Runners-up|Third place|Fourth place)$/.test(sqLast.finish ?? '') ? sqLast.finish.toLowerCase() : `out in the ${sqLast.finish ?? 'knockouts'}`}`
+        : `${sqLast.team} ${sqLast.wins}-${sqLast.draws ?? 0}-${sqLast.losses}${sqLast.champion ? ', champions' : ''}`)
       : `${sqLast.team} ${sqLast.wins}-${sqLast.losses}${sqLast.champion ? ', champions' : sqLast.playoffs ? ', playoffs' : ''}`)
     : squad.team ? 'Ready to play' : 'Needs a team'
 
@@ -750,6 +752,12 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={act('salary', () => startRef.current('salarycap'))} soon={!!soon?.salary}>
           <Fees />
         </ModeArt>,
+        /* Squad Builder beside Salary Cap (12-15): the front line built, the club's or the nation's XI around it */
+        onSquad && (
+          <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={act('squad', onSquad)} soon={!!soon?.squad}>
+            <Formation />
+          </ModeArt>
+        ),
       ])}
     </section>
   ) : (
@@ -965,7 +973,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       !soon?.salary && { id: 'salary', title: 'SALARY CAP', line: `${posShort} · daily grid`, run: () => startRef.current('salarycap') },
       nfl && onFinalDrive && DRILL_LIVE && { id: 'drive', title: 'THE 2M DRILL', line: "Today's drive", run: () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() } },
       nfl && !(onFinalDrive && DRILL_LIVE) && onDepthChart && { id: 'depth', title: 'DEPTH CHART', line: 'Mini game', run: onDepthChart },
-      ((nfl && !hasFranchise) || isBaseball) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
+      ((nfl && !hasFranchise) || isBaseball || isSoccer) && onSquad && !soon?.squad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, run: onSquad },
     ].filter(Boolean)
     const mode = catalog.find(m => m.id === modeId) ?? catalog[0]
     const sportName = SPORTS.find(s => s.id === sport)?.label ?? 'FOOTBALL'
@@ -1074,6 +1082,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       railCareer,
       railAuction,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><Fees /></ModeArt>,
+      onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Formation /></ModeArt>,
     ] : isBucket ? [
       onNbaFranchise && <NbaFranchiseCard key="nfr" onClick={() => nbaRef.current?.()} />,
       railCareer,
